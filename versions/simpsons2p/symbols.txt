@@ -1,0 +1,107 @@
+# The Simpsons (2 Players World, MAME's simpsons2p): the version's own symbols. tools/match_version.py carries the base
+# set's symbols.txt over to this version's places (build/versions/simpsons2p/symbols.txt) and adds these lines after
+# them: the code the 2 players version has of its own, and the base's lines it does not take.
+#
+# The 2 players version has the base's board, graphics, samples and RAM places; its program is the base's moved, with
+# the code that two seats need instead of four: a character select (PLAYER SELECT, the seats choosing among the four
+# characters with the joystick, a countdown each), the characters' records by character and not by seat (a seat's
+# character at 4A38), the test mode's coin mechanism page and coin and game options by setting, and the stages'
+# setups and starts sharing their first steps (stage_setup_start, reset_scroll).
+
+# Where an entry past the end of story 1's actor steps and of the palette effects' commands would lead is another
+# place here (the analysis reads those tables past their ends as it does the base's): the base's two places are code
+# no table leads to in this version
+drop story_1_bart_steps_overrun
+drop palette_effects_overrun
+
+# --- the RAM the 2 players version uses its own way
+4A38  var  seat_characters[2]  u8
+4852  var  characters_taken  u8
+
+# --- the fixed program
+078484  func  boot_main_loop
+comment boot_main_loop The boot's end and the main loop: turns the sprite DMA's interrupt on (bit 4 of sprite_chip_control, 4855, and K053246 register 5 at 1FA5), lets the IRQ in and the K052109's interrupts (1D00 = FF), then runs the jobs the frames queue (job_queue, through the table at E42B) for ever
+0781C8  func  print_big_text_vector
+comment print_big_text_vector Goes to print_big_text (the ending's staff roll calls it here)
+078EDC  func  print_big_text
+comment print_big_text Prints the text at U (an address, its characters, '/' a new address, '#' the end) in characters of 2 x 2 tiles, in colour A + 2
+078EF5  func  print_big_character
+comment print_big_character Prints character B (its four tiles from (B - 30) x 4) in 2 x 2 tiles at X, in colour A
+078F47  func  print_two_digits
+comment print_two_digits Prints A's two BCD digits at X in colour B, a blank (tile 10) for a leading 0
+078CBD  func  test_mode_set_seat_characters
+comment test_mode_set_seat_characters Gives the first seat Marge (4A38 = 0) and the second Homer (4A39 = 1), then goes on into test_mode_run
+07918F  func  reset_for_game_from_dark
+comment reset_for_game_from_dark Clears the palette (clear_palette), then goes on into reset_for_game
+079EA4  func  coin_title_try_start
+comment coin_title_try_start Goes on into coin_title_start unless a layer clear is pending (layer_clear_pending, 485D), in which case it moves mode_phase (4802) on
+07B04E  func  stage_setup_start
+comment stage_setup_start What every stage's setup starts with: 486A cleared, the gauges hidden, the sprites and the scene's variables cleared, the sound stopped and the tile layers cleared
+07B0B8  func  stage_play_frame_end
+comment stage_play_frame_end The end of a stage's frame, entered with B and CC pushed for its first bank change: bank 1C's 6000, bank 1F's 603F and bank 13's 6009, the absent players' palettes (request_absent_player_palettes) and game_phase_check
+07B0EA  func  reset_scroll
+comment reset_scroll Puts the scroll back to 0 across and down (set_scroll_x, set_scroll_y), as the stages' starts do
+07B1DB  func  request_absent_player_palettes
+comment request_absent_player_palettes For each of the four player slots players_playing (4850) has not, asks for palette 4D + slot on layer 2 (palette_request, 487E = 2)
+07B309  func  seat_choose_character
+comment seat_choose_character A seat choosing its character (on the select screen, or as it joins a game): its countdown ([07,X], a second each 60 frames), the joystick moving its cursor ([1D,X], the character) to the previous or the next character characters_taken (4852) has not, with sound 39, and a button or the countdown's end picking it
+07B433  func  seat_character_bit
+comment seat_character_bit The bit of the seat's character ([1D,X]) in B, through character_bit
+07B436  func  character_bit
+comment character_bit The bit of character A in B (1 shifted left A times), as characters_taken (4852) has them
+07B67B  func  check_seat_choosing
+comment check_seat_choosing When either of the first two play statuses (49F0, 49F1) is 2, clears objects_frozen (4879) and sets mode_phase (4802) to 1; no scenario reaches it
+07BB1E  func  clear_palette
+comment clear_palette Brings the palette RAM into view at 0000 (bit 0 of 1FC2 and its copy at 480F), clears its 256 words from 0C00, takes it out of view again, then goes on with the palette's reset (07BAFF)
+
+# --- bank 10: the bonus games
+020786  func  bonus_1_set_player_animation
+comment bonus_1_set_player_animation Gives bonus 1's object at Y character A's kind and animation (04: its word in the table at 7C00, bit 7 set) and sets bit 7 of its flags (00)
+02079F  func  bonus_1_place_player
+comment bonus_1_place_player Places character A's object for bonus 1: its 6 bytes at 7CA0 + 6 x A give the object, its x (0C) and its z (16); its y (11) is B0
+021176  func  bonus_put_player_portraits
+comment bonus_put_player_portraits Puts the bonus screens' four portrait objects (from 4F80, those whose byte 2F is clear) through bonus_show_player_portraits, each with its picture: its seat's (1847, plus 9) for a character in play (players_playing, 4850), 0EAE for the others
+021221  func  bonus_number_characters
+comment bonus_number_characters Numbers the four characters for the bonus games at 1847-184A: the first seat's character 1 and the second's 2 (the seats in play from 4853, their characters from seat_characters), the others the numbers left over, with each number's character at 184B + number
+02127C  func  bonus_character_seat_offset
+comment bonus_character_seat_offset Character A's number (1847 + A) times 48, through bonus_character_seat_times
+02127E  func  bonus_character_seat_times
+comment bonus_character_seat_times Character A's number (1847 + A) times B, in D
+
+# --- bank 17: the objects
+02E2C0  func  food_jump_out_start_vanish
+comment food_jump_out_start_vanish Sets the object's kind (04) to 4 and moves its state (02) on; no scenario reaches it
+
+# --- bank 20: the gauges
+040015  func  byte_to_bcd
+comment byte_to_bcd Bank 20's entry to gauges_byte_to_bcd for the other banks (coin_title_draw prints the credits with it)
+040BA2  func  gauge_print_two_digits
+comment gauge_print_two_digits Prints A's two BCD digits at U in colour B with bits 32 set (tile 41 for a leading 0), or two blanks (tile 10, colour 0) when B is FF
+040CB8  func  gauge_draw_character_picture
+comment gauge_draw_character_picture Draws the gauge picture of character A (bit 7 aside) in colour B, with no extra attribute
+040CD0  func  gauge_draw_seat_character_picture
+comment gauge_draw_seat_character_picture Draws the gauge picture of character A (bit 7 aside) in colour B, with the extra attribute the table at 730E gives for the character of the player record at X ([0F,X])
+
+# --- bank 2F: the test mode and the character select
+05E2BB  func  test_print_seat_coinage
+comment test_print_seat_coinage Prints a seat's coin setting: the coins (7AC9) and credits (7ADB) of its choice, with COIN (7B07) and CREDIT (7B0C)
+05E3BC  func  test_coin_setting_page_2p
+comment test_coin_setting_page_2p The second seat's coin setting page: 02 20 at 2127 (its title's 2P) and the page on its setting (5A5A), as test_coin_setting_page opens the first seat's (5A59)
+05EA1C  func  eeprom_long_delay
+comment eeprom_long_delay Waits a run of NOPs (the EEPROM's send and receive routines call it between the clock's edges)
+05EE8A  func  game_start_count_down
+comment game_start_count_down The select screen's countdown: while 49D7 or 49DF is 2 (a seat still choosing), counts the BCD time at 480A down a second each 60 frames and shows it at 4A00 and 4A07, and when it runs out sets 4A32 and 4A35 to 10; then moves step_subphase (4805) on with 4872 set
+05EED9  func  game_start_set_up_portraits
+comment game_start_set_up_portraits Sets up the select screen: each seat's cursor (game_start_set_up_seat, the records at 7E5B), the four characters' portraits (4F80 + C0 x character) cleared, then those seat_characters names marked chosen (01 = 1, or 2 when [06] of its seat's record is 3)
+05EF6D  func  game_start_set_up_seat
+comment game_start_set_up_seat For a seat (its record at X) with a character ([04,X]), starts the object its record points to (02,X: bytes 00 and 06 to 80) at that character's place (0C, from the table at 7E6F)
+05EFEF  func  portrait_run_state
+comment portrait_run_state Runs the portrait's state (02,X) through the table at 7E01
+05EFF8  func  portrait_animate_in
+comment portrait_animate_in The portrait's first animation: a frame each 2 (its frame 29,X up to 16, shown at 05), then 60,X set to 80 and its state (02,X) moved on
+05F01A  func  portrait_blink_now_and_then
+comment portrait_blink_now_and_then Now and then (at random) plays its idle animation
+05F02E  func  portrait_wait_animation
+comment portrait_wait_animation Waits for the idle animation's end, then waits for the next
+05F039  func  portrait_select_state
+comment portrait_select_state Runs the portrait's select state (31,X) through the table at 7E09

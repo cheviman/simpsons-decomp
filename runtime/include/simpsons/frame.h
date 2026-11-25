@@ -4,7 +4,7 @@
  *                 sprite DMA's FIRQ, for the tools that run it with frame timing
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    25-11-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -22,6 +22,9 @@
  *    (kref --interrupts: after 078F7A-078F9E, or 079054-079058 down LBEQ's other way), always after the handler
  *    saved the 1FC2 copy (direct page 0F) the FIRQ handler changes, and before anything there the FIRQ handler
  *    touches: with frame timing it is taken after 078F7A (LBEQ $9054), whichever way the branch goes.
+ *    The 2 players versions (machine.h: simpsons_version) have the same loop, waits and RAM, their fixed program
+ *    moved (tools/match_version.py): the main loop's wait at 0784B5, the boot's at 078317 and 078371, the FIRQ
+ *    after 078A8D.
  */
 #ifndef SIMPSONS_FRAME_H
 #define SIMPSONS_FRAME_H
@@ -31,12 +34,27 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define SIMPSONS_FRAME_WAIT    0x89D1u    /* BMI $89BC: the main loop finds no job */
+/* Where each version of the program (machine.h's simpsons_version) waits and takes the FIRQ: CPU addresses in its
+   fixed program */
+typedef struct
+{
+	uint16_t frame_wait, boot_wait, switch_wait, firq_point;
+} simpsons_frame_places;
+
+static const simpsons_frame_places simpsons_frames[SIMPSONS_VERSIONS] = {
+	{ 0x89D1u, 0x8817u, 0x8882u, 0x8F7Au },    /* simpsons */
+	{ 0x84B5u, 0x8317u, 0x8371u, 0x8A8Du },    /* simpsons2p */
+	{ 0x84B5u, 0x8317u, 0x8371u, 0x8A8Du },    /* simpsons2pj */
+};
+
+#define SIMPSONS_FRAME_WAIT    (simpsons_frames[simpsons_version].frame_wait)     /* BMI: the main loop finds no job */
 #define SIMPSONS_JOB_QUEUE     0x4942u    /* the pointer to the next job (4944-497F) */
-#define SIMPSONS_BOOT_WAIT     0x8817u    /* BNE $8814: the boot waits for the FIRQ */
+#define SIMPSONS_BOOT_WAIT     (simpsons_frames[simpsons_version].boot_wait)      /* BNE: the boot waits for the FIRQ */
 #define SIMPSONS_BOOT_FLAG     0x4856u    /* direct page 56, which the FIRQ handler clears */
-#define SIMPSONS_SWITCH_WAIT   0x8882u    /* BEQ $887C: the boot waits for the test switch to be let go */
-#define SIMPSONS_FIRQ_POINT    0x8F7Au    /* LBEQ $9054: the IRQ handler takes the DMA's FIRQ after it */
+/* BEQ: the boot waits for the test switch to be let go */
+#define SIMPSONS_SWITCH_WAIT   (simpsons_frames[simpsons_version].switch_wait)
+/* LBEQ: the IRQ handler takes the DMA's FIRQ after it */
+#define SIMPSONS_FIRQ_POINT    (simpsons_frames[simpsons_version].firq_point)
 
 /* True when the instruction at 'pc' (the fixed program's) is a wait for the next frame that finds nothing to do */
 static inline bool simpsons_frame_idle(uint16_t pc)

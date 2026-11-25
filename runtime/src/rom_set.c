@@ -3,15 +3,17 @@
  *    Description: the player's ROM set into the board's memory (game/data.h), from a .zip or a folder
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    05-11-2026
+ *    Modified:    25-11-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    Each of the set's 14 files is known by its CRC32: in a .zip by its own, whatever its name (stored or
- *    deflated: inflate.c); in a folder by MAME's name, or in the folder's simpsons.zip. The regions are laid
- *    out after ROM_START( simpsons ) in MAME's src/mame/konami/simpsons.cpp (BSD-3-Clause), as
- *    tools/simpsons_rom.py lays them out. The reference runs the original code, so it reads the set when it
- *    starts, as MAME does.
+ *    Each of a set's 14 files is known by its CRC32: in a .zip by its own, whatever its name (stored or
+ *    deflated: inflate.c); in a folder by MAME's name, or in the folder's .zip of the set (simpsons.zip). The
+ *    sets are 'simpsons', the one the repository is made from, and the versions it reads too ('simpsons2p',
+ *    'simpsons2pj': the same graphics and samples, their own programs and EEPROM); the first one the source holds
+ *    whole is read. The regions are laid out after ROM_START( simpsons ) in MAME's src/mame/konami/simpsons.cpp
+ *    (BSD-3-Clause), as tools/simpsons_rom.py lays them out. The reference runs the original code, so it reads
+ *    the set when it starts, as MAME does.
  */
 #include "game/extract.h"
 
@@ -28,7 +30,6 @@
 #define ZIP_STORED          0
 #define ZIP_DEFLATED        8
 #define ZIP_COMMENT_MOST    0xFFFFu
-#define SET_ZIP             "simpsons.zip"    /* MAME's name for the set's .zip */
 
 typedef struct
 {
@@ -36,27 +37,62 @@ typedef struct
 	uint32_t crc, size;
 } rom_file;
 
+/* A set's files: the four program chips (16c, 17c, 13c, 15c), the Z80's, the graphics and samples every version
+   shares, and the factory EEPROM */
 enum
 {
-	G02, G01, J13, J12, E03, B07, B06, B08, B09, B10, B11, D05, D04, NV, FILES
+	P16C, P17C, P13C, P15C, SOUND, B07, B06, B08, B09, B10, B11, D05, D04, NV, FILES
 };
 
-static const rom_file files[FILES] = {
-	{ "072-g02.16c", 0x580ce1d6u, 0x020000u },
-	{ "072-g01.17c", 0x9f843defu, 0x020000u },
-	{ "072-j13.13c", 0xaade2abdu, 0x020000u },
-	{ "072-j12.15c", 0x479e12f2u, 0x020000u },
-	{ "072-e03.6g", 0x866b7a35u, 0x020000u },
-	{ "072-b07.18h", 0xba1ec910u, 0x080000u },
-	{ "072-b06.16h", 0xcf2bbcabu, 0x080000u },
-	{ "072-b08.3n", 0x7de500adu, 0x100000u },
-	{ "072-b09.8n", 0xaa085093u, 0x100000u },
-	{ "072-b10.12n", 0x577dbd53u, 0x100000u },
-	{ "072-b11.16l", 0x55fab05du, 0x100000u },
-	{ "072-d05.1f", 0x1397a73bu, 0x100000u },
-	{ "072-d04.1d", 0x78778013u, 0x040000u },
-	{ "simpsons.12c.nv", 0xec3f0449u, 0x000080u },
+#define SHARED_FILES \
+	{ "072-b07.18h", 0xba1ec910u, 0x080000u }, \
+	{ "072-b06.16h", 0xcf2bbcabu, 0x080000u }, \
+	{ "072-b08.3n", 0x7de500adu, 0x100000u }, \
+	{ "072-b09.8n", 0xaa085093u, 0x100000u }, \
+	{ "072-b10.12n", 0x577dbd53u, 0x100000u }, \
+	{ "072-b11.16l", 0x55fab05du, 0x100000u }, \
+	{ "072-d05.1f", 0x1397a73bu, 0x100000u }, \
+	{ "072-d04.1d", 0x78778013u, 0x040000u }
+
+typedef struct
+{
+	const char *zip;    /* MAME's name for the set's .zip */
+	rom_file files[FILES];
+} rom_set;
+
+/* The set the repository is made from, then the other versions it reads (MAME's clones: ROM_START( simpsons2p ),
+   ROM_START( simpsons2pj )); a source is the first set it holds whole */
+static const rom_set sets[] = {
+	{ "simpsons.zip", {
+		{ "072-g02.16c", 0x580ce1d6u, 0x020000u },
+		{ "072-g01.17c", 0x9f843defu, 0x020000u },
+		{ "072-j13.13c", 0xaade2abdu, 0x020000u },
+		{ "072-j12.15c", 0x479e12f2u, 0x020000u },
+		{ "072-e03.6g", 0x866b7a35u, 0x020000u },
+		SHARED_FILES,
+		{ "simpsons.12c.nv", 0xec3f0449u, 0x000080u } } },
+	{ "simpsons2p.zip", {
+		{ "072-g02.16c", 0x580ce1d6u, 0x020000u },
+		{ "072-p01.17c", 0x07ceeaeau, 0x020000u },
+		{ "072-013.13c", 0x8781105au, 0x020000u },
+		{ "072-012.15c", 0x244f9289u, 0x020000u },
+		{ "072-g03.6g", 0x76c1850cu, 0x020000u },
+		SHARED_FILES,
+		{ "simpsons2p.12c.nv", 0xfbac4e30u, 0x000080u } } },
+	{ "simpsons2pj.zip", {
+		{ "072-s02.16c", 0x265f7a47u, 0x020000u },
+		{ "072-t01.17c", 0x91de5c2du, 0x020000u },
+		{ "072-213.13c", 0xb326a9aeu, 0x020000u },
+		{ "072-212.15c", 0x584d9d37u, 0x020000u },
+		{ "072-g03.6g", 0x76c1850cu, 0x020000u },
+		SHARED_FILES,
+		{ "simpsons2pj.12c.nv", 0x3550a54eu, 0x000080u } } },
 };
+#define SETS ((int)(sizeof(sets) / sizeof(sets[0])))
+
+static const rom_file *files;    /* the set being read */
+
+int game_rom_set;
 
 static uint32_t crc32_of(const uint8_t *data, uint32_t size)
 {
@@ -191,14 +227,15 @@ static void interleave_words(uint8_t *out, uint8_t *const *chips, int lanes, uin
 		}
 }
 
-const char *game_rom_set_load(const char *source)
+/* The files of sets[set] at 'source' into 'chips': what is wrong, or NULL */
+static const char *read_set(const char *source, int set, uint8_t **chips)
 {
 	static char problem[96];
-	uint8_t *chips[FILES] = { NULL };
 	size_t size = 0;
 	uint8_t *whole = read_whole(source, &size);
 	int file;
 
+	files = sets[set].files;
 	if (whole)
 	{
 		const int zip = read_zip(whole, size, chips);
@@ -213,37 +250,65 @@ const char *game_rom_set_load(const char *source)
 
 		read_folder(source, chips);
 		/* (a folder that holds the set's .zip, as MAME keeps it) */
-		snprintf(zip_path, sizeof(zip_path), "%s/" SET_ZIP, source);
+		snprintf(zip_path, sizeof(zip_path), "%s/%s", source, sets[set].zip);
 		if ((whole = read_whole(zip_path, &size)) != NULL)
 		{
 			read_zip(whole, size, chips);
 			free(whole);
 		}
 	}
-	problem[0] = '\0';
-	for (file = 0; file < FILES && !problem[0]; file++)
+	for (file = 0; file < FILES; file++)
 		if (!chips[file])
+		{
 			snprintf(problem, sizeof(problem), "no %s (or not this version of it)", files[file].name);
-	if (!problem[0])
+			return problem;
+		}
+	return NULL;
+}
+
+const char *game_rom_set_load(const char *source)
+{
+	static char base_problem[96];
+	uint8_t *chips[FILES] = { NULL };
+	const char *problem = NULL;
+	int set, file;
+
+	/* the first set the source holds whole; what is wrong with the base set's when none is there */
+	for (set = 0; set < SETS; set++)
+	{
+		problem = read_set(source, set, chips);
+		if (!problem)
+			break;
+		if (set == 0)
+			snprintf(base_problem, sizeof(base_problem), "%s", problem);
+		for (file = 0; file < FILES; file++)
+		{
+			free(chips[file]);
+			chips[file] = NULL;
+		}
+		problem = base_problem;
+	}
+	if (!problem)
 	{
 		uint8_t *const tiles[2] = { chips[B07], chips[B06] };
 		uint8_t *const sprites[4] = { chips[B08], chips[B09], chips[B10], chips[B11] };
 
-		memcpy(game_program, chips[G02], 0x20000u);
-		memcpy(game_program + 0x20000u, chips[G01], 0x20000u);
-		memcpy(game_program + 0x40000u, chips[J13], 0x20000u);
-		memcpy(game_program + 0x60000u, chips[J12], 0x20000u);
+		memcpy(game_program, chips[P16C], 0x20000u);
+		memcpy(game_program + 0x20000u, chips[P17C], 0x20000u);
+		memcpy(game_program + 0x40000u, chips[P13C], 0x20000u);
+		memcpy(game_program + 0x60000u, chips[P15C], 0x20000u);
 		/* the Z80's: its first 32 KB at 0000, the rest at 10000 (ROM_CONTINUE) */
 		memset(game_sound, 0, GAME_SOUND_SIZE);
-		memcpy(game_sound, chips[E03], 0x8000u);
-		memcpy(game_sound + 0x10000u, chips[E03] + 0x8000u, 0x18000u);
+		memcpy(game_sound, chips[SOUND], 0x8000u);
+		memcpy(game_sound + 0x10000u, chips[SOUND] + 0x8000u, 0x18000u);
 		interleave_words(game_tiles, tiles, 2, 0x80000u);
 		interleave_words(game_sprites, sprites, 4, 0x100000u);
 		memcpy(game_samples, chips[D05], 0x100000u);
 		memcpy(game_samples + 0x100000u, chips[D04], 0x40000u);
 		memcpy(game_eeprom, chips[NV], GAME_EEPROM_SIZE);
+		game_rom_set = set;
 	}
 	for (file = 0; file < FILES; file++)
 		free(chips[file]);
-	return problem[0] ? problem : NULL;
+	return problem;
 }
