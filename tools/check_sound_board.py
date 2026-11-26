@@ -34,8 +34,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-CONTROLS = ROOT / "tests" / "controls"
+import game_profile  # (the game's: its root, and the version --set names)
+
+ROOT = game_profile.ROOT
+CONTROLS = game_profile.CONTROLS
+# (a version's runs read its ROM)
+ROM_OPTIONS = ["--rom", str(game_profile.ROM)] if game_profile.VERSION else []
 
 
 def reference_frames(references, name):
@@ -62,7 +66,7 @@ def run(kref, timing, script, out):
     started = time.time()
     result = subprocess.run([str(kref), "--script", str(script), "--sound-timing", str(timing),
                              "--sound-board-check", str(out / f"{script.stem}.txt"),
-                             "--hashes", str(out / f"{script.stem}_hashes.txt")],
+                             "--hashes", str(out / f"{script.stem}_hashes.txt")] + ROM_OPTIONS,
                             capture_output=True, text=True, cwd=str(ROOT))
     summary = next((line for line in result.stdout.splitlines() if line.startswith("sound board check:")), None)
     frames = next((line.split()[1] for line in result.stdout.splitlines() if line.startswith("frames:")), "?")
@@ -72,9 +76,9 @@ def run(kref, timing, script, out):
 
 def main():
     arguments = sys.argv[1:]
-    jobs, bin_dir, out = 3, ROOT / "build" / "bin", ROOT / "build" / "sound_check"
-    timing = ROOT / "build" / "sound" / "timing.txt"
-    references = ROOT / "build" / "scenarios"
+    jobs, bin_dir, out = 3, ROOT / "build" / "bin", game_profile.BUILD / "sound_check"
+    timing = game_profile.SOUND_TIMING
+    references = game_profile.SCENARIOS
     names = []
     while arguments:
         argument = arguments.pop(0)

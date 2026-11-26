@@ -1,6 +1,6 @@
 """
 Name:        match_version.py
-Description: runs the shared core's konami_cpu/versions.py (tools/core) for this game: symbols.txt carried over to
+Description: runs the shared core's versions.py (tools/core) for this game: symbols.txt and sound_symbols.txt carried to
              another version of the game (simpsons2p, simpsons2pj)
 Version:     0.1.0
 Created:     25-11-2026
@@ -16,4 +16,4 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 sys.path[:0] = [str(TOOLS / "core"), str(TOOLS)]
-runpy.run_module("konami_cpu.versions", run_name="__main__")
+runpy.run_module("versions", run_name="__main__")

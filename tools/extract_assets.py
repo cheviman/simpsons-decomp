@@ -314,12 +314,12 @@ def main():
     check = "--check" in arguments
     if check:
         arguments.remove("--check")
-    out = ROOT / "assets"
+    out = game_profile.ASSETS
     if "--out" in arguments:
         position = arguments.index("--out")
         out = Path(arguments[position + 1])
         del arguments[position:position + 2]
-    source = Path(arguments[0]) if arguments else ROOT / "rom"
+    source = Path(arguments[0]) if arguments else game_profile.ROM
     found_set = rom.load_set(source)
     if check:
         failures = 0
@@ -358,7 +358,7 @@ def main():
         if (out / folder).is_dir():
             shutil.rmtree(out / folder)
     image = rom.build_program(found_set)
-    analysis = konami_analysis.Analysis(image, konami_analysis.load_symbols(ROOT / "symbols.txt"))
+    analysis = konami_analysis.Analysis(image, konami_analysis.load_symbols(game_profile.SYMBOLS))
     analysis.run()
     walk = data_walk.Walk(analysis)
     walk.run()
@@ -373,7 +373,7 @@ def main():
                  LAYER_PALETTES)
     print(f"tiles: {len(found)} sheets, {sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
     # the program's data: every byte that is not code, by the coverage's classes and the walk's kinds
-    reads, _ = coverage.load_reads([ROOT / "build" / "reads"]) if (ROOT / "build" / "reads").exists() else ({}, {})
+    reads, _ = coverage.load_reads([game_profile.READS]) if game_profile.READS.exists() else ({}, {})
     analysis.described.extend((first, stop) for first, (stop, _) in walk.spans.items())
     classes = coverage.classify(analysis, coverage.data_references(analysis, reads), reads)
     names = {place: symbol.name for place, symbol in analysis.symbols.items()}
@@ -399,7 +399,7 @@ def main():
                 readers[place].add(function)
     taken = set(names.values()) | set(functions.values()) | set(re.findall(
         r"^[0-9A-Fa-f]{4,6}\s+(?:var|io|table|data|func|code)\s+(\w+)",
-        (ROOT / "symbols.txt").read_text(encoding="utf-8"), re.M))
+        game_profile.SYMBOLS.read_text(encoding="utf-8"), re.M))
     # each object kind's animation table by its set's name (the fixed program reaches it through a bank and an offset,
     # which no ref line follows): its animations, their frames' sprite lists, take their names from it
     for (bank, offset), set_name in sorted(animation_set_names(walk, image).items()):
@@ -416,14 +416,14 @@ def main():
                                          {place for place, kind in classes.items() if kind == coverage.DESCRIBED},
                                          {place for place, kind in classes.items() if kind == coverage.FILL}, names,
                                          out / "data", set(analysis.instructions),
-                                         data_assets.Layouts(ROOT / "symbols.txt"), walk.code_reads,
+                                         data_assets.Layouts(game_profile.SYMBOLS), walk.code_reads,
                                          readers=readers, taken=taken, function_at=function_at)
     print(f"data: {count} pieces in {len(families)} files")
     sound = rom.build_sound(found_set)
-    program = z80_analysis.load_program(sound, ROOT / "sound_symbols.txt")
+    program = z80_analysis.load_program(sound, game_profile.SOUND_SYMBOLS)
     code = {byte for address, instruction in program.analysis.instructions.items()
             for byte in range(address, address + instruction.length)}
-    count = sound_data_assets.export(sound, code, ROOT / "sound_symbols.txt", out / "sound_data")
+    count = sound_data_assets.export(sound, code, game_profile.SOUND_SYMBOLS, out / "sound_data")
     print(f"sound data: {count} pieces")
     samples, rest = sound_assets.write(rom.build_sound(found_set), rom.build_samples(found_set), out / "sounds")
     print(f"sounds: {samples} samples, {rest} pieces no sample plays")
