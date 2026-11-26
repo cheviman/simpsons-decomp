@@ -75,10 +75,12 @@ target_link_libraries(simpsons_assets PUBLIC simpsons_runtime simpsons_inflate)
 
 # The game's own sound board: the Z80 sound program decompiled to C (src/sound/, tools/decompile_sound.py) on its
 # timing model and the board's chips (runtime/src/sound_cpu.c, sound_board.c, simpsons/sound_board.h): the samples and
-# the RAM MAME's board makes under the same timing model (kref --sound-timing --sound-board-check)
-file(GLOB SIMPSONS_SOUND_PROGRAM CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/sound/*.c)
+# the RAM MAME's board makes under the same timing model (kref --sound-timing --sound-board-check). SIMPSONS_SOUND_DIR
+# picks another copy (a version's: tools/decompile_sound.py --set SET writes build/versions/SET/src/sound)
+set(SIMPSONS_SOUND_DIR ${CMAKE_SOURCE_DIR}/src/sound CACHE PATH "The sound program's C (tools/decompile_sound.py)")
+file(GLOB SIMPSONS_SOUND_PROGRAM CONFIGURE_DEPENDS ${SIMPSONS_SOUND_DIR}/*.c)
 add_library(simpsons_sound STATIC runtime/src/sound_cpu.c runtime/src/sound_board.c ${SIMPSONS_SOUND_PROGRAM})
-target_include_directories(simpsons_sound PUBLIC runtime/include PRIVATE runtime/src src/sound)
+target_include_directories(simpsons_sound PUBLIC runtime/include PRIVATE runtime/src ${SIMPSONS_SOUND_DIR})
 target_link_libraries(simpsons_sound PUBLIC simpsons_sound_chips simpsons_runtime)
 if(MSVC)
 	target_compile_options(simpsons_sound PRIVATE /wd4102 /wd4244)
