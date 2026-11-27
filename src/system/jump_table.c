@@ -272,7 +272,7 @@ void unused_vector_enemy_become_goon(uint16_t object)
 }
 
 /* Prints the BCD byte in A as two digits at the tile RAM's X in colour B, a blank for a leading 0. */
-void print_bcd_byte(uint16_t place, uint16_t value)
+void print_bcd_byte_4p(uint16_t place, uint16_t value)
 {
 	uint8_t bcd_byte = 0, high_digit = 0;
 	uint8_t saved_bcd_byte = 0;
@@ -291,6 +291,12 @@ void print_bcd_byte(uint16_t place, uint16_t value)
 	io_write8(tile_place, high_digit);
 	mem_write8(place - 0x2000u, (uint8_t)value);
 	mem_write8(place, saved_bcd_byte & 0xFu);
+}
+
+/* Prints the BCD byte in A as two digits at the tile RAM's X in colour B, a blank for a leading 0. */
+void print_bcd_byte_2p(uint16_t place, uint16_t value)
+{
+	print_two_digits(place, value);
 }
 
 /* Unused: jumps to fireman_goon_effect. */
@@ -401,7 +407,7 @@ void enemy_react_with_pits(uint16_t object)
 
 /* Clears the 6 objects of list 2 (4D40), all but the ones lending their sprites (flags 1), keeping their
    sprite slots. */
-uint16_t clear_child_objects(void)
+uint16_t clear_child_objects_4p(void)
 {
 	uint8_t clear_value = 0, clear_value_high = 0;
 	uint16_t object_place = 0;
@@ -437,6 +443,17 @@ uint16_t clear_child_objects(void)
 		cleared_objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
 	return object_place;
+}
+
+/* Clears the 6 objects of list 2 (4D40), all but the ones lending their sprites (flags 1), keeping their
+   sprite slots. */
+uint16_t clear_child_objects_2p(void)
+{
+	uint16_t object_place = 0;
+
+	object_place = OBJECT_ADDRESS(8);
+	cleared_objects_left = 6u;
+	return clear_objects_keeping_sprites(object_place);
 }
 
 /* Runs the enemy's shared hit reaction by field action; then, for the actions under 0A, stops it at the
@@ -504,13 +521,19 @@ void enemy_react_with_walls(uint16_t object)
 }
 
 /* Jumps to ask_sound_cpu_check. */
-void vector_ask_sound_cpu_check(uint16_t *p_x, uint16_t *p_d)
+void vector_ask_sound_cpu_check_4p(uint16_t *p_x, uint16_t *p_d)
 {
 	uint16_t d = 0, x = 0;
 
 	*p_x = x;
 	*p_d = d;
-	ask_sound_cpu_check(p_x, p_d);
+	ask_sound_cpu_check_4p(p_x, p_d);
+}
+
+/* Jumps to ask_sound_cpu_check. */
+uint16_t vector_ask_sound_cpu_check_2p(void)
+{
+	return ask_sound_cpu_check_2p();
 }
 
 /* Asks the Z80 to check the K053260's sample ROMs (command FE88), without waiting. */
@@ -526,7 +549,7 @@ uint16_t start_sample_rom_check(void)
 }
 
 /* Asks the Z80 for the check of the sample ROM 1F (commands F585 and F484), waiting for each answer. */
-void check_sample_rom_1f(void)
+void check_sample_rom_1f_4p(void)
 {
 	uint16_t command = 0;
 
@@ -536,8 +559,26 @@ void check_sample_rom_1f(void)
 	send_sound_command_and_wait(command);
 }
 
+/* Asks the Z80 for the check of the sample ROM 1F (commands F585 and F484), waiting for each answer. */
+uint16_t check_sample_rom_1f_2p(void)
+{
+	uint8_t a = 0;
+	uint16_t d = 0;
+	uint8_t stack = 0;
+
+	d = 0xF585u;
+	d = send_sound_command_and_wait(d);
+	a = (uint8_t)(d >> 8);
+	stack = a;
+	d = 0xF484u;
+	d = send_sound_command_and_wait(d);
+	a = (uint8_t)(d >> 8);
+	d = ((uint32_t)stack << 8) | a;
+	return d;
+}
+
 /* Asks the Z80 for the check of the sample ROM 1D (commands F787 and F686), waiting for each answer. */
-void check_sample_rom_1d(void)
+void check_sample_rom_1d_4p(void)
 {
 	uint16_t command = 0;
 
@@ -545,6 +586,24 @@ void check_sample_rom_1d(void)
 	send_sound_command_and_wait(command);
 	command = 0xF686u;
 	send_sound_command_and_wait(command);
+}
+
+/* Asks the Z80 for the check of the sample ROM 1D (commands F787 and F686), waiting for each answer. */
+uint16_t check_sample_rom_1d_2p(void)
+{
+	uint8_t a = 0;
+	uint16_t d = 0;
+	uint8_t stack = 0;
+
+	d = 0xF787u;
+	d = send_sound_command_and_wait(d);
+	a = (uint8_t)(d >> 8);
+	stack = a;
+	d = 0xF686u;
+	d = send_sound_command_and_wait(d);
+	a = (uint8_t)(d >> 8);
+	d = ((uint32_t)stack << 8) | a;
+	return d;
 }
 
 /* Sets Z when the Z80 has answered start_sample_rom_check (88 in 1FC7). */
@@ -1031,13 +1090,19 @@ void vector_clear_layer_b(void)
 }
 
 /* Jumps to clear_text_layer. */
-void vector_clear_text_layer(uint16_t *p_x, uint16_t *p_d)
+void vector_clear_text_layer_4p(uint16_t *p_x, uint16_t *p_d)
 {
 	uint16_t d = 0, x = 0;
 
 	*p_x = x;
 	*p_d = d;
-	clear_text_layer(p_x, p_d);
+	clear_text_layer_4p(p_x, p_d);
+}
+
+/* Jumps to clear_text_layer. */
+uint16_t vector_clear_text_layer_2p(void)
+{
+	return clear_text_layer_2p();
 }
 
 /* Jumps to queue_sound_always. */
@@ -1062,7 +1127,7 @@ uint16_t vector_high_score_rank(uint16_t score)
 }
 
 /* Prints the BCD word in D as four digits at the tile RAM's X, blanks for the leading zeros. */
-void print_bcd_word(uint16_t place, uint16_t value)
+void print_bcd_word_4p(uint16_t place, uint16_t value)
 {
 	uint8_t digit = 0, digit_2 = 0, digit_3 = 0, high_byte = 0, low_byte = 0;
 	uint8_t high_digits = 0, low_digits = 0;
@@ -1087,6 +1152,47 @@ void print_bcd_word(uint16_t place, uint16_t value)
 	tile_place_2 = place;
 	place = tile_place_2 + 1u;
 	mem_write8(tile_place_2, digit_2);
+	low_byte = (uint8_t)value;
+	low_digits = low_byte;
+	nibble_3 = (((low_byte >> 1) >> 1) >> 1) >> 1;
+	digit_3 = nibble_3;
+	if (nibble_3 == 0u && high_digits == 0u)
+		digit_3 = 0x10u;
+	mem_write8(place - 0x2000u, 0u);
+	tile_place_3 = place;
+	place = tile_place_3 + 1u;
+	mem_write8(tile_place_3, digit_3);
+	mem_write8(place - 0x2000u, 0u);
+	mem_write8(place, low_digits & 0xFu);
+}
+
+/* Prints the BCD word in D as four digits at the tile RAM's X, blanks for the leading zeros. */
+void print_bcd_word_2p(uint16_t place, uint16_t value)
+{
+	uint8_t a = 0, digit = 0, digit_3 = 0, high_byte = 0, low_byte = 0;
+	uint8_t high_digits = 0, low_digits = 0;
+	uint8_t nibble = 0, nibble_3 = 0;
+	uint16_t tile_place = 0, tile_place_2 = 0, tile_place_3 = 0;
+
+	high_byte = (uint8_t)(value >> 8);
+	high_digits = high_byte;
+	nibble = (((high_byte >> 1) >> 1) >> 1) >> 1;
+	digit = nibble;
+	if (nibble == 0u)
+		digit = 0x10u;
+	mem_write8(place - 0x2000u, 0u);
+	tile_place = place;
+	place = tile_place + 1u;
+	mem_write8(tile_place, digit);
+	a = high_digits;
+	if (high_digits != 0u)
+		a &= 0xFu;
+	else
+		a = 0x10u;
+	mem_write8(place - 0x2000u, 0u);
+	tile_place_2 = place;
+	place = tile_place_2 + 1u;
+	mem_write8(tile_place_2, a);
 	low_byte = (uint8_t)value;
 	low_digits = low_byte;
 	nibble_3 = (((low_byte >> 1) >> 1) >> 1) >> 1;
@@ -1314,7 +1420,7 @@ void vector_set_scroll_y(uint16_t scroll_y)
 }
 
 /* Prints the text at U (an address, its characters, '/' a new address, ' */
-void print_big_text(uint16_t text, uint16_t colour)
+void print_big_text_4p(uint16_t text, uint16_t colour)
 {
 	uint8_t attribute = 0, character = 0;
 	uint16_t place = 0;
@@ -1352,6 +1458,35 @@ void print_big_text(uint16_t text, uint16_t colour)
 	}
 }
 
+/* Prints the text at U (an address, its characters, '/' a new address, ' */
+void print_big_text_2p(uint16_t u, uint16_t d)
+{
+	uint8_t a = 0, b = 0;
+	uint16_t d_2 = 0, x = 0;
+	uint16_t t1 = 0, t2 = 0;
+
+	a = (d >> 8) + 2u;
+	for (;;)
+	{
+		t1 = u;
+		u = t1 + 2u;
+		x = mem_read16(t1);
+		for (;;)
+		{
+			t2 = u;
+			u = t2 + 1u;
+			b = mem_read8(t2);
+			if (b == 0x23u)
+				return;
+			if (b == 0x2Fu)
+				break;
+			d_2 = ((uint32_t)a << 8) | b;
+			print_big_character(x, d_2);
+			x += 2u;
+		}
+	}
+}
+
 /* Blanks a text that print_big_text printed, 2 x 2 tiles a character. */
 void erase_big_text(uint16_t text)
 {
@@ -1384,4 +1519,16 @@ void erase_big_text(uint16_t text)
 			place += 2u;
 		}
 	}
+}
+
+/* Unused: goes to print_big_character. */
+void unused_vector_to_print_big_character(uint16_t x, uint16_t d)
+{
+	print_big_character(x, d);
+}
+
+/* Goes to print_big_text (the ending's staff roll calls it here) */
+void print_big_text_vector(uint16_t u, uint16_t d)
+{
+	print_big_text_2p(u, d);
 }

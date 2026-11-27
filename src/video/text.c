@@ -152,3 +152,44 @@ uint16_t print_hex_word(uint16_t place, uint16_t value)
 	value = ((uint32_t)low_byte << 8) | colour;
 	return value;
 }
+
+/* Prints character B (its four tiles from (B - 30) x 4) in 2 x 2 tiles at X, in colour A */
+void print_big_character(uint16_t x, uint16_t d)
+{
+	uint8_t b = 0;
+
+	b = ((d - 0x30u) << 1) << 1;
+	mem_write8(x - 0x2000u, ((d & ~0xFFu) | b) >> 8);
+	mem_write8(x, b);
+	b++;
+	mem_write8(x - 0x1FFFu, ((d & ~0xFFu) | b) >> 8);
+	mem_write8(x + 1u, b);
+	b++;
+	mem_write8(x - 0x1FC0u, ((d & ~0xFFu) | b) >> 8);
+	mem_write8(x + 0x40u, b);
+	b++;
+	mem_write8(x - 0x1FBFu, ((d & ~0xFFu) | b) >> 8);
+	mem_write8(x + 0x41u, b);
+}
+
+/* Prints A's two BCD digits at X in colour B, a blank (tile 10) for a leading 0 */
+void print_two_digits(uint16_t place, uint16_t d)
+{
+	uint8_t a = 0, high_digit = 0;
+	uint8_t saved_bcd_byte = 0;
+	uint8_t high_nibble = 0;
+	uint16_t tile_place = 0;
+
+	a = (uint8_t)(d >> 8);
+	saved_bcd_byte = a;
+	high_nibble = (((a >> 1) >> 1) >> 1) >> 1;
+	high_digit = high_nibble;
+	if (high_nibble == 0u)
+		high_digit = 0x10u;
+	io_write8(place - 0x2000u, (uint8_t)d);
+	tile_place = place;
+	place = tile_place + 1u;
+	io_write8(tile_place, high_digit);
+	mem_write8(place - 0x2000u, (uint8_t)d);
+	mem_write8(place, saved_bcd_byte & 0xFu);
+}

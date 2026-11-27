@@ -114,8 +114,8 @@ comment gauge_draw_seat_character_picture Draws the gauge picture of character A
 # --- bank 2F: the test mode and the character select
 05E2BB  func  test_print_seat_coinage
 comment test_print_seat_coinage Prints a seat's coin setting: the coins (7AC9) and credits (7ADB) of its choice, with COIN (7B07) and CREDIT (7B0C)
-05E3BC  func  test_coin_setting_page_2p
-comment test_coin_setting_page_2p The second seat's coin setting page: 02 20 at 2127 (its title's 2P) and the page on its setting (5A5A), as test_coin_setting_page opens the first seat's (5A59)
+05E3BC  func  test_coin_setting_page_second_seat
+comment test_coin_setting_page_second_seat The second seat's coin setting page: 02 20 at 2127 (its title's 2P) and the page on its setting (5A5A), as test_coin_setting_page opens the first seat's (5A59)
 05EA1C  func  eeprom_long_delay
 comment eeprom_long_delay Waits a run of NOPs (the EEPROM's send and receive routines call it between the clock's edges)
 05EE8A  func  game_start_count_down

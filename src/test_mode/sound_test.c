@@ -12,42 +12,42 @@
 #include "game.h"
 
 /* The 5 MUSIC CHECK page, by its step */
-void test_music_page(uint16_t d)
+void test_music_page_4p(uint16_t d)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
-	page_steps = test_music_page_steps_ADDRESS;
+	page_steps = test_music_page_steps_ADDRESS_4p;
 	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &carry);
+		test_menu_open_4p(&ignored16, &carry);
 		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
-		test_menu_update(&ignored16, &carry);
+		test_menu_update_4p(&ignored16, &carry);
 		return;
-	case test_rom_check_page_steps_ADDRESS:
+	case test_rom_check_page_steps_ADDRESS_4p:
 		test_rom_check_open(page_steps);
 		return;
 	case 0x60A3u:
 		test_rom_check_run(&ignored16, &carry);
 		return;
-	case test_screen_check_page_steps_ADDRESS:
+	case test_screen_check_page_steps_ADDRESS_4p:
 		test_screen_check_draw(&ignored16, &carry);
 		return;
-	case test_color_check_page_steps_ADDRESS:
+	case test_color_check_page_steps_ADDRESS_4p:
 		test_color_check_draw(&ignored16, &carry);
 		return;
-	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &carry);
+	case test_io_check_page_steps_ADDRESS_4p:
+		test_io_check_open_4p(page_steps, &ignored16, &carry);
 		return;
 	case 0x617Fu:
-		test_io_check_run(&ignored16, &carry);
+		test_io_check_run_4p(&ignored16, &carry);
 		return;
-	case test_music_page_steps_ADDRESS:
+	case test_music_page_steps_ADDRESS_4p:
 		test_music_open(page_steps);
 		return;
 	case 0x621Du:
@@ -59,7 +59,7 @@ void test_music_page(uint16_t d)
 	case 0x6221u:
 		test_music_replay(&ignored16, &carry);
 		return;
-	case test_sound_page_steps_ADDRESS:
+	case test_sound_page_steps_ADDRESS_4p:
 		test_sound_open(page_steps);
 		return;
 	case 0x6279u:
@@ -71,10 +71,10 @@ void test_music_page(uint16_t d)
 	case 0x627Du:
 		test_sound_replay(&ignored16, &carry);
 		return;
-	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &carry);
+	case test_options_page_steps_ADDRESS_4p:
+		test_options_open_4p(&ignored16, &carry);
 		return;
-	case test_choose_setting_steps_ADDRESS:
+	case test_choose_setting_steps_ADDRESS_4p:
 		setting = (uint16_t)leftover_y;
 		test_choose_setting_open(page_steps, setting, &d, &carry);
 		return;
@@ -82,10 +82,91 @@ void test_music_page(uint16_t d)
 		setting = (uint16_t)leftover_y;
 		test_choose_setting_run(setting, &d, &carry);
 		return;
-	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &carry);
+	case test_factory_setting_page_steps_ADDRESS_4p:
+		test_factory_setting_apply_4p(page_steps, &ignored16, &carry);
 		return;
 	case 0x646Fu:
+		test_factory_setting_wait(&ignored16, &carry);
+		return;
+	}
+}
+
+/* The 5 MUSIC CHECK page, by its step */
+void test_music_page_2p(uint16_t d)
+{
+	uint32_t carry = 0;
+	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
+
+	page_steps = test_music_page_steps_ADDRESS_2p;
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	{
+	case test_menu_page_steps_ADDRESS:
+		test_menu_open_2p(&ignored16, &carry);
+		return;
+	case 0x6049u:
+	case 0x60CAu:
+	case 0x60F3u:
+	case 0x62ADu:
+		test_menu_update_2p(&ignored16, &carry);
+		return;
+	case test_rom_check_page_steps_ADDRESS_2p:
+		test_rom_check_open(page_steps);
+		return;
+	case 0x60A2u:
+	case 0x62FBu:
+		test_rom_check_run(&ignored16, &carry);
+		return;
+	case test_screen_check_page_steps_ADDRESS_2p:
+		test_screen_check_draw(&ignored16, &carry);
+		return;
+	case test_color_check_page_steps_ADDRESS_2p:
+		test_color_check_draw(&ignored16, &carry);
+		return;
+	case test_io_check_page_steps_ADDRESS_2p:
+		test_io_check_open_2p(page_steps);
+		return;
+	case 0x617Eu:
+		test_io_check_run_2p(&ignored16, &carry);
+		return;
+	case test_music_page_steps_ADDRESS_2p:
+		test_music_open(page_steps);
+		return;
+	case 0x61FFu:
+		test_music_first_choice(&ignored16, &carry);
+		return;
+	case 0x6201u:
+		test_music_choice(&d, &carry);
+		return;
+	case 0x6203u:
+		test_music_replay(&ignored16, &carry);
+		return;
+	case test_sound_page_steps_ADDRESS_2p:
+		test_sound_open(page_steps);
+		return;
+	case 0x625Bu:
+		test_sound_first_choice(&ignored16, &carry);
+		return;
+	case 0x625Du:
+		test_sound_choice(&d, &carry);
+		return;
+	case 0x625Fu:
+		test_sound_replay(&ignored16, &carry);
+		return;
+	case test_options_page_steps_ADDRESS_2p:
+		test_options_open_by_coin_mechanism(&ignored16, &carry);
+		return;
+	case test_choose_setting_steps_ADDRESS_2p:
+		setting = (uint16_t)leftover_y;
+		test_choose_setting_open(page_steps, setting, &d, &carry);
+		return;
+	case 0x6451u:
+		setting = (uint16_t)leftover_y;
+		test_choose_setting_run(setting, &d, &carry);
+		return;
+	case test_factory_setting_page_steps_ADDRESS_2p:
+		test_factory_setting_apply_2p(page_steps, &ignored16, &carry);
+		return;
+	case 0x6493u:
 		test_factory_setting_wait(&ignored16, &carry);
 		return;
 	}
@@ -145,7 +226,7 @@ void test_music_replay(uint16_t *p_d, uint32_t *p_carry)
 }
 
 /* Plays music number 5915 from the music list */
-void test_music_play(uint16_t *p_d, uint32_t *p_carry)
+void test_music_play_4p(uint16_t *p_d, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint8_t number = 0;
@@ -153,6 +234,22 @@ void test_music_play(uint16_t *p_d, uint32_t *p_carry)
 
 	number = test_music_number;
 	commands = 0x68EFu;
+	number -= 0x30u;
+	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
+	carry = vector_queue_sound(sound_test_command);
+	*p_d = sound_test_command;
+	*p_carry = carry;
+}
+
+/* Plays music number 5915 from the music list */
+void test_music_play_2p(uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint8_t number = 0;
+	uint16_t commands = 0, sound_test_command = 0;
+
+	number = test_music_number;
+	commands = 0x6913u;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
 	carry = vector_queue_sound(sound_test_command);
@@ -203,42 +300,42 @@ void test_sound_test_first_press(uint16_t *p_d, uint32_t *p_line_chosen)
 }
 
 /* The 6 SOUND CHECK page, by its step */
-void test_sound_page(uint16_t d)
+void test_sound_page_4p(uint16_t d)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
-	page_steps = test_sound_page_steps_ADDRESS;
+	page_steps = test_sound_page_steps_ADDRESS_4p;
 	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &carry);
+		test_menu_open_4p(&ignored16, &carry);
 		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
-		test_menu_update(&ignored16, &carry);
+		test_menu_update_4p(&ignored16, &carry);
 		return;
-	case test_rom_check_page_steps_ADDRESS:
+	case test_rom_check_page_steps_ADDRESS_4p:
 		test_rom_check_open(page_steps);
 		return;
 	case 0x60A3u:
 		test_rom_check_run(&ignored16, &carry);
 		return;
-	case test_screen_check_page_steps_ADDRESS:
+	case test_screen_check_page_steps_ADDRESS_4p:
 		test_screen_check_draw(&ignored16, &carry);
 		return;
-	case test_color_check_page_steps_ADDRESS:
+	case test_color_check_page_steps_ADDRESS_4p:
 		test_color_check_draw(&ignored16, &carry);
 		return;
-	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &carry);
+	case test_io_check_page_steps_ADDRESS_4p:
+		test_io_check_open_4p(page_steps, &ignored16, &carry);
 		return;
 	case 0x617Fu:
-		test_io_check_run(&ignored16, &carry);
+		test_io_check_run_4p(&ignored16, &carry);
 		return;
-	case test_music_page_steps_ADDRESS:
+	case test_music_page_steps_ADDRESS_4p:
 		test_music_open(page_steps);
 		return;
 	case 0x621Du:
@@ -250,7 +347,7 @@ void test_sound_page(uint16_t d)
 	case 0x6221u:
 		test_music_replay(&ignored16, &carry);
 		return;
-	case test_sound_page_steps_ADDRESS:
+	case test_sound_page_steps_ADDRESS_4p:
 		test_sound_open(page_steps);
 		return;
 	case 0x6279u:
@@ -262,10 +359,10 @@ void test_sound_page(uint16_t d)
 	case 0x627Du:
 		test_sound_replay(&ignored16, &carry);
 		return;
-	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &carry);
+	case test_options_page_steps_ADDRESS_4p:
+		test_options_open_4p(&ignored16, &carry);
 		return;
-	case test_choose_setting_steps_ADDRESS:
+	case test_choose_setting_steps_ADDRESS_4p:
 		setting = (uint16_t)leftover_y;
 		test_choose_setting_open(page_steps, setting, &d, &carry);
 		return;
@@ -273,10 +370,91 @@ void test_sound_page(uint16_t d)
 		setting = (uint16_t)leftover_y;
 		test_choose_setting_run(setting, &d, &carry);
 		return;
-	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &carry);
+	case test_factory_setting_page_steps_ADDRESS_4p:
+		test_factory_setting_apply_4p(page_steps, &ignored16, &carry);
 		return;
 	case 0x646Fu:
+		test_factory_setting_wait(&ignored16, &carry);
+		return;
+	}
+}
+
+/* The 6 SOUND CHECK page, by its step */
+void test_sound_page_2p(uint16_t d)
+{
+	uint32_t carry = 0;
+	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
+
+	page_steps = test_sound_page_steps_ADDRESS_2p;
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	{
+	case test_menu_page_steps_ADDRESS:
+		test_menu_open_2p(&ignored16, &carry);
+		return;
+	case 0x6049u:
+	case 0x60CAu:
+	case 0x60F3u:
+	case 0x62ADu:
+		test_menu_update_2p(&ignored16, &carry);
+		return;
+	case test_rom_check_page_steps_ADDRESS_2p:
+		test_rom_check_open(page_steps);
+		return;
+	case 0x60A2u:
+	case 0x62FBu:
+		test_rom_check_run(&ignored16, &carry);
+		return;
+	case test_screen_check_page_steps_ADDRESS_2p:
+		test_screen_check_draw(&ignored16, &carry);
+		return;
+	case test_color_check_page_steps_ADDRESS_2p:
+		test_color_check_draw(&ignored16, &carry);
+		return;
+	case test_io_check_page_steps_ADDRESS_2p:
+		test_io_check_open_2p(page_steps);
+		return;
+	case 0x617Eu:
+		test_io_check_run_2p(&ignored16, &carry);
+		return;
+	case test_music_page_steps_ADDRESS_2p:
+		test_music_open(page_steps);
+		return;
+	case 0x61FFu:
+		test_music_first_choice(&ignored16, &carry);
+		return;
+	case 0x6201u:
+		test_music_choice(&d, &carry);
+		return;
+	case 0x6203u:
+		test_music_replay(&ignored16, &carry);
+		return;
+	case test_sound_page_steps_ADDRESS_2p:
+		test_sound_open(page_steps);
+		return;
+	case 0x625Bu:
+		test_sound_first_choice(&ignored16, &carry);
+		return;
+	case 0x625Du:
+		test_sound_choice(&d, &carry);
+		return;
+	case 0x625Fu:
+		test_sound_replay(&ignored16, &carry);
+		return;
+	case test_options_page_steps_ADDRESS_2p:
+		test_options_open_by_coin_mechanism(&ignored16, &carry);
+		return;
+	case test_choose_setting_steps_ADDRESS_2p:
+		setting = (uint16_t)leftover_y;
+		test_choose_setting_open(page_steps, setting, &d, &carry);
+		return;
+	case 0x6451u:
+		setting = (uint16_t)leftover_y;
+		test_choose_setting_run(setting, &d, &carry);
+		return;
+	case test_factory_setting_page_steps_ADDRESS_2p:
+		test_factory_setting_apply_2p(page_steps, &ignored16, &carry);
+		return;
+	case 0x6493u:
 		test_factory_setting_wait(&ignored16, &carry);
 		return;
 	}
@@ -349,7 +527,7 @@ void test_sound_replay(uint16_t *p_d, uint32_t *p_carry)
 }
 
 /* Plays sound number 5916 from the effects' list */
-void test_sound_play(uint16_t *p_d, uint32_t *p_carry)
+void test_sound_play_4p(uint16_t *p_d, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint8_t number = 0;
@@ -357,6 +535,22 @@ void test_sound_play(uint16_t *p_d, uint32_t *p_carry)
 
 	number = test_sound_number;
 	commands = 0x6799u;
+	number -= 0x30u;
+	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
+	carry = vector_queue_sound(sound_test_command);
+	*p_d = sound_test_command;
+	*p_carry = carry;
+}
+
+/* Plays sound number 5916 from the effects' list */
+void test_sound_play_2p(uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint8_t number = 0;
+	uint16_t commands = 0, sound_test_command = 0;
+
+	number = test_sound_number;
+	commands = 0x67BDu;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
 	carry = vector_queue_sound(sound_test_command);

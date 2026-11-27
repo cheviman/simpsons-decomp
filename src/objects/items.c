@@ -119,7 +119,7 @@ void food_jump_out_bounce(uint16_t object)
 }
 
 /* When its time runs out uneaten, turns into a puff. */
-void food_jump_out_expire(uint16_t object)
+void food_jump_out_expire_4p(uint16_t object)
 {
 	uint8_t timer = 0, state = 0;
 
@@ -129,6 +129,21 @@ void food_jump_out_expire(uint16_t object)
 	{
 		OBJECT(object)->kind = 4u;
 		OBJECT(object)->animation = 0x80u;
+		OBJECT(object)->flags = 0x80u;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
+/* When its time runs out uneaten, turns into a puff. */
+void food_jump_out_expire_2p(uint16_t object)
+{
+	uint8_t timer = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer == 1u)
+	{
 		OBJECT(object)->flags = 0x80u;
 		state = OBJECT(object)->state;
 		OBJECT(object)->state = state + 1u;
@@ -675,4 +690,15 @@ void carried_item_pop(uint16_t object)
 	OBJECT(object)->timer = 0x20u;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
+}
+
+/* Sets the object's kind (04) to 4 and moves its state (02) on; no scenario reaches it */
+void food_jump_out_start_vanish(uint16_t object)
+{
+	uint8_t state = 0;
+
+	OBJECT(object)->kind = 4u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	food_jump_out_vanish(object);
 }

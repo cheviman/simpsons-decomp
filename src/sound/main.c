@@ -66,7 +66,7 @@ uint16_t BOARD_ORIGINAL(sound_reset)(void)
    starts the PCM effect of effect_handlers_2 the argument picks on a K053260 record, 7F hands the
    argument to the record playing effect 7F; any other command goes to start_sound, and so do as many
    commands after it as the argument says. */
-void sound_command(void)
+void sound_command_4p(void)
 {
 	uint8_t command = 0, failure_bits = 0, failures = 0, priority = 0, sound_2 = 0, volume = 0;
 	uint16_t bytes_left = 0, channel = 0, count = 0, handler = 0, program_sum = 0, sample_1_sum = 0, sample_2_sum = 0, sound = 0, stride = 0, sum = 0;
@@ -738,7 +738,707 @@ void sound_command(void)
 		z80_block(39);
 		saved_sound_2 = sound_2;
 		saved_sound = sound;
-		start_sound(sound_2);
+		start_sound_4p(sound_2);
+		z80_block(32);
+		sound_2 = saved_sound_2 + 1u;
+		sound = (uint32_t)(uint8_t)((saved_sound >> 8) - 1u) << 8;
+		if (sound >> 8 == 0u)
+			break;
+		z80_cycles(5);
+	}
+	z80_block(10);
+}
+
+/* The interrupt the 053248 raises: its command and argument from the K053260's ports (unless
+   held_command holds one, which nothing sets). F0 answers 30, F1 to F7 hand back self_test_failures and
+   the bytes of the three sums, FE adds the two sample ROMs up again, FF resets; while the RAM test has
+   failed nothing else runs (self_test_failed); F8 counts in command_f8_count, FD fades the music out. 3F
+   starts the PCM effect of effect_handlers_2 the argument picks on a K053260 record, 7F hands the
+   argument to the record playing effect 7F; any other command goes to start_sound, and so do as many
+   commands after it as the argument says. */
+void sound_command_2p(void)
+{
+	uint8_t command = 0, failure_bits = 0, failures = 0, priority = 0, sound_2 = 0, volume = 0;
+	uint16_t bytes_left = 0, channel = 0, count = 0, handler = 0, program_sum = 0, sample_1_sum = 0, sample_2_sum = 0, sound = 0, stride = 0, sum = 0;
+	uint8_t saved_sound_2 = 0;
+	uint16_t channel_copy = 0, saved_sound = 0;
+	uint8_t f8_fd_command_aside = 0, f8_fd_failures_back = 0, sound_aside = 0, sound_failures_back = 0;
+	uint16_t f2_command_aside = 0, f2_program_sum_back = 0, f3_command_aside = 0, f3_program_sum_back = 0, f4_command_aside = 0, f4_program_sum_back = 0, f5_command_aside = 0, f5_program_sum_back = 0, f6_command_aside = 0, f6_program_sum_back = 0, f7_command_aside = 0, f7_program_sum_back = 0, sample_1_sum_for_low_byte = 0, sample_2_sum_aside = 0, final_sample_1_sum = 0, sample_2_sum_back = 0, sample_2_sum_low_byte = 0, final_sample_2_sum = 0, new_sample_2_sum = 0;
+
+	z80_block(10);
+	z80_block(38);
+	sound = held_command;
+	if ((uint8_t)((sound >> 8) | sound) == 0u)
+	{
+		z80_block(20);
+		sound = z80_read16(PCM_FC00);
+	}
+	z80_block(21);
+	command = (uint8_t)sound;
+	if (command >= 0xF0u)
+	{
+		z80_block(17);
+		if (command == 0xF0u)
+		{
+			z80_block(57);
+			z80_write16(PCM_FC02, IN_PAGE(sound, 0x30u));
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xF1u)
+		{
+			z80_block(62);
+			failures = self_test_failures;
+			z80_write16(PCM_FC02, IN_PAGE(sound, failures));
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xF2u)
+		{
+			z80_block(66);
+			f2_command_aside = sound;
+			program_sum = program_rom_sum;
+			f2_program_sum_back = program_sum;
+			program_rom_sum = f2_program_sum_back;
+			z80_write16(PCM_FC02, (f2_command_aside & ~0xFFu) | (uint8_t)program_sum);
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xF3u)
+		{
+			z80_block(66);
+			f3_command_aside = sound;
+			program_sum = program_rom_sum;
+			f3_program_sum_back = program_sum;
+			program_rom_sum = f3_program_sum_back;
+			z80_write16(PCM_FC02, (f3_command_aside & ~0xFFu) | (program_sum >> 8));
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xF4u)
+		{
+			z80_block(66);
+			f4_command_aside = sound;
+			sample_1_sum = sample_rom_1_sum;
+			f4_program_sum_back = program_rom_sum;
+			program_rom_sum = f4_program_sum_back;
+			sample_rom_1_sum = sample_1_sum;
+			z80_write16(PCM_FC02, (f4_command_aside & ~0xFFu) | (uint8_t)sample_1_sum);
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xF5u)
+		{
+			z80_block(66);
+			f5_command_aside = sound;
+			sample_1_sum = sample_rom_1_sum;
+			f5_program_sum_back = program_rom_sum;
+			program_rom_sum = f5_program_sum_back;
+			sample_rom_1_sum = sample_1_sum;
+			z80_write16(PCM_FC02, (f5_command_aside & ~0xFFu) | (sample_1_sum >> 8));
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xF6u)
+		{
+			z80_block(66);
+			f6_command_aside = sound;
+			sample_2_sum = sample_rom_2_sum;
+			f6_program_sum_back = program_rom_sum;
+			program_rom_sum = f6_program_sum_back;
+			sample_rom_2_sum = sample_2_sum;
+			z80_write16(PCM_FC02, (f6_command_aside & ~0xFFu) | (uint8_t)sample_2_sum);
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xF7u)
+		{
+			z80_block(66);
+			f7_command_aside = sound;
+			sample_2_sum = sample_rom_2_sum;
+			f7_program_sum_back = program_rom_sum;
+			program_rom_sum = f7_program_sum_back;
+			sample_rom_2_sum = sample_2_sum;
+			z80_write16(PCM_FC02, (f7_command_aside & ~0xFFu) | (sample_2_sum >> 8));
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xFEu)
+		{
+			z80_block(140);
+			z80_write8(PCM_FC28, 0u);
+			z80_write8(PCM_FC2F, 1u);
+			sum = 0u;
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 1u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 2u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 3u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 4u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 5u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 6u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 7u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 8u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 9u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0xAu);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0xBu);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0xCu);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0xDu);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0xEu);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0xFu);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(71);
+			sample_1_sum_for_low_byte = sum;
+			sample_rom_1_sum = (uint8_t)sum;
+			sample_2_sum_aside = sample_rom_2_sum;
+			sum = sample_1_sum_for_low_byte;
+			final_sample_1_sum = sum;
+			sample_rom_1_sum = sample_rom_1_sum | ((uint32_t)(sum >> 8) << 8);
+			sample_2_sum_back = sample_2_sum_aside;
+			sample_rom_2_sum = sample_2_sum_back;
+			if (final_sample_1_sum == 0x93ABu)
+			{
+				z80_block(16);
+				self_test_failures = self_test_failures & ~4u;
+			}
+			else
+			{
+				z80_block(26);
+				self_test_failures = self_test_failures | 4u;
+			}
+			z80_block(140);
+			z80_write8(PCM_FC28, 0u);
+			z80_write8(PCM_FC2F, 1u);
+			sum = 0u;
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0x10u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0x11u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0x12u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(90);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write8(PCM_FC0E, 0x13u);
+			bytes_left = 0u;
+			do
+			{
+				z80_block(59);
+				sum += z80_read8(PCM_FC2E);
+				bytes_left--;
+			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
+			z80_block(71);
+			sample_2_sum_low_byte = (uint8_t)sum;
+			final_sample_2_sum = sum;
+			new_sample_2_sum = sample_2_sum_low_byte | ((uint32_t)(sum >> 8) << 8);
+			sample_rom_2_sum = new_sample_2_sum;
+			if (final_sample_2_sum == 0xA5A5u)
+			{
+				z80_block(16);
+				self_test_failures = self_test_failures & ~8u;
+			}
+			else
+			{
+				z80_block(26);
+				self_test_failures = self_test_failures | 8u;
+			}
+			z80_block(406);
+			z80_write8(PCM_FC2F, 0u);
+			z80_write16(PCM_FC08, 0xFFFu);
+			z80_write16(PCM_FC10, 0xFFFu);
+			z80_write16(PCM_FC18, 0xFFFu);
+			z80_write16(PCM_FC20, 0xFFFu);
+			z80_write16(PCM_FC0A, 0u);
+			z80_write16(PCM_FC0C, 0u);
+			z80_write16(PCM_FC0E, 0u);
+			z80_write16(PCM_FC12, 0u);
+			z80_write16(PCM_FC14, 0u);
+			z80_write16(PCM_FC16, 0u);
+			z80_write16(PCM_FC1A, 0u);
+			z80_write16(PCM_FC1C, 0u);
+			z80_write16(PCM_FC1E, 0u);
+			z80_write16(PCM_FC22, 0u);
+			z80_write16(PCM_FC24, 0u);
+			z80_write16(PCM_FC26, 0u);
+			z80_write8(PCM_FC28, 0xFu);
+			z80_write8(PCM_FC2F, 6u);
+			z80_write16(PCM_FC02, z80_read16(PCM_FC00));
+			failures = self_test_failures;
+			self_test_failures = failures;
+			if ((failures & 1u) != 0u)
+			{
+				self_test_failed();
+				return;
+			}
+			z80_block(10);
+			return;
+		}
+		z80_block(17);
+		if (command == 0xFFu)
+		{
+			sound_reset();
+			return;
+		}
+		z80_block(30);
+		f8_fd_command_aside = command;
+		failures = self_test_failures;
+		failure_bits = failures;
+		f8_fd_failures_back = failures;
+		failures = f8_fd_command_aside;
+		self_test_failures = f8_fd_failures_back;
+		if ((failure_bits & 1u) != 0u)
+		{
+			self_test_failed();
+			return;
+		}
+		z80_block(17);
+		if (failures == 0xF8u)
+		{
+			z80_block(31);
+			command_f8_count++;
+			return;
+		}
+		z80_block(17);
+		if (failures == 0xFDu)
+		{
+			z80_block(63);
+			fade = 1u;
+			fade_period = 0x20u;
+			fade_timer = 0x20u;
+			return;
+		}
+		z80_block(10);
+		return;
+	}
+	z80_block(30);
+	sound_aside = command;
+	failures = self_test_failures;
+	failure_bits = failures;
+	sound_failures_back = failures;
+	sound_2 = sound_aside;
+	self_test_failures = sound_failures_back;
+	if ((failure_bits & 1u) != 0u)
+	{
+		self_test_failed();
+		return;
+	}
+	z80_block(17);
+	if (sound_2 == 0x3Fu)
+	{
+		z80_block(16);
+		sound_2 = (uint8_t)(sound >> 8);
+		if (sound_2 >= 0x3Cu)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(35);
+		channel = PCM_0;
+		stride = 0x50u;
+		sound = (sound >> 8) | 0x400u;
+		for (;;)
+		{
+			z80_block(29);
+			if (sound_2 == CHANNEL(channel)->sound)
+			{
+				z80_block(63);
+				priority = effect_priorities_2[(uint8_t)sound];
+				if (priority < CHANNEL(channel)->priority)
+				{
+					z80_cycles(6);
+					return;
+				}
+				z80_block(149);
+				CHANNEL(channel)->sound = (uint8_t)sound;
+				CHANNEL(channel)->priority = priority;
+				sound = (uint8_t)((uint32_t)sound << 1);
+				handler = effect_handlers_2[sound / 2u];
+				CHANNEL(channel)->handler = handler;
+				key_off(channel);
+				z80_block(14);
+				volume = 0u;
+				set_volume(channel, volume);
+				return;
+			}
+			z80_block(23);
+			channel += stride;
+			sound = (sound & 0xFFu) | ((uint32_t)(uint8_t)((sound >> 8) - 1u) << 8);
+			if (sound >> 8 == 0u)
+				break;
+			z80_cycles(5);
+		}
+		z80_block(38);
+		channel = PCM_0;
+		stride = 0x50u;
+		priority = 0xFFu;
+		sound = (sound & 0xFFu) | 0x400u;
+		for (;;)
+		{
+			z80_block(29);
+			if (CHANNEL(channel)->priority <= priority)
+			{
+				z80_block(44);
+				priority = CHANNEL(channel)->priority;
+				channel_copy = channel;
+				sum = channel_copy;
+			}
+			z80_block(23);
+			channel += stride;
+			sound = (sound & 0xFFu) | ((uint32_t)(uint8_t)((sound >> 8) - 1u) << 8);
+			if (sound >> 8 == 0u)
+				break;
+			z80_cycles(5);
+		}
+		z80_block(25);
+		channel_copy = sum;
+		channel = channel_copy;
+		z80_block(63);
+		priority = effect_priorities_2[(uint8_t)sound];
+		if (priority < CHANNEL(channel)->priority)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(149);
+		CHANNEL(channel)->sound = (uint8_t)sound;
+		CHANNEL(channel)->priority = priority;
+		sound = (uint8_t)((uint32_t)sound << 1);
+		handler = effect_handlers_2[sound / 2u];
+		CHANNEL(channel)->handler = handler;
+		key_off(channel);
+		z80_block(14);
+		volume = 0u;
+		set_volume(channel, volume);
+		return;
+	}
+	z80_block(17);
+	if (sound_2 == 0x7Fu)
+	{
+		z80_block(31);
+		channel = PCM_0;
+		stride = 0x50u;
+		count = (sound & 0xFFu) | 0x400u;
+		for (;;)
+		{
+			z80_block(29);
+			if (sound_2 == CHANNEL(channel)->sound)
+			{
+				z80_block(42);
+				CHANNEL(channel)->count = z80_read8(0xFC01u);
+				return;
+			}
+			z80_block(23);
+			channel += stride;
+			count = (count & 0xFFu) | ((uint32_t)(uint8_t)((count >> 8) - 1u) << 8);
+			if (count >> 8 == 0u)
+				break;
+			z80_cycles(5);
+		}
+		z80_block(22);
+		if (z80_read8(0xFC01u) == 0u)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(38);
+		channel = PCM_0;
+		stride = 0x50u;
+		priority = 0xFFu;
+		sound = (count & 0xFFu) | 0x400u;
+		for (;;)
+		{
+			z80_block(29);
+			if (CHANNEL(channel)->priority <= priority)
+			{
+				z80_block(44);
+				priority = CHANNEL(channel)->priority;
+				channel_copy = channel;
+				sum = channel_copy;
+			}
+			z80_block(23);
+			channel += stride;
+			sound = (sound & 0xFFu) | ((uint32_t)(uint8_t)((sound >> 8) - 1u) << 8);
+			if (sound >> 8 == 0u)
+				break;
+			z80_cycles(5);
+		}
+		z80_block(88);
+		channel_copy = sum;
+		channel = channel_copy;
+		priority = effect_priorities_40_by_sound[(uint8_t)sound];
+		if (priority < CHANNEL(channel)->priority)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(149);
+		CHANNEL(channel)->sound = (uint8_t)sound;
+		CHANNEL(channel)->priority = priority;
+		sound = (uint8_t)((uint32_t)sound << 1);
+		handler = effect_handlers_40_by_sound[sound / 2u];
+		CHANNEL(channel)->handler = handler;
+		key_off(channel);
+		z80_block(21);
+		volume = 0u;
+		set_volume(channel, volume);
+		z80_block(42);
+		CHANNEL(channel)->count = z80_read8(0xFC01u);
+		return;
+	}
+	z80_block(4);
+	sound = (uint32_t)(uint8_t)((sound >> 8) + 1u) << 8;
+	for (;;)
+	{
+		z80_block(39);
+		saved_sound_2 = sound_2;
+		saved_sound = sound;
+		start_sound_2p(sound_2);
 		z80_block(32);
 		sound_2 = saved_sound_2 + 1u;
 		sound = (uint32_t)(uint8_t)((saved_sound >> 8) - 1u) << 8;
@@ -763,7 +1463,7 @@ void nmi_return(void)
    effect the same way on the K053260's records (effect_priorities_40, effect_handlers_40). 80-AF:
    start_song. C0-EF: the song 40 below, at once when no record plays music, else once the music has
    faded out (fade, fade_next_song). */
-void start_sound(uint8_t sound)
+void start_sound_4p(uint8_t sound)
 {
 	uint32_t no_song = 0;
 	uint8_t count = 0, next_song = 0, priority = 0, sensitivity = 0, song = 0, sound_2 = 0, volume = 0;
@@ -1081,6 +1781,331 @@ void start_sound(uint8_t sound)
 	set_volume(channel, volume);
 }
 
+/* A command 00 to EF. 00: stop_all_channels. 01-38: an FM effect, on the YM2151 record already playing
+   it, else on the one of the lowest priority if the effect's (effect_priorities) is not below it: its
+   sound and priority, its handler from effect_handlers, the loudest volume, no LFO, keyed off, released
+   at the fastest, no noise. 3C-3F: the unused group on FM_7 (no such command is sent). 40-7E: a PCM
+   effect the same way on the K053260's records (effect_priorities_40, effect_handlers_40). 80-AF:
+   start_song. C0-EF: the song 40 below, at once when no record plays music, else once the music has
+   faded out (fade, fade_next_song). */
+void start_sound_2p(uint8_t sound)
+{
+	uint32_t no_song = 0;
+	uint8_t count = 0, next_song = 0, priority = 0, sensitivity = 0, song = 0, sound_2 = 0, volume = 0;
+	uint16_t channel = 0, handler = 0, lowest = 0, stride = 0;
+	uint16_t channel_copy = 0;
+
+	z80_block(17);
+	if (sound >= 0xC0u)
+	{
+		z80_block(42);
+		next_song = sound - 0x40u;
+		channel = FM_0;
+		no_song = music_channel_song(channel);
+		z80_block(10);
+		if (no_song)
+		{
+			z80_block(31);
+			channel = FM_1;
+			no_song = music_channel_song(channel);
+			z80_block(10);
+			if (no_song)
+			{
+				z80_block(31);
+				channel = FM_2;
+				no_song = music_channel_song(channel);
+				z80_block(10);
+				if (no_song)
+				{
+					z80_block(31);
+					channel = FM_3;
+					no_song = music_channel_song(channel);
+					z80_block(10);
+					if (no_song)
+					{
+						z80_block(31);
+						channel = FM_4;
+						no_song = music_channel_song(channel);
+						z80_block(10);
+						if (no_song)
+						{
+							z80_block(31);
+							channel = FM_5;
+							no_song = music_channel_song(channel);
+							z80_block(10);
+							if (no_song)
+							{
+								z80_block(31);
+								channel = FM_6;
+								no_song = music_channel_song(channel);
+								z80_block(10);
+								if (no_song)
+								{
+									z80_block(31);
+									channel = FM_7;
+									no_song = music_channel_song(channel);
+									z80_block(10);
+									if (no_song)
+									{
+										z80_block(31);
+										channel = PCM_0;
+										no_song = music_channel_song(channel);
+										z80_block(10);
+										if (no_song)
+										{
+											z80_block(31);
+											channel = PCM_1;
+											no_song = music_channel_song(channel);
+											z80_block(10);
+											if (no_song)
+											{
+												z80_block(31);
+												channel = PCM_2;
+												no_song = music_channel_song(channel);
+												z80_block(10);
+												if (no_song)
+												{
+													z80_block(31);
+													channel = PCM_3;
+													no_song = music_channel_song(channel);
+													z80_block(10);
+													if (no_song)
+													{
+														z80_block(14);
+														song = next_song;
+														start_song(song);
+														return;
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		z80_block(80);
+		fade_next_song = next_song;
+		fade = 1u;
+		fade_period = 8u;
+		fade_timer = 8u;
+		return;
+	}
+	z80_block(17);
+	if (sound >= 0x80u)
+	{
+		start_song(sound);
+		return;
+	}
+	z80_block(17);
+	if (sound >= 0x40u)
+	{
+		z80_block(12);
+		if (sound >= 0x80u)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(35);
+		sound_2 = sound;
+		channel = PCM_0;
+		stride = 0x50u;
+		count = 4u;
+		for (;;)
+		{
+			z80_block(29);
+			if (sound == CHANNEL(channel)->sound)
+			{
+				z80_block(111);
+				sound_2 = (uint32_t)sound_2 << 1;
+				handler = effect_handlers_40_by_sound[sound_2 / 2u];
+				CHANNEL(channel)->handler = handler;
+				key_off(channel);
+				z80_block(14);
+				volume = 0u;
+				set_volume(channel, volume);
+				return;
+			}
+			z80_block(23);
+			channel += stride;
+			count--;
+			if (count == 0u)
+				break;
+			z80_cycles(5);
+		}
+		z80_block(38);
+		channel = PCM_0;
+		stride = 0x50u;
+		priority = 0xFFu;
+		count = 4u;
+		for (;;)
+		{
+			z80_block(29);
+			if (CHANNEL(channel)->priority <= priority)
+			{
+				z80_block(44);
+				priority = CHANNEL(channel)->priority;
+				channel_copy = channel;
+				lowest = channel_copy;
+			}
+			z80_block(23);
+			channel += stride;
+			count--;
+			if (count == 0u)
+				break;
+			z80_cycles(5);
+		}
+		z80_block(88);
+		channel_copy = lowest;
+		channel = channel_copy;
+		priority = effect_priorities_40_by_sound[sound_2];
+		if (priority < CHANNEL(channel)->priority)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(38);
+		CHANNEL(channel)->sound = sound_2;
+		CHANNEL(channel)->priority = priority;
+		z80_block(111);
+		sound_2 = (uint32_t)sound_2 << 1;
+		handler = effect_handlers_40_by_sound[sound_2 / 2u];
+		CHANNEL(channel)->handler = handler;
+		key_off(channel);
+		z80_block(14);
+		volume = 0u;
+		set_volume(channel, volume);
+		return;
+	}
+	z80_block(17);
+	if (sound >= 0x3Eu)
+	{
+		z80_block(12);
+		if (sound >= 0x3Fu)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(89);
+		sound_2 = sound;
+		channel = FM_7;
+		priority = (uint32_t)unused_effect_priorities_by_sound[sound_2] << 1;
+		if (priority < CHANNEL(FM_7)->priority)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(172);
+		CHANNEL(channel)->sound = sound_2;
+		CHANNEL(channel)->priority = priority;
+		sound_2 = (uint32_t)sound_2 << 1;
+		handler = unused_effect_handlers_by_sound[sound_2 / 2u];
+		CHANNEL(channel)->handler = handler;
+		CHANNEL(channel)->volume = 0u;
+		sensitivity = 0u;
+		set_channel_am_sensitivity(channel, sensitivity);
+		z80_block(21);
+		sensitivity = 0u;
+		set_channel_pm_sensitivity(channel, sensitivity);
+		z80_block(17);
+		key_off(channel);
+		z80_block(17);
+		fast_release(channel);
+		z80_block(14);
+		volume = 0u;
+		set_volume(channel, volume);
+		return;
+	}
+	z80_block(17);
+	if (sound == 0u)
+	{
+		stop_all_channels();
+		return;
+	}
+	z80_block(12);
+	if (sound >= 0x3Du)
+	{
+		z80_cycles(6);
+		return;
+	}
+	z80_block(35);
+	sound_2 = sound;
+	channel = FM_0;
+	stride = 0x50u;
+	count = 8u;
+	for (;;)
+	{
+		z80_block(29);
+		if (sound == CHANNEL(channel)->sound)
+			break;
+		z80_block(23);
+		channel += stride;
+		count--;
+		if (count != 0u)
+		{
+			z80_cycles(5);
+			continue;
+		}
+		z80_block(38);
+		channel = FM_0;
+		stride = 0x50u;
+		priority = 0xFFu;
+		count = 8u;
+		for (;;)
+		{
+			z80_block(29);
+			if (CHANNEL(channel)->priority <= priority)
+			{
+				z80_block(44);
+				priority = CHANNEL(channel)->priority;
+				channel_copy = channel;
+				lowest = channel_copy;
+			}
+			z80_block(23);
+			channel += stride;
+			count--;
+			if (count == 0u)
+				break;
+			z80_cycles(5);
+		}
+		z80_block(88);
+		channel_copy = lowest;
+		channel = channel_copy;
+		priority = effect_priorities[(uint16_t)(sound_2 - 1u)];
+		if (priority < CHANNEL(channel)->priority)
+		{
+			z80_cycles(6);
+			return;
+		}
+		z80_block(38);
+		CHANNEL(channel)->sound = sound_2;
+		CHANNEL(channel)->priority = priority;
+		break;
+	}
+	z80_block(134);
+	sound_2 = (uint32_t)sound_2 << 1;
+	handler = TABLE16(effect_handlers, (uint16_t)(sound_2 - 2u));
+	CHANNEL(channel)->handler = handler;
+	CHANNEL(channel)->volume = 0u;
+	sensitivity = 0u;
+	set_channel_am_sensitivity(channel, sensitivity);
+	z80_block(21);
+	sensitivity = 0u;
+	set_channel_pm_sensitivity(channel, sensitivity);
+	z80_block(17);
+	key_off(channel);
+	z80_block(17);
+	fast_release(channel);
+	z80_block(17);
+	noise_off(channel);
+	z80_block(14);
+	volume = 0u;
+	set_volume(channel, volume);
+}
+
 /* Command 00: stops every record but those of priority C0 or more (stop_channel_unless_kept), then the
    music (stop_music). */
 uint16_t stop_all_channels(void)
@@ -1279,7 +2304,7 @@ uint16_t start_music_channel(uint16_t header_entry, uint16_t channel, uint8_t so
 /* The ROM test: adds up the program's 32 KB and the banks 2 to 7 into program_rom_sum; a sum other than
    072E sets bit 1 of self_test_failures; then sound_main. The game's sound board puts its own in its
    place (the game has no ROM to add up: it takes the time good chips take). */
-uint16_t BOARD_ORIGINAL(check_rom)(void)
+uint16_t BOARD_ORIGINAL(check_rom_4p)(void)
 {
 	uint16_t address = 0, sum = 0;
 	uint16_t sum_for_low_byte = 0, sample_2_sum_aside = 0, final_sum = 0, sample_2_sum_back = 0;
@@ -1357,6 +2382,93 @@ uint16_t BOARD_ORIGINAL(check_rom)(void)
 	sample_2_sum_back = sample_2_sum_aside;
 	sample_rom_2_sum = sample_2_sum_back;
 	if (final_sum == 0x72Eu)
+		return sound_main();
+	z80_block(16);
+	self_test_failures = self_test_failures | 2u;
+	return sound_main();
+}
+
+/* The ROM test: adds up the program's 32 KB and the banks 2 to 7 into program_rom_sum; a sum other than
+   072E sets bit 1 of self_test_failures; then sound_main. The game's sound board puts its own in its
+   place (the game has no ROM to add up: it takes the time good chips take). */
+uint16_t BOARD_ORIGINAL(check_rom_2p)(void)
+{
+	uint16_t address = 0, sum = 0;
+	uint16_t sum_for_low_byte = 0, sample_2_sum_aside = 0, final_sum = 0, sample_2_sum_back = 0;
+
+	z80_block(20);
+	sum = 0u;
+	address = 0u;
+	do
+	{
+		z80_block(56);
+		sum += z80_read8(address);
+		address++;
+	} while (address >> 8 != 0x80u);
+	z80_block(30);
+	z80_write8(SOUND_BANK_FE00, 2u);
+	address = 0x8000u;
+	do
+	{
+		z80_block(56);
+		sum += z80_read8(address);
+		address++;
+	} while (address >> 8 != 0xC0u);
+	z80_block(30);
+	z80_write8(SOUND_BANK_FE00, 3u);
+	address = 0x8000u;
+	do
+	{
+		z80_block(56);
+		sum += z80_read8(address);
+		address++;
+	} while (address >> 8 != 0xC0u);
+	z80_block(30);
+	z80_write8(SOUND_BANK_FE00, 4u);
+	address = 0x8000u;
+	do
+	{
+		z80_block(56);
+		sum += z80_read8(address);
+		address++;
+	} while (address >> 8 != 0xC0u);
+	z80_block(30);
+	z80_write8(SOUND_BANK_FE00, 5u);
+	address = 0x8000u;
+	do
+	{
+		z80_block(56);
+		sum += z80_read8(address);
+		address++;
+	} while (address >> 8 != 0xC0u);
+	z80_block(30);
+	z80_write8(SOUND_BANK_FE00, 6u);
+	address = 0x8000u;
+	do
+	{
+		z80_block(56);
+		sum += z80_read8(address);
+		address++;
+	} while (address >> 8 != 0xC0u);
+	z80_block(30);
+	z80_write8(SOUND_BANK_FE00, 7u);
+	address = 0x8000u;
+	do
+	{
+		z80_block(56);
+		sum += z80_read8(address);
+		address++;
+	} while (address >> 8 != 0xC0u);
+	z80_block(71);
+	sum_for_low_byte = sum;
+	program_rom_sum = (uint8_t)sum;
+	sample_2_sum_aside = sample_rom_2_sum;
+	sum = sum_for_low_byte;
+	final_sum = sum;
+	program_rom_sum = program_rom_sum | ((uint32_t)(sum >> 8) << 8);
+	sample_2_sum_back = sample_2_sum_aside;
+	sample_rom_2_sum = sample_2_sum_back;
+	if (final_sum == 0x720u)
 		return sound_main();
 	z80_block(16);
 	self_test_failures = self_test_failures | 2u;
@@ -1685,434 +2797,434 @@ void run_pcm_channel(uint16_t channel)
 }
 
 /* A record's pass: its music (music_tick), then its handler. */
-void run_channel(uint16_t channel)
+void run_channel_4p(uint16_t channel)
 {
 	uint32_t jump_target = 0;
 
 	z80_block(17);
-	channel = music_tick(channel);
+	channel = music_tick_4p(channel);
 	z80_block(42);
 	jump_target = CHANNEL(channel)->handler;
 	switch (jump_target)
 	{
-	case channel_idle_ADDRESS:
+	case channel_idle_ADDRESS_4p:
 		channel_idle();
 		return;
-	case fm_effect_02_ADDRESS:
+	case fm_effect_02_ADDRESS_4p:
 		fm_effect_02(channel);
 		return;
-	case fm_effect_02_delay_ADDRESS:
+	case fm_effect_02_delay_ADDRESS_4p:
 		fm_effect_02_delay(channel);
 		return;
-	case fm_effect_01_ADDRESS:
+	case fm_effect_01_ADDRESS_4p:
 		fm_effect_01(channel);
 		return;
-	case fm_effect_01_retrigger_ADDRESS:
+	case fm_effect_01_retrigger_ADDRESS_4p:
 		fm_effect_01_retrigger(channel);
 		return;
-	case fm_effect_01_pitch_ADDRESS:
+	case fm_effect_01_pitch_ADDRESS_4p:
 		fm_effect_01_pitch(channel);
 		return;
-	case fm_effect_04_ADDRESS:
+	case fm_effect_04_ADDRESS_4p:
 		fm_effect_04(channel);
 		return;
-	case fm_effect_04_delay_ADDRESS:
+	case fm_effect_04_delay_ADDRESS_4p:
 		fm_effect_04_delay(channel);
 		return;
-	case fm_effect_03_ADDRESS:
+	case fm_effect_03_ADDRESS_4p:
 		fm_effect_03(channel);
 		return;
-	case fm_effect_03_pitch_ADDRESS:
+	case fm_effect_03_pitch_ADDRESS_4p:
 		fm_effect_03_pitch(channel);
 		return;
-	case fm_effect_06_ADDRESS:
+	case fm_effect_06_ADDRESS_4p:
 		fm_effect_06(channel);
 		return;
-	case fm_effect_06_delay_ADDRESS:
+	case fm_effect_06_delay_ADDRESS_4p:
 		fm_effect_06_delay(channel);
 		return;
-	case fm_effect_05_ADDRESS:
+	case fm_effect_05_ADDRESS_4p:
 		fm_effect_05(channel);
 		return;
-	case fm_effect_05_slide_ADDRESS:
+	case fm_effect_05_slide_ADDRESS_4p:
 		fm_effect_05_slide(channel);
 		return;
-	case fm_effect_07_ADDRESS:
+	case fm_effect_07_ADDRESS_4p:
 		fm_effect_07(channel);
 		return;
-	case fm_effect_07_slide_ADDRESS:
+	case fm_effect_07_slide_ADDRESS_4p:
 		fm_effect_07_slide(channel);
 		return;
-	case fm_effect_09_ADDRESS:
+	case fm_effect_09_ADDRESS_4p:
 		fm_effect_09(channel);
 		return;
-	case fm_effect_09_delay_ADDRESS:
+	case fm_effect_09_delay_ADDRESS_4p:
 		fm_effect_09_delay(channel);
 		return;
-	case fm_effect_08_ADDRESS:
+	case fm_effect_08_ADDRESS_4p:
 		fm_effect_08(channel);
 		return;
-	case fm_effect_08_retrigger_ADDRESS:
+	case fm_effect_08_retrigger_ADDRESS_4p:
 		fm_effect_08_retrigger(channel);
 		return;
-	case fm_effect_08_hold_ADDRESS:
+	case fm_effect_08_hold_ADDRESS_4p:
 		fm_effect_08_hold(channel);
 		return;
-	case fm_effect_0d_ADDRESS:
+	case fm_effect_0d_ADDRESS_4p:
 		fm_effect_0d(channel);
 		return;
-	case fm_effect_0d_delay_ADDRESS:
+	case fm_effect_0d_delay_ADDRESS_4p:
 		fm_effect_0d_delay(channel);
 		return;
-	case fm_effect_0c_ADDRESS:
-		fm_effect_0c(channel);
+	case fm_effect_0c_ADDRESS_4p:
+		fm_effect_0c_4p(channel);
 		return;
-	case fm_effect_0c_retrigger_ADDRESS:
+	case fm_effect_0c_retrigger_ADDRESS_4p:
 		fm_effect_0c_retrigger(channel);
 		return;
-	case fm_effect_0c_retrigger_2_ADDRESS:
+	case fm_effect_0c_retrigger_2_ADDRESS_4p:
 		fm_effect_0c_retrigger_2(channel);
 		return;
-	case fm_effect_0c_hold_ADDRESS:
+	case fm_effect_0c_hold_ADDRESS_4p:
 		fm_effect_0c_hold(channel);
 		return;
-	case fm_effect_0e_ADDRESS:
-		fm_effect_0e(channel);
+	case fm_effect_0e_ADDRESS_4p:
+		fm_effect_0e_4p(channel);
 		return;
-	case fm_effect_0e_pitch_ADDRESS:
+	case fm_effect_0e_pitch_ADDRESS_4p:
 		fm_effect_0e_pitch(channel);
 		return;
-	case fm_effect_0e_pitch_2_ADDRESS:
+	case fm_effect_0e_pitch_2_ADDRESS_4p:
 		fm_effect_0e_pitch_2(channel);
 		return;
-	case fm_effect_0e_pitch_3_ADDRESS:
+	case fm_effect_0e_pitch_3_ADDRESS_4p:
 		fm_effect_0e_pitch_3(channel);
 		return;
-	case fm_effect_0f_ADDRESS:
+	case fm_effect_0f_ADDRESS_4p:
 		fm_effect_0f(channel);
 		return;
-	case fm_effect_0f_slide_ADDRESS:
+	case fm_effect_0f_slide_ADDRESS_4p:
 		fm_effect_0f_slide(channel);
 		return;
-	case fm_effect_10_ADDRESS:
+	case fm_effect_10_ADDRESS_4p:
 		fm_effect_10(channel);
 		return;
-	case fm_effect_10_slide_ADDRESS:
+	case fm_effect_10_slide_ADDRESS_4p:
 		fm_effect_10_slide(channel);
 		return;
-	case fm_effect_11_ADDRESS:
+	case fm_effect_11_ADDRESS_4p:
 		fm_effect_11(channel);
 		return;
-	case fm_effect_11_pitch_ADDRESS:
+	case fm_effect_11_pitch_ADDRESS_4p:
 		fm_effect_11_pitch(channel);
 		return;
-	case fm_effect_12_ADDRESS:
+	case fm_effect_12_ADDRESS_4p:
 		fm_effect_12(channel);
 		return;
-	case fm_effect_12_delay_ADDRESS:
+	case fm_effect_12_delay_ADDRESS_4p:
 		fm_effect_12_delay(channel);
 		return;
-	case fm_effect_12_slide_ADDRESS:
+	case fm_effect_12_slide_ADDRESS_4p:
 		fm_effect_12_slide(channel);
 		return;
-	case fm_effect_13_ADDRESS:
+	case fm_effect_13_ADDRESS_4p:
 		fm_effect_13(channel);
 		return;
-	case fm_effect_13_slide_ADDRESS:
+	case fm_effect_13_slide_ADDRESS_4p:
 		fm_effect_13_slide(channel);
 		return;
-	case fm_effect_13_hold_ADDRESS:
+	case fm_effect_13_hold_ADDRESS_4p:
 		fm_effect_13_hold(channel);
 		return;
-	case fm_effect_13_fall_ADDRESS:
+	case fm_effect_13_fall_ADDRESS_4p:
 		fm_effect_13_fall(channel);
 		return;
-	case fm_effect_14_ADDRESS:
+	case fm_effect_14_ADDRESS_4p:
 		fm_effect_14(channel);
 		return;
-	case fm_effect_14_slide_ADDRESS:
+	case fm_effect_14_slide_ADDRESS_4p:
 		fm_effect_14_slide(channel);
 		return;
-	case fm_effect_14_hold_ADDRESS:
+	case fm_effect_14_hold_ADDRESS_4p:
 		fm_effect_14_hold(channel);
 		return;
-	case fm_effect_15_ADDRESS:
+	case fm_effect_15_ADDRESS_4p:
 		fm_effect_15(channel);
 		return;
-	case fm_effect_15_note_ADDRESS:
+	case fm_effect_15_note_ADDRESS_4p:
 		fm_effect_15_note(channel);
 		return;
-	case fm_effect_15_slide_ADDRESS:
+	case fm_effect_15_slide_ADDRESS_4p:
 		fm_effect_15_slide(channel);
 		return;
-	case fm_effect_17_ADDRESS:
+	case fm_effect_17_ADDRESS_4p:
 		fm_effect_17(channel);
 		return;
-	case fm_effect_17_delay_ADDRESS:
+	case fm_effect_17_delay_ADDRESS_4p:
 		fm_effect_17_delay(channel);
 		return;
-	case fm_effect_16_ADDRESS:
+	case fm_effect_16_ADDRESS_4p:
 		fm_effect_16(channel);
 		return;
-	case fm_effect_16_pitch_ADDRESS:
+	case fm_effect_16_pitch_ADDRESS_4p:
 		fm_effect_16_pitch(channel);
 		return;
-	case fm_effect_18_ADDRESS:
+	case fm_effect_18_ADDRESS_4p:
 		fm_effect_18(channel);
 		return;
-	case fm_effect_18_slide_ADDRESS:
+	case fm_effect_18_slide_ADDRESS_4p:
 		fm_effect_18_slide(channel);
 		return;
-	case fm_effect_19_ADDRESS:
+	case fm_effect_19_ADDRESS_4p:
 		fm_effect_19(channel);
 		return;
-	case fm_effect_19_slide_ADDRESS:
+	case fm_effect_19_slide_ADDRESS_4p:
 		fm_effect_19_slide(channel);
 		return;
-	case fm_effect_1a_ADDRESS:
+	case fm_effect_1a_ADDRESS_4p:
 		fm_effect_1a(channel);
 		return;
-	case fm_effect_1a_slide_ADDRESS:
+	case fm_effect_1a_slide_ADDRESS_4p:
 		fm_effect_1a_slide(channel);
 		return;
-	case fm_effect_1b_ADDRESS:
-		fm_effect_1b(channel);
+	case fm_effect_1b_ADDRESS_4p:
+		fm_effect_1b_4p(channel);
 		return;
-	case fm_effect_1b_pitch_ADDRESS:
+	case fm_effect_1b_pitch_ADDRESS_4p:
 		fm_effect_1b_pitch(channel);
 		return;
-	case fm_effect_1b_pitch_2_ADDRESS:
+	case fm_effect_1b_pitch_2_ADDRESS_4p:
 		fm_effect_1b_pitch_2(channel);
 		return;
-	case fm_effect_1c_ADDRESS:
+	case fm_effect_1c_ADDRESS_4p:
 		fm_effect_1c(channel);
 		return;
-	case fm_effect_1c_pitch_ADDRESS:
+	case fm_effect_1c_pitch_ADDRESS_4p:
 		fm_effect_1c_pitch(channel);
 		return;
-	case fm_effect_1c_pitch_2_ADDRESS:
+	case fm_effect_1c_pitch_2_ADDRESS_4p:
 		fm_effect_1c_pitch_2(channel);
 		return;
-	case fm_effect_1c_pitch_3_ADDRESS:
+	case fm_effect_1c_pitch_3_ADDRESS_4p:
 		fm_effect_1c_pitch_3(channel);
 		return;
-	case fm_effect_1d_ADDRESS:
+	case fm_effect_1d_ADDRESS_4p:
 		fm_effect_1d(channel);
 		return;
-	case fm_effect_1d_pitch_ADDRESS:
+	case fm_effect_1d_pitch_ADDRESS_4p:
 		fm_effect_1d_pitch(channel);
 		return;
-	case fm_effect_1d_pitch_3_ADDRESS:
+	case fm_effect_1d_pitch_3_ADDRESS_4p:
 		fm_effect_1d_pitch_3(channel);
 		return;
-	case fm_effect_1e_ADDRESS:
+	case fm_effect_1e_ADDRESS_4p:
 		fm_effect_1e(channel);
 		return;
-	case fm_effect_1e_slide_ADDRESS:
+	case fm_effect_1e_slide_ADDRESS_4p:
 		fm_effect_1e_slide(channel);
 		return;
-	case fm_effect_1f_ADDRESS:
+	case fm_effect_1f_ADDRESS_4p:
 		fm_effect_1f(channel);
 		return;
-	case fm_effect_1f_retrigger_ADDRESS:
+	case fm_effect_1f_retrigger_ADDRESS_4p:
 		fm_effect_1f_retrigger(channel);
 		return;
-	case fm_effect_1f_end_ADDRESS:
+	case fm_effect_1f_end_ADDRESS_4p:
 		fm_effect_1f_end(channel);
 		return;
-	case fm_effect_20_ADDRESS:
+	case fm_effect_20_ADDRESS_4p:
 		fm_effect_20(channel);
 		return;
-	case fm_effect_20_pitch_ADDRESS:
+	case fm_effect_20_pitch_ADDRESS_4p:
 		fm_effect_20_pitch(channel);
 		return;
-	case fm_effect_20_pitch_2_ADDRESS:
+	case fm_effect_20_pitch_2_ADDRESS_4p:
 		fm_effect_20_pitch_2(channel);
 		return;
-	case fm_effect_21_ADDRESS:
+	case fm_effect_21_ADDRESS_4p:
 		fm_effect_21(channel);
 		return;
-	case fm_effect_21_end_ADDRESS:
+	case fm_effect_21_end_ADDRESS_4p:
 		fm_effect_21_end(channel);
 		return;
-	case fm_effect_22_ADDRESS:
+	case fm_effect_22_ADDRESS_4p:
 		fm_effect_22(channel);
 		return;
-	case fm_effect_22_slide_ADDRESS:
+	case fm_effect_22_slide_ADDRESS_4p:
 		fm_effect_22_slide(channel);
 		return;
-	case fm_effect_23_ADDRESS:
+	case fm_effect_23_ADDRESS_4p:
 		fm_effect_23(channel);
 		return;
-	case fm_effect_23_slide_ADDRESS:
+	case fm_effect_23_slide_ADDRESS_4p:
 		fm_effect_23_slide(channel);
 		return;
-	case fm_effect_24_ADDRESS:
+	case fm_effect_24_ADDRESS_4p:
 		fm_effect_24(channel);
 		return;
-	case fm_effect_24_retrigger_ADDRESS:
+	case fm_effect_24_retrigger_ADDRESS_4p:
 		fm_effect_24_retrigger(channel);
 		return;
-	case fm_effect_24_hold_ADDRESS:
+	case fm_effect_24_hold_ADDRESS_4p:
 		fm_effect_24_hold(channel);
 		return;
-	case fm_effect_25_ADDRESS:
+	case fm_effect_25_ADDRESS_4p:
 		fm_effect_25(channel);
 		return;
-	case fm_effect_25_note_ADDRESS:
+	case fm_effect_25_note_ADDRESS_4p:
 		fm_effect_25_note(channel);
 		return;
-	case fm_effect_25_retrigger_ADDRESS:
+	case fm_effect_25_retrigger_ADDRESS_4p:
 		fm_effect_25_retrigger(channel);
 		return;
-	case fm_effect_25_hold_ADDRESS:
+	case fm_effect_25_hold_ADDRESS_4p:
 		fm_effect_25_hold(channel);
 		return;
-	case fm_effect_26_ADDRESS:
-		fm_effect_26(channel);
+	case fm_effect_26_ADDRESS_4p:
+		fm_effect_26_4p(channel);
 		return;
-	case fm_effect_26_slide_ADDRESS:
+	case fm_effect_26_slide_ADDRESS_4p:
 		fm_effect_26_slide(channel);
 		return;
-	case fm_effect_26_pitch_ADDRESS:
+	case fm_effect_26_pitch_ADDRESS_4p:
 		fm_effect_26_pitch(channel);
 		return;
-	case fm_effect_27_ADDRESS:
+	case fm_effect_27_ADDRESS_4p:
 		fm_effect_27(channel);
 		return;
-	case fm_effect_27_retrigger_ADDRESS:
+	case fm_effect_27_retrigger_ADDRESS_4p:
 		fm_effect_27_retrigger(channel);
 		return;
-	case fm_effect_27_hold_ADDRESS:
+	case fm_effect_27_hold_ADDRESS_4p:
 		fm_effect_27_hold(channel);
 		return;
-	case fm_effect_28_ADDRESS:
+	case fm_effect_28_ADDRESS_4p:
 		fm_effect_28(channel);
 		return;
-	case fm_effect_28_slide_ADDRESS:
+	case fm_effect_28_slide_ADDRESS_4p:
 		fm_effect_28_slide(channel);
 		return;
-	case fm_effect_29_ADDRESS:
-		fm_effect_29(channel);
+	case fm_effect_29_ADDRESS_4p:
+		fm_effect_29_4p(channel);
 		return;
-	case fm_effect_29_pitch_ADDRESS:
+	case fm_effect_29_pitch_ADDRESS_4p:
 		fm_effect_29_pitch(channel);
 		return;
-	case fm_effect_29_slide_ADDRESS:
+	case fm_effect_29_slide_ADDRESS_4p:
 		fm_effect_29_slide(channel);
 		return;
-	case fm_effect_2b_ADDRESS:
+	case fm_effect_2b_ADDRESS_4p:
 		fm_effect_2b(channel);
 		return;
-	case fm_effect_2b_delay_ADDRESS:
+	case fm_effect_2b_delay_ADDRESS_4p:
 		fm_effect_2b_delay(channel);
 		return;
-	case fm_effect_2a_ADDRESS:
+	case fm_effect_2a_ADDRESS_4p:
 		fm_effect_2a(channel);
 		return;
-	case fm_effect_2a_retrigger_ADDRESS:
+	case fm_effect_2a_retrigger_ADDRESS_4p:
 		fm_effect_2a_retrigger(channel);
 		return;
-	case fm_effect_2a_retrigger_2_ADDRESS:
+	case fm_effect_2a_retrigger_2_ADDRESS_4p:
 		fm_effect_2a_retrigger_2(channel);
 		return;
-	case fm_effect_2a_hold_ADDRESS:
+	case fm_effect_2a_hold_ADDRESS_4p:
 		fm_effect_2a_hold(channel);
 		return;
-	case fm_effect_2c_ADDRESS:
+	case fm_effect_2c_ADDRESS_4p:
 		fm_effect_2c(channel);
 		return;
-	case fm_effect_2c_step_up_ADDRESS:
+	case fm_effect_2c_step_up_ADDRESS_4p:
 		fm_effect_2c_step_up(channel);
 		return;
-	case fm_effect_2c_step_down_ADDRESS:
+	case fm_effect_2c_step_down_ADDRESS_4p:
 		fm_effect_2c_step_down(channel);
 		return;
-	case fm_effect_2d_ADDRESS:
+	case fm_effect_2d_ADDRESS_4p:
 		fm_effect_2d(channel);
 		return;
-	case fm_effect_2d_note_ADDRESS:
+	case fm_effect_2d_note_ADDRESS_4p:
 		fm_effect_2d_note(channel);
 		return;
-	case fm_effect_2d_step_up_ADDRESS:
+	case fm_effect_2d_step_up_ADDRESS_4p:
 		fm_effect_2d_step_up(channel);
 		return;
-	case fm_effect_2d_step_down_ADDRESS:
+	case fm_effect_2d_step_down_ADDRESS_4p:
 		fm_effect_2d_step_down(channel);
 		return;
-	case fm_effect_2e_ADDRESS:
+	case fm_effect_2e_ADDRESS_4p:
 		fm_effect_2e(channel);
 		return;
-	case fm_effect_2e_note_ADDRESS:
+	case fm_effect_2e_note_ADDRESS_4p:
 		fm_effect_2e_note(channel);
 		return;
-	case fm_effect_2e_step_up_ADDRESS:
+	case fm_effect_2e_step_up_ADDRESS_4p:
 		fm_effect_2e_step_up(channel);
 		return;
-	case fm_effect_2e_step_down_ADDRESS:
+	case fm_effect_2e_step_down_ADDRESS_4p:
 		fm_effect_2e_step_down(channel);
 		return;
-	case fm_effect_2f_ADDRESS:
+	case fm_effect_2f_ADDRESS_4p:
 		fm_effect_2f(channel);
 		return;
-	case fm_effect_2f_slide_ADDRESS:
+	case fm_effect_2f_slide_ADDRESS_4p:
 		fm_effect_2f_slide(channel);
 		return;
-	case fm_effect_32_ADDRESS:
+	case fm_effect_32_ADDRESS_4p:
 		fm_effect_32(channel);
 		return;
-	case fm_effect_32_delay_ADDRESS:
+	case fm_effect_32_delay_ADDRESS_4p:
 		fm_effect_32_delay(channel);
 		return;
-	case fm_effect_31_ADDRESS:
+	case fm_effect_31_ADDRESS_4p:
 		fm_effect_31(channel);
 		return;
-	case fm_effect_31_delay_ADDRESS:
+	case fm_effect_31_delay_ADDRESS_4p:
 		fm_effect_31_delay(channel);
 		return;
-	case fm_effect_30_ADDRESS:
+	case fm_effect_30_ADDRESS_4p:
 		fm_effect_30(channel);
 		return;
-	case fm_effect_30_retrigger_2_ADDRESS:
+	case fm_effect_30_retrigger_2_ADDRESS_4p:
 		fm_effect_30_retrigger_2(channel);
 		return;
-	case fm_effect_33_ADDRESS:
+	case fm_effect_33_ADDRESS_4p:
 		fm_effect_33(channel);
 		return;
-	case fm_effect_33_retrigger_2_ADDRESS:
+	case fm_effect_33_retrigger_2_ADDRESS_4p:
 		fm_effect_33_retrigger_2(channel);
 		return;
-	case fm_effect_34_ADDRESS:
+	case fm_effect_34_ADDRESS_4p:
 		fm_effect_34(channel);
 		return;
-	case fm_effect_34_slide_ADDRESS:
+	case fm_effect_34_slide_ADDRESS_4p:
 		fm_effect_34_slide(channel);
 		return;
-	case fm_effect_35_ADDRESS:
+	case fm_effect_35_ADDRESS_4p:
 		fm_effect_35(channel);
 		return;
-	case fm_effect_35_note_ADDRESS:
+	case fm_effect_35_note_ADDRESS_4p:
 		fm_effect_35_note(channel);
 		return;
-	case fm_effect_35_slide_ADDRESS:
+	case fm_effect_35_slide_ADDRESS_4p:
 		fm_effect_35_slide(channel);
 		return;
-	case fm_effect_36_ADDRESS:
+	case fm_effect_36_ADDRESS_4p:
 		fm_effect_36(channel);
 		return;
-	case fm_effect_36_slide_ADDRESS:
+	case fm_effect_36_slide_ADDRESS_4p:
 		fm_effect_36_slide(channel);
 		return;
-	case fm_effect_37_ADDRESS:
+	case fm_effect_37_ADDRESS_4p:
 		fm_effect_37(channel);
 		return;
-	case fm_effect_37_slide_ADDRESS:
+	case fm_effect_37_slide_ADDRESS_4p:
 		fm_effect_37_slide(channel);
 		return;
-	case fm_effect_38_ADDRESS:
+	case fm_effect_38_ADDRESS_4p:
 		fm_effect_38(channel);
 		return;
-	case fm_effect_38_slide_ADDRESS:
+	case fm_effect_38_slide_ADDRESS_4p:
 		fm_effect_38_slide(channel);
 		return;
 	case unused_effect_3c_slide_ADDRESS:
@@ -2130,1387 +3242,3228 @@ void run_channel(uint16_t channel)
 	case unused_effect_3f_end_ADDRESS:
 		unused_effect_3f_end(channel);
 		return;
-	case pcm_effect_3f_00_ADDRESS:
+	case pcm_effect_3f_00_ADDRESS_4p:
 		pcm_effect_3f_00(channel);
 		return;
-	case pcm_effect_3f_00_wait_sample_ADDRESS:
+	case pcm_effect_3f_00_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_00_wait_sample(channel);
 		return;
-	case pcm_effect_3f_01_ADDRESS:
+	case pcm_effect_3f_01_ADDRESS_4p:
 		pcm_effect_3f_01(channel);
 		return;
-	case pcm_effect_3f_01_wait_sample_ADDRESS:
+	case pcm_effect_3f_01_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_01_wait_sample(channel);
 		return;
-	case pcm_effect_3f_02_ADDRESS:
+	case pcm_effect_3f_02_ADDRESS_4p:
 		pcm_effect_3f_02(channel);
 		return;
-	case pcm_effect_3f_02_wait_sample_ADDRESS:
+	case pcm_effect_3f_02_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_02_wait_sample(channel);
 		return;
-	case pcm_effect_3f_03_ADDRESS:
+	case pcm_effect_3f_03_ADDRESS_4p:
 		pcm_effect_3f_03(channel);
 		return;
-	case pcm_effect_3f_03_wait_sample_ADDRESS:
+	case pcm_effect_3f_03_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_03_wait_sample(channel);
 		return;
-	case pcm_effect_3f_04_ADDRESS:
+	case pcm_effect_3f_04_ADDRESS_4p:
 		pcm_effect_3f_04(channel);
 		return;
-	case pcm_effect_3f_04_wait_sample_ADDRESS:
+	case pcm_effect_3f_04_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_04_wait_sample(channel);
 		return;
-	case pcm_effect_3f_05_ADDRESS:
+	case pcm_effect_3f_05_ADDRESS_4p:
 		pcm_effect_3f_05(channel);
 		return;
-	case pcm_effect_3f_05_wait_sample_ADDRESS:
+	case pcm_effect_3f_05_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_05_wait_sample(channel);
 		return;
-	case pcm_effect_3f_06_ADDRESS:
+	case pcm_effect_3f_06_ADDRESS_4p:
 		pcm_effect_3f_06(channel);
 		return;
-	case pcm_effect_3f_06_wait_sample_ADDRESS:
+	case pcm_effect_3f_06_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_06_wait_sample(channel);
 		return;
-	case pcm_effect_3f_07_ADDRESS:
+	case pcm_effect_3f_07_ADDRESS_4p:
 		pcm_effect_3f_07(channel);
 		return;
-	case pcm_effect_3f_07_wait_sample_ADDRESS:
+	case pcm_effect_3f_07_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_07_wait_sample(channel);
 		return;
-	case pcm_effect_3f_08_ADDRESS:
+	case pcm_effect_3f_08_ADDRESS_4p:
 		pcm_effect_3f_08(channel);
 		return;
-	case pcm_effect_3f_08_wait_sample_ADDRESS:
+	case pcm_effect_3f_08_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_08_wait_sample(channel);
 		return;
-	case pcm_effect_3f_09_ADDRESS:
+	case pcm_effect_3f_09_ADDRESS_4p:
 		pcm_effect_3f_09(channel);
 		return;
-	case pcm_effect_3f_09_wait_sample_ADDRESS:
+	case pcm_effect_3f_09_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_09_wait_sample(channel);
 		return;
-	case pcm_effect_3f_0a_ADDRESS:
+	case pcm_effect_3f_0a_ADDRESS_4p:
 		pcm_effect_3f_0a(channel);
 		return;
-	case pcm_effect_3f_0a_wait_sample_ADDRESS:
+	case pcm_effect_3f_0a_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_0a_wait_sample(channel);
 		return;
-	case pcm_effect_3f_0b_ADDRESS:
+	case pcm_effect_3f_0b_ADDRESS_4p:
 		pcm_effect_3f_0b(channel);
 		return;
-	case pcm_effect_3f_0b_wait_sample_ADDRESS:
+	case pcm_effect_3f_0b_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_0b_wait_sample(channel);
 		return;
-	case pcm_effect_3f_0c_ADDRESS:
+	case pcm_effect_3f_0c_ADDRESS_4p:
 		pcm_effect_3f_0c(channel);
 		return;
-	case pcm_effect_3f_0c_wait_sample_ADDRESS:
+	case pcm_effect_3f_0c_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_0c_wait_sample(channel);
 		return;
-	case pcm_effect_3f_0d_ADDRESS:
+	case pcm_effect_3f_0d_ADDRESS_4p:
 		pcm_effect_3f_0d(channel);
 		return;
-	case pcm_effect_3f_0d_wait_sample_ADDRESS:
+	case pcm_effect_3f_0d_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_0d_wait_sample(channel);
 		return;
-	case pcm_effect_3f_0e_ADDRESS:
+	case pcm_effect_3f_0e_ADDRESS_4p:
 		pcm_effect_3f_0e(channel);
 		return;
-	case pcm_effect_3f_0e_wait_sample_ADDRESS:
+	case pcm_effect_3f_0e_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_0e_wait_sample(channel);
 		return;
-	case pcm_effect_3f_0f_ADDRESS:
+	case pcm_effect_3f_0f_ADDRESS_4p:
 		pcm_effect_3f_0f(channel);
 		return;
-	case pcm_effect_3f_0f_wait_sample_ADDRESS:
+	case pcm_effect_3f_0f_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_0f_wait_sample(channel);
 		return;
-	case pcm_effect_3f_10_ADDRESS:
+	case pcm_effect_3f_10_ADDRESS_4p:
 		pcm_effect_3f_10(channel);
 		return;
-	case pcm_effect_3f_10_wait_sample_ADDRESS:
+	case pcm_effect_3f_10_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_10_wait_sample(channel);
 		return;
-	case pcm_effect_3f_11_ADDRESS:
+	case pcm_effect_3f_11_ADDRESS_4p:
 		pcm_effect_3f_11(channel);
 		return;
-	case pcm_effect_3f_11_wait_sample_ADDRESS:
+	case pcm_effect_3f_11_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_11_wait_sample(channel);
 		return;
-	case pcm_effect_3f_12_ADDRESS:
+	case pcm_effect_3f_12_ADDRESS_4p:
 		pcm_effect_3f_12(channel);
 		return;
-	case pcm_effect_3f_12_wait_sample_ADDRESS:
+	case pcm_effect_3f_12_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_12_wait_sample(channel);
 		return;
-	case pcm_effect_3f_13_ADDRESS:
+	case pcm_effect_3f_13_ADDRESS_4p:
 		pcm_effect_3f_13(channel);
 		return;
-	case pcm_effect_3f_13_wait_sample_ADDRESS:
+	case pcm_effect_3f_13_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_13_wait_sample(channel);
 		return;
-	case pcm_effect_3f_14_ADDRESS:
+	case pcm_effect_3f_14_ADDRESS_4p:
 		pcm_effect_3f_14(channel);
 		return;
-	case pcm_effect_3f_14_wait_sample_ADDRESS:
+	case pcm_effect_3f_14_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_14_wait_sample(channel);
 		return;
-	case pcm_effect_3f_15_ADDRESS:
+	case pcm_effect_3f_15_ADDRESS_4p:
 		pcm_effect_3f_15(channel);
 		return;
-	case pcm_effect_3f_15_wait_sample_ADDRESS:
+	case pcm_effect_3f_15_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_15_wait_sample(channel);
 		return;
-	case pcm_effect_3f_16_ADDRESS:
+	case pcm_effect_3f_16_ADDRESS_4p:
 		pcm_effect_3f_16(channel);
 		return;
-	case pcm_effect_3f_16_wait_sample_ADDRESS:
+	case pcm_effect_3f_16_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_16_wait_sample(channel);
 		return;
-	case pcm_effect_3f_17_ADDRESS:
+	case pcm_effect_3f_17_ADDRESS_4p:
 		pcm_effect_3f_17(channel);
 		return;
-	case pcm_effect_3f_17_wait_sample_ADDRESS:
+	case pcm_effect_3f_17_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_17_wait_sample(channel);
 		return;
-	case pcm_effect_3f_18_ADDRESS:
+	case pcm_effect_3f_18_ADDRESS_4p:
 		pcm_effect_3f_18(channel);
 		return;
-	case pcm_effect_3f_18_wait_sample_ADDRESS:
+	case pcm_effect_3f_18_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_18_wait_sample(channel);
 		return;
-	case pcm_effect_3f_19_ADDRESS:
+	case pcm_effect_3f_19_ADDRESS_4p:
 		pcm_effect_3f_19(channel);
 		return;
-	case pcm_effect_3f_19_wait_sample_ADDRESS:
+	case pcm_effect_3f_19_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_19_wait_sample(channel);
 		return;
-	case pcm_effect_3f_1a_ADDRESS:
+	case pcm_effect_3f_1a_ADDRESS_4p:
 		pcm_effect_3f_1a(channel);
 		return;
-	case pcm_effect_3f_1a_wait_sample_ADDRESS:
+	case pcm_effect_3f_1a_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_1a_wait_sample(channel);
 		return;
-	case pcm_effect_3f_1b_ADDRESS:
+	case pcm_effect_3f_1b_ADDRESS_4p:
 		pcm_effect_3f_1b(channel);
 		return;
-	case pcm_effect_3f_1b_wait_sample_ADDRESS:
+	case pcm_effect_3f_1b_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_1b_wait_sample(channel);
 		return;
-	case pcm_effect_3f_1c_ADDRESS:
+	case pcm_effect_3f_1c_ADDRESS_4p:
 		pcm_effect_3f_1c(channel);
 		return;
-	case pcm_effect_3f_1c_wait_sample_ADDRESS:
+	case pcm_effect_3f_1c_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_1c_wait_sample(channel);
 		return;
-	case pcm_effect_3f_1d_ADDRESS:
+	case pcm_effect_3f_1d_ADDRESS_4p:
 		pcm_effect_3f_1d(channel);
 		return;
-	case pcm_effect_3f_1d_wait_sample_ADDRESS:
+	case pcm_effect_3f_1d_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_1d_wait_sample(channel);
 		return;
-	case pcm_effect_3f_1e_ADDRESS:
+	case pcm_effect_3f_1e_ADDRESS_4p:
 		pcm_effect_3f_1e(channel);
 		return;
-	case pcm_effect_3f_1e_wait_sample_ADDRESS:
+	case pcm_effect_3f_1e_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_1e_wait_sample(channel);
 		return;
-	case pcm_effect_3f_1f_ADDRESS:
+	case pcm_effect_3f_1f_ADDRESS_4p:
 		pcm_effect_3f_1f(channel);
 		return;
-	case pcm_effect_3f_1f_wait_sample_ADDRESS:
+	case pcm_effect_3f_1f_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_1f_wait_sample(channel);
 		return;
-	case pcm_effect_3f_20_ADDRESS:
+	case pcm_effect_3f_20_ADDRESS_4p:
 		pcm_effect_3f_20(channel);
 		return;
-	case pcm_effect_3f_20_wait_sample_ADDRESS:
+	case pcm_effect_3f_20_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_20_wait_sample(channel);
 		return;
-	case pcm_effect_3f_21_ADDRESS:
+	case pcm_effect_3f_21_ADDRESS_4p:
 		pcm_effect_3f_21(channel);
 		return;
-	case pcm_effect_3f_21_wait_sample_ADDRESS:
+	case pcm_effect_3f_21_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_21_wait_sample(channel);
 		return;
-	case pcm_effect_3f_22_ADDRESS:
+	case pcm_effect_3f_22_ADDRESS_4p:
 		pcm_effect_3f_22(channel);
 		return;
-	case pcm_effect_3f_22_wait_sample_ADDRESS:
+	case pcm_effect_3f_22_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_22_wait_sample(channel);
 		return;
-	case pcm_effect_3f_23_ADDRESS:
+	case pcm_effect_3f_23_ADDRESS_4p:
 		pcm_effect_3f_23(channel);
 		return;
-	case pcm_effect_3f_23_wait_sample_ADDRESS:
+	case pcm_effect_3f_23_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_23_wait_sample(channel);
 		return;
-	case pcm_effect_3f_24_ADDRESS:
+	case pcm_effect_3f_24_ADDRESS_4p:
 		pcm_effect_3f_24(channel);
 		return;
-	case pcm_effect_3f_24_wait_sample_ADDRESS:
+	case pcm_effect_3f_24_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_24_wait_sample(channel);
 		return;
-	case pcm_effect_3f_25_ADDRESS:
+	case pcm_effect_3f_25_ADDRESS_4p:
 		pcm_effect_3f_25(channel);
 		return;
-	case pcm_effect_3f_25_wait_sample_ADDRESS:
+	case pcm_effect_3f_25_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_25_wait_sample(channel);
 		return;
-	case pcm_effect_3f_26_ADDRESS:
+	case pcm_effect_3f_26_ADDRESS_4p:
 		pcm_effect_3f_26(channel);
 		return;
-	case pcm_effect_3f_26_wait_sample_ADDRESS:
+	case pcm_effect_3f_26_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_26_wait_sample(channel);
 		return;
-	case pcm_effect_3f_27_ADDRESS:
+	case pcm_effect_3f_27_ADDRESS_4p:
 		pcm_effect_3f_27(channel);
 		return;
-	case pcm_effect_3f_27_wait_sample_ADDRESS:
+	case pcm_effect_3f_27_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_27_wait_sample(channel);
 		return;
-	case pcm_effect_3f_28_ADDRESS:
+	case pcm_effect_3f_28_ADDRESS_4p:
 		pcm_effect_3f_28(channel);
 		return;
-	case pcm_effect_3f_28_wait_sample_ADDRESS:
+	case pcm_effect_3f_28_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_28_wait_sample(channel);
 		return;
-	case pcm_effect_3f_29_ADDRESS:
+	case pcm_effect_3f_29_ADDRESS_4p:
 		pcm_effect_3f_29(channel);
 		return;
-	case pcm_effect_3f_29_wait_sample_ADDRESS:
+	case pcm_effect_3f_29_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_29_wait_sample(channel);
 		return;
-	case pcm_effect_3f_2a_ADDRESS:
+	case pcm_effect_3f_2a_ADDRESS_4p:
 		pcm_effect_3f_2a(channel);
 		return;
-	case pcm_effect_3f_2a_wait_sample_ADDRESS:
+	case pcm_effect_3f_2a_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_2a_wait_sample(channel);
 		return;
-	case pcm_effect_3f_2b_ADDRESS:
+	case pcm_effect_3f_2b_ADDRESS_4p:
 		pcm_effect_3f_2b(channel);
 		return;
-	case pcm_effect_3f_2b_wait_sample_ADDRESS:
+	case pcm_effect_3f_2b_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_2b_wait_sample(channel);
 		return;
-	case pcm_effect_3f_2c_ADDRESS:
+	case pcm_effect_3f_2c_ADDRESS_4p:
 		pcm_effect_3f_2c(channel);
 		return;
-	case pcm_effect_3f_2c_wait_sample_ADDRESS:
+	case pcm_effect_3f_2c_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_2c_wait_sample(channel);
 		return;
-	case pcm_effect_3f_2d_ADDRESS:
+	case pcm_effect_3f_2d_ADDRESS_4p:
 		pcm_effect_3f_2d(channel);
 		return;
-	case pcm_effect_3f_2d_wait_sample_ADDRESS:
+	case pcm_effect_3f_2d_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_2d_wait_sample(channel);
 		return;
-	case pcm_effect_3f_2e_ADDRESS:
+	case pcm_effect_3f_2e_ADDRESS_4p:
 		pcm_effect_3f_2e(channel);
 		return;
-	case pcm_effect_3f_2e_wait_sample_ADDRESS:
+	case pcm_effect_3f_2e_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_2e_wait_sample(channel);
 		return;
-	case pcm_effect_3f_2f_ADDRESS:
+	case pcm_effect_3f_2f_ADDRESS_4p:
 		pcm_effect_3f_2f(channel);
 		return;
-	case pcm_effect_3f_30_ADDRESS:
+	case pcm_effect_3f_30_ADDRESS_4p:
 		pcm_effect_3f_30(channel);
 		return;
-	case pcm_effect_3f_30_wait_sample_ADDRESS:
+	case pcm_effect_3f_30_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_30_wait_sample(channel);
 		return;
-	case pcm_effect_3f_31_ADDRESS:
+	case pcm_effect_3f_31_ADDRESS_4p:
 		pcm_effect_3f_31(channel);
 		return;
-	case pcm_effect_3f_31_wait_sample_ADDRESS:
+	case pcm_effect_3f_31_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_31_wait_sample(channel);
 		return;
-	case pcm_effect_3f_32_ADDRESS:
+	case pcm_effect_3f_32_ADDRESS_4p:
 		pcm_effect_3f_32(channel);
 		return;
-	case pcm_effect_3f_32_wait_sample_ADDRESS:
+	case pcm_effect_3f_32_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_32_wait_sample(channel);
 		return;
-	case pcm_effect_3f_33_ADDRESS:
+	case pcm_effect_3f_33_ADDRESS_4p:
 		pcm_effect_3f_33(channel);
 		return;
-	case pcm_effect_3f_33_wait_sample_ADDRESS:
+	case pcm_effect_3f_33_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_33_wait_sample(channel);
 		return;
-	case pcm_effect_3f_34_ADDRESS:
+	case pcm_effect_3f_34_ADDRESS_4p:
 		pcm_effect_3f_34(channel);
 		return;
-	case pcm_effect_3f_34_wait_sample_ADDRESS:
+	case pcm_effect_3f_34_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_34_wait_sample(channel);
 		return;
-	case pcm_effect_3f_35_ADDRESS:
+	case pcm_effect_3f_35_ADDRESS_4p:
 		pcm_effect_3f_35(channel);
 		return;
-	case pcm_effect_3f_35_wait_sample_ADDRESS:
+	case pcm_effect_3f_35_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_35_wait_sample(channel);
 		return;
-	case pcm_effect_3f_36_ADDRESS:
+	case pcm_effect_3f_36_ADDRESS_4p:
 		pcm_effect_3f_36(channel);
 		return;
-	case pcm_effect_3f_36_wait_sample_ADDRESS:
+	case pcm_effect_3f_36_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_36_wait_sample(channel);
 		return;
-	case pcm_effect_3f_37_ADDRESS:
+	case pcm_effect_3f_37_ADDRESS_4p:
 		pcm_effect_3f_37(channel);
 		return;
-	case pcm_effect_3f_37_wait_sample_ADDRESS:
+	case pcm_effect_3f_37_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_37_wait_sample(channel);
 		return;
-	case pcm_effect_3f_38_ADDRESS:
+	case pcm_effect_3f_38_ADDRESS_4p:
 		pcm_effect_3f_38(channel);
 		return;
-	case pcm_effect_3f_38_wait_sample_ADDRESS:
+	case pcm_effect_3f_38_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_38_wait_sample(channel);
 		return;
-	case pcm_effect_3f_39_ADDRESS:
+	case pcm_effect_3f_39_ADDRESS_4p:
 		pcm_effect_3f_39(channel);
 		return;
-	case pcm_effect_3f_39_wait_sample_ADDRESS:
+	case pcm_effect_3f_39_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_39_wait_sample(channel);
 		return;
-	case pcm_effect_3f_3a_ADDRESS:
+	case pcm_effect_3f_3a_ADDRESS_4p:
 		pcm_effect_3f_3a(channel);
 		return;
-	case pcm_effect_3f_3a_wait_sample_ADDRESS:
+	case pcm_effect_3f_3a_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_3a_wait_sample(channel);
 		return;
-	case pcm_effect_3f_3b_ADDRESS:
+	case pcm_effect_3f_3b_ADDRESS_4p:
 		pcm_effect_3f_3b(channel);
 		return;
-	case pcm_effect_3f_3b_wait_sample_ADDRESS:
+	case pcm_effect_3f_3b_wait_sample_ADDRESS_4p:
 		pcm_effect_3f_3b_wait_sample(channel);
 		return;
-	case pcm_effect_42_ADDRESS:
+	case pcm_effect_42_ADDRESS_4p:
 		pcm_effect_42(channel);
 		return;
-	case pcm_effect_41_ADDRESS:
+	case pcm_effect_41_ADDRESS_4p:
 		pcm_effect_41(channel);
 		return;
-	case pcm_effect_40_ADDRESS:
+	case pcm_effect_40_ADDRESS_4p:
 		pcm_effect_40(channel);
 		return;
-	case pcm_effect_42_next_note_ADDRESS:
+	case pcm_effect_42_next_note_ADDRESS_4p:
 		pcm_effect_42_next_note(channel);
 		return;
-	case pcm_effect_42_rest_ADDRESS:
+	case pcm_effect_42_rest_ADDRESS_4p:
 		pcm_effect_42_rest(channel);
 		return;
-	case pcm_effect_43_ADDRESS:
+	case pcm_effect_43_ADDRESS_4p:
 		pcm_effect_43(channel);
 		return;
-	case pcm_effect_43_wait_sample_ADDRESS:
+	case pcm_effect_43_wait_sample_ADDRESS_4p:
 		pcm_effect_43_wait_sample(channel);
 		return;
-	case pcm_effect_44_ADDRESS:
+	case pcm_effect_44_ADDRESS_4p:
 		pcm_effect_44(channel);
 		return;
-	case pcm_effect_44_wait_sample_ADDRESS:
+	case pcm_effect_44_wait_sample_ADDRESS_4p:
 		pcm_effect_44_wait_sample(channel);
 		return;
-	case pcm_effect_45_ADDRESS:
+	case pcm_effect_45_ADDRESS_4p:
 		pcm_effect_45(channel);
 		return;
-	case pcm_effect_45_wait_sample_ADDRESS:
+	case pcm_effect_45_wait_sample_ADDRESS_4p:
 		pcm_effect_45_wait_sample(channel);
 		return;
-	case pcm_effect_46_ADDRESS:
+	case pcm_effect_46_ADDRESS_4p:
 		pcm_effect_46(channel);
 		return;
-	case pcm_effect_46_retrigger_ADDRESS:
+	case pcm_effect_46_retrigger_ADDRESS_4p:
 		pcm_effect_46_retrigger(channel);
 		return;
-	case pcm_effect_47_ADDRESS:
+	case pcm_effect_47_ADDRESS_4p:
 		pcm_effect_47(channel);
 		return;
-	case pcm_effect_47_wait_sample_ADDRESS:
+	case pcm_effect_47_wait_sample_ADDRESS_4p:
 		pcm_effect_47_wait_sample(channel);
 		return;
-	case pcm_effect_48_ADDRESS:
+	case pcm_effect_48_ADDRESS_4p:
 		pcm_effect_48(channel);
 		return;
-	case pcm_effect_48_wait_sample_ADDRESS:
+	case pcm_effect_48_wait_sample_ADDRESS_4p:
 		pcm_effect_48_wait_sample(channel);
 		return;
-	case pcm_effect_49_ADDRESS:
+	case pcm_effect_49_ADDRESS_4p:
 		pcm_effect_49(channel);
 		return;
-	case pcm_effect_49_wait_sample_ADDRESS:
+	case pcm_effect_49_wait_sample_ADDRESS_4p:
 		pcm_effect_49_wait_sample(channel);
 		return;
-	case pcm_effect_4a_ADDRESS:
+	case pcm_effect_4a_ADDRESS_4p:
 		pcm_effect_4a(channel);
 		return;
-	case pcm_effect_4a_wait_sample_ADDRESS:
+	case pcm_effect_4a_wait_sample_ADDRESS_4p:
 		pcm_effect_4a_wait_sample(channel);
 		return;
-	case pcm_effect_4b_ADDRESS:
+	case pcm_effect_4b_ADDRESS_4p:
 		pcm_effect_4b(channel);
 		return;
-	case pcm_effect_4b_wait_sample_ADDRESS:
+	case pcm_effect_4b_wait_sample_ADDRESS_4p:
 		pcm_effect_4b_wait_sample(channel);
 		return;
-	case pcm_effect_4c_ADDRESS:
+	case pcm_effect_4c_ADDRESS_4p:
 		pcm_effect_4c(channel);
 		return;
-	case pcm_effect_4c_wait_sample_ADDRESS:
+	case pcm_effect_4c_wait_sample_ADDRESS_4p:
 		pcm_effect_4c_wait_sample(channel);
 		return;
-	case pcm_effect_4d_ADDRESS:
+	case pcm_effect_4d_ADDRESS_4p:
 		pcm_effect_4d(channel);
 		return;
-	case pcm_effect_4d_wait_sample_ADDRESS:
+	case pcm_effect_4d_wait_sample_ADDRESS_4p:
 		pcm_effect_4d_wait_sample(channel);
 		return;
-	case pcm_effect_4e_ADDRESS:
+	case pcm_effect_4e_ADDRESS_4p:
 		pcm_effect_4e(channel);
 		return;
-	case pcm_effect_4e_wait_sample_ADDRESS:
+	case pcm_effect_4e_wait_sample_ADDRESS_4p:
 		pcm_effect_4e_wait_sample(channel);
 		return;
-	case pcm_effect_4f_ADDRESS:
+	case pcm_effect_4f_ADDRESS_4p:
 		pcm_effect_4f(channel);
 		return;
-	case pcm_effect_4f_wait_sample_ADDRESS:
+	case pcm_effect_4f_wait_sample_ADDRESS_4p:
 		pcm_effect_4f_wait_sample(channel);
 		return;
-	case pcm_effect_50_ADDRESS:
+	case pcm_effect_50_ADDRESS_4p:
 		pcm_effect_50(channel);
 		return;
-	case pcm_effect_50_fade_ADDRESS:
+	case pcm_effect_50_fade_ADDRESS_4p:
 		pcm_effect_50_fade(channel);
 		return;
-	case pcm_effect_50_wait_sample_ADDRESS:
+	case pcm_effect_50_wait_sample_ADDRESS_4p:
 		pcm_effect_50_wait_sample(channel);
 		return;
-	case pcm_effect_51_ADDRESS:
+	case pcm_effect_51_ADDRESS_4p:
 		pcm_effect_51(channel);
 		return;
-	case pcm_effect_51_wait_sample_ADDRESS:
+	case pcm_effect_51_wait_sample_ADDRESS_4p:
 		pcm_effect_51_wait_sample(channel);
 		return;
-	case pcm_effect_52_ADDRESS:
+	case pcm_effect_52_ADDRESS_4p:
 		pcm_effect_52(channel);
 		return;
-	case pcm_effect_52_delay_ADDRESS:
+	case pcm_effect_52_delay_ADDRESS_4p:
 		pcm_effect_52_delay(channel);
 		return;
-	case pcm_effect_52_hold_ADDRESS:
+	case pcm_effect_52_hold_ADDRESS_4p:
 		pcm_effect_52_hold(channel);
 		return;
-	case pcm_effect_53_ADDRESS:
+	case pcm_effect_53_ADDRESS_4p:
 		pcm_effect_53(channel);
 		return;
-	case pcm_effect_53_wait_sample_ADDRESS:
+	case pcm_effect_53_wait_sample_ADDRESS_4p:
 		pcm_effect_53_wait_sample(channel);
 		return;
-	case pcm_effect_54_ADDRESS:
+	case pcm_effect_54_ADDRESS_4p:
 		pcm_effect_54(channel);
 		return;
-	case pcm_effect_54_modulate_ADDRESS:
+	case pcm_effect_54_modulate_ADDRESS_4p:
 		pcm_effect_54_modulate(channel);
 		return;
-	case pcm_effect_54_wait_sample_ADDRESS:
+	case pcm_effect_54_wait_sample_ADDRESS_4p:
 		pcm_effect_54_wait_sample(channel);
 		return;
-	case pcm_effect_55_ADDRESS:
+	case pcm_effect_55_ADDRESS_4p:
 		pcm_effect_55(channel);
 		return;
-	case pcm_effect_55_wait_sample_ADDRESS:
+	case pcm_effect_55_wait_sample_ADDRESS_4p:
 		pcm_effect_55_wait_sample(channel);
 		return;
-	case pcm_effect_56_ADDRESS:
+	case pcm_effect_56_ADDRESS_4p:
 		pcm_effect_56(channel);
 		return;
-	case pcm_effect_56_retrigger_ADDRESS:
+	case pcm_effect_56_retrigger_ADDRESS_4p:
 		pcm_effect_56_retrigger(channel);
 		return;
-	case pcm_effect_56_retrigger_2_ADDRESS:
+	case pcm_effect_56_retrigger_2_ADDRESS_4p:
 		pcm_effect_56_retrigger_2(channel);
 		return;
-	case pcm_effect_56_wait_sample_ADDRESS:
+	case pcm_effect_56_wait_sample_ADDRESS_4p:
 		pcm_effect_56_wait_sample(channel);
 		return;
-	case pcm_effect_57_ADDRESS:
+	case pcm_effect_57_ADDRESS_4p:
 		pcm_effect_57(channel);
 		return;
-	case pcm_effect_57_retrigger_ADDRESS:
+	case pcm_effect_57_retrigger_ADDRESS_4p:
 		pcm_effect_57_retrigger(channel);
 		return;
-	case pcm_effect_57_note_ADDRESS:
+	case pcm_effect_57_note_ADDRESS_4p:
 		pcm_effect_57_note(channel);
 		return;
-	case pcm_effect_57_wait_sample_ADDRESS:
+	case pcm_effect_57_wait_sample_ADDRESS_4p:
 		pcm_effect_57_wait_sample(channel);
 		return;
-	case pcm_effect_58_ADDRESS:
+	case pcm_effect_58_ADDRESS_4p:
 		pcm_effect_58(channel);
 		return;
-	case pcm_effect_58_retrigger_ADDRESS:
+	case pcm_effect_58_retrigger_ADDRESS_4p:
 		pcm_effect_58_retrigger(channel);
 		return;
-	case pcm_effect_59_ADDRESS:
+	case pcm_effect_59_ADDRESS_4p:
 		pcm_effect_59(channel);
 		return;
-	case pcm_effect_59_wait_sample_ADDRESS:
+	case pcm_effect_59_wait_sample_ADDRESS_4p:
 		pcm_effect_59_wait_sample(channel);
 		return;
-	case pcm_effect_5a_ADDRESS:
+	case pcm_effect_5a_ADDRESS_4p:
 		pcm_effect_5a(channel);
 		return;
-	case pcm_effect_5a_wait_sample_ADDRESS:
+	case pcm_effect_5a_wait_sample_ADDRESS_4p:
 		pcm_effect_5a_wait_sample(channel);
 		return;
-	case pcm_effect_5b_ADDRESS:
+	case pcm_effect_5b_ADDRESS_4p:
 		pcm_effect_5b(channel);
 		return;
-	case pcm_effect_5b_wait_sample_ADDRESS:
+	case pcm_effect_5b_wait_sample_ADDRESS_4p:
 		pcm_effect_5b_wait_sample(channel);
 		return;
-	case pcm_effect_5c_ADDRESS:
+	case pcm_effect_5c_ADDRESS_4p:
 		pcm_effect_5c(channel);
 		return;
-	case pcm_effect_5c_delay_ADDRESS:
+	case pcm_effect_5c_delay_ADDRESS_4p:
 		pcm_effect_5c_delay(channel);
 		return;
-	case pcm_effect_5c_hold_ADDRESS:
+	case pcm_effect_5c_hold_ADDRESS_4p:
 		pcm_effect_5c_hold(channel);
 		return;
-	case pcm_effect_5d_ADDRESS:
+	case pcm_effect_5d_ADDRESS_4p:
 		pcm_effect_5d(channel);
 		return;
-	case pcm_effect_5d_delay_ADDRESS:
+	case pcm_effect_5d_delay_ADDRESS_4p:
 		pcm_effect_5d_delay(channel);
 		return;
-	case pcm_effect_5d_hold_ADDRESS:
+	case pcm_effect_5d_hold_ADDRESS_4p:
 		pcm_effect_5d_hold(channel);
 		return;
-	case pcm_effect_5e_ADDRESS:
+	case pcm_effect_5e_ADDRESS_4p:
 		pcm_effect_5e(channel);
 		return;
-	case pcm_effect_5e_wait_sample_ADDRESS:
+	case pcm_effect_5e_wait_sample_ADDRESS_4p:
 		pcm_effect_5e_wait_sample(channel);
 		return;
-	case pcm_effect_5f_ADDRESS:
+	case pcm_effect_5f_ADDRESS_4p:
 		pcm_effect_5f(channel);
 		return;
-	case pcm_effect_5f_wait_sample_ADDRESS:
+	case pcm_effect_5f_wait_sample_ADDRESS_4p:
 		pcm_effect_5f_wait_sample(channel);
 		return;
-	case pcm_effect_60_ADDRESS:
+	case pcm_effect_60_ADDRESS_4p:
 		pcm_effect_60(channel);
 		return;
-	case pcm_effect_60_wait_sample_ADDRESS:
+	case pcm_effect_60_wait_sample_ADDRESS_4p:
 		pcm_effect_60_wait_sample(channel);
 		return;
-	case pcm_effect_61_ADDRESS:
+	case pcm_effect_61_ADDRESS_4p:
 		pcm_effect_61(channel);
 		return;
-	case pcm_effect_61_wait_sample_ADDRESS:
+	case pcm_effect_61_wait_sample_ADDRESS_4p:
 		pcm_effect_61_wait_sample(channel);
 		return;
-	case pcm_effect_62_ADDRESS:
+	case pcm_effect_62_ADDRESS_4p:
 		pcm_effect_62(channel);
 		return;
-	case pcm_effect_62_wait_sample_ADDRESS:
+	case pcm_effect_62_wait_sample_ADDRESS_4p:
 		pcm_effect_62_wait_sample(channel);
 		return;
-	case pcm_effect_63_ADDRESS:
+	case pcm_effect_63_ADDRESS_4p:
 		pcm_effect_63(channel);
 		return;
-	case pcm_effect_63_wait_sample_ADDRESS:
+	case pcm_effect_63_wait_sample_ADDRESS_4p:
 		pcm_effect_63_wait_sample(channel);
 		return;
-	case pcm_effect_64_ADDRESS:
+	case pcm_effect_64_ADDRESS_4p:
 		pcm_effect_64(channel);
 		return;
-	case pcm_effect_64_wait_sample_ADDRESS:
+	case pcm_effect_64_wait_sample_ADDRESS_4p:
 		pcm_effect_64_wait_sample(channel);
 		return;
-	case pcm_effect_65_ADDRESS:
+	case pcm_effect_65_ADDRESS_4p:
 		pcm_effect_65(channel);
 		return;
-	case pcm_effect_65_wait_sample_ADDRESS:
+	case pcm_effect_65_wait_sample_ADDRESS_4p:
 		pcm_effect_65_wait_sample(channel);
 		return;
-	case pcm_effect_66_ADDRESS:
+	case pcm_effect_66_ADDRESS_4p:
 		pcm_effect_66(channel);
 		return;
-	case pcm_effect_66_wait_sample_ADDRESS:
+	case pcm_effect_66_wait_sample_ADDRESS_4p:
 		pcm_effect_66_wait_sample(channel);
 		return;
-	case pcm_effect_67_ADDRESS:
+	case pcm_effect_67_ADDRESS_4p:
 		pcm_effect_67(channel);
 		return;
-	case pcm_effect_67_wait_sample_ADDRESS:
+	case pcm_effect_67_wait_sample_ADDRESS_4p:
 		pcm_effect_67_wait_sample(channel);
 		return;
-	case pcm_effect_68_ADDRESS:
+	case pcm_effect_68_ADDRESS_4p:
 		pcm_effect_68(channel);
 		return;
-	case pcm_effect_68_wait_sample_ADDRESS:
+	case pcm_effect_68_wait_sample_ADDRESS_4p:
 		pcm_effect_68_wait_sample(channel);
 		return;
-	case pcm_effect_69_ADDRESS:
+	case pcm_effect_69_ADDRESS_4p:
 		pcm_effect_69(channel);
 		return;
-	case pcm_effect_69_wait_sample_ADDRESS:
+	case pcm_effect_69_wait_sample_ADDRESS_4p:
 		pcm_effect_69_wait_sample(channel);
 		return;
-	case pcm_effect_6a_ADDRESS:
+	case pcm_effect_6a_ADDRESS_4p:
 		pcm_effect_6a(channel);
 		return;
-	case pcm_effect_6a_wait_sample_ADDRESS:
+	case pcm_effect_6a_wait_sample_ADDRESS_4p:
 		pcm_effect_6a_wait_sample(channel);
 		return;
-	case pcm_effect_6b_ADDRESS:
+	case pcm_effect_6b_ADDRESS_4p:
 		pcm_effect_6b(channel);
 		return;
-	case pcm_effect_6b_wait_sample_ADDRESS:
+	case pcm_effect_6b_wait_sample_ADDRESS_4p:
 		pcm_effect_6b_wait_sample(channel);
 		return;
-	case pcm_effect_6c_ADDRESS:
+	case pcm_effect_6c_ADDRESS_4p:
 		pcm_effect_6c(channel);
 		return;
-	case pcm_effect_6c_wait_sample_ADDRESS:
+	case pcm_effect_6c_wait_sample_ADDRESS_4p:
 		pcm_effect_6c_wait_sample(channel);
 		return;
-	case pcm_effect_6d_ADDRESS:
+	case pcm_effect_6d_ADDRESS_4p:
 		pcm_effect_6d(channel);
 		return;
-	case pcm_effect_6d_wait_sample_ADDRESS:
+	case pcm_effect_6d_wait_sample_ADDRESS_4p:
 		pcm_effect_6d_wait_sample(channel);
 		return;
-	case pcm_effect_6e_ADDRESS:
+	case pcm_effect_6e_ADDRESS_4p:
 		pcm_effect_6e(channel);
 		return;
-	case pcm_effect_6e_wait_sample_ADDRESS:
+	case pcm_effect_6e_wait_sample_ADDRESS_4p:
 		pcm_effect_6e_wait_sample(channel);
 		return;
-	case pcm_effect_6f_ADDRESS:
+	case pcm_effect_6f_ADDRESS_4p:
 		pcm_effect_6f(channel);
 		return;
-	case pcm_effect_6f_wait_sample_ADDRESS:
+	case pcm_effect_6f_wait_sample_ADDRESS_4p:
 		pcm_effect_6f_wait_sample(channel);
 		return;
-	case pcm_effect_70_ADDRESS:
+	case pcm_effect_70_ADDRESS_4p:
 		pcm_effect_70(channel);
 		return;
-	case pcm_effect_70_wait_sample_ADDRESS:
+	case pcm_effect_70_wait_sample_ADDRESS_4p:
 		pcm_effect_70_wait_sample(channel);
 		return;
-	case pcm_effect_71_ADDRESS:
+	case pcm_effect_71_ADDRESS_4p:
 		pcm_effect_71(channel);
 		return;
-	case pcm_effect_71_wait_sample_ADDRESS:
+	case pcm_effect_71_wait_sample_ADDRESS_4p:
 		pcm_effect_71_wait_sample(channel);
 		return;
-	case pcm_effect_72_ADDRESS:
+	case pcm_effect_72_ADDRESS_4p:
 		pcm_effect_72(channel);
 		return;
-	case pcm_effect_72_wait_sample_ADDRESS:
+	case pcm_effect_72_wait_sample_ADDRESS_4p:
 		pcm_effect_72_wait_sample(channel);
 		return;
-	case pcm_effect_73_ADDRESS:
+	case pcm_effect_73_ADDRESS_4p:
 		pcm_effect_73(channel);
 		return;
-	case pcm_effect_73_wait_sample_ADDRESS:
+	case pcm_effect_73_wait_sample_ADDRESS_4p:
 		pcm_effect_73_wait_sample(channel);
 		return;
-	case pcm_effect_74_ADDRESS:
+	case pcm_effect_74_ADDRESS_4p:
 		pcm_effect_74(channel);
 		return;
-	case pcm_effect_74_wait_sample_ADDRESS:
+	case pcm_effect_74_wait_sample_ADDRESS_4p:
 		pcm_effect_74_wait_sample(channel);
 		return;
-	case pcm_effect_75_ADDRESS:
+	case pcm_effect_75_ADDRESS_4p:
 		pcm_effect_75(channel);
 		return;
-	case pcm_effect_75_wait_sample_ADDRESS:
+	case pcm_effect_75_wait_sample_ADDRESS_4p:
 		pcm_effect_75_wait_sample(channel);
 		return;
-	case pcm_effect_76_ADDRESS:
+	case pcm_effect_76_ADDRESS_4p:
 		pcm_effect_76(channel);
 		return;
-	case pcm_effect_76_wait_sample_ADDRESS:
+	case pcm_effect_76_wait_sample_ADDRESS_4p:
 		pcm_effect_76_wait_sample(channel);
 		return;
-	case pcm_effect_77_ADDRESS:
+	case pcm_effect_77_ADDRESS_4p:
 		pcm_effect_77(channel);
 		return;
-	case pcm_effect_77_delay_ADDRESS:
+	case pcm_effect_77_delay_ADDRESS_4p:
 		pcm_effect_77_delay(channel);
 		return;
-	case pcm_effect_77_hold_ADDRESS:
+	case pcm_effect_77_hold_ADDRESS_4p:
 		pcm_effect_77_hold(channel);
 		return;
-	case pcm_effect_78_ADDRESS:
+	case pcm_effect_78_ADDRESS_4p:
 		pcm_effect_78(channel);
 		return;
-	case pcm_effect_79_ADDRESS:
+	case pcm_effect_79_ADDRESS_4p:
 		pcm_effect_79(channel);
 		return;
-	case pcm_effect_79_wait_sample_ADDRESS:
+	case pcm_effect_79_wait_sample_ADDRESS_4p:
 		pcm_effect_79_wait_sample(channel);
 		return;
-	case pcm_effect_7a_ADDRESS:
+	case pcm_effect_7a_ADDRESS_4p:
 		pcm_effect_7a(channel);
 		return;
-	case pcm_effect_7a_fade_in_ADDRESS:
+	case pcm_effect_7a_fade_in_ADDRESS_4p:
 		pcm_effect_7a_fade_in(channel);
 		return;
-	case pcm_effect_7a_delay_ADDRESS:
+	case pcm_effect_7a_delay_ADDRESS_4p:
 		pcm_effect_7a_delay(channel);
 		return;
-	case pcm_effect_7a_fade_out_ADDRESS:
+	case pcm_effect_7a_fade_out_ADDRESS_4p:
 		pcm_effect_7a_fade_out(channel);
 		return;
-	case pcm_effect_7b_ADDRESS:
+	case pcm_effect_7b_ADDRESS_4p:
 		pcm_effect_7b(channel);
 		return;
-	case pcm_effect_7b_wait_sample_ADDRESS:
+	case pcm_effect_7b_wait_sample_ADDRESS_4p:
 		pcm_effect_7b_wait_sample(channel);
 		return;
-	case pcm_effect_7c_ADDRESS:
+	case pcm_effect_7c_ADDRESS_4p:
 		pcm_effect_7c(channel);
 		return;
-	case pcm_effect_7c_fade_in_ADDRESS:
+	case pcm_effect_7c_fade_in_ADDRESS_4p:
 		pcm_effect_7c_fade_in(channel);
 		return;
-	case pcm_effect_7c_delay_ADDRESS:
+	case pcm_effect_7c_delay_ADDRESS_4p:
 		pcm_effect_7c_delay(channel);
 		return;
-	case pcm_effect_7c_fade_out_ADDRESS:
+	case pcm_effect_7c_fade_out_ADDRESS_4p:
 		pcm_effect_7c_fade_out(channel);
 		return;
-	case pcm_effect_7d_ADDRESS:
+	case pcm_effect_7d_ADDRESS_4p:
 		pcm_effect_7d(channel);
 		return;
-	case pcm_effect_7d_wait_sample_ADDRESS:
+	case pcm_effect_7d_wait_sample_ADDRESS_4p:
 		pcm_effect_7d_wait_sample(channel);
 		return;
-	case pcm_effect_7e_ADDRESS:
+	case pcm_effect_7e_ADDRESS_4p:
 		pcm_effect_7e(channel);
 		return;
-	case pcm_effect_7e_delay_ADDRESS:
+	case pcm_effect_7e_delay_ADDRESS_4p:
 		pcm_effect_7e_delay(channel);
 		return;
-	case pcm_effect_7e_fade_out_ADDRESS:
+	case pcm_effect_7e_fade_out_ADDRESS_4p:
 		pcm_effect_7e_fade_out(channel);
 		return;
-	case pcm_effect_7f_ADDRESS:
+	case pcm_effect_7f_ADDRESS_4p:
 		pcm_effect_7f(channel);
 		return;
-	case pcm_effect_7f_retrigger_ADDRESS:
+	case pcm_effect_7f_retrigger_ADDRESS_4p:
 		pcm_effect_7f_retrigger(channel);
 		return;
-	case music_pitch_envelope_1_ADDRESS:
+	case music_pitch_envelope_1_ADDRESS_4p:
 		music_pitch_envelope_1(channel);
 		return;
-	case music_pitch_envelope_2_ADDRESS:
+	case music_pitch_envelope_2_ADDRESS_4p:
 		music_pitch_envelope_2(channel);
 		return;
-	case music_pitch_envelope_3_ADDRESS:
+	case music_pitch_envelope_3_ADDRESS_4p:
 		music_pitch_envelope_3(channel);
 		return;
-	case music_pitch_envelope_4_ADDRESS:
+	case music_pitch_envelope_4_ADDRESS_4p:
 		music_pitch_envelope_4(channel);
 		return;
-	case music_note_tick_ADDRESS:
+	case music_note_tick_ADDRESS_4p:
 		music_note_tick(channel);
 		return;
-	case fm_drum_1_1_ADDRESS:
+	case fm_drum_1_1_ADDRESS_4p:
 		fm_drum_1_1(channel);
 		return;
-	case fm_drum_1_1_slide_ADDRESS:
+	case fm_drum_1_1_slide_ADDRESS_4p:
 		fm_drum_1_1_slide(channel);
 		return;
-	case fm_drum_1_2_ADDRESS:
+	case fm_drum_1_2_ADDRESS_4p:
 		fm_drum_1_2(channel);
 		return;
-	case fm_drum_1_2_hold_ADDRESS:
+	case fm_drum_1_2_hold_ADDRESS_4p:
 		fm_drum_1_2_hold(channel);
 		return;
-	case fm_drum_1_3_ADDRESS:
+	case fm_drum_1_3_ADDRESS_4p:
 		fm_drum_1_3(channel);
 		return;
-	case fm_drum_1_3_hold_ADDRESS:
+	case fm_drum_1_3_hold_ADDRESS_4p:
 		fm_drum_1_3_hold(channel);
 		return;
-	case fm_drum_1_4_ADDRESS:
+	case fm_drum_1_4_ADDRESS_4p:
 		fm_drum_1_4(channel);
 		return;
-	case fm_drum_1_4_hold_ADDRESS:
+	case fm_drum_1_4_hold_ADDRESS_4p:
 		fm_drum_1_4_hold(channel);
 		return;
-	case fm_drum_1_5_ADDRESS:
+	case fm_drum_1_5_ADDRESS_4p:
 		fm_drum_1_5(channel);
 		return;
-	case fm_drum_1_5_slide_ADDRESS:
+	case fm_drum_1_5_slide_ADDRESS_4p:
 		fm_drum_1_5_slide(channel);
 		return;
-	case fm_drum_1_6_ADDRESS:
+	case fm_drum_1_6_ADDRESS_4p:
 		fm_drum_1_6(channel);
 		return;
-	case fm_drum_1_6_slide_ADDRESS:
+	case fm_drum_1_6_slide_ADDRESS_4p:
 		fm_drum_1_6_slide(channel);
 		return;
-	case fm_drum_1_7_ADDRESS:
+	case fm_drum_1_7_ADDRESS_4p:
 		fm_drum_1_7(channel);
 		return;
-	case fm_drum_1_7_slide_ADDRESS:
+	case fm_drum_1_7_slide_ADDRESS_4p:
 		fm_drum_1_7_slide(channel);
 		return;
-	case fm_drum_1_8_ADDRESS:
+	case fm_drum_1_8_ADDRESS_4p:
 		fm_drum_1_8(channel);
 		return;
-	case fm_drum_1_8_slide_ADDRESS:
+	case fm_drum_1_8_slide_ADDRESS_4p:
 		fm_drum_1_8_slide(channel);
 		return;
-	case fm_drum_1_9_ADDRESS:
+	case fm_drum_1_9_ADDRESS_4p:
 		fm_drum_1_9(channel);
 		return;
-	case fm_drum_2_1_ADDRESS:
+	case fm_drum_2_1_ADDRESS_4p:
 		fm_drum_2_1(channel);
 		return;
-	case fm_drum_2_1_slide_ADDRESS:
+	case fm_drum_2_1_slide_ADDRESS_4p:
 		fm_drum_2_1_slide(channel);
 		return;
-	case fm_drum_2_2_ADDRESS:
+	case fm_drum_2_2_ADDRESS_4p:
 		fm_drum_2_2(channel);
 		return;
-	case fm_drum_2_2_slide_ADDRESS:
+	case fm_drum_2_2_slide_ADDRESS_4p:
 		fm_drum_2_2_slide(channel);
 		return;
-	case fm_drum_2_3_ADDRESS:
+	case fm_drum_2_3_ADDRESS_4p:
 		fm_drum_2_3(channel);
 		return;
-	case fm_drum_2_3_slide_ADDRESS:
+	case fm_drum_2_3_slide_ADDRESS_4p:
 		fm_drum_2_3_slide(channel);
 		return;
-	case fm_drum_2_4_ADDRESS:
+	case fm_drum_2_4_ADDRESS_4p:
 		fm_drum_2_4(channel);
 		return;
-	case fm_drum_2_4_slide_ADDRESS:
+	case fm_drum_2_4_slide_ADDRESS_4p:
 		fm_drum_2_4_slide(channel);
 		return;
-	case fm_drum_2_5_ADDRESS:
+	case fm_drum_2_5_ADDRESS_4p:
 		fm_drum_2_5(channel);
 		return;
-	case fm_drum_2_5_slide_ADDRESS:
+	case fm_drum_2_5_slide_ADDRESS_4p:
 		fm_drum_2_5_slide(channel);
 		return;
-	case fm_drum_2_6_ADDRESS:
+	case fm_drum_2_6_ADDRESS_4p:
 		fm_drum_2_6(channel);
 		return;
-	case pcm_drum_1_1_ADDRESS:
+	case pcm_drum_1_1_ADDRESS_4p:
 		pcm_drum_1_1(channel);
 		return;
-	case pcm_drum_1_2_ADDRESS:
+	case pcm_drum_1_2_ADDRESS_4p:
 		pcm_drum_1_2(channel);
 		return;
-	case pcm_drum_1_3_ADDRESS:
+	case pcm_drum_1_3_ADDRESS_4p:
 		pcm_drum_1_3(channel);
 		return;
-	case pcm_drum_1_4_ADDRESS:
+	case pcm_drum_1_4_ADDRESS_4p:
 		pcm_drum_1_4(channel);
 		return;
-	case pcm_drum_1_5_ADDRESS:
+	case pcm_drum_1_5_ADDRESS_4p:
 		pcm_drum_1_5(channel);
 		return;
-	case pcm_drum_1_6_ADDRESS:
+	case pcm_drum_1_6_ADDRESS_4p:
 		pcm_drum_1_6(channel);
 		return;
-	case pcm_drum_1_7_ADDRESS:
+	case pcm_drum_1_7_ADDRESS_4p:
 		pcm_drum_1_7(channel);
 		return;
-	case pcm_drum_1_8_ADDRESS:
+	case pcm_drum_1_8_ADDRESS_4p:
 		pcm_drum_1_8(channel);
 		return;
-	case pcm_drum_1_9_ADDRESS:
+	case pcm_drum_1_9_ADDRESS_4p:
 		pcm_drum_1_9(channel);
 		return;
-	case pcm_drum_1_a_ADDRESS:
+	case pcm_drum_1_a_ADDRESS_4p:
 		pcm_drum_1_a(channel);
 		return;
-	case pcm_drum_1_b_ADDRESS:
+	case pcm_drum_1_b_ADDRESS_4p:
 		pcm_drum_1_b(channel);
 		return;
-	case pcm_drum_1_b_note_ADDRESS:
+	case pcm_drum_1_b_note_ADDRESS_4p:
 		pcm_drum_1_b_note(channel);
 		return;
-	case pcm_drum_1_b_note_2_ADDRESS:
+	case pcm_drum_1_b_note_2_ADDRESS_4p:
 		pcm_drum_1_b_note_2(channel);
 		return;
-	case pcm_drum_1_c_ADDRESS:
+	case pcm_drum_1_c_ADDRESS_4p:
 		pcm_drum_1_c(channel);
 		return;
-	case pcm_drum_1_c_note_ADDRESS:
+	case pcm_drum_1_c_note_ADDRESS_4p:
 		pcm_drum_1_c_note(channel);
 		return;
-	case pcm_drum_1_c_note_2_ADDRESS:
+	case pcm_drum_1_c_note_2_ADDRESS_4p:
 		pcm_drum_1_c_note_2(channel);
 		return;
-	case pcm_drum_1_c_note_3_ADDRESS:
+	case pcm_drum_1_c_note_3_ADDRESS_4p:
 		pcm_drum_1_c_note_3(channel);
 		return;
-	case pcm_drum_1_d_ADDRESS:
+	case pcm_drum_1_d_ADDRESS_4p:
 		pcm_drum_1_d(channel);
 		return;
-	case pcm_drum_1_f_ADDRESS:
+	case pcm_drum_1_f_ADDRESS_4p:
 		pcm_drum_1_f(channel);
 		return;
-	case pcm_drum_2_1_ADDRESS:
+	case pcm_drum_2_1_ADDRESS_4p:
 		pcm_drum_2_1(channel);
 		return;
-	case pcm_drum_2_2_ADDRESS:
+	case pcm_drum_2_2_ADDRESS_4p:
 		pcm_drum_2_2(channel);
 		return;
-	case pcm_drum_2_3_ADDRESS:
+	case pcm_drum_2_3_ADDRESS_4p:
 		pcm_drum_2_3(channel);
 		return;
-	case pcm_drum_2_4_ADDRESS:
+	case pcm_drum_2_4_ADDRESS_4p:
 		pcm_drum_2_4(channel);
 		return;
-	case pcm_drum_2_5_ADDRESS:
+	case pcm_drum_2_5_ADDRESS_4p:
 		pcm_drum_2_5(channel);
 		return;
-	case pcm_drum_2_6_ADDRESS:
+	case pcm_drum_2_6_ADDRESS_4p:
 		pcm_drum_2_6(channel);
 		return;
-	case pcm_drum_2_7_ADDRESS:
+	case pcm_drum_2_7_ADDRESS_4p:
 		pcm_drum_2_7(channel);
 		return;
-	case pcm_drum_2_8_ADDRESS:
+	case pcm_drum_2_8_ADDRESS_4p:
 		pcm_drum_2_8(channel);
 		return;
-	case pcm_drum_2_9_ADDRESS:
+	case pcm_drum_2_9_ADDRESS_4p:
 		pcm_drum_2_9(channel);
 		return;
-	case pcm_drum_2_a_ADDRESS:
+	case pcm_drum_2_a_ADDRESS_4p:
 		pcm_drum_2_a(channel);
 		return;
-	case pcm_drum_2_b_ADDRESS:
+	case pcm_drum_2_b_ADDRESS_4p:
 		pcm_drum_2_b(channel);
 		return;
-	case pcm_drum_2_c_ADDRESS:
+	case pcm_drum_2_c_ADDRESS_4p:
 		pcm_drum_2_c(channel);
 		return;
-	case pcm_drum_2_d_ADDRESS:
+	case pcm_drum_2_d_ADDRESS_4p:
 		pcm_drum_2_d(channel);
 		return;
-	case pcm_drum_2_e_ADDRESS:
+	case pcm_drum_2_e_ADDRESS_4p:
 		pcm_drum_2_e(channel);
 		return;
-	case pcm_drum_2_f_ADDRESS:
+	case pcm_drum_2_f_ADDRESS_4p:
 		pcm_drum_2_f(channel);
 		return;
-	case pcm_drum_3_1_ADDRESS:
+	case pcm_drum_3_1_ADDRESS_4p:
 		pcm_drum_3_1(channel);
 		return;
-	case pcm_drum_3_2_ADDRESS:
+	case pcm_drum_3_2_ADDRESS_4p:
 		pcm_drum_3_2(channel);
 		return;
-	case pcm_drum_3_3_ADDRESS:
+	case pcm_drum_3_3_ADDRESS_4p:
 		pcm_drum_3_3(channel);
 		return;
-	case pcm_drum_3_4_ADDRESS:
+	case pcm_drum_3_4_ADDRESS_4p:
 		pcm_drum_3_4(channel);
 		return;
-	case pcm_drum_3_5_ADDRESS:
+	case pcm_drum_3_5_ADDRESS_4p:
 		pcm_drum_3_5(channel);
 		return;
-	case pcm_drum_3_6_ADDRESS:
+	case pcm_drum_3_6_ADDRESS_4p:
 		pcm_drum_3_6(channel);
 		return;
-	case pcm_drum_3_7_ADDRESS:
+	case pcm_drum_3_7_ADDRESS_4p:
 		pcm_drum_3_7(channel);
 		return;
-	case pcm_drum_3_8_ADDRESS:
+	case pcm_drum_3_8_ADDRESS_4p:
 		pcm_drum_3_8(channel);
 		return;
-	case pcm_drum_3_9_ADDRESS:
+	case pcm_drum_3_9_ADDRESS_4p:
 		pcm_drum_3_9(channel);
 		return;
-	case pcm_drum_3_a_ADDRESS:
+	case pcm_drum_3_a_ADDRESS_4p:
 		pcm_drum_3_a(channel);
 		return;
-	case pcm_drum_3_b_ADDRESS:
+	case pcm_drum_3_b_ADDRESS_4p:
 		pcm_drum_3_b(channel);
 		return;
-	case pcm_drum_3_c_ADDRESS:
+	case pcm_drum_3_c_ADDRESS_4p:
 		pcm_drum_3_c(channel);
 		return;
-	case pcm_drum_3_d_ADDRESS:
+	case pcm_drum_3_d_ADDRESS_4p:
 		pcm_drum_3_d(channel);
 		return;
-	case pcm_drum_3_e_ADDRESS:
+	case pcm_drum_3_e_ADDRESS_4p:
 		pcm_drum_3_e(channel);
 		return;
-	case pcm_drum_3_f_ADDRESS:
+	case pcm_drum_3_f_ADDRESS_4p:
 		pcm_drum_3_f(channel);
 		return;
-	case pcm_drum_4_1_ADDRESS:
+	case pcm_drum_4_1_ADDRESS_4p:
 		pcm_drum_4_1(channel);
 		return;
-	case pcm_drum_4_2_ADDRESS:
+	case pcm_drum_4_2_ADDRESS_4p:
 		pcm_drum_4_2(channel);
 		return;
-	case pcm_drum_4_3_ADDRESS:
+	case pcm_drum_4_3_ADDRESS_4p:
 		pcm_drum_4_3(channel);
 		return;
-	case pcm_drum_4_4_ADDRESS:
+	case pcm_drum_4_4_ADDRESS_4p:
 		pcm_drum_4_4(channel);
 		return;
-	case pcm_drum_4_5_ADDRESS:
+	case pcm_drum_4_5_ADDRESS_4p:
 		pcm_drum_4_5(channel);
 		return;
-	case pcm_drum_4_6_ADDRESS:
+	case pcm_drum_4_6_ADDRESS_4p:
 		pcm_drum_4_6(channel);
 		return;
-	case pcm_drum_4_7_ADDRESS:
+	case pcm_drum_4_7_ADDRESS_4p:
 		pcm_drum_4_7(channel);
 		return;
-	case pcm_drum_4_8_ADDRESS:
+	case pcm_drum_4_8_ADDRESS_4p:
 		pcm_drum_4_8(channel);
 		return;
-	case pcm_drum_4_9_ADDRESS:
+	case pcm_drum_4_9_ADDRESS_4p:
 		pcm_drum_4_9(channel);
 		return;
-	case pcm_drum_4_a_ADDRESS:
+	case pcm_drum_4_a_ADDRESS_4p:
 		pcm_drum_4_a(channel);
 		return;
-	case pcm_drum_4_b_ADDRESS:
+	case pcm_drum_4_b_ADDRESS_4p:
 		pcm_drum_4_b(channel);
 		return;
-	case pcm_drum_4_c_ADDRESS:
+	case pcm_drum_4_c_ADDRESS_4p:
 		pcm_drum_4_c(channel);
 		return;
-	case pcm_drum_4_d_ADDRESS:
+	case pcm_drum_4_d_ADDRESS_4p:
 		pcm_drum_4_d(channel);
 		return;
-	case pcm_drum_4_e_ADDRESS:
+	case pcm_drum_4_e_ADDRESS_4p:
 		pcm_drum_4_e(channel);
 		return;
-	case pcm_drum_4_f_ADDRESS:
+	case pcm_drum_4_f_ADDRESS_4p:
 		pcm_drum_4_f(channel);
 		return;
-	case pcm_drum_5_1_ADDRESS:
+	case pcm_drum_5_1_ADDRESS_4p:
 		pcm_drum_5_1(channel);
 		return;
-	case pcm_drum_5_2_ADDRESS:
+	case pcm_drum_5_2_ADDRESS_4p:
 		pcm_drum_5_2(channel);
 		return;
-	case pcm_drum_5_3_ADDRESS:
+	case pcm_drum_5_3_ADDRESS_4p:
 		pcm_drum_5_3(channel);
 		return;
-	case pcm_drum_5_4_ADDRESS:
+	case pcm_drum_5_4_ADDRESS_4p:
 		pcm_drum_5_4(channel);
 		return;
-	case pcm_drum_5_5_ADDRESS:
+	case pcm_drum_5_5_ADDRESS_4p:
 		pcm_drum_5_5(channel);
 		return;
-	case pcm_drum_5_6_ADDRESS:
+	case pcm_drum_5_6_ADDRESS_4p:
 		pcm_drum_5_6(channel);
 		return;
-	case pcm_drum_5_7_ADDRESS:
+	case pcm_drum_5_7_ADDRESS_4p:
 		pcm_drum_5_7(channel);
 		return;
-	case pcm_drum_5_8_ADDRESS:
+	case pcm_drum_5_8_ADDRESS_4p:
 		pcm_drum_5_8(channel);
 		return;
-	case pcm_drum_5_9_ADDRESS:
+	case pcm_drum_5_9_ADDRESS_4p:
 		pcm_drum_5_9(channel);
 		return;
-	case pcm_drum_5_a_ADDRESS:
+	case pcm_drum_5_a_ADDRESS_4p:
 		pcm_drum_5_a(channel);
 		return;
-	case pcm_drum_5_b_ADDRESS:
+	case pcm_drum_5_b_ADDRESS_4p:
 		pcm_drum_5_b(channel);
 		return;
-	case pcm_drum_5_c_ADDRESS:
+	case pcm_drum_5_c_ADDRESS_4p:
 		pcm_drum_5_c(channel);
 		return;
-	case pcm_drum_5_d_ADDRESS:
+	case pcm_drum_5_d_ADDRESS_4p:
 		pcm_drum_5_d(channel);
 		return;
-	case pcm_drum_5_e_ADDRESS:
+	case pcm_drum_5_e_ADDRESS_4p:
 		pcm_drum_5_e(channel);
 		return;
-	case pcm_drum_5_f_ADDRESS:
+	case pcm_drum_5_f_ADDRESS_4p:
 		pcm_drum_5_f(channel);
 		return;
-	case pcm_drum_6_1_ADDRESS:
+	case pcm_drum_6_1_ADDRESS_4p:
 		pcm_drum_6_1(channel);
 		return;
-	case pcm_drum_6_2_ADDRESS:
+	case pcm_drum_6_2_ADDRESS_4p:
 		pcm_drum_6_2(channel);
 		return;
-	case pcm_drum_6_3_ADDRESS:
+	case pcm_drum_6_3_ADDRESS_4p:
 		pcm_drum_6_3(channel);
 		return;
-	case pcm_drum_6_4_ADDRESS:
+	case pcm_drum_6_4_ADDRESS_4p:
 		pcm_drum_6_4(channel);
 		return;
-	case pcm_drum_6_5_ADDRESS:
+	case pcm_drum_6_5_ADDRESS_4p:
 		pcm_drum_6_5(channel);
 		return;
-	case pcm_drum_6_6_ADDRESS:
+	case pcm_drum_6_6_ADDRESS_4p:
 		pcm_drum_6_6(channel);
 		return;
-	case pcm_drum_6_7_ADDRESS:
+	case pcm_drum_6_7_ADDRESS_4p:
 		pcm_drum_6_7(channel);
 		return;
-	case pcm_drum_6_8_ADDRESS:
+	case pcm_drum_6_8_ADDRESS_4p:
 		pcm_drum_6_8(channel);
 		return;
-	case pcm_drum_6_9_ADDRESS:
+	case pcm_drum_6_9_ADDRESS_4p:
 		pcm_drum_6_9(channel);
 		return;
-	case pcm_drum_6_a_ADDRESS:
+	case pcm_drum_6_a_ADDRESS_4p:
 		pcm_drum_6_a(channel);
 		return;
-	case pcm_drum_6_b_ADDRESS:
+	case pcm_drum_6_b_ADDRESS_4p:
 		pcm_drum_6_b(channel);
 		return;
-	case pcm_drum_6_c_ADDRESS:
+	case pcm_drum_6_c_ADDRESS_4p:
 		pcm_drum_6_c(channel);
 		return;
-	case pcm_drum_6_d_ADDRESS:
+	case pcm_drum_6_d_ADDRESS_4p:
 		pcm_drum_6_d(channel);
 		return;
-	case pcm_drum_6_e_ADDRESS:
+	case pcm_drum_6_e_ADDRESS_4p:
 		pcm_drum_6_e(channel);
 		return;
-	case pcm_drum_6_f_ADDRESS:
+	case pcm_drum_6_f_ADDRESS_4p:
 		pcm_drum_6_f(channel);
 		return;
-	case pcm_drum_7_1_ADDRESS:
+	case pcm_drum_7_1_ADDRESS_4p:
 		pcm_drum_7_1(channel);
 		return;
-	case pcm_drum_7_2_ADDRESS:
+	case pcm_drum_7_2_ADDRESS_4p:
 		pcm_drum_7_2(channel);
 		return;
-	case pcm_drum_7_3_ADDRESS:
+	case pcm_drum_7_3_ADDRESS_4p:
 		pcm_drum_7_3(channel);
 		return;
-	case pcm_drum_7_4_ADDRESS:
+	case pcm_drum_7_4_ADDRESS_4p:
 		pcm_drum_7_4(channel);
 		return;
-	case pcm_drum_7_5_ADDRESS:
+	case pcm_drum_7_5_ADDRESS_4p:
 		pcm_drum_7_5(channel);
 		return;
-	case pcm_drum_7_6_ADDRESS:
+	case pcm_drum_7_6_ADDRESS_4p:
 		pcm_drum_7_6(channel);
 		return;
-	case pcm_drum_7_7_ADDRESS:
+	case pcm_drum_7_7_ADDRESS_4p:
 		pcm_drum_7_7(channel);
 		return;
-	case pcm_drum_7_8_ADDRESS:
+	case pcm_drum_7_8_ADDRESS_4p:
 		pcm_drum_7_8(channel);
 		return;
-	case pcm_drum_7_9_ADDRESS:
+	case pcm_drum_7_9_ADDRESS_4p:
 		pcm_drum_7_9(channel);
 		return;
-	case pcm_drum_7_a_ADDRESS:
+	case pcm_drum_7_a_ADDRESS_4p:
 		pcm_drum_7_a(channel);
 		return;
-	case pcm_drum_7_b_ADDRESS:
+	case pcm_drum_7_b_ADDRESS_4p:
 		pcm_drum_7_b(channel);
 		return;
-	case pcm_drum_7_c_ADDRESS:
+	case pcm_drum_7_c_ADDRESS_4p:
 		pcm_drum_7_c(channel);
 		return;
-	case pcm_drum_7_d_ADDRESS:
+	case pcm_drum_7_d_ADDRESS_4p:
 		pcm_drum_7_d(channel);
 		return;
-	case pcm_drum_7_e_ADDRESS:
+	case pcm_drum_7_e_ADDRESS_4p:
 		pcm_drum_7_e(channel);
 		return;
-	case pcm_drum_7_f_ADDRESS:
+	case pcm_drum_7_f_ADDRESS_4p:
 		pcm_drum_7_f(channel);
 		return;
-	case pcm_drum_8_1_ADDRESS:
+	case pcm_drum_8_1_ADDRESS_4p:
 		pcm_drum_8_1(channel);
 		return;
-	case pcm_drum_8_2_ADDRESS:
+	case pcm_drum_8_2_ADDRESS_4p:
 		pcm_drum_8_2(channel);
 		return;
-	case pcm_drum_8_3_ADDRESS:
+	case pcm_drum_8_3_ADDRESS_4p:
 		pcm_drum_8_3(channel);
 		return;
-	case pcm_drum_8_4_ADDRESS:
+	case pcm_drum_8_4_ADDRESS_4p:
 		pcm_drum_8_4(channel);
 		return;
-	case pcm_drum_8_5_ADDRESS:
+	case pcm_drum_8_5_ADDRESS_4p:
 		pcm_drum_8_5(channel);
 		return;
-	case pcm_drum_8_6_ADDRESS:
+	case pcm_drum_8_6_ADDRESS_4p:
 		pcm_drum_8_6(channel);
 		return;
-	case pcm_drum_8_7_ADDRESS:
+	case pcm_drum_8_7_ADDRESS_4p:
 		pcm_drum_8_7(channel);
 		return;
-	case pcm_drum_8_8_ADDRESS:
+	case pcm_drum_8_8_ADDRESS_4p:
 		pcm_drum_8_8(channel);
 		return;
-	case pcm_drum_8_9_ADDRESS:
+	case pcm_drum_8_9_ADDRESS_4p:
 		pcm_drum_8_9(channel);
 		return;
-	case pcm_drum_8_a_ADDRESS:
+	case pcm_drum_8_a_ADDRESS_4p:
 		pcm_drum_8_a(channel);
 		return;
-	case pcm_drum_8_b_ADDRESS:
+	case pcm_drum_8_b_ADDRESS_4p:
 		pcm_drum_8_b(channel);
 		return;
-	case pcm_drum_8_c_ADDRESS:
+	case pcm_drum_8_c_ADDRESS_4p:
 		pcm_drum_8_c(channel);
 		return;
-	case pcm_drum_8_d_ADDRESS:
+	case pcm_drum_8_d_ADDRESS_4p:
 		pcm_drum_8_d(channel);
 		return;
-	case pcm_drum_8_e_ADDRESS:
+	case pcm_drum_8_e_ADDRESS_4p:
 		pcm_drum_8_e(channel);
 		return;
-	case pcm_drum_8_f_ADDRESS:
+	case pcm_drum_8_f_ADDRESS_4p:
 		pcm_drum_8_f(channel);
 		return;
-	case pcm_drum_9_1_ADDRESS:
+	case pcm_drum_9_1_ADDRESS_4p:
 		pcm_drum_9_1(channel);
 		return;
-	case pcm_drum_9_2_ADDRESS:
+	case pcm_drum_9_2_ADDRESS_4p:
 		pcm_drum_9_2(channel);
 		return;
-	case pcm_drum_9_3_ADDRESS:
+	case pcm_drum_9_3_ADDRESS_4p:
 		pcm_drum_9_3(channel);
 		return;
-	case pcm_drum_9_4_ADDRESS:
+	case pcm_drum_9_4_ADDRESS_4p:
 		pcm_drum_9_4(channel);
 		return;
-	case pcm_drum_9_5_ADDRESS:
+	case pcm_drum_9_5_ADDRESS_4p:
 		pcm_drum_9_5(channel);
 		return;
-	case pcm_drum_9_6_ADDRESS:
+	case pcm_drum_9_6_ADDRESS_4p:
 		pcm_drum_9_6(channel);
 		return;
-	case pcm_drum_9_7_ADDRESS:
+	case pcm_drum_9_7_ADDRESS_4p:
 		pcm_drum_9_7(channel);
 		return;
-	case pcm_drum_9_8_ADDRESS:
+	case pcm_drum_9_8_ADDRESS_4p:
 		pcm_drum_9_8(channel);
 		return;
-	case pcm_drum_9_9_ADDRESS:
+	case pcm_drum_9_9_ADDRESS_4p:
 		pcm_drum_9_9(channel);
 		return;
-	case pcm_drum_9_a_ADDRESS:
+	case pcm_drum_9_a_ADDRESS_4p:
 		pcm_drum_9_a(channel);
 		return;
-	case pcm_drum_9_b_ADDRESS:
+	case pcm_drum_9_b_ADDRESS_4p:
 		pcm_drum_9_b(channel);
 		return;
-	case pcm_drum_9_c_ADDRESS:
+	case pcm_drum_9_c_ADDRESS_4p:
 		pcm_drum_9_c(channel);
 		return;
-	case pcm_drum_9_d_ADDRESS:
+	case pcm_drum_9_d_ADDRESS_4p:
 		pcm_drum_9_d(channel);
 		return;
-	case pcm_drum_9_e_ADDRESS:
+	case pcm_drum_9_e_ADDRESS_4p:
 		pcm_drum_9_e(channel);
 		return;
-	case pcm_drum_a_1_ADDRESS:
+	case pcm_drum_a_1_ADDRESS_4p:
 		pcm_drum_a_1(channel);
 		return;
-	case pcm_drum_a_2_ADDRESS:
+	case pcm_drum_a_2_ADDRESS_4p:
 		pcm_drum_a_2(channel);
 		return;
-	case pcm_drum_a_3_ADDRESS:
+	case pcm_drum_a_3_ADDRESS_4p:
 		pcm_drum_a_3(channel);
 		return;
-	case pcm_drum_a_4_ADDRESS:
+	case pcm_drum_a_4_ADDRESS_4p:
 		pcm_drum_a_4(channel);
 		return;
-	case pcm_drum_a_5_ADDRESS:
+	case pcm_drum_a_5_ADDRESS_4p:
 		pcm_drum_a_5(channel);
 		return;
-	case pcm_drum_a_6_ADDRESS:
+	case pcm_drum_a_6_ADDRESS_4p:
 		pcm_drum_a_6(channel);
 		return;
-	case pcm_drum_a_7_ADDRESS:
+	case pcm_drum_a_7_ADDRESS_4p:
 		pcm_drum_a_7(channel);
 		return;
-	case pcm_drum_a_8_ADDRESS:
+	case pcm_drum_a_8_ADDRESS_4p:
 		pcm_drum_a_8(channel);
 		return;
-	case pcm_drum_a_9_ADDRESS:
+	case pcm_drum_a_9_ADDRESS_4p:
 		pcm_drum_a_9(channel);
 		return;
-	case pcm_drum_a_a_ADDRESS:
+	case pcm_drum_a_a_ADDRESS_4p:
 		pcm_drum_a_a(channel);
 		return;
-	case pcm_drum_a_b_ADDRESS:
+	case pcm_drum_a_b_ADDRESS_4p:
 		pcm_drum_a_b(channel);
 		return;
-	case pcm_drum_a_c_ADDRESS:
+	case pcm_drum_a_c_ADDRESS_4p:
 		pcm_drum_a_c(channel);
 		return;
-	case pcm_drum_a_d_ADDRESS:
+	case pcm_drum_a_d_ADDRESS_4p:
 		pcm_drum_a_d(channel);
 		return;
-	case pcm_drum_a_e_ADDRESS:
+	case pcm_drum_a_e_ADDRESS_4p:
 		pcm_drum_a_e(channel);
 		return;
-	case pcm_drum_a_f_ADDRESS:
+	case pcm_drum_a_f_ADDRESS_4p:
 		pcm_drum_a_f(channel);
 		return;
-	case pcm_drum_b_1_ADDRESS:
+	case pcm_drum_b_1_ADDRESS_4p:
 		pcm_drum_b_1(channel);
 		return;
-	case pcm_drum_b_2_ADDRESS:
+	case pcm_drum_b_2_ADDRESS_4p:
 		pcm_drum_b_2(channel);
 		return;
-	case pcm_drum_b_3_ADDRESS:
+	case pcm_drum_b_3_ADDRESS_4p:
 		pcm_drum_b_3(channel);
 		return;
-	case pcm_drum_b_4_ADDRESS:
+	case pcm_drum_b_4_ADDRESS_4p:
 		pcm_drum_b_4(channel);
 		return;
-	case pcm_drum_b_5_ADDRESS:
+	case pcm_drum_b_5_ADDRESS_4p:
 		pcm_drum_b_5(channel);
 		return;
-	case pcm_drum_b_6_ADDRESS:
+	case pcm_drum_b_6_ADDRESS_4p:
 		pcm_drum_b_6(channel);
 		return;
-	case pcm_drum_b_7_ADDRESS:
+	case pcm_drum_b_7_ADDRESS_4p:
 		pcm_drum_b_7(channel);
 		return;
-	case pcm_drum_b_8_ADDRESS:
+	case pcm_drum_b_8_ADDRESS_4p:
 		pcm_drum_b_8(channel);
 		return;
-	case pcm_drum_b_9_ADDRESS:
+	case pcm_drum_b_9_ADDRESS_4p:
 		pcm_drum_b_9(channel);
 		return;
-	case pcm_drum_b_a_ADDRESS:
+	case pcm_drum_b_a_ADDRESS_4p:
 		pcm_drum_b_a(channel);
 		return;
-	case pcm_drum_b_b_ADDRESS:
+	case pcm_drum_b_b_ADDRESS_4p:
 		pcm_drum_b_b(channel);
 		return;
-	case pcm_drum_b_c_ADDRESS:
+	case pcm_drum_b_c_ADDRESS_4p:
 		pcm_drum_b_c(channel);
 		return;
-	case pcm_drum_b_d_ADDRESS:
+	case pcm_drum_b_d_ADDRESS_4p:
 		pcm_drum_b_d(channel);
 		return;
-	case pcm_drum_b_e_ADDRESS:
+	case pcm_drum_b_e_ADDRESS_4p:
 		pcm_drum_b_e(channel);
 		return;
-	case pcm_drum_b_f_ADDRESS:
+	case pcm_drum_b_f_ADDRESS_4p:
+		pcm_drum_b_f(channel);
+		return;
+	}
+}
+
+/* A record's pass: its music (music_tick), then its handler. */
+void run_channel_2p(uint16_t channel)
+{
+	uint32_t jump_target = 0;
+
+	z80_block(17);
+	channel = music_tick_2p(channel);
+	z80_block(42);
+	jump_target = CHANNEL(channel)->handler;
+	switch (jump_target)
+	{
+	case channel_idle_ADDRESS_2p:
+		channel_idle();
+		return;
+	case fm_effect_02_ADDRESS_2p:
+		fm_effect_02(channel);
+		return;
+	case fm_effect_02_delay_ADDRESS_2p:
+		fm_effect_02_delay(channel);
+		return;
+	case fm_effect_01_ADDRESS_2p:
+		fm_effect_01(channel);
+		return;
+	case fm_effect_01_retrigger_ADDRESS_2p:
+		fm_effect_01_retrigger(channel);
+		return;
+	case fm_effect_01_pitch_ADDRESS_2p:
+		fm_effect_01_pitch(channel);
+		return;
+	case fm_effect_04_ADDRESS_2p:
+		fm_effect_04(channel);
+		return;
+	case fm_effect_04_delay_ADDRESS_2p:
+		fm_effect_04_delay(channel);
+		return;
+	case fm_effect_03_ADDRESS_2p:
+		fm_effect_03(channel);
+		return;
+	case fm_effect_03_pitch_ADDRESS_2p:
+		fm_effect_03_pitch(channel);
+		return;
+	case fm_effect_06_ADDRESS_2p:
+		fm_effect_06(channel);
+		return;
+	case fm_effect_06_delay_ADDRESS_2p:
+		fm_effect_06_delay(channel);
+		return;
+	case fm_effect_05_ADDRESS_2p:
+		fm_effect_05(channel);
+		return;
+	case fm_effect_05_slide_ADDRESS_2p:
+		fm_effect_05_slide(channel);
+		return;
+	case fm_effect_07_ADDRESS_2p:
+		fm_effect_07(channel);
+		return;
+	case fm_effect_07_slide_ADDRESS_2p:
+		fm_effect_07_slide(channel);
+		return;
+	case fm_effect_09_ADDRESS_2p:
+		fm_effect_09(channel);
+		return;
+	case fm_effect_09_delay_ADDRESS_2p:
+		fm_effect_09_delay(channel);
+		return;
+	case fm_effect_08_ADDRESS_2p:
+		fm_effect_08(channel);
+		return;
+	case fm_effect_08_retrigger_ADDRESS_2p:
+		fm_effect_08_retrigger(channel);
+		return;
+	case fm_effect_08_hold_ADDRESS_2p:
+		fm_effect_08_hold(channel);
+		return;
+	case fm_effect_0d_ADDRESS_2p:
+		fm_effect_0d(channel);
+		return;
+	case fm_effect_0d_delay_ADDRESS_2p:
+		fm_effect_0d_delay(channel);
+		return;
+	case fm_effect_0c_ADDRESS_2p:
+		fm_effect_0c_2p(channel);
+		return;
+	case fm_effect_0c_retrigger_ADDRESS_2p:
+		fm_effect_0c_retrigger(channel);
+		return;
+	case fm_effect_0c_retrigger_2_ADDRESS_2p:
+		fm_effect_0c_retrigger_2(channel);
+		return;
+	case fm_effect_0c_hold_ADDRESS_2p:
+		fm_effect_0c_hold(channel);
+		return;
+	case fm_effect_0e_ADDRESS_2p:
+		fm_effect_0e_2p(channel);
+		return;
+	case fm_effect_0e_pitch_ADDRESS_2p:
+		fm_effect_0e_pitch(channel);
+		return;
+	case fm_effect_0e_pitch_2_ADDRESS_2p:
+		fm_effect_0e_pitch_2(channel);
+		return;
+	case fm_effect_0e_pitch_3_ADDRESS_2p:
+		fm_effect_0e_pitch_3(channel);
+		return;
+	case fm_effect_0f_ADDRESS_2p:
+		fm_effect_0f(channel);
+		return;
+	case fm_effect_0f_slide_ADDRESS_2p:
+		fm_effect_0f_slide(channel);
+		return;
+	case fm_effect_10_ADDRESS_2p:
+		fm_effect_10(channel);
+		return;
+	case fm_effect_10_slide_ADDRESS_2p:
+		fm_effect_10_slide(channel);
+		return;
+	case fm_effect_11_ADDRESS_2p:
+		fm_effect_11(channel);
+		return;
+	case fm_effect_11_pitch_ADDRESS_2p:
+		fm_effect_11_pitch(channel);
+		return;
+	case fm_effect_12_ADDRESS_2p:
+		fm_effect_12(channel);
+		return;
+	case fm_effect_12_delay_ADDRESS_2p:
+		fm_effect_12_delay(channel);
+		return;
+	case fm_effect_12_slide_ADDRESS_2p:
+		fm_effect_12_slide(channel);
+		return;
+	case fm_effect_13_ADDRESS_2p:
+		fm_effect_13(channel);
+		return;
+	case fm_effect_13_slide_ADDRESS_2p:
+		fm_effect_13_slide(channel);
+		return;
+	case fm_effect_13_hold_ADDRESS_2p:
+		fm_effect_13_hold(channel);
+		return;
+	case fm_effect_13_fall_ADDRESS_2p:
+		fm_effect_13_fall(channel);
+		return;
+	case fm_effect_14_ADDRESS_2p:
+		fm_effect_14(channel);
+		return;
+	case fm_effect_14_slide_ADDRESS_2p:
+		fm_effect_14_slide(channel);
+		return;
+	case fm_effect_14_hold_ADDRESS_2p:
+		fm_effect_14_hold(channel);
+		return;
+	case fm_effect_15_ADDRESS_2p:
+		fm_effect_15(channel);
+		return;
+	case fm_effect_15_note_ADDRESS_2p:
+		fm_effect_15_note(channel);
+		return;
+	case fm_effect_15_slide_ADDRESS_2p:
+		fm_effect_15_slide(channel);
+		return;
+	case fm_effect_17_ADDRESS_2p:
+		fm_effect_17(channel);
+		return;
+	case fm_effect_17_delay_ADDRESS_2p:
+		fm_effect_17_delay(channel);
+		return;
+	case fm_effect_16_ADDRESS_2p:
+		fm_effect_16(channel);
+		return;
+	case fm_effect_16_pitch_ADDRESS_2p:
+		fm_effect_16_pitch(channel);
+		return;
+	case fm_effect_18_ADDRESS_2p:
+		fm_effect_18(channel);
+		return;
+	case fm_effect_18_slide_ADDRESS_2p:
+		fm_effect_18_slide(channel);
+		return;
+	case fm_effect_19_ADDRESS_2p:
+		fm_effect_19(channel);
+		return;
+	case fm_effect_19_slide_ADDRESS_2p:
+		fm_effect_19_slide(channel);
+		return;
+	case fm_effect_1a_ADDRESS_2p:
+		fm_effect_1a(channel);
+		return;
+	case fm_effect_1a_slide_ADDRESS_2p:
+		fm_effect_1a_slide(channel);
+		return;
+	case fm_effect_1b_ADDRESS_2p:
+		fm_effect_1b_2p(channel);
+		return;
+	case fm_effect_1b_pitch_ADDRESS_2p:
+		fm_effect_1b_pitch(channel);
+		return;
+	case fm_effect_1b_pitch_2_ADDRESS_2p:
+		fm_effect_1b_pitch_2(channel);
+		return;
+	case fm_effect_1c_ADDRESS_2p:
+		fm_effect_1c(channel);
+		return;
+	case fm_effect_1c_pitch_ADDRESS_2p:
+		fm_effect_1c_pitch(channel);
+		return;
+	case fm_effect_1c_pitch_2_ADDRESS_2p:
+		fm_effect_1c_pitch_2(channel);
+		return;
+	case fm_effect_1c_pitch_3_ADDRESS_2p:
+		fm_effect_1c_pitch_3(channel);
+		return;
+	case fm_effect_1d_ADDRESS_2p:
+		fm_effect_1d(channel);
+		return;
+	case fm_effect_1d_pitch_ADDRESS_2p:
+		fm_effect_1d_pitch(channel);
+		return;
+	case fm_effect_1d_pitch_3_ADDRESS_2p:
+		fm_effect_1d_pitch_3(channel);
+		return;
+	case fm_effect_1e_ADDRESS_2p:
+		fm_effect_1e(channel);
+		return;
+	case fm_effect_1e_slide_ADDRESS_2p:
+		fm_effect_1e_slide(channel);
+		return;
+	case fm_effect_1f_ADDRESS_2p:
+		fm_effect_1f(channel);
+		return;
+	case fm_effect_1f_retrigger_ADDRESS_2p:
+		fm_effect_1f_retrigger(channel);
+		return;
+	case fm_effect_1f_end_ADDRESS_2p:
+		fm_effect_1f_end(channel);
+		return;
+	case fm_effect_20_ADDRESS_2p:
+		fm_effect_20(channel);
+		return;
+	case fm_effect_20_pitch_ADDRESS_2p:
+		fm_effect_20_pitch(channel);
+		return;
+	case fm_effect_20_pitch_2_ADDRESS_2p:
+		fm_effect_20_pitch_2(channel);
+		return;
+	case fm_effect_21_ADDRESS_2p:
+		fm_effect_21(channel);
+		return;
+	case fm_effect_21_end_ADDRESS_2p:
+		fm_effect_21_end(channel);
+		return;
+	case fm_effect_22_ADDRESS_2p:
+		fm_effect_22(channel);
+		return;
+	case fm_effect_22_slide_ADDRESS_2p:
+		fm_effect_22_slide(channel);
+		return;
+	case fm_effect_23_ADDRESS_2p:
+		fm_effect_23(channel);
+		return;
+	case fm_effect_23_slide_ADDRESS_2p:
+		fm_effect_23_slide(channel);
+		return;
+	case fm_effect_24_ADDRESS_2p:
+		fm_effect_24(channel);
+		return;
+	case fm_effect_24_retrigger_ADDRESS_2p:
+		fm_effect_24_retrigger(channel);
+		return;
+	case fm_effect_24_hold_ADDRESS_2p:
+		fm_effect_24_hold(channel);
+		return;
+	case fm_effect_25_ADDRESS_2p:
+		fm_effect_25(channel);
+		return;
+	case fm_effect_25_note_ADDRESS_2p:
+		fm_effect_25_note(channel);
+		return;
+	case fm_effect_25_retrigger_ADDRESS_2p:
+		fm_effect_25_retrigger(channel);
+		return;
+	case fm_effect_25_hold_ADDRESS_2p:
+		fm_effect_25_hold(channel);
+		return;
+	case fm_effect_26_ADDRESS_2p:
+		fm_effect_26_2p(channel);
+		return;
+	case fm_effect_26_slide_ADDRESS_2p:
+		fm_effect_26_slide(channel);
+		return;
+	case fm_effect_26_pitch_ADDRESS_2p:
+		fm_effect_26_pitch(channel);
+		return;
+	case fm_effect_27_ADDRESS_2p:
+		fm_effect_27(channel);
+		return;
+	case fm_effect_27_retrigger_ADDRESS_2p:
+		fm_effect_27_retrigger(channel);
+		return;
+	case fm_effect_27_hold_ADDRESS_2p:
+		fm_effect_27_hold(channel);
+		return;
+	case fm_effect_28_ADDRESS_2p:
+		fm_effect_28(channel);
+		return;
+	case fm_effect_28_slide_ADDRESS_2p:
+		fm_effect_28_slide(channel);
+		return;
+	case fm_effect_29_ADDRESS_2p:
+		fm_effect_29_2p(channel);
+		return;
+	case fm_effect_29_pitch_ADDRESS_2p:
+		fm_effect_29_pitch(channel);
+		return;
+	case fm_effect_29_slide_ADDRESS_2p:
+		fm_effect_29_slide(channel);
+		return;
+	case fm_effect_2b_ADDRESS_2p:
+		fm_effect_2b(channel);
+		return;
+	case fm_effect_2b_delay_ADDRESS_2p:
+		fm_effect_2b_delay(channel);
+		return;
+	case fm_effect_2a_ADDRESS_2p:
+		fm_effect_2a(channel);
+		return;
+	case fm_effect_2a_retrigger_ADDRESS_2p:
+		fm_effect_2a_retrigger(channel);
+		return;
+	case fm_effect_2a_retrigger_2_ADDRESS_2p:
+		fm_effect_2a_retrigger_2(channel);
+		return;
+	case fm_effect_2a_hold_ADDRESS_2p:
+		fm_effect_2a_hold(channel);
+		return;
+	case fm_effect_2c_ADDRESS_2p:
+		fm_effect_2c(channel);
+		return;
+	case fm_effect_2c_step_up_ADDRESS_2p:
+		fm_effect_2c_step_up(channel);
+		return;
+	case fm_effect_2c_step_down_ADDRESS_2p:
+		fm_effect_2c_step_down(channel);
+		return;
+	case fm_effect_2d_ADDRESS_2p:
+		fm_effect_2d(channel);
+		return;
+	case fm_effect_2d_note_ADDRESS_2p:
+		fm_effect_2d_note(channel);
+		return;
+	case fm_effect_2d_step_up_ADDRESS_2p:
+		fm_effect_2d_step_up(channel);
+		return;
+	case fm_effect_2d_step_down_ADDRESS_2p:
+		fm_effect_2d_step_down(channel);
+		return;
+	case fm_effect_2e_ADDRESS_2p:
+		fm_effect_2e(channel);
+		return;
+	case fm_effect_2e_note_ADDRESS_2p:
+		fm_effect_2e_note(channel);
+		return;
+	case fm_effect_2e_step_up_ADDRESS_2p:
+		fm_effect_2e_step_up(channel);
+		return;
+	case fm_effect_2e_step_down_ADDRESS_2p:
+		fm_effect_2e_step_down(channel);
+		return;
+	case fm_effect_2f_ADDRESS_2p:
+		fm_effect_2f(channel);
+		return;
+	case fm_effect_2f_slide_ADDRESS_2p:
+		fm_effect_2f_slide(channel);
+		return;
+	case fm_effect_32_ADDRESS_2p:
+		fm_effect_32(channel);
+		return;
+	case fm_effect_32_delay_ADDRESS_2p:
+		fm_effect_32_delay(channel);
+		return;
+	case fm_effect_31_ADDRESS_2p:
+		fm_effect_31(channel);
+		return;
+	case fm_effect_31_delay_ADDRESS_2p:
+		fm_effect_31_delay(channel);
+		return;
+	case fm_effect_30_ADDRESS_2p:
+		fm_effect_30(channel);
+		return;
+	case fm_effect_30_retrigger_2_ADDRESS_2p:
+		fm_effect_30_retrigger_2(channel);
+		return;
+	case fm_effect_33_ADDRESS_2p:
+		fm_effect_33(channel);
+		return;
+	case fm_effect_33_retrigger_2_ADDRESS_2p:
+		fm_effect_33_retrigger_2(channel);
+		return;
+	case fm_effect_34_ADDRESS_2p:
+		fm_effect_34(channel);
+		return;
+	case fm_effect_34_slide_ADDRESS_2p:
+		fm_effect_34_slide(channel);
+		return;
+	case fm_effect_35_ADDRESS_2p:
+		fm_effect_35(channel);
+		return;
+	case fm_effect_35_note_ADDRESS_2p:
+		fm_effect_35_note(channel);
+		return;
+	case fm_effect_35_slide_ADDRESS_2p:
+		fm_effect_35_slide(channel);
+		return;
+	case fm_effect_36_ADDRESS_2p:
+		fm_effect_36(channel);
+		return;
+	case fm_effect_36_slide_ADDRESS_2p:
+		fm_effect_36_slide(channel);
+		return;
+	case fm_effect_37_ADDRESS_2p:
+		fm_effect_37(channel);
+		return;
+	case fm_effect_37_slide_ADDRESS_2p:
+		fm_effect_37_slide(channel);
+		return;
+	case fm_effect_38_ADDRESS_2p:
+		fm_effect_38(channel);
+		return;
+	case fm_effect_38_slide_ADDRESS_2p:
+		fm_effect_38_slide(channel);
+		return;
+	case fm_effect_3a_ADDRESS:
+		fm_effect_3a(channel);
+		return;
+	case fm_effect_3a_delay_ADDRESS:
+		fm_effect_3a_delay(channel);
+		return;
+	case fm_effect_39_ADDRESS:
+		fm_effect_39(channel);
+		return;
+	case fm_effect_39_slide_ADDRESS:
+		fm_effect_39_slide(channel);
+		return;
+	case fm_effect_3b_ADDRESS:
+		fm_effect_3b(channel);
+		return;
+	case fm_effect_3b_slide_ADDRESS:
+		fm_effect_3b_slide(channel);
+		return;
+	case fm_effect_3c_ADDRESS:
+		fm_effect_3c(channel);
+		return;
+	case fm_effect_3c_slide_ADDRESS:
+		fm_effect_3c_slide(channel);
+		return;
+	case pcm_effect_3f_00_ADDRESS_2p:
+		pcm_effect_3f_00(channel);
+		return;
+	case pcm_effect_3f_00_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_00_wait_sample(channel);
+		return;
+	case pcm_effect_3f_01_ADDRESS_2p:
+		pcm_effect_3f_01(channel);
+		return;
+	case pcm_effect_3f_01_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_01_wait_sample(channel);
+		return;
+	case pcm_effect_3f_02_ADDRESS_2p:
+		pcm_effect_3f_02(channel);
+		return;
+	case pcm_effect_3f_02_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_02_wait_sample(channel);
+		return;
+	case pcm_effect_3f_03_ADDRESS_2p:
+		pcm_effect_3f_03(channel);
+		return;
+	case pcm_effect_3f_03_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_03_wait_sample(channel);
+		return;
+	case pcm_effect_3f_04_ADDRESS_2p:
+		pcm_effect_3f_04(channel);
+		return;
+	case pcm_effect_3f_04_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_04_wait_sample(channel);
+		return;
+	case pcm_effect_3f_05_ADDRESS_2p:
+		pcm_effect_3f_05(channel);
+		return;
+	case pcm_effect_3f_05_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_05_wait_sample(channel);
+		return;
+	case pcm_effect_3f_06_ADDRESS_2p:
+		pcm_effect_3f_06(channel);
+		return;
+	case pcm_effect_3f_06_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_06_wait_sample(channel);
+		return;
+	case pcm_effect_3f_07_ADDRESS_2p:
+		pcm_effect_3f_07(channel);
+		return;
+	case pcm_effect_3f_07_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_07_wait_sample(channel);
+		return;
+	case pcm_effect_3f_08_ADDRESS_2p:
+		pcm_effect_3f_08(channel);
+		return;
+	case pcm_effect_3f_08_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_08_wait_sample(channel);
+		return;
+	case pcm_effect_3f_09_ADDRESS_2p:
+		pcm_effect_3f_09(channel);
+		return;
+	case pcm_effect_3f_09_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_09_wait_sample(channel);
+		return;
+	case pcm_effect_3f_0a_ADDRESS_2p:
+		pcm_effect_3f_0a(channel);
+		return;
+	case pcm_effect_3f_0a_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_0a_wait_sample(channel);
+		return;
+	case pcm_effect_3f_0b_ADDRESS_2p:
+		pcm_effect_3f_0b(channel);
+		return;
+	case pcm_effect_3f_0b_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_0b_wait_sample(channel);
+		return;
+	case pcm_effect_3f_0c_ADDRESS_2p:
+		pcm_effect_3f_0c(channel);
+		return;
+	case pcm_effect_3f_0c_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_0c_wait_sample(channel);
+		return;
+	case pcm_effect_3f_0d_ADDRESS_2p:
+		pcm_effect_3f_0d(channel);
+		return;
+	case pcm_effect_3f_0d_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_0d_wait_sample(channel);
+		return;
+	case pcm_effect_3f_0e_ADDRESS_2p:
+		pcm_effect_3f_0e(channel);
+		return;
+	case pcm_effect_3f_0e_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_0e_wait_sample(channel);
+		return;
+	case pcm_effect_3f_0f_ADDRESS_2p:
+		pcm_effect_3f_0f(channel);
+		return;
+	case pcm_effect_3f_0f_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_0f_wait_sample(channel);
+		return;
+	case pcm_effect_3f_10_ADDRESS_2p:
+		pcm_effect_3f_10(channel);
+		return;
+	case pcm_effect_3f_10_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_10_wait_sample(channel);
+		return;
+	case pcm_effect_3f_11_ADDRESS_2p:
+		pcm_effect_3f_11(channel);
+		return;
+	case pcm_effect_3f_11_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_11_wait_sample(channel);
+		return;
+	case pcm_effect_3f_12_ADDRESS_2p:
+		pcm_effect_3f_12(channel);
+		return;
+	case pcm_effect_3f_12_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_12_wait_sample(channel);
+		return;
+	case pcm_effect_3f_13_ADDRESS_2p:
+		pcm_effect_3f_13(channel);
+		return;
+	case pcm_effect_3f_13_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_13_wait_sample(channel);
+		return;
+	case pcm_effect_3f_14_ADDRESS_2p:
+		pcm_effect_3f_14(channel);
+		return;
+	case pcm_effect_3f_14_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_14_wait_sample(channel);
+		return;
+	case pcm_effect_3f_15_ADDRESS_2p:
+		pcm_effect_3f_15(channel);
+		return;
+	case pcm_effect_3f_15_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_15_wait_sample(channel);
+		return;
+	case pcm_effect_3f_16_ADDRESS_2p:
+		pcm_effect_3f_16(channel);
+		return;
+	case pcm_effect_3f_16_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_16_wait_sample(channel);
+		return;
+	case pcm_effect_3f_17_ADDRESS_2p:
+		pcm_effect_3f_17(channel);
+		return;
+	case pcm_effect_3f_17_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_17_wait_sample(channel);
+		return;
+	case pcm_effect_3f_18_ADDRESS_2p:
+		pcm_effect_3f_18(channel);
+		return;
+	case pcm_effect_3f_18_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_18_wait_sample(channel);
+		return;
+	case pcm_effect_3f_19_ADDRESS_2p:
+		pcm_effect_3f_19(channel);
+		return;
+	case pcm_effect_3f_19_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_19_wait_sample(channel);
+		return;
+	case pcm_effect_3f_1a_ADDRESS_2p:
+		pcm_effect_3f_1a(channel);
+		return;
+	case pcm_effect_3f_1a_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_1a_wait_sample(channel);
+		return;
+	case pcm_effect_3f_1b_ADDRESS_2p:
+		pcm_effect_3f_1b(channel);
+		return;
+	case pcm_effect_3f_1b_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_1b_wait_sample(channel);
+		return;
+	case pcm_effect_3f_1c_ADDRESS_2p:
+		pcm_effect_3f_1c(channel);
+		return;
+	case pcm_effect_3f_1c_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_1c_wait_sample(channel);
+		return;
+	case pcm_effect_3f_1d_ADDRESS_2p:
+		pcm_effect_3f_1d(channel);
+		return;
+	case pcm_effect_3f_1d_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_1d_wait_sample(channel);
+		return;
+	case pcm_effect_3f_1e_ADDRESS_2p:
+		pcm_effect_3f_1e(channel);
+		return;
+	case pcm_effect_3f_1e_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_1e_wait_sample(channel);
+		return;
+	case pcm_effect_3f_1f_ADDRESS_2p:
+		pcm_effect_3f_1f(channel);
+		return;
+	case pcm_effect_3f_1f_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_1f_wait_sample(channel);
+		return;
+	case pcm_effect_3f_20_ADDRESS_2p:
+		pcm_effect_3f_20(channel);
+		return;
+	case pcm_effect_3f_20_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_20_wait_sample(channel);
+		return;
+	case pcm_effect_3f_21_ADDRESS_2p:
+		pcm_effect_3f_21(channel);
+		return;
+	case pcm_effect_3f_21_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_21_wait_sample(channel);
+		return;
+	case pcm_effect_3f_22_ADDRESS_2p:
+		pcm_effect_3f_22(channel);
+		return;
+	case pcm_effect_3f_22_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_22_wait_sample(channel);
+		return;
+	case pcm_effect_3f_23_ADDRESS_2p:
+		pcm_effect_3f_23(channel);
+		return;
+	case pcm_effect_3f_23_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_23_wait_sample(channel);
+		return;
+	case pcm_effect_3f_24_ADDRESS_2p:
+		pcm_effect_3f_24(channel);
+		return;
+	case pcm_effect_3f_24_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_24_wait_sample(channel);
+		return;
+	case pcm_effect_3f_25_ADDRESS_2p:
+		pcm_effect_3f_25(channel);
+		return;
+	case pcm_effect_3f_25_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_25_wait_sample(channel);
+		return;
+	case pcm_effect_3f_26_ADDRESS_2p:
+		pcm_effect_3f_26(channel);
+		return;
+	case pcm_effect_3f_26_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_26_wait_sample(channel);
+		return;
+	case pcm_effect_3f_27_ADDRESS_2p:
+		pcm_effect_3f_27(channel);
+		return;
+	case pcm_effect_3f_27_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_27_wait_sample(channel);
+		return;
+	case pcm_effect_3f_28_ADDRESS_2p:
+		pcm_effect_3f_28(channel);
+		return;
+	case pcm_effect_3f_28_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_28_wait_sample(channel);
+		return;
+	case pcm_effect_3f_29_ADDRESS_2p:
+		pcm_effect_3f_29(channel);
+		return;
+	case pcm_effect_3f_29_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_29_wait_sample(channel);
+		return;
+	case pcm_effect_3f_2a_ADDRESS_2p:
+		pcm_effect_3f_2a(channel);
+		return;
+	case pcm_effect_3f_2a_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_2a_wait_sample(channel);
+		return;
+	case pcm_effect_3f_2b_ADDRESS_2p:
+		pcm_effect_3f_2b(channel);
+		return;
+	case pcm_effect_3f_2b_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_2b_wait_sample(channel);
+		return;
+	case pcm_effect_3f_2c_ADDRESS_2p:
+		pcm_effect_3f_2c(channel);
+		return;
+	case pcm_effect_3f_2c_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_2c_wait_sample(channel);
+		return;
+	case pcm_effect_3f_2d_ADDRESS_2p:
+		pcm_effect_3f_2d(channel);
+		return;
+	case pcm_effect_3f_2d_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_2d_wait_sample(channel);
+		return;
+	case pcm_effect_3f_2e_ADDRESS_2p:
+		pcm_effect_3f_2e(channel);
+		return;
+	case pcm_effect_3f_2e_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_2e_wait_sample(channel);
+		return;
+	case pcm_effect_3f_2f_ADDRESS_2p:
+		pcm_effect_3f_2f(channel);
+		return;
+	case pcm_effect_3f_30_ADDRESS_2p:
+		pcm_effect_3f_30(channel);
+		return;
+	case pcm_effect_3f_30_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_30_wait_sample(channel);
+		return;
+	case pcm_effect_3f_31_ADDRESS_2p:
+		pcm_effect_3f_31(channel);
+		return;
+	case pcm_effect_3f_31_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_31_wait_sample(channel);
+		return;
+	case pcm_effect_3f_32_ADDRESS_2p:
+		pcm_effect_3f_32(channel);
+		return;
+	case pcm_effect_3f_32_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_32_wait_sample(channel);
+		return;
+	case pcm_effect_3f_33_ADDRESS_2p:
+		pcm_effect_3f_33(channel);
+		return;
+	case pcm_effect_3f_33_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_33_wait_sample(channel);
+		return;
+	case pcm_effect_3f_34_ADDRESS_2p:
+		pcm_effect_3f_34(channel);
+		return;
+	case pcm_effect_3f_34_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_34_wait_sample(channel);
+		return;
+	case pcm_effect_3f_35_ADDRESS_2p:
+		pcm_effect_3f_35(channel);
+		return;
+	case pcm_effect_3f_35_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_35_wait_sample(channel);
+		return;
+	case pcm_effect_3f_36_ADDRESS_2p:
+		pcm_effect_3f_36(channel);
+		return;
+	case pcm_effect_3f_36_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_36_wait_sample(channel);
+		return;
+	case pcm_effect_3f_37_ADDRESS_2p:
+		pcm_effect_3f_37(channel);
+		return;
+	case pcm_effect_3f_37_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_37_wait_sample(channel);
+		return;
+	case pcm_effect_3f_38_ADDRESS_2p:
+		pcm_effect_3f_38(channel);
+		return;
+	case pcm_effect_3f_38_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_38_wait_sample(channel);
+		return;
+	case pcm_effect_3f_39_ADDRESS_2p:
+		pcm_effect_3f_39(channel);
+		return;
+	case pcm_effect_3f_39_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_39_wait_sample(channel);
+		return;
+	case pcm_effect_3f_3a_ADDRESS_2p:
+		pcm_effect_3f_3a(channel);
+		return;
+	case pcm_effect_3f_3a_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_3a_wait_sample(channel);
+		return;
+	case pcm_effect_3f_3b_ADDRESS_2p:
+		pcm_effect_3f_3b(channel);
+		return;
+	case pcm_effect_3f_3b_wait_sample_ADDRESS_2p:
+		pcm_effect_3f_3b_wait_sample(channel);
+		return;
+	case pcm_effect_42_ADDRESS_2p:
+		pcm_effect_42(channel);
+		return;
+	case pcm_effect_41_ADDRESS_2p:
+		pcm_effect_41(channel);
+		return;
+	case pcm_effect_40_ADDRESS_2p:
+		pcm_effect_40(channel);
+		return;
+	case pcm_effect_42_next_note_ADDRESS_2p:
+		pcm_effect_42_next_note(channel);
+		return;
+	case pcm_effect_42_rest_ADDRESS_2p:
+		pcm_effect_42_rest(channel);
+		return;
+	case pcm_effect_43_ADDRESS_2p:
+		pcm_effect_43(channel);
+		return;
+	case pcm_effect_43_wait_sample_ADDRESS_2p:
+		pcm_effect_43_wait_sample(channel);
+		return;
+	case pcm_effect_44_ADDRESS_2p:
+		pcm_effect_44(channel);
+		return;
+	case pcm_effect_44_wait_sample_ADDRESS_2p:
+		pcm_effect_44_wait_sample(channel);
+		return;
+	case pcm_effect_45_ADDRESS_2p:
+		pcm_effect_45(channel);
+		return;
+	case pcm_effect_45_wait_sample_ADDRESS_2p:
+		pcm_effect_45_wait_sample(channel);
+		return;
+	case pcm_effect_46_ADDRESS_2p:
+		pcm_effect_46(channel);
+		return;
+	case pcm_effect_46_retrigger_ADDRESS_2p:
+		pcm_effect_46_retrigger(channel);
+		return;
+	case pcm_effect_47_ADDRESS_2p:
+		pcm_effect_47(channel);
+		return;
+	case pcm_effect_47_wait_sample_ADDRESS_2p:
+		pcm_effect_47_wait_sample(channel);
+		return;
+	case pcm_effect_48_ADDRESS_2p:
+		pcm_effect_48(channel);
+		return;
+	case pcm_effect_48_wait_sample_ADDRESS_2p:
+		pcm_effect_48_wait_sample(channel);
+		return;
+	case pcm_effect_49_ADDRESS_2p:
+		pcm_effect_49(channel);
+		return;
+	case pcm_effect_49_wait_sample_ADDRESS_2p:
+		pcm_effect_49_wait_sample(channel);
+		return;
+	case pcm_effect_4a_ADDRESS_2p:
+		pcm_effect_4a(channel);
+		return;
+	case pcm_effect_4a_wait_sample_ADDRESS_2p:
+		pcm_effect_4a_wait_sample(channel);
+		return;
+	case pcm_effect_4b_ADDRESS_2p:
+		pcm_effect_4b(channel);
+		return;
+	case pcm_effect_4b_wait_sample_ADDRESS_2p:
+		pcm_effect_4b_wait_sample(channel);
+		return;
+	case pcm_effect_4c_ADDRESS_2p:
+		pcm_effect_4c(channel);
+		return;
+	case pcm_effect_4c_wait_sample_ADDRESS_2p:
+		pcm_effect_4c_wait_sample(channel);
+		return;
+	case pcm_effect_4d_ADDRESS_2p:
+		pcm_effect_4d(channel);
+		return;
+	case pcm_effect_4d_wait_sample_ADDRESS_2p:
+		pcm_effect_4d_wait_sample(channel);
+		return;
+	case pcm_effect_4e_ADDRESS_2p:
+		pcm_effect_4e(channel);
+		return;
+	case pcm_effect_4e_wait_sample_ADDRESS_2p:
+		pcm_effect_4e_wait_sample(channel);
+		return;
+	case pcm_effect_4f_ADDRESS_2p:
+		pcm_effect_4f(channel);
+		return;
+	case pcm_effect_4f_wait_sample_ADDRESS_2p:
+		pcm_effect_4f_wait_sample(channel);
+		return;
+	case pcm_effect_50_ADDRESS_2p:
+		pcm_effect_50(channel);
+		return;
+	case pcm_effect_50_fade_ADDRESS_2p:
+		pcm_effect_50_fade(channel);
+		return;
+	case pcm_effect_50_wait_sample_ADDRESS_2p:
+		pcm_effect_50_wait_sample(channel);
+		return;
+	case pcm_effect_51_ADDRESS_2p:
+		pcm_effect_51(channel);
+		return;
+	case pcm_effect_51_wait_sample_ADDRESS_2p:
+		pcm_effect_51_wait_sample(channel);
+		return;
+	case pcm_effect_52_ADDRESS_2p:
+		pcm_effect_52(channel);
+		return;
+	case pcm_effect_52_delay_ADDRESS_2p:
+		pcm_effect_52_delay(channel);
+		return;
+	case pcm_effect_52_hold_ADDRESS_2p:
+		pcm_effect_52_hold(channel);
+		return;
+	case pcm_effect_53_ADDRESS_2p:
+		pcm_effect_53(channel);
+		return;
+	case pcm_effect_53_wait_sample_ADDRESS_2p:
+		pcm_effect_53_wait_sample(channel);
+		return;
+	case pcm_effect_54_ADDRESS_2p:
+		pcm_effect_54(channel);
+		return;
+	case pcm_effect_54_modulate_ADDRESS_2p:
+		pcm_effect_54_modulate(channel);
+		return;
+	case pcm_effect_54_wait_sample_ADDRESS_2p:
+		pcm_effect_54_wait_sample(channel);
+		return;
+	case pcm_effect_55_ADDRESS_2p:
+		pcm_effect_55(channel);
+		return;
+	case pcm_effect_55_wait_sample_ADDRESS_2p:
+		pcm_effect_55_wait_sample(channel);
+		return;
+	case pcm_effect_56_ADDRESS_2p:
+		pcm_effect_56(channel);
+		return;
+	case pcm_effect_56_retrigger_ADDRESS_2p:
+		pcm_effect_56_retrigger(channel);
+		return;
+	case pcm_effect_56_retrigger_2_ADDRESS_2p:
+		pcm_effect_56_retrigger_2(channel);
+		return;
+	case pcm_effect_56_wait_sample_ADDRESS_2p:
+		pcm_effect_56_wait_sample(channel);
+		return;
+	case pcm_effect_57_ADDRESS_2p:
+		pcm_effect_57(channel);
+		return;
+	case pcm_effect_57_retrigger_ADDRESS_2p:
+		pcm_effect_57_retrigger(channel);
+		return;
+	case pcm_effect_57_note_ADDRESS_2p:
+		pcm_effect_57_note(channel);
+		return;
+	case pcm_effect_57_wait_sample_ADDRESS_2p:
+		pcm_effect_57_wait_sample(channel);
+		return;
+	case pcm_effect_58_ADDRESS_2p:
+		pcm_effect_58(channel);
+		return;
+	case pcm_effect_58_retrigger_ADDRESS_2p:
+		pcm_effect_58_retrigger(channel);
+		return;
+	case pcm_effect_59_ADDRESS_2p:
+		pcm_effect_59(channel);
+		return;
+	case pcm_effect_59_wait_sample_ADDRESS_2p:
+		pcm_effect_59_wait_sample(channel);
+		return;
+	case pcm_effect_5a_ADDRESS_2p:
+		pcm_effect_5a(channel);
+		return;
+	case pcm_effect_5a_wait_sample_ADDRESS_2p:
+		pcm_effect_5a_wait_sample(channel);
+		return;
+	case pcm_effect_5b_ADDRESS_2p:
+		pcm_effect_5b(channel);
+		return;
+	case pcm_effect_5b_wait_sample_ADDRESS_2p:
+		pcm_effect_5b_wait_sample(channel);
+		return;
+	case pcm_effect_5c_ADDRESS_2p:
+		pcm_effect_5c(channel);
+		return;
+	case pcm_effect_5c_delay_ADDRESS_2p:
+		pcm_effect_5c_delay(channel);
+		return;
+	case pcm_effect_5c_hold_ADDRESS_2p:
+		pcm_effect_5c_hold(channel);
+		return;
+	case pcm_effect_5d_ADDRESS_2p:
+		pcm_effect_5d(channel);
+		return;
+	case pcm_effect_5d_delay_ADDRESS_2p:
+		pcm_effect_5d_delay(channel);
+		return;
+	case pcm_effect_5d_hold_ADDRESS_2p:
+		pcm_effect_5d_hold(channel);
+		return;
+	case pcm_effect_5e_ADDRESS_2p:
+		pcm_effect_5e(channel);
+		return;
+	case pcm_effect_5e_wait_sample_ADDRESS_2p:
+		pcm_effect_5e_wait_sample(channel);
+		return;
+	case pcm_effect_5f_ADDRESS_2p:
+		pcm_effect_5f(channel);
+		return;
+	case pcm_effect_5f_wait_sample_ADDRESS_2p:
+		pcm_effect_5f_wait_sample(channel);
+		return;
+	case pcm_effect_60_ADDRESS_2p:
+		pcm_effect_60(channel);
+		return;
+	case pcm_effect_60_wait_sample_ADDRESS_2p:
+		pcm_effect_60_wait_sample(channel);
+		return;
+	case pcm_effect_61_ADDRESS_2p:
+		pcm_effect_61(channel);
+		return;
+	case pcm_effect_61_wait_sample_ADDRESS_2p:
+		pcm_effect_61_wait_sample(channel);
+		return;
+	case pcm_effect_62_ADDRESS_2p:
+		pcm_effect_62(channel);
+		return;
+	case pcm_effect_62_wait_sample_ADDRESS_2p:
+		pcm_effect_62_wait_sample(channel);
+		return;
+	case pcm_effect_63_ADDRESS_2p:
+		pcm_effect_63(channel);
+		return;
+	case pcm_effect_63_wait_sample_ADDRESS_2p:
+		pcm_effect_63_wait_sample(channel);
+		return;
+	case pcm_effect_64_ADDRESS_2p:
+		pcm_effect_64(channel);
+		return;
+	case pcm_effect_64_wait_sample_ADDRESS_2p:
+		pcm_effect_64_wait_sample(channel);
+		return;
+	case pcm_effect_65_ADDRESS_2p:
+		pcm_effect_65(channel);
+		return;
+	case pcm_effect_65_wait_sample_ADDRESS_2p:
+		pcm_effect_65_wait_sample(channel);
+		return;
+	case pcm_effect_66_ADDRESS_2p:
+		pcm_effect_66(channel);
+		return;
+	case pcm_effect_66_wait_sample_ADDRESS_2p:
+		pcm_effect_66_wait_sample(channel);
+		return;
+	case pcm_effect_67_ADDRESS_2p:
+		pcm_effect_67(channel);
+		return;
+	case pcm_effect_67_wait_sample_ADDRESS_2p:
+		pcm_effect_67_wait_sample(channel);
+		return;
+	case pcm_effect_68_ADDRESS_2p:
+		pcm_effect_68(channel);
+		return;
+	case pcm_effect_68_wait_sample_ADDRESS_2p:
+		pcm_effect_68_wait_sample(channel);
+		return;
+	case pcm_effect_69_ADDRESS_2p:
+		pcm_effect_69(channel);
+		return;
+	case pcm_effect_69_wait_sample_ADDRESS_2p:
+		pcm_effect_69_wait_sample(channel);
+		return;
+	case pcm_effect_6a_ADDRESS_2p:
+		pcm_effect_6a(channel);
+		return;
+	case pcm_effect_6a_wait_sample_ADDRESS_2p:
+		pcm_effect_6a_wait_sample(channel);
+		return;
+	case pcm_effect_6b_ADDRESS_2p:
+		pcm_effect_6b(channel);
+		return;
+	case pcm_effect_6b_wait_sample_ADDRESS_2p:
+		pcm_effect_6b_wait_sample(channel);
+		return;
+	case pcm_effect_6c_ADDRESS_2p:
+		pcm_effect_6c(channel);
+		return;
+	case pcm_effect_6c_wait_sample_ADDRESS_2p:
+		pcm_effect_6c_wait_sample(channel);
+		return;
+	case pcm_effect_6d_ADDRESS_2p:
+		pcm_effect_6d(channel);
+		return;
+	case pcm_effect_6d_wait_sample_ADDRESS_2p:
+		pcm_effect_6d_wait_sample(channel);
+		return;
+	case pcm_effect_6e_ADDRESS_2p:
+		pcm_effect_6e(channel);
+		return;
+	case pcm_effect_6e_wait_sample_ADDRESS_2p:
+		pcm_effect_6e_wait_sample(channel);
+		return;
+	case pcm_effect_6f_ADDRESS_2p:
+		pcm_effect_6f(channel);
+		return;
+	case pcm_effect_6f_wait_sample_ADDRESS_2p:
+		pcm_effect_6f_wait_sample(channel);
+		return;
+	case pcm_effect_70_ADDRESS_2p:
+		pcm_effect_70(channel);
+		return;
+	case pcm_effect_70_wait_sample_ADDRESS_2p:
+		pcm_effect_70_wait_sample(channel);
+		return;
+	case pcm_effect_71_ADDRESS_2p:
+		pcm_effect_71(channel);
+		return;
+	case pcm_effect_71_wait_sample_ADDRESS_2p:
+		pcm_effect_71_wait_sample(channel);
+		return;
+	case pcm_effect_72_ADDRESS_2p:
+		pcm_effect_72(channel);
+		return;
+	case pcm_effect_72_wait_sample_ADDRESS_2p:
+		pcm_effect_72_wait_sample(channel);
+		return;
+	case pcm_effect_73_ADDRESS_2p:
+		pcm_effect_73(channel);
+		return;
+	case pcm_effect_73_wait_sample_ADDRESS_2p:
+		pcm_effect_73_wait_sample(channel);
+		return;
+	case pcm_effect_74_ADDRESS_2p:
+		pcm_effect_74(channel);
+		return;
+	case pcm_effect_74_wait_sample_ADDRESS_2p:
+		pcm_effect_74_wait_sample(channel);
+		return;
+	case pcm_effect_75_ADDRESS_2p:
+		pcm_effect_75(channel);
+		return;
+	case pcm_effect_75_wait_sample_ADDRESS_2p:
+		pcm_effect_75_wait_sample(channel);
+		return;
+	case pcm_effect_76_ADDRESS_2p:
+		pcm_effect_76(channel);
+		return;
+	case pcm_effect_76_wait_sample_ADDRESS_2p:
+		pcm_effect_76_wait_sample(channel);
+		return;
+	case pcm_effect_77_ADDRESS_2p:
+		pcm_effect_77(channel);
+		return;
+	case pcm_effect_77_delay_ADDRESS_2p:
+		pcm_effect_77_delay(channel);
+		return;
+	case pcm_effect_77_hold_ADDRESS_2p:
+		pcm_effect_77_hold(channel);
+		return;
+	case pcm_effect_78_ADDRESS_2p:
+		pcm_effect_78(channel);
+		return;
+	case pcm_effect_79_ADDRESS_2p:
+		pcm_effect_79(channel);
+		return;
+	case pcm_effect_79_wait_sample_ADDRESS_2p:
+		pcm_effect_79_wait_sample(channel);
+		return;
+	case pcm_effect_7a_ADDRESS_2p:
+		pcm_effect_7a(channel);
+		return;
+	case pcm_effect_7a_fade_in_ADDRESS_2p:
+		pcm_effect_7a_fade_in(channel);
+		return;
+	case pcm_effect_7a_delay_ADDRESS_2p:
+		pcm_effect_7a_delay(channel);
+		return;
+	case pcm_effect_7a_fade_out_ADDRESS_2p:
+		pcm_effect_7a_fade_out(channel);
+		return;
+	case pcm_effect_7b_ADDRESS_2p:
+		pcm_effect_7b(channel);
+		return;
+	case pcm_effect_7b_wait_sample_ADDRESS_2p:
+		pcm_effect_7b_wait_sample(channel);
+		return;
+	case pcm_effect_7c_ADDRESS_2p:
+		pcm_effect_7c(channel);
+		return;
+	case pcm_effect_7c_fade_in_ADDRESS_2p:
+		pcm_effect_7c_fade_in(channel);
+		return;
+	case pcm_effect_7c_delay_ADDRESS_2p:
+		pcm_effect_7c_delay(channel);
+		return;
+	case pcm_effect_7c_fade_out_ADDRESS_2p:
+		pcm_effect_7c_fade_out(channel);
+		return;
+	case pcm_effect_7d_ADDRESS_2p:
+		pcm_effect_7d(channel);
+		return;
+	case pcm_effect_7d_wait_sample_ADDRESS_2p:
+		pcm_effect_7d_wait_sample(channel);
+		return;
+	case pcm_effect_7e_ADDRESS_2p:
+		pcm_effect_7e(channel);
+		return;
+	case pcm_effect_7e_delay_ADDRESS_2p:
+		pcm_effect_7e_delay(channel);
+		return;
+	case pcm_effect_7e_fade_out_ADDRESS_2p:
+		pcm_effect_7e_fade_out(channel);
+		return;
+	case pcm_effect_7f_ADDRESS_2p:
+		pcm_effect_7f(channel);
+		return;
+	case pcm_effect_7f_retrigger_ADDRESS_2p:
+		pcm_effect_7f_retrigger(channel);
+		return;
+	case music_pitch_envelope_1_ADDRESS_2p:
+		music_pitch_envelope_1(channel);
+		return;
+	case music_pitch_envelope_2_ADDRESS_2p:
+		music_pitch_envelope_2(channel);
+		return;
+	case music_pitch_envelope_3_ADDRESS_2p:
+		music_pitch_envelope_3(channel);
+		return;
+	case music_pitch_envelope_4_ADDRESS_2p:
+		music_pitch_envelope_4(channel);
+		return;
+	case music_note_tick_ADDRESS_2p:
+		music_note_tick(channel);
+		return;
+	case fm_drum_1_1_ADDRESS_2p:
+		fm_drum_1_1(channel);
+		return;
+	case fm_drum_1_1_slide_ADDRESS_2p:
+		fm_drum_1_1_slide(channel);
+		return;
+	case fm_drum_1_2_ADDRESS_2p:
+		fm_drum_1_2(channel);
+		return;
+	case fm_drum_1_2_hold_ADDRESS_2p:
+		fm_drum_1_2_hold(channel);
+		return;
+	case fm_drum_1_3_ADDRESS_2p:
+		fm_drum_1_3(channel);
+		return;
+	case fm_drum_1_3_hold_ADDRESS_2p:
+		fm_drum_1_3_hold(channel);
+		return;
+	case fm_drum_1_4_ADDRESS_2p:
+		fm_drum_1_4(channel);
+		return;
+	case fm_drum_1_4_hold_ADDRESS_2p:
+		fm_drum_1_4_hold(channel);
+		return;
+	case fm_drum_1_5_ADDRESS_2p:
+		fm_drum_1_5(channel);
+		return;
+	case fm_drum_1_5_slide_ADDRESS_2p:
+		fm_drum_1_5_slide(channel);
+		return;
+	case fm_drum_1_6_ADDRESS_2p:
+		fm_drum_1_6(channel);
+		return;
+	case fm_drum_1_6_slide_ADDRESS_2p:
+		fm_drum_1_6_slide(channel);
+		return;
+	case fm_drum_1_7_ADDRESS_2p:
+		fm_drum_1_7(channel);
+		return;
+	case fm_drum_1_7_slide_ADDRESS_2p:
+		fm_drum_1_7_slide(channel);
+		return;
+	case fm_drum_1_8_ADDRESS_2p:
+		fm_drum_1_8(channel);
+		return;
+	case fm_drum_1_8_slide_ADDRESS_2p:
+		fm_drum_1_8_slide(channel);
+		return;
+	case fm_drum_1_9_ADDRESS_2p:
+		fm_drum_1_9(channel);
+		return;
+	case fm_drum_2_1_ADDRESS_2p:
+		fm_drum_2_1(channel);
+		return;
+	case fm_drum_2_1_slide_ADDRESS_2p:
+		fm_drum_2_1_slide(channel);
+		return;
+	case fm_drum_2_2_ADDRESS_2p:
+		fm_drum_2_2(channel);
+		return;
+	case fm_drum_2_2_slide_ADDRESS_2p:
+		fm_drum_2_2_slide(channel);
+		return;
+	case fm_drum_2_3_ADDRESS_2p:
+		fm_drum_2_3(channel);
+		return;
+	case fm_drum_2_3_slide_ADDRESS_2p:
+		fm_drum_2_3_slide(channel);
+		return;
+	case fm_drum_2_4_ADDRESS_2p:
+		fm_drum_2_4(channel);
+		return;
+	case fm_drum_2_4_slide_ADDRESS_2p:
+		fm_drum_2_4_slide(channel);
+		return;
+	case fm_drum_2_5_ADDRESS_2p:
+		fm_drum_2_5(channel);
+		return;
+	case fm_drum_2_5_slide_ADDRESS_2p:
+		fm_drum_2_5_slide(channel);
+		return;
+	case fm_drum_2_6_ADDRESS_2p:
+		fm_drum_2_6(channel);
+		return;
+	case pcm_drum_1_1_ADDRESS_2p:
+		pcm_drum_1_1(channel);
+		return;
+	case pcm_drum_1_2_ADDRESS_2p:
+		pcm_drum_1_2(channel);
+		return;
+	case pcm_drum_1_3_ADDRESS_2p:
+		pcm_drum_1_3(channel);
+		return;
+	case pcm_drum_1_4_ADDRESS_2p:
+		pcm_drum_1_4(channel);
+		return;
+	case pcm_drum_1_5_ADDRESS_2p:
+		pcm_drum_1_5(channel);
+		return;
+	case pcm_drum_1_6_ADDRESS_2p:
+		pcm_drum_1_6(channel);
+		return;
+	case pcm_drum_1_7_ADDRESS_2p:
+		pcm_drum_1_7(channel);
+		return;
+	case pcm_drum_1_8_ADDRESS_2p:
+		pcm_drum_1_8(channel);
+		return;
+	case pcm_drum_1_9_ADDRESS_2p:
+		pcm_drum_1_9(channel);
+		return;
+	case pcm_drum_1_a_ADDRESS_2p:
+		pcm_drum_1_a(channel);
+		return;
+	case pcm_drum_1_b_ADDRESS_2p:
+		pcm_drum_1_b(channel);
+		return;
+	case pcm_drum_1_b_note_ADDRESS_2p:
+		pcm_drum_1_b_note(channel);
+		return;
+	case pcm_drum_1_b_note_2_ADDRESS_2p:
+		pcm_drum_1_b_note_2(channel);
+		return;
+	case pcm_drum_1_c_ADDRESS_2p:
+		pcm_drum_1_c(channel);
+		return;
+	case pcm_drum_1_c_note_ADDRESS_2p:
+		pcm_drum_1_c_note(channel);
+		return;
+	case pcm_drum_1_c_note_2_ADDRESS_2p:
+		pcm_drum_1_c_note_2(channel);
+		return;
+	case pcm_drum_1_c_note_3_ADDRESS_2p:
+		pcm_drum_1_c_note_3(channel);
+		return;
+	case pcm_drum_1_d_ADDRESS_2p:
+		pcm_drum_1_d(channel);
+		return;
+	case pcm_drum_1_f_ADDRESS_2p:
+		pcm_drum_1_f(channel);
+		return;
+	case pcm_drum_2_1_ADDRESS_2p:
+		pcm_drum_2_1(channel);
+		return;
+	case pcm_drum_2_2_ADDRESS_2p:
+		pcm_drum_2_2(channel);
+		return;
+	case pcm_drum_2_3_ADDRESS_2p:
+		pcm_drum_2_3(channel);
+		return;
+	case pcm_drum_2_4_ADDRESS_2p:
+		pcm_drum_2_4(channel);
+		return;
+	case pcm_drum_2_5_ADDRESS_2p:
+		pcm_drum_2_5(channel);
+		return;
+	case pcm_drum_2_6_ADDRESS_2p:
+		pcm_drum_2_6(channel);
+		return;
+	case pcm_drum_2_7_ADDRESS_2p:
+		pcm_drum_2_7(channel);
+		return;
+	case pcm_drum_2_8_ADDRESS_2p:
+		pcm_drum_2_8(channel);
+		return;
+	case pcm_drum_2_9_ADDRESS_2p:
+		pcm_drum_2_9(channel);
+		return;
+	case pcm_drum_2_a_ADDRESS_2p:
+		pcm_drum_2_a(channel);
+		return;
+	case pcm_drum_2_b_ADDRESS_2p:
+		pcm_drum_2_b(channel);
+		return;
+	case pcm_drum_2_c_ADDRESS_2p:
+		pcm_drum_2_c(channel);
+		return;
+	case pcm_drum_2_d_ADDRESS_2p:
+		pcm_drum_2_d(channel);
+		return;
+	case pcm_drum_2_e_ADDRESS_2p:
+		pcm_drum_2_e(channel);
+		return;
+	case pcm_drum_2_f_ADDRESS_2p:
+		pcm_drum_2_f(channel);
+		return;
+	case pcm_drum_3_1_ADDRESS_2p:
+		pcm_drum_3_1(channel);
+		return;
+	case pcm_drum_3_2_ADDRESS_2p:
+		pcm_drum_3_2(channel);
+		return;
+	case pcm_drum_3_3_ADDRESS_2p:
+		pcm_drum_3_3(channel);
+		return;
+	case pcm_drum_3_4_ADDRESS_2p:
+		pcm_drum_3_4(channel);
+		return;
+	case pcm_drum_3_5_ADDRESS_2p:
+		pcm_drum_3_5(channel);
+		return;
+	case pcm_drum_3_6_ADDRESS_2p:
+		pcm_drum_3_6(channel);
+		return;
+	case pcm_drum_3_7_ADDRESS_2p:
+		pcm_drum_3_7(channel);
+		return;
+	case pcm_drum_3_8_ADDRESS_2p:
+		pcm_drum_3_8(channel);
+		return;
+	case pcm_drum_3_9_ADDRESS_2p:
+		pcm_drum_3_9(channel);
+		return;
+	case pcm_drum_3_a_ADDRESS_2p:
+		pcm_drum_3_a(channel);
+		return;
+	case pcm_drum_3_b_ADDRESS_2p:
+		pcm_drum_3_b(channel);
+		return;
+	case pcm_drum_3_c_ADDRESS_2p:
+		pcm_drum_3_c(channel);
+		return;
+	case pcm_drum_3_d_ADDRESS_2p:
+		pcm_drum_3_d(channel);
+		return;
+	case pcm_drum_3_e_ADDRESS_2p:
+		pcm_drum_3_e(channel);
+		return;
+	case pcm_drum_3_f_ADDRESS_2p:
+		pcm_drum_3_f(channel);
+		return;
+	case pcm_drum_4_1_ADDRESS_2p:
+		pcm_drum_4_1(channel);
+		return;
+	case pcm_drum_4_2_ADDRESS_2p:
+		pcm_drum_4_2(channel);
+		return;
+	case pcm_drum_4_3_ADDRESS_2p:
+		pcm_drum_4_3(channel);
+		return;
+	case pcm_drum_4_4_ADDRESS_2p:
+		pcm_drum_4_4(channel);
+		return;
+	case pcm_drum_4_5_ADDRESS_2p:
+		pcm_drum_4_5(channel);
+		return;
+	case pcm_drum_4_6_ADDRESS_2p:
+		pcm_drum_4_6(channel);
+		return;
+	case pcm_drum_4_7_ADDRESS_2p:
+		pcm_drum_4_7(channel);
+		return;
+	case pcm_drum_4_8_ADDRESS_2p:
+		pcm_drum_4_8(channel);
+		return;
+	case pcm_drum_4_9_ADDRESS_2p:
+		pcm_drum_4_9(channel);
+		return;
+	case pcm_drum_4_a_ADDRESS_2p:
+		pcm_drum_4_a(channel);
+		return;
+	case pcm_drum_4_b_ADDRESS_2p:
+		pcm_drum_4_b(channel);
+		return;
+	case pcm_drum_4_c_ADDRESS_2p:
+		pcm_drum_4_c(channel);
+		return;
+	case pcm_drum_4_d_ADDRESS_2p:
+		pcm_drum_4_d(channel);
+		return;
+	case pcm_drum_4_e_ADDRESS_2p:
+		pcm_drum_4_e(channel);
+		return;
+	case pcm_drum_4_f_ADDRESS_2p:
+		pcm_drum_4_f(channel);
+		return;
+	case pcm_drum_5_1_ADDRESS_2p:
+		pcm_drum_5_1(channel);
+		return;
+	case pcm_drum_5_2_ADDRESS_2p:
+		pcm_drum_5_2(channel);
+		return;
+	case pcm_drum_5_3_ADDRESS_2p:
+		pcm_drum_5_3(channel);
+		return;
+	case pcm_drum_5_4_ADDRESS_2p:
+		pcm_drum_5_4(channel);
+		return;
+	case pcm_drum_5_5_ADDRESS_2p:
+		pcm_drum_5_5(channel);
+		return;
+	case pcm_drum_5_6_ADDRESS_2p:
+		pcm_drum_5_6(channel);
+		return;
+	case pcm_drum_5_7_ADDRESS_2p:
+		pcm_drum_5_7(channel);
+		return;
+	case pcm_drum_5_8_ADDRESS_2p:
+		pcm_drum_5_8(channel);
+		return;
+	case pcm_drum_5_9_ADDRESS_2p:
+		pcm_drum_5_9(channel);
+		return;
+	case pcm_drum_5_a_ADDRESS_2p:
+		pcm_drum_5_a(channel);
+		return;
+	case pcm_drum_5_b_ADDRESS_2p:
+		pcm_drum_5_b(channel);
+		return;
+	case pcm_drum_5_c_ADDRESS_2p:
+		pcm_drum_5_c(channel);
+		return;
+	case pcm_drum_5_d_ADDRESS_2p:
+		pcm_drum_5_d(channel);
+		return;
+	case pcm_drum_5_e_ADDRESS_2p:
+		pcm_drum_5_e(channel);
+		return;
+	case pcm_drum_5_f_ADDRESS_2p:
+		pcm_drum_5_f(channel);
+		return;
+	case pcm_drum_6_1_ADDRESS_2p:
+		pcm_drum_6_1(channel);
+		return;
+	case pcm_drum_6_2_ADDRESS_2p:
+		pcm_drum_6_2(channel);
+		return;
+	case pcm_drum_6_3_ADDRESS_2p:
+		pcm_drum_6_3(channel);
+		return;
+	case pcm_drum_6_4_ADDRESS_2p:
+		pcm_drum_6_4(channel);
+		return;
+	case pcm_drum_6_5_ADDRESS_2p:
+		pcm_drum_6_5(channel);
+		return;
+	case pcm_drum_6_6_ADDRESS_2p:
+		pcm_drum_6_6(channel);
+		return;
+	case pcm_drum_6_7_ADDRESS_2p:
+		pcm_drum_6_7(channel);
+		return;
+	case pcm_drum_6_8_ADDRESS_2p:
+		pcm_drum_6_8(channel);
+		return;
+	case pcm_drum_6_9_ADDRESS_2p:
+		pcm_drum_6_9(channel);
+		return;
+	case pcm_drum_6_a_ADDRESS_2p:
+		pcm_drum_6_a(channel);
+		return;
+	case pcm_drum_6_b_ADDRESS_2p:
+		pcm_drum_6_b(channel);
+		return;
+	case pcm_drum_6_c_ADDRESS_2p:
+		pcm_drum_6_c(channel);
+		return;
+	case pcm_drum_6_d_ADDRESS_2p:
+		pcm_drum_6_d(channel);
+		return;
+	case pcm_drum_6_e_ADDRESS_2p:
+		pcm_drum_6_e(channel);
+		return;
+	case pcm_drum_6_f_ADDRESS_2p:
+		pcm_drum_6_f(channel);
+		return;
+	case pcm_drum_7_1_ADDRESS_2p:
+		pcm_drum_7_1(channel);
+		return;
+	case pcm_drum_7_2_ADDRESS_2p:
+		pcm_drum_7_2(channel);
+		return;
+	case pcm_drum_7_3_ADDRESS_2p:
+		pcm_drum_7_3(channel);
+		return;
+	case pcm_drum_7_4_ADDRESS_2p:
+		pcm_drum_7_4(channel);
+		return;
+	case pcm_drum_7_5_ADDRESS_2p:
+		pcm_drum_7_5(channel);
+		return;
+	case pcm_drum_7_6_ADDRESS_2p:
+		pcm_drum_7_6(channel);
+		return;
+	case pcm_drum_7_7_ADDRESS_2p:
+		pcm_drum_7_7(channel);
+		return;
+	case pcm_drum_7_8_ADDRESS_2p:
+		pcm_drum_7_8(channel);
+		return;
+	case pcm_drum_7_9_ADDRESS_2p:
+		pcm_drum_7_9(channel);
+		return;
+	case pcm_drum_7_a_ADDRESS_2p:
+		pcm_drum_7_a(channel);
+		return;
+	case pcm_drum_7_b_ADDRESS_2p:
+		pcm_drum_7_b(channel);
+		return;
+	case pcm_drum_7_c_ADDRESS_2p:
+		pcm_drum_7_c(channel);
+		return;
+	case pcm_drum_7_d_ADDRESS_2p:
+		pcm_drum_7_d(channel);
+		return;
+	case pcm_drum_7_e_ADDRESS_2p:
+		pcm_drum_7_e(channel);
+		return;
+	case pcm_drum_7_f_ADDRESS_2p:
+		pcm_drum_7_f(channel);
+		return;
+	case pcm_drum_8_1_ADDRESS_2p:
+		pcm_drum_8_1(channel);
+		return;
+	case pcm_drum_8_2_ADDRESS_2p:
+		pcm_drum_8_2(channel);
+		return;
+	case pcm_drum_8_3_ADDRESS_2p:
+		pcm_drum_8_3(channel);
+		return;
+	case pcm_drum_8_4_ADDRESS_2p:
+		pcm_drum_8_4(channel);
+		return;
+	case pcm_drum_8_5_ADDRESS_2p:
+		pcm_drum_8_5(channel);
+		return;
+	case pcm_drum_8_6_ADDRESS_2p:
+		pcm_drum_8_6(channel);
+		return;
+	case pcm_drum_8_7_ADDRESS_2p:
+		pcm_drum_8_7(channel);
+		return;
+	case pcm_drum_8_8_ADDRESS_2p:
+		pcm_drum_8_8(channel);
+		return;
+	case pcm_drum_8_9_ADDRESS_2p:
+		pcm_drum_8_9(channel);
+		return;
+	case pcm_drum_8_a_ADDRESS_2p:
+		pcm_drum_8_a(channel);
+		return;
+	case pcm_drum_8_b_ADDRESS_2p:
+		pcm_drum_8_b(channel);
+		return;
+	case pcm_drum_8_c_ADDRESS_2p:
+		pcm_drum_8_c(channel);
+		return;
+	case pcm_drum_8_d_ADDRESS_2p:
+		pcm_drum_8_d(channel);
+		return;
+	case pcm_drum_8_e_ADDRESS_2p:
+		pcm_drum_8_e(channel);
+		return;
+	case pcm_drum_8_f_ADDRESS_2p:
+		pcm_drum_8_f(channel);
+		return;
+	case pcm_drum_9_1_ADDRESS_2p:
+		pcm_drum_9_1(channel);
+		return;
+	case pcm_drum_9_2_ADDRESS_2p:
+		pcm_drum_9_2(channel);
+		return;
+	case pcm_drum_9_3_ADDRESS_2p:
+		pcm_drum_9_3(channel);
+		return;
+	case pcm_drum_9_4_ADDRESS_2p:
+		pcm_drum_9_4(channel);
+		return;
+	case pcm_drum_9_5_ADDRESS_2p:
+		pcm_drum_9_5(channel);
+		return;
+	case pcm_drum_9_6_ADDRESS_2p:
+		pcm_drum_9_6(channel);
+		return;
+	case pcm_drum_9_7_ADDRESS_2p:
+		pcm_drum_9_7(channel);
+		return;
+	case pcm_drum_9_8_ADDRESS_2p:
+		pcm_drum_9_8(channel);
+		return;
+	case pcm_drum_9_9_ADDRESS_2p:
+		pcm_drum_9_9(channel);
+		return;
+	case pcm_drum_9_a_ADDRESS_2p:
+		pcm_drum_9_a(channel);
+		return;
+	case pcm_drum_9_b_ADDRESS_2p:
+		pcm_drum_9_b(channel);
+		return;
+	case pcm_drum_9_c_ADDRESS_2p:
+		pcm_drum_9_c(channel);
+		return;
+	case pcm_drum_9_d_ADDRESS_2p:
+		pcm_drum_9_d(channel);
+		return;
+	case pcm_drum_9_e_ADDRESS_2p:
+		pcm_drum_9_e(channel);
+		return;
+	case pcm_drum_a_1_ADDRESS_2p:
+		pcm_drum_a_1(channel);
+		return;
+	case pcm_drum_a_2_ADDRESS_2p:
+		pcm_drum_a_2(channel);
+		return;
+	case pcm_drum_a_3_ADDRESS_2p:
+		pcm_drum_a_3(channel);
+		return;
+	case pcm_drum_a_4_ADDRESS_2p:
+		pcm_drum_a_4(channel);
+		return;
+	case pcm_drum_a_5_ADDRESS_2p:
+		pcm_drum_a_5(channel);
+		return;
+	case pcm_drum_a_6_ADDRESS_2p:
+		pcm_drum_a_6(channel);
+		return;
+	case pcm_drum_a_7_ADDRESS_2p:
+		pcm_drum_a_7(channel);
+		return;
+	case pcm_drum_a_8_ADDRESS_2p:
+		pcm_drum_a_8(channel);
+		return;
+	case pcm_drum_a_9_ADDRESS_2p:
+		pcm_drum_a_9(channel);
+		return;
+	case pcm_drum_a_a_ADDRESS_2p:
+		pcm_drum_a_a(channel);
+		return;
+	case pcm_drum_a_b_ADDRESS_2p:
+		pcm_drum_a_b(channel);
+		return;
+	case pcm_drum_a_c_ADDRESS_2p:
+		pcm_drum_a_c(channel);
+		return;
+	case pcm_drum_a_d_ADDRESS_2p:
+		pcm_drum_a_d(channel);
+		return;
+	case pcm_drum_a_e_ADDRESS_2p:
+		pcm_drum_a_e(channel);
+		return;
+	case pcm_drum_a_f_ADDRESS_2p:
+		pcm_drum_a_f(channel);
+		return;
+	case pcm_drum_b_1_ADDRESS_2p:
+		pcm_drum_b_1(channel);
+		return;
+	case pcm_drum_b_2_ADDRESS_2p:
+		pcm_drum_b_2(channel);
+		return;
+	case pcm_drum_b_3_ADDRESS_2p:
+		pcm_drum_b_3(channel);
+		return;
+	case pcm_drum_b_4_ADDRESS_2p:
+		pcm_drum_b_4(channel);
+		return;
+	case pcm_drum_b_5_ADDRESS_2p:
+		pcm_drum_b_5(channel);
+		return;
+	case pcm_drum_b_6_ADDRESS_2p:
+		pcm_drum_b_6(channel);
+		return;
+	case pcm_drum_b_7_ADDRESS_2p:
+		pcm_drum_b_7(channel);
+		return;
+	case pcm_drum_b_8_ADDRESS_2p:
+		pcm_drum_b_8(channel);
+		return;
+	case pcm_drum_b_9_ADDRESS_2p:
+		pcm_drum_b_9(channel);
+		return;
+	case pcm_drum_b_a_ADDRESS_2p:
+		pcm_drum_b_a(channel);
+		return;
+	case pcm_drum_b_b_ADDRESS_2p:
+		pcm_drum_b_b(channel);
+		return;
+	case pcm_drum_b_c_ADDRESS_2p:
+		pcm_drum_b_c(channel);
+		return;
+	case pcm_drum_b_d_ADDRESS_2p:
+		pcm_drum_b_d(channel);
+		return;
+	case pcm_drum_b_e_ADDRESS_2p:
+		pcm_drum_b_e(channel);
+		return;
+	case pcm_drum_b_f_ADDRESS_2p:
 		pcm_drum_b_f(channel);
 		return;
 	}

@@ -1461,7 +1461,7 @@ void fat_goon_delayed_start(uint16_t object)
 }
 
 /* Runs the delayed fat goon's steps by its substep. */
-void fat_goon_delayed_steps(uint16_t object)
+void fat_goon_delayed_steps_4p(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0;
 	uint16_t ignored16 = 0, steps = 0;
@@ -1490,7 +1490,7 @@ void fat_goon_delayed_steps(uint16_t object)
 		fat_goon_descent_start(object);
 		return;
 	case 8:
-		fat_goon_descent_steps(object);
+		fat_goon_descent_steps_4p(object);
 		return;
 	case -94:
 	case -78:
@@ -1531,6 +1531,70 @@ void fat_goon_delayed_steps(uint16_t object)
 	case -6:
 	case -2:
 		enemy_set_knock_direction(object, steps, zero, negative);
+		return;
+	}
+}
+
+/* Runs the delayed fat goon's steps by its substep. */
+void fat_goon_delayed_steps_2p(uint16_t object)
+{
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0;
+	uint8_t action_step = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_delayed_appear(object);
+		return;
+	case -102:
+	case 2:
+		fat_goon_reach_ground(object);
+		return;
+	case -100:
+	case 4:
+		fat_goon_entrance_end(object);
+		return;
+	case 6:
+		fat_goon_descent_start(object);
+		return;
+	case 8:
+		fat_goon_descent_steps_2p(object);
+		return;
+	case -94:
+	case -78:
+	case -52:
+	case -24:
+	case 10:
+		vector_enemy_think(object, &ignored16, &ignored);
+		return;
+	case -92:
+	case -76:
+	case -50:
+	case -22:
+	case 12:
+		vector_enemy_act(object, &ignored16, &ignored);
+		return;
+	case -90:
+	case -74:
+	case -48:
+	case -20:
+	case 14:
+		vector_enemy_react(object, &ignored16, &ignored);
+		return;
+	case -88:
+	case -72:
+	case -46:
+	case -18:
+	case 16:
+		vector_enemy_climb(object, &ignored16, &ignored);
+		return;
+	case 18:
+		fat_goon_descent_fall(object);
+		return;
+	case 20:
+		fat_goon_descent_land(object);
 		return;
 	}
 }
@@ -1594,7 +1658,7 @@ void fat_goon_descent_start(uint16_t object)
 }
 
 /* Runs the descending fat goon's steps by its substep, facing its target. */
-void fat_goon_descent_steps(uint16_t object)
+void fat_goon_descent_steps_4p(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0;
 	uint16_t steps = 0;
@@ -1663,7 +1727,72 @@ void fat_goon_descent_steps(uint16_t object)
 		fat_goon_descent_start(object);
 		break;
 	case -10:
-		fat_goon_descent_steps(object);
+		fat_goon_descent_steps_4p(object);
+		break;
+	}
+	vector_face_direction(object);
+}
+
+/* Runs the descending fat goon's steps by its substep, facing its target. */
+void fat_goon_descent_steps_2p(uint16_t object)
+{
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0;
+	uint8_t action_step = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_descent_fall(object);
+		break;
+	case 2:
+		fat_goon_descent_land(object);
+		break;
+	case -120:
+	case -16:
+		fat_goon_reach_ground(object);
+		break;
+	case -118:
+	case -14:
+		fat_goon_entrance_end(object);
+		break;
+	case -112:
+	case -96:
+	case -70:
+	case -42:
+	case -8:
+		vector_enemy_think(object, &ignored16, &ignored);
+		break;
+	case -110:
+	case -94:
+	case -68:
+	case -40:
+	case -6:
+		vector_enemy_act(object, &ignored16, &ignored);
+		break;
+	case -108:
+	case -92:
+	case -66:
+	case -38:
+	case -4:
+		vector_enemy_react(object, &ignored16, &ignored);
+		break;
+	case -106:
+	case -90:
+	case -64:
+	case -36:
+	case -2:
+		vector_enemy_climb(object, &ignored16, &ignored);
+		break;
+	case -18:
+		fat_goon_delayed_appear(object);
+		break;
+	case -12:
+		fat_goon_descent_start(object);
+		break;
+	case -10:
+		fat_goon_descent_steps_2p(object);
 		break;
 	}
 	vector_face_direction(object);

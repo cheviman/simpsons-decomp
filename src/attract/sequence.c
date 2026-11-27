@@ -13,7 +13,7 @@
 
 /* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
    5), with credits starts the game (state 2). */
-void attract(uint16_t u)
+void attract_4p(uint16_t u)
 {
 	uint8_t credits_high = 0;
 	uint16_t slot_1_credit_count = 0, slot_2_credit_count = 0, slot_3_credit_count = 0, slot_4_credit_count = 0, credit_count = 0;
@@ -51,22 +51,22 @@ void attract(uint16_t u)
 						switch ((int8_t)(uint8_t)((uint32_t)mode_step << 1))
 						{
 						case 0:
-							attract_opening_scene(u);
+							attract_opening_scene_4p(u);
 							break;
 						case 2:
-							attract_demo(u);
+							attract_demo_4p(u);
 							break;
 						case 4:
-							attract_title(u);
+							attract_title_4p(u);
 							break;
 						case 6:
-							attract_high_scores(u);
+							attract_high_scores_4p(u);
 							break;
 						case 8:
-							attract_warning(u);
+							attract_warning_4p(u);
 							break;
 						case 10:
-							attract_coin_title(u);
+							attract_coin_title_4p(u);
 							break;
 						case 12:
 							attract_clear_screen();
@@ -93,10 +93,10 @@ void attract(uint16_t u)
 							title_end();
 							break;
 						case 28:
-							demo_start();
+							demo_start_4p();
 							break;
 						case 30:
-							demo_play(u);
+							demo_play_4p(u);
 							break;
 						case 32:
 							high_scores_start(u);
@@ -105,7 +105,7 @@ void attract(uint16_t u)
 							high_scores_draw_background();
 							break;
 						case 36:
-							high_scores_show(u);
+							high_scores_show_4p(u);
 							break;
 						case 38:
 							high_scores_close(u);
@@ -126,10 +126,10 @@ void attract(uint16_t u)
 							coin_title_start();
 							break;
 						case 50:
-							coin_title_draw();
+							coin_title_draw_4p();
 							break;
 						case 52:
-							coin_title_blink();
+							coin_title_blink_4p();
 							break;
 						}
 						return;
@@ -157,22 +157,22 @@ void attract(uint16_t u)
 			switch ((int8_t)(uint8_t)((uint32_t)mode_step << 1))
 			{
 			case 0:
-				attract_opening_scene(u);
+				attract_opening_scene_4p(u);
 				break;
 			case 2:
-				attract_demo(u);
+				attract_demo_4p(u);
 				break;
 			case 4:
-				attract_title(u);
+				attract_title_4p(u);
 				break;
 			case 6:
-				attract_high_scores(u);
+				attract_high_scores_4p(u);
 				break;
 			case 8:
-				attract_warning(u);
+				attract_warning_4p(u);
 				break;
 			case 10:
-				attract_coin_title(u);
+				attract_coin_title_4p(u);
 				break;
 			case 12:
 				attract_clear_screen();
@@ -199,10 +199,10 @@ void attract(uint16_t u)
 				title_end();
 				break;
 			case 28:
-				demo_start();
+				demo_start_4p();
 				break;
 			case 30:
-				demo_play(u);
+				demo_play_4p(u);
 				break;
 			case 32:
 				high_scores_start(u);
@@ -211,7 +211,7 @@ void attract(uint16_t u)
 				high_scores_draw_background();
 				break;
 			case 36:
-				high_scores_show(u);
+				high_scores_show_4p(u);
 				break;
 			case 38:
 				high_scores_close(u);
@@ -232,10 +232,10 @@ void attract(uint16_t u)
 				coin_title_start();
 				break;
 			case 50:
-				coin_title_draw();
+				coin_title_draw_4p();
 				break;
 			case 52:
-				coin_title_blink();
+				coin_title_blink_4p();
 				break;
 			}
 			return;
@@ -268,9 +268,766 @@ void attract(uint16_t u)
 	unused_mode_byte = 0u;
 }
 
+/* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
+   5), with credits starts the game (state 2). */
+void attract_2p(uint16_t u)
+{
+	uint8_t a = 0, b = 0, d = 0;
+	uint8_t stack = 0;
+	uint16_t slot_2_credit_count = 0, slot_3_credit_count = 0, credit_count = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+
+	in_attract = 1u;
+	gauges_shown = 0u;
+	if (separate_coin_slots != 0u)
+	{
+		if (slot_credits != 0u)
+		{
+			characters_taken = 1u;
+			seat_characters(0) = 0u;
+			seat_characters(1) = 0xFFu;
+			character_seats(0) = 0u;
+			marge_state = 2u;
+			homer_state = 0u;
+			AT16(player_variables, -1) = 0u;
+			homer_lives = 0u;
+			bart_lives = 0u;
+			lisa_lives = 0u;
+			in_attract = 0u;
+			players_playing = 0u;
+			unk_4853 = 0u;
+			game_mode++;
+			mode_step = 0u;
+			mode_phase = 0u;
+			game_step = 0u;
+			step_phase = 0u;
+			step_subphase = 0u;
+			step_countdown = 0u;
+			game_mode = 2u;
+			unused_mode_word = 0u;
+			attract_timer = 0u;
+			scene_timer &= 0xFFu;
+			step_timer = 0u;
+			unused_mode_byte = 0u;
+			return;
+		}
+		slot_2_credit_count = slot_2_credits;
+		b = (uint8_t)slot_2_credit_count;
+		if (slot_2_credit_count != 0u)
+		{
+			characters_taken = 8u;
+			seat_characters(0) = 0xFFu;
+			seat_characters(1) = 3u;
+			character_seats(3) = 1u;
+			marge_state = 0u;
+			homer_state = 2u;
+			AT16(player_variables, -1) = 0u;
+			homer_lives = 0u;
+			bart_lives = 0u;
+			lisa_lives = 0u;
+			in_attract = 0u;
+			players_playing = 0u;
+			unk_4853 = 0u;
+			game_mode++;
+			mode_step = 0u;
+			mode_phase = 0u;
+			game_step = 0u;
+			step_phase = 0u;
+			step_subphase = 0u;
+			step_countdown = 0u;
+			game_mode = 2u;
+			unused_mode_word = 0u;
+			attract_timer = 0u;
+			scene_timer &= 0xFFu;
+			step_timer = 0u;
+			unused_mode_byte = 0u;
+			return;
+		}
+		if (coins_inserted != 0u)
+		{
+			mode_step++;
+			stack = b;
+			mode_phase = 0u;
+			game_step = 0u;
+			step_phase = 0u;
+			step_subphase = 0u;
+			step_countdown = 0u;
+			b = stack;
+			mode_step = 5u;
+		}
+		else if (separate_coin_slots == 0u)
+		{
+			slot_3_credit_count = credits;
+			b = (uint8_t)slot_3_credit_count;
+			if (slot_3_credit_count != 0u && mode_step != 5u)
+			{
+				mode_step++;
+				stack = b;
+				mode_phase = 0u;
+				game_step = 0u;
+				step_phase = 0u;
+				step_subphase = 0u;
+				step_countdown = 0u;
+				b = stack;
+				mode_step = 5u;
+				a = (uint32_t)mode_step << 1;
+				d = b;
+				switch ((int8_t)a)
+				{
+				case 0:
+					attract_opening_scene_2p(u, d);
+					break;
+				case 2:
+					attract_demo_2p(u, d);
+					break;
+				case 4:
+					attract_title_2p(u, d);
+					break;
+				case 6:
+					attract_high_scores_2p(u, d);
+					break;
+				case 8:
+					attract_warning_2p(u, d);
+					break;
+				case 10:
+					attract_coin_title_2p(u, d);
+					break;
+				case 12:
+					attract_clear_screen();
+					break;
+				case 14:
+					attract_wait_clear();
+					break;
+				case 16:
+					attract_opening_run(u);
+					break;
+				case 18:
+					attract_next_scene();
+					break;
+				case 20:
+					attract_title_clear();
+					break;
+				case 22:
+					attract_title_wait(u);
+					break;
+				case 24:
+					title_show_notices();
+					break;
+				case 26:
+					title_end();
+					break;
+				case 28:
+					demo_start_2p();
+					break;
+				case 30:
+					demo_play_2p(u);
+					break;
+				case 32:
+					high_scores_start(u);
+					break;
+				case 34:
+					high_scores_draw_background();
+					break;
+				case 36:
+					high_scores_show_2p(u, d);
+					break;
+				case 38:
+					high_scores_close(u);
+					break;
+				case 40:
+					warning_skip(u);
+					break;
+				case 42:
+					warning_first_page();
+					break;
+				case 44:
+					warning_second_page();
+					break;
+				case 46:
+					warning_end(u);
+					break;
+				case 48:
+					coin_title_try_start();
+					break;
+				case 50:
+					coin_title_draw_2p();
+					break;
+				case 52:
+					coin_title_blink_2p();
+					break;
+				}
+				return;
+			}
+		}
+		a = (uint32_t)mode_step << 1;
+		d = b;
+		switch ((int8_t)a)
+		{
+		case 0:
+			attract_opening_scene_2p(u, d);
+			break;
+		case 2:
+			attract_demo_2p(u, d);
+			break;
+		case 4:
+			attract_title_2p(u, d);
+			break;
+		case 6:
+			attract_high_scores_2p(u, d);
+			break;
+		case 8:
+			attract_warning_2p(u, d);
+			break;
+		case 10:
+			attract_coin_title_2p(u, d);
+			break;
+		case 12:
+			attract_clear_screen();
+			break;
+		case 14:
+			attract_wait_clear();
+			break;
+		case 16:
+			attract_opening_run(u);
+			break;
+		case 18:
+			attract_next_scene();
+			break;
+		case 20:
+			attract_title_clear();
+			break;
+		case 22:
+			attract_title_wait(u);
+			break;
+		case 24:
+			title_show_notices();
+			break;
+		case 26:
+			title_end();
+			break;
+		case 28:
+			demo_start_2p();
+			break;
+		case 30:
+			demo_play_2p(u);
+			break;
+		case 32:
+			high_scores_start(u);
+			break;
+		case 34:
+			high_scores_draw_background();
+			break;
+		case 36:
+			high_scores_show_2p(u, d);
+			break;
+		case 38:
+			high_scores_close(u);
+			break;
+		case 40:
+			warning_skip(u);
+			break;
+		case 42:
+			warning_first_page();
+			break;
+		case 44:
+			warning_second_page();
+			break;
+		case 46:
+			warning_end(u);
+			break;
+		case 48:
+			coin_title_try_start();
+			break;
+		case 50:
+			coin_title_draw_2p();
+			break;
+		case 52:
+			coin_title_blink_2p();
+			break;
+		}
+		return;
+	}
+	credit_count = credits;
+	b = (uint8_t)credit_count;
+	if (credit_count == 0u)
+	{
+		if (coins_inserted != 0u)
+		{
+			mode_step++;
+			stack = b;
+			mode_phase = 0u;
+			game_step = 0u;
+			step_phase = 0u;
+			step_subphase = 0u;
+			step_countdown = 0u;
+			b = stack;
+			mode_step = 5u;
+		}
+		else if (separate_coin_slots == 0u)
+		{
+			slot_3_credit_count = credits;
+			b = (uint8_t)slot_3_credit_count;
+			if (slot_3_credit_count != 0u && mode_step != 5u)
+			{
+				mode_step++;
+				stack = b;
+				mode_phase = 0u;
+				game_step = 0u;
+				step_phase = 0u;
+				step_subphase = 0u;
+				step_countdown = 0u;
+				b = stack;
+				mode_step = 5u;
+				a = (uint32_t)mode_step << 1;
+				d = b;
+				switch ((int8_t)a)
+				{
+				case 0:
+					attract_opening_scene_2p(u, d);
+					break;
+				case 2:
+					attract_demo_2p(u, d);
+					break;
+				case 4:
+					attract_title_2p(u, d);
+					break;
+				case 6:
+					attract_high_scores_2p(u, d);
+					break;
+				case 8:
+					attract_warning_2p(u, d);
+					break;
+				case 10:
+					attract_coin_title_2p(u, d);
+					break;
+				case 12:
+					attract_clear_screen();
+					break;
+				case 14:
+					attract_wait_clear();
+					break;
+				case 16:
+					attract_opening_run(u);
+					break;
+				case 18:
+					attract_next_scene();
+					break;
+				case 20:
+					attract_title_clear();
+					break;
+				case 22:
+					attract_title_wait(u);
+					break;
+				case 24:
+					title_show_notices();
+					break;
+				case 26:
+					title_end();
+					break;
+				case 28:
+					demo_start_2p();
+					break;
+				case 30:
+					demo_play_2p(u);
+					break;
+				case 32:
+					high_scores_start(u);
+					break;
+				case 34:
+					high_scores_draw_background();
+					break;
+				case 36:
+					high_scores_show_2p(u, d);
+					break;
+				case 38:
+					high_scores_close(u);
+					break;
+				case 40:
+					warning_skip(u);
+					break;
+				case 42:
+					warning_first_page();
+					break;
+				case 44:
+					warning_second_page();
+					break;
+				case 46:
+					warning_end(u);
+					break;
+				case 48:
+					coin_title_try_start();
+					break;
+				case 50:
+					coin_title_draw_2p();
+					break;
+				case 52:
+					coin_title_blink_2p();
+					break;
+				}
+				return;
+			}
+		}
+		a = (uint32_t)mode_step << 1;
+		d = b;
+		switch ((int8_t)a)
+		{
+		case 0:
+			attract_opening_scene_2p(u, d);
+			break;
+		case 2:
+			attract_demo_2p(u, d);
+			break;
+		case 4:
+			attract_title_2p(u, d);
+			break;
+		case 6:
+			attract_high_scores_2p(u, d);
+			break;
+		case 8:
+			attract_warning_2p(u, d);
+			break;
+		case 10:
+			attract_coin_title_2p(u, d);
+			break;
+		case 12:
+			attract_clear_screen();
+			break;
+		case 14:
+			attract_wait_clear();
+			break;
+		case 16:
+			attract_opening_run(u);
+			break;
+		case 18:
+			attract_next_scene();
+			break;
+		case 20:
+			attract_title_clear();
+			break;
+		case 22:
+			attract_title_wait(u);
+			break;
+		case 24:
+			title_show_notices();
+			break;
+		case 26:
+			title_end();
+			break;
+		case 28:
+			demo_start_2p();
+			break;
+		case 30:
+			demo_play_2p(u);
+			break;
+		case 32:
+			high_scores_start(u);
+			break;
+		case 34:
+			high_scores_draw_background();
+			break;
+		case 36:
+			high_scores_show_2p(u, d);
+			break;
+		case 38:
+			high_scores_close(u);
+			break;
+		case 40:
+			warning_skip(u);
+			break;
+		case 42:
+			warning_first_page();
+			break;
+		case 44:
+			warning_second_page();
+			break;
+		case 46:
+			warning_end(u);
+			break;
+		case 48:
+			coin_title_try_start();
+			break;
+		case 50:
+			coin_title_draw_2p();
+			break;
+		case 52:
+			coin_title_blink_2p();
+			break;
+		}
+		return;
+	}
+	b = players_joined;
+	if ((b & 0x40u) != 0u)
+	{
+		t1 = credits;
+		t2 = t1 - 1u;
+		credits = t2;
+		characters_taken = 1u;
+		seat_characters(0) = 0u;
+		seat_characters(1) = 0xFFu;
+		character_seats(0) = 0u;
+		marge_state = 2u;
+		homer_state = 0u;
+		AT16(player_variables, -1) = 0u;
+		homer_lives = 0u;
+		bart_lives = 0u;
+		lisa_lives = 0u;
+		in_attract = 0u;
+		players_playing = 0u;
+		unk_4853 = 0u;
+		game_mode++;
+		mode_step = 0u;
+		mode_phase = 0u;
+		game_step = 0u;
+		step_phase = 0u;
+		step_subphase = 0u;
+		step_countdown = 0u;
+		game_mode = 2u;
+		unused_mode_word = 0u;
+		attract_timer = 0u;
+		scene_timer &= 0xFFu;
+		step_timer = 0u;
+		unused_mode_byte = 0u;
+		return;
+	}
+	if ((b & 0x80u) != 0u)
+	{
+		t3 = credits;
+		t4 = t3 - 1u;
+		credits = t4;
+		characters_taken = 8u;
+		seat_characters(0) = 0xFFu;
+		seat_characters(1) = 3u;
+		character_seats(3) = 1u;
+		marge_state = 0u;
+		homer_state = 2u;
+		AT16(player_variables, -1) = 0u;
+		homer_lives = 0u;
+		bart_lives = 0u;
+		lisa_lives = 0u;
+		in_attract = 0u;
+		players_playing = 0u;
+		unk_4853 = 0u;
+		game_mode++;
+		mode_step = 0u;
+		mode_phase = 0u;
+		game_step = 0u;
+		step_phase = 0u;
+		step_subphase = 0u;
+		step_countdown = 0u;
+		game_mode = 2u;
+		unused_mode_word = 0u;
+		attract_timer = 0u;
+		scene_timer &= 0xFFu;
+		step_timer = 0u;
+		unused_mode_byte = 0u;
+		return;
+	}
+	if (coins_inserted != 0u)
+	{
+		mode_step++;
+		stack = b;
+		mode_phase = 0u;
+		game_step = 0u;
+		step_phase = 0u;
+		step_subphase = 0u;
+		step_countdown = 0u;
+		b = stack;
+		mode_step = 5u;
+	}
+	else if (separate_coin_slots == 0u)
+	{
+		slot_3_credit_count = credits;
+		b = (uint8_t)slot_3_credit_count;
+		if (slot_3_credit_count != 0u && mode_step != 5u)
+		{
+			mode_step++;
+			stack = b;
+			mode_phase = 0u;
+			game_step = 0u;
+			step_phase = 0u;
+			step_subphase = 0u;
+			step_countdown = 0u;
+			b = stack;
+			mode_step = 5u;
+			a = (uint32_t)mode_step << 1;
+			d = b;
+			switch ((int8_t)a)
+			{
+			case 0:
+				attract_opening_scene_2p(u, d);
+				break;
+			case 2:
+				attract_demo_2p(u, d);
+				break;
+			case 4:
+				attract_title_2p(u, d);
+				break;
+			case 6:
+				attract_high_scores_2p(u, d);
+				break;
+			case 8:
+				attract_warning_2p(u, d);
+				break;
+			case 10:
+				attract_coin_title_2p(u, d);
+				break;
+			case 12:
+				attract_clear_screen();
+				break;
+			case 14:
+				attract_wait_clear();
+				break;
+			case 16:
+				attract_opening_run(u);
+				break;
+			case 18:
+				attract_next_scene();
+				break;
+			case 20:
+				attract_title_clear();
+				break;
+			case 22:
+				attract_title_wait(u);
+				break;
+			case 24:
+				title_show_notices();
+				break;
+			case 26:
+				title_end();
+				break;
+			case 28:
+				demo_start_2p();
+				break;
+			case 30:
+				demo_play_2p(u);
+				break;
+			case 32:
+				high_scores_start(u);
+				break;
+			case 34:
+				high_scores_draw_background();
+				break;
+			case 36:
+				high_scores_show_2p(u, d);
+				break;
+			case 38:
+				high_scores_close(u);
+				break;
+			case 40:
+				warning_skip(u);
+				break;
+			case 42:
+				warning_first_page();
+				break;
+			case 44:
+				warning_second_page();
+				break;
+			case 46:
+				warning_end(u);
+				break;
+			case 48:
+				coin_title_try_start();
+				break;
+			case 50:
+				coin_title_draw_2p();
+				break;
+			case 52:
+				coin_title_blink_2p();
+				break;
+			}
+			return;
+		}
+	}
+	a = (uint32_t)mode_step << 1;
+	d = b;
+	switch ((int8_t)a)
+	{
+	case 0:
+		attract_opening_scene_2p(u, d);
+		break;
+	case 2:
+		attract_demo_2p(u, d);
+		break;
+	case 4:
+		attract_title_2p(u, d);
+		break;
+	case 6:
+		attract_high_scores_2p(u, d);
+		break;
+	case 8:
+		attract_warning_2p(u, d);
+		break;
+	case 10:
+		attract_coin_title_2p(u, d);
+		break;
+	case 12:
+		attract_clear_screen();
+		break;
+	case 14:
+		attract_wait_clear();
+		break;
+	case 16:
+		attract_opening_run(u);
+		break;
+	case 18:
+		attract_next_scene();
+		break;
+	case 20:
+		attract_title_clear();
+		break;
+	case 22:
+		attract_title_wait(u);
+		break;
+	case 24:
+		title_show_notices();
+		break;
+	case 26:
+		title_end();
+		break;
+	case 28:
+		demo_start_2p();
+		break;
+	case 30:
+		demo_play_2p(u);
+		break;
+	case 32:
+		high_scores_start(u);
+		break;
+	case 34:
+		high_scores_draw_background();
+		break;
+	case 36:
+		high_scores_show_2p(u, d);
+		break;
+	case 38:
+		high_scores_close(u);
+		break;
+	case 40:
+		warning_skip(u);
+		break;
+	case 42:
+		warning_first_page();
+		break;
+	case 44:
+		warning_second_page();
+		break;
+	case 46:
+		warning_end(u);
+		break;
+	case 48:
+		coin_title_try_start();
+		break;
+	case 50:
+		coin_title_draw_2p();
+		break;
+	case 52:
+		coin_title_blink_2p();
+		break;
+	}
+}
+
 /* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
    the next scene. */
-void attract_opening_scene(uint16_t u)
+void attract_opening_scene_4p(uint16_t u)
 {
 	for (;;)
 	{
@@ -301,10 +1058,10 @@ void attract_opening_scene(uint16_t u)
 			title_end();
 			return;
 		case 16:
-			demo_start();
+			demo_start_4p();
 			return;
 		case 18:
-			demo_play(u);
+			demo_play_4p(u);
 			return;
 		case 20:
 			high_scores_start(u);
@@ -313,7 +1070,7 @@ void attract_opening_scene(uint16_t u)
 			high_scores_draw_background();
 			return;
 		case 24:
-			high_scores_show(u);
+			high_scores_show_4p(u);
 			return;
 		case 26:
 			high_scores_close(u);
@@ -334,31 +1091,124 @@ void attract_opening_scene(uint16_t u)
 			coin_title_start();
 			return;
 		case 38:
-			coin_title_draw();
+			coin_title_draw_4p();
 			return;
 		case 40:
 			break;
 		case -12:
 			continue;
 		case -10:
-			attract_demo(u);
+			attract_demo_4p(u);
 			return;
 		case -8:
-			attract_title(u);
+			attract_title_4p(u);
 			return;
 		case -6:
-			attract_high_scores(u);
+			attract_high_scores_4p(u);
 			return;
 		case -4:
-			attract_warning(u);
+			attract_warning_4p(u);
 			return;
 		case -2:
-			attract_coin_title(u);
+			attract_coin_title_4p(u);
 			return;
 		}
 		break;
 	}
-	coin_title_blink();
+	coin_title_blink_4p();
+}
+
+/* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
+   the next scene. */
+void attract_opening_scene_2p(uint16_t u, uint8_t d)
+{
+	for (;;)
+	{
+		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
+		{
+		case 0:
+			attract_clear_screen();
+			return;
+		case 2:
+			attract_wait_clear();
+			return;
+		case 4:
+			attract_opening_run(u);
+			return;
+		case 6:
+			attract_next_scene();
+			return;
+		case 8:
+			attract_title_clear();
+			return;
+		case 10:
+			attract_title_wait(u);
+			return;
+		case 12:
+			title_show_notices();
+			return;
+		case 14:
+			title_end();
+			return;
+		case 16:
+			demo_start_2p();
+			return;
+		case 18:
+			demo_play_2p(u);
+			return;
+		case 20:
+			high_scores_start(u);
+			return;
+		case 22:
+			high_scores_draw_background();
+			return;
+		case 24:
+			high_scores_show_2p(u, d);
+			return;
+		case 26:
+			high_scores_close(u);
+			return;
+		case 28:
+			warning_skip(u);
+			return;
+		case 30:
+			warning_first_page();
+			return;
+		case 32:
+			warning_second_page();
+			return;
+		case 34:
+			warning_end(u);
+			return;
+		case 36:
+			coin_title_try_start();
+			return;
+		case 38:
+			coin_title_draw_2p();
+			return;
+		case 40:
+			break;
+		case -12:
+			continue;
+		case -10:
+			attract_demo_2p(u, d);
+			return;
+		case -8:
+			attract_title_2p(u, d);
+			return;
+		case -6:
+			attract_high_scores_2p(u, d);
+			return;
+		case -4:
+			attract_warning_2p(u, d);
+			return;
+		case -2:
+			attract_coin_title_2p(u, d);
+			return;
+		}
+		break;
+	}
+	coin_title_blink_2p();
 }
 
 /* Queues the clearing of the three layers and scrolls both layers to FFF0. */
@@ -573,7 +1423,7 @@ void attract_next_scene(void)
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
-void attract_title(uint16_t u)
+void attract_title_4p(uint16_t u)
 {
 	for (;;)
 	{
@@ -592,10 +1442,10 @@ void attract_title(uint16_t u)
 			title_end();
 			return;
 		case 8:
-			demo_start();
+			demo_start_4p();
 			return;
 		case 10:
-			demo_play(u);
+			demo_play_4p(u);
 			return;
 		case 12:
 			high_scores_start(u);
@@ -604,7 +1454,7 @@ void attract_title(uint16_t u)
 			high_scores_draw_background();
 			return;
 		case 16:
-			high_scores_show(u);
+			high_scores_show_4p(u);
 			return;
 		case 18:
 			high_scores_close(u);
@@ -625,26 +1475,26 @@ void attract_title(uint16_t u)
 			coin_title_start();
 			return;
 		case 30:
-			coin_title_draw();
+			coin_title_draw_4p();
 			return;
 		case 32:
 			break;
 		case -20:
-			attract_opening_scene(u);
+			attract_opening_scene_4p(u);
 			return;
 		case -18:
-			attract_demo(u);
+			attract_demo_4p(u);
 			return;
 		case -16:
 			continue;
 		case -14:
-			attract_high_scores(u);
+			attract_high_scores_4p(u);
 			return;
 		case -12:
-			attract_warning(u);
+			attract_warning_4p(u);
 			return;
 		case -10:
-			attract_coin_title(u);
+			attract_coin_title_4p(u);
 			return;
 		case -8:
 			attract_clear_screen();
@@ -661,7 +1511,100 @@ void attract_title(uint16_t u)
 		}
 		break;
 	}
-	coin_title_blink();
+	coin_title_blink_4p();
+}
+
+/* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
+   characters' credits. */
+void attract_title_2p(uint16_t u, uint8_t d)
+{
+	for (;;)
+	{
+		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
+		{
+		case 0:
+			attract_title_clear();
+			return;
+		case 2:
+			attract_title_wait(u);
+			return;
+		case 4:
+			title_show_notices();
+			return;
+		case 6:
+			title_end();
+			return;
+		case 8:
+			demo_start_2p();
+			return;
+		case 10:
+			demo_play_2p(u);
+			return;
+		case 12:
+			high_scores_start(u);
+			return;
+		case 14:
+			high_scores_draw_background();
+			return;
+		case 16:
+			high_scores_show_2p(u, d);
+			return;
+		case 18:
+			high_scores_close(u);
+			return;
+		case 20:
+			warning_skip(u);
+			return;
+		case 22:
+			warning_first_page();
+			return;
+		case 24:
+			warning_second_page();
+			return;
+		case 26:
+			warning_end(u);
+			return;
+		case 28:
+			coin_title_try_start();
+			return;
+		case 30:
+			coin_title_draw_2p();
+			return;
+		case 32:
+			break;
+		case -20:
+			attract_opening_scene_2p(u, d);
+			return;
+		case -18:
+			attract_demo_2p(u, d);
+			return;
+		case -16:
+			continue;
+		case -14:
+			attract_high_scores_2p(u, d);
+			return;
+		case -12:
+			attract_warning_2p(u, d);
+			return;
+		case -10:
+			attract_coin_title_2p(u, d);
+			return;
+		case -8:
+			attract_clear_screen();
+			return;
+		case -6:
+			attract_wait_clear();
+			return;
+		case -4:
+			attract_opening_run(u);
+			return;
+		case -2:
+			attract_next_scene();
+			return;
+		}
+		break;
+	}
+	coin_title_blink_2p();
 }
 
 /* Silences the sound, clears the objects and queues the clearing of the layers. */

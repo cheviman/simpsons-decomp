@@ -14,7 +14,7 @@
 /* Each frame of play: clears last frame's hits, then checks the players and their partners against the
    enemies, the players against the child objects, the players and partners against list 1's objects, and
    the players against each other. */
-uint16_t check_collisions(void)
+uint16_t check_collisions_4p(void)
 {
 	uint16_t u = 0;
 
@@ -24,6 +24,18 @@ uint16_t check_collisions(void)
 	collide_players_with_list_1_objects();
 	u = collide_players_with_players();
 	return u;
+}
+
+/* Each frame of play: clears last frame's hits, then checks the players and their partners against the
+   enemies, the players against the child objects, the players and partners against list 1's objects, and
+   the players against each other. */
+uint16_t check_collisions_2p(void)
+{
+	clear_hits();
+	collide_players_with_enemies();
+	collide_players_with_child_objects();
+	collide_players_with_list_1_objects();
+	return collide_players_with_players();
 }
 
 /* Clears the hit flag and the kind of hit taken of the 32 objects from the players' on (all but the

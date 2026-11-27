@@ -155,43 +155,81 @@ uint16_t eeprom_read(uint16_t cell)
 }
 
 /* Sends the unlock command */
-void eeprom_send_unlock(void)
+void eeprom_send_unlock_4p(void)
 {
 	uint8_t signal = 0;
 	uint16_t signals = 0;
 	uint16_t signal_place = 0;
 
-	signals = eeprom_unlock_bits_ADDRESS;
+	signals = eeprom_unlock_bits_ADDRESS_4p;
 	do
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
 		signal = mem_read8(signal_place);
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
+	} while (signal != 0xFFu);
+}
+
+/* Sends the unlock command */
+void eeprom_send_unlock_2p(void)
+{
+	uint8_t signal = 0;
+	uint16_t signals = 0;
+	uint16_t signal_place = 0;
+
+	signals = eeprom_unlock_bits_ADDRESS_2p;
+	do
+	{
+		eeprom_long_delay();
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
 	} while (signal != 0xFFu);
 }
 
 /* Sends the start of a write command */
-void eeprom_send_write(void)
+void eeprom_send_write_4p(void)
 {
 	uint8_t signal = 0;
 	uint16_t signals = 0;
 	uint16_t signal_place = 0;
 
-	signals = eeprom_write_bits_ADDRESS;
+	signals = eeprom_write_bits_ADDRESS_4p;
 	do
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
 		signal = mem_read8(signal_place);
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
+	} while (signal != 0xFFu);
+}
+
+/* Sends the start of a write command */
+void eeprom_send_write_2p(void)
+{
+	uint8_t signal = 0;
+	uint16_t signals = 0;
+	uint16_t signal_place = 0;
+
+	signals = eeprom_write_bits_ADDRESS_2p;
+	do
+	{
+		eeprom_long_delay();
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
 	} while (signal != 0xFFu);
 }
 
 /* Clocks out the 7 address bits of 5A00 */
-void eeprom_send_address(void)
+void eeprom_send_address_4p(void)
 {
 	uint8_t address_bits = 0, signal = 0;
 	uint16_t signals = 0;
@@ -205,11 +243,38 @@ void eeprom_send_address(void)
 		if ((address_bits & 0x40u) != 0u)
 			signal |= 0x80u;
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
 		clock_place = signals;
 		signals = clock_place + 1u;
 		io_write8(board_control_register, signal | mem_read8(clock_place));
-		eeprom_delay();
+		eeprom_delay_4p();
+		address_bits = (uint32_t)address_bits << 1;
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+	} while (signal != 0xFFu);
+}
+
+/* Clocks out the 7 address bits of 5A00 */
+void eeprom_send_address_2p(void)
+{
+	uint8_t address_bits = 0, signal = 0;
+	uint16_t signals = 0;
+	uint16_t clock_place = 0, signal_place = 0;
+
+	signals = 0x7D25u;
+	signal = eeprom_address_signals[0];
+	address_bits = eeprom_address;
+	do
+	{
+		if ((address_bits & 0x40u) != 0u)
+			signal |= 0x80u;
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
+		clock_place = signals;
+		signals = clock_place + 1u;
+		io_write8(board_control_register, signal | mem_read8(clock_place));
+		eeprom_long_delay();
 		address_bits = (uint32_t)address_bits << 1;
 		signal_place = signals;
 		signals = signal_place + 1u;
@@ -218,7 +283,7 @@ void eeprom_send_address(void)
 }
 
 /* Clocks out the 8 data bits of 5A01 */
-void eeprom_send_data(void)
+void eeprom_send_data_4p(void)
 {
 	uint8_t data_bits = 0, signal = 0;
 	uint16_t signals = 0;
@@ -232,11 +297,38 @@ void eeprom_send_data(void)
 		if ((data_bits & 0x80u) != 0u)
 			signal |= 0x80u;
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
 		clock_place = signals;
 		signals = clock_place + 1u;
 		io_write8(board_control_register, signal | mem_read8(clock_place));
-		eeprom_delay();
+		eeprom_delay_4p();
+		data_bits = (uint32_t)data_bits << 1;
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+	} while (signal != 0xFFu);
+}
+
+/* Clocks out the 8 data bits of 5A01 */
+void eeprom_send_data_2p(void)
+{
+	uint8_t data_bits = 0, signal = 0;
+	uint16_t signals = 0;
+	uint16_t clock_place = 0, signal_place = 0;
+
+	signals = 0x7D34u;
+	signal = eeprom_data_signals[0];
+	data_bits = eeprom_data;
+	do
+	{
+		if ((data_bits & 0x80u) != 0u)
+			signal |= 0x80u;
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
+		clock_place = signals;
+		signals = clock_place + 1u;
+		io_write8(board_control_register, signal | mem_read8(clock_place));
+		eeprom_long_delay();
 		data_bits = (uint32_t)data_bits << 1;
 		signal_place = signals;
 		signals = signal_place + 1u;
@@ -245,20 +337,39 @@ void eeprom_send_data(void)
 }
 
 /* Ends a command (chip select off) */
-void eeprom_deselect(void)
+void eeprom_deselect_4p(void)
 {
 	uint8_t signal = 0;
 	uint16_t signals = 0;
 	uint16_t signal_place = 0;
 
-	signals = eeprom_deselect_bits_ADDRESS;
+	signals = eeprom_deselect_bits_ADDRESS_4p;
 	do
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
 		signal = mem_read8(signal_place);
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
+	} while (signal != 0xFFu);
+}
+
+/* Ends a command (chip select off) */
+void eeprom_deselect_2p(void)
+{
+	uint8_t signal = 0;
+	uint16_t signals = 0;
+	uint16_t signal_place = 0;
+
+	signals = eeprom_deselect_bits_ADDRESS_2p;
+	do
+	{
+		eeprom_long_delay();
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
 	} while (signal != 0xFFu);
 }
 
@@ -275,44 +386,83 @@ void eeprom_wait_ready(void)
 }
 
 /* Sends the lock command */
-uint16_t eeprom_send_lock(void)
+uint16_t eeprom_send_lock_4p(void)
 {
 	uint8_t signal = 0;
 	uint16_t signals = 0;
 	uint16_t signal_place = 0;
 
-	signals = eeprom_lock_bits_ADDRESS;
+	signals = eeprom_lock_bits_ADDRESS_4p;
 	do
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
 		signal = mem_read8(signal_place);
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
+	} while (signal != 0xFFu);
+	return signals;
+}
+
+/* Sends the lock command */
+uint16_t eeprom_send_lock_2p(void)
+{
+	uint8_t signal = 0;
+	uint16_t signals = 0;
+	uint16_t signal_place = 0;
+
+	signals = eeprom_lock_bits_ADDRESS_2p;
+	do
+	{
+		eeprom_long_delay();
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
 	} while (signal != 0xFFu);
 	return signals;
 }
 
 /* Sends the start of a read command */
-void eeprom_send_read(void)
+void eeprom_send_read_4p(void)
 {
 	uint8_t signal = 0;
 	uint16_t signals = 0;
 	uint16_t signal_place = 0;
 
-	signals = eeprom_read_bits_ADDRESS;
+	signals = eeprom_read_bits_ADDRESS_4p;
 	do
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
 		signal = mem_read8(signal_place);
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
+	} while (signal != 0xFFu);
+}
+
+/* Sends the start of a read command */
+void eeprom_send_read_2p(void)
+{
+	uint8_t signal = 0;
+	uint16_t signals = 0;
+	uint16_t signal_place = 0;
+
+	signals = eeprom_read_bits_ADDRESS_2p;
+	do
+	{
+		eeprom_long_delay();
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
 	} while (signal != 0xFFu);
 }
 
 /* Clocks in 8 data bits into 5A02 */
-void eeprom_receive_data(void)
+void eeprom_receive_data_4p(void)
 {
 	uint32_t carry = 0;
 	uint8_t bits_left = 0, data_bit = 0;
@@ -321,7 +471,7 @@ void eeprom_receive_data(void)
 	uint16_t signal_place = 0, clock_place = 0;
 	uint32_t read_bits_shifted = 0;
 
-	signals = eeprom_receive_bits_ADDRESS;
+	signals = eeprom_receive_bits_ADDRESS_4p;
 	bits_left = 8u;
 	carry = 0u;
 	eeprom_read_data = 0u;
@@ -330,11 +480,50 @@ void eeprom_receive_data(void)
 		signal_place = signals;
 		signals = signal_place + 1u;
 		io_write8(board_control_register, mem_read8(signal_place));
-		eeprom_delay();
+		eeprom_delay_4p();
 		clock_place = signals;
 		signals = clock_place + 1u;
 		io_write8(board_control_register, mem_read8(clock_place));
-		eeprom_delay();
+		eeprom_delay_4p();
+		status_port = io_read8(test_eeprom_port);
+		data_line = status_port & 0x10u;
+		data_bit = data_line;
+		if (data_line != 0u)
+			data_bit = 1u;
+		read_bits = eeprom_read_data;
+		read_bits_shifted = ((uint32_t)read_bits << 1) | carry;
+		carry = read_bits >> 7;
+		eeprom_read_data = read_bits_shifted;
+		eeprom_read_data |= data_bit;
+		bits_left_was = bits_left;
+		bits_left = bits_left_was - 1u;
+	} while (bits_left_was != 1u);
+}
+
+/* Clocks in 8 data bits into 5A02 */
+void eeprom_receive_data_2p(void)
+{
+	uint32_t carry = 0;
+	uint8_t bits_left = 0, data_bit = 0;
+	uint16_t signals = 0;
+	uint8_t status_port = 0, data_line = 0, read_bits = 0, bits_left_was = 0;
+	uint16_t signal_place = 0, clock_place = 0;
+	uint32_t read_bits_shifted = 0;
+
+	signals = eeprom_receive_bits_ADDRESS_2p;
+	bits_left = 8u;
+	carry = 0u;
+	eeprom_read_data = 0u;
+	do
+	{
+		signal_place = signals;
+		signals = signal_place + 1u;
+		io_write8(board_control_register, mem_read8(signal_place));
+		eeprom_delay_2p();
+		clock_place = signals;
+		signals = clock_place + 1u;
+		io_write8(board_control_register, mem_read8(clock_place));
+		eeprom_long_delay();
 		status_port = io_read8(test_eeprom_port);
 		data_line = status_port & 0x10u;
 		data_bit = data_line;
@@ -351,29 +540,57 @@ void eeprom_receive_data(void)
 }
 
 /* Unused: clocks eight 1 bits into the EEPROM. */
-void unused_eeprom_send_ones(void)
+void unused_eeprom_send_ones_4p(void)
 {
 	uint8_t signal = 0;
 	uint16_t signals = 0;
 	uint16_t signal_place = 0;
 
-	signals = eeprom_ones_bits_ADDRESS;
+	signals = eeprom_ones_bits_ADDRESS_4p;
 	do
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
 		signal = mem_read8(signal_place);
 		io_write8(board_control_register, signal);
-		eeprom_delay();
+		eeprom_delay_4p();
+	} while (signal != 0xFFu);
+}
+
+/* Unused: clocks eight 1 bits into the EEPROM. */
+void unused_eeprom_send_ones_2p(void)
+{
+	uint8_t signal = 0;
+	uint16_t signals = 0;
+	uint16_t signal_place = 0;
+
+	signals = eeprom_ones_bits_ADDRESS_2p;
+	do
+	{
+		eeprom_long_delay();
+		signal_place = signals;
+		signals = signal_place + 1u;
+		signal = mem_read8(signal_place);
+		io_write8(board_control_register, signal);
+		eeprom_delay_2p();
 	} while (signal != 0xFFu);
 }
 
 /* Kicks the watchdog and waits between the EEPROM's signals */
-void eeprom_delay(void)
+void eeprom_delay_4p(void)
 {
 	uint8_t watchdog_read = 0;
 
 	watchdog_read = io_read8(watchdog_port);
+}
+
+/* Kicks the watchdog and waits between the EEPROM's signals */
+void eeprom_delay_2p(void)
+{
+	uint8_t watchdog_read = 0;
+
+	watchdog_read = io_read8(watchdog_port);
+	eeprom_long_delay();
 }
 
 /* Writes the factory settings from 68 on, then the sum */
@@ -436,4 +653,9 @@ void eeprom_sum(void)
 		eeprom_total = ((uint32_t)(new_total >> 8) << 8) | (total_low & 0xFFu);
 		eeprom_sum_address++;
 	} while (eeprom_sum_address < 0x7Eu);
+}
+
+/* Waits a run of NOPs (the EEPROM's send and receive routines call it between the clock's edges) */
+void eeprom_long_delay(void)
+{
 }

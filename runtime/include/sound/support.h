@@ -46,8 +46,20 @@ typedef struct
 	const void **data;
 } sound_table;
 
+#ifdef GAME_VERSIONS
+/* The C of the versions of the sound program in one (tools/merge_versions.py, CMake's SIMPSONS_GAME_VERSIONS): each has its own
+   tables, and the board takes the ones of the version the game runs (machine.h's simpsons_version) */
+#include "simpsons/machine.h"
+extern const sound_table *const sound_versions_tables[];
+extern const size_t sound_versions_table_counts[];
+#define sound_tables (sound_versions_tables[simpsons_version])
+#define sound_table_count (sound_versions_table_counts[simpsons_version])
+/* A value of each version where code the versions share uses it, picked by the version the game runs */
+#define VERSIONED(base, version) (simpsons_version == 1 ? (version) : (base))
+#else
 extern const sound_table sound_tables[];
 extern const size_t sound_table_count;
+#endif
 
 /* A table read with another width than its elements': 'offset' bytes into it */
 #define TABLE8(table, offset)  (*(const uint8_t *)((const uint8_t *)table##_data + (offset)))

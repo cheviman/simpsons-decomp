@@ -166,3 +166,10 @@ uint16_t reset_for_play(void)
 	unused_lisa_byte = 0u;
 	return reset_sprites_and_objects();
 }
+
+/* Clears the palette (clear_palette), then goes on into reset_for_game */
+uint16_t reset_for_game_from_dark(void)
+{
+	clear_palette();
+	return reset_for_game();
+}

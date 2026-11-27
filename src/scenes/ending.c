@@ -261,7 +261,7 @@ uint32_t ending_scroll_up(void)
 }
 
 /* The ending: every 160 frames, replaces the staff roll's title and name with the next ones. */
-uint16_t ending_staff_roll(uint16_t u)
+uint16_t ending_staff_roll_4p(uint16_t u)
 {
 	uint16_t colour = 0, ignored16 = 0, text = 0, title = 0;
 	uint8_t roll_wait = 0, old_roll_wait = 0, erased_name_line = 0, erased_title_line = 0, old_roll_line = 0, name_line = 0, title_line = 0;
@@ -284,7 +284,40 @@ uint16_t ending_staff_roll(uint16_t u)
 	name_line = io_read8(staff_roll_line);
 	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)name_line << 1)) / 2];
 	colour = 0x4000u;
-	print_big_text(text, colour);
+	print_big_text_4p(text, colour);
+	title_line = io_read8(staff_roll_line);
+	title = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)title_line << 1)) / 2];
+	colour = 0u;
+	vector_print_text(colour, &ignored16, &title);
+	io_write8(scene_palette_effect, 0xA0u);
+	return title;
+}
+
+/* The ending: every 160 frames, replaces the staff roll's title and name with the next ones. */
+uint16_t ending_staff_roll_2p(uint16_t u)
+{
+	uint16_t colour = 0, d = 0, ignored16 = 0, text = 0, title = 0, u_2 = 0;
+	uint8_t roll_wait = 0, old_roll_wait = 0, erased_name_line = 0, erased_title_line = 0, old_roll_line = 0, name_line = 0, title_line = 0;
+
+	roll_wait = io_read8(scene_palette_effect);
+	if (roll_wait != 0u)
+	{
+		old_roll_wait = io_read8(scene_palette_effect);
+		io_write8(scene_palette_effect, old_roll_wait - 1u);
+		return u;
+	}
+	erased_name_line = io_read8(staff_roll_line);
+	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)erased_name_line << 1)) / 2];
+	erase_big_text(text);
+	erased_title_line = io_read8(staff_roll_line);
+	text = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)erased_title_line << 1)) / 2];
+	vector_erase_text(text);
+	old_roll_line = io_read8(staff_roll_line);
+	io_write8(staff_roll_line, old_roll_line + 1u);
+	name_line = io_read8(staff_roll_line);
+	u_2 = staff_roll_names[(int8_t)((uint8_t)((uint32_t)name_line << 1)) / 2];
+	d = 0x4000u;
+	print_big_text_vector(u_2, d);
 	title_line = io_read8(staff_roll_line);
 	title = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)title_line << 1)) / 2];
 	colour = 0u;

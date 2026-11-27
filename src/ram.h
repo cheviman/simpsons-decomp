@@ -1615,109 +1615,177 @@ extern const void *unused_effect_78_commands_data;
 #define bonus_placements_ADDRESS 0x7C00u    /* 021C00: bank 10 */
 extern const void *bonus_placements_data;
 #define bonus_placements ((const uint16_t *)bonus_placements_data)
-#define bonus_2_side_object_x_offsets_ADDRESS 0x7D28u    /* 021D28: bank 10 */
+#define bonus_2_side_object_x_offsets_ADDRESS_4p 0x7D28u    /* 021D28: bank 10 */
+#define bonus_2_side_object_x_offsets_ADDRESS_2p 0x7D10u    /* 021D10: bank 10 */
+#define bonus_2_side_object_x_offsets_ADDRESS VERSIONED(bonus_2_side_object_x_offsets_ADDRESS_4p, bonus_2_side_object_x_offsets_ADDRESS_2p)
 extern const void *bonus_2_side_object_x_offsets_data;
 #define bonus_2_side_object_x_offsets ((const int8_t *)bonus_2_side_object_x_offsets_data)
-#define bonus_2_shake_x_offsets_ADDRESS 0x7D44u    /* 021D44: bank 10 */
+#define bonus_2_shake_x_offsets_ADDRESS_4p 0x7D44u    /* 021D44: bank 10 */
+#define bonus_2_shake_x_offsets_ADDRESS_2p 0x7D2Cu    /* 021D2C: bank 10 */
+#define bonus_2_shake_x_offsets_ADDRESS VERSIONED(bonus_2_shake_x_offsets_ADDRESS_4p, bonus_2_shake_x_offsets_ADDRESS_2p)
 extern const void *bonus_2_shake_x_offsets_data;
 #define bonus_2_shake_x_offsets ((const int8_t *)bonus_2_shake_x_offsets_data)
-#define bonus_2_squash_zooms_x_ADDRESS 0x7D4Du    /* 021D4D: bank 10 */
+#define bonus_2_squash_zooms_x_ADDRESS_4p 0x7D4Du    /* 021D4D: bank 10 */
+#define bonus_2_squash_zooms_x_ADDRESS_2p 0x7D35u    /* 021D35: bank 10 */
+#define bonus_2_squash_zooms_x_ADDRESS VERSIONED(bonus_2_squash_zooms_x_ADDRESS_4p, bonus_2_squash_zooms_x_ADDRESS_2p)
 extern const void *bonus_2_squash_zooms_x_data;
 #define bonus_2_squash_zooms_x ((const uint8_t *)bonus_2_squash_zooms_x_data)
-#define bonus_2_squash_zooms_y_ADDRESS 0x7D55u    /* 021D55: bank 10 */
+#define bonus_2_squash_zooms_y_ADDRESS_4p 0x7D55u    /* 021D55: bank 10 */
+#define bonus_2_squash_zooms_y_ADDRESS_2p 0x7D3Du    /* 021D3D: bank 10 */
+#define bonus_2_squash_zooms_y_ADDRESS VERSIONED(bonus_2_squash_zooms_y_ADDRESS_4p, bonus_2_squash_zooms_y_ADDRESS_2p)
 extern const void *bonus_2_squash_zooms_y_data;
 #define bonus_2_squash_zooms_y ((const uint8_t *)bonus_2_squash_zooms_y_data)
-#define bonus_2_level_object_x_moves_ADDRESS 0x7D5Du    /* 021D5D: bank 10 */
+#define bonus_2_level_object_x_moves_ADDRESS_4p 0x7D5Du    /* 021D5D: bank 10 */
+#define bonus_2_level_object_x_moves_ADDRESS_2p 0x7D45u    /* 021D45: bank 10 */
+#define bonus_2_level_object_x_moves_ADDRESS VERSIONED(bonus_2_level_object_x_moves_ADDRESS_4p, bonus_2_level_object_x_moves_ADDRESS_2p)
 extern const void *bonus_2_level_object_x_moves_data;
 #define bonus_2_level_object_x_moves ((const int8_t *)bonus_2_level_object_x_moves_data)
-#define bonus_2_player_x_ADDRESS 0x7D7Du    /* 021D7D: bank 10 */
+#define bonus_2_player_x_ADDRESS_4p 0x7D7Du    /* 021D7D: bank 10 */
+#define bonus_2_player_x_ADDRESS_2p 0x7D65u    /* 021D65: bank 10 */
+#define bonus_2_player_x_ADDRESS VERSIONED(bonus_2_player_x_ADDRESS_4p, bonus_2_player_x_ADDRESS_2p)
 extern const void *bonus_2_player_x_data;
 #define bonus_2_player_x ((const uint16_t *)bonus_2_player_x_data)
-#define bonus_results_hop_speeds_ADDRESS 0x7D9Cu    /* 021D9C: bank 10 */
+#define bonus_results_hop_speeds_ADDRESS_4p 0x7D9Cu    /* 021D9C: bank 10 */
+#define bonus_results_hop_speeds_ADDRESS_2p 0x7D7Cu    /* 021D7C: bank 10 */
+#define bonus_results_hop_speeds_ADDRESS VERSIONED(bonus_results_hop_speeds_ADDRESS_4p, bonus_results_hop_speeds_ADDRESS_2p)
 extern const void *bonus_results_hop_speeds_data;
 #define bonus_results_hop_speeds ((const int8_t *)bonus_results_hop_speeds_data)
-#define wrestler_beaten_health_by_players_ADDRESS 0x7E71u    /* 021E71: bank 10 */
+#define wrestler_beaten_health_by_players_ADDRESS_4p 0x7E71u    /* 021E71: bank 10 */
+#define wrestler_beaten_health_by_players_ADDRESS_2p 0x7E51u    /* 021E51: bank 10 */
+#define wrestler_beaten_health_by_players_ADDRESS VERSIONED(wrestler_beaten_health_by_players_ADDRESS_4p, wrestler_beaten_health_by_players_ADDRESS_2p)
 extern const void *wrestler_beaten_health_by_players_data;
 #define wrestler_beaten_health_by_players ((const uint8_t *)wrestler_beaten_health_by_players_data)
-#define wrestler_gauge_piece_health_by_players_ADDRESS 0x7E75u    /* 021E75: bank 10 */
+#define wrestler_gauge_piece_health_by_players_ADDRESS_4p 0x7E75u    /* 021E75: bank 10 */
+#define wrestler_gauge_piece_health_by_players_ADDRESS_2p 0x7E55u    /* 021E55: bank 10 */
+#define wrestler_gauge_piece_health_by_players_ADDRESS VERSIONED(wrestler_gauge_piece_health_by_players_ADDRESS_4p, wrestler_gauge_piece_health_by_players_ADDRESS_2p)
 extern const void *wrestler_gauge_piece_health_by_players_data;
 #define wrestler_gauge_piece_health_by_players ((const uint8_t *)wrestler_gauge_piece_health_by_players_data)
-#define wrestler_animations_ADDRESS 0x7E79u    /* 021E79: bank 10 */
+#define wrestler_animations_ADDRESS_4p 0x7E79u    /* 021E79: bank 10 */
+#define wrestler_animations_ADDRESS_2p 0x7E59u    /* 021E59: bank 10 */
+#define wrestler_animations_ADDRESS VERSIONED(wrestler_animations_ADDRESS_4p, wrestler_animations_ADDRESS_2p)
 extern const void *wrestler_animations_data;
 #define wrestler_animations ((const uint16_t *)wrestler_animations_data)
-#define wrestler_jump_chances_by_rank_ADDRESS 0x7EB9u    /* 021EB9: bank 10 */
+#define wrestler_jump_chances_by_rank_ADDRESS_4p 0x7EB9u    /* 021EB9: bank 10 */
+#define wrestler_jump_chances_by_rank_ADDRESS_2p 0x7E99u    /* 021E99: bank 10 */
+#define wrestler_jump_chances_by_rank_ADDRESS VERSIONED(wrestler_jump_chances_by_rank_ADDRESS_4p, wrestler_jump_chances_by_rank_ADDRESS_2p)
 extern const void *wrestler_jump_chances_by_rank_data;
 #define wrestler_jump_chances_by_rank ((const uint8_t *)wrestler_jump_chances_by_rank_data)
-#define wrestler_quick_attack_chances_by_players_ADDRESS 0x7EC9u    /* 021EC9: bank 10 */
+#define wrestler_quick_attack_chances_by_players_ADDRESS_4p 0x7EC9u    /* 021EC9: bank 10 */
+#define wrestler_quick_attack_chances_by_players_ADDRESS_2p 0x7EA9u    /* 021EA9: bank 10 */
+#define wrestler_quick_attack_chances_by_players_ADDRESS VERSIONED(wrestler_quick_attack_chances_by_players_ADDRESS_4p, wrestler_quick_attack_chances_by_players_ADDRESS_2p)
 extern const void *wrestler_quick_attack_chances_by_players_data;
 #define wrestler_quick_attack_chances_by_players ((const uint8_t *)wrestler_quick_attack_chances_by_players_data)
-#define wrestler_guard_chances_by_players_ADDRESS 0x7ECDu    /* 021ECD: bank 10 */
+#define wrestler_guard_chances_by_players_ADDRESS_4p 0x7ECDu    /* 021ECD: bank 10 */
+#define wrestler_guard_chances_by_players_ADDRESS_2p 0x7EADu    /* 021EAD: bank 10 */
+#define wrestler_guard_chances_by_players_ADDRESS VERSIONED(wrestler_guard_chances_by_players_ADDRESS_4p, wrestler_guard_chances_by_players_ADDRESS_2p)
 extern const void *wrestler_guard_chances_by_players_data;
 #define wrestler_guard_chances_by_players ((const uint8_t *)wrestler_guard_chances_by_players_data)
-#define wrestler_speeds_by_rank_ADDRESS 0x7ED1u    /* 021ED1: bank 10 */
+#define wrestler_speeds_by_rank_ADDRESS_4p 0x7ED1u    /* 021ED1: bank 10 */
+#define wrestler_speeds_by_rank_ADDRESS_2p 0x7EB1u    /* 021EB1: bank 10 */
+#define wrestler_speeds_by_rank_ADDRESS VERSIONED(wrestler_speeds_by_rank_ADDRESS_4p, wrestler_speeds_by_rank_ADDRESS_2p)
 extern const void *wrestler_speeds_by_rank_data;
 #define wrestler_speeds_by_rank ((const uint8_t *)wrestler_speeds_by_rank_data)
 #define player_score_addresses_ADDRESS 0x7516u    /* 023516: bank 11 */
 extern const void *player_score_addresses_data;
 #define player_score_addresses ((const uint16_t *)player_score_addresses_data)
-#define name_entry_player_records_ADDRESS 0x7532u    /* 023532: bank 11 */
+#define name_entry_player_records_ADDRESS_4p 0x7532u    /* 023532: bank 11 */
+#define name_entry_player_records_ADDRESS_2p 0x752Eu    /* 02352E: bank 11 */
+#define name_entry_player_records_ADDRESS VERSIONED(name_entry_player_records_ADDRESS_4p, name_entry_player_records_ADDRESS_2p)
 extern const void *name_entry_player_records_data;
 #define name_entry_player_records ((const uint16_t *)name_entry_player_records_data)
-#define name_entry_cursor_zooms_ADDRESS 0x759Eu    /* 02359E: bank 11 */
+#define name_entry_cursor_zooms_ADDRESS_4p 0x759Eu    /* 02359E: bank 11 */
+#define name_entry_cursor_zooms_ADDRESS_2p 0x756Cu    /* 02356C: bank 11 */
+#define name_entry_cursor_zooms_ADDRESS VERSIONED(name_entry_cursor_zooms_ADDRESS_4p, name_entry_cursor_zooms_ADDRESS_2p)
 extern const void *name_entry_cursor_zooms_data;
 #define name_entry_cursor_zooms ((const uint8_t *)name_entry_cursor_zooms_data)
-#define name_entry_pictures_ADDRESS 0x75AEu    /* 0235AE: bank 11 */
+#define name_entry_pictures_ADDRESS_4p 0x75AEu    /* 0235AE: bank 11 */
+#define name_entry_pictures_ADDRESS_2p 0x757Cu    /* 02357C: bank 11 */
+#define name_entry_pictures_ADDRESS VERSIONED(name_entry_pictures_ADDRESS_4p, name_entry_pictures_ADDRESS_2p)
 extern const void *name_entry_pictures_data;
 #define name_entry_pictures ((const uint16_t *)name_entry_pictures_data)
-#define name_entry_picture_blocks_ADDRESS 0x75BEu    /* 0235BE: bank 11 */
+#define name_entry_picture_blocks_ADDRESS_4p 0x75BEu    /* 0235BE: bank 11 */
+#define name_entry_picture_blocks_ADDRESS_2p 0x7586u    /* 023586: bank 11 */
+#define name_entry_picture_blocks_ADDRESS VERSIONED(name_entry_picture_blocks_ADDRESS_4p, name_entry_picture_blocks_ADDRESS_2p)
 extern const void *name_entry_picture_blocks_data;
 #define name_entry_picture_blocks ((const uint8_t *)name_entry_picture_blocks_data)
-#define sprite_font_code_high_ADDRESS 0x7694u    /* 023694: bank 11 */
+#define sprite_font_code_high_ADDRESS_4p 0x7694u    /* 023694: bank 11 */
+#define sprite_font_code_high_ADDRESS_2p 0x7607u    /* 023607: bank 11 */
+#define sprite_font_code_high_ADDRESS VERSIONED(sprite_font_code_high_ADDRESS_4p, sprite_font_code_high_ADDRESS_2p)
 extern const void *sprite_font_code_high_data;
 #define sprite_font_code_high ((const uint8_t *)sprite_font_code_high_data)
-#define sprite_font_codes_ADDRESS 0x7695u    /* 023695: bank 11 */
+#define sprite_font_codes_ADDRESS_4p 0x7695u    /* 023695: bank 11 */
+#define sprite_font_codes_ADDRESS_2p 0x7608u    /* 023608: bank 11 */
+#define sprite_font_codes_ADDRESS VERSIONED(sprite_font_codes_ADDRESS_4p, sprite_font_codes_ADDRESS_2p)
 extern const void *sprite_font_codes_data;
 #define sprite_font_codes ((const uint8_t *)sprite_font_codes_data)
-#define high_score_icons_ADDRESS 0x76E6u    /* 0236E6: bank 11 */
+#define high_score_icons_ADDRESS_4p 0x76E6u    /* 0236E6: bank 11 */
+#define high_score_icons_ADDRESS_2p 0x7659u    /* 023659: bank 11 */
+#define high_score_icons_ADDRESS VERSIONED(high_score_icons_ADDRESS_4p, high_score_icons_ADDRESS_2p)
 extern const void *high_score_icons_data;
 #define high_score_icons ((const uint8_t *)high_score_icons_data)
-#define ending_family_waits_ADDRESS 0x76F8u    /* 0236F8: bank 11 */
+#define ending_family_waits_ADDRESS_4p 0x76F8u    /* 0236F8: bank 11 */
+#define ending_family_waits_ADDRESS_2p 0x766Bu    /* 02366B: bank 11 */
+#define ending_family_waits_ADDRESS VERSIONED(ending_family_waits_ADDRESS_4p, ending_family_waits_ADDRESS_2p)
 extern const void *ending_family_waits_data;
 #define ending_family_waits ((const uint16_t *)ending_family_waits_data)
-#define staff_roll_titles_ADDRESS 0x7736u    /* 023736: bank 11 */
+#define staff_roll_titles_ADDRESS_4p 0x7736u    /* 023736: bank 11 */
+#define staff_roll_titles_ADDRESS_2p 0x76A9u    /* 0236A9: bank 11 */
+#define staff_roll_titles_ADDRESS VERSIONED(staff_roll_titles_ADDRESS_4p, staff_roll_titles_ADDRESS_2p)
 extern const void *staff_roll_titles_data;
 #define staff_roll_titles ((const uint16_t *)staff_roll_titles_data)
-#define staff_roll_names_ADDRESS 0x78B2u    /* 0238B2: bank 11 */
+#define staff_roll_names_ADDRESS_4p 0x78B2u    /* 0238B2: bank 11 */
+#define staff_roll_names_ADDRESS_2p 0x7825u    /* 023825: bank 11 */
+#define staff_roll_names_ADDRESS VERSIONED(staff_roll_names_ADDRESS_4p, staff_roll_names_ADDRESS_2p)
 extern const void *staff_roll_names_data;
 #define staff_roll_names ((const uint16_t *)staff_roll_names_data)
-#define stage_7_boss_beaten_health_by_players_ADDRESS 0x7A4Du    /* 023A4D: bank 11 */
+#define stage_7_boss_beaten_health_by_players_ADDRESS_4p 0x7A4Du    /* 023A4D: bank 11 */
+#define stage_7_boss_beaten_health_by_players_ADDRESS_2p 0x79C0u    /* 0239C0: bank 11 */
+#define stage_7_boss_beaten_health_by_players_ADDRESS VERSIONED(stage_7_boss_beaten_health_by_players_ADDRESS_4p, stage_7_boss_beaten_health_by_players_ADDRESS_2p)
 extern const void *stage_7_boss_beaten_health_by_players_data;
 #define stage_7_boss_beaten_health_by_players ((const uint8_t *)stage_7_boss_beaten_health_by_players_data)
-#define stage_7_boss_gauge_piece_health_by_players_ADDRESS 0x7A51u    /* 023A51: bank 11 */
+#define stage_7_boss_gauge_piece_health_by_players_ADDRESS_4p 0x7A51u    /* 023A51: bank 11 */
+#define stage_7_boss_gauge_piece_health_by_players_ADDRESS_2p 0x79C4u    /* 0239C4: bank 11 */
+#define stage_7_boss_gauge_piece_health_by_players_ADDRESS VERSIONED(stage_7_boss_gauge_piece_health_by_players_ADDRESS_4p, stage_7_boss_gauge_piece_health_by_players_ADDRESS_2p)
 extern const void *stage_7_boss_gauge_piece_health_by_players_data;
 #define stage_7_boss_gauge_piece_health_by_players ((const uint8_t *)stage_7_boss_gauge_piece_health_by_players_data)
-#define stage_7_boss_animations_ADDRESS 0x7A55u    /* 023A55: bank 11 */
+#define stage_7_boss_animations_ADDRESS_4p 0x7A55u    /* 023A55: bank 11 */
+#define stage_7_boss_animations_ADDRESS_2p 0x79C8u    /* 0239C8: bank 11 */
+#define stage_7_boss_animations_ADDRESS VERSIONED(stage_7_boss_animations_ADDRESS_4p, stage_7_boss_animations_ADDRESS_2p)
 extern const void *stage_7_boss_animations_data;
 #define stage_7_boss_animations ((const uint16_t *)stage_7_boss_animations_data)
-#define stage_7_boss_charge_waits_by_players_ADDRESS 0x7A99u    /* 023A99: bank 11 */
+#define stage_7_boss_charge_waits_by_players_ADDRESS_4p 0x7A99u    /* 023A99: bank 11 */
+#define stage_7_boss_charge_waits_by_players_ADDRESS_2p 0x7A0Cu    /* 023A0C: bank 11 */
+#define stage_7_boss_charge_waits_by_players_ADDRESS VERSIONED(stage_7_boss_charge_waits_by_players_ADDRESS_4p, stage_7_boss_charge_waits_by_players_ADDRESS_2p)
 extern const void *stage_7_boss_charge_waits_by_players_data;
 #define stage_7_boss_charge_waits_by_players ((const uint16_t *)stage_7_boss_charge_waits_by_players_data)
-#define stage_7_boss_quick_attack_chances_by_players_ADDRESS 0x7AA1u    /* 023AA1: bank 11 */
+#define stage_7_boss_quick_attack_chances_by_players_ADDRESS_4p 0x7AA1u    /* 023AA1: bank 11 */
+#define stage_7_boss_quick_attack_chances_by_players_ADDRESS_2p 0x7A14u    /* 023A14: bank 11 */
+#define stage_7_boss_quick_attack_chances_by_players_ADDRESS VERSIONED(stage_7_boss_quick_attack_chances_by_players_ADDRESS_4p, stage_7_boss_quick_attack_chances_by_players_ADDRESS_2p)
 extern const void *stage_7_boss_quick_attack_chances_by_players_data;
 #define stage_7_boss_quick_attack_chances_by_players ((const uint8_t *)stage_7_boss_quick_attack_chances_by_players_data)
-#define stage_7_boss_jump_away_chances_by_players_ADDRESS 0x7AA5u    /* 023AA5: bank 11 */
+#define stage_7_boss_jump_away_chances_by_players_ADDRESS_4p 0x7AA5u    /* 023AA5: bank 11 */
+#define stage_7_boss_jump_away_chances_by_players_ADDRESS_2p 0x7A18u    /* 023A18: bank 11 */
+#define stage_7_boss_jump_away_chances_by_players_ADDRESS VERSIONED(stage_7_boss_jump_away_chances_by_players_ADDRESS_4p, stage_7_boss_jump_away_chances_by_players_ADDRESS_2p)
 extern const void *stage_7_boss_jump_away_chances_by_players_data;
 #define stage_7_boss_jump_away_chances_by_players ((const uint8_t *)stage_7_boss_jump_away_chances_by_players_data)
-#define stage_7_boss_speeds_by_rank_ADDRESS 0x7AA9u    /* 023AA9: bank 11 */
+#define stage_7_boss_speeds_by_rank_ADDRESS_4p 0x7AA9u    /* 023AA9: bank 11 */
+#define stage_7_boss_speeds_by_rank_ADDRESS_2p 0x7A1Cu    /* 023A1C: bank 11 */
+#define stage_7_boss_speeds_by_rank_ADDRESS VERSIONED(stage_7_boss_speeds_by_rank_ADDRESS_4p, stage_7_boss_speeds_by_rank_ADDRESS_2p)
 extern const void *stage_7_boss_speeds_by_rank_data;
 #define stage_7_boss_speeds_by_rank ((const uint8_t *)stage_7_boss_speeds_by_rank_data)
-#define stage_7_boss_helper_attack_times_by_rank_ADDRESS 0x7AB9u    /* 023AB9: bank 11 */
+#define stage_7_boss_helper_attack_times_by_rank_ADDRESS_4p 0x7AB9u    /* 023AB9: bank 11 */
+#define stage_7_boss_helper_attack_times_by_rank_ADDRESS_2p 0x7A2Cu    /* 023A2C: bank 11 */
+#define stage_7_boss_helper_attack_times_by_rank_ADDRESS VERSIONED(stage_7_boss_helper_attack_times_by_rank_ADDRESS_4p, stage_7_boss_helper_attack_times_by_rank_ADDRESS_2p)
 extern const void *stage_7_boss_helper_attack_times_by_rank_data;
 #define stage_7_boss_helper_attack_times_by_rank ((const uint16_t *)stage_7_boss_helper_attack_times_by_rank_data)
-#define stage_7_boss_helper_speeds_ADDRESS 0x7B09u    /* 023B09: bank 11 */
+#define stage_7_boss_helper_speeds_ADDRESS_4p 0x7B09u    /* 023B09: bank 11 */
+#define stage_7_boss_helper_speeds_ADDRESS_2p 0x7A7Cu    /* 023A7C: bank 11 */
+#define stage_7_boss_helper_speeds_ADDRESS VERSIONED(stage_7_boss_helper_speeds_ADDRESS_4p, stage_7_boss_helper_speeds_ADDRESS_2p)
 extern const void *stage_7_boss_helper_speeds_data;
 #define stage_7_boss_helper_speeds ((const uint16_t *)stage_7_boss_helper_speeds_data)
-#define stage_7_boss_helper_distances_ADDRESS 0x7B15u    /* 023B15: bank 11 */
+#define stage_7_boss_helper_distances_ADDRESS_4p 0x7B15u    /* 023B15: bank 11 */
+#define stage_7_boss_helper_distances_ADDRESS_2p 0x7A88u    /* 023A88: bank 11 */
+#define stage_7_boss_helper_distances_ADDRESS VERSIONED(stage_7_boss_helper_distances_ADDRESS_4p, stage_7_boss_helper_distances_ADDRESS_2p)
 extern const void *stage_7_boss_helper_distances_data;
 #define stage_7_boss_helper_distances ((const uint16_t *)stage_7_boss_helper_distances_data)
 #define game_texts_address_ADDRESS 0x6021u    /* 024021: bank 12 */
@@ -1735,37 +1803,59 @@ extern const void *wave_cosines_data;
 #define game_texts_ADDRESS 0x79E4u    /* 0259E4: bank 12 */
 extern const void *game_texts_data;
 #define game_texts ((const uint16_t *)game_texts_data)
-#define screen_shake_lengths_ADDRESS 0x7A10u    /* 027A10: bank 13 */
+#define screen_shake_lengths_ADDRESS_4p 0x7A10u    /* 027A10: bank 13 */
+#define screen_shake_lengths_ADDRESS_2p 0x7A16u    /* 027A16: bank 13 */
+#define screen_shake_lengths_ADDRESS VERSIONED(screen_shake_lengths_ADDRESS_4p, screen_shake_lengths_ADDRESS_2p)
 extern const void *screen_shake_lengths_data;
 #define screen_shake_lengths ((const uint8_t *)screen_shake_lengths_data)
-#define layer_scroll_records_ADDRESS 0x7A37u    /* 027A37: bank 13 */
+#define layer_scroll_records_ADDRESS_4p 0x7A37u    /* 027A37: bank 13 */
+#define layer_scroll_records_ADDRESS_2p 0x7A3Du    /* 027A3D: bank 13 */
+#define layer_scroll_records_ADDRESS VERSIONED(layer_scroll_records_ADDRESS_4p, layer_scroll_records_ADDRESS_2p)
 extern const void *layer_scroll_records_data;
 #define layer_scroll_records ((const uint16_t *)layer_scroll_records_data)
-#define stage_records_ADDRESS 0x7A7Bu    /* 027A7B: bank 13 */
+#define stage_records_ADDRESS_4p 0x7A7Bu    /* 027A7B: bank 13 */
+#define stage_records_ADDRESS_2p 0x7A81u    /* 027A81: bank 13 */
+#define stage_records_ADDRESS VERSIONED(stage_records_ADDRESS_4p, stage_records_ADDRESS_2p)
 extern const void *stage_records_data;
 #define stage_records ((const uint8_t *)stage_records_data)
-#define krusty_balloon_beaten_health_by_players_ADDRESS 0x7CAEu    /* 027CAE: bank 13 */
+#define krusty_balloon_beaten_health_by_players_ADDRESS_4p 0x7CAEu    /* 027CAE: bank 13 */
+#define krusty_balloon_beaten_health_by_players_ADDRESS_2p 0x7CB4u    /* 027CB4: bank 13 */
+#define krusty_balloon_beaten_health_by_players_ADDRESS VERSIONED(krusty_balloon_beaten_health_by_players_ADDRESS_4p, krusty_balloon_beaten_health_by_players_ADDRESS_2p)
 extern const void *krusty_balloon_beaten_health_by_players_data;
 #define krusty_balloon_beaten_health_by_players ((const uint8_t *)krusty_balloon_beaten_health_by_players_data)
-#define krusty_balloon_gauge_piece_health_by_players_ADDRESS 0x7CB2u    /* 027CB2: bank 13 */
+#define krusty_balloon_gauge_piece_health_by_players_ADDRESS_4p 0x7CB2u    /* 027CB2: bank 13 */
+#define krusty_balloon_gauge_piece_health_by_players_ADDRESS_2p 0x7CB8u    /* 027CB8: bank 13 */
+#define krusty_balloon_gauge_piece_health_by_players_ADDRESS VERSIONED(krusty_balloon_gauge_piece_health_by_players_ADDRESS_4p, krusty_balloon_gauge_piece_health_by_players_ADDRESS_2p)
 extern const void *krusty_balloon_gauge_piece_health_by_players_data;
 #define krusty_balloon_gauge_piece_health_by_players ((const uint8_t *)krusty_balloon_gauge_piece_health_by_players_data)
-#define krusty_balloon_animations_ADDRESS 0x7CB6u    /* 027CB6: bank 13 */
+#define krusty_balloon_animations_ADDRESS_4p 0x7CB6u    /* 027CB6: bank 13 */
+#define krusty_balloon_animations_ADDRESS_2p 0x7CBCu    /* 027CBC: bank 13 */
+#define krusty_balloon_animations_ADDRESS VERSIONED(krusty_balloon_animations_ADDRESS_4p, krusty_balloon_animations_ADDRESS_2p)
 extern const void *krusty_balloon_animations_data;
 #define krusty_balloon_animations ((const uint16_t *)krusty_balloon_animations_data)
-#define krusty_balloon_hit_limits_by_players_ADDRESS 0x7D00u    /* 027D00: bank 13 */
+#define krusty_balloon_hit_limits_by_players_ADDRESS_4p 0x7D00u    /* 027D00: bank 13 */
+#define krusty_balloon_hit_limits_by_players_ADDRESS_2p 0x7D06u    /* 027D06: bank 13 */
+#define krusty_balloon_hit_limits_by_players_ADDRESS VERSIONED(krusty_balloon_hit_limits_by_players_ADDRESS_4p, krusty_balloon_hit_limits_by_players_ADDRESS_2p)
 extern const void *krusty_balloon_hit_limits_by_players_data;
 #define krusty_balloon_hit_limits_by_players ((const uint8_t *)krusty_balloon_hit_limits_by_players_data)
-#define krusty_balloon_quick_attack_chances_by_players_ADDRESS 0x7D04u    /* 027D04: bank 13 */
+#define krusty_balloon_quick_attack_chances_by_players_ADDRESS_4p 0x7D04u    /* 027D04: bank 13 */
+#define krusty_balloon_quick_attack_chances_by_players_ADDRESS_2p 0x7D0Au    /* 027D0A: bank 13 */
+#define krusty_balloon_quick_attack_chances_by_players_ADDRESS VERSIONED(krusty_balloon_quick_attack_chances_by_players_ADDRESS_4p, krusty_balloon_quick_attack_chances_by_players_ADDRESS_2p)
 extern const void *krusty_balloon_quick_attack_chances_by_players_data;
 #define krusty_balloon_quick_attack_chances_by_players ((const uint8_t *)krusty_balloon_quick_attack_chances_by_players_data)
-#define krusty_balloon_fly_off_chances_by_rank_ADDRESS 0x7D08u    /* 027D08: bank 13 */
+#define krusty_balloon_fly_off_chances_by_rank_ADDRESS_4p 0x7D08u    /* 027D08: bank 13 */
+#define krusty_balloon_fly_off_chances_by_rank_ADDRESS_2p 0x7D0Eu    /* 027D0E: bank 13 */
+#define krusty_balloon_fly_off_chances_by_rank_ADDRESS VERSIONED(krusty_balloon_fly_off_chances_by_rank_ADDRESS_4p, krusty_balloon_fly_off_chances_by_rank_ADDRESS_2p)
 extern const void *krusty_balloon_fly_off_chances_by_rank_data;
 #define krusty_balloon_fly_off_chances_by_rank ((const uint8_t *)krusty_balloon_fly_off_chances_by_rank_data)
-#define krusty_balloon_speeds_by_rank_ADDRESS 0x7D18u    /* 027D18: bank 13 */
+#define krusty_balloon_speeds_by_rank_ADDRESS_4p 0x7D18u    /* 027D18: bank 13 */
+#define krusty_balloon_speeds_by_rank_ADDRESS_2p 0x7D1Eu    /* 027D1E: bank 13 */
+#define krusty_balloon_speeds_by_rank_ADDRESS VERSIONED(krusty_balloon_speeds_by_rank_ADDRESS_4p, krusty_balloon_speeds_by_rank_ADDRESS_2p)
 extern const void *krusty_balloon_speeds_by_rank_data;
 #define krusty_balloon_speeds_by_rank ((const uint8_t *)krusty_balloon_speeds_by_rank_data)
-#define krusty_balloon_throw_z_speeds_ADDRESS 0x7D28u    /* 027D28: bank 13 */
+#define krusty_balloon_throw_z_speeds_ADDRESS_4p 0x7D28u    /* 027D28: bank 13 */
+#define krusty_balloon_throw_z_speeds_ADDRESS_2p 0x7D2Eu    /* 027D2E: bank 13 */
+#define krusty_balloon_throw_z_speeds_ADDRESS VERSIONED(krusty_balloon_throw_z_speeds_ADDRESS_4p, krusty_balloon_throw_z_speeds_ADDRESS_2p)
 extern const void *krusty_balloon_throw_z_speeds_data;
 #define krusty_balloon_throw_z_speeds ((const uint16_t *)krusty_balloon_throw_z_speeds_data)
 #define goon_from_back_xs_ADDRESS 0x7A72u    /* 029A72: bank 14 */
@@ -1864,46 +1954,74 @@ extern const void *rising_scenery_camera_xs_data;
 #define item_setups_ADDRESS 0x7A70u    /* 02FA70: bank 17 */
 extern const void *item_setups_data;
 #define item_setups ((const uint16_t *)item_setups_data)
-#define food_move_choices_ADDRESS 0x7A9Cu    /* 02FA9C: bank 17 */
+#define food_move_choices_ADDRESS_4p 0x7A9Cu    /* 02FA9C: bank 17 */
+#define food_move_choices_ADDRESS_2p 0x7A9Eu    /* 02FA9E: bank 17 */
+#define food_move_choices_ADDRESS VERSIONED(food_move_choices_ADDRESS_4p, food_move_choices_ADDRESS_2p)
 extern const void *food_move_choices_data;
 #define food_move_choices ((const uint16_t *)food_move_choices_data)
-#define food_hit_kinds_ADDRESS 0x7ACEu    /* 02FACE: bank 17 */
+#define food_hit_kinds_ADDRESS_4p 0x7ACEu    /* 02FACE: bank 17 */
+#define food_hit_kinds_ADDRESS_2p 0x7AD0u    /* 02FAD0: bank 17 */
+#define food_hit_kinds_ADDRESS VERSIONED(food_hit_kinds_ADDRESS_4p, food_hit_kinds_ADDRESS_2p)
 extern const void *food_hit_kinds_data;
 #define food_hit_kinds ((const uint8_t *)food_hit_kinds_data)
-#define girl_with_food_partners_ADDRESS 0x7B00u    /* 02FB00: bank 17 */
+#define girl_with_food_partners_ADDRESS_4p 0x7B00u    /* 02FB00: bank 17 */
+#define girl_with_food_partners_ADDRESS_2p 0x7B02u    /* 02FB02: bank 17 */
+#define girl_with_food_partners_ADDRESS VERSIONED(girl_with_food_partners_ADDRESS_4p, girl_with_food_partners_ADDRESS_2p)
 extern const void *girl_with_food_partners_data;
 #define girl_with_food_partners ((const uint16_t *)girl_with_food_partners_data)
-#define girl_with_food_food_drops_ADDRESS 0x7B28u    /* 02FB28: bank 17 */
+#define girl_with_food_food_drops_ADDRESS_4p 0x7B28u    /* 02FB28: bank 17 */
+#define girl_with_food_food_drops_ADDRESS_2p 0x7B2Au    /* 02FB2A: bank 17 */
+#define girl_with_food_food_drops_ADDRESS VERSIONED(girl_with_food_food_drops_ADDRESS_4p, girl_with_food_food_drops_ADDRESS_2p)
 extern const void *girl_with_food_food_drops_data;
 #define girl_with_food_food_drops ((const uint16_t *)girl_with_food_food_drops_data)
-#define item_carrier_setups_ADDRESS 0x7B7Au    /* 02FB7A: bank 17 */
+#define item_carrier_setups_ADDRESS_4p 0x7B7Au    /* 02FB7A: bank 17 */
+#define item_carrier_setups_ADDRESS_2p 0x7B7Cu    /* 02FB7C: bank 17 */
+#define item_carrier_setups_ADDRESS VERSIONED(item_carrier_setups_ADDRESS_4p, item_carrier_setups_ADDRESS_2p)
 extern const void *item_carrier_setups_data;
 #define item_carrier_setups ((const uint16_t *)item_carrier_setups_data)
-#define item_carrier_items_ADDRESS 0x7B92u    /* 02FB92: bank 17 */
+#define item_carrier_items_ADDRESS_4p 0x7B92u    /* 02FB92: bank 17 */
+#define item_carrier_items_ADDRESS_2p 0x7B94u    /* 02FB94: bank 17 */
+#define item_carrier_items_ADDRESS VERSIONED(item_carrier_items_ADDRESS_4p, item_carrier_items_ADDRESS_2p)
 extern const void *item_carrier_items_data;
 #define item_carrier_items ((const uint16_t *)item_carrier_items_data)
-#define carried_item_kinds_ADDRESS 0x7BB8u    /* 02FBB8: bank 17 */
+#define carried_item_kinds_ADDRESS_4p 0x7BB8u    /* 02FBB8: bank 17 */
+#define carried_item_kinds_ADDRESS_2p 0x7BBAu    /* 02FBBA: bank 17 */
+#define carried_item_kinds_ADDRESS VERSIONED(carried_item_kinds_ADDRESS_4p, carried_item_kinds_ADDRESS_2p)
 extern const void *carried_item_kinds_data;
 #define carried_item_kinds ((const uint8_t *)carried_item_kinds_data)
-#define kent_brockman_damage_animations_ADDRESS 0x7C9Fu    /* 02FC9F: bank 17 */
+#define kent_brockman_damage_animations_ADDRESS_4p 0x7C9Fu    /* 02FC9F: bank 17 */
+#define kent_brockman_damage_animations_ADDRESS_2p 0x7CA1u    /* 02FCA1: bank 17 */
+#define kent_brockman_damage_animations_ADDRESS VERSIONED(kent_brockman_damage_animations_ADDRESS_4p, kent_brockman_damage_animations_ADDRESS_2p)
 extern const void *kent_brockman_damage_animations_data;
 #define kent_brockman_damage_animations ((const uint8_t *)kent_brockman_damage_animations_data)
-#define krustyland_child_limits_by_players_ADDRESS 0x7DA2u    /* 02FDA2: bank 17 */
+#define krustyland_child_limits_by_players_ADDRESS_4p 0x7DA2u    /* 02FDA2: bank 17 */
+#define krustyland_child_limits_by_players_ADDRESS_2p 0x7DA4u    /* 02FDA4: bank 17 */
+#define krustyland_child_limits_by_players_ADDRESS VERSIONED(krustyland_child_limits_by_players_ADDRESS_4p, krustyland_child_limits_by_players_ADDRESS_2p)
 extern const void *krustyland_child_limits_by_players_data;
 #define krustyland_child_limits_by_players ((const uint8_t *)krustyland_child_limits_by_players_data)
-#define teacup_goon_attributes_by_health_ADDRESS 0x7DFFu    /* 02FDFF: bank 17 */
+#define teacup_goon_attributes_by_health_ADDRESS_4p 0x7DFFu    /* 02FDFF: bank 17 */
+#define teacup_goon_attributes_by_health_ADDRESS_2p 0x7E01u    /* 02FE01: bank 17 */
+#define teacup_goon_attributes_by_health_ADDRESS VERSIONED(teacup_goon_attributes_by_health_ADDRESS_4p, teacup_goon_attributes_by_health_ADDRESS_2p)
 extern const void *teacup_goon_attributes_by_health_data;
 #define teacup_goon_attributes_by_health ((const uint8_t *)teacup_goon_attributes_by_health_data)
-#define clown_on_ball_pause_waits_by_rank_ADDRESS 0x7E87u    /* 02FE87: bank 17 */
+#define clown_on_ball_pause_waits_by_rank_ADDRESS_4p 0x7E87u    /* 02FE87: bank 17 */
+#define clown_on_ball_pause_waits_by_rank_ADDRESS_2p 0x7E89u    /* 02FE89: bank 17 */
+#define clown_on_ball_pause_waits_by_rank_ADDRESS VERSIONED(clown_on_ball_pause_waits_by_rank_ADDRESS_4p, clown_on_ball_pause_waits_by_rank_ADDRESS_2p)
 extern const void *clown_on_ball_pause_waits_by_rank_data;
 #define clown_on_ball_pause_waits_by_rank ((const uint8_t *)clown_on_ball_pause_waits_by_rank_data)
-#define orbit_cosines_ADDRESS 0x7E8Fu    /* 02FE8F: bank 17 */
+#define orbit_cosines_ADDRESS_4p 0x7E8Fu    /* 02FE8F: bank 17 */
+#define orbit_cosines_ADDRESS_2p 0x7E91u    /* 02FE91: bank 17 */
+#define orbit_cosines_ADDRESS VERSIONED(orbit_cosines_ADDRESS_4p, orbit_cosines_ADDRESS_2p)
 extern const void *orbit_cosines_data;
 #define orbit_cosines ((const uint8_t *)orbit_cosines_data)
-#define caged_gorilla_idle_animations_ADDRESS 0x7F3Bu    /* 02FF3B: bank 17 */
+#define caged_gorilla_idle_animations_ADDRESS_4p 0x7F3Bu    /* 02FF3B: bank 17 */
+#define caged_gorilla_idle_animations_ADDRESS_2p 0x7F3Du    /* 02FF3D: bank 17 */
+#define caged_gorilla_idle_animations_ADDRESS VERSIONED(caged_gorilla_idle_animations_ADDRESS_4p, caged_gorilla_idle_animations_ADDRESS_2p)
 extern const void *caged_gorilla_idle_animations_data;
 #define caged_gorilla_idle_animations ((const uint8_t *)caged_gorilla_idle_animations_data)
-#define random_figure_poses_ADDRESS 0x7FB9u    /* 02FFB9: bank 17 */
+#define random_figure_poses_ADDRESS_4p 0x7FB9u    /* 02FFB9: bank 17 */
+#define random_figure_poses_ADDRESS_2p 0x7FBBu    /* 02FFBB: bank 17 */
+#define random_figure_poses_ADDRESS VERSIONED(random_figure_poses_ADDRESS_4p, random_figure_poses_ADDRESS_2p)
 extern const void *random_figure_poses_data;
 #define random_figure_poses ((const uint8_t *)random_figure_poses_data)
 #define kind_97_hold_animations_ADDRESS 0x7B0Au    /* 031B0A: bank 18 */
@@ -2203,10 +2321,14 @@ extern const void *burns_robot_walk_speeds_form_4_data;
 #define zoom_steps_ADDRESS 0x7DE7u    /* 03BDE7: bank 1D */
 extern const void *zoom_steps_data;
 #define zoom_steps ((const uint16_t *)zoom_steps_data)
-#define scripted_object_scripts_ADDRESS 0x78B5u    /* 03D8B5: bank 1E */
+#define scripted_object_scripts_ADDRESS_4p 0x78B5u    /* 03D8B5: bank 1E */
+#define scripted_object_scripts_ADDRESS_2p 0x78BBu    /* 03D8BB: bank 1E */
+#define scripted_object_scripts_ADDRESS VERSIONED(scripted_object_scripts_ADDRESS_4p, scripted_object_scripts_ADDRESS_2p)
 extern const void *scripted_object_scripts_data;
 #define scripted_object_scripts ((const uint16_t *)scripted_object_scripts_data)
-#define scripted_object_script_bytes_ADDRESS 0x78C9u    /* 03D8C9: bank 1E */
+#define scripted_object_script_bytes_ADDRESS_4p 0x78C9u    /* 03D8C9: bank 1E */
+#define scripted_object_script_bytes_ADDRESS_2p 0x78CFu    /* 03D8CF: bank 1E */
+#define scripted_object_script_bytes_ADDRESS VERSIONED(scripted_object_script_bytes_ADDRESS_4p, scripted_object_script_bytes_ADDRESS_2p)
 extern const void *scripted_object_script_bytes_data;
 #define scripted_object_script_bytes ((const uint8_t *)scripted_object_script_bytes_data)
 #define football_player_attack_delays_by_players_ADDRESS 0x7DA6u    /* 03DDA6: bank 1E */
@@ -2254,76 +2376,122 @@ extern const void *profile_texts_data;
 #define gauge_player_records_ADDRESS 0x7294u    /* 041294: bank 20 */
 extern const void *gauge_player_records_data;
 #define gauge_player_records ((const uint16_t *)gauge_player_records_data)
-#define gauge_pictures_ADDRESS 0x7316u    /* 041316: bank 20 */
+#define gauge_pictures_ADDRESS_4p 0x7316u    /* 041316: bank 20 */
+#define gauge_pictures_ADDRESS_2p 0x7318u    /* 041318: bank 20 */
+#define gauge_pictures_ADDRESS VERSIONED(gauge_pictures_ADDRESS_4p, gauge_pictures_ADDRESS_2p)
 extern const void *gauge_pictures_data;
 #define gauge_pictures ((const uint16_t *)gauge_pictures_data)
-#define continue_digit_pictures_ADDRESS 0x73F1u    /* 0413F1: bank 20 */
+#define continue_digit_pictures_ADDRESS_4p 0x73F1u    /* 0413F1: bank 20 */
+#define continue_digit_pictures_ADDRESS_2p 0x7525u    /* 041525: bank 20 */
+#define continue_digit_pictures_ADDRESS VERSIONED(continue_digit_pictures_ADDRESS_4p, continue_digit_pictures_ADDRESS_2p)
 extern const void *continue_digit_pictures_data;
 #define continue_digit_pictures ((const uint16_t *)continue_digit_pictures_data)
-#define rank_base_ADDRESS 0x7782u    /* 041782: bank 20 */
+#define rank_base_ADDRESS_4p 0x7782u    /* 041782: bank 20 */
+#define rank_base_ADDRESS_2p 0x78E1u    /* 0418E1: bank 20 */
+#define rank_base_ADDRESS VERSIONED(rank_base_ADDRESS_4p, rank_base_ADDRESS_2p)
 extern const void *rank_base_data;
 #define rank_base ((const uint8_t *)rank_base_data)
-#define rank_by_players_ADDRESS 0x7786u    /* 041786: bank 20 */
+#define rank_by_players_ADDRESS_4p 0x7786u    /* 041786: bank 20 */
+#define rank_by_players_ADDRESS_2p 0x78E5u    /* 0418E5: bank 20 */
+#define rank_by_players_ADDRESS VERSIONED(rank_by_players_ADDRESS_4p, rank_by_players_ADDRESS_2p)
 extern const void *rank_by_players_data;
 #define rank_by_players ((const uint8_t *)rank_by_players_data)
-#define rank_by_scene_ADDRESS 0x778Au    /* 04178A: bank 20 */
+#define rank_by_scene_ADDRESS_4p 0x778Au    /* 04178A: bank 20 */
+#define rank_by_scene_ADDRESS_2p 0x78E9u    /* 0418E9: bank 20 */
+#define rank_by_scene_ADDRESS VERSIONED(rank_by_scene_ADDRESS_4p, rank_by_scene_ADDRESS_2p)
 extern const void *rank_by_scene_data;
 #define rank_by_scene ((const uint8_t *)rank_by_scene_data)
-#define rank_step_times_ADDRESS 0x7796u    /* 041796: bank 20 */
+#define rank_step_times_ADDRESS_4p 0x7796u    /* 041796: bank 20 */
+#define rank_step_times_ADDRESS_2p 0x78F5u    /* 0418F5: bank 20 */
+#define rank_step_times_ADDRESS VERSIONED(rank_step_times_ADDRESS_4p, rank_step_times_ADDRESS_2p)
 extern const void *rank_step_times_data;
 #define rank_step_times ((const uint16_t *)rank_step_times_data)
-#define rank_frame_limits_ADDRESS 0x77ACu    /* 0417AC: bank 20 */
+#define rank_frame_limits_ADDRESS_4p 0x77ACu    /* 0417AC: bank 20 */
+#define rank_frame_limits_ADDRESS_2p 0x790Bu    /* 04190B: bank 20 */
+#define rank_frame_limits_ADDRESS VERSIONED(rank_frame_limits_ADDRESS_4p, rank_frame_limits_ADDRESS_2p)
 extern const void *rank_frame_limits_data;
 #define rank_frame_limits ((const uint16_t *)rank_frame_limits_data)
 #define palette_effects_ADDRESS 0x6000u    /* 05C000: bank 2E */
 extern const void *palette_effects_data;
 #define palette_effects ((const uint16_t *)palette_effects_data)
-#define test_menu_cursor_steps_ADDRESS 0x6502u    /* 05E502: bank 2F */
+#define test_menu_cursor_steps_ADDRESS_4p 0x6502u    /* 05E502: bank 2F */
+#define test_menu_cursor_steps_ADDRESS_2p 0x6526u    /* 05E526: bank 2F */
+#define test_menu_cursor_steps_ADDRESS VERSIONED(test_menu_cursor_steps_ADDRESS_4p, test_menu_cursor_steps_ADDRESS_2p)
 extern const void *test_menu_cursor_steps_data;
 #define test_menu_cursor_steps ((const int8_t *)test_menu_cursor_steps_data)
-#define sound_test_effects_ADDRESS 0x6739u    /* 05E739: bank 2F */
+#define sound_test_effects_ADDRESS_4p 0x6739u    /* 05E739: bank 2F */
+#define sound_test_effects_ADDRESS_2p 0x675Du    /* 05E75D: bank 2F */
+#define sound_test_effects_ADDRESS VERSIONED(sound_test_effects_ADDRESS_4p, sound_test_effects_ADDRESS_2p)
 extern const void *sound_test_effects_data;
 #define sound_test_effects ((const uint16_t *)sound_test_effects_data)
-#define sound_test_music_ADDRESS 0x688Fu    /* 05E88F: bank 2F */
+#define sound_test_music_ADDRESS_4p 0x688Fu    /* 05E88F: bank 2F */
+#define sound_test_music_ADDRESS_2p 0x68B3u    /* 05E8B3: bank 2F */
+#define sound_test_music_ADDRESS VERSIONED(sound_test_music_ADDRESS_4p, sound_test_music_ADDRESS_2p)
 extern const void *sound_test_music_data;
 #define sound_test_music ((const uint16_t *)sound_test_music_data)
-#define test_mode_hex_digit_tiles_ADDRESS 0x75AEu    /* 05F5AE: bank 2F */
+#define test_mode_hex_digit_tiles_ADDRESS_4p 0x75AEu    /* 05F5AE: bank 2F */
+#define test_mode_hex_digit_tiles_ADDRESS_2p 0x75B2u    /* 05F5B2: bank 2F */
+#define test_mode_hex_digit_tiles_ADDRESS VERSIONED(test_mode_hex_digit_tiles_ADDRESS_4p, test_mode_hex_digit_tiles_ADDRESS_2p)
 extern const void *test_mode_hex_digit_tiles_data;
 #define test_mode_hex_digit_tiles ((const uint8_t *)test_mode_hex_digit_tiles_data)
-#define test_mode_texts_ADDRESS 0x75BEu    /* 05F5BE: bank 2F */
+#define test_mode_texts_ADDRESS_4p 0x75BEu    /* 05F5BE: bank 2F */
+#define test_mode_texts_ADDRESS_2p 0x75C2u    /* 05F5C2: bank 2F */
+#define test_mode_texts_ADDRESS VERSIONED(test_mode_texts_ADDRESS_4p, test_mode_texts_ADDRESS_2p)
 extern const void *test_mode_texts_data;
 #define test_mode_texts ((const uint16_t *)test_mode_texts_data)
-#define test_mode_words_ADDRESS 0x78F7u    /* 05F8F7: bank 2F */
+#define test_mode_words_ADDRESS_4p 0x78F7u    /* 05F8F7: bank 2F */
+#define test_mode_words_ADDRESS_2p 0x795Eu    /* 05F95E: bank 2F */
+#define test_mode_words_ADDRESS VERSIONED(test_mode_words_ADDRESS_4p, test_mode_words_ADDRESS_2p)
 extern const void *test_mode_words_data;
 #define test_mode_words ((const uint16_t *)test_mode_words_data)
-#define coin_setting_coin_digits_ADDRESS 0x7A5Cu    /* 05FA5C: bank 2F */
+#define coin_setting_coin_digits_ADDRESS_4p 0x7A5Cu    /* 05FA5C: bank 2F */
+#define coin_setting_coin_digits_ADDRESS_2p 0x7AC8u    /* 05FAC8: bank 2F */
+#define coin_setting_coin_digits_ADDRESS VERSIONED(coin_setting_coin_digits_ADDRESS_4p, coin_setting_coin_digits_ADDRESS_2p)
 extern const void *coin_setting_coin_digits_data;
 #define coin_setting_coin_digits ((const uint8_t *)coin_setting_coin_digits_data)
-#define coin_setting_credit_digits_ADDRESS 0x7A6Eu    /* 05FA6E: bank 2F */
+#define coin_setting_credit_digits_ADDRESS_4p 0x7A6Eu    /* 05FA6E: bank 2F */
+#define coin_setting_credit_digits_ADDRESS_2p 0x7ADAu    /* 05FADA: bank 2F */
+#define coin_setting_credit_digits_ADDRESS VERSIONED(coin_setting_credit_digits_ADDRESS_4p, coin_setting_credit_digits_ADDRESS_2p)
 extern const void *coin_setting_credit_digits_data;
 #define coin_setting_credit_digits ((const uint8_t *)coin_setting_credit_digits_data)
-#define eeprom_address_signals_ADDRESS 0x7CA7u    /* 05FCA7: bank 2F */
+#define eeprom_address_signals_ADDRESS_4p 0x7CA7u    /* 05FCA7: bank 2F */
+#define eeprom_address_signals_ADDRESS_2p 0x7D24u    /* 05FD24: bank 2F */
+#define eeprom_address_signals_ADDRESS VERSIONED(eeprom_address_signals_ADDRESS_4p, eeprom_address_signals_ADDRESS_2p)
 extern const void *eeprom_address_signals_data;
 #define eeprom_address_signals ((const uint8_t *)eeprom_address_signals_data)
-#define eeprom_data_signals_ADDRESS 0x7CB6u    /* 05FCB6: bank 2F */
+#define eeprom_data_signals_ADDRESS_4p 0x7CB6u    /* 05FCB6: bank 2F */
+#define eeprom_data_signals_ADDRESS_2p 0x7D33u    /* 05FD33: bank 2F */
+#define eeprom_data_signals_ADDRESS VERSIONED(eeprom_data_signals_ADDRESS_4p, eeprom_data_signals_ADDRESS_2p)
 extern const void *eeprom_data_signals_data;
 #define eeprom_data_signals ((const uint8_t *)eeprom_data_signals_data)
-#define eeprom_wait_signal_ADDRESS 0x7CCBu    /* 05FCCB: bank 2F */
+#define eeprom_wait_signal_ADDRESS_4p 0x7CCBu    /* 05FCCB: bank 2F */
+#define eeprom_wait_signal_ADDRESS_2p 0x7D48u    /* 05FD48: bank 2F */
+#define eeprom_wait_signal_ADDRESS VERSIONED(eeprom_wait_signal_ADDRESS_4p, eeprom_wait_signal_ADDRESS_2p)
 extern const void *eeprom_wait_signal_data;
 #define eeprom_wait_signal ((const uint8_t *)eeprom_wait_signal_data)
-#define graphics_rom_sums_ADDRESS 0x7D5Cu    /* 05FD5C: bank 2F */
+#define graphics_rom_sums_ADDRESS_4p 0x7D5Cu    /* 05FD5C: bank 2F */
+#define graphics_rom_sums_ADDRESS_2p 0x7DD9u    /* 05FDD9: bank 2F */
+#define graphics_rom_sums_ADDRESS VERSIONED(graphics_rom_sums_ADDRESS_4p, graphics_rom_sums_ADDRESS_2p)
 extern const void *graphics_rom_sums_data;
 #define graphics_rom_sums ((const uint16_t *)graphics_rom_sums_data)
-#define graphics_rom_result_places_ADDRESS 0x7D68u    /* 05FD68: bank 2F */
+#define graphics_rom_result_places_ADDRESS_4p 0x7D68u    /* 05FD68: bank 2F */
+#define graphics_rom_result_places_ADDRESS_2p 0x7DE5u    /* 05FDE5: bank 2F */
+#define graphics_rom_result_places_ADDRESS VERSIONED(graphics_rom_result_places_ADDRESS_4p, graphics_rom_result_places_ADDRESS_2p)
 extern const void *graphics_rom_result_places_data;
 #define graphics_rom_result_places ((const uint16_t *)graphics_rom_result_places_data)
-#define sprite_rom_read_banks_ADDRESS 0x7D74u    /* 05FD74: bank 2F */
+#define sprite_rom_read_banks_ADDRESS_4p 0x7D74u    /* 05FD74: bank 2F */
+#define sprite_rom_read_banks_ADDRESS_2p 0x7DF1u    /* 05FDF1: bank 2F */
+#define sprite_rom_read_banks_ADDRESS VERSIONED(sprite_rom_read_banks_ADDRESS_4p, sprite_rom_read_banks_ADDRESS_2p)
 extern const void *sprite_rom_read_banks_data;
 #define sprite_rom_read_banks ((const uint8_t *)sprite_rom_read_banks_data)
-#define test_player_records_ADDRESS 0x7D88u    /* 05FD88: bank 2F */
+#define test_player_records_ADDRESS_4p 0x7D88u    /* 05FD88: bank 2F */
+#define test_player_records_ADDRESS_2p 0x7E0Bu    /* 05FE0B: bank 2F */
+#define test_player_records_ADDRESS VERSIONED(test_player_records_ADDRESS_4p, test_player_records_ADDRESS_2p)
 extern const void *test_player_records_data;
 #define test_player_records ((const uint16_t *)test_player_records_data)
-#define palette_request_handlers_ADDRESS 0xBADAu    /* 07BADA: the fixed program */
+#define palette_request_handlers_ADDRESS_4p 0xBADAu    /* 07BADA: the fixed program */
+#define palette_request_handlers_ADDRESS_2p 0xB742u    /* 07B742: the fixed program */
+#define palette_request_handlers_ADDRESS VERSIONED(palette_request_handlers_ADDRESS_4p, palette_request_handlers_ADDRESS_2p)
 extern const void *palette_request_handlers_data;
 #define palette_request_handlers ((const uint16_t *)palette_request_handlers_data)
 #define rom_07E000_ADDRESS 0xE000u    /* 07E000: the fixed program */
@@ -2341,142 +2509,234 @@ extern const void *rom_07E040_data;
 #define rom_07E041_ADDRESS 0xE041u    /* 07E041: the fixed program */
 extern const void *rom_07E041_data;
 #define rom_07E041 ((const uint8_t *)rom_07E041_data)
-#define coinages_ADDRESS 0xE3EBu    /* 07E3EB: the fixed program */
+#define coinages_ADDRESS_4p 0xE3EBu    /* 07E3EB: the fixed program */
+#define coinages_ADDRESS_2p 0xE41Bu    /* 07E41B: the fixed program */
+#define coinages_ADDRESS VERSIONED(coinages_ADDRESS_4p, coinages_ADDRESS_2p)
 extern const void *coinages_data;
 #define coinages ((const uint8_t *)coinages_data)
-#define rom_13c_sum_ADDRESS 0xE423u    /* 07E423: the fixed program */
+#define rom_13c_sum_ADDRESS_4p 0xE423u    /* 07E423: the fixed program */
+#define rom_13c_sum_ADDRESS_2p 0xE453u    /* 07E453: the fixed program */
+#define rom_13c_sum_ADDRESS VERSIONED(rom_13c_sum_ADDRESS_4p, rom_13c_sum_ADDRESS_2p)
 extern const void *rom_13c_sum_data;
 #define rom_13c_sum ((const uint16_t *)rom_13c_sum_data)
-#define rom_15c_sum_ADDRESS 0xE425u    /* 07E425: the fixed program */
+#define rom_15c_sum_ADDRESS_4p 0xE425u    /* 07E425: the fixed program */
+#define rom_15c_sum_ADDRESS_2p 0xE455u    /* 07E455: the fixed program */
+#define rom_15c_sum_ADDRESS VERSIONED(rom_15c_sum_ADDRESS_4p, rom_15c_sum_ADDRESS_2p)
 extern const void *rom_15c_sum_data;
 #define rom_15c_sum ((const uint16_t *)rom_15c_sum_data)
-#define rom_16c_sum_ADDRESS 0xE427u    /* 07E427: the fixed program */
+#define rom_16c_sum_ADDRESS_4p 0xE427u    /* 07E427: the fixed program */
+#define rom_16c_sum_ADDRESS_2p 0xE457u    /* 07E457: the fixed program */
+#define rom_16c_sum_ADDRESS VERSIONED(rom_16c_sum_ADDRESS_4p, rom_16c_sum_ADDRESS_2p)
 extern const void *rom_16c_sum_data;
 #define rom_16c_sum ((const uint16_t *)rom_16c_sum_data)
-#define rom_17c_sum_ADDRESS 0xE429u    /* 07E429: the fixed program */
+#define rom_17c_sum_ADDRESS_4p 0xE429u    /* 07E429: the fixed program */
+#define rom_17c_sum_ADDRESS_2p 0xE459u    /* 07E459: the fixed program */
+#define rom_17c_sum_ADDRESS VERSIONED(rom_17c_sum_ADDRESS_4p, rom_17c_sum_ADDRESS_2p)
 extern const void *rom_17c_sum_data;
 #define rom_17c_sum ((const uint16_t *)rom_17c_sum_data)
-#define hex_digit_tiles_ADDRESS 0xE435u    /* 07E435: the fixed program */
+#define hex_digit_tiles_ADDRESS_4p 0xE435u    /* 07E435: the fixed program */
+#define hex_digit_tiles_ADDRESS_2p 0xE46Du    /* 07E46D: the fixed program */
+#define hex_digit_tiles_ADDRESS VERSIONED(hex_digit_tiles_ADDRESS_4p, hex_digit_tiles_ADDRESS_2p)
 extern const void *hex_digit_tiles_data;
 #define hex_digit_tiles ((const uint8_t *)hex_digit_tiles_data)
-#define player_presses_ADDRESS 0xE449u    /* 07E449: the fixed program */
+#define player_presses_ADDRESS_4p 0xE449u    /* 07E449: the fixed program */
+#define player_presses_ADDRESS_2p 0xE481u    /* 07E481: the fixed program */
+#define player_presses_ADDRESS VERSIONED(player_presses_ADDRESS_4p, player_presses_ADDRESS_2p)
 extern const void *player_presses_data;
 #define player_presses ((const uint16_t *)player_presses_data)
-#define hurt_effect_rows_ADDRESS 0xE526u    /* 07E526: the fixed program */
+#define hurt_effect_rows_ADDRESS_4p 0xE526u    /* 07E526: the fixed program */
+#define hurt_effect_rows_ADDRESS_2p 0xE55Eu    /* 07E55E: the fixed program */
+#define hurt_effect_rows_ADDRESS VERSIONED(hurt_effect_rows_ADDRESS_4p, hurt_effect_rows_ADDRESS_2p)
 extern const void *hurt_effect_rows_data;
 #define hurt_effect_rows ((const uint16_t *)hurt_effect_rows_data)
-#define step_sprite_priorities_ADDRESS 0xE574u    /* 07E574: the fixed program */
+#define step_sprite_priorities_ADDRESS_4p 0xE574u    /* 07E574: the fixed program */
+#define step_sprite_priorities_ADDRESS_2p 0xE5ACu    /* 07E5AC: the fixed program */
+#define step_sprite_priorities_ADDRESS VERSIONED(step_sprite_priorities_ADDRESS_4p, step_sprite_priorities_ADDRESS_2p)
 extern const void *step_sprite_priorities_data;
 #define step_sprite_priorities ((const uint8_t *)step_sprite_priorities_data)
-#define demos_ADDRESS 0xE6A1u    /* 07E6A1: the fixed program */
+#define demos_ADDRESS_4p 0xE6A1u    /* 07E6A1: the fixed program */
+#define demos_ADDRESS_2p 0xE6D9u    /* 07E6D9: the fixed program */
+#define demos_ADDRESS VERSIONED(demos_ADDRESS_4p, demos_ADDRESS_2p)
 extern const void *demos_data;
 #define demos ((const uint16_t *)demos_data)
-#define player_records_ADDRESS 0xE819u    /* 07E819: the fixed program */
+#define player_records_ADDRESS_4p 0xE819u    /* 07E819: the fixed program */
+#define player_records_ADDRESS_2p 0xE84Bu    /* 07E84B: the fixed program */
+#define player_records_ADDRESS VERSIONED(player_records_ADDRESS_4p, player_records_ADDRESS_2p)
 extern const void *player_records_data;
 #define player_records ((const uint16_t *)player_records_data)
-#define step_scenes_ADDRESS 0xE88Du    /* 07E88D: the fixed program */
+#define step_scenes_ADDRESS_4p 0xE88Du    /* 07E88D: the fixed program */
+#define step_scenes_ADDRESS_2p 0xE8D7u    /* 07E8D7: the fixed program */
+#define step_scenes_ADDRESS VERSIONED(step_scenes_ADDRESS_4p, step_scenes_ADDRESS_2p)
 extern const void *step_scenes_data;
 #define step_scenes ((const uint8_t *)step_scenes_data)
-#define palette_sets_ADDRESS 0xE9CBu    /* 07E9CB: the fixed program */
+#define palette_sets_ADDRESS_4p 0xE9CBu    /* 07E9CB: the fixed program */
+#define palette_sets_ADDRESS_2p 0xEA15u    /* 07EA15: the fixed program */
+#define palette_sets_ADDRESS VERSIONED(palette_sets_ADDRESS_4p, palette_sets_ADDRESS_2p)
 extern const void *palette_sets_data;
 #define palette_sets ((const uint16_t *)palette_sets_data)
-#define palette_sets_high_ADDRESS 0xEAEBu    /* 07EAEB: the fixed program */
+#define palette_sets_high_ADDRESS_4p 0xEAEBu    /* 07EAEB: the fixed program */
+#define palette_sets_high_ADDRESS_2p 0xEB35u    /* 07EB35: the fixed program */
+#define palette_sets_high_ADDRESS VERSIONED(palette_sets_high_ADDRESS_4p, palette_sets_high_ADDRESS_2p)
 extern const void *palette_sets_high_data;
 #define palette_sets_high ((const uint16_t *)palette_sets_high_data)
-#define layer_maps_ADDRESS 0xEC9Du    /* 07EC9D: the fixed program */
+#define layer_maps_ADDRESS_4p 0xEC9Du    /* 07EC9D: the fixed program */
+#define layer_maps_ADDRESS_2p 0xECE7u    /* 07ECE7: the fixed program */
+#define layer_maps_ADDRESS VERSIONED(layer_maps_ADDRESS_4p, layer_maps_ADDRESS_2p)
 extern const void *layer_maps_data;
 #define layer_maps ((const uint16_t *)layer_maps_data)
-#define block_scenes_a_ADDRESS 0xECC9u    /* 07ECC9: the fixed program */
+#define block_scenes_a_ADDRESS_4p 0xECC9u    /* 07ECC9: the fixed program */
+#define block_scenes_a_ADDRESS_2p 0xED13u    /* 07ED13: the fixed program */
+#define block_scenes_a_ADDRESS VERSIONED(block_scenes_a_ADDRESS_4p, block_scenes_a_ADDRESS_2p)
 extern const void *block_scenes_a_data;
 #define block_scenes_a ((const uint16_t *)block_scenes_a_data)
-#define block_scenes_b_ADDRESS 0xECE9u    /* 07ECE9: the fixed program */
+#define block_scenes_b_ADDRESS_4p 0xECE9u    /* 07ECE9: the fixed program */
+#define block_scenes_b_ADDRESS_2p 0xED33u    /* 07ED33: the fixed program */
+#define block_scenes_b_ADDRESS VERSIONED(block_scenes_b_ADDRESS_4p, block_scenes_b_ADDRESS_2p)
 extern const void *block_scenes_b_data;
 #define block_scenes_b ((const uint16_t *)block_scenes_b_data)
-#define map_scenes_a_ADDRESS 0xECF9u    /* 07ECF9: the fixed program */
+#define map_scenes_a_ADDRESS_4p 0xECF9u    /* 07ECF9: the fixed program */
+#define map_scenes_a_ADDRESS_2p 0xED43u    /* 07ED43: the fixed program */
+#define map_scenes_a_ADDRESS VERSIONED(map_scenes_a_ADDRESS_4p, map_scenes_a_ADDRESS_2p)
 extern const void *map_scenes_a_data;
 #define map_scenes_a ((const uint16_t *)map_scenes_a_data)
-#define map_scenes_b_ADDRESS 0xED19u    /* 07ED19: the fixed program */
+#define map_scenes_b_ADDRESS_4p 0xED19u    /* 07ED19: the fixed program */
+#define map_scenes_b_ADDRESS_2p 0xED63u    /* 07ED63: the fixed program */
+#define map_scenes_b_ADDRESS VERSIONED(map_scenes_b_ADDRESS_4p, map_scenes_b_ADDRESS_2p)
 extern const void *map_scenes_b_data;
 #define map_scenes_b ((const uint16_t *)map_scenes_b_data)
-#define block_scenes_a_high_ADDRESS 0xED29u    /* 07ED29: the fixed program */
+#define block_scenes_a_high_ADDRESS_4p 0xED29u    /* 07ED29: the fixed program */
+#define block_scenes_a_high_ADDRESS_2p 0xED73u    /* 07ED73: the fixed program */
+#define block_scenes_a_high_ADDRESS VERSIONED(block_scenes_a_high_ADDRESS_4p, block_scenes_a_high_ADDRESS_2p)
 extern const void *block_scenes_a_high_data;
 #define block_scenes_a_high ((const uint16_t *)block_scenes_a_high_data)
-#define block_scenes_b_high_ADDRESS 0xEDBBu    /* 07EDBB: the fixed program */
+#define block_scenes_b_high_ADDRESS_4p 0xEDBBu    /* 07EDBB: the fixed program */
+#define block_scenes_b_high_ADDRESS_2p 0xEE05u    /* 07EE05: the fixed program */
+#define block_scenes_b_high_ADDRESS VERSIONED(block_scenes_b_high_ADDRESS_4p, block_scenes_b_high_ADDRESS_2p)
 extern const void *block_scenes_b_high_data;
 #define block_scenes_b_high ((const uint16_t *)block_scenes_b_high_data)
-#define map_scenes_a_high_ADDRESS 0xEE41u    /* 07EE41: the fixed program */
+#define map_scenes_a_high_ADDRESS_4p 0xEE41u    /* 07EE41: the fixed program */
+#define map_scenes_a_high_ADDRESS_2p 0xEE8Bu    /* 07EE8B: the fixed program */
+#define map_scenes_a_high_ADDRESS VERSIONED(map_scenes_a_high_ADDRESS_4p, map_scenes_a_high_ADDRESS_2p)
 extern const void *map_scenes_a_high_data;
 #define map_scenes_a_high ((const uint16_t *)map_scenes_a_high_data)
-#define map_scenes_b_high_ADDRESS 0xEED3u    /* 07EED3: the fixed program */
+#define map_scenes_b_high_ADDRESS_4p 0xEED3u    /* 07EED3: the fixed program */
+#define map_scenes_b_high_ADDRESS_2p 0xEF1Du    /* 07EF1D: the fixed program */
+#define map_scenes_b_high_ADDRESS VERSIONED(map_scenes_b_high_ADDRESS_4p, map_scenes_b_high_ADDRESS_2p)
 extern const void *map_scenes_b_high_data;
 #define map_scenes_b_high ((const uint16_t *)map_scenes_b_high_data)
-#define layer_modes_ADDRESS 0xEF55u    /* 07EF55: the fixed program */
+#define layer_modes_ADDRESS_4p 0xEF55u    /* 07EF55: the fixed program */
+#define layer_modes_ADDRESS_2p 0xEF9Fu    /* 07EF9F: the fixed program */
+#define layer_modes_ADDRESS VERSIONED(layer_modes_ADDRESS_4p, layer_modes_ADDRESS_2p)
 extern const void *layer_modes_data;
 #define layer_modes ((const uint16_t *)layer_modes_data)
-#define layer_modes_high_ADDRESS 0xEF63u    /* 07EF63: the fixed program */
+#define layer_modes_high_ADDRESS_4p 0xEF63u    /* 07EF63: the fixed program */
+#define layer_modes_high_ADDRESS_2p 0xEFADu    /* 07EFAD: the fixed program */
+#define layer_modes_high_ADDRESS VERSIONED(layer_modes_high_ADDRESS_4p, layer_modes_high_ADDRESS_2p)
 extern const void *layer_modes_high_data;
 #define layer_modes_high ((const uint16_t *)layer_modes_high_data)
-#define tile_pictures_ADDRESS 0xEFB5u    /* 07EFB5: the fixed program */
+#define tile_pictures_ADDRESS_4p 0xEFB5u    /* 07EFB5: the fixed program */
+#define tile_pictures_ADDRESS_2p 0xEFFFu    /* 07EFFF: the fixed program */
+#define tile_pictures_ADDRESS VERSIONED(tile_pictures_ADDRESS_4p, tile_pictures_ADDRESS_2p)
 extern const void *tile_pictures_data;
 #define tile_pictures ((const uint16_t *)tile_pictures_data)
-#define spawn_list_places_ADDRESS 0xEFBCu    /* 07EFBC: the fixed program */
+#define spawn_list_places_ADDRESS_4p 0xEFBCu    /* 07EFBC: the fixed program */
+#define spawn_list_places_ADDRESS_2p 0xF006u    /* 07F006: the fixed program */
+#define spawn_list_places_ADDRESS VERSIONED(spawn_list_places_ADDRESS_4p, spawn_list_places_ADDRESS_2p)
 extern const void *spawn_list_places_data;
 #define spawn_list_places ((const uint16_t *)spawn_list_places_data)
-#define enemy_speeds_by_rank_ADDRESS 0xEFD4u    /* 07EFD4: the fixed program */
+#define enemy_speeds_by_rank_ADDRESS_4p 0xEFD4u    /* 07EFD4: the fixed program */
+#define enemy_speeds_by_rank_ADDRESS_2p 0xF01Eu    /* 07F01E: the fixed program */
+#define enemy_speeds_by_rank_ADDRESS VERSIONED(enemy_speeds_by_rank_ADDRESS_4p, enemy_speeds_by_rank_ADDRESS_2p)
 extern const void *enemy_speeds_by_rank_data;
 #define enemy_speeds_by_rank ((const uint8_t *)enemy_speeds_by_rank_data)
-#define object_list_sizes_ADDRESS 0xEFF4u    /* 07EFF4: the fixed program */
+#define object_list_sizes_ADDRESS_4p 0xEFF4u    /* 07EFF4: the fixed program */
+#define object_list_sizes_ADDRESS_2p 0xF03Eu    /* 07F03E: the fixed program */
+#define object_list_sizes_ADDRESS VERSIONED(object_list_sizes_ADDRESS_4p, object_list_sizes_ADDRESS_2p)
 extern const void *object_list_sizes_data;
 #define object_list_sizes ((const uint8_t *)object_list_sizes_data)
-#define object_lists_ADDRESS 0xEFF8u    /* 07EFF8: the fixed program */
+#define object_lists_ADDRESS_4p 0xEFF8u    /* 07EFF8: the fixed program */
+#define object_lists_ADDRESS_2p 0xF042u    /* 07F042: the fixed program */
+#define object_lists_ADDRESS VERSIONED(object_lists_ADDRESS_4p, object_lists_ADDRESS_2p)
 extern const void *object_lists_data;
 #define object_lists ((const uint16_t *)object_lists_data)
-#define enemy_limits_by_difficulty_ADDRESS 0xF000u    /* 07F000: the fixed program */
+#define enemy_limits_by_difficulty_ADDRESS_4p 0xF000u    /* 07F000: the fixed program */
+#define enemy_limits_by_difficulty_ADDRESS_2p 0xF04Au    /* 07F04A: the fixed program */
+#define enemy_limits_by_difficulty_ADDRESS VERSIONED(enemy_limits_by_difficulty_ADDRESS_4p, enemy_limits_by_difficulty_ADDRESS_2p)
 extern const void *enemy_limits_by_difficulty_data;
 #define enemy_limits_by_difficulty ((const uint8_t *)enemy_limits_by_difficulty_data)
-#define extra_enemies_by_scene_ADDRESS 0xF008u    /* 07F008: the fixed program */
+#define extra_enemies_by_scene_ADDRESS_4p 0xF008u    /* 07F008: the fixed program */
+#define extra_enemies_by_scene_ADDRESS_2p 0xF052u    /* 07F052: the fixed program */
+#define extra_enemies_by_scene_ADDRESS VERSIONED(extra_enemies_by_scene_ADDRESS_4p, extra_enemies_by_scene_ADDRESS_2p)
 extern const void *extra_enemies_by_scene_data;
 #define extra_enemies_by_scene ((const uint8_t *)extra_enemies_by_scene_data)
-#define cemetery_enemy_limits_by_players_ADDRESS 0xF014u    /* 07F014: the fixed program */
+#define cemetery_enemy_limits_by_players_ADDRESS_4p 0xF014u    /* 07F014: the fixed program */
+#define cemetery_enemy_limits_by_players_ADDRESS_2p 0xF05Eu    /* 07F05E: the fixed program */
+#define cemetery_enemy_limits_by_players_ADDRESS VERSIONED(cemetery_enemy_limits_by_players_ADDRESS_4p, cemetery_enemy_limits_by_players_ADDRESS_2p)
 extern const void *cemetery_enemy_limits_by_players_data;
 #define cemetery_enemy_limits_by_players ((const uint8_t *)cemetery_enemy_limits_by_players_data)
-#define attackers_per_player_ADDRESS 0xF031u    /* 07F031: the fixed program */
+#define attackers_per_player_ADDRESS_4p 0xF031u    /* 07F031: the fixed program */
+#define attackers_per_player_ADDRESS_2p 0xF07Bu    /* 07F07B: the fixed program */
+#define attackers_per_player_ADDRESS VERSIONED(attackers_per_player_ADDRESS_4p, attackers_per_player_ADDRESS_2p)
 extern const void *attackers_per_player_data;
 #define attackers_per_player ((const uint8_t *)attackers_per_player_data)
-#define sines_ADDRESS 0xF061u    /* 07F061: the fixed program */
+#define sines_ADDRESS_4p 0xF061u    /* 07F061: the fixed program */
+#define sines_ADDRESS_2p 0xF0ABu    /* 07F0AB: the fixed program */
+#define sines_ADDRESS VERSIONED(sines_ADDRESS_4p, sines_ADDRESS_2p)
 extern const void *sines_data;
 #define sines ((const uint8_t *)sines_data)
-#define sines_20_ADDRESS 0xF0A2u    /* 07F0A2: the fixed program */
+#define sines_20_ADDRESS_4p 0xF0A2u    /* 07F0A2: the fixed program */
+#define sines_20_ADDRESS_2p 0xF0ECu    /* 07F0EC: the fixed program */
+#define sines_20_ADDRESS VERSIONED(sines_20_ADDRESS_4p, sines_20_ADDRESS_2p)
 extern const void *sines_20_data;
 #define sines_20 ((const uint8_t *)sines_20_data)
-#define arctangents_ADDRESS 0xF0E3u    /* 07F0E3: the fixed program */
+#define arctangents_ADDRESS_4p 0xF0E3u    /* 07F0E3: the fixed program */
+#define arctangents_ADDRESS_2p 0xF12Du    /* 07F12D: the fixed program */
+#define arctangents_ADDRESS VERSIONED(arctangents_ADDRESS_4p, arctangents_ADDRESS_2p)
 extern const void *arctangents_data;
 #define arctangents ((const uint8_t *)arctangents_data)
-#define climb_speeds_ADDRESS 0xF124u    /* 07F124: the fixed program */
+#define climb_speeds_ADDRESS_4p 0xF124u    /* 07F124: the fixed program */
+#define climb_speeds_ADDRESS_2p 0xF16Eu    /* 07F16E: the fixed program */
+#define climb_speeds_ADDRESS VERSIONED(climb_speeds_ADDRESS_4p, climb_speeds_ADDRESS_2p)
 extern const void *climb_speeds_data;
 #define climb_speeds ((const uint8_t *)climb_speeds_data)
-#define hit_animations_ADDRESS 0xF2ACu    /* 07F2AC: the fixed program */
+#define hit_animations_ADDRESS_4p 0xF2ACu    /* 07F2AC: the fixed program */
+#define hit_animations_ADDRESS_2p 0xF2F6u    /* 07F2F6: the fixed program */
+#define hit_animations_ADDRESS VERSIONED(hit_animations_ADDRESS_4p, hit_animations_ADDRESS_2p)
 extern const void *hit_animations_data;
 #define hit_animations ((const uint8_t *)hit_animations_data)
-#define enemy_banks_ADDRESS 0xF387u    /* 07F387: the fixed program */
+#define enemy_banks_ADDRESS_4p 0xF387u    /* 07F387: the fixed program */
+#define enemy_banks_ADDRESS_2p 0xF3D1u    /* 07F3D1: the fixed program */
+#define enemy_banks_ADDRESS VERSIONED(enemy_banks_ADDRESS_4p, enemy_banks_ADDRESS_2p)
 extern const void *enemy_banks_data;
 #define enemy_banks ((const uint8_t *)enemy_banks_data)
-#define object_list_1_banks_ADDRESS 0xF4B0u    /* 07F4B0: the fixed program */
+#define object_list_1_banks_ADDRESS_4p 0xF4B0u    /* 07F4B0: the fixed program */
+#define object_list_1_banks_ADDRESS_2p 0xF4FAu    /* 07F4FA: the fixed program */
+#define object_list_1_banks_ADDRESS VERSIONED(object_list_1_banks_ADDRESS_4p, object_list_1_banks_ADDRESS_2p)
 extern const void *object_list_1_banks_data;
 #define object_list_1_banks ((const uint8_t *)object_list_1_banks_data)
-#define child_object_banks_ADDRESS 0xF54Cu    /* 07F54C: the fixed program */
+#define child_object_banks_ADDRESS_4p 0xF54Cu    /* 07F54C: the fixed program */
+#define child_object_banks_ADDRESS_2p 0xF596u    /* 07F596: the fixed program */
+#define child_object_banks_ADDRESS VERSIONED(child_object_banks_ADDRESS_4p, child_object_banks_ADDRESS_2p)
 extern const void *child_object_banks_data;
 #define child_object_banks ((const uint8_t *)child_object_banks_data)
-#define stage_event_banks_ADDRESS 0xF581u    /* 07F581: the fixed program */
+#define stage_event_banks_ADDRESS_4p 0xF581u    /* 07F581: the fixed program */
+#define stage_event_banks_ADDRESS_2p 0xF5CBu    /* 07F5CB: the fixed program */
+#define stage_event_banks_ADDRESS VERSIONED(stage_event_banks_ADDRESS_4p, stage_event_banks_ADDRESS_2p)
 extern const void *stage_event_banks_data;
 #define stage_event_banks ((const uint8_t *)stage_event_banks_data)
-#define action_banks_ADDRESS 0xF620u    /* 07F620: the fixed program */
+#define action_banks_ADDRESS_4p 0xF620u    /* 07F620: the fixed program */
+#define action_banks_ADDRESS_2p 0xF66Au    /* 07F66A: the fixed program */
+#define action_banks_ADDRESS VERSIONED(action_banks_ADDRESS_4p, action_banks_ADDRESS_2p)
 extern const void *action_banks_data;
 #define action_banks ((const uint8_t *)action_banks_data)
-#define unused_object_banks_ADDRESS 0xF661u    /* 07F661: the fixed program */
+#define unused_object_banks_ADDRESS_4p 0xF661u    /* 07F661: the fixed program */
+#define unused_object_banks_ADDRESS_2p 0xF6ABu    /* 07F6AB: the fixed program */
+#define unused_object_banks_ADDRESS VERSIONED(unused_object_banks_ADDRESS_4p, unused_object_banks_ADDRESS_2p)
 extern const void *unused_object_banks_data;
 #define unused_object_banks ((const uint8_t *)unused_object_banks_data)
-#define block_tile_flags_ADDRESS 0xF67Cu    /* 07F67C: the fixed program */
+#define block_tile_flags_ADDRESS_4p 0xF67Cu    /* 07F67C: the fixed program */
+#define block_tile_flags_ADDRESS_2p 0xF6C6u    /* 07F6C6: the fixed program */
+#define block_tile_flags_ADDRESS VERSIONED(block_tile_flags_ADDRESS_4p, block_tile_flags_ADDRESS_2p)
 extern const void *block_tile_flags_data;
 #define block_tile_flags ((const uint8_t *)block_tile_flags_data)
 #define rom_07FAC1_ADDRESS 0xFAC1u    /* 07FAC1: the fixed program */
@@ -2932,8 +3192,12 @@ extern const void *reset_vector_data;
 #define map_scenes_a_high_14_0_1_ADDRESS 0x7EC8u    /* 009EC8 */
 #define map_scenes_a_high_14_0_1_rest_ADDRESS 0x7F48u    /* 009F48 */
 #define map_scenes_a_high_14_0_1_fill_ADDRESS 0x7F58u    /* 009F58 */
-#define map_scenes_a_high_14_0_1_rest_2_ADDRESS 0x7FA4u    /* 009FA4 */
-#define map_scenes_a_high_14_0_1_fill_2_ADDRESS 0x7FB6u    /* 009FB6 */
+#define map_scenes_a_high_14_0_1_rest_2_ADDRESS_4p 0x7FA4u    /* 009FA4 */
+#define map_scenes_a_high_14_0_1_rest_2_ADDRESS_2p 0x7FD0u    /* 009FD0 */
+#define map_scenes_a_high_14_0_1_rest_2_ADDRESS VERSIONED(map_scenes_a_high_14_0_1_rest_2_ADDRESS_4p, map_scenes_a_high_14_0_1_rest_2_ADDRESS_2p)
+#define map_scenes_a_high_14_0_1_fill_2_ADDRESS_4p 0x7FB6u    /* 009FB6 */
+#define map_scenes_a_high_14_0_1_fill_2_ADDRESS_2p 0x7FE2u    /* 009FE2 */
+#define map_scenes_a_high_14_0_1_fill_2_ADDRESS VERSIONED(map_scenes_a_high_14_0_1_fill_2_ADDRESS_4p, map_scenes_a_high_14_0_1_fill_2_ADDRESS_2p)
 #define map_scenes_a_high_14_0_1_rest_3_ADDRESS 0x7FD0u    /* 009FD0 */
 #define map_scenes_a_high_14_0_1_fill_3_ADDRESS 0x7FE2u    /* 009FE2 */
 #define block_scenes_a_high_10_0_ADDRESS 0x6000u    /* 00A000 */
@@ -3023,7 +3287,9 @@ extern const void *reset_vector_data;
 #define block_scenes_a_high_0_0_ADDRESS 0x7C0Eu    /* 01FC0E */
 #define block_scenes_a_high_0_0_rest_ADDRESS 0x7FC8u    /* 01FFC8 */
 #define block_scenes_a_high_0_0_fill_ADDRESS 0x7FFEu    /* 01FFFE */
-#define speech_balloon_follow_fill_ADDRESS 0x7A34u    /* 021A34 */
+#define speech_balloon_follow_fill_ADDRESS_4p 0x7A34u    /* 021A34 */
+#define speech_balloon_follow_fill_ADDRESS_2p 0x7AA9u    /* 021AA9 */
+#define speech_balloon_follow_fill_ADDRESS VERSIONED(speech_balloon_follow_fill_ADDRESS_4p, speech_balloon_follow_fill_ADDRESS_2p)
 #define bonus_1_intro_states_ADDRESS 0x7B80u    /* 021B80 */
 #define bonus_1_contest_states_ADDRESS 0x7B86u    /* 021B86 */
 #define bonus_1_contest_start_steps_ADDRESS 0x7B8Cu    /* 021B8C */
@@ -3035,86 +3301,234 @@ extern const void *reset_vector_data;
 #define bonus_pan_steps_ADDRESS 0x7BB2u    /* 021BB2 */
 #define bonus_hint_blink_steps_ADDRESS 0x7BB6u    /* 021BB6 */
 #define bonus_title_steps_ADDRESS 0x7BBEu    /* 021BBE */
-#define bonus_2_intro_try_table_ADDRESS 0x7D18u    /* 021D18 */
-#define bonus_2_player_table_ADDRESS 0x7D2Cu    /* 021D2C */
-#define bonus_results_states_ADDRESS 0x7D8Du    /* 021D8D */
-#define bonus_result_text_ADDRESS 0x7DBCu    /* 021DBC */
-#define bonus_result_player_text_ADDRESS 0x7DCFu    /* 021DCF */
-#define bonus_result_absent_text_ADDRESS 0x7DE3u    /* 021DE3 */
-#define bonus_result_box_tiles_ADDRESS 0x7DF1u    /* 021DF1 */
-#define wrestler_states_ADDRESS 0x7E2Fu    /* 021E2F */
-#define wrestler_beaten_actions_ADDRESS 0x7E3Fu    /* 021E3F */
-#define wrestler_knocked_down_actions_ADDRESS 0x7E43u    /* 021E43 */
-#define wrestler_flinch_actions_ADDRESS 0x7E49u    /* 021E49 */
-#define wrestler_entrance_actions_ADDRESS 0x7E4Du    /* 021E4D */
-#define wrestler_punch_actions_ADDRESS 0x7E5Du    /* 021E5D */
-#define wrestler_guard_actions_ADDRESS 0x7E63u    /* 021E63 */
-#define wrestler_jump_actions_ADDRESS 0x7E65u    /* 021E65 */
-#define wrestler_idle_actions_ADDRESS 0x7E6Du    /* 021E6D */
-#define wrestler_take_hit_table_ADDRESS 0x7EE1u    /* 021EE1 */
-#define wrestler_take_hit_table_fill_ADDRESS 0x7EE5u    /* 021EE5 */
-#define stage_7_boss_helper_throw_end_fill_ADDRESS 0x71FFu    /* 0231FF */
+#define bonus_2_intro_try_table_ADDRESS_4p 0x7D18u    /* 021D18 */
+#define bonus_2_intro_try_table_ADDRESS_2p 0x7D00u    /* 021D00 */
+#define bonus_2_intro_try_table_ADDRESS VERSIONED(bonus_2_intro_try_table_ADDRESS_4p, bonus_2_intro_try_table_ADDRESS_2p)
+#define bonus_2_player_table_ADDRESS_4p 0x7D2Cu    /* 021D2C */
+#define bonus_2_player_table_ADDRESS_2p 0x7D14u    /* 021D14 */
+#define bonus_2_player_table_ADDRESS VERSIONED(bonus_2_player_table_ADDRESS_4p, bonus_2_player_table_ADDRESS_2p)
+#define bonus_results_states_ADDRESS_4p 0x7D8Du    /* 021D8D */
+#define bonus_results_states_ADDRESS_2p 0x7D6Du    /* 021D6D */
+#define bonus_results_states_ADDRESS VERSIONED(bonus_results_states_ADDRESS_4p, bonus_results_states_ADDRESS_2p)
+#define bonus_result_text_ADDRESS_4p 0x7DBCu    /* 021DBC */
+#define bonus_result_text_ADDRESS_2p 0x7D9Cu    /* 021D9C */
+#define bonus_result_text_ADDRESS VERSIONED(bonus_result_text_ADDRESS_4p, bonus_result_text_ADDRESS_2p)
+#define bonus_result_player_text_ADDRESS_4p 0x7DCFu    /* 021DCF */
+#define bonus_result_player_text_ADDRESS_2p 0x7DAFu    /* 021DAF */
+#define bonus_result_player_text_ADDRESS VERSIONED(bonus_result_player_text_ADDRESS_4p, bonus_result_player_text_ADDRESS_2p)
+#define bonus_result_absent_text_ADDRESS_4p 0x7DE3u    /* 021DE3 */
+#define bonus_result_absent_text_ADDRESS_2p 0x7DC3u    /* 021DC3 */
+#define bonus_result_absent_text_ADDRESS VERSIONED(bonus_result_absent_text_ADDRESS_4p, bonus_result_absent_text_ADDRESS_2p)
+#define bonus_result_box_tiles_ADDRESS_4p 0x7DF1u    /* 021DF1 */
+#define bonus_result_box_tiles_ADDRESS_2p 0x7DD1u    /* 021DD1 */
+#define bonus_result_box_tiles_ADDRESS VERSIONED(bonus_result_box_tiles_ADDRESS_4p, bonus_result_box_tiles_ADDRESS_2p)
+#define wrestler_states_ADDRESS_4p 0x7E2Fu    /* 021E2F */
+#define wrestler_states_ADDRESS_2p 0x7E0Fu    /* 021E0F */
+#define wrestler_states_ADDRESS VERSIONED(wrestler_states_ADDRESS_4p, wrestler_states_ADDRESS_2p)
+#define wrestler_beaten_actions_ADDRESS_4p 0x7E3Fu    /* 021E3F */
+#define wrestler_beaten_actions_ADDRESS_2p 0x7E1Fu    /* 021E1F */
+#define wrestler_beaten_actions_ADDRESS VERSIONED(wrestler_beaten_actions_ADDRESS_4p, wrestler_beaten_actions_ADDRESS_2p)
+#define wrestler_knocked_down_actions_ADDRESS_4p 0x7E43u    /* 021E43 */
+#define wrestler_knocked_down_actions_ADDRESS_2p 0x7E23u    /* 021E23 */
+#define wrestler_knocked_down_actions_ADDRESS VERSIONED(wrestler_knocked_down_actions_ADDRESS_4p, wrestler_knocked_down_actions_ADDRESS_2p)
+#define wrestler_flinch_actions_ADDRESS_4p 0x7E49u    /* 021E49 */
+#define wrestler_flinch_actions_ADDRESS_2p 0x7E29u    /* 021E29 */
+#define wrestler_flinch_actions_ADDRESS VERSIONED(wrestler_flinch_actions_ADDRESS_4p, wrestler_flinch_actions_ADDRESS_2p)
+#define wrestler_entrance_actions_ADDRESS_4p 0x7E4Du    /* 021E4D */
+#define wrestler_entrance_actions_ADDRESS_2p 0x7E2Du    /* 021E2D */
+#define wrestler_entrance_actions_ADDRESS VERSIONED(wrestler_entrance_actions_ADDRESS_4p, wrestler_entrance_actions_ADDRESS_2p)
+#define wrestler_punch_actions_ADDRESS_4p 0x7E5Du    /* 021E5D */
+#define wrestler_punch_actions_ADDRESS_2p 0x7E3Du    /* 021E3D */
+#define wrestler_punch_actions_ADDRESS VERSIONED(wrestler_punch_actions_ADDRESS_4p, wrestler_punch_actions_ADDRESS_2p)
+#define wrestler_guard_actions_ADDRESS_4p 0x7E63u    /* 021E63 */
+#define wrestler_guard_actions_ADDRESS_2p 0x7E43u    /* 021E43 */
+#define wrestler_guard_actions_ADDRESS VERSIONED(wrestler_guard_actions_ADDRESS_4p, wrestler_guard_actions_ADDRESS_2p)
+#define wrestler_jump_actions_ADDRESS_4p 0x7E65u    /* 021E65 */
+#define wrestler_jump_actions_ADDRESS_2p 0x7E45u    /* 021E45 */
+#define wrestler_jump_actions_ADDRESS VERSIONED(wrestler_jump_actions_ADDRESS_4p, wrestler_jump_actions_ADDRESS_2p)
+#define wrestler_idle_actions_ADDRESS_4p 0x7E6Du    /* 021E6D */
+#define wrestler_idle_actions_ADDRESS_2p 0x7E4Du    /* 021E4D */
+#define wrestler_idle_actions_ADDRESS VERSIONED(wrestler_idle_actions_ADDRESS_4p, wrestler_idle_actions_ADDRESS_2p)
+#define wrestler_take_hit_table_ADDRESS_4p 0x7EE1u    /* 021EE1 */
+#define wrestler_take_hit_table_ADDRESS_2p 0x7EC1u    /* 021EC1 */
+#define wrestler_take_hit_table_ADDRESS VERSIONED(wrestler_take_hit_table_ADDRESS_4p, wrestler_take_hit_table_ADDRESS_2p)
+#define wrestler_take_hit_table_fill_ADDRESS_4p 0x7EE5u    /* 021EE5 */
+#define wrestler_take_hit_table_fill_ADDRESS_2p 0x7EC5u    /* 021EC5 */
+#define wrestler_take_hit_table_fill_ADDRESS VERSIONED(wrestler_take_hit_table_fill_ADDRESS_4p, wrestler_take_hit_table_fill_ADDRESS_2p)
+#define stage_7_boss_helper_throw_end_fill_ADDRESS_4p 0x71FFu    /* 0231FF */
+#define stage_7_boss_helper_throw_end_fill_ADDRESS_2p 0x71D2u    /* 0231D2 */
+#define stage_7_boss_helper_throw_end_fill_ADDRESS VERSIONED(stage_7_boss_helper_throw_end_fill_ADDRESS_4p, stage_7_boss_helper_throw_end_fill_ADDRESS_2p)
 #define stage_7_boss_helper_update_table_ADDRESS 0x7510u    /* 023510 */
 #define name_entry_picture_blocks_fill_ADDRESS 0x767Au    /* 02367A */
 #define name_entry_draw_picture_table_ADDRESS 0x7683u    /* 023683 */
 #define put_sprite_table_ADDRESS 0x76EAu    /* 0236EA */
-#define staff_roll_titles_rest_ADDRESS 0x7766u    /* 023766 */
-#define staff_roll_titles_rest_2_ADDRESS 0x7769u    /* 023769 */
-#define staff_roll_titles_rest_3_ADDRESS 0x7779u    /* 023779 */
-#define staff_roll_titles_rest_4_ADDRESS 0x778Bu    /* 02378B */
-#define staff_roll_titles_rest_5_ADDRESS 0x779Cu    /* 02379C */
-#define staff_roll_titles_rest_6_ADDRESS 0x77B4u    /* 0237B4 */
-#define staff_roll_titles_rest_7_ADDRESS 0x77C7u    /* 0237C7 */
-#define staff_roll_titles_rest_8_ADDRESS 0x77E0u    /* 0237E0 */
-#define staff_roll_titles_rest_9_ADDRESS 0x77EBu    /* 0237EB */
-#define staff_roll_titles_rest_10_ADDRESS 0x77FDu    /* 0237FD */
-#define staff_roll_titles_rest_11_ADDRESS 0x780Eu    /* 02380E */
-#define staff_roll_titles_rest_12_ADDRESS 0x781Eu    /* 02381E */
-#define staff_roll_titles_rest_13_ADDRESS 0x782Fu    /* 02382F */
-#define staff_roll_titles_rest_14_ADDRESS 0x7840u    /* 023840 */
-#define staff_roll_titles_rest_15_ADDRESS 0x7851u    /* 023851 */
-#define staff_roll_titles_rest_16_ADDRESS 0x7862u    /* 023862 */
-#define staff_roll_titles_rest_17_ADDRESS 0x786Fu    /* 02386F */
-#define staff_roll_titles_rest_18_ADDRESS 0x787Cu    /* 02387C */
-#define staff_roll_titles_rest_19_ADDRESS 0x7889u    /* 023889 */
-#define staff_roll_titles_rest_20_ADDRESS 0x788Cu    /* 02388C */
-#define staff_roll_names_rest_ADDRESS 0x78E2u    /* 0238E2 */
-#define staff_roll_names_rest_2_ADDRESS 0x78E5u    /* 0238E5 */
-#define staff_roll_names_rest_3_ADDRESS 0x78FCu    /* 0238FC */
-#define staff_roll_names_rest_4_ADDRESS 0x7907u    /* 023907 */
-#define staff_roll_names_rest_5_ADDRESS 0x791Au    /* 02391A */
-#define staff_roll_names_rest_6_ADDRESS 0x7927u    /* 023927 */
-#define staff_roll_names_rest_7_ADDRESS 0x7932u    /* 023932 */
-#define staff_roll_names_rest_8_ADDRESS 0x794Au    /* 02394A */
-#define staff_roll_names_rest_9_ADDRESS 0x7956u    /* 023956 */
-#define staff_roll_names_rest_10_ADDRESS 0x7962u    /* 023962 */
-#define staff_roll_names_rest_11_ADDRESS 0x796Fu    /* 02396F */
-#define staff_roll_names_rest_12_ADDRESS 0x7984u    /* 023984 */
-#define staff_roll_names_rest_13_ADDRESS 0x799Du    /* 02399D */
-#define staff_roll_names_rest_14_ADDRESS 0x79A7u    /* 0239A7 */
-#define staff_roll_names_rest_15_ADDRESS 0x79B2u    /* 0239B2 */
-#define staff_roll_names_rest_16_ADDRESS 0x79BFu    /* 0239BF */
-#define staff_roll_names_rest_17_ADDRESS 0x79C8u    /* 0239C8 */
-#define staff_roll_names_rest_18_ADDRESS 0x79D1u    /* 0239D1 */
-#define staff_roll_names_rest_19_ADDRESS 0x79DEu    /* 0239DE */
-#define staff_roll_names_rest_20_ADDRESS 0x79EEu    /* 0239EE */
-#define staff_roll_names_rest_21_ADDRESS 0x7A0Au    /* 023A0A */
+#define staff_roll_titles_rest_ADDRESS_4p 0x7766u    /* 023766 */
+#define staff_roll_titles_rest_ADDRESS_2p 0x76D9u    /* 0236D9 */
+#define staff_roll_titles_rest_ADDRESS VERSIONED(staff_roll_titles_rest_ADDRESS_4p, staff_roll_titles_rest_ADDRESS_2p)
+#define staff_roll_titles_rest_2_ADDRESS_4p 0x7769u    /* 023769 */
+#define staff_roll_titles_rest_2_ADDRESS_2p 0x76DCu    /* 0236DC */
+#define staff_roll_titles_rest_2_ADDRESS VERSIONED(staff_roll_titles_rest_2_ADDRESS_4p, staff_roll_titles_rest_2_ADDRESS_2p)
+#define staff_roll_titles_rest_3_ADDRESS_4p 0x7779u    /* 023779 */
+#define staff_roll_titles_rest_3_ADDRESS_2p 0x76ECu    /* 0236EC */
+#define staff_roll_titles_rest_3_ADDRESS VERSIONED(staff_roll_titles_rest_3_ADDRESS_4p, staff_roll_titles_rest_3_ADDRESS_2p)
+#define staff_roll_titles_rest_4_ADDRESS_4p 0x778Bu    /* 02378B */
+#define staff_roll_titles_rest_4_ADDRESS_2p 0x76FEu    /* 0236FE */
+#define staff_roll_titles_rest_4_ADDRESS VERSIONED(staff_roll_titles_rest_4_ADDRESS_4p, staff_roll_titles_rest_4_ADDRESS_2p)
+#define staff_roll_titles_rest_5_ADDRESS_4p 0x779Cu    /* 02379C */
+#define staff_roll_titles_rest_5_ADDRESS_2p 0x770Fu    /* 02370F */
+#define staff_roll_titles_rest_5_ADDRESS VERSIONED(staff_roll_titles_rest_5_ADDRESS_4p, staff_roll_titles_rest_5_ADDRESS_2p)
+#define staff_roll_titles_rest_6_ADDRESS_4p 0x77B4u    /* 0237B4 */
+#define staff_roll_titles_rest_6_ADDRESS_2p 0x7727u    /* 023727 */
+#define staff_roll_titles_rest_6_ADDRESS VERSIONED(staff_roll_titles_rest_6_ADDRESS_4p, staff_roll_titles_rest_6_ADDRESS_2p)
+#define staff_roll_titles_rest_7_ADDRESS_4p 0x77C7u    /* 0237C7 */
+#define staff_roll_titles_rest_7_ADDRESS_2p 0x773Au    /* 02373A */
+#define staff_roll_titles_rest_7_ADDRESS VERSIONED(staff_roll_titles_rest_7_ADDRESS_4p, staff_roll_titles_rest_7_ADDRESS_2p)
+#define staff_roll_titles_rest_8_ADDRESS_4p 0x77E0u    /* 0237E0 */
+#define staff_roll_titles_rest_8_ADDRESS_2p 0x7753u    /* 023753 */
+#define staff_roll_titles_rest_8_ADDRESS VERSIONED(staff_roll_titles_rest_8_ADDRESS_4p, staff_roll_titles_rest_8_ADDRESS_2p)
+#define staff_roll_titles_rest_9_ADDRESS_4p 0x77EBu    /* 0237EB */
+#define staff_roll_titles_rest_9_ADDRESS_2p 0x775Eu    /* 02375E */
+#define staff_roll_titles_rest_9_ADDRESS VERSIONED(staff_roll_titles_rest_9_ADDRESS_4p, staff_roll_titles_rest_9_ADDRESS_2p)
+#define staff_roll_titles_rest_10_ADDRESS_4p 0x77FDu    /* 0237FD */
+#define staff_roll_titles_rest_10_ADDRESS_2p 0x7770u    /* 023770 */
+#define staff_roll_titles_rest_10_ADDRESS VERSIONED(staff_roll_titles_rest_10_ADDRESS_4p, staff_roll_titles_rest_10_ADDRESS_2p)
+#define staff_roll_titles_rest_11_ADDRESS_4p 0x780Eu    /* 02380E */
+#define staff_roll_titles_rest_11_ADDRESS_2p 0x7781u    /* 023781 */
+#define staff_roll_titles_rest_11_ADDRESS VERSIONED(staff_roll_titles_rest_11_ADDRESS_4p, staff_roll_titles_rest_11_ADDRESS_2p)
+#define staff_roll_titles_rest_12_ADDRESS_4p 0x781Eu    /* 02381E */
+#define staff_roll_titles_rest_12_ADDRESS_2p 0x7791u    /* 023791 */
+#define staff_roll_titles_rest_12_ADDRESS VERSIONED(staff_roll_titles_rest_12_ADDRESS_4p, staff_roll_titles_rest_12_ADDRESS_2p)
+#define staff_roll_titles_rest_13_ADDRESS_4p 0x782Fu    /* 02382F */
+#define staff_roll_titles_rest_13_ADDRESS_2p 0x77A2u    /* 0237A2 */
+#define staff_roll_titles_rest_13_ADDRESS VERSIONED(staff_roll_titles_rest_13_ADDRESS_4p, staff_roll_titles_rest_13_ADDRESS_2p)
+#define staff_roll_titles_rest_14_ADDRESS_4p 0x7840u    /* 023840 */
+#define staff_roll_titles_rest_14_ADDRESS_2p 0x77B3u    /* 0237B3 */
+#define staff_roll_titles_rest_14_ADDRESS VERSIONED(staff_roll_titles_rest_14_ADDRESS_4p, staff_roll_titles_rest_14_ADDRESS_2p)
+#define staff_roll_titles_rest_15_ADDRESS_4p 0x7851u    /* 023851 */
+#define staff_roll_titles_rest_15_ADDRESS_2p 0x77C4u    /* 0237C4 */
+#define staff_roll_titles_rest_15_ADDRESS VERSIONED(staff_roll_titles_rest_15_ADDRESS_4p, staff_roll_titles_rest_15_ADDRESS_2p)
+#define staff_roll_titles_rest_16_ADDRESS_4p 0x7862u    /* 023862 */
+#define staff_roll_titles_rest_16_ADDRESS_2p 0x77D5u    /* 0237D5 */
+#define staff_roll_titles_rest_16_ADDRESS VERSIONED(staff_roll_titles_rest_16_ADDRESS_4p, staff_roll_titles_rest_16_ADDRESS_2p)
+#define staff_roll_titles_rest_17_ADDRESS_4p 0x786Fu    /* 02386F */
+#define staff_roll_titles_rest_17_ADDRESS_2p 0x77E2u    /* 0237E2 */
+#define staff_roll_titles_rest_17_ADDRESS VERSIONED(staff_roll_titles_rest_17_ADDRESS_4p, staff_roll_titles_rest_17_ADDRESS_2p)
+#define staff_roll_titles_rest_18_ADDRESS_4p 0x787Cu    /* 02387C */
+#define staff_roll_titles_rest_18_ADDRESS_2p 0x77EFu    /* 0237EF */
+#define staff_roll_titles_rest_18_ADDRESS VERSIONED(staff_roll_titles_rest_18_ADDRESS_4p, staff_roll_titles_rest_18_ADDRESS_2p)
+#define staff_roll_titles_rest_19_ADDRESS_4p 0x7889u    /* 023889 */
+#define staff_roll_titles_rest_19_ADDRESS_2p 0x77FCu    /* 0237FC */
+#define staff_roll_titles_rest_19_ADDRESS VERSIONED(staff_roll_titles_rest_19_ADDRESS_4p, staff_roll_titles_rest_19_ADDRESS_2p)
+#define staff_roll_titles_rest_20_ADDRESS_4p 0x788Cu    /* 02388C */
+#define staff_roll_titles_rest_20_ADDRESS_2p 0x77FFu    /* 0237FF */
+#define staff_roll_titles_rest_20_ADDRESS VERSIONED(staff_roll_titles_rest_20_ADDRESS_4p, staff_roll_titles_rest_20_ADDRESS_2p)
+#define staff_roll_names_rest_ADDRESS_4p 0x78E2u    /* 0238E2 */
+#define staff_roll_names_rest_ADDRESS_2p 0x7855u    /* 023855 */
+#define staff_roll_names_rest_ADDRESS VERSIONED(staff_roll_names_rest_ADDRESS_4p, staff_roll_names_rest_ADDRESS_2p)
+#define staff_roll_names_rest_2_ADDRESS_4p 0x78E5u    /* 0238E5 */
+#define staff_roll_names_rest_2_ADDRESS_2p 0x7858u    /* 023858 */
+#define staff_roll_names_rest_2_ADDRESS VERSIONED(staff_roll_names_rest_2_ADDRESS_4p, staff_roll_names_rest_2_ADDRESS_2p)
+#define staff_roll_names_rest_3_ADDRESS_4p 0x78FCu    /* 0238FC */
+#define staff_roll_names_rest_3_ADDRESS_2p 0x786Fu    /* 02386F */
+#define staff_roll_names_rest_3_ADDRESS VERSIONED(staff_roll_names_rest_3_ADDRESS_4p, staff_roll_names_rest_3_ADDRESS_2p)
+#define staff_roll_names_rest_4_ADDRESS_4p 0x7907u    /* 023907 */
+#define staff_roll_names_rest_4_ADDRESS_2p 0x787Au    /* 02387A */
+#define staff_roll_names_rest_4_ADDRESS VERSIONED(staff_roll_names_rest_4_ADDRESS_4p, staff_roll_names_rest_4_ADDRESS_2p)
+#define staff_roll_names_rest_5_ADDRESS_4p 0x791Au    /* 02391A */
+#define staff_roll_names_rest_5_ADDRESS_2p 0x788Du    /* 02388D */
+#define staff_roll_names_rest_5_ADDRESS VERSIONED(staff_roll_names_rest_5_ADDRESS_4p, staff_roll_names_rest_5_ADDRESS_2p)
+#define staff_roll_names_rest_6_ADDRESS_4p 0x7927u    /* 023927 */
+#define staff_roll_names_rest_6_ADDRESS_2p 0x789Au    /* 02389A */
+#define staff_roll_names_rest_6_ADDRESS VERSIONED(staff_roll_names_rest_6_ADDRESS_4p, staff_roll_names_rest_6_ADDRESS_2p)
+#define staff_roll_names_rest_7_ADDRESS_4p 0x7932u    /* 023932 */
+#define staff_roll_names_rest_7_ADDRESS_2p 0x78A5u    /* 0238A5 */
+#define staff_roll_names_rest_7_ADDRESS VERSIONED(staff_roll_names_rest_7_ADDRESS_4p, staff_roll_names_rest_7_ADDRESS_2p)
+#define staff_roll_names_rest_8_ADDRESS_4p 0x794Au    /* 02394A */
+#define staff_roll_names_rest_8_ADDRESS_2p 0x78BDu    /* 0238BD */
+#define staff_roll_names_rest_8_ADDRESS VERSIONED(staff_roll_names_rest_8_ADDRESS_4p, staff_roll_names_rest_8_ADDRESS_2p)
+#define staff_roll_names_rest_9_ADDRESS_4p 0x7956u    /* 023956 */
+#define staff_roll_names_rest_9_ADDRESS_2p 0x78C9u    /* 0238C9 */
+#define staff_roll_names_rest_9_ADDRESS VERSIONED(staff_roll_names_rest_9_ADDRESS_4p, staff_roll_names_rest_9_ADDRESS_2p)
+#define staff_roll_names_rest_10_ADDRESS_4p 0x7962u    /* 023962 */
+#define staff_roll_names_rest_10_ADDRESS_2p 0x78D5u    /* 0238D5 */
+#define staff_roll_names_rest_10_ADDRESS VERSIONED(staff_roll_names_rest_10_ADDRESS_4p, staff_roll_names_rest_10_ADDRESS_2p)
+#define staff_roll_names_rest_11_ADDRESS_4p 0x796Fu    /* 02396F */
+#define staff_roll_names_rest_11_ADDRESS_2p 0x78E2u    /* 0238E2 */
+#define staff_roll_names_rest_11_ADDRESS VERSIONED(staff_roll_names_rest_11_ADDRESS_4p, staff_roll_names_rest_11_ADDRESS_2p)
+#define staff_roll_names_rest_12_ADDRESS_4p 0x7984u    /* 023984 */
+#define staff_roll_names_rest_12_ADDRESS_2p 0x78F7u    /* 0238F7 */
+#define staff_roll_names_rest_12_ADDRESS VERSIONED(staff_roll_names_rest_12_ADDRESS_4p, staff_roll_names_rest_12_ADDRESS_2p)
+#define staff_roll_names_rest_13_ADDRESS_4p 0x799Du    /* 02399D */
+#define staff_roll_names_rest_13_ADDRESS_2p 0x7910u    /* 023910 */
+#define staff_roll_names_rest_13_ADDRESS VERSIONED(staff_roll_names_rest_13_ADDRESS_4p, staff_roll_names_rest_13_ADDRESS_2p)
+#define staff_roll_names_rest_14_ADDRESS_4p 0x79A7u    /* 0239A7 */
+#define staff_roll_names_rest_14_ADDRESS_2p 0x791Au    /* 02391A */
+#define staff_roll_names_rest_14_ADDRESS VERSIONED(staff_roll_names_rest_14_ADDRESS_4p, staff_roll_names_rest_14_ADDRESS_2p)
+#define staff_roll_names_rest_15_ADDRESS_4p 0x79B2u    /* 0239B2 */
+#define staff_roll_names_rest_15_ADDRESS_2p 0x7925u    /* 023925 */
+#define staff_roll_names_rest_15_ADDRESS VERSIONED(staff_roll_names_rest_15_ADDRESS_4p, staff_roll_names_rest_15_ADDRESS_2p)
+#define staff_roll_names_rest_16_ADDRESS_4p 0x79BFu    /* 0239BF */
+#define staff_roll_names_rest_16_ADDRESS_2p 0x7932u    /* 023932 */
+#define staff_roll_names_rest_16_ADDRESS VERSIONED(staff_roll_names_rest_16_ADDRESS_4p, staff_roll_names_rest_16_ADDRESS_2p)
+#define staff_roll_names_rest_17_ADDRESS_4p 0x79C8u    /* 0239C8 */
+#define staff_roll_names_rest_17_ADDRESS_2p 0x793Bu    /* 02393B */
+#define staff_roll_names_rest_17_ADDRESS VERSIONED(staff_roll_names_rest_17_ADDRESS_4p, staff_roll_names_rest_17_ADDRESS_2p)
+#define staff_roll_names_rest_18_ADDRESS_4p 0x79D1u    /* 0239D1 */
+#define staff_roll_names_rest_18_ADDRESS_2p 0x7944u    /* 023944 */
+#define staff_roll_names_rest_18_ADDRESS VERSIONED(staff_roll_names_rest_18_ADDRESS_4p, staff_roll_names_rest_18_ADDRESS_2p)
+#define staff_roll_names_rest_19_ADDRESS_4p 0x79DEu    /* 0239DE */
+#define staff_roll_names_rest_19_ADDRESS_2p 0x7951u    /* 023951 */
+#define staff_roll_names_rest_19_ADDRESS VERSIONED(staff_roll_names_rest_19_ADDRESS_4p, staff_roll_names_rest_19_ADDRESS_2p)
+#define staff_roll_names_rest_20_ADDRESS_4p 0x79EEu    /* 0239EE */
+#define staff_roll_names_rest_20_ADDRESS_2p 0x7961u    /* 023961 */
+#define staff_roll_names_rest_20_ADDRESS VERSIONED(staff_roll_names_rest_20_ADDRESS_4p, staff_roll_names_rest_20_ADDRESS_2p)
+#define staff_roll_names_rest_21_ADDRESS_4p 0x7A0Au    /* 023A0A */
+#define staff_roll_names_rest_21_ADDRESS_2p 0x797Du    /* 02397D */
+#define staff_roll_names_rest_21_ADDRESS VERSIONED(staff_roll_names_rest_21_ADDRESS_4p, staff_roll_names_rest_21_ADDRESS_2p)
 #define staff_roll_names_rest_22_ADDRESS 0x7A0Du    /* 023A0D */
-#define stage_7_boss_states_ADDRESS 0x7A13u    /* 023A13 */
-#define stage_7_boss_beaten_actions_ADDRESS 0x7A21u    /* 023A21 */
-#define stage_7_boss_knocked_down_actions_ADDRESS 0x7A25u    /* 023A25 */
-#define stage_7_boss_flinch_actions_ADDRESS 0x7A2Bu    /* 023A2B */
-#define stage_7_boss_entrance_actions_ADDRESS 0x7A2Fu    /* 023A2F */
-#define stage_7_boss_attack_actions_ADDRESS 0x7A3Du    /* 023A3D */
-#define stage_7_boss_charge_actions_ADDRESS 0x7A43u    /* 023A43 */
-#define stage_7_boss_jump_away_actions_ADDRESS 0x7A47u    /* 023A47 */
-#define stage_7_boss_order_throw_child_ADDRESS 0x7AE9u    /* 023AE9 */
-#define stage_7_boss_helper_states_ADDRESS 0x7AF1u    /* 023AF1 */
-#define stage_7_boss_helper_move_actions_ADDRESS 0x7B01u    /* 023B01 */
-#define stage_7_boss_helper_attack_actions_ADDRESS 0x7B05u    /* 023B05 */
-#define stage_7_boss_helper_distances_fill_ADDRESS 0x7B21u    /* 023B21 */
+#define stage_7_boss_states_ADDRESS_4p 0x7A13u    /* 023A13 */
+#define stage_7_boss_states_ADDRESS_2p 0x7986u    /* 023986 */
+#define stage_7_boss_states_ADDRESS VERSIONED(stage_7_boss_states_ADDRESS_4p, stage_7_boss_states_ADDRESS_2p)
+#define stage_7_boss_beaten_actions_ADDRESS_4p 0x7A21u    /* 023A21 */
+#define stage_7_boss_beaten_actions_ADDRESS_2p 0x7994u    /* 023994 */
+#define stage_7_boss_beaten_actions_ADDRESS VERSIONED(stage_7_boss_beaten_actions_ADDRESS_4p, stage_7_boss_beaten_actions_ADDRESS_2p)
+#define stage_7_boss_knocked_down_actions_ADDRESS_4p 0x7A25u    /* 023A25 */
+#define stage_7_boss_knocked_down_actions_ADDRESS_2p 0x7998u    /* 023998 */
+#define stage_7_boss_knocked_down_actions_ADDRESS VERSIONED(stage_7_boss_knocked_down_actions_ADDRESS_4p, stage_7_boss_knocked_down_actions_ADDRESS_2p)
+#define stage_7_boss_flinch_actions_ADDRESS_4p 0x7A2Bu    /* 023A2B */
+#define stage_7_boss_flinch_actions_ADDRESS_2p 0x799Eu    /* 02399E */
+#define stage_7_boss_flinch_actions_ADDRESS VERSIONED(stage_7_boss_flinch_actions_ADDRESS_4p, stage_7_boss_flinch_actions_ADDRESS_2p)
+#define stage_7_boss_entrance_actions_ADDRESS_4p 0x7A2Fu    /* 023A2F */
+#define stage_7_boss_entrance_actions_ADDRESS_2p 0x79A2u    /* 0239A2 */
+#define stage_7_boss_entrance_actions_ADDRESS VERSIONED(stage_7_boss_entrance_actions_ADDRESS_4p, stage_7_boss_entrance_actions_ADDRESS_2p)
+#define stage_7_boss_attack_actions_ADDRESS_4p 0x7A3Du    /* 023A3D */
+#define stage_7_boss_attack_actions_ADDRESS_2p 0x79B0u    /* 0239B0 */
+#define stage_7_boss_attack_actions_ADDRESS VERSIONED(stage_7_boss_attack_actions_ADDRESS_4p, stage_7_boss_attack_actions_ADDRESS_2p)
+#define stage_7_boss_charge_actions_ADDRESS_4p 0x7A43u    /* 023A43 */
+#define stage_7_boss_charge_actions_ADDRESS_2p 0x79B6u    /* 0239B6 */
+#define stage_7_boss_charge_actions_ADDRESS VERSIONED(stage_7_boss_charge_actions_ADDRESS_4p, stage_7_boss_charge_actions_ADDRESS_2p)
+#define stage_7_boss_jump_away_actions_ADDRESS_4p 0x7A47u    /* 023A47 */
+#define stage_7_boss_jump_away_actions_ADDRESS_2p 0x79BAu    /* 0239BA */
+#define stage_7_boss_jump_away_actions_ADDRESS VERSIONED(stage_7_boss_jump_away_actions_ADDRESS_4p, stage_7_boss_jump_away_actions_ADDRESS_2p)
+#define stage_7_boss_order_throw_child_ADDRESS_4p 0x7AE9u    /* 023AE9 */
+#define stage_7_boss_order_throw_child_ADDRESS_2p 0x7A5Cu    /* 023A5C */
+#define stage_7_boss_order_throw_child_ADDRESS VERSIONED(stage_7_boss_order_throw_child_ADDRESS_4p, stage_7_boss_order_throw_child_ADDRESS_2p)
+#define stage_7_boss_helper_states_ADDRESS_4p 0x7AF1u    /* 023AF1 */
+#define stage_7_boss_helper_states_ADDRESS_2p 0x7A64u    /* 023A64 */
+#define stage_7_boss_helper_states_ADDRESS VERSIONED(stage_7_boss_helper_states_ADDRESS_4p, stage_7_boss_helper_states_ADDRESS_2p)
+#define stage_7_boss_helper_move_actions_ADDRESS_4p 0x7B01u    /* 023B01 */
+#define stage_7_boss_helper_move_actions_ADDRESS_2p 0x7A74u    /* 023A74 */
+#define stage_7_boss_helper_move_actions_ADDRESS VERSIONED(stage_7_boss_helper_move_actions_ADDRESS_4p, stage_7_boss_helper_move_actions_ADDRESS_2p)
+#define stage_7_boss_helper_attack_actions_ADDRESS_4p 0x7B05u    /* 023B05 */
+#define stage_7_boss_helper_attack_actions_ADDRESS_2p 0x7A78u    /* 023A78 */
+#define stage_7_boss_helper_attack_actions_ADDRESS VERSIONED(stage_7_boss_helper_attack_actions_ADDRESS_4p, stage_7_boss_helper_attack_actions_ADDRESS_2p)
+#define stage_7_boss_helper_distances_fill_ADDRESS_4p 0x7B21u    /* 023B21 */
+#define stage_7_boss_helper_distances_fill_ADDRESS_2p 0x7A94u    /* 023A94 */
+#define stage_7_boss_helper_distances_fill_ADDRESS VERSIONED(stage_7_boss_helper_distances_fill_ADDRESS_4p, stage_7_boss_helper_distances_fill_ADDRESS_2p)
 #define game_texts_address_fill_ADDRESS 0x6023u    /* 024023 */
-#define wave_sine_fill_ADDRESS 0x7558u    /* 025558 */
+#define wave_sine_fill_ADDRESS_4p 0x7558u    /* 025558 */
+#define wave_sine_fill_ADDRESS_2p 0x755Cu    /* 02555C */
+#define wave_sine_fill_ADDRESS VERSIONED(wave_sine_fill_ADDRESS_4p, wave_sine_fill_ADDRESS_2p)
 #define stage_1_end_states_ADDRESS 0x7700u    /* 025700 */
 #define stage_2_end_states_ADDRESS 0x770Au    /* 02570A */
 #define stage_end_jump_away_steps_ADDRESS 0x771Au    /* 02571A */
@@ -3138,87 +3552,229 @@ extern const void *reset_vector_data;
 #define absent_player_blanks_table_2_ADDRESS 0x798Au    /* 02598A */
 #define dream_wave_grow_steps_ADDRESS 0x7996u    /* 025996 */
 #define dream_wave_fade_out_steps_ADDRESS 0x799Cu    /* 02599C */
-#define game_texts_0_ADDRESS 0x7A0Au    /* 025A0A */
-#define game_texts_2_ADDRESS 0x7A30u    /* 025A30 */
-#define game_texts_3_ADDRESS 0x7B05u    /* 025B05 */
-#define game_texts_4_ADDRESS 0x7B0Fu    /* 025B0F */
-#define game_texts_5_ADDRESS 0x7B14u    /* 025B14 */
-#define game_texts_6_ADDRESS 0x7B24u    /* 025B24 */
-#define game_texts_7_ADDRESS 0x7B33u    /* 025B33 */
-#define game_texts_8_ADDRESS 0x7B38u    /* 025B38 */
-#define game_texts_9_ADDRESS 0x7B3Eu    /* 025B3E */
-#define game_texts_10_ADDRESS 0x7B4Eu    /* 025B4E */
-#define game_texts_11_ADDRESS 0x7B59u    /* 025B59 */
-#define game_texts_12_ADDRESS 0x7BB2u    /* 025BB2 */
-#define game_texts_13_ADDRESS 0x7BDEu    /* 025BDE */
-#define game_texts_14_ADDRESS 0x7BE8u    /* 025BE8 */
-#define game_texts_15_ADDRESS 0x7CB7u    /* 025CB7 */
-#define game_texts_16_ADDRESS 0x7D7Du    /* 025D7D */
-#define game_texts_17_ADDRESS 0x7DD9u    /* 025DD9 */
-#define game_texts_18_ADDRESS 0x7E35u    /* 025E35 */
+#define game_texts_0_ADDRESS_4p 0x7A0Au    /* 025A0A */
+#define game_texts_0_ADDRESS_2p 0x7A0Eu    /* 025A0E */
+#define game_texts_0_ADDRESS VERSIONED(game_texts_0_ADDRESS_4p, game_texts_0_ADDRESS_2p)
+#define game_texts_2_ADDRESS_4p 0x7A30u    /* 025A30 */
+#define game_texts_2_ADDRESS_2p 0x7A34u    /* 025A34 */
+#define game_texts_2_ADDRESS VERSIONED(game_texts_2_ADDRESS_4p, game_texts_2_ADDRESS_2p)
+#define game_texts_3_ADDRESS_4p 0x7B05u    /* 025B05 */
+#define game_texts_3_ADDRESS_2p 0x7B09u    /* 025B09 */
+#define game_texts_3_ADDRESS VERSIONED(game_texts_3_ADDRESS_4p, game_texts_3_ADDRESS_2p)
+#define game_texts_4_ADDRESS_4p 0x7B0Fu    /* 025B0F */
+#define game_texts_4_ADDRESS_2p 0x7B13u    /* 025B13 */
+#define game_texts_4_ADDRESS VERSIONED(game_texts_4_ADDRESS_4p, game_texts_4_ADDRESS_2p)
+#define game_texts_5_ADDRESS_4p 0x7B14u    /* 025B14 */
+#define game_texts_5_ADDRESS_2p 0x7B18u    /* 025B18 */
+#define game_texts_5_ADDRESS VERSIONED(game_texts_5_ADDRESS_4p, game_texts_5_ADDRESS_2p)
+#define game_texts_6_ADDRESS_4p 0x7B24u    /* 025B24 */
+#define game_texts_6_ADDRESS_2p 0x7B28u    /* 025B28 */
+#define game_texts_6_ADDRESS VERSIONED(game_texts_6_ADDRESS_4p, game_texts_6_ADDRESS_2p)
+#define game_texts_7_ADDRESS_4p 0x7B33u    /* 025B33 */
+#define game_texts_7_ADDRESS_2p 0x7B37u    /* 025B37 */
+#define game_texts_7_ADDRESS VERSIONED(game_texts_7_ADDRESS_4p, game_texts_7_ADDRESS_2p)
+#define game_texts_8_ADDRESS_4p 0x7B38u    /* 025B38 */
+#define game_texts_8_ADDRESS_2p 0x7B3Cu    /* 025B3C */
+#define game_texts_8_ADDRESS VERSIONED(game_texts_8_ADDRESS_4p, game_texts_8_ADDRESS_2p)
+#define game_texts_9_ADDRESS_4p 0x7B3Eu    /* 025B3E */
+#define game_texts_9_ADDRESS_2p 0x7B42u    /* 025B42 */
+#define game_texts_9_ADDRESS VERSIONED(game_texts_9_ADDRESS_4p, game_texts_9_ADDRESS_2p)
+#define game_texts_10_ADDRESS_4p 0x7B4Eu    /* 025B4E */
+#define game_texts_10_ADDRESS_2p 0x7B52u    /* 025B52 */
+#define game_texts_10_ADDRESS VERSIONED(game_texts_10_ADDRESS_4p, game_texts_10_ADDRESS_2p)
+#define game_texts_11_ADDRESS_4p 0x7B59u    /* 025B59 */
+#define game_texts_11_ADDRESS_2p 0x7B5Du    /* 025B5D */
+#define game_texts_11_ADDRESS VERSIONED(game_texts_11_ADDRESS_4p, game_texts_11_ADDRESS_2p)
+#define game_texts_12_ADDRESS_4p 0x7BB2u    /* 025BB2 */
+#define game_texts_12_ADDRESS_2p 0x7BB6u    /* 025BB6 */
+#define game_texts_12_ADDRESS VERSIONED(game_texts_12_ADDRESS_4p, game_texts_12_ADDRESS_2p)
+#define game_texts_13_ADDRESS_4p 0x7BDEu    /* 025BDE */
+#define game_texts_13_ADDRESS_2p 0x7BE2u    /* 025BE2 */
+#define game_texts_13_ADDRESS VERSIONED(game_texts_13_ADDRESS_4p, game_texts_13_ADDRESS_2p)
+#define game_texts_14_ADDRESS_4p 0x7BE8u    /* 025BE8 */
+#define game_texts_14_ADDRESS_2p 0x7BECu    /* 025BEC */
+#define game_texts_14_ADDRESS VERSIONED(game_texts_14_ADDRESS_4p, game_texts_14_ADDRESS_2p)
+#define game_texts_15_ADDRESS_4p 0x7CB7u    /* 025CB7 */
+#define game_texts_15_ADDRESS_2p 0x7CBBu    /* 025CBB */
+#define game_texts_15_ADDRESS VERSIONED(game_texts_15_ADDRESS_4p, game_texts_15_ADDRESS_2p)
+#define game_texts_16_ADDRESS_4p 0x7D7Du    /* 025D7D */
+#define game_texts_16_ADDRESS_2p 0x7D81u    /* 025D81 */
+#define game_texts_16_ADDRESS VERSIONED(game_texts_16_ADDRESS_4p, game_texts_16_ADDRESS_2p)
+#define game_texts_17_ADDRESS_4p 0x7DD9u    /* 025DD9 */
+#define game_texts_17_ADDRESS_2p 0x7DDDu    /* 025DDD */
+#define game_texts_17_ADDRESS VERSIONED(game_texts_17_ADDRESS_4p, game_texts_17_ADDRESS_2p)
+#define game_texts_18_ADDRESS_4p 0x7E35u    /* 025E35 */
+#define game_texts_18_ADDRESS_2p 0x7E39u    /* 025E39 */
+#define game_texts_18_ADDRESS VERSIONED(game_texts_18_ADDRESS_4p, game_texts_18_ADDRESS_2p)
 #define game_texts_18_fill_ADDRESS 0x7E43u    /* 025E43 */
 #define camera_y_free_up_fill_ADDRESS 0x63C5u    /* 0263C5 */
 #define title_card_count_frames_fill_ADDRESS 0x6F1Du    /* 026F1D */
 #define boss_door_stage_8_set_up_fill_ADDRESS 0x7903u    /* 027903 */
-#define boss_door_stage_8_table_ADDRESS 0x7908u    /* 027908 */
-#define cemetery_scroll_update_table_ADDRESS 0x792Au    /* 02792A */
-#define stage_5_scroll_table_ADDRESS 0x7936u    /* 027936 */
-#define stage_5_scroll_parts_ADDRESS 0x7948u    /* 027948 */
-#define stage_7_scroll_table_ADDRESS 0x79F2u    /* 0279F2 */
-#define screen_shake_table_ADDRESS 0x79F6u    /* 0279F6 */
-#define screen_shake_by_kind_table_ADDRESS 0x79FAu    /* 0279FA */
-#define camera_check_x_table_ADDRESS 0x7A13u    /* 027A13 */
-#define camera_check_x_table_2_ADDRESS 0x7A1Du    /* 027A1D */
-#define camera_check_y_table_ADDRESS 0x7A27u    /* 027A27 */
-#define camera_check_y_table_2_ADDRESS 0x7A2Fu    /* 027A2F */
-#define camera_next_entry_table_ADDRESS 0x7A43u    /* 027A43 */
-#define camera_scale_move_table_ADDRESS 0x7A53u    /* 027A53 */
-#define krusty_balloon_states_ADDRESS 0x7C64u    /* 027C64 */
-#define krusty_balloon_beaten_actions_ADDRESS 0x7C70u    /* 027C70 */
-#define krusty_balloon_knocked_up_actions_ADDRESS 0x7C78u    /* 027C78 */
-#define krusty_balloon_come_in_actions_ADDRESS 0x7C7Cu    /* 027C7C */
-#define krusty_balloon_attack_actions_ADDRESS 0x7C88u    /* 027C88 */
-#define krusty_balloon_volley_actions_ADDRESS 0x7C8Eu    /* 027C8E */
-#define krusty_balloon_stomping_actions_ADDRESS 0x7C98u    /* 027C98 */
-#define krusty_balloon_throw_directions_ADDRESS 0x7C9Cu    /* 027C9C */
-#define krusty_balloon_wobble_steps_ADDRESS 0x7CA2u    /* 027CA2 */
-#define krusty_balloon_rebound_steps_ADDRESS 0x7CAAu    /* 027CAA */
-#define krusty_balloon_throw_z_speeds_rest_ADDRESS 0x7D38u    /* 027D38 */
-#define krusty_balloon_shot_states_ADDRESS 0x7D3Au    /* 027D3A */
-#define title_cards_by_scene_ADDRESS 0x7D42u    /* 027D42 */
-#define stage_1_title_card_steps_ADDRESS 0x7D5Au    /* 027D5A */
-#define stage_2_title_card_steps_ADDRESS 0x7D60u    /* 027D60 */
-#define stage_3_title_card_steps_ADDRESS 0x7D66u    /* 027D66 */
-#define stage_4_title_card_steps_ADDRESS 0x7D6Cu    /* 027D6C */
-#define stage_5_title_card_steps_ADDRESS 0x7D72u    /* 027D72 */
-#define stage_6_title_card_steps_ADDRESS 0x7D78u    /* 027D78 */
-#define stage_7_title_card_steps_ADDRESS 0x7D7Eu    /* 027D7E */
-#define stage_8_title_card_steps_ADDRESS 0x7D86u    /* 027D86 */
-#define stage_1_title_text_ADDRESS 0x7D8Cu    /* 027D8C */
-#define stage_2_title_text_ADDRESS 0x7DADu    /* 027DAD */
-#define stage_3_title_text_ADDRESS 0x7DC4u    /* 027DC4 */
-#define stage_4_title_text_ADDRESS 0x7DF0u    /* 027DF0 */
-#define stage_5_title_text_ADDRESS 0x7E09u    /* 027E09 */
-#define stage_6_title_text_ADDRESS 0x7E27u    /* 027E27 */
-#define stage_7_title_text_ADDRESS 0x7E3Du    /* 027E3D */
-#define stage_8_title_text_ADDRESS 0x7E53u    /* 027E53 */
-#define story_1_states_ADDRESS 0x7ED1u    /* 027ED1 */
-#define story_1_rise_steps_ADDRESS 0x7EDDu    /* 027EDD */
-#define story_1_pan_steps_ADDRESS 0x7EE3u    /* 027EE3 */
-#define story_1_end_steps_ADDRESS 0x7EE7u    /* 027EE7 */
-#define story_1_family_scripts_ADDRESS 0x7EFDu    /* 027EFD */
-#define story_1_marge_steps_ADDRESS 0x7F05u    /* 027F05 */
-#define story_1_homer_steps_ADDRESS 0x7F09u    /* 027F09 */
-#define story_1_bart_steps_ADDRESS 0x7F0Fu    /* 027F0F */
+#define boss_door_stage_8_table_ADDRESS_4p 0x7908u    /* 027908 */
+#define boss_door_stage_8_table_ADDRESS_2p 0x790Eu    /* 02790E */
+#define boss_door_stage_8_table_ADDRESS VERSIONED(boss_door_stage_8_table_ADDRESS_4p, boss_door_stage_8_table_ADDRESS_2p)
+#define cemetery_scroll_update_table_ADDRESS_4p 0x792Au    /* 02792A */
+#define cemetery_scroll_update_table_ADDRESS_2p 0x7930u    /* 027930 */
+#define cemetery_scroll_update_table_ADDRESS VERSIONED(cemetery_scroll_update_table_ADDRESS_4p, cemetery_scroll_update_table_ADDRESS_2p)
+#define stage_5_scroll_table_ADDRESS_4p 0x7936u    /* 027936 */
+#define stage_5_scroll_table_ADDRESS_2p 0x793Cu    /* 02793C */
+#define stage_5_scroll_table_ADDRESS VERSIONED(stage_5_scroll_table_ADDRESS_4p, stage_5_scroll_table_ADDRESS_2p)
+#define stage_5_scroll_parts_ADDRESS_4p 0x7948u    /* 027948 */
+#define stage_5_scroll_parts_ADDRESS_2p 0x794Eu    /* 02794E */
+#define stage_5_scroll_parts_ADDRESS VERSIONED(stage_5_scroll_parts_ADDRESS_4p, stage_5_scroll_parts_ADDRESS_2p)
+#define stage_7_scroll_table_ADDRESS_4p 0x79F2u    /* 0279F2 */
+#define stage_7_scroll_table_ADDRESS_2p 0x79F8u    /* 0279F8 */
+#define stage_7_scroll_table_ADDRESS VERSIONED(stage_7_scroll_table_ADDRESS_4p, stage_7_scroll_table_ADDRESS_2p)
+#define screen_shake_table_ADDRESS_4p 0x79F6u    /* 0279F6 */
+#define screen_shake_table_ADDRESS_2p 0x79FCu    /* 0279FC */
+#define screen_shake_table_ADDRESS VERSIONED(screen_shake_table_ADDRESS_4p, screen_shake_table_ADDRESS_2p)
+#define screen_shake_by_kind_table_ADDRESS_4p 0x79FAu    /* 0279FA */
+#define screen_shake_by_kind_table_ADDRESS_2p 0x7A00u    /* 027A00 */
+#define screen_shake_by_kind_table_ADDRESS VERSIONED(screen_shake_by_kind_table_ADDRESS_4p, screen_shake_by_kind_table_ADDRESS_2p)
+#define camera_check_x_table_ADDRESS_4p 0x7A13u    /* 027A13 */
+#define camera_check_x_table_ADDRESS_2p 0x7A19u    /* 027A19 */
+#define camera_check_x_table_ADDRESS VERSIONED(camera_check_x_table_ADDRESS_4p, camera_check_x_table_ADDRESS_2p)
+#define camera_check_x_table_2_ADDRESS_4p 0x7A1Du    /* 027A1D */
+#define camera_check_x_table_2_ADDRESS_2p 0x7A23u    /* 027A23 */
+#define camera_check_x_table_2_ADDRESS VERSIONED(camera_check_x_table_2_ADDRESS_4p, camera_check_x_table_2_ADDRESS_2p)
+#define camera_check_y_table_ADDRESS_4p 0x7A27u    /* 027A27 */
+#define camera_check_y_table_ADDRESS_2p 0x7A2Du    /* 027A2D */
+#define camera_check_y_table_ADDRESS VERSIONED(camera_check_y_table_ADDRESS_4p, camera_check_y_table_ADDRESS_2p)
+#define camera_check_y_table_2_ADDRESS_4p 0x7A2Fu    /* 027A2F */
+#define camera_check_y_table_2_ADDRESS_2p 0x7A35u    /* 027A35 */
+#define camera_check_y_table_2_ADDRESS VERSIONED(camera_check_y_table_2_ADDRESS_4p, camera_check_y_table_2_ADDRESS_2p)
+#define camera_next_entry_table_ADDRESS_4p 0x7A43u    /* 027A43 */
+#define camera_next_entry_table_ADDRESS_2p 0x7A49u    /* 027A49 */
+#define camera_next_entry_table_ADDRESS VERSIONED(camera_next_entry_table_ADDRESS_4p, camera_next_entry_table_ADDRESS_2p)
+#define camera_scale_move_table_ADDRESS_4p 0x7A53u    /* 027A53 */
+#define camera_scale_move_table_ADDRESS_2p 0x7A59u    /* 027A59 */
+#define camera_scale_move_table_ADDRESS VERSIONED(camera_scale_move_table_ADDRESS_4p, camera_scale_move_table_ADDRESS_2p)
+#define krusty_balloon_states_ADDRESS_4p 0x7C64u    /* 027C64 */
+#define krusty_balloon_states_ADDRESS_2p 0x7C6Au    /* 027C6A */
+#define krusty_balloon_states_ADDRESS VERSIONED(krusty_balloon_states_ADDRESS_4p, krusty_balloon_states_ADDRESS_2p)
+#define krusty_balloon_beaten_actions_ADDRESS_4p 0x7C70u    /* 027C70 */
+#define krusty_balloon_beaten_actions_ADDRESS_2p 0x7C76u    /* 027C76 */
+#define krusty_balloon_beaten_actions_ADDRESS VERSIONED(krusty_balloon_beaten_actions_ADDRESS_4p, krusty_balloon_beaten_actions_ADDRESS_2p)
+#define krusty_balloon_knocked_up_actions_ADDRESS_4p 0x7C78u    /* 027C78 */
+#define krusty_balloon_knocked_up_actions_ADDRESS_2p 0x7C7Eu    /* 027C7E */
+#define krusty_balloon_knocked_up_actions_ADDRESS VERSIONED(krusty_balloon_knocked_up_actions_ADDRESS_4p, krusty_balloon_knocked_up_actions_ADDRESS_2p)
+#define krusty_balloon_come_in_actions_ADDRESS_4p 0x7C7Cu    /* 027C7C */
+#define krusty_balloon_come_in_actions_ADDRESS_2p 0x7C82u    /* 027C82 */
+#define krusty_balloon_come_in_actions_ADDRESS VERSIONED(krusty_balloon_come_in_actions_ADDRESS_4p, krusty_balloon_come_in_actions_ADDRESS_2p)
+#define krusty_balloon_attack_actions_ADDRESS_4p 0x7C88u    /* 027C88 */
+#define krusty_balloon_attack_actions_ADDRESS_2p 0x7C8Eu    /* 027C8E */
+#define krusty_balloon_attack_actions_ADDRESS VERSIONED(krusty_balloon_attack_actions_ADDRESS_4p, krusty_balloon_attack_actions_ADDRESS_2p)
+#define krusty_balloon_volley_actions_ADDRESS_4p 0x7C8Eu    /* 027C8E */
+#define krusty_balloon_volley_actions_ADDRESS_2p 0x7C94u    /* 027C94 */
+#define krusty_balloon_volley_actions_ADDRESS VERSIONED(krusty_balloon_volley_actions_ADDRESS_4p, krusty_balloon_volley_actions_ADDRESS_2p)
+#define krusty_balloon_stomping_actions_ADDRESS_4p 0x7C98u    /* 027C98 */
+#define krusty_balloon_stomping_actions_ADDRESS_2p 0x7C9Eu    /* 027C9E */
+#define krusty_balloon_stomping_actions_ADDRESS VERSIONED(krusty_balloon_stomping_actions_ADDRESS_4p, krusty_balloon_stomping_actions_ADDRESS_2p)
+#define krusty_balloon_throw_directions_ADDRESS_4p 0x7C9Cu    /* 027C9C */
+#define krusty_balloon_throw_directions_ADDRESS_2p 0x7CA2u    /* 027CA2 */
+#define krusty_balloon_throw_directions_ADDRESS VERSIONED(krusty_balloon_throw_directions_ADDRESS_4p, krusty_balloon_throw_directions_ADDRESS_2p)
+#define krusty_balloon_wobble_steps_ADDRESS_4p 0x7CA2u    /* 027CA2 */
+#define krusty_balloon_wobble_steps_ADDRESS_2p 0x7CA8u    /* 027CA8 */
+#define krusty_balloon_wobble_steps_ADDRESS VERSIONED(krusty_balloon_wobble_steps_ADDRESS_4p, krusty_balloon_wobble_steps_ADDRESS_2p)
+#define krusty_balloon_rebound_steps_ADDRESS_4p 0x7CAAu    /* 027CAA */
+#define krusty_balloon_rebound_steps_ADDRESS_2p 0x7CB0u    /* 027CB0 */
+#define krusty_balloon_rebound_steps_ADDRESS VERSIONED(krusty_balloon_rebound_steps_ADDRESS_4p, krusty_balloon_rebound_steps_ADDRESS_2p)
+#define krusty_balloon_throw_z_speeds_rest_ADDRESS_4p 0x7D38u    /* 027D38 */
+#define krusty_balloon_throw_z_speeds_rest_ADDRESS_2p 0x7D3Eu    /* 027D3E */
+#define krusty_balloon_throw_z_speeds_rest_ADDRESS VERSIONED(krusty_balloon_throw_z_speeds_rest_ADDRESS_4p, krusty_balloon_throw_z_speeds_rest_ADDRESS_2p)
+#define krusty_balloon_shot_states_ADDRESS_4p 0x7D3Au    /* 027D3A */
+#define krusty_balloon_shot_states_ADDRESS_2p 0x7D40u    /* 027D40 */
+#define krusty_balloon_shot_states_ADDRESS VERSIONED(krusty_balloon_shot_states_ADDRESS_4p, krusty_balloon_shot_states_ADDRESS_2p)
+#define title_cards_by_scene_ADDRESS_4p 0x7D42u    /* 027D42 */
+#define title_cards_by_scene_ADDRESS_2p 0x7D48u    /* 027D48 */
+#define title_cards_by_scene_ADDRESS VERSIONED(title_cards_by_scene_ADDRESS_4p, title_cards_by_scene_ADDRESS_2p)
+#define stage_1_title_card_steps_ADDRESS_4p 0x7D5Au    /* 027D5A */
+#define stage_1_title_card_steps_ADDRESS_2p 0x7D60u    /* 027D60 */
+#define stage_1_title_card_steps_ADDRESS VERSIONED(stage_1_title_card_steps_ADDRESS_4p, stage_1_title_card_steps_ADDRESS_2p)
+#define stage_2_title_card_steps_ADDRESS_4p 0x7D60u    /* 027D60 */
+#define stage_2_title_card_steps_ADDRESS_2p 0x7D66u    /* 027D66 */
+#define stage_2_title_card_steps_ADDRESS VERSIONED(stage_2_title_card_steps_ADDRESS_4p, stage_2_title_card_steps_ADDRESS_2p)
+#define stage_3_title_card_steps_ADDRESS_4p 0x7D66u    /* 027D66 */
+#define stage_3_title_card_steps_ADDRESS_2p 0x7D6Cu    /* 027D6C */
+#define stage_3_title_card_steps_ADDRESS VERSIONED(stage_3_title_card_steps_ADDRESS_4p, stage_3_title_card_steps_ADDRESS_2p)
+#define stage_4_title_card_steps_ADDRESS_4p 0x7D6Cu    /* 027D6C */
+#define stage_4_title_card_steps_ADDRESS_2p 0x7D72u    /* 027D72 */
+#define stage_4_title_card_steps_ADDRESS VERSIONED(stage_4_title_card_steps_ADDRESS_4p, stage_4_title_card_steps_ADDRESS_2p)
+#define stage_5_title_card_steps_ADDRESS_4p 0x7D72u    /* 027D72 */
+#define stage_5_title_card_steps_ADDRESS_2p 0x7D78u    /* 027D78 */
+#define stage_5_title_card_steps_ADDRESS VERSIONED(stage_5_title_card_steps_ADDRESS_4p, stage_5_title_card_steps_ADDRESS_2p)
+#define stage_6_title_card_steps_ADDRESS_4p 0x7D78u    /* 027D78 */
+#define stage_6_title_card_steps_ADDRESS_2p 0x7D7Eu    /* 027D7E */
+#define stage_6_title_card_steps_ADDRESS VERSIONED(stage_6_title_card_steps_ADDRESS_4p, stage_6_title_card_steps_ADDRESS_2p)
+#define stage_7_title_card_steps_ADDRESS_4p 0x7D7Eu    /* 027D7E */
+#define stage_7_title_card_steps_ADDRESS_2p 0x7D84u    /* 027D84 */
+#define stage_7_title_card_steps_ADDRESS VERSIONED(stage_7_title_card_steps_ADDRESS_4p, stage_7_title_card_steps_ADDRESS_2p)
+#define stage_8_title_card_steps_ADDRESS_4p 0x7D86u    /* 027D86 */
+#define stage_8_title_card_steps_ADDRESS_2p 0x7D8Cu    /* 027D8C */
+#define stage_8_title_card_steps_ADDRESS VERSIONED(stage_8_title_card_steps_ADDRESS_4p, stage_8_title_card_steps_ADDRESS_2p)
+#define stage_1_title_text_ADDRESS_4p 0x7D8Cu    /* 027D8C */
+#define stage_1_title_text_ADDRESS_2p 0x7D92u    /* 027D92 */
+#define stage_1_title_text_ADDRESS VERSIONED(stage_1_title_text_ADDRESS_4p, stage_1_title_text_ADDRESS_2p)
+#define stage_2_title_text_ADDRESS_4p 0x7DADu    /* 027DAD */
+#define stage_2_title_text_ADDRESS_2p 0x7DB3u    /* 027DB3 */
+#define stage_2_title_text_ADDRESS VERSIONED(stage_2_title_text_ADDRESS_4p, stage_2_title_text_ADDRESS_2p)
+#define stage_3_title_text_ADDRESS_4p 0x7DC4u    /* 027DC4 */
+#define stage_3_title_text_ADDRESS_2p 0x7DCAu    /* 027DCA */
+#define stage_3_title_text_ADDRESS VERSIONED(stage_3_title_text_ADDRESS_4p, stage_3_title_text_ADDRESS_2p)
+#define stage_4_title_text_ADDRESS_4p 0x7DF0u    /* 027DF0 */
+#define stage_4_title_text_ADDRESS_2p 0x7DF6u    /* 027DF6 */
+#define stage_4_title_text_ADDRESS VERSIONED(stage_4_title_text_ADDRESS_4p, stage_4_title_text_ADDRESS_2p)
+#define stage_5_title_text_ADDRESS_4p 0x7E09u    /* 027E09 */
+#define stage_5_title_text_ADDRESS_2p 0x7E0Fu    /* 027E0F */
+#define stage_5_title_text_ADDRESS VERSIONED(stage_5_title_text_ADDRESS_4p, stage_5_title_text_ADDRESS_2p)
+#define stage_6_title_text_ADDRESS_4p 0x7E27u    /* 027E27 */
+#define stage_6_title_text_ADDRESS_2p 0x7E2Du    /* 027E2D */
+#define stage_6_title_text_ADDRESS VERSIONED(stage_6_title_text_ADDRESS_4p, stage_6_title_text_ADDRESS_2p)
+#define stage_7_title_text_ADDRESS_4p 0x7E3Du    /* 027E3D */
+#define stage_7_title_text_ADDRESS_2p 0x7E43u    /* 027E43 */
+#define stage_7_title_text_ADDRESS VERSIONED(stage_7_title_text_ADDRESS_4p, stage_7_title_text_ADDRESS_2p)
+#define stage_8_title_text_ADDRESS_4p 0x7E53u    /* 027E53 */
+#define stage_8_title_text_ADDRESS_2p 0x7E59u    /* 027E59 */
+#define stage_8_title_text_ADDRESS VERSIONED(stage_8_title_text_ADDRESS_4p, stage_8_title_text_ADDRESS_2p)
+#define story_1_states_ADDRESS_4p 0x7ED1u    /* 027ED1 */
+#define story_1_states_ADDRESS_2p 0x7ED7u    /* 027ED7 */
+#define story_1_states_ADDRESS VERSIONED(story_1_states_ADDRESS_4p, story_1_states_ADDRESS_2p)
+#define story_1_rise_steps_ADDRESS_4p 0x7EDDu    /* 027EDD */
+#define story_1_rise_steps_ADDRESS_2p 0x7EE3u    /* 027EE3 */
+#define story_1_rise_steps_ADDRESS VERSIONED(story_1_rise_steps_ADDRESS_4p, story_1_rise_steps_ADDRESS_2p)
+#define story_1_pan_steps_ADDRESS_4p 0x7EE3u    /* 027EE3 */
+#define story_1_pan_steps_ADDRESS_2p 0x7EE9u    /* 027EE9 */
+#define story_1_pan_steps_ADDRESS VERSIONED(story_1_pan_steps_ADDRESS_4p, story_1_pan_steps_ADDRESS_2p)
+#define story_1_end_steps_ADDRESS_4p 0x7EE7u    /* 027EE7 */
+#define story_1_end_steps_ADDRESS_2p 0x7EEDu    /* 027EED */
+#define story_1_end_steps_ADDRESS VERSIONED(story_1_end_steps_ADDRESS_4p, story_1_end_steps_ADDRESS_2p)
+#define story_1_family_scripts_ADDRESS_4p 0x7EFDu    /* 027EFD */
+#define story_1_family_scripts_ADDRESS_2p 0x7F03u    /* 027F03 */
+#define story_1_family_scripts_ADDRESS VERSIONED(story_1_family_scripts_ADDRESS_4p, story_1_family_scripts_ADDRESS_2p)
+#define story_1_marge_steps_ADDRESS_4p 0x7F05u    /* 027F05 */
+#define story_1_marge_steps_ADDRESS_2p 0x7F0Bu    /* 027F0B */
+#define story_1_marge_steps_ADDRESS VERSIONED(story_1_marge_steps_ADDRESS_4p, story_1_marge_steps_ADDRESS_2p)
+#define story_1_homer_steps_ADDRESS_4p 0x7F09u    /* 027F09 */
+#define story_1_homer_steps_ADDRESS_2p 0x7F0Fu    /* 027F0F */
+#define story_1_homer_steps_ADDRESS VERSIONED(story_1_homer_steps_ADDRESS_4p, story_1_homer_steps_ADDRESS_2p)
+#define story_1_bart_steps_ADDRESS_4p 0x7F0Fu    /* 027F0F */
+#define story_1_bart_steps_ADDRESS_2p 0x7F15u    /* 027F15 */
+#define story_1_bart_steps_ADDRESS VERSIONED(story_1_bart_steps_ADDRESS_4p, story_1_bart_steps_ADDRESS_2p)
 #define story_1_bart_steps_rest_ADDRESS 0x7F11u    /* 027F11 */
 #define story_1_bart_steps_rest_2_ADDRESS 0x7F12u    /* 027F12 */
-#define story_1_lisa_steps_ADDRESS 0x7F13u    /* 027F13 */
+#define story_1_lisa_steps_ADDRESS_4p 0x7F13u    /* 027F13 */
+#define story_1_lisa_steps_ADDRESS_2p 0x7F19u    /* 027F19 */
+#define story_1_lisa_steps_ADDRESS VERSIONED(story_1_lisa_steps_ADDRESS_4p, story_1_lisa_steps_ADDRESS_2p)
 #define story_1_lisa_steps_rest_ADDRESS 0x7F14u    /* 027F14 */
-#define story_1_runner_scripts_ADDRESS 0x7F17u    /* 027F17 */
+#define story_1_runner_scripts_ADDRESS_4p 0x7F17u    /* 027F17 */
+#define story_1_runner_scripts_ADDRESS_2p 0x7F1Du    /* 027F1D */
+#define story_1_runner_scripts_ADDRESS VERSIONED(story_1_runner_scripts_ADDRESS_4p, story_1_runner_scripts_ADDRESS_2p)
 #define story_1_runner_scripts_rest_ADDRESS 0x7F18u    /* 027F18 */
 #define story_1_runner_scripts_rest_2_ADDRESS 0x7F19u    /* 027F19 */
 #define story_1_runner_scripts_rest_3_ADDRESS 0x7F1Au    /* 027F1A */
-#define story_1_smithers_steps_ADDRESS 0x7F1Du    /* 027F1D */
+#define story_1_smithers_steps_ADDRESS_4p 0x7F1Du    /* 027F1D */
+#define story_1_smithers_steps_ADDRESS_2p 0x7F23u    /* 027F23 */
+#define story_1_smithers_steps_ADDRESS VERSIONED(story_1_smithers_steps_ADDRESS_4p, story_1_smithers_steps_ADDRESS_2p)
 #define story_1_smithers_steps_rest_ADDRESS 0x7F1Eu    /* 027F1E */
 #define story_1_smithers_steps_rest_2_ADDRESS 0x7F1Fu    /* 027F1F */
 #define story_1_smithers_steps_rest_3_ADDRESS 0x7F20u    /* 027F20 */
@@ -3226,46 +3782,94 @@ extern const void *reset_vector_data;
 #define story_1_smithers_steps_rest_5_ADDRESS 0x7F24u    /* 027F24 */
 #define story_1_smithers_steps_rest_6_ADDRESS 0x7F25u    /* 027F25 */
 #define story_1_smithers_steps_rest_7_ADDRESS 0x7F26u    /* 027F26 */
-#define story_1_first_goon_steps_ADDRESS 0x7F27u    /* 027F27 */
+#define story_1_first_goon_steps_ADDRESS_4p 0x7F27u    /* 027F27 */
+#define story_1_first_goon_steps_ADDRESS_2p 0x7F2Du    /* 027F2D */
+#define story_1_first_goon_steps_ADDRESS VERSIONED(story_1_first_goon_steps_ADDRESS_4p, story_1_first_goon_steps_ADDRESS_2p)
 #define story_1_first_goon_steps_rest_ADDRESS 0x7F29u    /* 027F29 */
 #define story_1_first_goon_steps_rest_2_ADDRESS 0x7F2Au    /* 027F2A */
 #define story_1_first_goon_steps_rest_3_ADDRESS 0x7F2Bu    /* 027F2B */
 #define story_1_first_goon_steps_rest_4_ADDRESS 0x7F2Cu    /* 027F2C */
-#define story_1_second_goon_steps_ADDRESS 0x7F2Fu    /* 027F2F */
+#define story_1_second_goon_steps_ADDRESS_4p 0x7F2Fu    /* 027F2F */
+#define story_1_second_goon_steps_ADDRESS_2p 0x7F35u    /* 027F35 */
+#define story_1_second_goon_steps_ADDRESS VERSIONED(story_1_second_goon_steps_ADDRESS_4p, story_1_second_goon_steps_ADDRESS_2p)
 #define story_1_second_goon_steps_rest_ADDRESS 0x7F30u    /* 027F30 */
 #define story_1_second_goon_steps_rest_2_ADDRESS 0x7F31u    /* 027F31 */
 #define story_1_second_goon_steps_rest_3_ADDRESS 0x7F32u    /* 027F32 */
 #define story_1_second_goon_steps_rest_4_ADDRESS 0x7F35u    /* 027F35 */
 #define story_1_second_goon_steps_rest_5_ADDRESS 0x7F36u    /* 027F36 */
-#define story_1_text_steps_ADDRESS 0x7F37u    /* 027F37 */
+#define story_1_text_steps_ADDRESS_4p 0x7F37u    /* 027F37 */
+#define story_1_text_steps_ADDRESS_2p 0x7F3Du    /* 027F3D */
+#define story_1_text_steps_ADDRESS VERSIONED(story_1_text_steps_ADDRESS_4p, story_1_text_steps_ADDRESS_2p)
 #define story_1_text_steps_rest_ADDRESS 0x7F38u    /* 027F38 */
 #define story_1_text_steps_rest_2_ADDRESS 0x7F3Bu    /* 027F3B */
 #define story_1_text_steps_rest_3_ADDRESS 0x7F3Cu    /* 027F3C */
 #define story_1_text_steps_rest_4_ADDRESS 0x7F3Du    /* 027F3D */
 #define story_1_text_steps_rest_5_ADDRESS 0x7F3Eu    /* 027F3E */
-#define story_1_dropped_object_steps_ADDRESS 0x7F3Fu    /* 027F3F */
+#define story_1_dropped_object_steps_ADDRESS_4p 0x7F3Fu    /* 027F3F */
+#define story_1_dropped_object_steps_ADDRESS_2p 0x7F45u    /* 027F45 */
+#define story_1_dropped_object_steps_ADDRESS VERSIONED(story_1_dropped_object_steps_ADDRESS_4p, story_1_dropped_object_steps_ADDRESS_2p)
 #define story_1_dropped_object_steps_rest_ADDRESS 0x7F41u    /* 027F41 */
 #define story_1_dropped_object_steps_rest_2_ADDRESS 0x7F42u    /* 027F42 */
-#define story_1_marge_start_ADDRESS 0x7F43u    /* 027F43 */
-#define story_1_homer_start_ADDRESS 0x7F4Du    /* 027F4D */
-#define story_1_bart_start_ADDRESS 0x7F57u    /* 027F57 */
-#define story_1_lisa_start_ADDRESS 0x7F61u    /* 027F61 */
-#define story_1_text_start_ADDRESS 0x7F6Bu    /* 027F6B */
-#define story_1_smithers_start_ADDRESS 0x7F75u    /* 027F75 */
-#define story_1_first_goon_start_ADDRESS 0x7F7Fu    /* 027F7F */
-#define story_1_second_goon_start_ADDRESS 0x7F89u    /* 027F89 */
-#define story_1_second_goon_start_rest_ADDRESS 0x7F93u    /* 027F93 */
-#define story_1_street_object_start_1_ADDRESS 0x7F9Du    /* 027F9D */
-#define story_1_street_object_start_1_rest_ADDRESS 0x7FA7u    /* 027FA7 */
-#define story_1_street_object_start_2_ADDRESS 0x7FB1u    /* 027FB1 */
-#define story_1_street_text_start_ADDRESS 0x7FBBu    /* 027FBB */
-#define story_1_redraw_text_start_ADDRESS 0x7FC5u    /* 027FC5 */
-#define story_1_pan_text_start_ADDRESS 0x7FCFu    /* 027FCF */
-#define story_1_last_view_text_start_ADDRESS 0x7FD9u    /* 027FD9 */
-#define story_1_smithers_drop_start_ADDRESS 0x7FE3u    /* 027FE3 */
-#define boss_door_states_ADDRESS 0x7FEDu    /* 027FED */
-#define boss_door_stage_8_states_ADDRESS 0x7FF3u    /* 027FF3 */
-#define cemetery_umbrella_goon_float_down_fill_ADDRESS 0x75C1u    /* 0295C1 */
+#define story_1_marge_start_ADDRESS_4p 0x7F43u    /* 027F43 */
+#define story_1_marge_start_ADDRESS_2p 0x7F49u    /* 027F49 */
+#define story_1_marge_start_ADDRESS VERSIONED(story_1_marge_start_ADDRESS_4p, story_1_marge_start_ADDRESS_2p)
+#define story_1_homer_start_ADDRESS_4p 0x7F4Du    /* 027F4D */
+#define story_1_homer_start_ADDRESS_2p 0x7F53u    /* 027F53 */
+#define story_1_homer_start_ADDRESS VERSIONED(story_1_homer_start_ADDRESS_4p, story_1_homer_start_ADDRESS_2p)
+#define story_1_bart_start_ADDRESS_4p 0x7F57u    /* 027F57 */
+#define story_1_bart_start_ADDRESS_2p 0x7F5Du    /* 027F5D */
+#define story_1_bart_start_ADDRESS VERSIONED(story_1_bart_start_ADDRESS_4p, story_1_bart_start_ADDRESS_2p)
+#define story_1_lisa_start_ADDRESS_4p 0x7F61u    /* 027F61 */
+#define story_1_lisa_start_ADDRESS_2p 0x7F67u    /* 027F67 */
+#define story_1_lisa_start_ADDRESS VERSIONED(story_1_lisa_start_ADDRESS_4p, story_1_lisa_start_ADDRESS_2p)
+#define story_1_text_start_ADDRESS_4p 0x7F6Bu    /* 027F6B */
+#define story_1_text_start_ADDRESS_2p 0x7F71u    /* 027F71 */
+#define story_1_text_start_ADDRESS VERSIONED(story_1_text_start_ADDRESS_4p, story_1_text_start_ADDRESS_2p)
+#define story_1_smithers_start_ADDRESS_4p 0x7F75u    /* 027F75 */
+#define story_1_smithers_start_ADDRESS_2p 0x7F7Bu    /* 027F7B */
+#define story_1_smithers_start_ADDRESS VERSIONED(story_1_smithers_start_ADDRESS_4p, story_1_smithers_start_ADDRESS_2p)
+#define story_1_first_goon_start_ADDRESS_4p 0x7F7Fu    /* 027F7F */
+#define story_1_first_goon_start_ADDRESS_2p 0x7F85u    /* 027F85 */
+#define story_1_first_goon_start_ADDRESS VERSIONED(story_1_first_goon_start_ADDRESS_4p, story_1_first_goon_start_ADDRESS_2p)
+#define story_1_second_goon_start_ADDRESS_4p 0x7F89u    /* 027F89 */
+#define story_1_second_goon_start_ADDRESS_2p 0x7F8Fu    /* 027F8F */
+#define story_1_second_goon_start_ADDRESS VERSIONED(story_1_second_goon_start_ADDRESS_4p, story_1_second_goon_start_ADDRESS_2p)
+#define story_1_second_goon_start_rest_ADDRESS_4p 0x7F93u    /* 027F93 */
+#define story_1_second_goon_start_rest_ADDRESS_2p 0x7F99u    /* 027F99 */
+#define story_1_second_goon_start_rest_ADDRESS VERSIONED(story_1_second_goon_start_rest_ADDRESS_4p, story_1_second_goon_start_rest_ADDRESS_2p)
+#define story_1_street_object_start_1_ADDRESS_4p 0x7F9Du    /* 027F9D */
+#define story_1_street_object_start_1_ADDRESS_2p 0x7FA3u    /* 027FA3 */
+#define story_1_street_object_start_1_ADDRESS VERSIONED(story_1_street_object_start_1_ADDRESS_4p, story_1_street_object_start_1_ADDRESS_2p)
+#define story_1_street_object_start_1_rest_ADDRESS_4p 0x7FA7u    /* 027FA7 */
+#define story_1_street_object_start_1_rest_ADDRESS_2p 0x7FADu    /* 027FAD */
+#define story_1_street_object_start_1_rest_ADDRESS VERSIONED(story_1_street_object_start_1_rest_ADDRESS_4p, story_1_street_object_start_1_rest_ADDRESS_2p)
+#define story_1_street_object_start_2_ADDRESS_4p 0x7FB1u    /* 027FB1 */
+#define story_1_street_object_start_2_ADDRESS_2p 0x7FB7u    /* 027FB7 */
+#define story_1_street_object_start_2_ADDRESS VERSIONED(story_1_street_object_start_2_ADDRESS_4p, story_1_street_object_start_2_ADDRESS_2p)
+#define story_1_street_text_start_ADDRESS_4p 0x7FBBu    /* 027FBB */
+#define story_1_street_text_start_ADDRESS_2p 0x7FC1u    /* 027FC1 */
+#define story_1_street_text_start_ADDRESS VERSIONED(story_1_street_text_start_ADDRESS_4p, story_1_street_text_start_ADDRESS_2p)
+#define story_1_redraw_text_start_ADDRESS_4p 0x7FC5u    /* 027FC5 */
+#define story_1_redraw_text_start_ADDRESS_2p 0x7FCBu    /* 027FCB */
+#define story_1_redraw_text_start_ADDRESS VERSIONED(story_1_redraw_text_start_ADDRESS_4p, story_1_redraw_text_start_ADDRESS_2p)
+#define story_1_pan_text_start_ADDRESS_4p 0x7FCFu    /* 027FCF */
+#define story_1_pan_text_start_ADDRESS_2p 0x7FD5u    /* 027FD5 */
+#define story_1_pan_text_start_ADDRESS VERSIONED(story_1_pan_text_start_ADDRESS_4p, story_1_pan_text_start_ADDRESS_2p)
+#define story_1_last_view_text_start_ADDRESS_4p 0x7FD9u    /* 027FD9 */
+#define story_1_last_view_text_start_ADDRESS_2p 0x7FDFu    /* 027FDF */
+#define story_1_last_view_text_start_ADDRESS VERSIONED(story_1_last_view_text_start_ADDRESS_4p, story_1_last_view_text_start_ADDRESS_2p)
+#define story_1_smithers_drop_start_ADDRESS_4p 0x7FE3u    /* 027FE3 */
+#define story_1_smithers_drop_start_ADDRESS_2p 0x7FE9u    /* 027FE9 */
+#define story_1_smithers_drop_start_ADDRESS VERSIONED(story_1_smithers_drop_start_ADDRESS_4p, story_1_smithers_drop_start_ADDRESS_2p)
+#define boss_door_states_ADDRESS_4p 0x7FEDu    /* 027FED */
+#define boss_door_states_ADDRESS_2p 0x7FF3u    /* 027FF3 */
+#define boss_door_states_ADDRESS VERSIONED(boss_door_states_ADDRESS_4p, boss_door_states_ADDRESS_2p)
+#define boss_door_stage_8_states_ADDRESS_4p 0x7FF3u    /* 027FF3 */
+#define boss_door_stage_8_states_ADDRESS_2p 0x7FF9u    /* 027FF9 */
+#define boss_door_stage_8_states_ADDRESS VERSIONED(boss_door_stage_8_states_ADDRESS_4p, boss_door_stage_8_states_ADDRESS_2p)
+#define cemetery_umbrella_goon_float_down_fill_ADDRESS_4p 0x75C1u    /* 0295C1 */
+#define cemetery_umbrella_goon_float_down_fill_ADDRESS_2p 0x75C6u    /* 0295C6 */
+#define cemetery_umbrella_goon_float_down_fill_ADDRESS VERSIONED(cemetery_umbrella_goon_float_down_fill_ADDRESS_4p, cemetery_umbrella_goon_float_down_fill_ADDRESS_2p)
 #define goon_base_object_setup_box_ADDRESS 0x7800u    /* 029800 */
 #define goon_close_grabber_set_up_enemy_behaviour_ADDRESS 0x7808u    /* 029808 */
 #define goon_striker_set_up_enemy_behaviour_ADDRESS 0x7860u    /* 029860 */
@@ -3649,7 +4253,9 @@ extern const void *reset_vector_data;
 #define carried_item_setup_box_ADDRESS 0x6191u    /* 02E191 */
 #define carried_item_setup_box_rest_ADDRESS 0x6199u    /* 02E199 */
 #define carried_item_setup_box_rest_2_ADDRESS 0x61A1u    /* 02E1A1 */
-#define unused_homer_object_rest_fill_ADDRESS 0x785Fu    /* 02F85F */
+#define unused_homer_object_rest_fill_ADDRESS_4p 0x785Fu    /* 02F85F */
+#define unused_homer_object_rest_fill_ADDRESS_2p 0x785Eu    /* 02F85E */
+#define unused_homer_object_rest_fill_ADDRESS VERSIONED(unused_homer_object_rest_fill_ADDRESS_4p, unused_homer_object_rest_fill_ADDRESS_2p)
 #define looping_scenery_setup_box_ADDRESS 0x7A00u    /* 02FA00 */
 #define looping_scenery_states_ADDRESS 0x7A08u    /* 02FA08 */
 #define looping_scenery_setup_ADDRESS 0x7A0Cu    /* 02FA0C */
@@ -3666,111 +4272,321 @@ extern const void *reset_vector_data;
 #define item_setups_rest_2_ADDRESS 0x7A7Cu    /* 02FA7C */
 #define item_setups_rest_3_ADDRESS 0x7A82u    /* 02FA82 */
 #define food_jump_out_states_ADDRESS 0x7A88u    /* 02FA88 */
-#define food_jump_out_setup_ADDRESS 0x7A96u    /* 02FA96 */
-#define food_states_ADDRESS 0x7AC4u    /* 02FAC4 */
-#define food_setup_ADDRESS 0x7ADEu    /* 02FADE */
-#define dropped_food_states_ADDRESS 0x7AE4u    /* 02FAE4 */
-#define girl_with_food_states_ADDRESS 0x7AECu    /* 02FAEC */
-#define girl_with_food_setup_ADDRESS 0x7AFAu    /* 02FAFA */
-#define girl_with_food_partners_rest_ADDRESS 0x7B08u    /* 02FB08 */
-#define girl_with_food_partners_rest_2_ADDRESS 0x7B10u    /* 02FB10 */
-#define girl_with_food_partners_rest_3_ADDRESS 0x7B18u    /* 02FB18 */
-#define girl_with_food_partners_rest_4_ADDRESS 0x7B20u    /* 02FB20 */
-#define girl_with_food_food_drops_rest_ADDRESS 0x7B30u    /* 02FB30 */
-#define girl_with_food_food_drops_rest_2_ADDRESS 0x7B38u    /* 02FB38 */
-#define girl_with_food_food_drops_rest_3_ADDRESS 0x7B40u    /* 02FB40 */
-#define girl_with_food_food_drops_rest_4_ADDRESS 0x7B48u    /* 02FB48 */
-#define sideshow_bob_states_ADDRESS 0x7B50u    /* 02FB50 */
-#define sideshow_bob_setup_ADDRESS 0x7B5Eu    /* 02FB5E */
-#define sideshow_bob_drop_food_child_ADDRESS 0x7B64u    /* 02FB64 */
-#define item_carrier_states_ADDRESS 0x7B6Cu    /* 02FB6C */
-#define carried_item_setup_ADDRESS 0x7B80u    /* 02FB80 */
-#define carried_item_setup_rest_ADDRESS 0x7B86u    /* 02FB86 */
-#define carried_item_setup_rest_2_ADDRESS 0x7B8Cu    /* 02FB8C */
-#define item_carrier_items_rest_ADDRESS 0x7B98u    /* 02FB98 */
-#define item_carrier_items_rest_2_ADDRESS 0x7BA0u    /* 02FBA0 */
-#define item_carrier_items_rest_3_ADDRESS 0x7BA8u    /* 02FBA8 */
-#define carried_item_states_ADDRESS 0x7BB0u    /* 02FBB0 */
-#define bystander_setup_box_ADDRESS 0x7BBBu    /* 02FBBB */
-#define bystander_states_ADDRESS 0x7BC3u    /* 02FBC3 */
-#define bystander_setup_ADDRESS 0x7BD9u    /* 02FBD9 */
-#define fireman_goon_object_setup_box_ADDRESS 0x7BDFu    /* 02FBDF */
-#define fireman_goon_missile_setup_box_ADDRESS 0x7BE7u    /* 02FBE7 */
-#define fireman_goon_setup_enemy_behaviour_ADDRESS 0x7BEFu    /* 02FBEF */
-#define bystander_gone_table_ADDRESS 0x7C47u    /* 02FC47 */
-#define fireman_goon_object_setup_ADDRESS 0x7C53u    /* 02FC53 */
-#define fireman_goon_entrance_steps_table_ADDRESS 0x7C65u    /* 02FC65 */
-#define fireman_goon_throw_steps_ADDRESS 0x7C6Du    /* 02FC6D */
-#define fireman_goon_put_in_missile_child_ADDRESS 0x7C73u    /* 02FC73 */
-#define fireman_goon_missile_states_ADDRESS 0x7C79u    /* 02FC79 */
-#define fireman_goon_missile_setup_ADDRESS 0x7C81u    /* 02FC81 */
-#define kent_brockman_setup_box_ADDRESS 0x7C87u    /* 02FC87 */
-#define kent_brockman_states_ADDRESS 0x7C8Fu    /* 02FC8F */
-#define kent_brockman_setup_ADDRESS 0x7C99u    /* 02FC99 */
-#define one_eared_rabbit_body_box_ADDRESS 0x7CA6u    /* 02FCA6 */
-#define clown_ball_setup_box_ADDRESS 0x7CAEu    /* 02FCAE */
-#define one_eared_rabbit_strike_hit_box_ADDRESS 0x7CB6u    /* 02FCB6 */
-#define clown_on_ball_body_box_ADDRESS 0x7CBEu    /* 02FCBE */
-#define clown_on_ball_strike_box_ADDRESS 0x7CC6u    /* 02FCC6 */
-#define teacup_goon_body_box_ADDRESS 0x7CCEu    /* 02FCCE */
-#define teacup_goon_leap_off_box_ADDRESS 0x7CD6u    /* 02FCD6 */
-#define teacup_goon_piece_setup_box_ADDRESS 0x7CDEu    /* 02FCDE */
-#define one_eared_rabbit_start_enemy_behaviour_ADDRESS 0x7CE6u    /* 02FCE6 */
-#define clown_on_ball_start_enemy_behaviour_ADDRESS 0x7D3Eu    /* 02FD3E */
-#define teacup_goon_ride_states_ADDRESS 0x7D96u    /* 02FD96 */
-#define teacup_goon_ride_put_in_arms_child_ADDRESS 0x7DA7u    /* 02FDA7 */
-#define teacup_goon_ride_end_child_ADDRESS 0x7DADu    /* 02FDAD */
-#define teacup_goon_ride_arm_states_ADDRESS 0x7DB5u    /* 02FDB5 */
-#define teacup_goon_ride_setup_ADDRESS 0x7DBFu    /* 02FDBF */
-#define teacup_goon_ride_arm_put_in_riders_child_ADDRESS 0x7DC5u    /* 02FDC5 */
-#define teacup_goon_piece_states_ADDRESS 0x7DCDu    /* 02FDCD */
-#define teacup_goon_piece_setup_ADDRESS 0x7DD3u    /* 02FDD3 */
-#define teacup_goon_piece_setup_rest_ADDRESS 0x7DD9u    /* 02FDD9 */
-#define teacup_goon_piece_blink_table_ADDRESS 0x7DDDu    /* 02FDDD */
-#define teacup_goon_beaten_child_ADDRESS 0x7DF3u    /* 02FDF3 */
-#define teacup_goon_hit_steps_table_ADDRESS 0x7DF9u    /* 02FDF9 */
-#define teacup_goon_setup_ADDRESS 0x7E01u    /* 02FE01 */
-#define teacup_goon_fight_steps_table_ADDRESS 0x7E07u    /* 02FE07 */
-#define unused_goon_states_ADDRESS 0x7E0Fu    /* 02FE0F */
-#define teacup_goon_hop_wait_table_ADDRESS 0x7E1Bu    /* 02FE1B */
-#define one_eared_rabbit_setup_ADDRESS 0x7E27u    /* 02FE27 */
-#define one_eared_rabbit_entrance_step_handlers_ADDRESS 0x7E2Du    /* 02FE2D */
-#define one_eared_rabbit_step_back_steps_ADDRESS 0x7E37u    /* 02FE37 */
-#define one_eared_rabbit_strike_steps_ADDRESS 0x7E3Bu    /* 02FE3B */
-#define clown_ball_states_ADDRESS 0x7E47u    /* 02FE47 */
-#define clown_ball_burst_actions_ADDRESS 0x7E4Fu    /* 02FE4F */
-#define clown_ball_setup_ADDRESS 0x7E53u    /* 02FE53 */
-#define clown_ball_vanish_table_ADDRESS 0x7E59u    /* 02FE59 */
-#define clown_on_ball_setup_ADDRESS 0x7E65u    /* 02FE65 */
-#define clown_on_ball_strike_steps_ADDRESS 0x7E73u    /* 02FE73 */
-#define clown_on_ball_jump_steps_ADDRESS 0x7E77u    /* 02FE77 */
-#define clown_on_ball_charge_steps_ADDRESS 0x7E7Bu    /* 02FE7B */
-#define clown_on_ball_pause_steps_ADDRESS 0x7E83u    /* 02FE83 */
-#define clown_on_ball_hop_steps_ADDRESS 0x7E8Bu    /* 02FE8B */
-#define krustyland_bear_setup_box_ADDRESS 0x7ECFu    /* 02FECF */
-#define caged_gorilla_body_box_ADDRESS 0x7ED7u    /* 02FED7 */
-#define caged_gorilla_hit_box_ADDRESS 0x7EDFu    /* 02FEDF */
-#define buzzing_chaser_setup_box_ADDRESS 0x7EE7u    /* 02FEE7 */
-#define bluebird_setup_box_ADDRESS 0x7EEFu    /* 02FEEF */
-#define random_pose_figure_setup_box_ADDRESS 0x7EF7u    /* 02FEF7 */
-#define random_pose_figure_setup_box_rest_ADDRESS 0x7EFFu    /* 02FEFF */
-#define unused_homer_object_setup_box_ADDRESS 0x7F0Fu    /* 02FF0F */
-#define krustyland_bear_states_ADDRESS 0x7F17u    /* 02FF17 */
-#define krustyland_bear_setup_ADDRESS 0x7F23u    /* 02FF23 */
-#define caged_gorilla_states_ADDRESS 0x7F29u    /* 02FF29 */
-#define caged_gorilla_setup_ADDRESS 0x7F35u    /* 02FF35 */
-#define buzzing_chaser_states_ADDRESS 0x7F3Du    /* 02FF3D */
-#define buzzing_chaser_setup_ADDRESS 0x7F49u    /* 02FF49 */
-#define bluebird_states_ADDRESS 0x7F4Fu    /* 02FF4F */
-#define bluebird_setup_ADDRESS 0x7F65u    /* 02FF65 */
-#define random_pose_figure_states_ADDRESS 0x7FA3u    /* 02FFA3 */
-#define random_pose_figure_setup_ADDRESS 0x7FA7u    /* 02FFA7 */
-#define random_figure_poses_rest_ADDRESS 0x7FC5u    /* 02FFC5 */
-#define unused_homer_object_states_ADDRESS 0x7FC9u    /* 02FFC9 */
-#define unused_homer_object_setup_ADDRESS 0x7FD5u    /* 02FFD5 */
-#define unused_homer_object_setup_fill_ADDRESS 0x7FDBu    /* 02FFDB */
-#define cloud_devil_drop_bolt_child_ADDRESS 0x6FAEu    /* 030FAE */
-#define woman_in_green_carrier_done_fill_ADDRESS 0x76C3u    /* 0316C3 */
+#define food_jump_out_setup_ADDRESS_4p 0x7A96u    /* 02FA96 */
+#define food_jump_out_setup_ADDRESS_2p 0x7A98u    /* 02FA98 */
+#define food_jump_out_setup_ADDRESS VERSIONED(food_jump_out_setup_ADDRESS_4p, food_jump_out_setup_ADDRESS_2p)
+#define food_states_ADDRESS_4p 0x7AC4u    /* 02FAC4 */
+#define food_states_ADDRESS_2p 0x7AC6u    /* 02FAC6 */
+#define food_states_ADDRESS VERSIONED(food_states_ADDRESS_4p, food_states_ADDRESS_2p)
+#define food_setup_ADDRESS_4p 0x7ADEu    /* 02FADE */
+#define food_setup_ADDRESS_2p 0x7AE0u    /* 02FAE0 */
+#define food_setup_ADDRESS VERSIONED(food_setup_ADDRESS_4p, food_setup_ADDRESS_2p)
+#define dropped_food_states_ADDRESS_4p 0x7AE4u    /* 02FAE4 */
+#define dropped_food_states_ADDRESS_2p 0x7AE6u    /* 02FAE6 */
+#define dropped_food_states_ADDRESS VERSIONED(dropped_food_states_ADDRESS_4p, dropped_food_states_ADDRESS_2p)
+#define girl_with_food_states_ADDRESS_4p 0x7AECu    /* 02FAEC */
+#define girl_with_food_states_ADDRESS_2p 0x7AEEu    /* 02FAEE */
+#define girl_with_food_states_ADDRESS VERSIONED(girl_with_food_states_ADDRESS_4p, girl_with_food_states_ADDRESS_2p)
+#define girl_with_food_setup_ADDRESS_4p 0x7AFAu    /* 02FAFA */
+#define girl_with_food_setup_ADDRESS_2p 0x7AFCu    /* 02FAFC */
+#define girl_with_food_setup_ADDRESS VERSIONED(girl_with_food_setup_ADDRESS_4p, girl_with_food_setup_ADDRESS_2p)
+#define girl_with_food_partners_rest_ADDRESS_4p 0x7B08u    /* 02FB08 */
+#define girl_with_food_partners_rest_ADDRESS_2p 0x7B0Au    /* 02FB0A */
+#define girl_with_food_partners_rest_ADDRESS VERSIONED(girl_with_food_partners_rest_ADDRESS_4p, girl_with_food_partners_rest_ADDRESS_2p)
+#define girl_with_food_partners_rest_2_ADDRESS_4p 0x7B10u    /* 02FB10 */
+#define girl_with_food_partners_rest_2_ADDRESS_2p 0x7B12u    /* 02FB12 */
+#define girl_with_food_partners_rest_2_ADDRESS VERSIONED(girl_with_food_partners_rest_2_ADDRESS_4p, girl_with_food_partners_rest_2_ADDRESS_2p)
+#define girl_with_food_partners_rest_3_ADDRESS_4p 0x7B18u    /* 02FB18 */
+#define girl_with_food_partners_rest_3_ADDRESS_2p 0x7B1Au    /* 02FB1A */
+#define girl_with_food_partners_rest_3_ADDRESS VERSIONED(girl_with_food_partners_rest_3_ADDRESS_4p, girl_with_food_partners_rest_3_ADDRESS_2p)
+#define girl_with_food_partners_rest_4_ADDRESS_4p 0x7B20u    /* 02FB20 */
+#define girl_with_food_partners_rest_4_ADDRESS_2p 0x7B22u    /* 02FB22 */
+#define girl_with_food_partners_rest_4_ADDRESS VERSIONED(girl_with_food_partners_rest_4_ADDRESS_4p, girl_with_food_partners_rest_4_ADDRESS_2p)
+#define girl_with_food_food_drops_rest_ADDRESS_4p 0x7B30u    /* 02FB30 */
+#define girl_with_food_food_drops_rest_ADDRESS_2p 0x7B32u    /* 02FB32 */
+#define girl_with_food_food_drops_rest_ADDRESS VERSIONED(girl_with_food_food_drops_rest_ADDRESS_4p, girl_with_food_food_drops_rest_ADDRESS_2p)
+#define girl_with_food_food_drops_rest_2_ADDRESS_4p 0x7B38u    /* 02FB38 */
+#define girl_with_food_food_drops_rest_2_ADDRESS_2p 0x7B3Au    /* 02FB3A */
+#define girl_with_food_food_drops_rest_2_ADDRESS VERSIONED(girl_with_food_food_drops_rest_2_ADDRESS_4p, girl_with_food_food_drops_rest_2_ADDRESS_2p)
+#define girl_with_food_food_drops_rest_3_ADDRESS_4p 0x7B40u    /* 02FB40 */
+#define girl_with_food_food_drops_rest_3_ADDRESS_2p 0x7B42u    /* 02FB42 */
+#define girl_with_food_food_drops_rest_3_ADDRESS VERSIONED(girl_with_food_food_drops_rest_3_ADDRESS_4p, girl_with_food_food_drops_rest_3_ADDRESS_2p)
+#define girl_with_food_food_drops_rest_4_ADDRESS_4p 0x7B48u    /* 02FB48 */
+#define girl_with_food_food_drops_rest_4_ADDRESS_2p 0x7B4Au    /* 02FB4A */
+#define girl_with_food_food_drops_rest_4_ADDRESS VERSIONED(girl_with_food_food_drops_rest_4_ADDRESS_4p, girl_with_food_food_drops_rest_4_ADDRESS_2p)
+#define sideshow_bob_states_ADDRESS_4p 0x7B50u    /* 02FB50 */
+#define sideshow_bob_states_ADDRESS_2p 0x7B52u    /* 02FB52 */
+#define sideshow_bob_states_ADDRESS VERSIONED(sideshow_bob_states_ADDRESS_4p, sideshow_bob_states_ADDRESS_2p)
+#define sideshow_bob_setup_ADDRESS_4p 0x7B5Eu    /* 02FB5E */
+#define sideshow_bob_setup_ADDRESS_2p 0x7B60u    /* 02FB60 */
+#define sideshow_bob_setup_ADDRESS VERSIONED(sideshow_bob_setup_ADDRESS_4p, sideshow_bob_setup_ADDRESS_2p)
+#define sideshow_bob_drop_food_child_ADDRESS_4p 0x7B64u    /* 02FB64 */
+#define sideshow_bob_drop_food_child_ADDRESS_2p 0x7B66u    /* 02FB66 */
+#define sideshow_bob_drop_food_child_ADDRESS VERSIONED(sideshow_bob_drop_food_child_ADDRESS_4p, sideshow_bob_drop_food_child_ADDRESS_2p)
+#define item_carrier_states_ADDRESS_4p 0x7B6Cu    /* 02FB6C */
+#define item_carrier_states_ADDRESS_2p 0x7B6Eu    /* 02FB6E */
+#define item_carrier_states_ADDRESS VERSIONED(item_carrier_states_ADDRESS_4p, item_carrier_states_ADDRESS_2p)
+#define carried_item_setup_ADDRESS_4p 0x7B80u    /* 02FB80 */
+#define carried_item_setup_ADDRESS_2p 0x7B82u    /* 02FB82 */
+#define carried_item_setup_ADDRESS VERSIONED(carried_item_setup_ADDRESS_4p, carried_item_setup_ADDRESS_2p)
+#define carried_item_setup_rest_ADDRESS_4p 0x7B86u    /* 02FB86 */
+#define carried_item_setup_rest_ADDRESS_2p 0x7B88u    /* 02FB88 */
+#define carried_item_setup_rest_ADDRESS VERSIONED(carried_item_setup_rest_ADDRESS_4p, carried_item_setup_rest_ADDRESS_2p)
+#define carried_item_setup_rest_2_ADDRESS_4p 0x7B8Cu    /* 02FB8C */
+#define carried_item_setup_rest_2_ADDRESS_2p 0x7B8Eu    /* 02FB8E */
+#define carried_item_setup_rest_2_ADDRESS VERSIONED(carried_item_setup_rest_2_ADDRESS_4p, carried_item_setup_rest_2_ADDRESS_2p)
+#define item_carrier_items_rest_ADDRESS_4p 0x7B98u    /* 02FB98 */
+#define item_carrier_items_rest_ADDRESS_2p 0x7B9Au    /* 02FB9A */
+#define item_carrier_items_rest_ADDRESS VERSIONED(item_carrier_items_rest_ADDRESS_4p, item_carrier_items_rest_ADDRESS_2p)
+#define item_carrier_items_rest_2_ADDRESS_4p 0x7BA0u    /* 02FBA0 */
+#define item_carrier_items_rest_2_ADDRESS_2p 0x7BA2u    /* 02FBA2 */
+#define item_carrier_items_rest_2_ADDRESS VERSIONED(item_carrier_items_rest_2_ADDRESS_4p, item_carrier_items_rest_2_ADDRESS_2p)
+#define item_carrier_items_rest_3_ADDRESS_4p 0x7BA8u    /* 02FBA8 */
+#define item_carrier_items_rest_3_ADDRESS_2p 0x7BAAu    /* 02FBAA */
+#define item_carrier_items_rest_3_ADDRESS VERSIONED(item_carrier_items_rest_3_ADDRESS_4p, item_carrier_items_rest_3_ADDRESS_2p)
+#define carried_item_states_ADDRESS_4p 0x7BB0u    /* 02FBB0 */
+#define carried_item_states_ADDRESS_2p 0x7BB2u    /* 02FBB2 */
+#define carried_item_states_ADDRESS VERSIONED(carried_item_states_ADDRESS_4p, carried_item_states_ADDRESS_2p)
+#define bystander_setup_box_ADDRESS_4p 0x7BBBu    /* 02FBBB */
+#define bystander_setup_box_ADDRESS_2p 0x7BBDu    /* 02FBBD */
+#define bystander_setup_box_ADDRESS VERSIONED(bystander_setup_box_ADDRESS_4p, bystander_setup_box_ADDRESS_2p)
+#define bystander_states_ADDRESS_4p 0x7BC3u    /* 02FBC3 */
+#define bystander_states_ADDRESS_2p 0x7BC5u    /* 02FBC5 */
+#define bystander_states_ADDRESS VERSIONED(bystander_states_ADDRESS_4p, bystander_states_ADDRESS_2p)
+#define bystander_setup_ADDRESS_4p 0x7BD9u    /* 02FBD9 */
+#define bystander_setup_ADDRESS_2p 0x7BDBu    /* 02FBDB */
+#define bystander_setup_ADDRESS VERSIONED(bystander_setup_ADDRESS_4p, bystander_setup_ADDRESS_2p)
+#define fireman_goon_object_setup_box_ADDRESS_4p 0x7BDFu    /* 02FBDF */
+#define fireman_goon_object_setup_box_ADDRESS_2p 0x7BE1u    /* 02FBE1 */
+#define fireman_goon_object_setup_box_ADDRESS VERSIONED(fireman_goon_object_setup_box_ADDRESS_4p, fireman_goon_object_setup_box_ADDRESS_2p)
+#define fireman_goon_missile_setup_box_ADDRESS_4p 0x7BE7u    /* 02FBE7 */
+#define fireman_goon_missile_setup_box_ADDRESS_2p 0x7BE9u    /* 02FBE9 */
+#define fireman_goon_missile_setup_box_ADDRESS VERSIONED(fireman_goon_missile_setup_box_ADDRESS_4p, fireman_goon_missile_setup_box_ADDRESS_2p)
+#define fireman_goon_setup_enemy_behaviour_ADDRESS_4p 0x7BEFu    /* 02FBEF */
+#define fireman_goon_setup_enemy_behaviour_ADDRESS_2p 0x7BF1u    /* 02FBF1 */
+#define fireman_goon_setup_enemy_behaviour_ADDRESS VERSIONED(fireman_goon_setup_enemy_behaviour_ADDRESS_4p, fireman_goon_setup_enemy_behaviour_ADDRESS_2p)
+#define bystander_gone_table_ADDRESS_4p 0x7C47u    /* 02FC47 */
+#define bystander_gone_table_ADDRESS_2p 0x7C49u    /* 02FC49 */
+#define bystander_gone_table_ADDRESS VERSIONED(bystander_gone_table_ADDRESS_4p, bystander_gone_table_ADDRESS_2p)
+#define fireman_goon_object_setup_ADDRESS_4p 0x7C53u    /* 02FC53 */
+#define fireman_goon_object_setup_ADDRESS_2p 0x7C55u    /* 02FC55 */
+#define fireman_goon_object_setup_ADDRESS VERSIONED(fireman_goon_object_setup_ADDRESS_4p, fireman_goon_object_setup_ADDRESS_2p)
+#define fireman_goon_entrance_steps_table_ADDRESS_4p 0x7C65u    /* 02FC65 */
+#define fireman_goon_entrance_steps_table_ADDRESS_2p 0x7C67u    /* 02FC67 */
+#define fireman_goon_entrance_steps_table_ADDRESS VERSIONED(fireman_goon_entrance_steps_table_ADDRESS_4p, fireman_goon_entrance_steps_table_ADDRESS_2p)
+#define fireman_goon_throw_steps_ADDRESS_4p 0x7C6Du    /* 02FC6D */
+#define fireman_goon_throw_steps_ADDRESS_2p 0x7C6Fu    /* 02FC6F */
+#define fireman_goon_throw_steps_ADDRESS VERSIONED(fireman_goon_throw_steps_ADDRESS_4p, fireman_goon_throw_steps_ADDRESS_2p)
+#define fireman_goon_put_in_missile_child_ADDRESS_4p 0x7C73u    /* 02FC73 */
+#define fireman_goon_put_in_missile_child_ADDRESS_2p 0x7C75u    /* 02FC75 */
+#define fireman_goon_put_in_missile_child_ADDRESS VERSIONED(fireman_goon_put_in_missile_child_ADDRESS_4p, fireman_goon_put_in_missile_child_ADDRESS_2p)
+#define fireman_goon_missile_states_ADDRESS_4p 0x7C79u    /* 02FC79 */
+#define fireman_goon_missile_states_ADDRESS_2p 0x7C7Bu    /* 02FC7B */
+#define fireman_goon_missile_states_ADDRESS VERSIONED(fireman_goon_missile_states_ADDRESS_4p, fireman_goon_missile_states_ADDRESS_2p)
+#define fireman_goon_missile_setup_ADDRESS_4p 0x7C81u    /* 02FC81 */
+#define fireman_goon_missile_setup_ADDRESS_2p 0x7C83u    /* 02FC83 */
+#define fireman_goon_missile_setup_ADDRESS VERSIONED(fireman_goon_missile_setup_ADDRESS_4p, fireman_goon_missile_setup_ADDRESS_2p)
+#define kent_brockman_setup_box_ADDRESS_4p 0x7C87u    /* 02FC87 */
+#define kent_brockman_setup_box_ADDRESS_2p 0x7C89u    /* 02FC89 */
+#define kent_brockman_setup_box_ADDRESS VERSIONED(kent_brockman_setup_box_ADDRESS_4p, kent_brockman_setup_box_ADDRESS_2p)
+#define kent_brockman_states_ADDRESS_4p 0x7C8Fu    /* 02FC8F */
+#define kent_brockman_states_ADDRESS_2p 0x7C91u    /* 02FC91 */
+#define kent_brockman_states_ADDRESS VERSIONED(kent_brockman_states_ADDRESS_4p, kent_brockman_states_ADDRESS_2p)
+#define kent_brockman_setup_ADDRESS_4p 0x7C99u    /* 02FC99 */
+#define kent_brockman_setup_ADDRESS_2p 0x7C9Bu    /* 02FC9B */
+#define kent_brockman_setup_ADDRESS VERSIONED(kent_brockman_setup_ADDRESS_4p, kent_brockman_setup_ADDRESS_2p)
+#define one_eared_rabbit_body_box_ADDRESS_4p 0x7CA6u    /* 02FCA6 */
+#define one_eared_rabbit_body_box_ADDRESS_2p 0x7CA8u    /* 02FCA8 */
+#define one_eared_rabbit_body_box_ADDRESS VERSIONED(one_eared_rabbit_body_box_ADDRESS_4p, one_eared_rabbit_body_box_ADDRESS_2p)
+#define clown_ball_setup_box_ADDRESS_4p 0x7CAEu    /* 02FCAE */
+#define clown_ball_setup_box_ADDRESS_2p 0x7CB0u    /* 02FCB0 */
+#define clown_ball_setup_box_ADDRESS VERSIONED(clown_ball_setup_box_ADDRESS_4p, clown_ball_setup_box_ADDRESS_2p)
+#define one_eared_rabbit_strike_hit_box_ADDRESS_4p 0x7CB6u    /* 02FCB6 */
+#define one_eared_rabbit_strike_hit_box_ADDRESS_2p 0x7CB8u    /* 02FCB8 */
+#define one_eared_rabbit_strike_hit_box_ADDRESS VERSIONED(one_eared_rabbit_strike_hit_box_ADDRESS_4p, one_eared_rabbit_strike_hit_box_ADDRESS_2p)
+#define clown_on_ball_body_box_ADDRESS_4p 0x7CBEu    /* 02FCBE */
+#define clown_on_ball_body_box_ADDRESS_2p 0x7CC0u    /* 02FCC0 */
+#define clown_on_ball_body_box_ADDRESS VERSIONED(clown_on_ball_body_box_ADDRESS_4p, clown_on_ball_body_box_ADDRESS_2p)
+#define clown_on_ball_strike_box_ADDRESS_4p 0x7CC6u    /* 02FCC6 */
+#define clown_on_ball_strike_box_ADDRESS_2p 0x7CC8u    /* 02FCC8 */
+#define clown_on_ball_strike_box_ADDRESS VERSIONED(clown_on_ball_strike_box_ADDRESS_4p, clown_on_ball_strike_box_ADDRESS_2p)
+#define teacup_goon_body_box_ADDRESS_4p 0x7CCEu    /* 02FCCE */
+#define teacup_goon_body_box_ADDRESS_2p 0x7CD0u    /* 02FCD0 */
+#define teacup_goon_body_box_ADDRESS VERSIONED(teacup_goon_body_box_ADDRESS_4p, teacup_goon_body_box_ADDRESS_2p)
+#define teacup_goon_leap_off_box_ADDRESS_4p 0x7CD6u    /* 02FCD6 */
+#define teacup_goon_leap_off_box_ADDRESS_2p 0x7CD8u    /* 02FCD8 */
+#define teacup_goon_leap_off_box_ADDRESS VERSIONED(teacup_goon_leap_off_box_ADDRESS_4p, teacup_goon_leap_off_box_ADDRESS_2p)
+#define teacup_goon_piece_setup_box_ADDRESS_4p 0x7CDEu    /* 02FCDE */
+#define teacup_goon_piece_setup_box_ADDRESS_2p 0x7CE0u    /* 02FCE0 */
+#define teacup_goon_piece_setup_box_ADDRESS VERSIONED(teacup_goon_piece_setup_box_ADDRESS_4p, teacup_goon_piece_setup_box_ADDRESS_2p)
+#define one_eared_rabbit_start_enemy_behaviour_ADDRESS_4p 0x7CE6u    /* 02FCE6 */
+#define one_eared_rabbit_start_enemy_behaviour_ADDRESS_2p 0x7CE8u    /* 02FCE8 */
+#define one_eared_rabbit_start_enemy_behaviour_ADDRESS VERSIONED(one_eared_rabbit_start_enemy_behaviour_ADDRESS_4p, one_eared_rabbit_start_enemy_behaviour_ADDRESS_2p)
+#define clown_on_ball_start_enemy_behaviour_ADDRESS_4p 0x7D3Eu    /* 02FD3E */
+#define clown_on_ball_start_enemy_behaviour_ADDRESS_2p 0x7D40u    /* 02FD40 */
+#define clown_on_ball_start_enemy_behaviour_ADDRESS VERSIONED(clown_on_ball_start_enemy_behaviour_ADDRESS_4p, clown_on_ball_start_enemy_behaviour_ADDRESS_2p)
+#define teacup_goon_ride_states_ADDRESS_4p 0x7D96u    /* 02FD96 */
+#define teacup_goon_ride_states_ADDRESS_2p 0x7D98u    /* 02FD98 */
+#define teacup_goon_ride_states_ADDRESS VERSIONED(teacup_goon_ride_states_ADDRESS_4p, teacup_goon_ride_states_ADDRESS_2p)
+#define teacup_goon_ride_put_in_arms_child_ADDRESS_4p 0x7DA7u    /* 02FDA7 */
+#define teacup_goon_ride_put_in_arms_child_ADDRESS_2p 0x7DA9u    /* 02FDA9 */
+#define teacup_goon_ride_put_in_arms_child_ADDRESS VERSIONED(teacup_goon_ride_put_in_arms_child_ADDRESS_4p, teacup_goon_ride_put_in_arms_child_ADDRESS_2p)
+#define teacup_goon_ride_end_child_ADDRESS_4p 0x7DADu    /* 02FDAD */
+#define teacup_goon_ride_end_child_ADDRESS_2p 0x7DAFu    /* 02FDAF */
+#define teacup_goon_ride_end_child_ADDRESS VERSIONED(teacup_goon_ride_end_child_ADDRESS_4p, teacup_goon_ride_end_child_ADDRESS_2p)
+#define teacup_goon_ride_arm_states_ADDRESS_4p 0x7DB5u    /* 02FDB5 */
+#define teacup_goon_ride_arm_states_ADDRESS_2p 0x7DB7u    /* 02FDB7 */
+#define teacup_goon_ride_arm_states_ADDRESS VERSIONED(teacup_goon_ride_arm_states_ADDRESS_4p, teacup_goon_ride_arm_states_ADDRESS_2p)
+#define teacup_goon_ride_setup_ADDRESS_4p 0x7DBFu    /* 02FDBF */
+#define teacup_goon_ride_setup_ADDRESS_2p 0x7DC1u    /* 02FDC1 */
+#define teacup_goon_ride_setup_ADDRESS VERSIONED(teacup_goon_ride_setup_ADDRESS_4p, teacup_goon_ride_setup_ADDRESS_2p)
+#define teacup_goon_ride_arm_put_in_riders_child_ADDRESS_4p 0x7DC5u    /* 02FDC5 */
+#define teacup_goon_ride_arm_put_in_riders_child_ADDRESS_2p 0x7DC7u    /* 02FDC7 */
+#define teacup_goon_ride_arm_put_in_riders_child_ADDRESS VERSIONED(teacup_goon_ride_arm_put_in_riders_child_ADDRESS_4p, teacup_goon_ride_arm_put_in_riders_child_ADDRESS_2p)
+#define teacup_goon_piece_states_ADDRESS_4p 0x7DCDu    /* 02FDCD */
+#define teacup_goon_piece_states_ADDRESS_2p 0x7DCFu    /* 02FDCF */
+#define teacup_goon_piece_states_ADDRESS VERSIONED(teacup_goon_piece_states_ADDRESS_4p, teacup_goon_piece_states_ADDRESS_2p)
+#define teacup_goon_piece_setup_ADDRESS_4p 0x7DD3u    /* 02FDD3 */
+#define teacup_goon_piece_setup_ADDRESS_2p 0x7DD5u    /* 02FDD5 */
+#define teacup_goon_piece_setup_ADDRESS VERSIONED(teacup_goon_piece_setup_ADDRESS_4p, teacup_goon_piece_setup_ADDRESS_2p)
+#define teacup_goon_piece_setup_rest_ADDRESS_4p 0x7DD9u    /* 02FDD9 */
+#define teacup_goon_piece_setup_rest_ADDRESS_2p 0x7DDBu    /* 02FDDB */
+#define teacup_goon_piece_setup_rest_ADDRESS VERSIONED(teacup_goon_piece_setup_rest_ADDRESS_4p, teacup_goon_piece_setup_rest_ADDRESS_2p)
+#define teacup_goon_piece_blink_table_ADDRESS_4p 0x7DDDu    /* 02FDDD */
+#define teacup_goon_piece_blink_table_ADDRESS_2p 0x7DDFu    /* 02FDDF */
+#define teacup_goon_piece_blink_table_ADDRESS VERSIONED(teacup_goon_piece_blink_table_ADDRESS_4p, teacup_goon_piece_blink_table_ADDRESS_2p)
+#define teacup_goon_beaten_child_ADDRESS_4p 0x7DF3u    /* 02FDF3 */
+#define teacup_goon_beaten_child_ADDRESS_2p 0x7DF5u    /* 02FDF5 */
+#define teacup_goon_beaten_child_ADDRESS VERSIONED(teacup_goon_beaten_child_ADDRESS_4p, teacup_goon_beaten_child_ADDRESS_2p)
+#define teacup_goon_hit_steps_table_ADDRESS_4p 0x7DF9u    /* 02FDF9 */
+#define teacup_goon_hit_steps_table_ADDRESS_2p 0x7DFBu    /* 02FDFB */
+#define teacup_goon_hit_steps_table_ADDRESS VERSIONED(teacup_goon_hit_steps_table_ADDRESS_4p, teacup_goon_hit_steps_table_ADDRESS_2p)
+#define teacup_goon_setup_ADDRESS_4p 0x7E01u    /* 02FE01 */
+#define teacup_goon_setup_ADDRESS_2p 0x7E03u    /* 02FE03 */
+#define teacup_goon_setup_ADDRESS VERSIONED(teacup_goon_setup_ADDRESS_4p, teacup_goon_setup_ADDRESS_2p)
+#define teacup_goon_fight_steps_table_ADDRESS_4p 0x7E07u    /* 02FE07 */
+#define teacup_goon_fight_steps_table_ADDRESS_2p 0x7E09u    /* 02FE09 */
+#define teacup_goon_fight_steps_table_ADDRESS VERSIONED(teacup_goon_fight_steps_table_ADDRESS_4p, teacup_goon_fight_steps_table_ADDRESS_2p)
+#define unused_goon_states_ADDRESS_4p 0x7E0Fu    /* 02FE0F */
+#define unused_goon_states_ADDRESS_2p 0x7E11u    /* 02FE11 */
+#define unused_goon_states_ADDRESS VERSIONED(unused_goon_states_ADDRESS_4p, unused_goon_states_ADDRESS_2p)
+#define teacup_goon_hop_wait_table_ADDRESS_4p 0x7E1Bu    /* 02FE1B */
+#define teacup_goon_hop_wait_table_ADDRESS_2p 0x7E1Du    /* 02FE1D */
+#define teacup_goon_hop_wait_table_ADDRESS VERSIONED(teacup_goon_hop_wait_table_ADDRESS_4p, teacup_goon_hop_wait_table_ADDRESS_2p)
+#define one_eared_rabbit_setup_ADDRESS_4p 0x7E27u    /* 02FE27 */
+#define one_eared_rabbit_setup_ADDRESS_2p 0x7E29u    /* 02FE29 */
+#define one_eared_rabbit_setup_ADDRESS VERSIONED(one_eared_rabbit_setup_ADDRESS_4p, one_eared_rabbit_setup_ADDRESS_2p)
+#define one_eared_rabbit_entrance_step_handlers_ADDRESS_4p 0x7E2Du    /* 02FE2D */
+#define one_eared_rabbit_entrance_step_handlers_ADDRESS_2p 0x7E2Fu    /* 02FE2F */
+#define one_eared_rabbit_entrance_step_handlers_ADDRESS VERSIONED(one_eared_rabbit_entrance_step_handlers_ADDRESS_4p, one_eared_rabbit_entrance_step_handlers_ADDRESS_2p)
+#define one_eared_rabbit_step_back_steps_ADDRESS_4p 0x7E37u    /* 02FE37 */
+#define one_eared_rabbit_step_back_steps_ADDRESS_2p 0x7E39u    /* 02FE39 */
+#define one_eared_rabbit_step_back_steps_ADDRESS VERSIONED(one_eared_rabbit_step_back_steps_ADDRESS_4p, one_eared_rabbit_step_back_steps_ADDRESS_2p)
+#define one_eared_rabbit_strike_steps_ADDRESS_4p 0x7E3Bu    /* 02FE3B */
+#define one_eared_rabbit_strike_steps_ADDRESS_2p 0x7E3Du    /* 02FE3D */
+#define one_eared_rabbit_strike_steps_ADDRESS VERSIONED(one_eared_rabbit_strike_steps_ADDRESS_4p, one_eared_rabbit_strike_steps_ADDRESS_2p)
+#define clown_ball_states_ADDRESS_4p 0x7E47u    /* 02FE47 */
+#define clown_ball_states_ADDRESS_2p 0x7E49u    /* 02FE49 */
+#define clown_ball_states_ADDRESS VERSIONED(clown_ball_states_ADDRESS_4p, clown_ball_states_ADDRESS_2p)
+#define clown_ball_burst_actions_ADDRESS_4p 0x7E4Fu    /* 02FE4F */
+#define clown_ball_burst_actions_ADDRESS_2p 0x7E51u    /* 02FE51 */
+#define clown_ball_burst_actions_ADDRESS VERSIONED(clown_ball_burst_actions_ADDRESS_4p, clown_ball_burst_actions_ADDRESS_2p)
+#define clown_ball_setup_ADDRESS_4p 0x7E53u    /* 02FE53 */
+#define clown_ball_setup_ADDRESS_2p 0x7E55u    /* 02FE55 */
+#define clown_ball_setup_ADDRESS VERSIONED(clown_ball_setup_ADDRESS_4p, clown_ball_setup_ADDRESS_2p)
+#define clown_ball_vanish_table_ADDRESS_4p 0x7E59u    /* 02FE59 */
+#define clown_ball_vanish_table_ADDRESS_2p 0x7E5Bu    /* 02FE5B */
+#define clown_ball_vanish_table_ADDRESS VERSIONED(clown_ball_vanish_table_ADDRESS_4p, clown_ball_vanish_table_ADDRESS_2p)
+#define clown_on_ball_setup_ADDRESS_4p 0x7E65u    /* 02FE65 */
+#define clown_on_ball_setup_ADDRESS_2p 0x7E67u    /* 02FE67 */
+#define clown_on_ball_setup_ADDRESS VERSIONED(clown_on_ball_setup_ADDRESS_4p, clown_on_ball_setup_ADDRESS_2p)
+#define clown_on_ball_strike_steps_ADDRESS_4p 0x7E73u    /* 02FE73 */
+#define clown_on_ball_strike_steps_ADDRESS_2p 0x7E75u    /* 02FE75 */
+#define clown_on_ball_strike_steps_ADDRESS VERSIONED(clown_on_ball_strike_steps_ADDRESS_4p, clown_on_ball_strike_steps_ADDRESS_2p)
+#define clown_on_ball_jump_steps_ADDRESS_4p 0x7E77u    /* 02FE77 */
+#define clown_on_ball_jump_steps_ADDRESS_2p 0x7E79u    /* 02FE79 */
+#define clown_on_ball_jump_steps_ADDRESS VERSIONED(clown_on_ball_jump_steps_ADDRESS_4p, clown_on_ball_jump_steps_ADDRESS_2p)
+#define clown_on_ball_charge_steps_ADDRESS_4p 0x7E7Bu    /* 02FE7B */
+#define clown_on_ball_charge_steps_ADDRESS_2p 0x7E7Du    /* 02FE7D */
+#define clown_on_ball_charge_steps_ADDRESS VERSIONED(clown_on_ball_charge_steps_ADDRESS_4p, clown_on_ball_charge_steps_ADDRESS_2p)
+#define clown_on_ball_pause_steps_ADDRESS_4p 0x7E83u    /* 02FE83 */
+#define clown_on_ball_pause_steps_ADDRESS_2p 0x7E85u    /* 02FE85 */
+#define clown_on_ball_pause_steps_ADDRESS VERSIONED(clown_on_ball_pause_steps_ADDRESS_4p, clown_on_ball_pause_steps_ADDRESS_2p)
+#define clown_on_ball_hop_steps_ADDRESS_4p 0x7E8Bu    /* 02FE8B */
+#define clown_on_ball_hop_steps_ADDRESS_2p 0x7E8Du    /* 02FE8D */
+#define clown_on_ball_hop_steps_ADDRESS VERSIONED(clown_on_ball_hop_steps_ADDRESS_4p, clown_on_ball_hop_steps_ADDRESS_2p)
+#define krustyland_bear_setup_box_ADDRESS_4p 0x7ECFu    /* 02FECF */
+#define krustyland_bear_setup_box_ADDRESS_2p 0x7ED1u    /* 02FED1 */
+#define krustyland_bear_setup_box_ADDRESS VERSIONED(krustyland_bear_setup_box_ADDRESS_4p, krustyland_bear_setup_box_ADDRESS_2p)
+#define caged_gorilla_body_box_ADDRESS_4p 0x7ED7u    /* 02FED7 */
+#define caged_gorilla_body_box_ADDRESS_2p 0x7ED9u    /* 02FED9 */
+#define caged_gorilla_body_box_ADDRESS VERSIONED(caged_gorilla_body_box_ADDRESS_4p, caged_gorilla_body_box_ADDRESS_2p)
+#define caged_gorilla_hit_box_ADDRESS_4p 0x7EDFu    /* 02FEDF */
+#define caged_gorilla_hit_box_ADDRESS_2p 0x7EE1u    /* 02FEE1 */
+#define caged_gorilla_hit_box_ADDRESS VERSIONED(caged_gorilla_hit_box_ADDRESS_4p, caged_gorilla_hit_box_ADDRESS_2p)
+#define buzzing_chaser_setup_box_ADDRESS_4p 0x7EE7u    /* 02FEE7 */
+#define buzzing_chaser_setup_box_ADDRESS_2p 0x7EE9u    /* 02FEE9 */
+#define buzzing_chaser_setup_box_ADDRESS VERSIONED(buzzing_chaser_setup_box_ADDRESS_4p, buzzing_chaser_setup_box_ADDRESS_2p)
+#define bluebird_setup_box_ADDRESS_4p 0x7EEFu    /* 02FEEF */
+#define bluebird_setup_box_ADDRESS_2p 0x7EF1u    /* 02FEF1 */
+#define bluebird_setup_box_ADDRESS VERSIONED(bluebird_setup_box_ADDRESS_4p, bluebird_setup_box_ADDRESS_2p)
+#define random_pose_figure_setup_box_ADDRESS_4p 0x7EF7u    /* 02FEF7 */
+#define random_pose_figure_setup_box_ADDRESS_2p 0x7EF9u    /* 02FEF9 */
+#define random_pose_figure_setup_box_ADDRESS VERSIONED(random_pose_figure_setup_box_ADDRESS_4p, random_pose_figure_setup_box_ADDRESS_2p)
+#define random_pose_figure_setup_box_rest_ADDRESS_4p 0x7EFFu    /* 02FEFF */
+#define random_pose_figure_setup_box_rest_ADDRESS_2p 0x7F01u    /* 02FF01 */
+#define random_pose_figure_setup_box_rest_ADDRESS VERSIONED(random_pose_figure_setup_box_rest_ADDRESS_4p, random_pose_figure_setup_box_rest_ADDRESS_2p)
+#define unused_homer_object_setup_box_ADDRESS_4p 0x7F0Fu    /* 02FF0F */
+#define unused_homer_object_setup_box_ADDRESS_2p 0x7F11u    /* 02FF11 */
+#define unused_homer_object_setup_box_ADDRESS VERSIONED(unused_homer_object_setup_box_ADDRESS_4p, unused_homer_object_setup_box_ADDRESS_2p)
+#define krustyland_bear_states_ADDRESS_4p 0x7F17u    /* 02FF17 */
+#define krustyland_bear_states_ADDRESS_2p 0x7F19u    /* 02FF19 */
+#define krustyland_bear_states_ADDRESS VERSIONED(krustyland_bear_states_ADDRESS_4p, krustyland_bear_states_ADDRESS_2p)
+#define krustyland_bear_setup_ADDRESS_4p 0x7F23u    /* 02FF23 */
+#define krustyland_bear_setup_ADDRESS_2p 0x7F25u    /* 02FF25 */
+#define krustyland_bear_setup_ADDRESS VERSIONED(krustyland_bear_setup_ADDRESS_4p, krustyland_bear_setup_ADDRESS_2p)
+#define caged_gorilla_states_ADDRESS_4p 0x7F29u    /* 02FF29 */
+#define caged_gorilla_states_ADDRESS_2p 0x7F2Bu    /* 02FF2B */
+#define caged_gorilla_states_ADDRESS VERSIONED(caged_gorilla_states_ADDRESS_4p, caged_gorilla_states_ADDRESS_2p)
+#define caged_gorilla_setup_ADDRESS_4p 0x7F35u    /* 02FF35 */
+#define caged_gorilla_setup_ADDRESS_2p 0x7F37u    /* 02FF37 */
+#define caged_gorilla_setup_ADDRESS VERSIONED(caged_gorilla_setup_ADDRESS_4p, caged_gorilla_setup_ADDRESS_2p)
+#define buzzing_chaser_states_ADDRESS_4p 0x7F3Du    /* 02FF3D */
+#define buzzing_chaser_states_ADDRESS_2p 0x7F3Fu    /* 02FF3F */
+#define buzzing_chaser_states_ADDRESS VERSIONED(buzzing_chaser_states_ADDRESS_4p, buzzing_chaser_states_ADDRESS_2p)
+#define buzzing_chaser_setup_ADDRESS_4p 0x7F49u    /* 02FF49 */
+#define buzzing_chaser_setup_ADDRESS_2p 0x7F4Bu    /* 02FF4B */
+#define buzzing_chaser_setup_ADDRESS VERSIONED(buzzing_chaser_setup_ADDRESS_4p, buzzing_chaser_setup_ADDRESS_2p)
+#define bluebird_states_ADDRESS_4p 0x7F4Fu    /* 02FF4F */
+#define bluebird_states_ADDRESS_2p 0x7F51u    /* 02FF51 */
+#define bluebird_states_ADDRESS VERSIONED(bluebird_states_ADDRESS_4p, bluebird_states_ADDRESS_2p)
+#define bluebird_setup_ADDRESS_4p 0x7F65u    /* 02FF65 */
+#define bluebird_setup_ADDRESS_2p 0x7F67u    /* 02FF67 */
+#define bluebird_setup_ADDRESS VERSIONED(bluebird_setup_ADDRESS_4p, bluebird_setup_ADDRESS_2p)
+#define random_pose_figure_states_ADDRESS_4p 0x7FA3u    /* 02FFA3 */
+#define random_pose_figure_states_ADDRESS_2p 0x7FA5u    /* 02FFA5 */
+#define random_pose_figure_states_ADDRESS VERSIONED(random_pose_figure_states_ADDRESS_4p, random_pose_figure_states_ADDRESS_2p)
+#define random_pose_figure_setup_ADDRESS_4p 0x7FA7u    /* 02FFA7 */
+#define random_pose_figure_setup_ADDRESS_2p 0x7FA9u    /* 02FFA9 */
+#define random_pose_figure_setup_ADDRESS VERSIONED(random_pose_figure_setup_ADDRESS_4p, random_pose_figure_setup_ADDRESS_2p)
+#define random_figure_poses_rest_ADDRESS_4p 0x7FC5u    /* 02FFC5 */
+#define random_figure_poses_rest_ADDRESS_2p 0x7FC7u    /* 02FFC7 */
+#define random_figure_poses_rest_ADDRESS VERSIONED(random_figure_poses_rest_ADDRESS_4p, random_figure_poses_rest_ADDRESS_2p)
+#define unused_homer_object_states_ADDRESS_4p 0x7FC9u    /* 02FFC9 */
+#define unused_homer_object_states_ADDRESS_2p 0x7FCBu    /* 02FFCB */
+#define unused_homer_object_states_ADDRESS VERSIONED(unused_homer_object_states_ADDRESS_4p, unused_homer_object_states_ADDRESS_2p)
+#define unused_homer_object_setup_ADDRESS_4p 0x7FD5u    /* 02FFD5 */
+#define unused_homer_object_setup_ADDRESS_2p 0x7FD7u    /* 02FFD7 */
+#define unused_homer_object_setup_ADDRESS VERSIONED(unused_homer_object_setup_ADDRESS_4p, unused_homer_object_setup_ADDRESS_2p)
+#define unused_homer_object_setup_fill_ADDRESS_4p 0x7FDBu    /* 02FFDB */
+#define unused_homer_object_setup_fill_ADDRESS_2p 0x7FDDu    /* 02FFDD */
+#define unused_homer_object_setup_fill_ADDRESS VERSIONED(unused_homer_object_setup_fill_ADDRESS_4p, unused_homer_object_setup_fill_ADDRESS_2p)
+#define cloud_devil_drop_bolt_child_ADDRESS_4p 0x6FAEu    /* 030FAE */
+#define cloud_devil_drop_bolt_child_ADDRESS_2p 0x6FB1u    /* 030FB1 */
+#define cloud_devil_drop_bolt_child_ADDRESS VERSIONED(cloud_devil_drop_bolt_child_ADDRESS_4p, cloud_devil_drop_bolt_child_ADDRESS_2p)
+#define woman_in_green_carrier_done_fill_ADDRESS_4p 0x76C3u    /* 0316C3 */
+#define woman_in_green_carrier_done_fill_ADDRESS_2p 0x76C6u    /* 0316C6 */
+#define woman_in_green_carrier_done_fill_ADDRESS VERSIONED(woman_in_green_carrier_done_fill_ADDRESS_4p, woman_in_green_carrier_done_fill_ADDRESS_2p)
 #define rising_zombie_object_setup_box_ADDRESS 0x7880u    /* 031880 */
 #define rising_zombie_object_setup_box_rest_ADDRESS 0x7888u    /* 031888 */
 #define zombie_body_box_ADDRESS 0x7890u    /* 031890 */
@@ -4091,7 +4907,9 @@ extern const void *reset_vector_data;
 #define spawn_lists_10_ADDRESS 0x7E95u    /* 037E95 */
 #define spawn_lists_11_ADDRESS 0x7E9Du    /* 037E9D */
 #define spawn_lists_11_fill_ADDRESS 0x7ECDu    /* 037ECD */
-#define unused_player_play_character_sound_fill_ADDRESS 0x7C5Cu    /* 039C5C */
+#define unused_player_play_character_sound_fill_ADDRESS_4p 0x7C5Cu    /* 039C5C */
+#define unused_player_play_character_sound_fill_ADDRESS_2p 0x7C7Eu    /* 039C7E */
+#define unused_player_play_character_sound_fill_ADDRESS VERSIONED(unused_player_play_character_sound_fill_ADDRESS_4p, unused_player_play_character_sound_fill_ADDRESS_2p)
 #define player_state_handlers_ADDRESS 0x7D51u    /* 039D51 */
 #define carry_offsets_picking_up_ADDRESS 0x7DD9u    /* 039DD9 */
 #define player_use_held_by_kind_ADDRESS 0x7DE1u    /* 039DE1 */
@@ -4156,7 +4974,9 @@ extern const void *reset_vector_data;
 #define mr_burns_states_ADDRESS 0x7DDBu    /* 03BDDB */
 #define zoom_steps_fill_ADDRESS 0x7FC7u    /* 03BFC7 */
 #define football_player_run_fill_ADDRESS 0x661Au    /* 03C61A */
-#define scripted_object_wait_x_fill_ADDRESS 0x7CE7u    /* 03DCE7 */
+#define scripted_object_wait_x_fill_ADDRESS_4p 0x7CE7u    /* 03DCE7 */
+#define scripted_object_wait_x_fill_ADDRESS_2p 0x7CEDu    /* 03DCED */
+#define scripted_object_wait_x_fill_ADDRESS VERSIONED(scripted_object_wait_x_fill_ADDRESS_4p, scripted_object_wait_x_fill_ADDRESS_2p)
 #define football_player_states_ADDRESS 0x7D70u    /* 03DD70 */
 #define football_player_child_ADDRESS 0x7D9Au    /* 03DD9A */
 #define football_player_box_ADDRESS 0x7DA2u    /* 03DDA2 */
@@ -4256,7 +5076,9 @@ extern const void *reset_vector_data;
 #define story_scripts_97_ADDRESS 0x7E4Du    /* 03FE4D */
 #define player_second_sprite_run_table_ADDRESS 0x7E5Bu    /* 03FE5B */
 #define story_scene_settings_ADDRESS 0x7EDCu    /* 03FEDC */
-#define set_spawn_level_fill_ADDRESS 0x6D4Cu    /* 040D4C */
+#define set_spawn_level_fill_ADDRESS_4p 0x6D4Cu    /* 040D4C */
+#define set_spawn_level_fill_ADDRESS_2p 0x6E72u    /* 040E72 */
+#define set_spawn_level_fill_ADDRESS VERSIONED(set_spawn_level_fill_ADDRESS_4p, set_spawn_level_fill_ADDRESS_2p)
 #define attract_opening_scenes_ADDRESS 0x7000u    /* 041000 */
 #define attract_opening_phases_ADDRESS 0x7010u    /* 041010 */
 #define attract_opening_end_phases_ADDRESS 0x7014u    /* 041014 */
@@ -4294,32 +5116,82 @@ extern const void *reset_vector_data;
 #define profile_texts_6_ADDRESS 0x7209u    /* 041209 */
 #define profile_texts_7_ADDRESS 0x724Cu    /* 04124C */
 #define profile_texts_8_ADDRESS 0x726Bu    /* 04126B */
-#define gauge_pictures_rest_ADDRESS 0x732Cu    /* 04132C */
-#define gauge_pictures_rest_2_ADDRESS 0x733Bu    /* 04133B */
-#define gauge_pictures_rest_3_ADDRESS 0x7344u    /* 041344 */
-#define gauge_pictures_rest_4_ADDRESS 0x7358u    /* 041358 */
-#define gauge_pictures_rest_5_ADDRESS 0x7370u    /* 041370 */
-#define gauge_pictures_rest_6_ADDRESS 0x7388u    /* 041388 */
-#define gauge_pictures_rest_7_ADDRESS 0x73A6u    /* 0413A6 */
-#define gauge_pictures_rest_8_ADDRESS 0x73B5u    /* 0413B5 */
-#define gauge_pictures_rest_9_ADDRESS 0x73C4u    /* 0413C4 */
-#define gauge_pictures_rest_10_ADDRESS 0x73D3u    /* 0413D3 */
-#define gauge_pictures_rest_11_ADDRESS 0x73E2u    /* 0413E2 */
-#define continue_count_blank_picture_ADDRESS 0x7405u    /* 041405 */
-#define continue_count_blank_picture_rest_ADDRESS 0x7448u    /* 041448 */
-#define continue_count_blank_picture_rest_2_ADDRESS 0x748Bu    /* 04148B */
-#define continue_count_blank_picture_rest_3_ADDRESS 0x74CEu    /* 0414CE */
-#define continue_count_blank_picture_rest_4_ADDRESS 0x7511u    /* 041511 */
-#define continue_count_blank_picture_rest_5_ADDRESS 0x7554u    /* 041554 */
-#define continue_count_blank_picture_rest_6_ADDRESS 0x7597u    /* 041597 */
-#define continue_count_blank_picture_rest_7_ADDRESS 0x75DAu    /* 0415DA */
-#define continue_count_blank_picture_rest_8_ADDRESS 0x761Du    /* 04161D */
-#define continue_count_blank_picture_rest_9_ADDRESS 0x7660u    /* 041660 */
-#define continue_picture_ADDRESS 0x76A3u    /* 0416A3 */
-#define game_over_picture_ADDRESS 0x76F4u    /* 0416F4 */
+#define gauge_pictures_rest_ADDRESS_4p 0x732Cu    /* 04132C */
+#define gauge_pictures_rest_ADDRESS_2p 0x7340u    /* 041340 */
+#define gauge_pictures_rest_ADDRESS VERSIONED(gauge_pictures_rest_ADDRESS_4p, gauge_pictures_rest_ADDRESS_2p)
+#define gauge_pictures_rest_2_ADDRESS_4p 0x733Bu    /* 04133B */
+#define gauge_pictures_rest_2_ADDRESS_2p 0x734Fu    /* 04134F */
+#define gauge_pictures_rest_2_ADDRESS VERSIONED(gauge_pictures_rest_2_ADDRESS_4p, gauge_pictures_rest_2_ADDRESS_2p)
+#define gauge_pictures_rest_3_ADDRESS_4p 0x7344u    /* 041344 */
+#define gauge_pictures_rest_3_ADDRESS_2p 0x7358u    /* 041358 */
+#define gauge_pictures_rest_3_ADDRESS VERSIONED(gauge_pictures_rest_3_ADDRESS_4p, gauge_pictures_rest_3_ADDRESS_2p)
+#define gauge_pictures_rest_4_ADDRESS_4p 0x7358u    /* 041358 */
+#define gauge_pictures_rest_4_ADDRESS_2p 0x736Cu    /* 04136C */
+#define gauge_pictures_rest_4_ADDRESS VERSIONED(gauge_pictures_rest_4_ADDRESS_4p, gauge_pictures_rest_4_ADDRESS_2p)
+#define gauge_pictures_rest_5_ADDRESS_4p 0x7370u    /* 041370 */
+#define gauge_pictures_rest_5_ADDRESS_2p 0x7386u    /* 041386 */
+#define gauge_pictures_rest_5_ADDRESS VERSIONED(gauge_pictures_rest_5_ADDRESS_4p, gauge_pictures_rest_5_ADDRESS_2p)
+#define gauge_pictures_rest_6_ADDRESS_4p 0x7388u    /* 041388 */
+#define gauge_pictures_rest_6_ADDRESS_2p 0x73A0u    /* 0413A0 */
+#define gauge_pictures_rest_6_ADDRESS VERSIONED(gauge_pictures_rest_6_ADDRESS_4p, gauge_pictures_rest_6_ADDRESS_2p)
+#define gauge_pictures_rest_7_ADDRESS_4p 0x73A6u    /* 0413A6 */
+#define gauge_pictures_rest_7_ADDRESS_2p 0x73C6u    /* 0413C6 */
+#define gauge_pictures_rest_7_ADDRESS VERSIONED(gauge_pictures_rest_7_ADDRESS_4p, gauge_pictures_rest_7_ADDRESS_2p)
+#define gauge_pictures_rest_8_ADDRESS_4p 0x73B5u    /* 0413B5 */
+#define gauge_pictures_rest_8_ADDRESS_2p 0x73D5u    /* 0413D5 */
+#define gauge_pictures_rest_8_ADDRESS VERSIONED(gauge_pictures_rest_8_ADDRESS_4p, gauge_pictures_rest_8_ADDRESS_2p)
+#define gauge_pictures_rest_9_ADDRESS_4p 0x73C4u    /* 0413C4 */
+#define gauge_pictures_rest_9_ADDRESS_2p 0x73E4u    /* 0413E4 */
+#define gauge_pictures_rest_9_ADDRESS VERSIONED(gauge_pictures_rest_9_ADDRESS_4p, gauge_pictures_rest_9_ADDRESS_2p)
+#define gauge_pictures_rest_10_ADDRESS_4p 0x73D3u    /* 0413D3 */
+#define gauge_pictures_rest_10_ADDRESS_2p 0x73F3u    /* 0413F3 */
+#define gauge_pictures_rest_10_ADDRESS VERSIONED(gauge_pictures_rest_10_ADDRESS_4p, gauge_pictures_rest_10_ADDRESS_2p)
+#define gauge_pictures_rest_11_ADDRESS_4p 0x73E2u    /* 0413E2 */
+#define gauge_pictures_rest_11_ADDRESS_2p 0x7402u    /* 041402 */
+#define gauge_pictures_rest_11_ADDRESS VERSIONED(gauge_pictures_rest_11_ADDRESS_4p, gauge_pictures_rest_11_ADDRESS_2p)
+#define continue_count_blank_picture_ADDRESS_4p 0x7405u    /* 041405 */
+#define continue_count_blank_picture_ADDRESS_2p 0x7539u    /* 041539 */
+#define continue_count_blank_picture_ADDRESS VERSIONED(continue_count_blank_picture_ADDRESS_4p, continue_count_blank_picture_ADDRESS_2p)
+#define continue_count_blank_picture_rest_ADDRESS_4p 0x7448u    /* 041448 */
+#define continue_count_blank_picture_rest_ADDRESS_2p 0x757Cu    /* 04157C */
+#define continue_count_blank_picture_rest_ADDRESS VERSIONED(continue_count_blank_picture_rest_ADDRESS_4p, continue_count_blank_picture_rest_ADDRESS_2p)
+#define continue_count_blank_picture_rest_2_ADDRESS_4p 0x748Bu    /* 04148B */
+#define continue_count_blank_picture_rest_2_ADDRESS_2p 0x75BFu    /* 0415BF */
+#define continue_count_blank_picture_rest_2_ADDRESS VERSIONED(continue_count_blank_picture_rest_2_ADDRESS_4p, continue_count_blank_picture_rest_2_ADDRESS_2p)
+#define continue_count_blank_picture_rest_3_ADDRESS_4p 0x74CEu    /* 0414CE */
+#define continue_count_blank_picture_rest_3_ADDRESS_2p 0x7602u    /* 041602 */
+#define continue_count_blank_picture_rest_3_ADDRESS VERSIONED(continue_count_blank_picture_rest_3_ADDRESS_4p, continue_count_blank_picture_rest_3_ADDRESS_2p)
+#define continue_count_blank_picture_rest_4_ADDRESS_4p 0x7511u    /* 041511 */
+#define continue_count_blank_picture_rest_4_ADDRESS_2p 0x7645u    /* 041645 */
+#define continue_count_blank_picture_rest_4_ADDRESS VERSIONED(continue_count_blank_picture_rest_4_ADDRESS_4p, continue_count_blank_picture_rest_4_ADDRESS_2p)
+#define continue_count_blank_picture_rest_5_ADDRESS_4p 0x7554u    /* 041554 */
+#define continue_count_blank_picture_rest_5_ADDRESS_2p 0x7688u    /* 041688 */
+#define continue_count_blank_picture_rest_5_ADDRESS VERSIONED(continue_count_blank_picture_rest_5_ADDRESS_4p, continue_count_blank_picture_rest_5_ADDRESS_2p)
+#define continue_count_blank_picture_rest_6_ADDRESS_4p 0x7597u    /* 041597 */
+#define continue_count_blank_picture_rest_6_ADDRESS_2p 0x76CBu    /* 0416CB */
+#define continue_count_blank_picture_rest_6_ADDRESS VERSIONED(continue_count_blank_picture_rest_6_ADDRESS_4p, continue_count_blank_picture_rest_6_ADDRESS_2p)
+#define continue_count_blank_picture_rest_7_ADDRESS_4p 0x75DAu    /* 0415DA */
+#define continue_count_blank_picture_rest_7_ADDRESS_2p 0x770Eu    /* 04170E */
+#define continue_count_blank_picture_rest_7_ADDRESS VERSIONED(continue_count_blank_picture_rest_7_ADDRESS_4p, continue_count_blank_picture_rest_7_ADDRESS_2p)
+#define continue_count_blank_picture_rest_8_ADDRESS_4p 0x761Du    /* 04161D */
+#define continue_count_blank_picture_rest_8_ADDRESS_2p 0x7751u    /* 041751 */
+#define continue_count_blank_picture_rest_8_ADDRESS VERSIONED(continue_count_blank_picture_rest_8_ADDRESS_4p, continue_count_blank_picture_rest_8_ADDRESS_2p)
+#define continue_count_blank_picture_rest_9_ADDRESS_4p 0x7660u    /* 041660 */
+#define continue_count_blank_picture_rest_9_ADDRESS_2p 0x7794u    /* 041794 */
+#define continue_count_blank_picture_rest_9_ADDRESS VERSIONED(continue_count_blank_picture_rest_9_ADDRESS_4p, continue_count_blank_picture_rest_9_ADDRESS_2p)
+#define continue_picture_ADDRESS_4p 0x76A3u    /* 0416A3 */
+#define continue_picture_ADDRESS_2p 0x77D7u    /* 0417D7 */
+#define continue_picture_ADDRESS VERSIONED(continue_picture_ADDRESS_4p, continue_picture_ADDRESS_2p)
+#define game_over_picture_ADDRESS_4p 0x76F4u    /* 0416F4 */
+#define game_over_picture_ADDRESS_2p 0x7828u    /* 041828 */
+#define game_over_picture_ADDRESS VERSIONED(game_over_picture_ADDRESS_4p, game_over_picture_ADDRESS_2p)
 #define credit_picture_ADDRESS 0x7745u    /* 041745 */
-#define bcd_bit_values_ADDRESS 0x777Au    /* 04177A */
-#define rank_frame_limits_fill_ADDRESS 0x77C4u    /* 0417C4 */
+#define bcd_bit_values_ADDRESS_4p 0x777Au    /* 04177A */
+#define bcd_bit_values_ADDRESS_2p 0x78D9u    /* 0418D9 */
+#define bcd_bit_values_ADDRESS VERSIONED(bcd_bit_values_ADDRESS_4p, bcd_bit_values_ADDRESS_2p)
+#define rank_frame_limits_fill_ADDRESS_4p 0x77C4u    /* 0417C4 */
+#define rank_frame_limits_fill_ADDRESS_2p 0x7923u    /* 041923 */
+#define rank_frame_limits_fill_ADDRESS VERSIONED(rank_frame_limits_fill_ADDRESS_4p, rank_frame_limits_fill_ADDRESS_2p)
 #define rank_frame_limits_rest_ADDRESS 0x6000u    /* 042000 */
 #define speech_balloons_animations_ADDRESS 0x6016u    /* 042016 */
 #define speech_balloons_animations_0_ADDRESS 0x6020u    /* 042020 */
@@ -4692,7 +5564,9 @@ extern const void *reset_vector_data;
 #define crypt_slab_animations_19_sprites_rest_6_ADDRESS 0x7E30u    /* 043E30 */
 #define crypt_slab_animations_19_sprites_rest_7_ADDRESS 0x7E78u    /* 043E78 */
 #define crypt_slab_animations_19_sprites_fill_2_ADDRESS 0x7ECCu    /* 043ECC */
-#define crypt_slab_animations_19_sprites_rest_8_ADDRESS 0x6000u    /* 044000 */
+#define crypt_slab_animations_19_sprites_rest_8_ADDRESS_4p 0x6000u    /* 044000 */
+#define crypt_slab_animations_19_sprites_rest_8_ADDRESS_2p 0x7ECEu    /* 043ECE */
+#define crypt_slab_animations_19_sprites_rest_8_ADDRESS VERSIONED(crypt_slab_animations_19_sprites_rest_8_ADDRESS_4p, crypt_slab_animations_19_sprites_rest_8_ADDRESS_2p)
 #define boss_doors_and_rubble_animations_ADDRESS 0x600Au    /* 04400A */
 #define boss_doors_and_rubble_animations_0_ADDRESS 0x601Eu    /* 04401E */
 #define boss_doors_and_rubble_animations_0_sprites_ADDRESS 0x604Au    /* 04404A */
@@ -5011,7 +5885,9 @@ extern const void *reset_vector_data;
 #define marge_cloud_animations_7_rest_30_ADDRESS 0x7E30u    /* 045E30 */
 #define marge_cloud_animations_7_rest_31_ADDRESS 0x7E78u    /* 045E78 */
 #define marge_cloud_animations_7_fill_7_ADDRESS 0x7ECCu    /* 045ECC */
-#define marge_cloud_animations_7_rest_32_ADDRESS 0x6000u    /* 046000 */
+#define marge_cloud_animations_7_rest_32_ADDRESS_4p 0x6000u    /* 046000 */
+#define marge_cloud_animations_7_rest_32_ADDRESS_2p 0x7ECEu    /* 045ECE */
+#define marge_cloud_animations_7_rest_32_ADDRESS VERSIONED(marge_cloud_animations_7_rest_32_ADDRESS_4p, marge_cloud_animations_7_rest_32_ADDRESS_2p)
 #define fat_goon_animations_ADDRESS 0x6008u    /* 046008 */
 #define fat_goon_animations_0_ADDRESS 0x6080u    /* 046080 */
 #define fat_goon_animations_0_sprites_ADDRESS 0x6088u    /* 046088 */
@@ -5415,7 +6291,9 @@ extern const void *reset_vector_data;
 #define itchy_and_scratchy_heads_animations_2_sprites_rest_51_ADDRESS 0x7E30u    /* 047E30 */
 #define itchy_and_scratchy_heads_animations_2_sprites_rest_52_ADDRESS 0x7E78u    /* 047E78 */
 #define itchy_and_scratchy_heads_animations_2_sprites_fill_4_ADDRESS 0x7ECCu    /* 047ECC */
-#define itchy_and_scratchy_heads_animations_2_sprites_rest_53_ADDRESS 0x6000u    /* 048000 */
+#define itchy_and_scratchy_heads_animations_2_sprites_rest_53_ADDRESS_4p 0x6000u    /* 048000 */
+#define itchy_and_scratchy_heads_animations_2_sprites_rest_53_ADDRESS_2p 0x7ECEu    /* 047ECE */
+#define itchy_and_scratchy_heads_animations_2_sprites_rest_53_ADDRESS VERSIONED(itchy_and_scratchy_heads_animations_2_sprites_rest_53_ADDRESS_4p, itchy_and_scratchy_heads_animations_2_sprites_rest_53_ADDRESS_2p)
 #define bubbles_animations_ADDRESS 0x6008u    /* 048008 */
 #define bubbles_animations_0_ADDRESS 0x6024u    /* 048024 */
 #define bubbles_animations_0_sprites_ADDRESS 0x602Cu    /* 04802C */
@@ -5612,7 +6490,9 @@ extern const void *reset_vector_data;
 #define numbers_animations_0_sprites_3_rest_6_ADDRESS 0x7E30u    /* 049E30 */
 #define numbers_animations_0_sprites_3_rest_7_ADDRESS 0x7E78u    /* 049E78 */
 #define numbers_animations_0_sprites_3_fill_2_ADDRESS 0x7ECCu    /* 049ECC */
-#define numbers_animations_0_sprites_3_rest_8_ADDRESS 0x6000u    /* 04A000 */
+#define numbers_animations_0_sprites_3_rest_8_ADDRESS_4p 0x6000u    /* 04A000 */
+#define numbers_animations_0_sprites_3_rest_8_ADDRESS_2p 0x7ECEu    /* 049ECE */
+#define numbers_animations_0_sprites_3_rest_8_ADDRESS VERSIONED(numbers_animations_0_sprites_3_rest_8_ADDRESS_4p, numbers_animations_0_sprites_3_rest_8_ADDRESS_2p)
 #define bubbles_2_animations_ADDRESS 0x6002u    /* 04A002 */
 #define bubbles_2_animations_5_sprites_ADDRESS 0x6020u    /* 04A020 */
 #define bubbles_2_animations_0_ADDRESS 0x604Au    /* 04A04A */
@@ -5732,7 +6612,9 @@ extern const void *reset_vector_data;
 #define bubbles_2_animations_14_sprites_5_ADDRESS 0x7E30u    /* 04BE30 */
 #define bubbles_2_animations_14_sprites_6_ADDRESS 0x7E78u    /* 04BE78 */
 #define bubbles_2_animations_14_sprites_6_fill_ADDRESS 0x7ECCu    /* 04BECC */
-#define bubbles_2_animations_14_sprites_6_rest_ADDRESS 0x6000u    /* 04C000 */
+#define bubbles_2_animations_14_sprites_6_rest_ADDRESS_4p 0x6000u    /* 04C000 */
+#define bubbles_2_animations_14_sprites_6_rest_ADDRESS_2p 0x7ECEu    /* 04BECE */
+#define bubbles_2_animations_14_sprites_6_rest_ADDRESS VERSIONED(bubbles_2_animations_14_sprites_6_rest_ADDRESS_4p, bubbles_2_animations_14_sprites_6_rest_ADDRESS_2p)
 #define knight_animations_ADDRESS 0x600Au    /* 04C00A */
 #define knight_animations_0_ADDRESS 0x602Cu    /* 04C02C */
 #define knight_animations_0_sprites_ADDRESS 0x6058u    /* 04C058 */
@@ -5974,33 +6856,77 @@ extern const void *reset_vector_data;
 #define knight_5_animations_17_sprites_ADDRESS 0x7CA4u    /* 04DCA4 */
 #define knight_5_animations_17_sprites_2_ADDRESS 0x7CAAu    /* 04DCAA */
 #define knight_5_animations_17_sprites_2_fill_ADDRESS 0x7CB0u    /* 04DCB0 */
-#define knight_5_animations_17_sprites_2_rest_ADDRESS 0x7CCCu    /* 04DCCC */
-#define knight_5_animations_17_sprites_2_rest_2_ADDRESS 0x7CD8u    /* 04DCD8 */
-#define knight_5_animations_17_sprites_2_rest_3_ADDRESS 0x7CEAu    /* 04DCEA */
-#define knight_5_animations_17_sprites_2_rest_4_ADDRESS 0x7CFCu    /* 04DCFC */
-#define knight_5_animations_17_sprites_2_rest_5_ADDRESS 0x7D08u    /* 04DD08 */
-#define knight_5_animations_17_sprites_2_rest_6_ADDRESS 0x7D14u    /* 04DD14 */
-#define knight_5_animations_17_sprites_2_fill_2_ADDRESS 0x7D20u    /* 04DD20 */
-#define knight_5_animations_17_sprites_2_rest_7_ADDRESS 0x7D2Au    /* 04DD2A */
-#define knight_5_animations_17_sprites_2_rest_8_ADDRESS 0x7D46u    /* 04DD46 */
-#define knight_5_animations_17_sprites_2_rest_9_ADDRESS 0x7D52u    /* 04DD52 */
-#define knight_5_animations_17_sprites_2_rest_10_ADDRESS 0x7D5Eu    /* 04DD5E */
-#define knight_5_animations_17_sprites_2_rest_11_ADDRESS 0x7D6Au    /* 04DD6A */
-#define knight_5_animations_17_sprites_2_rest_12_ADDRESS 0x7D76u    /* 04DD76 */
-#define knight_5_animations_17_sprites_2_rest_13_ADDRESS 0x7D92u    /* 04DD92 */
-#define knight_5_animations_17_sprites_2_rest_14_ADDRESS 0x7DAAu    /* 04DDAA */
-#define knight_5_animations_17_sprites_2_rest_15_ADDRESS 0x7DC2u    /* 04DDC2 */
-#define knight_5_animations_17_sprites_2_rest_16_ADDRESS 0x7DDAu    /* 04DDDA */
-#define knight_5_animations_17_sprites_2_rest_17_ADDRESS 0x7DF2u    /* 04DDF2 */
-#define knight_5_animations_17_sprites_2_rest_18_ADDRESS 0x7DFEu    /* 04DDFE */
-#define knight_5_animations_17_sprites_2_rest_19_ADDRESS 0x7E16u    /* 04DE16 */
-#define knight_5_animations_17_sprites_2_rest_20_ADDRESS 0x7E2Eu    /* 04DE2E */
+#define knight_5_animations_17_sprites_2_rest_ADDRESS_4p 0x7CCCu    /* 04DCCC */
+#define knight_5_animations_17_sprites_2_rest_ADDRESS_2p 0x7D3Eu    /* 04DD3E */
+#define knight_5_animations_17_sprites_2_rest_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_2_ADDRESS_4p 0x7CD8u    /* 04DCD8 */
+#define knight_5_animations_17_sprites_2_rest_2_ADDRESS_2p 0x7D52u    /* 04DD52 */
+#define knight_5_animations_17_sprites_2_rest_2_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_2_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_2_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_3_ADDRESS_4p 0x7CEAu    /* 04DCEA */
+#define knight_5_animations_17_sprites_2_rest_3_ADDRESS_2p 0x7D64u    /* 04DD64 */
+#define knight_5_animations_17_sprites_2_rest_3_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_3_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_3_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_4_ADDRESS_4p 0x7CFCu    /* 04DCFC */
+#define knight_5_animations_17_sprites_2_rest_4_ADDRESS_2p 0x7D76u    /* 04DD76 */
+#define knight_5_animations_17_sprites_2_rest_4_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_4_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_4_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_5_ADDRESS_4p 0x7D08u    /* 04DD08 */
+#define knight_5_animations_17_sprites_2_rest_5_ADDRESS_2p 0x7D8Eu    /* 04DD8E */
+#define knight_5_animations_17_sprites_2_rest_5_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_5_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_5_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_6_ADDRESS_4p 0x7D14u    /* 04DD14 */
+#define knight_5_animations_17_sprites_2_rest_6_ADDRESS_2p 0x7DAAu    /* 04DDAA */
+#define knight_5_animations_17_sprites_2_rest_6_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_6_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_6_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_fill_2_ADDRESS_4p 0x7D20u    /* 04DD20 */
+#define knight_5_animations_17_sprites_2_fill_2_ADDRESS_2p 0x7E1Cu    /* 04DE1C */
+#define knight_5_animations_17_sprites_2_fill_2_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_fill_2_ADDRESS_4p, knight_5_animations_17_sprites_2_fill_2_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_7_ADDRESS_4p 0x7D2Au    /* 04DD2A */
+#define knight_5_animations_17_sprites_2_rest_7_ADDRESS_2p 0x7DC8u    /* 04DDC8 */
+#define knight_5_animations_17_sprites_2_rest_7_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_7_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_7_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_8_ADDRESS_4p 0x7D46u    /* 04DD46 */
+#define knight_5_animations_17_sprites_2_rest_8_ADDRESS_2p 0x7DE6u    /* 04DDE6 */
+#define knight_5_animations_17_sprites_2_rest_8_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_8_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_8_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_9_ADDRESS_4p 0x7D52u    /* 04DD52 */
+#define knight_5_animations_17_sprites_2_rest_9_ADDRESS_2p 0x7DF2u    /* 04DDF2 */
+#define knight_5_animations_17_sprites_2_rest_9_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_9_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_9_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_10_ADDRESS_4p 0x7D5Eu    /* 04DD5E */
+#define knight_5_animations_17_sprites_2_rest_10_ADDRESS_2p 0x7DFEu    /* 04DDFE */
+#define knight_5_animations_17_sprites_2_rest_10_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_10_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_10_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_11_ADDRESS_4p 0x7D6Au    /* 04DD6A */
+#define knight_5_animations_17_sprites_2_rest_11_ADDRESS_2p 0x7E0Au    /* 04DE0A */
+#define knight_5_animations_17_sprites_2_rest_11_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_11_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_11_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_12_ADDRESS_4p 0x7D76u    /* 04DD76 */
+#define knight_5_animations_17_sprites_2_rest_12_ADDRESS_2p 0x7E92u    /* 04DE92 */
+#define knight_5_animations_17_sprites_2_rest_12_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_12_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_12_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_13_ADDRESS_4p 0x7D92u    /* 04DD92 */
+#define knight_5_animations_17_sprites_2_rest_13_ADDRESS_2p 0x7E9Au    /* 04DE9A */
+#define knight_5_animations_17_sprites_2_rest_13_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_13_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_13_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_14_ADDRESS_4p 0x7DAAu    /* 04DDAA */
+#define knight_5_animations_17_sprites_2_rest_14_ADDRESS_2p 0x7EA6u    /* 04DEA6 */
+#define knight_5_animations_17_sprites_2_rest_14_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_14_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_14_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_15_ADDRESS_4p 0x7DC2u    /* 04DDC2 */
+#define knight_5_animations_17_sprites_2_rest_15_ADDRESS_2p 0x7EAEu    /* 04DEAE */
+#define knight_5_animations_17_sprites_2_rest_15_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_15_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_15_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_16_ADDRESS_4p 0x7DDAu    /* 04DDDA */
+#define knight_5_animations_17_sprites_2_rest_16_ADDRESS_2p 0x7EBAu    /* 04DEBA */
+#define knight_5_animations_17_sprites_2_rest_16_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_16_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_16_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_17_ADDRESS_4p 0x7DF2u    /* 04DDF2 */
+#define knight_5_animations_17_sprites_2_rest_17_ADDRESS_2p 0x7EC2u    /* 04DEC2 */
+#define knight_5_animations_17_sprites_2_rest_17_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_17_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_17_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_18_ADDRESS_4p 0x7DFEu    /* 04DDFE */
+#define knight_5_animations_17_sprites_2_rest_18_ADDRESS_2p 0x7ECEu    /* 04DECE */
+#define knight_5_animations_17_sprites_2_rest_18_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_18_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_18_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_19_ADDRESS_4p 0x7E16u    /* 04DE16 */
+#define knight_5_animations_17_sprites_2_rest_19_ADDRESS_2p 0x7ED6u    /* 04DED6 */
+#define knight_5_animations_17_sprites_2_rest_19_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_19_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_19_ADDRESS_2p)
+#define knight_5_animations_17_sprites_2_rest_20_ADDRESS_4p 0x7E2Eu    /* 04DE2E */
+#define knight_5_animations_17_sprites_2_rest_20_ADDRESS_2p 0x6000u    /* 04E000 */
+#define knight_5_animations_17_sprites_2_rest_20_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_rest_20_ADDRESS_4p, knight_5_animations_17_sprites_2_rest_20_ADDRESS_2p)
 #define knight_5_animations_17_sprites_2_rest_21_ADDRESS 0x7E3Au    /* 04DE3A */
 #define knight_5_animations_17_sprites_2_rest_22_ADDRESS 0x7E46u    /* 04DE46 */
 #define knight_5_animations_17_sprites_2_rest_23_ADDRESS 0x7E52u    /* 04DE52 */
 #define knight_5_animations_17_sprites_2_rest_24_ADDRESS 0x7E5Eu    /* 04DE5E */
 #define knight_5_animations_17_sprites_2_rest_25_ADDRESS 0x7E6Au    /* 04DE6A */
-#define knight_5_animations_17_sprites_2_fill_3_ADDRESS 0x7E76u    /* 04DE76 */
+#define knight_5_animations_17_sprites_2_fill_3_ADDRESS_4p 0x7E76u    /* 04DE76 */
+#define knight_5_animations_17_sprites_2_fill_3_ADDRESS_2p 0x7EE2u    /* 04DEE2 */
+#define knight_5_animations_17_sprites_2_fill_3_ADDRESS VERSIONED(knight_5_animations_17_sprites_2_fill_3_ADDRESS_4p, knight_5_animations_17_sprites_2_fill_3_ADDRESS_2p)
 #define knight_5_animations_17_sprites_2_rest_26_ADDRESS 0x6000u    /* 04E000 */
 #define grim_reaper_animations_ADDRESS 0x600Cu    /* 04E00C */
 #define grim_reaper_animations_0_ADDRESS 0x601Eu    /* 04E01E */
@@ -6063,338 +6989,1002 @@ extern const void *reset_vector_data;
 #define grim_reaper_animations_8_sprites_3_ADDRESS 0x694Eu    /* 04E94E */
 #define grim_reaper_animations_8_sprites_4_ADDRESS 0x6966u    /* 04E966 */
 #define hit_sparks_animations_ADDRESS 0x699Cu    /* 04E99C */
-#define hit_sparks_animations_0_ADDRESS 0x69F4u    /* 04E9F4 */
-#define hit_sparks_animations_0_sprites_ADDRESS 0x6A08u    /* 04EA08 */
-#define hit_sparks_animations_0_sprites_2_ADDRESS 0x6A0Eu    /* 04EA0E */
-#define hit_sparks_animations_0_sprites_3_ADDRESS 0x6A14u    /* 04EA14 */
-#define hit_sparks_animations_0_sprites_4_ADDRESS 0x6A1Au    /* 04EA1A */
-#define hit_sparks_animations_2_ADDRESS 0x6A20u    /* 04EA20 */
-#define hit_sparks_animations_2_sprites_ADDRESS 0x6A28u    /* 04EA28 */
-#define hit_sparks_animations_3_ADDRESS 0x6A2Eu    /* 04EA2E */
-#define hit_sparks_animations_3_sprites_ADDRESS 0x6A42u    /* 04EA42 */
-#define hit_sparks_animations_3_sprites_2_ADDRESS 0x6A48u    /* 04EA48 */
-#define hit_sparks_animations_3_sprites_3_ADDRESS 0x6A4Eu    /* 04EA4E */
-#define hit_sparks_animations_3_sprites_4_ADDRESS 0x6A54u    /* 04EA54 */
-#define hit_sparks_animations_4_ADDRESS 0x6A5Au    /* 04EA5A */
-#define hit_sparks_animations_4_sprites_ADDRESS 0x6A62u    /* 04EA62 */
-#define hit_sparks_animations_5_ADDRESS 0x6A68u    /* 04EA68 */
-#define hit_sparks_animations_5_sprites_ADDRESS 0x6A7Cu    /* 04EA7C */
-#define hit_sparks_animations_5_sprites_2_ADDRESS 0x6A82u    /* 04EA82 */
-#define hit_sparks_animations_5_sprites_3_ADDRESS 0x6A88u    /* 04EA88 */
-#define hit_sparks_animations_5_sprites_4_ADDRESS 0x6A8Eu    /* 04EA8E */
-#define hit_sparks_animations_6_ADDRESS 0x6A94u    /* 04EA94 */
-#define hit_sparks_animations_6_sprites_ADDRESS 0x6A9Cu    /* 04EA9C */
-#define hit_sparks_animations_7_ADDRESS 0x6AA2u    /* 04EAA2 */
-#define hit_sparks_animations_7_sprites_ADDRESS 0x6AAEu    /* 04EAAE */
-#define hit_sparks_animations_7_sprites_2_ADDRESS 0x6AB4u    /* 04EAB4 */
-#define hit_sparks_animations_8_ADDRESS 0x6ABAu    /* 04EABA */
-#define hit_sparks_animations_8_sprites_ADDRESS 0x6AC2u    /* 04EAC2 */
-#define hit_sparks_animations_9_ADDRESS 0x6AC8u    /* 04EAC8 */
-#define hit_sparks_animations_9_sprites_ADDRESS 0x6ADCu    /* 04EADC */
-#define hit_sparks_animations_9_sprites_2_ADDRESS 0x6AE2u    /* 04EAE2 */
-#define hit_sparks_animations_9_sprites_3_ADDRESS 0x6AE8u    /* 04EAE8 */
-#define hit_sparks_animations_9_sprites_4_ADDRESS 0x6AEEu    /* 04EAEE */
-#define hit_sparks_animations_10_ADDRESS 0x6AF4u    /* 04EAF4 */
-#define hit_sparks_animations_10_sprites_ADDRESS 0x6AFCu    /* 04EAFC */
-#define hit_sparks_animations_12_ADDRESS 0x6B02u    /* 04EB02 */
-#define hit_sparks_animations_12_sprites_ADDRESS 0x6B0Au    /* 04EB0A */
-#define hit_sparks_animations_14_ADDRESS 0x6B10u    /* 04EB10 */
-#define hit_sparks_animations_14_sprites_ADDRESS 0x6B18u    /* 04EB18 */
-#define hit_sparks_animations_16_ADDRESS 0x6B1Eu    /* 04EB1E */
-#define hit_sparks_animations_16_sprites_ADDRESS 0x6B26u    /* 04EB26 */
-#define hit_sparks_animations_18_ADDRESS 0x6B2Cu    /* 04EB2C */
-#define hit_sparks_animations_18_sprites_ADDRESS 0x6B34u    /* 04EB34 */
-#define hit_sparks_animations_20_ADDRESS 0x6B3Au    /* 04EB3A */
-#define hit_sparks_animations_20_sprites_ADDRESS 0x6B42u    /* 04EB42 */
-#define hit_sparks_animations_22_ADDRESS 0x6B48u    /* 04EB48 */
-#define hit_sparks_animations_22_sprites_ADDRESS 0x6B50u    /* 04EB50 */
-#define hit_sparks_animations_24_ADDRESS 0x6B56u    /* 04EB56 */
-#define hit_sparks_animations_24_sprites_ADDRESS 0x6B66u    /* 04EB66 */
-#define hit_sparks_animations_24_sprites_2_ADDRESS 0x6B7Eu    /* 04EB7E */
-#define hit_sparks_animations_24_sprites_3_ADDRESS 0x6B96u    /* 04EB96 */
-#define hit_sparks_animations_25_ADDRESS 0x6BAEu    /* 04EBAE */
-#define hit_sparks_animations_25_sprites_ADDRESS 0x6BC2u    /* 04EBC2 */
-#define hit_sparks_animations_25_sprites_2_ADDRESS 0x6BCEu    /* 04EBCE */
-#define hit_sparks_animations_25_sprites_3_ADDRESS 0x6BDAu    /* 04EBDA */
-#define hit_sparks_animations_25_sprites_4_ADDRESS 0x6BE6u    /* 04EBE6 */
-#define hit_sparks_animations_26_ADDRESS 0x6BF2u    /* 04EBF2 */
-#define hit_sparks_animations_26_sprites_ADDRESS 0x6BFAu    /* 04EBFA */
-#define hit_sparks_animations_27_ADDRESS 0x6C00u    /* 04EC00 */
-#define hit_sparks_animations_27_sprites_ADDRESS 0x6C0Cu    /* 04EC0C */
-#define hit_sparks_animations_27_sprites_2_ADDRESS 0x6C12u    /* 04EC12 */
-#define hit_sparks_animations_28_ADDRESS 0x6C18u    /* 04EC18 */
-#define hit_sparks_animations_28_sprites_ADDRESS 0x6C20u    /* 04EC20 */
-#define hit_sparks_animations_29_ADDRESS 0x6C26u    /* 04EC26 */
-#define hit_sparks_animations_30_ADDRESS 0x6C2Eu    /* 04EC2E */
-#define hit_sparks_animations_30_sprites_ADDRESS 0x6C36u    /* 04EC36 */
-#define hit_sparks_animations_32_ADDRESS 0x6C3Cu    /* 04EC3C */
-#define hit_sparks_animations_32_sprites_ADDRESS 0x6C44u    /* 04EC44 */
-#define hit_sparks_animations_33_ADDRESS 0x6C4Au    /* 04EC4A */
-#define hit_sparks_animations_33_sprites_ADDRESS 0x6C56u    /* 04EC56 */
-#define hit_sparks_animations_33_sprites_2_ADDRESS 0x6C5Cu    /* 04EC5C */
-#define hit_sparks_animations_34_ADDRESS 0x6C62u    /* 04EC62 */
-#define hit_sparks_animations_34_sprites_ADDRESS 0x6C86u    /* 04EC86 */
-#define hit_sparks_animations_34_sprites_2_ADDRESS 0x6C9Eu    /* 04EC9E */
-#define hit_sparks_animations_34_sprites_3_ADDRESS 0x6CBCu    /* 04ECBC */
-#define hit_sparks_animations_34_sprites_4_ADDRESS 0x6CDAu    /* 04ECDA */
-#define hit_sparks_animations_34_sprites_5_ADDRESS 0x6CF8u    /* 04ECF8 */
-#define hit_sparks_animations_35_ADDRESS 0x6D16u    /* 04ED16 */
-#define hit_sparks_animations_35_sprites_ADDRESS 0x6D2Au    /* 04ED2A */
-#define hit_sparks_animations_35_sprites_2_ADDRESS 0x6D36u    /* 04ED36 */
-#define hit_sparks_animations_35_sprites_3_ADDRESS 0x6D42u    /* 04ED42 */
-#define hit_sparks_animations_35_sprites_4_ADDRESS 0x6D4Eu    /* 04ED4E */
-#define hit_sparks_animations_37_ADDRESS 0x6D5Au    /* 04ED5A */
-#define hit_sparks_animations_37_sprites_ADDRESS 0x6D6Eu    /* 04ED6E */
-#define hit_sparks_animations_37_sprites_2_ADDRESS 0x6D86u    /* 04ED86 */
-#define hit_sparks_animations_37_sprites_3_ADDRESS 0x6DA4u    /* 04EDA4 */
-#define hit_sparks_animations_36_ADDRESS 0x6DC2u    /* 04EDC2 */
-#define hit_sparks_animations_36_sprites_ADDRESS 0x6DD2u    /* 04EDD2 */
-#define hit_sparks_animations_36_sprites_2_ADDRESS 0x6DEAu    /* 04EDEA */
-#define hit_sparks_animations_36_sprites_3_ADDRESS 0x6E02u    /* 04EE02 */
-#define hit_sparks_animations_38_ADDRESS 0x6E20u    /* 04EE20 */
-#define hit_sparks_animations_39_ADDRESS 0x6E28u    /* 04EE28 */
-#define hit_sparks_animations_39_sprites_ADDRESS 0x6E4Cu    /* 04EE4C */
-#define hit_sparks_animations_38_sprites_ADDRESS 0x6E52u    /* 04EE52 */
-#define hit_sparks_animations_39_sprites_2_ADDRESS 0x6E58u    /* 04EE58 */
-#define hit_sparks_animations_39_sprites_3_ADDRESS 0x6E5Eu    /* 04EE5E */
-#define hit_sparks_animations_39_sprites_4_ADDRESS 0x6E64u    /* 04EE64 */
-#define hit_sparks_animations_39_sprites_5_ADDRESS 0x6E6Au    /* 04EE6A */
-#define hit_sparks_animations_39_sprites_6_ADDRESS 0x6E70u    /* 04EE70 */
-#define hit_sparks_animations_39_sprites_7_ADDRESS 0x6E76u    /* 04EE76 */
-#define hit_sparks_animations_40_ADDRESS 0x6E7Cu    /* 04EE7C */
-#define hit_sparks_animations_41_ADDRESS 0x6E84u    /* 04EE84 */
-#define hit_sparks_animations_41_sprites_ADDRESS 0x6E98u    /* 04EE98 */
-#define hit_sparks_animations_41_sprites_2_ADDRESS 0x6E9Eu    /* 04EE9E */
-#define hit_sparks_animations_40_sprites_ADDRESS 0x6EA4u    /* 04EEA4 */
-#define hit_sparks_animations_41_sprites_3_ADDRESS 0x6EAAu    /* 04EEAA */
-#define hit_sparks_animations_42_ADDRESS 0x6EB0u    /* 04EEB0 */
-#define hit_sparks_animations_42_sprites_ADDRESS 0x6EB8u    /* 04EEB8 */
-#define obstacles_animations_ADDRESS 0x6EBEu    /* 04EEBE */
-#define obstacles_animations_0_ADDRESS 0x6F2Eu    /* 04EF2E */
-#define obstacles_animations_0_sprites_ADDRESS 0x6F4Au    /* 04EF4A */
-#define obstacles_animations_0_sprites_2_ADDRESS 0x6F50u    /* 04EF50 */
-#define obstacles_animations_0_sprites_3_ADDRESS 0x6F56u    /* 04EF56 */
-#define obstacles_animations_2_ADDRESS 0x6F5Cu    /* 04EF5C */
-#define obstacles_animations_2_sprites_ADDRESS 0x6F64u    /* 04EF64 */
-#define obstacles_animations_3_ADDRESS 0x6F70u    /* 04EF70 */
-#define obstacles_animations_3_sprites_ADDRESS 0x6F78u    /* 04EF78 */
-#define obstacles_animations_4_ADDRESS 0x6F84u    /* 04EF84 */
-#define obstacles_animations_4_sprites_ADDRESS 0x6F8Cu    /* 04EF8C */
-#define obstacles_animations_5_ADDRESS 0x6F98u    /* 04EF98 */
-#define obstacles_animations_5_sprites_ADDRESS 0x6FA0u    /* 04EFA0 */
-#define obstacles_animations_6_ADDRESS 0x6FACu    /* 04EFAC */
-#define obstacles_animations_6_sprites_ADDRESS 0x6FB4u    /* 04EFB4 */
-#define obstacles_animations_7_ADDRESS 0x6FBAu    /* 04EFBA */
-#define obstacles_animations_7_sprites_ADDRESS 0x6FCEu    /* 04EFCE */
-#define obstacles_animations_7_sprites_2_ADDRESS 0x6FD4u    /* 04EFD4 */
-#define obstacles_animations_7_sprites_3_ADDRESS 0x6FDAu    /* 04EFDA */
-#define obstacles_animations_7_sprites_4_ADDRESS 0x6FE0u    /* 04EFE0 */
-#define obstacles_animations_8_ADDRESS 0x6FE6u    /* 04EFE6 */
-#define obstacles_animations_8_sprites_ADDRESS 0x6FEEu    /* 04EFEE */
-#define obstacles_animations_9_ADDRESS 0x6FFAu    /* 04EFFA */
-#define obstacles_animations_9_sprites_ADDRESS 0x7002u    /* 04F002 */
-#define obstacles_animations_10_ADDRESS 0x700Eu    /* 04F00E */
-#define obstacles_animations_10_sprites_ADDRESS 0x7016u    /* 04F016 */
-#define obstacles_animations_11_ADDRESS 0x701Cu    /* 04F01C */
-#define obstacles_animations_12_ADDRESS 0x7024u    /* 04F024 */
-#define obstacles_animations_12_sprites_ADDRESS 0x7038u    /* 04F038 */
-#define obstacles_animations_12_sprites_2_ADDRESS 0x703Eu    /* 04F03E */
-#define obstacles_animations_12_sprites_3_ADDRESS 0x7044u    /* 04F044 */
-#define obstacles_animations_13_ADDRESS 0x704Au    /* 04F04A */
-#define obstacles_animations_14_ADDRESS 0x705Eu    /* 04F05E */
-#define obstacles_animations_14_sprites_ADDRESS 0x7066u    /* 04F066 */
-#define obstacles_animations_15_ADDRESS 0x706Cu    /* 04F06C */
-#define obstacles_animations_15_sprites_ADDRESS 0x7074u    /* 04F074 */
-#define obstacles_animations_16_ADDRESS 0x707Au    /* 04F07A */
-#define obstacles_animations_16_sprites_ADDRESS 0x7082u    /* 04F082 */
-#define obstacles_animations_17_ADDRESS 0x7088u    /* 04F088 */
-#define obstacles_animations_17_sprites_ADDRESS 0x7090u    /* 04F090 */
-#define obstacles_animations_18_ADDRESS 0x7096u    /* 04F096 */
-#define obstacles_animations_18_sprites_ADDRESS 0x70A2u    /* 04F0A2 */
-#define obstacles_animations_18_sprites_2_ADDRESS 0x70A8u    /* 04F0A8 */
-#define obstacles_animations_19_ADDRESS 0x70AEu    /* 04F0AE */
-#define obstacles_animations_19_sprites_ADDRESS 0x70BEu    /* 04F0BE */
-#define obstacles_animations_19_sprites_2_ADDRESS 0x70CAu    /* 04F0CA */
-#define obstacles_animations_19_sprites_3_ADDRESS 0x70D6u    /* 04F0D6 */
-#define obstacles_animations_20_ADDRESS 0x70E2u    /* 04F0E2 */
-#define obstacles_animations_20_sprites_ADDRESS 0x70F6u    /* 04F0F6 */
-#define obstacles_animations_20_sprites_2_ADDRESS 0x70FCu    /* 04F0FC */
-#define obstacles_animations_20_sprites_3_ADDRESS 0x7102u    /* 04F102 */
-#define obstacles_animations_21_ADDRESS 0x7114u    /* 04F114 */
-#define obstacles_animations_21_sprites_ADDRESS 0x7128u    /* 04F128 */
-#define obstacles_animations_21_sprites_2_ADDRESS 0x7134u    /* 04F134 */
-#define obstacles_animations_21_sprites_3_ADDRESS 0x7140u    /* 04F140 */
-#define obstacles_animations_22_ADDRESS 0x7158u    /* 04F158 */
-#define obstacles_animations_22_sprites_ADDRESS 0x7160u    /* 04F160 */
-#define obstacles_animations_23_ADDRESS 0x7166u    /* 04F166 */
-#define obstacles_animations_23_sprites_ADDRESS 0x717Eu    /* 04F17E */
-#define obstacles_animations_23_sprites_2_ADDRESS 0x718Au    /* 04F18A */
-#define obstacles_animations_23_sprites_3_ADDRESS 0x7196u    /* 04F196 */
-#define obstacles_animations_23_sprites_4_ADDRESS 0x71A2u    /* 04F1A2 */
-#define obstacles_animations_23_sprites_5_ADDRESS 0x71AEu    /* 04F1AE */
-#define obstacles_animations_24_ADDRESS 0x71C0u    /* 04F1C0 */
-#define obstacles_animations_25_ADDRESS 0x71C8u    /* 04F1C8 */
-#define obstacles_animations_26_ADDRESS 0x71D0u    /* 04F1D0 */
-#define obstacles_animations_26_sprites_ADDRESS 0x71D8u    /* 04F1D8 */
-#define obstacles_animations_27_ADDRESS 0x71DEu    /* 04F1DE */
-#define obstacles_animations_27_sprites_ADDRESS 0x71F6u    /* 04F1F6 */
-#define obstacles_animations_27_sprites_2_ADDRESS 0x7202u    /* 04F202 */
-#define obstacles_animations_27_sprites_3_ADDRESS 0x720Eu    /* 04F20E */
-#define obstacles_animations_27_sprites_4_ADDRESS 0x721Au    /* 04F21A */
-#define obstacles_animations_27_sprites_5_ADDRESS 0x7226u    /* 04F226 */
-#define obstacles_animations_28_ADDRESS 0x7238u    /* 04F238 */
-#define obstacles_animations_29_ADDRESS 0x7240u    /* 04F240 */
-#define obstacles_animations_30_ADDRESS 0x7248u    /* 04F248 */
-#define obstacles_animations_30_sprites_ADDRESS 0x7250u    /* 04F250 */
-#define obstacles_animations_31_ADDRESS 0x7256u    /* 04F256 */
-#define obstacles_animations_31_sprites_ADDRESS 0x726Eu    /* 04F26E */
-#define obstacles_animations_31_sprites_2_ADDRESS 0x727Au    /* 04F27A */
-#define obstacles_animations_31_sprites_3_ADDRESS 0x7286u    /* 04F286 */
-#define obstacles_animations_31_sprites_4_ADDRESS 0x7292u    /* 04F292 */
-#define obstacles_animations_31_sprites_5_ADDRESS 0x729Eu    /* 04F29E */
-#define obstacles_animations_32_ADDRESS 0x72B0u    /* 04F2B0 */
-#define obstacles_animations_33_ADDRESS 0x72B8u    /* 04F2B8 */
-#define obstacles_animations_34_ADDRESS 0x72C0u    /* 04F2C0 */
-#define obstacles_animations_34_sprites_ADDRESS 0x72C8u    /* 04F2C8 */
-#define obstacles_animations_35_ADDRESS 0x72CEu    /* 04F2CE */
-#define obstacles_animations_35_sprites_ADDRESS 0x72E6u    /* 04F2E6 */
-#define obstacles_animations_35_sprites_2_ADDRESS 0x72F2u    /* 04F2F2 */
-#define obstacles_animations_35_sprites_3_ADDRESS 0x72FEu    /* 04F2FE */
-#define obstacles_animations_35_sprites_4_ADDRESS 0x730Au    /* 04F30A */
-#define obstacles_animations_35_sprites_5_ADDRESS 0x7316u    /* 04F316 */
-#define obstacles_animations_36_ADDRESS 0x7328u    /* 04F328 */
-#define obstacles_animations_37_ADDRESS 0x7330u    /* 04F330 */
-#define obstacles_animations_38_ADDRESS 0x7338u    /* 04F338 */
-#define obstacles_animations_38_sprites_ADDRESS 0x7340u    /* 04F340 */
-#define obstacles_animations_39_ADDRESS 0x7346u    /* 04F346 */
-#define obstacles_animations_39_sprites_ADDRESS 0x735Eu    /* 04F35E */
-#define obstacles_animations_39_sprites_2_ADDRESS 0x736Au    /* 04F36A */
-#define obstacles_animations_39_sprites_3_ADDRESS 0x7376u    /* 04F376 */
-#define obstacles_animations_39_sprites_4_ADDRESS 0x7382u    /* 04F382 */
-#define obstacles_animations_39_sprites_5_ADDRESS 0x738Eu    /* 04F38E */
-#define obstacles_animations_40_ADDRESS 0x73A0u    /* 04F3A0 */
-#define obstacles_animations_41_ADDRESS 0x73A8u    /* 04F3A8 */
-#define obstacles_animations_42_ADDRESS 0x73B0u    /* 04F3B0 */
-#define obstacles_animations_42_sprites_ADDRESS 0x73B8u    /* 04F3B8 */
-#define obstacles_animations_43_ADDRESS 0x73BEu    /* 04F3BE */
-#define obstacles_animations_43_sprites_ADDRESS 0x73D6u    /* 04F3D6 */
-#define obstacles_animations_43_sprites_2_ADDRESS 0x73E2u    /* 04F3E2 */
-#define obstacles_animations_43_sprites_3_ADDRESS 0x73EEu    /* 04F3EE */
-#define obstacles_animations_43_sprites_4_ADDRESS 0x73FAu    /* 04F3FA */
-#define obstacles_animations_43_sprites_5_ADDRESS 0x7406u    /* 04F406 */
-#define obstacles_animations_44_ADDRESS 0x7418u    /* 04F418 */
-#define obstacles_animations_45_ADDRESS 0x7420u    /* 04F420 */
-#define obstacles_animations_46_ADDRESS 0x7428u    /* 04F428 */
-#define obstacles_animations_46_sprites_ADDRESS 0x7430u    /* 04F430 */
-#define obstacles_animations_47_ADDRESS 0x7436u    /* 04F436 */
-#define obstacles_animations_47_sprites_ADDRESS 0x744Eu    /* 04F44E */
-#define obstacles_animations_47_sprites_2_ADDRESS 0x745Au    /* 04F45A */
-#define obstacles_animations_47_sprites_3_ADDRESS 0x7466u    /* 04F466 */
-#define obstacles_animations_47_sprites_4_ADDRESS 0x7472u    /* 04F472 */
-#define obstacles_animations_47_sprites_5_ADDRESS 0x747Eu    /* 04F47E */
-#define obstacles_animations_48_ADDRESS 0x7490u    /* 04F490 */
-#define obstacles_animations_49_ADDRESS 0x7498u    /* 04F498 */
-#define obstacles_animations_50_ADDRESS 0x74A0u    /* 04F4A0 */
-#define obstacles_animations_50_sprites_ADDRESS 0x74A8u    /* 04F4A8 */
-#define obstacles_animations_52_ADDRESS 0x74AEu    /* 04F4AE */
-#define obstacles_animations_52_sprites_ADDRESS 0x74B6u    /* 04F4B6 */
-#define obstacles_animations_53_ADDRESS 0x74BCu    /* 04F4BC */
-#define obstacles_animations_53_sprites_ADDRESS 0x74D0u    /* 04F4D0 */
-#define obstacles_animations_53_sprites_2_ADDRESS 0x74D6u    /* 04F4D6 */
-#define obstacles_animations_53_sprites_3_ADDRESS 0x74DCu    /* 04F4DC */
-#define obstacles_animations_53_sprites_4_ADDRESS 0x74E2u    /* 04F4E2 */
-#define obstacles_animations_54_ADDRESS 0x74E8u    /* 04F4E8 */
-#define obstacles_animations_55_ADDRESS 0x74F0u    /* 04F4F0 */
-#define obstacles_animations_54_sprites_ADDRESS 0x7504u    /* 04F504 */
-#define obstacles_animations_55_sprites_ADDRESS 0x7516u    /* 04F516 */
-#define obstacles_animations_55_sprites_2_ADDRESS 0x7528u    /* 04F528 */
-#define obstacles_animations_55_sprites_3_ADDRESS 0x753Au    /* 04F53A */
-#define broom_animations_ADDRESS 0x754Cu    /* 04F54C */
-#define broom_animations_0_ADDRESS 0x7550u    /* 04F550 */
-#define broom_animations_0_sprites_ADDRESS 0x7558u    /* 04F558 */
-#define broom_animations_1_ADDRESS 0x7564u    /* 04F564 */
-#define broom_animations_1_sprites_ADDRESS 0x756Cu    /* 04F56C */
-#define cloud_devil_animations_ADDRESS 0x758Au    /* 04F58A */
-#define cloud_devil_animations_0_ADDRESS 0x759Eu    /* 04F59E */
-#define cloud_devil_animations_0_sprites_ADDRESS 0x75B2u    /* 04F5B2 */
-#define cloud_devil_animations_0_sprites_2_ADDRESS 0x75CAu    /* 04F5CA */
-#define cloud_devil_animations_0_sprites_3_ADDRESS 0x75E2u    /* 04F5E2 */
-#define cloud_devil_animations_0_sprites_4_ADDRESS 0x75FAu    /* 04F5FA */
-#define cloud_devil_animations_1_ADDRESS 0x7612u    /* 04F612 */
-#define cloud_devil_animations_2_ADDRESS 0x7626u    /* 04F626 */
-#define cloud_devil_animations_2_sprites_ADDRESS 0x763Au    /* 04F63A */
-#define cloud_devil_animations_2_sprites_2_ADDRESS 0x764Cu    /* 04F64C */
-#define cloud_devil_animations_2_sprites_3_ADDRESS 0x7664u    /* 04F664 */
-#define cloud_devil_animations_3_ADDRESS 0x767Cu    /* 04F67C */
-#define cloud_devil_animations_3_sprites_ADDRESS 0x76D0u    /* 04F6D0 */
-#define cloud_devil_animations_3_sprites_2_ADDRESS 0x76E8u    /* 04F6E8 */
-#define cloud_devil_animations_3_sprites_3_ADDRESS 0x7700u    /* 04F700 */
-#define cloud_devil_animations_3_sprites_4_ADDRESS 0x7718u    /* 04F718 */
-#define cloud_devil_animations_3_sprites_5_ADDRESS 0x7730u    /* 04F730 */
-#define cloud_devil_animations_3_sprites_6_ADDRESS 0x7760u    /* 04F760 */
-#define cloud_devil_animations_3_sprites_7_ADDRESS 0x7796u    /* 04F796 */
-#define cloud_devil_animations_3_sprites_8_ADDRESS 0x77BAu    /* 04F7BA */
-#define cloud_devil_animations_3_sprites_9_ADDRESS 0x77D8u    /* 04F7D8 */
-#define cloud_devil_animations_3_sprites_10_ADDRESS 0x77F6u    /* 04F7F6 */
-#define cloud_devil_animations_3_sprites_11_ADDRESS 0x7814u    /* 04F814 */
-#define cloud_devil_animations_3_sprites_12_ADDRESS 0x7832u    /* 04F832 */
-#define cloud_devil_animations_3_sprites_13_ADDRESS 0x7850u    /* 04F850 */
-#define cloud_devil_animations_3_sprites_14_ADDRESS 0x786Eu    /* 04F86E */
-#define cloud_devil_animations_3_sprites_15_ADDRESS 0x788Cu    /* 04F88C */
-#define cloud_devil_animations_3_sprites_16_ADDRESS 0x78AAu    /* 04F8AA */
-#define cloud_devil_animations_3_sprites_17_ADDRESS 0x78C8u    /* 04F8C8 */
-#define cloud_devil_animations_4_ADDRESS 0x78E6u    /* 04F8E6 */
-#define cloud_devil_animations_4_sprites_ADDRESS 0x7906u    /* 04F906 */
-#define cloud_devil_animations_4_sprites_2_ADDRESS 0x790Cu    /* 04F90C */
-#define cloud_devil_animations_4_sprites_3_ADDRESS 0x7912u    /* 04F912 */
-#define cloud_devil_animations_4_sprites_4_ADDRESS 0x7918u    /* 04F918 */
-#define cloud_devil_animations_4_sprites_5_ADDRESS 0x7924u    /* 04F924 */
-#define cloud_devil_animations_4_sprites_6_ADDRESS 0x792Au    /* 04F92A */
-#define cloud_devil_animations_4_sprites_7_ADDRESS 0x7954u    /* 04F954 */
-#define cloud_devil_animations_5_ADDRESS 0x797Eu    /* 04F97E */
-#define cloud_devil_animations_5_sprites_ADDRESS 0x799Eu    /* 04F99E */
-#define cloud_devil_animations_5_sprites_2_ADDRESS 0x79C2u    /* 04F9C2 */
-#define cloud_devil_animations_5_sprites_3_ADDRESS 0x79E0u    /* 04F9E0 */
-#define cloud_devil_animations_5_sprites_4_ADDRESS 0x79FEu    /* 04F9FE */
-#define cloud_devil_animations_5_sprites_5_ADDRESS 0x7A1Cu    /* 04FA1C */
-#define cloud_devil_animations_5_sprites_6_ADDRESS 0x7A3Au    /* 04FA3A */
-#define cloud_devil_animations_6_ADDRESS 0x7A58u    /* 04FA58 */
-#define cloud_devil_animations_6_sprites_ADDRESS 0x7A7Cu    /* 04FA7C */
-#define cloud_devil_animations_6_sprites_2_ADDRESS 0x7A8Eu    /* 04FA8E */
-#define cloud_devil_animations_6_sprites_3_ADDRESS 0x7AA6u    /* 04FAA6 */
-#define cloud_devil_animations_6_sprites_4_ADDRESS 0x7ABEu    /* 04FABE */
-#define cloud_devil_animations_6_sprites_5_ADDRESS 0x7AD0u    /* 04FAD0 */
-#define cloud_devil_animations_6_sprites_6_ADDRESS 0x7AE2u    /* 04FAE2 */
-#define cloud_devil_animations_6_sprites_7_ADDRESS 0x7AFAu    /* 04FAFA */
-#define cloud_devil_animations_7_ADDRESS 0x7B12u    /* 04FB12 */
-#define cloud_devil_animations_7_sprites_ADDRESS 0x7B26u    /* 04FB26 */
-#define cloud_devil_animations_7_sprites_2_ADDRESS 0x7B38u    /* 04FB38 */
-#define cloud_devil_animations_7_sprites_3_ADDRESS 0x7B4Au    /* 04FB4A */
-#define cloud_devil_animations_8_ADDRESS 0x7B62u    /* 04FB62 */
-#define cloud_devil_animations_8_sprites_ADDRESS 0x7B7Eu    /* 04FB7E */
-#define cloud_devil_animations_8_sprites_2_ADDRESS 0x7B9Cu    /* 04FB9C */
-#define cloud_devil_animations_8_sprites_3_ADDRESS 0x7BBAu    /* 04FBBA */
-#define cloud_devil_animations_8_sprites_4_ADDRESS 0x7BC6u    /* 04FBC6 */
-#define cloud_devil_animations_8_sprites_5_ADDRESS 0x7BD2u    /* 04FBD2 */
-#define cloud_devil_animations_8_sprites_6_ADDRESS 0x7BDEu    /* 04FBDE */
-#define cloud_devil_animations_9_ADDRESS 0x7BF0u    /* 04FBF0 */
-#define cloud_devil_animations_9_sprites_ADDRESS 0x7C28u    /* 04FC28 */
-#define cloud_devil_animations_9_sprites_2_ADDRESS 0x7C2Eu    /* 04FC2E */
-#define cloud_devil_animations_9_sprites_3_ADDRESS 0x7C34u    /* 04FC34 */
-#define cloud_devil_animations_9_sprites_4_ADDRESS 0x7C40u    /* 04FC40 */
-#define cloud_devil_animations_9_sprites_5_ADDRESS 0x7C46u    /* 04FC46 */
-#define cloud_devil_animations_9_sprites_6_ADDRESS 0x7C52u    /* 04FC52 */
-#define pointing_hand_animations_ADDRESS 0x7C5Eu    /* 04FC5E */
-#define pointing_hand_animations_0_ADDRESS 0x7C66u    /* 04FC66 */
-#define pointing_hand_animations_0_sprites_ADDRESS 0x7C6Eu    /* 04FC6E */
-#define pointing_hand_animations_1_ADDRESS 0x7C7Au    /* 04FC7A */
-#define pointing_hand_animations_1_sprites_ADDRESS 0x7C82u    /* 04FC82 */
-#define pointing_hand_animations_2_ADDRESS 0x7C8Eu    /* 04FC8E */
-#define pointing_hand_animations_2_sprites_ADDRESS 0x7C96u    /* 04FC96 */
-#define pointing_hand_animations_3_ADDRESS 0x7CA2u    /* 04FCA2 */
-#define pointing_hand_animations_3_sprites_ADDRESS 0x7CAAu    /* 04FCAA */
-#define pointing_hand_animations_3_sprites_fill_ADDRESS 0x7CB6u    /* 04FCB6 */
-#define pointing_hand_animations_3_sprites_rest_ADDRESS 0x7CCCu    /* 04FCCC */
+#define hit_sparks_animations_0_ADDRESS_4p 0x69F4u    /* 04E9F4 */
+#define hit_sparks_animations_0_ADDRESS_2p 0x6A14u    /* 04EA14 */
+#define hit_sparks_animations_0_ADDRESS VERSIONED(hit_sparks_animations_0_ADDRESS_4p, hit_sparks_animations_0_ADDRESS_2p)
+#define hit_sparks_animations_0_sprites_ADDRESS_4p 0x6A08u    /* 04EA08 */
+#define hit_sparks_animations_0_sprites_ADDRESS_2p 0x6A28u    /* 04EA28 */
+#define hit_sparks_animations_0_sprites_ADDRESS VERSIONED(hit_sparks_animations_0_sprites_ADDRESS_4p, hit_sparks_animations_0_sprites_ADDRESS_2p)
+#define hit_sparks_animations_0_sprites_2_ADDRESS_4p 0x6A0Eu    /* 04EA0E */
+#define hit_sparks_animations_0_sprites_2_ADDRESS_2p 0x6A2Eu    /* 04EA2E */
+#define hit_sparks_animations_0_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_0_sprites_2_ADDRESS_4p, hit_sparks_animations_0_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_0_sprites_3_ADDRESS_4p 0x6A14u    /* 04EA14 */
+#define hit_sparks_animations_0_sprites_3_ADDRESS_2p 0x6A34u    /* 04EA34 */
+#define hit_sparks_animations_0_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_0_sprites_3_ADDRESS_4p, hit_sparks_animations_0_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_0_sprites_4_ADDRESS_4p 0x6A1Au    /* 04EA1A */
+#define hit_sparks_animations_0_sprites_4_ADDRESS_2p 0x6A3Au    /* 04EA3A */
+#define hit_sparks_animations_0_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_0_sprites_4_ADDRESS_4p, hit_sparks_animations_0_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_2_ADDRESS_4p 0x6A20u    /* 04EA20 */
+#define hit_sparks_animations_2_ADDRESS_2p 0x6A40u    /* 04EA40 */
+#define hit_sparks_animations_2_ADDRESS VERSIONED(hit_sparks_animations_2_ADDRESS_4p, hit_sparks_animations_2_ADDRESS_2p)
+#define hit_sparks_animations_2_sprites_ADDRESS_4p 0x6A28u    /* 04EA28 */
+#define hit_sparks_animations_2_sprites_ADDRESS_2p 0x6A48u    /* 04EA48 */
+#define hit_sparks_animations_2_sprites_ADDRESS VERSIONED(hit_sparks_animations_2_sprites_ADDRESS_4p, hit_sparks_animations_2_sprites_ADDRESS_2p)
+#define hit_sparks_animations_3_ADDRESS_4p 0x6A2Eu    /* 04EA2E */
+#define hit_sparks_animations_3_ADDRESS_2p 0x6A4Eu    /* 04EA4E */
+#define hit_sparks_animations_3_ADDRESS VERSIONED(hit_sparks_animations_3_ADDRESS_4p, hit_sparks_animations_3_ADDRESS_2p)
+#define hit_sparks_animations_3_sprites_ADDRESS_4p 0x6A42u    /* 04EA42 */
+#define hit_sparks_animations_3_sprites_ADDRESS_2p 0x6A62u    /* 04EA62 */
+#define hit_sparks_animations_3_sprites_ADDRESS VERSIONED(hit_sparks_animations_3_sprites_ADDRESS_4p, hit_sparks_animations_3_sprites_ADDRESS_2p)
+#define hit_sparks_animations_3_sprites_2_ADDRESS_4p 0x6A48u    /* 04EA48 */
+#define hit_sparks_animations_3_sprites_2_ADDRESS_2p 0x6A68u    /* 04EA68 */
+#define hit_sparks_animations_3_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_3_sprites_2_ADDRESS_4p, hit_sparks_animations_3_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_3_sprites_3_ADDRESS_4p 0x6A4Eu    /* 04EA4E */
+#define hit_sparks_animations_3_sprites_3_ADDRESS_2p 0x6A6Eu    /* 04EA6E */
+#define hit_sparks_animations_3_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_3_sprites_3_ADDRESS_4p, hit_sparks_animations_3_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_3_sprites_4_ADDRESS_4p 0x6A54u    /* 04EA54 */
+#define hit_sparks_animations_3_sprites_4_ADDRESS_2p 0x6A74u    /* 04EA74 */
+#define hit_sparks_animations_3_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_3_sprites_4_ADDRESS_4p, hit_sparks_animations_3_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_4_ADDRESS_4p 0x6A5Au    /* 04EA5A */
+#define hit_sparks_animations_4_ADDRESS_2p 0x6A7Au    /* 04EA7A */
+#define hit_sparks_animations_4_ADDRESS VERSIONED(hit_sparks_animations_4_ADDRESS_4p, hit_sparks_animations_4_ADDRESS_2p)
+#define hit_sparks_animations_4_sprites_ADDRESS_4p 0x6A62u    /* 04EA62 */
+#define hit_sparks_animations_4_sprites_ADDRESS_2p 0x6A82u    /* 04EA82 */
+#define hit_sparks_animations_4_sprites_ADDRESS VERSIONED(hit_sparks_animations_4_sprites_ADDRESS_4p, hit_sparks_animations_4_sprites_ADDRESS_2p)
+#define hit_sparks_animations_5_ADDRESS_4p 0x6A68u    /* 04EA68 */
+#define hit_sparks_animations_5_ADDRESS_2p 0x6A88u    /* 04EA88 */
+#define hit_sparks_animations_5_ADDRESS VERSIONED(hit_sparks_animations_5_ADDRESS_4p, hit_sparks_animations_5_ADDRESS_2p)
+#define hit_sparks_animations_5_sprites_ADDRESS_4p 0x6A7Cu    /* 04EA7C */
+#define hit_sparks_animations_5_sprites_ADDRESS_2p 0x6A9Cu    /* 04EA9C */
+#define hit_sparks_animations_5_sprites_ADDRESS VERSIONED(hit_sparks_animations_5_sprites_ADDRESS_4p, hit_sparks_animations_5_sprites_ADDRESS_2p)
+#define hit_sparks_animations_5_sprites_2_ADDRESS_4p 0x6A82u    /* 04EA82 */
+#define hit_sparks_animations_5_sprites_2_ADDRESS_2p 0x6AA2u    /* 04EAA2 */
+#define hit_sparks_animations_5_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_5_sprites_2_ADDRESS_4p, hit_sparks_animations_5_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_5_sprites_3_ADDRESS_4p 0x6A88u    /* 04EA88 */
+#define hit_sparks_animations_5_sprites_3_ADDRESS_2p 0x6AA8u    /* 04EAA8 */
+#define hit_sparks_animations_5_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_5_sprites_3_ADDRESS_4p, hit_sparks_animations_5_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_5_sprites_4_ADDRESS_4p 0x6A8Eu    /* 04EA8E */
+#define hit_sparks_animations_5_sprites_4_ADDRESS_2p 0x6AAEu    /* 04EAAE */
+#define hit_sparks_animations_5_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_5_sprites_4_ADDRESS_4p, hit_sparks_animations_5_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_6_ADDRESS_4p 0x6A94u    /* 04EA94 */
+#define hit_sparks_animations_6_ADDRESS_2p 0x6AB4u    /* 04EAB4 */
+#define hit_sparks_animations_6_ADDRESS VERSIONED(hit_sparks_animations_6_ADDRESS_4p, hit_sparks_animations_6_ADDRESS_2p)
+#define hit_sparks_animations_6_sprites_ADDRESS_4p 0x6A9Cu    /* 04EA9C */
+#define hit_sparks_animations_6_sprites_ADDRESS_2p 0x6ABCu    /* 04EABC */
+#define hit_sparks_animations_6_sprites_ADDRESS VERSIONED(hit_sparks_animations_6_sprites_ADDRESS_4p, hit_sparks_animations_6_sprites_ADDRESS_2p)
+#define hit_sparks_animations_7_ADDRESS_4p 0x6AA2u    /* 04EAA2 */
+#define hit_sparks_animations_7_ADDRESS_2p 0x6AC2u    /* 04EAC2 */
+#define hit_sparks_animations_7_ADDRESS VERSIONED(hit_sparks_animations_7_ADDRESS_4p, hit_sparks_animations_7_ADDRESS_2p)
+#define hit_sparks_animations_7_sprites_ADDRESS_4p 0x6AAEu    /* 04EAAE */
+#define hit_sparks_animations_7_sprites_ADDRESS_2p 0x6ACEu    /* 04EACE */
+#define hit_sparks_animations_7_sprites_ADDRESS VERSIONED(hit_sparks_animations_7_sprites_ADDRESS_4p, hit_sparks_animations_7_sprites_ADDRESS_2p)
+#define hit_sparks_animations_7_sprites_2_ADDRESS_4p 0x6AB4u    /* 04EAB4 */
+#define hit_sparks_animations_7_sprites_2_ADDRESS_2p 0x6AD4u    /* 04EAD4 */
+#define hit_sparks_animations_7_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_7_sprites_2_ADDRESS_4p, hit_sparks_animations_7_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_8_ADDRESS_4p 0x6ABAu    /* 04EABA */
+#define hit_sparks_animations_8_ADDRESS_2p 0x6ADAu    /* 04EADA */
+#define hit_sparks_animations_8_ADDRESS VERSIONED(hit_sparks_animations_8_ADDRESS_4p, hit_sparks_animations_8_ADDRESS_2p)
+#define hit_sparks_animations_8_sprites_ADDRESS_4p 0x6AC2u    /* 04EAC2 */
+#define hit_sparks_animations_8_sprites_ADDRESS_2p 0x6AE2u    /* 04EAE2 */
+#define hit_sparks_animations_8_sprites_ADDRESS VERSIONED(hit_sparks_animations_8_sprites_ADDRESS_4p, hit_sparks_animations_8_sprites_ADDRESS_2p)
+#define hit_sparks_animations_9_ADDRESS_4p 0x6AC8u    /* 04EAC8 */
+#define hit_sparks_animations_9_ADDRESS_2p 0x6AE8u    /* 04EAE8 */
+#define hit_sparks_animations_9_ADDRESS VERSIONED(hit_sparks_animations_9_ADDRESS_4p, hit_sparks_animations_9_ADDRESS_2p)
+#define hit_sparks_animations_9_sprites_ADDRESS_4p 0x6ADCu    /* 04EADC */
+#define hit_sparks_animations_9_sprites_ADDRESS_2p 0x6AFCu    /* 04EAFC */
+#define hit_sparks_animations_9_sprites_ADDRESS VERSIONED(hit_sparks_animations_9_sprites_ADDRESS_4p, hit_sparks_animations_9_sprites_ADDRESS_2p)
+#define hit_sparks_animations_9_sprites_2_ADDRESS_4p 0x6AE2u    /* 04EAE2 */
+#define hit_sparks_animations_9_sprites_2_ADDRESS_2p 0x6B02u    /* 04EB02 */
+#define hit_sparks_animations_9_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_9_sprites_2_ADDRESS_4p, hit_sparks_animations_9_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_9_sprites_3_ADDRESS_4p 0x6AE8u    /* 04EAE8 */
+#define hit_sparks_animations_9_sprites_3_ADDRESS_2p 0x6B08u    /* 04EB08 */
+#define hit_sparks_animations_9_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_9_sprites_3_ADDRESS_4p, hit_sparks_animations_9_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_9_sprites_4_ADDRESS_4p 0x6AEEu    /* 04EAEE */
+#define hit_sparks_animations_9_sprites_4_ADDRESS_2p 0x6B0Eu    /* 04EB0E */
+#define hit_sparks_animations_9_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_9_sprites_4_ADDRESS_4p, hit_sparks_animations_9_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_10_ADDRESS_4p 0x6AF4u    /* 04EAF4 */
+#define hit_sparks_animations_10_ADDRESS_2p 0x6B14u    /* 04EB14 */
+#define hit_sparks_animations_10_ADDRESS VERSIONED(hit_sparks_animations_10_ADDRESS_4p, hit_sparks_animations_10_ADDRESS_2p)
+#define hit_sparks_animations_10_sprites_ADDRESS_4p 0x6AFCu    /* 04EAFC */
+#define hit_sparks_animations_10_sprites_ADDRESS_2p 0x6B1Cu    /* 04EB1C */
+#define hit_sparks_animations_10_sprites_ADDRESS VERSIONED(hit_sparks_animations_10_sprites_ADDRESS_4p, hit_sparks_animations_10_sprites_ADDRESS_2p)
+#define hit_sparks_animations_12_ADDRESS_4p 0x6B02u    /* 04EB02 */
+#define hit_sparks_animations_12_ADDRESS_2p 0x6B22u    /* 04EB22 */
+#define hit_sparks_animations_12_ADDRESS VERSIONED(hit_sparks_animations_12_ADDRESS_4p, hit_sparks_animations_12_ADDRESS_2p)
+#define hit_sparks_animations_12_sprites_ADDRESS_4p 0x6B0Au    /* 04EB0A */
+#define hit_sparks_animations_12_sprites_ADDRESS_2p 0x6B2Au    /* 04EB2A */
+#define hit_sparks_animations_12_sprites_ADDRESS VERSIONED(hit_sparks_animations_12_sprites_ADDRESS_4p, hit_sparks_animations_12_sprites_ADDRESS_2p)
+#define hit_sparks_animations_14_ADDRESS_4p 0x6B10u    /* 04EB10 */
+#define hit_sparks_animations_14_ADDRESS_2p 0x6B30u    /* 04EB30 */
+#define hit_sparks_animations_14_ADDRESS VERSIONED(hit_sparks_animations_14_ADDRESS_4p, hit_sparks_animations_14_ADDRESS_2p)
+#define hit_sparks_animations_14_sprites_ADDRESS_4p 0x6B18u    /* 04EB18 */
+#define hit_sparks_animations_14_sprites_ADDRESS_2p 0x6B38u    /* 04EB38 */
+#define hit_sparks_animations_14_sprites_ADDRESS VERSIONED(hit_sparks_animations_14_sprites_ADDRESS_4p, hit_sparks_animations_14_sprites_ADDRESS_2p)
+#define hit_sparks_animations_16_ADDRESS_4p 0x6B1Eu    /* 04EB1E */
+#define hit_sparks_animations_16_ADDRESS_2p 0x6B3Eu    /* 04EB3E */
+#define hit_sparks_animations_16_ADDRESS VERSIONED(hit_sparks_animations_16_ADDRESS_4p, hit_sparks_animations_16_ADDRESS_2p)
+#define hit_sparks_animations_16_sprites_ADDRESS_4p 0x6B26u    /* 04EB26 */
+#define hit_sparks_animations_16_sprites_ADDRESS_2p 0x6B46u    /* 04EB46 */
+#define hit_sparks_animations_16_sprites_ADDRESS VERSIONED(hit_sparks_animations_16_sprites_ADDRESS_4p, hit_sparks_animations_16_sprites_ADDRESS_2p)
+#define hit_sparks_animations_18_ADDRESS_4p 0x6B2Cu    /* 04EB2C */
+#define hit_sparks_animations_18_ADDRESS_2p 0x6B4Cu    /* 04EB4C */
+#define hit_sparks_animations_18_ADDRESS VERSIONED(hit_sparks_animations_18_ADDRESS_4p, hit_sparks_animations_18_ADDRESS_2p)
+#define hit_sparks_animations_18_sprites_ADDRESS_4p 0x6B34u    /* 04EB34 */
+#define hit_sparks_animations_18_sprites_ADDRESS_2p 0x6B54u    /* 04EB54 */
+#define hit_sparks_animations_18_sprites_ADDRESS VERSIONED(hit_sparks_animations_18_sprites_ADDRESS_4p, hit_sparks_animations_18_sprites_ADDRESS_2p)
+#define hit_sparks_animations_20_ADDRESS_4p 0x6B3Au    /* 04EB3A */
+#define hit_sparks_animations_20_ADDRESS_2p 0x6B5Au    /* 04EB5A */
+#define hit_sparks_animations_20_ADDRESS VERSIONED(hit_sparks_animations_20_ADDRESS_4p, hit_sparks_animations_20_ADDRESS_2p)
+#define hit_sparks_animations_20_sprites_ADDRESS_4p 0x6B42u    /* 04EB42 */
+#define hit_sparks_animations_20_sprites_ADDRESS_2p 0x6B62u    /* 04EB62 */
+#define hit_sparks_animations_20_sprites_ADDRESS VERSIONED(hit_sparks_animations_20_sprites_ADDRESS_4p, hit_sparks_animations_20_sprites_ADDRESS_2p)
+#define hit_sparks_animations_22_ADDRESS_4p 0x6B48u    /* 04EB48 */
+#define hit_sparks_animations_22_ADDRESS_2p 0x6B68u    /* 04EB68 */
+#define hit_sparks_animations_22_ADDRESS VERSIONED(hit_sparks_animations_22_ADDRESS_4p, hit_sparks_animations_22_ADDRESS_2p)
+#define hit_sparks_animations_22_sprites_ADDRESS_4p 0x6B50u    /* 04EB50 */
+#define hit_sparks_animations_22_sprites_ADDRESS_2p 0x6B70u    /* 04EB70 */
+#define hit_sparks_animations_22_sprites_ADDRESS VERSIONED(hit_sparks_animations_22_sprites_ADDRESS_4p, hit_sparks_animations_22_sprites_ADDRESS_2p)
+#define hit_sparks_animations_24_ADDRESS_4p 0x6B56u    /* 04EB56 */
+#define hit_sparks_animations_24_ADDRESS_2p 0x6B76u    /* 04EB76 */
+#define hit_sparks_animations_24_ADDRESS VERSIONED(hit_sparks_animations_24_ADDRESS_4p, hit_sparks_animations_24_ADDRESS_2p)
+#define hit_sparks_animations_24_sprites_ADDRESS_4p 0x6B66u    /* 04EB66 */
+#define hit_sparks_animations_24_sprites_ADDRESS_2p 0x6B86u    /* 04EB86 */
+#define hit_sparks_animations_24_sprites_ADDRESS VERSIONED(hit_sparks_animations_24_sprites_ADDRESS_4p, hit_sparks_animations_24_sprites_ADDRESS_2p)
+#define hit_sparks_animations_24_sprites_2_ADDRESS_4p 0x6B7Eu    /* 04EB7E */
+#define hit_sparks_animations_24_sprites_2_ADDRESS_2p 0x6B9Eu    /* 04EB9E */
+#define hit_sparks_animations_24_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_24_sprites_2_ADDRESS_4p, hit_sparks_animations_24_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_24_sprites_3_ADDRESS_4p 0x6B96u    /* 04EB96 */
+#define hit_sparks_animations_24_sprites_3_ADDRESS_2p 0x6BB6u    /* 04EBB6 */
+#define hit_sparks_animations_24_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_24_sprites_3_ADDRESS_4p, hit_sparks_animations_24_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_25_ADDRESS_4p 0x6BAEu    /* 04EBAE */
+#define hit_sparks_animations_25_ADDRESS_2p 0x6BCEu    /* 04EBCE */
+#define hit_sparks_animations_25_ADDRESS VERSIONED(hit_sparks_animations_25_ADDRESS_4p, hit_sparks_animations_25_ADDRESS_2p)
+#define hit_sparks_animations_25_sprites_ADDRESS_4p 0x6BC2u    /* 04EBC2 */
+#define hit_sparks_animations_25_sprites_ADDRESS_2p 0x6BE2u    /* 04EBE2 */
+#define hit_sparks_animations_25_sprites_ADDRESS VERSIONED(hit_sparks_animations_25_sprites_ADDRESS_4p, hit_sparks_animations_25_sprites_ADDRESS_2p)
+#define hit_sparks_animations_25_sprites_2_ADDRESS_4p 0x6BCEu    /* 04EBCE */
+#define hit_sparks_animations_25_sprites_2_ADDRESS_2p 0x6BEEu    /* 04EBEE */
+#define hit_sparks_animations_25_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_25_sprites_2_ADDRESS_4p, hit_sparks_animations_25_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_25_sprites_3_ADDRESS_4p 0x6BDAu    /* 04EBDA */
+#define hit_sparks_animations_25_sprites_3_ADDRESS_2p 0x6BFAu    /* 04EBFA */
+#define hit_sparks_animations_25_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_25_sprites_3_ADDRESS_4p, hit_sparks_animations_25_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_25_sprites_4_ADDRESS_4p 0x6BE6u    /* 04EBE6 */
+#define hit_sparks_animations_25_sprites_4_ADDRESS_2p 0x6C06u    /* 04EC06 */
+#define hit_sparks_animations_25_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_25_sprites_4_ADDRESS_4p, hit_sparks_animations_25_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_26_ADDRESS_4p 0x6BF2u    /* 04EBF2 */
+#define hit_sparks_animations_26_ADDRESS_2p 0x6C12u    /* 04EC12 */
+#define hit_sparks_animations_26_ADDRESS VERSIONED(hit_sparks_animations_26_ADDRESS_4p, hit_sparks_animations_26_ADDRESS_2p)
+#define hit_sparks_animations_26_sprites_ADDRESS_4p 0x6BFAu    /* 04EBFA */
+#define hit_sparks_animations_26_sprites_ADDRESS_2p 0x6C1Au    /* 04EC1A */
+#define hit_sparks_animations_26_sprites_ADDRESS VERSIONED(hit_sparks_animations_26_sprites_ADDRESS_4p, hit_sparks_animations_26_sprites_ADDRESS_2p)
+#define hit_sparks_animations_27_ADDRESS_4p 0x6C00u    /* 04EC00 */
+#define hit_sparks_animations_27_ADDRESS_2p 0x6C20u    /* 04EC20 */
+#define hit_sparks_animations_27_ADDRESS VERSIONED(hit_sparks_animations_27_ADDRESS_4p, hit_sparks_animations_27_ADDRESS_2p)
+#define hit_sparks_animations_27_sprites_ADDRESS_4p 0x6C0Cu    /* 04EC0C */
+#define hit_sparks_animations_27_sprites_ADDRESS_2p 0x6C2Cu    /* 04EC2C */
+#define hit_sparks_animations_27_sprites_ADDRESS VERSIONED(hit_sparks_animations_27_sprites_ADDRESS_4p, hit_sparks_animations_27_sprites_ADDRESS_2p)
+#define hit_sparks_animations_27_sprites_2_ADDRESS_4p 0x6C12u    /* 04EC12 */
+#define hit_sparks_animations_27_sprites_2_ADDRESS_2p 0x6C32u    /* 04EC32 */
+#define hit_sparks_animations_27_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_27_sprites_2_ADDRESS_4p, hit_sparks_animations_27_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_28_ADDRESS_4p 0x6C18u    /* 04EC18 */
+#define hit_sparks_animations_28_ADDRESS_2p 0x6C38u    /* 04EC38 */
+#define hit_sparks_animations_28_ADDRESS VERSIONED(hit_sparks_animations_28_ADDRESS_4p, hit_sparks_animations_28_ADDRESS_2p)
+#define hit_sparks_animations_28_sprites_ADDRESS_4p 0x6C20u    /* 04EC20 */
+#define hit_sparks_animations_28_sprites_ADDRESS_2p 0x6C40u    /* 04EC40 */
+#define hit_sparks_animations_28_sprites_ADDRESS VERSIONED(hit_sparks_animations_28_sprites_ADDRESS_4p, hit_sparks_animations_28_sprites_ADDRESS_2p)
+#define hit_sparks_animations_29_ADDRESS_4p 0x6C26u    /* 04EC26 */
+#define hit_sparks_animations_29_ADDRESS_2p 0x6C46u    /* 04EC46 */
+#define hit_sparks_animations_29_ADDRESS VERSIONED(hit_sparks_animations_29_ADDRESS_4p, hit_sparks_animations_29_ADDRESS_2p)
+#define hit_sparks_animations_30_ADDRESS_4p 0x6C2Eu    /* 04EC2E */
+#define hit_sparks_animations_30_ADDRESS_2p 0x6C4Eu    /* 04EC4E */
+#define hit_sparks_animations_30_ADDRESS VERSIONED(hit_sparks_animations_30_ADDRESS_4p, hit_sparks_animations_30_ADDRESS_2p)
+#define hit_sparks_animations_30_sprites_ADDRESS_4p 0x6C36u    /* 04EC36 */
+#define hit_sparks_animations_30_sprites_ADDRESS_2p 0x6C56u    /* 04EC56 */
+#define hit_sparks_animations_30_sprites_ADDRESS VERSIONED(hit_sparks_animations_30_sprites_ADDRESS_4p, hit_sparks_animations_30_sprites_ADDRESS_2p)
+#define hit_sparks_animations_32_ADDRESS_4p 0x6C3Cu    /* 04EC3C */
+#define hit_sparks_animations_32_ADDRESS_2p 0x6C5Cu    /* 04EC5C */
+#define hit_sparks_animations_32_ADDRESS VERSIONED(hit_sparks_animations_32_ADDRESS_4p, hit_sparks_animations_32_ADDRESS_2p)
+#define hit_sparks_animations_32_sprites_ADDRESS_4p 0x6C44u    /* 04EC44 */
+#define hit_sparks_animations_32_sprites_ADDRESS_2p 0x6C64u    /* 04EC64 */
+#define hit_sparks_animations_32_sprites_ADDRESS VERSIONED(hit_sparks_animations_32_sprites_ADDRESS_4p, hit_sparks_animations_32_sprites_ADDRESS_2p)
+#define hit_sparks_animations_33_ADDRESS_4p 0x6C4Au    /* 04EC4A */
+#define hit_sparks_animations_33_ADDRESS_2p 0x6C6Au    /* 04EC6A */
+#define hit_sparks_animations_33_ADDRESS VERSIONED(hit_sparks_animations_33_ADDRESS_4p, hit_sparks_animations_33_ADDRESS_2p)
+#define hit_sparks_animations_33_sprites_ADDRESS_4p 0x6C56u    /* 04EC56 */
+#define hit_sparks_animations_33_sprites_ADDRESS_2p 0x6C76u    /* 04EC76 */
+#define hit_sparks_animations_33_sprites_ADDRESS VERSIONED(hit_sparks_animations_33_sprites_ADDRESS_4p, hit_sparks_animations_33_sprites_ADDRESS_2p)
+#define hit_sparks_animations_33_sprites_2_ADDRESS_4p 0x6C5Cu    /* 04EC5C */
+#define hit_sparks_animations_33_sprites_2_ADDRESS_2p 0x6C7Cu    /* 04EC7C */
+#define hit_sparks_animations_33_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_33_sprites_2_ADDRESS_4p, hit_sparks_animations_33_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_34_ADDRESS_4p 0x6C62u    /* 04EC62 */
+#define hit_sparks_animations_34_ADDRESS_2p 0x6C82u    /* 04EC82 */
+#define hit_sparks_animations_34_ADDRESS VERSIONED(hit_sparks_animations_34_ADDRESS_4p, hit_sparks_animations_34_ADDRESS_2p)
+#define hit_sparks_animations_34_sprites_ADDRESS_4p 0x6C86u    /* 04EC86 */
+#define hit_sparks_animations_34_sprites_ADDRESS_2p 0x6CA6u    /* 04ECA6 */
+#define hit_sparks_animations_34_sprites_ADDRESS VERSIONED(hit_sparks_animations_34_sprites_ADDRESS_4p, hit_sparks_animations_34_sprites_ADDRESS_2p)
+#define hit_sparks_animations_34_sprites_2_ADDRESS_4p 0x6C9Eu    /* 04EC9E */
+#define hit_sparks_animations_34_sprites_2_ADDRESS_2p 0x6CBEu    /* 04ECBE */
+#define hit_sparks_animations_34_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_34_sprites_2_ADDRESS_4p, hit_sparks_animations_34_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_34_sprites_3_ADDRESS_4p 0x6CBCu    /* 04ECBC */
+#define hit_sparks_animations_34_sprites_3_ADDRESS_2p 0x6CDCu    /* 04ECDC */
+#define hit_sparks_animations_34_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_34_sprites_3_ADDRESS_4p, hit_sparks_animations_34_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_34_sprites_4_ADDRESS_4p 0x6CDAu    /* 04ECDA */
+#define hit_sparks_animations_34_sprites_4_ADDRESS_2p 0x6CFAu    /* 04ECFA */
+#define hit_sparks_animations_34_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_34_sprites_4_ADDRESS_4p, hit_sparks_animations_34_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_34_sprites_5_ADDRESS_4p 0x6CF8u    /* 04ECF8 */
+#define hit_sparks_animations_34_sprites_5_ADDRESS_2p 0x6D18u    /* 04ED18 */
+#define hit_sparks_animations_34_sprites_5_ADDRESS VERSIONED(hit_sparks_animations_34_sprites_5_ADDRESS_4p, hit_sparks_animations_34_sprites_5_ADDRESS_2p)
+#define hit_sparks_animations_35_ADDRESS_4p 0x6D16u    /* 04ED16 */
+#define hit_sparks_animations_35_ADDRESS_2p 0x6D36u    /* 04ED36 */
+#define hit_sparks_animations_35_ADDRESS VERSIONED(hit_sparks_animations_35_ADDRESS_4p, hit_sparks_animations_35_ADDRESS_2p)
+#define hit_sparks_animations_35_sprites_ADDRESS_4p 0x6D2Au    /* 04ED2A */
+#define hit_sparks_animations_35_sprites_ADDRESS_2p 0x6D4Au    /* 04ED4A */
+#define hit_sparks_animations_35_sprites_ADDRESS VERSIONED(hit_sparks_animations_35_sprites_ADDRESS_4p, hit_sparks_animations_35_sprites_ADDRESS_2p)
+#define hit_sparks_animations_35_sprites_2_ADDRESS_4p 0x6D36u    /* 04ED36 */
+#define hit_sparks_animations_35_sprites_2_ADDRESS_2p 0x6D56u    /* 04ED56 */
+#define hit_sparks_animations_35_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_35_sprites_2_ADDRESS_4p, hit_sparks_animations_35_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_35_sprites_3_ADDRESS_4p 0x6D42u    /* 04ED42 */
+#define hit_sparks_animations_35_sprites_3_ADDRESS_2p 0x6D62u    /* 04ED62 */
+#define hit_sparks_animations_35_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_35_sprites_3_ADDRESS_4p, hit_sparks_animations_35_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_35_sprites_4_ADDRESS_4p 0x6D4Eu    /* 04ED4E */
+#define hit_sparks_animations_35_sprites_4_ADDRESS_2p 0x6D6Eu    /* 04ED6E */
+#define hit_sparks_animations_35_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_35_sprites_4_ADDRESS_4p, hit_sparks_animations_35_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_37_ADDRESS_4p 0x6D5Au    /* 04ED5A */
+#define hit_sparks_animations_37_ADDRESS_2p 0x6D7Au    /* 04ED7A */
+#define hit_sparks_animations_37_ADDRESS VERSIONED(hit_sparks_animations_37_ADDRESS_4p, hit_sparks_animations_37_ADDRESS_2p)
+#define hit_sparks_animations_37_sprites_ADDRESS_4p 0x6D6Eu    /* 04ED6E */
+#define hit_sparks_animations_37_sprites_ADDRESS_2p 0x6D8Eu    /* 04ED8E */
+#define hit_sparks_animations_37_sprites_ADDRESS VERSIONED(hit_sparks_animations_37_sprites_ADDRESS_4p, hit_sparks_animations_37_sprites_ADDRESS_2p)
+#define hit_sparks_animations_37_sprites_2_ADDRESS_4p 0x6D86u    /* 04ED86 */
+#define hit_sparks_animations_37_sprites_2_ADDRESS_2p 0x6DA6u    /* 04EDA6 */
+#define hit_sparks_animations_37_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_37_sprites_2_ADDRESS_4p, hit_sparks_animations_37_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_37_sprites_3_ADDRESS_4p 0x6DA4u    /* 04EDA4 */
+#define hit_sparks_animations_37_sprites_3_ADDRESS_2p 0x6DC4u    /* 04EDC4 */
+#define hit_sparks_animations_37_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_37_sprites_3_ADDRESS_4p, hit_sparks_animations_37_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_36_ADDRESS_4p 0x6DC2u    /* 04EDC2 */
+#define hit_sparks_animations_36_ADDRESS_2p 0x6DE2u    /* 04EDE2 */
+#define hit_sparks_animations_36_ADDRESS VERSIONED(hit_sparks_animations_36_ADDRESS_4p, hit_sparks_animations_36_ADDRESS_2p)
+#define hit_sparks_animations_36_sprites_ADDRESS_4p 0x6DD2u    /* 04EDD2 */
+#define hit_sparks_animations_36_sprites_ADDRESS_2p 0x6DF2u    /* 04EDF2 */
+#define hit_sparks_animations_36_sprites_ADDRESS VERSIONED(hit_sparks_animations_36_sprites_ADDRESS_4p, hit_sparks_animations_36_sprites_ADDRESS_2p)
+#define hit_sparks_animations_36_sprites_2_ADDRESS_4p 0x6DEAu    /* 04EDEA */
+#define hit_sparks_animations_36_sprites_2_ADDRESS_2p 0x6E0Au    /* 04EE0A */
+#define hit_sparks_animations_36_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_36_sprites_2_ADDRESS_4p, hit_sparks_animations_36_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_36_sprites_3_ADDRESS_4p 0x6E02u    /* 04EE02 */
+#define hit_sparks_animations_36_sprites_3_ADDRESS_2p 0x6E22u    /* 04EE22 */
+#define hit_sparks_animations_36_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_36_sprites_3_ADDRESS_4p, hit_sparks_animations_36_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_38_ADDRESS_4p 0x6E20u    /* 04EE20 */
+#define hit_sparks_animations_38_ADDRESS_2p 0x6E40u    /* 04EE40 */
+#define hit_sparks_animations_38_ADDRESS VERSIONED(hit_sparks_animations_38_ADDRESS_4p, hit_sparks_animations_38_ADDRESS_2p)
+#define hit_sparks_animations_39_ADDRESS_4p 0x6E28u    /* 04EE28 */
+#define hit_sparks_animations_39_ADDRESS_2p 0x6E48u    /* 04EE48 */
+#define hit_sparks_animations_39_ADDRESS VERSIONED(hit_sparks_animations_39_ADDRESS_4p, hit_sparks_animations_39_ADDRESS_2p)
+#define hit_sparks_animations_39_sprites_ADDRESS_4p 0x6E4Cu    /* 04EE4C */
+#define hit_sparks_animations_39_sprites_ADDRESS_2p 0x6E6Cu    /* 04EE6C */
+#define hit_sparks_animations_39_sprites_ADDRESS VERSIONED(hit_sparks_animations_39_sprites_ADDRESS_4p, hit_sparks_animations_39_sprites_ADDRESS_2p)
+#define hit_sparks_animations_38_sprites_ADDRESS_4p 0x6E52u    /* 04EE52 */
+#define hit_sparks_animations_38_sprites_ADDRESS_2p 0x6E72u    /* 04EE72 */
+#define hit_sparks_animations_38_sprites_ADDRESS VERSIONED(hit_sparks_animations_38_sprites_ADDRESS_4p, hit_sparks_animations_38_sprites_ADDRESS_2p)
+#define hit_sparks_animations_39_sprites_2_ADDRESS_4p 0x6E58u    /* 04EE58 */
+#define hit_sparks_animations_39_sprites_2_ADDRESS_2p 0x6E78u    /* 04EE78 */
+#define hit_sparks_animations_39_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_39_sprites_2_ADDRESS_4p, hit_sparks_animations_39_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_39_sprites_3_ADDRESS_4p 0x6E5Eu    /* 04EE5E */
+#define hit_sparks_animations_39_sprites_3_ADDRESS_2p 0x6E7Eu    /* 04EE7E */
+#define hit_sparks_animations_39_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_39_sprites_3_ADDRESS_4p, hit_sparks_animations_39_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_39_sprites_4_ADDRESS_4p 0x6E64u    /* 04EE64 */
+#define hit_sparks_animations_39_sprites_4_ADDRESS_2p 0x6E84u    /* 04EE84 */
+#define hit_sparks_animations_39_sprites_4_ADDRESS VERSIONED(hit_sparks_animations_39_sprites_4_ADDRESS_4p, hit_sparks_animations_39_sprites_4_ADDRESS_2p)
+#define hit_sparks_animations_39_sprites_5_ADDRESS_4p 0x6E6Au    /* 04EE6A */
+#define hit_sparks_animations_39_sprites_5_ADDRESS_2p 0x6E8Au    /* 04EE8A */
+#define hit_sparks_animations_39_sprites_5_ADDRESS VERSIONED(hit_sparks_animations_39_sprites_5_ADDRESS_4p, hit_sparks_animations_39_sprites_5_ADDRESS_2p)
+#define hit_sparks_animations_39_sprites_6_ADDRESS_4p 0x6E70u    /* 04EE70 */
+#define hit_sparks_animations_39_sprites_6_ADDRESS_2p 0x6E90u    /* 04EE90 */
+#define hit_sparks_animations_39_sprites_6_ADDRESS VERSIONED(hit_sparks_animations_39_sprites_6_ADDRESS_4p, hit_sparks_animations_39_sprites_6_ADDRESS_2p)
+#define hit_sparks_animations_39_sprites_7_ADDRESS_4p 0x6E76u    /* 04EE76 */
+#define hit_sparks_animations_39_sprites_7_ADDRESS_2p 0x6E96u    /* 04EE96 */
+#define hit_sparks_animations_39_sprites_7_ADDRESS VERSIONED(hit_sparks_animations_39_sprites_7_ADDRESS_4p, hit_sparks_animations_39_sprites_7_ADDRESS_2p)
+#define hit_sparks_animations_40_ADDRESS_4p 0x6E7Cu    /* 04EE7C */
+#define hit_sparks_animations_40_ADDRESS_2p 0x6E9Cu    /* 04EE9C */
+#define hit_sparks_animations_40_ADDRESS VERSIONED(hit_sparks_animations_40_ADDRESS_4p, hit_sparks_animations_40_ADDRESS_2p)
+#define hit_sparks_animations_41_ADDRESS_4p 0x6E84u    /* 04EE84 */
+#define hit_sparks_animations_41_ADDRESS_2p 0x6EA4u    /* 04EEA4 */
+#define hit_sparks_animations_41_ADDRESS VERSIONED(hit_sparks_animations_41_ADDRESS_4p, hit_sparks_animations_41_ADDRESS_2p)
+#define hit_sparks_animations_41_sprites_ADDRESS_4p 0x6E98u    /* 04EE98 */
+#define hit_sparks_animations_41_sprites_ADDRESS_2p 0x6EB8u    /* 04EEB8 */
+#define hit_sparks_animations_41_sprites_ADDRESS VERSIONED(hit_sparks_animations_41_sprites_ADDRESS_4p, hit_sparks_animations_41_sprites_ADDRESS_2p)
+#define hit_sparks_animations_41_sprites_2_ADDRESS_4p 0x6E9Eu    /* 04EE9E */
+#define hit_sparks_animations_41_sprites_2_ADDRESS_2p 0x6EBEu    /* 04EEBE */
+#define hit_sparks_animations_41_sprites_2_ADDRESS VERSIONED(hit_sparks_animations_41_sprites_2_ADDRESS_4p, hit_sparks_animations_41_sprites_2_ADDRESS_2p)
+#define hit_sparks_animations_40_sprites_ADDRESS_4p 0x6EA4u    /* 04EEA4 */
+#define hit_sparks_animations_40_sprites_ADDRESS_2p 0x6EC4u    /* 04EEC4 */
+#define hit_sparks_animations_40_sprites_ADDRESS VERSIONED(hit_sparks_animations_40_sprites_ADDRESS_4p, hit_sparks_animations_40_sprites_ADDRESS_2p)
+#define hit_sparks_animations_41_sprites_3_ADDRESS_4p 0x6EAAu    /* 04EEAA */
+#define hit_sparks_animations_41_sprites_3_ADDRESS_2p 0x6ECAu    /* 04EECA */
+#define hit_sparks_animations_41_sprites_3_ADDRESS VERSIONED(hit_sparks_animations_41_sprites_3_ADDRESS_4p, hit_sparks_animations_41_sprites_3_ADDRESS_2p)
+#define hit_sparks_animations_42_ADDRESS_4p 0x6EB0u    /* 04EEB0 */
+#define hit_sparks_animations_42_ADDRESS_2p 0x6ED0u    /* 04EED0 */
+#define hit_sparks_animations_42_ADDRESS VERSIONED(hit_sparks_animations_42_ADDRESS_4p, hit_sparks_animations_42_ADDRESS_2p)
+#define hit_sparks_animations_42_sprites_ADDRESS_4p 0x6EB8u    /* 04EEB8 */
+#define hit_sparks_animations_42_sprites_ADDRESS_2p 0x6ED8u    /* 04EED8 */
+#define hit_sparks_animations_42_sprites_ADDRESS VERSIONED(hit_sparks_animations_42_sprites_ADDRESS_4p, hit_sparks_animations_42_sprites_ADDRESS_2p)
+#define obstacles_animations_ADDRESS_4p 0x6EBEu    /* 04EEBE */
+#define obstacles_animations_ADDRESS_2p 0x70B2u    /* 04F0B2 */
+#define obstacles_animations_ADDRESS VERSIONED(obstacles_animations_ADDRESS_4p, obstacles_animations_ADDRESS_2p)
+#define obstacles_animations_0_ADDRESS_4p 0x6F2Eu    /* 04EF2E */
+#define obstacles_animations_0_ADDRESS_2p 0x7126u    /* 04F126 */
+#define obstacles_animations_0_ADDRESS VERSIONED(obstacles_animations_0_ADDRESS_4p, obstacles_animations_0_ADDRESS_2p)
+#define obstacles_animations_0_sprites_ADDRESS_4p 0x6F4Au    /* 04EF4A */
+#define obstacles_animations_0_sprites_ADDRESS_2p 0x7142u    /* 04F142 */
+#define obstacles_animations_0_sprites_ADDRESS VERSIONED(obstacles_animations_0_sprites_ADDRESS_4p, obstacles_animations_0_sprites_ADDRESS_2p)
+#define obstacles_animations_0_sprites_2_ADDRESS_4p 0x6F50u    /* 04EF50 */
+#define obstacles_animations_0_sprites_2_ADDRESS_2p 0x7148u    /* 04F148 */
+#define obstacles_animations_0_sprites_2_ADDRESS VERSIONED(obstacles_animations_0_sprites_2_ADDRESS_4p, obstacles_animations_0_sprites_2_ADDRESS_2p)
+#define obstacles_animations_0_sprites_3_ADDRESS_4p 0x6F56u    /* 04EF56 */
+#define obstacles_animations_0_sprites_3_ADDRESS_2p 0x714Eu    /* 04F14E */
+#define obstacles_animations_0_sprites_3_ADDRESS VERSIONED(obstacles_animations_0_sprites_3_ADDRESS_4p, obstacles_animations_0_sprites_3_ADDRESS_2p)
+#define obstacles_animations_2_ADDRESS_4p 0x6F5Cu    /* 04EF5C */
+#define obstacles_animations_2_ADDRESS_2p 0x7154u    /* 04F154 */
+#define obstacles_animations_2_ADDRESS VERSIONED(obstacles_animations_2_ADDRESS_4p, obstacles_animations_2_ADDRESS_2p)
+#define obstacles_animations_2_sprites_ADDRESS_4p 0x6F64u    /* 04EF64 */
+#define obstacles_animations_2_sprites_ADDRESS_2p 0x715Cu    /* 04F15C */
+#define obstacles_animations_2_sprites_ADDRESS VERSIONED(obstacles_animations_2_sprites_ADDRESS_4p, obstacles_animations_2_sprites_ADDRESS_2p)
+#define obstacles_animations_3_ADDRESS_4p 0x6F70u    /* 04EF70 */
+#define obstacles_animations_3_ADDRESS_2p 0x7168u    /* 04F168 */
+#define obstacles_animations_3_ADDRESS VERSIONED(obstacles_animations_3_ADDRESS_4p, obstacles_animations_3_ADDRESS_2p)
+#define obstacles_animations_3_sprites_ADDRESS_4p 0x6F78u    /* 04EF78 */
+#define obstacles_animations_3_sprites_ADDRESS_2p 0x7170u    /* 04F170 */
+#define obstacles_animations_3_sprites_ADDRESS VERSIONED(obstacles_animations_3_sprites_ADDRESS_4p, obstacles_animations_3_sprites_ADDRESS_2p)
+#define obstacles_animations_4_ADDRESS_4p 0x6F84u    /* 04EF84 */
+#define obstacles_animations_4_ADDRESS_2p 0x717Cu    /* 04F17C */
+#define obstacles_animations_4_ADDRESS VERSIONED(obstacles_animations_4_ADDRESS_4p, obstacles_animations_4_ADDRESS_2p)
+#define obstacles_animations_4_sprites_ADDRESS_4p 0x6F8Cu    /* 04EF8C */
+#define obstacles_animations_4_sprites_ADDRESS_2p 0x7184u    /* 04F184 */
+#define obstacles_animations_4_sprites_ADDRESS VERSIONED(obstacles_animations_4_sprites_ADDRESS_4p, obstacles_animations_4_sprites_ADDRESS_2p)
+#define obstacles_animations_5_ADDRESS_4p 0x6F98u    /* 04EF98 */
+#define obstacles_animations_5_ADDRESS_2p 0x7190u    /* 04F190 */
+#define obstacles_animations_5_ADDRESS VERSIONED(obstacles_animations_5_ADDRESS_4p, obstacles_animations_5_ADDRESS_2p)
+#define obstacles_animations_5_sprites_ADDRESS_4p 0x6FA0u    /* 04EFA0 */
+#define obstacles_animations_5_sprites_ADDRESS_2p 0x7198u    /* 04F198 */
+#define obstacles_animations_5_sprites_ADDRESS VERSIONED(obstacles_animations_5_sprites_ADDRESS_4p, obstacles_animations_5_sprites_ADDRESS_2p)
+#define obstacles_animations_6_ADDRESS_4p 0x6FACu    /* 04EFAC */
+#define obstacles_animations_6_ADDRESS_2p 0x71A4u    /* 04F1A4 */
+#define obstacles_animations_6_ADDRESS VERSIONED(obstacles_animations_6_ADDRESS_4p, obstacles_animations_6_ADDRESS_2p)
+#define obstacles_animations_6_sprites_ADDRESS_4p 0x6FB4u    /* 04EFB4 */
+#define obstacles_animations_6_sprites_ADDRESS_2p 0x71ACu    /* 04F1AC */
+#define obstacles_animations_6_sprites_ADDRESS VERSIONED(obstacles_animations_6_sprites_ADDRESS_4p, obstacles_animations_6_sprites_ADDRESS_2p)
+#define obstacles_animations_7_ADDRESS_4p 0x6FBAu    /* 04EFBA */
+#define obstacles_animations_7_ADDRESS_2p 0x71B2u    /* 04F1B2 */
+#define obstacles_animations_7_ADDRESS VERSIONED(obstacles_animations_7_ADDRESS_4p, obstacles_animations_7_ADDRESS_2p)
+#define obstacles_animations_7_sprites_ADDRESS_4p 0x6FCEu    /* 04EFCE */
+#define obstacles_animations_7_sprites_ADDRESS_2p 0x71C6u    /* 04F1C6 */
+#define obstacles_animations_7_sprites_ADDRESS VERSIONED(obstacles_animations_7_sprites_ADDRESS_4p, obstacles_animations_7_sprites_ADDRESS_2p)
+#define obstacles_animations_7_sprites_2_ADDRESS_4p 0x6FD4u    /* 04EFD4 */
+#define obstacles_animations_7_sprites_2_ADDRESS_2p 0x71CCu    /* 04F1CC */
+#define obstacles_animations_7_sprites_2_ADDRESS VERSIONED(obstacles_animations_7_sprites_2_ADDRESS_4p, obstacles_animations_7_sprites_2_ADDRESS_2p)
+#define obstacles_animations_7_sprites_3_ADDRESS_4p 0x6FDAu    /* 04EFDA */
+#define obstacles_animations_7_sprites_3_ADDRESS_2p 0x71D2u    /* 04F1D2 */
+#define obstacles_animations_7_sprites_3_ADDRESS VERSIONED(obstacles_animations_7_sprites_3_ADDRESS_4p, obstacles_animations_7_sprites_3_ADDRESS_2p)
+#define obstacles_animations_7_sprites_4_ADDRESS_4p 0x6FE0u    /* 04EFE0 */
+#define obstacles_animations_7_sprites_4_ADDRESS_2p 0x71D8u    /* 04F1D8 */
+#define obstacles_animations_7_sprites_4_ADDRESS VERSIONED(obstacles_animations_7_sprites_4_ADDRESS_4p, obstacles_animations_7_sprites_4_ADDRESS_2p)
+#define obstacles_animations_8_ADDRESS_4p 0x6FE6u    /* 04EFE6 */
+#define obstacles_animations_8_ADDRESS_2p 0x71DEu    /* 04F1DE */
+#define obstacles_animations_8_ADDRESS VERSIONED(obstacles_animations_8_ADDRESS_4p, obstacles_animations_8_ADDRESS_2p)
+#define obstacles_animations_8_sprites_ADDRESS_4p 0x6FEEu    /* 04EFEE */
+#define obstacles_animations_8_sprites_ADDRESS_2p 0x71E6u    /* 04F1E6 */
+#define obstacles_animations_8_sprites_ADDRESS VERSIONED(obstacles_animations_8_sprites_ADDRESS_4p, obstacles_animations_8_sprites_ADDRESS_2p)
+#define obstacles_animations_9_ADDRESS_4p 0x6FFAu    /* 04EFFA */
+#define obstacles_animations_9_ADDRESS_2p 0x71F2u    /* 04F1F2 */
+#define obstacles_animations_9_ADDRESS VERSIONED(obstacles_animations_9_ADDRESS_4p, obstacles_animations_9_ADDRESS_2p)
+#define obstacles_animations_9_sprites_ADDRESS_4p 0x7002u    /* 04F002 */
+#define obstacles_animations_9_sprites_ADDRESS_2p 0x71FAu    /* 04F1FA */
+#define obstacles_animations_9_sprites_ADDRESS VERSIONED(obstacles_animations_9_sprites_ADDRESS_4p, obstacles_animations_9_sprites_ADDRESS_2p)
+#define obstacles_animations_10_ADDRESS_4p 0x700Eu    /* 04F00E */
+#define obstacles_animations_10_ADDRESS_2p 0x7206u    /* 04F206 */
+#define obstacles_animations_10_ADDRESS VERSIONED(obstacles_animations_10_ADDRESS_4p, obstacles_animations_10_ADDRESS_2p)
+#define obstacles_animations_10_sprites_ADDRESS_4p 0x7016u    /* 04F016 */
+#define obstacles_animations_10_sprites_ADDRESS_2p 0x720Eu    /* 04F20E */
+#define obstacles_animations_10_sprites_ADDRESS VERSIONED(obstacles_animations_10_sprites_ADDRESS_4p, obstacles_animations_10_sprites_ADDRESS_2p)
+#define obstacles_animations_11_ADDRESS_4p 0x701Cu    /* 04F01C */
+#define obstacles_animations_11_ADDRESS_2p 0x7214u    /* 04F214 */
+#define obstacles_animations_11_ADDRESS VERSIONED(obstacles_animations_11_ADDRESS_4p, obstacles_animations_11_ADDRESS_2p)
+#define obstacles_animations_12_ADDRESS_4p 0x7024u    /* 04F024 */
+#define obstacles_animations_12_ADDRESS_2p 0x721Cu    /* 04F21C */
+#define obstacles_animations_12_ADDRESS VERSIONED(obstacles_animations_12_ADDRESS_4p, obstacles_animations_12_ADDRESS_2p)
+#define obstacles_animations_12_sprites_ADDRESS_4p 0x7038u    /* 04F038 */
+#define obstacles_animations_12_sprites_ADDRESS_2p 0x7230u    /* 04F230 */
+#define obstacles_animations_12_sprites_ADDRESS VERSIONED(obstacles_animations_12_sprites_ADDRESS_4p, obstacles_animations_12_sprites_ADDRESS_2p)
+#define obstacles_animations_12_sprites_2_ADDRESS_4p 0x703Eu    /* 04F03E */
+#define obstacles_animations_12_sprites_2_ADDRESS_2p 0x7236u    /* 04F236 */
+#define obstacles_animations_12_sprites_2_ADDRESS VERSIONED(obstacles_animations_12_sprites_2_ADDRESS_4p, obstacles_animations_12_sprites_2_ADDRESS_2p)
+#define obstacles_animations_12_sprites_3_ADDRESS_4p 0x7044u    /* 04F044 */
+#define obstacles_animations_12_sprites_3_ADDRESS_2p 0x723Cu    /* 04F23C */
+#define obstacles_animations_12_sprites_3_ADDRESS VERSIONED(obstacles_animations_12_sprites_3_ADDRESS_4p, obstacles_animations_12_sprites_3_ADDRESS_2p)
+#define obstacles_animations_13_ADDRESS_4p 0x704Au    /* 04F04A */
+#define obstacles_animations_13_ADDRESS_2p 0x7242u    /* 04F242 */
+#define obstacles_animations_13_ADDRESS VERSIONED(obstacles_animations_13_ADDRESS_4p, obstacles_animations_13_ADDRESS_2p)
+#define obstacles_animations_14_ADDRESS_4p 0x705Eu    /* 04F05E */
+#define obstacles_animations_14_ADDRESS_2p 0x7256u    /* 04F256 */
+#define obstacles_animations_14_ADDRESS VERSIONED(obstacles_animations_14_ADDRESS_4p, obstacles_animations_14_ADDRESS_2p)
+#define obstacles_animations_14_sprites_ADDRESS_4p 0x7066u    /* 04F066 */
+#define obstacles_animations_14_sprites_ADDRESS_2p 0x725Eu    /* 04F25E */
+#define obstacles_animations_14_sprites_ADDRESS VERSIONED(obstacles_animations_14_sprites_ADDRESS_4p, obstacles_animations_14_sprites_ADDRESS_2p)
+#define obstacles_animations_15_ADDRESS_4p 0x706Cu    /* 04F06C */
+#define obstacles_animations_15_ADDRESS_2p 0x7264u    /* 04F264 */
+#define obstacles_animations_15_ADDRESS VERSIONED(obstacles_animations_15_ADDRESS_4p, obstacles_animations_15_ADDRESS_2p)
+#define obstacles_animations_15_sprites_ADDRESS_4p 0x7074u    /* 04F074 */
+#define obstacles_animations_15_sprites_ADDRESS_2p 0x726Cu    /* 04F26C */
+#define obstacles_animations_15_sprites_ADDRESS VERSIONED(obstacles_animations_15_sprites_ADDRESS_4p, obstacles_animations_15_sprites_ADDRESS_2p)
+#define obstacles_animations_16_ADDRESS_4p 0x707Au    /* 04F07A */
+#define obstacles_animations_16_ADDRESS_2p 0x7272u    /* 04F272 */
+#define obstacles_animations_16_ADDRESS VERSIONED(obstacles_animations_16_ADDRESS_4p, obstacles_animations_16_ADDRESS_2p)
+#define obstacles_animations_16_sprites_ADDRESS_4p 0x7082u    /* 04F082 */
+#define obstacles_animations_16_sprites_ADDRESS_2p 0x727Au    /* 04F27A */
+#define obstacles_animations_16_sprites_ADDRESS VERSIONED(obstacles_animations_16_sprites_ADDRESS_4p, obstacles_animations_16_sprites_ADDRESS_2p)
+#define obstacles_animations_17_ADDRESS_4p 0x7088u    /* 04F088 */
+#define obstacles_animations_17_ADDRESS_2p 0x7280u    /* 04F280 */
+#define obstacles_animations_17_ADDRESS VERSIONED(obstacles_animations_17_ADDRESS_4p, obstacles_animations_17_ADDRESS_2p)
+#define obstacles_animations_17_sprites_ADDRESS_4p 0x7090u    /* 04F090 */
+#define obstacles_animations_17_sprites_ADDRESS_2p 0x7288u    /* 04F288 */
+#define obstacles_animations_17_sprites_ADDRESS VERSIONED(obstacles_animations_17_sprites_ADDRESS_4p, obstacles_animations_17_sprites_ADDRESS_2p)
+#define obstacles_animations_18_ADDRESS_4p 0x7096u    /* 04F096 */
+#define obstacles_animations_18_ADDRESS_2p 0x728Eu    /* 04F28E */
+#define obstacles_animations_18_ADDRESS VERSIONED(obstacles_animations_18_ADDRESS_4p, obstacles_animations_18_ADDRESS_2p)
+#define obstacles_animations_18_sprites_ADDRESS_4p 0x70A2u    /* 04F0A2 */
+#define obstacles_animations_18_sprites_ADDRESS_2p 0x729Au    /* 04F29A */
+#define obstacles_animations_18_sprites_ADDRESS VERSIONED(obstacles_animations_18_sprites_ADDRESS_4p, obstacles_animations_18_sprites_ADDRESS_2p)
+#define obstacles_animations_18_sprites_2_ADDRESS_4p 0x70A8u    /* 04F0A8 */
+#define obstacles_animations_18_sprites_2_ADDRESS_2p 0x72A0u    /* 04F2A0 */
+#define obstacles_animations_18_sprites_2_ADDRESS VERSIONED(obstacles_animations_18_sprites_2_ADDRESS_4p, obstacles_animations_18_sprites_2_ADDRESS_2p)
+#define obstacles_animations_19_ADDRESS_4p 0x70AEu    /* 04F0AE */
+#define obstacles_animations_19_ADDRESS_2p 0x72A6u    /* 04F2A6 */
+#define obstacles_animations_19_ADDRESS VERSIONED(obstacles_animations_19_ADDRESS_4p, obstacles_animations_19_ADDRESS_2p)
+#define obstacles_animations_19_sprites_ADDRESS_4p 0x70BEu    /* 04F0BE */
+#define obstacles_animations_19_sprites_ADDRESS_2p 0x72B6u    /* 04F2B6 */
+#define obstacles_animations_19_sprites_ADDRESS VERSIONED(obstacles_animations_19_sprites_ADDRESS_4p, obstacles_animations_19_sprites_ADDRESS_2p)
+#define obstacles_animations_19_sprites_2_ADDRESS_4p 0x70CAu    /* 04F0CA */
+#define obstacles_animations_19_sprites_2_ADDRESS_2p 0x72C2u    /* 04F2C2 */
+#define obstacles_animations_19_sprites_2_ADDRESS VERSIONED(obstacles_animations_19_sprites_2_ADDRESS_4p, obstacles_animations_19_sprites_2_ADDRESS_2p)
+#define obstacles_animations_19_sprites_3_ADDRESS_4p 0x70D6u    /* 04F0D6 */
+#define obstacles_animations_19_sprites_3_ADDRESS_2p 0x72CEu    /* 04F2CE */
+#define obstacles_animations_19_sprites_3_ADDRESS VERSIONED(obstacles_animations_19_sprites_3_ADDRESS_4p, obstacles_animations_19_sprites_3_ADDRESS_2p)
+#define obstacles_animations_20_ADDRESS_4p 0x70E2u    /* 04F0E2 */
+#define obstacles_animations_20_ADDRESS_2p 0x72DAu    /* 04F2DA */
+#define obstacles_animations_20_ADDRESS VERSIONED(obstacles_animations_20_ADDRESS_4p, obstacles_animations_20_ADDRESS_2p)
+#define obstacles_animations_20_sprites_ADDRESS_4p 0x70F6u    /* 04F0F6 */
+#define obstacles_animations_20_sprites_ADDRESS_2p 0x72EEu    /* 04F2EE */
+#define obstacles_animations_20_sprites_ADDRESS VERSIONED(obstacles_animations_20_sprites_ADDRESS_4p, obstacles_animations_20_sprites_ADDRESS_2p)
+#define obstacles_animations_20_sprites_2_ADDRESS_4p 0x70FCu    /* 04F0FC */
+#define obstacles_animations_20_sprites_2_ADDRESS_2p 0x72F4u    /* 04F2F4 */
+#define obstacles_animations_20_sprites_2_ADDRESS VERSIONED(obstacles_animations_20_sprites_2_ADDRESS_4p, obstacles_animations_20_sprites_2_ADDRESS_2p)
+#define obstacles_animations_20_sprites_3_ADDRESS_4p 0x7102u    /* 04F102 */
+#define obstacles_animations_20_sprites_3_ADDRESS_2p 0x72FAu    /* 04F2FA */
+#define obstacles_animations_20_sprites_3_ADDRESS VERSIONED(obstacles_animations_20_sprites_3_ADDRESS_4p, obstacles_animations_20_sprites_3_ADDRESS_2p)
+#define obstacles_animations_21_ADDRESS_4p 0x7114u    /* 04F114 */
+#define obstacles_animations_21_ADDRESS_2p 0x730Cu    /* 04F30C */
+#define obstacles_animations_21_ADDRESS VERSIONED(obstacles_animations_21_ADDRESS_4p, obstacles_animations_21_ADDRESS_2p)
+#define obstacles_animations_21_sprites_ADDRESS_4p 0x7128u    /* 04F128 */
+#define obstacles_animations_21_sprites_ADDRESS_2p 0x7320u    /* 04F320 */
+#define obstacles_animations_21_sprites_ADDRESS VERSIONED(obstacles_animations_21_sprites_ADDRESS_4p, obstacles_animations_21_sprites_ADDRESS_2p)
+#define obstacles_animations_21_sprites_2_ADDRESS_4p 0x7134u    /* 04F134 */
+#define obstacles_animations_21_sprites_2_ADDRESS_2p 0x732Cu    /* 04F32C */
+#define obstacles_animations_21_sprites_2_ADDRESS VERSIONED(obstacles_animations_21_sprites_2_ADDRESS_4p, obstacles_animations_21_sprites_2_ADDRESS_2p)
+#define obstacles_animations_21_sprites_3_ADDRESS_4p 0x7140u    /* 04F140 */
+#define obstacles_animations_21_sprites_3_ADDRESS_2p 0x7338u    /* 04F338 */
+#define obstacles_animations_21_sprites_3_ADDRESS VERSIONED(obstacles_animations_21_sprites_3_ADDRESS_4p, obstacles_animations_21_sprites_3_ADDRESS_2p)
+#define obstacles_animations_22_ADDRESS_4p 0x7158u    /* 04F158 */
+#define obstacles_animations_22_ADDRESS_2p 0x7350u    /* 04F350 */
+#define obstacles_animations_22_ADDRESS VERSIONED(obstacles_animations_22_ADDRESS_4p, obstacles_animations_22_ADDRESS_2p)
+#define obstacles_animations_22_sprites_ADDRESS_4p 0x7160u    /* 04F160 */
+#define obstacles_animations_22_sprites_ADDRESS_2p 0x7358u    /* 04F358 */
+#define obstacles_animations_22_sprites_ADDRESS VERSIONED(obstacles_animations_22_sprites_ADDRESS_4p, obstacles_animations_22_sprites_ADDRESS_2p)
+#define obstacles_animations_23_ADDRESS_4p 0x7166u    /* 04F166 */
+#define obstacles_animations_23_ADDRESS_2p 0x735Eu    /* 04F35E */
+#define obstacles_animations_23_ADDRESS VERSIONED(obstacles_animations_23_ADDRESS_4p, obstacles_animations_23_ADDRESS_2p)
+#define obstacles_animations_23_sprites_ADDRESS_4p 0x717Eu    /* 04F17E */
+#define obstacles_animations_23_sprites_ADDRESS_2p 0x7376u    /* 04F376 */
+#define obstacles_animations_23_sprites_ADDRESS VERSIONED(obstacles_animations_23_sprites_ADDRESS_4p, obstacles_animations_23_sprites_ADDRESS_2p)
+#define obstacles_animations_23_sprites_2_ADDRESS_4p 0x718Au    /* 04F18A */
+#define obstacles_animations_23_sprites_2_ADDRESS_2p 0x7382u    /* 04F382 */
+#define obstacles_animations_23_sprites_2_ADDRESS VERSIONED(obstacles_animations_23_sprites_2_ADDRESS_4p, obstacles_animations_23_sprites_2_ADDRESS_2p)
+#define obstacles_animations_23_sprites_3_ADDRESS_4p 0x7196u    /* 04F196 */
+#define obstacles_animations_23_sprites_3_ADDRESS_2p 0x738Eu    /* 04F38E */
+#define obstacles_animations_23_sprites_3_ADDRESS VERSIONED(obstacles_animations_23_sprites_3_ADDRESS_4p, obstacles_animations_23_sprites_3_ADDRESS_2p)
+#define obstacles_animations_23_sprites_4_ADDRESS_4p 0x71A2u    /* 04F1A2 */
+#define obstacles_animations_23_sprites_4_ADDRESS_2p 0x739Au    /* 04F39A */
+#define obstacles_animations_23_sprites_4_ADDRESS VERSIONED(obstacles_animations_23_sprites_4_ADDRESS_4p, obstacles_animations_23_sprites_4_ADDRESS_2p)
+#define obstacles_animations_23_sprites_5_ADDRESS_4p 0x71AEu    /* 04F1AE */
+#define obstacles_animations_23_sprites_5_ADDRESS_2p 0x73A6u    /* 04F3A6 */
+#define obstacles_animations_23_sprites_5_ADDRESS VERSIONED(obstacles_animations_23_sprites_5_ADDRESS_4p, obstacles_animations_23_sprites_5_ADDRESS_2p)
+#define obstacles_animations_24_ADDRESS_4p 0x71C0u    /* 04F1C0 */
+#define obstacles_animations_24_ADDRESS_2p 0x73B8u    /* 04F3B8 */
+#define obstacles_animations_24_ADDRESS VERSIONED(obstacles_animations_24_ADDRESS_4p, obstacles_animations_24_ADDRESS_2p)
+#define obstacles_animations_25_ADDRESS_4p 0x71C8u    /* 04F1C8 */
+#define obstacles_animations_25_ADDRESS_2p 0x73C0u    /* 04F3C0 */
+#define obstacles_animations_25_ADDRESS VERSIONED(obstacles_animations_25_ADDRESS_4p, obstacles_animations_25_ADDRESS_2p)
+#define obstacles_animations_26_ADDRESS_4p 0x71D0u    /* 04F1D0 */
+#define obstacles_animations_26_ADDRESS_2p 0x73C8u    /* 04F3C8 */
+#define obstacles_animations_26_ADDRESS VERSIONED(obstacles_animations_26_ADDRESS_4p, obstacles_animations_26_ADDRESS_2p)
+#define obstacles_animations_26_sprites_ADDRESS_4p 0x71D8u    /* 04F1D8 */
+#define obstacles_animations_26_sprites_ADDRESS_2p 0x73D0u    /* 04F3D0 */
+#define obstacles_animations_26_sprites_ADDRESS VERSIONED(obstacles_animations_26_sprites_ADDRESS_4p, obstacles_animations_26_sprites_ADDRESS_2p)
+#define obstacles_animations_27_ADDRESS_4p 0x71DEu    /* 04F1DE */
+#define obstacles_animations_27_ADDRESS_2p 0x73D6u    /* 04F3D6 */
+#define obstacles_animations_27_ADDRESS VERSIONED(obstacles_animations_27_ADDRESS_4p, obstacles_animations_27_ADDRESS_2p)
+#define obstacles_animations_27_sprites_ADDRESS_4p 0x71F6u    /* 04F1F6 */
+#define obstacles_animations_27_sprites_ADDRESS_2p 0x73EEu    /* 04F3EE */
+#define obstacles_animations_27_sprites_ADDRESS VERSIONED(obstacles_animations_27_sprites_ADDRESS_4p, obstacles_animations_27_sprites_ADDRESS_2p)
+#define obstacles_animations_27_sprites_2_ADDRESS_4p 0x7202u    /* 04F202 */
+#define obstacles_animations_27_sprites_2_ADDRESS_2p 0x73FAu    /* 04F3FA */
+#define obstacles_animations_27_sprites_2_ADDRESS VERSIONED(obstacles_animations_27_sprites_2_ADDRESS_4p, obstacles_animations_27_sprites_2_ADDRESS_2p)
+#define obstacles_animations_27_sprites_3_ADDRESS_4p 0x720Eu    /* 04F20E */
+#define obstacles_animations_27_sprites_3_ADDRESS_2p 0x7406u    /* 04F406 */
+#define obstacles_animations_27_sprites_3_ADDRESS VERSIONED(obstacles_animations_27_sprites_3_ADDRESS_4p, obstacles_animations_27_sprites_3_ADDRESS_2p)
+#define obstacles_animations_27_sprites_4_ADDRESS_4p 0x721Au    /* 04F21A */
+#define obstacles_animations_27_sprites_4_ADDRESS_2p 0x7412u    /* 04F412 */
+#define obstacles_animations_27_sprites_4_ADDRESS VERSIONED(obstacles_animations_27_sprites_4_ADDRESS_4p, obstacles_animations_27_sprites_4_ADDRESS_2p)
+#define obstacles_animations_27_sprites_5_ADDRESS_4p 0x7226u    /* 04F226 */
+#define obstacles_animations_27_sprites_5_ADDRESS_2p 0x741Eu    /* 04F41E */
+#define obstacles_animations_27_sprites_5_ADDRESS VERSIONED(obstacles_animations_27_sprites_5_ADDRESS_4p, obstacles_animations_27_sprites_5_ADDRESS_2p)
+#define obstacles_animations_28_ADDRESS_4p 0x7238u    /* 04F238 */
+#define obstacles_animations_28_ADDRESS_2p 0x7430u    /* 04F430 */
+#define obstacles_animations_28_ADDRESS VERSIONED(obstacles_animations_28_ADDRESS_4p, obstacles_animations_28_ADDRESS_2p)
+#define obstacles_animations_29_ADDRESS_4p 0x7240u    /* 04F240 */
+#define obstacles_animations_29_ADDRESS_2p 0x7438u    /* 04F438 */
+#define obstacles_animations_29_ADDRESS VERSIONED(obstacles_animations_29_ADDRESS_4p, obstacles_animations_29_ADDRESS_2p)
+#define obstacles_animations_30_ADDRESS_4p 0x7248u    /* 04F248 */
+#define obstacles_animations_30_ADDRESS_2p 0x7440u    /* 04F440 */
+#define obstacles_animations_30_ADDRESS VERSIONED(obstacles_animations_30_ADDRESS_4p, obstacles_animations_30_ADDRESS_2p)
+#define obstacles_animations_30_sprites_ADDRESS_4p 0x7250u    /* 04F250 */
+#define obstacles_animations_30_sprites_ADDRESS_2p 0x7448u    /* 04F448 */
+#define obstacles_animations_30_sprites_ADDRESS VERSIONED(obstacles_animations_30_sprites_ADDRESS_4p, obstacles_animations_30_sprites_ADDRESS_2p)
+#define obstacles_animations_31_ADDRESS_4p 0x7256u    /* 04F256 */
+#define obstacles_animations_31_ADDRESS_2p 0x744Eu    /* 04F44E */
+#define obstacles_animations_31_ADDRESS VERSIONED(obstacles_animations_31_ADDRESS_4p, obstacles_animations_31_ADDRESS_2p)
+#define obstacles_animations_31_sprites_ADDRESS_4p 0x726Eu    /* 04F26E */
+#define obstacles_animations_31_sprites_ADDRESS_2p 0x7466u    /* 04F466 */
+#define obstacles_animations_31_sprites_ADDRESS VERSIONED(obstacles_animations_31_sprites_ADDRESS_4p, obstacles_animations_31_sprites_ADDRESS_2p)
+#define obstacles_animations_31_sprites_2_ADDRESS_4p 0x727Au    /* 04F27A */
+#define obstacles_animations_31_sprites_2_ADDRESS_2p 0x7472u    /* 04F472 */
+#define obstacles_animations_31_sprites_2_ADDRESS VERSIONED(obstacles_animations_31_sprites_2_ADDRESS_4p, obstacles_animations_31_sprites_2_ADDRESS_2p)
+#define obstacles_animations_31_sprites_3_ADDRESS_4p 0x7286u    /* 04F286 */
+#define obstacles_animations_31_sprites_3_ADDRESS_2p 0x747Eu    /* 04F47E */
+#define obstacles_animations_31_sprites_3_ADDRESS VERSIONED(obstacles_animations_31_sprites_3_ADDRESS_4p, obstacles_animations_31_sprites_3_ADDRESS_2p)
+#define obstacles_animations_31_sprites_4_ADDRESS_4p 0x7292u    /* 04F292 */
+#define obstacles_animations_31_sprites_4_ADDRESS_2p 0x748Au    /* 04F48A */
+#define obstacles_animations_31_sprites_4_ADDRESS VERSIONED(obstacles_animations_31_sprites_4_ADDRESS_4p, obstacles_animations_31_sprites_4_ADDRESS_2p)
+#define obstacles_animations_31_sprites_5_ADDRESS_4p 0x729Eu    /* 04F29E */
+#define obstacles_animations_31_sprites_5_ADDRESS_2p 0x7496u    /* 04F496 */
+#define obstacles_animations_31_sprites_5_ADDRESS VERSIONED(obstacles_animations_31_sprites_5_ADDRESS_4p, obstacles_animations_31_sprites_5_ADDRESS_2p)
+#define obstacles_animations_32_ADDRESS_4p 0x72B0u    /* 04F2B0 */
+#define obstacles_animations_32_ADDRESS_2p 0x74A8u    /* 04F4A8 */
+#define obstacles_animations_32_ADDRESS VERSIONED(obstacles_animations_32_ADDRESS_4p, obstacles_animations_32_ADDRESS_2p)
+#define obstacles_animations_33_ADDRESS_4p 0x72B8u    /* 04F2B8 */
+#define obstacles_animations_33_ADDRESS_2p 0x74B0u    /* 04F4B0 */
+#define obstacles_animations_33_ADDRESS VERSIONED(obstacles_animations_33_ADDRESS_4p, obstacles_animations_33_ADDRESS_2p)
+#define obstacles_animations_34_ADDRESS_4p 0x72C0u    /* 04F2C0 */
+#define obstacles_animations_34_ADDRESS_2p 0x74B8u    /* 04F4B8 */
+#define obstacles_animations_34_ADDRESS VERSIONED(obstacles_animations_34_ADDRESS_4p, obstacles_animations_34_ADDRESS_2p)
+#define obstacles_animations_34_sprites_ADDRESS_4p 0x72C8u    /* 04F2C8 */
+#define obstacles_animations_34_sprites_ADDRESS_2p 0x74C0u    /* 04F4C0 */
+#define obstacles_animations_34_sprites_ADDRESS VERSIONED(obstacles_animations_34_sprites_ADDRESS_4p, obstacles_animations_34_sprites_ADDRESS_2p)
+#define obstacles_animations_35_ADDRESS_4p 0x72CEu    /* 04F2CE */
+#define obstacles_animations_35_ADDRESS_2p 0x74C6u    /* 04F4C6 */
+#define obstacles_animations_35_ADDRESS VERSIONED(obstacles_animations_35_ADDRESS_4p, obstacles_animations_35_ADDRESS_2p)
+#define obstacles_animations_35_sprites_ADDRESS_4p 0x72E6u    /* 04F2E6 */
+#define obstacles_animations_35_sprites_ADDRESS_2p 0x74DEu    /* 04F4DE */
+#define obstacles_animations_35_sprites_ADDRESS VERSIONED(obstacles_animations_35_sprites_ADDRESS_4p, obstacles_animations_35_sprites_ADDRESS_2p)
+#define obstacles_animations_35_sprites_2_ADDRESS_4p 0x72F2u    /* 04F2F2 */
+#define obstacles_animations_35_sprites_2_ADDRESS_2p 0x74EAu    /* 04F4EA */
+#define obstacles_animations_35_sprites_2_ADDRESS VERSIONED(obstacles_animations_35_sprites_2_ADDRESS_4p, obstacles_animations_35_sprites_2_ADDRESS_2p)
+#define obstacles_animations_35_sprites_3_ADDRESS_4p 0x72FEu    /* 04F2FE */
+#define obstacles_animations_35_sprites_3_ADDRESS_2p 0x74F6u    /* 04F4F6 */
+#define obstacles_animations_35_sprites_3_ADDRESS VERSIONED(obstacles_animations_35_sprites_3_ADDRESS_4p, obstacles_animations_35_sprites_3_ADDRESS_2p)
+#define obstacles_animations_35_sprites_4_ADDRESS_4p 0x730Au    /* 04F30A */
+#define obstacles_animations_35_sprites_4_ADDRESS_2p 0x7502u    /* 04F502 */
+#define obstacles_animations_35_sprites_4_ADDRESS VERSIONED(obstacles_animations_35_sprites_4_ADDRESS_4p, obstacles_animations_35_sprites_4_ADDRESS_2p)
+#define obstacles_animations_35_sprites_5_ADDRESS_4p 0x7316u    /* 04F316 */
+#define obstacles_animations_35_sprites_5_ADDRESS_2p 0x750Eu    /* 04F50E */
+#define obstacles_animations_35_sprites_5_ADDRESS VERSIONED(obstacles_animations_35_sprites_5_ADDRESS_4p, obstacles_animations_35_sprites_5_ADDRESS_2p)
+#define obstacles_animations_36_ADDRESS_4p 0x7328u    /* 04F328 */
+#define obstacles_animations_36_ADDRESS_2p 0x7520u    /* 04F520 */
+#define obstacles_animations_36_ADDRESS VERSIONED(obstacles_animations_36_ADDRESS_4p, obstacles_animations_36_ADDRESS_2p)
+#define obstacles_animations_37_ADDRESS_4p 0x7330u    /* 04F330 */
+#define obstacles_animations_37_ADDRESS_2p 0x7528u    /* 04F528 */
+#define obstacles_animations_37_ADDRESS VERSIONED(obstacles_animations_37_ADDRESS_4p, obstacles_animations_37_ADDRESS_2p)
+#define obstacles_animations_38_ADDRESS_4p 0x7338u    /* 04F338 */
+#define obstacles_animations_38_ADDRESS_2p 0x7530u    /* 04F530 */
+#define obstacles_animations_38_ADDRESS VERSIONED(obstacles_animations_38_ADDRESS_4p, obstacles_animations_38_ADDRESS_2p)
+#define obstacles_animations_38_sprites_ADDRESS_4p 0x7340u    /* 04F340 */
+#define obstacles_animations_38_sprites_ADDRESS_2p 0x7538u    /* 04F538 */
+#define obstacles_animations_38_sprites_ADDRESS VERSIONED(obstacles_animations_38_sprites_ADDRESS_4p, obstacles_animations_38_sprites_ADDRESS_2p)
+#define obstacles_animations_39_ADDRESS_4p 0x7346u    /* 04F346 */
+#define obstacles_animations_39_ADDRESS_2p 0x753Eu    /* 04F53E */
+#define obstacles_animations_39_ADDRESS VERSIONED(obstacles_animations_39_ADDRESS_4p, obstacles_animations_39_ADDRESS_2p)
+#define obstacles_animations_39_sprites_ADDRESS_4p 0x735Eu    /* 04F35E */
+#define obstacles_animations_39_sprites_ADDRESS_2p 0x7556u    /* 04F556 */
+#define obstacles_animations_39_sprites_ADDRESS VERSIONED(obstacles_animations_39_sprites_ADDRESS_4p, obstacles_animations_39_sprites_ADDRESS_2p)
+#define obstacles_animations_39_sprites_2_ADDRESS_4p 0x736Au    /* 04F36A */
+#define obstacles_animations_39_sprites_2_ADDRESS_2p 0x7562u    /* 04F562 */
+#define obstacles_animations_39_sprites_2_ADDRESS VERSIONED(obstacles_animations_39_sprites_2_ADDRESS_4p, obstacles_animations_39_sprites_2_ADDRESS_2p)
+#define obstacles_animations_39_sprites_3_ADDRESS_4p 0x7376u    /* 04F376 */
+#define obstacles_animations_39_sprites_3_ADDRESS_2p 0x756Eu    /* 04F56E */
+#define obstacles_animations_39_sprites_3_ADDRESS VERSIONED(obstacles_animations_39_sprites_3_ADDRESS_4p, obstacles_animations_39_sprites_3_ADDRESS_2p)
+#define obstacles_animations_39_sprites_4_ADDRESS_4p 0x7382u    /* 04F382 */
+#define obstacles_animations_39_sprites_4_ADDRESS_2p 0x757Au    /* 04F57A */
+#define obstacles_animations_39_sprites_4_ADDRESS VERSIONED(obstacles_animations_39_sprites_4_ADDRESS_4p, obstacles_animations_39_sprites_4_ADDRESS_2p)
+#define obstacles_animations_39_sprites_5_ADDRESS_4p 0x738Eu    /* 04F38E */
+#define obstacles_animations_39_sprites_5_ADDRESS_2p 0x7586u    /* 04F586 */
+#define obstacles_animations_39_sprites_5_ADDRESS VERSIONED(obstacles_animations_39_sprites_5_ADDRESS_4p, obstacles_animations_39_sprites_5_ADDRESS_2p)
+#define obstacles_animations_40_ADDRESS_4p 0x73A0u    /* 04F3A0 */
+#define obstacles_animations_40_ADDRESS_2p 0x7598u    /* 04F598 */
+#define obstacles_animations_40_ADDRESS VERSIONED(obstacles_animations_40_ADDRESS_4p, obstacles_animations_40_ADDRESS_2p)
+#define obstacles_animations_41_ADDRESS_4p 0x73A8u    /* 04F3A8 */
+#define obstacles_animations_41_ADDRESS_2p 0x75A0u    /* 04F5A0 */
+#define obstacles_animations_41_ADDRESS VERSIONED(obstacles_animations_41_ADDRESS_4p, obstacles_animations_41_ADDRESS_2p)
+#define obstacles_animations_42_ADDRESS_4p 0x73B0u    /* 04F3B0 */
+#define obstacles_animations_42_ADDRESS_2p 0x75A8u    /* 04F5A8 */
+#define obstacles_animations_42_ADDRESS VERSIONED(obstacles_animations_42_ADDRESS_4p, obstacles_animations_42_ADDRESS_2p)
+#define obstacles_animations_42_sprites_ADDRESS_4p 0x73B8u    /* 04F3B8 */
+#define obstacles_animations_42_sprites_ADDRESS_2p 0x75B0u    /* 04F5B0 */
+#define obstacles_animations_42_sprites_ADDRESS VERSIONED(obstacles_animations_42_sprites_ADDRESS_4p, obstacles_animations_42_sprites_ADDRESS_2p)
+#define obstacles_animations_43_ADDRESS_4p 0x73BEu    /* 04F3BE */
+#define obstacles_animations_43_ADDRESS_2p 0x75B6u    /* 04F5B6 */
+#define obstacles_animations_43_ADDRESS VERSIONED(obstacles_animations_43_ADDRESS_4p, obstacles_animations_43_ADDRESS_2p)
+#define obstacles_animations_43_sprites_ADDRESS_4p 0x73D6u    /* 04F3D6 */
+#define obstacles_animations_43_sprites_ADDRESS_2p 0x75CEu    /* 04F5CE */
+#define obstacles_animations_43_sprites_ADDRESS VERSIONED(obstacles_animations_43_sprites_ADDRESS_4p, obstacles_animations_43_sprites_ADDRESS_2p)
+#define obstacles_animations_43_sprites_2_ADDRESS_4p 0x73E2u    /* 04F3E2 */
+#define obstacles_animations_43_sprites_2_ADDRESS_2p 0x75DAu    /* 04F5DA */
+#define obstacles_animations_43_sprites_2_ADDRESS VERSIONED(obstacles_animations_43_sprites_2_ADDRESS_4p, obstacles_animations_43_sprites_2_ADDRESS_2p)
+#define obstacles_animations_43_sprites_3_ADDRESS_4p 0x73EEu    /* 04F3EE */
+#define obstacles_animations_43_sprites_3_ADDRESS_2p 0x75E6u    /* 04F5E6 */
+#define obstacles_animations_43_sprites_3_ADDRESS VERSIONED(obstacles_animations_43_sprites_3_ADDRESS_4p, obstacles_animations_43_sprites_3_ADDRESS_2p)
+#define obstacles_animations_43_sprites_4_ADDRESS_4p 0x73FAu    /* 04F3FA */
+#define obstacles_animations_43_sprites_4_ADDRESS_2p 0x75F2u    /* 04F5F2 */
+#define obstacles_animations_43_sprites_4_ADDRESS VERSIONED(obstacles_animations_43_sprites_4_ADDRESS_4p, obstacles_animations_43_sprites_4_ADDRESS_2p)
+#define obstacles_animations_43_sprites_5_ADDRESS_4p 0x7406u    /* 04F406 */
+#define obstacles_animations_43_sprites_5_ADDRESS_2p 0x75FEu    /* 04F5FE */
+#define obstacles_animations_43_sprites_5_ADDRESS VERSIONED(obstacles_animations_43_sprites_5_ADDRESS_4p, obstacles_animations_43_sprites_5_ADDRESS_2p)
+#define obstacles_animations_44_ADDRESS_4p 0x7418u    /* 04F418 */
+#define obstacles_animations_44_ADDRESS_2p 0x7610u    /* 04F610 */
+#define obstacles_animations_44_ADDRESS VERSIONED(obstacles_animations_44_ADDRESS_4p, obstacles_animations_44_ADDRESS_2p)
+#define obstacles_animations_45_ADDRESS_4p 0x7420u    /* 04F420 */
+#define obstacles_animations_45_ADDRESS_2p 0x7618u    /* 04F618 */
+#define obstacles_animations_45_ADDRESS VERSIONED(obstacles_animations_45_ADDRESS_4p, obstacles_animations_45_ADDRESS_2p)
+#define obstacles_animations_46_ADDRESS_4p 0x7428u    /* 04F428 */
+#define obstacles_animations_46_ADDRESS_2p 0x7620u    /* 04F620 */
+#define obstacles_animations_46_ADDRESS VERSIONED(obstacles_animations_46_ADDRESS_4p, obstacles_animations_46_ADDRESS_2p)
+#define obstacles_animations_46_sprites_ADDRESS_4p 0x7430u    /* 04F430 */
+#define obstacles_animations_46_sprites_ADDRESS_2p 0x7628u    /* 04F628 */
+#define obstacles_animations_46_sprites_ADDRESS VERSIONED(obstacles_animations_46_sprites_ADDRESS_4p, obstacles_animations_46_sprites_ADDRESS_2p)
+#define obstacles_animations_47_ADDRESS_4p 0x7436u    /* 04F436 */
+#define obstacles_animations_47_ADDRESS_2p 0x762Eu    /* 04F62E */
+#define obstacles_animations_47_ADDRESS VERSIONED(obstacles_animations_47_ADDRESS_4p, obstacles_animations_47_ADDRESS_2p)
+#define obstacles_animations_47_sprites_ADDRESS_4p 0x744Eu    /* 04F44E */
+#define obstacles_animations_47_sprites_ADDRESS_2p 0x7646u    /* 04F646 */
+#define obstacles_animations_47_sprites_ADDRESS VERSIONED(obstacles_animations_47_sprites_ADDRESS_4p, obstacles_animations_47_sprites_ADDRESS_2p)
+#define obstacles_animations_47_sprites_2_ADDRESS_4p 0x745Au    /* 04F45A */
+#define obstacles_animations_47_sprites_2_ADDRESS_2p 0x7652u    /* 04F652 */
+#define obstacles_animations_47_sprites_2_ADDRESS VERSIONED(obstacles_animations_47_sprites_2_ADDRESS_4p, obstacles_animations_47_sprites_2_ADDRESS_2p)
+#define obstacles_animations_47_sprites_3_ADDRESS_4p 0x7466u    /* 04F466 */
+#define obstacles_animations_47_sprites_3_ADDRESS_2p 0x765Eu    /* 04F65E */
+#define obstacles_animations_47_sprites_3_ADDRESS VERSIONED(obstacles_animations_47_sprites_3_ADDRESS_4p, obstacles_animations_47_sprites_3_ADDRESS_2p)
+#define obstacles_animations_47_sprites_4_ADDRESS_4p 0x7472u    /* 04F472 */
+#define obstacles_animations_47_sprites_4_ADDRESS_2p 0x766Au    /* 04F66A */
+#define obstacles_animations_47_sprites_4_ADDRESS VERSIONED(obstacles_animations_47_sprites_4_ADDRESS_4p, obstacles_animations_47_sprites_4_ADDRESS_2p)
+#define obstacles_animations_47_sprites_5_ADDRESS_4p 0x747Eu    /* 04F47E */
+#define obstacles_animations_47_sprites_5_ADDRESS_2p 0x7676u    /* 04F676 */
+#define obstacles_animations_47_sprites_5_ADDRESS VERSIONED(obstacles_animations_47_sprites_5_ADDRESS_4p, obstacles_animations_47_sprites_5_ADDRESS_2p)
+#define obstacles_animations_48_ADDRESS_4p 0x7490u    /* 04F490 */
+#define obstacles_animations_48_ADDRESS_2p 0x7688u    /* 04F688 */
+#define obstacles_animations_48_ADDRESS VERSIONED(obstacles_animations_48_ADDRESS_4p, obstacles_animations_48_ADDRESS_2p)
+#define obstacles_animations_49_ADDRESS_4p 0x7498u    /* 04F498 */
+#define obstacles_animations_49_ADDRESS_2p 0x7690u    /* 04F690 */
+#define obstacles_animations_49_ADDRESS VERSIONED(obstacles_animations_49_ADDRESS_4p, obstacles_animations_49_ADDRESS_2p)
+#define obstacles_animations_50_ADDRESS_4p 0x74A0u    /* 04F4A0 */
+#define obstacles_animations_50_ADDRESS_2p 0x7698u    /* 04F698 */
+#define obstacles_animations_50_ADDRESS VERSIONED(obstacles_animations_50_ADDRESS_4p, obstacles_animations_50_ADDRESS_2p)
+#define obstacles_animations_50_sprites_ADDRESS_4p 0x74A8u    /* 04F4A8 */
+#define obstacles_animations_50_sprites_ADDRESS_2p 0x76A0u    /* 04F6A0 */
+#define obstacles_animations_50_sprites_ADDRESS VERSIONED(obstacles_animations_50_sprites_ADDRESS_4p, obstacles_animations_50_sprites_ADDRESS_2p)
+#define obstacles_animations_52_ADDRESS_4p 0x74AEu    /* 04F4AE */
+#define obstacles_animations_52_ADDRESS_2p 0x76A6u    /* 04F6A6 */
+#define obstacles_animations_52_ADDRESS VERSIONED(obstacles_animations_52_ADDRESS_4p, obstacles_animations_52_ADDRESS_2p)
+#define obstacles_animations_52_sprites_ADDRESS_4p 0x74B6u    /* 04F4B6 */
+#define obstacles_animations_52_sprites_ADDRESS_2p 0x76AEu    /* 04F6AE */
+#define obstacles_animations_52_sprites_ADDRESS VERSIONED(obstacles_animations_52_sprites_ADDRESS_4p, obstacles_animations_52_sprites_ADDRESS_2p)
+#define obstacles_animations_53_ADDRESS_4p 0x74BCu    /* 04F4BC */
+#define obstacles_animations_53_ADDRESS_2p 0x76B4u    /* 04F6B4 */
+#define obstacles_animations_53_ADDRESS VERSIONED(obstacles_animations_53_ADDRESS_4p, obstacles_animations_53_ADDRESS_2p)
+#define obstacles_animations_53_sprites_ADDRESS_4p 0x74D0u    /* 04F4D0 */
+#define obstacles_animations_53_sprites_ADDRESS_2p 0x76C8u    /* 04F6C8 */
+#define obstacles_animations_53_sprites_ADDRESS VERSIONED(obstacles_animations_53_sprites_ADDRESS_4p, obstacles_animations_53_sprites_ADDRESS_2p)
+#define obstacles_animations_53_sprites_2_ADDRESS_4p 0x74D6u    /* 04F4D6 */
+#define obstacles_animations_53_sprites_2_ADDRESS_2p 0x76CEu    /* 04F6CE */
+#define obstacles_animations_53_sprites_2_ADDRESS VERSIONED(obstacles_animations_53_sprites_2_ADDRESS_4p, obstacles_animations_53_sprites_2_ADDRESS_2p)
+#define obstacles_animations_53_sprites_3_ADDRESS_4p 0x74DCu    /* 04F4DC */
+#define obstacles_animations_53_sprites_3_ADDRESS_2p 0x76D4u    /* 04F6D4 */
+#define obstacles_animations_53_sprites_3_ADDRESS VERSIONED(obstacles_animations_53_sprites_3_ADDRESS_4p, obstacles_animations_53_sprites_3_ADDRESS_2p)
+#define obstacles_animations_53_sprites_4_ADDRESS_4p 0x74E2u    /* 04F4E2 */
+#define obstacles_animations_53_sprites_4_ADDRESS_2p 0x76DAu    /* 04F6DA */
+#define obstacles_animations_53_sprites_4_ADDRESS VERSIONED(obstacles_animations_53_sprites_4_ADDRESS_4p, obstacles_animations_53_sprites_4_ADDRESS_2p)
+#define obstacles_animations_54_ADDRESS_4p 0x74E8u    /* 04F4E8 */
+#define obstacles_animations_54_ADDRESS_2p 0x76E0u    /* 04F6E0 */
+#define obstacles_animations_54_ADDRESS VERSIONED(obstacles_animations_54_ADDRESS_4p, obstacles_animations_54_ADDRESS_2p)
+#define obstacles_animations_55_ADDRESS_4p 0x74F0u    /* 04F4F0 */
+#define obstacles_animations_55_ADDRESS_2p 0x76E8u    /* 04F6E8 */
+#define obstacles_animations_55_ADDRESS VERSIONED(obstacles_animations_55_ADDRESS_4p, obstacles_animations_55_ADDRESS_2p)
+#define obstacles_animations_54_sprites_ADDRESS_4p 0x7504u    /* 04F504 */
+#define obstacles_animations_54_sprites_ADDRESS_2p 0x76FCu    /* 04F6FC */
+#define obstacles_animations_54_sprites_ADDRESS VERSIONED(obstacles_animations_54_sprites_ADDRESS_4p, obstacles_animations_54_sprites_ADDRESS_2p)
+#define obstacles_animations_55_sprites_ADDRESS_4p 0x7516u    /* 04F516 */
+#define obstacles_animations_55_sprites_ADDRESS_2p 0x770Eu    /* 04F70E */
+#define obstacles_animations_55_sprites_ADDRESS VERSIONED(obstacles_animations_55_sprites_ADDRESS_4p, obstacles_animations_55_sprites_ADDRESS_2p)
+#define obstacles_animations_55_sprites_2_ADDRESS_4p 0x7528u    /* 04F528 */
+#define obstacles_animations_55_sprites_2_ADDRESS_2p 0x7720u    /* 04F720 */
+#define obstacles_animations_55_sprites_2_ADDRESS VERSIONED(obstacles_animations_55_sprites_2_ADDRESS_4p, obstacles_animations_55_sprites_2_ADDRESS_2p)
+#define obstacles_animations_55_sprites_3_ADDRESS_4p 0x753Au    /* 04F53A */
+#define obstacles_animations_55_sprites_3_ADDRESS_2p 0x7732u    /* 04F732 */
+#define obstacles_animations_55_sprites_3_ADDRESS VERSIONED(obstacles_animations_55_sprites_3_ADDRESS_4p, obstacles_animations_55_sprites_3_ADDRESS_2p)
+#define broom_animations_ADDRESS_4p 0x754Cu    /* 04F54C */
+#define broom_animations_ADDRESS_2p 0x7778u    /* 04F778 */
+#define broom_animations_ADDRESS VERSIONED(broom_animations_ADDRESS_4p, broom_animations_ADDRESS_2p)
+#define broom_animations_0_ADDRESS_4p 0x7550u    /* 04F550 */
+#define broom_animations_0_ADDRESS_2p 0x777Cu    /* 04F77C */
+#define broom_animations_0_ADDRESS VERSIONED(broom_animations_0_ADDRESS_4p, broom_animations_0_ADDRESS_2p)
+#define broom_animations_0_sprites_ADDRESS_4p 0x7558u    /* 04F558 */
+#define broom_animations_0_sprites_ADDRESS_2p 0x7784u    /* 04F784 */
+#define broom_animations_0_sprites_ADDRESS VERSIONED(broom_animations_0_sprites_ADDRESS_4p, broom_animations_0_sprites_ADDRESS_2p)
+#define broom_animations_1_ADDRESS_4p 0x7564u    /* 04F564 */
+#define broom_animations_1_ADDRESS_2p 0x7790u    /* 04F790 */
+#define broom_animations_1_ADDRESS VERSIONED(broom_animations_1_ADDRESS_4p, broom_animations_1_ADDRESS_2p)
+#define broom_animations_1_sprites_ADDRESS_4p 0x756Cu    /* 04F56C */
+#define broom_animations_1_sprites_ADDRESS_2p 0x7798u    /* 04F798 */
+#define broom_animations_1_sprites_ADDRESS VERSIONED(broom_animations_1_sprites_ADDRESS_4p, broom_animations_1_sprites_ADDRESS_2p)
+#define cloud_devil_animations_ADDRESS_4p 0x758Au    /* 04F58A */
+#define cloud_devil_animations_ADDRESS_2p 0x77B6u    /* 04F7B6 */
+#define cloud_devil_animations_ADDRESS VERSIONED(cloud_devil_animations_ADDRESS_4p, cloud_devil_animations_ADDRESS_2p)
+#define cloud_devil_animations_0_ADDRESS_4p 0x759Eu    /* 04F59E */
+#define cloud_devil_animations_0_ADDRESS_2p 0x77CAu    /* 04F7CA */
+#define cloud_devil_animations_0_ADDRESS VERSIONED(cloud_devil_animations_0_ADDRESS_4p, cloud_devil_animations_0_ADDRESS_2p)
+#define cloud_devil_animations_0_sprites_ADDRESS_4p 0x75B2u    /* 04F5B2 */
+#define cloud_devil_animations_0_sprites_ADDRESS_2p 0x77DEu    /* 04F7DE */
+#define cloud_devil_animations_0_sprites_ADDRESS VERSIONED(cloud_devil_animations_0_sprites_ADDRESS_4p, cloud_devil_animations_0_sprites_ADDRESS_2p)
+#define cloud_devil_animations_0_sprites_2_ADDRESS_4p 0x75CAu    /* 04F5CA */
+#define cloud_devil_animations_0_sprites_2_ADDRESS_2p 0x77F6u    /* 04F7F6 */
+#define cloud_devil_animations_0_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_0_sprites_2_ADDRESS_4p, cloud_devil_animations_0_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_0_sprites_3_ADDRESS_4p 0x75E2u    /* 04F5E2 */
+#define cloud_devil_animations_0_sprites_3_ADDRESS_2p 0x780Eu    /* 04F80E */
+#define cloud_devil_animations_0_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_0_sprites_3_ADDRESS_4p, cloud_devil_animations_0_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_0_sprites_4_ADDRESS_4p 0x75FAu    /* 04F5FA */
+#define cloud_devil_animations_0_sprites_4_ADDRESS_2p 0x7826u    /* 04F826 */
+#define cloud_devil_animations_0_sprites_4_ADDRESS VERSIONED(cloud_devil_animations_0_sprites_4_ADDRESS_4p, cloud_devil_animations_0_sprites_4_ADDRESS_2p)
+#define cloud_devil_animations_1_ADDRESS_4p 0x7612u    /* 04F612 */
+#define cloud_devil_animations_1_ADDRESS_2p 0x783Eu    /* 04F83E */
+#define cloud_devil_animations_1_ADDRESS VERSIONED(cloud_devil_animations_1_ADDRESS_4p, cloud_devil_animations_1_ADDRESS_2p)
+#define cloud_devil_animations_2_ADDRESS_4p 0x7626u    /* 04F626 */
+#define cloud_devil_animations_2_ADDRESS_2p 0x7852u    /* 04F852 */
+#define cloud_devil_animations_2_ADDRESS VERSIONED(cloud_devil_animations_2_ADDRESS_4p, cloud_devil_animations_2_ADDRESS_2p)
+#define cloud_devil_animations_2_sprites_ADDRESS_4p 0x763Au    /* 04F63A */
+#define cloud_devil_animations_2_sprites_ADDRESS_2p 0x7866u    /* 04F866 */
+#define cloud_devil_animations_2_sprites_ADDRESS VERSIONED(cloud_devil_animations_2_sprites_ADDRESS_4p, cloud_devil_animations_2_sprites_ADDRESS_2p)
+#define cloud_devil_animations_2_sprites_2_ADDRESS_4p 0x764Cu    /* 04F64C */
+#define cloud_devil_animations_2_sprites_2_ADDRESS_2p 0x7878u    /* 04F878 */
+#define cloud_devil_animations_2_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_2_sprites_2_ADDRESS_4p, cloud_devil_animations_2_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_2_sprites_3_ADDRESS_4p 0x7664u    /* 04F664 */
+#define cloud_devil_animations_2_sprites_3_ADDRESS_2p 0x7890u    /* 04F890 */
+#define cloud_devil_animations_2_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_2_sprites_3_ADDRESS_4p, cloud_devil_animations_2_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_3_ADDRESS_4p 0x767Cu    /* 04F67C */
+#define cloud_devil_animations_3_ADDRESS_2p 0x78A8u    /* 04F8A8 */
+#define cloud_devil_animations_3_ADDRESS VERSIONED(cloud_devil_animations_3_ADDRESS_4p, cloud_devil_animations_3_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_ADDRESS_4p 0x76D0u    /* 04F6D0 */
+#define cloud_devil_animations_3_sprites_ADDRESS_2p 0x78FCu    /* 04F8FC */
+#define cloud_devil_animations_3_sprites_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_ADDRESS_4p, cloud_devil_animations_3_sprites_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_2_ADDRESS_4p 0x76E8u    /* 04F6E8 */
+#define cloud_devil_animations_3_sprites_2_ADDRESS_2p 0x7914u    /* 04F914 */
+#define cloud_devil_animations_3_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_2_ADDRESS_4p, cloud_devil_animations_3_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_3_ADDRESS_4p 0x7700u    /* 04F700 */
+#define cloud_devil_animations_3_sprites_3_ADDRESS_2p 0x792Cu    /* 04F92C */
+#define cloud_devil_animations_3_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_3_ADDRESS_4p, cloud_devil_animations_3_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_4_ADDRESS_4p 0x7718u    /* 04F718 */
+#define cloud_devil_animations_3_sprites_4_ADDRESS_2p 0x7944u    /* 04F944 */
+#define cloud_devil_animations_3_sprites_4_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_4_ADDRESS_4p, cloud_devil_animations_3_sprites_4_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_5_ADDRESS_4p 0x7730u    /* 04F730 */
+#define cloud_devil_animations_3_sprites_5_ADDRESS_2p 0x795Cu    /* 04F95C */
+#define cloud_devil_animations_3_sprites_5_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_5_ADDRESS_4p, cloud_devil_animations_3_sprites_5_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_6_ADDRESS_4p 0x7760u    /* 04F760 */
+#define cloud_devil_animations_3_sprites_6_ADDRESS_2p 0x798Cu    /* 04F98C */
+#define cloud_devil_animations_3_sprites_6_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_6_ADDRESS_4p, cloud_devil_animations_3_sprites_6_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_7_ADDRESS_4p 0x7796u    /* 04F796 */
+#define cloud_devil_animations_3_sprites_7_ADDRESS_2p 0x79C2u    /* 04F9C2 */
+#define cloud_devil_animations_3_sprites_7_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_7_ADDRESS_4p, cloud_devil_animations_3_sprites_7_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_8_ADDRESS_4p 0x77BAu    /* 04F7BA */
+#define cloud_devil_animations_3_sprites_8_ADDRESS_2p 0x79E6u    /* 04F9E6 */
+#define cloud_devil_animations_3_sprites_8_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_8_ADDRESS_4p, cloud_devil_animations_3_sprites_8_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_9_ADDRESS_4p 0x77D8u    /* 04F7D8 */
+#define cloud_devil_animations_3_sprites_9_ADDRESS_2p 0x7A04u    /* 04FA04 */
+#define cloud_devil_animations_3_sprites_9_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_9_ADDRESS_4p, cloud_devil_animations_3_sprites_9_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_10_ADDRESS_4p 0x77F6u    /* 04F7F6 */
+#define cloud_devil_animations_3_sprites_10_ADDRESS_2p 0x7A22u    /* 04FA22 */
+#define cloud_devil_animations_3_sprites_10_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_10_ADDRESS_4p, cloud_devil_animations_3_sprites_10_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_11_ADDRESS_4p 0x7814u    /* 04F814 */
+#define cloud_devil_animations_3_sprites_11_ADDRESS_2p 0x7A40u    /* 04FA40 */
+#define cloud_devil_animations_3_sprites_11_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_11_ADDRESS_4p, cloud_devil_animations_3_sprites_11_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_12_ADDRESS_4p 0x7832u    /* 04F832 */
+#define cloud_devil_animations_3_sprites_12_ADDRESS_2p 0x7A5Eu    /* 04FA5E */
+#define cloud_devil_animations_3_sprites_12_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_12_ADDRESS_4p, cloud_devil_animations_3_sprites_12_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_13_ADDRESS_4p 0x7850u    /* 04F850 */
+#define cloud_devil_animations_3_sprites_13_ADDRESS_2p 0x7A7Cu    /* 04FA7C */
+#define cloud_devil_animations_3_sprites_13_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_13_ADDRESS_4p, cloud_devil_animations_3_sprites_13_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_14_ADDRESS_4p 0x786Eu    /* 04F86E */
+#define cloud_devil_animations_3_sprites_14_ADDRESS_2p 0x7A9Au    /* 04FA9A */
+#define cloud_devil_animations_3_sprites_14_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_14_ADDRESS_4p, cloud_devil_animations_3_sprites_14_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_15_ADDRESS_4p 0x788Cu    /* 04F88C */
+#define cloud_devil_animations_3_sprites_15_ADDRESS_2p 0x7AB8u    /* 04FAB8 */
+#define cloud_devil_animations_3_sprites_15_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_15_ADDRESS_4p, cloud_devil_animations_3_sprites_15_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_16_ADDRESS_4p 0x78AAu    /* 04F8AA */
+#define cloud_devil_animations_3_sprites_16_ADDRESS_2p 0x7AD6u    /* 04FAD6 */
+#define cloud_devil_animations_3_sprites_16_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_16_ADDRESS_4p, cloud_devil_animations_3_sprites_16_ADDRESS_2p)
+#define cloud_devil_animations_3_sprites_17_ADDRESS_4p 0x78C8u    /* 04F8C8 */
+#define cloud_devil_animations_3_sprites_17_ADDRESS_2p 0x7AF4u    /* 04FAF4 */
+#define cloud_devil_animations_3_sprites_17_ADDRESS VERSIONED(cloud_devil_animations_3_sprites_17_ADDRESS_4p, cloud_devil_animations_3_sprites_17_ADDRESS_2p)
+#define cloud_devil_animations_4_ADDRESS_4p 0x78E6u    /* 04F8E6 */
+#define cloud_devil_animations_4_ADDRESS_2p 0x7B12u    /* 04FB12 */
+#define cloud_devil_animations_4_ADDRESS VERSIONED(cloud_devil_animations_4_ADDRESS_4p, cloud_devil_animations_4_ADDRESS_2p)
+#define cloud_devil_animations_4_sprites_ADDRESS_4p 0x7906u    /* 04F906 */
+#define cloud_devil_animations_4_sprites_ADDRESS_2p 0x7B32u    /* 04FB32 */
+#define cloud_devil_animations_4_sprites_ADDRESS VERSIONED(cloud_devil_animations_4_sprites_ADDRESS_4p, cloud_devil_animations_4_sprites_ADDRESS_2p)
+#define cloud_devil_animations_4_sprites_2_ADDRESS_4p 0x790Cu    /* 04F90C */
+#define cloud_devil_animations_4_sprites_2_ADDRESS_2p 0x7B38u    /* 04FB38 */
+#define cloud_devil_animations_4_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_4_sprites_2_ADDRESS_4p, cloud_devil_animations_4_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_4_sprites_3_ADDRESS_4p 0x7912u    /* 04F912 */
+#define cloud_devil_animations_4_sprites_3_ADDRESS_2p 0x7B3Eu    /* 04FB3E */
+#define cloud_devil_animations_4_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_4_sprites_3_ADDRESS_4p, cloud_devil_animations_4_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_4_sprites_4_ADDRESS_4p 0x7918u    /* 04F918 */
+#define cloud_devil_animations_4_sprites_4_ADDRESS_2p 0x7B44u    /* 04FB44 */
+#define cloud_devil_animations_4_sprites_4_ADDRESS VERSIONED(cloud_devil_animations_4_sprites_4_ADDRESS_4p, cloud_devil_animations_4_sprites_4_ADDRESS_2p)
+#define cloud_devil_animations_4_sprites_5_ADDRESS_4p 0x7924u    /* 04F924 */
+#define cloud_devil_animations_4_sprites_5_ADDRESS_2p 0x7B50u    /* 04FB50 */
+#define cloud_devil_animations_4_sprites_5_ADDRESS VERSIONED(cloud_devil_animations_4_sprites_5_ADDRESS_4p, cloud_devil_animations_4_sprites_5_ADDRESS_2p)
+#define cloud_devil_animations_4_sprites_6_ADDRESS_4p 0x792Au    /* 04F92A */
+#define cloud_devil_animations_4_sprites_6_ADDRESS_2p 0x7B56u    /* 04FB56 */
+#define cloud_devil_animations_4_sprites_6_ADDRESS VERSIONED(cloud_devil_animations_4_sprites_6_ADDRESS_4p, cloud_devil_animations_4_sprites_6_ADDRESS_2p)
+#define cloud_devil_animations_4_sprites_7_ADDRESS_4p 0x7954u    /* 04F954 */
+#define cloud_devil_animations_4_sprites_7_ADDRESS_2p 0x7B80u    /* 04FB80 */
+#define cloud_devil_animations_4_sprites_7_ADDRESS VERSIONED(cloud_devil_animations_4_sprites_7_ADDRESS_4p, cloud_devil_animations_4_sprites_7_ADDRESS_2p)
+#define cloud_devil_animations_5_ADDRESS_4p 0x797Eu    /* 04F97E */
+#define cloud_devil_animations_5_ADDRESS_2p 0x7BAAu    /* 04FBAA */
+#define cloud_devil_animations_5_ADDRESS VERSIONED(cloud_devil_animations_5_ADDRESS_4p, cloud_devil_animations_5_ADDRESS_2p)
+#define cloud_devil_animations_5_sprites_ADDRESS_4p 0x799Eu    /* 04F99E */
+#define cloud_devil_animations_5_sprites_ADDRESS_2p 0x7BCAu    /* 04FBCA */
+#define cloud_devil_animations_5_sprites_ADDRESS VERSIONED(cloud_devil_animations_5_sprites_ADDRESS_4p, cloud_devil_animations_5_sprites_ADDRESS_2p)
+#define cloud_devil_animations_5_sprites_2_ADDRESS_4p 0x79C2u    /* 04F9C2 */
+#define cloud_devil_animations_5_sprites_2_ADDRESS_2p 0x7BEEu    /* 04FBEE */
+#define cloud_devil_animations_5_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_5_sprites_2_ADDRESS_4p, cloud_devil_animations_5_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_5_sprites_3_ADDRESS_4p 0x79E0u    /* 04F9E0 */
+#define cloud_devil_animations_5_sprites_3_ADDRESS_2p 0x7C0Cu    /* 04FC0C */
+#define cloud_devil_animations_5_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_5_sprites_3_ADDRESS_4p, cloud_devil_animations_5_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_5_sprites_4_ADDRESS_4p 0x79FEu    /* 04F9FE */
+#define cloud_devil_animations_5_sprites_4_ADDRESS_2p 0x7C2Au    /* 04FC2A */
+#define cloud_devil_animations_5_sprites_4_ADDRESS VERSIONED(cloud_devil_animations_5_sprites_4_ADDRESS_4p, cloud_devil_animations_5_sprites_4_ADDRESS_2p)
+#define cloud_devil_animations_5_sprites_5_ADDRESS_4p 0x7A1Cu    /* 04FA1C */
+#define cloud_devil_animations_5_sprites_5_ADDRESS_2p 0x7C48u    /* 04FC48 */
+#define cloud_devil_animations_5_sprites_5_ADDRESS VERSIONED(cloud_devil_animations_5_sprites_5_ADDRESS_4p, cloud_devil_animations_5_sprites_5_ADDRESS_2p)
+#define cloud_devil_animations_5_sprites_6_ADDRESS_4p 0x7A3Au    /* 04FA3A */
+#define cloud_devil_animations_5_sprites_6_ADDRESS_2p 0x7C66u    /* 04FC66 */
+#define cloud_devil_animations_5_sprites_6_ADDRESS VERSIONED(cloud_devil_animations_5_sprites_6_ADDRESS_4p, cloud_devil_animations_5_sprites_6_ADDRESS_2p)
+#define cloud_devil_animations_6_ADDRESS_4p 0x7A58u    /* 04FA58 */
+#define cloud_devil_animations_6_ADDRESS_2p 0x7C84u    /* 04FC84 */
+#define cloud_devil_animations_6_ADDRESS VERSIONED(cloud_devil_animations_6_ADDRESS_4p, cloud_devil_animations_6_ADDRESS_2p)
+#define cloud_devil_animations_6_sprites_ADDRESS_4p 0x7A7Cu    /* 04FA7C */
+#define cloud_devil_animations_6_sprites_ADDRESS_2p 0x7CA8u    /* 04FCA8 */
+#define cloud_devil_animations_6_sprites_ADDRESS VERSIONED(cloud_devil_animations_6_sprites_ADDRESS_4p, cloud_devil_animations_6_sprites_ADDRESS_2p)
+#define cloud_devil_animations_6_sprites_2_ADDRESS_4p 0x7A8Eu    /* 04FA8E */
+#define cloud_devil_animations_6_sprites_2_ADDRESS_2p 0x7CBAu    /* 04FCBA */
+#define cloud_devil_animations_6_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_6_sprites_2_ADDRESS_4p, cloud_devil_animations_6_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_6_sprites_3_ADDRESS_4p 0x7AA6u    /* 04FAA6 */
+#define cloud_devil_animations_6_sprites_3_ADDRESS_2p 0x7CD2u    /* 04FCD2 */
+#define cloud_devil_animations_6_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_6_sprites_3_ADDRESS_4p, cloud_devil_animations_6_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_6_sprites_4_ADDRESS_4p 0x7ABEu    /* 04FABE */
+#define cloud_devil_animations_6_sprites_4_ADDRESS_2p 0x7CEAu    /* 04FCEA */
+#define cloud_devil_animations_6_sprites_4_ADDRESS VERSIONED(cloud_devil_animations_6_sprites_4_ADDRESS_4p, cloud_devil_animations_6_sprites_4_ADDRESS_2p)
+#define cloud_devil_animations_6_sprites_5_ADDRESS_4p 0x7AD0u    /* 04FAD0 */
+#define cloud_devil_animations_6_sprites_5_ADDRESS_2p 0x7CFCu    /* 04FCFC */
+#define cloud_devil_animations_6_sprites_5_ADDRESS VERSIONED(cloud_devil_animations_6_sprites_5_ADDRESS_4p, cloud_devil_animations_6_sprites_5_ADDRESS_2p)
+#define cloud_devil_animations_6_sprites_6_ADDRESS_4p 0x7AE2u    /* 04FAE2 */
+#define cloud_devil_animations_6_sprites_6_ADDRESS_2p 0x7D0Eu    /* 04FD0E */
+#define cloud_devil_animations_6_sprites_6_ADDRESS VERSIONED(cloud_devil_animations_6_sprites_6_ADDRESS_4p, cloud_devil_animations_6_sprites_6_ADDRESS_2p)
+#define cloud_devil_animations_6_sprites_7_ADDRESS_4p 0x7AFAu    /* 04FAFA */
+#define cloud_devil_animations_6_sprites_7_ADDRESS_2p 0x7D26u    /* 04FD26 */
+#define cloud_devil_animations_6_sprites_7_ADDRESS VERSIONED(cloud_devil_animations_6_sprites_7_ADDRESS_4p, cloud_devil_animations_6_sprites_7_ADDRESS_2p)
+#define cloud_devil_animations_7_ADDRESS_4p 0x7B12u    /* 04FB12 */
+#define cloud_devil_animations_7_ADDRESS_2p 0x7D3Eu    /* 04FD3E */
+#define cloud_devil_animations_7_ADDRESS VERSIONED(cloud_devil_animations_7_ADDRESS_4p, cloud_devil_animations_7_ADDRESS_2p)
+#define cloud_devil_animations_7_sprites_ADDRESS_4p 0x7B26u    /* 04FB26 */
+#define cloud_devil_animations_7_sprites_ADDRESS_2p 0x7D52u    /* 04FD52 */
+#define cloud_devil_animations_7_sprites_ADDRESS VERSIONED(cloud_devil_animations_7_sprites_ADDRESS_4p, cloud_devil_animations_7_sprites_ADDRESS_2p)
+#define cloud_devil_animations_7_sprites_2_ADDRESS_4p 0x7B38u    /* 04FB38 */
+#define cloud_devil_animations_7_sprites_2_ADDRESS_2p 0x7D64u    /* 04FD64 */
+#define cloud_devil_animations_7_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_7_sprites_2_ADDRESS_4p, cloud_devil_animations_7_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_7_sprites_3_ADDRESS_4p 0x7B4Au    /* 04FB4A */
+#define cloud_devil_animations_7_sprites_3_ADDRESS_2p 0x7D76u    /* 04FD76 */
+#define cloud_devil_animations_7_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_7_sprites_3_ADDRESS_4p, cloud_devil_animations_7_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_8_ADDRESS_4p 0x7B62u    /* 04FB62 */
+#define cloud_devil_animations_8_ADDRESS_2p 0x7D8Eu    /* 04FD8E */
+#define cloud_devil_animations_8_ADDRESS VERSIONED(cloud_devil_animations_8_ADDRESS_4p, cloud_devil_animations_8_ADDRESS_2p)
+#define cloud_devil_animations_8_sprites_ADDRESS_4p 0x7B7Eu    /* 04FB7E */
+#define cloud_devil_animations_8_sprites_ADDRESS_2p 0x7DAAu    /* 04FDAA */
+#define cloud_devil_animations_8_sprites_ADDRESS VERSIONED(cloud_devil_animations_8_sprites_ADDRESS_4p, cloud_devil_animations_8_sprites_ADDRESS_2p)
+#define cloud_devil_animations_8_sprites_2_ADDRESS_4p 0x7B9Cu    /* 04FB9C */
+#define cloud_devil_animations_8_sprites_2_ADDRESS_2p 0x7DC8u    /* 04FDC8 */
+#define cloud_devil_animations_8_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_8_sprites_2_ADDRESS_4p, cloud_devil_animations_8_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_8_sprites_3_ADDRESS_4p 0x7BBAu    /* 04FBBA */
+#define cloud_devil_animations_8_sprites_3_ADDRESS_2p 0x7DE6u    /* 04FDE6 */
+#define cloud_devil_animations_8_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_8_sprites_3_ADDRESS_4p, cloud_devil_animations_8_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_8_sprites_4_ADDRESS_4p 0x7BC6u    /* 04FBC6 */
+#define cloud_devil_animations_8_sprites_4_ADDRESS_2p 0x7DF2u    /* 04FDF2 */
+#define cloud_devil_animations_8_sprites_4_ADDRESS VERSIONED(cloud_devil_animations_8_sprites_4_ADDRESS_4p, cloud_devil_animations_8_sprites_4_ADDRESS_2p)
+#define cloud_devil_animations_8_sprites_5_ADDRESS_4p 0x7BD2u    /* 04FBD2 */
+#define cloud_devil_animations_8_sprites_5_ADDRESS_2p 0x7DFEu    /* 04FDFE */
+#define cloud_devil_animations_8_sprites_5_ADDRESS VERSIONED(cloud_devil_animations_8_sprites_5_ADDRESS_4p, cloud_devil_animations_8_sprites_5_ADDRESS_2p)
+#define cloud_devil_animations_8_sprites_6_ADDRESS_4p 0x7BDEu    /* 04FBDE */
+#define cloud_devil_animations_8_sprites_6_ADDRESS_2p 0x7E0Au    /* 04FE0A */
+#define cloud_devil_animations_8_sprites_6_ADDRESS VERSIONED(cloud_devil_animations_8_sprites_6_ADDRESS_4p, cloud_devil_animations_8_sprites_6_ADDRESS_2p)
+#define cloud_devil_animations_9_ADDRESS_4p 0x7BF0u    /* 04FBF0 */
+#define cloud_devil_animations_9_ADDRESS_2p 0x7E1Cu    /* 04FE1C */
+#define cloud_devil_animations_9_ADDRESS VERSIONED(cloud_devil_animations_9_ADDRESS_4p, cloud_devil_animations_9_ADDRESS_2p)
+#define cloud_devil_animations_9_sprites_ADDRESS_4p 0x7C28u    /* 04FC28 */
+#define cloud_devil_animations_9_sprites_ADDRESS_2p 0x7E54u    /* 04FE54 */
+#define cloud_devil_animations_9_sprites_ADDRESS VERSIONED(cloud_devil_animations_9_sprites_ADDRESS_4p, cloud_devil_animations_9_sprites_ADDRESS_2p)
+#define cloud_devil_animations_9_sprites_2_ADDRESS_4p 0x7C2Eu    /* 04FC2E */
+#define cloud_devil_animations_9_sprites_2_ADDRESS_2p 0x7E5Au    /* 04FE5A */
+#define cloud_devil_animations_9_sprites_2_ADDRESS VERSIONED(cloud_devil_animations_9_sprites_2_ADDRESS_4p, cloud_devil_animations_9_sprites_2_ADDRESS_2p)
+#define cloud_devil_animations_9_sprites_3_ADDRESS_4p 0x7C34u    /* 04FC34 */
+#define cloud_devil_animations_9_sprites_3_ADDRESS_2p 0x7E60u    /* 04FE60 */
+#define cloud_devil_animations_9_sprites_3_ADDRESS VERSIONED(cloud_devil_animations_9_sprites_3_ADDRESS_4p, cloud_devil_animations_9_sprites_3_ADDRESS_2p)
+#define cloud_devil_animations_9_sprites_4_ADDRESS_4p 0x7C40u    /* 04FC40 */
+#define cloud_devil_animations_9_sprites_4_ADDRESS_2p 0x7E6Cu    /* 04FE6C */
+#define cloud_devil_animations_9_sprites_4_ADDRESS VERSIONED(cloud_devil_animations_9_sprites_4_ADDRESS_4p, cloud_devil_animations_9_sprites_4_ADDRESS_2p)
+#define cloud_devil_animations_9_sprites_5_ADDRESS_4p 0x7C46u    /* 04FC46 */
+#define cloud_devil_animations_9_sprites_5_ADDRESS_2p 0x7E72u    /* 04FE72 */
+#define cloud_devil_animations_9_sprites_5_ADDRESS VERSIONED(cloud_devil_animations_9_sprites_5_ADDRESS_4p, cloud_devil_animations_9_sprites_5_ADDRESS_2p)
+#define cloud_devil_animations_9_sprites_6_ADDRESS_4p 0x7C52u    /* 04FC52 */
+#define cloud_devil_animations_9_sprites_6_ADDRESS_2p 0x7E7Eu    /* 04FE7E */
+#define cloud_devil_animations_9_sprites_6_ADDRESS VERSIONED(cloud_devil_animations_9_sprites_6_ADDRESS_4p, cloud_devil_animations_9_sprites_6_ADDRESS_2p)
+#define pointing_hand_animations_ADDRESS_4p 0x7C5Eu    /* 04FC5E */
+#define pointing_hand_animations_ADDRESS_2p 0x7E8Au    /* 04FE8A */
+#define pointing_hand_animations_ADDRESS VERSIONED(pointing_hand_animations_ADDRESS_4p, pointing_hand_animations_ADDRESS_2p)
+#define pointing_hand_animations_0_ADDRESS_4p 0x7C66u    /* 04FC66 */
+#define pointing_hand_animations_0_ADDRESS_2p 0x7E92u    /* 04FE92 */
+#define pointing_hand_animations_0_ADDRESS VERSIONED(pointing_hand_animations_0_ADDRESS_4p, pointing_hand_animations_0_ADDRESS_2p)
+#define pointing_hand_animations_0_sprites_ADDRESS_4p 0x7C6Eu    /* 04FC6E */
+#define pointing_hand_animations_0_sprites_ADDRESS_2p 0x7E9Au    /* 04FE9A */
+#define pointing_hand_animations_0_sprites_ADDRESS VERSIONED(pointing_hand_animations_0_sprites_ADDRESS_4p, pointing_hand_animations_0_sprites_ADDRESS_2p)
+#define pointing_hand_animations_1_ADDRESS_4p 0x7C7Au    /* 04FC7A */
+#define pointing_hand_animations_1_ADDRESS_2p 0x7EA6u    /* 04FEA6 */
+#define pointing_hand_animations_1_ADDRESS VERSIONED(pointing_hand_animations_1_ADDRESS_4p, pointing_hand_animations_1_ADDRESS_2p)
+#define pointing_hand_animations_1_sprites_ADDRESS_4p 0x7C82u    /* 04FC82 */
+#define pointing_hand_animations_1_sprites_ADDRESS_2p 0x7EAEu    /* 04FEAE */
+#define pointing_hand_animations_1_sprites_ADDRESS VERSIONED(pointing_hand_animations_1_sprites_ADDRESS_4p, pointing_hand_animations_1_sprites_ADDRESS_2p)
+#define pointing_hand_animations_2_ADDRESS_4p 0x7C8Eu    /* 04FC8E */
+#define pointing_hand_animations_2_ADDRESS_2p 0x7EBAu    /* 04FEBA */
+#define pointing_hand_animations_2_ADDRESS VERSIONED(pointing_hand_animations_2_ADDRESS_4p, pointing_hand_animations_2_ADDRESS_2p)
+#define pointing_hand_animations_2_sprites_ADDRESS_4p 0x7C96u    /* 04FC96 */
+#define pointing_hand_animations_2_sprites_ADDRESS_2p 0x7EC2u    /* 04FEC2 */
+#define pointing_hand_animations_2_sprites_ADDRESS VERSIONED(pointing_hand_animations_2_sprites_ADDRESS_4p, pointing_hand_animations_2_sprites_ADDRESS_2p)
+#define pointing_hand_animations_3_ADDRESS_4p 0x7CA2u    /* 04FCA2 */
+#define pointing_hand_animations_3_ADDRESS_2p 0x7ECEu    /* 04FECE */
+#define pointing_hand_animations_3_ADDRESS VERSIONED(pointing_hand_animations_3_ADDRESS_4p, pointing_hand_animations_3_ADDRESS_2p)
+#define pointing_hand_animations_3_sprites_ADDRESS_4p 0x7CAAu    /* 04FCAA */
+#define pointing_hand_animations_3_sprites_ADDRESS_2p 0x7ED6u    /* 04FED6 */
+#define pointing_hand_animations_3_sprites_ADDRESS VERSIONED(pointing_hand_animations_3_sprites_ADDRESS_4p, pointing_hand_animations_3_sprites_ADDRESS_2p)
+#define pointing_hand_animations_3_sprites_fill_ADDRESS_4p 0x7CB6u    /* 04FCB6 */
+#define pointing_hand_animations_3_sprites_fill_ADDRESS_2p 0x7EE2u    /* 04FEE2 */
+#define pointing_hand_animations_3_sprites_fill_ADDRESS VERSIONED(pointing_hand_animations_3_sprites_fill_ADDRESS_4p, pointing_hand_animations_3_sprites_fill_ADDRESS_2p)
+#define pointing_hand_animations_3_sprites_rest_ADDRESS_4p 0x7CCCu    /* 04FCCC */
+#define pointing_hand_animations_3_sprites_rest_ADDRESS_2p 0x6000u    /* 050000 */
+#define pointing_hand_animations_3_sprites_rest_ADDRESS VERSIONED(pointing_hand_animations_3_sprites_rest_ADDRESS_4p, pointing_hand_animations_3_sprites_rest_ADDRESS_2p)
 #define pointing_hand_animations_3_sprites_rest_2_ADDRESS 0x7CD8u    /* 04FCD8 */
 #define pointing_hand_animations_3_sprites_rest_3_ADDRESS 0x7CEAu    /* 04FCEA */
 #define pointing_hand_animations_3_sprites_rest_4_ADDRESS 0x7CFCu    /* 04FCFC */
@@ -6892,150 +8482,438 @@ extern const void *reset_vector_data;
 #define nelson_animations_4_sprites_2_fill_ADDRESS 0x7E76u    /* 053E76 */
 #define nelson_animations_4_sprites_2_rest_ADDRESS 0x6000u    /* 054000 */
 #define burns_robot_2_animations_ADDRESS 0x6004u    /* 054004 */
-#define burns_robot_2_animations_0_ADDRESS 0x6024u    /* 054024 */
-#define burns_robot_2_animations_0_sprites_ADDRESS 0x6034u    /* 054034 */
-#define burns_robot_2_animations_0_sprites_2_ADDRESS 0x6076u    /* 054076 */
-#define burns_robot_2_animations_0_sprites_3_ADDRESS 0x60B8u    /* 0540B8 */
-#define burns_robot_2_animations_1_ADDRESS 0x60FAu    /* 0540FA */
-#define burns_robot_2_animations_1_sprites_ADDRESS 0x6106u    /* 054106 */
-#define burns_robot_2_animations_1_sprites_2_ADDRESS 0x614Eu    /* 05414E */
-#define burns_robot_2_animations_2_ADDRESS 0x6196u    /* 054196 */
-#define burns_robot_2_animations_2_sprites_ADDRESS 0x61B2u    /* 0541B2 */
-#define burns_robot_2_animations_2_sprites_2_ADDRESS 0x61EEu    /* 0541EE */
-#define burns_robot_2_animations_2_sprites_3_ADDRESS 0x6230u    /* 054230 */
-#define burns_robot_2_animations_2_sprites_4_ADDRESS 0x6272u    /* 054272 */
-#define burns_robot_2_animations_2_sprites_5_ADDRESS 0x62B4u    /* 0542B4 */
-#define burns_robot_2_animations_2_sprites_6_ADDRESS 0x62F6u    /* 0542F6 */
-#define burns_robot_2_animations_3_ADDRESS 0x6338u    /* 054338 */
-#define burns_robot_2_animations_3_sprites_ADDRESS 0x635Cu    /* 05435C */
-#define burns_robot_2_animations_3_sprites_2_ADDRESS 0x63B6u    /* 0543B6 */
-#define burns_robot_2_animations_3_sprites_3_ADDRESS 0x640Au    /* 05440A */
-#define burns_robot_2_animations_3_sprites_4_ADDRESS 0x6464u    /* 054464 */
-#define burns_robot_2_animations_3_sprites_5_ADDRESS 0x64B8u    /* 0544B8 */
-#define burns_robot_2_animations_3_sprites_6_ADDRESS 0x6512u    /* 054512 */
-#define burns_robot_2_animations_3_sprites_7_ADDRESS 0x6566u    /* 054566 */
-#define burns_robot_2_animations_4_ADDRESS 0x65BAu    /* 0545BA */
-#define burns_robot_2_animations_4_sprites_ADDRESS 0x65CEu    /* 0545CE */
-#define burns_robot_2_animations_4_sprites_2_ADDRESS 0x65D4u    /* 0545D4 */
-#define burns_robot_2_animations_4_sprites_3_ADDRESS 0x65DAu    /* 0545DA */
-#define burns_robot_2_animations_4_sprites_4_ADDRESS 0x65E0u    /* 0545E0 */
-#define burns_robot_2_animations_5_ADDRESS 0x65E6u    /* 0545E6 */
-#define burns_robot_2_animations_5_sprites_ADDRESS 0x65F2u    /* 0545F2 */
-#define burns_robot_2_animations_5_sprites_2_ADDRESS 0x663Au    /* 05463A */
-#define burns_robot_2_animations_6_ADDRESS 0x667Cu    /* 05467C */
-#define burns_robot_2_animations_6_sprites_ADDRESS 0x66A0u    /* 0546A0 */
-#define burns_robot_2_animations_6_sprites_2_ADDRESS 0x66F4u    /* 0546F4 */
-#define burns_robot_2_animations_7_ADDRESS 0x6754u    /* 054754 */
-#define burns_robot_2_animations_7_sprites_ADDRESS 0x6768u    /* 054768 */
-#define burns_robot_2_animations_7_sprites_2_ADDRESS 0x6780u    /* 054780 */
-#define burns_robot_2_animations_7_sprites_3_ADDRESS 0x6798u    /* 054798 */
-#define burns_robot_2_animations_7_sprites_4_ADDRESS 0x67B0u    /* 0547B0 */
-#define burns_robot_2_animations_8_ADDRESS 0x67C8u    /* 0547C8 */
-#define burns_robot_2_animations_8_sprites_ADDRESS 0x67E8u    /* 0547E8 */
-#define burns_robot_2_animations_8_sprites_2_ADDRESS 0x682Au    /* 05482A */
-#define burns_robot_2_animations_8_sprites_3_ADDRESS 0x6866u    /* 054866 */
-#define burns_robot_2_animations_8_sprites_4_ADDRESS 0x68BAu    /* 0548BA */
-#define burns_robot_2_animations_8_sprites_5_ADDRESS 0x6908u    /* 054908 */
-#define burns_robot_2_animations_9_ADDRESS 0x6950u    /* 054950 */
-#define burns_robot_2_animations_9_sprites_ADDRESS 0x6974u    /* 054974 */
-#define burns_robot_2_animations_9_sprites_2_ADDRESS 0x69BCu    /* 0549BC */
-#define burns_robot_2_animations_9_sprites_3_ADDRESS 0x6A04u    /* 054A04 */
-#define burns_robot_2_animations_9_sprites_4_ADDRESS 0x6A4Cu    /* 054A4C */
-#define burns_robot_2_animations_9_sprites_5_ADDRESS 0x6A9Au    /* 054A9A */
-#define burns_robot_2_animations_10_ADDRESS 0x6AD6u    /* 054AD6 */
-#define burns_robot_2_animations_10_sprites_ADDRESS 0x6AF6u    /* 054AF6 */
-#define burns_robot_2_animations_10_sprites_2_ADDRESS 0x6B38u    /* 054B38 */
-#define burns_robot_2_animations_10_sprites_3_ADDRESS 0x6B86u    /* 054B86 */
-#define burns_robot_2_animations_10_sprites_4_ADDRESS 0x6BD4u    /* 054BD4 */
-#define burns_robot_2_animations_10_sprites_5_ADDRESS 0x6C22u    /* 054C22 */
-#define burns_robot_2_animations_11_ADDRESS 0x6C70u    /* 054C70 */
-#define burns_robot_2_animations_11_sprites_ADDRESS 0x6C80u    /* 054C80 */
-#define burns_robot_2_animations_11_sprites_2_ADDRESS 0x6CCEu    /* 054CCE */
-#define burns_robot_2_animations_11_sprites_3_ADDRESS 0x6D1Cu    /* 054D1C */
-#define burns_robot_2_animations_12_ADDRESS 0x6D64u    /* 054D64 */
-#define burns_robot_2_animations_13_ADDRESS 0x6D74u    /* 054D74 */
-#define burns_robot_2_animations_13_sprites_ADDRESS 0x6D80u    /* 054D80 */
-#define burns_robot_2_animations_13_sprites_2_ADDRESS 0x6DC2u    /* 054DC2 */
-#define burns_robot_2_animations_14_ADDRESS 0x6E04u    /* 054E04 */
-#define burns_robot_2_animations_14_sprites_ADDRESS 0x6E20u    /* 054E20 */
-#define burns_robot_2_animations_14_sprites_2_ADDRESS 0x6E74u    /* 054E74 */
-#define burns_robot_2_animations_14_sprites_3_ADDRESS 0x6ECEu    /* 054ECE */
-#define burns_robot_2_animations_14_sprites_4_ADDRESS 0x6F22u    /* 054F22 */
-#define burns_robot_2_animations_14_sprites_5_ADDRESS 0x6F7Cu    /* 054F7C */
-#define burns_robot_2_animations_14_sprites_6_ADDRESS 0x6FD0u    /* 054FD0 */
-#define burns_robot_2_animations_15_ADDRESS 0x7024u    /* 055024 */
-#define burns_robot_2_animations_15_sprites_ADDRESS 0x7030u    /* 055030 */
-#define burns_robot_2_animations_15_sprites_2_ADDRESS 0x706Cu    /* 05506C */
-#define burns_robot_5_animations_ADDRESS 0x70A8u    /* 0550A8 */
-#define burns_robot_5_animations_0_ADDRESS 0x70BCu    /* 0550BC */
-#define burns_robot_5_animations_0_sprites_ADDRESS 0x70D0u    /* 0550D0 */
-#define burns_robot_5_animations_0_sprites_2_ADDRESS 0x710Cu    /* 05510C */
-#define burns_robot_5_animations_0_sprites_3_ADDRESS 0x7148u    /* 055148 */
-#define burns_robot_5_animations_0_sprites_4_ADDRESS 0x7184u    /* 055184 */
-#define burns_robot_5_animations_1_ADDRESS 0x71C0u    /* 0551C0 */
-#define burns_robot_5_animations_1_sprites_ADDRESS 0x71D4u    /* 0551D4 */
-#define burns_robot_5_animations_1_sprites_2_ADDRESS 0x7210u    /* 055210 */
-#define burns_robot_5_animations_1_sprites_3_ADDRESS 0x724Cu    /* 05524C */
-#define burns_robot_5_animations_1_sprites_4_ADDRESS 0x7288u    /* 055288 */
-#define burns_robot_5_animations_2_ADDRESS 0x72C4u    /* 0552C4 */
-#define burns_robot_5_animations_2_sprites_ADDRESS 0x72D0u    /* 0552D0 */
-#define burns_robot_5_animations_2_sprites_2_ADDRESS 0x730Cu    /* 05530C */
-#define burns_robot_5_animations_3_ADDRESS 0x7348u    /* 055348 */
-#define burns_robot_5_animations_3_sprites_ADDRESS 0x7354u    /* 055354 */
-#define burns_robot_5_animations_3_sprites_2_ADDRESS 0x7390u    /* 055390 */
-#define burns_robot_5_animations_4_ADDRESS 0x73CCu    /* 0553CC */
-#define burns_robot_5_animations_4_sprites_ADDRESS 0x73E0u    /* 0553E0 */
-#define burns_robot_5_animations_4_sprites_2_ADDRESS 0x741Cu    /* 05541C */
-#define burns_robot_5_animations_4_sprites_3_ADDRESS 0x7458u    /* 055458 */
-#define burns_robot_5_animations_4_sprites_4_ADDRESS 0x7494u    /* 055494 */
-#define burns_robot_5_animations_5_ADDRESS 0x74D0u    /* 0554D0 */
-#define burns_robot_5_animations_5_sprites_ADDRESS 0x74ECu    /* 0554EC */
-#define burns_robot_5_animations_5_sprites_2_ADDRESS 0x7528u    /* 055528 */
-#define burns_robot_5_animations_5_sprites_3_ADDRESS 0x7564u    /* 055564 */
-#define burns_robot_5_animations_5_sprites_4_ADDRESS 0x75A0u    /* 0555A0 */
-#define burns_robot_5_animations_5_sprites_5_ADDRESS 0x75DCu    /* 0555DC */
-#define burns_robot_5_animations_5_sprites_6_ADDRESS 0x7618u    /* 055618 */
-#define burns_robot_5_animations_6_ADDRESS 0x764Eu    /* 05564E */
-#define burns_robot_5_animations_6_sprites_ADDRESS 0x7662u    /* 055662 */
-#define burns_robot_5_animations_6_sprites_2_ADDRESS 0x769Eu    /* 05569E */
-#define burns_robot_5_animations_6_sprites_3_ADDRESS 0x76DAu    /* 0556DA */
-#define burns_robot_5_animations_7_ADDRESS 0x7716u    /* 055716 */
-#define burns_robot_5_animations_7_sprites_ADDRESS 0x773Eu    /* 05573E */
-#define burns_robot_5_animations_7_sprites_2_ADDRESS 0x777Au    /* 05577A */
-#define burns_robot_5_animations_7_sprites_3_ADDRESS 0x77BCu    /* 0557BC */
-#define burns_robot_5_animations_7_sprites_4_ADDRESS 0x780Au    /* 05580A */
-#define burns_robot_5_animations_7_sprites_5_ADDRESS 0x7858u    /* 055858 */
-#define burns_robot_5_animations_8_ADDRESS 0x78A6u    /* 0558A6 */
-#define burns_robot_5_animations_8_sprites_ADDRESS 0x78D6u    /* 0558D6 */
-#define burns_robot_5_animations_8_sprites_2_ADDRESS 0x7918u    /* 055918 */
-#define burns_robot_5_animations_8_sprites_3_ADDRESS 0x7960u    /* 055960 */
-#define burns_robot_5_animations_8_sprites_4_ADDRESS 0x79AEu    /* 0559AE */
-#define burns_robot_5_animations_8_sprites_5_ADDRESS 0x7A02u    /* 055A02 */
-#define burns_robot_5_animations_8_sprites_6_ADDRESS 0x7A56u    /* 055A56 */
-#define burns_robot_5_animations_8_sprites_7_ADDRESS 0x7AA4u    /* 055AA4 */
-#define burns_robot_5_animations_8_sprites_8_ADDRESS 0x7AFEu    /* 055AFE */
-#define burns_robot_5_animations_8_sprites_9_ADDRESS 0x7B4Cu    /* 055B4C */
-#define burns_robot_5_animations_9_ADDRESS 0x7BA0u    /* 055BA0 */
-#define burns_robot_5_animations_9_sprites_ADDRESS 0x7BACu    /* 055BAC */
-#define burns_robot_5_animations_9_sprites_2_ADDRESS 0x7BE2u    /* 055BE2 */
-#define burns_robot_5_animations_9_sprites_2_fill_ADDRESS 0x7C30u    /* 055C30 */
-#define burns_robot_5_animations_9_sprites_2_rest_ADDRESS 0x7C36u    /* 055C36 */
-#define burns_robot_5_animations_9_sprites_2_rest_2_ADDRESS 0x7C4Au    /* 055C4A */
-#define burns_robot_5_animations_9_sprites_2_rest_3_ADDRESS 0x7C52u    /* 055C52 */
-#define burns_robot_5_animations_9_sprites_2_rest_4_ADDRESS 0x7C64u    /* 055C64 */
-#define burns_robot_5_animations_9_sprites_2_rest_5_ADDRESS 0x7C6Au    /* 055C6A */
-#define burns_robot_5_animations_9_sprites_2_rest_6_ADDRESS 0x7C70u    /* 055C70 */
-#define burns_robot_5_animations_9_sprites_2_rest_7_ADDRESS 0x7C84u    /* 055C84 */
-#define burns_robot_5_animations_9_sprites_2_rest_8_ADDRESS 0x7C8Au    /* 055C8A */
-#define burns_robot_5_animations_9_sprites_2_rest_9_ADDRESS 0x7C9Cu    /* 055C9C */
-#define burns_robot_5_animations_9_sprites_2_rest_10_ADDRESS 0x7CB4u    /* 055CB4 */
-#define burns_robot_5_animations_9_sprites_2_fill_2_ADDRESS 0x7CCCu    /* 055CCC */
-#define burns_robot_5_animations_9_sprites_2_rest_11_ADDRESS 0x7CDAu    /* 055CDA */
-#define burns_robot_5_animations_9_sprites_2_rest_12_ADDRESS 0x7CE2u    /* 055CE2 */
-#define burns_robot_5_animations_9_sprites_2_rest_13_ADDRESS 0x7CFAu    /* 055CFA */
-#define burns_robot_5_animations_9_sprites_2_rest_14_ADDRESS 0x7D16u    /* 055D16 */
-#define burns_robot_5_animations_9_sprites_2_rest_15_ADDRESS 0x7D1Cu    /* 055D1C */
-#define burns_robot_5_animations_9_sprites_2_rest_16_ADDRESS 0x7D28u    /* 055D28 */
+#define burns_robot_2_animations_0_ADDRESS_4p 0x6024u    /* 054024 */
+#define burns_robot_2_animations_0_ADDRESS_2p 0x6026u    /* 054026 */
+#define burns_robot_2_animations_0_ADDRESS VERSIONED(burns_robot_2_animations_0_ADDRESS_4p, burns_robot_2_animations_0_ADDRESS_2p)
+#define burns_robot_2_animations_0_sprites_ADDRESS_4p 0x6034u    /* 054034 */
+#define burns_robot_2_animations_0_sprites_ADDRESS_2p 0x6036u    /* 054036 */
+#define burns_robot_2_animations_0_sprites_ADDRESS VERSIONED(burns_robot_2_animations_0_sprites_ADDRESS_4p, burns_robot_2_animations_0_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_0_sprites_2_ADDRESS_4p 0x6076u    /* 054076 */
+#define burns_robot_2_animations_0_sprites_2_ADDRESS_2p 0x6078u    /* 054078 */
+#define burns_robot_2_animations_0_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_0_sprites_2_ADDRESS_4p, burns_robot_2_animations_0_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_0_sprites_3_ADDRESS_4p 0x60B8u    /* 0540B8 */
+#define burns_robot_2_animations_0_sprites_3_ADDRESS_2p 0x60BAu    /* 0540BA */
+#define burns_robot_2_animations_0_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_0_sprites_3_ADDRESS_4p, burns_robot_2_animations_0_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_1_ADDRESS_4p 0x60FAu    /* 0540FA */
+#define burns_robot_2_animations_1_ADDRESS_2p 0x60FCu    /* 0540FC */
+#define burns_robot_2_animations_1_ADDRESS VERSIONED(burns_robot_2_animations_1_ADDRESS_4p, burns_robot_2_animations_1_ADDRESS_2p)
+#define burns_robot_2_animations_1_sprites_ADDRESS_4p 0x6106u    /* 054106 */
+#define burns_robot_2_animations_1_sprites_ADDRESS_2p 0x6108u    /* 054108 */
+#define burns_robot_2_animations_1_sprites_ADDRESS VERSIONED(burns_robot_2_animations_1_sprites_ADDRESS_4p, burns_robot_2_animations_1_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_1_sprites_2_ADDRESS_4p 0x614Eu    /* 05414E */
+#define burns_robot_2_animations_1_sprites_2_ADDRESS_2p 0x6150u    /* 054150 */
+#define burns_robot_2_animations_1_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_1_sprites_2_ADDRESS_4p, burns_robot_2_animations_1_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_2_ADDRESS_4p 0x6196u    /* 054196 */
+#define burns_robot_2_animations_2_ADDRESS_2p 0x6198u    /* 054198 */
+#define burns_robot_2_animations_2_ADDRESS VERSIONED(burns_robot_2_animations_2_ADDRESS_4p, burns_robot_2_animations_2_ADDRESS_2p)
+#define burns_robot_2_animations_2_sprites_ADDRESS_4p 0x61B2u    /* 0541B2 */
+#define burns_robot_2_animations_2_sprites_ADDRESS_2p 0x61B4u    /* 0541B4 */
+#define burns_robot_2_animations_2_sprites_ADDRESS VERSIONED(burns_robot_2_animations_2_sprites_ADDRESS_4p, burns_robot_2_animations_2_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_2_sprites_2_ADDRESS_4p 0x61EEu    /* 0541EE */
+#define burns_robot_2_animations_2_sprites_2_ADDRESS_2p 0x61F0u    /* 0541F0 */
+#define burns_robot_2_animations_2_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_2_sprites_2_ADDRESS_4p, burns_robot_2_animations_2_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_2_sprites_3_ADDRESS_4p 0x6230u    /* 054230 */
+#define burns_robot_2_animations_2_sprites_3_ADDRESS_2p 0x6232u    /* 054232 */
+#define burns_robot_2_animations_2_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_2_sprites_3_ADDRESS_4p, burns_robot_2_animations_2_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_2_sprites_4_ADDRESS_4p 0x6272u    /* 054272 */
+#define burns_robot_2_animations_2_sprites_4_ADDRESS_2p 0x6274u    /* 054274 */
+#define burns_robot_2_animations_2_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_2_sprites_4_ADDRESS_4p, burns_robot_2_animations_2_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_2_sprites_5_ADDRESS_4p 0x62B4u    /* 0542B4 */
+#define burns_robot_2_animations_2_sprites_5_ADDRESS_2p 0x62B6u    /* 0542B6 */
+#define burns_robot_2_animations_2_sprites_5_ADDRESS VERSIONED(burns_robot_2_animations_2_sprites_5_ADDRESS_4p, burns_robot_2_animations_2_sprites_5_ADDRESS_2p)
+#define burns_robot_2_animations_2_sprites_6_ADDRESS_4p 0x62F6u    /* 0542F6 */
+#define burns_robot_2_animations_2_sprites_6_ADDRESS_2p 0x62F8u    /* 0542F8 */
+#define burns_robot_2_animations_2_sprites_6_ADDRESS VERSIONED(burns_robot_2_animations_2_sprites_6_ADDRESS_4p, burns_robot_2_animations_2_sprites_6_ADDRESS_2p)
+#define burns_robot_2_animations_3_ADDRESS_4p 0x6338u    /* 054338 */
+#define burns_robot_2_animations_3_ADDRESS_2p 0x633Au    /* 05433A */
+#define burns_robot_2_animations_3_ADDRESS VERSIONED(burns_robot_2_animations_3_ADDRESS_4p, burns_robot_2_animations_3_ADDRESS_2p)
+#define burns_robot_2_animations_3_sprites_ADDRESS_4p 0x635Cu    /* 05435C */
+#define burns_robot_2_animations_3_sprites_ADDRESS_2p 0x635Eu    /* 05435E */
+#define burns_robot_2_animations_3_sprites_ADDRESS VERSIONED(burns_robot_2_animations_3_sprites_ADDRESS_4p, burns_robot_2_animations_3_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_3_sprites_2_ADDRESS_4p 0x63B6u    /* 0543B6 */
+#define burns_robot_2_animations_3_sprites_2_ADDRESS_2p 0x63B8u    /* 0543B8 */
+#define burns_robot_2_animations_3_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_3_sprites_2_ADDRESS_4p, burns_robot_2_animations_3_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_3_sprites_3_ADDRESS_4p 0x640Au    /* 05440A */
+#define burns_robot_2_animations_3_sprites_3_ADDRESS_2p 0x640Cu    /* 05440C */
+#define burns_robot_2_animations_3_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_3_sprites_3_ADDRESS_4p, burns_robot_2_animations_3_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_3_sprites_4_ADDRESS_4p 0x6464u    /* 054464 */
+#define burns_robot_2_animations_3_sprites_4_ADDRESS_2p 0x6466u    /* 054466 */
+#define burns_robot_2_animations_3_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_3_sprites_4_ADDRESS_4p, burns_robot_2_animations_3_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_3_sprites_5_ADDRESS_4p 0x64B8u    /* 0544B8 */
+#define burns_robot_2_animations_3_sprites_5_ADDRESS_2p 0x64BAu    /* 0544BA */
+#define burns_robot_2_animations_3_sprites_5_ADDRESS VERSIONED(burns_robot_2_animations_3_sprites_5_ADDRESS_4p, burns_robot_2_animations_3_sprites_5_ADDRESS_2p)
+#define burns_robot_2_animations_3_sprites_6_ADDRESS_4p 0x6512u    /* 054512 */
+#define burns_robot_2_animations_3_sprites_6_ADDRESS_2p 0x6514u    /* 054514 */
+#define burns_robot_2_animations_3_sprites_6_ADDRESS VERSIONED(burns_robot_2_animations_3_sprites_6_ADDRESS_4p, burns_robot_2_animations_3_sprites_6_ADDRESS_2p)
+#define burns_robot_2_animations_3_sprites_7_ADDRESS_4p 0x6566u    /* 054566 */
+#define burns_robot_2_animations_3_sprites_7_ADDRESS_2p 0x6568u    /* 054568 */
+#define burns_robot_2_animations_3_sprites_7_ADDRESS VERSIONED(burns_robot_2_animations_3_sprites_7_ADDRESS_4p, burns_robot_2_animations_3_sprites_7_ADDRESS_2p)
+#define burns_robot_2_animations_4_ADDRESS_4p 0x65BAu    /* 0545BA */
+#define burns_robot_2_animations_4_ADDRESS_2p 0x65BCu    /* 0545BC */
+#define burns_robot_2_animations_4_ADDRESS VERSIONED(burns_robot_2_animations_4_ADDRESS_4p, burns_robot_2_animations_4_ADDRESS_2p)
+#define burns_robot_2_animations_4_sprites_ADDRESS_4p 0x65CEu    /* 0545CE */
+#define burns_robot_2_animations_4_sprites_ADDRESS_2p 0x65D0u    /* 0545D0 */
+#define burns_robot_2_animations_4_sprites_ADDRESS VERSIONED(burns_robot_2_animations_4_sprites_ADDRESS_4p, burns_robot_2_animations_4_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_4_sprites_2_ADDRESS_4p 0x65D4u    /* 0545D4 */
+#define burns_robot_2_animations_4_sprites_2_ADDRESS_2p 0x65D6u    /* 0545D6 */
+#define burns_robot_2_animations_4_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_4_sprites_2_ADDRESS_4p, burns_robot_2_animations_4_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_4_sprites_3_ADDRESS_4p 0x65DAu    /* 0545DA */
+#define burns_robot_2_animations_4_sprites_3_ADDRESS_2p 0x65DCu    /* 0545DC */
+#define burns_robot_2_animations_4_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_4_sprites_3_ADDRESS_4p, burns_robot_2_animations_4_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_4_sprites_4_ADDRESS_4p 0x65E0u    /* 0545E0 */
+#define burns_robot_2_animations_4_sprites_4_ADDRESS_2p 0x65E2u    /* 0545E2 */
+#define burns_robot_2_animations_4_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_4_sprites_4_ADDRESS_4p, burns_robot_2_animations_4_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_5_ADDRESS_4p 0x65E6u    /* 0545E6 */
+#define burns_robot_2_animations_5_ADDRESS_2p 0x65E8u    /* 0545E8 */
+#define burns_robot_2_animations_5_ADDRESS VERSIONED(burns_robot_2_animations_5_ADDRESS_4p, burns_robot_2_animations_5_ADDRESS_2p)
+#define burns_robot_2_animations_5_sprites_ADDRESS_4p 0x65F2u    /* 0545F2 */
+#define burns_robot_2_animations_5_sprites_ADDRESS_2p 0x65F4u    /* 0545F4 */
+#define burns_robot_2_animations_5_sprites_ADDRESS VERSIONED(burns_robot_2_animations_5_sprites_ADDRESS_4p, burns_robot_2_animations_5_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_5_sprites_2_ADDRESS_4p 0x663Au    /* 05463A */
+#define burns_robot_2_animations_5_sprites_2_ADDRESS_2p 0x663Cu    /* 05463C */
+#define burns_robot_2_animations_5_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_5_sprites_2_ADDRESS_4p, burns_robot_2_animations_5_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_6_ADDRESS_4p 0x667Cu    /* 05467C */
+#define burns_robot_2_animations_6_ADDRESS_2p 0x667Eu    /* 05467E */
+#define burns_robot_2_animations_6_ADDRESS VERSIONED(burns_robot_2_animations_6_ADDRESS_4p, burns_robot_2_animations_6_ADDRESS_2p)
+#define burns_robot_2_animations_6_sprites_ADDRESS_4p 0x66A0u    /* 0546A0 */
+#define burns_robot_2_animations_6_sprites_ADDRESS_2p 0x66A2u    /* 0546A2 */
+#define burns_robot_2_animations_6_sprites_ADDRESS VERSIONED(burns_robot_2_animations_6_sprites_ADDRESS_4p, burns_robot_2_animations_6_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_6_sprites_2_ADDRESS_4p 0x66F4u    /* 0546F4 */
+#define burns_robot_2_animations_6_sprites_2_ADDRESS_2p 0x66F6u    /* 0546F6 */
+#define burns_robot_2_animations_6_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_6_sprites_2_ADDRESS_4p, burns_robot_2_animations_6_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_7_ADDRESS_4p 0x6754u    /* 054754 */
+#define burns_robot_2_animations_7_ADDRESS_2p 0x6756u    /* 054756 */
+#define burns_robot_2_animations_7_ADDRESS VERSIONED(burns_robot_2_animations_7_ADDRESS_4p, burns_robot_2_animations_7_ADDRESS_2p)
+#define burns_robot_2_animations_7_sprites_ADDRESS_4p 0x6768u    /* 054768 */
+#define burns_robot_2_animations_7_sprites_ADDRESS_2p 0x676Au    /* 05476A */
+#define burns_robot_2_animations_7_sprites_ADDRESS VERSIONED(burns_robot_2_animations_7_sprites_ADDRESS_4p, burns_robot_2_animations_7_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_7_sprites_2_ADDRESS_4p 0x6780u    /* 054780 */
+#define burns_robot_2_animations_7_sprites_2_ADDRESS_2p 0x6782u    /* 054782 */
+#define burns_robot_2_animations_7_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_7_sprites_2_ADDRESS_4p, burns_robot_2_animations_7_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_7_sprites_3_ADDRESS_4p 0x6798u    /* 054798 */
+#define burns_robot_2_animations_7_sprites_3_ADDRESS_2p 0x679Au    /* 05479A */
+#define burns_robot_2_animations_7_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_7_sprites_3_ADDRESS_4p, burns_robot_2_animations_7_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_7_sprites_4_ADDRESS_4p 0x67B0u    /* 0547B0 */
+#define burns_robot_2_animations_7_sprites_4_ADDRESS_2p 0x67B2u    /* 0547B2 */
+#define burns_robot_2_animations_7_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_7_sprites_4_ADDRESS_4p, burns_robot_2_animations_7_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_8_ADDRESS_4p 0x67C8u    /* 0547C8 */
+#define burns_robot_2_animations_8_ADDRESS_2p 0x67CAu    /* 0547CA */
+#define burns_robot_2_animations_8_ADDRESS VERSIONED(burns_robot_2_animations_8_ADDRESS_4p, burns_robot_2_animations_8_ADDRESS_2p)
+#define burns_robot_2_animations_8_sprites_ADDRESS_4p 0x67E8u    /* 0547E8 */
+#define burns_robot_2_animations_8_sprites_ADDRESS_2p 0x67EAu    /* 0547EA */
+#define burns_robot_2_animations_8_sprites_ADDRESS VERSIONED(burns_robot_2_animations_8_sprites_ADDRESS_4p, burns_robot_2_animations_8_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_8_sprites_2_ADDRESS_4p 0x682Au    /* 05482A */
+#define burns_robot_2_animations_8_sprites_2_ADDRESS_2p 0x682Cu    /* 05482C */
+#define burns_robot_2_animations_8_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_8_sprites_2_ADDRESS_4p, burns_robot_2_animations_8_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_8_sprites_3_ADDRESS_4p 0x6866u    /* 054866 */
+#define burns_robot_2_animations_8_sprites_3_ADDRESS_2p 0x6868u    /* 054868 */
+#define burns_robot_2_animations_8_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_8_sprites_3_ADDRESS_4p, burns_robot_2_animations_8_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_8_sprites_4_ADDRESS_4p 0x68BAu    /* 0548BA */
+#define burns_robot_2_animations_8_sprites_4_ADDRESS_2p 0x68BCu    /* 0548BC */
+#define burns_robot_2_animations_8_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_8_sprites_4_ADDRESS_4p, burns_robot_2_animations_8_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_8_sprites_5_ADDRESS_4p 0x6908u    /* 054908 */
+#define burns_robot_2_animations_8_sprites_5_ADDRESS_2p 0x690Au    /* 05490A */
+#define burns_robot_2_animations_8_sprites_5_ADDRESS VERSIONED(burns_robot_2_animations_8_sprites_5_ADDRESS_4p, burns_robot_2_animations_8_sprites_5_ADDRESS_2p)
+#define burns_robot_2_animations_9_ADDRESS_4p 0x6950u    /* 054950 */
+#define burns_robot_2_animations_9_ADDRESS_2p 0x6952u    /* 054952 */
+#define burns_robot_2_animations_9_ADDRESS VERSIONED(burns_robot_2_animations_9_ADDRESS_4p, burns_robot_2_animations_9_ADDRESS_2p)
+#define burns_robot_2_animations_9_sprites_ADDRESS_4p 0x6974u    /* 054974 */
+#define burns_robot_2_animations_9_sprites_ADDRESS_2p 0x6976u    /* 054976 */
+#define burns_robot_2_animations_9_sprites_ADDRESS VERSIONED(burns_robot_2_animations_9_sprites_ADDRESS_4p, burns_robot_2_animations_9_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_9_sprites_2_ADDRESS_4p 0x69BCu    /* 0549BC */
+#define burns_robot_2_animations_9_sprites_2_ADDRESS_2p 0x69BEu    /* 0549BE */
+#define burns_robot_2_animations_9_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_9_sprites_2_ADDRESS_4p, burns_robot_2_animations_9_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_9_sprites_3_ADDRESS_4p 0x6A04u    /* 054A04 */
+#define burns_robot_2_animations_9_sprites_3_ADDRESS_2p 0x6A06u    /* 054A06 */
+#define burns_robot_2_animations_9_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_9_sprites_3_ADDRESS_4p, burns_robot_2_animations_9_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_9_sprites_4_ADDRESS_4p 0x6A4Cu    /* 054A4C */
+#define burns_robot_2_animations_9_sprites_4_ADDRESS_2p 0x6A4Eu    /* 054A4E */
+#define burns_robot_2_animations_9_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_9_sprites_4_ADDRESS_4p, burns_robot_2_animations_9_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_9_sprites_5_ADDRESS_4p 0x6A9Au    /* 054A9A */
+#define burns_robot_2_animations_9_sprites_5_ADDRESS_2p 0x6A9Cu    /* 054A9C */
+#define burns_robot_2_animations_9_sprites_5_ADDRESS VERSIONED(burns_robot_2_animations_9_sprites_5_ADDRESS_4p, burns_robot_2_animations_9_sprites_5_ADDRESS_2p)
+#define burns_robot_2_animations_10_ADDRESS_4p 0x6AD6u    /* 054AD6 */
+#define burns_robot_2_animations_10_ADDRESS_2p 0x6AD8u    /* 054AD8 */
+#define burns_robot_2_animations_10_ADDRESS VERSIONED(burns_robot_2_animations_10_ADDRESS_4p, burns_robot_2_animations_10_ADDRESS_2p)
+#define burns_robot_2_animations_10_sprites_ADDRESS_4p 0x6AF6u    /* 054AF6 */
+#define burns_robot_2_animations_10_sprites_ADDRESS_2p 0x6AF8u    /* 054AF8 */
+#define burns_robot_2_animations_10_sprites_ADDRESS VERSIONED(burns_robot_2_animations_10_sprites_ADDRESS_4p, burns_robot_2_animations_10_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_10_sprites_2_ADDRESS_4p 0x6B38u    /* 054B38 */
+#define burns_robot_2_animations_10_sprites_2_ADDRESS_2p 0x6B3Au    /* 054B3A */
+#define burns_robot_2_animations_10_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_10_sprites_2_ADDRESS_4p, burns_robot_2_animations_10_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_10_sprites_3_ADDRESS_4p 0x6B86u    /* 054B86 */
+#define burns_robot_2_animations_10_sprites_3_ADDRESS_2p 0x6B88u    /* 054B88 */
+#define burns_robot_2_animations_10_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_10_sprites_3_ADDRESS_4p, burns_robot_2_animations_10_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_10_sprites_4_ADDRESS_4p 0x6BD4u    /* 054BD4 */
+#define burns_robot_2_animations_10_sprites_4_ADDRESS_2p 0x6BD6u    /* 054BD6 */
+#define burns_robot_2_animations_10_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_10_sprites_4_ADDRESS_4p, burns_robot_2_animations_10_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_10_sprites_5_ADDRESS_4p 0x6C22u    /* 054C22 */
+#define burns_robot_2_animations_10_sprites_5_ADDRESS_2p 0x6C24u    /* 054C24 */
+#define burns_robot_2_animations_10_sprites_5_ADDRESS VERSIONED(burns_robot_2_animations_10_sprites_5_ADDRESS_4p, burns_robot_2_animations_10_sprites_5_ADDRESS_2p)
+#define burns_robot_2_animations_11_ADDRESS_4p 0x6C70u    /* 054C70 */
+#define burns_robot_2_animations_11_ADDRESS_2p 0x6C72u    /* 054C72 */
+#define burns_robot_2_animations_11_ADDRESS VERSIONED(burns_robot_2_animations_11_ADDRESS_4p, burns_robot_2_animations_11_ADDRESS_2p)
+#define burns_robot_2_animations_11_sprites_ADDRESS_4p 0x6C80u    /* 054C80 */
+#define burns_robot_2_animations_11_sprites_ADDRESS_2p 0x6C82u    /* 054C82 */
+#define burns_robot_2_animations_11_sprites_ADDRESS VERSIONED(burns_robot_2_animations_11_sprites_ADDRESS_4p, burns_robot_2_animations_11_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_11_sprites_2_ADDRESS_4p 0x6CCEu    /* 054CCE */
+#define burns_robot_2_animations_11_sprites_2_ADDRESS_2p 0x6CD0u    /* 054CD0 */
+#define burns_robot_2_animations_11_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_11_sprites_2_ADDRESS_4p, burns_robot_2_animations_11_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_11_sprites_3_ADDRESS_4p 0x6D1Cu    /* 054D1C */
+#define burns_robot_2_animations_11_sprites_3_ADDRESS_2p 0x6D1Eu    /* 054D1E */
+#define burns_robot_2_animations_11_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_11_sprites_3_ADDRESS_4p, burns_robot_2_animations_11_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_12_ADDRESS_4p 0x6D64u    /* 054D64 */
+#define burns_robot_2_animations_12_ADDRESS_2p 0x6D66u    /* 054D66 */
+#define burns_robot_2_animations_12_ADDRESS VERSIONED(burns_robot_2_animations_12_ADDRESS_4p, burns_robot_2_animations_12_ADDRESS_2p)
+#define burns_robot_2_animations_13_ADDRESS_4p 0x6D74u    /* 054D74 */
+#define burns_robot_2_animations_13_ADDRESS_2p 0x6D76u    /* 054D76 */
+#define burns_robot_2_animations_13_ADDRESS VERSIONED(burns_robot_2_animations_13_ADDRESS_4p, burns_robot_2_animations_13_ADDRESS_2p)
+#define burns_robot_2_animations_13_sprites_ADDRESS_4p 0x6D80u    /* 054D80 */
+#define burns_robot_2_animations_13_sprites_ADDRESS_2p 0x6D82u    /* 054D82 */
+#define burns_robot_2_animations_13_sprites_ADDRESS VERSIONED(burns_robot_2_animations_13_sprites_ADDRESS_4p, burns_robot_2_animations_13_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_13_sprites_2_ADDRESS_4p 0x6DC2u    /* 054DC2 */
+#define burns_robot_2_animations_13_sprites_2_ADDRESS_2p 0x6DC4u    /* 054DC4 */
+#define burns_robot_2_animations_13_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_13_sprites_2_ADDRESS_4p, burns_robot_2_animations_13_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_14_ADDRESS_4p 0x6E04u    /* 054E04 */
+#define burns_robot_2_animations_14_ADDRESS_2p 0x6E06u    /* 054E06 */
+#define burns_robot_2_animations_14_ADDRESS VERSIONED(burns_robot_2_animations_14_ADDRESS_4p, burns_robot_2_animations_14_ADDRESS_2p)
+#define burns_robot_2_animations_14_sprites_ADDRESS_4p 0x6E20u    /* 054E20 */
+#define burns_robot_2_animations_14_sprites_ADDRESS_2p 0x6E22u    /* 054E22 */
+#define burns_robot_2_animations_14_sprites_ADDRESS VERSIONED(burns_robot_2_animations_14_sprites_ADDRESS_4p, burns_robot_2_animations_14_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_14_sprites_2_ADDRESS_4p 0x6E74u    /* 054E74 */
+#define burns_robot_2_animations_14_sprites_2_ADDRESS_2p 0x6E76u    /* 054E76 */
+#define burns_robot_2_animations_14_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_14_sprites_2_ADDRESS_4p, burns_robot_2_animations_14_sprites_2_ADDRESS_2p)
+#define burns_robot_2_animations_14_sprites_3_ADDRESS_4p 0x6ECEu    /* 054ECE */
+#define burns_robot_2_animations_14_sprites_3_ADDRESS_2p 0x6ED0u    /* 054ED0 */
+#define burns_robot_2_animations_14_sprites_3_ADDRESS VERSIONED(burns_robot_2_animations_14_sprites_3_ADDRESS_4p, burns_robot_2_animations_14_sprites_3_ADDRESS_2p)
+#define burns_robot_2_animations_14_sprites_4_ADDRESS_4p 0x6F22u    /* 054F22 */
+#define burns_robot_2_animations_14_sprites_4_ADDRESS_2p 0x6F24u    /* 054F24 */
+#define burns_robot_2_animations_14_sprites_4_ADDRESS VERSIONED(burns_robot_2_animations_14_sprites_4_ADDRESS_4p, burns_robot_2_animations_14_sprites_4_ADDRESS_2p)
+#define burns_robot_2_animations_14_sprites_5_ADDRESS_4p 0x6F7Cu    /* 054F7C */
+#define burns_robot_2_animations_14_sprites_5_ADDRESS_2p 0x6F7Eu    /* 054F7E */
+#define burns_robot_2_animations_14_sprites_5_ADDRESS VERSIONED(burns_robot_2_animations_14_sprites_5_ADDRESS_4p, burns_robot_2_animations_14_sprites_5_ADDRESS_2p)
+#define burns_robot_2_animations_14_sprites_6_ADDRESS_4p 0x6FD0u    /* 054FD0 */
+#define burns_robot_2_animations_14_sprites_6_ADDRESS_2p 0x6FD2u    /* 054FD2 */
+#define burns_robot_2_animations_14_sprites_6_ADDRESS VERSIONED(burns_robot_2_animations_14_sprites_6_ADDRESS_4p, burns_robot_2_animations_14_sprites_6_ADDRESS_2p)
+#define burns_robot_2_animations_15_ADDRESS_4p 0x7024u    /* 055024 */
+#define burns_robot_2_animations_15_ADDRESS_2p 0x7026u    /* 055026 */
+#define burns_robot_2_animations_15_ADDRESS VERSIONED(burns_robot_2_animations_15_ADDRESS_4p, burns_robot_2_animations_15_ADDRESS_2p)
+#define burns_robot_2_animations_15_sprites_ADDRESS_4p 0x7030u    /* 055030 */
+#define burns_robot_2_animations_15_sprites_ADDRESS_2p 0x7032u    /* 055032 */
+#define burns_robot_2_animations_15_sprites_ADDRESS VERSIONED(burns_robot_2_animations_15_sprites_ADDRESS_4p, burns_robot_2_animations_15_sprites_ADDRESS_2p)
+#define burns_robot_2_animations_15_sprites_2_ADDRESS_4p 0x706Cu    /* 05506C */
+#define burns_robot_2_animations_15_sprites_2_ADDRESS_2p 0x706Eu    /* 05506E */
+#define burns_robot_2_animations_15_sprites_2_ADDRESS VERSIONED(burns_robot_2_animations_15_sprites_2_ADDRESS_4p, burns_robot_2_animations_15_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_ADDRESS_4p 0x70A8u    /* 0550A8 */
+#define burns_robot_5_animations_ADDRESS_2p 0x718Cu    /* 05518C */
+#define burns_robot_5_animations_ADDRESS VERSIONED(burns_robot_5_animations_ADDRESS_4p, burns_robot_5_animations_ADDRESS_2p)
+#define burns_robot_5_animations_0_ADDRESS_4p 0x70BCu    /* 0550BC */
+#define burns_robot_5_animations_0_ADDRESS_2p 0x71A0u    /* 0551A0 */
+#define burns_robot_5_animations_0_ADDRESS VERSIONED(burns_robot_5_animations_0_ADDRESS_4p, burns_robot_5_animations_0_ADDRESS_2p)
+#define burns_robot_5_animations_0_sprites_ADDRESS_4p 0x70D0u    /* 0550D0 */
+#define burns_robot_5_animations_0_sprites_ADDRESS_2p 0x71B4u    /* 0551B4 */
+#define burns_robot_5_animations_0_sprites_ADDRESS VERSIONED(burns_robot_5_animations_0_sprites_ADDRESS_4p, burns_robot_5_animations_0_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_0_sprites_2_ADDRESS_4p 0x710Cu    /* 05510C */
+#define burns_robot_5_animations_0_sprites_2_ADDRESS_2p 0x71F0u    /* 0551F0 */
+#define burns_robot_5_animations_0_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_0_sprites_2_ADDRESS_4p, burns_robot_5_animations_0_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_0_sprites_3_ADDRESS_4p 0x7148u    /* 055148 */
+#define burns_robot_5_animations_0_sprites_3_ADDRESS_2p 0x722Cu    /* 05522C */
+#define burns_robot_5_animations_0_sprites_3_ADDRESS VERSIONED(burns_robot_5_animations_0_sprites_3_ADDRESS_4p, burns_robot_5_animations_0_sprites_3_ADDRESS_2p)
+#define burns_robot_5_animations_0_sprites_4_ADDRESS_4p 0x7184u    /* 055184 */
+#define burns_robot_5_animations_0_sprites_4_ADDRESS_2p 0x7268u    /* 055268 */
+#define burns_robot_5_animations_0_sprites_4_ADDRESS VERSIONED(burns_robot_5_animations_0_sprites_4_ADDRESS_4p, burns_robot_5_animations_0_sprites_4_ADDRESS_2p)
+#define burns_robot_5_animations_1_ADDRESS_4p 0x71C0u    /* 0551C0 */
+#define burns_robot_5_animations_1_ADDRESS_2p 0x72A4u    /* 0552A4 */
+#define burns_robot_5_animations_1_ADDRESS VERSIONED(burns_robot_5_animations_1_ADDRESS_4p, burns_robot_5_animations_1_ADDRESS_2p)
+#define burns_robot_5_animations_1_sprites_ADDRESS_4p 0x71D4u    /* 0551D4 */
+#define burns_robot_5_animations_1_sprites_ADDRESS_2p 0x72B8u    /* 0552B8 */
+#define burns_robot_5_animations_1_sprites_ADDRESS VERSIONED(burns_robot_5_animations_1_sprites_ADDRESS_4p, burns_robot_5_animations_1_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_1_sprites_2_ADDRESS_4p 0x7210u    /* 055210 */
+#define burns_robot_5_animations_1_sprites_2_ADDRESS_2p 0x72F4u    /* 0552F4 */
+#define burns_robot_5_animations_1_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_1_sprites_2_ADDRESS_4p, burns_robot_5_animations_1_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_1_sprites_3_ADDRESS_4p 0x724Cu    /* 05524C */
+#define burns_robot_5_animations_1_sprites_3_ADDRESS_2p 0x7330u    /* 055330 */
+#define burns_robot_5_animations_1_sprites_3_ADDRESS VERSIONED(burns_robot_5_animations_1_sprites_3_ADDRESS_4p, burns_robot_5_animations_1_sprites_3_ADDRESS_2p)
+#define burns_robot_5_animations_1_sprites_4_ADDRESS_4p 0x7288u    /* 055288 */
+#define burns_robot_5_animations_1_sprites_4_ADDRESS_2p 0x736Cu    /* 05536C */
+#define burns_robot_5_animations_1_sprites_4_ADDRESS VERSIONED(burns_robot_5_animations_1_sprites_4_ADDRESS_4p, burns_robot_5_animations_1_sprites_4_ADDRESS_2p)
+#define burns_robot_5_animations_2_ADDRESS_4p 0x72C4u    /* 0552C4 */
+#define burns_robot_5_animations_2_ADDRESS_2p 0x73A8u    /* 0553A8 */
+#define burns_robot_5_animations_2_ADDRESS VERSIONED(burns_robot_5_animations_2_ADDRESS_4p, burns_robot_5_animations_2_ADDRESS_2p)
+#define burns_robot_5_animations_2_sprites_ADDRESS_4p 0x72D0u    /* 0552D0 */
+#define burns_robot_5_animations_2_sprites_ADDRESS_2p 0x73B4u    /* 0553B4 */
+#define burns_robot_5_animations_2_sprites_ADDRESS VERSIONED(burns_robot_5_animations_2_sprites_ADDRESS_4p, burns_robot_5_animations_2_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_2_sprites_2_ADDRESS_4p 0x730Cu    /* 05530C */
+#define burns_robot_5_animations_2_sprites_2_ADDRESS_2p 0x73F0u    /* 0553F0 */
+#define burns_robot_5_animations_2_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_2_sprites_2_ADDRESS_4p, burns_robot_5_animations_2_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_3_ADDRESS_4p 0x7348u    /* 055348 */
+#define burns_robot_5_animations_3_ADDRESS_2p 0x742Cu    /* 05542C */
+#define burns_robot_5_animations_3_ADDRESS VERSIONED(burns_robot_5_animations_3_ADDRESS_4p, burns_robot_5_animations_3_ADDRESS_2p)
+#define burns_robot_5_animations_3_sprites_ADDRESS_4p 0x7354u    /* 055354 */
+#define burns_robot_5_animations_3_sprites_ADDRESS_2p 0x7438u    /* 055438 */
+#define burns_robot_5_animations_3_sprites_ADDRESS VERSIONED(burns_robot_5_animations_3_sprites_ADDRESS_4p, burns_robot_5_animations_3_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_3_sprites_2_ADDRESS_4p 0x7390u    /* 055390 */
+#define burns_robot_5_animations_3_sprites_2_ADDRESS_2p 0x7474u    /* 055474 */
+#define burns_robot_5_animations_3_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_3_sprites_2_ADDRESS_4p, burns_robot_5_animations_3_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_4_ADDRESS_4p 0x73CCu    /* 0553CC */
+#define burns_robot_5_animations_4_ADDRESS_2p 0x74B0u    /* 0554B0 */
+#define burns_robot_5_animations_4_ADDRESS VERSIONED(burns_robot_5_animations_4_ADDRESS_4p, burns_robot_5_animations_4_ADDRESS_2p)
+#define burns_robot_5_animations_4_sprites_ADDRESS_4p 0x73E0u    /* 0553E0 */
+#define burns_robot_5_animations_4_sprites_ADDRESS_2p 0x74C4u    /* 0554C4 */
+#define burns_robot_5_animations_4_sprites_ADDRESS VERSIONED(burns_robot_5_animations_4_sprites_ADDRESS_4p, burns_robot_5_animations_4_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_4_sprites_2_ADDRESS_4p 0x741Cu    /* 05541C */
+#define burns_robot_5_animations_4_sprites_2_ADDRESS_2p 0x7500u    /* 055500 */
+#define burns_robot_5_animations_4_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_4_sprites_2_ADDRESS_4p, burns_robot_5_animations_4_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_4_sprites_3_ADDRESS_4p 0x7458u    /* 055458 */
+#define burns_robot_5_animations_4_sprites_3_ADDRESS_2p 0x753Cu    /* 05553C */
+#define burns_robot_5_animations_4_sprites_3_ADDRESS VERSIONED(burns_robot_5_animations_4_sprites_3_ADDRESS_4p, burns_robot_5_animations_4_sprites_3_ADDRESS_2p)
+#define burns_robot_5_animations_4_sprites_4_ADDRESS_4p 0x7494u    /* 055494 */
+#define burns_robot_5_animations_4_sprites_4_ADDRESS_2p 0x7578u    /* 055578 */
+#define burns_robot_5_animations_4_sprites_4_ADDRESS VERSIONED(burns_robot_5_animations_4_sprites_4_ADDRESS_4p, burns_robot_5_animations_4_sprites_4_ADDRESS_2p)
+#define burns_robot_5_animations_5_ADDRESS_4p 0x74D0u    /* 0554D0 */
+#define burns_robot_5_animations_5_ADDRESS_2p 0x75B4u    /* 0555B4 */
+#define burns_robot_5_animations_5_ADDRESS VERSIONED(burns_robot_5_animations_5_ADDRESS_4p, burns_robot_5_animations_5_ADDRESS_2p)
+#define burns_robot_5_animations_5_sprites_ADDRESS_4p 0x74ECu    /* 0554EC */
+#define burns_robot_5_animations_5_sprites_ADDRESS_2p 0x75D0u    /* 0555D0 */
+#define burns_robot_5_animations_5_sprites_ADDRESS VERSIONED(burns_robot_5_animations_5_sprites_ADDRESS_4p, burns_robot_5_animations_5_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_5_sprites_2_ADDRESS_4p 0x7528u    /* 055528 */
+#define burns_robot_5_animations_5_sprites_2_ADDRESS_2p 0x760Cu    /* 05560C */
+#define burns_robot_5_animations_5_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_5_sprites_2_ADDRESS_4p, burns_robot_5_animations_5_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_5_sprites_3_ADDRESS_4p 0x7564u    /* 055564 */
+#define burns_robot_5_animations_5_sprites_3_ADDRESS_2p 0x7648u    /* 055648 */
+#define burns_robot_5_animations_5_sprites_3_ADDRESS VERSIONED(burns_robot_5_animations_5_sprites_3_ADDRESS_4p, burns_robot_5_animations_5_sprites_3_ADDRESS_2p)
+#define burns_robot_5_animations_5_sprites_4_ADDRESS_4p 0x75A0u    /* 0555A0 */
+#define burns_robot_5_animations_5_sprites_4_ADDRESS_2p 0x7684u    /* 055684 */
+#define burns_robot_5_animations_5_sprites_4_ADDRESS VERSIONED(burns_robot_5_animations_5_sprites_4_ADDRESS_4p, burns_robot_5_animations_5_sprites_4_ADDRESS_2p)
+#define burns_robot_5_animations_5_sprites_5_ADDRESS_4p 0x75DCu    /* 0555DC */
+#define burns_robot_5_animations_5_sprites_5_ADDRESS_2p 0x76C0u    /* 0556C0 */
+#define burns_robot_5_animations_5_sprites_5_ADDRESS VERSIONED(burns_robot_5_animations_5_sprites_5_ADDRESS_4p, burns_robot_5_animations_5_sprites_5_ADDRESS_2p)
+#define burns_robot_5_animations_5_sprites_6_ADDRESS_4p 0x7618u    /* 055618 */
+#define burns_robot_5_animations_5_sprites_6_ADDRESS_2p 0x76FCu    /* 0556FC */
+#define burns_robot_5_animations_5_sprites_6_ADDRESS VERSIONED(burns_robot_5_animations_5_sprites_6_ADDRESS_4p, burns_robot_5_animations_5_sprites_6_ADDRESS_2p)
+#define burns_robot_5_animations_6_ADDRESS_4p 0x764Eu    /* 05564E */
+#define burns_robot_5_animations_6_ADDRESS_2p 0x7732u    /* 055732 */
+#define burns_robot_5_animations_6_ADDRESS VERSIONED(burns_robot_5_animations_6_ADDRESS_4p, burns_robot_5_animations_6_ADDRESS_2p)
+#define burns_robot_5_animations_6_sprites_ADDRESS_4p 0x7662u    /* 055662 */
+#define burns_robot_5_animations_6_sprites_ADDRESS_2p 0x7746u    /* 055746 */
+#define burns_robot_5_animations_6_sprites_ADDRESS VERSIONED(burns_robot_5_animations_6_sprites_ADDRESS_4p, burns_robot_5_animations_6_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_6_sprites_2_ADDRESS_4p 0x769Eu    /* 05569E */
+#define burns_robot_5_animations_6_sprites_2_ADDRESS_2p 0x7782u    /* 055782 */
+#define burns_robot_5_animations_6_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_6_sprites_2_ADDRESS_4p, burns_robot_5_animations_6_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_6_sprites_3_ADDRESS_4p 0x76DAu    /* 0556DA */
+#define burns_robot_5_animations_6_sprites_3_ADDRESS_2p 0x77BEu    /* 0557BE */
+#define burns_robot_5_animations_6_sprites_3_ADDRESS VERSIONED(burns_robot_5_animations_6_sprites_3_ADDRESS_4p, burns_robot_5_animations_6_sprites_3_ADDRESS_2p)
+#define burns_robot_5_animations_7_ADDRESS_4p 0x7716u    /* 055716 */
+#define burns_robot_5_animations_7_ADDRESS_2p 0x77FAu    /* 0557FA */
+#define burns_robot_5_animations_7_ADDRESS VERSIONED(burns_robot_5_animations_7_ADDRESS_4p, burns_robot_5_animations_7_ADDRESS_2p)
+#define burns_robot_5_animations_7_sprites_ADDRESS_4p 0x773Eu    /* 05573E */
+#define burns_robot_5_animations_7_sprites_ADDRESS_2p 0x7822u    /* 055822 */
+#define burns_robot_5_animations_7_sprites_ADDRESS VERSIONED(burns_robot_5_animations_7_sprites_ADDRESS_4p, burns_robot_5_animations_7_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_7_sprites_2_ADDRESS_4p 0x777Au    /* 05577A */
+#define burns_robot_5_animations_7_sprites_2_ADDRESS_2p 0x785Eu    /* 05585E */
+#define burns_robot_5_animations_7_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_7_sprites_2_ADDRESS_4p, burns_robot_5_animations_7_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_7_sprites_3_ADDRESS_4p 0x77BCu    /* 0557BC */
+#define burns_robot_5_animations_7_sprites_3_ADDRESS_2p 0x78A0u    /* 0558A0 */
+#define burns_robot_5_animations_7_sprites_3_ADDRESS VERSIONED(burns_robot_5_animations_7_sprites_3_ADDRESS_4p, burns_robot_5_animations_7_sprites_3_ADDRESS_2p)
+#define burns_robot_5_animations_7_sprites_4_ADDRESS_4p 0x780Au    /* 05580A */
+#define burns_robot_5_animations_7_sprites_4_ADDRESS_2p 0x78EEu    /* 0558EE */
+#define burns_robot_5_animations_7_sprites_4_ADDRESS VERSIONED(burns_robot_5_animations_7_sprites_4_ADDRESS_4p, burns_robot_5_animations_7_sprites_4_ADDRESS_2p)
+#define burns_robot_5_animations_7_sprites_5_ADDRESS_4p 0x7858u    /* 055858 */
+#define burns_robot_5_animations_7_sprites_5_ADDRESS_2p 0x793Cu    /* 05593C */
+#define burns_robot_5_animations_7_sprites_5_ADDRESS VERSIONED(burns_robot_5_animations_7_sprites_5_ADDRESS_4p, burns_robot_5_animations_7_sprites_5_ADDRESS_2p)
+#define burns_robot_5_animations_8_ADDRESS_4p 0x78A6u    /* 0558A6 */
+#define burns_robot_5_animations_8_ADDRESS_2p 0x798Au    /* 05598A */
+#define burns_robot_5_animations_8_ADDRESS VERSIONED(burns_robot_5_animations_8_ADDRESS_4p, burns_robot_5_animations_8_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_ADDRESS_4p 0x78D6u    /* 0558D6 */
+#define burns_robot_5_animations_8_sprites_ADDRESS_2p 0x79BAu    /* 0559BA */
+#define burns_robot_5_animations_8_sprites_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_ADDRESS_4p, burns_robot_5_animations_8_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_2_ADDRESS_4p 0x7918u    /* 055918 */
+#define burns_robot_5_animations_8_sprites_2_ADDRESS_2p 0x79FCu    /* 0559FC */
+#define burns_robot_5_animations_8_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_2_ADDRESS_4p, burns_robot_5_animations_8_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_3_ADDRESS_4p 0x7960u    /* 055960 */
+#define burns_robot_5_animations_8_sprites_3_ADDRESS_2p 0x7A44u    /* 055A44 */
+#define burns_robot_5_animations_8_sprites_3_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_3_ADDRESS_4p, burns_robot_5_animations_8_sprites_3_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_4_ADDRESS_4p 0x79AEu    /* 0559AE */
+#define burns_robot_5_animations_8_sprites_4_ADDRESS_2p 0x7A92u    /* 055A92 */
+#define burns_robot_5_animations_8_sprites_4_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_4_ADDRESS_4p, burns_robot_5_animations_8_sprites_4_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_5_ADDRESS_4p 0x7A02u    /* 055A02 */
+#define burns_robot_5_animations_8_sprites_5_ADDRESS_2p 0x7AE6u    /* 055AE6 */
+#define burns_robot_5_animations_8_sprites_5_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_5_ADDRESS_4p, burns_robot_5_animations_8_sprites_5_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_6_ADDRESS_4p 0x7A56u    /* 055A56 */
+#define burns_robot_5_animations_8_sprites_6_ADDRESS_2p 0x7B3Au    /* 055B3A */
+#define burns_robot_5_animations_8_sprites_6_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_6_ADDRESS_4p, burns_robot_5_animations_8_sprites_6_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_7_ADDRESS_4p 0x7AA4u    /* 055AA4 */
+#define burns_robot_5_animations_8_sprites_7_ADDRESS_2p 0x7B88u    /* 055B88 */
+#define burns_robot_5_animations_8_sprites_7_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_7_ADDRESS_4p, burns_robot_5_animations_8_sprites_7_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_8_ADDRESS_4p 0x7AFEu    /* 055AFE */
+#define burns_robot_5_animations_8_sprites_8_ADDRESS_2p 0x7BE2u    /* 055BE2 */
+#define burns_robot_5_animations_8_sprites_8_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_8_ADDRESS_4p, burns_robot_5_animations_8_sprites_8_ADDRESS_2p)
+#define burns_robot_5_animations_8_sprites_9_ADDRESS_4p 0x7B4Cu    /* 055B4C */
+#define burns_robot_5_animations_8_sprites_9_ADDRESS_2p 0x7C30u    /* 055C30 */
+#define burns_robot_5_animations_8_sprites_9_ADDRESS VERSIONED(burns_robot_5_animations_8_sprites_9_ADDRESS_4p, burns_robot_5_animations_8_sprites_9_ADDRESS_2p)
+#define burns_robot_5_animations_9_ADDRESS_4p 0x7BA0u    /* 055BA0 */
+#define burns_robot_5_animations_9_ADDRESS_2p 0x7C84u    /* 055C84 */
+#define burns_robot_5_animations_9_ADDRESS VERSIONED(burns_robot_5_animations_9_ADDRESS_4p, burns_robot_5_animations_9_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_ADDRESS_4p 0x7BACu    /* 055BAC */
+#define burns_robot_5_animations_9_sprites_ADDRESS_2p 0x7C90u    /* 055C90 */
+#define burns_robot_5_animations_9_sprites_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_ADDRESS_4p, burns_robot_5_animations_9_sprites_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_ADDRESS_4p 0x7BE2u    /* 055BE2 */
+#define burns_robot_5_animations_9_sprites_2_ADDRESS_2p 0x7CC6u    /* 055CC6 */
+#define burns_robot_5_animations_9_sprites_2_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_fill_ADDRESS_4p 0x7C30u    /* 055C30 */
+#define burns_robot_5_animations_9_sprites_2_fill_ADDRESS_2p 0x7D14u    /* 055D14 */
+#define burns_robot_5_animations_9_sprites_2_fill_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_fill_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_fill_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_ADDRESS_4p 0x7C36u    /* 055C36 */
+#define burns_robot_5_animations_9_sprites_2_rest_ADDRESS_2p 0x7D16u    /* 055D16 */
+#define burns_robot_5_animations_9_sprites_2_rest_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_2_ADDRESS_4p 0x7C4Au    /* 055C4A */
+#define burns_robot_5_animations_9_sprites_2_rest_2_ADDRESS_2p 0x7D70u    /* 055D70 */
+#define burns_robot_5_animations_9_sprites_2_rest_2_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_2_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_2_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_3_ADDRESS_4p 0x7C52u    /* 055C52 */
+#define burns_robot_5_animations_9_sprites_2_rest_3_ADDRESS_2p 0x7D78u    /* 055D78 */
+#define burns_robot_5_animations_9_sprites_2_rest_3_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_3_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_3_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_4_ADDRESS_4p 0x7C64u    /* 055C64 */
+#define burns_robot_5_animations_9_sprites_2_rest_4_ADDRESS_2p 0x7D8Cu    /* 055D8C */
+#define burns_robot_5_animations_9_sprites_2_rest_4_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_4_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_4_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_5_ADDRESS_4p 0x7C6Au    /* 055C6A */
+#define burns_robot_5_animations_9_sprites_2_rest_5_ADDRESS_2p 0x7D92u    /* 055D92 */
+#define burns_robot_5_animations_9_sprites_2_rest_5_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_5_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_5_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_6_ADDRESS_4p 0x7C70u    /* 055C70 */
+#define burns_robot_5_animations_9_sprites_2_rest_6_ADDRESS_2p 0x7D98u    /* 055D98 */
+#define burns_robot_5_animations_9_sprites_2_rest_6_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_6_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_6_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_7_ADDRESS_4p 0x7C84u    /* 055C84 */
+#define burns_robot_5_animations_9_sprites_2_rest_7_ADDRESS_2p 0x7D9Eu    /* 055D9E */
+#define burns_robot_5_animations_9_sprites_2_rest_7_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_7_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_7_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_8_ADDRESS_4p 0x7C8Au    /* 055C8A */
+#define burns_robot_5_animations_9_sprites_2_rest_8_ADDRESS_2p 0x7DA4u    /* 055DA4 */
+#define burns_robot_5_animations_9_sprites_2_rest_8_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_8_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_8_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_9_ADDRESS_4p 0x7C9Cu    /* 055C9C */
+#define burns_robot_5_animations_9_sprites_2_rest_9_ADDRESS_2p 0x7DB8u    /* 055DB8 */
+#define burns_robot_5_animations_9_sprites_2_rest_9_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_9_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_9_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_10_ADDRESS_4p 0x7CB4u    /* 055CB4 */
+#define burns_robot_5_animations_9_sprites_2_rest_10_ADDRESS_2p 0x7DCAu    /* 055DCA */
+#define burns_robot_5_animations_9_sprites_2_rest_10_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_10_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_10_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_fill_2_ADDRESS_4p 0x7CCCu    /* 055CCC */
+#define burns_robot_5_animations_9_sprites_2_fill_2_ADDRESS_2p 0x7D1Cu    /* 055D1C */
+#define burns_robot_5_animations_9_sprites_2_fill_2_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_fill_2_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_fill_2_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_11_ADDRESS_4p 0x7CDAu    /* 055CDA */
+#define burns_robot_5_animations_9_sprites_2_rest_11_ADDRESS_2p 0x7DDCu    /* 055DDC */
+#define burns_robot_5_animations_9_sprites_2_rest_11_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_11_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_11_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_12_ADDRESS_4p 0x7CE2u    /* 055CE2 */
+#define burns_robot_5_animations_9_sprites_2_rest_12_ADDRESS_2p 0x7DEEu    /* 055DEE */
+#define burns_robot_5_animations_9_sprites_2_rest_12_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_12_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_12_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_13_ADDRESS_4p 0x7CFAu    /* 055CFA */
+#define burns_robot_5_animations_9_sprites_2_rest_13_ADDRESS_2p 0x7E00u    /* 055E00 */
+#define burns_robot_5_animations_9_sprites_2_rest_13_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_13_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_13_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_14_ADDRESS_4p 0x7D16u    /* 055D16 */
+#define burns_robot_5_animations_9_sprites_2_rest_14_ADDRESS_2p 0x7E08u    /* 055E08 */
+#define burns_robot_5_animations_9_sprites_2_rest_14_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_14_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_14_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_15_ADDRESS_4p 0x7D1Cu    /* 055D1C */
+#define burns_robot_5_animations_9_sprites_2_rest_15_ADDRESS_2p 0x7E0Eu    /* 055E0E */
+#define burns_robot_5_animations_9_sprites_2_rest_15_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_15_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_15_ADDRESS_2p)
+#define burns_robot_5_animations_9_sprites_2_rest_16_ADDRESS_4p 0x7D28u    /* 055D28 */
+#define burns_robot_5_animations_9_sprites_2_rest_16_ADDRESS_2p 0x6000u    /* 056000 */
+#define burns_robot_5_animations_9_sprites_2_rest_16_ADDRESS VERSIONED(burns_robot_5_animations_9_sprites_2_rest_16_ADDRESS_4p, burns_robot_5_animations_9_sprites_2_rest_16_ADDRESS_2p)
 #define burns_robot_5_animations_9_sprites_2_rest_17_ADDRESS 0x7D40u    /* 055D40 */
 #define burns_robot_5_animations_9_sprites_2_rest_18_ADDRESS 0x7D58u    /* 055D58 */
 #define burns_robot_5_animations_9_sprites_2_rest_19_ADDRESS 0x7D6Au    /* 055D6A */
@@ -7523,180 +9401,518 @@ extern const void *reset_vector_data;
 #define palette_sets_high_17_3_rest_6_ADDRESS 0x7FA0u    /* 05BFA0 */
 #define palette_sets_high_17_3_rest_7_ADDRESS 0x7FC0u    /* 05BFC0 */
 #define palette_sets_high_17_3_fill_ADDRESS 0x7FE0u    /* 05BFE0 */
-#define palette_effects_palette_effect_ADDRESS 0x6092u    /* 05C092 */
-#define palette_effects_palette_effect_2_ADDRESS 0x60D7u    /* 05C0D7 */
-#define palette_effects_palette_effect_3_ADDRESS 0x611Bu    /* 05C11B */
-#define palette_effects_palette_effect_4_ADDRESS 0x6174u    /* 05C174 */
-#define palette_effects_palette_effect_5_ADDRESS 0x618Cu    /* 05C18C */
-#define palette_effects_palette_effect_6_ADDRESS 0x61F1u    /* 05C1F1 */
-#define palette_effects_palette_effect_7_ADDRESS 0x621Au    /* 05C21A */
-#define palette_effects_palette_effect_8_ADDRESS 0x6233u    /* 05C233 */
-#define palette_effects_palette_effect_9_ADDRESS 0x6248u    /* 05C248 */
-#define palette_effects_palette_effect_10_ADDRESS 0x625Du    /* 05C25D */
-#define palette_effects_palette_effect_11_ADDRESS 0x6272u    /* 05C272 */
-#define palette_effects_palette_effect_12_ADDRESS 0x6287u    /* 05C287 */
-#define palette_effects_palette_effect_13_ADDRESS 0x62CCu    /* 05C2CC */
-#define palette_effects_palette_effect_14_ADDRESS 0x62E1u    /* 05C2E1 */
-#define palette_effects_palette_effect_15_ADDRESS 0x636Au    /* 05C36A */
-#define palette_effects_palette_effect_16_ADDRESS 0x63D3u    /* 05C3D3 */
-#define palette_effects_palette_effect_17_ADDRESS 0x64CBu    /* 05C4CB */
-#define palette_effects_palette_effect_18_ADDRESS 0x6563u    /* 05C563 */
-#define palette_effects_palette_effect_19_ADDRESS 0x658Fu    /* 05C58F */
-#define palette_effects_palette_effect_20_ADDRESS 0x65D7u    /* 05C5D7 */
-#define palette_effects_palette_effect_21_ADDRESS 0x661Fu    /* 05C61F */
-#define palette_effects_palette_effect_22_ADDRESS 0x664Bu    /* 05C64B */
-#define palette_effects_palette_effect_23_ADDRESS 0x666Bu    /* 05C66B */
-#define palette_effects_palette_effect_24_ADDRESS 0x6718u    /* 05C718 */
-#define palette_effects_palette_effect_25_ADDRESS 0x677Du    /* 05C77D */
-#define palette_effects_palette_effect_26_ADDRESS 0x6862u    /* 05C862 */
-#define palette_effects_palette_effect_27_ADDRESS 0x68F3u    /* 05C8F3 */
-#define palette_effects_palette_effect_28_ADDRESS 0x6968u    /* 05C968 */
-#define palette_effects_palette_effect_29_ADDRESS 0x697Du    /* 05C97D */
-#define palette_effects_palette_effect_30_ADDRESS 0x6AC9u    /* 05CAC9 */
-#define palette_effects_palette_effect_31_ADDRESS 0x6C15u    /* 05CC15 */
-#define palette_effects_palette_effect_32_ADDRESS 0x6D61u    /* 05CD61 */
-#define palette_effects_palette_effect_33_ADDRESS 0x6EADu    /* 05CEAD */
-#define palette_effects_palette_effect_34_ADDRESS 0x6F5Au    /* 05CF5A */
-#define palette_effects_palette_effect_35_ADDRESS 0x6FBFu    /* 05CFBF */
-#define palette_effects_palette_effect_36_ADDRESS 0x6FD8u    /* 05CFD8 */
-#define palette_effects_palette_effect_37_ADDRESS 0x6FF1u    /* 05CFF1 */
-#define palette_effects_palette_effect_38_ADDRESS 0x700Au    /* 05D00A */
-#define palette_effects_palette_effect_39_ADDRESS 0x7023u    /* 05D023 */
-#define palette_effects_palette_effect_40_ADDRESS 0x706Bu    /* 05D06B */
-#define palette_effects_palette_effect_41_ADDRESS 0x7094u    /* 05D094 */
-#define palette_effects_palette_effect_42_ADDRESS 0x70FDu    /* 05D0FD */
-#define palette_effects_palette_effect_43_ADDRESS 0x7141u    /* 05D141 */
-#define palette_effects_palette_effect_44_ADDRESS 0x719Du    /* 05D19D */
-#define palette_effects_palette_effect_45_ADDRESS 0x71B9u    /* 05D1B9 */
-#define palette_effects_palette_effect_46_ADDRESS 0x723Du    /* 05D23D */
-#define palette_effects_palette_effect_47_ADDRESS 0x72A9u    /* 05D2A9 */
-#define palette_effects_palette_effect_48_ADDRESS 0x72C9u    /* 05D2C9 */
-#define palette_effects_palette_effect_49_ADDRESS 0x7365u    /* 05D365 */
-#define palette_effects_palette_effect_50_ADDRESS 0x7401u    /* 05D401 */
-#define palette_effects_palette_effect_51_ADDRESS 0x7421u    /* 05D421 */
-#define palette_effects_palette_effect_52_ADDRESS 0x748Du    /* 05D48D */
-#define palette_effects_palette_effect_53_ADDRESS 0x74C9u    /* 05D4C9 */
-#define palette_effects_palette_effect_54_ADDRESS 0x74D9u    /* 05D4D9 */
-#define palette_effects_palette_effect_55_ADDRESS 0x750Du    /* 05D50D */
-#define palette_effects_palette_effect_56_ADDRESS 0x75C1u    /* 05D5C1 */
-#define palette_effects_palette_effect_57_ADDRESS 0x75E5u    /* 05D5E5 */
-#define palette_effects_palette_effect_58_ADDRESS 0x7661u    /* 05D661 */
-#define palette_effects_palette_effect_59_ADDRESS 0x79EDu    /* 05D9ED */
-#define palette_effects_palette_effect_60_ADDRESS 0x7ABDu    /* 05DABD */
-#define palette_effects_palette_effect_61_ADDRESS 0x7AD5u    /* 05DAD5 */
-#define palette_effects_palette_effect_62_ADDRESS 0x7AF5u    /* 05DAF5 */
-#define palette_effects_palette_effect_63_ADDRESS 0x7B15u    /* 05DB15 */
-#define palette_effects_palette_effect_64_ADDRESS 0x7B4Du    /* 05DB4D */
-#define palette_effects_palette_effect_65_ADDRESS 0x7BF2u    /* 05DBF2 */
-#define palette_effects_palette_effect_66_ADDRESS 0x7C73u    /* 05DC73 */
-#define palette_effects_palette_effect_67_ADDRESS 0x7CF4u    /* 05DCF4 */
-#define palette_effects_palette_effect_68_ADDRESS 0x7D10u    /* 05DD10 */
-#define palette_effects_palette_effect_69_ADDRESS 0x7D40u    /* 05DD40 */
-#define palette_effects_palette_effect_70_ADDRESS 0x7D90u    /* 05DD90 */
-#define palette_effects_palette_effect_71_ADDRESS 0x7DE0u    /* 05DDE0 */
-#define palette_effects_palette_effect_72_ADDRESS 0x7E00u    /* 05DE00 */
-#define palette_effects_palette_effect_73_ADDRESS 0x7E40u    /* 05DE40 */
+#define palette_effects_palette_effect_ADDRESS_4p 0x6092u    /* 05C092 */
+#define palette_effects_palette_effect_ADDRESS_2p 0x60AAu    /* 05C0AA */
+#define palette_effects_palette_effect_ADDRESS VERSIONED(palette_effects_palette_effect_ADDRESS_4p, palette_effects_palette_effect_ADDRESS_2p)
+#define palette_effects_palette_effect_2_ADDRESS_4p 0x60D7u    /* 05C0D7 */
+#define palette_effects_palette_effect_2_ADDRESS_2p 0x60EFu    /* 05C0EF */
+#define palette_effects_palette_effect_2_ADDRESS VERSIONED(palette_effects_palette_effect_2_ADDRESS_4p, palette_effects_palette_effect_2_ADDRESS_2p)
+#define palette_effects_palette_effect_3_ADDRESS_4p 0x611Bu    /* 05C11B */
+#define palette_effects_palette_effect_3_ADDRESS_2p 0x6133u    /* 05C133 */
+#define palette_effects_palette_effect_3_ADDRESS VERSIONED(palette_effects_palette_effect_3_ADDRESS_4p, palette_effects_palette_effect_3_ADDRESS_2p)
+#define palette_effects_palette_effect_4_ADDRESS_4p 0x6174u    /* 05C174 */
+#define palette_effects_palette_effect_4_ADDRESS_2p 0x618Cu    /* 05C18C */
+#define palette_effects_palette_effect_4_ADDRESS VERSIONED(palette_effects_palette_effect_4_ADDRESS_4p, palette_effects_palette_effect_4_ADDRESS_2p)
+#define palette_effects_palette_effect_5_ADDRESS_4p 0x618Cu    /* 05C18C */
+#define palette_effects_palette_effect_5_ADDRESS_2p 0x61A4u    /* 05C1A4 */
+#define palette_effects_palette_effect_5_ADDRESS VERSIONED(palette_effects_palette_effect_5_ADDRESS_4p, palette_effects_palette_effect_5_ADDRESS_2p)
+#define palette_effects_palette_effect_6_ADDRESS_4p 0x61F1u    /* 05C1F1 */
+#define palette_effects_palette_effect_6_ADDRESS_2p 0x6209u    /* 05C209 */
+#define palette_effects_palette_effect_6_ADDRESS VERSIONED(palette_effects_palette_effect_6_ADDRESS_4p, palette_effects_palette_effect_6_ADDRESS_2p)
+#define palette_effects_palette_effect_7_ADDRESS_4p 0x621Au    /* 05C21A */
+#define palette_effects_palette_effect_7_ADDRESS_2p 0x6232u    /* 05C232 */
+#define palette_effects_palette_effect_7_ADDRESS VERSIONED(palette_effects_palette_effect_7_ADDRESS_4p, palette_effects_palette_effect_7_ADDRESS_2p)
+#define palette_effects_palette_effect_8_ADDRESS_4p 0x6233u    /* 05C233 */
+#define palette_effects_palette_effect_8_ADDRESS_2p 0x624Bu    /* 05C24B */
+#define palette_effects_palette_effect_8_ADDRESS VERSIONED(palette_effects_palette_effect_8_ADDRESS_4p, palette_effects_palette_effect_8_ADDRESS_2p)
+#define palette_effects_palette_effect_9_ADDRESS_4p 0x6248u    /* 05C248 */
+#define palette_effects_palette_effect_9_ADDRESS_2p 0x6260u    /* 05C260 */
+#define palette_effects_palette_effect_9_ADDRESS VERSIONED(palette_effects_palette_effect_9_ADDRESS_4p, palette_effects_palette_effect_9_ADDRESS_2p)
+#define palette_effects_palette_effect_10_ADDRESS_4p 0x625Du    /* 05C25D */
+#define palette_effects_palette_effect_10_ADDRESS_2p 0x6275u    /* 05C275 */
+#define palette_effects_palette_effect_10_ADDRESS VERSIONED(palette_effects_palette_effect_10_ADDRESS_4p, palette_effects_palette_effect_10_ADDRESS_2p)
+#define palette_effects_palette_effect_11_ADDRESS_4p 0x6272u    /* 05C272 */
+#define palette_effects_palette_effect_11_ADDRESS_2p 0x628Au    /* 05C28A */
+#define palette_effects_palette_effect_11_ADDRESS VERSIONED(palette_effects_palette_effect_11_ADDRESS_4p, palette_effects_palette_effect_11_ADDRESS_2p)
+#define palette_effects_palette_effect_12_ADDRESS_4p 0x6287u    /* 05C287 */
+#define palette_effects_palette_effect_12_ADDRESS_2p 0x629Fu    /* 05C29F */
+#define palette_effects_palette_effect_12_ADDRESS VERSIONED(palette_effects_palette_effect_12_ADDRESS_4p, palette_effects_palette_effect_12_ADDRESS_2p)
+#define palette_effects_palette_effect_13_ADDRESS_4p 0x62CCu    /* 05C2CC */
+#define palette_effects_palette_effect_13_ADDRESS_2p 0x62E4u    /* 05C2E4 */
+#define palette_effects_palette_effect_13_ADDRESS VERSIONED(palette_effects_palette_effect_13_ADDRESS_4p, palette_effects_palette_effect_13_ADDRESS_2p)
+#define palette_effects_palette_effect_14_ADDRESS_4p 0x62E1u    /* 05C2E1 */
+#define palette_effects_palette_effect_14_ADDRESS_2p 0x62F9u    /* 05C2F9 */
+#define palette_effects_palette_effect_14_ADDRESS VERSIONED(palette_effects_palette_effect_14_ADDRESS_4p, palette_effects_palette_effect_14_ADDRESS_2p)
+#define palette_effects_palette_effect_15_ADDRESS_4p 0x636Au    /* 05C36A */
+#define palette_effects_palette_effect_15_ADDRESS_2p 0x6382u    /* 05C382 */
+#define palette_effects_palette_effect_15_ADDRESS VERSIONED(palette_effects_palette_effect_15_ADDRESS_4p, palette_effects_palette_effect_15_ADDRESS_2p)
+#define palette_effects_palette_effect_16_ADDRESS_4p 0x63D3u    /* 05C3D3 */
+#define palette_effects_palette_effect_16_ADDRESS_2p 0x63EBu    /* 05C3EB */
+#define palette_effects_palette_effect_16_ADDRESS VERSIONED(palette_effects_palette_effect_16_ADDRESS_4p, palette_effects_palette_effect_16_ADDRESS_2p)
+#define palette_effects_palette_effect_17_ADDRESS_4p 0x64CBu    /* 05C4CB */
+#define palette_effects_palette_effect_17_ADDRESS_2p 0x64E3u    /* 05C4E3 */
+#define palette_effects_palette_effect_17_ADDRESS VERSIONED(palette_effects_palette_effect_17_ADDRESS_4p, palette_effects_palette_effect_17_ADDRESS_2p)
+#define palette_effects_palette_effect_18_ADDRESS_4p 0x6563u    /* 05C563 */
+#define palette_effects_palette_effect_18_ADDRESS_2p 0x657Bu    /* 05C57B */
+#define palette_effects_palette_effect_18_ADDRESS VERSIONED(palette_effects_palette_effect_18_ADDRESS_4p, palette_effects_palette_effect_18_ADDRESS_2p)
+#define palette_effects_palette_effect_19_ADDRESS_4p 0x658Fu    /* 05C58F */
+#define palette_effects_palette_effect_19_ADDRESS_2p 0x65A7u    /* 05C5A7 */
+#define palette_effects_palette_effect_19_ADDRESS VERSIONED(palette_effects_palette_effect_19_ADDRESS_4p, palette_effects_palette_effect_19_ADDRESS_2p)
+#define palette_effects_palette_effect_20_ADDRESS_4p 0x65D7u    /* 05C5D7 */
+#define palette_effects_palette_effect_20_ADDRESS_2p 0x65EFu    /* 05C5EF */
+#define palette_effects_palette_effect_20_ADDRESS VERSIONED(palette_effects_palette_effect_20_ADDRESS_4p, palette_effects_palette_effect_20_ADDRESS_2p)
+#define palette_effects_palette_effect_21_ADDRESS_4p 0x661Fu    /* 05C61F */
+#define palette_effects_palette_effect_21_ADDRESS_2p 0x6637u    /* 05C637 */
+#define palette_effects_palette_effect_21_ADDRESS VERSIONED(palette_effects_palette_effect_21_ADDRESS_4p, palette_effects_palette_effect_21_ADDRESS_2p)
+#define palette_effects_palette_effect_22_ADDRESS_4p 0x664Bu    /* 05C64B */
+#define palette_effects_palette_effect_22_ADDRESS_2p 0x6663u    /* 05C663 */
+#define palette_effects_palette_effect_22_ADDRESS VERSIONED(palette_effects_palette_effect_22_ADDRESS_4p, palette_effects_palette_effect_22_ADDRESS_2p)
+#define palette_effects_palette_effect_23_ADDRESS_4p 0x666Bu    /* 05C66B */
+#define palette_effects_palette_effect_23_ADDRESS_2p 0x6683u    /* 05C683 */
+#define palette_effects_palette_effect_23_ADDRESS VERSIONED(palette_effects_palette_effect_23_ADDRESS_4p, palette_effects_palette_effect_23_ADDRESS_2p)
+#define palette_effects_palette_effect_24_ADDRESS_4p 0x6718u    /* 05C718 */
+#define palette_effects_palette_effect_24_ADDRESS_2p 0x6730u    /* 05C730 */
+#define palette_effects_palette_effect_24_ADDRESS VERSIONED(palette_effects_palette_effect_24_ADDRESS_4p, palette_effects_palette_effect_24_ADDRESS_2p)
+#define palette_effects_palette_effect_25_ADDRESS_4p 0x677Du    /* 05C77D */
+#define palette_effects_palette_effect_25_ADDRESS_2p 0x6795u    /* 05C795 */
+#define palette_effects_palette_effect_25_ADDRESS VERSIONED(palette_effects_palette_effect_25_ADDRESS_4p, palette_effects_palette_effect_25_ADDRESS_2p)
+#define palette_effects_palette_effect_26_ADDRESS_4p 0x6862u    /* 05C862 */
+#define palette_effects_palette_effect_26_ADDRESS_2p 0x687Au    /* 05C87A */
+#define palette_effects_palette_effect_26_ADDRESS VERSIONED(palette_effects_palette_effect_26_ADDRESS_4p, palette_effects_palette_effect_26_ADDRESS_2p)
+#define palette_effects_palette_effect_27_ADDRESS_4p 0x68F3u    /* 05C8F3 */
+#define palette_effects_palette_effect_27_ADDRESS_2p 0x690Bu    /* 05C90B */
+#define palette_effects_palette_effect_27_ADDRESS VERSIONED(palette_effects_palette_effect_27_ADDRESS_4p, palette_effects_palette_effect_27_ADDRESS_2p)
+#define palette_effects_palette_effect_28_ADDRESS_4p 0x6968u    /* 05C968 */
+#define palette_effects_palette_effect_28_ADDRESS_2p 0x6980u    /* 05C980 */
+#define palette_effects_palette_effect_28_ADDRESS VERSIONED(palette_effects_palette_effect_28_ADDRESS_4p, palette_effects_palette_effect_28_ADDRESS_2p)
+#define palette_effects_palette_effect_29_ADDRESS_4p 0x697Du    /* 05C97D */
+#define palette_effects_palette_effect_29_ADDRESS_2p 0x6995u    /* 05C995 */
+#define palette_effects_palette_effect_29_ADDRESS VERSIONED(palette_effects_palette_effect_29_ADDRESS_4p, palette_effects_palette_effect_29_ADDRESS_2p)
+#define palette_effects_palette_effect_30_ADDRESS_4p 0x6AC9u    /* 05CAC9 */
+#define palette_effects_palette_effect_30_ADDRESS_2p 0x6AE1u    /* 05CAE1 */
+#define palette_effects_palette_effect_30_ADDRESS VERSIONED(palette_effects_palette_effect_30_ADDRESS_4p, palette_effects_palette_effect_30_ADDRESS_2p)
+#define palette_effects_palette_effect_31_ADDRESS_4p 0x6C15u    /* 05CC15 */
+#define palette_effects_palette_effect_31_ADDRESS_2p 0x6C2Du    /* 05CC2D */
+#define palette_effects_palette_effect_31_ADDRESS VERSIONED(palette_effects_palette_effect_31_ADDRESS_4p, palette_effects_palette_effect_31_ADDRESS_2p)
+#define palette_effects_palette_effect_32_ADDRESS_4p 0x6D61u    /* 05CD61 */
+#define palette_effects_palette_effect_32_ADDRESS_2p 0x6D79u    /* 05CD79 */
+#define palette_effects_palette_effect_32_ADDRESS VERSIONED(palette_effects_palette_effect_32_ADDRESS_4p, palette_effects_palette_effect_32_ADDRESS_2p)
+#define palette_effects_palette_effect_33_ADDRESS_4p 0x6EADu    /* 05CEAD */
+#define palette_effects_palette_effect_33_ADDRESS_2p 0x6EC5u    /* 05CEC5 */
+#define palette_effects_palette_effect_33_ADDRESS VERSIONED(palette_effects_palette_effect_33_ADDRESS_4p, palette_effects_palette_effect_33_ADDRESS_2p)
+#define palette_effects_palette_effect_34_ADDRESS_4p 0x6F5Au    /* 05CF5A */
+#define palette_effects_palette_effect_34_ADDRESS_2p 0x6F72u    /* 05CF72 */
+#define palette_effects_palette_effect_34_ADDRESS VERSIONED(palette_effects_palette_effect_34_ADDRESS_4p, palette_effects_palette_effect_34_ADDRESS_2p)
+#define palette_effects_palette_effect_35_ADDRESS_4p 0x6FBFu    /* 05CFBF */
+#define palette_effects_palette_effect_35_ADDRESS_2p 0x6FD7u    /* 05CFD7 */
+#define palette_effects_palette_effect_35_ADDRESS VERSIONED(palette_effects_palette_effect_35_ADDRESS_4p, palette_effects_palette_effect_35_ADDRESS_2p)
+#define palette_effects_palette_effect_36_ADDRESS_4p 0x6FD8u    /* 05CFD8 */
+#define palette_effects_palette_effect_36_ADDRESS_2p 0x6FF0u    /* 05CFF0 */
+#define palette_effects_palette_effect_36_ADDRESS VERSIONED(palette_effects_palette_effect_36_ADDRESS_4p, palette_effects_palette_effect_36_ADDRESS_2p)
+#define palette_effects_palette_effect_37_ADDRESS_4p 0x6FF1u    /* 05CFF1 */
+#define palette_effects_palette_effect_37_ADDRESS_2p 0x7009u    /* 05D009 */
+#define palette_effects_palette_effect_37_ADDRESS VERSIONED(palette_effects_palette_effect_37_ADDRESS_4p, palette_effects_palette_effect_37_ADDRESS_2p)
+#define palette_effects_palette_effect_38_ADDRESS_4p 0x700Au    /* 05D00A */
+#define palette_effects_palette_effect_38_ADDRESS_2p 0x7022u    /* 05D022 */
+#define palette_effects_palette_effect_38_ADDRESS VERSIONED(palette_effects_palette_effect_38_ADDRESS_4p, palette_effects_palette_effect_38_ADDRESS_2p)
+#define palette_effects_palette_effect_39_ADDRESS_4p 0x7023u    /* 05D023 */
+#define palette_effects_palette_effect_39_ADDRESS_2p 0x703Bu    /* 05D03B */
+#define palette_effects_palette_effect_39_ADDRESS VERSIONED(palette_effects_palette_effect_39_ADDRESS_4p, palette_effects_palette_effect_39_ADDRESS_2p)
+#define palette_effects_palette_effect_40_ADDRESS_4p 0x706Bu    /* 05D06B */
+#define palette_effects_palette_effect_40_ADDRESS_2p 0x7083u    /* 05D083 */
+#define palette_effects_palette_effect_40_ADDRESS VERSIONED(palette_effects_palette_effect_40_ADDRESS_4p, palette_effects_palette_effect_40_ADDRESS_2p)
+#define palette_effects_palette_effect_41_ADDRESS_4p 0x7094u    /* 05D094 */
+#define palette_effects_palette_effect_41_ADDRESS_2p 0x70ACu    /* 05D0AC */
+#define palette_effects_palette_effect_41_ADDRESS VERSIONED(palette_effects_palette_effect_41_ADDRESS_4p, palette_effects_palette_effect_41_ADDRESS_2p)
+#define palette_effects_palette_effect_42_ADDRESS_4p 0x70FDu    /* 05D0FD */
+#define palette_effects_palette_effect_42_ADDRESS_2p 0x7115u    /* 05D115 */
+#define palette_effects_palette_effect_42_ADDRESS VERSIONED(palette_effects_palette_effect_42_ADDRESS_4p, palette_effects_palette_effect_42_ADDRESS_2p)
+#define palette_effects_palette_effect_43_ADDRESS_4p 0x7141u    /* 05D141 */
+#define palette_effects_palette_effect_43_ADDRESS_2p 0x7159u    /* 05D159 */
+#define palette_effects_palette_effect_43_ADDRESS VERSIONED(palette_effects_palette_effect_43_ADDRESS_4p, palette_effects_palette_effect_43_ADDRESS_2p)
+#define palette_effects_palette_effect_44_ADDRESS_4p 0x719Du    /* 05D19D */
+#define palette_effects_palette_effect_44_ADDRESS_2p 0x71B5u    /* 05D1B5 */
+#define palette_effects_palette_effect_44_ADDRESS VERSIONED(palette_effects_palette_effect_44_ADDRESS_4p, palette_effects_palette_effect_44_ADDRESS_2p)
+#define palette_effects_palette_effect_45_ADDRESS_4p 0x71B9u    /* 05D1B9 */
+#define palette_effects_palette_effect_45_ADDRESS_2p 0x71D1u    /* 05D1D1 */
+#define palette_effects_palette_effect_45_ADDRESS VERSIONED(palette_effects_palette_effect_45_ADDRESS_4p, palette_effects_palette_effect_45_ADDRESS_2p)
+#define palette_effects_palette_effect_46_ADDRESS_4p 0x723Du    /* 05D23D */
+#define palette_effects_palette_effect_46_ADDRESS_2p 0x7255u    /* 05D255 */
+#define palette_effects_palette_effect_46_ADDRESS VERSIONED(palette_effects_palette_effect_46_ADDRESS_4p, palette_effects_palette_effect_46_ADDRESS_2p)
+#define palette_effects_palette_effect_47_ADDRESS_4p 0x72A9u    /* 05D2A9 */
+#define palette_effects_palette_effect_47_ADDRESS_2p 0x72C1u    /* 05D2C1 */
+#define palette_effects_palette_effect_47_ADDRESS VERSIONED(palette_effects_palette_effect_47_ADDRESS_4p, palette_effects_palette_effect_47_ADDRESS_2p)
+#define palette_effects_palette_effect_48_ADDRESS_4p 0x72C9u    /* 05D2C9 */
+#define palette_effects_palette_effect_48_ADDRESS_2p 0x72E1u    /* 05D2E1 */
+#define palette_effects_palette_effect_48_ADDRESS VERSIONED(palette_effects_palette_effect_48_ADDRESS_4p, palette_effects_palette_effect_48_ADDRESS_2p)
+#define palette_effects_palette_effect_49_ADDRESS_4p 0x7365u    /* 05D365 */
+#define palette_effects_palette_effect_49_ADDRESS_2p 0x737Du    /* 05D37D */
+#define palette_effects_palette_effect_49_ADDRESS VERSIONED(palette_effects_palette_effect_49_ADDRESS_4p, palette_effects_palette_effect_49_ADDRESS_2p)
+#define palette_effects_palette_effect_50_ADDRESS_4p 0x7401u    /* 05D401 */
+#define palette_effects_palette_effect_50_ADDRESS_2p 0x7419u    /* 05D419 */
+#define palette_effects_palette_effect_50_ADDRESS VERSIONED(palette_effects_palette_effect_50_ADDRESS_4p, palette_effects_palette_effect_50_ADDRESS_2p)
+#define palette_effects_palette_effect_51_ADDRESS_4p 0x7421u    /* 05D421 */
+#define palette_effects_palette_effect_51_ADDRESS_2p 0x7439u    /* 05D439 */
+#define palette_effects_palette_effect_51_ADDRESS VERSIONED(palette_effects_palette_effect_51_ADDRESS_4p, palette_effects_palette_effect_51_ADDRESS_2p)
+#define palette_effects_palette_effect_52_ADDRESS_4p 0x748Du    /* 05D48D */
+#define palette_effects_palette_effect_52_ADDRESS_2p 0x74A5u    /* 05D4A5 */
+#define palette_effects_palette_effect_52_ADDRESS VERSIONED(palette_effects_palette_effect_52_ADDRESS_4p, palette_effects_palette_effect_52_ADDRESS_2p)
+#define palette_effects_palette_effect_53_ADDRESS_4p 0x74C9u    /* 05D4C9 */
+#define palette_effects_palette_effect_53_ADDRESS_2p 0x74E1u    /* 05D4E1 */
+#define palette_effects_palette_effect_53_ADDRESS VERSIONED(palette_effects_palette_effect_53_ADDRESS_4p, palette_effects_palette_effect_53_ADDRESS_2p)
+#define palette_effects_palette_effect_54_ADDRESS_4p 0x74D9u    /* 05D4D9 */
+#define palette_effects_palette_effect_54_ADDRESS_2p 0x74F1u    /* 05D4F1 */
+#define palette_effects_palette_effect_54_ADDRESS VERSIONED(palette_effects_palette_effect_54_ADDRESS_4p, palette_effects_palette_effect_54_ADDRESS_2p)
+#define palette_effects_palette_effect_55_ADDRESS_4p 0x750Du    /* 05D50D */
+#define palette_effects_palette_effect_55_ADDRESS_2p 0x7525u    /* 05D525 */
+#define palette_effects_palette_effect_55_ADDRESS VERSIONED(palette_effects_palette_effect_55_ADDRESS_4p, palette_effects_palette_effect_55_ADDRESS_2p)
+#define palette_effects_palette_effect_56_ADDRESS_4p 0x75C1u    /* 05D5C1 */
+#define palette_effects_palette_effect_56_ADDRESS_2p 0x75D9u    /* 05D5D9 */
+#define palette_effects_palette_effect_56_ADDRESS VERSIONED(palette_effects_palette_effect_56_ADDRESS_4p, palette_effects_palette_effect_56_ADDRESS_2p)
+#define palette_effects_palette_effect_57_ADDRESS_4p 0x75E5u    /* 05D5E5 */
+#define palette_effects_palette_effect_57_ADDRESS_2p 0x75FDu    /* 05D5FD */
+#define palette_effects_palette_effect_57_ADDRESS VERSIONED(palette_effects_palette_effect_57_ADDRESS_4p, palette_effects_palette_effect_57_ADDRESS_2p)
+#define palette_effects_palette_effect_58_ADDRESS_4p 0x7661u    /* 05D661 */
+#define palette_effects_palette_effect_58_ADDRESS_2p 0x7679u    /* 05D679 */
+#define palette_effects_palette_effect_58_ADDRESS VERSIONED(palette_effects_palette_effect_58_ADDRESS_4p, palette_effects_palette_effect_58_ADDRESS_2p)
+#define palette_effects_palette_effect_59_ADDRESS_4p 0x79EDu    /* 05D9ED */
+#define palette_effects_palette_effect_59_ADDRESS_2p 0x7A05u    /* 05DA05 */
+#define palette_effects_palette_effect_59_ADDRESS VERSIONED(palette_effects_palette_effect_59_ADDRESS_4p, palette_effects_palette_effect_59_ADDRESS_2p)
+#define palette_effects_palette_effect_60_ADDRESS_4p 0x7ABDu    /* 05DABD */
+#define palette_effects_palette_effect_60_ADDRESS_2p 0x7AD5u    /* 05DAD5 */
+#define palette_effects_palette_effect_60_ADDRESS VERSIONED(palette_effects_palette_effect_60_ADDRESS_4p, palette_effects_palette_effect_60_ADDRESS_2p)
+#define palette_effects_palette_effect_61_ADDRESS_4p 0x7AD5u    /* 05DAD5 */
+#define palette_effects_palette_effect_61_ADDRESS_2p 0x7AEDu    /* 05DAED */
+#define palette_effects_palette_effect_61_ADDRESS VERSIONED(palette_effects_palette_effect_61_ADDRESS_4p, palette_effects_palette_effect_61_ADDRESS_2p)
+#define palette_effects_palette_effect_62_ADDRESS_4p 0x7AF5u    /* 05DAF5 */
+#define palette_effects_palette_effect_62_ADDRESS_2p 0x7B0Du    /* 05DB0D */
+#define palette_effects_palette_effect_62_ADDRESS VERSIONED(palette_effects_palette_effect_62_ADDRESS_4p, palette_effects_palette_effect_62_ADDRESS_2p)
+#define palette_effects_palette_effect_63_ADDRESS_4p 0x7B15u    /* 05DB15 */
+#define palette_effects_palette_effect_63_ADDRESS_2p 0x7B2Du    /* 05DB2D */
+#define palette_effects_palette_effect_63_ADDRESS VERSIONED(palette_effects_palette_effect_63_ADDRESS_4p, palette_effects_palette_effect_63_ADDRESS_2p)
+#define palette_effects_palette_effect_64_ADDRESS_4p 0x7B4Du    /* 05DB4D */
+#define palette_effects_palette_effect_64_ADDRESS_2p 0x7B65u    /* 05DB65 */
+#define palette_effects_palette_effect_64_ADDRESS VERSIONED(palette_effects_palette_effect_64_ADDRESS_4p, palette_effects_palette_effect_64_ADDRESS_2p)
+#define palette_effects_palette_effect_65_ADDRESS_4p 0x7BF2u    /* 05DBF2 */
+#define palette_effects_palette_effect_65_ADDRESS_2p 0x7C0Au    /* 05DC0A */
+#define palette_effects_palette_effect_65_ADDRESS VERSIONED(palette_effects_palette_effect_65_ADDRESS_4p, palette_effects_palette_effect_65_ADDRESS_2p)
+#define palette_effects_palette_effect_66_ADDRESS_4p 0x7C73u    /* 05DC73 */
+#define palette_effects_palette_effect_66_ADDRESS_2p 0x7C8Bu    /* 05DC8B */
+#define palette_effects_palette_effect_66_ADDRESS VERSIONED(palette_effects_palette_effect_66_ADDRESS_4p, palette_effects_palette_effect_66_ADDRESS_2p)
+#define palette_effects_palette_effect_67_ADDRESS_4p 0x7CF4u    /* 05DCF4 */
+#define palette_effects_palette_effect_67_ADDRESS_2p 0x7D0Cu    /* 05DD0C */
+#define palette_effects_palette_effect_67_ADDRESS VERSIONED(palette_effects_palette_effect_67_ADDRESS_4p, palette_effects_palette_effect_67_ADDRESS_2p)
+#define palette_effects_palette_effect_68_ADDRESS_4p 0x7D10u    /* 05DD10 */
+#define palette_effects_palette_effect_68_ADDRESS_2p 0x7D28u    /* 05DD28 */
+#define palette_effects_palette_effect_68_ADDRESS VERSIONED(palette_effects_palette_effect_68_ADDRESS_4p, palette_effects_palette_effect_68_ADDRESS_2p)
+#define palette_effects_palette_effect_69_ADDRESS_4p 0x7D40u    /* 05DD40 */
+#define palette_effects_palette_effect_69_ADDRESS_2p 0x7D58u    /* 05DD58 */
+#define palette_effects_palette_effect_69_ADDRESS VERSIONED(palette_effects_palette_effect_69_ADDRESS_4p, palette_effects_palette_effect_69_ADDRESS_2p)
+#define palette_effects_palette_effect_70_ADDRESS_4p 0x7D90u    /* 05DD90 */
+#define palette_effects_palette_effect_70_ADDRESS_2p 0x7DA8u    /* 05DDA8 */
+#define palette_effects_palette_effect_70_ADDRESS VERSIONED(palette_effects_palette_effect_70_ADDRESS_4p, palette_effects_palette_effect_70_ADDRESS_2p)
+#define palette_effects_palette_effect_71_ADDRESS_4p 0x7DE0u    /* 05DDE0 */
+#define palette_effects_palette_effect_71_ADDRESS_2p 0x7DF8u    /* 05DDF8 */
+#define palette_effects_palette_effect_71_ADDRESS VERSIONED(palette_effects_palette_effect_71_ADDRESS_4p, palette_effects_palette_effect_71_ADDRESS_2p)
+#define palette_effects_palette_effect_72_ADDRESS_4p 0x7E00u    /* 05DE00 */
+#define palette_effects_palette_effect_72_ADDRESS_2p 0x7E18u    /* 05DE18 */
+#define palette_effects_palette_effect_72_ADDRESS VERSIONED(palette_effects_palette_effect_72_ADDRESS_4p, palette_effects_palette_effect_72_ADDRESS_2p)
+#define palette_effects_palette_effect_73_ADDRESS_4p 0x7E40u    /* 05DE40 */
+#define palette_effects_palette_effect_73_ADDRESS_2p 0x7E58u    /* 05DE58 */
+#define palette_effects_palette_effect_73_ADDRESS VERSIONED(palette_effects_palette_effect_73_ADDRESS_4p, palette_effects_palette_effect_73_ADDRESS_2p)
 #define palette_effects_palette_effect_73_fill_ADDRESS 0x7E6Du    /* 05DE6D */
 #define test_menu_page_steps_ADDRESS 0x6047u    /* 05E047 */
-#define test_rom_check_page_steps_ADDRESS 0x60A1u    /* 05E0A1 */
-#define test_screen_check_page_steps_ADDRESS 0x60C9u    /* 05E0C9 */
-#define test_color_check_page_steps_ADDRESS 0x60F2u    /* 05E0F2 */
-#define test_io_check_page_steps_ADDRESS 0x617Du    /* 05E17D */
-#define test_music_page_steps_ADDRESS 0x621Bu    /* 05E21B */
-#define test_sound_page_steps_ADDRESS 0x6277u    /* 05E277 */
-#define test_options_page_steps_ADDRESS 0x62C9u    /* 05E2C9 */
-#define test_choose_setting_steps_ADDRESS 0x642Bu    /* 05E42B */
-#define test_factory_setting_page_steps_ADDRESS 0x646Du    /* 05E46D */
-#define test_print_table_ADDRESS 0x6691u    /* 05E691 */
+#define test_rom_check_page_steps_ADDRESS_4p 0x60A1u    /* 05E0A1 */
+#define test_rom_check_page_steps_ADDRESS_2p 0x60A0u    /* 05E0A0 */
+#define test_rom_check_page_steps_ADDRESS VERSIONED(test_rom_check_page_steps_ADDRESS_4p, test_rom_check_page_steps_ADDRESS_2p)
+#define test_screen_check_page_steps_ADDRESS_4p 0x60C9u    /* 05E0C9 */
+#define test_screen_check_page_steps_ADDRESS_2p 0x60C8u    /* 05E0C8 */
+#define test_screen_check_page_steps_ADDRESS VERSIONED(test_screen_check_page_steps_ADDRESS_4p, test_screen_check_page_steps_ADDRESS_2p)
+#define test_color_check_page_steps_ADDRESS_4p 0x60F2u    /* 05E0F2 */
+#define test_color_check_page_steps_ADDRESS_2p 0x60F1u    /* 05E0F1 */
+#define test_color_check_page_steps_ADDRESS VERSIONED(test_color_check_page_steps_ADDRESS_4p, test_color_check_page_steps_ADDRESS_2p)
+#define test_io_check_page_steps_ADDRESS_4p 0x617Du    /* 05E17D */
+#define test_io_check_page_steps_ADDRESS_2p 0x617Cu    /* 05E17C */
+#define test_io_check_page_steps_ADDRESS VERSIONED(test_io_check_page_steps_ADDRESS_4p, test_io_check_page_steps_ADDRESS_2p)
+#define test_music_page_steps_ADDRESS_4p 0x621Bu    /* 05E21B */
+#define test_music_page_steps_ADDRESS_2p 0x61FDu    /* 05E1FD */
+#define test_music_page_steps_ADDRESS VERSIONED(test_music_page_steps_ADDRESS_4p, test_music_page_steps_ADDRESS_2p)
+#define test_sound_page_steps_ADDRESS_4p 0x6277u    /* 05E277 */
+#define test_sound_page_steps_ADDRESS_2p 0x6259u    /* 05E259 */
+#define test_sound_page_steps_ADDRESS VERSIONED(test_sound_page_steps_ADDRESS_4p, test_sound_page_steps_ADDRESS_2p)
+#define test_options_page_steps_ADDRESS_4p 0x62C9u    /* 05E2C9 */
+#define test_options_page_steps_ADDRESS_2p 0x62ABu    /* 05E2AB */
+#define test_options_page_steps_ADDRESS VERSIONED(test_options_page_steps_ADDRESS_4p, test_options_page_steps_ADDRESS_2p)
+#define test_choose_setting_steps_ADDRESS_4p 0x642Bu    /* 05E42B */
+#define test_choose_setting_steps_ADDRESS_2p 0x644Fu    /* 05E44F */
+#define test_choose_setting_steps_ADDRESS VERSIONED(test_choose_setting_steps_ADDRESS_4p, test_choose_setting_steps_ADDRESS_2p)
+#define test_factory_setting_page_steps_ADDRESS_4p 0x646Du    /* 05E46D */
+#define test_factory_setting_page_steps_ADDRESS_2p 0x6491u    /* 05E491 */
+#define test_factory_setting_page_steps_ADDRESS VERSIONED(test_factory_setting_page_steps_ADDRESS_4p, test_factory_setting_page_steps_ADDRESS_2p)
+#define test_print_table_ADDRESS_4p 0x6691u    /* 05E691 */
+#define test_print_table_ADDRESS_2p 0x66B5u    /* 05E6B5 */
+#define test_print_table_ADDRESS VERSIONED(test_print_table_ADDRESS_4p, test_print_table_ADDRESS_2p)
 #define portrait_wait_animation_fill_ADDRESS 0x6FA8u    /* 05EFA8 */
 #define boot_table_ADDRESS 0x71E0u    /* 05F1E0 */
 #define test_pages_ADDRESS 0x7580u    /* 05F580 */
-#define test_mode_texts_0_ADDRESS 0x75EEu    /* 05F5EE */
-#define test_mode_texts_1_ADDRESS 0x7634u    /* 05F634 */
-#define test_mode_texts_2_ADDRESS 0x7640u    /* 05F640 */
-#define test_mode_texts_3_ADDRESS 0x764Cu    /* 05F64C */
-#define test_mode_texts_22_ADDRESS 0x7658u    /* 05F658 */
-#define test_mode_texts_5_ADDRESS 0x768Cu    /* 05F68C */
-#define test_mode_texts_6_ADDRESS 0x76AEu    /* 05F6AE */
-#define test_mode_texts_7_ADDRESS 0x76D0u    /* 05F6D0 */
-#define test_mode_texts_8_ADDRESS 0x76E8u    /* 05F6E8 */
-#define test_mode_texts_10_ADDRESS 0x771Du    /* 05F71D */
-#define test_mode_texts_11_ADDRESS 0x775Cu    /* 05F75C */
-#define test_mode_texts_12_ADDRESS 0x776Du    /* 05F76D */
-#define test_mode_texts_13_ADDRESS 0x77AAu    /* 05F7AA */
-#define test_mode_texts_14_ADDRESS 0x77CEu    /* 05F7CE */
-#define test_mode_texts_15_ADDRESS 0x77DFu    /* 05F7DF */
-#define test_mode_texts_16_ADDRESS 0x77F7u    /* 05F7F7 */
-#define test_mode_texts_17_ADDRESS 0x780Fu    /* 05F80F */
-#define test_mode_texts_18_ADDRESS 0x7823u    /* 05F823 */
-#define test_mode_texts_19_ADDRESS 0x7845u    /* 05F845 */
-#define test_mode_texts_21_ADDRESS 0x7881u    /* 05F881 */
-#define test_mode_texts_20_ADDRESS 0x78BDu    /* 05F8BD */
-#define test_mode_words_0_ADDRESS 0x7965u    /* 05F965 */
-#define test_mode_words_1_ADDRESS 0x796Bu    /* 05F96B */
-#define test_mode_words_2_ADDRESS 0x7977u    /* 05F977 */
-#define test_mode_words_3_ADDRESS 0x797Fu    /* 05F97F */
-#define test_text_player_ADDRESS 0x7984u    /* 05F984 */
-#define test_mode_words_5_ADDRESS 0x798Cu    /* 05F98C */
-#define test_mode_words_6_ADDRESS 0x79BAu    /* 05F9BA */
-#define test_mode_words_7_ADDRESS 0x79C2u    /* 05F9C2 */
-#define test_mode_words_8_ADDRESS 0x79CDu    /* 05F9CD */
-#define test_mode_words_9_ADDRESS 0x79D7u    /* 05F9D7 */
-#define test_mode_words_10_ADDRESS 0x79DEu    /* 05F9DE */
-#define test_mode_words_12_ADDRESS 0x79E4u    /* 05F9E4 */
-#define test_mode_words_13_ADDRESS 0x79EAu    /* 05F9EA */
-#define test_mode_words_14_ADDRESS 0x79FCu    /* 05F9FC */
-#define test_mode_words_15_ADDRESS 0x7A04u    /* 05FA04 */
-#define test_mode_words_17_ADDRESS 0x7A0Cu    /* 05FA0C */
-#define test_mode_words_18_ADDRESS 0x7A14u    /* 05FA14 */
-#define test_mode_words_19_ADDRESS 0x7A2Bu    /* 05FA2B */
-#define test_mode_words_20_ADDRESS 0x7A42u    /* 05FA42 */
-#define test_mode_words_21_ADDRESS 0x7A4Fu    /* 05FA4F */
-#define test_mode_words_33_ADDRESS 0x7A80u    /* 05FA80 */
-#define test_mode_words_24_ADDRESS 0x7A8Au    /* 05FA8A */
-#define test_mode_words_25_ADDRESS 0x7A8Fu    /* 05FA8F */
-#define test_mode_words_26_ADDRESS 0x7A95u    /* 05FA95 */
-#define test_text_coin_ADDRESS 0x7A9Bu    /* 05FA9B */
-#define test_text_credit_ADDRESS 0x7AA0u    /* 05FAA0 */
-#define test_mode_words_29_ADDRESS 0x7AA8u    /* 05FAA8 */
-#define test_mode_words_30_ADDRESS 0x7AB2u    /* 05FAB2 */
-#define test_mode_words_31_ADDRESS 0x7AB5u    /* 05FAB5 */
-#define test_text_normal_ADDRESS 0x7ABAu    /* 05FABA */
-#define test_mode_words_34_ADDRESS 0x7AC1u    /* 05FAC1 */
-#define test_mode_words_35_ADDRESS 0x7AC8u    /* 05FAC8 */
-#define test_mode_words_36_ADDRESS 0x7ACEu    /* 05FACE */
-#define test_mode_words_37_ADDRESS 0x7AD5u    /* 05FAD5 */
-#define test_text_monaural_ADDRESS 0x7ADEu    /* 05FADE */
-#define test_text_stereo_ADDRESS 0x7AE7u    /* 05FAE7 */
-#define test_text_factory_setting_ADDRESS 0x7AEEu    /* 05FAEE */
-#define test_mode_words_41_ADDRESS 0x7AF2u    /* 05FAF2 */
-#define test_mode_words_42_ADDRESS 0x7AF7u    /* 05FAF7 */
-#define test_mode_words_43_ADDRESS 0x7AFAu    /* 05FAFA */
-#define test_mode_words_44_ADDRESS 0x7B03u    /* 05FB03 */
-#define test_mode_words_45_ADDRESS 0x7B15u    /* 05FB15 */
-#define test_mode_words_46_ADDRESS 0x7B1Du    /* 05FB1D */
-#define test_mode_words_47_ADDRESS 0x7B25u    /* 05FB25 */
-#define test_mode_words_48_ADDRESS 0x7B2Fu    /* 05FB2F */
-#define test_mode_words_49_ADDRESS 0x7B35u    /* 05FB35 */
-#define test_mode_words_50_ADDRESS 0x7B39u    /* 05FB39 */
-#define test_text_upside_down_ADDRESS 0x7B3Du    /* 05FB3D */
-#define test_mode_words_52_ADDRESS 0x7B49u    /* 05FB49 */
-#define test_text_with_ADDRESS 0x7B52u    /* 05FB52 */
-#define test_text_without_ADDRESS 0x7B5Au    /* 05FB5A */
-#define test_text_on_ADDRESS 0x7B65u    /* 05FB65 */
-#define test_text_off_ADDRESS 0x7B68u    /* 05FB68 */
-#define eeprom_unlock_bits_ADDRESS 0x7C7Cu    /* 05FC7C */
-#define eeprom_write_bits_ADDRESS 0x7C9Au    /* 05FC9A */
-#define eeprom_deselect_bits_ADDRESS 0x7CC7u    /* 05FCC7 */
-#define eeprom_lock_bits_ADDRESS 0x7CCCu    /* 05FCCC */
-#define eeprom_ones_bits_ADDRESS 0x7CF7u    /* 05FCF7 */
-#define eeprom_read_bits_ADDRESS 0x7D08u    /* 05FD08 */
-#define eeprom_receive_bits_ADDRESS 0x7D23u    /* 05FD23 */
-#define eeprom_factory_settings_ADDRESS 0x7D36u    /* 05FD36 */
-#define test_rom_check_step_table_ADDRESS 0x7D42u    /* 05FD42 */
-#define game_start_portraits_steps_ADDRESS 0x7D78u    /* 05FD78 */
-#define portrait_run_table_ADDRESS 0x7D7Cu    /* 05FD7C */
-#define portrait_areas_fill_ADDRESS 0x7DE8u    /* 05FDE8 */
+#define test_mode_texts_0_ADDRESS_4p 0x75EEu    /* 05F5EE */
+#define test_mode_texts_0_ADDRESS_2p 0x75F4u    /* 05F5F4 */
+#define test_mode_texts_0_ADDRESS VERSIONED(test_mode_texts_0_ADDRESS_4p, test_mode_texts_0_ADDRESS_2p)
+#define test_mode_texts_1_ADDRESS_4p 0x7634u    /* 05F634 */
+#define test_mode_texts_1_ADDRESS_2p 0x763Au    /* 05F63A */
+#define test_mode_texts_1_ADDRESS VERSIONED(test_mode_texts_1_ADDRESS_4p, test_mode_texts_1_ADDRESS_2p)
+#define test_mode_texts_2_ADDRESS_4p 0x7640u    /* 05F640 */
+#define test_mode_texts_2_ADDRESS_2p 0x7646u    /* 05F646 */
+#define test_mode_texts_2_ADDRESS VERSIONED(test_mode_texts_2_ADDRESS_4p, test_mode_texts_2_ADDRESS_2p)
+#define test_mode_texts_3_ADDRESS_4p 0x764Cu    /* 05F64C */
+#define test_mode_texts_3_ADDRESS_2p 0x7652u    /* 05F652 */
+#define test_mode_texts_3_ADDRESS VERSIONED(test_mode_texts_3_ADDRESS_4p, test_mode_texts_3_ADDRESS_2p)
+#define test_mode_texts_22_ADDRESS_4p 0x7658u    /* 05F658 */
+#define test_mode_texts_22_ADDRESS_2p 0x774Au    /* 05F74A */
+#define test_mode_texts_22_ADDRESS VERSIONED(test_mode_texts_22_ADDRESS_4p, test_mode_texts_22_ADDRESS_2p)
+#define test_mode_texts_5_ADDRESS_4p 0x768Cu    /* 05F68C */
+#define test_mode_texts_5_ADDRESS_2p 0x7681u    /* 05F681 */
+#define test_mode_texts_5_ADDRESS VERSIONED(test_mode_texts_5_ADDRESS_4p, test_mode_texts_5_ADDRESS_2p)
+#define test_mode_texts_6_ADDRESS_4p 0x76AEu    /* 05F6AE */
+#define test_mode_texts_6_ADDRESS_2p 0x76A3u    /* 05F6A3 */
+#define test_mode_texts_6_ADDRESS VERSIONED(test_mode_texts_6_ADDRESS_4p, test_mode_texts_6_ADDRESS_2p)
+#define test_mode_texts_7_ADDRESS_4p 0x76D0u    /* 05F6D0 */
+#define test_mode_texts_7_ADDRESS_2p 0x76C5u    /* 05F6C5 */
+#define test_mode_texts_7_ADDRESS VERSIONED(test_mode_texts_7_ADDRESS_4p, test_mode_texts_7_ADDRESS_2p)
+#define test_mode_texts_8_ADDRESS_4p 0x76E8u    /* 05F6E8 */
+#define test_mode_texts_8_ADDRESS_2p 0x7715u    /* 05F715 */
+#define test_mode_texts_8_ADDRESS VERSIONED(test_mode_texts_8_ADDRESS_4p, test_mode_texts_8_ADDRESS_2p)
+#define test_mode_texts_10_ADDRESS_4p 0x771Du    /* 05F71D */
+#define test_mode_texts_10_ADDRESS_2p 0x7784u    /* 05F784 */
+#define test_mode_texts_10_ADDRESS VERSIONED(test_mode_texts_10_ADDRESS_4p, test_mode_texts_10_ADDRESS_2p)
+#define test_mode_texts_11_ADDRESS_4p 0x775Cu    /* 05F75C */
+#define test_mode_texts_11_ADDRESS_2p 0x77C3u    /* 05F7C3 */
+#define test_mode_texts_11_ADDRESS VERSIONED(test_mode_texts_11_ADDRESS_4p, test_mode_texts_11_ADDRESS_2p)
+#define test_mode_texts_12_ADDRESS_4p 0x776Du    /* 05F76D */
+#define test_mode_texts_12_ADDRESS_2p 0x77D4u    /* 05F7D4 */
+#define test_mode_texts_12_ADDRESS VERSIONED(test_mode_texts_12_ADDRESS_4p, test_mode_texts_12_ADDRESS_2p)
+#define test_mode_texts_13_ADDRESS_4p 0x77AAu    /* 05F7AA */
+#define test_mode_texts_13_ADDRESS_2p 0x7811u    /* 05F811 */
+#define test_mode_texts_13_ADDRESS VERSIONED(test_mode_texts_13_ADDRESS_4p, test_mode_texts_13_ADDRESS_2p)
+#define test_mode_texts_14_ADDRESS_4p 0x77CEu    /* 05F7CE */
+#define test_mode_texts_14_ADDRESS_2p 0x7835u    /* 05F835 */
+#define test_mode_texts_14_ADDRESS VERSIONED(test_mode_texts_14_ADDRESS_4p, test_mode_texts_14_ADDRESS_2p)
+#define test_mode_texts_15_ADDRESS_4p 0x77DFu    /* 05F7DF */
+#define test_mode_texts_15_ADDRESS_2p 0x7846u    /* 05F846 */
+#define test_mode_texts_15_ADDRESS VERSIONED(test_mode_texts_15_ADDRESS_4p, test_mode_texts_15_ADDRESS_2p)
+#define test_mode_texts_16_ADDRESS_4p 0x77F7u    /* 05F7F7 */
+#define test_mode_texts_16_ADDRESS_2p 0x785Eu    /* 05F85E */
+#define test_mode_texts_16_ADDRESS VERSIONED(test_mode_texts_16_ADDRESS_4p, test_mode_texts_16_ADDRESS_2p)
+#define test_mode_texts_17_ADDRESS_4p 0x780Fu    /* 05F80F */
+#define test_mode_texts_17_ADDRESS_2p 0x7876u    /* 05F876 */
+#define test_mode_texts_17_ADDRESS VERSIONED(test_mode_texts_17_ADDRESS_4p, test_mode_texts_17_ADDRESS_2p)
+#define test_mode_texts_18_ADDRESS_4p 0x7823u    /* 05F823 */
+#define test_mode_texts_18_ADDRESS_2p 0x788Au    /* 05F88A */
+#define test_mode_texts_18_ADDRESS VERSIONED(test_mode_texts_18_ADDRESS_4p, test_mode_texts_18_ADDRESS_2p)
+#define test_mode_texts_19_ADDRESS_4p 0x7845u    /* 05F845 */
+#define test_mode_texts_19_ADDRESS_2p 0x78ACu    /* 05F8AC */
+#define test_mode_texts_19_ADDRESS VERSIONED(test_mode_texts_19_ADDRESS_4p, test_mode_texts_19_ADDRESS_2p)
+#define test_mode_texts_21_ADDRESS_4p 0x7881u    /* 05F881 */
+#define test_mode_texts_21_ADDRESS_2p 0x78E8u    /* 05F8E8 */
+#define test_mode_texts_21_ADDRESS VERSIONED(test_mode_texts_21_ADDRESS_4p, test_mode_texts_21_ADDRESS_2p)
+#define test_mode_texts_20_ADDRESS_4p 0x78BDu    /* 05F8BD */
+#define test_mode_texts_20_ADDRESS_2p 0x7924u    /* 05F924 */
+#define test_mode_texts_20_ADDRESS VERSIONED(test_mode_texts_20_ADDRESS_4p, test_mode_texts_20_ADDRESS_2p)
+#define test_mode_words_0_ADDRESS_4p 0x7965u    /* 05F965 */
+#define test_mode_words_0_ADDRESS_2p 0x79CEu    /* 05F9CE */
+#define test_mode_words_0_ADDRESS VERSIONED(test_mode_words_0_ADDRESS_4p, test_mode_words_0_ADDRESS_2p)
+#define test_mode_words_1_ADDRESS_4p 0x796Bu    /* 05F96B */
+#define test_mode_words_1_ADDRESS_2p 0x79D4u    /* 05F9D4 */
+#define test_mode_words_1_ADDRESS VERSIONED(test_mode_words_1_ADDRESS_4p, test_mode_words_1_ADDRESS_2p)
+#define test_mode_words_2_ADDRESS_4p 0x7977u    /* 05F977 */
+#define test_mode_words_2_ADDRESS_2p 0x79E0u    /* 05F9E0 */
+#define test_mode_words_2_ADDRESS VERSIONED(test_mode_words_2_ADDRESS_4p, test_mode_words_2_ADDRESS_2p)
+#define test_mode_words_3_ADDRESS_4p 0x797Fu    /* 05F97F */
+#define test_mode_words_3_ADDRESS_2p 0x79E8u    /* 05F9E8 */
+#define test_mode_words_3_ADDRESS VERSIONED(test_mode_words_3_ADDRESS_4p, test_mode_words_3_ADDRESS_2p)
+#define test_text_player_ADDRESS_4p 0x7984u    /* 05F984 */
+#define test_text_player_ADDRESS_2p 0x79EDu    /* 05F9ED */
+#define test_text_player_ADDRESS VERSIONED(test_text_player_ADDRESS_4p, test_text_player_ADDRESS_2p)
+#define test_mode_words_5_ADDRESS_4p 0x798Cu    /* 05F98C */
+#define test_mode_words_5_ADDRESS_2p 0x79F5u    /* 05F9F5 */
+#define test_mode_words_5_ADDRESS VERSIONED(test_mode_words_5_ADDRESS_4p, test_mode_words_5_ADDRESS_2p)
+#define test_mode_words_6_ADDRESS_4p 0x79BAu    /* 05F9BA */
+#define test_mode_words_6_ADDRESS_2p 0x7A26u    /* 05FA26 */
+#define test_mode_words_6_ADDRESS VERSIONED(test_mode_words_6_ADDRESS_4p, test_mode_words_6_ADDRESS_2p)
+#define test_mode_words_7_ADDRESS_4p 0x79C2u    /* 05F9C2 */
+#define test_mode_words_7_ADDRESS_2p 0x7A2Eu    /* 05FA2E */
+#define test_mode_words_7_ADDRESS VERSIONED(test_mode_words_7_ADDRESS_4p, test_mode_words_7_ADDRESS_2p)
+#define test_mode_words_8_ADDRESS_4p 0x79CDu    /* 05F9CD */
+#define test_mode_words_8_ADDRESS_2p 0x7A39u    /* 05FA39 */
+#define test_mode_words_8_ADDRESS VERSIONED(test_mode_words_8_ADDRESS_4p, test_mode_words_8_ADDRESS_2p)
+#define test_mode_words_9_ADDRESS_4p 0x79D7u    /* 05F9D7 */
+#define test_mode_words_9_ADDRESS_2p 0x7A43u    /* 05FA43 */
+#define test_mode_words_9_ADDRESS VERSIONED(test_mode_words_9_ADDRESS_4p, test_mode_words_9_ADDRESS_2p)
+#define test_mode_words_10_ADDRESS_4p 0x79DEu    /* 05F9DE */
+#define test_mode_words_10_ADDRESS_2p 0x7A4Au    /* 05FA4A */
+#define test_mode_words_10_ADDRESS VERSIONED(test_mode_words_10_ADDRESS_4p, test_mode_words_10_ADDRESS_2p)
+#define test_mode_words_12_ADDRESS_4p 0x79E4u    /* 05F9E4 */
+#define test_mode_words_12_ADDRESS_2p 0x7A50u    /* 05FA50 */
+#define test_mode_words_12_ADDRESS VERSIONED(test_mode_words_12_ADDRESS_4p, test_mode_words_12_ADDRESS_2p)
+#define test_mode_words_13_ADDRESS_4p 0x79EAu    /* 05F9EA */
+#define test_mode_words_13_ADDRESS_2p 0x7A56u    /* 05FA56 */
+#define test_mode_words_13_ADDRESS VERSIONED(test_mode_words_13_ADDRESS_4p, test_mode_words_13_ADDRESS_2p)
+#define test_mode_words_14_ADDRESS_4p 0x79FCu    /* 05F9FC */
+#define test_mode_words_14_ADDRESS_2p 0x7A68u    /* 05FA68 */
+#define test_mode_words_14_ADDRESS VERSIONED(test_mode_words_14_ADDRESS_4p, test_mode_words_14_ADDRESS_2p)
+#define test_mode_words_15_ADDRESS_4p 0x7A04u    /* 05FA04 */
+#define test_mode_words_15_ADDRESS_2p 0x7A70u    /* 05FA70 */
+#define test_mode_words_15_ADDRESS VERSIONED(test_mode_words_15_ADDRESS_4p, test_mode_words_15_ADDRESS_2p)
+#define test_mode_words_17_ADDRESS_4p 0x7A0Cu    /* 05FA0C */
+#define test_mode_words_17_ADDRESS_2p 0x7A78u    /* 05FA78 */
+#define test_mode_words_17_ADDRESS VERSIONED(test_mode_words_17_ADDRESS_4p, test_mode_words_17_ADDRESS_2p)
+#define test_mode_words_18_ADDRESS_4p 0x7A14u    /* 05FA14 */
+#define test_mode_words_18_ADDRESS_2p 0x7A80u    /* 05FA80 */
+#define test_mode_words_18_ADDRESS VERSIONED(test_mode_words_18_ADDRESS_4p, test_mode_words_18_ADDRESS_2p)
+#define test_mode_words_19_ADDRESS_4p 0x7A2Bu    /* 05FA2B */
+#define test_mode_words_19_ADDRESS_2p 0x7A97u    /* 05FA97 */
+#define test_mode_words_19_ADDRESS VERSIONED(test_mode_words_19_ADDRESS_4p, test_mode_words_19_ADDRESS_2p)
+#define test_mode_words_20_ADDRESS_4p 0x7A42u    /* 05FA42 */
+#define test_mode_words_20_ADDRESS_2p 0x7AAEu    /* 05FAAE */
+#define test_mode_words_20_ADDRESS VERSIONED(test_mode_words_20_ADDRESS_4p, test_mode_words_20_ADDRESS_2p)
+#define test_mode_words_21_ADDRESS_4p 0x7A4Fu    /* 05FA4F */
+#define test_mode_words_21_ADDRESS_2p 0x7ABBu    /* 05FABB */
+#define test_mode_words_21_ADDRESS VERSIONED(test_mode_words_21_ADDRESS_4p, test_mode_words_21_ADDRESS_2p)
+#define test_mode_words_33_ADDRESS_4p 0x7A80u    /* 05FA80 */
+#define test_mode_words_33_ADDRESS_2p 0x7AECu    /* 05FAEC */
+#define test_mode_words_33_ADDRESS VERSIONED(test_mode_words_33_ADDRESS_4p, test_mode_words_33_ADDRESS_2p)
+#define test_mode_words_24_ADDRESS_4p 0x7A8Au    /* 05FA8A */
+#define test_mode_words_24_ADDRESS_2p 0x7AF6u    /* 05FAF6 */
+#define test_mode_words_24_ADDRESS VERSIONED(test_mode_words_24_ADDRESS_4p, test_mode_words_24_ADDRESS_2p)
+#define test_mode_words_25_ADDRESS_4p 0x7A8Fu    /* 05FA8F */
+#define test_mode_words_25_ADDRESS_2p 0x7AFBu    /* 05FAFB */
+#define test_mode_words_25_ADDRESS VERSIONED(test_mode_words_25_ADDRESS_4p, test_mode_words_25_ADDRESS_2p)
+#define test_mode_words_26_ADDRESS_4p 0x7A95u    /* 05FA95 */
+#define test_mode_words_26_ADDRESS_2p 0x7B01u    /* 05FB01 */
+#define test_mode_words_26_ADDRESS VERSIONED(test_mode_words_26_ADDRESS_4p, test_mode_words_26_ADDRESS_2p)
+#define test_text_coin_ADDRESS_4p 0x7A9Bu    /* 05FA9B */
+#define test_text_coin_ADDRESS_2p 0x7B07u    /* 05FB07 */
+#define test_text_coin_ADDRESS VERSIONED(test_text_coin_ADDRESS_4p, test_text_coin_ADDRESS_2p)
+#define test_text_credit_ADDRESS_4p 0x7AA0u    /* 05FAA0 */
+#define test_text_credit_ADDRESS_2p 0x7B0Cu    /* 05FB0C */
+#define test_text_credit_ADDRESS VERSIONED(test_text_credit_ADDRESS_4p, test_text_credit_ADDRESS_2p)
+#define test_mode_words_29_ADDRESS_4p 0x7AA8u    /* 05FAA8 */
+#define test_mode_words_29_ADDRESS_2p 0x7B14u    /* 05FB14 */
+#define test_mode_words_29_ADDRESS VERSIONED(test_mode_words_29_ADDRESS_4p, test_mode_words_29_ADDRESS_2p)
+#define test_mode_words_30_ADDRESS_4p 0x7AB2u    /* 05FAB2 */
+#define test_mode_words_30_ADDRESS_2p 0x7B1Eu    /* 05FB1E */
+#define test_mode_words_30_ADDRESS VERSIONED(test_mode_words_30_ADDRESS_4p, test_mode_words_30_ADDRESS_2p)
+#define test_mode_words_31_ADDRESS_4p 0x7AB5u    /* 05FAB5 */
+#define test_mode_words_31_ADDRESS_2p 0x7B21u    /* 05FB21 */
+#define test_mode_words_31_ADDRESS VERSIONED(test_mode_words_31_ADDRESS_4p, test_mode_words_31_ADDRESS_2p)
+#define test_text_normal_ADDRESS_4p 0x7ABAu    /* 05FABA */
+#define test_text_normal_ADDRESS_2p 0x7B26u    /* 05FB26 */
+#define test_text_normal_ADDRESS VERSIONED(test_text_normal_ADDRESS_4p, test_text_normal_ADDRESS_2p)
+#define test_mode_words_34_ADDRESS_4p 0x7AC1u    /* 05FAC1 */
+#define test_mode_words_34_ADDRESS_2p 0x7B2Du    /* 05FB2D */
+#define test_mode_words_34_ADDRESS VERSIONED(test_mode_words_34_ADDRESS_4p, test_mode_words_34_ADDRESS_2p)
+#define test_mode_words_35_ADDRESS_4p 0x7AC8u    /* 05FAC8 */
+#define test_mode_words_35_ADDRESS_2p 0x7B34u    /* 05FB34 */
+#define test_mode_words_35_ADDRESS VERSIONED(test_mode_words_35_ADDRESS_4p, test_mode_words_35_ADDRESS_2p)
+#define test_mode_words_36_ADDRESS_4p 0x7ACEu    /* 05FACE */
+#define test_mode_words_36_ADDRESS_2p 0x7B3Au    /* 05FB3A */
+#define test_mode_words_36_ADDRESS VERSIONED(test_mode_words_36_ADDRESS_4p, test_mode_words_36_ADDRESS_2p)
+#define test_mode_words_37_ADDRESS_4p 0x7AD5u    /* 05FAD5 */
+#define test_mode_words_37_ADDRESS_2p 0x7B41u    /* 05FB41 */
+#define test_mode_words_37_ADDRESS VERSIONED(test_mode_words_37_ADDRESS_4p, test_mode_words_37_ADDRESS_2p)
+#define test_text_monaural_ADDRESS_4p 0x7ADEu    /* 05FADE */
+#define test_text_monaural_ADDRESS_2p 0x7B4Au    /* 05FB4A */
+#define test_text_monaural_ADDRESS VERSIONED(test_text_monaural_ADDRESS_4p, test_text_monaural_ADDRESS_2p)
+#define test_text_stereo_ADDRESS_4p 0x7AE7u    /* 05FAE7 */
+#define test_text_stereo_ADDRESS_2p 0x7B53u    /* 05FB53 */
+#define test_text_stereo_ADDRESS VERSIONED(test_text_stereo_ADDRESS_4p, test_text_stereo_ADDRESS_2p)
+#define test_text_factory_setting_ADDRESS_4p 0x7AEEu    /* 05FAEE */
+#define test_text_factory_setting_ADDRESS_2p 0x7B5Au    /* 05FB5A */
+#define test_text_factory_setting_ADDRESS VERSIONED(test_text_factory_setting_ADDRESS_4p, test_text_factory_setting_ADDRESS_2p)
+#define test_mode_words_41_ADDRESS_4p 0x7AF2u    /* 05FAF2 */
+#define test_mode_words_41_ADDRESS_2p 0x7B5Eu    /* 05FB5E */
+#define test_mode_words_41_ADDRESS VERSIONED(test_mode_words_41_ADDRESS_4p, test_mode_words_41_ADDRESS_2p)
+#define test_mode_words_42_ADDRESS_4p 0x7AF7u    /* 05FAF7 */
+#define test_mode_words_42_ADDRESS_2p 0x7B63u    /* 05FB63 */
+#define test_mode_words_42_ADDRESS VERSIONED(test_mode_words_42_ADDRESS_4p, test_mode_words_42_ADDRESS_2p)
+#define test_mode_words_43_ADDRESS_4p 0x7AFAu    /* 05FAFA */
+#define test_mode_words_43_ADDRESS_2p 0x7B66u    /* 05FB66 */
+#define test_mode_words_43_ADDRESS VERSIONED(test_mode_words_43_ADDRESS_4p, test_mode_words_43_ADDRESS_2p)
+#define test_mode_words_44_ADDRESS_4p 0x7B03u    /* 05FB03 */
+#define test_mode_words_44_ADDRESS_2p 0x7B6Fu    /* 05FB6F */
+#define test_mode_words_44_ADDRESS VERSIONED(test_mode_words_44_ADDRESS_4p, test_mode_words_44_ADDRESS_2p)
+#define test_mode_words_45_ADDRESS_4p 0x7B15u    /* 05FB15 */
+#define test_mode_words_45_ADDRESS_2p 0x7B81u    /* 05FB81 */
+#define test_mode_words_45_ADDRESS VERSIONED(test_mode_words_45_ADDRESS_4p, test_mode_words_45_ADDRESS_2p)
+#define test_mode_words_46_ADDRESS_4p 0x7B1Du    /* 05FB1D */
+#define test_mode_words_46_ADDRESS_2p 0x7B89u    /* 05FB89 */
+#define test_mode_words_46_ADDRESS VERSIONED(test_mode_words_46_ADDRESS_4p, test_mode_words_46_ADDRESS_2p)
+#define test_mode_words_47_ADDRESS_4p 0x7B25u    /* 05FB25 */
+#define test_mode_words_47_ADDRESS_2p 0x7B91u    /* 05FB91 */
+#define test_mode_words_47_ADDRESS VERSIONED(test_mode_words_47_ADDRESS_4p, test_mode_words_47_ADDRESS_2p)
+#define test_mode_words_48_ADDRESS_4p 0x7B2Fu    /* 05FB2F */
+#define test_mode_words_48_ADDRESS_2p 0x7B9Bu    /* 05FB9B */
+#define test_mode_words_48_ADDRESS VERSIONED(test_mode_words_48_ADDRESS_4p, test_mode_words_48_ADDRESS_2p)
+#define test_mode_words_49_ADDRESS_4p 0x7B35u    /* 05FB35 */
+#define test_mode_words_49_ADDRESS_2p 0x7BA1u    /* 05FBA1 */
+#define test_mode_words_49_ADDRESS VERSIONED(test_mode_words_49_ADDRESS_4p, test_mode_words_49_ADDRESS_2p)
+#define test_mode_words_50_ADDRESS_4p 0x7B39u    /* 05FB39 */
+#define test_mode_words_50_ADDRESS_2p 0x7BA5u    /* 05FBA5 */
+#define test_mode_words_50_ADDRESS VERSIONED(test_mode_words_50_ADDRESS_4p, test_mode_words_50_ADDRESS_2p)
+#define test_text_upside_down_ADDRESS_4p 0x7B3Du    /* 05FB3D */
+#define test_text_upside_down_ADDRESS_2p 0x7BA9u    /* 05FBA9 */
+#define test_text_upside_down_ADDRESS VERSIONED(test_text_upside_down_ADDRESS_4p, test_text_upside_down_ADDRESS_2p)
+#define test_mode_words_52_ADDRESS_4p 0x7B49u    /* 05FB49 */
+#define test_mode_words_52_ADDRESS_2p 0x7BB5u    /* 05FBB5 */
+#define test_mode_words_52_ADDRESS VERSIONED(test_mode_words_52_ADDRESS_4p, test_mode_words_52_ADDRESS_2p)
+#define test_text_with_ADDRESS_4p 0x7B52u    /* 05FB52 */
+#define test_text_with_ADDRESS_2p 0x7BCFu    /* 05FBCF */
+#define test_text_with_ADDRESS VERSIONED(test_text_with_ADDRESS_4p, test_text_with_ADDRESS_2p)
+#define test_text_without_ADDRESS_4p 0x7B5Au    /* 05FB5A */
+#define test_text_without_ADDRESS_2p 0x7BC1u    /* 05FBC1 */
+#define test_text_without_ADDRESS VERSIONED(test_text_without_ADDRESS_4p, test_text_without_ADDRESS_2p)
+#define test_text_on_ADDRESS_4p 0x7B65u    /* 05FB65 */
+#define test_text_on_ADDRESS_2p 0x7BE2u    /* 05FBE2 */
+#define test_text_on_ADDRESS VERSIONED(test_text_on_ADDRESS_4p, test_text_on_ADDRESS_2p)
+#define test_text_off_ADDRESS_4p 0x7B68u    /* 05FB68 */
+#define test_text_off_ADDRESS_2p 0x7BE5u    /* 05FBE5 */
+#define test_text_off_ADDRESS VERSIONED(test_text_off_ADDRESS_4p, test_text_off_ADDRESS_2p)
+#define eeprom_unlock_bits_ADDRESS_4p 0x7C7Cu    /* 05FC7C */
+#define eeprom_unlock_bits_ADDRESS_2p 0x7CF9u    /* 05FCF9 */
+#define eeprom_unlock_bits_ADDRESS VERSIONED(eeprom_unlock_bits_ADDRESS_4p, eeprom_unlock_bits_ADDRESS_2p)
+#define eeprom_write_bits_ADDRESS_4p 0x7C9Au    /* 05FC9A */
+#define eeprom_write_bits_ADDRESS_2p 0x7D17u    /* 05FD17 */
+#define eeprom_write_bits_ADDRESS VERSIONED(eeprom_write_bits_ADDRESS_4p, eeprom_write_bits_ADDRESS_2p)
+#define eeprom_deselect_bits_ADDRESS_4p 0x7CC7u    /* 05FCC7 */
+#define eeprom_deselect_bits_ADDRESS_2p 0x7D44u    /* 05FD44 */
+#define eeprom_deselect_bits_ADDRESS VERSIONED(eeprom_deselect_bits_ADDRESS_4p, eeprom_deselect_bits_ADDRESS_2p)
+#define eeprom_lock_bits_ADDRESS_4p 0x7CCCu    /* 05FCCC */
+#define eeprom_lock_bits_ADDRESS_2p 0x7D49u    /* 05FD49 */
+#define eeprom_lock_bits_ADDRESS VERSIONED(eeprom_lock_bits_ADDRESS_4p, eeprom_lock_bits_ADDRESS_2p)
+#define eeprom_ones_bits_ADDRESS_4p 0x7CF7u    /* 05FCF7 */
+#define eeprom_ones_bits_ADDRESS_2p 0x7D74u    /* 05FD74 */
+#define eeprom_ones_bits_ADDRESS VERSIONED(eeprom_ones_bits_ADDRESS_4p, eeprom_ones_bits_ADDRESS_2p)
+#define eeprom_read_bits_ADDRESS_4p 0x7D08u    /* 05FD08 */
+#define eeprom_read_bits_ADDRESS_2p 0x7D85u    /* 05FD85 */
+#define eeprom_read_bits_ADDRESS VERSIONED(eeprom_read_bits_ADDRESS_4p, eeprom_read_bits_ADDRESS_2p)
+#define eeprom_receive_bits_ADDRESS_4p 0x7D23u    /* 05FD23 */
+#define eeprom_receive_bits_ADDRESS_2p 0x7DA0u    /* 05FDA0 */
+#define eeprom_receive_bits_ADDRESS VERSIONED(eeprom_receive_bits_ADDRESS_4p, eeprom_receive_bits_ADDRESS_2p)
+#define eeprom_factory_settings_ADDRESS_4p 0x7D36u    /* 05FD36 */
+#define eeprom_factory_settings_ADDRESS_2p 0x7DB3u    /* 05FDB3 */
+#define eeprom_factory_settings_ADDRESS VERSIONED(eeprom_factory_settings_ADDRESS_4p, eeprom_factory_settings_ADDRESS_2p)
+#define test_rom_check_step_table_ADDRESS_4p 0x7D42u    /* 05FD42 */
+#define test_rom_check_step_table_ADDRESS_2p 0x7DBFu    /* 05FDBF */
+#define test_rom_check_step_table_ADDRESS VERSIONED(test_rom_check_step_table_ADDRESS_4p, test_rom_check_step_table_ADDRESS_2p)
+#define game_start_portraits_steps_ADDRESS_4p 0x7D78u    /* 05FD78 */
+#define game_start_portraits_steps_ADDRESS_2p 0x7DF5u    /* 05FDF5 */
+#define game_start_portraits_steps_ADDRESS VERSIONED(game_start_portraits_steps_ADDRESS_4p, game_start_portraits_steps_ADDRESS_2p)
+#define portrait_run_table_ADDRESS_4p 0x7D7Cu    /* 05FD7C */
+#define portrait_run_table_ADDRESS_2p 0x7DFBu    /* 05FDFB */
+#define portrait_run_table_ADDRESS VERSIONED(portrait_run_table_ADDRESS_4p, portrait_run_table_ADDRESS_2p)
+#define portrait_areas_fill_ADDRESS_4p 0x7DE8u    /* 05FDE8 */
+#define portrait_areas_fill_ADDRESS_2p 0x7E87u    /* 05FE87 */
+#define portrait_areas_fill_ADDRESS VERSIONED(portrait_areas_fill_ADDRESS_4p, portrait_areas_fill_ADDRESS_2p)
 #define portrait_areas_rest_ADDRESS 0x6000u    /* 060000 */
 #define marge_animations_ADDRESS 0x6008u    /* 060008 */
 #define marge_animations_7_ADDRESS 0x6108u    /* 060108 */
@@ -8049,76 +10265,216 @@ extern const void *reset_vector_data;
 #define marge_animations_46_ADDRESS 0x787Eu    /* 06187E */
 #define marge_animations_46_sprites_ADDRESS 0x788Au    /* 06188A */
 #define marge_animations_46_sprites_2_ADDRESS 0x7896u    /* 061896 */
-#define milhouse_animations_ADDRESS 0x78A8u    /* 0618A8 */
-#define milhouse_animations_0_ADDRESS 0x78B2u    /* 0618B2 */
-#define milhouse_animations_0_sprites_ADDRESS 0x78CEu    /* 0618CE */
-#define milhouse_animations_0_sprites_2_ADDRESS 0x78DAu    /* 0618DA */
-#define milhouse_animations_0_sprites_3_ADDRESS 0x78E6u    /* 0618E6 */
-#define milhouse_animations_0_sprites_4_ADDRESS 0x78F2u    /* 0618F2 */
-#define milhouse_animations_1_ADDRESS 0x78FEu    /* 0618FE */
-#define milhouse_animations_1_sprites_ADDRESS 0x791Au    /* 06191A */
-#define milhouse_animations_1_sprites_2_ADDRESS 0x7932u    /* 061932 */
-#define milhouse_animations_1_sprites_3_ADDRESS 0x794Au    /* 06194A */
-#define milhouse_animations_1_sprites_4_ADDRESS 0x7962u    /* 061962 */
-#define milhouse_animations_2_ADDRESS 0x797Au    /* 06197A */
-#define milhouse_animations_2_sprites_ADDRESS 0x7986u    /* 061986 */
-#define milhouse_animations_2_sprites_2_ADDRESS 0x799Eu    /* 06199E */
-#define milhouse_animations_3_ADDRESS 0x79B6u    /* 0619B6 */
-#define milhouse_animations_3_sprites_ADDRESS 0x79C2u    /* 0619C2 */
-#define milhouse_animations_3_sprites_2_ADDRESS 0x79CEu    /* 0619CE */
-#define milhouse_animations_4_ADDRESS 0x79DAu    /* 0619DA */
-#define milhouse_animations_4_sprites_ADDRESS 0x79E6u    /* 0619E6 */
-#define milhouse_animations_4_sprites_2_ADDRESS 0x79F2u    /* 0619F2 */
-#define skinner_animations_ADDRESS 0x79FEu    /* 0619FE */
-#define skinner_animations_0_ADDRESS 0x7A0Cu    /* 061A0C */
-#define skinner_animations_0_sprites_ADDRESS 0x7A28u    /* 061A28 */
-#define skinner_animations_0_sprites_2_ADDRESS 0x7A3Au    /* 061A3A */
-#define skinner_animations_0_sprites_3_ADDRESS 0x7A4Cu    /* 061A4C */
-#define skinner_animations_0_sprites_4_ADDRESS 0x7A5Eu    /* 061A5E */
-#define skinner_animations_1_ADDRESS 0x7A70u    /* 061A70 */
-#define skinner_animations_1_sprites_ADDRESS 0x7A8Cu    /* 061A8C */
-#define skinner_animations_1_sprites_2_ADDRESS 0x7AAAu    /* 061AAA */
-#define skinner_animations_1_sprites_3_ADDRESS 0x7AC8u    /* 061AC8 */
-#define skinner_animations_1_sprites_4_ADDRESS 0x7AE6u    /* 061AE6 */
-#define skinner_animations_2_ADDRESS 0x7B04u    /* 061B04 */
-#define skinner_animations_2_sprites_ADDRESS 0x7B10u    /* 061B10 */
-#define skinner_animations_2_sprites_2_ADDRESS 0x7B28u    /* 061B28 */
-#define skinner_animations_3_ADDRESS 0x7B40u    /* 061B40 */
-#define skinner_animations_3_sprites_ADDRESS 0x7B4Cu    /* 061B4C */
-#define skinner_animations_3_sprites_2_ADDRESS 0x7B6Au    /* 061B6A */
-#define skinner_animations_4_ADDRESS 0x7B82u    /* 061B82 */
-#define skinner_animations_4_sprites_ADDRESS 0x7B8Eu    /* 061B8E */
-#define skinner_animations_4_sprites_2_ADDRESS 0x7B94u    /* 061B94 */
-#define skinner_animations_5_ADDRESS 0x7BA0u    /* 061BA0 */
-#define skinner_animations_5_sprites_ADDRESS 0x7BC0u    /* 061BC0 */
-#define skinner_animations_5_sprites_2_ADDRESS 0x7BCCu    /* 061BCC */
-#define skinner_animations_5_sprites_3_ADDRESS 0x7BD8u    /* 061BD8 */
-#define skinner_animations_6_ADDRESS 0x7BE4u    /* 061BE4 */
-#define skinner_animations_6_sprites_ADDRESS 0x7C08u    /* 061C08 */
-#define skinner_animations_6_sprites_2_ADDRESS 0x7C26u    /* 061C26 */
-#define skinner_animations_6_sprites_3_ADDRESS 0x7C3Eu    /* 061C3E */
-#define skinner_animations_6_sprites_4_ADDRESS 0x7C4Au    /* 061C4A */
-#define skinner_animations_6_sprites_5_ADDRESS 0x7C62u    /* 061C62 */
-#define sideshow_bob_animations_ADDRESS 0x7C86u    /* 061C86 */
-#define sideshow_bob_animations_0_ADDRESS 0x7C8Eu    /* 061C8E */
-#define sideshow_bob_animations_0_sprites_ADDRESS 0x7CB2u    /* 061CB2 */
-#define sideshow_bob_animations_0_sprites_2_ADDRESS 0x7CCAu    /* 061CCA */
-#define sideshow_bob_animations_0_sprites_3_ADDRESS 0x7CE2u    /* 061CE2 */
-#define sideshow_bob_animations_0_sprites_4_ADDRESS 0x7CFAu    /* 061CFA */
-#define sideshow_bob_animations_0_sprites_5_ADDRESS 0x7D12u    /* 061D12 */
-#define sideshow_bob_animations_1_ADDRESS 0x7D2Au    /* 061D2A */
-#define sideshow_bob_animations_1_sprites_ADDRESS 0x7D4Eu    /* 061D4E */
-#define sideshow_bob_animations_1_sprites_2_ADDRESS 0x7D6Cu    /* 061D6C */
-#define sideshow_bob_animations_1_sprites_3_ADDRESS 0x7D8Au    /* 061D8A */
-#define sideshow_bob_animations_1_sprites_4_ADDRESS 0x7DA8u    /* 061DA8 */
-#define sideshow_bob_animations_1_sprites_5_ADDRESS 0x7DC6u    /* 061DC6 */
-#define sideshow_bob_animations_2_ADDRESS 0x7DE4u    /* 061DE4 */
-#define sideshow_bob_animations_2_sprites_ADDRESS 0x7DFCu    /* 061DFC */
-#define sideshow_bob_animations_2_sprites_2_ADDRESS 0x7E14u    /* 061E14 */
-#define sideshow_bob_animations_3_ADDRESS 0x7E2Cu    /* 061E2C */
-#define sideshow_bob_animations_3_sprites_ADDRESS 0x7E44u    /* 061E44 */
-#define sideshow_bob_animations_3_sprites_2_ADDRESS 0x7E62u    /* 061E62 */
-#define sideshow_bob_animations_3_sprites_2_fill_ADDRESS 0x7E80u    /* 061E80 */
+#define milhouse_animations_ADDRESS_4p 0x78A8u    /* 0618A8 */
+#define milhouse_animations_ADDRESS_2p 0x78C2u    /* 0618C2 */
+#define milhouse_animations_ADDRESS VERSIONED(milhouse_animations_ADDRESS_4p, milhouse_animations_ADDRESS_2p)
+#define milhouse_animations_0_ADDRESS_4p 0x78B2u    /* 0618B2 */
+#define milhouse_animations_0_ADDRESS_2p 0x78CCu    /* 0618CC */
+#define milhouse_animations_0_ADDRESS VERSIONED(milhouse_animations_0_ADDRESS_4p, milhouse_animations_0_ADDRESS_2p)
+#define milhouse_animations_0_sprites_ADDRESS_4p 0x78CEu    /* 0618CE */
+#define milhouse_animations_0_sprites_ADDRESS_2p 0x78E8u    /* 0618E8 */
+#define milhouse_animations_0_sprites_ADDRESS VERSIONED(milhouse_animations_0_sprites_ADDRESS_4p, milhouse_animations_0_sprites_ADDRESS_2p)
+#define milhouse_animations_0_sprites_2_ADDRESS_4p 0x78DAu    /* 0618DA */
+#define milhouse_animations_0_sprites_2_ADDRESS_2p 0x78F4u    /* 0618F4 */
+#define milhouse_animations_0_sprites_2_ADDRESS VERSIONED(milhouse_animations_0_sprites_2_ADDRESS_4p, milhouse_animations_0_sprites_2_ADDRESS_2p)
+#define milhouse_animations_0_sprites_3_ADDRESS_4p 0x78E6u    /* 0618E6 */
+#define milhouse_animations_0_sprites_3_ADDRESS_2p 0x7900u    /* 061900 */
+#define milhouse_animations_0_sprites_3_ADDRESS VERSIONED(milhouse_animations_0_sprites_3_ADDRESS_4p, milhouse_animations_0_sprites_3_ADDRESS_2p)
+#define milhouse_animations_0_sprites_4_ADDRESS_4p 0x78F2u    /* 0618F2 */
+#define milhouse_animations_0_sprites_4_ADDRESS_2p 0x790Cu    /* 06190C */
+#define milhouse_animations_0_sprites_4_ADDRESS VERSIONED(milhouse_animations_0_sprites_4_ADDRESS_4p, milhouse_animations_0_sprites_4_ADDRESS_2p)
+#define milhouse_animations_1_ADDRESS_4p 0x78FEu    /* 0618FE */
+#define milhouse_animations_1_ADDRESS_2p 0x7918u    /* 061918 */
+#define milhouse_animations_1_ADDRESS VERSIONED(milhouse_animations_1_ADDRESS_4p, milhouse_animations_1_ADDRESS_2p)
+#define milhouse_animations_1_sprites_ADDRESS_4p 0x791Au    /* 06191A */
+#define milhouse_animations_1_sprites_ADDRESS_2p 0x7934u    /* 061934 */
+#define milhouse_animations_1_sprites_ADDRESS VERSIONED(milhouse_animations_1_sprites_ADDRESS_4p, milhouse_animations_1_sprites_ADDRESS_2p)
+#define milhouse_animations_1_sprites_2_ADDRESS_4p 0x7932u    /* 061932 */
+#define milhouse_animations_1_sprites_2_ADDRESS_2p 0x794Cu    /* 06194C */
+#define milhouse_animations_1_sprites_2_ADDRESS VERSIONED(milhouse_animations_1_sprites_2_ADDRESS_4p, milhouse_animations_1_sprites_2_ADDRESS_2p)
+#define milhouse_animations_1_sprites_3_ADDRESS_4p 0x794Au    /* 06194A */
+#define milhouse_animations_1_sprites_3_ADDRESS_2p 0x7964u    /* 061964 */
+#define milhouse_animations_1_sprites_3_ADDRESS VERSIONED(milhouse_animations_1_sprites_3_ADDRESS_4p, milhouse_animations_1_sprites_3_ADDRESS_2p)
+#define milhouse_animations_1_sprites_4_ADDRESS_4p 0x7962u    /* 061962 */
+#define milhouse_animations_1_sprites_4_ADDRESS_2p 0x797Cu    /* 06197C */
+#define milhouse_animations_1_sprites_4_ADDRESS VERSIONED(milhouse_animations_1_sprites_4_ADDRESS_4p, milhouse_animations_1_sprites_4_ADDRESS_2p)
+#define milhouse_animations_2_ADDRESS_4p 0x797Au    /* 06197A */
+#define milhouse_animations_2_ADDRESS_2p 0x7994u    /* 061994 */
+#define milhouse_animations_2_ADDRESS VERSIONED(milhouse_animations_2_ADDRESS_4p, milhouse_animations_2_ADDRESS_2p)
+#define milhouse_animations_2_sprites_ADDRESS_4p 0x7986u    /* 061986 */
+#define milhouse_animations_2_sprites_ADDRESS_2p 0x79A0u    /* 0619A0 */
+#define milhouse_animations_2_sprites_ADDRESS VERSIONED(milhouse_animations_2_sprites_ADDRESS_4p, milhouse_animations_2_sprites_ADDRESS_2p)
+#define milhouse_animations_2_sprites_2_ADDRESS_4p 0x799Eu    /* 06199E */
+#define milhouse_animations_2_sprites_2_ADDRESS_2p 0x79B8u    /* 0619B8 */
+#define milhouse_animations_2_sprites_2_ADDRESS VERSIONED(milhouse_animations_2_sprites_2_ADDRESS_4p, milhouse_animations_2_sprites_2_ADDRESS_2p)
+#define milhouse_animations_3_ADDRESS_4p 0x79B6u    /* 0619B6 */
+#define milhouse_animations_3_ADDRESS_2p 0x79D0u    /* 0619D0 */
+#define milhouse_animations_3_ADDRESS VERSIONED(milhouse_animations_3_ADDRESS_4p, milhouse_animations_3_ADDRESS_2p)
+#define milhouse_animations_3_sprites_ADDRESS_4p 0x79C2u    /* 0619C2 */
+#define milhouse_animations_3_sprites_ADDRESS_2p 0x79DCu    /* 0619DC */
+#define milhouse_animations_3_sprites_ADDRESS VERSIONED(milhouse_animations_3_sprites_ADDRESS_4p, milhouse_animations_3_sprites_ADDRESS_2p)
+#define milhouse_animations_3_sprites_2_ADDRESS_4p 0x79CEu    /* 0619CE */
+#define milhouse_animations_3_sprites_2_ADDRESS_2p 0x79E8u    /* 0619E8 */
+#define milhouse_animations_3_sprites_2_ADDRESS VERSIONED(milhouse_animations_3_sprites_2_ADDRESS_4p, milhouse_animations_3_sprites_2_ADDRESS_2p)
+#define milhouse_animations_4_ADDRESS_4p 0x79DAu    /* 0619DA */
+#define milhouse_animations_4_ADDRESS_2p 0x79F4u    /* 0619F4 */
+#define milhouse_animations_4_ADDRESS VERSIONED(milhouse_animations_4_ADDRESS_4p, milhouse_animations_4_ADDRESS_2p)
+#define milhouse_animations_4_sprites_ADDRESS_4p 0x79E6u    /* 0619E6 */
+#define milhouse_animations_4_sprites_ADDRESS_2p 0x7A00u    /* 061A00 */
+#define milhouse_animations_4_sprites_ADDRESS VERSIONED(milhouse_animations_4_sprites_ADDRESS_4p, milhouse_animations_4_sprites_ADDRESS_2p)
+#define milhouse_animations_4_sprites_2_ADDRESS_4p 0x79F2u    /* 0619F2 */
+#define milhouse_animations_4_sprites_2_ADDRESS_2p 0x7A0Cu    /* 061A0C */
+#define milhouse_animations_4_sprites_2_ADDRESS VERSIONED(milhouse_animations_4_sprites_2_ADDRESS_4p, milhouse_animations_4_sprites_2_ADDRESS_2p)
+#define skinner_animations_ADDRESS_4p 0x79FEu    /* 0619FE */
+#define skinner_animations_ADDRESS_2p 0x7A18u    /* 061A18 */
+#define skinner_animations_ADDRESS VERSIONED(skinner_animations_ADDRESS_4p, skinner_animations_ADDRESS_2p)
+#define skinner_animations_0_ADDRESS_4p 0x7A0Cu    /* 061A0C */
+#define skinner_animations_0_ADDRESS_2p 0x7A26u    /* 061A26 */
+#define skinner_animations_0_ADDRESS VERSIONED(skinner_animations_0_ADDRESS_4p, skinner_animations_0_ADDRESS_2p)
+#define skinner_animations_0_sprites_ADDRESS_4p 0x7A28u    /* 061A28 */
+#define skinner_animations_0_sprites_ADDRESS_2p 0x7A42u    /* 061A42 */
+#define skinner_animations_0_sprites_ADDRESS VERSIONED(skinner_animations_0_sprites_ADDRESS_4p, skinner_animations_0_sprites_ADDRESS_2p)
+#define skinner_animations_0_sprites_2_ADDRESS_4p 0x7A3Au    /* 061A3A */
+#define skinner_animations_0_sprites_2_ADDRESS_2p 0x7A54u    /* 061A54 */
+#define skinner_animations_0_sprites_2_ADDRESS VERSIONED(skinner_animations_0_sprites_2_ADDRESS_4p, skinner_animations_0_sprites_2_ADDRESS_2p)
+#define skinner_animations_0_sprites_3_ADDRESS_4p 0x7A4Cu    /* 061A4C */
+#define skinner_animations_0_sprites_3_ADDRESS_2p 0x7A66u    /* 061A66 */
+#define skinner_animations_0_sprites_3_ADDRESS VERSIONED(skinner_animations_0_sprites_3_ADDRESS_4p, skinner_animations_0_sprites_3_ADDRESS_2p)
+#define skinner_animations_0_sprites_4_ADDRESS_4p 0x7A5Eu    /* 061A5E */
+#define skinner_animations_0_sprites_4_ADDRESS_2p 0x7A78u    /* 061A78 */
+#define skinner_animations_0_sprites_4_ADDRESS VERSIONED(skinner_animations_0_sprites_4_ADDRESS_4p, skinner_animations_0_sprites_4_ADDRESS_2p)
+#define skinner_animations_1_ADDRESS_4p 0x7A70u    /* 061A70 */
+#define skinner_animations_1_ADDRESS_2p 0x7A8Au    /* 061A8A */
+#define skinner_animations_1_ADDRESS VERSIONED(skinner_animations_1_ADDRESS_4p, skinner_animations_1_ADDRESS_2p)
+#define skinner_animations_1_sprites_ADDRESS_4p 0x7A8Cu    /* 061A8C */
+#define skinner_animations_1_sprites_ADDRESS_2p 0x7AA6u    /* 061AA6 */
+#define skinner_animations_1_sprites_ADDRESS VERSIONED(skinner_animations_1_sprites_ADDRESS_4p, skinner_animations_1_sprites_ADDRESS_2p)
+#define skinner_animations_1_sprites_2_ADDRESS_4p 0x7AAAu    /* 061AAA */
+#define skinner_animations_1_sprites_2_ADDRESS_2p 0x7AC4u    /* 061AC4 */
+#define skinner_animations_1_sprites_2_ADDRESS VERSIONED(skinner_animations_1_sprites_2_ADDRESS_4p, skinner_animations_1_sprites_2_ADDRESS_2p)
+#define skinner_animations_1_sprites_3_ADDRESS_4p 0x7AC8u    /* 061AC8 */
+#define skinner_animations_1_sprites_3_ADDRESS_2p 0x7AE2u    /* 061AE2 */
+#define skinner_animations_1_sprites_3_ADDRESS VERSIONED(skinner_animations_1_sprites_3_ADDRESS_4p, skinner_animations_1_sprites_3_ADDRESS_2p)
+#define skinner_animations_1_sprites_4_ADDRESS_4p 0x7AE6u    /* 061AE6 */
+#define skinner_animations_1_sprites_4_ADDRESS_2p 0x7B00u    /* 061B00 */
+#define skinner_animations_1_sprites_4_ADDRESS VERSIONED(skinner_animations_1_sprites_4_ADDRESS_4p, skinner_animations_1_sprites_4_ADDRESS_2p)
+#define skinner_animations_2_ADDRESS_4p 0x7B04u    /* 061B04 */
+#define skinner_animations_2_ADDRESS_2p 0x7B1Eu    /* 061B1E */
+#define skinner_animations_2_ADDRESS VERSIONED(skinner_animations_2_ADDRESS_4p, skinner_animations_2_ADDRESS_2p)
+#define skinner_animations_2_sprites_ADDRESS_4p 0x7B10u    /* 061B10 */
+#define skinner_animations_2_sprites_ADDRESS_2p 0x7B2Au    /* 061B2A */
+#define skinner_animations_2_sprites_ADDRESS VERSIONED(skinner_animations_2_sprites_ADDRESS_4p, skinner_animations_2_sprites_ADDRESS_2p)
+#define skinner_animations_2_sprites_2_ADDRESS_4p 0x7B28u    /* 061B28 */
+#define skinner_animations_2_sprites_2_ADDRESS_2p 0x7B42u    /* 061B42 */
+#define skinner_animations_2_sprites_2_ADDRESS VERSIONED(skinner_animations_2_sprites_2_ADDRESS_4p, skinner_animations_2_sprites_2_ADDRESS_2p)
+#define skinner_animations_3_ADDRESS_4p 0x7B40u    /* 061B40 */
+#define skinner_animations_3_ADDRESS_2p 0x7B5Au    /* 061B5A */
+#define skinner_animations_3_ADDRESS VERSIONED(skinner_animations_3_ADDRESS_4p, skinner_animations_3_ADDRESS_2p)
+#define skinner_animations_3_sprites_ADDRESS_4p 0x7B4Cu    /* 061B4C */
+#define skinner_animations_3_sprites_ADDRESS_2p 0x7B66u    /* 061B66 */
+#define skinner_animations_3_sprites_ADDRESS VERSIONED(skinner_animations_3_sprites_ADDRESS_4p, skinner_animations_3_sprites_ADDRESS_2p)
+#define skinner_animations_3_sprites_2_ADDRESS_4p 0x7B6Au    /* 061B6A */
+#define skinner_animations_3_sprites_2_ADDRESS_2p 0x7B84u    /* 061B84 */
+#define skinner_animations_3_sprites_2_ADDRESS VERSIONED(skinner_animations_3_sprites_2_ADDRESS_4p, skinner_animations_3_sprites_2_ADDRESS_2p)
+#define skinner_animations_4_ADDRESS_4p 0x7B82u    /* 061B82 */
+#define skinner_animations_4_ADDRESS_2p 0x7B9Cu    /* 061B9C */
+#define skinner_animations_4_ADDRESS VERSIONED(skinner_animations_4_ADDRESS_4p, skinner_animations_4_ADDRESS_2p)
+#define skinner_animations_4_sprites_ADDRESS_4p 0x7B8Eu    /* 061B8E */
+#define skinner_animations_4_sprites_ADDRESS_2p 0x7BA8u    /* 061BA8 */
+#define skinner_animations_4_sprites_ADDRESS VERSIONED(skinner_animations_4_sprites_ADDRESS_4p, skinner_animations_4_sprites_ADDRESS_2p)
+#define skinner_animations_4_sprites_2_ADDRESS_4p 0x7B94u    /* 061B94 */
+#define skinner_animations_4_sprites_2_ADDRESS_2p 0x7BAEu    /* 061BAE */
+#define skinner_animations_4_sprites_2_ADDRESS VERSIONED(skinner_animations_4_sprites_2_ADDRESS_4p, skinner_animations_4_sprites_2_ADDRESS_2p)
+#define skinner_animations_5_ADDRESS_4p 0x7BA0u    /* 061BA0 */
+#define skinner_animations_5_ADDRESS_2p 0x7BBAu    /* 061BBA */
+#define skinner_animations_5_ADDRESS VERSIONED(skinner_animations_5_ADDRESS_4p, skinner_animations_5_ADDRESS_2p)
+#define skinner_animations_5_sprites_ADDRESS_4p 0x7BC0u    /* 061BC0 */
+#define skinner_animations_5_sprites_ADDRESS_2p 0x7BDAu    /* 061BDA */
+#define skinner_animations_5_sprites_ADDRESS VERSIONED(skinner_animations_5_sprites_ADDRESS_4p, skinner_animations_5_sprites_ADDRESS_2p)
+#define skinner_animations_5_sprites_2_ADDRESS_4p 0x7BCCu    /* 061BCC */
+#define skinner_animations_5_sprites_2_ADDRESS_2p 0x7BE6u    /* 061BE6 */
+#define skinner_animations_5_sprites_2_ADDRESS VERSIONED(skinner_animations_5_sprites_2_ADDRESS_4p, skinner_animations_5_sprites_2_ADDRESS_2p)
+#define skinner_animations_5_sprites_3_ADDRESS_4p 0x7BD8u    /* 061BD8 */
+#define skinner_animations_5_sprites_3_ADDRESS_2p 0x7BF2u    /* 061BF2 */
+#define skinner_animations_5_sprites_3_ADDRESS VERSIONED(skinner_animations_5_sprites_3_ADDRESS_4p, skinner_animations_5_sprites_3_ADDRESS_2p)
+#define skinner_animations_6_ADDRESS_4p 0x7BE4u    /* 061BE4 */
+#define skinner_animations_6_ADDRESS_2p 0x7BFEu    /* 061BFE */
+#define skinner_animations_6_ADDRESS VERSIONED(skinner_animations_6_ADDRESS_4p, skinner_animations_6_ADDRESS_2p)
+#define skinner_animations_6_sprites_ADDRESS_4p 0x7C08u    /* 061C08 */
+#define skinner_animations_6_sprites_ADDRESS_2p 0x7C22u    /* 061C22 */
+#define skinner_animations_6_sprites_ADDRESS VERSIONED(skinner_animations_6_sprites_ADDRESS_4p, skinner_animations_6_sprites_ADDRESS_2p)
+#define skinner_animations_6_sprites_2_ADDRESS_4p 0x7C26u    /* 061C26 */
+#define skinner_animations_6_sprites_2_ADDRESS_2p 0x7C40u    /* 061C40 */
+#define skinner_animations_6_sprites_2_ADDRESS VERSIONED(skinner_animations_6_sprites_2_ADDRESS_4p, skinner_animations_6_sprites_2_ADDRESS_2p)
+#define skinner_animations_6_sprites_3_ADDRESS_4p 0x7C3Eu    /* 061C3E */
+#define skinner_animations_6_sprites_3_ADDRESS_2p 0x7C58u    /* 061C58 */
+#define skinner_animations_6_sprites_3_ADDRESS VERSIONED(skinner_animations_6_sprites_3_ADDRESS_4p, skinner_animations_6_sprites_3_ADDRESS_2p)
+#define skinner_animations_6_sprites_4_ADDRESS_4p 0x7C4Au    /* 061C4A */
+#define skinner_animations_6_sprites_4_ADDRESS_2p 0x7C64u    /* 061C64 */
+#define skinner_animations_6_sprites_4_ADDRESS VERSIONED(skinner_animations_6_sprites_4_ADDRESS_4p, skinner_animations_6_sprites_4_ADDRESS_2p)
+#define skinner_animations_6_sprites_5_ADDRESS_4p 0x7C62u    /* 061C62 */
+#define skinner_animations_6_sprites_5_ADDRESS_2p 0x7C7Cu    /* 061C7C */
+#define skinner_animations_6_sprites_5_ADDRESS VERSIONED(skinner_animations_6_sprites_5_ADDRESS_4p, skinner_animations_6_sprites_5_ADDRESS_2p)
+#define sideshow_bob_animations_ADDRESS_4p 0x7C86u    /* 061C86 */
+#define sideshow_bob_animations_ADDRESS_2p 0x7CA0u    /* 061CA0 */
+#define sideshow_bob_animations_ADDRESS VERSIONED(sideshow_bob_animations_ADDRESS_4p, sideshow_bob_animations_ADDRESS_2p)
+#define sideshow_bob_animations_0_ADDRESS_4p 0x7C8Eu    /* 061C8E */
+#define sideshow_bob_animations_0_ADDRESS_2p 0x7CA8u    /* 061CA8 */
+#define sideshow_bob_animations_0_ADDRESS VERSIONED(sideshow_bob_animations_0_ADDRESS_4p, sideshow_bob_animations_0_ADDRESS_2p)
+#define sideshow_bob_animations_0_sprites_ADDRESS_4p 0x7CB2u    /* 061CB2 */
+#define sideshow_bob_animations_0_sprites_ADDRESS_2p 0x7CCCu    /* 061CCC */
+#define sideshow_bob_animations_0_sprites_ADDRESS VERSIONED(sideshow_bob_animations_0_sprites_ADDRESS_4p, sideshow_bob_animations_0_sprites_ADDRESS_2p)
+#define sideshow_bob_animations_0_sprites_2_ADDRESS_4p 0x7CCAu    /* 061CCA */
+#define sideshow_bob_animations_0_sprites_2_ADDRESS_2p 0x7CE4u    /* 061CE4 */
+#define sideshow_bob_animations_0_sprites_2_ADDRESS VERSIONED(sideshow_bob_animations_0_sprites_2_ADDRESS_4p, sideshow_bob_animations_0_sprites_2_ADDRESS_2p)
+#define sideshow_bob_animations_0_sprites_3_ADDRESS_4p 0x7CE2u    /* 061CE2 */
+#define sideshow_bob_animations_0_sprites_3_ADDRESS_2p 0x7CFCu    /* 061CFC */
+#define sideshow_bob_animations_0_sprites_3_ADDRESS VERSIONED(sideshow_bob_animations_0_sprites_3_ADDRESS_4p, sideshow_bob_animations_0_sprites_3_ADDRESS_2p)
+#define sideshow_bob_animations_0_sprites_4_ADDRESS_4p 0x7CFAu    /* 061CFA */
+#define sideshow_bob_animations_0_sprites_4_ADDRESS_2p 0x7D14u    /* 061D14 */
+#define sideshow_bob_animations_0_sprites_4_ADDRESS VERSIONED(sideshow_bob_animations_0_sprites_4_ADDRESS_4p, sideshow_bob_animations_0_sprites_4_ADDRESS_2p)
+#define sideshow_bob_animations_0_sprites_5_ADDRESS_4p 0x7D12u    /* 061D12 */
+#define sideshow_bob_animations_0_sprites_5_ADDRESS_2p 0x7D2Cu    /* 061D2C */
+#define sideshow_bob_animations_0_sprites_5_ADDRESS VERSIONED(sideshow_bob_animations_0_sprites_5_ADDRESS_4p, sideshow_bob_animations_0_sprites_5_ADDRESS_2p)
+#define sideshow_bob_animations_1_ADDRESS_4p 0x7D2Au    /* 061D2A */
+#define sideshow_bob_animations_1_ADDRESS_2p 0x7D44u    /* 061D44 */
+#define sideshow_bob_animations_1_ADDRESS VERSIONED(sideshow_bob_animations_1_ADDRESS_4p, sideshow_bob_animations_1_ADDRESS_2p)
+#define sideshow_bob_animations_1_sprites_ADDRESS_4p 0x7D4Eu    /* 061D4E */
+#define sideshow_bob_animations_1_sprites_ADDRESS_2p 0x7D68u    /* 061D68 */
+#define sideshow_bob_animations_1_sprites_ADDRESS VERSIONED(sideshow_bob_animations_1_sprites_ADDRESS_4p, sideshow_bob_animations_1_sprites_ADDRESS_2p)
+#define sideshow_bob_animations_1_sprites_2_ADDRESS_4p 0x7D6Cu    /* 061D6C */
+#define sideshow_bob_animations_1_sprites_2_ADDRESS_2p 0x7D86u    /* 061D86 */
+#define sideshow_bob_animations_1_sprites_2_ADDRESS VERSIONED(sideshow_bob_animations_1_sprites_2_ADDRESS_4p, sideshow_bob_animations_1_sprites_2_ADDRESS_2p)
+#define sideshow_bob_animations_1_sprites_3_ADDRESS_4p 0x7D8Au    /* 061D8A */
+#define sideshow_bob_animations_1_sprites_3_ADDRESS_2p 0x7DA4u    /* 061DA4 */
+#define sideshow_bob_animations_1_sprites_3_ADDRESS VERSIONED(sideshow_bob_animations_1_sprites_3_ADDRESS_4p, sideshow_bob_animations_1_sprites_3_ADDRESS_2p)
+#define sideshow_bob_animations_1_sprites_4_ADDRESS_4p 0x7DA8u    /* 061DA8 */
+#define sideshow_bob_animations_1_sprites_4_ADDRESS_2p 0x7DC2u    /* 061DC2 */
+#define sideshow_bob_animations_1_sprites_4_ADDRESS VERSIONED(sideshow_bob_animations_1_sprites_4_ADDRESS_4p, sideshow_bob_animations_1_sprites_4_ADDRESS_2p)
+#define sideshow_bob_animations_1_sprites_5_ADDRESS_4p 0x7DC6u    /* 061DC6 */
+#define sideshow_bob_animations_1_sprites_5_ADDRESS_2p 0x7DE0u    /* 061DE0 */
+#define sideshow_bob_animations_1_sprites_5_ADDRESS VERSIONED(sideshow_bob_animations_1_sprites_5_ADDRESS_4p, sideshow_bob_animations_1_sprites_5_ADDRESS_2p)
+#define sideshow_bob_animations_2_ADDRESS_4p 0x7DE4u    /* 061DE4 */
+#define sideshow_bob_animations_2_ADDRESS_2p 0x7DFEu    /* 061DFE */
+#define sideshow_bob_animations_2_ADDRESS VERSIONED(sideshow_bob_animations_2_ADDRESS_4p, sideshow_bob_animations_2_ADDRESS_2p)
+#define sideshow_bob_animations_2_sprites_ADDRESS_4p 0x7DFCu    /* 061DFC */
+#define sideshow_bob_animations_2_sprites_ADDRESS_2p 0x7E16u    /* 061E16 */
+#define sideshow_bob_animations_2_sprites_ADDRESS VERSIONED(sideshow_bob_animations_2_sprites_ADDRESS_4p, sideshow_bob_animations_2_sprites_ADDRESS_2p)
+#define sideshow_bob_animations_2_sprites_2_ADDRESS_4p 0x7E14u    /* 061E14 */
+#define sideshow_bob_animations_2_sprites_2_ADDRESS_2p 0x7E2Eu    /* 061E2E */
+#define sideshow_bob_animations_2_sprites_2_ADDRESS VERSIONED(sideshow_bob_animations_2_sprites_2_ADDRESS_4p, sideshow_bob_animations_2_sprites_2_ADDRESS_2p)
+#define sideshow_bob_animations_3_ADDRESS_4p 0x7E2Cu    /* 061E2C */
+#define sideshow_bob_animations_3_ADDRESS_2p 0x7E46u    /* 061E46 */
+#define sideshow_bob_animations_3_ADDRESS VERSIONED(sideshow_bob_animations_3_ADDRESS_4p, sideshow_bob_animations_3_ADDRESS_2p)
+#define sideshow_bob_animations_3_sprites_ADDRESS_4p 0x7E44u    /* 061E44 */
+#define sideshow_bob_animations_3_sprites_ADDRESS_2p 0x7E5Eu    /* 061E5E */
+#define sideshow_bob_animations_3_sprites_ADDRESS VERSIONED(sideshow_bob_animations_3_sprites_ADDRESS_4p, sideshow_bob_animations_3_sprites_ADDRESS_2p)
+#define sideshow_bob_animations_3_sprites_2_ADDRESS_4p 0x7E62u    /* 061E62 */
+#define sideshow_bob_animations_3_sprites_2_ADDRESS_2p 0x7E7Cu    /* 061E7C */
+#define sideshow_bob_animations_3_sprites_2_ADDRESS VERSIONED(sideshow_bob_animations_3_sprites_2_ADDRESS_4p, sideshow_bob_animations_3_sprites_2_ADDRESS_2p)
+#define sideshow_bob_animations_3_sprites_2_fill_ADDRESS_4p 0x7E80u    /* 061E80 */
+#define sideshow_bob_animations_3_sprites_2_fill_ADDRESS_2p 0x7E9Au    /* 061E9A */
+#define sideshow_bob_animations_3_sprites_2_fill_ADDRESS VERSIONED(sideshow_bob_animations_3_sprites_2_fill_ADDRESS_4p, sideshow_bob_animations_3_sprites_2_fill_ADDRESS_2p)
 #define sideshow_bob_animations_3_sprites_2_rest_ADDRESS 0x7EA4u    /* 061EA4 */
 #define sideshow_bob_animations_3_sprites_2_rest_2_ADDRESS 0x7EB0u    /* 061EB0 */
 #define sideshow_bob_animations_3_sprites_2_rest_3_ADDRESS 0x7EDAu    /* 061EDA */
@@ -8493,118 +10849,342 @@ extern const void *reset_vector_data;
 #define homer_animations_46_ADDRESS 0x76FCu    /* 0636FC */
 #define homer_animations_46_sprites_ADDRESS 0x7708u    /* 063708 */
 #define homer_animations_46_sprites_2_ADDRESS 0x7714u    /* 063714 */
-#define hammer_animations_ADDRESS 0x771Au    /* 06371A */
-#define hammer_animations_0_ADDRESS 0x771Eu    /* 06371E */
-#define hammer_animations_0_sprites_ADDRESS 0x7726u    /* 063726 */
-#define hammer_animations_1_ADDRESS 0x772Cu    /* 06372C */
-#define hammer_animations_1_sprites_ADDRESS 0x7734u    /* 063734 */
-#define slingshot_animations_ADDRESS 0x7752u    /* 063752 */
-#define slingshot_animations_0_ADDRESS 0x7758u    /* 063758 */
-#define slingshot_animations_0_sprites_ADDRESS 0x7760u    /* 063760 */
-#define slingshot_animations_1_ADDRESS 0x7766u    /* 063766 */
-#define slingshot_animations_1_sprites_ADDRESS 0x776Eu    /* 06376E */
-#define slingshot_animations_2_ADDRESS 0x778Cu    /* 06378C */
-#define slingshot_animations_2_sprites_ADDRESS 0x7794u    /* 063794 */
-#define food_animations_ADDRESS 0x779Au    /* 06379A */
-#define food_animations_14_ADDRESS 0x77C2u    /* 0637C2 */
-#define food_animations_14_sprites_ADDRESS 0x77D6u    /* 0637D6 */
-#define food_animations_14_sprites_2_ADDRESS 0x77DCu    /* 0637DC */
-#define food_animations_14_sprites_3_ADDRESS 0x77E2u    /* 0637E2 */
-#define food_animations_16_ADDRESS 0x77E8u    /* 0637E8 */
-#define food_animations_16_sprites_ADDRESS 0x77FCu    /* 0637FC */
-#define food_animations_16_sprites_2_ADDRESS 0x7802u    /* 063802 */
-#define food_animations_16_sprites_3_ADDRESS 0x7808u    /* 063808 */
-#define food_animations_0_ADDRESS 0x780Eu    /* 06380E */
-#define food_animations_0_sprites_ADDRESS 0x7816u    /* 063816 */
-#define food_animations_1_ADDRESS 0x781Cu    /* 06381C */
-#define food_animations_1_sprites_ADDRESS 0x7824u    /* 063824 */
-#define food_animations_2_ADDRESS 0x7842u    /* 063842 */
-#define food_animations_2_sprites_ADDRESS 0x784Au    /* 06384A */
-#define food_animations_3_ADDRESS 0x7850u    /* 063850 */
-#define food_animations_3_sprites_ADDRESS 0x7858u    /* 063858 */
-#define food_animations_4_ADDRESS 0x7876u    /* 063876 */
-#define food_animations_4_sprites_ADDRESS 0x787Eu    /* 06387E */
-#define food_animations_5_ADDRESS 0x7884u    /* 063884 */
-#define food_animations_5_sprites_ADDRESS 0x788Cu    /* 06388C */
-#define food_animations_6_ADDRESS 0x78AAu    /* 0638AA */
-#define food_animations_6_sprites_ADDRESS 0x78B2u    /* 0638B2 */
-#define food_animations_7_ADDRESS 0x78B8u    /* 0638B8 */
-#define food_animations_7_sprites_ADDRESS 0x78C0u    /* 0638C0 */
-#define food_animations_10_ADDRESS 0x78DEu    /* 0638DE */
-#define food_animations_10_sprites_ADDRESS 0x78E6u    /* 0638E6 */
-#define food_animations_11_ADDRESS 0x78ECu    /* 0638EC */
-#define food_animations_11_sprites_ADDRESS 0x78F4u    /* 0638F4 */
-#define food_animations_12_ADDRESS 0x7912u    /* 063912 */
-#define food_animations_12_sprites_ADDRESS 0x791Au    /* 06391A */
-#define food_animations_13_ADDRESS 0x7920u    /* 063920 */
-#define food_animations_13_sprites_ADDRESS 0x7928u    /* 063928 */
-#define food_animations_8_ADDRESS 0x7946u    /* 063946 */
-#define food_animations_8_sprites_ADDRESS 0x794Eu    /* 06394E */
-#define food_animations_9_ADDRESS 0x7954u    /* 063954 */
-#define food_animations_9_sprites_ADDRESS 0x795Cu    /* 06395C */
-#define food_animations_18_ADDRESS 0x797Au    /* 06397A */
-#define food_animations_18_sprites_ADDRESS 0x7982u    /* 063982 */
-#define food_animations_19_ADDRESS 0x7988u    /* 063988 */
-#define food_animations_19_sprites_ADDRESS 0x7990u    /* 063990 */
-#define maggie_animations_ADDRESS 0x79AEu    /* 0639AE */
-#define maggie_animations_0_ADDRESS 0x79C8u    /* 0639C8 */
-#define maggie_animations_0_sprites_ADDRESS 0x79D4u    /* 0639D4 */
-#define maggie_animations_0_sprites_2_ADDRESS 0x79DAu    /* 0639DA */
-#define maggie_animations_1_ADDRESS 0x79E0u    /* 0639E0 */
-#define maggie_animations_1_sprites_ADDRESS 0x79FCu    /* 0639FC */
-#define maggie_animations_1_sprites_2_ADDRESS 0x7A08u    /* 063A08 */
-#define maggie_animations_1_sprites_3_ADDRESS 0x7A14u    /* 063A14 */
-#define maggie_animations_1_sprites_4_ADDRESS 0x7A20u    /* 063A20 */
-#define maggie_animations_1_sprites_5_ADDRESS 0x7A2Cu    /* 063A2C */
-#define maggie_animations_1_sprites_6_ADDRESS 0x7A38u    /* 063A38 */
-#define maggie_animations_2_ADDRESS 0x7A44u    /* 063A44 */
-#define maggie_animations_2_sprites_ADDRESS 0x7A68u    /* 063A68 */
-#define maggie_animations_2_sprites_2_ADDRESS 0x7A7Au    /* 063A7A */
-#define maggie_animations_2_sprites_3_ADDRESS 0x7A8Cu    /* 063A8C */
-#define maggie_animations_2_sprites_4_ADDRESS 0x7A9Eu    /* 063A9E */
-#define maggie_animations_2_sprites_5_ADDRESS 0x7AB0u    /* 063AB0 */
-#define maggie_animations_2_sprites_6_ADDRESS 0x7AC2u    /* 063AC2 */
-#define maggie_animations_2_sprites_7_ADDRESS 0x7AD4u    /* 063AD4 */
-#define maggie_animations_2_sprites_8_ADDRESS 0x7AE6u    /* 063AE6 */
-#define maggie_animations_3_ADDRESS 0x7AF8u    /* 063AF8 */
-#define maggie_animations_3_sprites_ADDRESS 0x7B0Cu    /* 063B0C */
-#define maggie_animations_3_sprites_2_ADDRESS 0x7B12u    /* 063B12 */
-#define maggie_animations_3_sprites_3_ADDRESS 0x7B18u    /* 063B18 */
-#define maggie_animations_3_sprites_4_ADDRESS 0x7B1Eu    /* 063B1E */
-#define maggie_animations_4_ADDRESS 0x7B30u    /* 063B30 */
-#define maggie_animations_4_sprites_ADDRESS 0x7B38u    /* 063B38 */
-#define maggie_animations_5_ADDRESS 0x7B44u    /* 063B44 */
-#define maggie_animations_5_sprites_ADDRESS 0x7B50u    /* 063B50 */
-#define maggie_animations_5_sprites_2_ADDRESS 0x7B5Cu    /* 063B5C */
-#define maggie_animations_6_ADDRESS 0x7B6Eu    /* 063B6E */
-#define maggie_animations_6_sprites_ADDRESS 0x7B82u    /* 063B82 */
-#define maggie_animations_6_sprites_2_ADDRESS 0x7B8Eu    /* 063B8E */
-#define maggie_animations_6_sprites_3_ADDRESS 0x7B9Au    /* 063B9A */
-#define maggie_animations_7_ADDRESS 0x7BA6u    /* 063BA6 */
-#define maggie_animations_7_sprites_ADDRESS 0x7BBAu    /* 063BBA */
-#define maggie_animations_7_sprites_2_ADDRESS 0x7BC6u    /* 063BC6 */
-#define maggie_animations_7_sprites_3_ADDRESS 0x7BD2u    /* 063BD2 */
-#define maggie_animations_8_ADDRESS 0x7BDEu    /* 063BDE */
-#define maggie_animations_8_sprites_ADDRESS 0x7BF6u    /* 063BF6 */
-#define maggie_animations_8_sprites_2_ADDRESS 0x7C02u    /* 063C02 */
-#define maggie_animations_8_sprites_3_ADDRESS 0x7C0Eu    /* 063C0E */
-#define maggie_animations_8_sprites_4_ADDRESS 0x7C1Au    /* 063C1A */
-#define maggie_animations_8_sprites_5_ADDRESS 0x7C26u    /* 063C26 */
-#define maggie_animations_9_ADDRESS 0x7C32u    /* 063C32 */
-#define maggie_animations_9_sprites_ADDRESS 0x7C42u    /* 063C42 */
-#define maggie_animations_9_sprites_2_ADDRESS 0x7C4Eu    /* 063C4E */
-#define maggie_animations_10_ADDRESS 0x7C5Au    /* 063C5A */
-#define maggie_animations_10_sprites_ADDRESS 0x7C72u    /* 063C72 */
-#define maggie_animations_10_sprites_2_ADDRESS 0x7C84u    /* 063C84 */
-#define maggie_animations_10_sprites_3_ADDRESS 0x7C96u    /* 063C96 */
-#define maggie_animations_10_sprites_4_ADDRESS 0x7CA8u    /* 063CA8 */
-#define maggie_animations_10_sprites_5_ADDRESS 0x7CC0u    /* 063CC0 */
-#define maggie_animations_11_ADDRESS 0x7CE4u    /* 063CE4 */
-#define maggie_animations_11_sprites_ADDRESS 0x7CF4u    /* 063CF4 */
-#define maggie_animations_11_sprites_2_ADDRESS 0x7D12u    /* 063D12 */
-#define maggie_animations_11_sprites_3_ADDRESS 0x7D30u    /* 063D30 */
-#define maggie_animations_12_ADDRESS 0x7D48u    /* 063D48 */
-#define maggie_animations_12_sprites_ADDRESS 0x7D50u    /* 063D50 */
+#define hammer_animations_ADDRESS_4p 0x771Au    /* 06371A */
+#define hammer_animations_ADDRESS_2p 0x7734u    /* 063734 */
+#define hammer_animations_ADDRESS VERSIONED(hammer_animations_ADDRESS_4p, hammer_animations_ADDRESS_2p)
+#define hammer_animations_0_ADDRESS_4p 0x771Eu    /* 06371E */
+#define hammer_animations_0_ADDRESS_2p 0x7738u    /* 063738 */
+#define hammer_animations_0_ADDRESS VERSIONED(hammer_animations_0_ADDRESS_4p, hammer_animations_0_ADDRESS_2p)
+#define hammer_animations_0_sprites_ADDRESS_4p 0x7726u    /* 063726 */
+#define hammer_animations_0_sprites_ADDRESS_2p 0x7740u    /* 063740 */
+#define hammer_animations_0_sprites_ADDRESS VERSIONED(hammer_animations_0_sprites_ADDRESS_4p, hammer_animations_0_sprites_ADDRESS_2p)
+#define hammer_animations_1_ADDRESS_4p 0x772Cu    /* 06372C */
+#define hammer_animations_1_ADDRESS_2p 0x7746u    /* 063746 */
+#define hammer_animations_1_ADDRESS VERSIONED(hammer_animations_1_ADDRESS_4p, hammer_animations_1_ADDRESS_2p)
+#define hammer_animations_1_sprites_ADDRESS_4p 0x7734u    /* 063734 */
+#define hammer_animations_1_sprites_ADDRESS_2p 0x774Eu    /* 06374E */
+#define hammer_animations_1_sprites_ADDRESS VERSIONED(hammer_animations_1_sprites_ADDRESS_4p, hammer_animations_1_sprites_ADDRESS_2p)
+#define slingshot_animations_ADDRESS_4p 0x7752u    /* 063752 */
+#define slingshot_animations_ADDRESS_2p 0x776Cu    /* 06376C */
+#define slingshot_animations_ADDRESS VERSIONED(slingshot_animations_ADDRESS_4p, slingshot_animations_ADDRESS_2p)
+#define slingshot_animations_0_ADDRESS_4p 0x7758u    /* 063758 */
+#define slingshot_animations_0_ADDRESS_2p 0x7772u    /* 063772 */
+#define slingshot_animations_0_ADDRESS VERSIONED(slingshot_animations_0_ADDRESS_4p, slingshot_animations_0_ADDRESS_2p)
+#define slingshot_animations_0_sprites_ADDRESS_4p 0x7760u    /* 063760 */
+#define slingshot_animations_0_sprites_ADDRESS_2p 0x777Au    /* 06377A */
+#define slingshot_animations_0_sprites_ADDRESS VERSIONED(slingshot_animations_0_sprites_ADDRESS_4p, slingshot_animations_0_sprites_ADDRESS_2p)
+#define slingshot_animations_1_ADDRESS_4p 0x7766u    /* 063766 */
+#define slingshot_animations_1_ADDRESS_2p 0x7780u    /* 063780 */
+#define slingshot_animations_1_ADDRESS VERSIONED(slingshot_animations_1_ADDRESS_4p, slingshot_animations_1_ADDRESS_2p)
+#define slingshot_animations_1_sprites_ADDRESS_4p 0x776Eu    /* 06376E */
+#define slingshot_animations_1_sprites_ADDRESS_2p 0x7788u    /* 063788 */
+#define slingshot_animations_1_sprites_ADDRESS VERSIONED(slingshot_animations_1_sprites_ADDRESS_4p, slingshot_animations_1_sprites_ADDRESS_2p)
+#define slingshot_animations_2_ADDRESS_4p 0x778Cu    /* 06378C */
+#define slingshot_animations_2_ADDRESS_2p 0x77A6u    /* 0637A6 */
+#define slingshot_animations_2_ADDRESS VERSIONED(slingshot_animations_2_ADDRESS_4p, slingshot_animations_2_ADDRESS_2p)
+#define slingshot_animations_2_sprites_ADDRESS_4p 0x7794u    /* 063794 */
+#define slingshot_animations_2_sprites_ADDRESS_2p 0x77AEu    /* 0637AE */
+#define slingshot_animations_2_sprites_ADDRESS VERSIONED(slingshot_animations_2_sprites_ADDRESS_4p, slingshot_animations_2_sprites_ADDRESS_2p)
+#define food_animations_ADDRESS_4p 0x779Au    /* 06379A */
+#define food_animations_ADDRESS_2p 0x77B4u    /* 0637B4 */
+#define food_animations_ADDRESS VERSIONED(food_animations_ADDRESS_4p, food_animations_ADDRESS_2p)
+#define food_animations_14_ADDRESS_4p 0x77C2u    /* 0637C2 */
+#define food_animations_14_ADDRESS_2p 0x77DCu    /* 0637DC */
+#define food_animations_14_ADDRESS VERSIONED(food_animations_14_ADDRESS_4p, food_animations_14_ADDRESS_2p)
+#define food_animations_14_sprites_ADDRESS_4p 0x77D6u    /* 0637D6 */
+#define food_animations_14_sprites_ADDRESS_2p 0x77F0u    /* 0637F0 */
+#define food_animations_14_sprites_ADDRESS VERSIONED(food_animations_14_sprites_ADDRESS_4p, food_animations_14_sprites_ADDRESS_2p)
+#define food_animations_14_sprites_2_ADDRESS_4p 0x77DCu    /* 0637DC */
+#define food_animations_14_sprites_2_ADDRESS_2p 0x77F6u    /* 0637F6 */
+#define food_animations_14_sprites_2_ADDRESS VERSIONED(food_animations_14_sprites_2_ADDRESS_4p, food_animations_14_sprites_2_ADDRESS_2p)
+#define food_animations_14_sprites_3_ADDRESS_4p 0x77E2u    /* 0637E2 */
+#define food_animations_14_sprites_3_ADDRESS_2p 0x77FCu    /* 0637FC */
+#define food_animations_14_sprites_3_ADDRESS VERSIONED(food_animations_14_sprites_3_ADDRESS_4p, food_animations_14_sprites_3_ADDRESS_2p)
+#define food_animations_16_ADDRESS_4p 0x77E8u    /* 0637E8 */
+#define food_animations_16_ADDRESS_2p 0x7802u    /* 063802 */
+#define food_animations_16_ADDRESS VERSIONED(food_animations_16_ADDRESS_4p, food_animations_16_ADDRESS_2p)
+#define food_animations_16_sprites_ADDRESS_4p 0x77FCu    /* 0637FC */
+#define food_animations_16_sprites_ADDRESS_2p 0x7816u    /* 063816 */
+#define food_animations_16_sprites_ADDRESS VERSIONED(food_animations_16_sprites_ADDRESS_4p, food_animations_16_sprites_ADDRESS_2p)
+#define food_animations_16_sprites_2_ADDRESS_4p 0x7802u    /* 063802 */
+#define food_animations_16_sprites_2_ADDRESS_2p 0x781Cu    /* 06381C */
+#define food_animations_16_sprites_2_ADDRESS VERSIONED(food_animations_16_sprites_2_ADDRESS_4p, food_animations_16_sprites_2_ADDRESS_2p)
+#define food_animations_16_sprites_3_ADDRESS_4p 0x7808u    /* 063808 */
+#define food_animations_16_sprites_3_ADDRESS_2p 0x7822u    /* 063822 */
+#define food_animations_16_sprites_3_ADDRESS VERSIONED(food_animations_16_sprites_3_ADDRESS_4p, food_animations_16_sprites_3_ADDRESS_2p)
+#define food_animations_0_ADDRESS_4p 0x780Eu    /* 06380E */
+#define food_animations_0_ADDRESS_2p 0x7828u    /* 063828 */
+#define food_animations_0_ADDRESS VERSIONED(food_animations_0_ADDRESS_4p, food_animations_0_ADDRESS_2p)
+#define food_animations_0_sprites_ADDRESS_4p 0x7816u    /* 063816 */
+#define food_animations_0_sprites_ADDRESS_2p 0x7830u    /* 063830 */
+#define food_animations_0_sprites_ADDRESS VERSIONED(food_animations_0_sprites_ADDRESS_4p, food_animations_0_sprites_ADDRESS_2p)
+#define food_animations_1_ADDRESS_4p 0x781Cu    /* 06381C */
+#define food_animations_1_ADDRESS_2p 0x7836u    /* 063836 */
+#define food_animations_1_ADDRESS VERSIONED(food_animations_1_ADDRESS_4p, food_animations_1_ADDRESS_2p)
+#define food_animations_1_sprites_ADDRESS_4p 0x7824u    /* 063824 */
+#define food_animations_1_sprites_ADDRESS_2p 0x783Eu    /* 06383E */
+#define food_animations_1_sprites_ADDRESS VERSIONED(food_animations_1_sprites_ADDRESS_4p, food_animations_1_sprites_ADDRESS_2p)
+#define food_animations_2_ADDRESS_4p 0x7842u    /* 063842 */
+#define food_animations_2_ADDRESS_2p 0x785Cu    /* 06385C */
+#define food_animations_2_ADDRESS VERSIONED(food_animations_2_ADDRESS_4p, food_animations_2_ADDRESS_2p)
+#define food_animations_2_sprites_ADDRESS_4p 0x784Au    /* 06384A */
+#define food_animations_2_sprites_ADDRESS_2p 0x7864u    /* 063864 */
+#define food_animations_2_sprites_ADDRESS VERSIONED(food_animations_2_sprites_ADDRESS_4p, food_animations_2_sprites_ADDRESS_2p)
+#define food_animations_3_ADDRESS_4p 0x7850u    /* 063850 */
+#define food_animations_3_ADDRESS_2p 0x786Au    /* 06386A */
+#define food_animations_3_ADDRESS VERSIONED(food_animations_3_ADDRESS_4p, food_animations_3_ADDRESS_2p)
+#define food_animations_3_sprites_ADDRESS_4p 0x7858u    /* 063858 */
+#define food_animations_3_sprites_ADDRESS_2p 0x7872u    /* 063872 */
+#define food_animations_3_sprites_ADDRESS VERSIONED(food_animations_3_sprites_ADDRESS_4p, food_animations_3_sprites_ADDRESS_2p)
+#define food_animations_4_ADDRESS_4p 0x7876u    /* 063876 */
+#define food_animations_4_ADDRESS_2p 0x7890u    /* 063890 */
+#define food_animations_4_ADDRESS VERSIONED(food_animations_4_ADDRESS_4p, food_animations_4_ADDRESS_2p)
+#define food_animations_4_sprites_ADDRESS_4p 0x787Eu    /* 06387E */
+#define food_animations_4_sprites_ADDRESS_2p 0x7898u    /* 063898 */
+#define food_animations_4_sprites_ADDRESS VERSIONED(food_animations_4_sprites_ADDRESS_4p, food_animations_4_sprites_ADDRESS_2p)
+#define food_animations_5_ADDRESS_4p 0x7884u    /* 063884 */
+#define food_animations_5_ADDRESS_2p 0x789Eu    /* 06389E */
+#define food_animations_5_ADDRESS VERSIONED(food_animations_5_ADDRESS_4p, food_animations_5_ADDRESS_2p)
+#define food_animations_5_sprites_ADDRESS_4p 0x788Cu    /* 06388C */
+#define food_animations_5_sprites_ADDRESS_2p 0x78A6u    /* 0638A6 */
+#define food_animations_5_sprites_ADDRESS VERSIONED(food_animations_5_sprites_ADDRESS_4p, food_animations_5_sprites_ADDRESS_2p)
+#define food_animations_6_ADDRESS_4p 0x78AAu    /* 0638AA */
+#define food_animations_6_ADDRESS_2p 0x78C4u    /* 0638C4 */
+#define food_animations_6_ADDRESS VERSIONED(food_animations_6_ADDRESS_4p, food_animations_6_ADDRESS_2p)
+#define food_animations_6_sprites_ADDRESS_4p 0x78B2u    /* 0638B2 */
+#define food_animations_6_sprites_ADDRESS_2p 0x78CCu    /* 0638CC */
+#define food_animations_6_sprites_ADDRESS VERSIONED(food_animations_6_sprites_ADDRESS_4p, food_animations_6_sprites_ADDRESS_2p)
+#define food_animations_7_ADDRESS_4p 0x78B8u    /* 0638B8 */
+#define food_animations_7_ADDRESS_2p 0x78D2u    /* 0638D2 */
+#define food_animations_7_ADDRESS VERSIONED(food_animations_7_ADDRESS_4p, food_animations_7_ADDRESS_2p)
+#define food_animations_7_sprites_ADDRESS_4p 0x78C0u    /* 0638C0 */
+#define food_animations_7_sprites_ADDRESS_2p 0x78DAu    /* 0638DA */
+#define food_animations_7_sprites_ADDRESS VERSIONED(food_animations_7_sprites_ADDRESS_4p, food_animations_7_sprites_ADDRESS_2p)
+#define food_animations_10_ADDRESS_4p 0x78DEu    /* 0638DE */
+#define food_animations_10_ADDRESS_2p 0x78F8u    /* 0638F8 */
+#define food_animations_10_ADDRESS VERSIONED(food_animations_10_ADDRESS_4p, food_animations_10_ADDRESS_2p)
+#define food_animations_10_sprites_ADDRESS_4p 0x78E6u    /* 0638E6 */
+#define food_animations_10_sprites_ADDRESS_2p 0x7900u    /* 063900 */
+#define food_animations_10_sprites_ADDRESS VERSIONED(food_animations_10_sprites_ADDRESS_4p, food_animations_10_sprites_ADDRESS_2p)
+#define food_animations_11_ADDRESS_4p 0x78ECu    /* 0638EC */
+#define food_animations_11_ADDRESS_2p 0x7906u    /* 063906 */
+#define food_animations_11_ADDRESS VERSIONED(food_animations_11_ADDRESS_4p, food_animations_11_ADDRESS_2p)
+#define food_animations_11_sprites_ADDRESS_4p 0x78F4u    /* 0638F4 */
+#define food_animations_11_sprites_ADDRESS_2p 0x790Eu    /* 06390E */
+#define food_animations_11_sprites_ADDRESS VERSIONED(food_animations_11_sprites_ADDRESS_4p, food_animations_11_sprites_ADDRESS_2p)
+#define food_animations_12_ADDRESS_4p 0x7912u    /* 063912 */
+#define food_animations_12_ADDRESS_2p 0x792Cu    /* 06392C */
+#define food_animations_12_ADDRESS VERSIONED(food_animations_12_ADDRESS_4p, food_animations_12_ADDRESS_2p)
+#define food_animations_12_sprites_ADDRESS_4p 0x791Au    /* 06391A */
+#define food_animations_12_sprites_ADDRESS_2p 0x7934u    /* 063934 */
+#define food_animations_12_sprites_ADDRESS VERSIONED(food_animations_12_sprites_ADDRESS_4p, food_animations_12_sprites_ADDRESS_2p)
+#define food_animations_13_ADDRESS_4p 0x7920u    /* 063920 */
+#define food_animations_13_ADDRESS_2p 0x793Au    /* 06393A */
+#define food_animations_13_ADDRESS VERSIONED(food_animations_13_ADDRESS_4p, food_animations_13_ADDRESS_2p)
+#define food_animations_13_sprites_ADDRESS_4p 0x7928u    /* 063928 */
+#define food_animations_13_sprites_ADDRESS_2p 0x7942u    /* 063942 */
+#define food_animations_13_sprites_ADDRESS VERSIONED(food_animations_13_sprites_ADDRESS_4p, food_animations_13_sprites_ADDRESS_2p)
+#define food_animations_8_ADDRESS_4p 0x7946u    /* 063946 */
+#define food_animations_8_ADDRESS_2p 0x7960u    /* 063960 */
+#define food_animations_8_ADDRESS VERSIONED(food_animations_8_ADDRESS_4p, food_animations_8_ADDRESS_2p)
+#define food_animations_8_sprites_ADDRESS_4p 0x794Eu    /* 06394E */
+#define food_animations_8_sprites_ADDRESS_2p 0x7968u    /* 063968 */
+#define food_animations_8_sprites_ADDRESS VERSIONED(food_animations_8_sprites_ADDRESS_4p, food_animations_8_sprites_ADDRESS_2p)
+#define food_animations_9_ADDRESS_4p 0x7954u    /* 063954 */
+#define food_animations_9_ADDRESS_2p 0x796Eu    /* 06396E */
+#define food_animations_9_ADDRESS VERSIONED(food_animations_9_ADDRESS_4p, food_animations_9_ADDRESS_2p)
+#define food_animations_9_sprites_ADDRESS_4p 0x795Cu    /* 06395C */
+#define food_animations_9_sprites_ADDRESS_2p 0x7976u    /* 063976 */
+#define food_animations_9_sprites_ADDRESS VERSIONED(food_animations_9_sprites_ADDRESS_4p, food_animations_9_sprites_ADDRESS_2p)
+#define food_animations_18_ADDRESS_4p 0x797Au    /* 06397A */
+#define food_animations_18_ADDRESS_2p 0x7994u    /* 063994 */
+#define food_animations_18_ADDRESS VERSIONED(food_animations_18_ADDRESS_4p, food_animations_18_ADDRESS_2p)
+#define food_animations_18_sprites_ADDRESS_4p 0x7982u    /* 063982 */
+#define food_animations_18_sprites_ADDRESS_2p 0x799Cu    /* 06399C */
+#define food_animations_18_sprites_ADDRESS VERSIONED(food_animations_18_sprites_ADDRESS_4p, food_animations_18_sprites_ADDRESS_2p)
+#define food_animations_19_ADDRESS_4p 0x7988u    /* 063988 */
+#define food_animations_19_ADDRESS_2p 0x79A2u    /* 0639A2 */
+#define food_animations_19_ADDRESS VERSIONED(food_animations_19_ADDRESS_4p, food_animations_19_ADDRESS_2p)
+#define food_animations_19_sprites_ADDRESS_4p 0x7990u    /* 063990 */
+#define food_animations_19_sprites_ADDRESS_2p 0x79AAu    /* 0639AA */
+#define food_animations_19_sprites_ADDRESS VERSIONED(food_animations_19_sprites_ADDRESS_4p, food_animations_19_sprites_ADDRESS_2p)
+#define maggie_animations_ADDRESS_4p 0x79AEu    /* 0639AE */
+#define maggie_animations_ADDRESS_2p 0x79C8u    /* 0639C8 */
+#define maggie_animations_ADDRESS VERSIONED(maggie_animations_ADDRESS_4p, maggie_animations_ADDRESS_2p)
+#define maggie_animations_0_ADDRESS_4p 0x79C8u    /* 0639C8 */
+#define maggie_animations_0_ADDRESS_2p 0x79E4u    /* 0639E4 */
+#define maggie_animations_0_ADDRESS VERSIONED(maggie_animations_0_ADDRESS_4p, maggie_animations_0_ADDRESS_2p)
+#define maggie_animations_0_sprites_ADDRESS_4p 0x79D4u    /* 0639D4 */
+#define maggie_animations_0_sprites_ADDRESS_2p 0x79F0u    /* 0639F0 */
+#define maggie_animations_0_sprites_ADDRESS VERSIONED(maggie_animations_0_sprites_ADDRESS_4p, maggie_animations_0_sprites_ADDRESS_2p)
+#define maggie_animations_0_sprites_2_ADDRESS_4p 0x79DAu    /* 0639DA */
+#define maggie_animations_0_sprites_2_ADDRESS_2p 0x79F6u    /* 0639F6 */
+#define maggie_animations_0_sprites_2_ADDRESS VERSIONED(maggie_animations_0_sprites_2_ADDRESS_4p, maggie_animations_0_sprites_2_ADDRESS_2p)
+#define maggie_animations_1_ADDRESS_4p 0x79E0u    /* 0639E0 */
+#define maggie_animations_1_ADDRESS_2p 0x79FCu    /* 0639FC */
+#define maggie_animations_1_ADDRESS VERSIONED(maggie_animations_1_ADDRESS_4p, maggie_animations_1_ADDRESS_2p)
+#define maggie_animations_1_sprites_ADDRESS_4p 0x79FCu    /* 0639FC */
+#define maggie_animations_1_sprites_ADDRESS_2p 0x7A18u    /* 063A18 */
+#define maggie_animations_1_sprites_ADDRESS VERSIONED(maggie_animations_1_sprites_ADDRESS_4p, maggie_animations_1_sprites_ADDRESS_2p)
+#define maggie_animations_1_sprites_2_ADDRESS_4p 0x7A08u    /* 063A08 */
+#define maggie_animations_1_sprites_2_ADDRESS_2p 0x7A24u    /* 063A24 */
+#define maggie_animations_1_sprites_2_ADDRESS VERSIONED(maggie_animations_1_sprites_2_ADDRESS_4p, maggie_animations_1_sprites_2_ADDRESS_2p)
+#define maggie_animations_1_sprites_3_ADDRESS_4p 0x7A14u    /* 063A14 */
+#define maggie_animations_1_sprites_3_ADDRESS_2p 0x7A30u    /* 063A30 */
+#define maggie_animations_1_sprites_3_ADDRESS VERSIONED(maggie_animations_1_sprites_3_ADDRESS_4p, maggie_animations_1_sprites_3_ADDRESS_2p)
+#define maggie_animations_1_sprites_4_ADDRESS_4p 0x7A20u    /* 063A20 */
+#define maggie_animations_1_sprites_4_ADDRESS_2p 0x7A3Cu    /* 063A3C */
+#define maggie_animations_1_sprites_4_ADDRESS VERSIONED(maggie_animations_1_sprites_4_ADDRESS_4p, maggie_animations_1_sprites_4_ADDRESS_2p)
+#define maggie_animations_1_sprites_5_ADDRESS_4p 0x7A2Cu    /* 063A2C */
+#define maggie_animations_1_sprites_5_ADDRESS_2p 0x7A48u    /* 063A48 */
+#define maggie_animations_1_sprites_5_ADDRESS VERSIONED(maggie_animations_1_sprites_5_ADDRESS_4p, maggie_animations_1_sprites_5_ADDRESS_2p)
+#define maggie_animations_1_sprites_6_ADDRESS_4p 0x7A38u    /* 063A38 */
+#define maggie_animations_1_sprites_6_ADDRESS_2p 0x7A54u    /* 063A54 */
+#define maggie_animations_1_sprites_6_ADDRESS VERSIONED(maggie_animations_1_sprites_6_ADDRESS_4p, maggie_animations_1_sprites_6_ADDRESS_2p)
+#define maggie_animations_2_ADDRESS_4p 0x7A44u    /* 063A44 */
+#define maggie_animations_2_ADDRESS_2p 0x7A60u    /* 063A60 */
+#define maggie_animations_2_ADDRESS VERSIONED(maggie_animations_2_ADDRESS_4p, maggie_animations_2_ADDRESS_2p)
+#define maggie_animations_2_sprites_ADDRESS_4p 0x7A68u    /* 063A68 */
+#define maggie_animations_2_sprites_ADDRESS_2p 0x7A84u    /* 063A84 */
+#define maggie_animations_2_sprites_ADDRESS VERSIONED(maggie_animations_2_sprites_ADDRESS_4p, maggie_animations_2_sprites_ADDRESS_2p)
+#define maggie_animations_2_sprites_2_ADDRESS_4p 0x7A7Au    /* 063A7A */
+#define maggie_animations_2_sprites_2_ADDRESS_2p 0x7A96u    /* 063A96 */
+#define maggie_animations_2_sprites_2_ADDRESS VERSIONED(maggie_animations_2_sprites_2_ADDRESS_4p, maggie_animations_2_sprites_2_ADDRESS_2p)
+#define maggie_animations_2_sprites_3_ADDRESS_4p 0x7A8Cu    /* 063A8C */
+#define maggie_animations_2_sprites_3_ADDRESS_2p 0x7AA8u    /* 063AA8 */
+#define maggie_animations_2_sprites_3_ADDRESS VERSIONED(maggie_animations_2_sprites_3_ADDRESS_4p, maggie_animations_2_sprites_3_ADDRESS_2p)
+#define maggie_animations_2_sprites_4_ADDRESS_4p 0x7A9Eu    /* 063A9E */
+#define maggie_animations_2_sprites_4_ADDRESS_2p 0x7ABAu    /* 063ABA */
+#define maggie_animations_2_sprites_4_ADDRESS VERSIONED(maggie_animations_2_sprites_4_ADDRESS_4p, maggie_animations_2_sprites_4_ADDRESS_2p)
+#define maggie_animations_2_sprites_5_ADDRESS_4p 0x7AB0u    /* 063AB0 */
+#define maggie_animations_2_sprites_5_ADDRESS_2p 0x7ACCu    /* 063ACC */
+#define maggie_animations_2_sprites_5_ADDRESS VERSIONED(maggie_animations_2_sprites_5_ADDRESS_4p, maggie_animations_2_sprites_5_ADDRESS_2p)
+#define maggie_animations_2_sprites_6_ADDRESS_4p 0x7AC2u    /* 063AC2 */
+#define maggie_animations_2_sprites_6_ADDRESS_2p 0x7ADEu    /* 063ADE */
+#define maggie_animations_2_sprites_6_ADDRESS VERSIONED(maggie_animations_2_sprites_6_ADDRESS_4p, maggie_animations_2_sprites_6_ADDRESS_2p)
+#define maggie_animations_2_sprites_7_ADDRESS_4p 0x7AD4u    /* 063AD4 */
+#define maggie_animations_2_sprites_7_ADDRESS_2p 0x7AF0u    /* 063AF0 */
+#define maggie_animations_2_sprites_7_ADDRESS VERSIONED(maggie_animations_2_sprites_7_ADDRESS_4p, maggie_animations_2_sprites_7_ADDRESS_2p)
+#define maggie_animations_2_sprites_8_ADDRESS_4p 0x7AE6u    /* 063AE6 */
+#define maggie_animations_2_sprites_8_ADDRESS_2p 0x7B02u    /* 063B02 */
+#define maggie_animations_2_sprites_8_ADDRESS VERSIONED(maggie_animations_2_sprites_8_ADDRESS_4p, maggie_animations_2_sprites_8_ADDRESS_2p)
+#define maggie_animations_3_ADDRESS_4p 0x7AF8u    /* 063AF8 */
+#define maggie_animations_3_ADDRESS_2p 0x7B14u    /* 063B14 */
+#define maggie_animations_3_ADDRESS VERSIONED(maggie_animations_3_ADDRESS_4p, maggie_animations_3_ADDRESS_2p)
+#define maggie_animations_3_sprites_ADDRESS_4p 0x7B0Cu    /* 063B0C */
+#define maggie_animations_3_sprites_ADDRESS_2p 0x7B28u    /* 063B28 */
+#define maggie_animations_3_sprites_ADDRESS VERSIONED(maggie_animations_3_sprites_ADDRESS_4p, maggie_animations_3_sprites_ADDRESS_2p)
+#define maggie_animations_3_sprites_2_ADDRESS_4p 0x7B12u    /* 063B12 */
+#define maggie_animations_3_sprites_2_ADDRESS_2p 0x7B2Eu    /* 063B2E */
+#define maggie_animations_3_sprites_2_ADDRESS VERSIONED(maggie_animations_3_sprites_2_ADDRESS_4p, maggie_animations_3_sprites_2_ADDRESS_2p)
+#define maggie_animations_3_sprites_3_ADDRESS_4p 0x7B18u    /* 063B18 */
+#define maggie_animations_3_sprites_3_ADDRESS_2p 0x7B34u    /* 063B34 */
+#define maggie_animations_3_sprites_3_ADDRESS VERSIONED(maggie_animations_3_sprites_3_ADDRESS_4p, maggie_animations_3_sprites_3_ADDRESS_2p)
+#define maggie_animations_3_sprites_4_ADDRESS_4p 0x7B1Eu    /* 063B1E */
+#define maggie_animations_3_sprites_4_ADDRESS_2p 0x7B3Au    /* 063B3A */
+#define maggie_animations_3_sprites_4_ADDRESS VERSIONED(maggie_animations_3_sprites_4_ADDRESS_4p, maggie_animations_3_sprites_4_ADDRESS_2p)
+#define maggie_animations_4_ADDRESS_4p 0x7B30u    /* 063B30 */
+#define maggie_animations_4_ADDRESS_2p 0x7B4Cu    /* 063B4C */
+#define maggie_animations_4_ADDRESS VERSIONED(maggie_animations_4_ADDRESS_4p, maggie_animations_4_ADDRESS_2p)
+#define maggie_animations_4_sprites_ADDRESS_4p 0x7B38u    /* 063B38 */
+#define maggie_animations_4_sprites_ADDRESS_2p 0x7B54u    /* 063B54 */
+#define maggie_animations_4_sprites_ADDRESS VERSIONED(maggie_animations_4_sprites_ADDRESS_4p, maggie_animations_4_sprites_ADDRESS_2p)
+#define maggie_animations_5_ADDRESS_4p 0x7B44u    /* 063B44 */
+#define maggie_animations_5_ADDRESS_2p 0x7B60u    /* 063B60 */
+#define maggie_animations_5_ADDRESS VERSIONED(maggie_animations_5_ADDRESS_4p, maggie_animations_5_ADDRESS_2p)
+#define maggie_animations_5_sprites_ADDRESS_4p 0x7B50u    /* 063B50 */
+#define maggie_animations_5_sprites_ADDRESS_2p 0x7B6Cu    /* 063B6C */
+#define maggie_animations_5_sprites_ADDRESS VERSIONED(maggie_animations_5_sprites_ADDRESS_4p, maggie_animations_5_sprites_ADDRESS_2p)
+#define maggie_animations_5_sprites_2_ADDRESS_4p 0x7B5Cu    /* 063B5C */
+#define maggie_animations_5_sprites_2_ADDRESS_2p 0x7B78u    /* 063B78 */
+#define maggie_animations_5_sprites_2_ADDRESS VERSIONED(maggie_animations_5_sprites_2_ADDRESS_4p, maggie_animations_5_sprites_2_ADDRESS_2p)
+#define maggie_animations_6_ADDRESS_4p 0x7B6Eu    /* 063B6E */
+#define maggie_animations_6_ADDRESS_2p 0x7B8Au    /* 063B8A */
+#define maggie_animations_6_ADDRESS VERSIONED(maggie_animations_6_ADDRESS_4p, maggie_animations_6_ADDRESS_2p)
+#define maggie_animations_6_sprites_ADDRESS_4p 0x7B82u    /* 063B82 */
+#define maggie_animations_6_sprites_ADDRESS_2p 0x7B9Eu    /* 063B9E */
+#define maggie_animations_6_sprites_ADDRESS VERSIONED(maggie_animations_6_sprites_ADDRESS_4p, maggie_animations_6_sprites_ADDRESS_2p)
+#define maggie_animations_6_sprites_2_ADDRESS_4p 0x7B8Eu    /* 063B8E */
+#define maggie_animations_6_sprites_2_ADDRESS_2p 0x7BAAu    /* 063BAA */
+#define maggie_animations_6_sprites_2_ADDRESS VERSIONED(maggie_animations_6_sprites_2_ADDRESS_4p, maggie_animations_6_sprites_2_ADDRESS_2p)
+#define maggie_animations_6_sprites_3_ADDRESS_4p 0x7B9Au    /* 063B9A */
+#define maggie_animations_6_sprites_3_ADDRESS_2p 0x7BB6u    /* 063BB6 */
+#define maggie_animations_6_sprites_3_ADDRESS VERSIONED(maggie_animations_6_sprites_3_ADDRESS_4p, maggie_animations_6_sprites_3_ADDRESS_2p)
+#define maggie_animations_7_ADDRESS_4p 0x7BA6u    /* 063BA6 */
+#define maggie_animations_7_ADDRESS_2p 0x7BC2u    /* 063BC2 */
+#define maggie_animations_7_ADDRESS VERSIONED(maggie_animations_7_ADDRESS_4p, maggie_animations_7_ADDRESS_2p)
+#define maggie_animations_7_sprites_ADDRESS_4p 0x7BBAu    /* 063BBA */
+#define maggie_animations_7_sprites_ADDRESS_2p 0x7BD6u    /* 063BD6 */
+#define maggie_animations_7_sprites_ADDRESS VERSIONED(maggie_animations_7_sprites_ADDRESS_4p, maggie_animations_7_sprites_ADDRESS_2p)
+#define maggie_animations_7_sprites_2_ADDRESS_4p 0x7BC6u    /* 063BC6 */
+#define maggie_animations_7_sprites_2_ADDRESS_2p 0x7BE2u    /* 063BE2 */
+#define maggie_animations_7_sprites_2_ADDRESS VERSIONED(maggie_animations_7_sprites_2_ADDRESS_4p, maggie_animations_7_sprites_2_ADDRESS_2p)
+#define maggie_animations_7_sprites_3_ADDRESS_4p 0x7BD2u    /* 063BD2 */
+#define maggie_animations_7_sprites_3_ADDRESS_2p 0x7BEEu    /* 063BEE */
+#define maggie_animations_7_sprites_3_ADDRESS VERSIONED(maggie_animations_7_sprites_3_ADDRESS_4p, maggie_animations_7_sprites_3_ADDRESS_2p)
+#define maggie_animations_8_ADDRESS_4p 0x7BDEu    /* 063BDE */
+#define maggie_animations_8_ADDRESS_2p 0x7BFAu    /* 063BFA */
+#define maggie_animations_8_ADDRESS VERSIONED(maggie_animations_8_ADDRESS_4p, maggie_animations_8_ADDRESS_2p)
+#define maggie_animations_8_sprites_ADDRESS_4p 0x7BF6u    /* 063BF6 */
+#define maggie_animations_8_sprites_ADDRESS_2p 0x7C12u    /* 063C12 */
+#define maggie_animations_8_sprites_ADDRESS VERSIONED(maggie_animations_8_sprites_ADDRESS_4p, maggie_animations_8_sprites_ADDRESS_2p)
+#define maggie_animations_8_sprites_2_ADDRESS_4p 0x7C02u    /* 063C02 */
+#define maggie_animations_8_sprites_2_ADDRESS_2p 0x7C1Eu    /* 063C1E */
+#define maggie_animations_8_sprites_2_ADDRESS VERSIONED(maggie_animations_8_sprites_2_ADDRESS_4p, maggie_animations_8_sprites_2_ADDRESS_2p)
+#define maggie_animations_8_sprites_3_ADDRESS_4p 0x7C0Eu    /* 063C0E */
+#define maggie_animations_8_sprites_3_ADDRESS_2p 0x7C2Au    /* 063C2A */
+#define maggie_animations_8_sprites_3_ADDRESS VERSIONED(maggie_animations_8_sprites_3_ADDRESS_4p, maggie_animations_8_sprites_3_ADDRESS_2p)
+#define maggie_animations_8_sprites_4_ADDRESS_4p 0x7C1Au    /* 063C1A */
+#define maggie_animations_8_sprites_4_ADDRESS_2p 0x7C36u    /* 063C36 */
+#define maggie_animations_8_sprites_4_ADDRESS VERSIONED(maggie_animations_8_sprites_4_ADDRESS_4p, maggie_animations_8_sprites_4_ADDRESS_2p)
+#define maggie_animations_8_sprites_5_ADDRESS_4p 0x7C26u    /* 063C26 */
+#define maggie_animations_8_sprites_5_ADDRESS_2p 0x7C42u    /* 063C42 */
+#define maggie_animations_8_sprites_5_ADDRESS VERSIONED(maggie_animations_8_sprites_5_ADDRESS_4p, maggie_animations_8_sprites_5_ADDRESS_2p)
+#define maggie_animations_9_ADDRESS_4p 0x7C32u    /* 063C32 */
+#define maggie_animations_9_ADDRESS_2p 0x7C4Eu    /* 063C4E */
+#define maggie_animations_9_ADDRESS VERSIONED(maggie_animations_9_ADDRESS_4p, maggie_animations_9_ADDRESS_2p)
+#define maggie_animations_9_sprites_ADDRESS_4p 0x7C42u    /* 063C42 */
+#define maggie_animations_9_sprites_ADDRESS_2p 0x7C5Eu    /* 063C5E */
+#define maggie_animations_9_sprites_ADDRESS VERSIONED(maggie_animations_9_sprites_ADDRESS_4p, maggie_animations_9_sprites_ADDRESS_2p)
+#define maggie_animations_9_sprites_2_ADDRESS_4p 0x7C4Eu    /* 063C4E */
+#define maggie_animations_9_sprites_2_ADDRESS_2p 0x7C6Au    /* 063C6A */
+#define maggie_animations_9_sprites_2_ADDRESS VERSIONED(maggie_animations_9_sprites_2_ADDRESS_4p, maggie_animations_9_sprites_2_ADDRESS_2p)
+#define maggie_animations_10_ADDRESS_4p 0x7C5Au    /* 063C5A */
+#define maggie_animations_10_ADDRESS_2p 0x7C76u    /* 063C76 */
+#define maggie_animations_10_ADDRESS VERSIONED(maggie_animations_10_ADDRESS_4p, maggie_animations_10_ADDRESS_2p)
+#define maggie_animations_10_sprites_ADDRESS_4p 0x7C72u    /* 063C72 */
+#define maggie_animations_10_sprites_ADDRESS_2p 0x7C8Eu    /* 063C8E */
+#define maggie_animations_10_sprites_ADDRESS VERSIONED(maggie_animations_10_sprites_ADDRESS_4p, maggie_animations_10_sprites_ADDRESS_2p)
+#define maggie_animations_10_sprites_2_ADDRESS_4p 0x7C84u    /* 063C84 */
+#define maggie_animations_10_sprites_2_ADDRESS_2p 0x7CA0u    /* 063CA0 */
+#define maggie_animations_10_sprites_2_ADDRESS VERSIONED(maggie_animations_10_sprites_2_ADDRESS_4p, maggie_animations_10_sprites_2_ADDRESS_2p)
+#define maggie_animations_10_sprites_3_ADDRESS_4p 0x7C96u    /* 063C96 */
+#define maggie_animations_10_sprites_3_ADDRESS_2p 0x7CB2u    /* 063CB2 */
+#define maggie_animations_10_sprites_3_ADDRESS VERSIONED(maggie_animations_10_sprites_3_ADDRESS_4p, maggie_animations_10_sprites_3_ADDRESS_2p)
+#define maggie_animations_10_sprites_4_ADDRESS_4p 0x7CA8u    /* 063CA8 */
+#define maggie_animations_10_sprites_4_ADDRESS_2p 0x7CC4u    /* 063CC4 */
+#define maggie_animations_10_sprites_4_ADDRESS VERSIONED(maggie_animations_10_sprites_4_ADDRESS_4p, maggie_animations_10_sprites_4_ADDRESS_2p)
+#define maggie_animations_10_sprites_5_ADDRESS_4p 0x7CC0u    /* 063CC0 */
+#define maggie_animations_10_sprites_5_ADDRESS_2p 0x7CDCu    /* 063CDC */
+#define maggie_animations_10_sprites_5_ADDRESS VERSIONED(maggie_animations_10_sprites_5_ADDRESS_4p, maggie_animations_10_sprites_5_ADDRESS_2p)
+#define maggie_animations_11_ADDRESS_4p 0x7CE4u    /* 063CE4 */
+#define maggie_animations_11_ADDRESS_2p 0x7D00u    /* 063D00 */
+#define maggie_animations_11_ADDRESS VERSIONED(maggie_animations_11_ADDRESS_4p, maggie_animations_11_ADDRESS_2p)
+#define maggie_animations_11_sprites_ADDRESS_4p 0x7CF4u    /* 063CF4 */
+#define maggie_animations_11_sprites_ADDRESS_2p 0x7D10u    /* 063D10 */
+#define maggie_animations_11_sprites_ADDRESS VERSIONED(maggie_animations_11_sprites_ADDRESS_4p, maggie_animations_11_sprites_ADDRESS_2p)
+#define maggie_animations_11_sprites_2_ADDRESS_4p 0x7D12u    /* 063D12 */
+#define maggie_animations_11_sprites_2_ADDRESS_2p 0x7D2Eu    /* 063D2E */
+#define maggie_animations_11_sprites_2_ADDRESS VERSIONED(maggie_animations_11_sprites_2_ADDRESS_4p, maggie_animations_11_sprites_2_ADDRESS_2p)
+#define maggie_animations_11_sprites_3_ADDRESS_4p 0x7D30u    /* 063D30 */
+#define maggie_animations_11_sprites_3_ADDRESS_2p 0x7D4Cu    /* 063D4C */
+#define maggie_animations_11_sprites_3_ADDRESS VERSIONED(maggie_animations_11_sprites_3_ADDRESS_4p, maggie_animations_11_sprites_3_ADDRESS_2p)
+#define maggie_animations_12_ADDRESS_4p 0x7D48u    /* 063D48 */
+#define maggie_animations_12_ADDRESS_2p 0x7D64u    /* 063D64 */
+#define maggie_animations_12_ADDRESS VERSIONED(maggie_animations_12_ADDRESS_4p, maggie_animations_12_ADDRESS_2p)
+#define maggie_animations_12_sprites_ADDRESS_4p 0x7D50u    /* 063D50 */
+#define maggie_animations_12_sprites_ADDRESS_2p 0x7D6Cu    /* 063D6C */
+#define maggie_animations_12_sprites_ADDRESS VERSIONED(maggie_animations_12_sprites_ADDRESS_4p, maggie_animations_12_sprites_ADDRESS_2p)
 #define maggie_animations_12_sprites_fill_ADDRESS 0x7D62u    /* 063D62 */
 #define maggie_animations_12_sprites_rest_ADDRESS 0x7D8Eu    /* 063D8E */
 #define maggie_animations_12_sprites_rest_2_ADDRESS 0x7D96u    /* 063D96 */
@@ -10805,180 +13385,520 @@ extern const void *reset_vector_data;
 #define krusty_balloon_animations_2_10_sprites_4_ADDRESS 0x6856u    /* 06E856 */
 #define krusty_balloon_animations_2_10_sprites_5_ADDRESS 0x68A4u    /* 06E8A4 */
 #define moe_animations_ADDRESS 0x68FEu    /* 06E8FE */
-#define moe_animations_0_ADDRESS 0x690Cu    /* 06E90C */
-#define moe_animations_0_sprites_ADDRESS 0x691Cu    /* 06E91C */
-#define moe_animations_0_sprites_2_ADDRESS 0x692Eu    /* 06E92E */
-#define moe_animations_0_sprites_3_ADDRESS 0x6946u    /* 06E946 */
-#define moe_animations_1_ADDRESS 0x695Eu    /* 06E95E */
-#define moe_animations_1_sprites_ADDRESS 0x696Au    /* 06E96A */
-#define moe_animations_1_sprites_2_ADDRESS 0x697Cu    /* 06E97C */
-#define moe_animations_2_ADDRESS 0x6988u    /* 06E988 */
-#define moe_animations_2_sprites_ADDRESS 0x6998u    /* 06E998 */
-#define moe_animations_2_sprites_2_ADDRESS 0x69B6u    /* 06E9B6 */
-#define moe_animations_2_sprites_3_ADDRESS 0x69C8u    /* 06E9C8 */
-#define moe_animations_3_ADDRESS 0x69DAu    /* 06E9DA */
-#define moe_animations_3_sprites_ADDRESS 0x69EEu    /* 06E9EE */
-#define moe_animations_4_ADDRESS 0x69FAu    /* 06E9FA */
-#define moe_animations_5_ADDRESS 0x6A06u    /* 06EA06 */
-#define moe_animations_5_sprites_ADDRESS 0x6A1Au    /* 06EA1A */
-#define moe_animations_5_sprites_2_ADDRESS 0x6A4Au    /* 06EA4A */
-#define moe_animations_6_ADDRESS 0x6A80u    /* 06EA80 */
-#define moe_animations_6_sprites_ADDRESS 0x6A88u    /* 06EA88 */
-#define robot_animations_ADDRESS 0x6A8Eu    /* 06EA8E */
-#define robot_animations_0_ADDRESS 0x6ACCu    /* 06EACC */
-#define robot_animations_0_sprites_ADDRESS 0x6B00u    /* 06EB00 */
-#define robot_animations_0_sprites_2_ADDRESS 0x6B24u    /* 06EB24 */
-#define robot_animations_0_sprites_3_ADDRESS 0x6B48u    /* 06EB48 */
-#define robot_animations_0_sprites_4_ADDRESS 0x6B6Cu    /* 06EB6C */
-#define robot_animations_0_sprites_5_ADDRESS 0x6B90u    /* 06EB90 */
-#define robot_animations_0_sprites_6_ADDRESS 0x6BB4u    /* 06EBB4 */
-#define robot_animations_0_sprites_7_ADDRESS 0x6BD8u    /* 06EBD8 */
-#define robot_animations_0_sprites_8_ADDRESS 0x6BFCu    /* 06EBFC */
-#define robot_animations_0_sprites_9_ADDRESS 0x6C20u    /* 06EC20 */
-#define robot_animations_0_sprites_10_ADDRESS 0x6C44u    /* 06EC44 */
-#define robot_animations_0_sprites_11_ADDRESS 0x6C68u    /* 06EC68 */
-#define robot_animations_0_sprites_12_ADDRESS 0x6C8Cu    /* 06EC8C */
-#define robot_animations_1_ADDRESS 0x6CB0u    /* 06ECB0 */
-#define robot_animations_1_sprites_ADDRESS 0x6CD4u    /* 06ECD4 */
-#define robot_animations_1_sprites_2_ADDRESS 0x6CF2u    /* 06ECF2 */
-#define robot_animations_1_sprites_3_ADDRESS 0x6D16u    /* 06ED16 */
-#define robot_animations_1_sprites_4_ADDRESS 0x6D3Au    /* 06ED3A */
-#define robot_animations_1_sprites_5_ADDRESS 0x6D5Eu    /* 06ED5E */
-#define robot_animations_1_sprites_6_ADDRESS 0x6D82u    /* 06ED82 */
-#define robot_animations_1_sprites_7_ADDRESS 0x6DA6u    /* 06EDA6 */
-#define robot_animations_1_sprites_8_ADDRESS 0x6DCAu    /* 06EDCA */
-#define robot_animations_16_ADDRESS 0x6DEEu    /* 06EDEE */
-#define robot_animations_16_sprites_ADDRESS 0x6E1Au    /* 06EE1A */
-#define robot_animations_16_sprites_2_ADDRESS 0x6E3Eu    /* 06EE3E */
-#define robot_animations_16_sprites_3_ADDRESS 0x6E62u    /* 06EE62 */
-#define robot_animations_16_sprites_4_ADDRESS 0x6E86u    /* 06EE86 */
-#define robot_animations_16_sprites_5_ADDRESS 0x6EAAu    /* 06EEAA */
-#define robot_animations_16_sprites_6_ADDRESS 0x6ECEu    /* 06EECE */
-#define robot_animations_16_sprites_7_ADDRESS 0x6EF2u    /* 06EEF2 */
-#define robot_animations_16_sprites_8_ADDRESS 0x6F16u    /* 06EF16 */
-#define robot_animations_16_sprites_9_ADDRESS 0x6F3Au    /* 06EF3A */
-#define robot_animations_16_sprites_10_ADDRESS 0x6F5Eu    /* 06EF5E */
-#define robot_animations_17_ADDRESS 0x6F82u    /* 06EF82 */
-#define robot_animations_17_sprites_ADDRESS 0x6FAEu    /* 06EFAE */
-#define robot_animations_17_sprites_2_ADDRESS 0x6FD8u    /* 06EFD8 */
-#define robot_animations_17_sprites_3_ADDRESS 0x7002u    /* 06F002 */
-#define robot_animations_17_sprites_4_ADDRESS 0x702Cu    /* 06F02C */
-#define robot_animations_17_sprites_5_ADDRESS 0x7056u    /* 06F056 */
-#define robot_animations_17_sprites_6_ADDRESS 0x7080u    /* 06F080 */
-#define robot_animations_17_sprites_7_ADDRESS 0x70B0u    /* 06F0B0 */
-#define robot_animations_18_ADDRESS 0x70E6u    /* 06F0E6 */
-#define robot_animations_18_sprites_ADDRESS 0x7112u    /* 06F112 */
-#define robot_animations_18_sprites_2_ADDRESS 0x713Cu    /* 06F13C */
-#define robot_animations_18_sprites_3_ADDRESS 0x7166u    /* 06F166 */
-#define robot_animations_18_sprites_4_ADDRESS 0x7190u    /* 06F190 */
-#define robot_animations_18_sprites_5_ADDRESS 0x71BAu    /* 06F1BA */
-#define robot_animations_18_sprites_6_ADDRESS 0x71E4u    /* 06F1E4 */
-#define robot_animations_18_sprites_7_ADDRESS 0x7214u    /* 06F214 */
-#define robot_animations_19_ADDRESS 0x724Au    /* 06F24A */
-#define robot_animations_19_sprites_ADDRESS 0x7252u    /* 06F252 */
-#define robot_animations_20_ADDRESS 0x7258u    /* 06F258 */
-#define robot_animations_20_sprites_ADDRESS 0x7260u    /* 06F260 */
-#define robot_animations_21_ADDRESS 0x7266u    /* 06F266 */
-#define robot_animations_21_sprites_ADDRESS 0x726Eu    /* 06F26E */
-#define robot_animations_22_ADDRESS 0x7274u    /* 06F274 */
-#define robot_animations_22_sprites_ADDRESS 0x727Cu    /* 06F27C */
-#define robot_animations_23_ADDRESS 0x72A0u    /* 06F2A0 */
-#define robot_animations_25_ADDRESS 0x72D4u    /* 06F2D4 */
-#define robot_animations_25_sprites_ADDRESS 0x72E0u    /* 06F2E0 */
-#define robot_animations_25_sprites_2_ADDRESS 0x72ECu    /* 06F2EC */
-#define robot_animations_24_ADDRESS 0x72F8u    /* 06F2F8 */
-#define robot_animations_24_sprites_ADDRESS 0x7314u    /* 06F314 */
-#define robot_animations_24_sprites_2_ADDRESS 0x7320u    /* 06F320 */
-#define robot_animations_24_sprites_3_ADDRESS 0x732Cu    /* 06F32C */
-#define robot_animations_24_sprites_4_ADDRESS 0x7338u    /* 06F338 */
-#define robot_animations_26_ADDRESS 0x7344u    /* 06F344 */
-#define robot_animations_26_sprites_ADDRESS 0x7350u    /* 06F350 */
-#define robot_animations_26_sprites_2_ADDRESS 0x7356u    /* 06F356 */
-#define robot_animations_27_ADDRESS 0x735Cu    /* 06F35C */
-#define robot_animations_27_sprites_ADDRESS 0x7364u    /* 06F364 */
-#define robot_animations_28_ADDRESS 0x736Au    /* 06F36A */
-#define robot_animations_28_sprites_ADDRESS 0x7372u    /* 06F372 */
-#define robot_animations_29_ADDRESS 0x7378u    /* 06F378 */
-#define robot_animations_29_sprites_ADDRESS 0x73A8u    /* 06F3A8 */
-#define robot_animations_29_sprites_2_ADDRESS 0x73CCu    /* 06F3CC */
-#define robot_animations_29_sprites_3_ADDRESS 0x73F0u    /* 06F3F0 */
-#define robot_animations_29_sprites_4_ADDRESS 0x741Au    /* 06F41A */
-#define robot_animations_29_sprites_5_ADDRESS 0x7444u    /* 06F444 */
-#define robot_animations_29_sprites_6_ADDRESS 0x746Eu    /* 06F46E */
-#define robot_animations_29_sprites_7_ADDRESS 0x749Eu    /* 06F49E */
-#define robot_animations_29_sprites_8_ADDRESS 0x74D4u    /* 06F4D4 */
-#define robot_animations_29_sprites_9_ADDRESS 0x7504u    /* 06F504 */
-#define robot_animations_29_sprites_10_ADDRESS 0x752Eu    /* 06F52E */
-#define robot_animations_29_sprites_11_ADDRESS 0x7558u    /* 06F558 */
-#define robot_animations_30_ADDRESS 0x757Cu    /* 06F57C */
-#define robot_animations_30_sprites_ADDRESS 0x75ACu    /* 06F5AC */
-#define robot_animations_30_sprites_2_ADDRESS 0x75D6u    /* 06F5D6 */
-#define robot_animations_30_sprites_3_ADDRESS 0x7600u    /* 06F600 */
-#define robot_animations_30_sprites_4_ADDRESS 0x762Au    /* 06F62A */
-#define robot_animations_30_sprites_5_ADDRESS 0x7654u    /* 06F654 */
-#define robot_animations_30_sprites_6_ADDRESS 0x767Eu    /* 06F67E */
-#define robot_animations_30_sprites_7_ADDRESS 0x76AEu    /* 06F6AE */
-#define robot_animations_30_sprites_8_ADDRESS 0x76E4u    /* 06F6E4 */
-#define robot_animations_30_sprites_9_ADDRESS 0x7714u    /* 06F714 */
-#define robot_animations_30_sprites_10_ADDRESS 0x773Eu    /* 06F73E */
-#define robot_animations_30_sprites_11_ADDRESS 0x7768u    /* 06F768 */
-#define gorilla_animations_ADDRESS 0x778Cu    /* 06F78C */
-#define gorilla_animations_0_ADDRESS 0x77B4u    /* 06F7B4 */
-#define gorilla_animations_0_sprites_ADDRESS 0x77D8u    /* 06F7D8 */
-#define gorilla_animations_0_sprites_2_ADDRESS 0x77E4u    /* 06F7E4 */
-#define gorilla_animations_0_sprites_3_ADDRESS 0x77F6u    /* 06F7F6 */
-#define gorilla_animations_0_sprites_4_ADDRESS 0x780Eu    /* 06F80E */
-#define gorilla_animations_0_sprites_5_ADDRESS 0x7820u    /* 06F820 */
-#define gorilla_animations_0_sprites_6_ADDRESS 0x782Cu    /* 06F82C */
-#define gorilla_animations_0_sprites_7_ADDRESS 0x783Eu    /* 06F83E */
-#define gorilla_animations_0_sprites_8_ADDRESS 0x784Au    /* 06F84A */
-#define gorilla_animations_16_ADDRESS 0x7856u    /* 06F856 */
-#define gorilla_animations_16_sprites_ADDRESS 0x7876u    /* 06F876 */
-#define gorilla_animations_16_sprites_2_ADDRESS 0x788Eu    /* 06F88E */
-#define gorilla_animations_16_sprites_3_ADDRESS 0x78A0u    /* 06F8A0 */
-#define gorilla_animations_16_sprites_4_ADDRESS 0x78B8u    /* 06F8B8 */
-#define gorilla_animations_16_sprites_5_ADDRESS 0x78D6u    /* 06F8D6 */
-#define gorilla_animations_16_sprites_6_ADDRESS 0x78EEu    /* 06F8EE */
-#define gorilla_animations_16_sprites_7_ADDRESS 0x7906u    /* 06F906 */
-#define gorilla_animations_6_ADDRESS 0x7918u    /* 06F918 */
-#define gorilla_animations_6_sprites_ADDRESS 0x793Cu    /* 06F93C */
-#define gorilla_animations_6_sprites_2_ADDRESS 0x7942u    /* 06F942 */
-#define gorilla_animations_6_sprites_3_ADDRESS 0x794Eu    /* 06F94E */
-#define gorilla_animations_6_sprites_4_ADDRESS 0x7960u    /* 06F960 */
-#define gorilla_animations_9_ADDRESS 0x7972u    /* 06F972 */
-#define gorilla_animations_9_sprites_ADDRESS 0x7982u    /* 06F982 */
-#define gorilla_animations_9_sprites_2_ADDRESS 0x7994u    /* 06F994 */
-#define gorilla_animations_9_sprites_3_ADDRESS 0x79A0u    /* 06F9A0 */
-#define gorilla_animations_8_ADDRESS 0x79ACu    /* 06F9AC */
-#define gorilla_animations_8_sprites_ADDRESS 0x79CCu    /* 06F9CC */
-#define gorilla_animations_8_sprites_2_ADDRESS 0x79D8u    /* 06F9D8 */
-#define gorilla_animations_8_sprites_3_ADDRESS 0x79E4u    /* 06F9E4 */
-#define gorilla_animations_8_sprites_4_ADDRESS 0x79F0u    /* 06F9F0 */
-#define gorilla_animations_17_ADDRESS 0x79FCu    /* 06F9FC */
-#define gorilla_animations_17_sprites_ADDRESS 0x7A30u    /* 06FA30 */
-#define gorilla_animations_17_sprites_2_ADDRESS 0x7A48u    /* 06FA48 */
-#define gorilla_animations_17_sprites_3_ADDRESS 0x7A60u    /* 06FA60 */
-#define gorilla_animations_17_sprites_4_ADDRESS 0x7A78u    /* 06FA78 */
-#define gorilla_animations_17_sprites_5_ADDRESS 0x7A90u    /* 06FA90 */
-#define gorilla_animations_17_sprites_6_ADDRESS 0x7AA8u    /* 06FAA8 */
-#define gorilla_animations_17_sprites_7_ADDRESS 0x7ABAu    /* 06FABA */
-#define gorilla_animations_18_ADDRESS 0x7ACCu    /* 06FACC */
-#define gorilla_animations_18_sprites_ADDRESS 0x7ADCu    /* 06FADC */
-#define gorilla_animations_18_sprites_2_ADDRESS 0x7AF4u    /* 06FAF4 */
-#define gorilla_animations_18_sprites_3_ADDRESS 0x7B0Cu    /* 06FB0C */
-#define gorilla_animations_19_ADDRESS 0x7B24u    /* 06FB24 */
-#define gorilla_animations_19_sprites_ADDRESS 0x7B30u    /* 06FB30 */
-#define gorilla_animations_19_sprites_fill_ADDRESS 0x7B48u    /* 06FB48 */
-#define gorilla_animations_19_sprites_rest_ADDRESS 0x7C3Eu    /* 06FC3E */
-#define gorilla_animations_19_sprites_rest_2_ADDRESS 0x7C5Au    /* 06FC5A */
-#define gorilla_animations_19_sprites_rest_3_ADDRESS 0x7C78u    /* 06FC78 */
-#define gorilla_animations_19_sprites_rest_4_ADDRESS 0x7C96u    /* 06FC96 */
-#define gorilla_animations_19_sprites_rest_5_ADDRESS 0x7CB4u    /* 06FCB4 */
+#define moe_animations_0_ADDRESS_4p 0x690Cu    /* 06E90C */
+#define moe_animations_0_ADDRESS_2p 0x6910u    /* 06E910 */
+#define moe_animations_0_ADDRESS VERSIONED(moe_animations_0_ADDRESS_4p, moe_animations_0_ADDRESS_2p)
+#define moe_animations_0_sprites_ADDRESS_4p 0x691Cu    /* 06E91C */
+#define moe_animations_0_sprites_ADDRESS_2p 0x6920u    /* 06E920 */
+#define moe_animations_0_sprites_ADDRESS VERSIONED(moe_animations_0_sprites_ADDRESS_4p, moe_animations_0_sprites_ADDRESS_2p)
+#define moe_animations_0_sprites_2_ADDRESS_4p 0x692Eu    /* 06E92E */
+#define moe_animations_0_sprites_2_ADDRESS_2p 0x6932u    /* 06E932 */
+#define moe_animations_0_sprites_2_ADDRESS VERSIONED(moe_animations_0_sprites_2_ADDRESS_4p, moe_animations_0_sprites_2_ADDRESS_2p)
+#define moe_animations_0_sprites_3_ADDRESS_4p 0x6946u    /* 06E946 */
+#define moe_animations_0_sprites_3_ADDRESS_2p 0x694Au    /* 06E94A */
+#define moe_animations_0_sprites_3_ADDRESS VERSIONED(moe_animations_0_sprites_3_ADDRESS_4p, moe_animations_0_sprites_3_ADDRESS_2p)
+#define moe_animations_1_ADDRESS_4p 0x695Eu    /* 06E95E */
+#define moe_animations_1_ADDRESS_2p 0x6962u    /* 06E962 */
+#define moe_animations_1_ADDRESS VERSIONED(moe_animations_1_ADDRESS_4p, moe_animations_1_ADDRESS_2p)
+#define moe_animations_1_sprites_ADDRESS_4p 0x696Au    /* 06E96A */
+#define moe_animations_1_sprites_ADDRESS_2p 0x696Eu    /* 06E96E */
+#define moe_animations_1_sprites_ADDRESS VERSIONED(moe_animations_1_sprites_ADDRESS_4p, moe_animations_1_sprites_ADDRESS_2p)
+#define moe_animations_1_sprites_2_ADDRESS_4p 0x697Cu    /* 06E97C */
+#define moe_animations_1_sprites_2_ADDRESS_2p 0x6980u    /* 06E980 */
+#define moe_animations_1_sprites_2_ADDRESS VERSIONED(moe_animations_1_sprites_2_ADDRESS_4p, moe_animations_1_sprites_2_ADDRESS_2p)
+#define moe_animations_2_ADDRESS_4p 0x6988u    /* 06E988 */
+#define moe_animations_2_ADDRESS_2p 0x698Cu    /* 06E98C */
+#define moe_animations_2_ADDRESS VERSIONED(moe_animations_2_ADDRESS_4p, moe_animations_2_ADDRESS_2p)
+#define moe_animations_2_sprites_ADDRESS_4p 0x6998u    /* 06E998 */
+#define moe_animations_2_sprites_ADDRESS_2p 0x699Cu    /* 06E99C */
+#define moe_animations_2_sprites_ADDRESS VERSIONED(moe_animations_2_sprites_ADDRESS_4p, moe_animations_2_sprites_ADDRESS_2p)
+#define moe_animations_2_sprites_2_ADDRESS_4p 0x69B6u    /* 06E9B6 */
+#define moe_animations_2_sprites_2_ADDRESS_2p 0x69BAu    /* 06E9BA */
+#define moe_animations_2_sprites_2_ADDRESS VERSIONED(moe_animations_2_sprites_2_ADDRESS_4p, moe_animations_2_sprites_2_ADDRESS_2p)
+#define moe_animations_2_sprites_3_ADDRESS_4p 0x69C8u    /* 06E9C8 */
+#define moe_animations_2_sprites_3_ADDRESS_2p 0x69CCu    /* 06E9CC */
+#define moe_animations_2_sprites_3_ADDRESS VERSIONED(moe_animations_2_sprites_3_ADDRESS_4p, moe_animations_2_sprites_3_ADDRESS_2p)
+#define moe_animations_3_ADDRESS_4p 0x69DAu    /* 06E9DA */
+#define moe_animations_3_ADDRESS_2p 0x69DEu    /* 06E9DE */
+#define moe_animations_3_ADDRESS VERSIONED(moe_animations_3_ADDRESS_4p, moe_animations_3_ADDRESS_2p)
+#define moe_animations_3_sprites_ADDRESS_4p 0x69EEu    /* 06E9EE */
+#define moe_animations_3_sprites_ADDRESS_2p 0x69F2u    /* 06E9F2 */
+#define moe_animations_3_sprites_ADDRESS VERSIONED(moe_animations_3_sprites_ADDRESS_4p, moe_animations_3_sprites_ADDRESS_2p)
+#define moe_animations_4_ADDRESS_4p 0x69FAu    /* 06E9FA */
+#define moe_animations_4_ADDRESS_2p 0x69FEu    /* 06E9FE */
+#define moe_animations_4_ADDRESS VERSIONED(moe_animations_4_ADDRESS_4p, moe_animations_4_ADDRESS_2p)
+#define moe_animations_5_ADDRESS_4p 0x6A06u    /* 06EA06 */
+#define moe_animations_5_ADDRESS_2p 0x6A0Au    /* 06EA0A */
+#define moe_animations_5_ADDRESS VERSIONED(moe_animations_5_ADDRESS_4p, moe_animations_5_ADDRESS_2p)
+#define moe_animations_5_sprites_ADDRESS_4p 0x6A1Au    /* 06EA1A */
+#define moe_animations_5_sprites_ADDRESS_2p 0x6A1Eu    /* 06EA1E */
+#define moe_animations_5_sprites_ADDRESS VERSIONED(moe_animations_5_sprites_ADDRESS_4p, moe_animations_5_sprites_ADDRESS_2p)
+#define moe_animations_5_sprites_2_ADDRESS_4p 0x6A4Au    /* 06EA4A */
+#define moe_animations_5_sprites_2_ADDRESS_2p 0x6A4Eu    /* 06EA4E */
+#define moe_animations_5_sprites_2_ADDRESS VERSIONED(moe_animations_5_sprites_2_ADDRESS_4p, moe_animations_5_sprites_2_ADDRESS_2p)
+#define moe_animations_6_ADDRESS_4p 0x6A80u    /* 06EA80 */
+#define moe_animations_6_ADDRESS_2p 0x6A84u    /* 06EA84 */
+#define moe_animations_6_ADDRESS VERSIONED(moe_animations_6_ADDRESS_4p, moe_animations_6_ADDRESS_2p)
+#define moe_animations_6_sprites_ADDRESS_4p 0x6A88u    /* 06EA88 */
+#define moe_animations_6_sprites_ADDRESS_2p 0x6A8Cu    /* 06EA8C */
+#define moe_animations_6_sprites_ADDRESS VERSIONED(moe_animations_6_sprites_ADDRESS_4p, moe_animations_6_sprites_ADDRESS_2p)
+#define robot_animations_ADDRESS_4p 0x6A8Eu    /* 06EA8E */
+#define robot_animations_ADDRESS_2p 0x6D7Cu    /* 06ED7C */
+#define robot_animations_ADDRESS VERSIONED(robot_animations_ADDRESS_4p, robot_animations_ADDRESS_2p)
+#define robot_animations_0_ADDRESS_4p 0x6ACCu    /* 06EACC */
+#define robot_animations_0_ADDRESS_2p 0x6DBAu    /* 06EDBA */
+#define robot_animations_0_ADDRESS VERSIONED(robot_animations_0_ADDRESS_4p, robot_animations_0_ADDRESS_2p)
+#define robot_animations_0_sprites_ADDRESS_4p 0x6B00u    /* 06EB00 */
+#define robot_animations_0_sprites_ADDRESS_2p 0x6DEEu    /* 06EDEE */
+#define robot_animations_0_sprites_ADDRESS VERSIONED(robot_animations_0_sprites_ADDRESS_4p, robot_animations_0_sprites_ADDRESS_2p)
+#define robot_animations_0_sprites_2_ADDRESS_4p 0x6B24u    /* 06EB24 */
+#define robot_animations_0_sprites_2_ADDRESS_2p 0x6E12u    /* 06EE12 */
+#define robot_animations_0_sprites_2_ADDRESS VERSIONED(robot_animations_0_sprites_2_ADDRESS_4p, robot_animations_0_sprites_2_ADDRESS_2p)
+#define robot_animations_0_sprites_3_ADDRESS_4p 0x6B48u    /* 06EB48 */
+#define robot_animations_0_sprites_3_ADDRESS_2p 0x6E36u    /* 06EE36 */
+#define robot_animations_0_sprites_3_ADDRESS VERSIONED(robot_animations_0_sprites_3_ADDRESS_4p, robot_animations_0_sprites_3_ADDRESS_2p)
+#define robot_animations_0_sprites_4_ADDRESS_4p 0x6B6Cu    /* 06EB6C */
+#define robot_animations_0_sprites_4_ADDRESS_2p 0x6E5Au    /* 06EE5A */
+#define robot_animations_0_sprites_4_ADDRESS VERSIONED(robot_animations_0_sprites_4_ADDRESS_4p, robot_animations_0_sprites_4_ADDRESS_2p)
+#define robot_animations_0_sprites_5_ADDRESS_4p 0x6B90u    /* 06EB90 */
+#define robot_animations_0_sprites_5_ADDRESS_2p 0x6E7Eu    /* 06EE7E */
+#define robot_animations_0_sprites_5_ADDRESS VERSIONED(robot_animations_0_sprites_5_ADDRESS_4p, robot_animations_0_sprites_5_ADDRESS_2p)
+#define robot_animations_0_sprites_6_ADDRESS_4p 0x6BB4u    /* 06EBB4 */
+#define robot_animations_0_sprites_6_ADDRESS_2p 0x6EA2u    /* 06EEA2 */
+#define robot_animations_0_sprites_6_ADDRESS VERSIONED(robot_animations_0_sprites_6_ADDRESS_4p, robot_animations_0_sprites_6_ADDRESS_2p)
+#define robot_animations_0_sprites_7_ADDRESS_4p 0x6BD8u    /* 06EBD8 */
+#define robot_animations_0_sprites_7_ADDRESS_2p 0x6EC6u    /* 06EEC6 */
+#define robot_animations_0_sprites_7_ADDRESS VERSIONED(robot_animations_0_sprites_7_ADDRESS_4p, robot_animations_0_sprites_7_ADDRESS_2p)
+#define robot_animations_0_sprites_8_ADDRESS_4p 0x6BFCu    /* 06EBFC */
+#define robot_animations_0_sprites_8_ADDRESS_2p 0x6EEAu    /* 06EEEA */
+#define robot_animations_0_sprites_8_ADDRESS VERSIONED(robot_animations_0_sprites_8_ADDRESS_4p, robot_animations_0_sprites_8_ADDRESS_2p)
+#define robot_animations_0_sprites_9_ADDRESS_4p 0x6C20u    /* 06EC20 */
+#define robot_animations_0_sprites_9_ADDRESS_2p 0x6F0Eu    /* 06EF0E */
+#define robot_animations_0_sprites_9_ADDRESS VERSIONED(robot_animations_0_sprites_9_ADDRESS_4p, robot_animations_0_sprites_9_ADDRESS_2p)
+#define robot_animations_0_sprites_10_ADDRESS_4p 0x6C44u    /* 06EC44 */
+#define robot_animations_0_sprites_10_ADDRESS_2p 0x6F32u    /* 06EF32 */
+#define robot_animations_0_sprites_10_ADDRESS VERSIONED(robot_animations_0_sprites_10_ADDRESS_4p, robot_animations_0_sprites_10_ADDRESS_2p)
+#define robot_animations_0_sprites_11_ADDRESS_4p 0x6C68u    /* 06EC68 */
+#define robot_animations_0_sprites_11_ADDRESS_2p 0x6F56u    /* 06EF56 */
+#define robot_animations_0_sprites_11_ADDRESS VERSIONED(robot_animations_0_sprites_11_ADDRESS_4p, robot_animations_0_sprites_11_ADDRESS_2p)
+#define robot_animations_0_sprites_12_ADDRESS_4p 0x6C8Cu    /* 06EC8C */
+#define robot_animations_0_sprites_12_ADDRESS_2p 0x6F7Au    /* 06EF7A */
+#define robot_animations_0_sprites_12_ADDRESS VERSIONED(robot_animations_0_sprites_12_ADDRESS_4p, robot_animations_0_sprites_12_ADDRESS_2p)
+#define robot_animations_1_ADDRESS_4p 0x6CB0u    /* 06ECB0 */
+#define robot_animations_1_ADDRESS_2p 0x6F9Eu    /* 06EF9E */
+#define robot_animations_1_ADDRESS VERSIONED(robot_animations_1_ADDRESS_4p, robot_animations_1_ADDRESS_2p)
+#define robot_animations_1_sprites_ADDRESS_4p 0x6CD4u    /* 06ECD4 */
+#define robot_animations_1_sprites_ADDRESS_2p 0x6FC2u    /* 06EFC2 */
+#define robot_animations_1_sprites_ADDRESS VERSIONED(robot_animations_1_sprites_ADDRESS_4p, robot_animations_1_sprites_ADDRESS_2p)
+#define robot_animations_1_sprites_2_ADDRESS_4p 0x6CF2u    /* 06ECF2 */
+#define robot_animations_1_sprites_2_ADDRESS_2p 0x6FE0u    /* 06EFE0 */
+#define robot_animations_1_sprites_2_ADDRESS VERSIONED(robot_animations_1_sprites_2_ADDRESS_4p, robot_animations_1_sprites_2_ADDRESS_2p)
+#define robot_animations_1_sprites_3_ADDRESS_4p 0x6D16u    /* 06ED16 */
+#define robot_animations_1_sprites_3_ADDRESS_2p 0x7004u    /* 06F004 */
+#define robot_animations_1_sprites_3_ADDRESS VERSIONED(robot_animations_1_sprites_3_ADDRESS_4p, robot_animations_1_sprites_3_ADDRESS_2p)
+#define robot_animations_1_sprites_4_ADDRESS_4p 0x6D3Au    /* 06ED3A */
+#define robot_animations_1_sprites_4_ADDRESS_2p 0x7028u    /* 06F028 */
+#define robot_animations_1_sprites_4_ADDRESS VERSIONED(robot_animations_1_sprites_4_ADDRESS_4p, robot_animations_1_sprites_4_ADDRESS_2p)
+#define robot_animations_1_sprites_5_ADDRESS_4p 0x6D5Eu    /* 06ED5E */
+#define robot_animations_1_sprites_5_ADDRESS_2p 0x704Cu    /* 06F04C */
+#define robot_animations_1_sprites_5_ADDRESS VERSIONED(robot_animations_1_sprites_5_ADDRESS_4p, robot_animations_1_sprites_5_ADDRESS_2p)
+#define robot_animations_1_sprites_6_ADDRESS_4p 0x6D82u    /* 06ED82 */
+#define robot_animations_1_sprites_6_ADDRESS_2p 0x7070u    /* 06F070 */
+#define robot_animations_1_sprites_6_ADDRESS VERSIONED(robot_animations_1_sprites_6_ADDRESS_4p, robot_animations_1_sprites_6_ADDRESS_2p)
+#define robot_animations_1_sprites_7_ADDRESS_4p 0x6DA6u    /* 06EDA6 */
+#define robot_animations_1_sprites_7_ADDRESS_2p 0x7094u    /* 06F094 */
+#define robot_animations_1_sprites_7_ADDRESS VERSIONED(robot_animations_1_sprites_7_ADDRESS_4p, robot_animations_1_sprites_7_ADDRESS_2p)
+#define robot_animations_1_sprites_8_ADDRESS_4p 0x6DCAu    /* 06EDCA */
+#define robot_animations_1_sprites_8_ADDRESS_2p 0x70B8u    /* 06F0B8 */
+#define robot_animations_1_sprites_8_ADDRESS VERSIONED(robot_animations_1_sprites_8_ADDRESS_4p, robot_animations_1_sprites_8_ADDRESS_2p)
+#define robot_animations_16_ADDRESS_4p 0x6DEEu    /* 06EDEE */
+#define robot_animations_16_ADDRESS_2p 0x70DCu    /* 06F0DC */
+#define robot_animations_16_ADDRESS VERSIONED(robot_animations_16_ADDRESS_4p, robot_animations_16_ADDRESS_2p)
+#define robot_animations_16_sprites_ADDRESS_4p 0x6E1Au    /* 06EE1A */
+#define robot_animations_16_sprites_ADDRESS_2p 0x7108u    /* 06F108 */
+#define robot_animations_16_sprites_ADDRESS VERSIONED(robot_animations_16_sprites_ADDRESS_4p, robot_animations_16_sprites_ADDRESS_2p)
+#define robot_animations_16_sprites_2_ADDRESS_4p 0x6E3Eu    /* 06EE3E */
+#define robot_animations_16_sprites_2_ADDRESS_2p 0x712Cu    /* 06F12C */
+#define robot_animations_16_sprites_2_ADDRESS VERSIONED(robot_animations_16_sprites_2_ADDRESS_4p, robot_animations_16_sprites_2_ADDRESS_2p)
+#define robot_animations_16_sprites_3_ADDRESS_4p 0x6E62u    /* 06EE62 */
+#define robot_animations_16_sprites_3_ADDRESS_2p 0x7150u    /* 06F150 */
+#define robot_animations_16_sprites_3_ADDRESS VERSIONED(robot_animations_16_sprites_3_ADDRESS_4p, robot_animations_16_sprites_3_ADDRESS_2p)
+#define robot_animations_16_sprites_4_ADDRESS_4p 0x6E86u    /* 06EE86 */
+#define robot_animations_16_sprites_4_ADDRESS_2p 0x7174u    /* 06F174 */
+#define robot_animations_16_sprites_4_ADDRESS VERSIONED(robot_animations_16_sprites_4_ADDRESS_4p, robot_animations_16_sprites_4_ADDRESS_2p)
+#define robot_animations_16_sprites_5_ADDRESS_4p 0x6EAAu    /* 06EEAA */
+#define robot_animations_16_sprites_5_ADDRESS_2p 0x7198u    /* 06F198 */
+#define robot_animations_16_sprites_5_ADDRESS VERSIONED(robot_animations_16_sprites_5_ADDRESS_4p, robot_animations_16_sprites_5_ADDRESS_2p)
+#define robot_animations_16_sprites_6_ADDRESS_4p 0x6ECEu    /* 06EECE */
+#define robot_animations_16_sprites_6_ADDRESS_2p 0x71BCu    /* 06F1BC */
+#define robot_animations_16_sprites_6_ADDRESS VERSIONED(robot_animations_16_sprites_6_ADDRESS_4p, robot_animations_16_sprites_6_ADDRESS_2p)
+#define robot_animations_16_sprites_7_ADDRESS_4p 0x6EF2u    /* 06EEF2 */
+#define robot_animations_16_sprites_7_ADDRESS_2p 0x71E0u    /* 06F1E0 */
+#define robot_animations_16_sprites_7_ADDRESS VERSIONED(robot_animations_16_sprites_7_ADDRESS_4p, robot_animations_16_sprites_7_ADDRESS_2p)
+#define robot_animations_16_sprites_8_ADDRESS_4p 0x6F16u    /* 06EF16 */
+#define robot_animations_16_sprites_8_ADDRESS_2p 0x7204u    /* 06F204 */
+#define robot_animations_16_sprites_8_ADDRESS VERSIONED(robot_animations_16_sprites_8_ADDRESS_4p, robot_animations_16_sprites_8_ADDRESS_2p)
+#define robot_animations_16_sprites_9_ADDRESS_4p 0x6F3Au    /* 06EF3A */
+#define robot_animations_16_sprites_9_ADDRESS_2p 0x7228u    /* 06F228 */
+#define robot_animations_16_sprites_9_ADDRESS VERSIONED(robot_animations_16_sprites_9_ADDRESS_4p, robot_animations_16_sprites_9_ADDRESS_2p)
+#define robot_animations_16_sprites_10_ADDRESS_4p 0x6F5Eu    /* 06EF5E */
+#define robot_animations_16_sprites_10_ADDRESS_2p 0x724Cu    /* 06F24C */
+#define robot_animations_16_sprites_10_ADDRESS VERSIONED(robot_animations_16_sprites_10_ADDRESS_4p, robot_animations_16_sprites_10_ADDRESS_2p)
+#define robot_animations_17_ADDRESS_4p 0x6F82u    /* 06EF82 */
+#define robot_animations_17_ADDRESS_2p 0x7270u    /* 06F270 */
+#define robot_animations_17_ADDRESS VERSIONED(robot_animations_17_ADDRESS_4p, robot_animations_17_ADDRESS_2p)
+#define robot_animations_17_sprites_ADDRESS_4p 0x6FAEu    /* 06EFAE */
+#define robot_animations_17_sprites_ADDRESS_2p 0x729Cu    /* 06F29C */
+#define robot_animations_17_sprites_ADDRESS VERSIONED(robot_animations_17_sprites_ADDRESS_4p, robot_animations_17_sprites_ADDRESS_2p)
+#define robot_animations_17_sprites_2_ADDRESS_4p 0x6FD8u    /* 06EFD8 */
+#define robot_animations_17_sprites_2_ADDRESS_2p 0x72C6u    /* 06F2C6 */
+#define robot_animations_17_sprites_2_ADDRESS VERSIONED(robot_animations_17_sprites_2_ADDRESS_4p, robot_animations_17_sprites_2_ADDRESS_2p)
+#define robot_animations_17_sprites_3_ADDRESS_4p 0x7002u    /* 06F002 */
+#define robot_animations_17_sprites_3_ADDRESS_2p 0x72F0u    /* 06F2F0 */
+#define robot_animations_17_sprites_3_ADDRESS VERSIONED(robot_animations_17_sprites_3_ADDRESS_4p, robot_animations_17_sprites_3_ADDRESS_2p)
+#define robot_animations_17_sprites_4_ADDRESS_4p 0x702Cu    /* 06F02C */
+#define robot_animations_17_sprites_4_ADDRESS_2p 0x731Au    /* 06F31A */
+#define robot_animations_17_sprites_4_ADDRESS VERSIONED(robot_animations_17_sprites_4_ADDRESS_4p, robot_animations_17_sprites_4_ADDRESS_2p)
+#define robot_animations_17_sprites_5_ADDRESS_4p 0x7056u    /* 06F056 */
+#define robot_animations_17_sprites_5_ADDRESS_2p 0x7344u    /* 06F344 */
+#define robot_animations_17_sprites_5_ADDRESS VERSIONED(robot_animations_17_sprites_5_ADDRESS_4p, robot_animations_17_sprites_5_ADDRESS_2p)
+#define robot_animations_17_sprites_6_ADDRESS_4p 0x7080u    /* 06F080 */
+#define robot_animations_17_sprites_6_ADDRESS_2p 0x736Eu    /* 06F36E */
+#define robot_animations_17_sprites_6_ADDRESS VERSIONED(robot_animations_17_sprites_6_ADDRESS_4p, robot_animations_17_sprites_6_ADDRESS_2p)
+#define robot_animations_17_sprites_7_ADDRESS_4p 0x70B0u    /* 06F0B0 */
+#define robot_animations_17_sprites_7_ADDRESS_2p 0x739Eu    /* 06F39E */
+#define robot_animations_17_sprites_7_ADDRESS VERSIONED(robot_animations_17_sprites_7_ADDRESS_4p, robot_animations_17_sprites_7_ADDRESS_2p)
+#define robot_animations_18_ADDRESS_4p 0x70E6u    /* 06F0E6 */
+#define robot_animations_18_ADDRESS_2p 0x73D4u    /* 06F3D4 */
+#define robot_animations_18_ADDRESS VERSIONED(robot_animations_18_ADDRESS_4p, robot_animations_18_ADDRESS_2p)
+#define robot_animations_18_sprites_ADDRESS_4p 0x7112u    /* 06F112 */
+#define robot_animations_18_sprites_ADDRESS_2p 0x7400u    /* 06F400 */
+#define robot_animations_18_sprites_ADDRESS VERSIONED(robot_animations_18_sprites_ADDRESS_4p, robot_animations_18_sprites_ADDRESS_2p)
+#define robot_animations_18_sprites_2_ADDRESS_4p 0x713Cu    /* 06F13C */
+#define robot_animations_18_sprites_2_ADDRESS_2p 0x742Au    /* 06F42A */
+#define robot_animations_18_sprites_2_ADDRESS VERSIONED(robot_animations_18_sprites_2_ADDRESS_4p, robot_animations_18_sprites_2_ADDRESS_2p)
+#define robot_animations_18_sprites_3_ADDRESS_4p 0x7166u    /* 06F166 */
+#define robot_animations_18_sprites_3_ADDRESS_2p 0x7454u    /* 06F454 */
+#define robot_animations_18_sprites_3_ADDRESS VERSIONED(robot_animations_18_sprites_3_ADDRESS_4p, robot_animations_18_sprites_3_ADDRESS_2p)
+#define robot_animations_18_sprites_4_ADDRESS_4p 0x7190u    /* 06F190 */
+#define robot_animations_18_sprites_4_ADDRESS_2p 0x747Eu    /* 06F47E */
+#define robot_animations_18_sprites_4_ADDRESS VERSIONED(robot_animations_18_sprites_4_ADDRESS_4p, robot_animations_18_sprites_4_ADDRESS_2p)
+#define robot_animations_18_sprites_5_ADDRESS_4p 0x71BAu    /* 06F1BA */
+#define robot_animations_18_sprites_5_ADDRESS_2p 0x74A8u    /* 06F4A8 */
+#define robot_animations_18_sprites_5_ADDRESS VERSIONED(robot_animations_18_sprites_5_ADDRESS_4p, robot_animations_18_sprites_5_ADDRESS_2p)
+#define robot_animations_18_sprites_6_ADDRESS_4p 0x71E4u    /* 06F1E4 */
+#define robot_animations_18_sprites_6_ADDRESS_2p 0x74D2u    /* 06F4D2 */
+#define robot_animations_18_sprites_6_ADDRESS VERSIONED(robot_animations_18_sprites_6_ADDRESS_4p, robot_animations_18_sprites_6_ADDRESS_2p)
+#define robot_animations_18_sprites_7_ADDRESS_4p 0x7214u    /* 06F214 */
+#define robot_animations_18_sprites_7_ADDRESS_2p 0x7502u    /* 06F502 */
+#define robot_animations_18_sprites_7_ADDRESS VERSIONED(robot_animations_18_sprites_7_ADDRESS_4p, robot_animations_18_sprites_7_ADDRESS_2p)
+#define robot_animations_19_ADDRESS_4p 0x724Au    /* 06F24A */
+#define robot_animations_19_ADDRESS_2p 0x7538u    /* 06F538 */
+#define robot_animations_19_ADDRESS VERSIONED(robot_animations_19_ADDRESS_4p, robot_animations_19_ADDRESS_2p)
+#define robot_animations_19_sprites_ADDRESS_4p 0x7252u    /* 06F252 */
+#define robot_animations_19_sprites_ADDRESS_2p 0x7540u    /* 06F540 */
+#define robot_animations_19_sprites_ADDRESS VERSIONED(robot_animations_19_sprites_ADDRESS_4p, robot_animations_19_sprites_ADDRESS_2p)
+#define robot_animations_20_ADDRESS_4p 0x7258u    /* 06F258 */
+#define robot_animations_20_ADDRESS_2p 0x7546u    /* 06F546 */
+#define robot_animations_20_ADDRESS VERSIONED(robot_animations_20_ADDRESS_4p, robot_animations_20_ADDRESS_2p)
+#define robot_animations_20_sprites_ADDRESS_4p 0x7260u    /* 06F260 */
+#define robot_animations_20_sprites_ADDRESS_2p 0x754Eu    /* 06F54E */
+#define robot_animations_20_sprites_ADDRESS VERSIONED(robot_animations_20_sprites_ADDRESS_4p, robot_animations_20_sprites_ADDRESS_2p)
+#define robot_animations_21_ADDRESS_4p 0x7266u    /* 06F266 */
+#define robot_animations_21_ADDRESS_2p 0x7554u    /* 06F554 */
+#define robot_animations_21_ADDRESS VERSIONED(robot_animations_21_ADDRESS_4p, robot_animations_21_ADDRESS_2p)
+#define robot_animations_21_sprites_ADDRESS_4p 0x726Eu    /* 06F26E */
+#define robot_animations_21_sprites_ADDRESS_2p 0x755Cu    /* 06F55C */
+#define robot_animations_21_sprites_ADDRESS VERSIONED(robot_animations_21_sprites_ADDRESS_4p, robot_animations_21_sprites_ADDRESS_2p)
+#define robot_animations_22_ADDRESS_4p 0x7274u    /* 06F274 */
+#define robot_animations_22_ADDRESS_2p 0x7562u    /* 06F562 */
+#define robot_animations_22_ADDRESS VERSIONED(robot_animations_22_ADDRESS_4p, robot_animations_22_ADDRESS_2p)
+#define robot_animations_22_sprites_ADDRESS_4p 0x727Cu    /* 06F27C */
+#define robot_animations_22_sprites_ADDRESS_2p 0x756Au    /* 06F56A */
+#define robot_animations_22_sprites_ADDRESS VERSIONED(robot_animations_22_sprites_ADDRESS_4p, robot_animations_22_sprites_ADDRESS_2p)
+#define robot_animations_23_ADDRESS_4p 0x72A0u    /* 06F2A0 */
+#define robot_animations_23_ADDRESS_2p 0x758Eu    /* 06F58E */
+#define robot_animations_23_ADDRESS VERSIONED(robot_animations_23_ADDRESS_4p, robot_animations_23_ADDRESS_2p)
+#define robot_animations_25_ADDRESS_4p 0x72D4u    /* 06F2D4 */
+#define robot_animations_25_ADDRESS_2p 0x75C2u    /* 06F5C2 */
+#define robot_animations_25_ADDRESS VERSIONED(robot_animations_25_ADDRESS_4p, robot_animations_25_ADDRESS_2p)
+#define robot_animations_25_sprites_ADDRESS_4p 0x72E0u    /* 06F2E0 */
+#define robot_animations_25_sprites_ADDRESS_2p 0x75CEu    /* 06F5CE */
+#define robot_animations_25_sprites_ADDRESS VERSIONED(robot_animations_25_sprites_ADDRESS_4p, robot_animations_25_sprites_ADDRESS_2p)
+#define robot_animations_25_sprites_2_ADDRESS_4p 0x72ECu    /* 06F2EC */
+#define robot_animations_25_sprites_2_ADDRESS_2p 0x75DAu    /* 06F5DA */
+#define robot_animations_25_sprites_2_ADDRESS VERSIONED(robot_animations_25_sprites_2_ADDRESS_4p, robot_animations_25_sprites_2_ADDRESS_2p)
+#define robot_animations_24_ADDRESS_4p 0x72F8u    /* 06F2F8 */
+#define robot_animations_24_ADDRESS_2p 0x75E6u    /* 06F5E6 */
+#define robot_animations_24_ADDRESS VERSIONED(robot_animations_24_ADDRESS_4p, robot_animations_24_ADDRESS_2p)
+#define robot_animations_24_sprites_ADDRESS_4p 0x7314u    /* 06F314 */
+#define robot_animations_24_sprites_ADDRESS_2p 0x7602u    /* 06F602 */
+#define robot_animations_24_sprites_ADDRESS VERSIONED(robot_animations_24_sprites_ADDRESS_4p, robot_animations_24_sprites_ADDRESS_2p)
+#define robot_animations_24_sprites_2_ADDRESS_4p 0x7320u    /* 06F320 */
+#define robot_animations_24_sprites_2_ADDRESS_2p 0x760Eu    /* 06F60E */
+#define robot_animations_24_sprites_2_ADDRESS VERSIONED(robot_animations_24_sprites_2_ADDRESS_4p, robot_animations_24_sprites_2_ADDRESS_2p)
+#define robot_animations_24_sprites_3_ADDRESS_4p 0x732Cu    /* 06F32C */
+#define robot_animations_24_sprites_3_ADDRESS_2p 0x761Au    /* 06F61A */
+#define robot_animations_24_sprites_3_ADDRESS VERSIONED(robot_animations_24_sprites_3_ADDRESS_4p, robot_animations_24_sprites_3_ADDRESS_2p)
+#define robot_animations_24_sprites_4_ADDRESS_4p 0x7338u    /* 06F338 */
+#define robot_animations_24_sprites_4_ADDRESS_2p 0x7626u    /* 06F626 */
+#define robot_animations_24_sprites_4_ADDRESS VERSIONED(robot_animations_24_sprites_4_ADDRESS_4p, robot_animations_24_sprites_4_ADDRESS_2p)
+#define robot_animations_26_ADDRESS_4p 0x7344u    /* 06F344 */
+#define robot_animations_26_ADDRESS_2p 0x7632u    /* 06F632 */
+#define robot_animations_26_ADDRESS VERSIONED(robot_animations_26_ADDRESS_4p, robot_animations_26_ADDRESS_2p)
+#define robot_animations_26_sprites_ADDRESS_4p 0x7350u    /* 06F350 */
+#define robot_animations_26_sprites_ADDRESS_2p 0x763Eu    /* 06F63E */
+#define robot_animations_26_sprites_ADDRESS VERSIONED(robot_animations_26_sprites_ADDRESS_4p, robot_animations_26_sprites_ADDRESS_2p)
+#define robot_animations_26_sprites_2_ADDRESS_4p 0x7356u    /* 06F356 */
+#define robot_animations_26_sprites_2_ADDRESS_2p 0x7644u    /* 06F644 */
+#define robot_animations_26_sprites_2_ADDRESS VERSIONED(robot_animations_26_sprites_2_ADDRESS_4p, robot_animations_26_sprites_2_ADDRESS_2p)
+#define robot_animations_27_ADDRESS_4p 0x735Cu    /* 06F35C */
+#define robot_animations_27_ADDRESS_2p 0x764Au    /* 06F64A */
+#define robot_animations_27_ADDRESS VERSIONED(robot_animations_27_ADDRESS_4p, robot_animations_27_ADDRESS_2p)
+#define robot_animations_27_sprites_ADDRESS_4p 0x7364u    /* 06F364 */
+#define robot_animations_27_sprites_ADDRESS_2p 0x7652u    /* 06F652 */
+#define robot_animations_27_sprites_ADDRESS VERSIONED(robot_animations_27_sprites_ADDRESS_4p, robot_animations_27_sprites_ADDRESS_2p)
+#define robot_animations_28_ADDRESS_4p 0x736Au    /* 06F36A */
+#define robot_animations_28_ADDRESS_2p 0x7658u    /* 06F658 */
+#define robot_animations_28_ADDRESS VERSIONED(robot_animations_28_ADDRESS_4p, robot_animations_28_ADDRESS_2p)
+#define robot_animations_28_sprites_ADDRESS_4p 0x7372u    /* 06F372 */
+#define robot_animations_28_sprites_ADDRESS_2p 0x7660u    /* 06F660 */
+#define robot_animations_28_sprites_ADDRESS VERSIONED(robot_animations_28_sprites_ADDRESS_4p, robot_animations_28_sprites_ADDRESS_2p)
+#define robot_animations_29_ADDRESS_4p 0x7378u    /* 06F378 */
+#define robot_animations_29_ADDRESS_2p 0x7666u    /* 06F666 */
+#define robot_animations_29_ADDRESS VERSIONED(robot_animations_29_ADDRESS_4p, robot_animations_29_ADDRESS_2p)
+#define robot_animations_29_sprites_ADDRESS_4p 0x73A8u    /* 06F3A8 */
+#define robot_animations_29_sprites_ADDRESS_2p 0x7696u    /* 06F696 */
+#define robot_animations_29_sprites_ADDRESS VERSIONED(robot_animations_29_sprites_ADDRESS_4p, robot_animations_29_sprites_ADDRESS_2p)
+#define robot_animations_29_sprites_2_ADDRESS_4p 0x73CCu    /* 06F3CC */
+#define robot_animations_29_sprites_2_ADDRESS_2p 0x76BAu    /* 06F6BA */
+#define robot_animations_29_sprites_2_ADDRESS VERSIONED(robot_animations_29_sprites_2_ADDRESS_4p, robot_animations_29_sprites_2_ADDRESS_2p)
+#define robot_animations_29_sprites_3_ADDRESS_4p 0x73F0u    /* 06F3F0 */
+#define robot_animations_29_sprites_3_ADDRESS_2p 0x76DEu    /* 06F6DE */
+#define robot_animations_29_sprites_3_ADDRESS VERSIONED(robot_animations_29_sprites_3_ADDRESS_4p, robot_animations_29_sprites_3_ADDRESS_2p)
+#define robot_animations_29_sprites_4_ADDRESS_4p 0x741Au    /* 06F41A */
+#define robot_animations_29_sprites_4_ADDRESS_2p 0x7708u    /* 06F708 */
+#define robot_animations_29_sprites_4_ADDRESS VERSIONED(robot_animations_29_sprites_4_ADDRESS_4p, robot_animations_29_sprites_4_ADDRESS_2p)
+#define robot_animations_29_sprites_5_ADDRESS_4p 0x7444u    /* 06F444 */
+#define robot_animations_29_sprites_5_ADDRESS_2p 0x7732u    /* 06F732 */
+#define robot_animations_29_sprites_5_ADDRESS VERSIONED(robot_animations_29_sprites_5_ADDRESS_4p, robot_animations_29_sprites_5_ADDRESS_2p)
+#define robot_animations_29_sprites_6_ADDRESS_4p 0x746Eu    /* 06F46E */
+#define robot_animations_29_sprites_6_ADDRESS_2p 0x775Cu    /* 06F75C */
+#define robot_animations_29_sprites_6_ADDRESS VERSIONED(robot_animations_29_sprites_6_ADDRESS_4p, robot_animations_29_sprites_6_ADDRESS_2p)
+#define robot_animations_29_sprites_7_ADDRESS_4p 0x749Eu    /* 06F49E */
+#define robot_animations_29_sprites_7_ADDRESS_2p 0x778Cu    /* 06F78C */
+#define robot_animations_29_sprites_7_ADDRESS VERSIONED(robot_animations_29_sprites_7_ADDRESS_4p, robot_animations_29_sprites_7_ADDRESS_2p)
+#define robot_animations_29_sprites_8_ADDRESS_4p 0x74D4u    /* 06F4D4 */
+#define robot_animations_29_sprites_8_ADDRESS_2p 0x77C2u    /* 06F7C2 */
+#define robot_animations_29_sprites_8_ADDRESS VERSIONED(robot_animations_29_sprites_8_ADDRESS_4p, robot_animations_29_sprites_8_ADDRESS_2p)
+#define robot_animations_29_sprites_9_ADDRESS_4p 0x7504u    /* 06F504 */
+#define robot_animations_29_sprites_9_ADDRESS_2p 0x77F2u    /* 06F7F2 */
+#define robot_animations_29_sprites_9_ADDRESS VERSIONED(robot_animations_29_sprites_9_ADDRESS_4p, robot_animations_29_sprites_9_ADDRESS_2p)
+#define robot_animations_29_sprites_10_ADDRESS_4p 0x752Eu    /* 06F52E */
+#define robot_animations_29_sprites_10_ADDRESS_2p 0x781Cu    /* 06F81C */
+#define robot_animations_29_sprites_10_ADDRESS VERSIONED(robot_animations_29_sprites_10_ADDRESS_4p, robot_animations_29_sprites_10_ADDRESS_2p)
+#define robot_animations_29_sprites_11_ADDRESS_4p 0x7558u    /* 06F558 */
+#define robot_animations_29_sprites_11_ADDRESS_2p 0x7846u    /* 06F846 */
+#define robot_animations_29_sprites_11_ADDRESS VERSIONED(robot_animations_29_sprites_11_ADDRESS_4p, robot_animations_29_sprites_11_ADDRESS_2p)
+#define robot_animations_30_ADDRESS_4p 0x757Cu    /* 06F57C */
+#define robot_animations_30_ADDRESS_2p 0x786Au    /* 06F86A */
+#define robot_animations_30_ADDRESS VERSIONED(robot_animations_30_ADDRESS_4p, robot_animations_30_ADDRESS_2p)
+#define robot_animations_30_sprites_ADDRESS_4p 0x75ACu    /* 06F5AC */
+#define robot_animations_30_sprites_ADDRESS_2p 0x789Au    /* 06F89A */
+#define robot_animations_30_sprites_ADDRESS VERSIONED(robot_animations_30_sprites_ADDRESS_4p, robot_animations_30_sprites_ADDRESS_2p)
+#define robot_animations_30_sprites_2_ADDRESS_4p 0x75D6u    /* 06F5D6 */
+#define robot_animations_30_sprites_2_ADDRESS_2p 0x78C4u    /* 06F8C4 */
+#define robot_animations_30_sprites_2_ADDRESS VERSIONED(robot_animations_30_sprites_2_ADDRESS_4p, robot_animations_30_sprites_2_ADDRESS_2p)
+#define robot_animations_30_sprites_3_ADDRESS_4p 0x7600u    /* 06F600 */
+#define robot_animations_30_sprites_3_ADDRESS_2p 0x78EEu    /* 06F8EE */
+#define robot_animations_30_sprites_3_ADDRESS VERSIONED(robot_animations_30_sprites_3_ADDRESS_4p, robot_animations_30_sprites_3_ADDRESS_2p)
+#define robot_animations_30_sprites_4_ADDRESS_4p 0x762Au    /* 06F62A */
+#define robot_animations_30_sprites_4_ADDRESS_2p 0x7918u    /* 06F918 */
+#define robot_animations_30_sprites_4_ADDRESS VERSIONED(robot_animations_30_sprites_4_ADDRESS_4p, robot_animations_30_sprites_4_ADDRESS_2p)
+#define robot_animations_30_sprites_5_ADDRESS_4p 0x7654u    /* 06F654 */
+#define robot_animations_30_sprites_5_ADDRESS_2p 0x7942u    /* 06F942 */
+#define robot_animations_30_sprites_5_ADDRESS VERSIONED(robot_animations_30_sprites_5_ADDRESS_4p, robot_animations_30_sprites_5_ADDRESS_2p)
+#define robot_animations_30_sprites_6_ADDRESS_4p 0x767Eu    /* 06F67E */
+#define robot_animations_30_sprites_6_ADDRESS_2p 0x796Cu    /* 06F96C */
+#define robot_animations_30_sprites_6_ADDRESS VERSIONED(robot_animations_30_sprites_6_ADDRESS_4p, robot_animations_30_sprites_6_ADDRESS_2p)
+#define robot_animations_30_sprites_7_ADDRESS_4p 0x76AEu    /* 06F6AE */
+#define robot_animations_30_sprites_7_ADDRESS_2p 0x799Cu    /* 06F99C */
+#define robot_animations_30_sprites_7_ADDRESS VERSIONED(robot_animations_30_sprites_7_ADDRESS_4p, robot_animations_30_sprites_7_ADDRESS_2p)
+#define robot_animations_30_sprites_8_ADDRESS_4p 0x76E4u    /* 06F6E4 */
+#define robot_animations_30_sprites_8_ADDRESS_2p 0x79D2u    /* 06F9D2 */
+#define robot_animations_30_sprites_8_ADDRESS VERSIONED(robot_animations_30_sprites_8_ADDRESS_4p, robot_animations_30_sprites_8_ADDRESS_2p)
+#define robot_animations_30_sprites_9_ADDRESS_4p 0x7714u    /* 06F714 */
+#define robot_animations_30_sprites_9_ADDRESS_2p 0x7A02u    /* 06FA02 */
+#define robot_animations_30_sprites_9_ADDRESS VERSIONED(robot_animations_30_sprites_9_ADDRESS_4p, robot_animations_30_sprites_9_ADDRESS_2p)
+#define robot_animations_30_sprites_10_ADDRESS_4p 0x773Eu    /* 06F73E */
+#define robot_animations_30_sprites_10_ADDRESS_2p 0x7A2Cu    /* 06FA2C */
+#define robot_animations_30_sprites_10_ADDRESS VERSIONED(robot_animations_30_sprites_10_ADDRESS_4p, robot_animations_30_sprites_10_ADDRESS_2p)
+#define robot_animations_30_sprites_11_ADDRESS_4p 0x7768u    /* 06F768 */
+#define robot_animations_30_sprites_11_ADDRESS_2p 0x7A56u    /* 06FA56 */
+#define robot_animations_30_sprites_11_ADDRESS VERSIONED(robot_animations_30_sprites_11_ADDRESS_4p, robot_animations_30_sprites_11_ADDRESS_2p)
+#define gorilla_animations_ADDRESS_4p 0x778Cu    /* 06F78C */
+#define gorilla_animations_ADDRESS_2p 0x7A7Au    /* 06FA7A */
+#define gorilla_animations_ADDRESS VERSIONED(gorilla_animations_ADDRESS_4p, gorilla_animations_ADDRESS_2p)
+#define gorilla_animations_0_ADDRESS_4p 0x77B4u    /* 06F7B4 */
+#define gorilla_animations_0_ADDRESS_2p 0x7AA2u    /* 06FAA2 */
+#define gorilla_animations_0_ADDRESS VERSIONED(gorilla_animations_0_ADDRESS_4p, gorilla_animations_0_ADDRESS_2p)
+#define gorilla_animations_0_sprites_ADDRESS_4p 0x77D8u    /* 06F7D8 */
+#define gorilla_animations_0_sprites_ADDRESS_2p 0x7AC6u    /* 06FAC6 */
+#define gorilla_animations_0_sprites_ADDRESS VERSIONED(gorilla_animations_0_sprites_ADDRESS_4p, gorilla_animations_0_sprites_ADDRESS_2p)
+#define gorilla_animations_0_sprites_2_ADDRESS_4p 0x77E4u    /* 06F7E4 */
+#define gorilla_animations_0_sprites_2_ADDRESS_2p 0x7AD2u    /* 06FAD2 */
+#define gorilla_animations_0_sprites_2_ADDRESS VERSIONED(gorilla_animations_0_sprites_2_ADDRESS_4p, gorilla_animations_0_sprites_2_ADDRESS_2p)
+#define gorilla_animations_0_sprites_3_ADDRESS_4p 0x77F6u    /* 06F7F6 */
+#define gorilla_animations_0_sprites_3_ADDRESS_2p 0x7AE4u    /* 06FAE4 */
+#define gorilla_animations_0_sprites_3_ADDRESS VERSIONED(gorilla_animations_0_sprites_3_ADDRESS_4p, gorilla_animations_0_sprites_3_ADDRESS_2p)
+#define gorilla_animations_0_sprites_4_ADDRESS_4p 0x780Eu    /* 06F80E */
+#define gorilla_animations_0_sprites_4_ADDRESS_2p 0x7AFCu    /* 06FAFC */
+#define gorilla_animations_0_sprites_4_ADDRESS VERSIONED(gorilla_animations_0_sprites_4_ADDRESS_4p, gorilla_animations_0_sprites_4_ADDRESS_2p)
+#define gorilla_animations_0_sprites_5_ADDRESS_4p 0x7820u    /* 06F820 */
+#define gorilla_animations_0_sprites_5_ADDRESS_2p 0x7B0Eu    /* 06FB0E */
+#define gorilla_animations_0_sprites_5_ADDRESS VERSIONED(gorilla_animations_0_sprites_5_ADDRESS_4p, gorilla_animations_0_sprites_5_ADDRESS_2p)
+#define gorilla_animations_0_sprites_6_ADDRESS_4p 0x782Cu    /* 06F82C */
+#define gorilla_animations_0_sprites_6_ADDRESS_2p 0x7B1Au    /* 06FB1A */
+#define gorilla_animations_0_sprites_6_ADDRESS VERSIONED(gorilla_animations_0_sprites_6_ADDRESS_4p, gorilla_animations_0_sprites_6_ADDRESS_2p)
+#define gorilla_animations_0_sprites_7_ADDRESS_4p 0x783Eu    /* 06F83E */
+#define gorilla_animations_0_sprites_7_ADDRESS_2p 0x7B2Cu    /* 06FB2C */
+#define gorilla_animations_0_sprites_7_ADDRESS VERSIONED(gorilla_animations_0_sprites_7_ADDRESS_4p, gorilla_animations_0_sprites_7_ADDRESS_2p)
+#define gorilla_animations_0_sprites_8_ADDRESS_4p 0x784Au    /* 06F84A */
+#define gorilla_animations_0_sprites_8_ADDRESS_2p 0x7B38u    /* 06FB38 */
+#define gorilla_animations_0_sprites_8_ADDRESS VERSIONED(gorilla_animations_0_sprites_8_ADDRESS_4p, gorilla_animations_0_sprites_8_ADDRESS_2p)
+#define gorilla_animations_16_ADDRESS_4p 0x7856u    /* 06F856 */
+#define gorilla_animations_16_ADDRESS_2p 0x7B44u    /* 06FB44 */
+#define gorilla_animations_16_ADDRESS VERSIONED(gorilla_animations_16_ADDRESS_4p, gorilla_animations_16_ADDRESS_2p)
+#define gorilla_animations_16_sprites_ADDRESS_4p 0x7876u    /* 06F876 */
+#define gorilla_animations_16_sprites_ADDRESS_2p 0x7B64u    /* 06FB64 */
+#define gorilla_animations_16_sprites_ADDRESS VERSIONED(gorilla_animations_16_sprites_ADDRESS_4p, gorilla_animations_16_sprites_ADDRESS_2p)
+#define gorilla_animations_16_sprites_2_ADDRESS_4p 0x788Eu    /* 06F88E */
+#define gorilla_animations_16_sprites_2_ADDRESS_2p 0x7B7Cu    /* 06FB7C */
+#define gorilla_animations_16_sprites_2_ADDRESS VERSIONED(gorilla_animations_16_sprites_2_ADDRESS_4p, gorilla_animations_16_sprites_2_ADDRESS_2p)
+#define gorilla_animations_16_sprites_3_ADDRESS_4p 0x78A0u    /* 06F8A0 */
+#define gorilla_animations_16_sprites_3_ADDRESS_2p 0x7B8Eu    /* 06FB8E */
+#define gorilla_animations_16_sprites_3_ADDRESS VERSIONED(gorilla_animations_16_sprites_3_ADDRESS_4p, gorilla_animations_16_sprites_3_ADDRESS_2p)
+#define gorilla_animations_16_sprites_4_ADDRESS_4p 0x78B8u    /* 06F8B8 */
+#define gorilla_animations_16_sprites_4_ADDRESS_2p 0x7BA6u    /* 06FBA6 */
+#define gorilla_animations_16_sprites_4_ADDRESS VERSIONED(gorilla_animations_16_sprites_4_ADDRESS_4p, gorilla_animations_16_sprites_4_ADDRESS_2p)
+#define gorilla_animations_16_sprites_5_ADDRESS_4p 0x78D6u    /* 06F8D6 */
+#define gorilla_animations_16_sprites_5_ADDRESS_2p 0x7BC4u    /* 06FBC4 */
+#define gorilla_animations_16_sprites_5_ADDRESS VERSIONED(gorilla_animations_16_sprites_5_ADDRESS_4p, gorilla_animations_16_sprites_5_ADDRESS_2p)
+#define gorilla_animations_16_sprites_6_ADDRESS_4p 0x78EEu    /* 06F8EE */
+#define gorilla_animations_16_sprites_6_ADDRESS_2p 0x7BDCu    /* 06FBDC */
+#define gorilla_animations_16_sprites_6_ADDRESS VERSIONED(gorilla_animations_16_sprites_6_ADDRESS_4p, gorilla_animations_16_sprites_6_ADDRESS_2p)
+#define gorilla_animations_16_sprites_7_ADDRESS_4p 0x7906u    /* 06F906 */
+#define gorilla_animations_16_sprites_7_ADDRESS_2p 0x7BF4u    /* 06FBF4 */
+#define gorilla_animations_16_sprites_7_ADDRESS VERSIONED(gorilla_animations_16_sprites_7_ADDRESS_4p, gorilla_animations_16_sprites_7_ADDRESS_2p)
+#define gorilla_animations_6_ADDRESS_4p 0x7918u    /* 06F918 */
+#define gorilla_animations_6_ADDRESS_2p 0x7C06u    /* 06FC06 */
+#define gorilla_animations_6_ADDRESS VERSIONED(gorilla_animations_6_ADDRESS_4p, gorilla_animations_6_ADDRESS_2p)
+#define gorilla_animations_6_sprites_ADDRESS_4p 0x793Cu    /* 06F93C */
+#define gorilla_animations_6_sprites_ADDRESS_2p 0x7C2Au    /* 06FC2A */
+#define gorilla_animations_6_sprites_ADDRESS VERSIONED(gorilla_animations_6_sprites_ADDRESS_4p, gorilla_animations_6_sprites_ADDRESS_2p)
+#define gorilla_animations_6_sprites_2_ADDRESS_4p 0x7942u    /* 06F942 */
+#define gorilla_animations_6_sprites_2_ADDRESS_2p 0x7C30u    /* 06FC30 */
+#define gorilla_animations_6_sprites_2_ADDRESS VERSIONED(gorilla_animations_6_sprites_2_ADDRESS_4p, gorilla_animations_6_sprites_2_ADDRESS_2p)
+#define gorilla_animations_6_sprites_3_ADDRESS_4p 0x794Eu    /* 06F94E */
+#define gorilla_animations_6_sprites_3_ADDRESS_2p 0x7C3Cu    /* 06FC3C */
+#define gorilla_animations_6_sprites_3_ADDRESS VERSIONED(gorilla_animations_6_sprites_3_ADDRESS_4p, gorilla_animations_6_sprites_3_ADDRESS_2p)
+#define gorilla_animations_6_sprites_4_ADDRESS_4p 0x7960u    /* 06F960 */
+#define gorilla_animations_6_sprites_4_ADDRESS_2p 0x7C4Eu    /* 06FC4E */
+#define gorilla_animations_6_sprites_4_ADDRESS VERSIONED(gorilla_animations_6_sprites_4_ADDRESS_4p, gorilla_animations_6_sprites_4_ADDRESS_2p)
+#define gorilla_animations_9_ADDRESS_4p 0x7972u    /* 06F972 */
+#define gorilla_animations_9_ADDRESS_2p 0x7C60u    /* 06FC60 */
+#define gorilla_animations_9_ADDRESS VERSIONED(gorilla_animations_9_ADDRESS_4p, gorilla_animations_9_ADDRESS_2p)
+#define gorilla_animations_9_sprites_ADDRESS_4p 0x7982u    /* 06F982 */
+#define gorilla_animations_9_sprites_ADDRESS_2p 0x7C70u    /* 06FC70 */
+#define gorilla_animations_9_sprites_ADDRESS VERSIONED(gorilla_animations_9_sprites_ADDRESS_4p, gorilla_animations_9_sprites_ADDRESS_2p)
+#define gorilla_animations_9_sprites_2_ADDRESS_4p 0x7994u    /* 06F994 */
+#define gorilla_animations_9_sprites_2_ADDRESS_2p 0x7C82u    /* 06FC82 */
+#define gorilla_animations_9_sprites_2_ADDRESS VERSIONED(gorilla_animations_9_sprites_2_ADDRESS_4p, gorilla_animations_9_sprites_2_ADDRESS_2p)
+#define gorilla_animations_9_sprites_3_ADDRESS_4p 0x79A0u    /* 06F9A0 */
+#define gorilla_animations_9_sprites_3_ADDRESS_2p 0x7C8Eu    /* 06FC8E */
+#define gorilla_animations_9_sprites_3_ADDRESS VERSIONED(gorilla_animations_9_sprites_3_ADDRESS_4p, gorilla_animations_9_sprites_3_ADDRESS_2p)
+#define gorilla_animations_8_ADDRESS_4p 0x79ACu    /* 06F9AC */
+#define gorilla_animations_8_ADDRESS_2p 0x7C9Au    /* 06FC9A */
+#define gorilla_animations_8_ADDRESS VERSIONED(gorilla_animations_8_ADDRESS_4p, gorilla_animations_8_ADDRESS_2p)
+#define gorilla_animations_8_sprites_ADDRESS_4p 0x79CCu    /* 06F9CC */
+#define gorilla_animations_8_sprites_ADDRESS_2p 0x7CBAu    /* 06FCBA */
+#define gorilla_animations_8_sprites_ADDRESS VERSIONED(gorilla_animations_8_sprites_ADDRESS_4p, gorilla_animations_8_sprites_ADDRESS_2p)
+#define gorilla_animations_8_sprites_2_ADDRESS_4p 0x79D8u    /* 06F9D8 */
+#define gorilla_animations_8_sprites_2_ADDRESS_2p 0x7CC6u    /* 06FCC6 */
+#define gorilla_animations_8_sprites_2_ADDRESS VERSIONED(gorilla_animations_8_sprites_2_ADDRESS_4p, gorilla_animations_8_sprites_2_ADDRESS_2p)
+#define gorilla_animations_8_sprites_3_ADDRESS_4p 0x79E4u    /* 06F9E4 */
+#define gorilla_animations_8_sprites_3_ADDRESS_2p 0x7CD2u    /* 06FCD2 */
+#define gorilla_animations_8_sprites_3_ADDRESS VERSIONED(gorilla_animations_8_sprites_3_ADDRESS_4p, gorilla_animations_8_sprites_3_ADDRESS_2p)
+#define gorilla_animations_8_sprites_4_ADDRESS_4p 0x79F0u    /* 06F9F0 */
+#define gorilla_animations_8_sprites_4_ADDRESS_2p 0x7CDEu    /* 06FCDE */
+#define gorilla_animations_8_sprites_4_ADDRESS VERSIONED(gorilla_animations_8_sprites_4_ADDRESS_4p, gorilla_animations_8_sprites_4_ADDRESS_2p)
+#define gorilla_animations_17_ADDRESS_4p 0x79FCu    /* 06F9FC */
+#define gorilla_animations_17_ADDRESS_2p 0x7CEAu    /* 06FCEA */
+#define gorilla_animations_17_ADDRESS VERSIONED(gorilla_animations_17_ADDRESS_4p, gorilla_animations_17_ADDRESS_2p)
+#define gorilla_animations_17_sprites_ADDRESS_4p 0x7A30u    /* 06FA30 */
+#define gorilla_animations_17_sprites_ADDRESS_2p 0x7D1Eu    /* 06FD1E */
+#define gorilla_animations_17_sprites_ADDRESS VERSIONED(gorilla_animations_17_sprites_ADDRESS_4p, gorilla_animations_17_sprites_ADDRESS_2p)
+#define gorilla_animations_17_sprites_2_ADDRESS_4p 0x7A48u    /* 06FA48 */
+#define gorilla_animations_17_sprites_2_ADDRESS_2p 0x7D36u    /* 06FD36 */
+#define gorilla_animations_17_sprites_2_ADDRESS VERSIONED(gorilla_animations_17_sprites_2_ADDRESS_4p, gorilla_animations_17_sprites_2_ADDRESS_2p)
+#define gorilla_animations_17_sprites_3_ADDRESS_4p 0x7A60u    /* 06FA60 */
+#define gorilla_animations_17_sprites_3_ADDRESS_2p 0x7D4Eu    /* 06FD4E */
+#define gorilla_animations_17_sprites_3_ADDRESS VERSIONED(gorilla_animations_17_sprites_3_ADDRESS_4p, gorilla_animations_17_sprites_3_ADDRESS_2p)
+#define gorilla_animations_17_sprites_4_ADDRESS_4p 0x7A78u    /* 06FA78 */
+#define gorilla_animations_17_sprites_4_ADDRESS_2p 0x7D66u    /* 06FD66 */
+#define gorilla_animations_17_sprites_4_ADDRESS VERSIONED(gorilla_animations_17_sprites_4_ADDRESS_4p, gorilla_animations_17_sprites_4_ADDRESS_2p)
+#define gorilla_animations_17_sprites_5_ADDRESS_4p 0x7A90u    /* 06FA90 */
+#define gorilla_animations_17_sprites_5_ADDRESS_2p 0x7D7Eu    /* 06FD7E */
+#define gorilla_animations_17_sprites_5_ADDRESS VERSIONED(gorilla_animations_17_sprites_5_ADDRESS_4p, gorilla_animations_17_sprites_5_ADDRESS_2p)
+#define gorilla_animations_17_sprites_6_ADDRESS_4p 0x7AA8u    /* 06FAA8 */
+#define gorilla_animations_17_sprites_6_ADDRESS_2p 0x7D96u    /* 06FD96 */
+#define gorilla_animations_17_sprites_6_ADDRESS VERSIONED(gorilla_animations_17_sprites_6_ADDRESS_4p, gorilla_animations_17_sprites_6_ADDRESS_2p)
+#define gorilla_animations_17_sprites_7_ADDRESS_4p 0x7ABAu    /* 06FABA */
+#define gorilla_animations_17_sprites_7_ADDRESS_2p 0x7DA8u    /* 06FDA8 */
+#define gorilla_animations_17_sprites_7_ADDRESS VERSIONED(gorilla_animations_17_sprites_7_ADDRESS_4p, gorilla_animations_17_sprites_7_ADDRESS_2p)
+#define gorilla_animations_18_ADDRESS_4p 0x7ACCu    /* 06FACC */
+#define gorilla_animations_18_ADDRESS_2p 0x7DBAu    /* 06FDBA */
+#define gorilla_animations_18_ADDRESS VERSIONED(gorilla_animations_18_ADDRESS_4p, gorilla_animations_18_ADDRESS_2p)
+#define gorilla_animations_18_sprites_ADDRESS_4p 0x7ADCu    /* 06FADC */
+#define gorilla_animations_18_sprites_ADDRESS_2p 0x7DCAu    /* 06FDCA */
+#define gorilla_animations_18_sprites_ADDRESS VERSIONED(gorilla_animations_18_sprites_ADDRESS_4p, gorilla_animations_18_sprites_ADDRESS_2p)
+#define gorilla_animations_18_sprites_2_ADDRESS_4p 0x7AF4u    /* 06FAF4 */
+#define gorilla_animations_18_sprites_2_ADDRESS_2p 0x7DE2u    /* 06FDE2 */
+#define gorilla_animations_18_sprites_2_ADDRESS VERSIONED(gorilla_animations_18_sprites_2_ADDRESS_4p, gorilla_animations_18_sprites_2_ADDRESS_2p)
+#define gorilla_animations_18_sprites_3_ADDRESS_4p 0x7B0Cu    /* 06FB0C */
+#define gorilla_animations_18_sprites_3_ADDRESS_2p 0x7DFAu    /* 06FDFA */
+#define gorilla_animations_18_sprites_3_ADDRESS VERSIONED(gorilla_animations_18_sprites_3_ADDRESS_4p, gorilla_animations_18_sprites_3_ADDRESS_2p)
+#define gorilla_animations_19_ADDRESS_4p 0x7B24u    /* 06FB24 */
+#define gorilla_animations_19_ADDRESS_2p 0x7E12u    /* 06FE12 */
+#define gorilla_animations_19_ADDRESS VERSIONED(gorilla_animations_19_ADDRESS_4p, gorilla_animations_19_ADDRESS_2p)
+#define gorilla_animations_19_sprites_ADDRESS_4p 0x7B30u    /* 06FB30 */
+#define gorilla_animations_19_sprites_ADDRESS_2p 0x7E1Eu    /* 06FE1E */
+#define gorilla_animations_19_sprites_ADDRESS VERSIONED(gorilla_animations_19_sprites_ADDRESS_4p, gorilla_animations_19_sprites_ADDRESS_2p)
+#define gorilla_animations_19_sprites_fill_ADDRESS_4p 0x7B48u    /* 06FB48 */
+#define gorilla_animations_19_sprites_fill_ADDRESS_2p 0x7E36u    /* 06FE36 */
+#define gorilla_animations_19_sprites_fill_ADDRESS VERSIONED(gorilla_animations_19_sprites_fill_ADDRESS_4p, gorilla_animations_19_sprites_fill_ADDRESS_2p)
+#define gorilla_animations_19_sprites_rest_ADDRESS_4p 0x7C3Eu    /* 06FC3E */
+#define gorilla_animations_19_sprites_rest_ADDRESS_2p 0x7E74u    /* 06FE74 */
+#define gorilla_animations_19_sprites_rest_ADDRESS VERSIONED(gorilla_animations_19_sprites_rest_ADDRESS_4p, gorilla_animations_19_sprites_rest_ADDRESS_2p)
+#define gorilla_animations_19_sprites_rest_2_ADDRESS_4p 0x7C5Au    /* 06FC5A */
+#define gorilla_animations_19_sprites_rest_2_ADDRESS_2p 0x7E84u    /* 06FE84 */
+#define gorilla_animations_19_sprites_rest_2_ADDRESS VERSIONED(gorilla_animations_19_sprites_rest_2_ADDRESS_4p, gorilla_animations_19_sprites_rest_2_ADDRESS_2p)
+#define gorilla_animations_19_sprites_rest_3_ADDRESS_4p 0x7C78u    /* 06FC78 */
+#define gorilla_animations_19_sprites_rest_3_ADDRESS_2p 0x7E96u    /* 06FE96 */
+#define gorilla_animations_19_sprites_rest_3_ADDRESS VERSIONED(gorilla_animations_19_sprites_rest_3_ADDRESS_4p, gorilla_animations_19_sprites_rest_3_ADDRESS_2p)
+#define gorilla_animations_19_sprites_rest_4_ADDRESS_4p 0x7C96u    /* 06FC96 */
+#define gorilla_animations_19_sprites_rest_4_ADDRESS_2p 0x7EBAu    /* 06FEBA */
+#define gorilla_animations_19_sprites_rest_4_ADDRESS VERSIONED(gorilla_animations_19_sprites_rest_4_ADDRESS_4p, gorilla_animations_19_sprites_rest_4_ADDRESS_2p)
+#define gorilla_animations_19_sprites_rest_5_ADDRESS_4p 0x7CB4u    /* 06FCB4 */
+#define gorilla_animations_19_sprites_rest_5_ADDRESS_2p 0x6000u    /* 070000 */
+#define gorilla_animations_19_sprites_rest_5_ADDRESS VERSIONED(gorilla_animations_19_sprites_rest_5_ADDRESS_4p, gorilla_animations_19_sprites_rest_5_ADDRESS_2p)
 #define gorilla_animations_19_sprites_rest_6_ADDRESS 0x7CD2u    /* 06FCD2 */
 #define gorilla_animations_19_sprites_rest_7_ADDRESS 0x7CF0u    /* 06FCF0 */
 #define gorilla_animations_19_sprites_rest_8_ADDRESS 0x7D0Eu    /* 06FD0E */
 #define gorilla_animations_19_sprites_rest_9_ADDRESS 0x7D16u    /* 06FD16 */
-#define gorilla_animations_19_sprites_fill_2_ADDRESS 0x7D34u    /* 06FD34 */
+#define gorilla_animations_19_sprites_fill_2_ADDRESS_4p 0x7D34u    /* 06FD34 */
+#define gorilla_animations_19_sprites_fill_2_ADDRESS_2p 0x7EE4u    /* 06FEE4 */
+#define gorilla_animations_19_sprites_fill_2_ADDRESS VERSIONED(gorilla_animations_19_sprites_fill_2_ADDRESS_4p, gorilla_animations_19_sprites_fill_2_ADDRESS_2p)
 #define gorilla_animations_19_sprites_rest_10_ADDRESS 0x7D38u    /* 06FD38 */
 #define gorilla_animations_19_sprites_rest_11_ADDRESS 0x7D4Cu    /* 06FD4C */
 #define gorilla_animations_19_sprites_rest_12_ADDRESS 0x7D5Eu    /* 06FD5E */
@@ -12372,236 +15292,686 @@ extern const void *reset_vector_data;
 #define goon_with_umbrella_animations_39_sprites_ADDRESS 0x7C9Au    /* 077C9A */
 #define goon_with_umbrella_animations_39_sprites_fill_ADDRESS 0x7CA6u    /* 077CA6 */
 #define fixed_program_start_ADDRESS 0x8000u    /* 078000 */
-#define object_take_special_hit_as_code_read_as_tiles_ADDRESS 0x8593u    /* 078593 */
-#define vector_enemy_think_as_code_read_as_tiles_ADDRESS 0x85DBu    /* 0785DB */
-#define vector_goon_setup_as_code_read_as_tiles_ADDRESS 0x85F9u    /* 0785F9 */
+#define object_take_special_hit_as_code_read_as_tiles_ADDRESS_4p 0x8593u    /* 078593 */
+#define object_take_special_hit_as_code_read_as_tiles_ADDRESS_2p 0x8093u    /* 078093 */
+#define object_take_special_hit_as_code_read_as_tiles_ADDRESS VERSIONED(object_take_special_hit_as_code_read_as_tiles_ADDRESS_4p, object_take_special_hit_as_code_read_as_tiles_ADDRESS_2p)
+#define vector_enemy_think_as_code_read_as_tiles_ADDRESS_4p 0x85DBu    /* 0785DB */
+#define vector_enemy_think_as_code_read_as_tiles_ADDRESS_2p 0x80DBu    /* 0780DB */
+#define vector_enemy_think_as_code_read_as_tiles_ADDRESS VERSIONED(vector_enemy_think_as_code_read_as_tiles_ADDRESS_4p, vector_enemy_think_as_code_read_as_tiles_ADDRESS_2p)
+#define vector_goon_setup_as_code_read_as_tiles_ADDRESS_4p 0x85F9u    /* 0785F9 */
+#define vector_goon_setup_as_code_read_as_tiles_ADDRESS_2p 0x80F9u    /* 0780F9 */
+#define vector_goon_setup_as_code_read_as_tiles_ADDRESS VERSIONED(vector_goon_setup_as_code_read_as_tiles_ADDRESS_4p, vector_goon_setup_as_code_read_as_tiles_ADDRESS_2p)
 #define vector_check_landing_as_code_read_as_tiles_ADDRESS 0x8662u    /* 078662 */
 #define unused_vector_take_floor_priority_as_code_read_as_a_map_ADDRESS 0x8668u    /* 078668 */
-#define request_palette_sets_as_code_read_as_tiles_ADDRESS 0xBAECu    /* 07BAEC */
-#define run_palette_jobs_table_ADDRESS 0xBCAAu    /* 07BCAA */
-#define palette_job_load_sets_as_code_read_as_tiles_ADDRESS 0xBCBAu    /* 07BCBA */
+#define request_palette_sets_as_code_read_as_tiles_ADDRESS_4p 0xBAECu    /* 07BAEC */
+#define request_palette_sets_as_code_read_as_tiles_ADDRESS_2p 0xB754u    /* 07B754 */
+#define request_palette_sets_as_code_read_as_tiles_ADDRESS VERSIONED(request_palette_sets_as_code_read_as_tiles_ADDRESS_4p, request_palette_sets_as_code_read_as_tiles_ADDRESS_2p)
+#define run_palette_jobs_table_ADDRESS_4p 0xBCAAu    /* 07BCAA */
+#define run_palette_jobs_table_ADDRESS_2p 0xB912u    /* 07B912 */
+#define run_palette_jobs_table_ADDRESS VERSIONED(run_palette_jobs_table_ADDRESS_4p, run_palette_jobs_table_ADDRESS_2p)
+#define palette_job_load_sets_as_code_read_as_tiles_ADDRESS_4p 0xBCBAu    /* 07BCBA */
+#define palette_job_load_sets_as_code_read_as_tiles_ADDRESS_2p 0xB922u    /* 07B922 */
+#define palette_job_load_sets_as_code_read_as_tiles_ADDRESS VERSIONED(palette_job_load_sets_as_code_read_as_tiles_ADDRESS_4p, palette_job_load_sets_as_code_read_as_tiles_ADDRESS_2p)
 #define enemy_walk_to_target_side_step_fill_ADDRESS 0xD8B9u    /* 07D8B9 */
 #define enemy_line_up_in_x_as_code_read_as_a_map_ADDRESS 0xDA7Bu    /* 07DA7B */
-#define enemy_hurt_get_up_fill_ADDRESS 0xE2DBu    /* 07E2DB */
-#define default_high_scores_ADDRESS 0xE380u    /* 07E380 */
-#define ram_check_bad_texts_ADDRESS 0xE3D0u    /* 07E3D0 */
+#define enemy_hurt_get_up_fill_ADDRESS_4p 0xE2DBu    /* 07E2DB */
+#define enemy_hurt_get_up_fill_ADDRESS_2p 0xDF3Cu    /* 07DF3C */
+#define enemy_hurt_get_up_fill_ADDRESS VERSIONED(enemy_hurt_get_up_fill_ADDRESS_4p, enemy_hurt_get_up_fill_ADDRESS_2p)
+#define default_high_scores_ADDRESS_4p 0xE380u    /* 07E380 */
+#define default_high_scores_ADDRESS_2p 0xE3B0u    /* 07E3B0 */
+#define default_high_scores_ADDRESS VERSIONED(default_high_scores_ADDRESS_4p, default_high_scores_ADDRESS_2p)
+#define ram_check_bad_texts_ADDRESS_4p 0xE3D0u    /* 07E3D0 */
+#define ram_check_bad_texts_ADDRESS_2p 0xE400u    /* 07E400 */
+#define ram_check_bad_texts_ADDRESS VERSIONED(ram_check_bad_texts_ADDRESS_4p, ram_check_bad_texts_ADDRESS_2p)
 #define boot_table_2_ADDRESS 0xE3FBu    /* 07E3FB */
-#define check_result_texts_ADDRESS 0xE41Bu    /* 07E41B */
-#define irq_handler_table_ADDRESS 0xE42Bu    /* 07E42B */
-#define test_mode_table_ADDRESS 0xE431u    /* 07E431 */
-#define hurt_effect_rows_table_ADDRESS 0xE530u    /* 07E530 */
-#define hurt_effect_rows_table_2_ADDRESS 0xE53Cu    /* 07E53C */
-#define hurt_effect_rows_table_3_ADDRESS 0xE548u    /* 07E548 */
-#define hurt_effect_rows_table_4_ADDRESS 0xE554u    /* 07E554 */
-#define hurt_effect_rows_table_5_ADDRESS 0xE560u    /* 07E560 */
-#define job_clear_screen_table_ADDRESS 0xE56Cu    /* 07E56C */
-#define attract_table_ADDRESS 0xE66Bu    /* 07E66B */
-#define attract_opening_scene_table_ADDRESS 0xE677u    /* 07E677 */
-#define attract_title_table_ADDRESS 0xE67Fu    /* 07E67F */
-#define attract_demo_table_ADDRESS 0xE687u    /* 07E687 */
-#define attract_high_scores_table_ADDRESS 0xE68Bu    /* 07E68B */
-#define attract_warning_table_ADDRESS 0xE693u    /* 07E693 */
-#define attract_coin_title_table_ADDRESS 0xE69Bu    /* 07E69B */
-#define demos_0_ADDRESS 0xE6A7u    /* 07E6A7 */
-#define demos_1_ADDRESS 0xE6B3u    /* 07E6B3 */
-#define demos_2_ADDRESS 0xE6BFu    /* 07E6BF */
-#define game_mode_frame_table_ADDRESS 0xE6CBu    /* 07E6CB */
-#define game_start_phase_table_ADDRESS 0xE6D5u    /* 07E6D5 */
-#define game_run_step_table_ADDRESS 0xE6D9u    /* 07E6D9 */
-#define step_portraits_table_ADDRESS 0xE6FBu    /* 07E6FB */
-#define step_story_1_table_ADDRESS 0xE701u    /* 07E701 */
-#define step_stage_1_table_ADDRESS 0xE707u    /* 07E707 */
-#define step_bonus_1_table_ADDRESS 0xE717u    /* 07E717 */
-#define step_stage_2_table_ADDRESS 0xE721u    /* 07E721 */
-#define step_stage_3_forest_table_ADDRESS 0xE731u    /* 07E731 */
-#define step_stage_3_cemetery_table_ADDRESS 0xE743u    /* 07E743 */
-#define step_stage_4_table_ADDRESS 0xE751u    /* 07E751 */
-#define step_stage_5_table_ADDRESS 0xE761u    /* 07E761 */
-#define step_stage_6_table_ADDRESS 0xE773u    /* 07E773 */
-#define step_bonus_2_table_ADDRESS 0xE785u    /* 07E785 */
-#define step_stage_7_table_ADDRESS 0xE791u    /* 07E791 */
-#define step_stage_8_table_ADDRESS 0xE7A3u    /* 07E7A3 */
-#define step_ending_table_ADDRESS 0xE7C1u    /* 07E7C1 */
-#define game_over_phase_table_ADDRESS 0xE7C7u    /* 07E7C7 */
-#define name_entry_phase_table_ADDRESS 0xE7CDu    /* 07E7CD */
-#define player_status_handlers_ADDRESS 0xE803u    /* 07E803 */
-#define game_phase_checks_ADDRESS 0xE80Fu    /* 07E80F */
-#define stage_music_lists_ADDRESS 0xE89Du    /* 07E89D */
-#define resumed_stage_music_lists_ADDRESS 0xE8B5u    /* 07E8B5 */
-#define palette_effect_directions_ADDRESS 0xE971u    /* 07E971 */
-#define palette_effect_commands_ADDRESS 0xE975u    /* 07E975 */
-#define palette_fade_directions_ADDRESS 0xE97Bu    /* 07E97B */
-#define palette_sets_0_ADDRESS 0xE9E7u    /* 07E9E7 */
-#define palette_sets_1_ADDRESS 0xE9FBu    /* 07E9FB */
-#define palette_sets_2_ADDRESS 0xEA0Fu    /* 07EA0F */
-#define palette_sets_3_ADDRESS 0xEA23u    /* 07EA23 */
-#define palette_sets_4_ADDRESS 0xEA37u    /* 07EA37 */
-#define palette_sets_5_ADDRESS 0xEA4Bu    /* 07EA4B */
-#define palette_sets_6_ADDRESS 0xEA5Fu    /* 07EA5F */
-#define palette_sets_8_ADDRESS 0xEA73u    /* 07EA73 */
-#define palette_sets_9_ADDRESS 0xEA87u    /* 07EA87 */
-#define palette_sets_10_ADDRESS 0xEA9Bu    /* 07EA9B */
-#define palette_sets_11_ADDRESS 0xEAAFu    /* 07EAAF */
-#define palette_sets_12_ADDRESS 0xEAC3u    /* 07EAC3 */
-#define palette_sets_13_ADDRESS 0xEAD7u    /* 07EAD7 */
-#define palette_sets_high_0_ADDRESS 0xEB11u    /* 07EB11 */
-#define palette_sets_high_1_ADDRESS 0xEB25u    /* 07EB25 */
-#define palette_sets_high_2_ADDRESS 0xEB39u    /* 07EB39 */
-#define palette_sets_high_3_ADDRESS 0xEB4Du    /* 07EB4D */
-#define palette_sets_high_4_ADDRESS 0xEB61u    /* 07EB61 */
-#define palette_sets_high_5_ADDRESS 0xEB75u    /* 07EB75 */
-#define palette_sets_high_6_ADDRESS 0xEB89u    /* 07EB89 */
-#define palette_sets_high_7_ADDRESS 0xEB9Du    /* 07EB9D */
-#define palette_sets_high_8_ADDRESS 0xEBB1u    /* 07EBB1 */
-#define palette_sets_high_9_ADDRESS 0xEBC5u    /* 07EBC5 */
-#define palette_sets_high_10_ADDRESS 0xEBD9u    /* 07EBD9 */
-#define palette_sets_high_11_ADDRESS 0xEBEDu    /* 07EBED */
-#define palette_sets_high_12_ADDRESS 0xEC01u    /* 07EC01 */
-#define palette_sets_high_13_ADDRESS 0xEC15u    /* 07EC15 */
-#define palette_sets_high_14_ADDRESS 0xEC29u    /* 07EC29 */
-#define palette_sets_high_15_ADDRESS 0xEC3Du    /* 07EC3D */
-#define palette_sets_high_16_ADDRESS 0xEC51u    /* 07EC51 */
-#define palette_sets_high_17_ADDRESS 0xEC65u    /* 07EC65 */
-#define palette_sets_high_18_ADDRESS 0xEC79u    /* 07EC79 */
-#define draw_scrolled_layer_edges_table_ADDRESS 0xEC8Du    /* 07EC8D */
-#define draw_scrolled_layer_edges_table_2_ADDRESS 0xEC95u    /* 07EC95 */
-#define find_map_block_table_ADDRESS 0xECC5u    /* 07ECC5 */
-#define block_scenes_a_0_ADDRESS 0xECD1u    /* 07ECD1 */
-#define block_scenes_a_1_ADDRESS 0xECE1u    /* 07ECE1 */
-#define block_scenes_a_3_ADDRESS 0xECE5u    /* 07ECE5 */
-#define block_scenes_b_0_ADDRESS 0xECF1u    /* 07ECF1 */
-#define block_scenes_b_1_ADDRESS 0xECF5u    /* 07ECF5 */
-#define map_scenes_a_0_ADDRESS 0xED01u    /* 07ED01 */
-#define map_scenes_a_2_ADDRESS 0xED11u    /* 07ED11 */
-#define map_scenes_a_3_ADDRESS 0xED15u    /* 07ED15 */
-#define map_scenes_b_0_ADDRESS 0xED21u    /* 07ED21 */
-#define map_scenes_b_1_ADDRESS 0xED25u    /* 07ED25 */
-#define block_scenes_a_high_0_ADDRESS 0xED47u    /* 07ED47 */
-#define block_scenes_a_high_1_ADDRESS 0xED4Bu    /* 07ED4B */
-#define block_scenes_a_high_2_ADDRESS 0xED53u    /* 07ED53 */
-#define block_scenes_a_high_3_ADDRESS 0xED57u    /* 07ED57 */
-#define block_scenes_a_high_4_ADDRESS 0xED5Fu    /* 07ED5F */
-#define block_scenes_a_high_5_ADDRESS 0xED6Fu    /* 07ED6F */
-#define block_scenes_a_high_7_ADDRESS 0xED77u    /* 07ED77 */
-#define block_scenes_a_high_8_ADDRESS 0xED7Bu    /* 07ED7B */
-#define block_scenes_a_high_9_ADDRESS 0xED7Fu    /* 07ED7F */
-#define block_scenes_a_high_10_ADDRESS 0xED93u    /* 07ED93 */
-#define block_scenes_a_high_11_ADDRESS 0xED97u    /* 07ED97 */
-#define block_scenes_a_high_12_ADDRESS 0xEDA3u    /* 07EDA3 */
-#define block_scenes_a_high_13_ADDRESS 0xEDA7u    /* 07EDA7 */
-#define block_scenes_a_high_14_ADDRESS 0xEDB7u    /* 07EDB7 */
-#define block_scenes_b_high_0_ADDRESS 0xEDD9u    /* 07EDD9 */
-#define block_scenes_b_high_1_ADDRESS 0xEDDDu    /* 07EDDD */
-#define block_scenes_b_high_2_ADDRESS 0xEDE1u    /* 07EDE1 */
-#define block_scenes_b_high_3_ADDRESS 0xEDE5u    /* 07EDE5 */
-#define block_scenes_b_high_4_ADDRESS 0xEDE9u    /* 07EDE9 */
-#define block_scenes_b_high_5_ADDRESS 0xEDF9u    /* 07EDF9 */
-#define block_scenes_b_high_7_ADDRESS 0xEDFDu    /* 07EDFD */
-#define block_scenes_b_high_8_ADDRESS 0xEE01u    /* 07EE01 */
-#define block_scenes_b_high_9_ADDRESS 0xEE05u    /* 07EE05 */
-#define block_scenes_b_high_10_ADDRESS 0xEE15u    /* 07EE15 */
-#define block_scenes_b_high_11_ADDRESS 0xEE19u    /* 07EE19 */
-#define block_scenes_b_high_12_ADDRESS 0xEE25u    /* 07EE25 */
-#define block_scenes_b_high_13_ADDRESS 0xEE2Du    /* 07EE2D */
-#define block_scenes_b_high_14_ADDRESS 0xEE3Du    /* 07EE3D */
-#define map_scenes_a_high_0_ADDRESS 0xEE5Fu    /* 07EE5F */
-#define map_scenes_a_high_1_ADDRESS 0xEE63u    /* 07EE63 */
-#define map_scenes_a_high_2_ADDRESS 0xEE6Bu    /* 07EE6B */
-#define map_scenes_a_high_3_ADDRESS 0xEE6Fu    /* 07EE6F */
-#define map_scenes_a_high_4_ADDRESS 0xEE77u    /* 07EE77 */
-#define map_scenes_a_high_5_ADDRESS 0xEE87u    /* 07EE87 */
-#define map_scenes_a_high_7_ADDRESS 0xEE8Fu    /* 07EE8F */
-#define map_scenes_a_high_8_ADDRESS 0xEE93u    /* 07EE93 */
-#define map_scenes_a_high_9_ADDRESS 0xEE97u    /* 07EE97 */
-#define map_scenes_a_high_10_ADDRESS 0xEEABu    /* 07EEAB */
-#define map_scenes_a_high_11_ADDRESS 0xEEAFu    /* 07EEAF */
-#define map_scenes_a_high_12_ADDRESS 0xEEBBu    /* 07EEBB */
-#define map_scenes_a_high_13_ADDRESS 0xEEBFu    /* 07EEBF */
-#define map_scenes_a_high_14_ADDRESS 0xEECFu    /* 07EECF */
-#define map_scenes_b_high_0_ADDRESS 0xEEF1u    /* 07EEF1 */
-#define map_scenes_b_high_1_ADDRESS 0xEEF5u    /* 07EEF5 */
-#define map_scenes_b_high_2_ADDRESS 0xEEF9u    /* 07EEF9 */
-#define map_scenes_b_high_3_ADDRESS 0xEEFDu    /* 07EEFD */
-#define map_scenes_b_high_4_ADDRESS 0xEF01u    /* 07EF01 */
-#define map_scenes_b_high_5_ADDRESS 0xEF0Du    /* 07EF0D */
-#define map_scenes_b_high_7_ADDRESS 0xEF11u    /* 07EF11 */
-#define map_scenes_b_high_8_ADDRESS 0xEF15u    /* 07EF15 */
-#define map_scenes_b_high_9_ADDRESS 0xEF19u    /* 07EF19 */
-#define map_scenes_b_high_10_ADDRESS 0xEF29u    /* 07EF29 */
-#define map_scenes_b_high_11_ADDRESS 0xEF2Du    /* 07EF2D */
-#define map_scenes_b_high_12_ADDRESS 0xEF39u    /* 07EF39 */
-#define map_scenes_b_high_13_ADDRESS 0xEF41u    /* 07EF41 */
-#define map_scenes_b_high_14_ADDRESS 0xEF51u    /* 07EF51 */
-#define layer_modes_0_ADDRESS 0xEF5Du    /* 07EF5D */
-#define layer_modes_1_ADDRESS 0xEF5Fu    /* 07EF5F */
-#define layer_modes_3_ADDRESS 0xEF61u    /* 07EF61 */
-#define layer_modes_high_0_ADDRESS 0xEF81u    /* 07EF81 */
-#define layer_modes_high_1_ADDRESS 0xEF83u    /* 07EF83 */
-#define layer_modes_high_2_ADDRESS 0xEF85u    /* 07EF85 */
-#define layer_modes_high_3_ADDRESS 0xEF87u    /* 07EF87 */
-#define layer_modes_high_4_ADDRESS 0xEF8Bu    /* 07EF8B */
-#define layer_modes_high_5_ADDRESS 0xEF8Du    /* 07EF8D */
-#define layer_modes_high_6_ADDRESS 0xEF8Fu    /* 07EF8F */
-#define layer_modes_high_7_ADDRESS 0xEF93u    /* 07EF93 */
-#define layer_modes_high_8_ADDRESS 0xEF95u    /* 07EF95 */
-#define layer_modes_high_9_ADDRESS 0xEF97u    /* 07EF97 */
-#define layer_modes_high_10_ADDRESS 0xEF9Du    /* 07EF9D */
-#define layer_modes_high_11_ADDRESS 0xEF9Fu    /* 07EF9F */
-#define layer_modes_high_12_ADDRESS 0xEFA7u    /* 07EFA7 */
-#define layer_modes_high_13_ADDRESS 0xEFABu    /* 07EFAB */
-#define layer_modes_high_14_ADDRESS 0xEFB3u    /* 07EFB3 */
-#define tile_pictures_0_ADDRESS 0xEFB7u    /* 07EFB7 */
-#define check_enemy_limit_table_ADDRESS 0xF019u    /* 07F019 */
-#define enemy_hit_kind_reactions_ADDRESS 0xF134u    /* 07F134 */
-#define enemy_goon_run_table_ADDRESS 0xF19Cu    /* 07F19C */
-#define enemy_climb_actions_ADDRESS 0xF1AEu    /* 07F1AE */
-#define enemy_climb_up_front_steps_ADDRESS 0xF1BEu    /* 07F1BE */
-#define enemy_climb_up_back_steps_ADDRESS 0xF1C4u    /* 07F1C4 */
-#define enemy_climb_up_left_steps_ADDRESS 0xF1CAu    /* 07F1CA */
-#define enemy_climb_up_right_steps_ADDRESS 0xF1D0u    /* 07F1D0 */
-#define enemy_hop_down_front_steps_ADDRESS 0xF1D6u    /* 07F1D6 */
-#define enemy_hop_down_back_steps_ADDRESS 0xF1DCu    /* 07F1DC */
-#define enemy_hop_down_left_steps_ADDRESS 0xF1E2u    /* 07F1E2 */
-#define enemy_hop_down_right_steps_ADDRESS 0xF1E8u    /* 07F1E8 */
-#define enemy_get_around_steps_ADDRESS 0xF1EEu    /* 07F1EE */
-#define enemy_walk_to_target_side_steps_ADDRESS 0xF1F4u    /* 07F1F4 */
-#define enemy_line_up_near_target_steps_ADDRESS 0xF1F8u    /* 07F1F8 */
-#define enemy_walk_to_target_steps_ADDRESS 0xF1FEu    /* 07F1FE */
-#define enemy_line_up_with_target_steps_ADDRESS 0xF202u    /* 07F202 */
-#define enemy_keep_distance_steps_ADDRESS 0xF208u    /* 07F208 */
-#define enemy_wait_while_target_down_steps_ADDRESS 0xF210u    /* 07F210 */
-#define enemy_back_off_steps_ADDRESS 0xF214u    /* 07F214 */
-#define enemy_step_toward_target_steps_ADDRESS 0xF21Au    /* 07F21A */
-#define enemy_circle_target_steps_ADDRESS 0xF21Eu    /* 07F21E */
-#define enemy_wander_steps_ADDRESS 0xF222u    /* 07F222 */
-#define enemy_rush_at_target_steps_ADDRESS 0xF228u    /* 07F228 */
-#define enemy_line_up_and_pace_steps_ADDRESS 0xF22Eu    /* 07F22E */
-#define enemy_flinch_from_behind_steps_ADDRESS 0xF248u    /* 07F248 */
-#define enemy_flinch_kind_12_steps_ADDRESS 0xF24Cu    /* 07F24C */
-#define enemy_flinch_kind_11_steps_ADDRESS 0xF250u    /* 07F250 */
-#define enemy_knocked_forward_steps_ADDRESS 0xF254u    /* 07F254 */
-#define enemy_knocked_back_steps_ADDRESS 0xF258u    /* 07F258 */
-#define enemy_get_up_steps_ADDRESS 0xF25Eu    /* 07F25E */
-#define enemy_die_steps_ADDRESS 0xF262u    /* 07F262 */
-#define enemy_drop_steps_ADDRESS 0xF266u    /* 07F266 */
-#define enemy_sent_flying_steps_ADDRESS 0xF268u    /* 07F268 */
-#define enemy_spin_backward_steps_ADDRESS 0xF26Eu    /* 07F26E */
-#define enemy_defeated_forward_steps_ADDRESS 0xF274u    /* 07F274 */
-#define enemy_defeated_backward_steps_ADDRESS 0xF27Au    /* 07F27A */
-#define enemy_pit_steps_ADDRESS 0xF280u    /* 07F280 */
-#define fireman_goon_effect_setup_box_ADDRESS 0xF284u    /* 07F284 */
-#define fireman_goon_effect_steps_ADDRESS 0xF28Cu    /* 07F28C */
-#define fireman_goon_effect_setup_ADDRESS 0xF290u    /* 07F290 */
-#define fireman_goon_effect_child_ADDRESS 0xF296u    /* 07F296 */
-#define enemy_hurt_steps_ADDRESS 0xF29Eu    /* 07F29E */
-#define enemy_type_handlers_ADDRESS 0xF2ECu    /* 07F2EC */
-#define object_list_1_type_handlers_ADDRESS 0xF40Du    /* 07F40D */
-#define child_object_type_handlers_ADDRESS 0xF4F4u    /* 07F4F4 */
-#define run_stage_event_table_ADDRESS 0xF577u    /* 07F577 */
-#define enemy_think_actions_ADDRESS 0xF586u    /* 07F586 */
-#define enemy_action_handlers_ADDRESS 0xF5A2u    /* 07F5A2 */
-#define unused_object_handlers_ADDRESS 0xF65Fu    /* 07F65F */
-#define enemy_hit_reaction_table_ADDRESS 0xF662u    /* 07F662 */
+#define check_result_texts_ADDRESS_4p 0xE41Bu    /* 07E41B */
+#define check_result_texts_ADDRESS_2p 0xE44Bu    /* 07E44B */
+#define check_result_texts_ADDRESS VERSIONED(check_result_texts_ADDRESS_4p, check_result_texts_ADDRESS_2p)
+#define irq_handler_table_ADDRESS_4p 0xE42Bu    /* 07E42B */
+#define irq_handler_table_ADDRESS_2p 0xE45Bu    /* 07E45B */
+#define irq_handler_table_ADDRESS VERSIONED(irq_handler_table_ADDRESS_4p, irq_handler_table_ADDRESS_2p)
+#define test_mode_table_ADDRESS_4p 0xE431u    /* 07E431 */
+#define test_mode_table_ADDRESS_2p 0xE461u    /* 07E461 */
+#define test_mode_table_ADDRESS VERSIONED(test_mode_table_ADDRESS_4p, test_mode_table_ADDRESS_2p)
+#define hurt_effect_rows_table_ADDRESS_4p 0xE530u    /* 07E530 */
+#define hurt_effect_rows_table_ADDRESS_2p 0xE568u    /* 07E568 */
+#define hurt_effect_rows_table_ADDRESS VERSIONED(hurt_effect_rows_table_ADDRESS_4p, hurt_effect_rows_table_ADDRESS_2p)
+#define hurt_effect_rows_table_2_ADDRESS_4p 0xE53Cu    /* 07E53C */
+#define hurt_effect_rows_table_2_ADDRESS_2p 0xE574u    /* 07E574 */
+#define hurt_effect_rows_table_2_ADDRESS VERSIONED(hurt_effect_rows_table_2_ADDRESS_4p, hurt_effect_rows_table_2_ADDRESS_2p)
+#define hurt_effect_rows_table_3_ADDRESS_4p 0xE548u    /* 07E548 */
+#define hurt_effect_rows_table_3_ADDRESS_2p 0xE580u    /* 07E580 */
+#define hurt_effect_rows_table_3_ADDRESS VERSIONED(hurt_effect_rows_table_3_ADDRESS_4p, hurt_effect_rows_table_3_ADDRESS_2p)
+#define hurt_effect_rows_table_4_ADDRESS_4p 0xE554u    /* 07E554 */
+#define hurt_effect_rows_table_4_ADDRESS_2p 0xE58Cu    /* 07E58C */
+#define hurt_effect_rows_table_4_ADDRESS VERSIONED(hurt_effect_rows_table_4_ADDRESS_4p, hurt_effect_rows_table_4_ADDRESS_2p)
+#define hurt_effect_rows_table_5_ADDRESS_4p 0xE560u    /* 07E560 */
+#define hurt_effect_rows_table_5_ADDRESS_2p 0xE598u    /* 07E598 */
+#define hurt_effect_rows_table_5_ADDRESS VERSIONED(hurt_effect_rows_table_5_ADDRESS_4p, hurt_effect_rows_table_5_ADDRESS_2p)
+#define job_clear_screen_table_ADDRESS_4p 0xE56Cu    /* 07E56C */
+#define job_clear_screen_table_ADDRESS_2p 0xE5A4u    /* 07E5A4 */
+#define job_clear_screen_table_ADDRESS VERSIONED(job_clear_screen_table_ADDRESS_4p, job_clear_screen_table_ADDRESS_2p)
+#define attract_table_ADDRESS_4p 0xE66Bu    /* 07E66B */
+#define attract_table_ADDRESS_2p 0xE6A3u    /* 07E6A3 */
+#define attract_table_ADDRESS VERSIONED(attract_table_ADDRESS_4p, attract_table_ADDRESS_2p)
+#define attract_opening_scene_table_ADDRESS_4p 0xE677u    /* 07E677 */
+#define attract_opening_scene_table_ADDRESS_2p 0xE6AFu    /* 07E6AF */
+#define attract_opening_scene_table_ADDRESS VERSIONED(attract_opening_scene_table_ADDRESS_4p, attract_opening_scene_table_ADDRESS_2p)
+#define attract_title_table_ADDRESS_4p 0xE67Fu    /* 07E67F */
+#define attract_title_table_ADDRESS_2p 0xE6B7u    /* 07E6B7 */
+#define attract_title_table_ADDRESS VERSIONED(attract_title_table_ADDRESS_4p, attract_title_table_ADDRESS_2p)
+#define attract_demo_table_ADDRESS_4p 0xE687u    /* 07E687 */
+#define attract_demo_table_ADDRESS_2p 0xE6BFu    /* 07E6BF */
+#define attract_demo_table_ADDRESS VERSIONED(attract_demo_table_ADDRESS_4p, attract_demo_table_ADDRESS_2p)
+#define attract_high_scores_table_ADDRESS_4p 0xE68Bu    /* 07E68B */
+#define attract_high_scores_table_ADDRESS_2p 0xE6C3u    /* 07E6C3 */
+#define attract_high_scores_table_ADDRESS VERSIONED(attract_high_scores_table_ADDRESS_4p, attract_high_scores_table_ADDRESS_2p)
+#define attract_warning_table_ADDRESS_4p 0xE693u    /* 07E693 */
+#define attract_warning_table_ADDRESS_2p 0xE6CBu    /* 07E6CB */
+#define attract_warning_table_ADDRESS VERSIONED(attract_warning_table_ADDRESS_4p, attract_warning_table_ADDRESS_2p)
+#define attract_coin_title_table_ADDRESS_4p 0xE69Bu    /* 07E69B */
+#define attract_coin_title_table_ADDRESS_2p 0xE6D3u    /* 07E6D3 */
+#define attract_coin_title_table_ADDRESS VERSIONED(attract_coin_title_table_ADDRESS_4p, attract_coin_title_table_ADDRESS_2p)
+#define demos_0_ADDRESS_4p 0xE6A7u    /* 07E6A7 */
+#define demos_0_ADDRESS_2p 0xE6DFu    /* 07E6DF */
+#define demos_0_ADDRESS VERSIONED(demos_0_ADDRESS_4p, demos_0_ADDRESS_2p)
+#define demos_1_ADDRESS_4p 0xE6B3u    /* 07E6B3 */
+#define demos_1_ADDRESS_2p 0xE6E7u    /* 07E6E7 */
+#define demos_1_ADDRESS VERSIONED(demos_1_ADDRESS_4p, demos_1_ADDRESS_2p)
+#define demos_2_ADDRESS_4p 0xE6BFu    /* 07E6BF */
+#define demos_2_ADDRESS_2p 0xE6EFu    /* 07E6EF */
+#define demos_2_ADDRESS VERSIONED(demos_2_ADDRESS_4p, demos_2_ADDRESS_2p)
+#define game_mode_frame_table_ADDRESS_4p 0xE6CBu    /* 07E6CB */
+#define game_mode_frame_table_ADDRESS_2p 0xE6F7u    /* 07E6F7 */
+#define game_mode_frame_table_ADDRESS VERSIONED(game_mode_frame_table_ADDRESS_4p, game_mode_frame_table_ADDRESS_2p)
+#define game_start_phase_table_ADDRESS_4p 0xE6D5u    /* 07E6D5 */
+#define game_start_phase_table_ADDRESS_2p 0xE703u    /* 07E703 */
+#define game_start_phase_table_ADDRESS VERSIONED(game_start_phase_table_ADDRESS_4p, game_start_phase_table_ADDRESS_2p)
+#define game_run_step_table_ADDRESS_4p 0xE6D9u    /* 07E6D9 */
+#define game_run_step_table_ADDRESS_2p 0xE707u    /* 07E707 */
+#define game_run_step_table_ADDRESS VERSIONED(game_run_step_table_ADDRESS_4p, game_run_step_table_ADDRESS_2p)
+#define step_portraits_table_ADDRESS_4p 0xE6FBu    /* 07E6FB */
+#define step_portraits_table_ADDRESS_2p 0xE729u    /* 07E729 */
+#define step_portraits_table_ADDRESS VERSIONED(step_portraits_table_ADDRESS_4p, step_portraits_table_ADDRESS_2p)
+#define step_story_1_table_ADDRESS_4p 0xE701u    /* 07E701 */
+#define step_story_1_table_ADDRESS_2p 0xE72Fu    /* 07E72F */
+#define step_story_1_table_ADDRESS VERSIONED(step_story_1_table_ADDRESS_4p, step_story_1_table_ADDRESS_2p)
+#define step_stage_1_table_ADDRESS_4p 0xE707u    /* 07E707 */
+#define step_stage_1_table_ADDRESS_2p 0xE735u    /* 07E735 */
+#define step_stage_1_table_ADDRESS VERSIONED(step_stage_1_table_ADDRESS_4p, step_stage_1_table_ADDRESS_2p)
+#define step_bonus_1_table_ADDRESS_4p 0xE717u    /* 07E717 */
+#define step_bonus_1_table_ADDRESS_2p 0xE745u    /* 07E745 */
+#define step_bonus_1_table_ADDRESS VERSIONED(step_bonus_1_table_ADDRESS_4p, step_bonus_1_table_ADDRESS_2p)
+#define step_stage_2_table_ADDRESS_4p 0xE721u    /* 07E721 */
+#define step_stage_2_table_ADDRESS_2p 0xE74Fu    /* 07E74F */
+#define step_stage_2_table_ADDRESS VERSIONED(step_stage_2_table_ADDRESS_4p, step_stage_2_table_ADDRESS_2p)
+#define step_stage_3_forest_table_ADDRESS_4p 0xE731u    /* 07E731 */
+#define step_stage_3_forest_table_ADDRESS_2p 0xE75Fu    /* 07E75F */
+#define step_stage_3_forest_table_ADDRESS VERSIONED(step_stage_3_forest_table_ADDRESS_4p, step_stage_3_forest_table_ADDRESS_2p)
+#define step_stage_3_cemetery_table_ADDRESS_4p 0xE743u    /* 07E743 */
+#define step_stage_3_cemetery_table_ADDRESS_2p 0xE771u    /* 07E771 */
+#define step_stage_3_cemetery_table_ADDRESS VERSIONED(step_stage_3_cemetery_table_ADDRESS_4p, step_stage_3_cemetery_table_ADDRESS_2p)
+#define step_stage_4_table_ADDRESS_4p 0xE751u    /* 07E751 */
+#define step_stage_4_table_ADDRESS_2p 0xE77Fu    /* 07E77F */
+#define step_stage_4_table_ADDRESS VERSIONED(step_stage_4_table_ADDRESS_4p, step_stage_4_table_ADDRESS_2p)
+#define step_stage_5_table_ADDRESS_4p 0xE761u    /* 07E761 */
+#define step_stage_5_table_ADDRESS_2p 0xE78Fu    /* 07E78F */
+#define step_stage_5_table_ADDRESS VERSIONED(step_stage_5_table_ADDRESS_4p, step_stage_5_table_ADDRESS_2p)
+#define step_stage_6_table_ADDRESS_4p 0xE773u    /* 07E773 */
+#define step_stage_6_table_ADDRESS_2p 0xE7A1u    /* 07E7A1 */
+#define step_stage_6_table_ADDRESS VERSIONED(step_stage_6_table_ADDRESS_4p, step_stage_6_table_ADDRESS_2p)
+#define step_bonus_2_table_ADDRESS_4p 0xE785u    /* 07E785 */
+#define step_bonus_2_table_ADDRESS_2p 0xE7B3u    /* 07E7B3 */
+#define step_bonus_2_table_ADDRESS VERSIONED(step_bonus_2_table_ADDRESS_4p, step_bonus_2_table_ADDRESS_2p)
+#define step_stage_7_table_ADDRESS_4p 0xE791u    /* 07E791 */
+#define step_stage_7_table_ADDRESS_2p 0xE7BFu    /* 07E7BF */
+#define step_stage_7_table_ADDRESS VERSIONED(step_stage_7_table_ADDRESS_4p, step_stage_7_table_ADDRESS_2p)
+#define step_stage_8_table_ADDRESS_4p 0xE7A3u    /* 07E7A3 */
+#define step_stage_8_table_ADDRESS_2p 0xE7D1u    /* 07E7D1 */
+#define step_stage_8_table_ADDRESS VERSIONED(step_stage_8_table_ADDRESS_4p, step_stage_8_table_ADDRESS_2p)
+#define step_ending_table_ADDRESS_4p 0xE7C1u    /* 07E7C1 */
+#define step_ending_table_ADDRESS_2p 0xE7EFu    /* 07E7EF */
+#define step_ending_table_ADDRESS VERSIONED(step_ending_table_ADDRESS_4p, step_ending_table_ADDRESS_2p)
+#define game_over_phase_table_ADDRESS_4p 0xE7C7u    /* 07E7C7 */
+#define game_over_phase_table_ADDRESS_2p 0xE7F5u    /* 07E7F5 */
+#define game_over_phase_table_ADDRESS VERSIONED(game_over_phase_table_ADDRESS_4p, game_over_phase_table_ADDRESS_2p)
+#define name_entry_phase_table_ADDRESS_4p 0xE7CDu    /* 07E7CD */
+#define name_entry_phase_table_ADDRESS_2p 0xE7FBu    /* 07E7FB */
+#define name_entry_phase_table_ADDRESS VERSIONED(name_entry_phase_table_ADDRESS_4p, name_entry_phase_table_ADDRESS_2p)
+#define player_status_handlers_ADDRESS_4p 0xE803u    /* 07E803 */
+#define player_status_handlers_ADDRESS_2p 0xE831u    /* 07E831 */
+#define player_status_handlers_ADDRESS VERSIONED(player_status_handlers_ADDRESS_4p, player_status_handlers_ADDRESS_2p)
+#define game_phase_checks_ADDRESS_4p 0xE80Fu    /* 07E80F */
+#define game_phase_checks_ADDRESS_2p 0xE83Fu    /* 07E83F */
+#define game_phase_checks_ADDRESS VERSIONED(game_phase_checks_ADDRESS_4p, game_phase_checks_ADDRESS_2p)
+#define stage_music_lists_ADDRESS_4p 0xE89Du    /* 07E89D */
+#define stage_music_lists_ADDRESS_2p 0xE8E7u    /* 07E8E7 */
+#define stage_music_lists_ADDRESS VERSIONED(stage_music_lists_ADDRESS_4p, stage_music_lists_ADDRESS_2p)
+#define resumed_stage_music_lists_ADDRESS_4p 0xE8B5u    /* 07E8B5 */
+#define resumed_stage_music_lists_ADDRESS_2p 0xE8FFu    /* 07E8FF */
+#define resumed_stage_music_lists_ADDRESS VERSIONED(resumed_stage_music_lists_ADDRESS_4p, resumed_stage_music_lists_ADDRESS_2p)
+#define palette_effect_directions_ADDRESS_4p 0xE971u    /* 07E971 */
+#define palette_effect_directions_ADDRESS_2p 0xE9BBu    /* 07E9BB */
+#define palette_effect_directions_ADDRESS VERSIONED(palette_effect_directions_ADDRESS_4p, palette_effect_directions_ADDRESS_2p)
+#define palette_effect_commands_ADDRESS_4p 0xE975u    /* 07E975 */
+#define palette_effect_commands_ADDRESS_2p 0xE9BFu    /* 07E9BF */
+#define palette_effect_commands_ADDRESS VERSIONED(palette_effect_commands_ADDRESS_4p, palette_effect_commands_ADDRESS_2p)
+#define palette_fade_directions_ADDRESS_4p 0xE97Bu    /* 07E97B */
+#define palette_fade_directions_ADDRESS_2p 0xE9C5u    /* 07E9C5 */
+#define palette_fade_directions_ADDRESS VERSIONED(palette_fade_directions_ADDRESS_4p, palette_fade_directions_ADDRESS_2p)
+#define palette_sets_0_ADDRESS_4p 0xE9E7u    /* 07E9E7 */
+#define palette_sets_0_ADDRESS_2p 0xEA31u    /* 07EA31 */
+#define palette_sets_0_ADDRESS VERSIONED(palette_sets_0_ADDRESS_4p, palette_sets_0_ADDRESS_2p)
+#define palette_sets_1_ADDRESS_4p 0xE9FBu    /* 07E9FB */
+#define palette_sets_1_ADDRESS_2p 0xEA45u    /* 07EA45 */
+#define palette_sets_1_ADDRESS VERSIONED(palette_sets_1_ADDRESS_4p, palette_sets_1_ADDRESS_2p)
+#define palette_sets_2_ADDRESS_4p 0xEA0Fu    /* 07EA0F */
+#define palette_sets_2_ADDRESS_2p 0xEA59u    /* 07EA59 */
+#define palette_sets_2_ADDRESS VERSIONED(palette_sets_2_ADDRESS_4p, palette_sets_2_ADDRESS_2p)
+#define palette_sets_3_ADDRESS_4p 0xEA23u    /* 07EA23 */
+#define palette_sets_3_ADDRESS_2p 0xEA6Du    /* 07EA6D */
+#define palette_sets_3_ADDRESS VERSIONED(palette_sets_3_ADDRESS_4p, palette_sets_3_ADDRESS_2p)
+#define palette_sets_4_ADDRESS_4p 0xEA37u    /* 07EA37 */
+#define palette_sets_4_ADDRESS_2p 0xEA81u    /* 07EA81 */
+#define palette_sets_4_ADDRESS VERSIONED(palette_sets_4_ADDRESS_4p, palette_sets_4_ADDRESS_2p)
+#define palette_sets_5_ADDRESS_4p 0xEA4Bu    /* 07EA4B */
+#define palette_sets_5_ADDRESS_2p 0xEA95u    /* 07EA95 */
+#define palette_sets_5_ADDRESS VERSIONED(palette_sets_5_ADDRESS_4p, palette_sets_5_ADDRESS_2p)
+#define palette_sets_6_ADDRESS_4p 0xEA5Fu    /* 07EA5F */
+#define palette_sets_6_ADDRESS_2p 0xEAA9u    /* 07EAA9 */
+#define palette_sets_6_ADDRESS VERSIONED(palette_sets_6_ADDRESS_4p, palette_sets_6_ADDRESS_2p)
+#define palette_sets_8_ADDRESS_4p 0xEA73u    /* 07EA73 */
+#define palette_sets_8_ADDRESS_2p 0xEABDu    /* 07EABD */
+#define palette_sets_8_ADDRESS VERSIONED(palette_sets_8_ADDRESS_4p, palette_sets_8_ADDRESS_2p)
+#define palette_sets_9_ADDRESS_4p 0xEA87u    /* 07EA87 */
+#define palette_sets_9_ADDRESS_2p 0xEAD1u    /* 07EAD1 */
+#define palette_sets_9_ADDRESS VERSIONED(palette_sets_9_ADDRESS_4p, palette_sets_9_ADDRESS_2p)
+#define palette_sets_10_ADDRESS_4p 0xEA9Bu    /* 07EA9B */
+#define palette_sets_10_ADDRESS_2p 0xEAE5u    /* 07EAE5 */
+#define palette_sets_10_ADDRESS VERSIONED(palette_sets_10_ADDRESS_4p, palette_sets_10_ADDRESS_2p)
+#define palette_sets_11_ADDRESS_4p 0xEAAFu    /* 07EAAF */
+#define palette_sets_11_ADDRESS_2p 0xEAF9u    /* 07EAF9 */
+#define palette_sets_11_ADDRESS VERSIONED(palette_sets_11_ADDRESS_4p, palette_sets_11_ADDRESS_2p)
+#define palette_sets_12_ADDRESS_4p 0xEAC3u    /* 07EAC3 */
+#define palette_sets_12_ADDRESS_2p 0xEB0Du    /* 07EB0D */
+#define palette_sets_12_ADDRESS VERSIONED(palette_sets_12_ADDRESS_4p, palette_sets_12_ADDRESS_2p)
+#define palette_sets_13_ADDRESS_4p 0xEAD7u    /* 07EAD7 */
+#define palette_sets_13_ADDRESS_2p 0xEB21u    /* 07EB21 */
+#define palette_sets_13_ADDRESS VERSIONED(palette_sets_13_ADDRESS_4p, palette_sets_13_ADDRESS_2p)
+#define palette_sets_high_0_ADDRESS_4p 0xEB11u    /* 07EB11 */
+#define palette_sets_high_0_ADDRESS_2p 0xEB5Bu    /* 07EB5B */
+#define palette_sets_high_0_ADDRESS VERSIONED(palette_sets_high_0_ADDRESS_4p, palette_sets_high_0_ADDRESS_2p)
+#define palette_sets_high_1_ADDRESS_4p 0xEB25u    /* 07EB25 */
+#define palette_sets_high_1_ADDRESS_2p 0xEB6Fu    /* 07EB6F */
+#define palette_sets_high_1_ADDRESS VERSIONED(palette_sets_high_1_ADDRESS_4p, palette_sets_high_1_ADDRESS_2p)
+#define palette_sets_high_2_ADDRESS_4p 0xEB39u    /* 07EB39 */
+#define palette_sets_high_2_ADDRESS_2p 0xEB83u    /* 07EB83 */
+#define palette_sets_high_2_ADDRESS VERSIONED(palette_sets_high_2_ADDRESS_4p, palette_sets_high_2_ADDRESS_2p)
+#define palette_sets_high_3_ADDRESS_4p 0xEB4Du    /* 07EB4D */
+#define palette_sets_high_3_ADDRESS_2p 0xEB97u    /* 07EB97 */
+#define palette_sets_high_3_ADDRESS VERSIONED(palette_sets_high_3_ADDRESS_4p, palette_sets_high_3_ADDRESS_2p)
+#define palette_sets_high_4_ADDRESS_4p 0xEB61u    /* 07EB61 */
+#define palette_sets_high_4_ADDRESS_2p 0xEBABu    /* 07EBAB */
+#define palette_sets_high_4_ADDRESS VERSIONED(palette_sets_high_4_ADDRESS_4p, palette_sets_high_4_ADDRESS_2p)
+#define palette_sets_high_5_ADDRESS_4p 0xEB75u    /* 07EB75 */
+#define palette_sets_high_5_ADDRESS_2p 0xEBBFu    /* 07EBBF */
+#define palette_sets_high_5_ADDRESS VERSIONED(palette_sets_high_5_ADDRESS_4p, palette_sets_high_5_ADDRESS_2p)
+#define palette_sets_high_6_ADDRESS_4p 0xEB89u    /* 07EB89 */
+#define palette_sets_high_6_ADDRESS_2p 0xEBD3u    /* 07EBD3 */
+#define palette_sets_high_6_ADDRESS VERSIONED(palette_sets_high_6_ADDRESS_4p, palette_sets_high_6_ADDRESS_2p)
+#define palette_sets_high_7_ADDRESS_4p 0xEB9Du    /* 07EB9D */
+#define palette_sets_high_7_ADDRESS_2p 0xEBE7u    /* 07EBE7 */
+#define palette_sets_high_7_ADDRESS VERSIONED(palette_sets_high_7_ADDRESS_4p, palette_sets_high_7_ADDRESS_2p)
+#define palette_sets_high_8_ADDRESS_4p 0xEBB1u    /* 07EBB1 */
+#define palette_sets_high_8_ADDRESS_2p 0xEBFBu    /* 07EBFB */
+#define palette_sets_high_8_ADDRESS VERSIONED(palette_sets_high_8_ADDRESS_4p, palette_sets_high_8_ADDRESS_2p)
+#define palette_sets_high_9_ADDRESS_4p 0xEBC5u    /* 07EBC5 */
+#define palette_sets_high_9_ADDRESS_2p 0xEC0Fu    /* 07EC0F */
+#define palette_sets_high_9_ADDRESS VERSIONED(palette_sets_high_9_ADDRESS_4p, palette_sets_high_9_ADDRESS_2p)
+#define palette_sets_high_10_ADDRESS_4p 0xEBD9u    /* 07EBD9 */
+#define palette_sets_high_10_ADDRESS_2p 0xEC23u    /* 07EC23 */
+#define palette_sets_high_10_ADDRESS VERSIONED(palette_sets_high_10_ADDRESS_4p, palette_sets_high_10_ADDRESS_2p)
+#define palette_sets_high_11_ADDRESS_4p 0xEBEDu    /* 07EBED */
+#define palette_sets_high_11_ADDRESS_2p 0xEC37u    /* 07EC37 */
+#define palette_sets_high_11_ADDRESS VERSIONED(palette_sets_high_11_ADDRESS_4p, palette_sets_high_11_ADDRESS_2p)
+#define palette_sets_high_12_ADDRESS_4p 0xEC01u    /* 07EC01 */
+#define palette_sets_high_12_ADDRESS_2p 0xEC4Bu    /* 07EC4B */
+#define palette_sets_high_12_ADDRESS VERSIONED(palette_sets_high_12_ADDRESS_4p, palette_sets_high_12_ADDRESS_2p)
+#define palette_sets_high_13_ADDRESS_4p 0xEC15u    /* 07EC15 */
+#define palette_sets_high_13_ADDRESS_2p 0xEC5Fu    /* 07EC5F */
+#define palette_sets_high_13_ADDRESS VERSIONED(palette_sets_high_13_ADDRESS_4p, palette_sets_high_13_ADDRESS_2p)
+#define palette_sets_high_14_ADDRESS_4p 0xEC29u    /* 07EC29 */
+#define palette_sets_high_14_ADDRESS_2p 0xEC73u    /* 07EC73 */
+#define palette_sets_high_14_ADDRESS VERSIONED(palette_sets_high_14_ADDRESS_4p, palette_sets_high_14_ADDRESS_2p)
+#define palette_sets_high_15_ADDRESS_4p 0xEC3Du    /* 07EC3D */
+#define palette_sets_high_15_ADDRESS_2p 0xEC87u    /* 07EC87 */
+#define palette_sets_high_15_ADDRESS VERSIONED(palette_sets_high_15_ADDRESS_4p, palette_sets_high_15_ADDRESS_2p)
+#define palette_sets_high_16_ADDRESS_4p 0xEC51u    /* 07EC51 */
+#define palette_sets_high_16_ADDRESS_2p 0xEC9Bu    /* 07EC9B */
+#define palette_sets_high_16_ADDRESS VERSIONED(palette_sets_high_16_ADDRESS_4p, palette_sets_high_16_ADDRESS_2p)
+#define palette_sets_high_17_ADDRESS_4p 0xEC65u    /* 07EC65 */
+#define palette_sets_high_17_ADDRESS_2p 0xECAFu    /* 07ECAF */
+#define palette_sets_high_17_ADDRESS VERSIONED(palette_sets_high_17_ADDRESS_4p, palette_sets_high_17_ADDRESS_2p)
+#define palette_sets_high_18_ADDRESS_4p 0xEC79u    /* 07EC79 */
+#define palette_sets_high_18_ADDRESS_2p 0xECC3u    /* 07ECC3 */
+#define palette_sets_high_18_ADDRESS VERSIONED(palette_sets_high_18_ADDRESS_4p, palette_sets_high_18_ADDRESS_2p)
+#define draw_scrolled_layer_edges_table_ADDRESS_4p 0xEC8Du    /* 07EC8D */
+#define draw_scrolled_layer_edges_table_ADDRESS_2p 0xECD7u    /* 07ECD7 */
+#define draw_scrolled_layer_edges_table_ADDRESS VERSIONED(draw_scrolled_layer_edges_table_ADDRESS_4p, draw_scrolled_layer_edges_table_ADDRESS_2p)
+#define draw_scrolled_layer_edges_table_2_ADDRESS_4p 0xEC95u    /* 07EC95 */
+#define draw_scrolled_layer_edges_table_2_ADDRESS_2p 0xECDFu    /* 07ECDF */
+#define draw_scrolled_layer_edges_table_2_ADDRESS VERSIONED(draw_scrolled_layer_edges_table_2_ADDRESS_4p, draw_scrolled_layer_edges_table_2_ADDRESS_2p)
+#define find_map_block_table_ADDRESS_4p 0xECC5u    /* 07ECC5 */
+#define find_map_block_table_ADDRESS_2p 0xED0Fu    /* 07ED0F */
+#define find_map_block_table_ADDRESS VERSIONED(find_map_block_table_ADDRESS_4p, find_map_block_table_ADDRESS_2p)
+#define block_scenes_a_0_ADDRESS_4p 0xECD1u    /* 07ECD1 */
+#define block_scenes_a_0_ADDRESS_2p 0xED1Bu    /* 07ED1B */
+#define block_scenes_a_0_ADDRESS VERSIONED(block_scenes_a_0_ADDRESS_4p, block_scenes_a_0_ADDRESS_2p)
+#define block_scenes_a_1_ADDRESS_4p 0xECE1u    /* 07ECE1 */
+#define block_scenes_a_1_ADDRESS_2p 0xED2Bu    /* 07ED2B */
+#define block_scenes_a_1_ADDRESS VERSIONED(block_scenes_a_1_ADDRESS_4p, block_scenes_a_1_ADDRESS_2p)
+#define block_scenes_a_3_ADDRESS_4p 0xECE5u    /* 07ECE5 */
+#define block_scenes_a_3_ADDRESS_2p 0xED2Fu    /* 07ED2F */
+#define block_scenes_a_3_ADDRESS VERSIONED(block_scenes_a_3_ADDRESS_4p, block_scenes_a_3_ADDRESS_2p)
+#define block_scenes_b_0_ADDRESS_4p 0xECF1u    /* 07ECF1 */
+#define block_scenes_b_0_ADDRESS_2p 0xED3Bu    /* 07ED3B */
+#define block_scenes_b_0_ADDRESS VERSIONED(block_scenes_b_0_ADDRESS_4p, block_scenes_b_0_ADDRESS_2p)
+#define block_scenes_b_1_ADDRESS_4p 0xECF5u    /* 07ECF5 */
+#define block_scenes_b_1_ADDRESS_2p 0xED3Fu    /* 07ED3F */
+#define block_scenes_b_1_ADDRESS VERSIONED(block_scenes_b_1_ADDRESS_4p, block_scenes_b_1_ADDRESS_2p)
+#define map_scenes_a_0_ADDRESS_4p 0xED01u    /* 07ED01 */
+#define map_scenes_a_0_ADDRESS_2p 0xED4Bu    /* 07ED4B */
+#define map_scenes_a_0_ADDRESS VERSIONED(map_scenes_a_0_ADDRESS_4p, map_scenes_a_0_ADDRESS_2p)
+#define map_scenes_a_2_ADDRESS_4p 0xED11u    /* 07ED11 */
+#define map_scenes_a_2_ADDRESS_2p 0xED5Bu    /* 07ED5B */
+#define map_scenes_a_2_ADDRESS VERSIONED(map_scenes_a_2_ADDRESS_4p, map_scenes_a_2_ADDRESS_2p)
+#define map_scenes_a_3_ADDRESS_4p 0xED15u    /* 07ED15 */
+#define map_scenes_a_3_ADDRESS_2p 0xED5Fu    /* 07ED5F */
+#define map_scenes_a_3_ADDRESS VERSIONED(map_scenes_a_3_ADDRESS_4p, map_scenes_a_3_ADDRESS_2p)
+#define map_scenes_b_0_ADDRESS_4p 0xED21u    /* 07ED21 */
+#define map_scenes_b_0_ADDRESS_2p 0xED6Bu    /* 07ED6B */
+#define map_scenes_b_0_ADDRESS VERSIONED(map_scenes_b_0_ADDRESS_4p, map_scenes_b_0_ADDRESS_2p)
+#define map_scenes_b_1_ADDRESS_4p 0xED25u    /* 07ED25 */
+#define map_scenes_b_1_ADDRESS_2p 0xED6Fu    /* 07ED6F */
+#define map_scenes_b_1_ADDRESS VERSIONED(map_scenes_b_1_ADDRESS_4p, map_scenes_b_1_ADDRESS_2p)
+#define block_scenes_a_high_0_ADDRESS_4p 0xED47u    /* 07ED47 */
+#define block_scenes_a_high_0_ADDRESS_2p 0xED91u    /* 07ED91 */
+#define block_scenes_a_high_0_ADDRESS VERSIONED(block_scenes_a_high_0_ADDRESS_4p, block_scenes_a_high_0_ADDRESS_2p)
+#define block_scenes_a_high_1_ADDRESS_4p 0xED4Bu    /* 07ED4B */
+#define block_scenes_a_high_1_ADDRESS_2p 0xED95u    /* 07ED95 */
+#define block_scenes_a_high_1_ADDRESS VERSIONED(block_scenes_a_high_1_ADDRESS_4p, block_scenes_a_high_1_ADDRESS_2p)
+#define block_scenes_a_high_2_ADDRESS_4p 0xED53u    /* 07ED53 */
+#define block_scenes_a_high_2_ADDRESS_2p 0xED9Du    /* 07ED9D */
+#define block_scenes_a_high_2_ADDRESS VERSIONED(block_scenes_a_high_2_ADDRESS_4p, block_scenes_a_high_2_ADDRESS_2p)
+#define block_scenes_a_high_3_ADDRESS_4p 0xED57u    /* 07ED57 */
+#define block_scenes_a_high_3_ADDRESS_2p 0xEDA1u    /* 07EDA1 */
+#define block_scenes_a_high_3_ADDRESS VERSIONED(block_scenes_a_high_3_ADDRESS_4p, block_scenes_a_high_3_ADDRESS_2p)
+#define block_scenes_a_high_4_ADDRESS_4p 0xED5Fu    /* 07ED5F */
+#define block_scenes_a_high_4_ADDRESS_2p 0xEDA9u    /* 07EDA9 */
+#define block_scenes_a_high_4_ADDRESS VERSIONED(block_scenes_a_high_4_ADDRESS_4p, block_scenes_a_high_4_ADDRESS_2p)
+#define block_scenes_a_high_5_ADDRESS_4p 0xED6Fu    /* 07ED6F */
+#define block_scenes_a_high_5_ADDRESS_2p 0xEDB9u    /* 07EDB9 */
+#define block_scenes_a_high_5_ADDRESS VERSIONED(block_scenes_a_high_5_ADDRESS_4p, block_scenes_a_high_5_ADDRESS_2p)
+#define block_scenes_a_high_7_ADDRESS_4p 0xED77u    /* 07ED77 */
+#define block_scenes_a_high_7_ADDRESS_2p 0xEDC1u    /* 07EDC1 */
+#define block_scenes_a_high_7_ADDRESS VERSIONED(block_scenes_a_high_7_ADDRESS_4p, block_scenes_a_high_7_ADDRESS_2p)
+#define block_scenes_a_high_8_ADDRESS_4p 0xED7Bu    /* 07ED7B */
+#define block_scenes_a_high_8_ADDRESS_2p 0xEDC5u    /* 07EDC5 */
+#define block_scenes_a_high_8_ADDRESS VERSIONED(block_scenes_a_high_8_ADDRESS_4p, block_scenes_a_high_8_ADDRESS_2p)
+#define block_scenes_a_high_9_ADDRESS_4p 0xED7Fu    /* 07ED7F */
+#define block_scenes_a_high_9_ADDRESS_2p 0xEDC9u    /* 07EDC9 */
+#define block_scenes_a_high_9_ADDRESS VERSIONED(block_scenes_a_high_9_ADDRESS_4p, block_scenes_a_high_9_ADDRESS_2p)
+#define block_scenes_a_high_10_ADDRESS_4p 0xED93u    /* 07ED93 */
+#define block_scenes_a_high_10_ADDRESS_2p 0xEDDDu    /* 07EDDD */
+#define block_scenes_a_high_10_ADDRESS VERSIONED(block_scenes_a_high_10_ADDRESS_4p, block_scenes_a_high_10_ADDRESS_2p)
+#define block_scenes_a_high_11_ADDRESS_4p 0xED97u    /* 07ED97 */
+#define block_scenes_a_high_11_ADDRESS_2p 0xEDE1u    /* 07EDE1 */
+#define block_scenes_a_high_11_ADDRESS VERSIONED(block_scenes_a_high_11_ADDRESS_4p, block_scenes_a_high_11_ADDRESS_2p)
+#define block_scenes_a_high_12_ADDRESS_4p 0xEDA3u    /* 07EDA3 */
+#define block_scenes_a_high_12_ADDRESS_2p 0xEDEDu    /* 07EDED */
+#define block_scenes_a_high_12_ADDRESS VERSIONED(block_scenes_a_high_12_ADDRESS_4p, block_scenes_a_high_12_ADDRESS_2p)
+#define block_scenes_a_high_13_ADDRESS_4p 0xEDA7u    /* 07EDA7 */
+#define block_scenes_a_high_13_ADDRESS_2p 0xEDF1u    /* 07EDF1 */
+#define block_scenes_a_high_13_ADDRESS VERSIONED(block_scenes_a_high_13_ADDRESS_4p, block_scenes_a_high_13_ADDRESS_2p)
+#define block_scenes_a_high_14_ADDRESS_4p 0xEDB7u    /* 07EDB7 */
+#define block_scenes_a_high_14_ADDRESS_2p 0xEE01u    /* 07EE01 */
+#define block_scenes_a_high_14_ADDRESS VERSIONED(block_scenes_a_high_14_ADDRESS_4p, block_scenes_a_high_14_ADDRESS_2p)
+#define block_scenes_b_high_0_ADDRESS_4p 0xEDD9u    /* 07EDD9 */
+#define block_scenes_b_high_0_ADDRESS_2p 0xEE23u    /* 07EE23 */
+#define block_scenes_b_high_0_ADDRESS VERSIONED(block_scenes_b_high_0_ADDRESS_4p, block_scenes_b_high_0_ADDRESS_2p)
+#define block_scenes_b_high_1_ADDRESS_4p 0xEDDDu    /* 07EDDD */
+#define block_scenes_b_high_1_ADDRESS_2p 0xEE27u    /* 07EE27 */
+#define block_scenes_b_high_1_ADDRESS VERSIONED(block_scenes_b_high_1_ADDRESS_4p, block_scenes_b_high_1_ADDRESS_2p)
+#define block_scenes_b_high_2_ADDRESS_4p 0xEDE1u    /* 07EDE1 */
+#define block_scenes_b_high_2_ADDRESS_2p 0xEE2Bu    /* 07EE2B */
+#define block_scenes_b_high_2_ADDRESS VERSIONED(block_scenes_b_high_2_ADDRESS_4p, block_scenes_b_high_2_ADDRESS_2p)
+#define block_scenes_b_high_3_ADDRESS_4p 0xEDE5u    /* 07EDE5 */
+#define block_scenes_b_high_3_ADDRESS_2p 0xEE2Fu    /* 07EE2F */
+#define block_scenes_b_high_3_ADDRESS VERSIONED(block_scenes_b_high_3_ADDRESS_4p, block_scenes_b_high_3_ADDRESS_2p)
+#define block_scenes_b_high_4_ADDRESS_4p 0xEDE9u    /* 07EDE9 */
+#define block_scenes_b_high_4_ADDRESS_2p 0xEE33u    /* 07EE33 */
+#define block_scenes_b_high_4_ADDRESS VERSIONED(block_scenes_b_high_4_ADDRESS_4p, block_scenes_b_high_4_ADDRESS_2p)
+#define block_scenes_b_high_5_ADDRESS_4p 0xEDF9u    /* 07EDF9 */
+#define block_scenes_b_high_5_ADDRESS_2p 0xEE43u    /* 07EE43 */
+#define block_scenes_b_high_5_ADDRESS VERSIONED(block_scenes_b_high_5_ADDRESS_4p, block_scenes_b_high_5_ADDRESS_2p)
+#define block_scenes_b_high_7_ADDRESS_4p 0xEDFDu    /* 07EDFD */
+#define block_scenes_b_high_7_ADDRESS_2p 0xEE47u    /* 07EE47 */
+#define block_scenes_b_high_7_ADDRESS VERSIONED(block_scenes_b_high_7_ADDRESS_4p, block_scenes_b_high_7_ADDRESS_2p)
+#define block_scenes_b_high_8_ADDRESS_4p 0xEE01u    /* 07EE01 */
+#define block_scenes_b_high_8_ADDRESS_2p 0xEE4Bu    /* 07EE4B */
+#define block_scenes_b_high_8_ADDRESS VERSIONED(block_scenes_b_high_8_ADDRESS_4p, block_scenes_b_high_8_ADDRESS_2p)
+#define block_scenes_b_high_9_ADDRESS_4p 0xEE05u    /* 07EE05 */
+#define block_scenes_b_high_9_ADDRESS_2p 0xEE4Fu    /* 07EE4F */
+#define block_scenes_b_high_9_ADDRESS VERSIONED(block_scenes_b_high_9_ADDRESS_4p, block_scenes_b_high_9_ADDRESS_2p)
+#define block_scenes_b_high_10_ADDRESS_4p 0xEE15u    /* 07EE15 */
+#define block_scenes_b_high_10_ADDRESS_2p 0xEE5Fu    /* 07EE5F */
+#define block_scenes_b_high_10_ADDRESS VERSIONED(block_scenes_b_high_10_ADDRESS_4p, block_scenes_b_high_10_ADDRESS_2p)
+#define block_scenes_b_high_11_ADDRESS_4p 0xEE19u    /* 07EE19 */
+#define block_scenes_b_high_11_ADDRESS_2p 0xEE63u    /* 07EE63 */
+#define block_scenes_b_high_11_ADDRESS VERSIONED(block_scenes_b_high_11_ADDRESS_4p, block_scenes_b_high_11_ADDRESS_2p)
+#define block_scenes_b_high_12_ADDRESS_4p 0xEE25u    /* 07EE25 */
+#define block_scenes_b_high_12_ADDRESS_2p 0xEE6Fu    /* 07EE6F */
+#define block_scenes_b_high_12_ADDRESS VERSIONED(block_scenes_b_high_12_ADDRESS_4p, block_scenes_b_high_12_ADDRESS_2p)
+#define block_scenes_b_high_13_ADDRESS_4p 0xEE2Du    /* 07EE2D */
+#define block_scenes_b_high_13_ADDRESS_2p 0xEE77u    /* 07EE77 */
+#define block_scenes_b_high_13_ADDRESS VERSIONED(block_scenes_b_high_13_ADDRESS_4p, block_scenes_b_high_13_ADDRESS_2p)
+#define block_scenes_b_high_14_ADDRESS_4p 0xEE3Du    /* 07EE3D */
+#define block_scenes_b_high_14_ADDRESS_2p 0xEE87u    /* 07EE87 */
+#define block_scenes_b_high_14_ADDRESS VERSIONED(block_scenes_b_high_14_ADDRESS_4p, block_scenes_b_high_14_ADDRESS_2p)
+#define map_scenes_a_high_0_ADDRESS_4p 0xEE5Fu    /* 07EE5F */
+#define map_scenes_a_high_0_ADDRESS_2p 0xEEA9u    /* 07EEA9 */
+#define map_scenes_a_high_0_ADDRESS VERSIONED(map_scenes_a_high_0_ADDRESS_4p, map_scenes_a_high_0_ADDRESS_2p)
+#define map_scenes_a_high_1_ADDRESS_4p 0xEE63u    /* 07EE63 */
+#define map_scenes_a_high_1_ADDRESS_2p 0xEEADu    /* 07EEAD */
+#define map_scenes_a_high_1_ADDRESS VERSIONED(map_scenes_a_high_1_ADDRESS_4p, map_scenes_a_high_1_ADDRESS_2p)
+#define map_scenes_a_high_2_ADDRESS_4p 0xEE6Bu    /* 07EE6B */
+#define map_scenes_a_high_2_ADDRESS_2p 0xEEB5u    /* 07EEB5 */
+#define map_scenes_a_high_2_ADDRESS VERSIONED(map_scenes_a_high_2_ADDRESS_4p, map_scenes_a_high_2_ADDRESS_2p)
+#define map_scenes_a_high_3_ADDRESS_4p 0xEE6Fu    /* 07EE6F */
+#define map_scenes_a_high_3_ADDRESS_2p 0xEEB9u    /* 07EEB9 */
+#define map_scenes_a_high_3_ADDRESS VERSIONED(map_scenes_a_high_3_ADDRESS_4p, map_scenes_a_high_3_ADDRESS_2p)
+#define map_scenes_a_high_4_ADDRESS_4p 0xEE77u    /* 07EE77 */
+#define map_scenes_a_high_4_ADDRESS_2p 0xEEC1u    /* 07EEC1 */
+#define map_scenes_a_high_4_ADDRESS VERSIONED(map_scenes_a_high_4_ADDRESS_4p, map_scenes_a_high_4_ADDRESS_2p)
+#define map_scenes_a_high_5_ADDRESS_4p 0xEE87u    /* 07EE87 */
+#define map_scenes_a_high_5_ADDRESS_2p 0xEED1u    /* 07EED1 */
+#define map_scenes_a_high_5_ADDRESS VERSIONED(map_scenes_a_high_5_ADDRESS_4p, map_scenes_a_high_5_ADDRESS_2p)
+#define map_scenes_a_high_7_ADDRESS_4p 0xEE8Fu    /* 07EE8F */
+#define map_scenes_a_high_7_ADDRESS_2p 0xEED9u    /* 07EED9 */
+#define map_scenes_a_high_7_ADDRESS VERSIONED(map_scenes_a_high_7_ADDRESS_4p, map_scenes_a_high_7_ADDRESS_2p)
+#define map_scenes_a_high_8_ADDRESS_4p 0xEE93u    /* 07EE93 */
+#define map_scenes_a_high_8_ADDRESS_2p 0xEEDDu    /* 07EEDD */
+#define map_scenes_a_high_8_ADDRESS VERSIONED(map_scenes_a_high_8_ADDRESS_4p, map_scenes_a_high_8_ADDRESS_2p)
+#define map_scenes_a_high_9_ADDRESS_4p 0xEE97u    /* 07EE97 */
+#define map_scenes_a_high_9_ADDRESS_2p 0xEEE1u    /* 07EEE1 */
+#define map_scenes_a_high_9_ADDRESS VERSIONED(map_scenes_a_high_9_ADDRESS_4p, map_scenes_a_high_9_ADDRESS_2p)
+#define map_scenes_a_high_10_ADDRESS_4p 0xEEABu    /* 07EEAB */
+#define map_scenes_a_high_10_ADDRESS_2p 0xEEF5u    /* 07EEF5 */
+#define map_scenes_a_high_10_ADDRESS VERSIONED(map_scenes_a_high_10_ADDRESS_4p, map_scenes_a_high_10_ADDRESS_2p)
+#define map_scenes_a_high_11_ADDRESS_4p 0xEEAFu    /* 07EEAF */
+#define map_scenes_a_high_11_ADDRESS_2p 0xEEF9u    /* 07EEF9 */
+#define map_scenes_a_high_11_ADDRESS VERSIONED(map_scenes_a_high_11_ADDRESS_4p, map_scenes_a_high_11_ADDRESS_2p)
+#define map_scenes_a_high_12_ADDRESS_4p 0xEEBBu    /* 07EEBB */
+#define map_scenes_a_high_12_ADDRESS_2p 0xEF05u    /* 07EF05 */
+#define map_scenes_a_high_12_ADDRESS VERSIONED(map_scenes_a_high_12_ADDRESS_4p, map_scenes_a_high_12_ADDRESS_2p)
+#define map_scenes_a_high_13_ADDRESS_4p 0xEEBFu    /* 07EEBF */
+#define map_scenes_a_high_13_ADDRESS_2p 0xEF09u    /* 07EF09 */
+#define map_scenes_a_high_13_ADDRESS VERSIONED(map_scenes_a_high_13_ADDRESS_4p, map_scenes_a_high_13_ADDRESS_2p)
+#define map_scenes_a_high_14_ADDRESS_4p 0xEECFu    /* 07EECF */
+#define map_scenes_a_high_14_ADDRESS_2p 0xEF19u    /* 07EF19 */
+#define map_scenes_a_high_14_ADDRESS VERSIONED(map_scenes_a_high_14_ADDRESS_4p, map_scenes_a_high_14_ADDRESS_2p)
+#define map_scenes_b_high_0_ADDRESS_4p 0xEEF1u    /* 07EEF1 */
+#define map_scenes_b_high_0_ADDRESS_2p 0xEF3Bu    /* 07EF3B */
+#define map_scenes_b_high_0_ADDRESS VERSIONED(map_scenes_b_high_0_ADDRESS_4p, map_scenes_b_high_0_ADDRESS_2p)
+#define map_scenes_b_high_1_ADDRESS_4p 0xEEF5u    /* 07EEF5 */
+#define map_scenes_b_high_1_ADDRESS_2p 0xEF3Fu    /* 07EF3F */
+#define map_scenes_b_high_1_ADDRESS VERSIONED(map_scenes_b_high_1_ADDRESS_4p, map_scenes_b_high_1_ADDRESS_2p)
+#define map_scenes_b_high_2_ADDRESS_4p 0xEEF9u    /* 07EEF9 */
+#define map_scenes_b_high_2_ADDRESS_2p 0xEF43u    /* 07EF43 */
+#define map_scenes_b_high_2_ADDRESS VERSIONED(map_scenes_b_high_2_ADDRESS_4p, map_scenes_b_high_2_ADDRESS_2p)
+#define map_scenes_b_high_3_ADDRESS_4p 0xEEFDu    /* 07EEFD */
+#define map_scenes_b_high_3_ADDRESS_2p 0xEF47u    /* 07EF47 */
+#define map_scenes_b_high_3_ADDRESS VERSIONED(map_scenes_b_high_3_ADDRESS_4p, map_scenes_b_high_3_ADDRESS_2p)
+#define map_scenes_b_high_4_ADDRESS_4p 0xEF01u    /* 07EF01 */
+#define map_scenes_b_high_4_ADDRESS_2p 0xEF4Bu    /* 07EF4B */
+#define map_scenes_b_high_4_ADDRESS VERSIONED(map_scenes_b_high_4_ADDRESS_4p, map_scenes_b_high_4_ADDRESS_2p)
+#define map_scenes_b_high_5_ADDRESS_4p 0xEF0Du    /* 07EF0D */
+#define map_scenes_b_high_5_ADDRESS_2p 0xEF57u    /* 07EF57 */
+#define map_scenes_b_high_5_ADDRESS VERSIONED(map_scenes_b_high_5_ADDRESS_4p, map_scenes_b_high_5_ADDRESS_2p)
+#define map_scenes_b_high_7_ADDRESS_4p 0xEF11u    /* 07EF11 */
+#define map_scenes_b_high_7_ADDRESS_2p 0xEF5Bu    /* 07EF5B */
+#define map_scenes_b_high_7_ADDRESS VERSIONED(map_scenes_b_high_7_ADDRESS_4p, map_scenes_b_high_7_ADDRESS_2p)
+#define map_scenes_b_high_8_ADDRESS_4p 0xEF15u    /* 07EF15 */
+#define map_scenes_b_high_8_ADDRESS_2p 0xEF5Fu    /* 07EF5F */
+#define map_scenes_b_high_8_ADDRESS VERSIONED(map_scenes_b_high_8_ADDRESS_4p, map_scenes_b_high_8_ADDRESS_2p)
+#define map_scenes_b_high_9_ADDRESS_4p 0xEF19u    /* 07EF19 */
+#define map_scenes_b_high_9_ADDRESS_2p 0xEF63u    /* 07EF63 */
+#define map_scenes_b_high_9_ADDRESS VERSIONED(map_scenes_b_high_9_ADDRESS_4p, map_scenes_b_high_9_ADDRESS_2p)
+#define map_scenes_b_high_10_ADDRESS_4p 0xEF29u    /* 07EF29 */
+#define map_scenes_b_high_10_ADDRESS_2p 0xEF73u    /* 07EF73 */
+#define map_scenes_b_high_10_ADDRESS VERSIONED(map_scenes_b_high_10_ADDRESS_4p, map_scenes_b_high_10_ADDRESS_2p)
+#define map_scenes_b_high_11_ADDRESS_4p 0xEF2Du    /* 07EF2D */
+#define map_scenes_b_high_11_ADDRESS_2p 0xEF77u    /* 07EF77 */
+#define map_scenes_b_high_11_ADDRESS VERSIONED(map_scenes_b_high_11_ADDRESS_4p, map_scenes_b_high_11_ADDRESS_2p)
+#define map_scenes_b_high_12_ADDRESS_4p 0xEF39u    /* 07EF39 */
+#define map_scenes_b_high_12_ADDRESS_2p 0xEF83u    /* 07EF83 */
+#define map_scenes_b_high_12_ADDRESS VERSIONED(map_scenes_b_high_12_ADDRESS_4p, map_scenes_b_high_12_ADDRESS_2p)
+#define map_scenes_b_high_13_ADDRESS_4p 0xEF41u    /* 07EF41 */
+#define map_scenes_b_high_13_ADDRESS_2p 0xEF8Bu    /* 07EF8B */
+#define map_scenes_b_high_13_ADDRESS VERSIONED(map_scenes_b_high_13_ADDRESS_4p, map_scenes_b_high_13_ADDRESS_2p)
+#define map_scenes_b_high_14_ADDRESS_4p 0xEF51u    /* 07EF51 */
+#define map_scenes_b_high_14_ADDRESS_2p 0xEF9Bu    /* 07EF9B */
+#define map_scenes_b_high_14_ADDRESS VERSIONED(map_scenes_b_high_14_ADDRESS_4p, map_scenes_b_high_14_ADDRESS_2p)
+#define layer_modes_0_ADDRESS_4p 0xEF5Du    /* 07EF5D */
+#define layer_modes_0_ADDRESS_2p 0xEFA7u    /* 07EFA7 */
+#define layer_modes_0_ADDRESS VERSIONED(layer_modes_0_ADDRESS_4p, layer_modes_0_ADDRESS_2p)
+#define layer_modes_1_ADDRESS_4p 0xEF5Fu    /* 07EF5F */
+#define layer_modes_1_ADDRESS_2p 0xEFA9u    /* 07EFA9 */
+#define layer_modes_1_ADDRESS VERSIONED(layer_modes_1_ADDRESS_4p, layer_modes_1_ADDRESS_2p)
+#define layer_modes_3_ADDRESS_4p 0xEF61u    /* 07EF61 */
+#define layer_modes_3_ADDRESS_2p 0xEFABu    /* 07EFAB */
+#define layer_modes_3_ADDRESS VERSIONED(layer_modes_3_ADDRESS_4p, layer_modes_3_ADDRESS_2p)
+#define layer_modes_high_0_ADDRESS_4p 0xEF81u    /* 07EF81 */
+#define layer_modes_high_0_ADDRESS_2p 0xEFCBu    /* 07EFCB */
+#define layer_modes_high_0_ADDRESS VERSIONED(layer_modes_high_0_ADDRESS_4p, layer_modes_high_0_ADDRESS_2p)
+#define layer_modes_high_1_ADDRESS_4p 0xEF83u    /* 07EF83 */
+#define layer_modes_high_1_ADDRESS_2p 0xEFCDu    /* 07EFCD */
+#define layer_modes_high_1_ADDRESS VERSIONED(layer_modes_high_1_ADDRESS_4p, layer_modes_high_1_ADDRESS_2p)
+#define layer_modes_high_2_ADDRESS_4p 0xEF85u    /* 07EF85 */
+#define layer_modes_high_2_ADDRESS_2p 0xEFCFu    /* 07EFCF */
+#define layer_modes_high_2_ADDRESS VERSIONED(layer_modes_high_2_ADDRESS_4p, layer_modes_high_2_ADDRESS_2p)
+#define layer_modes_high_3_ADDRESS_4p 0xEF87u    /* 07EF87 */
+#define layer_modes_high_3_ADDRESS_2p 0xEFD1u    /* 07EFD1 */
+#define layer_modes_high_3_ADDRESS VERSIONED(layer_modes_high_3_ADDRESS_4p, layer_modes_high_3_ADDRESS_2p)
+#define layer_modes_high_4_ADDRESS_4p 0xEF8Bu    /* 07EF8B */
+#define layer_modes_high_4_ADDRESS_2p 0xEFD5u    /* 07EFD5 */
+#define layer_modes_high_4_ADDRESS VERSIONED(layer_modes_high_4_ADDRESS_4p, layer_modes_high_4_ADDRESS_2p)
+#define layer_modes_high_5_ADDRESS_4p 0xEF8Du    /* 07EF8D */
+#define layer_modes_high_5_ADDRESS_2p 0xEFD7u    /* 07EFD7 */
+#define layer_modes_high_5_ADDRESS VERSIONED(layer_modes_high_5_ADDRESS_4p, layer_modes_high_5_ADDRESS_2p)
+#define layer_modes_high_6_ADDRESS_4p 0xEF8Fu    /* 07EF8F */
+#define layer_modes_high_6_ADDRESS_2p 0xEFD9u    /* 07EFD9 */
+#define layer_modes_high_6_ADDRESS VERSIONED(layer_modes_high_6_ADDRESS_4p, layer_modes_high_6_ADDRESS_2p)
+#define layer_modes_high_7_ADDRESS_4p 0xEF93u    /* 07EF93 */
+#define layer_modes_high_7_ADDRESS_2p 0xEFDDu    /* 07EFDD */
+#define layer_modes_high_7_ADDRESS VERSIONED(layer_modes_high_7_ADDRESS_4p, layer_modes_high_7_ADDRESS_2p)
+#define layer_modes_high_8_ADDRESS_4p 0xEF95u    /* 07EF95 */
+#define layer_modes_high_8_ADDRESS_2p 0xEFDFu    /* 07EFDF */
+#define layer_modes_high_8_ADDRESS VERSIONED(layer_modes_high_8_ADDRESS_4p, layer_modes_high_8_ADDRESS_2p)
+#define layer_modes_high_9_ADDRESS_4p 0xEF97u    /* 07EF97 */
+#define layer_modes_high_9_ADDRESS_2p 0xEFE1u    /* 07EFE1 */
+#define layer_modes_high_9_ADDRESS VERSIONED(layer_modes_high_9_ADDRESS_4p, layer_modes_high_9_ADDRESS_2p)
+#define layer_modes_high_10_ADDRESS_4p 0xEF9Du    /* 07EF9D */
+#define layer_modes_high_10_ADDRESS_2p 0xEFE7u    /* 07EFE7 */
+#define layer_modes_high_10_ADDRESS VERSIONED(layer_modes_high_10_ADDRESS_4p, layer_modes_high_10_ADDRESS_2p)
+#define layer_modes_high_11_ADDRESS_4p 0xEF9Fu    /* 07EF9F */
+#define layer_modes_high_11_ADDRESS_2p 0xEFE9u    /* 07EFE9 */
+#define layer_modes_high_11_ADDRESS VERSIONED(layer_modes_high_11_ADDRESS_4p, layer_modes_high_11_ADDRESS_2p)
+#define layer_modes_high_12_ADDRESS_4p 0xEFA7u    /* 07EFA7 */
+#define layer_modes_high_12_ADDRESS_2p 0xEFF1u    /* 07EFF1 */
+#define layer_modes_high_12_ADDRESS VERSIONED(layer_modes_high_12_ADDRESS_4p, layer_modes_high_12_ADDRESS_2p)
+#define layer_modes_high_13_ADDRESS_4p 0xEFABu    /* 07EFAB */
+#define layer_modes_high_13_ADDRESS_2p 0xEFF5u    /* 07EFF5 */
+#define layer_modes_high_13_ADDRESS VERSIONED(layer_modes_high_13_ADDRESS_4p, layer_modes_high_13_ADDRESS_2p)
+#define layer_modes_high_14_ADDRESS_4p 0xEFB3u    /* 07EFB3 */
+#define layer_modes_high_14_ADDRESS_2p 0xEFFDu    /* 07EFFD */
+#define layer_modes_high_14_ADDRESS VERSIONED(layer_modes_high_14_ADDRESS_4p, layer_modes_high_14_ADDRESS_2p)
+#define tile_pictures_0_ADDRESS_4p 0xEFB7u    /* 07EFB7 */
+#define tile_pictures_0_ADDRESS_2p 0xF001u    /* 07F001 */
+#define tile_pictures_0_ADDRESS VERSIONED(tile_pictures_0_ADDRESS_4p, tile_pictures_0_ADDRESS_2p)
+#define check_enemy_limit_table_ADDRESS_4p 0xF019u    /* 07F019 */
+#define check_enemy_limit_table_ADDRESS_2p 0xF063u    /* 07F063 */
+#define check_enemy_limit_table_ADDRESS VERSIONED(check_enemy_limit_table_ADDRESS_4p, check_enemy_limit_table_ADDRESS_2p)
+#define enemy_hit_kind_reactions_ADDRESS_4p 0xF134u    /* 07F134 */
+#define enemy_hit_kind_reactions_ADDRESS_2p 0xF17Eu    /* 07F17E */
+#define enemy_hit_kind_reactions_ADDRESS VERSIONED(enemy_hit_kind_reactions_ADDRESS_4p, enemy_hit_kind_reactions_ADDRESS_2p)
+#define enemy_goon_run_table_ADDRESS_4p 0xF19Cu    /* 07F19C */
+#define enemy_goon_run_table_ADDRESS_2p 0xF1E6u    /* 07F1E6 */
+#define enemy_goon_run_table_ADDRESS VERSIONED(enemy_goon_run_table_ADDRESS_4p, enemy_goon_run_table_ADDRESS_2p)
+#define enemy_climb_actions_ADDRESS_4p 0xF1AEu    /* 07F1AE */
+#define enemy_climb_actions_ADDRESS_2p 0xF1F8u    /* 07F1F8 */
+#define enemy_climb_actions_ADDRESS VERSIONED(enemy_climb_actions_ADDRESS_4p, enemy_climb_actions_ADDRESS_2p)
+#define enemy_climb_up_front_steps_ADDRESS_4p 0xF1BEu    /* 07F1BE */
+#define enemy_climb_up_front_steps_ADDRESS_2p 0xF208u    /* 07F208 */
+#define enemy_climb_up_front_steps_ADDRESS VERSIONED(enemy_climb_up_front_steps_ADDRESS_4p, enemy_climb_up_front_steps_ADDRESS_2p)
+#define enemy_climb_up_back_steps_ADDRESS_4p 0xF1C4u    /* 07F1C4 */
+#define enemy_climb_up_back_steps_ADDRESS_2p 0xF20Eu    /* 07F20E */
+#define enemy_climb_up_back_steps_ADDRESS VERSIONED(enemy_climb_up_back_steps_ADDRESS_4p, enemy_climb_up_back_steps_ADDRESS_2p)
+#define enemy_climb_up_left_steps_ADDRESS_4p 0xF1CAu    /* 07F1CA */
+#define enemy_climb_up_left_steps_ADDRESS_2p 0xF214u    /* 07F214 */
+#define enemy_climb_up_left_steps_ADDRESS VERSIONED(enemy_climb_up_left_steps_ADDRESS_4p, enemy_climb_up_left_steps_ADDRESS_2p)
+#define enemy_climb_up_right_steps_ADDRESS_4p 0xF1D0u    /* 07F1D0 */
+#define enemy_climb_up_right_steps_ADDRESS_2p 0xF21Au    /* 07F21A */
+#define enemy_climb_up_right_steps_ADDRESS VERSIONED(enemy_climb_up_right_steps_ADDRESS_4p, enemy_climb_up_right_steps_ADDRESS_2p)
+#define enemy_hop_down_front_steps_ADDRESS_4p 0xF1D6u    /* 07F1D6 */
+#define enemy_hop_down_front_steps_ADDRESS_2p 0xF220u    /* 07F220 */
+#define enemy_hop_down_front_steps_ADDRESS VERSIONED(enemy_hop_down_front_steps_ADDRESS_4p, enemy_hop_down_front_steps_ADDRESS_2p)
+#define enemy_hop_down_back_steps_ADDRESS_4p 0xF1DCu    /* 07F1DC */
+#define enemy_hop_down_back_steps_ADDRESS_2p 0xF226u    /* 07F226 */
+#define enemy_hop_down_back_steps_ADDRESS VERSIONED(enemy_hop_down_back_steps_ADDRESS_4p, enemy_hop_down_back_steps_ADDRESS_2p)
+#define enemy_hop_down_left_steps_ADDRESS_4p 0xF1E2u    /* 07F1E2 */
+#define enemy_hop_down_left_steps_ADDRESS_2p 0xF22Cu    /* 07F22C */
+#define enemy_hop_down_left_steps_ADDRESS VERSIONED(enemy_hop_down_left_steps_ADDRESS_4p, enemy_hop_down_left_steps_ADDRESS_2p)
+#define enemy_hop_down_right_steps_ADDRESS_4p 0xF1E8u    /* 07F1E8 */
+#define enemy_hop_down_right_steps_ADDRESS_2p 0xF232u    /* 07F232 */
+#define enemy_hop_down_right_steps_ADDRESS VERSIONED(enemy_hop_down_right_steps_ADDRESS_4p, enemy_hop_down_right_steps_ADDRESS_2p)
+#define enemy_get_around_steps_ADDRESS_4p 0xF1EEu    /* 07F1EE */
+#define enemy_get_around_steps_ADDRESS_2p 0xF238u    /* 07F238 */
+#define enemy_get_around_steps_ADDRESS VERSIONED(enemy_get_around_steps_ADDRESS_4p, enemy_get_around_steps_ADDRESS_2p)
+#define enemy_walk_to_target_side_steps_ADDRESS_4p 0xF1F4u    /* 07F1F4 */
+#define enemy_walk_to_target_side_steps_ADDRESS_2p 0xF23Eu    /* 07F23E */
+#define enemy_walk_to_target_side_steps_ADDRESS VERSIONED(enemy_walk_to_target_side_steps_ADDRESS_4p, enemy_walk_to_target_side_steps_ADDRESS_2p)
+#define enemy_line_up_near_target_steps_ADDRESS_4p 0xF1F8u    /* 07F1F8 */
+#define enemy_line_up_near_target_steps_ADDRESS_2p 0xF242u    /* 07F242 */
+#define enemy_line_up_near_target_steps_ADDRESS VERSIONED(enemy_line_up_near_target_steps_ADDRESS_4p, enemy_line_up_near_target_steps_ADDRESS_2p)
+#define enemy_walk_to_target_steps_ADDRESS_4p 0xF1FEu    /* 07F1FE */
+#define enemy_walk_to_target_steps_ADDRESS_2p 0xF248u    /* 07F248 */
+#define enemy_walk_to_target_steps_ADDRESS VERSIONED(enemy_walk_to_target_steps_ADDRESS_4p, enemy_walk_to_target_steps_ADDRESS_2p)
+#define enemy_line_up_with_target_steps_ADDRESS_4p 0xF202u    /* 07F202 */
+#define enemy_line_up_with_target_steps_ADDRESS_2p 0xF24Cu    /* 07F24C */
+#define enemy_line_up_with_target_steps_ADDRESS VERSIONED(enemy_line_up_with_target_steps_ADDRESS_4p, enemy_line_up_with_target_steps_ADDRESS_2p)
+#define enemy_keep_distance_steps_ADDRESS_4p 0xF208u    /* 07F208 */
+#define enemy_keep_distance_steps_ADDRESS_2p 0xF252u    /* 07F252 */
+#define enemy_keep_distance_steps_ADDRESS VERSIONED(enemy_keep_distance_steps_ADDRESS_4p, enemy_keep_distance_steps_ADDRESS_2p)
+#define enemy_wait_while_target_down_steps_ADDRESS_4p 0xF210u    /* 07F210 */
+#define enemy_wait_while_target_down_steps_ADDRESS_2p 0xF25Au    /* 07F25A */
+#define enemy_wait_while_target_down_steps_ADDRESS VERSIONED(enemy_wait_while_target_down_steps_ADDRESS_4p, enemy_wait_while_target_down_steps_ADDRESS_2p)
+#define enemy_back_off_steps_ADDRESS_4p 0xF214u    /* 07F214 */
+#define enemy_back_off_steps_ADDRESS_2p 0xF25Eu    /* 07F25E */
+#define enemy_back_off_steps_ADDRESS VERSIONED(enemy_back_off_steps_ADDRESS_4p, enemy_back_off_steps_ADDRESS_2p)
+#define enemy_step_toward_target_steps_ADDRESS_4p 0xF21Au    /* 07F21A */
+#define enemy_step_toward_target_steps_ADDRESS_2p 0xF264u    /* 07F264 */
+#define enemy_step_toward_target_steps_ADDRESS VERSIONED(enemy_step_toward_target_steps_ADDRESS_4p, enemy_step_toward_target_steps_ADDRESS_2p)
+#define enemy_circle_target_steps_ADDRESS_4p 0xF21Eu    /* 07F21E */
+#define enemy_circle_target_steps_ADDRESS_2p 0xF268u    /* 07F268 */
+#define enemy_circle_target_steps_ADDRESS VERSIONED(enemy_circle_target_steps_ADDRESS_4p, enemy_circle_target_steps_ADDRESS_2p)
+#define enemy_wander_steps_ADDRESS_4p 0xF222u    /* 07F222 */
+#define enemy_wander_steps_ADDRESS_2p 0xF26Cu    /* 07F26C */
+#define enemy_wander_steps_ADDRESS VERSIONED(enemy_wander_steps_ADDRESS_4p, enemy_wander_steps_ADDRESS_2p)
+#define enemy_rush_at_target_steps_ADDRESS_4p 0xF228u    /* 07F228 */
+#define enemy_rush_at_target_steps_ADDRESS_2p 0xF272u    /* 07F272 */
+#define enemy_rush_at_target_steps_ADDRESS VERSIONED(enemy_rush_at_target_steps_ADDRESS_4p, enemy_rush_at_target_steps_ADDRESS_2p)
+#define enemy_line_up_and_pace_steps_ADDRESS_4p 0xF22Eu    /* 07F22E */
+#define enemy_line_up_and_pace_steps_ADDRESS_2p 0xF278u    /* 07F278 */
+#define enemy_line_up_and_pace_steps_ADDRESS VERSIONED(enemy_line_up_and_pace_steps_ADDRESS_4p, enemy_line_up_and_pace_steps_ADDRESS_2p)
+#define enemy_flinch_from_behind_steps_ADDRESS_4p 0xF248u    /* 07F248 */
+#define enemy_flinch_from_behind_steps_ADDRESS_2p 0xF292u    /* 07F292 */
+#define enemy_flinch_from_behind_steps_ADDRESS VERSIONED(enemy_flinch_from_behind_steps_ADDRESS_4p, enemy_flinch_from_behind_steps_ADDRESS_2p)
+#define enemy_flinch_kind_12_steps_ADDRESS_4p 0xF24Cu    /* 07F24C */
+#define enemy_flinch_kind_12_steps_ADDRESS_2p 0xF296u    /* 07F296 */
+#define enemy_flinch_kind_12_steps_ADDRESS VERSIONED(enemy_flinch_kind_12_steps_ADDRESS_4p, enemy_flinch_kind_12_steps_ADDRESS_2p)
+#define enemy_flinch_kind_11_steps_ADDRESS_4p 0xF250u    /* 07F250 */
+#define enemy_flinch_kind_11_steps_ADDRESS_2p 0xF29Au    /* 07F29A */
+#define enemy_flinch_kind_11_steps_ADDRESS VERSIONED(enemy_flinch_kind_11_steps_ADDRESS_4p, enemy_flinch_kind_11_steps_ADDRESS_2p)
+#define enemy_knocked_forward_steps_ADDRESS_4p 0xF254u    /* 07F254 */
+#define enemy_knocked_forward_steps_ADDRESS_2p 0xF29Eu    /* 07F29E */
+#define enemy_knocked_forward_steps_ADDRESS VERSIONED(enemy_knocked_forward_steps_ADDRESS_4p, enemy_knocked_forward_steps_ADDRESS_2p)
+#define enemy_knocked_back_steps_ADDRESS_4p 0xF258u    /* 07F258 */
+#define enemy_knocked_back_steps_ADDRESS_2p 0xF2A2u    /* 07F2A2 */
+#define enemy_knocked_back_steps_ADDRESS VERSIONED(enemy_knocked_back_steps_ADDRESS_4p, enemy_knocked_back_steps_ADDRESS_2p)
+#define enemy_get_up_steps_ADDRESS_4p 0xF25Eu    /* 07F25E */
+#define enemy_get_up_steps_ADDRESS_2p 0xF2A8u    /* 07F2A8 */
+#define enemy_get_up_steps_ADDRESS VERSIONED(enemy_get_up_steps_ADDRESS_4p, enemy_get_up_steps_ADDRESS_2p)
+#define enemy_die_steps_ADDRESS_4p 0xF262u    /* 07F262 */
+#define enemy_die_steps_ADDRESS_2p 0xF2ACu    /* 07F2AC */
+#define enemy_die_steps_ADDRESS VERSIONED(enemy_die_steps_ADDRESS_4p, enemy_die_steps_ADDRESS_2p)
+#define enemy_drop_steps_ADDRESS_4p 0xF266u    /* 07F266 */
+#define enemy_drop_steps_ADDRESS_2p 0xF2B0u    /* 07F2B0 */
+#define enemy_drop_steps_ADDRESS VERSIONED(enemy_drop_steps_ADDRESS_4p, enemy_drop_steps_ADDRESS_2p)
+#define enemy_sent_flying_steps_ADDRESS_4p 0xF268u    /* 07F268 */
+#define enemy_sent_flying_steps_ADDRESS_2p 0xF2B2u    /* 07F2B2 */
+#define enemy_sent_flying_steps_ADDRESS VERSIONED(enemy_sent_flying_steps_ADDRESS_4p, enemy_sent_flying_steps_ADDRESS_2p)
+#define enemy_spin_backward_steps_ADDRESS_4p 0xF26Eu    /* 07F26E */
+#define enemy_spin_backward_steps_ADDRESS_2p 0xF2B8u    /* 07F2B8 */
+#define enemy_spin_backward_steps_ADDRESS VERSIONED(enemy_spin_backward_steps_ADDRESS_4p, enemy_spin_backward_steps_ADDRESS_2p)
+#define enemy_defeated_forward_steps_ADDRESS_4p 0xF274u    /* 07F274 */
+#define enemy_defeated_forward_steps_ADDRESS_2p 0xF2BEu    /* 07F2BE */
+#define enemy_defeated_forward_steps_ADDRESS VERSIONED(enemy_defeated_forward_steps_ADDRESS_4p, enemy_defeated_forward_steps_ADDRESS_2p)
+#define enemy_defeated_backward_steps_ADDRESS_4p 0xF27Au    /* 07F27A */
+#define enemy_defeated_backward_steps_ADDRESS_2p 0xF2C4u    /* 07F2C4 */
+#define enemy_defeated_backward_steps_ADDRESS VERSIONED(enemy_defeated_backward_steps_ADDRESS_4p, enemy_defeated_backward_steps_ADDRESS_2p)
+#define enemy_pit_steps_ADDRESS_4p 0xF280u    /* 07F280 */
+#define enemy_pit_steps_ADDRESS_2p 0xF2CAu    /* 07F2CA */
+#define enemy_pit_steps_ADDRESS VERSIONED(enemy_pit_steps_ADDRESS_4p, enemy_pit_steps_ADDRESS_2p)
+#define fireman_goon_effect_setup_box_ADDRESS_4p 0xF284u    /* 07F284 */
+#define fireman_goon_effect_setup_box_ADDRESS_2p 0xF2CEu    /* 07F2CE */
+#define fireman_goon_effect_setup_box_ADDRESS VERSIONED(fireman_goon_effect_setup_box_ADDRESS_4p, fireman_goon_effect_setup_box_ADDRESS_2p)
+#define fireman_goon_effect_steps_ADDRESS_4p 0xF28Cu    /* 07F28C */
+#define fireman_goon_effect_steps_ADDRESS_2p 0xF2D6u    /* 07F2D6 */
+#define fireman_goon_effect_steps_ADDRESS VERSIONED(fireman_goon_effect_steps_ADDRESS_4p, fireman_goon_effect_steps_ADDRESS_2p)
+#define fireman_goon_effect_setup_ADDRESS_4p 0xF290u    /* 07F290 */
+#define fireman_goon_effect_setup_ADDRESS_2p 0xF2DAu    /* 07F2DA */
+#define fireman_goon_effect_setup_ADDRESS VERSIONED(fireman_goon_effect_setup_ADDRESS_4p, fireman_goon_effect_setup_ADDRESS_2p)
+#define fireman_goon_effect_child_ADDRESS_4p 0xF296u    /* 07F296 */
+#define fireman_goon_effect_child_ADDRESS_2p 0xF2E0u    /* 07F2E0 */
+#define fireman_goon_effect_child_ADDRESS VERSIONED(fireman_goon_effect_child_ADDRESS_4p, fireman_goon_effect_child_ADDRESS_2p)
+#define enemy_hurt_steps_ADDRESS_4p 0xF29Eu    /* 07F29E */
+#define enemy_hurt_steps_ADDRESS_2p 0xF2E8u    /* 07F2E8 */
+#define enemy_hurt_steps_ADDRESS VERSIONED(enemy_hurt_steps_ADDRESS_4p, enemy_hurt_steps_ADDRESS_2p)
+#define enemy_type_handlers_ADDRESS_4p 0xF2ECu    /* 07F2EC */
+#define enemy_type_handlers_ADDRESS_2p 0xF336u    /* 07F336 */
+#define enemy_type_handlers_ADDRESS VERSIONED(enemy_type_handlers_ADDRESS_4p, enemy_type_handlers_ADDRESS_2p)
+#define object_list_1_type_handlers_ADDRESS_4p 0xF40Du    /* 07F40D */
+#define object_list_1_type_handlers_ADDRESS_2p 0xF457u    /* 07F457 */
+#define object_list_1_type_handlers_ADDRESS VERSIONED(object_list_1_type_handlers_ADDRESS_4p, object_list_1_type_handlers_ADDRESS_2p)
+#define child_object_type_handlers_ADDRESS_4p 0xF4F4u    /* 07F4F4 */
+#define child_object_type_handlers_ADDRESS_2p 0xF53Eu    /* 07F53E */
+#define child_object_type_handlers_ADDRESS VERSIONED(child_object_type_handlers_ADDRESS_4p, child_object_type_handlers_ADDRESS_2p)
+#define run_stage_event_table_ADDRESS_4p 0xF577u    /* 07F577 */
+#define run_stage_event_table_ADDRESS_2p 0xF5C1u    /* 07F5C1 */
+#define run_stage_event_table_ADDRESS VERSIONED(run_stage_event_table_ADDRESS_4p, run_stage_event_table_ADDRESS_2p)
+#define enemy_think_actions_ADDRESS_4p 0xF586u    /* 07F586 */
+#define enemy_think_actions_ADDRESS_2p 0xF5D0u    /* 07F5D0 */
+#define enemy_think_actions_ADDRESS VERSIONED(enemy_think_actions_ADDRESS_4p, enemy_think_actions_ADDRESS_2p)
+#define enemy_action_handlers_ADDRESS_4p 0xF5A2u    /* 07F5A2 */
+#define enemy_action_handlers_ADDRESS_2p 0xF5ECu    /* 07F5EC */
+#define enemy_action_handlers_ADDRESS VERSIONED(enemy_action_handlers_ADDRESS_4p, enemy_action_handlers_ADDRESS_2p)
+#define unused_object_handlers_ADDRESS_4p 0xF65Fu    /* 07F65F */
+#define unused_object_handlers_ADDRESS_2p 0xF6A9u    /* 07F6A9 */
+#define unused_object_handlers_ADDRESS VERSIONED(unused_object_handlers_ADDRESS_4p, unused_object_handlers_ADDRESS_2p)
+#define enemy_hit_reaction_table_ADDRESS_4p 0xF662u    /* 07F662 */
+#define enemy_hit_reaction_table_ADDRESS_2p 0xF6ACu    /* 07F6AC */
+#define enemy_hit_reaction_table_ADDRESS VERSIONED(enemy_hit_reaction_table_ADDRESS_4p, enemy_hit_reaction_table_ADDRESS_2p)
 
 /* numbers the code uses, by name (symbols.txt constant lines) */
 
@@ -12712,7 +16082,7 @@ struct behaviour_choice
 	uint8_t state;
 };
 
-struct gauge_player
+struct gauge_player_4p
 {
 	uint16_t status;
 	uint16_t score_tiles;
@@ -12728,6 +16098,24 @@ struct gauge_player
 	uint16_t counters;
 	uint8_t number;
 	uint8_t bit;
+};
+
+struct gauge_player_2p
+{
+	uint16_t score;
+	uint16_t countdown_tiles;
+	uint16_t shown_characters;
+	uint16_t other_seat_character;
+	uint16_t seat_character;
+	uint16_t status;
+	uint16_t score_tiles;
+	uint8_t unused_0a;
+	uint8_t unused_09;
+	uint16_t gauge_tiles;
+	uint16_t continue_tiles;
+	uint16_t lives_tiles;
+	uint16_t counters;
+	uint8_t number;
 };
 
 struct test_player
@@ -12813,8 +16201,27 @@ struct xz_offset
 	int8_t dx;
 };
 
-struct name_entry_player
+struct name_entry_player_4p
 {
+	uint8_t colour;
+	uint16_t score_y;
+	uint16_t score_x;
+	uint16_t place_y;
+	uint16_t place_x;
+	uint16_t repeat_wait;
+	uint16_t tiles;
+	uint16_t controls_held;
+	uint16_t score;
+	uint16_t initials;
+	uint16_t controls_pressed;
+	uint16_t high_score_entry;
+	uint16_t sprites;
+};
+
+struct name_entry_player_2p
+{
+	uint16_t controls_last;
+	uint16_t character;
 	uint8_t colour;
 	uint16_t score_y;
 	uint16_t score_x;
@@ -13343,8 +16750,35 @@ struct portrait_area
 	uint16_t tiles;
 };
 
-struct player
+struct player_4p
 {
+	uint16_t play_status;
+	uint16_t state;
+	uint16_t object_kind;
+	uint16_t object_life;
+	uint16_t controls;
+	uint16_t life;
+	uint8_t number;
+	uint8_t initial_3;
+	uint8_t initial_2;
+	uint8_t initial_1;
+	uint16_t score;
+	uint16_t countdown;
+	uint8_t bit;
+	uint16_t lives;
+	uint16_t credit_given;
+	uint16_t pressed;
+};
+
+struct player_2p
+{
+	uint16_t seat_chosen_character;
+	uint16_t other_seat_character;
+	uint8_t seat_first_character;
+	uint8_t seat_first_bit;
+	uint16_t seat_controls;
+	uint16_t seat_character;
+	uint16_t seat_pressed;
 	uint16_t play_status;
 	uint16_t state;
 	uint16_t object_kind;
@@ -13369,12 +16803,21 @@ struct score_addition
 	uint8_t high;
 };
 
-struct demo
+struct demo_4p
 {
 	uint16_t lisa_inputs;
 	uint16_t bart_inputs;
 	uint16_t homer_inputs;
 	uint16_t marge_inputs;
+	uint8_t step;
+	uint16_t frames;
+	uint8_t players;
+};
+
+struct demo_2p
+{
+	uint16_t second_inputs;
+	uint16_t first_inputs;
 	uint8_t step;
 	uint16_t frames;
 	uint8_t players;
@@ -15217,7 +18660,8 @@ _Static_assert(sizeof(struct test_palette) == 0x22, "struct test_palette has the
 _Static_assert(sizeof(struct vector) == 0x3, "struct vector has the size of the program ROM's records");
 _Static_assert(sizeof(struct enemy_behaviour) == 0x58, "struct enemy_behaviour has the size of the program ROM's records");
 _Static_assert(sizeof(struct behaviour_choice) == 0x4, "struct behaviour_choice has the size of the program ROM's records");
-_Static_assert(sizeof(struct gauge_player) == 0x18, "struct gauge_player has the size of the program ROM's records");
+_Static_assert(sizeof(struct gauge_player_4p) == 0x18, "struct gauge_player_4p has the size of the program ROM's records");
+_Static_assert(sizeof(struct gauge_player_2p) == 0x19, "struct gauge_player_2p has the size of the program ROM's records");
 _Static_assert(sizeof(struct test_player) == 0x12, "struct test_player has the size of the program ROM's records");
 _Static_assert(sizeof(struct placement) == 0x8, "struct placement has the size of the program ROM's records");
 _Static_assert(sizeof(struct player_kind) == 0x4, "struct player_kind has the size of the program ROM's records");
@@ -15228,7 +18672,8 @@ _Static_assert(sizeof(struct pattern_start) == 0x4, "struct pattern_start has th
 _Static_assert(sizeof(struct part_offset) == 0x3, "struct part_offset has the size of the program ROM's records");
 _Static_assert(sizeof(struct bonus_player) == 0x7, "struct bonus_player has the size of the program ROM's records");
 _Static_assert(sizeof(struct xz_offset) == 0x2, "struct xz_offset has the size of the program ROM's records");
-_Static_assert(sizeof(struct name_entry_player) == 0x19, "struct name_entry_player has the size of the program ROM's records");
+_Static_assert(sizeof(struct name_entry_player_4p) == 0x19, "struct name_entry_player_4p has the size of the program ROM's records");
+_Static_assert(sizeof(struct name_entry_player_2p) == 0x1D, "struct name_entry_player_2p has the size of the program ROM's records");
 _Static_assert(sizeof(struct place_suffix) == 0x2, "struct place_suffix has the size of the program ROM's records");
 _Static_assert(sizeof(struct name_entry_block) == 0x5, "struct name_entry_block has the size of the program ROM's records");
 _Static_assert(sizeof(struct name_entry_column) == 0x2, "struct name_entry_column has the size of the program ROM's records");
@@ -15299,9 +18744,11 @@ _Static_assert(sizeof(struct gauge_column) == 0x2, "struct gauge_column has the 
 _Static_assert(sizeof(struct big_digit) == 0x4, "struct big_digit has the size of the program ROM's records");
 _Static_assert(sizeof(struct gauge_step) == 0x2, "struct gauge_step has the size of the program ROM's records");
 _Static_assert(sizeof(struct portrait_area) == 0x4, "struct portrait_area has the size of the program ROM's records");
-_Static_assert(sizeof(struct player) == 0x1B, "struct player has the size of the program ROM's records");
+_Static_assert(sizeof(struct player_4p) == 0x1B, "struct player_4p has the size of the program ROM's records");
+_Static_assert(sizeof(struct player_2p) == 0x27, "struct player_2p has the size of the program ROM's records");
 _Static_assert(sizeof(struct score_addition) == 0x2, "struct score_addition has the size of the program ROM's records");
-_Static_assert(sizeof(struct demo) == 0xC, "struct demo has the size of the program ROM's records");
+_Static_assert(sizeof(struct demo_4p) == 0xC, "struct demo_4p has the size of the program ROM's records");
+_Static_assert(sizeof(struct demo_2p) == 0x8, "struct demo_2p has the size of the program ROM's records");
 _Static_assert(sizeof(struct scene_routine) == 0x4, "struct scene_routine has the size of the program ROM's records");
 _Static_assert(sizeof(struct palette_effect) == 0x4, "struct palette_effect has the size of the program ROM's records");
 _Static_assert(sizeof(struct palette_effect_step) == 0x4, "struct palette_effect_step has the size of the program ROM's records");
@@ -15343,7 +18790,8 @@ _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the 
 #define VECTOR(address) ((const struct vector *)data_record((address), sizeof(struct vector)))
 #define ENEMY_BEHAVIOUR(address) ((const struct enemy_behaviour *)data_record((address), sizeof(struct enemy_behaviour)))
 #define BEHAVIOUR_CHOICE(address) ((const struct behaviour_choice *)data_record((address), sizeof(struct behaviour_choice)))
-#define GAUGE_PLAYER(address) ((const struct gauge_player *)data_record((address), sizeof(struct gauge_player)))
+#define GAUGE_PLAYER_4p(address) ((const struct gauge_player_4p *)data_record((address), sizeof(struct gauge_player_4p)))
+#define GAUGE_PLAYER_2p(address) ((const struct gauge_player_2p *)data_record((address), sizeof(struct gauge_player_2p)))
 #define TEST_PLAYER(address) ((const struct test_player *)data_record((address), sizeof(struct test_player)))
 #define PLACEMENT(address) ((const struct placement *)data_record((address), sizeof(struct placement)))
 #define PLAYER_KIND(address) ((const struct player_kind *)data_record((address), sizeof(struct player_kind)))
@@ -15354,7 +18802,8 @@ _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the 
 #define PART_OFFSET(address) ((const struct part_offset *)data_record((address), sizeof(struct part_offset)))
 #define BONUS_PLAYER(address) ((const struct bonus_player *)data_record((address), sizeof(struct bonus_player)))
 #define XZ_OFFSET(address) ((const struct xz_offset *)data_record((address), sizeof(struct xz_offset)))
-#define NAME_ENTRY_PLAYER(address) ((const struct name_entry_player *)data_record((address), sizeof(struct name_entry_player)))
+#define NAME_ENTRY_PLAYER_4p(address) ((const struct name_entry_player_4p *)data_record((address), sizeof(struct name_entry_player_4p)))
+#define NAME_ENTRY_PLAYER_2p(address) ((const struct name_entry_player_2p *)data_record((address), sizeof(struct name_entry_player_2p)))
 #define SCORE_ADDRESS(address) (*(const uint16_t *)data_record((address), 2))
 #define SCORE_ADDRESS_8(address) (*(const uint8_t *)data_record((address), 1))
 #define SCORE_ADDRESS_32(address) (*(const uint32_t *)data_record((address), 4))
@@ -15473,9 +18922,11 @@ _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the 
 #define SOUND_TEST_COMMAND(address) (*(const uint16_t *)data_record((address), 2))
 #define SOUND_TEST_COMMAND_8(address) (*(const uint8_t *)data_record((address), 1))
 #define SOUND_TEST_COMMAND_32(address) (*(const uint32_t *)data_record((address), 4))
-#define PLAYER(address) ((const struct player *)data_record((address), sizeof(struct player)))
+#define PLAYER_4p(address) ((const struct player_4p *)data_record((address), sizeof(struct player_4p)))
+#define PLAYER_2p(address) ((const struct player_2p *)data_record((address), sizeof(struct player_2p)))
 #define SCORE_ADDITION(address) ((const struct score_addition *)data_record((address), sizeof(struct score_addition)))
-#define DEMO(address) ((const struct demo *)data_record((address), sizeof(struct demo)))
+#define DEMO_4p(address) ((const struct demo_4p *)data_record((address), sizeof(struct demo_4p)))
+#define DEMO_2p(address) ((const struct demo_2p *)data_record((address), sizeof(struct demo_2p)))
 #define SCENE_ROUTINE(address) ((const struct scene_routine *)data_record((address), sizeof(struct scene_routine)))
 #define PALETTE_EFFECT(address) ((const struct palette_effect *)data_record((address), sizeof(struct palette_effect)))
 #define PALETTE_EFFECT_STEP(address) ((const struct palette_effect_step *)data_record((address), sizeof(struct palette_effect_step)))
@@ -15543,28 +18994,45 @@ extern const void *bonus_1_players_data;
 #define bonus_placement_records_ADDRESS 0x7C38u    /* 021C38 */
 extern const void *bonus_placement_records_data;
 #define bonus_placement_records ((const struct placement *)(bonus_placement_records_data))
-#define bonus_2_level_object_offsets_ADDRESS 0x7D71u    /* 021D71 */
+#define bonus_2_level_object_offsets_ADDRESS_4p 0x7D71u    /* 021D71 */
+#define bonus_2_level_object_offsets_ADDRESS_2p 0x7D59u    /* 021D59 */
+#define bonus_2_level_object_offsets_ADDRESS VERSIONED(bonus_2_level_object_offsets_ADDRESS_4p, bonus_2_level_object_offsets_ADDRESS_2p)
 extern const void *bonus_2_level_object_offsets_data;
 #define bonus_2_level_object_offsets ((const struct xz_offset *)(bonus_2_level_object_offsets_data))
-#define wrestler_hit_boxes_ADDRESS 0x7E99u    /* 021E99 */
+#define wrestler_hit_boxes_ADDRESS_4p 0x7E99u    /* 021E99 */
+#define wrestler_hit_boxes_ADDRESS_2p 0x7E79u    /* 021E79 */
+#define wrestler_hit_boxes_ADDRESS VERSIONED(wrestler_hit_boxes_ADDRESS_4p, wrestler_hit_boxes_ADDRESS_2p)
 extern const void *wrestler_hit_boxes_data;
 #define wrestler_hit_boxes ((const struct hit_box *)(wrestler_hit_boxes_data))
-#define place_suffixes_ADDRESS 0x751Eu    /* 02351E */
+#define place_suffixes_ADDRESS_4p 0x751Eu    /* 02351E */
+#define place_suffixes_ADDRESS_2p 0x751Au    /* 02351A */
+#define place_suffixes_ADDRESS VERSIONED(place_suffixes_ADDRESS_4p, place_suffixes_ADDRESS_2p)
 extern const void *place_suffixes_data;
 #define place_suffixes ((const struct place_suffix *)(place_suffixes_data))
-#define name_entry_players_ADDRESS 0x753Au    /* 02353A */
+#define name_entry_players_ADDRESS_4p 0x753Au    /* 02353A */
+#define name_entry_players_ADDRESS_2p 0x7532u    /* 023532 */
+#define name_entry_players_ADDRESS VERSIONED(name_entry_players_ADDRESS_4p, name_entry_players_ADDRESS_2p)
 extern const void *name_entry_players_data;
-#define name_entry_players ((const struct name_entry_player *)(name_entry_players_data))
-#define name_entry_columns_ADDRESS 0x767Bu    /* 02367B */
+#define name_entry_players_4p ((const struct name_entry_player_4p *)(name_entry_players_data))
+#define name_entry_players_2p ((const struct name_entry_player_2p *)(name_entry_players_data))
+#define name_entry_columns_ADDRESS_4p 0x767Bu    /* 02367B */
+#define name_entry_columns_ADDRESS_2p 0x75F2u    /* 0235F2 */
+#define name_entry_columns_ADDRESS VERSIONED(name_entry_columns_ADDRESS_4p, name_entry_columns_ADDRESS_2p)
 extern const void *name_entry_columns_data;
 #define name_entry_columns ((const struct name_entry_column *)(name_entry_columns_data))
-#define ending_placements_ADDRESS 0x7706u    /* 023706 */
+#define ending_placements_ADDRESS_4p 0x7706u    /* 023706 */
+#define ending_placements_ADDRESS_2p 0x7679u    /* 023679 */
+#define ending_placements_ADDRESS VERSIONED(ending_placements_ADDRESS_4p, ending_placements_ADDRESS_2p)
 extern const void *ending_placements_data;
 #define ending_placements ((const struct placement *)(ending_placements_data))
-#define stage_7_boss_hit_boxes_ADDRESS 0x7A71u    /* 023A71 */
+#define stage_7_boss_hit_boxes_ADDRESS_4p 0x7A71u    /* 023A71 */
+#define stage_7_boss_hit_boxes_ADDRESS_2p 0x79E4u    /* 0239E4 */
+#define stage_7_boss_hit_boxes_ADDRESS VERSIONED(stage_7_boss_hit_boxes_ADDRESS_4p, stage_7_boss_hit_boxes_ADDRESS_2p)
 extern const void *stage_7_boss_hit_boxes_data;
 #define stage_7_boss_hit_boxes ((const struct hit_box *)(stage_7_boss_hit_boxes_data))
-#define stage_7_boss_helper_starts_ADDRESS 0x7AD9u    /* 023AD9 */
+#define stage_7_boss_helper_starts_ADDRESS_4p 0x7AD9u    /* 023AD9 */
+#define stage_7_boss_helper_starts_ADDRESS_2p 0x7A4Cu    /* 023A4C */
+#define stage_7_boss_helper_starts_ADDRESS VERSIONED(stage_7_boss_helper_starts_ADDRESS_4p, stage_7_boss_helper_starts_ADDRESS_2p)
 extern const void *stage_7_boss_helper_starts_data;
 #define stage_7_boss_helper_starts ((const struct helper_start *)(stage_7_boss_helper_starts_data))
 #define object_12_placements_ADDRESS 0x77BAu    /* 0257BA */
@@ -15579,19 +19047,29 @@ extern const void *stage_end_exit_speeds_data;
 #define stage_slots_ADDRESS 0x600Cu    /* 02600C */
 extern const void *stage_slots_data;
 #define stage_slots ((const struct stage_slot *)(stage_slots_data))
-#define screen_shake_steps_ADDRESS 0x7A00u    /* 027A00 */
+#define screen_shake_steps_ADDRESS_4p 0x7A00u    /* 027A00 */
+#define screen_shake_steps_ADDRESS_2p 0x7A06u    /* 027A06 */
+#define screen_shake_steps_ADDRESS VERSIONED(screen_shake_steps_ADDRESS_4p, screen_shake_steps_ADDRESS_2p)
 extern const void *screen_shake_steps_data;
 #define screen_shake_steps ((const struct shake_step *)(screen_shake_steps_data))
-#define layer_scrolls_ADDRESS 0x7A3Bu    /* 027A3B */
+#define layer_scrolls_ADDRESS_4p 0x7A3Bu    /* 027A3B */
+#define layer_scrolls_ADDRESS_2p 0x7A41u    /* 027A41 */
+#define layer_scrolls_ADDRESS VERSIONED(layer_scrolls_ADDRESS_4p, layer_scrolls_ADDRESS_2p)
 extern const void *layer_scrolls_data;
 #define layer_scrolls ((const struct layer_scroll *)(layer_scrolls_data))
-#define stage_3_part_2_layer_offsets_ADDRESS 0x7A5Bu    /* 027A5B */
+#define stage_3_part_2_layer_offsets_ADDRESS_4p 0x7A5Bu    /* 027A5B */
+#define stage_3_part_2_layer_offsets_ADDRESS_2p 0x7A61u    /* 027A61 */
+#define stage_3_part_2_layer_offsets_ADDRESS VERSIONED(stage_3_part_2_layer_offsets_ADDRESS_4p, stage_3_part_2_layer_offsets_ADDRESS_2p)
 extern const void *stage_3_part_2_layer_offsets_data;
 #define stage_3_part_2_layer_offsets ((const struct layer_offset_step *)(stage_3_part_2_layer_offsets_data))
-#define krusty_balloon_hit_boxes_ADDRESS 0x7CD0u    /* 027CD0 */
+#define krusty_balloon_hit_boxes_ADDRESS_4p 0x7CD0u    /* 027CD0 */
+#define krusty_balloon_hit_boxes_ADDRESS_2p 0x7CD6u    /* 027CD6 */
+#define krusty_balloon_hit_boxes_ADDRESS VERSIONED(krusty_balloon_hit_boxes_ADDRESS_4p, krusty_balloon_hit_boxes_ADDRESS_2p)
 extern const void *krusty_balloon_hit_boxes_data;
 #define krusty_balloon_hit_boxes ((const struct hit_box *)(krusty_balloon_hit_boxes_data))
-#define stage_title_placements_ADDRESS 0x7E81u    /* 027E81 */
+#define stage_title_placements_ADDRESS_4p 0x7E81u    /* 027E81 */
+#define stage_title_placements_ADDRESS_2p 0x7E87u    /* 027E87 */
+#define stage_title_placements_ADDRESS VERSIONED(stage_title_placements_ADDRESS_4p, stage_title_placements_ADDRESS_2p)
 extern const void *stage_title_placements_data;
 #define stage_title_placements ((const struct placement *)(stage_title_placements_data))
 #define goon_jump_table_spare_slots_ADDRESS 0x607Eu    /* 02807E */
@@ -15690,28 +19168,44 @@ extern const void *dreamland_obstacle_drops_data;
 #define looping_scenery_moves_ADDRESS 0x7A12u    /* 02FA12 */
 extern const void *looping_scenery_moves_data;
 #define looping_scenery_moves ((const struct looping_scenery_move *)(looping_scenery_moves_data))
-#define food_moves_ADDRESS 0x7AA4u    /* 02FAA4 */
+#define food_moves_ADDRESS_4p 0x7AA4u    /* 02FAA4 */
+#define food_moves_ADDRESS_2p 0x7AA6u    /* 02FAA6 */
+#define food_moves_ADDRESS VERSIONED(food_moves_ADDRESS_4p, food_moves_ADDRESS_2p)
 extern const void *food_moves_data;
 #define food_moves ((const struct food_move *)(food_moves_data))
-#define bystanders_ADDRESS 0x7BCBu    /* 02FBCB */
+#define bystanders_ADDRESS_4p 0x7BCBu    /* 02FBCB */
+#define bystanders_ADDRESS_2p 0x7BCDu    /* 02FBCD */
+#define bystanders_ADDRESS VERSIONED(bystanders_ADDRESS_4p, bystanders_ADDRESS_2p)
 extern const void *bystanders_data;
 #define bystanders ((const struct bystander *)(bystanders_data))
-#define bystander_animation_sets_ADDRESS 0x7BD3u    /* 02FBD3 */
+#define bystander_animation_sets_ADDRESS_4p 0x7BD3u    /* 02FBD3 */
+#define bystander_animation_sets_ADDRESS_2p 0x7BD5u    /* 02FBD5 */
+#define bystander_animation_sets_ADDRESS VERSIONED(bystander_animation_sets_ADDRESS_4p, bystander_animation_sets_ADDRESS_2p)
 extern const void *bystander_animation_sets_data;
 #define bystander_animation_sets ((const struct bystander_animation_set *)(bystander_animation_sets_data))
-#define fireman_goon_starts_ADDRESS 0x7C59u    /* 02FC59 */
+#define fireman_goon_starts_ADDRESS_4p 0x7C59u    /* 02FC59 */
+#define fireman_goon_starts_ADDRESS_2p 0x7C5Bu    /* 02FC5B */
+#define fireman_goon_starts_ADDRESS VERSIONED(fireman_goon_starts_ADDRESS_4p, fireman_goon_starts_ADDRESS_2p)
 extern const void *fireman_goon_starts_data;
 #define fireman_goon_starts ((const struct fireman_goon_start *)(fireman_goon_starts_data))
-#define clown_on_ball_poses_ADDRESS 0x7E6Bu    /* 02FE6B */
+#define clown_on_ball_poses_ADDRESS_4p 0x7E6Bu    /* 02FE6B */
+#define clown_on_ball_poses_ADDRESS_2p 0x7E6Du    /* 02FE6D */
+#define clown_on_ball_poses_ADDRESS VERSIONED(clown_on_ball_poses_ADDRESS_4p, clown_on_ball_poses_ADDRESS_2p)
 extern const void *clown_on_ball_poses_data;
 #define clown_on_ball_poses ((const struct clown_pose *)(clown_on_ball_poses_data))
-#define bluebird_entries_ADDRESS 0x7F6Bu    /* 02FF6B */
+#define bluebird_entries_ADDRESS_4p 0x7F6Bu    /* 02FF6B */
+#define bluebird_entries_ADDRESS_2p 0x7F6Du    /* 02FF6D */
+#define bluebird_entries_ADDRESS VERSIONED(bluebird_entries_ADDRESS_4p, bluebird_entries_ADDRESS_2p)
 extern const void *bluebird_entries_data;
 #define bluebird_entries ((const struct bluebird_entry *)(bluebird_entries_data))
-#define bluebird_launches_ADDRESS 0x7F8Bu    /* 02FF8B */
+#define bluebird_launches_ADDRESS_4p 0x7F8Bu    /* 02FF8B */
+#define bluebird_launches_ADDRESS_2p 0x7F8Du    /* 02FF8D */
+#define bluebird_launches_ADDRESS VERSIONED(bluebird_launches_ADDRESS_4p, bluebird_launches_ADDRESS_2p)
 extern const void *bluebird_launches_data;
 #define bluebird_launches ((const struct bluebird_launch *)(bluebird_launches_data))
-#define random_pose_figures_ADDRESS 0x7FADu    /* 02FFAD */
+#define random_pose_figures_ADDRESS_4p 0x7FADu    /* 02FFAD */
+#define random_pose_figures_ADDRESS_2p 0x7FAFu    /* 02FFAF */
+#define random_pose_figures_ADDRESS VERSIONED(random_pose_figures_ADDRESS_4p, random_pose_figures_ADDRESS_2p)
 extern const void *random_pose_figures_data;
 #define random_pose_figures ((const struct random_pose_figure *)(random_pose_figures_data))
 #define kind_97_timed_moves_ADDRESS 0x7988u    /* 031988 */
@@ -15831,75 +19325,455 @@ extern const void *marge_cloud_state_starts_data;
 #define profile_move_records_ADDRESS 0x70EDu    /* 0410ED */
 extern const void *profile_move_records_data;
 #define profile_move_records ((const struct profile_move *)(profile_move_records_data))
-#define gauge_players_ADDRESS 0x729Cu    /* 04129C */
+#define gauge_players_ADDRESS_4p 0x729Cu    /* 04129C */
+#define gauge_players_ADDRESS_2p 0x7298u    /* 041298 */
+#define gauge_players_ADDRESS VERSIONED(gauge_players_ADDRESS_4p, gauge_players_ADDRESS_2p)
 extern const void *gauge_players_data;
-#define gauge_players ((const struct gauge_player *)(gauge_players_data))
+#define gauge_players_4p ((const struct gauge_player_4p *)(gauge_players_data))
+#define gauge_players_2p ((const struct gauge_player_2p *)(gauge_players_data))
 #define gauge_step_tiles_ADDRESS 0x72FCu    /* 0412FC */
 extern const void *gauge_step_tiles_data;
 #define gauge_step_tiles ((const struct gauge_step *)(gauge_step_tiles_data))
-#define gauge_player_columns_ADDRESS 0x730Eu    /* 04130E */
+#define gauge_player_columns_ADDRESS_4p 0x730Eu    /* 04130E */
+#define gauge_player_columns_ADDRESS_2p 0x730Eu    /* 04130E: bank 20 */
+#define gauge_player_columns_ADDRESS VERSIONED(gauge_player_columns_ADDRESS_4p, gauge_player_columns_ADDRESS_2p)
 extern const void *gauge_player_columns_data;
-#define gauge_player_columns ((const struct gauge_column *)(gauge_player_columns_data))
-#define big_digits_ADDRESS 0x774Eu    /* 04174E */
+#define gauge_player_columns_4p ((const struct gauge_column *)(gauge_player_columns_data))
+#define gauge_player_columns_2p ((const uint8_t *)gauge_player_columns_data)
+#define big_digits_ADDRESS_4p 0x774Eu    /* 04174E */
+#define big_digits_ADDRESS_2p 0x7889u    /* 041889 */
+#define big_digits_ADDRESS VERSIONED(big_digits_ADDRESS_4p, big_digits_ADDRESS_2p)
 extern const void *big_digits_data;
 #define big_digits ((const struct big_digit *)(big_digits_data))
-#define test_mode_palettes_ADDRESS 0x7B6Cu    /* 05FB6C */
+#define test_mode_palettes_ADDRESS_4p 0x7B6Cu    /* 05FB6C */
+#define test_mode_palettes_ADDRESS_2p 0x7BE9u    /* 05FBE9 */
+#define test_mode_palettes_ADDRESS VERSIONED(test_mode_palettes_ADDRESS_4p, test_mode_palettes_ADDRESS_2p)
 extern const void *test_mode_palettes_data;
 #define test_mode_palettes ((const struct test_palette *)(test_mode_palettes_data))
-#define test_players_ADDRESS 0x7D90u    /* 05FD90 */
+#define test_players_ADDRESS_4p 0x7D90u    /* 05FD90 */
+#define test_players_ADDRESS_2p 0x7E13u    /* 05FE13 */
+#define test_players_ADDRESS VERSIONED(test_players_ADDRESS_4p, test_players_ADDRESS_2p)
 extern const void *test_players_data;
 #define test_players ((const struct test_player *)(test_players_data))
-#define portrait_areas_ADDRESS 0x7DD8u    /* 05FDD8 */
+#define portrait_areas_ADDRESS_4p 0x7DD8u    /* 05FDD8 */
+#define portrait_areas_ADDRESS_2p 0x7E77u    /* 05FE77 */
+#define portrait_areas_ADDRESS VERSIONED(portrait_areas_ADDRESS_4p, portrait_areas_ADDRESS_2p)
 extern const void *portrait_areas_data;
 #define portrait_areas ((const struct portrait_area *)(portrait_areas_data))
-#define vector_to_dead_dispatch_ADDRESS 0x85D8u    /* 0785D8 */
+#define vector_to_dead_dispatch_ADDRESS_4p 0x85D8u    /* 0785D8 */
+#define vector_to_dead_dispatch_ADDRESS_2p 0x80D8u    /* 0780D8 */
+#define vector_to_dead_dispatch_ADDRESS VERSIONED(vector_to_dead_dispatch_ADDRESS_4p, vector_to_dead_dispatch_ADDRESS_2p)
 extern const void *vector_to_dead_dispatch_data;
 #define vector_to_dead_dispatch ((const struct vector *)(vector_to_dead_dispatch_data))
-#define fixed_jump_table_spare_slot_ADDRESS 0x85F6u    /* 0785F6 */
+#define fixed_jump_table_spare_slot_ADDRESS_4p 0x85F6u    /* 0785F6 */
+#define fixed_jump_table_spare_slot_ADDRESS_2p 0x80F6u    /* 0780F6 */
+#define fixed_jump_table_spare_slot_ADDRESS VERSIONED(fixed_jump_table_spare_slot_ADDRESS_4p, fixed_jump_table_spare_slot_ADDRESS_2p)
 extern const void *fixed_jump_table_spare_slot_data;
 #define fixed_jump_table_spare_slot ((const struct vector *)(fixed_jump_table_spare_slot_data))
-#define fixed_jump_table_spare_slot_2_ADDRESS 0x865Fu    /* 07865F */
+#define fixed_jump_table_spare_slot_2_ADDRESS_4p 0x865Fu    /* 07865F */
+#define fixed_jump_table_spare_slot_2_ADDRESS_2p 0x815Fu    /* 07815F */
+#define fixed_jump_table_spare_slot_2_ADDRESS VERSIONED(fixed_jump_table_spare_slot_2_ADDRESS_4p, fixed_jump_table_spare_slot_2_ADDRESS_2p)
 extern const void *fixed_jump_table_spare_slot_2_data;
 #define fixed_jump_table_spare_slot_2 ((const struct vector *)(fixed_jump_table_spare_slot_2_data))
 #define fixed_jump_table_spare_slot_3_ADDRESS 0x8665u    /* 078665 */
 extern const void *fixed_jump_table_spare_slot_3_data;
 #define fixed_jump_table_spare_slot_3 ((const struct vector *)(fixed_jump_table_spare_slot_3_data))
-#define score_additions_ADDRESS 0xE445u    /* 07E445 */
+#define score_additions_ADDRESS_4p 0xE445u    /* 07E445 */
+#define score_additions_ADDRESS_2p 0xE47Du    /* 07E47D */
+#define score_additions_ADDRESS VERSIONED(score_additions_ADDRESS_4p, score_additions_ADDRESS_2p)
 extern const void *score_additions_data;
 #define score_additions ((const struct score_addition *)(score_additions_data))
-#define shadow_sprites_ADDRESS 0xE585u    /* 07E585 */
+#define shadow_sprites_ADDRESS_4p 0xE585u    /* 07E585 */
+#define shadow_sprites_ADDRESS_2p 0xE5BDu    /* 07E5BD */
+#define shadow_sprites_ADDRESS VERSIONED(shadow_sprites_ADDRESS_4p, shadow_sprites_ADDRESS_2p)
 extern const void *shadow_sprites_data;
 #define shadow_sprites ((const struct shadow_sprite *)(shadow_sprites_data))
-#define animation_sets_ADDRESS 0xE591u    /* 07E591 */
+#define animation_sets_ADDRESS_4p 0xE591u    /* 07E591 */
+#define animation_sets_ADDRESS_2p 0xE5C9u    /* 07E5C9 */
+#define animation_sets_ADDRESS VERSIONED(animation_sets_ADDRESS_4p, animation_sets_ADDRESS_2p)
 extern const void *animation_sets_data;
 #define animation_sets ((const struct animation_set *)(animation_sets_data))
-#define animation_sets_high_ADDRESS 0xE5BBu    /* 07E5BB */
+#define animation_sets_high_ADDRESS_4p 0xE5BBu    /* 07E5BB */
+#define animation_sets_high_ADDRESS_2p 0xE5F3u    /* 07E5F3 */
+#define animation_sets_high_ADDRESS VERSIONED(animation_sets_high_ADDRESS_4p, animation_sets_high_ADDRESS_2p)
 extern const void *animation_sets_high_data;
 #define animation_sets_high ((const struct animation_set *)(animation_sets_high_data))
-#define scene_routines_ADDRESS 0xE7D3u    /* 07E7D3 */
+#define scene_routines_ADDRESS_4p 0xE7D3u    /* 07E7D3 */
+#define scene_routines_ADDRESS_2p 0xE801u    /* 07E801 */
+#define scene_routines_ADDRESS VERSIONED(scene_routines_ADDRESS_4p, scene_routines_ADDRESS_2p)
 extern const void *scene_routines_data;
 #define scene_routines ((const struct scene_routine *)(scene_routines_data))
-#define player_variable_records_ADDRESS 0xE821u    /* 07E821 */
+#define player_variable_records_ADDRESS_4p 0xE821u    /* 07E821 */
+#define player_variable_records_ADDRESS_2p 0xE853u    /* 07E853 */
+#define player_variable_records_ADDRESS VERSIONED(player_variable_records_ADDRESS_4p, player_variable_records_ADDRESS_2p)
 extern const void *player_variable_records_data;
-#define player_variable_records ((const struct player *)(player_variable_records_data))
-#define fade_ranges_ADDRESS 0xE97Fu    /* 07E97F */
+#define player_variable_records_4p ((const struct player_4p *)(player_variable_records_data))
+#define player_variable_records_2p ((const struct player_2p *)(player_variable_records_data))
+#define fade_ranges_ADDRESS_4p 0xE97Fu    /* 07E97F */
+#define fade_ranges_ADDRESS_2p 0xE9C9u    /* 07E9C9 */
+#define fade_ranges_ADDRESS VERSIONED(fade_ranges_ADDRESS_4p, fade_ranges_ADDRESS_2p)
 extern const void *fade_ranges_data;
 #define fade_ranges ((const struct fade_range *)(fade_ranges_data))
-#define palette_clears_ADDRESS 0xE9BBu    /* 07E9BB */
+#define palette_clears_ADDRESS_4p 0xE9BBu    /* 07E9BB */
+#define palette_clears_ADDRESS_2p 0xEA05u    /* 07EA05 */
+#define palette_clears_ADDRESS VERSIONED(palette_clears_ADDRESS_4p, palette_clears_ADDRESS_2p)
 extern const void *palette_clears_data;
 #define palette_clears ((const struct palette_clear *)(palette_clears_data))
-#define layers_ADDRESS 0xECA1u    /* 07ECA1 */
+#define layers_ADDRESS_4p 0xECA1u    /* 07ECA1 */
+#define layers_ADDRESS_2p 0xECEBu    /* 07ECEB */
+#define layers_ADDRESS VERSIONED(layers_ADDRESS_4p, layers_ADDRESS_2p)
 extern const void *layers_data;
 #define layers ((const struct layer_map *)(layers_data))
-#define goon_hit_box_ADDRESS 0xF13Cu    /* 07F13C */
+#define goon_hit_box_ADDRESS_4p 0xF13Cu    /* 07F13C */
+#define goon_hit_box_ADDRESS_2p 0xF186u    /* 07F186 */
+#define goon_hit_box_ADDRESS VERSIONED(goon_hit_box_ADDRESS_4p, goon_hit_box_ADDRESS_2p)
 extern const void *goon_hit_box_data;
 #define goon_hit_box ((const struct hit_box *)(goon_hit_box_data))
-#define goon_behaviour_ADDRESS 0xF144u    /* 07F144 */
+#define goon_behaviour_ADDRESS_4p 0xF144u    /* 07F144 */
+#define goon_behaviour_ADDRESS_2p 0xF18Eu    /* 07F18E */
+#define goon_behaviour_ADDRESS VERSIONED(goon_behaviour_ADDRESS_4p, goon_behaviour_ADDRESS_2p)
 extern const void *goon_behaviour_data;
 #define goon_behaviour ((const struct enemy_behaviour *)(goon_behaviour_data))
-#define goon_setup_ADDRESS 0xF1A8u    /* 07F1A8 */
+#define goon_setup_ADDRESS_4p 0xF1A8u    /* 07F1A8 */
+#define goon_setup_ADDRESS_2p 0xF1F2u    /* 07F1F2 */
+#define goon_setup_ADDRESS VERSIONED(goon_setup_ADDRESS_4p, goon_setup_ADDRESS_2p)
 extern const void *goon_setup_data;
 #define goon_setup ((const struct object_setup *)(goon_setup_data))
 #define OBJECT_ADDRESS(n) (0x4A40u + (n) * 0x60u)    /* the 33 of them, from 0 */
 
+
+/* what the 2p version has alone */
+#define unk_4826_ADDRESS 0x4826u
+#define unk_4826 RAM8(unk_4826_ADDRESS)
+#define unk_483C_ADDRESS 0x483Cu
+#define unk_483C RAM8(unk_483C_ADDRESS)
+#define characters_taken_ADDRESS 0x4852u
+#define characters_taken RAM8(characters_taken_ADDRESS)
+#define unk_4853_ADDRESS 0x4853u
+#define unk_4853 RAM8(unk_4853_ADDRESS)
+#define unk_48E9_ADDRESS 0x48E9u
+#define unk_48E9 RAM8(unk_48E9_ADDRESS)
+#define unk_48F0_ADDRESS 0x48F0u
+#define unk_48F0 RAM8(unk_48F0_ADDRESS)
+#define unk_48F1_ADDRESS 0x48F1u
+#define unk_48F1 RAM8(unk_48F1_ADDRESS)
+#define unk_48F2_ADDRESS 0x48F2u
+#define unk_48F2 RAM8(unk_48F2_ADDRESS)
+#define unk_48F3_ADDRESS 0x48F3u
+#define unk_48F3 RAM8(unk_48F3_ADDRESS)
+#define unk_48F6_ADDRESS 0x48F6u
+#define unk_48F6 RAM16(unk_48F6_ADDRESS)
+#define unk_48F8_ADDRESS 0x48F8u
+#define unk_48F8 RAM16(unk_48F8_ADDRESS)
+#define unk_48FA_ADDRESS 0x48FAu
+#define unk_48FA RAM16(unk_48FA_ADDRESS)
+#define seat_chosen_characters_ADDRESS 0x49F4u
+#define seat_chosen_characters(index) RAM8(seat_chosen_characters_ADDRESS + (index))
+#define unk_4A00_ADDRESS 0x4A00u
+#define unk_4A00 RAM8(unk_4A00_ADDRESS)
+#define unk_4A07_ADDRESS 0x4A07u
+#define unk_4A07 RAM8(unk_4A07_ADDRESS)
+#define seat_inputs_ADDRESS 0x4A30u
+#define seat_inputs(index) RAM8(seat_inputs_ADDRESS + (index))
+#define seat_characters_ADDRESS 0x4A38u
+#define seat_characters(index) RAM8(seat_characters_ADDRESS + (index))
+#define character_seats_ADDRESS 0x4A3Au
+#define character_seats(index) RAM8(character_seats_ADDRESS + (index))
+#define gauge_character_records_ADDRESS 0x72CAu    /* 0412CA: bank 20 */
+extern const void *gauge_character_records_data;
+#define gauge_character_records ((const uint16_t *)gauge_character_records_data)
+#define seat_1_shown_characters_ADDRESS 0x72F2u    /* 0412F2: bank 20 */
+extern const void *seat_1_shown_characters_data;
+#define seat_1_shown_characters ((const uint8_t *)seat_1_shown_characters_data)
+#define seat_2_shown_characters_ADDRESS 0x72F7u    /* 0412F7: bank 20 */
+extern const void *seat_2_shown_characters_data;
+#define seat_2_shown_characters ((const uint8_t *)seat_2_shown_characters_data)
+#define gauge_colours_ADDRESS 0x7312u    /* 041312: bank 20 */
+extern const void *gauge_colours_data;
+#define gauge_colours ((const uint8_t *)gauge_colours_data)
+#define unreached_animation_entries_ADDRESS 0x6A08u    /* 04EA08: bank 27 */
+extern const void *unreached_animation_entries_data;
+#define unreached_animation_entries ((const uint16_t *)unreached_animation_entries_data)
+#define portrait_seat_records_ADDRESS 0x7E5Bu    /* 05FE5B: bank 2F */
+extern const void *portrait_seat_records_data;
+#define portrait_seat_records ((const uint16_t *)portrait_seat_records_data)
+#define portrait_cursor_x_ADDRESS 0x7E6Fu    /* 05FE6F: bank 2F */
+extern const void *portrait_cursor_x_data;
+#define portrait_cursor_x ((const uint16_t *)portrait_cursor_x_data)
+#define update_controls_table_ADDRESS 0xE465u    /* 07E465: the fixed program */
+extern const void *update_controls_table_data;
+#define update_controls_table ((const uint16_t *)update_controls_table_data)
+#define VIDEO_1847 0x1847u
+#define VIDEO_2127 0x2127u
+#define bonus_placements_table_ADDRESS 0x7C38u    /* 021C38 */
+#define bonus_placements_table_2_ADDRESS 0x7C3Au    /* 021C3A */
+#define bonus_placements_table_3_ADDRESS 0x7C3Cu    /* 021C3C */
+#define bonus_placements_table_4_ADDRESS 0x7C3Eu    /* 021C3E */
+#define bonus_placements_table_5_ADDRESS 0x7C40u    /* 021C40 */
+#define bonus_placements_table_6_ADDRESS 0x7C42u    /* 021C42 */
+#define bonus_placements_table_7_ADDRESS 0x7C44u    /* 021C44 */
+#define bonus_placements_table_8_ADDRESS 0x7C46u    /* 021C46 */
+#define bonus_placements_table_9_ADDRESS 0x7C48u    /* 021C48 */
+#define bonus_placements_table_10_ADDRESS 0x7C4Au    /* 021C4A */
+#define bonus_placements_table_11_ADDRESS 0x7C4Cu    /* 021C4C */
+#define bonus_placements_table_12_ADDRESS 0x7C4Eu    /* 021C4E */
+#define bonus_placements_table_13_ADDRESS 0x7C50u    /* 021C50 */
+#define bonus_placements_table_14_ADDRESS 0x7C52u    /* 021C52 */
+#define bonus_placements_table_15_ADDRESS 0x7C54u    /* 021C54 */
+#define bonus_placements_table_16_ADDRESS 0x7C56u    /* 021C56 */
+#define bonus_placements_table_17_ADDRESS 0x7C58u    /* 021C58 */
+#define bonus_placements_table_18_ADDRESS 0x7C5Au    /* 021C5A */
+#define bonus_placements_table_19_ADDRESS 0x7C5Cu    /* 021C5C */
+#define bonus_placements_table_20_ADDRESS 0x7C5Eu    /* 021C5E */
+#define bonus_placements_table_21_ADDRESS 0x7C60u    /* 021C60 */
+#define bonus_placements_table_22_ADDRESS 0x7C68u    /* 021C68 */
+#define bonus_placements_table_23_ADDRESS 0x7C70u    /* 021C70 */
+#define bonus_placements_table_24_ADDRESS 0x7C78u    /* 021C78 */
+#define bonus_placements_table_25_ADDRESS 0x7C80u    /* 021C80 */
+#define bonus_placements_table_26_ADDRESS 0x7C88u    /* 021C88 */
+#define bonus_placements_table_27_ADDRESS 0x7C90u    /* 021C90 */
+#define bonus_placements_table_28_ADDRESS 0x7C98u    /* 021C98 */
+#define bonus_1_place_player_table_ADDRESS 0x7CA0u    /* 021CA0 */
+#define name_entry_columns_rest_ADDRESS 0x75FAu    /* 0235FA */
+#define name_entry_columns_fill_ADDRESS 0x7606u    /* 023606 */
+#define ending_steps_ADDRESS 0x765Du    /* 02365D */
+#define game_texts_19_ADDRESS 0x7E47u    /* 025E47 */
+#define game_texts_20_ADDRESS 0x7E55u    /* 025E55 */
+#define game_texts_20_fill_ADDRESS 0x7E5Eu    /* 025E5E */
+#define barney_bystander_object_setup_box_fill_ADDRESS 0x7ED8u    /* 031ED8 */
+#define barney_bystander_object_setup_box_rest_ADDRESS 0x7EE8u    /* 031EE8 */
+#define stage_1_events_fill_ADDRESS 0x602Du    /* 03E02D */
+#define gauge_pictures_rest_12_ADDRESS 0x7412u    /* 041412 */
+#define gauge_pictures_rest_13_ADDRESS 0x7450u    /* 041450 */
+#define gauge_pictures_rest_14_ADDRESS 0x7462u    /* 041462 */
+#define gauge_pictures_rest_15_ADDRESS 0x7474u    /* 041474 */
+#define gauge_pictures_rest_16_ADDRESS 0x7486u    /* 041486 */
+#define gauge_pictures_rest_17_ADDRESS 0x74A4u    /* 0414A4 */
+#define gauge_pictures_rest_18_ADDRESS 0x74D6u    /* 0414D6 */
+#define gauge_pictures_rest_19_ADDRESS 0x74F6u    /* 0414F6 */
+#define gauge_pictures_rest_20_ADDRESS 0x7516u    /* 041516 */
+#define crypt_slab_animations_19_sprites_rest_9_ADDRESS 0x7ED6u    /* 043ED6 */
+#define crypt_slab_animations_19_sprites_fill_3_ADDRESS 0x7EE2u    /* 043EE2 */
+#define crypt_slab_animations_19_sprites_rest_10_ADDRESS 0x6000u    /* 044000 */
+#define marge_cloud_animations_7_rest_33_ADDRESS 0x7ED6u    /* 045ED6 */
+#define marge_cloud_animations_7_fill_8_ADDRESS 0x7EE2u    /* 045EE2 */
+#define marge_cloud_animations_7_rest_34_ADDRESS 0x6000u    /* 046000 */
+#define itchy_and_scratchy_heads_animations_2_sprites_rest_54_ADDRESS 0x7ED6u    /* 047ED6 */
+#define itchy_and_scratchy_heads_animations_2_sprites_fill_5_ADDRESS 0x7EE2u    /* 047EE2 */
+#define itchy_and_scratchy_heads_animations_2_sprites_rest_55_ADDRESS 0x6000u    /* 048000 */
+#define numbers_animations_0_sprites_3_rest_9_ADDRESS 0x7ED6u    /* 049ED6 */
+#define numbers_animations_0_sprites_3_fill_3_ADDRESS 0x7EE2u    /* 049EE2 */
+#define numbers_animations_0_sprites_3_rest_10_ADDRESS 0x6000u    /* 04A000 */
+#define bubbles_2_animations_14_sprites_6_rest_2_ADDRESS 0x7ED6u    /* 04BED6 */
+#define bubbles_2_animations_14_sprites_6_fill_2_ADDRESS 0x7EE2u    /* 04BEE2 */
+#define bubbles_2_animations_14_sprites_6_rest_3_ADDRESS 0x6000u    /* 04C000 */
+#define hit_sparks_animations_46_ADDRESS 0x6EDEu    /* 04EEDE */
+#define hit_sparks_animations_46_sprites_ADDRESS 0x6EE6u    /* 04EEE6 */
+#define hit_sparks_animations_48_ADDRESS 0x6EF2u    /* 04EEF2 */
+#define hit_sparks_animations_48_sprites_ADDRESS 0x6EFAu    /* 04EEFA */
+#define hit_sparks_animations_50_ADDRESS 0x6F0Cu    /* 04EF0C */
+#define hit_sparks_animations_50_sprites_ADDRESS 0x6F14u    /* 04EF14 */
+#define hit_sparks_animations_47_ADDRESS 0x6F2Cu    /* 04EF2C */
+#define hit_sparks_animations_47_sprites_ADDRESS 0x6F48u    /* 04EF48 */
+#define hit_sparks_animations_47_sprites_2_ADDRESS 0x6F54u    /* 04EF54 */
+#define hit_sparks_animations_47_sprites_3_ADDRESS 0x6F60u    /* 04EF60 */
+#define hit_sparks_animations_47_sprites_4_ADDRESS 0x6F6Cu    /* 04EF6C */
+#define hit_sparks_animations_47_sprites_5_ADDRESS 0x6F78u    /* 04EF78 */
+#define hit_sparks_animations_47_sprites_6_ADDRESS 0x6F84u    /* 04EF84 */
+#define hit_sparks_animations_49_ADDRESS 0x6F90u    /* 04EF90 */
+#define hit_sparks_animations_49_sprites_ADDRESS 0x6FA8u    /* 04EFA8 */
+#define hit_sparks_animations_49_sprites_2_ADDRESS 0x6FBAu    /* 04EFBA */
+#define hit_sparks_animations_49_sprites_3_ADDRESS 0x6FCCu    /* 04EFCC */
+#define hit_sparks_animations_49_sprites_4_ADDRESS 0x6FDEu    /* 04EFDE */
+#define hit_sparks_animations_49_sprites_5_ADDRESS 0x6FF0u    /* 04EFF0 */
+#define hit_sparks_animations_51_ADDRESS 0x7002u    /* 04F002 */
+#define hit_sparks_animations_51_sprites_ADDRESS 0x701Au    /* 04F01A */
+#define hit_sparks_animations_51_sprites_2_ADDRESS 0x7032u    /* 04F032 */
+#define hit_sparks_animations_51_sprites_3_ADDRESS 0x704Au    /* 04F04A */
+#define hit_sparks_animations_51_sprites_4_ADDRESS 0x7062u    /* 04F062 */
+#define hit_sparks_animations_51_sprites_5_ADDRESS 0x707Au    /* 04F07A */
+#define hit_sparks_animations_51_sprites_5_rest_ADDRESS 0x7092u    /* 04F092 */
+#define hit_sparks_animations_51_sprites_5_rest_2_ADDRESS 0x709Au    /* 04F09A */
+#define obstacles_animations_56_ADDRESS 0x7744u    /* 04F744 */
+#define obstacles_animations_57_ADDRESS 0x774Cu    /* 04F74C */
+#define obstacles_animations_56_sprites_ADDRESS 0x7760u    /* 04F760 */
+#define obstacles_animations_57_sprites_ADDRESS 0x7766u    /* 04F766 */
+#define obstacles_animations_57_sprites_2_ADDRESS 0x776Cu    /* 04F76C */
+#define obstacles_animations_57_sprites_3_ADDRESS 0x7772u    /* 04F772 */
+#define burns_robot_2_animations_16_ADDRESS 0x70AAu    /* 0550AA */
+#define burns_robot_2_animations_16_sprites_ADDRESS 0x70BAu    /* 0550BA */
+#define burns_robot_2_animations_16_sprites_2_ADDRESS 0x7102u    /* 055102 */
+#define burns_robot_2_animations_16_sprites_3_ADDRESS 0x7144u    /* 055144 */
+#define block_scenes_a_3_0_rest_2_ADDRESS 0x6B7Eu    /* 058B7E */
+#define block_scenes_a_3_0_rest_3_ADDRESS 0x6CA6u    /* 058CA6 */
+#define block_scenes_a_3_0_rest_4_ADDRESS 0x6F16u    /* 058F16 */
+#define block_scenes_a_3_0_rest_5_ADDRESS 0x70EEu    /* 0590EE */
+#define block_scenes_a_3_0_rest_6_ADDRESS 0x74B6u    /* 0594B6 */
+#define block_scenes_a_3_0_rest_7_ADDRESS 0x778Eu    /* 05978E */
+#define block_scenes_a_3_0_fill_ADDRESS 0x7B36u    /* 059B36 */
+#define block_scenes_a_3_0_rest_8_ADDRESS 0x7B86u    /* 059B86 */
+#define block_scenes_a_3_0_fill_2_ADDRESS 0x7B98u    /* 059B98 */
+#define block_scenes_a_3_0_rest_9_ADDRESS 0x7CA6u    /* 059CA6 */
+#define block_scenes_a_3_0_fill_3_ADDRESS 0x7CB8u    /* 059CB8 */
+#define block_scenes_a_3_0_rest_10_ADDRESS 0x7EE8u    /* 059EE8 */
+#define block_scenes_a_3_0_rest_11_ADDRESS 0x7EEAu    /* 059EEA */
+#define block_scenes_a_3_0_fill_4_ADDRESS 0x7F6Au    /* 059F6A */
+#define palette_effects_palette_effect_74_ADDRESS 0x7E85u    /* 05DE85 */
+#define palette_effects_palette_effect_75_ADDRESS 0x7E8Eu    /* 05DE8E */
+#define palette_effects_palette_effect_76_ADDRESS 0x7E97u    /* 05DE97 */
+#define palette_effects_palette_effect_77_ADDRESS 0x7EA0u    /* 05DEA0 */
+#define palette_effects_palette_effect_78_ADDRESS 0x7EA9u    /* 05DEA9 */
+#define palette_effects_palette_effect_79_ADDRESS 0x7EB2u    /* 05DEB2 */
+#define palette_effects_palette_effect_80_ADDRESS 0x7EBBu    /* 05DEBB */
+#define palette_effects_palette_effect_81_ADDRESS 0x7EC4u    /* 05DEC4 */
+#define palette_effects_palette_effect_82_ADDRESS 0x7ECDu    /* 05DECD */
+#define palette_effects_palette_effect_83_ADDRESS 0x7EE5u    /* 05DEE5 */
+#define palette_effects_palette_effect_84_ADDRESS 0x7EFDu    /* 05DEFD */
+#define palette_effects_palette_effect_85_ADDRESS 0x7F15u    /* 05DF15 */
+#define palette_effects_palette_effect_85_fill_ADDRESS 0x7F2Du    /* 05DF2D */
+#define portrait_come_alive_fill_ADDRESS 0x706Bu    /* 05F06B */
+#define test_mode_texts_4_ADDRESS 0x765Eu    /* 05F65E */
+#define test_mode_words_55_ADDRESS 0x7BD7u    /* 05FBD7 */
+#define portrait_run_state_table_ADDRESS 0x7E01u    /* 05FE01 */
+#define portrait_select_state_table_ADDRESS 0x7E09u    /* 05FE09 */
+#define marge_animations_79_ADDRESS 0x78A8u    /* 0618A8 */
+#define marge_animations_79_sprites_ADDRESS 0x78B0u    /* 0618B0 */
+#define homer_animations_79_ADDRESS 0x771Au    /* 06371A */
+#define homer_animations_79_sprites_ADDRESS 0x7722u    /* 063722 */
+#define maggie_animations_13_ADDRESS 0x7D7Eu    /* 063D7E */
+#define maggie_animations_13_sprites_ADDRESS 0x7D92u    /* 063D92 */
+#define maggie_animations_13_sprites_2_ADDRESS 0x7D98u    /* 063D98 */
+#define maggie_animations_13_sprites_3_ADDRESS 0x7D9Eu    /* 063D9E */
+#define maggie_animations_13_sprites_4_ADDRESS 0x7DA4u    /* 063DA4 */
+#define maggie_animations_13_sprites_4_fill_ADDRESS 0x7DAAu    /* 063DAA */
+#define maggie_animations_13_sprites_4_rest_ADDRESS 0x7DB6u    /* 063DB6 */
+#define maggie_animations_13_sprites_4_rest_2_ADDRESS 0x7DBEu    /* 063DBE */
+#define maggie_animations_13_sprites_4_fill_2_ADDRESS 0x7DCAu    /* 063DCA */
+#define maggie_animations_13_sprites_4_rest_3_ADDRESS 0x7DDAu    /* 063DDA */
+#define maggie_animations_13_sprites_4_rest_4_ADDRESS 0x7DE2u    /* 063DE2 */
+#define maggie_animations_13_sprites_4_rest_5_ADDRESS 0x7DE8u    /* 063DE8 */
+#define maggie_animations_13_sprites_4_rest_6_ADDRESS 0x7DF0u    /* 063DF0 */
+#define maggie_animations_13_sprites_4_rest_7_ADDRESS 0x7DF6u    /* 063DF6 */
+#define maggie_animations_13_sprites_4_rest_8_ADDRESS 0x7DFEu    /* 063DFE */
+#define maggie_animations_13_sprites_4_rest_9_ADDRESS 0x7E04u    /* 063E04 */
+#define maggie_animations_13_sprites_4_rest_10_ADDRESS 0x7E0Cu    /* 063E0C */
+#define maggie_animations_13_sprites_4_rest_11_ADDRESS 0x7E12u    /* 063E12 */
+#define maggie_animations_13_sprites_4_rest_12_ADDRESS 0x7E2Au    /* 063E2A */
+#define maggie_animations_13_sprites_4_rest_13_ADDRESS 0x7E30u    /* 063E30 */
+#define maggie_animations_13_sprites_4_rest_14_ADDRESS 0x7E36u    /* 063E36 */
+#define maggie_animations_13_sprites_4_rest_15_ADDRESS 0x7E3Cu    /* 063E3C */
+#define maggie_animations_13_sprites_4_rest_16_ADDRESS 0x7E42u    /* 063E42 */
+#define maggie_animations_13_sprites_4_rest_17_ADDRESS 0x7E48u    /* 063E48 */
+#define maggie_animations_13_sprites_4_rest_18_ADDRESS 0x7E5Cu    /* 063E5C */
+#define maggie_animations_13_sprites_4_rest_19_ADDRESS 0x7E62u    /* 063E62 */
+#define maggie_animations_13_sprites_4_rest_20_ADDRESS 0x7E74u    /* 063E74 */
+#define maggie_animations_13_sprites_4_rest_21_ADDRESS 0x7E8Cu    /* 063E8C */
+#define maggie_animations_13_sprites_4_rest_22_ADDRESS 0x7EA4u    /* 063EA4 */
+#define maggie_animations_13_sprites_4_rest_23_ADDRESS 0x7EB0u    /* 063EB0 */
+#define maggie_animations_13_sprites_4_rest_24_ADDRESS 0x7EDAu    /* 063EDA */
+#define maggie_animations_13_sprites_4_rest_25_ADDRESS 0x7F04u    /* 063F04 */
+#define maggie_animations_13_sprites_4_rest_26_ADDRESS 0x7F0Cu    /* 063F0C */
+#define maggie_animations_13_sprites_4_rest_27_ADDRESS 0x7F12u    /* 063F12 */
+#define maggie_animations_13_sprites_4_rest_28_ADDRESS 0x7F1Au    /* 063F1A */
+#define maggie_animations_13_sprites_4_rest_29_ADDRESS 0x7F38u    /* 063F38 */
+#define maggie_animations_13_sprites_4_rest_30_ADDRESS 0x7F40u    /* 063F40 */
+#define maggie_animations_13_sprites_4_rest_31_ADDRESS 0x7F58u    /* 063F58 */
+#define maggie_animations_13_sprites_4_rest_32_ADDRESS 0x7F60u    /* 063F60 */
+#define maggie_animations_13_sprites_4_fill_3_ADDRESS 0x7F6Cu    /* 063F6C */
+#define maggie_animations_13_sprites_4_rest_33_ADDRESS 0x7F6Eu    /* 063F6E */
+#define maggie_animations_13_sprites_4_rest_34_ADDRESS 0x7F76u    /* 063F76 */
+#define maggie_animations_13_sprites_4_rest_35_ADDRESS 0x7F7Cu    /* 063F7C */
+#define maggie_animations_13_sprites_4_rest_36_ADDRESS 0x7F84u    /* 063F84 */
+#define maggie_animations_13_sprites_4_rest_37_ADDRESS 0x7F8Au    /* 063F8A */
+#define maggie_animations_13_sprites_4_rest_38_ADDRESS 0x7F92u    /* 063F92 */
+#define maggie_animations_13_sprites_4_rest_39_ADDRESS 0x7F9Eu    /* 063F9E */
+#define maggie_animations_13_sprites_4_rest_40_ADDRESS 0x7FAAu    /* 063FAA */
+#define maggie_animations_13_sprites_4_rest_41_ADDRESS 0x7FB0u    /* 063FB0 */
+#define maggie_animations_13_sprites_4_rest_42_ADDRESS 0x7FB6u    /* 063FB6 */
+#define maggie_animations_13_sprites_4_rest_43_ADDRESS 0x7FBEu    /* 063FBE */
+#define maggie_animations_13_sprites_4_rest_44_ADDRESS 0x7FC4u    /* 063FC4 */
+#define maggie_animations_13_sprites_4_rest_45_ADDRESS 0x7FCCu    /* 063FCC */
+#define maggie_animations_13_sprites_4_rest_46_ADDRESS 0x7FD2u    /* 063FD2 */
+#define maggie_animations_13_sprites_4_rest_47_ADDRESS 0x7FDAu    /* 063FDA */
+#define maggie_animations_13_sprites_4_rest_48_ADDRESS 0x7FE0u    /* 063FE0 */
+#define maggie_animations_13_sprites_4_rest_49_ADDRESS 0x7FE8u    /* 063FE8 */
+#define maggie_animations_13_sprites_4_fill_4_ADDRESS 0x7FEEu    /* 063FEE */
+#define maggie_animations_13_sprites_4_rest_50_ADDRESS 0x6000u    /* 064000 */
+#define moe_animations_7_ADDRESS 0x6A92u    /* 06EA92 */
+#define moe_animations_7_sprites_ADDRESS 0x6AC6u    /* 06EAC6 */
+#define moe_animations_7_sprites_2_ADDRESS 0x6ACCu    /* 06EACC */
+#define moe_animations_7_sprites_3_ADDRESS 0x6AD8u    /* 06EAD8 */
+#define moe_animations_7_sprites_4_ADDRESS 0x6AEAu    /* 06EAEA */
+#define moe_animations_7_sprites_5_ADDRESS 0x6B0Eu    /* 06EB0E */
+#define moe_animations_7_sprites_6_ADDRESS 0x6B3Eu    /* 06EB3E */
+#define moe_animations_7_sprites_7_ADDRESS 0x6B68u    /* 06EB68 */
+#define moe_animations_7_sprites_8_ADDRESS 0x6B92u    /* 06EB92 */
+#define moe_animations_7_sprites_9_ADDRESS 0x6BB6u    /* 06EBB6 */
+#define moe_animations_7_sprites_10_ADDRESS 0x6BCEu    /* 06EBCE */
+#define moe_animations_8_ADDRESS 0x6BD4u    /* 06EBD4 */
+#define moe_animations_8_sprites_ADDRESS 0x6C20u    /* 06EC20 */
+#define moe_animations_8_sprites_2_ADDRESS 0x6C26u    /* 06EC26 */
+#define moe_animations_8_sprites_3_ADDRESS 0x6C32u    /* 06EC32 */
+#define moe_animations_8_sprites_4_ADDRESS 0x6C5Cu    /* 06EC5C */
+#define moe_animations_8_sprites_5_ADDRESS 0x6C86u    /* 06EC86 */
+#define moe_animations_8_sprites_6_ADDRESS 0x6CB0u    /* 06ECB0 */
+#define moe_animations_8_sprites_7_ADDRESS 0x6CDAu    /* 06ECDA */
+#define moe_animations_8_sprites_8_ADDRESS 0x6D04u    /* 06ED04 */
+#define moe_animations_8_sprites_9_ADDRESS 0x6D28u    /* 06ED28 */
+#define moe_animations_8_sprites_10_ADDRESS 0x6D46u    /* 06ED46 */
+#define moe_animations_8_sprites_11_ADDRESS 0x6D64u    /* 06ED64 */
+#define moe_animations_8_sprites_12_ADDRESS 0x6D76u    /* 06ED76 */
+#define vector_check_landing_as_code_read_as_a_map_ADDRESS 0x8162u    /* 078162 */
+#define enemy_flinch_kind_11_start_as_code_read_as_a_map_ADDRESS 0xDA7Bu    /* 07DA7B */
+#define boot_main_loop_table_ADDRESS 0xE42Bu    /* 07E42B */
+
+struct seat_input
+{
+	uint8_t pressed;
+	uint8_t last;
+	uint8_t now;
+};
+
+
+struct character_record
+{
+	uint8_t pad_00[0x1B];
+};
+
+
+struct gauge_character
+{
+	uint8_t bit;
+	uint8_t number;
+	uint16_t score;
+	uint16_t health;
+	uint16_t lives;
+};
+
+
+struct portrait_seat
+{
+	uint16_t status;
+	uint16_t character;
+	uint16_t cursor;
+	uint16_t inputs;
+};
+
+_Static_assert(sizeof(struct seat_input) == 0x3, "struct seat_input has the size of the game's blocks");
+_Static_assert(sizeof(struct character_record) == 0x1B, "struct character_record has the size of the program ROM's records");
+_Static_assert(sizeof(struct gauge_character) == 0x8, "struct gauge_character has the size of the program ROM's records");
+_Static_assert(sizeof(struct portrait_seat) == 0x8, "struct portrait_seat has the size of the program ROM's records");
+#define SEAT_INPUT(address) ((struct seat_input *)ram((address), sizeof(struct seat_input)))
+#define CHARACTER_RECORD(address) ((const struct character_record *)data_record((address), sizeof(struct character_record)))
+#define GAUGE_CHARACTER(address) ((const struct gauge_character *)data_record((address), sizeof(struct gauge_character)))
+#define PORTRAIT_SEAT(address) ((const struct portrait_seat *)data_record((address), sizeof(struct portrait_seat)))
+#define gauge_characters_ADDRESS 0x72D2u    /* 0412D2 */
+extern const void *gauge_characters_data;
+#define gauge_characters ((const struct gauge_character *)(gauge_characters_data))
+#define portrait_seats_ADDRESS 0x7E5Fu    /* 05FE5F */
+extern const void *portrait_seats_data;
+#define portrait_seats ((const struct portrait_seat *)(portrait_seats_data))
+#define more_player_variable_records_ADDRESS 0xE8A1u    /* 07E8A1 */
+extern const void *more_player_variable_records_data;
+#define more_player_variable_records ((const struct character_record *)(more_player_variable_records_data))
 #endif

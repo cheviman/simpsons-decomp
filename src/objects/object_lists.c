@@ -674,7 +674,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 }
 
 /* Runs the child objects' list by type through child_object_banks and their handlers, counting them. */
-uint16_t run_child_objects(uint16_t child_handlers)
+uint16_t run_child_objects_4p(uint16_t child_handlers)
 {
 	uint8_t object_type = 0, state = 0;
 	uint16_t object = 0;
@@ -694,7 +694,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 			kept_state = type;
 			window_bank = child_object_banks[(int8_t)object_type];
 			set_lines(window_bank);
-			child_handlers = child_object_type_handlers_ADDRESS;
+			child_handlers = child_object_type_handlers_ADDRESS_4p;
 			object_type = (uint32_t)object_type << 1;
 			state = kept_state;
 			switch ((int8_t)object_type)
@@ -727,7 +727,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				story_extra_actor(&object, &child_handlers);
 				break;
 			case 16:
-				child_handlers = hurry_up(object, child_handlers);
+				child_handlers = hurry_up_4p(object, child_handlers);
 				break;
 			case 18:
 				child_handlers = clown_ball_update(object, state);
@@ -745,7 +745,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = scenery_debris_update(object, state);
 				break;
 			case 28:
-				child_handlers = food_jump_out_update(object, state);
+				child_handlers = food_jump_out_update_4p(object, state);
 				break;
 			case 30:
 				story_follower(&object, &child_handlers);
@@ -757,7 +757,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = spark_shot_update(object, state);
 				break;
 			case 36:
-				child_handlers = dropped_food_update(object, state);
+				child_handlers = dropped_food_update_4p(object, state);
 				break;
 			case 38:
 				child_handlers = fireman_goon_effect(object, state);
@@ -799,13 +799,13 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = boss_ball_update(object, state);
 				break;
 			case 66:
-				child_handlers = burns_breakout_run(object, state);
+				child_handlers = burns_breakout_run_4p(object, state);
 				break;
 			case 74:
-				child_handlers = burns_shot_run(object, state);
+				child_handlers = burns_shot_run_4p(object, state);
 				break;
 			case 76:
-				child_handlers = burns_bomb_run(object);
+				child_handlers = burns_bomb_run_4p(object);
 				break;
 			case 78:
 				child_handlers = dream_ball_fling_update(object, state);
@@ -817,7 +817,168 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = speech_balloon_update(object);
 				break;
 			case 84:
-				child_handlers = scripted_object(object, child_handlers);
+				child_handlers = scripted_object_4p(object, child_handlers);
+				break;
+			case -4:
+				child_handlers = dreamland_boss_chain_head_update(object, state);
+				break;
+			case -2:
+				child_handlers = dreamland_boss_chain_update(object, state);
+				break;
+			}
+			child_count = io_read8(child_objects_in_play);
+			io_write8(child_objects_in_play, child_count + 1u);
+		}
+		object += 0x60u;
+	} while (object < OBJECT_ADDRESS(14));
+	return child_handlers;
+}
+
+/* Runs the child objects' list by type through child_object_banks and their handlers, counting them. */
+uint16_t run_child_objects_2p(uint16_t child_handlers)
+{
+	uint8_t object_type = 0, state = 0;
+	uint16_t object = 0;
+	uint8_t kept_state = 0;
+	uint8_t old_child_count = 0, child_count = 0;
+	uint16_t type = 0;
+
+	old_child_count = io_read8(child_objects_in_play);
+	io_write8(child_objects_in_play, 0u);
+	object = OBJECT_ADDRESS(8);
+	do
+	{
+		if (OBJECT(object)->flags > 1u)
+		{
+			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
+			object_type = (uint8_t)(type >> 8);
+			kept_state = type;
+			window_bank = child_object_banks[(int8_t)object_type];
+			set_lines(window_bank);
+			child_handlers = child_object_type_handlers_ADDRESS_2p;
+			object_type = (uint32_t)object_type << 1;
+			state = kept_state;
+			switch ((int8_t)object_type)
+			{
+			case 0:
+			case 68:
+			case 70:
+			case 72:
+				object_does_nothing();
+				break;
+			case 2:
+				bear_part(object);
+				break;
+			case 4:
+				child_handlers = goon_hat_update(object, state);
+				break;
+			case 6:
+				empty_child_type_03_handler();
+				break;
+			case 8:
+				empty_child_type_04_handler();
+				break;
+			case 10:
+				football_thrown(object);
+				break;
+			case 12:
+				child_handlers = football_line_piece(object, child_handlers);
+				break;
+			case 14:
+				story_extra_actor(&object, &child_handlers);
+				break;
+			case 16:
+				child_handlers = hurry_up_2p(object, child_handlers);
+				break;
+			case 18:
+				child_handlers = clown_ball_update(object, state);
+				break;
+			case 20:
+				child_handlers = fireman_goon_missile_update(object, state);
+				break;
+			case 22:
+				child_handlers = teacup_goon_piece_update(object, state);
+				break;
+			case 24:
+				story_noted_actor(&object, &child_handlers);
+				break;
+			case 26:
+				child_handlers = scenery_debris_update(object, state);
+				break;
+			case 28:
+				child_handlers = food_jump_out_update_2p(object, state);
+				break;
+			case 30:
+				story_follower(&object, &child_handlers);
+				break;
+			case 32:
+				krusty_balloon_shot(&object, &child_handlers);
+				break;
+			case 34:
+				child_handlers = spark_shot_update(object, state);
+				break;
+			case 36:
+				child_handlers = dropped_food_update_2p(object, state);
+				break;
+			case 38:
+				child_handlers = fireman_goon_effect(object, state);
+				break;
+			case 40:
+				story_extra_actor_3(&object, &child_handlers);
+				break;
+			case 42:
+				story_extra_actor_2(&object, &child_handlers);
+				break;
+			case 44:
+				child_handlers = goon_bomb(object, state);
+				break;
+			case 46:
+				child_handlers = robot_part_update(object, state);
+				break;
+			case 48:
+				child_handlers = buzzing_chaser_update(object, state);
+				break;
+			case 50:
+				child_handlers = ninja_star_update(object, state);
+				break;
+			case 52:
+				child_handlers = carried_item_update(object, state);
+				break;
+			case 56:
+				child_handlers = boss_speech_balloon_run(object, child_handlers);
+				break;
+			case 58:
+				child_handlers = stage_8_boss_bomb_run(object, child_handlers);
+				break;
+			case 60:
+				child_handlers = teacup_goon_ride_arm_update(object, state);
+				break;
+			case 62:
+				child_handlers = boss_door_stage_8(object);
+				break;
+			case 64:
+				child_handlers = boss_ball_update(object, state);
+				break;
+			case 66:
+				child_handlers = burns_breakout_run_2p(object, state);
+				break;
+			case 74:
+				child_handlers = burns_shot_run_2p(object, state);
+				break;
+			case 76:
+				child_handlers = burns_bomb_run_2p(object);
+				break;
+			case 78:
+				child_handlers = dream_ball_fling_update(object, state);
+				break;
+			case 80:
+				child_handlers = lightning_bolt_update(object, state);
+				break;
+			case 82:
+				child_handlers = speech_balloon_update(object);
+				break;
+			case 84:
+				child_handlers = scripted_object_2p(object, child_handlers);
 				break;
 			case -4:
 				child_handlers = dreamland_boss_chain_head_update(object, state);

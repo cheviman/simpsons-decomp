@@ -96,7 +96,7 @@ uint32_t music_channel_song(uint16_t channel)
    legato note, the pitch envelope and the LFO ramp from their start, the record's sound and priority the
    music's and music_pitch_envelope_1 its handler), a drum (the kit's routine for the note as the
    handler), a rest, an octave, or a command E0-FF (music_commands). */
-uint16_t music_tick(uint16_t channel)
+uint16_t music_tick_4p(uint16_t channel)
 {
 	bool L_0042C5 = false;
 	uint32_t legato = 0, negative = 0, overflow = 0, next_step_due = 0;
@@ -164,12 +164,12 @@ uint16_t music_tick(uint16_t channel)
 		if (!L_0042C5)
 		{
 			z80_block(71);
-			command_entry = step * 2u + music_commands_ADDRESS;
+			command_entry = step * 2u + music_commands_ADDRESS_4p;
 		}
 		jump_target = L_0042C5 ? 0x4737u : MUSIC_COMMAND_HANDLER(command_entry)[0];
 		switch (jump_target)
 		{
-		case track_set_drum_kit_ADDRESS:
+		case track_set_drum_kit_ADDRESS_4p:
 			z80_block(17);
 			drum_kit = next_track_byte(channel);
 			z80_block(33);
@@ -181,31 +181,31 @@ uint16_t music_tick(uint16_t channel)
 			if (CHANNEL(channel)->chip_channel >= 8u)
 			{
 				z80_block(10);
-				kit_routines = instrument_routines_ADDRESS;
+				kit_routines = instrument_routines_ADDRESS_4p;
 			}
 			z80_block(140);
 			drum_routines = CHANNEL(channel)->drum_kit * 2u * 2u * 2u * 2u * 2u + kit_routines;
 			CHANNEL(channel)->drum_routines = drum_routines;
 			continue;
-		case track_set_tempo_ADDRESS:
+		case track_set_tempo_ADDRESS_4p:
 			z80_block(17);
 			tempo_2 = next_track_byte(channel);
 			z80_block(29);
 			CHANNEL(channel)->tempo = tempo_2;
 			continue;
-		case track_set_instrument_ADDRESS:
+		case track_set_instrument_ADDRESS_4p:
 			z80_block(17);
 			byte = next_track_byte(channel);
 			z80_block(61);
 			step = ((uint32_t)byte << 1) | (byte >> 7);
 			index_high = 0u;
-			patch_entry = music_fm_patches_ADDRESS;
+			patch_entry = music_fm_patches_ADDRESS_4p;
 			if (CHANNEL(channel)->chip_channel >= 8u)
 			{
 				z80_block(89);
 				transposition = TABLE16(music_pcm_transpositions, (uint16_t)(((uint32_t)index_high << 8) | step));
 				CHANNEL(channel)->transposition = transposition;
-				patch_entry = music_pcm_patches_ADDRESS;
+				patch_entry = music_pcm_patches_ADDRESS_4p;
 			}
 			z80_block(99);
 			patch_entry += ((uint32_t)index_high << 8) | step;
@@ -223,7 +223,7 @@ uint16_t music_tick(uint16_t channel)
 			noise_off(channel);
 			z80_block(10);
 			continue;
-		case track_set_volume_ADDRESS:
+		case track_set_volume_ADDRESS_4p:
 			z80_block(17);
 			music_volume = next_track_byte(channel);
 			z80_block(49);
@@ -235,13 +235,13 @@ uint16_t music_tick(uint16_t channel)
 			}
 			z80_block(10);
 			continue;
-		case track_set_gate_ADDRESS:
+		case track_set_gate_ADDRESS_4p:
 			z80_block(17);
 			gate = next_track_byte(channel);
 			z80_block(29);
 			CHANNEL(channel)->gate = gate;
 			continue;
-		case track_held_note_ADDRESS:
+		case track_held_note_ADDRESS_4p:
 			if (!L_0042C5)
 			{
 				z80_block(17);
@@ -334,11 +334,11 @@ uint16_t music_tick(uint16_t channel)
 			saved_flags = (negative << 7) | (legato << 6) | (overflow << 2) | (next_step_due << 0);
 			set_note_gate(channel);
 			z80_block(46);
-			pitch_entry = fm_pitches_by_note_ADDRESS;
+			pitch_entry = fm_pitches_by_note_ADDRESS_4p;
 			if (CHANNEL(channel)->chip_channel >= 8u)
 			{
 				z80_block(10);
-				pitch_entry = pcm_pitches_ADDRESS;
+				pitch_entry = pcm_pitches_ADDRESS_4p;
 			}
 			z80_block(217);
 			byte = step & 0xFu;
@@ -352,7 +352,7 @@ uint16_t music_tick(uint16_t channel)
 				z80_block(96);
 				CHANNEL(channel)->sound = CHANNEL(channel)->song;
 				CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
-				handler = music_pitch_envelope_1_ADDRESS;
+				handler = music_pitch_envelope_1_ADDRESS_4p;
 				set_channel_handler(handler, channel);
 				return channel;
 			}
@@ -374,16 +374,16 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(96);
 			CHANNEL(channel)->sound = CHANNEL(channel)->song;
 			CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
-			handler = music_pitch_envelope_1_ADDRESS;
+			handler = music_pitch_envelope_1_ADDRESS_4p;
 			set_channel_handler(handler, channel);
 			return channel;
-		case track_set_detune_ADDRESS:
+		case track_set_detune_ADDRESS_4p:
 			z80_block(17);
 			detune = next_track_byte(channel);
 			z80_block(29);
 			CHANNEL(channel)->detune = detune;
 			continue;
-		case track_set_pitch_envelope_ADDRESS:
+		case track_set_pitch_envelope_ADDRESS_4p:
 			z80_block(17);
 			envelope_period = next_track_byte(channel);
 			z80_block(36);
@@ -413,22 +413,22 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(29);
 			CHANNEL(channel)->envelope_step_4 = envelope_step_4;
 			continue;
-		case track_reset_e8_ADDRESS:
+		case track_reset_e8_ADDRESS_4p:
 			z80_block(10);
 			return sound_reset();
-		case track_reset_e9_ADDRESS:
+		case track_reset_e9_ADDRESS_4p:
 			z80_block(10);
 			return sound_reset();
-		case track_reset_ea_ADDRESS:
+		case track_reset_ea_ADDRESS_4p:
 			z80_block(10);
 			return sound_reset();
-		case track_reset_eb_ADDRESS:
+		case track_reset_eb_ADDRESS_4p:
 			z80_block(10);
 			return sound_reset();
-		case track_reset_ec_ADDRESS:
+		case track_reset_ec_ADDRESS_4p:
 			z80_block(10);
 			return sound_reset();
-		case track_set_lfo_ADDRESS:
+		case track_set_lfo_ADDRESS_4p:
 			z80_block(17);
 			byte = next_track_byte(channel);
 			z80_block(17);
@@ -447,13 +447,13 @@ uint16_t music_tick(uint16_t channel)
 			set_lfo_waveform(byte);
 			z80_block(10);
 			continue;
-		case track_set_lfo_ramp_ADDRESS:
+		case track_set_lfo_ramp_ADDRESS_4p:
 			z80_block(17);
 			lfo_ramp = next_track_byte(channel);
 			z80_block(29);
 			CHANNEL(channel)->lfo_ramp = lfo_ramp;
 			continue;
-		case track_set_pan_ADDRESS:
+		case track_set_pan_ADDRESS_4p:
 			z80_block(17);
 			music_pan = next_track_byte(channel);
 			z80_block(49);
@@ -465,7 +465,7 @@ uint16_t music_tick(uint16_t channel)
 			}
 			z80_block(10);
 			continue;
-		case track_jump_ADDRESS:
+		case track_jump_ADDRESS_4p:
 			z80_block(17);
 			byte = next_track_byte(channel);
 			z80_block(21);
@@ -474,7 +474,7 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(48);
 			CHANNEL(channel)->track = ((uint32_t)byte << 8) | step;
 			continue;
-		case track_jump_counted_ADDRESS:
+		case track_jump_counted_ADDRESS_4p:
 			z80_block(40);
 			CHANNEL(channel)->jump_count++;
 			jump_count = next_track_byte(channel);
@@ -498,14 +498,14 @@ uint16_t music_tick(uint16_t channel)
 			next_track_byte(channel);
 			z80_block(10);
 			continue;
-		case track_loop_start_ADDRESS:
+		case track_loop_start_ADDRESS_4p:
 			z80_block(17);
 			loop_count = next_track_byte(channel);
 			z80_block(105);
 			CHANNEL(channel)->loop_count = loop_count;
 			CHANNEL(channel)->loop_start = CHANNEL(channel)->track;
 			continue;
-		case track_loop_end_ADDRESS:
+		case track_loop_end_ADDRESS_4p:
 			z80_block(33);
 			loop_count_2 = CHANNEL(channel)->loop_count;
 			CHANNEL(channel)->loop_count = loop_count_2 - 1u;
@@ -514,14 +514,14 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(86);
 			CHANNEL(channel)->track = CHANNEL(channel)->loop_start;
 			continue;
-		case track_loop_2_start_ADDRESS:
+		case track_loop_2_start_ADDRESS_4p:
 			z80_block(17);
 			loop_2_count = next_track_byte(channel);
 			z80_block(105);
 			CHANNEL(channel)->loop_2_count = loop_2_count;
 			CHANNEL(channel)->loop_2_start = CHANNEL(channel)->track;
 			continue;
-		case track_loop_2_end_ADDRESS:
+		case track_loop_2_end_ADDRESS_4p:
 			z80_block(33);
 			loop_2_count_2 = CHANNEL(channel)->loop_2_count;
 			CHANNEL(channel)->loop_2_count = loop_2_count_2 - 1u;
@@ -530,7 +530,7 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(86);
 			CHANNEL(channel)->track = CHANNEL(channel)->loop_2_start;
 			continue;
-		case track_call_part_ADDRESS:
+		case track_call_part_ADDRESS_4p:
 			z80_block(17);
 			part_count = next_track_byte(channel);
 			z80_block(112);
@@ -544,7 +544,7 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(48);
 			CHANNEL(channel)->track = ((uint32_t)byte << 8) | step;
 			continue;
-		case track_part_return_ADDRESS:
+		case track_part_return_ADDRESS_4p:
 			z80_block(93);
 			part_return = CHANNEL(channel)->part_return;
 			CHANNEL(channel)->track = part_return;
@@ -560,13 +560,13 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(48);
 			CHANNEL(channel)->track = ((uint32_t)byte << 8) | step;
 			continue;
-		case track_reset_f8_ADDRESS:
+		case track_reset_f8_ADDRESS_4p:
 			z80_block(10);
 			return sound_reset();
-		case track_reset_fd_ADDRESS:
+		case track_reset_fd_ADDRESS_4p:
 			z80_block(10);
 			return sound_reset();
-		case track_set_priority_ADDRESS:
+		case track_set_priority_ADDRESS_4p:
 			z80_block(17);
 			byte = next_track_byte(channel);
 			z80_block(49);
@@ -576,7 +576,520 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(29);
 			CHANNEL(channel)->priority = byte;
 			continue;
-		case track_end_ADDRESS:
+		case track_end_ADDRESS_4p:
+			z80_block(51);
+			CHANNEL(channel)->song = 0u;
+			if (CHANNEL(channel)->sound >> 7 == 0u)
+			{
+				z80_cycles(6);
+				return channel;
+			}
+			z80_block(48);
+			CHANNEL(channel)->sound = 0u;
+			CHANNEL(channel)->priority = 0u;
+			return channel;
+		}
+	}
+	z80_block(63);
+	CHANNEL(channel)->gate_time = 1u;
+	if (CHANNEL(channel)->sound >> 7 == 0u)
+	{
+		z80_cycles(6);
+		return channel;
+	}
+	z80_block(10);
+	key_off(channel);
+	return channel;
+}
+
+/* The record's music, on one pass in 8 (by its chip_channel): the tempo added to time, and at its carry
+   the track's next steps up to one that takes time: a note (its length; unless a sound of a higher
+   priority has the record, the patch, volume and pan when the music did not have it, the gate, the pitch
+   of fm_pitches_by_note or pcm_pitches by the note, octave, transposition and detune, key on but for a
+   legato note, the pitch envelope and the LFO ramp from their start, the record's sound and priority the
+   music's and music_pitch_envelope_1 its handler), a drum (the kit's routine for the note as the
+   handler), a rest, an octave, or a command E0-FF (music_commands). */
+uint16_t music_tick_2p(uint16_t channel)
+{
+	bool L_00435F = false;
+	uint32_t legato = 0, negative = 0, overflow = 0, next_step_due = 0;
+	uint8_t byte = 0, detune = 0, drum_kit = 0, envelope_count = 0, envelope_count_2 = 0, envelope_count_3 = 0, envelope_count_4 = 0, envelope_period = 0, envelope_step = 0, envelope_step_2 = 0, envelope_step_3 = 0, envelope_step_4 = 0, gate = 0, index_high = 0, jump_count = 0, lfo_ramp = 0, loop_2_count = 0, loop_count = 0, music_pan = 0, music_volume = 0, part_count = 0, sensitivity = 0, step = 0, step_2 = 0, tempo_2 = 0;
+	uint16_t command_entry = 0, drum_routines = 0, element = 0, handler = 0, kit_routines = 0, part_return = 0, patch = 0, patch_entry = 0, pitch = 0, pitch_entry = 0, routine_entry = 0, tempo = 0, time = 0, track = 0, transposition = 0;
+	uint8_t saved_flags = 0, saved_step = 0;
+	uint8_t previous_gate_bits = 0, loop_count_2 = 0, loop_2_count_2 = 0, part_count_2 = 0;
+	uint32_t jump_target = 0;
+
+	z80_block(28);
+	if (CHANNEL(channel)->song == 0u)
+	{
+		z80_cycles(6);
+		return channel;
+	}
+	z80_block(59);
+	if ((CHANNEL(channel)->chip_channel & 7u) != (pass_count & 7u))
+	{
+		z80_cycles(6);
+		return channel;
+	}
+	z80_block(118);
+	time = CHANNEL(channel)->time;
+	tempo = CHANNEL(channel)->tempo;
+	next_step_due = (uint16_t)(time + tempo) < time;
+	time += tempo;
+	CHANNEL(channel)->time = time;
+	if (next_step_due == 0u)
+	{
+		z80_cycles(6);
+		return channel;
+	}
+	for (;;)
+	{
+		z80_block(17);
+		byte = next_track_byte(channel);
+		z80_block(21);
+		step = byte;
+		if (byte < 0xE0u)
+		{
+			z80_block(17);
+			if ((byte & 0xFu) == 0u)
+			{
+				z80_block(17);
+				step_2 = step;
+				next_step_due = add_note_length(step_2, channel);
+				z80_block(10);
+				if (next_step_due == 0u)
+					break;
+				continue;
+			}
+			z80_block(21);
+			if (step < 0x10u)
+			{
+				z80_block(69);
+				step = (((uint32_t)step << 1) << 1) << 1;
+				CHANNEL(channel)->octave = step + ((uint32_t)step << 1);
+				continue;
+			}
+			z80_block(17);
+			step_2 = step;
+			next_step_due = add_note_length(step_2, channel);
+			L_00435F = true;
+		}
+		if (!L_00435F)
+		{
+			z80_block(71);
+			command_entry = step * 2u + music_commands_ADDRESS_2p;
+		}
+		jump_target = L_00435F ? 0x47D1u : MUSIC_COMMAND_HANDLER(command_entry)[0];
+		switch (jump_target)
+		{
+		case track_set_drum_kit_ADDRESS_2p:
+			z80_block(17);
+			drum_kit = next_track_byte(channel);
+			z80_block(33);
+			CHANNEL(channel)->drum_kit = drum_kit;
+			if (drum_kit == 0u)
+				continue;
+			z80_block(46);
+			kit_routines = 0x49E6u;
+			if (CHANNEL(channel)->chip_channel >= 8u)
+			{
+				z80_block(10);
+				kit_routines = instrument_routines_ADDRESS_2p;
+			}
+			z80_block(140);
+			drum_routines = CHANNEL(channel)->drum_kit * 2u * 2u * 2u * 2u * 2u + kit_routines;
+			CHANNEL(channel)->drum_routines = drum_routines;
+			continue;
+		case track_set_tempo_ADDRESS_2p:
+			z80_block(17);
+			tempo_2 = next_track_byte(channel);
+			z80_block(29);
+			CHANNEL(channel)->tempo = tempo_2;
+			continue;
+		case track_set_instrument_ADDRESS_2p:
+			z80_block(17);
+			byte = next_track_byte(channel);
+			z80_block(61);
+			step = ((uint32_t)byte << 1) | (byte >> 7);
+			index_high = 0u;
+			patch_entry = music_fm_patches_ADDRESS_2p;
+			if (CHANNEL(channel)->chip_channel >= 8u)
+			{
+				z80_block(89);
+				transposition = TABLE16(music_pcm_transpositions, (uint16_t)(((uint32_t)index_high << 8) | step));
+				CHANNEL(channel)->transposition = transposition;
+				patch_entry = music_pcm_patches_ADDRESS_2p;
+			}
+			z80_block(99);
+			patch_entry += ((uint32_t)index_high << 8) | step;
+			element = PATCH_ADDRESS(patch_entry)[0];
+			CHANNEL(channel)->patch = element;
+			if (CHANNEL(channel)->sound >> 7 == 0u)
+				continue;
+			z80_block(21);
+			patch = element;
+			load_patch(patch, channel);
+			z80_block(36);
+			music_pan = CHANNEL(channel)->music_pan;
+			set_pan(channel, music_pan);
+			z80_block(17);
+			noise_off(channel);
+			z80_block(10);
+			continue;
+		case track_set_volume_ADDRESS_2p:
+			z80_block(17);
+			music_volume = next_track_byte(channel);
+			z80_block(49);
+			CHANNEL(channel)->music_volume = music_volume;
+			if (CHANNEL(channel)->sound >> 7 != 0u)
+			{
+				z80_cycles(7);
+				set_music_volume(channel, music_volume);
+			}
+			z80_block(10);
+			continue;
+		case track_set_gate_ADDRESS_2p:
+			z80_block(17);
+			gate = next_track_byte(channel);
+			z80_block(29);
+			CHANNEL(channel)->gate = gate;
+			continue;
+		case track_held_note_ADDRESS_2p:
+			if (!L_00435F)
+			{
+				z80_block(17);
+				byte = next_track_byte(channel);
+				z80_block(21);
+				step = byte;
+				step_2 = step;
+				next_step_due = add_note_length(step_2, channel);
+				z80_block(11);
+				saved_step = step;
+				for (;;)
+				{
+					z80_block(17);
+					byte = next_track_byte(channel);
+					z80_block(28);
+					step = byte;
+					if ((byte & ~0xFu) == 0xF0u)
+						break;
+					z80_block(17);
+					step_2 = step;
+					next_step_due = add_note_length(step_2, channel);
+					z80_block(28);
+					if ((step & 0xFu) == 0xFu)
+						break;
+					z80_block(49);
+					step_2 = (uint8_t)(((((uint32_t)step << 1) << 1) << 1) << 1);
+					next_step_due = add_note_length(step_2, channel);
+					z80_block(10);
+				}
+				z80_block(20);
+				step = saved_step;
+			}
+			z80_block(43);
+			if (CHANNEL(channel)->music_priority < CHANNEL(channel)->priority)
+			{
+				z80_cycles(6);
+				return channel;
+			}
+			z80_block(33);
+			if (CHANNEL(channel)->drum_kit != 0u)
+			{
+				z80_block(154);
+				CHANNEL(channel)->gate_time = 1u;
+				byte = step & 0xFu;
+				routine_entry = CHANNEL(channel)->drum_routines + (uint8_t)(((uint32_t)byte << 1) | (byte >> 7));
+				handler = z80_read16(routine_entry);
+				set_channel_handler(handler, channel);
+				z80_block(17);
+				key_off(channel);
+				z80_block(36);
+				music_volume = CHANNEL(channel)->music_volume;
+				set_music_volume(channel, music_volume);
+				z80_block(17);
+				noise_off(channel);
+				z80_block(21);
+				sensitivity = 0u;
+				set_channel_pm_sensitivity(channel, sensitivity);
+				z80_block(21);
+				sensitivity = 0u;
+				set_channel_am_sensitivity(channel, sensitivity);
+				z80_block(86);
+				CHANNEL(channel)->sound = CHANNEL(channel)->song;
+				CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
+				return channel;
+			}
+			z80_block(30);
+			if (CHANNEL(channel)->sound >> 7 == 0u)
+			{
+				z80_block(66);
+				saved_step = step;
+				patch = CHANNEL(channel)->patch;
+				load_patch(patch, channel);
+				z80_block(36);
+				music_volume = CHANNEL(channel)->music_volume;
+				set_music_volume(channel, music_volume);
+				z80_block(36);
+				music_pan = CHANNEL(channel)->music_pan;
+				set_pan(channel, music_pan);
+				z80_block(17);
+				noise_off(channel);
+				z80_block(10);
+				step = saved_step;
+			}
+			z80_block(66);
+			previous_gate_bits = (uint8_t)CHANNEL(channel)->gate_time | (uint8_t)(CHANNEL(channel)->gate_time >> 8u);
+			negative = previous_gate_bits >> 7;
+			legato = previous_gate_bits == 0u;
+			overflow = parity8(previous_gate_bits);
+			next_step_due = 0u;
+			saved_flags = (negative << 7) | (legato << 6) | (overflow << 2) | (next_step_due << 0);
+			set_note_gate(channel);
+			z80_block(46);
+			pitch_entry = fm_pitches_by_note_ADDRESS_2p;
+			if (CHANNEL(channel)->chip_channel >= 8u)
+			{
+				z80_block(10);
+				pitch_entry = pcm_pitches_ADDRESS_2p;
+			}
+			z80_block(217);
+			byte = step & 0xFu;
+			pitch_entry = pitch_entry + (uint8_t)((((uint32_t)byte << 1) | (byte >> 7)) + CHANNEL(channel)->octave) + CHANNEL(channel)->transposition;
+			pitch = CHANNEL(channel)->detune + PITCH(pitch_entry)[0];
+			CHANNEL(channel)->note_pitch = pitch;
+			set_pitch(pitch, channel);
+			z80_block(20);
+			if ((saved_flags >> 6) & 1u)
+			{
+				z80_block(96);
+				CHANNEL(channel)->sound = CHANNEL(channel)->song;
+				CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
+				handler = music_pitch_envelope_1_ADDRESS_2p;
+				set_channel_handler(handler, channel);
+				return channel;
+			}
+			z80_block(17);
+			key_off(channel);
+			z80_block(78);
+			CHANNEL(channel)->lfo_ramp_timer = CHANNEL(channel)->lfo_ramp;
+			CHANNEL(channel)->lfo_ramp_step = 0u;
+			sensitivity = 0u;
+			set_channel_pm_sensitivity(channel, sensitivity);
+			z80_block(21);
+			sensitivity = 0u;
+			set_channel_am_sensitivity(channel, sensitivity);
+			z80_block(17);
+			key_on(channel);
+			z80_block(76);
+			CHANNEL(channel)->envelope_timer = CHANNEL(channel)->envelope_period;
+			CHANNEL(channel)->envelope_count = CHANNEL(channel)->envelope_count_1;
+			z80_block(96);
+			CHANNEL(channel)->sound = CHANNEL(channel)->song;
+			CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
+			handler = music_pitch_envelope_1_ADDRESS_2p;
+			set_channel_handler(handler, channel);
+			return channel;
+		case track_set_detune_ADDRESS_2p:
+			z80_block(17);
+			detune = next_track_byte(channel);
+			z80_block(29);
+			CHANNEL(channel)->detune = detune;
+			continue;
+		case track_set_pitch_envelope_ADDRESS_2p:
+			z80_block(17);
+			envelope_period = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_period = envelope_period;
+			envelope_count = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_count_1 = envelope_count;
+			envelope_step = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_step_1 = envelope_step;
+			envelope_count_2 = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_count_2 = envelope_count_2;
+			envelope_step_2 = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_step_2 = envelope_step_2;
+			envelope_count_3 = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_count_3 = envelope_count_3;
+			envelope_step_3 = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_step_3 = envelope_step_3;
+			envelope_count_4 = next_track_byte(channel);
+			z80_block(36);
+			CHANNEL(channel)->envelope_count_4 = envelope_count_4;
+			envelope_step_4 = next_track_byte(channel);
+			z80_block(29);
+			CHANNEL(channel)->envelope_step_4 = envelope_step_4;
+			continue;
+		case track_reset_e8_ADDRESS_2p:
+			z80_block(10);
+			return sound_reset();
+		case track_reset_e9_ADDRESS_2p:
+			z80_block(10);
+			return sound_reset();
+		case track_reset_ea_ADDRESS_2p:
+			z80_block(10);
+			return sound_reset();
+		case track_reset_eb_ADDRESS_2p:
+			z80_block(10);
+			return sound_reset();
+		case track_reset_ec_ADDRESS_2p:
+			z80_block(10);
+			return sound_reset();
+		case track_set_lfo_ADDRESS_2p:
+			z80_block(17);
+			byte = next_track_byte(channel);
+			z80_block(17);
+			set_lfo_frequency(byte);
+			z80_block(17);
+			byte = next_track_byte(channel);
+			z80_block(17);
+			set_lfo_pm_depth(byte);
+			z80_block(17);
+			byte = next_track_byte(channel);
+			z80_block(17);
+			set_lfo_am_depth(byte);
+			z80_block(17);
+			byte = next_track_byte(channel);
+			z80_block(17);
+			set_lfo_waveform(byte);
+			z80_block(10);
+			continue;
+		case track_set_lfo_ramp_ADDRESS_2p:
+			z80_block(17);
+			lfo_ramp = next_track_byte(channel);
+			z80_block(29);
+			CHANNEL(channel)->lfo_ramp = lfo_ramp;
+			continue;
+		case track_set_pan_ADDRESS_2p:
+			z80_block(17);
+			music_pan = next_track_byte(channel);
+			z80_block(49);
+			CHANNEL(channel)->music_pan = music_pan;
+			if (CHANNEL(channel)->sound >> 7 != 0u)
+			{
+				z80_cycles(7);
+				set_pan(channel, music_pan);
+			}
+			z80_block(10);
+			continue;
+		case track_jump_ADDRESS_2p:
+			z80_block(17);
+			byte = next_track_byte(channel);
+			z80_block(21);
+			step = byte;
+			byte = next_track_byte(channel);
+			z80_block(48);
+			CHANNEL(channel)->track = ((uint32_t)byte << 8) | step;
+			continue;
+		case track_jump_counted_ADDRESS_2p:
+			z80_block(40);
+			CHANNEL(channel)->jump_count++;
+			jump_count = next_track_byte(channel);
+			z80_block(29);
+			if (jump_count == CHANNEL(channel)->jump_count)
+			{
+				z80_block(29);
+				CHANNEL(channel)->jump_count = 0u;
+				z80_block(17);
+				byte = next_track_byte(channel);
+				z80_block(21);
+				step = byte;
+				byte = next_track_byte(channel);
+				z80_block(48);
+				CHANNEL(channel)->track = ((uint32_t)byte << 8) | step;
+				continue;
+			}
+			z80_block(17);
+			next_track_byte(channel);
+			z80_block(17);
+			next_track_byte(channel);
+			z80_block(10);
+			continue;
+		case track_loop_start_ADDRESS_2p:
+			z80_block(17);
+			loop_count = next_track_byte(channel);
+			z80_block(105);
+			CHANNEL(channel)->loop_count = loop_count;
+			CHANNEL(channel)->loop_start = CHANNEL(channel)->track;
+			continue;
+		case track_loop_end_ADDRESS_2p:
+			z80_block(33);
+			loop_count_2 = CHANNEL(channel)->loop_count;
+			CHANNEL(channel)->loop_count = loop_count_2 - 1u;
+			if (loop_count_2 == 1u)
+				continue;
+			z80_block(86);
+			CHANNEL(channel)->track = CHANNEL(channel)->loop_start;
+			continue;
+		case track_loop_2_start_ADDRESS_2p:
+			z80_block(17);
+			loop_2_count = next_track_byte(channel);
+			z80_block(105);
+			CHANNEL(channel)->loop_2_count = loop_2_count;
+			CHANNEL(channel)->loop_2_start = CHANNEL(channel)->track;
+			continue;
+		case track_loop_2_end_ADDRESS_2p:
+			z80_block(33);
+			loop_2_count_2 = CHANNEL(channel)->loop_2_count;
+			CHANNEL(channel)->loop_2_count = loop_2_count_2 - 1u;
+			if (loop_2_count_2 == 1u)
+				continue;
+			z80_block(86);
+			CHANNEL(channel)->track = CHANNEL(channel)->loop_2_start;
+			continue;
+		case track_call_part_ADDRESS_2p:
+			z80_block(17);
+			part_count = next_track_byte(channel);
+			z80_block(112);
+			CHANNEL(channel)->part_count = part_count;
+			track = CHANNEL(channel)->track;
+			CHANNEL(channel)->part_return = track;
+			byte = next_track_byte(channel);
+			z80_block(21);
+			step = byte;
+			byte = next_track_byte(channel);
+			z80_block(48);
+			CHANNEL(channel)->track = ((uint32_t)byte << 8) | step;
+			continue;
+		case track_part_return_ADDRESS_2p:
+			z80_block(93);
+			part_return = CHANNEL(channel)->part_return;
+			CHANNEL(channel)->track = part_return;
+			byte = next_track_byte(channel);
+			z80_block(21);
+			step = byte;
+			byte = next_track_byte(channel);
+			z80_block(33);
+			part_count_2 = CHANNEL(channel)->part_count;
+			CHANNEL(channel)->part_count = part_count_2 - 1u;
+			if (part_count_2 == 1u)
+				continue;
+			z80_block(48);
+			CHANNEL(channel)->track = ((uint32_t)byte << 8) | step;
+			continue;
+		case track_reset_f8_ADDRESS_2p:
+			z80_block(10);
+			return sound_reset();
+		case track_reset_fd_ADDRESS_2p:
+			z80_block(10);
+			return sound_reset();
+		case track_set_priority_ADDRESS_2p:
+			z80_block(17);
+			byte = next_track_byte(channel);
+			z80_block(49);
+			CHANNEL(channel)->music_priority = byte;
+			if (CHANNEL(channel)->sound >> 7 == 0u)
+				continue;
+			z80_block(29);
+			CHANNEL(channel)->priority = byte;
+			continue;
+		case track_end_ADDRESS_2p:
 			z80_block(51);
 			CHANNEL(channel)->song = 0u;
 			if (CHANNEL(channel)->sound >> 7 == 0u)

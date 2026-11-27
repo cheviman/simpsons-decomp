@@ -1888,12 +1888,12 @@ uint16_t enemy_keep_distance_close_in(uint16_t object, uint16_t step_handlers)
 }
 
 /* Move 9: stands still while its target is down, stopped when off the screen. */
-void enemy_wait_while_target_down(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_wait_while_target_down_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t step_handlers = 0;
 	uint16_t enemy_x = 0;
 
-	step_handlers = enemy_wait_while_target_down_steps_ADDRESS;
+	step_handlers = enemy_wait_while_target_down_steps_ADDRESS_4p;
 	step = (uint8_t)((uint32_t)step << 1);
 	switch ((int8_t)step)
 	{
@@ -2080,14 +2080,93 @@ void enemy_wait_while_target_down(uint16_t object, uint8_t step, uint16_t *p_ste
 	*p_step_handlers = step_handlers;
 }
 
-/* Move 3: backs away from its target for 32 frames, then stands while its target is down, stopped when
-   off the screen. */
-void enemy_back_off(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+/* Move 9: stands still while its target is down, stopped when off the screen. */
+uint16_t enemy_wait_while_target_down_2p(uint16_t object, uint8_t step)
 {
 	uint16_t step_handlers = 0;
 	uint16_t enemy_x = 0;
 
-	step_handlers = enemy_back_off_steps_ADDRESS;
+	step_handlers = enemy_wait_while_target_down_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		enemy_wait_start(object);
+		break;
+	case 2:
+	case 8:
+		step_handlers = enemy_wait_for_target_to_stand(object);
+		break;
+	case 4:
+		enemy_back_off_start(object);
+		break;
+	case 6:
+		step_handlers = enemy_back_off_step(object, step_handlers);
+		break;
+	case 10:
+		enemy_step_toward_target_start(object);
+		break;
+	case 12:
+		enemy_step_toward_target_step(object);
+		break;
+	case 14:
+		step_handlers = enemy_circle_target_start(object, step_handlers);
+		break;
+	case 16:
+		step_handlers = enemy_circle_target_step(object, step_handlers);
+		break;
+	case 18:
+		step_handlers = enemy_wander_start(object, step_handlers);
+		break;
+	case 20:
+		step_handlers = enemy_wander_walk(object, step_handlers);
+		break;
+	case 22:
+		step_handlers = enemy_wander_rest(object, step_handlers);
+		break;
+	case 24:
+		enemy_rush_start(object);
+		break;
+	case 26:
+		enemy_rush_step(object);
+		break;
+	case 28:
+		enemy_rush_slow_down(object);
+		break;
+	case -14:
+	case 30:
+		enemy_line_up_start(object);
+		break;
+	case -12:
+	case 32:
+		enemy_line_up_in_depth(object);
+		break;
+	case 34:
+		enemy_pace_start(object);
+		break;
+	case 36:
+		enemy_pace_step(object);
+		break;
+	case 38:
+		enemy_pace_end(object);
+		break;
+	}
+	enemy_x = OBJECT(object)->x;
+	if (!X_BETWEEN(enemy_x, PAST_LEFT(0), PAST_RIGHT(0)))
+	{
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->y_speed = 0;
+	}
+	return step_handlers;
+}
+
+/* Move 3: backs away from its target for 32 frames, then stands while its target is down, stopped when
+   off the screen. */
+void enemy_back_off_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+{
+	uint16_t step_handlers = 0;
+	uint16_t enemy_x = 0;
+
+	step_handlers = enemy_back_off_steps_ADDRESS_4p;
 	step = (uint8_t)((uint32_t)step << 1);
 	switch ((int8_t)step)
 	{
@@ -2274,6 +2353,83 @@ void enemy_back_off(uint16_t object, uint8_t step, uint16_t *p_step_handlers, ui
 	*p_step_handlers = step_handlers;
 }
 
+/* Move 3: backs away from its target for 32 frames, then stands while its target is down, stopped when
+   off the screen. */
+uint16_t enemy_back_off_2p(uint16_t object, uint8_t step)
+{
+	uint16_t step_handlers = 0;
+	uint16_t enemy_x = 0;
+
+	step_handlers = enemy_back_off_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		enemy_back_off_start(object);
+		break;
+	case 2:
+		step_handlers = enemy_back_off_step(object, step_handlers);
+		break;
+	case -2:
+	case 4:
+		step_handlers = enemy_wait_for_target_to_stand(object);
+		break;
+	case 6:
+		enemy_step_toward_target_start(object);
+		break;
+	case 8:
+		enemy_step_toward_target_step(object);
+		break;
+	case 10:
+		step_handlers = enemy_circle_target_start(object, step_handlers);
+		break;
+	case 12:
+		step_handlers = enemy_circle_target_step(object, step_handlers);
+		break;
+	case 14:
+		step_handlers = enemy_wander_start(object, step_handlers);
+		break;
+	case 16:
+		step_handlers = enemy_wander_walk(object, step_handlers);
+		break;
+	case 18:
+		step_handlers = enemy_wander_rest(object, step_handlers);
+		break;
+	case 20:
+		enemy_rush_start(object);
+		break;
+	case 22:
+		enemy_rush_step(object);
+		break;
+	case 24:
+		enemy_rush_slow_down(object);
+		break;
+	case -18:
+	case 26:
+		enemy_line_up_start(object);
+		break;
+	case -16:
+	case 28:
+		enemy_line_up_in_depth(object);
+		break;
+	case 30:
+		enemy_pace_start(object);
+		break;
+	case 32:
+		enemy_pace_step(object);
+		break;
+	case 34:
+		enemy_pace_end(object);
+		break;
+	}
+	enemy_x = OBJECT(object)->x;
+	if (!X_BETWEEN(enemy_x, PAST_LEFT(0), PAST_RIGHT(0)))
+	{
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->y_speed = 0;
+	}
+	return step_handlers;
+}
+
 /* Walks away from its target at 1 pixel a frame for 32 frames, with the walk animation. */
 void enemy_back_off_start(uint16_t object)
 {
@@ -2381,12 +2537,12 @@ void enemy_stand_still(void)
 }
 
 /* Move 5: walks toward its target in x for 64 frames. */
-void enemy_step_toward_target(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_step_toward_target_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint8_t step_offset = 0;
 	uint16_t step_handlers = 0;
 
-	step_handlers = enemy_step_toward_target_steps_ADDRESS;
+	step_handlers = enemy_step_toward_target_steps_ADDRESS_4p;
 	step_offset = (uint32_t)step << 1;
 	switch ((int8_t)step_offset)
 	{
@@ -2575,6 +2731,65 @@ void enemy_step_toward_target(uint16_t object, uint8_t step, uint16_t *p_step_ha
 	*p_step_handlers = step_handlers;
 }
 
+/* Move 5: walks toward its target in x for 64 frames. */
+uint16_t enemy_step_toward_target_2p(uint16_t object, uint8_t step)
+{
+	uint16_t step_handlers = 0;
+
+	step_handlers = enemy_step_toward_target_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		enemy_step_toward_target_start(object);
+		return step_handlers;
+	case 2:
+		enemy_step_toward_target_step(object);
+		return step_handlers;
+	case 4:
+		return enemy_circle_target_start(object, step_handlers);
+	case 6:
+		return enemy_circle_target_step(object, step_handlers);
+	case 8:
+		return enemy_wander_start(object, step_handlers);
+	case 10:
+		return enemy_wander_walk(object, step_handlers);
+	case 12:
+		return enemy_wander_rest(object, step_handlers);
+	case 14:
+		enemy_rush_start(object);
+		return step_handlers;
+	case 16:
+		enemy_rush_step(object);
+		return step_handlers;
+	case 18:
+		enemy_rush_slow_down(object);
+		return step_handlers;
+	case -24:
+	case 20:
+		enemy_line_up_start(object);
+		return step_handlers;
+	case -22:
+	case 22:
+		enemy_line_up_in_depth(object);
+		return step_handlers;
+	case 24:
+		enemy_pace_start(object);
+		return step_handlers;
+	case 26:
+		enemy_pace_step(object);
+		return step_handlers;
+	case 28:
+		enemy_pace_end(object);
+		return step_handlers;
+	case -8:
+	case -2:
+		return enemy_wait_for_target_to_stand(object);
+	case -4:
+		return enemy_back_off_step(object, step_handlers);
+	}
+	unreachable();
+}
+
 /* Walks toward its target in x at 3/4 of a pixel a frame for 64 frames, with the walk animation. */
 void enemy_step_toward_target_start(uint16_t object)
 {
@@ -2615,13 +2830,13 @@ void enemy_step_toward_target_step(uint16_t object)
 
 /* Move 6: walks round its target at an angle to it, to a random side, turning the other way when
    stopped. */
-void enemy_circle_target(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_circle_target_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint8_t step_offset = 0, step_offset_2 = 0;
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	step_handlers = enemy_circle_target_steps_ADDRESS;
+	step_handlers = enemy_circle_target_steps_ADDRESS_4p;
 	step_offset = (uint32_t)step << 1;
 	step_offset_2 = step_offset;
 	switch ((int8_t)step_offset)
@@ -2806,6 +3021,80 @@ void enemy_circle_target(uint16_t object, uint8_t step, uint16_t *p_step_handler
 	*p_step_handlers = step_handlers;
 }
 
+/* Move 6: walks round its target at an angle to it, to a random side, turning the other way when
+   stopped. */
+uint16_t enemy_circle_target_2p(uint16_t object, uint8_t step)
+{
+	uint16_t step_handlers = 0;
+	uint8_t action_step = 0;
+
+	step_handlers = enemy_circle_target_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		step_handlers = enemy_circle_target_start(object, step_handlers);
+		break;
+	case 2:
+		step_handlers = enemy_circle_target_step(object, step_handlers);
+		break;
+	case 4:
+		step_handlers = enemy_wander_start(object, step_handlers);
+		break;
+	case 6:
+		step_handlers = enemy_wander_walk(object, step_handlers);
+		break;
+	case 8:
+		step_handlers = enemy_wander_rest(object, step_handlers);
+		break;
+	case 10:
+		enemy_rush_start(object);
+		break;
+	case 12:
+		enemy_rush_step(object);
+		break;
+	case 14:
+		enemy_rush_slow_down(object);
+		break;
+	case -28:
+	case 16:
+		enemy_line_up_start(object);
+		break;
+	case -26:
+	case 18:
+		enemy_line_up_in_depth(object);
+		break;
+	case 20:
+		enemy_pace_start(object);
+		break;
+	case 22:
+		enemy_pace_step(object);
+		break;
+	case 24:
+		enemy_pace_end(object);
+		break;
+	case -12:
+	case -6:
+		step_handlers = enemy_wait_for_target_to_stand(object);
+		break;
+	case -8:
+		step_handlers = enemy_back_off_step(object, step_handlers);
+		break;
+	case -4:
+		enemy_step_toward_target_start(object);
+		break;
+	case -2:
+		enemy_step_toward_target_step(object);
+		break;
+	}
+	action_step = OBJECT(object)->action_step;
+	if (action_step != 0u)
+	{
+		enemy_face_noting_direction(object);
+		return step_handlers;
+	}
+	return step_handlers;
+}
+
 /* A long timer, a random side, the walk animation, and the walk at an angle to its target. */
 uint16_t enemy_circle_target_start(uint16_t object, uint16_t step_handlers)
 {
@@ -2870,12 +3159,12 @@ uint16_t enemy_circle_target_step(uint16_t object, uint16_t step_handlers)
 }
 
 /* Move 11: walks in short turning stretches, a random way round, resting a while after each run of them. */
-void enemy_wander(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_wander_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint8_t step_offset = 0;
 	uint16_t step_handlers = 0;
 
-	step_handlers = enemy_wander_steps_ADDRESS;
+	step_handlers = enemy_wander_steps_ADDRESS_4p;
 	step_offset = (uint32_t)step << 1;
 	switch ((int8_t)step_offset)
 	{
@@ -3064,6 +3353,65 @@ void enemy_wander(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint
 	*p_step_handlers = step_handlers;
 }
 
+/* Move 11: walks in short turning stretches, a random way round, resting a while after each run of them. */
+uint16_t enemy_wander_2p(uint16_t object, uint8_t step)
+{
+	uint16_t step_handlers = 0;
+
+	step_handlers = enemy_wander_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		return enemy_wander_start(object, step_handlers);
+	case 2:
+		return enemy_wander_walk(object, step_handlers);
+	case 4:
+		return enemy_wander_rest(object, step_handlers);
+	case 6:
+		enemy_rush_start(object);
+		return step_handlers;
+	case 8:
+		enemy_rush_step(object);
+		return step_handlers;
+	case 10:
+		enemy_rush_slow_down(object);
+		return step_handlers;
+	case -32:
+	case 12:
+		enemy_line_up_start(object);
+		return step_handlers;
+	case -30:
+	case 14:
+		enemy_line_up_in_depth(object);
+		return step_handlers;
+	case 16:
+		enemy_pace_start(object);
+		return step_handlers;
+	case 18:
+		enemy_pace_step(object);
+		return step_handlers;
+	case 20:
+		enemy_pace_end(object);
+		return step_handlers;
+	case -16:
+	case -10:
+		return enemy_wait_for_target_to_stand(object);
+	case -12:
+		return enemy_back_off_step(object, step_handlers);
+	case -8:
+		enemy_step_toward_target_start(object);
+		return step_handlers;
+	case -6:
+		enemy_step_toward_target_step(object);
+		return step_handlers;
+	case -4:
+		return enemy_circle_target_start(object, step_handlers);
+	case -2:
+		return enemy_circle_target_step(object, step_handlers);
+	}
+	unreachable();
+}
+
 /* Starts from the direction to its target, a random way round, 7 frames a stretch. */
 uint16_t enemy_wander_start(uint16_t object, uint16_t step_handlers)
 {
@@ -3143,12 +3491,12 @@ uint16_t enemy_wander_rest(uint16_t object, uint16_t step_handlers)
 }
 
 /* Move 7: runs at its target in x and slows down to a stop near it. */
-void enemy_rush_at_target(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_rush_at_target_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint8_t step_offset = 0;
 	uint16_t step_handlers = 0;
 
-	step_handlers = enemy_rush_at_target_steps_ADDRESS;
+	step_handlers = enemy_rush_at_target_steps_ADDRESS_4p;
 	step_offset = (uint32_t)step << 1;
 	switch ((int8_t)step_offset)
 	{
@@ -3337,6 +3685,65 @@ void enemy_rush_at_target(uint16_t object, uint8_t step, uint16_t *p_step_handle
 	*p_step_handlers = step_handlers;
 }
 
+/* Move 7: runs at its target in x and slows down to a stop near it. */
+uint16_t enemy_rush_at_target_2p(uint16_t object, uint8_t step)
+{
+	uint16_t step_handlers = 0;
+
+	step_handlers = enemy_rush_at_target_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		enemy_rush_start(object);
+		return step_handlers;
+	case 2:
+		enemy_rush_step(object);
+		return step_handlers;
+	case 4:
+		enemy_rush_slow_down(object);
+		return step_handlers;
+	case -38:
+	case 6:
+		enemy_line_up_start(object);
+		return step_handlers;
+	case -36:
+	case 8:
+		enemy_line_up_in_depth(object);
+		return step_handlers;
+	case 10:
+		enemy_pace_start(object);
+		return step_handlers;
+	case 12:
+		enemy_pace_step(object);
+		return step_handlers;
+	case 14:
+		enemy_pace_end(object);
+		return step_handlers;
+	case -22:
+	case -16:
+		return enemy_wait_for_target_to_stand(object);
+	case -18:
+		return enemy_back_off_step(object, step_handlers);
+	case -14:
+		enemy_step_toward_target_start(object);
+		return step_handlers;
+	case -12:
+		enemy_step_toward_target_step(object);
+		return step_handlers;
+	case -10:
+		return enemy_circle_target_start(object, step_handlers);
+	case -8:
+		return enemy_circle_target_step(object, step_handlers);
+	case -6:
+		return enemy_wander_start(object, step_handlers);
+	case -4:
+		return enemy_wander_walk(object, step_handlers);
+	case -2:
+		return enemy_wander_rest(object, step_handlers);
+	}
+	unreachable();
+}
+
 /* The run animation, 2 pixels a frame toward its target in x, and the slowing down kept for later,
    facing it. */
 void enemy_rush_start(uint16_t object)
@@ -3403,12 +3810,12 @@ void enemy_rush_slow_down(uint16_t object)
 }
 
 /* Move 8: walks level with its target in depth, then paces back and forth 4 times in front of it. */
-void enemy_line_up_and_pace(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_line_up_and_pace_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint8_t step_offset = 0;
 	uint16_t step_handlers = 0;
 
-	step_handlers = enemy_line_up_and_pace_steps_ADDRESS;
+	step_handlers = enemy_line_up_and_pace_steps_ADDRESS_4p;
 	step_offset = (uint32_t)step << 1;
 	switch ((int8_t)step_offset)
 	{
@@ -3595,6 +4002,65 @@ void enemy_line_up_and_pace(uint16_t object, uint8_t step, uint16_t *p_step_hand
 		break;
 	}
 	*p_step_handlers = step_handlers;
+}
+
+/* Move 8: walks level with its target in depth, then paces back and forth 4 times in front of it. */
+uint16_t enemy_line_up_and_pace_2p(uint16_t object, uint8_t step)
+{
+	uint16_t step_handlers = 0;
+
+	step_handlers = enemy_line_up_and_pace_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case -44:
+	case 0:
+		enemy_line_up_start(object);
+		return step_handlers;
+	case -42:
+	case 2:
+		enemy_line_up_in_depth(object);
+		return step_handlers;
+	case 4:
+		enemy_pace_start(object);
+		return step_handlers;
+	case 6:
+		enemy_pace_step(object);
+		return step_handlers;
+	case 8:
+		enemy_pace_end(object);
+		return step_handlers;
+	case -28:
+	case -22:
+		return enemy_wait_for_target_to_stand(object);
+	case -24:
+		return enemy_back_off_step(object, step_handlers);
+	case -20:
+		enemy_step_toward_target_start(object);
+		return step_handlers;
+	case -18:
+		enemy_step_toward_target_step(object);
+		return step_handlers;
+	case -16:
+		return enemy_circle_target_start(object, step_handlers);
+	case -14:
+		return enemy_circle_target_step(object, step_handlers);
+	case -12:
+		return enemy_wander_start(object, step_handlers);
+	case -10:
+		return enemy_wander_walk(object, step_handlers);
+	case -8:
+		return enemy_wander_rest(object, step_handlers);
+	case -6:
+		enemy_rush_start(object);
+		return step_handlers;
+	case -4:
+		enemy_rush_step(object);
+		return step_handlers;
+	case -2:
+		enemy_rush_slow_down(object);
+		return step_handlers;
+	}
+	unreachable();
 }
 
 /* Walks toward its target in x at 1 pixel a frame, 32 frames a way, 4 ways. */

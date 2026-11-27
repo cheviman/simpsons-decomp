@@ -559,7 +559,7 @@ void barney_bystander_pose(uint16_t object)
 }
 
 /* The carrier when hit or when it has set its goon down (steps FE, FF), by field 28: it runs off. */
-void woman_in_green_carrier_hurt(uint16_t object)
+void woman_in_green_carrier_hurt_4p(uint16_t object)
 {
 	uint8_t action = 0;
 
@@ -573,6 +573,51 @@ void woman_in_green_carrier_hurt(uint16_t object)
 			return;
 		case 2:
 			break;
+		case -16:
+		case -14:
+			continue;
+		case -12:
+			woman_in_green_carrier_setup(object);
+			return;
+		case -10:
+			woman_in_green_carrier_pick_up(object);
+			return;
+		case -8:
+			woman_in_green_carrier_carry(object);
+			return;
+		case -6:
+			woman_in_green_carrier_set_down(object);
+			return;
+		case -4:
+			woman_in_green_carrier_straighten(object);
+			return;
+		case -2:
+			woman_in_green_carrier_done(object);
+			return;
+		}
+		break;
+	}
+	woman_in_green_carrier_running();
+}
+
+/* The carrier when hit or when it has set its goon down (steps FE, FF), by field 28: it runs off. */
+void woman_in_green_carrier_hurt_2p(uint16_t object)
+{
+	uint8_t action = 0;
+
+	for (;;)
+	{
+		action = OBJECT(object)->action;
+		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
+		{
+		case 0:
+			woman_in_green_carrier_run_off(object);
+			return;
+		case 2:
+			break;
+		case -18:
+			next_random();
+			return;
 		case -16:
 		case -14:
 			continue;

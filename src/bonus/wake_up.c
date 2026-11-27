@@ -265,12 +265,21 @@ void bonus_2_end(void)
 }
 
 /* Bonus 2: shows the players' portraits along the bottom. */
-void bonus_2_show_portraits(void)
+void bonus_2_show_portraits_4p(void)
 {
 	bonus_draw_x = 0x78u;
 	bonus_draw_y = 0xA8u;
 	portrait_animation = 0x90u;
-	bonus_show_player_portraits();
+	bonus_show_player_portraits_4p();
+}
+
+/* Bonus 2: shows the players' portraits along the bottom. */
+void bonus_2_show_portraits_2p(void)
+{
+	bonus_draw_x = 0x78u;
+	bonus_draw_y = 0xA8u;
+	portrait_animation = 0x90u;
+	bonus_put_player_portraits();
 }
 
 /* Bonus 2: runs each player's reactions with its presses (carry: one has filled its level). */
@@ -731,7 +740,7 @@ void bonus_2_not_full(uint16_t *p_d, uint32_t *p_level_full)
 }
 
 /* Bonus 2: the x of the current player's portrait (the middle while it shows how it goes). */
-uint16_t bonus_2_portrait_x(void)
+uint16_t bonus_2_portrait_x_4p(void)
 {
 	uint16_t portrait_x = 0;
 	uint8_t player_x_high = 0, player_x_low = 0;
@@ -751,8 +760,29 @@ uint16_t bonus_2_portrait_x(void)
 	return portrait_x;
 }
 
+/* Bonus 2: the x of the current player's portrait (the middle while it shows how it goes). */
+uint16_t bonus_2_portrait_x_2p(void)
+{
+	uint8_t a = 0, b = 0;
+	uint16_t d = 0, portrait_x = 0, x = 0;
+	uint8_t bonus_state = 0;
+
+	bonus_state = io_read8(bonus_2_state);
+	if (bonus_state == 2u)
+	{
+		portrait_x = 0xA8u;
+		return portrait_x;
+	}
+	d = (uint32_t)bonus_2_player_number << 8;
+	d = bonus_character_seat_offset(d);
+	a = (uint8_t)(d >> 8);
+	b = (uint8_t)d;
+	x = 0x78u + (((uint32_t)a << 8) | b);
+	return x;
+}
+
 /* Bonus 2: places a player's level meter beside its portrait. */
-uint16_t bonus_2_place_meter(uint16_t player)
+uint16_t bonus_2_place_meter_4p(uint16_t player)
 {
 	uint16_t meter_x = 0;
 	uint8_t kind = 0;
@@ -767,6 +797,25 @@ uint16_t bonus_2_place_meter(uint16_t player)
 	OBJECT(player + 0x60u)->y = player_y_place - 2u;
 	z = OBJECT(player)->z;
 	OBJECT(player + 0x60u)->z = z + (int8_t)dx;
+	return meter_x;
+}
+
+/* Bonus 2: places a player's level meter beside its portrait. */
+uint16_t bonus_2_place_meter_2p(uint16_t player)
+{
+	uint16_t meter_x = 0;
+	uint8_t kind = 0;
+	uint16_t t1 = 0, player_x_place = 0, player_y_place = 0, z = 0;
+
+	kind = OBJECT(player)->kind;
+	t1 = TABLE16(bonus_2_level_object_x_moves, 0xCu + (int8_t)((uint8_t)((uint32_t)kind << 1)));
+	player_x_place = OBJECT(player)->x;
+	meter_x = player_x_place + (int8_t)(t1 >> 8) + bonus_2_meter_offset;
+	OBJECT(player + 0x60u)->x = meter_x;
+	player_y_place = OBJECT(player)->y;
+	OBJECT(player + 0x60u)->y = player_y_place - 2u;
+	z = OBJECT(player)->z;
+	OBJECT(player + 0x60u)->z = z + (int8_t)t1;
 	return meter_x;
 }
 
@@ -796,4 +845,12 @@ void unused_bonus_rts(void)
 void unreached_bonus_clear_sign(void)
 {
 	OBJECT(OBJECT_ADDRESS(31))->flags = 0u;
+}
+
+/* Numbers the characters in play (bonus_number_characters), then sets bonus 2 up (bonus_2_set_up): an
+   entry of bonus 2's steps (021D00) */
+void bonus_2_number_characters_and_set_up(void)
+{
+	bonus_number_characters();
+	bonus_2_set_up();
 }

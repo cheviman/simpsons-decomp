@@ -532,12 +532,12 @@ void fm_effect_0d_delay(uint16_t channel)
 
 /* Loads fm_effect_0c_patch and keys on pitch 1300: six notes of 24 passes, 8 semitones down and 2 up in
    turn (fm_effect_0c_retrigger), the last one held. */
-void fm_effect_0c(uint16_t channel)
+void fm_effect_0c_4p(uint16_t channel)
 {
 	uint16_t handler = 0, patch = 0, pitch = 0;
 
 	z80_block(27);
-	patch = fm_effect_0c_patch_ADDRESS;
+	patch = fm_effect_0c_patch_ADDRESS_4p;
 	load_patch(patch, channel);
 	z80_block(65);
 	pitch = 0x1300u;
@@ -548,7 +548,29 @@ void fm_effect_0c(uint16_t channel)
 	z80_block(58);
 	CHANNEL(channel)->count = 3u;
 	CHANNEL(channel)->timer = 0x18u;
-	handler = fm_effect_0c_retrigger_ADDRESS;
+	handler = fm_effect_0c_retrigger_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Loads fm_effect_0c_patch and keys on pitch 1300: six notes of 24 passes, 8 semitones down and 2 up in
+   turn (fm_effect_0c_retrigger), the last one held. */
+void fm_effect_0c_2p(uint16_t channel)
+{
+	uint16_t handler = 0, patch = 0, pitch = 0;
+
+	z80_block(27);
+	patch = fm_effect_0c_patch_ADDRESS_2p;
+	load_patch(patch, channel);
+	z80_block(65);
+	pitch = 0x1300u;
+	CHANNEL(channel)->pitch = fm_effect_07_patch_ADDRESS_2p + 0x5u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(58);
+	CHANNEL(channel)->count = 3u;
+	CHANNEL(channel)->timer = 0x18u;
+	handler = fm_effect_0c_retrigger_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -644,23 +666,45 @@ void fm_effect_0c_move_pitch(uint16_t step, uint16_t channel)
 
 /* Loads fm_effect_0e_patch and keys on pitch 1400: a dive of 4 octaves, a climb, then 8 rising sweeps of
    2 octaves (fm_effect_0e_pitch). */
-void fm_effect_0e(uint16_t channel)
+void fm_effect_0e_4p(uint16_t channel)
 {
 	uint16_t handler = 0, patch = 0, pitch = 0;
 
 	z80_block(27);
-	patch = fm_effect_0e_patch_ADDRESS;
+	patch = fm_effect_0e_patch_ADDRESS_4p;
 	load_patch(patch, channel);
 	z80_block(65);
 	pitch = 0x1400u;
-	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS + 0x14u;
+	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS_4p + 0x14u;
 	set_pitch(pitch, channel);
 	z80_block(17);
 	key_on(channel);
 	z80_block(58);
 	CHANNEL(channel)->count = 8u;
 	CHANNEL(channel)->timer = 0x30u;
-	handler = fm_effect_0e_pitch_ADDRESS;
+	handler = fm_effect_0e_pitch_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Loads fm_effect_0e_patch and keys on pitch 1400: a dive of 4 octaves, a climb, then 8 rising sweeps of
+   2 octaves (fm_effect_0e_pitch). */
+void fm_effect_0e_2p(uint16_t channel)
+{
+	uint16_t handler = 0, patch = 0, pitch = 0;
+
+	z80_block(27);
+	patch = fm_effect_0e_patch_ADDRESS_2p;
+	load_patch(patch, channel);
+	z80_block(65);
+	pitch = 0x1400u;
+	CHANNEL(channel)->pitch = 0x1400u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(58);
+	CHANNEL(channel)->count = 8u;
+	CHANNEL(channel)->timer = 0x30u;
+	handler = fm_effect_0e_pitch_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -1498,7 +1542,7 @@ void fm_effect_19(uint16_t channel)
 }
 
 /* Sets pitch 1300 and keys on, for 64 passes of fm_effect_19_slide. */
-void fm_effect_19_retrigger(uint16_t channel)
+void fm_effect_19_retrigger_4p(uint16_t channel)
 {
 	uint16_t handler = 0, pitch = 0;
 
@@ -1510,7 +1554,24 @@ void fm_effect_19_retrigger(uint16_t channel)
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->timer = 0x40u;
-	handler = fm_effect_19_slide_ADDRESS;
+	handler = fm_effect_19_slide_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Sets pitch 1300 and keys on, for 64 passes of fm_effect_19_slide. */
+void fm_effect_19_retrigger_2p(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0x1300u;
+	CHANNEL(channel)->pitch = fm_effect_07_patch_ADDRESS_2p + 0x5u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(39);
+	CHANNEL(channel)->timer = 0x40u;
+	handler = fm_effect_19_slide_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -1571,19 +1632,36 @@ void fm_effect_1a(uint16_t channel)
 }
 
 /* Sets pitch 1400 and keys on, for 256 passes of fm_effect_1a_slide. */
-void fm_effect_1a_retrigger(uint16_t channel)
+void fm_effect_1a_retrigger_4p(uint16_t channel)
 {
 	uint16_t handler = 0, pitch = 0;
 
 	z80_block(65);
 	pitch = 0x1400u;
-	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS + 0x14u;
+	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS_4p + 0x14u;
 	set_pitch(pitch, channel);
 	z80_block(17);
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->timer = 0u;
-	handler = fm_effect_1a_slide_ADDRESS;
+	handler = fm_effect_1a_slide_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Sets pitch 1400 and keys on, for 256 passes of fm_effect_1a_slide. */
+void fm_effect_1a_retrigger_2p(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0x1400u;
+	CHANNEL(channel)->pitch = 0x1400u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(39);
+	CHANNEL(channel)->timer = 0u;
+	handler = fm_effect_1a_slide_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -1626,22 +1704,42 @@ void fm_effect_1a_slide(uint16_t channel)
 }
 
 /* Loads fm_effect_1b_patch and keys on pitch 1400, for 64 passes of fm_effect_1b_pitch. */
-void fm_effect_1b(uint16_t channel)
+void fm_effect_1b_4p(uint16_t channel)
 {
 	uint16_t handler = 0, patch = 0, pitch = 0;
 
 	z80_block(27);
-	patch = fm_effect_1b_patch_ADDRESS;
+	patch = fm_effect_1b_patch_ADDRESS_4p;
 	load_patch(patch, channel);
 	z80_block(65);
 	pitch = 0x1400u;
-	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS + 0x14u;
+	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS_4p + 0x14u;
 	set_pitch(pitch, channel);
 	z80_block(17);
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->timer = 0x40u;
-	handler = fm_effect_1b_pitch_ADDRESS;
+	handler = fm_effect_1b_pitch_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Loads fm_effect_1b_patch and keys on pitch 1400, for 64 passes of fm_effect_1b_pitch. */
+void fm_effect_1b_2p(uint16_t channel)
+{
+	uint16_t handler = 0, patch = 0, pitch = 0;
+
+	z80_block(27);
+	patch = fm_effect_1b_patch_ADDRESS_2p;
+	load_patch(patch, channel);
+	z80_block(65);
+	pitch = 0x1400u;
+	CHANNEL(channel)->pitch = 0x1400u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(39);
+	CHANNEL(channel)->timer = 0x40u;
+	handler = fm_effect_1b_pitch_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -2263,19 +2361,36 @@ void fm_effect_23(uint16_t channel)
 }
 
 /* Sets pitch 1400 and keys on, for 128 passes of fm_effect_23_slide. */
-void fm_effect_23_retrigger(uint16_t channel)
+void fm_effect_23_retrigger_4p(uint16_t channel)
 {
 	uint16_t handler = 0, pitch = 0;
 
 	z80_block(65);
 	pitch = 0x1400u;
-	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS + 0x14u;
+	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS_4p + 0x14u;
 	set_pitch(pitch, channel);
 	z80_block(17);
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->timer = 0x80u;
-	handler = fm_effect_23_slide_ADDRESS;
+	handler = fm_effect_23_slide_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Sets pitch 1400 and keys on, for 128 passes of fm_effect_23_slide. */
+void fm_effect_23_retrigger_2p(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0x1400u;
+	CHANNEL(channel)->pitch = 0x1400u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(39);
+	CHANNEL(channel)->timer = 0x80u;
+	handler = fm_effect_23_slide_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -2491,16 +2606,35 @@ void fm_effect_25_hold(uint16_t channel)
 }
 
 /* Loads fm_effect_26_patch and keys on pitch 1200: 3 rounds of two rises (fm_effect_26_transpose). */
-void fm_effect_26(uint16_t channel)
+void fm_effect_26_4p(uint16_t channel)
 {
 	uint16_t patch = 0, pitch = 0;
 
 	z80_block(27);
-	patch = fm_effect_26_patch_ADDRESS;
+	patch = fm_effect_26_patch_ADDRESS_4p;
 	load_patch(patch, channel);
 	z80_block(65);
 	pitch = 0x1200u;
 	CHANNEL(channel)->pitch = 0x1200u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(19);
+	CHANNEL(channel)->count = 3u;
+	fm_effect_26_transpose(channel);
+}
+
+/* Loads fm_effect_26_patch and keys on pitch 1200: 3 rounds of two rises (fm_effect_26_transpose). */
+void fm_effect_26_2p(uint16_t channel)
+{
+	uint16_t patch = 0, pitch = 0;
+
+	z80_block(27);
+	patch = fm_effect_26_patch_ADDRESS_2p;
+	load_patch(patch, channel);
+	z80_block(65);
+	pitch = 0x1200u;
+	CHANNEL(channel)->pitch = fm_effect_03_patch_ADDRESS_2p + 0xDu;
 	set_pitch(pitch, channel);
 	z80_block(17);
 	key_on(channel);
@@ -2728,22 +2862,42 @@ void fm_effect_28_slide(uint16_t channel)
 }
 
 /* Loads fm_effect_29_patch and keys on pitch 1400: a fall, then 3 rises (fm_effect_29_pitch). */
-void fm_effect_29(uint16_t channel)
+void fm_effect_29_4p(uint16_t channel)
 {
 	uint16_t handler = 0, patch = 0, pitch = 0;
 
 	z80_block(27);
-	patch = fm_effect_29_patch_ADDRESS;
+	patch = fm_effect_29_patch_ADDRESS_4p;
 	load_patch(patch, channel);
 	z80_block(65);
 	pitch = 0x1400u;
-	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS + 0x14u;
+	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS_4p + 0x14u;
 	set_pitch(pitch, channel);
 	z80_block(17);
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->timer = 0x30u;
-	handler = fm_effect_29_pitch_ADDRESS;
+	handler = fm_effect_29_pitch_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Loads fm_effect_29_patch and keys on pitch 1400: a fall, then 3 rises (fm_effect_29_pitch). */
+void fm_effect_29_2p(uint16_t channel)
+{
+	uint16_t handler = 0, patch = 0, pitch = 0;
+
+	z80_block(27);
+	patch = fm_effect_29_patch_ADDRESS_2p;
+	load_patch(patch, channel);
+	z80_block(65);
+	pitch = 0x1400u;
+	CHANNEL(channel)->pitch = 0x1400u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(39);
+	CHANNEL(channel)->timer = 0x30u;
+	handler = fm_effect_29_pitch_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -3430,19 +3584,36 @@ void fm_effect_2f(uint16_t channel)
 }
 
 /* Sets pitch 1400 and keys on, for 64 passes of fm_effect_2f_slide. */
-void fm_effect_2f_retrigger(uint16_t channel)
+void fm_effect_2f_retrigger_4p(uint16_t channel)
 {
 	uint16_t handler = 0, pitch = 0;
 
 	z80_block(65);
 	pitch = 0x1400u;
-	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS + 0x14u;
+	CHANNEL(channel)->pitch = fm_effect_0e_patch_ADDRESS_4p + 0x14u;
 	set_pitch(pitch, channel);
 	z80_block(17);
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->timer = 0x40u;
-	handler = fm_effect_2f_slide_ADDRESS;
+	handler = fm_effect_2f_slide_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Sets pitch 1400 and keys on, for 64 passes of fm_effect_2f_slide. */
+void fm_effect_2f_retrigger_2p(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0x1400u;
+	CHANNEL(channel)->pitch = 0x1400u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(39);
+	CHANNEL(channel)->timer = 0x40u;
+	handler = fm_effect_2f_slide_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -3557,7 +3728,7 @@ void fm_effect_30(uint16_t channel)
 }
 
 /* Starts a round: pitch 1200 keyed on, 8 notes of 48 passes (fm_effect_30_retrigger_2). */
-void fm_effect_30_retrigger(uint16_t channel)
+void fm_effect_30_retrigger_4p(uint16_t channel)
 {
 	uint16_t handler = 0, pitch = 0;
 
@@ -3570,7 +3741,25 @@ void fm_effect_30_retrigger(uint16_t channel)
 	z80_block(58);
 	CHANNEL(channel)->count = 8u;
 	CHANNEL(channel)->timer = 0x30u;
-	handler = fm_effect_30_retrigger_2_ADDRESS;
+	handler = fm_effect_30_retrigger_2_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Starts a round: pitch 1200 keyed on, 8 notes of 48 passes (fm_effect_30_retrigger_2). */
+void fm_effect_30_retrigger_2p(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0x1200u;
+	CHANNEL(channel)->pitch = fm_effect_03_patch_ADDRESS_2p + 0xDu;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(58);
+	CHANNEL(channel)->count = 8u;
+	CHANNEL(channel)->timer = 0x30u;
+	handler = fm_effect_30_retrigger_2_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -3631,7 +3820,7 @@ void fm_effect_33(uint16_t channel)
 }
 
 /* Starts a round: pitch 1208 keyed on, 8 notes of 48 passes (fm_effect_33_retrigger_2). */
-void fm_effect_33_retrigger(uint16_t channel)
+void fm_effect_33_retrigger_4p(uint16_t channel)
 {
 	uint16_t handler = 0, pitch = 0;
 
@@ -3644,7 +3833,25 @@ void fm_effect_33_retrigger(uint16_t channel)
 	z80_block(58);
 	CHANNEL(channel)->count = 8u;
 	CHANNEL(channel)->timer = 0x30u;
-	handler = fm_effect_33_retrigger_2_ADDRESS;
+	handler = fm_effect_33_retrigger_2_ADDRESS_4p;
+	set_channel_handler(handler, channel);
+}
+
+/* Starts a round: pitch 129E keyed on, 8 notes of 48 passes (fm_effect_33_retrigger_2). */
+void fm_effect_33_retrigger_2p(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0x1208u;
+	CHANNEL(channel)->pitch = fm_effect_03_patch_ADDRESS_2p + 0x15u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(58);
+	CHANNEL(channel)->count = 8u;
+	CHANNEL(channel)->timer = 0x30u;
+	handler = fm_effect_33_retrigger_2_ADDRESS_2p;
 	set_channel_handler(handler, channel);
 }
 
@@ -4077,4 +4284,271 @@ void fm_effect_38_slide(uint16_t channel)
 	}
 	z80_block(10);
 	stop_channel(channel);
+}
+
+/* Effect 39's sound at attenuation 20, after 112 passes. */
+void fm_effect_3a(uint16_t channel)
+{
+	uint8_t volume = 0;
+	uint16_t handler = 0;
+
+	z80_block(43);
+	volume = 0x20u;
+	CHANNEL(channel)->fm_effect_3a.attenuation = 0x20u;
+	set_volume(channel, volume);
+	z80_block(39);
+	CHANNEL(channel)->count = 0x70u;
+	handler = fm_effect_3a_delay_ADDRESS;
+	set_channel_handler(handler, channel);
+}
+
+/* Counts down the 112 passes, then effect 39's sound (fm_effect_39_sound). */
+void fm_effect_3a_delay(uint16_t channel)
+{
+	uint8_t count = 0;
+
+	z80_block(28);
+	count = CHANNEL(channel)->count;
+	CHANNEL(channel)->count = count - 1u;
+	if (count != 1u)
+	{
+		z80_cycles(6);
+		return;
+	}
+	z80_block(10);
+	fm_effect_39_sound(channel);
+}
+
+/* Attenuation 18, then fm_effect_39_sound. */
+void fm_effect_39(uint16_t channel)
+{
+	z80_block(19);
+	CHANNEL(channel)->fm_effect_39.attenuation = 0x18u;
+	fm_effect_39_sound(channel);
+}
+
+/* Loads fm_effect_39_patch: a rising note four times (fm_effect_39_retrigger), each 18 quieter than the
+   last. */
+void fm_effect_39_sound(uint16_t channel)
+{
+	uint16_t patch = 0;
+
+	z80_block(27);
+	patch = fm_effect_39_patch_ADDRESS;
+	load_patch(patch, channel);
+	z80_block(19);
+	CHANNEL(channel)->count = 4u;
+	fm_effect_39_retrigger(channel);
+}
+
+/* Sets pitch 0700 and keys on, for 128 passes of fm_effect_39_slide. */
+void fm_effect_39_retrigger(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0x700u;
+	CHANNEL(channel)->pitch = 0x700u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(39);
+	CHANNEL(channel)->timer = 0x80u;
+	handler = fm_effect_39_slide_ADDRESS;
+	set_channel_handler(handler, channel);
+}
+
+/* The pitch 18/64 of a semitone higher each pass, played 16 semitones higher in turn every 16 passes;
+   after the 128 passes 18 quieter (set_volume) and the next time (fm_effect_39_retrigger), and
+   stop_channel after the fourth. */
+void fm_effect_39_slide(uint16_t channel)
+{
+	uint8_t volume = 0;
+	uint16_t pitch = 0;
+	uint8_t timer = 0, count = 0;
+
+	z80_block(127);
+	pitch = CHANNEL(channel)->pitch + 0x12u;
+	CHANNEL(channel)->pitch = pitch;
+	if ((CHANNEL(channel)->timer >> 4) & 1u)
+	{
+		z80_block(21);
+		pitch += 0x400u;
+	}
+	z80_block(17);
+	set_pitch(pitch, channel);
+	z80_block(28);
+	timer = CHANNEL(channel)->timer;
+	CHANNEL(channel)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		z80_cycles(6);
+		return;
+	}
+	z80_block(62);
+	volume = CHANNEL(channel)->fm_effect_39.attenuation + 0x18u;
+	CHANNEL(channel)->fm_effect_39.attenuation = volume;
+	set_volume(channel, volume);
+	z80_block(33);
+	count = CHANNEL(channel)->count;
+	CHANNEL(channel)->count = count - 1u;
+	if (count != 1u)
+	{
+		fm_effect_39_retrigger(channel);
+		return;
+	}
+	z80_block(10);
+	stop_channel(channel);
+}
+
+/* Loads fm_effect_3b_patch at full volume: a figure of four rising steps (fm_effect_3b_retrigger), each
+   time 10 quieter, until the attenuation reaches 80. */
+void fm_effect_3b(uint16_t channel)
+{
+	uint16_t patch = 0;
+
+	z80_block(27);
+	patch = fm_effect_3b_patch_ADDRESS;
+	load_patch(patch, channel);
+	z80_block(19);
+	CHANNEL(channel)->fm_effect_3b.attenuation = 0u;
+	fm_effect_3b_retrigger(channel);
+}
+
+/* Sets pitch 0E00 and keys on, for 4 steps of 32 passes (fm_effect_3b_slide). */
+void fm_effect_3b_retrigger(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0xE00u;
+	CHANNEL(channel)->pitch = 0xE00u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(58);
+	CHANNEL(channel)->count = 4u;
+	CHANNEL(channel)->timer = 0x20u;
+	handler = fm_effect_3b_slide_ADDRESS;
+	set_channel_handler(handler, channel);
+}
+
+/* Every 32 passes the pitch 6 semitones higher, not keyed again; after the fourth step 10 quieter
+   (set_volume) and the next time (fm_effect_3b_retrigger), and stop_channel once the attenuation reaches
+   80. */
+void fm_effect_3b_slide(uint16_t channel)
+{
+	uint8_t attenuation = 0;
+	uint16_t pitch = 0;
+	uint8_t timer = 0, count = 0;
+
+	z80_block(28);
+	timer = CHANNEL(channel)->timer;
+	CHANNEL(channel)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		z80_cycles(6);
+		return;
+	}
+	z80_block(133);
+	CHANNEL(channel)->timer = 0x20u;
+	pitch = CHANNEL(channel)->pitch + 0x180u;
+	CHANNEL(channel)->pitch = pitch;
+	set_pitch(pitch, channel);
+	z80_block(28);
+	count = CHANNEL(channel)->count;
+	CHANNEL(channel)->count = count - 1u;
+	if (count != 1u)
+	{
+		z80_cycles(6);
+		return;
+	}
+	z80_block(62);
+	attenuation = CHANNEL(channel)->fm_effect_3b.attenuation + 0x10u;
+	CHANNEL(channel)->fm_effect_3b.attenuation = attenuation;
+	if (attenuation >= 0x80u)
+	{
+		stop_channel(channel);
+		return;
+	}
+	z80_block(17);
+	set_volume(channel, attenuation);
+	z80_block(10);
+	fm_effect_3b_retrigger(channel);
+}
+
+/* Loads fm_effect_3c_patch at full volume: effect 3B's figure 3 semitones higher
+   (fm_effect_3c_retrigger), each time 10 quieter, until the attenuation reaches 80. */
+void fm_effect_3c(uint16_t channel)
+{
+	uint16_t patch = 0;
+
+	z80_block(27);
+	patch = fm_effect_3c_patch_ADDRESS;
+	load_patch(patch, channel);
+	z80_block(19);
+	CHANNEL(channel)->fm_effect_3c.attenuation = 0u;
+	fm_effect_3c_retrigger(channel);
+}
+
+/* Sets pitch 0EC0 and keys on, for 4 steps of 32 passes (fm_effect_3c_slide). */
+void fm_effect_3c_retrigger(uint16_t channel)
+{
+	uint16_t handler = 0, pitch = 0;
+
+	z80_block(65);
+	pitch = 0xEC0u;
+	CHANNEL(channel)->pitch = 0xEC0u;
+	set_pitch(pitch, channel);
+	z80_block(17);
+	key_on(channel);
+	z80_block(58);
+	CHANNEL(channel)->count = 4u;
+	CHANNEL(channel)->timer = 0x20u;
+	handler = fm_effect_3c_slide_ADDRESS;
+	set_channel_handler(handler, channel);
+}
+
+/* Every 32 passes the pitch 6 semitones higher, not keyed again; after the fourth step 10 quieter
+   (set_volume) and the next time (fm_effect_3c_retrigger), and stop_channel once the attenuation reaches
+   80. */
+void fm_effect_3c_slide(uint16_t channel)
+{
+	uint8_t attenuation = 0;
+	uint16_t pitch = 0;
+	uint8_t timer = 0, count = 0;
+
+	z80_block(28);
+	timer = CHANNEL(channel)->timer;
+	CHANNEL(channel)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		z80_cycles(6);
+		return;
+	}
+	z80_block(133);
+	CHANNEL(channel)->timer = 0x20u;
+	pitch = CHANNEL(channel)->pitch + 0x180u;
+	CHANNEL(channel)->pitch = pitch;
+	set_pitch(pitch, channel);
+	z80_block(28);
+	count = CHANNEL(channel)->count;
+	CHANNEL(channel)->count = count - 1u;
+	if (count != 1u)
+	{
+		z80_cycles(6);
+		return;
+	}
+	z80_block(62);
+	attenuation = CHANNEL(channel)->fm_effect_3c.attenuation + 0x10u;
+	CHANNEL(channel)->fm_effect_3c.attenuation = attenuation;
+	if (attenuation >= 0x80u)
+	{
+		stop_channel(channel);
+		return;
+	}
+	z80_block(17);
+	set_volume(channel, attenuation);
+	z80_block(10);
+	fm_effect_3c_retrigger(channel);
 }

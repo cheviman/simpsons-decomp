@@ -647,7 +647,7 @@ uint32_t goon_from_back(uint16_t object, uint8_t state)
 }
 
 /* A goon with a hat that strikes its entrance pose and walks up onto the floor (type 3C). */
-uint32_t hat_goon_step_out(uint16_t object, uint8_t state)
+uint32_t hat_goon_step_out_4p(uint16_t object, uint8_t state)
 {
 	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
@@ -748,7 +748,117 @@ uint32_t hat_goon_step_out(uint16_t object, uint8_t state)
 		shovel_goon_step_out_set_up(object);
 		break;
 	case -20:
-		shovel_goon_step_out_step(object);
+		shovel_goon_step_out_step_4p(object);
+		break;
+	case -10:
+		shovel_goon_step_out_show(object);
+		break;
+	case -8:
+		shovel_goon_step_out_walk(object);
+		break;
+	case -4:
+		shovel_goon_step_out_pause(object);
+		break;
+	case -2:
+		shovel_goon_step_out_arm(object);
+		break;
+	}
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
+	vector_remove_past_right_edge(object, ignored16);
+	return left_caller;
+}
+
+/* A goon with a hat that strikes its entrance pose and walks up onto the floor (type 3C). */
+uint32_t hat_goon_step_out_2p(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0, left_caller = 0;
+
+	state_2 = (uint8_t)state;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		hat_goon_step_out_set_up(object);
+		break;
+	case 2:
+	case 14:
+		goon_step_out_step(object);
+		break;
+	case -128:
+	case -94:
+	case -52:
+	case -18:
+	case 4:
+	case 16:
+	case 66:
+	case 86:
+	case 98:
+	case 120:
+		vector_enemy_think(object, &ignored16, &ignored);
+		break;
+	case -126:
+	case -92:
+	case -50:
+	case -16:
+	case 6:
+	case 18:
+	case 68:
+	case 88:
+	case 100:
+	case 122:
+		vector_enemy_act(object, &ignored16, &ignored);
+		break;
+	case -124:
+	case -90:
+	case -48:
+	case -14:
+	case 8:
+	case 20:
+	case 70:
+	case 90:
+	case 102:
+	case 124:
+		vector_enemy_react(object, &ignored16, &ignored);
+		break;
+	case -122:
+	case -88:
+	case -46:
+	case -12:
+	case 10:
+	case 22:
+	case 72:
+	case 92:
+	case 104:
+	case 126:
+		vector_enemy_climb(object, &ignored16, &ignored);
+		break;
+	case 12:
+	case 62:
+		goon_step_out_set_up(object);
+		break;
+	case -102:
+	case -60:
+	case -26:
+	case -6:
+	case 58:
+		goon_reach_floor_level(object);
+		break;
+	case -100:
+	case -58:
+	case -24:
+	case 60:
+	case 80:
+		goon_entrance_end(object);
+		break;
+	case -28:
+		goon_delayed_start(object);
+		break;
+	case -22:
+		shovel_goon_step_out_set_up(object);
+		break;
+	case -20:
+		shovel_goon_step_out_step_2p(object);
 		break;
 	case -10:
 		shovel_goon_step_out_show(object);
@@ -1138,7 +1248,7 @@ uint32_t goon_walk_in(uint16_t object, uint8_t state)
 
 /* A goon that strikes its entrance pose (getting out of the police car when its spawn's bit 7 is set)
    and walks up onto the floor (type 16). */
-uint32_t goon_step_out(uint16_t object, uint8_t state)
+uint32_t goon_step_out_4p(uint16_t object, uint8_t state)
 {
 	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
@@ -1232,7 +1342,114 @@ uint32_t goon_step_out(uint16_t object, uint8_t state)
 		shovel_goon_step_out_set_up(object);
 		break;
 	case -32:
-		shovel_goon_step_out_step(object);
+		shovel_goon_step_out_step_4p(object);
+		break;
+	case -22:
+		shovel_goon_step_out_show(object);
+		break;
+	case -20:
+		shovel_goon_step_out_walk(object);
+		break;
+	case -16:
+		shovel_goon_step_out_pause(object);
+		break;
+	case -14:
+		shovel_goon_step_out_arm(object);
+		break;
+	case -12:
+		hat_goon_step_out_set_up(object);
+		break;
+	}
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
+	vector_remove_past_right_edge(object, ignored16);
+	return left_caller;
+}
+
+/* A goon that strikes its entrance pose (getting out of the police car when its spawn's bit 7 is set)
+   and walks up onto the floor (type 16). */
+uint32_t goon_step_out_2p(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0, left_caller = 0;
+
+	state_2 = (uint8_t)state;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+	case 50:
+		goon_step_out_set_up(object);
+		break;
+	case -10:
+	case 2:
+		goon_step_out_step(object);
+		break;
+	case -106:
+	case -64:
+	case -30:
+	case -8:
+	case 4:
+	case 54:
+	case 74:
+	case 86:
+	case 108:
+		vector_enemy_think(object, &ignored16, &ignored);
+		break;
+	case -104:
+	case -62:
+	case -28:
+	case -6:
+	case 6:
+	case 56:
+	case 76:
+	case 88:
+	case 110:
+		vector_enemy_act(object, &ignored16, &ignored);
+		break;
+	case -102:
+	case -60:
+	case -26:
+	case -4:
+	case 8:
+	case 58:
+	case 78:
+	case 90:
+	case 112:
+		vector_enemy_react(object, &ignored16, &ignored);
+		break;
+	case -100:
+	case -58:
+	case -24:
+	case -2:
+	case 10:
+	case 60:
+	case 80:
+	case 92:
+	case 114:
+		vector_enemy_climb(object, &ignored16, &ignored);
+		break;
+	case -114:
+	case -72:
+	case -38:
+	case -18:
+	case 46:
+		goon_reach_floor_level(object);
+		break;
+	case -112:
+	case -70:
+	case -36:
+	case 48:
+	case 68:
+		goon_entrance_end(object);
+		break;
+	case -40:
+		goon_delayed_start(object);
+		break;
+	case -34:
+		shovel_goon_step_out_set_up(object);
+		break;
+	case -32:
+		shovel_goon_step_out_step_2p(object);
 		break;
 	case -22:
 		shovel_goon_step_out_show(object);
@@ -1991,7 +2208,7 @@ uint32_t hat_goon_run_across(uint16_t object, uint8_t state)
 }
 
 /* A goon that strikes its entrance pose, steps onto the floor and takes up a shovel (type 1B). */
-uint32_t shovel_goon_step_out(uint16_t object, uint8_t state)
+uint32_t shovel_goon_step_out_4p(uint16_t object, uint8_t state)
 {
 	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
@@ -2010,7 +2227,7 @@ uint32_t shovel_goon_step_out(uint16_t object, uint8_t state)
 		shovel_goon_step_out_set_up(object);
 		break;
 	case 2:
-		shovel_goon_step_out_step(object);
+		shovel_goon_step_out_step_4p(object);
 		break;
 	case -106:
 	case -72:
@@ -2100,6 +2317,114 @@ uint32_t shovel_goon_step_out(uint16_t object, uint8_t state)
 	case -12:
 	case -8:
 		enemy_set_knock_direction(object, state_handlers, zero, negative);
+		break;
+	case -6:
+		goon_delayed_start(object);
+		break;
+	}
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
+	vector_remove_past_right_edge(object, ignored16);
+	return left_caller;
+}
+
+/* A goon that strikes its entrance pose, steps onto the floor and takes up a shovel (type 1B). */
+uint32_t shovel_goon_step_out_2p(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0, left_caller = 0;
+
+	state_2 = (uint8_t)state;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		shovel_goon_step_out_set_up(object);
+		break;
+	case 2:
+		shovel_goon_step_out_step_2p(object);
+		break;
+	case -106:
+	case -72:
+	case -30:
+	case 4:
+	case 26:
+	case 38:
+	case 88:
+	case 108:
+	case 120:
+		vector_enemy_think(object, &ignored16, &ignored);
+		break;
+	case -104:
+	case -70:
+	case -28:
+	case 6:
+	case 28:
+	case 40:
+	case 90:
+	case 110:
+	case 122:
+		vector_enemy_act(object, &ignored16, &ignored);
+		break;
+	case -128:
+	case -102:
+	case -68:
+	case -26:
+	case 8:
+	case 30:
+	case 42:
+	case 92:
+	case 112:
+	case 124:
+		vector_enemy_react(object, &ignored16, &ignored);
+		break;
+	case -126:
+	case -100:
+	case -66:
+	case -24:
+	case 10:
+	case 32:
+	case 44:
+	case 94:
+	case 114:
+	case 126:
+		vector_enemy_climb(object, &ignored16, &ignored);
+		break;
+	case 12:
+		shovel_goon_step_out_show(object);
+		break;
+	case 14:
+		shovel_goon_step_out_walk(object);
+		break;
+	case -80:
+	case -38:
+	case -4:
+	case 16:
+	case 80:
+		goon_reach_floor_level(object);
+		break;
+	case 18:
+		shovel_goon_step_out_pause(object);
+		break;
+	case 20:
+		shovel_goon_step_out_arm(object);
+		break;
+	case 22:
+		hat_goon_step_out_set_up(object);
+		break;
+	case 24:
+	case 36:
+		goon_step_out_step(object);
+		break;
+	case 34:
+	case 84:
+		goon_step_out_set_up(object);
+		break;
+	case -78:
+	case -36:
+	case -2:
+	case 82:
+	case 102:
+		goon_entrance_end(object);
 		break;
 	case -6:
 		goon_delayed_start(object);
@@ -3055,7 +3380,7 @@ uint16_t goon_balloon_set_up(uint16_t object)
 }
 
 /* Carried (state 1): lets go when its goon is hurt (state 4); the goon also lets go of it on its own. */
-uint16_t goon_balloon_carried(uint16_t object)
+uint16_t goon_balloon_carried_4p(uint16_t object)
 {
 	uint16_t object_2 = 0;
 	uint8_t state = 0, state_2 = 0;
@@ -3069,6 +3394,30 @@ uint16_t goon_balloon_carried(uint16_t object)
 		state_2 = OBJECT(object)->state;
 		OBJECT(object)->state = state_2 + 1u;
 	}
+	return object_2;
+}
+
+/* Carried (state 1): lets go when its goon is hurt (state 4); the goon also lets go of it on its own. */
+uint16_t goon_balloon_carried_2p(uint16_t object)
+{
+	uint16_t object_2 = 0;
+	uint8_t state = 0, state_2 = 0;
+	uint16_t parent = 0;
+
+	parent = OBJECT(object)->parent;
+	object_2 = parent;
+	if (OBJECT(object_2)->flags != 0u)
+	{
+		state = OBJECT(object_2)->state;
+		if (state == 4u)
+		{
+			state_2 = OBJECT(object)->state;
+			OBJECT(object)->state = state_2 + 1u;
+		}
+		return object_2;
+	}
+	state_2 = OBJECT(object)->state;
+	OBJECT(object)->state = state_2 + 1u;
 	return object_2;
 }
 
@@ -4463,7 +4812,7 @@ void goon_delayed_set_up(uint16_t object)
 }
 
 /* Its entrance (state 1): runs its step. */
-void goon_delayed_step(uint16_t object)
+void goon_delayed_step_4p(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0;
 	uint16_t hitter = 0, ignored16 = 0;
@@ -4498,7 +4847,7 @@ void goon_delayed_step(uint16_t object)
 		shovel_goon_step_out_set_up(object);
 		return;
 	case 8:
-		shovel_goon_step_out_step(object);
+		shovel_goon_step_out_step_4p(object);
 		return;
 	case -126:
 	case -100:
@@ -4577,6 +4926,110 @@ void goon_delayed_step(uint16_t object)
 	}
 }
 
+/* Its entrance (state 1): runs its step. */
+void goon_delayed_step_2p(uint16_t object)
+{
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0;
+	uint8_t action_step = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		goon_delayed_start(object);
+		return;
+	case -74:
+	case -32:
+	case 2:
+	case 22:
+	case 86:
+		goon_reach_floor_level(object);
+		return;
+	case -72:
+	case -30:
+	case 4:
+	case 88:
+	case 108:
+		goon_entrance_end(object);
+		return;
+	case 6:
+		shovel_goon_step_out_set_up(object);
+		return;
+	case 8:
+		shovel_goon_step_out_step_2p(object);
+		return;
+	case -126:
+	case -100:
+	case -66:
+	case -24:
+	case 10:
+	case 32:
+	case 44:
+	case 94:
+	case 114:
+	case 126:
+		vector_enemy_think(object, &ignored16, &ignored);
+		return;
+	case -124:
+	case -98:
+	case -64:
+	case -22:
+	case 12:
+	case 34:
+	case 46:
+	case 96:
+	case 116:
+		vector_enemy_act(object, &ignored16, &ignored);
+		return;
+	case -122:
+	case -96:
+	case -62:
+	case -20:
+	case 14:
+	case 36:
+	case 48:
+	case 98:
+	case 118:
+		vector_enemy_react(object, &ignored16, &ignored);
+		return;
+	case -120:
+	case -94:
+	case -60:
+	case -18:
+	case 16:
+	case 38:
+	case 50:
+	case 100:
+	case 120:
+		vector_enemy_climb(object, &ignored16, &ignored);
+		return;
+	case 18:
+		shovel_goon_step_out_show(object);
+		return;
+	case 20:
+		shovel_goon_step_out_walk(object);
+		return;
+	case 24:
+		shovel_goon_step_out_pause(object);
+		return;
+	case 26:
+		shovel_goon_step_out_arm(object);
+		return;
+	case 28:
+		hat_goon_step_out_set_up(object);
+		return;
+	case 30:
+	case 42:
+		goon_step_out_step(object);
+		return;
+	case 40:
+	case 90:
+		goon_step_out_set_up(object);
+		return;
+	}
+}
+
 /* Step 0: after its wait shown, moving by its direction and speed. */
 void goon_delayed_start(uint16_t object)
 {
@@ -4620,7 +5073,7 @@ void shovel_goon_step_out_set_up(uint16_t object)
 }
 
 /* Its entrance (state 1): runs its step. */
-void shovel_goon_step_out_step(uint16_t object)
+void shovel_goon_step_out_step_4p(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0;
 	uint16_t hitter = 0, ignored16 = 0;
@@ -4721,6 +5174,112 @@ void shovel_goon_step_out_step(uint16_t object)
 		case -24:
 		case -20:
 			enemy_set_knock_direction(object, hitter, zero, negative);
+			return;
+		case -18:
+			goon_delayed_start(object);
+			return;
+		case -12:
+			shovel_goon_step_out_set_up(object);
+			return;
+		case -10:
+			continue;
+		}
+		break;
+	}
+	goon_step_out_set_up(object);
+}
+
+/* Its entrance (state 1): runs its step. */
+void shovel_goon_step_out_step_2p(uint16_t object)
+{
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0;
+	uint8_t action_step = 0;
+
+	for (;;)
+	{
+		action_step = OBJECT(object)->action_step;
+		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+		{
+		case 0:
+			shovel_goon_step_out_show(object);
+			return;
+		case 2:
+			shovel_goon_step_out_walk(object);
+			return;
+		case -92:
+		case -50:
+		case -16:
+		case 4:
+		case 68:
+			goon_reach_floor_level(object);
+			return;
+		case 6:
+			shovel_goon_step_out_pause(object);
+			return;
+		case 8:
+			shovel_goon_step_out_arm(object);
+			return;
+		case 10:
+			hat_goon_step_out_set_up(object);
+			return;
+		case 12:
+		case 24:
+			goon_step_out_step(object);
+			return;
+		case -118:
+		case -84:
+		case -42:
+		case -8:
+		case 14:
+		case 26:
+		case 76:
+		case 96:
+		case 108:
+			vector_enemy_think(object, &ignored16, &ignored);
+			return;
+		case -116:
+		case -82:
+		case -40:
+		case -6:
+		case 16:
+		case 28:
+		case 78:
+		case 98:
+		case 110:
+			vector_enemy_act(object, &ignored16, &ignored);
+			return;
+		case -114:
+		case -80:
+		case -38:
+		case -4:
+		case 18:
+		case 30:
+		case 80:
+		case 100:
+		case 112:
+			vector_enemy_react(object, &ignored16, &ignored);
+			return;
+		case -112:
+		case -78:
+		case -36:
+		case -2:
+		case 20:
+		case 32:
+		case 82:
+		case 102:
+		case 114:
+			vector_enemy_climb(object, &ignored16, &ignored);
+			return;
+		case 22:
+		case 72:
+			break;
+		case -90:
+		case -48:
+		case -14:
+		case 70:
+		case 90:
+			goon_entrance_end(object);
 			return;
 		case -18:
 			goon_delayed_start(object);

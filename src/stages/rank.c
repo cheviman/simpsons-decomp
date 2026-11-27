@@ -139,3 +139,15 @@ void set_spawn_level(void)
 		level += difficulty_setting;
 	difficulty = level;
 }
+
+/* Bank 20's entry to gauges_byte_to_bcd for the other banks (coin_title_draw prints the credits with it) */
+void byte_to_bcd(uint16_t *p_value, uint32_t *p_past_99)
+{
+	uint16_t value = (uint16_t)*p_value;
+	uint32_t past_99 = *p_past_99;
+	uint16_t ignored16 = 0;
+
+	*p_value = value;
+	gauges_byte_to_bcd(&ignored16, p_value, &past_99);
+	*p_past_99 = past_99;
+}

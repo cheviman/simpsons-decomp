@@ -811,7 +811,7 @@ void attract_bart_profile_type(void)
 }
 
 /* Ends Bart's profile: palette, objects and texts cleared */
-void attract_bart_profile_end(uint16_t palette_job)
+void attract_bart_profile_end_4p(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
@@ -819,7 +819,21 @@ void attract_bart_profile_end(uint16_t palette_job)
 	request = 0x203u;
 	vector_palette_request(palette_job, request);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer(&ignored16, &ignored16_3);
+	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
+	game_step++;
+	step_phase = 0u;
+}
+
+/* Ends Bart's profile: palette, objects and texts cleared */
+void attract_bart_profile_end_2p(uint16_t palette_job)
+{
+	uint16_t ignored16 = 0, ignored16_2 = 0, request = 0;
+
+	palette_request_kind = 1u;
+	request = 0x203u;
+	vector_palette_request(palette_job, request);
+	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_text_layer_2p();
 	game_step++;
 	step_phase = 0u;
 }
@@ -1083,12 +1097,23 @@ void attract_homer_profile_type(void)
 }
 
 /* Ends Homer's profile: objects and texts cleared */
-void attract_homer_profile_end(void)
+void attract_homer_profile_end_4p(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer(&ignored16, &ignored16_3);
+	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
+	game_step++;
+	step_phase = 0u;
+}
+
+/* Ends Homer's profile: objects and texts cleared */
+void attract_homer_profile_end_2p(void)
+{
+	uint16_t ignored16 = 0, ignored16_2 = 0;
+
+	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_text_layer_2p();
 	game_step++;
 	step_phase = 0u;
 }
@@ -1365,7 +1390,7 @@ void attract_lisa_profile_type(void)
 }
 
 /* Ends Lisa's profile: palette, objects and texts cleared */
-void attract_lisa_profile_end(uint16_t palette_job)
+void attract_lisa_profile_end_4p(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
@@ -1373,7 +1398,21 @@ void attract_lisa_profile_end(uint16_t palette_job)
 	request = 0x204u;
 	vector_palette_request(palette_job, request);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer(&ignored16, &ignored16_3);
+	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
+	game_step++;
+	step_phase = 0u;
+}
+
+/* Ends Lisa's profile: palette, objects and texts cleared */
+void attract_lisa_profile_end_2p(uint16_t palette_job)
+{
+	uint16_t ignored16 = 0, ignored16_2 = 0, request = 0;
+
+	palette_request_kind = 1u;
+	request = 0x204u;
+	vector_palette_request(palette_job, request);
+	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_text_layer_2p();
 	game_step++;
 	step_phase = 0u;
 }
@@ -1756,12 +1795,23 @@ void attract_marge_profile_type(void)
 }
 
 /* Ends their profiles: objects and texts cleared */
-void attract_marge_profile_end(void)
+void attract_marge_profile_end_4p(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer(&ignored16, &ignored16_3);
+	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
+	game_step++;
+	step_phase = 0u;
+}
+
+/* Ends their profiles: objects and texts cleared */
+void attract_marge_profile_end_2p(void)
+{
+	uint16_t ignored16 = 0, ignored16_2 = 0;
+
+	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_text_layer_2p();
 	game_step++;
 	step_phase = 0u;
 }

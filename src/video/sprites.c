@@ -91,7 +91,7 @@ void clear_object_sprites(uint16_t object)
 
 /* Draws the object's animation when its frame changes, a new animation starts, it is zoomed or asked to;
    otherwise counts its frame's time down. */
-uint16_t animate_object(uint16_t object)
+uint16_t animate_object_4p(uint16_t object)
 {
 	uint8_t animation_flags_now = 0;
 	uint16_t sprites = 0;
@@ -148,6 +148,66 @@ uint16_t animate_object(uint16_t object)
 	sprites_2 = OBJECT(object)->sprites;
 	sprites = sprites_2;
 	object = draw_object(object, sprites);
+	return object;
+}
+
+/* Draws the object's animation when its frame changes, a new animation starts, it is zoomed or asked to;
+   otherwise counts its frame's time down. */
+uint16_t animate_object_2p(uint16_t object)
+{
+	uint8_t animation_flags_now = 0;
+	uint16_t sprites = 0;
+	uint8_t animation = 0, animation_flags = 0, frame_time = 0, frame_time_was = 0, frame_time_2 = 0, frame_time_3 = 0;
+	uint16_t sprites_2 = 0, sprites_3 = 0;
+
+	animation = OBJECT(object)->animation;
+	if ((int8_t)animation < 0)
+	{
+		sprites_2 = OBJECT(object)->sprites;
+		sprites = sprites_2;
+		return draw_object(object, sprites);
+	}
+	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags_now = animation_flags;
+	if ((int8_t)animation_flags < 0)
+	{
+		sprites_3 = OBJECT(object)->sprites;
+		sprites = sprites_3;
+		frame_time = OBJECT(object)->frame_time;
+		if (frame_time == 0u)
+			return draw_object(object, sprites);
+		object = draw_object(object, sprites);
+		frame_time_was = mem_read8(object + 8u);
+		mem_write8(object + 8u, frame_time_was - 1u);
+		return object;
+	}
+	if ((animation_flags_now & 0x40u) != 0u)
+	{
+		OBJECT(object)->animation_flags = 0u;
+		return object;
+	}
+	if ((OBJECT(object)->flags & 0x10u) == 0u)
+	{
+		frame_time_2 = OBJECT(object)->frame_time;
+		if (frame_time_2 == 0u)
+		{
+			sprites_2 = OBJECT(object)->sprites;
+			sprites = sprites_2;
+			return draw_object(object, sprites);
+		}
+		frame_time_3 = OBJECT(object)->frame_time;
+		OBJECT(object)->frame_time = frame_time_3 - 1u;
+		OBJECT(object)->animation_flags = 0u;
+		return object;
+	}
+	sprites_3 = OBJECT(object)->sprites;
+	sprites = sprites_3;
+	frame_time = OBJECT(object)->frame_time;
+	if (frame_time == 0u)
+		return draw_object(object, sprites);
+	object = draw_object(object, sprites);
+	frame_time_was = mem_read8(object + 8u);
+	mem_write8(object + 8u, frame_time_was - 1u);
 	return object;
 }
 

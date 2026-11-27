@@ -50,7 +50,10 @@ BUILD = ROOT / "build" / "versions" / SET if VERSION else ROOT / "build"
 ROM = ROOT / "rom" / f"{SET}.zip" if VERSION else ROOT / "rom"
 SYMBOLS = BUILD / "symbols.txt" if VERSION else ROOT / "symbols.txt"
 SOUND_SYMBOLS = BUILD / "sound_symbols.txt" if VERSION else ROOT / "sound_symbols.txt"
-SOURCE = BUILD / "src" if VERSION else ROOT / "src"                      # the C (tools/decompile.py)
+# the C of the version (tools/decompile.py, decompile_sound.py), checked against its own scenarios; src/ is the C of
+# every version in one (tools/merge_versions.py)
+SOURCE = ROOT / "build" / "versions" / SET / "src"
+MERGED = ROOT / "src"
 ASSETS = BUILD / "assets" if VERSION else ROOT / "assets"                # tools/extract_assets.py's
 CONTROLS = ROOT / "tests" / "controls" / SET if VERSION else ROOT / "tests" / "controls"
 SCENARIOS = ROOT / "build" / f"scenarios_{SET}" if VERSION else ROOT / "build" / "scenarios"
@@ -62,6 +65,13 @@ GENERATED = BUILD / "generated"                 # the translation scaffold (tool
 DECOMPILE_REPORTS = BUILD / "decompile"         # the decompiler's index.txt and unnamed_addresses.txt
 SOUND_REPORTS = BUILD / "sound"                 # the sound decompiler's listing, index and timing.txt
 SOUND_TIMING = SOUND_REPORTS / "timing.txt"
+# src/: the C of the versions in one (tools/merge_versions.py, the core's): each version's tree, the base first, with the
+# suffix of its variants (NAME_4p, NAME_2p); the C expression that is true when the game runs the second (machine.h's
+# simpsons_version); and the structures whose versions differ only in their union's views, merged as one
+MERGE_VERSIONS = ((rom.SET_NAME, "4p", ROOT / "build" / "versions" / rom.SET_NAME / "src"),
+                  ("simpsons2p", "2p", ROOT / "build" / "versions" / "simpsons2p" / "src"))
+MERGE_TEST = "simpsons_version == 1"
+MERGE_UNIONS = {"sound": ("channel",)}    # (the sound program's channel: a view for each effect)
 GAME = "The Simpsons (arcade, Konami 1991)"     # in the generated files' headers
 ROM_SET_TITLE = "The Simpsons (simpsons, 4 Players World, set 1)"
 CPU = "053248"                                  # Konami's 6809-derived CPU (MAME's konami_cpu_device)

@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 13, stage 7 (Channel 6), by step_phase */
-uint32_t step_stage_7(uint16_t u)
+uint32_t step_stage_7_4p(uint16_t u)
 {
 	uint32_t left_caller = 0;
 
@@ -20,7 +20,7 @@ uint32_t step_stage_7(uint16_t u)
 	{
 	case 0:
 		left_caller = 0u;
-		stage_7_setup();
+		stage_7_setup_4p();
 		return left_caller;
 	case 2:
 		left_caller = 0u;
@@ -28,7 +28,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case 4:
 		left_caller = 0u;
-		return stage_7_begin(u, left_caller);
+		return stage_7_begin_4p(u, left_caller);
 	case 6:
 		left_caller = 0u;
 		stage_7_opening();
@@ -45,13 +45,13 @@ uint32_t step_stage_7(uint16_t u)
 		return stage_7_exit(left_caller);
 	case 14:
 		left_caller = 0u;
-		return stage_7_closing_scene(u, left_caller);
+		return stage_7_closing_scene_4p(u, left_caller);
 	case 16:
 		left_caller = 0u;
 		return stage_7_end_phase(u, left_caller);
 	case 18:
 		left_caller = 0u;
-		stage_8_setup();
+		stage_8_setup_4p();
 		return left_caller;
 	case 20:
 		left_caller = 0u;
@@ -63,10 +63,10 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case 24:
 		left_caller = 0u;
-		return stage_8_begin(u, left_caller);
+		return stage_8_begin_4p(u, left_caller);
 	case 26:
 		left_caller = 0u;
-		stage_8_opening();
+		stage_8_opening_4p();
 		return left_caller;
 	case 28:
 		left_caller = 0u;
@@ -76,10 +76,10 @@ uint32_t step_stage_7(uint16_t u)
 		return stage_8_first_part_exit(left_caller);
 	case 32:
 		left_caller = 0u;
-		return stage_8_story(u, left_caller);
+		return stage_8_story_4p(u, left_caller);
 	case 34:
 		left_caller = 0u;
-		return stage_8_robot_entrance(left_caller);
+		return stage_8_robot_entrance_4p(left_caller);
 	case 36:
 		left_caller = 0u;
 		return stage_8_final_fight(left_caller);
@@ -92,7 +92,7 @@ uint32_t step_stage_7(uint16_t u)
 		return stage_8_exit(left_caller);
 	case 42:
 		left_caller = 0u;
-		return stage_8_closing_scene(left_caller);
+		return stage_8_closing_scene_4p(left_caller);
 	case 44:
 		left_caller = 0u;
 		return stage_8_objects_wait(left_caller);
@@ -141,7 +141,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -100:
 		left_caller = 0u;
-		stage_2_closing_scene();
+		stage_2_closing_scene_4p();
 		return left_caller;
 	case -98:
 		left_caller = 0u;
@@ -149,7 +149,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -96:
 		left_caller = 0u;
-		stage_3_forest_setup();
+		stage_3_forest_setup_4p();
 		return left_caller;
 	case -94:
 		left_caller = 0u;
@@ -157,7 +157,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -92:
 		left_caller = 0u;
-		return stage_3_forest_begin(u, left_caller);
+		return stage_3_forest_begin_4p(u, left_caller);
 	case -90:
 		left_caller = 0u;
 		stage_3_forest_opening();
@@ -167,19 +167,19 @@ uint32_t step_stage_7(uint16_t u)
 		return stage_3_forest_play(left_caller);
 	case -86:
 		left_caller = 0u;
-		return stage_3_forest_cleared(left_caller);
+		return stage_3_forest_cleared_4p(left_caller);
 	case -84:
 		left_caller = 0u;
-		stage_3_forest_over();
+		stage_3_forest_over_4p();
 		return left_caller;
 	case -82:
 		left_caller = 0u;
-		return stage_3_forest_exit(left_caller);
+		return stage_3_forest_exit_4p(left_caller);
 	case -80:
-		return stage_3_forest_end_phase();
+		return stage_3_forest_end_phase_4p();
 	case -78:
 		left_caller = 0u;
-		stage_3_cemetery_setup();
+		stage_3_cemetery_setup_4p();
 		return left_caller;
 	case -76:
 		left_caller = 0u;
@@ -200,10 +200,10 @@ uint32_t step_stage_7(uint16_t u)
 		return stage_3_cemetery_exit(left_caller);
 	case -66:
 		left_caller = 0u;
-		return stage_3_cemetery_end_phase(u, left_caller);
+		return stage_3_cemetery_end_phase_4p(u, left_caller);
 	case -64:
 		left_caller = 0u;
-		stage_4_setup();
+		stage_4_setup_4p();
 		return left_caller;
 	case -62:
 		left_caller = 0u;
@@ -211,7 +211,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -60:
 		left_caller = 0u;
-		return stage_4_begin(u, left_caller);
+		return stage_4_begin_4p(u, left_caller);
 	case -58:
 		left_caller = 0u;
 		stage_4_opening();
@@ -228,10 +228,10 @@ uint32_t step_stage_7(uint16_t u)
 		return stage_4_exit(left_caller);
 	case -50:
 		left_caller = 0u;
-		return stage_4_end_phase(left_caller);
+		return stage_4_end_phase_4p(left_caller);
 	case -48:
 		left_caller = 0u;
-		stage_5_setup();
+		stage_5_setup_4p();
 		return left_caller;
 	case -46:
 		left_caller = 0u;
@@ -239,7 +239,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -44:
 		left_caller = 0u;
-		return stage_5_begin(u, left_caller);
+		return stage_5_begin_4p(u, left_caller);
 	case -42:
 		left_caller = 0u;
 		stage_5_opening();
@@ -253,10 +253,10 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -36:
 		left_caller = 0u;
-		return stage_5_exit(left_caller);
+		return stage_5_exit_4p(left_caller);
 	case -34:
 		left_caller = 0u;
-		stage_5_closing_scene(u);
+		stage_5_closing_scene_4p(u);
 		return left_caller;
 	case -32:
 		left_caller = 0u;
@@ -264,7 +264,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -30:
 		left_caller = 0u;
-		stage_6_setup();
+		stage_6_setup_4p();
 		return left_caller;
 	case -28:
 		left_caller = 0u;
@@ -272,7 +272,7 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -26:
 		left_caller = 0u;
-		return stage_6_begin(u, left_caller);
+		return stage_6_begin_4p(u, left_caller);
 	case -24:
 		left_caller = 0u;
 		stage_6_opening();
@@ -289,7 +289,7 @@ uint32_t step_stage_7(uint16_t u)
 		return stage_6_exit(left_caller);
 	case -16:
 		left_caller = 0u;
-		stage_6_closing_scene(u);
+		stage_6_closing_scene_4p(u);
 		return left_caller;
 	case -14:
 		left_caller = 0u;
@@ -305,11 +305,371 @@ uint32_t step_stage_7(uint16_t u)
 		return left_caller;
 	case -8:
 		left_caller = 0u;
-		bonus_2_intro_phase();
+		bonus_2_intro_phase_4p();
 		return left_caller;
 	case -6:
 		left_caller = 0u;
-		bonus_2_run();
+		bonus_2_run_4p();
+		return left_caller;
+	case -4:
+		left_caller = 0u;
+		bonus_2_wait();
+		return left_caller;
+	case -2:
+		left_caller = 0u;
+		bonus_2_end_phase(u);
+		return left_caller;
+	}
+	unreachable();
+}
+
+/* Step 13, stage 7 (Channel 6), by step_phase */
+uint32_t step_stage_7_2p(uint16_t u)
+{
+	uint32_t left_caller = 0;
+
+	switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))
+	{
+	case 0:
+		left_caller = 0u;
+		stage_7_setup_2p();
+		return left_caller;
+	case 2:
+		left_caller = 0u;
+		stage_7_title(u);
+		return left_caller;
+	case 4:
+		left_caller = 0u;
+		return stage_7_begin_2p(u, left_caller);
+	case 6:
+		left_caller = 0u;
+		stage_7_opening();
+		return left_caller;
+	case 8:
+		left_caller = 0u;
+		return stage_7_play(left_caller);
+	case 10:
+		left_caller = 0u;
+		stage_7_over();
+		return left_caller;
+	case 12:
+		left_caller = 0u;
+		return stage_7_exit(left_caller);
+	case 14:
+		left_caller = 0u;
+		return stage_7_closing_scene_2p(u, left_caller);
+	case 16:
+		left_caller = 0u;
+		return stage_7_end_phase(u, left_caller);
+	case 18:
+		left_caller = 0u;
+		stage_8_setup_2p();
+		return left_caller;
+	case 20:
+		left_caller = 0u;
+		stage_8_title(u);
+		return left_caller;
+	case 22:
+		left_caller = 0u;
+		stage_8_entrance(u);
+		return left_caller;
+	case 24:
+		left_caller = 0u;
+		return stage_8_begin_2p(u, left_caller);
+	case 26:
+		left_caller = 0u;
+		stage_8_opening_2p();
+		return left_caller;
+	case 28:
+		left_caller = 0u;
+		return stage_8_play(left_caller);
+	case 30:
+		left_caller = 0u;
+		return stage_8_first_part_exit(left_caller);
+	case 32:
+		left_caller = 0u;
+		return stage_8_story_2p(u, left_caller);
+	case 34:
+		left_caller = 0u;
+		return stage_8_robot_entrance_2p(left_caller);
+	case 36:
+		left_caller = 0u;
+		return stage_8_final_fight(left_caller);
+	case 38:
+		left_caller = 0u;
+		stage_8_over();
+		return left_caller;
+	case 40:
+		left_caller = 0u;
+		return stage_8_exit(left_caller);
+	case 42:
+		left_caller = 0u;
+		return stage_8_closing_scene_2p(left_caller);
+	case 44:
+		left_caller = 0u;
+		return stage_8_objects_wait(left_caller);
+	case 46:
+		left_caller = 0u;
+		return stage_8_end_phase(u, left_caller);
+	case 48:
+		left_caller = 0u;
+		ending_setup();
+		return left_caller;
+	case 50:
+		left_caller = 0u;
+		ending_run(u);
+		return left_caller;
+	case 52:
+		left_caller = 0u;
+		ending_end();
+		return left_caller;
+	case 54:
+		left_caller = 0u;
+		game_over_start();
+		return left_caller;
+	case 56:
+		left_caller = 0u;
+		game_over_show();
+		return left_caller;
+	case 58:
+		left_caller = 0u;
+		game_over_wait();
+		return left_caller;
+	case 60:
+		left_caller = 0u;
+		name_entry_start(u);
+		return left_caller;
+	case 62:
+		left_caller = 0u;
+		name_entry_run();
+		return left_caller;
+	case 64:
+		left_caller = 0u;
+		name_entry_end();
+		return left_caller;
+	case -128:
+		left_caller = 0u;
+		stage_1_over();
+		return left_caller;
+	case -126:
+		left_caller = 0u;
+		return stage_1_exit(left_caller);
+	case -124:
+		left_caller = 0u;
+		return stage_1_end_phase_2p(u, left_caller);
+	case -122:
+		left_caller = 0u;
+		bonus_1_setup();
+		return left_caller;
+	case -120:
+		left_caller = 0u;
+		bonus_1_draw();
+		return left_caller;
+	case -118:
+		left_caller = 0u;
+		bonus_1_intro_phase_2p();
+		return left_caller;
+	case -116:
+		left_caller = 0u;
+		bonus_1_run_2p();
+		return left_caller;
+	case -114:
+		left_caller = 0u;
+		bonus_1_end_phase();
+		return left_caller;
+	case -112:
+		left_caller = 0u;
+		stage_2_setup_2p();
+		return left_caller;
+	case -110:
+		left_caller = 0u;
+		stage_2_title(u);
+		return left_caller;
+	case -108:
+		left_caller = 0u;
+		return stage_2_begin_2p(u, left_caller);
+	case -106:
+		left_caller = 0u;
+		stage_2_opening();
+		return left_caller;
+	case -104:
+		left_caller = 0u;
+		return stage_2_play(left_caller);
+	case -102:
+		left_caller = 0u;
+		stage_2_after_boss();
+		return left_caller;
+	case -100:
+		left_caller = 0u;
+		stage_2_closing_scene_2p();
+		return left_caller;
+	case -98:
+		left_caller = 0u;
+		stage_2_end_phase(u);
+		return left_caller;
+	case -96:
+		left_caller = 0u;
+		stage_3_forest_setup_2p();
+		return left_caller;
+	case -94:
+		left_caller = 0u;
+		stage_3_forest_title(u);
+		return left_caller;
+	case -92:
+		left_caller = 0u;
+		return stage_3_forest_begin_2p(u, left_caller);
+	case -90:
+		left_caller = 0u;
+		stage_3_forest_opening();
+		return left_caller;
+	case -88:
+		left_caller = 0u;
+		return stage_3_forest_play(left_caller);
+	case -86:
+		left_caller = 0u;
+		return stage_3_forest_cleared_2p(left_caller);
+	case -84:
+		left_caller = 0u;
+		stage_3_forest_over_2p();
+		return left_caller;
+	case -82:
+		left_caller = 0u;
+		return stage_3_forest_exit_2p(left_caller);
+	case -80:
+		return stage_3_forest_end_phase_2p();
+	case -78:
+		left_caller = 0u;
+		stage_3_cemetery_setup_2p();
+		return left_caller;
+	case -76:
+		left_caller = 0u;
+		return stage_3_cemetery_begin(u, left_caller);
+	case -74:
+		left_caller = 0u;
+		stage_3_cemetery_opening();
+		return left_caller;
+	case -72:
+		left_caller = 0u;
+		return stage_3_cemetery_play(left_caller);
+	case -70:
+		left_caller = 0u;
+		stage_3_cemetery_over();
+		return left_caller;
+	case -68:
+		left_caller = 0u;
+		return stage_3_cemetery_exit(left_caller);
+	case -66:
+		left_caller = 0u;
+		return stage_3_cemetery_end_phase_2p(u, left_caller);
+	case -64:
+		left_caller = 0u;
+		stage_4_setup_2p();
+		return left_caller;
+	case -62:
+		left_caller = 0u;
+		stage_4_title(u);
+		return left_caller;
+	case -60:
+		left_caller = 0u;
+		return stage_4_begin_2p(u, left_caller);
+	case -58:
+		left_caller = 0u;
+		stage_4_opening();
+		return left_caller;
+	case -56:
+		left_caller = 0u;
+		return stage_4_play(left_caller);
+	case -54:
+		left_caller = 0u;
+		stage_4_over();
+		return left_caller;
+	case -52:
+		left_caller = 0u;
+		return stage_4_exit(left_caller);
+	case -50:
+		left_caller = 0u;
+		return stage_4_end_phase_2p(left_caller);
+	case -48:
+		left_caller = 0u;
+		stage_5_setup_2p();
+		return left_caller;
+	case -46:
+		left_caller = 0u;
+		stage_5_title(u);
+		return left_caller;
+	case -44:
+		left_caller = 0u;
+		return stage_5_begin_2p(u, left_caller);
+	case -42:
+		left_caller = 0u;
+		stage_5_opening();
+		return left_caller;
+	case -40:
+		left_caller = 0u;
+		return stage_5_play(left_caller);
+	case -38:
+		left_caller = 0u;
+		stage_5_over();
+		return left_caller;
+	case -36:
+		left_caller = 0u;
+		return stage_5_exit_2p(left_caller);
+	case -34:
+		left_caller = 0u;
+		stage_5_closing_scene_2p(u);
+		return left_caller;
+	case -32:
+		left_caller = 0u;
+		stage_5_end_phase(u);
+		return left_caller;
+	case -30:
+		left_caller = 0u;
+		stage_6_setup_2p();
+		return left_caller;
+	case -28:
+		left_caller = 0u;
+		stage_6_title(u);
+		return left_caller;
+	case -26:
+		left_caller = 0u;
+		return stage_6_begin_2p(u, left_caller);
+	case -24:
+		left_caller = 0u;
+		stage_6_opening();
+		return left_caller;
+	case -22:
+		left_caller = 0u;
+		return stage_6_play(left_caller);
+	case -20:
+		left_caller = 0u;
+		stage_6_over();
+		return left_caller;
+	case -18:
+		left_caller = 0u;
+		return stage_6_exit(left_caller);
+	case -16:
+		left_caller = 0u;
+		stage_6_closing_scene_2p(u);
+		return left_caller;
+	case -14:
+		left_caller = 0u;
+		stage_6_end_phase(u);
+		return left_caller;
+	case -12:
+		left_caller = 0u;
+		bonus_2_setup();
+		return left_caller;
+	case -10:
+		left_caller = 0u;
+		bonus_2_draw();
+		return left_caller;
+	case -8:
+		left_caller = 0u;
+		bonus_2_intro_phase_2p();
+		return left_caller;
+	case -6:
+		left_caller = 0u;
+		bonus_2_run_2p();
 		return left_caller;
 	case -4:
 		left_caller = 0u;
@@ -325,16 +685,28 @@ uint32_t step_stage_7(uint16_t u)
 
 /* Stage 7's setup: the gauges hidden, the screen and the scene's variables cleared, the sound stopped,
    its stage entry and the step's scene */
-void stage_7_setup(void)
+void stage_7_setup_4p(void)
 {
 	uint16_t command = 0;
 
 	gauges_shown = 0u;
 	clear_sprites();
-	clear_tile_layers();
+	clear_tile_layers_4p();
 	reset_for_stage();
 	command = 0u;
 	queue_sound_always(command);
+	window_bank = 0x13u;
+	set_lines(window_bank);
+	stage_record_entry = stage_slots[7].record;
+	set_step_scene();
+	step_phase++;
+}
+
+/* Stage 7's setup: the gauges hidden, the screen and the scene's variables cleared, the sound stopped,
+   its stage entry and the step's scene */
+void stage_7_setup_2p(void)
+{
+	stage_setup_start();
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_record_entry = stage_slots[7].record;
@@ -351,7 +723,7 @@ void stage_7_title(uint16_t u)
 }
 
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
-uint32_t stage_7_begin(uint16_t palette_job, uint32_t left_caller)
+uint32_t stage_7_begin_4p(uint16_t palette_job, uint32_t left_caller)
 {
 	uint16_t scroll_x = 0, scroll_y = 0;
 
@@ -359,6 +731,13 @@ uint32_t stage_7_begin(uint16_t palette_job, uint32_t left_caller)
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
+	return stage_7_begin_scene(palette_job, left_caller);
+}
+
+/* Stage 7's start: the scroll (reset_scroll), then the rest of it in stage_7_begin_scene */
+uint32_t stage_7_begin_2p(uint16_t palette_job, uint32_t left_caller)
+{
+	reset_scroll();
 	return stage_7_begin_scene(palette_job, left_caller);
 }
 
@@ -436,7 +815,7 @@ uint32_t stage_7_exit(uint32_t left_caller)
 
 /* Stage 7's closing scene (bank 12 and the actor's story script) until it clears scene_running; then
    18E0-18FF cleared */
-uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
+uint32_t stage_7_closing_scene_4p(uint16_t u, uint32_t left_caller)
 {
 	uint16_t clear_from = 0, clear_to = 0;
 
@@ -448,13 +827,13 @@ uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 	set_lines(window_bank);
 	u = story_stage_7_end(u);
 	run_list_1_objects(&u, &left_caller);
-	u = run_child_objects(u);
+	u = run_child_objects_4p(u);
 	if (scene_running != 0u)
 	{
 		window_bank = 0x13u;
 		set_lines(window_bank);
 		stage_scroll(u);
-		update_players();
+		update_players_4p();
 		return left_caller;
 	}
 	clear_from = scene_state;
@@ -472,7 +851,49 @@ uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players();
+	update_players_4p();
+	return left_caller;
+}
+
+/* Stage 7's closing scene (bank 12 and the actor's story script) until it clears scene_running; then
+   18E0-18FF cleared */
+uint32_t stage_7_closing_scene_2p(uint16_t u, uint32_t left_caller)
+{
+	uint16_t clear_from = 0, clear_to = 0;
+
+	scene_running = 1u;
+	window_bank = 0x12u;
+	set_lines(window_bank);
+	u = stage_7_scene(u);
+	window_bank = 0x1Fu;
+	set_lines(window_bank);
+	u = story_stage_7_end(u);
+	run_list_1_objects(&u, &left_caller);
+	u = run_child_objects_2p(u);
+	if (scene_running != 0u)
+	{
+		window_bank = 0x13u;
+		set_lines(window_bank);
+		stage_scroll(u);
+		request_absent_player_palettes();
+		return left_caller;
+	}
+	clear_from = scene_state;
+	clear_to = scene_substate;
+	io_write8(scene_state, 0u);
+	u = 0x1Fu;
+	while (u != 0u)
+	{
+		mem_write8(clear_to, mem_read8(clear_from));
+		clear_from++;
+		clear_to++;
+		u--;
+	}
+	step_phase++;
+	window_bank = 0x13u;
+	set_lines(window_bank);
+	stage_scroll(u);
+	request_absent_player_palettes();
 	return left_caller;
 }
 

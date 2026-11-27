@@ -459,7 +459,7 @@ uint32_t fat_goon_thrower_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the fat goon that comes down from far away under a balloon, then fights. */
-uint32_t fat_goon_descent_update(uint16_t object, uint8_t state)
+uint32_t fat_goon_descent_update_4p(uint16_t object, uint8_t state)
 {
 	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
@@ -478,7 +478,7 @@ uint32_t fat_goon_descent_update(uint16_t object, uint8_t state)
 		fat_goon_descent_start(object);
 		break;
 	case 2:
-		fat_goon_descent_steps(object);
+		fat_goon_descent_steps_4p(object);
 		break;
 	case -100:
 	case -84:
@@ -527,6 +527,73 @@ uint32_t fat_goon_descent_update(uint16_t object, uint8_t state)
 	case -12:
 	case -8:
 		enemy_set_knock_direction(object, states, zero, negative);
+		break;
+	case -6:
+		fat_goon_delayed_appear(object);
+		break;
+	}
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
+	vector_remove_past_right_edge(object, ignored16);
+	return left_caller;
+}
+
+/* Runs the fat goon that comes down from far away under a balloon, then fights. */
+uint32_t fat_goon_descent_update_2p(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0, left_caller = 0;
+
+	state_2 = (uint8_t)state;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		fat_goon_descent_start(object);
+		break;
+	case 2:
+		fat_goon_descent_steps_2p(object);
+		break;
+	case -100:
+	case -84:
+	case -58:
+	case -30:
+	case 4:
+		vector_enemy_think(object, &ignored16, &ignored);
+		break;
+	case -98:
+	case -82:
+	case -56:
+	case -28:
+	case 6:
+		vector_enemy_act(object, &ignored16, &ignored);
+		break;
+	case -96:
+	case -80:
+	case -54:
+	case -26:
+	case 8:
+		vector_enemy_react(object, &ignored16, &ignored);
+		break;
+	case -94:
+	case -78:
+	case -52:
+	case -24:
+	case 10:
+		vector_enemy_climb(object, &ignored16, &ignored);
+		break;
+	case 12:
+		fat_goon_descent_fall(object);
+		break;
+	case 14:
+		fat_goon_descent_land(object);
+		break;
+	case -108:
+	case -4:
+		fat_goon_reach_ground(object);
+		break;
+	case -106:
+	case -2:
+		fat_goon_entrance_end(object);
 		break;
 	case -6:
 		fat_goon_delayed_appear(object);
@@ -3572,14 +3639,14 @@ uint16_t looping_scenery_update(uint16_t object, uint8_t state)
 }
 
 /* Runs a piece of food lying in the stage until a player eats it. */
-uint16_t food_update(uint16_t object, uint8_t state)
+uint16_t food_update_4p(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = food_states_ADDRESS;
+	states = food_states_ADDRESS_4p;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -3608,8 +3675,45 @@ uint16_t food_update(uint16_t object, uint8_t state)
 	return states;
 }
 
+/* Runs a piece of food lying in the stage until a player eats it. */
+uint16_t food_update_2p(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+
+	state_2 = (uint8_t)state;
+	states = food_states_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = food_start(object);
+		break;
+	case 2:
+		food_lie();
+		break;
+	case -58:
+	case 4:
+	case 34:
+		food_eaten(object);
+		break;
+	case -56:
+	case 6:
+	case 36:
+		food_eaten_shrink(object);
+		break;
+	case -54:
+	case 8:
+	case 38:
+		food_eaten_vanish(object);
+		break;
+	}
+	remove_off_screen(object, carry);
+	return states;
+}
+
 /* Runs food jumping out of the shaking scenery, then lying until eaten or gone. */
-uint16_t food_jump_out_update(uint16_t object, uint8_t state)
+uint16_t food_jump_out_update_4p(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
@@ -3641,9 +3745,55 @@ uint16_t food_jump_out_update(uint16_t object, uint8_t state)
 		food_eaten_vanish(object);
 		break;
 	case 10:
-		food_jump_out_expire(object);
+		food_jump_out_expire_4p(object);
 		break;
 	case 12:
+		food_jump_out_vanish(object);
+		break;
+	}
+	remove_off_screen(object, carry);
+	return states;
+}
+
+/* Runs food jumping out of the shaking scenery, then lying until eaten or gone. */
+uint16_t food_jump_out_update_2p(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+
+	state_2 = (uint8_t)state;
+	states = food_jump_out_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = food_jump_out_start(object);
+		break;
+	case 2:
+		food_jump_out_bounce(object);
+		break;
+	case 4:
+	case 66:
+	case 96:
+		food_eaten(object);
+		break;
+	case 6:
+	case 68:
+	case 98:
+		food_eaten_shrink(object);
+		break;
+	case 8:
+	case 70:
+	case 100:
+		food_eaten_vanish(object);
+		break;
+	case 10:
+		food_jump_out_expire_2p(object);
+		break;
+	case 12:
+		food_jump_out_start_vanish(object);
+		break;
+	case 14:
 		food_jump_out_vanish(object);
 		break;
 	}
@@ -4576,13 +4726,13 @@ uint16_t buzzing_chaser_update(uint16_t object, uint8_t state)
 }
 
 /* Runs food dropped by a character, lying until eaten. */
-uint16_t dropped_food_update(uint16_t object, uint8_t state)
+uint16_t dropped_food_update_4p(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = dropped_food_states_ADDRESS;
+	states = dropped_food_states_ADDRESS_4p;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -4625,13 +4775,63 @@ uint16_t dropped_food_update(uint16_t object, uint8_t state)
 	unreachable();
 }
 
+/* Runs food dropped by a character, lying until eaten. */
+uint16_t dropped_food_update_2p(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+
+	state_2 = (uint8_t)state;
+	states = dropped_food_states_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		return dropped_food_start(object);
+	case -90:
+	case -28:
+	case 2:
+		food_eaten(object);
+		return states;
+	case -88:
+	case -26:
+	case 4:
+		food_eaten_shrink(object);
+		return states;
+	case -86:
+	case -24:
+	case 6:
+		food_eaten_vanish(object);
+		return states;
+	case 8:
+		return girl_with_food_start(object);
+	case 10:
+		girl_with_food_walk_in(object);
+		return states;
+	case 12:
+		return girl_with_food_drop_food(object, states);
+	case 14:
+		girl_with_food_after_drop(object);
+		return states;
+	case 16:
+		girl_with_food_walking();
+		return states;
+	case 18:
+		girl_with_food_turn(object);
+		return states;
+	case 20:
+		girl_with_food_wait(object);
+		return states;
+	}
+	unreachable();
+}
+
 /* Runs the kind A5 character that walks in, maybe with a partner, and drops food. */
-uint16_t girl_with_food_update(uint16_t object, uint8_t state)
+uint16_t girl_with_food_update_4p(uint16_t object, uint8_t state)
 {
 	uint16_t states = 0;
 	uint16_t walker_x = 0;
 
-	states = girl_with_food_states_ADDRESS;
+	states = girl_with_food_states_ADDRESS_4p;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 	{
 	case 0:
@@ -4666,6 +4866,61 @@ uint16_t girl_with_food_update(uint16_t object, uint8_t state)
 		food_eaten_shrink(object);
 		break;
 	case -92:
+	case -32:
+	case -2:
+		food_eaten_vanish(object);
+		break;
+	case -8:
+		states = dropped_food_start(object);
+		break;
+	}
+	walker_x = OBJECT(object)->x;
+	if (!X_BETWEEN(walker_x, PAST_LEFT(0), PAST_RIGHT(0x50)))
+		OBJECT(object)->flags = 0u;
+	return states;
+}
+
+/* Runs the kind A5 character that walks in, maybe with a partner, and drops food. */
+uint16_t girl_with_food_update_2p(uint16_t object, uint8_t state)
+{
+	uint16_t states = 0;
+	uint16_t walker_x = 0;
+
+	states = girl_with_food_states_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	{
+	case 0:
+		states = girl_with_food_start(object);
+		break;
+	case 2:
+		girl_with_food_walk_in(object);
+		break;
+	case 4:
+		states = girl_with_food_drop_food(object, states);
+		break;
+	case 6:
+		girl_with_food_after_drop(object);
+		break;
+	case 8:
+		girl_with_food_walking();
+		break;
+	case 10:
+		girl_with_food_turn(object);
+		break;
+	case 12:
+		girl_with_food_wait(object);
+		break;
+	case -98:
+	case -36:
+	case -6:
+		food_eaten(object);
+		break;
+	case -96:
+	case -34:
+	case -4:
+		food_eaten_shrink(object);
+		break;
+	case -94:
 	case -32:
 	case -2:
 		food_eaten_vanish(object);
@@ -5092,7 +5347,7 @@ void empty_action_19(void)
 
 /* Runs stage 4's kind 8A object by its step: it brings in a goon on its back, sets it down and runs off;
    it can be hit and is removed off screen. */
-void woman_in_green_carrier_update(uint16_t object, uint8_t state)
+void woman_in_green_carrier_update_4p(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -5126,7 +5381,53 @@ void woman_in_green_carrier_update(uint16_t object, uint8_t state)
 		break;
 	case -4:
 	case -2:
-		woman_in_green_carrier_hurt(object);
+		woman_in_green_carrier_hurt_4p(object);
+		break;
+	}
+	object_take_special_hit(object, 0u);
+	vector_remove_past_right_edge(object, ignored16);
+}
+
+/* Runs stage 4's kind 8A object by its step: it brings in a goon on its back, sets it down and runs off;
+   it can be hit and is removed off screen. */
+void woman_in_green_carrier_update_2p(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t ignored16 = 0;
+
+	state_2 = (uint8_t)state;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		woman_in_green_carrier_setup(object);
+		break;
+	case 2:
+		woman_in_green_carrier_pick_up(object);
+		break;
+	case 4:
+		woman_in_green_carrier_carry(object);
+		break;
+	case 6:
+		woman_in_green_carrier_set_down(object);
+		break;
+	case 8:
+		woman_in_green_carrier_straighten(object);
+		break;
+	case 10:
+		woman_in_green_carrier_done(object);
+		break;
+	case 12:
+		woman_in_green_carrier_run_off(object);
+		break;
+	case 14:
+		woman_in_green_carrier_running();
+		break;
+	case -6:
+		next_random();
+		break;
+	case -4:
+	case -2:
+		woman_in_green_carrier_hurt_2p(object);
 		break;
 	}
 	object_take_special_hit(object, 0u);

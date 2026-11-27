@@ -101,8 +101,21 @@ typedef struct
 	uint32_t element;
 } game_table;
 
+#ifdef GAME_VERSIONS
+/* The C of the versions of the program in one (tools/merge_versions.py, CMake's SIMPSONS_GAME_VERSIONS): each has its own
+   tables, and the loader takes the ones of the version the game runs (machine.h's simpsons_version) */
+extern const game_table *const game_versions_tables[];
+extern const size_t game_versions_table_counts[];
+#define game_tables (game_versions_tables[simpsons_version])
+#define game_table_count (game_versions_table_counts[simpsons_version])
+#else
 extern const game_table game_tables[];
 extern const size_t game_table_count;
+#endif
+
+/* A value of each version where code the versions share uses it (tools/merge_versions.py: an address in the ROM that the 2
+   players version has elsewhere), picked by the version the game runs */
+#define VERSIONED(base, version) (simpsons_version == 1 ? (version) : (base))
 
 /* A table read with another width than its elements': 'offset' bytes into it, as the program has it */
 #define TABLE8(table, offset)  DATA8(table##_ADDRESS + (offset))

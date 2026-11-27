@@ -151,7 +151,7 @@ void ghost_on_rope_hurt_flash(uint16_t object)
 
 /* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
    and the knocked-down animation), left one vitality point. */
-uint16_t ghost_on_rope_fall(uint16_t object, uint16_t behaviour_address)
+uint16_t ghost_on_rope_fall_4p(uint16_t object, uint16_t behaviour_address)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0, nearest_player = 0;
@@ -164,6 +164,32 @@ uint16_t ghost_on_rope_fall(uint16_t object, uint16_t behaviour_address)
 	OBJECT(object)->z_speed = 0;
 	OBJECT(object)->shadow_player = 0u;
 	OBJECT(object)->enemy_class = 0;
+	nearest_player = vector_choose_nearest_player(object);
+	command = 0x6C00u;
+	vector_queue_sound(command);
+	vector_measure_target(object, nearest_player);
+	spawn_kind_90_effect(object);
+	behaviour_address = vector_enemy_hurt_become_goon(object);
+	OBJECT(object)->vitality = 1u;
+	return behaviour_address;
+}
+
+/* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
+   and the knocked-down animation), left one vitality point. */
+uint16_t ghost_on_rope_fall_2p(uint16_t object, uint16_t behaviour_address)
+{
+	uint32_t landed = 0;
+	uint16_t command = 0, ignored16 = 0, nearest_player = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+		return behaviour_address;
+	OBJECT(object)->entrance_pending = 0u;
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->z_speed = 0;
+	OBJECT(object)->shadow_player = 0u;
+	OBJECT(object)->enemy_class = 0;
+	OBJECT(object)->entrance_pending = 0u;
 	nearest_player = vector_choose_nearest_player(object);
 	command = 0x6C00u;
 	vector_queue_sound(command);

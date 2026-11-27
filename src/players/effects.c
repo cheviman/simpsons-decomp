@@ -13,7 +13,7 @@
 
 /* Makes the player safe and blinking for 120 frames after it joins, with its mark (its own kind,
    animation 87) above it. */
-void player_start_blinking(uint16_t player)
+void player_start_blinking_4p(uint16_t player)
 {
 	uint8_t attributes = 0, kind = 0;
 
@@ -27,6 +27,36 @@ void player_start_blinking(uint16_t player)
 	OBJECT(player + 0x60u)->animation = 0x87u;
 	OBJECT(player + 0x60u)->attributes = 0u;
 	OBJECT(player)->flags = 0xC4u;
+}
+
+/* Makes the player safe and blinking for 120 frames after it joins, with its mark (its own kind,
+   animation 87) above it. */
+uint16_t player_start_blinking_2p(uint16_t x, uint16_t player)
+{
+	uint8_t a = 0, b = 0;
+	uint8_t attributes = 0, kind = 0;
+	uint32_t kind_halfword = 0;
+
+	attributes = OBJECT(player)->attributes;
+	OBJECT(player)->attributes = attributes & 0x4Fu;
+	OBJECT(player)->player.blink_frames = 0x78u;
+	OBJECT(player + 0x60u)->player.player_state = 0xCu;
+	OBJECT(player + 0x60u)->flags = 0x80u;
+	kind = OBJECT(player)->kind;
+	a = kind;
+	b = 0x87u;
+	if (unk_483C == 0u)
+	{
+		x = character_seats_ADDRESS;
+		a = mem_read8(character_seats_ADDRESS + (int8_t)a);
+		b = 0xCFu;
+	}
+	kind_halfword = ((uint32_t)a << 8) | b;
+	OBJECT(player + 0x60u)->kind = (uint8_t)(kind_halfword >> 8u);
+	OBJECT(player + 0x60u)->animation = (uint8_t)kind_halfword;
+	OBJECT(player + 0x60u)->attributes = 0u;
+	OBJECT(player)->flags = 0xC4u;
+	return x;
 }
 
 /* Compares the player's height after its height speed with its floor (above, at or below). */

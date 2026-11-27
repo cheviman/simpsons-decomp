@@ -319,7 +319,7 @@ uint16_t put_sprite(uint16_t sprite, uint16_t colour)
 }
 
 /* The attract's high score step, by mode_phase */
-void attract_high_scores(uint16_t u)
+void attract_high_scores_4p(uint16_t u)
 {
 	for (;;)
 	{
@@ -332,7 +332,7 @@ void attract_high_scores(uint16_t u)
 			high_scores_draw_background();
 			return;
 		case 4:
-			high_scores_show(u);
+			high_scores_show_4p(u);
 			return;
 		case 6:
 			high_scores_close(u);
@@ -353,26 +353,26 @@ void attract_high_scores(uint16_t u)
 			coin_title_start();
 			return;
 		case 18:
-			coin_title_draw();
+			coin_title_draw_4p();
 			return;
 		case 20:
 			break;
 		case -32:
-			attract_opening_scene(u);
+			attract_opening_scene_4p(u);
 			return;
 		case -30:
-			attract_demo(u);
+			attract_demo_4p(u);
 			return;
 		case -28:
-			attract_title(u);
+			attract_title_4p(u);
 			return;
 		case -26:
 			continue;
 		case -24:
-			attract_warning(u);
+			attract_warning_4p(u);
 			return;
 		case -22:
-			attract_coin_title(u);
+			attract_coin_title_4p(u);
 			return;
 		case -20:
 			attract_clear_screen();
@@ -399,15 +399,107 @@ void attract_high_scores(uint16_t u)
 			title_end();
 			return;
 		case -4:
-			demo_start();
+			demo_start_4p();
 			return;
 		case -2:
-			demo_play(u);
+			demo_play_4p(u);
 			return;
 		}
 		break;
 	}
-	coin_title_blink();
+	coin_title_blink_4p();
+}
+
+/* The attract's high score step, by mode_phase */
+void attract_high_scores_2p(uint16_t u, uint8_t d)
+{
+	for (;;)
+	{
+		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
+		{
+		case 0:
+			high_scores_start(u);
+			return;
+		case 2:
+			high_scores_draw_background();
+			return;
+		case 4:
+			high_scores_show_2p(u, d);
+			return;
+		case 6:
+			high_scores_close(u);
+			return;
+		case 8:
+			warning_skip(u);
+			return;
+		case 10:
+			warning_first_page();
+			return;
+		case 12:
+			warning_second_page();
+			return;
+		case 14:
+			warning_end(u);
+			return;
+		case 16:
+			coin_title_try_start();
+			return;
+		case 18:
+			coin_title_draw_2p();
+			return;
+		case 20:
+			break;
+		case -32:
+			attract_opening_scene_2p(u, d);
+			return;
+		case -30:
+			attract_demo_2p(u, d);
+			return;
+		case -28:
+			attract_title_2p(u, d);
+			return;
+		case -26:
+			continue;
+		case -24:
+			attract_warning_2p(u, d);
+			return;
+		case -22:
+			attract_coin_title_2p(u, d);
+			return;
+		case -20:
+			attract_clear_screen();
+			return;
+		case -18:
+			attract_wait_clear();
+			return;
+		case -16:
+			attract_opening_run(u);
+			return;
+		case -14:
+			attract_next_scene();
+			return;
+		case -12:
+			attract_title_clear();
+			return;
+		case -10:
+			attract_title_wait(u);
+			return;
+		case -8:
+			title_show_notices();
+			return;
+		case -6:
+			title_end();
+			return;
+		case -4:
+			demo_start_2p();
+			return;
+		case -2:
+			demo_play_2p(u);
+			return;
+		}
+		break;
+	}
+	coin_title_blink_2p();
 }
 
 /* Starts the high score screen: queues the tile layers' clear, sets the background colour, the scroll
@@ -456,7 +548,7 @@ void high_scores_draw_background(void)
 }
 
 /* Runs bank 11's high score table for the frame */
-void high_scores_show(uint16_t palette_job)
+void high_scores_show_4p(uint16_t palette_job)
 {
 	window_bank = 0x11u;
 	set_lines(window_bank);
@@ -483,6 +575,49 @@ void high_scores_show(uint16_t palette_job)
 		return;
 	case 14:
 		high_scores_end();
+		return;
+	}
+}
+
+/* Runs bank 11's high score table for the frame */
+void high_scores_show_2p(uint16_t palette_job, uint8_t d)
+{
+	uint8_t a = 0, b = 0;
+	uint16_t text_number = 0;
+	uint8_t stack = 0;
+
+	stack = d;
+	window_bank = 0x11u;
+	set_lines(window_bank);
+	b = stack;
+	a = (uint32_t)game_step << 1;
+	switch ((int8_t)a)
+	{
+	case 0:
+		high_scores_set_up();
+		return;
+	case 2:
+		high_scores_show_first();
+		return;
+	case 4:
+	case 10:
+		high_scores_wave_out();
+		return;
+	case 6:
+		high_scores_clear_sprites();
+		return;
+	case 8:
+		high_scores_show_second();
+		return;
+	case 12:
+		high_scores_fade_out(palette_job);
+		return;
+	case 14:
+		high_scores_end();
+		return;
+	case -2:
+		text_number = ((uint32_t)a << 8) | b;
+		vector_print_game_text(text_number);
 		return;
 	}
 }

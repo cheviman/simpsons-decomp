@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs the game start's portraits screen and counts the players' presses */
-void game_start_portraits(uint16_t u)
+void game_start_portraits_4p(uint16_t u)
 {
 	uint8_t wait = 0;
 	uint16_t controls = 0, subphase_steps = 0;
@@ -20,17 +20,17 @@ void game_start_portraits(uint16_t u)
 
 	scene_running = 0u;
 	game_start_join_players();
-	subphase_steps = game_start_portraits_steps_ADDRESS;
+	subphase_steps = game_start_portraits_steps_ADDRESS_4p;
 	switch ((int8_t)(uint8_t)((uint32_t)step_subphase << 1))
 	{
 	case 0:
-		game_start_draw_portraits(u);
+		game_start_draw_portraits_4p(u);
 		break;
 	case 2:
-		game_start_run_portraits();
+		game_start_run_portraits_4p();
 		break;
 	case 4:
-		portrait_start(subphase_steps, u);
+		portrait_start_4p(subphase_steps, u);
 		break;
 	case 6:
 		portrait_wait_join(subphase_steps, u);
@@ -39,13 +39,13 @@ void game_start_portraits(uint16_t u)
 		portrait_wait(subphase_steps);
 		break;
 	case 10:
-		portrait_come_alive(subphase_steps, u);
+		portrait_come_alive_4p(subphase_steps, u);
 		break;
 	case 12:
-		portrait_blink_now_and_then(subphase_steps);
+		portrait_blink_now_and_then_4p(subphase_steps);
 		break;
 	case 14:
-		portrait_wait_animation(subphase_steps);
+		portrait_wait_animation_4p(subphase_steps);
 		break;
 	}
 	old_skip_wait = skip_wait;
@@ -81,6 +81,49 @@ void game_start_portraits(uint16_t u)
 		players_left = portrait_players_left;
 		portrait_players_left = players_left - 1u;
 	} while (players_left != 1u);
+}
+
+/* Runs the game start's portraits screen and counts the players' presses */
+void game_start_portraits_2p(uint16_t u)
+{
+	uint16_t subphase_steps = 0;
+
+	scene_running = 0u;
+	subphase_steps = game_start_portraits_steps_ADDRESS_2p;
+	switch ((int8_t)(uint8_t)((uint32_t)step_subphase << 1))
+	{
+	case 0:
+		game_start_draw_portraits_2p(u);
+		break;
+	case 2:
+		game_start_count_down(subphase_steps);
+		break;
+	case 4:
+		game_start_set_up_portraits();
+		break;
+	case 6:
+		portrait_start_2p(subphase_steps, u);
+		break;
+	case 8:
+	case 18:
+		portrait_run_state(subphase_steps, u);
+		break;
+	case 10:
+		portrait_select_state(subphase_steps, u);
+		break;
+	case 12:
+		portrait_animate_in(subphase_steps);
+		break;
+	case 14:
+		portrait_blink_now_and_then_2p(subphase_steps);
+		break;
+	case 16:
+		portrait_wait_animation_2p(subphase_steps);
+		break;
+	case 20:
+		portrait_come_alive_2p(subphase_steps, u);
+		break;
+	}
 }
 
 /* Marks in 485B the players who join (pressing, or with free play set up) */
@@ -123,7 +166,7 @@ void game_start_join_players(void)
 }
 
 /* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
-uint16_t game_start_draw_portraits(uint16_t palette_job)
+uint16_t game_start_draw_portraits_4p(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, portrait_area = 0, request = 0, tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
@@ -148,7 +191,7 @@ uint16_t game_start_draw_portraits(uint16_t palette_job)
 	portrait_number = 0u;
 	do
 	{
-		area_record = portrait_areas_ADDRESS + (int8_t)(((uint32_t)portrait_number << 1) << 1);
+		area_record = portrait_areas_ADDRESS_4p + (int8_t)(((uint32_t)portrait_number << 1) << 1);
 		portrait_area = area_record + 2u;
 		tile = PORTRAIT_AREA(area_record)->tiles;
 		portrait_rows_left = 0x14u;
@@ -182,8 +225,92 @@ uint16_t game_start_draw_portraits(uint16_t palette_job)
 	return portrait_area;
 }
 
+/* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
+uint16_t game_start_draw_portraits_2p(uint16_t palette_job)
+{
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object = 0, portrait_area = 0, request = 0, tile = 0, u = 0, x = 0;
+	uint8_t tile_low = 0, tile_high = 0;
+	uint8_t columns_left = 0, rows_left = 0;
+	uint16_t area_record = 0;
+	uint32_t kind_halfword = 0;
+
+	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
+	io_write8(colour_bases_layers_a_b, 0x36u);
+	palette_request_kind = 1u;
+	request = 0x408u;
+	palette_job = vector_palette_request(palette_job, request);
+	palette_request_kind = 2u;
+	request = 0x1Bu;
+	vector_palette_request(palette_job, request);
+	map_scene = 0x80u;
+	map_area = 0u;
+	vector_set_layer_modes();
+	layer_and_columns = 0x2Cu;
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	layer_and_columns = 0x12Cu;
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	portrait_number = 0u;
+	do
+	{
+		area_record = portrait_areas_ADDRESS_2p + (int8_t)(((uint32_t)portrait_number << 1) << 1);
+		portrait_area = area_record + 2u;
+		tile = PORTRAIT_AREA(area_record)->tiles;
+		portrait_rows_left = 0x14u;
+		do
+		{
+			portrait_columns_left = 9u;
+			do
+			{
+				mem_write8(tile - 0x2000u, PORTRAIT_AREA(portrait_area - 0x2u)->colour);
+				tile++;
+				tile_high = tile >> 8;
+				tile_low = (uint8_t)tile;
+				tile_high = (tile_high & 7u) | 0x28u;
+				tile = ((uint32_t)tile_high << 8) | tile_low;
+				columns_left = portrait_columns_left;
+				portrait_columns_left = columns_left - 1u;
+			} while (columns_left != 1u);
+			tile += 0x37u;
+			tile_high = tile >> 8;
+			tile_low = (uint8_t)tile;
+			tile_high = (tile_high & 7u) | 0x28u;
+			tile = ((uint32_t)tile_high << 8) | tile_low;
+			rows_left = portrait_rows_left;
+			portrait_rows_left = rows_left - 1u;
+		} while (rows_left != 1u);
+		portrait_number++;
+	} while (portrait_number != 4u);
+	io_write8(colour_bases_back_sprites_fixed, 0x13u);
+	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	object = OBJECT_ADDRESS(22);
+	unk_48F3 = 0u;
+	do
+	{
+		kind_halfword = 0xC800u | (uint8_t)(0x80u + unk_48F3);
+		OBJECT(object)->kind = (uint8_t)(kind_halfword >> 8u);
+		OBJECT(object)->animation = (uint8_t)kind_halfword;
+		OBJECT(object)->y = 0xA0u;
+		OBJECT(object)->z = 0u;
+		object += 0x60u;
+		unk_48F3++;
+	} while (unk_48F3 != 2u);
+	x = OBJECT_ADDRESS(14);
+	unk_48F3 = 0u;
+	do
+	{
+		u = test_player_records[(int8_t)((uint8_t)((uint32_t)unk_48F3 << 1)) / 2];
+		portrait_start_2p(x, u);
+		x += 0xC0u;
+		unk_48F3++;
+	} while (unk_48F3 != 4u);
+	scene_timer = (scene_timer & 0xFFu) | 0x1000u;
+	step_timer &= 0xFFu;
+	step_subphase++;
+	return x;
+}
+
 /* Runs the four portrait objects */
-uint16_t game_start_run_portraits(void)
+uint16_t game_start_run_portraits_4p(void)
 {
 	uint16_t object = 0, test_player = 0;
 	uint8_t portrait_index = 0;
@@ -194,7 +321,7 @@ uint16_t game_start_run_portraits(void)
 	do
 	{
 		test_player = test_player_records[(int8_t)((uint8_t)((uint32_t)portrait_index << 1)) / 2];
-		object = portrait_run(object, test_player);
+		object = portrait_run_4p(object, test_player);
 		object += 0xC0u;
 		portrait_player_bit = (uint32_t)portrait_player_bit << 1;
 		portrait_index = portrait_index + 1u;
@@ -202,8 +329,27 @@ uint16_t game_start_run_portraits(void)
 	return object;
 }
 
+/* Runs the four portrait objects */
+uint16_t game_start_run_portraits_2p(void)
+{
+	uint16_t object = 0, test_player = 0;
+
+	object = OBJECT_ADDRESS(14);
+	portrait_player_bit = 1u;
+	unk_48F1 = 0u;
+	do
+	{
+		test_player = test_player_records[(int8_t)((uint8_t)((uint32_t)unk_48F1 << 1)) / 2];
+		object = portrait_run_2p(object, test_player);
+		object += 0xC0u;
+		portrait_player_bit = (uint32_t)portrait_player_bit << 1;
+		unk_48F1++;
+	} while (unk_48F1 != 4u);
+	return object;
+}
+
 /* Runs a portrait by its step */
-uint16_t portrait_run(uint16_t object, uint16_t test_player)
+uint16_t portrait_run_4p(uint16_t object, uint16_t test_player)
 {
 	uint8_t step = 0;
 
@@ -211,7 +357,7 @@ uint16_t portrait_run(uint16_t object, uint16_t test_player)
 	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
 	case 0:
-		portrait_start(object, test_player);
+		portrait_start_4p(object, test_player);
 		return object;
 	case 2:
 		portrait_wait_join(object, test_player);
@@ -220,24 +366,64 @@ uint16_t portrait_run(uint16_t object, uint16_t test_player)
 		portrait_wait(object);
 		return object;
 	case 6:
-		portrait_come_alive(object, test_player);
+		portrait_come_alive_4p(object, test_player);
 		return object;
 	case 8:
-		portrait_blink_now_and_then(object);
+		portrait_blink_now_and_then_4p(object);
 		return object;
 	case 10:
-		portrait_wait_animation(object);
+		portrait_wait_animation_4p(object);
 		return object;
 	case -4:
-		return game_start_draw_portraits(test_player);
+		return game_start_draw_portraits_4p(test_player);
 	case -2:
-		return game_start_run_portraits();
+		return game_start_run_portraits_4p();
+	}
+	unreachable();
+}
+
+/* Runs a portrait by its step */
+uint16_t portrait_run_2p(uint16_t object, uint16_t test_player)
+{
+	uint8_t step = 0;
+
+	step = OBJECT(object)->portrait.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		portrait_start_2p(object, test_player);
+		return object;
+	case 2:
+	case 12:
+		portrait_run_state(object, test_player);
+		return object;
+	case 4:
+		portrait_select_state(object, test_player);
+		return object;
+	case 6:
+		portrait_animate_in(object);
+		return object;
+	case 8:
+		portrait_blink_now_and_then_2p(object);
+		return object;
+	case 10:
+		portrait_wait_animation_2p(object);
+		return object;
+	case 14:
+		portrait_come_alive_2p(object, test_player);
+		return object;
+	case -6:
+		return game_start_draw_portraits_2p(test_player);
+	case -4:
+		return game_start_count_down(object);
+	case -2:
+		return game_start_set_up_portraits();
 	}
 	unreachable();
 }
 
 /* Sets the portrait and its shadow up from its record */
-void portrait_start(uint16_t object, uint16_t test_player)
+void portrait_start_4p(uint16_t object, uint16_t test_player)
 {
 	uint16_t kind = 0, kind_and_animation = 0;
 	uint8_t step = 0;
@@ -263,6 +449,33 @@ void portrait_start(uint16_t object, uint16_t test_player)
 	OBJECT(object + 0x60u)->z = 0x58u;
 	step = OBJECT(object)->portrait.step;
 	OBJECT(object)->portrait.step = step + 1u;
+}
+
+/* Sets the portrait and its shadow up from its record */
+void portrait_start_2p(uint16_t object, uint16_t u)
+{
+	uint16_t t1 = 0, portrait_x = 0, t2 = 0, t3 = 0, t4 = 0;
+
+	OBJECT(object)->flags = 0x80u;
+	t1 = mem_read16(u + 2u);
+	OBJECT(object)->kind = t1 >> 8;
+	OBJECT(object)->animation = t1 | 0x80u;
+	portrait_x = mem_read16(u + 4u);
+	OBJECT(object)->x = portrait_x;
+	OBJECT(object)->y = 0x80u;
+	t2 = mem_read16(u + 6u);
+	OBJECT(object)->z = t2;
+	OBJECT(object + 0x60u)->flags = 0u;
+	t3 = mem_read16(u + 8u);
+	OBJECT(object + 0x60u)->kind = (uint8_t)(t3 >> 8u);
+	OBJECT(object + 0x60u)->animation = (uint8_t)t3;
+	t4 = mem_read16(u + 0xAu);
+	OBJECT(object + 0x60u)->x = t4;
+	OBJECT(object + 0x60u)->y = 0x80u;
+	OBJECT(object + 0x60u)->z = 0x58u;
+	OBJECT(object)->portrait.portrait_frame = 0x11u;
+	OBJECT(object)->portrait.frame_wait = 2u;
+	OBJECT(object)->state = 0u;
 }
 
 /* Waits for its player to join */
@@ -296,7 +509,7 @@ void portrait_wait(uint16_t object)
 }
 
 /* Animates the portrait coming alive, then its colours and its voice */
-void portrait_come_alive(uint16_t object, uint16_t test_player)
+void portrait_come_alive_4p(uint16_t object, uint16_t test_player)
 {
 	uint8_t frame = 0;
 	uint16_t command = 0, request = 0, test_player_again = 0;
@@ -341,8 +554,31 @@ void portrait_come_alive(uint16_t object, uint16_t test_player)
 	OBJECT(object)->animation = frame | 0x80u;
 }
 
+/* Animates the portrait coming alive, then its colours and its voice */
+void portrait_come_alive_2p(uint16_t object, uint16_t u)
+{
+	uint16_t request = 0, test_player_again = 0, u_2 = 0;
+	uint16_t saved_test_player = 0;
+	uint8_t t1 = 0;
+	uint16_t t2 = 0;
+
+	saved_test_player = u;
+	palette_request_kind = 1u;
+	t1 = mem_read8(u + 0xCu);
+	request = 0x600u | t1;
+	vector_palette_request(u, request);
+	u_2 = saved_test_player;
+	palette_request_kind = 2u;
+	t2 = mem_read16(u_2 + 0xDu);
+	request = t2;
+	vector_palette_request(u_2, request);
+	test_player_again = saved_test_player;
+	portrait_run_state(object, test_player_again);
+	OBJECT(object)->blocked = 0xFFu;
+}
+
 /* Now and then (at random) plays its idle animation */
-void portrait_blink_now_and_then(uint16_t object)
+void portrait_blink_now_and_then_4p(uint16_t object)
 {
 	uint16_t object_as_number = 0;
 	uint8_t step = 0;
@@ -356,8 +592,23 @@ void portrait_blink_now_and_then(uint16_t object)
 	}
 }
 
+/* Now and then (at random) plays its idle animation */
+void portrait_blink_now_and_then_2p(uint16_t object)
+{
+	uint16_t stack = 0;
+	uint8_t state = 0;
+
+	stack = object;
+	if (((stack + random_number) & 0xF7u) == 0u)
+	{
+		OBJECT(object)->animation = 0x8Bu;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
 /* Waits for the idle animation's end, then waits for the next */
-void portrait_wait_animation(uint16_t object)
+void portrait_wait_animation_4p(uint16_t object)
 {
 	uint8_t animation_flags = 0, step = 0;
 
@@ -366,5 +617,18 @@ void portrait_wait_animation(uint16_t object)
 	{
 		step = OBJECT(object)->portrait.step;
 		OBJECT(object)->portrait.step = step - 1u;
+	}
+}
+
+/* Waits for the idle animation's end, then waits for the next */
+void portrait_wait_animation_2p(uint16_t object)
+{
+	uint8_t animation_flags = 0, state = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 1u) != 0u)
+	{
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state - 1u;
 	}
 }

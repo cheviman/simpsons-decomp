@@ -43,12 +43,12 @@ uint32_t enemy_goon_run(uint16_t object, uint8_t state)
 
 /* Sets the object up as a goon: its setup, facing left, with walk animations by direction, the nearest
    player as its target, the goon's behaviour, and a new target looked for every 16 frames. */
-uint16_t enemy_goon_set_up(uint16_t object)
+uint16_t enemy_goon_set_up_4p(uint16_t object)
 {
 	uint16_t behaviour_address = 0, nearest_player = 0, setup = 0;
 	uint8_t attributes = 0;
 
-	setup = goon_setup_ADDRESS;
+	setup = goon_setup_ADDRESS_4p;
 	start_object_from_setup(object, setup);
 	attributes = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = attributes | 0x40u;
@@ -57,6 +57,26 @@ uint16_t enemy_goon_set_up(uint16_t object)
 	enemy_look_at_target(object, nearest_player);
 	behaviour_address = 0xF144u;
 	OBJECT(object)->behaviour = 0xF144u;
+	OBJECT(object)->retarget_time = 0x10u;
+	return behaviour_address;
+}
+
+/* Sets the object up as a goon: its setup, facing left, with walk animations by direction, the nearest
+   player as its target, the goon's behaviour, and a new target looked for every 16 frames. */
+uint16_t enemy_goon_set_up_2p(uint16_t object)
+{
+	uint16_t behaviour_address = 0, nearest_player = 0, setup = 0;
+	uint8_t attributes = 0;
+
+	setup = goon_setup_ADDRESS_2p;
+	start_object_from_setup(object, setup);
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = attributes | 0x40u;
+	OBJECT(object)->enemy_class = 1;
+	nearest_player = enemy_target_nearest_player(object);
+	enemy_look_at_target(object, nearest_player);
+	behaviour_address = 0xF18Eu;
+	OBJECT(object)->behaviour = 0xF18Eu;
 	OBJECT(object)->retarget_time = 0x10u;
 	return behaviour_address;
 }
@@ -79,13 +99,13 @@ uint16_t enemy_goon_enter(uint16_t object)
 
 /* Turns the object into a plain goon: the goon's setup and behaviour, its old target's side given back,
    run from now on as enemy type 0, thinking. */
-uint16_t enemy_become_goon(uint16_t object)
+uint16_t enemy_become_goon_4p(uint16_t object)
 {
 	uint16_t behaviour = 0, setup = 0, target = 0;
 	uint8_t enemy_class = 0;
 	uint16_t target_2 = 0;
 
-	setup = goon_setup_ADDRESS;
+	setup = goon_setup_ADDRESS_4p;
 	start_object_from_setup(object, setup);
 	enemy_class = OBJECT(object)->enemy_class;
 	if ((int8_t)enemy_class >= 0)
@@ -97,6 +117,34 @@ uint16_t enemy_become_goon(uint16_t object)
 	OBJECT(object)->enemy_class = 1;
 	behaviour = 0xF144u;
 	OBJECT(object)->behaviour = 0xF144u;
+	OBJECT(object)->retarget_time = 0x10u;
+	OBJECT(object)->parameter = 0u;
+	OBJECT(object)->timer = 0u;
+	OBJECT(object)->type = 0;
+	OBJECT(object)->state = 2u;
+	return behaviour;
+}
+
+/* Turns the object into a plain goon: the goon's setup and behaviour, its old target's side given back,
+   run from now on as enemy type 0, thinking. */
+uint16_t enemy_become_goon_2p(uint16_t object)
+{
+	uint16_t behaviour = 0, setup = 0, target = 0;
+	uint8_t enemy_class = 0;
+	uint16_t target_2 = 0;
+
+	setup = goon_setup_ADDRESS_2p;
+	start_object_from_setup(object, setup);
+	enemy_class = OBJECT(object)->enemy_class;
+	if ((int8_t)enemy_class >= 0)
+	{
+		target_2 = OBJECT(object)->target;
+		target = target_2;
+		enemy_leave_side_if_holding(object, target);
+	}
+	OBJECT(object)->enemy_class = 1;
+	behaviour = 0xF18Eu;
+	OBJECT(object)->behaviour = 0xF18Eu;
 	OBJECT(object)->retarget_time = 0x10u;
 	OBJECT(object)->parameter = 0u;
 	OBJECT(object)->timer = 0u;

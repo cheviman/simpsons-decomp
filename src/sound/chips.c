@@ -75,7 +75,7 @@ void write_fm_register(uint16_t fm_write)
 
 /* Starts the YM2151's timer B again (register 12 at F9: some 2 ms) and clears its flag: the main loop's
    pace. */
-void restart_frame_timer(void)
+void restart_frame_timer_4p(void)
 {
 	uint16_t fm_write = 0;
 
@@ -87,6 +87,23 @@ void restart_frame_timer(void)
 	write_fm_register(fm_write);
 	z80_block(20);
 	fm_write = 0x140Au;
+	write_fm_register(fm_write);
+}
+
+/* Starts the YM2151's timer B again (register 12 at F9: some 2 ms) and clears its flag: the main loop's
+   pace. */
+void restart_frame_timer_2p(void)
+{
+	uint16_t fm_write = 0;
+
+	z80_block(27);
+	fm_write = 0x1420u;
+	write_fm_register(fm_write);
+	z80_block(27);
+	fm_write = 0x12F9u;
+	write_fm_register(fm_write);
+	z80_block(20);
+	fm_write = fm_effect_0d_delay_ADDRESS_2p;
 	write_fm_register(fm_write);
 }
 

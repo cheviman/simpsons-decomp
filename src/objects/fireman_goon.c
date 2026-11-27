@@ -13,14 +13,14 @@
 
 /* Sets up the hidden kind 90 enemy, out of play: its x and facing, its wait and its throws by its
    spawn's state. */
-void fireman_goon_setup(uint16_t object)
+void fireman_goon_setup_4p(uint16_t object)
 {
 	uint8_t attributes = 0, start_x_high = 0, start_x_low = 0;
 	uint16_t fireman_goon_start = 0, setup = 0;
 	uint8_t attributes_2 = 0, parameter = 0, attributes_3 = 0, attributes_4 = 0, state = 0;
 	uint16_t old_y = 0, new_y = 0, entry_x = 0, wait = 0;
 
-	setup = fireman_goon_object_setup_ADDRESS;
+	setup = fireman_goon_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	old_y = OBJECT(object)->y;
 	new_y = old_y + 2u;
@@ -35,7 +35,55 @@ void fireman_goon_setup(uint16_t object)
 	OBJECT(object)->behaviour = 0x7BEFu;
 	OBJECT(object)->retarget_time = 0x10u;
 	parameter = OBJECT(object)->parameter;
-	fireman_goon_start = fireman_goon_starts_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
+	fireman_goon_start = fireman_goon_starts_ADDRESS_4p + (int8_t)(((uint32_t)parameter << 1) << 1);
+	entry_x = FIREMAN_GOON_START(fireman_goon_start)->x;
+	start_x_low = (uint8_t)entry_x;
+	start_x_high = (uint8_t)(entry_x >> 8);
+	OBJECT(object)->fireman_goon.start_x = ((uint32_t)start_x_high << 8) | (start_x_low & 0xFFu);
+	if ((uint16_t)(((uint32_t)start_x_high << 8) | (start_x_low & 0xFFu)) >= 0x100u)
+	{
+		attributes_3 = OBJECT(object)->attributes;
+		attributes = attributes_3 | 0x40u;
+	}
+	else
+	{
+		attributes_4 = OBJECT(object)->attributes;
+		attributes = attributes_4 & 0xBFu;
+	}
+	OBJECT(object)->attributes = attributes;
+	wait = (((uint32_t)FIREMAN_GOON_START(fireman_goon_start)->wait << 8u) | FIREMAN_GOON_START(fireman_goon_start)->throws);
+	OBJECT(object)->timer = (uint8_t)(wait >> 8u);
+	OBJECT(object)->fireman_goon.throws_left = (uint8_t)wait;
+	OBJECT(object)->parameter = 0u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Sets up the hidden kind 90 enemy, out of play: its x and facing, its wait and its throws by its
+   spawn's state. */
+void fireman_goon_setup_2p(uint16_t object)
+{
+	uint8_t attributes = 0, start_x_high = 0, start_x_low = 0;
+	uint16_t fireman_goon_start = 0, setup = 0;
+	uint8_t attributes_2 = 0, parameter = 0, attributes_3 = 0, attributes_4 = 0, state = 0;
+	uint16_t old_y = 0, new_y = 0, entry_x = 0, wait = 0;
+
+	setup = fireman_goon_object_setup_ADDRESS_2p;
+	vector_object_setup(object, setup);
+	old_y = OBJECT(object)->y;
+	new_y = old_y + 2u;
+	OBJECT(object)->y = new_y;
+	OBJECT(object)->floor_z = 0u;
+	attributes_2 = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | 0x20u;
+	OBJECT(object)->entrance_pending = 0xFFu;
+	OBJECT(object)->flags = 4u;
+	OBJECT(object)->enemy_class = -1;
+	OBJECT(object)->fireman_goon.vanishes = 1u;
+	OBJECT(object)->behaviour = 0x7BF1u;
+	OBJECT(object)->retarget_time = 0x10u;
+	parameter = OBJECT(object)->parameter;
+	fireman_goon_start = fireman_goon_starts_ADDRESS_2p + (int8_t)(((uint32_t)parameter << 1) << 1);
 	entry_x = FIREMAN_GOON_START(fireman_goon_start)->x;
 	start_x_low = (uint8_t)entry_x;
 	start_x_high = (uint8_t)(entry_x >> 8);

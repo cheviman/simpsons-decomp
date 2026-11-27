@@ -13,7 +13,7 @@
 
 /* Action 00: waits facing its target (longer with fewer players), then strikes (animation A4, hit box
    7BEE). */
-uint16_t goon_wait_then_strike(uint16_t object, uint8_t step)
+uint16_t goon_wait_then_strike_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -81,8 +81,79 @@ uint16_t goon_wait_then_strike(uint16_t object, uint8_t step)
 	unreachable();
 }
 
+/* Action 00: waits facing its target (longer with fewer players), then strikes (animation A4, hit box
+   7BEE). */
+uint16_t goon_wait_then_strike_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_wait_then_strike_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case 0:
+	case 16:
+		return goon_wait_for_target_on_floor(object);
+	case 2:
+		goon_wait_then_strike_swing(object);
+		return step_handlers;
+	case 4:
+		goon_strike_hit(object);
+		return step_handlers;
+	case -26:
+	case -12:
+	case 6:
+		goon_strike_recover(object);
+		return step_handlers;
+	case -24:
+	case -10:
+	case 8:
+		goon_action_end(object);
+		return step_handlers;
+	case -34:
+	case -18:
+		goon_dash_start(object);
+		return step_handlers;
+	case -32:
+		goon_approach_until_close(object);
+		return step_handlers;
+	case -30:
+		goon_approach_strike_hit(object);
+		return step_handlers;
+	case -28:
+		goon_approach_strike_recover(object);
+		return step_handlers;
+	case -22:
+		goon_back_off_start(object);
+		return step_handlers;
+	case -20:
+		goon_back_off_walk(object);
+		return step_handlers;
+	case -16:
+		goon_dash_until_close(object);
+		return step_handlers;
+	case -14:
+		goon_dash_strike_hit(object);
+		return step_handlers;
+	case -8:
+		goon_keep_distance_start(object);
+		return step_handlers;
+	case -6:
+		goon_keep_distance_check(object);
+		return step_handlers;
+	case -4:
+		goon_keep_distance_closing(object);
+		return step_handlers;
+	case -2:
+		goon_keep_distance_backing(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
 /* Action 01: waits facing its target, then strikes the other way (animation B2, hit box 7BEE). */
-uint16_t goon_wait_then_strike_2(uint16_t object, uint8_t step)
+uint16_t goon_wait_then_strike_2_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -142,8 +213,70 @@ uint16_t goon_wait_then_strike_2(uint16_t object, uint8_t step)
 	unreachable();
 }
 
+/* Action 01: waits facing its target, then strikes the other way (animation B2, hit box 7BEE). */
+uint16_t goon_wait_then_strike_2_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_wait_then_strike_2_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case -14:
+	case 0:
+		return goon_wait_for_target_on_floor(object);
+	case 2:
+		goon_wait_then_strike_2_swing(object);
+		return step_handlers;
+	case 4:
+		goon_strike_hit(object);
+		return step_handlers;
+	case 6:
+	case 14:
+	case 22:
+		goon_strike_recover(object);
+		return step_handlers;
+	case 8:
+	case 16:
+	case 24:
+		goon_action_end(object);
+		return step_handlers;
+	case 10:
+		goon_quick_strike_swing(object);
+		return step_handlers;
+	case 12:
+		goon_quick_strike_hit(object);
+		return step_handlers;
+	case 18:
+		goon_quick_strike_2_swing(object);
+		return step_handlers;
+	case 20:
+		goon_quick_strike_2_hit(object);
+		return step_handlers;
+	case 26:
+	case 68:
+		return goon_jump_or_run(object);
+	case 28:
+		goon_jump_attack_leap(object);
+		return step_handlers;
+	case 30:
+	case 72:
+		goon_jump_attack_fall(object);
+		return step_handlers;
+	case 32:
+	case 74:
+		goon_jump_attack_land(object);
+		return step_handlers;
+	case 34:
+		goon_jump_attack_run_end(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
 /* Action 02: strikes at once (animation A5, hit box 7BFE). */
-uint16_t goon_quick_strike(uint16_t object, uint8_t step)
+uint16_t goon_quick_strike_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -203,8 +336,70 @@ uint16_t goon_quick_strike(uint16_t object, uint8_t step)
 	unreachable();
 }
 
+/* Action 02: strikes at once (animation A5, hit box 7BFE). */
+uint16_t goon_quick_strike_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_quick_strike_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case 0:
+		goon_quick_strike_swing(object);
+		return step_handlers;
+	case 2:
+		goon_quick_strike_hit(object);
+		return step_handlers;
+	case -4:
+	case 4:
+	case 12:
+		goon_strike_recover(object);
+		return step_handlers;
+	case -2:
+	case 6:
+	case 14:
+		goon_action_end(object);
+		return step_handlers;
+	case 8:
+		goon_quick_strike_2_swing(object);
+		return step_handlers;
+	case 10:
+		goon_quick_strike_2_hit(object);
+		return step_handlers;
+	case 16:
+	case 58:
+		return goon_jump_or_run(object);
+	case 18:
+		goon_jump_attack_leap(object);
+		return step_handlers;
+	case 20:
+	case 62:
+		goon_jump_attack_fall(object);
+		return step_handlers;
+	case 22:
+	case 64:
+		goon_jump_attack_land(object);
+		return step_handlers;
+	case 24:
+		goon_jump_attack_run_end(object);
+		return step_handlers;
+	case -24:
+	case -10:
+		return goon_wait_for_target_on_floor(object);
+	case -8:
+		goon_wait_then_strike_2_swing(object);
+		return step_handlers;
+	case -6:
+		goon_strike_hit(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
 /* Action 03: strikes at once the other way (animation A3, hit box 7C06). */
-uint16_t goon_quick_strike_2(uint16_t object, uint8_t step)
+uint16_t goon_quick_strike_2_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -264,9 +459,71 @@ uint16_t goon_quick_strike_2(uint16_t object, uint8_t step)
 	unreachable();
 }
 
+/* Action 03: strikes at once the other way (animation A3, hit box 7C06). */
+uint16_t goon_quick_strike_2_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_quick_strike_2_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case 0:
+		goon_quick_strike_2_swing(object);
+		return step_handlers;
+	case 2:
+		goon_quick_strike_2_hit(object);
+		return step_handlers;
+	case -12:
+	case -4:
+	case 4:
+		goon_strike_recover(object);
+		return step_handlers;
+	case -10:
+	case -2:
+	case 6:
+		goon_action_end(object);
+		return step_handlers;
+	case 8:
+	case 50:
+		return goon_jump_or_run(object);
+	case 10:
+		goon_jump_attack_leap(object);
+		return step_handlers;
+	case 12:
+	case 54:
+		goon_jump_attack_fall(object);
+		return step_handlers;
+	case 14:
+	case 56:
+		goon_jump_attack_land(object);
+		return step_handlers;
+	case 16:
+		goon_jump_attack_run_end(object);
+		return step_handlers;
+	case -32:
+	case -18:
+		return goon_wait_for_target_on_floor(object);
+	case -16:
+		goon_wait_then_strike_2_swing(object);
+		return step_handlers;
+	case -14:
+		goon_strike_hit(object);
+		return step_handlers;
+	case -8:
+		goon_quick_strike_swing(object);
+		return step_handlers;
+	case -6:
+		goon_quick_strike_hit(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
 /* Action 04: by a chance the game's rank gives, jumps at its target and comes down striking; else runs a
    little. */
-uint16_t goon_jump_attack(uint16_t object, uint8_t step)
+uint16_t goon_jump_attack_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -292,6 +549,69 @@ uint16_t goon_jump_attack(uint16_t object, uint8_t step)
 	case 8:
 		goon_jump_attack_run_end(object);
 		return step_handlers;
+	case -26:
+		return goon_wait_for_target_on_floor(object);
+	case -24:
+		goon_wait_then_strike_2_swing(object);
+		return step_handlers;
+	case -22:
+		goon_strike_hit(object);
+		return step_handlers;
+	case -20:
+	case -12:
+	case -4:
+		goon_strike_recover(object);
+		return step_handlers;
+	case -18:
+	case -10:
+	case -2:
+		goon_action_end(object);
+		return step_handlers;
+	case -16:
+		goon_quick_strike_swing(object);
+		return step_handlers;
+	case -14:
+		goon_quick_strike_hit(object);
+		return step_handlers;
+	case -8:
+		goon_quick_strike_2_swing(object);
+		return step_handlers;
+	case -6:
+		goon_quick_strike_2_hit(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
+/* Action 04: by a chance the game's rank gives, jumps at its target and comes down striking; else runs a
+   little. */
+uint16_t goon_jump_attack_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_jump_attack_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case 0:
+	case 42:
+		return goon_jump_or_run(object);
+	case 2:
+		goon_jump_attack_leap(object);
+		return step_handlers;
+	case 4:
+	case 46:
+		goon_jump_attack_fall(object);
+		return step_handlers;
+	case 6:
+	case 48:
+		goon_jump_attack_land(object);
+		return step_handlers;
+	case 8:
+		goon_jump_attack_run_end(object);
+		return step_handlers;
+	case -40:
 	case -26:
 		return goon_wait_for_target_on_floor(object);
 	case -24:
@@ -475,7 +795,7 @@ void goon_grab(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_
 
 /* Action 18: with fewer than 3 players present keeps 30 to 50 away from its target for 40 frames, facing
    the way it moves. */
-uint16_t goon_keep_distance(uint16_t object, uint8_t step)
+uint16_t goon_keep_distance_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -497,6 +817,79 @@ uint16_t goon_keep_distance(uint16_t object, uint8_t step)
 		goon_keep_distance_backing(object);
 		break;
 	case 8:
+		step_handlers = goon_wait_for_target_on_floor(object);
+		break;
+	case 10:
+		goon_wait_then_strike_swing(object);
+		break;
+	case 12:
+		goon_strike_hit(object);
+		break;
+	case -18:
+	case -4:
+	case 14:
+		goon_strike_recover(object);
+		break;
+	case -16:
+	case -2:
+	case 16:
+		goon_action_end(object);
+		break;
+	case -26:
+	case -10:
+		goon_dash_start(object);
+		break;
+	case -24:
+		goon_approach_until_close(object);
+		break;
+	case -22:
+		goon_approach_strike_hit(object);
+		break;
+	case -20:
+		goon_approach_strike_recover(object);
+		break;
+	case -14:
+		goon_back_off_start(object);
+		break;
+	case -12:
+		goon_back_off_walk(object);
+		break;
+	case -8:
+		goon_dash_until_close(object);
+		break;
+	case -6:
+		goon_dash_strike_hit(object);
+		break;
+	}
+	vector_face_direction(object);
+	return step_handlers;
+}
+
+/* Action 18: with fewer than 3 players present keeps 30 to 50 away from its target for 40 frames, facing
+   the way it moves. */
+uint16_t goon_keep_distance_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_keep_distance_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case 0:
+		goon_keep_distance_start(object);
+		break;
+	case 2:
+		goon_keep_distance_check(object);
+		break;
+	case 4:
+		goon_keep_distance_closing(object);
+		break;
+	case 6:
+		goon_keep_distance_backing(object);
+		break;
+	case 8:
+	case 24:
 		step_handlers = goon_wait_for_target_on_floor(object);
 		break;
 	case 10:
@@ -1006,7 +1399,7 @@ uint16_t shovel_goon_far_strike(uint16_t object, uint8_t step)
 }
 
 /* Action 3D: walks away from its target for 20 frames. */
-uint16_t goon_back_off(uint16_t object, uint8_t step)
+uint16_t goon_back_off_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -1054,6 +1447,76 @@ uint16_t goon_back_off(uint16_t object, uint8_t step)
 		goon_keep_distance_backing(object);
 		return step_handlers;
 	case 22:
+		return goon_wait_for_target_on_floor(object);
+	case 24:
+		goon_wait_then_strike_swing(object);
+		return step_handlers;
+	case 26:
+		goon_strike_hit(object);
+		return step_handlers;
+	case -10:
+		goon_approach_until_close(object);
+		return step_handlers;
+	case -8:
+		goon_approach_strike_hit(object);
+		return step_handlers;
+	case -6:
+		goon_approach_strike_recover(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
+/* Action 3D: walks away from its target for 20 frames. */
+uint16_t goon_back_off_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_back_off_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case 0:
+		goon_back_off_start(object);
+		return step_handlers;
+	case 2:
+		goon_back_off_walk(object);
+		return step_handlers;
+	case -12:
+	case 4:
+		goon_dash_start(object);
+		return step_handlers;
+	case 6:
+		goon_dash_until_close(object);
+		return step_handlers;
+	case 8:
+		goon_dash_strike_hit(object);
+		return step_handlers;
+	case -4:
+	case 10:
+	case 28:
+		goon_strike_recover(object);
+		return step_handlers;
+	case -2:
+	case 12:
+	case 30:
+		goon_action_end(object);
+		return step_handlers;
+	case 14:
+		goon_keep_distance_start(object);
+		return step_handlers;
+	case 16:
+		goon_keep_distance_check(object);
+		return step_handlers;
+	case 18:
+		goon_keep_distance_closing(object);
+		return step_handlers;
+	case 20:
+		goon_keep_distance_backing(object);
+		return step_handlers;
+	case 22:
+	case 38:
 		return goon_wait_for_target_on_floor(object);
 	case 24:
 		goon_wait_then_strike_swing(object);
@@ -1247,7 +1710,7 @@ uint16_t umbrella_goon_quick_strike(uint16_t object, uint8_t step)
 }
 
 /* Action 17: dashes at its target and, when close in line with it, strikes (animation B8, hit box 7C16). */
-uint16_t goon_dash_strike(uint16_t object, uint8_t step)
+uint16_t goon_dash_strike_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -1315,9 +1778,79 @@ uint16_t goon_dash_strike(uint16_t object, uint8_t step)
 	unreachable();
 }
 
+/* Action 17: dashes at its target and, when close in line with it, strikes (animation B8, hit box 7C16). */
+uint16_t goon_dash_strike_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_dash_strike_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case -16:
+	case 0:
+		goon_dash_start(object);
+		return step_handlers;
+	case 2:
+		goon_dash_until_close(object);
+		return step_handlers;
+	case 4:
+		goon_dash_strike_hit(object);
+		return step_handlers;
+	case -8:
+	case 6:
+	case 24:
+		goon_strike_recover(object);
+		return step_handlers;
+	case -6:
+	case 8:
+	case 26:
+		goon_action_end(object);
+		return step_handlers;
+	case 10:
+		goon_keep_distance_start(object);
+		return step_handlers;
+	case 12:
+		goon_keep_distance_check(object);
+		return step_handlers;
+	case 14:
+		goon_keep_distance_closing(object);
+		return step_handlers;
+	case 16:
+		goon_keep_distance_backing(object);
+		return step_handlers;
+	case 18:
+	case 34:
+		return goon_wait_for_target_on_floor(object);
+	case 20:
+		goon_wait_then_strike_swing(object);
+		return step_handlers;
+	case 22:
+		goon_strike_hit(object);
+		return step_handlers;
+	case -14:
+		goon_approach_until_close(object);
+		return step_handlers;
+	case -12:
+		goon_approach_strike_hit(object);
+		return step_handlers;
+	case -10:
+		goon_approach_strike_recover(object);
+		return step_handlers;
+	case -4:
+		goon_back_off_start(object);
+		return step_handlers;
+	case -2:
+		goon_back_off_walk(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
 /* Action 27: runs up to its target and, when close in line with it, strikes (animation B9, sound 4800,
    hit box 7C1E), then recovers (animation BA). */
-uint16_t goon_approach_strike(uint16_t object, uint8_t step)
+uint16_t goon_approach_strike_4p(uint16_t object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -1374,6 +1907,77 @@ uint16_t goon_approach_strike(uint16_t object, uint8_t step)
 		goon_keep_distance_backing(object);
 		return step_handlers;
 	case 34:
+		return goon_wait_for_target_on_floor(object);
+	case 36:
+		goon_wait_then_strike_swing(object);
+		return step_handlers;
+	case 38:
+		goon_strike_hit(object);
+		return step_handlers;
+	}
+	unreachable();
+}
+
+/* Action 27: runs up to its target and, when close in line with it, strikes (animation B9, sound 4800,
+   hit box 7C1E), then recovers (animation BA). */
+uint16_t goon_approach_strike_2p(uint16_t object, uint8_t step)
+{
+	uint8_t step_2 = 0;
+	uint16_t step_handlers = 0;
+
+	step_2 = (uint8_t)step;
+	step_handlers = goon_approach_strike_steps_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
+	{
+	case 0:
+	case 16:
+		goon_dash_start(object);
+		return step_handlers;
+	case 2:
+		goon_approach_until_close(object);
+		return step_handlers;
+	case 4:
+		goon_approach_strike_hit(object);
+		return step_handlers;
+	case 6:
+		goon_approach_strike_recover(object);
+		return step_handlers;
+	case 8:
+	case 22:
+	case 40:
+		goon_strike_recover(object);
+		return step_handlers;
+	case 10:
+	case 24:
+	case 42:
+		goon_action_end(object);
+		return step_handlers;
+	case 12:
+		goon_back_off_start(object);
+		return step_handlers;
+	case 14:
+		goon_back_off_walk(object);
+		return step_handlers;
+	case 18:
+		goon_dash_until_close(object);
+		return step_handlers;
+	case 20:
+		goon_dash_strike_hit(object);
+		return step_handlers;
+	case 26:
+		goon_keep_distance_start(object);
+		return step_handlers;
+	case 28:
+		goon_keep_distance_check(object);
+		return step_handlers;
+	case 30:
+		goon_keep_distance_closing(object);
+		return step_handlers;
+	case 32:
+		goon_keep_distance_backing(object);
+		return step_handlers;
+	case 34:
+	case 50:
 		return goon_wait_for_target_on_floor(object);
 	case 36:
 		goon_wait_then_strike_swing(object);

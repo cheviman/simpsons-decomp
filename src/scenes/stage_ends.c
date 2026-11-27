@@ -3977,7 +3977,7 @@ void stage_5_end_show_players(uint16_t *p_x, uint16_t *p_u)
 
 /* A stage's closing scene: two palette effects, the gorge's area 3 and the players who played, the
    absent players' places blanked. */
-void stage_end_show_players(uint16_t *p_default_object, uint16_t *p_u)
+void stage_end_show_players_4p(uint16_t *p_default_object, uint16_t *p_u)
 {
 	uint16_t u = (uint16_t)*p_u;
 	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_player = 0, object = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0;
@@ -3994,6 +3994,61 @@ void stage_end_show_players(uint16_t *p_default_object, uint16_t *p_u)
 	map_area = 3u;
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
+	scroll_y = 0u;
+	vector_set_scroll_y(scroll_y);
+	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
+	io_write8(colour_bases_layers_a_b, 0x36u);
+	layer_and_columns = 0x40u;
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	layer_then_player = 0x126u;
+	vector_draw_layer_strips(layer_then_player, &default_object, &u_2);
+	shown_player = 0u;
+	shown_player_bit = 1u;
+	do
+	{
+		if ((players_present & shown_player_bit) != 0u)
+		{
+			layer_then_player = (layer_then_player & 0xFFu) | ((uint32_t)(uint8_t)(shown_player + 9u) << 8);
+			object = scene_put_placement(default_object, layer_then_player);
+			OBJECT(object)->attributes = 0x20u;
+		}
+		else
+		{
+			layer_then_player = (uint32_t)shown_player << 8;
+			blank_absent_player(layer_then_player);
+		}
+		shown_player_bit = (uint32_t)shown_player_bit << 1;
+		shown_player++;
+	} while (shown_player != 4u);
+	io_write8(colour_bases_back_sprites_fixed, 0x13u);
+	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	io_write16(scene_wait, 0x40u);
+	old_scene_state = io_read8(scene_state);
+	io_write8(scene_state, old_scene_state + 1u);
+	*p_default_object = default_object;
+	*p_u = u_2;
+}
+
+/* A stage's closing scene: two palette effects, the gorge's area 3 and the players who played, the
+   absent players' places blanked. */
+void stage_end_show_players_2p(uint16_t *p_default_object, uint16_t *p_u)
+{
+	uint16_t u = (uint16_t)*p_u;
+	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_player = 0, object = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0;
+	uint8_t old_scene_state = 0;
+
+	palette_request_kind = 2u;
+	request = 0x12u;
+	u = vector_palette_request(u, request);
+	io_write16(scene_palette_effect, u);
+	palette_request_kind = 2u;
+	request = 0x13u;
+	u = vector_palette_request(u, request);
+	io_write16(staff_roll_line, u);
+	map_area = 3u;
+	scroll_x = 0xFFF0u;
+	vector_set_scroll_x(scroll_x);
+	layer_a_scroll_x = 0u;
 	scroll_y = 0u;
 	vector_set_scroll_y(scroll_y);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
