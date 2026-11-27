@@ -37,8 +37,6 @@ comment reset_for_game_from_dark Clears the palette (clear_palette), then goes o
 comment coin_title_try_start Goes on into coin_title_start unless a layer clear is pending (layer_clear_pending, 485D), in which case it moves mode_phase (4802) on
 07B04E  func  stage_setup_start
 comment stage_setup_start What every stage's setup starts with: 486A cleared, the gauges hidden, the sprites and the scene's variables cleared, the sound stopped and the tile layers cleared
-07B0B8  func  stage_play_frame_end
-comment stage_play_frame_end The end of a stage's frame, entered with B and CC pushed for its first bank change: bank 1C's 6000, bank 1F's 603F and bank 13's 6009, the absent players' palettes (request_absent_player_palettes) and game_phase_check
 07B0EA  func  reset_scroll
 comment reset_scroll Puts the scroll back to 0 across and down (set_scroll_x, set_scroll_y), as the stages' starts do
 07B1DB  func  request_absent_player_palettes
@@ -148,8 +146,9 @@ comment unused_vector_to_print_big_character Unused: goes to print_big_character
 07D51A  fill  1
 
 # the seats' buttons: the IRQ reads player 1's and player 2's inputs (1F90, 1F91) into a record of 3 bytes each,
-# as player_input's first three (078C36-078C48 "LDU #$1F90; LDX #$4A30; CLRA; LBSR $8D6A", "LDU #$1F91; LDX #$4A33")
-4A30  var  seat_inputs[2]  seat_input
+# as player_input's first three (078C36-078C48 "LDU #$1F90; LDX #$4A30; CLRA; LBSR $8D6A", "LDU #$1F91; LDX #$4A33"):
+# a seat_input each, the bytes named as the base's player_controls are (the records by the pointers to them)
+4A30  var  seat_inputs[6]  u8
 struct seat_input 03
 field seat_input 00 now u8
 field seat_input 01 last u8
@@ -162,12 +161,12 @@ field seat_input 02 pressed u8
 # first seat, Lisa's for the second), the other seat's cursor, the character the seat plays (49F4, 49F5)
 struct player 27 rom
 field player 1B seat_pressed u16
-field player 1D seat_cursor u16
-field player 1F seat_inputs u16 seat_input
+field player 1D seat_character u16
+field player 1F seat_controls u16 seat_input
 field player 21 seat_first_bit u8
 field player 22 seat_first_character u8
-field player 23 other_seat_cursor u16
-field player 25 seat_character u16
+field player 23 other_seat_character u16
+field player 25 seat_chosen_character u16
 07E853  table  player_variable_records[2]  player
 07E8A1  table  more_player_variable_records[2]  character_record
 struct character_record 1B rom
@@ -194,9 +193,6 @@ comment unused_eeprom_send_ones Unused: clocks eight 1 bits into the EEPROM.
 # character (07B3EB "LDY #$4A3A" ... 07B3F7 "STB A,Y")
 49F4  var  seat_chosen_characters[2]  u8
 4A3A  var  character_seats[4]  u8
-field player 1D seat_character u16
-field player 23 other_seat_character u16
-field player 25 seat_chosen_character u16
 
 # --- bank 20: the gauges, one a seat
 # a seat's gauge record (gauge_player_records' two entries, 041294: 7298, 72B1), 25 bytes: the base's without the
@@ -237,6 +233,7 @@ field gauge_character 07 bit u8
 0412F7  table  seat_2_shown_characters[5]  u8
 # the gauges' columns and colours are two tables of bytes (the base's are records of both): 040CE3 "LDX #$730E; LDA
 # A,X", 040CEB "LDX #$7312; LDA #$09,S; LDA A,X"
+drop gauge_player_columns
 04130E  table  gauge_player_columns[4]  u8
 041312  table  gauge_colours[6]  u8
 # the gauges' pictures, 20 (the table ends where its first picture starts, 7340)
@@ -250,6 +247,7 @@ field gauge_character 07 bit u8
 # and what is left of bonus_2_player_x: the 2 players version works out the players' x (020E50 "LDX #$0078; LEAX
 # D,X") and keeps the four words after them, which bonus_2_place_meter reads from 021D51 by field 04 (020E57 "LDX
 # #$7D51; LDA #$04,U; ASLA; LDD A,X": 10 to 13)
+drop bonus_2_level_object_offsets
 021D59  table  bonus_2_level_object_offsets[6]  xz_offset
 021D65  table  bonus_2_player_x[4]  u16
 
@@ -293,3 +291,22 @@ comment unused_seat_character_bit Unused: B = the bit of the character at [#$04,
 # six more entries of bank 27's animation table at 04E99C (the walk takes 54), which no kind's index reaches: up to
 # the first animation after it (04EA14)
 04EA08  table  unreached_animation_entries[6]  u16
+
+# --- bank 11: the ending's steps (022773 "LDX #$765D; LDA $18E0; ASLA; JMP [A,X]", 18E0 counted up from 0 by each
+# step's INC $18E0): the seven the base's table has, as the walk reads them forwards up to ending_family_waits; the
+# index is signed, and read backwards the last two of high_score_icons ("79 7D") would be an entry, 02397D, which
+# decodes up to an RTI
+02365D  data  ending_steps  record=2 count=7 code=0
+
+# --- bank 19: the goon lift's states (032EDB "LDU #$7D52; ASLB; JSR [B,U]"), the eight the base's comment names: read
+# backwards, the last two of robot_part_zooms ("B0 B8") would be an entry, 07B0B8, which this version's fixed program
+# has at the start of an instruction (the middle of a stage's frame, LDB #$1C after PUSHS B,CC)
+drop goon_lift_states
+033D52  data  goon_lift_states  record=2 count=8 code=0
+
+# --- fixed program: the hit reactions by kind (07CCC3 and 07CD2D "JMP [A,U]", U = #$F17E, A = (field 1E - 11) x 2):
+# enemy_take_hit leaves past its caller (07CC5C "CMPA #$03; LBHI", PULLS D,PC) for a kind past 3, so the four entries;
+# read on, the first four bytes of goon_hit_box ("92 94 8E 90") would be entries, 079294 and 078E90, which this
+# version's fixed program has at the start of instructions
+drop enemy_hit_kind_reactions
+07F17E  data  enemy_hit_kind_reactions  record=2 count=4 code=0

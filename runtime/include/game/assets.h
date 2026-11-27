@@ -4,14 +4,15 @@
  *                 into the board's memories
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    26-11-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
  *    What the game reads at start instead of the ROM set (runtime/src/assets.c): the tiles and the sprites (PNG
  *    sheets) into the video chips' memories, as the chips read them; the samples (WAV) into the K053260's; and
  *    the data of both programs (text pieces by name, the sound program's music from the songs' MIDI files), kept
- *    as its pieces by the places the programs know them by; and the factory EEPROM (eeprom.txt). The programs'
+ *    as its pieces by the places the programs know them by; the factory EEPROM (eeprom.txt); and the set they are
+ *    from (set.txt), the version of the program the game runs on them. The programs'
  *    code is not in the assets (it is C): no piece is there (but the code the 053248's map engines read as tiles,
  *    which the data gives too).
  *    The data's 'record' lines are by the structures data/structures.txt gives (their values' types): the
@@ -65,6 +66,10 @@ const char *game_assets_load(const char *folder);
    assets give nothing (the program's code) */
 const uint8_t *game_assets_program_at(uint32_t place);
 const uint8_t *game_assets_sound_at(uint32_t place);
+
+/* Which set the last load's assets are from (set.txt, MAME's name): 0 simpsons, 1 simpsons2p, 2 simpsons2pj, as
+   game/extract.h's game_rom_set gives them; 0 for assets that do not say (extracted before the versions) */
+int game_assets_set(void);
 
 #ifdef __cplusplus
 }

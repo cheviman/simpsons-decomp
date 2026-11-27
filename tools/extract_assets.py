@@ -3,7 +3,7 @@ Name:        extract_assets.py
 Description: The Simpsons' assets from the player's ROM set into common formats, by subject, and back byte for byte
 Version:     0.1.0
 Created:     06-11-2026
-Modified:    06-11-2026
+Modified:    26-11-2026
 Author:      Sebastian Toyos
 
 Usage: python tools/extract_assets.py [rom folder or .zip] [--check] [--out FOLDER]   (assets/ by default)
@@ -26,9 +26,11 @@ Writes the assets the game loads (none of them goes into the repository):
             bytes no sample plays; samples.txt says where each goes.
   eeprom.txt  the ER5911's 128 bytes as the board leaves the factory (simpsons.12c.nv: the settings the game starts
             with; without them it boots upside down and reports the EEPROM bad), u8 lines in hex.
+  set.txt   MAME's name of the set the assets are from (simpsons, simpsons2p, simpsons2pj): the version of the program
+            the game runs on them (machine.h's simpsons_version: where it waits for its frames, its ROM test's sums).
 With --check, the tile, sprite and sample ROM files are rebuilt from the assets and compared with the set's, byte for byte,
 and the programs' data bytes with the programs' (the sound program's music from the MIDI files; nothing is written),
-and the EEPROM's with the set's.
+the EEPROM's with the set's, and the set's name with the set's.
 """
 import bisect
 import re
@@ -292,6 +294,7 @@ def split_words(region, lanes):
 
 
 EEPROM_FILE = "eeprom.txt"
+SET_FILE = "set.txt"
 
 
 def write_eeprom(path, data):
@@ -307,6 +310,21 @@ def read_eeprom(path):
         if line and line[0] == "u8":
             data += bytes(int(item, 16) for item in line[1:])
     return bytes(data)
+
+
+def write_set(path, name):
+    path.write_text("# MAME's name of the ROM set these assets are from (the version of the program the game runs)\n"
+                    f"{name}\n", encoding="ascii")
+
+
+def read_set(path):
+    """The set's name set.txt gives (the base's where there is none, as the game takes it: assets extracted before
+    the versions), or None if it names none"""
+    if not path.exists():
+        return rom.SET_NAME
+    words = [line.split("#", 1)[0].strip() for line in path.read_text(encoding="ascii").splitlines()]
+    words = [word for word in words if word]
+    return words[0] if words else None
 
 
 def main():
@@ -345,6 +363,10 @@ def main():
         same = read_eeprom(out / EEPROM_FILE) == rom.build_eeprom(found_set)
         failures += not same
         print(f"the EEPROM: {'the same' if same else 'DIFFERENT'}")
+        named = read_set(out / SET_FILE)
+        same = named == rom.set_of(found_set)
+        failures += not same
+        print(f"the set: {'the same' if same else f'DIFFERENT ({named} for {rom.set_of(found_set)})'}")
         region = sound_assets.read(out / "sounds", len(rom.build_samples(found_set)))
         at = 0
         for name in SAMPLE_FILES:
@@ -429,6 +451,8 @@ def main():
     print(f"sounds: {samples} samples, {rest} pieces no sample plays")
     write_eeprom(out / EEPROM_FILE, rom.build_eeprom(found_set))
     print("eeprom: the factory settings")
+    write_set(out / SET_FILE, rom.set_of(found_set))
+    print(f"set: {rom.set_of(found_set)}")
     return 0
 
 
