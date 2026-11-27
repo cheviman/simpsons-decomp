@@ -3,7 +3,7 @@
  *    Description: the stage's spawns by the scroll, the free-slot search, child objects, the enemy limit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by

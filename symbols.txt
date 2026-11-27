@@ -13267,6 +13267,12 @@ comment dreamland_boss_end_poses Ends the round of poses and sends the boss leap
 # step 8: "LDU #$7842; LDB #$52,X" (6649 6673 66B2 66C5 66EC 66F4), "LBRA $638C"
 03463D  func  dreamland_boss_leap
 comment dreamland_boss_leap The second form's leap at its player, by field 52.
+# its steps (03463D "LDU #$7842; LDB #$52,X; ASLB; JSR [B,U]"): field 52 is 0 as the leap starts (034621 "CLR
+# #$52,X"), its steps move it up to 5 (INC at 03466D, 0346AB, 0346BC and 0346F1, 0346E8 "LDA #$04; STA #$52,X") and
+# the landing clears it (034707), so the six; read on, the first two of the speeds after them ("30 60") are no code
+# address, and read backwards the last two of object_1a_pose_animations ("84 84") would be an entry, 078484, which the
+# 2 players version has at the start of a function (boot_main_loop)
+035842  data  dreamland_boss_leap_steps  record=2 count=6 code=0
 # 034649 "LDA #$01; STA #$43,X", stopped, "LBSR $8620; LBSR $8626", "LDA #$8B", "LBRA $85C9"
 034649  func  dreamland_boss_leap_crouch
 comment dreamland_boss_leap_crouch Crouches the boss, turned to the nearest player.
@@ -18129,7 +18135,11 @@ local draw_tile_picture 07C51C u places tile_picture_entry
 # 032E70 "LDU #$7D16", 032E74 "JMP [B,U]" (index B: its state, as the object lists' dispatchers pass it: 07CB6F "LDD #$01,X"): robot_part_setup robot_part_launch robot_part_fly_away; the scenarios jump to 3 of its 3 (was loaded_table_033D16)
 033D16  data  robot_part_states
 # 032EDB "LDU #$7D52", 032EDF "JSR [B,U]" (index B: its state, as the object lists' dispatchers pass it: 07CB6F "LDD #$01,X"): goon_lift_setup goon_lift_arrive goon_lift_stop goon_lift_descend goon_lift_settle goon_lift_open goon_lift_rise goon_lift_remove; the scenarios jump to 8 of its 8; without its length the analysis reads 1 before it (its neighbours' entries) (was loaded_table_033D52)
-033D52  data  goon_lift_states
+# the eight: the state (field 02) starts at 0 and each state's handler moves it on once (INC #$02,X at 032EF4, 032F1B,
+# 032F38, 032F4C, 032F5D, 032F70, 032F84), the last one taking the object away (032F8D "CLR #$00,X"); read backwards,
+# the last two of robot_part_zooms ("B0 B8") would be an entry, 07B0B8 (the 2 players version has an instruction's
+# start there)
+033D52  data  goon_lift_states  record=2 count=8 code=0
 # 032F91 "LDU #$7D88", 032F95 "JSR [B,U]" (index B: its state, as the object lists' dispatchers pass it: 07CB6F "LDD #$01,X"): goon_lift_part_setup goon_lift_part_wait_for_lift goon_lift_part_change goon_lift_part_idle; the scenarios jump to 4 of its 4 (was loaded_table_033D88)
 033D88  data  goon_lift_part_states
 # 033157 "LDU #$7E4A", 03315B "JMP [B,U]" (index B: its step, field 29, as enemy_attack passes it): donut_roll_start donut_roll_go donut_roll_end; the scenarios jump to 2 of its 3 (was loaded_table_033E4A)

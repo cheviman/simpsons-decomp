@@ -3,7 +3,7 @@
  *    Description: the game's start: the four portraits the players join on
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -347,8 +347,6 @@ void portraits_start(uint16_t palette_job)
    separate coin slots), and when step_timer runs out everyone with a credit is made to join */
 void portraits_run(uint16_t u)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint16_t timer_before = 0;
 
 	if (layer_clear_pending != 0u)
@@ -361,7 +359,7 @@ void portraits_run(uint16_t u)
 		player_controls(6) = 0xA0u;
 		player_controls(10) = 0xA0u;
 		player_controls(14) = 0xA0u;
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players();
 		portraits_end();
 		return;
 	}
@@ -371,7 +369,7 @@ void portraits_run(uint16_t u)
 	game_start_portraits(u);
 	if (scene_running == 0u)
 	{
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players();
 		return;
 	}
 	if (separate_coin_slots != 0u)
@@ -381,14 +379,12 @@ void portraits_run(uint16_t u)
 	}
 	step_timer = (step_timer & 0xFFu) | 0x4000u;
 	step_phase++;
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }
 
 /* The portraits' last 64 frames after a player has pressed */
 void portraits_wait(uint16_t u)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint8_t wait_before = 0;
 
 	window_bank = 0x2Fu;
@@ -398,7 +394,7 @@ void portraits_wait(uint16_t u)
 	step_timer = (step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8u);
 	if (wait_before != 1u)
 	{
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players();
 		return;
 	}
 	portraits_end();
@@ -407,13 +403,10 @@ void portraits_wait(uint16_t u)
 /* Ends the portraits: step_timer cleared and the game's next step (story 1), with the players' handling */
 void portraits_end(void)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-
 	step_timer = 0u;
 	game_step++;
 	step_phase = 0u;
 	step_subphase = 0u;
 	step_countdown = 0u;
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }

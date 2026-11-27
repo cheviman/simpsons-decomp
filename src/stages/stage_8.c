@@ -3,7 +3,7 @@
  *    Description: stage 8, the Springfield Nuclear Power Plant
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -400,7 +400,7 @@ uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16, &ignored16_2);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	step_phase++;
@@ -411,8 +411,7 @@ uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
    and both layers drawn again without their offsets */
 void stage_8_opening(void)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, layer_and_columns = 0, u = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, u = 0;
 
 	spawn_stage_objects();
 	u = stage_opening();
@@ -421,7 +420,7 @@ void stage_8_opening(void)
 		window_bank = 0x13u;
 		set_lines(window_bank);
 		stage_scroll(u);
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players();
 		return;
 	}
 	stage_part++;
@@ -437,7 +436,7 @@ void stage_8_opening(void)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }
 
 /* A frame of stage 8's first part; when boss_arrived is set the music moves to the stage's next part */
@@ -470,9 +469,6 @@ uint32_t stage_8_first_part_exit(uint32_t left_caller)
    stage_cue lets Mr. Burns' robot come in */
 uint32_t stage_8_story(uint16_t u, uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-
 	boss_beaten = 0u;
 	scene_running = 1u;
 	window_bank = 0x1Fu;
@@ -488,7 +484,7 @@ uint32_t stage_8_story(uint16_t u, uint32_t left_caller)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 	return left_caller;
 }
 
@@ -496,8 +492,7 @@ uint32_t stage_8_story(uint16_t u, uint32_t left_caller)
    until it moves the phase on */
 uint32_t stage_8_robot_entrance(uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0;
 
 	if (boss_arrived != 0u)
 	{
@@ -508,7 +503,7 @@ uint32_t stage_8_robot_entrance(uint32_t left_caller)
 	run_list_1_objects(&ignored16, &left_caller);
 	left_caller = run_enemies(left_caller);
 	run_child_objects(ignored16);
-	update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+	update_players();
 	return left_caller;
 }
 
@@ -546,8 +541,7 @@ uint32_t stage_8_exit(uint32_t left_caller)
 /* Stage 8's closing story script for the actor (bank 1F) until it clears scene_running */
 uint32_t stage_8_closing_scene(uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
+	uint16_t u = 0;
 
 	scene_running = 1u;
 	window_bank = 0x1Fu;
@@ -560,7 +554,7 @@ uint32_t stage_8_closing_scene(uint32_t left_caller)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 	return left_caller;
 }
 

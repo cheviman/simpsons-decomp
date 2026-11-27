@@ -3,7 +3,7 @@
  *    Description: stage 2, Krustyland
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -305,7 +305,7 @@ uint32_t stage_2_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16, &ignored16_2);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	players_present = players_playing;
@@ -351,9 +351,6 @@ void stage_2_after_boss(void)
 /* Stage 2's closing story script for the actor (bank 1F) until it clears scene_running */
 void stage_2_closing_scene(void)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-
 	scene_running = 1u;
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
@@ -363,7 +360,7 @@ void stage_2_closing_scene(void)
 		scene_running = 1u;
 		step_phase++;
 	}
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }
 
 /* Stage 2's end, the players walking off (bank 12), which a button skips after F0 frames; then the next

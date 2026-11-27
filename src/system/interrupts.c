@@ -3,7 +3,7 @@
  *    Description: the IRQ's handler (the K052109's, at VBLANK: the inputs, the coin counters, the jobs) and the FIRQ's (the sprite DMA's)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -86,38 +86,34 @@ void irq_handler(void)
 			}
 		}
 		coin_bit = 0x100u;
-		coin_inserted(&coin_bit, &coin_dropped);
+		coin_dropped = coin_inserted(coin_bit);
 		if (coin_dropped)
 		{
 			slot = slot_credits_ADDRESS;
-			add_coin(slot, (uint8_t)coin_bit);
+			add_coin(slot);
 		}
 		coin_bit = 0x200u;
-		coin_inserted(&coin_bit, &coin_dropped);
-		b = (uint8_t)coin_bit;
+		coin_dropped = coin_inserted(coin_bit);
 		if (coin_dropped)
 		{
 			slot = slot_2_credits_ADDRESS;
-			coin_bit = add_coin(slot, (uint8_t)coin_bit);
-			b = (uint8_t)coin_bit;
+			add_coin(slot);
 		}
 		if (four_coin_slots != 0u)
 		{
 			coin_bit = 0x400u;
-			coin_inserted(&coin_bit, &coin_dropped);
+			coin_dropped = coin_inserted(coin_bit);
 			if (coin_dropped)
 			{
 				slot = slot_3_credits_ADDRESS;
-				add_coin(slot, (uint8_t)coin_bit);
+				add_coin(slot);
 			}
 			coin_bit = 0x800u;
-			coin_inserted(&coin_bit, &coin_dropped);
-			b = (uint8_t)coin_bit;
+			coin_dropped = coin_inserted(coin_bit);
 			if (coin_dropped)
 			{
 				slot = slot_4_credits_ADDRESS;
-				coin_bit = add_coin(slot, (uint8_t)coin_bit);
-				b = (uint8_t)coin_bit;
+				add_coin(slot);
 			}
 		}
 		test_inputs = io_read8(test_eeprom_port);
@@ -126,7 +122,6 @@ void irq_handler(void)
 			palette_request_kind = 3u;
 			request = 0u;
 			palette_request(slot, request);
-			b = 0u;
 			in_attract = 0u;
 			game_mode = 0u;
 			mode_step = 0u;
@@ -140,8 +135,7 @@ void irq_handler(void)
 		sound_slot_place = queue_place;
 		queue_place = sound_slot_place + 2u;
 		sound_command = mem_read16(sound_slot_place);
-		b = (uint8_t)sound_command;
-		io_write16(sound_command_port, ((uint32_t)(sound_command >> 8) << 8) | b);
+		io_write16(sound_command_port, sound_command);
 		sound_irq_read = io_read8(sound_irq_port);
 		if (queue_place > sound_queue_ADDRESS + 0x3Bu)
 			queue_place = sound_queue_ADDRESS;
@@ -157,8 +151,7 @@ void irq_handler(void)
 	frame_count++;
 	irq_busy = 1u;
 	watchdog_read = io_read8(watchdog_port);
-	d = b;
-	run_palette_jobs(d);
+	run_palette_jobs();
 	port = player_1_input_port;
 	controls = player_controls_ADDRESS;
 	read_controls(controls, port);

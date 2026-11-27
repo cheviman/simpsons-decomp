@@ -41,6 +41,37 @@ comment stage_setup_start What every stage's setup starts with: 486A cleared, th
 comment reset_scroll Puts the scroll back to 0 across and down (set_scroll_x, set_scroll_y), as the stages' starts do
 07B1DB  func  request_absent_player_palettes
 comment request_absent_player_palettes For each of the four player slots players_playing (4850) has not, asks for palette 4D + slot on layer 2 (palette_request, 487E = 2)
+# palette_request reads U only for kind 1 (request_palette_effect_in_slot, the job's slot); this asks with kind 2 (request_palette_effect), so the U its callers leave (the object list runners' handlers') is no input of it
+unread request_absent_player_palettes u
+
+# --- code the carry could not name: the base's names where the code does the base's work (the base's line was not
+# carried: its first instructions changed), others for the version's own
+# player_team_fall's state handler (entry 52 of the players' states, 039D51) is 038579 here: its first part became a
+# routine of its own, 03853C, which the carry took for it
+drop player_team_fall
+038579  func  player_team_fall
+comment player_team_fall A team falling: steers and checks the attack (player_team_fall_steer_and_attack), then lands both on the floor, back to moving together; a team Marge leads bounces first
+param player_team_fall u player object.player
+03853C  func  player_team_fall_steer_and_attack
+comment player_team_fall_steer_and_attack The first part of a falling team's frame: steers both by their joined controls (player_steer); carry set while the attack it started goes on, or with no team move after setting the blow (damage 4, attack 11, a hit spark if one landed); carry clear with a team move of 2 or more, D the two players' pressed controls
+07AB76  func  stage_7_begin
+comment stage_7_begin Stage 7's start: the scroll (reset_scroll), then the rest of it in stage_7_begin_scene
+05E180  func  test_io_check_open
+comment test_io_check_open Prints the I/O page (text 0400), the first of test_io_check_page_steps; the base's adds the start buttons' row when the game has them
+038B6E  func  player_jump_attack_hit
+comment player_jump_attack_hit A jump attack's blow: goes on with player_jump_attack until the blow lands, then shows a hit spark in the air and ends the blow (player_jump_attack_end_blow)
+038B9A  func  player_jump_attack_end_blow
+comment player_jump_attack_end_blow Clears the player's damage and attack (the blow is over) and goes on falling (player_jump_attack_fall)
+038B9D  func  player_jump_attack_fall
+comment player_jump_attack_fall Pulls the jump-attacking player down by its attack gravity (z_speed); in the air it takes touches (player_take_touches), on the floor it ends the jump attack and lands (player_attack_land)
+020AB6  func  bonus_2_number_characters_and_set_up
+comment bonus_2_number_characters_and_set_up Numbers the characters in play (bonus_number_characters), then sets bonus 2 up (bonus_2_set_up): an entry of bonus 2's steps (021D00)
+0790E4  func  clear_objects_keeping_sprites
+comment clear_objects_keeping_sprites Clears cleared_objects_left (48E8) objects of 60 bytes from X but the ones whose flags are 1 (lending their sprites), keeping each one's sprite slots (field 59): the loop the base has in each of the clear_ functions
+05E2FD  func  test_options_open_by_coin_mechanism
+comment test_options_open_by_coin_mechanism Prints the options page: with setting 5A60 (the coin mechanism) on, the coinage and each seat's (test_print_seat_coinage), then the other settings (test_options_print_settings); otherwise as test_options_open
+05E32B  func  test_options_print_settings
+comment test_options_print_settings Prints the options page's settings after its coin lines: the players (5A5D) and the others' values, each on its line
 07B309  func  seat_choose_character
 comment seat_choose_character A seat choosing its character (on the select screen, or as it joins a game): its countdown ([07,X], a second each 60 frames), the joystick moving its cursor ([1D,X], the character) to the previous or the next character characters_taken (4852) has not, with sound 39, and a button or the countdown's end picking it
 07B433  func  seat_character_bit
@@ -297,12 +328,6 @@ comment unused_seat_character_bit Unused: B = the bit of the character at [#$04,
 # index is signed, and read backwards the last two of high_score_icons ("79 7D") would be an entry, 02397D, which
 # decodes up to an RTI
 02365D  data  ending_steps  record=2 count=7 code=0
-
-# --- bank 19: the goon lift's states (032EDB "LDU #$7D52; ASLB; JSR [B,U]"), the eight the base's comment names: read
-# backwards, the last two of robot_part_zooms ("B0 B8") would be an entry, 07B0B8, which this version's fixed program
-# has at the start of an instruction (the middle of a stage's frame, LDB #$1C after PUSHS B,CC)
-drop goon_lift_states
-033D52  data  goon_lift_states  record=2 count=8 code=0
 
 # --- fixed program: the hit reactions by kind (07CCC3 and 07CD2D "JMP [A,U]", U = #$F17E, A = (field 1E - 11) x 2):
 # enemy_take_hit leaves past its caller (07CC5C "CMPA #$03; LBHI", PULLS D,PC) for a kind past 3, so the four entries;

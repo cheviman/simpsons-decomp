@@ -3,7 +3,7 @@
  *    Description: stage 4, Moe's Tavern
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -375,19 +375,12 @@ uint32_t stage_4_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16, &ignored16_2);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	players_present = players_playing;
 	step_phase++;
 	return left_caller;
-}
-
-/* Not code of its own: where an entry past the end of the palette effects' commands would lead, the
-   middle of a stage 4 routine; the game never goes there. */
-void palette_effects_overrun(void)
-{
-	lost_stack(0x07AC00u);
 }
 
 /* Stage 4's opening, its scene's routine */
@@ -431,8 +424,7 @@ uint32_t stage_4_exit(uint32_t left_caller)
    stopped, the sprites cleared and the next step */
 uint32_t stage_4_end_phase(uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
+	uint16_t command = 0, ignored16 = 0, u = 0;
 
 	scene_running = 1u;
 	run_list_1_objects(&ignored16, &left_caller);
@@ -440,13 +432,13 @@ uint32_t stage_4_end_phase(uint32_t left_caller)
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
 	story_stage_4_end();
-	check_collisions(&u, &ignored16_2);
+	u = check_collisions();
 	if (scene_running != 0u)
 	{
 		window_bank = 0x13u;
 		set_lines(window_bank);
 		stage_scroll(u);
-		update_players(&ignored16_3, &ignored16, &ignored16_2, &carry);
+		update_players();
 		return left_caller;
 	}
 	command = 0u;

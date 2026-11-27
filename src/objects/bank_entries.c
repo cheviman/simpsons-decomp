@@ -3,7 +3,7 @@
  *    Description: each object bank's jump table: the handlers the object lists' dispatchers and the enemies' actions reach
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -7060,9 +7060,8 @@ uint32_t ninja_fighter_update(uint16_t object, uint8_t state)
 }
 
 /* Runs stage 7's lift that brings two goons down by its step; removed off screen. */
-void goon_lift_update(uint8_t state, uint16_t *p_x, uint16_t *p_states, uint32_t *p_left_caller)
+uint16_t goon_lift_update(uint16_t object, uint8_t state)
 {
-	uint16_t x = (uint16_t)*p_x;
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
@@ -7072,36 +7071,32 @@ void goon_lift_update(uint8_t state, uint16_t *p_x, uint16_t *p_states, uint32_t
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		states = goon_lift_setup(x);
+		states = goon_lift_setup(object);
 		break;
 	case 2:
-		states = goon_lift_arrive(x, states);
+		states = goon_lift_arrive(object, states);
 		break;
 	case 4:
-		goon_lift_stop(x);
+		goon_lift_stop(object);
 		break;
 	case 6:
-		goon_lift_descend(x);
+		goon_lift_descend(object);
 		break;
 	case 8:
-		goon_lift_settle(x);
+		goon_lift_settle(object);
 		break;
 	case 10:
-		goon_lift_open(x);
+		goon_lift_open(object);
 		break;
 	case 12:
-		goon_lift_rise(x);
+		goon_lift_rise(object);
 		break;
 	case 14:
-		goon_lift_remove(x);
-		break;
-	case -2:
-		stage_7_begin_scene(&x, &states, p_left_caller);
+		goon_lift_remove(object);
 		break;
 	}
-	remove_off_screen(x, carry);
-	*p_x = x;
-	*p_states = states;
+	remove_off_screen(object, carry);
+	return states;
 }
 
 /* Runs a part of stage 7's lift by its step: it changes its look at the lift's steps; removed off

@@ -3,7 +3,7 @@
  *    Description: the story steps
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -354,9 +354,6 @@ void story_1_wait_layers(void)
    (stage 1) */
 void story_1_run(uint16_t u)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-
 	scene_running = 1u;
 	window_bank = 0x13u;
 	set_lines(window_bank);
@@ -371,7 +368,7 @@ void story_1_run(uint16_t u)
 		step_subphase = 0u;
 		step_countdown = 0u;
 	}
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }
 
 /* Step 5, the second story: only sets the step's scene and moves on; the story plays in the next stage's

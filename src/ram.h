@@ -3,7 +3,7 @@
  *    Description: the game's variables, tables, board registers and structures
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -3999,7 +3999,7 @@ extern const void *reset_vector_data;
 #define dreamland_boss_second_change_flash_child_rest_ADDRESS 0x781Au    /* 03581A */
 #define dreamland_boss_first_form_hit_table_ADDRESS 0x781Eu    /* 03581E */
 #define dreamland_boss_pose_round_table_ADDRESS 0x782Eu    /* 03582E */
-#define dreamland_boss_leap_table_ADDRESS 0x7842u    /* 035842 */
+#define dreamland_boss_leap_steps_ADDRESS 0x7842u    /* 035842 */
 #define dreamland_boss_second_form_hit_table_ADDRESS 0x7870u    /* 035870 */
 #define dreamland_boss_change_to_third_form_table_ADDRESS 0x7876u    /* 035876 */
 #define dreamland_boss_third_form_walk_table_ADDRESS 0x7880u    /* 035880 */

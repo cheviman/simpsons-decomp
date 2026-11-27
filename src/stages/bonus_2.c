@@ -3,7 +3,7 @@
  *    Description: bonus stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -373,14 +373,14 @@ void bonus_2_draw(void)
    the objects are cleared and the bonus stage's area 1 is drawn */
 void bonus_2_intro_phase(void)
 {
-	uint32_t carry = 0;
+	uint32_t skipped = 0;
 	uint8_t b = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0, wait = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0, wait = 0;
 	uint16_t intro_wait = 0;
 
 	wait = 0xD000u | b;
-	check_skip(wait, &ignored16, &carry);
-	if (carry == 0u)
+	check_skip(wait, &ignored16, &skipped);
+	if (skipped == 0u)
 	{
 		io_write8(colour_bases_back_sprites_fixed, 0x13u);
 		io_write8(colour_bases_layers_a_b, 0x2Cu);
@@ -391,7 +391,7 @@ void bonus_2_intro_phase(void)
 			window_bank = 0x10u;
 			set_lines(window_bank);
 			bonus_2_intro();
-			update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+			update_players();
 			return;
 		}
 	}
@@ -417,13 +417,10 @@ void bonus_2_intro_phase(void)
 /* A frame of bonus stage 2's game, run by bank 10 */
 void bonus_2_run(void)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-
 	window_bank = 0x10u;
 	set_lines(window_bank);
 	bonus_2_contest();
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }
 
 /* Waits 64 frames after bonus stage 2's game, then notes stage_players */

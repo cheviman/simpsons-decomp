@@ -3,7 +3,7 @@
  *    Description: stage 3: the forest, then the Springfield Discount Cemetery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -318,7 +318,7 @@ uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16, &ignored16_2);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	players_present = players_playing;
@@ -356,8 +356,7 @@ uint32_t stage_3_forest_play(uint32_t left_caller)
    boss_beaten the stage is over and the next phase starts */
 uint32_t stage_3_forest_cleared(uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, picture_number = 0;
+	uint16_t ignored16 = 0, picture_number = 0;
 	uint8_t cue_wait = 0;
 
 	stage_play_frame(&ignored16, &left_caller);
@@ -372,7 +371,7 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 				io_write8(players_stop_request, 1u);
 				step_phase++;
 			}
-			update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+			update_players();
 			return left_caller;
 		}
 		picture_number = 0x8000u;
@@ -384,32 +383,31 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 		io_write8(players_stop_request, 1u);
 		step_phase++;
 	}
-	update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+	update_players();
 	return left_caller;
 }
 
 /* The forest over: its end music, the enemies cleared */
 void stage_3_forest_over(void)
 {
-	uint32_t carry = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t command = 0;
 
 	command = 0x9400u;
 	queue_sound_unless_attract(command);
 	clear_enemy_objects();
 	step_phase++;
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }
 
 /* The forest's players leaving, with the hits */
 uint32_t stage_3_forest_exit(uint32_t left_caller)
 {
 	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0;
 
 	stage_players_exit(&ignored16, &left_caller, &carry);
-	check_collisions(&ignored16, &ignored16_2);
-	update_players(&ignored16_3, &ignored16, &ignored16_2, &carry);
+	check_collisions();
+	update_players();
 	return left_caller;
 }
 
@@ -417,8 +415,7 @@ uint32_t stage_3_forest_exit(uint32_t left_caller)
    sound stopped, the sprites cleared and the next step (the cemetery) */
 uint32_t stage_3_forest_end_phase(void)
 {
-	uint32_t carry = 0;
-	uint16_t cleared_steps = 0, command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t cleared_steps = 0, command = 0, ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
 
 	scene_running = 1u;
@@ -427,8 +424,8 @@ uint32_t stage_3_forest_end_phase(void)
 	run_stage_event();
 	if (scene_running != 0u)
 	{
-		check_collisions(&ignored16, &ignored16_3);
-		update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+		check_collisions();
+		update_players();
 		left_caller = 0u;
 		return left_caller;
 	}
@@ -438,26 +435,20 @@ uint32_t stage_3_forest_end_phase(void)
 	game_step++;
 	cleared_steps = 0u;
 	step_phase = 0u;
-	stage_3_forest_end_phase_tail(&ignored16_2, &ignored16, &cleared_steps, &left_caller, &carry);
-	return left_caller;
+	return stage_3_forest_end_phase_tail(cleared_steps);
 }
 
 /* The end of stage_3_forest_end_phase: step_subphase cleared, the hits and the players' handling */
-void stage_3_forest_end_phase_tail(uint16_t *p_player, uint16_t *p_slot, uint16_t *p_subphase_and_countdown, uint32_t *p_left_caller, uint32_t *p_carry)
+uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
 {
-	uint16_t subphase_and_countdown = (uint16_t)*p_subphase_and_countdown;
-	uint32_t carry = *p_carry;
-	uint16_t d = 0, ignored16 = 0, player = 0, slot = 0;
+	uint32_t left_caller = 0;
 
 	step_subphase = (uint8_t)(subphase_and_countdown >> 8u);
 	step_countdown = (uint8_t)subphase_and_countdown;
-	check_collisions(&ignored16, &d);
-	*p_player = player;
-	*p_slot = slot;
-	*p_subphase_and_countdown = d;
-	update_players(p_player, p_slot, p_subphase_and_countdown, &carry);
-	*p_left_caller = 1u;
-	*p_carry = carry;
+	check_collisions();
+	update_players();
+	left_caller = 1u;
+	return left_caller;
 }
 
 /* Step 7, stage 3's second part (the Springfield Discount Cemetery, map scene 87), by step_phase */
@@ -808,7 +799,7 @@ uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16, &ignored16_2);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	players_present = players_playing;
@@ -857,8 +848,7 @@ uint32_t stage_3_cemetery_exit(uint32_t left_caller)
    stopped and the next step */
 uint32_t stage_3_cemetery_end_phase(uint16_t u, uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t command = 0;
 
 	scene_running = 1u;
 	run_list_1_objects(&u, &left_caller);
@@ -871,7 +861,7 @@ uint32_t stage_3_cemetery_end_phase(uint16_t u, uint32_t left_caller)
 		window_bank = 0x13u;
 		set_lines(window_bank);
 		stage_scroll(u);
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players();
 		return left_caller;
 	}
 	command = 0u;
@@ -883,6 +873,6 @@ uint32_t stage_3_cemetery_end_phase(uint16_t u, uint32_t left_caller)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 	return left_caller;
 }

@@ -3,7 +3,7 @@
  *    Description: what every stage shares: its opening, its frame, its end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,15 +15,14 @@
    runs until it clears scene_running, then the stage plays; in the attract's demo it is skipped at once */
 uint16_t stage_opening(void)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
+	uint16_t u = 0;
 	uint16_t routine_record = 0;
 
 	if (in_attract != 0u)
 	{
 		step_phase++;
-		check_collisions(&ignored16, &ignored16_2);
-		update_players(&ignored16_3, &u, &ignored16_2, &carry);
+		check_collisions();
+		u = update_players();
 		return u;
 	}
 	scene_running = 1u;
@@ -68,13 +67,13 @@ uint16_t stage_opening(void)
 	}
 	if (scene_running != 0u)
 	{
-		check_collisions(&ignored16, &ignored16_2);
-		update_players(&ignored16_3, &u, &ignored16_2, &carry);
+		check_collisions();
+		u = update_players();
 		return u;
 	}
 	step_phase++;
-	check_collisions(&ignored16, &ignored16_2);
-	update_players(&ignored16_3, &u, &ignored16_2, &carry);
+	check_collisions();
+	u = update_players();
 	return u;
 }
 
@@ -82,13 +81,12 @@ uint16_t stage_opening(void)
    the players' handling and the check that someone still plays */
 void stage_play_frame(uint16_t *p_u, uint32_t *p_left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
+	uint16_t ignored16 = 0, u = 0;
 
 	window_bank = 0x20u;
 	set_lines(window_bank);
 	rank_update();
-	check_collisions(&ignored16, &ignored16_2);
+	check_collisions();
 	spawn_stage_objects();
 	run_list_1_objects(&ignored16, p_left_caller);
 	*p_left_caller = run_enemies(*p_left_caller);
@@ -103,7 +101,7 @@ void stage_play_frame(uint16_t *p_u, uint32_t *p_left_caller)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players(&ignored16_3, &u, &ignored16_2, &carry);
+	u = update_players();
 	u = game_phase_check(u);
 	*p_u = u;
 }
@@ -139,13 +137,12 @@ void set_scroll_y(uint16_t scroll_y)
 /* Marks the stage over for the players' objects, clears the enemies and moves to the next phase */
 uint16_t stage_over(void)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, u = 0;
+	uint16_t u = 0;
 
 	io_write8(players_stop_request, 1u);
 	clear_enemy_objects();
 	step_phase++;
-	update_players(&ignored16, &u, &ignored16_2, &carry);
+	u = update_players();
 	return u;
 }
 
@@ -154,7 +151,7 @@ uint16_t stage_over(void)
 void stage_players_exit(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_players_out)
 {
 	uint32_t players_out = *p_players_out;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
+	uint16_t ignored16 = 0, u = 0;
 	uint8_t players_signal = 0;
 
 	scene_running = 1u;
@@ -163,7 +160,7 @@ void stage_players_exit(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_play
 	window_bank = 0x1Cu;
 	set_lines(window_bank);
 	player_run_all();
-	update_players(&ignored16_2, &u, &ignored16_3, &players_out);
+	u = update_players();
 	players_signal = io_read8(players_all_idle);
 	if (players_signal == 0u)
 		players_out = scene_routine_nothing();

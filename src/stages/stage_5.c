@@ -3,7 +3,7 @@
  *    Description: stage 5, Springfield Butte
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -379,7 +379,7 @@ uint32_t stage_5_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16_2, &ignored16);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	players_present = players_playing;
@@ -418,21 +418,18 @@ void stage_5_over(void)
 uint32_t stage_5_exit(uint32_t left_caller)
 {
 	uint32_t players_out = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0;
 
 	stage_players_exit(&ignored16, &left_caller, &players_out);
 	if (players_out)
 		stage_record_entry += 4u;
-	update_players(&ignored16_2, &ignored16, &ignored16_3, &players_out);
+	update_players();
 	return left_caller;
 }
 
 /* Stage 5's closing story script for the actor (bank 1F) until it clears scene_running */
 void stage_5_closing_scene(uint16_t u)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-
 	scene_running = 1u;
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
@@ -445,7 +442,7 @@ void stage_5_closing_scene(uint16_t u)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 }
 
 /* Stage 5's end, the players walking off (bank 12), which a button skips after F0 frames; then the next

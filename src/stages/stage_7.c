@@ -3,7 +3,7 @@
  *    Description: stage 7, Channel 6
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -351,31 +351,29 @@ void stage_7_title(uint16_t u)
 }
 
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
-uint32_t stage_7_begin(uint16_t u, uint32_t left_caller)
+uint32_t stage_7_begin(uint16_t palette_job, uint32_t left_caller)
 {
-	uint16_t ignored16 = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0u;
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
-	stage_7_begin_scene(&ignored16, &u, &left_caller);
-	return left_caller;
+	return stage_7_begin_scene(palette_job, left_caller);
 }
 
 /* The rest of stage 7's start: its palettes and palette effect, music, map scene 8C on both layers, its
    spawns and objects, stage_players */
-void stage_7_begin_scene(uint16_t *p_copy_to, uint16_t *p_u, uint32_t *p_left_caller)
+uint32_t stage_7_begin_scene(uint16_t palette_job, uint32_t left_caller)
 {
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t copy_to = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, u_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0;
 
 	palette_request_kind = 1u;
 	request = 0xF8Du;
-	u = palette_request(u, request);
+	palette_job = palette_request(palette_job, request);
 	palette_request_kind = 2u;
 	request = 0x29u;
-	palette_request(u, request);
+	palette_request(palette_job, request);
 	play_stage_music();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
@@ -386,16 +384,15 @@ void stage_7_begin_scene(uint16_t *p_copy_to, uint16_t *p_u, uint32_t *p_left_ca
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
-	*p_left_caller = start_stage_objects(*p_left_caller);
+	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&copy_to, &u_2);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	players_present = players_playing;
 	step_phase++;
-	*p_copy_to = copy_to;
-	*p_u = u_2;
+	return left_caller;
 }
 
 /* Stage 7's opening, its scene's routine */
@@ -441,8 +438,7 @@ uint32_t stage_7_exit(uint32_t left_caller)
    18E0-18FF cleared */
 uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t clear_from = 0, clear_to = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t clear_from = 0, clear_to = 0;
 
 	scene_running = 1u;
 	window_bank = 0x12u;
@@ -458,7 +454,7 @@ uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 		window_bank = 0x13u;
 		set_lines(window_bank);
 		stage_scroll(u);
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players();
 		return left_caller;
 	}
 	clear_from = scene_state;
@@ -476,7 +472,7 @@ uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players();
 	return left_caller;
 }
 

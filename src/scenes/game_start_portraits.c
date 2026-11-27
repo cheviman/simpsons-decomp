@@ -3,7 +3,7 @@
  *    Description: the game start's four portraits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -123,7 +123,7 @@ void game_start_join_players(void)
 }
 
 /* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
-void game_start_draw_portraits(uint16_t palette_job)
+uint16_t game_start_draw_portraits(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, portrait_area = 0, request = 0, tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
@@ -179,10 +179,11 @@ void game_start_draw_portraits(uint16_t palette_job)
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	step_subphase++;
+	return portrait_area;
 }
 
 /* Runs the four portrait objects */
-void game_start_run_portraits(void)
+uint16_t game_start_run_portraits(void)
 {
 	uint16_t object = 0, test_player = 0;
 	uint8_t portrait_index = 0;
@@ -193,15 +194,16 @@ void game_start_run_portraits(void)
 	do
 	{
 		test_player = test_player_records[(int8_t)((uint8_t)((uint32_t)portrait_index << 1)) / 2];
-		portrait_run(object, test_player);
+		object = portrait_run(object, test_player);
 		object += 0xC0u;
 		portrait_player_bit = (uint32_t)portrait_player_bit << 1;
 		portrait_index = portrait_index + 1u;
 	} while (portrait_index != 4u);
+	return object;
 }
 
 /* Runs a portrait by its step */
-void portrait_run(uint16_t object, uint16_t test_player)
+uint16_t portrait_run(uint16_t object, uint16_t test_player)
 {
 	uint8_t step = 0;
 
@@ -210,23 +212,28 @@ void portrait_run(uint16_t object, uint16_t test_player)
 	{
 	case 0:
 		portrait_start(object, test_player);
-		return;
+		return object;
 	case 2:
 		portrait_wait_join(object, test_player);
-		return;
+		return object;
 	case 4:
 		portrait_wait(object);
-		return;
+		return object;
 	case 6:
 		portrait_come_alive(object, test_player);
-		return;
+		return object;
 	case 8:
 		portrait_blink_now_and_then(object);
-		return;
+		return object;
 	case 10:
 		portrait_wait_animation(object);
-		return;
+		return object;
+	case -4:
+		return game_start_draw_portraits(test_player);
+	case -2:
+		return game_start_run_portraits();
 	}
+	unreachable();
 }
 
 /* Sets the portrait and its shadow up from its record */

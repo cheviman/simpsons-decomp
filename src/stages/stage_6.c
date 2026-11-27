@@ -3,7 +3,7 @@
  *    Description: stage 6, Dreamland
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -379,7 +379,7 @@ uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16, &ignored16_2);
+	scene_load_story_settings();
 	io_write8(tile_chip_scroll_control, 3u);
 	window_bank = 0x12u;
 	set_lines(window_bank);
@@ -444,14 +444,13 @@ uint32_t stage_6_exit(uint32_t left_caller)
 /* Stage 6's closing scene (bank 12) until it clears scene_running */
 void stage_6_closing_scene(uint16_t u)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, u_2 = 0;
+	uint16_t u_2 = 0;
 
 	scene_running = 1u;
 	window_bank = 0x12u;
 	set_lines(window_bank);
 	stage_6_end(u);
-	update_players(&ignored16, &u_2, &ignored16_2, &carry);
+	u_2 = update_players();
 	if (scene_running == 0u)
 	{
 		step_phase++;

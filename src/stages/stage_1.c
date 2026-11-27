@@ -3,7 +3,7 @@
  *    Description: stage 1, downtown Springfield
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -395,7 +395,7 @@ uint32_t stage_1_begin(uint16_t palette_job, uint32_t left_caller)
 	left_caller = start_stage_objects(left_caller);
 	window_bank = 0x1Fu;
 	set_lines(window_bank);
-	scene_load_story_settings(&ignored16, &ignored16_2);
+	scene_load_story_settings();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	players_present = players_playing;
@@ -444,8 +444,7 @@ uint32_t stage_1_exit(uint32_t left_caller)
    the sound stopped, the sprites cleared and the next step */
 uint32_t stage_1_end_phase(uint16_t u, uint32_t left_caller)
 {
-	uint32_t carry = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u_2 = 0;
+	uint16_t command = 0, u_2 = 0;
 
 	run_list_1_objects(&u, &left_caller);
 	u = run_child_objects(u);
@@ -458,11 +457,11 @@ uint32_t stage_1_end_phase(uint16_t u, uint32_t left_caller)
 	stage_1_end(u);
 	if (scene_running != 0u)
 	{
-		check_collisions(&u_2, &ignored16_2);
+		u_2 = check_collisions();
 		window_bank = 0x13u;
 		set_lines(window_bank);
 		stage_scroll(u_2);
-		update_players(&ignored16, &ignored16_3, &ignored16_2, &carry);
+		update_players();
 		return left_caller;
 	}
 	command = 0u;
@@ -472,10 +471,10 @@ uint32_t stage_1_end_phase(uint16_t u, uint32_t left_caller)
 	step_phase = 0u;
 	step_subphase = 0u;
 	step_countdown = 0u;
-	check_collisions(&u_2, &ignored16_2);
+	u_2 = check_collisions();
 	window_bank = 0x13u;
 	set_lines(window_bank);
 	stage_scroll(u_2);
-	update_players(&ignored16, &ignored16_3, &ignored16_2, &carry);
+	update_players();
 	return left_caller;
 }

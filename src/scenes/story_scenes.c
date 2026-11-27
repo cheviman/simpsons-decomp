@@ -3,7 +3,7 @@
  *    Description: the stages' story scenes and events, the story actors' types
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -438,7 +438,7 @@ uint16_t story_burns_robot_entrance(uint16_t object_2)
 }
 
 /* Copies the scene's 8 bytes of settings to 1840-1847 and clears the stories' flags */
-void scene_load_story_settings(uint16_t *p_copy_to, uint16_t *p_count)
+void scene_load_story_settings(void)
 {
 	uint16_t copy_to = 0, count = 0, settings = 0;
 	uint8_t discarded_read = 0, discarded_read_2 = 0, discarded_read_3 = 0, discarded_read_4 = 0;
@@ -461,7 +461,4 @@ void scene_load_story_settings(uint16_t *p_copy_to, uint16_t *p_count)
 	io_write8(0x1850u, 0u);
 	discarded_read_4 = io_read8(player_balloons_off);
 	io_write8(player_balloons_off, 0u);
-	leftover_y = settings;
-	*p_copy_to = copy_to;
-	*p_count = count;
 }

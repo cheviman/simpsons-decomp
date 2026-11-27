@@ -3,7 +3,7 @@
  *    Description: the reset: the board set up, the RAM and ROM checks, the main loop that runs the jobs
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -306,15 +306,15 @@ void boot(void)
 	destination = 0u;
 	source = boot_table_ADDRESS;
 	d = (d & 0xFFu) | 0xF00u;
-	d = load_palettes(destination, source, d);
+	load_palettes(destination, source, d);
 	destination = 0x400u;
 	source = 0x6F00u;
 	d = (d & 0xFFu) | 0x300u;
-	d = load_palettes(destination, source, d);
+	load_palettes(destination, source, d);
 	destination = 0x800u;
 	source = 0x6000u;
 	d = (d & 0xFFu) | 0x300u;
-	d = load_palettes(destination, source, d);
+	load_palettes(destination, source, d);
 	destination = 0xA00u;
 	source = 0x6860u;
 	palette_count = (d & 0xFFu) | 0x300u;

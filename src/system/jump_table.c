@@ -3,7 +3,7 @@
  *    Description: the fixed program's entry points for the banks (an LBRA each) and the routines the decompiler folded into them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -853,7 +853,7 @@ uint16_t vector_direction_to_offset(uint16_t object, uint16_t other, uint16_t x_
 void check_hits_with_enemies(uint16_t object)
 {
 	uint32_t carry = 0;
-	uint16_t ignored16 = 0, object_2 = 0;
+	uint16_t object_2 = 0;
 	uint8_t enemies_left_was = 0;
 
 	OBJECT(object)->flags &= 0xDFu;
@@ -864,7 +864,7 @@ void check_hits_with_enemies(uint16_t object)
 	{
 		if ((OBJECT(object_2)->flags & 0x40u) != 0u)
 		{
-			boxes_overlap(object, object_2, &ignored16, &carry);
+			carry = boxes_overlap(object, object_2);
 			if (carry)
 				trade_hits(object, object_2);
 		}

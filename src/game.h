@@ -3,7 +3,7 @@
  *    Description: prototypes of the game's functions
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -1711,8 +1711,8 @@ void clear_list_1_objects(void);
 void game_continue_phase(void);
 uint16_t game_phase_check(uint16_t u);
 void game_phase_check_none(void);
-uint16_t check_players_out(uint8_t d);
-void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t *p_d);
+void check_players_out(void);
+uint16_t continue_screen(uint16_t countdown_address);
 
 /* game/game.c: the game mode's frame and its first phase */
 void game_mode_frame(uint16_t u);
@@ -1747,7 +1747,7 @@ void name_entry_end(void);
 /* game/score.c: the players' scores and the high score table */
 void add_score(uint16_t score, uint8_t addition);
 void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores);
-uint16_t insert_high_score(uint16_t place);
+void insert_high_score(uint16_t place);
 
 /* game/skip.c: whether a player's button skips what is on (a story) */
 void check_skip(uint16_t wait, uint16_t *p_presses_addresses, uint32_t *p_skipped);
@@ -1918,7 +1918,7 @@ uint16_t ninja_jump_attack_action(uint16_t object, uint8_t step);
 uint16_t ninja_rush_action(uint16_t object, uint8_t step);
 uint16_t ninja_hop_strike_action(uint16_t object, uint8_t step);
 uint32_t ninja_fighter_update(uint16_t object, uint8_t state);
-void goon_lift_update(uint8_t state, uint16_t *p_x, uint16_t *p_states, uint32_t *p_left_caller);
+uint16_t goon_lift_update(uint16_t object, uint8_t state);
 uint16_t goon_lift_part_update(uint16_t object, uint8_t state);
 uint16_t ninja_vanish_action(uint16_t object, uint8_t step);
 uint16_t bouncing_prop_update(uint16_t object, uint8_t state);
@@ -2058,14 +2058,14 @@ void clown_on_ball_hop(uint16_t object);
 void orbit_offset(uint16_t angle_and_radius);
 
 /* objects/collisions.c: the hit checks: the players against the enemies, the child objects, list 1's objects and each other */
-void check_collisions(uint16_t *p_object, uint16_t *p_d);
-uint16_t clear_hits(void);
-uint16_t collide_players_with_enemies(uint16_t overlap_word);
-uint16_t collide_players_with_child_objects(uint16_t overlap_word);
-uint16_t collide_players_with_list_1_objects(uint16_t overlap_word);
+uint16_t check_collisions(void);
+void clear_hits(void);
+void collide_players_with_enemies(void);
+void collide_players_with_child_objects(void);
+void collide_players_with_list_1_objects(void);
 void unused_collide_with_list_1_objects(uint16_t checked);
-void boxes_overlap(uint16_t object, uint16_t other, uint16_t *p_overlap_word, uint32_t *p_carry);
-void collide_players_with_players(uint16_t *p_object, uint16_t *p_last_flags_word);
+uint32_t boxes_overlap(uint16_t object, uint16_t other);
+uint16_t collide_players_with_players(void);
 void trade_hits_with_enemy(uint16_t object, uint16_t other);
 void give_hit(uint16_t hitter, uint16_t target);
 void trade_hits_unless_attacking(uint16_t object, uint16_t other);
@@ -2877,12 +2877,12 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 uint32_t player_find_entry_floor(uint16_t player);
 void player_next_state_at_animation_end(uint16_t kind, uint16_t object);
 void player_land_at_animation_end(uint16_t kind, uint16_t object);
-void update_players(uint16_t *p_player, uint16_t *p_slot, uint16_t *p_d, uint32_t *p_carry);
-uint16_t player_out(uint16_t player, uint16_t slot);
-uint16_t player_join(uint16_t player, uint16_t slot, uint8_t d);
-uint16_t player_playing(uint16_t player, uint16_t slot, uint8_t d);
-uint16_t player_continue_countdown(uint16_t player, uint16_t slot);
-uint16_t player_game_over(uint16_t player, uint16_t slot);
+uint16_t update_players(void);
+void player_out(uint16_t player, uint16_t slot);
+void player_join(uint16_t player, uint16_t slot);
+void player_playing(uint16_t player, uint16_t slot);
+void player_continue_countdown(uint16_t player, uint16_t slot);
+void player_game_over(uint16_t player, uint16_t slot);
 void count_players_in_game(void);
 void award_enemy_points(void);
 
@@ -3051,9 +3051,9 @@ void ending_end(void);
 /* scenes/game_start_portraits.c: the game start's four portraits */
 void game_start_portraits(uint16_t u);
 void game_start_join_players(void);
-void game_start_draw_portraits(uint16_t palette_job);
-void game_start_run_portraits(void);
-void portrait_run(uint16_t object, uint16_t test_player);
+uint16_t game_start_draw_portraits(uint16_t palette_job);
+uint16_t game_start_run_portraits(void);
+uint16_t portrait_run(uint16_t object, uint16_t test_player);
 void portrait_start(uint16_t object, uint16_t test_player);
 void portrait_wait_join(uint16_t object, uint16_t test_player);
 void portrait_wait(uint16_t object);
@@ -3312,7 +3312,7 @@ uint16_t story_stage_3_end(uint16_t object_2);
 void stage_8_events(void);
 uint16_t story_stage_8_end(void);
 uint16_t story_burns_robot_entrance(uint16_t object_2);
-void scene_load_story_settings(uint16_t *p_copy_to, uint16_t *p_count);
+void scene_load_story_settings(void);
 
 /* stages/bonus_1.c: bonus stage 1 */
 uint32_t step_bonus_1(uint16_t u);
@@ -3443,7 +3443,7 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller);
 void stage_3_forest_over(void);
 uint32_t stage_3_forest_exit(uint32_t left_caller);
 uint32_t stage_3_forest_end_phase(void);
-void stage_3_forest_end_phase_tail(uint16_t *p_player, uint16_t *p_slot, uint16_t *p_subphase_and_countdown, uint32_t *p_left_caller, uint32_t *p_carry);
+uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown);
 uint32_t step_stage_3_cemetery(uint16_t u);
 void stage_3_cemetery_setup(void);
 uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller);
@@ -3458,7 +3458,6 @@ uint32_t step_stage_4(uint16_t u);
 void stage_4_setup(void);
 void stage_4_title(uint16_t u);
 uint32_t stage_4_begin(uint16_t palette_job, uint32_t left_caller);
-void palette_effects_overrun(void);
 void stage_4_opening(void);
 uint32_t stage_4_play(uint32_t left_caller);
 void stage_4_over(void);
@@ -3493,8 +3492,8 @@ void stage_6_end_phase(uint16_t u);
 uint32_t step_stage_7(uint16_t u);
 void stage_7_setup(void);
 void stage_7_title(uint16_t u);
-uint32_t stage_7_begin(uint16_t u, uint32_t left_caller);
-void stage_7_begin_scene(uint16_t *p_copy_to, uint16_t *p_u, uint32_t *p_left_caller);
+uint32_t stage_7_begin(uint16_t palette_job, uint32_t left_caller);
+uint32_t stage_7_begin_scene(uint16_t palette_job, uint32_t left_caller);
 void stage_7_opening(void);
 uint32_t stage_7_play(uint32_t left_caller);
 void stage_7_over(void);
@@ -3624,8 +3623,8 @@ void eeprom_write_sum(uint16_t *p_x, uint16_t *p_d);
 void eeprom_sum(void);
 
 /* system/inputs.c: the coin slots, the credits and the players' controls, read at each IRQ */
-void coin_inserted(uint16_t *p_coin_bit, uint32_t *p_coin_dropped);
-uint16_t add_coin(uint16_t slot, uint8_t coin_bit);
+uint32_t coin_inserted(uint16_t coin_bit);
+void add_coin(uint16_t slot);
 void read_controls(uint16_t controls, uint16_t port);
 void update_controls(uint16_t controls, uint16_t port);
 
@@ -3911,25 +3910,25 @@ uint16_t request_background_colour(uint16_t request);
 uint16_t request_palette_fade(uint16_t request);
 uint16_t request_white_flash(uint16_t request);
 uint16_t request_palette_clear(uint16_t request);
-void run_palette_jobs(uint16_t d);
-uint16_t palette_job_load_sets(uint16_t palette_job);
-uint16_t palette_job_effect(uint16_t palette_job, uint8_t d);
-void palette_effect_forward(uint16_t palette_job, uint16_t *p_step, uint16_t *p_d);
-void palette_effect_backward(uint16_t palette_job, uint16_t *p_step, uint16_t *p_d, uint32_t *p_effect_ended);
-void palette_effect_command(uint16_t *p_x, uint16_t *p_u, uint16_t *p_d, uint32_t *p_left_caller, uint32_t *p_effect_ended);
+void run_palette_jobs(void);
+void palette_job_load_sets(uint16_t palette_job);
+void palette_job_effect(uint16_t palette_job);
+uint16_t palette_effect_forward(uint16_t step, uint16_t palette_job);
+void palette_effect_backward(uint16_t palette_job, uint16_t *p_step, uint32_t *p_effect_ended);
+void palette_effect_command(uint16_t palette_job, uint16_t d, uint16_t *p_x, uint32_t *p_effect_ended);
 uint32_t palette_effect_stop(uint16_t palette_job);
 void palette_effect_reverse(uint16_t palette_job, uint16_t *p_step, uint32_t *p_effect_ended);
 void palette_effect_repeat(uint16_t palette_job, uint16_t *p_step, uint32_t *p_effect_ended);
-uint16_t palette_job_background_colour(uint16_t palette_job);
-uint16_t palette_job_darken(uint16_t palette_job);
-uint16_t palette_job_brighten(uint16_t palette_job, uint16_t fade_mask);
-uint16_t palette_job_fade(uint16_t palette_job, uint16_t fade_mask);
-uint16_t palette_job_white_flash(uint16_t palette_job, uint8_t d);
+void palette_job_background_colour(uint16_t palette_job);
+void palette_job_darken(uint16_t palette_job);
+void palette_job_brighten(uint16_t palette_job);
+void palette_job_fade(uint16_t palette_job);
+void palette_job_white_flash(uint16_t palette_job);
 void palette_job_clear(uint16_t palette_job);
 void find_free_palette_job(uint16_t *p_palette_job, uint32_t *p_no_free_job);
-uint16_t load_palettes(uint16_t destination, uint16_t source, uint16_t palette_count);
-void darken_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carry);
-void brighten_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carry);
+void load_palettes(uint16_t destination, uint16_t source, uint16_t palette_count);
+uint32_t darken_colour(uint16_t colour_place);
+uint32_t brighten_colour(uint16_t colour_place);
 
 /* video/sprites.c: the sprite engine: the objects' animations, their moves, the depth sort and their sprites */
 void update_sprites(void);

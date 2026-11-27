@@ -3,7 +3,7 @@
  *    Description: the four object lists' dispatchers and the share of attackers per player
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    27-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -539,7 +539,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 				list_1_handlers = door_kind_12_run(object, state);
 				break;
 			case 114:
-				goon_lift_update(state, &object, &list_1_handlers, p_left_caller);
+				list_1_handlers = goon_lift_update(object, state);
 				break;
 			case 116:
 				list_1_handlers = goon_lift_part_update(object, state);
