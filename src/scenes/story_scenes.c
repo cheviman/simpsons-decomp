@@ -193,7 +193,7 @@ void stage_1_events(void)
 }
 
 /* Unused: runs the stage's events object (list 3's) as a story actor on script 24, noting it in 1854. */
-void unused_events_actor_24_4p(void)
+void unused_events_actor_24(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
@@ -201,18 +201,6 @@ void unused_events_actor_24_4p(void)
 	io_write16(stage_kept_object_2, OBJECT_ADDRESS(32));
 	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x24u;
 	story_actor_run(&object, &ignored16);
-}
-
-/* Unused: runs the stage's events object (list 3's) as a story actor on script 24, noting it in 1854. */
-uint16_t unused_events_actor_24_2p(uint16_t object_2)
-{
-	uint16_t object = 0;
-
-	object = OBJECT_ADDRESS(32);
-	io_write16(stage_kept_object_2, OBJECT_ADDRESS(32));
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x24u;
-	story_actor_run(&object, &object_2);
-	return object_2;
 }
 
 /* A story actor of list 2 (type 14) */

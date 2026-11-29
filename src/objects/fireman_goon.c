@@ -107,6 +107,54 @@ void fireman_goon_setup_2p(uint16_t object)
 	OBJECT(object)->state = state + 1u;
 }
 
+/* Sets up the hidden kind 90 enemy, out of play: its x and facing, its wait and its throws by its
+   spawn's state. */
+void fireman_goon_setup_2pj(uint16_t object)
+{
+	uint8_t attributes = 0, start_x_high = 0, start_x_low = 0;
+	uint16_t fireman_goon_start = 0, setup = 0;
+	uint8_t attributes_2 = 0, parameter = 0, attributes_3 = 0, attributes_4 = 0, state = 0;
+	uint16_t old_y = 0, new_y = 0, entry_x = 0, wait = 0;
+
+	setup = fireman_goon_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	old_y = OBJECT(object)->y;
+	new_y = old_y + 2u;
+	OBJECT(object)->y = new_y;
+	OBJECT(object)->floor_z = 0u;
+	attributes_2 = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | 0x20u;
+	OBJECT(object)->entrance_pending = 0xFFu;
+	OBJECT(object)->flags = 4u;
+	OBJECT(object)->enemy_class = -1;
+	OBJECT(object)->fireman_goon.vanishes = 1u;
+	OBJECT(object)->behaviour = 0x7BADu;
+	OBJECT(object)->retarget_time = 0x10u;
+	parameter = OBJECT(object)->parameter;
+	fireman_goon_start = fireman_goon_starts_ADDRESS_2pj + (int8_t)(((uint32_t)parameter << 1) << 1);
+	entry_x = FIREMAN_GOON_START(fireman_goon_start)->x;
+	start_x_low = (uint8_t)entry_x;
+	start_x_high = (uint8_t)(entry_x >> 8);
+	OBJECT(object)->fireman_goon.start_x = ((uint32_t)start_x_high << 8) | (start_x_low & 0xFFu);
+	if ((uint16_t)(((uint32_t)start_x_high << 8) | (start_x_low & 0xFFu)) >= 0x100u)
+	{
+		attributes_3 = OBJECT(object)->attributes;
+		attributes = attributes_3 | 0x40u;
+	}
+	else
+	{
+		attributes_4 = OBJECT(object)->attributes;
+		attributes = attributes_4 & 0xBFu;
+	}
+	OBJECT(object)->attributes = attributes;
+	wait = (((uint32_t)FIREMAN_GOON_START(fireman_goon_start)->wait << 8u) | FIREMAN_GOON_START(fireman_goon_start)->throws);
+	OBJECT(object)->timer = (uint8_t)(wait >> 8u);
+	OBJECT(object)->fireman_goon.throws_left = (uint8_t)wait;
+	OBJECT(object)->parameter = 0u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
 /* Runs the kind 90 enemy's entrance by its substep. */
 void fireman_goon_entrance_steps(uint16_t object)
 {
@@ -221,7 +269,7 @@ void fireman_goon_throw_wind_up(uint16_t object)
 }
 
 /* When the animation ends, throws (sound 6100): always from difficulty 3, else three times out of four. */
-uint16_t fireman_goon_throw(uint16_t object, uint16_t u)
+uint16_t fireman_goon_throw_4p(uint16_t object, uint16_t u)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0;
@@ -241,7 +289,7 @@ uint16_t fireman_goon_throw(uint16_t object, uint16_t u)
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 		command = 0x6100u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
 		return u;
 	}
 	throws_left = OBJECT(object)->fireman_goon.throws_left;
@@ -261,7 +309,52 @@ uint16_t fireman_goon_throw(uint16_t object, uint16_t u)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6100u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	return u;
+}
+
+/* When the animation ends, throws (sound 6100): always from difficulty 3, else three times out of four. */
+uint16_t fireman_goon_throw_2pj(uint16_t object, uint16_t u)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t animation_flags = 0, action_step = 0, throws_left = 0, throws_left_2 = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 1u) == 0u)
+		return u;
+	if (difficulty >= 3u)
+	{
+		fireman_goon_put_in_missile(object, &u, &carry);
+		if (carry == 0u)
+		{
+			fireman_goon_throw_end(object);
+			return u;
+		}
+		action_step = OBJECT(object)->action_step;
+		OBJECT(object)->action_step = action_step + 1u;
+		command = 0x6100u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+		return u;
+	}
+	throws_left = OBJECT(object)->fireman_goon.throws_left;
+	OBJECT(object)->fireman_goon.throws_left = throws_left - 1u;
+	throws_left_2 = OBJECT(object)->fireman_goon.throws_left;
+	if ((throws_left_2 & 3u) == 0u)
+	{
+		fireman_goon_throw_end(object);
+		return u;
+	}
+	fireman_goon_put_in_missile(object, &u, &carry);
+	if (carry == 0u)
+	{
+		fireman_goon_throw_end(object);
+		return u;
+	}
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	command = 0x6100u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	return u;
 }
 

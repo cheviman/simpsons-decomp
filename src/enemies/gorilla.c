@@ -13,17 +13,43 @@
 
 /* Sets the gorilla up with its behaviour gorilla_behaviour, turned to its player: state 0 joins the
    fight at once, the others come in first, out of the enemy count. */
-void gorilla_setup(uint16_t object)
+void gorilla_setup_4p(uint16_t object)
 {
 	uint16_t nearest_player = 0, setup = 0;
 	uint8_t parameter = 0, state = 0;
 
-	setup = gorilla_object_setup_ADDRESS;
+	setup = gorilla_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	OBJECT(object)->gorilla.vanishes = 1u;
 	OBJECT(object)->behaviour = 0x7B8Eu;
+	OBJECT(object)->retarget_time = 0x10u;
+	parameter = OBJECT(object)->parameter;
+	if (parameter == 0u)
+	{
+		OBJECT(object)->parameter = 0u;
+		OBJECT(object)->state = 2u;
+		return;
+	}
+	OBJECT(object)->enemy_class = -1;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Sets the gorilla up with its behaviour gorilla_behaviour, turned to its player: state 0 joins the
+   fight at once, the others come in first, out of the enemy count. */
+void gorilla_setup_2pj(uint16_t object)
+{
+	uint16_t nearest_player = 0, setup = 0;
+	uint8_t parameter = 0, state = 0;
+
+	setup = gorilla_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	nearest_player = vector_choose_nearest_player(object);
+	vector_measure_target(object, nearest_player);
+	OBJECT(object)->gorilla.vanishes = 1u;
+	OBJECT(object)->behaviour = 0x7BAFu;
 	OBJECT(object)->retarget_time = 0x10u;
 	parameter = OBJECT(object)->parameter;
 	if (parameter == 0u)

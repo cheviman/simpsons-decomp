@@ -67,6 +67,34 @@ uint16_t one_eared_rabbit_start_2p(uint16_t object)
 	return behaviour;
 }
 
+/* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
+uint16_t one_eared_rabbit_start_2pj(uint16_t object)
+{
+	uint16_t behaviour = 0, setup = 0;
+	uint8_t setup_count = 0, parameter = 0, state = 0;
+
+	setup = one_eared_rabbit_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->one_eared_rabbit.vanishes = 1u;
+	setup_count = OBJECT(object)->one_eared_rabbit.setup_count;
+	OBJECT(object)->one_eared_rabbit.setup_count = setup_count + 1u;
+	behaviour = 0x7CA4u;
+	OBJECT(object)->behaviour = 0x7CA4u;
+	OBJECT(object)->retarget_time = 0x10u;
+	parameter = OBJECT(object)->parameter;
+	if (parameter == 0u)
+	{
+		OBJECT(object)->parameter = 0u;
+		OBJECT(object)->state = 2u;
+		return behaviour;
+	}
+	OBJECT(object)->flags = 0x80u;
+	OBJECT(object)->attributes = 0x20u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return behaviour;
+}
+
 /* Runs the kind 98 enemy's walk out of the door by its substep. */
 uint16_t one_eared_rabbit_entrance_steps(uint16_t object)
 {

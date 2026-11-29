@@ -113,9 +113,9 @@ extern const game_table game_tables[];
 extern const size_t game_table_count;
 #endif
 
-/* A value of each version where code the versions share uses it (tools/merge_versions.py: an address in the ROM that the 2
-   players version has elsewhere), picked by the version the game runs */
-#define VERSIONED(base, version) (simpsons_version == 1 ? (version) : (base))
+/* A value of each version where code the versions share uses it (tools/merge_versions.py: an address in the ROM that a
+   version has elsewhere), in the order of machine.h's simpsons_version, picked by the version the game runs */
+#define VERSIONED(...) (((const uint32_t[]){ __VA_ARGS__ })[simpsons_version])
 
 /* A table read with another width than its elements': 'offset' bytes into it, as the program has it */
 #define TABLE8(table, offset)  DATA8(table##_ADDRESS + (offset))

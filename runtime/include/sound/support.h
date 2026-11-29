@@ -55,7 +55,7 @@ extern const size_t sound_versions_table_counts[];
 #define sound_tables (sound_versions_tables[simpsons_version])
 #define sound_table_count (sound_versions_table_counts[simpsons_version])
 /* A value of each version where code the versions share uses it, picked by the version the game runs */
-#define VERSIONED(base, version) (simpsons_version == 1 ? (version) : (base))
+#define VERSIONED(...) (((const uint32_t[]){ __VA_ARGS__ })[simpsons_version])
 #else
 extern const sound_table sound_tables[];
 extern const size_t sound_table_count;

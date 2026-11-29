@@ -398,7 +398,8 @@ def main():
     reads, _ = coverage.load_reads([game_profile.READS]) if game_profile.READS.exists() else ({}, {})
     analysis.described.extend((first, stop) for first, (stop, _) in walk.spans.items())
     classes = coverage.classify(analysis, coverage.data_references(analysis, reads), reads)
-    names = {place: symbol.name for place, symbol in analysis.symbols.items()}
+    # (a fill line's third word is its length, no name: its piece is named as the fill after what comes before it)
+    names = {place: symbol.name for place, symbol in analysis.symbols.items() if symbol.kind != "fill"}
     names.update({place: name for name, (place, _, _) in data_walk.table_places().items()})
     # what names a piece in the program: the functions whose instructions name its place, by the function an
     # instruction is in (the nearest function before it in its bank, or in the fixed program)

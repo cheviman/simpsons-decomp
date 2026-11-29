@@ -40,7 +40,7 @@ uint16_t moes_street_scenery_riser_start(uint16_t object)
 }
 
 /* Waits until the stage's boss is beaten, then starts rising (sound 1500 for the second one). */
-void moes_street_scenery_riser_wait_boss(uint16_t object)
+void moes_street_scenery_riser_wait_boss_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t parameter = 0, state = 0;
@@ -51,7 +51,29 @@ void moes_street_scenery_riser_wait_boss(uint16_t object)
 	if (parameter != 0u)
 	{
 		command = 0x1500u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+	}
+	OBJECT(object)->z_speed = 0x40;
+	OBJECT(object)->timer = 4u;
+	OBJECT(object)->moes_street_scenery_riser.rise_steps = 8u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Waits until the stage's boss is beaten, then starts rising (sound 1500 for the second one). */
+void moes_street_scenery_riser_wait_boss_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t parameter = 0, state = 0;
+
+	if (boss_beaten == 0u)
+		return;
+	parameter = OBJECT(object)->parameter;
+	if (parameter != 0u)
+	{
+		command = 0x1500u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
 	OBJECT(object)->z_speed = 0x40;
 	OBJECT(object)->timer = 4u;
@@ -175,7 +197,7 @@ void moes_street_scenery_dropper_wait(uint16_t object)
 }
 
 /* Starts coming down for 64 frames (sound 1300 for the first). */
-void moes_street_scenery_dropper_come_down(uint16_t object)
+void moes_street_scenery_dropper_come_down_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, parameter = 0, state = 0;
@@ -188,7 +210,30 @@ void moes_street_scenery_dropper_come_down(uint16_t object)
 	if (parameter == 0u)
 	{
 		command = 0x1300u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+	}
+	OBJECT(object)->timer = 0x40u;
+	OBJECT(object)->z_speed = -0x80;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Starts coming down for 64 frames (sound 1300 for the first). */
+void moes_street_scenery_dropper_come_down_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, parameter = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	parameter = OBJECT(object)->parameter;
+	if (parameter == 0u)
+	{
+		command = 0x1300u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
 	OBJECT(object)->timer = 0x40u;
 	OBJECT(object)->z_speed = -0x80;

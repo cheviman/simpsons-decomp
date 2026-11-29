@@ -159,7 +159,7 @@ uint16_t krusty_balloon(uint16_t object)
 
 /* What the krusty balloon throws: when hit stops and bursts; runs its state (field 02: -1 burst, 0
    flying, 1 drifting, 2 opening, 3 falling). */
-void krusty_balloon_shot(uint16_t *p_object, uint16_t *p_state_handlers)
+void krusty_balloon_shot_4p(uint16_t *p_object, uint16_t *p_state_handlers)
 {
 	uint16_t object = (uint16_t)*p_object;
 	uint16_t state_handlers = 0;
@@ -170,7 +170,7 @@ void krusty_balloon_shot(uint16_t *p_object, uint16_t *p_state_handlers)
 		OBJECT(object)->x_speed = 0;
 		OBJECT(object)->y_speed = 0;
 		OBJECT(object)->z_speed = 0;
-		krusty_balloon_shot_burst(object);
+		krusty_balloon_shot_burst_4p(object);
 	}
 	state_handlers = krusty_balloon_shot_states_ADDRESS;
 	state = OBJECT(object)->state;
@@ -189,10 +189,10 @@ void krusty_balloon_shot(uint16_t *p_object, uint16_t *p_state_handlers)
 		krusty_balloon_shot_fall(object);
 		break;
 	case 8:
-		stage_1_title_card(&object, &state_handlers);
+		stage_1_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 10:
-		stage_2_title_card(&object, &state_handlers);
+		stage_2_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 12:
 	case 16:
@@ -201,25 +201,25 @@ void krusty_balloon_shot(uint16_t *p_object, uint16_t *p_state_handlers)
 		state_handlers = title_card_none(state_handlers);
 		break;
 	case 14:
-		stage_3_title_card(&object, &state_handlers);
+		stage_3_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 18:
-		stage_4_title_card(&object, &state_handlers);
+		stage_4_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 20:
-		stage_5_title_card(&object, &state_handlers);
+		stage_5_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 24:
-		stage_6_title_card(&object, &state_handlers);
+		stage_6_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 26:
-		stage_7_title_card(&object, &state_handlers);
+		stage_7_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 30:
-		stage_8_title_card(&object, &state_handlers);
+		stage_8_title_card_4p_2p(&object, &state_handlers);
 		break;
 	case 32:
-		stage_1_title_sound();
+		stage_1_title_sound_4p();
 		break;
 	case 34:
 		stage_1_title_show(&object, &state_handlers);
@@ -229,7 +229,7 @@ void krusty_balloon_shot(uint16_t *p_object, uint16_t *p_state_handlers)
 	case 66:
 	case 74:
 	case 80:
-		object = title_card_count_frames();
+		object = title_card_count_frames_4p();
 		break;
 	case 38:
 	case 50:
@@ -239,37 +239,37 @@ void krusty_balloon_shot(uint16_t *p_object, uint16_t *p_state_handlers)
 		stage_2_title_show(&object, &state_handlers);
 		break;
 	case 42:
-		object = stage_2_title_picture_sound();
+		object = stage_2_title_picture_sound_4p();
 		break;
 	case 44:
-		stage_3_title_ready_screen();
+		stage_3_title_ready_screen_4p();
 		break;
 	case 46:
 		stage_3_title_show(&object, &state_handlers);
 		break;
 	case 48:
-		object = stage_3_title_picture_sound();
+		object = stage_3_title_picture_sound_4p();
 		break;
 	case 52:
 		stage_4_title_show(&object, &state_handlers);
 		break;
 	case 54:
-		object = stage_4_title_picture_sound();
+		object = stage_4_title_picture_sound_4p();
 		break;
 	case 56:
-		stage_5_title_ready_screen();
+		stage_5_title_ready_screen_4p();
 		break;
 	case 58:
 		stage_5_title_show(&object, &state_handlers);
 		break;
 	case 62:
-		stage_6_title_sound();
+		stage_6_title_sound_4p();
 		break;
 	case 64:
 		stage_6_title_show(&object, &state_handlers);
 		break;
 	case 68:
-		stage_7_title_sound();
+		stage_7_title_sound_4p();
 		break;
 	case 70:
 		stage_7_title_show(&object, &state_handlers);
@@ -278,7 +278,141 @@ void krusty_balloon_shot(uint16_t *p_object, uint16_t *p_state_handlers)
 		object = stage_7_title_second_picture();
 		break;
 	case 76:
-		stage_8_title_sound();
+		stage_8_title_sound_4p();
+		break;
+	case 78:
+		stage_8_title_show(&object, &state_handlers);
+		break;
+	case -2:
+		krusty_balloon_shot_vanish(object);
+		break;
+	}
+	*p_object = object;
+	*p_state_handlers = state_handlers;
+}
+
+/* What the krusty balloon throws: when hit stops and bursts; runs its state (field 02: -1 burst, 0
+   flying, 1 drifting, 2 opening, 3 falling). */
+void krusty_balloon_shot_2pj(uint16_t *p_object, uint16_t *p_state_handlers)
+{
+	uint16_t object = (uint16_t)*p_object;
+	uint16_t state_handlers = 0;
+	uint8_t state = 0;
+
+	if ((OBJECT(object)->flags & 0x20u) != 0u)
+	{
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->y_speed = 0;
+		OBJECT(object)->z_speed = 0;
+		krusty_balloon_shot_burst_2pj(object);
+	}
+	state_handlers = krusty_balloon_shot_states_ADDRESS_2pj;
+	state = OBJECT(object)->state;
+	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	{
+	case 0:
+		krusty_balloon_shot_fly(object);
+		break;
+	case 2:
+		krusty_balloon_shot_drift(object);
+		break;
+	case 4:
+		krusty_balloon_shot_open(object);
+		break;
+	case 6:
+		krusty_balloon_shot_fall(object);
+		break;
+	case 8:
+		stage_1_title_card_2pj(&object, &state_handlers);
+		break;
+	case 10:
+		stage_2_title_card_2pj(&object, &state_handlers);
+		break;
+	case 12:
+	case 16:
+	case 22:
+	case 28:
+		state_handlers = title_card_none_2p(state_handlers);
+		break;
+	case 14:
+		stage_3_title_card_2pj(&object, &state_handlers);
+		break;
+	case 18:
+		stage_4_title_card_2pj(&object, &state_handlers);
+		break;
+	case 20:
+		stage_5_title_card_2pj(&object, &state_handlers);
+		break;
+	case 24:
+		stage_6_title_card_2pj(&object, &state_handlers);
+		break;
+	case 26:
+		stage_7_title_card_2pj(&object, &state_handlers);
+		break;
+	case 30:
+		stage_8_title_card_2pj(&object, &state_handlers);
+		break;
+	case 32:
+		object = stage_1_title_sound_2pj();
+		break;
+	case 34:
+		stage_1_title_show(&object, &state_handlers);
+		break;
+	case 36:
+	case 60:
+	case 66:
+	case 74:
+	case 80:
+		object = title_card_count_frames_2pj();
+		break;
+	case 38:
+	case 50:
+		object = sub_026E5B();
+		break;
+	case 40:
+		stage_2_title_show(&object, &state_handlers);
+		break;
+	case 42:
+		object = stage_2_title_picture_sound_2pj();
+		break;
+	case 44:
+		object = stage_3_title_ready_screen_2pj();
+		break;
+	case 46:
+		stage_3_title_show(&object, &state_handlers);
+		break;
+	case 48:
+		object = stage_3_title_picture_sound_2pj();
+		break;
+	case 52:
+		stage_4_title_show(&object, &state_handlers);
+		break;
+	case 54:
+		object = stage_4_title_picture_sound_2pj();
+		break;
+	case 56:
+		object = stage_5_title_ready_screen_2pj();
+		break;
+	case 58:
+		stage_5_title_show(&object, &state_handlers);
+		break;
+	case 62:
+		object = stage_6_title_sound_2pj();
+		break;
+	case 64:
+		stage_6_title_show(&object, &state_handlers);
+		break;
+	case 68:
+		object = stage_7_title_sound_2pj();
+		break;
+	case 70:
+		stage_7_title_show_2p(&object, &state_handlers);
+		break;
+	case 72:
+		object = stage_7_title_second_picture_2p();
+		break;
+	case 76:
+		object = stage_8_title_sound_2pj();
 		break;
 	case 78:
 		stage_8_title_show(&object, &state_handlers);
@@ -489,7 +623,7 @@ void krusty_balloon_wait_for_players(uint16_t object)
 
 /* Beaten, step 3: falls with gravity; landing, stops the music, plays sound 6C00, shakes the screen,
    keeps itself in 1852 and ends the stage step's substep (the stage is cleared). */
-void krusty_balloon_fall_and_land(uint16_t object)
+void krusty_balloon_fall_and_land_4p(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -501,9 +635,35 @@ void krusty_balloon_fall_and_land(uint16_t object)
 	points = OBJECT(object)->points;
 	OBJECT(object)->points = points | 0x81u;
 	command = 0u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	screen_shake_on = 1u;
+	screen_shake_kind = 0u;
+	io_write16(stage_kept_object, object);
+	boss_beaten = 1u;
+	step_phase++;
+	step_subphase = 1u;
+	step_countdown = 0u;
+}
+
+/* Beaten, step 3: falls with gravity; landing, stops the music, plays sound 6C00, shakes the screen,
+   keeps itself in 1852 and ends the stage step's substep (the stage is cleared). */
+void krusty_balloon_fall_and_land_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t command = 0, ignored16 = 0;
+	uint8_t points = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+		return;
+	points = OBJECT(object)->points;
+	OBJECT(object)->points = points | 0x86u;
+	command = 0u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
 	screen_shake_on = 1u;
 	screen_shake_kind = 0u;
 	io_write16(stage_kept_object, object);
@@ -853,7 +1013,7 @@ uint16_t krusty_balloon_come_in(uint16_t object)
 
 /* Coming in, step 0: once direct page 92 is clear, appears below the floor at x C0 rising, zoomed to 60,
    with health A0, starts palette effects 18-1A and sets direct page 7C. */
-void krusty_balloon_appear(uint16_t object, uint16_t palette_job)
+void krusty_balloon_appear_4p(uint16_t object, uint16_t palette_job)
 {
 	uint16_t animation_number = 0, box_number = 0, palette_effect_number = 0;
 	uint8_t step = 0;
@@ -880,6 +1040,49 @@ void krusty_balloon_appear(uint16_t object, uint16_t palette_job)
 	OBJECT(object)->shadow_player = 1u;
 	OBJECT(object)->vitality = 0xA0u;
 	OBJECT(object)->krusty_balloon.last_attack_health = 0xA0u;
+	OBJECT(object)->entrance_pending = 0u;
+	palette_request_kind = 2u;
+	palette_effect_number = 0x18u;
+	palette_job = vector_palette_request(palette_job, palette_effect_number);
+	palette_request_kind = 2u;
+	palette_effect_number = 0x19u;
+	palette_job = vector_palette_request(palette_job, palette_effect_number);
+	palette_request_kind = 2u;
+	palette_effect_number = 0x1Au;
+	vector_palette_request(palette_job, palette_effect_number);
+	boss_arrived++;
+	step = OBJECT(object)->krusty_balloon.step;
+	OBJECT(object)->krusty_balloon.step = step + 1u;
+}
+
+/* Coming in, step 0: once direct page 92 is clear, appears below the floor at x C0 rising, zoomed to 60,
+   with health A0, starts palette effects 18-1A and sets direct page 7C. */
+void krusty_balloon_appear_2pj(uint16_t object, uint16_t palette_job)
+{
+	uint16_t animation_number = 0, box_number = 0, palette_effect_number = 0;
+	uint8_t step = 0;
+	uint16_t appear_y = 0;
+
+	OBJECT(object)->entrance_pending = 1u;
+	if (stage_scrolls_on != 0u)
+		return;
+	OBJECT(object)->flags = 0x98u;
+	OBJECT(object)->shadow_player = 1u;
+	animation_number = 0u;
+	krusty_balloon_set_animation(object, animation_number);
+	box_number = 0u;
+	krusty_balloon_set_hit_box(object, box_number);
+	OBJECT(object)->x = 0xC0u;
+	appear_y = 0x100u + camera_y;
+	OBJECT(object)->y = appear_y;
+	OBJECT(object)->z = 0xFFC0u;
+	OBJECT(object)->z_speed = 0x100;
+	OBJECT(object)->zoom_x = 0x60u;
+	OBJECT(object)->zoom_y = 0x60u;
+	OBJECT(object)->attributes = 0x20u;
+	OBJECT(object)->krusty_balloon.balloon_timer = 0x80u;
+	OBJECT(object)->shadow_player = 1u;
+	OBJECT(object)->vitality = 0xA0u;
 	OBJECT(object)->entrance_pending = 0u;
 	palette_request_kind = 2u;
 	palette_effect_number = 0x18u;
@@ -970,7 +1173,7 @@ void krusty_balloon_drift_back(uint16_t object)
 
 /* Coming in, step 4: falls with gravity; landing, plays sound 6500, shakes the screen and takes its
    body's hit box. */
-void krusty_balloon_land(uint16_t object)
+void krusty_balloon_land_4p(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t box_number = 0, command = 0, ignored16 = 0;
@@ -980,7 +1183,28 @@ void krusty_balloon_land(uint16_t object)
 	if (landed == 0u)
 		return;
 	command = 0x6500u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	screen_shake_on = 1u;
+	OBJECT(object)->flags |= 0x48u;
+	box_number = 0x100u;
+	krusty_balloon_set_hit_box(object, box_number);
+	step = OBJECT(object)->krusty_balloon.step;
+	OBJECT(object)->krusty_balloon.step = step + 1u;
+}
+
+/* Coming in, step 4: falls with gravity; landing, plays sound 6500, shakes the screen and takes its
+   body's hit box. */
+void krusty_balloon_land_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t box_number = 0, command = 0, ignored16 = 0;
+	uint8_t step = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+		return;
+	command = 0x6500u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
 	screen_shake_on = 1u;
 	OBJECT(object)->flags |= 0x48u;
 	box_number = 0x100u;
@@ -1280,7 +1504,7 @@ uint16_t krusty_balloon_attack(uint16_t object)
 }
 
 /* Attacking, step 0: after its wait shows animation 2 and can not be hurt (flags bit 2). */
-void krusty_balloon_attack_start(uint16_t object)
+void krusty_balloon_attack_start_4p(uint16_t object)
 {
 	uint16_t animation_number = 0;
 	uint8_t balloon_timer = 0, balloon_timer_2 = 0, step = 0;
@@ -1295,6 +1519,25 @@ void krusty_balloon_attack_start(uint16_t object)
 	animation_number = 0x200u;
 	krusty_balloon_set_animation(object, animation_number);
 	OBJECT(object)->flags |= 4u;
+	step = OBJECT(object)->krusty_balloon.step;
+	OBJECT(object)->krusty_balloon.step = step + 1u;
+}
+
+/* Attacking, step 0: after its wait shows animation 2 and can not be hurt (flags bit 2). */
+void krusty_balloon_attack_start_2pj(uint16_t object)
+{
+	uint16_t animation_number = 0;
+	uint8_t balloon_timer = 0, balloon_timer_2 = 0, step = 0;
+
+	balloon_timer = OBJECT(object)->krusty_balloon.balloon_timer;
+	if (balloon_timer != 0u)
+	{
+		balloon_timer_2 = OBJECT(object)->krusty_balloon.balloon_timer;
+		OBJECT(object)->krusty_balloon.balloon_timer = balloon_timer_2 - 1u;
+		return;
+	}
+	animation_number = 0x200u;
+	krusty_balloon_set_animation(object, animation_number);
 	step = OBJECT(object)->krusty_balloon.step;
 	OBJECT(object)->krusty_balloon.step = step + 1u;
 }
@@ -1487,7 +1730,7 @@ uint16_t krusty_balloon_volley(uint16_t object)
 
 /* Throwing, step 0: flies to x E0, y 100 below the camera, 38 high, growing to zoom 60; there plays
    sound 7900 and readies its throws. */
-void krusty_balloon_volley_take_position(uint16_t object)
+void krusty_balloon_volley_take_position_4p(uint16_t object)
 {
 	uint8_t zoom = 0;
 	uint16_t command = 0;
@@ -1529,7 +1772,65 @@ void krusty_balloon_volley_take_position(uint16_t object)
 				if (zoom_x_2 > 0x60u)
 				{
 					command = 0x7900u;
-					vector_queue_sound(command);
+					vector_queue_sound_4p(command);
+					OBJECT(object)->flags &= ~8u;
+					OBJECT(object)->krusty_balloon.throws = 0u;
+					OBJECT(object)->krusty_balloon.balloon_timer = 4u;
+					OBJECT(object)->krusty_balloon.throw_side = 0u;
+					step = OBJECT(object)->krusty_balloon.step;
+					OBJECT(object)->krusty_balloon.step = step + 1u;
+				}
+			}
+		}
+	}
+}
+
+/* Throwing, step 0: flies to x E0, y 100 below the camera, 38 high, growing to zoom 60; there plays
+   sound 7900 and readies its throws. */
+void krusty_balloon_volley_take_position_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t zoom = 0;
+	uint16_t command = 0;
+	uint8_t zoom_x = 0, zoom_x_2 = 0, step = 0;
+	uint16_t screen_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, volley_y = 0, own_y = 0, z = 0, x_speed = 0, y_speed = 0, z_speed = 0;
+
+	OBJECT(object)->krusty_balloon.volleys = 0u;
+	screen_x = OBJECT(object)->x;
+	x_difference = screen_x - 0xE0u;
+	signed_x_difference = x_difference;
+	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
+	if ((int16_t)x_distance > 0x10)
+		OBJECT(object)->x_speed = 0;
+	volley_y = 0x100u + camera_y;
+	own_y = OBJECT(object)->y;
+	if ((int16_t)volley_y <= (int16_t)own_y)
+		OBJECT(object)->y_speed = 0;
+	z = OBJECT(object)->z;
+	if ((int16_t)z >= 0x38)
+		OBJECT(object)->z_speed = 0;
+	zoom_x = OBJECT(object)->zoom_x;
+	zoom = zoom_x;
+	if (zoom <= 0x60u)
+	{
+		zoom++;
+		OBJECT(object)->zoom_x = zoom;
+		OBJECT(object)->zoom_y = zoom;
+	}
+	x_speed = OBJECT(object)->x_speed;
+	if (x_speed == 0u)
+	{
+		y_speed = OBJECT(object)->y_speed;
+		if (y_speed == 0u)
+		{
+			z_speed = OBJECT(object)->z_speed;
+			if (z_speed == 0u)
+			{
+				zoom_x_2 = OBJECT(object)->zoom_x;
+				if (zoom_x_2 > 0x60u)
+				{
+					command = 0x7900u;
+					vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 					OBJECT(object)->flags &= ~8u;
 					OBJECT(object)->krusty_balloon.throws = 0u;
 					OBJECT(object)->krusty_balloon.balloon_timer = 4u;
@@ -1778,7 +2079,7 @@ uint16_t krusty_balloon_stomping(uint16_t object)
 
 /* Stomping, step 0: falls with gravity, not above y 90; landing, plays sound 6500, shakes the screen and
    takes its body's hit box. */
-void krusty_balloon_stomp_land(uint16_t object)
+void krusty_balloon_stomp_land_4p(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t box_number = 0, command = 0, ignored16 = 0;
@@ -1794,7 +2095,39 @@ void krusty_balloon_stomp_land(uint16_t object)
 		return;
 	}
 	command = 0x6500u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	screen_shake_on = 1u;
+	OBJECT(object)->flags |= 0x48u;
+	box_number = 0x100u;
+	krusty_balloon_set_hit_box(object, box_number);
+	step = OBJECT(object)->krusty_balloon.step;
+	OBJECT(object)->krusty_balloon.step = step + 1u;
+	own_y = OBJECT(object)->y;
+	if ((int16_t)own_y < 0x90)
+		OBJECT(object)->y = 0x90u;
+}
+
+/* Stomping, step 0: falls with gravity, not above y 90; landing, plays sound 6500, shakes the screen and
+   takes its body's hit box. */
+void krusty_balloon_stomp_land_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t box_number = 0, command = 0, ignored16 = 0;
+	uint8_t step = 0;
+	uint16_t own_y = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+	{
+		own_y = OBJECT(object)->y;
+		if ((int16_t)own_y < 0x90)
+			OBJECT(object)->y = 0x90u;
+		return;
+	}
+	command = 0x6500u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	screen_shake_on = 1u;
@@ -1998,7 +2331,7 @@ void krusty_balloon_check_hit(uint16_t object)
 
 /* Starts an attack when its target is just in front of it (up to 10 in y) and 10 to 40 away in x;
    without a target in play waits for one. */
-void krusty_balloon_check_over_target(uint16_t object, uint16_t *p_other_object, uint32_t *p_chase_ended)
+void krusty_balloon_check_over_target_4p(uint16_t object, uint16_t *p_other_object, uint32_t *p_chase_ended)
 {
 	uint32_t chase_ended = *p_chase_ended;
 	uint8_t distance_high = 0, distance_low = 0, slot_list = 0;
@@ -2089,6 +2422,84 @@ void krusty_balloon_check_over_target(uint16_t object, uint16_t *p_other_object,
 	*p_chase_ended = chase_ended;
 }
 
+/* Starts an attack when its target is just in front of it (up to 10 in y) and 10 to 40 away in x;
+   without a target in play waits for one. */
+void krusty_balloon_check_over_target_2pj(uint16_t object, uint16_t *p_other_object, uint32_t *p_chase_ended)
+{
+	uint32_t chase_ended = *p_chase_ended;
+	uint8_t distance_high = 0, distance_low = 0, slot_list = 0;
+	uint16_t animation_number = 0, other_object = 0;
+	uint8_t target_state = 0;
+	uint16_t target = 0, own_y = 0, target_y = 0, y_difference = 0, own_x = 0, target_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, attack_x = 0, attack_y = 0, z = 0;
+
+	target = OBJECT(object)->krusty_balloon.target;
+	other_object = target;
+	if (OBJECT(other_object)->flags == 0u)
+		chase_ended = krusty_balloon_lose_target(object);
+	else
+	{
+		target_state = OBJECT(other_object)->state;
+		if ((int8_t)target_state < 0)
+			chase_ended = krusty_balloon_lose_target(object);
+		else
+		{
+			own_y = OBJECT(object)->y;
+			target_y = OBJECT(other_object)->y;
+			y_difference = own_y - target_y;
+			distance_high = (uint8_t)(y_difference >> 8);
+			distance_low = (uint8_t)y_difference;
+			if ((int16_t)y_difference < 0 || (int16_t)(((uint32_t)distance_high << 8) | distance_low) > 0x10)
+				chase_ended = 0u;
+			else
+			{
+				own_x = OBJECT(object)->x;
+				target_x = OBJECT(other_object)->x;
+				x_difference = own_x - target_x;
+				signed_x_difference = x_difference;
+				x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
+				distance_high = (uint8_t)(x_distance >> 8);
+				distance_low = (uint8_t)x_distance;
+				if ((int16_t)(((uint32_t)distance_high << 8) | distance_low) > 0x50 || (int16_t)(((uint32_t)distance_high << 8) | distance_low) < 0x10)
+					chase_ended = 0u;
+				else
+				{
+					OBJECT(object)->x_speed = 0;
+					OBJECT(object)->y_speed = 0;
+					slot_list = 0u;
+					vector_find_free_slot(slot_list, &other_object, &chase_ended);
+					if (chase_ended)
+					{
+						OBJECT(other_object)->type = 4;
+						attack_x = OBJECT(object)->x;
+						OBJECT(other_object)->x = attack_x;
+						attack_y = OBJECT(object)->y;
+						OBJECT(other_object)->y = attack_y;
+						z = OBJECT(object)->z;
+						OBJECT(other_object)->z = z;
+						OBJECT(object)->krusty_balloon.attack_object = other_object;
+						OBJECT(object)->krusty_balloon.balloon_timer = 0u;
+						OBJECT(object)->state = 2u;
+						OBJECT(object)->krusty_balloon.step = 0u;
+						OBJECT(object)->krusty_balloon.squash_step = 0u;
+						animation_number = 0u;
+						krusty_balloon_set_animation(object, animation_number);
+						other_object = krusty_balloon_quick_attack_chances_by_players_ADDRESS_2pj;
+						if (random_number < krusty_balloon_quick_attack_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+							chase_ended = 1u;
+						else
+						{
+							OBJECT(object)->krusty_balloon.balloon_timer = 0x20u;
+							chase_ended = 1u;
+						}
+					}
+				}
+			}
+		}
+	}
+	*p_other_object = other_object;
+	*p_chase_ended = chase_ended;
+}
+
 /* Starts animation A of krusty_balloon_animations (its kind and animation) on X's object. */
 void krusty_balloon_set_animation(uint16_t object, uint16_t animation_number)
 {
@@ -2124,7 +2535,7 @@ void krusty_balloon_set_hit_box(uint16_t object, uint16_t box_number)
 }
 
 /* Takes the direction toward its target into fields 2D and 2E. */
-void krusty_balloon_aim(uint16_t object)
+void krusty_balloon_aim_4p(uint16_t object)
 {
 	uint8_t side_offset = 0;
 	uint16_t aim_direction = 0, direction = 0, target_player = 0;
@@ -2138,6 +2549,28 @@ void krusty_balloon_aim(uint16_t object)
 		side_offset = 0x40u;
 	else
 		side_offset = 0xC0u;
+	aim_direction = side_offset;
+	aim_direction = vector_direction_to_offset(object, target_player, aim_direction);
+	OBJECT(object)->krusty_balloon.direction = ((aim_direction & ~0xFFu) | side_offset) >> 8;
+	direction = vector_direction_to(object, target_player);
+	OBJECT(object)->target_dy = (OBJECT(object)->target_dy & 0xFFu) | (((direction | side_offset) >> 8 & 0xFFu) << 8u);
+}
+
+/* Takes the direction toward its target into fields 2D and 2E. */
+void krusty_balloon_aim_2pj(uint16_t object)
+{
+	uint8_t side_offset = 0;
+	uint16_t aim_direction = 0, direction = 0, target_player = 0;
+	uint16_t target = 0, own_x = 0, target_x = 0;
+
+	target = OBJECT(object)->krusty_balloon.target;
+	target_player = target;
+	own_x = OBJECT(object)->x;
+	target_x = OBJECT(target_player)->x;
+	if ((int16_t)target_x < (int16_t)own_x)
+		side_offset = 0x50u;
+	else
+		side_offset = 0xB0u;
 	aim_direction = side_offset;
 	aim_direction = vector_direction_to_offset(object, target_player, aim_direction);
 	OBJECT(object)->krusty_balloon.direction = ((aim_direction & ~0xFFu) | side_offset) >> 8;
@@ -2644,7 +3077,7 @@ void krusty_balloon_rebound_end(uint16_t object, uint16_t target)
 }
 
 /* Back to chasing (state 1) with animation 1 and its body's hit box. */
-void krusty_balloon_start_chase(uint16_t object)
+void krusty_balloon_start_chase_4p(uint16_t object)
 {
 	uint16_t animation_number = 0, box_number = 0;
 
@@ -2659,11 +3092,27 @@ void krusty_balloon_start_chase(uint16_t object)
 	OBJECT(object)->krusty_balloon.balloon_timer = 0u;
 }
 
+/* Back to chasing (state 1) with animation 1 and its body's hit box. */
+void krusty_balloon_start_chase_2pj(uint16_t object)
+{
+	uint16_t animation_number = 0, box_number = 0;
+
+	animation_number = 0x100u;
+	krusty_balloon_set_animation(object, animation_number);
+	box_number = 0u;
+	krusty_balloon_set_hit_box(object, box_number);
+	OBJECT(object)->flags |= 0x40u;
+	OBJECT(object)->state = 1u;
+	OBJECT(object)->krusty_balloon.step = 0u;
+	OBJECT(object)->krusty_balloon.squash_step = 0u;
+	OBJECT(object)->krusty_balloon.balloon_timer = 0u;
+}
+
 /* Its reaction to a strike: tells the striker (fields 2A, 49), plays sound 6501 and animation 7; at low
    health it is knocked up, else it flashes (palette effect 0D) and flinches until it has taken
    krusty_balloon_hit_limits_by_players hits (or one of kind 13), then flies off to throw (by
    krusty_balloon_fly_off_chances_by_rank) or is knocked up. */
-void krusty_balloon_hit(uint16_t object)
+void krusty_balloon_hit_4p(uint16_t object)
 {
 	uint16_t command = 0, look_numbers = 0, object_2 = 0, palette_effect_number = 0, palette_job = 0;
 	uint8_t vitality = 0, hit = 0, hits = 0, hits_2 = 0;
@@ -2674,7 +3123,7 @@ void krusty_balloon_hit(uint16_t object)
 	OBJECT(object_2)->behaviour = (OBJECT(object_2)->behaviour & 0xFFu) | 0x100u;
 	AT16(OBJECT(object_2)->hit_box, -1) = object;
 	command = 0x6501u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	OBJECT(object)->flags &= 0xBBu;
 	look_numbers = 0x701u;
 	krusty_balloon_set_animation(object, look_numbers);
@@ -2718,6 +3167,96 @@ void krusty_balloon_hit(uint16_t object)
 	}
 	OBJECT(object)->krusty_balloon.hits = 0u;
 	leftover_y = krusty_balloon_fly_off_chances_by_rank_ADDRESS;
+	if (random_number <= krusty_balloon_fly_off_chances_by_rank[rank >> 1])
+	{
+		krusty_balloon_set_animation(object, palette_effect_number);
+		OBJECT(object)->x_speed = 0x600;
+		screen_x = OBJECT(object)->x;
+		if ((int16_t)screen_x > 0xE0)
+		{
+			x_speed = OBJECT(object)->x_speed;
+			OBJECT(object)->x_speed = 0u - x_speed;
+		}
+		OBJECT(object)->y_speed = 0x600;
+		OBJECT(object)->z_speed = 0x600;
+		OBJECT(object)->state = 3u;
+		OBJECT(object)->krusty_balloon.step = 0u;
+		OBJECT(object)->krusty_balloon.squash_step = 0u;
+		return;
+	}
+	OBJECT(object)->z_speed = 0x300;
+	hit_by_2 = OBJECT(object)->hit_by;
+	own_x = OBJECT(object)->x;
+	hitter_x = OBJECT(hit_by_2)->x;
+	if ((int16_t)hitter_x < (int16_t)own_x)
+		OBJECT(object)->x_speed = 0x600;
+	else
+		OBJECT(object)->x_speed = -0x600;
+	OBJECT(object)->state = 0xFEu;
+	OBJECT(object)->krusty_balloon.step = 0u;
+	OBJECT(object)->krusty_balloon.squash_step = 0u;
+}
+
+/* Its reaction to a strike: tells the striker (fields 2A, 49), plays sound 6501 and animation 7; at low
+   health it is knocked up, else it flashes (palette effect 0D) and flinches until it has taken
+   krusty_balloon_hit_limits_by_players hits (or one of kind 13), then flies off to throw (by
+   krusty_balloon_fly_off_chances_by_rank) or is knocked up. */
+void krusty_balloon_hit_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, look_numbers = 0, object_2 = 0, palette_effect_number = 0, palette_job = 0;
+	uint8_t vitality = 0, hit = 0, hits = 0, hits_2 = 0;
+	uint16_t hit_by = 0, hit_by_2 = 0, own_x = 0, hitter_x = 0, screen_x = 0, x_speed = 0;
+
+	hit_by = OBJECT(object)->hit_by;
+	object_2 = hit_by;
+	OBJECT(object_2)->behaviour = (OBJECT(object_2)->behaviour & 0xFFu) | 0x100u;
+	AT16(OBJECT(object_2)->hit_box, -1) = object;
+	command = 0x6501u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->flags &= 0xBBu;
+	look_numbers = 0x701u;
+	krusty_balloon_set_animation(object, look_numbers);
+	look_numbers &= 0xFFu;
+	krusty_balloon_set_hit_box(object, look_numbers);
+	palette_job = krusty_balloon_beaten_health_by_players_ADDRESS_2pj;
+	vitality = OBJECT(object)->vitality;
+	if (vitality <= krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+	{
+		OBJECT(object)->z_speed = 0x300;
+		hit_by_2 = OBJECT(object)->hit_by;
+		own_x = OBJECT(object)->x;
+		hitter_x = OBJECT(hit_by_2)->x;
+		if ((int16_t)hitter_x < (int16_t)own_x)
+			OBJECT(object)->x_speed = 0x600;
+		else
+			OBJECT(object)->x_speed = -0x600;
+		OBJECT(object)->state = 0xFEu;
+		OBJECT(object)->krusty_balloon.step = 0u;
+		OBJECT(object)->krusty_balloon.squash_step = 0u;
+		return;
+	}
+	palette_request_kind = 2u;
+	palette_effect_number = 0xDu;
+	vector_palette_request(palette_job, palette_effect_number);
+	hit = OBJECT(object)->hit;
+	if (hit != 0x13u)
+	{
+		hits = OBJECT(object)->krusty_balloon.hits;
+		OBJECT(object)->krusty_balloon.hits = hits + 1u;
+		hits_2 = OBJECT(object)->krusty_balloon.hits;
+		if (hits_2 < krusty_balloon_hit_limits_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+		{
+			OBJECT(object)->x_speed = 0;
+			OBJECT(object)->y_speed = 0;
+			OBJECT(object)->state = 0xFFu;
+			OBJECT(object)->krusty_balloon.step = 0u;
+			OBJECT(object)->krusty_balloon.squash_step = 0u;
+			return;
+		}
+	}
+	OBJECT(object)->krusty_balloon.hits = 0u;
+	leftover_y = krusty_balloon_fly_off_chances_by_rank_ADDRESS_2pj;
 	if (random_number <= krusty_balloon_fly_off_chances_by_rank[rank >> 1])
 	{
 		krusty_balloon_set_animation(object, palette_effect_number);
@@ -2861,14 +3400,34 @@ void krusty_balloon_keep_in_arena_y(uint16_t object)
 
 /* Bursts: plays sound 6F00 and the burst's animation (hit sparks, or krusty_balloon_animations' entry 12
    once it has fallen), state -1. */
-void krusty_balloon_shot_burst(uint16_t object)
+void krusty_balloon_shot_burst_4p(uint16_t object)
 {
 	uint8_t burst_animation = 0;
 	uint16_t animation_number = 0, command = 0;
 	uint8_t state = 0;
 
 	command = 0x6F00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	burst_animation = 0xBu;
+	state = OBJECT(object)->state;
+	if (state >= 3u)
+		burst_animation++;
+	animation_number = (uint32_t)burst_animation << 8;
+	krusty_balloon_set_animation(object, animation_number);
+	OBJECT(object)->state = 0xFFu;
+}
+
+/* Bursts: plays sound 6F00 and the burst's animation (hit sparks, or krusty_balloon_animations' entry 12
+   once it has fallen), state -1. */
+void krusty_balloon_shot_burst_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t burst_animation = 0;
+	uint16_t animation_number = 0, command = 0;
+	uint8_t state = 0;
+
+	command = 0x6F00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	burst_animation = 0xBu;
 	state = OBJECT(object)->state;
 	if (state >= 3u)

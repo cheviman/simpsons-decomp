@@ -248,7 +248,7 @@ void krustyland_door_wait_camera(uint16_t object)
 
 /* After its wait, with at most 4 enemies about, opens (sound 1400) and lets out its object if enough
    players play. */
-uint16_t krustyland_door_open(uint16_t object, uint16_t released_child)
+uint16_t krustyland_door_open_4p(uint16_t object, uint16_t released_child)
 {
 	uint32_t carry = 0;
 	uint8_t players_needed = 0, timer = 0;
@@ -267,7 +267,59 @@ uint16_t krustyland_door_open(uint16_t object, uint16_t released_child)
 		return released_child;
 	}
 	command = 0x1400u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->animation = 0xA3u;
+	release_2 = OBJECT(object)->krustyland_door.release;
+	release = release_2;
+	leftover_y = release;
+	players = (((uint32_t)DOOR_RELEASE(release)->players << 8u) | DOOR_RELEASE(release)->wait);
+	timer = (uint8_t)players;
+	players_needed = (uint8_t)(players >> 8);
+	if ((int16_t)players < 0)
+	{
+		list_ended = OBJECT(object)->krustyland_door.list_ended;
+		OBJECT(object)->krustyland_door.list_ended = list_ended + 1u;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+		return released_child;
+	}
+	OBJECT(object)->timer = timer;
+	release += 2u;
+	OBJECT(object)->krustyland_door.release = release;
+	if (players_needed < player_count)
+	{
+		released_object = OBJECT(object)->krustyland_door.released_object;
+		leftover_y = released_object;
+		vector_spawn_child(object, &release, &released_child, &ignored16, &carry);
+	}
+	state_2 = OBJECT(object)->state;
+	OBJECT(object)->state = state_2 + 1u;
+	leftover_y = release;
+	return released_child;
+}
+
+/* After its wait, with at most 4 enemies about, opens (sound 1400) and lets out its object if enough
+   players play. */
+uint16_t krustyland_door_open_2pj(uint16_t object, uint16_t released_child)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t players_needed = 0, timer = 0;
+	uint16_t command = 0, ignored16 = 0, release = 0;
+	uint8_t timer_2 = 0, enemies = 0, list_ended = 0, state = 0, state_2 = 0;
+	uint16_t release_2 = 0, players = 0, released_object = 0;
+
+	timer_2 = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer_2 - 1u;
+	if (timer_2 != 1u)
+		return released_child;
+	enemies = io_read8(enemies_present);
+	if (enemies > 4u)
+	{
+		OBJECT(object)->timer = 1u;
+		return released_child;
+	}
+	command = 0x1400u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->animation = 0xA3u;
 	release_2 = OBJECT(object)->krustyland_door.release;
 	release = release_2;
@@ -372,7 +424,7 @@ void caged_gorilla_leaper_idle(void)
 }
 
 /* When its bear starts off, leaps away with sound 5C00. */
-uint16_t caged_gorilla_leaper_jump(uint16_t object)
+uint16_t caged_gorilla_leaper_jump_4p(uint16_t object)
 {
 	uint16_t command = 0, object_2 = 0;
 	uint8_t state = 0, state_2 = 0;
@@ -384,7 +436,32 @@ uint16_t caged_gorilla_leaper_jump(uint16_t object)
 	if (state != 3u)
 		return object_2;
 	command = 0x5C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->floor_z = 0u;
+	OBJECT(object)->x_speed = 0x80;
+	OBJECT(object)->y_speed = -0x100;
+	OBJECT(object)->z_speed = 0x600;
+	OBJECT(object)->timer = 0x10u;
+	state_2 = OBJECT(object)->state;
+	OBJECT(object)->state = state_2 + 1u;
+	return object_2;
+}
+
+/* When its bear starts off, leaps away with sound 5C00. */
+uint16_t caged_gorilla_leaper_jump_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, object_2 = 0;
+	uint8_t state = 0, state_2 = 0;
+	uint16_t parent = 0;
+
+	parent = OBJECT(object)->parent;
+	object_2 = parent;
+	state = OBJECT(object_2)->state;
+	if (state != 3u)
+		return object_2;
+	command = 0x5C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->floor_z = 0u;
 	OBJECT(object)->x_speed = 0x80;
 	OBJECT(object)->y_speed = -0x100;
@@ -396,7 +473,7 @@ uint16_t caged_gorilla_leaper_jump(uint16_t object)
 }
 
 /* Falls; on landing plays sound 5D00 and stops. */
-void caged_gorilla_leaper_fall(uint16_t object)
+void caged_gorilla_leaper_fall_4p(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -412,7 +489,33 @@ void caged_gorilla_leaper_fall(uint16_t object)
 		return;
 	}
 	command = 0x5D00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->timer = 0x20u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Falls; on landing plays sound 5D00 and stops. */
+void caged_gorilla_leaper_fall_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t command = 0, ignored16 = 0;
+	uint8_t timer = 0, state = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+	{
+		timer = OBJECT(object)->timer;
+		OBJECT(object)->timer = timer - 1u;
+		if (timer == 1u)
+			OBJECT(object)->animation = 0x84u;
+		return;
+	}
+	command = 0x5D00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->flags = 0xC0u;
@@ -648,7 +751,7 @@ uint16_t dream_ball_fling_start(uint16_t object)
 }
 
 /* Shrinks the piece as it flies; after 64 frames it vanishes with sound 2000. */
-void dream_ball_fling_shrink(uint16_t object)
+void dream_ball_fling_shrink_4p(uint16_t object)
 {
 	uint16_t command = 0, zoom_x = 0;
 	uint8_t timer = 0;
@@ -667,7 +770,32 @@ void dream_ball_fling_shrink(uint16_t object)
 	if (timer != 1u)
 		return;
 	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0u;
+}
+
+/* Shrinks the piece as it flies; after 64 frames it vanishes with sound 2000. */
+void dream_ball_fling_shrink_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, zoom_x = 0;
+	uint8_t timer = 0;
+	uint16_t zoom_x_2 = 0;
+
+	OBJECT(object)->flags = 0x90u;
+	zoom_x_2 = (((uint32_t)OBJECT(object)->zoom_x << 8u) | OBJECT(object)->zoom_y);
+	zoom_x = zoom_x_2 - 0x101u;
+	if (zoom_x >= 0x1010u)
+	{
+		OBJECT(object)->zoom_x = (uint8_t)(zoom_x >> 8u);
+		OBJECT(object)->zoom_y = (uint8_t)zoom_x;
+	}
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	command = 0x2000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->flags = 0u;
 }
 

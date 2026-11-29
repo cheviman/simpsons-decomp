@@ -13,17 +13,43 @@
 
 /* Sets the donut up with its behaviour donut_behaviour, turned to its player: with state bit 7 it stays
    hidden for its way in, otherwise it fights at once. */
-void donut_setup(uint16_t object)
+void donut_setup_4p(uint16_t object)
 {
 	uint16_t nearest_player = 0, setup = 0;
 	uint8_t parameter = 0, state = 0;
 
-	setup = donut_object_setup_ADDRESS;
+	setup = donut_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	OBJECT(object)->donut.vanishes = 1u;
 	OBJECT(object)->behaviour = 0x7DB6u;
+	OBJECT(object)->retarget_time = 0x10u;
+	parameter = OBJECT(object)->parameter;
+	if ((int8_t)parameter >= 0)
+	{
+		OBJECT(object)->parameter = 0u;
+		OBJECT(object)->state = 2u;
+		return;
+	}
+	OBJECT(object)->flags = 4u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Sets the donut up with its behaviour donut_behaviour, turned to its player: with state bit 7 it stays
+   hidden for its way in, otherwise it fights at once. */
+void donut_setup_2pj(uint16_t object)
+{
+	uint16_t nearest_player = 0, setup = 0;
+	uint8_t parameter = 0, state = 0;
+
+	setup = donut_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	nearest_player = vector_choose_nearest_player(object);
+	vector_measure_target(object, nearest_player);
+	OBJECT(object)->donut.vanishes = 1u;
+	OBJECT(object)->behaviour = 0x7D12u;
 	OBJECT(object)->retarget_time = 0x10u;
 	parameter = OBJECT(object)->parameter;
 	if ((int8_t)parameter >= 0)
@@ -102,7 +128,7 @@ void donut_fall_in_start(uint16_t object)
 }
 
 /* Counts its wait down, then sends the donut flying across with a sound. */
-void donut_fly_across(uint16_t object)
+void donut_fly_across_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, action_step = 0;
@@ -116,7 +142,28 @@ void donut_fly_across(uint16_t object)
 	OBJECT(object)->x_speed = 0x400;
 	OBJECT(object)->timer = 0x30u;
 	command = 0x2600u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* Counts its wait down, then sends the donut flying across with a sound. */
+void donut_fly_across_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, action_step = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	OBJECT(object)->attributes = 0x10u;
+	OBJECT(object)->flags = 0x90u;
+	OBJECT(object)->x_speed = 0x400;
+	OBJECT(object)->timer = 0x30u;
+	command = 0x2600u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 }
@@ -348,13 +395,13 @@ void donut_throw_end(uint16_t object)
 }
 
 /* Sets the thrown small donut up flying fast the way it faces, with a sound. */
-uint16_t donut_shot_setup(uint16_t object)
+uint16_t donut_shot_setup_4p(uint16_t object)
 {
 	uint16_t command = 0, setup = 0;
 	uint8_t attributes = 0, state = 0;
 	uint16_t x_speed = 0;
 
-	setup = donut_shot_object_setup_ADDRESS;
+	setup = donut_shot_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	OBJECT(object)->flags = 0xC8u;
 	OBJECT(object)->x_speed = 0x400;
@@ -365,7 +412,33 @@ uint16_t donut_shot_setup(uint16_t object)
 		OBJECT(object)->x_speed = 0u - x_speed;
 	}
 	command = 0x2600u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	donut_shot_fly();
+	return setup;
+}
+
+/* Sets the thrown small donut up flying fast the way it faces, with a sound. */
+uint16_t donut_shot_setup_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, setup = 0;
+	uint8_t attributes = 0, state = 0;
+	uint16_t x_speed = 0;
+
+	setup = donut_shot_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->flags = 0xC8u;
+	OBJECT(object)->x_speed = 0x400;
+	attributes = OBJECT(object)->attributes;
+	if ((attributes & 0x40u) != 0u)
+	{
+		x_speed = OBJECT(object)->x_speed;
+		OBJECT(object)->x_speed = 0u - x_speed;
+	}
+	command = 0x2600u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	donut_shot_fly();

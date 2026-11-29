@@ -41,7 +41,7 @@ void cleared_wave_start(uint16_t object)
 
 /* Holds the scroll until no enemy is left, then changes the palette, plays sound 9300 and puts in two
    goons. */
-void cleared_wave_wait(uint16_t object)
+void cleared_wave_wait_4p(uint16_t object)
 {
 	uint32_t slot_found = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
@@ -55,7 +55,31 @@ void cleared_wave_wait(uint16_t object)
 	}
 	stage_part = 2u;
 	command = 0x9300u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0u;
+	leftover_y = cleared_wave_child_3_ADDRESS;
+	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &slot_found);
+	leftover_y = cleared_wave_child_4_ADDRESS;
+	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &slot_found);
+}
+
+/* Holds the scroll until no enemy is left, then changes the palette, plays sound 9300 and puts in two
+   goons. */
+void cleared_wave_wait_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, slot_found = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint8_t enemies_in_play = 0;
+
+	enemies_in_play = io_read8(enemies_present);
+	if (enemies_in_play != 0u)
+	{
+		camera_x_held--;
+		return;
+	}
+	stage_part = 2u;
+	command = 0x9300u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &slot_found);
 	OBJECT(object)->flags = 0u;
 	leftover_y = cleared_wave_child_3_ADDRESS;
 	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &slot_found);

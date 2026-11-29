@@ -13,7 +13,7 @@
 
 /* At a stage's start: points the spawns at the scene's spawn list, puts in the spawns already due, and
    runs the four object lists once. */
-uint32_t start_stage_objects(uint32_t left_caller)
+uint32_t start_stage_objects_4p(uint32_t left_caller)
 {
 	uint16_t ignored16 = 0;
 	uint8_t old_enemy_count = 0;
@@ -25,11 +25,31 @@ uint32_t start_stage_objects(uint32_t left_caller)
 	set_lines(window_bank);
 	spawn_next = mem_read16(spawn_list_places[(int8_t)((uint8_t)((uint32_t)scene << 1)) / 2]);
 	spawn_stage_objects();
-	left_caller = run_enemies(left_caller);
-	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	left_caller = run_enemies_4p(left_caller);
+	run_list_1_objects_4p(&ignored16, &left_caller);
+	run_child_objects_4p(ignored16);
 	run_stage_event();
 	return left_caller;
+}
+
+/* At a stage's start: points the spawns at the scene's spawn list, puts in the spawns already due, and
+   runs the four object lists once. */
+void start_stage_objects_2pj(void)
+{
+	uint16_t ignored16 = 0;
+	uint8_t old_enemy_count = 0;
+
+	io_write16(nearest_player_found, OBJECT_ADDRESS(0));
+	old_enemy_count = io_read8(enemies_present);
+	io_write8(enemies_present, 0u);
+	window_bank = 0x1Bu;
+	set_lines(window_bank);
+	spawn_next = mem_read16(spawn_list_places[(int8_t)((uint8_t)((uint32_t)scene << 1)) / 2]);
+	spawn_stage_objects();
+	run_enemies_2pj();
+	run_list_1_objects_2pj(0u);
+	run_child_objects_2pj(ignored16);
+	run_stage_event();
 }
 
 /* Puts in every spawn of the scene's list the camera has reached (its x within 336 pixels past the

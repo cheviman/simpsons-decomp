@@ -65,10 +65,10 @@ void attract_warning_4p(uint16_t u)
 			attract_opening_run(u);
 			return;
 		case -22:
-			attract_next_scene();
+			attract_next_scene_4p();
 			return;
 		case -20:
-			attract_title_clear();
+			attract_title_clear_4p();
 			return;
 		case -18:
 			attract_title_wait(u);
@@ -157,10 +157,10 @@ void attract_warning_2p(uint16_t u, uint8_t d)
 			attract_opening_run(u);
 			return;
 		case -22:
-			attract_next_scene();
+			attract_next_scene_4p();
 			return;
 		case -20:
-			attract_title_clear();
+			attract_title_clear_4p();
 			return;
 		case -18:
 			attract_title_wait(u);
@@ -193,6 +193,101 @@ void attract_warning_2p(uint16_t u, uint8_t d)
 		break;
 	}
 	coin_title_blink_2p();
+}
+
+/* The attract's export warning step, by mode_phase */
+void attract_warning_2pj(uint16_t u, uint8_t d)
+{
+	for (;;)
+	{
+		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
+		{
+		case 0:
+			warning_start(u);
+			return;
+		case 2:
+			warning_first_page();
+			return;
+		case 4:
+			warning_second_page();
+			return;
+		case 6:
+			warning_end(u);
+			return;
+		case 8:
+			coin_title_try_start();
+			return;
+		case 10:
+			coin_title_draw_2pj();
+			return;
+		case 12:
+			break;
+		case -46:
+			attract_opening_scene_2pj(u, d);
+			return;
+		case -44:
+		case -42:
+		case -40:
+		case -38:
+			attract_demo_2pj(u, d);
+			return;
+		case -36:
+			attract_title_2pj(u, d);
+			return;
+		case -34:
+			attract_high_scores_2pj(u, d);
+			return;
+		case -32:
+			continue;
+		case -30:
+			attract_coin_title_2pj(u, d);
+			return;
+		case -28:
+			attract_clear_screen();
+			return;
+		case -26:
+			attract_wait_clear();
+			return;
+		case -24:
+			attract_opening_run(u);
+			return;
+		case -22:
+			attract_next_scene_2pj();
+			return;
+		case -20:
+			attract_title_clear_2pj();
+			return;
+		case -18:
+			attract_title_wait(u);
+			return;
+		case -16:
+			title_show_notices();
+			return;
+		case -14:
+			title_end();
+			return;
+		case -12:
+			demo_start_2pj();
+			return;
+		case -10:
+			demo_play_2pj(u);
+			return;
+		case -8:
+			high_scores_start(u);
+			return;
+		case -6:
+			high_scores_draw_background();
+			return;
+		case -4:
+			high_scores_show_2pj(u, d);
+			return;
+		case -2:
+			high_scores_close(u);
+			return;
+		}
+		break;
+	}
+	coin_title_blink_2pj();
 }
 
 /* Skips the export warning: the step ends at once and the attract starts over */

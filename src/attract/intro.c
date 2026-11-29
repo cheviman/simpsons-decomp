@@ -183,7 +183,7 @@ void attract_opening(uint16_t u)
 }
 
 /* Sets the opening up: palettes, the layers, the attract song and the big picture at full zoom */
-void attract_opening_start(uint16_t palette_job)
+void attract_opening_start_4p(uint16_t palette_job)
 {
 	uint8_t tile_code = 0;
 	uint16_t command = 0, object = 0, picture = 0, request = 0, tile = 0;
@@ -220,7 +220,60 @@ void attract_opening_start(uint16_t palette_job)
 	} while (tile != 0x3800u);
 	attract_draw_layers();
 	command = 0x8000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	object = OBJECT_ADDRESS(14);
+	picture = attract_opening_picture_ADDRESS;
+	OBJECT(OBJECT_ADDRESS(14))->action = 0xFFu;
+	OBJECT(OBJECT_ADDRESS(14))->action_step = 0u;
+	OBJECT(OBJECT_ADDRESS(14))->zoom_x = 0xFFu;
+	OBJECT(OBJECT_ADDRESS(14))->zoom_y = 0xFFu;
+	OBJECT(OBJECT_ADDRESS(14))->attributes = 0x30u;
+	attract_put_picture(&object, &picture);
+	OBJECT(object - 0x60u)->flags = 0x90u;
+	step_timer = (step_timer & 0xFFu) | 0xA000u;
+	step_phase++;
+}
+
+/* Sets the opening up: palettes, the layers, the attract song and the big picture at full zoom */
+void attract_opening_start_2pj(uint16_t palette_job)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t tile_code = 0;
+	uint16_t command = 0, object = 0, picture = 0, request = 0, tile = 0;
+	uint16_t layer_a_tile = 0, layer_b_tile = 0;
+
+	palette_request_kind = 3u;
+	request = 0x7A53u;
+	palette_job = vector_palette_request(palette_job, request);
+	palette_request_kind = 1u;
+	request = 0xF02u;
+	vector_palette_request(palette_job, request);
+	attract_reset_layers();
+	layer_a_scroll_x = 0x10u;
+	layer_b_scroll_x = 0x10u;
+	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
+	io_write8(colour_bases_layers_a_b, 0x36u);
+	tile = 0x2800u;
+	tile_code = 0x10u;
+	do
+	{
+		mem_write8(tile - 0x2000u, 0u);
+		layer_a_tile = tile;
+		tile = layer_a_tile + 1u;
+		mem_write8(layer_a_tile, tile_code);
+	} while (tile != 0x3000u);
+	tile = 0x3000u;
+	tile_code = 0x10u;
+	do
+	{
+		mem_write8(tile - 0x2000u, 0u);
+		layer_b_tile = tile;
+		tile = layer_b_tile + 1u;
+		mem_write8(layer_b_tile, tile_code);
+	} while (tile != 0x3800u);
+	attract_draw_layers();
+	command = 0x8000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	object = OBJECT_ADDRESS(14);
 	picture = attract_opening_picture_ADDRESS;
 	OBJECT(OBJECT_ADDRESS(14))->action = 0xFFu;
@@ -1712,7 +1765,7 @@ void attract_marge_scene_end(void)
 }
 
 /* Its first object's two pictures in turn, with a sound */
-void attract_marge_scene_animate(void)
+void attract_marge_scene_animate_4p(void)
 {
 	uint8_t action = 0;
 	uint16_t command = 0, object = 0;
@@ -1726,7 +1779,35 @@ void attract_marge_scene_animate(void)
 		OBJECT(object)->x = 0x130u;
 		OBJECT(object)->y = 0x96u;
 		command = 0x4300u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+		return;
+	}
+	if (action == 0x1Eu)
+	{
+		OBJECT(object)->animation = 0xA4u;
+		OBJECT(object)->x = 0x10Fu;
+		OBJECT(object)->y = 0x98u;
+		return;
+	}
+}
+
+/* Its first object's two pictures in turn, with a sound */
+void attract_marge_scene_animate_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t action = 0;
+	uint16_t command = 0, object = 0;
+
+	object = OBJECT_ADDRESS(14);
+	OBJECT(OBJECT_ADDRESS(14))->action++;
+	action = OBJECT(OBJECT_ADDRESS(14))->action;
+	if (action == 0xFu)
+	{
+		OBJECT(object)->animation = 0x99u;
+		OBJECT(object)->x = 0x130u;
+		OBJECT(object)->y = 0x96u;
+		command = 0x4300u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 		return;
 	}
 	if (action == 0x1Eu)
@@ -1765,7 +1846,7 @@ void attract_marge_profile_start(uint16_t action_step)
 }
 
 /* Types Marge's and Maggie's profiles while their pictures move, with a sound */
-void attract_marge_profile_type(void)
+void attract_marge_profile_type_4p(void)
 {
 	uint16_t command = 0, move_number = 0, object = 0, text_number = 0;
 	uint8_t wait_left = 0;
@@ -1777,7 +1858,38 @@ void attract_marge_profile_type(void)
 	if ((frame_count & 0xFu) == 0u)
 	{
 		command = 0x4500u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+	}
+	object = OBJECT_ADDRESS(14);
+	move_number = 0x300u;
+	attract_profile_move(object, move_number);
+	object = OBJECT_ADDRESS(16);
+	move_number = 0x400u;
+	attract_profile_move(object, move_number);
+	wait_left = (uint8_t)(step_timer >> 8u);
+	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	if (wait_left == 1u)
+	{
+		mem_write8((((uint32_t)OBJECT(OBJECT_ADDRESS(14))->action_step << 8u) | (OBJECT(OBJECT_ADDRESS(14))->behaviour >> 8u)), 0u);
+		step_phase++;
+	}
+}
+
+/* Types Marge's and Maggie's profiles while their pictures move, with a sound */
+void attract_marge_profile_type_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, move_number = 0, object = 0, text_number = 0;
+	uint8_t wait_left = 0;
+
+	text_number = 0x600u;
+	attract_type_profile_text(text_number);
+	text_number = 0x700u;
+	attract_type_profile_text(text_number);
+	if ((frame_count & 0xFu) == 0u)
+	{
+		command = 0x4500u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
 	object = OBJECT_ADDRESS(14);
 	move_number = 0x300u;
@@ -2002,7 +2114,7 @@ void attract_leap(uint16_t u)
 }
 
 /* Starts the scene: its layer, a sound and three objects, one leaping up */
-void attract_leap_start(void)
+void attract_leap_start_4p(void)
 {
 	uint16_t command = 0, object = 0, picture = 0;
 
@@ -2011,7 +2123,33 @@ void attract_leap_start(void)
 	layer_b_scroll_x = 0x110u;
 	attract_draw_layer_a();
 	command = 0x4400u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	object = OBJECT_ADDRESS(14);
+	picture = attract_leap_picture_1_ADDRESS;
+	OBJECT(OBJECT_ADDRESS(14))->z_speed = 0xC00;
+	attract_put_picture(&object, &picture);
+	picture = attract_leap_picture_2_ADDRESS;
+	OBJECT(object)->animation_flags = 0x40u;
+	attract_put_picture(&object, &picture);
+	picture = attract_leap_picture_3_ADDRESS;
+	attract_put_picture(&object, &picture);
+	OBJECT(object - 0x60u)->flags = 0u;
+	step_timer = (step_timer & 0xFFu) | 0x1000u;
+	step_phase++;
+}
+
+/* Starts the scene: its layer, a sound and three objects, one leaping up */
+void attract_leap_start_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, object = 0, picture = 0;
+
+	attract_reset_layers();
+	layer_a_scroll_x = 0x110u;
+	layer_b_scroll_x = 0x110u;
+	attract_draw_layer_a();
+	command = 0x4400u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	object = OBJECT_ADDRESS(14);
 	picture = attract_leap_picture_1_ADDRESS;
 	OBJECT(OBJECT_ADDRESS(14))->z_speed = 0xC00;

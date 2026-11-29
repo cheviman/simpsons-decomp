@@ -219,6 +219,41 @@ void clown_on_ball_start_2p(uint16_t object)
 	OBJECT(object)->state = state + 1u;
 }
 
+/* Sets up the clown on a ball: fighting at once, or posing out of play by its spawn's state. */
+void clown_on_ball_start_2pj(uint16_t object)
+{
+	uint8_t pose_number = 0;
+	uint16_t clown_pose = 0, setup = 0;
+	uint8_t setup_count = 0, parameter = 0, attributes = 0, attributes_2 = 0, state = 0;
+
+	setup = clown_on_ball_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->clown_on_ball.vanishes = 1u;
+	setup_count = OBJECT(object)->clown_on_ball.setup_count;
+	OBJECT(object)->clown_on_ball.setup_count = setup_count + 1u;
+	OBJECT(object)->behaviour = 0x7CFCu;
+	OBJECT(object)->retarget_time = 0x10u;
+	clown_pose = clown_on_ball_poses_ADDRESS_2pj;
+	parameter = OBJECT(object)->parameter;
+	pose_number = parameter;
+	if ((int8_t)parameter >= 0)
+	{
+		OBJECT(object)->parameter = 0u;
+		OBJECT(object)->state = 2u;
+		return;
+	}
+	clown_pose += (int8_t)((uint32_t)pose_number << 1);
+	OBJECT(object)->animation = CLOWN_POSE(clown_pose)->animation;
+	attributes = OBJECT(object)->attributes;
+	attributes_2 = CLOWN_POSE(clown_pose)->attributes;
+	OBJECT(object)->attributes = (attributes & 0xCFu) | attributes_2;
+	OBJECT(object)->parameter = 0u;
+	OBJECT(object)->entrance_pending = 0xFFu;
+	OBJECT(object)->enemy_class = -1;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
 /* Poses until it comes left of x 00E0, then fights. */
 void clown_on_ball_pose(uint16_t object)
 {

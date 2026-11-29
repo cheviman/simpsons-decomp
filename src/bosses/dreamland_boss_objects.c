@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Stops the ball that has hit something and bursts it with a sound. */
-void boss_ball_burst(uint16_t object)
+void boss_ball_burst_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t state = 0;
@@ -22,7 +22,26 @@ void boss_ball_burst(uint16_t object)
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->z_speed = 0;
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->kind = 4u;
+	OBJECT(object)->animation = 0x80u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Stops the ball that has hit something and bursts it with a sound. */
+void boss_ball_burst_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0x80u;
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	OBJECT(object)->z_speed = 0;
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->kind = 4u;
 	OBJECT(object)->animation = 0x80u;
 	state = OBJECT(object)->state;
@@ -31,20 +50,20 @@ void boss_ball_burst(uint16_t object)
 
 /* Sets the spat ball up with its speed and time from object_1a_launches, the way the boss faces, with a
    sound, aimed at the nearest player. */
-uint16_t boss_ball_setup(uint16_t object)
+uint16_t boss_ball_setup_4p(uint16_t object)
 {
 	uint16_t command = 0, nearest_player = 0, setup = 0, start = 0;
 	uint8_t attributes = 0, time = 0, attributes_2 = 0, state = 0;
 	uint16_t x_speed = 0;
 
-	setup = boss_ball_object_setup_ADDRESS;
+	setup = boss_ball_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	attributes = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x10u;
 	OBJECT(object)->flags = 0xC8u;
 	OBJECT(object)->zoom_x = 0x40u;
 	OBJECT(object)->zoom_y = 0x40u;
-	start = object_1a_launches_ADDRESS + (uint8_t)((random_number & 3u) << 1);
+	start = object_1a_launches_ADDRESS_4p + (uint8_t)((random_number & 3u) << 1);
 	OBJECT(object)->x_speed = (uint32_t)LAUNCH(start)->speed << 8;
 	time = LAUNCH(start)->time;
 	OBJECT(object)->timer = time;
@@ -57,7 +76,43 @@ uint16_t boss_ball_setup(uint16_t object)
 		OBJECT(object)->boss_ball.heading = 0x80u;
 	}
 	command = 0x1D00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	nearest_player = vector_choose_nearest_player(object);
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return nearest_player;
+}
+
+/* Sets the spat ball up with its speed and time from object_1a_launches, the way the boss faces, with a
+   sound, aimed at the nearest player. */
+uint16_t boss_ball_setup_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, nearest_player = 0, setup = 0, start = 0;
+	uint8_t attributes = 0, time = 0, attributes_2 = 0, state = 0;
+	uint16_t x_speed = 0;
+
+	setup = boss_ball_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x10u;
+	OBJECT(object)->flags = 0xC8u;
+	OBJECT(object)->zoom_x = 0x40u;
+	OBJECT(object)->zoom_y = 0x40u;
+	start = object_1a_launches_ADDRESS_2pj + (uint8_t)((random_number & 3u) << 1);
+	OBJECT(object)->x_speed = (uint32_t)LAUNCH(start)->speed << 8;
+	time = LAUNCH(start)->time;
+	OBJECT(object)->timer = time;
+	OBJECT(object)->boss_ball.heading = 0u;
+	attributes_2 = OBJECT(object)->attributes;
+	if ((attributes_2 & 0x40u) != 0u)
+	{
+		x_speed = OBJECT(object)->x_speed;
+		OBJECT(object)->x_speed = 0u - x_speed;
+		OBJECT(object)->boss_ball.heading = 0x80u;
+	}
+	command = 0x1D00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	nearest_player = vector_choose_nearest_player(object);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
@@ -65,7 +120,7 @@ uint16_t boss_ball_setup(uint16_t object)
 }
 
 /* Flies the ball out, leaving a trail and rising unless near its player; then takes the turn toward him. */
-uint16_t boss_ball_fly_out(uint16_t object, uint16_t target_player)
+uint16_t boss_ball_fly_out_4p(uint16_t object, uint16_t target_player)
 {
 	uint32_t carry = 0;
 	uint8_t angle = 0, timer = 0;
@@ -96,7 +151,7 @@ uint16_t boss_ball_fly_out(uint16_t object, uint16_t target_player)
 	timer_3 = OBJECT(object)->timer;
 	if ((timer_3 & 1u) != 0u)
 		return target_player;
-	leftover_y = boss_ball_fly_out_child_ADDRESS;
+	leftover_y = boss_ball_fly_out_child_ADDRESS_4p;
 	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &carry);
 	target_2 = OBJECT(object)->target;
 	target_player = target_2;
@@ -110,6 +165,56 @@ uint16_t boss_ball_fly_out(uint16_t object, uint16_t target_player)
 		z_speed = OBJECT(object)->z_speed;
 		raised_z_speed = z_speed + 0x40u;
 		OBJECT(object)->z_speed = raised_z_speed;
+	}
+	return target_player;
+}
+
+/* Flies the ball out, leaving a trail and rising unless near its player; then takes the turn toward him. */
+uint16_t boss_ball_fly_out_2pj(uint16_t object, uint16_t target_player)
+{
+	uint32_t carry = 0;
+	uint8_t angle = 0, timer = 0;
+	uint16_t direction = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint8_t timer_2 = 0, heading = 0, state = 0, timer_3 = 0;
+	uint16_t target = 0, target_2 = 0, player_x = 0, ball_x = 0, dx = 0, x_difference = 0, distance = 0, z_speed = 0, t1 = 0;
+
+	timer_2 = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer_2 - 1u;
+	if (timer_2 == 1u)
+	{
+		target = OBJECT(object)->target;
+		target_player = target;
+		direction = vector_direction_to(object, target_player);
+		angle = (uint8_t)(direction >> 8);
+		OBJECT(object)->target_direction = angle;
+		heading = OBJECT(object)->boss_ball.heading;
+		angle = (int8_t)((int8_t)((int8_t)(angle - heading) >> 1) >> 1) >> 1;
+		OBJECT(object)->boss_ball.turn = angle;
+		if (angle >= 2u)
+			timer = 0xAu;
+		else
+			timer = 1u;
+		OBJECT(object)->timer = timer;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+	timer_3 = OBJECT(object)->timer;
+	if ((timer_3 & 1u) != 0u)
+		return target_player;
+	leftover_y = boss_ball_fly_out_child_ADDRESS_2pj;
+	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &carry);
+	target_2 = OBJECT(object)->target;
+	target_player = target_2;
+	player_x = OBJECT(target_player)->x;
+	ball_x = OBJECT(object)->x;
+	dx = player_x - ball_x;
+	x_difference = dx;
+	distance = x_difference >> 15 ? 0u - x_difference : x_difference;
+	if (distance >= 0x20u)
+	{
+		z_speed = OBJECT(object)->z_speed;
+		t1 = (random_number & 0x3Fu) + z_speed;
+		OBJECT(object)->z_speed = t1;
 	}
 	return target_player;
 }
@@ -164,7 +269,7 @@ uint16_t boss_ball_home_in(uint16_t object, uint16_t states)
 }
 
 /* Pulls the ball down; where it lands, or when its time is up, it bursts with its hit box and a sound. */
-uint16_t boss_ball_land(uint16_t object, uint16_t u)
+uint16_t boss_ball_land_4p(uint16_t object, uint16_t u)
 {
 	uint32_t negative = 0, landed = 0;
 	uint16_t command = 0, floor_cell = 0, ignored16 = 0, ignored16_2 = 0;
@@ -184,7 +289,7 @@ uint16_t boss_ball_land(uint16_t object, uint16_t u)
 			OBJECT(object)->y_speed = 0;
 			OBJECT(object)->z_speed = 0;
 			command = 0x6C00u;
-			vector_queue_sound(command);
+			vector_queue_sound_4p(command);
 			OBJECT(object)->kind = 4u;
 			OBJECT(object)->animation = 0x80u;
 			state = OBJECT(object)->state;
@@ -199,18 +304,73 @@ uint16_t boss_ball_land(uint16_t object, uint16_t u)
 		timer_2 = OBJECT(object)->timer;
 		if ((((uint16_t)((uint32_t)timer_2 << 8) >> 8) & 1u) == 0u)
 		{
-			leftover_y = boss_ball_fly_out_child_ADDRESS;
+			leftover_y = boss_ball_fly_out_child_ADDRESS_4p;
 			vector_spawn_child(object, &ignored16, &u, &ignored16_2, &landed);
 		}
 		return u;
 	}
-	leftover_y = boss_ball_land_box_ADDRESS;
+	leftover_y = boss_ball_land_box_ADDRESS_4p;
 	vector_set_hit_box(object);
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->z_speed = 0;
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->kind = 4u;
+	OBJECT(object)->animation = 0x80u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return u;
+}
+
+/* Pulls the ball down; where it lands, or when its time is up, it bursts with its hit box and a sound. */
+uint16_t boss_ball_land_2pj(uint16_t object, uint16_t u)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t command = 0, floor_cell = 0, ignored16 = 0, ignored16_2 = 0;
+	uint8_t state = 0, timer = 0, timer_2 = 0;
+	uint16_t z_speed = 0;
+
+	z_speed = OBJECT(object)->z_speed;
+	OBJECT(object)->z_speed = z_speed - 0x20u;
+	landed = vector_check_landing(object);
+	if (landed)
+	{
+		floor_cell = 0u;
+		vector_floor_at_offset(object, &floor_cell, &negative);
+		if ((int8_t)(floor_cell >> 8) < 0)
+		{
+			OBJECT(object)->x_speed = 0;
+			OBJECT(object)->y_speed = 0;
+			OBJECT(object)->z_speed = 0;
+			command = 0x6C00u;
+			vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+			OBJECT(object)->kind = 4u;
+			OBJECT(object)->animation = 0x80u;
+			state = OBJECT(object)->state;
+			OBJECT(object)->state = state + 1u;
+			return u;
+		}
+	}
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		timer_2 = OBJECT(object)->timer;
+		if ((((uint16_t)((uint32_t)timer_2 << 8) >> 8) & 1u) == 0u)
+		{
+			leftover_y = boss_ball_fly_out_child_ADDRESS_2pj;
+			vector_spawn_child(object, &ignored16, &u, &ignored16_2, &landed);
+		}
+		return u;
+	}
+	leftover_y = boss_ball_land_box_ADDRESS_2pj;
+	vector_set_hit_box(object);
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	OBJECT(object)->z_speed = 0;
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
 	OBJECT(object)->kind = 4u;
 	OBJECT(object)->animation = 0x80u;
 	state = OBJECT(object)->state;
@@ -410,13 +570,30 @@ void dreamland_boss_chain_pop(uint16_t object)
 }
 
 /* Bursts the piece with a sound. */
-void dreamland_boss_chain_pop_start(uint16_t object)
+void dreamland_boss_chain_pop_start_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
 
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0x80u;
+	OBJECT(object)->kind = 0xD1u;
+	OBJECT(object)->animation = 0x85u;
+	OBJECT(object)->timer = 4u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* Bursts the piece with a sound. */
+void dreamland_boss_chain_pop_start_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t action_step = 0;
+
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->kind = 0xD1u;
 	OBJECT(object)->animation = 0x85u;
@@ -767,13 +944,13 @@ void dreamland_boss_chain_link_follow(uint16_t object)
 }
 
 /* Sets the chain's head up on its idle path (object_1a_path), out of the enemy count. */
-void dreamland_boss_chain_head_setup(uint16_t object)
+void dreamland_boss_chain_head_setup_4p(uint16_t object)
 {
 	uint16_t holder = 0, setup = 0;
 	uint8_t attributes = 0, parameter = 0, box_y_offset = 0, attributes_2 = 0, state = 0;
 	uint16_t target = 0;
 
-	setup = dreamland_boss_chain_head_object_setup_ADDRESS;
+	setup = dreamland_boss_chain_head_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	OBJECT(object)->flags = 0x80u;
 	attributes = OBJECT(object)->attributes;
@@ -792,6 +969,34 @@ void dreamland_boss_chain_head_setup(uint16_t object)
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	leftover_y = 0x79F3u;
+}
+
+/* Sets the chain's head up on its idle path (object_1a_path), out of the enemy count. */
+void dreamland_boss_chain_head_setup_2pj(uint16_t object)
+{
+	uint16_t holder = 0, setup = 0;
+	uint8_t attributes = 0, parameter = 0, box_y_offset = 0, attributes_2 = 0, state = 0;
+	uint16_t target = 0;
+
+	setup = dreamland_boss_chain_head_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->flags = 0x80u;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x10u;
+	OBJECT(object)->enemy_class = -1;
+	OBJECT(object)->dreamland_boss_chain_head.path_loops = 2u;
+	OBJECT(object)->dreamland_boss_chain_head.path = 0x7938u;
+	parameter = OBJECT(object)->parameter;
+	box_y_offset = object_1a_chain_links[(int8_t)((uint32_t)parameter << 1) / 2].box_y_offset;
+	OBJECT(object)->box_dy = box_y_offset;
+	OBJECT(object)->dreamland_boss_chain_head.path_wait = 4u;
+	target = OBJECT(object)->target;
+	holder = target;
+	attributes_2 = OBJECT(holder)->attributes;
+	OBJECT(object)->dreamland_boss_chain_head.holder_attributes = attributes_2;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	leftover_y = 0x7938u;
 }
 
 /* Moves the head along its path: each record a direction and a distance (mirrored as its holder faces)
@@ -901,7 +1106,7 @@ void dreamland_boss_chain_head_choose_lash(uint16_t object)
 }
 
 /* Counts the wait down, then makes the head able to hit and hurt, with a sound. */
-void dreamland_boss_chain_head_lash(uint16_t object)
+void dreamland_boss_chain_head_lash_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, attributes = 0, state = 0;
@@ -918,7 +1123,32 @@ void dreamland_boss_chain_head_lash(uint16_t object)
 	OBJECT(object)->attributes = attributes | 0x83u;
 	OBJECT(object)->animation_flags = 0x80u;
 	command = 0x6700u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	dreamland_boss_chain_head_follow_path(object);
+}
+
+/* Counts the wait down, then makes the head able to hit and hurt, with a sound. */
+void dreamland_boss_chain_head_lash_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, attributes = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		dreamland_boss_chain_head_follow_path(object);
+		return;
+	}
+	OBJECT(object)->flags = 0xC0u;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = attributes | 0x83u;
+	OBJECT(object)->animation_flags = 0x80u;
+	command = 0x6700u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	dreamland_boss_chain_head_follow_path(object);
@@ -926,7 +1156,7 @@ void dreamland_boss_chain_head_lash(uint16_t object)
 
 /* Sounds at its moment and, when the lash's time is up, makes the head harmless and puts it back on its
    path. */
-void dreamland_boss_chain_head_withdraw(uint16_t object)
+void dreamland_boss_chain_head_withdraw_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t lash_time = 0, sound_time = 0, lash_time_2 = 0, attributes = 0;
@@ -936,7 +1166,37 @@ void dreamland_boss_chain_head_withdraw(uint16_t object)
 	if (lash_time == sound_time)
 	{
 		command = 0x6A00u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+	}
+	lash_time_2 = OBJECT(object)->dreamland_boss_chain_head.lash_time;
+	OBJECT(object)->dreamland_boss_chain_head.lash_time = lash_time_2 - 1u;
+	if (lash_time_2 != 1u)
+	{
+		dreamland_boss_chain_head_follow_path(object);
+		return;
+	}
+	OBJECT(object)->flags = 0x80u;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = attributes & 0x7Fu;
+	OBJECT(object)->animation_flags = 0x80u;
+	OBJECT(object)->state = 1u;
+	dreamland_boss_chain_head_follow_path(object);
+}
+
+/* Sounds at its moment and, when the lash's time is up, makes the head harmless and puts it back on its
+   path. */
+void dreamland_boss_chain_head_withdraw_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t lash_time = 0, sound_time = 0, lash_time_2 = 0, attributes = 0;
+
+	lash_time = OBJECT(object)->dreamland_boss_chain_head.lash_time;
+	sound_time = OBJECT(object)->dreamland_boss_chain_head.sound_time;
+	if (lash_time == sound_time)
+	{
+		command = 0x6A00u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
 	lash_time_2 = OBJECT(object)->dreamland_boss_chain_head.lash_time;
 	OBJECT(object)->dreamland_boss_chain_head.lash_time = lash_time_2 - 1u;
@@ -954,10 +1214,20 @@ void dreamland_boss_chain_head_withdraw(uint16_t object)
 }
 
 /* Puts the head on the path that pulls it back in (object_1a_dive_path). */
-void dreamland_boss_chain_head_retract(uint16_t object)
+void dreamland_boss_chain_head_retract_4p(uint16_t object)
 {
 	OBJECT(object)->dreamland_boss_chain_head.path_loops = 0xFFu;
 	OBJECT(object)->dreamland_boss_chain_head.path = 0x7D72u;
+	OBJECT(object)->state = 1u;
+	dreamland_boss_chain_head_follow_path(object);
+}
+
+/* Puts the head on the path that pulls it back in (object_1a_dive_path). */
+void dreamland_boss_chain_head_retract_2pj(uint16_t object)
+{
+	OBJECT(object)->flags = 0x80u;
+	OBJECT(object)->dreamland_boss_chain_head.path_loops = 0xFFu;
+	OBJECT(object)->dreamland_boss_chain_head.path = 0x7CB7u;
 	OBJECT(object)->state = 1u;
 	dreamland_boss_chain_head_follow_path(object);
 }
@@ -1040,4 +1310,1275 @@ void chain_link_offset(uint16_t direction_and_distance)
 	direction = quarter;
 	if (quarter != 0u && direction != 0xC0u)
 		chain_link_dx = 0u - chain_link_dx;
+}
+
+uint16_t sub_0354BD(uint16_t object)
+{
+	uint32_t negative = 0;
+	uint8_t a = 0;
+	uint16_t d = 0, setup = 0, u = 0;
+	uint8_t parameter = 0, t2 = 0, attributes = 0, t3 = 0, parameter_2 = 0, parameter_3 = 0, state = 0;
+	uint16_t t1 = 0;
+
+	setup = chain_link_offset_object_setup_ADDRESS;
+	vector_object_setup(object, setup);
+	OBJECT(object)->flags = 0x88u;
+	parameter = OBJECT(object)->parameter;
+	u = object_1a_slot_0_records_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
+	t1 = DATA16(u);
+	OBJECT(object)->kind = (uint8_t)(t1 >> 8u);
+	OBJECT(object)->animation = (uint8_t)t1;
+	t2 = mem_read8(u + 2u);
+	OBJECT(object)->per_kind_3E = t2;
+	attributes = OBJECT(object)->attributes;
+	t3 = mem_read8(u + 3u);
+	OBJECT(object)->attributes = (attributes & 0x30u) | t3;
+	OBJECT(object)->z_speed = 0x600;
+	parameter_2 = OBJECT(object)->parameter;
+	if (parameter_2 != 0xEu)
+	{
+		d = 0u;
+		vector_floor_at_offset(object, &d, &negative);
+		a = (uint8_t)(d >> 8);
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((a & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	}
+	else
+	{
+		OBJECT(object)->floor_z = 0u;
+		OBJECT(object)->attributes = 0x10u;
+		OBJECT(object)->x_speed = 0x400;
+	}
+	u = chain_link_offset_table_ADDRESS;
+	parameter_3 = OBJECT(object)->parameter;
+	OBJECT(object)->parameter = chain_link_offset_table[(int8_t)parameter_3];
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return u;
+}
+
+void sub_035520(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t command = 0, ignored16 = 0;
+	uint8_t per_kind_3E = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+		return;
+	OBJECT(object)->x_speed = 0;
+	command = 0x2000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	per_kind_3E = OBJECT(object)->per_kind_3E;
+	OBJECT(object)->type = per_kind_3E;
+	OBJECT(object)->state = 0u;
+	OBJECT(object)->action = 0u;
+	OBJECT(object)->action_step = 0u;
+}
+
+uint16_t sub_035547(uint16_t object)
+{
+	uint8_t carried = 0;
+	uint16_t setup = 0, u = 0;
+	uint8_t parameter = 0, state = 0;
+
+	setup = chain_link_offset_object_setup_ADDRESS;
+	vector_object_setup(object, setup);
+	OBJECT(object)->attributes = 0x10u;
+	u = chain_link_offset_table_3_ADDRESS;
+	parameter = OBJECT(object)->parameter;
+	carried = chain_link_offset_table_3[(int8_t)parameter];
+	OBJECT(object)->carried = carried;
+	if (carried != 0u)
+		OBJECT(object)->flags = 0x40u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	sub_035567(object);
+	return u;
+}
+
+void sub_035567(uint16_t object)
+{
+	uint8_t parameter = 0;
+
+	parameter = OBJECT(object)->parameter;
+}
+
+uint16_t sub_035572(uint16_t object)
+{
+	uint16_t u = 0;
+	uint8_t action_step = 0;
+
+	u = chain_link_offset_table_4_ADDRESS;
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		return sub_03557B(object);
+	case 2:
+		sub_0355AB(object);
+		return u;
+	case 4:
+	case 6:
+		return sub_0355D5(object);
+	case 8:
+		return sub_0355C1(object);
+	case 10:
+		sub_0355D4();
+		return u;
+	}
+	unreachable();
+}
+
+uint16_t sub_03557B(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, slot_found = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, object_2 = 0;
+	uint8_t carried = 0, parameter = 0, action_step = 0;
+
+	OBJECT(object)->flags = 0x80u;
+	carried = OBJECT(object)->carried;
+	if (carried != 0u)
+	{
+		OBJECT(object)->kind = 4u;
+		OBJECT(object)->animation = 0x80u;
+	}
+	else
+	{
+		OBJECT(object)->kind = 0x12u;
+		OBJECT(object)->animation = 0x98u;
+	}
+	command = 0x1C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &slot_found);
+	leftover_y = chain_link_offset_child_object_ADDRESS;
+	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found);
+	if (slot_found)
+	{
+		parameter = OBJECT(object)->parameter;
+		OBJECT(object_2)->parameter = parameter;
+	}
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	return object_2;
+}
+
+void sub_0355AB(uint16_t object)
+{
+	uint8_t animation_flags = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if (animation_flags & 1u)
+		OBJECT(object)->flags = 0u;
+}
+
+uint16_t sub_0355C1(uint16_t object)
+{
+	uint16_t u = 0;
+	uint8_t state = 0;
+
+	u = chain_link_offset_object_setup_ADDRESS;
+	vector_object_setup(object, u);
+	OBJECT(object)->flags = 0x40u;
+	OBJECT(object)->attributes = 0x10u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	sub_0355D4();
+	return u;
+}
+
+void sub_0355D4(void)
+{
+}
+
+uint16_t sub_0355D5(uint16_t object)
+{
+	uint16_t u = 0;
+	uint8_t parameter = 0;
+
+	u = chain_link_offset_table_6_ADDRESS;
+	parameter = OBJECT(object)->parameter;
+	switch ((int8_t)(uint8_t)((uint32_t)parameter << 1))
+	{
+	case 0:
+		return sub_0355DE(object);
+	case 2:
+		return sub_0355EC(object);
+	case 4:
+		return sub_0355FA(object);
+	case 6:
+	case 8:
+		return sub_035616(object);
+	case 10:
+		return sub_035629(object);
+	case 12:
+		return sub_03563D(object, u);
+	case 14:
+		sub_035671();
+		return u;
+	case 16:
+		sub_03561F(object);
+		return u;
+	case 18:
+		sub_035520(object);
+		return u;
+	}
+	unreachable();
+}
+
+uint16_t sub_0355DE(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
+
+	leftover_y = chain_link_offset_child_object_2_ADDRESS;
+	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &carry);
+	leftover_y = chain_link_offset_child_object_3_ADDRESS;
+	vector_spawn_child(object, &ignored16, &u, &ignored16_3, &carry);
+	command = 0x1C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->flags = 0u;
+	return u;
+}
+
+uint16_t sub_0355EC(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
+
+	leftover_y = chain_link_offset_child_object_4_ADDRESS;
+	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &carry);
+	leftover_y = chain_link_offset_child_object_5_ADDRESS;
+	vector_spawn_child(object, &ignored16, &u, &ignored16_3, &carry);
+	command = 0x1C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->flags = 0u;
+	return u;
+}
+
+uint16_t sub_0355FA(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, u = 0;
+
+	leftover_y = chain_link_offset_child_object_6_ADDRESS;
+	vector_spawn_child(object, &ignored16, &u, &ignored16_2, &carry);
+	command = 0x1C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->flags = 0u;
+	return u;
+}
+
+uint16_t sub_035616(uint16_t object)
+{
+	uint16_t u = 0;
+	uint8_t action_step = 0;
+
+	for (;;)
+	{
+		u = chain_link_offset_table_8_ADDRESS;
+		action_step = OBJECT(object)->action_step;
+		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+		{
+		case 0:
+			sub_03561F(object);
+			return u;
+		case 2:
+			break;
+		case -16:
+			return sub_0355DE(object);
+		case -14:
+			return sub_0355EC(object);
+		case -12:
+			return sub_0355FA(object);
+		case -10:
+		case -8:
+			continue;
+		case -6:
+			return sub_035629(object);
+		case -4:
+			return sub_03563D(object, u);
+		case -2:
+			sub_035671();
+			return u;
+		}
+		break;
+	}
+	sub_035520(object);
+	return u;
+}
+
+void sub_03561F(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t action_step = 0;
+
+	command = 0x1C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+uint16_t sub_035629(uint16_t object)
+{
+	uint16_t u = 0;
+	uint8_t state = 0;
+
+	u = chain_link_offset_object_setup_2_ADDRESS;
+	vector_object_setup(object, u);
+	OBJECT(object)->flags = 0x80u;
+	OBJECT(object)->attributes = 0x10u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return u;
+}
+
+uint16_t sub_03563D(uint16_t object, uint16_t u)
+{
+	uint32_t negative = 0;
+	uint8_t a = 0, animation = 0;
+	uint16_t d = 0, u_2 = 0;
+	uint8_t animation_flags = 0, parameter = 0, state = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 1u) == 0u)
+	{
+		sub_035671();
+		return u;
+	}
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->kind = 9u;
+	u_2 = chain_link_offset_table_9_ADDRESS;
+	parameter = OBJECT(object)->parameter;
+	animation = chain_link_offset_table_9[(int8_t)parameter];
+	OBJECT(object)->animation = animation;
+	OBJECT(object)->parameter = animation & 0x7Fu;
+	OBJECT(object)->per_kind_3E = 0x27u;
+	d = 0u;
+	vector_floor_at_offset(object, &d, &negative);
+	a = (uint8_t)(d >> 8);
+	OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((a & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	sub_035671();
+	return u_2;
+}
+
+void sub_035671(void)
+{
+}
+
+/* The kind-0F door (5280 type 0C, stage 1 and stage 4): runs its step and leaves the screen with it. */
+uint16_t door_kind_0f_run(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+
+	state_2 = (uint8_t)state;
+	states = door_kind_0f_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = door_kind_0f_start(object);
+		break;
+	case 2:
+		door_wait_for_place(object);
+		break;
+	case 4:
+		door_kind_0f_open(object);
+		break;
+	case 6:
+		states = door_kind_0f_let_out_enemies(object);
+		break;
+	case 8:
+		door_wait_for_animation(object);
+		break;
+	case 10:
+		door_kind_0f_close(object);
+		break;
+	case 12:
+		door_idle();
+		break;
+	}
+	remove_off_screen(object, carry);
+	return states;
+}
+
+/* The kind-10 door (5280 type 0B, stage 4's shop fronts): runs its step and leaves the screen with it. */
+uint16_t door_kind_10_run(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+
+	state_2 = (uint8_t)state;
+	states = door_kind_10_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = door_kind_10_start(object);
+		break;
+	case -118:
+	case 2:
+		door_wait_for_place(object);
+		break;
+	case 4:
+		door_kind_10_open(object);
+		break;
+	case 6:
+		states = door_kind_10_let_out_enemies(object);
+		break;
+	case 8:
+		door_kind_10_finish(object);
+		break;
+	case -108:
+	case 10:
+		door_idle();
+		break;
+	}
+	remove_off_screen(object, carry);
+	return states;
+}
+
+/* The kind-12 door (5280 type 38, stage 7's glass doors): runs its step and is gone once its x leaves
+   30-1C0. */
+uint16_t door_kind_12_run(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+	uint16_t door_x = 0, screen_offset = 0;
+
+	state_2 = (uint8_t)state;
+	states = door_kind_12_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = door_kind_12_start(object);
+		break;
+	case 2:
+	case 122:
+		door_wait_for_place(object);
+		break;
+	case 4:
+		door_kind_12_open(object);
+		break;
+	case 6:
+		states = door_kind_12_let_out_enemies(object);
+		break;
+	case 8:
+		door_wait_for_animation(object);
+		break;
+	case 10:
+		door_kind_12_close(object);
+		break;
+	case 12:
+		door_idle();
+		break;
+	}
+	if (OBJECT(object)->flags != 0u)
+	{
+		door_x = OBJECT(object)->x;
+		screen_offset = door_x - PAST_LEFT(0x10);
+		if (screen_offset >= SCREEN_SPAN(0x10, 0x40))
+			OBJECT(object)->flags = 0u;
+	}
+	return states;
+}
+
+/* The car whose doors open and let enemies out (5280 type 12, kind 0F police_car_and_doors, stage 1):
+   runs its step and is gone once its x is below 30. */
+uint16_t car_doors_run_4p(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+	uint16_t door_x = 0;
+
+	state_2 = (uint8_t)state;
+	states = car_doors_states_ADDRESS_4p;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = car_doors_start(object);
+		break;
+	case 2:
+		car_doors_wait_for_scroll(object);
+		break;
+	case 4:
+		car_doors_wait(object);
+		break;
+	case 6:
+		car_doors_open_4p(object);
+		break;
+	case 8:
+		car_doors_hold_open(object);
+		break;
+	case 10:
+	case 18:
+		car_doors_wait_for_animation(object);
+		break;
+	case 12:
+		states = car_doors_shake_and_unload_4p(object, states);
+		break;
+	case 14:
+		car_doors_close_4p(object);
+		break;
+	case 16:
+		car_doors_closed(object);
+		break;
+	case 20:
+		car_doors_shake(object);
+		break;
+	case 22:
+		car_doors_idle();
+		break;
+	}
+	door_x = OBJECT(object)->x;
+	if (X_BETWEEN(door_x, PAST_LEFT(0x40), PAST_LEFT(0x10)))
+		OBJECT(object)->flags = 0u;
+	return states;
+}
+
+/* The car whose doors open and let enemies out (5280 type 12, kind 0F police_car_and_doors, stage 1):
+   runs its step and is gone once its x is below 30. */
+uint16_t car_doors_run_2pj(uint16_t object, uint8_t state)
+{
+	uint8_t state_2 = 0;
+	uint16_t u = 0;
+	uint16_t door_x = 0;
+
+	state_2 = (uint8_t)state;
+	u = car_doors_states_ADDRESS_2pj;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		u = car_doors_start(object);
+		break;
+	case 2:
+		car_doors_wait_for_scroll(object);
+		break;
+	case 4:
+		car_doors_wait(object);
+		break;
+	case 6:
+		car_doors_open_2pj(object);
+		break;
+	case 8:
+		car_doors_hold_open(object);
+		break;
+	case 10:
+	case 18:
+		car_doors_wait_for_animation(object);
+		break;
+	case 12:
+		u = car_doors_shake_and_unload_2pj(object, u);
+		break;
+	case 14:
+		car_doors_close_2pj(object);
+		break;
+	case 16:
+		car_doors_closed(object);
+		break;
+	case 20:
+		car_doors_shake(object);
+		break;
+	case 22:
+		car_doors_idle();
+		break;
+	}
+	door_x = OBJECT(object)->x;
+	if (X_BETWEEN(door_x, PAST_LEFT(0x40), PAST_LEFT(0x10)))
+		OBJECT(object)->flags = 0u;
+	return u;
+}
+
+/* Runs the kind 87 character's device, which strikes when its keeper works it. */
+uint16_t woman_in_apron_device_update_4p(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+
+	state_2 = (uint8_t)state;
+	states = woman_in_apron_device_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = woman_in_apron_device_start(object);
+		break;
+	case 2:
+		states = woman_in_apron_device_wait_hit_4p(object, states);
+		break;
+	case 4:
+		woman_in_apron_device_idle();
+		break;
+	case 6:
+		woman_in_apron_device_strike_4p(object);
+		break;
+	case 8:
+		woman_in_apron_device_strike_end(object);
+		break;
+	case 10:
+		woman_in_apron_device_reset(object);
+		break;
+	case 12:
+		woman_in_apron_device_reset_end(object);
+		break;
+	case 14:
+		woman_in_apron_device_rest(object);
+		break;
+	}
+	remove_off_screen(object, carry);
+	return states;
+}
+
+/* Runs the kind 87 character's device, which strikes when its keeper works it. */
+uint16_t woman_in_apron_device_update_2pj(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t state_2 = 0;
+	uint16_t u = 0;
+
+	state_2 = (uint8_t)state;
+	u = door_idle_box_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		u = woman_in_apron_device_start(object);
+		break;
+	case 2:
+		u = woman_in_apron_device_wait_hit_2pj(object, u);
+		break;
+	case 4:
+		woman_in_apron_device_idle();
+		break;
+	case 6:
+		woman_in_apron_device_strike_2pj(object);
+		break;
+	case 8:
+		woman_in_apron_device_strike_end(object);
+		break;
+	case 10:
+		woman_in_apron_device_reset(object);
+		break;
+	case 12:
+		woman_in_apron_device_reset_end(object);
+		break;
+	case 14:
+		woman_in_apron_device_rest(object);
+		break;
+	}
+	remove_off_screen(object, carry);
+	return u;
+}
+
+/* Sets the car up from its setup record and shows it. */
+uint16_t car_doors_start(uint16_t object)
+{
+	uint16_t setup = 0;
+	uint8_t state = 0;
+
+	setup = car_doors_setup_ADDRESS;
+	vector_object_setup(object, setup);
+	OBJECT(object)->flags = 0x80u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return setup;
+}
+
+/* Waits until the stage has scrolled to 120, then 44 frames more. */
+void car_doors_wait_for_scroll(uint16_t object)
+{
+	uint8_t state = 0;
+	uint16_t camera_x_now = 0;
+
+	camera_x_now = camera_x;
+	if (camera_x_now >= 0x120u)
+	{
+		OBJECT(object)->timer = 0x2Cu;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
+/* Counts its frames down. */
+void car_doors_wait(uint16_t object)
+{
+	uint8_t timer = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer == 1u)
+	{
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
+/* Opens its doors (animation 8A, sound 60) and can be hit while they open, for 16 frames. */
+void car_doors_open_4p(uint16_t object)
+{
+	uint16_t command = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0xC0u;
+	command = 0x6000u;
+	vector_queue_sound_4p(command);
+	OBJECT(object)->animation = 0x8Au;
+	OBJECT(object)->timer = 0x10u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Opens its doors (animation 8A, sound 60) and can be hit while they open, for 16 frames. */
+void car_doors_open_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0xC0u;
+	command = 0x6000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->animation = 0x8Au;
+	OBJECT(object)->timer = 0x10u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* When its frames run out, holds its doors open (animation 8B). */
+void car_doors_hold_open(uint16_t object)
+{
+	uint8_t timer = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer == 1u)
+	{
+		OBJECT(object)->flags = 0x80u;
+		OBJECT(object)->animation = 0x8Bu;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
+/* When its animation ends, waits 32 frames more. */
+void car_doors_wait_for_animation(uint16_t object)
+{
+	uint8_t animation_flags = 0, state = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if (animation_flags & 1u)
+	{
+		OBJECT(object)->timer = 0x20u;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
+/* Shakes up and down for 8 frames, then lets its enemies out and waits 54 frames. */
+uint16_t car_doors_shake_and_unload_4p(uint16_t object, uint16_t states)
+{
+	uint8_t timer_now = 0;
+	uint8_t timer = 0, z_low = 0, timer_2 = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	timer_now = timer;
+	if (timer_now >= 0x18u)
+	{
+		z_low = (uint8_t)OBJECT(object)->z;
+		OBJECT(object)->z = (OBJECT(object)->z & 0xFF00u) | ((timer_now & 1u) ^ z_low & 0xFFu);
+	}
+	timer_2 = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer_2 - 1u;
+	if (timer_2 != 1u)
+		return states;
+	states = car_doors_let_out_enemies(object);
+	OBJECT(object)->timer = 0x36u;
+	OBJECT(object)->z &= 0xFF00u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return states;
+}
+
+/* Shakes up and down for 8 frames, then lets its enemies out and waits 54 frames. */
+uint16_t car_doors_shake_and_unload_2pj(uint16_t object, uint16_t u)
+{
+	uint8_t timer_now = 0;
+	uint8_t timer = 0, z_low = 0, timer_2 = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	timer_now = timer;
+	if (timer_now >= 0x18u)
+	{
+		z_low = (uint8_t)OBJECT(object)->z;
+		OBJECT(object)->z = (OBJECT(object)->z & 0xFF00u) | ((timer_now & 1u) ^ z_low & 0xFFu);
+	}
+	timer_2 = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer_2 - 1u;
+	if (timer_2 != 1u)
+		return u;
+	u = car_doors_let_out_enemies(object);
+	OBJECT(object)->timer = 0x36u;
+	OBJECT(object)->z &= 0xFF00u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return u;
+}
+
+/* Puts in the enemies of its door_spawns list (by spawn_list) that the players in the game call for,
+   counting them in spawned (then 16 frames each). */
+uint16_t car_doors_let_out_enemies(uint16_t object)
+{
+	uint32_t carry = 0;
+	uint8_t players = 0;
+	uint16_t ignored16 = 0, lists = 0, spawn = 0;
+	uint8_t spawn_list = 0, players_counted = 0, spawned = 0, spawned_2 = 0;
+	uint16_t spawn_record = 0;
+
+	OBJECT(object)->car_doors.spawned = 0u;
+	lists = door_spawn_lists_ADDRESS;
+	spawn_list = OBJECT(object)->car_doors.spawn_list;
+	spawn = door_spawn_lists[(int8_t)((uint8_t)((uint32_t)spawn_list << 1)) / 2];
+	for (;;)
+	{
+		spawn_record = spawn;
+		spawn = spawn_record + 1u;
+		players = DOOR_SPAWN(spawn_record)->players;
+		if (players == 0x7Fu)
+			break;
+		players_counted = io_read8(stage_player_count);
+		if (players < players_counted)
+		{
+			spawned = OBJECT(object)->car_doors.spawned;
+			OBJECT(object)->car_doors.spawned = spawned + 1u;
+			leftover_y = spawn;
+			vector_spawn_child(object, &spawn, &lists, &ignored16, &carry);
+		}
+		spawn += 8u;
+	}
+	spawned_2 = OBJECT(object)->car_doors.spawned;
+	OBJECT(object)->car_doors.spawned = ((((uint32_t)spawned_2 << 1) << 1) << 1) << 1;
+	leftover_y = spawn;
+	return lists;
+}
+
+/* When its frames run out, waits 16 frames for each enemy it let out while it closes its doors
+   (animation 8C, sound 60). */
+void car_doors_close_4p(uint16_t object)
+{
+	uint16_t command = 0;
+	uint8_t timer = 0, spawned = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	OBJECT(object)->flags = 0xC0u;
+	spawned = OBJECT(object)->car_doors.spawned;
+	OBJECT(object)->timer = spawned;
+	command = 0x6000u;
+	vector_queue_sound_4p(command);
+	OBJECT(object)->animation = 0x8Cu;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* When its frames run out, waits 16 frames for each enemy it let out while it closes its doors
+   (animation 8C, sound 60). */
+void car_doors_close_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, spawned = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	OBJECT(object)->flags = 0xC0u;
+	spawned = OBJECT(object)->car_doors.spawned;
+	OBJECT(object)->timer = spawned;
+	command = 0x6000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->animation = 0x8Cu;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* When its frames run out, shows its doors closed (animation 8D); it can not be hit. */
+void car_doors_closed(uint16_t object)
+{
+	uint8_t timer = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer == 1u)
+	{
+		OBJECT(object)->animation = 0x8Du;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+	OBJECT(object)->flags = 0x80u;
+}
+
+/* Shakes up and down for 8 frames. */
+void car_doors_shake(uint16_t object)
+{
+	uint8_t timer_now = 0;
+	uint8_t timer = 0, z_low = 0, timer_2 = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	timer_now = timer;
+	if (timer_now >= 0x18u)
+	{
+		z_low = (uint8_t)OBJECT(object)->z;
+		OBJECT(object)->z = (OBJECT(object)->z & 0xFF00u) | ((timer_now & 1u) ^ z_low & 0xFFu);
+	}
+	timer_2 = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer_2 - 1u;
+	if (timer_2 != 1u)
+	{
+		car_doors_idle();
+		return;
+	}
+	OBJECT(object)->z &= 0xFF00u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	car_doors_idle();
+}
+
+/* Its last step: nothing. */
+void car_doors_idle(void)
+{
+}
+
+/* Sets the kind-12 door up from its setup record and its channel_6_scenery_door_openings record (by its
+   spawn state): where it opens and which list it lets out. */
+uint16_t door_kind_12_start(uint16_t object)
+{
+	uint16_t opening = 0, setup = 0;
+	uint8_t spawn_list = 0, state = 0;
+	uint16_t opening_x = 0, wait = 0;
+
+	setup = door_kind_12_setup_ADDRESS;
+	vector_object_setup(object, setup);
+	OBJECT(object)->flags = 0x80u;
+	spawn_list = OBJECT(object)->door.spawn_list;
+	opening = channel_6_scenery_door_openings_ADDRESS + (int8_t)(((uint32_t)spawn_list << 1) << 1);
+	opening_x = DOOR_OPENING(opening)->x;
+	OBJECT(object)->door.open_x = opening_x;
+	wait = (((uint32_t)DOOR_OPENING(opening)->wait << 8u) | DOOR_OPENING(opening)->list);
+	OBJECT(object)->door.spawn_list = wait;
+	OBJECT(object)->attributes = 0u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return opening;
+}
+
+/* Opens (animation 8A, sound 60), hitting what it touches with strength 08 (a player is knocked down). */
+void door_kind_12_open_4p(uint16_t object)
+{
+	uint16_t command = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->attack = 8u;
+	command = 0x6000u;
+	vector_queue_sound_4p(command);
+	OBJECT(object)->animation = 0x8Au;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Opens (animation 8A, sound 60), hitting what it touches with strength 08 (a player is knocked down). */
+void door_kind_12_open_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->attack = 8u;
+	command = 0x6000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->animation = 0x8Au;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Lets out its list of enemies (the kind-12 doors' lists). */
+uint16_t door_kind_12_let_out_enemies(uint16_t object)
+{
+	uint16_t lists = 0;
+
+	OBJECT(object)->door.spawned = 0u;
+	lists = door_kind_12_enemy_lists_ADDRESS;
+	return door_let_out_list(object, lists);
+}
+
+/* When its frames run out, closes (animation 8B). */
+void door_kind_12_close(uint16_t object)
+{
+	uint8_t timer = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer == 1u)
+	{
+		OBJECT(object)->animation = 0x8Bu;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
+/* Sets the kind-10 door up from its setup record and its moes_street_scenery_door_openings record: where
+   it opens, how long it waits and which list it lets out. */
+uint16_t door_kind_10_start(uint16_t object)
+{
+	uint16_t opening = 0, setup = 0;
+	uint8_t spawn_list = 0, state = 0;
+	uint16_t opening_x = 0, wait = 0;
+
+	setup = door_kind_10_setup_ADDRESS;
+	vector_object_setup(object, setup);
+	OBJECT(object)->flags = 0x80u;
+	spawn_list = OBJECT(object)->door.spawn_list;
+	opening = moes_street_scenery_door_openings_ADDRESS + (int8_t)(((uint32_t)spawn_list << 1) << 1);
+	opening_x = DOOR_OPENING(opening)->x;
+	OBJECT(object)->door.open_x = opening_x;
+	wait = (((uint32_t)DOOR_OPENING(opening)->wait << 8u) | DOOR_OPENING(opening)->list);
+	OBJECT(object)->timer = wait >> 8;
+	OBJECT(object)->door.spawn_list = wait;
+	OBJECT(object)->attributes = 0u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return opening;
+}
+
+/* When its wait runs out, opens (kind 0F, animation 95, sound 60), hitting what it touches with strength
+   08. */
+void door_kind_10_open_4p(uint16_t object)
+{
+	uint16_t command = 0;
+	uint8_t timer = 0, attributes = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->attack = 8u;
+	command = 0x6000u;
+	vector_queue_sound_4p(command);
+	OBJECT(object)->kind = 0xFu;
+	OBJECT(object)->animation = 0x95u;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0x30u) | 0x83u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* When its wait runs out, opens (kind 0F, animation 95, sound 60), hitting what it touches with strength
+   08. */
+void door_kind_10_open_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, attributes = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->attack = 8u;
+	command = 0x6000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->kind = 0xFu;
+	OBJECT(object)->animation = 0x95u;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0x30u) | 0x83u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* When its animation ends, it is gone. */
+void door_kind_10_finish(uint16_t object)
+{
+	uint8_t animation_flags = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if (animation_flags & 1u)
+		OBJECT(object)->flags = 0u;
+}
+
+/* Lets out its list of enemies (the kind-10 doors' lists). */
+uint16_t door_kind_10_let_out_enemies(uint16_t object)
+{
+	uint16_t lists = 0;
+
+	OBJECT(object)->door.spawned = 0u;
+	lists = door_kind_10_enemy_lists_ADDRESS;
+	return door_let_out_list(object, lists);
+}
+
+/* Sets the kind-0F door up from its setup record and its kind_0f_door_openings record: where it opens
+   and which list it lets out. */
+uint16_t door_kind_0f_start(uint16_t object)
+{
+	uint16_t opening = 0, setup = 0;
+	uint8_t spawn_list = 0, state = 0;
+	uint16_t opening_x = 0, wait = 0;
+
+	setup = door_kind_0f_setup_ADDRESS;
+	vector_object_setup(object, setup);
+	OBJECT(object)->flags = 0x80u;
+	spawn_list = OBJECT(object)->door.spawn_list;
+	opening = kind_0f_door_openings_ADDRESS + (int8_t)(((uint32_t)spawn_list << 1) << 1);
+	opening_x = DOOR_OPENING(opening)->x;
+	OBJECT(object)->door.open_x = opening_x;
+	wait = (((uint32_t)DOOR_OPENING(opening)->wait << 8u) | DOOR_OPENING(opening)->list);
+	OBJECT(object)->door.spawn_list = wait;
+	OBJECT(object)->attributes = 0u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return opening;
+}
+
+/* Waits until the door's x on the screen comes below the place it opens at. */
+void door_wait_for_place(uint16_t object)
+{
+	uint8_t state = 0;
+	uint16_t door_x = 0, open_x = 0;
+
+	door_x = OBJECT(object)->x;
+	open_x = OBJECT(object)->door.open_x;
+	if (door_x < open_x)
+	{
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+}
+
+/* Opens (animation 8F, sound 60), hitting what it touches with strength 08. */
+void door_kind_0f_open_4p(uint16_t object)
+{
+	uint16_t command = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->attack = 8u;
+	command = 0x6000u;
+	vector_queue_sound_4p(command);
+	OBJECT(object)->animation = 0x8Fu;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Opens (animation 8F, sound 60), hitting what it touches with strength 08. */
+void door_kind_0f_open_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->attack = 8u;
+	command = 0x6000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->animation = 0x8Fu;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Goes on when its animation ends; it can not be hit any more. */
+void door_wait_for_animation(uint16_t object)
+{
+	uint8_t animation_flags = 0, state = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if (animation_flags & 1u)
+	{
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+	}
+	OBJECT(object)->flags = 0x80u;
+}
+
+/* Lets out its list of enemies (the kind-0F doors' lists). */
+uint16_t door_kind_0f_let_out_enemies(uint16_t object)
+{
+	uint16_t lists = 0;
+
+	OBJECT(object)->door.spawned = 0u;
+	lists = door_kind_0f_enemy_lists_ADDRESS;
+	return door_let_out_list(object, lists);
+}
+
+/* Puts in the enemies of the door's list (U, by spawn_list) that the players in the game call for, and
+   waits 16 frames for each (24 if none). */
+uint16_t door_let_out_list(uint16_t object, uint16_t lists)
+{
+	uint32_t carry = 0;
+	uint8_t fewest_players = 0;
+	uint16_t ignored16 = 0, spawn = 0;
+	uint8_t spawn_list = 0, state = 0, players_counted = 0, spawned = 0, spawned_2 = 0, state_2 = 0;
+	uint16_t first_spawn_record = 0, spawn_record = 0;
+
+	spawn_list = OBJECT(object)->door.spawn_list;
+	first_spawn_record = mem_read16(lists + (int8_t)((uint32_t)spawn_list << 1));
+	spawn = first_spawn_record + 1u;
+	fewest_players = mem_read8(first_spawn_record);
+	if (fewest_players == 0x7Fu)
+	{
+		OBJECT(object)->timer = 0x18u;
+		state = OBJECT(object)->state;
+		OBJECT(object)->state = state + 1u;
+		leftover_y = spawn;
+		return lists;
+	}
+	do
+	{
+		players_counted = io_read8(stage_player_count);
+		if (fewest_players < players_counted)
+		{
+			spawned = OBJECT(object)->door.spawned;
+			OBJECT(object)->door.spawned = spawned + 1u;
+			leftover_y = spawn;
+			vector_spawn_child(object, &spawn, &lists, &ignored16, &carry);
+		}
+		spawn += 8u;
+		spawn_record = spawn;
+		spawn = spawn_record + 1u;
+		fewest_players = DOOR_SPAWN(spawn_record)->players;
+	} while (fewest_players != 0x7Fu);
+	spawned_2 = OBJECT(object)->door.spawned;
+	OBJECT(object)->timer = ((((uint32_t)spawned_2 << 1) << 1) << 1) << 1;
+	state_2 = OBJECT(object)->state;
+	OBJECT(object)->state = state_2 + 1u;
+	leftover_y = spawn;
+	return lists;
+}
+
+/* When its frames run out, closes (animation 90). */
+void door_kind_0f_close(uint16_t object)
+{
+	uint8_t timer = 0, state = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		door_idle();
+		return;
+	}
+	OBJECT(object)->animation = 0x90u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	door_idle();
+}
+
+/* A door's last step: nothing. */
+void door_idle(void)
+{
 }

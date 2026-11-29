@@ -65,7 +65,7 @@ void bonus_1_contest_4p(void)
 		return;
 	case 22:
 		d = (d & 0xFFu) | ((uint32_t)state_offset << 8);
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
 		return;
 	case 24:
 		bonus_1_fly_4p(&state_table, &d, &carry);
@@ -86,7 +86,7 @@ void bonus_1_contest_4p(void)
 		bonus_1_rise_4p(state_table, &ignored16_2, &carry);
 		return;
 	case 36:
-		bonus_1_pop(state_table, &ignored16_2, &carry);
+		bonus_1_pop_4p(state_table, &ignored16_2, &carry);
 		return;
 	case 38:
 		bonus_1_fall(state_table, &ignored16_2, &carry);
@@ -189,7 +189,7 @@ void bonus_1_contest_2p(void)
 		return;
 	case 22:
 		d = (d & 0xFFu) | ((uint32_t)state_offset << 8);
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
 		return;
 	case 24:
 		bonus_1_fly_2p(&state_table, &d, &carry);
@@ -210,7 +210,7 @@ void bonus_1_contest_2p(void)
 		bonus_1_rise_2p(state_table, &ignored16_2, &carry);
 		return;
 	case 36:
-		bonus_1_pop(state_table, &ignored16_2, &carry);
+		bonus_1_pop_4p(state_table, &ignored16_2, &carry);
 		return;
 	case 38:
 		bonus_1_fall(state_table, &ignored16_2, &carry);
@@ -259,6 +259,130 @@ void bonus_1_contest_2p(void)
 	}
 }
 
+/* Runs bonus 1's contest by the scene's state: the players' portraits along the bottom, then the start,
+   the blowing, the result and the flight of the balloons. */
+void bonus_1_contest_2pj(void)
+{
+	uint32_t carry = 0;
+	uint8_t state_offset = 0;
+	uint16_t d = 0, ignored16 = 0, ignored16_2 = 0, state_table = 0;
+	uint8_t state_number = 0;
+
+	bonus_draw_x = 0x7Cu;
+	bonus_draw_y = 0x98u;
+	portrait_animation = 0x10u;
+	bonus_put_player_portraits();
+	d = bonus_1_zoom_players();
+	state_table = bonus_1_contest_states_ADDRESS;
+	state_number = io_read8(scene_state);
+	state_offset = (uint32_t)state_number << 1;
+	switch ((int8_t)state_offset)
+	{
+	case 0:
+		bonus_1_contest_start_2pj(&ignored16, &d, &carry);
+		return;
+	case 2:
+		bonus_1_contest_play_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 4:
+		bonus_1_finish_2pj(&ignored16, &d, &carry);
+		return;
+	case 6:
+		bonus_1_contest_set_up_2p(&ignored16, &ignored16_2, &carry);
+		return;
+	case 8:
+		bonus_1_contest_ready_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 10:
+		bonus_1_start_music(&ignored16_2, &carry);
+		return;
+	case 12:
+		bonus_1_blow_until_done_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 14:
+		bonus_1_finish_music(&ignored16_2, &carry);
+		return;
+	case 16:
+		bonus_1_results_2p(&ignored16, &ignored16_2, &carry);
+		return;
+	case 18:
+		bonus_1_top_up_balloons_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 20:
+		bonus_1_fly_away(&ignored16, &d, &carry);
+		return;
+	case 22:
+		d = (d & 0xFFu) | ((uint32_t)state_offset << 8);
+		bonus_1_end_2pj(d);
+		return;
+	case 24:
+		bonus_1_fly_2pj(&state_table, &d, &carry);
+		return;
+	case 26:
+		bonus_1_popped_2pj(&state_table, &d, &carry);
+		return;
+	case 28:
+		bonus_1_take_off_2p(state_table);
+		return;
+	case 30:
+		bonus_1_lift_off_2p(state_table);
+		return;
+	case 32:
+		bonus_1_speed_up_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 34:
+		bonus_1_rise_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 36:
+		bonus_1_pop_2pj(state_table, &ignored16_2, &carry);
+		return;
+	case 38:
+		bonus_1_fall(state_table, &ignored16_2, &carry);
+		return;
+	case 40:
+		bonus_1_lie(state_table);
+		return;
+	case 42:
+		bonus_1_fall_done();
+		return;
+	case 44:
+		bonus_pan_start_2p();
+		return;
+	case 46:
+		bonus_pan_up(&ignored16, &ignored16_2, &carry);
+		return;
+	case 48:
+	case 52:
+		bonus_hide_hints();
+		return;
+	case 50:
+		bonus_show_hints_1_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 54:
+		bonus_show_hints_2_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 56:
+		bonus_title_wait();
+		return;
+	case 58:
+		d = (uint32_t)state_offset << 8;
+		bonus_title_show_2pj(&state_table, &d, &carry);
+		return;
+	case 60:
+		bonus_title_done();
+		return;
+	case -6:
+		bonus_1_intro_pan(&ignored16, &d, &carry);
+		return;
+	case -4:
+		bonus_1_intro_set_up_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case -2:
+		bonus_1_intro_show_how(&ignored16, &ignored16_2, &carry);
+		return;
+	}
+}
+
 /* Runs bonus 2's contest by its state (from 3 on): the players' set up, the countdown, the yelling, the
    results and the end. */
 void bonus_2_contest_4p(void)
@@ -276,7 +400,7 @@ void bonus_2_contest_4p(void)
 	switch ((int8_t)(uint8_t)((uint32_t)state_number << 1))
 	{
 	case 0:
-		bonus_2_start_music();
+		bonus_2_start_music_4p();
 		return;
 	case 2:
 		bonus_2_intro_set_up();
@@ -285,19 +409,19 @@ void bonus_2_contest_4p(void)
 		bonus_2_intro_try();
 		return;
 	case 6:
-		bonus_2_set_up();
+		bonus_2_set_up_4p();
 		return;
 	case 8:
-		bonus_2_countdown();
+		bonus_2_countdown_4p();
 		return;
 	case 10:
-		bonus_2_yell();
+		bonus_2_yell_4p();
 		return;
 	case 12:
-		bonus_2_results();
+		bonus_2_results_4p();
 		return;
 	case 14:
-		bonus_2_end();
+		bonus_2_end_4p();
 		return;
 	}
 }
@@ -536,7 +660,7 @@ void bonus_1_intro_4p(void)
 		return;
 	case 28:
 		d = (bonus_number & 0xFFu) | ((uint32_t)state_offset << 8);
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
 		return;
 	case 30:
 		bonus_1_fly_4p(&state_table, &bonus_number, &carry);
@@ -557,7 +681,7 @@ void bonus_1_intro_4p(void)
 		bonus_1_rise_4p(state_table, &ignored16_2, &carry);
 		return;
 	case 42:
-		bonus_1_pop(state_table, &ignored16_2, &carry);
+		bonus_1_pop_4p(state_table, &ignored16_2, &carry);
 		return;
 	case 44:
 		bonus_1_fall(state_table, &ignored16_2, &carry);
@@ -657,7 +781,7 @@ void bonus_1_intro_2p(void)
 		return;
 	case 28:
 		d = (bonus_number & 0xFFu) | ((uint32_t)state_offset << 8);
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
 		return;
 	case 30:
 		bonus_1_fly_2p(&state_table, &bonus_number, &carry);
@@ -678,7 +802,7 @@ void bonus_1_intro_2p(void)
 		bonus_1_rise_2p(state_table, &ignored16_2, &carry);
 		return;
 	case 42:
-		bonus_1_pop(state_table, &ignored16_2, &carry);
+		bonus_1_pop_4p(state_table, &ignored16_2, &carry);
 		return;
 	case 44:
 		bonus_1_fall(state_table, &ignored16_2, &carry);
@@ -718,6 +842,127 @@ void bonus_1_intro_2p(void)
 	}
 }
 
+/* Runs bonus 1's introduction: the title, the camera's pan and a character showing how to blow up the
+   balloon. */
+void bonus_1_intro_2pj(void)
+{
+	uint32_t carry = 0;
+	uint8_t state_offset = 0;
+	uint16_t bonus_number = 0, d = 0, ignored16 = 0, ignored16_2 = 0, state_table = 0;
+	uint8_t state_number = 0;
+
+	bonus_number = 0u;
+	bonus_number = bonus_title_2pj(bonus_number);
+	state_table = bonus_1_intro_states_ADDRESS;
+	state_number = io_read8(scene_state);
+	state_offset = (uint32_t)state_number << 1;
+	switch ((int8_t)state_offset)
+	{
+	case 0:
+		bonus_1_intro_pan(&ignored16, &bonus_number, &carry);
+		return;
+	case 2:
+		bonus_1_intro_set_up_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 4:
+		bonus_1_intro_show_how(&ignored16, &ignored16_2, &carry);
+		return;
+	case 6:
+		bonus_1_contest_start_2pj(&ignored16, &bonus_number, &carry);
+		return;
+	case 8:
+		bonus_1_contest_play_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 10:
+		bonus_1_finish_2pj(&ignored16, &bonus_number, &carry);
+		return;
+	case 12:
+		bonus_1_contest_set_up_2p(&ignored16, &ignored16_2, &carry);
+		return;
+	case 14:
+		bonus_1_contest_ready_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 16:
+		bonus_1_start_music(&ignored16_2, &carry);
+		return;
+	case 18:
+		bonus_1_blow_until_done_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 20:
+		bonus_1_finish_music(&ignored16_2, &carry);
+		return;
+	case 22:
+		bonus_1_results_2p(&ignored16, &ignored16_2, &carry);
+		return;
+	case 24:
+		bonus_1_top_up_balloons_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case 26:
+		bonus_1_fly_away(&ignored16, &bonus_number, &carry);
+		return;
+	case 28:
+		d = (bonus_number & 0xFFu) | ((uint32_t)state_offset << 8);
+		bonus_1_end_2pj(d);
+		return;
+	case 30:
+		bonus_1_fly_2pj(&state_table, &bonus_number, &carry);
+		return;
+	case 32:
+		bonus_1_popped_2pj(&state_table, &bonus_number, &carry);
+		return;
+	case 34:
+		bonus_1_take_off_2p(state_table);
+		return;
+	case 36:
+		bonus_1_lift_off_2p(state_table);
+		return;
+	case 38:
+		bonus_1_speed_up_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 40:
+		bonus_1_rise_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 42:
+		bonus_1_pop_2pj(state_table, &ignored16_2, &carry);
+		return;
+	case 44:
+		bonus_1_fall(state_table, &ignored16_2, &carry);
+		return;
+	case 46:
+		bonus_1_lie(state_table);
+		return;
+	case 48:
+		bonus_1_fall_done();
+		return;
+	case 50:
+		bonus_pan_start_2p();
+		return;
+	case 52:
+		bonus_pan_up(&ignored16, &ignored16_2, &carry);
+		return;
+	case 54:
+	case 58:
+		bonus_hide_hints();
+		return;
+	case 56:
+		bonus_show_hints_1_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 60:
+		bonus_show_hints_2_2p(state_table, &ignored16_2, &carry);
+		return;
+	case 62:
+		bonus_title_wait();
+		return;
+	case 64:
+		d = (uint32_t)state_offset << 8;
+		bonus_title_show_2pj(&state_table, &d, &carry);
+		return;
+	case 66:
+		bonus_title_done();
+		return;
+	}
+}
+
 /* Runs bonus 2's introduction by its state (0 to 2): the music, the title and the camera's pan, then the
    first player in the game trying it out. */
 void bonus_2_intro_4p(void)
@@ -728,7 +973,7 @@ void bonus_2_intro_4p(void)
 	switch ((int8_t)(uint8_t)((uint32_t)state_number << 1))
 	{
 	case 0:
-		bonus_2_start_music();
+		bonus_2_start_music_4p();
 		return;
 	case 2:
 		bonus_2_intro_set_up();
@@ -737,19 +982,19 @@ void bonus_2_intro_4p(void)
 		bonus_2_intro_try();
 		return;
 	case 6:
-		bonus_2_set_up();
+		bonus_2_set_up_4p();
 		return;
 	case 8:
-		bonus_2_countdown();
+		bonus_2_countdown_4p();
 		return;
 	case 10:
-		bonus_2_yell();
+		bonus_2_yell_4p();
 		return;
 	case 12:
-		bonus_2_results();
+		bonus_2_results_4p();
 		return;
 	case 14:
-		bonus_2_end();
+		bonus_2_end_4p();
 		return;
 	}
 }
@@ -792,7 +1037,7 @@ void bonus_2_intro_2p(void)
 
 /* Runs a speech balloon (kind B0) by its state: put beside its speaker, then carried along with it until
    its time runs out. */
-uint16_t speech_balloon_update(uint16_t object)
+uint16_t speech_balloon_update_4p(uint16_t object)
 {
 	uint8_t state = 0;
 
@@ -805,6 +1050,35 @@ uint16_t speech_balloon_update(uint16_t object)
 		return speech_balloon_follow(object);
 	}
 	unreachable();
+}
+
+/* Runs a speech balloon (kind B0) by its state: put beside its speaker, then carried along with it until
+   its time runs out. */
+void speech_balloon_update_2pj(uint8_t state, uint16_t *p_object, uint16_t *p_u)
+{
+	uint16_t object = (uint16_t)*p_object;
+	uint32_t carry = 0;
+	uint8_t a = 0;
+	uint16_t d = 0, u = 0;
+	uint8_t state_2 = 0;
+
+	state_2 = OBJECT(object)->state;
+	a = (uint32_t)state_2 << 1;
+	switch ((int8_t)a)
+	{
+	case 0:
+		u = speech_balloon_start(object);
+		break;
+	case 2:
+		u = speech_balloon_follow(object);
+		break;
+	case 4:
+		d = (state & 0xFFu) | ((uint32_t)a << 8);
+		sub_020071(&object, &u, &d, &carry);
+		break;
+	}
+	*p_object = object;
+	*p_u = u;
 }
 
 /* Bonus 1's introduction, first state: waits for the camera's pan to end. */
@@ -954,6 +1228,59 @@ void bonus_1_intro_set_up_2p(uint16_t *p_balloon, uint16_t *p_d, uint32_t *p_car
 	*p_carry = carry;
 }
 
+/* Bonus 1's introduction: puts the players' bonus objects and shows the first player in the game alone
+   in the middle, the others hidden. */
+void bonus_1_intro_set_up_2pj(uint16_t *p_balloon, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint8_t players_done = 0;
+	uint16_t balloon = 0, d = 0, ignored16 = 0, x = 0;
+	uint8_t in_game = 0, state_number = 0;
+	uint16_t flyer = 0, middle_part = 0, blower = 0;
+
+	bonus_keep_backdrop();
+	x = bonus_mark_players_in_game_2p();
+	bonus_1_put_players_2p(&x, &d, &carry);
+	balloon = OBJECT_ADDRESS(0);
+	intro_player_number = 0u;
+	intro_player_shown = 0u;
+	for (;;)
+	{
+		in_game = OBJECT(balloon)->bonus_1.in_game;
+		if ((int8_t)in_game < 0 || intro_player_shown != 0u)
+		{
+			OBJECT(balloon)->flags = 0u;
+			flyer = OBJECT(balloon)->bonus_1.flyer;
+			mem_write8(flyer, 0u);
+			middle_part = OBJECT(balloon)->bonus_1.middle_part;
+			mem_write8(middle_part, 0u);
+			blower = OBJECT(balloon)->bonus_1.blower;
+			mem_write8(blower, 0u);
+			balloon += 0xC0u;
+			intro_player_number++;
+			players_done = intro_player_number;
+			carry = players_done < 4u;
+			if (players_done != 4u)
+				continue;
+			state_number = io_read8(scene_state);
+			io_write8(scene_state, state_number + 1u);
+			d = (d & 0xFFu) | ((uint32_t)players_done << 8);
+			break;
+		}
+		OBJECT(balloon)->attributes = 0x30u;
+		io_write8(scene_shared_value, intro_player_number);
+		intro_player_shown++;
+		OBJECT(balloon)->x = 0x9Cu;
+		OBJECT(balloon)->y = 0xE8u;
+		d = 0x28u;
+		sub_020071(&balloon, &ignored16, &d, &carry);
+		break;
+	}
+	*p_balloon = balloon;
+	*p_d = d;
+	*p_carry = carry;
+}
+
 /* Bonus 1's introduction: the shown player blows its balloon by itself, a press every 4 frames, while
    the button hints blink. */
 void bonus_1_intro_show_how(uint16_t *p_player_balloon, uint16_t *p_d, uint32_t *p_at_limit)
@@ -1031,7 +1358,7 @@ void bonus_1_contest_start_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p
 			break;
 		case 16:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-			bonus_1_end(&d, &carry);
+			bonus_1_end_4p(&d, &carry);
 			break;
 		case 18:
 			bonus_1_fly_4p(&step_table, &d, &carry);
@@ -1052,7 +1379,7 @@ void bonus_1_contest_start_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p
 			bonus_1_rise_4p(step_table, &d, &carry);
 			break;
 		case 30:
-			bonus_1_pop(step_table, &d, &carry);
+			bonus_1_pop_4p(step_table, &d, &carry);
 			break;
 		case 32:
 			bonus_1_fall(step_table, &d, &carry);
@@ -1163,7 +1490,7 @@ void bonus_1_contest_start_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p
 			break;
 		case 16:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-			bonus_1_end(&d, &carry);
+			bonus_1_end_4p(&d, &carry);
 			break;
 		case 18:
 			bonus_1_fly_2p(&step_table, &d, &carry);
@@ -1184,7 +1511,7 @@ void bonus_1_contest_start_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p
 			bonus_1_rise_2p(step_table, &d, &carry);
 			break;
 		case 30:
-			bonus_1_pop(step_table, &d, &carry);
+			bonus_1_pop_4p(step_table, &d, &carry);
 			break;
 		case 32:
 			bonus_1_fall(step_table, &d, &carry);
@@ -1250,6 +1577,138 @@ void bonus_1_contest_start_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p
 	*p_carry = carry;
 }
 
+/* Bonus 1's contest, first state: runs its start by the sub-state. */
+void bonus_1_contest_start_2pj(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint16_t d = (uint16_t)*p_d;
+	uint32_t carry = *p_carry;
+	uint8_t step_offset = 0;
+	uint16_t step_table = 0;
+	uint8_t step_number = 0;
+
+	for (;;)
+	{
+		portrait_animation = 0x10u;
+		step_table = bonus_1_contest_start_steps_ADDRESS;
+		step_number = io_read8(scene_substate);
+		step_offset = step_number;
+		carry = (int8_t)step_offset < 0;
+		step_offset = (uint32_t)step_offset << 1;
+		switch ((int8_t)step_offset)
+		{
+		case 0:
+			bonus_1_contest_set_up_2p(&step_table, &d, &carry);
+			break;
+		case 2:
+			bonus_1_contest_ready_2pj(&step_table, &d, &carry);
+			break;
+		case 4:
+			bonus_1_start_music(&d, &carry);
+			break;
+		case 6:
+			bonus_1_blow_until_done_2pj(&step_table, &d, &carry);
+			break;
+		case 8:
+			bonus_1_finish_music(&d, &carry);
+			break;
+		case 10:
+			bonus_1_results_2p(&step_table, &d, &carry);
+			break;
+		case 12:
+			bonus_1_top_up_balloons_2pj(&step_table, &d, &carry);
+			break;
+		case 14:
+			bonus_1_fly_away(&step_table, &d, &carry);
+			break;
+		case 16:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_end_2pj(d);
+			break;
+		case 18:
+			bonus_1_fly_2pj(&step_table, &d, &carry);
+			break;
+		case 20:
+			bonus_1_popped_2pj(&step_table, &d, &carry);
+			break;
+		case 22:
+			d = bonus_1_take_off_2p(step_table);
+			break;
+		case 24:
+			d = bonus_1_lift_off_2p(step_table);
+			break;
+		case 26:
+			bonus_1_speed_up_2p(step_table, &d, &carry);
+			break;
+		case 28:
+			bonus_1_rise_2p(step_table, &d, &carry);
+			break;
+		case 30:
+			bonus_1_pop_2pj(step_table, &d, &carry);
+			break;
+		case 32:
+			bonus_1_fall(step_table, &d, &carry);
+			break;
+		case 34:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_lie(step_table);
+			break;
+		case 36:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_fall_done();
+			break;
+		case 38:
+			carry = bonus_pan_start_2p();
+			break;
+		case 40:
+			bonus_pan_up(&step_table, &d, &carry);
+			break;
+		case 42:
+		case 46:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			carry = bonus_hide_hints();
+			break;
+		case 44:
+			bonus_show_hints_1_2p(step_table, &d, &carry);
+			break;
+		case 48:
+			bonus_show_hints_2_2p(step_table, &d, &carry);
+			break;
+		case 50:
+			d = bonus_title_wait();
+			break;
+		case 52:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_title_show_2pj(&step_table, &d, &carry);
+			break;
+		case 54:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_title_done();
+			break;
+		case -12:
+			bonus_1_intro_pan(&step_table, &d, &carry);
+			break;
+		case -10:
+			bonus_1_intro_set_up_2pj(&step_table, &d, &carry);
+			break;
+		case -8:
+			bonus_1_intro_show_how(&step_table, &d, &carry);
+			break;
+		case -6:
+			continue;
+		case -4:
+			bonus_1_contest_play_2pj(&step_table, &d, &carry);
+			break;
+		case -2:
+			bonus_1_finish_2pj(&step_table, &d, &carry);
+			break;
+		}
+		break;
+	}
+	*p_step_table = step_table;
+	*p_d = d;
+	*p_carry = carry;
+}
+
 /* Bonus 1's contest: sets the timer to 10 seconds, marks the players in the game, gives the absent
    players their press rates and puts everyone's balloon and its parts. */
 void bonus_1_contest_set_up_4p(uint16_t *p_player_object, uint16_t *p_d, uint32_t *p_carry)
@@ -1297,7 +1756,7 @@ void bonus_1_contest_set_up_2p(uint16_t *p_x, uint16_t *p_d, uint32_t *p_carry)
 	io_write8(scene_layer_b_speed, 0u);
 	bonus_seconds = 0x10u;
 	bonus_mark_players_in_game_2p();
-	x = bonus_1_set_absent_rates_2p();
+	x = bonus_1_set_absent_rates_2p_2pj();
 	bonus_1_put_players_2p(&x, &d, &carry);
 	io_write8(scene_wait, 0x60u);
 	step_number = io_read8(scene_substate);
@@ -1324,7 +1783,7 @@ void bonus_1_contest_ready_4p(uint16_t *p_player_object, uint16_t *p_timer_x, ui
 	carry = (uint16_t)(timer_x + 0x28u) < timer_x;
 	timer_x += 0x28u;
 	bonus_draw_x = timer_x;
-	bonus_draw_timer();
+	bonus_draw_timer_4p();
 	ready_frames = io_read8(scene_wait);
 	io_write8(scene_wait, ready_frames - 1u);
 	if (ready_frames == 1u)
@@ -1351,12 +1810,42 @@ void bonus_1_contest_ready_2p(uint16_t *p_player_object, uint16_t *p_timer_x, ui
 	bonus_1_blow_all(&player_object, &ignored16);
 	bonus_draw_x = 0xB8u;
 	bonus_draw_y = 0xB8u;
-	bonus_2_draw_sign();
+	bonus_2_draw_sign_4p();
 	timer_x = bonus_draw_x;
 	carry = (uint16_t)(timer_x + 0x28u) < timer_x;
 	timer_x += 0x28u;
 	bonus_draw_x = timer_x;
-	bonus_draw_timer();
+	bonus_draw_timer_4p();
+	ready_frames = io_read8(scene_wait);
+	io_write8(scene_wait, ready_frames - 1u);
+	if (ready_frames == 1u)
+	{
+		state_number = io_read8(scene_state);
+		io_write8(scene_state, state_number + 1u);
+		old_step = io_read8(scene_substate);
+		carry = 0u;
+		io_write8(scene_substate, 0u);
+	}
+	*p_player_object = player_object;
+	*p_timer_x = timer_x;
+	*p_carry = carry;
+}
+
+/* Bonus 1's contest: shows the READY sign for 96 frames while the balloons stay as they are. */
+void bonus_1_contest_ready_2pj(uint16_t *p_player_object, uint16_t *p_timer_x, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint16_t ignored16 = 0, player_object = 0, timer_x = 0;
+	uint8_t ready_frames = 0, state_number = 0, old_step = 0;
+
+	bonus_show_ready_2pj();
+	bonus_1_blow_all(&player_object, &ignored16);
+	bonus_draw_x = 0xB8u;
+	bonus_draw_y = 0xB8u;
+	bonus_2_draw_sign_2pj();
+	timer_x = bonus_draw_x + 0x28u;
+	bonus_draw_x = timer_x;
+	carry = bonus_draw_timer_2pj();
 	ready_frames = io_read8(scene_wait);
 	io_write8(scene_wait, ready_frames - 1u);
 	if (ready_frames == 1u)
@@ -1432,7 +1921,7 @@ void bonus_1_contest_play_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_
 		case 12:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
 			*p_d = d;
-			bonus_1_end(p_d, &carry);
+			bonus_1_end_4p(p_d, &carry);
 			*p_step_table = step_table;
 			*p_carry = carry;
 			return;
@@ -1474,7 +1963,7 @@ void bonus_1_contest_play_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_
 			return;
 		case 26:
 			*p_d = d;
-			bonus_1_pop(step_table, p_d, &carry);
+			bonus_1_pop_4p(step_table, p_d, &carry);
 			*p_step_table = step_table;
 			*p_carry = carry;
 			return;
@@ -1659,7 +2148,7 @@ void bonus_1_contest_play_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_
 		case 12:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
 			*p_d = d;
-			bonus_1_end(p_d, &carry);
+			bonus_1_end_4p(p_d, &carry);
 			*p_step_table = step_table;
 			*p_carry = carry;
 			return;
@@ -1701,7 +2190,7 @@ void bonus_1_contest_play_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_
 			return;
 		case 26:
 			*p_d = d;
-			bonus_1_pop(step_table, p_d, &carry);
+			bonus_1_pop_4p(step_table, p_d, &carry);
 			*p_step_table = step_table;
 			*p_carry = carry;
 			return;
@@ -1826,6 +2315,233 @@ void bonus_1_contest_play_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_
 	*p_carry = carry;
 }
 
+/* Bonus 1's contest, while it lasts: takes everyone's presses (the absent players' by their rates),
+   blows the balloons and runs the sub-state. */
+void bonus_1_contest_play_2pj(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint8_t step_offset = 0;
+	uint16_t d = 0, ignored16 = 0, step_table = 0, x = 0;
+	uint8_t step_number = 0;
+
+	for (;;)
+	{
+		bonus_1_take_presses_2p();
+		bonus_1_absent_presses_2p();
+		bonus_1_blow_all(&ignored16, &d);
+		step_table = bonus_1_contest_play_steps_ADDRESS;
+		step_number = io_read8(scene_substate);
+		step_offset = step_number;
+		carry = (int8_t)step_offset < 0;
+		step_offset = (uint32_t)step_offset << 1;
+		switch ((int8_t)step_offset)
+		{
+		case 0:
+			*p_d = d;
+			bonus_1_start_music(p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 2:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_blow_until_done_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 4:
+			*p_d = d;
+			bonus_1_finish_music(p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 6:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_results_2p(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 8:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_top_up_balloons_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 10:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_fly_away(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 12:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_end_2pj(d);
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 14:
+			*p_step_table = step_table;
+			*p_d = d;
+			bonus_1_fly_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 16:
+			*p_step_table = step_table;
+			*p_d = d;
+			bonus_1_popped_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 18:
+			d = bonus_1_take_off_2p(step_table);
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 20:
+			d = bonus_1_lift_off_2p(step_table);
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 22:
+			*p_d = d;
+			bonus_1_speed_up_2p(step_table, p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 24:
+			*p_d = d;
+			bonus_1_rise_2p(step_table, p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 26:
+			*p_d = d;
+			bonus_1_pop_2pj(step_table, p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 28:
+			*p_d = d;
+			bonus_1_fall(step_table, p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 30:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_lie(step_table);
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 32:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_fall_done();
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 34:
+			carry = bonus_pan_start_2p();
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 36:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_pan_up(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 38:
+		case 42:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			carry = bonus_hide_hints();
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 40:
+			*p_d = d;
+			bonus_show_hints_1_2p(step_table, p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 44:
+			*p_d = d;
+			bonus_show_hints_2_2p(step_table, p_d, &carry);
+			*p_step_table = step_table;
+			*p_carry = carry;
+			return;
+		case 46:
+			d = bonus_title_wait();
+			*p_step_table = step_table;
+			*p_d = d;
+			*p_carry = carry;
+			return;
+		case 48:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			*p_step_table = step_table;
+			*p_d = d;
+			bonus_title_show_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case 50:
+			break;
+		case -16:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_intro_pan(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case -14:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_intro_set_up_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case -12:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_intro_show_how(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case -10:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_contest_start_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case -8:
+			continue;
+		case -6:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_finish_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case -4:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_contest_set_up_2p(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		case -2:
+			*p_step_table = x;
+			*p_d = d;
+			bonus_1_contest_ready_2pj(p_step_table, p_d, &carry);
+			*p_carry = carry;
+			return;
+		}
+		break;
+	}
+	d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+	bonus_title_done();
+	*p_step_table = step_table;
+	*p_d = d;
+	*p_carry = carry;
+}
+
 /* Bonus 1's contest: starts its music (sound 8900). */
 void bonus_1_start_music(uint16_t *p_music_command, uint32_t *p_carry)
 {
@@ -1932,7 +2648,7 @@ void bonus_1_blow_until_done_4p(uint16_t *p_balloon, uint16_t *p_d, uint32_t *p_
 			timer_x_high = (uint8_t)((uint16_t)(draw_x + 0x28u) >> 8);
 			timer_x_low = (uint8_t)(draw_x + 0x28u);
 			bonus_draw_x = ((uint32_t)timer_x_high << 8) | timer_x_low;
-			bonus_draw_timer();
+			bonus_draw_timer_4p();
 			d = ((uint32_t)timer_x_high << 8) | timer_x_low;
 		}
 	}
@@ -2025,14 +2741,113 @@ void bonus_1_blow_until_done_2p(uint16_t *p_balloon, uint16_t *p_d, uint32_t *p_
 		{
 			bonus_draw_x = 0xB8u;
 			bonus_draw_y = 0xB8u;
-			bonus_2_draw_sign();
+			bonus_2_draw_sign_4p();
 			sign_x = bonus_draw_x;
 			draw_x = sign_x;
 			contest_over = (uint16_t)(draw_x + 0x28u) < draw_x;
 			timer_x_high = (uint8_t)((uint16_t)(draw_x + 0x28u) >> 8);
 			timer_x_low = (uint8_t)(draw_x + 0x28u);
 			bonus_draw_x = ((uint32_t)timer_x_high << 8) | timer_x_low;
-			bonus_draw_timer();
+			bonus_draw_timer_4p();
+			d = ((uint32_t)timer_x_high << 8) | timer_x_low;
+		}
+	}
+	*p_balloon = balloon;
+	*p_d = d;
+	*p_contest_over = contest_over;
+}
+
+/* Bonus 1's contest: shows GO and counts the time down; when a balloon is full or the time is up, stops
+   the balloons and keeps each player's result (from its balloon's size) for the ranking. */
+void bonus_1_blow_until_done_2pj(uint16_t *p_balloon, uint16_t *p_d, uint32_t *p_contest_over)
+{
+	uint32_t contest_over = *p_contest_over;
+	uint8_t a = 0, animation = 0, b = 0, timer_x_high = 0, timer_x_low = 0;
+	uint16_t balloon = 0, blower = 0, d = 0, middle_part = 0;
+	uint8_t stack = 0;
+	uint8_t in_game = 0, state_number = 0, old_step = 0;
+	uint16_t blower_2 = 0, middle_part_2 = 0, t1 = 0, size = 0, size_over_minimum = 0, sign_x = 0, t2 = 0;
+
+	bonus_show_go_2pj();
+	bonus_1_any_balloon_full(&balloon, &contest_over);
+	if (contest_over)
+	{
+		balloon = OBJECT_ADDRESS(0);
+		stack = 0u;
+		do
+		{
+			blower_2 = OBJECT(balloon)->bonus_1.blower;
+			blower = blower_2;
+			animation = 0x81u;
+			in_game = OBJECT(balloon)->bonus_1.in_game;
+			if ((int8_t)in_game < 0)
+				animation = 0xA9u;
+			OBJECT(blower)->animation = animation;
+			middle_part_2 = OBJECT(balloon)->bonus_1.middle_part;
+			middle_part = middle_part_2;
+			OBJECT(middle_part)->animation = 0x81u;
+			a = io_read8(players_stop_request + (int8_t)stack);
+			t1 = a * 0xC0u;
+			size = OBJECT(balloon)->bonus_1.size;
+			size_over_minimum = size - 0xA0u;
+			b = (uint8_t)(size_over_minimum >> 2);
+			mem_write8(0x4A41u + t1, b);
+			balloon += 0xC0u;
+			stack = stack + 1u;
+		} while (stack != 4u);
+		state_number = io_read8(scene_state);
+		io_write8(scene_state, state_number + 1u);
+		old_step = io_read8(scene_substate);
+		contest_over = 0u;
+		io_write8(scene_substate, 0u);
+		d = ((uint32_t)stack << 8) | b;
+	}
+	else
+	{
+		contest_over = bonus_timer_tick();
+		if (contest_over)
+		{
+			balloon = OBJECT_ADDRESS(0);
+			stack = 0u;
+			do
+			{
+				blower_2 = OBJECT(balloon)->bonus_1.blower;
+				blower = blower_2;
+				animation = 0x81u;
+				in_game = OBJECT(balloon)->bonus_1.in_game;
+				if ((int8_t)in_game < 0)
+					animation = 0xA9u;
+				OBJECT(blower)->animation = animation;
+				middle_part_2 = OBJECT(balloon)->bonus_1.middle_part;
+				middle_part = middle_part_2;
+				OBJECT(middle_part)->animation = 0x81u;
+				a = io_read8(players_stop_request + (int8_t)stack);
+				t1 = a * 0xC0u;
+				size = OBJECT(balloon)->bonus_1.size;
+				size_over_minimum = size - 0xA0u;
+				b = (uint8_t)(size_over_minimum >> 2);
+				mem_write8(0x4A41u + t1, b);
+				balloon += 0xC0u;
+				stack = stack + 1u;
+			} while (stack != 4u);
+			state_number = io_read8(scene_state);
+			io_write8(scene_state, state_number + 1u);
+			old_step = io_read8(scene_substate);
+			contest_over = 0u;
+			io_write8(scene_substate, 0u);
+			d = ((uint32_t)stack << 8) | b;
+		}
+		else
+		{
+			bonus_draw_x = 0xB8u;
+			bonus_draw_y = 0xB8u;
+			bonus_2_draw_sign_2pj();
+			sign_x = bonus_draw_x;
+			t2 = sign_x + 0x28u;
+			timer_x_high = (uint8_t)(t2 >> 8);
+			timer_x_low = (uint8_t)t2;
+			bonus_draw_x = ((uint32_t)timer_x_high << 8) | timer_x_low;
+			contest_over = bonus_draw_timer_2pj();
 			d = ((uint32_t)timer_x_high << 8) | timer_x_low;
 		}
 	}
@@ -2074,7 +2889,7 @@ void bonus_1_finish_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
 			break;
 		case 8:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-			bonus_1_end(&d, &carry);
+			bonus_1_end_4p(&d, &carry);
 			break;
 		case 10:
 			bonus_1_fly_4p(&step_table, &d, &carry);
@@ -2095,7 +2910,7 @@ void bonus_1_finish_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
 			bonus_1_rise_4p(step_table, &d, &carry);
 			break;
 		case 22:
-			bonus_1_pop(step_table, &d, &carry);
+			bonus_1_pop_4p(step_table, &d, &carry);
 			break;
 		case 24:
 			bonus_1_fall(step_table, &d, &carry);
@@ -2206,7 +3021,7 @@ void bonus_1_finish_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
 			break;
 		case 8:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-			bonus_1_end(&d, &carry);
+			bonus_1_end_4p(&d, &carry);
 			break;
 		case 10:
 			bonus_1_fly_2p(&step_table, &d, &carry);
@@ -2227,7 +3042,7 @@ void bonus_1_finish_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
 			bonus_1_rise_2p(step_table, &d, &carry);
 			break;
 		case 22:
-			bonus_1_pop(step_table, &d, &carry);
+			bonus_1_pop_4p(step_table, &d, &carry);
 			break;
 		case 24:
 			bonus_1_fall(step_table, &d, &carry);
@@ -2296,6 +3111,138 @@ void bonus_1_finish_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
 			break;
 		case -2:
 			bonus_1_blow_until_done_2p(&step_table, &d, &carry);
+			break;
+		}
+		break;
+	}
+	*p_step_table = step_table;
+	*p_d = d;
+	*p_carry = carry;
+}
+
+/* Bonus 1's end: runs it by the sub-state: the music, the results, the small balloons topped up and the
+   flight. */
+void bonus_1_finish_2pj(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint16_t d = (uint16_t)*p_d;
+	uint32_t carry = *p_carry;
+	uint8_t step_offset = 0;
+	uint16_t step_table = 0;
+	uint8_t step_number = 0;
+
+	for (;;)
+	{
+		step_table = bonus_1_finish_steps_ADDRESS;
+		step_number = io_read8(scene_substate);
+		step_offset = step_number;
+		carry = (int8_t)step_offset < 0;
+		step_offset = (uint32_t)step_offset << 1;
+		switch ((int8_t)step_offset)
+		{
+		case 0:
+			bonus_1_finish_music(&d, &carry);
+			break;
+		case 2:
+			bonus_1_results_2p(&step_table, &d, &carry);
+			break;
+		case 4:
+			bonus_1_top_up_balloons_2pj(&step_table, &d, &carry);
+			break;
+		case 6:
+			bonus_1_fly_away(&step_table, &d, &carry);
+			break;
+		case 8:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_end_2pj(d);
+			break;
+		case 10:
+			bonus_1_fly_2pj(&step_table, &d, &carry);
+			break;
+		case 12:
+			bonus_1_popped_2pj(&step_table, &d, &carry);
+			break;
+		case 14:
+			d = bonus_1_take_off_2p(step_table);
+			break;
+		case 16:
+			d = bonus_1_lift_off_2p(step_table);
+			break;
+		case 18:
+			bonus_1_speed_up_2p(step_table, &d, &carry);
+			break;
+		case 20:
+			bonus_1_rise_2p(step_table, &d, &carry);
+			break;
+		case 22:
+			bonus_1_pop_2pj(step_table, &d, &carry);
+			break;
+		case 24:
+			bonus_1_fall(step_table, &d, &carry);
+			break;
+		case 26:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_lie(step_table);
+			break;
+		case 28:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_fall_done();
+			break;
+		case 30:
+			carry = bonus_pan_start_2p();
+			break;
+		case 32:
+			bonus_pan_up(&step_table, &d, &carry);
+			break;
+		case 34:
+		case 38:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			carry = bonus_hide_hints();
+			break;
+		case 36:
+			bonus_show_hints_1_2p(step_table, &d, &carry);
+			break;
+		case 40:
+			bonus_show_hints_2_2p(step_table, &d, &carry);
+			break;
+		case 42:
+			d = bonus_title_wait();
+			break;
+		case 44:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_title_show_2pj(&step_table, &d, &carry);
+			break;
+		case 46:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_title_done();
+			break;
+		case -20:
+			bonus_1_intro_pan(&step_table, &d, &carry);
+			break;
+		case -18:
+			bonus_1_intro_set_up_2pj(&step_table, &d, &carry);
+			break;
+		case -16:
+			bonus_1_intro_show_how(&step_table, &d, &carry);
+			break;
+		case -14:
+			bonus_1_contest_start_2pj(&step_table, &d, &carry);
+			break;
+		case -12:
+			bonus_1_contest_play_2pj(&step_table, &d, &carry);
+			break;
+		case -10:
+			continue;
+		case -8:
+			bonus_1_contest_set_up_2p(&step_table, &d, &carry);
+			break;
+		case -6:
+			bonus_1_contest_ready_2pj(&step_table, &d, &carry);
+			break;
+		case -4:
+			bonus_1_start_music(&d, &carry);
+			break;
+		case -2:
+			bonus_1_blow_until_done_2pj(&step_table, &d, &carry);
 			break;
 		}
 		break;
@@ -2506,7 +3453,7 @@ void bonus_1_top_up_balloons_4p(uint16_t *p_player_records_place, uint16_t *p_d,
 	if (balloons_growing == 0u)
 	{
 		command = 0xAD00u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
 		step_number = io_read8(scene_substate);
 		io_write8(scene_substate, step_number + 1u);
 	}
@@ -2570,11 +3517,76 @@ void bonus_1_top_up_balloons_2p(uint16_t *p_player_records_place, uint16_t *p_d,
 	if (balloons_growing == 0u)
 	{
 		command = 0xAD00u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
 		step_number = io_read8(scene_substate);
 		io_write8(scene_substate, step_number + 1u);
 	}
 	bonus_1_press_sound_2p(&player_records_place, &d, &carry);
+	b = (uint8_t)d;
+	d = ((uint32_t)player_counter << 8) | b;
+	*p_player_records_place = player_records_place;
+	*p_d = d;
+	*p_carry = carry;
+}
+
+/* Bonus 1's end: the balloons too small blow up by themselves until big enough to fly, then a sound
+   (AD00). */
+void bonus_1_top_up_balloons_2pj(uint16_t *p_player_records_place, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint32_t zero = 0, negative = 0, overflow = 0;
+	uint8_t animation = 0, b = 0;
+	uint16_t balloon = 0, blower = 0, bonus_player = 0, command = 0, d = 0, middle_part = 0, player_number = 0, player_records_place = 0;
+	uint8_t player_counter = 0;
+	uint8_t too_small = 0, in_game = 0, still_too_small = 0, step_number = 0;
+	uint16_t size = 0, blower_2 = 0, middle_part_2 = 0;
+
+	balloons_growing = 0u;
+	balloon = OBJECT_ADDRESS(0);
+	player_counter = 0u;
+	do
+	{
+		too_small = OBJECT(balloon)->bonus_1.too_small;
+		if (too_small != 0u)
+		{
+			size = OBJECT(balloon)->bonus_1.size;
+			if (size > 0x160u)
+			{
+				OBJECT(balloon)->bonus_1.too_small = 0u;
+				blower_2 = OBJECT(balloon)->bonus_1.blower;
+				blower = blower_2;
+				animation = 0x81u;
+				in_game = OBJECT(balloon)->bonus_1.in_game;
+				if ((int8_t)in_game < 0)
+					animation = 0xA9u;
+				OBJECT(blower)->animation = animation;
+				middle_part_2 = OBJECT(balloon)->bonus_1.middle_part;
+				middle_part = middle_part_2;
+				OBJECT(middle_part)->animation = 0x81u;
+			}
+			else
+			{
+				bonus_player = bonus_1_player_records[(int8_t)((uint8_t)((uint32_t)player_counter << 1)) / 2];
+				mem_write8(BONUS_PLAYER(bonus_player)->presses, 0u);
+				if ((frame_count & 1u) == 0u)
+					mem_write8(BONUS_PLAYER(bonus_player)->presses, 0x10u);
+				player_number = (uint32_t)player_counter << 8;
+				bonus_1_blow_2pj(bonus_player, &balloon, &player_number, &carry);
+			}
+		}
+		still_too_small = OBJECT(balloon)->bonus_1.too_small;
+		balloons_growing |= still_too_small;
+		balloon += 0xC0u;
+		player_counter = player_counter + 1u;
+	} while (player_counter != 4u);
+	if (balloons_growing == 0u)
+	{
+		command = 0xAD00u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+		step_number = io_read8(scene_substate);
+		io_write8(scene_substate, step_number + 1u);
+	}
+	bonus_1_press_sound_2pj(&player_records_place, &d, &carry);
 	b = (uint8_t)d;
 	d = ((uint32_t)player_counter << 8) | b;
 	*p_player_records_place = player_records_place;
@@ -2627,14 +3639,14 @@ void bonus_1_fly_away(uint16_t *p_player_object, uint16_t *p_d, uint32_t *p_carr
 }
 
 /* Bonus 1's last state: gives the winner its health and goes on to the step's next part. */
-void bonus_1_end(uint16_t *p_d, uint32_t *p_carry)
+void bonus_1_end_4p(uint16_t *p_d, uint32_t *p_carry)
 {
 	uint16_t d = (uint16_t)*p_d;
 	uint32_t carry = *p_carry;
 	uint16_t d_2 = 0;
 	uint16_t subphase_and_countdown = 0;
 
-	bonus_reward_winners(&d, &carry);
+	bonus_reward_winners_4p(&d, &carry);
 	step_phase++;
 	subphase_and_countdown = d;
 	step_subphase = (uint8_t)(d >> 8u);
@@ -2642,6 +3654,15 @@ void bonus_1_end(uint16_t *p_d, uint32_t *p_carry)
 	d_2 = subphase_and_countdown;
 	*p_d = d_2;
 	*p_carry = carry;
+}
+
+/* Bonus 1's last state: gives the winner its health and goes on to the step's next part. */
+void bonus_1_end_2pj(uint16_t d)
+{
+	bonus_reward_winners_2pj();
+	step_phase++;
+	step_subphase = (uint8_t)(d >> 8u);
+	step_countdown = (uint8_t)d;
 }
 
 /* Bonus 1: blows each player's balloon by its presses. */
@@ -3025,6 +4046,183 @@ void bonus_1_blow_2p(uint16_t record, uint16_t *p_balloon, uint16_t *p_player_nu
 	*p_at_limit = at_limit;
 }
 
+/* Bonus 1: one player's balloon: a press makes it grow for 16 frames, else it shrinks; its zoom follows
+   its size, and at the smallest it shows empty. */
+void bonus_1_blow_2pj(uint16_t record, uint16_t *p_balloon, uint16_t *p_player_number, uint32_t *p_at_limit)
+{
+	uint16_t balloon = (uint16_t)*p_balloon;
+	uint16_t player_number = (uint16_t)*p_player_number;
+	uint32_t at_limit = *p_at_limit;
+	uint8_t a = 0, animation = 0, animation_flags = 0, b = 0, state = 0;
+	uint16_t blower = 0, middle_part = 0, middle_part_object = 0;
+	uint8_t negated_width_high = 0, negated_width = 0;
+	uint16_t saved_balloon = 0, scaled_box_size = 0;
+	uint8_t state_number = 0, animation_flags_2 = 0, animation_flags_3 = 0, growing = 0, animation_flags_4 = 0, timer = 0, animation_flags_5 = 0, growing_2 = 0, in_game = 0, animation_flags_6 = 0, animation_2 = 0, zoom_width = 0, zoom_height = 0, size_width = 0, size_height = 0, zoom_x = 0, zoom_x_2 = 0, in_game_2 = 0, checked_width = 0, checked_height = 0;
+	uint16_t blower_2 = 0, blower_3 = 0, middle_part_2 = 0, blower_4 = 0, middle_part_3 = 0, growth = 0, growth_2 = 0;
+	uint32_t box_dx_product = 0;
+
+	blowing_player = player_number >> 8;
+	state_number = io_read8(scene_state);
+	state = state_number;
+	at_limit = state < 0u;
+	if (state == 0u)
+	{
+		blower_2 = OBJECT(balloon)->bonus_1.blower;
+		blower = blower_2;
+		animation_flags_2 = OBJECT(blower)->animation_flags;
+		animation_flags = animation_flags_2 | 0x40u;
+		OBJECT(blower)->animation_flags = animation_flags;
+		player_number = ((uint32_t)animation_flags << 8) | state;
+	}
+	else
+	{
+		animation_flags_3 = OBJECT(balloon)->animation_flags;
+		OBJECT(balloon)->animation_flags = animation_flags_3 & 0xBFu;
+		OBJECT(balloon)->bonus_1.growth = 0;
+		if ((mem_read8(BONUS_PLAYER(record)->presses) & 0x30u) == 0u)
+		{
+			growing = OBJECT(balloon)->bonus_1.growing;
+			if (growing == 0u)
+			{
+				blower_3 = OBJECT(balloon)->bonus_1.blower;
+				blower = blower_3;
+				animation_flags_4 = OBJECT(blower)->animation_flags;
+				if ((animation_flags_4 & 1u) != 0u)
+					OBJECT(balloon)->timer = 1u;
+				timer = OBJECT(balloon)->timer;
+				if (timer != 0u)
+				{
+					animation_flags_5 = OBJECT(blower)->animation_flags;
+					OBJECT(blower)->animation_flags = animation_flags_5 | 0x40u;
+					middle_part_2 = OBJECT(balloon)->bonus_1.middle_part;
+					middle_part_object = middle_part_2;
+					OBJECT(middle_part_object)->animation = 0x81u;
+				}
+				OBJECT(balloon)->bonus_1.growth = -0x1800;
+			}
+			else
+			{
+				growing_2 = OBJECT(balloon)->bonus_1.growing;
+				OBJECT(balloon)->bonus_1.growing = growing_2 - 1u;
+			}
+		}
+		else
+		{
+			OBJECT(balloon)->timer = 0u;
+			blower_4 = OBJECT(balloon)->bonus_1.blower;
+			blower = blower_4;
+			animation = 2u;
+			in_game = OBJECT(balloon)->bonus_1.in_game;
+			if ((int8_t)in_game < 0)
+				animation = 0x2Au;
+			OBJECT(blower)->animation = animation;
+			animation_flags_6 = OBJECT(blower)->animation_flags;
+			OBJECT(blower)->animation_flags = animation_flags_6 & 0xBFu;
+			middle_part_3 = OBJECT(balloon)->bonus_1.middle_part;
+			middle_part = middle_part_3;
+			animation = 2u;
+			animation_2 = OBJECT(middle_part)->animation;
+			if (2u != animation_2)
+				OBJECT(middle_part)->animation = animation | 0x80u;
+			OBJECT(balloon)->bonus_1.growth = 0x1800;
+			OBJECT(balloon)->bonus_1.growing = 0x10u;
+		}
+		balloon_growing = 0u;
+		growth = OBJECT(balloon)->bonus_1.growth;
+		if ((int16_t)growth >= 0)
+		{
+			if ((OBJECT(balloon)->flags & 0x20u) != 0u)
+			{
+				at_limit = bonus_1_stretch_height(balloon);
+				if (at_limit)
+					bonus_1_stretch_width(balloon);
+			}
+			else if ((random_number & 3u) != 0u)
+			{
+				at_limit = bonus_1_stretch_height(balloon);
+				if (at_limit)
+					bonus_1_stretch_width(balloon);
+			}
+			else
+			{
+				at_limit = bonus_1_stretch_width(balloon);
+				if (at_limit)
+					bonus_1_stretch_height(balloon);
+			}
+		}
+		else
+		{
+			growth_2 = OBJECT(balloon)->bonus_1.growth;
+			OBJECT(balloon)->bonus_1.growth = 0u - growth_2;
+			balloon_growing++;
+			if ((random_number & 3u) != 0u)
+			{
+				at_limit = bonus_1_stretch_height(balloon);
+				if (at_limit)
+					bonus_1_stretch_width(balloon);
+			}
+			else
+			{
+				at_limit = bonus_1_stretch_width(balloon);
+				if (at_limit)
+					bonus_1_stretch_height(balloon);
+			}
+		}
+		zoom_width = (uint8_t)(OBJECT(balloon)->bonus_1.width_zoom >> 8u);
+		OBJECT(balloon)->zoom_x = zoom_width;
+		zoom_height = (uint8_t)(OBJECT(balloon)->bonus_1.height_zoom >> 8u);
+		OBJECT(balloon)->zoom_y = zoom_height;
+		size_width = (uint8_t)(OBJECT(balloon)->bonus_1.width_zoom >> 8u);
+		negated_width_high = 0u;
+		negated_width = 0u - size_width;
+		size_height = (uint8_t)(OBJECT(balloon)->bonus_1.height_zoom >> 8u);
+		b = 0u - size_height;
+		OBJECT(balloon)->bonus_1.size = b + (((uint32_t)negated_width_high << 8) | negated_width);
+		saved_balloon = balloon;
+		zoom_x = OBJECT(balloon)->zoom_x;
+		scaled_box_size = konami_divx(0x4000u, zoom_x) * 0x20u;
+		balloon = saved_balloon;
+		OBJECT(balloon)->box_width = scaled_box_size >> 8;
+		OBJECT(balloon)->box_depth = 0x40u;
+		saved_balloon = balloon;
+		zoom_x_2 = OBJECT(balloon)->zoom_x;
+		box_dx_product = konami_divx(0x4000u, zoom_x_2) * 0u;
+		at_limit = box_dx_product >> 15;
+		scaled_box_size = box_dx_product;
+		b = (uint8_t)scaled_box_size;
+		balloon = saved_balloon;
+		OBJECT(balloon)->box_dx = scaled_box_size >> 8;
+		OBJECT(balloon)->box_dy = 0x20;
+		OBJECT(balloon)->box_height = 1u;
+		in_game_2 = OBJECT(balloon)->bonus_1.in_game;
+		a = in_game_2;
+		if ((int8_t)in_game_2 >= 0)
+		{
+			OBJECT(balloon)->animation = 0x86u;
+			checked_width = (uint8_t)(OBJECT(balloon)->bonus_1.width_zoom >> 8u);
+			a = checked_width;
+			at_limit = a < 0xB0u;
+			if (a == 0xB0u)
+			{
+				checked_height = (uint8_t)(OBJECT(balloon)->bonus_1.height_zoom >> 8u);
+				a = checked_height;
+				at_limit = a < 0xB0u;
+				if (a == 0xB0u)
+				{
+					OBJECT(balloon)->animation = 0x85u;
+					OBJECT(balloon)->zoom_x = 0x40u;
+					a = 0x40u;
+					OBJECT(balloon)->zoom_y = 0x40u;
+				}
+			}
+		}
+		player_number = ((uint32_t)a << 8) | b;
+	}
+	*p_balloon = balloon;
+	*p_player_number = player_number;
+	*p_at_limit = at_limit;
+}
+
 /* Bonus 1: grows or shrinks the balloon's width by its speed, between 4000 and B000 (carry: at a limit). */
 uint32_t bonus_1_stretch_width(uint16_t object)
 {
@@ -3130,7 +4328,7 @@ void bonus_1_flight_4p(uint16_t *p_object, uint16_t *p_d)
 		bonus_1_rise_4p(object, &d, &carry);
 		break;
 	case 12:
-		bonus_1_pop(object, &d, &carry);
+		bonus_1_pop_4p(object, &d, &carry);
 		break;
 	case 14:
 		bonus_1_fall(object, &d, &carry);
@@ -3215,7 +4413,7 @@ void bonus_1_flight_4p(uint16_t *p_object, uint16_t *p_d)
 		break;
 	case -2:
 		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
 		break;
 	}
 	*p_object = object;
@@ -3254,7 +4452,7 @@ void bonus_1_flight_2p(uint16_t *p_object, uint16_t *p_d)
 		bonus_1_rise_2p(object, &d, &carry);
 		break;
 	case 12:
-		bonus_1_pop(object, &d, &carry);
+		bonus_1_pop_4p(object, &d, &carry);
 		break;
 	case 14:
 		bonus_1_fall(object, &d, &carry);
@@ -3339,7 +4537,131 @@ void bonus_1_flight_2p(uint16_t *p_object, uint16_t *p_d)
 		break;
 	case -2:
 		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
+		break;
+	}
+	*p_object = object;
+	*p_d = d;
+}
+
+/* Bonus 1: runs a player's balloon by its flight (field 43): flying off, or popped. */
+void bonus_1_flight_2pj(uint16_t *p_object, uint16_t *p_d)
+{
+	uint16_t object = (uint16_t)*p_object;
+	uint16_t d = (uint16_t)*p_d;
+	uint32_t carry = 0;
+	uint8_t flight_offset = 0;
+	uint8_t flight = 0;
+
+	flight = OBJECT(object)->bonus_1.flight;
+	flight_offset = (uint32_t)flight << 1;
+	switch ((int8_t)flight_offset)
+	{
+	case 0:
+		bonus_1_fly_2pj(&object, &d, &carry);
+		break;
+	case 2:
+		bonus_1_popped_2pj(&object, &d, &carry);
+		break;
+	case 4:
+		d = bonus_1_take_off_2p(object);
+		break;
+	case 6:
+		d = bonus_1_lift_off_2p(object);
+		break;
+	case 8:
+		bonus_1_speed_up_2p(object, &d, &carry);
+		break;
+	case 10:
+		bonus_1_rise_2p(object, &d, &carry);
+		break;
+	case 12:
+		bonus_1_pop_2pj(object, &d, &carry);
+		break;
+	case 14:
+		bonus_1_fall(object, &d, &carry);
+		break;
+	case 16:
+		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
+		bonus_1_lie(object);
+		break;
+	case 18:
+		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
+		bonus_1_fall_done();
+		break;
+	case 20:
+		bonus_pan_start_2p();
+		break;
+	case 22:
+		bonus_pan_up(&object, &d, &carry);
+		break;
+	case 24:
+	case 28:
+		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
+		bonus_hide_hints();
+		break;
+	case 26:
+		bonus_show_hints_1_2p(object, &d, &carry);
+		break;
+	case 30:
+		bonus_show_hints_2_2p(object, &d, &carry);
+		break;
+	case 32:
+		d = bonus_title_wait();
+		break;
+	case 34:
+		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
+		bonus_title_show_2pj(&object, &d, &carry);
+		break;
+	case 36:
+		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
+		bonus_title_done();
+		break;
+	case -30:
+		bonus_1_intro_pan(&object, &d, &carry);
+		break;
+	case -28:
+		bonus_1_intro_set_up_2pj(&object, &d, &carry);
+		break;
+	case -26:
+		bonus_1_intro_show_how(&object, &d, &carry);
+		break;
+	case -24:
+		bonus_1_contest_start_2pj(&object, &d, &carry);
+		break;
+	case -22:
+		bonus_1_contest_play_2pj(&object, &d, &carry);
+		break;
+	case -20:
+		bonus_1_finish_2pj(&object, &d, &carry);
+		break;
+	case -18:
+		bonus_1_contest_set_up_2p(&object, &d, &carry);
+		break;
+	case -16:
+		bonus_1_contest_ready_2pj(&object, &d, &carry);
+		break;
+	case -14:
+		bonus_1_start_music(&d, &carry);
+		break;
+	case -12:
+		bonus_1_blow_until_done_2pj(&object, &d, &carry);
+		break;
+	case -10:
+		bonus_1_finish_music(&d, &carry);
+		break;
+	case -8:
+		bonus_1_results_2p(&object, &d, &carry);
+		break;
+	case -6:
+		bonus_1_top_up_balloons_2pj(&object, &d, &carry);
+		break;
+	case -4:
+		bonus_1_fly_away(&object, &d, &carry);
+		break;
+	case -2:
+		d = (d & 0xFFu) | ((uint32_t)flight_offset << 8);
+		bonus_1_end_2pj(d);
 		break;
 	}
 	*p_object = object;
@@ -3376,7 +4698,7 @@ void bonus_1_fly_4p(uint16_t *p_object, uint16_t *p_d, uint32_t *p_carry)
 			bonus_1_rise_4p(object, &d, &carry);
 			break;
 		case 8:
-			bonus_1_pop(object, &d, &carry);
+			bonus_1_pop_4p(object, &d, &carry);
 			break;
 		case 10:
 			bonus_1_fall(object, &d, &carry);
@@ -3461,7 +4783,7 @@ void bonus_1_fly_4p(uint16_t *p_object, uint16_t *p_d, uint32_t *p_carry)
 			break;
 		case -6:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-			bonus_1_end(&d, &carry);
+			bonus_1_end_4p(&d, &carry);
 			break;
 		case -4:
 			continue;
@@ -3506,7 +4828,7 @@ void bonus_1_fly_2p(uint16_t *p_object, uint16_t *p_d, uint32_t *p_carry)
 			bonus_1_rise_2p(object, &d, &carry);
 			break;
 		case 8:
-			bonus_1_pop(object, &d, &carry);
+			bonus_1_pop_4p(object, &d, &carry);
 			break;
 		case 10:
 			bonus_1_fall(object, &d, &carry);
@@ -3591,12 +4913,146 @@ void bonus_1_fly_2p(uint16_t *p_object, uint16_t *p_d, uint32_t *p_carry)
 			break;
 		case -6:
 			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-			bonus_1_end(&d, &carry);
+			bonus_1_end_4p(&d, &carry);
 			break;
 		case -4:
 			continue;
 		case -2:
 			bonus_1_popped_2p(&object, &d, &carry);
+			break;
+		}
+		break;
+	}
+	*p_object = object;
+	*p_d = d;
+	*p_carry = carry;
+}
+
+/* Bonus 1: runs a flying balloon by its step (field 44). */
+void bonus_1_fly_2pj(uint16_t *p_object, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint16_t object = (uint16_t)*p_object;
+	uint16_t d = (uint16_t)*p_d;
+	uint32_t carry = *p_carry;
+	uint8_t step_offset = 0;
+	uint8_t flight_step = 0;
+
+	for (;;)
+	{
+		flight_step = OBJECT(object)->bonus_1.flight_step;
+		step_offset = flight_step;
+		carry = (int8_t)step_offset < 0;
+		step_offset = (uint32_t)step_offset << 1;
+		switch ((int8_t)step_offset)
+		{
+		case 0:
+			d = bonus_1_take_off_2p(object);
+			break;
+		case 2:
+			d = bonus_1_lift_off_2p(object);
+			break;
+		case 4:
+			bonus_1_speed_up_2p(object, &d, &carry);
+			break;
+		case 6:
+			bonus_1_rise_2p(object, &d, &carry);
+			break;
+		case 8:
+			bonus_1_pop_2pj(object, &d, &carry);
+			break;
+		case 10:
+			bonus_1_fall(object, &d, &carry);
+			break;
+		case 12:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_lie(object);
+			break;
+		case 14:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_fall_done();
+			break;
+		case 16:
+			carry = bonus_pan_start_2p();
+			break;
+		case 18:
+			bonus_pan_up(&object, &d, &carry);
+			break;
+		case 20:
+		case 24:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			carry = bonus_hide_hints();
+			break;
+		case 22:
+			bonus_show_hints_1_2p(object, &d, &carry);
+			break;
+		case 26:
+			bonus_show_hints_2_2p(object, &d, &carry);
+			break;
+		case 28:
+			d = bonus_title_wait();
+			break;
+		case 30:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_title_show_2pj(&object, &d, &carry);
+			break;
+		case 32:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_title_done();
+			break;
+		case -124:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			sub_078F4E();
+			break;
+		case -34:
+			bonus_1_intro_pan(&object, &d, &carry);
+			break;
+		case -32:
+			bonus_1_intro_set_up_2pj(&object, &d, &carry);
+			break;
+		case -30:
+			bonus_1_intro_show_how(&object, &d, &carry);
+			break;
+		case -28:
+			bonus_1_contest_start_2pj(&object, &d, &carry);
+			break;
+		case -26:
+			bonus_1_contest_play_2pj(&object, &d, &carry);
+			break;
+		case -24:
+			bonus_1_finish_2pj(&object, &d, &carry);
+			break;
+		case -22:
+			bonus_1_contest_set_up_2p(&object, &d, &carry);
+			break;
+		case -20:
+			bonus_1_contest_ready_2pj(&object, &d, &carry);
+			break;
+		case -18:
+			bonus_1_start_music(&d, &carry);
+			break;
+		case -16:
+			bonus_1_blow_until_done_2pj(&object, &d, &carry);
+			break;
+		case -14:
+			bonus_1_finish_music(&d, &carry);
+			break;
+		case -12:
+			bonus_1_results_2p(&object, &d, &carry);
+			break;
+		case -10:
+			bonus_1_top_up_balloons_2pj(&object, &d, &carry);
+			break;
+		case -8:
+			bonus_1_fly_away(&object, &d, &carry);
+			break;
+		case -6:
+			d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+			bonus_1_end_2pj(d);
+			break;
+		case -4:
+			continue;
+		case -2:
+			bonus_1_popped_2pj(&object, &d, &carry);
 			break;
 		}
 		break;
@@ -3866,7 +5322,7 @@ void bonus_1_popped_4p(uint16_t *p_balloon_object, uint16_t *p_d, uint32_t *p_ca
 	switch ((int8_t)step_offset)
 	{
 	case 0:
-		bonus_1_pop(balloon_object, &d_2, &carry);
+		bonus_1_pop_4p(balloon_object, &d_2, &carry);
 		break;
 	case 2:
 		bonus_1_fall(balloon_object, &d_2, &carry);
@@ -3945,7 +5401,7 @@ void bonus_1_popped_4p(uint16_t *p_balloon_object, uint16_t *p_d, uint32_t *p_ca
 		bonus_1_fly_away(&balloon_object, &d_2, &carry);
 		break;
 	case -14:
-		bonus_1_end(&d_2, &carry);
+		bonus_1_end_4p(&d_2, &carry);
 		break;
 	case -12:
 		bonus_1_fly_4p(&balloon_object, &d_2, &carry);
@@ -3998,7 +5454,7 @@ void bonus_1_popped_2p(uint16_t *p_balloon_object, uint16_t *p_d, uint32_t *p_ca
 	switch ((int8_t)step_offset)
 	{
 	case 0:
-		bonus_1_pop(balloon_object, &d_2, &carry);
+		bonus_1_pop_4p(balloon_object, &d_2, &carry);
 		break;
 	case 2:
 		bonus_1_fall(balloon_object, &d_2, &carry);
@@ -4077,7 +5533,7 @@ void bonus_1_popped_2p(uint16_t *p_balloon_object, uint16_t *p_d, uint32_t *p_ca
 		bonus_1_fly_away(&balloon_object, &d_2, &carry);
 		break;
 	case -14:
-		bonus_1_end(&d_2, &carry);
+		bonus_1_end_4p(&d_2, &carry);
 		break;
 	case -12:
 		bonus_1_fly_2p(&balloon_object, &d_2, &carry);
@@ -4112,8 +5568,140 @@ void bonus_1_popped_2p(uint16_t *p_balloon_object, uint16_t *p_d, uint32_t *p_ca
 	*p_carry = carry;
 }
 
+/* Bonus 1: runs a popped balloon by its step (field 44); never seen in the scenarios. */
+void bonus_1_popped_2pj(uint16_t *p_balloon_object, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint16_t balloon_object = (uint16_t)*p_balloon_object;
+	uint8_t d = (uint8_t)*p_d;
+	uint32_t carry = *p_carry;
+	uint8_t animation_done = 0, step_offset = 0;
+	uint16_t d_2 = 0;
+	uint8_t flight_step = 0, popped_flags = 0, animation_ended = 0;
+
+	flight_step = OBJECT(balloon_object)->bonus_1.flight_step;
+	step_offset = flight_step;
+	carry = (int8_t)step_offset < 0;
+	step_offset = (uint32_t)step_offset << 1;
+	d_2 = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+	switch ((int8_t)step_offset)
+	{
+	case 0:
+		bonus_1_pop_2pj(balloon_object, &d_2, &carry);
+		break;
+	case 2:
+		bonus_1_fall(balloon_object, &d_2, &carry);
+		break;
+	case 4:
+		bonus_1_lie(balloon_object);
+		break;
+	case 6:
+		bonus_1_fall_done();
+		break;
+	case 8:
+		carry = bonus_pan_start_2p();
+		break;
+	case 10:
+		bonus_pan_up(&balloon_object, &d_2, &carry);
+		break;
+	case 12:
+	case 16:
+		carry = bonus_hide_hints();
+		break;
+	case 14:
+		bonus_show_hints_1_2p(balloon_object, &d_2, &carry);
+		break;
+	case 18:
+		bonus_show_hints_2_2p(balloon_object, &d_2, &carry);
+		break;
+	case 20:
+		d_2 = bonus_title_wait();
+		break;
+	case 22:
+		bonus_title_show_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case 24:
+		bonus_title_done();
+		break;
+	case -42:
+		bonus_1_intro_pan(&balloon_object, &d_2, &carry);
+		break;
+	case -40:
+		bonus_1_intro_set_up_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -38:
+		bonus_1_intro_show_how(&balloon_object, &d_2, &carry);
+		break;
+	case -36:
+		bonus_1_contest_start_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -34:
+		bonus_1_contest_play_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -32:
+		bonus_1_finish_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -30:
+		bonus_1_contest_set_up_2p(&balloon_object, &d_2, &carry);
+		break;
+	case -28:
+		bonus_1_contest_ready_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -26:
+		bonus_1_start_music(&d_2, &carry);
+		break;
+	case -24:
+		bonus_1_blow_until_done_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -22:
+		bonus_1_finish_music(&d_2, &carry);
+		break;
+	case -20:
+		bonus_1_results_2p(&balloon_object, &d_2, &carry);
+		break;
+	case -18:
+		bonus_1_top_up_balloons_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -16:
+		bonus_1_fly_away(&balloon_object, &d_2, &carry);
+		break;
+	case -14:
+		bonus_1_end_2pj(d_2);
+		break;
+	case -12:
+		bonus_1_fly_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -10:
+		bonus_1_popped_2pj(&balloon_object, &d_2, &carry);
+		break;
+	case -8:
+		d_2 = bonus_1_take_off_2p(balloon_object);
+		break;
+	case -6:
+		d_2 = bonus_1_lift_off_2p(balloon_object);
+		break;
+	case -4:
+		bonus_1_speed_up_2p(balloon_object, &d_2, &carry);
+		break;
+	case -2:
+		bonus_1_rise_2p(balloon_object, &d_2, &carry);
+		break;
+	}
+	popped_flags = OBJECT(balloon_object)->animation_flags;
+	animation_ended = popped_flags & 1u;
+	animation_done = animation_ended;
+	if (animation_ended != 0u)
+	{
+		carry = 0u;
+		OBJECT(balloon_object)->flags = 0u;
+	}
+	d_2 = (d_2 & 0xFFu) | ((uint32_t)animation_done << 8);
+	*p_balloon_object = balloon_object;
+	*p_d = d_2;
+	*p_carry = carry;
+}
+
 /* Bonus 1: the balloon pops (sound 6C00) and the player falls. */
-void bonus_1_pop(uint16_t object, uint16_t *p_d, uint32_t *p_carry)
+void bonus_1_pop_4p(uint16_t object, uint16_t *p_d, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint16_t command = 0, d = 0, flyer = 0;
@@ -4121,7 +5709,35 @@ void bonus_1_pop(uint16_t object, uint16_t *p_d, uint32_t *p_carry)
 	uint16_t flyer_2 = 0;
 
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->kind = 0x90u;
+	OBJECT(object)->animation = 0x93u;
+	carry = 0u;
+	OBJECT(object)->z_speed = 0;
+	flyer_2 = OBJECT(object)->bonus_1.flyer;
+	flyer = flyer_2;
+	OBJECT(flyer)->kind = 0x80u;
+	attributes = OBJECT(flyer)->attributes;
+	OBJECT(flyer)->attributes = attributes | 0x40u;
+	OBJECT(flyer)->animation = 0x8Du;
+	flight_step = OBJECT(object)->bonus_1.flight_step;
+	OBJECT(object)->bonus_1.flight_step = flight_step + 1u;
+	d = 0x8D00u;
+	*p_d = d;
+	*p_carry = carry;
+}
+
+/* Bonus 1: the balloon pops (sound 6C00) and the player falls. */
+void bonus_1_pop_2pj(uint16_t object, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint32_t zero = 0, negative = 0, overflow = 0;
+	uint16_t command = 0, d = 0, flyer = 0;
+	uint8_t attributes = 0, flight_step = 0;
+	uint16_t flyer_2 = 0;
+
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->kind = 0x90u;
 	OBJECT(object)->animation = 0x93u;
 	carry = 0u;
@@ -4307,8 +5923,44 @@ uint32_t bonus_timer_tick(void)
 
 /* Does nothing: the bonuses' timer is not drawn (the drawing after it, unused_bonus_draw_timer_digits,
    nothing calls). */
-void bonus_draw_timer(void)
+void bonus_draw_timer_4p(void)
 {
+}
+
+/* Does nothing: the bonuses' timer is not drawn (the drawing after it, unused_bonus_draw_timer_digits,
+   nothing calls). */
+uint32_t bonus_draw_timer_2pj(void)
+{
+	uint32_t carry = 0;
+	uint8_t a = 0, b = 0;
+	uint16_t d = 0, x = 0;
+	uint8_t stack = 0;
+	uint8_t t1 = 0;
+
+	b = bonus_seconds;
+	a = 2u;
+	x = 0x2161u;
+	stack = b;
+	t1 = (((b >> 1) >> 1) >> 1) >> 1;
+	b = t1;
+	if (t1 == 0u)
+		b = 0u;
+	else
+		b += 0x30u;
+	d = ((uint32_t)a << 8) | b;
+	unused_vector_to_print_big_character_2pj(x, d);
+	x += 2u;
+	d = ((uint32_t)a << 8) | (uint8_t)((stack & 0xFu) + 0x30u);
+	unused_vector_to_print_big_character_2pj(x, d);
+	b = bonus_frames;
+	stack = b;
+	x += 3u;
+	d = ((uint32_t)a << 8) | (uint8_t)(((((b >> 1) >> 1) >> 1) >> 1) + 0x30u);
+	unused_vector_to_print_big_character_2pj(x, d);
+	x += 2u;
+	d = ((uint32_t)a << 8) | (uint8_t)((stack & 0xFu) + 0x30u);
+	carry = unused_vector_to_print_big_character_2pj(x, d);
+	return carry;
 }
 
 /* Unused: would draw the bonus timer's 4 digits as sprites (kind 0E, animations B0-B9). */
@@ -4702,6 +6354,41 @@ uint16_t bonus_1_set_absent_rates_2p(void)
 	return player_object;
 }
 
+/* Bonus 1: gives each absent player a press rate (frames between presses) for its balloon to blow by
+   itself. */
+uint16_t bonus_1_set_absent_rates_2pj(void)
+{
+	uint16_t player_object = 0;
+	uint8_t player_counter = 0, record_index = 0;
+	uint8_t player_in_game = 0, press_rate = 0;
+	uint16_t object = 0;
+
+	absent_player_seen = 0u;
+	player_counter = 0u;
+	record_index = random_number & 3u;
+	do
+	{
+		object = BONUS_PLAYER(bonus_1_player_records[record_index & 0x7Fu])->object;
+		player_object = object;
+		player_in_game = OBJECT(player_object)->bonus_1.in_game;
+		if ((int8_t)player_in_game < 0)
+		{
+			if (absent_player_seen == 0u)
+			{
+				absent_player_seen++;
+				OBJECT(player_object)->bonus_1.press_rate = 0u;
+			}
+			else
+				OBJECT(player_object)->bonus_1.press_rate = player_counter + record_index;
+		}
+		press_rate = OBJECT(player_object)->bonus_1.press_rate;
+		OBJECT(player_object)->bonus_1.press_rate = press_rate + 4u;
+		record_index = (record_index + 1u) & 3u;
+		player_counter = player_counter + 1u;
+	} while (player_counter != 4u);
+	return player_object;
+}
+
 /* Bonus 1: the absent players press by themselves, one press each so many frames. */
 void bonus_1_absent_presses_4p(void)
 {
@@ -4813,7 +6500,7 @@ void bonus_1_press_sound_4p(uint16_t *p_player_records_place, uint16_t *p_d, uin
 			presses = 0x29u;
 			player_number = 0u;
 			command = 0x2900u;
-			carry = vector_queue_sound(command);
+			carry = vector_queue_sound_4p(command);
 		}
 	}
 	d = ((uint32_t)presses << 8) | player_number;
@@ -4865,7 +6552,60 @@ void bonus_1_press_sound_2p(uint16_t *p_player_records_place, uint16_t *p_d, uin
 			presses = 0x29u;
 			player_number = 0u;
 			command = 0x2900u;
-			carry = vector_queue_sound(command);
+			carry = vector_queue_sound_4p(command);
+		}
+	}
+	d = ((uint32_t)presses << 8) | player_number;
+	*p_player_records_place = player_records_place;
+	*p_d = d;
+	*p_carry = carry;
+}
+
+/* Bonus 1: plays the press sound (2900) when a player in the game presses, at most once each 32 frames. */
+void bonus_1_press_sound_2pj(uint16_t *p_player_records_place, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint32_t zero = 0, negative = 0, overflow = 0;
+	uint8_t player_number = 0, presses = 0;
+	uint16_t command = 0, d = 0, player_records_place = 0, record = 0;
+	uint8_t player_counter = 0;
+	uint8_t frames_since_sound = 0, counted_frames = 0, slot_in_game = 0, pressed_bits = 0, waited_frames = 0, old_waited_frames = 0;
+
+	frames_since_sound = io_read8(dream_wave_size);
+	if ((int8_t)frames_since_sound >= 0)
+	{
+		counted_frames = io_read8(dream_wave_size);
+		io_write8(dream_wave_size, counted_frames + 1u);
+	}
+	presses = 0u;
+	player_counter = 0u;
+	player_records_place = bonus_1_player_records_ADDRESS;
+	do
+	{
+		record = mem_read16(player_records_place);
+		slot_in_game = mem_read8(player_records_place + 0x3Eu);
+		if ((int8_t)slot_in_game >= 0)
+			presses |= mem_read8(mem_read16(record));
+		player_records_place += 2u;
+		player_counter = player_counter + 1u;
+		player_number = player_counter;
+		carry = player_number < 4u;
+	} while (player_number != 4u);
+	pressed_bits = presses & 0x3Fu;
+	presses = pressed_bits;
+	if (pressed_bits != 0u)
+	{
+		waited_frames = io_read8(dream_wave_size);
+		presses = waited_frames;
+		carry = presses < 0x20u;
+		if (presses > 0x20u)
+		{
+			old_waited_frames = io_read8(dream_wave_size);
+			io_write8(dream_wave_size, 0u);
+			presses = 0x29u;
+			player_number = 0u;
+			command = 0x2900u;
+			vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 		}
 	}
 	d = ((uint32_t)presses << 8) | player_number;
@@ -5034,7 +6774,7 @@ void bonus_pan_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_pan_done)
 		break;
 	case -22:
 		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-		bonus_1_end(&d, &pan_done);
+		bonus_1_end_4p(&d, &pan_done);
 		break;
 	case -20:
 		bonus_1_fly_4p(&step_table, &d, &pan_done);
@@ -5055,7 +6795,7 @@ void bonus_pan_4p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_pan_done)
 		bonus_1_rise_4p(step_table, &d, &pan_done);
 		break;
 	case -8:
-		bonus_1_pop(step_table, &d, &pan_done);
+		bonus_1_pop_4p(step_table, &d, &pan_done);
 		break;
 	case -6:
 		bonus_1_fall(step_table, &d, &pan_done);
@@ -5160,7 +6900,7 @@ void bonus_pan_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_pan_done)
 		break;
 	case -22:
 		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-		bonus_1_end(&d, &pan_done);
+		bonus_1_end_4p(&d, &pan_done);
 		break;
 	case -20:
 		bonus_1_fly_2p(&step_table, &d, &pan_done);
@@ -5181,7 +6921,133 @@ void bonus_pan_2p(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_pan_done)
 		bonus_1_rise_2p(step_table, &d, &pan_done);
 		break;
 	case -8:
-		bonus_1_pop(step_table, &d, &pan_done);
+		bonus_1_pop_4p(step_table, &d, &pan_done);
+		break;
+	case -6:
+		bonus_1_fall(step_table, &d, &pan_done);
+		break;
+	case -4:
+		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+		bonus_1_lie(step_table);
+		break;
+	case -2:
+		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+		bonus_1_fall_done();
+		break;
+	}
+	*p_step_table = step_table;
+	*p_d = d;
+	*p_pan_done = pan_done;
+}
+
+/* The bonuses' introduction: runs the camera's pan by its step; carry when it is over. */
+void bonus_pan_2pj(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_pan_done)
+{
+	uint16_t d = (uint16_t)*p_d;
+	uint32_t pan_done = *p_pan_done;
+	uint8_t step_offset = 0;
+	uint16_t step_table = 0;
+
+	step_table = bonus_pan_steps_ADDRESS;
+	step_offset = step_subphase;
+	pan_done = (int8_t)step_offset < 0;
+	step_offset = (uint32_t)step_offset << 1;
+	switch ((int8_t)step_offset)
+	{
+	case 0:
+		pan_done = bonus_pan_start_2p();
+		break;
+	case 2:
+		bonus_pan_up(&step_table, &d, &pan_done);
+		break;
+	case 4:
+	case 8:
+		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+		pan_done = bonus_hide_hints();
+		break;
+	case 6:
+		bonus_show_hints_1_2p(step_table, &d, &pan_done);
+		break;
+	case 10:
+		bonus_show_hints_2_2p(step_table, &d, &pan_done);
+		break;
+	case 12:
+		d = bonus_title_wait();
+		break;
+	case 14:
+		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+		bonus_title_show_2pj(&step_table, &d, &pan_done);
+		break;
+	case 16:
+		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+		bonus_title_done();
+		break;
+	case -50:
+		bonus_1_intro_pan(&step_table, &d, &pan_done);
+		break;
+	case -48:
+		bonus_1_intro_set_up_2pj(&step_table, &d, &pan_done);
+		break;
+	case -46:
+		bonus_1_intro_show_how(&step_table, &d, &pan_done);
+		break;
+	case -44:
+		bonus_1_contest_start_2pj(&step_table, &d, &pan_done);
+		break;
+	case -42:
+		bonus_1_contest_play_2pj(&step_table, &d, &pan_done);
+		break;
+	case -40:
+		bonus_1_finish_2pj(&step_table, &d, &pan_done);
+		break;
+	case -38:
+		bonus_1_contest_set_up_2p(&step_table, &d, &pan_done);
+		break;
+	case -36:
+		bonus_1_contest_ready_2pj(&step_table, &d, &pan_done);
+		break;
+	case -34:
+		bonus_1_start_music(&d, &pan_done);
+		break;
+	case -32:
+		bonus_1_blow_until_done_2pj(&step_table, &d, &pan_done);
+		break;
+	case -30:
+		bonus_1_finish_music(&d, &pan_done);
+		break;
+	case -28:
+		bonus_1_results_2p(&step_table, &d, &pan_done);
+		break;
+	case -26:
+		bonus_1_top_up_balloons_2pj(&step_table, &d, &pan_done);
+		break;
+	case -24:
+		bonus_1_fly_away(&step_table, &d, &pan_done);
+		break;
+	case -22:
+		d = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+		bonus_1_end_2pj(d);
+		break;
+	case -20:
+		bonus_1_fly_2pj(&step_table, &d, &pan_done);
+		break;
+	case -18:
+		bonus_1_popped_2pj(&step_table, &d, &pan_done);
+		break;
+	case -16:
+		d = bonus_1_take_off_2p(step_table);
+		break;
+	case -14:
+		d = bonus_1_lift_off_2p(step_table);
+		break;
+	case -12:
+		bonus_1_speed_up_2p(step_table, &d, &pan_done);
+		break;
+	case -10:
+		bonus_1_rise_2p(step_table, &d, &pan_done);
+		break;
+	case -8:
+		bonus_1_pop_2pj(step_table, &d, &pan_done);
 		break;
 	case -6:
 		bonus_1_fall(step_table, &d, &pan_done);
@@ -5345,7 +7211,7 @@ void bonus_blink_hints_4p(void)
 		return;
 	case -26:
 		d = ((uint32_t)a << 8) | step_offset;
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
 		return;
 	case -24:
 		d = step_offset;
@@ -5368,7 +7234,7 @@ void bonus_blink_hints_4p(void)
 		bonus_1_rise_4p(step_table, &ignored16_2, &carry);
 		return;
 	case -12:
-		bonus_1_pop(step_table, &ignored16_2, &carry);
+		bonus_1_pop_4p(step_table, &ignored16_2, &carry);
 		return;
 	case -10:
 		bonus_1_fall(step_table, &ignored16_2, &carry);
@@ -5470,7 +7336,7 @@ void bonus_blink_hints_2p(void)
 		return;
 	case -26:
 		d = ((uint32_t)a << 8) | step_offset;
-		bonus_1_end(&d, &carry);
+		bonus_1_end_4p(&d, &carry);
 		return;
 	case -24:
 		d = step_offset;
@@ -5493,7 +7359,132 @@ void bonus_blink_hints_2p(void)
 		bonus_1_rise_2p(step_table, &ignored16_2, &carry);
 		return;
 	case -12:
-		bonus_1_pop(step_table, &ignored16_2, &carry);
+		bonus_1_pop_4p(step_table, &ignored16_2, &carry);
+		return;
+	case -10:
+		bonus_1_fall(step_table, &ignored16_2, &carry);
+		return;
+	case -8:
+		bonus_1_lie(step_table);
+		return;
+	case -6:
+		bonus_1_fall_done();
+		return;
+	case -4:
+		bonus_pan_start_2p();
+		return;
+	case -2:
+		bonus_pan_up(&ignored16, &ignored16_2, &carry);
+		return;
+	}
+}
+
+/* The bonuses' introduction: shows the press hints in turn, one pair after the other with a gap between. */
+void bonus_blink_hints_2pj(void)
+{
+	uint32_t carry = 0;
+	uint8_t a = 0, step_offset = 0;
+	uint16_t d = 0, ignored16 = 0, ignored16_2 = 0, step_table = 0;
+	uint16_t blink_step = 0;
+
+	blink_step = ((uint8_t)frame_count & 0x60u) >> 5;
+	a = (uint8_t)(blink_step >> 8);
+	step_table = bonus_hint_blink_steps_ADDRESS;
+	step_offset = (uint32_t)blink_step << 1;
+	switch ((int8_t)step_offset)
+	{
+	case 0:
+	case 4:
+		bonus_hide_hints();
+		return;
+	case 2:
+		bonus_show_hints_1_2p(step_table, &ignored16_2, &carry);
+		return;
+	case 6:
+		bonus_show_hints_2_2p(step_table, &ignored16_2, &carry);
+		return;
+	case 8:
+		bonus_title_wait();
+		return;
+	case 10:
+		d = (uint32_t)a << 8;
+		bonus_title_show_2pj(&step_table, &d, &carry);
+		return;
+	case 12:
+		bonus_title_done();
+		return;
+	case -54:
+		d = step_offset;
+		bonus_1_intro_pan(&ignored16, &d, &carry);
+		return;
+	case -52:
+		bonus_1_intro_set_up_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case -50:
+		bonus_1_intro_show_how(&ignored16, &ignored16_2, &carry);
+		return;
+	case -48:
+		d = step_offset;
+		bonus_1_contest_start_2pj(&ignored16, &d, &carry);
+		return;
+	case -46:
+		bonus_1_contest_play_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case -44:
+		d = step_offset;
+		bonus_1_finish_2pj(&ignored16, &d, &carry);
+		return;
+	case -42:
+		bonus_1_contest_set_up_2p(&ignored16, &ignored16_2, &carry);
+		return;
+	case -40:
+		bonus_1_contest_ready_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case -38:
+		bonus_1_start_music(&ignored16_2, &carry);
+		return;
+	case -36:
+		bonus_1_blow_until_done_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case -34:
+		bonus_1_finish_music(&ignored16_2, &carry);
+		return;
+	case -32:
+		bonus_1_results_2p(&ignored16, &ignored16_2, &carry);
+		return;
+	case -30:
+		bonus_1_top_up_balloons_2pj(&ignored16, &ignored16_2, &carry);
+		return;
+	case -28:
+		d = step_offset;
+		bonus_1_fly_away(&ignored16, &d, &carry);
+		return;
+	case -26:
+		d = ((uint32_t)a << 8) | step_offset;
+		bonus_1_end_2pj(d);
+		return;
+	case -24:
+		d = step_offset;
+		bonus_1_fly_2pj(&step_table, &d, &carry);
+		return;
+	case -22:
+		d = step_offset;
+		bonus_1_popped_2pj(&step_table, &d, &carry);
+		return;
+	case -20:
+		bonus_1_take_off_2p(step_table);
+		return;
+	case -18:
+		bonus_1_lift_off_2p(step_table);
+		return;
+	case -16:
+		bonus_1_speed_up_2p(step_table, &ignored16_2, &carry);
+		return;
+	case -14:
+		bonus_1_rise_2p(step_table, &ignored16_2, &carry);
+		return;
+	case -12:
+		bonus_1_pop_2pj(step_table, &ignored16_2, &carry);
 		return;
 	case -10:
 		bonus_1_fall(step_table, &ignored16_2, &carry);
@@ -5684,7 +7675,7 @@ uint16_t bonus_title_4p(uint16_t bonus_number)
 		return d;
 	case -34:
 		bonus_number |= step_offset;
-		bonus_1_end(&bonus_number, &carry);
+		bonus_1_end_4p(&bonus_number, &carry);
 		return bonus_number;
 	case -32:
 		d = step_offset;
@@ -5705,7 +7696,7 @@ uint16_t bonus_title_4p(uint16_t bonus_number)
 		bonus_1_rise_4p(step_table, &d, &carry);
 		return d;
 	case -20:
-		bonus_1_pop(step_table, &d, &carry);
+		bonus_1_pop_4p(step_table, &d, &carry);
 		return d;
 	case -18:
 		bonus_1_fall(step_table, &d, &carry);
@@ -5811,7 +7802,7 @@ uint16_t bonus_title_2p(uint16_t bonus_number)
 		return d;
 	case -34:
 		bonus_number |= step_offset;
-		bonus_1_end(&bonus_number, &carry);
+		bonus_1_end_4p(&bonus_number, &carry);
 		return bonus_number;
 	case -32:
 		d = step_offset;
@@ -5832,7 +7823,135 @@ uint16_t bonus_title_2p(uint16_t bonus_number)
 		bonus_1_rise_2p(step_table, &d, &carry);
 		return d;
 	case -20:
-		bonus_1_pop(step_table, &d, &carry);
+		bonus_1_pop_4p(step_table, &d, &carry);
+		return d;
+	case -18:
+		bonus_1_fall(step_table, &d, &carry);
+		return d;
+	case -16:
+		bonus_number |= step_offset;
+		bonus_1_lie(step_table);
+		return bonus_number;
+	case -14:
+		bonus_number |= step_offset;
+		bonus_1_fall_done();
+		return bonus_number;
+	case -12:
+		d_2 = step_offset;
+		bonus_pan_start_2p();
+		return d_2;
+	case -10:
+		bonus_pan_up(&ignored16, &d, &carry);
+		return d;
+	case -8:
+	case -4:
+		bonus_number |= step_offset;
+		bonus_hide_hints();
+		return bonus_number;
+	case -6:
+		bonus_show_hints_1_2p(step_table, &d, &carry);
+		return d;
+	case -2:
+		bonus_show_hints_2_2p(step_table, &d, &carry);
+		return d;
+	}
+	unreachable();
+}
+
+/* The bonuses' introduction: shows the bonus' title by its step: a wait, then the title and its sound. */
+uint16_t bonus_title_2pj(uint16_t bonus_number)
+{
+	uint32_t carry = 0;
+	uint8_t d_2 = 0, step_offset = 0;
+	uint16_t d = 0, ignored16 = 0, step_table = 0;
+	uint8_t title_step = 0;
+
+	step_table = bonus_title_steps_ADDRESS;
+	title_step = io_read8(bonus_title_step);
+	step_offset = (uint32_t)title_step << 1;
+	switch ((int8_t)step_offset)
+	{
+	case 0:
+		return bonus_title_wait();
+	case 2:
+		bonus_number |= step_offset;
+		bonus_title_show_2pj(&step_table, &bonus_number, &carry);
+		return bonus_number;
+	case 4:
+		bonus_number |= step_offset;
+		bonus_title_done();
+		return bonus_number;
+	case -62:
+		d = step_offset;
+		bonus_1_intro_pan(&ignored16, &d, &carry);
+		return d;
+	case -60:
+		bonus_1_intro_set_up_2pj(&ignored16, &d, &carry);
+		return d;
+	case -58:
+		bonus_1_intro_show_how(&ignored16, &d, &carry);
+		return d;
+	case -56:
+		d = step_offset;
+		bonus_1_contest_start_2pj(&ignored16, &d, &carry);
+		return d;
+	case -54:
+		bonus_1_contest_play_2pj(&ignored16, &d, &carry);
+		return d;
+	case -52:
+		d = step_offset;
+		bonus_1_finish_2pj(&ignored16, &d, &carry);
+		return d;
+	case -50:
+		bonus_1_contest_set_up_2p(&ignored16, &d, &carry);
+		return d;
+	case -48:
+		bonus_1_contest_ready_2pj(&ignored16, &d, &carry);
+		return d;
+	case -46:
+		bonus_1_start_music(&d, &carry);
+		return d;
+	case -44:
+		bonus_1_blow_until_done_2pj(&ignored16, &d, &carry);
+		return d;
+	case -42:
+		bonus_1_finish_music(&d, &carry);
+		return d;
+	case -40:
+		d = step_offset;
+		bonus_1_results_2p(&ignored16, &d, &carry);
+		return d;
+	case -38:
+		bonus_1_top_up_balloons_2pj(&ignored16, &d, &carry);
+		return d;
+	case -36:
+		d = step_offset;
+		bonus_1_fly_away(&ignored16, &d, &carry);
+		return d;
+	case -34:
+		bonus_number |= step_offset;
+		bonus_1_end_2pj(bonus_number);
+		return bonus_number;
+	case -32:
+		d = step_offset;
+		bonus_1_fly_2pj(&step_table, &d, &carry);
+		return d;
+	case -30:
+		d = step_offset;
+		bonus_1_popped_2pj(&step_table, &d, &carry);
+		return d;
+	case -28:
+		return bonus_1_take_off_2p(step_table);
+	case -26:
+		return bonus_1_lift_off_2p(step_table);
+	case -24:
+		bonus_1_speed_up_2p(step_table, &d, &carry);
+		return d;
+	case -22:
+		bonus_1_rise_2p(step_table, &d, &carry);
+		return d;
+	case -20:
+		bonus_1_pop_2pj(step_table, &d, &carry);
 		return d;
 	case -18:
 		bonus_1_fall(step_table, &d, &carry);
@@ -5907,7 +8026,7 @@ void bonus_title_show_4p(uint16_t *p_x, uint16_t *p_d, uint32_t *p_carry)
 		intro_sound = bonus_intro_sounds[(int8_t)((uint8_t)((uint32_t)bonus_index << 1)) / 2];
 		d = intro_sound;
 		a = (uint8_t)(intro_sound >> 8);
-		carry = vector_queue_sound(d);
+		carry = vector_queue_sound_4p(d);
 		title_step = io_read8(bonus_title_step);
 		io_write8(bonus_title_step, title_step + 1u);
 	}
@@ -5943,7 +8062,44 @@ void bonus_title_show_2p(uint16_t *p_x, uint16_t *p_d, uint32_t *p_carry)
 		intro_sound = bonus_intro_sounds[(int8_t)((uint8_t)((uint32_t)bonus_index << 1)) / 2];
 		d = intro_sound;
 		a = (uint8_t)(intro_sound >> 8);
-		carry = vector_queue_sound(d);
+		carry = vector_queue_sound_4p(d);
+		title_step = io_read8(bonus_title_step);
+		io_write8(bonus_title_step, title_step + 1u);
+	}
+	d_2 = (d & 0xFFu) | ((uint32_t)a << 8);
+	*p_x = x;
+	*p_d = d_2;
+	*p_carry = carry;
+}
+
+/* The bonuses' introduction: puts the given bonus' title and plays its voice. */
+void bonus_title_show_2pj(uint16_t *p_x, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t d = (uint16_t)*p_d;
+	uint32_t carry = *p_carry;
+	uint32_t zero = 0, negative = 0, overflow = 0;
+	uint8_t a = 0;
+	uint16_t d_2 = 0, object = 0, record_number = 0;
+	uint8_t bonus_index = 0;
+	uint8_t title_step = 0;
+	uint16_t title_frames_left = 0, intro_sound = 0;
+
+	a = (uint8_t)(d >> 8);
+	title_frames_left = io_read16(bonus_title_frames);
+	carry = title_frames_left == 0u;
+	io_write16(bonus_title_frames, title_frames_left - 1u);
+	if (title_frames_left == 1u)
+	{
+		bonus_index = a;
+		record_number = (uint32_t)(uint8_t)(a + 0x1Au) << 8;
+		bonus_put_placement(x, &object, &record_number, &carry);
+		OBJECT(object)->flags = 0x80u;
+		x = bonus_intro_sounds_ADDRESS;
+		intro_sound = bonus_intro_sounds[(int8_t)((uint8_t)((uint32_t)bonus_index << 1)) / 2];
+		d = intro_sound;
+		a = (uint8_t)(intro_sound >> 8);
+		vector_queue_sound_2pj(d, &zero, &negative, &overflow, &carry);
 		title_step = io_read8(bonus_title_step);
 		io_write8(bonus_title_step, title_step + 1u);
 	}
@@ -5959,7 +8115,7 @@ void bonus_title_done(void)
 }
 
 /* The bonuses' end: each player in first place gets 20 health, up to the full 40. */
-void bonus_reward_winners(uint16_t *p_d, uint32_t *p_carry)
+void bonus_reward_winners_4p(uint16_t *p_d, uint32_t *p_carry)
 {
 	uint16_t d = (uint16_t)*p_d;
 	uint32_t carry = *p_carry;
@@ -6005,6 +8161,11 @@ void bonus_reward_winners(uint16_t *p_d, uint32_t *p_carry)
 	*p_carry = carry;
 }
 
+/* The bonuses' end: each player in first place gets 20 health, up to the full 40. */
+void bonus_reward_winners_2pj(void)
+{
+}
+
 /* Gives bonus 1's object at Y character A's kind and animation (04: its word in the table at 7C00, bit 7
    set) and sets bit 7 of its flags (00) */
 void bonus_1_set_player_animation(uint16_t y, uint16_t d)
@@ -6038,4 +8199,67 @@ uint16_t bonus_1_place_player(uint16_t d)
 	t4 = mem_read16(t2 + 2u);
 	io_write16(y + 0x16u, t4);
 	return y;
+}
+
+void sub_020071(uint16_t *p_balloon, uint16_t *p_placed_part, uint16_t *p_d, uint32_t *p_carry)
+{
+	uint16_t balloon = (uint16_t)*p_balloon;
+	uint16_t d = (uint16_t)*p_d;
+	uint32_t carry = *p_carry;
+	uint8_t d_2 = 0, players_done = 0;
+	uint16_t d_3 = 0, placed_part = 0;
+	uint8_t state_number = 0, in_game = 0;
+	uint16_t per_kind_37 = 0, hit_from_behind = 0, per_kind = 0, flyer = 0, middle_part = 0, blower = 0;
+
+	for (;;)
+	{
+		OBJECT(balloon)->z = d;
+		per_kind_37 = (((uint32_t)OBJECT(balloon)->per_kind_37 << 8u) | (OBJECT(balloon)->target >> 8u));
+		placed_part = per_kind_37;
+		OBJECT(placed_part)->x = 0xAEu;
+		OBJECT(placed_part)->y = 0xE8u;
+		OBJECT(placed_part)->z = 0u;
+		hit_from_behind = (((uint32_t)OBJECT(balloon)->hit_from_behind << 8u) | OBJECT(balloon)->per_kind_34);
+		mem_write8(hit_from_behind, 0u);
+		per_kind = (((uint32_t)OBJECT(balloon)->per_kind_35 << 8u) | OBJECT(balloon)->target_direction);
+		placed_part = per_kind;
+		OBJECT(placed_part)->x = 0xAEu;
+		OBJECT(placed_part)->y = 0xE8u;
+		d_2 = 0u;
+		OBJECT(placed_part)->z = 0u;
+		for (;;)
+		{
+			balloon += 0xC0u;
+			unk_48F1++;
+			players_done = unk_48F1;
+			carry = players_done < 4u;
+			if (players_done == 4u)
+			{
+				state_number = io_read8(scene_state);
+				io_write8(scene_state, state_number + 1u);
+				d_3 = (uint32_t)players_done << 8;
+				*p_balloon = balloon;
+				*p_placed_part = placed_part;
+				*p_d = d_3;
+				*p_carry = carry;
+				return;
+			}
+			in_game = OBJECT(balloon)->bonus_1.in_game;
+			if ((int8_t)in_game >= 0 && unk_48F2 == 0u)
+				break;
+			OBJECT(balloon)->flags = 0u;
+			flyer = OBJECT(balloon)->bonus_1.flyer;
+			mem_write8(flyer, 0u);
+			middle_part = OBJECT(balloon)->bonus_1.middle_part;
+			mem_write8(middle_part, 0u);
+			blower = OBJECT(balloon)->bonus_1.blower;
+			mem_write8(blower, 0u);
+		}
+		OBJECT(balloon)->attributes = 0x30u;
+		io_write8(scene_shared_value, unk_48F1);
+		unk_48F2++;
+		OBJECT(balloon)->x = 0x9Cu;
+		OBJECT(balloon)->y = 0xE8u;
+		d = 0x28u;
+	}
 }

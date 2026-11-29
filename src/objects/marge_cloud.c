@@ -133,7 +133,7 @@ void marge_cloud_wait_for_player(uint16_t object)
 }
 
 /* Moves about, then with a sound starts its appearance */
-void marge_cloud_wander(uint16_t object)
+void marge_cloud_wander_4p(uint16_t object)
 {
 	uint32_t negative = 0;
 	uint8_t floor_value = 0, new_phase = 0;
@@ -160,7 +160,43 @@ void marge_cloud_wander(uint16_t object)
 		return;
 	OBJECT(object)->flags = 0x80u;
 	command = 0xE00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->marge_cloud.actions = 0u;
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	new_phase = 3u;
+	marge_cloud_set_state(object, new_phase);
+}
+
+/* Moves about, then with a sound starts its appearance */
+void marge_cloud_wander_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t floor_value = 0, new_phase = 0;
+	uint16_t command = 0, floor_cell = 0;
+	uint8_t wait = 0;
+	uint16_t camera_position = 0, screen_x = 0, world_x = 0, wander_x = 0;
+
+	camera_position = camera_x;
+	screen_x = OBJECT(object)->x;
+	world_x = camera_position + screen_x;
+	wander_x = OBJECT(object)->marge_cloud.wander_x;
+	if ((int16_t)wander_x < (int16_t)world_x)
+		OBJECT(object)->x_speed = 0;
+	vector_floor_ahead(object, &floor_cell, &negative);
+	floor_value = (uint8_t)(floor_cell >> 8);
+	if ((uint8_t)(floor_value + 1u) == 0u)
+	{
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->y_speed = 0;
+	}
+	wait = OBJECT(object)->marge_cloud.wait;
+	OBJECT(object)->marge_cloud.wait = wait - 1u;
+	if (wait != 1u)
+		return;
+	OBJECT(object)->flags = 0x80u;
+	command = 0xE00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->marge_cloud.actions = 0u;
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
@@ -186,7 +222,7 @@ void marge_cloud_appear(uint16_t object)
 }
 
 /* Waits for its turn (by its x and the frame count), then acts with a sound */
-void marge_cloud_idle(uint16_t object)
+void marge_cloud_idle_4p(uint16_t object)
 {
 	uint8_t new_phase = 0;
 	uint16_t command = 0;
@@ -197,7 +233,7 @@ void marge_cloud_idle(uint16_t object)
 	x_low = (uint8_t)OBJECT(object)->x;
 	if (((x_low - 0x40u) & 0x78u) != frame_phase)
 	{
-		marge_cloud_check_hit(object);
+		marge_cloud_check_hit_4p(object);
 		return;
 	}
 	attributes = OBJECT(object)->attributes;
@@ -205,10 +241,37 @@ void marge_cloud_idle(uint16_t object)
 	new_phase = 0xAu;
 	marge_cloud_set_state(object, new_phase);
 	command = 0x2A01u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	actions = OBJECT(object)->marge_cloud.actions;
 	OBJECT(object)->marge_cloud.actions = actions + 1u;
-	marge_cloud_check_hit(object);
+	marge_cloud_check_hit_4p(object);
+}
+
+/* Waits for its turn (by its x and the frame count), then acts with a sound */
+void marge_cloud_idle_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t new_phase = 0;
+	uint16_t command = 0;
+	uint8_t frame_phase = 0;
+	uint8_t x_low = 0, attributes = 0, actions = 0;
+
+	frame_phase = ((((uint32_t)(uint8_t)frame_count << 1) << 1) << 1) & 0x78u;
+	x_low = (uint8_t)OBJECT(object)->x;
+	if (((x_low - 0x40u) & 0x78u) != frame_phase)
+	{
+		marge_cloud_check_hit_2pj(object);
+		return;
+	}
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = attributes & 0xBFu;
+	new_phase = 0xAu;
+	marge_cloud_set_state(object, new_phase);
+	command = 0x2A01u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	actions = OBJECT(object)->marge_cloud.actions;
+	OBJECT(object)->marge_cloud.actions = actions + 1u;
+	marge_cloud_check_hit_2pj(object);
 }
 
 /* Its action's animation, then it looks for a player */
@@ -292,7 +355,7 @@ void marge_cloud_start_idle(uint16_t object)
 }
 
 /* Winds up its attack at the nearest player */
-void marge_cloud_windup(uint16_t object)
+void marge_cloud_windup_4p(uint16_t object)
 {
 	uint8_t new_phase = 0;
 	uint16_t box = 0, command = 0;
@@ -302,11 +365,11 @@ void marge_cloud_windup(uint16_t object)
 	OBJECT(object)->marge_cloud.wait = wait - 1u;
 	if (wait != 1u)
 	{
-		marge_cloud_check_hit(object);
+		marge_cloud_check_hit_4p(object);
 		return;
 	}
 	command = 0x1C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	stage_boss_shield(object);
 	new_phase = 8u;
 	marge_cloud_set_state(object, new_phase);
@@ -315,7 +378,35 @@ void marge_cloud_windup(uint16_t object)
 	stage_boss_face_nearest_player(object);
 	actions = OBJECT(object)->marge_cloud.actions;
 	OBJECT(object)->marge_cloud.actions = actions + 1u;
-	marge_cloud_check_hit(object);
+	marge_cloud_check_hit_4p(object);
+}
+
+/* Winds up its attack at the nearest player */
+void marge_cloud_windup_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t new_phase = 0;
+	uint16_t box = 0, command = 0;
+	uint8_t wait = 0, actions = 0;
+
+	wait = OBJECT(object)->marge_cloud.wait;
+	OBJECT(object)->marge_cloud.wait = wait - 1u;
+	if (wait != 1u)
+	{
+		marge_cloud_check_hit_2pj(object);
+		return;
+	}
+	command = 0x1C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	stage_boss_shield(object);
+	new_phase = 8u;
+	marge_cloud_set_state(object, new_phase);
+	box = marge_cloud_windup_box_ADDRESS;
+	stage_boss_set_hit_box(object, box);
+	stage_boss_face_nearest_player(object);
+	actions = OBJECT(object)->marge_cloud.actions;
+	OBJECT(object)->marge_cloud.actions = actions + 1u;
+	marge_cloud_check_hit_2pj(object);
 }
 
 /* Its attack's damage on the attack frames */
@@ -342,7 +433,7 @@ void marge_cloud_attack(uint16_t object)
 }
 
 /* Idles when a player is down; leaves after 3 actions */
-void marge_cloud_check_leave(uint16_t object)
+void marge_cloud_check_leave_4p(uint16_t object)
 {
 	uint32_t player_down = 0;
 	uint8_t new_phase = 0;
@@ -358,19 +449,47 @@ void marge_cloud_check_leave(uint16_t object)
 	actions = OBJECT(object)->marge_cloud.actions;
 	if (actions <= 3u)
 	{
-		marge_cloud_check_hit(object);
+		marge_cloud_check_hit_4p(object);
 		return;
 	}
 	command = 0x1900u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	new_phase = 0xBu;
 	marge_cloud_set_state(object, new_phase);
 	stage_boss_shield(object);
-	marge_cloud_check_hit(object);
+	marge_cloud_check_hit_4p(object);
+}
+
+/* Idles when a player is down; leaves after 3 actions */
+void marge_cloud_check_leave_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, player_down = 0;
+	uint8_t new_phase = 0;
+	uint16_t command = 0;
+	uint8_t actions = 0;
+
+	player_down = stage_boss_any_player_down();
+	if (player_down)
+	{
+		marge_cloud_start_idle(object);
+		return;
+	}
+	actions = OBJECT(object)->marge_cloud.actions;
+	if (actions <= 3u)
+	{
+		marge_cloud_check_hit_2pj(object);
+		return;
+	}
+	command = 0x1900u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &player_down);
+	new_phase = 0xBu;
+	marge_cloud_set_state(object, new_phase);
+	stage_boss_shield(object);
+	marge_cloud_check_hit_2pj(object);
 }
 
 /* Its hits: a flinch, or beaten */
-void marge_cloud_check_hit(uint16_t object)
+void marge_cloud_check_hit_4p(uint16_t object)
 {
 	uint32_t not_hit = 0, beaten = 0;
 	uint8_t new_phase = 0;
@@ -378,7 +497,7 @@ void marge_cloud_check_hit(uint16_t object)
 
 	leftover_y = 0x7FA1u;
 	health_limits = 0x7FA1u;
-	stage_boss_check_hit(object, health_limits, &ignored16, &not_hit, &beaten);
+	stage_boss_check_hit_4p(object, health_limits, &ignored16, &not_hit, &beaten);
 	if (not_hit)
 		return;
 	if (beaten == 0u)
@@ -388,7 +507,31 @@ void marge_cloud_check_hit(uint16_t object)
 		return;
 	}
 	command = 0x1000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	new_phase = 0xDu;
+	marge_cloud_set_state(object, new_phase);
+}
+
+/* Its hits: a flinch, or beaten */
+void marge_cloud_check_hit_2pj(uint16_t object)
+{
+	uint32_t not_hit = 0, beaten = 0, overflow = 0, carry = 0;
+	uint8_t new_phase = 0;
+	uint16_t command = 0, health_limits = 0, ignored16 = 0;
+
+	leftover_y = 0x7FA1u;
+	health_limits = 0x7FA1u;
+	stage_boss_check_hit_2pj(object, health_limits, &ignored16, &not_hit, &beaten);
+	if (not_hit)
+		return;
+	if (beaten == 0u)
+	{
+		new_phase = 0xCu;
+		marge_cloud_set_state(object, new_phase);
+		return;
+	}
+	command = 0x1000u;
+	vector_queue_sound_2pj(command, &not_hit, &beaten, &overflow, &carry);
 	new_phase = 0xDu;
 	marge_cloud_set_state(object, new_phase);
 }
@@ -407,7 +550,7 @@ void marge_cloud_flinch(uint16_t object)
 }
 
 /* Beaten: gone at its animation's end, its score awarded */
-void marge_cloud_vanish(uint16_t object)
+void marge_cloud_vanish_4p(uint16_t object)
 {
 	uint8_t animation_flags = 0;
 
@@ -415,7 +558,21 @@ void marge_cloud_vanish(uint16_t object)
 	if ((animation_flags & 1u) == 0u)
 		return;
 	OBJECT(object)->flags = 0u;
-	stage_boss_award_score(object);
+	stage_boss_award_score_4p(object);
+}
+
+/* Beaten: gone at its animation's end, its score awarded */
+void marge_cloud_vanish_2pj(uint16_t object)
+{
+	uint16_t d = 0;
+	uint8_t animation_flags = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 1u) == 0u)
+		return;
+	OBJECT(object)->flags = 0u;
+	d = 0x300u;
+	stage_boss_award_score_2pj(object, d);
 }
 
 /* Leaves toward a random player, unhurtable */

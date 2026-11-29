@@ -25,7 +25,7 @@ void robot_scrap_check_hit(uint16_t object)
 }
 
 /* The scrap's burst (steps FE, FF), by field 28. */
-uint16_t robot_scrap_burst(uint16_t object)
+uint16_t robot_scrap_burst_4p(uint16_t object)
 {
 	uint16_t action_handlers = 0;
 	uint8_t action = 0;
@@ -33,6 +33,54 @@ uint16_t robot_scrap_burst(uint16_t object)
 	for (;;)
 	{
 		action_handlers = 0x7AFCu;
+		action = OBJECT(object)->action;
+		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
+		{
+		case 0:
+			robot_scrap_burst_start(object);
+			return action_handlers;
+		case 2:
+			break;
+		case -20:
+		case -18:
+			continue;
+		case -16:
+			return robot_scrap_setup(object);
+		case -14:
+		case -12:
+			robot_scrap_lie();
+			return action_handlers;
+		case -10:
+			robot_scrap_pick_up(object);
+			return action_handlers;
+		case -8:
+			robot_scrap_throw(object);
+			return action_handlers;
+		case -6:
+			robot_scrap_fly(object);
+			return action_handlers;
+		case -4:
+			robot_scrap_drop(object);
+			return action_handlers;
+		case -2:
+			robot_scrap_drop_land(object);
+			return action_handlers;
+		}
+		break;
+	}
+	robot_scrap_remove(object);
+	return action_handlers;
+}
+
+/* The scrap's burst (steps FE, FF), by field 28. */
+uint16_t robot_scrap_burst_2pj(uint16_t object)
+{
+	uint16_t action_handlers = 0;
+	uint8_t action = 0;
+
+	for (;;)
+	{
+		action_handlers = 0x7A58u;
 		action = OBJECT(object)->action;
 		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 		{

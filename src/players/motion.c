@@ -463,7 +463,7 @@ uint16_t player_steer_4p(uint16_t player, uint16_t joystick)
 	uint8_t attributes = 0;
 	uint16_t velocity_record = 0, x_speed = 0;
 
-	velocity_record = player_walk_velocities_ADDRESS + (uint8_t)((((joystick >> 8) & 0xFu) << 1) << 1);
+	velocity_record = player_walk_velocities_ADDRESS_4p + (uint8_t)((((joystick >> 8) & 0xFu) << 1) << 1);
 	velocity = velocity_record + 2u;
 	x_speed = VELOCITY(velocity_record)->x_speed;
 	x_speed_low = (uint8_t)x_speed;

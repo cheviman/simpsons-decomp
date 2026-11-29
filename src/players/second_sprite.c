@@ -62,7 +62,7 @@ uint16_t players_update_second_sprites(void)
 }
 
 /* Runs the second sprite of the player in U by its state */
-void player_second_sprite_run(uint16_t object)
+void player_second_sprite_run_4p(uint16_t object)
 {
 	uint8_t flags = 0, parameter = 0;
 
@@ -101,18 +101,77 @@ void player_second_sprite_run(uint16_t object)
 		player_second_sprite_fly(object);
 		return;
 	case 16:
-		player_second_sprite_throw_fast(object);
+		player_second_sprite_throw_fast_4p(object);
 		return;
 	case 18:
 		player_second_sprite_fall(object);
 		return;
 	case 20:
-		player_second_sprite_throw_slow(object);
+		player_second_sprite_throw_slow_4p(object);
 		return;
 	case 24:
 		player_second_sprite_overhead(object);
 		return;
 	case 26:
+		player_second_sprite_off(object);
+		return;
+	}
+}
+
+/* Runs the second sprite of the player in U by its state */
+void player_second_sprite_run_2pj(uint16_t object)
+{
+	uint8_t flags = 0, parameter = 0;
+
+	flags = OBJECT(object + 0x60u)->flags;
+	if (flags == 0u)
+	{
+		player_update_class(object);
+		return;
+	}
+	parameter = OBJECT(object + 0x60u)->parameter;
+	switch ((int8_t)(uint8_t)((uint32_t)parameter << 1))
+	{
+	case 0:
+	case 26:
+		player_update_class(object);
+		return;
+	case 2:
+		player_second_sprite_balloon(object);
+		return;
+	case 4:
+		player_second_sprite_start_balloon(object);
+		return;
+	case 6:
+		player_second_sprite_blink(object);
+		return;
+	case 8:
+		player_second_sprite_prompt(object);
+		return;
+	case 10:
+		player_second_sprite_start_prompt(object);
+		return;
+	case 12:
+		player_second_sprite_wait_animation(object);
+		return;
+	case 14:
+		player_second_sprite_fly(object);
+		return;
+	case 16:
+	case 22:
+	case 24:
+		player_second_sprite_throw_fast_2pj(object);
+		return;
+	case 18:
+		player_second_sprite_fall(object);
+		return;
+	case 20:
+		player_second_sprite_throw_slow_2pj(object);
+		return;
+	case 28:
+		player_second_sprite_overhead(object);
+		return;
+	case 30:
 		player_second_sprite_off(object);
 		return;
 	}
@@ -162,7 +221,7 @@ void player_second_sprite_overhead(uint16_t object)
 }
 
 /* Throws the second sprite fast (x speed 0A00) */
-void player_second_sprite_throw_fast(uint16_t object)
+void player_second_sprite_throw_fast_4p(uint16_t object)
 {
 	uint16_t damage = 0, x_speed = 0;
 
@@ -172,14 +231,36 @@ void player_second_sprite_throw_fast(uint16_t object)
 	player_second_sprite_throw(x_speed, object, damage);
 }
 
+/* Throws the second sprite fast (x speed 0A00) */
+void player_second_sprite_throw_fast_2pj(uint16_t object)
+{
+	uint16_t damage = 0, x_speed = 0;
+
+	OBJECT(object + 0x60u)->flags = 0xC0u;
+	damage = 0xC11u;
+	x_speed = 0xA00u;
+	player_second_sprite_throw(x_speed, object, damage);
+}
+
 /* Throws the second sprite slowly (x speed 0300) */
-void player_second_sprite_throw_slow(uint16_t object)
+void player_second_sprite_throw_slow_4p(uint16_t object)
 {
 	uint16_t damage = 0, x_speed = 0;
 
 	OBJECT(object + 0x60u)->flags = 0xC8u;
 	damage = 0x811u;
 	x_speed = 0x300u;
+	player_second_sprite_throw(x_speed, object, damage);
+}
+
+/* Throws the second sprite slowly (x speed 0300) */
+void player_second_sprite_throw_slow_2pj(uint16_t object)
+{
+	uint16_t damage = 0, x_speed = 0;
+
+	OBJECT(object + 0x60u)->flags = 0xC8u;
+	damage = 0x811u;
+	x_speed = 0x600u;
 	player_second_sprite_throw(x_speed, object, damage);
 }
 

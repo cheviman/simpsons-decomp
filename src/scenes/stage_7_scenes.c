@@ -41,7 +41,7 @@ uint16_t stage_7_scene_set_up(void)
 }
 
 /* Stage 7's scene: waits for the scroll to reach them, then a sound (7A00). */
-void stage_7_scene_wait_scroll(void)
+void stage_7_scene_wait_scroll_4p(void)
 {
 	uint16_t command = 0;
 	uint8_t old_scene_state = 0;
@@ -49,7 +49,22 @@ void stage_7_scene_wait_scroll(void)
 	if ((int16_t)camera_x < 0x9B0)
 		return;
 	command = 0x7A00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	old_scene_state = io_read8(scene_state);
+	io_write8(scene_state, old_scene_state + 1u);
+}
+
+/* Stage 7's scene: waits for the scroll to reach them, then a sound (7A00). */
+void stage_7_scene_wait_scroll_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t old_scene_state = 0;
+
+	if ((int16_t)camera_x < 0x9B0)
+		return;
+	command = 0x7A00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
 }
@@ -167,7 +182,7 @@ void stage_7_scene_wait_train(void)
 }
 
 /* Stage 7's scene, second track: puts a chain of six linked pairs of objects and plays a sound (8300). */
-void stage_7_scene_put_chain(uint16_t *p_last_link, uint16_t *p_new_object)
+void stage_7_scene_put_chain_4p(uint16_t *p_last_link, uint16_t *p_new_object)
 {
 	uint16_t command = 0, last_link = 0, link = 0, link_before = 0, new_object = 0, record_number = 0, upper_link = 0;
 	uint16_t saved_link = 0;
@@ -201,7 +216,50 @@ void stage_7_scene_put_chain(uint16_t *p_last_link, uint16_t *p_new_object)
 	first_link = io_read16(chain_lead_link);
 	OBJECT(last_link)->stage_7_link.next_link = first_link;
 	command = 0x8300u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	old_scene_substate = io_read8(scene_substate);
+	io_write8(scene_substate, old_scene_substate + 1u);
+	*p_last_link = last_link;
+	*p_new_object = new_object;
+}
+
+/* Stage 7's scene, second track: puts a chain of six linked pairs of objects and plays a sound (8300). */
+void stage_7_scene_put_chain_2pj(uint16_t *p_last_link, uint16_t *p_new_object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, last_link = 0, link = 0, link_before = 0, new_object = 0, record_number = 0, upper_link = 0;
+	uint16_t saved_link = 0;
+	uint8_t links_left = 0, old_scene_substate = 0;
+	uint16_t first_link = 0;
+
+	io_write16(scene_shared_value, 0x808u);
+	new_object = stage_7_scene_new_object();
+	io_write16(chain_lead_link, new_object);
+	io_write16(chain_end_link, new_object);
+	chain_last_link = new_object;
+	chain_links_left = 6u;
+	do
+	{
+		record_number = 0x2800u;
+		link = stage_7_scene_put_link(new_object, record_number);
+		saved_link = link;
+		link_before = chain_last_link;
+		OBJECT(link_before)->stage_7_link.next_link = link;
+		chain_last_link = link;
+		new_object = stage_7_scene_new_object();
+		record_number = 0x2900u;
+		link = stage_7_scene_put_link(new_object, record_number);
+		upper_link = saved_link;
+		OBJECT(upper_link)->stage_7_link.pair = link;
+		new_object = stage_7_scene_new_object();
+		last_link = saved_link;
+		links_left = chain_links_left;
+		chain_links_left = links_left - 1u;
+	} while (links_left != 1u);
+	first_link = io_read16(chain_lead_link);
+	OBJECT(last_link)->stage_7_link.next_link = first_link;
+	command = 0x8300u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	old_scene_substate = io_read8(scene_substate);
 	io_write8(scene_substate, old_scene_substate + 1u);
 	*p_last_link = last_link;

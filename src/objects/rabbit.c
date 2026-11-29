@@ -12,12 +12,26 @@
 #include "game.h"
 
 /* Beaten: cries out (sound 6300) and runs off to the left. */
-void rabbit_beaten(uint16_t object)
+void rabbit_beaten_4p(uint16_t object)
 {
 	uint16_t command = 0;
 
 	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->x_speed = -0x200;
+	OBJECT(object)->animation = 0x81u;
+	OBJECT(object)->state = 0xFDu;
+	face_movement(object);
+}
+
+/* Beaten: cries out (sound 6300) and runs off to the left. */
+void rabbit_beaten_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	command = 0x6300u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->x_speed = -0x200;
 	OBJECT(object)->animation = 0x81u;
 	OBJECT(object)->state = 0xFDu;
@@ -110,4 +124,124 @@ uint16_t rabbit_start(uint16_t object)
 /* Does nothing while it stands. */
 void rabbit_stand(void)
 {
+}
+
+uint16_t sub_034000(uint16_t object, uint8_t state)
+{
+	uint8_t b = 0;
+	uint16_t u = 0;
+
+	b = (uint8_t)state;
+	u = 0x7F30u;
+	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
+	{
+	case 0:
+		return sub_0354BD(object);
+	case 2:
+		sub_035520(object);
+		return u;
+	}
+	unreachable();
+}
+
+uint16_t sub_034003(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t b = 0;
+	uint16_t u = 0;
+
+	b = (uint8_t)state;
+	u = chain_link_offset_table_2_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
+	{
+	case 0:
+		u = sub_035547(object);
+		break;
+	case 2:
+		sub_035567(object);
+		break;
+	case -4:
+	case -2:
+		u = sub_035572(object);
+		break;
+	}
+	u = object_take_special_hit_2pj(object, u);
+	remove_off_screen(object, carry);
+	return u;
+}
+
+uint16_t sub_034021(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t b = 0;
+	uint16_t u = 0;
+
+	b = (uint8_t)state;
+	u = chain_link_offset_table_5_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
+	{
+	case 0:
+		u = sub_0355C1(object);
+		break;
+	case 2:
+		sub_0355D4();
+		break;
+	case -8:
+		u = sub_03557B(object);
+		break;
+	case -6:
+		sub_0355AB(object);
+		break;
+	case -4:
+	case -2:
+		u = sub_0355D5(object);
+		break;
+	}
+	u = object_take_special_hit_2pj(object, u);
+	remove_off_screen(object, carry);
+	return u;
+}
+
+uint16_t sub_034024(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t b = 0;
+	uint16_t u = 0;
+
+	b = (uint8_t)state;
+	u = chain_link_offset_table_7_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
+	{
+	case 0:
+		u = sub_035629(object);
+		break;
+	case 2:
+		u = sub_03563D(object, u);
+		break;
+	case 4:
+		sub_035671();
+		break;
+	case 6:
+		sub_03561F(object);
+		break;
+	case 8:
+		sub_035520(object);
+		break;
+	case -10:
+		u = sub_0355DE(object);
+		break;
+	case -8:
+		u = sub_0355EC(object);
+		break;
+	case -6:
+		u = sub_0355FA(object);
+		break;
+	case -4:
+	case -2:
+		u = sub_035616(object);
+		break;
+	}
+	u = object_take_special_hit_2pj(object, u);
+	remove_off_screen(object, carry);
+	return u;
 }

@@ -453,12 +453,21 @@ uint16_t stage_boss_note_beater(uint16_t object)
 }
 
 /* Asks the score routine to award the beater one score step */
-void stage_boss_award_score(uint16_t object)
+void stage_boss_award_score_4p(uint16_t object)
 {
 	uint8_t points = 0;
 
 	points = OBJECT(object)->points;
 	OBJECT(object)->points = points | 0x81u;
+}
+
+/* Asks the score routine to award the beater one score step */
+void stage_boss_award_score_2pj(uint16_t object, uint16_t d)
+{
+	uint8_t points = 0;
+
+	points = OBJECT(object)->points;
+	OBJECT(object)->points = (d >> 8) | points | 0x80u;
 }
 
 /* The first player in play within the ranges in the scratch words, in U, carry set if one is */
@@ -608,7 +617,7 @@ void stage_boss_unshield(uint16_t object)
 
 /* Whether the boss was hit this frame: 0 no, 1 hurt, FF beaten (its health at or below its limit for the
    players) */
-void stage_boss_check_hit(uint16_t object, uint16_t health_limits, uint16_t *p_object_2, uint32_t *p_not_hit, uint32_t *p_beaten)
+void stage_boss_check_hit_4p(uint16_t object, uint16_t health_limits, uint16_t *p_object_2, uint32_t *p_not_hit, uint32_t *p_beaten)
 {
 	uint16_t object_2 = (uint16_t)*p_object_2;
 	uint32_t not_hit = *p_not_hit;
@@ -657,14 +666,84 @@ void stage_boss_check_hit(uint16_t object, uint16_t health_limits, uint16_t *p_o
 				OBJECT(object)->vitality = 0u;
 				object_2 = stage_boss_note_beater(object);
 				command = 0x6600u;
-				vector_queue_sound(command);
+				vector_queue_sound_4p(command);
 				beaten = 1u;
 				not_hit = 0xFFu == 0u;
 			}
 			else
 			{
 				command = 0x6600u;
-				vector_queue_sound(command);
+				vector_queue_sound_4p(command);
+				beaten = 0u;
+				not_hit = 1u == 0u;
+			}
+		}
+	}
+	*p_object_2 = object_2;
+	*p_not_hit = not_hit;
+	*p_beaten = beaten;
+}
+
+/* Whether the boss was hit this frame: 0 no, 1 hurt, FF beaten (its health at or below its limit for the
+   players) */
+void stage_boss_check_hit_2pj(uint16_t object, uint16_t health_limits, uint16_t *p_object_2, uint32_t *p_not_hit, uint32_t *p_beaten)
+{
+	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint32_t not_hit = *p_not_hit;
+	uint32_t beaten = *p_beaten;
+	uint32_t overflow = 0, carry = 0;
+	uint8_t behaviour = 0, health = 0, players = 0;
+	uint16_t command = 0;
+	uint8_t hit = 0, vitality = 0, vitality_2 = 0;
+	uint16_t hit_by = 0;
+
+	if ((OBJECT(object)->flags & 0x20u) == 0u)
+	{
+		beaten = 0u;
+		not_hit = 1u;
+	}
+	else
+	{
+		hit = OBJECT(object)->hit;
+		behaviour = hit;
+		if ((int8_t)behaviour < 0x11)
+		{
+			beaten = 0u;
+			not_hit = 1u;
+		}
+		else
+		{
+			OBJECT(object)->damage = 0u;
+			OBJECT(object)->attack = 0u;
+			hit_by = OBJECT(object)->hit_by;
+			object_2 = hit_by;
+			if ((int16_t)object_2 >= 0x4A40 && (int16_t)object_2 < 0x4D40)
+			{
+				OBJECT(object_2)->behaviour = (OBJECT(object_2)->behaviour & 0xFFu) | ((behaviour & 0xFFu) << 8u);
+				AT16(OBJECT(object_2)->hit_box, -1) = object;
+			}
+			OBJECT(object)->flags = 0x80u;
+			vitality = OBJECT(object)->vitality;
+			health = vitality;
+			players = player_count;
+			if (health <= BEATEN_HEALTH(health_limits + (int8_t)players))
+			{
+				vitality_2 = OBJECT(object)->vitality;
+				health = vitality_2;
+			}
+			if (health <= BEATEN_HEALTH(health_limits + (int8_t)players))
+			{
+				OBJECT(object)->vitality = 0u;
+				object_2 = stage_boss_note_beater(object);
+				command = 0x6600u;
+				vector_queue_sound_2pj(command, &not_hit, &beaten, &overflow, &carry);
+				beaten = 1u;
+				not_hit = 0xFFu == 0u;
+			}
+			else
+			{
+				command = 0x6600u;
+				vector_queue_sound_2pj(command, &not_hit, &beaten, &overflow, &carry);
 				beaten = 0u;
 				not_hit = 1u == 0u;
 			}
@@ -676,7 +755,7 @@ void stage_boss_check_hit(uint16_t object, uint16_t health_limits, uint16_t *p_o
 }
 
 /* Blinks the beaten boss for its wait, then removes it and awards its score (carry set when gone) */
-uint32_t stage_boss_blink_out(uint16_t object)
+uint32_t stage_boss_blink_out_4p(uint16_t object)
 {
 	uint32_t gone = 0;
 	uint8_t blinks_left = 0;
@@ -690,7 +769,33 @@ uint32_t stage_boss_blink_out(uint16_t object)
 		return gone;
 	}
 	OBJECT(object)->flags = 0u;
-	stage_boss_award_score(object);
+	stage_boss_award_score_4p(object);
+	gone = 1u;
+	return gone;
+}
+
+/* Blinks the beaten boss for its wait, then removes it and awards its score (carry set when gone) */
+uint32_t stage_boss_blink_out_2pj(uint16_t object, uint16_t d)
+{
+	uint32_t gone = 0;
+	uint8_t a = 0;
+	uint16_t d_2 = 0;
+	uint8_t stack = 0;
+	uint8_t blinks_left = 0;
+
+	stack = d >> 8;
+	OBJECT(object)->flags = (OBJECT(object)->flags ^ 0x80u) | 4u;
+	a = stack;
+	blinks_left = OBJECT(object)->stage_boss.wait;
+	OBJECT(object)->stage_boss.wait = blinks_left - 1u;
+	if (blinks_left != 1u)
+	{
+		gone = 0u;
+		return gone;
+	}
+	OBJECT(object)->flags = 0u;
+	d_2 = (uint32_t)a << 8;
+	stage_boss_award_score_2pj(object, d_2);
 	gone = 1u;
 	return gone;
 }

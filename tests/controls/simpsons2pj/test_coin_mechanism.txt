@@ -1,0 +1,17 @@
+# The test mode's coin mechanism: two independent coin slots chosen, then two slots for
+# common credits (the factory one), then its exit
+700 press service 10
+900 press down1 6
+1020 press down1 6
+1140 press down1 6
+1260 press down1 6
+1380 press down1 6
+1500 press down1 6
+1620 press attack1 6
+1740 press down1 6    # two independent coin slots
+1860 press attack1 6    # chosen
+1980 press down1 6    # two slots for common credits
+2100 press attack1 6    # chosen
+2220 press down1 6    # the exit
+2340 press attack1 6    # the page left
+2760 end

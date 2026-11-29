@@ -59,7 +59,7 @@ void stage_title_card_4p(uint16_t u)
 		stage_8_title_card_4p(&ignored16, &u);
 		return;
 	case 24:
-		stage_1_title_sound();
+		stage_1_title_sound_4p();
 		return;
 	case 26:
 		stage_1_title_show(&ignored16, &u);
@@ -69,7 +69,7 @@ void stage_title_card_4p(uint16_t u)
 	case 58:
 	case 66:
 	case 72:
-		title_card_count_frames();
+		title_card_count_frames_4p();
 		return;
 	case 30:
 	case 42:
@@ -79,37 +79,37 @@ void stage_title_card_4p(uint16_t u)
 		stage_2_title_show(&ignored16, &u);
 		return;
 	case 34:
-		stage_2_title_picture_sound();
+		stage_2_title_picture_sound_4p();
 		return;
 	case 36:
-		stage_3_title_ready_screen();
+		stage_3_title_ready_screen_4p();
 		return;
 	case 38:
 		stage_3_title_show(&ignored16, &u);
 		return;
 	case 40:
-		stage_3_title_picture_sound();
+		stage_3_title_picture_sound_4p();
 		return;
 	case 44:
 		stage_4_title_show(&ignored16, &u);
 		return;
 	case 46:
-		stage_4_title_picture_sound();
+		stage_4_title_picture_sound_4p();
 		return;
 	case 48:
-		stage_5_title_ready_screen();
+		stage_5_title_ready_screen_4p();
 		return;
 	case 50:
 		stage_5_title_show(&ignored16, &u);
 		return;
 	case 54:
-		stage_6_title_sound();
+		stage_6_title_sound_4p();
 		return;
 	case 56:
 		stage_6_title_show(&ignored16, &u);
 		return;
 	case 60:
-		stage_7_title_sound();
+		stage_7_title_sound_4p();
 		return;
 	case 62:
 		stage_7_title_show_4p(&ignored16, &u);
@@ -118,7 +118,7 @@ void stage_title_card_4p(uint16_t u)
 		stage_7_title_second_picture_4p();
 		return;
 	case 68:
-		stage_8_title_sound();
+		stage_8_title_sound_4p();
 		return;
 	case 70:
 		stage_8_title_show(&ignored16, &u);
@@ -189,7 +189,7 @@ void stage_title_card_2p(uint16_t u)
 		stage_8_title_card_2p(&ignored16, &u);
 		return;
 	case 24:
-		stage_1_title_sound();
+		stage_1_title_sound_4p();
 		return;
 	case 26:
 		stage_1_title_show(&ignored16, &u);
@@ -199,7 +199,7 @@ void stage_title_card_2p(uint16_t u)
 	case 58:
 	case 66:
 	case 72:
-		title_card_count_frames();
+		title_card_count_frames_4p();
 		return;
 	case 30:
 	case 42:
@@ -209,37 +209,37 @@ void stage_title_card_2p(uint16_t u)
 		stage_2_title_show(&ignored16, &u);
 		return;
 	case 34:
-		stage_2_title_picture_sound();
+		stage_2_title_picture_sound_4p();
 		return;
 	case 36:
-		stage_3_title_ready_screen();
+		stage_3_title_ready_screen_4p();
 		return;
 	case 38:
 		stage_3_title_show(&ignored16, &u);
 		return;
 	case 40:
-		stage_3_title_picture_sound();
+		stage_3_title_picture_sound_4p();
 		return;
 	case 44:
 		stage_4_title_show(&ignored16, &u);
 		return;
 	case 46:
-		stage_4_title_picture_sound();
+		stage_4_title_picture_sound_4p();
 		return;
 	case 48:
-		stage_5_title_ready_screen();
+		stage_5_title_ready_screen_4p();
 		return;
 	case 50:
 		stage_5_title_show(&ignored16, &u);
 		return;
 	case 54:
-		stage_6_title_sound();
+		stage_6_title_sound_4p();
 		return;
 	case 56:
 		stage_6_title_show(&ignored16, &u);
 		return;
 	case 60:
-		stage_7_title_sound();
+		stage_7_title_sound_4p();
 		return;
 	case 62:
 		stage_7_title_show_2p(&ignored16, &u);
@@ -248,7 +248,137 @@ void stage_title_card_2p(uint16_t u)
 		stage_7_title_second_picture_2p();
 		return;
 	case 68:
-		stage_8_title_sound();
+		stage_8_title_sound_4p();
+		return;
+	case 70:
+		stage_8_title_show(&ignored16, &u);
+		return;
+	case -10:
+		krusty_balloon_shot_vanish(object);
+		return;
+	case -8:
+		krusty_balloon_shot_fly(object);
+		return;
+	case -6:
+		krusty_balloon_shot_drift(object);
+		return;
+	case -4:
+		krusty_balloon_shot_open(object);
+		return;
+	case -2:
+		krusty_balloon_shot_fall(object);
+		return;
+	}
+}
+
+/* A stage step's first substep: the title card of the scene's stage, or none for the stories' scenes,
+   the cemetery and the attract's demo. */
+void stage_title_card_2pj(uint16_t u)
+{
+	uint16_t ignored16 = 0, object = 0;
+
+	gauges_shown = 0u;
+	if (in_attract != 0u)
+	{
+		start_player_colour_cycles(u);
+		step_timer &= 0xFF00u;
+		step_phase++;
+		return;
+	}
+	object = title_cards_by_scene_ADDRESS_2pj;
+	switch ((int8_t)(uint8_t)((uint32_t)scene << 1))
+	{
+	case 0:
+		stage_1_title_card_2pj(&ignored16, &u);
+		return;
+	case 2:
+		stage_2_title_card_2pj(&ignored16, &u);
+		return;
+	case 4:
+	case 8:
+	case 14:
+	case 20:
+		title_card_none_2p(u);
+		return;
+	case 6:
+		stage_3_title_card_2pj(&ignored16, &u);
+		return;
+	case 10:
+		stage_4_title_card_2pj(&ignored16, &u);
+		return;
+	case 12:
+		stage_5_title_card_2pj(&ignored16, &u);
+		return;
+	case 16:
+		stage_6_title_card_2pj(&ignored16, &u);
+		return;
+	case 18:
+		stage_7_title_card_2pj(&ignored16, &u);
+		return;
+	case 22:
+		stage_8_title_card_2pj(&ignored16, &u);
+		return;
+	case 24:
+		stage_1_title_sound_2pj();
+		return;
+	case 26:
+		stage_1_title_show(&ignored16, &u);
+		return;
+	case 28:
+	case 52:
+	case 58:
+	case 66:
+	case 72:
+		title_card_count_frames_2pj();
+		return;
+	case 30:
+	case 42:
+		sub_026E5B();
+		return;
+	case 32:
+		stage_2_title_show(&ignored16, &u);
+		return;
+	case 34:
+		stage_2_title_picture_sound_2pj();
+		return;
+	case 36:
+		stage_3_title_ready_screen_2pj();
+		return;
+	case 38:
+		stage_3_title_show(&ignored16, &u);
+		return;
+	case 40:
+		stage_3_title_picture_sound_2pj();
+		return;
+	case 44:
+		stage_4_title_show(&ignored16, &u);
+		return;
+	case 46:
+		stage_4_title_picture_sound_2pj();
+		return;
+	case 48:
+		stage_5_title_ready_screen_2pj();
+		return;
+	case 50:
+		stage_5_title_show(&ignored16, &u);
+		return;
+	case 54:
+		stage_6_title_sound_2pj();
+		return;
+	case 56:
+		stage_6_title_show(&ignored16, &u);
+		return;
+	case 60:
+		stage_7_title_sound_2pj();
+		return;
+	case 62:
+		stage_7_title_show_2p(&ignored16, &u);
+		return;
+	case 64:
+		stage_7_title_second_picture_2p();
+		return;
+	case 68:
+		stage_8_title_sound_2pj();
 		return;
 	case 70:
 		stage_8_title_show(&ignored16, &u);
@@ -323,7 +453,7 @@ void stage_1_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case 2:
 			stage_1_title_show(&x, &u);
@@ -333,7 +463,7 @@ void stage_1_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case 34:
 		case 42:
 		case 48:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 6:
 		case 18:
@@ -343,37 +473,37 @@ void stage_1_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case 10:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case 12:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case 14:
 			stage_3_title_show(&x, &u);
 			break;
 		case 16:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case 20:
 			stage_4_title_show(&x, &u);
 			break;
 		case 22:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 24:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 26:
 			stage_5_title_show(&x, &u);
 			break;
 		case 30:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 32:
 			stage_6_title_show(&x, &u);
 			break;
 		case 36:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 38:
 			stage_7_title_show_4p(&x, &u);
@@ -382,7 +512,7 @@ void stage_1_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_4p();
 			break;
 		case 44:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 46:
 			stage_8_title_show(&x, &u);
@@ -466,7 +596,7 @@ void stage_1_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case 2:
 			stage_1_title_show(&x, &u);
@@ -476,7 +606,7 @@ void stage_1_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case 34:
 		case 42:
 		case 48:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 6:
 		case 18:
@@ -486,37 +616,37 @@ void stage_1_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case 10:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case 12:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case 14:
 			stage_3_title_show(&x, &u);
 			break;
 		case 16:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case 20:
 			stage_4_title_show(&x, &u);
 			break;
 		case 22:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 24:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 26:
 			stage_5_title_show(&x, &u);
 			break;
 		case 30:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 32:
 			stage_6_title_show(&x, &u);
 			break;
 		case 36:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 38:
 			stage_7_title_show_2p(&x, &u);
@@ -525,7 +655,7 @@ void stage_1_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_2p();
 			break;
 		case 44:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 46:
 			stage_8_title_show(&x, &u);
@@ -581,54 +711,252 @@ void stage_1_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 	*p_u = u;
 }
 
+/* Stage 1's title card for C0 frames, or until a player presses a button after 40: runs its step
+   (title_card_step). */
+void stage_1_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_1_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case 0:
+			x = stage_1_title_sound_2pj();
+			break;
+		case 2:
+			stage_1_title_show(&x, &u);
+			break;
+		case 4:
+		case 28:
+		case 34:
+		case 42:
+		case 48:
+			x = title_card_count_frames_2pj();
+			break;
+		case 6:
+		case 18:
+			x = sub_026E5B();
+			break;
+		case 8:
+			stage_2_title_show(&x, &u);
+			break;
+		case 10:
+			x = stage_2_title_picture_sound_2pj();
+			break;
+		case 12:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case 14:
+			stage_3_title_show(&x, &u);
+			break;
+		case 16:
+			x = stage_3_title_picture_sound_2pj();
+			break;
+		case 20:
+			stage_4_title_show(&x, &u);
+			break;
+		case 22:
+			x = stage_4_title_picture_sound_2pj();
+			break;
+		case 24:
+			x = stage_5_title_ready_screen_2pj();
+			break;
+		case 26:
+			stage_5_title_show(&x, &u);
+			break;
+		case 30:
+			x = stage_6_title_sound_2pj();
+			break;
+		case 32:
+			stage_6_title_show(&x, &u);
+			break;
+		case 36:
+			x = stage_7_title_sound_2pj();
+			break;
+		case 38:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case 40:
+			x = stage_7_title_second_picture_2p();
+			break;
+		case 44:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 46:
+			stage_8_title_show(&x, &u);
+			break;
+		case -34:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -32:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -30:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -28:
+			krusty_balloon_shot_open(x);
+			break;
+		case -26:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -24:
+			continue;
+		case -22:
+			stage_2_title_card_2pj(&x, &u);
+			break;
+		case -20:
+		case -16:
+		case -10:
+		case -4:
+			u = title_card_none_2p(u);
+			break;
+		case -18:
+			stage_3_title_card_2pj(&x, &u);
+			break;
+		case -14:
+			stage_4_title_card_2pj(&x, &u);
+			break;
+		case -12:
+			stage_5_title_card_2pj(&x, &u);
+			break;
+		case -8:
+			stage_6_title_card_2pj(&x, &u);
+			break;
+		case -6:
+			stage_7_title_card_2pj(&x, &u);
+			break;
+		case -2:
+			stage_8_title_card_2pj(&x, &u);
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
 /* Stage 1's card, step 0: queues sound 5400 and readies the screen. */
-void stage_1_title_sound(void)
+void stage_1_title_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	command = 0x5400u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	title_card_ready_screen();
 }
 
+/* Stage 1's card, step 0: queues sound 5400 and readies the screen. */
+uint16_t stage_1_title_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	command = 0x5400u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return sub_026E5B();
+}
+
 /* Stage 8's card, step 0: queues sound 5800 and readies the screen. */
-void stage_8_title_sound(void)
+void stage_8_title_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	command = 0x5800u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	title_card_ready_screen();
 }
 
+/* Stage 8's card, step 0: queues sound 5800 and readies the screen. */
+uint16_t stage_8_title_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	command = 0x5800u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return sub_026E5B();
+}
+
 /* Stage 7's card, step 0: queues sound 5700 and readies the screen. */
-void stage_7_title_sound(void)
+void stage_7_title_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	command = 0x5700u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	title_card_ready_screen();
 }
 
+/* Stage 7's card, step 0: queues sound 5700 and readies the screen. */
+uint16_t stage_7_title_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	command = 0x5700u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return sub_026E5B();
+}
+
 /* Queues sound 5600 (stage 5's card) and readies the screen. */
-void stage_5_title_sound(void)
+void stage_5_title_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	command = 0x5600u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	title_card_ready_screen();
 }
 
+/* Queues sound 5600 (stage 5's card) and readies the screen. */
+uint16_t stage_5_title_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	command = 0x5600u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return sub_026E5B();
+}
+
 /* Stage 6's card, step 0: queues sound 3003 and readies the screen. */
-void stage_6_title_sound(void)
+void stage_6_title_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	command = 0x3003u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	title_card_ready_screen();
+}
+
+/* Stage 6's card, step 0: queues sound 3003 and readies the screen. */
+uint16_t stage_6_title_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	command = 0x3003u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return sub_026E5B();
 }
 
 /* Puts the layers and the camera at x FFF0, y 0, queues job 1 (counted in direct page 5D, which the next
@@ -675,46 +1003,88 @@ void stage_1_title_show(uint16_t *p_x, uint16_t *p_text)
 
 /* Stage 3's card, step 2: queues sound 5500 at its picture's animation event, then counts the card's
    frames (title_card_count_frames). */
-uint16_t stage_3_title_picture_sound(void)
+uint16_t stage_3_title_picture_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
-		return title_card_count_frames();
+		return title_card_count_frames_4p();
 	command = 0x5500u;
-	vector_queue_sound(command);
-	return title_card_count_frames();
+	vector_queue_sound_4p(command);
+	return title_card_count_frames_4p();
+}
+
+/* Stage 3's card, step 2: queues sound 5500 at its picture's animation event, then counts the card's
+   frames (title_card_count_frames). */
+uint16_t stage_3_title_picture_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
+		return title_card_count_frames_2pj();
+	command = 0x5500u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return title_card_count_frames_2pj();
 }
 
 /* Stage 4's card, step 2: queues sound 2C02 at its picture's animation event, then counts the card's
    frames (title_card_count_frames). */
-uint16_t stage_4_title_picture_sound(void)
+uint16_t stage_4_title_picture_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
-		return title_card_count_frames();
+		return title_card_count_frames_4p();
 	command = 0x2C02u;
-	vector_queue_sound(command);
-	return title_card_count_frames();
+	vector_queue_sound_4p(command);
+	return title_card_count_frames_4p();
+}
+
+/* Stage 4's card, step 2: queues sound 2C02 at its picture's animation event, then counts the card's
+   frames (title_card_count_frames). */
+uint16_t stage_4_title_picture_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
+		return title_card_count_frames_2pj();
+	command = 0x2C02u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return title_card_count_frames_2pj();
 }
 
 /* Stage 2's card, step 2: queues sound 0F00 at its picture's animation event, then counts the card's
    frames (title_card_count_frames). */
-uint16_t stage_2_title_picture_sound(void)
+uint16_t stage_2_title_picture_sound_4p(void)
 {
 	uint16_t command = 0;
 
 	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
-		return title_card_count_frames();
+		return title_card_count_frames_4p();
 	command = 0xF00u;
-	vector_queue_sound(command);
-	return title_card_count_frames();
+	vector_queue_sound_4p(command);
+	return title_card_count_frames_4p();
+}
+
+/* Stage 2's card, step 2: queues sound 0F00 at its picture's animation event, then counts the card's
+   frames (title_card_count_frames). */
+uint16_t stage_2_title_picture_sound_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
+		return title_card_count_frames_2pj();
+	command = 0xF00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	return title_card_count_frames_2pj();
 }
 
 /* The cards' last step: sets the layers' priorities and counts the frames in the 4DA0 object's field 28
    in its field 28: past 40 sets its field 06 bit 6, at A0 queues sound 0700. */
-uint16_t title_card_count_frames(void)
+uint16_t title_card_count_frames_4p(void)
 {
 	uint8_t action = 0;
 	uint16_t command = 0, object = 0;
@@ -735,7 +1105,43 @@ uint16_t title_card_count_frames(void)
 		action_3 = OBJECT(object)->action;
 		OBJECT(object)->action = action_3 + 1u;
 		command = 0x700u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+		return object;
+	}
+	if (action >= 0xA0u)
+		return object;
+	action_4 = OBJECT(object)->action;
+	OBJECT(object)->action = action_4 + 1u;
+	animation_flags = OBJECT(object)->animation_flags;
+	OBJECT(object)->animation_flags = animation_flags | 0x40u;
+	return object;
+}
+
+/* The cards' last step: sets the layers' priorities and counts the frames in the 4DA0 object's field 28
+   in its field 28: past 40 sets its field 06 bit 6, at A0 queues sound 0700. */
+uint16_t title_card_count_frames_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t action = 0;
+	uint16_t command = 0, object = 0;
+	uint8_t action_2 = 0, action_3 = 0, action_4 = 0, animation_flags = 0;
+
+	io_write8(colour_bases_back_sprites_fixed, 0x13u);
+	io_write8(colour_bases_layers_a_b, 0x2Cu);
+	object = OBJECT_ADDRESS(9);
+	action = OBJECT(OBJECT_ADDRESS(9))->action;
+	if (action <= 0x40u)
+	{
+		action_2 = OBJECT(object)->action;
+		OBJECT(object)->action = action_2 + 1u;
+		return object;
+	}
+	if (action == 0xA0u)
+	{
+		action_3 = OBJECT(object)->action;
+		OBJECT(object)->action = action_3 + 1u;
+		command = 0x700u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 		return object;
 	}
 	if (action >= 0xA0u)
@@ -781,25 +1187,25 @@ void stage_2_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case 4:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case 6:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case 8:
 			stage_3_title_show(&x, &u);
 			break;
 		case 10:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case 14:
 			stage_4_title_show(&x, &u);
 			break;
 		case 16:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 18:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 20:
 			stage_5_title_show(&x, &u);
@@ -809,16 +1215,16 @@ void stage_2_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case 28:
 		case 36:
 		case 42:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 24:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 26:
 			stage_6_title_show(&x, &u);
 			break;
 		case 30:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 32:
 			stage_7_title_show_4p(&x, &u);
@@ -827,7 +1233,7 @@ void stage_2_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_4p();
 			break;
 		case 38:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 40:
 			stage_8_title_show(&x, &u);
@@ -877,7 +1283,7 @@ void stage_2_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_4p(&x, &u);
 			break;
 		case -6:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -4:
 			stage_1_title_show(&x, &u);
@@ -923,25 +1329,25 @@ void stage_2_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case 4:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case 6:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case 8:
 			stage_3_title_show(&x, &u);
 			break;
 		case 10:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case 14:
 			stage_4_title_show(&x, &u);
 			break;
 		case 16:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 18:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 20:
 			stage_5_title_show(&x, &u);
@@ -951,16 +1357,16 @@ void stage_2_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case 28:
 		case 36:
 		case 42:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 24:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 26:
 			stage_6_title_show(&x, &u);
 			break;
 		case 30:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 32:
 			stage_7_title_show_2p(&x, &u);
@@ -969,7 +1375,7 @@ void stage_2_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_2p();
 			break;
 		case 38:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 40:
 			stage_8_title_show(&x, &u);
@@ -1019,7 +1425,149 @@ void stage_2_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_2p(&x, &u);
 			break;
 		case -6:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
+			break;
+		case -4:
+			stage_1_title_show(&x, &u);
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
+/* Stage 2's title card for C0 frames, or until a player presses a button after 40: runs its step. */
+void stage_2_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_2_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case 0:
+		case 12:
+			x = sub_026E5B();
+			break;
+		case 2:
+			stage_2_title_show(&x, &u);
+			break;
+		case 4:
+			x = stage_2_title_picture_sound_2pj();
+			break;
+		case 6:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case 8:
+			stage_3_title_show(&x, &u);
+			break;
+		case 10:
+			x = stage_3_title_picture_sound_2pj();
+			break;
+		case 14:
+			stage_4_title_show(&x, &u);
+			break;
+		case 16:
+			x = stage_4_title_picture_sound_2pj();
+			break;
+		case 18:
+			x = stage_5_title_ready_screen_2pj();
+			break;
+		case 20:
+			stage_5_title_show(&x, &u);
+			break;
+		case -2:
+		case 22:
+		case 28:
+		case 36:
+		case 42:
+			x = title_card_count_frames_2pj();
+			break;
+		case 24:
+			x = stage_6_title_sound_2pj();
+			break;
+		case 26:
+			stage_6_title_show(&x, &u);
+			break;
+		case 30:
+			x = stage_7_title_sound_2pj();
+			break;
+		case 32:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case 34:
+			x = stage_7_title_second_picture_2p();
+			break;
+		case 38:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 40:
+			stage_8_title_show(&x, &u);
+			break;
+		case -40:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -38:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -36:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -34:
+			krusty_balloon_shot_open(x);
+			break;
+		case -32:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -30:
+			stage_1_title_card_2pj(&x, &u);
+			break;
+		case -28:
+			continue;
+		case -26:
+		case -22:
+		case -16:
+		case -10:
+			u = title_card_none_2p(u);
+			break;
+		case -24:
+			stage_3_title_card_2pj(&x, &u);
+			break;
+		case -20:
+			stage_4_title_card_2pj(&x, &u);
+			break;
+		case -18:
+			stage_5_title_card_2pj(&x, &u);
+			break;
+		case -14:
+			stage_6_title_card_2pj(&x, &u);
+			break;
+		case -12:
+			stage_7_title_card_2pj(&x, &u);
+			break;
+		case -8:
+			stage_8_title_card_2pj(&x, &u);
+			break;
+		case -6:
+			x = stage_1_title_sound_2pj();
 			break;
 		case -4:
 			stage_1_title_show(&x, &u);
@@ -1084,13 +1632,13 @@ void stage_3_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case 2:
 			stage_3_title_show(&x, &u);
 			break;
 		case 4:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -6:
 		case 6:
@@ -1100,10 +1648,10 @@ void stage_3_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_4_title_show(&x, &u);
 			break;
 		case 10:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 12:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 14:
 			stage_5_title_show(&x, &u);
@@ -1113,16 +1661,16 @@ void stage_3_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case 22:
 		case 30:
 		case 36:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 18:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 20:
 			stage_6_title_show(&x, &u);
 			break;
 		case 24:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 26:
 			stage_7_title_show_4p(&x, &u);
@@ -1131,7 +1679,7 @@ void stage_3_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_4p();
 			break;
 		case 32:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 34:
 			stage_8_title_show(&x, &u);
@@ -1181,7 +1729,7 @@ void stage_3_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_4p(&x, &u);
 			break;
 		case -12:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -10:
 			stage_1_title_show(&x, &u);
@@ -1190,7 +1738,7 @@ void stage_3_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -2:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		}
 		break;
@@ -1226,13 +1774,13 @@ void stage_3_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case 2:
 			stage_3_title_show(&x, &u);
 			break;
 		case 4:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -6:
 		case 6:
@@ -1242,10 +1790,10 @@ void stage_3_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_4_title_show(&x, &u);
 			break;
 		case 10:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 12:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 14:
 			stage_5_title_show(&x, &u);
@@ -1255,16 +1803,16 @@ void stage_3_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case 22:
 		case 30:
 		case 36:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 18:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 20:
 			stage_6_title_show(&x, &u);
 			break;
 		case 24:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 26:
 			stage_7_title_show_2p(&x, &u);
@@ -1273,7 +1821,7 @@ void stage_3_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_2p();
 			break;
 		case 32:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 34:
 			stage_8_title_show(&x, &u);
@@ -1323,7 +1871,7 @@ void stage_3_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_2p(&x, &u);
 			break;
 		case -12:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -10:
 			stage_1_title_show(&x, &u);
@@ -1332,7 +1880,149 @@ void stage_3_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -2:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
+/* Stage 3's title card for C0 frames, or until a player presses a button after 40: runs its step. */
+void stage_3_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_3_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case 0:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case 2:
+			stage_3_title_show(&x, &u);
+			break;
+		case 4:
+			x = stage_3_title_picture_sound_2pj();
+			break;
+		case -6:
+		case 6:
+			x = sub_026E5B();
+			break;
+		case 8:
+			stage_4_title_show(&x, &u);
+			break;
+		case 10:
+			x = stage_4_title_picture_sound_2pj();
+			break;
+		case 12:
+			x = stage_5_title_ready_screen_2pj();
+			break;
+		case 14:
+			stage_5_title_show(&x, &u);
+			break;
+		case -8:
+		case 16:
+		case 22:
+		case 30:
+		case 36:
+			x = title_card_count_frames_2pj();
+			break;
+		case 18:
+			x = stage_6_title_sound_2pj();
+			break;
+		case 20:
+			stage_6_title_show(&x, &u);
+			break;
+		case 24:
+			x = stage_7_title_sound_2pj();
+			break;
+		case 26:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case 28:
+			x = stage_7_title_second_picture_2p();
+			break;
+		case 32:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 34:
+			stage_8_title_show(&x, &u);
+			break;
+		case -46:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -44:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -42:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -40:
+			krusty_balloon_shot_open(x);
+			break;
+		case -38:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -36:
+			stage_1_title_card_2pj(&x, &u);
+			break;
+		case -34:
+			stage_2_title_card_2pj(&x, &u);
+			break;
+		case -32:
+		case -28:
+		case -22:
+		case -16:
+			u = title_card_none_2p(u);
+			break;
+		case -30:
+			continue;
+		case -26:
+			stage_4_title_card_2pj(&x, &u);
+			break;
+		case -24:
+			stage_5_title_card_2pj(&x, &u);
+			break;
+		case -20:
+			stage_6_title_card_2pj(&x, &u);
+			break;
+		case -18:
+			stage_7_title_card_2pj(&x, &u);
+			break;
+		case -14:
+			stage_8_title_card_2pj(&x, &u);
+			break;
+		case -12:
+			x = stage_1_title_sound_2pj();
+			break;
+		case -10:
+			stage_1_title_show(&x, &u);
+			break;
+		case -4:
+			stage_2_title_show(&x, &u);
+			break;
+		case -2:
+			x = stage_2_title_picture_sound_2pj();
 			break;
 		}
 		break;
@@ -1342,10 +2032,20 @@ void stage_3_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 }
 
 /* Stage 3's card, step 0: readies the screen with layer A's y scroll at 20. */
-void stage_3_title_ready_screen(void)
+void stage_3_title_ready_screen_4p(void)
 {
 	title_card_ready_screen();
 	layer_a_scroll_y = 0x20u;
+}
+
+/* Stage 3's card, step 0: readies the screen with layer A's y scroll at 20. */
+uint16_t stage_3_title_ready_screen_2pj(void)
+{
+	uint16_t x = 0;
+
+	x = sub_026E5B();
+	layer_a_scroll_y = 0x20u;
+	return x;
 }
 
 /* Stage 3's card, step 1: sets up the card's screen over the forest's area 1 (scene 86) drawn on layer
@@ -1413,10 +2113,10 @@ void stage_4_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_4_title_show(&x, &u);
 			break;
 		case 4:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 6:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 8:
 			stage_5_title_show(&x, &u);
@@ -1426,16 +2126,16 @@ void stage_4_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case 16:
 		case 24:
 		case 30:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 12:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 14:
 			stage_6_title_show(&x, &u);
 			break;
 		case 18:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 20:
 			stage_7_title_show_4p(&x, &u);
@@ -1444,7 +2144,7 @@ void stage_4_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_4p();
 			break;
 		case 26:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 28:
 			stage_8_title_show(&x, &u);
@@ -1494,7 +2194,7 @@ void stage_4_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_4p(&x, &u);
 			break;
 		case -18:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -16:
 			stage_1_title_show(&x, &u);
@@ -1503,16 +2203,16 @@ void stage_4_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -8:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -6:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -4:
 			stage_3_title_show(&x, &u);
 			break;
 		case -2:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		}
 		break;
@@ -1555,10 +2255,10 @@ void stage_4_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_4_title_show(&x, &u);
 			break;
 		case 4:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case 6:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 8:
 			stage_5_title_show(&x, &u);
@@ -1568,16 +2268,16 @@ void stage_4_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case 16:
 		case 24:
 		case 30:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 12:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 14:
 			stage_6_title_show(&x, &u);
 			break;
 		case 18:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 20:
 			stage_7_title_show_2p(&x, &u);
@@ -1586,7 +2286,7 @@ void stage_4_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_2p();
 			break;
 		case 26:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 28:
 			stage_8_title_show(&x, &u);
@@ -1636,7 +2336,7 @@ void stage_4_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_2p(&x, &u);
 			break;
 		case -18:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -16:
 			stage_1_title_show(&x, &u);
@@ -1645,16 +2345,158 @@ void stage_4_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -8:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -6:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -4:
 			stage_3_title_show(&x, &u);
 			break;
 		case -2:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
+/* Stage 4's title card for C0 frames, or until a player presses a button after 40: runs its step. */
+void stage_4_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_4_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case -12:
+		case 0:
+			x = sub_026E5B();
+			break;
+		case 2:
+			stage_4_title_show(&x, &u);
+			break;
+		case 4:
+			x = stage_4_title_picture_sound_2pj();
+			break;
+		case 6:
+			x = stage_5_title_ready_screen_2pj();
+			break;
+		case 8:
+			stage_5_title_show(&x, &u);
+			break;
+		case -14:
+		case 10:
+		case 16:
+		case 24:
+		case 30:
+			x = title_card_count_frames_2pj();
+			break;
+		case 12:
+			x = stage_6_title_sound_2pj();
+			break;
+		case 14:
+			stage_6_title_show(&x, &u);
+			break;
+		case 18:
+			x = stage_7_title_sound_2pj();
+			break;
+		case 20:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case 22:
+			x = stage_7_title_second_picture_2p();
+			break;
+		case 26:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 28:
+			stage_8_title_show(&x, &u);
+			break;
+		case -52:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -50:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -48:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -46:
+			krusty_balloon_shot_open(x);
+			break;
+		case -44:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -42:
+			stage_1_title_card_2pj(&x, &u);
+			break;
+		case -40:
+			stage_2_title_card_2pj(&x, &u);
+			break;
+		case -38:
+		case -34:
+		case -28:
+		case -22:
+			u = title_card_none_2p(u);
+			break;
+		case -36:
+			stage_3_title_card_2pj(&x, &u);
+			break;
+		case -32:
+			continue;
+		case -30:
+			stage_5_title_card_2pj(&x, &u);
+			break;
+		case -26:
+			stage_6_title_card_2pj(&x, &u);
+			break;
+		case -24:
+			stage_7_title_card_2pj(&x, &u);
+			break;
+		case -20:
+			stage_8_title_card_2pj(&x, &u);
+			break;
+		case -18:
+			x = stage_1_title_sound_2pj();
+			break;
+		case -16:
+			stage_1_title_show(&x, &u);
+			break;
+		case -10:
+			stage_2_title_show(&x, &u);
+			break;
+		case -8:
+			x = stage_2_title_picture_sound_2pj();
+			break;
+		case -6:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case -4:
+			stage_3_title_show(&x, &u);
+			break;
+		case -2:
+			x = stage_3_title_picture_sound_2pj();
 			break;
 		}
 		break;
@@ -1716,7 +2558,7 @@ void stage_5_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 2:
 			stage_5_title_show(&x, &u);
@@ -1726,16 +2568,16 @@ void stage_5_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case 10:
 		case 18:
 		case 24:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 6:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 8:
 			stage_6_title_show(&x, &u);
 			break;
 		case 12:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 14:
 			stage_7_title_show_4p(&x, &u);
@@ -1744,7 +2586,7 @@ void stage_5_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_4p();
 			break;
 		case 20:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 22:
 			stage_8_title_show(&x, &u);
@@ -1794,7 +2636,7 @@ void stage_5_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_4p(&x, &u);
 			break;
 		case -24:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -22:
 			stage_1_title_show(&x, &u);
@@ -1807,22 +2649,22 @@ void stage_5_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -14:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -12:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -10:
 			stage_3_title_show(&x, &u);
 			break;
 		case -8:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -4:
 			stage_4_title_show(&x, &u);
 			break;
 		case -2:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		}
 		break;
@@ -1858,7 +2700,7 @@ void stage_5_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case 2:
 			stage_5_title_show(&x, &u);
@@ -1868,16 +2710,16 @@ void stage_5_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case 10:
 		case 18:
 		case 24:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 6:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 8:
 			stage_6_title_show(&x, &u);
 			break;
 		case 12:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 14:
 			stage_7_title_show_2p(&x, &u);
@@ -1886,7 +2728,7 @@ void stage_5_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_2p();
 			break;
 		case 20:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 22:
 			stage_8_title_show(&x, &u);
@@ -1936,7 +2778,7 @@ void stage_5_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_2p(&x, &u);
 			break;
 		case -24:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -22:
 			stage_1_title_show(&x, &u);
@@ -1949,22 +2791,164 @@ void stage_5_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -14:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -12:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -10:
 			stage_3_title_show(&x, &u);
 			break;
 		case -8:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -4:
 			stage_4_title_show(&x, &u);
 			break;
 		case -2:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
+/* Stage 5's title card for C0 frames, or until a player presses a button after 40: runs its step. */
+void stage_5_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_5_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case 0:
+			x = stage_5_title_ready_screen_2pj();
+			break;
+		case 2:
+			stage_5_title_show(&x, &u);
+			break;
+		case -20:
+		case 4:
+		case 10:
+		case 18:
+		case 24:
+			x = title_card_count_frames_2pj();
+			break;
+		case 6:
+			x = stage_6_title_sound_2pj();
+			break;
+		case 8:
+			stage_6_title_show(&x, &u);
+			break;
+		case 12:
+			x = stage_7_title_sound_2pj();
+			break;
+		case 14:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case 16:
+			x = stage_7_title_second_picture_2p();
+			break;
+		case 20:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 22:
+			stage_8_title_show(&x, &u);
+			break;
+		case -58:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -56:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -54:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -52:
+			krusty_balloon_shot_open(x);
+			break;
+		case -50:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -48:
+			stage_1_title_card_2pj(&x, &u);
+			break;
+		case -46:
+			stage_2_title_card_2pj(&x, &u);
+			break;
+		case -44:
+		case -40:
+		case -34:
+		case -28:
+			u = title_card_none_2p(u);
+			break;
+		case -42:
+			stage_3_title_card_2pj(&x, &u);
+			break;
+		case -38:
+			stage_4_title_card_2pj(&x, &u);
+			break;
+		case -36:
+			continue;
+		case -32:
+			stage_6_title_card_2pj(&x, &u);
+			break;
+		case -30:
+			stage_7_title_card_2pj(&x, &u);
+			break;
+		case -26:
+			stage_8_title_card_2pj(&x, &u);
+			break;
+		case -24:
+			x = stage_1_title_sound_2pj();
+			break;
+		case -22:
+			stage_1_title_show(&x, &u);
+			break;
+		case -18:
+		case -6:
+			x = sub_026E5B();
+			break;
+		case -16:
+			stage_2_title_show(&x, &u);
+			break;
+		case -14:
+			x = stage_2_title_picture_sound_2pj();
+			break;
+		case -12:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case -10:
+			stage_3_title_show(&x, &u);
+			break;
+		case -8:
+			x = stage_3_title_picture_sound_2pj();
+			break;
+		case -4:
+			stage_4_title_show(&x, &u);
+			break;
+		case -2:
+			x = stage_4_title_picture_sound_2pj();
 			break;
 		}
 		break;
@@ -1974,10 +2958,20 @@ void stage_5_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 }
 
 /* Stage 5's card, step 0: queues its sound and readies the screen with layer A's y scroll at 28. */
-void stage_5_title_ready_screen(void)
+void stage_5_title_ready_screen_4p(void)
 {
-	stage_5_title_sound();
+	stage_5_title_sound_4p();
 	layer_a_scroll_y = 0x28u;
+}
+
+/* Stage 5's card, step 0: queues its sound and readies the screen with layer A's y scroll at 28. */
+uint16_t stage_5_title_ready_screen_2pj(void)
+{
+	uint16_t x = 0;
+
+	x = stage_5_title_sound_2pj();
+	layer_a_scroll_y = 0x28u;
+	return x;
 }
 
 /* Stage 5's card, step 1: sets up the card's screen over the gorge (scene 89, area 2's tiles, area 4
@@ -2039,7 +3033,7 @@ void stage_6_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 2:
 			stage_6_title_show(&x, &u);
@@ -2049,10 +3043,10 @@ void stage_6_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case 4:
 		case 12:
 		case 18:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 6:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 8:
 			stage_7_title_show_4p(&x, &u);
@@ -2061,7 +3055,7 @@ void stage_6_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_4p();
 			break;
 		case 14:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 16:
 			stage_8_title_show(&x, &u);
@@ -2111,7 +3105,7 @@ void stage_6_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_4p(&x, &u);
 			break;
 		case -30:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -28:
 			stage_1_title_show(&x, &u);
@@ -2124,25 +3118,25 @@ void stage_6_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -20:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -18:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -16:
 			stage_3_title_show(&x, &u);
 			break;
 		case -14:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -10:
 			stage_4_title_show(&x, &u);
 			break;
 		case -8:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case -6:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case -4:
 			stage_5_title_show(&x, &u);
@@ -2181,7 +3175,7 @@ void stage_6_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case 2:
 			stage_6_title_show(&x, &u);
@@ -2191,10 +3185,10 @@ void stage_6_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case 4:
 		case 12:
 		case 18:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 6:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 8:
 			stage_7_title_show_2p(&x, &u);
@@ -2203,7 +3197,7 @@ void stage_6_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			x = stage_7_title_second_picture_2p();
 			break;
 		case 14:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 16:
 			stage_8_title_show(&x, &u);
@@ -2253,7 +3247,7 @@ void stage_6_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_2p(&x, &u);
 			break;
 		case -30:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -28:
 			stage_1_title_show(&x, &u);
@@ -2266,25 +3260,167 @@ void stage_6_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -20:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -18:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -16:
 			stage_3_title_show(&x, &u);
 			break;
 		case -14:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -10:
 			stage_4_title_show(&x, &u);
 			break;
 		case -8:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case -6:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
+			break;
+		case -4:
+			stage_5_title_show(&x, &u);
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
+/* Stage 6's title card for C0 frames, or until a player presses a button after 40: runs its step. */
+void stage_6_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_6_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case 0:
+			x = stage_6_title_sound_2pj();
+			break;
+		case 2:
+			stage_6_title_show(&x, &u);
+			break;
+		case -26:
+		case -2:
+		case 4:
+		case 12:
+		case 18:
+			x = title_card_count_frames_2pj();
+			break;
+		case 6:
+			x = stage_7_title_sound_2pj();
+			break;
+		case 8:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case 10:
+			x = stage_7_title_second_picture_2p();
+			break;
+		case 14:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 16:
+			stage_8_title_show(&x, &u);
+			break;
+		case -64:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -62:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -60:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -58:
+			krusty_balloon_shot_open(x);
+			break;
+		case -56:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -54:
+			stage_1_title_card_2pj(&x, &u);
+			break;
+		case -52:
+			stage_2_title_card_2pj(&x, &u);
+			break;
+		case -50:
+		case -46:
+		case -40:
+		case -34:
+			u = title_card_none_2p(u);
+			break;
+		case -48:
+			stage_3_title_card_2pj(&x, &u);
+			break;
+		case -44:
+			stage_4_title_card_2pj(&x, &u);
+			break;
+		case -42:
+			stage_5_title_card_2pj(&x, &u);
+			break;
+		case -38:
+			continue;
+		case -36:
+			stage_7_title_card_2pj(&x, &u);
+			break;
+		case -32:
+			stage_8_title_card_2pj(&x, &u);
+			break;
+		case -30:
+			x = stage_1_title_sound_2pj();
+			break;
+		case -28:
+			stage_1_title_show(&x, &u);
+			break;
+		case -24:
+		case -12:
+			x = sub_026E5B();
+			break;
+		case -22:
+			stage_2_title_show(&x, &u);
+			break;
+		case -20:
+			x = stage_2_title_picture_sound_2pj();
+			break;
+		case -18:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case -16:
+			stage_3_title_show(&x, &u);
+			break;
+		case -14:
+			x = stage_3_title_picture_sound_2pj();
+			break;
+		case -10:
+			stage_4_title_show(&x, &u);
+			break;
+		case -8:
+			x = stage_4_title_picture_sound_2pj();
+			break;
+		case -6:
+			x = stage_5_title_ready_screen_2pj();
 			break;
 		case -4:
 			stage_5_title_show(&x, &u);
@@ -2349,7 +3485,7 @@ void stage_7_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 2:
 			stage_7_title_show_4p(&x, &u);
@@ -2362,10 +3498,10 @@ void stage_7_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case -2:
 		case 6:
 		case 12:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 8:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 10:
 			stage_8_title_show(&x, &u);
@@ -2415,7 +3551,7 @@ void stage_7_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_4p(&x, &u);
 			break;
 		case -36:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -34:
 			stage_1_title_show(&x, &u);
@@ -2428,31 +3564,31 @@ void stage_7_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -26:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -24:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -22:
 			stage_3_title_show(&x, &u);
 			break;
 		case -20:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -16:
 			stage_4_title_show(&x, &u);
 			break;
 		case -14:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case -12:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case -10:
 			stage_5_title_show(&x, &u);
 			break;
 		case -6:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case -4:
 			stage_6_title_show(&x, &u);
@@ -2491,7 +3627,7 @@ void stage_7_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case 2:
 			stage_7_title_show_2p(&x, &u);
@@ -2504,10 +3640,10 @@ void stage_7_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case -2:
 		case 6:
 		case 12:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case 8:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 10:
 			stage_8_title_show(&x, &u);
@@ -2557,7 +3693,7 @@ void stage_7_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_8_title_card_2p(&x, &u);
 			break;
 		case -36:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -34:
 			stage_1_title_show(&x, &u);
@@ -2570,31 +3706,173 @@ void stage_7_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -26:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -24:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -22:
 			stage_3_title_show(&x, &u);
 			break;
 		case -20:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -16:
 			stage_4_title_show(&x, &u);
 			break;
 		case -14:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case -12:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case -10:
 			stage_5_title_show(&x, &u);
 			break;
 		case -6:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
+			break;
+		case -4:
+			stage_6_title_show(&x, &u);
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
+/* Stage 7's title card for C0 frames, or until a player presses a button after 40: runs its step. */
+void stage_7_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_7_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case 0:
+			x = stage_7_title_sound_2pj();
+			break;
+		case 2:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case 4:
+			x = stage_7_title_second_picture_2p();
+			break;
+		case -32:
+		case -8:
+		case -2:
+		case 6:
+		case 12:
+			x = title_card_count_frames_2pj();
+			break;
+		case 8:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 10:
+			stage_8_title_show(&x, &u);
+			break;
+		case -70:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -68:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -66:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -64:
+			krusty_balloon_shot_open(x);
+			break;
+		case -62:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -60:
+			stage_1_title_card_2pj(&x, &u);
+			break;
+		case -58:
+			stage_2_title_card_2pj(&x, &u);
+			break;
+		case -56:
+		case -52:
+		case -46:
+		case -40:
+			u = title_card_none_2p(u);
+			break;
+		case -54:
+			stage_3_title_card_2pj(&x, &u);
+			break;
+		case -50:
+			stage_4_title_card_2pj(&x, &u);
+			break;
+		case -48:
+			stage_5_title_card_2pj(&x, &u);
+			break;
+		case -44:
+			stage_6_title_card_2pj(&x, &u);
+			break;
+		case -42:
+			continue;
+		case -38:
+			stage_8_title_card_2pj(&x, &u);
+			break;
+		case -36:
+			x = stage_1_title_sound_2pj();
+			break;
+		case -34:
+			stage_1_title_show(&x, &u);
+			break;
+		case -30:
+		case -18:
+			x = sub_026E5B();
+			break;
+		case -28:
+			stage_2_title_show(&x, &u);
+			break;
+		case -26:
+			x = stage_2_title_picture_sound_2pj();
+			break;
+		case -24:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case -22:
+			stage_3_title_show(&x, &u);
+			break;
+		case -20:
+			x = stage_3_title_picture_sound_2pj();
+			break;
+		case -16:
+			stage_4_title_show(&x, &u);
+			break;
+		case -14:
+			x = stage_4_title_picture_sound_2pj();
+			break;
+		case -12:
+			x = stage_5_title_ready_screen_2pj();
+			break;
+		case -10:
+			stage_5_title_show(&x, &u);
+			break;
+		case -6:
+			x = stage_6_title_sound_2pj();
 			break;
 		case -4:
 			stage_6_title_show(&x, &u);
@@ -2642,7 +3920,7 @@ void stage_7_title_show_2p(uint16_t *p_x, uint16_t *p_text)
 
 	title_card_load_palettes(text);
 	title_card_set_up_screen_2p();
-	text = stage_7_title_text_ADDRESS_2p;
+	text = stage_7_title_text_ADDRESS;
 	colour = 0u;
 	vector_print_text(colour, &x, &text);
 	record_number = 0x600u;
@@ -2686,13 +3964,13 @@ uint16_t stage_7_title_second_picture_4p(void)
 	picture_wait = step_countdown;
 	step_countdown = picture_wait - 1u;
 	if (picture_wait != 1u)
-		return title_card_count_frames();
+		return title_card_count_frames_4p();
 	record_number = (z_low & 0xFFu) | 0x700u;
 	object_2 = title_card_put_picture(record_number);
 	leftover_y = object_2;
 	OBJECT(leftover_y)->y = 0x82u;
 	title_card_step++;
-	return title_card_count_frames();
+	return title_card_count_frames_4p();
 }
 
 /* Stage 7's card, step 2: stops its first picture at x E0 and 46 high; after 80 frames puts in the
@@ -2757,7 +4035,7 @@ void stage_8_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 2:
 			stage_8_title_show(&x, &u);
@@ -2767,7 +4045,7 @@ void stage_8_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case -10:
 		case -2:
 		case 4:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case -78:
 			krusty_balloon_shot_vanish(x);
@@ -2814,7 +4092,7 @@ void stage_8_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 		case -46:
 			continue;
 		case -44:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -42:
 			stage_1_title_show(&x, &u);
@@ -2827,37 +4105,37 @@ void stage_8_title_card_4p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -34:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -32:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -30:
 			stage_3_title_show(&x, &u);
 			break;
 		case -28:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -24:
 			stage_4_title_show(&x, &u);
 			break;
 		case -22:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case -20:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case -18:
 			stage_5_title_show(&x, &u);
 			break;
 		case -14:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case -12:
 			stage_6_title_show(&x, &u);
 			break;
 		case -8:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
 			break;
 		case -6:
 			stage_7_title_show_4p(&x, &u);
@@ -2899,7 +4177,7 @@ void stage_8_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
 		{
 		case 0:
-			stage_8_title_sound();
+			stage_8_title_sound_4p();
 			break;
 		case 2:
 			stage_8_title_show(&x, &u);
@@ -2909,7 +4187,7 @@ void stage_8_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case -10:
 		case -2:
 		case 4:
-			x = title_card_count_frames();
+			x = title_card_count_frames_4p();
 			break;
 		case -78:
 			krusty_balloon_shot_vanish(x);
@@ -2956,7 +4234,7 @@ void stage_8_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 		case -46:
 			continue;
 		case -44:
-			stage_1_title_sound();
+			stage_1_title_sound_4p();
 			break;
 		case -42:
 			stage_1_title_show(&x, &u);
@@ -2969,37 +4247,179 @@ void stage_8_title_card_2p(uint16_t *p_x, uint16_t *p_u)
 			stage_2_title_show(&x, &u);
 			break;
 		case -34:
-			x = stage_2_title_picture_sound();
+			x = stage_2_title_picture_sound_4p();
 			break;
 		case -32:
-			stage_3_title_ready_screen();
+			stage_3_title_ready_screen_4p();
 			break;
 		case -30:
 			stage_3_title_show(&x, &u);
 			break;
 		case -28:
-			x = stage_3_title_picture_sound();
+			x = stage_3_title_picture_sound_4p();
 			break;
 		case -24:
 			stage_4_title_show(&x, &u);
 			break;
 		case -22:
-			x = stage_4_title_picture_sound();
+			x = stage_4_title_picture_sound_4p();
 			break;
 		case -20:
-			stage_5_title_ready_screen();
+			stage_5_title_ready_screen_4p();
 			break;
 		case -18:
 			stage_5_title_show(&x, &u);
 			break;
 		case -14:
-			stage_6_title_sound();
+			stage_6_title_sound_4p();
 			break;
 		case -12:
 			stage_6_title_show(&x, &u);
 			break;
 		case -8:
-			stage_7_title_sound();
+			stage_7_title_sound_4p();
+			break;
+		case -6:
+			stage_7_title_show_2p(&x, &u);
+			break;
+		case -4:
+			x = stage_7_title_second_picture_2p();
+			break;
+		}
+		break;
+	}
+	*p_x = x;
+	*p_u = u;
+}
+
+/* Stage 8's title card for C0 frames, or until a player presses a button after 40: runs its step. */
+void stage_8_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t skipped = 0;
+	uint16_t wait = 0;
+
+	for (;;)
+	{
+		step_timer = (step_timer & 0xFF00u) | ((uint8_t)step_timer + 1u & 0xFFu);
+		if ((uint8_t)step_timer == 0xC0u)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		wait = 0x4000u;
+		vector_check_skip(wait, &x, &skipped);
+		if (skipped)
+		{
+			title_card_end_2pj(&x, &u);
+			break;
+		}
+		x = stage_8_title_card_steps_ADDRESS_2pj;
+		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		{
+		case 0:
+			x = stage_8_title_sound_2pj();
+			break;
+		case 2:
+			stage_8_title_show(&x, &u);
+			break;
+		case -40:
+		case -16:
+		case -10:
+		case -2:
+		case 4:
+			x = title_card_count_frames_2pj();
+			break;
+		case -78:
+			krusty_balloon_shot_vanish(x);
+			break;
+		case -76:
+			krusty_balloon_shot_fly(x);
+			break;
+		case -74:
+			krusty_balloon_shot_drift(x);
+			break;
+		case -72:
+			krusty_balloon_shot_open(x);
+			break;
+		case -70:
+			krusty_balloon_shot_fall(x);
+			break;
+		case -68:
+			stage_1_title_card_2pj(&x, &u);
+			break;
+		case -66:
+			stage_2_title_card_2pj(&x, &u);
+			break;
+		case -64:
+		case -60:
+		case -54:
+		case -48:
+			u = title_card_none_2p(u);
+			break;
+		case -62:
+			stage_3_title_card_2pj(&x, &u);
+			break;
+		case -58:
+			stage_4_title_card_2pj(&x, &u);
+			break;
+		case -56:
+			stage_5_title_card_2pj(&x, &u);
+			break;
+		case -52:
+			stage_6_title_card_2pj(&x, &u);
+			break;
+		case -50:
+			stage_7_title_card_2pj(&x, &u);
+			break;
+		case -46:
+			continue;
+		case -44:
+			x = stage_1_title_sound_2pj();
+			break;
+		case -42:
+			stage_1_title_show(&x, &u);
+			break;
+		case -38:
+		case -26:
+			x = sub_026E5B();
+			break;
+		case -36:
+			stage_2_title_show(&x, &u);
+			break;
+		case -34:
+			x = stage_2_title_picture_sound_2pj();
+			break;
+		case -32:
+			x = stage_3_title_ready_screen_2pj();
+			break;
+		case -30:
+			stage_3_title_show(&x, &u);
+			break;
+		case -28:
+			x = stage_3_title_picture_sound_2pj();
+			break;
+		case -24:
+			stage_4_title_show(&x, &u);
+			break;
+		case -22:
+			x = stage_4_title_picture_sound_2pj();
+			break;
+		case -20:
+			x = stage_5_title_ready_screen_2pj();
+			break;
+		case -18:
+			stage_5_title_show(&x, &u);
+			break;
+		case -14:
+			x = stage_6_title_sound_2pj();
+			break;
+		case -12:
+			stage_6_title_show(&x, &u);
+			break;
+		case -8:
+			x = stage_7_title_sound_2pj();
 			break;
 		case -6:
 			stage_7_title_show_2p(&x, &u);
@@ -3045,7 +4465,7 @@ void title_card_end_4p(uint16_t *p_x, uint16_t *p_u)
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, request = 0, u_2 = 0, x = 0;
 
 	command = 0u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	palette_request_kind = 1u;
 	request = 0x880u;
 	vector_palette_request(u, request);
@@ -3066,7 +4486,29 @@ void title_card_end_2p(uint16_t *p_x, uint16_t *p_u)
 	uint16_t command = 0, request = 0, u_2 = 0, x = 0;
 
 	command = 0u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	palette_request_kind = 1u;
+	request = 0x880u;
+	vector_palette_request(u, request);
+	vector_clear_text_layer_2p();
+	vector_clear_layer_a();
+	vector_clear_objects(&x, &u_2);
+	step_timer &= 0xFF00u;
+	step_phase++;
+	*p_x = x;
+	*p_u = u_2;
+}
+
+/* The card's end: stops the sound, loads palette sets 0880, clears the screen's layers and all the
+   objects, and ends the substep. */
+void title_card_end_2pj(uint16_t *p_x, uint16_t *p_u)
+{
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, request = 0, u_2 = 0, x = 0;
+
+	command = 0u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	palette_request_kind = 1u;
 	request = 0x880u;
 	vector_palette_request(u, request);
@@ -3179,4 +4621,25 @@ uint16_t start_player_colour_cycles(uint16_t palette_job)
 	request = 0xAu;
 	palette_job = vector_palette_request(palette_job, request);
 	return palette_job;
+}
+
+uint16_t sub_026E5B(void)
+{
+	uint16_t x = 0;
+	uint8_t t1 = 0;
+
+	x = 0x49D2u;
+	unk_48F0 = players_playing;
+	unk_48F1 = 4u;
+	do
+	{
+		if ((unk_48F0 & 1u) != 0u)
+			mem_write8(x, 0x28u);
+		x += 8u;
+		unk_48F0 = unk_48F0 >> 1;
+		t1 = unk_48F1;
+		unk_48F1 = t1 - 1u;
+	} while (t1 != 1u);
+	title_card_ready_screen();
+	return x;
 }

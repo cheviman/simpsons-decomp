@@ -13,7 +13,7 @@
 
 /* Whether a coin went through the coin slot whose bit is in A (released after being held): queues the
    coin's sound and counts it in coins_inserted; carry when it did. */
-uint32_t coin_inserted(uint16_t coin_bit)
+uint32_t coin_inserted_4p(uint16_t coin_bit)
 {
 	uint32_t coin_dropped = 0;
 	uint16_t command = 0;
@@ -26,7 +26,28 @@ uint32_t coin_inserted(uint16_t coin_bit)
 		return coin_dropped;
 	}
 	command = 0x4002u;
-	queue_sound_always(command);
+	queue_sound_always_4p(command);
+	coins_inserted++;
+	coin_dropped = 1u;
+	return coin_dropped;
+}
+
+/* Whether a coin went through the coin slot whose bit is in A (released after being held): queues the
+   coin's sound and counts it in coins_inserted; carry when it did. */
+uint32_t coin_inserted_2pj(uint16_t coin_bit)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, coin_dropped = 0;
+	uint16_t command = 0;
+	uint8_t saved_coin_bit = 0;
+
+	saved_coin_bit = coin_bit >> 8;
+	if ((~(coin_inputs | coin_inputs_last) & coin_inputs_before & saved_coin_bit) == 0u)
+	{
+		coin_dropped = 0u;
+		return coin_dropped;
+	}
+	command = 0x4002u;
+	queue_sound_always_2pj(command, &zero, &negative, &overflow, &coin_dropped);
 	coins_inserted++;
 	coin_dropped = 1u;
 	return coin_dropped;

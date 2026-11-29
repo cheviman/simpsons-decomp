@@ -15,7 +15,7 @@
    the hit for the player who hit an enemy, gives the hitter's player its points, and sends it to its
    state FF, or FE when its vitality is gone, with its action cleared and its flags 80 (shown, not hit
    again). */
-uint16_t object_take_special_hit(uint16_t object, uint16_t hitter)
+uint16_t object_take_special_hit_4p(uint16_t object, uint16_t hitter)
 {
 	uint8_t state = 0;
 	uint8_t hitter_player_bits = 0;
@@ -59,14 +59,69 @@ uint16_t object_take_special_hit(uint16_t object, uint16_t hitter)
 	return hitter;
 }
 
+/* When the object was hit this frame by an attack of kind 11 to 15 and is not reacting already: counts
+   the hit for the player who hit an enemy, gives the hitter's player its points, and sends it to its
+   state FF, or FE when its vitality is gone, with its action cleared and its flags 80 (shown, not hit
+   again). */
+uint16_t object_take_special_hit_2pj(uint16_t object, uint16_t hitter)
+{
+	uint8_t state = 0;
+	uint8_t hitter_player_bits = 0;
+	uint8_t hit = 0, state_2 = 0, kind = 0, kind_2 = 0, behaviour = 0, shadow_player = 0, points = 0, vitality = 0;
+	uint16_t hit_by = 0;
+
+	if ((OBJECT(object)->flags & 0x20u) == 0u)
+		return hitter;
+	hit = OBJECT(object)->hit;
+	if (hit < 0x11 || hit > 0x16)
+		return hitter;
+	state_2 = OBJECT(object)->state;
+	if ((int8_t)state_2 < 0)
+		return hitter;
+	hit_by = OBJECT(object)->hit_by;
+	hitter = hit_by;
+	kind = OBJECT(object)->kind;
+	if ((int8_t)kind < 0)
+	{
+		kind_2 = OBJECT(hitter)->kind;
+		if (kind_2 <= 3u)
+		{
+			behaviour = (uint8_t)(OBJECT(hitter)->behaviour >> 8u);
+			OBJECT(hitter)->behaviour = (OBJECT(hitter)->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
+			AT16(OBJECT(hitter)->hit_box, -1) = object;
+		}
+	}
+	shadow_player = OBJECT(hitter)->shadow_player;
+	hitter_player_bits = shadow_player & 0x70u;
+	points = OBJECT(object)->points;
+	OBJECT(object)->points = (points & 0x8Fu) | hitter_player_bits;
+	OBJECT(object)->flags = 0x80u;
+	vitality = OBJECT(object)->vitality;
+	if (vitality != 0u)
+		state = 0xFFu;
+	else
+		state = 0xFEu;
+	OBJECT(object)->state = state;
+	OBJECT(object)->action = 0u;
+	OBJECT(object)->action_step = 0u;
+	return hitter;
+}
+
 /* Jumps to the enemies' hit check: an attack of kind 11 to 14 starts the reaction it calls for (a
    flinch, a knock-down, a spin or a knock-back). */
-void vector_enemy_take_special_hit(uint16_t object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
+void vector_enemy_take_special_hit_4p(uint16_t object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
 {
 	uint16_t reaction_handlers = (uint16_t)*p_reaction_handlers;
 
 	*p_reaction_handlers = reaction_handlers;
-	enemy_check_hit(object, p_reaction_handlers, p_left_caller);
+	enemy_check_hit_4p(object, p_reaction_handlers, p_left_caller);
+}
+
+/* Jumps to the enemies' hit check: an attack of kind 11 to 14 starts the reaction it calls for (a
+   flinch, a knock-down, a spin or a knock-back). */
+uint16_t vector_enemy_take_special_hit_2pj(uint16_t object, uint16_t object_2)
+{
+	return enemy_check_hit_2pj(object, object_2);
 }
 
 /* Jumps to the routine that marks a gone enemy's points to be scored and frees its place by the player
@@ -171,12 +226,6 @@ void unused_vector_enemy_on_screen(void)
 	enemy_on_screen(0u);
 }
 
-/* Jumps to print_game_text. */
-void vector_print_game_text(uint16_t text_number)
-{
-	print_game_text(text_number);
-}
-
 /* Jumps to clear_list_1_objects. */
 void vector_clear_list_1_objects(void)
 {
@@ -230,39 +279,64 @@ uint16_t vector_goon_start(uint16_t object)
 
 /* Jumps to the enemies' state 2: they go after a player, take a place by it and pick an action by their
    behaviour. */
-void vector_enemy_think(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_think_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
 	*p_u = u;
-	enemy_think(object, p_u, p_left_caller);
+	enemy_think_4p_2p(object, p_u, p_left_caller);
+}
+
+/* Jumps to the enemies' state 2: they go after a player, take a place by it and pick an action by their
+   behaviour. */
+uint16_t vector_enemy_think_2pj(uint16_t object)
+{
+	return enemy_think_2pj(object);
 }
 
 /* Jumps to the enemies' state 3: they run the action in field action. */
-void vector_enemy_act(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_act_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
 	*p_u = u;
-	enemy_attack(object, p_u, p_left_caller);
+	enemy_attack_4p_2p(object, p_u, p_left_caller);
+}
+
+/* Jumps to the enemies' state 3: they run the action in field action. */
+uint16_t vector_enemy_act_2pj(uint16_t object)
+{
+	return enemy_attack_2pj(object);
 }
 
 /* Jumps to the enemies' state 4: they run the shared hit reaction in field action. */
-void vector_enemy_react(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_react_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
 	*p_u = u;
-	enemy_hit_reaction(object, p_u, p_left_caller);
+	enemy_hit_reaction_4p(object, p_u, p_left_caller);
+}
+
+/* Jumps to the enemies' state 4: they run the shared hit reaction in field action. */
+uint16_t vector_enemy_react_2pj(uint16_t object)
+{
+	return enemy_hit_reaction_2pj(object);
 }
 
 /* Jumps to the enemies' state 5: they climb or jump to the floor field blocked found. */
-void vector_enemy_climb(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_climb_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
 	*p_u = u;
-	enemy_climb(object, p_u, p_left_caller);
+	enemy_climb_4p(object, p_u, p_left_caller);
+}
+
+/* Jumps to the enemies' state 5: they climb or jump to the floor field blocked found. */
+uint16_t vector_enemy_climb_2pj(uint16_t object)
+{
+	return enemy_climb_2pj(object);
 }
 
 /* Unused: jumps to enemy_become_goon. */
@@ -331,7 +405,7 @@ void vector_goon_setup(uint16_t object)
 
 /* Runs the enemy's shared hit reaction by field action; then, while work RAM 48B8 is under 0500, sends
    it into the pit reaction when there is no floor under it, else stops it at the walls. */
-void enemy_react_with_pits(uint16_t object)
+void enemy_react_with_pits_4p(uint16_t object)
 {
 	uint32_t negative = 0;
 	uint8_t action_step = 0, floor_cell = 0;
@@ -345,43 +419,125 @@ void enemy_react_with_pits(uint16_t object)
 	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
 	{
 	case 0:
-		enemy_flinch_from_behind(object, action_step, &ignored16, &left_caller);
+		enemy_flinch_from_behind_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 2:
-		enemy_flinch_kind_12(object, action_step, &ignored16, &left_caller);
+		enemy_flinch_kind_12_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 4:
-		enemy_knocked_forward(object, action_step, &ignored16, &left_caller);
+		enemy_knocked_forward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 6:
-		enemy_knocked_back(object, action_step, &ignored16, &left_caller);
+		enemy_knocked_back_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 8:
-		enemy_get_up(object, action_step, &ignored16, &left_caller);
+		enemy_get_up_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 10:
-		enemy_die(object, action_step, &ignored16, &left_caller);
+		enemy_die_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 12:
-		enemy_drop(object, action_step, &ignored16, &left_caller);
+		enemy_drop_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 14:
-		enemy_sent_flying(object, action_step, &ignored16, &left_caller);
+		enemy_sent_flying_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 16:
-		enemy_spin_backward(object, action_step, &ignored16, &left_caller);
+		enemy_spin_backward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 18:
-		enemy_flinch_kind_11(object, action_step, &ignored16, &left_caller);
+		enemy_flinch_kind_11_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 20:
-		enemy_defeated_forward(object, action_step, &ignored16, &left_caller);
+		enemy_defeated_forward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 22:
-		enemy_defeated_backward(object, action_step, &ignored16, &left_caller);
+		enemy_defeated_backward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 24:
-		enemy_pit(object, action_step, &ignored16, &left_caller);
+		enemy_pit_4p(object, action_step, &ignored16, &left_caller);
+		break;
+	}
+	if (left_caller != 0u)
+		return;
+	cemetery_position = cemetery_scroll;
+	if (cemetery_position >= 0x500u)
+	{
+		check_floor(object, ignored16);
+		return;
+	}
+	action_2 = OBJECT(object)->action;
+	if (action_2 == 0xCu)
+		return;
+	floor_probe = 0u;
+	floor_at_offset(object, &floor_probe, &negative);
+	floor_cell = (uint8_t)(floor_probe >> 8);
+	if ((int8_t)floor_cell < 0)
+	{
+		OBJECT(object)->action = 0xCu;
+		OBJECT(object)->action_step = 0u;
+	}
+}
+
+/* Runs the enemy's shared hit reaction by field action; then, while work RAM 48B8 is under 0500, sends
+   it into the pit reaction when there is no floor under it, else stops it at the walls. */
+void enemy_react_with_pits_2pj(uint16_t object)
+{
+	uint32_t negative = 0;
+	uint8_t action_step = 0, floor_cell = 0;
+	uint16_t floor_probe = 0, ignored16 = 0;
+	uint32_t left_caller = 0;
+	uint8_t action_2 = 0;
+	uint16_t action = 0, cemetery_position = 0;
+
+	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action_step = (uint8_t)action;
+	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
+	{
+	case 0:
+		enemy_flinch_from_behind_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 2:
+		enemy_flinch_kind_12_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 4:
+		enemy_knocked_forward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 6:
+		enemy_knocked_back_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 8:
+		enemy_get_up_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 10:
+		enemy_die_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 12:
+		enemy_drop_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 14:
+		enemy_sent_flying_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 16:
+		enemy_spin_backward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 18:
+		enemy_flinch_kind_11_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 20:
+		enemy_defeated_forward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 22:
+		enemy_defeated_backward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 24:
+		enemy_pit_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 26:
+		enemy_knocked_forward_far(object, action_step, &ignored16, &left_caller);
+		break;
+	case 28:
+		enemy_knocked_back_far(object, action_step, &ignored16, &left_caller);
 		break;
 	}
 	if (left_caller != 0u)
@@ -458,7 +614,7 @@ uint16_t clear_child_objects_2p(void)
 
 /* Runs the enemy's shared hit reaction by field action; then, for the actions under 0A, stops it at the
    walls. */
-void enemy_react_with_walls(uint16_t object)
+void enemy_react_with_walls_4p(uint16_t object)
 {
 	uint8_t action_step = 0;
 	uint16_t ignored16 = 0;
@@ -471,43 +627,113 @@ void enemy_react_with_walls(uint16_t object)
 	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
 	{
 	case 0:
-		enemy_flinch_from_behind(object, action_step, &ignored16, &left_caller);
+		enemy_flinch_from_behind_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 2:
-		enemy_flinch_kind_12(object, action_step, &ignored16, &left_caller);
+		enemy_flinch_kind_12_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 4:
-		enemy_knocked_forward(object, action_step, &ignored16, &left_caller);
+		enemy_knocked_forward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 6:
-		enemy_knocked_back(object, action_step, &ignored16, &left_caller);
+		enemy_knocked_back_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 8:
-		enemy_get_up(object, action_step, &ignored16, &left_caller);
+		enemy_get_up_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 10:
-		enemy_die(object, action_step, &ignored16, &left_caller);
+		enemy_die_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 12:
-		enemy_drop(object, action_step, &ignored16, &left_caller);
+		enemy_drop_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 14:
-		enemy_sent_flying(object, action_step, &ignored16, &left_caller);
+		enemy_sent_flying_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 16:
-		enemy_spin_backward(object, action_step, &ignored16, &left_caller);
+		enemy_spin_backward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 18:
-		enemy_flinch_kind_11(object, action_step, &ignored16, &left_caller);
+		enemy_flinch_kind_11_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 20:
-		enemy_defeated_forward(object, action_step, &ignored16, &left_caller);
+		enemy_defeated_forward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 22:
-		enemy_defeated_backward(object, action_step, &ignored16, &left_caller);
+		enemy_defeated_backward_4p(object, action_step, &ignored16, &left_caller);
 		break;
 	case 24:
-		enemy_pit(object, action_step, &ignored16, &left_caller);
+		enemy_pit_4p(object, action_step, &ignored16, &left_caller);
+		break;
+	}
+	if (left_caller != 0u)
+		return;
+	action_2 = OBJECT(object)->action;
+	if (action_2 < 0xAu)
+	{
+		check_floor(object, ignored16);
+		return;
+	}
+}
+
+/* Runs the enemy's shared hit reaction by field action; then, for the actions under 0A, stops it at the
+   walls. */
+void enemy_react_with_walls_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+	uint16_t ignored16 = 0;
+	uint32_t left_caller = 0;
+	uint8_t action_2 = 0;
+	uint16_t action = 0;
+
+	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action_step = (uint8_t)action;
+	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
+	{
+	case 0:
+		enemy_flinch_from_behind_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 2:
+		enemy_flinch_kind_12_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 4:
+		enemy_knocked_forward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 6:
+		enemy_knocked_back_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 8:
+		enemy_get_up_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 10:
+		enemy_die_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 12:
+		enemy_drop_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 14:
+		enemy_sent_flying_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 16:
+		enemy_spin_backward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 18:
+		enemy_flinch_kind_11_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 20:
+		enemy_defeated_forward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 22:
+		enemy_defeated_backward_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 24:
+		enemy_pit_2pj(object, action_step, &ignored16, &left_caller);
+		break;
+	case 26:
+		enemy_knocked_forward_far(object, action_step, &ignored16, &left_caller);
+		break;
+	case 28:
+		enemy_knocked_back_far(object, action_step, &ignored16, &left_caller);
 		break;
 	}
 	if (left_caller != 0u)
@@ -957,9 +1183,24 @@ void vector_find_free_slot(uint16_t list_number, uint16_t *p_u, uint32_t *p_slot
 }
 
 /* Jumps to queue_sound. */
-uint32_t vector_queue_sound(uint16_t command)
+uint32_t vector_queue_sound_4p(uint16_t command)
 {
-	return queue_sound(command);
+	return queue_sound_4p(command);
+}
+
+/* Jumps to queue_sound. */
+void vector_queue_sound_2pj(uint16_t command, uint32_t *p_zero, uint32_t *p_negative, uint32_t *p_overflow, uint32_t *p_carry)
+{
+	uint32_t zero = *p_zero;
+	uint32_t negative = *p_negative;
+	uint32_t overflow = *p_overflow;
+	uint32_t carry = *p_carry;
+
+	queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	*p_zero = zero;
+	*p_negative = negative;
+	*p_overflow = overflow;
+	*p_carry = carry;
 }
 
 /* Removes the object when its x is outside 0040-01BF; carry while it is inside. */
@@ -1106,9 +1347,17 @@ uint16_t vector_clear_text_layer_2p(void)
 }
 
 /* Jumps to queue_sound_always. */
-void vector_queue_sound_always(uint16_t command)
+void vector_queue_sound_always_4p(uint16_t command)
 {
-	queue_sound_always(command);
+	queue_sound_always_4p(command);
+}
+
+/* Jumps to queue_sound_always. */
+void vector_queue_sound_always_2pj(uint16_t command)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+
+	queue_sound_always_2pj(command, &zero, &negative, &overflow, &carry);
 }
 
 /* Jumps to insert_high_score. */
@@ -1281,14 +1530,14 @@ void vector_erase_text(uint16_t text)
 
 /* The enemies' hit check: an attack of kind 11 to 14 starts the reaction it calls for, or the defeat
    when the enemy's vitality is gone. */
-uint32_t enemy_take_special_hit_or_fall(uint16_t object)
+uint32_t enemy_take_special_hit_or_fall_4p(uint16_t object)
 {
 	uint8_t action = 0;
 	uint16_t ignored16 = 0;
 	uint32_t left_caller = 0;
 	uint8_t vitality = 0, hit_from_behind = 0, hit = 0;
 
-	enemy_take_hit(object, &ignored16, &left_caller);
+	enemy_take_hit_4p(object, &ignored16, &left_caller);
 	if (left_caller != 0u)
 	{
 		left_caller = 0u;
@@ -1311,7 +1560,7 @@ uint32_t enemy_take_special_hit_or_fall(uint16_t object)
 	{
 	case 0:
 	case 2:
-		enemy_react_to_hit(object);
+		enemy_react_to_hit_4p(object);
 		return left_caller;
 	case 4:
 		enemy_react_sent_flying(object);
@@ -1321,6 +1570,49 @@ uint32_t enemy_take_special_hit_or_fall(uint16_t object)
 		return left_caller;
 	}
 	unreachable();
+}
+
+/* The enemies' hit check: an attack of kind 11 to 14 starts the reaction it calls for, or the defeat
+   when the enemy's vitality is gone. */
+void enemy_take_special_hit_or_fall_2pj(uint16_t object)
+{
+	uint8_t action = 0;
+	uint16_t ignored16 = 0;
+	uint32_t left_caller = 0;
+	uint8_t vitality = 0, hit_from_behind = 0, hit = 0;
+
+	enemy_take_hit_2pj(object, &ignored16, &left_caller);
+	if (left_caller != 0u)
+		return;
+	vitality = OBJECT(object)->vitality;
+	if (vitality == 0u)
+	{
+		hit_from_behind = OBJECT(object)->hit_from_behind;
+		if (hit_from_behind == 0u)
+			action = 0xBu;
+		else
+			action = 0xAu;
+		OBJECT(object)->action = action;
+		OBJECT(object)->action_step = 0u;
+		return;
+	}
+	hit = OBJECT(object)->hit;
+	switch ((int8_t)(uint8_t)((hit - 0x11u) << 1))
+	{
+	case 0:
+	case 2:
+		enemy_react_to_hit_2pj(object);
+		return;
+	case 4:
+		enemy_react_sent_flying(object);
+		return;
+	case 6:
+		enemy_react_knocked_down(object);
+		return;
+	case 8:
+		enemy_react_knocked_far(object);
+		return;
+	}
 }
 
 /* Jumps to the routine that queues the scene's music. */
@@ -1522,13 +1814,24 @@ void erase_big_text(uint16_t text)
 }
 
 /* Unused: goes to print_big_character. */
-void unused_vector_to_print_big_character(uint16_t x, uint16_t d)
+void unused_vector_to_print_big_character_2p(uint16_t x, uint16_t d)
 {
-	print_big_character(x, d);
+	print_big_character_2p(x, d);
+}
+
+/* Unused: goes to print_big_character. */
+uint32_t unused_vector_to_print_big_character_2pj(uint16_t x, uint16_t d)
+{
+	return print_big_character_2pj(x, d);
 }
 
 /* Goes to print_big_text (the ending's staff roll calls it here) */
 void print_big_text_vector(uint16_t u, uint16_t d)
 {
 	print_big_text_2p(u, d);
+}
+
+void sub_0780C0(uint16_t text_number)
+{
+	print_game_text(text_number);
 }

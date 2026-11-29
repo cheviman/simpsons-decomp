@@ -149,10 +149,21 @@ void fat_goon_jumper_start(uint16_t object)
 
 /* Sets the kind 85 fighter up on a fat goon's setup: its own sprites and a behaviour of heavy strikes
    only. */
-void kind_85_setup(uint16_t object)
+void kind_85_setup_4p(uint16_t object)
 {
 	fat_goon_base_setup(object);
 	fat_goon_weaken(object);
+	OBJECT(object)->kind = 0x85u;
+	OBJECT(object)->behaviour = 0x7762u;
+}
+
+/* Sets the kind 85 fighter up on a fat goon's setup: its own sprites and a behaviour of heavy strikes
+   only. */
+void kind_85_setup_2pj(uint16_t object)
+{
+	fat_goon_base_setup(object);
+	fat_goon_weaken(object);
+	OBJECT(object)->points = 3u;
 	OBJECT(object)->kind = 0x85u;
 	OBJECT(object)->behaviour = 0x7762u;
 }
@@ -216,7 +227,7 @@ void fat_goon_drop_start(uint16_t object)
 }
 
 /* Runs the dropping fat goon's route by its substep. */
-void fat_goon_drop_route_update(uint16_t object)
+void fat_goon_drop_route_update_4p(uint16_t object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -261,7 +272,7 @@ void fat_goon_drop_route_update(uint16_t object)
 		case 50:
 		case 98:
 		case 114:
-			vector_enemy_think(object, &ignored16, &ignored);
+			vector_enemy_think_4p(object, &ignored16, &ignored);
 			return;
 		case -80:
 		case -62:
@@ -273,7 +284,7 @@ void fat_goon_drop_route_update(uint16_t object)
 		case 52:
 		case 100:
 		case 116:
-			vector_enemy_act(object, &ignored16, &ignored);
+			vector_enemy_act_4p(object, &ignored16, &ignored);
 			return;
 		case -78:
 		case -60:
@@ -285,7 +296,7 @@ void fat_goon_drop_route_update(uint16_t object)
 		case 54:
 		case 102:
 		case 118:
-			vector_enemy_react(object, &ignored16, &ignored);
+			vector_enemy_react_4p(object, &ignored16, &ignored);
 			return;
 		case -76:
 		case -58:
@@ -297,7 +308,106 @@ void fat_goon_drop_route_update(uint16_t object)
 		case 56:
 		case 104:
 		case 120:
-			vector_enemy_climb(object, &ignored16, &ignored);
+			vector_enemy_climb_4p(object, &ignored16, &ignored);
+			return;
+		case -24:
+			fat_goon_waiting_start(object);
+			return;
+		case -22:
+			fat_goon_waiting(object);
+			return;
+		case -12:
+			fat_goon_drop_start(object);
+			return;
+		case -10:
+			continue;
+		}
+		break;
+	}
+	fat_goon_drop_walk_up(object);
+}
+
+/* Runs the dropping fat goon's route by its substep. */
+void fat_goon_drop_route_update_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	for (;;)
+	{
+		action_step = OBJECT(object)->action_step;
+		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+		{
+		case 0:
+			fat_goon_drop_fall(object);
+			return;
+		case 2:
+			fat_goon_drop_take_route(object);
+			return;
+		case 4:
+			fat_goon_drop_walk_up_left(object);
+			return;
+		case 6:
+		case 16:
+			fat_goon_drop_walk_to_floor(object);
+			return;
+		case 8:
+			fat_goon_drop_walk_right(object);
+			return;
+		case 10:
+			fat_goon_drop_stop(object);
+			return;
+		case 12:
+			fat_goon_drop_fall_again(object);
+			return;
+		case 14:
+			break;
+		case -82:
+		case -64:
+		case -52:
+		case -40:
+		case -20:
+		case -8:
+		case 30:
+		case 50:
+		case 98:
+		case 114:
+			vector_enemy_think_2pj(object);
+			return;
+		case -80:
+		case -62:
+		case -50:
+		case -38:
+		case -18:
+		case -6:
+		case 32:
+		case 52:
+		case 100:
+		case 116:
+			vector_enemy_act_2pj(object);
+			return;
+		case -78:
+		case -60:
+		case -48:
+		case -36:
+		case -16:
+		case -4:
+		case 34:
+		case 54:
+		case 102:
+		case 118:
+			vector_enemy_react_2pj(object);
+			return;
+		case -76:
+		case -58:
+		case -46:
+		case -34:
+		case -14:
+		case -2:
+		case 36:
+		case 56:
+		case 104:
+		case 120:
+			vector_enemy_climb_2pj(object);
 			return;
 		case -24:
 			fat_goon_waiting_start(object);
@@ -452,7 +562,7 @@ void fat_goon_drop_walk_up(uint16_t object)
 }
 
 /* Runs the steps of the fat goon that walks up onto any floor, by its substep. */
-void fat_goon_entrance_to_floor_steps(uint16_t object)
+void fat_goon_entrance_to_floor_steps_4p(uint16_t object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -494,7 +604,7 @@ void fat_goon_entrance_to_floor_steps(uint16_t object)
 		case 60:
 		case 76:
 		case 102:
-			vector_enemy_think(object, &ignored16, &ignored);
+			vector_enemy_think_4p(object, &ignored16, &ignored);
 			return;
 		case -118:
 		case -100:
@@ -507,7 +617,7 @@ void fat_goon_entrance_to_floor_steps(uint16_t object)
 		case 62:
 		case 78:
 		case 104:
-			vector_enemy_act(object, &ignored16, &ignored);
+			vector_enemy_act_4p(object, &ignored16, &ignored);
 			return;
 		case -116:
 		case -98:
@@ -520,7 +630,7 @@ void fat_goon_entrance_to_floor_steps(uint16_t object)
 		case 64:
 		case 80:
 		case 106:
-			vector_enemy_react(object, &ignored16, &ignored);
+			vector_enemy_react_4p(object, &ignored16, &ignored);
 			return;
 		case -114:
 		case -96:
@@ -533,14 +643,104 @@ void fat_goon_entrance_to_floor_steps(uint16_t object)
 		case 66:
 		case 82:
 		case 108:
-			vector_enemy_climb(object, &ignored16, &ignored);
+			vector_enemy_climb_4p(object, &ignored16, &ignored);
 			return;
 		case -10:
 			continue;
 		}
 		break;
 	}
-	fat_goon_entrance_steps(object);
+	fat_goon_entrance_steps_4p(object);
+}
+
+/* Runs the steps of the fat goon that walks up onto any floor, by its substep. */
+void fat_goon_entrance_to_floor_steps_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	for (;;)
+	{
+		action_step = OBJECT(object)->action_step;
+		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+		{
+		case 0:
+			fat_goon_entrance_show(object);
+			return;
+		case 2:
+		case 50:
+			fat_goon_entrance_walk_out(object);
+			return;
+		case 4:
+			fat_goon_reach_any_floor(object);
+			return;
+		case 6:
+		case 54:
+			fat_goon_entrance_end(object);
+			return;
+		case -12:
+		case 8:
+			fat_goon_entrance_start(object);
+			return;
+		case 10:
+			break;
+		case -120:
+		case -102:
+		case -90:
+		case -78:
+		case -58:
+		case -46:
+		case -8:
+		case 12:
+		case 60:
+		case 76:
+		case 102:
+			vector_enemy_think_2pj(object);
+			return;
+		case -118:
+		case -100:
+		case -88:
+		case -76:
+		case -56:
+		case -44:
+		case -6:
+		case 14:
+		case 62:
+		case 78:
+		case 104:
+			vector_enemy_act_2pj(object);
+			return;
+		case -116:
+		case -98:
+		case -86:
+		case -74:
+		case -54:
+		case -42:
+		case -4:
+		case 16:
+		case 64:
+		case 80:
+		case 106:
+			vector_enemy_react_2pj(object);
+			return;
+		case -114:
+		case -96:
+		case -84:
+		case -72:
+		case -52:
+		case -40:
+		case -2:
+		case 18:
+		case 66:
+		case 82:
+		case 108:
+			vector_enemy_climb_2pj(object);
+			return;
+		case -10:
+			continue;
+		}
+		break;
+	}
+	fat_goon_entrance_steps_2pj(object);
 }
 
 /* Shows the fat goon with sprite priority 1 (field 09 bits 4-5). */
@@ -597,7 +797,7 @@ void fat_goon_entrance_start(uint16_t object)
 }
 
 /* Runs the steps of the fat goon stepping out onto the ground, by its substep. */
-void fat_goon_entrance_steps(uint16_t object)
+void fat_goon_entrance_steps_4p(uint16_t object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -632,7 +832,7 @@ void fat_goon_entrance_steps(uint16_t object)
 		fat_goon_walk_in_start(object);
 		return;
 	case 14:
-		fat_goon_walk_in_steps(object);
+		fat_goon_walk_in_steps_4p(object);
 		return;
 	case -122:
 	case -102:
@@ -644,7 +844,7 @@ void fat_goon_entrance_steps(uint16_t object)
 	case 58:
 	case 86:
 	case 120:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think_4p(object, &ignored16, &ignored);
 		return;
 	case -120:
 	case -100:
@@ -656,7 +856,7 @@ void fat_goon_entrance_steps(uint16_t object)
 	case 60:
 	case 88:
 	case 122:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act_4p(object, &ignored16, &ignored);
 		return;
 	case -118:
 	case -98:
@@ -668,7 +868,7 @@ void fat_goon_entrance_steps(uint16_t object)
 	case 62:
 	case 90:
 	case 124:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react_4p(object, &ignored16, &ignored);
 		return;
 	case -128:
 	case -116:
@@ -681,7 +881,7 @@ void fat_goon_entrance_steps(uint16_t object)
 	case 64:
 	case 92:
 	case 126:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb_4p(object, &ignored16, &ignored);
 		return;
 	case 24:
 		fat_goon_walk_in_go(object);
@@ -693,7 +893,116 @@ void fat_goon_entrance_steps(uint16_t object)
 		fat_goon_from_back_start(object);
 		return;
 	case 30:
-		fat_goon_from_back_steps(object);
+		fat_goon_from_back_steps_4p(object);
+		return;
+	case 40:
+		fat_goon_from_back_place(object);
+		return;
+	case 42:
+		fat_goon_from_back_walk(object);
+		return;
+	case 44:
+		fat_goon_from_back_wait(object);
+		return;
+	}
+}
+
+/* Runs the steps of the fat goon stepping out onto the ground, by its substep. */
+void fat_goon_entrance_steps_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_entrance_appear(object);
+		return;
+	case 2:
+		fat_goon_entrance_pose(object);
+		return;
+	case 4:
+		fat_goon_entrance_pose_end(object);
+		return;
+	case -42:
+	case 6:
+		fat_goon_entrance_walk_out(object);
+		return;
+	case 8:
+	case 112:
+		fat_goon_reach_ground(object);
+		return;
+	case -38:
+	case 10:
+	case 114:
+		fat_goon_entrance_end(object);
+		return;
+	case 12:
+		fat_goon_walk_in_start(object);
+		return;
+	case 14:
+		fat_goon_walk_in_steps_2pj(object);
+		return;
+	case -122:
+	case -102:
+	case -90:
+	case -52:
+	case -32:
+	case 16:
+	case 32:
+	case 58:
+	case 86:
+	case 120:
+		vector_enemy_think_2pj(object);
+		return;
+	case -120:
+	case -100:
+	case -88:
+	case -50:
+	case -30:
+	case 18:
+	case 34:
+	case 60:
+	case 88:
+	case 122:
+		vector_enemy_act_2pj(object);
+		return;
+	case -118:
+	case -98:
+	case -86:
+	case -48:
+	case -28:
+	case 20:
+	case 36:
+	case 62:
+	case 90:
+	case 124:
+		vector_enemy_react_2pj(object);
+		return;
+	case -128:
+	case -116:
+	case -96:
+	case -84:
+	case -46:
+	case -26:
+	case 22:
+	case 38:
+	case 64:
+	case 92:
+	case 126:
+		vector_enemy_climb_2pj(object);
+		return;
+	case 24:
+		fat_goon_walk_in_go(object);
+		return;
+	case 26:
+		fat_goon_walk_in_end(object);
+		return;
+	case 28:
+		fat_goon_from_back_start(object);
+		return;
+	case 30:
+		fat_goon_from_back_steps_2pj(object);
 		return;
 	case 40:
 		fat_goon_from_back_place(object);
@@ -782,7 +1091,7 @@ void fat_goon_walk_in_start(uint16_t object)
 }
 
 /* Runs the steps of the walking-in fat goon by its substep, keeping its priority by the floor. */
-void fat_goon_walk_in_steps(uint16_t object)
+void fat_goon_walk_in_steps_4p(uint16_t object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -803,7 +1112,7 @@ void fat_goon_walk_in_steps(uint16_t object)
 		fat_goon_from_back_start(object);
 		break;
 	case 6:
-		fat_goon_from_back_steps(object);
+		fat_goon_from_back_steps_4p(object);
 		break;
 	case -126:
 	case -114:
@@ -814,7 +1123,7 @@ void fat_goon_walk_in_steps(uint16_t object)
 	case 34:
 	case 62:
 	case 96:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think_4p(object, &ignored16, &ignored);
 		break;
 	case -124:
 	case -112:
@@ -825,7 +1134,7 @@ void fat_goon_walk_in_steps(uint16_t object)
 	case 36:
 	case 64:
 	case 98:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act_4p(object, &ignored16, &ignored);
 		break;
 	case -122:
 	case -110:
@@ -836,7 +1145,7 @@ void fat_goon_walk_in_steps(uint16_t object)
 	case 38:
 	case 66:
 	case 100:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react_4p(object, &ignored16, &ignored);
 		break;
 	case -120:
 	case -108:
@@ -847,7 +1156,7 @@ void fat_goon_walk_in_steps(uint16_t object)
 	case 40:
 	case 68:
 	case 102:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb_4p(object, &ignored16, &ignored);
 		break;
 	case 16:
 		fat_goon_from_back_place(object);
@@ -884,7 +1193,125 @@ void fat_goon_walk_in_steps(uint16_t object)
 		fat_goon_walk_in_start(object);
 		break;
 	case -10:
-		fat_goon_walk_in_steps(object);
+		fat_goon_walk_in_steps_4p(object);
+		break;
+	}
+	floor_cell = 0u;
+	vector_floor_at_offset(object, &floor_cell, &negative);
+	cell = (uint8_t)(floor_cell >> 8);
+	if ((int8_t)cell >= 0)
+	{
+		cell_seen = cell;
+		priority_bits = cell & 0x30u;
+		attributes = OBJECT(object)->attributes;
+		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	}
+}
+
+/* Runs the steps of the walking-in fat goon by its substep, keeping its priority by the floor. */
+void fat_goon_walk_in_steps_2pj(uint16_t object)
+{
+	uint32_t negative = 0;
+	uint8_t cell = 0;
+	uint16_t floor_cell = 0;
+	uint8_t action_step = 0, attributes = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_walk_in_go(object);
+		break;
+	case 2:
+		fat_goon_walk_in_end(object);
+		break;
+	case 4:
+		fat_goon_from_back_start(object);
+		break;
+	case 6:
+		fat_goon_from_back_steps_2pj(object);
+		break;
+	case -126:
+	case -114:
+	case -76:
+	case -56:
+	case -8:
+	case 8:
+	case 34:
+	case 62:
+	case 96:
+		vector_enemy_think_2pj(object);
+		break;
+	case -124:
+	case -112:
+	case -74:
+	case -54:
+	case -6:
+	case 10:
+	case 36:
+	case 64:
+	case 98:
+		vector_enemy_act_2pj(object);
+		break;
+	case -122:
+	case -110:
+	case -72:
+	case -52:
+	case -4:
+	case 12:
+	case 38:
+	case 66:
+	case 100:
+		vector_enemy_react_2pj(object);
+		break;
+	case -120:
+	case -108:
+	case -70:
+	case -50:
+	case -2:
+	case 14:
+	case 40:
+	case 68:
+	case 102:
+		vector_enemy_climb_2pj(object);
+		break;
+	case 16:
+		fat_goon_from_back_place(object);
+		break;
+	case 18:
+		fat_goon_from_back_walk(object);
+		break;
+	case 20:
+		fat_goon_from_back_wait(object);
+		break;
+	case -16:
+	case 88:
+		fat_goon_reach_ground(object);
+		break;
+	case -62:
+	case -14:
+	case 90:
+		fat_goon_entrance_end(object);
+		break;
+	case -66:
+	case -18:
+		fat_goon_entrance_walk_out(object);
+		break;
+	case -24:
+		fat_goon_entrance_appear(object);
+		break;
+	case -22:
+		fat_goon_entrance_pose(object);
+		break;
+	case -20:
+		fat_goon_entrance_pose_end(object);
+		break;
+	case -12:
+		fat_goon_walk_in_start(object);
+		break;
+	case -10:
+		fat_goon_walk_in_steps_2pj(object);
 		break;
 	}
 	floor_cell = 0u;
@@ -958,7 +1385,7 @@ void fat_goon_from_back_start(uint16_t object)
 }
 
 /* Runs the steps of the fat goon coming from the back, by its substep. */
-void fat_goon_from_back_steps(uint16_t object)
+void fat_goon_from_back_steps_4p(uint16_t object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -984,7 +1411,7 @@ void fat_goon_from_back_steps(uint16_t object)
 		case 18:
 		case 46:
 		case 80:
-			vector_enemy_think(object, &ignored16, &ignored);
+			vector_enemy_think_4p(object, &ignored16, &ignored);
 			return;
 		case -128:
 		case -90:
@@ -994,7 +1421,7 @@ void fat_goon_from_back_steps(uint16_t object)
 		case 20:
 		case 48:
 		case 82:
-			vector_enemy_act(object, &ignored16, &ignored);
+			vector_enemy_act_4p(object, &ignored16, &ignored);
 			return;
 		case -126:
 		case -88:
@@ -1004,7 +1431,7 @@ void fat_goon_from_back_steps(uint16_t object)
 		case 22:
 		case 50:
 		case 84:
-			vector_enemy_react(object, &ignored16, &ignored);
+			vector_enemy_react_4p(object, &ignored16, &ignored);
 			return;
 		case -124:
 		case -86:
@@ -1014,7 +1441,7 @@ void fat_goon_from_back_steps(uint16_t object)
 		case 24:
 		case 52:
 		case 86:
-			vector_enemy_climb(object, &ignored16, &ignored);
+			vector_enemy_climb_4p(object, &ignored16, &ignored);
 			return;
 		case -32:
 		case 72:
@@ -1042,7 +1469,109 @@ void fat_goon_from_back_steps(uint16_t object)
 			fat_goon_walk_in_start(object);
 			return;
 		case -26:
-			fat_goon_walk_in_steps(object);
+			fat_goon_walk_in_steps_4p(object);
+			return;
+		case -16:
+			fat_goon_walk_in_go(object);
+			return;
+		case -14:
+			fat_goon_walk_in_end(object);
+			return;
+		case -12:
+			fat_goon_from_back_start(object);
+			return;
+		case -10:
+			continue;
+		}
+		break;
+	}
+	fat_goon_from_back_wait(object);
+}
+
+/* Runs the steps of the fat goon coming from the back, by its substep. */
+void fat_goon_from_back_steps_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	for (;;)
+	{
+		action_step = OBJECT(object)->action_step;
+		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+		{
+		case 0:
+			fat_goon_from_back_place(object);
+			return;
+		case 2:
+			fat_goon_from_back_walk(object);
+			return;
+		case 4:
+			break;
+		case -92:
+		case -72:
+		case -24:
+		case -8:
+		case 18:
+		case 46:
+		case 80:
+			vector_enemy_think_2pj(object);
+			return;
+		case -128:
+		case -90:
+		case -70:
+		case -22:
+		case -6:
+		case 20:
+		case 48:
+		case 82:
+			vector_enemy_act_2pj(object);
+			return;
+		case -126:
+		case -88:
+		case -68:
+		case -20:
+		case -4:
+		case 22:
+		case 50:
+		case 84:
+			vector_enemy_react_2pj(object);
+			return;
+		case -124:
+		case -86:
+		case -66:
+		case -18:
+		case -2:
+		case 24:
+		case 52:
+		case 86:
+			vector_enemy_climb_2pj(object);
+			return;
+		case -32:
+		case 72:
+			fat_goon_reach_ground(object);
+			return;
+		case -78:
+		case -30:
+		case 74:
+			fat_goon_entrance_end(object);
+			return;
+		case -82:
+		case -34:
+			fat_goon_entrance_walk_out(object);
+			return;
+		case -40:
+			fat_goon_entrance_appear(object);
+			return;
+		case -38:
+			fat_goon_entrance_pose(object);
+			return;
+		case -36:
+			fat_goon_entrance_pose_end(object);
+			return;
+		case -28:
+			fat_goon_walk_in_start(object);
+			return;
+		case -26:
+			fat_goon_walk_in_steps_2pj(object);
 			return;
 		case -16:
 			fat_goon_walk_in_go(object);
@@ -1152,7 +1681,7 @@ void fat_goon_thrower_start(uint16_t object)
 }
 
 /* Runs the thrower's steps by its substep, stopping where the floor ahead changes. */
-void fat_goon_thrower_steps(uint16_t object)
+void fat_goon_thrower_steps_4p(uint16_t object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -1182,7 +1711,7 @@ void fat_goon_thrower_steps(uint16_t object)
 	case -8:
 	case 20:
 	case 54:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think_4p(object, &ignored16, &ignored);
 		break;
 	case -116:
 	case -96:
@@ -1191,7 +1720,7 @@ void fat_goon_thrower_steps(uint16_t object)
 	case -6:
 	case 22:
 	case 56:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act_4p(object, &ignored16, &ignored);
 		break;
 	case -114:
 	case -94:
@@ -1200,7 +1729,7 @@ void fat_goon_thrower_steps(uint16_t object)
 	case -4:
 	case 24:
 	case 58:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react_4p(object, &ignored16, &ignored);
 		break;
 	case -112:
 	case -92:
@@ -1209,13 +1738,89 @@ void fat_goon_thrower_steps(uint16_t object)
 	case -2:
 	case 26:
 	case 60:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb_4p(object, &ignored16, &ignored);
 		break;
 	case -12:
 		fat_goon_thrower_start(object);
 		break;
 	case -10:
-		fat_goon_thrower_steps(object);
+		fat_goon_thrower_steps_4p(object);
+		break;
+	}
+	vector_floor_ahead(object, &floor_cell, &negative);
+	cell = (uint8_t)(floor_cell >> 8);
+	start_cell = OBJECT(object)->fat_goon_thrower.start_cell;
+	if (cell != start_cell)
+	{
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->y_speed = 0;
+	}
+}
+
+/* Runs the thrower's steps by its substep, stopping where the floor ahead changes. */
+void fat_goon_thrower_steps_2pj(uint16_t object)
+{
+	uint32_t negative = 0;
+	uint8_t cell = 0;
+	uint16_t floor_cell = 0;
+	uint8_t action_step = 0, start_cell = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_thrower_pick_up(object);
+		break;
+	case 2:
+		fat_goon_thrower_carry(object);
+		break;
+	case 4:
+		fat_goon_thrower_throw(object);
+		break;
+	case 6:
+		fat_goon_thrower_end(object);
+		break;
+	case -118:
+	case -98:
+	case -50:
+	case -34:
+	case -8:
+	case 20:
+	case 54:
+		vector_enemy_think_2pj(object);
+		break;
+	case -116:
+	case -96:
+	case -48:
+	case -32:
+	case -6:
+	case 22:
+	case 56:
+		vector_enemy_act_2pj(object);
+		break;
+	case -114:
+	case -94:
+	case -46:
+	case -30:
+	case -4:
+	case 24:
+	case 58:
+		vector_enemy_react_2pj(object);
+		break;
+	case -112:
+	case -92:
+	case -44:
+	case -28:
+	case -2:
+	case 26:
+	case 60:
+		vector_enemy_climb_2pj(object);
+		break;
+	case -12:
+		fat_goon_thrower_start(object);
+		break;
+	case -10:
+		fat_goon_thrower_steps_2pj(object);
 		break;
 	}
 	vector_floor_ahead(object, &floor_cell, &negative);
@@ -1497,28 +2102,28 @@ void fat_goon_delayed_steps_4p(uint16_t object)
 	case -52:
 	case -24:
 	case 10:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think_4p(object, &ignored16, &ignored);
 		return;
 	case -92:
 	case -76:
 	case -50:
 	case -22:
 	case 12:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act_4p(object, &ignored16, &ignored);
 		return;
 	case -90:
 	case -74:
 	case -48:
 	case -20:
 	case 14:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react_4p(object, &ignored16, &ignored);
 		return;
 	case -88:
 	case -72:
 	case -46:
 	case -18:
 	case 16:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb_4p(object, &ignored16, &ignored);
 		return;
 	case 18:
 		fat_goon_descent_fall(object);
@@ -1567,28 +2172,90 @@ void fat_goon_delayed_steps_2p(uint16_t object)
 	case -52:
 	case -24:
 	case 10:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think_4p(object, &ignored16, &ignored);
 		return;
 	case -92:
 	case -76:
 	case -50:
 	case -22:
 	case 12:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act_4p(object, &ignored16, &ignored);
 		return;
 	case -90:
 	case -74:
 	case -48:
 	case -20:
 	case 14:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react_4p(object, &ignored16, &ignored);
 		return;
 	case -88:
 	case -72:
 	case -46:
 	case -18:
 	case 16:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		return;
+	case 18:
+		fat_goon_descent_fall(object);
+		return;
+	case 20:
+		fat_goon_descent_land(object);
+		return;
+	}
+}
+
+/* Runs the delayed fat goon's steps by its substep. */
+void fat_goon_delayed_steps_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_delayed_appear(object);
+		return;
+	case -102:
+	case 2:
+		fat_goon_reach_ground(object);
+		return;
+	case -100:
+	case 4:
+		fat_goon_entrance_end(object);
+		return;
+	case 6:
+		fat_goon_descent_start(object);
+		return;
+	case 8:
+		fat_goon_descent_steps_2pj(object);
+		return;
+	case -94:
+	case -78:
+	case -52:
+	case -24:
+	case 10:
+		vector_enemy_think_2pj(object);
+		return;
+	case -92:
+	case -76:
+	case -50:
+	case -22:
+	case 12:
+		vector_enemy_act_2pj(object);
+		return;
+	case -90:
+	case -74:
+	case -48:
+	case -20:
+	case 14:
+		vector_enemy_react_2pj(object);
+		return;
+	case -88:
+	case -72:
+	case -46:
+	case -18:
+	case 16:
+		vector_enemy_climb_2pj(object);
 		return;
 	case 18:
 		fat_goon_descent_fall(object);
@@ -1691,28 +2358,28 @@ void fat_goon_descent_steps_4p(uint16_t object)
 	case -70:
 	case -42:
 	case -8:
-		vector_enemy_think(object, &steps, &ignored);
+		vector_enemy_think_4p(object, &steps, &ignored);
 		break;
 	case -110:
 	case -94:
 	case -68:
 	case -40:
 	case -6:
-		vector_enemy_act(object, &steps, &ignored);
+		vector_enemy_act_4p(object, &steps, &ignored);
 		break;
 	case -108:
 	case -92:
 	case -66:
 	case -38:
 	case -4:
-		vector_enemy_react(object, &steps, &ignored);
+		vector_enemy_react_4p(object, &steps, &ignored);
 		break;
 	case -106:
 	case -90:
 	case -64:
 	case -36:
 	case -2:
-		vector_enemy_climb(object, &steps, &ignored);
+		vector_enemy_climb_4p(object, &steps, &ignored);
 		break;
 	case -32:
 	case -28:
@@ -1762,28 +2429,28 @@ void fat_goon_descent_steps_2p(uint16_t object)
 	case -70:
 	case -42:
 	case -8:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think_4p(object, &ignored16, &ignored);
 		break;
 	case -110:
 	case -94:
 	case -68:
 	case -40:
 	case -6:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act_4p(object, &ignored16, &ignored);
 		break;
 	case -108:
 	case -92:
 	case -66:
 	case -38:
 	case -4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react_4p(object, &ignored16, &ignored);
 		break;
 	case -106:
 	case -90:
 	case -64:
 	case -36:
 	case -2:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb_4p(object, &ignored16, &ignored);
 		break;
 	case -18:
 		fat_goon_delayed_appear(object);
@@ -1793,6 +2460,69 @@ void fat_goon_descent_steps_2p(uint16_t object)
 		break;
 	case -10:
 		fat_goon_descent_steps_2p(object);
+		break;
+	}
+	vector_face_direction(object);
+}
+
+/* Runs the descending fat goon's steps by its substep, facing its target. */
+void fat_goon_descent_steps_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_descent_fall(object);
+		break;
+	case 2:
+		fat_goon_descent_land(object);
+		break;
+	case -120:
+	case -16:
+		fat_goon_reach_ground(object);
+		break;
+	case -118:
+	case -14:
+		fat_goon_entrance_end(object);
+		break;
+	case -112:
+	case -96:
+	case -70:
+	case -42:
+	case -8:
+		vector_enemy_think_2pj(object);
+		break;
+	case -110:
+	case -94:
+	case -68:
+	case -40:
+	case -6:
+		vector_enemy_act_2pj(object);
+		break;
+	case -108:
+	case -92:
+	case -66:
+	case -38:
+	case -4:
+		vector_enemy_react_2pj(object);
+		break;
+	case -106:
+	case -90:
+	case -64:
+	case -36:
+	case -2:
+		vector_enemy_climb_2pj(object);
+		break;
+	case -18:
+		fat_goon_delayed_appear(object);
+		break;
+	case -12:
+		fat_goon_descent_start(object);
+		break;
+	case -10:
+		fat_goon_descent_steps_2pj(object);
 		break;
 	}
 	vector_face_direction(object);
@@ -1892,7 +2622,7 @@ void fat_goon_jump_in_start(uint16_t object)
 }
 
 /* Runs the steps of the fat goon jumping in, by its substep. */
-void fat_goon_jump_in_steps(uint16_t object)
+void fat_goon_jump_in_steps_4p(uint16_t object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -1915,19 +2645,58 @@ void fat_goon_jump_in_steps(uint16_t object)
 		return;
 	case -12:
 	case 8:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think_4p(object, &ignored16, &ignored);
 		return;
 	case -10:
 	case 10:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act_4p(object, &ignored16, &ignored);
 		return;
 	case -8:
 	case 12:
-		enemy_react_with_pits(object);
+		enemy_react_with_pits_4p(object);
 		return;
 	case -6:
 	case 14:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		return;
+	}
+}
+
+/* Runs the steps of the fat goon jumping in, by its substep. */
+void fat_goon_jump_in_steps_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		fat_goon_jump_in_jump(object);
+		return;
+	case 2:
+		fat_goon_jump_in_land(object);
+		return;
+	case 4:
+		fat_goon_from_below_start(object);
+		return;
+	case 6:
+		fat_goon_from_below_steps(object);
+		return;
+	case -12:
+	case 8:
+		vector_enemy_think_2pj(object);
+		return;
+	case -10:
+	case 10:
+		vector_enemy_act_2pj(object);
+		return;
+	case -8:
+	case 12:
+		enemy_react_with_pits_2pj(object);
+		return;
+	case -6:
+	case 14:
+		vector_enemy_climb_2pj(object);
 		return;
 	}
 }

@@ -58,7 +58,7 @@ void fat_goon_bump_wind_up(uint16_t object)
 }
 
 /* At the animation's mark, backs the fat goon into its target with the bump's hit box and sound 7600. */
-void fat_goon_bump_move(uint16_t object)
+void fat_goon_bump_move_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0, attributes = 0, action_step = 0, attributes_2 = 0;
@@ -80,7 +80,36 @@ void fat_goon_bump_move(uint16_t object)
 	attributes_2 = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = attributes_2 ^ 0x40u;
 	command = 0x7600u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	leftover_y = fat_goon_bump_move_box_ADDRESS;
+	vector_set_hit_box(object);
+}
+
+/* At the animation's mark, backs the fat goon into its target with the bump's hit box and sound 7600. */
+void fat_goon_bump_move_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t animation_flags = 0, attributes = 0, action_step = 0, attributes_2 = 0;
+	uint16_t x_speed = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 2u) == 0u)
+		return;
+	OBJECT(object)->x_speed = 0x80;
+	attributes = OBJECT(object)->attributes;
+	if ((attributes & 0x40u) != 0u)
+	{
+		x_speed = OBJECT(object)->x_speed;
+		OBJECT(object)->x_speed = 0u - x_speed;
+	}
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	face_movement(object);
+	attributes_2 = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = attributes_2 ^ 0x40u;
+	command = 0x7600u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	leftover_y = fat_goon_bump_move_box_ADDRESS;
 	vector_set_hit_box(object);
 }
@@ -435,7 +464,7 @@ void fat_goon_heavy_strike_swing(uint16_t object)
 }
 
 /* At the swing's mark, puts out the heavy strike's hit box with sound 2000. */
-void fat_goon_heavy_strike_hit(uint16_t object)
+void fat_goon_heavy_strike_hit_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0, action_step = 0;
@@ -448,7 +477,25 @@ void fat_goon_heavy_strike_hit(uint16_t object)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+}
+
+/* At the swing's mark, puts out the heavy strike's hit box with sound 2000. */
+void fat_goon_heavy_strike_hit_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t animation_flags = 0, action_step = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 2u) == 0u)
+		return;
+	leftover_y = fat_goon_heavy_strike_hit_box_ADDRESS;
+	vector_set_hit_box(object);
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	command = 0x2000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 }
 
 /* Heads for its target to grab it, unless the target is gone or already held. */
@@ -706,7 +753,7 @@ uint16_t fat_goon_grab(uint16_t object)
 
 /* Squeezes the held player (sound 2000 every 16 frames) until it breaks free, which costs the fat goon
    life, or is beaten. */
-uint16_t fat_goon_squeeze(uint16_t object)
+uint16_t fat_goon_squeeze_4p(uint16_t object)
 {
 	uint8_t vitality = 0;
 	uint16_t command = 0, target = 0;
@@ -719,7 +766,61 @@ uint16_t fat_goon_squeeze(uint16_t object)
 	if ((timer_2 & 0xFu) == 0u)
 	{
 		command = 0x2000u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+	}
+	OBJECT(object)->attack = 0u;
+	target_2 = OBJECT(object)->target;
+	target = target_2;
+	hold_presses = OBJECT(target)->player.hold_presses;
+	if (hold_presses == 0u)
+	{
+		vitality_2 = OBJECT(object)->vitality;
+		vitality = vitality_2 - 3u;
+		OBJECT(object)->vitality = vitality;
+		if ((int8_t)vitality < 0)
+			OBJECT(object)->vitality = 0u;
+		OBJECT(object)->attack = 0u;
+		OBJECT(object)->flags = 0x88u;
+		OBJECT(object)->state = 4u;
+		OBJECT(object)->action = (random_number & 1u) + 2u;
+		OBJECT(object)->action_step = 0u;
+		return target;
+	}
+	vitality_3 = OBJECT(target)->vitality;
+	if (vitality_3 == 0u)
+	{
+		OBJECT(object)->attack = 0u;
+		OBJECT(object)->state = 2u;
+		OBJECT(object)->timer = 0u;
+		return target;
+	}
+	squeeze_step = OBJECT(object)->fat_goon.squeeze_step;
+	if (squeeze_step == 2u)
+	{
+		squeeze_step_2 = OBJECT(object)->fat_goon.squeeze_step;
+		OBJECT(object)->fat_goon.squeeze_step = squeeze_step_2 + 1u;
+		OBJECT(object)->action_step = 3u;
+	}
+	return target;
+}
+
+/* Squeezes the held player (sound 2000 every 16 frames) until it breaks free, which costs the fat goon
+   life, or is beaten. */
+uint16_t fat_goon_squeeze_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t vitality = 0;
+	uint16_t command = 0, target = 0;
+	uint8_t timer = 0, timer_2 = 0, hold_presses = 0, vitality_2 = 0, vitality_3 = 0, squeeze_step = 0, squeeze_step_2 = 0;
+	uint16_t target_2 = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	timer_2 = OBJECT(object)->timer;
+	if ((timer_2 & 0xFu) == 0u)
+	{
+		command = 0x2000u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
 	OBJECT(object)->attack = 0u;
 	target_2 = OBJECT(object)->target;

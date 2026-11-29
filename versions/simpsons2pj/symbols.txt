@@ -1,0 +1,184 @@
+# The Simpsons (2 Players Japan, MAME's simpsons2pj): the version's own symbols. tools/match_version.py --from
+# simpsons2p carries the 2 players World version's symbols (build/versions/simpsons2p/symbols.txt: the base's carried
+# and its own) over to this version's places (build/versions/simpsons2pj/symbols.txt) and adds these lines after them:
+# the code the Japan version has of its own, and the World version's lines it does not take.
+#
+# The Japan version is the 2 players World one's game (the same select screen, seats, test mode and sound program)
+# with its own texts and balance, and routines put in the slots its banks' jump tables had spare and after their last.
+
+# --- the ending (step 16)
+# its phases (step_ending: JMP [A,X] by step_phase through 07E763, two entries; game_over_phase's table follows at
+# 07E767) are the setup and this one: the World version's ending_run and ending_end in one, the game over at the end
+07AEEE  func  ending_run
+comment ending_run A frame of the ending (the family, the staff roll), run by bank 11 until it clears scene_running; then the tile layers cleared, the GAME OVER music queued (9200) and the game on to its game over phase (mode_phase 3, game_step 0), which checks the high scores
+
+# --- objects the Japan version moves to other banks (the rabbit and the rising scenery to bank 19's table, the woman in
+# apron's device to bank 1B's, the kid in sunglasses to bank 14's: their code the same, tools/core/versions.py
+# check_slots carries their names), their slots in bank 16's jump table left empty (LBRA $0000)
+02C024  table  scenery_jump_table_emptied_slots[2]  vector    # the World version's rabbit and woman in apron's device
+02C03F  table  scenery_jump_table_emptied_slot[1]  vector    # the World version's rising scenery
+
+# --- the plain goon's states (enemy_goon_run: "LDU #$F15A; ASLB; JSR [B,U]", B its state, 0 to 5: the World version's C
+# has those six cases, the second slot 0000), goon_setup right after: without its length the analysis reads the word
+# before it as an entry of index -1 (669A, which decodes as "JMP [D,?]" in the fixed program's window)
+07F15A  data  enemy_goon_states  record=2 count=6 code=0
+
+# --- tables whose place the carry could not take
+# the stages' spawn lists, at bank 1B's start as in the World version (its jump table after them, 036018)
+036000  table  spawn_lists[12]  u16
+# the layers' records, and the fixed program's data after them, 8E before the World version's (layer_maps 07ECE7 there,
+# 07EC59 here): the scene tables are their maps and maps_high fields (07EC5D+06 = ECB5, +10 = EDFD; 07EC6F+06 = ECD5,
+# +10 = EE8F)
+07EC5D  table  layers[2]  layer_map
+07ECB5  table  map_scenes_a[4]  u16 scene_area
+07ECD5  table  map_scenes_b[4]  u16 scene_area
+07EDFD  table  map_scenes_a_high[15]  u16 scene_area
+07EE8F  table  map_scenes_b_high[15]  u16 scene_area
+# the game's texts by number: bank 12 keeps the table's address at 6021 (7A5B here), 21 texts as the World version's:
+# the table ends where its first text starts (7A85)
+025A5B  table  game_texts[21]  u16
+# the stages' records, 2 bytes before the World version's (02625A, 02629D, 0262A2 read from 027A81, 027A95, 027A96 where
+# the World version's read from 027A83, 027A97, 027A98), as long
+027A7F  table  stage_records[489]  u8
+
+# --- the World version's tables the Japan version gives other lengths
+# a reaction to a hit more: 5 hit kinds (field 1E - 11), the fifth (07CD26) to the enemy's reactions 0D and 0E, which
+# the reactions' table (enemy_hit_reaction, 07D2F5 "LDU #$F647", 15 entries here, 13 there) has of its own; goon_hit_box
+# right after the fifth entry
+drop enemy_hit_kind_reactions
+07F0F0  data  enemy_hit_kind_reactions  record=2 count=5 code=0
+# the scores add_score adds (0791FD "LDU #$E3CD; ASLB; LEAU B,U"): 11 here, BCD 0 1 2 3 5 10 20 30 50 100 200, the World
+# version's only 0 and 1 (its callers give 1)
+drop score_additions
+07E3CD  table  score_additions[11]  score_addition
+# an enemy wave more: its spawn's counts (02AD9A reads end_enemies' fourteenth, 02ADA3 spawn_lists' fourteenth, 02ADB4
+# next_wave_enemies past the World version's 52)
+drop enemy_waves_end_enemies
+drop object_15_spawn_lists
+drop enemy_waves_next_wave_enemies
+02B9F1  table  enemy_waves_end_enemies[14]  u8
+02B9FF  table  object_15_spawn_lists[14]  u16 timed_spawn
+02BA1B  table  enemy_waves_next_wave_enemies[56]  u8
+# the debug display's tile places: six (2510 2590 2690 2692 2710 2712), and the Dreamland boss's levels right after them
+drop unused_debug_tile_places
+03568D  table  unused_debug_tile_places[6]  u16
+035699  table  object_1a_levels[20]  u8
+
+# --- tables whose place the carry could not take, as long as the World version's
+02BD85  table  krustyland_door_releases[47]  u8
+02FF77  table  random_figure_poses[12]  u8
+036455  table  door_spawns_end[1]  u8
+031EF9  table  unused_figure_hit_box[1]  hit_box
+
+# --- slots and vectors
+# the kid in sunglasses' slot in bank 1B, empty (LBRA $0000): it is bank 14's (kid_in_sunglasses_run)
+036021  table  door_jump_table_emptied_slot[1]  vector
+# the fixed program's jump table, as the World version's
+0780D8  table  vector_to_dead_dispatch[1]  vector
+078114  func  unused_vector_no_op_2
+comment unused_vector_no_op_2 Unused: does nothing (an LBRA to the RTS after object_does_nothing, 07C8F3).
+
+# --- the stage 3 wandering zombie, which the Japan version takes out: its slot (030021, wandering_zombie_update) goes to
+# a bare RTS (030057), its runner's place holds bank 18's new last row (030054); its hit routine and its tables are left
+# with no way to them
+030058  func  wandering_zombie_hit
+comment wandering_zombie_hit Unused: when a wandering zombie is hit, by field 28 it starts sinking, then goes when that ends (nothing runs a wandering zombie here).
+031991  data  wandering_zombie_states  record=2 count=7 code=0
+03199F  data  wandering_zombie_hit_steps  record=2 count=2 code=0
+
+# --- bank 17's unused obstacle: its routines are after the new object of bank 17's new row 02E078 (02E1B7), which the
+# carry took for it
+drop unused_obstacle_update
+02E1EA  func  unused_obstacle_update
+comment unused_obstacle_update Unused: runs the obstacle by its step, then animates it.
+02E1F4  func  unused_obstacle_break_steps
+comment unused_obstacle_break_steps Unused: runs the obstacle's breaking by its substep.
+02F9F2  table  unused_obstacle_break_vectors[2]  u16    # 02E1F4 (unused_obstacle_break_steps) twice; nothing reads them
+
+# --- code and data nothing reaches
+034029  func  unused_show_debug_values
+comment unused_show_debug_values Unused: prints in hex 1879, a scene variable and the camera's x (a debug display; the World version's prints the first enemy's vitality and the cemetery's scroll too).
+020E86  func  unused_bonus_2_put_sign
+comment unused_bonus_2_put_sign Unused: would put a kind 0E sign at the given place.
+02134A  func  unused_bonus_results_store_second
+comment unused_bonus_results_store_second Unused: stores A after the digit at Y (an ending of the bonus results' number printer no branch takes).
+0596BF  table  unused_demo_inputs[996]  u8    # a demo's recorded inputs (control and frames, by pairs) that no demo points to
+035F34  table  object_1a_slot_0_records[68]  u8    # (to be named) read by 0354C8 by field 30, 4 bytes each
+
+# --- bytes left where the Japan version shortened a routine by one (an LBSR and RTS made one LBRA, an instruction
+# before an RTS taken out): the old RTS
+026F26  fill  1
+02968B  fill  1
+02A229  fill  1
+031572  fill  1
+034C6C  fill  1
+03A937  fill  1
+03EB57  fill  1
+07D544  fill  1
+# the instruction football_player_run had there, LDD #$0040, which the Japan version jumps over after its own LDD #$003C
+# (03C619 "LDD #$003C; BRA $6621")
+03C61E  fill  3
+
+# --- the goon's hat: its burst after a hit has 6 substeps here (goon_hat_burst_steps, 02B32A "LDU #$7EE6; LDA #$29,X;
+# ASLA; JMP [A,U]"), the World version's 8 (02B325 "LDU #$7F2F"): 7333 7320 732A 732A 7397 73C9, goon_hat_throw_setup
+# right after
+02BEE6  data  goon_hat_burst_states  record=2 count=6 code=0
+030104  func  wandering_zombie_remove_when_gone
+comment wandering_zombie_remove_when_gone Unused here: frees the wandering zombie's slot when its sinking animation ends.
+# two hit boxes after the hat throw's (02BECE, goon_hat_throw_setup's box), as the World version has them: nothing reads
+# them
+02BED6  table  goon_hat_throw_more_boxes[2]  hit_box
+
+# stage 8's boss's blinking out starts at 03A1DE here: the Japan version keeps A around it ("PUSHS A" there, "PULLS A"
+# at 03A1EA), and stage_8_boss_vanish calls 03A1DE (03A795 "LBSR $61DE")
+drop stage_8_boss_blink_out
+03A1DE  func  stage_8_boss_blink_out
+comment stage_8_boss_blink_out Blinks, safe, until its timer runs out, then is gone with its score given (carry).
+param stage_8_boss_blink_out x boss
+flag stage_8_boss_blink_out cy gone
+
+# --- the enemies' knocked down reactions: reaction 2 and 3's runners are 07DACF and 07DB6F here; the new reactions 0D
+# and 0E (hit kind 5, enemy_react_knocked_far) are knocked down far, forward and back: their first step sets the enemy
+# flying at twice the usual x speed (0400 / FC00, the usual start's 0200) and its height by the players (<$58 bit 1),
+# then goes on with the usual start (07DAEF, 07DB8F)
+drop enemy_knocked_forward
+drop enemy_knocked_back
+07DACF  func  enemy_knocked_forward
+comment enemy_knocked_forward Reaction 2: knocked down forward, flying the way it faces; on landing it dies or lies to get up.
+param enemy_knocked_forward d step
+local enemy_knocked_forward 07DACF u step_handlers
+07DB6F  func  enemy_knocked_back
+comment enemy_knocked_back Reaction 3: knocked down backward; on landing it lies on its back, then dies or gets up.
+param enemy_knocked_back d step
+local enemy_knocked_back 07DB6F u step_handlers
+07DAB4  func  enemy_knocked_forward_far
+comment enemy_knocked_forward_far Reaction 0D: knocked down far forward, by its step (07F212).
+07DABA  func  enemy_knocked_forward_far_start
+comment enemy_knocked_forward_far_start Flies the enemy forward at x speed 0400, its height speed by the players, then starts as knocked down forward.
+07DB54  func  enemy_knocked_back_far
+comment enemy_knocked_back_far Reaction 0E: knocked down far backward, by its step (07F21A).
+07DB5A  func  enemy_knocked_back_far_start
+comment enemy_knocked_back_far_start Flies the enemy backward at x speed FC00, its height speed by the players, then starts as knocked down backward.
+07CD26  func  enemy_react_knocked_far
+comment enemy_react_knocked_far Hit kind 5: knocked down far, reaction 0D or 0E by its facing (field 33).
+
+# --- what moved with the kid in sunglasses (to bank 14) and the woman in apron's device (to bank 1B)
+drop kid_in_sunglasses_dash_left
+drop woman_in_apron_device_rest
+0296DF  func  kid_in_sunglasses_dash_left
+comment kid_in_sunglasses_dash_left When its frames run out, dashes left (x speed FB00, animation 84) for 24 frames.
+036354  func  woman_in_apron_device_rest
+comment woman_in_apron_device_rest After its rest, waits for the next hit.
+
+# --- the ROM check's steps (test_rom_check_step, 05EADE "LDX #$7DBF; LDA $5A10; ASLA; JMP [A,X]": 13, the same bytes as
+# the World version's), graphics_rom_sums right after: without its length the analysis reads on into graphics_rom_sums,
+# whose first word, E71A, is code that decodes in this version's fixed data (07E71A) and runs on into the players' status
+# handlers at 07E7A3, which it then cuts after three entries
+05FDBF  data  test_rom_check_steps  record=2 count=13 code=0
+
+# the stage bosses' blinking out starts at 03C2B5 too: "PUSHS A" there, "PULLS A" at 03C2C1
+drop stage_boss_blink_out
+03C2B5  func  stage_boss_blink_out
+comment stage_boss_blink_out Blinks the beaten boss for its wait, then removes it and awards its score (carry set when gone)
+local stage_boss_blink_out 03C2C3 t3 blinks_left
+flag stage_boss_blink_out cy gone

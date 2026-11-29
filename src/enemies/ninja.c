@@ -12,12 +12,12 @@
 #include "game.h"
 
 /* Sets a star-throwing ninja up with its behaviour ninja_thrower_behaviour. */
-void ninja_thrower_setup(uint16_t object)
+void ninja_thrower_setup_4p(uint16_t object)
 {
 	uint16_t setup = 0;
 	uint8_t attributes = 0;
 
-	setup = ninja_object_setup_ADDRESS;
+	setup = ninja_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	OBJECT(object)->behaviour = 0x79B0u;
 	attributes = OBJECT(object)->attributes;
@@ -25,13 +25,27 @@ void ninja_thrower_setup(uint16_t object)
 	ninja_setup_common(object);
 }
 
-/* Sets a hand-to-hand ninja up with its behaviour ninja_fighter_behaviour. */
-void ninja_fighter_setup(uint16_t object)
+/* Sets a star-throwing ninja up with its behaviour ninja_thrower_behaviour. */
+void ninja_thrower_setup_2pj(uint16_t object)
 {
 	uint16_t setup = 0;
 	uint8_t attributes = 0;
 
-	setup = ninja_object_setup_ADDRESS;
+	setup = ninja_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->behaviour = 0x790Cu;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0x30u) | 0x86u;
+	ninja_setup_common(object);
+}
+
+/* Sets a hand-to-hand ninja up with its behaviour ninja_fighter_behaviour. */
+void ninja_fighter_setup_4p(uint16_t object)
+{
+	uint16_t setup = 0;
+	uint8_t attributes = 0;
+
+	setup = ninja_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	OBJECT(object)->behaviour = 0x7900u;
 	attributes = OBJECT(object)->attributes;
@@ -39,8 +53,22 @@ void ninja_fighter_setup(uint16_t object)
 	ninja_setup_common(object);
 }
 
+/* Sets a hand-to-hand ninja up with its behaviour ninja_fighter_behaviour. */
+void ninja_fighter_setup_2pj(uint16_t object)
+{
+	uint16_t setup = 0;
+	uint8_t attributes = 0;
+
+	setup = ninja_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->behaviour = 0x785Cu;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0x30u) | 0x86u;
+	ninja_setup_common(object);
+}
+
 /* The ninja called away (step 6), by field 29: it vanishes in smoke. */
-void ninja_leave(uint16_t object)
+void ninja_leave_4p(uint16_t object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -57,7 +85,7 @@ void ninja_leave(uint16_t object)
 		case 2:
 			break;
 		case -38:
-			ninja_thrower_setup(object);
+			ninja_thrower_setup_4p(object);
 			return;
 		case -36:
 		case -24:
@@ -67,12 +95,12 @@ void ninja_leave(uint16_t object)
 		case -34:
 		case -22:
 		case -10:
-			vector_enemy_think(object, &ignored16, &ignored);
+			vector_enemy_think_4p(object, &ignored16, &ignored);
 			return;
 		case -32:
 		case -20:
 		case -8:
-			vector_enemy_act(object, &ignored16, &ignored);
+			vector_enemy_act_4p(object, &ignored16, &ignored);
 			return;
 		case -30:
 		case -18:
@@ -82,13 +110,70 @@ void ninja_leave(uint16_t object)
 		case -28:
 		case -16:
 		case -4:
-			vector_enemy_climb(object, &ignored16, &ignored);
+			vector_enemy_climb_4p(object, &ignored16, &ignored);
 			return;
 		case -26:
-			ninja_fighter_setup(object);
+			ninja_fighter_setup_4p(object);
 			return;
 		case -14:
-			ninja_setup(object);
+			ninja_setup_4p(object);
+			return;
+		case -2:
+			continue;
+		}
+		break;
+	}
+	ninja_leave_end(object);
+}
+
+/* The ninja called away (step 6), by field 29: it vanishes in smoke. */
+void ninja_leave_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	for (;;)
+	{
+		action_step = OBJECT(object)->action_step;
+		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+		{
+		case 0:
+			ninja_leave_start(object);
+			return;
+		case 2:
+			break;
+		case -38:
+			ninja_thrower_setup_2pj(object);
+			return;
+		case -36:
+		case -24:
+		case -12:
+			ninja_come_in(object);
+			return;
+		case -34:
+		case -22:
+		case -10:
+			vector_enemy_think_2pj(object);
+			return;
+		case -32:
+		case -20:
+		case -8:
+			vector_enemy_act_2pj(object);
+			return;
+		case -30:
+		case -18:
+		case -6:
+			enemy_hurt(object);
+			return;
+		case -28:
+		case -16:
+		case -4:
+			vector_enemy_climb_2pj(object);
+			return;
+		case -26:
+			ninja_fighter_setup_2pj(object);
+			return;
+		case -14:
+			ninja_setup_2pj(object);
 			return;
 		case -2:
 			continue;
@@ -119,13 +204,24 @@ void ninja_leave_end(uint16_t object)
 }
 
 /* Sets a ninja of type 32 up with its behaviour ninja_behaviour. */
-void ninja_setup(uint16_t object)
+void ninja_setup_4p(uint16_t object)
 {
 	uint16_t setup = 0;
 
-	setup = ninja_object_setup_ADDRESS;
+	setup = ninja_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	OBJECT(object)->behaviour = 0x7958u;
+	ninja_setup_common(object);
+}
+
+/* Sets a ninja of type 32 up with its behaviour ninja_behaviour. */
+void ninja_setup_2pj(uint16_t object)
+{
+	uint16_t setup = 0;
+
+	setup = ninja_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->behaviour = 0x78B4u;
 	ninja_setup_common(object);
 }
 
@@ -291,7 +387,7 @@ void ninja_run_in_end(uint16_t object)
 }
 
 /* Shows the ninja appearing in a puff of smoke, with its sound. */
-void ninja_appear(uint16_t object)
+void ninja_appear_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
@@ -301,7 +397,22 @@ void ninja_appear(uint16_t object)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+}
+
+/* Shows the ninja appearing in a puff of smoke, with its sound. */
+void ninja_appear_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t action_step = 0;
+
+	OBJECT(object)->flags = 0x80u;
+	OBJECT(object)->animation = 0x96u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 }
 
 /* When the smoke ends, makes the ninja hittable and lets it fight. */
@@ -546,13 +657,28 @@ void ninja_split(uint16_t object)
 }
 
 /* Moves the ninja right for 64 frames with a sound. */
-void ninja_split_move(uint16_t object)
+void ninja_split_move_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
 
 	command = 0x2800u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->timer = 0x40u;
+	OBJECT(object)->x_speed = 0x100;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* Moves the ninja right for 64 frames with a sound. */
+void ninja_split_move_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t action_step = 0;
+
+	command = 0x2800u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->timer = 0x40u;
 	OBJECT(object)->x_speed = 0x100;
 	action_step = OBJECT(object)->action_step;
@@ -1145,7 +1271,7 @@ void ninja_vanish_start(uint16_t object)
 }
 
 /* On the marked frame, makes the ninja unhittable with the smoke's sound. */
-void ninja_vanish_puff(uint16_t object)
+void ninja_vanish_puff_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0, action_step = 0;
@@ -1157,7 +1283,24 @@ void ninja_vanish_puff(uint16_t object)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+}
+
+/* On the marked frame, makes the ninja unhittable with the smoke's sound. */
+void ninja_vanish_puff_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t animation_flags = 0, action_step = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 2u) == 0u)
+		return;
+	OBJECT(object)->flags = 0x80u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 }
 
 /* When the smoke ends, hides the ninja and moves it toward its player for 64 frames. */
@@ -1183,7 +1326,7 @@ void ninja_vanish_move(uint16_t object)
 }
 
 /* Counts the move down, then shows the ninja appearing in smoke, with its sound. */
-void ninja_vanish_reappear(uint16_t object)
+void ninja_vanish_reappear_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, action_step = 0;
@@ -1198,7 +1341,27 @@ void ninja_vanish_reappear(uint16_t object)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+}
+
+/* Counts the move down, then shows the ninja appearing in smoke, with its sound. */
+void ninja_vanish_reappear_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, action_step = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->flags = 0x80u;
+	OBJECT(object)->animation = 0x96u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	command = 0x6C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 }
 
 /* On the marked frame, makes the ninja hittable again. */

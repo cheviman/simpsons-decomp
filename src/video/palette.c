@@ -84,6 +84,40 @@ uint16_t palette_request_2p(uint16_t palette_job, uint16_t request)
 	return palette_job;
 }
 
+/* Starts a palette request of the kind palette_request_kind says, with its argument */
+uint16_t palette_request_2pj(uint16_t palette_job, uint16_t request)
+{
+	uint8_t saved_request_high = 0;
+
+	saved_request_high = request >> 8;
+	request = (request & 0xFFu) | ((uint32_t)saved_request_high << 8);
+	switch (palette_request_handlers[(int8_t)((uint8_t)((uint32_t)palette_request_kind << 1)) / 2])
+	{
+	case request_palette_sets_as_code_read_as_tiles_ADDRESS_2pj:
+		palette_job = request_palette_sets(request);
+		break;
+	case 0xB77Fu:
+		palette_job = request_palette_effect_in_slot(palette_job, request);
+		break;
+	case 0xB78Cu:
+		palette_job = request_palette_effect(request);
+		break;
+	case 0xB7DEu:
+		palette_job = request_background_colour(request);
+		break;
+	case 0xB7F2u:
+		palette_job = request_palette_fade(request);
+		break;
+	case 0xB863u:
+		palette_job = request_white_flash(request);
+		break;
+	case 0xB8E5u:
+		palette_job = request_palette_clear(request);
+		break;
+	}
+	return palette_job;
+}
+
 /* Takes a free palette job for a load of palette sets: which of the set's loads and the set */
 uint16_t request_palette_sets(uint16_t request)
 {

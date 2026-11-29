@@ -547,7 +547,7 @@ void portrait_come_alive_4p(uint16_t object, uint16_t test_player)
 	test_player_again = saved_test_player;
 	start_sound = TEST_PLAYER(test_player_again)->sound;
 	command = start_sound;
-	vector_queue_sound_always(command);
+	vector_queue_sound_always_4p(command);
 	frame = saved_frame;
 	step = OBJECT(object)->portrait.step;
 	OBJECT(object)->portrait.step = step + 1u;

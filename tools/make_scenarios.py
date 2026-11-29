@@ -9,7 +9,7 @@ Created:     05-11-2026
 Modified:    25-11-2026
 Author:      Sebastian Toyos
 
-Usage: python tools/make_scenarios.py [simpsons2p]
+Usage: python tools/make_scenarios.py [simpsons2p | simpsons2pj]
 
 The players do what a script can do without looking: each one walks right, attacks every ATTACK_EVERY frames,
 jumps every JUMP_EVERY, and walks down and up the street in turn. A game starts with a coin and the start button
@@ -100,6 +100,20 @@ TEST_PAGES_2P = ["rom", "screen", "color", "io", "music", "sound", "coin_mechani
 MENU_STEP_2P = 120
 STEP_ENDS_2P = {2: 11500, 3: 4000, 4: 17500, 6: 26000, 8: 22500, 9: 25000, 11: 24500, 12: 4500, 13: 26000,
                 15: 29750}
+# The 2 players Japan version (simpsons2pj) is the 2 players World one's game with its own texts and balance: the
+# same select screen and test mode, its steps' ends its own (measured as the World one's, within 250 frames; in stage
+# 8's, Mr. Burns falls and the ending starts about frame 39100)
+STEP_ENDS_2PJ = {2: 11000, 3: 4000, 4: 17750, 6: 25750, 8: 21000, 9: 25750, 11: 24500, 12: 4000, 13: 25750,
+                 15: 38750}
+TWO_PLAYER_STEP_ENDS = {"simpsons2p": STEP_ENDS_2P, "simpsons2pj": STEP_ENDS_2PJ}
+# its enemies hurt more: a character can lose two lives between two of LIVES_EVERY's pokes, and its seat leaves the
+# game (stage 8's first seat, about frame 18000: 4A38 FF), so its stages keep them up more often
+TWO_PLAYER_LIVES_EVERY = {"simpsons2p": LIVES_EVERY, "simpsons2pj": 40}
+# and in stage 4's pool room the man in pink waits with his arms crossed, the stage held, until a player walks down
+# the room (in the World version the players' wander takes them there; here it does not, and an attack stops a walk):
+# from frame 8000 to 9500 they stop attacking and the first walks down, he says "Ha, ha, made you look!" and the
+# stage goes on
+TWO_PLAYER_RESTS = {"simpsons2p": {}, "simpsons2pj": {8: (8000, 9500, "down1")}}
 # its select screen: the presses that pick the characters, from PICK_AT, PICK_STEP frames apart. The second player
 # moves first, so that the first one's cursor goes past the character the second took
 PICK_AT = 800
@@ -141,10 +155,13 @@ def pick(lines, characters):
     return frame
 
 
-def play(lines, players, first, last, keep_lives=False, characters=None):
+def play(lines, players, first, last, keep_lives=False, characters=None, lives_every=LIVES_EVERY, rest=None):
     """the players walk right, attack and jump from frame 'first' to 'last', and walk down and up the street in
     turn (WANDER_EVERY frames, each player a quarter of it later), so that an enemy above or below them is in
-    reach too; with keep_lives, the lives of their characters (CHARACTERS' names; the seat's by default) kept up"""
+    reach too; with keep_lives, the lives of their characters (CHARACTERS' names; the seat's by default) kept up
+    every 'lives_every' frames (a multiple of ATTACK_EVERY); in 'rest' (from, to, held), they stand still but for
+    the button held (as 'down1')"""
+    start = len(lines)
     lives = [CHARACTERS.index(name) for name in characters] if characters else [player - 1 for player in players]
     for player in players:
         lines.append(f"{first} hold right{player}")
@@ -160,11 +177,16 @@ def play(lines, players, first, last, keep_lives=False, characters=None):
         if (frame - first) % JUMP_EVERY == JUMP_EVERY // 2:
             for player in players:
                 lines.append(f"{frame} press jump{player} 2")
-        if keep_lives and (frame - first) % LIVES_EVERY == 0:
+        if keep_lives and (frame - first) % lives_every == 0:
             for character in lives:
                 lines.append(f"{frame} poke {LIVES + 8 * character:04X} 02")
     for player in players:
         lines.append(f"{last} release right{player}")
+    if rest:
+        begin, end, held = rest
+        kept = [line for line in lines[start:] if not begin <= int(line.split()[0]) < end or " poke " in line]
+        lines[start:] = kept + [f"{begin} release {press}{player}" for player in players
+                                for press in ("right", "up", "down")] + [f"{begin} hold {held}", f"{end} release {held}"]             + [f"{end} hold right{player}" for player in players]
 
 
 def test_page(lines, item, step=MENU_STEP):
@@ -308,7 +330,7 @@ def base():
     stages(CONTROLS, [1, 2, 3, 4], STEP_ENDS, lambda lines, step: None, "a four-player game")
 
 
-def stages(folder, players, ends, choose, players_text):
+def stages(folder, players, ends, choose, players_text, lives_every=LIVES_EVERY, rests=None):
     """a game in each step of STEPS, the step poked in during the first stage; 'choose' adds what picks the
     characters, if anything"""
     last_step = max(STEPS)
@@ -321,11 +343,13 @@ def stages(folder, players, ends, choose, players_text):
             lines += [f"{STEP_POKE_AT} poke {STEP_STAGE + offset:04X} 00" for offset in range(3)]
             lines.append(f"{STEP_POKE_AT} poke {STEP:04X} {step:02X}    # the game goes on at step {step}")
         if step == last_step:
-            play(lines, players, PLAY_FROM, ends[step], keep_lives=True, characters=chosen)
+            play(lines, players, PLAY_FROM, ends[step], keep_lives=True, characters=chosen,
+                 lives_every=lives_every, rest=(rests or {}).get(step))
             last = ENDING_LAST + ends[step] - STEP_ENDS[step]
         else:
             last = ends[step] + PAST_THE_END
-            play(lines, players, PLAY_FROM, last, keep_lives=True, characters=chosen)
+            play(lines, players, PLAY_FROM, last, keep_lives=True, characters=chosen,
+                 lives_every=lives_every, rest=(rests or {}).get(step))
         lines.append(f"{last + 100} end")
         name = place.split(",")[0].replace(" ", "")
         if "bonus" in place:
@@ -342,9 +366,9 @@ def stages(folder, players, ends, choose, players_text):
         write(folder, name, header + ["the players walking right and attacking, their lives kept up,"] + ending, lines)
 
 
-def two_players():
-    """the 2 players version's scripts (tests/controls/simpsons2p)"""
-    folder = CONTROLS / "simpsons2p"
+def two_players(set_name):
+    """a 2 players version's scripts (tests/controls/SET)"""
+    folder = CONTROLS / set_name
     folder.mkdir(parents=True, exist_ok=True)
     common(folder, TEST_PAGES_2P, MENU_STEP_2P, 2)
 
@@ -450,12 +474,13 @@ def two_players():
         pick(lines, list(PAIRS_2P[step]))
         return list(PAIRS_2P[step])
 
-    stages(folder, [1, 2], STEP_ENDS_2P, choose, "a two-player game")
+    stages(folder, [1, 2], TWO_PLAYER_STEP_ENDS[set_name], choose, "a two-player game",
+           TWO_PLAYER_LIVES_EVERY[set_name], TWO_PLAYER_RESTS[set_name])
 
 
 def main():
-    if sys.argv[1:] == ["simpsons2p"]:
-        two_players()
+    if len(sys.argv) == 2 and sys.argv[1] in TWO_PLAYER_STEP_ENDS:
+        two_players(sys.argv[1])
     elif not sys.argv[1:]:
         base()
     else:

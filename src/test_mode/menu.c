@@ -375,7 +375,7 @@ void test_menu_open_4p(uint16_t *p_d, uint32_t *p_carry)
 	control = board_control & ~3u;
 	board_control = control;
 	io_write8(board_control_register, control);
-	test_silence();
+	test_silence_4p();
 	vector_clear_text_layer_4p(&x, &ignored16);
 	menu_text_number = 0u;
 	text_number = 0u;
@@ -520,7 +520,7 @@ void test_menu_update_4p(uint16_t *p_d, uint32_t *p_line_chosen)
 		{
 			test_page = page;
 			test_page_step = 0u;
-			test_silence();
+			test_silence_4p();
 			vector_clear_layer_a();
 			vector_clear_layer_b();
 			vector_clear_text_layer_4p(&ignored16, &d_2);
@@ -1169,11 +1169,22 @@ void test_print_hex(uint16_t *p_tiles, uint16_t *p_value)
 }
 
 /* Queues sound command 0000 (all sounds off) */
-uint16_t test_silence(void)
+uint16_t test_silence_4p(void)
 {
 	uint16_t command = 0;
 
 	command = 0u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	return command;
+}
+
+/* Queues sound command 0000 (all sounds off) */
+uint16_t test_silence_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	command = 0u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	return command;
 }

@@ -29,7 +29,7 @@ void enemy_spin_land(uint16_t object)
 }
 
 /* Action 8: the enemy hit from the front by an attack of kind 13 spins away backwards, by its step. */
-void enemy_spin_backward(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_spin_backward_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t step_handlers = 0;
 	uint32_t left_caller = 0;
@@ -39,7 +39,7 @@ void enemy_spin_backward(uint16_t object, uint8_t step, uint16_t *p_step_handler
 	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
 	case 0:
-		enemy_spin_backward_start(object);
+		enemy_spin_backward_start_4p(object);
 		break;
 	case -4:
 	case 2:
@@ -58,7 +58,7 @@ void enemy_spin_backward(uint16_t object, uint8_t step, uint16_t *p_step_handler
 		break;
 	case 10:
 	case 16:
-		enemy_defeated_shrink(object, &step_handlers, &left_caller);
+		enemy_defeated_shrink_4p(object, &step_handlers, &left_caller);
 		break;
 	case 12:
 		enemy_defeated_backward_start(object);
@@ -67,10 +67,10 @@ void enemy_spin_backward(uint16_t object, uint8_t step, uint16_t *p_step_handler
 		enemy_pit_start(object);
 		break;
 	case 20:
-		enemy_pit_fall(object, &step_handlers, &left_caller);
+		enemy_pit_fall_4p(object, &step_handlers, &left_caller);
 		break;
 	case -38:
-		enemy_flinch_from_behind_start(object);
+		enemy_flinch_from_behind_start_4p(object);
 		break;
 	case -36:
 	case -32:
@@ -79,19 +79,19 @@ void enemy_spin_backward(uint16_t object, uint8_t step, uint16_t *p_step_handler
 		enemy_back_to_thinking_after_animation(object);
 		break;
 	case -34:
-		enemy_flinch_kind_12_start(object);
+		enemy_flinch_kind_12_start_4p(object);
 		break;
 	case -30:
-		enemy_flinch_kind_11_start(object);
+		enemy_flinch_kind_11_start_4p(object);
 		break;
 	case -26:
-		enemy_knocked_forward_start(object);
+		enemy_knocked_forward_start_4p(object);
 		break;
 	case -24:
 		enemy_knocked_fall(object);
 		break;
 	case -22:
-		enemy_knocked_back_start(object);
+		enemy_knocked_back_start_4p(object);
 		break;
 	case -20:
 		enemy_knocked_back_fall(object);
@@ -112,7 +112,111 @@ void enemy_spin_backward(uint16_t object, uint8_t step, uint16_t *p_step_handler
 		enemy_drop_fall(object);
 		break;
 	case -6:
-		enemy_sent_flying_start(object);
+		enemy_sent_flying_start_4p(object);
+		break;
+	}
+	if (left_caller != 0u)
+		left_caller = 0u;
+	else
+		vector_stop_at_screen_edges(object);
+	*p_step_handlers = step_handlers;
+	*p_left_caller = left_caller;
+}
+
+/* Action 8: the enemy hit from the front by an attack of kind 13 spins away backwards, by its step. */
+void enemy_spin_backward_2pj(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+{
+	uint16_t step_handlers = 0;
+	uint32_t left_caller = 0;
+
+	step_handlers = enemy_spin_backward_steps_ADDRESS_2pj;
+	left_caller = 0u;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		enemy_spin_backward_start_2pj(object);
+		break;
+	case -4:
+	case 2:
+		enemy_sent_flying_step(object);
+		break;
+	case -2:
+	case 4:
+		enemy_spin_land(object);
+		break;
+	case 6:
+		enemy_defeated_forward_start(object);
+		break;
+	case 8:
+	case 14:
+		enemy_defeated_fly(object);
+		break;
+	case 10:
+	case 16:
+		enemy_defeated_shrink_2pj(object, &step_handlers, &left_caller);
+		break;
+	case 12:
+		enemy_defeated_backward_start(object);
+		break;
+	case 18:
+		enemy_pit_start(object);
+		break;
+	case 20:
+		enemy_pit_fall_2pj(object, &step_handlers, &left_caller);
+		break;
+	case -48:
+		enemy_flinch_from_behind_start_2pj(object);
+		break;
+	case -46:
+	case -42:
+	case -38:
+	case -14:
+		enemy_back_to_thinking_after_animation(object);
+		break;
+	case -44:
+		enemy_flinch_kind_12_start_2pj(object);
+		break;
+	case -40:
+		enemy_flinch_kind_11_start_2pj(object);
+		break;
+	case -36:
+		enemy_knocked_forward_far_start(object);
+		break;
+	case -34:
+	case -30:
+		enemy_knocked_fall(object);
+		break;
+	case -32:
+		enemy_knocked_forward_start_2pj(object);
+		break;
+	case -28:
+		enemy_knocked_back_far_start(object);
+		break;
+	case -26:
+	case -20:
+		enemy_knocked_back_fall(object);
+		break;
+	case -24:
+	case -18:
+		enemy_lie_then_get_up(object);
+		break;
+	case -22:
+		enemy_knocked_back_start_2pj(object);
+		break;
+	case -16:
+		enemy_get_up_start(object);
+		break;
+	case -12:
+		enemy_die_start(object);
+		break;
+	case -10:
+		enemy_die_blink(object, &step_handlers, &left_caller);
+		break;
+	case -8:
+		enemy_drop_fall(object);
+		break;
+	case -6:
+		enemy_sent_flying_start_2pj(object);
 		break;
 	}
 	if (left_caller != 0u)
@@ -125,7 +229,7 @@ void enemy_spin_backward(uint16_t object, uint8_t step, uint16_t *p_step_handler
 
 /* Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start
    it again after a wall) and a time of 20 frames. */
-void enemy_spin_backward_start(uint16_t object)
+void enemy_spin_backward_start_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t attributes = 0, action_step = 0;
@@ -133,7 +237,34 @@ void enemy_spin_backward_start(uint16_t object)
 
 	OBJECT(object)->timer = 0x20u;
 	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->animation = 0x97u;
+	OBJECT(object)->x_speed = -0x200;
+	OBJECT(object)->y_speed = 0;
+	attributes = OBJECT(object)->attributes;
+	if ((attributes & 0x40u) != 0u)
+	{
+		x_speed = OBJECT(object)->x_speed;
+		OBJECT(object)->x_speed = 0u - x_speed;
+	}
+	x_speed_2 = OBJECT(object)->x_speed;
+	OBJECT(object)->enemy_spin.spin_x_speed = x_speed_2;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start
+   it again after a wall) and a time of 20 frames. */
+void enemy_spin_backward_start_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t attributes = 0, action_step = 0;
+	uint16_t x_speed = 0, x_speed_2 = 0;
+
+	OBJECT(object)->timer = 0x20u;
+	command = 0x6300u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->animation = 0x97u;
 	OBJECT(object)->x_speed = -0x200;
 	OBJECT(object)->y_speed = 0;
@@ -150,7 +281,7 @@ void enemy_spin_backward_start(uint16_t object)
 }
 
 /* Action 0A: the enemy defeated from behind is knocked forwards and away, by its step. */
-void enemy_defeated_forward(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_defeated_forward_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t step_handlers = 0;
 	uint32_t left_caller = 0;
@@ -169,7 +300,7 @@ void enemy_defeated_forward(uint16_t object, uint8_t step, uint16_t *p_step_hand
 		break;
 	case 4:
 	case 10:
-		enemy_defeated_shrink(object, &step_handlers, &left_caller);
+		enemy_defeated_shrink_4p(object, &step_handlers, &left_caller);
 		break;
 	case 6:
 		left_caller = 0u;
@@ -180,11 +311,11 @@ void enemy_defeated_forward(uint16_t object, uint8_t step, uint16_t *p_step_hand
 		enemy_pit_start(object);
 		break;
 	case 14:
-		enemy_pit_fall(object, &step_handlers, &left_caller);
+		enemy_pit_fall_4p(object, &step_handlers, &left_caller);
 		break;
 	case -44:
 		left_caller = 0u;
-		enemy_flinch_from_behind_start(object);
+		enemy_flinch_from_behind_start_4p(object);
 		break;
 	case -42:
 	case -38:
@@ -195,15 +326,15 @@ void enemy_defeated_forward(uint16_t object, uint8_t step, uint16_t *p_step_hand
 		break;
 	case -40:
 		left_caller = 0u;
-		enemy_flinch_kind_12_start(object);
+		enemy_flinch_kind_12_start_4p(object);
 		break;
 	case -36:
 		left_caller = 0u;
-		enemy_flinch_kind_11_start(object);
+		enemy_flinch_kind_11_start_4p(object);
 		break;
 	case -32:
 		left_caller = 0u;
-		enemy_knocked_forward_start(object);
+		enemy_knocked_forward_start_4p(object);
 		break;
 	case -30:
 		left_caller = 0u;
@@ -211,7 +342,7 @@ void enemy_defeated_forward(uint16_t object, uint8_t step, uint16_t *p_step_hand
 		break;
 	case -28:
 		left_caller = 0u;
-		enemy_knocked_back_start(object);
+		enemy_knocked_back_start_4p(object);
 		break;
 	case -26:
 		left_caller = 0u;
@@ -238,7 +369,7 @@ void enemy_defeated_forward(uint16_t object, uint8_t step, uint16_t *p_step_hand
 		break;
 	case -12:
 		left_caller = 0u;
-		enemy_sent_flying_start(object);
+		enemy_sent_flying_start_4p(object);
 		break;
 	case -10:
 	case -4:
@@ -252,7 +383,128 @@ void enemy_defeated_forward(uint16_t object, uint8_t step, uint16_t *p_step_hand
 		break;
 	case -6:
 		left_caller = 0u;
-		enemy_spin_backward_start(object);
+		enemy_spin_backward_start_4p(object);
+		break;
+	}
+	*p_step_handlers = step_handlers;
+	*p_left_caller = left_caller;
+}
+
+/* Action 0A: the enemy defeated from behind is knocked forwards and away, by its step. */
+void enemy_defeated_forward_2pj(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+{
+	uint16_t step_handlers = 0;
+	uint32_t left_caller = 0;
+
+	step_handlers = enemy_defeated_forward_steps_ADDRESS_2pj;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		left_caller = 0u;
+		enemy_defeated_forward_start(object);
+		break;
+	case 2:
+	case 8:
+		left_caller = 0u;
+		enemy_defeated_fly(object);
+		break;
+	case 4:
+	case 10:
+		enemy_defeated_shrink_2pj(object, &step_handlers, &left_caller);
+		break;
+	case 6:
+		left_caller = 0u;
+		enemy_defeated_backward_start(object);
+		break;
+	case 12:
+		left_caller = 0u;
+		enemy_pit_start(object);
+		break;
+	case 14:
+		enemy_pit_fall_2pj(object, &step_handlers, &left_caller);
+		break;
+	case -54:
+		left_caller = 0u;
+		enemy_flinch_from_behind_start_2pj(object);
+		break;
+	case -52:
+	case -48:
+	case -44:
+	case -20:
+		left_caller = 0u;
+		enemy_back_to_thinking_after_animation(object);
+		break;
+	case -50:
+		left_caller = 0u;
+		enemy_flinch_kind_12_start_2pj(object);
+		break;
+	case -46:
+		left_caller = 0u;
+		enemy_flinch_kind_11_start_2pj(object);
+		break;
+	case -42:
+		left_caller = 0u;
+		enemy_knocked_forward_far_start(object);
+		break;
+	case -40:
+	case -36:
+		left_caller = 0u;
+		enemy_knocked_fall(object);
+		break;
+	case -38:
+		left_caller = 0u;
+		enemy_knocked_forward_start_2pj(object);
+		break;
+	case -34:
+		left_caller = 0u;
+		enemy_knocked_back_far_start(object);
+		break;
+	case -32:
+	case -26:
+		left_caller = 0u;
+		enemy_knocked_back_fall(object);
+		break;
+	case -30:
+	case -24:
+		left_caller = 0u;
+		enemy_lie_then_get_up(object);
+		break;
+	case -28:
+		left_caller = 0u;
+		enemy_knocked_back_start_2pj(object);
+		break;
+	case -22:
+		left_caller = 0u;
+		enemy_get_up_start(object);
+		break;
+	case -18:
+		left_caller = 0u;
+		enemy_die_start(object);
+		break;
+	case -16:
+		enemy_die_blink(object, &step_handlers, &left_caller);
+		break;
+	case -14:
+		left_caller = 0u;
+		enemy_drop_fall(object);
+		break;
+	case -12:
+		left_caller = 0u;
+		enemy_sent_flying_start_2pj(object);
+		break;
+	case -10:
+	case -4:
+		left_caller = 0u;
+		enemy_sent_flying_step(object);
+		break;
+	case -8:
+	case -2:
+		left_caller = 0u;
+		enemy_spin_land(object);
+		break;
+	case -6:
+		left_caller = 0u;
+		enemy_spin_backward_start_2pj(object);
 		break;
 	}
 	*p_step_handlers = step_handlers;
@@ -270,7 +522,7 @@ void enemy_defeated_forward_start(uint16_t object)
 /* Launches the defeated enemy: shown with its shadow and not hit any more, the hit's sound, up at z
    speed 0200, along the floor at y speed 0100 (the other way, and for less time, when its y is less than
    00A0 from the camera's), across the way it was knocked. */
-void enemy_defeated_launch(uint16_t object)
+void enemy_defeated_launch_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t attributes = 0, action_step = 0;
@@ -278,7 +530,41 @@ void enemy_defeated_launch(uint16_t object)
 
 	OBJECT(object)->flags = 0x88u;
 	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->z_speed = 0x200;
+	OBJECT(object)->y_speed = 0x100;
+	OBJECT(object)->timer = 0x68u;
+	enemy_y = OBJECT(object)->y;
+	screen_y = enemy_y - camera_y;
+	if (screen_y < 0xA0u)
+	{
+		OBJECT(object)->timer = 0x48u;
+		y_speed = OBJECT(object)->y_speed;
+		OBJECT(object)->y_speed = 0u - y_speed;
+	}
+	attributes = OBJECT(object)->attributes;
+	if ((attributes & 0x40u) != 0u)
+	{
+		x_speed = OBJECT(object)->x_speed;
+		OBJECT(object)->x_speed = 0u - x_speed;
+	}
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* Launches the defeated enemy: shown with its shadow and not hit any more, the hit's sound, up at z
+   speed 0200, along the floor at y speed 0100 (the other way, and for less time, when its y is less than
+   00A0 from the camera's), across the way it was knocked. */
+void enemy_defeated_launch_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t attributes = 0, action_step = 0;
+	uint16_t enemy_y = 0, screen_y = 0, y_speed = 0, x_speed = 0;
+
+	OBJECT(object)->flags = 0x88u;
+	command = 0x6300u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->z_speed = 0x200;
 	OBJECT(object)->y_speed = 0x100;
 	OBJECT(object)->timer = 0x68u;
@@ -343,7 +629,7 @@ void enemy_defeated_fly(uint16_t object)
 
 /* Lets the defeated enemy fall into the distance, smaller each frame for its last 18 frames, with the
    falling sound at 40; at the end it is gone and its points scored. */
-void enemy_defeated_shrink(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void enemy_defeated_shrink_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = (uint16_t)*p_u;
 	uint16_t command = 0, z_speed = 0;
@@ -378,7 +664,58 @@ void enemy_defeated_shrink(uint16_t object, uint16_t *p_u, uint32_t *p_left_call
 		{
 			command = 0x301u;
 			left_caller = 0u;
-			vector_queue_sound(command);
+			vector_queue_sound_4p(command);
+		}
+	}
+	else
+	{
+		OBJECT(object)->flags = 0u;
+		u = vector_enemy_score_and_release(object, u);
+		left_caller = 1u;
+	}
+	*p_u = u;
+	*p_left_caller = left_caller;
+}
+
+/* Lets the defeated enemy fall into the distance, smaller each frame for its last 18 frames, with the
+   falling sound at 40; at the end it is gone and its points scored. */
+void enemy_defeated_shrink_2pj(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+{
+	uint16_t u = (uint16_t)*p_u;
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, z_speed = 0;
+	uint32_t left_caller = 0;
+	uint8_t timer = 0, timer_2 = 0, timer_3 = 0;
+	uint16_t z_speed_2 = 0, falling_z_speed = 0, zoom_x = 0;
+	uint32_t zoom_x_halfword = 0;
+
+	z_speed_2 = OBJECT(object)->z_speed;
+	falling_z_speed = z_speed_2 - 0x20u;
+	z_speed = falling_z_speed;
+	if ((int16_t)falling_z_speed >= 0 || z_speed >= 0xFC00u)
+		OBJECT(object)->z_speed = z_speed;
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		timer_2 = OBJECT(object)->timer;
+		if ((uint16_t)((uint32_t)timer_2 << 8) >> 8 < 0x18u)
+		{
+			OBJECT(object)->y_speed = 0;
+			OBJECT(object)->flags = 0x90u;
+			zoom_x = (((uint32_t)OBJECT(object)->zoom_x << 8u) | OBJECT(object)->zoom_y);
+			zoom_x_halfword = zoom_x + 0x101u;
+			OBJECT(object)->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+			OBJECT(object)->zoom_y = (uint8_t)zoom_x_halfword;
+		}
+		timer_3 = OBJECT(object)->timer;
+		if ((uint16_t)((uint32_t)timer_3 << 8) >> 8 != 0x40u)
+			left_caller = 0u;
+		else
+		{
+			command = 0x301u;
+			left_caller = 0u;
+			vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 		}
 	}
 	else
@@ -392,7 +729,7 @@ void enemy_defeated_shrink(uint16_t object, uint16_t *p_u, uint32_t *p_left_call
 }
 
 /* Action 0B: the enemy defeated from the front is knocked backwards and away, by its step. */
-void enemy_defeated_backward(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_defeated_backward_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t step_handlers = 0;
 	uint32_t left_caller = 0;
@@ -411,18 +748,18 @@ void enemy_defeated_backward(uint16_t object, uint8_t step, uint16_t *p_step_han
 		break;
 	case -2:
 	case 4:
-		enemy_defeated_shrink(object, &step_handlers, &left_caller);
+		enemy_defeated_shrink_4p(object, &step_handlers, &left_caller);
 		break;
 	case 6:
 		left_caller = 0u;
 		enemy_pit_start(object);
 		break;
 	case 8:
-		enemy_pit_fall(object, &step_handlers, &left_caller);
+		enemy_pit_fall_4p(object, &step_handlers, &left_caller);
 		break;
 	case -50:
 		left_caller = 0u;
-		enemy_flinch_from_behind_start(object);
+		enemy_flinch_from_behind_start_4p(object);
 		break;
 	case -48:
 	case -44:
@@ -433,15 +770,15 @@ void enemy_defeated_backward(uint16_t object, uint8_t step, uint16_t *p_step_han
 		break;
 	case -46:
 		left_caller = 0u;
-		enemy_flinch_kind_12_start(object);
+		enemy_flinch_kind_12_start_4p(object);
 		break;
 	case -42:
 		left_caller = 0u;
-		enemy_flinch_kind_11_start(object);
+		enemy_flinch_kind_11_start_4p(object);
 		break;
 	case -38:
 		left_caller = 0u;
-		enemy_knocked_forward_start(object);
+		enemy_knocked_forward_start_4p(object);
 		break;
 	case -36:
 		left_caller = 0u;
@@ -449,7 +786,7 @@ void enemy_defeated_backward(uint16_t object, uint8_t step, uint16_t *p_step_han
 		break;
 	case -34:
 		left_caller = 0u;
-		enemy_knocked_back_start(object);
+		enemy_knocked_back_start_4p(object);
 		break;
 	case -32:
 		left_caller = 0u;
@@ -476,7 +813,7 @@ void enemy_defeated_backward(uint16_t object, uint8_t step, uint16_t *p_step_han
 		break;
 	case -18:
 		left_caller = 0u;
-		enemy_sent_flying_start(object);
+		enemy_sent_flying_start_4p(object);
 		break;
 	case -16:
 	case -10:
@@ -490,7 +827,128 @@ void enemy_defeated_backward(uint16_t object, uint8_t step, uint16_t *p_step_han
 		break;
 	case -12:
 		left_caller = 0u;
-		enemy_spin_backward_start(object);
+		enemy_spin_backward_start_4p(object);
+		break;
+	case -6:
+		left_caller = 0u;
+		enemy_defeated_forward_start(object);
+		break;
+	}
+	*p_step_handlers = step_handlers;
+	*p_left_caller = left_caller;
+}
+
+/* Action 0B: the enemy defeated from the front is knocked backwards and away, by its step. */
+void enemy_defeated_backward_2pj(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+{
+	uint16_t step_handlers = 0;
+	uint32_t left_caller = 0;
+
+	step_handlers = enemy_defeated_backward_steps_ADDRESS_2pj;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		left_caller = 0u;
+		enemy_defeated_backward_start(object);
+		break;
+	case -4:
+	case 2:
+		left_caller = 0u;
+		enemy_defeated_fly(object);
+		break;
+	case -2:
+	case 4:
+		enemy_defeated_shrink_2pj(object, &step_handlers, &left_caller);
+		break;
+	case 6:
+		left_caller = 0u;
+		enemy_pit_start(object);
+		break;
+	case 8:
+		enemy_pit_fall_2pj(object, &step_handlers, &left_caller);
+		break;
+	case -60:
+		left_caller = 0u;
+		enemy_flinch_from_behind_start_2pj(object);
+		break;
+	case -58:
+	case -54:
+	case -50:
+	case -26:
+		left_caller = 0u;
+		enemy_back_to_thinking_after_animation(object);
+		break;
+	case -56:
+		left_caller = 0u;
+		enemy_flinch_kind_12_start_2pj(object);
+		break;
+	case -52:
+		left_caller = 0u;
+		enemy_flinch_kind_11_start_2pj(object);
+		break;
+	case -48:
+		left_caller = 0u;
+		enemy_knocked_forward_far_start(object);
+		break;
+	case -46:
+	case -42:
+		left_caller = 0u;
+		enemy_knocked_fall(object);
+		break;
+	case -44:
+		left_caller = 0u;
+		enemy_knocked_forward_start_2pj(object);
+		break;
+	case -40:
+		left_caller = 0u;
+		enemy_knocked_back_far_start(object);
+		break;
+	case -38:
+	case -32:
+		left_caller = 0u;
+		enemy_knocked_back_fall(object);
+		break;
+	case -36:
+	case -30:
+		left_caller = 0u;
+		enemy_lie_then_get_up(object);
+		break;
+	case -34:
+		left_caller = 0u;
+		enemy_knocked_back_start_2pj(object);
+		break;
+	case -28:
+		left_caller = 0u;
+		enemy_get_up_start(object);
+		break;
+	case -24:
+		left_caller = 0u;
+		enemy_die_start(object);
+		break;
+	case -22:
+		enemy_die_blink(object, &step_handlers, &left_caller);
+		break;
+	case -20:
+		left_caller = 0u;
+		enemy_drop_fall(object);
+		break;
+	case -18:
+		left_caller = 0u;
+		enemy_sent_flying_start_2pj(object);
+		break;
+	case -16:
+	case -10:
+		left_caller = 0u;
+		enemy_sent_flying_step(object);
+		break;
+	case -14:
+	case -8:
+		left_caller = 0u;
+		enemy_spin_land(object);
+		break;
+	case -12:
+		left_caller = 0u;
+		enemy_spin_backward_start_2pj(object);
 		break;
 	case -6:
 		left_caller = 0u;
@@ -510,7 +968,7 @@ void enemy_defeated_backward_start(uint16_t object)
 }
 
 /* Action 0C: the enemy over a place with no floor falls into the pit, by its step. */
-void enemy_pit(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_pit_4p(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t step_handlers = 0;
 	uint32_t left_caller = 0;
@@ -523,11 +981,11 @@ void enemy_pit(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_
 		enemy_pit_start(object);
 		break;
 	case 2:
-		enemy_pit_fall(object, &step_handlers, &left_caller);
+		enemy_pit_fall_4p(object, &step_handlers, &left_caller);
 		break;
 	case -56:
 		left_caller = 0u;
-		enemy_flinch_from_behind_start(object);
+		enemy_flinch_from_behind_start_4p(object);
 		break;
 	case -54:
 	case -50:
@@ -538,15 +996,15 @@ void enemy_pit(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_
 		break;
 	case -52:
 		left_caller = 0u;
-		enemy_flinch_kind_12_start(object);
+		enemy_flinch_kind_12_start_4p(object);
 		break;
 	case -48:
 		left_caller = 0u;
-		enemy_flinch_kind_11_start(object);
+		enemy_flinch_kind_11_start_4p(object);
 		break;
 	case -44:
 		left_caller = 0u;
-		enemy_knocked_forward_start(object);
+		enemy_knocked_forward_start_4p(object);
 		break;
 	case -42:
 		left_caller = 0u;
@@ -554,7 +1012,7 @@ void enemy_pit(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_
 		break;
 	case -40:
 		left_caller = 0u;
-		enemy_knocked_back_start(object);
+		enemy_knocked_back_start_4p(object);
 		break;
 	case -38:
 		left_caller = 0u;
@@ -581,7 +1039,7 @@ void enemy_pit(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_
 		break;
 	case -24:
 		left_caller = 0u;
-		enemy_sent_flying_start(object);
+		enemy_sent_flying_start_4p(object);
 		break;
 	case -22:
 	case -16:
@@ -595,7 +1053,7 @@ void enemy_pit(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_
 		break;
 	case -18:
 		left_caller = 0u;
-		enemy_spin_backward_start(object);
+		enemy_spin_backward_start_4p(object);
 		break;
 	case -12:
 		left_caller = 0u;
@@ -608,7 +1066,128 @@ void enemy_pit(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_
 		break;
 	case -8:
 	case -2:
-		enemy_defeated_shrink(object, &step_handlers, &left_caller);
+		enemy_defeated_shrink_4p(object, &step_handlers, &left_caller);
+		break;
+	case -6:
+		left_caller = 0u;
+		enemy_defeated_backward_start(object);
+		break;
+	}
+	*p_step_handlers = step_handlers;
+	*p_left_caller = left_caller;
+}
+
+/* Action 0C: the enemy over a place with no floor falls into the pit, by its step. */
+void enemy_pit_2pj(uint16_t object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+{
+	uint16_t step_handlers = 0;
+	uint32_t left_caller = 0;
+
+	step_handlers = enemy_pit_steps_ADDRESS_2pj;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+		left_caller = 0u;
+		enemy_pit_start(object);
+		break;
+	case 2:
+		enemy_pit_fall_2pj(object, &step_handlers, &left_caller);
+		break;
+	case -66:
+		left_caller = 0u;
+		enemy_flinch_from_behind_start_2pj(object);
+		break;
+	case -64:
+	case -60:
+	case -56:
+	case -32:
+		left_caller = 0u;
+		enemy_back_to_thinking_after_animation(object);
+		break;
+	case -62:
+		left_caller = 0u;
+		enemy_flinch_kind_12_start_2pj(object);
+		break;
+	case -58:
+		left_caller = 0u;
+		enemy_flinch_kind_11_start_2pj(object);
+		break;
+	case -54:
+		left_caller = 0u;
+		enemy_knocked_forward_far_start(object);
+		break;
+	case -52:
+	case -48:
+		left_caller = 0u;
+		enemy_knocked_fall(object);
+		break;
+	case -50:
+		left_caller = 0u;
+		enemy_knocked_forward_start_2pj(object);
+		break;
+	case -46:
+		left_caller = 0u;
+		enemy_knocked_back_far_start(object);
+		break;
+	case -44:
+	case -38:
+		left_caller = 0u;
+		enemy_knocked_back_fall(object);
+		break;
+	case -42:
+	case -36:
+		left_caller = 0u;
+		enemy_lie_then_get_up(object);
+		break;
+	case -40:
+		left_caller = 0u;
+		enemy_knocked_back_start_2pj(object);
+		break;
+	case -34:
+		left_caller = 0u;
+		enemy_get_up_start(object);
+		break;
+	case -30:
+		left_caller = 0u;
+		enemy_die_start(object);
+		break;
+	case -28:
+		enemy_die_blink(object, &step_handlers, &left_caller);
+		break;
+	case -26:
+		left_caller = 0u;
+		enemy_drop_fall(object);
+		break;
+	case -24:
+		left_caller = 0u;
+		enemy_sent_flying_start_2pj(object);
+		break;
+	case -22:
+	case -16:
+		left_caller = 0u;
+		enemy_sent_flying_step(object);
+		break;
+	case -20:
+	case -14:
+		left_caller = 0u;
+		enemy_spin_land(object);
+		break;
+	case -18:
+		left_caller = 0u;
+		enemy_spin_backward_start_2pj(object);
+		break;
+	case -12:
+		left_caller = 0u;
+		enemy_defeated_forward_start(object);
+		break;
+	case -10:
+	case -4:
+		left_caller = 0u;
+		enemy_defeated_fly(object);
+		break;
+	case -8:
+	case -2:
+		enemy_defeated_shrink_2pj(object, &step_handlers, &left_caller);
 		break;
 	case -6:
 		left_caller = 0u;
@@ -632,7 +1211,7 @@ void enemy_pit_start(uint16_t object)
 
 /* Drops the enemy into the pit, with the falling sound, at the sprites' priority 20 once below the
    floor; at the end it is gone and its points scored. */
-void enemy_pit_fall(uint16_t object, uint16_t *p_target, uint32_t *p_left_caller)
+void enemy_pit_fall_4p(uint16_t object, uint16_t *p_target, uint32_t *p_left_caller)
 {
 	uint16_t target = (uint16_t)*p_target;
 	uint8_t z_speed_high = 0, z_speed_low = 0;
@@ -648,7 +1227,51 @@ void enemy_pit_fall(uint16_t object, uint16_t *p_target, uint32_t *p_left_caller
 		if (timer_2 == 0x38u)
 		{
 			command = 0x301u;
-			vector_queue_sound(command);
+			vector_queue_sound_4p(command);
+		}
+		z_speed = OBJECT(object)->z_speed;
+		falling_z_speed = z_speed - 0x40u;
+		z_speed_low = (uint8_t)falling_z_speed;
+		z_speed_high = (uint8_t)(falling_z_speed >> 8);
+		if ((int16_t)falling_z_speed >= 0 || (uint16_t)(((uint32_t)z_speed_high << 8) | (z_speed_low & 0xFFu)) >= 0xFC00u)
+			OBJECT(object)->z_speed = ((uint32_t)z_speed_high << 8) | (z_speed_low & 0xFFu);
+		z = OBJECT(object)->z;
+		if ((int16_t)z < 0)
+		{
+			attributes = OBJECT(object)->attributes;
+			OBJECT(object)->attributes = (attributes & 0xCFu) | 0x20u;
+		}
+		*p_left_caller = 0u;
+	}
+	else
+	{
+		OBJECT(object)->flags = 0u;
+		target = vector_enemy_score_and_release(object, target);
+		*p_left_caller = 1u;
+	}
+	*p_target = target;
+}
+
+/* Drops the enemy into the pit, with the falling sound, at the sprites' priority 20 once below the
+   floor; at the end it is gone and its points scored. */
+void enemy_pit_fall_2pj(uint16_t object, uint16_t *p_target, uint32_t *p_left_caller)
+{
+	uint16_t target = (uint16_t)*p_target;
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t z_speed_high = 0, z_speed_low = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, timer_2 = 0, attributes = 0;
+	uint16_t z_speed = 0, falling_z_speed = 0, z = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		timer_2 = OBJECT(object)->timer;
+		if (timer_2 == 0x38u)
+		{
+			command = 0x301u;
+			vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 		}
 		z_speed = OBJECT(object)->z_speed;
 		falling_z_speed = z_speed - 0x40u;

@@ -524,7 +524,7 @@ void boot_2p(void)
 			if (pattern != mem_read8(checked_place))
 			{
 				letters_left = 0x1Bu;
-				letters = ram_check_bad_texts_ADDRESS_2p;
+				letters = ram_check_bad_texts_ADDRESS;
 				place = 0x2313u;
 				do
 				{
@@ -574,7 +574,7 @@ void boot_2p(void)
 	if (work_ram_good == 0u)
 	{
 		letters_left = 0x1Bu;
-		letters = ram_check_bad_texts_ADDRESS_2p;
+		letters = ram_check_bad_texts_ADDRESS;
 		place = 0x2313u;
 		do
 		{
@@ -807,7 +807,7 @@ void boot_2p(void)
 		mem_write16(sound_slot_place, ((uint32_t)free_mark_high << 8) | free_mark_low);
 	} while (queue_place != job_queue_write_ADDRESS);
 	high_score_place = high_scores_ADDRESS;
-	default_entries = default_high_scores_ADDRESS_2p;
+	default_entries = default_high_scores_ADDRESS;
 	table_bytes_left = 0x50u;
 	do
 	{
@@ -928,7 +928,7 @@ void apply_settings_2p(void)
 	uint16_t t1 = 0;
 
 	settings = coin_setting_ADDRESS;
-	u = coinages_ADDRESS_2p;
+	u = coinages_ADDRESS;
 	y = slot_credits_ADDRESS;
 	unk_48F0 = 2u;
 	stack_2 = 0x59u;

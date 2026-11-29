@@ -1,0 +1,23 @@
+# The test mode's I/O check: every input of the two players and the two coin slots pressed in turn, then its exit
+700 press service 10
+900 press down1 6
+1020 press down1 6
+1140 press down1 6
+1260 press attack1 6
+1380 press left1 8
+1395 press right1 8
+1410 press up1 8
+1425 press down1 8
+1440 press jump1 8
+1455 press start1 8
+1470 press left2 8
+1485 press right2 8
+1500 press up2 8
+1515 press down2 8
+1530 press attack2 8
+1545 press jump2 8
+1560 press start2 8
+1575 press coin1 8
+1590 press coin2 8
+1665 press attack1 6    # the page's exit
+2005 end

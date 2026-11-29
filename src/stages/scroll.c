@@ -156,7 +156,7 @@ uint16_t cemetery_scroll_update(uint16_t u)
 
 /* The cemetery's step 0: makes layer B the camera's main layer, queues sound 5A00 and the next part's
    music, and goes on. */
-void cemetery_scroll_start(void)
+void cemetery_scroll_start_4p(void)
 {
 	uint16_t command = 0;
 
@@ -164,7 +164,24 @@ void cemetery_scroll_start(void)
 	layer_rows_on = 1u;
 	camera_main_layer = 1u;
 	command = 0x5A00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	stage_part++;
+	vector_play_scene_music();
+	stage_scroll_step++;
+}
+
+/* The cemetery's step 0: makes layer B the camera's main layer, queues sound 5A00 and the next part's
+   music, and goes on. */
+void cemetery_scroll_start_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+
+	layer_a_edges_on = 1u;
+	layer_rows_on = 1u;
+	camera_main_layer = 1u;
+	command = 0x5A00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	stage_part++;
 	vector_play_scene_music();
 	stage_scroll_step++;
@@ -202,7 +219,7 @@ void cemetery_scroll_cruise(void)
 
 /* The cemetery's step 3: slows down; at 0500 stops there, lays 6 rows of 9 cells of floor in the floor
    map and queues sound 5B00. */
-void cemetery_scroll_slow_down(void)
+void cemetery_scroll_slow_down_4p(void)
 {
 	uint8_t tile_code = 0;
 	uint16_t command = 0, tile = 0;
@@ -237,7 +254,49 @@ void cemetery_scroll_slow_down(void)
 		cemetery_floor_rows_left = rows_left - 1u;
 	} while (rows_left != 1u);
 	command = 0x5B00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	stage_scroll_step++;
+}
+
+/* The cemetery's step 3: slows down; at 0500 stops there, lays 6 rows of 9 cells of floor in the floor
+   map and queues sound 5B00. */
+void cemetery_scroll_slow_down_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t tile_code = 0;
+	uint16_t command = 0, tile = 0;
+	uint16_t row_start = 0;
+	uint8_t cells_left = 0, rows_left = 0;
+	uint16_t floor_place = 0;
+
+	cemetery_scroll_speed--;
+	cemetery_scroll_up();
+	if ((int16_t)cemetery_scroll < 0x500)
+		return;
+	cemetery_scroll_speed = 0u;
+	layer_a_scroll_y = 0x500u;
+	cemetery_scroll = 0x500u;
+	tile = 0x4460u;
+	cemetery_floor_rows_left = 6u;
+	do
+	{
+		cemetery_floor_cells_left = 9u;
+		tile_code = 0x10u;
+		row_start = tile;
+		do
+		{
+			floor_place = tile;
+			tile = floor_place + 1u;
+			mem_write8(floor_place, tile_code);
+			cells_left = cemetery_floor_cells_left;
+			cemetery_floor_cells_left = cells_left - 1u;
+		} while (cells_left != 1u);
+		tile = row_start + 0x40u;
+		rows_left = cemetery_floor_rows_left;
+		cemetery_floor_rows_left = rows_left - 1u;
+	} while (rows_left != 1u);
+	command = 0x5B00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	stage_scroll_step++;
 }
 
@@ -390,7 +449,7 @@ uint16_t stage_5_scroll(void)
 
 /* When the camera's x reaches the part's place (0370, 03C5, 041A, 0470, 04B0, 0500, 0550, 05A0), moves
    to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
-uint16_t stage_5_next_part(uint16_t part)
+uint16_t stage_5_next_part_4p(uint16_t part)
 {
 	uint16_t command = 0;
 	uint16_t part_x_at = 0;
@@ -402,7 +461,27 @@ uint16_t stage_5_next_part(uint16_t part)
 		stage_scroll_step++;
 		stage_part++;
 		command = mem_read16(part);
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+	}
+	return part;
+}
+
+/* When the camera's x reaches the part's place (0370, 03C5, 041A, 0470, 04B0, 0500, 0550, 05A0), moves
+   to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
+uint16_t stage_5_next_part_2pj(uint16_t part)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint16_t part_x_at = 0;
+
+	part_x_at = part;
+	part = part_x_at + 2u;
+	if ((int16_t)mem_read16(part_x_at) <= (int16_t)camera_x)
+	{
+		stage_scroll_step++;
+		stage_part++;
+		command = mem_read16(part);
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
 	return part;
 }

@@ -92,7 +92,7 @@ uint16_t stage_opening_2p(void)
 		return u;
 	}
 	scene_running = 1u;
-	run_child_objects_2p(0u);
+	run_child_objects_4p(0u);
 	routine_record = scene_routines_ADDRESS_2p + (int8_t)(((uint32_t)scene << 1) << 1);
 	window_bank = SCENE_ROUTINE(routine_record)->bank;
 	set_lines(window_bank);
@@ -116,7 +116,7 @@ uint16_t stage_opening_2p(void)
 		stage_3_cemetery_events();
 		break;
 	case scene_routines_ADDRESS_2p + 0x15u:
-		stage_7_events();
+		stage_4_events();
 		break;
 	case scene_routines_ADDRESS_2p + 0x19u:
 		stage_5_events();
@@ -125,7 +125,7 @@ uint16_t stage_opening_2p(void)
 		stage_6_events();
 		break;
 	case scene_routines_ADDRESS_2p + 0x25u:
-		stage_4_events();
+		stage_7_events();
 		break;
 	case scene_routines_ADDRESS_2p + 0x2Du:
 		stage_8_events();
@@ -143,6 +143,68 @@ uint16_t stage_opening_2p(void)
 	return u;
 }
 
+/* A frame of a stage's opening: its scene's routine from scene_routines (a story script for the actor)
+   runs until it clears scene_running, then the stage plays; in the attract's demo it is skipped at once */
+uint16_t stage_opening_2pj(void)
+{
+	uint16_t routine_record = 0;
+
+	if (in_attract != 0u)
+	{
+		step_phase++;
+		check_collisions_2p();
+		return request_absent_player_palettes();
+	}
+	scene_running = 1u;
+	run_child_objects_2pj(0u);
+	routine_record = scene_routines_ADDRESS_2pj + (int8_t)(((uint32_t)scene << 1) << 1);
+	window_bank = SCENE_ROUTINE(routine_record)->bank;
+	set_lines(window_bank);
+	switch ((uint16_t)(routine_record + 1u))
+	{
+	case scene_routines_ADDRESS_2pj + 0x1u:
+		stage_1_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x5u:
+		stage_2_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x9u:
+	case scene_routines_ADDRESS_2pj + 0x1Du:
+	case scene_routines_ADDRESS_2pj + 0x29u:
+		scene_routine_nothing();
+		break;
+	case scene_routines_ADDRESS_2pj + 0xDu:
+		stage_3_forest_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x11u:
+		stage_3_cemetery_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x15u:
+		stage_4_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x19u:
+		stage_5_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x21u:
+		stage_6_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x25u:
+		stage_7_events();
+		break;
+	case scene_routines_ADDRESS_2pj + 0x2Du:
+		stage_8_events();
+		break;
+	}
+	if (scene_running != 0u)
+	{
+		check_collisions_2p();
+		return request_absent_player_palettes();
+	}
+	step_phase++;
+	check_collisions_2p();
+	return request_absent_player_palettes();
+}
+
 /* A frame of a stage's play: the rank, the hits, the spawns, every object list, the players' objects,
    the players' handling and the check that someone still plays */
 void stage_play_frame_4p(uint16_t *p_u, uint32_t *p_left_caller)
@@ -154,8 +216,8 @@ void stage_play_frame_4p(uint16_t *p_u, uint32_t *p_left_caller)
 	rank_update();
 	check_collisions_4p();
 	spawn_stage_objects();
-	run_list_1_objects(&ignored16, p_left_caller);
-	*p_left_caller = run_enemies(*p_left_caller);
+	run_list_1_objects_4p(&ignored16, p_left_caller);
+	*p_left_caller = run_enemies_4p(*p_left_caller);
 	run_child_objects_4p(ignored16);
 	run_stage_event();
 	window_bank = 0x1Cu;
@@ -183,9 +245,9 @@ void stage_play_frame_2p(uint16_t *p_u, uint32_t *p_left_caller)
 	rank_update();
 	check_collisions_2p();
 	spawn_stage_objects();
-	run_list_1_objects(&ignored16, p_left_caller);
-	*p_left_caller = run_enemies(*p_left_caller);
-	run_child_objects_2p(ignored16);
+	run_list_1_objects_4p(&ignored16, p_left_caller);
+	*p_left_caller = run_enemies_4p(*p_left_caller);
+	run_child_objects_4p(ignored16);
 	run_stage_event();
 	window_bank = 0x1Cu;
 	set_lines(window_bank);
@@ -199,6 +261,34 @@ void stage_play_frame_2p(uint16_t *p_u, uint32_t *p_left_caller)
 	u = request_absent_player_palettes();
 	u = game_phase_check_2p(u);
 	*p_u = u;
+}
+
+/* A frame of a stage's play: the rank, the hits, the spawns, every object list, the players' objects,
+   the players' handling and the check that someone still plays */
+uint16_t stage_play_frame_2pj(void)
+{
+	uint16_t ignored16 = 0, u = 0;
+
+	window_bank = 0x20u;
+	set_lines(window_bank);
+	rank_update();
+	check_collisions_2p();
+	spawn_stage_objects();
+	run_list_1_objects_2pj(ignored16);
+	run_enemies_2pj();
+	run_child_objects_2pj(ignored16);
+	run_stage_event();
+	window_bank = 0x1Cu;
+	set_lines(window_bank);
+	player_run_all();
+	window_bank = 0x1Fu;
+	set_lines(window_bank);
+	u = players_update_second_sprites();
+	window_bank = 0x13u;
+	set_lines(window_bank);
+	stage_scroll(u);
+	u = request_absent_player_palettes();
+	return game_phase_check_2p(u);
 }
 
 /* Sets the stage's and both tile layers' scroll x (and their last frame's copies) and clears the layers'
@@ -253,6 +343,15 @@ uint16_t stage_over_2p(void)
 	return u;
 }
 
+/* Marks the stage over for the players' objects, clears the enemies and moves to the next phase */
+uint16_t stage_over_2pj(void)
+{
+	io_write8(players_stop_request, 1u);
+	clear_enemy_objects_2p();
+	step_phase++;
+	return request_absent_player_palettes();
+}
+
 /* A frame of the players leaving the stage: when they are all out the stage's players are noted again,
    the next phase starts and it returns done (carry) */
 void stage_players_exit_4p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_players_out)
@@ -262,7 +361,7 @@ void stage_players_exit_4p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_p
 	uint8_t players_signal = 0;
 
 	scene_running = 1u;
-	run_list_1_objects(&ignored16, p_left_caller);
+	run_list_1_objects_4p(&ignored16, p_left_caller);
 	run_child_objects_4p(ignored16);
 	window_bank = 0x1Cu;
 	set_lines(window_bank);
@@ -290,8 +389,8 @@ void stage_players_exit_2p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_p
 	uint8_t players_signal = 0;
 
 	scene_running = 1u;
-	run_list_1_objects(&ignored16, p_left_caller);
-	run_child_objects_2p(ignored16);
+	run_list_1_objects_4p(&ignored16, p_left_caller);
+	run_child_objects_4p(ignored16);
 	window_bank = 0x1Cu;
 	set_lines(window_bank);
 	player_run_all();
@@ -306,6 +405,34 @@ void stage_players_exit_2p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_p
 		players_out = 1u;
 	}
 	*p_u = u;
+	*p_players_out = players_out;
+}
+
+/* A frame of the players leaving the stage: when they are all out the stage's players are noted again,
+   the next phase starts and it returns done (carry) */
+void stage_players_exit_2pj(uint16_t *p_u, uint32_t *p_players_out)
+{
+	uint32_t players_out = *p_players_out;
+	uint16_t u = 0, u_2 = 0;
+	uint8_t players_signal = 0;
+
+	scene_running = 1u;
+	run_list_1_objects_2pj(u);
+	run_child_objects_2pj(u);
+	window_bank = 0x1Cu;
+	set_lines(window_bank);
+	player_run_all();
+	u_2 = request_absent_player_palettes();
+	players_signal = io_read8(players_all_idle);
+	if (players_signal == 0u)
+		players_out = scene_routine_nothing();
+	else
+	{
+		players_present = players_playing;
+		step_phase++;
+		players_out = 1u;
+	}
+	*p_u = u_2;
 	*p_players_out = players_out;
 }
 

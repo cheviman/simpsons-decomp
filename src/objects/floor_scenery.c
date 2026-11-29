@@ -441,7 +441,7 @@ void platform_scenery_press(uint16_t object)
 }
 
 /* Sends the platform flying with its hit box. */
-void platform_scenery_launch(uint16_t object)
+void platform_scenery_launch_4p(uint16_t object)
 {
 	uint8_t state = 0;
 
@@ -449,14 +449,34 @@ void platform_scenery_launch(uint16_t object)
 	OBJECT(object)->x_speed = 0x400;
 	OBJECT(object)->z_speed = 0x400;
 	OBJECT(object)->flags = 0x80u;
-	leftover_y = platform_scenery_launch_box_ADDRESS;
+	leftover_y = platform_scenery_launch_box_ADDRESS_4p;
 	vector_set_hit_box(object);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 }
 
+/* Sends the platform flying with its hit box. */
+uint16_t platform_scenery_launch_2pj(uint16_t object)
+{
+	uint32_t carry = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, u = 0;
+	uint8_t state = 0;
+
+	OBJECT(object)->platform_scenery.held_up = 0u;
+	OBJECT(object)->x_speed = 0x400;
+	OBJECT(object)->z_speed = 0x400;
+	OBJECT(object)->flags = 0x80u;
+	leftover_y = platform_scenery_launch_box_ADDRESS_2pj;
+	vector_set_hit_box(object);
+	leftover_y = platform_scenery_launch_child_object_ADDRESS;
+	vector_spawn_child(object, &ignored16, &u, &ignored16_2, &carry);
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return u;
+}
+
 /* Lands with a crash (sound 6E00), throwing off two pieces, hurting the enemies it touches. */
-uint16_t platform_scenery_crash(uint16_t object, uint16_t piece)
+uint16_t platform_scenery_crash_4p(uint16_t object, uint16_t piece)
 {
 	uint32_t landed = 0;
 	uint16_t child_object = 0, command = 0, ignored16 = 0, ignored16_2 = 0, record = 0;
@@ -469,13 +489,41 @@ uint16_t platform_scenery_crash(uint16_t object, uint16_t piece)
 		return piece;
 	}
 	command = 0x6E00u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
 	OBJECT(object)->animation = 0x81u;
 	OBJECT(object)->timer = 4u;
-	record = platform_scenery_crash_debris_1_ADDRESS;
+	record = platform_scenery_crash_debris_1_ADDRESS_4p;
 	spawn_list_2_child(object, record, &ignored16_2, &landed);
-	leftover_y = platform_scenery_crash_debris_2_ADDRESS;
-	child_object = platform_scenery_crash_debris_2_ADDRESS;
+	leftover_y = platform_scenery_crash_debris_2_ADDRESS_4p;
+	child_object = platform_scenery_crash_debris_2_ADDRESS_4p;
+	spawn_list_2_child(object, child_object, &piece, &landed);
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	check_hits_with_enemies(object);
+	return piece;
+}
+
+/* Lands with a crash (sound 6E00), throwing off two pieces, hurting the enemies it touches. */
+uint16_t platform_scenery_crash_2pj(uint16_t object, uint16_t piece)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t child_object = 0, command = 0, ignored16 = 0, ignored16_2 = 0, record = 0;
+	uint8_t state = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+	{
+		check_hits_with_enemies(object);
+		return piece;
+	}
+	command = 0x6E00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	OBJECT(object)->animation = 0x81u;
+	OBJECT(object)->timer = 4u;
+	record = platform_scenery_crash_debris_1_ADDRESS_2pj;
+	spawn_list_2_child(object, record, &ignored16_2, &landed);
+	leftover_y = platform_scenery_crash_debris_2_ADDRESS_2pj;
+	child_object = platform_scenery_crash_debris_2_ADDRESS_2pj;
 	spawn_list_2_child(object, child_object, &piece, &landed);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
@@ -835,7 +883,7 @@ uint16_t rising_scenery_start(uint16_t object)
 }
 
 /* Waits for the camera, then starts rising (sound 4600 for the first). */
-void rising_scenery_wait_camera(uint16_t object)
+void rising_scenery_wait_camera_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t parameter = 0, state = 0;
@@ -849,7 +897,31 @@ void rising_scenery_wait_camera(uint16_t object)
 	if (parameter == 0u)
 	{
 		command = 0x4600u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
+	}
+	OBJECT(object)->z_speed = 0x200;
+	OBJECT(object)->timer = 0x40u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Waits for the camera, then starts rising (sound 4600 for the first). */
+void rising_scenery_wait_camera_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t parameter = 0, state = 0;
+	uint16_t camera_x_now = 0, trigger_x = 0;
+
+	camera_x_now = camera_x;
+	trigger_x = OBJECT(object)->rising_scenery.trigger_x;
+	if (camera_x_now < trigger_x)
+		return;
+	parameter = OBJECT(object)->parameter;
+	if (parameter == 0u)
+	{
+		command = 0x4600u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
 	OBJECT(object)->z_speed = 0x200;
 	OBJECT(object)->timer = 0x40u;
@@ -933,4 +1005,223 @@ void looping_scenery_leave(uint16_t object)
 	scenery_x = OBJECT(object)->x;
 	if (!X_BETWEEN(scenery_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
 		OBJECT(object)->flags = 0u;
+}
+
+uint16_t sub_02CB50(uint16_t object)
+{
+	uint16_t u = 0;
+	uint8_t attributes = 0, state = 0;
+
+	u = charging_scenery_charge_object_setup_ADDRESS;
+	vector_object_setup(object, u);
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0x30u) | 0x87u;
+	OBJECT(object)->timer = 0x20u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	return u;
+}
+
+uint16_t sub_02CB69(uint16_t object)
+{
+	uint16_t u = 0;
+	uint8_t action_step = 0;
+
+	u = charging_scenery_charge_table_2_ADDRESS;
+	action_step = OBJECT(object)->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	{
+	case 0:
+		sub_02CB72(object);
+		return u;
+	case 2:
+		return sub_02CB98(object, u);
+	case 4:
+		sub_02CBD4(object);
+		return u;
+	case 6:
+		sub_02CBE5(object);
+		return u;
+	case 8:
+		return obstacle_smashed_steps(object);
+	case 10:
+		return obstacle_knocked_steps(object);
+	case 12:
+		return obstacle_start_2pj(object, u);
+	case 14:
+		return obstacle_settle_2pj(object, u);
+	case 16:
+		obstacle_lie();
+		return u;
+	case 18:
+		return obstacle_pick_up(object);
+	case 20:
+		obstacle_throw(object);
+		return u;
+	case 22:
+		obstacle_fly(object);
+		return u;
+	case 24:
+		return obstacle_rebound(object);
+	case 26:
+		obstacle_rebound_rise(object);
+		return u;
+	case 28:
+		obstacle_rebound_fall(object);
+		return u;
+	}
+	unreachable();
+}
+
+void sub_02CB72(uint16_t object)
+{
+	uint32_t negative = 0, carry = 0;
+	uint8_t a = 0;
+	uint16_t d = 0, ignored16 = 0;
+	uint8_t timer = 0, t1 = 0, action_step = 0;
+	uint16_t x_speed = 0;
+
+	vector_apply_gravity(object, &ignored16, &carry);
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+	{
+		vector_floor_ahead(object, &d, &negative);
+		a = (uint8_t)(d >> 8);
+		t1 = (uint8_t)OBJECT(object)->z;
+		if (t1 < (uint8_t)((((a & 0xFu) << 1) << 1) << 1))
+		{
+			x_speed = OBJECT(object)->x_speed;
+			OBJECT(object)->x_speed = 0u - x_speed;
+		}
+		return;
+	}
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	OBJECT(object)->z_speed = 0;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+uint16_t sub_02CB98(uint16_t object, uint16_t palette_job)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, request = 0;
+	uint8_t attributes = 0, action_step = 0;
+
+	screen_shake_on = 1u;
+	screen_shake_kind = 0u;
+	palette_request_kind = 6u;
+	request = 0xE20u;
+	palette_job = vector_palette_request(palette_job, request);
+	command = 0x4C00u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	OBJECT(object)->kind = 0x9Eu;
+	OBJECT(object)->animation = 0x88u;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = (attributes & 0x70u) | 0x83u;
+	leftover_y = charging_scenery_charge_box_ADDRESS;
+	vector_set_hit_box(object);
+	OBJECT(object)->flags = 0xC0u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	return palette_job;
+}
+
+void sub_02CBD4(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	leftover_y = charging_scenery_charge_box_2_ADDRESS;
+	vector_set_hit_box(object);
+	OBJECT(object)->flags = 0x80u;
+	check_hits_with_enemies(object);
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	sub_02CBE5(object);
+}
+
+void sub_02CBE5(uint16_t object)
+{
+	uint8_t animation_flags = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if (animation_flags & 1u)
+		OBJECT(object)->flags = 0u;
+}
+
+void sub_02CBEF(void)
+{
+}
+
+void sub_02CBF0(uint16_t object)
+{
+	uint8_t state = 0;
+
+	OBJECT(object)->flags = 0x80u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state - 1u;
+}
+
+void sub_02CBF9(uint16_t object)
+{
+	uint32_t negative = 0;
+	uint8_t a = 0;
+	uint16_t d = 0;
+	uint8_t t1 = 0, state = 0;
+	uint16_t x_speed = 0;
+
+	d = 0u;
+	vector_floor_at_offset(object, &d, &negative);
+	a = (uint8_t)(d >> 8);
+	t1 = (uint8_t)OBJECT(object)->z;
+	if (t1 <= (uint8_t)((((a & 0xFu) << 1) << 1) << 1))
+	{
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->state = 0xFEu;
+		return;
+	}
+	OBJECT(object)->carried = 0u;
+	x_speed = OBJECT(object)->x_speed;
+	OBJECT(object)->x_speed = (int16_t)x_speed >> 1;
+	OBJECT(object)->animation = 0xB9u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+void sub_02CC1F(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t command = 0, ignored16 = 0;
+
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+		return;
+	command = 0x5200u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	OBJECT(object)->state = 0xFEu;
+	OBJECT(object)->action = 0u;
+}
+
+uint16_t sub_02CC34(uint16_t object)
+{
+	uint16_t object_2 = 0;
+	uint8_t attributes = 0, state = 0;
+	uint16_t parent = 0, x_speed = 0;
+
+	OBJECT(object)->carried = 0u;
+	OBJECT(object)->z_speed = 0x600;
+	OBJECT(object)->animation = 0xB9u;
+	OBJECT(object)->x_speed = 0x80;
+	parent = OBJECT(object)->parent;
+	object_2 = parent;
+	attributes = OBJECT(object_2)->attributes;
+	if ((attributes & 0x40u) == 0u)
+	{
+		x_speed = OBJECT(object)->x_speed;
+		OBJECT(object)->x_speed = 0u - x_speed;
+	}
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state - 1u;
+	return object_2;
 }

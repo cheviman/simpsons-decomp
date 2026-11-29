@@ -119,10 +119,10 @@ void attract_coin_title_4p(uint16_t u)
 			attract_opening_run(u);
 			return;
 		case -30:
-			attract_next_scene();
+			attract_next_scene_4p();
 			return;
 		case -28:
-			attract_title_clear();
+			attract_title_clear_4p();
 			return;
 		case -26:
 			attract_title_wait(u);
@@ -211,10 +211,10 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 			attract_opening_run(u);
 			return;
 		case -30:
-			attract_next_scene();
+			attract_next_scene_4p();
 			return;
 		case -28:
-			attract_title_clear();
+			attract_title_clear_4p();
 			return;
 		case -26:
 			attract_title_wait(u);
@@ -261,6 +261,101 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 	coin_title_blink_2p();
 }
 
+/* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
+void attract_coin_title_2pj(uint16_t u, uint8_t d)
+{
+	for (;;)
+	{
+		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
+		{
+		case 0:
+			coin_title_try_start();
+			return;
+		case 2:
+			coin_title_draw_2pj();
+			return;
+		case 4:
+			break;
+		case -54:
+			attract_opening_scene_2pj(u, d);
+			return;
+		case -52:
+		case -50:
+		case -48:
+		case -46:
+			attract_demo_2pj(u, d);
+			return;
+		case -44:
+			attract_title_2pj(u, d);
+			return;
+		case -42:
+			attract_high_scores_2pj(u, d);
+			return;
+		case -40:
+			attract_warning_2pj(u, d);
+			return;
+		case -38:
+			continue;
+		case -36:
+			attract_clear_screen();
+			return;
+		case -34:
+			attract_wait_clear();
+			return;
+		case -32:
+			attract_opening_run(u);
+			return;
+		case -30:
+			attract_next_scene_2pj();
+			return;
+		case -28:
+			attract_title_clear_2pj();
+			return;
+		case -26:
+			attract_title_wait(u);
+			return;
+		case -24:
+			title_show_notices();
+			return;
+		case -22:
+			title_end();
+			return;
+		case -20:
+			demo_start_2pj();
+			return;
+		case -18:
+			demo_play_2pj(u);
+			return;
+		case -16:
+			high_scores_start(u);
+			return;
+		case -14:
+			high_scores_draw_background();
+			return;
+		case -12:
+			high_scores_show_2pj(u, d);
+			return;
+		case -10:
+			high_scores_close(u);
+			return;
+		case -8:
+			warning_start(u);
+			return;
+		case -6:
+			warning_first_page();
+			return;
+		case -4:
+			warning_second_page();
+			return;
+		case -2:
+			warning_end(u);
+			return;
+		}
+		break;
+	}
+	coin_title_blink_2pj();
+}
+
 /* Queues the tile layers' clear for the title after a coin */
 void coin_title_start(void)
 {
@@ -284,7 +379,7 @@ void coin_title_draw_4p(void)
 	discarded_read = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
 	command = 0u;
-	queue_sound(command);
+	queue_sound_4p(command);
 	clear_objects(&ignored16, &u);
 	attract_title_draw(u);
 	layer_a_scroll_x = 0xFF80u;
@@ -308,7 +403,54 @@ void coin_title_draw_2p(void)
 	discarded_read = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
 	command = 0u;
-	queue_sound(command);
+	queue_sound_4p(command);
+	clear_objects(&ignored16, &u);
+	attract_title_draw(u);
+	if (separate_coin_slots != 0u)
+	{
+		layer_a_scroll_x = 0xFF80u;
+		layer_b_scroll_x = 0x80u;
+		return;
+	}
+	text_number = 0x14u;
+	print_game_text(text_number);
+	t1 = credits;
+	b = (uint8_t)t1;
+	if ((uint16_t)(((uint32_t)(t1 >> 8) << 8) | b) > 0xFFu)
+		b = 0xFFu;
+	stack = b;
+	window_bank = 0x20u;
+	set_lines(window_bank);
+	d = stack;
+	byte_to_bcd(&d, &past_99);
+	a = (uint8_t)(d >> 8);
+	if (past_99)
+		a = 0x99u;
+	place = 0x2756u;
+	d = (uint32_t)a << 8;
+	print_two_digits(place, d);
+	layer_a_scroll_x = 0xFF80u;
+	layer_b_scroll_x = 0x80u;
+}
+
+/* Once the layers are clear, clears the scores, the sound and the objects and draws the title with its
+   two halves apart */
+void coin_title_draw_2pj(void)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, past_99 = 0;
+	uint8_t a = 0, b = 0;
+	uint16_t command = 0, d = 0, ignored16 = 0, place = 0, text_number = 0, u = 0;
+	uint8_t stack = 0;
+	uint8_t discarded_read = 0;
+	uint16_t t1 = 0;
+
+	if (layer_clear_pending != 0u)
+		return;
+	reset_for_game_from_dark();
+	discarded_read = io_read8(tile_chip_scroll_control);
+	io_write8(tile_chip_scroll_control, 0u);
+	command = 0u;
+	queue_sound_2pj(command, &zero, &negative, &overflow, &past_99);
 	clear_objects(&ignored16, &u);
 	attract_title_draw(u);
 	if (separate_coin_slots != 0u)
@@ -367,6 +509,22 @@ void coin_title_blink_2p(void)
 	print_game_text(text_number);
 }
 
+/* Makes INSERT COIN blink: printed or erased every 32 frames by frame_count */
+void coin_title_blink_2pj(void)
+{
+	uint8_t erase = 0;
+	uint16_t text_number = 0;
+
+	erase = 0u;
+	if ((frame_count & 0x20u) != 0u)
+		erase = 0x80u;
+	erase += 0x12u;
+	if (((uint8_t)(credits >> 8u) | (uint8_t)credits) != 0u)
+		erase++;
+	text_number = 0x8000u | erase;
+	vector_print_game_text(text_number);
+}
+
 /* Goes on into coin_title_start unless a layer clear is pending (layer_clear_pending, 485D), in which
    case it moves mode_phase (4802) on */
 void coin_title_try_start(void)
@@ -377,4 +535,10 @@ void coin_title_try_start(void)
 		return;
 	}
 	coin_title_start();
+}
+
+/* Jumps to print_game_text. */
+void vector_print_game_text(uint16_t text_number)
+{
+	print_game_text(text_number);
 }

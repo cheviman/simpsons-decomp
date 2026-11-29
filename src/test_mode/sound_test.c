@@ -236,7 +236,7 @@ void test_music_play_4p(uint16_t *p_d, uint32_t *p_carry)
 	commands = 0x68EFu;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
-	carry = vector_queue_sound(sound_test_command);
+	carry = vector_queue_sound_4p(sound_test_command);
 	*p_d = sound_test_command;
 	*p_carry = carry;
 }
@@ -252,7 +252,24 @@ void test_music_play_2p(uint16_t *p_d, uint32_t *p_carry)
 	commands = 0x6913u;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
-	carry = vector_queue_sound(sound_test_command);
+	carry = vector_queue_sound_4p(sound_test_command);
+	*p_d = sound_test_command;
+	*p_carry = carry;
+}
+
+/* Plays music number 5915 from the music list */
+void test_music_play_2pj(uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint32_t zero = 0, negative = 0, overflow = 0;
+	uint8_t number = 0;
+	uint16_t commands = 0, sound_test_command = 0;
+
+	number = test_music_number;
+	commands = 0x6913u;
+	number -= 0x30u;
+	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
+	vector_queue_sound_2pj(sound_test_command, &zero, &negative, &overflow, &carry);
 	*p_d = sound_test_command;
 	*p_carry = carry;
 }
@@ -537,7 +554,7 @@ void test_sound_play_4p(uint16_t *p_d, uint32_t *p_carry)
 	commands = 0x6799u;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
-	carry = vector_queue_sound(sound_test_command);
+	carry = vector_queue_sound_4p(sound_test_command);
 	*p_d = sound_test_command;
 	*p_carry = carry;
 }
@@ -553,7 +570,24 @@ void test_sound_play_2p(uint16_t *p_d, uint32_t *p_carry)
 	commands = 0x67BDu;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
-	carry = vector_queue_sound(sound_test_command);
+	carry = vector_queue_sound_4p(sound_test_command);
+	*p_d = sound_test_command;
+	*p_carry = carry;
+}
+
+/* Plays sound number 5916 from the effects' list */
+void test_sound_play_2pj(uint16_t *p_d, uint32_t *p_carry)
+{
+	uint32_t carry = *p_carry;
+	uint32_t zero = 0, negative = 0, overflow = 0;
+	uint8_t number = 0;
+	uint16_t commands = 0, sound_test_command = 0;
+
+	number = test_sound_number;
+	commands = 0x67BDu;
+	number -= 0x30u;
+	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
+	vector_queue_sound_2pj(sound_test_command, &zero, &negative, &overflow, &carry);
 	*p_d = sound_test_command;
 	*p_carry = carry;
 }

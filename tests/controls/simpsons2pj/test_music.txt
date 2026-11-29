@@ -1,0 +1,57 @@
+# The test mode's music check: the attack button plays the next music, 48 of them,
+# 240 frames each
+700 press service 10
+900 press down1 6
+1020 press down1 6
+1140 press down1 6
+1260 press down1 6
+1380 press attack1 6
+1500 press attack1 4    # the next music
+1740 press attack1 4    # the next music
+1980 press attack1 4    # the next music
+2220 press attack1 4    # the next music
+2460 press attack1 4    # the next music
+2700 press attack1 4    # the next music
+2940 press attack1 4    # the next music
+3180 press attack1 4    # the next music
+3420 press attack1 4    # the next music
+3660 press attack1 4    # the next music
+3900 press attack1 4    # the next music
+4140 press attack1 4    # the next music
+4380 press attack1 4    # the next music
+4620 press attack1 4    # the next music
+4860 press attack1 4    # the next music
+5100 press attack1 4    # the next music
+5340 press attack1 4    # the next music
+5580 press attack1 4    # the next music
+5820 press attack1 4    # the next music
+6060 press attack1 4    # the next music
+6300 press attack1 4    # the next music
+6540 press attack1 4    # the next music
+6780 press attack1 4    # the next music
+7020 press attack1 4    # the next music
+7260 press attack1 4    # the next music
+7500 press attack1 4    # the next music
+7740 press attack1 4    # the next music
+7980 press attack1 4    # the next music
+8220 press attack1 4    # the next music
+8460 press attack1 4    # the next music
+8700 press attack1 4    # the next music
+8940 press attack1 4    # the next music
+9180 press attack1 4    # the next music
+9420 press attack1 4    # the next music
+9660 press attack1 4    # the next music
+9900 press attack1 4    # the next music
+10140 press attack1 4    # the next music
+10380 press attack1 4    # the next music
+10620 press attack1 4    # the next music
+10860 press attack1 4    # the next music
+11100 press attack1 4    # the next music
+11340 press attack1 4    # the next music
+11580 press attack1 4    # the next music
+11820 press attack1 4    # the next music
+12060 press attack1 4    # the next music
+12300 press attack1 4    # the next music
+12540 press attack1 4    # the next music
+12780 press attack1 4    # the next music
+13320 end

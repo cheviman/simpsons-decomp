@@ -106,7 +106,7 @@ void continue_draw_4p(void)
 	uint16_t blank = 0, picture = 0, tiles = 0;
 
 	tiles = 0x2213u;
-	picture = continue_picture_ADDRESS_4p;
+	picture = continue_picture_ADDRESS;
 	blank = 0u;
 	gauges_put_picture(tiles, picture, blank);
 	continue_draw_count();
@@ -241,6 +241,46 @@ void gauge_print_score_2p(uint16_t gauge_player)
 	print_bcd_word_2p(place, value);
 }
 
+/* Prints a player's score in its quarter */
+void gauge_print_score_2pj(uint16_t gauge_player)
+{
+	uint8_t a = 0, b = 0;
+	uint16_t gauge_player_2 = 0, place = 0, value = 0, x = 0;
+	uint16_t stack = 0;
+	uint8_t t3 = 0;
+	uint16_t score_tiles = 0, score = 0, t1 = 0, t2 = 0;
+
+	gauge_player_2 = gauge_player;
+	score_tiles = GAUGE_PLAYER_2pj(gauge_player)->score_tiles;
+	x = score_tiles;
+	score = GAUGE_PLAYER_2pj(gauge_player_2)->score;
+	t1 = mem_read16(score);
+	a = (uint8_t)(t1 >> 8);
+	b = (uint8_t)t1;
+	if (t1 == 0u)
+	{
+		b = 4u;
+		do
+		{
+			mem_write8(x - 0x2000u, 0u);
+			t2 = x;
+			x = t2 + 1u;
+			mem_write8(t2, 0x10u);
+			t3 = b;
+			b = t3 - 1u;
+		} while (t3 != 1u);
+		value = 0u;
+		print_bcd_byte_2p(x, value);
+		return;
+	}
+	stack = x;
+	value = ((uint32_t)a << 8) | b;
+	print_bcd_word_2p(x, value);
+	place = stack + 4u;
+	value = 0u;
+	unused_vector_print_hex_byte(place, value);
+}
+
 /* Draws a player's quarter by its status: playing, continue count, game over or waiting */
 void gauge_draw_player_4p(uint16_t player_number)
 {
@@ -345,7 +385,7 @@ uint16_t gauge_draw_player_2p(uint16_t gauge_player, uint16_t lives)
 		gauge_draw_seat_character_picture(gauge_player, d);
 		return gauge_player;
 	}
-	gauge_print_score_2p(gauge_player);
+	gauge_print_score_2p_2pj(gauge_player);
 	status_2 = GAUGE_PLAYER_2p(gauge_player)->status;
 	if (mem_read8(status_2) == 3u)
 	{
@@ -728,7 +768,7 @@ void gauge_print_count_2p(uint16_t gauge_player, uint16_t tiles, uint16_t count)
 		tiles = stack;
 	}
 	player_colour = DATA8(y + (int8_t)a);
-	tens_record = big_digits_ADDRESS_2p + (((bcd_count & ~0xFu) >> 1) >> 1);
+	tens_record = big_digits_ADDRESS + (((bcd_count & ~0xFu) >> 1) >> 1);
 	digit_attribute = BIG_DIGIT(tens_record)->attribute | player_colour;
 	mem_write8(tiles - 0x2000u, digit_attribute);
 	mem_write8(tiles - 0x1FC0u, digit_attribute);
@@ -737,7 +777,7 @@ void gauge_print_count_2p(uint16_t gauge_player, uint16_t tiles, uint16_t count)
 	bottom = BIG_DIGIT(tens_cursor - 0x1u)->bottom;
 	mem_write8(tiles + 0x40u, bottom);
 	tiles++;
-	units_record = big_digits_ADDRESS_2p + (uint8_t)((((bcd_count & 0xFu) + 0xAu) << 1) << 1);
+	units_record = big_digits_ADDRESS + (uint8_t)((((bcd_count & 0xFu) + 0xAu) << 1) << 1);
 	digit_attribute = BIG_DIGIT(units_record)->attribute | player_colour;
 	mem_write8(tiles - 0x2000u, digit_attribute);
 	mem_write8(tiles - 0x1FC0u, digit_attribute);

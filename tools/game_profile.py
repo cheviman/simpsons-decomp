@@ -65,12 +65,15 @@ GENERATED = BUILD / "generated"                 # the translation scaffold (tool
 DECOMPILE_REPORTS = BUILD / "decompile"         # the decompiler's index.txt and unnamed_addresses.txt
 SOUND_REPORTS = BUILD / "sound"                 # the sound decompiler's listing, index and timing.txt
 SOUND_TIMING = SOUND_REPORTS / "timing.txt"
-# src/: the C of the versions in one (tools/merge_versions.py, the core's): each version's tree, the base first, with the
-# suffix of its variants (NAME_4p, NAME_2p); the C expression that is true when the game runs the second (machine.h's
-# simpsons_version); and the structures whose versions differ only in their union's views, merged as one
+# src/: the C of the versions in one (tools/merge_versions.py, the core's): each version's tree, in the order of the
+# runtime's simpsons_version (machine.h: the base, the 2 players World, the 2 players Japan), with the suffix of its
+# variants' copies (NAME_4p, NAME_2p, NAME_2pj); the C expression that tells the version the game runs, which picks a
+# variant's copy and an address (VERSIONED); and the structures whose versions differ only in their union's views,
+# merged as one
 MERGE_VERSIONS = ((rom.SET_NAME, "4p", ROOT / "build" / "versions" / rom.SET_NAME / "src"),
-                  ("simpsons2p", "2p", ROOT / "build" / "versions" / "simpsons2p" / "src"))
-MERGE_TEST = "simpsons_version == 1"
+                  ("simpsons2p", "2p", ROOT / "build" / "versions" / "simpsons2p" / "src"),
+                  ("simpsons2pj", "2pj", ROOT / "build" / "versions" / "simpsons2pj" / "src"))
+MERGE_SELECTOR = "simpsons_version"
 MERGE_UNIONS = {"sound": ("channel",)}    # (the sound program's channel: a view for each effect)
 GAME = "The Simpsons (arcade, Konami 1991)"     # in the generated files' headers
 ROM_SET_TITLE = "The Simpsons (simpsons, 4 Players World, set 1)"
@@ -319,8 +322,11 @@ def own_values(name):
 
 def earlier_program():
     """The program a version's chips were written over (coverage.py's residue: where the version's code got shorter,
-    the earlier build's bytes are left after it), the base's; None for the base"""
-    return rom.build_program(rom.load_set(ROOT / "rom" / f"{rom.SET_NAME}.zip")) if VERSION else None
+    the earlier build's bytes are left after it): the set its profile names (EARLIER_SET), the base's by default; None
+    for the base"""
+    if not VERSION:
+        return None
+    return rom.build_program(rom.load_set(ROOT / "rom" / f"{globals().get('EARLIER_SET', rom.SET_NAME)}.zip"))
 
 
 def version_places(values):

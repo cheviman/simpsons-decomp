@@ -55,13 +55,28 @@ uint16_t police_car_hit_steps(uint16_t object)
 }
 
 /* Plays sound 6300 and the car's hit animation. */
-void police_car_hit(uint16_t object)
+void police_car_hit_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
 
 	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->animation = 0x85u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	police_car_hit_wait();
+}
+
+/* Plays sound 6300 and the car's hit animation. */
+void police_car_hit_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t action_step = 0;
+
+	command = 0x6300u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->animation = 0x85u;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
@@ -321,7 +336,7 @@ uint16_t police_car_door_open(uint16_t object, uint16_t states)
 }
 
 /* When the door's animation ends, takes it away with sound 2200. */
-void police_car_door_vanish(uint16_t object)
+void police_car_door_vanish_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0;
@@ -331,5 +346,20 @@ void police_car_door_vanish(uint16_t object)
 		return;
 	OBJECT(object)->flags = 0u;
 	command = 0x2200u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+}
+
+/* When the door's animation ends, takes it away with sound 2200. */
+void police_car_door_vanish_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t animation_flags = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 1u) == 0u)
+		return;
+	OBJECT(object)->flags = 0u;
+	command = 0x2200u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 }

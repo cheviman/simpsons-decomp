@@ -47,7 +47,7 @@ uint16_t hurry_up_4p(uint16_t object, uint16_t child_handlers)
 	case 0:
 	case 2:
 	case 4:
-		hurry_up_enter(object);
+		hurry_up_enter_4p(object);
 		return child_handlers;
 	case 6:
 	case 8:
@@ -63,10 +63,10 @@ uint16_t hurry_up_4p(uint16_t object, uint16_t child_handlers)
 	case 16:
 		return stage_3_boss_start(object, child_handlers);
 	case 18:
-		stage_3_boss_enter(object);
+		stage_3_boss_enter_4p(object);
 		return child_handlers;
 	case 20:
-		return stage_3_boss_arrive(object, child_handlers);
+		return stage_3_boss_arrive_4p(object, child_handlers);
 	case 22:
 		return stage_3_boss_wait(object, child_handlers);
 	case 24:
@@ -74,7 +74,7 @@ uint16_t hurry_up_4p(uint16_t object, uint16_t child_handlers)
 	case 26:
 		return stage_3_boss_leap(object, child_handlers);
 	case 28:
-		return stage_3_boss_attack(object, child_handlers);
+		return stage_3_boss_attack_4p(object, child_handlers);
 	case 30:
 	case 44:
 		return stage_3_boss_strike(object, child_handlers);
@@ -99,12 +99,12 @@ uint16_t hurry_up_4p(uint16_t object, uint16_t child_handlers)
 	case 50:
 		return stage_3_boss_flinch(object, child_handlers);
 	case 52:
-		return stage_3_boss_knocked(object, child_handlers);
+		return stage_3_boss_knocked_4p(object, child_handlers);
 	case 54:
 		stage_3_boss_down(object);
 		return child_handlers;
 	case 56:
-		stage_3_boss_defeated(object);
+		stage_3_boss_defeated_4p(object);
 		return child_handlers;
 	case 58:
 		return stage_3_boss_push(object, child_handlers);
@@ -148,7 +148,7 @@ uint16_t hurry_up_2p(uint16_t object, uint16_t child_handlers)
 	case 0:
 	case 2:
 	case 4:
-		hurry_up_enter(object);
+		hurry_up_enter_4p(object);
 		return child_handlers;
 	case 6:
 	case 8:
@@ -164,10 +164,10 @@ uint16_t hurry_up_2p(uint16_t object, uint16_t child_handlers)
 	case 16:
 		return stage_3_boss_start(object, child_handlers);
 	case 18:
-		stage_3_boss_enter(object);
+		stage_3_boss_enter_4p(object);
 		return child_handlers;
 	case 20:
-		return stage_3_boss_arrive(object, child_handlers);
+		return stage_3_boss_arrive_4p(object, child_handlers);
 	case 22:
 		return stage_3_boss_wait(object, child_handlers);
 	case 24:
@@ -175,7 +175,7 @@ uint16_t hurry_up_2p(uint16_t object, uint16_t child_handlers)
 	case 26:
 		return stage_3_boss_leap(object, child_handlers);
 	case 28:
-		return stage_3_boss_attack(object, child_handlers);
+		return stage_3_boss_attack_4p(object, child_handlers);
 	case 30:
 	case 44:
 		return stage_3_boss_strike(object, child_handlers);
@@ -200,12 +200,113 @@ uint16_t hurry_up_2p(uint16_t object, uint16_t child_handlers)
 	case 50:
 		return stage_3_boss_flinch(object, child_handlers);
 	case 52:
-		return stage_3_boss_knocked(object, child_handlers);
+		return stage_3_boss_knocked_4p(object, child_handlers);
 	case 54:
 		stage_3_boss_down(object);
 		return child_handlers;
 	case 56:
-		stage_3_boss_defeated(object);
+		stage_3_boss_defeated_4p(object);
+		return child_handlers;
+	case 58:
+		return stage_3_boss_push(object, child_handlers);
+	}
+	unreachable();
+}
+
+/* Runs the HURRY UP: set up on its first frame, then by its step */
+uint16_t hurry_up_2pj(uint16_t object, uint16_t child_handlers)
+{
+	uint32_t partner_ready = 0;
+	uint16_t u = 0;
+	uint8_t step = 0;
+	uint16_t player_offset = 0, player_object = 0, camera_x_now = 0;
+
+	if (OBJECT(object)->flags == 4u)
+	{
+		OBJECT(object)->hurry_up.step = 0u;
+		OBJECT(object)->hurry_up.time &= 0xFFu;
+		OBJECT(object)->flags = 0x80u;
+		OBJECT(object)->kind = 0xAEu;
+		OBJECT(object)->animation = 0x80u;
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->y_speed = 0;
+		OBJECT(object)->z_speed = 0;
+		OBJECT(object)->box_width = 0x30u;
+		OBJECT(object)->box_depth = 0x30u;
+		OBJECT(object)->box_height = 0x30u;
+		OBJECT(object)->box_dz = 0x30u;
+		OBJECT(object)->hurry_up.time = 0x200u;
+		player_offset = (random_number & 3u) * 0xC0u;
+		player_object = player_offset + OBJECT_ADDRESS(0);
+		OBJECT(object)->hurry_up.player = player_object;
+		OBJECT(object)->hurry_up.tries = 0u;
+		camera_x_now = camera_x;
+		OBJECT(object)->hurry_up.scroll_x = camera_x_now;
+	}
+	step = OBJECT(object)->hurry_up.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	{
+	case 0:
+	case 2:
+	case 4:
+		hurry_up_enter_2pj(object);
+		return child_handlers;
+	case 6:
+	case 8:
+		return hurry_up_next_player(object);
+	case 10:
+		return hurry_up_go_to_player(object);
+	case 12:
+		hurry_up_hit(object);
+		return child_handlers;
+	case 14:
+		hurry_up_vanish(object);
+		return child_handlers;
+	case 16:
+		return stage_3_boss_start(object, child_handlers);
+	case 18:
+		stage_3_boss_enter_2pj(object);
+		return child_handlers;
+	case 20:
+		return stage_3_boss_arrive_2pj(object, child_handlers);
+	case 22:
+		return stage_3_boss_wait(object, child_handlers);
+	case 24:
+		return stage_3_boss_walk(object, child_handlers);
+	case 26:
+		return stage_3_boss_leap(object, child_handlers);
+	case 28:
+		return stage_3_boss_attack_2pj(object, child_handlers);
+	case 30:
+	case 44:
+		return stage_3_boss_strike(object, child_handlers);
+	case 32:
+		return stage_3_boss_follow_up(object, child_handlers);
+	case 34:
+		return stage_3_boss_reach_partner(object);
+	case 36:
+		return stage_3_boss_follow_partner(object);
+	case 38:
+		return stage_3_boss_join(object, child_handlers);
+	case 40:
+		stage_3_boss_jump_on(object);
+		return child_handlers;
+	case 42:
+		return stage_3_boss_together(object, child_handlers);
+	case 46:
+		stage_3_boss_partner_ready(object, &u, &partner_ready);
+		return u;
+	case 48:
+		return stage_3_boss_pause(object, child_handlers);
+	case 50:
+		return stage_3_boss_flinch(object, child_handlers);
+	case 52:
+		return stage_3_boss_knocked_2pj(object, child_handlers);
+	case 54:
+		stage_3_boss_down(object);
+		return child_handlers;
+	case 56:
+		sub_03D4F6(object);
 		return child_handlers;
 	case 58:
 		return stage_3_boss_push(object, child_handlers);
@@ -214,7 +315,7 @@ uint16_t hurry_up_2p(uint16_t object, uint16_t child_handlers)
 }
 
 /* Comes in with its sound, keeping pace with the camera */
-void hurry_up_enter(uint16_t object)
+void hurry_up_enter_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0, step = 0, animation = 0;
@@ -230,7 +331,7 @@ void hurry_up_enter(uint16_t object)
 	if (animation_flags == 2u)
 	{
 		command = 0x1F00u;
-		vector_queue_sound(command);
+		vector_queue_sound_4p(command);
 	}
 	time = OBJECT(object)->hurry_up.time;
 	OBJECT(object)->hurry_up.time = time - 1u;
@@ -243,6 +344,39 @@ void hurry_up_enter(uint16_t object)
 		OBJECT(object)->hurry_up.time = 0x140u;
 	}
 	hurry_up_check_scroll(object);
+}
+
+/* Comes in with its sound, keeping pace with the camera */
+void hurry_up_enter_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t animation_flags = 0, step = 0, animation = 0;
+	uint16_t camera_speed = 0, against_camera = 0, time = 0;
+
+	OBJECT(object)->x = 0x148u;
+	OBJECT(object)->y = 0x80u;
+	OBJECT(object)->z = 0x80u;
+	camera_speed = camera_y_speed;
+	against_camera = 0u - camera_speed;
+	OBJECT(object)->y_speed = against_camera;
+	animation_flags = OBJECT(object)->animation_flags;
+	if (animation_flags == 2u)
+	{
+		command = 0x1F00u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	}
+	time = OBJECT(object)->hurry_up.time;
+	OBJECT(object)->hurry_up.time = time - 1u;
+	if (time == 1u)
+	{
+		step = OBJECT(object)->hurry_up.step;
+		OBJECT(object)->hurry_up.step = step + 1u;
+		animation = OBJECT(object)->animation;
+		OBJECT(object)->animation = (animation + 1u) | 0x80u;
+		OBJECT(object)->hurry_up.time = 0x140u;
+	}
+	hurry_up_check_scroll_2p(object);
 }
 
 /* Picks the next player in use to go to; leaves after 5 */

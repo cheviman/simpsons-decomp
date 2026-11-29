@@ -185,13 +185,28 @@ uint16_t stage_7_boss_helper_attack(uint16_t object)
 }
 
 /* Stage 7's boss' helper: throws (sound 6000). */
-void stage_7_boss_helper_throw_start(uint16_t object)
+void stage_7_boss_helper_throw_start_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation = 0, action = 0;
 
 	command = 0x6000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	animation = OBJECT(object)->animation;
+	OBJECT(object)->animation = (animation - 3u) | 0x80u;
+	action = OBJECT(object)->action;
+	OBJECT(object)->action = action + 1u;
+}
+
+/* Stage 7's boss' helper: throws (sound 6000). */
+void stage_7_boss_helper_throw_start_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t animation = 0, action = 0;
+
+	command = 0x6000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	animation = OBJECT(object)->animation;
 	OBJECT(object)->animation = (animation - 3u) | 0x80u;
 	action = OBJECT(object)->action;

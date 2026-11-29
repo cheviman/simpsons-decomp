@@ -31,7 +31,7 @@ uint16_t enemy_hurt_become_goon(uint16_t object)
 
 /* Starts the reaction to a hit: the hit's sound and the hit animation of its action; a flinch for
    actions 0 and 1, else knocked up and away from the hitter; with no vitality left, the defeat. */
-uint16_t enemy_hurt_start(uint16_t object, uint16_t hurt_step_table)
+uint16_t enemy_hurt_start_4p(uint16_t object, uint16_t hurt_step_table)
 {
 	uint32_t hitter_still = 0;
 	uint8_t reaction = 0;
@@ -40,7 +40,7 @@ uint16_t enemy_hurt_start(uint16_t object, uint16_t hurt_step_table)
 	uint16_t hit_by = 0, x_speed = 0, hitter_x = 0, enemy_x = 0, x_speed_2 = 0;
 
 	command = 0x6300u;
-	queue_sound(command);
+	queue_sound_4p(command);
 	vitality = OBJECT(object)->vitality;
 	if (vitality == 0u)
 	{
@@ -64,6 +64,77 @@ uint16_t enemy_hurt_start(uint16_t object, uint16_t hurt_step_table)
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->z_speed = 0x400;
 	OBJECT(object)->x_speed = -0x200;
+	hit_by = OBJECT(object)->hit_by;
+	hitter = hit_by;
+	x_speed = OBJECT(hitter)->x_speed;
+	hitter_still = x_speed == 0u;
+	if ((int16_t)x_speed < 0)
+	{
+		OBJECT(object)->action_step = 5u;
+		return hitter;
+	}
+	if (hitter_still)
+	{
+		hitter_x = OBJECT(hitter)->x;
+		enemy_x = OBJECT(object)->x;
+		if (hitter_x < enemy_x)
+		{
+			x_speed_2 = OBJECT(object)->x_speed;
+			OBJECT(object)->x_speed = 0u - x_speed_2;
+		}
+		OBJECT(object)->action_step = 5u;
+		return hitter;
+	}
+	x_speed_2 = OBJECT(object)->x_speed;
+	OBJECT(object)->x_speed = 0u - x_speed_2;
+	OBJECT(object)->action_step = 5u;
+	return hitter;
+}
+
+/* Starts the reaction to a hit: the hit's sound and the hit animation of its action; a flinch for
+   actions 0 and 1, else knocked up and away from the hitter; with no vitality left, the defeat. */
+uint16_t enemy_hurt_start_2pj(uint16_t object, uint16_t hurt_step_table)
+{
+	uint32_t hitter_still = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t reaction = 0;
+	uint16_t animations = 0, command = 0, hitter = 0;
+	uint8_t vitality = 0, action = 0, action_step = 0, action_2 = 0;
+	uint16_t hit_by = 0, x_speed = 0, hitter_x = 0, enemy_x = 0, x_speed_2 = 0;
+
+	command = 0x6300u;
+	queue_sound_2pj(command, &hitter_still, &negative, &overflow, &carry);
+	vitality = OBJECT(object)->vitality;
+	if (vitality == 0u)
+	{
+		OBJECT(object)->action_step = 2u;
+		enemy_hurt_fall_defeated(object);
+		return hurt_step_table;
+	}
+	animations = hit_animations_ADDRESS_2pj;
+	action = OBJECT(object)->action;
+	reaction = action;
+	if (reaction < 2u)
+	{
+		action_step = OBJECT(object)->action_step;
+		OBJECT(object)->action_step = action_step + 1u;
+		OBJECT(object)->animation = HIT_ANIMATION(animations + (int8_t)reaction) | 0x80u;
+		OBJECT(object)->x_speed = 0;
+		OBJECT(object)->y_speed = 0;
+		return animations;
+	}
+	OBJECT(object)->animation = HIT_ANIMATION(animations + (int8_t)reaction) | 0x80u;
+	action_2 = OBJECT(object)->action;
+	if (action_2 >= 0xDu)
+	{
+		OBJECT(object)->z_speed = 0x800;
+		OBJECT(object)->x_speed = -0x600;
+	}
+	else
+	{
+		OBJECT(object)->y_speed = 0;
+		OBJECT(object)->z_speed = 0x400;
+		OBJECT(object)->x_speed = -0x200;
+	}
 	hit_by = OBJECT(object)->hit_by;
 	hitter = hit_by;
 	x_speed = OBJECT(hitter)->x_speed;
@@ -130,7 +201,7 @@ void enemy_hurt_fall_defeated(uint16_t object)
 
 /* Keeps the defeated enemy lying until its animation is over, with its sound on the marked frame; then
    it gets up as a plain goon, or (field vanishes) it starts to blink out. */
-uint16_t enemy_hurt_lie_defeated(uint16_t object, uint16_t hurt_step_table)
+uint16_t enemy_hurt_lie_defeated_4p(uint16_t object, uint16_t hurt_step_table)
 {
 	uint8_t sound_high = 0, sound_low = 0;
 	uint16_t command = 0;
@@ -149,7 +220,7 @@ uint16_t enemy_hurt_lie_defeated(uint16_t object, uint16_t hurt_step_table)
 			if (frame_sound != 0u)
 			{
 				command = (sound_low & 0xFFu) | ((uint32_t)sound_high << 8);
-				queue_sound(command);
+				queue_sound_4p(command);
 				return hurt_step_table;
 			}
 		}
@@ -173,7 +244,60 @@ uint16_t enemy_hurt_lie_defeated(uint16_t object, uint16_t hurt_step_table)
 		if (frame_sound != 0u)
 		{
 			command = (sound_low & 0xFFu) | ((uint32_t)sound_high << 8);
-			queue_sound(command);
+			queue_sound_4p(command);
+			return hurt_step_table;
+		}
+	}
+	return hurt_step_table;
+}
+
+/* Keeps the defeated enemy lying until its animation is over, with its sound on the marked frame; then
+   it gets up as a plain goon, or (field vanishes) it starts to blink out. */
+uint16_t enemy_hurt_lie_defeated_2pj(uint16_t object, uint16_t hurt_step_table)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint8_t sound_high = 0, sound_low = 0;
+	uint16_t command = 0;
+	uint8_t animation_flags = 0, animation_flags_2 = 0, vanishes = 0, action_step = 0;
+	uint16_t frame_sound = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if ((animation_flags & 1u) == 0u)
+	{
+		animation_flags_2 = OBJECT(object)->animation_flags;
+		if ((animation_flags_2 & 2u) != 0u)
+		{
+			frame_sound = OBJECT(object)->enemy_hurt.frame_sound;
+			sound_low = (uint8_t)frame_sound;
+			sound_high = (uint8_t)(frame_sound >> 8);
+			if (frame_sound != 0u)
+			{
+				command = (sound_low & 0xFFu) | ((uint32_t)sound_high << 8);
+				queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+				return hurt_step_table;
+			}
+		}
+		return hurt_step_table;
+	}
+	vanishes = OBJECT(object)->enemy_hurt.vanishes;
+	if (vanishes == 0u)
+	{
+		OBJECT(object)->x_speed = 0;
+		return enemy_hurt_become_goon(object);
+	}
+	OBJECT(object)->timer = 0x10u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+	animation_flags_2 = OBJECT(object)->animation_flags;
+	if ((animation_flags_2 & 2u) != 0u)
+	{
+		frame_sound = OBJECT(object)->enemy_hurt.frame_sound;
+		sound_low = (uint8_t)frame_sound;
+		sound_high = (uint8_t)(frame_sound >> 8);
+		if (frame_sound != 0u)
+		{
+			command = (sound_low & 0xFFu) | ((uint32_t)sound_high << 8);
+			queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 			return hurt_step_table;
 		}
 	}

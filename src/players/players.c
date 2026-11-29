@@ -160,7 +160,7 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 			OBJECT(player)->flags = 0xC4u;
 			status_4 = OBJECT(player)->player.status;
 			OBJECT(player)->player.status = status_4 & ~2u;
-			player_reset_box(player);
+			player_reset_box_4p(player);
 		}
 		else
 		{
@@ -204,7 +204,7 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 								OBJECT(player)->player.player_state = 0x26u;
 								OBJECT(player)->animation = 0xBAu;
 								command = 0x1601u;
-								vector_queue_sound(command);
+								vector_queue_sound_4p(command);
 								break;
 							}
 							tried_y = OBJECT(player)->y;
@@ -236,7 +236,7 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 					OBJECT(player)->player.player_state = 0x26u;
 					OBJECT(player)->animation = 0xBAu;
 					command = 0x1601u;
-					vector_queue_sound(command);
+					vector_queue_sound_4p(command);
 					break;
 				}
 			}
@@ -295,12 +295,12 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 					break;
 				}
 				command = 0x1601u;
-				vector_queue_sound(command);
+				vector_queue_sound_4p(command);
 			}
 			OBJECT(player)->flags = 0xC4u;
 			status_4 = OBJECT(player)->player.status;
 			OBJECT(player)->player.status = status_4 & ~2u;
-			player_reset_box(player);
+			player_reset_box_4p(player);
 		}
 		OBJECT(player)->box_height = 0x18u;
 		OBJECT(player)->box_dz = 0x18u;
@@ -345,11 +345,11 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		OBJECT(player)->player.frames_since_press = frames_since_press_2 + 1u;
 	}
 	player_state = OBJECT(player)->player.player_state;
-	state_handlers = player_state_handlers_ADDRESS;
+	state_handlers = player_state_handlers_ADDRESS_4p;
 	switch ((int16_t)(uint8_t)((uint32_t)player_state << 1))
 	{
 	case 0:
-		player_stand(state_handlers, player);
+		player_stand_4p(state_handlers, player);
 		return;
 	case 2:
 	case 92:
@@ -364,10 +364,10 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_fall_4p(player);
 		return;
 	case 8:
-		player_throw_carried_4(state_handlers, player);
+		player_throw_carried_4_4p(state_handlers, player);
 		return;
 	case 10:
-		player_throw_carried_5(state_handlers, player);
+		player_throw_carried_5_4p(state_handlers, player);
 		return;
 	case 12:
 		player_swing_6(player);
@@ -376,7 +376,7 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_swing_7(player);
 		return;
 	case 16:
-		player_throw_weapon_8(state_handlers, player);
+		player_throw_weapon_8_4p(state_handlers, player);
 		return;
 	case 18:
 		player_attack_1(player);
@@ -399,7 +399,7 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_drop_after_crash(state_handlers, player);
 		return;
 	case 30:
-		player_flung_back(player);
+		player_flung_back_4p(player);
 		return;
 	case 32:
 	case 36:
@@ -461,10 +461,10 @@ void player_run_4p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_hold_pose(state_handlers, player);
 		return;
 	case 86:
-		player_throw_weapon_away(state_handlers, player);
+		player_throw_weapon_away_4p(state_handlers, player);
 		return;
 	case 88:
-		player_work_heavy_object(state_handlers, player);
+		player_work_heavy_object_4p(state_handlers, player);
 		return;
 	case 90:
 		player_heave_heavy_object(state_handlers, player);
@@ -585,7 +585,7 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 			OBJECT(player)->flags = 0xC4u;
 			status_4 = OBJECT(player)->player.status;
 			OBJECT(player)->player.status = status_4 & ~2u;
-			player_reset_box(player);
+			player_reset_box_4p(player);
 		}
 		else
 		{
@@ -629,7 +629,7 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 								OBJECT(player)->player.player_state = 0x26u;
 								OBJECT(player)->animation = 0xBAu;
 								command = 0x1601u;
-								vector_queue_sound(command);
+								vector_queue_sound_4p(command);
 								break;
 							}
 							tried_y = OBJECT(player)->y;
@@ -661,7 +661,7 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 					OBJECT(player)->player.player_state = 0x26u;
 					OBJECT(player)->animation = 0xBAu;
 					command = 0x1601u;
-					vector_queue_sound(command);
+					vector_queue_sound_4p(command);
 					break;
 				}
 			}
@@ -720,12 +720,12 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 					break;
 				}
 				command = 0x1601u;
-				vector_queue_sound(command);
+				vector_queue_sound_4p(command);
 			}
 			OBJECT(player)->flags = 0xC4u;
 			status_4 = OBJECT(player)->player.status;
 			OBJECT(player)->player.status = status_4 & ~2u;
-			player_reset_box(player);
+			player_reset_box_4p(player);
 		}
 		OBJECT(player)->box_height = 0x18u;
 		OBJECT(player)->box_dz = 0x18u;
@@ -770,11 +770,11 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		OBJECT(player)->player.frames_since_press = frames_since_press_2 + 1u;
 	}
 	player_state = OBJECT(player)->player.player_state;
-	state_handlers = player_state_handlers_ADDRESS;
+	state_handlers = player_state_handlers_ADDRESS_2p;
 	switch ((int16_t)(uint8_t)((uint32_t)player_state << 1))
 	{
 	case 0:
-		player_stand(state_handlers, player);
+		player_stand_4p(state_handlers, player);
 		return;
 	case 2:
 	case 92:
@@ -789,10 +789,10 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_fall_2p(player);
 		return;
 	case 8:
-		player_throw_carried_4(state_handlers, player);
+		player_throw_carried_4_4p(state_handlers, player);
 		return;
 	case 10:
-		player_throw_carried_5(state_handlers, player);
+		player_throw_carried_5_4p(state_handlers, player);
 		return;
 	case 12:
 		player_swing_6(player);
@@ -801,7 +801,7 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_swing_7(player);
 		return;
 	case 16:
-		player_throw_weapon_8(state_handlers, player);
+		player_throw_weapon_8_4p(state_handlers, player);
 		return;
 	case 18:
 		player_attack_1(player);
@@ -824,7 +824,7 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_drop_after_crash(state_handlers, player);
 		return;
 	case 30:
-		player_flung_back(player);
+		player_flung_back_4p(player);
 		return;
 	case 32:
 	case 36:
@@ -886,10 +886,10 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		player_hold_pose(state_handlers, player);
 		return;
 	case 86:
-		player_throw_weapon_away(state_handlers, player);
+		player_throw_weapon_away_4p(state_handlers, player);
 		return;
 	case 88:
-		player_work_heavy_object(state_handlers, player);
+		player_work_heavy_object_4p(state_handlers, player);
 		return;
 	case 90:
 		player_heave_heavy_object(state_handlers, player);
@@ -911,6 +911,429 @@ void player_run_2p(uint16_t record, uint16_t controls, uint16_t player, uint16_t
 		return;
 	case 104:
 		player_team_fall_2p(player);
+		return;
+	case 106:
+	case 108:
+		player_attack_fall(state_handlers, player);
+		return;
+	case 110:
+		player_team_thrown_2p(state_handlers, player);
+		return;
+	case 112:
+		player_team_attack_homer(record, state_handlers, player);
+		return;
+	case 116:
+		player_grabbed_and_hit(state_handlers, player);
+		return;
+	case 118:
+		player_escape(player);
+		return;
+	case 120:
+		player_stuck_on_back(player);
+		return;
+	case 122:
+		player_slide_down_back(player);
+		return;
+	case 124:
+		player_peel_off_back(player);
+		return;
+	}
+}
+
+/* Runs one player: when its record says it has not entered yet, sets it up afresh (full life unless it
+   rejoins) and brings it in, jumping in from the left or dropping from above in scenes 4 and 0B, or
+   blinking in place when it rejoins; then takes its controls (none at a stage's end, where its team-up
+   is undone) and runs its state. */
+void player_run_2pj(uint16_t record, uint16_t controls, uint16_t player, uint16_t bit_and_number)
+{
+	bool L_038159 = false;
+	uint32_t zero = 0, negative = 0, overflow = 0, wall = 0;
+	uint8_t clear_value = 0, drop_x_high = 0, drop_x_low = 0, floor_value = 0, player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
+	uint16_t bytes_left = 0, command = 0, cursor = 0, floor_cell = 0, state_handlers = 0;
+	uint8_t saved_player_number = 0;
+	uint16_t saved_record = 0, saved_player = 0;
+	uint8_t idle_players = 0, entry_status = 0, all_idle = 0, status_2 = 0, shadow_player_2 = 0, kept_life = 0, status_3 = 0, status_4 = 0, tries_before = 0, kind = 0, second_tries_before = 0, kind_2 = 0, drop_tries_before = 0, state_frames = 0, stage_is_over = 0, blink_frames = 0, animation_flags = 0, teamed = 0, frames_since_press = 0, frames_since_press_2 = 0, player_state = 0;
+	uint16_t player_y = 0, entry_z = 0, kind_offset = 0, entry_x = 0, tried_y = 0, drop_offset = 0, drop_x = 0, player_x = 0, moved_x = 0, first_drop_x = 0, scan_x = 0, next_scan_x = 0, partner = 0;
+
+	player_number = (uint8_t)bit_and_number;
+	if (((bit_and_number >> 8) & players_playing) == 0u)
+	{
+		idle_players = io_read8(players_idle_count);
+		io_write8(players_idle_count, idle_players + 1u);
+		return;
+	}
+	entry_status = PLAYER_VALUES(record)->entry_status;
+	if (entry_status == 0u)
+	{
+		all_idle = io_read8(players_all_idle);
+		if (all_idle != 0u)
+		{
+			idle_players = io_read8(players_idle_count);
+			io_write8(players_idle_count, idle_players + 1u);
+			return;
+		}
+		saved_record = record;
+		saved_player_number = player_number;
+		status_2 = OBJECT(player)->player.status;
+		status = status_2;
+		OBJECT(player)->animation = 0x80u;
+		saved_player = player;
+		cursor = player + 0x1Cu;
+		bytes_left = 0x3Du;
+		clear_value = 0u;
+		while (bytes_left != 0u)
+		{
+			mem_write8(cursor, clear_value);
+			cursor++;
+			bytes_left--;
+		}
+		player = saved_player;
+		OBJECT(player)->player.status = status;
+		if ((status & 2u) == 0u)
+		{
+			OBJECT(player)->attributes = 0u;
+			OBJECT(player)->vitality = 0x28u;
+			mem_write8(saved_record + 2u, 0x28u);
+		}
+		record = saved_record;
+		shadow_player_2 = OBJECT(player)->shadow_player;
+		shadow_player = (((((uint32_t)saved_player_number << 1) << 1) << 1) << 1) | shadow_player_2;
+		OBJECT(player)->shadow_player = shadow_player;
+		OBJECT(player + 0x60u)->shadow_player = shadow_player;
+		kept_life = PLAYER_VALUES(record)->kept_life;
+		OBJECT(player)->vitality = kept_life;
+		PLAYER_VALUES(record)->entry_status = 1u;
+		status_3 = OBJECT(player)->player.status;
+		if ((status_3 & 2u) != 0u)
+		{
+			record = player_start_blinking_2pj(record, player);
+			OBJECT(player)->flags = 0xC4u;
+			status_4 = OBJECT(player)->player.status;
+			OBJECT(player)->player.status = status_4 & ~2u;
+			player_reset_box_2pj(player);
+		}
+		else
+		{
+			scene_number = scene;
+			if (scene_number == 4u || scene_number == 0xBu)
+				L_038159 = true;
+			else
+			{
+				OBJECT(player)->y = 0xB8u;
+				entry_tries_left = 4u;
+				wall = player_find_entry_floor(player);
+				for (;;)
+				{
+					if (wall)
+					{
+						player_y = OBJECT(player)->y;
+						OBJECT(player)->y = player_y - 8u;
+						tries_before = entry_tries_left;
+						entry_tries_left = tries_before - 1u;
+						if (tries_before != 1u)
+						{
+							wall = player_find_entry_floor(player);
+							continue;
+						}
+						entry_tries_left = 9u;
+						OBJECT(player)->y = 0xB8u;
+						wall = player_find_entry_floor(player);
+						for (;;)
+						{
+							if (wall == 0u)
+							{
+								entry_z = (uint8_t)entry_floor_height + 0x20u;
+								OBJECT(player)->z = entry_z;
+								OBJECT(player)->z_speed = 0x100;
+								kind = OBJECT(player)->kind;
+								kind_offset = (int8_t)((((((uint32_t)kind << 1) << 1) << 1) << 1) << 1);
+								entry_x = kind_offset - 0x10u;
+								OBJECT(player)->x = entry_x;
+								record = 0xE00u;
+								OBJECT(player)->x_speed = 0xE00;
+								OBJECT(player)->player.player_state = 0x26u;
+								OBJECT(player)->animation = 0xBAu;
+								command = 0x1601u;
+								vector_queue_sound_2pj(command, &zero, &negative, &overflow, &wall);
+								break;
+							}
+							tried_y = OBJECT(player)->y;
+							OBJECT(player)->y = tried_y + 8u;
+							second_tries_before = entry_tries_left;
+							entry_tries_left = second_tries_before - 1u;
+							if (second_tries_before != 1u)
+							{
+								wall = player_find_entry_floor(player);
+								continue;
+							}
+							L_038159 = true;
+							break;
+						}
+						if (!L_038159)
+							break;
+					}
+					if (L_038159)
+						break;
+					entry_z = (uint8_t)entry_floor_height + 0x20u;
+					OBJECT(player)->z = entry_z;
+					OBJECT(player)->z_speed = 0x100;
+					kind = OBJECT(player)->kind;
+					kind_offset = (int8_t)((((((uint32_t)kind << 1) << 1) << 1) << 1) << 1);
+					entry_x = kind_offset - 0x10u;
+					OBJECT(player)->x = entry_x;
+					record = 0xE00u;
+					OBJECT(player)->x_speed = 0xE00;
+					OBJECT(player)->player.player_state = 0x26u;
+					OBJECT(player)->animation = 0xBAu;
+					command = 0x1601u;
+					vector_queue_sound_2pj(command, &zero, &negative, &overflow, &wall);
+					break;
+				}
+			}
+			if (L_038159)
+			{
+				kind_2 = OBJECT(player)->kind;
+				drop_offset = (int8_t)((((((uint32_t)kind_2 << 1) << 1) << 1) << 1) << 1);
+				drop_x = drop_offset + 0xD0u;
+				drop_x_high = (uint8_t)(drop_x >> 8);
+				drop_x_low = (uint8_t)drop_x;
+				OBJECT(player)->x = ((uint32_t)drop_x_high << 8) | drop_x_low;
+				io_write16(player_drop_x, ((uint32_t)drop_x_high << 8) | drop_x_low);
+				OBJECT(player)->y = 0xC0u;
+				OBJECT(player)->z = 0xD0u;
+				entry_tries_left = 8u;
+				record = player;
+				vector_floor_ahead(record, &floor_cell, &negative);
+				floor_value = (uint8_t)(floor_cell >> 8);
+				for (;;)
+				{
+					if ((uint8_t)(floor_value + 1u) != 0u)
+					{
+						OBJECT(player)->z_speed = -0x400;
+						OBJECT(player)->attributes = 0x40u;
+						OBJECT(player)->player.player_state = 0x27u;
+						OBJECT(player)->animation = 0xBBu;
+						break;
+					}
+					player_x = OBJECT(player)->x;
+					moved_x = player_x - 0x10u;
+					OBJECT(player)->x = moved_x;
+					drop_tries_before = entry_tries_left;
+					entry_tries_left = drop_tries_before - 1u;
+					if (drop_tries_before != 1u)
+					{
+						record = player;
+						vector_floor_ahead(record, &floor_cell, &negative);
+						floor_value = (uint8_t)(floor_cell >> 8);
+						continue;
+					}
+					first_drop_x = io_read16(player_drop_x);
+					OBJECT(player)->x = first_drop_x;
+					do
+					{
+						scan_x = OBJECT(player)->x;
+						next_scan_x = scan_x + 0x10u;
+						OBJECT(player)->x = next_scan_x;
+						record = player;
+						vector_floor_ahead(record, &floor_cell, &negative);
+						floor_value = (uint8_t)(floor_cell >> 8);
+					} while ((uint8_t)(floor_value + 1u) == 0u);
+					OBJECT(player)->z_speed = -0x400;
+					OBJECT(player)->attributes = 0x40u;
+					OBJECT(player)->player.player_state = 0x27u;
+					OBJECT(player)->animation = 0xBBu;
+					break;
+				}
+				command = 0x1601u;
+				vector_queue_sound_2pj(command, &zero, &negative, &overflow, &wall);
+			}
+			OBJECT(player)->flags = 0xC4u;
+			status_4 = OBJECT(player)->player.status;
+			OBJECT(player)->player.status = status_4 & ~2u;
+			player_reset_box_2pj(player);
+		}
+		state_frames = OBJECT(player)->player.state_frames;
+		OBJECT(player)->player.state_frames = state_frames + 1u;
+		OBJECT(player)->damage = 0u;
+		OBJECT(player)->attack = 0x13u;
+	}
+	else
+	{
+		stage_is_over = io_read8(players_stop_request);
+		if (stage_is_over == 0u)
+			OBJECT(player)->target_dy = controls;
+		else
+		{
+			blink_frames = OBJECT(player)->player.blink_frames;
+			if (blink_frames != 0u)
+			{
+				OBJECT(player)->player.blink_frames = 0u;
+				OBJECT(player)->flags = 0x80u;
+			}
+			OBJECT(player + 0x60u)->flags = 0u;
+			animation_flags = OBJECT(player + 0x60u)->animation_flags;
+			OBJECT(player + 0x60u)->animation_flags = animation_flags | 1u;
+			OBJECT(player)->player.controls = 0u;
+			OBJECT(player)->player.controls_pressed = 0u;
+			teamed = OBJECT(player)->player.teamed;
+			if ((int8_t)teamed < 0)
+			{
+				partner = OBJECT(player)->player.partner;
+				record = partner;
+				player_team_split(record, player);
+				OBJECT(player)->player.state_frames = 0u;
+				OBJECT(record)->player.state_frames = 0u;
+			}
+		}
+	}
+	frames_since_press = OBJECT(player)->player.frames_since_press;
+	if (frames_since_press < 0xEu)
+	{
+		frames_since_press_2 = OBJECT(player)->player.frames_since_press;
+		OBJECT(player)->player.frames_since_press = frames_since_press_2 + 1u;
+	}
+	player_state = OBJECT(player)->player.player_state;
+	state_handlers = player_state_handlers_ADDRESS_2pj;
+	switch ((int16_t)(uint8_t)((uint32_t)player_state << 1))
+	{
+	case 0:
+		player_stand_2pj(state_handlers, player);
+		return;
+	case 2:
+	case 92:
+	case 114:
+	case 126:
+		player_keep_life_2p(player);
+		return;
+	case 4:
+		player_jump_2p(player);
+		return;
+	case 6:
+		player_fall_2p(player);
+		return;
+	case 8:
+		player_throw_carried_4_2pj(state_handlers, player);
+		return;
+	case 10:
+		player_throw_carried_5_2pj(state_handlers, player);
+		return;
+	case 12:
+		player_swing_6(player);
+		return;
+	case 14:
+		sub_038B33(player);
+		return;
+	case 16:
+		player_throw_weapon_8_2pj(state_handlers, player);
+		return;
+	case 18:
+		player_attack_1(player);
+		return;
+	case 20:
+		player_attack_2(player);
+		return;
+	case 22:
+		player_attack_3(player);
+		return;
+	case 24:
+		player_attack_finish(player);
+		return;
+	case 26:
+		player_jump_kick(player);
+		return;
+	case 28:
+	case 46:
+	case 80:
+		player_drop_after_crash(state_handlers, player);
+		return;
+	case 30:
+		player_flung_back_2pj(player);
+		return;
+	case 32:
+	case 36:
+	case 38:
+	case 58:
+	case 60:
+	case 70:
+	case 72:
+		player_wait_for_animation(state_handlers, player);
+		return;
+	case 34:
+		player_squashed(player);
+		return;
+	case 40:
+		player_knocked_flying(player);
+		return;
+	case 42:
+		player_knocked_down(player);
+		return;
+	case 44:
+		player_lying_down(player);
+		return;
+	case 48:
+	case 50:
+		player_knocked_up(state_handlers, player);
+		return;
+	case 52:
+	case 54:
+		player_stunned(state_handlers, player);
+		return;
+	case 56:
+		player_grabbed(state_handlers, player);
+		return;
+	case 62:
+		player_lose_life(player);
+		return;
+	case 64:
+		player_game_over_start(player);
+		return;
+	case 66:
+		player_game_over_rise(player);
+		return;
+	case 68:
+		player_game_over_end(player);
+		return;
+	case 74:
+		player_idle(player);
+		return;
+	case 76:
+		player_jump_in(player);
+		return;
+	case 78:
+		player_drop_in(player);
+		return;
+	case 82:
+		player_choose_attack(player);
+		return;
+	case 84:
+		player_hold_pose(state_handlers, player);
+		return;
+	case 86:
+		player_throw_weapon_away_2pj(state_handlers, player);
+		return;
+	case 88:
+		player_work_heavy_object_2pj(state_handlers, player);
+		return;
+	case 90:
+		player_heave_heavy_object(state_handlers, player);
+		return;
+	case 94:
+		player_end_on_animation(state_handlers, player);
+		return;
+	case 96:
+		player_team_ready_2pj(state_handlers, player);
+		return;
+	case 98:
+		player_team_start(player);
+		return;
+	case 100:
+		player_team_move_2pj(player);
+		return;
+	case 102:
+		player_team_jump_2pj(player);
+		return;
+	case 104:
+		player_team_fall_2pj(player);
 		return;
 	case 106:
 	case 108:
@@ -970,20 +1393,40 @@ uint32_t player_find_entry_floor(uint16_t player)
 
 /* Player state 40: when its animation ends, the next state with bit 2 of its flags off; then takes its
    touches. */
-void player_next_state_at_animation_end(uint16_t kind, uint16_t object)
+void player_next_state_at_animation_end_4p(uint16_t kind, uint16_t object)
 {
 	uint8_t animation_flags = 0, parameter = 0;
 
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 	{
-		player_take_touches(kind, object);
+		player_take_touches_4p(kind, object);
 		return;
 	}
 	parameter = OBJECT(object)->parameter;
 	OBJECT(object)->parameter = parameter + 1u;
 	OBJECT(object)->flags &= ~4u;
-	player_take_touches(kind, object);
+	player_take_touches_4p(kind, object);
+}
+
+/* Player state 40: when its animation ends, the next state with bit 2 of its flags off; then takes its
+   touches. */
+void player_next_state_at_animation_end_2pj(uint16_t carried, uint16_t offsets, uint16_t object)
+{
+	uint8_t a = 0, attributes = 0;
+	uint8_t target_dy = 0, attributes_2 = 0;
+
+	target_dy = (uint8_t)(OBJECT(object)->target_dy >> 8u);
+	a = target_dy;
+	attributes_2 = OBJECT(object)->attributes;
+	attributes = attributes_2;
+	if ((a & 1u) != 0u)
+		attributes |= 0x40u;
+	if ((a & 2u) != 0u)
+		attributes &= 0xBFu;
+	OBJECT(object)->attributes = attributes;
+	offsets = player_place_carried(carried, offsets, object);
+	player_attack_fall(offsets, object);
 }
 
 /* Player state 41: lands the player when its animation ends; until then takes its touches. */
@@ -994,7 +1437,7 @@ void player_land_at_animation_end(uint16_t kind, uint16_t object)
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 	{
-		player_take_touches(kind, object);
+		player_take_touches_4p(kind, object);
 		return;
 	}
 	player_land(object);
@@ -1089,10 +1532,10 @@ uint16_t update_players_2p(void)
 			game_phase_check_none();
 			break;
 		case 16:
-			check_players_out_2p();
+			check_players_out_2p_2pj();
 			break;
 		case 18:
-			slot = continue_screen_2p(slot);
+			slot = continue_screen_2p_2pj(slot);
 			break;
 		case 24:
 			check_seat_choosing();
@@ -1730,7 +2173,7 @@ void award_enemy_points_2p(void)
    second each 60 frames), the joystick moving its cursor ([1D,X], the character) to the previous or the
    next character characters_taken (4852) has not, with sound 39, and a button or the countdown's end
    picking it */
-uint16_t seat_choose_character(uint16_t player, uint16_t u)
+uint16_t seat_choose_character_2p(uint16_t player, uint16_t u)
 {
 	bool L_07B33A = false, L_07B3B4 = false;
 	uint32_t carry = 0, half_carry = 0;
@@ -1786,7 +2229,7 @@ uint16_t seat_choose_character(uint16_t player, uint16_t u)
 				u_2 = ((uint32_t)stack_2 << 8) | stack;
 				seat_character_2 = PLAYER_2p(player)->seat_character;
 				command = 0x3F00u | (uint8_t)(0x18u + mem_read8(seat_character_2));
-				queue_sound(command);
+				queue_sound_4p(command);
 				d = seat_character_bit(player);
 				b = (uint8_t)d;
 				players_playing |= b;
@@ -1839,7 +2282,7 @@ uint16_t seat_choose_character(uint16_t player, uint16_t u)
 				if ((mem_read8(seat_pressed_2) & 2u) == 0u)
 					return u;
 				command = 0x3901u;
-				queue_sound(command);
+				queue_sound_4p(command);
 				d = seat_character_bit(player);
 				b = (uint8_t)d;
 				stack = b;
@@ -1863,7 +2306,7 @@ uint16_t seat_choose_character(uint16_t player, uint16_t u)
 			else
 			{
 				command = 0x3901u;
-				queue_sound(command);
+				queue_sound_4p(command);
 				d = seat_character_bit(player);
 				b = (uint8_t)d;
 				stack = b;
@@ -1888,6 +2331,172 @@ uint16_t seat_choose_character(uint16_t player, uint16_t u)
 			return u;
 		}
 		L_07B33A = true;
+	}
+	unreachable();
+}
+
+/* A seat choosing its character (on the select screen, or as it joins a game): its countdown ([07,X], a
+   second each 60 frames), the joystick moving its cursor ([1D,X], the character) to the previous or the
+   next character characters_taken (4852) has not, with sound 39, and a button or the countdown's end
+   picking it */
+uint16_t seat_choose_character_2pj(uint16_t player, uint16_t u)
+{
+	bool L_07B33F = false, L_07B3B9 = false;
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0, half_carry = 0;
+	uint8_t a = 0, b = 0;
+	uint16_t coins = 0, command = 0, d = 0, player_counters = 0, request = 0, u_2 = 0;
+	uint8_t stack = 0, stack_2 = 0;
+	uint8_t frames = 0, frames_2 = 0, seconds = 0, bit = 0, lives_added = 0, lives_before = 0, t2 = 0;
+	uint16_t play_status = 0, countdown = 0, seat_pressed = 0, seat_character = 0, t1 = 0, seat_character_2 = 0, play_status_2 = 0, state = 0, seat_character_3 = 0, seat_chosen_character = 0, number = 0, seat_character_4 = 0, life = 0, object_life = 0, lives = 0, lives_2 = 0, lives_3 = 0, coins_left = 0, lives_4 = 0, seat_pressed_2 = 0, seat_character_5 = 0, seat_character_6 = 0, seat_character_7 = 0, seat_character_8 = 0;
+
+	play_status = PLAYER_2pj(player)->play_status;
+	mem_write8(play_status, 1u);
+	if (gauges_shown == 0u)
+		return u;
+	for (;;)
+	{
+		if (L_07B33F || game_mode != 2u || game_step != 0u)
+		{
+			if (!L_07B33F)
+			{
+				countdown = PLAYER_2pj(player)->countdown;
+				player_counters = countdown;
+				frames = PLAYER_COUNTERS(player_counters)->frames;
+				PLAYER_COUNTERS(player_counters)->frames = frames + 1u;
+				frames_2 = PLAYER_COUNTERS(player_counters)->frames;
+			}
+			if (!L_07B33F && frames_2 == 0x3Cu)
+			{
+				seconds = PLAYER_COUNTERS(player_counters)->seconds;
+				a = seconds;
+				L_07B3B9 = seconds == 0u;
+				if (!L_07B3B9)
+				{
+					half_carry = ((uint8_t)(a ^ 0x99u ^ (a - 0x67u)) >> 4) & 1u;
+					carry = (uint8_t)(a - 0x67u) < a;
+					PLAYER_COUNTERS(player_counters)->seconds = konami_daa((uint8_t)(a - 0x67u), half_carry, carry);
+					PLAYER_COUNTERS(player_counters)->frames = 0u;
+				}
+			}
+			if (!L_07B3B9)
+			{
+				seat_pressed = PLAYER_2pj(player)->seat_pressed;
+				a = mem_read8(seat_pressed);
+			}
+			if (L_07B3B9 || (a & 0x30u) != 0u)
+			{
+				palette_request_kind = 2u;
+				seat_character = PLAYER_2pj(player)->seat_character;
+				t1 = mem_read8(seat_character) + 0x49u;
+				stack_2 = u >> 8;
+				stack = (uint8_t)u;
+				request = t1;
+				palette_request_2pj(u, request);
+				u_2 = ((uint32_t)stack_2 << 8) | stack;
+				seat_character_2 = PLAYER_2pj(player)->seat_character;
+				command = 0x3F00u | (uint8_t)(0x18u + mem_read8(seat_character_2));
+				queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+				d = seat_character_bit(player);
+				b = (uint8_t)d;
+				players_playing |= b;
+				bit = PLAYER_2pj(player)->bit;
+				unk_4853 |= bit;
+				play_status_2 = PLAYER_2pj(player)->play_status;
+				mem_write8(play_status_2, 2u);
+				state = PLAYER_2pj(player)->state;
+				mem_write8(state, 3u);
+				seat_character_3 = PLAYER_2pj(player)->seat_character;
+				a = mem_read8(seat_character_3);
+				seat_chosen_character = PLAYER_2pj(player)->seat_chosen_character;
+				mem_write8(seat_chosen_character, a);
+				number = (((uint32_t)PLAYER_2pj(player)->number << 8u) | (PLAYER_2pj(player)->life >> 8u));
+				mem_write8(character_seats_ADDRESS + (int8_t)a, mem_read8(number));
+				seat_character_4 = PLAYER_2pj(player)->seat_character;
+				player = player_records[(int8_t)((uint8_t)((uint32_t)mem_read8(seat_character_4) << 1)) / 2];
+				life = PLAYER_2pj(player)->life;
+				mem_write8(life, 0x28u);
+				object_life = PLAYER_2pj(player)->object_life;
+				mem_write8(object_life, 0x28u);
+				if (separate_coin_slots == 0u)
+				{
+					lives = PLAYER_2pj(player)->lives;
+					lives_2 = PLAYER_2pj(player)->lives;
+					mem_write8(lives_2, mem_read8(lives) + lives_per_credit);
+					return u_2;
+				}
+				lives_3 = PLAYER_2pj(player)->lives;
+				b = mem_read8(lives_3);
+				coins = mem_read16(u_2);
+				do
+				{
+					lives_added = lives_per_credit;
+					lives_before = b;
+					b = lives_before + lives_added;
+					if ((uint8_t)(lives_before + lives_added) < lives_before)
+						b = 0xFFu;
+					coins_left = coins - 1u;
+					coins = coins_left;
+				} while (coins_left != 0u);
+				lives_4 = PLAYER_2pj(player)->lives;
+				mem_write8(lives_4, b);
+				mem_write16(u_2, 0u);
+				return u_2;
+			}
+			if ((a & 1u) == 0u)
+			{
+				seat_pressed_2 = PLAYER_2pj(player)->seat_pressed;
+				if ((mem_read8(seat_pressed_2) & 2u) == 0u)
+					return u;
+				command = 0x3901u;
+				queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+				d = seat_character_bit(player);
+				b = (uint8_t)d;
+				stack = b;
+				characters_taken &= ~b;
+				seat_character_5 = PLAYER_2pj(player)->seat_character;
+				a = mem_read8(seat_character_5);
+				do
+				{
+					stack = (uint32_t)stack << 1;
+					a++;
+					if (a > 3u)
+					{
+						stack = 1u;
+						a = 0u;
+					}
+				} while ((stack & characters_taken) != 0u);
+				characters_taken |= stack;
+				seat_character_6 = PLAYER_2pj(player)->seat_character;
+				mem_write8(seat_character_6, a);
+			}
+			else
+			{
+				command = 0x3901u;
+				queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+				d = seat_character_bit(player);
+				b = (uint8_t)d;
+				stack = b;
+				characters_taken &= ~b;
+				seat_character_7 = PLAYER_2pj(player)->seat_character;
+				a = mem_read8(seat_character_7);
+				do
+				{
+					stack = stack >> 1;
+					t2 = a - 1u;
+					a = t2;
+					if ((int8_t)t2 < 0)
+					{
+						stack = 8u;
+						a = 3u;
+					}
+				} while ((stack & characters_taken) != 0u);
+				characters_taken |= stack;
+				seat_character_8 = PLAYER_2pj(player)->seat_character;
+				mem_write8(seat_character_8, a);
+			}
+			return u;
+		}
+		L_07B33F = true;
 	}
 	unreachable();
 }

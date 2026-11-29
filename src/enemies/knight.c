@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The knight beaten in its first form, by field 29: it falls and comes back as its fighting kind. */
-uint32_t knight_lose_first_form(uint16_t object, uint32_t left_caller)
+uint32_t knight_lose_first_form_4p(uint16_t object, uint32_t left_caller)
 {
 	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
@@ -23,40 +23,81 @@ uint32_t knight_lose_first_form(uint16_t object, uint32_t left_caller)
 		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 		{
 		case 0:
-			knight_fall(object);
+			knight_fall_4p(object);
 			return left_caller;
 		case 2:
 			break;
 		case -14:
 			continue;
 		case -12:
-			knight_setup(object);
+			knight_setup_4p(object);
 			return left_caller;
 		case -10:
 			knight_come_in(object);
 			return left_caller;
 		case -8:
-			vector_enemy_think(object, &ignored16, &left_caller);
+			vector_enemy_think_4p(object, &ignored16, &left_caller);
 			return left_caller;
 		case -6:
-			vector_enemy_act(object, &ignored16, &left_caller);
+			vector_enemy_act_4p(object, &ignored16, &left_caller);
 			return left_caller;
 		case -4:
 			enemy_hurt(object);
 			return left_caller;
 		case -2:
-			vector_enemy_climb(object, &ignored16, &left_caller);
+			vector_enemy_climb_4p(object, &ignored16, &left_caller);
 			return left_caller;
 		}
 		break;
 	}
-	knight_get_up(object);
+	knight_get_up_4p(object);
 	return left_caller;
+}
+
+/* The knight beaten in its first form, by field 29: it falls and comes back as its fighting kind. */
+void knight_lose_first_form_2pj(uint16_t object)
+{
+	uint8_t action_step = 0;
+
+	for (;;)
+	{
+		action_step = OBJECT(object)->action_step;
+		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+		{
+		case 0:
+			knight_fall_2pj(object);
+			return;
+		case 2:
+			break;
+		case -14:
+			continue;
+		case -12:
+			knight_setup_2pj(object);
+			return;
+		case -10:
+			knight_come_in(object);
+			return;
+		case -8:
+			vector_enemy_think_2pj(object);
+			return;
+		case -6:
+			vector_enemy_act_2pj(object);
+			return;
+		case -4:
+			enemy_hurt(object);
+			return;
+		case -2:
+			vector_enemy_climb_2pj(object);
+			return;
+		}
+		break;
+	}
+	knight_get_up_2pj(object);
 }
 
 /* Pulls the beaten knight down; when it lands, puts in what it leaves behind (4D40 type 09) and plays
    animation 88. */
-void knight_fall(uint16_t object)
+void knight_fall_4p(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, target_player = 0;
@@ -68,7 +109,7 @@ void knight_fall(uint16_t object)
 	vector_apply_gravity(object, &ignored16, &landed);
 	if (landed == 0u)
 		return;
-	leftover_y = knight_fall_child_ADDRESS;
+	leftover_y = knight_fall_child_ADDRESS_4p;
 	vector_spawn_child(object, &ignored16_2, &ignored16_3, &ignored16, &landed);
 	OBJECT(object)->animation = 0x88u;
 	action_step = OBJECT(object)->action_step;
@@ -78,9 +119,45 @@ void knight_fall(uint16_t object)
 	vector_enemy_leave_side(object, target_player);
 }
 
+/* Pulls the beaten knight down; when it lands, puts in what it leaves behind (4D40 type 09) and plays
+   animation 88. */
+void knight_fall_2pj(uint16_t object)
+{
+	uint32_t landed = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, target = 0;
+	uint8_t carried = 0, action_step = 0, fighting_kind = 0;
+	uint16_t target_2 = 0;
+
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	vector_apply_gravity(object, &ignored16, &landed);
+	if (landed == 0u)
+		return;
+	leftover_y = knight_fall_child_ADDRESS_2pj;
+	vector_spawn_child(object, &ignored16_2, &ignored16_3, &ignored16, &landed);
+	target_2 = OBJECT(object)->target;
+	target = target_2;
+	vector_enemy_leave_side(object, target);
+	carried = OBJECT(object)->carried;
+	if (carried == 0u)
+	{
+		OBJECT(object)->animation = 0x88u;
+		action_step = OBJECT(object)->action_step;
+		OBJECT(object)->action_step = action_step + 1u;
+		return;
+	}
+	OBJECT(object)->state = 4u;
+	OBJECT(object)->action = 0u;
+	OBJECT(object)->action_step = 0u;
+	OBJECT(object)->parameter = 0u;
+	OBJECT(object)->knight.first_form = 0u;
+	fighting_kind = OBJECT(object)->knight.fighting_kind;
+	OBJECT(object)->kind = fighting_kind;
+}
+
 /* When that animation ends, the knight takes its fighting kind (field 50) with one vitality point and
    fights again. */
-void knight_get_up(uint16_t object)
+void knight_get_up_4p(uint16_t object)
 {
 	uint8_t animation_flags = 0, fighting_kind = 0;
 
@@ -100,16 +177,38 @@ void knight_get_up(uint16_t object)
 	}
 }
 
+/* When that animation ends, the knight takes its fighting kind (field 50) with one vitality point and
+   fights again. */
+void knight_get_up_2pj(uint16_t object)
+{
+	uint8_t animation_flags = 0, fighting_kind = 0;
+
+	animation_flags = OBJECT(object)->animation_flags;
+	if (animation_flags & 1u)
+	{
+		OBJECT(object)->flags = 0xC0u;
+		OBJECT(object)->animation = 0x80u;
+		OBJECT(object)->state = 2u;
+		OBJECT(object)->vitality = 1u;
+		OBJECT(object)->action = 0u;
+		OBJECT(object)->action_step = 0u;
+		OBJECT(object)->parameter = 0u;
+		OBJECT(object)->knight.first_form = 0u;
+		fighting_kind = OBJECT(object)->knight.fighting_kind;
+		OBJECT(object)->kind = fighting_kind;
+	}
+}
+
 /* Sets the knight up with its behaviour knight_behaviour in its first form: with state bit 7 hidden,
    with the entrance kind, wait, fighting kind and x from knight_entrances; otherwise fighting at once. */
-void knight_setup(uint16_t object)
+void knight_setup_4p(uint16_t object)
 {
 	uint8_t variant = 0;
 	uint16_t entrance = 0, setup = 0;
 	uint8_t first_form = 0, parameter = 0, kind = 0, parameter_2 = 0, state = 0;
 	uint16_t wait = 0, kind_2 = 0, start_x = 0;
 
-	setup = knight_object_setup_ADDRESS;
+	setup = knight_object_setup_ADDRESS_4p;
 	vector_object_setup(object, setup);
 	OBJECT(object)->knight.vanishes = 1u;
 	first_form = OBJECT(object)->knight.first_form;
@@ -117,7 +216,7 @@ void knight_setup(uint16_t object)
 	OBJECT(object)->behaviour = 0x7C7Fu;
 	OBJECT(object)->retarget_time = 0x10u;
 	OBJECT(object)->floor_z = 0u;
-	entrance = knight_entrances_ADDRESS;
+	entrance = knight_entrances_ADDRESS_4p;
 	parameter = OBJECT(object)->parameter;
 	variant = parameter;
 	if ((int8_t)parameter >= 0)
@@ -135,6 +234,65 @@ void knight_setup(uint16_t object)
 	wait = (((uint32_t)KNIGHT_ENTRANCE(entrance)->wait << 8u) | KNIGHT_ENTRANCE(entrance)->entrance_kind);
 	OBJECT(object)->timer = wait >> 8;
 	OBJECT(object)->kind = wait;
+	kind_2 = (((uint32_t)KNIGHT_ENTRANCE(entrance)->kind << 8u) | KNIGHT_ENTRANCE(entrance)->x);
+	OBJECT(object)->knight.fighting_kind = kind_2 >> 8;
+	start_x = (kind_2 & 0xFFu) << 4;
+	OBJECT(object)->x = start_x;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Sets the knight up with its behaviour knight_behaviour in its first form: with state bit 7 hidden,
+   with the entrance kind, wait, fighting kind and x from knight_entrances; otherwise fighting at once. */
+void knight_setup_2pj(uint16_t object)
+{
+	uint8_t a = 0, timer = 0, variant = 0;
+	uint16_t entrance = 0, setup = 0;
+	uint8_t first_form = 0, parameter = 0, kind = 0, parameter_2 = 0, t1 = 0, parameter_3 = 0, t2 = 0, state = 0;
+	uint16_t wait = 0, kind_2 = 0, start_x = 0;
+
+	setup = knight_object_setup_ADDRESS_2pj;
+	vector_object_setup(object, setup);
+	OBJECT(object)->knight.vanishes = 1u;
+	first_form = OBJECT(object)->knight.first_form;
+	OBJECT(object)->knight.first_form = first_form + 1u;
+	OBJECT(object)->behaviour = 0x7CA0u;
+	OBJECT(object)->retarget_time = 0x10u;
+	OBJECT(object)->floor_z = 0u;
+	entrance = knight_entrances_ADDRESS_2pj;
+	parameter = OBJECT(object)->parameter;
+	variant = parameter;
+	if ((int8_t)parameter >= 0)
+	{
+		entrance += (int8_t)(((uint32_t)variant << 1) << 1);
+		kind = KNIGHT_ENTRANCE(entrance)->kind;
+		OBJECT(object)->knight.fighting_kind = kind;
+		parameter_2 = OBJECT(object)->parameter;
+		t1 = parameter_2 & 1u;
+		a = t1;
+		if (t1 != 0u)
+		{
+			OBJECT(object)->carried = a;
+			OBJECT(object)->vitality = a;
+		}
+		OBJECT(object)->parameter = 0u;
+		OBJECT(object)->state = 2u;
+		return;
+	}
+	OBJECT(object)->flags = 4u;
+	parameter_3 = OBJECT(object)->parameter;
+	entrance += (int8_t)(((uint32_t)parameter_3 << 1) << 1);
+	wait = (((uint32_t)KNIGHT_ENTRANCE(entrance)->wait << 8u) | KNIGHT_ENTRANCE(entrance)->entrance_kind);
+	timer = (uint8_t)(wait >> 8);
+	OBJECT(object)->timer = timer;
+	OBJECT(object)->kind = wait;
+	t2 = timer & 1u;
+	a = t2;
+	if (t2 != 0u)
+	{
+		OBJECT(object)->carried = a;
+		OBJECT(object)->vitality = a;
+	}
 	kind_2 = (((uint32_t)KNIGHT_ENTRANCE(entrance)->kind << 8u) | KNIGHT_ENTRANCE(entrance)->x);
 	OBJECT(object)->knight.fighting_kind = kind_2 >> 8;
 	start_x = (kind_2 & 0xFFu) << 4;
@@ -203,7 +361,7 @@ void knight_choose_entrance(uint16_t object)
 }
 
 /* After its wait, the knight jumps in from the front, big (zoom 8080), with a sound. */
-void knight_jump_in(uint16_t object)
+void knight_jump_in_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, action_step = 0;
@@ -213,7 +371,30 @@ void knight_jump_in(uint16_t object)
 	if (timer != 1u)
 		return;
 	command = 0x301u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0x98u;
+	OBJECT(object)->zoom_x = 0x80u;
+	OBJECT(object)->zoom_y = 0x80u;
+	OBJECT(object)->attributes = 0x20u;
+	OBJECT(object)->x_speed = 0x80;
+	OBJECT(object)->z_speed = 0x300;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* After its wait, the knight jumps in from the front, big (zoom 8080), with a sound. */
+void knight_jump_in_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, action_step = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	command = 0x301u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->flags = 0x98u;
 	OBJECT(object)->zoom_x = 0x80u;
 	OBJECT(object)->zoom_y = 0x80u;
@@ -246,7 +427,7 @@ void knight_jump_rise(uint16_t object)
 
 /* Shrinks the knight and pulls it down until it lands with a sound, then makes it hittable and lets it
    fight. */
-void knight_jump_land(uint16_t object)
+void knight_jump_land_4p(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0;
@@ -260,7 +441,34 @@ void knight_jump_land(uint16_t object)
 	if (landed == 0u)
 		return;
 	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	OBJECT(object)->z_speed = 0;
+	OBJECT(object)->action = 0u;
+	OBJECT(object)->action_step = 0u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Shrinks the knight and pulls it down until it lands with a sound, then makes it hittable and lets it
+   fight. */
+void knight_jump_land_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t command = 0;
+	uint8_t state = 0;
+	uint16_t z_speed = 0;
+
+	knight_shrink(object);
+	z_speed = OBJECT(object)->z_speed;
+	OBJECT(object)->z_speed = z_speed - 0x20u;
+	landed = vector_check_landing(object);
+	if (landed == 0u)
+		return;
+	command = 0x2000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
 	OBJECT(object)->flags = 0xC0u;
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
@@ -334,7 +542,7 @@ void knight_walk_in_end(uint16_t object)
 }
 
 /* After its wait, the knight jumps in from the front straight up, big, with a sound. */
-void knight_jump_in_straight(uint16_t object)
+void knight_jump_in_straight_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, action_step = 0;
@@ -344,7 +552,29 @@ void knight_jump_in_straight(uint16_t object)
 	if (timer != 1u)
 		return;
 	command = 0x301u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0x98u;
+	OBJECT(object)->zoom_x = 0x80u;
+	OBJECT(object)->zoom_y = 0x80u;
+	OBJECT(object)->attributes = 0x20u;
+	OBJECT(object)->z_speed = 0x300;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* After its wait, the knight jumps in from the front straight up, big, with a sound. */
+void knight_jump_in_straight_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, action_step = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	command = 0x301u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->flags = 0x98u;
 	OBJECT(object)->zoom_x = 0x80u;
 	OBJECT(object)->zoom_y = 0x80u;
@@ -355,7 +585,7 @@ void knight_jump_in_straight(uint16_t object)
 }
 
 /* After its wait, the knight leaps in from the front fast across, big, with a sound. */
-void knight_leap_in(uint16_t object)
+void knight_leap_in_4p(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, action_step = 0;
@@ -365,7 +595,30 @@ void knight_leap_in(uint16_t object)
 	if (timer != 1u)
 		return;
 	command = 0x301u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0x98u;
+	OBJECT(object)->zoom_x = 0x80u;
+	OBJECT(object)->zoom_y = 0x80u;
+	OBJECT(object)->attributes = 0x20u;
+	OBJECT(object)->x_speed = 0x400;
+	OBJECT(object)->z_speed = 0x200;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* After its wait, the knight leaps in from the front fast across, big, with a sound. */
+void knight_leap_in_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t timer = 0, action_step = 0;
+
+	timer = OBJECT(object)->timer;
+	OBJECT(object)->timer = timer - 1u;
+	if (timer != 1u)
+		return;
+	command = 0x301u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->flags = 0x98u;
 	OBJECT(object)->zoom_x = 0x80u;
 	OBJECT(object)->zoom_y = 0x80u;
@@ -377,7 +630,7 @@ void knight_leap_in(uint16_t object)
 }
 
 /* Shrinks the leaping knight and slows it; once it falls, moves it toward the front with a sound. */
-void knight_leap_rise(uint16_t object)
+void knight_leap_rise_4p(uint16_t object)
 {
 	uint16_t command = 0, z_speed = 0;
 	uint8_t action_step = 0;
@@ -392,7 +645,31 @@ void knight_leap_rise(uint16_t object)
 	if ((int16_t)z_speed >= 0)
 		return;
 	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->y_speed = -0x80;
+	OBJECT(object)->attributes = 0x10u;
+	action_step = OBJECT(object)->action_step;
+	OBJECT(object)->action_step = action_step + 1u;
+}
+
+/* Shrinks the leaping knight and slows it; once it falls, moves it toward the front with a sound. */
+void knight_leap_rise_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0, z_speed = 0;
+	uint8_t action_step = 0;
+	uint16_t x_speed = 0, z_speed_2 = 0;
+
+	knight_shrink(object);
+	x_speed = OBJECT(object)->x_speed;
+	OBJECT(object)->x_speed = x_speed - 0x10u;
+	z_speed_2 = OBJECT(object)->z_speed;
+	z_speed = z_speed_2 - 0x10u;
+	OBJECT(object)->z_speed = z_speed;
+	if ((int16_t)z_speed >= 0)
+		return;
+	command = 0x2000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	OBJECT(object)->y_speed = -0x80;
 	OBJECT(object)->attributes = 0x10u;
 	action_step = OBJECT(object)->action_step;
@@ -401,7 +678,7 @@ void knight_leap_rise(uint16_t object)
 
 /* Shrinks the knight, slows it by its slowdown (field 3E) and pulls it down until it lands with a sound,
    then lets it fight. */
-void knight_leap_land(uint16_t object)
+void knight_leap_land_4p(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0;
@@ -418,7 +695,37 @@ void knight_leap_land(uint16_t object)
 	if (landed == 0u)
 		return;
 	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound_4p(command);
+	OBJECT(object)->flags = 0xC0u;
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->y_speed = 0;
+	OBJECT(object)->z_speed = 0;
+	OBJECT(object)->action = 0u;
+	OBJECT(object)->action_step = 0u;
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+}
+
+/* Shrinks the knight, slows it by its slowdown (field 3E) and pulls it down until it lands with a sound,
+   then lets it fight. */
+void knight_leap_land_2pj(uint16_t object)
+{
+	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
+	uint16_t command = 0;
+	uint8_t state = 0;
+	uint16_t x_speed = 0, entrance_slowdown = 0, z_speed = 0;
+
+	knight_shrink(object);
+	x_speed = OBJECT(object)->x_speed;
+	entrance_slowdown = OBJECT(object)->knight.entrance_slowdown;
+	OBJECT(object)->x_speed = x_speed - entrance_slowdown;
+	z_speed = OBJECT(object)->z_speed;
+	OBJECT(object)->z_speed = z_speed - 0x20u;
+	landed = vector_check_landing(object);
+	if (landed == 0u)
+		return;
+	command = 0x2000u;
+	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
 	OBJECT(object)->flags = 0xC0u;
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
