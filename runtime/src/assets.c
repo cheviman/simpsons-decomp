@@ -1484,9 +1484,23 @@ const char *game_assets_load_into(const char *folder, const game_assets_memory i
 	}
 	forget_kept(&g_kept[GAME_ASSETS_PROGRAM]);
 	forget_kept(&g_kept[GAME_ASSETS_SOUND]);
-	if (!read_sheets(folder, "tiles", GAME_ASSETS_TILES, 8, TILE_COLUMNS, TILE_BYTES, into)
-		|| !read_sheets(folder, "sprites", GAME_ASSETS_SPRITES, 16, SPRITE_COLUMNS, SPRITE_BYTES, into)
-		|| !read_samples(folder, into) || !read_program_data(folder, into) || !read_sound_data(folder, into)
+	/* (a version's own assets, ASSETS/versions/SET, keep no tiles, sprites or sounds: they are the base's, two folders
+	   up, the same ROM files in every set: tools/extract_assets.py --version-of) */
+	char shared[1024], probe_path[1100];
+	FILE *probe;
+
+	snprintf(probe_path, sizeof(probe_path), "%s/tiles/tiles.txt", folder);
+	probe = fopen(probe_path, "rb");
+	if (probe)
+	{
+		fclose(probe);
+		snprintf(shared, sizeof(shared), "%s", folder);
+	}
+	else
+		snprintf(shared, sizeof(shared), "%s/../..", folder);
+	if (!read_sheets(shared, "tiles", GAME_ASSETS_TILES, 8, TILE_COLUMNS, TILE_BYTES, into)
+		|| !read_sheets(shared, "sprites", GAME_ASSETS_SPRITES, 16, SPRITE_COLUMNS, SPRITE_BYTES, into)
+		|| !read_samples(shared, into) || !read_program_data(folder, into) || !read_sound_data(folder, into)
 		|| !read_eeprom(folder, into) || !read_set(folder) || !order_kept(&g_kept[GAME_ASSETS_PROGRAM], "data")
 		|| !order_kept(&g_kept[GAME_ASSETS_SOUND], "sound_data"))
 		return g_problem[0] ? g_problem : "the assets do not load";

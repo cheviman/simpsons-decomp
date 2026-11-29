@@ -3,10 +3,11 @@ Name:        extract_assets.py
 Description: The Simpsons' assets from the player's ROM set into common formats, by subject, and back byte for byte
 Version:     0.1.0
 Created:     06-11-2026
-Modified:    26-11-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
-Usage: python tools/extract_assets.py [rom folder or .zip] [--check] [--out FOLDER]   (assets/ by default)
+Usage: python tools/extract_assets.py [rom folder or .zip] [--check] [--out FOLDER] [--version-of ASSETS]
+       (assets/ by default)
 
 Writes the assets the game loads (none of them goes into the repository):
   sprites/  the K053247's 16 x 16 cells in sheets by the objects whose animations show them (tools/data_walk.py: an
@@ -31,6 +32,9 @@ Writes the assets the game loads (none of them goes into the repository):
 With --check, the tile, sprite and sample ROM files are rebuilt from the assets and compared with the set's, byte for byte,
 and the programs' data bytes with the programs' (the sound program's music from the MIDI files; nothing is written),
 the EEPROM's with the set's, and the set's name with the set's.
+With --version-of ASSETS (a version, --set SET, whose graphics and samples are the same ROM files as the base's), only
+the version's own assets go to ASSETS/versions/SET (data/, sound_data/, eeprom.txt, set.txt): the game takes the
+tiles, the sprites and the sounds of ASSETS, two folders up, so a folder of the base's assets holds every version once.
 """
 import bisect
 import re
@@ -337,13 +341,28 @@ def main():
         position = arguments.index("--out")
         out = Path(arguments[position + 1])
         del arguments[position:position + 2]
+    shared = None
+    if "--version-of" in arguments:
+        position = arguments.index("--version-of")
+        shared = Path(arguments[position + 1])
+        del arguments[position:position + 2]
+        if not game_profile.VERSION:
+            raise SystemExit("--version-of writes a version's own assets: give its --set")
+        missing = [name for name in TILE_FILES + SPRITE_FILES + SAMPLE_FILES if name not in rom.SHARED_FILES]
+        if missing:
+            raise SystemExit(f"--version-of: {', '.join(missing)} are not the base's files")
+        if "--out" not in sys.argv:
+            out = shared / "versions" / game_profile.SET
+    # (the tiles, the sprites and the samples: the version's own folder's, or the base's it shares them with)
+    common = shared if shared is not None else out
     source = Path(arguments[0]) if arguments else game_profile.ROM
     found_set = rom.load_set(source)
     if check:
         failures = 0
         for folder, files, lanes, total, size, columns, to_bytes, cell_bytes in (
-                (out / "tiles", TILE_FILES, 2, graphics.TILES, 8, TILE_COLUMNS, graphics.tile_bytes, graphics.TILE_BYTES),
-                (out / "sprites", SPRITE_FILES, 4, graphics.SPRITES, 16, SPRITE_COLUMNS, graphics.sprite_bytes,
+                (common / "tiles", TILE_FILES, 2, graphics.TILES, 8, TILE_COLUMNS, graphics.tile_bytes,
+                 graphics.TILE_BYTES),
+                (common / "sprites", SPRITE_FILES, 4, graphics.SPRITES, 16, SPRITE_COLUMNS, graphics.sprite_bytes,
                  graphics.SPRITE_BYTES)):
             chips = split_words(read_sheets(folder, total, size, columns, to_bytes, cell_bytes), lanes)
             for name, data in zip(files, chips):
@@ -367,7 +386,7 @@ def main():
         same = named == rom.set_of(found_set)
         failures += not same
         print(f"the set: {'the same' if same else f'DIFFERENT ({named} for {rom.set_of(found_set)})'}")
-        region = sound_assets.read(out / "sounds", len(rom.build_samples(found_set)))
+        region = sound_assets.read(common / "sounds", len(rom.build_samples(found_set)))
         at = 0
         for name in SAMPLE_FILES:
             same = region[at:at + len(found_set[name])] == found_set[name]
@@ -386,14 +405,19 @@ def main():
     walk.run()
     ram = palette_ram(walk, image)
     sprites, tiles = rom.build_sprites(found_set), rom.build_tiles(found_set)
-    found = sheets(sprite_subjects(walk, image), graphics.SPRITES)
-    write_sheets(out / "sprites", found, lambda code: graphics.sprite_pens(sprites, code), 16, SPRITE_COLUMNS, ram,
-                 SPRITE_PALETTES)
-    print(f"sprites: {len(found)} sheets, {sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
-    found = sheets(tile_subjects(walk, image), graphics.TILES)
-    write_sheets(out / "tiles", found, lambda code: graphics.tile_pens(tiles, code), 8, TILE_COLUMNS, ram,
-                 LAYER_PALETTES)
-    print(f"tiles: {len(found)} sheets, {sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
+    out.mkdir(parents=True, exist_ok=True)
+    if shared is None:
+        found = sheets(sprite_subjects(walk, image), graphics.SPRITES)
+        write_sheets(out / "sprites", found, lambda code: graphics.sprite_pens(sprites, code), 16, SPRITE_COLUMNS, ram,
+                     SPRITE_PALETTES)
+        print(f"sprites: {len(found)} sheets, "
+              f"{sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
+        found = sheets(tile_subjects(walk, image), graphics.TILES)
+        write_sheets(out / "tiles", found, lambda code: graphics.tile_pens(tiles, code), 8, TILE_COLUMNS, ram,
+                     LAYER_PALETTES)
+        print(f"tiles: {len(found)} sheets, {sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
+    else:
+        print(f"sprites, tiles, sounds: {shared}'s")
     # the program's data: every byte that is not code, by the coverage's classes and the walk's kinds
     reads, _ = coverage.load_reads([game_profile.READS]) if game_profile.READS.exists() else ({}, {})
     analysis.described.extend((first, stop) for first, (stop, _) in walk.spans.items())
@@ -448,8 +472,9 @@ def main():
             for byte in range(address, address + instruction.length)}
     count = sound_data_assets.export(sound, code, game_profile.SOUND_SYMBOLS, out / "sound_data")
     print(f"sound data: {count} pieces")
-    samples, rest = sound_assets.write(rom.build_sound(found_set), rom.build_samples(found_set), out / "sounds")
-    print(f"sounds: {samples} samples, {rest} pieces no sample plays")
+    if shared is None:
+        samples, rest = sound_assets.write(rom.build_sound(found_set), rom.build_samples(found_set), out / "sounds")
+        print(f"sounds: {samples} samples, {rest} pieces no sample plays")
     write_eeprom(out / EEPROM_FILE, rom.build_eeprom(found_set))
     print("eeprom: the factory settings")
     write_set(out / SET_FILE, rom.set_of(found_set))
