@@ -91,7 +91,7 @@ uint16_t running_animal_hit_steps_2pj(uint16_t object)
 		case 6:
 			break;
 		case -22:
-			sub_02D51E(object);
+			running_animal_fall_end(object);
 			return step_handlers;
 		case -20:
 		case -18:
@@ -108,7 +108,7 @@ uint16_t running_animal_hit_steps_2pj(uint16_t object)
 			running_animal_picked_up(object);
 			return step_handlers;
 		case -8:
-			sub_02D6A6(object);
+			running_animal_thrown_2pj(object);
 			return step_handlers;
 		case -6:
 			running_animal_hurt_enemies(object);
@@ -380,35 +380,31 @@ void running_animal_thrown_4p(uint16_t object)
 	running_animal_hurt_enemies(object);
 }
 
-/* Thrown: yelps (sound 5F00) unless quiet, at half speed unless fast, with its hit box. */
+/* Thrown (state 4): over a pit (no floor under it) it drops out of sight (state FD, kind 04 animation
+   80); otherwise it flies on. */
 void running_animal_thrown_2pj(uint16_t object)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t quiet = 0, fast = 0, look_animation = 0, state = 0;
-	uint16_t x_speed = 0;
+	uint32_t negative = 0;
+	uint8_t a = 0;
+	uint16_t d = 0;
+	uint8_t attributes = 0;
 
-	quiet = OBJECT(object)->running_animal.quiet;
-	if (quiet == 0u)
+	d = 0u;
+	vector_floor_at_offset(object, &d, &negative);
+	a = (uint8_t)(d >> 8);
+	if ((int8_t)a >= 0)
 	{
-		command = 0x5F00u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+		running_animal_thrown_fly(object);
+		return;
 	}
-	fast = OBJECT(object)->running_animal.fast;
-	if (fast == 0u)
-	{
-		x_speed = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = (int16_t)x_speed >> 1;
-	}
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->carried = 0u;
-	look_animation = (uint8_t)OBJECT(object)->running_animal.look;
-	OBJECT(object)->animation = look_animation + 1u;
-	leftover_y = running_animal_thrown_box_ADDRESS_2pj;
-	vector_set_hit_box(object);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	running_animal_hurt_enemies(object);
+	OBJECT(object)->state = 0xFDu;
+	OBJECT(object)->action = 0u;
+	OBJECT(object)->action_step = 0u;
+	attributes = OBJECT(object)->attributes;
+	OBJECT(object)->attributes = attributes & 0x7Fu;
+	OBJECT(object)->x_speed = 0;
+	OBJECT(object)->kind = 4u;
+	OBJECT(object)->animation = 0x80u;
 }
 
 /* Hurts the enemies the thrown animal touches. */
@@ -433,27 +429,33 @@ void running_animal_land(uint16_t object)
 	OBJECT(object)->animation_flags = 0x80u;
 }
 
-void sub_02D6A6(uint16_t object)
+/* Thrown over the floor: yelps (sound 5F00) unless quiet, at half speed unless fast, with its hit box. */
+void running_animal_thrown_fly(uint16_t object)
 {
-	uint32_t negative = 0;
-	uint8_t a = 0;
-	uint16_t d = 0;
-	uint8_t attributes = 0;
+	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
+	uint16_t command = 0;
+	uint8_t quiet = 0, fast = 0, t1 = 0, state = 0;
+	uint16_t x_speed = 0;
 
-	d = 0u;
-	vector_floor_at_offset(object, &d, &negative);
-	a = (uint8_t)(d >> 8);
-	if ((int8_t)a >= 0)
+	quiet = OBJECT(object)->running_animal.quiet;
+	if (quiet == 0u)
 	{
-		running_animal_thrown_2pj(object);
-		return;
+		command = 0x5F00u;
+		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 	}
-	OBJECT(object)->state = 0xFDu;
-	OBJECT(object)->action = 0u;
-	OBJECT(object)->action_step = 0u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = attributes & 0x7Fu;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->kind = 4u;
-	OBJECT(object)->animation = 0x80u;
+	fast = OBJECT(object)->running_animal.fast;
+	if (fast == 0u)
+	{
+		x_speed = OBJECT(object)->x_speed;
+		OBJECT(object)->x_speed = (int16_t)x_speed >> 1;
+	}
+	OBJECT(object)->flags = 0x88u;
+	OBJECT(object)->carried = 0u;
+	t1 = (uint8_t)OBJECT(object)->running_animal.look;
+	OBJECT(object)->animation = t1 + 1u;
+	leftover_y = running_animal_thrown_box_ADDRESS_2pj;
+	vector_set_hit_box(object);
+	state = OBJECT(object)->state;
+	OBJECT(object)->state = state + 1u;
+	running_animal_hurt_enemies(object);
 }

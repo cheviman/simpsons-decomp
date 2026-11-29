@@ -437,7 +437,7 @@ void palette_job_load_sets(uint16_t palette_job)
 
 /* Palette job 2: after the effect's delay runs its next step, forward or backward, or the command the
    step holds */
-void palette_job_effect(uint16_t palette_job)
+void palette_job_effect_4p(uint16_t palette_job)
 {
 	uint32_t effect_ended = 0;
 	uint8_t a = 0, b = 0, step_mark = 0;
@@ -498,7 +498,7 @@ void palette_job_effect(uint16_t palette_job)
 	else
 	{
 		d = ((uint32_t)step_mark << 8) | b;
-		palette_effect_command(palette_job, d, &step, &effect_ended);
+		palette_effect_command_4p(palette_job, d, &step, &effect_ended);
 		if (effect_ended == 0u)
 		{
 			leftover_y = palette_effect_directions_ADDRESS;
@@ -525,6 +525,117 @@ void palette_job_effect(uint16_t palette_job)
 				break;
 			case 12:
 				brighten_colour(palette_job);
+				break;
+			}
+			a = board_control & ~3u;
+			board_control = a;
+			io_write8(board_control_register, a);
+			return;
+		}
+	}
+	a = board_control & ~3u;
+	board_control = a;
+	io_write8(board_control_register, a);
+}
+
+/* Palette job 2: after the effect's delay runs its next step, forward or backward, or the command the
+   step holds */
+void palette_job_effect_2pj(uint16_t palette_job)
+{
+	uint32_t effect_ended = 0;
+	uint8_t a = 0, b = 0, step_mark = 0;
+	uint16_t d = 0, step = 0;
+	uint8_t kept_byte = 0;
+	uint8_t frames_waited_now = 0, effect_delay = 0, frames_waited_was = 0, address = 0, effect_direction = 0;
+	uint16_t effect_step = 0;
+
+	kept_byte = b;
+	window_bank = 0x2Eu;
+	set_lines(window_bank);
+	b = kept_byte;
+	frames_waited_now = PALETTE_JOB(palette_job)->effect.frames_waited;
+	effect_delay = PALETTE_JOB(palette_job)->effect.delay;
+	if (frames_waited_now != effect_delay)
+	{
+		frames_waited_was = PALETTE_JOB(palette_job)->effect.frames_waited;
+		PALETTE_JOB(palette_job)->effect.frames_waited = frames_waited_was + 1u;
+		return;
+	}
+	a = board_control | 1u;
+	board_control = a;
+	io_write8(board_control_register, a);
+	PALETTE_JOB(palette_job)->effect.frames_waited = 0u;
+	effect_step = PALETTE_JOB(palette_job)->effect.step;
+	step = effect_step;
+	address = (uint8_t)(PALETTE_EFFECT_STEP(step)->address >> 8u);
+	step_mark = address;
+	if ((int8_t)address >= 0)
+	{
+		leftover_y = palette_effect_directions_ADDRESS_2pj;
+		effect_direction = PALETTE_JOB(palette_job)->effect.direction;
+		switch ((int8_t)(uint8_t)((uint32_t)effect_direction << 1))
+		{
+		case 0:
+			palette_effect_forward(step, palette_job);
+			break;
+		case 2:
+			palette_effect_backward(palette_job, &step, &effect_ended);
+			break;
+		case 4:
+			palette_effect_stop(palette_job);
+			break;
+		case 6:
+			palette_effect_reverse(palette_job, &step, &effect_ended);
+			break;
+		case 8:
+			palette_effect_repeat(palette_job, &step, &effect_ended);
+			break;
+		case 10:
+			darken_colour(palette_job);
+			break;
+		case 12:
+			brighten_colour(palette_job);
+			break;
+		case -74:
+		case -2:
+			palette_effects_overrun(step);
+			break;
+		}
+	}
+	else
+	{
+		d = ((uint32_t)step_mark << 8) | b;
+		palette_effect_command_2pj(palette_job, d, &step, &effect_ended);
+		if (effect_ended == 0u)
+		{
+			leftover_y = palette_effect_directions_ADDRESS_2pj;
+			effect_direction = PALETTE_JOB(palette_job)->effect.direction;
+			switch ((int8_t)(uint8_t)((uint32_t)effect_direction << 1))
+			{
+			case 0:
+				palette_effect_forward(step, palette_job);
+				break;
+			case 2:
+				palette_effect_backward(palette_job, &step, &effect_ended);
+				break;
+			case 4:
+				palette_effect_stop(palette_job);
+				break;
+			case 6:
+				palette_effect_reverse(palette_job, &step, &effect_ended);
+				break;
+			case 8:
+				palette_effect_repeat(palette_job, &step, &effect_ended);
+				break;
+			case 10:
+				darken_colour(palette_job);
+				break;
+			case 12:
+				brighten_colour(palette_job);
+				break;
+			case -74:
+			case -2:
+				palette_effects_overrun(step);
 				break;
 			}
 			a = board_control & ~3u;
@@ -611,7 +722,7 @@ void palette_effect_backward(uint16_t palette_job, uint16_t *p_step, uint32_t *p
 }
 
 /* Runs the command of an effect's step: stop, reverse or repeat */
-void palette_effect_command(uint16_t palette_job, uint16_t d, uint16_t *p_x, uint32_t *p_effect_ended)
+void palette_effect_command_4p(uint16_t palette_job, uint16_t d, uint16_t *p_x, uint32_t *p_effect_ended)
 {
 	uint16_t x = (uint16_t)*p_x;
 	uint32_t effect_ended = *p_effect_ended;
@@ -642,6 +753,55 @@ void palette_effect_command(uint16_t palette_job, uint16_t d, uint16_t *p_x, uin
 	case 8:
 		leftover_y = y;
 		effect_ended = brighten_colour(palette_job);
+		break;
+	case -4:
+		x = palette_effect_forward(x, palette_job);
+		break;
+	case -2:
+		palette_effect_backward(palette_job, &x, &effect_ended);
+		break;
+	}
+	*p_x = x;
+	*p_effect_ended = effect_ended;
+}
+
+/* Runs the command of an effect's step: stop, reverse or repeat */
+void palette_effect_command_2pj(uint16_t palette_job, uint16_t d, uint16_t *p_x, uint32_t *p_effect_ended)
+{
+	uint16_t x = (uint16_t)*p_x;
+	uint32_t effect_ended = *p_effect_ended;
+	uint8_t command = 0;
+	uint16_t y = 0;
+
+	y = palette_effect_commands_ADDRESS_2pj;
+	command = (d >> 8) & 0x7Fu;
+	effect_ended = (int8_t)command < 0;
+	switch ((int8_t)(uint8_t)((uint32_t)command << 1))
+	{
+	case 0:
+		leftover_y = y;
+		effect_ended = palette_effect_stop(palette_job);
+		break;
+	case 2:
+		leftover_y = y;
+		palette_effect_reverse(palette_job, &x, &effect_ended);
+		break;
+	case 4:
+		leftover_y = y;
+		palette_effect_repeat(palette_job, &x, &effect_ended);
+		break;
+	case 6:
+		leftover_y = y;
+		effect_ended = darken_colour(palette_job);
+		break;
+	case 8:
+		leftover_y = y;
+		effect_ended = brighten_colour(palette_job);
+		break;
+	case -78:
+	case -6:
+		leftover_y = y;
+		palette_effects_overrun(x);
 		break;
 	case -4:
 		x = palette_effect_forward(x, palette_job);
@@ -762,7 +922,7 @@ void palette_job_brighten(uint16_t palette_job)
 
 /* A step of a fade: each colour of the step's palette range darkened or brightened by one when the job's
    mask names it; the job ends when its frames run out */
-void palette_job_fade(uint16_t palette_job)
+void palette_job_fade_4p(uint16_t palette_job)
 {
 	uint32_t carry = 0;
 	uint8_t control = 0;
@@ -803,6 +963,85 @@ void palette_job_fade(uint16_t palette_job)
 				break;
 			case 2:
 				brighten_colour(colour_place);
+				break;
+			case -10:
+				fade_range = palette_effect_forward(fade_range, colour_place);
+				break;
+			case -8:
+				palette_effect_backward(colour_place, &fade_range, &carry);
+				break;
+			case -6:
+				palette_effect_stop(colour_place);
+				break;
+			case -4:
+				palette_effect_reverse(colour_place, &fade_range, &carry);
+				break;
+			case -2:
+				palette_effect_repeat(colour_place, &fade_range, &carry);
+				break;
+			}
+			colour_place += 2u;
+			colours_left_was = palette_fade_colours_left;
+			palette_fade_colours_left = colours_left_was - 1u;
+		} while (colours_left_was != 1u);
+		palette_job = ((uint32_t)saved_job_high << 8) | job_low_then_step_bit;
+	}
+	ranges_left_was = PALETTE_JOB(palette_job)->fade.ranges_left;
+	PALETTE_JOB(palette_job)->fade.ranges_left = ranges_left_was >> 1;
+	range_was = PALETTE_JOB(palette_job)->fade.range;
+	PALETTE_JOB(palette_job)->fade.range = range_was + 1u;
+	control = board_control & ~3u;
+	board_control = control;
+	io_write8(board_control_register, control);
+}
+
+/* A step of a fade: each colour of the step's palette range darkened or brightened by one when the job's
+   mask names it; the job ends when its frames run out */
+void palette_job_fade_2pj(uint16_t palette_job)
+{
+	uint32_t carry = 0;
+	uint8_t control = 0;
+	uint16_t colour_place = 0, fade_range = 0;
+	uint8_t job_low_then_step_bit = 0, saved_job_high = 0;
+	uint8_t range_number = 0, ranges_left_low = 0, range_index = 0, colours_left_was = 0, range_was = 0;
+	uint16_t frames_left_was = 0, all_ranges = 0, range_record = 0, ranges_left_was = 0;
+
+	frames_left_was = PALETTE_JOB(palette_job)->fade.frames_left;
+	PALETTE_JOB(palette_job)->fade.frames_left = frames_left_was - 1u;
+	range_number = PALETTE_JOB(palette_job)->fade.range;
+	if (range_number == 0x10u)
+	{
+		all_ranges = PALETTE_JOB(palette_job)->fade.ranges;
+		PALETTE_JOB(palette_job)->fade.ranges_left = all_ranges;
+		PALETTE_JOB(palette_job)->fade.range = 0u;
+	}
+	ranges_left_low = (uint8_t)PALETTE_JOB(palette_job)->fade.ranges_left;
+	if ((ranges_left_low & 1u) != 0u)
+	{
+		saved_job_high = palette_job >> 8;
+		job_low_then_step_bit = (uint8_t)palette_job;
+		control = board_control | 1u;
+		board_control = control;
+		io_write8(board_control_register, control);
+		range_index = PALETTE_JOB(palette_job)->fade.range;
+		range_record = fade_ranges_ADDRESS_2pj + (int8_t)(((uint32_t)range_index << 1) << 1);
+		fade_range = range_record + 1u;
+		palette_fade_colours_left = FADE_RANGE(range_record)->colours;
+		colour_place = FADE_RANGE(fade_range - 0x1u)->address;
+		do
+		{
+			leftover_y = palette_fade_directions_ADDRESS_2pj;
+			switch ((int8_t)(uint8_t)((uint32_t)palette_fade_brightens << 1))
+			{
+			case 0:
+				darken_colour(colour_place);
+				break;
+			case 2:
+				brighten_colour(colour_place);
+				break;
+			case -84:
+			case -12:
+				palette_effects_overrun(fade_range);
 				break;
 			case -10:
 				fade_range = palette_effect_forward(fade_range, colour_place);

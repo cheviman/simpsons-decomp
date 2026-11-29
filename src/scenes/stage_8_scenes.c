@@ -1455,8 +1455,8 @@ void stage_8_end_reunion_2pj(uint16_t *p_object, uint16_t *p_u)
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint8_t bit = 0, blink_flags = 0, count = 0, present = 0, scroll_x_high = 0, scroll_x_low = 0, scroll_y_high = 0, scroll_y_low = 0, shifts = 0, stop_offset_high = 0, stop_offset_low = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, u_2 = 0;
-	uint8_t picked = 0, picked_number = 0, players_left = 0, picked_bit = 0, discarded_read = 0, old_picked_bits = 0, extras_left = 0, t12 = 0, old_scene_state = 0;
-	uint16_t reunion_wait = 0, saved_scroll_x = 0, saved_scroll_y = 0, walker_spot_x = 0, walker_x = 0, walker_spot_y = 0, walker_y = 0, old_walker_x = 0, next_walker_x = 0, old_stop_offset = 0, walker_stop_offset = 0, taker_spot_x = 0, taker_x = 0, taker_spot_y = 0, taker_y = 0, stander_spot_x = 0, stander_x = 0, stander_spot_y = 0, stander_y = 0, old_stander_x = 0, next_stander_x = 0, extra_spot_x = 0, extra_x = 0, extra_spot_y = 0, extra_y = 0, old_extra_x = 0, next_extra_x = 0, old_extra_offset = 0, extra_stop_offset = 0, slow_spot_x = 0, slow_extra_x = 0, slow_spot_y = 0, slow_extra_y = 0, old_slow_offset = 0, slow_stop_offset = 0, maggie_spot_x = 0, maggie_x = 0, maggie_spot_y = 0, maggie_y = 0, spot_x = 0, spot_y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
+	uint8_t picked = 0, picked_number = 0, players_left = 0, picked_bit = 0, discarded_read = 0, old_picked_bits = 0, extras_left = 0, t11 = 0, old_scene_state = 0;
+	uint16_t reunion_wait = 0, saved_scroll_x = 0, saved_scroll_y = 0, walker_spot_x = 0, walker_x = 0, walker_spot_y = 0, walker_y = 0, old_walker_x = 0, next_walker_x = 0, old_stop_offset = 0, walker_stop_offset = 0, taker_spot_x = 0, taker_x = 0, taker_spot_y = 0, taker_y = 0, stander_spot_x = 0, stander_x = 0, stander_spot_y = 0, stander_y = 0, old_stander_x = 0, next_stander_x = 0, extra_spot_x = 0, extra_x = 0, extra_spot_y = 0, extra_y = 0, old_extra_x = 0, next_extra_x = 0, old_extra_offset = 0, extra_stop_offset = 0, slow_spot_x = 0, slow_extra_x = 0, slow_spot_y = 0, slow_extra_y = 0, old_slow_offset = 0, slow_stop_offset = 0, maggie_spot_x = 0, maggie_x = 0, maggie_spot_y = 0, maggie_y = 0, spot_x = 0, spot_y = 0, t1 = 0, kind = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 	uint32_t kind_halfword = 0, kind_halfword_2 = 0, kind_halfword_3 = 0, kind_halfword_4 = 0, kind_halfword_5 = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -1682,36 +1682,36 @@ void stage_8_end_reunion_2pj(uint16_t *p_object, uint16_t *p_u)
 	OBJECT(OBJECT_ADDRESS(30))->y = spot_y;
 	OBJECT(OBJECT_ADDRESS(30))->type = -0xC;
 	object = OBJECT_ADDRESS(8);
-	u_2 = stage_8_end_reunion_table_ADDRESS;
+	u_2 = stage_8_end_crowd_records_ADDRESS;
 	reunion_player = 7u;
 	do
 	{
 		OBJECT(object)->flags = 0x80u;
 		t1 = u_2;
-		t2 = mem_read16(t1);
-		kind_halfword_5 = ((uint32_t)(t2 >> 8) << 8) | (uint8_t)(t2 | 0x80u);
+		kind = (((uint32_t)STAGE_8_END_CROWD_RECORD(t1)->kind << 8u) | STAGE_8_END_CROWD_RECORD(t1)->animation);
+		kind_halfword_5 = ((uint32_t)(kind >> 8) << 8) | (uint8_t)(kind | 0x80u);
 		OBJECT(object)->kind = (uint8_t)(kind_halfword_5 >> 8u);
 		OBJECT(object)->animation = (uint8_t)kind_halfword_5;
-		t3 = t1 + 2u;
-		OBJECT(object)->target_dx = (OBJECT(object)->target_dx & 0xFFu) | ((mem_read8(t3) & 0xFFu) << 8u);
-		t4 = io_read16(reunion_spot_x);
-		t5 = t3 + 1u;
-		t6 = t4 + mem_read16(t5);
-		OBJECT(object)->x = t6;
-		t7 = io_read16(reunion_spot_y);
-		t8 = t5 + 2u;
-		t9 = t7 + mem_read16(t8);
-		OBJECT(object)->y = t9;
-		t10 = t8 + 2u;
-		OBJECT(object)->behaviour = (OBJECT(object)->behaviour & 0xFFu) | ((mem_read8(t10) & 0xFFu) << 8u);
-		t11 = t10 + 1u;
-		u_2 = t11 + 1u;
-		OBJECT(object)->behaviour = (OBJECT(object)->behaviour & 0xFF00u) | (mem_read8(t11) & 0xFFu);
+		t2 = t1 + 2u;
+		OBJECT(object)->target_dx = (OBJECT(object)->target_dx & 0xFFu) | ((STAGE_8_END_CROWD_RECORD(t2 - 0x2u)->resting_animation & 0xFFu) << 8u);
+		t3 = io_read16(reunion_spot_x);
+		t4 = t2 + 1u;
+		t5 = t3 + STAGE_8_END_CROWD_RECORD(t4 - 0x3u)->x_offset;
+		OBJECT(object)->x = t5;
+		t6 = io_read16(reunion_spot_y);
+		t7 = t4 + 2u;
+		t8 = t6 + STAGE_8_END_CROWD_RECORD(t7 - 0x5u)->y_offset;
+		OBJECT(object)->y = t8;
+		t9 = t7 + 2u;
+		OBJECT(object)->behaviour = (OBJECT(object)->behaviour & 0xFFu) | ((STAGE_8_END_CROWD_RECORD(t9 - 0x7u)->wait & 0xFFu) << 8u);
+		t10 = t9 + 1u;
+		u_2 = t10 + 1u;
+		OBJECT(object)->behaviour = (OBJECT(object)->behaviour & 0xFF00u) | (STAGE_8_END_CROWD_RECORD(t10 - 0x8u)->walk_frames & 0xFFu);
 		OBJECT(object)->state = 5u;
 		object += 0x60u;
-		t12 = reunion_player;
-		reunion_player = t12 - 1u;
-	} while (t12 != 1u);
+		t11 = reunion_player;
+		reunion_player = t11 - 1u;
+	} while (t11 != 1u);
 	io_write16(scene_wait, 0x1C0u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
@@ -2101,7 +2101,7 @@ void stage_8_end_run_family_2pj(uint16_t *p_object, uint16_t *p_steps)
 					steps = stage_8_end_slow_extra_2pj(object);
 					break;
 				case 10:
-					steps = sub_0252F5(object);
+					steps = stage_8_end_crowd(object);
 					break;
 				case 12:
 				case 20:
@@ -2142,13 +2142,13 @@ void stage_8_end_run_family_2pj(uint16_t *p_object, uint16_t *p_steps)
 					stage_8_end_taker_done();
 					break;
 				case 44:
-					sub_0252FE(object);
+					stage_8_end_crowd_go(object);
 					break;
 				case 46:
-					sub_02530D(object);
+					stage_8_end_crowd_stop(object);
 					break;
 				case 48:
-					sub_025322();
+					stage_8_end_crowd_done();
 					break;
 				}
 			}
@@ -2466,10 +2466,10 @@ uint16_t stage_8_end_walker_2pj(uint16_t object)
 			stage_8_end_taker_done();
 			return walker_steps;
 		case 32:
-			sub_0252FE(object);
+			stage_8_end_crowd_go(object);
 			return walker_steps;
 		case 34:
-			sub_02530D(object);
+			stage_8_end_crowd_stop(object);
 			return walker_steps;
 		case 36:
 			break;
@@ -2485,11 +2485,11 @@ uint16_t stage_8_end_walker_2pj(uint16_t object)
 		case -4:
 			return stage_8_end_slow_extra_2pj(object);
 		case -2:
-			return sub_0252F5(object);
+			return stage_8_end_crowd(object);
 		}
 		break;
 	}
-	sub_025322();
+	stage_8_end_crowd_done();
 	return walker_steps;
 }
 
@@ -2853,10 +2853,10 @@ uint16_t stage_8_end_extra_2pj(uint16_t object)
 			stage_8_end_taker_done();
 			return extra_steps;
 		case 24:
-			sub_0252FE(object);
+			stage_8_end_crowd_go(object);
 			return extra_steps;
 		case 26:
-			sub_02530D(object);
+			stage_8_end_crowd_stop(object);
 			return extra_steps;
 		case 28:
 			break;
@@ -2872,7 +2872,7 @@ uint16_t stage_8_end_extra_2pj(uint16_t object)
 		case -12:
 			return stage_8_end_slow_extra_2pj(object);
 		case -10:
-			return sub_0252F5(object);
+			return stage_8_end_crowd(object);
 		case -6:
 			stage_8_end_walker_go(object);
 			return extra_steps;
@@ -2882,7 +2882,7 @@ uint16_t stage_8_end_extra_2pj(uint16_t object)
 		}
 		break;
 	}
-	sub_025322();
+	stage_8_end_crowd_done();
 	return extra_steps;
 }
 
@@ -3190,10 +3190,10 @@ uint16_t stage_8_end_slow_extra_2pj(uint16_t object)
 			stage_8_end_taker_done();
 			return slow_extra_steps;
 		case 16:
-			sub_0252FE(object);
+			stage_8_end_crowd_go(object);
 			return slow_extra_steps;
 		case 18:
-			sub_02530D(object);
+			stage_8_end_crowd_stop(object);
 			return slow_extra_steps;
 		case 20:
 			break;
@@ -3209,7 +3209,7 @@ uint16_t stage_8_end_slow_extra_2pj(uint16_t object)
 		case -20:
 			continue;
 		case -18:
-			return sub_0252F5(object);
+			return stage_8_end_crowd(object);
 		case -14:
 			stage_8_end_walker_go(object);
 			return slow_extra_steps;
@@ -3222,7 +3222,7 @@ uint16_t stage_8_end_slow_extra_2pj(uint16_t object)
 		}
 		break;
 	}
-	sub_025322();
+	stage_8_end_crowd_done();
 	return slow_extra_steps;
 }
 
@@ -3479,10 +3479,10 @@ uint16_t stage_8_end_maggie_taker_2pj(uint16_t object)
 			stage_8_end_taker_done();
 			return taker_steps;
 		case 8:
-			sub_0252FE(object);
+			stage_8_end_crowd_go(object);
 			return taker_steps;
 		case 10:
-			sub_02530D(object);
+			stage_8_end_crowd_stop(object);
 			return taker_steps;
 		case 12:
 			break;
@@ -3498,7 +3498,7 @@ uint16_t stage_8_end_maggie_taker_2pj(uint16_t object)
 		case -28:
 			return stage_8_end_slow_extra_2pj(object);
 		case -26:
-			return sub_0252F5(object);
+			return stage_8_end_crowd(object);
 		case -24:
 		case -16:
 		case -8:
@@ -3528,7 +3528,7 @@ uint16_t stage_8_end_maggie_taker_2pj(uint16_t object)
 		}
 		break;
 	}
-	sub_025322();
+	stage_8_end_crowd_done();
 	return taker_steps;
 }
 
@@ -3717,113 +3717,65 @@ void unused_stage_8_end_blink_2pj(void)
 	}
 }
 
-uint16_t sub_0252F5(uint16_t object)
+/* The scene after stage 8's last boss: one of seven extra characters (Nelson, Milhouse, Skinner, two
+   girls with food, two dogs) walking in to the reunion, by its step. */
+uint16_t stage_8_end_crowd(uint16_t member)
 {
 	uint16_t u = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	u = stage_8_end_crowd_actions_ADDRESS;
+	action = OBJECT(member)->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		u = stage_8_end_taker_done_table_ADDRESS;
-		action = OBJECT(object)->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			sub_0252FE(object);
-			return u;
-		case 2:
-			sub_02530D(object);
-			return u;
-		case 4:
-			break;
-		case -44:
-			stage_8_end_actor_rest();
-			return u;
-		case -42:
-			return stage_8_end_walker_2pj(object);
-		case -40:
-			return stage_8_end_maggie_taker_2pj(object);
-		case -38:
-			return stage_8_end_extra_2pj(object);
-		case -36:
-			return stage_8_end_slow_extra_2pj(object);
-		case -34:
-			continue;
-		case -32:
-		case -24:
-		case -16:
-			stage_8_end_actor_start(object);
-			return u;
-		case -30:
-			stage_8_end_walker_go(object);
-			return u;
-		case -28:
-			stage_8_end_walker_arrive_2pj(object);
-			return u;
-		case -26:
-		case -18:
-		case -10:
-			stage_8_end_actor_done();
-			return u;
-		case -22:
-			stage_8_end_extra_go(object);
-			return u;
-		case -20:
-		case -12:
-			stage_8_end_extra_arrive(object);
-			return u;
-		case -14:
-			stage_8_end_slow_extra_go(object);
-			return u;
-		case -8:
-			stage_8_end_taker_wait(object);
-			return u;
-		case -6:
-			stage_8_end_take_maggie_2pj(object);
-			return u;
-		case -4:
-			stage_8_end_holding_maggie_2pj(object);
-			return u;
-		case -2:
-			stage_8_end_taker_done();
-			return u;
-		}
-		break;
+	case 0:
+		stage_8_end_crowd_go(member);
+		return u;
+	case 2:
+		stage_8_end_crowd_stop(member);
+		return u;
+	case 4:
+		stage_8_end_crowd_done();
+		return u;
 	}
-	sub_025322();
-	return u;
+	unreachable();
 }
 
-void sub_0252FE(uint16_t object)
+/* The scene after stage 8's last boss: a crowd member waits its record's number of frames, then walks in
+   at x speed 0140. */
+void stage_8_end_crowd_go(uint16_t member)
 {
-	uint8_t behaviour = 0, action = 0;
+	uint8_t actor_wait = 0, action = 0;
 
-	behaviour = (uint8_t)(OBJECT(object)->behaviour >> 8u);
-	OBJECT(object)->behaviour = (OBJECT(object)->behaviour & 0xFFu) | ((behaviour - 1u & 0xFFu) << 8u);
-	if (behaviour == 1u)
+	actor_wait = OBJECT(member)->stage_8_end_crowd.actor_wait;
+	OBJECT(member)->stage_8_end_crowd.actor_wait = actor_wait - 1u;
+	if (actor_wait == 1u)
 	{
-		OBJECT(object)->x_speed = 0x140;
-		action = OBJECT(object)->action;
-		OBJECT(object)->action = action + 1u;
+		OBJECT(member)->x_speed = 0x140;
+		action = OBJECT(member)->action;
+		OBJECT(member)->action = action + 1u;
 	}
 }
 
-void sub_02530D(uint16_t object)
+/* The scene after stage 8's last boss: a crowd member walks the record's number of frames, then stops
+   and takes its resting animation. */
+void stage_8_end_crowd_stop(uint16_t member)
 {
-	uint8_t t1 = 0, target_dx = 0, action = 0;
+	uint8_t t1 = 0, resting_animation = 0, action = 0;
 
-	t1 = (uint8_t)OBJECT(object)->behaviour;
-	OBJECT(object)->behaviour = (OBJECT(object)->behaviour & 0xFF00u) | (t1 - 1u & 0xFFu);
+	t1 = (uint8_t)OBJECT(member)->behaviour;
+	OBJECT(member)->behaviour = (OBJECT(member)->behaviour & 0xFF00u) | (t1 - 1u & 0xFFu);
 	if (t1 == 1u)
 	{
-		target_dx = (uint8_t)(OBJECT(object)->target_dx >> 8u);
-		OBJECT(object)->animation = target_dx | 0x80u;
-		OBJECT(object)->x_speed = 0;
-		action = OBJECT(object)->action;
-		OBJECT(object)->action = action + 1u;
+		resting_animation = OBJECT(member)->stage_8_end_crowd.resting_animation;
+		OBJECT(member)->animation = resting_animation | 0x80u;
+		OBJECT(member)->x_speed = 0;
+		action = OBJECT(member)->action;
+		OBJECT(member)->action = action + 1u;
 	}
 }
 
-void sub_025322(void)
+/* The scene after stage 8's last boss: a crowd member that has stopped and has nothing more to do. */
+void stage_8_end_crowd_done(void)
 {
 }

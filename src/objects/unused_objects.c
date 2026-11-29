@@ -278,7 +278,24 @@ void unused_obstacle_idle(void)
 {
 }
 
-uint16_t sub_02E1BD(uint16_t object)
+/* Unused: runs the food spawner by its state. */
+uint16_t unused_food_spawner_run(uint16_t object, uint8_t state)
+{
+	uint16_t object_2 = 0;
+
+	object_2 = unused_food_spawner_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	{
+	case 0:
+		return unused_food_spawner_start(object);
+	case 2:
+		return unused_food_spawner_drop(object, object_2);
+	}
+	unreachable();
+}
+
+/* Unused: sets the spawner up from setup 02F9FE (kind 05 animation 06), shown and not hittable. */
+uint16_t unused_food_spawner_start(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t state = 0;
@@ -291,14 +308,15 @@ uint16_t sub_02E1BD(uint16_t object)
 	return u;
 }
 
-uint16_t sub_02E1CC(uint16_t object, uint16_t object_2)
+/* Unused: every 16 frames lets out a type DC food (state 0 or 1 by a random bit) with sound 1C00. */
+uint16_t unused_food_spawner_drop(uint16_t object, uint16_t object_2)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, slot_found = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
 
 	if ((frame_count & 0xFu) != 0u)
 		return object_2;
-	leftover_y = unused_kind_b7_speed_up_child_object_ADDRESS;
+	leftover_y = unused_food_spawner_child_object_ADDRESS;
 	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found);
 	if (slot_found)
 	{

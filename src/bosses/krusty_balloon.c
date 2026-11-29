@@ -367,7 +367,7 @@ void krusty_balloon_shot_2pj(uint16_t *p_object, uint16_t *p_state_handlers)
 		break;
 	case 38:
 	case 50:
-		object = sub_026E5B();
+		object = title_card_refill_health();
 		break;
 	case 40:
 		stage_2_title_show(&object, &state_handlers);

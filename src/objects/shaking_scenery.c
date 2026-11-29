@@ -631,7 +631,8 @@ void shaking_scenery_recover(uint16_t object)
 	}
 }
 
-void sub_02D51E(uint16_t object)
+/* Takes the animal away when its falling animation (after it dropped into a pit) ends. */
+void running_animal_fall_end(uint16_t object)
 {
 	uint8_t animation_flags = 0;
 

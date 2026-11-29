@@ -40,8 +40,49 @@ version's, the World version's in parentheses, from `build/versions/simpsons2p|s
   (5280 type 2A) from bank 1B to bank 14 (bank 1B's slot 036021 there, bank 14's 02807E here), the rabbit and the rising scenery from bank 16 to bank
   19, the woman in apron's device from bank 16 to bank 1B (a new type 26). The car whose doors let enemies out (type 12)
   keeps bank 1B's slot with its code rewritten.
-- **New objects**: in the slots the World version had spare and after the last of banks 14, 16, 17, 18, 19 and 1A (bank
-  1A's new slot 0 runs an object with 17 records of 4 bytes at 035F34). To be named.
+- **New objects** (list 1, 5280, types D5-DC; in the slots the World version had spare and after the last of banks 14,
+  16, 17, 18, 19 and 1A):
+  - **Hidden items** (D9 `hidden_item_update`, 034003): invisible hit boxes the stages' spawn lists put in every stage
+    (3 or 4 each), their spawn state the item's number. Hit, one lets out a **released item** (D8 `released_item_update`,
+    034000) that hops and turns, by its record in `released_item_records` (035F34, 17 of 4 bytes), into a food, the
+    broom, hammer or slingshot, a bouncing throwable or an obstacle.
+  - **A bomb** (DA `bomb_update`, 02C030; kind 05, animation 38) placed in stages 1, 3 and 4: picked up and thrown like
+    an obstacle, on landing it slides with a 32-frame fuse and blows up (screen shake, white flash, sound 4C00, a large
+    hit box). Seen in the stage 1 scenario: picked up at frame 2630, thrown at 2660, blown up at 2700.
+  - **A scenery dropper** (D5, 034021) in stages 2, 5 and 6 that drops foods (D6 `popped_food_update`, 034024) or an
+    obstacle when hit, and **a food rock** (D7 `food_rock_update`, 030054) in stage 5's gorge that raises the floor under
+    it, can be carried and thrown, and lets out a food when it breaks.
+  - **Food from the defeated stage 8 boss** (DC `stage_8_boss_food_update`, 02E075), and an unused one (DB, 02E078) that
+    would drop it every 16 frames.
+- **VITAL BONUS after stages 1 to 7**: a new story operation (03E7C8) makes the story actor at 5640 (`story_actor_run`,
+  03E18C on) draw a box spelling VITAL BONUS (tiles copied from 03F000) and turn each player's vitality left into
+  points, 2 of vitality a point every 4 frames (`story_add_to_score` 03E98B, sound 3B01), then erase the box.
+- **The score is shown x100**: `gauge_print_score` (04095C) prints the score word and two more zeros after it.
+- **Bosses give their own scores** (a World bug): there `stage_boss_award_score` (03C1D3 "LDA #$27,X; ORA #$81") and
+  `stage_boss_blink_out` overwrite the score step their callers load in A, so every boss gives the first one. The Japan
+  version keeps A (`PUSHS A` ... `PULLS A` in both blink outs, 03A1DE and 03C2B5; `ORA #$27,X`) and the callers give theirs:
+  the football player and the bear 7 (30, shown 3000), the stage 3 boss 5, the stage 8 boss 9, Mr. Burns' robot 10;
+  the wrestler 6, the stage 7 boss 8 and the Krusty balloon 6 (their `blink_out`'s ORA #$81 -> #$86/#$88/#$86).
+- **Bosses can be hurt while they wind up an attack** and no longer strike back at once after losing health: the World
+  version's wrestler, stage 7 boss, Krusty balloon, Mr. Burns' robot, football player and bear set the no-damage flag
+  (field 00 bit 2) at the start of an attack, and the first four attack at once when they lost 0C (0x14 for stage 7)
+  since their last decision; the Japan version has neither (stage 7's boss gets a random guard instead, 023119).
+- **The two players' team move hits only while it moves** (`player_team_move` 038292: the World version's hits every 16
+  frames even standing still); `player_reset_box` (039C16) puts the box's height and depth back (0x18), which the World
+  version set only once at the entry.
+- **Bonus rounds**: the first place no longer gets 20 of vitality (`bonus_reward_winners` 020A0F is a bare RTS); the
+  points counted on the results are added to the scores (`bonus_results_add_to_score` 0213BE); the timer (`bonus_draw_timer`)
+  and bonus 2's sign are drawn (the World version's routines return at once), and the winner's time left shows in the
+  results.
+- **Name entry**: the seven Maggies stop, jump with sound 4800, pose and walk on at each letter chosen
+  (`name_entry_maggie_run` 02223B). **The stage 8 ending** has seven more characters at the reunion (two girls with food,
+  Nelson, Milhouse, Skinner, two dogs: `stage_8_end_crowd` 0252F5). **The attract** has four demos (07E641), the fourth
+  of two players; the ending clears the credits and lives before the game over.
+- **A stage start refills the vitality** (`title_card_refill_health` 026E5B, to 0x28), and food heals up to 0x78 (the
+  World version's 0x28: `player_eat_food`), which the VITAL BONUS then pays.
+- **Stage 3's umbrella goon** falls fast (z speed down 0x60 a frame, there 0x10) and can be hit on the way down
+  (flags C8, there 88). **Enemies** hit in the air are told by field 31 bit 6 (the World version's test of a z speed not
+  0 took an enemy at the top of a jump for one on the floor), and a hit clears their z speed.
 
 ## Balance
 
@@ -65,6 +106,13 @@ version's, the World version's in parentheses, from `build/versions/simpsons2p|s
   `football_player_run` CMPA #$08 (there #$0C).
 - The bear (stage 5's boss): `bear_walk` CMPD #$8000 (there #$3000) and `bear_knocked_down` 11/0D/15 (there 0F/0C/14).
 
-Still to read: the other functions whose code changed (193 by name, `build/versions/work/step7/diff_2p_2pj.txt`), the
-data tables whose values changed (`balance.txt` there), and what each new object is. Some changed constants are object
-types renumbered by the new ones (the players' 0D -> 0F, 0B -> 0D, 0C -> 0E), not balance.
+- Mr. Burns' robot: turns at most 8/256 of a circle a frame in its first form (there it faces its aim at once), is
+  knocked back away from its target when hit, cannot walk up past 0x79 below the camera's top, and its bombs come every
+  1152 frames (there 640). The stage 8 boss throws as many bombs as there are players (there twice as many) and blows up
+  in explosions when beaten.
+- Weapons 6 and 7 hit for 0C (there 08). The Dreamland boss is knocked high every 4th hit in its first form (there 8th).
+
+Every function whose code changed was read (192, by name); some changed constants are object types renumbered by the
+new ones (the players' 0D -> 0F, 0B -> 0D, 0C -> 0E), not balance. What is not here was found to be code moved or
+reorganised with the same effect. Not played to check: the hidden items' and the scenery dropper's reactions (no
+scenario hits them), the unused DB object.

@@ -333,7 +333,7 @@ void attract_coin_title_2pj(uint16_t u, uint8_t d)
 			high_scores_draw_background();
 			return;
 		case -12:
-			high_scores_show_2pj(u, d);
+			high_scores_show_2p(u, d);
 			return;
 		case -10:
 			high_scores_close(u);
@@ -353,7 +353,7 @@ void attract_coin_title_2pj(uint16_t u, uint8_t d)
 		}
 		break;
 	}
-	coin_title_blink_2pj();
+	coin_title_blink_2p();
 }
 
 /* Queues the tile layers' clear for the title after a coin */
@@ -509,22 +509,6 @@ void coin_title_blink_2p(void)
 	print_game_text(text_number);
 }
 
-/* Makes INSERT COIN blink: printed or erased every 32 frames by frame_count */
-void coin_title_blink_2pj(void)
-{
-	uint8_t erase = 0;
-	uint16_t text_number = 0;
-
-	erase = 0u;
-	if ((frame_count & 0x20u) != 0u)
-		erase = 0x80u;
-	erase += 0x12u;
-	if (((uint8_t)(credits >> 8u) | (uint8_t)credits) != 0u)
-		erase++;
-	text_number = 0x8000u | erase;
-	vector_print_game_text(text_number);
-}
-
 /* Goes on into coin_title_start unless a layer clear is pending (layer_clear_pending, 485D), in which
    case it moves mode_phase (4802) on */
 void coin_title_try_start(void)
@@ -535,10 +519,4 @@ void coin_title_try_start(void)
 		return;
 	}
 	coin_title_start();
-}
-
-/* Jumps to print_game_text. */
-void vector_print_game_text(uint16_t text_number)
-{
-	print_game_text(text_number);
 }

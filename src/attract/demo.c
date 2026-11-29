@@ -215,7 +215,7 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 			high_scores_draw_background();
 			return;
 		case 8:
-			high_scores_show_2pj(u, d);
+			high_scores_show_2p(u, d);
 			return;
 		case 10:
 			high_scores_close(u);
@@ -287,7 +287,7 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 		}
 		break;
 	}
-	coin_title_blink_2pj();
+	coin_title_blink_2p();
 }
 
 /* Starts the attract's demo: clears the screen, the objects and the game's variables, then from the

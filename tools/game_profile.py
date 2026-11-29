@@ -74,7 +74,7 @@ MERGE_VERSIONS = ((rom.SET_NAME, "4p", ROOT / "build" / "versions" / rom.SET_NAM
                   ("simpsons2p", "2p", ROOT / "build" / "versions" / "simpsons2p" / "src"),
                   ("simpsons2pj", "2pj", ROOT / "build" / "versions" / "simpsons2pj" / "src"))
 MERGE_SELECTOR = "simpsons_version"
-MERGE_UNIONS = {"sound": ("channel",)}    # (the sound program's channel: a view for each effect)
+MERGE_UNIONS = {"sound": ("channel",), "game": ("object",)}    # (the sound program's channel: a view for each effect; the game's object: a view for each family)
 GAME = "The Simpsons (arcade, Konami 1991)"     # in the generated files' headers
 ROM_SET_TITLE = "The Simpsons (simpsons, 4 Players World, set 1)"
 CPU = "053248"                                  # Konami's 6809-derived CPU (MAME's konami_cpu_device)

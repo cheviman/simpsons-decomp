@@ -461,14 +461,14 @@ void burns_robot_run_2pj(uint16_t robot)
 	{
 		walk_direction = OBJECT(robot)->burns_robot.walk_direction;
 		OBJECT(robot)->burns_robot.walk_direction = 0x80u - walk_direction;
-		sub_03B39B(robot);
+		burns_robot_stop_walking(robot);
 		return;
 	}
 	vector_floor_ahead_y(robot, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell < 0)
 	{
-		sub_03B39B(robot);
+		burns_robot_stop_walking(robot);
 		walk_direction_2 = OBJECT(robot)->burns_robot.walk_direction;
 		OBJECT(robot)->burns_robot.walk_direction = 0u - walk_direction_2;
 		return;
@@ -483,7 +483,7 @@ void burns_robot_run_2pj(uint16_t robot)
 	{
 		walk_direction_3 = OBJECT(robot)->burns_robot.walk_direction;
 		OBJECT(robot)->burns_robot.walk_direction = walk_direction_3 - 0x80u;
-		sub_03B39B(robot);
+		burns_robot_stop_walking(robot);
 		return;
 	}
 	t1 = (((uint32_t)(OBJECT(robot)->y & 0xFFu) << 8u) | OBJECT(robot)->y_fraction);
@@ -5242,7 +5242,9 @@ void burns_robot_reset_timers(uint16_t robot)
 	OBJECT(robot)->burns_robot.part_frames = 0u;
 }
 
-void sub_03B39B(uint16_t self)
+/* Mr. Burns' robot: where its floor probes (and, in this version, the top limit) turn it back, jumps to
+   burns_robot_stop. */
+void burns_robot_stop_walking(uint16_t self)
 {
 	burns_robot_stop_2pj(self);
 }

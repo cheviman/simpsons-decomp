@@ -247,7 +247,7 @@ uint32_t step_stage_4_4p(uint16_t u)
 		return left_caller;
 	case 126:
 		left_caller = 0u;
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case -38:
 		left_caller = 0u;
@@ -555,7 +555,7 @@ uint32_t step_stage_4_2p(uint16_t u)
 		return left_caller;
 	case 126:
 		left_caller = 0u;
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case -98:
 		return step_stage_6_2p(u);
@@ -1123,7 +1123,7 @@ void step_stage_4_2pj(uint16_t u)
 		}
 		break;
 	}
-	name_entry_run();
+	sub_07B035();
 }
 
 /* Stage 4's setup: the gauges hidden, the screen and the scene's variables cleared, the sound stopped,

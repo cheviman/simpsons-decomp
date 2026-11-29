@@ -30,7 +30,7 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 		name_entry_start_4p(u);
 		return left_caller;
 	case 8:
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case 10:
 		name_entry_end_4p();
@@ -222,7 +222,7 @@ void game_over_phase_2pj(uint16_t u)
 		name_entry_start_2pj(u);
 		return;
 	case 8:
-		name_entry_run();
+		sub_07B035();
 		return;
 	case 10:
 		name_entry_end_2pj();

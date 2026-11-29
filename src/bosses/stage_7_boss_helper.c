@@ -227,3 +227,54 @@ void stage_7_boss_helper_throw_end(uint16_t object)
 		OBJECT(object)->action = 0u;
 	}
 }
+
+/* A frame of the name entry, run by bank 11 until it is done */
+void name_entry_run_4p(void)
+{
+	uint32_t done = 0;
+
+	window_bank = 0x11u;
+	set_lines(window_bank);
+	done = name_entry_4p();
+	if (done)
+		game_step++;
+}
+
+/* The name entry's entry point: turns the sprite and palette RAM views off, then runs the state in 3840
+   (set up, type the initials, linger). */
+uint32_t name_entry_run_2pj(void)
+{
+	uint32_t carry = 0;
+	uint8_t a = 0, control = 0;
+	uint16_t ignored16 = 0, object = 0;
+	uint8_t entry_phase = 0;
+
+	control = board_control & ~3u;
+	board_control = control;
+	io_write8(board_control_register, control);
+	object = name_entry_run_table_ADDRESS;
+	entry_phase = io_read8(name_entry_state);
+	a = entry_phase;
+	carry = (int8_t)a < 0;
+	switch ((int8_t)(uint8_t)((uint32_t)a << 1))
+	{
+	case 0:
+		name_entry_set_up_2pj(&ignored16, &carry);
+		return carry;
+	case 2:
+		sub_022199(&ignored16, &carry);
+		return carry;
+	case 4:
+		sub_0222A5(&ignored16, &carry);
+		return carry;
+	case 6:
+		return name_entry_maggie_wait_letter(object, carry);
+	case 8:
+		return name_entry_maggie_jump(object, carry);
+	case 10:
+		return name_entry_maggie_pose(object, carry);
+	case 12:
+		return name_entry_maggie_walk_on(object, carry);
+	}
+	unreachable();
+}

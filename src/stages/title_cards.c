@@ -333,7 +333,7 @@ void stage_title_card_2pj(uint16_t u)
 		return;
 	case 30:
 	case 42:
-		sub_026E5B();
+		title_card_refill_health();
 		return;
 	case 32:
 		stage_2_title_show(&ignored16, &u);
@@ -753,7 +753,7 @@ void stage_1_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 			break;
 		case 6:
 		case 18:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case 8:
 			stage_2_title_show(&x, &u);
@@ -872,7 +872,7 @@ uint16_t stage_1_title_sound_2pj(void)
 
 	command = 0x5400u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	return sub_026E5B();
+	return title_card_refill_health();
 }
 
 /* Stage 8's card, step 0: queues sound 5800 and readies the screen. */
@@ -893,7 +893,7 @@ uint16_t stage_8_title_sound_2pj(void)
 
 	command = 0x5800u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	return sub_026E5B();
+	return title_card_refill_health();
 }
 
 /* Stage 7's card, step 0: queues sound 5700 and readies the screen. */
@@ -914,7 +914,7 @@ uint16_t stage_7_title_sound_2pj(void)
 
 	command = 0x5700u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	return sub_026E5B();
+	return title_card_refill_health();
 }
 
 /* Queues sound 5600 (stage 5's card) and readies the screen. */
@@ -935,7 +935,7 @@ uint16_t stage_5_title_sound_2pj(void)
 
 	command = 0x5600u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	return sub_026E5B();
+	return title_card_refill_health();
 }
 
 /* Stage 6's card, step 0: queues sound 3003 and readies the screen. */
@@ -956,7 +956,7 @@ uint16_t stage_6_title_sound_2pj(void)
 
 	command = 0x3003u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	return sub_026E5B();
+	return title_card_refill_health();
 }
 
 /* Puts the layers and the camera at x FFF0, y 0, queues job 1 (counted in direct page 5D, which the next
@@ -1465,7 +1465,7 @@ void stage_2_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 		{
 		case 0:
 		case 12:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case 2:
 			stage_2_title_show(&x, &u);
@@ -1926,7 +1926,7 @@ void stage_3_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 			break;
 		case -6:
 		case 6:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case 8:
 			stage_4_title_show(&x, &u);
@@ -2043,7 +2043,7 @@ uint16_t stage_3_title_ready_screen_2pj(void)
 {
 	uint16_t x = 0;
 
-	x = sub_026E5B();
+	x = title_card_refill_health();
 	layer_a_scroll_y = 0x20u;
 	return x;
 }
@@ -2391,7 +2391,7 @@ void stage_4_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 		{
 		case -12:
 		case 0:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case 2:
 			stage_4_title_show(&x, &u);
@@ -2927,7 +2927,7 @@ void stage_5_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 			break;
 		case -18:
 		case -6:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case -16:
 			stage_2_title_show(&x, &u);
@@ -3396,7 +3396,7 @@ void stage_6_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 			break;
 		case -24:
 		case -12:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case -22:
 			stage_2_title_show(&x, &u);
@@ -3842,7 +3842,7 @@ void stage_7_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 			break;
 		case -30:
 		case -18:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case -28:
 			stage_2_title_show(&x, &u);
@@ -4383,7 +4383,7 @@ void stage_8_title_card_2pj(uint16_t *p_x, uint16_t *p_u)
 			break;
 		case -38:
 		case -26:
-			x = sub_026E5B();
+			x = title_card_refill_health();
 			break;
 		case -36:
 			stage_2_title_show(&x, &u);
@@ -4623,7 +4623,9 @@ uint16_t start_player_colour_cycles(uint16_t palette_job)
 	return palette_job;
 }
 
-uint16_t sub_026E5B(void)
+/* The stage title cards: gives each player in the game full health (28) for the stage, then goes on to
+   the ready screen. */
+uint16_t title_card_refill_health(void)
 {
 	uint16_t x = 0;
 	uint8_t t1 = 0;

@@ -1312,27 +1312,29 @@ void chain_link_offset(uint16_t direction_and_distance)
 		chain_link_dx = 0u - chain_link_dx;
 }
 
-uint16_t sub_0354BD(uint16_t object)
+/* Sets the item up from its record (kind, animation, the type it will turn into), sends it up and keeps
+   its floor height. */
+uint16_t released_item_start(uint16_t object)
 {
 	uint32_t negative = 0;
 	uint8_t a = 0;
-	uint16_t d = 0, setup = 0, u = 0;
-	uint8_t parameter = 0, t2 = 0, attributes = 0, t3 = 0, parameter_2 = 0, parameter_3 = 0, state = 0;
-	uint16_t t1 = 0;
+	uint16_t d = 0, released_item_record = 0, setup = 0, u = 0;
+	uint8_t parameter = 0, landed_type = 0, attributes = 0, attributes_2 = 0, parameter_2 = 0, parameter_3 = 0, state = 0;
+	uint16_t kind_and_animation = 0;
 
-	setup = chain_link_offset_object_setup_ADDRESS;
+	setup = scenery_item_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	OBJECT(object)->flags = 0x88u;
 	parameter = OBJECT(object)->parameter;
-	u = object_1a_slot_0_records_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
-	t1 = DATA16(u);
-	OBJECT(object)->kind = (uint8_t)(t1 >> 8u);
-	OBJECT(object)->animation = (uint8_t)t1;
-	t2 = mem_read8(u + 2u);
-	OBJECT(object)->per_kind_3E = t2;
+	released_item_record = released_item_records_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
+	kind_and_animation = RELEASED_ITEM_RECORD(released_item_record)->kind_and_animation;
+	OBJECT(object)->kind = (uint8_t)(kind_and_animation >> 8u);
+	OBJECT(object)->animation = (uint8_t)kind_and_animation;
+	landed_type = RELEASED_ITEM_RECORD(released_item_record)->landed_type;
+	OBJECT(object)->per_kind_3E = landed_type;
 	attributes = OBJECT(object)->attributes;
-	t3 = mem_read8(u + 3u);
-	OBJECT(object)->attributes = (attributes & 0x30u) | t3;
+	attributes_2 = RELEASED_ITEM_RECORD(released_item_record)->attributes;
+	OBJECT(object)->attributes = (attributes & 0x30u) | attributes_2;
 	OBJECT(object)->z_speed = 0x600;
 	parameter_2 = OBJECT(object)->parameter;
 	if (parameter_2 != 0xEu)
@@ -1348,15 +1350,17 @@ uint16_t sub_0354BD(uint16_t object)
 		OBJECT(object)->attributes = 0x10u;
 		OBJECT(object)->x_speed = 0x400;
 	}
-	u = chain_link_offset_table_ADDRESS;
+	u = released_item_pickup_parameters_ADDRESS;
 	parameter_3 = OBJECT(object)->parameter;
-	OBJECT(object)->parameter = chain_link_offset_table[(int8_t)parameter_3];
+	OBJECT(object)->parameter = released_item_pickup_parameters[(int8_t)parameter_3];
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	return u;
 }
 
-void sub_035520(uint16_t object)
+/* Falls until it lands, then plays a sound and turns into the pickup of the type its record gave,
+   starting that type's state 0. */
+void released_item_land(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -1375,61 +1379,65 @@ void sub_035520(uint16_t object)
 	OBJECT(object)->action_step = 0u;
 }
 
-uint16_t sub_035547(uint16_t object)
+/* Sets the hidden item up as an invisible hit box (flags 40), unless its item number is 0. */
+uint16_t hidden_item_start(uint16_t object)
 {
 	uint8_t carried = 0;
 	uint16_t setup = 0, u = 0;
 	uint8_t parameter = 0, state = 0;
 
-	setup = chain_link_offset_object_setup_ADDRESS;
+	setup = scenery_item_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	OBJECT(object)->attributes = 0x10u;
-	u = chain_link_offset_table_3_ADDRESS;
+	u = hidden_item_uses_sparks_ADDRESS;
 	parameter = OBJECT(object)->parameter;
-	carried = chain_link_offset_table_3[(int8_t)parameter];
+	carried = hidden_item_uses_sparks[(int8_t)parameter];
 	OBJECT(object)->carried = carried;
 	if (carried != 0u)
 		OBJECT(object)->flags = 0x40u;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
-	sub_035567(object);
+	hidden_item_wait(object);
 	return u;
 }
 
-void sub_035567(uint16_t object)
+/* Waits to be hit; an item number of 0 never reacts. */
+void hidden_item_wait(uint16_t object)
 {
 	uint8_t parameter = 0;
 
 	parameter = OBJECT(object)->parameter;
 }
 
-uint16_t sub_035572(uint16_t object)
+/* Runs the hit hidden item's substep. */
+uint16_t hidden_item_hit_steps(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t action_step = 0;
 
-	u = chain_link_offset_table_4_ADDRESS;
+	u = hidden_item_hit_step_handlers_ADDRESS;
 	action_step = OBJECT(object)->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
-		return sub_03557B(object);
+		return hidden_item_release(object);
 	case 2:
-		sub_0355AB(object);
+		hidden_item_vanish(object);
 		return u;
 	case 4:
 	case 6:
-		return sub_0355D5(object);
+		return scenery_dropper_hit(object);
 	case 8:
-		return sub_0355C1(object);
+		return scenery_dropper_start(object);
 	case 10:
-		sub_0355D4();
+		scenery_dropper_wait();
 		return u;
 	}
 	unreachable();
 }
 
-uint16_t sub_03557B(uint16_t object)
+/* Shows its hit sparks, sounds, and puts in a released item with its own item number. */
+uint16_t hidden_item_release(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, slot_found = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, object_2 = 0;
@@ -1449,7 +1457,7 @@ uint16_t sub_03557B(uint16_t object)
 	}
 	command = 0x1C00u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &slot_found);
-	leftover_y = chain_link_offset_child_object_ADDRESS;
+	leftover_y = hidden_item_released_child_ADDRESS;
 	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found);
 	if (slot_found)
 	{
@@ -1461,7 +1469,8 @@ uint16_t sub_03557B(uint16_t object)
 	return object_2;
 }
 
-void sub_0355AB(uint16_t object)
+/* Frees the hidden item once its sparks have run to their end. */
+void hidden_item_vanish(uint16_t object)
 {
 	uint8_t animation_flags = 0;
 
@@ -1470,68 +1479,72 @@ void sub_0355AB(uint16_t object)
 		OBJECT(object)->flags = 0u;
 }
 
-uint16_t sub_0355C1(uint16_t object)
+/* Sets the dropper up as an invisible hit box. */
+uint16_t scenery_dropper_start(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t state = 0;
 
-	u = chain_link_offset_object_setup_ADDRESS;
+	u = scenery_item_object_setup_ADDRESS;
 	vector_object_setup(object, u);
 	OBJECT(object)->flags = 0x40u;
 	OBJECT(object)->attributes = 0x10u;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
-	sub_0355D4();
+	scenery_dropper_wait();
 	return u;
 }
 
-void sub_0355D4(void)
+/* Does nothing until the dropper is hit. */
+void scenery_dropper_wait(void)
 {
 }
 
-uint16_t sub_0355D5(uint16_t object)
+/* Runs the hit dropper's reaction by its parameter. */
+uint16_t scenery_dropper_hit(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t parameter = 0;
 
-	u = chain_link_offset_table_6_ADDRESS;
+	u = scenery_dropper_hit_by_parameter_ADDRESS;
 	parameter = OBJECT(object)->parameter;
 	switch ((int8_t)(uint8_t)((uint32_t)parameter << 1))
 	{
 	case 0:
-		return sub_0355DE(object);
+		return scenery_dropper_drop_two_high_foods(object);
 	case 2:
-		return sub_0355EC(object);
+		return scenery_dropper_drop_two_foods(object);
 	case 4:
-		return sub_0355FA(object);
+		return scenery_dropper_drop_obstacle(object);
 	case 6:
 	case 8:
-		return sub_035616(object);
+		return popped_food_hit_steps(object);
 	case 10:
-		return sub_035629(object);
+		return popped_food_start(object);
 	case 12:
-		return sub_03563D(object, u);
+		return popped_food_appear(object, u);
 	case 14:
-		sub_035671();
+		popped_food_wait();
 		return u;
 	case 16:
-		sub_03561F(object);
+		popped_food_hit(object);
 		return u;
 	case 18:
-		sub_035520(object);
+		released_item_land(object);
 		return u;
 	}
 	unreachable();
 }
 
-uint16_t sub_0355DE(uint16_t object)
+/* Puts in two popped foods up in the air at its two sides, then breaks. */
+uint16_t scenery_dropper_drop_two_high_foods(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 
-	leftover_y = chain_link_offset_child_object_2_ADDRESS;
+	leftover_y = scenery_dropper_popped_foods_ADDRESS;
 	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &carry);
-	leftover_y = chain_link_offset_child_object_3_ADDRESS;
+	leftover_y = scenery_dropper_popped_foods_ADDRESS + 0x8u;
 	vector_spawn_child(object, &ignored16, &u, &ignored16_3, &carry);
 	command = 0x1C00u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
@@ -1539,14 +1552,15 @@ uint16_t sub_0355DE(uint16_t object)
 	return u;
 }
 
-uint16_t sub_0355EC(uint16_t object)
+/* Puts in two popped foods low at its left, then breaks. */
+uint16_t scenery_dropper_drop_two_foods(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 
-	leftover_y = chain_link_offset_child_object_4_ADDRESS;
+	leftover_y = scenery_dropper_popped_foods_ADDRESS + 0x10u;
 	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &carry);
-	leftover_y = chain_link_offset_child_object_5_ADDRESS;
+	leftover_y = scenery_dropper_popped_foods_ADDRESS + 0x18u;
 	vector_spawn_child(object, &ignored16, &u, &ignored16_3, &carry);
 	command = 0x1C00u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
@@ -1554,12 +1568,13 @@ uint16_t sub_0355EC(uint16_t object)
 	return u;
 }
 
-uint16_t sub_0355FA(uint16_t object)
+/* Puts in a released obstacle flung in from the left, then breaks. */
+uint16_t scenery_dropper_drop_obstacle(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, u = 0;
 
-	leftover_y = chain_link_offset_child_object_6_ADDRESS;
+	leftover_y = scenery_dropper_released_obstacle_ADDRESS;
 	vector_spawn_child(object, &ignored16, &u, &ignored16_2, &carry);
 	command = 0x1C00u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
@@ -1567,46 +1582,48 @@ uint16_t sub_0355FA(uint16_t object)
 	return u;
 }
 
-uint16_t sub_035616(uint16_t object)
+/* Runs the hit popped food's substep. */
+uint16_t popped_food_hit_steps(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t action_step = 0;
 
 	for (;;)
 	{
-		u = chain_link_offset_table_8_ADDRESS;
+		u = popped_food_hit_step_handlers_ADDRESS;
 		action_step = OBJECT(object)->action_step;
 		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 		{
 		case 0:
-			sub_03561F(object);
+			popped_food_hit(object);
 			return u;
 		case 2:
 			break;
 		case -16:
-			return sub_0355DE(object);
+			return scenery_dropper_drop_two_high_foods(object);
 		case -14:
-			return sub_0355EC(object);
+			return scenery_dropper_drop_two_foods(object);
 		case -12:
-			return sub_0355FA(object);
+			return scenery_dropper_drop_obstacle(object);
 		case -10:
 		case -8:
 			continue;
 		case -6:
-			return sub_035629(object);
+			return popped_food_start(object);
 		case -4:
-			return sub_03563D(object, u);
+			return popped_food_appear(object, u);
 		case -2:
-			sub_035671();
+			popped_food_wait();
 			return u;
 		}
 		break;
 	}
-	sub_035520(object);
+	released_item_land(object);
 	return u;
 }
 
-void sub_03561F(uint16_t object)
+/* Sounds and goes on to fall (released_item_land then turns it into a type 27 food). */
+void popped_food_hit(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0;
@@ -1618,12 +1635,13 @@ void sub_03561F(uint16_t object)
 	OBJECT(object)->action_step = action_step + 1u;
 }
 
-uint16_t sub_035629(uint16_t object)
+/* Sets the popped food up showing kind 11's animation 0D. */
+uint16_t popped_food_start(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t state = 0;
 
-	u = chain_link_offset_object_setup_2_ADDRESS;
+	u = popped_food_object_setup_ADDRESS;
 	vector_object_setup(object, u);
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->attributes = 0x10u;
@@ -1632,7 +1650,9 @@ uint16_t sub_035629(uint16_t object)
 	return u;
 }
 
-uint16_t sub_03563D(uint16_t object, uint16_t u)
+/* Once its first animation ends, becomes a food (kind 09, an animation by its parameter) that can be
+   hit, to be a food pickup later. */
+uint16_t popped_food_appear(uint16_t object, uint16_t u)
 {
 	uint32_t negative = 0;
 	uint8_t a = 0, animation = 0;
@@ -1642,14 +1662,14 @@ uint16_t sub_03563D(uint16_t object, uint16_t u)
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 	{
-		sub_035671();
+		popped_food_wait();
 		return u;
 	}
 	OBJECT(object)->flags = 0xC0u;
 	OBJECT(object)->kind = 9u;
-	u_2 = chain_link_offset_table_9_ADDRESS;
+	u_2 = popped_food_animations_ADDRESS;
 	parameter = OBJECT(object)->parameter;
-	animation = chain_link_offset_table_9[(int8_t)parameter];
+	animation = popped_food_animations[(int8_t)parameter];
 	OBJECT(object)->animation = animation;
 	OBJECT(object)->parameter = animation & 0x7Fu;
 	OBJECT(object)->per_kind_3E = 0x27u;
@@ -1659,11 +1679,12 @@ uint16_t sub_03563D(uint16_t object, uint16_t u)
 	OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((a & 0xFu) << 1) << 1) << 1 & 0xFFu);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
-	sub_035671();
+	popped_food_wait();
 	return u_2;
 }
 
-void sub_035671(void)
+/* Does nothing: the food waits to be hit. */
+void popped_food_wait(void)
 {
 }
 

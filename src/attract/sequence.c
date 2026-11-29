@@ -1232,7 +1232,7 @@ void attract_2pj(uint16_t u)
 		return;
 	case 42:
 		d = b;
-		high_scores_show_2pj(u, d);
+		high_scores_show_2p(u, d);
 		return;
 	case 44:
 		high_scores_close(u);
@@ -1256,7 +1256,7 @@ void attract_2pj(uint16_t u)
 		coin_title_draw_2pj();
 		return;
 	case 58:
-		coin_title_blink_2pj();
+		coin_title_blink_2p();
 		return;
 	}
 }
@@ -1492,7 +1492,7 @@ void attract_opening_scene_2pj(uint16_t u, uint8_t d)
 			high_scores_draw_background();
 			return;
 		case 24:
-			high_scores_show_2pj(u, d);
+			high_scores_show_2p(u, d);
 			return;
 		case 26:
 			high_scores_close(u);
@@ -1540,7 +1540,7 @@ void attract_opening_scene_2pj(uint16_t u, uint8_t d)
 		}
 		break;
 	}
-	coin_title_blink_2pj();
+	coin_title_blink_2p();
 }
 
 /* Queues the clearing of the three layers and scrolls both layers to FFF0. */
@@ -1990,7 +1990,7 @@ void attract_title_2pj(uint16_t u, uint8_t d)
 			high_scores_draw_background();
 			return;
 		case 16:
-			high_scores_show_2pj(u, d);
+			high_scores_show_2p(u, d);
 			return;
 		case 18:
 			high_scores_close(u);
@@ -2050,7 +2050,7 @@ void attract_title_2pj(uint16_t u, uint8_t d)
 		}
 		break;
 	}
-	coin_title_blink_2pj();
+	coin_title_blink_2p();
 }
 
 /* Silences the sound, clears the objects and queues the clearing of the layers. */

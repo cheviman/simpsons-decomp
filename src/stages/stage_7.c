@@ -129,7 +129,7 @@ uint32_t step_stage_7_4p(uint16_t u)
 		return left_caller;
 	case 62:
 		left_caller = 0u;
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case 64:
 		left_caller = 0u;
@@ -441,7 +441,7 @@ uint32_t step_stage_7_2p(uint16_t u)
 		return left_caller;
 	case 62:
 		left_caller = 0u;
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case 64:
 		left_caller = 0u;
@@ -779,7 +779,7 @@ void step_stage_7_2pj(uint16_t u)
 		name_entry_start_2pj(u);
 		return;
 	case 60:
-		name_entry_run();
+		sub_07B035();
 		return;
 	case 62:
 		name_entry_end_2pj();
@@ -1343,4 +1343,11 @@ void stage_7_end_phase_2pj(uint16_t u)
 		request = 0u;
 		palette_request_2pj(u, request);
 	}
+}
+
+/* Not code of its own: where an entry past the end of the palette effects' commands would lead, the
+   middle of stage 7's exit routine; the game never goes there. */
+void palette_effects_overrun(uint16_t x)
+{
+	stage_record_entry = x;
 }

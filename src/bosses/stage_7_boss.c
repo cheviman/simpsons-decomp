@@ -1628,7 +1628,7 @@ void stage_7_boss_walk_2pj(uint16_t object)
 	uint16_t animation_number = 0, heading = 0, u = 0;
 	uint8_t animation = 0, side_direction = 0;
 
-	sub_022DFA(object, &u, &action_started);
+	stage_7_boss_count_walk_time(object, &u, &action_started);
 	if (action_started)
 		return;
 	stage_7_boss_pick_target(object, u);
@@ -3568,17 +3568,15 @@ void sub_022CE9(uint16_t object)
 	}
 }
 
-void sub_022DFA(uint16_t object, uint16_t *p_u, uint32_t *p_action_started)
+/* Counts the boss's walking time (field 3D), then walks it on as stage_7_boss_approach. */
+void stage_7_boss_count_walk_time(uint16_t object, uint16_t *p_u, uint32_t *p_action_started)
 {
 	uint32_t action_started = *p_action_started;
 	uint16_t u = 0;
-	uint16_t carried = 0;
-	uint32_t carried_halfword = 0;
+	uint16_t walk_time = 0;
 
-	carried = (((uint32_t)OBJECT(object)->carried << 8u) | OBJECT(object)->per_kind_3E);
-	carried_halfword = carried + 1u;
-	OBJECT(object)->carried = (uint8_t)(carried_halfword >> 8u);
-	OBJECT(object)->per_kind_3E = (uint8_t)carried_halfword;
+	walk_time = OBJECT(object)->stage_7_boss.walk_time;
+	OBJECT(object)->stage_7_boss.walk_time = walk_time + 1u;
 	*p_u = u;
 	stage_7_boss_approach_2pj(object, p_u, &action_started);
 	*p_action_started = action_started;

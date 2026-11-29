@@ -116,41 +116,6 @@ uint16_t test_rom_check_start_2p(void)
 	return d;
 }
 
-/* Clears the check's variables and asks the sound CPU to sum its ROM */
-uint16_t test_rom_check_start_2pj(void)
-{
-	uint8_t answer_low = 0, no_sound_cpu = 0;
-	uint16_t clear_from = 0, clear_to = 0, count = 0, d = 0, sound_cpu_answer = 0, text_number = 0;
-
-	clear_from = rom_check_step_ADDRESS;
-	clear_to = rom_check_chip_ADDRESS;
-	rom_check_step = 0u;
-	count = 0xFu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
-	text_number = 0xCu;
-	sub_0780C0(text_number);
-	sound_cpu_answer = vector_ask_sound_cpu_check_2p();
-	no_sound_cpu = (uint8_t)(sound_cpu_answer >> 8);
-	answer_low = (uint8_t)sound_cpu_answer;
-	no_sound_cpu &= 0x80u;
-	rom_check_no_sound_cpu = no_sound_cpu;
-	if (no_sound_cpu == 0u)
-	{
-		sound_cpu_answer = start_sample_rom_check();
-		no_sound_cpu = (uint8_t)(sound_cpu_answer >> 8);
-		answer_low = (uint8_t)sound_cpu_answer;
-	}
-	rom_check_step++;
-	d = ((uint32_t)no_sound_cpu << 8) | answer_low;
-	return d;
-}
-
 /* Sums a quarter of the tile ROMs (both banks of the K052109) */
 uint16_t test_rom_check_sum_tiles(void)
 {

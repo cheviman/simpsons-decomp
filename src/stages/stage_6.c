@@ -186,7 +186,7 @@ uint32_t step_stage_6_4p(uint16_t u)
 		return left_caller;
 	case 92:
 		left_caller = 0u;
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case 94:
 		left_caller = 0u;
@@ -498,7 +498,7 @@ uint32_t step_stage_6_2p(uint16_t u)
 		return left_caller;
 	case 92:
 		left_caller = 0u;
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case 94:
 		left_caller = 0u;
@@ -879,7 +879,7 @@ void step_stage_6_2pj(uint16_t u)
 		name_entry_start_2pj(u);
 		return;
 	case 92:
-		name_entry_run();
+		sub_07B035();
 		return;
 	case 94:
 		name_entry_end_2pj();

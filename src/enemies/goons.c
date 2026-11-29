@@ -3521,7 +3521,7 @@ void cemetery_umbrella_goon_2pj(uint16_t object, uint8_t state)
 		cemetery_umbrella_goon_set_up_2pj(object);
 		break;
 	case 2:
-		sub_0295EC(object);
+		cemetery_umbrella_goon_float_down_step(object);
 		break;
 	case -88:
 	case -48:
@@ -11234,7 +11234,7 @@ void goon_from_below_step_2pj(uint16_t object)
 		cemetery_umbrella_goon_set_up_2pj(object);
 		return;
 	case 6:
-		sub_0295EC(object);
+		cemetery_umbrella_goon_float_down_step(object);
 		return;
 	case -84:
 	case -44:
@@ -11533,7 +11533,9 @@ uint16_t kid_in_sunglasses_run_2pj(uint16_t object, uint8_t state)
 	return u;
 }
 
-void sub_0295EC(uint16_t object)
+/* Its entrance (state 1): floats down by cemetery_umbrella_goon_fall and, once landed, can be hit (flags
+   C0), shows animation A2 and goes to choosing. */
+void cemetery_umbrella_goon_float_down_step(uint16_t object)
 {
 	uint32_t carry = 0;
 	uint8_t state = 0;

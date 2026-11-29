@@ -753,7 +753,7 @@ void attract_high_scores_2pj(uint16_t u, uint8_t d)
 			high_scores_draw_background();
 			return;
 		case 4:
-			high_scores_show_2pj(u, d);
+			high_scores_show_2p(u, d);
 			return;
 		case 6:
 			high_scores_close(u);
@@ -831,7 +831,7 @@ void attract_high_scores_2pj(uint16_t u, uint8_t d)
 		}
 		break;
 	}
-	coin_title_blink_2pj();
+	coin_title_blink_2p();
 }
 
 /* Starts the high score screen: queues the tile layers' clear, sets the background colour, the scroll
@@ -929,17 +929,17 @@ void high_scores_show_2p(uint16_t palette_job, uint8_t d)
 		high_scores_set_up();
 		return;
 	case 2:
-		high_scores_show_first_4p();
+		high_scores_show_first();
 		return;
 	case 4:
 	case 10:
-		high_scores_wave_out_4p();
+		high_scores_wave_out();
 		return;
 	case 6:
 		high_scores_clear_sprites();
 		return;
 	case 8:
-		high_scores_show_second_4p();
+		high_scores_show_second();
 		return;
 	case 12:
 		high_scores_fade_out(palette_job);
@@ -950,49 +950,6 @@ void high_scores_show_2p(uint16_t palette_job, uint8_t d)
 	case -2:
 		text_number = ((uint32_t)a << 8) | b;
 		vector_print_game_text(text_number);
-		return;
-	}
-}
-
-/* Runs bank 11's high score table for the frame */
-void high_scores_show_2pj(uint16_t palette_job, uint8_t d)
-{
-	uint8_t a = 0, b = 0;
-	uint16_t text_number = 0;
-	uint8_t stack = 0;
-
-	stack = d;
-	window_bank = 0x11u;
-	set_lines(window_bank);
-	b = stack;
-	a = (uint32_t)game_step << 1;
-	switch ((int8_t)a)
-	{
-	case 0:
-		high_scores_set_up();
-		return;
-	case 2:
-		high_scores_show_first_2pj();
-		return;
-	case 4:
-	case 10:
-		high_scores_wave_out_2pj();
-		return;
-	case 6:
-		high_scores_clear_sprites();
-		return;
-	case 8:
-		high_scores_show_second_2pj();
-		return;
-	case 12:
-		high_scores_fade_out(palette_job);
-		return;
-	case 14:
-		high_scores_end();
-		return;
-	case -2:
-		text_number = ((uint32_t)a << 8) | b;
-		sub_0780C0(text_number);
 		return;
 	}
 }

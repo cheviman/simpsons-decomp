@@ -2487,6 +2487,48 @@ uint32_t hat_goon_step_out_4p_2p(uint16_t object, uint8_t state)
 	}
 }
 
+void high_scores_show_first(void)
+{
+	switch (simpsons_version)
+	{
+	case 0:
+	case 1:
+		high_scores_show_first_4p();
+		return;
+	default:
+		high_scores_show_first_2pj();
+		return;
+	}
+}
+
+void high_scores_show_second(void)
+{
+	switch (simpsons_version)
+	{
+	case 0:
+	case 1:
+		high_scores_show_second_4p();
+		return;
+	default:
+		high_scores_show_second_2pj();
+		return;
+	}
+}
+
+void high_scores_wave_out(void)
+{
+	switch (simpsons_version)
+	{
+	case 0:
+	case 1:
+		high_scores_wave_out_4p();
+		return;
+	default:
+		high_scores_wave_out_2pj();
+		return;
+	}
+}
+
 uint16_t hurry_up_4p_2p(uint16_t object, uint16_t child_handlers)
 {
 	switch (simpsons_version)
@@ -2981,18 +3023,6 @@ uint16_t mr_burns_run_4p_2p(uint16_t burns, uint8_t state)
 	}
 }
 
-uint32_t name_entry(void)
-{
-	switch (simpsons_version)
-	{
-	case 0:
-	case 1:
-		return name_entry_4p();
-	default:
-		return name_entry_2pj();
-	}
-}
-
 uint32_t name_entry_save_4p_2p(void)
 {
 	switch (simpsons_version)
@@ -3114,6 +3144,34 @@ uint16_t one_eared_rabbit_start_4p_2p(uint16_t object)
 		return one_eared_rabbit_start_4p(object);
 	default:
 		return one_eared_rabbit_start_2p(object);
+	}
+}
+
+void palette_job_effect(uint16_t palette_job)
+{
+	switch (simpsons_version)
+	{
+	case 0:
+	case 1:
+		palette_job_effect_4p(palette_job);
+		return;
+	default:
+		palette_job_effect_2pj(palette_job);
+		return;
+	}
+}
+
+void palette_job_fade(uint16_t palette_job)
+{
+	switch (simpsons_version)
+	{
+	case 0:
+	case 1:
+		palette_job_fade_4p(palette_job);
+		return;
+	default:
+		palette_job_fade_2pj(palette_job);
+		return;
 	}
 }
 
@@ -5063,10 +5121,8 @@ uint16_t test_rom_check_start(void)
 	{
 	case 0:
 		return test_rom_check_start_4p();
-	case 1:
-		return test_rom_check_start_2p();
 	default:
-		return test_rom_check_start_2pj();
+		return test_rom_check_start_2p();
 	}
 }
 

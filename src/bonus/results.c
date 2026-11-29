@@ -641,7 +641,7 @@ void bonus_results_count_points_2pj(uint16_t *p_x, uint16_t *p_d, uint32_t *p_re
 	uint32_t results_done = *p_results_done;
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint8_t a = 0, b = 0, players_done = 0, points_shown = 0;
-	uint16_t box = 0, box_x = 0, command = 0, d_2 = 0, number = 0, object = 0, x_2 = 0, y = 0;
+	uint16_t box = 0, box_x = 0, command = 0, d_2 = 0, number = 0, object = 0, points = 0, x_2 = 0, y = 0;
 	uint8_t stack = 0, stack_2 = 0;
 	uint8_t results_frames_left = 0, points_shown_2 = 0, target_dy = 0, target_dy_2 = 0, look = 0, per_kind = 0, t1 = 0;
 	uint16_t t2 = 0;
@@ -692,8 +692,8 @@ void bonus_results_count_points_2pj(uint16_t *p_x, uint16_t *p_d, uint32_t *p_re
 				look = OBJECT(box)->bonus_results.look;
 				if (look == 3u)
 				{
-					d_2 = 1u;
-					x = sub_0213BE(x, box, d_2);
+					points = 1u;
+					x = bonus_results_add_to_score(x, box, points);
 				}
 			}
 			box += 0xC0u;
@@ -737,7 +737,7 @@ void bonus_results_count_points_2pj(uint16_t *p_x, uint16_t *p_d, uint32_t *p_re
 						b = (((bonus_frames >> 1) >> 1) >> 1) >> 1;
 						mem_write8(x, b);
 						d_2 = b | stack_2;
-						x = sub_0213BE(x, object, d_2);
+						x = bonus_results_add_to_score(x, object, d_2);
 						a = stack;
 					}
 				}
@@ -1976,19 +1976,20 @@ void unused_bonus_results_store_second(uint16_t y, uint16_t d)
 	mem_write8(y + 1u, d >> 8);
 }
 
-uint16_t sub_0213BE(uint16_t x, uint16_t object, uint16_t d)
+/* The bonuses' results: adds the BCD number in D to the score of the player whose box is being counted. */
+uint16_t bonus_results_add_to_score(uint16_t box_text, uint16_t object, uint16_t points)
 {
 	uint32_t carry = 0, half_carry = 0;
 	uint8_t a = 0, b = 0;
-	uint16_t x_2 = 0;
+	uint16_t x = 0;
 	uint8_t stack = 0, stack_2 = 0, stack_3 = 0, stack_4 = 0, stack_5 = 0, stack_6 = 0;
 	uint8_t t5 = 0, t6 = 0, t8 = 0;
 	uint16_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t7 = 0;
 
-	stack_2 = x >> 8;
-	stack = (uint8_t)x;
-	stack_3 = (uint8_t)d;
-	stack_4 = d >> 8;
+	stack_2 = box_text >> 8;
+	stack = (uint8_t)box_text;
+	stack_3 = (uint8_t)points;
+	stack_4 = points >> 8;
 	if (game_step != 3u)
 		a = OBJECT(object - 0x540u)->kind - 0xAu;
 	else
@@ -1996,11 +1997,11 @@ uint16_t sub_0213BE(uint16_t x, uint16_t object, uint16_t d)
 		stack_6 = object >> 8;
 		stack_5 = (uint8_t)object;
 		t1 = (((uint32_t)stack_6 << 8) | stack_5) - OBJECT_ADDRESS(14);
-		a = bonus_results_draw_box_table[(int8_t)((uint8_t)(t1 >> 6))];
+		a = bonus_results_add_to_score_table[(int8_t)((uint8_t)(t1 >> 6))];
 	}
 	t2 = mem_read8(character_seats_ADDRESS + (int8_t)a) * 8u;
-	x_2 = marge_score_ADDRESS + t2;
-	t3 = mem_read16(x_2);
+	x = marge_score_ADDRESS + t2;
+	t3 = mem_read16(x);
 	a = (uint8_t)(t3 >> 8);
 	t4 = ((uint32_t)a << 8) | (uint8_t)t3;
 	b = a;
@@ -2017,7 +2018,7 @@ uint16_t sub_0213BE(uint16_t x, uint16_t object, uint16_t d)
 	t8 = a + stack_4 + carry;
 	half_carry = ((a ^ stack_4 ^ t8) >> 4) & 1u;
 	carry = konami_carry_add8(a, stack_4, carry);
-	mem_write16(x_2, (konami_daa(t8, half_carry, carry) << 8) | (uint8_t)t7);
-	x_2 = ((uint32_t)stack_2 << 8) | stack;
-	return x_2;
+	mem_write16(x, (konami_daa(t8, half_carry, carry) << 8) | (uint8_t)t7);
+	box_text = ((uint32_t)stack_2 << 8) | stack;
+	return box_text;
 }

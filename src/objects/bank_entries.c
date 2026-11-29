@@ -3601,7 +3601,7 @@ uint16_t carried_obstacle_update_2pj(uint16_t object, uint8_t state)
 		carried_obstacle_slide(object);
 		break;
 	case 14:
-		states = sub_02C614(object);
+		states = tossed_obstacle_drop_and_open_steps(object);
 		break;
 	case -4:
 	case 16:
@@ -3828,16 +3828,16 @@ uint16_t obstacle_update_2pj(uint16_t object, uint16_t states, uint32_t carry)
 		obstacle_rebound_fall(object);
 		break;
 	case -12:
-		sub_02CB72(object);
+		bomb_fuse(object);
 		break;
 	case -10:
-		states = sub_02CB98(object, states);
+		states = bomb_explode(object, states);
 		break;
 	case -8:
-		sub_02CBD4(object);
+		bomb_blast_hurt(object);
 		break;
 	case -6:
-		sub_02CBE5(object);
+		bomb_blast_end(object);
 		break;
 	case -4:
 		states = obstacle_smashed_steps(object);
@@ -4269,7 +4269,7 @@ void heavy_obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_state
 			states = throwable_start(object);
 			break;
 		case 10:
-			timed_throwable_wait(object);
+			timed_throwable_wait_4p(object);
 			break;
 		case 12:
 			timed_throwable_idle();
@@ -4372,7 +4372,7 @@ uint16_t heavy_obstacle_update_2pj(uint16_t object, uint16_t list_1_handlers, ui
 		states = throwable_start(object);
 		break;
 	case 10:
-		sub_02C22F(object);
+		timed_throwable_wait_2pj(object);
 		break;
 	case 12:
 		timed_throwable_idle();
@@ -4399,7 +4399,7 @@ uint16_t heavy_obstacle_update_2pj(uint16_t object, uint16_t list_1_handlers, ui
 		obstacle_smash_2pj(object);
 		break;
 	case 28:
-		sub_02C212(object);
+		obstacle_smash_hit(object);
 		break;
 	case 30:
 		obstacle_smash_end(object);
@@ -4619,7 +4619,7 @@ void timed_throwable_update_4p(uint16_t object, uint8_t state, uint16_t *p_state
 		states = throwable_start(object);
 		break;
 	case 2:
-		timed_throwable_wait(object);
+		timed_throwable_wait_4p(object);
 		break;
 	case 4:
 		timed_throwable_idle();
@@ -4718,7 +4718,7 @@ uint16_t timed_throwable_update_2pj(uint16_t object, uint16_t list_1_handlers)
 		u = throwable_start(object);
 		break;
 	case 2:
-		sub_02C22F(object);
+		timed_throwable_wait_2pj(object);
 		break;
 	case 4:
 		timed_throwable_idle();
@@ -4745,7 +4745,7 @@ uint16_t timed_throwable_update_2pj(uint16_t object, uint16_t list_1_handlers)
 		obstacle_smash_2pj(object);
 		break;
 	case 20:
-		sub_02C212(object);
+		obstacle_smash_hit(object);
 		break;
 	case 22:
 		obstacle_smash_end(object);
@@ -4815,7 +4815,7 @@ void cemetery_obstacle_update_4p(uint16_t object, uint8_t state, uint16_t *p_sta
 		cemetery_obstacle_raise_floor_4p(object, &states, p_left_caller);
 		break;
 	case 4:
-		states = cemetery_obstacle_wait_boss(object, states);
+		states = cemetery_obstacle_wait_boss_4p(object, states);
 		break;
 	case 6:
 		cemetery_obstacle_idle();
@@ -4857,7 +4857,7 @@ uint16_t cemetery_obstacle_update_2pj(uint16_t object, uint8_t state)
 		states = cemetery_obstacle_raise_floor_2pj(object, states);
 		break;
 	case 4:
-		states = sub_02C143(object, states);
+		states = cemetery_obstacle_wait_boss_2pj(object, states);
 		break;
 	case 6:
 		cemetery_obstacle_idle();
@@ -5079,7 +5079,7 @@ uint16_t tossed_obstacle_update_2pj(uint16_t object, uint8_t state)
 		carried_obstacle_thrown(object);
 		break;
 	case -6:
-		states = sub_02C614(object);
+		states = tossed_obstacle_drop_and_open_steps(object);
 		break;
 	}
 	states = object_take_special_hit_2pj(object, states);
@@ -5163,7 +5163,7 @@ void moes_street_scenery_riser_update_4p(uint16_t object, uint8_t state, uint16_
 		states = throwable_start(object);
 		break;
 	case -20:
-		timed_throwable_wait(object);
+		timed_throwable_wait_4p(object);
 		break;
 	case -18:
 		timed_throwable_idle();
@@ -5238,7 +5238,7 @@ uint16_t moes_street_scenery_riser_update_2pj(uint16_t object, uint8_t state)
 	case -24:
 		return throwable_start(object);
 	case -22:
-		sub_02C22F(object);
+		timed_throwable_wait_2pj(object);
 		return states;
 	case -20:
 		timed_throwable_idle();
@@ -5264,7 +5264,7 @@ uint16_t moes_street_scenery_riser_update_2pj(uint16_t object, uint8_t state)
 		obstacle_smash_2pj(object);
 		return states;
 	case -4:
-		sub_02C212(object);
+		obstacle_smash_hit(object);
 		return states;
 	case -2:
 		obstacle_smash_end(object);
@@ -5363,7 +5363,7 @@ uint16_t running_animal_update_2pj(uint16_t object, uint8_t state)
 		running_animal_picked_up(object);
 		break;
 	case 8:
-		sub_02D6A6(object);
+		running_animal_thrown_2pj(object);
 		break;
 	case 10:
 		running_animal_hurt_enemies(object);
@@ -5387,7 +5387,7 @@ uint16_t running_animal_update_2pj(uint16_t object, uint8_t state)
 		running_animal_gone();
 		break;
 	case -6:
-		sub_02D51E(object);
+		running_animal_fall_end(object);
 		break;
 	case -4:
 	case -2:
@@ -5877,7 +5877,7 @@ uint16_t food_jump_out_update_2pj(uint16_t object, uint8_t state)
 	uint16_t u = 0;
 
 	state_2 = (uint8_t)state;
-	u = item_taken_table_ADDRESS;
+	u = food_jump_out_states_ADDRESS_2pj;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -5915,12 +5915,6 @@ uint16_t food_jump_out_update_2pj(uint16_t object, uint8_t state)
 	case -2:
 	case 14:
 		food_jump_out_vanish(object);
-		break;
-	case -16:
-		u = sub_02E255(object);
-		break;
-	case -14:
-		sub_02E2C6(object);
 		break;
 	}
 	remove_off_screen(object, carry);
@@ -11231,181 +11225,63 @@ void unused_show_debug_values_2pj(void)
 	unused_vector_print_hex_byte(place, value);
 }
 
-uint16_t sub_02C030(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
+/* Runs a bomb lying in the stage that a player can pick up and throw; it blows up where it lands after a
+   fuse (type DA). */
+uint16_t bomb_update(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
 {
-	uint8_t state = 0, state_2 = 0;
-
-	state = OBJECT(object)->state;
-	if ((int8_t)state < 0)
-	{
-		list_1_handlers = charging_scenery_charge_table_ADDRESS;
-		state_2 = OBJECT(object)->state;
-		switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-		{
-		case 0:
-			list_1_handlers = sub_02CB50(object);
-			break;
-		case 2:
-		case 4:
-			sub_02CBEF();
-			break;
-		case 6:
-			sub_02CBF0(object);
-			break;
-		case 8:
-			sub_02CBF9(object);
-			break;
-		case 10:
-			sub_02CC1F(object);
-			break;
-		case 12:
-			list_1_handlers = sub_02CC34(object);
-			break;
-		case -4:
-		case -2:
-			list_1_handlers = sub_02CB69(object);
-			break;
-		}
-		list_1_handlers = throwable_follow_floor_2pj(object, list_1_handlers);
-		return list_1_handlers;
-	}
-	carry = remove_off_screen(object, carry);
-	if (carry == 0u)
-		return list_1_handlers;
-	list_1_handlers = charging_scenery_charge_table_ADDRESS;
-	state_2 = OBJECT(object)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		list_1_handlers = sub_02CB50(object);
-		break;
-	case 2:
-	case 4:
-		sub_02CBEF();
-		break;
-	case 6:
-		sub_02CBF0(object);
-		break;
-	case 8:
-		sub_02CBF9(object);
-		break;
-	case 10:
-		sub_02CC1F(object);
-		break;
-	case 12:
-		list_1_handlers = sub_02CC34(object);
-		break;
-	case -4:
-	case -2:
-		list_1_handlers = sub_02CB69(object);
-		break;
-	}
-	list_1_handlers = throwable_follow_floor_2pj(object, list_1_handlers);
-	return list_1_handlers;
+	return bomb_run(object, list_1_handlers, carry);
 }
 
-uint16_t sub_02E075(uint16_t object, uint8_t state)
+/* Runs a piece of food that jumps out of the defeated stage 8 boss (type DC); not removed when it leaves
+   the screen. */
+uint16_t stage_8_boss_food_update(uint16_t object, uint8_t state)
 {
-	uint8_t b = 0;
-	uint16_t states = 0;
-
-	b = (uint8_t)state;
-	states = food_jump_out_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
-	{
-	case 0:
-		return sub_02E255(object);
-	case 2:
-		sub_02E2C6(object);
-		return states;
-	case 4:
-	case 20:
-	case 98:
-		food_eaten_2pj(object);
-		return states;
-	case 6:
-	case 22:
-	case 100:
-		food_eaten_shrink(object);
-		return states;
-	case 8:
-	case 24:
-	case 102:
-		food_eaten_vanish(object);
-		return states;
-	case 10:
-	case 26:
-		food_jump_out_expire_2p(object);
-		return states;
-	case 12:
-	case 28:
-		food_jump_out_start_vanish_2pj(object);
-		return states;
-	case 14:
-	case 30:
-		food_jump_out_vanish(object);
-		return states;
-	case 16:
-		return food_jump_out_start_2pj(object);
-	case 18:
-		food_jump_out_bounce_2pj(object);
-		return states;
-	}
-	unreachable();
+	return stage_8_boss_food_run(object, state);
 }
 
-uint16_t sub_02E078(uint16_t object, uint8_t state)
+/* Unused: runs a hidden obstacle-looking object that drops a piece of food every 16 frames. */
+uint16_t unused_food_spawner_update(uint16_t object, uint8_t state)
 {
-	uint8_t b = 0;
-	uint16_t object_2 = 0;
-
-	b = (uint8_t)state;
-	object_2 = unused_kind_b7_speed_up_table_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
-	{
-	case 0:
-		return sub_02E1BD(object);
-	case 2:
-		return sub_02E1CC(object, object_2);
-	}
-	unreachable();
+	return unused_food_spawner_run(object, state);
 }
 
-uint16_t sub_030054(uint16_t object, uint8_t state)
+/* Runs a rock of stage 5's gorge that raises the floor, can be picked up and thrown, and lets a food out
+   as it is thrown. */
+uint16_t food_rock_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t b = 0;
 	uint16_t u = 0;
 
 	b = (uint8_t)state;
-	u = woman_in_green_carrier_done_table_ADDRESS;
+	u = food_rock_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
 	{
 	case 0:
-		u = sub_031702(object, u);
+		u = food_rock_start(object, u);
 		break;
 	case 2:
 	case 20:
-		sub_031847();
+		food_rock_stand();
 		break;
 	case 4:
-		u = sub_031830(object);
+		u = food_rock_carried_steps(object);
 		break;
 	case 6:
-		u = sub_031812(object, u);
+		u = food_rock_pick_up(object, u);
 		break;
 	case 8:
-		u = sub_03185A(object);
+		u = food_rock_thrown(object);
 		break;
 	case 10:
-		sub_03187E(object);
+		food_rock_fly(object);
 		break;
 	case 12:
-		sub_031897(object);
+		food_rock_break_end(object);
 		break;
 	case -4:
 	case -2:
-		sub_0316FE(object);
+		food_rock_remove(object);
 		break;
 	}
 	remove_off_screen(object, carry);

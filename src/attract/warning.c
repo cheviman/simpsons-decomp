@@ -279,7 +279,7 @@ void attract_warning_2pj(uint16_t u, uint8_t d)
 			high_scores_draw_background();
 			return;
 		case -4:
-			high_scores_show_2pj(u, d);
+			high_scores_show_2p(u, d);
 			return;
 		case -2:
 			high_scores_close(u);
@@ -287,7 +287,7 @@ void attract_warning_2pj(uint16_t u, uint8_t d)
 		}
 		break;
 	}
-	coin_title_blink_2pj();
+	coin_title_blink_2p();
 }
 
 /* Skips the export warning: the step ends at once and the attract starts over */

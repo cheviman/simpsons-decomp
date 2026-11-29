@@ -892,6 +892,14 @@ extern const void *music_pcm_transpositions_data;
 #define fm_effect_38_slide_ADDRESS_2p 0x27D4u
 #define fm_effect_38_slide_ADDRESS_2pj 0x27D4u
 #define fm_effect_38_slide_ADDRESS VERSIONED(fm_effect_38_slide_ADDRESS_4p, fm_effect_38_slide_ADDRESS_2p, fm_effect_38_slide_ADDRESS_2pj)
+#define fm_effect_3a_ADDRESS 0x2823u
+#define fm_effect_3a_delay_ADDRESS 0x2835u
+#define fm_effect_39_ADDRESS 0x283Cu
+#define fm_effect_39_slide_ADDRESS 0x2863u
+#define fm_effect_3b_ADDRESS 0x28B2u
+#define fm_effect_3b_slide_ADDRESS 0x28D9u
+#define fm_effect_3c_ADDRESS 0x2924u
+#define fm_effect_3c_slide_ADDRESS 0x294Bu
 #define unused_effect_3c_slide_ADDRESS 0x27C0u
 #define unused_effect_3d_lower_noise_ADDRESS 0x2829u
 #define unused_effect_3e_end_ADDRESS 0x2873u
@@ -3530,6 +3538,9 @@ _Static_assert(sizeof(struct channel) == 0x50, "struct channel has the size of t
 #define fm_effect_38_patch_ADDRESS_2p 0x2794u
 #define fm_effect_38_patch_ADDRESS_2pj 0x2794u
 #define fm_effect_38_patch_ADDRESS VERSIONED(fm_effect_38_patch_ADDRESS_4p, fm_effect_38_patch_ADDRESS_2p, fm_effect_38_patch_ADDRESS_2pj)
+#define fm_effect_39_patch_ADDRESS 0x280Au
+#define fm_effect_3b_patch_ADDRESS 0x2899u
+#define fm_effect_3c_patch_ADDRESS 0x290Bu
 #define unused_effect_3c_patch_ADDRESS 0x2780u
 #define unused_effect_3d_patch_ADDRESS 0x27F5u
 #define unused_effect_3e_patch_ADDRESS 0x283Du
@@ -5516,19 +5527,6 @@ void unused_effect_3f_step(uint16_t channel);
 void unused_effect_3f_end(uint16_t channel);
 uint32_t unused_effect_3f_update(uint16_t channel);
 
-
-/* what the later versions add */
-#define fm_effect_3a_ADDRESS 0x2823u
-#define fm_effect_3a_delay_ADDRESS 0x2835u
-#define fm_effect_39_ADDRESS 0x283Cu
-#define fm_effect_39_slide_ADDRESS 0x2863u
-#define fm_effect_3b_ADDRESS 0x28B2u
-#define fm_effect_3b_slide_ADDRESS 0x28D9u
-#define fm_effect_3c_ADDRESS 0x2924u
-#define fm_effect_3c_slide_ADDRESS 0x294Bu
-#define fm_effect_39_patch_ADDRESS 0x280Au
-#define fm_effect_3b_patch_ADDRESS 0x2899u
-#define fm_effect_3c_patch_ADDRESS 0x290Bu
 
 /* what the later versions add */
 void fm_effect_3a(uint16_t channel);

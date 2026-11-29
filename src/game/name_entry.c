@@ -38,39 +38,7 @@ uint32_t name_entry_4p(void)
    a last wait, then the scores saved (carry when done). */
 uint32_t name_entry_2pj(void)
 {
-	uint32_t done = 0;
-	uint8_t a = 0, control = 0;
-	uint16_t ignored16 = 0, object = 0;
-	uint8_t entry_phase = 0;
-
-	control = board_control & ~3u;
-	board_control = control;
-	io_write8(board_control_register, control);
-	object = stage_7_boss_helper_update_table_ADDRESS;
-	entry_phase = io_read8(name_entry_state);
-	a = entry_phase;
-	done = (int8_t)a < 0;
-	switch ((int8_t)(uint8_t)((uint32_t)a << 1))
-	{
-	case 0:
-		name_entry_set_up_2pj(&ignored16, &done);
-		return done;
-	case 2:
-		sub_022199(&ignored16, &done);
-		return done;
-	case 4:
-		sub_0222A5(&ignored16, &done);
-		return done;
-	case 6:
-		return sub_022244(object, done);
-	case 8:
-		return sub_022258(object, done);
-	case 10:
-		return sub_022278(object, done);
-	case 12:
-		return sub_022291(object, done);
-	}
-	unreachable();
+	return name_entry_run_2pj();
 }
 
 /* The name entry: ranks the players by score, draws each one who made the table a column with its face,
@@ -1645,7 +1613,7 @@ uint32_t name_entry_phase_4p(uint16_t u, uint32_t left_caller)
 		name_entry_start_4p(u);
 		return left_caller;
 	case 2:
-		name_entry_run();
+		name_entry_run_4p();
 		return left_caller;
 	case 4:
 		name_entry_end_4p();
@@ -1829,7 +1797,7 @@ void name_entry_phase_2pj(uint16_t u)
 		name_entry_start_2pj(u);
 		return;
 	case 2:
-		name_entry_run();
+		sub_07B035();
 		return;
 	case 4:
 		name_entry_end_2pj();
@@ -2104,18 +2072,6 @@ void name_entry_start_2pj(uint16_t palette_job)
 	game_step++;
 }
 
-/* A frame of the name entry, run by bank 11 until it is done */
-void name_entry_run(void)
-{
-	uint32_t done = 0;
-
-	window_bank = 0x11u;
-	set_lines(window_bank);
-	done = name_entry();
-	if (done)
-		game_step++;
-}
-
 /* Ends the name entry: the sprites and the sound stopped, the game's end, and the attract set to show
    the high scores */
 void name_entry_end_4p(void)
@@ -2183,13 +2139,15 @@ void sub_022199(uint16_t *p_x, uint32_t *p_done)
 	uint32_t done = *p_done;
 	uint16_t x = 0;
 
-	sub_022216();
+	name_entry_run_maggies();
 	*p_x = x;
 	name_entry_type_initials_2pj(p_x, &done);
 	*p_done = done;
 }
 
-uint16_t sub_022216(void)
+/* The name entry: moves the seven Maggies along the bottom (wrapping at x 180 back to 30), runs each
+   one's state, then clears the "a letter was chosen" flag 386C. */
+uint16_t name_entry_run_maggies(void)
 {
 	uint16_t object = 0;
 	uint8_t t2 = 0, t3 = 0;
@@ -2202,7 +2160,7 @@ uint16_t sub_022216(void)
 		t1 = OBJECT(object)->x;
 		if ((int16_t)t1 >= 0x180)
 			OBJECT(object)->x = 0x30u;
-		object = sub_02223B(object);
+		object = name_entry_maggie_run(object);
 		object += 0x60u;
 		t2 = unk_48F0;
 		unk_48F0 = t2 - 1u;
@@ -2212,27 +2170,29 @@ uint16_t sub_022216(void)
 	return object;
 }
 
-uint16_t sub_02223B(uint16_t object)
+/* The name entry: runs a Maggie by its state: when a player confirms a letter all the Maggies stop, jump
+   with a sound (4800), pose for a while and walk on. */
+uint16_t name_entry_maggie_run(uint16_t maggie)
 {
 	uint32_t carry = 0;
 	uint16_t x = 0;
 	uint8_t type = 0;
 
-	type = OBJECT(object)->type;
+	type = OBJECT(maggie)->type;
 	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
 	case 0:
-		sub_022244(object, carry);
-		return object;
+		name_entry_maggie_wait_letter(maggie, carry);
+		return maggie;
 	case 2:
-		sub_022258(object, carry);
-		return object;
+		name_entry_maggie_jump(maggie, carry);
+		return maggie;
 	case 4:
-		sub_022278(object, carry);
-		return object;
+		name_entry_maggie_pose(maggie, carry);
+		return maggie;
 	case 6:
-		sub_022291(object, carry);
-		return object;
+		name_entry_maggie_walk_on(maggie, carry);
+		return maggie;
 	case -6:
 		name_entry_set_up_2pj(&x, &carry);
 		return x;
@@ -2246,7 +2206,9 @@ uint16_t sub_02223B(uint16_t object)
 	unreachable();
 }
 
-uint32_t sub_022244(uint16_t object, uint32_t carry)
+/* A Maggie of the name entry walking: when a letter has been chosen (386C) it stops and starts its jump
+   animation (kind 11, animation 88). */
+uint32_t name_entry_maggie_wait_letter(uint16_t object, uint32_t carry)
 {
 	uint8_t t1 = 0, type = 0;
 
@@ -2263,7 +2225,9 @@ uint32_t sub_022244(uint16_t object, uint32_t carry)
 	return carry;
 }
 
-uint32_t sub_022258(uint16_t object, uint32_t carry)
+/* A Maggie of the name entry: at the frame end plays sound 4800 (once for all of them, by 386D) and goes
+   on to its next animation (89). */
+uint32_t name_entry_maggie_jump(uint16_t object, uint32_t carry)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint16_t command = 0;
@@ -2286,7 +2250,9 @@ uint32_t sub_022258(uint16_t object, uint32_t carry)
 	return carry;
 }
 
-uint32_t sub_022278(uint16_t object, uint32_t carry)
+/* A Maggie of the name entry: at the frame end clears the sound flag and holds its pose (animation 87)
+   for 64 frames. */
+uint32_t name_entry_maggie_pose(uint16_t object, uint32_t carry)
 {
 	uint8_t animation_flags = 0, t1 = 0, type = 0;
 
@@ -2304,7 +2270,9 @@ uint32_t sub_022278(uint16_t object, uint32_t carry)
 	return carry;
 }
 
-uint32_t sub_022291(uint16_t object, uint32_t carry)
+/* A Maggie of the name entry: after the 64 frames goes back to walking right (animation 81, x speed
+   0100) and to its first state. */
+uint32_t name_entry_maggie_walk_on(uint16_t object, uint32_t carry)
 {
 	uint8_t action = 0;
 
@@ -2325,8 +2293,19 @@ void sub_0222A5(uint16_t *p_x, uint32_t *p_done)
 	uint32_t done = *p_done;
 	uint16_t x = 0;
 
-	x = sub_022216();
+	x = name_entry_run_maggies();
 	*p_x = x;
 	name_entry_linger_2pj(p_x, &done);
 	*p_done = done;
+}
+
+void sub_07B035(void)
+{
+	uint32_t done = 0;
+
+	window_bank = 0x11u;
+	set_lines(window_bank);
+	done = name_entry_2pj();
+	if (done)
+		game_step++;
 }

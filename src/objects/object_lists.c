@@ -1220,28 +1220,28 @@ uint16_t run_list_1_objects_2pj(uint16_t list_1_handlers)
 				list_1_handlers = krustyland_bear_update(object, state);
 				break;
 			case -86:
-				list_1_handlers = sub_034021(object, state);
+				list_1_handlers = scenery_dropper_update(object, state);
 				break;
 			case -84:
-				list_1_handlers = sub_034024(object, state);
+				list_1_handlers = popped_food_update(object, state);
 				break;
 			case -82:
-				list_1_handlers = sub_030054(object, state);
+				list_1_handlers = food_rock_update(object, state);
 				break;
 			case -80:
-				list_1_handlers = sub_034000(object, state);
+				list_1_handlers = released_item_update(object, state);
 				break;
 			case -78:
-				list_1_handlers = sub_034003(object, state);
+				list_1_handlers = hidden_item_update(object, state);
 				break;
 			case -76:
-				list_1_handlers = sub_02C030(object, list_1_handlers, carry);
+				list_1_handlers = bomb_update(object, list_1_handlers, carry);
 				break;
 			case -74:
-				list_1_handlers = sub_02E078(object, state);
+				list_1_handlers = unused_food_spawner_update(object, state);
 				break;
 			case -72:
-				list_1_handlers = sub_02E075(object, state);
+				list_1_handlers = stage_8_boss_food_update(object, state);
 				break;
 			case -70:
 				list_1_handlers = moe_spawner_update(object, state);

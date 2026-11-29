@@ -131,7 +131,6 @@ uint16_t food_jump_out_start_2pj(uint16_t object)
 	OBJECT(object)->food_jump_out.bounces_left = 3u;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
-	leftover_y = food_jump_out_start_table_ADDRESS;
 	return object_2;
 }
 
@@ -866,7 +865,53 @@ void food_jump_out_start_vanish_2pj(uint16_t object)
 	food_jump_out_vanish(object);
 }
 
-uint16_t sub_02E255(uint16_t object)
+/* Runs the stage 8 boss's food by its state. */
+uint16_t stage_8_boss_food_run(uint16_t object, uint8_t state)
+{
+	uint16_t states = 0;
+
+	states = stage_8_boss_food_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	{
+	case 0:
+		return stage_8_boss_food_start(object);
+	case 2:
+		stage_8_boss_food_bounce(object);
+		return states;
+	case 4:
+	case 20:
+	case 98:
+		food_eaten_2pj(object);
+		return states;
+	case 6:
+	case 22:
+	case 100:
+		food_eaten_shrink(object);
+		return states;
+	case 8:
+	case 24:
+	case 102:
+		food_eaten_vanish(object);
+		return states;
+	case 10:
+	case 26:
+		food_jump_out_expire_2p(object);
+		return states;
+	case 12:
+	case 28:
+		food_jump_out_start_vanish_2pj(object);
+		return states;
+	case 14:
+	case 30:
+		food_jump_out_vanish(object);
+		return states;
+	}
+	unreachable();
+}
+
+/* Sets the food up with one of two jump-out moves by its spawn state, facing a random way with a random
+   depth speed and 3 bounces to make. */
+uint16_t stage_8_boss_food_start(uint16_t object)
 {
 	uint8_t a = 0;
 	uint16_t food_move = 0, setup = 0;
@@ -883,7 +928,7 @@ uint16_t sub_02E255(uint16_t object)
 	OBJECT(object)->animation = (animation >> 8) | 0x80u;
 	OBJECT(object)->attack = animation;
 	gravity = FOOD_MOVE(food_move)->gravity;
-	OBJECT(object)->per_kind_3E = (uint8_t)(gravity >> 8u);
+	OBJECT(object)->stage_8_boss.steps = (uint8_t)(gravity >> 8u);
 	OBJECT(object)->per_kind_3F = (uint8_t)gravity;
 	x_speed = FOOD_MOVE(food_move)->x_speed;
 	OBJECT(object)->x_speed = x_speed;
@@ -904,41 +949,43 @@ uint16_t sub_02E255(uint16_t object)
 	}
 	t2 = food_jump_out_start_table[random_number & 7u];
 	OBJECT(object)->y_speed = t2;
-	OBJECT(object)->per_kind_3C = 3u;
+	OBJECT(object)->stage_8_boss.laugh_frames = 3u;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	leftover_y = food_jump_out_start_table_ADDRESS;
 	return food_move;
 }
 
-void sub_02E2C6(uint16_t object)
+/* Falls and bounces (lower each time, three in all), then lies for 128 frames; stops dead at a missing
+   floor instead of falling into it. */
+void stage_8_boss_food_bounce(uint16_t object)
 {
 	uint32_t negative = 0, landed = 0;
 	uint8_t a = 0;
 	uint16_t d = 0;
-	uint8_t per_kind_3C = 0, per_kind_3C_2 = 0, per_kind = 0;
-	uint16_t z_speed = 0, per_kind_3E = 0, t1 = 0;
+	uint8_t laugh_frames = 0, laugh_frames_2 = 0, per_kind = 0;
+	uint16_t z_speed = 0, t1 = 0, t2 = 0;
 
 	z_speed = OBJECT(object)->z_speed;
-	per_kind_3E = (((uint32_t)OBJECT(object)->per_kind_3E << 8u) | OBJECT(object)->per_kind_3F);
-	t1 = z_speed - per_kind_3E;
-	OBJECT(object)->z_speed = t1;
+	t1 = (((uint32_t)OBJECT(object)->stage_8_boss.steps << 8u) | OBJECT(object)->per_kind_3F);
+	t2 = z_speed - t1;
+	OBJECT(object)->z_speed = t2;
 	landed = vector_check_landing(object);
 	if (landed)
 	{
 		OBJECT(object)->flags = 0xC0u;
-		per_kind_3C = OBJECT(object)->per_kind_3C;
-		OBJECT(object)->per_kind_3C = per_kind_3C - 1u;
-		if (per_kind_3C == 1u)
+		laugh_frames = OBJECT(object)->stage_8_boss.laugh_frames;
+		OBJECT(object)->stage_8_boss.laugh_frames = laugh_frames - 1u;
+		if (laugh_frames == 1u)
 		{
 			OBJECT(object)->x_speed = 0;
 			OBJECT(object)->y_speed = 0;
-			OBJECT(object)->timer = 0x80u;
+			OBJECT(object)->stage_8_boss.marked_player = (OBJECT(object)->stage_8_boss.marked_player & 0xFF00u) | 0x80u;
 			OBJECT(object)->state = 5u;
 			return;
 		}
-		per_kind_3C_2 = OBJECT(object)->per_kind_3C;
-		OBJECT(object)->z_speed = (OBJECT(object)->z_speed & 0xFFu) | (((uint32_t)per_kind_3C_2 << 1 & 0xFFu) << 8u);
+		laugh_frames_2 = OBJECT(object)->stage_8_boss.laugh_frames;
+		OBJECT(object)->z_speed = (OBJECT(object)->z_speed & 0xFFu) | (((uint32_t)laugh_frames_2 << 1 & 0xFFu) << 8u);
 	}
 	per_kind = OBJECT(object)->per_kind_44;
 	if (per_kind == 0u)

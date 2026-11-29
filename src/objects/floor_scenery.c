@@ -1007,12 +1007,89 @@ void looping_scenery_leave(uint16_t object)
 		OBJECT(object)->flags = 0u;
 }
 
-uint16_t sub_02CB50(uint16_t object)
+/* Runs the bomb by its state, then keeps it on its floor (or its carrier's priority) and takes it away
+   if it leaves the stage; the exploding states are not removed off screen. */
+uint16_t bomb_run(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
+{
+	uint8_t state = 0, state_2 = 0;
+
+	state = OBJECT(object)->state;
+	if ((int8_t)state < 0)
+	{
+		list_1_handlers = bomb_states_ADDRESS;
+		state_2 = OBJECT(object)->state;
+		switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+		{
+		case 0:
+			list_1_handlers = bomb_start(object);
+			break;
+		case 2:
+		case 4:
+			bomb_lie();
+			break;
+		case 6:
+			bomb_pick_up(object);
+			break;
+		case 8:
+			bomb_throw(object);
+			break;
+		case 10:
+			bomb_fly(object);
+			break;
+		case 12:
+			list_1_handlers = bomb_rebound(object);
+			break;
+		case -4:
+		case -2:
+			list_1_handlers = bomb_fuse_steps(object);
+			break;
+		}
+		list_1_handlers = throwable_follow_floor_2pj(object, list_1_handlers);
+		return list_1_handlers;
+	}
+	carry = remove_off_screen(object, carry);
+	if (carry == 0u)
+		return list_1_handlers;
+	list_1_handlers = bomb_states_ADDRESS;
+	state_2 = OBJECT(object)->state;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		list_1_handlers = bomb_start(object);
+		break;
+	case 2:
+	case 4:
+		bomb_lie();
+		break;
+	case 6:
+		bomb_pick_up(object);
+		break;
+	case 8:
+		bomb_throw(object);
+		break;
+	case 10:
+		bomb_fly(object);
+		break;
+	case 12:
+		list_1_handlers = bomb_rebound(object);
+		break;
+	case -4:
+	case -2:
+		list_1_handlers = bomb_fuse_steps(object);
+		break;
+	}
+	list_1_handlers = throwable_follow_floor_2pj(object, list_1_handlers);
+	return list_1_handlers;
+}
+
+/* Sets the bomb up (kind 05 animation 38, its hit box and 32 frames of fuse in field 3B) and leaves it
+   lying. */
+uint16_t bomb_start(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t attributes = 0, state = 0;
 
-	u = charging_scenery_charge_object_setup_ADDRESS;
+	u = bomb_setup_ADDRESS;
 	vector_object_setup(object, u);
 	attributes = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = (attributes & 0x30u) | 0x87u;
@@ -1022,58 +1099,34 @@ uint16_t sub_02CB50(uint16_t object)
 	return u;
 }
 
-uint16_t sub_02CB69(uint16_t object)
+/* Runs the lit bomb by its substep: fuse, blast, hurting, end. */
+uint16_t bomb_fuse_steps(uint16_t object)
 {
 	uint16_t u = 0;
 	uint8_t action_step = 0;
 
-	u = charging_scenery_charge_table_2_ADDRESS;
+	u = bomb_fuse_step_handlers_ADDRESS;
 	action_step = OBJECT(object)->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
-		sub_02CB72(object);
+		bomb_fuse(object);
 		return u;
 	case 2:
-		return sub_02CB98(object, u);
+		return bomb_explode(object, u);
 	case 4:
-		sub_02CBD4(object);
+		bomb_blast_hurt(object);
 		return u;
 	case 6:
-		sub_02CBE5(object);
-		return u;
-	case 8:
-		return obstacle_smashed_steps(object);
-	case 10:
-		return obstacle_knocked_steps(object);
-	case 12:
-		return obstacle_start_2pj(object, u);
-	case 14:
-		return obstacle_settle_2pj(object, u);
-	case 16:
-		obstacle_lie();
-		return u;
-	case 18:
-		return obstacle_pick_up(object);
-	case 20:
-		obstacle_throw(object);
-		return u;
-	case 22:
-		obstacle_fly(object);
-		return u;
-	case 24:
-		return obstacle_rebound(object);
-	case 26:
-		obstacle_rebound_rise(object);
-		return u;
-	case 28:
-		obstacle_rebound_fall(object);
+		bomb_blast_end(object);
 		return u;
 	}
 	unreachable();
 }
 
-void sub_02CB72(uint16_t object)
+/* Burns the fuse (32 frames after landing) while the bomb slides, turning back at a wall; at 0 it stops
+   and explodes. */
+void bomb_fuse(uint16_t object)
 {
 	uint32_t negative = 0, carry = 0;
 	uint8_t a = 0;
@@ -1103,7 +1156,9 @@ void sub_02CB72(uint16_t object)
 	OBJECT(object)->action_step = action_step + 1u;
 }
 
-uint16_t sub_02CB98(uint16_t object, uint16_t palette_job)
+/* Explodes: the screen shakes, a white flash, sound 4C00, the blast animation (kind 9E animation 88)
+   with its first hit box and flags C0. */
+uint16_t bomb_explode(uint16_t object, uint16_t palette_job)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0, request = 0;
@@ -1120,7 +1175,7 @@ uint16_t sub_02CB98(uint16_t object, uint16_t palette_job)
 	OBJECT(object)->animation = 0x88u;
 	attributes = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = (attributes & 0x70u) | 0x83u;
-	leftover_y = charging_scenery_charge_box_ADDRESS;
+	leftover_y = bomb_explosion_box_ADDRESS;
 	vector_set_hit_box(object);
 	OBJECT(object)->flags = 0xC0u;
 	action_step = OBJECT(object)->action_step;
@@ -1128,20 +1183,22 @@ uint16_t sub_02CB98(uint16_t object, uint16_t palette_job)
 	return palette_job;
 }
 
-void sub_02CBD4(uint16_t object)
+/* Hits the enemies around with the blast's large hit box (02DA80), once, then goes to the end step. */
+void bomb_blast_hurt(uint16_t object)
 {
 	uint8_t action_step = 0;
 
-	leftover_y = charging_scenery_charge_box_2_ADDRESS;
+	leftover_y = bomb_blast_box_ADDRESS;
 	vector_set_hit_box(object);
 	OBJECT(object)->flags = 0x80u;
 	check_hits_with_enemies(object);
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
-	sub_02CBE5(object);
+	bomb_blast_end(object);
 }
 
-void sub_02CBE5(uint16_t object)
+/* Takes the bomb away when its blast animation ends. */
+void bomb_blast_end(uint16_t object)
 {
 	uint8_t animation_flags = 0;
 
@@ -1150,11 +1207,13 @@ void sub_02CBE5(uint16_t object)
 		OBJECT(object)->flags = 0u;
 }
 
-void sub_02CBEF(void)
+/* Does nothing while the bomb lies or is carried. */
+void bomb_lie(void)
 {
 }
 
-void sub_02CBF0(uint16_t object)
+/* Picked up: makes it not hittable and goes back to state 2, where it is carried. */
+void bomb_pick_up(uint16_t object)
 {
 	uint8_t state = 0;
 
@@ -1163,7 +1222,9 @@ void sub_02CBF0(uint16_t object)
 	OBJECT(object)->state = state - 1u;
 }
 
-void sub_02CBF9(uint16_t object)
+/* Thrown: against a wall as high as itself it blows up at once; otherwise flies on at half its speed
+   with animation B9. */
+void bomb_throw(uint16_t object)
 {
 	uint32_t negative = 0;
 	uint8_t a = 0;
@@ -1189,7 +1250,8 @@ void sub_02CBF9(uint16_t object)
 	OBJECT(object)->state = state + 1u;
 }
 
-void sub_02CC1F(uint16_t object)
+/* Flies (gravity); on landing plays sound 5200 and starts the fuse by going to state FE. */
+void bomb_fly(uint16_t object)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -1203,7 +1265,8 @@ void sub_02CC1F(uint16_t object)
 	OBJECT(object)->action = 0u;
 }
 
-uint16_t sub_02CC34(uint16_t object)
+/* Hit in flight: hops up and back away from its thrower at 0080 speed and flies on. */
+uint16_t bomb_rebound(uint16_t object)
 {
 	uint16_t object_2 = 0;
 	uint8_t attributes = 0, state = 0;

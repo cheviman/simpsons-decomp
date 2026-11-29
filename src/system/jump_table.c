@@ -226,6 +226,12 @@ void unused_vector_enemy_on_screen(void)
 	enemy_on_screen(0u);
 }
 
+/* Jumps to print_game_text. */
+void vector_print_game_text(uint16_t text_number)
+{
+	print_game_text(text_number);
+}
+
 /* Jumps to clear_list_1_objects. */
 void vector_clear_list_1_objects(void)
 {
@@ -1829,9 +1835,4 @@ uint32_t unused_vector_to_print_big_character_2pj(uint16_t x, uint16_t d)
 void print_big_text_vector(uint16_t u, uint16_t d)
 {
 	print_big_text_2p(u, d);
-}
-
-void sub_0780C0(uint16_t text_number)
-{
-	print_game_text(text_number);
 }

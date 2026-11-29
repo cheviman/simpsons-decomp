@@ -335,12 +335,12 @@ const void *gauge_colours_data;
 const void *portrait_seat_records_data;
 const void *portrait_cursor_x_data;
 const void *update_controls_table_data;
-const void *bonus_results_draw_box_table_data;
+const void *bonus_results_add_to_score_table_data;
 const void *food_jump_out_start_table_data;
 const void *food_move_choices_data;
-const void *chain_link_offset_table_data;
-const void *chain_link_offset_table_3_data;
-const void *chain_link_offset_table_9_data;
+const void *released_item_pickup_parameters_data;
+const void *hidden_item_uses_sparks_data;
+const void *popped_food_animations_data;
 const void *rom_03DDA5_data;
 const void *rom_03DF35_data;
 
@@ -938,7 +938,7 @@ const size_t game_table_count_2p = 290;
 
 const game_table game_tables_2pj[] =
 {
-	{ "bonus_results_draw_box_table", 0x0213D7u, &bonus_results_draw_box_table_data, 1 },
+	{ "bonus_results_add_to_score_table", 0x0213D7u, &bonus_results_add_to_score_table_data, 1 },
 	{ "bonus_intro_sounds", 0x021BC4u, &bonus_intro_sounds_data, 2 },
 	{ "bonus_1_player_records", 0x021BC8u, &bonus_1_player_records_data, 2 },
 	{ "bonus_placements", 0x021C00u, &bonus_placements_data, 2 },
@@ -1111,9 +1111,9 @@ const game_table game_tables_2pj[] =
 	{ "object_1a_path_starts", 0x035929u, &object_1a_path_starts_data, 4 },
 	{ "object_1a_path_times", 0x035935u, &object_1a_path_times_data, 1 },
 	{ "object_1a_sines", 0x035EE8u, &object_1a_sines_data, 1 },
-	{ "chain_link_offset_table", 0x035F78u, &chain_link_offset_table_data, 1 },
-	{ "chain_link_offset_table_3", 0x035F91u, &chain_link_offset_table_3_data, 1 },
-	{ "chain_link_offset_table_9", 0x035FFCu, &chain_link_offset_table_9_data, 1 },
+	{ "released_item_pickup_parameters", 0x035F78u, &released_item_pickup_parameters_data, 1 },
+	{ "hidden_item_uses_sparks", 0x035F91u, &hidden_item_uses_sparks_data, 1 },
+	{ "popped_food_animations", 0x035FFCu, &popped_food_animations_data, 1 },
 	{ "door_spawn_lists", 0x036436u, &door_spawn_lists_data, 2 },
 	{ "door_spawns", 0x03643Au, &door_spawns_data, 9 },
 	{ "channel_6_scenery_door_openings", 0x03646Au, &channel_6_scenery_door_openings_data, 4 },

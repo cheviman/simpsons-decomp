@@ -126,43 +126,47 @@ void rabbit_stand(void)
 {
 }
 
-uint16_t sub_034000(uint16_t object, uint8_t state)
+/* Runs an item that a hit container let out: it hops up, falls, and on landing turns into the pickup its
+   record says (a food, a broom, a hammer, a slingshot, an obstacle). */
+uint16_t released_item_update(uint16_t object, uint8_t state)
 {
 	uint8_t b = 0;
 	uint16_t u = 0;
 
 	b = (uint8_t)state;
-	u = 0x7F30u;
+	u = released_item_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
 	{
 	case 0:
-		return sub_0354BD(object);
+		return released_item_start(object);
 	case 2:
-		sub_035520(object);
+		released_item_land(object);
 		return u;
 	}
 	unreachable();
 }
 
-uint16_t sub_034003(uint16_t object, uint8_t state)
+/* Runs an invisible hit box in the scenery that, hit by a player, lets out the item its number says (a
+   food, a weapon or an obstacle). */
+uint16_t hidden_item_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t b = 0;
 	uint16_t u = 0;
 
 	b = (uint8_t)state;
-	u = chain_link_offset_table_2_ADDRESS;
+	u = hidden_item_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
 	{
 	case 0:
-		u = sub_035547(object);
+		u = hidden_item_start(object);
 		break;
 	case 2:
-		sub_035567(object);
+		hidden_item_wait(object);
 		break;
 	case -4:
 	case -2:
-		u = sub_035572(object);
+		u = hidden_item_hit_steps(object);
 		break;
 	}
 	u = object_take_special_hit_2pj(object, u);
@@ -170,31 +174,33 @@ uint16_t sub_034003(uint16_t object, uint8_t state)
 	return u;
 }
 
-uint16_t sub_034021(uint16_t object, uint8_t state)
+/* Runs an invisible hit box in the scenery that, hit by a player, drops what its parameter says: two
+   high foods, two low foods or an obstacle. */
+uint16_t scenery_dropper_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t b = 0;
 	uint16_t u = 0;
 
 	b = (uint8_t)state;
-	u = chain_link_offset_table_5_ADDRESS;
+	u = scenery_dropper_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
 	{
 	case 0:
-		u = sub_0355C1(object);
+		u = scenery_dropper_start(object);
 		break;
 	case 2:
-		sub_0355D4();
+		scenery_dropper_wait();
 		break;
 	case -8:
-		u = sub_03557B(object);
+		u = hidden_item_release(object);
 		break;
 	case -6:
-		sub_0355AB(object);
+		hidden_item_vanish(object);
 		break;
 	case -4:
 	case -2:
-		u = sub_0355D5(object);
+		u = scenery_dropper_hit(object);
 		break;
 	}
 	u = object_take_special_hit_2pj(object, u);
@@ -202,43 +208,45 @@ uint16_t sub_034021(uint16_t object, uint8_t state)
 	return u;
 }
 
-uint16_t sub_034024(uint16_t object, uint8_t state)
+/* Runs a food that pops out of a scenery dropper: it appears, waits to be hit, then falls and turns into
+   a food pickup. */
+uint16_t popped_food_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t b = 0;
 	uint16_t u = 0;
 
 	b = (uint8_t)state;
-	u = chain_link_offset_table_7_ADDRESS;
+	u = popped_food_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
 	{
 	case 0:
-		u = sub_035629(object);
+		u = popped_food_start(object);
 		break;
 	case 2:
-		u = sub_03563D(object, u);
+		u = popped_food_appear(object, u);
 		break;
 	case 4:
-		sub_035671();
+		popped_food_wait();
 		break;
 	case 6:
-		sub_03561F(object);
+		popped_food_hit(object);
 		break;
 	case 8:
-		sub_035520(object);
+		released_item_land(object);
 		break;
 	case -10:
-		u = sub_0355DE(object);
+		u = scenery_dropper_drop_two_high_foods(object);
 		break;
 	case -8:
-		u = sub_0355EC(object);
+		u = scenery_dropper_drop_two_foods(object);
 		break;
 	case -6:
-		u = sub_0355FA(object);
+		u = scenery_dropper_drop_obstacle(object);
 		break;
 	case -4:
 	case -2:
-		u = sub_035616(object);
+		u = popped_food_hit_steps(object);
 		break;
 	}
 	u = object_take_special_hit_2pj(object, u);
