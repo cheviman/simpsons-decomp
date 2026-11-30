@@ -3,7 +3,7 @@
  *    Description: GAME OVER and the high score check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The game over phase, by game_step, the gauges hidden */
-uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
+uint32_t game_over_phase_4p(uint16_t controls_port, uint32_t left_caller)
 {
 	gauges_shown = 0u;
 	switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
@@ -27,7 +27,7 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 		game_over_wait();
 		return left_caller;
 	case 6:
-		name_entry_start_4p(u);
+		name_entry_start_4p(controls_port);
 		return left_caller;
 	case 8:
 		name_entry_run_4p();
@@ -46,15 +46,15 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 	case -122:
 		return stage_3_cemetery_exit_4p(left_caller);
 	case -120:
-		return stage_3_cemetery_end_phase_4p_2p(u, left_caller);
+		return stage_3_cemetery_end_phase_4p_2p(controls_port, left_caller);
 	case -118:
 		stage_4_setup();
 		return left_caller;
 	case -116:
-		stage_4_title(u);
+		stage_4_title(controls_port);
 		return left_caller;
 	case -114:
-		return stage_4_begin_4p_2p(u, left_caller);
+		return stage_4_begin_4p_2p(controls_port, left_caller);
 	case -112:
 		stage_4_opening();
 		return left_caller;
@@ -71,10 +71,10 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 		stage_5_setup();
 		return left_caller;
 	case -100:
-		stage_5_title(u);
+		stage_5_title(controls_port);
 		return left_caller;
 	case -98:
-		return stage_5_begin_4p_2p(u, left_caller);
+		return stage_5_begin_4p_2p(controls_port, left_caller);
 	case -96:
 		stage_5_opening();
 		return left_caller;
@@ -86,19 +86,19 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 	case -90:
 		return stage_5_exit_4p_2p(left_caller);
 	case -88:
-		stage_5_closing_scene(u);
+		stage_5_closing_scene(controls_port);
 		return left_caller;
 	case -86:
-		stage_5_end_phase_4p(u);
+		stage_5_end_phase_4p(controls_port);
 		return left_caller;
 	case -84:
 		stage_6_setup();
 		return left_caller;
 	case -82:
-		stage_6_title(u);
+		stage_6_title(controls_port);
 		return left_caller;
 	case -80:
-		return stage_6_begin_4p_2p(u, left_caller);
+		return stage_6_begin_4p_2p(controls_port, left_caller);
 	case -78:
 		stage_6_opening();
 		return left_caller;
@@ -110,10 +110,10 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 	case -72:
 		return stage_6_exit_4p(left_caller);
 	case -70:
-		stage_6_closing_scene_4p_2p(u);
+		stage_6_closing_scene_4p_2p(controls_port);
 		return left_caller;
 	case -68:
-		stage_6_end_phase_4p(u);
+		stage_6_end_phase_4p(controls_port);
 		return left_caller;
 	case -66:
 		bonus_2_setup();
@@ -131,16 +131,16 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 		bonus_2_wait();
 		return left_caller;
 	case -56:
-		bonus_2_end_phase(u);
+		bonus_2_end_phase(controls_port);
 		return left_caller;
 	case -54:
 		stage_7_setup();
 		return left_caller;
 	case -52:
-		stage_7_title(u);
+		stage_7_title(controls_port);
 		return left_caller;
 	case -50:
-		return stage_7_begin_4p_2p(u, left_caller);
+		return stage_7_begin_4p_2p(controls_port, left_caller);
 	case -48:
 		stage_7_opening();
 		return left_caller;
@@ -152,20 +152,20 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 	case -42:
 		return stage_7_exit_4p(left_caller);
 	case -40:
-		return stage_7_closing_scene_4p_2p(u, left_caller);
+		return stage_7_closing_scene_4p_2p(controls_port, left_caller);
 	case -38:
-		return stage_7_end_phase_4p(u, left_caller);
+		return stage_7_end_phase_4p(controls_port, left_caller);
 	case -36:
 		stage_8_setup();
 		return left_caller;
 	case -34:
-		stage_8_title(u);
+		stage_8_title(controls_port);
 		return left_caller;
 	case -32:
-		stage_8_entrance(u);
+		stage_8_entrance(controls_port);
 		return left_caller;
 	case -30:
-		return stage_8_begin_4p_2p(u, left_caller);
+		return stage_8_begin_4p_2p(controls_port, left_caller);
 	case -28:
 		stage_8_opening();
 		return left_caller;
@@ -174,7 +174,7 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 	case -24:
 		return stage_8_first_part_exit_4p(left_caller);
 	case -22:
-		return stage_8_story_4p_2p(u, left_caller);
+		return stage_8_story_4p_2p(controls_port, left_caller);
 	case -20:
 		return stage_8_robot_entrance_4p_2p(left_caller);
 	case -18:
@@ -189,12 +189,12 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 	case -10:
 		return stage_8_objects_wait_4p(left_caller);
 	case -8:
-		return stage_8_end_phase_4p(u, left_caller);
+		return stage_8_end_phase_4p(controls_port, left_caller);
 	case -6:
 		ending_setup_4p();
 		return left_caller;
 	case -4:
-		ending_run_4p(u);
+		ending_run_4p(controls_port);
 		return left_caller;
 	case -2:
 		ending_end();
@@ -204,7 +204,7 @@ uint32_t game_over_phase_4p(uint16_t u, uint32_t left_caller)
 }
 
 /* The game over phase, by game_step, the gauges hidden */
-void game_over_phase_2pj(uint16_t u)
+void game_over_phase_2pj(uint16_t controls_port)
 {
 	gauges_shown = 0u;
 	switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
@@ -219,7 +219,7 @@ void game_over_phase_2pj(uint16_t u)
 		game_over_wait();
 		return;
 	case 6:
-		name_entry_start_2pj(u);
+		name_entry_start_2pj(controls_port);
 		return;
 	case 8:
 		sub_07B035();
@@ -240,16 +240,16 @@ void game_over_phase_2pj(uint16_t u)
 		stage_3_cemetery_exit_2pj();
 		return;
 	case -120:
-		stage_3_cemetery_end_phase_2pj(u);
+		stage_3_cemetery_end_phase_2pj(controls_port);
 		return;
 	case -118:
 		stage_4_setup_2p();
 		return;
 	case -116:
-		stage_4_title(u);
+		stage_4_title(controls_port);
 		return;
 	case -114:
-		stage_4_begin_2pj(u);
+		stage_4_begin_2pj(controls_port);
 		return;
 	case -112:
 		stage_4_opening();
@@ -270,10 +270,10 @@ void game_over_phase_2pj(uint16_t u)
 		stage_5_setup_2p();
 		return;
 	case -100:
-		stage_5_title(u);
+		stage_5_title(controls_port);
 		return;
 	case -98:
-		stage_5_begin_2pj(u);
+		stage_5_begin_2pj(controls_port);
 		return;
 	case -96:
 		stage_5_opening();
@@ -288,19 +288,19 @@ void game_over_phase_2pj(uint16_t u)
 		stage_5_exit_2pj();
 		return;
 	case -88:
-		stage_5_closing_scene_2p(u);
+		stage_5_closing_scene_2p(controls_port);
 		return;
 	case -86:
-		stage_5_end_phase_2pj(u);
+		stage_5_end_phase_2pj(controls_port);
 		return;
 	case -84:
 		stage_6_setup_2p();
 		return;
 	case -82:
-		stage_6_title(u);
+		stage_6_title(controls_port);
 		return;
 	case -80:
-		stage_6_begin_2pj(u);
+		stage_6_begin_2pj(controls_port);
 		return;
 	case -78:
 		stage_6_opening();
@@ -318,10 +318,10 @@ void game_over_phase_2pj(uint16_t u)
 		stage_6_closing_scene_2pj();
 		return;
 	case -68:
-		sub_07A998(u);
+		sub_07A998(controls_port);
 		return;
 	case -66:
-		stage_6_end_phase_2pj(u);
+		stage_6_end_phase_2pj(controls_port);
 		return;
 	case -64:
 		bonus_2_setup();
@@ -339,16 +339,16 @@ void game_over_phase_2pj(uint16_t u)
 		bonus_2_wait();
 		return;
 	case -54:
-		bonus_2_end_phase(u);
+		bonus_2_end_phase(controls_port);
 		return;
 	case -52:
 		stage_7_setup_2p();
 		return;
 	case -50:
-		stage_7_title(u);
+		stage_7_title(controls_port);
 		return;
 	case -48:
-		stage_7_begin_2pj(u);
+		stage_7_begin_2pj(controls_port);
 		return;
 	case -46:
 		stage_7_opening();
@@ -363,22 +363,22 @@ void game_over_phase_2pj(uint16_t u)
 		stage_7_exit_2pj();
 		return;
 	case -38:
-		stage_7_closing_scene_2pj(u);
+		stage_7_closing_scene_2pj(controls_port);
 		return;
 	case -36:
-		stage_7_end_phase_2pj(u);
+		stage_7_end_phase_2pj(controls_port);
 		return;
 	case -34:
 		stage_8_setup_2p();
 		return;
 	case -32:
-		stage_8_title(u);
+		stage_8_title(controls_port);
 		return;
 	case -30:
-		stage_8_entrance(u);
+		stage_8_entrance(controls_port);
 		return;
 	case -28:
-		stage_8_begin_2pj(u);
+		stage_8_begin_2pj(controls_port);
 		return;
 	case -26:
 		stage_8_opening_2p();
@@ -390,7 +390,7 @@ void game_over_phase_2pj(uint16_t u)
 		stage_8_first_part_exit_2pj();
 		return;
 	case -20:
-		stage_8_story_2pj(u);
+		stage_8_story_2pj(controls_port);
 		return;
 	case -18:
 		stage_8_robot_entrance_2pj();
@@ -411,13 +411,13 @@ void game_over_phase_2pj(uint16_t u)
 		stage_8_objects_wait_2pj();
 		return;
 	case -6:
-		stage_8_end_phase_2pj(u);
+		stage_8_end_phase_2pj(controls_port);
 		return;
 	case -4:
 		ending_setup_2pj();
 		return;
 	case -2:
-		ending_run_2pj(u);
+		ending_run_2pj(controls_port);
 		return;
 	}
 }
@@ -496,7 +496,7 @@ void game_finish(void)
 	finish_scores_left = 4u;
 	do
 	{
-		score = mem_read16(score_address);
+		score = WORD_VARIABLE(score_address)->value;
 		high_score_rank(&score, &in_high_scores);
 		if (in_high_scores)
 		{

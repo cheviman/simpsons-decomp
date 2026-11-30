@@ -3,7 +3,7 @@
  *    Description: the continue
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -33,7 +33,7 @@ void game_continue_phase_2p(void)
 
 /* By mode_phase: while the stages play, the check that someone still plays; in the continue phase, the
    continue screen */
-uint16_t game_phase_check_4p(uint16_t u)
+uint16_t game_phase_check_4p(uint16_t slot)
 {
 	uint16_t player = 0;
 
@@ -44,35 +44,35 @@ uint16_t game_phase_check_4p(uint16_t u)
 	case 6:
 	case 8:
 		game_phase_check_none();
-		return u;
+		return slot;
 	case 2:
 		check_players_out_4p();
-		return u;
+		return slot;
 	case 4:
-		return continue_screen_4p(u);
+		return continue_screen_4p(slot);
 	case -12:
-		player_out_4p(player, u);
-		return u;
+		player_out_4p(player, slot);
+		return slot;
 	case -10:
 	case -2:
-		player_join_4p(player, u);
-		return u;
+		player_join_4p(player, slot);
+		return slot;
 	case -8:
-		player_playing_4p(player, u);
-		return u;
+		player_playing_4p(player, slot);
+		return slot;
 	case -6:
-		player_continue_countdown_4p(player, u);
-		return u;
+		player_continue_countdown_4p(player, slot);
+		return slot;
 	case -4:
-		player_game_over_4p(player, u);
-		return u;
+		player_game_over_4p(player, slot);
+		return slot;
 	}
 	unreachable();
 }
 
 /* By mode_phase: while the stages play, the check that someone still plays; in the continue phase, the
    continue screen */
-uint16_t game_phase_check_2p(uint16_t u)
+uint16_t game_phase_check_2p(uint16_t slot)
 {
 	uint16_t player = 0;
 
@@ -83,33 +83,33 @@ uint16_t game_phase_check_2p(uint16_t u)
 	case 6:
 	case 8:
 		game_phase_check_none();
-		return u;
+		return slot;
 	case 2:
 		check_players_out_2p_2pj();
-		return u;
+		return slot;
 	case 4:
-		return continue_screen_2p_2pj(u);
+		return continue_screen_2p_2pj(slot);
 	case 10:
 		check_seat_choosing();
-		return u;
+		return slot;
 	case -14:
-		player_out_2p(player, u);
-		return u;
+		player_out_2p(player, slot);
+		return slot;
 	case -12:
 	case -2:
 		player_join_2p(player);
-		return u;
+		return slot;
 	case -10:
-		return seat_choose_character(player, u);
+		return seat_choose_character(player, slot);
 	case -8:
-		player_playing_2p(player, u);
-		return u;
+		player_playing_2p(player, slot);
+		return slot;
 	case -6:
-		player_continue_countdown_2p(player, u);
-		return u;
+		player_continue_countdown_2p(player, slot);
+		return slot;
 	case -4:
-		player_game_over_2p(player, u);
-		return u;
+		player_game_over_2p(player, slot);
+		return slot;
 	}
 	unreachable();
 }
@@ -233,7 +233,7 @@ uint16_t continue_screen_4p(uint16_t countdown_address)
 					PLAYER_COUNTERS(countdown_address)->seconds = 0u;
 					PLAYER_COUNTERS(countdown_address)->frames = 0u;
 					credit_given = PLAYER_4p(player)->credit_given;
-					mem_write8(credit_given, 0u);
+					BYTE_VARIABLE(credit_given)->value = 0u;
 					PLAYER_VALUES(player_vars)->state = 4u;
 					player_number = saved_player_number;
 				}
@@ -288,7 +288,7 @@ uint16_t continue_screen_4p(uint16_t countdown_address)
 				PLAYER_COUNTERS(countdown_address)->seconds = 0u;
 				PLAYER_COUNTERS(countdown_address)->frames = 0u;
 				credit_given = PLAYER_4p(player)->credit_given;
-				mem_write8(credit_given, 0u);
+				BYTE_VARIABLE(credit_given)->value = 0u;
 				PLAYER_VALUES(player_vars)->state = 4u;
 				player_number = saved_player_number;
 			}
@@ -390,7 +390,7 @@ uint16_t continue_screen_2p(uint16_t countdown_address)
 					PLAYER_COUNTERS(countdown_address)->seconds = 0u;
 					PLAYER_COUNTERS(countdown_address)->frames = 0u;
 					credit_given = PLAYER_2p(player)->credit_given;
-					mem_write8(credit_given, 0u);
+					BYTE_VARIABLE(credit_given)->value = 0u;
 					PLAYER_VALUES(player_vars)->state = 5u;
 					player_number = saved_player_number;
 				}
@@ -445,7 +445,7 @@ uint16_t continue_screen_2p(uint16_t countdown_address)
 				PLAYER_COUNTERS(countdown_address)->seconds = 0u;
 				PLAYER_COUNTERS(countdown_address)->frames = 0u;
 				credit_given = PLAYER_2p(player)->credit_given;
-				mem_write8(credit_given, 0u);
+				BYTE_VARIABLE(credit_given)->value = 0u;
 				PLAYER_VALUES(player_vars)->state = 5u;
 				player_number = saved_player_number;
 			}
@@ -547,7 +547,7 @@ uint16_t continue_screen_2pj(uint16_t countdown_address)
 					PLAYER_COUNTERS(countdown_address)->seconds = 0u;
 					PLAYER_COUNTERS(countdown_address)->frames = 0u;
 					credit_given = PLAYER_2pj(player)->credit_given;
-					mem_write8(credit_given, 0u);
+					BYTE_VARIABLE(credit_given)->value = 0u;
 					PLAYER_VALUES(player_vars)->state = 5u;
 					player_number = saved_player_number;
 				}
@@ -602,7 +602,7 @@ uint16_t continue_screen_2pj(uint16_t countdown_address)
 				PLAYER_COUNTERS(countdown_address)->seconds = 0u;
 				PLAYER_COUNTERS(countdown_address)->frames = 0u;
 				credit_given = PLAYER_2pj(player)->credit_given;
-				mem_write8(credit_given, 0u);
+				BYTE_VARIABLE(credit_given)->value = 0u;
 				PLAYER_VALUES(player_vars)->state = 5u;
 				player_number = saved_player_number;
 			}

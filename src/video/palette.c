@@ -3,7 +3,7 @@
  *    Description: the palette requests and the palette jobs that run them a frame at a time
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -441,7 +441,7 @@ void palette_job_effect_4p(uint16_t palette_job)
 {
 	uint32_t effect_ended = 0;
 	uint8_t a = 0, b = 0, step_mark = 0;
-	uint16_t d = 0, step = 0;
+	uint16_t step = 0, step_mark_2 = 0;
 	uint8_t kept_byte = 0;
 	uint8_t frames_waited_now = 0, effect_delay = 0, frames_waited_was = 0, address = 0, effect_direction = 0;
 	uint16_t effect_step = 0;
@@ -497,8 +497,8 @@ void palette_job_effect_4p(uint16_t palette_job)
 	}
 	else
 	{
-		d = ((uint32_t)step_mark << 8) | b;
-		palette_effect_command_4p(palette_job, d, &step, &effect_ended);
+		step_mark_2 = ((uint32_t)step_mark << 8) | b;
+		palette_effect_command_4p(palette_job, step_mark_2, &step, &effect_ended);
 		if (effect_ended == 0u)
 		{
 			leftover_y = palette_effect_directions_ADDRESS;
@@ -544,7 +544,7 @@ void palette_job_effect_2pj(uint16_t palette_job)
 {
 	uint32_t effect_ended = 0;
 	uint8_t a = 0, b = 0, step_mark = 0;
-	uint16_t d = 0, step = 0;
+	uint16_t step = 0, step_mark_2 = 0;
 	uint8_t kept_byte = 0;
 	uint8_t frames_waited_now = 0, effect_delay = 0, frames_waited_was = 0, address = 0, effect_direction = 0;
 	uint16_t effect_step = 0;
@@ -604,8 +604,8 @@ void palette_job_effect_2pj(uint16_t palette_job)
 	}
 	else
 	{
-		d = ((uint32_t)step_mark << 8) | b;
-		palette_effect_command_2pj(palette_job, d, &step, &effect_ended);
+		step_mark_2 = ((uint32_t)step_mark << 8) | b;
+		palette_effect_command_2pj(palette_job, step_mark_2, &step, &effect_ended);
 		if (effect_ended == 0u)
 		{
 			leftover_y = palette_effect_directions_ADDRESS_2pj;
@@ -722,15 +722,15 @@ void palette_effect_backward(uint16_t palette_job, uint16_t *p_step, uint32_t *p
 }
 
 /* Runs the command of an effect's step: stop, reverse or repeat */
-void palette_effect_command_4p(uint16_t palette_job, uint16_t d, uint16_t *p_x, uint32_t *p_effect_ended)
+void palette_effect_command_4p(uint16_t palette_job, uint16_t step_mark, uint16_t *p_step, uint32_t *p_effect_ended)
 {
-	uint16_t x = (uint16_t)*p_x;
+	uint16_t step = (uint16_t)*p_step;
 	uint32_t effect_ended = *p_effect_ended;
 	uint8_t command = 0;
 	uint16_t y = 0;
 
 	y = palette_effect_commands_ADDRESS;
-	command = (d >> 8) & 0x7Fu;
+	command = (step_mark >> 8) & 0x7Fu;
 	effect_ended = (int8_t)command < 0;
 	switch ((int8_t)(uint8_t)((uint32_t)command << 1))
 	{
@@ -740,11 +740,11 @@ void palette_effect_command_4p(uint16_t palette_job, uint16_t d, uint16_t *p_x, 
 		break;
 	case 2:
 		leftover_y = y;
-		palette_effect_reverse(palette_job, &x, &effect_ended);
+		palette_effect_reverse(palette_job, &step, &effect_ended);
 		break;
 	case 4:
 		leftover_y = y;
-		palette_effect_repeat(palette_job, &x, &effect_ended);
+		palette_effect_repeat(palette_job, &step, &effect_ended);
 		break;
 	case 6:
 		leftover_y = y;
@@ -755,26 +755,26 @@ void palette_effect_command_4p(uint16_t palette_job, uint16_t d, uint16_t *p_x, 
 		effect_ended = brighten_colour(palette_job);
 		break;
 	case -4:
-		x = palette_effect_forward(x, palette_job);
+		step = palette_effect_forward(step, palette_job);
 		break;
 	case -2:
-		palette_effect_backward(palette_job, &x, &effect_ended);
+		palette_effect_backward(palette_job, &step, &effect_ended);
 		break;
 	}
-	*p_x = x;
+	*p_step = step;
 	*p_effect_ended = effect_ended;
 }
 
 /* Runs the command of an effect's step: stop, reverse or repeat */
-void palette_effect_command_2pj(uint16_t palette_job, uint16_t d, uint16_t *p_x, uint32_t *p_effect_ended)
+void palette_effect_command_2pj(uint16_t palette_job, uint16_t step_mark, uint16_t *p_step, uint32_t *p_effect_ended)
 {
-	uint16_t x = (uint16_t)*p_x;
+	uint16_t step = (uint16_t)*p_step;
 	uint32_t effect_ended = *p_effect_ended;
 	uint8_t command = 0;
 	uint16_t y = 0;
 
 	y = palette_effect_commands_ADDRESS_2pj;
-	command = (d >> 8) & 0x7Fu;
+	command = (step_mark >> 8) & 0x7Fu;
 	effect_ended = (int8_t)command < 0;
 	switch ((int8_t)(uint8_t)((uint32_t)command << 1))
 	{
@@ -784,11 +784,11 @@ void palette_effect_command_2pj(uint16_t palette_job, uint16_t d, uint16_t *p_x,
 		break;
 	case 2:
 		leftover_y = y;
-		palette_effect_reverse(palette_job, &x, &effect_ended);
+		palette_effect_reverse(palette_job, &step, &effect_ended);
 		break;
 	case 4:
 		leftover_y = y;
-		palette_effect_repeat(palette_job, &x, &effect_ended);
+		palette_effect_repeat(palette_job, &step, &effect_ended);
 		break;
 	case 6:
 		leftover_y = y;
@@ -801,16 +801,16 @@ void palette_effect_command_2pj(uint16_t palette_job, uint16_t d, uint16_t *p_x,
 	case -78:
 	case -6:
 		leftover_y = y;
-		palette_effects_overrun(x);
+		palette_effects_overrun(step);
 		break;
 	case -4:
-		x = palette_effect_forward(x, palette_job);
+		step = palette_effect_forward(step, palette_job);
 		break;
 	case -2:
-		palette_effect_backward(palette_job, &x, &effect_ended);
+		palette_effect_backward(palette_job, &step, &effect_ended);
 		break;
 	}
-	*p_x = x;
+	*p_step = step;
 	*p_effect_ended = effect_ended;
 }
 
@@ -848,11 +848,11 @@ void palette_effect_repeat(uint16_t palette_job, uint16_t *p_step, uint32_t *p_e
 	uint8_t wanted_repeats = 0, repeats_done = 0, repeats_was = 0;
 	uint16_t repeat_target = 0;
 
-	wanted_repeats = mem_read8(step + 1u);
+	wanted_repeats = PALETTE_EFFECT_REPEAT_STEP(step)->repeats;
 	repeat_count = wanted_repeats;
 	if (repeat_count == 0xFFu)
 	{
-		repeat_target = mem_read16(step + 2u);
+		repeat_target = PALETTE_EFFECT_REPEAT_STEP(step)->target;
 		step = repeat_target + 4u;
 		PALETTE_JOB(palette_job)->effect.step = step;
 		effect_ended = 0u;
@@ -871,7 +871,7 @@ void palette_effect_repeat(uint16_t palette_job, uint16_t *p_step, uint32_t *p_e
 		{
 			repeats_was = PALETTE_JOB(palette_job)->effect.repeats;
 			PALETTE_JOB(palette_job)->effect.repeats = repeats_was + 1u;
-			repeat_target = mem_read16(step + 2u);
+			repeat_target = PALETTE_EFFECT_REPEAT_STEP(step)->target;
 			step = repeat_target + 4u;
 			PALETTE_JOB(palette_job)->effect.step = step;
 			effect_ended = 0u;

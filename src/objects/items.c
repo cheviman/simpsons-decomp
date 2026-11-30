@@ -3,7 +3,7 @@
  *    Description: the items and the food lying in the stages, and who brings them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -962,7 +962,7 @@ void stage_8_boss_food_bounce(uint16_t object)
 {
 	uint32_t negative = 0, landed = 0;
 	uint8_t a = 0;
-	uint16_t d = 0;
+	uint16_t cell = 0;
 	uint8_t laugh_frames = 0, laugh_frames_2 = 0, per_kind = 0;
 	uint16_t z_speed = 0, t1 = 0, t2 = 0;
 
@@ -990,8 +990,8 @@ void stage_8_boss_food_bounce(uint16_t object)
 	per_kind = OBJECT(object)->per_kind_44;
 	if (per_kind == 0u)
 		return;
-	vector_floor_ahead(object, &d, &negative);
-	a = (uint8_t)(d >> 8);
+	vector_floor_ahead(object, &cell, &negative);
+	a = (uint8_t)(cell >> 8);
 	if ((int8_t)a < 0)
 	{
 		OBJECT(object)->x_speed = 0;

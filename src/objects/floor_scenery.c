@@ -3,7 +3,7 @@
  *    Description: the scenery that writes its shape into the floor map
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Sets up the kind 0F scenery at x 0180 and takes the floor map's row and column under it. */
 uint16_t floor_blocker_start(uint16_t object)
 {
-	uint16_t cell_value = 0, floor_start = 0, setup = 0;
+	uint16_t cell_address = 0, cell_value = 0, setup = 0;
 	uint16_t floor_place = 0;
 	uint8_t blocked = 0, state = 0;
 	uint16_t blocker_y = 0;
@@ -27,17 +27,17 @@ uint16_t floor_blocker_start(uint16_t object)
 	OBJECT(object)->y = blocker_y - 2u;
 	blocked = OBJECT(object)->blocked;
 	OBJECT(object)->blocked = blocked + 1u;
-	floor_cell_under(object, &floor_start, &cell_value);
+	floor_cell_under(object, &cell_address, &cell_value);
 	OBJECT(object)->floor_blocker.floor_cell = cell_value >> 8;
-	OBJECT(object)->floor_blocker.floor_start = floor_start;
-	floor_place = floor_start;
+	OBJECT(object)->floor_blocker.floor_start = cell_address;
+	floor_place = cell_address;
 	OBJECT(object)->floor_blocker.floor_row = floor_place & ~0x3Fu;
 	OBJECT(object)->floor_blocker.part = 0u;
 	OBJECT(object)->blocked = 0u;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	floor_blocker_wait();
-	return floor_start;
+	return cell_address;
 }
 
 /* Does nothing once all its floor cells are written. */
@@ -150,11 +150,11 @@ uint16_t floor_blocker_write_cells(uint16_t object)
 		floor_row = OBJECT(object)->floor_blocker.floor_row;
 		floor_column &= 0x3Fu;
 		place = floor_row + floor_column;
-		mem_write8(place - 0x40u, mem_read8(leftover_y));
+		FLOOR_CELL(place - 0x40u)->value = mem_read8(leftover_y);
 		cell_in_middle = mem_read8(leftover_y + 4u);
-		mem_write8(place, cell_in_middle);
+		FLOOR_CELL(place)->value = cell_in_middle;
 		cell_at_bottom = mem_read8(leftover_y + 8u);
-		mem_write8(place + 0x40u, cell_at_bottom);
+		FLOOR_CELL(place + 0x40u)->value = cell_at_bottom;
 		floor_column++;
 		leftover_y = leftover_y + 1u;
 		columns_left = floor_columns_left;
@@ -180,57 +180,57 @@ uint16_t platform_scenery_first_part(uint16_t object)
 }
 
 /* Writes the second part once the scroll brings it left of 01B0. */
-uint16_t platform_scenery_second_part(uint16_t object, uint16_t u)
+uint16_t platform_scenery_second_part(uint16_t object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = OBJECT(object)->x;
 	if (scenery_x >= 0x1B0u)
-		return u;
+		return parts;
 	leftover_y = platform_scenery_shape_2_ADDRESS;
-	u = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = OBJECT(object)->platform_scenery.part;
 	OBJECT(object)->platform_scenery.part = part + 1u;
-	return u;
+	return parts;
 }
 
 /* Writes the third part once left of 0190. */
-uint16_t platform_scenery_third_part(uint16_t object, uint16_t u)
+uint16_t platform_scenery_third_part(uint16_t object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = OBJECT(object)->x;
 	if (scenery_x >= 0x190u)
-		return u;
+		return parts;
 	leftover_y = platform_scenery_shape_3_ADDRESS;
-	u = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = OBJECT(object)->platform_scenery.part;
 	OBJECT(object)->platform_scenery.part = part + 1u;
-	return u;
+	return parts;
 }
 
 /* Writes the fourth part once left of 0170. */
-uint16_t platform_scenery_fourth_part(uint16_t object, uint16_t u)
+uint16_t platform_scenery_fourth_part(uint16_t object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = OBJECT(object)->x;
 	if (scenery_x >= 0x170u)
-		return u;
+		return parts;
 	leftover_y = platform_scenery_shape_4_ADDRESS;
-	u = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = OBJECT(object)->platform_scenery.part;
 	OBJECT(object)->platform_scenery.part = part + 1u;
-	return u;
+	return parts;
 }
 
 /* Writes the last part once left of 0150, and settles. */
-uint16_t platform_scenery_last_part(uint16_t object, uint16_t u)
+uint16_t platform_scenery_last_part(uint16_t object, uint16_t parts)
 {
-	uint16_t u_2 = 0;
+	uint16_t u = 0;
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
@@ -238,15 +238,15 @@ uint16_t platform_scenery_last_part(uint16_t object, uint16_t u)
 	if (scenery_x >= 0x150u)
 	{
 		platform_scenery_part_wait();
-		return u;
+		return parts;
 	}
 	leftover_y = platform_scenery_shape_5_ADDRESS;
-	u_2 = platform_scenery_write_cells(object);
+	u = platform_scenery_write_cells(object);
 	part = OBJECT(object)->platform_scenery.part;
 	OBJECT(object)->platform_scenery.part = part + 1u;
 	OBJECT(object)->state = 2u;
 	platform_scenery_part_wait();
-	return u_2;
+	return u;
 }
 
 /* Does nothing until the scroll brings the next part in. */
@@ -278,11 +278,11 @@ uint16_t platform_scenery_write_cells(uint16_t object)
 		floor_row = OBJECT(object)->platform_scenery.floor_row;
 		floor_column &= 0x3Fu;
 		place = floor_row + floor_column;
-		mem_write8(place - 0x40u, mem_read8(leftover_y));
+		FLOOR_CELL(place - 0x40u)->value = mem_read8(leftover_y);
 		cell_in_middle = mem_read8(leftover_y + 4u);
-		mem_write8(place, cell_in_middle);
+		FLOOR_CELL(place)->value = cell_in_middle;
 		cell_at_bottom = mem_read8(leftover_y + 8u);
-		mem_write8(place + 0x40u, cell_at_bottom);
+		FLOOR_CELL(place + 0x40u)->value = cell_at_bottom;
 		floor_column++;
 		leftover_y = leftover_y + 1u;
 		columns_left = floor_columns_left;
@@ -363,9 +363,9 @@ uint16_t platform_scenery_clear_floor(uint16_t object, uint16_t piece)
 		floor_row = OBJECT(object)->platform_scenery.floor_row;
 		floor_column &= 0x3Fu;
 		place = floor_row + floor_column;
-		mem_write8(place - 0x40u, stood_cell);
-		mem_write8(place, stood_cell);
-		mem_write8(place + 0x40u, stood_cell);
+		FLOOR_CELL(place - 0x40u)->value = stood_cell;
+		FLOOR_CELL(place)->value = stood_cell;
+		FLOOR_CELL(place + 0x40u)->value = stood_cell;
 		floor_column++;
 		columns_left = floor_columns_left;
 		floor_columns_left = columns_left - 1u;
@@ -650,25 +650,25 @@ uint16_t charging_scenery_first_part(uint16_t object)
 }
 
 /* Writes the second part once the scroll brings it left of 0180. */
-uint16_t charging_scenery_second_part(uint16_t object, uint16_t u)
+uint16_t charging_scenery_second_part(uint16_t object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = OBJECT(object)->x;
 	if (scenery_x >= 0x180u)
-		return u;
+		return parts;
 	leftover_y = charging_scenery_shape_2_ADDRESS;
-	u = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = OBJECT(object)->charging_scenery.part;
 	OBJECT(object)->charging_scenery.part = part + 1u;
-	return u;
+	return parts;
 }
 
 /* Writes the last part once left of 01A0. */
-uint16_t charging_scenery_last_part(uint16_t object, uint16_t u)
+uint16_t charging_scenery_last_part(uint16_t object, uint16_t parts)
 {
-	uint16_t u_2 = 0;
+	uint16_t u = 0;
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
@@ -676,14 +676,14 @@ uint16_t charging_scenery_last_part(uint16_t object, uint16_t u)
 	if (scenery_x >= 0x1A0u)
 	{
 		charging_scenery_part_wait();
-		return u;
+		return parts;
 	}
 	leftover_y = charging_scenery_shape_3_ADDRESS;
-	u_2 = platform_scenery_write_cells(object);
+	u = platform_scenery_write_cells(object);
 	part = OBJECT(object)->charging_scenery.part;
 	OBJECT(object)->charging_scenery.part = part + 1u;
 	charging_scenery_part_wait();
-	return u_2;
+	return u;
 }
 
 /* Does nothing until the scroll brings the next part in. */
@@ -767,21 +767,21 @@ uint16_t pick_random_player(void)
 
 /* Once on screen with a player at the right angle, charges up and left, letting out one or two goons
    with hats. */
-uint16_t charging_scenery_wait_target(uint16_t object, uint16_t u)
+uint16_t charging_scenery_wait_target(uint16_t object, uint16_t parts)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, u_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, u = 0;
 	uint8_t target_direction = 0, state = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = OBJECT(object)->x;
 	if (scenery_x >= 0x128u)
-		return u;
-	u = pick_random_player();
-	vector_measure_target(object, u);
+		return parts;
+	parts = pick_random_player();
+	vector_measure_target(object, parts);
 	target_direction = OBJECT(object)->target_direction;
 	if (target_direction != 0xA0u)
-		return u;
+		return parts;
 	OBJECT(object)->flags = 0xC0u;
 	OBJECT(object)->x_speed = -0x200;
 	OBJECT(object)->y_speed = -0x400;
@@ -789,12 +789,12 @@ uint16_t charging_scenery_wait_target(uint16_t object, uint16_t u)
 	OBJECT(object)->state = state + 1u;
 	charging_scenery_clear_floor(object);
 	leftover_y = charging_scenery_goon_left_ADDRESS;
-	vector_spawn_child(object, &ignored16, &u_2, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &u, &ignored16_2, &slot_found);
 	if (player_count <= 2u)
-		return u_2;
+		return u;
 	leftover_y = charging_scenery_goon_right_ADDRESS;
-	vector_spawn_child(object, &ignored16, &u_2, &ignored16_2, &slot_found);
-	return u_2;
+	vector_spawn_child(object, &ignored16, &u, &ignored16_2, &slot_found);
+	return u;
 }
 
 /* Charges, hurting the players and the enemies in turn, until it leaves at the top. */
@@ -1130,7 +1130,7 @@ void bomb_fuse(uint16_t object)
 {
 	uint32_t negative = 0, carry = 0;
 	uint8_t a = 0;
-	uint16_t d = 0, ignored16 = 0;
+	uint16_t cell = 0, ignored16 = 0;
 	uint8_t timer = 0, t1 = 0, action_step = 0;
 	uint16_t x_speed = 0;
 
@@ -1139,8 +1139,8 @@ void bomb_fuse(uint16_t object)
 	OBJECT(object)->timer = timer - 1u;
 	if (timer != 1u)
 	{
-		vector_floor_ahead(object, &d, &negative);
-		a = (uint8_t)(d >> 8);
+		vector_floor_ahead(object, &cell, &negative);
+		a = (uint8_t)(cell >> 8);
 		t1 = (uint8_t)OBJECT(object)->z;
 		if (t1 < (uint8_t)((((a & 0xFu) << 1) << 1) << 1))
 		{

@@ -3,7 +3,7 @@
  *    Description: stage 1's boss, the wrestler
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The wrestler beaten (state FD), by its step: a wait, then it blinks out. */
-void wrestler_beaten(uint16_t object, uint8_t d)
+void wrestler_beaten(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -31,7 +31,7 @@ void wrestler_beaten(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case 2:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		case 4:
 			wrestler_fall(object);
@@ -104,29 +104,29 @@ void wrestler_beaten(uint16_t object, uint8_t d)
 		case -22:
 			continue;
 		case -20:
-			wrestler_knocked_down(object, d);
+			wrestler_knocked_down(object, state);
 			return;
 		case -18:
-			wrestler_flinch(object, d);
+			wrestler_flinch(object, state);
 			return;
 		case -16:
-			wrestler_entrance(object, d);
+			wrestler_entrance(object, state);
 			return;
 		case -14:
 			wrestler_walk(object);
 			return;
 		case -12:
-			wrestler_punch(object, d);
+			wrestler_punch(object, state);
 			return;
 		case -10:
-			wrestler_guard(object, d);
+			wrestler_guard(object, state);
 			return;
 		case -8:
 		case -6:
-			wrestler_jump(object, d);
+			wrestler_jump(object, state);
 			return;
 		case -4:
-			wrestler_idle(object, d);
+			wrestler_idle(object, state);
 			return;
 		case -2:
 			wrestler_wait_target_up(object);
@@ -178,7 +178,7 @@ void wrestler_beaten_wait_2pj(uint16_t object, uint16_t palette_job)
 
 /* The wrestler beaten: blinks for 64 frames, then it and its partner are gone, the boss counts as beaten
    and the step goes on. */
-void wrestler_blink_out_4p(uint16_t object, uint8_t d, uint32_t carry)
+void wrestler_blink_out_4p(uint16_t object, uint8_t state, uint32_t carry)
 {
 	uint8_t frame_bit = 0;
 	uint16_t partner_object = 0;
@@ -204,7 +204,7 @@ void wrestler_blink_out_4p(uint16_t object, uint8_t d, uint32_t carry)
 		OBJECT(partner_object)->flags = 0u;
 		boss_beaten = 1u;
 		step_phase++;
-		step_subphase_halfword = 0x100u | (d & 0xFFu);
+		step_subphase_halfword = 0x100u | (state & 0xFFu);
 		step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
 		step_countdown = (uint8_t)step_subphase_halfword;
 	}
@@ -212,7 +212,7 @@ void wrestler_blink_out_4p(uint16_t object, uint8_t d, uint32_t carry)
 
 /* The wrestler beaten: blinks for 64 frames, then it and its partner are gone, the boss counts as beaten
    and the step goes on. */
-void wrestler_blink_out_2pj(uint16_t object, uint8_t d, uint32_t carry)
+void wrestler_blink_out_2pj(uint16_t object, uint8_t state, uint32_t carry)
 {
 	uint8_t frame_bit = 0;
 	uint16_t partner_object = 0;
@@ -238,14 +238,14 @@ void wrestler_blink_out_2pj(uint16_t object, uint8_t d, uint32_t carry)
 		OBJECT(partner_object)->flags = 0u;
 		boss_beaten = 1u;
 		step_phase++;
-		step_subphase_halfword = 0x100u | (d & 0xFFu);
+		step_subphase_halfword = 0x100u | (state & 0xFFu);
 		step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
 		step_countdown = (uint8_t)step_subphase_halfword;
 	}
 }
 
 /* The wrestler knocked down (state FE), by its step: falls, lies, gets up. */
-void wrestler_knocked_down(uint16_t object, uint8_t d)
+void wrestler_knocked_down(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -329,31 +329,31 @@ void wrestler_knocked_down(uint16_t object, uint8_t d)
 		case 44:
 			break;
 		case -26:
-			wrestler_beaten(object, d);
+			wrestler_beaten(object, state);
 			return;
 		case -24:
 			continue;
 		case -22:
-			wrestler_flinch(object, d);
+			wrestler_flinch(object, state);
 			return;
 		case -20:
-			wrestler_entrance(object, d);
+			wrestler_entrance(object, state);
 			return;
 		case -18:
 			wrestler_walk(object);
 			return;
 		case -16:
-			wrestler_punch(object, d);
+			wrestler_punch(object, state);
 			return;
 		case -14:
-			wrestler_guard(object, d);
+			wrestler_guard(object, state);
 			return;
 		case -12:
 		case -10:
-			wrestler_jump(object, d);
+			wrestler_jump(object, state);
 			return;
 		case -8:
-			wrestler_idle(object, d);
+			wrestler_idle(object, state);
 			return;
 		case -6:
 			wrestler_wait_target_up(object);
@@ -362,7 +362,7 @@ void wrestler_knocked_down(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case -2:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		}
 		break;
@@ -441,7 +441,7 @@ void wrestler_get_up(uint16_t object)
 }
 
 /* The wrestler hit (state FF), by its step. */
-void wrestler_flinch(uint16_t object, uint8_t d)
+void wrestler_flinch(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -516,31 +516,31 @@ void wrestler_flinch(uint16_t object, uint8_t d)
 		case 38:
 			break;
 		case -32:
-			wrestler_beaten(object, d);
+			wrestler_beaten(object, state);
 			return;
 		case -30:
-			wrestler_knocked_down(object, d);
+			wrestler_knocked_down(object, state);
 			return;
 		case -28:
 			continue;
 		case -26:
-			wrestler_entrance(object, d);
+			wrestler_entrance(object, state);
 			return;
 		case -24:
 			wrestler_walk(object);
 			return;
 		case -22:
-			wrestler_punch(object, d);
+			wrestler_punch(object, state);
 			return;
 		case -20:
-			wrestler_guard(object, d);
+			wrestler_guard(object, state);
 			return;
 		case -18:
 		case -16:
-			wrestler_jump(object, d);
+			wrestler_jump(object, state);
 			return;
 		case -14:
-			wrestler_idle(object, d);
+			wrestler_idle(object, state);
 			return;
 		case -12:
 			wrestler_wait_target_up(object);
@@ -549,7 +549,7 @@ void wrestler_flinch(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case -8:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		case -6:
 			wrestler_fall(object);
@@ -593,7 +593,7 @@ void wrestler_flinch_land(uint16_t object)
 }
 
 /* The wrestler's entrance (state 0), by its step. */
-void wrestler_entrance(uint16_t object, uint8_t d)
+void wrestler_entrance(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -662,13 +662,13 @@ void wrestler_entrance(uint16_t object, uint8_t d)
 		case 34:
 			break;
 		case -36:
-			wrestler_beaten(object, d);
+			wrestler_beaten(object, state);
 			return;
 		case -34:
-			wrestler_knocked_down(object, d);
+			wrestler_knocked_down(object, state);
 			return;
 		case -32:
-			wrestler_flinch(object, d);
+			wrestler_flinch(object, state);
 			return;
 		case -30:
 			continue;
@@ -676,17 +676,17 @@ void wrestler_entrance(uint16_t object, uint8_t d)
 			wrestler_walk(object);
 			return;
 		case -26:
-			wrestler_punch(object, d);
+			wrestler_punch(object, state);
 			return;
 		case -24:
-			wrestler_guard(object, d);
+			wrestler_guard(object, state);
 			return;
 		case -22:
 		case -20:
-			wrestler_jump(object, d);
+			wrestler_jump(object, state);
 			return;
 		case -18:
-			wrestler_idle(object, d);
+			wrestler_idle(object, state);
 			return;
 		case -16:
 			wrestler_wait_target_up(object);
@@ -695,7 +695,7 @@ void wrestler_entrance(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case -12:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		case -10:
 			wrestler_fall(object);
@@ -1057,7 +1057,7 @@ void wrestler_walk(uint16_t object)
 }
 
 /* The wrestler punches (state 2), by its step. */
-void wrestler_punch(uint16_t object, uint8_t d)
+void wrestler_punch(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -1102,16 +1102,16 @@ void wrestler_punch(uint16_t object, uint8_t d)
 		case 18:
 			break;
 		case -52:
-			wrestler_beaten(object, d);
+			wrestler_beaten(object, state);
 			return;
 		case -50:
-			wrestler_knocked_down(object, d);
+			wrestler_knocked_down(object, state);
 			return;
 		case -48:
-			wrestler_flinch(object, d);
+			wrestler_flinch(object, state);
 			return;
 		case -46:
-			wrestler_entrance(object, d);
+			wrestler_entrance(object, state);
 			return;
 		case -44:
 			wrestler_walk(object);
@@ -1119,14 +1119,14 @@ void wrestler_punch(uint16_t object, uint8_t d)
 		case -42:
 			continue;
 		case -40:
-			wrestler_guard(object, d);
+			wrestler_guard(object, state);
 			return;
 		case -38:
 		case -36:
-			wrestler_jump(object, d);
+			wrestler_jump(object, state);
 			return;
 		case -34:
-			wrestler_idle(object, d);
+			wrestler_idle(object, state);
 			return;
 		case -32:
 			wrestler_wait_target_up(object);
@@ -1135,7 +1135,7 @@ void wrestler_punch(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case -28:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		case -26:
 			wrestler_fall(object);
@@ -1264,7 +1264,7 @@ void wrestler_punch_recover(uint16_t object)
 }
 
 /* The wrestler guards (state 3). */
-void wrestler_guard(uint16_t object, uint8_t d)
+void wrestler_guard(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -1300,31 +1300,31 @@ void wrestler_guard(uint16_t object, uint8_t d)
 		case 12:
 			break;
 		case -58:
-			wrestler_beaten(object, d);
+			wrestler_beaten(object, state);
 			return;
 		case -56:
-			wrestler_knocked_down(object, d);
+			wrestler_knocked_down(object, state);
 			return;
 		case -54:
-			wrestler_flinch(object, d);
+			wrestler_flinch(object, state);
 			return;
 		case -52:
-			wrestler_entrance(object, d);
+			wrestler_entrance(object, state);
 			return;
 		case -50:
 			wrestler_walk(object);
 			return;
 		case -48:
-			wrestler_punch(object, d);
+			wrestler_punch(object, state);
 			return;
 		case -46:
 			continue;
 		case -44:
 		case -42:
-			wrestler_jump(object, d);
+			wrestler_jump(object, state);
 			return;
 		case -40:
-			wrestler_idle(object, d);
+			wrestler_idle(object, state);
 			return;
 		case -38:
 			wrestler_wait_target_up(object);
@@ -1333,7 +1333,7 @@ void wrestler_guard(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case -34:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		case -32:
 			wrestler_fall(object);
@@ -1413,7 +1413,7 @@ void wrestler_guarding(uint16_t object)
 }
 
 /* The wrestler jumps at a player (states 4 and 5), by its step. */
-void wrestler_jump(uint16_t object, uint8_t d)
+void wrestler_jump(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -1446,31 +1446,31 @@ void wrestler_jump(uint16_t object, uint8_t d)
 		case 10:
 			break;
 		case -60:
-			wrestler_beaten(object, d);
+			wrestler_beaten(object, state);
 			return;
 		case -58:
-			wrestler_knocked_down(object, d);
+			wrestler_knocked_down(object, state);
 			return;
 		case -56:
-			wrestler_flinch(object, d);
+			wrestler_flinch(object, state);
 			return;
 		case -54:
-			wrestler_entrance(object, d);
+			wrestler_entrance(object, state);
 			return;
 		case -52:
 			wrestler_walk(object);
 			return;
 		case -50:
-			wrestler_punch(object, d);
+			wrestler_punch(object, state);
 			return;
 		case -48:
-			wrestler_guard(object, d);
+			wrestler_guard(object, state);
 			return;
 		case -46:
 		case -44:
 			continue;
 		case -42:
-			wrestler_idle(object, d);
+			wrestler_idle(object, state);
 			return;
 		case -40:
 			wrestler_wait_target_up(object);
@@ -1479,7 +1479,7 @@ void wrestler_jump(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case -36:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		case -34:
 			wrestler_fall(object);
@@ -1643,7 +1643,7 @@ void wrestler_jump_end(uint16_t object, uint16_t nearest)
 }
 
 /* The wrestler with no target (state 6), by its step. */
-void wrestler_idle(uint16_t object, uint8_t d)
+void wrestler_idle(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
@@ -1664,29 +1664,29 @@ void wrestler_idle(uint16_t object, uint8_t d)
 		case 2:
 			break;
 		case -68:
-			wrestler_beaten(object, d);
+			wrestler_beaten(object, state);
 			return;
 		case -66:
-			wrestler_knocked_down(object, d);
+			wrestler_knocked_down(object, state);
 			return;
 		case -64:
-			wrestler_flinch(object, d);
+			wrestler_flinch(object, state);
 			return;
 		case -62:
-			wrestler_entrance(object, d);
+			wrestler_entrance(object, state);
 			return;
 		case -60:
 			wrestler_walk(object);
 			return;
 		case -58:
-			wrestler_punch(object, d);
+			wrestler_punch(object, state);
 			return;
 		case -56:
-			wrestler_guard(object, d);
+			wrestler_guard(object, state);
 			return;
 		case -54:
 		case -52:
-			wrestler_jump(object, d);
+			wrestler_jump(object, state);
 			return;
 		case -50:
 			continue;
@@ -1697,7 +1697,7 @@ void wrestler_idle(uint16_t object, uint8_t d)
 			wrestler_beaten_wait(object, action_handlers);
 			return;
 		case -44:
-			wrestler_blink_out(object, d, carry);
+			wrestler_blink_out(object, state, carry);
 			return;
 		case -42:
 			wrestler_fall(object);

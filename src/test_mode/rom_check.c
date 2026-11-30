@@ -3,7 +3,7 @@
  *    Description: the ROM check page
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,10 +12,10 @@
 #include "game.h"
 
 /* Runs the ROM check's step */
-uint16_t test_rom_check_step(uint16_t d)
+uint16_t test_rom_check_step(uint16_t menu_line)
 {
 	uint8_t step_offset = 0;
-	uint16_t d_2 = 0;
+	uint16_t d = 0;
 
 	step_offset = (uint32_t)rom_check_step << 1;
 	switch ((int8_t)step_offset)
@@ -35,13 +35,13 @@ uint16_t test_rom_check_step(uint16_t d)
 	case 18:
 		return test_rom_check_sum_sprites();
 	case 20:
-		return test_rom_check_6g(d);
+		return test_rom_check_6g(menu_line);
 	case 22:
-		return test_rom_check_7g(d);
+		return test_rom_check_7g(menu_line);
 	case 24:
-		d_2 = (d & 0xFFu) | ((uint32_t)step_offset << 8);
+		d = (menu_line & 0xFFu) | ((uint32_t)step_offset << 8);
 		test_rom_check_done();
-		return d_2;
+		return d;
 	}
 	unreachable();
 }
@@ -120,7 +120,7 @@ uint16_t test_rom_check_start_2p(void)
 uint16_t test_rom_check_sum_tiles(void)
 {
 	uint8_t chip_offset = 0;
-	uint16_t d = 0, ignored16 = 0, sum = 0;
+	uint16_t d = 0, ignored16 = 0, output_and_rom_byte = 0, sum = 0;
 
 	sum = 0u;
 	tile_rom_address = 0u;
@@ -130,12 +130,12 @@ uint16_t test_rom_check_sum_tiles(void)
 	tile_rom_address = 0u;
 	io_write8(tile_chip_banks_0_1, 0x54u);
 	io_write8(tile_chip_banks_2_3, 0x76u);
-	test_sum_tile_rom(&sum, &d);
+	test_sum_tile_rom(&sum, &output_and_rom_byte);
 	chip_offset = (uint32_t)rom_check_chip << 1;
 	mem_write16(rom_check_tile_sums_ADDRESS + (int8_t)chip_offset, sum);
 	rom_check_chip++;
 	rom_check_step++;
-	d = (d & 0xFFu) | ((uint32_t)chip_offset << 8);
+	d = (output_and_rom_byte & 0xFFu) | ((uint32_t)chip_offset << 8);
 	return d;
 }
 
@@ -186,11 +186,11 @@ uint16_t test_rom_check_sum_sprites(void)
 }
 
 /* Prints the sound board's 6G result and sum the sound CPU reports */
-uint16_t test_rom_check_6g_4p(uint16_t d)
+uint16_t test_rom_check_6g_4p(uint16_t menu_line)
 {
 	uint32_t answered = 0;
 	uint8_t answer_bits = 0, no_sound_cpu = 0, sprite_control = 0;
-	uint16_t d_2 = 0, place = 0, sample_sum = 0;
+	uint16_t answer = 0, d = 0, place = 0, sample_sum = 0;
 	uint8_t sound_cpu_missing = 0;
 
 	sprite_control = sprite_chip_control | 0x10u;
@@ -201,38 +201,38 @@ uint16_t test_rom_check_6g_4p(uint16_t d)
 	if (sound_cpu_missing != 0u)
 	{
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	sample_rom_check_answered(&d, &answered);
+	sample_rom_check_answered(&menu_line, &answered);
 	if (answered == 0u)
 	{
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
 	check_sample_rom_1f_4p();
-	vector_ask_sound_cpu_check_4p(&sample_sum, &d_2);
-	answer_bits = (uint8_t)(d_2 >> 8);
+	vector_ask_sound_cpu_check_4p(&sample_sum, &answer);
+	answer_bits = (uint8_t)(answer >> 8);
 	place = 0x251Fu;
 	if ((answer_bits & 4u) != 0u)
 	{
-		d = test_print_rom_bad(sample_sum, place);
-		no_sound_cpu = (uint8_t)(d >> 8);
+		menu_line = test_print_rom_bad(sample_sum, place);
+		no_sound_cpu = (uint8_t)(menu_line >> 8);
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	d_2 = test_print_rom_ok(sample_sum, place);
+	d = test_print_rom_ok(sample_sum, place);
 	rom_check_step++;
-	return d_2;
+	return d;
 }
 
 /* Prints the sound board's 6G result and sum the sound CPU reports */
-uint16_t test_rom_check_6g_2p(uint16_t d)
+uint16_t test_rom_check_6g_2p(uint16_t menu_line)
 {
 	uint32_t answered = 0;
 	uint8_t a = 0, answer_bits = 0, no_sound_cpu = 0, sprite_control = 0;
-	uint16_t d_2 = 0, place = 0, sum = 0;
+	uint16_t answer = 0, d = 0, place = 0, sum = 0;
 	uint8_t stack = 0, stack_2 = 0;
 	uint8_t sound_cpu_missing = 0;
 
@@ -244,41 +244,41 @@ uint16_t test_rom_check_6g_2p(uint16_t d)
 	if (sound_cpu_missing != 0u)
 	{
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	sample_rom_check_answered(&d, &answered);
+	sample_rom_check_answered(&menu_line, &answered);
 	if (answered == 0u)
 	{
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	d_2 = check_sample_rom_1f_2p();
-	a = (uint8_t)(d_2 >> 8);
-	stack = (uint8_t)d_2;
+	d = check_sample_rom_1f_2p();
+	a = (uint8_t)(d >> 8);
+	stack = (uint8_t)d;
 	stack_2 = a;
 	sum = ((uint32_t)stack_2 << 8) | stack;
-	d_2 = vector_ask_sound_cpu_check_2p();
-	answer_bits = (uint8_t)(d_2 >> 8);
+	answer = vector_ask_sound_cpu_check_2p();
+	answer_bits = (uint8_t)(answer >> 8);
 	place = 0x251Fu;
 	if ((answer_bits & 4u) != 0u)
 	{
-		d = test_print_rom_bad(sum, place);
-		no_sound_cpu = (uint8_t)(d >> 8);
+		menu_line = test_print_rom_bad(sum, place);
+		no_sound_cpu = (uint8_t)(menu_line >> 8);
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	d_2 = test_print_rom_ok(sum, place);
+	d = test_print_rom_ok(sum, place);
 	rom_check_step++;
-	return d_2;
+	return d;
 }
 
 /* Prints the sound board's 7G result and sum the sound CPU reports */
-uint16_t test_rom_check_7g_4p(uint16_t d)
+uint16_t test_rom_check_7g_4p(uint16_t menu_line)
 {
 	uint8_t answer_bits = 0, no_sound_cpu = 0;
-	uint16_t d_2 = 0, place = 0, sample_sum = 0;
+	uint16_t answer = 0, d = 0, place = 0, sample_sum = 0;
 	uint8_t sound_cpu_missing = 0;
 
 	sound_cpu_missing = rom_check_no_sound_cpu;
@@ -286,31 +286,31 @@ uint16_t test_rom_check_7g_4p(uint16_t d)
 	if (sound_cpu_missing != 0u)
 	{
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
 	check_sample_rom_1d_4p();
-	vector_ask_sound_cpu_check_4p(&sample_sum, &d_2);
-	answer_bits = (uint8_t)(d_2 >> 8);
+	vector_ask_sound_cpu_check_4p(&sample_sum, &answer);
+	answer_bits = (uint8_t)(answer >> 8);
 	place = 0x259Fu;
 	if ((answer_bits & 8u) != 0u)
 	{
-		d = test_print_rom_bad(sample_sum, place);
-		no_sound_cpu = (uint8_t)(d >> 8);
+		menu_line = test_print_rom_bad(sample_sum, place);
+		no_sound_cpu = (uint8_t)(menu_line >> 8);
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	d_2 = test_print_rom_ok(sample_sum, place);
+	d = test_print_rom_ok(sample_sum, place);
 	rom_check_step++;
-	return d_2;
+	return d;
 }
 
 /* Prints the sound board's 7G result and sum the sound CPU reports */
-uint16_t test_rom_check_7g_2p(uint16_t d)
+uint16_t test_rom_check_7g_2p(uint16_t menu_line)
 {
 	uint8_t a = 0, answer_bits = 0, no_sound_cpu = 0;
-	uint16_t d_2 = 0, place = 0, sum = 0;
+	uint16_t answer = 0, d = 0, place = 0, sum = 0;
 	uint8_t stack = 0, stack_10002 = 0;
 	uint8_t sound_cpu_missing = 0;
 
@@ -319,28 +319,28 @@ uint16_t test_rom_check_7g_2p(uint16_t d)
 	if (sound_cpu_missing != 0u)
 	{
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	d_2 = check_sample_rom_1d_2p();
-	a = (uint8_t)(d_2 >> 8);
+	d = check_sample_rom_1d_2p();
+	a = (uint8_t)(d >> 8);
 	stack = a;
-	stack_10002 = (uint8_t)d_2;
+	stack_10002 = (uint8_t)d;
 	sum = ((uint32_t)stack << 8) | stack_10002;
-	d_2 = vector_ask_sound_cpu_check_2p();
-	answer_bits = (uint8_t)(d_2 >> 8);
+	answer = vector_ask_sound_cpu_check_2p();
+	answer_bits = (uint8_t)(answer >> 8);
 	place = 0x259Fu;
 	if ((answer_bits & 8u) != 0u)
 	{
-		d = test_print_rom_bad(sum, place);
-		no_sound_cpu = (uint8_t)(d >> 8);
+		menu_line = test_print_rom_bad(sum, place);
+		no_sound_cpu = (uint8_t)(menu_line >> 8);
 		rom_check_step++;
-		d_2 = (d & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
-		return d_2;
+		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
+		return menu_line;
 	}
-	d_2 = test_print_rom_ok(sum, place);
+	d = test_print_rom_ok(sum, place);
 	rom_check_step++;
-	return d_2;
+	return d;
 }
 
 /* The check's last step: nothing more */
@@ -349,11 +349,11 @@ void test_rom_check_done(void)
 }
 
 /* Adds up the tile ROM's bytes through the K052109, interrupts off */
-void test_sum_tile_rom_4p(uint16_t *p_sum, uint16_t *p_d)
+void test_sum_tile_rom_4p(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 {
 	uint16_t sum = (uint16_t)*p_sum;
 	uint8_t control = 0, output = 0, rom_byte = 0;
-	uint16_t bytes_left = 0, d = 0, rom_place = 0;
+	uint16_t bytes_left = 0, output_and_rom_byte = 0, rom_place = 0;
 	uint8_t saved_output = 0;
 	uint8_t watchdog_read = 0, pages_to_go = 0;
 	uint16_t remaining_bytes = 0;
@@ -400,17 +400,17 @@ void test_sum_tile_rom_4p(uint16_t *p_sum, uint16_t *p_d)
 	control = board_control | 4u;
 	board_control = control;
 	io_write8(board_control_register, control);
-	d = ((uint32_t)saved_output << 8) | rom_byte;
+	output_and_rom_byte = ((uint32_t)saved_output << 8) | rom_byte;
 	*p_sum = sum;
-	*p_d = d;
+	*p_output_and_rom_byte = output_and_rom_byte;
 }
 
 /* Adds up the tile ROM's bytes through the K052109, interrupts off */
-void test_sum_tile_rom_2p(uint16_t *p_sum, uint16_t *p_d)
+void test_sum_tile_rom_2p(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 {
 	uint16_t sum = (uint16_t)*p_sum;
 	uint8_t control = 0, output = 0, rom_byte = 0;
-	uint16_t bytes_left = 0, d = 0, rom_place = 0;
+	uint16_t bytes_left = 0, output_and_rom_byte = 0, rom_place = 0;
 	uint8_t saved_output = 0;
 	uint8_t t1 = 0, pages_to_go = 0;
 	uint16_t remaining_bytes = 0;
@@ -457,9 +457,9 @@ void test_sum_tile_rom_2p(uint16_t *p_sum, uint16_t *p_d)
 	control = board_control | 4u;
 	board_control = control;
 	io_write8(board_control_register, control);
-	d = ((uint32_t)saved_output << 8) | rom_byte;
+	output_and_rom_byte = ((uint32_t)saved_output << 8) | rom_byte;
 	*p_sum = sum;
-	*p_d = d;
+	*p_output_and_rom_byte = output_and_rom_byte;
 }
 
 /* Adds up 10000 words of a sprite ROM through the K053246, interrupts off */

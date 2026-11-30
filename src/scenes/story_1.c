@@ -3,7 +3,7 @@
  *    Description: story 1: the opening
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
-void story_1(uint16_t u)
+void story_1(uint16_t controls_port)
 {
 	uint16_t scene_steps = 0;
 	uint8_t scene_step = 0, part_done = 0, discarded_read = 0, old_scene_state = 0, discarded_read_2 = 0;
@@ -22,28 +22,28 @@ void story_1(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		story_1_set_up_street(u);
+		story_1_set_up_street(controls_port);
 		break;
 	case 2:
-		story_1_street(u);
+		story_1_street(controls_port);
 		break;
 	case 4:
 		story_1_redraw(scene_steps);
 		break;
 	case 6:
-		story_1_rise(u);
+		story_1_rise(controls_port);
 		break;
 	case 8:
-		story_1_pan(u);
+		story_1_pan(controls_port);
 		break;
 	case 10:
-		story_1_end(u);
+		story_1_end(controls_port);
 		break;
 	case 12:
 		story_1_rise_start();
 		break;
 	case 14:
-		story_1_rise_slow_down(u);
+		story_1_rise_slow_down(controls_port);
 		break;
 	case 16:
 		story_1_rise_coast();
@@ -387,7 +387,7 @@ uint16_t story_1_street_2pj(uint16_t palette_job)
 
 /* Story 1, after 50 frames (or a button): stops the palette effect, draws both layers at their new
    places and shows the text again. */
-uint16_t story_1_redraw_4p(uint16_t x)
+uint16_t story_1_redraw_4p(uint16_t scene_steps)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
@@ -396,13 +396,13 @@ uint16_t story_1_redraw_4p(uint16_t x)
 	uint16_t effect_job = 0;
 
 	wait = 0x4000u | b;
-	vector_check_skip(wait, &x, &skipped);
+	vector_check_skip(wait, &scene_steps, &skipped);
 	if (skipped == 0u)
 	{
 		street_wait = io_read8(scene_short_wait);
 		io_write8(scene_short_wait, street_wait - 1u);
 		if (street_wait != 1u)
-			return x;
+			return scene_steps;
 	}
 	effect_job = io_read16(scene_second_wait);
 	mem_write8(effect_job, 0u);
@@ -423,15 +423,15 @@ uint16_t story_1_redraw_4p(uint16_t x)
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	record = story_1_redraw_text_start_ADDRESS_4p;
-	x = story_put_object(record);
+	scene_steps = story_put_object(record);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return x;
+	return scene_steps;
 }
 
 /* Story 1, after 50 frames (or a button): stops the palette effect, draws both layers at their new
    places and shows the text again. */
-uint16_t story_1_redraw_2p(uint16_t x)
+uint16_t story_1_redraw_2p(uint16_t scene_steps)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
@@ -440,13 +440,13 @@ uint16_t story_1_redraw_2p(uint16_t x)
 	uint16_t effect_job = 0;
 
 	wait = 0x4000u | b;
-	vector_check_skip(wait, &x, &skipped);
+	vector_check_skip(wait, &scene_steps, &skipped);
 	if (skipped == 0u)
 	{
 		street_wait = io_read8(scene_short_wait);
 		io_write8(scene_short_wait, street_wait - 1u);
 		if (street_wait != 1u)
-			return x;
+			return scene_steps;
 	}
 	effect_job = io_read16(scene_second_wait);
 	mem_write8(effect_job, 0u);
@@ -467,14 +467,14 @@ uint16_t story_1_redraw_2p(uint16_t x)
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	record = story_1_redraw_text_start_ADDRESS;
-	x = story_put_object(record);
+	scene_steps = story_put_object(record);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return x;
+	return scene_steps;
 }
 
 /* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
-uint16_t story_1_rise(uint16_t u)
+uint16_t story_1_rise(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint16_t steps = 0, wait = 0;
@@ -498,7 +498,7 @@ uint16_t story_1_rise(uint16_t u)
 			story_1_rise_start();
 			return steps;
 		case 2:
-			story_1_rise_slow_down(u);
+			story_1_rise_slow_down(controls_port);
 			return steps;
 		case 4:
 			story_1_rise_coast();
@@ -605,17 +605,17 @@ uint16_t story_1_rise(uint16_t u)
 		case 100:
 			break;
 		case -12:
-			return story_1_set_up_street(u);
+			return story_1_set_up_street(controls_port);
 		case -10:
-			return story_1_street(u);
+			return story_1_street(controls_port);
 		case -8:
 			return story_1_redraw(steps);
 		case -6:
 			continue;
 		case -4:
-			return story_1_pan(u);
+			return story_1_pan(controls_port);
 		case -2:
-			return story_1_end(u);
+			return story_1_end(controls_port);
 		}
 		break;
 	}
@@ -728,7 +728,7 @@ void story_1_scroll_layer_a(void)
 }
 
 /* Story 1's panning part: runs its step (18E1). */
-uint16_t story_1_pan(uint16_t u)
+uint16_t story_1_pan(uint16_t controls_port)
 {
 	uint16_t steps = 0;
 	uint8_t scene_substep = 0;
@@ -841,22 +841,22 @@ uint16_t story_1_pan(uint16_t u)
 		case 94:
 			break;
 		case -18:
-			return story_1_set_up_street(u);
+			return story_1_set_up_street(controls_port);
 		case -16:
-			return story_1_street(u);
+			return story_1_street(controls_port);
 		case -14:
 			return story_1_redraw(steps);
 		case -12:
-			return story_1_rise(u);
+			return story_1_rise(controls_port);
 		case -10:
 			continue;
 		case -8:
-			return story_1_end(u);
+			return story_1_end(controls_port);
 		case -6:
 			story_1_rise_start();
 			return steps;
 		case -4:
-			story_1_rise_slow_down(u);
+			story_1_rise_slow_down(controls_port);
 			return steps;
 		case -2:
 			story_1_rise_coast();
@@ -870,7 +870,7 @@ uint16_t story_1_pan(uint16_t u)
 
 /* Its step 0: layer B scrolls 10 pixels a frame; then a text (kind 0E animation 26) with sound 4400, for
    40 frames. */
-uint16_t story_1_pan_right_4p(uint16_t x)
+uint16_t story_1_pan_right_4p(uint16_t scene_steps)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, object = 0, record = 0;
@@ -896,12 +896,12 @@ uint16_t story_1_pan_right_4p(uint16_t x)
 	carry = (uint16_t)(old_layer_b_x_low + 0xA00u) < old_layer_b_x_low;
 	AT16(layer_b_scroll_x, -1) = old_layer_b_x_low + 0xA00u;
 	layer_b_scroll_x = (layer_b_scroll_x & 0xFFu) | ((0u + (uint8_t)(layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
-	return x;
+	return scene_steps;
 }
 
 /* Its step 0: layer B scrolls 10 pixels a frame; then a text (kind 0E animation 26) with sound 4400, for
    40 frames. */
-uint16_t story_1_pan_right_2pj(uint16_t x)
+uint16_t story_1_pan_right_2pj(uint16_t scene_steps)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0, object = 0, record = 0;
@@ -927,11 +927,11 @@ uint16_t story_1_pan_right_2pj(uint16_t x)
 	carry = (uint16_t)(old_layer_b_x_low + 0xA00u) < old_layer_b_x_low;
 	AT16(layer_b_scroll_x, -1) = old_layer_b_x_low + 0xA00u;
 	layer_b_scroll_x = (layer_b_scroll_x & 0xFFu) | ((0u + (uint8_t)(layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
-	return x;
+	return scene_steps;
 }
 
 /* Its step 1: waits, then redraws for the last part. */
-uint16_t story_1_pan_wait(uint16_t x)
+uint16_t story_1_pan_wait(uint16_t scene_steps)
 {
 	uint8_t pan_wait = 0;
 
@@ -939,7 +939,7 @@ uint16_t story_1_pan_wait(uint16_t x)
 	io_write8(scene_short_wait, pan_wait - 1u);
 	if (pan_wait == 1u)
 		return story_1_last_view();
-	return x;
+	return scene_steps;
 }
 
 /* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
@@ -970,7 +970,7 @@ uint16_t story_1_last_view(void)
 }
 
 /* Story 1's last part: runs its step (18E1); a button ends the story. */
-uint16_t story_1_end(uint16_t u)
+uint16_t story_1_end(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint16_t ignored16 = 0, steps = 0, wait = 0, x = 0;
@@ -1085,22 +1085,22 @@ uint16_t story_1_end(uint16_t u)
 			story_1_dropped_object_gone(steps);
 			return steps;
 		case -22:
-			return story_1_set_up_street(u);
+			return story_1_set_up_street(controls_port);
 		case -20:
-			return story_1_street(u);
+			return story_1_street(controls_port);
 		case -18:
 			return story_1_redraw(steps);
 		case -16:
-			return story_1_rise(u);
+			return story_1_rise(controls_port);
 		case -14:
-			return story_1_pan(u);
+			return story_1_pan(controls_port);
 		case -12:
 			continue;
 		case -10:
 			story_1_rise_start();
 			return steps;
 		case -8:
-			story_1_rise_slow_down(u);
+			story_1_rise_slow_down(controls_port);
 			return steps;
 		case -6:
 			story_1_rise_coast();
@@ -1229,7 +1229,7 @@ void story_1_show_text_2pj(void)
 }
 
 /* After the last wait the story ends: the objects cleared, direct page 72 cleared. */
-uint16_t story_1_finish(uint16_t x)
+uint16_t story_1_finish(uint16_t scene_steps)
 {
 	uint16_t ignored16 = 0;
 	uint8_t finish_wait = 0, old_part_done = 0;
@@ -1237,12 +1237,12 @@ uint16_t story_1_finish(uint16_t x)
 	finish_wait = io_read8(scene_short_wait);
 	io_write8(scene_short_wait, finish_wait - 1u);
 	if (finish_wait != 1u)
-		return x;
+		return scene_steps;
 	scene_running = 0u;
-	vector_clear_objects(&x, &ignored16);
+	vector_clear_objects(&scene_steps, &ignored16);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return x;
+	return scene_steps;
 }
 
 /* Runs the script of each of the four players' objects (their field 01 the step). */

@@ -3,7 +3,7 @@
  *    Description: the game start's four portraits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs the game start's portraits screen and counts the players' presses */
-void game_start_portraits_4p(uint16_t u)
+void game_start_portraits_4p(uint16_t palette_job)
 {
 	uint8_t wait = 0;
 	uint16_t controls = 0, subphase_steps = 0;
@@ -24,22 +24,22 @@ void game_start_portraits_4p(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)step_subphase << 1))
 	{
 	case 0:
-		game_start_draw_portraits_4p(u);
+		game_start_draw_portraits_4p(palette_job);
 		break;
 	case 2:
 		game_start_run_portraits_4p();
 		break;
 	case 4:
-		portrait_start_4p(subphase_steps, u);
+		portrait_start_4p(subphase_steps, palette_job);
 		break;
 	case 6:
-		portrait_wait_join(subphase_steps, u);
+		portrait_wait_join(subphase_steps, palette_job);
 		break;
 	case 8:
 		portrait_wait(subphase_steps);
 		break;
 	case 10:
-		portrait_come_alive_4p(subphase_steps, u);
+		portrait_come_alive_4p(subphase_steps, palette_job);
 		break;
 	case 12:
 		portrait_blink_now_and_then_4p(subphase_steps);
@@ -64,13 +64,13 @@ void game_start_portraits_4p(uint16_t u)
 		{
 			if (separate_coin_slots != 0u)
 			{
-				if ((mem_read8(controls) & 0xB0u) != 0u)
+				if ((PLAYER_INPUT(controls)->now & 0xB0u) != 0u)
 				{
 					skip_wait = 0u;
 					scene_running++;
 				}
 			}
-			else if ((mem_read8(controls) & 0xB0u) != 0u)
+			else if ((PLAYER_INPUT(controls)->now & 0xB0u) != 0u)
 			{
 				skip_wait = 0u;
 				scene_running++;
@@ -84,7 +84,7 @@ void game_start_portraits_4p(uint16_t u)
 }
 
 /* Runs the game start's portraits screen and counts the players' presses */
-void game_start_portraits_2p(uint16_t u)
+void game_start_portraits_2p(uint16_t palette_job)
 {
 	uint16_t subphase_steps = 0;
 
@@ -93,7 +93,7 @@ void game_start_portraits_2p(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)step_subphase << 1))
 	{
 	case 0:
-		game_start_draw_portraits_2p(u);
+		game_start_draw_portraits_2p(palette_job);
 		break;
 	case 2:
 		game_start_count_down(subphase_steps);
@@ -102,14 +102,14 @@ void game_start_portraits_2p(uint16_t u)
 		game_start_set_up_portraits();
 		break;
 	case 6:
-		portrait_start_2p(subphase_steps, u);
+		portrait_start_2p(subphase_steps, palette_job);
 		break;
 	case 8:
 	case 18:
-		portrait_run_state(subphase_steps, u);
+		portrait_run_state(subphase_steps, palette_job);
 		break;
 	case 10:
-		portrait_select_state(subphase_steps, u);
+		portrait_select_state(subphase_steps, palette_job);
 		break;
 	case 12:
 		portrait_animate_in(subphase_steps);
@@ -121,7 +121,7 @@ void game_start_portraits_2p(uint16_t u)
 		portrait_wait_animation_2p(subphase_steps);
 		break;
 	case 20:
-		portrait_come_alive_2p(subphase_steps, u);
+		portrait_come_alive_2p(subphase_steps, palette_job);
 		break;
 	}
 }
@@ -140,7 +140,7 @@ void game_start_join_players(void)
 		join_slot_bit = 1u;
 		do
 		{
-			if (mem_read16(slot_credit) != 0u)
+			if (COIN_SLOT(slot_credit)->own_credits != 0u)
 				players_joined |= join_slot_bit;
 			slot_credit += 8u;
 			join_slot_bit = (uint32_t)join_slot_bit << 1;
@@ -156,7 +156,7 @@ void game_start_join_players(void)
 	join_bit_or_slots = 1u;
 	do
 	{
-		if ((mem_read8(controls) & 0xB0u) != 0u)
+		if ((PLAYER_INPUT(controls)->now & 0xB0u) != 0u)
 			players_joined |= join_bit_or_slots;
 		controls += 4u;
 		join_bit_or_slots = (uint32_t)join_bit_or_slots << 1;
@@ -423,28 +423,28 @@ uint16_t portrait_run_2p(uint16_t object, uint16_t test_player)
 }
 
 /* Sets the portrait and its shadow up from its record */
-void portrait_start_4p(uint16_t object, uint16_t test_player)
+void portrait_start_4p(uint16_t object, uint16_t u)
 {
 	uint16_t kind = 0, kind_and_animation = 0;
 	uint8_t step = 0;
-	uint16_t kind_2 = 0, portrait_x = 0, z = 0, shadow_kind = 0, shadow_x = 0;
+	uint16_t t1 = 0, portrait_x = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	OBJECT(object)->flags = 0x80u;
-	kind_2 = (((uint32_t)TEST_PLAYER(test_player)->kind << 8u) | TEST_PLAYER(test_player)->animation);
-	kind_and_animation = kind_2;
+	t1 = mem_read16(u + 2u);
+	kind_and_animation = t1;
 	OBJECT(object)->kind = kind_and_animation >> 8;
 	OBJECT(object)->animation = kind_and_animation | 0x80u;
-	portrait_x = TEST_PLAYER(test_player)->x;
+	portrait_x = mem_read16(u + 4u);
 	OBJECT(object)->x = portrait_x;
 	OBJECT(object)->y = 0x80u;
-	z = TEST_PLAYER(test_player)->z;
-	OBJECT(object)->z = z;
-	shadow_kind = TEST_PLAYER(test_player)->shadow_kind;
-	kind = shadow_kind;
+	t2 = mem_read16(u + 6u);
+	OBJECT(object)->z = t2;
+	t3 = mem_read16(u + 8u);
+	kind = t3;
 	OBJECT(object + 0x60u)->kind = (uint8_t)(kind >> 8u);
 	OBJECT(object + 0x60u)->animation = (uint8_t)kind;
-	shadow_x = TEST_PLAYER(test_player)->shadow_x;
-	OBJECT(object + 0x60u)->x = shadow_x;
+	t4 = mem_read16(u + 0xAu);
+	OBJECT(object + 0x60u)->x = t4;
 	OBJECT(object + 0x60u)->y = 0x80u;
 	OBJECT(object + 0x60u)->z = 0x58u;
 	step = OBJECT(object)->portrait.step;
@@ -479,12 +479,12 @@ void portrait_start_2p(uint16_t object, uint16_t u)
 }
 
 /* Waits for its player to join */
-void portrait_wait_join(uint16_t object, uint16_t test_player)
+void portrait_wait_join(uint16_t object, uint16_t u)
 {
-	uint8_t button = 0, step = 0;
+	uint8_t t1 = 0, step = 0;
 
-	button = TEST_PLAYER(test_player)->button;
-	if ((button & players_joined) != 0u)
+	t1 = mem_read8(u + 0x11u);
+	if ((t1 & players_joined) != 0u)
 	{
 		OBJECT(object)->portrait.wait = 0x20u;
 		step = OBJECT(object)->portrait.step;
@@ -509,14 +509,14 @@ void portrait_wait(uint16_t object)
 }
 
 /* Animates the portrait coming alive, then its colours and its voice */
-void portrait_come_alive_4p(uint16_t object, uint16_t test_player)
+void portrait_come_alive_4p(uint16_t object, uint16_t u)
 {
 	uint8_t frame = 0;
-	uint16_t command = 0, request = 0, test_player_again = 0;
+	uint16_t command = 0, request = 0, test_player_again = 0, u_2 = 0;
 	uint8_t saved_frame = 0;
 	uint16_t saved_test_player = 0;
-	uint8_t wait_left = 0, portrait_frame = 0, portrait_frame_2 = 0, palette_set = 0, step = 0;
-	uint16_t palette_effect = 0, start_sound = 0;
+	uint8_t wait_left = 0, portrait_frame = 0, portrait_frame_2 = 0, t1 = 0, step = 0;
+	uint16_t t2 = 0, start_sound = 0;
 
 	wait_left = OBJECT(object)->portrait.frame_wait;
 	OBJECT(object)->portrait.frame_wait = wait_left - 1u;
@@ -534,16 +534,16 @@ void portrait_come_alive_4p(uint16_t object, uint16_t test_player)
 	}
 	OBJECT(object + 0x60u)->flags = 0x80u;
 	saved_frame = frame;
-	saved_test_player = test_player;
+	saved_test_player = u;
 	palette_request_kind = 1u;
-	palette_set = TEST_PLAYER(test_player)->palette_set;
-	request = 0x600u | palette_set;
-	vector_palette_request(test_player, request);
-	test_player = saved_test_player;
+	t1 = mem_read8(u + 0xCu);
+	request = 0x600u | t1;
+	vector_palette_request(u, request);
+	u_2 = saved_test_player;
 	palette_request_kind = 2u;
-	palette_effect = TEST_PLAYER(test_player)->palette_effect;
-	request = palette_effect;
-	vector_palette_request(test_player, request);
+	t2 = mem_read16(u_2 + 0xDu);
+	request = t2;
+	vector_palette_request(u_2, request);
 	test_player_again = saved_test_player;
 	start_sound = TEST_PLAYER(test_player_again)->sound;
 	command = start_sound;

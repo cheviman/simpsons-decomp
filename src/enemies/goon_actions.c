@@ -3,7 +3,7 @@
  *    Description: the goons' strikes, jumps, grabs and throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -3662,7 +3662,7 @@ uint16_t goon_grab_hold_2pj(uint16_t object)
 }
 
 /* Action 0F, step 3: at the squeeze's end goes back to holding. */
-void goon_grab_squeeze_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void goon_grab_squeeze_4p(uint16_t object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 	uint8_t animation_flags = 0, action_step = 0;
@@ -3674,8 +3674,8 @@ void goon_grab_squeeze_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_calle
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step - 1u;
 	}
-	*p_u = u;
-	goon_grab_hold_4p(object, p_u, p_left_caller);
+	*p_step_handlers = u;
+	goon_grab_hold_4p(object, p_step_handlers, p_left_caller);
 }
 
 /* Action 0F, step 3: at the squeeze's end goes back to holding. */

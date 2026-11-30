@@ -3,7 +3,7 @@
  *    Description: stage 6's walking donut (type FD), its actions 3A and 3B and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by

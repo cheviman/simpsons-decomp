@@ -3,7 +3,7 @@
  *    Description: the fat goons (kind 81): their setups, entrances and starts
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -2289,13 +2289,13 @@ void fat_goon_delayed_appear(uint16_t object)
 void fat_goon_descent_start(uint16_t object)
 {
 	uint32_t slot_found = 0;
-	uint16_t carried_object = 0, descent_start = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t child = 0, descent_start = 0, ignored16 = 0, ignored16_2 = 0;
 	uint8_t parameter = 0, state = 0;
 	uint16_t first_x = 0, x_speed = 0;
 
 	fat_goon_setup(object);
 	leftover_y = fat_goon_descent_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &carried_object, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
 		OBJECT(object)->timer = 0u;
@@ -2303,7 +2303,7 @@ void fat_goon_descent_start(uint16_t object)
 		OBJECT(object)->state = 2u;
 		return;
 	}
-	OBJECT(object)->fat_goon.carried_object = carried_object;
+	OBJECT(object)->fat_goon.carried_object = child;
 	OBJECT(object)->animation = 0xAFu;
 	OBJECT(object)->timer = 0x68u;
 	parameter = OBJECT(object)->parameter;
@@ -2574,16 +2574,16 @@ void fat_goon_descent_fall(uint16_t object)
 void fat_goon_descent_land(uint16_t object)
 {
 	uint32_t landed = 0;
-	uint16_t d = 0, heading = 0, player = 0;
+	uint16_t heading = 0, player = 0, z_speed = 0;
 	uint8_t target_direction = 0;
 
-	vector_apply_gravity(object, &d, &landed);
+	vector_apply_gravity(object, &z_speed, &landed);
 	if (landed == 0u)
 		return;
 	player = vector_choose_nearest_player(object);
 	vector_measure_target(object, player);
 	target_direction = OBJECT(object)->target_direction;
-	heading = (d & 0xFFu) | ((uint32_t)target_direction << 8);
+	heading = (z_speed & 0xFFu) | ((uint32_t)target_direction << 8);
 	vector_set_walk_speed_by_direction(object, heading);
 	vector_face_direction(object);
 	OBJECT(object)->state = 2u;

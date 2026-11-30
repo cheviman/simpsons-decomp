@@ -3,7 +3,7 @@
  *    Description: the top line: scores, lives, health gauges, credits, CONTINUE?, GAME OVER
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -213,7 +213,7 @@ void gauge_print_score_4p(uint16_t gauge_player)
 	uint16_t score = 0, score_tiles = 0;
 
 	score = GAUGE_PLAYER_4p(gauge_player)->score;
-	value = mem_read16(score);
+	value = WORD_VARIABLE(score)->value;
 	score_tiles = GAUGE_PLAYER_4p(gauge_player)->score_tiles;
 	place = score_tiles;
 	print_bcd_word_4p(place, value);
@@ -292,12 +292,12 @@ void gauge_draw_player_4p(uint16_t player_number)
 
 	gauge_player = gauge_player_records[(int8_t)((uint8_t)((uint32_t)(player_number >> 8) << 1)) / 2];
 	status = GAUGE_PLAYER_4p(gauge_player)->status;
-	if (mem_read8(status) == 2u)
+	if (BYTE_VARIABLE(status)->value == 2u)
 	{
 		lives_tiles = GAUGE_PLAYER_4p(gauge_player)->lives_tiles;
 		tiles = lives_tiles;
 		lives = GAUGE_PLAYER_4p(gauge_player)->lives;
-		lives_count = mem_read16(lives);
+		lives_count = PLAYER_VALUES(lives)->lives;
 		lives_shown = (uint8_t)lives_count;
 		if ((uint16_t)(((uint32_t)(lives_count >> 8) << 8) | lives_shown) > 0xFFu)
 			lives_shown = 0xFFu;
@@ -322,7 +322,7 @@ void gauge_draw_player_4p(uint16_t player_number)
 	quarter_and_picture = ((uint32_t)number_2 << 8) | 1u;
 	gauge_draw_picture_4p(quarter_and_picture);
 	status_2 = GAUGE_PLAYER_4p(gauge_player)->status;
-	player_status = mem_read8(status_2);
+	player_status = BYTE_VARIABLE(status_2)->value;
 	if (player_status == 3u)
 	{
 		continue_tiles = GAUGE_PLAYER_4p(gauge_player)->continue_tiles;
@@ -511,7 +511,7 @@ uint16_t gauge_draw_health_4p(uint16_t gauge_player)
 	gauge_counters = counters;
 	gauge_scale = 0x1Fu;
 	health = GAUGE_PLAYER_4p(gauge_player)->health;
-	health_value = mem_read8(health);
+	health_value = BYTE_VARIABLE(health)->value;
 	target_step = health_value;
 	if (health_value != 0u)
 	{

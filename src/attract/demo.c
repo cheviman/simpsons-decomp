@@ -3,7 +3,7 @@
  *    Description: the attract's demo: the recorded inputs played through the game
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The attract's demo step: its start, then its frames, by mode_phase */
-void attract_demo_4p(uint16_t u)
+void attract_demo_4p(uint16_t controls_port)
 {
 	for (;;)
 	{
@@ -22,22 +22,22 @@ void attract_demo_4p(uint16_t u)
 			demo_start_4p();
 			return;
 		case 2:
-			demo_play_4p(u);
+			demo_play_4p(controls_port);
 			return;
 		case 4:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 6:
 			high_scores_draw_background();
 			return;
 		case 8:
-			high_scores_show_4p(u);
+			high_scores_show_4p(controls_port);
 			return;
 		case 10:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 12:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case 14:
 			warning_first_page();
@@ -46,7 +46,7 @@ void attract_demo_4p(uint16_t u)
 			warning_second_page();
 			return;
 		case 18:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 20:
 			coin_title_start();
@@ -57,21 +57,21 @@ void attract_demo_4p(uint16_t u)
 		case 24:
 			break;
 		case -28:
-			attract_opening_scene_4p(u);
+			attract_opening_scene_4p(controls_port);
 			return;
 		case -26:
 			continue;
 		case -24:
-			attract_title_4p(u);
+			attract_title_4p(controls_port);
 			return;
 		case -22:
-			attract_high_scores_4p(u);
+			attract_high_scores_4p(controls_port);
 			return;
 		case -20:
-			attract_warning_4p(u);
+			attract_warning_4p(controls_port);
 			return;
 		case -18:
-			attract_coin_title_4p(u);
+			attract_coin_title_4p(controls_port);
 			return;
 		case -16:
 			attract_clear_screen();
@@ -80,7 +80,7 @@ void attract_demo_4p(uint16_t u)
 			attract_wait_clear();
 			return;
 		case -12:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -10:
 			attract_next_scene_4p();
@@ -89,7 +89,7 @@ void attract_demo_4p(uint16_t u)
 			attract_title_clear_4p();
 			return;
 		case -6:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case -4:
 			title_show_notices();
@@ -104,7 +104,7 @@ void attract_demo_4p(uint16_t u)
 }
 
 /* The attract's demo step: its start, then its frames, by mode_phase */
-void attract_demo_2p(uint16_t u, uint8_t d)
+void attract_demo_2p(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -114,22 +114,22 @@ void attract_demo_2p(uint16_t u, uint8_t d)
 			demo_start_2p();
 			return;
 		case 2:
-			demo_play_2p(u);
+			demo_play_2p(controls_port);
 			return;
 		case 4:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 6:
 			high_scores_draw_background();
 			return;
 		case 8:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case 10:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 12:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case 14:
 			warning_first_page();
@@ -138,7 +138,7 @@ void attract_demo_2p(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case 18:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 20:
 			coin_title_try_start();
@@ -149,21 +149,21 @@ void attract_demo_2p(uint16_t u, uint8_t d)
 		case 24:
 			break;
 		case -28:
-			attract_opening_scene_2p(u, d);
+			attract_opening_scene_2p(controls_port, d);
 			return;
 		case -26:
 			continue;
 		case -24:
-			attract_title_2p(u, d);
+			attract_title_2p(controls_port, d);
 			return;
 		case -22:
-			attract_high_scores_2p(u, d);
+			attract_high_scores_2p(controls_port, d);
 			return;
 		case -20:
-			attract_warning_2p(u, d);
+			attract_warning_2p(controls_port, d);
 			return;
 		case -18:
-			attract_coin_title_2p(u, d);
+			attract_coin_title_2p(controls_port, d);
 			return;
 		case -16:
 			attract_clear_screen();
@@ -172,7 +172,7 @@ void attract_demo_2p(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case -12:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -10:
 			attract_next_scene_4p();
@@ -181,7 +181,7 @@ void attract_demo_2p(uint16_t u, uint8_t d)
 			attract_title_clear_4p();
 			return;
 		case -6:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case -4:
 			title_show_notices();
@@ -196,7 +196,7 @@ void attract_demo_2p(uint16_t u, uint8_t d)
 }
 
 /* The attract's demo step: its start, then its frames, by mode_phase */
-void attract_demo_2pj(uint16_t u, uint8_t d)
+void attract_demo_2pj(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -206,22 +206,22 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 			demo_start_2pj();
 			return;
 		case 2:
-			demo_play_2pj(u);
+			demo_play_2pj(controls_port);
 			return;
 		case 4:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 6:
 			high_scores_draw_background();
 			return;
 		case 8:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case 10:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 12:
-			warning_start(u);
+			warning_start(controls_port);
 			return;
 		case 14:
 			warning_first_page();
@@ -230,7 +230,7 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case 18:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 20:
 			coin_title_try_start();
@@ -241,7 +241,7 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 		case 24:
 			break;
 		case -34:
-			attract_opening_scene_2pj(u, d);
+			attract_opening_scene_2pj(controls_port, d);
 			return;
 		case -32:
 		case -30:
@@ -249,16 +249,16 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 		case -26:
 			continue;
 		case -24:
-			attract_title_2pj(u, d);
+			attract_title_2pj(controls_port, d);
 			return;
 		case -22:
-			attract_high_scores_2pj(u, d);
+			attract_high_scores_2pj(controls_port, d);
 			return;
 		case -20:
-			attract_warning_2pj(u, d);
+			attract_warning_2pj(controls_port, d);
 			return;
 		case -18:
-			attract_coin_title_2pj(u, d);
+			attract_coin_title_2pj(controls_port, d);
 			return;
 		case -16:
 			attract_clear_screen();
@@ -267,7 +267,7 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case -12:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -10:
 			attract_next_scene_2pj();
@@ -276,7 +276,7 @@ void attract_demo_2pj(uint16_t u, uint8_t d)
 			attract_title_clear_2pj();
 			return;
 		case -6:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case -4:
 			title_show_notices();
@@ -339,11 +339,11 @@ void demo_start_4p(void)
 	{
 		player = player_records[(int8_t)((uint8_t)((uint32_t)demo_player << 1)) / 2];
 		state = PLAYER_4p(player)->state;
-		mem_write8(state, 0u);
+		BYTE_VARIABLE(state)->value = 0u;
 		saved_player_high = player >> 8;
 		saved_player_low = (uint8_t)player;
 		object_kind = PLAYER_4p(player)->object_kind;
-		mem_write8(object_kind, demo_player);
+		BYTE_VARIABLE(object_kind)->value = demo_player;
 		inputs_at = demo_cursor;
 		demo_cursor = inputs_at + 2u;
 		inputs = mem_read16(inputs_at);
@@ -353,13 +353,13 @@ void demo_start_4p(void)
 		DEMO_PLAYBACK(playback)->controls = DEMO_INPUT(inputs)->controls;
 		record = ((uint32_t)saved_player_high << 8) | saved_player_low;
 		lives = PLAYER_4p(record)->lives;
-		mem_write8(lives, 0u);
+		BYTE_VARIABLE(lives)->value = 0u;
 		if ((demo_player_bits & 1u) != 0u)
 		{
 			lives_2 = PLAYER_4p(record)->lives;
-			mem_write8(lives_2, 2u);
+			BYTE_VARIABLE(lives_2)->value = 2u;
 			state_2 = PLAYER_4p(record)->state;
-			mem_write8(state_2, 2u);
+			BYTE_VARIABLE(state_2)->value = 2u;
 		}
 		playback += 0x10u;
 		demo_player_bits = demo_player_bits >> 1;
@@ -413,9 +413,9 @@ void demo_start_2p(void)
 	{
 		player = player_records[(int8_t)((uint8_t)((uint32_t)demo_player << 1)) / 2];
 		state = PLAYER_2p(player)->state;
-		mem_write8(state, 0u);
+		BYTE_VARIABLE(state)->value = 0u;
 		lives = PLAYER_2p(player)->lives;
-		mem_write8(lives, 0u);
+		BYTE_VARIABLE(lives)->value = 0u;
 		if ((demo_player_bits & 1u) != 0u)
 		{
 			saved_player_high = player >> 8;
@@ -429,11 +429,11 @@ void demo_start_2p(void)
 			DEMO_PLAYBACK(playback)->controls = DEMO_INPUT(inputs)->controls;
 			record = ((uint32_t)saved_player_high << 8) | saved_player_low;
 			lives_2 = PLAYER_2p(record)->lives;
-			mem_write8(lives_2, 2u);
+			BYTE_VARIABLE(lives_2)->value = 2u;
 			saved_player_high = demo_cursor >> 8;
 			saved_player_low = (uint8_t)demo_cursor;
 			state_2 = PLAYER_2p(player_records[(int8_t)((uint8_t)((uint32_t)unk_48F2 << 1)) / 2])->state;
-			mem_write8(state_2, 3u);
+			BYTE_VARIABLE(state_2)->value = 3u;
 			mem_write8(seat_characters_ADDRESS + (int8_t)unk_48F2, demo_player);
 			mem_write8(character_seats_ADDRESS + (int8_t)demo_player, unk_48F2);
 			demo_cursor = ((uint32_t)saved_player_high << 8) | saved_player_low;
@@ -491,9 +491,9 @@ void demo_start_2pj(void)
 	{
 		player = player_records[(int8_t)((uint8_t)((uint32_t)demo_player << 1)) / 2];
 		state = PLAYER_2pj(player)->state;
-		mem_write8(state, 0u);
+		BYTE_VARIABLE(state)->value = 0u;
 		lives = PLAYER_2pj(player)->lives;
-		mem_write8(lives, 0u);
+		BYTE_VARIABLE(lives)->value = 0u;
 		if ((demo_player_bits & 1u) != 0u)
 		{
 			saved_player_high = player >> 8;
@@ -507,11 +507,11 @@ void demo_start_2pj(void)
 			DEMO_PLAYBACK(playback)->controls = DEMO_INPUT(inputs)->controls;
 			record = ((uint32_t)saved_player_high << 8) | saved_player_low;
 			lives_2 = PLAYER_2pj(record)->lives;
-			mem_write8(lives_2, 2u);
+			BYTE_VARIABLE(lives_2)->value = 2u;
 			saved_player_high = demo_cursor >> 8;
 			saved_player_low = (uint8_t)demo_cursor;
 			state_2 = PLAYER_2pj(player_records[(int8_t)((uint8_t)((uint32_t)unk_48F2 << 1)) / 2])->state;
-			mem_write8(state_2, 3u);
+			BYTE_VARIABLE(state_2)->value = 3u;
 			mem_write8(seat_characters_ADDRESS + (int8_t)unk_48F2, demo_player);
 			mem_write8(character_seats_ADDRESS + (int8_t)demo_player, unk_48F2);
 			demo_cursor = ((uint32_t)saved_player_high << 8) | saved_player_low;
@@ -567,7 +567,7 @@ void demo_play_4p(uint16_t palette_job)
 	do
 	{
 		object_kind = PLAYER_4p(player_records[(int8_t)((uint8_t)((uint32_t)demo_player << 1)) / 2])->object_kind;
-		mem_write8(object_kind, demo_player);
+		BYTE_VARIABLE(object_kind)->value = demo_player;
 		input_step = DEMO_PLAYBACK(playback)->input;
 		DEMO_PLAYBACK(playback)->controls = DEMO_INPUT(input_step)->controls;
 		step_frames_left = DEMO_PLAYBACK(playback)->frames;

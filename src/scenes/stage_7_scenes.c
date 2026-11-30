@@ -3,7 +3,7 @@
  *    Description: stage 7's two scripted scenes
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -96,9 +96,9 @@ void stage_7_scene_wait_signal(void)
 
 /* Stage 7's scene: the view and the objects rise faster and faster, a row of tiles blanked as it goes;
    when the time is up, the scene's variables are cleared and it is over. */
-void stage_7_scene_lift(uint16_t *p_tile, uint16_t *p_u)
+void stage_7_scene_lift(uint16_t *p_tile, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint32_t carry = 0;
 	uint8_t tile_code = 0, tile_colour = 0;
 	uint16_t clear_from = 0, clear_to = 0, count = 0, object = 0, tile = 0;
@@ -120,7 +120,7 @@ void stage_7_scene_lift(uint16_t *p_tile, uint16_t *p_u)
 			clear_to++;
 			count--;
 		}
-		vector_clear_objects(&tile, &u);
+		vector_clear_objects(&tile, &controls_port);
 		scene_running = 0u;
 	}
 	else
@@ -166,7 +166,7 @@ void stage_7_scene_lift(uint16_t *p_tile, uint16_t *p_u)
 		} while (columns_left != 1u);
 	}
 	*p_tile = tile;
-	*p_u = u;
+	*p_controls_port = controls_port;
 }
 
 /* Stage 7's scene, second track: waits for its signal from the stage. */
@@ -388,10 +388,10 @@ uint16_t stage_7_scene_new_object(void)
 }
 
 /* Stage 7's closing scene: stops the sound, loads its colours and clears the screen. */
-void stage_7_end_set_up(uint16_t *p_x, uint16_t *p_u)
+void stage_7_end_set_up(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0, x = 0;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t command = 0, ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
 	job = 0u;
@@ -402,25 +402,25 @@ void stage_7_end_set_up(uint16_t *p_x, uint16_t *p_u)
 	vector_queue_sound_always(command);
 	palette_request_kind = 1u;
 	request = 0xC8Cu;
-	vector_palette_request(u, request);
+	vector_palette_request(controls_port, request);
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	vector_set_scroll_y(scroll_y);
-	vector_clear_objects(&ignored16, &u_2);
+	vector_clear_objects(&ignored16, &u);
 	x = vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u_2;
+	*p_scene_steps = x;
+	*p_controls_port = u;
 }
 
 /* Stage 7's closing scene: Channel 6's area 1 with its colours. */
-void stage_7_end_show(uint16_t *p_x, uint16_t *p_u)
+void stage_7_end_show(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t x = (uint16_t)*p_x;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t layer_and_columns = 0, request = 0, u_2 = 0, x_2 = 0;
+	uint16_t scene_steps = (uint16_t)*p_scene_steps;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t layer_and_columns = 0, request = 0, u = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
 	if (layer_clear_pending != 0u)
@@ -431,16 +431,16 @@ void stage_7_end_show(uint16_t *p_x, uint16_t *p_u)
 	map_area = 1u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &x_2, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &x, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	palette_request_kind = 3u;
 	request = 0x7A53u;
-	u_2 = vector_palette_request(u_2, request);
+	u = vector_palette_request(u, request);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x_2;
-	*p_u = u_2;
+	*p_scene_steps = x;
+	*p_controls_port = u;
 }
 
 /* Stage 7's closing scene: puts the kind-A4 object moving off and the players who played aboard it. */
@@ -553,9 +553,9 @@ uint16_t stage_7_end_take_off(void)
 }
 
 /* Stage 7's closing scene: the kind-A4 object slows down until it is in place (no scenario reaches it). */
-void stage_7_end_slow_down(uint16_t *p_x, uint16_t *p_u)
+void stage_7_end_slow_down(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint16_t x = 0, z_speed = 0;
 	uint8_t old_scene_state = 0;
 	uint16_t z_speed_2 = 0;
@@ -572,16 +572,16 @@ void stage_7_end_slow_down(uint16_t *p_x, uint16_t *p_u)
 		io_write16(scene_wait, 0x100u);
 		old_scene_state = io_read8(scene_state);
 		io_write8(scene_state, old_scene_state + 1u);
-		stage_7_end_finish(&x, &u);
+		stage_7_end_finish(&x, &controls_port);
 	}
-	*p_x = x;
-	*p_u = u;
+	*p_scene_steps = x;
+	*p_controls_port = controls_port;
 }
 
 /* Stage 7's closing scene: after its time, it is over and the objects are cleared. */
-void stage_7_end_finish(uint16_t *p_x, uint16_t *p_u)
+void stage_7_end_finish(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint16_t x = 0;
 	uint16_t finish_wait = 0;
 
@@ -592,11 +592,11 @@ void stage_7_end_finish(uint16_t *p_x, uint16_t *p_u)
 		x = stage_7_end_zoom_riders();
 	else
 	{
-		vector_clear_objects(&x, &u);
+		vector_clear_objects(&x, &controls_port);
 		scene_running = 0u;
 	}
-	*p_x = x;
-	*p_u = u;
+	*p_scene_steps = x;
+	*p_controls_port = controls_port;
 }
 
 /* Stage 7's closing scene: the kind-A4 object and its riders drawn zoomed, the riders moving with it. */

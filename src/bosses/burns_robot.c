@@ -3,7 +3,7 @@
  *    Description: Mr. Burns' robot (4F80 type EC, kinds CC-D4): its entrance, its forms and attacks, how each form breaks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -4881,7 +4881,7 @@ void burns_robot_take_hit_2pj(uint16_t robot)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint8_t a = 0, target_heading = 0;
-	uint16_t box_number = 0, command = 0, d = 0, object = 0, other = 0;
+	uint16_t box_number = 0, cell = 0, command = 0, d = 0, object = 0, other = 0;
 	uint8_t form_base = 0, form_extra = 0, vitality = 0, shadow_player = 0, form_base_2 = 0, form_extra_2 = 0;
 	uint16_t hit_by = 0, target_player = 0, x_speed = 0, y_speed = 0, hit_by_2 = 0;
 
@@ -4896,8 +4896,8 @@ void burns_robot_take_hit_2pj(uint16_t robot)
 	OBJECT(robot)->burns_robot.target_heading = target_heading;
 	OBJECT(robot)->burns_robot.walk_direction = target_heading - 0x80u;
 	burns_robot_walk(robot);
-	vector_floor_ahead(robot, &d, &negative);
-	a = (uint8_t)(d >> 8);
+	vector_floor_ahead(robot, &cell, &negative);
+	a = (uint8_t)(cell >> 8);
 	if ((int8_t)a < 0)
 	{
 		x_speed = OBJECT(robot)->x_speed;

@@ -3,7 +3,7 @@
  *    Description: stage 5's boss (type 20, kind A2) and its cage's parts
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -766,7 +766,7 @@ uint16_t bear_break_out_4p(uint16_t object)
 	fill = 0u;
 	while (count != 0u)
 	{
-		mem_write8(floor_row, fill);
+		FLOOR_CELL(floor_row)->value = fill;
 		floor_row++;
 		count--;
 	}
@@ -839,7 +839,7 @@ uint16_t bear_break_out_2pj(uint16_t object)
 	fill = 0u;
 	while (count != 0u)
 	{
-		mem_write8(floor_row, fill);
+		FLOOR_CELL(floor_row)->value = fill;
 		floor_row++;
 		count--;
 	}
@@ -1323,7 +1323,7 @@ void bear_walk_2pj(uint16_t object)
 }
 
 /* After its wind-up, charges across the screen */
-void bear_start_charge(uint16_t object, uint16_t enemy_handlers)
+void bear_start_charge(uint16_t object, uint16_t hitter)
 {
 	uint8_t speed_high = 0, speed_low = 0;
 	uint16_t animation_number = 0, box = 0, state_wait = 0;
@@ -1334,7 +1334,7 @@ void bear_start_charge(uint16_t object, uint16_t enemy_handlers)
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 	{
-		bear_charge_check_hit(object, enemy_handlers);
+		bear_charge_check_hit(object, hitter);
 		return;
 	}
 	OBJECT(object)->flags = 0xC0u;
@@ -1356,18 +1356,18 @@ void bear_start_charge(uint16_t object, uint16_t enemy_handlers)
 	OBJECT(object)->x_speed = ((uint32_t)speed_high << 8) | (speed_low & 0xFFu);
 	box = bear_charge_box_ADDRESS;
 	stage_boss_set_hit_box(object, box);
-	bear_charge_check_hit(object, enemy_handlers);
+	bear_charge_check_hit(object, hitter);
 }
 
 /* Its hits while charging: flashes, or beaten */
-void bear_charge_check_hit(uint16_t object, uint16_t u)
+void bear_charge_check_hit(uint16_t object, uint16_t hitter)
 {
 	uint32_t not_hit = 0, beaten = 0;
 	uint16_t health_limits = 0, request = 0;
 
 	leftover_y = bear_beaten_vitality_ADDRESS;
 	health_limits = bear_beaten_vitality_ADDRESS;
-	stage_boss_check_hit(object, health_limits, &u, &not_hit, &beaten);
+	stage_boss_check_hit(object, health_limits, &hitter, &not_hit, &beaten);
 	if (not_hit)
 	{
 		stage_boss_move_on_screen(object);
@@ -1380,7 +1380,7 @@ void bear_charge_check_hit(uint16_t object, uint16_t u)
 	}
 	palette_request_kind = 2u;
 	request = 0x27u;
-	vector_palette_request(u, request);
+	vector_palette_request(hitter, request);
 	OBJECT(object)->flags = 0xC4u;
 	stage_boss_move_on_screen(object);
 }

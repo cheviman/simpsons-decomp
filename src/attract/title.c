@@ -3,7 +3,7 @@
  *    Description: the attract's title screen (its end) and the title shown after a coin
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -78,7 +78,7 @@ void title_scroll_layers(void)
 }
 
 /* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
-void attract_coin_title_4p(uint16_t u)
+void attract_coin_title_4p(uint16_t controls_port)
 {
 	for (;;)
 	{
@@ -93,19 +93,19 @@ void attract_coin_title_4p(uint16_t u)
 		case 4:
 			break;
 		case -48:
-			attract_opening_scene_4p(u);
+			attract_opening_scene_4p(controls_port);
 			return;
 		case -46:
-			attract_demo_4p(u);
+			attract_demo_4p(controls_port);
 			return;
 		case -44:
-			attract_title_4p(u);
+			attract_title_4p(controls_port);
 			return;
 		case -42:
-			attract_high_scores_4p(u);
+			attract_high_scores_4p(controls_port);
 			return;
 		case -40:
-			attract_warning_4p(u);
+			attract_warning_4p(controls_port);
 			return;
 		case -38:
 			continue;
@@ -116,7 +116,7 @@ void attract_coin_title_4p(uint16_t u)
 			attract_wait_clear();
 			return;
 		case -32:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -30:
 			attract_next_scene_4p();
@@ -125,7 +125,7 @@ void attract_coin_title_4p(uint16_t u)
 			attract_title_clear_4p();
 			return;
 		case -26:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case -24:
 			title_show_notices();
@@ -137,22 +137,22 @@ void attract_coin_title_4p(uint16_t u)
 			demo_start_4p();
 			return;
 		case -18:
-			demo_play_4p(u);
+			demo_play_4p(controls_port);
 			return;
 		case -16:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case -14:
 			high_scores_draw_background();
 			return;
 		case -12:
-			high_scores_show_4p(u);
+			high_scores_show_4p(controls_port);
 			return;
 		case -10:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case -8:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case -6:
 			warning_first_page();
@@ -161,7 +161,7 @@ void attract_coin_title_4p(uint16_t u)
 			warning_second_page();
 			return;
 		case -2:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		}
 		break;
@@ -170,7 +170,7 @@ void attract_coin_title_4p(uint16_t u)
 }
 
 /* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
-void attract_coin_title_2p(uint16_t u, uint8_t d)
+void attract_coin_title_2p(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -185,19 +185,19 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 		case 4:
 			break;
 		case -48:
-			attract_opening_scene_2p(u, d);
+			attract_opening_scene_2p(controls_port, d);
 			return;
 		case -46:
-			attract_demo_2p(u, d);
+			attract_demo_2p(controls_port, d);
 			return;
 		case -44:
-			attract_title_2p(u, d);
+			attract_title_2p(controls_port, d);
 			return;
 		case -42:
-			attract_high_scores_2p(u, d);
+			attract_high_scores_2p(controls_port, d);
 			return;
 		case -40:
-			attract_warning_2p(u, d);
+			attract_warning_2p(controls_port, d);
 			return;
 		case -38:
 			continue;
@@ -208,7 +208,7 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case -32:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -30:
 			attract_next_scene_4p();
@@ -217,7 +217,7 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 			attract_title_clear_4p();
 			return;
 		case -26:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case -24:
 			title_show_notices();
@@ -229,22 +229,22 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 			demo_start_2p();
 			return;
 		case -18:
-			demo_play_2p(u);
+			demo_play_2p(controls_port);
 			return;
 		case -16:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case -14:
 			high_scores_draw_background();
 			return;
 		case -12:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case -10:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case -8:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case -6:
 			warning_first_page();
@@ -253,7 +253,7 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case -2:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		}
 		break;
@@ -262,7 +262,7 @@ void attract_coin_title_2p(uint16_t u, uint8_t d)
 }
 
 /* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
-void attract_coin_title_2pj(uint16_t u, uint8_t d)
+void attract_coin_title_2pj(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -277,22 +277,22 @@ void attract_coin_title_2pj(uint16_t u, uint8_t d)
 		case 4:
 			break;
 		case -54:
-			attract_opening_scene_2pj(u, d);
+			attract_opening_scene_2pj(controls_port, d);
 			return;
 		case -52:
 		case -50:
 		case -48:
 		case -46:
-			attract_demo_2pj(u, d);
+			attract_demo_2pj(controls_port, d);
 			return;
 		case -44:
-			attract_title_2pj(u, d);
+			attract_title_2pj(controls_port, d);
 			return;
 		case -42:
-			attract_high_scores_2pj(u, d);
+			attract_high_scores_2pj(controls_port, d);
 			return;
 		case -40:
-			attract_warning_2pj(u, d);
+			attract_warning_2pj(controls_port, d);
 			return;
 		case -38:
 			continue;
@@ -303,7 +303,7 @@ void attract_coin_title_2pj(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case -32:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -30:
 			attract_next_scene_2pj();
@@ -312,7 +312,7 @@ void attract_coin_title_2pj(uint16_t u, uint8_t d)
 			attract_title_clear_2pj();
 			return;
 		case -26:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case -24:
 			title_show_notices();
@@ -324,22 +324,22 @@ void attract_coin_title_2pj(uint16_t u, uint8_t d)
 			demo_start_2pj();
 			return;
 		case -18:
-			demo_play_2pj(u);
+			demo_play_2pj(controls_port);
 			return;
 		case -16:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case -14:
 			high_scores_draw_background();
 			return;
 		case -12:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case -10:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case -8:
-			warning_start(u);
+			warning_start(controls_port);
 			return;
 		case -6:
 			warning_first_page();
@@ -348,7 +348,7 @@ void attract_coin_title_2pj(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case -2:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		}
 		break;

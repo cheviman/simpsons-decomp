@@ -3,7 +3,7 @@
  *    Description: the object that runs a script of commands (types E8, E9, 2A)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -541,7 +541,7 @@ void scripted_object_wait(uint16_t object, uint16_t script_cursor)
 
 	operand_place = script_cursor;
 	script = operand_place + 1u;
-	OBJECT(object)->scripted_object.wait = mem_read8(operand_place);
+	OBJECT(object)->scripted_object.wait = SCRIPT_OPERAND(operand_place);
 	OBJECT(object)->scripted_object.script = script;
 	leftover_y = script;
 }
@@ -993,7 +993,7 @@ void scripted_object_wait_landing(uint16_t object, uint16_t script_cursor)
 
 	operand_place = script_cursor;
 	script = operand_place + 1u;
-	OBJECT(object)->scripted_object.landing_floor = mem_read8(operand_place);
+	OBJECT(object)->scripted_object.landing_floor = SCRIPT_OPERAND(operand_place);
 	OBJECT(object)->scripted_object.script = script;
 	leftover_y = script;
 }
@@ -1343,7 +1343,7 @@ void scripted_object_wait_x(uint16_t object, uint16_t script_cursor)
 
 	operand_place = script_cursor;
 	script = operand_place + 2u;
-	OBJECT(object)->scripted_object.wait_x = mem_read16(operand_place);
+	OBJECT(object)->scripted_object.wait_x = SCRIPT_OPERAND_16(operand_place);
 	OBJECT(object)->scripted_object.script = script;
 	leftover_y = script;
 }

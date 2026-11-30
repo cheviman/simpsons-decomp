@@ -61,12 +61,12 @@ struct layer_map 12 rom
 field layer_map 00 tiles u16
 # the work RAM's variables, by address: its scroll (07C623 "LDD [#$02,X]", 07C633 "LDD [#$04,X]") and what the engine
 # adds to it (07C5A5 "ADDD [#$0A,X]", 07C636 "ADDD [#$0C,X]", 07C6A4 "ADDD [#$0E,X]")
-field layer_map 02 scroll_x u16
-field layer_map 04 scroll_y u16
+field layer_map 02 scroll_x u16 scroll_axis
+field layer_map 04 scroll_y u16 scroll_axis
 # (with its type, in the section of the program's data by name below: layer_map.maps, layer_map.unk_08)
-field layer_map 0A offset_x u16
-field layer_map 0C offset_y u16
-field layer_map 0E offset_y2 u16
+field layer_map 0A offset_x u16 map_offset
+field layer_map 0C offset_y u16 map_offset
+field layer_map 0E offset_y2 u16 map_offset
 # (with its type, in the section of the program's data by name below: layer_map.maps_high, layer_maps)
 07ECA1  table  layers[2]  layer_map
 # by scene (direct page 75: 00-7F the first table, 80-FF the high one, bit 7 dropped), the address of a list of
@@ -109,7 +109,7 @@ field spawn 06 level u8
 # the object's kind (07C9F5 "LDA #$07,X; STA #$01,U")
 field spawn 07 kind u8
 # by scene (07C96B "LDX #$EFBC; LDA <$67; ASLA; LDX [A,X]"): where in bank 1B the scene's list's address is
-07EFBC  table  spawn_list_places[12]  u16
+07EFBC  table  spawn_list_places[12]  u16  spawn_list
 036000  table  spawn_lists[12]  u16
 # by direct page 61 (07C985 "LDU #$EFD4; LDB <$61; LDB B,U"), times 2 into 1886
 07EFD4  table  enemy_speeds_by_rank[32]  u8
@@ -430,9 +430,9 @@ field part_offset 02 dz s8
 # pressed controls (4842 + 4 x player, which 079248 keeps: "LDA #$01,X; COMA; ANDA ,X; STA #$02,X"), and the
 # player's bonus object (4A40 + C0 x player: 0200C1 / 02083C "LDX #$05,U")
 struct bonus_player 07 rom
-field bonus_player 00 presses u16
+field bonus_player 00 presses u16 byte_variable
 field bonus_player 02 bit u8
-field bonus_player 03 controls_pressed u16
+field bonus_player 03 controls_pressed u16 byte_variable
 field bonus_player 05 object u16
 # by player: 0200BB "LDU #$7BC8; ASLA; LDU A,U" (A from 18EE, the player), 02027A/020330/02080E/020834/
 # 02087F the same in loops over the 4 players, 0208B8 "LDX #$7BC8; LDU ,X" (any press: sound 2900). Only bonus 1's
@@ -560,12 +560,12 @@ field xz_offset 01 dz s8
 struct name_entry_player 19 rom
 field name_entry_player 00 sprites u16
 field name_entry_player 02 high_score_entry u16
-field name_entry_player 04 controls_pressed u16
-field name_entry_player 06 initials u16
-field name_entry_player 08 score u16
-field name_entry_player 0A controls_held u16
+field name_entry_player 04 controls_pressed u16 byte_variable
+field name_entry_player 06 initials u16 name_initials
+field name_entry_player 08 score u16 word_variable
+field name_entry_player 0A controls_held u16 byte_variable
 field name_entry_player 0C tiles u16
-field name_entry_player 0E repeat_wait u16
+field name_entry_player 0E repeat_wait u16 byte_variable
 field name_entry_player 10 place_x u16
 field name_entry_player 12 place_y u16
 field name_entry_player 14 score_x u16
@@ -578,7 +578,7 @@ field name_entry_player 18 colour u8
 # the players' scores' addresses (49D4 49DC 49E4 49EC), which 022307 sorts the players by: 02231D "LDX #$7516" once,
 # then 022331 "LDA ,Y; ASLA; LDD [A,X]" and 022339 "LDA ,U; ASLA; LDD [A,X]" (the two DATA16 reads)
 023516  table  player_score_addresses[4]  u16
-elements score_address u16
+elements score_address u16 word_variable
 
 # the two letters after a place, by place 0-9 (0220E9 "LDY #$751E", 0220EC "LDA ,X" the place, 0220EE "ASLA", 0220EF
 # "LEAY A,Y", 0220F1 "LDA ,Y+" and 022104 "LDA ,Y", each printed by 022730): "ST" "ND" "RD" "TH" x 7
@@ -767,8 +767,8 @@ field shake_step 01 fraction u8
 # 02642C-026436 the other one): the addresses of the layer's x and y scroll (48BE 48C5, 48CE 48D5: layers' scroll_x
 # and scroll_y), which 026483 moves (026483 "LDY ,X" ... 026496 "LDY #$02,X")
 struct layer_scroll 04 rom
-field layer_scroll 00 x u16
-field layer_scroll 02 y u16
+field layer_scroll 00 x u16 scroll_axis
+field layer_scroll 02 y u16 scroll_axis
 027A37  table  layer_scroll_records[2]  u16 layer_scroll
 # the 2 records (pieces 027A3B, 027A3F)
 027A3B  table  layer_scrolls[2]  layer_scroll
@@ -2261,16 +2261,16 @@ field gauge_step 01 bottom u8
 field gauge_player 00 bit u8
 field gauge_player 01 number u8
 field gauge_player 04 unused_04 u16
-field gauge_player 06 lives u16
+field gauge_player 06 lives u16 player_values
 field gauge_player 08 lives_tiles u16
 field gauge_player 0A continue_tiles u16
-field gauge_player 0C health u16
+field gauge_player 0C health u16 byte_variable
 field gauge_player 0E gauge_tiles u16
 field gauge_player 10 unused_10 u8
 field gauge_player 11 unused_11 u8
-field gauge_player 12 score u16
+field gauge_player 12 score u16 word_variable
 field gauge_player 14 score_tiles u16
-field gauge_player 16 status u16
+field gauge_player 16 status u16 byte_variable
 
 # the rank's base, read by 040C65 through X with its index from two paths, <$14 or 1: 040C65 "LDX #$7782", 040C6D "LDA
 # <$14" / 040C72 "LDA #$01", 040C74 "LDA A,X", 040C76 "ADDA <$61". The table is rank_base; the read through X
@@ -2399,19 +2399,19 @@ elements sound_test_command u16
 struct player 1B rom
 # its newly pressed controls (4842 + 4 x player: 07924D-079265 keep each player's controls at 4840 + 4n, last frame's
 # at +1, the newly pressed at +2, the held at +3): 07B75C "LDA [,X]; ANDA #$B0" (start and the two buttons: it joins)
-field player 00 pressed u16
+field player 00 pressed u16 byte_variable
 # the flag its coin slot's record keeps once the slot has given it a credit (481E = the record 4817 + 8n's byte 7:
 # 079242 "LDA #$01; STA #$07,U"; while it is clear a credit takes direct page 3A's coins more, 079221 "LDB #$07,U; BNE;
 # ADDA <$3A"), cleared when the player leaves the game (07B88B and 07B9E3 "CLR [#$02,X]")
-field player 02 credit_given u16
-field player 04 lives u16
+field player 02 credit_given u16 byte_variable
+field player 04 lives u16 byte_variable
 field player 06 bit u8
 # its continue countdown: BCD seconds then frames (07B82D "LDA #$20; STA [#$07,X]"; 07B86E "LDY #$07,X; INC #$01,Y;
 # CMPA #$3C" a second, "LDA #$99; ADDA ,Y; DAA" down by one), and the game-over wait's frames (07B89D "INC [#$07,X];
 # LDA [#$07,X]; CMPA #$C0")
 # its score, a BCD word (49D4 + 8n): the score jobs 03-06 add to it (079828 "LDX #$49D4; LBRA $96FD" ... 07983A "LDX
 # #$49EC"), 07B7B6 "LDD [#$09,X]" checks it against the high scores (079718: the 10 records at 4983) when it leaves
-field player 09 score u16
+field player 09 score u16 word_variable
 # its initials for the high score table: MRG, HMR, BRT, LSA (07B7C6 "LDD #$0B,X; STD <$F0", 07B7CC "LDA #$0D,X; STA
 # <$F2", copied into the high score record by 079743-079779)
 field player 0B initial_1 u8
@@ -2420,31 +2420,31 @@ field player 0D initial_3 u8
 field player 0E number u8
 # its life the game keeps between stages (49D2 + 8n): 07B7A5 "LDA #$28; STA [#$0F,X]" when it joins, 07B6B6-07B6C3
 # "LDA #$28; STA ,U" for each player playing at a stage's start, 020A17-020A21 "ADDA #$14 ... CMPA #$28" a refill
-field player 0F life u16
+field player 0F life u16 byte_variable
 # its controls block (4840 + 4n: this frame, last frame, newly pressed, held: 07924D-079265); nothing reads it through
 # the record
 field player 11 controls u16
 # its object's hit points (the player object 4A40 + C0 x player's field 1B, which 07C2E0 "LDA #$1B,X; SUBA #$1C,U"
 # lowers by the hitter's power): 07B7A8 "STA [#$13,X]" (28) when it joins
-field player 13 object_life u16
+field player 13 object_life u16 byte_variable
 # its object's kind (field 04, the sprite set): 07A0EC "LDA <$F0", 07A0EF "STA [#$15,U]" (07A174-07A177 likewise
 # through X): the player's number (00 marge, 01 homer, 02 bart, 03 lisa)
-field player 15 object_kind u16
+field player 15 object_kind u16 byte_variable
 # its state (49D7 + 8n), by which 07B71E "LDA [#$17,X]; ASLA; JSR [A,Y]" runs the routines at E803: 0 out (07B731:
 # credits make it 1), 1 may join (07B74F: start with a credit, lives from direct page 5A, then 2), 2 playing (07B7E8:
 # no lives left makes it 3, 07B83F), 3 the continue countdown (07B843: a credit makes it 5, the countdown's end 4),
 # 4 game over (07B897: C0 frames, then 0), 5 joining again (07B74F)
-field player 17 state u16
+field player 17 state u16 byte_variable
 # whether it plays (49F0 + n): 2 playing (07B7DF, 07B7EA), 1 while its continue countdown runs (07B83A, 07B845),
 # 0 neither (07B731 "CLR [#$19,X]"); 07B8BA-07B8D8 and 07B901-07B922 "LDA $49F0; CMPA #$02" (anyone playing),
 # 07B6BB "LDA ,X; CMPA #$02" (the life refilled at a stage's start)
-field player 19 play_status u16
+field player 19 play_status u16 byte_variable
 
 # the addresses of the players' newly pressed controls (4842, 4846, 484A, 484E: the same as each player record's
 # field 00): 07979A "LDX #$E449", 07979D "LDA <$F0; ASLA", 0797A1 "LDA [A,X]; ANDA #$30" (the two buttons) for each
 # player whose bit is in direct page 50 (07978C "LDB <$50", 4 of them: 079792 "CMPA #$04"): any of them skips (a story);
 # kref: 0797A1 reads 07E449-07E450
-07E449  table  player_presses[4]  u16
+07E449  table  player_presses[4]  u16  byte_variable
 
 # what the score jobs add to a player's score (by the job's argument B): 0796FF "LDU #$E445", 079702 "ASLB", 079703
 # "LEAU B,U", 079705 "LDA #$01,U; ADDA #$01,X; DAA; STA #$01,X", 07970F "LDA ,U; ADCA ,X; DAA; STA ,X": a BCD word
@@ -3886,7 +3886,7 @@ param queue_sound d command
 param queue_sound_unless_attract d command
 param queue_sound_always d command
 param queue_job d job
-param add_score x score
+param add_score x score bcd_word
 param add_score d addition
 param high_score_rank d score
 param insert_high_score d place
@@ -14031,7 +14031,7 @@ scoped object car_doors 3B timer u8
 # kind 93's: 036062 "STA #$3B,X", 03606B "DEC #$3B,X"
 scoped object kid_in_sunglasses 3B timer u8
 # the doors' list pointer (03637E's U: the kind's table of lists, 0361BC's door_spawn_lists)
-param door_let_out_list u lists
+param door_let_out_list u lists door_spawn_list
 
 # ======== bank 1C: the players ========
 # Bank 1C runs the 4 players' objects (4A40 + C0 x player, each with its second sprite at +60, bank 1F's). Every
@@ -14692,7 +14692,7 @@ param player_request_scroll u player object.player
 comment player_place_carried Places the object in X at the offsets Y gives for the player's character (x turned by its facing, then its height).
 param player_place_carried u player object.player
 param player_place_carried x carried
-param player_place_carried y offsets
+param player_place_carried y offsets carried_offset
 # 0399E3 "SEX; ADDD #$16,U; STD #$16,X", "SUBD #$0002; STD #$11,X" (just in front), x and y fractions, speeds, "ORA
 # #$80; STA #$06,X"
 0399E3  func  player_place_carried_above
@@ -20877,7 +20877,7 @@ local bear_break_out 03C9C3,03C9E8 a control
 # PUSHS D; PULLS X"; 03C9DC "LDU #$0100", 03C9DF "CLRA", 03C9E0 "BSET A,X,U")
 local bear_break_out 03C9BB u cell_place
 local bear_break_out 03C9DC,03C9E0 u count
-local bear_break_out 03C9DA,03C9E0 x floor_row
+local bear_break_out 03C9DA,03C9E0 x floor_row floor_cell
 local bear_break_out 03C9DF a fill
 # what the cage parts do, through 184A (bear_part reads it as its phase): 0/1 shake while the wait counts (03CA0B
 # "CLRB", 03CA0C "ANDA #$10", 03CA10 "INCB"), 2 fly off (03CA07 "LDB #$02"); 03CA11 "STB $184A"
@@ -21389,9 +21389,9 @@ local charging_scenery_clear_floor 02C994,02C997,02C99D,02C9A0,02C9A6,02C9A9 y c
 # / 02C7F4 / 02C89E "LEAU B,U": the row + the column)
 local floor_blocker_write_cells 02B2C7,02B30F a control
 local platform_scenery_write_cells 02C7CC,02C814 a control
-local floor_blocker_write_cells 02B2EF u place
-local platform_scenery_write_cells 02C7F4 u place
-local platform_scenery_clear_floor 02C89E u place
+local floor_blocker_write_cells 02B2EF u place floor_cell
+local platform_scenery_write_cells 02C7F4 u place floor_cell
+local platform_scenery_clear_floor 02C89E u place floor_cell
 # the platform's reactions by field 28 (02C8B1 "LDU #$7D1D"; "LDA #$28,X; ASLA; JMP [A,U]"), which
 # platform_scenery_react hands back
 local platform_scenery_react_steps 02C8B1 u steps
@@ -22226,7 +22226,7 @@ local moes_street_scenery_dropper_start 02C314 b floor_place_low
 # 02C380 "LDA <$0F; ORA #$02; STA <$0F; STA $1FC2" and 02C3E7 "LDA <$0F; ANDA #$FC": the board control bits written
 local moes_street_scenery_dropper_write_floor 02C383,02C3EA a control
 # 02C3B1 "LDU #$38,X; ANDB #$3F; LEAU B,U": the floor map's place of the column's top cell, written down 6 rows
-local moes_street_scenery_dropper_write_floor 02C3B6 u floor_place
+local moes_street_scenery_dropper_write_floor 02C3B6 u floor_place floor_cell
 # done: objects/moes_street_scenery.c
 
 # ======== objects/woman_in_apron.c ========
@@ -22696,7 +22696,7 @@ local obstacle_raise_floor 02CCA6 a raised_cell
 # 02CC75-02CC93 "LDB #$34,X; SUBB #$01; ... ANDB #$3F; LEAU B,U; ... INCB", 02CC9E "LDB <$F5": the floor map's column
 local obstacle_raise_floor 02CC78,02CC80,02CC93,02CC9E,02CCB1,02CCB7 b column
 # 02CC4E (floor_cell_under's U), 02CC7D / 02CCAE "LDU #$38,X; ANDB #$3F; LEAU B,U": a cell's place in the floor map
-local obstacle_raise_floor 02CC4E,02CC82,02CCB3 u floor_place
+local obstacle_raise_floor 02CC4E,02CC82,02CCB3 u floor_place floor_cell
 # 02CCEA "LDA <$0F; ORA #$02" and 02CD1C "LDA <$0F; ANDA #$FC": the board control bits
 local obstacle_restore_floor 02CCED,02CD1F a control
 # 02CD05 "LDA #$33,X; ... STA ,U": the cell it kept, written back
@@ -22704,7 +22704,7 @@ local obstacle_restore_floor 02CD05 a old_cell
 # 02CCFB "LDB #$34,X; SUBB #$01", 02CD0B "ANDB #$3F", 02CD11 "INCB": the floor map's column
 local obstacle_restore_floor 02CCFE,02CD0B,02CD11 b column
 # 02CD08 "LDU #$38,X; ANDB #$3F; LEAU B,U; STA ,U": a cell's place in the floor map
-local obstacle_restore_floor 02CD0D u floor_place
+local obstacle_restore_floor 02CD0D u floor_place floor_cell
 # 02CD3A "LDY #$7A98; LBSR $85B4": its standing hit box record (else Y as it came)
 local obstacle_settle 02CD3A y box
 # 02CD55 "CLRD; LBSR $8638; ANDA #$0F; ASLA x3; CMPA #$17,X": floor_at_offset's offsets in, the cell under it out (A)
@@ -22933,7 +22933,7 @@ local scenery_block_floor 02D24A a no_floor
 # 02D245 "LDB #$34,X; SUBB #$02", 02D24F "ANDB #$3F", 02D255 "INCB": the floor map's column
 local scenery_block_floor 02D248,02D24F,02D255 b column
 # 02D24C "LDU #$38,X; ANDB #$3F; LEAU B,U; STA ,U": a cell's place in the floor map (handed back)
-local scenery_block_floor 02D251 u floor_place
+local scenery_block_floor 02D251 u floor_place floor_cell
 # 02D26C "LDU #$7EB3; LDB #$29,X; ASLB; JMP [B,U]": its shake's step handlers by field 29
 local shaking_scenery_shake_steps 02D26C u step_handlers
 # 02D2DA "LDU #$7EBD; LDA #$28,X; ASLA; JMP [A,U]": the handlers by its action (field 28)
@@ -24488,11 +24488,11 @@ local player_work_heavy_object 039164 d first_animation
 # player_set_animation: Y the carrying offsets (0392C0 "LEAY A,Y; LDB ,Y+", A 8 x the held kind less 3 plus 2 x the player's kind: the
 # held object's x offset, then its height above), as player_place_carried's offsets; 0392ED the height handed to
 # player_place_carried_above
-param player_set_animation y carry_offsets
+param player_set_animation y carry_offsets xz_offset
 local player_set_animation 0392ED d height
 local player_set_standing 0386DB y carry_offsets
 # 03894A "LDX #$7E07; LEAX #$0A,X ... LDD ,X++": the jump attack's records read in turn
-local player_start_jump_attack 03894A,038952,038964,038970 x cursor
+local player_start_jump_attack 03894A,038952,038964,038970 x cursor jump_attack_setting
 # done: players/states.c
 
 # ======== parameters and locals: scenes, stages, attract ========
@@ -24608,12 +24608,12 @@ local blank_absent_player 0253E8,0253FA,025408 x place
 # 05ED64 "LDA <$78; ADDA #$01; BCC; LDA #$FF; STA <$78; CMPA #$20": skip_wait counted up to FF
 local game_start_portraits 05ED67,05ED6B a wait
 # 05ED74 "LDX #$4842", 05EDA8 "LEAX #$04,X": each player's controls (4842 + 4 x player)
-local game_start_portraits 05ED74,05EDA8 x controls
+local game_start_portraits 05ED74,05EDA8 x controls player_input
 # 05EDBE "LDX #$4842; LDA #$04", 05EDD7 "LEAX #$04,X", 05EDDD "DECA": each player's controls, four of them
-local game_start_join_players 05EDBE,05EDD7 x controls
+local game_start_join_players 05EDBE,05EDD7 x controls player_input
 local game_start_join_players 05EDC1,05EDDD a count
 # 05EDE1 "LDX #$4817", 05EDFC "LEAX #$08,X": each coin slot's credits (4817 + 8 x slot)
-local game_start_join_players 05EDE1,05EDFC x slot_credit
+local game_start_join_players 05EDE1,05EDFC x slot_credit coin_slot
 # 05EE53 "LDU ,X++" (a portrait area's tiles), 05EE61 "STB #$-2000,U; LEAU #$01,U", "ANDA #$07; ORA #$28" (kept in 2800-2FFF)
 local game_start_draw_portraits 05EE53,05EE65,05EE72,05EE79,05EE86 u tile
 # 05EEAB "LDX #$4F80", 05EEB8 "LDU #$7F14 ...; LDU A,U" (test_player_records), 05EEBE "BSR $6ED1", 05EEC0 "LEAX
@@ -24641,7 +24641,7 @@ local stage_7_boss_update 022A52 a state
 local name_entry_set_up 022037,022040,022055,022061 x ranked
 # 022042 "ASLA" (the player times 2: name_entry_player_records), 022046 "LEAU A,U" (its entry, 3842 + 4 x player)
 local name_entry_set_up 022042 a player_offset
-local name_entry_set_up 022046 u entry
+local name_entry_set_up 022046 u entry name_entry_slot
 # 02204B "LBSR $86A4" (high_score_rank: A the place), 02204E "ADDA <$F4" (one more for each player ranked before)
 local name_entry_set_up 02204B,02204E a place
 # 0220B0 "LDA ,X; ADDA #$01; DAA" (the place from 1, in decimal), 0220BB "LSRA" x4 (its tens)
@@ -24650,7 +24650,7 @@ local name_entry_set_up 0220BB a tens
 # 022129/02214C/022173: the score's digits, 10 (a blank) for the leading zeros (022131 "LDA #$10")
 local name_entry_set_up 022129,022131,02214C,022155,022173,02217B a digit
 # 022073 "LDX #$3842", 02219F "LEAX #$04,X": each player's entry (its place, bit 7 out of the table)
-local name_entry_set_up 022073,02219F x entry
+local name_entry_set_up 022073,02219F x entry name_entry_slot
 # 0221AD "LDX #$3852; LDA #$41; STA ,X+; LDD #$4040; STD ,X++": each player's initials, A then blanks
 local name_entry_set_up 0221AD,0221BC x initials
 # 022085 "LDU ,Y" (the player's sprites), then print_sprite_letter's and name_entry_print_tall_letter's
@@ -24664,17 +24664,17 @@ local name_entry_linger 0222B4 d timer
 # 022255 "LDX #$3842; LDA #$80; LDB #$04; ANDA ,X; LEAX #$04,X; DECB": whether every entry is done (bit 7)
 local name_entry_type_initials 022258,02225C a all_done
 local name_entry_type_initials 02225A,022261 b count
-local name_entry_type_initials 022255,02225E,022267,02228B,022296 x entry
+local name_entry_type_initials 022255,02225E,022267,02228B,022296 x entry name_entry_slot
 # 0222CD "LDX #$3860", 0222DC "LDA ,X" (a player of the ranking), 0222FD "LEAX #$02,X"
-local name_entry_save 0222CD,0222FD x ranked
+local name_entry_save 0222CD,0222FD x ranked name_entry_rank
 local name_entry_save 0222DC a player
 # 022309 "LDU #$3860", 022323 "LEAY #$02,U": the ranking sorted by swapping each player with a better one after it
-local name_entry_rank_players 022309,022358 u ranked
-local name_entry_rank_players 022323,02234B y other
+local name_entry_rank_players 022309,022358 u ranked name_entry_rank
+local name_entry_rank_players 022323,02234B y other name_entry_rank
 local name_entry_rank_players 022343 a player
 # name_entry_type_initials hands its entry (3842 + 4 x player); 02238D "LDA #$03,X" (the initial being typed),
 # 022390 "LDY #$06,U" (where the player's initials are), 022395 "LDB A,Y; CMPB #$62; LDB #$40" (the letter, wrapped)
-param name_entry_edit_initials x entry
+param name_entry_edit_initials x entry name_entry_slot
 local name_entry_edit_initials 02238D,0223BD,0223DC,0223E3 a initial
 local name_entry_edit_initials 022395,02239B,0223C5,0223CB b letter
 local name_entry_edit_initials 022390,0223C0,0223F7,022409 y initials
@@ -24689,13 +24689,13 @@ local name_entry_draw_picture 0224BE,0224E7,0224F3 u tile
 local name_entry_draw_picture 0224B7,0224CA,0224E5,0224FA x picture
 # 022569 "LDX #$1A00; ... STD ,X++": the layer's line scrolls, waved; 0225A4 "LDX #$2000", 0225B7 "STB #$0B,X; LEAX
 # #$10,X": each sprite's height
-local high_scores_wave_out 022569,022581 x line_scroll
-local high_scores_wave_out 0225A4,0225BA x sprite
+local high_scores_wave_out 022569,022581 x line_scroll word_variable
+local high_scores_wave_out 0225A4,0225BA x sprite sprite_entry
 local high_scores_wave_out 02257E b wave
 local high_scores_wave_out 0225B0,0225B5 b height
 # 02263C "LDU #$2000" (the sprite RAM, filled by print_sprite_letter), 02263F "STA <$F0" (the first place, counted
 # up in decimal: 02271B "LDA <$F0; ADDA #$01; DAA"), X the entries (initials, score, icon, 8 bytes each)
-param high_scores_print_entries x entry
+param high_scores_print_entries x entry high_score_record
 param high_scores_print_entries d first_place
 local high_scores_print_entries 02263C,022662,022676,022687,0226C5,022709 u sprite
 local high_scores_print_entries 02265C a tens
@@ -24708,7 +24708,7 @@ param print_sprite_letter d letter_and_colour
 local print_sprite_letter 022744 d colour
 param name_entry_print_tall_letter u sprite
 # 022757 "PUSHS A ... STA ,U" (the sprite's first byte), "STD #$0C,U" (its colour), "LEAU #$10,U" (the next)
-param put_sprite u sprite
+param put_sprite u sprite sprite_entry
 param put_sprite d colour
 # done: scenes/high_scores.c
 
@@ -24749,22 +24749,22 @@ local stage_7_scene_move_chain 0248CD,0248E1 u pair object
 # story_actor_continue (03E67C "LBRA $6273", the next operation) or stops for the frame with Y saved (03E3B5 "STY
 # #$2E,X; LBRA $667F": story_actor_finish_frame)
 param story_actor_next_operation x object object
-param story_actor_next_operation y script
-local story_actor_next_operation 03E273 y script
+param story_actor_next_operation y script story_operation
+local story_actor_next_operation 03E273 y script story_operation
 param story_actor_set_kind x object object
-param story_actor_set_kind y script
-local story_actor_set_kind 03E280 y script
+param story_actor_set_kind y script story_kind_operands
+local story_actor_set_kind 03E280 y script story_kind_operands
 param story_actor_set_animation x object object
-param story_actor_set_animation y script
+param story_actor_set_animation y script story_animation_operands
 local story_actor_set_animation 03E288 y script
 param story_actor_set_place x object object
-param story_actor_set_place y script
-local story_actor_set_place 03E29A y script
+param story_actor_set_place y script story_place_operands
+local story_actor_set_place 03E29A y script story_place_operands
 param story_actor_set_speeds x object object
-param story_actor_set_speeds y script
+param story_actor_set_speeds y script story_speed_operands
 local story_actor_set_speeds 03E2B4 y script
 param story_actor_set_accelerations x object object
-param story_actor_set_accelerations y script
+param story_actor_set_accelerations y script story_acceleration_operands
 local story_actor_set_accelerations 03E2C6 y script
 param story_actor_walk_to_without_turning x object object
 param story_actor_walk_to_without_turning y script
@@ -24773,85 +24773,85 @@ param story_actor_walk_to_partner y script
 param story_actor_walk_to x object object
 param story_actor_walk_to y script
 param story_actor_walk_to_object_in x object object
-param story_actor_walk_to_object_in y script
-local story_actor_walk_to_object_in 03E2E9 y script
+param story_actor_walk_to_object_in y script story_variable_operands
+local story_actor_walk_to_object_in 03E2E9 y script story_variable_operands
 param story_actor_set_target x object object
-param story_actor_set_target y script
-local story_actor_set_target 03E2F0 y script
+param story_actor_set_target y script story_target_operands
+local story_actor_set_target 03E2F0 y script story_target_operands
 param story_actor_put_in x actor object
 local story_actor_put_in 03E332,03E367,03E378,03E384 y script
 param story_actor_wait x object object
-param story_actor_wait y script
-local story_actor_wait 03E3B0 y script
+param story_actor_wait y script story_wait_operands
+local story_actor_wait 03E3B0 y script story_wait_operands
 param story_actor_set_accelerations_xy x object object
-param story_actor_set_accelerations_xy y script
+param story_actor_set_accelerations_xy y script story_acceleration_xy_operands
 local story_actor_set_accelerations_xy 03E3C0 y script
 param story_actor_line_up_players x object object
-param story_actor_line_up_players y script
-local story_actor_line_up_players 03E405 y script
+param story_actor_line_up_players y script story_line_up_operands
+local story_actor_line_up_players 03E405 y script story_line_up_operands
 param story_actor_set_hit_box x object object
-param story_actor_set_hit_box y script
-local story_actor_set_hit_box 03E418 y script
+param story_actor_set_hit_box y script story_hit_box_operands
+local story_actor_set_hit_box 03E418 y script story_hit_box_operands
 param story_actor_play_sound_if_player x object object
-param story_actor_play_sound_if_player y script
+param story_actor_play_sound_if_player y script story_sound_if_player_operands
 local story_actor_play_sound_if_player 03E422 y script
 param story_actor_play_kind_sound x object object
-param story_actor_play_kind_sound y script
+param story_actor_play_kind_sound y script story_sound_operands
 local story_actor_play_kind_sound 03E445 y script
 param story_actor_play_sound x object object
-param story_actor_play_sound y script
+param story_actor_play_sound y script story_sound_operands
 local story_actor_play_sound 03E44D y script
 param story_actor_halt x object object
 param story_actor_halt y script
 param story_actor_set_attributes x object object
-param story_actor_set_attributes y script
+param story_actor_set_attributes y script story_attributes_operands
 local story_actor_set_attributes 03E463 y script
 param story_actor_toggle_airborne x object object
 param story_actor_toggle_airborne y script
 param story_actor_wait_for_object x object object
-param story_actor_wait_for_object y script
+param story_actor_wait_for_object y script story_variable_operands
 local story_actor_wait_for_object 03E47E y script
 param story_actor_wait_for_players x object object
 param story_actor_wait_for_players y script
 param story_actor_random_player_faces x object object
-param story_actor_random_player_faces y script
-local story_actor_random_player_faces 03E4B0 y script
+param story_actor_random_player_faces y script story_face_operands
+local story_actor_random_player_faces 03E4B0 y script story_face_operands
 param story_actor_set_players_animation x object object
-param story_actor_set_players_animation y script
-local story_actor_set_players_animation 03E4E4 y script
+param story_actor_set_players_animation y script story_players_animation_operands
+local story_actor_set_players_animation 03E4E4 y script story_players_animation_operands
 param story_actor_face_object x object object
-param story_actor_face_object y script
-local story_actor_face_object 03E4EF y script
+param story_actor_face_object y script story_variable_operands
+local story_actor_face_object 03E4EF y script story_variable_operands
 param story_actor_wait_for_height x object object
-param story_actor_wait_for_height y script
+param story_actor_wait_for_height y script story_height_operands
 local story_actor_wait_for_height 03E50B y script
 param story_actor_put_in_child x object object
 param story_actor_put_in_child y script
 local story_actor_put_in_child 03E522 y script
 param story_actor_wait_for_camera x object object
-param story_actor_wait_for_camera y script
+param story_actor_wait_for_camera y script story_camera_operands
 local story_actor_wait_for_camera 03E528 y script
 param story_actor_set_variable x object object
-param story_actor_set_variable y script
+param story_actor_set_variable y script story_set_variable_operands
 local story_actor_set_variable 03E535 y script
 param story_actor_wait_for_x x object object
-param story_actor_wait_for_x y script
+param story_actor_wait_for_x y script story_x_operands
 local story_actor_wait_for_x 03E550 y script
 param story_actor_place_players x object object
-param story_actor_place_players y script
-local story_actor_place_players 03E561,03E585 y script
+param story_actor_place_players y script story_place_players_operands
+local story_actor_place_players 03E561,03E585 y script story_place_players_operands
 param story_actor_start_absent_players x object object
 param story_actor_start_absent_players y script
 param story_actor_wait_for_floor x object object
-param story_actor_wait_for_floor y script
+param story_actor_wait_for_floor y script story_floor_operands
 local story_actor_wait_for_floor 03E5C6 y script
 param story_actor_player_speaks x object object
-param story_actor_player_speaks y script
-local story_actor_player_speaks 03E636 y script
+param story_actor_player_speaks y script player_voice
+local story_actor_player_speaks 03E636 y script player_voice
 param story_actor_toggle_repeat_sound x object object
 param story_actor_toggle_repeat_sound y script
 param story_actor_wait_or_presses x object object
-param story_actor_wait_or_presses y script
+param story_actor_wait_or_presses y script story_wait_or_presses_operands
 local story_actor_wait_or_presses 03E65C y script
 param story_actor_stop x object object
 param story_actor_stop y script
@@ -24863,7 +24863,7 @@ param story_actor_remove x object object
 # 03E2D8 "PUSHS X; PULLS D; ADDD #$0060" (the actor's partner, 60 on), 03E2E9 "LDU ,Y++; LDD ,U" (the object kept at
 # an address the script gives): the object story_actor_set_target puts in script_target (03E2ED "STD #$37,X")
 param story_actor_set_target d target object
-local story_actor_walk_to_object_in 03E2E9 u target_address
+local story_actor_walk_to_object_in 03E2E9 u target_address object_variable
 # 03E420 "LDU ,Y++" (the sound), 03E422 "LDB ,Y+" (the player), 03E432 "PULLS X" (the actor back), 03E43B "TFR U,D;
 # LBSR $8680" (queue_sound)
 local story_actor_play_sound_if_player 03E420 u sound
@@ -24895,9 +24895,9 @@ local story_actor_player_speaks 03E5D8 x player object
 local story_actor_player_speaks 03E639 x object object
 local story_random_player 03E7CD,03E7E5,03E7ED x player object
 # 03E3CD "LDU #$704C; LEAU A,U", 03E3F2 "LDB ,U+": the players' places in the line, by the frame count
-local story_actor_line_up_players 03E3D0,03E3F2 u line_offsets
+local story_actor_line_up_players 03E3D0,03E3F2 u line_offsets line_up_order
 # 03E55E "STU <$F8", 03E568 "LDU #$705C", 03E576 "LDD ,U++; STD #$0C,X": each player's place
-local story_actor_place_players 03E568,03E576 u places
+local story_actor_place_players 03E568,03E576 u places story_player_offset
 # 03E5A4 "LDU #$70F8; LDU A,U" (a script by the number of players), 03E5B9 "STU #$2E,X" (each absent player's),
 # 03E5A9 "LDB <$50" (the players playing), 03E5B1 "LSRB" (one bit each)
 local story_actor_start_absent_players 03E5A7 u absent_script
@@ -24907,16 +24907,16 @@ local story_actor_start_absent_players 03E5A9,03E5B1 b playing
 local story_actor_put_in 03E398,03E3A3 x child_slot
 local story_actor_put_in 03E330,03E3AB x actor object
 # 03E689 "LDA #$0B; PUSHS X; LEAX #$43,X; TFR X,Y; ... LDX ,Y++; BEQ; PUSHS Y; LBSR $605A": each child run
-local story_actor_finish_frame 03E690,03E694,03E69D y child_slot
+local story_actor_finish_frame 03E690,03E694,03E69D y child_slot story_child_slot
 local story_actor_finish_frame 03E689,03E6A1 a count
 # 03E719 "LDY #$40,X; LEAY #$43,Y; ... CMPX ,Y++": the parent's child slots, this one's cleared
-local story_actor_remove 03E71C,03E724 y child_slot
+local story_actor_remove 03E71C,03E724 y child_slot story_child_slot
 # 03E777 "PUSHS X; LEAX #$1C,X; LDU #$003D; CLRA; BSET A,X,U; PULLS X": the actor's fields from 1C cleared
 local story_actor_remove 03E779,03E780 x fields
 local story_actor_remove 03E77C,03E780 u count
 # 03E7A3 "TFR U,X; LDA #$0B; LEAX #$43,X; LDU ,X++; ... CLR #$00,U; BSR $67A3" (each child removed, and its own)
 param story_actor_remove_children u parent object
-local story_actor_remove_children 03E7A9,03E7AC x child_slot
+local story_actor_remove_children 03E7A9,03E7AC x child_slot story_child_slot
 local story_actor_remove_children 03E7AC u child object
 local story_actor_remove_children 03E7A7,03E7B5 a count
 # 03E1CB "CLRD; LDU #$002F; BSET A,X,U": a player's fields from 28 cleared (03E1B2 "LDX #$4A68" ... "LDX #$4CA8")
@@ -25108,8 +25108,8 @@ local hurry_up_timer 040D21 u hurry_object object
 local set_spawn_level 040D3A,040D41,040D46 a level
 # 07BAA0 "LDA <$67; ASLA; LDX A,X" (the scene's music by stage part), 07BAA6 "LDA <$80; ASLA" (the part, twice as far
 # in scene 6, which has two), 07BAB4 "LDD ,X++; LBSR $97E3"
-param play_scene_music x music_by_scene
-local play_scene_music 07BAA4,07BAB4 x scene_music
+param play_scene_music x music_by_scene scene_music_address
+local play_scene_music 07BAA4,07BAB4 x scene_music scene_music_command
 local play_scene_music 07BAA9,07BAB1 a part_offset
 # 02AD2A/02AD3C "LBSR $862C" (spawn_child: the new child in U), 02AD41 "STX #$2A,U" (this object its parent)
 local cleared_wave_start 02AD2A,02AD3C u child object
@@ -25135,9 +25135,9 @@ local cemetery_scroll_up 02614E a scroll_high
 # 026167 "LDA <$AB; ASLA; ... LDU #$7948; LEAU B,U; JMP [A,X]": stage 5's scroll step and its place's record
 local stage_5_scroll 02616A a step_offset
 local stage_5_scroll 02616E u part
-param stage_5_next_part u part
+param stage_5_next_part u part scroll_part
 # 026172 "LDD <$AC; CMPD ,U++" (the part's place), then its sound command
-local stage_5_next_part 026175 u part
+local stage_5_next_part 026175 u part scroll_part
 # 02620E "SEX; ADDD <$86; STD <$86; STD $1FA0": the sprites' scroll x, shaken
 local screen_shake_advance 02620F a sprite_scroll_x_high
 local screen_shake_advance 02620F b sprite_scroll_x_low
@@ -25145,12 +25145,12 @@ local screen_shake_advance 02620F b sprite_scroll_x_low
 # ratios, its flags, read on by camera_check_x, camera_check_y, camera_scroll_layers, 0262AC "LDA ,U+")
 local camera_update 02625A,02626F,026271,02629A,0262AC u entry_data
 param camera_check_x x entry
-param camera_check_x u entry_data
-local camera_check_x 0262EF,0262F1,0262F5,0262FE,026300 u entry_data
+param camera_check_x u entry_data camera_check
+local camera_check_x 0262EF,0262F1,0262F5,0262FE,026300 u entry_data camera_check
 param camera_check_y x entry
-param camera_check_y u entry_data
-param camera_scroll_layers u entry_data
-local camera_scroll_layers 026413,02643E u entry_data
+param camera_check_y u entry_data camera_check
+param camera_scroll_layers u entry_data camera_scroll
+local camera_scroll_layers 026413,02643E u entry_data camera_scroll
 # each check's handler gets the check (its kind, then 0262F8 "LDD #$01,U": its x, or 026354 "LDA #$01,U": its ratio)
 param camera_next_entry_at_x u check
 # 02634E "LDD <$E0" (the y move), 026357 "LBSR $64E1" (camera_scale_move: the x move it makes)
@@ -25168,9 +25168,9 @@ local camera_scroll_layers 026442 d layer_x_move
 local camera_scroll_layers 026448 d y_move
 local camera_scroll_layers 026450 d layer_y_move
 # 026483 "LDY ,X" (where the layer's scroll x is), 026496 "LDY #$02,X" (its scroll y)
-local layer_scroll_move 026483,026496 y scroll_variable
+local layer_scroll_move 026483,026496 y scroll_variable scroll_axis
 # 0264AB "LEAX #$04,X; STX <$A4; LDU #$02,X": the stage record's next entry
-local camera_next_entry 0264B1 u entry_data
+local camera_next_entry 0264B1 u entry_data camera_check
 param camera_entry_start_going_up x entry
 param camera_entry_start_going_down x entry
 # 0264D8 "CLRB; SUBD <$AD; INCA; STD <$DE": the x move to just past the last entry's x
@@ -25353,7 +25353,7 @@ local palette_effect_command 07BDAB a command
 param palette_effect_reverse x step
 # command 82: X the command's step (07BDC1 "LDA #$01,X": the times to go back, FF for ever; 07BDD0 "LDX #$02,X": the
 # step it goes back to)
-param palette_effect_repeat x step
+param palette_effect_repeat x step palette_effect_repeat_step
 local palette_effect_repeat 07BDC1 a repeat_count
 # the board's control byte with the palette RAM shown (07BDEB "ORA #$01") and hidden (07BE04 "ANDA #$FC"); the colour
 # from the job (07BDF6 "LDD #$01,U; STD $0C00")
@@ -25453,8 +25453,8 @@ local game_mode_frame 07A3AA y gauge_counters
 # end_game: each player's play status (07B6B3 "LDX #$49F0; LDA ,X; CMPA #$02", 07B6C8 "LEAX #$01,X") and the life it
 # keeps between stages (07B6B6 "LDU #$49D2; LDA #$28; STA ,U", 07B6CB "LEAU #$08,U"), the 4 players (07B6B9 "LDB
 # #$04", 07B6CE "DECB")
-local end_game 07B6B3,07B6C8 x play_status
-local end_game 07B6B6,07B6CB u health_address
+local end_game 07B6B3,07B6C8 x play_status byte_variable
+local end_game 07B6B6,07B6CB u health_address byte_variable
 local end_game 07B6B9,07B6CE b players_left
 # done: game/game.c
 
@@ -25478,7 +25478,7 @@ local game_over_start 07B47F,07B486 y clear_from
 local game_over_start 07B481,07B486 x clear_to
 local game_over_start 07B483,07B486 u count
 # each player's score (07B4CE "LDX #$49D4", 07B4D1 "LDD ,X; LBSR $971A", 07B4DD "LEAX #$08,X")
-local game_finish 07B4CE,07B4DD x score_address
+local game_finish 07B4CE,07B4DD x score_address word_variable
 # done: game/game_over.c
 
 # ---- game/score.c ----
@@ -25486,7 +25486,7 @@ local game_finish 07B4CE,07B4DD x score_address
 local add_score 079705 a addition_low
 local add_score 079708 a low_sum
 # each high score's score (07971D "LDX #$4983": the table's first record's score, 07972A "LEAX #$08,X")
-local high_score_rank 07971D,07972A x high_score_address
+local high_score_rank 07971D,07972A x high_score_address word_variable
 # insert_high_score: the place the new score goes (079750 "LDA <$E8; CMPA <$E9"), the records moved down a place
 # (07974D "LDX #$49C8", 07975E "LDD #$-08,X; STD ,X++", 07976C "LEAX #$-10,X"), then the new one written (07977B "STD
 # ,X++") from the initials and score at 48F0 (079776 "LDU #$48F0", 079779 "LDD ,U++")
@@ -25759,8 +25759,8 @@ local fill_floor_map_row 07C87D a wrapped
 # copy_block_floor_column / _row (07C7BC "LBSR $C6F1", 07C871 "LBSR $C71F")
 local fill_floor_map_column 07C7B6,07C7BC,07C7CC y floor_place
 local fill_floor_map_row 07C86B,07C871,07C884 y floor_place
-param copy_block_floor_column y floor_place
-param copy_block_floor_row y floor_place
+param copy_block_floor_column y floor_place floor_map_cell
+param copy_block_floor_row y floor_place floor_map_cell
 # the board's control byte with the sprite RAM view on (07C78E/07C845 "ORA #$02") and off (07C7E6/07C8A5 "ANDA #$FC")
 local fill_floor_map_column 07C78E,07C7E6 a control
 local fill_floor_map_row 07C845,07C8A5 a control
@@ -25781,8 +25781,8 @@ param copy_block_floor_row x block
 # 07C6CE "LEAX #$04,X"; 07C6C6 "LDA ,X", 07C6E3 "LDA ,X+")
 local draw_block_column 07C6C2 b colour
 local draw_block_row 07C6DF b colour
-local draw_block_column 07C6C4,07C6CE x tile_cell
-local draw_block_row 07C6E1,07C6E3 x tile_cell
+local draw_block_column 07C6C4,07C6CE x tile_cell block_tile
+local draw_block_row 07C6E1,07C6E3 x tile_cell block_tile
 local draw_block_column 07C6C6 a tile
 local draw_block_row 07C6E3 a tile
 # the floor pattern's cells (07C708/07C733 "LEAX A,X" in block_tile_flags, 07C713 "LEAX #$04,X", 07C73A "LDB ,X+")
@@ -25813,7 +25813,7 @@ local set_area_tile_banks 07C934,07C93C a scene_number
 # floor_cell_at hands back the floor map's cell: its address in U (079543 "LEAU D,U" from 4000) and in D its value in
 # A (bits 0-3 the floor's height in steps of 8, 4-5 the priority, bit 7 no floor) with B the cell's column (079545 "LDA
 # ,U", 079547 "RTS"); floor_ahead, floor_ahead_x and floor_ahead_y hand the same D on (0794C5/0794D5/0794E7 "BSR $94EB")
-local floor_cell_at 079543 u cell_address
+local floor_cell_at 079543 u cell_address floor_cell
 local floor_cell_at 079547 d cell
 # the floor's cell under the object (07CE0A "LBSR $9495", "STA <$F0") and where its speeds take it (07CE38 "LBSR
 # $94D9", "STA <$F1"); in check_floor_ahead the cells ahead in y (07CE4F/07CEC3 "LBSR $94B9") and in x (07CE69/07CEA1
@@ -25835,9 +25835,9 @@ param set_climb_speed d target_level
 # 07CCB0 "NEGA" past the quarter, 07CCB1 "LDA A,U" the table's value, 07CCB4 "TSTB; BEQ", 07CCB6 "MUL"), walk_sine_from_
 # table (07CCC3-07CCD4: 07CCD1 "LDB A,U", the value times 16); U the quarter wave's table (07CCA0 "LDU #$F061" sines,
 # 07CCC0 the walk's)
-param scaled_sine_from_table u quarter_wave
+param scaled_sine_from_table u quarter_wave sine
 param scaled_sine_from_table d heading
-param walk_sine_from_table u quarter_wave
+param walk_sine_from_table u quarter_wave sine
 param walk_sine_from_table d heading
 param set_speeds_from_direction d heading
 param set_walk_speeds_from_direction d heading
@@ -25977,7 +25977,7 @@ local update_sprites 07984E,079867 a control
 # 079AAE "LEAU #$10,U", 079AC0 "LDU #$59,U"), each numbered (079A9F "LDA <$F1", 079AA7 "CLRA" for an object hidden
 # behind: "STA #$01,U")
 local sort_objects_by_depth 079A3A u rows
-local sort_objects_by_depth 079A7C,079A89 y row_place
+local sort_objects_by_depth 079A7C,079A89 y row_place depth_row
 local sort_objects_by_depth 079A9F,079AA7 a sprite_order
 # draw_object: the object's kind (079B03 "LDB #$04,X", 079B1F "ANDB #$7F" the high kinds), its set's animations
 # (079B3E "LDU #$6000", 079B42 "LDU D,U"), the frame's record (079B74/079BAF "LDA ,U+" its flags and sprites' count,
@@ -26252,13 +26252,13 @@ local bonus_1_rise 0205AE d height
 # bonus_1_results: each player's wait before its flight, its place times 15 (02020F "LDU #$48F0", 020247 "LDA #$0F",
 # 020249 "LDB ,U+", 02024B "MUL", 02024C "STB ,Y") at 18E4 (020212 "LDY #$18E4", 020245 "PULLS Y", 02024E "LEAY
 # #$01,Y"); the player (020257 "LDA ,S; CMPA #$04")
-local bonus_1_results 02020F,020249 u places
+local bonus_1_results 02020F,020249 u places byte_variable
 local bonus_1_results 02024B b wait
-local bonus_1_results 020212,020245,02024E y wait_place
+local bonus_1_results 020212,020245,02024E y wait_place byte_variable
 local bonus_1_results 020257 a player_number
 # bonus_1_fly_away: the waits (0202E4 "LDU #$18E4", 0202F3 "PULLS U", 0202FD "LEAU #$01,U"), the balloons gone
 # (020308 "LDA $18EC; CMPA #$04")
-local bonus_1_fly_away 0202E4,0202F3,0202FD u wait_place
+local bonus_1_fly_away 0202E4,0202F3,0202FD u wait_place byte_variable
 local bonus_1_fly_away 020308 a flown
 # bonus_1_popped: the flyer's animation done (0205C9 "LDA #$06,X", 0205CC "ANDA #$01")
 local bonus_1_popped 0205CC a animation_done
@@ -26280,7 +26280,7 @@ local bonus_1_put_players 0207A7 b part_field
 # bonus_1_press_sound: the players' records (0208B8 "LDX #$7BC8", 0208C4 "LEAX #$02,X"; 0208BB "LDU ,X"), their
 # presses (0208B5 "CLRA", 0208C2 "ORA [,U]", 0208D2 "ANDA #$3F"), the frames since the last sound (0208D6 "LDA
 # $18ED"), the player's number (0208C9 "LDB ,S")
-local bonus_1_press_sound 0208B8,0208C4 x player_records_place
+local bonus_1_press_sound 0208B8,0208C4 x player_records_place bonus_player_record
 local bonus_1_press_sound 0208BB u record
 local bonus_1_press_sound 0208B5,0208C2,0208D2 a presses
 local bonus_1_press_sound 0208D6 a frames_since
@@ -26301,7 +26301,7 @@ local bonus_title_show 0209ED d voice
 # bonus_reward_winners: each player's life (0209FD "LDU #$49D2", 020A27 "LEAU #$08,U"), the results' look and place
 # (020A04 "LDA #$2F,X; CMPA #$03", 020A0B "LDA #$45,X; CMPA #$01"), the life given (020A19 "ADDA #$14", 020A1F "LDA
 # #$28" at most)
-local bonus_reward_winners 0209FD,020A27 u health_address
+local bonus_reward_winners 0209FD,020A27 u health_address byte_variable
 local bonus_reward_winners 020A04 a look
 local bonus_reward_winners 020A0B a place
 local bonus_reward_winners 020A19,020A1F a health
@@ -26513,7 +26513,7 @@ field sprite_entry 0B zoom_x u8
 # the priority against the layers (the high byte: object_sprite_priority, 079C18 "LDA <$FB"; the shadow sprite's with
 # bit 7, 079E22 "LDA <$FB; ORA #$80") and the colour (079C20 "LDB ,U+" from the sprite list, or the object's
 # attributes' low bits 079C27 "ANDB #$0F"): 079C29 "STD #$0C,Y"
-field sprite_entry 0C priority u8
+field sprite_entry 0C priority_and_colour u16
 field sprite_entry 0D colour u8
 # the last of an object's 8 holds the object whose sprites it goes on in when a frame needs more (draw_object 079BE7
 # "LDX #$7E,Y; BNE", 079BEC "LBSR $9CBD" borrow_object_for_sprites, 079BFD "STX #$7E,Y"; write_object_sprites 079C6E
@@ -26825,7 +26825,7 @@ local bonus_show_player_portraits 0211D5 t4 portrait_y
 # tile cursor ('$': 02123D "LDD ,Y++", 021245 "LEAY D,Y"); a letter written at the tile cursor (021231 "LDY #$40,U",
 # 021234 "STA ,Y+"): a place in the K052109's tile RAM (bonus_results_start 020F57 "LDX #$2310; STX #$40,U"), not an
 # object (field 40 is the common parent's, typed object)
-local bonus_results_type_text 021220 t1 character_place
+local bonus_results_type_text 021220 t1 character_place script_operand
 local bonus_results_type_text 021220 t2 text_byte
 local bonus_results_type_text 02123D t1 move_place
 local bonus_results_type_text 02123D t4 cursor_move
@@ -27237,8 +27237,8 @@ local test_read_setting 05E60A a value_high
 local test_read_setting 05E621 d eeprom_word
 # test_open_page: after the text, the page's menu: its length (05E636 "LDA ,U+"), the address of its cursor's variable
 # (05E63C "LDD ,U++") and where that word is, then the lines (05E646 "STU $590D")
-local test_open_page 05E636 t1 page_menu
-local test_open_page 05E63C t1 cursor_variable_place
+local test_open_page 05E636 t1 page_menu test_page_menu
+local test_open_page 05E63C t1 cursor_variable_place test_page_menu
 local test_open_page 05E63C t4 cursor_variable_address
 # test_print: the text's next byte's place (05E656 "LDA ,U+"), the character (05E65C "SUBA #$30") or the command
 # (05E685 "SUBA #$C7"), the address of the variable printed in hex (05E6D6 "LDY ,U++"), a new place: the row times 64
@@ -27534,25 +27534,25 @@ local eeprom_verify 05EA6C,05EA72 d cell
 local eeprom_load_settings 05EA86 d cell
 local eeprom_load_settings 05EA89 t1 setting_byte_place
 # the signal lists the EEPROM's lines are driven by, one byte a step to FF (05E9E5 "LDA ,X+; STA $1FC2")
-local eeprom_send_unlock 05E9E5 t1 signal_place
-local eeprom_send_write 05E9E5 t1 signal_place
-local eeprom_deselect 05E9E5 t1 signal_place
-local eeprom_send_lock 05E9E5 t1 signal_place
-local eeprom_send_read 05E9E5 t1 signal_place
-local unused_eeprom_send_ones 05E9E5 t1 signal_place
+local eeprom_send_unlock 05E9E5 t1 signal_place eeprom_signal
+local eeprom_send_write 05E9E5 t1 signal_place eeprom_signal
+local eeprom_deselect 05E9E5 t1 signal_place eeprom_signal
+local eeprom_send_lock 05E9E5 t1 signal_place eeprom_signal
+local eeprom_send_read 05E9E5 t1 signal_place eeprom_signal
+local unused_eeprom_send_ones 05E9E5 t1 signal_place eeprom_signal
 # the address's and the data's bits: the clock's signal (05E954 / 05E97A "ORA ,X+; STA $1FC2"), the next bit's
 # (05E95E / 05E983 "LDA ,X+; CMPA #$FF")
-local eeprom_send_address 05E954 t1 clock_place
-local eeprom_send_address 05E95E t1 signal_place
-local eeprom_send_data 05E97A t1 clock_place
-local eeprom_send_data 05E983 t1 signal_place
+local eeprom_send_address 05E954 t1 clock_place eeprom_signal
+local eeprom_send_address 05E95E t1 signal_place eeprom_signal
+local eeprom_send_data 05E97A t1 clock_place eeprom_signal
+local eeprom_send_data 05E983 t1 signal_place eeprom_signal
 # eeprom_wait_ready: 1F81's bit 5, the EEPROM ready (05E998 "LDA $1F81; ANDA #$20; BEQ")
 local eeprom_wait_ready 05E998 t1 status_port
 # eeprom_receive_data: the two signals of each bit (05E9B4 / 05E9BD "LDA ,X+; STA $1FC2"), 1F81's bit 4, the data line
 # (05E9C6 "LDA $1F81", 05E9CA "ANDA #$10"), the byte so far and shifted (05E9D0 "ROL $5A02"), the bits before each
 # (05E9DC "DECB")
-local eeprom_receive_data 05E9B4 t1 signal_place
-local eeprom_receive_data 05E9BD t1 clock_place
+local eeprom_receive_data 05E9B4 t1 signal_place eeprom_signal
+local eeprom_receive_data 05E9BD t1 clock_place eeprom_signal
 local eeprom_receive_data 05E9C6 t1 status_port
 local eeprom_receive_data 05E9CA t2 data_line
 local eeprom_receive_data 05E9D0 t1 read_bits
@@ -27612,7 +27612,7 @@ local irq_handler 079000,07900D,07901F,07902C d coin_bit
 # "LDU #$482F")
 local irq_handler 079005,079012,079024,079031 u slot coin_slot
 # the sound queue's command sent to the Z80 (07905E "LDD ,X++", 079060 "STD $1FC6", 079064 "TST $1FC4")
-local irq_handler 07905E t1 sound_slot_place
+local irq_handler 07905E t1 sound_slot_place queued_sound
 local irq_handler 07905E t4 sound_command
 local irq_handler 079064 t1 sound_irq_read
 local irq_handler 07908B t1 watchdog_read
@@ -27642,8 +27642,8 @@ local irq_handler 07912A t4 cemetery_scroll_low
 # ---- system/jobs.c ----
 # queue_job / queue_sound_always: the queue's slot the word goes into (0797C3 "LDX $4940"... "STD ,X++"; 0797F8 "LDX
 # $4900"... "STD ,X++")
-local queue_job 0797C3 t1 job_slot_place
-local queue_sound_always 0797F8 t1 sound_slot_place
+local queue_job 0797C3 t1 job_slot_place queued_job
+local queue_sound_always 0797F8 t1 sound_slot_place queued_sound
 # done: system/jobs.c
 
 # ---- system/jump_table.c ----
@@ -27748,12 +27748,12 @@ local request_palette_effect 07BB48 t4 effect_number
 # time: the colours a step sets less one (07BB52 "LDA ,X+; STA #$06,U") and the frames between steps (07BB57 "LDA ,X+;
 # STA #$04,U; STA #$05,U"), then the steps (07BB5F "STX #$02,U"). Typed as the program's data, so that the reads are
 # no bus reads in the statement that writes the job
-local request_palette_effect_in_slot 07BB4F x effect_header rom
-local request_palette_effect 07BB4F x effect_header rom
-local request_palette_effect_in_slot 07BB52 t1 extra_colours_at
-local request_palette_effect 07BB52 t1 extra_colours_at
-local request_palette_effect_in_slot 07BB57 t1 delay_at
-local request_palette_effect 07BB57 t1 delay_at
+local request_palette_effect_in_slot 07BB4F x effect_header palette_effect
+local request_palette_effect 07BB4F x effect_header palette_effect
+local request_palette_effect_in_slot 07BB52 t1 extra_colours_at palette_effect
+local request_palette_effect 07BB52 t1 extra_colours_at palette_effect
+local request_palette_effect_in_slot 07BB57 t1 delay_at palette_effect
+local request_palette_effect 07BB57 t1 delay_at palette_effect
 # request_background_colour: the job (07BB74 "LBSR $BF39"), kind 3, and the colour (07BB7D "LDD <$E8; STD #$01,U")
 local request_background_colour 07BB74 u palette_job palette_job.background
 local request_background_colour 07BB7D t4 background_colour
@@ -27996,11 +27996,11 @@ local sort_objects_by_depth 079A68 t5 next_drawn
 local sort_objects_by_depth 079A89,079AD3 x row_object object
 local sort_objects_by_depth 079ACA u next_in_row object
 local sort_objects_by_depth 079A91,079AAE,079AC0 u sprite sprite_entry
-local sort_objects_by_depth 079A89 t1 row_at
+local sort_objects_by_depth 079A89 t1 row_at depth_row
 local sort_objects_by_depth 079A89 t4 row_first
 local sort_objects_by_depth 079A91 t5 row_object_sprites
 local sort_objects_by_depth 079AB1 t2 sort_slots_left_was
-local sort_objects_by_depth 079AB6 t5 sort_lender
+local sort_objects_by_depth 079AB6 t5 sort_lender object
 local sort_objects_by_depth 079AC0 t5 sort_lender_sprites
 local sort_objects_by_depth 079ACA t5 next_drawn_read
 local sort_objects_by_depth 079AD7 t2 rows_left_was
@@ -28427,7 +28427,7 @@ param bear_put_parts y child_record child_object
 # ,Y+; SEX", 03C942, 03C94E "LDB ,Y+; SEX"), added to its x, y, z (03C939 "ADDD #$0C,U", 03C945 "ADDD #$11,U", 03C951
 # "ADDD #$16,U")
 local bear_put_parts 03C933 y offsets part_offset
-local bear_put_parts 03C936 t1 offset_record
+local bear_put_parts 03C936 t1 offset_record cage_part_offset
 local bear_put_parts 03C938 t1 offset_dx
 local bear_put_parts 03C939 t5 part_x
 local bear_put_parts 03C939 t7 placed_x
@@ -28990,11 +28990,11 @@ struct shape_column 09 rom
 field shape_column 00 top_cell u8
 field shape_column 04 middle_cell u8
 field shape_column 08 bottom_cell u8
-param floor_blocker_write_cells y cells shape_column
+param floor_blocker_write_cells y cells floor_template_cell
 local floor_blocker_write_cells 02B302 y cells shape_column
 local floor_blocker_write_cells 02B2F6 t3 cell_in_middle
 local floor_blocker_write_cells 02B2FB t3 cell_at_bottom
-param platform_scenery_write_cells y cells shape_column
+param platform_scenery_write_cells y cells floor_template_cell
 local platform_scenery_write_cells 02C807 y cells shape_column
 local platform_scenery_write_cells 02C7FB t3 cell_in_middle
 local platform_scenery_write_cells 02C800 t3 cell_at_bottom
@@ -29659,7 +29659,7 @@ local scripted_object 03DBF0 t1 landing_z
 local scripted_object 03DC1B t1 command_place
 # 03DC23 "LDA ,Y+; STA #$09,X; LBRA $7C1B": the operand, then the next command (03DC1B "LDA ,Y+")
 local scripted_object_set_attributes 03DC23 t1 operand_place
-local scripted_object_set_attributes 03DC1B t1 command_place
+local scripted_object_set_attributes 03DC1B t1 command_place script_command
 # 03DC2B "LDA ,Y+; STA #$34,X; STY #$32,X"
 local scripted_object_wait 03DC2B t1 operand_place
 # 03DC38 "LDD ,Y++; STD #$04,X": the kind (A) and animation (B)
@@ -29720,7 +29720,7 @@ local shaking_scenery_start 02D215 u floor_place
 local scenery_block_floor 02D256 t2 columns_to_block
 # 02D30E "LDY #$7ED5; LBSR $862C" (the food's child record), then 02D316 "LDY #$3E,X" (the scenery's food pattern,
 # 02D326 "LDB A,Y"): both the food's data, handed back in Y
-local shaking_scenery_drop_food 02D30E,02D316 y food_data
+local shaking_scenery_drop_food 02D30E,02D316 y food_data food_pattern
 # done: objects/shaking_scenery.c
 
 # ======== objects/spawning.c ========
@@ -30336,11 +30336,11 @@ local dreamland_boss_chain_link_follow 0352A0 t5 link_y
 local dreamland_boss_chain_link_follow 0352A6 t5 next_y
 # 035364 "LDY #$2C,X", 035367 "LDD ,Y++": the path's step (direction, distance); after FFFF the record holds the
 # loop's path (03537E "LDY ,Y"), the next path (035379 "LDY #$02,Y") and the loops (035373 "LDA #$04,Y")
-local dreamland_boss_chain_head_follow_path 035367 t1 step_address
+local dreamland_boss_chain_head_follow_path 035367 t1 step_address path_step
 local dreamland_boss_chain_head_follow_path 035367 t4 step_word
 local dreamland_boss_chain_head_follow_path 035373 t3 next_loops
 local dreamland_boss_chain_head_follow_path 035379 t5 next_path
-local dreamland_boss_chain_head_follow_path 035380 t1 loop_step_address
+local dreamland_boss_chain_head_follow_path 035380 t1 loop_step_address path_step
 local dreamland_boss_chain_head_follow_path 035380 t4 loop_step_word
 # 035445 "LDA #$18" the slots to look at, 03546D "DECA; BNE" (C "t1 = a; a = t1 - 1u; if (t1 != 1u)"); 035454 "CLRD"
 # the word 03545A "BSETW D,X,U" fills the slot with; 03545D "LDD <$E8" the sprites' place kept across the clearing
@@ -30938,7 +30938,7 @@ local player_show_hurt_spark 039BE6 t5 player_y
 # Y: the spark's height above the player's (its callers: C "y = hit_spark_height_ADDRESS" or
 # "hit_spark_height_in_air_ADDRESS"), 039BFC "PUSHS Y", 039C06 "PULLS Y", 039C13 "LDB ,Y"; 039C1F the object the
 # blow hit (field object_hit), whose x 039C22 reads (C "t2 = mem_read16(y_2 + 0xCu)")
-param player_show_hit_spark y spark_height
+param player_show_hit_spark y spark_height hit_spark_height
 local player_show_hit_spark 039C06 y spark_height
 local player_show_hit_spark 039C1F y hit_object object
 local player_show_hit_spark 039C0A t5 player_y
@@ -31648,7 +31648,7 @@ local player_knocked_up 038F4E t3 x_low
 local player_die 038FAE x held_object object
 local player_die 038FB3 t3 held_high
 local player_die 038FBB t3 held_attack
-local player_die 038FD9 t3 player_vars
+local player_die 038FD9 t3 lives_address player_values
 local player_die 038FD9 t6 lives_word
 local player_die 038FD9 d lives_low
 local player_die 038FF0 x player_vars player_values
@@ -31660,13 +31660,13 @@ local player_die 03900D x raised_y
 # again), 03905E "DECW [$1848]" (a life less), 039033 "LDA #$31,U" (its state's timer)
 local player_lose_life 039054 x player_vars player_values
 local player_lose_life 039054 t3 player_vars
-local player_lose_life 03905E t3 player_vars
+local player_lose_life 03905E t3 lives_address player_values
 local player_lose_life 039033 a timer_value
 local player_game_over_end 03908B x player_vars player_values
 local player_game_over_end 03908B t3 player_vars
 local player_game_over_end 039054 x player_vars player_values
 local player_game_over_end 039054 t3 player_vars
-local player_game_over_end 03905E t3 player_vars
+local player_game_over_end 03905E t3 lives_address player_values
 # 0390C4 "LDX #$0C,U" (its x: in at 72), 0390E0 "LDD #$0F,U" (its x speed, slowed by 60 to -300)
 local player_jump_in 0390C4 t5 player_x
 local player_drop_in 0390E0 d old_x_speed
@@ -31690,8 +31690,8 @@ local player_set_animation 039299 a animation_offset
 local player_set_animation 0392C7 a facing_left
 local player_set_animation 0392C7 t2 facing_left
 local player_set_animation 0392A7 y dropped_object object
-local player_set_animation 0392C2 y height_address
-local player_set_animation 0392C2 t1 kind_offsets
+local player_set_animation 0392C2 y height_address xz_offset
+local player_set_animation 0392C2 t1 kind_offsets xz_offset
 local player_set_animation 0392D8 t1 dx_word
 local player_set_animation 0392D9 t5 player_x
 local player_set_animation 0392D9 t7 carried_x
@@ -31959,9 +31959,9 @@ local stage_7_boss_helper_update 023171 u helper_states
 # 022037 "LDX #$3860", 022040 "LDA ,X+; ASLA; LDY A,Y" (the player by rank: name_entry_rank_players' list, a player
 # and a place each), 022055/022061 "STA ,X+" (the place, or FF out of the table), 022057/022063 "STA ,U+" (the
 # player's entry at 3842 + 4 x player: its place)
-local name_entry_set_up 022040 t1 ranking_at
-local name_entry_set_up 022055 t1 place_at
-local name_entry_set_up 022061 t1 no_place_at
+local name_entry_set_up 022040 t1 ranking_at name_entry_rank
+local name_entry_set_up 022055 t1 place_at name_entry_rank
+local name_entry_set_up 022061 t1 no_place_at name_entry_rank
 local name_entry_set_up 022057 t1 place_entry
 local name_entry_set_up 022063 t1 no_place_entry
 # 022048 "LDD [#$08,Y]" (the player's score), 02204B "LBSR $86A4" (vector_high_score_rank: the place in A)
@@ -31996,8 +31996,8 @@ local name_entry_set_up 022150 t2 leading_check_2
 local name_entry_set_up 022176 t2 leading_check_3
 # 0221AD "LDX #$3852", 0221B7 "LDA #$41; STA ,X+" (A), 0221BC "LDD #$4040; STD ,X++" (two blanks): each player's
 # initials; 0221BE "DEC <$F0" (4 players)
-local name_entry_set_up 0221B7 t1 initial_at
-local name_entry_set_up 0221BC t1 other_initials_at
+local name_entry_set_up 0221B7 t1 initial_at byte_variable
+local name_entry_set_up 0221BC t1 other_initials_at word_variable
 local name_entry_set_up 0221BE t2 players_left
 # 0221CC "LDX #$4D40" (7 Maggies, 0221C3 "LDA #$07; STA <$F0"): 0221E2 "LDD #$0030; ADDD <$F2; STD #$0C,X", 0221F7
 # "LDD <$F2; ADDD #$0030; STD <$F2", 022203 "DEC <$F0"
@@ -32102,7 +32102,7 @@ local high_scores_print_entries 022712 t4 entry_y
 local high_scores_print_entries 022715 t2 next_entry_y
 local high_scores_print_entries 022729 t2 entries_left
 # 022748 "LDA <$EA; ASLA; LDD A,X; STD <$E8": a table of sprite codes in X (nothing calls it)
-param unused_print_sprite_code x sprite_codes
+param unused_print_sprite_code x sprite_codes sprite_code
 local unused_print_sprite_code 02274C t4 sprite_code
 # 022771 "LDD <$E8; STD #$02,U" (the code), 022777 "LDD <$F8; STD #$06,U" (x), 02277D "LDD <$FA; STD #$04,U" (y)
 local put_sprite 022771 t4 sprite_code
@@ -32495,11 +32495,11 @@ local stage_2_end_players_look_around 0243A4 t4 layer_a_y
 local stage_2_end_players_look_around 0243A7 t2 new_layer_a_y
 # 02448F/024538 "CLR [$18E4]", 024493/02453C "CLR [$18E6]": the two palette effects' jobs the scene started
 # (024438/0244A2 "STU $18E4", 024447/0244B1 "STU $18E6", what vector_palette_request hands back), stopped
-local stage_5_end_show_players 02448F t3 first_effect
-local stage_5_end_show_players 024493 t3 second_effect
-local stage_5_end_fade 024538 t3 first_effect
-local stage_5_end_fade 02453C t3 second_effect
-local stage_6_end_finish 0245A9 t3 effect_job
+local stage_5_end_show_players 02448F t3 first_effect palette_job
+local stage_5_end_show_players 024493 t3 second_effect palette_job
+local stage_5_end_fade 024538 t3 first_effect palette_job
+local stage_5_end_fade 02453C t3 second_effect palette_job
+local stage_6_end_finish 0245A9 t3 effect_job palette_job
 # 0244DC "LDA #$01; LDB #$26; LBSR $86AD" (layer B's columns), 0244F3 "LDA <$F0; CLRB; LBSR $73C9" (an absent player
 # blanked), 0244FC "LDA <$F0; ADDA #$09; LBSR $7388" (a player's placement): one D through them
 local stage_end_show_players 0244E0,0244F7,024501 d layer_then_player
@@ -32536,7 +32536,7 @@ local story_stage_4_end 03E943 t3 noted_actor
 # 03E9C6 "LDX #$5640", 03E9CB "STA #$30,X" (the story actor's script number), 03E9CE "LDA $1854; LBEQ" (a wait for
 # the noted actor), 03E9D5 "LDY $1852; DECA; STA #$2A,Y", 03E9DD "CLR $1854" (the read a CLR makes first, unused)
 local stage_8_events 03E9CE t1 noted_wait
-local stage_8_events 03E9D5 t3 noted_actor
+local stage_8_events 03E9D5 t3 noted_actor object.stage_8_end
 local stage_8_events 03E9DD t1 discarded_read
 # 03E9EA "LDY $1852", 03E9EE "LDD #$0C,Y; CMPD #$00AF" (the noted actor's x, to walk the camera towards); for each
 # player (story_first_player, story_next_player): its kind x 32 (signed) from the noted actor's x and 10 below it,
@@ -32609,7 +32609,7 @@ local story_1_finish 02759A t1 finish_wait
 # 02733A "LBSR $8677; STU $18E7" (vector_palette_request: the palette effect's job, in U), 027376 "CLR [$18E7]"
 # (stopped)
 local story_1_street 02733A u effect_job
-local story_1_redraw 027376 t3 effect_job
+local story_1_redraw 027376 t3 effect_job palette_job
 # 0273FA "LDD #$FA00; STD $18E5" (the rise's speed), 02741E/02744E "LDD $18E5; ADDD #$000A; STD $18E5" (slowing)
 local story_1_rise_slow_down 02741E t3 rise_speed
 local story_1_rise_slow_down 027422 t2 new_rise_speed
@@ -32890,7 +32890,7 @@ local story_actor_wait_or_presses 03E65C t4 wait_and_step
 # 03E68D "LEAX #$43,X; TFR X,Y", 03E694 "LDX ,Y++; BEQ" (its child actors: story_actor_run each), 03E6A1 "DECA"; 03E6AC
 # "TST $184E" (the players run too); 03E6EB "LDA #$30,X; CMPA #$21" (its script number), 03E6F6 "LDY #$0C,X; CMPY
 # #$0190" (off the screen: removed)
-local story_actor_finish_frame 03E694 t1 child_slot_at
+local story_actor_finish_frame 03E694 t1 child_slot_at story_child_slot
 local story_actor_finish_frame 03E694 t4 slot_child
 local story_actor_finish_frame 03E6A1 t1 children_left
 local story_actor_finish_frame 03E6AC t1 players_signal
@@ -32900,13 +32900,13 @@ local story_actor_finish_frame 03E6F6 t5 actor_x
 local story_actor_remove 03E736 t1 discarded_read
 local story_actor_remove 03E73A t1 discarded_read_2
 # 03E719 "LDY #$40,X; LEAY #$43,Y", 03E724 "CMPX ,Y++" (the parent's child slots), 03E72D "DEC <$F0"
-local story_actor_remove 03E724 t1 child_slot_at
+local story_actor_remove 03E724 t1 child_slot_at story_child_slot
 local story_actor_remove 03E72D t2 slots_left
 # 03E779 "LEAX #$1C,X; LDU #$003D; CLRA; BSET A,X,U" (a player's fields 1C-58 cleared), 03E783 "LDA #$34,X; ORA #$02"
 local story_actor_remove 03E77F a fill
 local story_actor_remove 03E783 t3 old_bits_34
 # 03E7A9 "LEAX #$43,X", 03E7AC "LDU ,X++; BEQ" (each child), 03E7B5 "DECA"
-local story_actor_remove_children 03E7AC t1 child_slot_at
+local story_actor_remove_children 03E7AC t1 child_slot_at story_child_slot
 local story_actor_remove_children 03E7AC t4 slot_child
 local story_actor_remove_children 03E7B5 t1 children_left
 # 03E7C0 "LDA <$58; ANDA #$03; LDB #$C0; MUL; ADDD #$4A40" (a player's object at random), 03E7CF "LDA #$04,X; LSR <$F1;
@@ -32952,7 +32952,7 @@ local stage_opening 07B5C2 t1 routine_record
 local stage_players_exit 07B693 t1 players_signal
 # 07BAA4 "LDX A,X" (the scene's music list), 07BAB2 "LEAX A,X" (by the stage's part), 07BAB4 "LDD ,X++; LBSR $97E3",
 # 07BAC0 "LDD ,X; LBSR $97E3" (scene 6 plays a second one)
-local play_scene_music 07BAB4 t1 music_at
+local play_scene_music 07BAB4 t1 music_at scene_music_command
 local play_scene_music 07BAB4 t4 music_command
 local play_scene_music 07BAC0 t4 second_command
 # done: stages/stage.c
@@ -32960,7 +32960,7 @@ local play_scene_music 07BAC0 t4 second_command
 # ---- stages/scroll.c ----
 # 0260C5 "LDX #$4460" (the floor map of the cemetery's part 2: 6 rows of 9 cells, 40 apart), 0260D6 "STB ,X+", 0260D8
 # "DEC <$F1", 0260E2 "DEC <$F0"
-local cemetery_scroll_slow_down 0260D6 t1 floor_place
+local cemetery_scroll_slow_down 0260D6 t1 floor_place floor_map_cell
 local cemetery_scroll_slow_down 0260D8 t2 cells_left
 local cemetery_scroll_slow_down 0260E2 t2 rows_left
 # 0260F1 "LDA $1876; CMPA #$02; BHI" (the enemies in play)
@@ -33039,10 +33039,10 @@ local camera_update 026287 t4 camera_y_low
 local camera_update 02628A t4 y_speed_now
 local camera_update 02628A t5 old_camera_y_low
 local camera_update 02628A t6 new_camera_y_low
-local camera_update 02629D t1 layer_a_edges_at
-local camera_update 0262A2 t1 layer_b_edges_at
-local camera_update 0262A7 t1 columns_at
-local camera_update 0262AC t1 rows_at
+local camera_update 02629D t1 layer_a_edges_at camera_scroll
+local camera_update 0262A2 t1 layer_b_edges_at camera_scroll
+local camera_update 0262A7 t1 columns_at camera_scroll
+local camera_update 0262AC t1 rows_at camera_scroll
 local camera_update 0262CE t4 fast_x_speed
 # the stops: 026304 "LDD <$DE; ADDD <$AD" (the camera's next x, low byte), 026315 "CMPD #$01,U", 02631A "LDA #$02,U;
 # CLRB; SUBD <$AD; STD <$DE" (the speed that stops it there); 026378 likewise to the left, 0263C6/0263E8 in y
@@ -33085,7 +33085,7 @@ local layer_scroll_move 026485 t4 move_x
 local layer_scroll_move 026488 t5 scroll_x_low
 local layer_scroll_move 026488 t6 added_move_x
 local layer_scroll_move 026488 t7 new_scroll_x_low
-local layer_scroll_move 026496 t5 y_variable
+local layer_scroll_move 026496 t5 y_variable scroll_axis
 local layer_scroll_move 026499 t4 move_y
 local layer_scroll_move 02649C t5 scroll_y_low
 local layer_scroll_move 02649C t6 added_move_y
@@ -34713,7 +34713,7 @@ local story_actor_run 03E1D1 a camera_wait_high
 local story_actor_run 03E1D1 b camera_wait_low
 # 03E1E9 "LDA #$04; LDB #$04,X; MUL; ADDD #$4842; PUSHS D; PULLS U; TST ,U": the pressed byte (player_input.pressed)
 # of the player whose number is the actor's kind
-local story_actor_run 03E1F4 u pressed_at
+local story_actor_run 03E1F4 u pressed_at player_input
 # 03E1FA "LDA #$1D,X; LBEQ; DECA; STA #$1D,X": on each press, what it adds to the wait, one less every press
 local story_actor_run 03E1FA,03E200 a press_bonus
 # 03E204 "ADDA #$1C,X; CMPA #$E0; BHI; STA #$1C,X": the wait (field 1C, 03E20E "DEC #$1C,X; LBNE") made longer, up to E0
@@ -36079,7 +36079,7 @@ local player_check_screen_edges 039AD4,039ADE s1 floor_or_next_x_low
 # 03800E "LDA <$40" (player_input.now, the buttons held), 038014 "PUSHS D; PULLS Y" (the same at 03802E, 038048, 038062)
 local player_run_all 038014,03802E,038048,038062 s10001 buttons_now
 # 0380FE "PUSHS X,D" (X the player's values), 038125 "LDX #$02,S; STA #$02,X" (kept_life), 03812B "PULLS D,X"
-local player_run 0380FE s2 saved_record
+local player_run 0380FE s2 saved_record player_values
 # 07B710 "CLRA; PUSHS A", 07B716 "LDA ,S; ASLA; LDX A,X" (player_records), 07B727 "INC ,S; LDA ,S; CMPA #$04"
 local update_players 07B711,07B727 s1 player_counter
 # 07B7BF "LBSR $9718" (high_score_rank: A the place), 07B7C4 "PUSHS A", later "PULLS A" for insert_high_score
@@ -36229,3 +36229,980 @@ window poster_pair_leave 0 20 X_BETWEEN PAST_LEFT(0x40) PAST_LEFT(0x20)
 # started once the scroll brings it left of 0180, and the cemetery's left of 0160 (from 0)
 window obstacle_start 0 180 X_BETWEEN PAST_LEFT(0x40) PAST_RIGHT(0)
 window cemetery_obstacle_raise_floor 0 160 X_BETWEEN PAST_LEFT(0x40) PAST_RIGHT(-0x20)
+
+# ======== the parameters named after a register, named by what they hold (the census of the faithful measure, 29-11-2026)
+# params_1.txt: proposed `param` / `flag` lines for regs_1.txt (110 functions). Evidence above each group.
+# Line numbers cited are those of build/versions/simpsons/src (the base tree).
+
+# ======================================================================================================
+# 1. U handed down the attract and the game-mode chains: the last controls port the IRQ read
+# ======================================================================================================
+# 0790AD "LDU #$1F93", 0790B3 "LBSR $9248" (read_controls): irq_handler leaves U = the last controls port and calls
+# attract(controls_port) / game_mode_frame(controls_port) / test_mode(controls_port, d) (interrupts.c 208-214;
+# symbols.txt `local irq_handler 0790AD u controls_port`, whose comment says the routines hand it on). Every function below
+# only hands it to the next state (demo.c 25-92 attract_title(u), attract_warning(u)...; game.c 30-110 game_start_phase(u),
+# step_stage_1(u)...); none reads it.
+param attract u controls_port
+param attract_demo u controls_port
+param attract_high_scores u controls_port
+param attract_opening u controls_port
+param attract_opening_end u controls_port
+param attract_bart u controls_port
+param attract_homer u controls_port
+param attract_lisa u controls_port
+param attract_marge u controls_port
+param attract_leap u controls_port
+param attract_last_screen u controls_port
+param attract_opening_scene u controls_port
+param attract_opening_run u controls_port
+param attract_title u controls_port
+param attract_coin_title u controls_port
+param attract_warning u controls_port
+param game_mode_frame u controls_port
+param game_start_phase u controls_port
+param game_run_step u controls_port
+param game_over_phase u controls_port
+param name_entry_phase u controls_port
+param step_portraits u controls_port
+# game_phase_check is different: continue.c 20 "u = update_players(); game_phase_check(u);" and update_players leaves U = the
+# coin slot record (07B70D "LDU #$4817", 07B724 "LEAU #$08,U"; players.c 585 "slot = slot_credits_ADDRESS",
+# 594 "player_out(player, slot)"); game_phase_check hands it on to player_out / player_join / continue_screen(u)
+# (continue.c 37-57). Left untyped: continue_screen can swap it.
+param game_phase_check u slot
+# ======================================================================================================
+# 2. U of the enemy / boss / object type handlers
+# ======================================================================================================
+# The list runners leave U = the table of type handlers they just jumped through (07CB7E "LDU #$F2EC; ASLA; JSR [A,U]" in
+# run_enemies, `local run_enemies 07CB7E u enemy_handlers`) and the bosses' own state tables are jumped to with JMP [A,Y]
+# (03C354 "LDY #$7D70") so U is untouched. The callers pass the runner's name: football_player.c 54 "football_player_tackle(object,
+# enemy_handlers)", 94, 336, 343; stage_8_boss.c 1204/1364 "stage_8_boss_take_hits(boss, enemy_handlers)". These functions only
+# hand it to stage_boss_check_hit / the next state.
+param football_player_start_rest u enemy_handlers
+param football_player_run u enemy_handlers
+param football_player_start_tackle u enemy_handlers
+param football_player_tackle u enemy_handlers
+param unused_stage_8_boss_start_state_1d u enemy_handlers
+param stage_8_boss_move_and_take_hits u enemy_handlers
+# The bomb is run by two runners: object_lists.c 623 "list_1_handlers = stage_8_boss_bomb_run(object, list_1_handlers)" and 790
+# "child_handlers = stage_8_boss_bomb_run(object, child_handlers)": the table of whichever list runs it. bomb_bounce is reached
+# from bomb_run (stage_8_boss.c 187 "return stage_8_boss_bomb_bounce(bomb, u)") and returns it.
+param stage_8_boss_bomb_run u type_handlers
+param stage_8_boss_bomb_bounce u type_handlers
+# Stage 3's boss is run by run_child_objects: hurry_up.c 71-102 "return stage_3_boss_wait(object, child_handlers)", strike_frames,
+# leap, flinch, knocked, join likewise (the boss' own dispatcher, stage_3_boss.c 41-90, passes 0u: dead). They return u unchanged
+# (stage_3_boss.c 257, 591, 620-665, 957) or hand it to stage_3_boss_update (573).
+param stage_3_boss_wait u child_handlers
+param stage_3_boss_walk u child_handlers
+param stage_3_boss_push u child_handlers
+param stage_3_boss_follow_up u child_handlers
+param stage_3_boss_strike u child_handlers
+param stage_3_boss_strike_frames u child_handlers
+param stage_3_boss_leap u child_handlers
+param stage_3_boss_flinch u child_handlers
+param stage_3_boss_knocked u child_handlers
+param stage_3_boss_join u child_handlers
+# Dreamland's ball: bank_entries.c 7784 "states = boss_ball_land(object, states)" (states = boss_ball_states_ADDRESS, the table its
+# dispatcher jumps through); it returns it unchanged (dreamland_boss_objects.c 192, 205, 218).
+param boss_ball_land u states
+# The ghost on the rope: ghost_on_rope.c 100/102 "return ghost_on_rope_watch(object, step_handlers)" from its step dispatcher;
+# both return u as they got it (237, 259, 262, 275).
+param ghost_on_rope_watch u step_handlers
+param ghost_on_rope_drop u step_handlers
+# The enemies' actions are jumped through tables (028E05 "LDU #$7CCB ... JMP [B,U]") and the callers name the table step_handlers
+# (enemy_hit_reactions.c 115 "enemy_defeated_shrink(object, &step_handlers, &left_caller)", 253, 374...; goon_actions.c 365
+# "goon_grab_squeeze(object, &step_handlers, p_left_caller)"). enemy_defeated_shrink gives it to vector_enemy_score_and_release
+# (reactions.c 387); goon_grab_squeeze only passes it to goon_grab_hold (2311).
+param goon_grab_squeeze u step_handlers
+param enemy_defeated_shrink u step_handlers
+# set_walk_speeds_from_direction keeps U across the call (directions.c 117-118 saved_u_high/low, 134 returns it); its callers pass
+# step_handlers (enemy_moves.c 1784, 1799, 1813, 1870).
+param set_walk_speeds_from_direction u step_handlers
+# U after stage_boss_check_hit comes back = the object that hit the boss (stage_bosses.c 640 "object_2 = hit_by"; the value handed in
+# is dead: the paths that leave it are the not-hit returns, 621-633, after which the callers return without using U), and the boss
+# gives it to vector_palette_request(u, request) (bear.c 847, football_player.c 1200, stage_8_boss.c 1566/1572).
+param bear_charge_check_hit u hitter
+param football_player_check_hit u hitter
+param stage_8_boss_take_hits u hitter
+# ======================================================================================================
+# 3. D of the wrestler (stage 1) and Maggie's rescue (stage 8)
+# ======================================================================================================
+# run_enemies keeps the object's state byte in B for the type handler (object_lists.c 35-47 "kept_state = type; ... state =
+# kept_state; wrestler_update(object, state)"), wrestler_update hands it through wrestler_check_hit and then `d = b` into every
+# state (balloon.c 192-201); wrestler_blink_out stores it in step_countdown (wrestler.c 187 "0x100u | (d & 0xFFu)": the B the
+# dispatcher left, an oddity of the original). It is the state byte unless wrestler_check_hit just took a hit (then the hit value).
+param wrestler_beaten d state
+param wrestler_blink_out d state
+param wrestler_knocked_down d state
+param wrestler_flinch d state
+param wrestler_entrance d state
+param wrestler_punch d state
+param wrestler_guard d state
+param wrestler_jump d state
+param wrestler_idle d state
+# rescued_maggie_run(maggie, state) is called by run_list_1_objects with the kept state (object_lists.c 593); the handler is entered
+# with "03B6F8 LDA #$02,X; ASLA" so only B is the state byte; rescued_maggie_finish stores it in step_countdown (burns_robot_parts.c
+# 1368-1369) after rescued_maggie_sound overwrote A (1384-1388).
+param rescued_maggie_finish d state
+param rescued_maggie_sound d state
+# ======================================================================================================
+# 4. X / Y of bonus helpers
+# ======================================================================================================
+# bonus_title_show: its X is handed to bonus_put_placement (`param bonus_put_placement x default_object object`, balloon.c 3366) and
+# is then loaded with bonus_intro_sounds (3372).
+param bonus_title_show x default_object object
+# bonus_results_start: X is what the dispatcher bonus_results left (020F3E x state_table, results.c 81-82); it is not read (the next
+# state sets its own X = sign_kind).
+param bonus_results_start x state_table
+# bonus_results_draw_box: Y = the box's text place, saved at the start (results.c 778 "saved_box_text = y") and given by its only
+# caller (results.c 490 "bonus_results_draw_box(sign_kind, box_text, box, look_2)"; `local bonus_results_place_next 021139,02113E,021147
+# y box_text`).
+param bonus_results_draw_box y box_text
+# ======================================================================================================
+# 5. D of the bonus 1 (balloon) handlers
+# ======================================================================================================
+# The bonus 1 states are jumped to as "LDA $18E1; ASLA; JMP [A,X]" (0200FD, 02010C, 020178, 0201F2 tables), so on entry A = the
+# state's offset and B is what the caller had: bonus_1_end gives D to bonus_reward_winners and stores it in step_subphase and
+# step_countdown (symbols.txt: "020316 LBSR $69F8 (bonus_reward_winners: D the caller's state offset and B), 02031C PUSHS D, 02031E STD <$05"),
+# and bonus_reward_winners keeps A across (balloon.c 3400 "saved_state_offset = d >> 8", 3432 gives it back). The dispatchers do
+# "d = (d & 0xFFu) | ((uint32_t)step_offset << 8)" before the states (645, 673, 852...).
+param bonus_1_intro_set_up d step_offset_and_b
+param bonus_1_intro_show_how d step_offset_and_b
+param bonus_1_contest_start d step_offset_and_b
+param bonus_1_contest_set_up d step_offset_and_b
+param bonus_1_contest_play d step_offset_and_b
+param bonus_1_blow_until_done d step_offset_and_b
+param bonus_1_finish d step_offset_and_b
+param bonus_1_results d step_offset_and_b
+param bonus_1_top_up_balloons d step_offset_and_b
+param bonus_1_fly_away d step_offset_and_b
+param bonus_1_end d step_offset_and_b
+param bonus_reward_winners d step_offset_and_b
+# The balloon's own steps: flight "020510 LDA #$43,X; ASLA; JMP [A,U]" (A = the flight offset: balloon.c 1792 "d = (d & 0xFFu) |
+# (flight_offset << 8)"); step "020519 LDA #$44,X; ASLA; JMP [A,U]" (1914 "step_offset << 8"); popped, pop and fall are its steps and keep B
+# (2135 "uint8_t d = (uint8_t)*p_d", 2145 "(d & 0xFFu) | (step_offset << 8)").
+param bonus_1_flight d flight_offset_and_b
+param bonus_1_fly d step_offset_and_b
+param bonus_1_popped d step_offset_and_b
+param bonus_1_pop d step_offset_and_b
+param bonus_1_fall d step_offset_and_b
+# Helpers called with &d that write it and nobody reads it back: D out = what the code last loaded: balloon.c 1496 "d = (d & 0xFFu) |
+# (player_number << 8)", 2603 "d = (player_number << 8) | part_field", 2790 "d = (presses << 8) | player_number".
+param bonus_1_blow_all d player_number_and_b
+param bonus_1_put_players d player_number_and_part_field
+param bonus_1_press_sound d presses_and_player_number
+# ======================================================================================================
+# 6. D of the bonuses' pan and title (shared by bonus 1 and 2): A = which bonus
+# ======================================================================================================
+# wake_up.c 38-39 "bonus_number = 0x100u; bonus_number = bonus_title(bonus_number); bonus_pan(&ignored16, &bonus_number, &pan_done)";
+# bonus_title_show indexes the bonus' placement record and bonus_intro_sounds with it (balloon.c 3360 "a = (uint8_t)(d >> 8)", 3366, 3372);
+# symbols.txt already has `local bonus_1_intro 020013 d bonus_number` and `local bonus_2_intro_set_up 020A49 d bonus_number`.
+param bonus_1_intro_pan d bonus_number
+param bonus_pan d bonus_number
+param bonus_pan_start d bonus_number
+param bonus_pan_up d bonus_number
+param bonus_title_show d bonus_number
+# The hints have their own dispatcher: "020967 CLRA; LDB <$16; ANDB #$60; LSRD #$05; LDX #$7BB6; JMP [B,X]" (bonus_hint_blink_steps), so D =
+# the hint's step offset; both states write D (0x1600 / 0x1800, then 0x2000 in A) without reading it (balloon.c 3165, 3170, 3184, 3189).
+param bonus_show_hints_1 d hint_step_offset
+param bonus_show_hints_2 d hint_step_offset
+# ======================================================================================================
+# 7. D of the bonuses' results
+# ======================================================================================================
+# bonus_results is entered with D from bonus_1_results and passes it on; the wait states' D is the word they write to bonus_results_state
+# (`local bonus_results_wait 020FC3 d state_and_frames`, `local bonus_results_wait_count 020FD2 d state_and_frames`, results.c "d = 0x704;
+# io_write16(bonus_results_state, d)"). The rest of the chain only passes it along (results.c 82-103, 140, 154, 169-176, 302, 322).
+param bonus_results d state_and_frames
+param bonus_results_start d state_and_frames
+param bonus_results_first d state_and_frames
+param bonus_results_second d state_and_frames
+param bonus_results_third d state_and_frames
+param bonus_results_fourth d state_and_frames
+param bonus_results_animate d state_and_frames
+param bonus_results_count_points d state_and_frames
+param bonus_results_place_next d state_and_frames
+# ======================================================================================================
+# 8. D of the bonus 2 (wake up) handlers: what bonus_2_player was given
+# ======================================================================================================
+# `param bonus_2_player d controls_and_bit` exists; bonus_2_player jumps to these states with D untouched (wake_up.c 355-364
+# "bonus_2_wait_start(player, &controls_and_bit, &level_full)", "bonus_2_level(...)", "bonus_2_not_full(...)"), bonus_2_level hands it to
+# bonus_2_not_full (653-702), and each writes the word back (not read by bonus_2_all_players).
+param bonus_2_wait_start d controls_and_bit
+param bonus_2_end_pose d controls_and_bit
+param bonus_2_full d controls_and_bit
+param bonus_2_shake d controls_and_bit
+param bonus_2_squash d controls_and_bit
+param bonus_2_meter_jumps d controls_and_bit
+param bonus_2_bounce d controls_and_bit
+param bonus_2_level d controls_and_bit
+param bonus_2_not_full d controls_and_bit
+# bonus_2_all_players has its own local controls_and_bit (the value it gives each player); the D it hands back is the last player's
+# (wake_up.c 320 "d = ((uint32_t)a << 8) | b"), so another name
+param bonus_2_all_players d last_controls_and_bit
+# ======================================================================================================
+# 9. Carry (cy) out flags with a definite meaning
+# ======================================================================================================
+# bonus_1_fly_away: balloon.c 1447 "carry = flown < 4u": set while some balloon has not flown yet; nobody tests it (the code tests
+# "flown == 4u" itself)
+flag bonus_1_fly_away cy not_all_flown
+# bonus_1_intro_set_up (559 "carry = players_done < 4u") and bonus_1_put_players (2601 "carry = player_number < 4u"): the loops' last
+# CMPA #$04, set while a player remained to be put
+flag bonus_1_intro_set_up cy players_left
+flag bonus_1_put_players cy players_left
+# bonus_reward_winners 3420 "carry = health < 0x28u": the last winner's life is below full (nobody tests it)
+flag bonus_reward_winners cy health_below_full
+# params_2.txt -- proposals for regs_2.txt (register-named parameters), as symbols.txt lines.
+# Conventions found while tracing (shared by many lines below):
+#  * u in the game's step/scene routines is "controls_port": irq_handler (0790AD "LDU #$1F93", then "LBSR $9248") leaves
+#    the last controls port in U and game_mode_frame(controls_port) hands it on untouched through game_run_step, the
+#    step_* routines, the scene routines and stage_scroll (symbols.txt already says so at "local irq_handler 0790AD u
+#    controls_port"; a palette request swaps it for its palette job, a clear_objects leaves a sprite place there).
+#  * x of the (p_x, p_u) scene routines is the scene dispatcher's table: stage_end_jump_away (jump_steps) and
+#    stage_7_scene ("stage_7_scene_lift(&scene_steps, &u)") pass it in X: "scene_steps".
+# ---- objects: u is the handler table the object's dispatcher loaded and hands on ----
+# bank_entries.c fireman_goon_throw_update: "steps = fireman_goon_throw_steps_ADDRESS ... return fireman_goon_throw(object, steps)"
+param fireman_goon_throw u throw_steps
+# bank_entries.c: "steps = platform_scenery_parts_ADDRESS; switch (part << 1) { case 0: return platform_scenery_second_part(object, steps);
+# case 2: ..third_part.. case 4: ..fourth_part.. case 6: ..last_part.. }"; the routines return it as it came (or the cells' result)
+param platform_scenery_second_part u parts
+param platform_scenery_third_part u parts
+param platform_scenery_fourth_part u parts
+param platform_scenery_last_part u parts
+# same for the charging scenery: "steps = charging_scenery_parts_ADDRESS" feeds second_part, last_part and, in the state switch
+# of the same routine ("case -4: return charging_scenery_wait_target(object, steps)"), wait_target
+param charging_scenery_second_part u parts
+param charging_scenery_last_part u parts
+param charging_scenery_wait_target u parts
+# bank_entries.c "states = obstacle_states_ADDRESS ... obstacle_start(object, &states, p_left_caller)", "obstacle_settle(object, &states, ...)",
+# "states = cemetery_obstacle_states_ADDRESS ... states = cemetery_obstacle_wait_boss(object, states)", "states = obstacle_smashed(object, states)",
+# "states = police_car_leave(object, states)"; each is the object's handler table (other callers call it step_handlers / action_handlers)
+param obstacle_start u states
+param obstacle_settle u states
+param cemetery_obstacle_wait_boss u states
+param obstacle_smashed u states
+param police_car_leave u states
+# 07CAE5 "CLR #$3D,U; COMA" (COMA complements A, the z's high byte; B keeps z low): D comes out as the child's z with its high
+# byte complemented; the only caller (spawn_child_object) overwrites it with take_free_object's list number
+param place_child_object d child_z_complemented
+# ---- players ----
+# players.c player_run: "state_handlers = player_state_handlers_ADDRESS; switch (state) { case 0: player_stand(state_handlers, player); ...
+# player_team_thrown(state_handlers, player) / player_team_attack_homer(record, state_handlers, player) / player_grabbed(state_handlers, player)"
+param player_stand y state_handlers
+param player_team_thrown y state_handlers
+param player_team_attack_homer y state_handlers
+param player_grabbed y state_handlers
+# player_grabbed passes its y on to player_flash_palette and gets it back ("y = player_flash_palette(y, player)"; "saved_y = y ... return y_2")
+param player_flash_palette y state_handlers
+# states.c player_use_held: "use_handlers = player_use_held_by_kind_ADDRESS" (0387D2 "LDY #$7DE1; JMP [A,Y]") handed to
+# player_start_throw_kind_4 / player_start_throw / player_start_throw_weapon_8, which only pass it to player_set_move_on_floor
+param player_start_throw_kind_4 y use_handlers
+param player_start_throw y use_handlers
+param player_start_throw_weapon_8 y use_handlers
+# 03880C "TFR B,A; ADDA #$04; ADDB #$B0" / 038822 the same: B holds the kind less 4 (player_use_held "held_kind -= 4", "use_index_2 = use_index")
+param player_start_throw d use_index
+param player_start_swing d use_index
+# 038985 "STY #$42,U" (player_set_move_with_hit keeps Y as the move's hit), 038995 "STY #$42,U; ADDB #$10" (player_set_air_move,
+# whose first parameter is already move_hit): player_set_move_on_floor takes the same Y on to it; its D is the state and animation
+# (A, B) that player_set_move stores ("player_state_halfword = animation & ~0xFFu")
+param player_set_move_on_floor y move_hit
+param player_set_move_on_floor d move_and_animation
+param player_set_move_with_hit d move_and_animation
+# states.c: "spark_height = hit_spark_height_ADDRESS; player_attack_move(spark_height, player)" (swing 6, swing 7, Homer's team attack,
+# attack 3, attack finish) and player_attack_walking(spark_height, player) (attacks 1 and 2); the four then pass it down to
+# player_show_hit_spark / player_take_touches (039E3B hit_spark_height; "039BFC PUSHS Y ... LDB ,Y": the spark's height)
+param player_attack_walking y spark_height
+param player_attack_move y spark_height
+param player_jump_attack y spark_height
+param player_ground_attack y spark_height
+# ---- the game's steps and scenes: u = controls_port ----
+param portraits_run u controls_port
+param portraits_wait u controls_port
+param game_start_portraits u palette_job palette_job
+param ending u controls_port
+param ending_fade_start u controls_port
+param ending_staff_roll u controls_port
+param step_ending u controls_port
+param ending_run u controls_port
+param step_bonus_1 u controls_port
+param step_bonus_2 u controls_port
+param bonus_2_end_phase u controls_port
+param step_stage_1 u controls_port
+param stage_1_title u controls_port
+param stage_1_end_phase u controls_port
+param step_stage_2 u controls_port
+param stage_2_title u controls_port
+param stage_1_end u controls_port
+param stage_2_end u controls_port
+param stage_5_end u controls_port
+param post_bonus_2_scene u controls_port
+param stage_7_scene u controls_port
+param stage_7_end u controls_port
+param stage_8_end u controls_port
+param stage_8_start u controls_port
+param stage_6_end u controls_port
+param stage_6_wake u controls_port
+param stage_6_end_effect u controls_port
+param story_1 u controls_port
+param story_1_rise u controls_port
+param story_1_pan u controls_port
+param story_1_end u controls_port
+# story_1 loads "scene_steps = story_1_states_ADDRESS" and gives it in X to the routines that go on in it
+param story_1_redraw x scene_steps
+param story_1_pan_right x scene_steps
+param story_1_pan_wait x scene_steps
+param story_1_finish x scene_steps
+# scroll.c: stage_scroll(u) -> screen_shake(u) -> screen_shake_by_kind / screen_shake_advance, and cemetery_scroll_update(u); they
+# return it unchanged on every path but screen_shake_advance, which leaves screen_shake_lengths there (a leftover)
+param stage_scroll u controls_port
+param cemetery_scroll_update u controls_port
+param screen_shake u controls_port
+param screen_shake_by_kind u controls_port
+param screen_shake_advance u controls_port
+# stage.c: stage_play_frame / stage_players_exit end with "u = update_players()" (07B729: it leaves the last coin slot in U;
+# symbols "local update_players 07B70D,07B724 u slot coin_slot"; game_phase_check hands it on)
+param stage_play_frame u coin_slot
+param stage_players_exit u coin_slot
+# ---- scene routines called through the scene dispatchers with X and U (stage_end_jump_away, stage_7_scene, stage_8_*) ----
+param stage_7_scene_lift u controls_port
+param stage_7_end_set_up x scene_steps
+param stage_7_end_set_up u controls_port
+param stage_7_end_show x scene_steps
+param stage_7_end_show u controls_port
+param stage_7_end_slow_down x scene_steps
+param stage_7_end_slow_down u controls_port
+param stage_7_end_finish x scene_steps
+param stage_7_end_finish u controls_port
+param stage_8_start_set_up x scene_steps
+param stage_8_start_set_up u controls_port
+param stage_8_start_show u controls_port
+param stage_8_start_wait_end x scene_steps
+param stage_8_start_finish x scene_steps
+param stage_8_start_finish u controls_port
+param stage_8_end_set_up x scene_steps
+param stage_8_end_set_up u controls_port
+param stage_8_end_show u controls_port
+param stage_8_end_switch_view x scene_steps
+param stage_8_end_switch_view u controls_port
+param stage_8_end_show_kind_13 u controls_port
+param stage_8_end_reunion u controls_port
+param stage_8_end_finish x scene_steps
+param stage_8_end_finish u controls_port
+param scene_clear x scene_steps
+param scene_clear u controls_port
+param stage_2_end_set_up u controls_port
+param stage_end_jump_away u controls_port
+# stage_ends.c stage_end_put_jumpers: "jumper = scene_put_placement(x, record_number)" (scene_put_placement's x is default_object)
+param stage_end_put_jumpers x default_object object
+param stage_end_jumper_wait u controls_port
+param stage_2_end_show_area_3 x scene_steps
+param stage_2_end_show_area_3 u controls_port
+param scene_end x scene_steps
+param scene_end u controls_port
+param stage_5_end_set_up u controls_port
+param stage_5_end_show_players x scene_steps
+param stage_5_end_show_players u controls_port
+param stage_end_show_players u controls_port
+param stage_5_end_finish x scene_steps
+param stage_6_wake_set_up x scene_steps
+param stage_6_wake_set_up u controls_port
+param stage_6_wake_show_players x scene_steps
+param stage_6_wake_show_players u controls_port
+param stage_6_wake_wave u controls_port
+param post_bonus_2_scene_set_up x scene_steps
+param post_bonus_2_scene_set_up u controls_port
+param post_bonus_2_scene_show x scene_steps
+param post_bonus_2_scene_show u controls_port
+# ---- story actors: u is the actor's operation table, "operations" in story_actor_run's dispatcher (story_actor_walk_to(script, &object, &operations)) ----
+param story_actor_walk_to_without_turning u operations
+param story_actor_walk_to u operations
+param story_actor_wait_for_players u operations
+param story_actor_put_in_child u operations
+param story_actor_finish_frame u operations
+param story_actor_remove u operations
+# 03E7A7 "LDA #$0B" (the 11 child slots) kept in A of D across the recursion (03E7A3 "PSHS ... callers_count"): D is the slots left
+param story_actor_remove_children d outer_slots_left
+# object_lists.c: "story_noted_actor(&object, &child_handlers)" -- X is the actor (stored in stage_kept_object_2 and run by story_actor_run)
+param story_noted_actor x actor object
+# ---- memory accesses through words that hold a palette job's place (the temporaries symbols.txt already names; typed here) ----
+# replaces: local stage_5_end_show_players 02448F t3 first_effect / 024493 t3 second_effect
+# "first_effect = io_read16(scene_palette_effect); mem_write8(first_effect, 0u)": scene_palette_effect / staff_roll_line hold what
+# vector_palette_request returned (stage_end_show_players: "u = vector_palette_request(u, request); io_write16(scene_palette_effect, u)"),
+# and byte 0 of a palette job is its kind (0 = free)
+local stage_5_end_show_players 02448F t3 first_effect palette_job
+local stage_5_end_show_players 024493 t3 second_effect palette_job
+# replaces: local story_1_redraw 027376 t3 effect_job
+# story_1.c "effect_job = vector_palette_request(effect_job, request); io_write16(scene_second_wait, effect_job)", then story_1_redraw
+# "effect_job = io_read16(scene_second_wait); mem_write8(effect_job, 0u)" stops the palette effect (its comment says so)
+local story_1_redraw 027376 t3 effect_job palette_job
+# params_3.txt: names for the register-named parameters of regs_3.txt (symbols.txt lines, evidence above each)
+# Names used more than once, with what they are:
+#   controls_port: U as the IRQ hands it to the routine of the game's state (079141 "JSR [A,X]"): the last controls'
+#     port read (0790AD "LDU #$1F93"), nothing after changes it (symbols.txt: "local irq_handler 0790AD u controls_port");
+#     every routine of the step chain (game_mode_frame -> game_run_step -> step_* -> *_title / *_end_phase ...) hands it on
+#   scroll_fraction_left: B as the IRQ leaves it at the dispatch: the last LDD before the dispatch is 07912A "LDD <$B9" (cemetery scroll word, B its fraction byte; the C: "b = (uint8_t)cemetery_scroll_low"), and
+#     nothing writes B before 079141; test_mode_run(d) -> test_run_page(d) -> the page's routine hand it on
+#   menu_line: B in test_menu_update: kept untouched when no line is chosen and, on a choice, the line (the C: "konami_divx(cursor, 3)"); the routines that give D to test_menu_update and read B after
+#     (test_sound_test_next's "last_and_line", test_choose_setting_run "b = (uint8_t)d") use it so
+#   text_number: A of test_open_page (param test_open_page d text_number): the page's text in test_mode_texts
+# ===================== stages (u = controls_port, a pass-along) =====================
+# 07A876 stage_2_end_phase: u only goes to stage_2_end(u), which hands it to scene_clear/stage_end_jump_away; its caller
+# chain is step_stage_2 <- game_run_step <- game_mode_frame (game.c: "game_mode_frame(controls_port)" in interrupts.c)
+param stage_2_end_phase u controls_port
+# the same for the step dispatchers: each "return step_stage_N(u)" / "stage_N_title(u)" in game.c, step_story_1.. hands
+# the u game_mode_frame got from the IRQ (interrupts.c:214 game_mode_frame(controls_port))
+param step_stage_3_forest u controls_port
+param stage_3_forest_title u controls_port
+param step_stage_3_cemetery u controls_port
+param stage_3_cemetery_end_phase u controls_port
+param step_stage_4 u controls_port
+param stage_4_title u controls_port
+param step_stage_5 u controls_port
+param stage_5_title u controls_port
+# stage_5_closing_scene: u goes to story_stage_5_end(u) (which stores object_2 and returns it) and after to stage_scroll(u):
+# nothing in the function writes U; at entry it is what the dispatcher left
+param stage_5_closing_scene u controls_port
+param stage_5_end_phase u controls_port
+param step_stage_6 u controls_port
+param stage_6_title u controls_port
+param stage_6_closing_scene u controls_port
+param stage_6_end_phase u controls_port
+param step_stage_7 u controls_port
+param stage_7_title u controls_port
+param stage_7_closing_scene u controls_port
+param stage_7_end_phase u controls_port
+param step_stage_8 u controls_port
+param stage_8_title u controls_port
+param stage_8_entrance u controls_port
+param stage_8_story u controls_port
+param stage_8_end_phase u controls_port
+param step_story_1 u controls_port
+param story_1_run u controls_port
+# stage_title_card: u goes to start_player_colour_cycles (palette request kind 2, which never reads U) and to the
+# stage's title card (0271xx), none of which reads it
+param stage_title_card u controls_port
+# ===================== title cards =====================
+# stage_N_title_card: 026E1B "LDX #$7D42; ... JMP [A,X]" dispatch; inside, each card sets X to its own steps table before
+# its step dispatch ("LDX #$7D5A" 026E45 for stage 1, 7D60 stage 2, 7D66 stage 3, 7D6C stage 4, 7D72 stage 5, 7D78
+# stage 6, 7D7E stage 7, 7D86 stage 8: the C "x = stage_N_title_card_steps_ADDRESS") and hands it to the step; u is the
+# dispatcher's, passed to title_card_end and the steps
+param stage_1_title_card x card_steps
+param stage_1_title_card u controls_port
+param stage_2_title_card x card_steps
+param stage_2_title_card u controls_port
+param stage_3_title_card x card_steps
+param stage_3_title_card u controls_port
+param stage_4_title_card x card_steps
+param stage_4_title_card u controls_port
+param stage_5_title_card x card_steps
+param stage_5_title_card u controls_port
+param stage_6_title_card x card_steps
+param stage_6_title_card u controls_port
+param stage_7_title_card x card_steps
+param stage_7_title_card u controls_port
+param stage_8_title_card x card_steps
+param stage_8_title_card u controls_port
+# stage_N_title_show: reached by the card's steps dispatch (X = that card's steps table, see above); the u side is already
+# named text by the locals at 026E97.. (u text), only x is left
+param stage_1_title_show x card_steps
+param stage_2_title_show x card_steps
+param stage_3_title_show x card_steps
+param stage_4_title_show x card_steps
+param stage_5_title_show x card_steps
+param stage_6_title_show x card_steps
+param stage_7_title_show x card_steps
+param stage_8_title_show x card_steps
+# title_card_end: 027175 "LDA #$01; STA <$7E; LDD #$0880; LBSR $8677" (vector_palette_request kind 1 reads U, the
+# dispatcher's), then 027180 "LBSR $869B; LBSR $8695; LBSR $868C" (clear_text_layer, clear_layer_a, vector_clear_objects):
+# X leaves as clear_objects' object_place
+param title_card_end x object_place
+param title_card_end u controls_port
+# ===================== system =====================
+# test_mode (interrupts.c): 079141 "JSR [A,X]" through the game_mode table E42B: u is the IRQ's U, d its B (above)
+param test_mode u controls_port
+param test_mode d scroll_fraction_left
+param test_mode_run d scroll_fraction_left
+# the vectors (jump_table.c) are LBRA trampolines: their registers are the target's; the names are the target's
+# vector_print_text -> print_text (05..: "param print_text d colour / u text"; x is the tile place, "local print_text ... x place")
+param vector_print_text x place
+# vector_apply_gravity -> apply_gravity (param apply_gravity d z_speed; flag apply_gravity cy landed)
+param vector_apply_gravity d z_speed
+# the enemies' state vectors -> enemy_think / enemy_attack / enemy_hit_reaction / enemy_climb; the callers (goons.c:31
+# "vector_enemy_think(object, &ignored16, &ignored)") ignore U; what each leaves in U is the handlers table it picked:
+# enemy_think 07D62F "LDU ... u action_handlers" (local enemy_think 07D62F u action_handlers), enemy_attack 07D65E
+# (local u attack_handlers), enemy_hit_reaction 07D66E/07D675 and enemy_climb 07D6B2 (local u step_handlers)
+param vector_enemy_think u action_handlers
+param vector_enemy_act u attack_handlers
+param vector_enemy_react u step_handlers
+param vector_enemy_climb u step_handlers
+# vector_ask_sound_cpu_check -> ask_sound_cpu_check (local ask_sound_cpu_check 078EBB,078EBE x wait_left; 078EC9,078ECE d answer)
+param vector_ask_sound_cpu_check x wait_left
+param vector_ask_sound_cpu_check d answer
+# vector_spawn_child -> spawn_child_object (param spawn_child_object y record child_object; local 07CA8D u child; 07CA8D d list_number)
+param vector_spawn_child y record child_object
+param vector_spawn_child u child
+param vector_spawn_child d list_number
+# vector_floor_ahead / _x / _y -> floor_ahead / floor_ahead_x / floor_ahead_y: D leaves as the floor map's cell
+# (floor_cell_at 079545 "d cell"; the C of floor.c: "*p_cell = cell")
+param vector_floor_ahead d cell
+param vector_floor_ahead_x d cell
+param vector_floor_ahead_y d cell
+# floor_cell_under -> floor_cell_at: U the cell's address, D its value (local floor_cell_at 079543 u cell_address, 079547 d cell)
+param floor_cell_under u cell_address
+param floor_cell_under d cell
+# vector_find_free_slot -> take_free_object (param take_free_object u slot object; d list_number), the _by_flags one ->
+# take_free_object_for_spawn (param u slot object; the C: "take_free_object_for_spawn(spawn_flags, p_u, ...)")
+param vector_find_free_slot u slot object
+param vector_find_free_slot_by_flags u slot object
+# vector_clear_objects -> clear_objects (local clear_objects 07955F x object_place, 079562 u sprite_place)
+param vector_clear_objects x object_place
+param vector_clear_objects u sprite_place
+# vector_clear_text_layer -> clear_text_layer (local clear_text_layer 07927A.. x place); its D leaves as the last edge
+# colours word: 0792AD "LDD ..." then "STA #$-2000,X" (the C: "d = (uint32_t)edge_high << 8")
+param vector_clear_text_layer x place
+param vector_clear_text_layer d last_edge_colours
+param clear_text_layer d last_edge_colours
+# vector_draw_layer_strips -> draw_layer_columns (local 07C4A9 x layer_map, 07C4B3.. u tile_place; the C names p_layer_map, p_tile_place)
+param vector_draw_layer_strips x layer_map
+param vector_draw_layer_strips u tile_place
+# ===================== EEPROM =====================
+# eeprom_write_sum 05E8F1..: "LDA #$7E; ... LBSR eeprom_write" twice, X comes back as eeprom_write's: eeprom_send_lock's
+# cursor (local eeprom_send_lock 05E9A1 x signals); D is the last cell written (A 7F, B the sum's low byte; param
+# eeprom_write d cell)
+param eeprom_write_sum x signals
+param eeprom_write_sum d cell
+# eeprom_write_defaults ends by calling eeprom_write_sum (05E8xx), so it leaves the same
+param eeprom_write_defaults x signals
+param eeprom_write_defaults d cell
+# ===================== video =====================
+# palette_effect_command: caller palette.c:433 "d = (step_mark << 8) | b", the step's mark byte in A (the C: "command = (d >> 8) & 0x7F"; 07BDA8 "LDY #$E975",
+# 07BDAE "JMP [A,Y]": 0 stop, 1 reverse, 2 repeat, 3 darken, 4 brighten); X is the effect's
+# step (same as palette_effect_forward/backward "x step palette_effect_step")
+param palette_effect_command d step_mark
+param palette_effect_command x step palette_effect_step
+# ===================== test mode =====================
+# the pages: test_mode_run(d) -> test_run_page(d) -> each page's dispatcher, handing the IRQ's B on
+param test_run_page d scroll_fraction_left
+param test_menu_page d scroll_fraction_left
+param test_rom_check_page d scroll_fraction_left
+param test_screen_check_page d scroll_fraction_left
+param test_color_check_page d scroll_fraction_left
+param test_io_check_page d scroll_fraction_left
+param test_music_page d scroll_fraction_left
+param test_sound_page d scroll_fraction_left
+param test_options_page d scroll_fraction_left
+param test_factory_setting_page d scroll_fraction_left
+# test_coin_setting_page: test_run_page's case 20 "test_coin_setting_page(pages)" (X is the table of pages, test_pages_ADDRESS in test_run_page); inside, X goes on as the tile place of test_read_setting / test_open_page_marked (param ... x tiles)
+param test_coin_setting_page x pages
+# test_open_coinage_page(x, d): 05E3F6 "LDA #$40; LBRA $65A7" -> test_open_page_marked (param d page_and_line, x tiles);
+# the caller builds d as "(d & 0xFF) | (next_page << 8)" (05E3D5 "LDA #$15"/05E3D9 "LDA #$13")
+param test_open_coinage_page x tiles
+param test_open_coinage_page d page_and_line
+# the pages' steps: A = the page's text, text goes to test_open_page (param d text_number); the others hand D on to
+# test_menu_update, which gives B back as the line chosen
+# test_menu_open: "text_number" A leaves from test_read_setting (A kept) after "text_number = 0" (the C: "text_number = 0u; test_open_page(x, text_number)")
+param test_menu_open d text_number
+# test_menu_update: 05E50C-05E510 joystick; the C "chosen_line = konami_divx(cursor, 3)" -> B the line when chosen,
+# else B as it came (the C: "d_2 = b")
+param test_menu_update d menu_line
+# test_unmark_row / test_colour_row: X the row, A the colour written (05E5D9 "LDA ,S"), U kept (05E5BE "PUSHS U,X,D") and
+# its callers hold the menu's lines in it (05E509 "LDU #$590D", test_menu_update's menu_lines)
+param test_unmark_row u menu_lines
+param test_unmark_row d colour
+param test_colour_row u menu_lines
+# test_read_setting: X kept (05E600 "PUSHS A,X,Y,U"..., 05E625 "PULLS A,X,Y,U,PC"): the tile place its callers hold there
+# (test_io_check_run "test_read_setting(&tiles, ...)", test_open_coinage_page)
+param test_read_setting x tiles
+# test_screen_check_draw / test_color_check_draw / test_io_check_open / test_options_open / test_factory_setting_apply end by
+# "LBSR test_open_page" with A = the page's text number (the C: "text_number = 0x200u | pairs_left",
+# 0x300u, 0x800u, 0x1100u), and leave D as it was for it
+param test_screen_check_draw d text_number
+param test_color_check_draw d text_number
+param test_options_open d text_number
+param test_factory_setting_apply d text_number
+# test_io_check_open: X kept for the print (test_read_setting x tiles above); D is either text_number ("(value & 0xFF) |
+# 0x400" in the else) or the blank tile pair 1010 written after it: the page's text number is what it holds when the
+# start buttons are off (mixed)
+param test_io_check_open x tiles
+param test_io_check_open d text_number
+# test_io_check_run: 05E1FD "PULLS B,X"; ends with test_menu_update(p_d): D goes in as the menu's B
+param test_io_check_run d menu_line
+# test_rom_check_run -> test_rom_check_step(d) -> test_rom_check_6g/7g(d): D = (d & 0xFF) | (flag << 8) then
+# test_menu_update(p_d): its B goes on as the menu's
+param test_rom_check_run d menu_line
+param test_rom_check_step d menu_line
+param test_rom_check_6g d menu_line
+param test_rom_check_7g d menu_line
+# test_sum_tile_rom: the C ends "d = (saved_output << 8) | rom_byte": the board's output byte in A, the last byte summed in B
+param test_sum_tile_rom d output_and_rom_byte
+# the settings' pages: callers put the page's text in B ("LDB #$0A" 05E3BB, "text_and_choice = 7") and read the choice
+# back from B (test_start_buttons_page "choice = (uint8_t)text_and_choice")
+param test_choose_setting d text_and_choice
+param test_choose_setting_run d text_and_choice
+# test_mark_setting: D goes to test_read_setting (value in B) and then test_mark_line (param d colour_and_line)
+param test_mark_setting d colour_and_line
+# test_factory_setting_wait: "*p_d = d; test_menu_update(p_d, ...)"
+param test_factory_setting_wait d menu_line
+# the sound test: test_menu_update gives B (line); test_sound_test_next takes it as "last_and_line"
+param test_music_choice d menu_line
+param test_sound_choice d menu_line
+param test_sound_test_first_press d menu_line
+# the first choice runs test_sound_test_first_press then, on a choice, plays the command (D = the command)
+param test_music_first_choice d sound_test_command
+param test_sound_first_choice d sound_test_command
+# test_music_play / test_sound_play: 05E728 "LDD ,X" the command of the list entry; vector_queue_sound; the C "*p_d = sound_test_command"
+param test_music_play d sound_test_command
+param test_sound_play d sound_test_command
+param test_music_replay d sound_test_command
+param test_sound_replay d sound_test_command
+# the IRQ leaves in U the last controls port it read (local irq_handler 0790AD u controls_port) and hands it to the mode's frame
+param game_mode_frame u controls_port
+
+# ======== memory reached by address, typed (the census of the faithful measure, 29-11-2026)
+# memory_1.txt: proposals for the 131 functions of mem_1.txt (symbols.txt lines and memory_routine lines)
+# Confidence tags: [A] copies a pattern symbols.txt already uses and that works (a typed `field`/`param`/`local`, or an
+# `elements` pointee, as walk_speed / palette_set / scene_area_list / player_counters). [B] needs a new type
+# (struct/elements) declared first, same mechanism. [C] a guess that depends on how the emitter treats it (a `param`
+# on a carried register, a typed temporary `tN`): try it on one function first. Nothing here was run: I did not touch
+# the tree, so every line is read from the C, symbols.txt and build/listing/simpsons.s only.
+#
+# Key finding. A field that holds an ADDRESS of a RAM byte/word (player.state, play_status, lives, gauge_player.status,
+# bonus_player.presses, name_entry_player.controls_pressed...) has no pointee type, so `CLR [#$17,X]` comes out as
+# `state = PLAYER(player)->state; mem_write8(state, 0u)`. A pointee type on the field DOES propagate to the temporary
+# (player_game_over today: `countdown = PLAYER(player)->countdown; PLAYER_COUNTERS(countdown)->seconds++`, because
+# `field player 07 countdown u16 player_counters`). So two one-field structs plus pointee types on the fields clean ~45
+# functions at once, with no per-site lines. (A pointee typed `object` did NOT propagate: bonus_1.flyer is `u16 object`
+# and still comes out `mem_write8(flyer, 0u)`; those need per-site locals.)
+# Do NOT type an interior pointer with the record whose base it is not (the lives pointer is 49D1, player_values starts
+# 49D0: typing it player_values would read the wrong field); that is why these are one-field wrappers.
+# ======================================================================================================
+# 1. New types
+# ======================================================================================================
+# the RAM byte / word a record keeps the address of (any work RAM, or the K052109's variable RAM 1840-18FF: machine.c's
+# shadow copies cover it)
+struct byte_variable 01
+field byte_variable 00 value u8
+struct word_variable 02
+field word_variable 00 value u16
+# a BCD number of two digits-pairs, high then low (add_score: 07970B "ADDA #$01,X; DAA; STA #$01,X", 079711 "ADCA ,X; DAA; STA ,X")
+struct bcd_word 02
+field bcd_word 00 high u8
+field bcd_word 01 low u8
+# a floor map cell (4000 + 64 x row + column, 64 columns a row: 079540 "LDU #$4000; LEAU D,U")
+struct floor_cell 01
+field floor_cell 00 value u8
+# a player's three initials, typed one by one (name_entry_edit_initials 022390 "LDY #$06,U; INC A,Y") and saved as a
+# word and a byte (name_entry_save 0222E7 "LDD ,Y++", 0222EC "LDA ,Y"). They are outside the work RAM (3852), where
+# the C reaches a copy as long as the structure: as a byte_variable the word's second byte was outside it (0)
+struct name_initials 03
+field name_initials 00 initial_1 u8
+field name_initials 01 initial_2 u8
+field name_initials 02 initial_3 u8
+# the name entry's ranking list (name_entry_ranking, 2 bytes a place: the player, then the place it won): 022309 loop
+# "mem_read8(ranked)" / "ranked + 1"; name_entry_rank_players swaps the pairs
+struct name_entry_rank 02
+field name_entry_rank 00 player u8
+field name_entry_rank 01 place u8
+# the name entry's 4 byte slot per player (name_entry_records, entry += 4): byte 0 the place (FF none: 022366 / type_initials
+# "(int8_t)mem_read8(entry) >= 0" = has a place), bytes 1-2 the sprites' address (set_up: mem_write16(entry + 1u, sprites)),
+# byte 3 the initial being edited (edit_initials: mem_read8(entry + 3u))
+struct name_entry_slot 04
+field name_entry_slot 00 place u8
+field name_entry_slot 01 sprites u16
+field name_entry_slot 03 initial u8
+# the carried player's x offset and height by player kind (player_place_carried: 0399CD "ASLA; LEAY A,Y", 0399D0 "LDB ,Y+"
+# the x offset (negated when facing 40), 0399E1 "LDB ,Y" the height)
+struct carried_offset 02 rom
+field carried_offset 00 x u8
+field carried_offset 01 height u8
+# ROM tables the code walks (elements, as walk_speed)
+elements sine u8
+elements bcd_bit_value u8
+elements hit_limit u8
+elements food_pattern u8
+elements jump_attack_setting u16
+elements hit_spark_height u8
+elements script_command u8
+elements door_spawn_list u16 door_spawn
+elements spawn_list u16 spawn
+elements bonus_player_record u16 bonus_player
+elements sprite_code u16
+# ------------------------------------------------------------------------------------------------------
+# Cleaned by section 2 alone (the C then reads PLAYER(player)->state->value etc.):
+#   players.c: update_players, player_out, player_join, player_playing, player_continue_countdown, player_game_over
+#   attract/demo.c demo_play (object_kind), demo_start (state, lives, object_kind: the BMOVE below still counts)
+#   game/continue.c continue_screen (credit_given)
+#   game/skip.c check_skip (player_presses)
+#   players/gauges.c gauge_print_score, gauge_draw_player
+#   bonus/balloon.c bonus_1_intro_show_how, bonus_1_top_up_balloons, bonus_1_take_presses, bonus_1_absent_presses, bonus_1_blow
+#   game/name_entry.c name_entry_edit_initials (26 accesses: controls_pressed/held/repeat_wait; the `entry + 3u` reads
+#     need the slot type, section 3)
+#   game/name_entry.c name_entry_rank_players (the score reads, with the elements line above)
+# Hidden: bonus_1_press_sound's `mem_read8(player_records_place + 0x3Eu)` (020BD "LDB #$3E,X" with X the TABLE pointer, not the
+# record: it reads 021BC8 + 3E + 2n, the bytes after the table) is the original's oddity (it meant the object's field 3E);
+# one raw read stays there: add `memory_routine bonus_1_press_sound` only if the lead accepts that reason (see section 6).
+# ======================================================================================================
+# 3. Typed pointers and tables per function
+# ======================================================================================================
+# --- sprites (sprite_entry exists; the writes are words at 08, 0A, 0C that the struct lacks) ---
+# put_sprite: 022769 "STA ,U", 02276E "STD #$0C,U" (priority 0, colour|20), 022774 "STD #$02,U" code, 022786 "STD #$08,U" /
+# 022789 "STD #$0A,U" (0040 zoom words), 02278C "LEAU #$10,U"; callers hand U the next entry of the sprite RAM at 2000
+field sprite_entry 08 zoom_y_word u16
+field sprite_entry 0A zoom_x_word u16
+# 020048 "CLR [#$33,X]" / 35 / 37, 020089: the child objects (bonus_1.flyer, middle_part, blower are `u16 object` and the
+# temporaries do not take it): [C]
+local bonus_1_intro_set_up 020048 t1 flyer object
+local bonus_1_intro_set_up 02004B t1 middle_part object
+local bonus_1_intro_set_up 02004E t1 blower object
+local bonus_1_intro_set_up 020089 t1 flyer object
+local bonus_1_rise 0205B8 t1 flyer object
+local bonus_1_put_players 0207B5 t1 flyer object
+# bonus_keep_backdrop: 0209AE "LDX [$7C32]" = the first word (object) of placement 25 of bonus_placements (table u16
+# placement): a double indirection through a constant: [C]
+local bonus_keep_backdrop 0209AE t1 backdrop_placement placement
+elements floor_template_cell u8
+local door_let_out_list 036382,036384,0363A5 y spawn door_spawn
+local police_car_door_open 02C462,02C465,02C474 y release car_door_release
+# stage_7_boss_approach: U is the target object first (022DF2 "LDU #$2B,X", reads #$0C,U / #$11,U) and the charge-wait
+# table later (022E29): the first use has no name, the C reads it as `wait + 0xCu`
+local stage_7_boss_approach 022DF2 u target_player object
+# wrestler_wait_target_up / stage_7_boss_wait_target_up: 0216C8 "LDY #$2B,Y": Y is the boss itself when the state routine
+# runs (check the callers: if X == Y at every call this is exact) [C]
+param wrestler_wait_target_up y boss object.wrestler
+param stage_7_boss_wait_target_up y boss object.stage_7_boss
+# dreamland_boss_chain_head_follow_path: 035367 "LDD ,Y++" on a path of path_step (direction, speed) words; after FFFF the
+# loop record: the path to loop to, the next path, the number of loops
+struct path_loop 05 rom
+field path_loop 00 again u16 path_step
+field path_loop 02 next u16 path_step
+field path_loop 04 loops u8
+# bear_put_parts: three signed bytes (dx, dy, dz) per part from cage_part_offsets: 03C936 "LDB ,Y+", 03C942, 03C94E
+struct cage_part_offset 03 rom
+field cage_part_offset 00 dx s8
+field cage_part_offset 01 dy s8
+field cage_part_offset 02 dz s8
+# player_run's clear loop (cursor = player + 1C, bytes_left): raw, section 6
+# ======================================================================================================
+# 4. The scripted object's commands (17 functions): the script is read by the carried Y (leftover_y)
+# ======================================================================================================
+# The commands are entered by 03DC1E "LDU #$7FAA; JMP [A,U]" with the script cursor in Y (the loop's `script_cursor` is
+# `local scripted_object 03DC1B,03DC21 y`). Every command reads its operands at ,Y+ through the carried register
+# (`leftover_y`), and ends with the shared tail 03DC1B "LDA ,Y+; ASLA; JMP [A,U]" (the `command_place` switch). The
+# carried register is a global, and `register y leftover_y` takes no type, so nothing in symbols.txt types its reads.
+# Two lines are worth trying on one function first (e.g. scripted_object_set_attributes) [C]:
+elements script_operand u8
+param scripted_object_set_attributes y script_cursor script_operand
+# If those lines work, repeat for: scripted_object_set_kind, scripted_object_set_animation, scripted_object_set_place,
+# scripted_object_set_speeds, scripted_object_set_accelerations, scripted_object_toggle_airborne, scripted_object_set_shadow,
+# scripted_object_play_sound, scripted_object_set_zoom, scripted_object_set_zoom_step, scripted_object_stop and
+# scripted_object (command_place only). scripted_object_wait, scripted_object_wait_landing and scripted_object_wait_x
+# already have `param ... script_cursor` and a t1 `operand_place`; type those (they read a byte / a byte / a word):
+param scripted_object_wait y script_cursor script_operand
+param scripted_object_wait_landing y script_cursor script_operand
+param scripted_object_wait_x y script_cursor script_operand
+# If the carried register wins over the param, the fix is in the core: `register y leftover_y` with a pointee type, or a
+# `param` line for a register that is carried must override it. Until then the 17 stay counted.
+# ======================================================================================================
+# 5. Cleaned by the corrections above but left with a raw rest
+# ======================================================================================================
+# demo_start: after the typed fields only the 5800-58FF BMOVE remains (07A099-07A0A3)
+# high_scores_print_entries: entry is a 8 byte high score record (initials, score word, icon). [B] untested:
+struct high_score_record 08
+field high_score_record 00 initial_1 u8
+field high_score_record 01 initial_2 u8
+field high_score_record 02 initial_3 u8
+field high_score_record 03 score u16
+field high_score_record 05 icon u8
+# ======================================================================================================
+# 7. Not memory: what produces the other causes (no symbols.txt line fixes them)
+# ======================================================================================================
+# partial_write, 22 functions, three shapes:
+#  (a) `OBJECT(o)->field = ((x & ~0xFFu) | b) >> 8`  krusty_balloon_aim, stage_7_boss_aim, wrestler_aim, stage_boss_turn_toward,
+#      stage_8_boss_start_state, marge_cloud_set_state, spawn_child_object: D = A:B where B is overwritten after A was
+#      computed (or the other way), then only A is stored: the merge of the dead low byte survives. `(m & ~0xFF | b) >> 8` is
+#      just `m >> 8`; a core simplification in konami_cpu/decompile.py (after the last simplify, like
+#      opposite_comparisons). For spawn_child_object a symbols line can split D at 07CA92 (`LDD #$06,Y; STA #$30,U; STB #$01,U`,
+#      B is already `child_type`): [C]
+local spawn_child_object 07CA92 a child_parameter
+#      and for marge_cloud_set_state / stage_8_boss_start_state the LDD of the state record (in the routine they jump to,
+#      03D6xx / 03A2xx via LBRA $6059 / $6065) is the same shape.
+#  (b) `heading = (direction & ~0xFFu) | WALK_SPEED(...)` unused_stage_8_boss_set_speed_by_rank, stage_boss_walk_by_rank:
+#      the heading is A = direction, B = the speed read by `LDB B,Y` (03C32D); the parameter d is really A (B is overwritten
+#      at once). Naming the byte parts fixes the merge: [A]
+param stage_boss_walk_by_rank a direction
+param unused_stage_8_boss_set_speed_by_rank a direction
+# memory_2: the 130 functions of mem_2.txt (base version, build/versions/simpsons/src)
+#
+# How to read this: every line below is meant for symbols.txt (or, for the memory_routine lines, the profile's
+# MEMORY_ROUTINES). Confidence per section: [H] the same shape already works somewhere in symbols.txt / the C,
+# [M] follows the shape but nothing here has run it, [L] a guess about how the emitter folds it.
+# "# replaces:" names the existing line the new one has to take the place of (one name per function and register).
+# Nothing was run: no line was tried against decompile.py.
+#
+# The causes in this list, by what produces them:
+#  1. a pointer into the game's own tables or records (typed lines, sections A-H);
+#  2. tile / colour RAM or palette RAM written at a place the code works out (the text and picture printers, the
+#     map drawers): there is no type for "a tile of the K052109 and its colour 2000 below" (a struct cannot reach
+#     backwards), so these are MEMORY_ROUTINES, like the profile's draw_boot_pattern / set_check_colours (section I);
+#  3. BMOVE clears and copies done as one step among others (section J: the profile's own rule says not to list
+#     them, so they are commented out with `#?`, the lead decides);
+#  4. a pointer that is the carried Y (`leftover_y`): a typed `param` cannot reach it (section K);
+#  5. partial_write / copy_back / control_variable / code_switches / lost_stack: not symbols.txt (section L).
+# ====================================================================================================================
+# A. New shapes (declarations)
+# ====================================================================================================================
+# --- the story actor's script: each operation's operands, read through a cursor (like story_object_start) ---
+# 03E273 "LDA ,Y+" in story_actor_next_operation (the operation byte, then JMP [A,U] of story_actor_operations)
+struct story_operation 01 rom
+field story_operation 00 operation u8
+# story_actor_set_kind: kind_halfword = mem_read16(kind_at), split into OBJECT->kind / ->animation
+struct story_kind_operands 02 rom
+field story_kind_operands 00 kind u8
+field story_kind_operands 01 animation u8
+struct story_animation_operands 01 rom
+field story_animation_operands 00 animation u8
+# story_actor_set_place: x_at, y_at = x_at + 2, z_at = y_at + 2, script = z_at + 2
+struct story_place_operands 06 rom
+field story_place_operands 00 x u16
+field story_place_operands 02 y u16
+field story_place_operands 04 z u16
+# story_actor_set_speeds (same shape, into x_speed, y_speed, z_speed)
+struct story_speed_operands 06 rom
+field story_speed_operands 00 x_speed u16
+field story_speed_operands 02 y_speed u16
+field story_speed_operands 04 z_speed u16
+# story_actor_set_accelerations (acceleration_x/y/z) and _xy (the first two)
+struct story_acceleration_operands 06 rom
+field story_acceleration_operands 00 acceleration_x u16
+field story_acceleration_operands 02 acceleration_y u16
+field story_acceleration_operands 04 acceleration_z u16
+struct story_acceleration_xy_operands 04 rom
+field story_acceleration_xy_operands 00 acceleration_x u16
+field story_acceleration_xy_operands 02 acceleration_y u16
+# a script operand that is the address of a RAM variable holding an object (story_actor_walk_to_object_in
+# "target_address = mem_read16(variable_at); target = mem_read16(target_address)", wait_for_object, face_object
+# "mem_read16(mem_read16(variable_at))")
+struct object_variable 02
+field object_variable 00 object u16 object
+struct story_variable_operands 02 rom
+field story_variable_operands 00 variable u16 object_variable
+# story_actor_random_player_faces: the animation, then the variable address
+struct story_face_operands 03 rom
+field story_face_operands 00 animation u8
+field story_face_operands 01 variable u16 object_variable
+# story_actor_set_target: "margin_and_speed = mem_read16(margin_at)" -> target_margin (high) and walk_speed (low)
+struct story_target_operands 02 rom
+field story_target_operands 00 margin u8
+field story_target_operands 01 walk_speed u8
+struct story_wait_operands 01 rom
+field story_wait_operands 00 wait u8
+# story_actor_set_hit_box: width_and_depth = mem_read16(box_at); height_at = box_at + 2
+struct story_hit_box_operands 03 rom
+field story_hit_box_operands 00 width u8
+field story_hit_box_operands 01 depth u8
+field story_hit_box_operands 02 height u8
+# story_actor_line_up_players: "mem_read16(script)" x, "+2" y, "+4" z, "mem_read8(script + 6)" x_step, "+7" z_step, script += 8
+struct story_line_up_operands 08 rom
+field story_line_up_operands 00 x u16
+field story_line_up_operands 02 y u16
+field story_line_up_operands 04 z u16
+field story_line_up_operands 06 x_step s8
+field story_line_up_operands 07 z_step u8
+# story_actor_play_sound_if_player: sound word, then the player number (OBJECT_ADDRESS(0) + 0xC0 x it)
+struct story_sound_if_player_operands 03 rom
+field story_sound_if_player_operands 00 sound u16
+field story_sound_if_player_operands 02 player u8
+struct story_sound_operands 02 rom
+field story_sound_operands 00 command u16
+struct story_attributes_operands 01 rom
+field story_attributes_operands 00 attributes u8
+# story_actor_set_players_animation: "animation != mem_read8(script)" then "mem_read8(script + 1)"
+struct story_players_animation_operands 02 rom
+field story_players_animation_operands 00 when_animation u8
+field story_players_animation_operands 01 new_animation u8
+struct story_height_operands 01 rom
+field story_height_operands 00 height u8
+struct story_camera_operands 02 rom
+field story_camera_operands 00 target_camera_x u16
+struct story_set_variable_operands 03 rom
+field story_set_variable_operands 00 variable u16 byte_variable
+field story_set_variable_operands 02 value u8
+struct story_x_operands 02 rom
+field story_x_operands 00 x u16
+# story_actor_place_players: x, y, then 0 = walk in / not 0 = put them at once (flags 4)
+struct story_place_players_operands 05 rom
+field story_place_players_operands 00 x u16
+field story_place_players_operands 02 y u16
+field story_place_players_operands 04 run_in u8
+struct story_floor_operands 01 rom
+field story_floor_operands 00 floor u8
+# story_actor_wait_or_presses: "wait_and_step = mem_read16(wait_at)" -> damage (high) and attack (low) of the object
+struct story_wait_or_presses_operands 02 rom
+field story_wait_or_presses_operands 00 frames u8
+field story_wait_or_presses_operands 01 step u8
+# story_actor_player_speaks: four voices, one a character ("mem_read16(script + (int8_t)(kind << 1))", script += 8)
+elements player_voice u16
+# the actor's 11 child slots, 43 + 2 n of the object (story_actor child_actor_1..11), walked by a cursor
+struct story_child_slot 02
+field story_child_slot 00 child u16 object
+# the players' x/y offsets story_actor_place_players walks: "mem_read16(offset_x_at) ... offset_y_at = offset_x_at + 2"
+struct story_player_offset 04 rom
+field story_player_offset 00 x u16
+field story_player_offset 02 y u16
+# the line-up order's bytes (story_actor_line_up_players "mem_read8(order_at)": player_line_up_orders + random & C)
+elements line_up_order u8
+# --- the EEPROM's signal tables (05FC7C... "LDA ,X+; STA $1FC2"): bytes walked by a cursor ---
+elements eeprom_signal u8
+# --- queues ---
+# the sound queue's words (4904, 30 words; 078F1C-... irq_handler 07905E "LDD ,X++" sound_slot_place, 0797F8 queue_sound_always "STD ,X++")
+struct queued_sound 02
+field queued_sound 00 command u16
+# --- the camera's records (stage records, camera_entry's data field) ---
+# after the entry's four 3-byte checks (x going left, x going right, y going up, y going down: camera_check_x/y add 3 or 6
+# and read the check at the cursor) come the layers' ratio, the layer edge flags and the stage scroll flag
+# (camera_update 02629D-0262AC "mem_read8(layer_a_edges_at)", +1, +1, +1, then 0262B0 stage_scrolls_on; camera_scroll_layers
+# 026413 "LDA ,U+" main layer, 02643E "LDA ,U+" ratio)
+struct camera_scroll 07 rom
+field camera_scroll 00 main_layer u8
+field camera_scroll 01 ratio u8
+field camera_scroll 02 layer_a_edges u8
+field camera_scroll 03 layer_b_edges u8
+field camera_scroll 04 columns u8
+field camera_scroll 05 rows u8
+field camera_scroll 06 scrolls u8
+# stage 5's scroll parts (027948 stage_5_scroll_parts; 026172 "LDD <$AC; CMPD ,U++" the camera x it starts at, 026179 "LDD ,U" the sound command)
+struct scroll_part 04 rom
+field scroll_part 00 start_camera_x s16
+field scroll_part 02 command u16
+# --- a layer's scroll variable (layer_scroll's x/y, layer_map's scroll_x/y and offset_x/y/y2 point at them) ---
+# 48BE layer A's x scroll: a word (high byte, low byte), and a fraction byte after it (layer_scroll_move 026485
+# "LDD [,Y]"... mem_read16(scroll_variable + 1) = low byte and fraction, mem_read8(scroll_variable) = the high byte;
+# find_layer_column reads the word from the same address)
+struct scroll_axis 03
+field scroll_axis 00 position u16
+field scroll_axis 02 fraction u8
+# and the words the map engine adds to it (layer_map 0A offset_x, 0C offset_y, 0E offset_y2): plain words
+struct map_offset 02
+field map_offset 00 value u16
+# --- the map drawer's records ---
+# a map cell, 2 bytes (draw_map_row 07C807 "LDX ,Y++": the block number in the low 10 bits)
+# a map block (18 bytes: colour, the floor pattern, then 4 x 4 tiles): draw_block_column 07C6C2 "LDA ,X" colour, copy_block_floor_column 07C6F4 "LDA #$01,X" pattern
+elements block_tile u8
+elements block_tile_flag u8
+# one cell of the floor map (4000, 64 a row): cemetery_scroll_slow_down 0260D6 "STB ,X+" (6 rows of 9 cells from 4460), copy_block_floor_* "STA ,X"
+struct floor_map_cell 01
+field floor_map_cell 00 value u8
+# --- the depth sort's row heads (3000, 192 rows of a word: the first object of each row; sort_objects_by_depth 079A89 "LDX ,U++" / 079A8E "CLR #$-02,U") ---
+struct depth_row 02
+field depth_row 00 first u16 object
+# --- palette effect scripts (palette_effect_repeat 07BDC1 "LDA #$01,X", 07BDD0 "LDD #$02,X") ---
+# a repeat command of an effect's script: 80 and up, then the repeats wanted (FF = go back for ever) and the step to go back to
+struct palette_effect_repeat_step 04 rom
+field palette_effect_repeat_step 00 command u8
+field palette_effect_repeat_step 01 repeats u8
+field palette_effect_repeat_step 02 target u16
+# --- the music by scene (play_scene_music 07BAA4 "LDX B,X": a word a scene; 07BAB4 "LDD A,X": the commands by part) ---
+elements scene_music_address u16
+elements scene_music_command u16
+# --- the test mode's page header (after the text, 05E636 "LDA ,U+" the menu's length, 05E63C "LDD ,U++" the cursor variable; the lines follow) ---
+struct test_page_menu 03 rom
+field test_page_menu 00 length u8
+field test_page_menu 01 cursor_variable u16

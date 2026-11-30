@@ -3,7 +3,7 @@
  *    Description: the bird that rises, flutters and turns into an object to pick up
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -93,7 +93,7 @@ void bird_item_land(uint16_t object)
 uint16_t woman_in_apron_start(uint16_t object)
 {
 	uint32_t carry = 0;
-	uint16_t device = 0, ignored16 = 0, ignored16_2 = 0, setup = 0;
+	uint16_t child = 0, ignored16 = 0, ignored16_2 = 0, setup = 0;
 	uint8_t attributes = 0, state = 0;
 	uint16_t screen_x = 0, world_x = 0, home_place = 0, old_y = 0, new_y = 0;
 
@@ -107,8 +107,8 @@ uint16_t woman_in_apron_start(uint16_t object)
 	home_place = world_x - 0x30u;
 	OBJECT(object)->woman_in_apron.home_x = home_place;
 	leftover_y = woman_in_apron_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &device, &ignored16_2, &carry);
-	OBJECT(object)->woman_in_apron.device = device;
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
+	OBJECT(object)->woman_in_apron.device = child;
 	OBJECT(object)->x = 0x18Eu;
 	old_y = OBJECT(object)->y;
 	new_y = old_y - 6u;
@@ -118,7 +118,7 @@ uint16_t woman_in_apron_start(uint16_t object)
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	face_movement(object);
-	return device;
+	return child;
 }
 
 /* After 64 frames stops. */

@@ -3,7 +3,7 @@
  *    Description: what touches a player each frame: pickups, weapons, blows by their strength, another player's team-up
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by

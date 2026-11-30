@@ -3,7 +3,7 @@
  *    Description: bonus 2: wake up (the step after stage 6), yelling to fill a level
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -368,10 +368,10 @@ void bonus_2_results_2pj(void)
 void bonus_2_end_4p(void)
 {
 	uint32_t carry = 0;
-	uint16_t d = 0;
+	uint16_t step_offset_and_b = 0;
 	uint8_t bonus_2_frames_left = 0;
 
-	bonus_2_all_players(&d, &carry);
+	bonus_2_all_players(&step_offset_and_b, &carry);
 	bonus_2_frames_left = io_read8(bonus_2_timer);
 	io_write8(bonus_2_timer, bonus_2_frames_left - 1u);
 	if (bonus_2_frames_left != 1u)
@@ -379,10 +379,10 @@ void bonus_2_end_4p(void)
 		bonus_2_show_portraits();
 		return;
 	}
-	bonus_reward_winners_4p(&d, &carry);
+	bonus_reward_winners_4p(&step_offset_and_b, &carry);
 	step_phase++;
-	step_subphase = (uint8_t)(d >> 8u);
-	step_countdown = (uint8_t)d;
+	step_subphase = (uint8_t)(step_offset_and_b >> 8u);
+	step_countdown = (uint8_t)step_offset_and_b;
 	bonus_2_show_portraits();
 }
 
@@ -390,10 +390,10 @@ void bonus_2_end_4p(void)
 void bonus_2_end_2pj(void)
 {
 	uint32_t carry = 0;
-	uint16_t d = 0;
+	uint16_t last_controls_and_bit = 0;
 	uint8_t bonus_2_frames_left = 0;
 
-	bonus_2_all_players(&d, &carry);
+	bonus_2_all_players(&last_controls_and_bit, &carry);
 	bonus_2_frames_left = io_read8(bonus_2_timer);
 	io_write8(bonus_2_timer, bonus_2_frames_left - 1u);
 	if (bonus_2_frames_left != 1u)
@@ -403,8 +403,8 @@ void bonus_2_end_2pj(void)
 	}
 	bonus_reward_winners_2pj();
 	step_phase++;
-	step_subphase = (uint8_t)(d >> 8u);
-	step_countdown = (uint8_t)d;
+	step_subphase = (uint8_t)(last_controls_and_bit >> 8u);
+	step_countdown = (uint8_t)last_controls_and_bit;
 	bonus_2_show_portraits_2p();
 }
 
@@ -427,11 +427,11 @@ void bonus_2_show_portraits_2p(void)
 }
 
 /* Bonus 2: runs each player's reactions with its presses (carry: one has filled its level). */
-void bonus_2_all_players(uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_all_players(uint16_t *p_last_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
 	uint8_t a = 0, b = 0;
-	uint16_t controls_and_bit = 0, d = 0, player = 0, player_vars = 0;
+	uint16_t controls_and_bit = 0, last_controls_and_bit = 0, player = 0, player_vars = 0;
 
 	bonus_2_player_number = 0u;
 	player = OBJECT_ADDRESS(0);
@@ -470,8 +470,8 @@ void bonus_2_all_players(uint16_t *p_d, uint32_t *p_level_full)
 			}
 		}
 	}
-	d = ((uint32_t)a << 8) | b;
-	*p_d = d;
+	last_controls_and_bit = ((uint32_t)a << 8) | b;
+	*p_last_controls_and_bit = last_controls_and_bit;
 	*p_level_full = level_full;
 }
 
@@ -605,26 +605,26 @@ void bonus_2_player_2pj(uint16_t player_vars, uint16_t player, uint16_t *p_contr
 }
 
 /* Bonus 2: a player waits for the yelling to start. */
-void bonus_2_wait_start(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_wait_start(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint16_t d = 0;
+	uint16_t controls_and_bit = 0;
 	uint8_t bonus_state = 0;
 
 	bonus_state = io_read8(bonus_2_state);
 	if (bonus_state == 5u)
 		OBJECT(player)->bonus_2.reaction = 1u;
 	level_full = 0u;
-	d = 0u;
-	*p_d = (*p_d & 0xFFu) | d;
+	controls_and_bit = 0u;
+	*p_controls_and_bit = (*p_controls_and_bit & 0xFFu) | controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a player's end pose. */
-void bonus_2_end_pose(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_end_pose(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint16_t d = 0;
+	uint16_t controls_and_bit = 0;
 	uint8_t reaction = 0, box_place = 0, sign_animation = 0;
 
 	reaction = OBJECT(player)->bonus_2.reaction;
@@ -632,42 +632,42 @@ void bonus_2_end_pose(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 	OBJECT(player)->bonus_2.level = (OBJECT(player)->bonus_2.level & 0xFFu) | 0x5C00u;
 	box_place = OBJECT(player + 0x540u)->bonus_2.result_place;
 	if (box_place != 1u)
-		bonus_2_level(player, &d, &level_full);
+		bonus_2_level(player, &controls_and_bit, &level_full);
 	else
 	{
 		OBJECT(player)->animation = 0x8Au;
 		sign_animation = OBJECT(player + 0x840u)->bonus_2.sign_kept_animation;
 		OBJECT(player + 0x840u)->animation = sign_animation + 2u;
-		bonus_2_level(player, &d, &level_full);
+		bonus_2_level(player, &controls_and_bit, &level_full);
 	}
-	*p_d = d;
+	*p_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a player whose level is full: its meter shows it. */
-void bonus_2_full(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_full(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint16_t d = 0;
+	uint16_t controls_and_bit = 0;
 	uint8_t kind = 0;
 
 	kind = OBJECT(player)->kind;
 	if ((uint8_t)(random_number + kind) != 0u)
-		bonus_2_not_full(&d, &level_full);
+		bonus_2_not_full(&controls_and_bit, &level_full);
 	else
 	{
 		OBJECT(player + 0x60u)->animation = 0x8Bu;
-		bonus_2_not_full(&d, &level_full);
+		bonus_2_not_full(&controls_and_bit, &level_full);
 	}
-	*p_d = (*p_d & 0xFFu) | d;
+	*p_controls_and_bit = (*p_controls_and_bit & 0xFFu) | controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a reaction to yelling: the player shakes from side to side. */
-void bonus_2_shake(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_shake(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint16_t d = 0, portrait_x = 0;
+	uint16_t controls_and_bit = 0, portrait_x = 0;
 	uint8_t reaction_time = 0, sign_animation = 0, reaction_time_2 = 0, animation = 0;
 
 	reaction_time = OBJECT(player)->bonus_2.reaction_time;
@@ -679,7 +679,7 @@ void bonus_2_shake(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 		OBJECT(player)->x = portrait_x;
 		sign_animation = OBJECT(player + 0x840u)->bonus_2.sign_kept_animation;
 		OBJECT(player + 0x840u)->animation = sign_animation;
-		bonus_2_level(player, &d, &level_full);
+		bonus_2_level(player, &controls_and_bit, &level_full);
 	}
 	else
 	{
@@ -688,18 +688,18 @@ void bonus_2_shake(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 		OBJECT(player)->x = portrait_x + bonus_2_shake_x_offsets[reaction_time_2 >> 1];
 		animation = OBJECT(player)->animation;
 		OBJECT(player)->animation = animation | 0x80u;
-		bonus_2_level(player, &d, &level_full);
+		bonus_2_level(player, &controls_and_bit, &level_full);
 	}
-	*p_d = d;
+	*p_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a reaction to yelling: the player squashes and stretches. */
-void bonus_2_squash(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_squash(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
 	uint8_t zoom_index = 0, zoom_x_value = 0, zoom_y_value = 0;
-	uint16_t d = 0, portrait_x = 0;
+	uint16_t controls_and_bit = 0, portrait_x = 0;
 	uint8_t reaction_time = 0, sign_animation = 0, current_level = 0, reaction_time_2 = 0;
 	uint32_t zoom_x_halfword = 0, zoom_x_halfword_2 = 0;
 
@@ -712,13 +712,13 @@ void bonus_2_squash(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 		OBJECT(player)->x = portrait_x;
 		sign_animation = OBJECT(player + 0x840u)->bonus_2.sign_kept_animation;
 		OBJECT(player + 0x840u)->animation = sign_animation;
-		bonus_2_level(player, &d, &level_full);
+		bonus_2_level(player, &controls_and_bit, &level_full);
 	}
 	else
 	{
 		current_level = (uint8_t)(OBJECT(player)->bonus_2.level >> 8u);
 		if ((int8_t)current_level <= 0x30)
-			bonus_2_level(player, &d, &level_full);
+			bonus_2_level(player, &controls_and_bit, &level_full);
 		else
 		{
 			OBJECT(player)->flags = 0x90u;
@@ -733,19 +733,19 @@ void bonus_2_squash(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 			zoom_x_halfword_2 = ((uint32_t)zoom_x_value << 8) | zoom_y_value;
 			OBJECT(player + 0x60u)->zoom_x = (uint8_t)(zoom_x_halfword_2 >> 8u);
 			OBJECT(player + 0x60u)->zoom_y = (uint8_t)zoom_x_halfword_2;
-			bonus_2_level(player, &d, &level_full);
+			bonus_2_level(player, &controls_and_bit, &level_full);
 		}
 	}
-	*p_d = d;
+	*p_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a reaction to yelling: the level meter moves aside. */
-void bonus_2_meter_jumps(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_meter_jumps(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
 	uint8_t jump_step = 0;
-	uint16_t d = 0, portrait_x = 0;
+	uint16_t controls_and_bit = 0, portrait_x = 0;
 	uint8_t reaction_time = 0, sign_animation = 0, current_level = 0, reaction_time_2 = 0;
 
 	reaction_time = OBJECT(player)->bonus_2.reaction_time;
@@ -757,36 +757,36 @@ void bonus_2_meter_jumps(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 		OBJECT(player)->x = portrait_x;
 		sign_animation = OBJECT(player + 0x840u)->bonus_2.sign_kept_animation;
 		OBJECT(player + 0x840u)->animation = sign_animation;
-		bonus_2_level(player, &d, &level_full);
+		bonus_2_level(player, &controls_and_bit, &level_full);
 	}
 	else
 	{
 		current_level = (uint8_t)(OBJECT(player)->bonus_2.level >> 8u);
 		if ((int8_t)current_level <= 0x48)
-			bonus_2_level(player, &d, &level_full);
+			bonus_2_level(player, &controls_and_bit, &level_full);
 		else
 		{
 			reaction_time_2 = OBJECT(player)->bonus_2.reaction_time;
 			jump_step = reaction_time_2 >> 1;
 			bonus_2_meter_offset = TABLE8(bonus_2_level_object_x_moves, (uint16_t)(jump_step + (int8_t)((((uint32_t)bonus_2_player_number << 1) << 1) << 1)));
 			if (jump_step != 7u)
-				bonus_2_level(player, &d, &level_full);
+				bonus_2_level(player, &controls_and_bit, &level_full);
 			else
 			{
 				OBJECT(player)->animation = 0x89u;
-				bonus_2_level(player, &d, &level_full);
+				bonus_2_level(player, &controls_and_bit, &level_full);
 			}
 		}
 	}
-	*p_d = d;
+	*p_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a reaction to yelling: the player bounces up and down. */
-void bonus_2_bounce(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_bounce(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint16_t d = 0, portrait_x = 0;
+	uint16_t controls_and_bit = 0, portrait_x = 0;
 	uint8_t reaction_time = 0, sign_animation = 0, current_level = 0, reaction_time_2 = 0, animation = 0;
 
 	reaction_time = OBJECT(player)->bonus_2.reaction_time;
@@ -798,33 +798,33 @@ void bonus_2_bounce(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 		OBJECT(player)->x = portrait_x;
 		sign_animation = OBJECT(player + 0x840u)->bonus_2.sign_kept_animation;
 		OBJECT(player + 0x840u)->animation = sign_animation;
-		bonus_2_level(player, &d, &level_full);
+		bonus_2_level(player, &controls_and_bit, &level_full);
 	}
 	else
 	{
 		current_level = (uint8_t)(OBJECT(player)->bonus_2.level >> 8u);
 		if ((int8_t)current_level <= 0x18)
-			bonus_2_level(player, &d, &level_full);
+			bonus_2_level(player, &controls_and_bit, &level_full);
 		else
 		{
 			reaction_time_2 = OBJECT(player)->bonus_2.reaction_time;
 			OBJECT(player)->y = 0xC0u + (int8_t)((((reaction_time_2 & 2u) << 1) << 1) - 4u);
 			animation = OBJECT(player)->animation;
 			OBJECT(player)->animation = animation | 0x80u;
-			bonus_2_level(player, &d, &level_full);
+			bonus_2_level(player, &controls_and_bit, &level_full);
 		}
 	}
-	*p_d = d;
+	*p_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a player's level: shows it on the meter; it falls each frame, a press raises it and sometimes
    starts a reaction, and a long silence drops it; carry when full. */
-void bonus_2_level(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_level(uint16_t player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
 	uint8_t a = 0, b = 0;
-	uint16_t d = 0;
+	uint16_t controls_and_bit = 0;
 	uint8_t level_high = 0, bonus_state = 0, pressed_controls = 0, quiet_frames = 0, quiet_frames_2 = 0, reaction = 0, level_low_bits = 0, sign_animation = 0, reaction_2 = 0;
 	uint16_t level = 0, lowered_level = 0, level_2 = 0, dropped_level = 0, level_3 = 0, raised_level = 0;
 	uint32_t random_rolled_once = 0, random_rolled_twice = 0, reaction_halfword = 0;
@@ -867,15 +867,15 @@ void bonus_2_level(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 						OBJECT(player)->bonus_2.quiet_frames = 0u;
 					}
 					OBJECT(player)->bonus_2.level = ((uint32_t)a << 8) | b;
-					d = b;
-					bonus_2_not_full(&d, &level_full);
+					controls_and_bit = b;
+					bonus_2_not_full(&controls_and_bit, &level_full);
 				}
 				else
 				{
 					quiet_frames_2 = OBJECT(player)->bonus_2.quiet_frames;
 					OBJECT(player)->bonus_2.quiet_frames = quiet_frames_2 + 1u;
-					d = b;
-					bonus_2_not_full(&d, &level_full);
+					controls_and_bit = b;
+					bonus_2_not_full(&controls_and_bit, &level_full);
 				}
 			}
 			else
@@ -910,14 +910,14 @@ void bonus_2_level(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 						OBJECT(player)->y = 0xC0u;
 					}
 				}
-				d = b;
-				bonus_2_not_full(&d, &level_full);
+				controls_and_bit = b;
+				bonus_2_not_full(&controls_and_bit, &level_full);
 			}
 		}
 		else
 		{
-			d = b;
-			bonus_2_not_full(&d, &level_full);
+			controls_and_bit = b;
+			bonus_2_not_full(&controls_and_bit, &level_full);
 		}
 	}
 	else
@@ -930,21 +930,21 @@ void bonus_2_level(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 			OBJECT(player)->bonus_2.reaction = 7u;
 		}
 		level_full = 1u;
-		d = ((uint32_t)(uint8_t)~a << 8) | b;
+		controls_and_bit = ((uint32_t)(uint8_t)~a << 8) | b;
 	}
-	*p_d = d;
+	*p_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
 }
 
 /* Bonus 2: a player's state that only says its level is not full. */
-void bonus_2_not_full(uint16_t *p_d, uint32_t *p_level_full)
+void bonus_2_not_full(uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint16_t d = 0;
+	uint16_t controls_and_bit = 0;
 
 	level_full = 0u;
-	d = 0u;
-	*p_d = (*p_d & 0xFFu) | d;
+	controls_and_bit = 0u;
+	*p_controls_and_bit = (*p_controls_and_bit & 0xFFu) | controls_and_bit;
 	*p_level_full = level_full;
 }
 

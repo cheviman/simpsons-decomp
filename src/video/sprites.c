@@ -3,7 +3,7 @@
  *    Description: the sprite engine: the objects' animations, their moves, the depth sort and their sprites
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -322,7 +322,7 @@ void move_objects(void)
 					y_shift_now = sprite_move;
 					a = (uint8_t)(y_shift_now >> 8);
 					b = (uint8_t)y_shift_now;
-					sprite_priority = SPRITE_ENTRY(sprite)->priority;
+					sprite_priority = (uint8_t)(SPRITE_ENTRY(sprite)->priority_and_colour >> 8u);
 					if ((int8_t)sprite_priority < 0)
 					{
 						floor_y_shift = shadow_move_y;
@@ -450,11 +450,11 @@ void sort_objects_by_depth(void)
 	{
 		row_at = row_place;
 		row_place = row_at + 2u;
-		row_first = mem_read16(row_at);
+		row_first = DEPTH_ROW(row_at)->first;
 		row_object = row_first;
 		if (row_first != 0u)
 		{
-			mem_write16(row_place - 2u, 0u);
+			DEPTH_ROW(row_place - 0x2u)->first = 0u;
 			for (;;)
 			{
 				row_object_sprites = OBJECT(row_object)->sprites;
@@ -652,7 +652,7 @@ uint16_t write_object_sprites(uint16_t object, uint16_t sprite, uint16_t list)
 	uint8_t bank_or_lender_low = 0, pointer_low_or_lender_high = 0, kept_pointer_high = 0, zoom_then_offset = 0, offset_high_then_scaled_low = 0, scaled_offset_high = 0;
 	uint8_t object_attributes = 0, object_zoom_x = 0, listed_offset_x = 0, object_zoom_y = 0, listed_offset_y = 0, sprites_left_was = 0;
 	uint16_t code_at = 0, listed_code = 0, colour_at = 0, size_at = 0, offset_x_at = 0, plain_x = 0, scaled_offset_x = 0, x_before_minus = 0, x_minus_offset = 0, x_before_plus = 0, x_plus_offset = 0, offset_y_at = 0, plain_y = 0, scaled_offset_y = 0, y_before_minus = 0, y_minus_offset = 0, y_before_plus = 0, y_plus_offset = 0, zoomed_object_z = 0, zoomed_sprite_y = 0, plain_offset_x_at = 0, offset_x = 0, object_x = 0, sprite_x = 0, plain_offset_y_at = 0, offset_y = 0, object_y = 0, ground_y = 0, plain_object_z = 0, sprite_y = 0, next_block_object = 0, next_block_sprites = 0, spare_block_object = 0, spare_block_sprites = 0;
-	uint32_t priority_halfword = 0, zoomed_product_x = 0, zoomed_product_y = 0;
+	uint32_t zoomed_product_x = 0, zoomed_product_y = 0;
 
 	do
 	{
@@ -683,9 +683,7 @@ uint16_t write_object_sprites(uint16_t object, uint16_t sprite, uint16_t list)
 			list = colour_at + 1u;
 			b = mem_read8(colour_at);
 		}
-		priority_halfword = ((uint32_t)a << 8) | b;
-		SPRITE_ENTRY(sprite)->priority = (uint8_t)(priority_halfword >> 8u);
-		SPRITE_ENTRY(sprite)->colour = (uint8_t)priority_halfword;
+		SPRITE_ENTRY(sprite)->priority_and_colour = ((uint32_t)a << 8) | b;
 		size_at = list;
 		list = size_at + 1u;
 		SPRITE_ENTRY(sprite)->flags = (frame_attributes ^ sprite_flipped) | mem_read8(size_at);
@@ -941,7 +939,6 @@ uint16_t write_shadow_sprite(uint16_t object, uint16_t sprite)
 	uint16_t shadow_sprite = 0;
 	uint8_t shadow_player = 0;
 	uint16_t floor_z = 0, shadow_object_y = 0, shadow_y = 0, shadow_x = 0, shadow_record = 0, code = 0;
-	uint32_t priority_halfword = 0;
 
 	floor_z = OBJECT(object)->floor_z;
 	shadow_object_y = OBJECT(object)->y;
@@ -954,9 +951,7 @@ uint16_t write_shadow_sprite(uint16_t object, uint16_t sprite)
 	shadow_sprite = shadow_record + 1u;
 	SPRITE_ENTRY(sprite)->flags = SHADOW_SPRITE(shadow_record)->attributes;
 	set_object_priority(object);
-	priority_halfword = (object_sprite_priority | 0x80u) << 8;
-	SPRITE_ENTRY(sprite)->priority = (uint8_t)(priority_halfword >> 8u);
-	SPRITE_ENTRY(sprite)->colour = (uint8_t)priority_halfword;
+	SPRITE_ENTRY(sprite)->priority_and_colour = (object_sprite_priority | 0x80u) << 8;
 	code = SHADOW_SPRITE(shadow_sprite - 0x1u)->code;
 	SPRITE_ENTRY(sprite)->code = code;
 	SPRITE_ENTRY(sprite)->zoom_y = 0x40u;

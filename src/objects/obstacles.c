@@ -3,7 +3,7 @@
  *    Description: the obstacles: raising the floor, picked up, thrown and broken
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -311,7 +311,7 @@ uint16_t cemetery_obstacle_raise_floor_2pj(uint16_t object, uint16_t floor_place
 }
 
 /* Gives the floor back once the stage's boss is beaten. */
-uint16_t cemetery_obstacle_wait_boss_4p(uint16_t object, uint16_t u)
+uint16_t cemetery_obstacle_wait_boss_4p(uint16_t object, uint16_t states)
 {
 	uint16_t floor_place = 0;
 	uint8_t state = 0;
@@ -319,7 +319,7 @@ uint16_t cemetery_obstacle_wait_boss_4p(uint16_t object, uint16_t u)
 	if (boss_beaten == 0u)
 	{
 		cemetery_obstacle_idle();
-		return u;
+		return states;
 	}
 	floor_place = obstacle_restore_floor(object);
 	state = OBJECT(object)->state;
@@ -1666,9 +1666,9 @@ uint16_t throwable_follow_floor_2pj(uint16_t object, uint16_t u)
 }
 
 /* Sets an obstacle up by its spawn's state and, once on screen, raises the floor under it by its height. */
-void obstacle_start_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void obstacle_start_4p(uint16_t object, uint16_t *p_states, uint32_t *p_left_caller)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t states = (uint16_t)*p_states;
 	uint8_t animation = 0, new_y = 0;
 	uint16_t raise_steps = 0, setup = 0;
 	uint8_t action = 0, height = 0, state = 0, parameter = 0, parameter_2 = 0, carried = 0, action_2 = 0, floor_raised = 0;
@@ -1687,7 +1687,7 @@ void obstacle_start_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 			OBJECT(object)->animation_flags = 0x80u;
 			height = OBJECT(object)->obstacle.height;
 			raise_steps = (new_y & 0xFFu) | ((uint32_t)height << 8);
-			obstacle_raise_floor(object, raise_steps, &u, p_left_caller);
+			obstacle_raise_floor(object, raise_steps, &states, p_left_caller);
 			if (*p_left_caller != 0u)
 				*p_left_caller = 0u;
 			else
@@ -1701,7 +1701,7 @@ void obstacle_start_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 	{
 		setup = heavy_obstacle_setup_ADDRESS_4p;
 		vector_object_setup(object, setup);
-		u = obstacle_heights_ADDRESS_4p;
+		states = obstacle_heights_ADDRESS_4p;
 		parameter = OBJECT(object)->parameter;
 		OBJECT(object)->obstacle.height = obstacle_heights[parameter >> 1];
 		parameter_2 = OBJECT(object)->parameter;
@@ -1722,7 +1722,7 @@ void obstacle_start_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 			OBJECT(object)->obstacle.floor_raised = floor_raised + 1u;
 		}
 	}
-	*p_u = u;
+	*p_states = states;
 }
 
 /* Sets an obstacle up by its spawn's state and, once on screen, raises the floor under it by its height. */
@@ -1807,7 +1807,7 @@ uint16_t obstacle_smashed_steps(uint16_t object)
 }
 
 /* Smashes the obstacle (sound 6C00), giving the floor back, and starts its breaking animation. */
-uint16_t obstacle_smashed_4p(uint16_t object, uint16_t u)
+uint16_t obstacle_smashed_4p(uint16_t object, uint16_t states)
 {
 	uint16_t command = 0;
 	uint8_t floor_raised = 0, action_step = 0;
@@ -1819,15 +1819,15 @@ uint16_t obstacle_smashed_4p(uint16_t object, uint16_t u)
 	OBJECT(object)->z_speed = 0;
 	floor_raised = OBJECT(object)->obstacle.floor_raised;
 	if (floor_raised != 0u)
-		u = obstacle_restore_floor(object);
+		states = obstacle_restore_floor(object);
 	OBJECT(object)->animation = 0x80u;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
-	return u;
+	return states;
 }
 
 /* Smashes the obstacle (sound 6C00), giving the floor back, and starts its breaking animation. */
-uint16_t obstacle_smashed_2pj(uint16_t object, uint16_t u)
+uint16_t obstacle_smashed_2pj(uint16_t object, uint16_t states)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0;
@@ -1840,11 +1840,11 @@ uint16_t obstacle_smashed_2pj(uint16_t object, uint16_t u)
 	OBJECT(object)->z_speed = 0;
 	floor_raised = OBJECT(object)->obstacle.floor_raised;
 	if (floor_raised != 0u)
-		u = obstacle_restore_floor(object);
+		states = obstacle_restore_floor(object);
 	OBJECT(object)->animation = 0x80u;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
-	return u;
+	return states;
 }
 
 /* Takes the smashed obstacle away when its animation ends. */
@@ -1965,7 +1965,7 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 		column &= 0x3Fu;
 		floor_place = floor_row + column;
 		floor_cell_2 = OBJECT(object)->obstacle.floor_cell;
-		if (mem_read8(floor_place) != floor_cell_2)
+		if (FLOOR_CELL(floor_place)->value != floor_cell_2)
 		{
 			OBJECT(object)->state = 0xFEu;
 			control = board_control & ~3u;
@@ -1974,7 +1974,7 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 			left_caller = 1u;
 			break;
 		}
-		cell_below = mem_read8(floor_place + 0x40u);
+		cell_below = FLOOR_CELL(floor_place + 0x40u)->value;
 		floor_cell_3 = OBJECT(object)->obstacle.floor_cell;
 		if (cell_below != floor_cell_3)
 		{
@@ -2009,7 +2009,7 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 			floor_row_2 = OBJECT(object)->obstacle.floor_row;
 			column &= 0x3Fu;
 			floor_place = floor_row_2 + column;
-			mem_write8(floor_place, raised_cell);
+			FLOOR_CELL(floor_place)->value = raised_cell;
 			column++;
 			columns_to_raise = floor_columns_left;
 			floor_columns_left = columns_to_raise - 1u;
@@ -2047,7 +2047,7 @@ uint16_t obstacle_restore_floor(uint16_t object)
 		floor_row = OBJECT(object)->obstacle.floor_row;
 		column &= 0x3Fu;
 		floor_place = floor_row + column;
-		mem_write8(floor_place, old_cell);
+		FLOOR_CELL(floor_place)->value = old_cell;
 		column++;
 		columns_to_restore = floor_columns_left;
 		floor_columns_left = columns_to_restore - 1u;
@@ -2060,9 +2060,9 @@ uint16_t obstacle_restore_floor(uint16_t object)
 }
 
 /* Gives the obstacle its standing hit box, raising the floor first if needed. */
-void obstacle_settle_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void obstacle_settle_4p(uint16_t object, uint16_t *p_states, uint32_t *p_left_caller)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t states = (uint16_t)*p_states;
 	uint16_t raise_steps = 0;
 	uint8_t carried = 0, state = 0, action = 0;
 
@@ -2089,7 +2089,7 @@ void obstacle_settle_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 		else
 		{
 			raise_steps = 0x400u;
-			obstacle_raise_floor(object, raise_steps, &u, p_left_caller);
+			obstacle_raise_floor(object, raise_steps, &states, p_left_caller);
 			if (*p_left_caller != 0u)
 				*p_left_caller = 0u;
 			else
@@ -2102,7 +2102,7 @@ void obstacle_settle_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 			}
 		}
 	}
-	*p_u = u;
+	*p_states = states;
 }
 
 /* Gives the obstacle its standing hit box, raising the floor first if needed. */

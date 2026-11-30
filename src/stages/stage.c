@@ -3,7 +3,7 @@
  *    Description: what every stage shares: its opening, its frame, its end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -207,7 +207,7 @@ uint16_t stage_opening_2pj(void)
 
 /* A frame of a stage's play: the rank, the hits, the spawns, every object list, the players' objects,
    the players' handling and the check that someone still plays */
-void stage_play_frame_4p(uint16_t *p_u, uint32_t *p_left_caller)
+void stage_play_frame_4p(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 {
 	uint16_t ignored16 = 0, u = 0;
 
@@ -231,12 +231,12 @@ void stage_play_frame_4p(uint16_t *p_u, uint32_t *p_left_caller)
 	stage_scroll(u);
 	u = update_players_4p();
 	u = game_phase_check_4p(u);
-	*p_u = u;
+	*p_coin_slot = u;
 }
 
 /* A frame of a stage's play: the rank, the hits, the spawns, every object list, the players' objects,
    the players' handling and the check that someone still plays */
-void stage_play_frame_2p(uint16_t *p_u, uint32_t *p_left_caller)
+void stage_play_frame_2p(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 {
 	uint16_t ignored16 = 0, u = 0;
 
@@ -260,7 +260,7 @@ void stage_play_frame_2p(uint16_t *p_u, uint32_t *p_left_caller)
 	stage_scroll(u);
 	u = request_absent_player_palettes();
 	u = game_phase_check_2p(u);
-	*p_u = u;
+	*p_coin_slot = u;
 }
 
 /* A frame of a stage's play: the rank, the hits, the spawns, every object list, the players' objects,
@@ -354,7 +354,7 @@ uint16_t stage_over_2pj(void)
 
 /* A frame of the players leaving the stage: when they are all out the stage's players are noted again,
    the next phase starts and it returns done (carry) */
-void stage_players_exit_4p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_players_out)
+void stage_players_exit_4p(uint16_t *p_coin_slot, uint32_t *p_left_caller, uint32_t *p_players_out)
 {
 	uint32_t players_out = *p_players_out;
 	uint16_t ignored16 = 0, u = 0;
@@ -376,13 +376,13 @@ void stage_players_exit_4p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_p
 		step_phase++;
 		players_out = 1u;
 	}
-	*p_u = u;
+	*p_coin_slot = u;
 	*p_players_out = players_out;
 }
 
 /* A frame of the players leaving the stage: when they are all out the stage's players are noted again,
    the next phase starts and it returns done (carry) */
-void stage_players_exit_2p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_players_out)
+void stage_players_exit_2p(uint16_t *p_coin_slot, uint32_t *p_left_caller, uint32_t *p_players_out)
 {
 	uint32_t players_out = *p_players_out;
 	uint16_t ignored16 = 0, u = 0;
@@ -404,25 +404,25 @@ void stage_players_exit_2p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_p
 		step_phase++;
 		players_out = 1u;
 	}
-	*p_u = u;
+	*p_coin_slot = u;
 	*p_players_out = players_out;
 }
 
 /* A frame of the players leaving the stage: when they are all out the stage's players are noted again,
    the next phase starts and it returns done (carry) */
-void stage_players_exit_2pj(uint16_t *p_u, uint32_t *p_players_out)
+void stage_players_exit_2pj(uint16_t *p_coin_slot, uint32_t *p_players_out)
 {
 	uint32_t players_out = *p_players_out;
-	uint16_t u = 0, u_2 = 0;
+	uint16_t coin_slot = 0, u = 0;
 	uint8_t players_signal = 0;
 
 	scene_running = 1u;
-	run_list_1_objects_2pj(u);
-	run_child_objects_2pj(u);
+	run_list_1_objects_2pj(coin_slot);
+	run_child_objects_2pj(coin_slot);
 	window_bank = 0x1Cu;
 	set_lines(window_bank);
 	player_run_all();
-	u_2 = request_absent_player_palettes();
+	u = request_absent_player_palettes();
 	players_signal = io_read8(players_all_idle);
 	if (players_signal == 0u)
 		players_out = scene_routine_nothing();
@@ -432,7 +432,7 @@ void stage_players_exit_2pj(uint16_t *p_u, uint32_t *p_players_out)
 		step_phase++;
 		players_out = 1u;
 	}
-	*p_u = u_2;
+	*p_coin_slot = u;
 	*p_players_out = players_out;
 }
 
@@ -479,18 +479,18 @@ void play_scene_music(uint16_t music_by_scene)
 
 	if (boss_beaten != 0u)
 		return;
-	scene_music = mem_read16(music_by_scene + (int8_t)((uint32_t)scene << 1));
+	scene_music = SCENE_MUSIC_ADDRESS(music_by_scene + (int8_t)((uint32_t)scene << 1));
 	part_offset = (uint32_t)stage_part << 1;
 	if (scene == 6u)
 		part_offset = (uint32_t)part_offset << 1;
 	music_at = scene_music + (int8_t)part_offset;
 	scene_music = music_at + 2u;
-	music_command = mem_read16(music_at);
+	music_command = SCENE_MUSIC_COMMAND(music_at);
 	command = music_command;
 	queue_sound_unless_attract(command);
 	if (scene == 6u)
 	{
-		second_command = mem_read16(scene_music);
+		second_command = SCENE_MUSIC_COMMAND(scene_music);
 		command = second_command;
 		queue_sound_unless_attract(command);
 	}

@@ -3,7 +3,7 @@
  *    Description: the attract mode: its scenes until a credit starts the game
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -13,7 +13,7 @@
 
 /* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
    5), with credits starts the game (state 2). */
-void attract_4p(uint16_t u)
+void attract_4p(uint16_t controls_port)
 {
 	uint8_t credits_high = 0;
 	uint16_t slot_1_credit_count = 0, slot_2_credit_count = 0, slot_3_credit_count = 0, slot_4_credit_count = 0, credit_count = 0;
@@ -51,22 +51,22 @@ void attract_4p(uint16_t u)
 						switch ((int8_t)(uint8_t)((uint32_t)mode_step << 1))
 						{
 						case 0:
-							attract_opening_scene_4p(u);
+							attract_opening_scene_4p(controls_port);
 							break;
 						case 2:
-							attract_demo_4p(u);
+							attract_demo_4p(controls_port);
 							break;
 						case 4:
-							attract_title_4p(u);
+							attract_title_4p(controls_port);
 							break;
 						case 6:
-							attract_high_scores_4p(u);
+							attract_high_scores_4p(controls_port);
 							break;
 						case 8:
-							attract_warning_4p(u);
+							attract_warning_4p(controls_port);
 							break;
 						case 10:
-							attract_coin_title_4p(u);
+							attract_coin_title_4p(controls_port);
 							break;
 						case 12:
 							attract_clear_screen();
@@ -75,7 +75,7 @@ void attract_4p(uint16_t u)
 							attract_wait_clear();
 							break;
 						case 16:
-							attract_opening_run(u);
+							attract_opening_run(controls_port);
 							break;
 						case 18:
 							attract_next_scene_4p();
@@ -84,7 +84,7 @@ void attract_4p(uint16_t u)
 							attract_title_clear_4p();
 							break;
 						case 22:
-							attract_title_wait(u);
+							attract_title_wait(controls_port);
 							break;
 						case 24:
 							title_show_notices();
@@ -96,22 +96,22 @@ void attract_4p(uint16_t u)
 							demo_start_4p();
 							break;
 						case 30:
-							demo_play_4p(u);
+							demo_play_4p(controls_port);
 							break;
 						case 32:
-							high_scores_start(u);
+							high_scores_start(controls_port);
 							break;
 						case 34:
 							high_scores_draw_background();
 							break;
 						case 36:
-							high_scores_show_4p(u);
+							high_scores_show_4p(controls_port);
 							break;
 						case 38:
-							high_scores_close(u);
+							high_scores_close(controls_port);
 							break;
 						case 40:
-							warning_skip(u);
+							warning_skip(controls_port);
 							break;
 						case 42:
 							warning_first_page();
@@ -120,7 +120,7 @@ void attract_4p(uint16_t u)
 							warning_second_page();
 							break;
 						case 46:
-							warning_end(u);
+							warning_end(controls_port);
 							break;
 						case 48:
 							coin_title_start();
@@ -157,22 +157,22 @@ void attract_4p(uint16_t u)
 			switch ((int8_t)(uint8_t)((uint32_t)mode_step << 1))
 			{
 			case 0:
-				attract_opening_scene_4p(u);
+				attract_opening_scene_4p(controls_port);
 				break;
 			case 2:
-				attract_demo_4p(u);
+				attract_demo_4p(controls_port);
 				break;
 			case 4:
-				attract_title_4p(u);
+				attract_title_4p(controls_port);
 				break;
 			case 6:
-				attract_high_scores_4p(u);
+				attract_high_scores_4p(controls_port);
 				break;
 			case 8:
-				attract_warning_4p(u);
+				attract_warning_4p(controls_port);
 				break;
 			case 10:
-				attract_coin_title_4p(u);
+				attract_coin_title_4p(controls_port);
 				break;
 			case 12:
 				attract_clear_screen();
@@ -181,7 +181,7 @@ void attract_4p(uint16_t u)
 				attract_wait_clear();
 				break;
 			case 16:
-				attract_opening_run(u);
+				attract_opening_run(controls_port);
 				break;
 			case 18:
 				attract_next_scene_4p();
@@ -190,7 +190,7 @@ void attract_4p(uint16_t u)
 				attract_title_clear_4p();
 				break;
 			case 22:
-				attract_title_wait(u);
+				attract_title_wait(controls_port);
 				break;
 			case 24:
 				title_show_notices();
@@ -202,22 +202,22 @@ void attract_4p(uint16_t u)
 				demo_start_4p();
 				break;
 			case 30:
-				demo_play_4p(u);
+				demo_play_4p(controls_port);
 				break;
 			case 32:
-				high_scores_start(u);
+				high_scores_start(controls_port);
 				break;
 			case 34:
 				high_scores_draw_background();
 				break;
 			case 36:
-				high_scores_show_4p(u);
+				high_scores_show_4p(controls_port);
 				break;
 			case 38:
-				high_scores_close(u);
+				high_scores_close(controls_port);
 				break;
 			case 40:
-				warning_skip(u);
+				warning_skip(controls_port);
 				break;
 			case 42:
 				warning_first_page();
@@ -226,7 +226,7 @@ void attract_4p(uint16_t u)
 				warning_second_page();
 				break;
 			case 46:
-				warning_end(u);
+				warning_end(controls_port);
 				break;
 			case 48:
 				coin_title_start();
@@ -270,7 +270,7 @@ void attract_4p(uint16_t u)
 
 /* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
    5), with credits starts the game (state 2). */
-void attract_2p(uint16_t u)
+void attract_2p(uint16_t controls_port)
 {
 	uint8_t a = 0, b = 0, d = 0;
 	uint8_t stack = 0;
@@ -374,22 +374,22 @@ void attract_2p(uint16_t u)
 				switch ((int8_t)a)
 				{
 				case 0:
-					attract_opening_scene_2p(u, d);
+					attract_opening_scene_2p(controls_port, d);
 					break;
 				case 2:
-					attract_demo_2p(u, d);
+					attract_demo_2p(controls_port, d);
 					break;
 				case 4:
-					attract_title_2p(u, d);
+					attract_title_2p(controls_port, d);
 					break;
 				case 6:
-					attract_high_scores_2p(u, d);
+					attract_high_scores_2p(controls_port, d);
 					break;
 				case 8:
-					attract_warning_2p(u, d);
+					attract_warning_2p(controls_port, d);
 					break;
 				case 10:
-					attract_coin_title_2p(u, d);
+					attract_coin_title_2p(controls_port, d);
 					break;
 				case 12:
 					attract_clear_screen();
@@ -398,7 +398,7 @@ void attract_2p(uint16_t u)
 					attract_wait_clear();
 					break;
 				case 16:
-					attract_opening_run(u);
+					attract_opening_run(controls_port);
 					break;
 				case 18:
 					attract_next_scene_4p();
@@ -407,7 +407,7 @@ void attract_2p(uint16_t u)
 					attract_title_clear_4p();
 					break;
 				case 22:
-					attract_title_wait(u);
+					attract_title_wait(controls_port);
 					break;
 				case 24:
 					title_show_notices();
@@ -419,22 +419,22 @@ void attract_2p(uint16_t u)
 					demo_start_2p();
 					break;
 				case 30:
-					demo_play_2p(u);
+					demo_play_2p(controls_port);
 					break;
 				case 32:
-					high_scores_start(u);
+					high_scores_start(controls_port);
 					break;
 				case 34:
 					high_scores_draw_background();
 					break;
 				case 36:
-					high_scores_show_2p(u, d);
+					high_scores_show_2p(controls_port, d);
 					break;
 				case 38:
-					high_scores_close(u);
+					high_scores_close(controls_port);
 					break;
 				case 40:
-					warning_skip(u);
+					warning_skip(controls_port);
 					break;
 				case 42:
 					warning_first_page();
@@ -443,7 +443,7 @@ void attract_2p(uint16_t u)
 					warning_second_page();
 					break;
 				case 46:
-					warning_end(u);
+					warning_end(controls_port);
 					break;
 				case 48:
 					coin_title_try_start();
@@ -463,22 +463,22 @@ void attract_2p(uint16_t u)
 		switch ((int8_t)a)
 		{
 		case 0:
-			attract_opening_scene_2p(u, d);
+			attract_opening_scene_2p(controls_port, d);
 			break;
 		case 2:
-			attract_demo_2p(u, d);
+			attract_demo_2p(controls_port, d);
 			break;
 		case 4:
-			attract_title_2p(u, d);
+			attract_title_2p(controls_port, d);
 			break;
 		case 6:
-			attract_high_scores_2p(u, d);
+			attract_high_scores_2p(controls_port, d);
 			break;
 		case 8:
-			attract_warning_2p(u, d);
+			attract_warning_2p(controls_port, d);
 			break;
 		case 10:
-			attract_coin_title_2p(u, d);
+			attract_coin_title_2p(controls_port, d);
 			break;
 		case 12:
 			attract_clear_screen();
@@ -487,7 +487,7 @@ void attract_2p(uint16_t u)
 			attract_wait_clear();
 			break;
 		case 16:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			break;
 		case 18:
 			attract_next_scene_4p();
@@ -496,7 +496,7 @@ void attract_2p(uint16_t u)
 			attract_title_clear_4p();
 			break;
 		case 22:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			break;
 		case 24:
 			title_show_notices();
@@ -508,22 +508,22 @@ void attract_2p(uint16_t u)
 			demo_start_2p();
 			break;
 		case 30:
-			demo_play_2p(u);
+			demo_play_2p(controls_port);
 			break;
 		case 32:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			break;
 		case 34:
 			high_scores_draw_background();
 			break;
 		case 36:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			break;
 		case 38:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			break;
 		case 40:
-			warning_skip(u);
+			warning_skip(controls_port);
 			break;
 		case 42:
 			warning_first_page();
@@ -532,7 +532,7 @@ void attract_2p(uint16_t u)
 			warning_second_page();
 			break;
 		case 46:
-			warning_end(u);
+			warning_end(controls_port);
 			break;
 		case 48:
 			coin_title_try_start();
@@ -582,22 +582,22 @@ void attract_2p(uint16_t u)
 				switch ((int8_t)a)
 				{
 				case 0:
-					attract_opening_scene_2p(u, d);
+					attract_opening_scene_2p(controls_port, d);
 					break;
 				case 2:
-					attract_demo_2p(u, d);
+					attract_demo_2p(controls_port, d);
 					break;
 				case 4:
-					attract_title_2p(u, d);
+					attract_title_2p(controls_port, d);
 					break;
 				case 6:
-					attract_high_scores_2p(u, d);
+					attract_high_scores_2p(controls_port, d);
 					break;
 				case 8:
-					attract_warning_2p(u, d);
+					attract_warning_2p(controls_port, d);
 					break;
 				case 10:
-					attract_coin_title_2p(u, d);
+					attract_coin_title_2p(controls_port, d);
 					break;
 				case 12:
 					attract_clear_screen();
@@ -606,7 +606,7 @@ void attract_2p(uint16_t u)
 					attract_wait_clear();
 					break;
 				case 16:
-					attract_opening_run(u);
+					attract_opening_run(controls_port);
 					break;
 				case 18:
 					attract_next_scene_4p();
@@ -615,7 +615,7 @@ void attract_2p(uint16_t u)
 					attract_title_clear_4p();
 					break;
 				case 22:
-					attract_title_wait(u);
+					attract_title_wait(controls_port);
 					break;
 				case 24:
 					title_show_notices();
@@ -627,22 +627,22 @@ void attract_2p(uint16_t u)
 					demo_start_2p();
 					break;
 				case 30:
-					demo_play_2p(u);
+					demo_play_2p(controls_port);
 					break;
 				case 32:
-					high_scores_start(u);
+					high_scores_start(controls_port);
 					break;
 				case 34:
 					high_scores_draw_background();
 					break;
 				case 36:
-					high_scores_show_2p(u, d);
+					high_scores_show_2p(controls_port, d);
 					break;
 				case 38:
-					high_scores_close(u);
+					high_scores_close(controls_port);
 					break;
 				case 40:
-					warning_skip(u);
+					warning_skip(controls_port);
 					break;
 				case 42:
 					warning_first_page();
@@ -651,7 +651,7 @@ void attract_2p(uint16_t u)
 					warning_second_page();
 					break;
 				case 46:
-					warning_end(u);
+					warning_end(controls_port);
 					break;
 				case 48:
 					coin_title_try_start();
@@ -671,22 +671,22 @@ void attract_2p(uint16_t u)
 		switch ((int8_t)a)
 		{
 		case 0:
-			attract_opening_scene_2p(u, d);
+			attract_opening_scene_2p(controls_port, d);
 			break;
 		case 2:
-			attract_demo_2p(u, d);
+			attract_demo_2p(controls_port, d);
 			break;
 		case 4:
-			attract_title_2p(u, d);
+			attract_title_2p(controls_port, d);
 			break;
 		case 6:
-			attract_high_scores_2p(u, d);
+			attract_high_scores_2p(controls_port, d);
 			break;
 		case 8:
-			attract_warning_2p(u, d);
+			attract_warning_2p(controls_port, d);
 			break;
 		case 10:
-			attract_coin_title_2p(u, d);
+			attract_coin_title_2p(controls_port, d);
 			break;
 		case 12:
 			attract_clear_screen();
@@ -695,7 +695,7 @@ void attract_2p(uint16_t u)
 			attract_wait_clear();
 			break;
 		case 16:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			break;
 		case 18:
 			attract_next_scene_4p();
@@ -704,7 +704,7 @@ void attract_2p(uint16_t u)
 			attract_title_clear_4p();
 			break;
 		case 22:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			break;
 		case 24:
 			title_show_notices();
@@ -716,22 +716,22 @@ void attract_2p(uint16_t u)
 			demo_start_2p();
 			break;
 		case 30:
-			demo_play_2p(u);
+			demo_play_2p(controls_port);
 			break;
 		case 32:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			break;
 		case 34:
 			high_scores_draw_background();
 			break;
 		case 36:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			break;
 		case 38:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			break;
 		case 40:
-			warning_skip(u);
+			warning_skip(controls_port);
 			break;
 		case 42:
 			warning_first_page();
@@ -740,7 +740,7 @@ void attract_2p(uint16_t u)
 			warning_second_page();
 			break;
 		case 46:
-			warning_end(u);
+			warning_end(controls_port);
 			break;
 		case 48:
 			coin_title_try_start();
@@ -853,22 +853,22 @@ void attract_2p(uint16_t u)
 			switch ((int8_t)a)
 			{
 			case 0:
-				attract_opening_scene_2p(u, d);
+				attract_opening_scene_2p(controls_port, d);
 				break;
 			case 2:
-				attract_demo_2p(u, d);
+				attract_demo_2p(controls_port, d);
 				break;
 			case 4:
-				attract_title_2p(u, d);
+				attract_title_2p(controls_port, d);
 				break;
 			case 6:
-				attract_high_scores_2p(u, d);
+				attract_high_scores_2p(controls_port, d);
 				break;
 			case 8:
-				attract_warning_2p(u, d);
+				attract_warning_2p(controls_port, d);
 				break;
 			case 10:
-				attract_coin_title_2p(u, d);
+				attract_coin_title_2p(controls_port, d);
 				break;
 			case 12:
 				attract_clear_screen();
@@ -877,7 +877,7 @@ void attract_2p(uint16_t u)
 				attract_wait_clear();
 				break;
 			case 16:
-				attract_opening_run(u);
+				attract_opening_run(controls_port);
 				break;
 			case 18:
 				attract_next_scene_4p();
@@ -886,7 +886,7 @@ void attract_2p(uint16_t u)
 				attract_title_clear_4p();
 				break;
 			case 22:
-				attract_title_wait(u);
+				attract_title_wait(controls_port);
 				break;
 			case 24:
 				title_show_notices();
@@ -898,22 +898,22 @@ void attract_2p(uint16_t u)
 				demo_start_2p();
 				break;
 			case 30:
-				demo_play_2p(u);
+				demo_play_2p(controls_port);
 				break;
 			case 32:
-				high_scores_start(u);
+				high_scores_start(controls_port);
 				break;
 			case 34:
 				high_scores_draw_background();
 				break;
 			case 36:
-				high_scores_show_2p(u, d);
+				high_scores_show_2p(controls_port, d);
 				break;
 			case 38:
-				high_scores_close(u);
+				high_scores_close(controls_port);
 				break;
 			case 40:
-				warning_skip(u);
+				warning_skip(controls_port);
 				break;
 			case 42:
 				warning_first_page();
@@ -922,7 +922,7 @@ void attract_2p(uint16_t u)
 				warning_second_page();
 				break;
 			case 46:
-				warning_end(u);
+				warning_end(controls_port);
 				break;
 			case 48:
 				coin_title_try_start();
@@ -942,22 +942,22 @@ void attract_2p(uint16_t u)
 	switch ((int8_t)a)
 	{
 	case 0:
-		attract_opening_scene_2p(u, d);
+		attract_opening_scene_2p(controls_port, d);
 		break;
 	case 2:
-		attract_demo_2p(u, d);
+		attract_demo_2p(controls_port, d);
 		break;
 	case 4:
-		attract_title_2p(u, d);
+		attract_title_2p(controls_port, d);
 		break;
 	case 6:
-		attract_high_scores_2p(u, d);
+		attract_high_scores_2p(controls_port, d);
 		break;
 	case 8:
-		attract_warning_2p(u, d);
+		attract_warning_2p(controls_port, d);
 		break;
 	case 10:
-		attract_coin_title_2p(u, d);
+		attract_coin_title_2p(controls_port, d);
 		break;
 	case 12:
 		attract_clear_screen();
@@ -966,7 +966,7 @@ void attract_2p(uint16_t u)
 		attract_wait_clear();
 		break;
 	case 16:
-		attract_opening_run(u);
+		attract_opening_run(controls_port);
 		break;
 	case 18:
 		attract_next_scene_4p();
@@ -975,7 +975,7 @@ void attract_2p(uint16_t u)
 		attract_title_clear_4p();
 		break;
 	case 22:
-		attract_title_wait(u);
+		attract_title_wait(controls_port);
 		break;
 	case 24:
 		title_show_notices();
@@ -987,22 +987,22 @@ void attract_2p(uint16_t u)
 		demo_start_2p();
 		break;
 	case 30:
-		demo_play_2p(u);
+		demo_play_2p(controls_port);
 		break;
 	case 32:
-		high_scores_start(u);
+		high_scores_start(controls_port);
 		break;
 	case 34:
 		high_scores_draw_background();
 		break;
 	case 36:
-		high_scores_show_2p(u, d);
+		high_scores_show_2p(controls_port, d);
 		break;
 	case 38:
-		high_scores_close(u);
+		high_scores_close(controls_port);
 		break;
 	case 40:
-		warning_skip(u);
+		warning_skip(controls_port);
 		break;
 	case 42:
 		warning_first_page();
@@ -1011,7 +1011,7 @@ void attract_2p(uint16_t u)
 		warning_second_page();
 		break;
 	case 46:
-		warning_end(u);
+		warning_end(controls_port);
 		break;
 	case 48:
 		coin_title_try_start();
@@ -1027,7 +1027,7 @@ void attract_2p(uint16_t u)
 
 /* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
    5), with credits starts the game (state 2). */
-void attract_2pj(uint16_t u)
+void attract_2pj(uint16_t controls_port)
 {
 	bool L_07995F = false, L_07999D = false, L_0799C5 = false;
 	uint8_t b = 0, d = 0;
@@ -1169,30 +1169,30 @@ void attract_2pj(uint16_t u)
 	{
 	case 0:
 		d = b;
-		attract_opening_scene_2pj(u, d);
+		attract_opening_scene_2pj(controls_port, d);
 		return;
 	case 2:
 	case 4:
 	case 6:
 	case 8:
 		d = b;
-		attract_demo_2pj(u, d);
+		attract_demo_2pj(controls_port, d);
 		return;
 	case 10:
 		d = b;
-		attract_title_2pj(u, d);
+		attract_title_2pj(controls_port, d);
 		return;
 	case 12:
 		d = b;
-		attract_high_scores_2pj(u, d);
+		attract_high_scores_2pj(controls_port, d);
 		return;
 	case 14:
 		d = b;
-		attract_warning_2pj(u, d);
+		attract_warning_2pj(controls_port, d);
 		return;
 	case 16:
 		d = b;
-		attract_coin_title_2pj(u, d);
+		attract_coin_title_2pj(controls_port, d);
 		return;
 	case 18:
 		attract_clear_screen();
@@ -1201,7 +1201,7 @@ void attract_2pj(uint16_t u)
 		attract_wait_clear();
 		return;
 	case 22:
-		attract_opening_run(u);
+		attract_opening_run(controls_port);
 		return;
 	case 24:
 		attract_next_scene_2pj();
@@ -1210,7 +1210,7 @@ void attract_2pj(uint16_t u)
 		attract_title_clear_2pj();
 		return;
 	case 28:
-		attract_title_wait(u);
+		attract_title_wait(controls_port);
 		return;
 	case 30:
 		title_show_notices();
@@ -1222,23 +1222,23 @@ void attract_2pj(uint16_t u)
 		demo_start_2pj();
 		return;
 	case 36:
-		demo_play_2pj(u);
+		demo_play_2pj(controls_port);
 		return;
 	case 38:
-		high_scores_start(u);
+		high_scores_start(controls_port);
 		return;
 	case 40:
 		high_scores_draw_background();
 		return;
 	case 42:
 		d = b;
-		high_scores_show_2p(u, d);
+		high_scores_show_2p(controls_port, d);
 		return;
 	case 44:
-		high_scores_close(u);
+		high_scores_close(controls_port);
 		return;
 	case 46:
-		warning_start(u);
+		warning_start(controls_port);
 		return;
 	case 48:
 		warning_first_page();
@@ -1247,7 +1247,7 @@ void attract_2pj(uint16_t u)
 		warning_second_page();
 		return;
 	case 52:
-		warning_end(u);
+		warning_end(controls_port);
 		return;
 	case 54:
 		coin_title_try_start();
@@ -1263,7 +1263,7 @@ void attract_2pj(uint16_t u)
 
 /* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
    the next scene. */
-void attract_opening_scene_4p(uint16_t u)
+void attract_opening_scene_4p(uint16_t controls_port)
 {
 	for (;;)
 	{
@@ -1276,7 +1276,7 @@ void attract_opening_scene_4p(uint16_t u)
 			attract_wait_clear();
 			return;
 		case 4:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case 6:
 			attract_next_scene_4p();
@@ -1285,7 +1285,7 @@ void attract_opening_scene_4p(uint16_t u)
 			attract_title_clear_4p();
 			return;
 		case 10:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case 12:
 			title_show_notices();
@@ -1297,22 +1297,22 @@ void attract_opening_scene_4p(uint16_t u)
 			demo_start_4p();
 			return;
 		case 18:
-			demo_play_4p(u);
+			demo_play_4p(controls_port);
 			return;
 		case 20:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 22:
 			high_scores_draw_background();
 			return;
 		case 24:
-			high_scores_show_4p(u);
+			high_scores_show_4p(controls_port);
 			return;
 		case 26:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 28:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case 30:
 			warning_first_page();
@@ -1321,7 +1321,7 @@ void attract_opening_scene_4p(uint16_t u)
 			warning_second_page();
 			return;
 		case 34:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 36:
 			coin_title_start();
@@ -1334,19 +1334,19 @@ void attract_opening_scene_4p(uint16_t u)
 		case -12:
 			continue;
 		case -10:
-			attract_demo_4p(u);
+			attract_demo_4p(controls_port);
 			return;
 		case -8:
-			attract_title_4p(u);
+			attract_title_4p(controls_port);
 			return;
 		case -6:
-			attract_high_scores_4p(u);
+			attract_high_scores_4p(controls_port);
 			return;
 		case -4:
-			attract_warning_4p(u);
+			attract_warning_4p(controls_port);
 			return;
 		case -2:
-			attract_coin_title_4p(u);
+			attract_coin_title_4p(controls_port);
 			return;
 		}
 		break;
@@ -1356,7 +1356,7 @@ void attract_opening_scene_4p(uint16_t u)
 
 /* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
    the next scene. */
-void attract_opening_scene_2p(uint16_t u, uint8_t d)
+void attract_opening_scene_2p(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -1369,7 +1369,7 @@ void attract_opening_scene_2p(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case 4:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case 6:
 			attract_next_scene_4p();
@@ -1378,7 +1378,7 @@ void attract_opening_scene_2p(uint16_t u, uint8_t d)
 			attract_title_clear_4p();
 			return;
 		case 10:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case 12:
 			title_show_notices();
@@ -1390,22 +1390,22 @@ void attract_opening_scene_2p(uint16_t u, uint8_t d)
 			demo_start_2p();
 			return;
 		case 18:
-			demo_play_2p(u);
+			demo_play_2p(controls_port);
 			return;
 		case 20:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 22:
 			high_scores_draw_background();
 			return;
 		case 24:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case 26:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 28:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case 30:
 			warning_first_page();
@@ -1414,7 +1414,7 @@ void attract_opening_scene_2p(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case 34:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 36:
 			coin_title_try_start();
@@ -1427,19 +1427,19 @@ void attract_opening_scene_2p(uint16_t u, uint8_t d)
 		case -12:
 			continue;
 		case -10:
-			attract_demo_2p(u, d);
+			attract_demo_2p(controls_port, d);
 			return;
 		case -8:
-			attract_title_2p(u, d);
+			attract_title_2p(controls_port, d);
 			return;
 		case -6:
-			attract_high_scores_2p(u, d);
+			attract_high_scores_2p(controls_port, d);
 			return;
 		case -4:
-			attract_warning_2p(u, d);
+			attract_warning_2p(controls_port, d);
 			return;
 		case -2:
-			attract_coin_title_2p(u, d);
+			attract_coin_title_2p(controls_port, d);
 			return;
 		}
 		break;
@@ -1449,7 +1449,7 @@ void attract_opening_scene_2p(uint16_t u, uint8_t d)
 
 /* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
    the next scene. */
-void attract_opening_scene_2pj(uint16_t u, uint8_t d)
+void attract_opening_scene_2pj(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -1462,7 +1462,7 @@ void attract_opening_scene_2pj(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case 4:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case 6:
 			attract_next_scene_2pj();
@@ -1471,7 +1471,7 @@ void attract_opening_scene_2pj(uint16_t u, uint8_t d)
 			attract_title_clear_2pj();
 			return;
 		case 10:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case 12:
 			title_show_notices();
@@ -1483,22 +1483,22 @@ void attract_opening_scene_2pj(uint16_t u, uint8_t d)
 			demo_start_2pj();
 			return;
 		case 18:
-			demo_play_2pj(u);
+			demo_play_2pj(controls_port);
 			return;
 		case 20:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 22:
 			high_scores_draw_background();
 			return;
 		case 24:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case 26:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 28:
-			warning_start(u);
+			warning_start(controls_port);
 			return;
 		case 30:
 			warning_first_page();
@@ -1507,7 +1507,7 @@ void attract_opening_scene_2pj(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case 34:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 36:
 			coin_title_try_start();
@@ -1523,19 +1523,19 @@ void attract_opening_scene_2pj(uint16_t u, uint8_t d)
 		case -14:
 		case -12:
 		case -10:
-			attract_demo_2pj(u, d);
+			attract_demo_2pj(controls_port, d);
 			return;
 		case -8:
-			attract_title_2pj(u, d);
+			attract_title_2pj(controls_port, d);
 			return;
 		case -6:
-			attract_high_scores_2pj(u, d);
+			attract_high_scores_2pj(controls_port, d);
 			return;
 		case -4:
-			attract_warning_2pj(u, d);
+			attract_warning_2pj(controls_port, d);
 			return;
 		case -2:
-			attract_coin_title_2pj(u, d);
+			attract_coin_title_2pj(controls_port, d);
 			return;
 		}
 		break;
@@ -1567,7 +1567,7 @@ void attract_wait_clear(void)
 }
 
 /* Runs bank 20's opening for its step. */
-void attract_opening_run(uint16_t u)
+void attract_opening_run(uint16_t controls_port)
 {
 	uint8_t step_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -1579,31 +1579,31 @@ void attract_opening_run(uint16_t u)
 	switch ((int8_t)step_offset)
 	{
 	case 0:
-		attract_opening(u);
+		attract_opening(controls_port);
 		return;
 	case 2:
-		attract_opening_end(u);
+		attract_opening_end(controls_port);
 		return;
 	case 4:
-		attract_bart(u);
+		attract_bart(controls_port);
 		return;
 	case 6:
-		attract_homer(u);
+		attract_homer(controls_port);
 		return;
 	case 8:
-		attract_lisa(u);
+		attract_lisa(controls_port);
 		return;
 	case 10:
-		attract_marge(u);
+		attract_marge(controls_port);
 		return;
 	case 12:
-		attract_leap(u);
+		attract_leap(controls_port);
 		return;
 	case 14:
-		attract_last_screen(u);
+		attract_last_screen(controls_port);
 		return;
 	case 16:
-		attract_opening_start(u);
+		attract_opening_start(controls_port);
 		return;
 	case 18:
 		attract_opening_zoom();
@@ -1633,7 +1633,7 @@ void attract_opening_run(uint16_t u)
 		attract_bart_profile_type();
 		return;
 	case 36:
-		attract_bart_profile_end(u);
+		attract_bart_profile_end(controls_port);
 		return;
 	case 38:
 		attract_homer_scene_start();
@@ -1669,7 +1669,7 @@ void attract_opening_run(uint16_t u)
 		attract_lisa_profile_type();
 		return;
 	case 60:
-		attract_lisa_profile_end(u);
+		attract_lisa_profile_end(controls_port);
 		return;
 	case 62:
 		attract_marge_scene_start();
@@ -1684,7 +1684,7 @@ void attract_opening_run(uint16_t u)
 		attract_marge_scene_end();
 		return;
 	case 70:
-		attract_marge_profile_start(u);
+		attract_marge_profile_start(controls_port);
 		return;
 	case 72:
 		attract_marge_profile_type();
@@ -1708,10 +1708,10 @@ void attract_opening_run(uint16_t u)
 		attract_leap_end();
 		return;
 	case 86:
-		attract_last_screen_start(u);
+		attract_last_screen_start(controls_port);
 		return;
 	case 88:
-		attract_last_screen_wait(u);
+		attract_last_screen_wait(controls_port);
 		return;
 	case 90:
 		move = (uint16_t)leftover_y;
@@ -1773,7 +1773,7 @@ void attract_next_scene_2pj(void)
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
-void attract_title_4p(uint16_t u)
+void attract_title_4p(uint16_t controls_port)
 {
 	for (;;)
 	{
@@ -1783,7 +1783,7 @@ void attract_title_4p(uint16_t u)
 			attract_title_clear_4p();
 			return;
 		case 2:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case 4:
 			title_show_notices();
@@ -1795,22 +1795,22 @@ void attract_title_4p(uint16_t u)
 			demo_start_4p();
 			return;
 		case 10:
-			demo_play_4p(u);
+			demo_play_4p(controls_port);
 			return;
 		case 12:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 14:
 			high_scores_draw_background();
 			return;
 		case 16:
-			high_scores_show_4p(u);
+			high_scores_show_4p(controls_port);
 			return;
 		case 18:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 20:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case 22:
 			warning_first_page();
@@ -1819,7 +1819,7 @@ void attract_title_4p(uint16_t u)
 			warning_second_page();
 			return;
 		case 26:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 28:
 			coin_title_start();
@@ -1830,21 +1830,21 @@ void attract_title_4p(uint16_t u)
 		case 32:
 			break;
 		case -20:
-			attract_opening_scene_4p(u);
+			attract_opening_scene_4p(controls_port);
 			return;
 		case -18:
-			attract_demo_4p(u);
+			attract_demo_4p(controls_port);
 			return;
 		case -16:
 			continue;
 		case -14:
-			attract_high_scores_4p(u);
+			attract_high_scores_4p(controls_port);
 			return;
 		case -12:
-			attract_warning_4p(u);
+			attract_warning_4p(controls_port);
 			return;
 		case -10:
-			attract_coin_title_4p(u);
+			attract_coin_title_4p(controls_port);
 			return;
 		case -8:
 			attract_clear_screen();
@@ -1853,7 +1853,7 @@ void attract_title_4p(uint16_t u)
 			attract_wait_clear();
 			return;
 		case -4:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -2:
 			attract_next_scene_4p();
@@ -1866,7 +1866,7 @@ void attract_title_4p(uint16_t u)
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
-void attract_title_2p(uint16_t u, uint8_t d)
+void attract_title_2p(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -1876,7 +1876,7 @@ void attract_title_2p(uint16_t u, uint8_t d)
 			attract_title_clear_4p();
 			return;
 		case 2:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case 4:
 			title_show_notices();
@@ -1888,22 +1888,22 @@ void attract_title_2p(uint16_t u, uint8_t d)
 			demo_start_2p();
 			return;
 		case 10:
-			demo_play_2p(u);
+			demo_play_2p(controls_port);
 			return;
 		case 12:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 14:
 			high_scores_draw_background();
 			return;
 		case 16:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case 18:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 20:
-			warning_skip(u);
+			warning_skip(controls_port);
 			return;
 		case 22:
 			warning_first_page();
@@ -1912,7 +1912,7 @@ void attract_title_2p(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case 26:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 28:
 			coin_title_try_start();
@@ -1923,21 +1923,21 @@ void attract_title_2p(uint16_t u, uint8_t d)
 		case 32:
 			break;
 		case -20:
-			attract_opening_scene_2p(u, d);
+			attract_opening_scene_2p(controls_port, d);
 			return;
 		case -18:
-			attract_demo_2p(u, d);
+			attract_demo_2p(controls_port, d);
 			return;
 		case -16:
 			continue;
 		case -14:
-			attract_high_scores_2p(u, d);
+			attract_high_scores_2p(controls_port, d);
 			return;
 		case -12:
-			attract_warning_2p(u, d);
+			attract_warning_2p(controls_port, d);
 			return;
 		case -10:
-			attract_coin_title_2p(u, d);
+			attract_coin_title_2p(controls_port, d);
 			return;
 		case -8:
 			attract_clear_screen();
@@ -1946,7 +1946,7 @@ void attract_title_2p(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case -4:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -2:
 			attract_next_scene_4p();
@@ -1959,7 +1959,7 @@ void attract_title_2p(uint16_t u, uint8_t d)
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
-void attract_title_2pj(uint16_t u, uint8_t d)
+void attract_title_2pj(uint16_t controls_port, uint8_t d)
 {
 	for (;;)
 	{
@@ -1969,7 +1969,7 @@ void attract_title_2pj(uint16_t u, uint8_t d)
 			attract_title_clear_2pj();
 			return;
 		case 2:
-			attract_title_wait(u);
+			attract_title_wait(controls_port);
 			return;
 		case 4:
 			title_show_notices();
@@ -1981,22 +1981,22 @@ void attract_title_2pj(uint16_t u, uint8_t d)
 			demo_start_2pj();
 			return;
 		case 10:
-			demo_play_2pj(u);
+			demo_play_2pj(controls_port);
 			return;
 		case 12:
-			high_scores_start(u);
+			high_scores_start(controls_port);
 			return;
 		case 14:
 			high_scores_draw_background();
 			return;
 		case 16:
-			high_scores_show_2p(u, d);
+			high_scores_show_2p(controls_port, d);
 			return;
 		case 18:
-			high_scores_close(u);
+			high_scores_close(controls_port);
 			return;
 		case 20:
-			warning_start(u);
+			warning_start(controls_port);
 			return;
 		case 22:
 			warning_first_page();
@@ -2005,7 +2005,7 @@ void attract_title_2pj(uint16_t u, uint8_t d)
 			warning_second_page();
 			return;
 		case 26:
-			warning_end(u);
+			warning_end(controls_port);
 			return;
 		case 28:
 			coin_title_try_start();
@@ -2016,24 +2016,24 @@ void attract_title_2pj(uint16_t u, uint8_t d)
 		case 32:
 			break;
 		case -26:
-			attract_opening_scene_2pj(u, d);
+			attract_opening_scene_2pj(controls_port, d);
 			return;
 		case -24:
 		case -22:
 		case -20:
 		case -18:
-			attract_demo_2pj(u, d);
+			attract_demo_2pj(controls_port, d);
 			return;
 		case -16:
 			continue;
 		case -14:
-			attract_high_scores_2pj(u, d);
+			attract_high_scores_2pj(controls_port, d);
 			return;
 		case -12:
-			attract_warning_2pj(u, d);
+			attract_warning_2pj(controls_port, d);
 			return;
 		case -10:
-			attract_coin_title_2pj(u, d);
+			attract_coin_title_2pj(controls_port, d);
 			return;
 		case -8:
 			attract_clear_screen();
@@ -2042,7 +2042,7 @@ void attract_title_2pj(uint16_t u, uint8_t d)
 			attract_wait_clear();
 			return;
 		case -4:
-			attract_opening_run(u);
+			attract_opening_run(controls_port);
 			return;
 		case -2:
 			attract_next_scene_2pj();

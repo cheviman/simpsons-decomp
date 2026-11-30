@@ -3,7 +3,7 @@
  *    Description: the fixed program's entry points for the banks (an LBRA each) and the routines the decompiler folded into them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -159,14 +159,14 @@ void unused_vector_enemy_leave_side(uint16_t object, uint16_t target)
 }
 
 /* Jumps to print_text. */
-void vector_print_text(uint16_t colour, uint16_t *p_x, uint16_t *p_text)
+void vector_print_text(uint16_t colour, uint16_t *p_place, uint16_t *p_text)
 {
 	uint16_t text = (uint16_t)*p_text;
 	uint16_t x = 0;
 
-	*p_x = x;
+	*p_place = x;
 	*p_text = text;
-	print_text(colour, p_x, p_text);
+	print_text(colour, p_place, p_text);
 }
 
 /* Unused: jumps to print_hex_byte (only an unused debug display calls it). */
@@ -189,13 +189,13 @@ void unused_vector_no_op_1(void)
 
 /* Jumps to the routine that takes gravity off the object's z speed and lands it on the floor (carry when
    it lands). */
-void vector_apply_gravity(uint16_t object, uint16_t *p_d, uint32_t *p_landed)
+void vector_apply_gravity(uint16_t object, uint16_t *p_z_speed, uint32_t *p_landed)
 {
 	uint32_t landed = *p_landed;
 	uint16_t d = 0;
 
-	*p_d = d;
-	apply_gravity(object, p_d, &landed);
+	*p_z_speed = d;
+	apply_gravity(object, p_z_speed, &landed);
 	*p_landed = landed;
 }
 
@@ -285,12 +285,12 @@ uint16_t vector_goon_start(uint16_t object)
 
 /* Jumps to the enemies' state 2: they go after a player, take a place by it and pick an action by their
    behaviour. */
-void vector_enemy_think_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_think_4p(uint16_t object, uint16_t *p_action_handlers, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
-	*p_u = u;
-	enemy_think_4p_2p(object, p_u, p_left_caller);
+	*p_action_handlers = u;
+	enemy_think_4p_2p(object, p_action_handlers, p_left_caller);
 }
 
 /* Jumps to the enemies' state 2: they go after a player, take a place by it and pick an action by their
@@ -301,12 +301,12 @@ uint16_t vector_enemy_think_2pj(uint16_t object)
 }
 
 /* Jumps to the enemies' state 3: they run the action in field action. */
-void vector_enemy_act_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_act_4p(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
-	*p_u = u;
-	enemy_attack_4p_2p(object, p_u, p_left_caller);
+	*p_attack_handlers = u;
+	enemy_attack_4p_2p(object, p_attack_handlers, p_left_caller);
 }
 
 /* Jumps to the enemies' state 3: they run the action in field action. */
@@ -316,12 +316,12 @@ uint16_t vector_enemy_act_2pj(uint16_t object)
 }
 
 /* Jumps to the enemies' state 4: they run the shared hit reaction in field action. */
-void vector_enemy_react_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_react_4p(uint16_t object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
-	*p_u = u;
-	enemy_hit_reaction_4p(object, p_u, p_left_caller);
+	*p_step_handlers = u;
+	enemy_hit_reaction_4p(object, p_step_handlers, p_left_caller);
 }
 
 /* Jumps to the enemies' state 4: they run the shared hit reaction in field action. */
@@ -331,12 +331,12 @@ uint16_t vector_enemy_react_2pj(uint16_t object)
 }
 
 /* Jumps to the enemies' state 5: they climb or jump to the floor field blocked found. */
-void vector_enemy_climb_4p(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_climb_4p(uint16_t object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
-	*p_u = u;
-	enemy_climb_4p(object, p_u, p_left_caller);
+	*p_step_handlers = u;
+	enemy_climb_4p(object, p_step_handlers, p_left_caller);
 }
 
 /* Jumps to the enemies' state 5: they climb or jump to the floor field blocked found. */
@@ -753,13 +753,13 @@ void enemy_react_with_walls_2pj(uint16_t object)
 }
 
 /* Jumps to ask_sound_cpu_check. */
-void vector_ask_sound_cpu_check_4p(uint16_t *p_x, uint16_t *p_d)
+void vector_ask_sound_cpu_check_4p(uint16_t *p_wait_left, uint16_t *p_answer)
 {
 	uint16_t d = 0, x = 0;
 
-	*p_x = x;
-	*p_d = d;
-	ask_sound_cpu_check_4p(p_x, p_d);
+	*p_wait_left = x;
+	*p_answer = d;
+	ask_sound_cpu_check_4p(p_wait_left, p_answer);
 }
 
 /* Jumps to ask_sound_cpu_check. */
@@ -908,16 +908,16 @@ void unused_vector_enemy_find_attack_range(uint16_t object, uint16_t range)
 
 /* Jumps to the routine that puts in a child object by the record at Y, at an offset from the object at
    X. */
-void vector_spawn_child(uint16_t object, uint16_t *p_y, uint16_t *p_u, uint16_t *p_d, uint32_t *p_slot_found)
+void vector_spawn_child(uint16_t object, uint16_t *p_record, uint16_t *p_child, uint16_t *p_list_number, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
 	uint16_t d = 0, record = 0, u = 0;
 
 	record = (uint16_t)leftover_y;
-	*p_u = u;
-	*p_d = d;
-	spawn_child_object(object, record, p_u, p_d, &slot_found);
-	*p_y = record;
+	*p_child = u;
+	*p_list_number = d;
+	spawn_child_object(object, record, p_child, p_list_number, &slot_found);
+	*p_record = record;
 	*p_slot_found = slot_found;
 }
 
@@ -966,13 +966,13 @@ void vector_floor_at_offset(uint16_t object, uint16_t *p_offsets, uint32_t *p_no
 }
 
 /* Jumps to floor_ahead. */
-void vector_floor_ahead(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
 
-	*p_d = d;
-	floor_ahead(object, p_d, &no_floor);
+	*p_cell = d;
+	floor_ahead(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
 
@@ -983,24 +983,24 @@ void unused_vector_enemy_start_climbing(uint16_t object)
 }
 
 /* Jumps to floor_ahead_x. */
-void vector_floor_ahead_x(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead_x(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
 
-	*p_d = d;
-	floor_ahead_x(object, p_d, &no_floor);
+	*p_cell = d;
+	floor_ahead_x(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
 
 /* Jumps to floor_ahead_y. */
-void vector_floor_ahead_y(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead_y(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
 
-	*p_d = d;
-	floor_ahead_y(object, p_d, &no_floor);
+	*p_cell = d;
+	floor_ahead_y(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
 
@@ -1032,16 +1032,16 @@ void unused_take_floor_height_and_priority(uint16_t object)
 }
 
 /* The floor map's cell under the object: its address in U and its value in A. */
-void floor_cell_under(uint16_t object, uint16_t *p_u, uint16_t *p_d)
+void floor_cell_under(uint16_t object, uint16_t *p_cell_address, uint16_t *p_cell)
 {
 	uint32_t no_floor = 0;
 	uint16_t d = 0, u = 0;
 
 	floor_offset_x = 0;
 	floor_offset_y = 0;
-	*p_u = u;
-	*p_d = d;
-	floor_cell_at(object, p_u, p_d, &no_floor);
+	*p_cell_address = u;
+	floor_cell_at(object, p_cell_address, &d, &no_floor);
+	*p_cell = d;
 }
 
 /* Jumps to check_skip. */
@@ -1178,13 +1178,13 @@ void unused_vector_collide_with_list_1_objects(uint16_t object)
 }
 
 /* Jumps to the routine that finds and clears a free object of the list in B (carry and U when found). */
-void vector_find_free_slot(uint16_t list_number, uint16_t *p_u, uint32_t *p_slot_found)
+void vector_find_free_slot(uint16_t list_number, uint16_t *p_slot, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
 	uint16_t u = 0;
 
-	*p_u = u;
-	take_free_object(p_u, &list_number, &slot_found);
+	*p_slot = u;
+	take_free_object(p_slot, &list_number, &slot_found);
 	*p_slot_found = slot_found;
 }
 
@@ -1303,13 +1303,13 @@ uint32_t vector_queue_sound_unless_attract(uint16_t command)
 }
 
 /* Jumps to clear_objects. */
-void vector_clear_objects(uint16_t *p_x, uint16_t *p_u)
+void vector_clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 {
 	uint16_t u = 0, x = 0;
 
-	*p_x = x;
-	*p_u = u;
-	clear_objects(p_x, p_u);
+	*p_object_place = x;
+	*p_sprite_place = u;
+	clear_objects(p_object_place, p_sprite_place);
 }
 
 /* Jumps to clear_sprites. */
@@ -1337,13 +1337,13 @@ void vector_clear_layer_b(void)
 }
 
 /* Jumps to clear_text_layer. */
-void vector_clear_text_layer_4p(uint16_t *p_x, uint16_t *p_d)
+void vector_clear_text_layer_4p(uint16_t *p_place, uint16_t *p_last_edge_colours)
 {
 	uint16_t d = 0, x = 0;
 
-	*p_x = x;
-	*p_d = d;
-	clear_text_layer_4p(p_x, p_d);
+	*p_place = x;
+	*p_last_edge_colours = d;
+	clear_text_layer_4p(p_place, p_last_edge_colours);
 }
 
 /* Jumps to clear_text_layer. */
@@ -1463,24 +1463,24 @@ void print_bcd_word_2p(uint16_t place, uint16_t value)
 }
 
 /* Jumps to the routine that finds a free object in the list bits 2-3 of B name (a spawn record's flags). */
-void vector_find_free_slot_by_flags(uint8_t spawn_flags, uint16_t *p_u, uint32_t *p_slot_found)
+void vector_find_free_slot_by_flags(uint8_t spawn_flags, uint16_t *p_slot, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
 	uint16_t u = 0;
 
-	*p_u = u;
-	take_free_object_for_spawn(spawn_flags, p_u, &slot_found);
+	*p_slot = u;
+	take_free_object_for_spawn(spawn_flags, p_slot, &slot_found);
 	*p_slot_found = slot_found;
 }
 
 /* Jumps to the routine that draws B strips of 8 pixels of the layer A names, from its scroll on. */
-void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_x, uint16_t *p_u)
+void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_layer_map, uint16_t *p_tile_place)
 {
 	uint16_t u = 0, x = 0;
 
-	*p_x = x;
-	*p_u = u;
-	draw_layer_columns(layer_and_columns, p_x, p_u);
+	*p_layer_map = x;
+	*p_tile_place = u;
+	draw_layer_columns(layer_and_columns, p_layer_map, p_tile_place);
 }
 
 /* Jumps to the routine that sets the K052109's tile banks (1D80, 1F00) by the map's scene and area. */

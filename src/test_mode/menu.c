@@ -3,7 +3,7 @@
  *    Description: the test mode's page runner
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs the test mode's page with the FIRQ and the K052109's IRQ off */
-void test_run_page_4p(uint8_t d)
+void test_run_page_4p(uint8_t scroll_fraction_left)
 {
 	uint16_t pages = 0;
 
@@ -22,31 +22,31 @@ void test_run_page_4p(uint8_t d)
 	switch ((int8_t)(uint8_t)((uint32_t)test_page << 1))
 	{
 	case 0:
-		test_menu_page_4p(d);
+		test_menu_page_4p(scroll_fraction_left);
 		break;
 	case 2:
-		test_rom_check_page_4p(d);
+		test_rom_check_page_4p(scroll_fraction_left);
 		break;
 	case 4:
-		test_screen_check_page_4p(d);
+		test_screen_check_page_4p(scroll_fraction_left);
 		break;
 	case 6:
-		test_color_check_page_4p(d);
+		test_color_check_page_4p(scroll_fraction_left);
 		break;
 	case 8:
-		test_io_check_page_4p(d);
+		test_io_check_page_4p(scroll_fraction_left);
 		break;
 	case 10:
-		test_music_page_4p(d);
+		test_music_page_4p(scroll_fraction_left);
 		break;
 	case 12:
-		test_sound_page_4p(d);
+		test_sound_page_4p(scroll_fraction_left);
 		break;
 	case 14:
 		test_start_buttons_page();
 		break;
 	case 16:
-		test_options_page_4p(d);
+		test_options_page_4p(scroll_fraction_left);
 		break;
 	case 18:
 		test_exit_4p();
@@ -71,7 +71,7 @@ void test_run_page_4p(uint8_t d)
 		test_sound_output_page();
 		break;
 	case 34:
-		test_factory_setting_page_4p(d);
+		test_factory_setting_page_4p(scroll_fraction_left);
 		break;
 	case 36:
 		test_premium_start_page();
@@ -95,7 +95,7 @@ void test_run_page_4p(uint8_t d)
 }
 
 /* Runs the test mode's page with the FIRQ and the K052109's IRQ off */
-void test_run_page_2p(uint8_t d)
+void test_run_page_2p(uint8_t scroll_fraction_left)
 {
 	uint16_t pages = 0;
 
@@ -105,31 +105,31 @@ void test_run_page_2p(uint8_t d)
 	switch ((int8_t)(uint8_t)((uint32_t)test_page << 1))
 	{
 	case 0:
-		test_menu_page_2p(d);
+		test_menu_page_2p(scroll_fraction_left);
 		break;
 	case 2:
-		test_rom_check_page_2p(d);
+		test_rom_check_page_2p(scroll_fraction_left);
 		break;
 	case 4:
-		test_screen_check_page_2p(d);
+		test_screen_check_page_2p(scroll_fraction_left);
 		break;
 	case 6:
-		test_color_check_page_2p(d);
+		test_color_check_page_2p(scroll_fraction_left);
 		break;
 	case 8:
-		test_io_check_page_2p(d);
+		test_io_check_page_2p(scroll_fraction_left);
 		break;
 	case 10:
-		test_music_page_2p(d);
+		test_music_page_2p(scroll_fraction_left);
 		break;
 	case 12:
-		test_sound_page_2p(d);
+		test_sound_page_2p(scroll_fraction_left);
 		break;
 	case 14:
 		test_start_buttons_page();
 		break;
 	case 16:
-		test_options_page_2p(d);
+		test_options_page_2p(scroll_fraction_left);
 		break;
 	case 18:
 		test_exit_2p();
@@ -154,7 +154,7 @@ void test_run_page_2p(uint8_t d)
 		test_sound_output_page();
 		break;
 	case 34:
-		test_factory_setting_page_2p(d);
+		test_factory_setting_page_2p(scroll_fraction_left);
 		break;
 	case 36:
 		test_premium_start_page();
@@ -181,7 +181,7 @@ void test_run_page_2p(uint8_t d)
 }
 
 /* The MANUAL TEST MENU page, by its step */
-void test_menu_page_4p(uint16_t d)
+void test_menu_page_4p(uint16_t scroll_fraction_left)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
@@ -223,7 +223,7 @@ void test_menu_page_4p(uint16_t d)
 		test_music_first_choice(&ignored16, &carry);
 		return;
 	case 0x621Fu:
-		test_music_choice(&d, &carry);
+		test_music_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x6221u:
 		test_music_replay(&ignored16, &carry);
@@ -235,7 +235,7 @@ void test_menu_page_4p(uint16_t d)
 		test_sound_first_choice(&ignored16, &carry);
 		return;
 	case 0x627Bu:
-		test_sound_choice(&d, &carry);
+		test_sound_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x627Du:
 		test_sound_replay(&ignored16, &carry);
@@ -245,11 +245,11 @@ void test_menu_page_4p(uint16_t d)
 		return;
 	case test_choose_setting_steps_ADDRESS_4p:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &d, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &d, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
 		return;
 	case test_factory_setting_page_steps_ADDRESS_4p:
 		test_factory_setting_apply_4p(page_steps, &ignored16, &carry);
@@ -261,7 +261,7 @@ void test_menu_page_4p(uint16_t d)
 }
 
 /* The MANUAL TEST MENU page, by its step */
-void test_menu_page_2p(uint16_t d)
+void test_menu_page_2p(uint16_t scroll_fraction_left)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
@@ -304,7 +304,7 @@ void test_menu_page_2p(uint16_t d)
 		test_music_first_choice(&ignored16, &carry);
 		return;
 	case 0x6201u:
-		test_music_choice(&d, &carry);
+		test_music_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x6203u:
 		test_music_replay(&ignored16, &carry);
@@ -316,7 +316,7 @@ void test_menu_page_2p(uint16_t d)
 		test_sound_first_choice(&ignored16, &carry);
 		return;
 	case 0x625Du:
-		test_sound_choice(&d, &carry);
+		test_sound_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x625Fu:
 		test_sound_replay(&ignored16, &carry);
@@ -326,11 +326,11 @@ void test_menu_page_2p(uint16_t d)
 		return;
 	case test_choose_setting_steps_ADDRESS_2p:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &d, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
 		return;
 	case 0x6451u:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &d, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
 		return;
 	case test_factory_setting_page_steps_ADDRESS_2p:
 		test_factory_setting_apply_2p(page_steps, &ignored16, &carry);
@@ -342,12 +342,12 @@ void test_menu_page_2p(uint16_t d)
 }
 
 /* Loads the test mode's palettes and prints the main menu and the start buttons' setting */
-void test_menu_open_4p(uint16_t *p_d, uint32_t *p_carry)
+void test_menu_open_4p(uint16_t *p_text_number, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint32_t zero = 0;
 	uint8_t colour = 0, control = 0, menu_text_number = 0, palettes_left = 0, print_colour = 0, start_buttons = 0;
-	uint16_t colour_place = 0, count = 0, d = 0, ignored16 = 0, ignored16_2 = 0, palette_data = 0, setting = 0, start_buttons_word = 0, text = 0, text_number = 0, tiles = 0, x = 0;
+	uint16_t colour_place = 0, count = 0, ignored16 = 0, ignored16_2 = 0, palette_data = 0, setting = 0, start_buttons_word = 0, text = 0, text_number = 0, tiles = 0, x = 0;
 	uint8_t palettes_to_go = 0;
 	uint16_t palette_record = 0;
 
@@ -392,13 +392,13 @@ void test_menu_open_4p(uint16_t *p_d, uint32_t *p_carry)
 	print_colour = 0u;
 	colour = 0u;
 	test_print_4p(colour, &tiles, &text, &carry);
-	d = ((uint32_t)menu_text_number << 8) | print_colour;
-	*p_d = d;
+	text_number = ((uint32_t)menu_text_number << 8) | print_colour;
+	*p_text_number = text_number;
 	*p_carry = carry;
 }
 
 /* Loads the test mode's palettes and prints the main menu and the start buttons' setting */
-void test_menu_open_2p(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_menu_open_2p(uint16_t *p_text_number, uint32_t *p_line_chosen)
 {
 	uint32_t line_chosen = *p_line_chosen;
 	uint32_t zero = 0;
@@ -445,23 +445,23 @@ void test_menu_open_2p(uint16_t *p_d, uint32_t *p_line_chosen)
 	test_print_2p(colour, &tiles, &text);
 	text_number = print_colour;
 	line_chosen = test_open_page_2p(tiles, text_number);
-	*p_d = text_number;
+	*p_text_number = text_number;
 	*p_line_chosen = line_chosen;
 }
 
 /* Moves the cursor with the 1P joystick, and on SHOOT1 goes to the line's page or hands back its line */
-void test_menu_update_4p(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_menu_update_4p(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
-	uint8_t d = (uint8_t)*p_d;
+	uint8_t menu_line = (uint8_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
 	uint8_t b = 0, cursor = 0, joystick = 0, old_cursor = 0, page = 0, repeat_delay = 0;
-	uint16_t cursor_place = 0, cursor_variable = 0, d_2 = 0, ignored16 = 0, menu_lines = 0;
+	uint16_t cursor_place = 0, cursor_variable = 0, d = 0, d_2 = 0, ignored16 = 0, last_edge_colours = 0, menu_lines = 0;
 	uint8_t cursor_high = 0, cursor_low = 0;
 	uint16_t chosen_line = 0;
 	uint8_t player_1_port = 0, up_down_bits = 0, moved_cursor = 0;
 	uint16_t cursor_word = 0;
 
-	b = (uint8_t)d;
+	b = (uint8_t)menu_line;
 	cursor_variable = test_menu_cursor_variable_ADDRESS;
 	menu_lines = test_menu_lines_ADDRESS;
 	player_1_port = io_read8(player_1_input_port);
@@ -486,18 +486,18 @@ void test_menu_update_4p(uint16_t *p_d, uint32_t *p_line_chosen)
 		mem_write8(test_menu_cursor_variable, cursor);
 		cursor_place = mem_read16(test_menu_lines + old_cursor);
 		mem_write8(cursor_place, 0x10u);
-		d_2 = 0x10u;
-		test_unmark_row(cursor_place, &menu_lines, &d_2);
-		b = (uint8_t)d_2;
+		d = 0x10u;
+		test_unmark_row(cursor_place, &menu_lines, &d);
+		b = (uint8_t)d;
 		repeat_delay = 7u;
 		test_cursor_repeat = 7u;
 		test_cursor_repeat = repeat_delay;
 	}
 	cursor_place = mem_read16(mem_read16(menu_lines) + (int8_t)mem_read8(test_menu_cursor_variable));
 	mem_write8(cursor_place, 0xA0u);
-	d_2 = 0x4000u | b;
-	test_colour_row_4p(&cursor_place, &menu_lines, &d_2);
-	b = (uint8_t)d_2;
+	d = 0x4000u | b;
+	test_colour_row_4p(&cursor_place, &menu_lines, &d);
+	b = (uint8_t)d;
 	if ((player_controls(2) & 0x10u) == 0u)
 	{
 		line_chosen = 0u;
@@ -523,30 +523,30 @@ void test_menu_update_4p(uint16_t *p_d, uint32_t *p_line_chosen)
 			test_silence_4p();
 			vector_clear_layer_a();
 			vector_clear_layer_b();
-			vector_clear_text_layer_4p(&ignored16, &d_2);
-			b = (uint8_t)d_2;
+			vector_clear_text_layer_4p(&ignored16, &last_edge_colours);
+			b = (uint8_t)last_edge_colours;
 			test_cursor = 0u;
 			line_chosen = 0u;
 			d_2 = b;
 		}
 	}
-	*p_d = d_2;
+	*p_menu_line = d_2;
 	*p_line_chosen = line_chosen;
 }
 
 /* Moves the cursor with the 1P joystick, and on SHOOT1 goes to the line's page or hands back its line */
-void test_menu_update_2p(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_menu_update_2p(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
-	uint8_t d = (uint8_t)*p_d;
+	uint8_t menu_line = (uint8_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
 	uint8_t b = 0, cursor = 0, joystick = 0, old_cursor = 0, page = 0, repeat_delay = 0;
-	uint16_t cursor_place = 0, cursor_variable = 0, d_2 = 0, menu_lines = 0;
+	uint16_t cursor_place = 0, cursor_variable = 0, d = 0, d_2 = 0, last_edge_colours = 0, menu_lines = 0;
 	uint8_t cursor_high = 0, cursor_low = 0;
 	uint16_t chosen_line = 0;
 	uint8_t player_1_port = 0, up_down_bits = 0, moved_cursor = 0;
 	uint16_t cursor_word = 0;
 
-	b = (uint8_t)d;
+	b = (uint8_t)menu_line;
 	cursor_variable = test_menu_cursor_variable_ADDRESS;
 	menu_lines = test_menu_lines_ADDRESS;
 	player_1_port = io_read8(player_1_input_port);
@@ -571,18 +571,18 @@ void test_menu_update_2p(uint16_t *p_d, uint32_t *p_line_chosen)
 		mem_write8(test_menu_cursor_variable, cursor);
 		cursor_place = mem_read16(test_menu_lines + old_cursor);
 		mem_write8(cursor_place, 0x10u);
-		d_2 = 0x10u;
-		test_unmark_row(cursor_place, &menu_lines, &d_2);
-		b = (uint8_t)d_2;
+		d = 0x10u;
+		test_unmark_row(cursor_place, &menu_lines, &d);
+		b = (uint8_t)d;
 		repeat_delay = 7u;
 		test_cursor_repeat = 7u;
 		test_cursor_repeat = repeat_delay;
 	}
 	cursor_place = mem_read16(mem_read16(menu_lines) + (int8_t)mem_read8(test_menu_cursor_variable));
 	mem_write8(cursor_place, 0xA0u);
-	d_2 = 0x4000u | b;
-	test_colour_row_2p(&cursor_place, &menu_lines, &d_2);
-	b = (uint8_t)d_2;
+	d = 0x4000u | b;
+	test_colour_row_2p(&cursor_place, &menu_lines, &d);
+	b = (uint8_t)d;
 	if ((player_controls(2) & 0x10u) == 0u)
 	{
 		line_chosen = 0u;
@@ -608,14 +608,14 @@ void test_menu_update_2p(uint16_t *p_d, uint32_t *p_line_chosen)
 			test_silence();
 			vector_clear_layer_a();
 			vector_clear_layer_b();
-			d_2 = vector_clear_text_layer_2p();
-			b = (uint8_t)d_2;
+			last_edge_colours = vector_clear_text_layer_2p();
+			b = (uint8_t)last_edge_colours;
 			test_cursor = 0u;
 			line_chosen = 0u;
 			d_2 = b;
 		}
 	}
-	*p_d = d_2;
+	*p_menu_line = d_2;
 	*p_line_chosen = line_chosen;
 }
 
@@ -635,29 +635,29 @@ uint16_t test_mark_line(uint16_t colour_and_line)
 }
 
 /* Clears the colour of the row at X */
-void test_unmark_row(uint16_t row, uint16_t *p_u, uint16_t *p_d)
+void test_unmark_row(uint16_t row, uint16_t *p_menu_lines, uint16_t *p_colour)
 {
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t d = (uint16_t)*p_d;
+	uint16_t menu_lines = (uint16_t)*p_menu_lines;
+	uint16_t colour = (uint16_t)*p_colour;
 
-	*p_u = u;
-	*p_d = d;
-	test_colour_row(&row, p_u, p_d);
+	*p_menu_lines = menu_lines;
+	*p_colour = colour;
+	test_colour_row(&row, p_menu_lines, p_colour);
 }
 
 /* Colours the row at X with A */
-void test_colour_row_4p(uint16_t *p_row, uint16_t *p_u, uint16_t *p_colour)
+void test_colour_row_4p(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour)
 {
 	uint16_t row = (uint16_t)*p_row;
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t menu_lines = (uint16_t)*p_menu_lines;
 	uint16_t colour = (uint16_t)*p_colour;
 	uint8_t colour_byte = 0, page = 0;
-	uint16_t colour_place = 0, count = 0, u_2 = 0;
+	uint16_t colour_place = 0, count = 0;
 	uint8_t saved_u_low = 0, saved_u_high = 0, row_low = 0, row_high = 0, saved_colour_low = 0, row_colour = 0, colour_place_low = 0, colour_place_high = 0;
 	uint16_t saved_row = 0, row_colours = 0;
 
-	saved_u_high = u >> 8;
-	saved_u_low = (uint8_t)u;
+	saved_u_high = menu_lines >> 8;
+	saved_u_low = (uint8_t)menu_lines;
 	row_high = row >> 8;
 	row_low = (uint8_t)row;
 	saved_colour_low = (uint8_t)colour;
@@ -681,26 +681,26 @@ void test_colour_row_4p(uint16_t *p_row, uint16_t *p_u, uint16_t *p_colour)
 		count--;
 	}
 	row = ((uint32_t)row_high << 8) | row_low;
-	u_2 = ((uint32_t)saved_u_high << 8) | saved_u_low;
+	menu_lines = ((uint32_t)saved_u_high << 8) | saved_u_low;
 	colour = ((uint32_t)row_colour << 8) | saved_colour_low;
 	*p_row = row;
-	*p_u = u_2;
+	*p_menu_lines = menu_lines;
 	*p_colour = colour;
 }
 
 /* Colours the row at X with A */
-void test_colour_row_2p(uint16_t *p_row, uint16_t *p_u, uint16_t *p_colour)
+void test_colour_row_2p(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour)
 {
 	uint16_t row = (uint16_t)*p_row;
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t menu_lines = (uint16_t)*p_menu_lines;
 	uint16_t colour = (uint16_t)*p_colour;
 	uint8_t colour_byte = 0, page = 0;
-	uint16_t colour_place = 0, count = 0, u_2 = 0;
+	uint16_t colour_place = 0, count = 0;
 	uint8_t saved_u_low = 0, saved_u_high = 0, row_low = 0, row_high = 0, saved_colour_low = 0, row_colour = 0, colour_place_low = 0, colour_place_high = 0;
 	uint16_t saved_row = 0, row_colours = 0;
 
-	saved_u_high = u >> 8;
-	saved_u_low = (uint8_t)u;
+	saved_u_high = menu_lines >> 8;
+	saved_u_low = (uint8_t)menu_lines;
 	row_high = row >> 8;
 	row_low = (uint8_t)row;
 	saved_colour_low = (uint8_t)colour;
@@ -724,10 +724,10 @@ void test_colour_row_2p(uint16_t *p_row, uint16_t *p_u, uint16_t *p_colour)
 		count--;
 	}
 	row = ((uint32_t)row_high << 8) | row_low;
-	u_2 = ((uint32_t)saved_u_high << 8) | saved_u_low;
+	menu_lines = ((uint32_t)saved_u_high << 8) | saved_u_low;
 	colour = ((uint32_t)row_colour << 8) | saved_colour_low;
 	*p_row = row;
-	*p_u = u_2;
+	*p_menu_lines = menu_lines;
 	*p_colour = colour;
 }
 
@@ -753,9 +753,9 @@ uint16_t test_write_setting(uint16_t setting, uint8_t value)
 }
 
 /* Reads setting Y from the EEPROM (5A58-5A67), else the variable, into B */
-void test_read_setting(uint16_t *p_x, uint16_t *p_setting, uint16_t *p_value, uint32_t *p_setting_off)
+void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value, uint32_t *p_setting_off)
 {
-	uint16_t x = (uint16_t)*p_x;
+	uint16_t tiles = (uint16_t)*p_tiles;
 	uint16_t setting = (uint16_t)*p_setting;
 	uint16_t value = (uint16_t)*p_value;
 	uint32_t setting_off = *p_setting_off;
@@ -775,19 +775,19 @@ void test_read_setting(uint16_t *p_x, uint16_t *p_setting, uint16_t *p_value, ui
 	{
 		saved_setting_high = setting >> 8;
 		saved_setting_low = (uint8_t)setting;
-		saved_tiles_high = x >> 8;
-		saved_tiles_low = (uint8_t)x;
+		saved_tiles_high = tiles >> 8;
+		saved_tiles_low = (uint8_t)tiles;
 		saved_value_high = value_high;
 		eeprom_cell = setting - 0x59F0u;
 		eeprom_word = (value & 0xFFu) | ((uint32_t)eeprom_cell << 8);
 		eeprom_word = eeprom_read(eeprom_word);
 		value_byte = (uint8_t)eeprom_word;
 		setting_off = value_byte == 0u;
-		x = ((uint32_t)saved_tiles_high << 8) | saved_tiles_low;
+		tiles = ((uint32_t)saved_tiles_high << 8) | saved_tiles_low;
 		setting = ((uint32_t)saved_setting_high << 8) | saved_setting_low;
 		value = ((uint32_t)saved_value_high << 8) | value_byte;
 	}
-	*p_x = x;
+	*p_tiles = tiles;
 	*p_setting = setting;
 	*p_value = value;
 	*p_setting_off = setting_off;

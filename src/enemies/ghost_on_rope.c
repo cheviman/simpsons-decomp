@@ -3,7 +3,7 @@
  *    Description: stage 3's kind 9A object that hangs above and drops on the players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -295,16 +295,16 @@ void ghost_on_rope_wait_mode(uint16_t object)
 
 /* Every 4 frames looks for the nearest player; within 64 pixels across and in depth, drops toward him
    from its place, with a sound. */
-uint16_t ghost_on_rope_watch_4p(uint16_t object, uint16_t u)
+uint16_t ghost_on_rope_watch_4p(uint16_t object, uint16_t step_handlers)
 {
 	uint16_t command = 0;
 	uint8_t state = 0;
 	uint16_t target_dx = 0, target_dy = 0, stage_x = 0, drop_x_offset = 0, drop_x_offset_2 = 0;
 
 	if ((((uint16_t)((uint32_t)(uint8_t)frame_count << 8) >> 8) & 3u) != 0u)
-		return u;
-	u = vector_choose_nearest_player(object);
-	vector_measure_target(object, u);
+		return step_handlers;
+	step_handlers = vector_choose_nearest_player(object);
+	vector_measure_target(object, step_handlers);
 	target_dx = OBJECT(object)->target_dx;
 	if (target_dx < 0x40u)
 	{
@@ -324,15 +324,15 @@ uint16_t ghost_on_rope_watch_4p(uint16_t object, uint16_t u)
 			state = OBJECT(object)->state;
 			OBJECT(object)->state = state + 1u;
 			vector_face_direction(object);
-			return u;
+			return step_handlers;
 		}
 	}
-	return u;
+	return step_handlers;
 }
 
 /* Every 4 frames looks for the nearest player; within 64 pixels across and in depth, drops toward him
    from its place, with a sound. */
-uint16_t ghost_on_rope_watch_2pj(uint16_t object, uint16_t u)
+uint16_t ghost_on_rope_watch_2pj(uint16_t object, uint16_t step_handlers)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0;
@@ -340,9 +340,9 @@ uint16_t ghost_on_rope_watch_2pj(uint16_t object, uint16_t u)
 	uint16_t target_dx = 0, target_dy = 0, stage_x = 0, drop_x_offset = 0, drop_x_offset_2 = 0;
 
 	if ((((uint16_t)((uint32_t)(uint8_t)frame_count << 8) >> 8) & 3u) != 0u)
-		return u;
-	u = vector_choose_nearest_player(object);
-	vector_measure_target(object, u);
+		return step_handlers;
+	step_handlers = vector_choose_nearest_player(object);
+	vector_measure_target(object, step_handlers);
 	target_dx = OBJECT(object)->target_dx;
 	if (target_dx < 0x40u)
 	{
@@ -362,15 +362,15 @@ uint16_t ghost_on_rope_watch_2pj(uint16_t object, uint16_t u)
 			state = OBJECT(object)->state;
 			OBJECT(object)->state = state + 1u;
 			vector_face_direction(object);
-			return u;
+			return step_handlers;
 		}
 	}
-	return u;
+	return step_handlers;
 }
 
 /* When it has dropped near the ground, stops it there for a random 8 to 39 frames with its attacking hit
    box, facing the player. */
-uint16_t ghost_on_rope_drop(uint16_t object, uint16_t u)
+uint16_t ghost_on_rope_drop(uint16_t object, uint16_t step_handlers)
 {
 	uint16_t nearest_player = 0;
 	uint8_t state = 0;
@@ -378,7 +378,7 @@ uint16_t ghost_on_rope_drop(uint16_t object, uint16_t u)
 
 	z = OBJECT(object)->z;
 	if (z >= 0x10u)
-		return u;
+		return step_handlers;
 	OBJECT(object)->timer = (random_number & 0x1Fu) + 8u;
 	OBJECT(object)->z_speed = 0;
 	OBJECT(object)->animation = 0x80u;

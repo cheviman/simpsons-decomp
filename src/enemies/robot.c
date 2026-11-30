@@ -3,7 +3,7 @@
  *    Description: stage 7's robot (type 30), its actions, its pieces, sparks and launched part
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -442,7 +442,7 @@ void robot_advance_shock_start(uint16_t object)
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_9d, with the sound at frames
    6 and 0E. */
-uint16_t robot_advance_shock_sparks_4p(uint16_t object, uint16_t steps)
+uint16_t robot_advance_shock_sparks_4p(uint16_t object, uint16_t child)
 {
 	uint32_t carry = 0;
 	uint8_t animation_frame = 0;
@@ -459,7 +459,7 @@ uint16_t robot_advance_shock_sparks_4p(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = OBJECT(object)->frame;
 	animation_frame = frame;
@@ -479,21 +479,21 @@ uint16_t robot_advance_shock_sparks_4p(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
-	vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_2 = OBJECT(object)->animation_flags;
 	if (animation_flags_2 & 1u)
 	{
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_9d, with the sound at frames
    6 and 0E. */
-uint16_t robot_advance_shock_sparks_2pj(uint16_t object, uint16_t steps)
+uint16_t robot_advance_shock_sparks_2pj(uint16_t object, uint16_t child)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint8_t animation_frame = 0;
@@ -510,7 +510,7 @@ uint16_t robot_advance_shock_sparks_2pj(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = OBJECT(object)->frame;
 	animation_frame = frame;
@@ -530,16 +530,16 @@ uint16_t robot_advance_shock_sparks_2pj(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
-	vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_2 = OBJECT(object)->animation_flags;
 	if (animation_flags_2 & 1u)
 	{
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* Turns the robot to its player and starts the shock. */
@@ -560,7 +560,7 @@ void robot_shock_92_begin(uint16_t object)
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_92. */
-uint16_t robot_shock_92_sparks_4p(uint16_t object, uint16_t steps)
+uint16_t robot_shock_92_sparks_4p(uint16_t object, uint16_t child)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
@@ -576,7 +576,7 @@ uint16_t robot_shock_92_sparks_4p(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = OBJECT(object)->frame;
 	if (frame == 6u)
@@ -595,20 +595,20 @@ uint16_t robot_shock_92_sparks_4p(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
-	vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_2 = OBJECT(object)->animation_flags;
 	if (animation_flags_2 & 1u)
 	{
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_92. */
-uint16_t robot_shock_92_sparks_2pj(uint16_t object, uint16_t steps)
+uint16_t robot_shock_92_sparks_2pj(uint16_t object, uint16_t child)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
@@ -624,7 +624,7 @@ uint16_t robot_shock_92_sparks_2pj(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = OBJECT(object)->frame;
 	if (frame == 6u)
@@ -643,16 +643,16 @@ uint16_t robot_shock_92_sparks_2pj(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
-	vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_2 = OBJECT(object)->animation_flags;
 	if (animation_flags_2 & 1u)
 	{
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* Turns the robot to its player and starts the shock. */
@@ -673,7 +673,7 @@ void robot_shock_91_begin(uint16_t object)
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_91. */
-uint16_t robot_shock_91_sparks_4p(uint16_t object, uint16_t steps)
+uint16_t robot_shock_91_sparks_4p(uint16_t object, uint16_t child)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
@@ -689,7 +689,7 @@ uint16_t robot_shock_91_sparks_4p(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = OBJECT(object)->frame;
 	if (frame == 6u)
@@ -701,18 +701,18 @@ uint16_t robot_shock_91_sparks_4p(uint16_t object, uint16_t steps)
 	spark_record = robot_sparks_by_frame_91[(int8_t)((uint8_t)((uint32_t)frame_2 << 1)) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record >= 0)
-		vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_3 = OBJECT(object)->animation_flags;
 	if (animation_flags_3 & 1u)
 	{
 		action_step_2 = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step_2 + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_91. */
-uint16_t robot_shock_91_sparks_2pj(uint16_t object, uint16_t steps)
+uint16_t robot_shock_91_sparks_2pj(uint16_t object, uint16_t child)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
@@ -728,7 +728,7 @@ uint16_t robot_shock_91_sparks_2pj(uint16_t object, uint16_t steps)
 			action_step = OBJECT(object)->action_step;
 			OBJECT(object)->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = OBJECT(object)->frame;
 	if (frame == 6u)
@@ -740,14 +740,14 @@ uint16_t robot_shock_91_sparks_2pj(uint16_t object, uint16_t steps)
 	spark_record = robot_sparks_by_frame_91[(int8_t)((uint8_t)((uint32_t)frame_2 << 1)) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record >= 0)
-		vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_3 = OBJECT(object)->animation_flags;
 	if (animation_flags_3 & 1u)
 	{
 		action_step_2 = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step_2 + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* The robot's own hit reaction (step 4), by field 29. */

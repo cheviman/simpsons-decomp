@@ -104,8 +104,8 @@ As of 11-11-2026:
 
 Ready for its ports, which go on alongside the rest of the decompilation:
 
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 3,794 of the
-      4,362 functions (87.0 %) and 99.3 % of the lines of code; what the others still keep is listed under "Reading
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,229 of the
+      4,361 functions (97.0 %) and 99.7 % of the lines of code; what the others still keep is listed under "Reading
       the C"
 - [ ] The game's state as C: the work RAM (4000-5FFF) as one structure whose fields the code reaches by name, in
       place of 715 variables over fixed addresses, and the objects and records as C pointers in place of the 16-bit
@@ -617,35 +617,35 @@ and a file's functions are in the order of their addresses. What the C uses besi
 What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
 
 - One global variable, `leftover_y`, for what the routines carry in Y from one to a later one (above).
-- 625 parameters and locals named after a register (`d`, `u`) and 254 flags' variables (`carry`) that only pass a
+- 183 parameters and locals named after a register (`d`, `u`) and 227 flags' variables (`carry`) that only pass a
   value along (`passed_registers`, `passed_flags`): what the register or the flag held between routines. The steps
   of a mode and the objects' states run through tables of handlers that have no length, so a step's dispatch may
   run on into the next table's handlers, and each handler hands D, U and the carry on to the next as it found them;
   the C hands them on as the original does.
-- 132 results written back before an early return (`*p_d = d;`), in 10 step dispatchers: a dispatcher hands back
+- 115 results written back before an early return (`*p_d = d;`), in 10 step dispatchers: a dispatcher hands back
   what the handler it ran left.
-- 187 parameters and locals still named after a register that the code uses, and 164 flags' variables it uses,
+- 102 parameters and locals still named after a register that the code uses, and 157 flags' variables it uses,
   all of the 053248's: values that are two things at once (D's two halves set apart, a register that holds a count
   and then a pointer), and the carries of sums and shifts the original does a byte at a time, which are carries.
 - 35 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
   afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
-- 73 places that read or write several fields at once or a table at another width (`AS16`, `AT16`, `TABLE8`,
+- 76 places that read or write several fields at once or a table at another width (`AS16`, `AT16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- 763 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
+- 462 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
   that clear, copy or test memory wherever they are told (`tools/game_profile.py`'s `MEMORY_ROUTINES` lists each
   with its reason), the printers and the map drawers, the scripts, and the players' records whose variables'
-  addresses the data gives; and 1,294 reads and writes of the board's devices through the bus (`io_write8`), the
+  addresses the data gives; and 1,285 reads and writes of the board's devices through the bus (`io_write8`), the
   K052109's RAM the program keeps variables in among them.
-- 7,927 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
-  (`temp_names`, `stack_names`: 0).
-- 136 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
-  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); 2 functions nothing reaches that keep a
-  stack the C has not (`lost_stack`: `story_1_bart_steps_overrun` and `palette_effects_overrun`, where an entry past
-  the end of a table would lead, the middle of other code); and 10 functions with a control variable (above).
+- 7,802 casts; 7 values the decompiler works out once still named by a number (`temp_names`, all in
+  `scenes/game_start_portraits.c`), and no stack slot by its place (`stack_names`: 0).
+- 137 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
+  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); a function nothing reaches that keeps a
+  stack the C has not (`lost_stack`: `story_1_bart_steps_overrun`, where an entry past the end of a table would
+  lead, the middle of other code); and 10 functions with a control variable (above).
 
-With nothing of all that, 3,734 of the 4,362 functions (85.6 %) and 99.1 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 3,794 (87.0 %) and
-99.3 %.
+With nothing of all that, 4,115 of the 4,361 functions (94.4 %) and 99.4 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,229 (97.0 %) and
+99.7 %.
 
 ## How the port works
 

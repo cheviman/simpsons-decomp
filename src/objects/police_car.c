@@ -3,7 +3,7 @@
  *    Description: the police car that drives into stage 1 and stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -220,20 +220,20 @@ uint16_t police_car_wait(uint16_t object, uint16_t hitter)
 }
 
 /* When its animation ends, drives away to the right. */
-uint16_t police_car_leave(uint16_t object, uint16_t u)
+uint16_t police_car_leave(uint16_t object, uint16_t states)
 {
 	uint8_t animation_flags = 0, state = 0;
 
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
-		return police_car_driving_off(object, u);
+		return police_car_driving_off(object, states);
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->animation = 0x81u;
 	OBJECT(object)->x_speed = 0x200;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	face_movement(object);
-	return u;
+	return states;
 }
 
 /* Drives away, taking hits. */
@@ -320,7 +320,7 @@ uint16_t police_car_door_open(uint16_t object, uint16_t states)
 	{
 		release_record = release;
 		release = release_record + 1u;
-		player_threshold = mem_read8(release_record);
+		player_threshold = CAR_DOOR_RELEASE(release_record)->players;
 		if (player_threshold == 0x7Fu)
 			break;
 		players_now = io_read8(stage_player_count);

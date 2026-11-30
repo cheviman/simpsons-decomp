@@ -3,7 +3,7 @@
  *    Description: the figures of stages 4 and 5: kinds 87, 9E, 8E (5280 types 1D, 22, 20), 8C, 8A (4F80 22, 21)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -697,18 +697,18 @@ void woman_in_green_carrier_setup(uint16_t object)
 void woman_in_green_carrier_pick_up(uint16_t object)
 {
 	uint32_t slot_found = 0;
-	uint16_t carried_goon = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t child = 0, ignored16 = 0, ignored16_2 = 0;
 	uint8_t state = 0;
 
 	leftover_y = woman_in_green_carrier_pick_up_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &carried_goon, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
 		OBJECT(object)->state = 0xFEu;
 		OBJECT(object)->action = 0u;
 		return;
 	}
-	OBJECT(object)->woman_in_green_carrier.carried_goon = carried_goon;
+	OBJECT(object)->woman_in_green_carrier.carried_goon = child;
 	OBJECT(object)->timer = 0x40u;
 	OBJECT(object)->flags = 0xC0u;
 	OBJECT(object)->x_speed = -0x100;
@@ -845,22 +845,22 @@ uint16_t food_rock_start(uint16_t object, uint16_t u)
 void food_rock_raise_floor(uint16_t object, uint16_t d, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint8_t a = 0, b = 0, per_kind = 0;
-	uint16_t d_2 = 0, u = 0;
+	uint16_t cell = 0, cell_address = 0, u = 0;
 	uint32_t left_caller = 0;
 	uint8_t stack = 0, stack_2 = 0;
 	uint8_t per_kind_34 = 0, hit_from_behind = 0, t1 = 0, hit_from_behind_2 = 0, t2 = 0, hit_from_behind_3 = 0, t3 = 0, t4 = 0, blocked = 0;
 	uint16_t target = 0, target_2 = 0;
 
 	io_write8(floor_raise_height, d >> 8);
-	floor_cell_under(object, &u, &d_2);
-	a = (uint8_t)(d_2 >> 8);
+	floor_cell_under(object, &cell_address, &cell);
+	a = (uint8_t)(cell >> 8);
 	stack = a;
 	a = board_control | 2u;
 	board_control = a;
 	io_write8(board_control_register, a);
 	OBJECT(object)->hit_from_behind = stack;
-	stack_2 = u >> 8;
-	stack = (uint8_t)u;
+	stack_2 = cell_address >> 8;
+	stack = (uint8_t)cell_address;
 	per_kind = stack;
 	OBJECT(object)->per_kind_34 = per_kind;
 	OBJECT(object)->target = ((uint32_t)stack_2 << 8) | (per_kind & 0xC0u);

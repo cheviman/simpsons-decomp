@@ -3,7 +3,7 @@
  *    Description: the game mode's frame and its first phase
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -13,7 +13,7 @@
 
 /* The game mode's frame: the random number, the gauges shown, the players counted, the game's phase by
    mode_phase, the points of the beaten enemies; in_attract cleared */
-void game_mode_frame_4p(uint16_t u)
+void game_mode_frame_4p(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -27,85 +27,85 @@ void game_mode_frame_4p(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
 	{
 	case 0:
-		left_caller = game_start_phase_4p(u);
+		left_caller = game_start_phase_4p(controls_port);
 		break;
 	case 2:
-		left_caller = game_run_step_4p(u);
+		left_caller = game_run_step_4p(controls_port);
 		break;
 	case 4:
 		game_continue_phase_4p();
 		break;
 	case 6:
-		left_caller = game_over_phase_4p(u, left_caller);
+		left_caller = game_over_phase_4p(controls_port, left_caller);
 		break;
 	case 8:
-		left_caller = name_entry_phase_4p(u, left_caller);
+		left_caller = name_entry_phase_4p(controls_port, left_caller);
 		break;
 	case 10:
 		game_start_clear_4p();
 		break;
 	case 12:
-		game_start_palettes(u);
+		game_start_palettes(controls_port);
 		break;
 	case 14:
-		left_caller = step_portraits_4p(u);
+		left_caller = step_portraits_4p(controls_port);
 		break;
 	case 16:
-		left_caller = step_story_1_4p(u);
+		left_caller = step_story_1_4p(controls_port);
 		break;
 	case 18:
-		left_caller = step_stage_1_4p(u);
+		left_caller = step_stage_1_4p(controls_port);
 		break;
 	case 20:
-		left_caller = step_bonus_1_4p(u);
+		left_caller = step_bonus_1_4p(controls_port);
 		break;
 	case 22:
-		left_caller = step_stage_2_4p(u);
+		left_caller = step_stage_2_4p(controls_port);
 		break;
 	case 24:
 		step_story_2();
 		break;
 	case 26:
-		left_caller = step_stage_3_forest_4p(u);
+		left_caller = step_stage_3_forest_4p(controls_port);
 		break;
 	case 28:
-		left_caller = step_stage_3_cemetery_4p(u);
+		left_caller = step_stage_3_cemetery_4p(controls_port);
 		break;
 	case 30:
-		left_caller = step_stage_4_4p(u);
+		left_caller = step_stage_4_4p(controls_port);
 		break;
 	case 32:
-		left_caller = step_stage_5_4p(u);
+		left_caller = step_stage_5_4p(controls_port);
 		break;
 	case 34:
 		step_story_3();
 		break;
 	case 36:
-		left_caller = step_stage_6_4p(u);
+		left_caller = step_stage_6_4p(controls_port);
 		break;
 	case 38:
-		left_caller = step_bonus_2_4p(u);
+		left_caller = step_bonus_2_4p(controls_port);
 		break;
 	case 40:
-		left_caller = step_stage_7_4p(u);
+		left_caller = step_stage_7_4p(controls_port);
 		break;
 	case 42:
 		step_story_4();
 		break;
 	case 44:
-		left_caller = step_stage_8_4p(u);
+		left_caller = step_stage_8_4p(controls_port);
 		break;
 	case 46:
-		left_caller = step_ending_4p(u);
+		left_caller = step_ending_4p(controls_port);
 		break;
 	case 48:
-		portraits_start_4p(u);
+		portraits_start_4p(controls_port);
 		break;
 	case 50:
-		portraits_run_4p(u);
+		portraits_run_4p(controls_port);
 		break;
 	case 52:
-		portraits_wait_4p(u);
+		portraits_wait_4p(controls_port);
 		break;
 	case 54:
 		story_1_start();
@@ -114,16 +114,16 @@ void game_mode_frame_4p(uint16_t u)
 		story_1_wait_layers();
 		break;
 	case 58:
-		story_1_run_4p(u);
+		story_1_run_4p(controls_port);
 		break;
 	case 60:
 		stage_1_setup_4p();
 		break;
 	case 62:
-		stage_1_title(u);
+		stage_1_title(controls_port);
 		break;
 	case 64:
-		left_caller = stage_1_begin_4p(u, left_caller);
+		left_caller = stage_1_begin_4p(controls_port, left_caller);
 		break;
 	case 66:
 		stage_1_opening();
@@ -138,7 +138,7 @@ void game_mode_frame_4p(uint16_t u)
 		left_caller = stage_1_exit_4p(left_caller);
 		break;
 	case 74:
-		left_caller = stage_1_end_phase_4p(u, left_caller);
+		left_caller = stage_1_end_phase_4p(controls_port, left_caller);
 		break;
 	case 76:
 		bonus_1_setup();
@@ -159,10 +159,10 @@ void game_mode_frame_4p(uint16_t u)
 		stage_2_setup_4p();
 		break;
 	case 88:
-		stage_2_title(u);
+		stage_2_title(controls_port);
 		break;
 	case 90:
-		left_caller = stage_2_begin_4p(u, left_caller);
+		left_caller = stage_2_begin_4p(controls_port, left_caller);
 		break;
 	case 92:
 		stage_2_opening();
@@ -177,16 +177,16 @@ void game_mode_frame_4p(uint16_t u)
 		stage_2_closing_scene_4p();
 		break;
 	case 100:
-		stage_2_end_phase_4p(u);
+		stage_2_end_phase_4p(controls_port);
 		break;
 	case 102:
 		stage_3_forest_setup_4p();
 		break;
 	case 104:
-		stage_3_forest_title(u);
+		stage_3_forest_title(controls_port);
 		break;
 	case 106:
-		left_caller = stage_3_forest_begin_4p(u, left_caller);
+		left_caller = stage_3_forest_begin_4p(controls_port, left_caller);
 		break;
 	case 108:
 		stage_3_forest_opening();
@@ -210,7 +210,7 @@ void game_mode_frame_4p(uint16_t u)
 		stage_3_cemetery_setup_4p();
 		break;
 	case 122:
-		left_caller = stage_3_cemetery_begin_4p(u, left_caller);
+		left_caller = stage_3_cemetery_begin_4p(controls_port, left_caller);
 		break;
 	case 124:
 		stage_3_cemetery_opening();
@@ -682,7 +682,7 @@ void game_mode_frame_2pj(void)
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
-uint32_t game_start_phase_4p(uint16_t u)
+uint32_t game_start_phase_4p(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -697,59 +697,59 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return left_caller;
 		case 2:
 			left_caller = 0u;
-			game_start_palettes(u);
+			game_start_palettes(controls_port);
 			return left_caller;
 		case 4:
-			return step_portraits_4p(u);
+			return step_portraits_4p(controls_port);
 		case 6:
-			return step_story_1_4p(u);
+			return step_story_1_4p(controls_port);
 		case 8:
-			return step_stage_1_4p(u);
+			return step_stage_1_4p(controls_port);
 		case 10:
-			return step_bonus_1_4p(u);
+			return step_bonus_1_4p(controls_port);
 		case 12:
-			return step_stage_2_4p(u);
+			return step_stage_2_4p(controls_port);
 		case 14:
 			left_caller = 0u;
 			step_story_2();
 			return left_caller;
 		case 16:
-			return step_stage_3_forest_4p(u);
+			return step_stage_3_forest_4p(controls_port);
 		case 18:
-			return step_stage_3_cemetery_4p(u);
+			return step_stage_3_cemetery_4p(controls_port);
 		case 20:
-			return step_stage_4_4p(u);
+			return step_stage_4_4p(controls_port);
 		case 22:
-			return step_stage_5_4p(u);
+			return step_stage_5_4p(controls_port);
 		case 24:
 			left_caller = 0u;
 			step_story_3();
 			return left_caller;
 		case 26:
-			return step_stage_6_4p(u);
+			return step_stage_6_4p(controls_port);
 		case 28:
-			return step_bonus_2_4p(u);
+			return step_bonus_2_4p(controls_port);
 		case 30:
-			return step_stage_7_4p(u);
+			return step_stage_7_4p(controls_port);
 		case 32:
 			left_caller = 0u;
 			step_story_4();
 			return left_caller;
 		case 34:
-			return step_stage_8_4p(u);
+			return step_stage_8_4p(controls_port);
 		case 36:
-			return step_ending_4p(u);
+			return step_ending_4p(controls_port);
 		case 38:
 			left_caller = 0u;
-			portraits_start_4p(u);
+			portraits_start_4p(controls_port);
 			return left_caller;
 		case 40:
 			left_caller = 0u;
-			portraits_run_4p(u);
+			portraits_run_4p(controls_port);
 			return left_caller;
 		case 42:
 			left_caller = 0u;
-			portraits_wait_4p(u);
+			portraits_wait_4p(controls_port);
 			return left_caller;
 		case 44:
 			left_caller = 0u;
@@ -761,7 +761,7 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return left_caller;
 		case 48:
 			left_caller = 0u;
-			story_1_run_4p(u);
+			story_1_run_4p(controls_port);
 			return left_caller;
 		case 50:
 			left_caller = 0u;
@@ -769,11 +769,11 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return left_caller;
 		case 52:
 			left_caller = 0u;
-			stage_1_title(u);
+			stage_1_title(controls_port);
 			return left_caller;
 		case 54:
 			left_caller = 0u;
-			return stage_1_begin_4p(u, left_caller);
+			return stage_1_begin_4p(controls_port, left_caller);
 		case 56:
 			left_caller = 0u;
 			stage_1_opening();
@@ -790,7 +790,7 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return stage_1_exit_4p(left_caller);
 		case 64:
 			left_caller = 0u;
-			return stage_1_end_phase_4p(u, left_caller);
+			return stage_1_end_phase_4p(controls_port, left_caller);
 		case 66:
 			left_caller = 0u;
 			bonus_1_setup();
@@ -817,11 +817,11 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return left_caller;
 		case 78:
 			left_caller = 0u;
-			stage_2_title(u);
+			stage_2_title(controls_port);
 			return left_caller;
 		case 80:
 			left_caller = 0u;
-			return stage_2_begin_4p(u, left_caller);
+			return stage_2_begin_4p(controls_port, left_caller);
 		case 82:
 			left_caller = 0u;
 			stage_2_opening();
@@ -839,7 +839,7 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return left_caller;
 		case 90:
 			left_caller = 0u;
-			stage_2_end_phase_4p(u);
+			stage_2_end_phase_4p(controls_port);
 			return left_caller;
 		case 92:
 			left_caller = 0u;
@@ -847,11 +847,11 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return left_caller;
 		case 94:
 			left_caller = 0u;
-			stage_3_forest_title(u);
+			stage_3_forest_title(controls_port);
 			return left_caller;
 		case 96:
 			left_caller = 0u;
-			return stage_3_forest_begin_4p(u, left_caller);
+			return stage_3_forest_begin_4p(controls_port, left_caller);
 		case 98:
 			left_caller = 0u;
 			stage_3_forest_opening();
@@ -877,7 +877,7 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return left_caller;
 		case 112:
 			left_caller = 0u;
-			return stage_3_cemetery_begin_4p(u, left_caller);
+			return stage_3_cemetery_begin_4p(controls_port, left_caller);
 		case 114:
 			left_caller = 0u;
 			stage_3_cemetery_opening();
@@ -894,7 +894,7 @@ uint32_t game_start_phase_4p(uint16_t u)
 			return stage_3_cemetery_exit_4p(left_caller);
 		case 122:
 			left_caller = 0u;
-			return stage_3_cemetery_end_phase_4p(u, left_caller);
+			return stage_3_cemetery_end_phase_4p(controls_port, left_caller);
 		case 124:
 			left_caller = 0u;
 			stage_4_setup_4p();
@@ -904,27 +904,27 @@ uint32_t game_start_phase_4p(uint16_t u)
 		case -10:
 			continue;
 		case -8:
-			return game_run_step_4p(u);
+			return game_run_step_4p(controls_port);
 		case -6:
 			left_caller = 0u;
 			game_continue_phase_4p();
 			return left_caller;
 		case -4:
 			left_caller = 0u;
-			return game_over_phase_4p(u, left_caller);
+			return game_over_phase_4p(controls_port, left_caller);
 		case -2:
 			left_caller = 0u;
-			return name_entry_phase_4p(u, left_caller);
+			return name_entry_phase_4p(controls_port, left_caller);
 		}
 		break;
 	}
 	left_caller = 0u;
-	stage_4_title(u);
+	stage_4_title(controls_port);
 	return left_caller;
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
-uint32_t game_start_phase_2p(uint16_t u)
+uint32_t game_start_phase_2p(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -939,59 +939,59 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case 2:
 			left_caller = 0u;
-			game_start_palettes(u);
+			game_start_palettes(controls_port);
 			return left_caller;
 		case 4:
-			return step_portraits_2p(u);
+			return step_portraits_2p(controls_port);
 		case 6:
-			return step_story_1_2p(u);
+			return step_story_1_2p(controls_port);
 		case 8:
-			return step_stage_1_2p(u);
+			return step_stage_1_2p(controls_port);
 		case 10:
-			return step_bonus_1_2p(u);
+			return step_bonus_1_2p(controls_port);
 		case 12:
-			return step_stage_2_2p(u);
+			return step_stage_2_2p(controls_port);
 		case 14:
 			left_caller = 0u;
 			step_story_2();
 			return left_caller;
 		case 16:
-			return step_stage_3_forest_2p(u);
+			return step_stage_3_forest_2p(controls_port);
 		case 18:
-			return step_stage_3_cemetery_2p(u);
+			return step_stage_3_cemetery_2p(controls_port);
 		case 20:
-			return step_stage_4_2p(u);
+			return step_stage_4_2p(controls_port);
 		case 22:
-			return step_stage_5_2p(u);
+			return step_stage_5_2p(controls_port);
 		case 24:
 			left_caller = 0u;
 			step_story_3();
 			return left_caller;
 		case 26:
-			return step_stage_6_2p(u);
+			return step_stage_6_2p(controls_port);
 		case 28:
-			return step_bonus_2_2p(u);
+			return step_bonus_2_2p(controls_port);
 		case 30:
-			return step_stage_7_2p(u);
+			return step_stage_7_2p(controls_port);
 		case 32:
 			left_caller = 0u;
 			step_story_4();
 			return left_caller;
 		case 34:
-			return step_stage_8_2p(u);
+			return step_stage_8_2p(controls_port);
 		case 36:
-			return step_ending_4p(u);
+			return step_ending_4p(controls_port);
 		case 38:
 			left_caller = 0u;
-			portraits_start_2p(u);
+			portraits_start_2p(controls_port);
 			return left_caller;
 		case 40:
 			left_caller = 0u;
-			portraits_run_2p(u);
+			portraits_run_2p(controls_port);
 			return left_caller;
 		case 42:
 			left_caller = 0u;
-			portraits_wait_2p(u);
+			portraits_wait_2p(controls_port);
 			return left_caller;
 		case 44:
 			left_caller = 0u;
@@ -1003,7 +1003,7 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case 48:
 			left_caller = 0u;
-			story_1_run_2p(u);
+			story_1_run_2p(controls_port);
 			return left_caller;
 		case 50:
 			left_caller = 0u;
@@ -1011,11 +1011,11 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case 52:
 			left_caller = 0u;
-			stage_1_title(u);
+			stage_1_title(controls_port);
 			return left_caller;
 		case 54:
 			left_caller = 0u;
-			return stage_1_begin_4p(u, left_caller);
+			return stage_1_begin_4p(controls_port, left_caller);
 		case 56:
 			left_caller = 0u;
 			stage_1_opening();
@@ -1032,7 +1032,7 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return stage_1_exit_4p(left_caller);
 		case 64:
 			left_caller = 0u;
-			return stage_1_end_phase_2p(u, left_caller);
+			return stage_1_end_phase_2p(controls_port, left_caller);
 		case 66:
 			left_caller = 0u;
 			bonus_1_setup();
@@ -1059,11 +1059,11 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case 78:
 			left_caller = 0u;
-			stage_2_title(u);
+			stage_2_title(controls_port);
 			return left_caller;
 		case 80:
 			left_caller = 0u;
-			return stage_2_begin_2p(u, left_caller);
+			return stage_2_begin_2p(controls_port, left_caller);
 		case 82:
 			left_caller = 0u;
 			stage_2_opening();
@@ -1081,7 +1081,7 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case 90:
 			left_caller = 0u;
-			stage_2_end_phase_4p(u);
+			stage_2_end_phase_4p(controls_port);
 			return left_caller;
 		case 92:
 			left_caller = 0u;
@@ -1089,11 +1089,11 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case 94:
 			left_caller = 0u;
-			stage_3_forest_title(u);
+			stage_3_forest_title(controls_port);
 			return left_caller;
 		case 96:
 			left_caller = 0u;
-			return stage_3_forest_begin_2p(u, left_caller);
+			return stage_3_forest_begin_2p(controls_port, left_caller);
 		case 98:
 			left_caller = 0u;
 			stage_3_forest_opening();
@@ -1119,7 +1119,7 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case 112:
 			left_caller = 0u;
-			return stage_3_cemetery_begin_4p(u, left_caller);
+			return stage_3_cemetery_begin_4p(controls_port, left_caller);
 		case 114:
 			left_caller = 0u;
 			stage_3_cemetery_opening();
@@ -1136,7 +1136,7 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return stage_3_cemetery_exit_4p(left_caller);
 		case 122:
 			left_caller = 0u;
-			return stage_3_cemetery_end_phase_2p(u, left_caller);
+			return stage_3_cemetery_end_phase_2p(controls_port, left_caller);
 		case 124:
 			left_caller = 0u;
 			stage_4_setup_2p();
@@ -1146,7 +1146,7 @@ uint32_t game_start_phase_2p(uint16_t u)
 		case -12:
 			continue;
 		case -10:
-			return game_run_step_2p(u);
+			return game_run_step_2p(controls_port);
 		case -8:
 		case -2:
 			left_caller = 0u;
@@ -1154,20 +1154,20 @@ uint32_t game_start_phase_2p(uint16_t u)
 			return left_caller;
 		case -6:
 			left_caller = 0u;
-			return game_over_phase_4p(u, left_caller);
+			return game_over_phase_4p(controls_port, left_caller);
 		case -4:
 			left_caller = 0u;
-			return name_entry_phase_4p(u, left_caller);
+			return name_entry_phase_4p(controls_port, left_caller);
 		}
 		break;
 	}
 	left_caller = 0u;
-	stage_4_title(u);
+	stage_4_title(controls_port);
 	return left_caller;
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
-void game_start_phase_2pj(uint16_t u)
+void game_start_phase_2pj(uint16_t controls_port)
 {
 	for (;;)
 	{
@@ -1178,67 +1178,67 @@ void game_start_phase_2pj(uint16_t u)
 			game_start_clear_2pj();
 			return;
 		case 2:
-			game_start_palettes(u);
+			game_start_palettes(controls_port);
 			return;
 		case 4:
-			step_portraits_2pj(u);
+			step_portraits_2pj(controls_port);
 			return;
 		case 6:
-			step_story_1_2pj(u);
+			step_story_1_2pj(controls_port);
 			return;
 		case 8:
-			step_stage_1_2pj(u);
+			step_stage_1_2pj(controls_port);
 			return;
 		case 10:
-			step_bonus_1_2pj(u);
+			step_bonus_1_2pj(controls_port);
 			return;
 		case 12:
-			step_stage_2_2pj(u);
+			step_stage_2_2pj(controls_port);
 			return;
 		case 14:
 			step_story_2();
 			return;
 		case 16:
-			step_stage_3_forest_2pj(u);
+			step_stage_3_forest_2pj(controls_port);
 			return;
 		case 18:
-			step_stage_3_cemetery_2pj(u);
+			step_stage_3_cemetery_2pj(controls_port);
 			return;
 		case 20:
-			step_stage_4_2pj(u);
+			step_stage_4_2pj(controls_port);
 			return;
 		case 22:
-			step_stage_5_2pj(u);
+			step_stage_5_2pj(controls_port);
 			return;
 		case 24:
 			step_story_3();
 			return;
 		case 26:
-			step_stage_6_2pj(u);
+			step_stage_6_2pj(controls_port);
 			return;
 		case 28:
-			step_bonus_2_2pj(u);
+			step_bonus_2_2pj(controls_port);
 			return;
 		case 30:
-			step_stage_7_2pj(u);
+			step_stage_7_2pj(controls_port);
 			return;
 		case 32:
 			step_story_4();
 			return;
 		case 34:
-			step_stage_8_2pj(u);
+			step_stage_8_2pj(controls_port);
 			return;
 		case 36:
-			step_ending_2pj(u);
+			step_ending_2pj(controls_port);
 			return;
 		case 38:
-			portraits_start_2p(u);
+			portraits_start_2p(controls_port);
 			return;
 		case 40:
-			portraits_run_2p(u);
+			portraits_run_2p(controls_port);
 			return;
 		case 42:
-			portraits_wait_2p(u);
+			portraits_wait_2p(controls_port);
 			return;
 		case 44:
 			story_1_start();
@@ -1247,16 +1247,16 @@ void game_start_phase_2pj(uint16_t u)
 			story_1_wait_layers();
 			return;
 		case 48:
-			story_1_run_2p(u);
+			story_1_run_2p(controls_port);
 			return;
 		case 50:
 			stage_1_setup_2p();
 			return;
 		case 52:
-			stage_1_title(u);
+			stage_1_title(controls_port);
 			return;
 		case 54:
-			stage_1_begin_2pj(u);
+			stage_1_begin_2pj(controls_port);
 			return;
 		case 56:
 			stage_1_opening();
@@ -1271,7 +1271,7 @@ void game_start_phase_2pj(uint16_t u)
 			stage_1_exit_2pj();
 			return;
 		case 64:
-			stage_1_end_phase_2pj(u);
+			stage_1_end_phase_2pj(controls_port);
 			return;
 		case 66:
 			bonus_1_setup();
@@ -1292,10 +1292,10 @@ void game_start_phase_2pj(uint16_t u)
 			stage_2_setup_2p();
 			return;
 		case 78:
-			stage_2_title(u);
+			stage_2_title(controls_port);
 			return;
 		case 80:
-			stage_2_begin_2pj(u);
+			stage_2_begin_2pj(controls_port);
 			return;
 		case 82:
 			stage_2_opening();
@@ -1310,16 +1310,16 @@ void game_start_phase_2pj(uint16_t u)
 			stage_2_closing_scene_2p();
 			return;
 		case 90:
-			stage_2_end_phase_2pj(u);
+			stage_2_end_phase_2pj(controls_port);
 			return;
 		case 92:
 			stage_3_forest_setup_2p();
 			return;
 		case 94:
-			stage_3_forest_title(u);
+			stage_3_forest_title(controls_port);
 			return;
 		case 96:
-			stage_3_forest_begin_2pj(u);
+			stage_3_forest_begin_2pj(controls_port);
 			return;
 		case 98:
 			stage_3_forest_opening();
@@ -1343,7 +1343,7 @@ void game_start_phase_2pj(uint16_t u)
 			stage_3_cemetery_setup_2p();
 			return;
 		case 112:
-			stage_3_cemetery_begin_2pj(u);
+			stage_3_cemetery_begin_2pj(controls_port);
 			return;
 		case 114:
 			stage_3_cemetery_opening();
@@ -1358,7 +1358,7 @@ void game_start_phase_2pj(uint16_t u)
 			stage_3_cemetery_exit_2pj();
 			return;
 		case 122:
-			stage_3_cemetery_end_phase_2pj(u);
+			stage_3_cemetery_end_phase_2pj(controls_port);
 			return;
 		case 124:
 			stage_4_setup_2p();
@@ -1368,22 +1368,22 @@ void game_start_phase_2pj(uint16_t u)
 		case -12:
 			continue;
 		case -10:
-			game_run_step_2pj(u);
+			game_run_step_2pj(controls_port);
 			return;
 		case -8:
 		case -2:
 			game_continue_phase_2p();
 			return;
 		case -6:
-			game_over_phase_2pj(u);
+			game_over_phase_2pj(controls_port);
 			return;
 		case -4:
-			name_entry_phase_2pj(u);
+			name_entry_phase_2pj(controls_port);
 			return;
 		}
 		break;
 	}
-	stage_4_title(u);
+	stage_4_title(controls_port);
 }
 
 /* Clears the sprites, the scores and the sound and queues the tile layers' clear as a game starts */
@@ -1467,7 +1467,7 @@ void game_start_palettes(uint16_t palette_job)
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
    ending */
-uint32_t game_run_step_4p(uint16_t u)
+uint32_t game_run_step_4p(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -1476,56 +1476,56 @@ uint32_t game_run_step_4p(uint16_t u)
 		switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
 		{
 		case 0:
-			return step_portraits_4p(u);
+			return step_portraits_4p(controls_port);
 		case 2:
-			return step_story_1_4p(u);
+			return step_story_1_4p(controls_port);
 		case 4:
-			return step_stage_1_4p(u);
+			return step_stage_1_4p(controls_port);
 		case 6:
-			return step_bonus_1_4p(u);
+			return step_bonus_1_4p(controls_port);
 		case 8:
-			return step_stage_2_4p(u);
+			return step_stage_2_4p(controls_port);
 		case 10:
 			left_caller = 0u;
 			step_story_2();
 			return left_caller;
 		case 12:
-			return step_stage_3_forest_4p(u);
+			return step_stage_3_forest_4p(controls_port);
 		case 14:
-			return step_stage_3_cemetery_4p(u);
+			return step_stage_3_cemetery_4p(controls_port);
 		case 16:
-			return step_stage_4_4p(u);
+			return step_stage_4_4p(controls_port);
 		case 18:
-			return step_stage_5_4p(u);
+			return step_stage_5_4p(controls_port);
 		case 20:
 			left_caller = 0u;
 			step_story_3();
 			return left_caller;
 		case 22:
-			return step_stage_6_4p(u);
+			return step_stage_6_4p(controls_port);
 		case 24:
-			return step_bonus_2_4p(u);
+			return step_bonus_2_4p(controls_port);
 		case 26:
-			return step_stage_7_4p(u);
+			return step_stage_7_4p(controls_port);
 		case 28:
 			left_caller = 0u;
 			step_story_4();
 			return left_caller;
 		case 30:
-			return step_stage_8_4p(u);
+			return step_stage_8_4p(controls_port);
 		case 32:
-			return step_ending_4p(u);
+			return step_ending_4p(controls_port);
 		case 34:
 			left_caller = 0u;
-			portraits_start_4p(u);
+			portraits_start_4p(controls_port);
 			return left_caller;
 		case 36:
 			left_caller = 0u;
-			portraits_run_4p(u);
+			portraits_run_4p(controls_port);
 			return left_caller;
 		case 38:
 			left_caller = 0u;
-			portraits_wait_4p(u);
+			portraits_wait_4p(controls_port);
 			return left_caller;
 		case 40:
 			left_caller = 0u;
@@ -1537,7 +1537,7 @@ uint32_t game_run_step_4p(uint16_t u)
 			return left_caller;
 		case 44:
 			left_caller = 0u;
-			story_1_run_4p(u);
+			story_1_run_4p(controls_port);
 			return left_caller;
 		case 46:
 			left_caller = 0u;
@@ -1545,11 +1545,11 @@ uint32_t game_run_step_4p(uint16_t u)
 			return left_caller;
 		case 48:
 			left_caller = 0u;
-			stage_1_title(u);
+			stage_1_title(controls_port);
 			return left_caller;
 		case 50:
 			left_caller = 0u;
-			return stage_1_begin_4p(u, left_caller);
+			return stage_1_begin_4p(controls_port, left_caller);
 		case 52:
 			left_caller = 0u;
 			stage_1_opening();
@@ -1566,7 +1566,7 @@ uint32_t game_run_step_4p(uint16_t u)
 			return stage_1_exit_4p(left_caller);
 		case 60:
 			left_caller = 0u;
-			return stage_1_end_phase_4p(u, left_caller);
+			return stage_1_end_phase_4p(controls_port, left_caller);
 		case 62:
 			left_caller = 0u;
 			bonus_1_setup();
@@ -1593,11 +1593,11 @@ uint32_t game_run_step_4p(uint16_t u)
 			return left_caller;
 		case 74:
 			left_caller = 0u;
-			stage_2_title(u);
+			stage_2_title(controls_port);
 			return left_caller;
 		case 76:
 			left_caller = 0u;
-			return stage_2_begin_4p(u, left_caller);
+			return stage_2_begin_4p(controls_port, left_caller);
 		case 78:
 			left_caller = 0u;
 			stage_2_opening();
@@ -1615,7 +1615,7 @@ uint32_t game_run_step_4p(uint16_t u)
 			return left_caller;
 		case 86:
 			left_caller = 0u;
-			stage_2_end_phase_4p(u);
+			stage_2_end_phase_4p(controls_port);
 			return left_caller;
 		case 88:
 			left_caller = 0u;
@@ -1623,11 +1623,11 @@ uint32_t game_run_step_4p(uint16_t u)
 			return left_caller;
 		case 90:
 			left_caller = 0u;
-			stage_3_forest_title(u);
+			stage_3_forest_title(controls_port);
 			return left_caller;
 		case 92:
 			left_caller = 0u;
-			return stage_3_forest_begin_4p(u, left_caller);
+			return stage_3_forest_begin_4p(controls_port, left_caller);
 		case 94:
 			left_caller = 0u;
 			stage_3_forest_opening();
@@ -1653,7 +1653,7 @@ uint32_t game_run_step_4p(uint16_t u)
 			return left_caller;
 		case 108:
 			left_caller = 0u;
-			return stage_3_cemetery_begin_4p(u, left_caller);
+			return stage_3_cemetery_begin_4p(controls_port, left_caller);
 		case 110:
 			left_caller = 0u;
 			stage_3_cemetery_opening();
@@ -1670,22 +1670,22 @@ uint32_t game_run_step_4p(uint16_t u)
 			return stage_3_cemetery_exit_4p(left_caller);
 		case 118:
 			left_caller = 0u;
-			return stage_3_cemetery_end_phase_4p(u, left_caller);
+			return stage_3_cemetery_end_phase_4p(controls_port, left_caller);
 		case 120:
 			left_caller = 0u;
 			stage_4_setup_4p();
 			return left_caller;
 		case 122:
 			left_caller = 0u;
-			stage_4_title(u);
+			stage_4_title(controls_port);
 			return left_caller;
 		case 124:
 			left_caller = 0u;
-			return stage_4_begin_4p(u, left_caller);
+			return stage_4_begin_4p(controls_port, left_caller);
 		case 126:
 			break;
 		case -14:
-			return game_start_phase_4p(u);
+			return game_start_phase_4p(controls_port);
 		case -12:
 			continue;
 		case -10:
@@ -1694,17 +1694,17 @@ uint32_t game_run_step_4p(uint16_t u)
 			return left_caller;
 		case -8:
 			left_caller = 0u;
-			return game_over_phase_4p(u, left_caller);
+			return game_over_phase_4p(controls_port, left_caller);
 		case -6:
 			left_caller = 0u;
-			return name_entry_phase_4p(u, left_caller);
+			return name_entry_phase_4p(controls_port, left_caller);
 		case -4:
 			left_caller = 0u;
 			game_start_clear_4p();
 			return left_caller;
 		case -2:
 			left_caller = 0u;
-			game_start_palettes(u);
+			game_start_palettes(controls_port);
 			return left_caller;
 		}
 		break;
@@ -1716,7 +1716,7 @@ uint32_t game_run_step_4p(uint16_t u)
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
    ending */
-uint32_t game_run_step_2p(uint16_t u)
+uint32_t game_run_step_2p(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -1725,56 +1725,56 @@ uint32_t game_run_step_2p(uint16_t u)
 		switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
 		{
 		case 0:
-			return step_portraits_2p(u);
+			return step_portraits_2p(controls_port);
 		case 2:
-			return step_story_1_2p(u);
+			return step_story_1_2p(controls_port);
 		case 4:
-			return step_stage_1_2p(u);
+			return step_stage_1_2p(controls_port);
 		case 6:
-			return step_bonus_1_2p(u);
+			return step_bonus_1_2p(controls_port);
 		case 8:
-			return step_stage_2_2p(u);
+			return step_stage_2_2p(controls_port);
 		case 10:
 			left_caller = 0u;
 			step_story_2();
 			return left_caller;
 		case 12:
-			return step_stage_3_forest_2p(u);
+			return step_stage_3_forest_2p(controls_port);
 		case 14:
-			return step_stage_3_cemetery_2p(u);
+			return step_stage_3_cemetery_2p(controls_port);
 		case 16:
-			return step_stage_4_2p(u);
+			return step_stage_4_2p(controls_port);
 		case 18:
-			return step_stage_5_2p(u);
+			return step_stage_5_2p(controls_port);
 		case 20:
 			left_caller = 0u;
 			step_story_3();
 			return left_caller;
 		case 22:
-			return step_stage_6_2p(u);
+			return step_stage_6_2p(controls_port);
 		case 24:
-			return step_bonus_2_2p(u);
+			return step_bonus_2_2p(controls_port);
 		case 26:
-			return step_stage_7_2p(u);
+			return step_stage_7_2p(controls_port);
 		case 28:
 			left_caller = 0u;
 			step_story_4();
 			return left_caller;
 		case 30:
-			return step_stage_8_2p(u);
+			return step_stage_8_2p(controls_port);
 		case 32:
-			return step_ending_4p(u);
+			return step_ending_4p(controls_port);
 		case 34:
 			left_caller = 0u;
-			portraits_start_2p(u);
+			portraits_start_2p(controls_port);
 			return left_caller;
 		case 36:
 			left_caller = 0u;
-			portraits_run_2p(u);
+			portraits_run_2p(controls_port);
 			return left_caller;
 		case 38:
 			left_caller = 0u;
-			portraits_wait_2p(u);
+			portraits_wait_2p(controls_port);
 			return left_caller;
 		case 40:
 			left_caller = 0u;
@@ -1786,7 +1786,7 @@ uint32_t game_run_step_2p(uint16_t u)
 			return left_caller;
 		case 44:
 			left_caller = 0u;
-			story_1_run_2p(u);
+			story_1_run_2p(controls_port);
 			return left_caller;
 		case 46:
 			left_caller = 0u;
@@ -1794,11 +1794,11 @@ uint32_t game_run_step_2p(uint16_t u)
 			return left_caller;
 		case 48:
 			left_caller = 0u;
-			stage_1_title(u);
+			stage_1_title(controls_port);
 			return left_caller;
 		case 50:
 			left_caller = 0u;
-			return stage_1_begin_4p(u, left_caller);
+			return stage_1_begin_4p(controls_port, left_caller);
 		case 52:
 			left_caller = 0u;
 			stage_1_opening();
@@ -1815,7 +1815,7 @@ uint32_t game_run_step_2p(uint16_t u)
 			return stage_1_exit_4p(left_caller);
 		case 60:
 			left_caller = 0u;
-			return stage_1_end_phase_2p(u, left_caller);
+			return stage_1_end_phase_2p(controls_port, left_caller);
 		case 62:
 			left_caller = 0u;
 			bonus_1_setup();
@@ -1842,11 +1842,11 @@ uint32_t game_run_step_2p(uint16_t u)
 			return left_caller;
 		case 74:
 			left_caller = 0u;
-			stage_2_title(u);
+			stage_2_title(controls_port);
 			return left_caller;
 		case 76:
 			left_caller = 0u;
-			return stage_2_begin_2p(u, left_caller);
+			return stage_2_begin_2p(controls_port, left_caller);
 		case 78:
 			left_caller = 0u;
 			stage_2_opening();
@@ -1864,7 +1864,7 @@ uint32_t game_run_step_2p(uint16_t u)
 			return left_caller;
 		case 86:
 			left_caller = 0u;
-			stage_2_end_phase_4p(u);
+			stage_2_end_phase_4p(controls_port);
 			return left_caller;
 		case 88:
 			left_caller = 0u;
@@ -1872,11 +1872,11 @@ uint32_t game_run_step_2p(uint16_t u)
 			return left_caller;
 		case 90:
 			left_caller = 0u;
-			stage_3_forest_title(u);
+			stage_3_forest_title(controls_port);
 			return left_caller;
 		case 92:
 			left_caller = 0u;
-			return stage_3_forest_begin_2p(u, left_caller);
+			return stage_3_forest_begin_2p(controls_port, left_caller);
 		case 94:
 			left_caller = 0u;
 			stage_3_forest_opening();
@@ -1902,7 +1902,7 @@ uint32_t game_run_step_2p(uint16_t u)
 			return left_caller;
 		case 108:
 			left_caller = 0u;
-			return stage_3_cemetery_begin_4p(u, left_caller);
+			return stage_3_cemetery_begin_4p(controls_port, left_caller);
 		case 110:
 			left_caller = 0u;
 			stage_3_cemetery_opening();
@@ -1919,22 +1919,22 @@ uint32_t game_run_step_2p(uint16_t u)
 			return stage_3_cemetery_exit_4p(left_caller);
 		case 118:
 			left_caller = 0u;
-			return stage_3_cemetery_end_phase_2p(u, left_caller);
+			return stage_3_cemetery_end_phase_2p(controls_port, left_caller);
 		case 120:
 			left_caller = 0u;
 			stage_4_setup_2p();
 			return left_caller;
 		case 122:
 			left_caller = 0u;
-			stage_4_title(u);
+			stage_4_title(controls_port);
 			return left_caller;
 		case 124:
 			left_caller = 0u;
-			return stage_4_begin_2p(u, left_caller);
+			return stage_4_begin_2p(controls_port, left_caller);
 		case 126:
 			break;
 		case -16:
-			return game_start_phase_2p(u);
+			return game_start_phase_2p(controls_port);
 		case -14:
 			continue;
 		case -12:
@@ -1944,17 +1944,17 @@ uint32_t game_run_step_2p(uint16_t u)
 			return left_caller;
 		case -10:
 			left_caller = 0u;
-			return game_over_phase_4p(u, left_caller);
+			return game_over_phase_4p(controls_port, left_caller);
 		case -8:
 			left_caller = 0u;
-			return name_entry_phase_4p(u, left_caller);
+			return name_entry_phase_4p(controls_port, left_caller);
 		case -4:
 			left_caller = 0u;
 			game_start_clear_2p();
 			return left_caller;
 		case -2:
 			left_caller = 0u;
-			game_start_palettes(u);
+			game_start_palettes(controls_port);
 			return left_caller;
 		}
 		break;
@@ -1966,71 +1966,71 @@ uint32_t game_run_step_2p(uint16_t u)
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
    ending */
-void game_run_step_2pj(uint16_t u)
+void game_run_step_2pj(uint16_t controls_port)
 {
 	for (;;)
 	{
 		switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
 		{
 		case 0:
-			step_portraits_2pj(u);
+			step_portraits_2pj(controls_port);
 			return;
 		case 2:
-			step_story_1_2pj(u);
+			step_story_1_2pj(controls_port);
 			return;
 		case 4:
-			step_stage_1_2pj(u);
+			step_stage_1_2pj(controls_port);
 			return;
 		case 6:
-			step_bonus_1_2pj(u);
+			step_bonus_1_2pj(controls_port);
 			return;
 		case 8:
-			step_stage_2_2pj(u);
+			step_stage_2_2pj(controls_port);
 			return;
 		case 10:
 			step_story_2();
 			return;
 		case 12:
-			step_stage_3_forest_2pj(u);
+			step_stage_3_forest_2pj(controls_port);
 			return;
 		case 14:
-			step_stage_3_cemetery_2pj(u);
+			step_stage_3_cemetery_2pj(controls_port);
 			return;
 		case 16:
-			step_stage_4_2pj(u);
+			step_stage_4_2pj(controls_port);
 			return;
 		case 18:
-			step_stage_5_2pj(u);
+			step_stage_5_2pj(controls_port);
 			return;
 		case 20:
 			step_story_3();
 			return;
 		case 22:
-			step_stage_6_2pj(u);
+			step_stage_6_2pj(controls_port);
 			return;
 		case 24:
-			step_bonus_2_2pj(u);
+			step_bonus_2_2pj(controls_port);
 			return;
 		case 26:
-			step_stage_7_2pj(u);
+			step_stage_7_2pj(controls_port);
 			return;
 		case 28:
 			step_story_4();
 			return;
 		case 30:
-			step_stage_8_2pj(u);
+			step_stage_8_2pj(controls_port);
 			return;
 		case 32:
-			step_ending_2pj(u);
+			step_ending_2pj(controls_port);
 			return;
 		case 34:
-			portraits_start_2p(u);
+			portraits_start_2p(controls_port);
 			return;
 		case 36:
-			portraits_run_2p(u);
+			portraits_run_2p(controls_port);
 			return;
 		case 38:
-			portraits_wait_2p(u);
+			portraits_wait_2p(controls_port);
 			return;
 		case 40:
 			story_1_start();
@@ -2039,16 +2039,16 @@ void game_run_step_2pj(uint16_t u)
 			story_1_wait_layers();
 			return;
 		case 44:
-			story_1_run_2p(u);
+			story_1_run_2p(controls_port);
 			return;
 		case 46:
 			stage_1_setup_2p();
 			return;
 		case 48:
-			stage_1_title(u);
+			stage_1_title(controls_port);
 			return;
 		case 50:
-			stage_1_begin_2pj(u);
+			stage_1_begin_2pj(controls_port);
 			return;
 		case 52:
 			stage_1_opening();
@@ -2063,7 +2063,7 @@ void game_run_step_2pj(uint16_t u)
 			stage_1_exit_2pj();
 			return;
 		case 60:
-			stage_1_end_phase_2pj(u);
+			stage_1_end_phase_2pj(controls_port);
 			return;
 		case 62:
 			bonus_1_setup();
@@ -2084,10 +2084,10 @@ void game_run_step_2pj(uint16_t u)
 			stage_2_setup_2p();
 			return;
 		case 74:
-			stage_2_title(u);
+			stage_2_title(controls_port);
 			return;
 		case 76:
-			stage_2_begin_2pj(u);
+			stage_2_begin_2pj(controls_port);
 			return;
 		case 78:
 			stage_2_opening();
@@ -2102,16 +2102,16 @@ void game_run_step_2pj(uint16_t u)
 			stage_2_closing_scene_2p();
 			return;
 		case 86:
-			stage_2_end_phase_2pj(u);
+			stage_2_end_phase_2pj(controls_port);
 			return;
 		case 88:
 			stage_3_forest_setup_2p();
 			return;
 		case 90:
-			stage_3_forest_title(u);
+			stage_3_forest_title(controls_port);
 			return;
 		case 92:
-			stage_3_forest_begin_2pj(u);
+			stage_3_forest_begin_2pj(controls_port);
 			return;
 		case 94:
 			stage_3_forest_opening();
@@ -2135,7 +2135,7 @@ void game_run_step_2pj(uint16_t u)
 			stage_3_cemetery_setup_2p();
 			return;
 		case 108:
-			stage_3_cemetery_begin_2pj(u);
+			stage_3_cemetery_begin_2pj(controls_port);
 			return;
 		case 110:
 			stage_3_cemetery_opening();
@@ -2150,21 +2150,21 @@ void game_run_step_2pj(uint16_t u)
 			stage_3_cemetery_exit_2pj();
 			return;
 		case 118:
-			stage_3_cemetery_end_phase_2pj(u);
+			stage_3_cemetery_end_phase_2pj(controls_port);
 			return;
 		case 120:
 			stage_4_setup_2p();
 			return;
 		case 122:
-			stage_4_title(u);
+			stage_4_title(controls_port);
 			return;
 		case 124:
-			stage_4_begin_2pj(u);
+			stage_4_begin_2pj(controls_port);
 			return;
 		case 126:
 			break;
 		case -16:
-			game_start_phase_2pj(u);
+			game_start_phase_2pj(controls_port);
 			return;
 		case -14:
 			continue;
@@ -2173,16 +2173,16 @@ void game_run_step_2pj(uint16_t u)
 			game_continue_phase_2p();
 			return;
 		case -10:
-			game_over_phase_2pj(u);
+			game_over_phase_2pj(controls_port);
 			return;
 		case -8:
-			name_entry_phase_2pj(u);
+			name_entry_phase_2pj(controls_port);
 			return;
 		case -4:
 			game_start_clear_2pj();
 			return;
 		case -2:
-			game_start_palettes(u);
+			game_start_palettes(controls_port);
 			return;
 		}
 		break;
@@ -2210,9 +2210,9 @@ uint16_t end_game_4p(void)
 	players_left = 4u;
 	do
 	{
-		if (mem_read8(play_status) == 2u)
+		if (BYTE_VARIABLE(play_status)->value == 2u)
 		{
-			mem_write8(health_address, 0x28u);
+			BYTE_VARIABLE(health_address)->value = 0x28u;
 			players_going_on++;
 		}
 		play_status++;
@@ -2262,10 +2262,10 @@ uint16_t end_game_2p(void)
 	players_left = 2u;
 	do
 	{
-		if (mem_read8(play_status) == 2u)
+		if (BYTE_VARIABLE(play_status)->value == 2u)
 		{
 			stack = players_left;
-			t1 = mem_read8(health_address) * 8u;
+			t1 = BYTE_VARIABLE(health_address)->value * 8u;
 			mem_write8(0x49D2u + t1, 0x28u);
 			players_going_on++;
 			players_left = stack;
@@ -2315,9 +2315,9 @@ uint16_t end_game_2pj(void)
 	players_left = 4u;
 	do
 	{
-		if (mem_read8(play_status) == 2u)
+		if (BYTE_VARIABLE(play_status)->value == 2u)
 		{
-			mem_write8(health_address, 0x28u);
+			BYTE_VARIABLE(health_address)->value = 0x28u;
 			players_going_on++;
 		}
 		play_status++;

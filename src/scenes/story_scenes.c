@@ -3,7 +3,7 @@
  *    Description: the stages' story scenes and events, the story actors' types
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,15 +12,15 @@
 #include "game.h"
 
 /* Runs stage 1's closing story on the actor at 5640 */
-uint16_t story_stage_1_end(uint16_t object_2)
+uint16_t story_stage_1_end(uint16_t controls_port)
 {
 	uint16_t object = 0;
 
 	object = OBJECT_ADDRESS(32);
 	io_write16(stage_kept_object, OBJECT_ADDRESS(32));
 	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x10u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &controls_port);
+	return controls_port;
 }
 
 /* Stage 2's events while it plays: the actor at 5640 on its script */
@@ -56,15 +56,15 @@ void stage_2_events(void)
 }
 
 /* A story actor that takes its parent's kind and starts 40 higher than its own place */
-void story_follower(uint16_t *p_object, uint16_t *p_object_2)
+void story_follower(uint16_t *p_object, uint16_t *p_u)
 {
 	uint16_t object = (uint16_t)*p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 	uint8_t kind = 0;
 	uint16_t parent = 0, z = 0, new_z = 0;
 
 	if (OBJECT(object)->flags != 4u)
-		story_actor_run(&object, &object_2);
+		story_actor_run(&object, &u);
 	else
 	{
 		parent = OBJECT(object)->parent;
@@ -73,10 +73,10 @@ void story_follower(uint16_t *p_object, uint16_t *p_object_2)
 		z = OBJECT(object)->z;
 		new_z = z + 0x40u;
 		OBJECT(object)->z = new_z;
-		story_actor_run(&object, &object_2);
+		story_actor_run(&object, &u);
 	}
 	*p_object = object;
-	*p_object_2 = object_2;
+	*p_u = u;
 }
 
 /* Runs stage 2's closing story on the actor at 5640 */
@@ -121,15 +121,15 @@ uint16_t stage_event_actor(uint16_t object)
 }
 
 /* A story actor noted in 1854 for the stories */
-void story_noted_actor(uint16_t *p_x, uint16_t *p_object_2)
+void story_noted_actor(uint16_t *p_actor, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
-	uint16_t object = (uint16_t)*p_object_2;
+	uint16_t actor = (uint16_t)*p_actor;
+	uint16_t u = (uint16_t)*p_u;
 
-	io_write16(stage_kept_object_2, x);
-	*p_x = x;
-	*p_object_2 = object;
-	story_actor_run(p_x, p_object_2);
+	io_write16(stage_kept_object_2, actor);
+	*p_actor = actor;
+	*p_u = u;
+	story_actor_run(p_actor, p_u);
 }
 
 /* Stage 4's events: the actor at 5640 on its script */
@@ -162,14 +162,14 @@ void story_marker(void)
 }
 
 /* A story actor of list 2 (type 07) */
-void story_extra_actor(uint16_t *p_object, uint16_t *p_object_2)
+void story_extra_actor(uint16_t *p_object, uint16_t *p_u)
 {
 	uint16_t object = (uint16_t)*p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 
 	*p_object = object;
-	*p_object_2 = object_2;
-	story_actor_run(p_object, p_object_2);
+	*p_u = u;
+	story_actor_run(p_object, p_u);
 }
 
 /* Stage 5's events: the actor at 5640, with Marge's partner object noted in 1852 */
@@ -204,37 +204,37 @@ void unused_events_actor_24(void)
 }
 
 /* A story actor of list 2 (type 14) */
-void story_extra_actor_2(uint16_t *p_object, uint16_t *p_object_2)
+void story_extra_actor_2(uint16_t *p_object, uint16_t *p_u)
 {
 	uint16_t object = (uint16_t)*p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 
 	*p_object = object;
-	*p_object_2 = object_2;
-	story_actor_run(p_object, p_object_2);
+	*p_u = u;
+	story_actor_run(p_object, p_u);
 }
 
 /* A story actor of list 2 (type 15) */
-void story_extra_actor_3(uint16_t *p_object, uint16_t *p_object_2)
+void story_extra_actor_3(uint16_t *p_object, uint16_t *p_u)
 {
 	uint16_t object = (uint16_t)*p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 
 	*p_object = object;
-	*p_object_2 = object_2;
-	story_actor_run(p_object, p_object_2);
+	*p_u = u;
+	story_actor_run(p_object, p_u);
 }
 
 /* Runs stage 5's closing story on the actor at 5640 */
-uint16_t story_stage_5_end(uint16_t object_2)
+uint16_t story_stage_5_end(uint16_t controls_port)
 {
 	uint16_t object = 0;
 
 	object = OBJECT_ADDRESS(32);
 	io_write16(stage_kept_object_2, OBJECT_ADDRESS(32));
 	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x24u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &controls_port);
+	return controls_port;
 }
 
 /* Stage 7's events: the actor at 5640 on stage 4's script */
@@ -248,15 +248,15 @@ void stage_7_events(void)
 }
 
 /* Runs stage 7's closing story on the actor at 5640 */
-uint16_t story_stage_7_end(uint16_t object_2)
+uint16_t story_stage_7_end(uint16_t controls_port)
 {
 	uint16_t object = 0;
 
 	object = OBJECT_ADDRESS(32);
 	io_write16(stage_kept_object, OBJECT_ADDRESS(32));
 	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x34u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &controls_port);
+	return controls_port;
 }
 
 /* Stage 6's events: the actor at 5640 on its script */
@@ -290,14 +290,14 @@ void stage_3_cemetery_events(void)
 }
 
 /* Runs stage 3's closing story on the actor at 5640 */
-uint16_t story_stage_3_end(uint16_t object_2)
+uint16_t story_stage_3_end(uint16_t controls_port)
 {
 	uint16_t object = 0;
 
 	object = OBJECT_ADDRESS(32);
 	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x58u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &controls_port);
+	return controls_port;
 }
 
 /* Stage 8's events: the actor at 5640 on its script */
@@ -385,7 +385,7 @@ uint16_t story_stage_8_end(void)
 
 /* Runs the story before Mr. Burns' robot, each player's second sprite put at its character's place on
    the screen */
-uint16_t story_burns_robot_entrance(uint16_t object_2)
+uint16_t story_burns_robot_entrance(uint16_t controls_port)
 {
 	uint32_t none_left = 0;
 	uint8_t camera_x_high = 0, camera_x_low = 0, flags = 0, speed_high = 0, speed_low = 0;
@@ -433,8 +433,8 @@ uint16_t story_burns_robot_entrance(uint16_t object_2)
 	} while (none_left == 0u);
 	actor = saved_actor;
 	OBJECT(actor)->story_actor.acceleration_y = 0x100;
-	story_actor_run(&actor, &object_2);
-	return object_2;
+	story_actor_run(&actor, &controls_port);
+	return controls_port;
 }
 
 /* Copies the scene's 8 bytes of settings to 1840-1847 and clears the stories' flags */

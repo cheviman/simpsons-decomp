@@ -3,7 +3,7 @@
  *    Description: the bank's jump table, then the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs stage 1's closing scene by its state: the police car comes in (Downtown). */
-void stage_1_end(uint16_t u)
+void stage_1_end(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -25,7 +25,7 @@ void stage_1_end(uint16_t u)
 		stage_1_end_start();
 		return;
 	case 2:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case 4:
 		stage_1_end_move_police_car(scene_steps);
@@ -38,14 +38,14 @@ void stage_1_end(uint16_t u)
 		return;
 	case 10:
 	case 38:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case 12:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case 14:
 	case 42:
-		stage_end_jump_away(&ignored16, &u);
+		stage_end_jump_away(&ignored16, &controls_port);
 		return;
 	case 16:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -55,7 +55,7 @@ void stage_1_end(uint16_t u)
 		return;
 	case 20:
 	case 22:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case 24:
 		scene_end(&ignored16, &ignored16_2);
@@ -67,7 +67,7 @@ void stage_1_end(uint16_t u)
 		stage_end_run_jumpers(&ignored16, &ignored16_2);
 		return;
 	case 30:
-		stage_end_jumper_wait(scene_steps, u);
+		stage_end_jumper_wait(scene_steps, controls_port);
 		return;
 	case 32:
 		stage_end_jumper_fly(scene_steps);
@@ -79,13 +79,13 @@ void stage_1_end(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case 40:
-		stage_5_end_set_up(&ignored16, &u);
+		stage_5_end_set_up(&ignored16, &controls_port);
 		return;
 	case 44:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case 46:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case 48:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -94,16 +94,16 @@ void stage_1_end(uint16_t u)
 		stage_6_end_start();
 		return;
 	case 52:
-		stage_6_end_effect(u);
+		stage_6_end_effect(controls_port);
 		return;
 	case 54:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 56:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 58:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 60:
 		stage_6_wake_start();
@@ -112,7 +112,7 @@ void stage_1_end(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 64:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 66:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -151,7 +151,7 @@ void stage_1_end(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 90:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 92:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -169,7 +169,7 @@ void stage_1_end(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 102:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 104:
 		stage_8_start_show(&ignored16, &ignored16_2);
@@ -212,7 +212,7 @@ void stage_1_end(uint16_t u)
 
 /* Runs stage 2's closing scene by its state: the players jump off after the kind-9C character (who runs
    off at the stages' ends and is stage 8's first boss), then Krustyland's area 3. */
-void stage_2_end(uint16_t u)
+void stage_2_end(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -224,14 +224,14 @@ void stage_2_end(uint16_t u)
 	{
 	case 0:
 	case 28:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case 2:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case 4:
 	case 32:
-		stage_end_jump_away(&ignored16, &u);
+		stage_end_jump_away(&ignored16, &controls_port);
 		return;
 	case 6:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -241,7 +241,7 @@ void stage_2_end(uint16_t u)
 		return;
 	case 10:
 	case 12:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case 14:
 		scene_end(&ignored16, &ignored16_2);
@@ -253,7 +253,7 @@ void stage_2_end(uint16_t u)
 		stage_end_run_jumpers(&ignored16, &ignored16_2);
 		return;
 	case 20:
-		stage_end_jumper_wait(scene_steps, u);
+		stage_end_jumper_wait(scene_steps, controls_port);
 		return;
 	case 22:
 		stage_end_jumper_fly(scene_steps);
@@ -265,13 +265,13 @@ void stage_2_end(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case 30:
-		stage_5_end_set_up(&ignored16, &u);
+		stage_5_end_set_up(&ignored16, &controls_port);
 		return;
 	case 34:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case 36:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case 38:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -280,16 +280,16 @@ void stage_2_end(uint16_t u)
 		stage_6_end_start();
 		return;
 	case 42:
-		stage_6_end_effect(u);
+		stage_6_end_effect(controls_port);
 		return;
 	case 44:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 46:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 48:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 50:
 		stage_6_wake_start();
@@ -298,7 +298,7 @@ void stage_2_end(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 54:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 56:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -337,7 +337,7 @@ void stage_2_end(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 80:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 82:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -355,7 +355,7 @@ void stage_2_end(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 92:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 94:
 		stage_8_start_show(&ignored16, &ignored16_2);
@@ -412,7 +412,7 @@ void stage_2_end(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -8:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -6:
 		stage_1_end_move_police_car(scene_steps);
@@ -427,7 +427,7 @@ void stage_2_end(uint16_t u)
 }
 
 /* Runs stage 5's closing scene by its state, in the gorge. */
-void stage_5_end_4p(uint16_t u)
+void stage_5_end_4p(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -439,20 +439,20 @@ void stage_5_end_4p(uint16_t u)
 	{
 	case -28:
 	case 0:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case 2:
-		stage_5_end_set_up_4p(&ignored16, &u);
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
 		return;
 	case -24:
 	case 4:
-		stage_end_jump_away_4p(&ignored16, &u);
+		stage_end_jump_away_4p(&ignored16, &controls_port);
 		return;
 	case 6:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case 8:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case 10:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -461,16 +461,16 @@ void stage_5_end_4p(uint16_t u)
 		stage_6_end_start();
 		return;
 	case 14:
-		stage_6_end_effect_4p(u);
+		stage_6_end_effect_4p(controls_port);
 		return;
 	case 16:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 18:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 20:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 22:
 		stage_6_wake_start();
@@ -479,7 +479,7 @@ void stage_5_end_4p(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 26:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 28:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -518,7 +518,7 @@ void stage_5_end_4p(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 52:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 54:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -536,7 +536,7 @@ void stage_5_end_4p(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 64:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 66:
 		stage_8_start_show_4p(&ignored16, &ignored16_2);
@@ -590,10 +590,10 @@ void stage_5_end_4p(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 100:
-		stage_8_end_reunion_4p(&ignored16, &u);
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
 		return;
 	case 102:
-		stage_8_end_run_family_4p(&ignored16, &u);
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
 		return;
 	case 104:
 		stage_8_end_finish_4p(&ignored16, &ignored16_2);
@@ -633,7 +633,7 @@ void stage_5_end_4p(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -36:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -34:
 		stage_1_end_move_police_car(scene_steps);
@@ -655,7 +655,7 @@ void stage_5_end_4p(uint16_t u)
 		return;
 	case -18:
 	case -16:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -14:
 		scene_end(&ignored16, &ignored16_2);
@@ -667,7 +667,7 @@ void stage_5_end_4p(uint16_t u)
 		stage_end_run_jumpers_4p(&ignored16, &ignored16_2);
 		return;
 	case -8:
-		stage_end_jumper_wait_4p(scene_steps, u);
+		stage_end_jumper_wait_4p(scene_steps, controls_port);
 		return;
 	case -6:
 		stage_end_jumper_fly(scene_steps);
@@ -682,7 +682,7 @@ void stage_5_end_4p(uint16_t u)
 }
 
 /* Runs stage 5's closing scene by its state, in the gorge. */
-void stage_5_end_2pj(uint16_t u)
+void stage_5_end_2pj(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -694,20 +694,20 @@ void stage_5_end_2pj(uint16_t u)
 	{
 	case -28:
 	case 0:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case 2:
-		stage_5_end_set_up_2pj(&ignored16, &u);
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
 		return;
 	case -24:
 	case 4:
-		stage_end_jump_away_2pj(&ignored16, &u);
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
 		return;
 	case 6:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case 8:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case 10:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -716,16 +716,16 @@ void stage_5_end_2pj(uint16_t u)
 		stage_6_end_start();
 		return;
 	case 14:
-		stage_6_end_effect_2pj(u);
+		stage_6_end_effect_2pj(controls_port);
 		return;
 	case 16:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 18:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 20:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 22:
 		stage_6_wake_start();
@@ -734,7 +734,7 @@ void stage_5_end_2pj(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 26:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 28:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -773,7 +773,7 @@ void stage_5_end_2pj(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 52:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 54:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -791,7 +791,7 @@ void stage_5_end_2pj(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 64:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 66:
 		stage_8_start_show_2pj(&ignored16, &ignored16_2);
@@ -845,10 +845,10 @@ void stage_5_end_2pj(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 100:
-		stage_8_end_reunion_2pj(&ignored16, &u);
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
 		return;
 	case 102:
-		stage_8_end_run_family_2pj(&ignored16, &u);
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
 		return;
 	case 104:
 		stage_8_end_finish_2pj(&ignored16, &ignored16_2);
@@ -857,7 +857,7 @@ void stage_5_end_2pj(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -36:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -34:
 		stage_1_end_move_police_car(scene_steps);
@@ -879,7 +879,7 @@ void stage_5_end_2pj(uint16_t u)
 		return;
 	case -18:
 	case -16:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -14:
 		scene_end(&ignored16, &ignored16_2);
@@ -891,7 +891,7 @@ void stage_5_end_2pj(uint16_t u)
 		stage_end_run_jumpers_2pj(&ignored16, &ignored16_2);
 		return;
 	case -8:
-		stage_end_jumper_wait_2pj(scene_steps, u);
+		stage_end_jumper_wait_2pj(scene_steps, controls_port);
 		return;
 	case -6:
 		stage_end_jumper_fly(scene_steps);
@@ -906,7 +906,7 @@ void stage_5_end_2pj(uint16_t u)
 }
 
 /* Runs the scene after bonus 2 by its state: the view pans up and the step goes on. */
-void post_bonus_2_scene_4p(uint16_t u)
+void post_bonus_2_scene_4p(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -917,7 +917,7 @@ void post_bonus_2_scene_4p(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 2:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -956,7 +956,7 @@ void post_bonus_2_scene_4p(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 26:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 28:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -974,7 +974,7 @@ void post_bonus_2_scene_4p(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 38:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 40:
 		stage_8_start_show_4p(&ignored16, &ignored16_2);
@@ -1028,10 +1028,10 @@ void post_bonus_2_scene_4p(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 74:
-		stage_8_end_reunion_4p(&ignored16, &u);
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
 		return;
 	case 76:
-		stage_8_end_run_family_4p(&ignored16, &u);
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
 		return;
 	case 78:
 		stage_8_end_finish_4p(&ignored16, &ignored16_2);
@@ -1093,7 +1093,7 @@ void post_bonus_2_scene_4p(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -62:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -60:
 		stage_1_end_move_police_car(scene_steps);
@@ -1106,14 +1106,14 @@ void post_bonus_2_scene_4p(uint16_t u)
 		return;
 	case -54:
 	case -26:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -52:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -50:
 	case -22:
-		stage_end_jump_away_4p(&ignored16, &u);
+		stage_end_jump_away_4p(&ignored16, &controls_port);
 		return;
 	case -48:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -1123,7 +1123,7 @@ void post_bonus_2_scene_4p(uint16_t u)
 		return;
 	case -44:
 	case -42:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -40:
 		scene_end(&ignored16, &ignored16_2);
@@ -1135,7 +1135,7 @@ void post_bonus_2_scene_4p(uint16_t u)
 		stage_end_run_jumpers_4p(&ignored16, &ignored16_2);
 		return;
 	case -34:
-		stage_end_jumper_wait_4p(scene_steps, u);
+		stage_end_jumper_wait_4p(scene_steps, controls_port);
 		return;
 	case -32:
 		stage_end_jumper_fly(scene_steps);
@@ -1147,13 +1147,13 @@ void post_bonus_2_scene_4p(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -24:
-		stage_5_end_set_up_4p(&ignored16, &u);
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
 		return;
 	case -20:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -18:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -16:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -1162,16 +1162,16 @@ void post_bonus_2_scene_4p(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -12:
-		stage_6_end_effect_4p(u);
+		stage_6_end_effect_4p(controls_port);
 		return;
 	case -10:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -8:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case -6:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case -4:
 		stage_6_wake_start();
@@ -1183,7 +1183,7 @@ void post_bonus_2_scene_4p(uint16_t u)
 }
 
 /* Runs the scene after bonus 2 by its state: the view pans up and the step goes on. */
-void post_bonus_2_scene_2pj(uint16_t u)
+void post_bonus_2_scene_2pj(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -1194,7 +1194,7 @@ void post_bonus_2_scene_2pj(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 2:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -1233,7 +1233,7 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 26:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 28:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -1251,7 +1251,7 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 38:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 40:
 		stage_8_start_show_2pj(&ignored16, &ignored16_2);
@@ -1305,10 +1305,10 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 74:
-		stage_8_end_reunion_2pj(&ignored16, &u);
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
 		return;
 	case 76:
-		stage_8_end_run_family_2pj(&ignored16, &u);
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
 		return;
 	case 78:
 		stage_8_end_finish_2pj(&ignored16, &ignored16_2);
@@ -1317,7 +1317,7 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -62:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -60:
 		stage_1_end_move_police_car(scene_steps);
@@ -1330,14 +1330,14 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		return;
 	case -54:
 	case -26:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -52:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -50:
 	case -22:
-		stage_end_jump_away_2pj(&ignored16, &u);
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
 		return;
 	case -48:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -1347,7 +1347,7 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		return;
 	case -44:
 	case -42:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -40:
 		scene_end(&ignored16, &ignored16_2);
@@ -1359,7 +1359,7 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		stage_end_run_jumpers_2pj(&ignored16, &ignored16_2);
 		return;
 	case -34:
-		stage_end_jumper_wait_2pj(scene_steps, u);
+		stage_end_jumper_wait_2pj(scene_steps, controls_port);
 		return;
 	case -32:
 		stage_end_jumper_fly(scene_steps);
@@ -1371,13 +1371,13 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -24:
-		stage_5_end_set_up_2pj(&ignored16, &u);
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
 		return;
 	case -20:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -18:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -16:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -1386,16 +1386,16 @@ void post_bonus_2_scene_2pj(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -12:
-		stage_6_end_effect_2pj(u);
+		stage_6_end_effect_2pj(controls_port);
 		return;
 	case -10:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -8:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case -6:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case -4:
 		stage_6_wake_start();
@@ -1407,9 +1407,9 @@ void post_bonus_2_scene_2pj(uint16_t u)
 }
 
 /* Runs stage 7's scripted scene: two tracks at once, by the scene's state and sub-state. */
-uint16_t stage_7_scene_4p(uint16_t u)
+uint16_t stage_7_scene_4p(uint16_t controls_port)
 {
-	uint16_t ignored16 = 0, scene_steps = 0, u_2 = 0;
+	uint16_t ignored16 = 0, scene_steps = 0, u = 0;
 	uint8_t scene_step = 0, scene_substep = 0;
 
 	scene_steps = stage_7_scene_states_ADDRESS;
@@ -1426,25 +1426,25 @@ uint16_t stage_7_scene_4p(uint16_t u)
 		stage_7_scene_wait_signal();
 		break;
 	case 6:
-		stage_7_scene_lift(&scene_steps, &u);
+		stage_7_scene_lift(&scene_steps, &controls_port);
 		break;
 	case 8:
 		stage_7_scene_wait_train();
 		break;
 	case 10:
-		stage_7_scene_put_chain_4p(&scene_steps, &u);
+		stage_7_scene_put_chain_4p(&scene_steps, &controls_port);
 		break;
 	case 12:
-		stage_7_scene_move_chain(&scene_steps, &u);
+		stage_7_scene_move_chain(&scene_steps, &controls_port);
 		break;
 	case 14:
 		stage_7_scene_chain_done();
 		break;
 	case 16:
-		stage_7_end_set_up(&scene_steps, &u);
+		stage_7_end_set_up(&scene_steps, &controls_port);
 		break;
 	case 18:
-		stage_7_end_show(&scene_steps, &u);
+		stage_7_end_show(&scene_steps, &controls_port);
 		break;
 	case 20:
 		stage_7_end_board(scene_steps);
@@ -1453,31 +1453,31 @@ uint16_t stage_7_scene_4p(uint16_t u)
 		stage_7_end_take_off();
 		break;
 	case 24:
-		stage_7_end_slow_down(&scene_steps, &u);
+		stage_7_end_slow_down(&scene_steps, &controls_port);
 		break;
 	case 26:
-		stage_7_end_finish(&scene_steps, &u);
+		stage_7_end_finish(&scene_steps, &controls_port);
 		break;
 	case 28:
-		stage_8_start_set_up(&scene_steps, &u);
+		stage_8_start_set_up(&scene_steps, &controls_port);
 		break;
 	case 30:
-		stage_8_start_show_4p(&scene_steps, &u);
+		stage_8_start_show_4p(&scene_steps, &controls_port);
 		break;
 	case 32:
-		stage_8_start_descend(&scene_steps, &u);
+		stage_8_start_descend(&scene_steps, &controls_port);
 		break;
 	case 34:
-		stage_8_start_stop(&scene_steps, &u);
+		stage_8_start_stop(&scene_steps, &controls_port);
 		break;
 	case 36:
 		stage_8_start_landing_4p();
 		break;
 	case 38:
-		stage_8_start_run_off(&scene_steps, &u);
+		stage_8_start_run_off(&scene_steps, &controls_port);
 		break;
 	case 40:
-		stage_8_start_wait_end(&scene_steps, &u);
+		stage_8_start_wait_end(&scene_steps, &controls_port);
 		break;
 	case 42:
 		stage_8_start_player_ride(scene_steps);
@@ -1498,43 +1498,43 @@ uint16_t stage_7_scene_4p(uint16_t u)
 		stage_8_start_player_gone(scene_steps);
 		break;
 	case 54:
-		stage_8_end_set_up(&scene_steps, &u);
+		stage_8_end_set_up(&scene_steps, &controls_port);
 		break;
 	case 56:
-		stage_8_end_show_4p(&scene_steps, &u);
+		stage_8_end_show_4p(&scene_steps, &controls_port);
 		break;
 	case 58:
 		stage_8_end_hold();
 		break;
 	case 60:
-		stage_8_end_switch_view(&scene_steps, &u);
+		stage_8_end_switch_view(&scene_steps, &controls_port);
 		break;
 	case 62:
-		stage_8_end_show_kind_13(&scene_steps, &u);
+		stage_8_end_show_kind_13(&scene_steps, &controls_port);
 		break;
 	case 64:
-		stage_8_end_reunion_4p(&scene_steps, &u);
+		stage_8_end_reunion_4p(&scene_steps, &controls_port);
 		break;
 	case 66:
-		stage_8_end_run_family_4p(&scene_steps, &u);
+		stage_8_end_run_family_4p(&scene_steps, &controls_port);
 		break;
 	case 68:
-		stage_8_end_finish_4p(&scene_steps, &u);
+		stage_8_end_finish_4p(&scene_steps, &controls_port);
 		break;
 	case 70:
 		stage_8_end_actor_rest();
 		break;
 	case 72:
-		stage_8_end_walker_4p(&scene_steps, &u);
+		stage_8_end_walker_4p(&scene_steps, &controls_port);
 		break;
 	case 74:
-		stage_8_end_maggie_taker_4p(&scene_steps, &u);
+		stage_8_end_maggie_taker_4p(&scene_steps, &controls_port);
 		break;
 	case 76:
-		stage_8_end_extra_4p(&scene_steps, &u);
+		stage_8_end_extra_4p(&scene_steps, &controls_port);
 		break;
 	case 78:
-		stage_8_end_slow_extra_4p(&scene_steps, &u);
+		stage_8_end_slow_extra_4p(&scene_steps, &controls_port);
 		break;
 	case 80:
 	case 88:
@@ -1578,7 +1578,7 @@ uint16_t stage_7_scene_4p(uint16_t u)
 		stage_1_end_start();
 		break;
 	case -72:
-		u = stage_1_end_put_police_car(u);
+		controls_port = stage_1_end_put_police_car(controls_port);
 		break;
 	case -70:
 		stage_1_end_move_police_car(scene_steps);
@@ -1591,36 +1591,36 @@ uint16_t stage_7_scene_4p(uint16_t u)
 		break;
 	case -64:
 	case -36:
-		scene_clear(&scene_steps, &u);
+		scene_clear(&scene_steps, &controls_port);
 		break;
 	case -62:
-		stage_2_end_set_up(&scene_steps, &u);
+		stage_2_end_set_up(&scene_steps, &controls_port);
 		break;
 	case -60:
 	case -32:
-		stage_end_jump_away_4p(&scene_steps, &u);
+		stage_end_jump_away_4p(&scene_steps, &controls_port);
 		break;
 	case -58:
-		stage_2_end_show_area_3(&scene_steps, &u);
+		stage_2_end_show_area_3(&scene_steps, &controls_port);
 		break;
 	case -56:
 		stage_2_end_put_players_4p(scene_steps);
 		break;
 	case -54:
 	case -52:
-		stage_2_end_players_look_around(&scene_steps, &u);
+		stage_2_end_players_look_around(&scene_steps, &controls_port);
 		break;
 	case -50:
-		scene_end(&scene_steps, &u);
+		scene_end(&scene_steps, &controls_port);
 		break;
 	case -48:
 		stage_end_put_jumpers(scene_steps);
 		break;
 	case -46:
-		stage_end_run_jumpers_4p(&scene_steps, &u);
+		stage_end_run_jumpers_4p(&scene_steps, &controls_port);
 		break;
 	case -44:
-		u = stage_end_jumper_wait_4p(scene_steps, u);
+		controls_port = stage_end_jumper_wait_4p(scene_steps, controls_port);
 		break;
 	case -42:
 		stage_end_jumper_fly(scene_steps);
@@ -1632,43 +1632,43 @@ uint16_t stage_7_scene_4p(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		break;
 	case -34:
-		stage_5_end_set_up_4p(&scene_steps, &u);
+		stage_5_end_set_up_4p(&scene_steps, &controls_port);
 		break;
 	case -30:
-		stage_5_end_show_players(&scene_steps, &u);
+		stage_5_end_show_players(&scene_steps, &controls_port);
 		break;
 	case -28:
-		u = stage_5_end_fade(u);
+		controls_port = stage_5_end_fade(controls_port);
 		break;
 	case -26:
-		stage_5_end_finish(&scene_steps, &u);
+		stage_5_end_finish(&scene_steps, &controls_port);
 		break;
 	case -24:
 		stage_6_end_start();
 		break;
 	case -22:
-		u = stage_6_end_effect_4p(u);
+		controls_port = stage_6_end_effect_4p(controls_port);
 		break;
 	case -20:
-		stage_6_end_finish(&scene_steps, &u);
+		stage_6_end_finish(&scene_steps, &controls_port);
 		break;
 	case -18:
-		stage_6_wake_set_up(&scene_steps, &u);
+		stage_6_wake_set_up(&scene_steps, &controls_port);
 		break;
 	case -16:
-		stage_6_wake_show_players(&scene_steps, &u);
+		stage_6_wake_show_players(&scene_steps, &controls_port);
 		break;
 	case -14:
 		stage_6_wake_start();
 		break;
 	case -12:
-		stage_6_wake_wave(&scene_steps, &u);
+		stage_6_wake_wave(&scene_steps, &controls_port);
 		break;
 	case -10:
-		post_bonus_2_scene_set_up(&scene_steps, &u);
+		post_bonus_2_scene_set_up(&scene_steps, &controls_port);
 		break;
 	case -8:
-		post_bonus_2_scene_show(&scene_steps, &u);
+		post_bonus_2_scene_show(&scene_steps, &controls_port);
 		break;
 	case -6:
 		post_bonus_2_scene_wait();
@@ -1686,271 +1686,271 @@ uint16_t stage_7_scene_4p(uint16_t u)
 	{
 	case 0:
 		stage_7_scene_wait_train();
-		return u;
+		return controls_port;
 	case 2:
-		stage_7_scene_put_chain_4p(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_put_chain_4p(&ignored16, &u);
+		return u;
 	case 4:
-		stage_7_scene_move_chain(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_move_chain(&ignored16, &u);
+		return u;
 	case 6:
 		stage_7_scene_chain_done();
-		return u;
+		return controls_port;
 	case 8:
-		stage_7_end_set_up(&ignored16, &u);
-		return u;
+		stage_7_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 10:
-		stage_7_end_show(&ignored16, &u);
-		return u;
+		stage_7_end_show(&ignored16, &controls_port);
+		return controls_port;
 	case 12:
 		stage_7_end_board(scene_steps);
-		return u;
+		return controls_port;
 	case 14:
 		stage_7_end_take_off();
-		return u;
+		return controls_port;
 	case 16:
-		stage_7_end_slow_down(&ignored16, &u);
-		return u;
+		stage_7_end_slow_down(&ignored16, &controls_port);
+		return controls_port;
 	case 18:
-		stage_7_end_finish(&ignored16, &u);
-		return u;
+		stage_7_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case 20:
-		stage_8_start_set_up(&ignored16, &u);
-		return u;
+		stage_8_start_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 22:
-		stage_8_start_show_4p(&ignored16, &u);
-		return u;
+		stage_8_start_show_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 24:
-		stage_8_start_descend(&ignored16, &u);
-		return u;
+		stage_8_start_descend(&ignored16, &controls_port);
+		return controls_port;
 	case 26:
-		stage_8_start_stop(&ignored16, &u);
-		return u;
+		stage_8_start_stop(&ignored16, &controls_port);
+		return controls_port;
 	case 28:
 		stage_8_start_landing_4p();
-		return u;
+		return controls_port;
 	case 30:
-		stage_8_start_run_off(&ignored16, &u);
-		return u;
+		stage_8_start_run_off(&ignored16, &controls_port);
+		return controls_port;
 	case 32:
-		stage_8_start_wait_end(&ignored16, &u);
-		return u;
+		stage_8_start_wait_end(&ignored16, &controls_port);
+		return controls_port;
 	case 34:
 		stage_8_start_player_ride(scene_steps);
-		return u;
+		return controls_port;
 	case 36:
 		stage_8_start_player_drop_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 38:
 		stage_8_start_player_look(scene_steps);
-		return u;
+		return controls_port;
 	case 40:
 		stage_8_start_player_turn(scene_steps);
-		return u;
+		return controls_port;
 	case 42:
 		stage_8_start_player_run(scene_steps);
-		return u;
+		return controls_port;
 	case 44:
 		stage_8_start_player_gone(scene_steps);
-		return u;
+		return controls_port;
 	case 46:
-		stage_8_end_set_up(&ignored16, &u_2);
-		return u_2;
-	case 48:
-		stage_8_end_show_4p(&ignored16, &u);
+		stage_8_end_set_up(&ignored16, &u);
 		return u;
+	case 48:
+		stage_8_end_show_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 50:
 		stage_8_end_hold();
-		return u;
+		return controls_port;
 	case 52:
-		stage_8_end_switch_view(&ignored16, &u_2);
-		return u_2;
+		stage_8_end_switch_view(&ignored16, &u);
+		return u;
 	case 54:
-		stage_8_end_show_kind_13(&ignored16, &u);
-		return u;
+		stage_8_end_show_kind_13(&ignored16, &controls_port);
+		return controls_port;
 	case 56:
-		stage_8_end_reunion_4p(&ignored16, &u);
-		return u;
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 58:
-		stage_8_end_run_family_4p(&ignored16, &u);
-		return u;
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 60:
-		stage_8_end_finish_4p(&ignored16, &u);
-		return u;
+		stage_8_end_finish_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 62:
 		stage_8_end_actor_rest();
-		return u;
+		return controls_port;
 	case 64:
-		stage_8_end_walker_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_walker_4p(&scene_steps, &u);
+		return u;
 	case 66:
-		stage_8_end_maggie_taker_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_maggie_taker_4p(&scene_steps, &u);
+		return u;
 	case 68:
-		stage_8_end_extra_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_extra_4p(&scene_steps, &u);
+		return u;
 	case 70:
-		stage_8_end_slow_extra_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_slow_extra_4p(&scene_steps, &u);
+		return u;
 	case 72:
 	case 80:
 	case 88:
 		stage_8_end_actor_start(scene_steps);
-		return u;
+		return controls_port;
 	case 74:
 		stage_8_end_walker_go(scene_steps);
-		return u;
+		return controls_port;
 	case 76:
 		stage_8_end_walker_arrive_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 78:
 	case 86:
 	case 94:
 		stage_8_end_actor_done();
-		return u;
+		return controls_port;
 	case 82:
 		stage_8_end_extra_go(scene_steps);
-		return u;
+		return controls_port;
 	case 84:
 	case 92:
 		stage_8_end_extra_arrive(scene_steps);
-		return u;
+		return controls_port;
 	case 90:
 		stage_8_end_slow_extra_go(scene_steps);
-		return u;
+		return controls_port;
 	case 96:
 		stage_8_end_taker_wait(scene_steps);
-		return u;
+		return controls_port;
 	case 98:
 		stage_8_end_take_maggie_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 100:
 		stage_8_end_holding_maggie_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 102:
 		stage_8_end_taker_done();
-		return u;
+		return controls_port;
 	case -82:
 		stage_1_end_start();
-		return u;
+		return controls_port;
 	case -80:
-		return stage_1_end_put_police_car(u);
+		return stage_1_end_put_police_car(controls_port);
 	case -78:
 		stage_1_end_move_police_car(scene_steps);
-		return u;
+		return controls_port;
 	case -76:
 		stage_1_end_wait();
-		return u;
+		return controls_port;
 	case -74:
 		stage_1_end_car_sound_4p(scene_steps);
-		return u;
+		return controls_port;
 	case -72:
 	case -44:
-		scene_clear(&ignored16, &u);
-		return u;
+		scene_clear(&ignored16, &controls_port);
+		return controls_port;
 	case -70:
-		stage_2_end_set_up(&ignored16, &u);
-		return u;
+		stage_2_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -68:
 	case -40:
-		stage_end_jump_away_4p(&ignored16, &u);
-		return u;
+		stage_end_jump_away_4p(&ignored16, &controls_port);
+		return controls_port;
 	case -66:
-		stage_2_end_show_area_3(&ignored16, &u_2);
-		return u_2;
+		stage_2_end_show_area_3(&ignored16, &u);
+		return u;
 	case -64:
 		stage_2_end_put_players_4p(scene_steps);
-		return u;
+		return controls_port;
 	case -62:
 	case -60:
-		stage_2_end_players_look_around(&ignored16, &u);
-		return u;
+		stage_2_end_players_look_around(&ignored16, &controls_port);
+		return controls_port;
 	case -58:
-		scene_end(&ignored16, &u_2);
-		return u_2;
+		scene_end(&ignored16, &u);
+		return u;
 	case -56:
 		stage_end_put_jumpers(scene_steps);
-		return u;
+		return controls_port;
 	case -54:
-		stage_end_run_jumpers_4p(&ignored16, &u_2);
-		return u_2;
+		stage_end_run_jumpers_4p(&ignored16, &u);
+		return u;
 	case -52:
-		return stage_end_jumper_wait_4p(scene_steps, u);
+		return stage_end_jumper_wait_4p(scene_steps, controls_port);
 	case -50:
 		stage_end_jumper_fly(scene_steps);
-		return u;
+		return controls_port;
 	case -48:
 		stage_end_jumper_last_leg_4p(scene_steps);
-		return u;
+		return controls_port;
 	case -46:
 		stage_end_jumper_vanish(scene_steps);
-		return u;
+		return controls_port;
 	case -42:
-		stage_5_end_set_up_4p(&ignored16, &u);
-		return u;
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
+		return controls_port;
 	case -38:
-		stage_5_end_show_players(&ignored16, &u);
-		return u;
+		stage_5_end_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -36:
-		return stage_5_end_fade(u);
+		return stage_5_end_fade(controls_port);
 	case -34:
-		stage_5_end_finish(&ignored16, &u_2);
-		return u_2;
+		stage_5_end_finish(&ignored16, &u);
+		return u;
 	case -32:
 		stage_6_end_start();
-		return u;
+		return controls_port;
 	case -30:
-		return stage_6_end_effect_4p(u);
+		return stage_6_end_effect_4p(controls_port);
 	case -28:
-		stage_6_end_finish(&ignored16, &u);
-		return u;
+		stage_6_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case -26:
-		stage_6_wake_set_up(&ignored16, &u);
-		return u;
+		stage_6_wake_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -24:
-		stage_6_wake_show_players(&ignored16, &u);
-		return u;
+		stage_6_wake_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -22:
 		stage_6_wake_start();
-		return u;
+		return controls_port;
 	case -20:
-		stage_6_wake_wave(&ignored16, &u_2);
-		return u_2;
+		stage_6_wake_wave(&ignored16, &u);
+		return u;
 	case -18:
-		post_bonus_2_scene_set_up(&ignored16, &u);
-		return u;
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -16:
-		post_bonus_2_scene_show(&scene_steps, &u);
-		return u;
+		post_bonus_2_scene_show(&scene_steps, &controls_port);
+		return controls_port;
 	case -14:
 		post_bonus_2_scene_wait();
-		return u;
+		return controls_port;
 	case -12:
 		post_bonus_2_scene_pan();
-		return u;
+		return controls_port;
 	case -10:
 		post_bonus_2_scene_finish();
-		return u;
+		return controls_port;
 	case -8:
 		stage_7_scene_set_up();
-		return u;
+		return controls_port;
 	case -6:
 		stage_7_scene_wait_scroll_4p();
-		return u;
+		return controls_port;
 	case -4:
 		stage_7_scene_wait_signal();
-		return u;
+		return controls_port;
 	case -2:
-		stage_7_scene_lift(&ignored16, &u);
-		return u;
+		stage_7_scene_lift(&ignored16, &controls_port);
+		return controls_port;
 	}
 	unreachable();
 }
 
 /* Runs stage 7's scripted scene: two tracks at once, by the scene's state and sub-state. */
-uint16_t stage_7_scene_2pj(uint16_t u)
+uint16_t stage_7_scene_2pj(uint16_t controls_port)
 {
-	uint16_t ignored16 = 0, scene_steps = 0, u_2 = 0;
+	uint16_t ignored16 = 0, scene_steps = 0, u = 0;
 	uint8_t scene_step = 0, scene_substep = 0;
 
 	scene_steps = stage_7_scene_states_ADDRESS;
@@ -1967,25 +1967,25 @@ uint16_t stage_7_scene_2pj(uint16_t u)
 		stage_7_scene_wait_signal();
 		break;
 	case 6:
-		stage_7_scene_lift(&scene_steps, &u);
+		stage_7_scene_lift(&scene_steps, &controls_port);
 		break;
 	case 8:
 		stage_7_scene_wait_train();
 		break;
 	case 10:
-		stage_7_scene_put_chain_2pj(&scene_steps, &u);
+		stage_7_scene_put_chain_2pj(&scene_steps, &controls_port);
 		break;
 	case 12:
-		stage_7_scene_move_chain(&scene_steps, &u);
+		stage_7_scene_move_chain(&scene_steps, &controls_port);
 		break;
 	case 14:
 		stage_7_scene_chain_done();
 		break;
 	case 16:
-		stage_7_end_set_up(&scene_steps, &u);
+		stage_7_end_set_up(&scene_steps, &controls_port);
 		break;
 	case 18:
-		stage_7_end_show(&scene_steps, &u);
+		stage_7_end_show(&scene_steps, &controls_port);
 		break;
 	case 20:
 		stage_7_end_board(scene_steps);
@@ -1994,31 +1994,31 @@ uint16_t stage_7_scene_2pj(uint16_t u)
 		stage_7_end_take_off();
 		break;
 	case 24:
-		stage_7_end_slow_down(&scene_steps, &u);
+		stage_7_end_slow_down(&scene_steps, &controls_port);
 		break;
 	case 26:
-		stage_7_end_finish(&scene_steps, &u);
+		stage_7_end_finish(&scene_steps, &controls_port);
 		break;
 	case 28:
-		stage_8_start_set_up(&scene_steps, &u);
+		stage_8_start_set_up(&scene_steps, &controls_port);
 		break;
 	case 30:
-		stage_8_start_show_2pj(&scene_steps, &u);
+		stage_8_start_show_2pj(&scene_steps, &controls_port);
 		break;
 	case 32:
-		stage_8_start_descend(&scene_steps, &u);
+		stage_8_start_descend(&scene_steps, &controls_port);
 		break;
 	case 34:
-		stage_8_start_stop(&scene_steps, &u);
+		stage_8_start_stop(&scene_steps, &controls_port);
 		break;
 	case 36:
 		stage_8_start_landing_2pj();
 		break;
 	case 38:
-		stage_8_start_run_off(&scene_steps, &u);
+		stage_8_start_run_off(&scene_steps, &controls_port);
 		break;
 	case 40:
-		stage_8_start_wait_end(&scene_steps, &u);
+		stage_8_start_wait_end(&scene_steps, &controls_port);
 		break;
 	case 42:
 		stage_8_start_player_ride(scene_steps);
@@ -2039,34 +2039,34 @@ uint16_t stage_7_scene_2pj(uint16_t u)
 		stage_8_start_player_gone(scene_steps);
 		break;
 	case 54:
-		stage_8_end_set_up(&scene_steps, &u);
+		stage_8_end_set_up(&scene_steps, &controls_port);
 		break;
 	case 56:
-		stage_8_end_show_2pj(&scene_steps, &u);
+		stage_8_end_show_2pj(&scene_steps, &controls_port);
 		break;
 	case 58:
 		stage_8_end_hold();
 		break;
 	case 60:
-		stage_8_end_switch_view(&scene_steps, &u);
+		stage_8_end_switch_view(&scene_steps, &controls_port);
 		break;
 	case 62:
-		stage_8_end_show_kind_13(&scene_steps, &u);
+		stage_8_end_show_kind_13(&scene_steps, &controls_port);
 		break;
 	case 64:
-		stage_8_end_reunion_2pj(&scene_steps, &u);
+		stage_8_end_reunion_2pj(&scene_steps, &controls_port);
 		break;
 	case 66:
-		stage_8_end_run_family_2pj(&scene_steps, &u);
+		stage_8_end_run_family_2pj(&scene_steps, &controls_port);
 		break;
 	case 68:
-		stage_8_end_finish_2pj(&scene_steps, &u);
+		stage_8_end_finish_2pj(&scene_steps, &controls_port);
 		break;
 	case -74:
 		stage_1_end_start();
 		break;
 	case -72:
-		u = stage_1_end_put_police_car(u);
+		controls_port = stage_1_end_put_police_car(controls_port);
 		break;
 	case -70:
 		stage_1_end_move_police_car(scene_steps);
@@ -2079,36 +2079,36 @@ uint16_t stage_7_scene_2pj(uint16_t u)
 		break;
 	case -64:
 	case -36:
-		scene_clear(&scene_steps, &u);
+		scene_clear(&scene_steps, &controls_port);
 		break;
 	case -62:
-		stage_2_end_set_up(&scene_steps, &u);
+		stage_2_end_set_up(&scene_steps, &controls_port);
 		break;
 	case -60:
 	case -32:
-		stage_end_jump_away_2pj(&scene_steps, &u);
+		stage_end_jump_away_2pj(&scene_steps, &controls_port);
 		break;
 	case -58:
-		stage_2_end_show_area_3(&scene_steps, &u);
+		stage_2_end_show_area_3(&scene_steps, &controls_port);
 		break;
 	case -56:
 		stage_2_end_put_players_2pj(scene_steps);
 		break;
 	case -54:
 	case -52:
-		stage_2_end_players_look_around(&scene_steps, &u);
+		stage_2_end_players_look_around(&scene_steps, &controls_port);
 		break;
 	case -50:
-		scene_end(&scene_steps, &u);
+		scene_end(&scene_steps, &controls_port);
 		break;
 	case -48:
 		stage_end_put_jumpers(scene_steps);
 		break;
 	case -46:
-		stage_end_run_jumpers_2pj(&scene_steps, &u);
+		stage_end_run_jumpers_2pj(&scene_steps, &controls_port);
 		break;
 	case -44:
-		u = stage_end_jumper_wait_2pj(scene_steps, u);
+		controls_port = stage_end_jumper_wait_2pj(scene_steps, controls_port);
 		break;
 	case -42:
 		stage_end_jumper_fly(scene_steps);
@@ -2120,43 +2120,43 @@ uint16_t stage_7_scene_2pj(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		break;
 	case -34:
-		stage_5_end_set_up_2pj(&scene_steps, &u);
+		stage_5_end_set_up_2pj(&scene_steps, &controls_port);
 		break;
 	case -30:
-		stage_5_end_show_players(&scene_steps, &u);
+		stage_5_end_show_players(&scene_steps, &controls_port);
 		break;
 	case -28:
-		u = stage_5_end_fade(u);
+		controls_port = stage_5_end_fade(controls_port);
 		break;
 	case -26:
-		stage_5_end_finish(&scene_steps, &u);
+		stage_5_end_finish(&scene_steps, &controls_port);
 		break;
 	case -24:
 		stage_6_end_start();
 		break;
 	case -22:
-		u = stage_6_end_effect_2pj(u);
+		controls_port = stage_6_end_effect_2pj(controls_port);
 		break;
 	case -20:
-		stage_6_end_finish(&scene_steps, &u);
+		stage_6_end_finish(&scene_steps, &controls_port);
 		break;
 	case -18:
-		stage_6_wake_set_up(&scene_steps, &u);
+		stage_6_wake_set_up(&scene_steps, &controls_port);
 		break;
 	case -16:
-		stage_6_wake_show_players(&scene_steps, &u);
+		stage_6_wake_show_players(&scene_steps, &controls_port);
 		break;
 	case -14:
 		stage_6_wake_start();
 		break;
 	case -12:
-		stage_6_wake_wave(&scene_steps, &u);
+		stage_6_wake_wave(&scene_steps, &controls_port);
 		break;
 	case -10:
-		post_bonus_2_scene_set_up(&scene_steps, &u);
+		post_bonus_2_scene_set_up(&scene_steps, &controls_port);
 		break;
 	case -8:
-		post_bonus_2_scene_show(&scene_steps, &u);
+		post_bonus_2_scene_show(&scene_steps, &controls_port);
 		break;
 	case -6:
 		post_bonus_2_scene_wait();
@@ -2174,229 +2174,229 @@ uint16_t stage_7_scene_2pj(uint16_t u)
 	{
 	case 0:
 		stage_7_scene_wait_train();
-		return u;
+		return controls_port;
 	case 2:
-		stage_7_scene_put_chain_2pj(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_put_chain_2pj(&ignored16, &u);
+		return u;
 	case 4:
-		stage_7_scene_move_chain(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_move_chain(&ignored16, &u);
+		return u;
 	case 6:
 		stage_7_scene_chain_done();
-		return u;
+		return controls_port;
 	case 8:
-		stage_7_end_set_up(&ignored16, &u);
-		return u;
+		stage_7_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 10:
-		stage_7_end_show(&ignored16, &u);
-		return u;
+		stage_7_end_show(&ignored16, &controls_port);
+		return controls_port;
 	case 12:
 		stage_7_end_board(scene_steps);
-		return u;
+		return controls_port;
 	case 14:
 		stage_7_end_take_off();
-		return u;
+		return controls_port;
 	case 16:
-		stage_7_end_slow_down(&ignored16, &u);
-		return u;
+		stage_7_end_slow_down(&ignored16, &controls_port);
+		return controls_port;
 	case 18:
-		stage_7_end_finish(&ignored16, &u);
-		return u;
+		stage_7_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case 20:
-		stage_8_start_set_up(&ignored16, &u);
-		return u;
+		stage_8_start_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 22:
-		stage_8_start_show_2pj(&ignored16, &u);
-		return u;
+		stage_8_start_show_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 24:
-		stage_8_start_descend(&ignored16, &u);
-		return u;
+		stage_8_start_descend(&ignored16, &controls_port);
+		return controls_port;
 	case 26:
-		stage_8_start_stop(&ignored16, &u);
-		return u;
+		stage_8_start_stop(&ignored16, &controls_port);
+		return controls_port;
 	case 28:
 		stage_8_start_landing_2pj();
-		return u;
+		return controls_port;
 	case 30:
-		stage_8_start_run_off(&ignored16, &u);
-		return u;
+		stage_8_start_run_off(&ignored16, &controls_port);
+		return controls_port;
 	case 32:
-		stage_8_start_wait_end(&ignored16, &u);
-		return u;
+		stage_8_start_wait_end(&ignored16, &controls_port);
+		return controls_port;
 	case 34:
 		stage_8_start_player_ride(scene_steps);
-		return u;
+		return controls_port;
 	case 36:
 		stage_8_start_player_drop_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case 38:
 		stage_8_start_player_look(scene_steps);
-		return u;
+		return controls_port;
 	case 40:
 		stage_8_start_player_turn(scene_steps);
-		return u;
+		return controls_port;
 	case 42:
 		stage_8_start_player_run(scene_steps);
-		return u;
+		return controls_port;
 	case 44:
 		stage_8_start_player_gone(scene_steps);
-		return u;
+		return controls_port;
 	case 46:
-		stage_8_end_set_up(&ignored16, &u_2);
-		return u_2;
-	case 48:
-		stage_8_end_show_2pj(&ignored16, &u);
+		stage_8_end_set_up(&ignored16, &u);
 		return u;
+	case 48:
+		stage_8_end_show_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 50:
 		stage_8_end_hold();
-		return u;
+		return controls_port;
 	case 52:
-		stage_8_end_switch_view(&ignored16, &u_2);
-		return u_2;
+		stage_8_end_switch_view(&ignored16, &u);
+		return u;
 	case 54:
-		stage_8_end_show_kind_13(&ignored16, &u);
-		return u;
+		stage_8_end_show_kind_13(&ignored16, &controls_port);
+		return controls_port;
 	case 56:
-		stage_8_end_reunion_2pj(&ignored16, &u);
-		return u;
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 58:
-		stage_8_end_run_family_2pj(&ignored16, &u);
-		return u;
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 60:
-		stage_8_end_finish_2pj(&ignored16, &u);
-		return u;
+		stage_8_end_finish_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case -82:
 		stage_1_end_start();
-		return u;
+		return controls_port;
 	case -80:
-		return stage_1_end_put_police_car(u);
+		return stage_1_end_put_police_car(controls_port);
 	case -78:
 		stage_1_end_move_police_car(scene_steps);
-		return u;
+		return controls_port;
 	case -76:
 		stage_1_end_wait();
-		return u;
+		return controls_port;
 	case -74:
 		stage_1_end_car_sound_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case -72:
 	case -44:
-		scene_clear(&ignored16, &u);
-		return u;
+		scene_clear(&ignored16, &controls_port);
+		return controls_port;
 	case -70:
-		stage_2_end_set_up(&ignored16, &u);
-		return u;
+		stage_2_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -68:
 	case -40:
-		stage_end_jump_away_2pj(&ignored16, &u);
-		return u;
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case -66:
-		stage_2_end_show_area_3(&ignored16, &u_2);
-		return u_2;
+		stage_2_end_show_area_3(&ignored16, &u);
+		return u;
 	case -64:
 		stage_2_end_put_players_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case -62:
 	case -60:
-		stage_2_end_players_look_around(&ignored16, &u);
-		return u;
+		stage_2_end_players_look_around(&ignored16, &controls_port);
+		return controls_port;
 	case -58:
-		scene_end(&ignored16, &u_2);
-		return u_2;
+		scene_end(&ignored16, &u);
+		return u;
 	case -56:
 		stage_end_put_jumpers(scene_steps);
-		return u;
+		return controls_port;
 	case -54:
-		stage_end_run_jumpers_2pj(&ignored16, &u_2);
-		return u_2;
+		stage_end_run_jumpers_2pj(&ignored16, &u);
+		return u;
 	case -52:
-		return stage_end_jumper_wait_2pj(scene_steps, u);
+		return stage_end_jumper_wait_2pj(scene_steps, controls_port);
 	case -50:
 		stage_end_jumper_fly(scene_steps);
-		return u;
+		return controls_port;
 	case -48:
 		stage_end_jumper_last_leg_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case -46:
 		stage_end_jumper_vanish(scene_steps);
-		return u;
+		return controls_port;
 	case -42:
-		stage_5_end_set_up_2pj(&ignored16, &u);
-		return u;
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case -38:
-		stage_5_end_show_players(&ignored16, &u);
-		return u;
+		stage_5_end_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -36:
-		return stage_5_end_fade(u);
+		return stage_5_end_fade(controls_port);
 	case -34:
-		stage_5_end_finish(&ignored16, &u_2);
-		return u_2;
+		stage_5_end_finish(&ignored16, &u);
+		return u;
 	case -32:
 		stage_6_end_start();
-		return u;
+		return controls_port;
 	case -30:
-		return stage_6_end_effect_2pj(u);
+		return stage_6_end_effect_2pj(controls_port);
 	case -28:
-		stage_6_end_finish(&ignored16, &u);
-		return u;
+		stage_6_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case -26:
-		stage_6_wake_set_up(&ignored16, &u);
-		return u;
+		stage_6_wake_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -24:
-		stage_6_wake_show_players(&ignored16, &u);
-		return u;
+		stage_6_wake_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -22:
 		stage_6_wake_start();
-		return u;
+		return controls_port;
 	case -20:
-		stage_6_wake_wave(&ignored16, &u_2);
-		return u_2;
+		stage_6_wake_wave(&ignored16, &u);
+		return u;
 	case -18:
-		post_bonus_2_scene_set_up(&ignored16, &u);
-		return u;
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -16:
-		post_bonus_2_scene_show(&scene_steps, &u);
-		return u;
+		post_bonus_2_scene_show(&scene_steps, &controls_port);
+		return controls_port;
 	case -14:
 		post_bonus_2_scene_wait();
-		return u;
+		return controls_port;
 	case -12:
 		post_bonus_2_scene_pan();
-		return u;
+		return controls_port;
 	case -10:
 		post_bonus_2_scene_finish();
-		return u;
+		return controls_port;
 	case -8:
 		stage_7_scene_set_up();
-		return u;
+		return controls_port;
 	case -6:
 		stage_7_scene_wait_scroll_2pj();
-		return u;
+		return controls_port;
 	case -4:
 		stage_7_scene_wait_signal();
-		return u;
+		return controls_port;
 	case -2:
-		stage_7_scene_lift(&ignored16, &u);
-		return u;
+		stage_7_scene_lift(&ignored16, &controls_port);
+		return controls_port;
 	}
 	unreachable();
 }
 
 /* Runs stage 7's closing scene by its state: the family leaves Channel 6 aboard the kind-A4 object;
    after 128 frames a player's button skips it. */
-uint16_t stage_7_end_4p(uint16_t u)
+uint16_t stage_7_end_4p(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, scene_steps = 0, u_2 = 0, wait = 0;
+	uint16_t ignored16 = 0, scene_steps = 0, u = 0, wait = 0;
 	uint8_t scene_step = 0;
 
 	wait = 0x8000u;
 	vector_check_skip(wait, &ignored16, &skipped);
 	if (skipped)
 	{
-		vector_clear_objects(&ignored16, &u_2);
+		vector_clear_objects(&ignored16, &u);
 		scene_running = 0u;
-		return u_2;
+		return u;
 	}
 	gauges_shown = 0u;
 	scene_steps = stage_7_end_states_ADDRESS;
@@ -2404,283 +2404,283 @@ uint16_t stage_7_end_4p(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		stage_7_end_set_up(&ignored16, &u);
-		return u;
+		stage_7_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 2:
-		stage_7_end_show(&ignored16, &u);
-		return u;
+		stage_7_end_show(&ignored16, &controls_port);
+		return controls_port;
 	case 4:
 		stage_7_end_board(scene_steps);
-		return u;
+		return controls_port;
 	case 6:
 		stage_7_end_take_off();
-		return u;
+		return controls_port;
 	case 8:
-		stage_7_end_slow_down(&ignored16, &u);
-		return u;
+		stage_7_end_slow_down(&ignored16, &controls_port);
+		return controls_port;
 	case 10:
-		stage_7_end_finish(&ignored16, &u);
-		return u;
+		stage_7_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case 12:
-		stage_8_start_set_up(&ignored16, &u);
-		return u;
+		stage_8_start_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 14:
-		stage_8_start_show_4p(&ignored16, &u);
-		return u;
+		stage_8_start_show_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 16:
-		stage_8_start_descend(&ignored16, &u);
-		return u;
+		stage_8_start_descend(&ignored16, &controls_port);
+		return controls_port;
 	case 18:
-		stage_8_start_stop(&ignored16, &u);
-		return u;
+		stage_8_start_stop(&ignored16, &controls_port);
+		return controls_port;
 	case 20:
 		stage_8_start_landing_4p();
-		return u;
+		return controls_port;
 	case 22:
-		stage_8_start_run_off(&ignored16, &u);
-		return u;
+		stage_8_start_run_off(&ignored16, &controls_port);
+		return controls_port;
 	case 24:
-		stage_8_start_wait_end(&ignored16, &u);
-		return u;
+		stage_8_start_wait_end(&ignored16, &controls_port);
+		return controls_port;
 	case 26:
 		stage_8_start_player_ride(scene_steps);
-		return u;
+		return controls_port;
 	case 28:
 		stage_8_start_player_drop_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 30:
 		stage_8_start_player_look(scene_steps);
-		return u;
+		return controls_port;
 	case 32:
 		stage_8_start_player_turn(scene_steps);
-		return u;
+		return controls_port;
 	case 34:
 		stage_8_start_player_run(scene_steps);
-		return u;
+		return controls_port;
 	case 36:
 		stage_8_start_player_gone(scene_steps);
-		return u;
+		return controls_port;
 	case 38:
-		stage_8_end_set_up(&ignored16, &u_2);
-		return u_2;
-	case 40:
-		stage_8_end_show_4p(&ignored16, &u);
+		stage_8_end_set_up(&ignored16, &u);
 		return u;
+	case 40:
+		stage_8_end_show_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 42:
 		stage_8_end_hold();
-		return u;
+		return controls_port;
 	case 44:
-		stage_8_end_switch_view(&ignored16, &u_2);
-		return u_2;
+		stage_8_end_switch_view(&ignored16, &u);
+		return u;
 	case 46:
-		stage_8_end_show_kind_13(&ignored16, &u);
-		return u;
+		stage_8_end_show_kind_13(&ignored16, &controls_port);
+		return controls_port;
 	case 48:
-		stage_8_end_reunion_4p(&ignored16, &u);
-		return u;
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 50:
-		stage_8_end_run_family_4p(&ignored16, &u);
-		return u;
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 52:
-		stage_8_end_finish_4p(&ignored16, &u);
-		return u;
+		stage_8_end_finish_4p(&ignored16, &controls_port);
+		return controls_port;
 	case 54:
 		stage_8_end_actor_rest();
-		return u;
+		return controls_port;
 	case 56:
-		stage_8_end_walker_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_walker_4p(&scene_steps, &u);
+		return u;
 	case 58:
-		stage_8_end_maggie_taker_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_maggie_taker_4p(&scene_steps, &u);
+		return u;
 	case 60:
-		stage_8_end_extra_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_extra_4p(&scene_steps, &u);
+		return u;
 	case 62:
-		stage_8_end_slow_extra_4p(&scene_steps, &u_2);
-		return u_2;
+		stage_8_end_slow_extra_4p(&scene_steps, &u);
+		return u;
 	case 64:
 	case 72:
 	case 80:
 		stage_8_end_actor_start(scene_steps);
-		return u;
+		return controls_port;
 	case 66:
 		stage_8_end_walker_go(scene_steps);
-		return u;
+		return controls_port;
 	case 68:
 		stage_8_end_walker_arrive_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 70:
 	case 78:
 	case 86:
 		stage_8_end_actor_done();
-		return u;
+		return controls_port;
 	case 74:
 		stage_8_end_extra_go(scene_steps);
-		return u;
+		return controls_port;
 	case 76:
 	case 84:
 		stage_8_end_extra_arrive(scene_steps);
-		return u;
+		return controls_port;
 	case 82:
 		stage_8_end_slow_extra_go(scene_steps);
-		return u;
+		return controls_port;
 	case 88:
 		stage_8_end_taker_wait(scene_steps);
-		return u;
+		return controls_port;
 	case 90:
 		stage_8_end_take_maggie_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 92:
 		stage_8_end_holding_maggie_4p(scene_steps);
-		return u;
+		return controls_port;
 	case 94:
 		stage_8_end_taker_done();
-		return u;
+		return controls_port;
 	case -90:
 		stage_1_end_start();
-		return u;
+		return controls_port;
 	case -88:
-		return stage_1_end_put_police_car(u);
+		return stage_1_end_put_police_car(controls_port);
 	case -86:
 		stage_1_end_move_police_car(scene_steps);
-		return u;
+		return controls_port;
 	case -84:
 		stage_1_end_wait();
-		return u;
+		return controls_port;
 	case -82:
 		stage_1_end_car_sound_4p(scene_steps);
-		return u;
+		return controls_port;
 	case -80:
 	case -52:
-		scene_clear(&ignored16, &u);
-		return u;
+		scene_clear(&ignored16, &controls_port);
+		return controls_port;
 	case -78:
-		stage_2_end_set_up(&ignored16, &u);
-		return u;
+		stage_2_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -76:
 	case -48:
-		stage_end_jump_away_4p(&ignored16, &u);
-		return u;
+		stage_end_jump_away_4p(&ignored16, &controls_port);
+		return controls_port;
 	case -74:
-		stage_2_end_show_area_3(&ignored16, &u_2);
-		return u_2;
+		stage_2_end_show_area_3(&ignored16, &u);
+		return u;
 	case -72:
 		stage_2_end_put_players_4p(scene_steps);
-		return u;
+		return controls_port;
 	case -70:
 	case -68:
-		stage_2_end_players_look_around(&ignored16, &u);
-		return u;
+		stage_2_end_players_look_around(&ignored16, &controls_port);
+		return controls_port;
 	case -66:
-		scene_end(&ignored16, &u_2);
-		return u_2;
+		scene_end(&ignored16, &u);
+		return u;
 	case -64:
 		stage_end_put_jumpers(scene_steps);
-		return u;
+		return controls_port;
 	case -62:
-		stage_end_run_jumpers_4p(&ignored16, &u_2);
-		return u_2;
+		stage_end_run_jumpers_4p(&ignored16, &u);
+		return u;
 	case -60:
-		return stage_end_jumper_wait_4p(scene_steps, u);
+		return stage_end_jumper_wait_4p(scene_steps, controls_port);
 	case -58:
 		stage_end_jumper_fly(scene_steps);
-		return u;
+		return controls_port;
 	case -56:
 		stage_end_jumper_last_leg_4p(scene_steps);
-		return u;
+		return controls_port;
 	case -54:
 		stage_end_jumper_vanish(scene_steps);
-		return u;
+		return controls_port;
 	case -50:
-		stage_5_end_set_up_4p(&ignored16, &u);
-		return u;
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
+		return controls_port;
 	case -46:
-		stage_5_end_show_players(&ignored16, &u);
-		return u;
+		stage_5_end_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -44:
-		return stage_5_end_fade(u);
+		return stage_5_end_fade(controls_port);
 	case -42:
-		stage_5_end_finish(&ignored16, &u_2);
-		return u_2;
+		stage_5_end_finish(&ignored16, &u);
+		return u;
 	case -40:
 		stage_6_end_start();
-		return u;
+		return controls_port;
 	case -38:
-		return stage_6_end_effect_4p(u);
+		return stage_6_end_effect_4p(controls_port);
 	case -36:
-		stage_6_end_finish(&ignored16, &u);
-		return u;
+		stage_6_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case -34:
-		stage_6_wake_set_up(&ignored16, &u);
-		return u;
+		stage_6_wake_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -32:
-		stage_6_wake_show_players(&ignored16, &u);
-		return u;
+		stage_6_wake_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -30:
 		stage_6_wake_start();
-		return u;
+		return controls_port;
 	case -28:
-		stage_6_wake_wave(&ignored16, &u_2);
-		return u_2;
+		stage_6_wake_wave(&ignored16, &u);
+		return u;
 	case -26:
-		post_bonus_2_scene_set_up(&ignored16, &u);
-		return u;
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -24:
-		post_bonus_2_scene_show(&scene_steps, &u);
-		return u;
+		post_bonus_2_scene_show(&scene_steps, &controls_port);
+		return controls_port;
 	case -22:
 		post_bonus_2_scene_wait();
-		return u;
+		return controls_port;
 	case -20:
 		post_bonus_2_scene_pan();
-		return u;
+		return controls_port;
 	case -18:
 		post_bonus_2_scene_finish();
-		return u;
+		return controls_port;
 	case -16:
 		stage_7_scene_set_up();
-		return u;
+		return controls_port;
 	case -14:
 		stage_7_scene_wait_scroll_4p();
-		return u;
+		return controls_port;
 	case -12:
 		stage_7_scene_wait_signal();
-		return u;
+		return controls_port;
 	case -10:
-		stage_7_scene_lift(&ignored16, &u);
-		return u;
+		stage_7_scene_lift(&ignored16, &controls_port);
+		return controls_port;
 	case -8:
 		stage_7_scene_wait_train();
-		return u;
+		return controls_port;
 	case -6:
-		stage_7_scene_put_chain_4p(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_put_chain_4p(&ignored16, &u);
+		return u;
 	case -4:
-		stage_7_scene_move_chain(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_move_chain(&ignored16, &u);
+		return u;
 	case -2:
 		stage_7_scene_chain_done();
-		return u;
+		return controls_port;
 	}
 	unreachable();
 }
 
 /* Runs stage 7's closing scene by its state: the family leaves Channel 6 aboard the kind-A4 object;
    after 128 frames a player's button skips it. */
-uint16_t stage_7_end_2pj(uint16_t u)
+uint16_t stage_7_end_2pj(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, scene_steps = 0, u_2 = 0, wait = 0;
+	uint16_t ignored16 = 0, scene_steps = 0, u = 0, wait = 0;
 	uint8_t scene_step = 0;
 
 	wait = 0x8000u;
 	vector_check_skip(wait, &ignored16, &skipped);
 	if (skipped)
 	{
-		vector_clear_objects(&ignored16, &u_2);
+		vector_clear_objects(&ignored16, &u);
 		scene_running = 0u;
-		return u_2;
+		return u;
 	}
 	gauges_shown = 0u;
 	scene_steps = stage_7_end_states_ADDRESS;
@@ -2688,217 +2688,217 @@ uint16_t stage_7_end_2pj(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		stage_7_end_set_up(&ignored16, &u);
-		return u;
+		stage_7_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 2:
-		stage_7_end_show(&ignored16, &u);
-		return u;
+		stage_7_end_show(&ignored16, &controls_port);
+		return controls_port;
 	case 4:
 		stage_7_end_board(scene_steps);
-		return u;
+		return controls_port;
 	case 6:
 		stage_7_end_take_off();
-		return u;
+		return controls_port;
 	case 8:
-		stage_7_end_slow_down(&ignored16, &u);
-		return u;
+		stage_7_end_slow_down(&ignored16, &controls_port);
+		return controls_port;
 	case 10:
-		stage_7_end_finish(&ignored16, &u);
-		return u;
+		stage_7_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case 12:
-		stage_8_start_set_up(&ignored16, &u);
-		return u;
+		stage_8_start_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case 14:
-		stage_8_start_show_2pj(&ignored16, &u);
-		return u;
+		stage_8_start_show_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 16:
-		stage_8_start_descend(&ignored16, &u);
-		return u;
+		stage_8_start_descend(&ignored16, &controls_port);
+		return controls_port;
 	case 18:
-		stage_8_start_stop(&ignored16, &u);
-		return u;
+		stage_8_start_stop(&ignored16, &controls_port);
+		return controls_port;
 	case 20:
 		stage_8_start_landing_2pj();
-		return u;
+		return controls_port;
 	case 22:
-		stage_8_start_run_off(&ignored16, &u);
-		return u;
+		stage_8_start_run_off(&ignored16, &controls_port);
+		return controls_port;
 	case 24:
-		stage_8_start_wait_end(&ignored16, &u);
-		return u;
+		stage_8_start_wait_end(&ignored16, &controls_port);
+		return controls_port;
 	case 26:
 		stage_8_start_player_ride(scene_steps);
-		return u;
+		return controls_port;
 	case 28:
 		stage_8_start_player_drop_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case 30:
 		stage_8_start_player_look(scene_steps);
-		return u;
+		return controls_port;
 	case 32:
 		stage_8_start_player_turn(scene_steps);
-		return u;
+		return controls_port;
 	case 34:
 		stage_8_start_player_run(scene_steps);
-		return u;
+		return controls_port;
 	case 36:
 		stage_8_start_player_gone(scene_steps);
-		return u;
+		return controls_port;
 	case 38:
-		stage_8_end_set_up(&ignored16, &u_2);
-		return u_2;
-	case 40:
-		stage_8_end_show_2pj(&ignored16, &u);
+		stage_8_end_set_up(&ignored16, &u);
 		return u;
+	case 40:
+		stage_8_end_show_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 42:
 		stage_8_end_hold();
-		return u;
+		return controls_port;
 	case 44:
-		stage_8_end_switch_view(&ignored16, &u_2);
-		return u_2;
+		stage_8_end_switch_view(&ignored16, &u);
+		return u;
 	case 46:
-		stage_8_end_show_kind_13(&ignored16, &u);
-		return u;
+		stage_8_end_show_kind_13(&ignored16, &controls_port);
+		return controls_port;
 	case 48:
-		stage_8_end_reunion_2pj(&ignored16, &u);
-		return u;
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 50:
-		stage_8_end_run_family_2pj(&ignored16, &u);
-		return u;
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case 52:
-		stage_8_end_finish_2pj(&ignored16, &u);
-		return u;
+		stage_8_end_finish_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case -90:
 		stage_1_end_start();
-		return u;
+		return controls_port;
 	case -88:
-		return stage_1_end_put_police_car(u);
+		return stage_1_end_put_police_car(controls_port);
 	case -86:
 		stage_1_end_move_police_car(scene_steps);
-		return u;
+		return controls_port;
 	case -84:
 		stage_1_end_wait();
-		return u;
+		return controls_port;
 	case -82:
 		stage_1_end_car_sound_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case -80:
 	case -52:
-		scene_clear(&ignored16, &u);
-		return u;
+		scene_clear(&ignored16, &controls_port);
+		return controls_port;
 	case -78:
-		stage_2_end_set_up(&ignored16, &u);
-		return u;
+		stage_2_end_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -76:
 	case -48:
-		stage_end_jump_away_2pj(&ignored16, &u);
-		return u;
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case -74:
-		stage_2_end_show_area_3(&ignored16, &u_2);
-		return u_2;
+		stage_2_end_show_area_3(&ignored16, &u);
+		return u;
 	case -72:
 		stage_2_end_put_players_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case -70:
 	case -68:
-		stage_2_end_players_look_around(&ignored16, &u);
-		return u;
+		stage_2_end_players_look_around(&ignored16, &controls_port);
+		return controls_port;
 	case -66:
-		scene_end(&ignored16, &u_2);
-		return u_2;
+		scene_end(&ignored16, &u);
+		return u;
 	case -64:
 		stage_end_put_jumpers(scene_steps);
-		return u;
+		return controls_port;
 	case -62:
-		stage_end_run_jumpers_2pj(&ignored16, &u_2);
-		return u_2;
+		stage_end_run_jumpers_2pj(&ignored16, &u);
+		return u;
 	case -60:
-		return stage_end_jumper_wait_2pj(scene_steps, u);
+		return stage_end_jumper_wait_2pj(scene_steps, controls_port);
 	case -58:
 		stage_end_jumper_fly(scene_steps);
-		return u;
+		return controls_port;
 	case -56:
 		stage_end_jumper_last_leg_2pj(scene_steps);
-		return u;
+		return controls_port;
 	case -54:
 		stage_end_jumper_vanish(scene_steps);
-		return u;
+		return controls_port;
 	case -50:
-		stage_5_end_set_up_2pj(&ignored16, &u);
-		return u;
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
+		return controls_port;
 	case -46:
-		stage_5_end_show_players(&ignored16, &u);
-		return u;
+		stage_5_end_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -44:
-		return stage_5_end_fade(u);
+		return stage_5_end_fade(controls_port);
 	case -42:
-		stage_5_end_finish(&ignored16, &u_2);
-		return u_2;
+		stage_5_end_finish(&ignored16, &u);
+		return u;
 	case -40:
 		stage_6_end_start();
-		return u;
+		return controls_port;
 	case -38:
-		return stage_6_end_effect_2pj(u);
+		return stage_6_end_effect_2pj(controls_port);
 	case -36:
-		stage_6_end_finish(&ignored16, &u);
-		return u;
+		stage_6_end_finish(&ignored16, &controls_port);
+		return controls_port;
 	case -34:
-		stage_6_wake_set_up(&ignored16, &u);
-		return u;
+		stage_6_wake_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -32:
-		stage_6_wake_show_players(&ignored16, &u);
-		return u;
+		stage_6_wake_show_players(&ignored16, &controls_port);
+		return controls_port;
 	case -30:
 		stage_6_wake_start();
-		return u;
+		return controls_port;
 	case -28:
-		stage_6_wake_wave(&ignored16, &u_2);
-		return u_2;
+		stage_6_wake_wave(&ignored16, &u);
+		return u;
 	case -26:
-		post_bonus_2_scene_set_up(&ignored16, &u);
-		return u;
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
+		return controls_port;
 	case -24:
-		post_bonus_2_scene_show(&scene_steps, &u);
-		return u;
+		post_bonus_2_scene_show(&scene_steps, &controls_port);
+		return controls_port;
 	case -22:
 		post_bonus_2_scene_wait();
-		return u;
+		return controls_port;
 	case -20:
 		post_bonus_2_scene_pan();
-		return u;
+		return controls_port;
 	case -18:
 		post_bonus_2_scene_finish();
-		return u;
+		return controls_port;
 	case -16:
 		stage_7_scene_set_up();
-		return u;
+		return controls_port;
 	case -14:
 		stage_7_scene_wait_scroll_2pj();
-		return u;
+		return controls_port;
 	case -12:
 		stage_7_scene_wait_signal();
-		return u;
+		return controls_port;
 	case -10:
-		stage_7_scene_lift(&ignored16, &u);
-		return u;
+		stage_7_scene_lift(&ignored16, &controls_port);
+		return controls_port;
 	case -8:
 		stage_7_scene_wait_train();
-		return u;
+		return controls_port;
 	case -6:
-		stage_7_scene_put_chain_2pj(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_put_chain_2pj(&ignored16, &u);
+		return u;
 	case -4:
-		stage_7_scene_move_chain(&ignored16, &u_2);
-		return u_2;
+		stage_7_scene_move_chain(&ignored16, &u);
+		return u;
 	case -2:
 		stage_7_scene_chain_done();
-		return u;
+		return controls_port;
 	}
 	unreachable();
 }
 
 /* Runs the scene after stage 8's last boss by its state: the family gets Maggie back. */
-void stage_8_end_4p(uint16_t u)
+void stage_8_end_4p(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -2924,10 +2924,10 @@ void stage_8_end_4p(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 10:
-		stage_8_end_reunion_4p(&ignored16, &u);
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
 		return;
 	case 12:
-		stage_8_end_run_family_4p(&ignored16, &u);
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
 		return;
 	case 14:
 		stage_8_end_finish_4p(&ignored16, &ignored16_2);
@@ -2989,7 +2989,7 @@ void stage_8_end_4p(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -126:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -124:
 		stage_1_end_move_police_car(scene_steps);
@@ -3002,14 +3002,14 @@ void stage_8_end_4p(uint16_t u)
 		return;
 	case -118:
 	case -90:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -116:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -114:
 	case -86:
-		stage_end_jump_away_4p(&ignored16, &u);
+		stage_end_jump_away_4p(&ignored16, &controls_port);
 		return;
 	case -112:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -3019,7 +3019,7 @@ void stage_8_end_4p(uint16_t u)
 		return;
 	case -108:
 	case -106:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -104:
 		scene_end(&ignored16, &ignored16_2);
@@ -3031,7 +3031,7 @@ void stage_8_end_4p(uint16_t u)
 		stage_end_run_jumpers_4p(&ignored16, &ignored16_2);
 		return;
 	case -98:
-		stage_end_jumper_wait_4p(scene_steps, u);
+		stage_end_jumper_wait_4p(scene_steps, controls_port);
 		return;
 	case -96:
 		stage_end_jumper_fly(scene_steps);
@@ -3043,13 +3043,13 @@ void stage_8_end_4p(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -88:
-		stage_5_end_set_up_4p(&ignored16, &u);
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
 		return;
 	case -84:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -82:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -80:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -3058,16 +3058,16 @@ void stage_8_end_4p(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -76:
-		stage_6_end_effect_4p(u);
+		stage_6_end_effect_4p(controls_port);
 		return;
 	case -74:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -72:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case -70:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case -68:
 		stage_6_wake_start();
@@ -3076,7 +3076,7 @@ void stage_8_end_4p(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case -64:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case -62:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -3115,7 +3115,7 @@ void stage_8_end_4p(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case -38:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case -36:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -3133,7 +3133,7 @@ void stage_8_end_4p(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -26:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case -24:
 		stage_8_start_show_4p(&ignored16, &ignored16_2);
@@ -3175,7 +3175,7 @@ void stage_8_end_4p(uint16_t u)
 }
 
 /* Runs the scene after stage 8's last boss by its state: the family gets Maggie back. */
-void stage_8_end_2pj(uint16_t u)
+void stage_8_end_2pj(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -3201,10 +3201,10 @@ void stage_8_end_2pj(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 10:
-		stage_8_end_reunion_2pj(&ignored16, &u);
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
 		return;
 	case 12:
-		stage_8_end_run_family_2pj(&ignored16, &u);
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
 		return;
 	case 14:
 		stage_8_end_finish_2pj(&ignored16, &ignored16_2);
@@ -3213,7 +3213,7 @@ void stage_8_end_2pj(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -126:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -124:
 		stage_1_end_move_police_car(scene_steps);
@@ -3226,14 +3226,14 @@ void stage_8_end_2pj(uint16_t u)
 		return;
 	case -118:
 	case -90:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -116:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -114:
 	case -86:
-		stage_end_jump_away_2pj(&ignored16, &u);
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
 		return;
 	case -112:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -3243,7 +3243,7 @@ void stage_8_end_2pj(uint16_t u)
 		return;
 	case -108:
 	case -106:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -104:
 		scene_end(&ignored16, &ignored16_2);
@@ -3255,7 +3255,7 @@ void stage_8_end_2pj(uint16_t u)
 		stage_end_run_jumpers_2pj(&ignored16, &ignored16_2);
 		return;
 	case -98:
-		stage_end_jumper_wait_2pj(scene_steps, u);
+		stage_end_jumper_wait_2pj(scene_steps, controls_port);
 		return;
 	case -96:
 		stage_end_jumper_fly(scene_steps);
@@ -3267,13 +3267,13 @@ void stage_8_end_2pj(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -88:
-		stage_5_end_set_up_2pj(&ignored16, &u);
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
 		return;
 	case -84:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -82:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -80:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -3282,16 +3282,16 @@ void stage_8_end_2pj(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -76:
-		stage_6_end_effect_2pj(u);
+		stage_6_end_effect_2pj(controls_port);
 		return;
 	case -74:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -72:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case -70:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case -68:
 		stage_6_wake_start();
@@ -3300,7 +3300,7 @@ void stage_8_end_2pj(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case -64:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case -62:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -3339,7 +3339,7 @@ void stage_8_end_2pj(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case -38:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case -36:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -3357,7 +3357,7 @@ void stage_8_end_2pj(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -26:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case -24:
 		stage_8_start_show_2pj(&ignored16, &ignored16_2);
@@ -3430,7 +3430,7 @@ void dream_wave_draw(void)
 
 /* Runs stage 8's opening scene by its state: the family comes down into the power plant; after 128
    frames a player's button skips it. */
-void stage_8_start_4p(uint16_t u)
+void stage_8_start_4p(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0, wait = 0;
@@ -3449,7 +3449,7 @@ void stage_8_start_4p(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 2:
 		stage_8_start_show_4p(&ignored16, &ignored16_2);
@@ -3503,10 +3503,10 @@ void stage_8_start_4p(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 36:
-		stage_8_end_reunion_4p(&ignored16, &u);
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
 		return;
 	case 38:
-		stage_8_end_run_family_4p(&ignored16, &u);
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
 		return;
 	case 40:
 		stage_8_end_finish_4p(&ignored16, &ignored16_2);
@@ -3568,7 +3568,7 @@ void stage_8_start_4p(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -100:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -98:
 		stage_1_end_move_police_car(scene_steps);
@@ -3581,14 +3581,14 @@ void stage_8_start_4p(uint16_t u)
 		return;
 	case -92:
 	case -64:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -90:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -88:
 	case -60:
-		stage_end_jump_away_4p(&ignored16, &u);
+		stage_end_jump_away_4p(&ignored16, &controls_port);
 		return;
 	case -86:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -3598,7 +3598,7 @@ void stage_8_start_4p(uint16_t u)
 		return;
 	case -82:
 	case -80:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -78:
 		scene_end(&ignored16, &ignored16_2);
@@ -3610,7 +3610,7 @@ void stage_8_start_4p(uint16_t u)
 		stage_end_run_jumpers_4p(&ignored16, &ignored16_2);
 		return;
 	case -72:
-		stage_end_jumper_wait_4p(scene_steps, u);
+		stage_end_jumper_wait_4p(scene_steps, controls_port);
 		return;
 	case -70:
 		stage_end_jumper_fly(scene_steps);
@@ -3622,13 +3622,13 @@ void stage_8_start_4p(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -62:
-		stage_5_end_set_up_4p(&ignored16, &u);
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
 		return;
 	case -58:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -56:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -54:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -3637,16 +3637,16 @@ void stage_8_start_4p(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -50:
-		stage_6_end_effect_4p(u);
+		stage_6_end_effect_4p(controls_port);
 		return;
 	case -48:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -46:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case -44:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case -42:
 		stage_6_wake_start();
@@ -3655,7 +3655,7 @@ void stage_8_start_4p(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case -38:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case -36:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -3694,7 +3694,7 @@ void stage_8_start_4p(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case -12:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case -10:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -3716,7 +3716,7 @@ void stage_8_start_4p(uint16_t u)
 
 /* Runs stage 8's opening scene by its state: the family comes down into the power plant; after 128
    frames a player's button skips it. */
-void stage_8_start_2pj(uint16_t u)
+void stage_8_start_2pj(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0, wait = 0;
@@ -3735,7 +3735,7 @@ void stage_8_start_2pj(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 2:
 		stage_8_start_show_2pj(&ignored16, &ignored16_2);
@@ -3789,10 +3789,10 @@ void stage_8_start_2pj(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 36:
-		stage_8_end_reunion_2pj(&ignored16, &u);
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
 		return;
 	case 38:
-		stage_8_end_run_family_2pj(&ignored16, &u);
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
 		return;
 	case 40:
 		stage_8_end_finish_2pj(&ignored16, &ignored16_2);
@@ -3801,7 +3801,7 @@ void stage_8_start_2pj(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -100:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -98:
 		stage_1_end_move_police_car(scene_steps);
@@ -3814,14 +3814,14 @@ void stage_8_start_2pj(uint16_t u)
 		return;
 	case -92:
 	case -64:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -90:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -88:
 	case -60:
-		stage_end_jump_away_2pj(&ignored16, &u);
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
 		return;
 	case -86:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -3831,7 +3831,7 @@ void stage_8_start_2pj(uint16_t u)
 		return;
 	case -82:
 	case -80:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -78:
 		scene_end(&ignored16, &ignored16_2);
@@ -3843,7 +3843,7 @@ void stage_8_start_2pj(uint16_t u)
 		stage_end_run_jumpers_2pj(&ignored16, &ignored16_2);
 		return;
 	case -72:
-		stage_end_jumper_wait_2pj(scene_steps, u);
+		stage_end_jumper_wait_2pj(scene_steps, controls_port);
 		return;
 	case -70:
 		stage_end_jumper_fly(scene_steps);
@@ -3855,13 +3855,13 @@ void stage_8_start_2pj(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -62:
-		stage_5_end_set_up_2pj(&ignored16, &u);
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
 		return;
 	case -58:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -56:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -54:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -3870,16 +3870,16 @@ void stage_8_start_2pj(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -50:
-		stage_6_end_effect_2pj(u);
+		stage_6_end_effect_2pj(controls_port);
 		return;
 	case -48:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case -46:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case -44:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case -42:
 		stage_6_wake_start();
@@ -3888,7 +3888,7 @@ void stage_8_start_2pj(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case -38:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case -36:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -3927,7 +3927,7 @@ void stage_8_start_2pj(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case -12:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case -10:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -3948,7 +3948,7 @@ void stage_8_start_2pj(uint16_t u)
 }
 
 /* Runs the first part of stage 6's closing scene by its state: a long palette effect. */
-void stage_6_end_4p(uint16_t u)
+void stage_6_end_4p(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -3961,16 +3961,16 @@ void stage_6_end_4p(uint16_t u)
 		stage_6_end_start();
 		return;
 	case 2:
-		stage_6_end_effect_4p(u);
+		stage_6_end_effect_4p(controls_port);
 		return;
 	case 4:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 6:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 8:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 10:
 		stage_6_wake_start();
@@ -3979,7 +3979,7 @@ void stage_6_end_4p(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 14:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 16:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -4018,7 +4018,7 @@ void stage_6_end_4p(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 40:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 42:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -4036,7 +4036,7 @@ void stage_6_end_4p(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 52:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 54:
 		stage_8_start_show_4p(&ignored16, &ignored16_2);
@@ -4090,10 +4090,10 @@ void stage_6_end_4p(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 88:
-		stage_8_end_reunion_4p(&ignored16, &u);
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
 		return;
 	case 90:
-		stage_8_end_run_family_4p(&ignored16, &u);
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
 		return;
 	case 92:
 		stage_8_end_finish_4p(&ignored16, &ignored16_2);
@@ -4143,7 +4143,7 @@ void stage_6_end_4p(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -48:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -46:
 		stage_1_end_move_police_car(scene_steps);
@@ -4156,14 +4156,14 @@ void stage_6_end_4p(uint16_t u)
 		return;
 	case -40:
 	case -12:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -38:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -36:
 	case -8:
-		stage_end_jump_away_4p(&ignored16, &u);
+		stage_end_jump_away_4p(&ignored16, &controls_port);
 		return;
 	case -34:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -4173,7 +4173,7 @@ void stage_6_end_4p(uint16_t u)
 		return;
 	case -30:
 	case -28:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -26:
 		scene_end(&ignored16, &ignored16_2);
@@ -4185,7 +4185,7 @@ void stage_6_end_4p(uint16_t u)
 		stage_end_run_jumpers_4p(&ignored16, &ignored16_2);
 		return;
 	case -20:
-		stage_end_jumper_wait_4p(scene_steps, u);
+		stage_end_jumper_wait_4p(scene_steps, controls_port);
 		return;
 	case -18:
 		stage_end_jumper_fly(scene_steps);
@@ -4197,13 +4197,13 @@ void stage_6_end_4p(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -10:
-		stage_5_end_set_up_4p(&ignored16, &u);
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
 		return;
 	case -6:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -4:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -2:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -4212,7 +4212,7 @@ void stage_6_end_4p(uint16_t u)
 }
 
 /* Runs the first part of stage 6's closing scene by its state: a long palette effect. */
-void stage_6_end_2pj(uint16_t u)
+void stage_6_end_2pj(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
@@ -4225,16 +4225,16 @@ void stage_6_end_2pj(uint16_t u)
 		stage_6_end_start();
 		return;
 	case 2:
-		stage_6_end_effect_2pj(u);
+		stage_6_end_effect_2pj(controls_port);
 		return;
 	case 4:
 		stage_6_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 6:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 8:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 10:
 		stage_6_wake_start();
@@ -4243,7 +4243,7 @@ void stage_6_end_2pj(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 14:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 16:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -4282,7 +4282,7 @@ void stage_6_end_2pj(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 40:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 42:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -4300,7 +4300,7 @@ void stage_6_end_2pj(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 52:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 54:
 		stage_8_start_show_2pj(&ignored16, &ignored16_2);
@@ -4354,10 +4354,10 @@ void stage_6_end_2pj(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 88:
-		stage_8_end_reunion_2pj(&ignored16, &u);
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
 		return;
 	case 90:
-		stage_8_end_run_family_2pj(&ignored16, &u);
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
 		return;
 	case 92:
 		stage_8_end_finish_2pj(&ignored16, &ignored16_2);
@@ -4366,7 +4366,7 @@ void stage_6_end_2pj(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -48:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -46:
 		stage_1_end_move_police_car(scene_steps);
@@ -4379,14 +4379,14 @@ void stage_6_end_2pj(uint16_t u)
 		return;
 	case -40:
 	case -12:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -38:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -36:
 	case -8:
-		stage_end_jump_away_2pj(&ignored16, &u);
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
 		return;
 	case -34:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -4396,7 +4396,7 @@ void stage_6_end_2pj(uint16_t u)
 		return;
 	case -30:
 	case -28:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -26:
 		scene_end(&ignored16, &ignored16_2);
@@ -4408,7 +4408,7 @@ void stage_6_end_2pj(uint16_t u)
 		stage_end_run_jumpers_2pj(&ignored16, &ignored16_2);
 		return;
 	case -20:
-		stage_end_jumper_wait_2pj(scene_steps, u);
+		stage_end_jumper_wait_2pj(scene_steps, controls_port);
 		return;
 	case -18:
 		stage_end_jumper_fly(scene_steps);
@@ -4420,13 +4420,13 @@ void stage_6_end_2pj(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -10:
-		stage_5_end_set_up_2pj(&ignored16, &u);
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
 		return;
 	case -6:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -4:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -2:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -4436,7 +4436,7 @@ void stage_6_end_2pj(uint16_t u)
 
 /* Runs the second part of stage 6's closing scene by its state: back in the gorge, the dream's wave
    fades away; after 96 frames a player's button skips it. */
-void stage_6_wake_4p(uint16_t u)
+void stage_6_wake_4p(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint16_t delay = 0, ignored16 = 0, ignored16_2 = 0, scene_steps = 0, wait = 0;
@@ -4462,10 +4462,10 @@ void stage_6_wake_4p(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 2:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 4:
 		stage_6_wake_start();
@@ -4474,7 +4474,7 @@ void stage_6_wake_4p(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 8:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 10:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -4513,7 +4513,7 @@ void stage_6_wake_4p(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 34:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 36:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -4531,7 +4531,7 @@ void stage_6_wake_4p(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 46:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 48:
 		stage_8_start_show_4p(&ignored16, &ignored16_2);
@@ -4585,10 +4585,10 @@ void stage_6_wake_4p(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 82:
-		stage_8_end_reunion_4p(&ignored16, &u);
+		stage_8_end_reunion_4p(&ignored16, &controls_port);
 		return;
 	case 84:
-		stage_8_end_run_family_4p(&ignored16, &u);
+		stage_8_end_run_family_4p(&ignored16, &controls_port);
 		return;
 	case 86:
 		stage_8_end_finish_4p(&ignored16, &ignored16_2);
@@ -4647,7 +4647,7 @@ void stage_6_wake_4p(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -54:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -52:
 		stage_1_end_move_police_car(scene_steps);
@@ -4660,14 +4660,14 @@ void stage_6_wake_4p(uint16_t u)
 		return;
 	case -46:
 	case -18:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -44:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -42:
 	case -14:
-		stage_end_jump_away_4p(&ignored16, &u);
+		stage_end_jump_away_4p(&ignored16, &controls_port);
 		return;
 	case -40:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -4677,7 +4677,7 @@ void stage_6_wake_4p(uint16_t u)
 		return;
 	case -36:
 	case -34:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -32:
 		scene_end(&ignored16, &ignored16_2);
@@ -4689,7 +4689,7 @@ void stage_6_wake_4p(uint16_t u)
 		stage_end_run_jumpers_4p(&ignored16, &ignored16_2);
 		return;
 	case -26:
-		stage_end_jumper_wait_4p(scene_steps, u);
+		stage_end_jumper_wait_4p(scene_steps, controls_port);
 		return;
 	case -24:
 		stage_end_jumper_fly(scene_steps);
@@ -4701,13 +4701,13 @@ void stage_6_wake_4p(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -16:
-		stage_5_end_set_up_4p(&ignored16, &u);
+		stage_5_end_set_up_4p(&ignored16, &controls_port);
 		return;
 	case -12:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -10:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -8:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -4716,7 +4716,7 @@ void stage_6_wake_4p(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -4:
-		stage_6_end_effect_4p(u);
+		stage_6_end_effect_4p(controls_port);
 		return;
 	case -2:
 		stage_6_end_finish(&ignored16, &ignored16_2);
@@ -4726,7 +4726,7 @@ void stage_6_wake_4p(uint16_t u)
 
 /* Runs the second part of stage 6's closing scene by its state: back in the gorge, the dream's wave
    fades away; after 96 frames a player's button skips it. */
-void stage_6_wake_2pj(uint16_t u)
+void stage_6_wake_2pj(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint16_t delay = 0, ignored16 = 0, ignored16_2 = 0, scene_steps = 0, wait = 0;
@@ -4752,10 +4752,10 @@ void stage_6_wake_2pj(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		stage_6_wake_set_up(&ignored16, &u);
+		stage_6_wake_set_up(&ignored16, &controls_port);
 		return;
 	case 2:
-		stage_6_wake_show_players(&ignored16, &u);
+		stage_6_wake_show_players(&ignored16, &controls_port);
 		return;
 	case 4:
 		stage_6_wake_start();
@@ -4764,7 +4764,7 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_6_wake_wave(&ignored16, &ignored16_2);
 		return;
 	case 8:
-		post_bonus_2_scene_set_up(&ignored16, &u);
+		post_bonus_2_scene_set_up(&ignored16, &controls_port);
 		return;
 	case 10:
 		post_bonus_2_scene_show(&scene_steps, &ignored16_2);
@@ -4803,7 +4803,7 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_7_scene_chain_done();
 		return;
 	case 34:
-		stage_7_end_set_up(&ignored16, &u);
+		stage_7_end_set_up(&ignored16, &controls_port);
 		return;
 	case 36:
 		stage_7_end_show(&ignored16, &ignored16_2);
@@ -4821,7 +4821,7 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_7_end_finish(&ignored16, &ignored16_2);
 		return;
 	case 46:
-		stage_8_start_set_up(&ignored16, &u);
+		stage_8_start_set_up(&ignored16, &controls_port);
 		return;
 	case 48:
 		stage_8_start_show_2pj(&ignored16, &ignored16_2);
@@ -4875,10 +4875,10 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_8_end_show_kind_13(&ignored16, &ignored16_2);
 		return;
 	case 82:
-		stage_8_end_reunion_2pj(&ignored16, &u);
+		stage_8_end_reunion_2pj(&ignored16, &controls_port);
 		return;
 	case 84:
-		stage_8_end_run_family_2pj(&ignored16, &u);
+		stage_8_end_run_family_2pj(&ignored16, &controls_port);
 		return;
 	case 86:
 		stage_8_end_finish_2pj(&ignored16, &ignored16_2);
@@ -4887,7 +4887,7 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_1_end_start();
 		return;
 	case -54:
-		stage_1_end_put_police_car(u);
+		stage_1_end_put_police_car(controls_port);
 		return;
 	case -52:
 		stage_1_end_move_police_car(scene_steps);
@@ -4900,14 +4900,14 @@ void stage_6_wake_2pj(uint16_t u)
 		return;
 	case -46:
 	case -18:
-		scene_clear(&ignored16, &u);
+		scene_clear(&ignored16, &controls_port);
 		return;
 	case -44:
 		stage_2_end_set_up(&ignored16, &ignored16_2);
 		return;
 	case -42:
 	case -14:
-		stage_end_jump_away_2pj(&ignored16, &u);
+		stage_end_jump_away_2pj(&ignored16, &controls_port);
 		return;
 	case -40:
 		stage_2_end_show_area_3(&ignored16, &ignored16_2);
@@ -4917,7 +4917,7 @@ void stage_6_wake_2pj(uint16_t u)
 		return;
 	case -36:
 	case -34:
-		stage_2_end_players_look_around(&ignored16, &u);
+		stage_2_end_players_look_around(&ignored16, &controls_port);
 		return;
 	case -32:
 		scene_end(&ignored16, &ignored16_2);
@@ -4929,7 +4929,7 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_end_run_jumpers_2pj(&ignored16, &ignored16_2);
 		return;
 	case -26:
-		stage_end_jumper_wait_2pj(scene_steps, u);
+		stage_end_jumper_wait_2pj(scene_steps, controls_port);
 		return;
 	case -24:
 		stage_end_jumper_fly(scene_steps);
@@ -4941,13 +4941,13 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_end_jumper_vanish(scene_steps);
 		return;
 	case -16:
-		stage_5_end_set_up_2pj(&ignored16, &u);
+		stage_5_end_set_up_2pj(&ignored16, &controls_port);
 		return;
 	case -12:
-		stage_5_end_show_players(&ignored16, &u);
+		stage_5_end_show_players(&ignored16, &controls_port);
 		return;
 	case -10:
-		stage_5_end_fade(u);
+		stage_5_end_fade(controls_port);
 		return;
 	case -8:
 		stage_5_end_finish(&ignored16, &ignored16_2);
@@ -4956,7 +4956,7 @@ void stage_6_wake_2pj(uint16_t u)
 		stage_6_end_start();
 		return;
 	case -4:
-		stage_6_end_effect_2pj(u);
+		stage_6_end_effect_2pj(controls_port);
 		return;
 	case -2:
 		stage_6_end_finish(&ignored16, &ignored16_2);
@@ -5124,38 +5124,38 @@ uint16_t stage_1_end_car_sound_2pj(uint16_t first_part)
 }
 
 /* A scripted scene: loads its colours and clears the screen, the objects and the sprites. */
-void scene_clear(uint16_t *p_x, uint16_t *p_u)
+void scene_clear(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0, x = 0;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
 	palette_request_kind = 1u;
 	request = 0x880u;
-	u = vector_palette_request(u, request);
+	controls_port = vector_palette_request(controls_port, request);
 	palette_request_kind = 1u;
 	request = 0xE89u;
-	vector_palette_request(u, request);
+	vector_palette_request(controls_port, request);
 	job = 0u;
 	vector_queue_job(job);
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	vector_set_scroll_y(scroll_y);
-	vector_clear_objects(&ignored16, &u_2);
+	vector_clear_objects(&ignored16, &u);
 	x = vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u_2;
+	*p_scene_steps = x;
+	*p_controls_port = u;
 }
 
 /* Stage 2's closing scene: the music (9E00), Krustyland's area 2 and the kind-9C character close up. */
-void stage_2_end_set_up(uint16_t *p_default_object, uint16_t *p_u)
+void stage_2_end_set_up(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
 	uint16_t default_object = (uint16_t)*p_default_object;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, jumper = 0, layer_and_columns = 0, record_number = 0, u_2 = 0;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t command = 0, jumper = 0, layer_and_columns = 0, record_number = 0, u = 0;
 	uint8_t old_scene_state = 0;
 
 	if (layer_clear_pending != 0u)
@@ -5167,7 +5167,7 @@ void stage_2_end_set_up(uint16_t *p_default_object, uint16_t *p_u)
 	map_scene = 0x84u;
 	map_area = 2u;
 	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &default_object, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &default_object, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	record_number = 0xD26u;
@@ -5180,13 +5180,13 @@ void stage_2_end_set_up(uint16_t *p_default_object, uint16_t *p_u)
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
 	*p_default_object = default_object;
-	*p_u = u_2;
+	*p_controls_port = u;
 }
 
 /* A stage's closing scene: the players jump off after the kind-9C character, by the sub-state. */
-void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_u)
+void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint16_t jump_steps = 0;
 	uint8_t scene_substep = 0;
 
@@ -5200,10 +5200,10 @@ void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_u)
 			jump_steps = stage_end_put_jumpers(jump_steps);
 			break;
 		case 2:
-			stage_end_run_jumpers_4p(&jump_steps, &u);
+			stage_end_run_jumpers_4p(&jump_steps, &controls_port);
 			break;
 		case 4:
-			u = stage_end_jumper_wait_4p(jump_steps, u);
+			controls_port = stage_end_jumper_wait_4p(jump_steps, controls_port);
 			break;
 		case 6:
 			stage_end_jumper_fly(jump_steps);
@@ -5216,49 +5216,49 @@ void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_u)
 			break;
 		case -16:
 		case 12:
-			scene_clear(&jump_steps, &u);
+			scene_clear(&jump_steps, &controls_port);
 			break;
 		case 14:
-			stage_5_end_set_up_4p(&jump_steps, &u);
+			stage_5_end_set_up_4p(&jump_steps, &controls_port);
 			break;
 		case -12:
 		case 16:
 			continue;
 		case 18:
-			stage_5_end_show_players(&jump_steps, &u);
+			stage_5_end_show_players(&jump_steps, &controls_port);
 			break;
 		case 20:
-			u = stage_5_end_fade(u);
+			controls_port = stage_5_end_fade(controls_port);
 			break;
 		case 22:
-			stage_5_end_finish(&jump_steps, &u);
+			stage_5_end_finish(&jump_steps, &controls_port);
 			break;
 		case 24:
 			stage_6_end_start();
 			break;
 		case 26:
-			u = stage_6_end_effect_4p(u);
+			controls_port = stage_6_end_effect_4p(controls_port);
 			break;
 		case 28:
-			stage_6_end_finish(&jump_steps, &u);
+			stage_6_end_finish(&jump_steps, &controls_port);
 			break;
 		case 30:
-			stage_6_wake_set_up(&jump_steps, &u);
+			stage_6_wake_set_up(&jump_steps, &controls_port);
 			break;
 		case 32:
-			stage_6_wake_show_players(&jump_steps, &u);
+			stage_6_wake_show_players(&jump_steps, &controls_port);
 			break;
 		case 34:
 			stage_6_wake_start();
 			break;
 		case 36:
-			stage_6_wake_wave(&jump_steps, &u);
+			stage_6_wake_wave(&jump_steps, &controls_port);
 			break;
 		case 38:
-			post_bonus_2_scene_set_up(&jump_steps, &u);
+			post_bonus_2_scene_set_up(&jump_steps, &controls_port);
 			break;
 		case 40:
-			post_bonus_2_scene_show(&jump_steps, &u);
+			post_bonus_2_scene_show(&jump_steps, &controls_port);
 			break;
 		case 42:
 			post_bonus_2_scene_wait();
@@ -5279,25 +5279,25 @@ void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_u)
 			stage_7_scene_wait_signal();
 			break;
 		case 54:
-			stage_7_scene_lift(&jump_steps, &u);
+			stage_7_scene_lift(&jump_steps, &controls_port);
 			break;
 		case 56:
 			stage_7_scene_wait_train();
 			break;
 		case 58:
-			stage_7_scene_put_chain_4p(&jump_steps, &u);
+			stage_7_scene_put_chain_4p(&jump_steps, &controls_port);
 			break;
 		case 60:
-			stage_7_scene_move_chain(&jump_steps, &u);
+			stage_7_scene_move_chain(&jump_steps, &controls_port);
 			break;
 		case 62:
 			stage_7_scene_chain_done();
 			break;
 		case 64:
-			stage_7_end_set_up(&jump_steps, &u);
+			stage_7_end_set_up(&jump_steps, &controls_port);
 			break;
 		case 66:
-			stage_7_end_show(&jump_steps, &u);
+			stage_7_end_show(&jump_steps, &controls_port);
 			break;
 		case 68:
 			stage_7_end_board(jump_steps);
@@ -5306,31 +5306,31 @@ void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_u)
 			jump_steps = stage_7_end_take_off();
 			break;
 		case 72:
-			stage_7_end_slow_down(&jump_steps, &u);
+			stage_7_end_slow_down(&jump_steps, &controls_port);
 			break;
 		case 74:
-			stage_7_end_finish(&jump_steps, &u);
+			stage_7_end_finish(&jump_steps, &controls_port);
 			break;
 		case 76:
-			stage_8_start_set_up(&jump_steps, &u);
+			stage_8_start_set_up(&jump_steps, &controls_port);
 			break;
 		case 78:
-			stage_8_start_show_4p(&jump_steps, &u);
+			stage_8_start_show_4p(&jump_steps, &controls_port);
 			break;
 		case 80:
-			stage_8_start_descend(&jump_steps, &u);
+			stage_8_start_descend(&jump_steps, &controls_port);
 			break;
 		case 82:
-			stage_8_start_stop(&jump_steps, &u);
+			stage_8_start_stop(&jump_steps, &controls_port);
 			break;
 		case 84:
 			jump_steps = stage_8_start_landing_4p();
 			break;
 		case 86:
-			stage_8_start_run_off(&jump_steps, &u);
+			stage_8_start_run_off(&jump_steps, &controls_port);
 			break;
 		case 88:
-			stage_8_start_wait_end(&jump_steps, &u);
+			stage_8_start_wait_end(&jump_steps, &controls_port);
 			break;
 		case 90:
 			stage_8_start_player_ride(jump_steps);
@@ -5351,49 +5351,49 @@ void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_u)
 			stage_8_start_player_gone(jump_steps);
 			break;
 		case 102:
-			stage_8_end_set_up(&jump_steps, &u);
+			stage_8_end_set_up(&jump_steps, &controls_port);
 			break;
 		case 104:
-			stage_8_end_show_4p(&jump_steps, &u);
+			stage_8_end_show_4p(&jump_steps, &controls_port);
 			break;
 		case 106:
 			stage_8_end_hold();
 			break;
 		case 108:
-			stage_8_end_switch_view(&jump_steps, &u);
+			stage_8_end_switch_view(&jump_steps, &controls_port);
 			break;
 		case 110:
-			stage_8_end_show_kind_13(&jump_steps, &u);
+			stage_8_end_show_kind_13(&jump_steps, &controls_port);
 			break;
 		case 112:
-			stage_8_end_reunion_4p(&jump_steps, &u);
+			stage_8_end_reunion_4p(&jump_steps, &controls_port);
 			break;
 		case 114:
-			stage_8_end_run_family_4p(&jump_steps, &u);
+			stage_8_end_run_family_4p(&jump_steps, &controls_port);
 			break;
 		case 116:
-			stage_8_end_finish_4p(&jump_steps, &u);
+			stage_8_end_finish_4p(&jump_steps, &controls_port);
 			break;
 		case 118:
 			stage_8_end_actor_rest();
 			break;
 		case 120:
-			stage_8_end_walker_4p(&jump_steps, &u);
+			stage_8_end_walker_4p(&jump_steps, &controls_port);
 			break;
 		case 122:
-			stage_8_end_maggie_taker_4p(&jump_steps, &u);
+			stage_8_end_maggie_taker_4p(&jump_steps, &controls_port);
 			break;
 		case 124:
-			stage_8_end_extra_4p(&jump_steps, &u);
+			stage_8_end_extra_4p(&jump_steps, &controls_port);
 			break;
 		case 126:
-			stage_8_end_slow_extra_4p(&jump_steps, &u);
+			stage_8_end_slow_extra_4p(&jump_steps, &controls_port);
 			break;
 		case -26:
 			stage_1_end_start();
 			break;
 		case -24:
-			u = stage_1_end_put_police_car(u);
+			controls_port = stage_1_end_put_police_car(controls_port);
 			break;
 		case -22:
 			jump_steps = stage_1_end_move_police_car(jump_steps);
@@ -5405,32 +5405,32 @@ void stage_end_jump_away_4p(uint16_t *p_jump_steps, uint16_t *p_u)
 			jump_steps = stage_1_end_car_sound_4p(jump_steps);
 			break;
 		case -14:
-			stage_2_end_set_up(&jump_steps, &u);
+			stage_2_end_set_up(&jump_steps, &controls_port);
 			break;
 		case -10:
-			stage_2_end_show_area_3(&jump_steps, &u);
+			stage_2_end_show_area_3(&jump_steps, &controls_port);
 			break;
 		case -8:
 			stage_2_end_put_players_4p(jump_steps);
 			break;
 		case -6:
 		case -4:
-			stage_2_end_players_look_around(&jump_steps, &u);
+			stage_2_end_players_look_around(&jump_steps, &controls_port);
 			break;
 		case -2:
-			scene_end(&jump_steps, &u);
+			scene_end(&jump_steps, &controls_port);
 			break;
 		}
 		break;
 	}
 	*p_jump_steps = jump_steps;
-	*p_u = u;
+	*p_controls_port = controls_port;
 }
 
 /* A stage's closing scene: the players jump off after the kind-9C character, by the sub-state. */
-void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_u)
+void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint16_t jump_steps = 0;
 	uint8_t scene_substep = 0;
 
@@ -5444,10 +5444,10 @@ void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_u)
 			jump_steps = stage_end_put_jumpers(jump_steps);
 			break;
 		case 2:
-			stage_end_run_jumpers_2pj(&jump_steps, &u);
+			stage_end_run_jumpers_2pj(&jump_steps, &controls_port);
 			break;
 		case 4:
-			u = stage_end_jumper_wait_2pj(jump_steps, u);
+			controls_port = stage_end_jumper_wait_2pj(jump_steps, controls_port);
 			break;
 		case 6:
 			stage_end_jumper_fly(jump_steps);
@@ -5460,49 +5460,49 @@ void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_u)
 			break;
 		case -16:
 		case 12:
-			scene_clear(&jump_steps, &u);
+			scene_clear(&jump_steps, &controls_port);
 			break;
 		case 14:
-			stage_5_end_set_up_2pj(&jump_steps, &u);
+			stage_5_end_set_up_2pj(&jump_steps, &controls_port);
 			break;
 		case -12:
 		case 16:
 			continue;
 		case 18:
-			stage_5_end_show_players(&jump_steps, &u);
+			stage_5_end_show_players(&jump_steps, &controls_port);
 			break;
 		case 20:
-			u = stage_5_end_fade(u);
+			controls_port = stage_5_end_fade(controls_port);
 			break;
 		case 22:
-			stage_5_end_finish(&jump_steps, &u);
+			stage_5_end_finish(&jump_steps, &controls_port);
 			break;
 		case 24:
 			stage_6_end_start();
 			break;
 		case 26:
-			u = stage_6_end_effect_2pj(u);
+			controls_port = stage_6_end_effect_2pj(controls_port);
 			break;
 		case 28:
-			stage_6_end_finish(&jump_steps, &u);
+			stage_6_end_finish(&jump_steps, &controls_port);
 			break;
 		case 30:
-			stage_6_wake_set_up(&jump_steps, &u);
+			stage_6_wake_set_up(&jump_steps, &controls_port);
 			break;
 		case 32:
-			stage_6_wake_show_players(&jump_steps, &u);
+			stage_6_wake_show_players(&jump_steps, &controls_port);
 			break;
 		case 34:
 			stage_6_wake_start();
 			break;
 		case 36:
-			stage_6_wake_wave(&jump_steps, &u);
+			stage_6_wake_wave(&jump_steps, &controls_port);
 			break;
 		case 38:
-			post_bonus_2_scene_set_up(&jump_steps, &u);
+			post_bonus_2_scene_set_up(&jump_steps, &controls_port);
 			break;
 		case 40:
-			post_bonus_2_scene_show(&jump_steps, &u);
+			post_bonus_2_scene_show(&jump_steps, &controls_port);
 			break;
 		case 42:
 			post_bonus_2_scene_wait();
@@ -5523,25 +5523,25 @@ void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_u)
 			stage_7_scene_wait_signal();
 			break;
 		case 54:
-			stage_7_scene_lift(&jump_steps, &u);
+			stage_7_scene_lift(&jump_steps, &controls_port);
 			break;
 		case 56:
 			stage_7_scene_wait_train();
 			break;
 		case 58:
-			stage_7_scene_put_chain_2pj(&jump_steps, &u);
+			stage_7_scene_put_chain_2pj(&jump_steps, &controls_port);
 			break;
 		case 60:
-			stage_7_scene_move_chain(&jump_steps, &u);
+			stage_7_scene_move_chain(&jump_steps, &controls_port);
 			break;
 		case 62:
 			stage_7_scene_chain_done();
 			break;
 		case 64:
-			stage_7_end_set_up(&jump_steps, &u);
+			stage_7_end_set_up(&jump_steps, &controls_port);
 			break;
 		case 66:
-			stage_7_end_show(&jump_steps, &u);
+			stage_7_end_show(&jump_steps, &controls_port);
 			break;
 		case 68:
 			stage_7_end_board(jump_steps);
@@ -5550,31 +5550,31 @@ void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_u)
 			jump_steps = stage_7_end_take_off();
 			break;
 		case 72:
-			stage_7_end_slow_down(&jump_steps, &u);
+			stage_7_end_slow_down(&jump_steps, &controls_port);
 			break;
 		case 74:
-			stage_7_end_finish(&jump_steps, &u);
+			stage_7_end_finish(&jump_steps, &controls_port);
 			break;
 		case 76:
-			stage_8_start_set_up(&jump_steps, &u);
+			stage_8_start_set_up(&jump_steps, &controls_port);
 			break;
 		case 78:
-			stage_8_start_show_2pj(&jump_steps, &u);
+			stage_8_start_show_2pj(&jump_steps, &controls_port);
 			break;
 		case 80:
-			stage_8_start_descend(&jump_steps, &u);
+			stage_8_start_descend(&jump_steps, &controls_port);
 			break;
 		case 82:
-			stage_8_start_stop(&jump_steps, &u);
+			stage_8_start_stop(&jump_steps, &controls_port);
 			break;
 		case 84:
 			jump_steps = stage_8_start_landing_2pj();
 			break;
 		case 86:
-			stage_8_start_run_off(&jump_steps, &u);
+			stage_8_start_run_off(&jump_steps, &controls_port);
 			break;
 		case 88:
-			stage_8_start_wait_end(&jump_steps, &u);
+			stage_8_start_wait_end(&jump_steps, &controls_port);
 			break;
 		case 90:
 			stage_8_start_player_ride(jump_steps);
@@ -5595,34 +5595,34 @@ void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_u)
 			stage_8_start_player_gone(jump_steps);
 			break;
 		case 102:
-			stage_8_end_set_up(&jump_steps, &u);
+			stage_8_end_set_up(&jump_steps, &controls_port);
 			break;
 		case 104:
-			stage_8_end_show_2pj(&jump_steps, &u);
+			stage_8_end_show_2pj(&jump_steps, &controls_port);
 			break;
 		case 106:
 			stage_8_end_hold();
 			break;
 		case 108:
-			stage_8_end_switch_view(&jump_steps, &u);
+			stage_8_end_switch_view(&jump_steps, &controls_port);
 			break;
 		case 110:
-			stage_8_end_show_kind_13(&jump_steps, &u);
+			stage_8_end_show_kind_13(&jump_steps, &controls_port);
 			break;
 		case 112:
-			stage_8_end_reunion_2pj(&jump_steps, &u);
+			stage_8_end_reunion_2pj(&jump_steps, &controls_port);
 			break;
 		case 114:
-			stage_8_end_run_family_2pj(&jump_steps, &u);
+			stage_8_end_run_family_2pj(&jump_steps, &controls_port);
 			break;
 		case 116:
-			stage_8_end_finish_2pj(&jump_steps, &u);
+			stage_8_end_finish_2pj(&jump_steps, &controls_port);
 			break;
 		case -26:
 			stage_1_end_start();
 			break;
 		case -24:
-			u = stage_1_end_put_police_car(u);
+			controls_port = stage_1_end_put_police_car(controls_port);
 			break;
 		case -22:
 			jump_steps = stage_1_end_move_police_car(jump_steps);
@@ -5634,31 +5634,31 @@ void stage_end_jump_away_2pj(uint16_t *p_jump_steps, uint16_t *p_u)
 			jump_steps = stage_1_end_car_sound_2pj(jump_steps);
 			break;
 		case -14:
-			stage_2_end_set_up(&jump_steps, &u);
+			stage_2_end_set_up(&jump_steps, &controls_port);
 			break;
 		case -10:
-			stage_2_end_show_area_3(&jump_steps, &u);
+			stage_2_end_show_area_3(&jump_steps, &controls_port);
 			break;
 		case -8:
 			stage_2_end_put_players_2pj(jump_steps);
 			break;
 		case -6:
 		case -4:
-			stage_2_end_players_look_around(&jump_steps, &u);
+			stage_2_end_players_look_around(&jump_steps, &controls_port);
 			break;
 		case -2:
-			scene_end(&jump_steps, &u);
+			scene_end(&jump_steps, &controls_port);
 			break;
 		}
 		break;
 	}
 	*p_jump_steps = jump_steps;
-	*p_u = u;
+	*p_controls_port = controls_port;
 }
 
 /* A stage's closing scene: puts each player who played the stage close up, each with a wait by its
    order. */
-uint16_t stage_end_put_jumpers(uint16_t x)
+uint16_t stage_end_put_jumpers(uint16_t default_object)
 {
 	uint8_t jumper_number = 0;
 	uint16_t jumper = 0, record_number = 0;
@@ -5672,11 +5672,11 @@ uint16_t stage_end_put_jumpers(uint16_t x)
 		if ((players_present & scene_player_bit) != 0u)
 		{
 			record_number = (uint32_t)scene_player << 8;
-			jumper = scene_put_placement(x, record_number);
+			jumper = scene_put_placement(default_object, record_number);
 			OBJECT(jumper)->stage_end_jumper.jumper_player = scene_player;
 			OBJECT(jumper)->zoom_x = 0x30u;
 			OBJECT(jumper)->zoom_y = 0x30u;
-			x = stage_end_exit_waits_ADDRESS;
+			default_object = stage_end_exit_waits_ADDRESS;
 			jumper_number = jumper_order;
 			OBJECT(jumper)->parameter = jumper_number;
 			OBJECT(jumper)->stage_end_jumper.jump_wait = (uint8_t)(EXIT_SPEED(stage_end_exit_speeds_ADDRESS + (int8_t)jumper_number - 0x4u)->x_speed >> 8u);
@@ -5690,7 +5690,7 @@ uint16_t stage_end_put_jumpers(uint16_t x)
 		io_write16(scene_wait, 0x140u);
 	old_scene_substate = io_read8(scene_substate);
 	io_write8(scene_substate, old_scene_substate + 1u);
-	return x;
+	return default_object;
 }
 
 /* A stage's closing scene: runs the jumping objects until the time is up, then clears them. */
@@ -6219,7 +6219,7 @@ void stage_end_run_jumpers_2pj(uint16_t *p_object, uint16_t *p_steps)
 }
 
 /* A stage's closing scene: a jumper waits its turn, then jumps with a shout. */
-uint16_t stage_end_jumper_wait_4p(uint16_t object, uint16_t u)
+uint16_t stage_end_jumper_wait_4p(uint16_t object, uint16_t controls_port)
 {
 	uint8_t player = 0, wait_left = 0;
 	uint16_t command = 0, exit_speed = 0;
@@ -6232,7 +6232,7 @@ uint16_t stage_end_jumper_wait_4p(uint16_t object, uint16_t u)
 	{
 		jump_wait_2 = OBJECT(object)->stage_end_jumper.jump_wait;
 		OBJECT(object)->stage_end_jumper.jump_wait = jump_wait_2 - 1u;
-		return u;
+		return controls_port;
 	}
 	jumper_player = OBJECT(object)->stage_end_jumper.jumper_player;
 	player = jumper_player;
@@ -6255,7 +6255,7 @@ uint16_t stage_end_jumper_wait_4p(uint16_t object, uint16_t u)
 }
 
 /* A stage's closing scene: a jumper waits its turn, then jumps with a shout. */
-uint16_t stage_end_jumper_wait_2pj(uint16_t object, uint16_t u)
+uint16_t stage_end_jumper_wait_2pj(uint16_t object, uint16_t controls_port)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint8_t player = 0, wait_left = 0;
@@ -6269,7 +6269,7 @@ uint16_t stage_end_jumper_wait_2pj(uint16_t object, uint16_t u)
 	{
 		jump_wait_2 = OBJECT(object)->stage_end_jumper.jump_wait;
 		OBJECT(object)->stage_end_jumper.jump_wait = jump_wait_2 - 1u;
-		return u;
+		return controls_port;
 	}
 	jumper_player = OBJECT(object)->stage_end_jumper.jumper_player;
 	player = jumper_player;
@@ -6414,7 +6414,7 @@ void stage_end_jumper_vanish(uint16_t object)
 }
 
 /* Stage 2's closing scene: draws Krustyland's area 3. */
-void stage_2_end_show_area_3(uint16_t *p_x, uint16_t *p_u)
+void stage_2_end_show_area_3(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
 	uint16_t layer_and_columns = 0, u = 0, x = 0;
 	uint8_t old_scene_state = 0;
@@ -6428,8 +6428,8 @@ void stage_2_end_show_area_3(uint16_t *p_x, uint16_t *p_u)
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u;
+	*p_scene_steps = x;
+	*p_controls_port = u;
 }
 
 /* Stage 2's closing scene: puts the players, each with its voice. */
@@ -6542,23 +6542,23 @@ void stage_2_end_players_look_around(uint16_t *p_object, uint16_t *p_palette_job
 }
 
 /* A scripted scene: is over, and the objects are cleared. */
-void scene_end(uint16_t *p_x, uint16_t *p_u)
+void scene_end(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
 	uint16_t u = 0, x = 0;
 
 	scene_running = 0u;
-	*p_x = x;
-	*p_u = u;
-	vector_clear_objects(p_x, p_u);
+	*p_scene_steps = x;
+	*p_controls_port = u;
+	vector_clear_objects(p_scene_steps, p_controls_port);
 }
 
 /* Stage 5's closing scene: its sounds (7E00, 9A00), two palette effects, the gorge's area 1 and a
    kind-10 object (object_12_placements 8). */
-void stage_5_end_set_up_4p(uint16_t *p_default_object, uint16_t *p_u)
+void stage_5_end_set_up_4p(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
 	uint16_t default_object = (uint16_t)*p_default_object;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, request = 0, u_2 = 0;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, request = 0, u = 0;
 	uint8_t old_scene_state = 0;
 
 	if (layer_clear_pending != 0u)
@@ -6569,12 +6569,12 @@ void stage_5_end_set_up_4p(uint16_t *p_default_object, uint16_t *p_u)
 	vector_queue_sound_unless_attract(command);
 	palette_request_kind = 2u;
 	request = 0x10u;
-	u = vector_palette_request(u, request);
-	io_write16(scene_palette_effect, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(scene_palette_effect, controls_port);
 	palette_request_kind = 2u;
 	request = 0x11u;
-	u = vector_palette_request(u, request);
-	io_write16(staff_roll_line, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(staff_roll_line, controls_port);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	map_scene = 0x89u;
@@ -6583,7 +6583,7 @@ void stage_5_end_set_up_4p(uint16_t *p_default_object, uint16_t *p_u)
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &default_object, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &default_object, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	record_number = 0x826u;
@@ -6591,17 +6591,17 @@ void stage_5_end_set_up_4p(uint16_t *p_default_object, uint16_t *p_u)
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
 	*p_default_object = default_object;
-	*p_u = u_2;
+	*p_controls_port = u;
 }
 
 /* Stage 5's closing scene: its sounds (7E00, 9A00), two palette effects, the gorge's area 1 and a
    kind-10 object (object_12_placements 8). */
-void stage_5_end_set_up_2pj(uint16_t *p_default_object, uint16_t *p_u)
+void stage_5_end_set_up_2pj(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
 	uint16_t default_object = (uint16_t)*p_default_object;
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, request = 0, u_2 = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, request = 0, u = 0;
 	uint8_t old_scene_state = 0;
 
 	if (layer_clear_pending != 0u)
@@ -6612,12 +6612,12 @@ void stage_5_end_set_up_2pj(uint16_t *p_default_object, uint16_t *p_u)
 	vector_queue_sound_unless_attract(command);
 	palette_request_kind = 2u;
 	request = 0x10u;
-	u = vector_palette_request(u, request);
-	io_write16(scene_palette_effect, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(scene_palette_effect, controls_port);
 	palette_request_kind = 2u;
 	request = 0x11u;
-	u = vector_palette_request(u, request);
-	io_write16(staff_roll_line, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(staff_roll_line, controls_port);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	map_scene = 0x89u;
@@ -6626,7 +6626,7 @@ void stage_5_end_set_up_2pj(uint16_t *p_default_object, uint16_t *p_u)
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &default_object, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &default_object, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	record_number = 0x826u;
@@ -6634,13 +6634,13 @@ void stage_5_end_set_up_2pj(uint16_t *p_default_object, uint16_t *p_u)
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
 	*p_default_object = default_object;
-	*p_u = u_2;
+	*p_controls_port = u;
 }
 
 /* Stage 5's closing scene: stops its palette effects and shows the players (no scenario reaches it). */
-void stage_5_end_show_players(uint16_t *p_x, uint16_t *p_u)
+void stage_5_end_show_players(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint16_t x = 0;
 	uint16_t first_effect = 0, second_effect = 0;
 
@@ -6648,27 +6648,27 @@ void stage_5_end_show_players(uint16_t *p_x, uint16_t *p_u)
 	mem_write8(first_effect, 0u);
 	second_effect = io_read16(staff_roll_line);
 	mem_write8(second_effect, 0u);
-	*p_x = x;
-	*p_u = u;
-	stage_end_show_players(p_x, p_u);
+	*p_scene_steps = x;
+	*p_controls_port = controls_port;
+	stage_end_show_players(p_scene_steps, p_controls_port);
 }
 
 /* A stage's closing scene: two palette effects, the gorge's area 3 and the players who played, the
    absent players' places blanked. */
-void stage_end_show_players_4p(uint16_t *p_default_object, uint16_t *p_u)
+void stage_end_show_players_4p(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_player = 0, object = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_player = 0, object = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0;
 	uint8_t old_scene_state = 0;
 
 	palette_request_kind = 2u;
 	request = 0x12u;
-	u = vector_palette_request(u, request);
-	io_write16(scene_palette_effect, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(scene_palette_effect, controls_port);
 	palette_request_kind = 2u;
 	request = 0x13u;
-	u = vector_palette_request(u, request);
-	io_write16(staff_roll_line, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(staff_roll_line, controls_port);
 	map_area = 3u;
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
@@ -6679,7 +6679,7 @@ void stage_end_show_players_4p(uint16_t *p_default_object, uint16_t *p_u)
 	layer_and_columns = 0x40u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_then_player = 0x126u;
-	vector_draw_layer_strips(layer_then_player, &default_object, &u_2);
+	vector_draw_layer_strips(layer_then_player, &default_object, &u);
 	shown_player = 0u;
 	shown_player_bit = 1u;
 	do
@@ -6704,25 +6704,25 @@ void stage_end_show_players_4p(uint16_t *p_default_object, uint16_t *p_u)
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
 	*p_default_object = default_object;
-	*p_u = u_2;
+	*p_controls_port = u;
 }
 
 /* A stage's closing scene: two palette effects, the gorge's area 3 and the players who played, the
    absent players' places blanked. */
-void stage_end_show_players_2p(uint16_t *p_default_object, uint16_t *p_u)
+void stage_end_show_players_2p(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_player = 0, object = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_player = 0, object = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0;
 	uint8_t old_scene_state = 0;
 
 	palette_request_kind = 2u;
 	request = 0x12u;
-	u = vector_palette_request(u, request);
-	io_write16(scene_palette_effect, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(scene_palette_effect, controls_port);
 	palette_request_kind = 2u;
 	request = 0x13u;
-	u = vector_palette_request(u, request);
-	io_write16(staff_roll_line, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(staff_roll_line, controls_port);
 	map_area = 3u;
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
@@ -6734,7 +6734,7 @@ void stage_end_show_players_2p(uint16_t *p_default_object, uint16_t *p_u)
 	layer_and_columns = 0x40u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_then_player = 0x126u;
-	vector_draw_layer_strips(layer_then_player, &default_object, &u_2);
+	vector_draw_layer_strips(layer_then_player, &default_object, &u);
 	shown_player = 0u;
 	shown_player_bit = 1u;
 	do
@@ -6759,7 +6759,7 @@ void stage_end_show_players_2p(uint16_t *p_default_object, uint16_t *p_u)
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
 	*p_default_object = default_object;
-	*p_u = u_2;
+	*p_controls_port = u;
 }
 
 /* Stage 5's closing scene: stops the palette effects and fades the colours. */
@@ -6787,9 +6787,9 @@ uint16_t stage_5_end_fade(uint16_t palette_job)
 }
 
 /* Stage 5's closing scene: after the fade, it is over and the objects and sprites are cleared. */
-void stage_5_end_finish(uint16_t *p_x, uint16_t *p_wave_steps)
+void stage_5_end_finish(uint16_t *p_scene_steps, uint16_t *p_wave_steps)
 {
-	uint16_t x = (uint16_t)*p_x;
+	uint16_t scene_steps = (uint16_t)*p_scene_steps;
 	uint16_t ignored16 = 0, wave_steps = 0;
 	uint8_t wave_step = 0;
 	uint16_t finish_wait = 0;
@@ -6803,22 +6803,22 @@ void stage_5_end_finish(uint16_t *p_x, uint16_t *p_wave_steps)
 		switch ((int8_t)(uint8_t)((uint32_t)wave_step << 1))
 		{
 		case 0:
-			dream_wave_start(&x, &wave_steps);
+			dream_wave_start(&scene_steps, &wave_steps);
 			break;
 		case 2:
-			x = dream_wave_grow();
+			scene_steps = dream_wave_grow();
 			break;
 		case 4:
-			x = dream_wave_keep();
+			scene_steps = dream_wave_keep();
 			break;
 		case 6:
 			dream_wave_start_full();
 			break;
 		case 8:
-			x = dream_wave_hold();
+			scene_steps = dream_wave_hold();
 			break;
 		case 10:
-			x = dream_wave_shrink();
+			scene_steps = dream_wave_shrink();
 			break;
 		case 12:
 			dream_wave_done();
@@ -6829,9 +6829,9 @@ void stage_5_end_finish(uint16_t *p_x, uint16_t *p_wave_steps)
 	{
 		scene_running = 0u;
 		vector_clear_objects(&ignored16, &wave_steps);
-		x = vector_clear_sprites();
+		scene_steps = vector_clear_sprites();
 	}
-	*p_x = x;
+	*p_scene_steps = scene_steps;
 	*p_wave_steps = wave_steps;
 }
 
@@ -6846,7 +6846,7 @@ void stage_6_end_start(void)
 }
 
 /* Stage 6's closing scene: after the wait, a palette effect and a sound (AB00) for 512 frames. */
-uint16_t stage_6_end_effect_4p(uint16_t u)
+uint16_t stage_6_end_effect_4p(uint16_t controls_port)
 {
 	uint16_t command = 0, request = 0;
 	uint8_t effect_wait = 0, old_scene_state = 0;
@@ -6854,21 +6854,21 @@ uint16_t stage_6_end_effect_4p(uint16_t u)
 	effect_wait = io_read8(scene_wait);
 	io_write8(scene_wait, effect_wait - 1u);
 	if (effect_wait != 1u)
-		return u;
+		return controls_port;
 	palette_request_kind = 5u;
 	request = 0xEFFu;
-	u = vector_palette_request(u, request);
-	io_write16(scene_palette_effect, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(scene_palette_effect, controls_port);
 	command = 0xAB00u;
 	vector_queue_sound_4p(command);
 	io_write16(scene_wait, 0x200u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	return u;
+	return controls_port;
 }
 
 /* Stage 6's closing scene: after the wait, a palette effect and a sound (AB00) for 512 frames. */
-uint16_t stage_6_end_effect_2pj(uint16_t u)
+uint16_t stage_6_end_effect_2pj(uint16_t controls_port)
 {
 	uint16_t request = 0;
 	uint8_t effect_wait = 0, old_scene_state = 0;
@@ -6876,15 +6876,15 @@ uint16_t stage_6_end_effect_2pj(uint16_t u)
 	effect_wait = io_read8(scene_wait);
 	io_write8(scene_wait, effect_wait - 1u);
 	if (effect_wait != 1u)
-		return u;
+		return controls_port;
 	palette_request_kind = 5u;
 	request = 0xEFFu;
-	u = vector_palette_request(u, request);
-	io_write16(scene_palette_effect, u);
+	controls_port = vector_palette_request(controls_port, request);
+	io_write16(scene_palette_effect, controls_port);
 	io_write16(scene_wait, 0x1B0u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	return u;
+	return controls_port;
 }
 
 /* Stage 6's closing scene, first part: stops the effect and is over. */
@@ -6918,29 +6918,29 @@ void stage_6_end_finish(uint16_t *p_clear_to, uint16_t *p_count)
 }
 
 /* Stage 6's closing scene, second part: back to the gorge's area 1, the screen cleared. */
-void stage_6_wake_set_up(uint16_t *p_x, uint16_t *p_u)
+void stage_6_wake_set_up(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 	uint16_t x = 0;
 
 	map_scene = 0x89u;
 	map_area = 1u;
 	vector_set_layer_modes();
-	*p_x = x;
-	*p_u = u;
-	scene_clear(p_x, p_u);
+	*p_scene_steps = x;
+	*p_controls_port = controls_port;
+	scene_clear(p_scene_steps, p_controls_port);
 }
 
 /* Stage 6's closing scene: once the screen is clear, shows the players in the gorge. */
-void stage_6_wake_show_players(uint16_t *p_x, uint16_t *p_u)
+void stage_6_wake_show_players(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t x = (uint16_t)*p_x;
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t scene_steps = (uint16_t)*p_scene_steps;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
 
 	if (layer_clear_pending == 0u)
-		stage_end_show_players(&x, &u);
-	*p_x = x;
-	*p_u = u;
+		stage_end_show_players(&scene_steps, &controls_port);
+	*p_scene_steps = scene_steps;
+	*p_controls_port = controls_port;
 }
 
 /* Stage 6's closing scene: sets 192 frames for the wave. */
@@ -6954,7 +6954,7 @@ void stage_6_wake_start(void)
 }
 
 /* Stage 6's closing scene: runs the dream's wave for 192 frames, then it is over. */
-void stage_6_wake_wave(uint16_t *p_delay, uint16_t *p_u)
+void stage_6_wake_wave(uint16_t *p_delay, uint16_t *p_controls_port)
 {
 	uint16_t delay = 0, u = 0;
 	uint16_t wave_wait = 0, delay_left = 0;
@@ -6971,40 +6971,40 @@ void stage_6_wake_wave(uint16_t *p_delay, uint16_t *p_u)
 		delay = delay_left;
 	} while (delay_left != 0u);
 	*p_delay = delay;
-	*p_u = u;
+	*p_controls_port = u;
 }
 
 /* The scene after bonus 2: its colours and the layers' places, the screen cleared. */
-void post_bonus_2_scene_set_up(uint16_t *p_x, uint16_t *p_u)
+void post_bonus_2_scene_set_up(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t ignored16 = 0, job = 0, request = 0, u_2 = 0, x = 0;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t ignored16 = 0, job = 0, request = 0, u = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
 	palette_request_kind = 1u;
 	request = 0xE8Cu;
-	vector_palette_request(u, request);
+	vector_palette_request(controls_port, request);
 	job = 0u;
 	vector_queue_job(job);
 	layer_a_scroll_x = 0x10u;
 	layer_b_scroll_x = 0xFFF0u;
 	layer_a_scroll_y = 0x120u;
 	layer_b_scroll_y = 0u;
-	vector_clear_objects(&ignored16, &u_2);
+	vector_clear_objects(&ignored16, &u);
 	x = vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u_2;
+	*p_scene_steps = x;
+	*p_controls_port = u;
 }
 
 /* The scene after bonus 2: the music (A000), bonus 2's area 2 with the kind-A4 object, the absent
    players' places blanked. */
-void post_bonus_2_scene_show(uint16_t *p_x, uint16_t *p_u)
+void post_bonus_2_scene_show(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
-	uint16_t x = (uint16_t)*p_x;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, ignored16_3 = 0, layer_and_columns = 0, player_and_blank = 0, record_number = 0, u_2 = 0, x_2 = 0;
+	uint16_t scene_steps = (uint16_t)*p_scene_steps;
+	uint16_t controls_port = (uint16_t)*p_controls_port;
+	uint16_t command = 0, ignored16 = 0, ignored16_3 = 0, layer_and_columns = 0, player_and_blank = 0, record_number = 0, u = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
 	if (layer_clear_pending != 0u)
@@ -7012,7 +7012,7 @@ void post_bonus_2_scene_show(uint16_t *p_x, uint16_t *p_u)
 	command = 0xA000u;
 	vector_queue_sound_unless_attract(command);
 	record_number = 0x1300u;
-	scene_put_placement(x, record_number);
+	scene_put_placement(scene_steps, record_number);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	map_scene = 0x8Bu;
@@ -7021,7 +7021,7 @@ void post_bonus_2_scene_show(uint16_t *p_x, uint16_t *p_u)
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_3);
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &x_2, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &x, &u);
 	shown_player = 0u;
 	shown_player_bit = 1u;
 	do
@@ -7039,8 +7039,8 @@ void post_bonus_2_scene_show(uint16_t *p_x, uint16_t *p_u)
 	io_write16(scene_wait, 0x80u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x_2;
-	*p_u = u_2;
+	*p_scene_steps = x;
+	*p_controls_port = u;
 }
 
 /* The scene after bonus 2: waits 128 frames and lets the layers move. */

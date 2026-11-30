@@ -3,7 +3,7 @@
  *    Description: stage 1's kind 90 enemy that throws, and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -269,7 +269,7 @@ void fireman_goon_throw_wind_up(uint16_t object)
 }
 
 /* When the animation ends, throws (sound 6100): always from difficulty 3, else three times out of four. */
-uint16_t fireman_goon_throw_4p(uint16_t object, uint16_t u)
+uint16_t fireman_goon_throw_4p(uint16_t object, uint16_t throw_steps)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0;
@@ -277,20 +277,20 @@ uint16_t fireman_goon_throw_4p(uint16_t object, uint16_t u)
 
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
-		return u;
+		return throw_steps;
 	if (difficulty >= 3u)
 	{
-		fireman_goon_put_in_missile(object, &u, &carry);
+		fireman_goon_put_in_missile(object, &throw_steps, &carry);
 		if (carry == 0u)
 		{
 			fireman_goon_throw_end(object);
-			return u;
+			return throw_steps;
 		}
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 		command = 0x6100u;
 		vector_queue_sound_4p(command);
-		return u;
+		return throw_steps;
 	}
 	throws_left = OBJECT(object)->fireman_goon.throws_left;
 	OBJECT(object)->fireman_goon.throws_left = throws_left - 1u;
@@ -298,23 +298,23 @@ uint16_t fireman_goon_throw_4p(uint16_t object, uint16_t u)
 	if ((throws_left_2 & 3u) == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return u;
+		return throw_steps;
 	}
-	fireman_goon_put_in_missile(object, &u, &carry);
+	fireman_goon_put_in_missile(object, &throw_steps, &carry);
 	if (carry == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return u;
+		return throw_steps;
 	}
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6100u;
 	vector_queue_sound_4p(command);
-	return u;
+	return throw_steps;
 }
 
 /* When the animation ends, throws (sound 6100): always from difficulty 3, else three times out of four. */
-uint16_t fireman_goon_throw_2pj(uint16_t object, uint16_t u)
+uint16_t fireman_goon_throw_2pj(uint16_t object, uint16_t throw_steps)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
 	uint16_t command = 0;
@@ -322,20 +322,20 @@ uint16_t fireman_goon_throw_2pj(uint16_t object, uint16_t u)
 
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
-		return u;
+		return throw_steps;
 	if (difficulty >= 3u)
 	{
-		fireman_goon_put_in_missile(object, &u, &carry);
+		fireman_goon_put_in_missile(object, &throw_steps, &carry);
 		if (carry == 0u)
 		{
 			fireman_goon_throw_end(object);
-			return u;
+			return throw_steps;
 		}
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 		command = 0x6100u;
 		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		return u;
+		return throw_steps;
 	}
 	throws_left = OBJECT(object)->fireman_goon.throws_left;
 	OBJECT(object)->fireman_goon.throws_left = throws_left - 1u;
@@ -343,19 +343,19 @@ uint16_t fireman_goon_throw_2pj(uint16_t object, uint16_t u)
 	if ((throws_left_2 & 3u) == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return u;
+		return throw_steps;
 	}
-	fireman_goon_put_in_missile(object, &u, &carry);
+	fireman_goon_put_in_missile(object, &throw_steps, &carry);
 	if (carry == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return u;
+		return throw_steps;
 	}
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6100u;
 	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	return u;
+	return throw_steps;
 }
 
 /* Ends the throw and goes back to the fight. */

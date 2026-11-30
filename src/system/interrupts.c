@@ -3,7 +3,7 @@
  *    Description: the IRQ's handler (the K052109's, at VBLANK: the inputs, the coin counters, the jobs) and the FIRQ's (the sprite DMA's)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -695,7 +695,7 @@ void irq_handler_2pj(void)
 }
 
 /* The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode. */
-void test_mode_4p(uint16_t u, uint8_t d)
+void test_mode_4p(uint16_t controls_port, uint8_t scroll_fraction_left)
 {
 	for (;;)
 	{
@@ -709,19 +709,19 @@ void test_mode_4p(uint16_t u, uint8_t d)
 		case -6:
 			continue;
 		case -4:
-			attract_4p(u);
+			attract_4p(controls_port);
 			return;
 		case -2:
-			game_mode_frame_4p(u);
+			game_mode_frame_4p(controls_port);
 			return;
 		}
 		break;
 	}
-	test_mode_run(d);
+	test_mode_run(scroll_fraction_left);
 }
 
 /* The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode. */
-void test_mode_2p(uint16_t u, uint8_t d)
+void test_mode_2p(uint16_t controls_port, uint8_t scroll_fraction_left)
 {
 	for (;;)
 	{
@@ -735,7 +735,7 @@ void test_mode_2p(uint16_t u, uint8_t d)
 		case -6:
 			continue;
 		case -4:
-			attract_2p_2pj(u);
+			attract_2p_2pj(controls_port);
 			return;
 		case -2:
 			game_mode_frame_2p_2pj();
@@ -743,7 +743,7 @@ void test_mode_2p(uint16_t u, uint8_t d)
 		}
 		break;
 	}
-	test_mode_set_seat_characters(d);
+	test_mode_set_seat_characters(scroll_fraction_left);
 }
 
 /* Starts the test mode: clears the tile layers, the scores and the game's variables, and the test mode's
@@ -791,16 +791,15 @@ void test_mode_start_2p(void)
 }
 
 /* Runs a frame of bank 2F's test mode. */
-void test_mode_run(uint8_t d)
+void test_mode_run(uint8_t scroll_fraction_left)
 {
-	uint8_t d_2 = 0;
 	uint8_t saved_b = 0;
 
-	saved_b = d;
+	saved_b = scroll_fraction_left;
 	window_bank = 0x2Fu;
 	set_lines(window_bank);
-	d_2 = saved_b;
-	test_run_page(d_2);
+	scroll_fraction_left = saved_b;
+	test_run_page(scroll_fraction_left);
 }
 
 /* The FIRQ's routine, once the sprite DMA is over: turns the FIRQ and the K053246's interrupt off and
@@ -820,9 +819,9 @@ void firq_handler(void)
 }
 
 /* Gives the first seat Marge (4A38 = 0) and the second Homer (4A39 = 1), then goes on into test_mode_run */
-void test_mode_set_seat_characters(uint8_t d)
+void test_mode_set_seat_characters(uint8_t scroll_fraction_left)
 {
 	seat_characters(0) = 0u;
 	seat_characters(1) = 1u;
-	test_mode_run(d);
+	test_mode_run(scroll_fraction_left);
 }

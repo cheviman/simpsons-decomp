@@ -3,7 +3,7 @@
  *    Description: the players' scores and the high score table
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -22,20 +22,20 @@ void add_score(uint16_t score, uint8_t addition)
 	score_addition = score_additions_ADDRESS + (int8_t)((uint32_t)addition << 1);
 	low = SCORE_ADDITION(score_addition)->low;
 	addition_low = low;
-	score_low = mem_read8(score + 1u);
+	score_low = BCD_WORD(score)->low;
 	low_binary_sum = addition_low + score_low;
 	half_carry = ((addition_low ^ score_low ^ low_binary_sum) >> 4) & 1u;
 	carry = (uint8_t)(addition_low + score_low) < addition_low;
 	low_sum = low_binary_sum;
 	low_digits = konami_daa(low_sum, half_carry, carry);
 	carry = konami_daa_carry(low_sum, half_carry, carry);
-	mem_write8(score + 1u, low_digits);
+	BCD_WORD(score)->low = low_digits;
 	high = SCORE_ADDITION(score_addition)->high;
-	score_high = mem_read8(score);
+	score_high = BCD_WORD(score)->high;
 	high_binary_sum = high + score_high + carry;
 	half_carry = ((high ^ score_high ^ high_binary_sum) >> 4) & 1u;
 	carry = konami_carry_add8(high, score_high, carry);
-	mem_write8(score, konami_daa(high_binary_sum, half_carry, carry));
+	BCD_WORD(score)->high = konami_daa(high_binary_sum, half_carry, carry);
 }
 
 /* Finds the place of the score D in the high score table (A, 0-9; carry when it gets in). */
@@ -54,7 +54,7 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 	{
 		score_compared = ranked_score;
 		score_low_byte = (uint8_t)score_compared;
-		if (mem_read16(high_score_address) <= (uint16_t)(((uint32_t)(score_compared >> 8) << 8) | (score_low_byte & 0xFFu)))
+		if (WORD_VARIABLE(high_score_address)->value <= (uint16_t)(((uint32_t)(score_compared >> 8) << 8) | (score_low_byte & 0xFFu)))
 		{
 			in_high_scores = 1u;
 			score = (score_low_byte & 0xFFu) | ((uint32_t)high_score_place_found << 8);

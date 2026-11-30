@@ -3,7 +3,7 @@
  *    Description: stage 7's boss (Channel 6)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -2619,14 +2619,14 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 {
 	uint32_t action_started = *p_action_started;
 	uint8_t charge_direction = 0;
-	uint16_t animation_number = 0, direction = 0, heading = 0, target = 0, wait = 0;
+	uint16_t animation_number = 0, direction = 0, heading = 0, target = 0, target_player = 0;
 	uint8_t attributes = 0, attributes_2 = 0, state = 0, last_health = 0, vitality = 0, vitality_2 = 0;
 	uint16_t walk_target = 0, own_x = 0, target_x = 0, walk_time = 0, boss_x = 0, target_place_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, walk_time_2 = 0, boss_y = 0, target_y = 0, y_difference = 0, signed_y_difference = 0, y_distance = 0, attack_target = 0;
 
 	walk_target = OBJECT(object)->stage_7_boss.target;
-	wait = walk_target;
+	target_player = walk_target;
 	own_x = OBJECT(object)->x;
-	target_x = mem_read16(wait + 0xCu);
+	target_x = OBJECT(target_player)->x;
 	if ((int16_t)own_x < (int16_t)target_x)
 	{
 		attributes = OBJECT(object)->attributes;
@@ -2635,7 +2635,7 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 			walk_time = OBJECT(object)->stage_7_boss.walk_time;
 			OBJECT(object)->stage_7_boss.walk_time = walk_time + 1u;
 			action_started = 0u;
-			*p_object_2 = wait;
+			*p_object_2 = target_player;
 			*p_action_started = action_started;
 			return;
 		}
@@ -2648,26 +2648,26 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 			walk_time = OBJECT(object)->stage_7_boss.walk_time;
 			OBJECT(object)->stage_7_boss.walk_time = walk_time + 1u;
 			action_started = 0u;
-			*p_object_2 = wait;
+			*p_object_2 = target_player;
 			*p_action_started = action_started;
 			return;
 		}
 	}
 	boss_x = OBJECT(object)->x;
-	target_place_x = mem_read16(wait + 0xCu);
+	target_place_x = OBJECT(target_player)->x;
 	x_difference = boss_x - target_place_x;
 	signed_x_difference = x_difference;
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
 	if ((int16_t)x_distance > 0x40)
 	{
-		wait = stage_7_boss_charge_waits_by_players_ADDRESS + (int8_t)((player_count - 1u) << 1);
+		target_player = stage_7_boss_charge_waits_by_players_ADDRESS + (int8_t)((player_count - 1u) << 1);
 		walk_time_2 = OBJECT(object)->stage_7_boss.walk_time;
-		if ((int16_t)walk_time_2 < (int16_t)CHARGE_WAIT(wait))
+		if ((int16_t)walk_time_2 < (int16_t)CHARGE_WAIT(target_player))
 		{
 			walk_time = OBJECT(object)->stage_7_boss.walk_time;
 			OBJECT(object)->stage_7_boss.walk_time = walk_time + 1u;
 			action_started = 0u;
-			*p_object_2 = wait;
+			*p_object_2 = target_player;
 			*p_action_started = action_started;
 			return;
 		}
@@ -2679,21 +2679,21 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 		animation_number = 0x300u;
 		stage_7_boss_set_animation(object, animation_number);
 		direction = 0x200u;
-		stage_7_boss_set_hit_box(object, &wait, &direction);
-		find_nearest_player(object, &wait, &direction, &action_started);
-		direction = vector_direction_to_offset(object, wait, direction);
+		stage_7_boss_set_hit_box(object, &target_player, &direction);
+		find_nearest_player(object, &target_player, &direction, &action_started);
+		direction = vector_direction_to_offset(object, target_player, direction);
 		charge_direction = (uint8_t)(direction >> 8);
 		OBJECT(object)->stage_7_boss.charge_direction = charge_direction;
 		heading = ((uint32_t)charge_direction << 8) | 0x40u;
 		vector_set_speed_by_direction(object, heading);
 		OBJECT(object)->stage_7_boss.charge_time = 0xA0u;
 		action_started = 1u;
-		*p_object_2 = wait;
+		*p_object_2 = target_player;
 		*p_action_started = action_started;
 		return;
 	}
 	boss_y = OBJECT(object)->y;
-	target_y = mem_read16(wait + 0x11u);
+	target_y = OBJECT(target_player)->y;
 	y_difference = boss_y - target_y;
 	signed_y_difference = y_difference;
 	y_distance = signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference;
@@ -2702,7 +2702,7 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 		walk_time = OBJECT(object)->stage_7_boss.walk_time;
 		OBJECT(object)->stage_7_boss.walk_time = walk_time + 1u;
 		action_started = 0u;
-		*p_object_2 = wait;
+		*p_object_2 = target_player;
 		*p_action_started = action_started;
 		return;
 	}
@@ -2724,7 +2724,7 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 	animation_number = 0x100u;
 	stage_7_boss_set_animation(object, animation_number);
 	stage_7_boss_face_target(object);
-	wait = stage_7_boss_quick_attack_chances_by_players_ADDRESS;
+	target_player = stage_7_boss_quick_attack_chances_by_players_ADDRESS;
 	if (stage_7_boss_quick_attack_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))] <= random_number)
 	{
 		last_health = OBJECT(object)->stage_7_boss.last_health;
@@ -2733,7 +2733,7 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 		{
 			OBJECT(object)->action_step = 0x20u;
 			action_started = 1u;
-			*p_object_2 = wait;
+			*p_object_2 = target_player;
 			*p_action_started = action_started;
 			return;
 		}
@@ -2741,7 +2741,7 @@ void stage_7_boss_approach_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p
 	vitality_2 = OBJECT(object)->vitality;
 	OBJECT(object)->stage_7_boss.last_health = vitality_2;
 	action_started = 1u;
-	*p_object_2 = wait;
+	*p_object_2 = target_player;
 	*p_action_started = action_started;
 }
 
@@ -2751,21 +2751,21 @@ void stage_7_boss_approach_2pj(uint16_t object, uint16_t *p_object_2, uint32_t *
 {
 	uint32_t action_started = *p_action_started;
 	uint8_t charge_direction = 0, height_dx = 0;
-	uint16_t animation_number = 0, direction = 0, target = 0, wait = 0;
+	uint16_t animation_number = 0, direction = 0, target = 0, target_player = 0;
 	uint8_t attributes = 0, attributes_2 = 0, state = 0;
 	uint16_t walk_target = 0, own_x = 0, target_x = 0, boss_x = 0, target_place_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, walk_time = 0, boss_y = 0, target_y = 0, y_difference = 0, signed_y_difference = 0, y_distance = 0, attack_target = 0;
 
 	walk_target = OBJECT(object)->stage_7_boss.target;
-	wait = walk_target;
+	target_player = walk_target;
 	own_x = OBJECT(object)->x;
-	target_x = mem_read16(wait + 0xCu);
+	target_x = OBJECT(target_player)->x;
 	if ((int16_t)own_x < (int16_t)target_x)
 	{
 		attributes = OBJECT(object)->attributes;
 		if ((attributes & 0x40u) != 0u)
 		{
 			action_started = 0u;
-			*p_object_2 = wait;
+			*p_object_2 = target_player;
 			*p_action_started = action_started;
 			return;
 		}
@@ -2776,24 +2776,24 @@ void stage_7_boss_approach_2pj(uint16_t object, uint16_t *p_object_2, uint32_t *
 		if ((attributes_2 & 0x40u) == 0u)
 		{
 			action_started = 0u;
-			*p_object_2 = wait;
+			*p_object_2 = target_player;
 			*p_action_started = action_started;
 			return;
 		}
 	}
 	boss_x = OBJECT(object)->x;
-	target_place_x = mem_read16(wait + 0xCu);
+	target_place_x = OBJECT(target_player)->x;
 	x_difference = boss_x - target_place_x;
 	signed_x_difference = x_difference;
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
 	if ((int16_t)x_distance > 0x40)
 	{
-		wait = stage_7_boss_charge_waits_by_players_ADDRESS_2pj + (int8_t)((player_count - 1u) << 1);
+		target_player = stage_7_boss_charge_waits_by_players_ADDRESS_2pj + (int8_t)((player_count - 1u) << 1);
 		walk_time = OBJECT(object)->stage_7_boss.walk_time;
-		if ((int16_t)walk_time < (int16_t)CHARGE_WAIT(wait))
+		if ((int16_t)walk_time < (int16_t)CHARGE_WAIT(target_player))
 		{
 			action_started = 0u;
-			*p_object_2 = wait;
+			*p_object_2 = target_player;
 			*p_action_started = action_started;
 			return;
 		}
@@ -2806,26 +2806,26 @@ void stage_7_boss_approach_2pj(uint16_t object, uint16_t *p_object_2, uint32_t *
 		animation_number = 0x300u;
 		stage_7_boss_set_animation(object, animation_number);
 		direction = 0x200u;
-		stage_7_boss_set_hit_box(object, &wait, &direction);
-		find_nearest_player(object, &wait, &direction, &action_started);
-		direction = vector_direction_to_offset(object, wait, direction);
+		stage_7_boss_set_hit_box(object, &target_player, &direction);
+		find_nearest_player(object, &target_player, &direction, &action_started);
+		direction = vector_direction_to_offset(object, target_player, direction);
 		charge_direction = (uint8_t)(direction >> 8);
 		OBJECT(object)->stage_7_boss.charge_direction = charge_direction;
 		OBJECT(object)->stage_7_boss.charge_time = 0xA0u;
 		action_started = 1u;
-		*p_object_2 = wait;
+		*p_object_2 = target_player;
 		*p_action_started = action_started;
 		return;
 	}
 	boss_y = OBJECT(object)->y;
-	target_y = mem_read16(wait + 0x11u);
+	target_y = OBJECT(target_player)->y;
 	y_difference = boss_y - target_y;
 	signed_y_difference = y_difference;
 	y_distance = signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference;
 	if ((int16_t)y_distance > 8)
 	{
 		action_started = 0u;
-		*p_object_2 = wait;
+		*p_object_2 = target_player;
 		*p_action_started = action_started;
 		return;
 	}
@@ -2847,22 +2847,22 @@ void stage_7_boss_approach_2pj(uint16_t object, uint16_t *p_object_2, uint32_t *
 	animation_number = 0x100u;
 	stage_7_boss_set_animation(object, animation_number);
 	stage_7_boss_face_target(object);
-	wait = stage_7_boss_quick_attack_chances_by_players_ADDRESS_2pj;
+	target_player = stage_7_boss_quick_attack_chances_by_players_ADDRESS_2pj;
 	if (random_number < (uint8_t)(HIT_BOX(stage_7_boss_hit_boxes_ADDRESS_2pj + (int8_t)(player_count - 1u) + 0x20u)->damage_attack >> 8u))
 	{
-		wait = stage_7_boss_hit_boxes_ADDRESS_2pj + 0x24u;
+		target_player = stage_7_boss_hit_boxes_ADDRESS_2pj + 0x24u;
 		height_dx = (uint8_t)(HIT_BOX(stage_7_boss_hit_boxes_ADDRESS_2pj + (int8_t)(player_count - 1u) + 0x20u)->height_dx >> 8u);
 		unk_48F0 = random_number + (uint8_t)frame_count;
 		if (unk_48F0 < height_dx)
 			OBJECT(object)->flags |= 4u;
 		action_started = 1u;
-		*p_object_2 = wait;
+		*p_object_2 = target_player;
 		*p_action_started = action_started;
 		return;
 	}
 	OBJECT(object)->action_step = 0x20u;
 	action_started = 1u;
-	*p_object_2 = wait;
+	*p_object_2 = target_player;
 	*p_action_started = action_started;
 }
 

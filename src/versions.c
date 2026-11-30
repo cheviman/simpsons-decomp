@@ -13,15 +13,15 @@ uint16_t animate_object(uint16_t object)
 	}
 }
 
-void attract_2p_2pj(uint16_t u)
+void attract_2p_2pj(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 1:
-		attract_2p(u);
+		attract_2p(controls_port);
 		return;
 	default:
-		attract_2pj(u);
+		attract_2pj(controls_port);
 		return;
 	}
 }
@@ -219,34 +219,34 @@ void bonus_1_contest_2p_2pj(void)
 	}
 }
 
-void bonus_1_flight(uint16_t *p_object, uint16_t *p_d)
+void bonus_1_flight(uint16_t *p_object, uint16_t *p_flight_offset_and_b)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		bonus_1_flight_4p(p_object, p_d);
+		bonus_1_flight_4p(p_object, p_flight_offset_and_b);
 		return;
 	case 1:
-		bonus_1_flight_2p(p_object, p_d);
+		bonus_1_flight_2p(p_object, p_flight_offset_and_b);
 		return;
 	default:
-		bonus_1_flight_2pj(p_object, p_d);
+		bonus_1_flight_2pj(p_object, p_flight_offset_and_b);
 		return;
 	}
 }
 
-void bonus_1_press_sound(uint16_t *p_player_records_place, uint16_t *p_d, uint32_t *p_carry)
+void bonus_1_press_sound(uint16_t *p_player_records_place, uint16_t *p_presses_and_player_number, uint32_t *p_carry)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		bonus_1_press_sound_4p(p_player_records_place, p_d, p_carry);
+		bonus_1_press_sound_4p(p_player_records_place, p_presses_and_player_number, p_carry);
 		return;
 	case 1:
-		bonus_1_press_sound_2p(p_player_records_place, p_d, p_carry);
+		bonus_1_press_sound_2p(p_player_records_place, p_presses_and_player_number, p_carry);
 		return;
 	default:
-		bonus_1_press_sound_2pj(p_player_records_place, p_d, p_carry);
+		bonus_1_press_sound_2pj(p_player_records_place, p_presses_and_player_number, p_carry);
 		return;
 	}
 }
@@ -450,63 +450,63 @@ uint32_t bonus_draw_timer(void)
 	}
 }
 
-void bonus_pan(uint16_t *p_step_table, uint16_t *p_d, uint32_t *p_pan_done)
+void bonus_pan(uint16_t *p_step_table, uint16_t *p_bonus_number, uint32_t *p_pan_done)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		bonus_pan_4p(p_step_table, p_d, p_pan_done);
+		bonus_pan_4p(p_step_table, p_bonus_number, p_pan_done);
 		return;
 	case 1:
-		bonus_pan_2p(p_step_table, p_d, p_pan_done);
+		bonus_pan_2p(p_step_table, p_bonus_number, p_pan_done);
 		return;
 	default:
-		bonus_pan_2pj(p_step_table, p_d, p_pan_done);
+		bonus_pan_2pj(p_step_table, p_bonus_number, p_pan_done);
 		return;
 	}
 }
 
-void bonus_results_count_points(uint16_t *p_next_print_place, uint16_t *p_d, uint32_t *p_results_done)
+void bonus_results_count_points(uint16_t *p_next_print_place, uint16_t *p_state_and_frames, uint32_t *p_results_done)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		bonus_results_count_points_4p(p_next_print_place, p_d, p_results_done);
+		bonus_results_count_points_4p(p_next_print_place, p_state_and_frames, p_results_done);
 		return;
 	case 1:
-		bonus_results_count_points_2p(p_next_print_place, p_d, p_results_done);
+		bonus_results_count_points_2p(p_next_print_place, p_state_and_frames, p_results_done);
 		return;
 	default:
-		bonus_results_count_points_2pj(p_next_print_place, p_d, p_results_done);
+		bonus_results_count_points_2pj(p_next_print_place, p_state_and_frames, p_results_done);
 		return;
 	}
 }
 
-void bonus_results_place_next(uint16_t *p_sign_kind, uint16_t *p_d)
+void bonus_results_place_next(uint16_t *p_sign_kind, uint16_t *p_state_and_frames)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		bonus_results_place_next_4p(p_sign_kind, p_d);
+		bonus_results_place_next_4p(p_sign_kind, p_state_and_frames);
 		return;
 	case 1:
-		bonus_results_place_next_2p(p_sign_kind, p_d);
+		bonus_results_place_next_2p(p_sign_kind, p_state_and_frames);
 		return;
 	default:
-		bonus_results_place_next_2pj(p_sign_kind, p_d);
+		bonus_results_place_next_2pj(p_sign_kind, p_state_and_frames);
 		return;
 	}
 }
 
-void bonus_results_start(uint16_t *p_x, uint16_t *p_d, uint32_t *p_results_done)
+void bonus_results_start(uint16_t *p_state_table, uint16_t *p_state_and_frames, uint32_t *p_results_done)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		bonus_results_start_4p(p_x, p_d, p_results_done);
+		bonus_results_start_4p(p_state_table, p_state_and_frames, p_results_done);
 		return;
 	default:
-		bonus_results_start_2p(p_x, p_d, p_results_done);
+		bonus_results_start_2p(p_state_table, p_state_and_frames, p_results_done);
 		return;
 	}
 }
@@ -602,15 +602,15 @@ uint16_t boss_ball_fly_out(uint16_t object, uint16_t target_player)
 	}
 }
 
-uint16_t boss_ball_land(uint16_t object, uint16_t u)
+uint16_t boss_ball_land(uint16_t object, uint16_t states)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return boss_ball_land_4p(object, u);
+		return boss_ball_land_4p(object, states);
 	default:
-		return boss_ball_land_2pj(object, u);
+		return boss_ball_land_2pj(object, states);
 	}
 }
 
@@ -1963,14 +1963,14 @@ uint16_t end_game_4p_2p(void)
 	}
 }
 
-uint16_t ending_staff_roll(uint16_t u)
+uint16_t ending_staff_roll(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		return ending_staff_roll_4p(u);
+		return ending_staff_roll_4p(controls_port);
 	default:
-		return ending_staff_roll_2p(u);
+		return ending_staff_roll_2p(controls_port);
 	}
 }
 
@@ -2167,15 +2167,15 @@ void fireman_goon_setup_4p_2p(uint16_t object)
 	}
 }
 
-uint16_t fireman_goon_throw(uint16_t object, uint16_t u)
+uint16_t fireman_goon_throw(uint16_t object, uint16_t throw_steps)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return fireman_goon_throw_4p(object, u);
+		return fireman_goon_throw_4p(object, throw_steps);
 	default:
-		return fireman_goon_throw_2pj(object, u);
+		return fireman_goon_throw_2pj(object, throw_steps);
 	}
 }
 
@@ -2283,30 +2283,30 @@ uint16_t food_update_4p_2p(uint16_t object, uint8_t state)
 	}
 }
 
-void football_player_check_hit(uint16_t object, uint16_t u)
+void football_player_check_hit(uint16_t object, uint16_t hitter)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		football_player_check_hit_4p(object, u);
+		football_player_check_hit_4p(object, hitter);
 		return;
 	default:
-		football_player_check_hit_2pj(object, u);
+		football_player_check_hit_2pj(object, hitter);
 		return;
 	}
 }
 
-void football_player_run(uint16_t object, uint16_t u)
+void football_player_run(uint16_t object, uint16_t enemy_handlers)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		football_player_run_4p(object, u);
+		football_player_run_4p(object, enemy_handlers);
 		return;
 	default:
-		football_player_run_2pj(object, u);
+		football_player_run_2pj(object, enemy_handlers);
 		return;
 	}
 }
@@ -2364,15 +2364,15 @@ void ghost_on_rope_hurt_start(uint16_t object)
 	}
 }
 
-uint16_t ghost_on_rope_watch(uint16_t object, uint16_t u)
+uint16_t ghost_on_rope_watch(uint16_t object, uint16_t step_handlers)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return ghost_on_rope_watch_4p(object, u);
+		return ghost_on_rope_watch_4p(object, step_handlers);
 	default:
-		return ghost_on_rope_watch_2pj(object, u);
+		return ghost_on_rope_watch_2pj(object, step_handlers);
 	}
 }
 
@@ -3124,15 +3124,15 @@ uint16_t object_take_special_hit(uint16_t object, uint16_t hitter)
 	}
 }
 
-uint16_t obstacle_smashed(uint16_t object, uint16_t u)
+uint16_t obstacle_smashed(uint16_t object, uint16_t states)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return obstacle_smashed_4p(object, u);
+		return obstacle_smashed_4p(object, states);
 	default:
-		return obstacle_smashed_2pj(object, u);
+		return obstacle_smashed_2pj(object, states);
 	}
 }
 
@@ -3251,28 +3251,28 @@ void player_attack_end(uint16_t animation_offsets, uint16_t player)
 	}
 }
 
-void player_attack_move(uint16_t y, uint16_t player)
+void player_attack_move(uint16_t spark_height, uint16_t player)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		player_attack_move_4p(y, player);
+		player_attack_move_4p(spark_height, player);
 		return;
 	default:
-		player_attack_move_2p(y, player);
+		player_attack_move_2p(spark_height, player);
 		return;
 	}
 }
 
-void player_attack_walking(uint16_t y, uint16_t player)
+void player_attack_walking(uint16_t spark_height, uint16_t player)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		player_attack_walking_4p(y, player);
+		player_attack_walking_4p(spark_height, player);
 		return;
 	default:
-		player_attack_walking_2p(y, player);
+		player_attack_walking_2p(spark_height, player);
 		return;
 	}
 }
@@ -3442,16 +3442,16 @@ void player_second_sprite_run(uint16_t object)
 	}
 }
 
-void player_stand(uint16_t y, uint16_t player)
+void player_stand(uint16_t state_handlers, uint16_t player)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		player_stand_4p(y, player);
+		player_stand_4p(state_handlers, player);
 		return;
 	default:
-		player_stand_2pj(y, player);
+		player_stand_2pj(state_handlers, player);
 		return;
 	}
 }
@@ -3580,16 +3580,16 @@ void police_car_hit(uint16_t object)
 	}
 }
 
-void post_bonus_2_scene(uint16_t u)
+void post_bonus_2_scene(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		post_bonus_2_scene_4p(u);
+		post_bonus_2_scene_4p(controls_port);
 		return;
 	default:
-		post_bonus_2_scene_2pj(u);
+		post_bonus_2_scene_2pj(controls_port);
 		return;
 	}
 }
@@ -3667,15 +3667,15 @@ uint16_t rescued_maggie_run_4p_2p(uint16_t maggie, uint8_t state)
 	}
 }
 
-uint16_t rescued_maggie_sound(uint16_t d)
+uint16_t rescued_maggie_sound(uint16_t state)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return rescued_maggie_sound_4p(d);
+		return rescued_maggie_sound_4p(state);
 	default:
-		return rescued_maggie_sound_2pj(d);
+		return rescued_maggie_sound_2pj(state);
 	}
 }
 
@@ -3707,15 +3707,15 @@ void rising_zombie_wait(uint16_t object)
 	}
 }
 
-uint16_t robot_advance_shock_sparks(uint16_t object, uint16_t steps)
+uint16_t robot_advance_shock_sparks(uint16_t object, uint16_t child)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return robot_advance_shock_sparks_4p(object, steps);
+		return robot_advance_shock_sparks_4p(object, child);
 	default:
-		return robot_advance_shock_sparks_2pj(object, steps);
+		return robot_advance_shock_sparks_2pj(object, child);
 	}
 }
 
@@ -3817,27 +3817,27 @@ void robot_put_in_pieces(uint16_t object)
 	}
 }
 
-uint16_t robot_shock_91_sparks(uint16_t object, uint16_t steps)
+uint16_t robot_shock_91_sparks(uint16_t object, uint16_t child)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return robot_shock_91_sparks_4p(object, steps);
+		return robot_shock_91_sparks_4p(object, child);
 	default:
-		return robot_shock_91_sparks_2pj(object, steps);
+		return robot_shock_91_sparks_2pj(object, child);
 	}
 }
 
-uint16_t robot_shock_92_sparks(uint16_t object, uint16_t steps)
+uint16_t robot_shock_92_sparks(uint16_t object, uint16_t child)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return robot_shock_92_sparks_4p(object, steps);
+		return robot_shock_92_sparks_4p(object, child);
 	default:
-		return robot_shock_92_sparks_2pj(object, steps);
+		return robot_shock_92_sparks_2pj(object, child);
 	}
 }
 
@@ -3864,14 +3864,14 @@ uint16_t scripted_object_play_sound(uint16_t object)
 	}
 }
 
-uint16_t seat_choose_character(uint16_t player, uint16_t u)
+uint16_t seat_choose_character(uint16_t player, uint16_t slot)
 {
 	switch (simpsons_version)
 	{
 	case 1:
-		return seat_choose_character_2p(player, u);
+		return seat_choose_character_2p(player, slot);
 	default:
-		return seat_choose_character_2pj(player, u);
+		return seat_choose_character_2pj(player, slot);
 	}
 }
 
@@ -3938,15 +3938,15 @@ uint16_t stage_1_end_car_sound(uint16_t first_part)
 	}
 }
 
-void stage_1_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_1_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_1_title_card_4p(p_x, p_u);
+		stage_1_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_1_title_card_2p(p_x, p_u);
+		stage_1_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -3965,15 +3965,15 @@ void stage_2_end_put_players(uint16_t default_object)
 	}
 }
 
-void stage_2_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_2_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_2_title_card_4p(p_x, p_u);
+		stage_2_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_2_title_card_2p(p_x, p_u);
+		stage_2_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -3990,26 +3990,26 @@ uint16_t stage_3_boss_attack_or_wait(uint16_t object, uint16_t target)
 	}
 }
 
-uint16_t stage_3_boss_strike_frames(uint16_t object, uint16_t damage, uint16_t u)
+uint16_t stage_3_boss_strike_frames(uint16_t object, uint16_t damage, uint16_t child_handlers)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return stage_3_boss_strike_frames_4p(object, damage, u);
+		return stage_3_boss_strike_frames_4p(object, damage, child_handlers);
 	default:
-		return stage_3_boss_strike_frames_2pj(object, damage, u);
+		return stage_3_boss_strike_frames_2pj(object, damage, child_handlers);
 	}
 }
 
-uint32_t stage_3_cemetery_end_phase_4p_2p(uint16_t u, uint32_t left_caller)
+uint32_t stage_3_cemetery_end_phase_4p_2p(uint16_t controls_port, uint32_t left_caller)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		return stage_3_cemetery_end_phase_4p(u, left_caller);
+		return stage_3_cemetery_end_phase_4p(controls_port, left_caller);
 	default:
-		return stage_3_cemetery_end_phase_2p(u, left_caller);
+		return stage_3_cemetery_end_phase_2p(controls_port, left_caller);
 	}
 }
 
@@ -4037,15 +4037,15 @@ uint32_t stage_3_forest_end_phase_4p_2p(void)
 	}
 }
 
-void stage_3_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_3_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_3_title_card_4p(p_x, p_u);
+		stage_3_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_3_title_card_2p(p_x, p_u);
+		stage_3_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -4085,15 +4085,15 @@ void stage_4_setup(void)
 	}
 }
 
-void stage_4_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_4_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_4_title_card_4p(p_x, p_u);
+		stage_4_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_4_title_card_2p(p_x, p_u);
+		stage_4_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -4109,29 +4109,29 @@ uint32_t stage_5_begin_4p_2p(uint16_t palette_job, uint32_t left_caller)
 	}
 }
 
-void stage_5_closing_scene(uint16_t u)
+void stage_5_closing_scene(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_5_closing_scene_4p(u);
+		stage_5_closing_scene_4p(controls_port);
 		return;
 	default:
-		stage_5_closing_scene_2p(u);
+		stage_5_closing_scene_2p(controls_port);
 		return;
 	}
 }
 
-void stage_5_end_set_up(uint16_t *p_default_object, uint16_t *p_u)
+void stage_5_end_set_up(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		stage_5_end_set_up_4p(p_default_object, p_u);
+		stage_5_end_set_up_4p(p_default_object, p_controls_port);
 		return;
 	default:
-		stage_5_end_set_up_2pj(p_default_object, p_u);
+		stage_5_end_set_up_2pj(p_default_object, p_controls_port);
 		return;
 	}
 }
@@ -4172,15 +4172,15 @@ void stage_5_setup(void)
 	}
 }
 
-void stage_5_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_5_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_5_title_card_4p(p_x, p_u);
+		stage_5_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_5_title_card_2p(p_x, p_u);
+		stage_5_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -4196,28 +4196,28 @@ uint32_t stage_6_begin_4p_2p(uint16_t palette_job, uint32_t left_caller)
 	}
 }
 
-void stage_6_closing_scene_4p_2p(uint16_t u)
+void stage_6_closing_scene_4p_2p(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_6_closing_scene_4p(u);
+		stage_6_closing_scene_4p(controls_port);
 		return;
 	default:
-		stage_6_closing_scene_2p(u);
+		stage_6_closing_scene_2p(controls_port);
 		return;
 	}
 }
 
-uint16_t stage_6_end_effect(uint16_t u)
+uint16_t stage_6_end_effect(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return stage_6_end_effect_4p(u);
+		return stage_6_end_effect_4p(controls_port);
 	default:
-		return stage_6_end_effect_2pj(u);
+		return stage_6_end_effect_2pj(controls_port);
 	}
 }
 
@@ -4234,15 +4234,15 @@ void stage_6_setup(void)
 	}
 }
 
-void stage_6_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_6_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_6_title_card_4p(p_x, p_u);
+		stage_6_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_6_title_card_2p(p_x, p_u);
+		stage_6_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -4286,14 +4286,14 @@ void stage_7_boss_take_hit(uint16_t object)
 	}
 }
 
-uint32_t stage_7_closing_scene_4p_2p(uint16_t u, uint32_t left_caller)
+uint32_t stage_7_closing_scene_4p_2p(uint16_t controls_port, uint32_t left_caller)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		return stage_7_closing_scene_4p(u, left_caller);
+		return stage_7_closing_scene_4p(controls_port, left_caller);
 	default:
-		return stage_7_closing_scene_2p(u, left_caller);
+		return stage_7_closing_scene_2p(controls_port, left_caller);
 	}
 }
 
@@ -4338,15 +4338,15 @@ void stage_7_setup(void)
 	}
 }
 
-void stage_7_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_7_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_7_title_card_4p(p_x, p_u);
+		stage_7_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_7_title_card_2p(p_x, p_u);
+		stage_7_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -4362,15 +4362,15 @@ uint16_t stage_7_title_second_picture(void)
 	}
 }
 
-void stage_7_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_7_title_show(uint16_t *p_card_steps, uint16_t *p_text)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_7_title_show_4p(p_x, p_text);
+		stage_7_title_show_4p(p_card_steps, p_text);
 		return;
 	default:
-		stage_7_title_show_2p(p_x, p_text);
+		stage_7_title_show_2p(p_card_steps, p_text);
 		return;
 	}
 }
@@ -4454,16 +4454,16 @@ void stage_8_boss_run_around(uint16_t boss, uint16_t enemy_handlers)
 	}
 }
 
-void stage_8_boss_take_hits(uint16_t boss, uint16_t u)
+void stage_8_boss_take_hits(uint16_t boss, uint16_t hitter)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		stage_8_boss_take_hits_4p(boss, u);
+		stage_8_boss_take_hits_4p(boss, hitter);
 		return;
 	default:
-		stage_8_boss_take_hits_2pj(boss, u);
+		stage_8_boss_take_hits_2pj(boss, hitter);
 		return;
 	}
 }
@@ -4479,16 +4479,16 @@ uint32_t stage_8_closing_scene_4p_2p(uint32_t left_caller)
 	}
 }
 
-void stage_8_end_show(uint16_t *p_default_object, uint16_t *p_u)
+void stage_8_end_show(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		stage_8_end_show_4p(p_default_object, p_u);
+		stage_8_end_show_4p(p_default_object, p_controls_port);
 		return;
 	default:
-		stage_8_end_show_2pj(p_default_object, p_u);
+		stage_8_end_show_2pj(p_default_object, p_controls_port);
 		return;
 	}
 }
@@ -4530,30 +4530,30 @@ void stage_8_setup(void)
 	}
 }
 
-void stage_8_start(uint16_t u)
+void stage_8_start(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		stage_8_start_4p(u);
+		stage_8_start_4p(controls_port);
 		return;
 	default:
-		stage_8_start_2pj(u);
+		stage_8_start_2pj(controls_port);
 		return;
 	}
 }
 
-void stage_8_start_finish(uint16_t *p_x, uint16_t *p_u)
+void stage_8_start_finish(uint16_t *p_scene_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		stage_8_start_finish_4p(p_x, p_u);
+		stage_8_start_finish_4p(p_scene_steps, p_controls_port);
 		return;
 	default:
-		stage_8_start_finish_2pj(p_x, p_u);
+		stage_8_start_finish_2pj(p_scene_steps, p_controls_port);
 		return;
 	}
 }
@@ -4598,40 +4598,40 @@ void stage_8_start_run_players(uint16_t *p_object, uint16_t *p_player_states)
 	}
 }
 
-void stage_8_start_show(uint16_t *p_default_object, uint16_t *p_u)
+void stage_8_start_show(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		stage_8_start_show_4p(p_default_object, p_u);
+		stage_8_start_show_4p(p_default_object, p_controls_port);
 		return;
 	default:
-		stage_8_start_show_2pj(p_default_object, p_u);
+		stage_8_start_show_2pj(p_default_object, p_controls_port);
 		return;
 	}
 }
 
-uint32_t stage_8_story_4p_2p(uint16_t u, uint32_t left_caller)
+uint32_t stage_8_story_4p_2p(uint16_t controls_port, uint32_t left_caller)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		return stage_8_story_4p(u, left_caller);
+		return stage_8_story_4p(controls_port, left_caller);
 	default:
-		return stage_8_story_2p(u, left_caller);
+		return stage_8_story_2p(controls_port, left_caller);
 	}
 }
 
-void stage_8_title_card_4p_2p(uint16_t *p_x, uint16_t *p_u)
+void stage_8_title_card_4p_2p(uint16_t *p_card_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_8_title_card_4p(p_x, p_u);
+		stage_8_title_card_4p(p_card_steps, p_controls_port);
 		return;
 	default:
-		stage_8_title_card_2p(p_x, p_u);
+		stage_8_title_card_2p(p_card_steps, p_controls_port);
 		return;
 	}
 }
@@ -4650,16 +4650,16 @@ void stage_boss_check_hit(uint16_t object, uint16_t health_limits, uint16_t *p_o
 	}
 }
 
-void stage_end_jump_away(uint16_t *p_jump_steps, uint16_t *p_u)
+void stage_end_jump_away(uint16_t *p_jump_steps, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		stage_end_jump_away_4p(p_jump_steps, p_u);
+		stage_end_jump_away_4p(p_jump_steps, p_controls_port);
 		return;
 	default:
-		stage_end_jump_away_2pj(p_jump_steps, p_u);
+		stage_end_jump_away_2pj(p_jump_steps, p_controls_port);
 		return;
 	}
 }
@@ -4678,15 +4678,15 @@ void stage_end_jumper_last_leg(uint16_t object)
 	}
 }
 
-uint16_t stage_end_jumper_wait(uint16_t object, uint16_t u)
+uint16_t stage_end_jumper_wait(uint16_t object, uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return stage_end_jumper_wait_4p(object, u);
+		return stage_end_jumper_wait_4p(object, controls_port);
 	default:
-		return stage_end_jumper_wait_2pj(object, u);
+		return stage_end_jumper_wait_2pj(object, controls_port);
 	}
 }
 
@@ -4704,15 +4704,15 @@ void stage_end_run_jumpers(uint16_t *p_object, uint16_t *p_steps)
 	}
 }
 
-void stage_end_show_players(uint16_t *p_default_object, uint16_t *p_u)
+void stage_end_show_players(uint16_t *p_default_object, uint16_t *p_controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_end_show_players_4p(p_default_object, p_u);
+		stage_end_show_players_4p(p_default_object, p_controls_port);
 		return;
 	default:
-		stage_end_show_players_2p(p_default_object, p_u);
+		stage_end_show_players_2p(p_default_object, p_controls_port);
 		return;
 	}
 }
@@ -4765,28 +4765,28 @@ uint16_t stage_over_4p_2p(void)
 	}
 }
 
-void stage_play_frame_4p_2p(uint16_t *p_u, uint32_t *p_left_caller)
+void stage_play_frame_4p_2p(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_play_frame_4p(p_u, p_left_caller);
+		stage_play_frame_4p(p_coin_slot, p_left_caller);
 		return;
 	default:
-		stage_play_frame_2p(p_u, p_left_caller);
+		stage_play_frame_2p(p_coin_slot, p_left_caller);
 		return;
 	}
 }
 
-void stage_players_exit_4p_2p(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_players_out)
+void stage_players_exit_4p_2p(uint16_t *p_coin_slot, uint32_t *p_left_caller, uint32_t *p_players_out)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_players_exit_4p(p_u, p_left_caller, p_players_out);
+		stage_players_exit_4p(p_coin_slot, p_left_caller, p_players_out);
 		return;
 	default:
-		stage_players_exit_2p(p_u, p_left_caller, p_players_out);
+		stage_players_exit_2p(p_coin_slot, p_left_caller, p_players_out);
 		return;
 	}
 }
@@ -4804,18 +4804,18 @@ void stage_setup_start(void)
 	}
 }
 
-void stage_title_card(uint16_t u)
+void stage_title_card(uint16_t controls_port)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		stage_title_card_4p(u);
+		stage_title_card_4p(controls_port);
 		return;
 	case 1:
-		stage_title_card_2p(u);
+		stage_title_card_2p(controls_port);
 		return;
 	default:
-		stage_title_card_2pj(u);
+		stage_title_card_2pj(controls_port);
 		return;
 	}
 }
@@ -4859,26 +4859,26 @@ void story_1_end_sounds(void)
 	}
 }
 
-uint16_t story_1_pan_right(uint16_t x)
+uint16_t story_1_pan_right(uint16_t scene_steps)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return story_1_pan_right_4p(x);
+		return story_1_pan_right_4p(scene_steps);
 	default:
-		return story_1_pan_right_2pj(x);
+		return story_1_pan_right_2pj(scene_steps);
 	}
 }
 
-uint16_t story_1_redraw(uint16_t x)
+uint16_t story_1_redraw(uint16_t scene_steps)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		return story_1_redraw_4p(x);
+		return story_1_redraw_4p(scene_steps);
 	default:
-		return story_1_redraw_2p(x);
+		return story_1_redraw_2p(scene_steps);
 	}
 }
 
@@ -4962,28 +4962,28 @@ void story_actor_next_operation(uint16_t script, uint16_t *p_object, uint16_t *p
 	}
 }
 
-uint16_t story_actor_remove(uint16_t object, uint16_t u)
+uint16_t story_actor_remove(uint16_t object, uint16_t operations)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		return story_actor_remove_4p(object, u);
+		return story_actor_remove_4p(object, operations);
 	default:
-		return story_actor_remove_2pj(object, u);
+		return story_actor_remove_2pj(object, operations);
 	}
 }
 
-void story_actor_run(uint16_t *p_object, uint16_t *p_object_2)
+void story_actor_run(uint16_t *p_object, uint16_t *p_u)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		story_actor_run_4p(p_object, p_object_2);
+		story_actor_run_4p(p_object, p_u);
 		return;
 	default:
-		story_actor_run_2pj(p_object, p_object_2);
+		story_actor_run_2pj(p_object, p_u);
 		return;
 	}
 }
@@ -5016,57 +5016,57 @@ void teacup_goon_knocked_fall(uint16_t object)
 	}
 }
 
-void test_choose_setting(uint16_t setting, uint16_t *p_d, uint32_t *p_setting_chosen)
+void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t *p_setting_chosen)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		test_choose_setting_4p(setting, p_d, p_setting_chosen);
+		test_choose_setting_4p(setting, p_text_and_choice, p_setting_chosen);
 		return;
 	default:
-		test_choose_setting_2p(setting, p_d, p_setting_chosen);
+		test_choose_setting_2p(setting, p_text_and_choice, p_setting_chosen);
 		return;
 	}
 }
 
-void test_colour_row(uint16_t *p_row, uint16_t *p_u, uint16_t *p_colour)
+void test_colour_row(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		test_colour_row_4p(p_row, p_u, p_colour);
+		test_colour_row_4p(p_row, p_menu_lines, p_colour);
 		return;
 	default:
-		test_colour_row_2p(p_row, p_u, p_colour);
+		test_colour_row_2p(p_row, p_menu_lines, p_colour);
 		return;
 	}
 }
 
-void test_menu_update(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		test_menu_update_4p(p_d, p_line_chosen);
+		test_menu_update_4p(p_menu_line, p_line_chosen);
 		return;
 	default:
-		test_menu_update_2p(p_d, p_line_chosen);
+		test_menu_update_2p(p_menu_line, p_line_chosen);
 		return;
 	}
 }
 
-void test_music_play(uint16_t *p_d, uint32_t *p_carry)
+void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_carry)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		test_music_play_4p(p_d, p_carry);
+		test_music_play_4p(p_sound_test_command, p_carry);
 		return;
 	case 1:
-		test_music_play_2p(p_d, p_carry);
+		test_music_play_2p(p_sound_test_command, p_carry);
 		return;
 	default:
-		test_music_play_2pj(p_d, p_carry);
+		test_music_play_2pj(p_sound_test_command, p_carry);
 		return;
 	}
 }
@@ -5093,25 +5093,25 @@ uint16_t test_ram_words(uint16_t count, uint16_t start)
 	}
 }
 
-uint16_t test_rom_check_6g(uint16_t d)
+uint16_t test_rom_check_6g(uint16_t menu_line)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		return test_rom_check_6g_4p(d);
+		return test_rom_check_6g_4p(menu_line);
 	default:
-		return test_rom_check_6g_2p(d);
+		return test_rom_check_6g_2p(menu_line);
 	}
 }
 
-uint16_t test_rom_check_7g(uint16_t d)
+uint16_t test_rom_check_7g(uint16_t menu_line)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		return test_rom_check_7g_4p(d);
+		return test_rom_check_7g_4p(menu_line);
 	default:
-		return test_rom_check_7g_2p(d);
+		return test_rom_check_7g_2p(menu_line);
 	}
 }
 
@@ -5126,15 +5126,15 @@ uint16_t test_rom_check_start(void)
 	}
 }
 
-void test_run_page(uint8_t d)
+void test_run_page(uint8_t scroll_fraction_left)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		test_run_page_4p(d);
+		test_run_page_4p(scroll_fraction_left);
 		return;
 	default:
-		test_run_page_2p(d);
+		test_run_page_2p(scroll_fraction_left);
 		return;
 	}
 }
@@ -5151,18 +5151,18 @@ uint16_t test_silence(void)
 	}
 }
 
-void test_sound_play(uint16_t *p_d, uint32_t *p_carry)
+void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_carry)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		test_sound_play_4p(p_d, p_carry);
+		test_sound_play_4p(p_sound_test_command, p_carry);
 		return;
 	case 1:
-		test_sound_play_2p(p_d, p_carry);
+		test_sound_play_2p(p_sound_test_command, p_carry);
 		return;
 	default:
-		test_sound_play_2pj(p_d, p_carry);
+		test_sound_play_2pj(p_sound_test_command, p_carry);
 		return;
 	}
 }
@@ -5178,15 +5178,15 @@ uint16_t test_sum_sprite_rom(uint16_t sum)
 	}
 }
 
-void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_d)
+void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 {
 	switch (simpsons_version)
 	{
 	case 0:
-		test_sum_tile_rom_4p(p_sum, p_d);
+		test_sum_tile_rom_4p(p_sum, p_output_and_rom_byte);
 		return;
 	default:
-		test_sum_tile_rom_2p(p_sum, p_d);
+		test_sum_tile_rom_2p(p_sum, p_output_and_rom_byte);
 		return;
 	}
 }
@@ -5363,16 +5363,16 @@ void wrestler_beaten_wait(uint16_t object, uint16_t palette_job)
 	}
 }
 
-void wrestler_blink_out(uint16_t object, uint8_t d, uint32_t carry)
+void wrestler_blink_out(uint16_t object, uint8_t state, uint32_t carry)
 {
 	switch (simpsons_version)
 	{
 	case 0:
 	case 1:
-		wrestler_blink_out_4p(object, d, carry);
+		wrestler_blink_out_4p(object, state, carry);
 		return;
 	default:
-		wrestler_blink_out_2pj(object, d, carry);
+		wrestler_blink_out_2pj(object, state, carry);
 		return;
 	}
 }

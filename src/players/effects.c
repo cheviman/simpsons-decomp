@@ -3,7 +3,7 @@
  *    Description: a player's blinking, hit sparks, balloons and voices: the second sprite at +60 and the sounds by character
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -167,19 +167,19 @@ void player_hurt_voice(uint16_t player)
 }
 
 /* Flashes the player's palette (palette effect 22 plus its character). */
-uint16_t player_flash_palette(uint16_t y, uint16_t player)
+uint16_t player_flash_palette(uint16_t state_handlers, uint16_t player)
 {
-	uint16_t palette = 0, y_2 = 0;
+	uint16_t palette = 0;
 	uint16_t saved_y = 0;
 	uint8_t kind = 0;
 
-	saved_y = y;
+	saved_y = state_handlers;
 	palette_request_kind = 2u;
 	kind = OBJECT(player)->kind;
 	palette = (uint8_t)(0x22u + kind);
 	vector_palette_request(player, palette);
-	y_2 = saved_y;
-	return y_2;
+	state_handlers = saved_y;
+	return state_handlers;
 }
 
 /* Marks the player in the air. */
@@ -282,7 +282,7 @@ uint16_t player_show_hit_spark(uint16_t spark_height, uint16_t player)
 	player_y = OBJECT(player)->y;
 	OBJECT(player + 0x60u)->y = player_y - 0x20u;
 	z = OBJECT(player)->z;
-	OBJECT(player + 0x60u)->z = mem_read8(spark_height) + z + 0x20u;
+	OBJECT(player + 0x60u)->z = HIT_SPARK_HEIGHT(spark_height) + z + 0x20u;
 	object_hit = OBJECT(player)->player.object_hit;
 	hit_object = object_hit;
 	hit_x = OBJECT(hit_object)->x;

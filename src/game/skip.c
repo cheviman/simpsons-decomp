@@ -3,7 +3,7 @@
  *    Description: whether a player's button skips what is on (a story)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -38,7 +38,7 @@ void check_skip(uint16_t wait, uint16_t *p_presses_addresses, uint32_t *p_skippe
 			if ((player_bits & 1u) != 0u)
 			{
 				presses_addresses = player_presses_ADDRESS;
-				if ((mem_read8(player_presses[(int8_t)((uint8_t)((uint32_t)skip_player << 1)) / 2]) & 0x30u) != 0u)
+				if ((BYTE_VARIABLE(player_presses[(int8_t)((uint8_t)((uint32_t)skip_player << 1)) / 2])->value & 0x30u) != 0u)
 				{
 					skip_wait = 0u;
 					skipped = 1u;

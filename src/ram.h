@@ -3,7 +3,7 @@
  *    Description: the game's variables, tables, board registers and structures
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    27-11-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -27511,12 +27511,21 @@ struct palette_job
 struct sprite_entry
 {
 	uint16_t borrowed_object;
-	uint8_t colour;
-	uint8_t priority;
-	uint8_t zoom_x;
-	uint8_t pad_05[0x1];
-	uint8_t zoom_y;
-	uint8_t pad_07[0x1];
+	union
+	{
+		uint16_t priority_and_colour;
+		uint8_t colour;
+	};
+	union
+	{
+		uint16_t zoom_x_word;
+		uint8_t zoom_x;
+	};
+	union
+	{
+		uint16_t zoom_y_word;
+		uint8_t zoom_y;
+	};
 	uint16_t x;
 	uint16_t y;
 	uint16_t code;
@@ -27649,6 +27658,291 @@ struct camera_check
 		};
 	};
 	uint8_t kind;
+};
+
+struct byte_variable
+{
+	uint8_t value;
+};
+
+struct word_variable
+{
+	uint16_t value;
+};
+
+struct bcd_word
+{
+	uint8_t low;
+	uint8_t high;
+};
+
+struct floor_cell
+{
+	uint8_t value;
+};
+
+struct name_initials
+{
+	uint8_t initial_3;
+	uint8_t initial_2;
+	uint8_t initial_1;
+};
+
+struct name_entry_rank
+{
+	uint8_t place;
+	uint8_t player;
+};
+
+struct name_entry_slot
+{
+	uint8_t initial;
+	uint16_t sprites;
+	uint8_t place;
+};
+
+struct carried_offset
+{
+	uint8_t height;
+	uint8_t x;
+};
+
+struct path_loop
+{
+	uint8_t loops;
+	uint16_t next;
+	uint16_t again;
+};
+
+struct cage_part_offset
+{
+	int8_t dz;
+	int8_t dy;
+	int8_t dx;
+};
+
+struct high_score_record
+{
+	uint8_t pad_00[0x2];
+	uint8_t icon;
+	uint16_t score;
+	uint8_t initial_3;
+	uint8_t initial_2;
+	uint8_t initial_1;
+};
+
+struct story_operation
+{
+	uint8_t operation;
+};
+
+struct story_kind_operands
+{
+	uint8_t animation;
+	uint8_t kind;
+};
+
+struct story_animation_operands
+{
+	uint8_t animation;
+};
+
+struct story_place_operands
+{
+	uint16_t z;
+	uint16_t y;
+	uint16_t x;
+};
+
+struct story_speed_operands
+{
+	uint16_t z_speed;
+	uint16_t y_speed;
+	uint16_t x_speed;
+};
+
+struct story_acceleration_operands
+{
+	uint16_t acceleration_z;
+	uint16_t acceleration_y;
+	uint16_t acceleration_x;
+};
+
+struct story_acceleration_xy_operands
+{
+	uint16_t acceleration_y;
+	uint16_t acceleration_x;
+};
+
+struct object_variable
+{
+	uint16_t object;
+};
+
+struct story_variable_operands
+{
+	uint16_t variable;
+};
+
+struct story_face_operands
+{
+	uint16_t variable;
+	uint8_t animation;
+};
+
+struct story_target_operands
+{
+	uint8_t walk_speed;
+	uint8_t margin;
+};
+
+struct story_wait_operands
+{
+	uint8_t wait;
+};
+
+struct story_hit_box_operands
+{
+	uint8_t height;
+	uint8_t depth;
+	uint8_t width;
+};
+
+struct story_line_up_operands
+{
+	uint8_t z_step;
+	int8_t x_step;
+	uint16_t z;
+	uint16_t y;
+	uint16_t x;
+};
+
+struct story_sound_if_player_operands
+{
+	uint8_t player;
+	uint16_t sound;
+};
+
+struct story_sound_operands
+{
+	uint16_t command;
+};
+
+struct story_attributes_operands
+{
+	uint8_t attributes;
+};
+
+struct story_players_animation_operands
+{
+	uint8_t new_animation;
+	uint8_t when_animation;
+};
+
+struct story_height_operands
+{
+	uint8_t height;
+};
+
+struct story_camera_operands
+{
+	uint16_t target_camera_x;
+};
+
+struct story_set_variable_operands
+{
+	uint8_t value;
+	uint16_t variable;
+};
+
+struct story_x_operands
+{
+	uint16_t x;
+};
+
+struct story_place_players_operands
+{
+	uint8_t run_in;
+	uint16_t y;
+	uint16_t x;
+};
+
+struct story_floor_operands
+{
+	uint8_t floor;
+};
+
+struct story_wait_or_presses_operands
+{
+	uint8_t step;
+	uint8_t frames;
+};
+
+struct story_child_slot
+{
+	uint16_t child;
+};
+
+struct story_player_offset
+{
+	uint16_t y;
+	uint16_t x;
+};
+
+struct queued_sound
+{
+	uint16_t command;
+};
+
+struct camera_scroll
+{
+	uint8_t scrolls;
+	uint8_t rows;
+	uint8_t columns;
+	uint8_t layer_b_edges;
+	uint8_t layer_a_edges;
+	uint8_t ratio;
+	uint8_t main_layer;
+};
+
+struct scroll_part
+{
+	uint16_t command;
+	int16_t start_camera_x;
+};
+
+struct scroll_axis
+{
+	uint8_t fraction;
+	uint16_t position;
+};
+
+struct map_offset
+{
+	uint16_t value;
+};
+
+struct floor_map_cell
+{
+	uint8_t value;
+};
+
+struct depth_row
+{
+	uint16_t first;
+};
+
+struct palette_effect_repeat_step
+{
+	uint16_t target;
+	uint8_t repeats;
+	uint8_t command;
+};
+
+struct test_page_menu
+{
+	uint16_t cursor_variable;
+	uint8_t length;
 };
 
 #pragma pack(pop)
@@ -27792,6 +28086,53 @@ _Static_assert(sizeof(struct attract_picture) == 0x5, "struct attract_picture ha
 _Static_assert(sizeof(struct story_object_start) == 0xA, "struct story_object_start has the size of the program ROM's records");
 _Static_assert(sizeof(struct camera_entry) == 0x4, "struct camera_entry has the size of the program ROM's records");
 _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the size of the program ROM's records");
+_Static_assert(sizeof(struct byte_variable) == 0x1, "struct byte_variable has the size of the game's blocks");
+_Static_assert(sizeof(struct word_variable) == 0x2, "struct word_variable has the size of the game's blocks");
+_Static_assert(sizeof(struct bcd_word) == 0x2, "struct bcd_word has the size of the game's blocks");
+_Static_assert(sizeof(struct floor_cell) == 0x1, "struct floor_cell has the size of the game's blocks");
+_Static_assert(sizeof(struct name_initials) == 0x3, "struct name_initials has the size of the game's blocks");
+_Static_assert(sizeof(struct name_entry_rank) == 0x2, "struct name_entry_rank has the size of the game's blocks");
+_Static_assert(sizeof(struct name_entry_slot) == 0x4, "struct name_entry_slot has the size of the game's blocks");
+_Static_assert(sizeof(struct carried_offset) == 0x2, "struct carried_offset has the size of the program ROM's records");
+_Static_assert(sizeof(struct path_loop) == 0x5, "struct path_loop has the size of the program ROM's records");
+_Static_assert(sizeof(struct cage_part_offset) == 0x3, "struct cage_part_offset has the size of the program ROM's records");
+_Static_assert(sizeof(struct high_score_record) == 0x8, "struct high_score_record has the size of the game's blocks");
+_Static_assert(sizeof(struct story_operation) == 0x1, "struct story_operation has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_kind_operands) == 0x2, "struct story_kind_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_animation_operands) == 0x1, "struct story_animation_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_place_operands) == 0x6, "struct story_place_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_speed_operands) == 0x6, "struct story_speed_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_acceleration_operands) == 0x6, "struct story_acceleration_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_acceleration_xy_operands) == 0x4, "struct story_acceleration_xy_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct object_variable) == 0x2, "struct object_variable has the size of the game's blocks");
+_Static_assert(sizeof(struct story_variable_operands) == 0x2, "struct story_variable_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_face_operands) == 0x3, "struct story_face_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_target_operands) == 0x2, "struct story_target_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_wait_operands) == 0x1, "struct story_wait_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_hit_box_operands) == 0x3, "struct story_hit_box_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_line_up_operands) == 0x8, "struct story_line_up_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_sound_if_player_operands) == 0x3, "struct story_sound_if_player_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_sound_operands) == 0x2, "struct story_sound_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_attributes_operands) == 0x1, "struct story_attributes_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_players_animation_operands) == 0x2, "struct story_players_animation_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_height_operands) == 0x1, "struct story_height_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_camera_operands) == 0x2, "struct story_camera_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_set_variable_operands) == 0x3, "struct story_set_variable_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_x_operands) == 0x2, "struct story_x_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_place_players_operands) == 0x5, "struct story_place_players_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_floor_operands) == 0x1, "struct story_floor_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_wait_or_presses_operands) == 0x2, "struct story_wait_or_presses_operands has the size of the program ROM's records");
+_Static_assert(sizeof(struct story_child_slot) == 0x2, "struct story_child_slot has the size of the game's blocks");
+_Static_assert(sizeof(struct story_player_offset) == 0x4, "struct story_player_offset has the size of the program ROM's records");
+_Static_assert(sizeof(struct queued_sound) == 0x2, "struct queued_sound has the size of the game's blocks");
+_Static_assert(sizeof(struct camera_scroll) == 0x7, "struct camera_scroll has the size of the program ROM's records");
+_Static_assert(sizeof(struct scroll_part) == 0x4, "struct scroll_part has the size of the program ROM's records");
+_Static_assert(sizeof(struct scroll_axis) == 0x3, "struct scroll_axis has the size of the game's blocks");
+_Static_assert(sizeof(struct map_offset) == 0x2, "struct map_offset has the size of the game's blocks");
+_Static_assert(sizeof(struct floor_map_cell) == 0x1, "struct floor_map_cell has the size of the game's blocks");
+_Static_assert(sizeof(struct depth_row) == 0x2, "struct depth_row has the size of the game's blocks");
+_Static_assert(sizeof(struct palette_effect_repeat_step) == 0x4, "struct palette_effect_repeat_step has the size of the program ROM's records");
+_Static_assert(sizeof(struct test_page_menu) == 0x3, "struct test_page_menu has the size of the program ROM's records");
 
 #define ANIMATION_SET(address) ((const struct animation_set *)data_record((address), sizeof(struct animation_set)))
 #define SHADOW_SPRITE(address) ((const struct shadow_sprite *)data_record((address), sizeof(struct shadow_sprite)))
@@ -28013,6 +28354,113 @@ _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the 
 #define BEHAVIOUR_ACTION(address) (*(const uint8_t *)data_record((address), 1))
 #define BEHAVIOUR_ACTION_16(address) (*(const uint16_t *)data_record((address), 2))
 #define BEHAVIOUR_ACTION_32(address) (*(const uint32_t *)data_record((address), 4))
+#define BYTE_VARIABLE(address) ((struct byte_variable *)ram((address), sizeof(struct byte_variable)))
+#define WORD_VARIABLE(address) ((struct word_variable *)ram((address), sizeof(struct word_variable)))
+#define BCD_WORD(address) ((struct bcd_word *)ram((address), sizeof(struct bcd_word)))
+#define FLOOR_CELL(address) ((struct floor_cell *)ram((address), sizeof(struct floor_cell)))
+#define NAME_INITIALS(address) ((struct name_initials *)ram((address), sizeof(struct name_initials)))
+#define NAME_ENTRY_RANK(address) ((struct name_entry_rank *)ram((address), sizeof(struct name_entry_rank)))
+#define NAME_ENTRY_SLOT(address) ((struct name_entry_slot *)ram((address), sizeof(struct name_entry_slot)))
+#define CARRIED_OFFSET(address) ((const struct carried_offset *)data_record((address), sizeof(struct carried_offset)))
+#define SINE(address) (*(const uint8_t *)data_record((address), 1))
+#define SINE_16(address) (*(const uint16_t *)data_record((address), 2))
+#define SINE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define BCD_BIT_VALUE(address) (*(const uint8_t *)data_record((address), 1))
+#define BCD_BIT_VALUE_16(address) (*(const uint16_t *)data_record((address), 2))
+#define BCD_BIT_VALUE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define HIT_LIMIT(address) (*(const uint8_t *)data_record((address), 1))
+#define HIT_LIMIT_16(address) (*(const uint16_t *)data_record((address), 2))
+#define HIT_LIMIT_32(address) (*(const uint32_t *)data_record((address), 4))
+#define FOOD_PATTERN(address) (*(const uint8_t *)data_record((address), 1))
+#define FOOD_PATTERN_16(address) (*(const uint16_t *)data_record((address), 2))
+#define FOOD_PATTERN_32(address) (*(const uint32_t *)data_record((address), 4))
+#define JUMP_ATTACK_SETTING(address) (*(const uint16_t *)data_record((address), 2))
+#define JUMP_ATTACK_SETTING_8(address) (*(const uint8_t *)data_record((address), 1))
+#define JUMP_ATTACK_SETTING_32(address) (*(const uint32_t *)data_record((address), 4))
+#define HIT_SPARK_HEIGHT(address) (*(const uint8_t *)data_record((address), 1))
+#define HIT_SPARK_HEIGHT_16(address) (*(const uint16_t *)data_record((address), 2))
+#define HIT_SPARK_HEIGHT_32(address) (*(const uint32_t *)data_record((address), 4))
+#define SCRIPT_COMMAND(address) (*(const uint8_t *)data_record((address), 1))
+#define SCRIPT_COMMAND_16(address) (*(const uint16_t *)data_record((address), 2))
+#define SCRIPT_COMMAND_32(address) (*(const uint32_t *)data_record((address), 4))
+#define DOOR_SPAWN_LIST(address) (*(const uint16_t *)data_record((address), 2))
+#define DOOR_SPAWN_LIST_8(address) (*(const uint8_t *)data_record((address), 1))
+#define DOOR_SPAWN_LIST_32(address) (*(const uint32_t *)data_record((address), 4))
+#define SPAWN_LIST(address) (*(const uint16_t *)data_record((address), 2))
+#define SPAWN_LIST_8(address) (*(const uint8_t *)data_record((address), 1))
+#define SPAWN_LIST_32(address) (*(const uint32_t *)data_record((address), 4))
+#define BONUS_PLAYER_RECORD(address) (*(const uint16_t *)data_record((address), 2))
+#define BONUS_PLAYER_RECORD_8(address) (*(const uint8_t *)data_record((address), 1))
+#define BONUS_PLAYER_RECORD_32(address) (*(const uint32_t *)data_record((address), 4))
+#define SPRITE_CODE(address) (*(const uint16_t *)data_record((address), 2))
+#define SPRITE_CODE_8(address) (*(const uint8_t *)data_record((address), 1))
+#define SPRITE_CODE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define FLOOR_TEMPLATE_CELL(address) (*(const uint8_t *)data_record((address), 1))
+#define FLOOR_TEMPLATE_CELL_16(address) (*(const uint16_t *)data_record((address), 2))
+#define FLOOR_TEMPLATE_CELL_32(address) (*(const uint32_t *)data_record((address), 4))
+#define PATH_LOOP(address) ((const struct path_loop *)data_record((address), sizeof(struct path_loop)))
+#define CAGE_PART_OFFSET(address) ((const struct cage_part_offset *)data_record((address), sizeof(struct cage_part_offset)))
+#define SCRIPT_OPERAND(address) (*(const uint8_t *)data_record((address), 1))
+#define SCRIPT_OPERAND_16(address) (*(const uint16_t *)data_record((address), 2))
+#define SCRIPT_OPERAND_32(address) (*(const uint32_t *)data_record((address), 4))
+#define HIGH_SCORE_RECORD(address) ((struct high_score_record *)ram((address), sizeof(struct high_score_record)))
+#define STORY_OPERATION(address) ((const struct story_operation *)data_record((address), sizeof(struct story_operation)))
+#define STORY_KIND_OPERANDS(address) ((const struct story_kind_operands *)data_record((address), sizeof(struct story_kind_operands)))
+#define STORY_ANIMATION_OPERANDS(address) ((const struct story_animation_operands *)data_record((address), sizeof(struct story_animation_operands)))
+#define STORY_PLACE_OPERANDS(address) ((const struct story_place_operands *)data_record((address), sizeof(struct story_place_operands)))
+#define STORY_SPEED_OPERANDS(address) ((const struct story_speed_operands *)data_record((address), sizeof(struct story_speed_operands)))
+#define STORY_ACCELERATION_OPERANDS(address) ((const struct story_acceleration_operands *)data_record((address), sizeof(struct story_acceleration_operands)))
+#define STORY_ACCELERATION_XY_OPERANDS(address) ((const struct story_acceleration_xy_operands *)data_record((address), sizeof(struct story_acceleration_xy_operands)))
+#define OBJECT_VARIABLE(address) ((struct object_variable *)ram((address), sizeof(struct object_variable)))
+#define STORY_VARIABLE_OPERANDS(address) ((const struct story_variable_operands *)data_record((address), sizeof(struct story_variable_operands)))
+#define STORY_FACE_OPERANDS(address) ((const struct story_face_operands *)data_record((address), sizeof(struct story_face_operands)))
+#define STORY_TARGET_OPERANDS(address) ((const struct story_target_operands *)data_record((address), sizeof(struct story_target_operands)))
+#define STORY_WAIT_OPERANDS(address) ((const struct story_wait_operands *)data_record((address), sizeof(struct story_wait_operands)))
+#define STORY_HIT_BOX_OPERANDS(address) ((const struct story_hit_box_operands *)data_record((address), sizeof(struct story_hit_box_operands)))
+#define STORY_LINE_UP_OPERANDS(address) ((const struct story_line_up_operands *)data_record((address), sizeof(struct story_line_up_operands)))
+#define STORY_SOUND_IF_PLAYER_OPERANDS(address) ((const struct story_sound_if_player_operands *)data_record((address), sizeof(struct story_sound_if_player_operands)))
+#define STORY_SOUND_OPERANDS(address) ((const struct story_sound_operands *)data_record((address), sizeof(struct story_sound_operands)))
+#define STORY_ATTRIBUTES_OPERANDS(address) ((const struct story_attributes_operands *)data_record((address), sizeof(struct story_attributes_operands)))
+#define STORY_PLAYERS_ANIMATION_OPERANDS(address) ((const struct story_players_animation_operands *)data_record((address), sizeof(struct story_players_animation_operands)))
+#define STORY_HEIGHT_OPERANDS(address) ((const struct story_height_operands *)data_record((address), sizeof(struct story_height_operands)))
+#define STORY_CAMERA_OPERANDS(address) ((const struct story_camera_operands *)data_record((address), sizeof(struct story_camera_operands)))
+#define STORY_SET_VARIABLE_OPERANDS(address) ((const struct story_set_variable_operands *)data_record((address), sizeof(struct story_set_variable_operands)))
+#define STORY_X_OPERANDS(address) ((const struct story_x_operands *)data_record((address), sizeof(struct story_x_operands)))
+#define STORY_PLACE_PLAYERS_OPERANDS(address) ((const struct story_place_players_operands *)data_record((address), sizeof(struct story_place_players_operands)))
+#define STORY_FLOOR_OPERANDS(address) ((const struct story_floor_operands *)data_record((address), sizeof(struct story_floor_operands)))
+#define STORY_WAIT_OR_PRESSES_OPERANDS(address) ((const struct story_wait_or_presses_operands *)data_record((address), sizeof(struct story_wait_or_presses_operands)))
+#define PLAYER_VOICE(address) (*(const uint16_t *)data_record((address), 2))
+#define PLAYER_VOICE_8(address) (*(const uint8_t *)data_record((address), 1))
+#define PLAYER_VOICE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define STORY_CHILD_SLOT(address) ((struct story_child_slot *)ram((address), sizeof(struct story_child_slot)))
+#define STORY_PLAYER_OFFSET(address) ((const struct story_player_offset *)data_record((address), sizeof(struct story_player_offset)))
+#define LINE_UP_ORDER(address) (*(const uint8_t *)data_record((address), 1))
+#define LINE_UP_ORDER_16(address) (*(const uint16_t *)data_record((address), 2))
+#define LINE_UP_ORDER_32(address) (*(const uint32_t *)data_record((address), 4))
+#define EEPROM_SIGNAL(address) (*(const uint8_t *)data_record((address), 1))
+#define EEPROM_SIGNAL_16(address) (*(const uint16_t *)data_record((address), 2))
+#define EEPROM_SIGNAL_32(address) (*(const uint32_t *)data_record((address), 4))
+#define QUEUED_SOUND(address) ((struct queued_sound *)ram((address), sizeof(struct queued_sound)))
+#define CAMERA_SCROLL(address) ((const struct camera_scroll *)data_record((address), sizeof(struct camera_scroll)))
+#define SCROLL_PART(address) ((const struct scroll_part *)data_record((address), sizeof(struct scroll_part)))
+#define SCROLL_AXIS(address) ((struct scroll_axis *)ram((address), sizeof(struct scroll_axis)))
+#define MAP_OFFSET(address) ((struct map_offset *)ram((address), sizeof(struct map_offset)))
+#define BLOCK_TILE(address) (*(const uint8_t *)data_record((address), 1))
+#define BLOCK_TILE_16(address) (*(const uint16_t *)data_record((address), 2))
+#define BLOCK_TILE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define BLOCK_TILE_FLAG(address) (*(const uint8_t *)data_record((address), 1))
+#define BLOCK_TILE_FLAG_16(address) (*(const uint16_t *)data_record((address), 2))
+#define BLOCK_TILE_FLAG_32(address) (*(const uint32_t *)data_record((address), 4))
+#define FLOOR_MAP_CELL(address) ((struct floor_map_cell *)ram((address), sizeof(struct floor_map_cell)))
+#define DEPTH_ROW(address) ((struct depth_row *)ram((address), sizeof(struct depth_row)))
+#define PALETTE_EFFECT_REPEAT_STEP(address) ((const struct palette_effect_repeat_step *)data_record((address), sizeof(struct palette_effect_repeat_step)))
+#define SCENE_MUSIC_ADDRESS(address) (*(const uint16_t *)data_record((address), 2))
+#define SCENE_MUSIC_ADDRESS_8(address) (*(const uint8_t *)data_record((address), 1))
+#define SCENE_MUSIC_ADDRESS_32(address) (*(const uint32_t *)data_record((address), 4))
+#define SCENE_MUSIC_COMMAND(address) (*(const uint16_t *)data_record((address), 2))
+#define SCENE_MUSIC_COMMAND_8(address) (*(const uint8_t *)data_record((address), 1))
+#define SCENE_MUSIC_COMMAND_32(address) (*(const uint32_t *)data_record((address), 4))
+#define TEST_PAGE_MENU(address) ((const struct test_page_menu *)data_record((address), sizeof(struct test_page_menu)))
 
 /* the program ROM's tables of records, by name: name[i].field */
 #define bonus_1_players_ADDRESS 0x7BD0u    /* 021BD0 */
