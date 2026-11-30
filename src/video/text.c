@@ -3,7 +3,7 @@
  *    Description: the text printers: the game's texts, texts at an address, hex digits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -136,7 +136,7 @@ uint16_t print_hex_byte(uint16_t place, uint16_t value)
 }
 
 /* Prints D as four hex digits at the tile RAM's X in the colour at 48F0. */
-uint16_t print_hex_word_4p(uint16_t place, uint16_t value)
+uint16_t print_hex_word(uint16_t place, uint16_t value)
 {
 	uint8_t colour = 0, low_byte = 0;
 	uint16_t low_byte_and_colour = 0;
@@ -151,86 +151,4 @@ uint16_t print_hex_word_4p(uint16_t place, uint16_t value)
 	low_byte = (uint8_t)(low_byte_and_colour >> 8);
 	value = ((uint32_t)low_byte << 8) | colour;
 	return value;
-}
-
-/* Prints D as four hex digits at the tile RAM's X in the colour at 48F0. */
-uint16_t print_hex_word_2pj(uint16_t place, uint16_t value)
-{
-	uint8_t kept_low_byte = 0;
-
-	kept_low_byte = (uint8_t)value;
-	value = (value & ~0xFFu) | hex_colour;
-	place = print_hex_byte(place, value);
-	value = ((uint32_t)kept_low_byte << 8) | hex_colour;
-	print_hex_byte(place, value);
-	return value;
-}
-
-/* Prints character B (its four tiles from (B - 30) x 4) in 2 x 2 tiles at X, in colour A */
-void print_big_character_2p(uint16_t x, uint16_t d)
-{
-	uint8_t b = 0;
-
-	b = ((d - 0x30u) << 1) << 1;
-	mem_write8(x - 0x2000u, ((d & ~0xFFu) | b) >> 8);
-	mem_write8(x, b);
-	b++;
-	mem_write8(x - 0x1FFFu, ((d & ~0xFFu) | b) >> 8);
-	mem_write8(x + 1u, b);
-	b++;
-	mem_write8(x - 0x1FC0u, ((d & ~0xFFu) | b) >> 8);
-	mem_write8(x + 0x40u, b);
-	b++;
-	mem_write8(x - 0x1FBFu, ((d & ~0xFFu) | b) >> 8);
-	mem_write8(x + 0x41u, b);
-}
-
-/* Prints character B (its four tiles from (B - 30) x 4) in 2 x 2 tiles at X, in colour A */
-uint32_t print_big_character_2pj(uint16_t x, uint16_t d)
-{
-	uint32_t carry = 0;
-	uint8_t b = 0;
-
-	b = (d - 0x30u) << 1;
-	carry = (int8_t)b < 0;
-	b = (uint32_t)b << 1;
-	io_write8(x - 0x2000u, ((d & ~0xFFu) | b) >> 8);
-	io_write8(x, b);
-	b++;
-	io_write8(x - 0x1FFFu, ((d & ~0xFFu) | b) >> 8);
-	mem_write8(x + 1u, b);
-	b++;
-	io_write8(x - 0x1FC0u, ((d & ~0xFFu) | b) >> 8);
-	mem_write8(x + 0x40u, b);
-	b++;
-	io_write8(x - 0x1FBFu, ((d & ~0xFFu) | b) >> 8);
-	mem_write8(x + 0x41u, b);
-	return carry;
-}
-
-/* Prints A's two BCD digits at X in colour B, a blank (tile 10) for a leading 0 */
-void print_two_digits(uint16_t place, uint16_t d)
-{
-	uint8_t a = 0, high_digit = 0;
-	uint8_t saved_bcd_byte = 0;
-	uint8_t high_nibble = 0;
-	uint16_t tile_place = 0;
-
-	a = (uint8_t)(d >> 8);
-	saved_bcd_byte = a;
-	high_nibble = (((a >> 1) >> 1) >> 1) >> 1;
-	high_digit = high_nibble;
-	if (high_nibble == 0u)
-		high_digit = 0x10u;
-	io_write8(place - 0x2000u, (uint8_t)d);
-	tile_place = place;
-	place = tile_place + 1u;
-	io_write8(tile_place, high_digit);
-	mem_write8(place - 0x2000u, (uint8_t)d);
-	mem_write8(place, saved_bcd_byte & 0xFu);
-}
-
-void sub_078F4E(void)
-{
-	lost_stack(0x078F4Eu);
 }

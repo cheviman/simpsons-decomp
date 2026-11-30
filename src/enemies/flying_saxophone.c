@@ -3,7 +3,7 @@
  *    Description: stage 6's flying kind B8 thrower (type FC) and its shots (5280 type F3)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -40,14 +40,14 @@ void flying_saxophone_face_player(uint16_t object)
 
 /* Sets the flyer up leaping in big from the front with a sound, with its heading, sweep and descent from
    the flying_saxophone tables and 1200 frames to stay. */
-void flying_saxophone_setup_4p(uint16_t object)
+void flying_saxophone_setup(uint16_t object)
 {
 	uint8_t variant = 0;
 	uint16_t command = 0, setup = 0;
 	uint8_t parameter = 0, parameter_2 = 0, state = 0;
 	uint16_t descent_slowdown_value = 0, descent_speed = 0;
 
-	setup = flying_saxophone_object_setup_ADDRESS_4p;
+	setup = flying_saxophone_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	OBJECT(object)->zoom_x = 0x80u;
 	OBJECT(object)->zoom_y = 0x80u;
@@ -66,46 +66,7 @@ void flying_saxophone_setup_4p(uint16_t object)
 	OBJECT(object)->attributes = 0x20u;
 	OBJECT(object)->x = 0xE0u;
 	command = 0x301u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->x_speed = 0x300;
-	OBJECT(object)->y_speed = -0x80;
-	OBJECT(object)->z_speed = 0x200;
-	OBJECT(object)->flying_saxophone.stay_time = 0x4B0u;
-	vector_choose_nearest_player(object);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-}
-
-/* Sets the flyer up leaping in big from the front with a sound, with its heading, sweep and descent from
-   the flying_saxophone tables and 1200 frames to stay. */
-void flying_saxophone_setup_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t variant = 0;
-	uint16_t command = 0, setup = 0;
-	uint8_t parameter = 0, parameter_2 = 0, state = 0;
-	uint16_t descent_slowdown_value = 0, descent_speed = 0;
-
-	setup = flying_saxophone_object_setup_ADDRESS_2pj;
-	vector_object_setup(object, setup);
-	OBJECT(object)->zoom_x = 0x80u;
-	OBJECT(object)->zoom_y = 0x80u;
-	OBJECT(object)->flags = 0x98u;
-	OBJECT(object)->floor_z = 0u;
-	parameter = OBJECT(object)->parameter;
-	variant = parameter;
-	OBJECT(object)->flying_saxophone.sweep_way = flying_saxophone_sweep_ways[(int8_t)variant];
-	OBJECT(object)->flying_saxophone.heading = (OBJECT(object)->flying_saxophone.heading & 0xFFu) | ((flying_saxophone_headings[(int8_t)variant] & 0xFFu) << 8u);
-	OBJECT(object)->flying_saxophone.sweep_rate = flying_saxophone_sweep_rates[(int8_t)variant];
-	descent_slowdown_value = flying_saxophone_descent_slowdowns[(int8_t)((uint8_t)((uint32_t)variant << 1)) / 2];
-	OBJECT(object)->flying_saxophone.descent_slowdown = descent_slowdown_value;
-	parameter_2 = OBJECT(object)->parameter;
-	descent_speed = flying_saxophone_descent_y_speeds[(int8_t)((uint8_t)((uint32_t)parameter_2 << 1)) / 2];
-	OBJECT(object)->flying_saxophone.descent_y_speed = descent_speed;
-	OBJECT(object)->attributes = 0x20u;
-	OBJECT(object)->x = 0xE0u;
-	command = 0x301u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(object)->x_speed = 0x300;
 	OBJECT(object)->y_speed = -0x80;
 	OBJECT(object)->z_speed = 0x200;
@@ -301,7 +262,7 @@ void flying_saxophone_fly(uint16_t object)
 }
 
 /* Throws three shots in a row, 7 frames apart, with a sound at the first, still flying. */
-void flying_saxophone_volley_4p(uint16_t object)
+void flying_saxophone_volley(uint16_t object)
 {
 	uint32_t slot_found = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
@@ -320,45 +281,7 @@ void flying_saxophone_volley_4p(uint16_t object)
 	if (shots_left == 4u)
 	{
 		command = 0xF00u;
-		vector_queue_sound_4p(command);
-	}
-	shots_left_2 = OBJECT(object)->flying_saxophone.shots_left;
-	OBJECT(object)->flying_saxophone.shots_left = shots_left_2 - 1u;
-	if (shots_left_2 == 1u)
-	{
-		OBJECT(object)->state = 2u;
-		OBJECT(object)->animation = 0x80u;
-		flying_saxophone_choose_throw_wait(object);
-		return;
-	}
-	OBJECT(object)->animation = 0x95u;
-	shots_left_3 = OBJECT(object)->flying_saxophone.shots_left;
-	leftover_y = flying_saxophone_volley_shots[shots_left_3 & 3u];
-	vector_spawn_child(object, &ignored16, &ignored16_2, &ignored16_3, &slot_found);
-	flying_saxophone_next_throw_wait(object);
-}
-
-/* Throws three shots in a row, 7 frames apart, with a sound at the first, still flying. */
-void flying_saxophone_volley_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, slot_found = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-	uint8_t timer = 0, shots_left = 0, shots_left_2 = 0, shots_left_3 = 0;
-
-	flying_saxophone_bob(object);
-	flying_saxophone_steer(object);
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
-	if (timer != 1u)
-	{
-		flying_saxophone_face_player(object);
-		return;
-	}
-	shots_left = OBJECT(object)->flying_saxophone.shots_left;
-	if (shots_left == 4u)
-	{
-		command = 0xF00u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &slot_found);
+		vector_queue_sound(command);
 	}
 	shots_left_2 = OBJECT(object)->flying_saxophone.shots_left;
 	OBJECT(object)->flying_saxophone.shots_left = shots_left_2 - 1u;
@@ -442,7 +365,7 @@ void flying_saxophone_hurt(uint16_t object)
 }
 
 /* Stops the hit flyer, keeps its height and plays its hurt animation for 30 frames with its sound. */
-void flying_saxophone_hurt_start_4p(uint16_t object)
+void flying_saxophone_hurt_start(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
@@ -456,29 +379,7 @@ void flying_saxophone_hurt_start_4p(uint16_t object)
 	OBJECT(object)->flying_saxophone.kept_height = z;
 	OBJECT(object)->timer = 0x1Eu;
 	command = 0x5300u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->animation = 0x89u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-}
-
-/* Stops the hit flyer, keeps its height and plays its hurt animation for 30 frames with its sound. */
-void flying_saxophone_hurt_start_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t action_step = 0;
-	uint16_t z = 0;
-
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->y_speed = 0;
-	OBJECT(object)->z_speed = 0;
-	z = OBJECT(object)->z;
-	OBJECT(object)->flying_saxophone.kept_height = z;
-	OBJECT(object)->timer = 0x1Eu;
-	command = 0x5300u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(object)->animation = 0x89u;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
@@ -546,30 +447,13 @@ void flying_saxophone_die(uint16_t object)
 }
 
 /* Stops the beaten flyer with its sound and its falling animation. */
-void flying_saxophone_die_start_4p(uint16_t object)
+void flying_saxophone_die_start(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
 
 	command = 0x5300u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->y_speed = 0;
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->animation = 0x88u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-}
-
-/* Stops the beaten flyer with its sound and its falling animation. */
-void flying_saxophone_die_start_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t action_step = 0;
-
-	command = 0x5300u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->flags = 0x88u;
@@ -579,7 +463,7 @@ void flying_saxophone_die_start_2pj(uint16_t object)
 }
 
 /* Pulls the beaten flyer down; when it lands, plays a sound. */
-void flying_saxophone_die_fall_4p(uint16_t object)
+void flying_saxophone_die_fall(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -592,27 +476,7 @@ void flying_saxophone_die_fall_4p(uint16_t object)
 		return;
 	}
 	command = 0x7700u;
-	vector_queue_sound_4p(command);
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-	flying_saxophone_die_end(object);
-}
-
-/* Pulls the beaten flyer down; when it lands, plays a sound. */
-void flying_saxophone_die_fall_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t action_step = 0;
-
-	vector_apply_gravity(object, &ignored16, &landed);
-	if (landed == 0u)
-	{
-		flying_saxophone_die_end(object);
-		return;
-	}
-	command = 0x7700u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	flying_saxophone_die_end(object);

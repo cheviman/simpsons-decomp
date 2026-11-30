@@ -3,7 +3,7 @@
  *    Description: stage 4's kind 10 scenery: what rises at the end and what comes down
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -40,7 +40,7 @@ uint16_t moes_street_scenery_riser_start(uint16_t object)
 }
 
 /* Waits until the stage's boss is beaten, then starts rising (sound 1500 for the second one). */
-void moes_street_scenery_riser_wait_boss_4p(uint16_t object)
+void moes_street_scenery_riser_wait_boss(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t parameter = 0, state = 0;
@@ -51,29 +51,7 @@ void moes_street_scenery_riser_wait_boss_4p(uint16_t object)
 	if (parameter != 0u)
 	{
 		command = 0x1500u;
-		vector_queue_sound_4p(command);
-	}
-	OBJECT(object)->z_speed = 0x40;
-	OBJECT(object)->timer = 4u;
-	OBJECT(object)->moes_street_scenery_riser.rise_steps = 8u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-}
-
-/* Waits until the stage's boss is beaten, then starts rising (sound 1500 for the second one). */
-void moes_street_scenery_riser_wait_boss_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t parameter = 0, state = 0;
-
-	if (boss_beaten == 0u)
-		return;
-	parameter = OBJECT(object)->parameter;
-	if (parameter != 0u)
-	{
-		command = 0x1500u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+		vector_queue_sound(command);
 	}
 	OBJECT(object)->z_speed = 0x40;
 	OBJECT(object)->timer = 4u;
@@ -197,7 +175,7 @@ void moes_street_scenery_dropper_wait(uint16_t object)
 }
 
 /* Starts coming down for 64 frames (sound 1300 for the first). */
-void moes_street_scenery_dropper_come_down_4p(uint16_t object)
+void moes_street_scenery_dropper_come_down(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, parameter = 0, state = 0;
@@ -210,30 +188,7 @@ void moes_street_scenery_dropper_come_down_4p(uint16_t object)
 	if (parameter == 0u)
 	{
 		command = 0x1300u;
-		vector_queue_sound_4p(command);
-	}
-	OBJECT(object)->timer = 0x40u;
-	OBJECT(object)->z_speed = -0x80;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-}
-
-/* Starts coming down for 64 frames (sound 1300 for the first). */
-void moes_street_scenery_dropper_come_down_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t timer = 0, parameter = 0, state = 0;
-
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
-	if (timer != 1u)
-		return;
-	parameter = OBJECT(object)->parameter;
-	if (parameter == 0u)
-	{
-		command = 0x1300u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+		vector_queue_sound(command);
 	}
 	OBJECT(object)->timer = 0x40u;
 	OBJECT(object)->z_speed = -0x80;
@@ -301,17 +256,17 @@ uint16_t moes_street_scenery_dropper_write_floor(uint16_t object)
 		floor_row = OBJECT(object)->moes_street_scenery_dropper.floor_row;
 		floor_column &= 0x3Fu;
 		floor_place = floor_row + floor_column;
-		FLOOR_CELL(floor_place)->value = FLOOR_COLUMN(column)->row_0;
+		mem_write8(floor_place, FLOOR_COLUMN(column)->row_0);
 		row = FLOOR_COLUMN(column)->row_1;
-		FLOOR_CELL(floor_place + 0x40u)->value = row;
+		mem_write8(floor_place + 0x40u, row);
 		row_2 = FLOOR_COLUMN(column)->row_2;
-		FLOOR_CELL(floor_place + 0x80u)->value = row_2;
+		mem_write8(floor_place + 0x80u, row_2);
 		row_3 = FLOOR_COLUMN(column)->row_3;
-		FLOOR_CELL(floor_place + 0xC0u)->value = row_3;
+		mem_write8(floor_place + 0xC0u, row_3);
 		row_4 = FLOOR_COLUMN(column)->row_4;
-		FLOOR_CELL(floor_place + 0x100u)->value = row_4;
+		mem_write8(floor_place + 0x100u, row_4);
 		row_5 = FLOOR_COLUMN(column)->row_5;
-		FLOOR_CELL(floor_place + 0x140u)->value = row_5;
+		mem_write8(floor_place + 0x140u, row_5);
 		floor_column++;
 		columns_to_write = floor_columns_left;
 		floor_columns_left = columns_to_write - 1u;

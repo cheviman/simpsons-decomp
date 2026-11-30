@@ -3,7 +3,7 @@
  *    Description: the attract's opening and the family's profiles
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The attract's opening, by its substep */
-void attract_opening(uint16_t controls_port)
+void attract_opening(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -24,7 +24,7 @@ void attract_opening(uint16_t controls_port)
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case 2:
 			attract_opening_zoom();
@@ -54,7 +54,7 @@ void attract_opening(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case 20:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		case 22:
 			attract_homer_scene_start();
@@ -90,7 +90,7 @@ void attract_opening(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case 44:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		case 46:
 			attract_marge_scene_start();
@@ -105,7 +105,7 @@ void attract_opening(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case 54:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case 56:
 			attract_marge_profile_type();
@@ -129,10 +129,10 @@ void attract_opening(uint16_t controls_port)
 			attract_leap_end();
 			return;
 		case 70:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 72:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 74:
 			move = (uint16_t)leftover_y;
@@ -156,25 +156,25 @@ void attract_opening(uint16_t controls_port)
 		case -16:
 			continue;
 		case -14:
-			attract_opening_end(controls_port);
+			attract_opening_end(u);
 			return;
 		case -12:
-			attract_bart(controls_port);
+			attract_bart(u);
 			return;
 		case -10:
-			attract_homer(controls_port);
+			attract_homer(u);
 			return;
 		case -8:
-			attract_lisa(controls_port);
+			attract_lisa(u);
 			return;
 		case -6:
-			attract_marge(controls_port);
+			attract_marge(u);
 			return;
 		case -4:
-			attract_leap(controls_port);
+			attract_leap(u);
 			return;
 		case -2:
-			attract_last_screen(controls_port);
+			attract_last_screen(u);
 			return;
 		}
 		break;
@@ -183,7 +183,7 @@ void attract_opening(uint16_t controls_port)
 }
 
 /* Sets the opening up: palettes, the layers, the attract song and the big picture at full zoom */
-void attract_opening_start_4p(uint16_t palette_job)
+void attract_opening_start(uint16_t palette_job)
 {
 	uint8_t tile_code = 0;
 	uint16_t command = 0, object = 0, picture = 0, request = 0, tile = 0;
@@ -220,60 +220,7 @@ void attract_opening_start_4p(uint16_t palette_job)
 	} while (tile != 0x3800u);
 	attract_draw_layers();
 	command = 0x8000u;
-	vector_queue_sound_4p(command);
-	object = OBJECT_ADDRESS(14);
-	picture = attract_opening_picture_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(14))->action = 0xFFu;
-	OBJECT(OBJECT_ADDRESS(14))->action_step = 0u;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_x = 0xFFu;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_y = 0xFFu;
-	OBJECT(OBJECT_ADDRESS(14))->attributes = 0x30u;
-	attract_put_picture(&object, &picture);
-	OBJECT(object - 0x60u)->flags = 0x90u;
-	step_timer = (step_timer & 0xFFu) | 0xA000u;
-	step_phase++;
-}
-
-/* Sets the opening up: palettes, the layers, the attract song and the big picture at full zoom */
-void attract_opening_start_2pj(uint16_t palette_job)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t tile_code = 0;
-	uint16_t command = 0, object = 0, picture = 0, request = 0, tile = 0;
-	uint16_t layer_a_tile = 0, layer_b_tile = 0;
-
-	palette_request_kind = 3u;
-	request = 0x7A53u;
-	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 1u;
-	request = 0xF02u;
-	vector_palette_request(palette_job, request);
-	attract_reset_layers();
-	layer_a_scroll_x = 0x10u;
-	layer_b_scroll_x = 0x10u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
-	tile = 0x2800u;
-	tile_code = 0x10u;
-	do
-	{
-		mem_write8(tile - 0x2000u, 0u);
-		layer_a_tile = tile;
-		tile = layer_a_tile + 1u;
-		mem_write8(layer_a_tile, tile_code);
-	} while (tile != 0x3000u);
-	tile = 0x3000u;
-	tile_code = 0x10u;
-	do
-	{
-		mem_write8(tile - 0x2000u, 0u);
-		layer_b_tile = tile;
-		tile = layer_b_tile + 1u;
-		mem_write8(layer_b_tile, tile_code);
-	} while (tile != 0x3800u);
-	attract_draw_layers();
-	command = 0x8000u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	object = OBJECT_ADDRESS(14);
 	picture = attract_opening_picture_ADDRESS;
 	OBJECT(OBJECT_ADDRESS(14))->action = 0xFFu;
@@ -333,7 +280,7 @@ void attract_opening_zoom(void)
 }
 
 /* The opening's second part, by its substep */
-void attract_opening_end(uint16_t controls_port)
+void attract_opening_end(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -369,7 +316,7 @@ void attract_opening_end(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case 16:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		case 18:
 			attract_homer_scene_start();
@@ -405,7 +352,7 @@ void attract_opening_end(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case 40:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		case 42:
 			attract_marge_scene_start();
@@ -420,7 +367,7 @@ void attract_opening_end(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case 50:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case 52:
 			attract_marge_profile_type();
@@ -444,10 +391,10 @@ void attract_opening_end(uint16_t controls_port)
 			attract_leap_end();
 			return;
 		case 66:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 68:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 70:
 			move = (uint16_t)leftover_y;
@@ -469,30 +416,30 @@ void attract_opening_end(uint16_t controls_port)
 		case 80:
 			break;
 		case -20:
-			attract_opening(controls_port);
+			attract_opening(u);
 			return;
 		case -18:
 			continue;
 		case -16:
-			attract_bart(controls_port);
+			attract_bart(u);
 			return;
 		case -14:
-			attract_homer(controls_port);
+			attract_homer(u);
 			return;
 		case -12:
-			attract_lisa(controls_port);
+			attract_lisa(u);
 			return;
 		case -10:
-			attract_marge(controls_port);
+			attract_marge(u);
 			return;
 		case -8:
-			attract_leap(controls_port);
+			attract_leap(u);
 			return;
 		case -6:
-			attract_last_screen(controls_port);
+			attract_last_screen(u);
 			return;
 		case -4:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case -2:
 			attract_opening_zoom();
@@ -594,7 +541,7 @@ void attract_opening_end_wait(void)
 }
 
 /* Bart's part of the attract, by its substep */
-void attract_bart(uint16_t controls_port)
+void attract_bart(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -621,7 +568,7 @@ void attract_bart(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case 10:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		case 12:
 			attract_homer_scene_start();
@@ -657,7 +604,7 @@ void attract_bart(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case 34:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		case 36:
 			attract_marge_scene_start();
@@ -672,7 +619,7 @@ void attract_bart(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case 44:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case 46:
 			attract_marge_profile_type();
@@ -696,10 +643,10 @@ void attract_bart(uint16_t controls_port)
 			attract_leap_end();
 			return;
 		case 60:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 62:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 64:
 			move = (uint16_t)leftover_y;
@@ -721,30 +668,30 @@ void attract_bart(uint16_t controls_port)
 		case 74:
 			break;
 		case -26:
-			attract_opening(controls_port);
+			attract_opening(u);
 			return;
 		case -24:
-			attract_opening_end(controls_port);
+			attract_opening_end(u);
 			return;
 		case -22:
 			continue;
 		case -20:
-			attract_homer(controls_port);
+			attract_homer(u);
 			return;
 		case -18:
-			attract_lisa(controls_port);
+			attract_lisa(u);
 			return;
 		case -16:
-			attract_marge(controls_port);
+			attract_marge(u);
 			return;
 		case -14:
-			attract_leap(controls_port);
+			attract_leap(u);
 			return;
 		case -12:
-			attract_last_screen(controls_port);
+			attract_last_screen(u);
 			return;
 		case -10:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case -8:
 			attract_opening_zoom();
@@ -864,7 +811,7 @@ void attract_bart_profile_type(void)
 }
 
 /* Ends Bart's profile: palette, objects and texts cleared */
-void attract_bart_profile_end_4p(uint16_t palette_job)
+void attract_bart_profile_end(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
@@ -872,27 +819,13 @@ void attract_bart_profile_end_4p(uint16_t palette_job)
 	request = 0x203u;
 	vector_palette_request(palette_job, request);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
-}
-
-/* Ends Bart's profile: palette, objects and texts cleared */
-void attract_bart_profile_end_2p(uint16_t palette_job)
-{
-	uint16_t ignored16 = 0, ignored16_2 = 0, request = 0;
-
-	palette_request_kind = 1u;
-	request = 0x203u;
-	vector_palette_request(palette_job, request);
-	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_2p();
+	vector_clear_text_layer(&ignored16, &ignored16_3);
 	game_step++;
 	step_phase = 0u;
 }
 
 /* Homer's part of the attract, by its substep */
-void attract_homer(uint16_t controls_port)
+void attract_homer(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -937,7 +870,7 @@ void attract_homer(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case 22:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		case 24:
 			attract_marge_scene_start();
@@ -952,7 +885,7 @@ void attract_homer(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case 32:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case 34:
 			attract_marge_profile_type();
@@ -976,10 +909,10 @@ void attract_homer(uint16_t controls_port)
 			attract_leap_end();
 			return;
 		case 48:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 50:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 52:
 			move = (uint16_t)leftover_y;
@@ -1001,30 +934,30 @@ void attract_homer(uint16_t controls_port)
 		case 62:
 			break;
 		case -38:
-			attract_opening(controls_port);
+			attract_opening(u);
 			return;
 		case -36:
-			attract_opening_end(controls_port);
+			attract_opening_end(u);
 			return;
 		case -34:
-			attract_bart(controls_port);
+			attract_bart(u);
 			return;
 		case -32:
 			continue;
 		case -30:
-			attract_lisa(controls_port);
+			attract_lisa(u);
 			return;
 		case -28:
-			attract_marge(controls_port);
+			attract_marge(u);
 			return;
 		case -26:
-			attract_leap(controls_port);
+			attract_leap(u);
 			return;
 		case -24:
-			attract_last_screen(controls_port);
+			attract_last_screen(u);
 			return;
 		case -22:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case -20:
 			attract_opening_zoom();
@@ -1054,7 +987,7 @@ void attract_homer(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case -2:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		}
 		break;
@@ -1150,29 +1083,18 @@ void attract_homer_profile_type(void)
 }
 
 /* Ends Homer's profile: objects and texts cleared */
-void attract_homer_profile_end_4p(void)
+void attract_homer_profile_end(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
-}
-
-/* Ends Homer's profile: objects and texts cleared */
-void attract_homer_profile_end_2p(void)
-{
-	uint16_t ignored16 = 0, ignored16_2 = 0;
-
-	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_2p();
+	vector_clear_text_layer(&ignored16, &ignored16_3);
 	game_step++;
 	step_phase = 0u;
 }
 
 /* Lisa's part of the attract, by its substep */
-void attract_lisa(uint16_t controls_port)
+void attract_lisa(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -1199,7 +1121,7 @@ void attract_lisa(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case 10:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		case 12:
 			attract_marge_scene_start();
@@ -1214,7 +1136,7 @@ void attract_lisa(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case 20:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case 22:
 			attract_marge_profile_type();
@@ -1238,10 +1160,10 @@ void attract_lisa(uint16_t controls_port)
 			attract_leap_end();
 			return;
 		case 36:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 38:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 40:
 			move = (uint16_t)leftover_y;
@@ -1263,30 +1185,30 @@ void attract_lisa(uint16_t controls_port)
 		case 50:
 			break;
 		case -50:
-			attract_opening(controls_port);
+			attract_opening(u);
 			return;
 		case -48:
-			attract_opening_end(controls_port);
+			attract_opening_end(u);
 			return;
 		case -46:
-			attract_bart(controls_port);
+			attract_bart(u);
 			return;
 		case -44:
-			attract_homer(controls_port);
+			attract_homer(u);
 			return;
 		case -42:
 			continue;
 		case -40:
-			attract_marge(controls_port);
+			attract_marge(u);
 			return;
 		case -38:
-			attract_leap(controls_port);
+			attract_leap(u);
 			return;
 		case -36:
-			attract_last_screen(controls_port);
+			attract_last_screen(u);
 			return;
 		case -34:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case -32:
 			attract_opening_zoom();
@@ -1316,7 +1238,7 @@ void attract_lisa(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case -14:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		case -12:
 			attract_homer_scene_start();
@@ -1443,7 +1365,7 @@ void attract_lisa_profile_type(void)
 }
 
 /* Ends Lisa's profile: palette, objects and texts cleared */
-void attract_lisa_profile_end_4p(uint16_t palette_job)
+void attract_lisa_profile_end(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
@@ -1451,21 +1373,7 @@ void attract_lisa_profile_end_4p(uint16_t palette_job)
 	request = 0x204u;
 	vector_palette_request(palette_job, request);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
-}
-
-/* Ends Lisa's profile: palette, objects and texts cleared */
-void attract_lisa_profile_end_2p(uint16_t palette_job)
-{
-	uint16_t ignored16 = 0, ignored16_2 = 0, request = 0;
-
-	palette_request_kind = 1u;
-	request = 0x204u;
-	vector_palette_request(palette_job, request);
-	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_2p();
+	vector_clear_text_layer(&ignored16, &ignored16_3);
 	game_step++;
 	step_phase = 0u;
 }
@@ -1493,7 +1401,7 @@ void attract_lisa_scene_animate(void)
 }
 
 /* Marge and Maggie's part of the attract, by its substep */
-void attract_marge(uint16_t controls_port)
+void attract_marge(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -1517,7 +1425,7 @@ void attract_marge(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case 8:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case 10:
 			attract_marge_profile_type();
@@ -1541,10 +1449,10 @@ void attract_marge(uint16_t controls_port)
 			attract_leap_end();
 			return;
 		case 24:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 26:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 28:
 			move = (uint16_t)leftover_y;
@@ -1566,30 +1474,30 @@ void attract_marge(uint16_t controls_port)
 		case 38:
 			break;
 		case -62:
-			attract_opening(controls_port);
+			attract_opening(u);
 			return;
 		case -60:
-			attract_opening_end(controls_port);
+			attract_opening_end(u);
 			return;
 		case -58:
-			attract_bart(controls_port);
+			attract_bart(u);
 			return;
 		case -56:
-			attract_homer(controls_port);
+			attract_homer(u);
 			return;
 		case -54:
-			attract_lisa(controls_port);
+			attract_lisa(u);
 			return;
 		case -52:
 			continue;
 		case -50:
-			attract_leap(controls_port);
+			attract_leap(u);
 			return;
 		case -48:
-			attract_last_screen(controls_port);
+			attract_last_screen(u);
 			return;
 		case -46:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case -44:
 			attract_opening_zoom();
@@ -1619,7 +1527,7 @@ void attract_marge(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case -26:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		case -24:
 			attract_homer_scene_start();
@@ -1655,7 +1563,7 @@ void attract_marge(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case -2:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		}
 		break;
@@ -1765,7 +1673,7 @@ void attract_marge_scene_end(void)
 }
 
 /* Its first object's two pictures in turn, with a sound */
-void attract_marge_scene_animate_4p(void)
+void attract_marge_scene_animate(void)
 {
 	uint8_t action = 0;
 	uint16_t command = 0, object = 0;
@@ -1779,35 +1687,7 @@ void attract_marge_scene_animate_4p(void)
 		OBJECT(object)->x = 0x130u;
 		OBJECT(object)->y = 0x96u;
 		command = 0x4300u;
-		vector_queue_sound_4p(command);
-		return;
-	}
-	if (action == 0x1Eu)
-	{
-		OBJECT(object)->animation = 0xA4u;
-		OBJECT(object)->x = 0x10Fu;
-		OBJECT(object)->y = 0x98u;
-		return;
-	}
-}
-
-/* Its first object's two pictures in turn, with a sound */
-void attract_marge_scene_animate_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t action = 0;
-	uint16_t command = 0, object = 0;
-
-	object = OBJECT_ADDRESS(14);
-	OBJECT(OBJECT_ADDRESS(14))->action++;
-	action = OBJECT(OBJECT_ADDRESS(14))->action;
-	if (action == 0xFu)
-	{
-		OBJECT(object)->animation = 0x99u;
-		OBJECT(object)->x = 0x130u;
-		OBJECT(object)->y = 0x96u;
-		command = 0x4300u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+		vector_queue_sound(command);
 		return;
 	}
 	if (action == 0x1Eu)
@@ -1846,7 +1726,7 @@ void attract_marge_profile_start(uint16_t action_step)
 }
 
 /* Types Marge's and Maggie's profiles while their pictures move, with a sound */
-void attract_marge_profile_type_4p(void)
+void attract_marge_profile_type(void)
 {
 	uint16_t command = 0, move_number = 0, object = 0, text_number = 0;
 	uint8_t wait_left = 0;
@@ -1858,38 +1738,7 @@ void attract_marge_profile_type_4p(void)
 	if ((frame_count & 0xFu) == 0u)
 	{
 		command = 0x4500u;
-		vector_queue_sound_4p(command);
-	}
-	object = OBJECT_ADDRESS(14);
-	move_number = 0x300u;
-	attract_profile_move(object, move_number);
-	object = OBJECT_ADDRESS(16);
-	move_number = 0x400u;
-	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
-	if (wait_left == 1u)
-	{
-		mem_write8((((uint32_t)OBJECT(OBJECT_ADDRESS(14))->action_step << 8u) | (OBJECT(OBJECT_ADDRESS(14))->behaviour >> 8u)), 0u);
-		step_phase++;
-	}
-}
-
-/* Types Marge's and Maggie's profiles while their pictures move, with a sound */
-void attract_marge_profile_type_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, move_number = 0, object = 0, text_number = 0;
-	uint8_t wait_left = 0;
-
-	text_number = 0x600u;
-	attract_type_profile_text(text_number);
-	text_number = 0x700u;
-	attract_type_profile_text(text_number);
-	if ((frame_count & 0xFu) == 0u)
-	{
-		command = 0x4500u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+		vector_queue_sound(command);
 	}
 	object = OBJECT_ADDRESS(14);
 	move_number = 0x300u;
@@ -1907,23 +1756,12 @@ void attract_marge_profile_type_2pj(void)
 }
 
 /* Ends their profiles: objects and texts cleared */
-void attract_marge_profile_end_4p(void)
+void attract_marge_profile_end(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
 	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_4p(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
-}
-
-/* Ends their profiles: objects and texts cleared */
-void attract_marge_profile_end_2p(void)
-{
-	uint16_t ignored16 = 0, ignored16_2 = 0;
-
-	vector_clear_objects(&ignored16, &ignored16_2);
-	vector_clear_text_layer_2p();
+	vector_clear_text_layer(&ignored16, &ignored16_3);
 	game_step++;
 	step_phase = 0u;
 }
@@ -1943,7 +1781,7 @@ uint16_t attract_marge_scene_wrap(void)
 }
 
 /* The attract's leap scene, by its substep */
-void attract_leap(uint16_t controls_port)
+void attract_leap(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -1970,10 +1808,10 @@ void attract_leap(uint16_t controls_port)
 			attract_leap_end();
 			return;
 		case 10:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 12:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 14:
 			move = (uint16_t)leftover_y;
@@ -1995,30 +1833,30 @@ void attract_leap(uint16_t controls_port)
 		case 24:
 			break;
 		case -76:
-			attract_opening(controls_port);
+			attract_opening(u);
 			return;
 		case -74:
-			attract_opening_end(controls_port);
+			attract_opening_end(u);
 			return;
 		case -72:
-			attract_bart(controls_port);
+			attract_bart(u);
 			return;
 		case -70:
-			attract_homer(controls_port);
+			attract_homer(u);
 			return;
 		case -68:
-			attract_lisa(controls_port);
+			attract_lisa(u);
 			return;
 		case -66:
-			attract_marge(controls_port);
+			attract_marge(u);
 			return;
 		case -64:
 			continue;
 		case -62:
-			attract_last_screen(controls_port);
+			attract_last_screen(u);
 			return;
 		case -60:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case -58:
 			attract_opening_zoom();
@@ -2048,7 +1886,7 @@ void attract_leap(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case -40:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		case -38:
 			attract_homer_scene_start();
@@ -2084,7 +1922,7 @@ void attract_leap(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case -16:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		case -14:
 			attract_marge_scene_start();
@@ -2099,7 +1937,7 @@ void attract_leap(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case -6:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case -4:
 			attract_marge_profile_type();
@@ -2114,7 +1952,7 @@ void attract_leap(uint16_t controls_port)
 }
 
 /* Starts the scene: its layer, a sound and three objects, one leaping up */
-void attract_leap_start_4p(void)
+void attract_leap_start(void)
 {
 	uint16_t command = 0, object = 0, picture = 0;
 
@@ -2123,33 +1961,7 @@ void attract_leap_start_4p(void)
 	layer_b_scroll_x = 0x110u;
 	attract_draw_layer_a();
 	command = 0x4400u;
-	vector_queue_sound_4p(command);
-	object = OBJECT_ADDRESS(14);
-	picture = attract_leap_picture_1_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(14))->z_speed = 0xC00;
-	attract_put_picture(&object, &picture);
-	picture = attract_leap_picture_2_ADDRESS;
-	OBJECT(object)->animation_flags = 0x40u;
-	attract_put_picture(&object, &picture);
-	picture = attract_leap_picture_3_ADDRESS;
-	attract_put_picture(&object, &picture);
-	OBJECT(object - 0x60u)->flags = 0u;
-	step_timer = (step_timer & 0xFFu) | 0x1000u;
-	step_phase++;
-}
-
-/* Starts the scene: its layer, a sound and three objects, one leaping up */
-void attract_leap_start_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, object = 0, picture = 0;
-
-	attract_reset_layers();
-	layer_a_scroll_x = 0x110u;
-	layer_b_scroll_x = 0x110u;
-	attract_draw_layer_a();
-	command = 0x4400u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	object = OBJECT_ADDRESS(14);
 	picture = attract_leap_picture_1_ADDRESS;
 	OBJECT(OBJECT_ADDRESS(14))->z_speed = 0xC00;
@@ -2242,7 +2054,7 @@ void attract_leap_end(void)
 }
 
 /* The attract's last screen of this part, by its substep */
-void attract_last_screen(uint16_t controls_port)
+void attract_last_screen(uint16_t u)
 {
 	uint8_t phase_offset = 0;
 	uint16_t move = 0, move_number = 0, object = 0;
@@ -2254,10 +2066,10 @@ void attract_last_screen(uint16_t controls_port)
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
-			attract_last_screen_start(controls_port);
+			attract_last_screen_start(u);
 			return;
 		case 2:
-			attract_last_screen_wait(controls_port);
+			attract_last_screen_wait(u);
 			return;
 		case 4:
 			move = (uint16_t)leftover_y;
@@ -2279,30 +2091,30 @@ void attract_last_screen(uint16_t controls_port)
 		case 14:
 			break;
 		case -86:
-			attract_opening(controls_port);
+			attract_opening(u);
 			return;
 		case -84:
-			attract_opening_end(controls_port);
+			attract_opening_end(u);
 			return;
 		case -82:
-			attract_bart(controls_port);
+			attract_bart(u);
 			return;
 		case -80:
-			attract_homer(controls_port);
+			attract_homer(u);
 			return;
 		case -78:
-			attract_lisa(controls_port);
+			attract_lisa(u);
 			return;
 		case -76:
-			attract_marge(controls_port);
+			attract_marge(u);
 			return;
 		case -74:
-			attract_leap(controls_port);
+			attract_leap(u);
 			return;
 		case -72:
 			continue;
 		case -70:
-			attract_opening_start(controls_port);
+			attract_opening_start(u);
 			return;
 		case -68:
 			attract_opening_zoom();
@@ -2332,7 +2144,7 @@ void attract_last_screen(uint16_t controls_port)
 			attract_bart_profile_type();
 			return;
 		case -50:
-			attract_bart_profile_end(controls_port);
+			attract_bart_profile_end(u);
 			return;
 		case -48:
 			attract_homer_scene_start();
@@ -2368,7 +2180,7 @@ void attract_last_screen(uint16_t controls_port)
 			attract_lisa_profile_type();
 			return;
 		case -26:
-			attract_lisa_profile_end(controls_port);
+			attract_lisa_profile_end(u);
 			return;
 		case -24:
 			attract_marge_scene_start();
@@ -2383,7 +2195,7 @@ void attract_last_screen(uint16_t controls_port)
 			attract_marge_scene_end();
 			return;
 		case -16:
-			attract_marge_profile_start(controls_port);
+			attract_marge_profile_start(u);
 			return;
 		case -14:
 			attract_marge_profile_type();

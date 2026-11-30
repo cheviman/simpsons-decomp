@@ -3,7 +3,7 @@
  *    Description: the zombie of the list at 5280 (type 18) that rises and drifts toward an object
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -35,7 +35,7 @@ uint16_t rising_zombie_setup(uint16_t object)
 }
 
 /* Counts the zombie's wait down, then shows it rising out of the ground with its sound. */
-void rising_zombie_wait_4p(uint16_t object)
+void rising_zombie_wait(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, state = 0;
@@ -49,26 +49,7 @@ void rising_zombie_wait_4p(uint16_t object)
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	command = 0x7B00u;
-	vector_queue_sound_4p(command);
-}
-
-/* Counts the zombie's wait down, then shows it rising out of the ground with its sound. */
-void rising_zombie_wait_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t timer = 0, state = 0;
-
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
-	if (timer != 1u)
-		return;
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->animation = 0x92u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	command = 0x7B00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }
 
 /* When the rising animation ends, plays the climbing-out one. */

@@ -3,7 +3,7 @@
  *    Description: the bomb the goons throw
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -110,7 +110,7 @@ void goon_bomb_break_end(uint16_t object)
 }
 
 /* Its state 0: a bomb (the goon set's animation 34) thrown up and forward the way its thrower faces. */
-uint16_t goon_bomb_set_up_4p(uint16_t object)
+uint16_t goon_bomb_set_up(uint16_t object)
 {
 	uint16_t object_2 = 0, setup = 0;
 	uint8_t attributes = 0, state = 0;
@@ -120,33 +120,6 @@ uint16_t goon_bomb_set_up_4p(uint16_t object)
 	vector_object_setup(object, setup);
 	OBJECT(object)->z_speed = 0x200;
 	OBJECT(object)->x_speed = 0x200;
-	parent = OBJECT(object)->parent;
-	object_2 = parent;
-	attributes = OBJECT(object_2)->attributes;
-	if ((attributes & 0x40u) != 0u)
-	{
-		x_speed = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = 0u - x_speed;
-	}
-	OBJECT(object)->flags = 0xC8u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	return object_2;
-}
-
-/* Its state 0: a bomb (the goon set's animation 34) thrown up and forward the way its thrower faces. */
-uint16_t goon_bomb_set_up_2pj(uint16_t object)
-{
-	uint16_t object_2 = 0, setup = 0;
-	uint8_t attributes = 0, state = 0;
-	uint16_t parent = 0, x_speed = 0;
-
-	setup = goon_bomb_setup_ADDRESS;
-	vector_object_setup(object, setup);
-	OBJECT(object)->z_speed = 0x200;
-	OBJECT(object)->x_speed = 0x200;
-	if ((uint8_t)frame_count & 1u)
-		OBJECT(object)->x_speed = 0x400;
 	parent = OBJECT(object)->parent;
 	object_2 = parent;
 	attributes = OBJECT(object_2)->attributes;
@@ -163,7 +136,7 @@ uint16_t goon_bomb_set_up_2pj(uint16_t object)
 
 /* Flying (state 1): falls with gravity; landing, explodes (kind 9C animation 8A) with a hit box and
    sound 6F00. */
-void goon_bomb_fly_4p(uint16_t object)
+void goon_bomb_fly(uint16_t object)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -181,30 +154,7 @@ void goon_bomb_fly_4p(uint16_t object)
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	command = 0x6F00u;
-	vector_queue_sound_4p(command);
-}
-
-/* Flying (state 1): falls with gravity; landing, explodes (kind 9C animation 8A) with a hit box and
-   sound 6F00. */
-void goon_bomb_fly_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t state = 0;
-
-	vector_apply_gravity(object, &ignored16, &carry);
-	if (carry == 0u)
-		return;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->kind = 0x9Cu;
-	OBJECT(object)->animation = 0x8Au;
-	OBJECT(object)->flags = 0xC0u;
-	leftover_y = goon_bomb_fly_box_ADDRESS;
-	vector_set_hit_box(object);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	command = 0x6F00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }
 
 /* Exploding (state 2): its flags back to 80, then waits for the explosion's end. */

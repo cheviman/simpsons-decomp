@@ -3,7 +3,7 @@
  *    Description: the floor map (work RAM 4000): the cell under an object or where its speeds take it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -117,7 +117,7 @@ void floor_cell_at(uint16_t object, uint16_t *p_cell_address, uint16_t *p_cell, 
 	cell_offset = row_offset + floor_cell_column;
 	offset_low = (uint8_t)cell_offset;
 	cell_address = floor_map_ADDRESS + (((uint32_t)(cell_offset >> 8) << 8) | offset_low);
-	cell_byte = FLOOR_CELL(cell_address)->value;
+	cell_byte = mem_read8(cell_address);
 	no_floor = cell_byte >> 7;
 	cell = ((uint32_t)cell_byte << 8) | offset_low;
 	*p_cell_address = cell_address;

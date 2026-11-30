@@ -221,13 +221,10 @@ uint16_t sound_reset(void)
 
 /* The ROM test. The original, BOARD_ORIGINAL(check_rom), adds up the program's 32 KB (0000-7FFF) and the banks
    2-7 (8000-BFFF, choosing each at FE00) a byte at a time into program_rom_sum, and marks the test failed (bit 1
-   of self_test_failures) unless the sum is the good chips' (072E; the 2 players versions' program, the 072-g03
-   chip, the same test, 0720), before it goes on to sound_main. The game has no program ROM to add up: the board
-   answers as good chips do, leaves the bank where the test leaves it, and the test takes the time it takes on
-   them, its blocks as the original's C counts them (20 cycles, then 56 a byte; 30 before each bank's; 71 at the
-   end) */
-static const uint16_t good_rom_sums[SIMPSONS_VERSIONS] = {0x072Eu, 0x0720u, 0x0720u};
-
+   of self_test_failures) unless the sum is 072E, before it goes on to sound_main. The game has no program ROM to
+   add up: the board answers as good chips do, leaves the bank where the test leaves it, and the test takes the
+   time it takes on them, its blocks as the original's C counts them (20 cycles, then 56 a byte; 30 before each
+   bank's; 71 at the end) */
 uint16_t check_rom(void)
 {
 	z80_block(20);
@@ -241,6 +238,6 @@ uint16_t check_rom(void)
 			z80_block(56);
 	}
 	z80_block(71);
-	program_rom_sum = good_rom_sums[simpsons_version];
+	program_rom_sum = 0x072Eu;
 	return sound_main();
 }

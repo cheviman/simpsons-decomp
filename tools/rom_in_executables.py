@@ -58,7 +58,7 @@ def main():
     if not paths:
         print("none of the executables is there: nothing checked")
         return 1
-    found_set = rom.load_set(game_profile.ROM)
+    found_set = rom.load_set(ROOT / "rom")
     regions = {"program": rom.build_program(found_set), "sound": rom.build_sound(found_set),
                "tiles": rom.build_tiles(found_set), "sprites": rom.build_sprites(found_set),
                "samples": rom.build_samples(found_set), "eeprom": rom.build_eeprom(found_set)}

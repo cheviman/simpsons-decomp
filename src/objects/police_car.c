@@ -3,7 +3,7 @@
  *    Description: the police car that drives into stage 1 and stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -55,28 +55,13 @@ uint16_t police_car_hit_steps(uint16_t object)
 }
 
 /* Plays sound 6300 and the car's hit animation. */
-void police_car_hit_4p(uint16_t object)
+void police_car_hit(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
 
 	command = 0x6300u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->animation = 0x85u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-	police_car_hit_wait();
-}
-
-/* Plays sound 6300 and the car's hit animation. */
-void police_car_hit_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t action_step = 0;
-
-	command = 0x6300u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(object)->animation = 0x85u;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
@@ -220,20 +205,20 @@ uint16_t police_car_wait(uint16_t object, uint16_t hitter)
 }
 
 /* When its animation ends, drives away to the right. */
-uint16_t police_car_leave(uint16_t object, uint16_t states)
+uint16_t police_car_leave(uint16_t object, uint16_t u)
 {
 	uint8_t animation_flags = 0, state = 0;
 
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
-		return police_car_driving_off(object, states);
+		return police_car_driving_off(object, u);
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->animation = 0x81u;
 	OBJECT(object)->x_speed = 0x200;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	face_movement(object);
-	return states;
+	return u;
 }
 
 /* Drives away, taking hits. */
@@ -320,7 +305,7 @@ uint16_t police_car_door_open(uint16_t object, uint16_t states)
 	{
 		release_record = release;
 		release = release_record + 1u;
-		player_threshold = CAR_DOOR_RELEASE(release_record)->players;
+		player_threshold = mem_read8(release_record);
 		if (player_threshold == 0x7Fu)
 			break;
 		players_now = io_read8(stage_player_count);
@@ -336,7 +321,7 @@ uint16_t police_car_door_open(uint16_t object, uint16_t states)
 }
 
 /* When the door's animation ends, takes it away with sound 2200. */
-void police_car_door_vanish_4p(uint16_t object)
+void police_car_door_vanish(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0;
@@ -346,20 +331,5 @@ void police_car_door_vanish_4p(uint16_t object)
 		return;
 	OBJECT(object)->flags = 0u;
 	command = 0x2200u;
-	vector_queue_sound_4p(command);
-}
-
-/* When the door's animation ends, takes it away with sound 2200. */
-void police_car_door_vanish_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t animation_flags = 0;
-
-	animation_flags = OBJECT(object)->animation_flags;
-	if ((animation_flags & 1u) == 0u)
-		return;
-	OBJECT(object)->flags = 0u;
-	command = 0x2200u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }

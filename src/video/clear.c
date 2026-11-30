@@ -3,7 +3,7 @@
  *    Description: clearing the K052109's three tile layers and the sprite RAM
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,21 +12,13 @@
 #include "game.h"
 
 /* Clears the K052109's three layers. */
-void clear_tile_layers_4p(void)
+void clear_tile_layers(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	clear_layer_a();
 	clear_layer_b();
-	clear_text_layer_4p(&ignored16, &ignored16_2);
-}
-
-/* Clears the K052109's three layers. */
-void clear_tile_layers_2p(void)
-{
-	clear_layer_a();
-	clear_layer_b();
-	clear_text_layer_2p();
+	clear_text_layer(&ignored16, &ignored16_2);
 }
 
 /* Clears layer A: its tiles blank (10) and its colours 0. */
@@ -72,10 +64,10 @@ void clear_layer_b(void)
 
 /* Clears the text layer's 36 visible columns of its 32 rows and puts tile 3F in the two columns at each
    side of them. */
-void clear_text_layer_4p(uint16_t *p_place, uint16_t *p_last_edge_colours)
+void clear_text_layer(uint16_t *p_place, uint16_t *p_d)
 {
 	uint8_t edge_high = 0, edge_low = 0;
-	uint16_t last_edge_colours = 0, place = 0;
+	uint16_t d = 0, place = 0;
 	uint8_t rows_to_go = 0, row_or_colours_low = 0, row_or_colours_high = 0, words_or_tiles_low = 0, edge_tiles_high = 0;
 	uint8_t row_words_left = 0, rows_left = 0, edge_rows_left = 0;
 	uint16_t written_place = 0, edge_tiles = 0, edge_colours = 0;
@@ -122,65 +114,9 @@ void clear_text_layer_4p(uint16_t *p_place, uint16_t *p_last_edge_colours)
 		edge_rows_left = rows_to_go;
 		rows_to_go = edge_rows_left - 1u;
 	} while (edge_rows_left != 1u);
-	last_edge_colours = (uint32_t)edge_high << 8;
+	d = (uint32_t)edge_high << 8;
 	*p_place = place;
-	*p_last_edge_colours = last_edge_colours;
-}
-
-/* Clears the text layer's 36 visible columns of its 32 rows and puts tile 3F in the two columns at each
-   side of them. */
-uint16_t clear_text_layer_2p(void)
-{
-	uint8_t edge_high = 0, edge_low = 0;
-	uint16_t last_edge_colours = 0, place = 0;
-	uint8_t rows_to_go = 0, row_or_colours_low = 0, row_or_colours_high = 0, words_or_tiles_low = 0, edge_tiles_high = 0;
-	uint8_t row_words_left = 0, rows_left = 0, edge_rows_left = 0;
-	uint16_t written_place = 0, edge_tiles = 0, edge_colours = 0;
-
-	place = 0x200Eu;
-	rows_to_go = 0x20u;
-	do
-	{
-		row_or_colours_high = place >> 8;
-		row_or_colours_low = (uint8_t)place;
-		words_or_tiles_low = 0x12u;
-		do
-		{
-			mem_write16(place - 0x2000u, 0u);
-			written_place = place;
-			place = written_place + 2u;
-			mem_write16(written_place, 0x1010u);
-			row_words_left = words_or_tiles_low;
-			words_or_tiles_low = row_words_left - 1u;
-		} while (row_words_left != 1u);
-		place = (((uint32_t)row_or_colours_high << 8) | row_or_colours_low) + 0x40u;
-		rows_left = rows_to_go;
-		rows_to_go = rows_left - 1u;
-	} while (rows_left != 1u);
-	place = 0x200Cu;
-	rows_to_go = 0x20u;
-	row_or_colours_low = 0u;
-	row_or_colours_high = 0u;
-	words_or_tiles_low = 0x3Fu;
-	edge_tiles_high = 0x3Fu;
-	do
-	{
-		edge_tiles = ((uint32_t)edge_tiles_high << 8) | words_or_tiles_low;
-		edge_low = (uint8_t)edge_tiles;
-		edge_high = (uint8_t)(edge_tiles >> 8);
-		mem_write16(place, ((uint32_t)edge_high << 8) | (edge_low & 0xFFu));
-		mem_write16(place + 0x26u, ((uint32_t)edge_high << 8) | (edge_low & 0xFFu));
-		edge_colours = ((uint32_t)row_or_colours_high << 8) | row_or_colours_low;
-		edge_low = (uint8_t)edge_colours;
-		edge_high = (uint8_t)(edge_colours >> 8);
-		mem_write16(place - 0x2000u, (uint32_t)edge_high << 8);
-		mem_write16(place - 0x1FDAu, (uint32_t)edge_high << 8);
-		place += 0x40u;
-		edge_rows_left = rows_to_go;
-		rows_to_go = edge_rows_left - 1u;
-	} while (edge_rows_left != 1u);
-	last_edge_colours = (uint32_t)edge_high << 8;
-	return last_edge_colours;
+	*p_d = d;
 }
 
 /* Clears the sprite RAM (2000-2FFF). */

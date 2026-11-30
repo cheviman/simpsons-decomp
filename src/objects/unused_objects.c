@@ -3,7 +3,7 @@
  *    Description: objects nothing puts in
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -33,7 +33,7 @@ void unused_kind_b7_start(uint16_t object)
 }
 
 /* Unused: falls and bounces high with sound 2000. */
-void unused_kind_b7_bounce_4p(uint16_t object)
+void unused_kind_b7_bounce(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0;
@@ -48,34 +48,13 @@ void unused_kind_b7_bounce_4p(uint16_t object)
 	OBJECT(object)->flags = 0xC8u;
 	OBJECT(object)->z_speed = 0x600;
 	command = 0x2000u;
-	vector_queue_sound_4p(command);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-}
-
-/* Unused: falls and bounces high with sound 2000. */
-void unused_kind_b7_bounce_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0;
-	uint8_t state = 0;
-	uint16_t z_speed = 0;
-
-	z_speed = OBJECT(object)->z_speed;
-	OBJECT(object)->z_speed = z_speed - 0x40u;
-	landed = vector_check_landing(object);
-	if (landed == 0u)
-		return;
-	OBJECT(object)->flags = 0xC8u;
-	OBJECT(object)->z_speed = 0x600;
-	command = 0x2000u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 }
 
 /* Unused: falls and lands with sound 2000. */
-void unused_kind_b7_land_4p(uint16_t object)
+void unused_kind_b7_land(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0;
@@ -88,27 +67,7 @@ void unused_kind_b7_land_4p(uint16_t object)
 	if (landed == 0u)
 		return;
 	command = 0x2000u;
-	vector_queue_sound_4p(command);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	unused_kind_b7_speed_up(object);
-}
-
-/* Unused: falls and lands with sound 2000. */
-void unused_kind_b7_land_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0;
-	uint8_t state = 0;
-	uint16_t z_speed = 0;
-
-	z_speed = OBJECT(object)->z_speed;
-	OBJECT(object)->z_speed = z_speed - 0x40u;
-	landed = vector_check_landing(object);
-	if (landed == 0u)
-		return;
-	command = 0x2000u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	unused_kind_b7_speed_up(object);
@@ -124,18 +83,18 @@ void unused_kind_b7_speed_up(uint16_t object)
 }
 
 /* Unused: runs the unused obstacle by its state, then takes a special hit. */
-void unused_obstacle_update_4p(uint16_t object, uint8_t state)
+void unused_obstacle_update(uint16_t object, uint8_t state)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 	{
 	case 0:
-		unused_obstacle_start_4p(object);
+		unused_obstacle_start(object);
 		break;
 	case 2:
 		unused_obstacle_idle();
 		break;
 	case 4:
-		unused_obstacle_break_4p(object);
+		unused_obstacle_break(object);
 		break;
 	case 6:
 		unused_obstacle_break_end(object);
@@ -145,32 +104,7 @@ void unused_obstacle_update_4p(uint16_t object, uint8_t state)
 		unused_obstacle_break_steps(object);
 		break;
 	}
-	object_take_special_hit_4p(object, 0u);
-}
-
-/* Unused: runs the obstacle by its step, then animates it. */
-void unused_obstacle_update_2pj(uint16_t x, uint8_t d)
-{
-	switch ((int8_t)(uint8_t)((uint32_t)d << 1))
-	{
-	case 0:
-		unused_obstacle_start_2pj(x);
-		break;
-	case 2:
-		unused_obstacle_idle();
-		break;
-	case 4:
-		unused_obstacle_break_2pj(x);
-		break;
-	case 6:
-		unused_obstacle_break_end(x);
-		break;
-	case -4:
-	case -2:
-		unused_obstacle_break_steps(x);
-		break;
-	}
-	object_take_special_hit_2pj(x, 0u);
+	object_take_special_hit(object, 0u);
 }
 
 /* Unused: runs the obstacle's breaking by its substep. */
@@ -204,28 +138,14 @@ void unused_obstacle_break_steps(uint16_t object)
 }
 
 /* Unused: breaks the obstacle with sound 6C00. */
-void unused_obstacle_break_4p(uint16_t object)
+void unused_obstacle_break(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
 
 	OBJECT(object)->animation = 0x80u;
 	command = 0x6C00u;
-	vector_queue_sound_4p(command);
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-}
-
-/* Unused: breaks the obstacle with sound 6C00. */
-void unused_obstacle_break_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t action_step = 0;
-
-	OBJECT(object)->animation = 0x80u;
-	command = 0x6C00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 }
@@ -241,34 +161,17 @@ void unused_obstacle_break_end(uint16_t object)
 }
 
 /* Unused: sets up an obstacle at x 0200 with sound 6700. */
-void unused_obstacle_start_4p(uint16_t object)
+void unused_obstacle_start(uint16_t object)
 {
 	uint16_t command = 0, setup = 0;
 	uint8_t state = 0;
 
-	setup = unused_obstacle_setup_ADDRESS_4p;
+	setup = unused_obstacle_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	OBJECT(object)->x = 0x200u;
 	OBJECT(object)->attributes = 0x10u;
 	command = 0x6700u;
-	vector_queue_sound_4p(command);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-}
-
-/* Unused: sets up an obstacle at x 0200 with sound 6700. */
-void unused_obstacle_start_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, setup = 0;
-	uint8_t state = 0;
-
-	setup = unused_obstacle_setup_ADDRESS_2pj;
-	vector_object_setup(object, setup);
-	OBJECT(object)->x = 0x200u;
-	OBJECT(object)->attributes = 0x10u;
-	command = 0x6700u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 }
@@ -276,53 +179,4 @@ void unused_obstacle_start_2pj(uint16_t object)
 /* Unused: does nothing. */
 void unused_obstacle_idle(void)
 {
-}
-
-/* Unused: runs the food spawner by its state. */
-uint16_t unused_food_spawner_run(uint16_t object, uint8_t state)
-{
-	uint16_t object_2 = 0;
-
-	object_2 = unused_food_spawner_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		return unused_food_spawner_start(object);
-	case 2:
-		return unused_food_spawner_drop(object, object_2);
-	}
-	unreachable();
-}
-
-/* Unused: sets the spawner up from setup 02F9FE (kind 05 animation 06), shown and not hittable. */
-uint16_t unused_food_spawner_start(uint16_t object)
-{
-	uint16_t u = 0;
-	uint8_t state = 0;
-
-	u = unused_obstacle_setup_ADDRESS_2pj;
-	vector_object_setup(object, u);
-	OBJECT(object)->flags = 0x80u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	return u;
-}
-
-/* Unused: every 16 frames lets out a type DC food (state 0 or 1 by a random bit) with sound 1C00. */
-uint16_t unused_food_spawner_drop(uint16_t object, uint16_t object_2)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, slot_found = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
-
-	if ((frame_count & 0xFu) != 0u)
-		return object_2;
-	leftover_y = unused_food_spawner_child_object_ADDRESS;
-	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found);
-	if (slot_found)
-	{
-		OBJECT(object_2)->parameter = random_number & 1u;
-		command = 0x1C00u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &slot_found);
-	}
-	return object_2;
 }

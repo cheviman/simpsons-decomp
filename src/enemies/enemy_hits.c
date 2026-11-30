@@ -3,7 +3,7 @@
  *    Description: an enemy taking a hit, the reaction it starts, letting go of its target
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* When the enemy was hit by an attack (kinds 11-14) and is not going down: credits the player that hit
    it, takes it out of the hit checks into its hit reactions (state 4) and notes which way the hit pushes
    it and who gets its score; otherwise its caller returns at once. */
-void enemy_take_hit_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
+void enemy_take_hit(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 {
 	uint16_t object_2 = (uint16_t)*p_object_2;
 	uint32_t hitter_still = 0, hitter_moving_left = 0;
@@ -52,64 +52,6 @@ void enemy_take_hit_4p(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_c
 				}
 				OBJECT(object)->flags = 0x80u;
 				OBJECT(object)->state = 4u;
-				attributes = OBJECT(object)->attributes;
-				OBJECT(object)->hit_from_behind = attributes & 0x40u;
-				hit_by_2 = OBJECT(object)->hit_by;
-				object_2 = hit_by_2;
-				x_speed = OBJECT(object_2)->x_speed;
-				hitter_moving_left = x_speed >> 15;
-				hitter_still = x_speed == 0u;
-				left_caller = 0u;
-				enemy_set_knock_direction(object, object_2, hitter_still, hitter_moving_left);
-			}
-		}
-	}
-	*p_object_2 = object_2;
-	*p_left_caller = left_caller;
-}
-
-/* When the enemy was hit by an attack (kinds 11-14) and is not going down: credits the player that hit
-   it, takes it out of the hit checks into its hit reactions (state 4) and notes which way the hit pushes
-   it and who gets its score; otherwise its caller returns at once. */
-void enemy_take_hit_2pj(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
-{
-	uint16_t object_2 = (uint16_t)*p_object_2;
-	uint32_t hitter_still = 0, hitter_moving_left = 0;
-	uint16_t object_3 = 0;
-	uint32_t left_caller = 0;
-	uint8_t hit = 0, state = 0, kind = 0, kind_2 = 0, behaviour = 0, attributes = 0;
-	uint16_t hit_by = 0, hit_by_2 = 0, x_speed = 0;
-
-	if ((OBJECT(object)->flags & 0x20u) == 0u)
-		left_caller = 1u;
-	else
-	{
-		hit = OBJECT(object)->hit;
-		if (hit < 0x11 || hit > 0x15)
-			left_caller = 1u;
-		else
-		{
-			state = OBJECT(object)->state;
-			if ((int8_t)state < 0)
-				left_caller = 1u;
-			else
-			{
-				hit_by = OBJECT(object)->hit_by;
-				object_3 = hit_by;
-				kind = OBJECT(object)->kind;
-				if ((int8_t)kind < 0)
-				{
-					kind_2 = OBJECT(object_3)->kind;
-					if (kind_2 <= 3u)
-					{
-						behaviour = (uint8_t)(OBJECT(object_3)->behaviour >> 8u);
-						OBJECT(object_3)->behaviour = (OBJECT(object_3)->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
-						AT16(OBJECT(object_3)->hit_box, -1) = object;
-					}
-				}
-				OBJECT(object)->flags = 0x80u;
-				OBJECT(object)->state = 4u;
-				OBJECT(object)->z_speed = 0;
 				attributes = OBJECT(object)->attributes;
 				OBJECT(object)->hit_from_behind = attributes & 0x40u;
 				hit_by_2 = OBJECT(object)->hit_by;
@@ -167,12 +109,12 @@ void enemy_set_knock_direction(uint16_t object, uint16_t hitter, uint32_t hitter
 
 /* When the enemy was hit by an attack: takes the hit and starts the hit reaction its kind gives (kinds
    11 and 12 a flinch or a fall, 13 sent flying, 14 knocked down). */
-void enemy_check_hit_4p(uint16_t object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
+void enemy_check_hit(uint16_t object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
 {
 	uint16_t reaction_handlers = (uint16_t)*p_reaction_handlers;
 	uint8_t hit = 0;
 
-	enemy_take_hit_4p(object, &reaction_handlers, p_left_caller);
+	enemy_take_hit(object, &reaction_handlers, p_left_caller);
 	if (*p_left_caller != 0u)
 		*p_left_caller = 0u;
 	else
@@ -183,7 +125,7 @@ void enemy_check_hit_4p(uint16_t object, uint16_t *p_reaction_handlers, uint32_t
 		{
 		case 0:
 		case 2:
-			enemy_react_to_hit_4p(object);
+			enemy_react_to_hit(object);
 			break;
 		case 4:
 			enemy_react_sent_flying(object);
@@ -196,41 +138,9 @@ void enemy_check_hit_4p(uint16_t object, uint16_t *p_reaction_handlers, uint32_t
 	*p_reaction_handlers = reaction_handlers;
 }
 
-/* When the enemy was hit by an attack: takes the hit and starts the hit reaction its kind gives (kinds
-   11 and 12 a flinch or a fall, 13 sent flying, 14 knocked down). */
-uint16_t enemy_check_hit_2pj(uint16_t object, uint16_t object_2)
-{
-	uint16_t reaction_handlers = 0;
-	uint32_t left_caller = 0;
-	uint8_t hit = 0;
-
-	enemy_take_hit_2pj(object, &object_2, &left_caller);
-	if (left_caller != 0u)
-		return object_2;
-	reaction_handlers = enemy_hit_kind_reactions_ADDRESS_2pj;
-	hit = OBJECT(object)->hit;
-	switch ((int8_t)(uint8_t)((hit - 0x11u) << 1))
-	{
-	case 0:
-	case 2:
-		enemy_react_to_hit_2pj(object);
-		return reaction_handlers;
-	case 4:
-		enemy_react_sent_flying(object);
-		return reaction_handlers;
-	case 6:
-		enemy_react_knocked_down(object);
-		return reaction_handlers;
-	case 8:
-		enemy_react_knocked_far(object);
-		return reaction_handlers;
-	}
-	unreachable();
-}
-
 /* Picks the reaction to a hit of kind 11 or 12: with no life left or in the air, knocked down or sent
    flying by turns; pushed the way it faces, the flinch from behind; else the flinch of its kind. */
-void enemy_react_to_hit_4p(uint16_t object)
+void enemy_react_to_hit(uint16_t object)
 {
 	uint8_t action = 0;
 	uint8_t vitality = 0, knock_turn = 0, next_knock_turn = 0, hit_from_behind = 0, hit = 0;
@@ -252,56 +162,6 @@ void enemy_react_to_hit_4p(uint16_t object)
 	}
 	z_speed = OBJECT(object)->z_speed;
 	if (z_speed != 0u)
-	{
-		knock_turn = io_read8(knockdown_turn);
-		io_write8(knockdown_turn, knock_turn - 1u);
-		next_knock_turn = io_read8(knockdown_turn);
-		if ((next_knock_turn & 1u) == 0u)
-		{
-			enemy_react_knocked_down(object);
-			return;
-		}
-		enemy_react_sent_flying(object);
-		return;
-	}
-	hit_from_behind = OBJECT(object)->hit_from_behind;
-	if (hit_from_behind == 0u)
-	{
-		hit = OBJECT(object)->hit;
-		if (hit == 0x11u)
-			action = 9u;
-		else
-			action = 1u;
-	}
-	else
-		action = 0u;
-	OBJECT(object)->action = action;
-	OBJECT(object)->action_step = 0u;
-}
-
-/* Picks the reaction to a hit of kind 11 or 12: with no life left or in the air, knocked down or sent
-   flying by turns; pushed the way it faces, the flinch from behind; else the flinch of its kind. */
-void enemy_react_to_hit_2pj(uint16_t object)
-{
-	uint8_t action = 0;
-	uint8_t vitality = 0, knock_turn = 0, next_knock_turn = 0, blocked = 0, hit_from_behind = 0, hit = 0;
-
-	vitality = OBJECT(object)->vitality;
-	if (vitality == 0u)
-	{
-		knock_turn = io_read8(knockdown_turn);
-		io_write8(knockdown_turn, knock_turn - 1u);
-		next_knock_turn = io_read8(knockdown_turn);
-		if ((next_knock_turn & 1u) == 0u)
-		{
-			enemy_react_knocked_down(object);
-			return;
-		}
-		enemy_react_sent_flying(object);
-		return;
-	}
-	blocked = OBJECT(object)->blocked;
-	if ((blocked & 0x40u) != 0u)
 	{
 		knock_turn = io_read8(knockdown_turn);
 		io_write8(knockdown_turn, knock_turn - 1u);
@@ -422,19 +282,4 @@ void enemy_leave_side(uint16_t object, uint16_t target)
 	OBJECT(target)->player.sides_taken = target_sides;
 	OBJECT(object)->parameter = 0u;
 	OBJECT(object)->timer = 0u;
-}
-
-/* Hit kind 5: knocked down far, reaction 0D or 0E by its facing (field 33). */
-void enemy_react_knocked_far(uint16_t object)
-{
-	uint8_t action = 0;
-	uint8_t hit_from_behind = 0;
-
-	hit_from_behind = OBJECT(object)->hit_from_behind;
-	if (hit_from_behind == 0u)
-		action = 0xEu;
-	else
-		action = 0xDu;
-	OBJECT(object)->action = action;
-	OBJECT(object)->action_step = 0u;
 }

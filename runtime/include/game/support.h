@@ -49,15 +49,6 @@ extern "C" {
    definition as BOARD_ORIGINAL(name), which keeps the original as original_name */
 #define BOARD_ORIGINAL(name) original_##name
 
-/* A game function a port's console build (console/, SIMPSONS_CONSOLE) puts its own in place of (console/replaced.txt):
-   tools/decompile.py writes its definition as CONSOLE_ORIGINAL(name), which is original_name there, for the
-   console's to call, and the game's own name in every other build */
-#ifdef SIMPSONS_CONSOLE
-#define CONSOLE_ORIGINAL(name) original_##name
-#else
-#define CONSOLE_ORIGINAL(name) name
-#endif
-
 /* ---- the work RAM ---- */
 
 #define RAM8(address)   (*(uint8_t *)simpsons_work_ram_at((uint16_t)(address), 1u))
@@ -110,21 +101,8 @@ typedef struct
 	uint32_t element;
 } game_table;
 
-#ifdef GAME_VERSIONS
-/* The C of the versions of the program in one (tools/merge_versions.py, CMake's SIMPSONS_GAME_VERSIONS): each has its own
-   tables, and the loader takes the ones of the version the game runs (machine.h's simpsons_version) */
-extern const game_table *const game_versions_tables[];
-extern const size_t game_versions_table_counts[];
-#define game_tables (game_versions_tables[simpsons_version])
-#define game_table_count (game_versions_table_counts[simpsons_version])
-#else
 extern const game_table game_tables[];
 extern const size_t game_table_count;
-#endif
-
-/* A value of each version where code the versions share uses it (tools/merge_versions.py: an address in the ROM that a
-   version has elsewhere), in the order of machine.h's simpsons_version, picked by the version the game runs */
-#define VERSIONED(...) (((const uint32_t[]){ __VA_ARGS__ })[simpsons_version])
 
 /* A table read with another width than its elements': 'offset' bytes into it, as the program has it */
 #define TABLE8(table, offset)  DATA8(table##_ADDRESS + (offset))

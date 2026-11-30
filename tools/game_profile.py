@@ -15,7 +15,6 @@ programs; a setting this module does not give keeps the core's neutral default. 
 and the decompiler); the Z80's settings are the SOUND_ ones. The reference, kref, runs the original programs on
 MAME's cores against the board model (runtime/).
 """
-import importlib.util
 import sys
 from pathlib import Path
 
@@ -24,57 +23,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "core"))
 import simpsons_rom as rom  # noqa: E402,F401
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def _set_from_command_line():
-    """The set a tool's command line names with --set SET (taken out of it before the tool reads its own arguments),
-    or the base"""
-    if "--set" not in sys.argv:
-        return rom.SET_NAME
-    position = sys.argv.index("--set")
-    if position + 1 >= len(sys.argv) or sys.argv[position + 1] not in rom.SETS:
-        raise SystemExit(f"--set takes one of: {', '.join(rom.SETS)}")
-    name = sys.argv[position + 1]
-    del sys.argv[position:position + 2]
-    return name
-
-
-# The version the tools work on: the base (simpsons, the set the repository is made from) unless the command line says
-# --set SET, another of simpsons_rom.SETS. A version's tools read its ROM (rom/SET.zip) and its symbols
-# (build/versions/SET/symbols.txt and sound_symbols.txt, which tools/match_version.py writes from the base's and
-# versions/SET/'s), write what they make in build/versions/SET, and take its own places (versions/SET/profile.py) in
-# place of the base's below
-SET = _set_from_command_line()
-VERSION = SET != rom.SET_NAME
-BUILD = ROOT / "build" / "versions" / SET if VERSION else ROOT / "build"
-ROM = ROOT / "rom" / f"{SET}.zip" if VERSION else ROOT / "rom"
-SYMBOLS = BUILD / "symbols.txt" if VERSION else ROOT / "symbols.txt"
-SOUND_SYMBOLS = BUILD / "sound_symbols.txt" if VERSION else ROOT / "sound_symbols.txt"
-# the C of the version (tools/decompile.py, decompile_sound.py), checked against its own scenarios; src/ is the C of
-# every version in one (tools/merge_versions.py)
-SOURCE = ROOT / "build" / "versions" / SET / "src"
-MERGED = ROOT / "src"
-ASSETS = BUILD / "assets" if VERSION else ROOT / "assets"                # tools/extract_assets.py's
-CONTROLS = ROOT / "tests" / "controls" / SET if VERSION else ROOT / "tests" / "controls"
-SCENARIOS = ROOT / "build" / f"scenarios_{SET}" if VERSION else ROOT / "build" / "scenarios"
-# the runs by frames (the decompiled game's pace: the index says how much of each function they ran)
-FRAME_SCENARIOS = SCENARIOS if VERSION else ROOT / "build" / "scenarios_frames"
-READS = BUILD / "reads"                         # kref --rom-reads of the scenarios, a folder each
-LISTING = BUILD / "listing"                     # the analyses' listings and reports
-GENERATED = BUILD / "generated"                 # the translation scaffold (tools/recompile.py)
-DECOMPILE_REPORTS = BUILD / "decompile"         # the decompiler's index.txt and unnamed_addresses.txt
-SOUND_REPORTS = BUILD / "sound"                 # the sound decompiler's listing, index and timing.txt
-SOUND_TIMING = SOUND_REPORTS / "timing.txt"
-# src/: the C of the versions in one (tools/merge_versions.py, the core's): each version's tree, in the order of the
-# runtime's simpsons_version (machine.h: the base, the 2 players World, the 2 players Japan), with the suffix of its
-# variants' copies (NAME_4p, NAME_2p, NAME_2pj); the C expression that tells the version the game runs, which picks a
-# variant's copy and an address (VERSIONED); and the structures whose versions differ only in their union's views,
-# merged as one
-MERGE_VERSIONS = ((rom.SET_NAME, "4p", ROOT / "build" / "versions" / rom.SET_NAME / "src"),
-                  ("simpsons2p", "2p", ROOT / "build" / "versions" / "simpsons2p" / "src"),
-                  ("simpsons2pj", "2pj", ROOT / "build" / "versions" / "simpsons2pj" / "src"))
-MERGE_SELECTOR = "simpsons_version"
-MERGE_UNIONS = {"sound": ("channel",), "game": ("object",)}    # (the sound program's channel: a view for each effect; the game's object: a view for each family)
 GAME = "The Simpsons (arcade, Konami 1991)"     # in the generated files' headers
 ROM_SET_TITLE = "The Simpsons (simpsons, 4 Players World, set 1)"
 CPU = "053248"                                  # Konami's 6809-derived CPU (MAME's konami_cpu_device)
@@ -85,18 +33,6 @@ DISASSEMBLER = "konami_cpu.disassembler"        # the 053248's decoder (checked 
 ANALYSIS = "konami_cpu.analysis"                # its static analysis, the banks followed
 STATIC_ANALYSIS = True
 DATA_WALK = "data_walk"                         # the data the engines read, walked (tools/data_walk.py)
-# ... and the places of the program it starts from: the engines whose reads in the scenarios it is checked against
-# ([first, stop) each: the sprite engine in draw_object, the map engine, the palette effects' requests, the palettes'
-# loads, the spawns); the fixed program's text printer (print_text, erase_text, and the one by a colour); the stories'
-# operations (story_actor_operations, bank 1F) and where their handlers go back to the loop (story_actor_continue,
-# story_actor_finish_frame: the next frame); the routines that take a record in a register (an object's setup,
-# set_hit_box, story_put_object, spawn_child_object, and the child object of 6 bytes)
-DATA_ENGINES = ((0x079B02, 0x079E39), (0x07C5A2, 0x07C931), (0x07BB12, 0x07BDE6), (0x07BF51, 0x07BF94),
-                (0x07C954, 0x07CA50))
-FIXED_PRINTER = (0x07936D, 0x079384, 0x07939B)
-STORY_OPERATIONS = 0x03F000
-STORY_LOOP = (0x03E67C, 0x03E67F)
-RECORD_ROUTINES = (0x07D132, 0x07D1B7, 0x0277D6, 0x07CA8A, 0x07CA9E)
 RESET_BANK = 0                                  # the bank the board's reset selects (MAME's machine_reset)
 # the direct page byte the program keeps the bank it chooses in (LDB #n; STB <$0E; SETLN <$0E: the CPU cannot read
 # its own lines back)
@@ -119,8 +55,7 @@ DIRECT_PAGE_SET = 0x07871B
 # The decompiled program (tools/decompile.py: konami_cpu/decompile.py; it runs on runtime/src/game_program.c): the
 # frame waits by name (simpsons/frame.h), and when src/ was first written
 DECOMPILER = "konami_cpu.decompile"
-# (FRAME_WAITS' places in the fixed program, in order: FRAME_WAIT_NAMES, at the end, keys them by their CPU address)
-FRAME_WAIT_MACROS = ("SIMPSONS_FRAME_WAIT", "SIMPSONS_BOOT_WAIT", "SIMPSONS_SWITCH_WAIT")
+FRAME_WAIT_NAMES = {0x89D1: "SIMPSONS_FRAME_WAIT", 0x8817: "SIMPSONS_BOOT_WAIT", 0x8882: "SIMPSONS_SWITCH_WAIT"}
 DECOMPILED = "06-11-2026"
 # The noise meter (tools/noise_report.py): the 053248's registers, which the C names its values after until a line
 # names them (a, b, d, x, y, u), and the names made of an address (sub_078E68, unused_020686) counted as such
@@ -184,56 +119,6 @@ MEMORY_ROUTINES = {
                                  "BMOVE",
     "eeprom_load_settings": "copies the EEPROM's settings (68-7D) into the work RAM from 59F0, a byte at a time",
     "eeprom_write_defaults": "writes the factory settings into the EEPROM from 68, read a byte at a time up to an FF",
-    # what draws or fills the video's RAMs (tiles, colours, palette, line scrolls) at places it works out or is
-    # handed, what works on a variable or a port whose address it is handed, and the sprite engine's readers of
-    # streams of varying length (the census of the faithful measure, 29-11-2026)
-    "bonus_results_draw_box": "copies the result box's tile rows (bonus_result_box_tiles) and its colour rows to the layer's tile RAM at addresses worked out from the scroll (0212B9 'SUBD', 0212C2 'ADDD #$22C0', the row loops 0212D6-0212F3)",
-    "test_screen_check_draw": "fills the tile RAM from 2800 with the crosshatch, 14 rows of 20 pairs of tiles, a word at a time through a moving place (05E0D3 'LDX #$2800', 05E0DD 'STU ,X++')",
-    "test_menu_open": "copies the test mode's 8 palettes of 16 colours from test_mode_palettes to the palette RAM places their records name (05E05D 'LDY #$7B6C', 05E060 'LDX ,Y++', 05E065 'BMOVE Y,X,U')",
-    "test_colour_row": "writes one colour byte over the tiles' colours of a row, 36 or 18 of them from the row's place in the tile RAM (05E5CC.., 05E5E5 'BSET A,X,U')",
-    "test_io_check_run": "reads the four input ports one after another from 1F90 by a stepping address and draws each bit in the tile RAM at places it works out (05E1A5 'LDY #$1F90', 05E1B3 'LDA ,Y+')",
-    "test_io_check_open": "blanks the start buttons' row by writing tile pairs 1010 at tile RAM places it works out (the C: 'io_write16(0x24E2u, 0x1010u)')",
-    "test_menu_update": "the menu's cursor variable, lines and rows are addresses its page's data gives (05E506 'LDY #$590B' holds the cursor variable's address, 05E509 'LDU #$590D' the lines' table), so the cursor is read and written through them",
-    "test_read_setting": "the setting is the address of its variable in the test mode's copy (59F0-5A67), or an EEPROM cell for 5A58-5A67 (05E5E8 'CMPY #$5A58'): read through the address the caller hands it",
-    "attract_opening_start": "fills layer A (2800-2FFF) and layer B (3000-37FF) with tile 10 and colour 0, a pair at a time (040059-040072 'LDX #$2800 ... STB ,X+; CLR #$-2000,X')",
-    "attract_type_profile_text": "types a profile's letters into the tile RAM, each at the place its text gives (040862 'STB #$-2000,X' colour, 04085D 'STB ,X' tile) and counts them in a counter RAM byte whose address the text begins with (040832 'LDD ,X++; STD <$F3', 04084F 'CMPA [$48F3]')",
-    "burns_breakout_break_wall": "fills the stage 8 wall's tiles (from 30AC, rows of the shape the caller gives) with tile 10 and colour 0, a row at a time (03B60C 'LDA #$10', 03B5EC)",
-    "bonus_results_print_number": "writes a number's digits as tiles into the tile RAM at the results' place (results_print_place) one place after another",
-    "name_entry_draw_picture": "copies a tile picture (a block of width, height, colour then tiles) into the tile RAM, one row at a time",
-    "gauge_draw_picture": "copies a gauge picture (a block of width, height, colour then tiles) into the tile RAM, one row at a time (the same picture format as name_entry_draw_picture)",
-    "gauges_put_picture": "copies a picture of tiles with a blank border into the tile RAM, one row at a time",
-    "gauge_print_count": "writes the tens and units digits of a count as the big digits' two tiles (top at the place, bottom 40 on, colour at -2000 and -1FC0) into the tile RAM",
-    "gauge_draw_health": "draws a gauge's health bar as tile pairs (top/bottom, colour at -2000 and -1FC0) into the tile RAM, a step at a time",
-    "insert_high_score": "opens a place in the high score table by moving the lower records down a word at a time (079762 'mem_read16(record_place - 8)' ... 079765, from 4980 + 48 up), then copies the new entry's words in",
-    "game_start_draw_portraits": "draws the four portraits' 9 x 20 tiles with their colour into the K052109 tile and colour RAM at the places portrait_areas gives (05EE53 'LDU ,X++', 05EE5F 'STB #$-2000,U')",
-    "blank_absent_player": "fills an absent player's area of the tile and colour RAM with one tile and colour (0253F6 'STB #$-2000,X; STA ,X+') at the place the player's record gives",
-    "dream_wave_draw": "writes the 256 line scrolls of layer A into the K052109's line-scroll RAM from 1A00 a word at a time (02554F 'STD ,X++'), as dream_wave_straighten does",
-    "dream_wave_draw_lines": "writes the dream wave's 256 line scrolls into the K052109's line-scroll RAM from 1A00 a word at a time (like dream_wave_draw)",
-    "print_check_result": "prints the 3 letters of OK/BAD with a colour into the tile and colour RAM at the place the boot check hands it (079... 'STB #$-2000,X; STA ,X+')",
-    "print_bcd_byte": "prints a BCD byte as two tiles with a colour in the tile and colour RAM at the place it is handed",
-    "print_bcd_word": "prints a BCD word as four tiles with a colour in the tile and colour RAM at the place it is handed",
-    "print_big_text": "prints a text of 2 x 2 tile letters (the place word, the characters, # ends, / next line) in the tile and colour RAM by the places the text gives (0793AC-0793CB)",
-    "erase_big_text": "erases a text of 2 x 2 tile letters in the tile and colour RAM by the places the text gives",
-    "print_text": "prints a text (place word, characters, # ends, / next line) in the tile and colour RAM by the places the text gives (079379-07937F)",
-    "erase_text": "blanks a text's tiles in the tile and colour RAM by the places the text gives (079384-079396)",
-    "print_hex_byte": "prints a byte as two hex tiles with a colour in the tile and colour RAM at the place it is handed",
-    "test_io_check_draw_bit": "draws one bit of the I/O test as a tile in the tile and colour RAM at the place it is handed (05E1.. 'STB #$40,X', '#$-1FC0,X')",
-    "test_print": "prints a test mode text (letters, place, line and variable commands) by its address in the tile RAM, reading the text's bytes and the variable a command names (05E656 'LDA ,U+', 05E6D6 'LDX ,U++; LDA ,X')",
-    "test_print_hex": "prints a byte as two hex tiles in the tile RAM at the place it is handed",
-    "test_write_setting": "writes the setting at the address it is handed: a work RAM byte or (5A58-5A67) an EEPROM cell by its offset from 59F0",
-    "test_sound_test_next": "steps the sound test's number variable it is handed (the effect or the music number: 05E2.. 'LDA ,X; INCA; STA ,X') with a wrap at its last",
-    "test_print_rom_ok": "draws 'OK' in the tile and colour RAM at the place the ROM check hands it",
-    "test_print_rom_bad": "draws 'BAD' in the tile and colour RAM at the place the ROM check hands it",
-    "draw_tile_picture": "draws a tile picture (its width, height, colour and one tile a byte) into the tile and colour RAM at the place the picture's record gives (07C552 'STB #$-2000,X')",
-    "draw_block_column": "writes a map block's 4 tiles of a column with their colour into the tile and colour RAM at the place it is handed (07C6CE 'STB ,X; STB #$-2000..')",
-    "draw_block_row": "writes a map block's 4 tiles of a row with their colour into the tile and colour RAM at the place it is handed",
-    "palette_effect_forward": "sets the colours of an effect's step in the palette RAM at the places the step names (07BD57 'LDY ,X++; LDD ,X++; STD ,Y')",
-    "palette_effect_backward": "sets the colours of an effect's step backwards in the palette RAM at the places the step names (07BD57 'LDY ,X++; LDD ,X++; STD ,Y')",
-    "request_white_flash": "fills the palette RAM's colours (0C00, 256 words) with white a word at a time (07BC17 'STD ,X++', as set_check_colours does)",
-    "palette_job_white_flash": "fills the palette RAM's colours (0C00, 256 words) with black a word at a time (07BECB 'STD ,X++')",
-    "update_controls": "reads the input port it is handed (1F90-1F93, the four players' ports the IRQ passes in U) and keeps its changes in the player's player_input",
-    "draw_object": "the sprite engine's reader of animation frames: follows a frame's records (flags, time, sprite list; jump and next-animation records, 079B74-079BC8) in the bank window the object's kind chose, by address",
-    "write_object_sprites": "the sprite engine's reader of a frame's sprite list (code word, colour and size bytes, offsets), a byte stream whose length varies with the object's attributes and zoom (079C05-079D72), writing the sprite entries",
 }
 # The program's data read through the pointers the program keeps, by name (konami_cpu/emit.py): the values a pointer
 # walks (symbols.txt elements lines) read one at a time at their address, NAME(p), and a record reached by a pointer
@@ -306,11 +191,6 @@ SOUND_ENTRIES = {0x0000: "func", 0x0038: "func", 0x0066: "func"}
 SOUND_CODE_END = 0x8000
 SOUND_FOLLOW_VALUES = True
 SOUND_DATA_WALK = "sound_data_walk"             # the music the driver reads, walked (tools/sound_data_walk.py)
-# ... and the driver's instructions that read the tracks, the songs' tables and the patches, which --reads checks
-# the walk against
-SOUND_DATA_READERS = (0x0359, 0x0366, 0x0368, 0x03D0, 0x03D2, 0x495D, 0x0C76, 0x0C80, 0x0C87, 0x0C8C, 0x0C93, 0x0C9A,
-                      0x0CA1, 0x0CAB, 0x0CB2, 0x0CB7, 0x0CBE, 0x0CC5, 0x0CCC, 0x0CD6, 0x0CDD, 0x0CE2, 0x0CE9, 0x0CF0,
-                      0x0CF7, 0x0D01, 0x0D08, 0x0D0D, 0x0D14, 0x0D1B, 0x0D22)
 # The decompiled sound program (tools/decompile_sound.py; it runs on runtime/src/sound_cpu.c and sound_board.c): the
 # Z80's own RAM (F000-F7FF) holds its variables and its 12 channel records, the program ROM (0000-7FFF) its tables,
 # which the game loads by name from its assets; the board's chips are registers on the Z80's bus: the YM2151 (F800-
@@ -356,60 +236,6 @@ SOUND_JOIN_CONSTANT_STORES = True
 # ... and a word of a record moved in HL ("ld l,(ix+$02); ld h,(ix+$03); add hl,de; ld (ix+$02),l; ld (ix+$03),h") is
 # the word, not its two bytes (z80/pairs.py: the pair is not split into its bytes for that)
 SOUND_WORDS_IN_MEMORY = True
-
-
-def own_values(name):
-    """A version's own values for the tools ({setting: value}, versions/NAME/profile.py's upper-case names), {} for
-    the base"""
-    path = ROOT / "versions" / name / "profile.py"
-    if name == rom.SET_NAME or not path.exists():
-        return {}
-    spec = importlib.util.spec_from_file_location(f"profile_{name}", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return {key: value for key, value in vars(module).items() if key.isupper()}
-
-
-def earlier_program():
-    """The program a version's chips were written over (coverage.py's residue: where the version's code got shorter,
-    the earlier build's bytes are left after it): the set its profile names (EARLIER_SET), the base's by default; None
-    for the base"""
-    if not VERSION:
-        return None
-    return rom.build_program(rom.load_set(ROOT / "rom" / f"{globals().get('EARLIER_SET', rom.SET_NAME)}.zip"))
-
-
-def version_places(values):
-    """The places of the 053248 program a set's settings name, in one order ([(setting, place)]): tools/match_version.py
-    checks that a version's are where the base's went. The frame waits, the FIRQ's point, the direct page's setting,
-    the code the board replaces and where the game goes on after it, the routines that read a bank's window, and the
-    data walk's"""
-    return ([("FRAME_WAITS", place) for place in values["FRAME_WAITS"]]
-            + [("FIRQ_POINT", values["FIRQ_POINT"]), ("DIRECT_PAGE_SET", values["DIRECT_PAGE_SET"])]
-            + [("REPLACED_CODE", place) for start, (_, after) in sorted(values["REPLACED_CODE"].items())
-               for place in (start, after)]
-            + [("WINDOW_ELEMENTS", place) for place in sorted(values["WINDOW_ELEMENTS"])]
-            + [("DATA_ENGINES", place) for engine in values["DATA_ENGINES"] for place in engine]
-            + [("FIXED_PRINTER", place) for place in values["FIXED_PRINTER"]]
-            + [("STORY_OPERATIONS", values["STORY_OPERATIONS"])]
-            + [("STORY_LOOP", place) for place in values["STORY_LOOP"]]
-            + [("RECORD_ROUTINES", place) for place in values["RECORD_ROUTINES"]])
-
-
-def sound_version_places(values):
-    """The places of the sound program a set's settings name, as version_places does for the 053248's: the
-    routines that set a channel's handler, the instructions that read the music"""
-    return ([("SOUND_HANDLER_SETTERS", place) for place in values["SOUND_HANDLER_SETTERS"]]
-            + [("SOUND_DATA_READERS", place) for place in values["SOUND_DATA_READERS"]])
-
-
-# the programs tools/match_version.py carries to a version: the CPU's versions module, its symbols, the ROM builder
-VERSION_PROGRAMS = (("konami_cpu.versions", "symbols.txt", "build_program"),
-                    ("z80.versions", "sound_symbols.txt", "build_sound"))
-
-# (the version's own places in place of the base's; the frame waits' names by the CPU address of each)
-globals().update(own_values(SET))
-FRAME_WAIT_NAMES = {place & 0xFFFF: name for place, name in zip(FRAME_WAITS, FRAME_WAIT_MACROS)}
 # The 12 channel records (sound_symbols.txt's array line) are structures at a fixed address too: an access by the
 # address of a field of one reads that field, by the name of its chip's channel (sound_main 0A4D-0AF4 gives each its
 # own: "ld ix,$F003; ld (ix+$40),$00" up to "ld ix,$F373; ld (ix+$40),$0B"; F003-F233 the YM2151's 0-7, F283-F373 the

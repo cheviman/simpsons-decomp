@@ -4,7 +4,7 @@
  *                 it, its frames drawn and its sound made
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    26-11-2026
+ *    Modified:    06-11-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -46,12 +46,7 @@ const char *game_load(const char *folder)
 		{ NULL, NULL }, { NULL, NULL }, { game_tiles, NULL }, { game_sprites, NULL }, { game_samples, NULL },
 		{ game_eeprom, NULL } };
 
-	const char *problem = game_assets_load_into(folder, into);
-
-	/* (the program the assets are from: where it waits for its frames, its ROM test's sums) */
-	if (!problem)
-		simpsons_version = (uint8_t)game_assets_set();
-	return problem;
+	return game_assets_load_into(folder, into);
 }
 
 const char *game_reset(bool service, bool draw)

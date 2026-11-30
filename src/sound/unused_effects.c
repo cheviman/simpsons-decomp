@@ -129,7 +129,7 @@ void unused_effect_3d_lower_noise(uint16_t channel)
 /* Unused: command 3E's handler (unused_effect_group). Loads unused_effect_3e_patch on FM channel 7, the
    noise on at frequency 12, and keys on at the pitch the channel has, for 1024 passes
    (unused_effect_3e_end). */
-void unused_effect_3e_4p(uint16_t channel)
+void unused_effect_3e(uint16_t channel)
 {
 	uint8_t noise_frequency = 0;
 	uint16_t handler = 0, patch = 0;
@@ -146,13 +146,6 @@ void unused_effect_3e_4p(uint16_t channel)
 	CHANNEL(channel)->unused_effect_3e.passes = 0x400u;
 	handler = unused_effect_3e_end_ADDRESS;
 	set_channel_handler(handler, channel);
-}
-
-/* Unused: command 3E's handler (unused_effect_group, priority 0): stop_channel. */
-void unused_effect_3e_2p(uint16_t channel)
-{
-	z80_block(10);
-	stop_channel(channel);
 }
 
 /* Counts down the 1024 passes, then stop_channel. */
@@ -192,7 +185,7 @@ void unused_effect_3f(uint16_t channel)
 	z80_block(17);
 	key_on(channel);
 	z80_block(68);
-	CHANNEL(channel)->unused_effect_3f.passes = fm_effect_12_patch_ADDRESS_4p + 0x9u;
+	CHANNEL(channel)->unused_effect_3f.passes = fm_effect_12_patch_ADDRESS + 0x9u;
 	handler = unused_effect_3f_step_ADDRESS;
 	set_channel_handler(handler, channel);
 }

@@ -3,7 +3,7 @@
  *    Description: the figures of stages 4 and 5: kinds 87, 9E, 8E (5280 types 1D, 22, 20), 8C, 8A (4F80 22, 21)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    22-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -486,29 +486,13 @@ void barney_bystander_hurt(uint16_t object)
 }
 
 /* Stops the hit bystander with the hit sound and its hurt animation. */
-void barney_bystander_reel_4p(uint16_t object)
+void barney_bystander_reel(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action = 0;
 
 	command = 0x6300u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->y_speed = 0;
-	OBJECT(object)->animation = 0x89u;
-	action = OBJECT(object)->action;
-	OBJECT(object)->action = action + 1u;
-}
-
-/* Stops the hit bystander with the hit sound and its hurt animation. */
-void barney_bystander_reel_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t action = 0;
-
-	command = 0x6300u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->animation = 0x89u;
@@ -575,7 +559,7 @@ void barney_bystander_pose(uint16_t object)
 }
 
 /* The carrier when hit or when it has set its goon down (steps FE, FF), by field 28: it runs off. */
-void woman_in_green_carrier_hurt_4p(uint16_t object)
+void woman_in_green_carrier_hurt(uint16_t object)
 {
 	uint8_t action = 0;
 
@@ -589,51 +573,6 @@ void woman_in_green_carrier_hurt_4p(uint16_t object)
 			return;
 		case 2:
 			break;
-		case -16:
-		case -14:
-			continue;
-		case -12:
-			woman_in_green_carrier_setup(object);
-			return;
-		case -10:
-			woman_in_green_carrier_pick_up(object);
-			return;
-		case -8:
-			woman_in_green_carrier_carry(object);
-			return;
-		case -6:
-			woman_in_green_carrier_set_down(object);
-			return;
-		case -4:
-			woman_in_green_carrier_straighten(object);
-			return;
-		case -2:
-			woman_in_green_carrier_done(object);
-			return;
-		}
-		break;
-	}
-	woman_in_green_carrier_running();
-}
-
-/* The carrier when hit or when it has set its goon down (steps FE, FF), by field 28: it runs off. */
-void woman_in_green_carrier_hurt_2p(uint16_t object)
-{
-	uint8_t action = 0;
-
-	for (;;)
-	{
-		action = OBJECT(object)->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			woman_in_green_carrier_run_off(object);
-			return;
-		case 2:
-			break;
-		case -18:
-			next_random();
-			return;
 		case -16:
 		case -14:
 			continue;
@@ -697,18 +636,18 @@ void woman_in_green_carrier_setup(uint16_t object)
 void woman_in_green_carrier_pick_up(uint16_t object)
 {
 	uint32_t slot_found = 0;
-	uint16_t child = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t carried_goon = 0, ignored16 = 0, ignored16_2 = 0;
 	uint8_t state = 0;
 
 	leftover_y = woman_in_green_carrier_pick_up_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &carried_goon, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
 		OBJECT(object)->state = 0xFEu;
 		OBJECT(object)->action = 0u;
 		return;
 	}
-	OBJECT(object)->woman_in_green_carrier.carried_goon = child;
+	OBJECT(object)->woman_in_green_carrier.carried_goon = carried_goon;
 	OBJECT(object)->timer = 0x40u;
 	OBJECT(object)->flags = 0xC0u;
 	OBJECT(object)->x_speed = -0x100;
@@ -798,302 +737,4 @@ void woman_in_green_carrier_done(uint16_t object)
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->state = 0xFEu;
 	OBJECT(object)->action = 0u;
-}
-
-/* Frees the rock's slot. */
-void food_rock_remove(uint16_t object)
-{
-	OBJECT(object)->flags = 0u;
-}
-
-/* Sets the rock up and, once on screen, raises the floor under it by 4 steps and stands. */
-uint16_t food_rock_start(uint16_t object, uint16_t u)
-{
-	uint8_t d = 0;
-	uint16_t d_2 = 0;
-	uint32_t left_caller = 0;
-	uint8_t action = 0, state = 0;
-	uint16_t t1 = 0, t2 = 0, t3 = 0;
-
-	action = OBJECT(object)->action;
-	if (action == 0u)
-	{
-		u = food_rock_object_setup_ADDRESS;
-		vector_object_setup(object, u);
-		OBJECT(object)->shadow_player = 0x40u;
-		OBJECT(object)->action = 0x40u;
-		OBJECT(object)->carried = 0x40u;
-		t1 = OBJECT(object)->y;
-		t2 = t1 - 2u;
-		OBJECT(object)->y = t2;
-	}
-	t3 = OBJECT(object)->x;
-	d = (uint8_t)t3;
-	if ((uint16_t)(((uint32_t)(t3 >> 8) << 8) | (d & 0xFFu)) >= 0x160u)
-		return u;
-	d_2 = (d & 0xFFu) | 0x400u;
-	food_rock_raise_floor(object, d_2, &u, &left_caller);
-	if (left_caller != 0u)
-		return u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	return u;
-}
-
-/* Raises the 5 floor cells under the rock by A steps; if they differ or would overflow, the rock is
-   removed instead. */
-void food_rock_raise_floor(uint16_t object, uint16_t d, uint16_t *p_u, uint32_t *p_left_caller)
-{
-	uint8_t a = 0, b = 0, per_kind = 0;
-	uint16_t cell = 0, cell_address = 0, u = 0;
-	uint32_t left_caller = 0;
-	uint8_t stack = 0, stack_2 = 0;
-	uint8_t per_kind_34 = 0, hit_from_behind = 0, t1 = 0, hit_from_behind_2 = 0, t2 = 0, hit_from_behind_3 = 0, t3 = 0, t4 = 0, blocked = 0;
-	uint16_t target = 0, target_2 = 0;
-
-	io_write8(floor_raise_height, d >> 8);
-	floor_cell_under(object, &cell_address, &cell);
-	a = (uint8_t)(cell >> 8);
-	stack = a;
-	a = board_control | 2u;
-	board_control = a;
-	io_write8(board_control_register, a);
-	OBJECT(object)->hit_from_behind = stack;
-	stack_2 = cell_address >> 8;
-	stack = (uint8_t)cell_address;
-	per_kind = stack;
-	OBJECT(object)->per_kind_34 = per_kind;
-	OBJECT(object)->target = ((uint32_t)stack_2 << 8) | (per_kind & 0xC0u);
-	unk_48F4 = 5u;
-	per_kind_34 = OBJECT(object)->per_kind_34;
-	b = per_kind_34 - 2u;
-	unk_48F5 = b;
-	for (;;)
-	{
-		target = OBJECT(object)->target;
-		b &= 0x3Fu;
-		u = target + b;
-		hit_from_behind = OBJECT(object)->hit_from_behind;
-		if (mem_read8(u) != hit_from_behind)
-		{
-			OBJECT(object)->state = 0xFEu;
-			a = board_control & ~3u;
-			board_control = a;
-			io_write8(board_control_register, a);
-			left_caller = 1u;
-			break;
-		}
-		t1 = mem_read8(u + 0x40u);
-		hit_from_behind_2 = OBJECT(object)->hit_from_behind;
-		if (t1 != hit_from_behind_2)
-		{
-			OBJECT(object)->state = 0xFEu;
-			a = board_control & ~3u;
-			board_control = a;
-			io_write8(board_control_register, a);
-			left_caller = 1u;
-			break;
-		}
-		b++;
-		t2 = unk_48F4;
-		unk_48F4 = t2 - 1u;
-		if (t2 != 1u)
-			continue;
-		unk_48F4 = 5u;
-		b = unk_48F5;
-		hit_from_behind_3 = OBJECT(object)->hit_from_behind;
-		t3 = io_read8(floor_raise_height);
-		a = (hit_from_behind_3 & 0xFu) + t3;
-		if (a >= 0x10u)
-		{
-			OBJECT(object)->state = 0xFEu;
-			a = board_control & ~3u;
-			board_control = a;
-			io_write8(board_control_register, a);
-			left_caller = 1u;
-			break;
-		}
-		do
-		{
-			target_2 = OBJECT(object)->target;
-			b &= 0x3Fu;
-			u = target_2 + b;
-			mem_write8(u, a);
-			b++;
-			t4 = unk_48F4;
-			unk_48F4 = t4 - 1u;
-		} while (t4 != 1u);
-		a = board_control & ~3u;
-		board_control = a;
-		io_write8(board_control_register, a);
-		blocked = OBJECT(object)->blocked;
-		OBJECT(object)->blocked = blocked + 1u;
-		left_caller = 0u;
-		break;
-	}
-	*p_u = u;
-	*p_left_caller = left_caller;
-}
-
-/* Gives the 5 floor cells under the rock their old value back. */
-uint16_t food_rock_restore_floor(uint16_t object)
-{
-	uint8_t a = 0, b = 0;
-	uint16_t u = 0;
-	uint8_t per_kind = 0, hit_from_behind = 0, t1 = 0;
-	uint16_t target = 0;
-
-	a = board_control | 2u;
-	board_control = a;
-	io_write8(board_control_register, a);
-	per_kind = OBJECT(object)->per_kind_34;
-	b = per_kind - 2u;
-	unk_48F4 = 5u;
-	hit_from_behind = OBJECT(object)->hit_from_behind;
-	a = hit_from_behind;
-	do
-	{
-		target = OBJECT(object)->target;
-		b &= 0x3Fu;
-		u = target + b;
-		mem_write8(u, a);
-		b++;
-		t1 = unk_48F4;
-		unk_48F4 = t1 - 1u;
-	} while (t1 != 1u);
-	OBJECT(object)->blocked = 0u;
-	a = board_control & ~3u;
-	board_control = a;
-	io_write8(board_control_register, a);
-	return u;
-}
-
-/* Picked up: gives the floor back and follows its carrier; if it is no longer carried, falls. */
-uint16_t food_rock_pick_up(uint16_t object, uint16_t u)
-{
-	uint16_t u_2 = 0;
-	uint8_t carried = 0, state = 0;
-
-	carried = OBJECT(object)->carried;
-	if (carried == 0u)
-	{
-		OBJECT(object)->animation = 0xB7u;
-		OBJECT(object)->state = 5u;
-		food_rock_fly(object);
-		return u;
-	}
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state - 1u;
-	OBJECT(object)->action = 0u;
-	OBJECT(object)->attack = 0u;
-	u_2 = food_rock_restore_floor(object);
-	return u_2;
-}
-
-/* Runs the carried rock's action: nothing, set on the floor, or lift a step. */
-uint16_t food_rock_carried_steps(uint16_t object)
-{
-	uint16_t u = 0;
-	uint8_t action = 0;
-
-	u = food_rock_carried_actions_ADDRESS;
-	action = OBJECT(object)->action;
-	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-	{
-	case -18:
-	case 0:
-		food_rock_stand();
-		return u;
-	case 2:
-		food_rock_set_on_floor(object);
-		return u;
-	case 4:
-		food_rock_lift_step(object);
-		return u;
-	}
-	unreachable();
-}
-
-/* Puts the rock's height at the floor's and redraws it. */
-void food_rock_set_on_floor(uint16_t object)
-{
-	uint8_t action = 0;
-	uint16_t floor_z = 0;
-
-	floor_z = OBJECT(object)->floor_z;
-	OBJECT(object)->z = floor_z;
-	OBJECT(object)->animation_flags = 0x80u;
-	action = OBJECT(object)->action;
-	OBJECT(object)->action = action - 1u;
-	food_rock_stand();
-}
-
-/* Does nothing: the rock stands, solid. */
-void food_rock_stand(void)
-{
-}
-
-/* Raises the rock 2 and redraws it. */
-void food_rock_lift_step(uint16_t object)
-{
-	uint8_t action = 0;
-	uint16_t z = 0;
-
-	z = OBJECT(object)->z;
-	OBJECT(object)->z = 2u + z;
-	OBJECT(object)->animation_flags = 0x80u;
-	action = OBJECT(object)->action;
-	OBJECT(object)->action = action - 1u;
-}
-
-/* Thrown: hops up and ahead with its hit box out and lets a food out (a released item of record 16). */
-uint16_t food_rock_thrown(uint16_t object)
-{
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, u = 0;
-	uint8_t state = 0;
-
-	OBJECT(object)->carried = 0u;
-	OBJECT(object)->y_speed = -0x100;
-	OBJECT(object)->z_speed = 0x600;
-	OBJECT(object)->flags = 0x80u;
-	leftover_y = food_rock_thrown_box_ADDRESS;
-	vector_set_hit_box(object);
-	leftover_y = food_rock_released_food_ADDRESS;
-	vector_spawn_child(object, &ignored16, &u, &ignored16_2, &carry);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	return u;
-}
-
-/* Flies hurting the enemies it touches; on landing smashes with a sound and its breaking animation. */
-void food_rock_fly(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t state = 0;
-
-	vector_apply_gravity(object, &ignored16, &landed);
-	if (landed == 0u)
-	{
-		check_hits_with_enemies(object);
-		return;
-	}
-	OBJECT(object)->y_speed = 0;
-	command = 0x6C00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
-	OBJECT(object)->animation = 0x80u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	check_hits_with_enemies(object);
-}
-
-/* Frees the rock once its breaking animation has run to its end. */
-void food_rock_break_end(uint16_t object)
-{
-	uint8_t animation_flags = 0;
-
-	animation_flags = OBJECT(object)->animation_flags;
-	if (animation_flags & 1u)
-		OBJECT(object)->flags = 0u;
 }

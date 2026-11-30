@@ -3,7 +3,7 @@
  *    Description: the dogs and squirrels running across the stages
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,14 +12,14 @@
 #include "game.h"
 
 /* Runs the animal's knock-away by its substep. */
-uint16_t running_animal_hit_steps_4p(uint16_t object)
+uint16_t running_animal_hit_steps(uint16_t object)
 {
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
 	for (;;)
 	{
-		step_handlers = running_animal_hit_step_handlers_ADDRESS_4p;
+		step_handlers = running_animal_hit_step_handlers_ADDRESS;
 		action_step = OBJECT(object)->action_step;
 		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 		{
@@ -49,66 +49,7 @@ uint16_t running_animal_hit_steps_4p(uint16_t object)
 			running_animal_picked_up(object);
 			return step_handlers;
 		case -8:
-			running_animal_thrown_4p(object);
-			return step_handlers;
-		case -6:
-			running_animal_hurt_enemies(object);
-			return step_handlers;
-		case -4:
-			running_animal_land(object);
-			return step_handlers;
-		case -2:
-			running_animal_idle();
-			return step_handlers;
-		}
-		break;
-	}
-	running_animal_gone();
-	return step_handlers;
-}
-
-/* Runs the animal's knock-away by its substep. */
-uint16_t running_animal_hit_steps_2pj(uint16_t object)
-{
-	uint16_t step_handlers = 0;
-	uint8_t action_step = 0;
-
-	for (;;)
-	{
-		step_handlers = running_animal_hit_step_handlers_ADDRESS_2pj;
-		action_step = OBJECT(object)->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			running_animal_knocked(object);
-			return step_handlers;
-		case 2:
-			running_animal_knocked_away(object);
-			return step_handlers;
-		case 4:
-			running_animal_knocked_back(object);
-			return step_handlers;
-		case 6:
-			break;
-		case -22:
-			running_animal_fall_end(object);
-			return step_handlers;
-		case -20:
-		case -18:
-			continue;
-		case -16:
-			return running_animal_start(object);
-		case -14:
-			running_animal_run(object);
-			return step_handlers;
-		case -12:
-			running_animal_stop(object);
-			return step_handlers;
-		case -10:
-			running_animal_picked_up(object);
-			return step_handlers;
-		case -8:
-			running_animal_thrown_2pj(object);
+			running_animal_thrown(object);
 			return step_handlers;
 		case -6:
 			running_animal_hurt_enemies(object);
@@ -351,7 +292,7 @@ void running_animal_picked_up(uint16_t object)
 }
 
 /* Thrown: yelps (sound 5F00) unless quiet, at half speed unless fast, with its hit box. */
-void running_animal_thrown_4p(uint16_t object)
+void running_animal_thrown(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t quiet = 0, fast = 0, look_animation = 0, state = 0;
@@ -361,7 +302,7 @@ void running_animal_thrown_4p(uint16_t object)
 	if (quiet == 0u)
 	{
 		command = 0x5F00u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 	}
 	fast = OBJECT(object)->running_animal.fast;
 	if (fast == 0u)
@@ -373,38 +314,11 @@ void running_animal_thrown_4p(uint16_t object)
 	OBJECT(object)->carried = 0u;
 	look_animation = (uint8_t)OBJECT(object)->running_animal.look;
 	OBJECT(object)->animation = look_animation + 1u;
-	leftover_y = running_animal_thrown_box_ADDRESS_4p;
+	leftover_y = running_animal_thrown_box_ADDRESS;
 	vector_set_hit_box(object);
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	running_animal_hurt_enemies(object);
-}
-
-/* Thrown (state 4): over a pit (no floor under it) it drops out of sight (state FD, kind 04 animation
-   80); otherwise it flies on. */
-void running_animal_thrown_2pj(uint16_t object)
-{
-	uint32_t negative = 0;
-	uint8_t a = 0;
-	uint16_t d = 0;
-	uint8_t attributes = 0;
-
-	d = 0u;
-	vector_floor_at_offset(object, &d, &negative);
-	a = (uint8_t)(d >> 8);
-	if ((int8_t)a >= 0)
-	{
-		running_animal_thrown_fly(object);
-		return;
-	}
-	OBJECT(object)->state = 0xFDu;
-	OBJECT(object)->action = 0u;
-	OBJECT(object)->action_step = 0u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = attributes & 0x7Fu;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->kind = 4u;
-	OBJECT(object)->animation = 0x80u;
 }
 
 /* Hurts the enemies the thrown animal touches. */
@@ -427,35 +341,4 @@ void running_animal_land(uint16_t object)
 	new_y = old_y + 2u;
 	OBJECT(object)->y = new_y;
 	OBJECT(object)->animation_flags = 0x80u;
-}
-
-/* Thrown over the floor: yelps (sound 5F00) unless quiet, at half speed unless fast, with its hit box. */
-void running_animal_thrown_fly(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t quiet = 0, fast = 0, t1 = 0, state = 0;
-	uint16_t x_speed = 0;
-
-	quiet = OBJECT(object)->running_animal.quiet;
-	if (quiet == 0u)
-	{
-		command = 0x5F00u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	}
-	fast = OBJECT(object)->running_animal.fast;
-	if (fast == 0u)
-	{
-		x_speed = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = (int16_t)x_speed >> 1;
-	}
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->carried = 0u;
-	t1 = (uint8_t)OBJECT(object)->running_animal.look;
-	OBJECT(object)->animation = t1 + 1u;
-	leftover_y = running_animal_thrown_box_ADDRESS_2pj;
-	vector_set_hit_box(object);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	running_animal_hurt_enemies(object);
 }

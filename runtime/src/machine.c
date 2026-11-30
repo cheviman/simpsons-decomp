@@ -4,7 +4,7 @@
  *                 interrupts, the EEPROM, the video chips' memories and registers
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    25-11-2026
+ *    Modified:    05-11-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -25,7 +25,6 @@
 #include <string.h>
 
 simpsons_machine simpsons_board;
-uint8_t simpsons_version = SIMPSONS_4P;
 
 static uint64_t now(void)
 {

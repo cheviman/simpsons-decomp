@@ -20,32 +20,22 @@ samples.txt's own lines (bytes PLACE HEX). samples.txt lists each file with wher
 from pathlib import Path
 
 import asset_formats  # noqa: E402  (the core's WAV reader and writer)
-import game_profile  # noqa: E402  (the version's sound_symbols.txt: where its sample table is)
 
 CLOCK = 3579545
 RECORD = 8
-SAMPLES = "samples"             # the driver's sample table, by its sound_symbols.txt data line (28E9, 163 of them)
+TABLE = 0x28E9                  # the driver's sample table (sound_symbols.txt: samples)
+COUNT = 163
 KADPCM_STEPS = (0, 1, 2, 4, 8, 16, 32, 64, -128, -64, -32, -16, -8, -4, -2, -1)
 STEP_OF = {step & 0xFF: nibble for nibble, step in enumerate(KADPCM_STEPS)}
 RAW_RATE = 8000
 INLINE = 16                     # the bytes no sample plays that samples.txt holds itself, up to this many
 
 
-def sample_table():
-    """(address, count) of the driver's sample table: sound_symbols.txt's 'ADDRESS data samples sample[COUNT]'"""
-    for line in game_profile.SOUND_SYMBOLS.read_text(encoding="utf-8").splitlines():
-        parts = line.split("#", 1)[0].split()
-        if len(parts) >= 4 and parts[1] == "data" and parts[2] == SAMPLES and parts[3].startswith("sample["):
-            return int(parts[0], 16), int(parts[3][len("sample["):-1])
-    raise SystemExit(f"sound_assets: sound_symbols.txt has no data line for {SAMPLES}")
-
-
 def table(sound):
     """[(start, length, pitch, kadpcm)] of the driver's sample records"""
     found = []
-    place, count = sample_table()
-    for index in range(count):
-        record = sound[place + RECORD * index:place + RECORD * (index + 1)]
+    for index in range(COUNT):
+        record = sound[TABLE + RECORD * index:TABLE + RECORD * (index + 1)]
         found.append((record[4] | record[5] << 8 | (record[6] & 0x1F) << 16, record[2] | record[3] << 8,
                       record[0] | (record[1] & 0x0F) << 8, bool(record[7] & 1)))
     return found

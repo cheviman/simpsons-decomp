@@ -3,7 +3,7 @@
  *    Description: the attract's export warning (skipped in this set)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,14 +12,14 @@
 #include "game.h"
 
 /* The attract's export warning step, by mode_phase */
-void attract_warning_4p(uint16_t controls_port)
+void attract_warning(uint16_t u)
 {
 	for (;;)
 	{
 		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
 		{
 		case 0:
-			warning_skip(controls_port);
+			warning_skip(u);
 			return;
 		case 2:
 			warning_first_page();
@@ -28,32 +28,32 @@ void attract_warning_4p(uint16_t controls_port)
 			warning_second_page();
 			return;
 		case 6:
-			warning_end(controls_port);
+			warning_end(u);
 			return;
 		case 8:
 			coin_title_start();
 			return;
 		case 10:
-			coin_title_draw_4p();
+			coin_title_draw();
 			return;
 		case 12:
 			break;
 		case -40:
-			attract_opening_scene_4p(controls_port);
+			attract_opening_scene(u);
 			return;
 		case -38:
-			attract_demo_4p(controls_port);
+			attract_demo(u);
 			return;
 		case -36:
-			attract_title_4p(controls_port);
+			attract_title(u);
 			return;
 		case -34:
-			attract_high_scores_4p(controls_port);
+			attract_high_scores(u);
 			return;
 		case -32:
 			continue;
 		case -30:
-			attract_coin_title_4p(controls_port);
+			attract_coin_title(u);
 			return;
 		case -28:
 			attract_clear_screen();
@@ -62,16 +62,16 @@ void attract_warning_4p(uint16_t controls_port)
 			attract_wait_clear();
 			return;
 		case -24:
-			attract_opening_run(controls_port);
+			attract_opening_run(u);
 			return;
 		case -22:
-			attract_next_scene_4p();
+			attract_next_scene();
 			return;
 		case -20:
-			attract_title_clear_4p();
+			attract_title_clear();
 			return;
 		case -18:
-			attract_title_wait(controls_port);
+			attract_title_wait(u);
 			return;
 		case -16:
 			title_show_notices();
@@ -80,214 +80,27 @@ void attract_warning_4p(uint16_t controls_port)
 			title_end();
 			return;
 		case -12:
-			demo_start_4p();
+			demo_start();
 			return;
 		case -10:
-			demo_play_4p(controls_port);
+			demo_play(u);
 			return;
 		case -8:
-			high_scores_start(controls_port);
+			high_scores_start(u);
 			return;
 		case -6:
 			high_scores_draw_background();
 			return;
 		case -4:
-			high_scores_show_4p(controls_port);
+			high_scores_show(u);
 			return;
 		case -2:
-			high_scores_close(controls_port);
+			high_scores_close(u);
 			return;
 		}
 		break;
 	}
-	coin_title_blink_4p();
-}
-
-/* The attract's export warning step, by mode_phase */
-void attract_warning_2p(uint16_t controls_port, uint8_t d)
-{
-	for (;;)
-	{
-		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
-		{
-		case 0:
-			warning_skip(controls_port);
-			return;
-		case 2:
-			warning_first_page();
-			return;
-		case 4:
-			warning_second_page();
-			return;
-		case 6:
-			warning_end(controls_port);
-			return;
-		case 8:
-			coin_title_try_start();
-			return;
-		case 10:
-			coin_title_draw_2p();
-			return;
-		case 12:
-			break;
-		case -40:
-			attract_opening_scene_2p(controls_port, d);
-			return;
-		case -38:
-			attract_demo_2p(controls_port, d);
-			return;
-		case -36:
-			attract_title_2p(controls_port, d);
-			return;
-		case -34:
-			attract_high_scores_2p(controls_port, d);
-			return;
-		case -32:
-			continue;
-		case -30:
-			attract_coin_title_2p(controls_port, d);
-			return;
-		case -28:
-			attract_clear_screen();
-			return;
-		case -26:
-			attract_wait_clear();
-			return;
-		case -24:
-			attract_opening_run(controls_port);
-			return;
-		case -22:
-			attract_next_scene_4p();
-			return;
-		case -20:
-			attract_title_clear_4p();
-			return;
-		case -18:
-			attract_title_wait(controls_port);
-			return;
-		case -16:
-			title_show_notices();
-			return;
-		case -14:
-			title_end();
-			return;
-		case -12:
-			demo_start_2p();
-			return;
-		case -10:
-			demo_play_2p(controls_port);
-			return;
-		case -8:
-			high_scores_start(controls_port);
-			return;
-		case -6:
-			high_scores_draw_background();
-			return;
-		case -4:
-			high_scores_show_2p(controls_port, d);
-			return;
-		case -2:
-			high_scores_close(controls_port);
-			return;
-		}
-		break;
-	}
-	coin_title_blink_2p();
-}
-
-/* The attract's export warning step, by mode_phase */
-void attract_warning_2pj(uint16_t controls_port, uint8_t d)
-{
-	for (;;)
-	{
-		switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
-		{
-		case 0:
-			warning_start(controls_port);
-			return;
-		case 2:
-			warning_first_page();
-			return;
-		case 4:
-			warning_second_page();
-			return;
-		case 6:
-			warning_end(controls_port);
-			return;
-		case 8:
-			coin_title_try_start();
-			return;
-		case 10:
-			coin_title_draw_2pj();
-			return;
-		case 12:
-			break;
-		case -46:
-			attract_opening_scene_2pj(controls_port, d);
-			return;
-		case -44:
-		case -42:
-		case -40:
-		case -38:
-			attract_demo_2pj(controls_port, d);
-			return;
-		case -36:
-			attract_title_2pj(controls_port, d);
-			return;
-		case -34:
-			attract_high_scores_2pj(controls_port, d);
-			return;
-		case -32:
-			continue;
-		case -30:
-			attract_coin_title_2pj(controls_port, d);
-			return;
-		case -28:
-			attract_clear_screen();
-			return;
-		case -26:
-			attract_wait_clear();
-			return;
-		case -24:
-			attract_opening_run(controls_port);
-			return;
-		case -22:
-			attract_next_scene_2pj();
-			return;
-		case -20:
-			attract_title_clear_2pj();
-			return;
-		case -18:
-			attract_title_wait(controls_port);
-			return;
-		case -16:
-			title_show_notices();
-			return;
-		case -14:
-			title_end();
-			return;
-		case -12:
-			demo_start_2pj();
-			return;
-		case -10:
-			demo_play_2pj(controls_port);
-			return;
-		case -8:
-			high_scores_start(controls_port);
-			return;
-		case -6:
-			high_scores_draw_background();
-			return;
-		case -4:
-			high_scores_show_2p(controls_port, d);
-			return;
-		case -2:
-			high_scores_close(controls_port);
-			return;
-		}
-		break;
-	}
-	coin_title_blink_2p();
+	coin_title_blink();
 }
 
 /* Skips the export warning: the step ends at once and the attract starts over */

@@ -11,10 +11,6 @@ function at a time into readable C, and checked frame by frame against MAME in s
 bring your own ROM set (MAME's `simpsons`) for everything else: the tools verify it, extract the assets, and
 you build your own executable, which runs from the assets and opens no ROM.
 
-Three versions of the game are decompiled, and `src/` holds them in one: the 4 players World set (`simpsons`, the
-one the repository is made from), the 2 players World set (`simpsons2p`) and the 2 players Japan set
-(`simpsons2pj`). One executable runs any of them, the one whose assets it is given (see "The versions").
-
 ## Status
 
 As of 11-11-2026:
@@ -95,17 +91,10 @@ As of 11-11-2026:
       `rom_reads` 0); an address a program keeps in its state (a pointer into its data) is found among the pieces by
       the place it names
 
-- [x] The 2 players World and Japan versions (as of 29-11-2026): their programs explained to the last byte from the 4
-      players version's symbols carried over (`tools/match_version.py`), their own routines named, decompiled on their
-      own and checked on their own scenarios (29 each, `tests/controls/simpsons2p/` and `simpsons2pj/`); `src/` the C
-      of the three in one (`tools/merge_versions.py`), and one executable that runs the base's 25 scenarios and each 2
-      players version's 29 the same as the reference in state, picture and sound; what the Japan version changes,
-      `versions/simpsons2pj/differences.md`
-
 Ready for its ports, which go on alongside the rest of the decompilation:
 
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,229 of the
-      4,361 functions (97.0 %) and 99.7 % of the lines of code; what the others still keep is listed under "Reading
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 3,794 of the
+      4,362 functions (87.0 %) and 99.3 % of the lines of code; what the others still keep is listed under "Reading
       the C"
 - [ ] The game's state as C: the work RAM (4000-5FFF) as one structure whose fields the code reaches by name, in
       place of 715 variables over fixed addresses, and the objects and records as C pointers in place of the 16-bit
@@ -222,13 +211,13 @@ the test mode's menu, which the first player's stick and attack button go throug
 checks, music and sound tests, the start buttons and the coin and game options); held from the start
 (`--service`), it resets the EEPROM's settings.
 
-Options of `simpsons` and `simpsons_game_headless`: `--script FILE` plays a control script instead of the controls
-(`simpsons --fast` runs it without waiting for each frame's time); `--hashes`, `--video-hashes` and `--sound-hashes
-FILE` write a hash of every frame's state, picture and sound, as the reference does; `--service` holds the test
-switch from the start; `--assets FOLDER` says where the assets are, `--version SET` runs another version from their
-`versions/SET` (see "The versions"). `simpsons_game_headless` also takes `--frames N` (600, or the script's `end`,
-by default), `--sound-wav FILE` (the sound the ports play, 16-bit stereo) and `--dump FRAME ... --dump-dir DIR` (the
-board's memories at the end of those frames, as `kref --dump` writes them).
+Options of `simpsons` and `simpsons_game_headless`: `--script FILE` plays a control script instead of the
+controls (`simpsons --fast` runs it without waiting for each frame's time); `--hashes`, `--video-hashes` and
+`--sound-hashes FILE` write a hash of every frame's state, picture and sound, as the reference does; `--service`
+holds the test switch from the start; `--assets FOLDER` says where the assets are. `simpsons_game_headless` also
+takes `--frames N` (600, or the script's `end`, by default), `--sound-wav FILE` (the sound the ports play, 16-bit
+stereo) and `--dump FRAME ... --dump-dir DIR` (the board's memories at the end of those frames, as `kref --dump`
+writes them).
 
 A control script (`runtime/include/simpsons/script.h` has the format) is a line an event, applied when a frame's
 VBLANK starts: `FRAME press INPUT [FRAMES]`, `hold INPUT`, `release INPUT`, `poke ADDRESS VALUE` (a byte through
@@ -237,12 +226,11 @@ the bus) and `end`, where `FRAME` is a frame number or `+N` after the previous e
 
 ## Changing the decompilation
 
-Each version's C is written by the decompiler from its ROM set, its symbols, `tools/game_profile.py` and the names of
-its assets' data pieces (`assets/data/layout.txt`), into `build/versions/SET/src/` (the sound program's into its
-`sound/`); `tools/merge_versions.py` then writes `src/`, the C of all of them in one. Change the symbols (names,
-types, comments, what the analysis cannot work out alone), not the C, and write it again. Extract the assets first,
-and again after a change to the symbols that names data: the C reads the program's data by the names the assets give
-it.
+`src/` is written by the decompiler from your ROM set, `symbols.txt`, `tools/game_profile.py` and the names of the
+assets' data pieces (`assets/data/layout.txt`); `src/sound/` from the sound program and `sound_symbols.txt`.
+Change those (names, types, comments, what the analysis cannot work out alone), not the C, and write it again.
+Extract the assets first, and again after a change to `symbols.txt` that names data: the C reads the program's
+data by the names the assets give it.
 
 ```bash
 python tools/decompile.py
@@ -251,13 +239,6 @@ python tools/decompile.py
 ```bash
 python tools/decompile_sound.py
 ```
-
-```bash
-python tools/merge_versions.py
-```
-
-A 2 players version (see "The versions") is written the same way with `--set simpsons2p` or `--set simpsons2pj` on
-every tool, after `tools/match_version.py`; `merge_versions.py` takes the three trees it finds.
 
 `decompile_sound.py` also writes the Z80's timing table, `build/sound/timing.txt`, which the reference needs to
 keep the sound program's time as the game's own sound board does: run it once in a new clone before the checks
@@ -344,13 +325,8 @@ Other tools:
 ```
 rom/                      your ROM set (not in the repository)
 assets/, build/           made on your machine (not in the repository)
-src/                      the 053248 program's C of the three versions in one (tools/merge_versions.py writes it
-                          from each version's decompiled tree), in files by subject; versions.c runs a function's
-                          copy of the version the game runs
-src/sound/                the Z80 sound program's C, the same way
-versions/SET/             a 2 players version's own symbols (symbols.txt, sound_symbols.txt: what it has that the
-                          version it is carried from has not), its places for the tools (profile.py) and, for the
-                          Japan version, what it changes (differences.md)
+src/                      the 053248 program's C, decompiled (tools/decompile.py writes it), in files by subject
+src/sound/                the Z80 sound program's C (tools/decompile_sound.py writes it)
 symbols.txt               the 053248 program's names, types, structures and fields, parameters and locals, what
                           pointers point at, the files, and the layout of the tables the analysis cannot measure
                           alone; its comments keep the evidence for each name, and its "comment" lines are what
@@ -385,56 +361,9 @@ tools/make_scenarios.py   writes the control scripts
 tools/disassemble.py      the static analysis: build/listing/simpsons.s and report.txt (the core's)
 tools/coverage.py, sound_coverage.py   every byte of each program as code, data or fill
 tools/decompile.py, decompile_sound.py   the programs as C
-tools/match_version.py    a version's symbols carried from another's (the core's versions.py)
-tools/merge_versions.py   src/: the versions' C in one (the core's)
 tools/recompile.py        the translation scaffold: build/generated/
 tools/check_scenarios.py, check_sound_board.py, check_structure.py, rom_in_executables.py   the checks
 tools/noise_report.py     what the C still has of the CPU, against tools/noise_baseline.txt
-```
-
-## The versions
-
-MAME knows the game in several sets. The repository is made from the 4 players World one (`simpsons`) and also
-decompiles the 2 players World (`simpsons2p`) and 2 players Japan (`simpsons2pj`) ones: the same board, graphics and
-samples, their own programs. The 2 players versions have a character select at the start, a seat's player plays the
-character it picks, and the characters' lives are their own; the Japan version is the 2 players World one with its
-own texts, balance and fixes (`versions/simpsons2pj/differences.md`: the VITAL BONUS after each stage, the score x100,
-the bosses' scores, the goon's hat that no longer comes back, the hidden items, the bomb, the rest of the balance).
-
-To work on one, put its set in `rom/` as `simpsons2p.zip` or `simpsons2pj.zip` (`python tools/verify_rom.py
-rom/simpsons2pj.zip` checks it), and give the tools `--set`:
-
-```bash
-python tools/match_version.py rom/simpsons2p.zip
-```
-
-```bash
-python tools/match_version.py rom/simpsons2pj.zip --from simpsons2p
-```
-
-```bash
-python tools/extract_assets.py rom/simpsons2pj.zip --set simpsons2pj
-```
-
-`match_version.py` carries a version's symbols from the one it is made from (the 4 players version's, or with `--from`
-another version's), matching their code instruction by instruction, and adds the version's own lines
-(`versions/SET/`); everything a version's tools make goes to `build/versions/SET/` (its assets too). The game runs a
-version from that version's assets:
-
-```bash
-build/bin/simpsons --assets build/versions/simpsons2pj/assets
-```
-
-The graphics and the samples are the same files in the three sets, so the base's assets can hold the other versions
-too: `--version-of` writes only a version's own (its programs' data, its EEPROM, `set.txt`) into
-`assets/versions/SET/`, and the game takes the tiles, sprites and sounds from `assets/`:
-
-```bash
-python tools/extract_assets.py rom/simpsons2pj.zip --set simpsons2pj --version-of assets
-```
-
-```bash
-build/bin/simpsons --version simpsons2pj
 ```
 
 ## The assets
@@ -617,35 +546,35 @@ and a file's functions are in the order of their addresses. What the C uses besi
 What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
 
 - One global variable, `leftover_y`, for what the routines carry in Y from one to a later one (above).
-- 183 parameters and locals named after a register (`d`, `u`) and 227 flags' variables (`carry`) that only pass a
+- 625 parameters and locals named after a register (`d`, `u`) and 254 flags' variables (`carry`) that only pass a
   value along (`passed_registers`, `passed_flags`): what the register or the flag held between routines. The steps
   of a mode and the objects' states run through tables of handlers that have no length, so a step's dispatch may
   run on into the next table's handlers, and each handler hands D, U and the carry on to the next as it found them;
   the C hands them on as the original does.
-- 115 results written back before an early return (`*p_d = d;`), in 10 step dispatchers: a dispatcher hands back
+- 132 results written back before an early return (`*p_d = d;`), in 10 step dispatchers: a dispatcher hands back
   what the handler it ran left.
-- 102 parameters and locals still named after a register that the code uses, and 157 flags' variables it uses,
+- 187 parameters and locals still named after a register that the code uses, and 164 flags' variables it uses,
   all of the 053248's: values that are two things at once (D's two halves set apart, a register that holds a count
   and then a pointer), and the carries of sums and shifts the original does a byte at a time, which are carries.
 - 35 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
   afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
-- 76 places that read or write several fields at once or a table at another width (`AS16`, `AT16`, `TABLE8`,
+- 73 places that read or write several fields at once or a table at another width (`AS16`, `AT16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- 462 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
+- 763 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
   that clear, copy or test memory wherever they are told (`tools/game_profile.py`'s `MEMORY_ROUTINES` lists each
   with its reason), the printers and the map drawers, the scripts, and the players' records whose variables'
-  addresses the data gives; and 1,285 reads and writes of the board's devices through the bus (`io_write8`), the
+  addresses the data gives; and 1,294 reads and writes of the board's devices through the bus (`io_write8`), the
   K052109's RAM the program keeps variables in among them.
-- 7,802 casts; 7 values the decompiler works out once still named by a number (`temp_names`, all in
-  `scenes/game_start_portraits.c`), and no stack slot by its place (`stack_names`: 0).
-- 137 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
-  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); a function nothing reaches that keeps a
-  stack the C has not (`lost_stack`: `story_1_bart_steps_overrun`, where an entry past the end of a table would
-  lead, the middle of other code); and 10 functions with a control variable (above).
+- 7,927 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+  (`temp_names`, `stack_names`: 0).
+- 136 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
+  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); 2 functions nothing reaches that keep a
+  stack the C has not (`lost_stack`: `story_1_bart_steps_overrun` and `palette_effects_overrun`, where an entry past
+  the end of a table would lead, the middle of other code); and 10 functions with a control variable (above).
 
-With nothing of all that, 4,115 of the 4,361 functions (94.4 %) and 99.4 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,229 (97.0 %) and
-99.7 %.
+With nothing of all that, 3,734 of the 4,362 functions (85.6 %) and 99.1 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 3,794 (87.0 %) and
+99.3 %.
 
 ## How the port works
 

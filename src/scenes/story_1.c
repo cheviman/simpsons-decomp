@@ -3,7 +3,7 @@
  *    Description: story 1: the opening
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
-void story_1(uint16_t controls_port)
+void story_1(uint16_t u)
 {
 	uint16_t scene_steps = 0;
 	uint8_t scene_step = 0, part_done = 0, discarded_read = 0, old_scene_state = 0, discarded_read_2 = 0;
@@ -22,28 +22,28 @@ void story_1(uint16_t controls_port)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		story_1_set_up_street(controls_port);
+		story_1_set_up_street(u);
 		break;
 	case 2:
-		story_1_street(controls_port);
+		story_1_street(u);
 		break;
 	case 4:
 		story_1_redraw(scene_steps);
 		break;
 	case 6:
-		story_1_rise(controls_port);
+		story_1_rise(u);
 		break;
 	case 8:
-		story_1_pan(controls_port);
+		story_1_pan(u);
 		break;
 	case 10:
-		story_1_end(controls_port);
+		story_1_end(u);
 		break;
 	case 12:
 		story_1_rise_start();
 		break;
 	case 14:
-		story_1_rise_slow_down(controls_port);
+		story_1_rise_slow_down(u);
 		break;
 	case 16:
 		story_1_rise_coast();
@@ -182,7 +182,7 @@ void story_1(uint16_t controls_port)
 
 /* Story 1's first part: the stage 1 street (scene 82) drawn, its palettes, sounds 9100 and 4600, and two
    objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
-uint16_t story_1_set_up_street_4p(uint16_t palette_job)
+uint16_t story_1_set_up_street(uint16_t palette_job)
 {
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, scroll_x = 0, scroll_y = 0, street_object = 0;
 	uint8_t old_part_done = 0;
@@ -198,9 +198,9 @@ uint16_t story_1_set_up_street_4p(uint16_t palette_job)
 	request = 0x805u;
 	vector_palette_request(palette_job, request);
 	command = 0x9100u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	command = 0x4600u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	map_scene = 0x82u;
@@ -222,54 +222,11 @@ uint16_t story_1_set_up_street_4p(uint16_t palette_job)
 	return street_object;
 }
 
-/* Story 1's first part: the stage 1 street (scene 82) drawn, its palettes, sounds 9100 and 4600, and two
-   objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
-uint16_t story_1_set_up_street_2pj(uint16_t palette_job)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, scroll_x = 0, scroll_y = 0, street_object = 0;
-	uint8_t old_part_done = 0;
-
-	scroll_x = 0u;
-	vector_set_scroll_x(scroll_x);
-	scroll_y = 0x10u;
-	vector_set_scroll_y(scroll_y);
-	palette_request_kind = 1u;
-	request = 0xE81u;
-	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 1u;
-	request = 0x805u;
-	vector_palette_request(palette_job, request);
-	command = 0x9100u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	command = 0x4600u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x82u;
-	map_area = 0u;
-	vector_set_layer_modes();
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	record = story_1_street_object_start_1_ADDRESS_2pj;
-	story_put_object(record);
-	record = story_1_street_object_start_2_ADDRESS_2pj;
-	street_object = story_put_object(record);
-	io_write8(scene_short_wait, 0xB0u);
-	old_part_done = io_read8(scene_wait);
-	io_write8(scene_wait, old_part_done + 1u);
-	return street_object;
-}
-
 /* Story 1's street: the family walks in from the right, Smithers runs in, stops, lets something fall and
    runs off to the right with his two goons, and a text shows; after B0 frames (or a button) the story's
    scene 81 is drawn with palette effect 3, sound 3F25, a text (kind 0E animation 25) and a screen shake,
    for 50 frames. */
-uint16_t story_1_street_4p(uint16_t palette_job)
+uint16_t story_1_street(uint16_t palette_job)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
@@ -312,7 +269,7 @@ uint16_t story_1_street_4p(uint16_t palette_job)
 	effect_job = vector_palette_request(effect_job, request);
 	io_write16(scene_second_wait, effect_job);
 	command = 0x3F25u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	record = story_1_street_text_start_ADDRESS;
 	object = story_put_object(record);
@@ -325,69 +282,9 @@ uint16_t story_1_street_4p(uint16_t palette_job)
 	return object;
 }
 
-/* Story 1's street: the family walks in from the right, Smithers runs in, stops, lets something fall and
-   runs off to the right with his two goons, and a text shows; after B0 frames (or a button) the story's
-   scene 81 is drawn with palette effect 3, sound 3F25, a text (kind 0E animation 25) and a screen shake,
-   for 50 frames. */
-uint16_t story_1_street_2pj(uint16_t palette_job)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, skipped = 0;
-	uint8_t b = 0;
-	uint16_t command = 0, effect_job = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object = 0, record = 0, request = 0, wait = 0, x = 0;
-	uint8_t street_wait = 0, old_part_done = 0;
-
-	wait = 0x4000u | b;
-	vector_check_skip(wait, &ignored16, &skipped);
-	if (skipped == 0u)
-	{
-		street_wait = io_read8(scene_short_wait);
-		io_write8(scene_short_wait, street_wait - 1u);
-		if (street_wait != 1u)
-		{
-			story_1_family();
-			story_1_runners();
-			story_1_text();
-			x = story_1_dropped_object();
-			return x;
-		}
-	}
-	palette_request_kind = 1u;
-	request = 0xF05u;
-	vector_palette_request(palette_job, request);
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_a_scroll_x = 0xFFF0u;
-	layer_a_scroll_y = 0u;
-	map_scene = 0x81u;
-	map_area = 0u;
-	vector_set_layer_modes();
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &effect_job);
-	vector_clear_layer_b();
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	skip_wait = 0u;
-	palette_request_kind = 2u;
-	request = 3u;
-	effect_job = vector_palette_request(effect_job, request);
-	io_write16(scene_second_wait, effect_job);
-	command = 0x3F25u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &skipped);
-	vector_clear_objects(&ignored16, &ignored16_2);
-	record = story_1_street_text_start_ADDRESS_2pj;
-	object = story_put_object(record);
-	OBJECT(object)->y_speed = 0x180;
-	screen_shake_on = 1u;
-	screen_shake_kind = 1u;
-	io_write8(scene_short_wait, 0x50u);
-	old_part_done = io_read8(scene_wait);
-	io_write8(scene_wait, old_part_done + 1u);
-	return object;
-}
-
 /* Story 1, after 50 frames (or a button): stops the palette effect, draws both layers at their new
    places and shows the text again. */
-uint16_t story_1_redraw_4p(uint16_t scene_steps)
+uint16_t story_1_redraw(uint16_t x)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
@@ -396,13 +293,13 @@ uint16_t story_1_redraw_4p(uint16_t scene_steps)
 	uint16_t effect_job = 0;
 
 	wait = 0x4000u | b;
-	vector_check_skip(wait, &scene_steps, &skipped);
+	vector_check_skip(wait, &x, &skipped);
 	if (skipped == 0u)
 	{
 		street_wait = io_read8(scene_short_wait);
 		io_write8(scene_short_wait, street_wait - 1u);
 		if (street_wait != 1u)
-			return scene_steps;
+			return x;
 	}
 	effect_job = io_read16(scene_second_wait);
 	mem_write8(effect_job, 0u);
@@ -422,59 +319,15 @@ uint16_t story_1_redraw_4p(uint16_t scene_steps)
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	record = story_1_redraw_text_start_ADDRESS_4p;
-	scene_steps = story_put_object(record);
-	old_part_done = io_read8(scene_wait);
-	io_write8(scene_wait, old_part_done + 1u);
-	return scene_steps;
-}
-
-/* Story 1, after 50 frames (or a button): stops the palette effect, draws both layers at their new
-   places and shows the text again. */
-uint16_t story_1_redraw_2p(uint16_t scene_steps)
-{
-	uint32_t skipped = 0;
-	uint8_t b = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, wait = 0;
-	uint8_t street_wait = 0, old_part_done = 0;
-	uint16_t effect_job = 0;
-
-	wait = 0x4000u | b;
-	vector_check_skip(wait, &scene_steps, &skipped);
-	if (skipped == 0u)
-	{
-		street_wait = io_read8(scene_short_wait);
-		io_write8(scene_short_wait, street_wait - 1u);
-		if (street_wait != 1u)
-			return scene_steps;
-	}
-	effect_job = io_read16(scene_second_wait);
-	mem_write8(effect_job, 0u);
-	layer_b_scroll_x = 0u;
-	layer_b_scroll_y = 0u;
-	map_area = 0u;
-	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_and_columns = 0x124u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_b_scroll_x = 0xF0u;
-	layer_a_scroll_x = 0x10u;
-	layer_a_scroll_y = 0x200u;
-	map_area = 1u;
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	io_write8(colour_bases_back_sprites_fixed, 0x13u);
-	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	vector_clear_objects(&ignored16, &ignored16_2);
 	record = story_1_redraw_text_start_ADDRESS;
-	scene_steps = story_put_object(record);
+	x = story_put_object(record);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return scene_steps;
+	return x;
 }
 
 /* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
-uint16_t story_1_rise(uint16_t controls_port)
+uint16_t story_1_rise(uint16_t u)
 {
 	uint32_t skipped = 0;
 	uint16_t steps = 0, wait = 0;
@@ -498,7 +351,7 @@ uint16_t story_1_rise(uint16_t controls_port)
 			story_1_rise_start();
 			return steps;
 		case 2:
-			story_1_rise_slow_down(controls_port);
+			story_1_rise_slow_down(u);
 			return steps;
 		case 4:
 			story_1_rise_coast();
@@ -605,17 +458,17 @@ uint16_t story_1_rise(uint16_t controls_port)
 		case 100:
 			break;
 		case -12:
-			return story_1_set_up_street(controls_port);
+			return story_1_set_up_street(u);
 		case -10:
-			return story_1_street(controls_port);
+			return story_1_street(u);
 		case -8:
 			return story_1_redraw(steps);
 		case -6:
 			continue;
 		case -4:
-			return story_1_pan(controls_port);
+			return story_1_pan(u);
 		case -2:
-			return story_1_end(controls_port);
+			return story_1_end(u);
 		}
 		break;
 	}
@@ -624,7 +477,7 @@ uint16_t story_1_rise(uint16_t controls_port)
 }
 
 /* Its step 0: layer A's y offset 0, a scroll speed of FA00, queues sound 0101. */
-void story_1_rise_start_4p(void)
+void story_1_rise_start(void)
 {
 	uint16_t command = 0;
 	uint8_t old_scene_substate = 0;
@@ -635,25 +488,7 @@ void story_1_rise_start_4p(void)
 	layer_rows_on = 1u;
 	draw_all_layer_edges = 1u;
 	command = 0x101u;
-	vector_queue_sound_4p(command);
-	old_scene_substate = io_read8(scene_substate);
-	io_write8(scene_substate, old_scene_substate + 1u);
-}
-
-/* Its step 0: layer A's y offset 0, a scroll speed of FA00, queues sound 0101. */
-void story_1_rise_start_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t old_scene_substate = 0;
-
-	layer_a_offset_y = 0u;
-	io_write16(scene_layer_a_speed, 0xFA00u);
-	layer_a_edges_on = 1u;
-	layer_rows_on = 1u;
-	draw_all_layer_edges = 1u;
-	command = 0x101u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	old_scene_substate = io_read8(scene_substate);
 	io_write8(scene_substate, old_scene_substate + 1u);
 }
@@ -728,7 +563,7 @@ void story_1_scroll_layer_a(void)
 }
 
 /* Story 1's panning part: runs its step (18E1). */
-uint16_t story_1_pan(uint16_t controls_port)
+uint16_t story_1_pan(uint16_t u)
 {
 	uint16_t steps = 0;
 	uint8_t scene_substep = 0;
@@ -841,22 +676,22 @@ uint16_t story_1_pan(uint16_t controls_port)
 		case 94:
 			break;
 		case -18:
-			return story_1_set_up_street(controls_port);
+			return story_1_set_up_street(u);
 		case -16:
-			return story_1_street(controls_port);
+			return story_1_street(u);
 		case -14:
 			return story_1_redraw(steps);
 		case -12:
-			return story_1_rise(controls_port);
+			return story_1_rise(u);
 		case -10:
 			continue;
 		case -8:
-			return story_1_end(controls_port);
+			return story_1_end(u);
 		case -6:
 			story_1_rise_start();
 			return steps;
 		case -4:
-			story_1_rise_slow_down(controls_port);
+			story_1_rise_slow_down(u);
 			return steps;
 		case -2:
 			story_1_rise_coast();
@@ -870,7 +705,7 @@ uint16_t story_1_pan(uint16_t controls_port)
 
 /* Its step 0: layer B scrolls 10 pixels a frame; then a text (kind 0E animation 26) with sound 4400, for
    40 frames. */
-uint16_t story_1_pan_right_4p(uint16_t scene_steps)
+uint16_t story_1_pan_right(uint16_t x)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, object = 0, record = 0;
@@ -885,7 +720,7 @@ uint16_t story_1_pan_right_4p(uint16_t scene_steps)
 		object = story_put_object(record);
 		OBJECT(object)->z_speed = 0;
 		command = 0x4400u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		io_write8(scene_short_wait, 0x40u);
 		old_scene_substate = io_read8(scene_substate);
 		io_write8(scene_substate, old_scene_substate + 1u);
@@ -896,42 +731,11 @@ uint16_t story_1_pan_right_4p(uint16_t scene_steps)
 	carry = (uint16_t)(old_layer_b_x_low + 0xA00u) < old_layer_b_x_low;
 	AT16(layer_b_scroll_x, -1) = old_layer_b_x_low + 0xA00u;
 	layer_b_scroll_x = (layer_b_scroll_x & 0xFFu) | ((0u + (uint8_t)(layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
-	return scene_steps;
-}
-
-/* Its step 0: layer B scrolls 10 pixels a frame; then a text (kind 0E animation 26) with sound 4400, for
-   40 frames. */
-uint16_t story_1_pan_right_2pj(uint16_t scene_steps)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, object = 0, record = 0;
-	uint8_t pan_wait = 0, old_scene_substate = 0;
-	uint16_t layer_b_x_low = 0, old_layer_b_x_low = 0;
-
-	pan_wait = io_read8(scene_short_wait);
-	io_write8(scene_short_wait, pan_wait - 1u);
-	if (pan_wait == 1u)
-	{
-		record = story_1_pan_text_start_ADDRESS_2pj;
-		object = story_put_object(record);
-		OBJECT(object)->z_speed = 0;
-		command = 0x4400u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		io_write8(scene_short_wait, 0x40u);
-		old_scene_substate = io_read8(scene_substate);
-		io_write8(scene_substate, old_scene_substate + 1u);
-		return object;
-	}
-	layer_b_x_low = AT16(layer_b_scroll_x, -1);
-	old_layer_b_x_low = layer_b_x_low;
-	carry = (uint16_t)(old_layer_b_x_low + 0xA00u) < old_layer_b_x_low;
-	AT16(layer_b_scroll_x, -1) = old_layer_b_x_low + 0xA00u;
-	layer_b_scroll_x = (layer_b_scroll_x & 0xFFu) | ((0u + (uint8_t)(layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
-	return scene_steps;
+	return x;
 }
 
 /* Its step 1: waits, then redraws for the last part. */
-uint16_t story_1_pan_wait(uint16_t scene_steps)
+uint16_t story_1_pan_wait(uint16_t x)
 {
 	uint8_t pan_wait = 0;
 
@@ -939,7 +743,7 @@ uint16_t story_1_pan_wait(uint16_t scene_steps)
 	io_write8(scene_short_wait, pan_wait - 1u);
 	if (pan_wait == 1u)
 		return story_1_last_view();
-	return scene_steps;
+	return x;
 }
 
 /* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
@@ -970,7 +774,7 @@ uint16_t story_1_last_view(void)
 }
 
 /* Story 1's last part: runs its step (18E1); a button ends the story. */
-uint16_t story_1_end(uint16_t controls_port)
+uint16_t story_1_end(uint16_t u)
 {
 	uint32_t skipped = 0;
 	uint16_t ignored16 = 0, steps = 0, wait = 0, x = 0;
@@ -1085,22 +889,22 @@ uint16_t story_1_end(uint16_t controls_port)
 			story_1_dropped_object_gone(steps);
 			return steps;
 		case -22:
-			return story_1_set_up_street(controls_port);
+			return story_1_set_up_street(u);
 		case -20:
-			return story_1_street(controls_port);
+			return story_1_street(u);
 		case -18:
 			return story_1_redraw(steps);
 		case -16:
-			return story_1_rise(controls_port);
+			return story_1_rise(u);
 		case -14:
-			return story_1_pan(controls_port);
+			return story_1_pan(u);
 		case -12:
 			continue;
 		case -10:
 			story_1_rise_start();
 			return steps;
 		case -8:
-			story_1_rise_slow_down(controls_port);
+			story_1_rise_slow_down(u);
 			return steps;
 		case -6:
 			story_1_rise_coast();
@@ -1129,36 +933,18 @@ void story_1_end_start(void)
 }
 
 /* Its second step: queues sounds 3F09-3F0B and waits 38 frames. */
-void story_1_end_sounds_4p(void)
+void story_1_end_sounds(void)
 {
 	uint16_t command = 0;
 	uint8_t old_scene_substate = 0;
 
 	io_write8(scene_short_wait, 0x38u);
 	command = 0x3F09u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	command = 0x3F0Au;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	command = 0x3F0Bu;
-	vector_queue_sound_4p(command);
-	old_scene_substate = io_read8(scene_substate);
-	io_write8(scene_substate, old_scene_substate + 1u);
-}
-
-/* Its second step: queues sounds 3F09-3F0B and waits 38 frames. */
-void story_1_end_sounds_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t old_scene_substate = 0;
-
-	io_write8(scene_short_wait, 0x38u);
-	command = 0x3F09u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	command = 0x3F0Au;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	command = 0x3F0Bu;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	old_scene_substate = io_read8(scene_substate);
 	io_write8(scene_substate, old_scene_substate + 1u);
 }
@@ -1181,7 +967,7 @@ void story_1_hide_text(void)
 
 /* Shows the text again with sound 4A00 after its wait, for 8 frames (80 the last time): the text blinks
    four times. */
-void story_1_show_text_4p(void)
+void story_1_show_text(void)
 {
 	uint8_t next_wait = 0;
 	uint16_t command = 0;
@@ -1192,32 +978,7 @@ void story_1_show_text_4p(void)
 	if (caption_wait != 1u)
 		return;
 	command = 0x4A00u;
-	vector_queue_sound_4p(command);
-	OBJECT(OBJECT_ADDRESS(14))->flags = 0x80u;
-	next_wait = 8u;
-	substate_now = io_read8(scene_substate);
-	if (substate_now == 9u)
-		next_wait = 0x80u;
-	io_write8(scene_short_wait, next_wait);
-	old_scene_substate = io_read8(scene_substate);
-	io_write8(scene_substate, old_scene_substate + 1u);
-}
-
-/* Shows the text again with sound 4A00 after its wait, for 8 frames (80 the last time): the text blinks
-   four times. */
-void story_1_show_text_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t next_wait = 0;
-	uint16_t command = 0;
-	uint8_t caption_wait = 0, substate_now = 0, old_scene_substate = 0;
-
-	caption_wait = io_read8(scene_short_wait);
-	io_write8(scene_short_wait, caption_wait - 1u);
-	if (caption_wait != 1u)
-		return;
-	command = 0x4A00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(OBJECT_ADDRESS(14))->flags = 0x80u;
 	next_wait = 8u;
 	substate_now = io_read8(scene_substate);
@@ -1229,7 +990,7 @@ void story_1_show_text_2pj(void)
 }
 
 /* After the last wait the story ends: the objects cleared, direct page 72 cleared. */
-uint16_t story_1_finish(uint16_t scene_steps)
+uint16_t story_1_finish(uint16_t x)
 {
 	uint16_t ignored16 = 0;
 	uint8_t finish_wait = 0, old_part_done = 0;
@@ -1237,12 +998,12 @@ uint16_t story_1_finish(uint16_t scene_steps)
 	finish_wait = io_read8(scene_short_wait);
 	io_write8(scene_short_wait, finish_wait - 1u);
 	if (finish_wait != 1u)
-		return scene_steps;
+		return x;
 	scene_running = 0u;
-	vector_clear_objects(&scene_steps, &ignored16);
+	vector_clear_objects(&x, &ignored16);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return scene_steps;
+	return x;
 }
 
 /* Runs the script of each of the four players' objects (their field 01 the step). */
@@ -1741,151 +1502,7 @@ void story_1_homer_stops(uint16_t object)
 }
 
 /* Bart (4BC0): runs his step. */
-uint16_t story_1_bart_4p(uint16_t object)
-{
-	uint16_t steps = 0;
-	uint8_t type = 0;
-
-	for (;;)
-	{
-		steps = story_1_bart_steps_ADDRESS_4p;
-		type = OBJECT(object)->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_bart_walks_in();
-		case -8:
-		case -2:
-		case 2:
-		case 6:
-			story_1_character_done();
-			return object;
-		case 4:
-			return story_1_lisa_walks_in();
-		case 8:
-			return story_1_smithers(object);
-		case 10:
-			return story_1_first_goon(object);
-		case 12:
-			return story_1_second_goon(object);
-		case 14:
-			return story_1_smithers_runs_in();
-		case 16:
-			story_1_smithers_collide(object);
-			return object;
-		case 18:
-			story_1_smithers_drop(object);
-			return object;
-		case 20:
-			story_1_smithers_run_off(object);
-			return object;
-		case 22:
-			story_1_smithers_gone();
-			return object;
-		case 24:
-			return story_1_first_goon_appears();
-		case 26:
-		case 34:
-			story_1_goon_start_running(object);
-			return object;
-		case 28:
-		case 36:
-			story_1_goon_run_off(object);
-			return object;
-		case 30:
-		case 38:
-			story_1_goon_gone();
-			return object;
-		case 32:
-			return story_1_second_goon_appears();
-		case 40:
-			return story_1_text_appears();
-		case 42:
-			story_1_text_sound_4p(object);
-			return object;
-		case 44:
-			story_1_text_goes(object);
-			return object;
-		case 46:
-			story_1_text_gone();
-			return object;
-		case 48:
-			story_1_dropped_object_fall_4p(object);
-			return object;
-		case 50:
-			break;
-		case 104:
-			story_1_bart_steps_overrun();
-			return object;
-		case -62:
-			return story_1_set_up_street_4p(steps);
-		case -60:
-			return story_1_street_4p(steps);
-		case -58:
-			return story_1_redraw_4p(object);
-		case -56:
-			return story_1_rise(steps);
-		case -54:
-			return story_1_pan(steps);
-		case -52:
-			return story_1_end(steps);
-		case -50:
-			story_1_rise_start_4p();
-			return object;
-		case -48:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -46:
-			story_1_rise_coast();
-			return object;
-		case -44:
-			return story_1_pan_right_4p(object);
-		case -42:
-			return story_1_pan_wait(object);
-		case -40:
-			story_1_end_start();
-			return object;
-		case -38:
-			story_1_end_sounds_4p();
-			return object;
-		case -36:
-		case -32:
-		case -28:
-		case -24:
-			story_1_hide_text();
-			return object;
-		case -34:
-		case -30:
-		case -26:
-		case -22:
-			story_1_show_text_4p();
-			return object;
-		case -20:
-			return story_1_finish(object);
-		case -18:
-			return story_1_marge(object);
-		case -16:
-			return story_1_homer(object);
-		case -14:
-			continue;
-		case -12:
-			return story_1_lisa(object);
-		case -10:
-			return story_1_marge_walks_in();
-		case -6:
-			return story_1_homer_walks_in();
-		case -4:
-			story_1_homer_stops(object);
-			return object;
-		}
-		break;
-	}
-	story_1_dropped_object_gone(object);
-	return object;
-}
-
-/* Bart (4BC0): runs his step. */
-uint16_t story_1_bart_2p(uint16_t object)
+uint16_t story_1_bart(uint16_t object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -1958,12 +1575,15 @@ uint16_t story_1_bart_2p(uint16_t object)
 			return object;
 		case 50:
 			break;
+		case 104:
+			story_1_bart_steps_overrun();
+			return object;
 		case -62:
 			return story_1_set_up_street(steps);
 		case -60:
 			return story_1_street(steps);
 		case -58:
-			return story_1_redraw_2p(object);
+			return story_1_redraw(object);
 		case -56:
 			return story_1_rise(steps);
 		case -54:
@@ -3128,7 +2748,7 @@ uint16_t story_1_text_appears(void)
 }
 
 /* Sets its field 06 bit 6; after 20 frames queues sound 5900. */
-void story_1_text_sound_4p(uint16_t object)
+void story_1_text_sound(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0, action = 0, type = 0;
@@ -3140,26 +2760,7 @@ void story_1_text_sound_4p(uint16_t object)
 	if (action != 1u)
 		return;
 	command = 0x5900u;
-	vector_queue_sound_4p(command);
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
-}
-
-/* Sets its field 06 bit 6; after 20 frames queues sound 5900. */
-void story_1_text_sound_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t animation_flags = 0, action = 0, type = 0;
-
-	animation_flags = OBJECT(object)->animation_flags;
-	OBJECT(object)->animation_flags = animation_flags | 0x40u;
-	action = OBJECT(object)->action;
-	OBJECT(object)->action = action - 1u;
-	if (action != 1u)
-		return;
-	command = 0x5900u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	type = OBJECT(object)->type;
 	OBJECT(object)->type = type + 1u;
 }
@@ -3324,7 +2925,7 @@ uint16_t story_1_dropped_object(void)
 }
 
 /* Falls with gravity; landing, crashes (animation 8A, sound 6F00). */
-void story_1_dropped_object_fall_4p(uint16_t object)
+void story_1_dropped_object_fall(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -3334,24 +2935,7 @@ void story_1_dropped_object_fall_4p(uint16_t object)
 	if (landed == 0u)
 		return;
 	command = 0x6F00u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->animation = 0x8Au;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
-}
-
-/* Falls with gravity; landing, crashes (animation 8A, sound 6F00). */
-void story_1_dropped_object_fall_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t type = 0;
-
-	vector_apply_gravity(object, &ignored16, &landed);
-	if (landed == 0u)
-		return;
-	command = 0x6F00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	OBJECT(object)->animation = 0x8Au;
 	type = OBJECT(object)->type;
 	OBJECT(object)->type = type + 1u;

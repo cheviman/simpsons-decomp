@@ -3,7 +3,7 @@
  *    Description: the robot's objects: the wall it breaks out of, the part it tosses, its debris, shots, bombs and held part, Mr. Burns and Maggie at the end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,12 +12,12 @@
 #include "game.h"
 
 /* The robot's shape in stage 8's wall (4D40 type 21, kind CC): runs its step. */
-uint16_t burns_breakout_run_4p(uint16_t shape, uint8_t state)
+uint16_t burns_breakout_run(uint16_t shape, uint8_t state)
 {
 	uint16_t states = 0;
 	uint8_t state_2 = 0;
 
-	states = burns_breakout_states_ADDRESS_4p;
+	states = burns_breakout_states_ADDRESS;
 	state_2 = OBJECT(shape)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
@@ -27,7 +27,7 @@ uint16_t burns_breakout_run_4p(uint16_t shape, uint8_t state)
 	case 2:
 		return burns_breakout_wait(shape, states);
 	case 4:
-		return burns_breakout_break_wall_4p(shape);
+		return burns_breakout_break_wall(shape);
 	case 6:
 		return burns_breakout_end(shape);
 	case 8:
@@ -58,7 +58,7 @@ uint16_t burns_breakout_run_4p(uint16_t shape, uint8_t state)
 		rescued_maggie_bounce(shape);
 		return states;
 	case 34:
-		rescued_maggie_stop_4p(shape);
+		rescued_maggie_stop(shape);
 		return states;
 	case 36:
 	case 44:
@@ -81,10 +81,10 @@ uint16_t burns_breakout_run_4p(uint16_t shape, uint8_t state)
 		rescued_maggie_finish(shape, state);
 		return states;
 	case 54:
-		burns_bomb_fall_4p(shape);
+		burns_bomb_fall(shape);
 		return states;
 	case 56:
-		return burns_bomb_fuse_4p(shape, states);
+		return burns_bomb_fuse(shape, states);
 	case 58:
 		return burns_bomb_blast(shape);
 	case 60:
@@ -99,14 +99,14 @@ uint16_t burns_breakout_run_4p(uint16_t shape, uint8_t state)
 	case 66:
 		return mr_burns_appear(shape);
 	case 68:
-		return mr_burns_wait_for_blow_4p(shape, states);
+		return mr_burns_wait_for_blow(shape, states);
 	case 70:
 		mr_burns_beaten(shape, state);
 		return states;
 	case 72:
 		return mr_burns_release_maggie(shape, states);
 	case 74:
-		mr_burns_see_maggie_4p(shape);
+		mr_burns_see_maggie(shape);
 		return states;
 	case 76:
 		mr_burns_done();
@@ -117,220 +117,14 @@ uint16_t burns_breakout_run_4p(uint16_t shape, uint8_t state)
 	unreachable();
 }
 
-/* The robot's shape in stage 8's wall (4D40 type 21, kind CC): runs its step. */
-uint16_t burns_breakout_run_2p(uint16_t shape, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_breakout_states_ADDRESS_2p;
-	state_2 = OBJECT(shape)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		burns_breakout_start(shape);
-		return states;
-	case 2:
-		return burns_breakout_wait(shape, states);
-	case 4:
-		return burns_breakout_break_wall_4p(shape);
-	case 6:
-		return burns_breakout_end(shape);
-	case 8:
-		burns_tossed_part_launch(shape);
-		return states;
-	case 10:
-		burns_tossed_part_fly(shape);
-		return states;
-	case 12:
-	case 14:
-	case 16:
-		burns_debris_bounce(shape);
-		return states;
-	case 18:
-		burns_debris_blink(shape);
-		return states;
-	case 20:
-		rescued_maggie_wait();
-		return states;
-	case 22:
-		return rescued_maggie_drop(shape);
-	case 24:
-		return rescued_maggie_fall(shape, states);
-	case 26:
-	case 28:
-	case 30:
-	case 32:
-		rescued_maggie_bounce(shape);
-		return states;
-	case 34:
-		rescued_maggie_stop_4p(shape);
-		return states;
-	case 36:
-	case 44:
-		rescued_maggie_pose(shape);
-		return states;
-	case 38:
-	case 46:
-		rescued_maggie_pose_2(shape);
-		return states;
-	case 40:
-	case 48:
-		rescued_maggie_crawl(shape);
-		return states;
-	case 42:
-		rescued_maggie_sound_then_stop(shape);
-		return states;
-	case 50:
-		return rescued_maggie_crawl_to_burns(shape);
-	case 52:
-		rescued_maggie_finish(shape, state);
-		return states;
-	case 54:
-		burns_bomb_fall_4p(shape);
-		return states;
-	case 56:
-		return burns_bomb_fuse_4p(shape, states);
-	case 58:
-		return burns_bomb_blast(shape);
-	case 60:
-		burns_part_vanish(shape);
-		return states;
-	case 62:
-		burns_shot_arm(shape);
-		return states;
-	case 64:
-		burns_shot_fly(shape);
-		return states;
-	case 66:
-		return mr_burns_appear(shape);
-	case 68:
-		return mr_burns_wait_for_blow_4p(shape, states);
-	case 70:
-		mr_burns_beaten(shape, state);
-		return states;
-	case 72:
-		return mr_burns_release_maggie(shape, states);
-	case 74:
-		mr_burns_see_maggie_4p(shape);
-		return states;
-	case 76:
-		mr_burns_done();
-		return states;
-	}
-	unreachable();
-}
-
-/* The robot's shape in stage 8's wall (4D40 type 21, kind CC): runs its step. */
-uint16_t burns_breakout_run_2pj(uint16_t shape, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_breakout_states_ADDRESS_2pj;
-	state_2 = OBJECT(shape)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		burns_breakout_start(shape);
-		return states;
-	case 2:
-		return burns_breakout_wait(shape, states);
-	case 4:
-		return burns_breakout_break_wall_2pj(shape);
-	case 6:
-		return burns_breakout_end(shape);
-	case 8:
-		burns_tossed_part_launch(shape);
-		return states;
-	case 10:
-		burns_tossed_part_fly(shape);
-		return states;
-	case 12:
-	case 14:
-	case 16:
-		burns_debris_bounce(shape);
-		return states;
-	case 18:
-		burns_debris_blink(shape);
-		return states;
-	case 20:
-		rescued_maggie_wait();
-		return states;
-	case 22:
-		return rescued_maggie_drop(shape);
-	case 24:
-		return rescued_maggie_fall(shape, states);
-	case 26:
-	case 28:
-		rescued_maggie_bounce(shape);
-		return states;
-	case 30:
-		rescued_maggie_stop_2pj(shape);
-		return states;
-	case 32:
-	case 40:
-		rescued_maggie_pose(shape);
-		return states;
-	case 34:
-	case 42:
-		rescued_maggie_pose_2(shape);
-		return states;
-	case 36:
-	case 44:
-		rescued_maggie_crawl(shape);
-		return states;
-	case 38:
-		rescued_maggie_sound_then_stop(shape);
-		return states;
-	case 46:
-		return rescued_maggie_crawl_to_burns(shape);
-	case 48:
-		rescued_maggie_finish(shape, state);
-		return states;
-	case 50:
-		burns_bomb_fall_2pj(shape);
-		return states;
-	case 52:
-		return burns_bomb_fuse_2pj(shape, states);
-	case 54:
-		return burns_bomb_blast(shape);
-	case 56:
-		burns_part_vanish(shape);
-		return states;
-	case 58:
-		burns_shot_arm(shape);
-		return states;
-	case 60:
-		burns_shot_fly(shape);
-		return states;
-	case 62:
-		return mr_burns_appear(shape);
-	case 64:
-		return mr_burns_wait_for_blow_2pj(shape, states);
-	case 66:
-		mr_burns_beaten(shape, state);
-		return states;
-	case 68:
-		return mr_burns_release_maggie(shape, states);
-	case 70:
-		mr_burns_see_maggie_2pj(shape);
-		return states;
-	case 72:
-		mr_burns_done();
-		return states;
-	}
-	unreachable();
-}
-
 /* The part the robot tosses away before its fight (5280 type E4, kind CC animation 82): runs its step. */
-uint16_t burns_tossed_part_run_4p(uint16_t part, uint8_t state)
+uint16_t burns_tossed_part_run(uint16_t part, uint8_t state)
 {
 	uint16_t states = 0;
 	uint8_t state_2 = 0;
 
 	OBJECT(part)->flags |= 0x10u;
-	states = burns_tossed_part_states_ADDRESS_4p;
+	states = burns_tossed_part_states_ADDRESS;
 	state_2 = OBJECT(part)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
@@ -362,7 +156,7 @@ uint16_t burns_tossed_part_run_4p(uint16_t part, uint8_t state)
 		rescued_maggie_bounce(part);
 		return states;
 	case 26:
-		rescued_maggie_stop_4p(part);
+		rescued_maggie_stop(part);
 		return states;
 	case 28:
 	case 36:
@@ -385,10 +179,10 @@ uint16_t burns_tossed_part_run_4p(uint16_t part, uint8_t state)
 		rescued_maggie_finish(part, state);
 		return states;
 	case 46:
-		burns_bomb_fall_4p(part);
+		burns_bomb_fall(part);
 		return states;
 	case 48:
-		return burns_bomb_fuse_4p(part, states);
+		return burns_bomb_fuse(part, states);
 	case 50:
 		return burns_bomb_blast(part);
 	case 52:
@@ -403,14 +197,14 @@ uint16_t burns_tossed_part_run_4p(uint16_t part, uint8_t state)
 	case 58:
 		return mr_burns_appear(part);
 	case 60:
-		return mr_burns_wait_for_blow_4p(part, states);
+		return mr_burns_wait_for_blow(part, states);
 	case 62:
 		mr_burns_beaten(part, state);
 		return states;
 	case 64:
 		return mr_burns_release_maggie(part, states);
 	case 66:
-		mr_burns_see_maggie_4p(part);
+		mr_burns_see_maggie(part);
 		return states;
 	case 68:
 		mr_burns_done();
@@ -423,215 +217,7 @@ uint16_t burns_tossed_part_run_4p(uint16_t part, uint8_t state)
 	case -6:
 		return burns_breakout_wait(part, states);
 	case -4:
-		return burns_breakout_break_wall_4p(part);
-	case -2:
-		return burns_breakout_end(part);
-	}
-	unreachable();
-}
-
-/* The part the robot tosses away before its fight (5280 type E4, kind CC animation 82): runs its step. */
-uint16_t burns_tossed_part_run_2p(uint16_t part, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	OBJECT(part)->flags |= 0x10u;
-	states = burns_tossed_part_states_ADDRESS_2p;
-	state_2 = OBJECT(part)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		burns_tossed_part_launch(part);
-		return states;
-	case 2:
-		burns_tossed_part_fly(part);
-		return states;
-	case 4:
-	case 6:
-	case 8:
-		burns_debris_bounce(part);
-		return states;
-	case 10:
-		burns_debris_blink(part);
-		return states;
-	case 12:
-		rescued_maggie_wait();
-		return states;
-	case 14:
-		return rescued_maggie_drop(part);
-	case 16:
-		return rescued_maggie_fall(part, states);
-	case 18:
-	case 20:
-	case 22:
-	case 24:
-		rescued_maggie_bounce(part);
-		return states;
-	case 26:
-		rescued_maggie_stop_4p(part);
-		return states;
-	case 28:
-	case 36:
-		rescued_maggie_pose(part);
-		return states;
-	case 30:
-	case 38:
-		rescued_maggie_pose_2(part);
-		return states;
-	case 32:
-	case 40:
-		rescued_maggie_crawl(part);
-		return states;
-	case 34:
-		rescued_maggie_sound_then_stop(part);
-		return states;
-	case 42:
-		return rescued_maggie_crawl_to_burns(part);
-	case 44:
-		rescued_maggie_finish(part, state);
-		return states;
-	case 46:
-		burns_bomb_fall_4p(part);
-		return states;
-	case 48:
-		return burns_bomb_fuse_4p(part, states);
-	case 50:
-		return burns_bomb_blast(part);
-	case 52:
-		burns_part_vanish(part);
-		return states;
-	case 54:
-		burns_shot_arm(part);
-		return states;
-	case 56:
-		burns_shot_fly(part);
-		return states;
-	case 58:
-		return mr_burns_appear(part);
-	case 60:
-		return mr_burns_wait_for_blow_4p(part, states);
-	case 62:
-		mr_burns_beaten(part, state);
-		return states;
-	case 64:
-		return mr_burns_release_maggie(part, states);
-	case 66:
-		mr_burns_see_maggie_4p(part);
-		return states;
-	case 68:
-		mr_burns_done();
-		return states;
-	case -8:
-		burns_breakout_start(part);
-		return states;
-	case -6:
-		return burns_breakout_wait(part, states);
-	case -4:
-		return burns_breakout_break_wall_4p(part);
-	case -2:
-		return burns_breakout_end(part);
-	}
-	unreachable();
-}
-
-/* The part the robot tosses away before its fight (5280 type E4, kind CC animation 82): runs its step. */
-uint16_t burns_tossed_part_run_2pj(uint16_t part, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	OBJECT(part)->flags |= 0x10u;
-	states = burns_tossed_part_states_ADDRESS_2pj;
-	state_2 = OBJECT(part)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		burns_tossed_part_launch(part);
-		return states;
-	case 2:
-		burns_tossed_part_fly(part);
-		return states;
-	case 4:
-	case 6:
-	case 8:
-		burns_debris_bounce(part);
-		return states;
-	case 10:
-		burns_debris_blink(part);
-		return states;
-	case 12:
-		rescued_maggie_wait();
-		return states;
-	case 14:
-		return rescued_maggie_drop(part);
-	case 16:
-		return rescued_maggie_fall(part, states);
-	case 18:
-	case 20:
-		rescued_maggie_bounce(part);
-		return states;
-	case 22:
-		rescued_maggie_stop_2pj(part);
-		return states;
-	case 24:
-	case 32:
-		rescued_maggie_pose(part);
-		return states;
-	case 26:
-	case 34:
-		rescued_maggie_pose_2(part);
-		return states;
-	case 28:
-	case 36:
-		rescued_maggie_crawl(part);
-		return states;
-	case 30:
-		rescued_maggie_sound_then_stop(part);
-		return states;
-	case 38:
-		return rescued_maggie_crawl_to_burns(part);
-	case 40:
-		rescued_maggie_finish(part, state);
-		return states;
-	case 42:
-		burns_bomb_fall_2pj(part);
-		return states;
-	case 44:
-		return burns_bomb_fuse_2pj(part, states);
-	case 46:
-		return burns_bomb_blast(part);
-	case 48:
-		burns_part_vanish(part);
-		return states;
-	case 50:
-		burns_shot_arm(part);
-		return states;
-	case 52:
-		burns_shot_fly(part);
-		return states;
-	case 54:
-		return mr_burns_appear(part);
-	case 56:
-		return mr_burns_wait_for_blow_2pj(part, states);
-	case 58:
-		mr_burns_beaten(part, state);
-		return states;
-	case 60:
-		return mr_burns_release_maggie(part, states);
-	case 62:
-		mr_burns_see_maggie_2pj(part);
-		return states;
-	case 64:
-		mr_burns_done();
-		return states;
-	case -8:
-		burns_breakout_start(part);
-		return states;
-	case -6:
-		return burns_breakout_wait(part, states);
-	case -4:
-		return burns_breakout_break_wall_2pj(part);
+		return burns_breakout_break_wall(part);
 	case -2:
 		return burns_breakout_end(part);
 	}
@@ -639,12 +225,12 @@ uint16_t burns_tossed_part_run_2pj(uint16_t part, uint8_t state)
 }
 
 /* A piece of the robot breaking off (5280 type E5): runs its step (bouncing, then blinking out). */
-uint16_t burns_debris_run_4p(uint16_t debris, uint8_t state)
+uint16_t burns_debris_run(uint16_t debris, uint8_t state)
 {
 	uint16_t states = 0;
 	uint8_t state_2 = 0;
 
-	states = burns_debris_steps_ADDRESS_4p;
+	states = burns_debris_steps_ADDRESS;
 	state_2 = OBJECT(debris)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
@@ -670,7 +256,7 @@ uint16_t burns_debris_run_4p(uint16_t debris, uint8_t state)
 		rescued_maggie_bounce(debris);
 		return states;
 	case 22:
-		rescued_maggie_stop_4p(debris);
+		rescued_maggie_stop(debris);
 		return states;
 	case 24:
 	case 32:
@@ -693,10 +279,10 @@ uint16_t burns_debris_run_4p(uint16_t debris, uint8_t state)
 		rescued_maggie_finish(debris, state);
 		return states;
 	case 42:
-		burns_bomb_fall_4p(debris);
+		burns_bomb_fall(debris);
 		return states;
 	case 44:
-		return burns_bomb_fuse_4p(debris, states);
+		return burns_bomb_fuse(debris, states);
 	case 46:
 		return burns_bomb_blast(debris);
 	case 48:
@@ -711,14 +297,14 @@ uint16_t burns_debris_run_4p(uint16_t debris, uint8_t state)
 	case 54:
 		return mr_burns_appear(debris);
 	case 56:
-		return mr_burns_wait_for_blow_4p(debris, states);
+		return mr_burns_wait_for_blow(debris, states);
 	case 58:
 		mr_burns_beaten(debris, state);
 		return states;
 	case 60:
 		return mr_burns_release_maggie(debris, states);
 	case 62:
-		mr_burns_see_maggie_4p(debris);
+		mr_burns_see_maggie(debris);
 		return states;
 	case 64:
 		mr_burns_done();
@@ -731,213 +317,7 @@ uint16_t burns_debris_run_4p(uint16_t debris, uint8_t state)
 	case -10:
 		return burns_breakout_wait(debris, states);
 	case -8:
-		return burns_breakout_break_wall_4p(debris);
-	case -6:
-		return burns_breakout_end(debris);
-	case -4:
-		burns_tossed_part_launch(debris);
-		return states;
-	case -2:
-		burns_tossed_part_fly(debris);
-		return states;
-	}
-	unreachable();
-}
-
-/* A piece of the robot breaking off (5280 type E5): runs its step (bouncing, then blinking out). */
-uint16_t burns_debris_run_2p(uint16_t debris, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_debris_steps_ADDRESS_2p;
-	state_2 = OBJECT(debris)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-	case 2:
-	case 4:
-		burns_debris_bounce(debris);
-		return states;
-	case 6:
-		burns_debris_blink(debris);
-		return states;
-	case 8:
-		rescued_maggie_wait();
-		return states;
-	case 10:
-		return rescued_maggie_drop(debris);
-	case 12:
-		return rescued_maggie_fall(debris, states);
-	case 14:
-	case 16:
-	case 18:
-	case 20:
-		rescued_maggie_bounce(debris);
-		return states;
-	case 22:
-		rescued_maggie_stop_4p(debris);
-		return states;
-	case 24:
-	case 32:
-		rescued_maggie_pose(debris);
-		return states;
-	case 26:
-	case 34:
-		rescued_maggie_pose_2(debris);
-		return states;
-	case 28:
-	case 36:
-		rescued_maggie_crawl(debris);
-		return states;
-	case 30:
-		rescued_maggie_sound_then_stop(debris);
-		return states;
-	case 38:
-		return rescued_maggie_crawl_to_burns(debris);
-	case 40:
-		rescued_maggie_finish(debris, state);
-		return states;
-	case 42:
-		burns_bomb_fall_4p(debris);
-		return states;
-	case 44:
-		return burns_bomb_fuse_4p(debris, states);
-	case 46:
-		return burns_bomb_blast(debris);
-	case 48:
-		burns_part_vanish(debris);
-		return states;
-	case 50:
-		burns_shot_arm(debris);
-		return states;
-	case 52:
-		burns_shot_fly(debris);
-		return states;
-	case 54:
-		return mr_burns_appear(debris);
-	case 56:
-		return mr_burns_wait_for_blow_4p(debris, states);
-	case 58:
-		mr_burns_beaten(debris, state);
-		return states;
-	case 60:
-		return mr_burns_release_maggie(debris, states);
-	case 62:
-		mr_burns_see_maggie_4p(debris);
-		return states;
-	case 64:
-		mr_burns_done();
-		return states;
-	case -12:
-		burns_breakout_start(debris);
-		return states;
-	case -10:
-		return burns_breakout_wait(debris, states);
-	case -8:
-		return burns_breakout_break_wall_4p(debris);
-	case -6:
-		return burns_breakout_end(debris);
-	case -4:
-		burns_tossed_part_launch(debris);
-		return states;
-	case -2:
-		burns_tossed_part_fly(debris);
-		return states;
-	}
-	unreachable();
-}
-
-/* A piece of the robot breaking off (5280 type E5): runs its step (bouncing, then blinking out). */
-uint16_t burns_debris_run_2pj(uint16_t debris, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_debris_steps_ADDRESS_2pj;
-	state_2 = OBJECT(debris)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-	case 2:
-	case 4:
-		burns_debris_bounce(debris);
-		return states;
-	case 6:
-		burns_debris_blink(debris);
-		return states;
-	case 8:
-		rescued_maggie_wait();
-		return states;
-	case 10:
-		return rescued_maggie_drop(debris);
-	case 12:
-		return rescued_maggie_fall(debris, states);
-	case 14:
-	case 16:
-		rescued_maggie_bounce(debris);
-		return states;
-	case 18:
-		rescued_maggie_stop_2pj(debris);
-		return states;
-	case 20:
-	case 28:
-		rescued_maggie_pose(debris);
-		return states;
-	case 22:
-	case 30:
-		rescued_maggie_pose_2(debris);
-		return states;
-	case 24:
-	case 32:
-		rescued_maggie_crawl(debris);
-		return states;
-	case 26:
-		rescued_maggie_sound_then_stop(debris);
-		return states;
-	case 34:
-		return rescued_maggie_crawl_to_burns(debris);
-	case 36:
-		rescued_maggie_finish(debris, state);
-		return states;
-	case 38:
-		burns_bomb_fall_2pj(debris);
-		return states;
-	case 40:
-		return burns_bomb_fuse_2pj(debris, states);
-	case 42:
-		return burns_bomb_blast(debris);
-	case 44:
-		burns_part_vanish(debris);
-		return states;
-	case 46:
-		burns_shot_arm(debris);
-		return states;
-	case 48:
-		burns_shot_fly(debris);
-		return states;
-	case 50:
-		return mr_burns_appear(debris);
-	case 52:
-		return mr_burns_wait_for_blow_2pj(debris, states);
-	case 54:
-		mr_burns_beaten(debris, state);
-		return states;
-	case 56:
-		return mr_burns_release_maggie(debris, states);
-	case 58:
-		mr_burns_see_maggie_2pj(debris);
-		return states;
-	case 60:
-		mr_burns_done();
-		return states;
-	case -12:
-		burns_breakout_start(debris);
-		return states;
-	case -10:
-		return burns_breakout_wait(debris, states);
-	case -8:
-		return burns_breakout_break_wall_2pj(debris);
+		return burns_breakout_break_wall(debris);
 	case -6:
 		return burns_breakout_end(debris);
 	case -4:
@@ -951,12 +331,12 @@ uint16_t burns_debris_run_2pj(uint16_t debris, uint8_t state)
 }
 
 /* The same for 5280 type E6. */
-uint16_t burns_debris_run_e6_4p(uint16_t debris, uint8_t state)
+uint16_t burns_debris_run_e6(uint16_t debris, uint8_t state)
 {
 	uint16_t states = 0;
 	uint8_t state_2 = 0;
 
-	states = burns_debris_steps_ADDRESS_4p;
+	states = burns_debris_steps_ADDRESS;
 	state_2 = OBJECT(debris)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
@@ -982,7 +362,7 @@ uint16_t burns_debris_run_e6_4p(uint16_t debris, uint8_t state)
 		rescued_maggie_bounce(debris);
 		return states;
 	case 22:
-		rescued_maggie_stop_4p(debris);
+		rescued_maggie_stop(debris);
 		return states;
 	case 24:
 	case 32:
@@ -1005,10 +385,10 @@ uint16_t burns_debris_run_e6_4p(uint16_t debris, uint8_t state)
 		rescued_maggie_finish(debris, state);
 		return states;
 	case 42:
-		burns_bomb_fall_4p(debris);
+		burns_bomb_fall(debris);
 		return states;
 	case 44:
-		return burns_bomb_fuse_4p(debris, states);
+		return burns_bomb_fuse(debris, states);
 	case 46:
 		return burns_bomb_blast(debris);
 	case 48:
@@ -1023,14 +403,14 @@ uint16_t burns_debris_run_e6_4p(uint16_t debris, uint8_t state)
 	case 54:
 		return mr_burns_appear(debris);
 	case 56:
-		return mr_burns_wait_for_blow_4p(debris, states);
+		return mr_burns_wait_for_blow(debris, states);
 	case 58:
 		mr_burns_beaten(debris, state);
 		return states;
 	case 60:
 		return mr_burns_release_maggie(debris, states);
 	case 62:
-		mr_burns_see_maggie_4p(debris);
+		mr_burns_see_maggie(debris);
 		return states;
 	case 64:
 		mr_burns_done();
@@ -1043,213 +423,7 @@ uint16_t burns_debris_run_e6_4p(uint16_t debris, uint8_t state)
 	case -10:
 		return burns_breakout_wait(debris, states);
 	case -8:
-		return burns_breakout_break_wall_4p(debris);
-	case -6:
-		return burns_breakout_end(debris);
-	case -4:
-		burns_tossed_part_launch(debris);
-		return states;
-	case -2:
-		burns_tossed_part_fly(debris);
-		return states;
-	}
-	unreachable();
-}
-
-/* The same for 5280 type E6. */
-uint16_t burns_debris_run_e6_2p(uint16_t debris, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_debris_steps_ADDRESS_2p;
-	state_2 = OBJECT(debris)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-	case 2:
-	case 4:
-		burns_debris_bounce(debris);
-		return states;
-	case 6:
-		burns_debris_blink(debris);
-		return states;
-	case 8:
-		rescued_maggie_wait();
-		return states;
-	case 10:
-		return rescued_maggie_drop(debris);
-	case 12:
-		return rescued_maggie_fall(debris, states);
-	case 14:
-	case 16:
-	case 18:
-	case 20:
-		rescued_maggie_bounce(debris);
-		return states;
-	case 22:
-		rescued_maggie_stop_4p(debris);
-		return states;
-	case 24:
-	case 32:
-		rescued_maggie_pose(debris);
-		return states;
-	case 26:
-	case 34:
-		rescued_maggie_pose_2(debris);
-		return states;
-	case 28:
-	case 36:
-		rescued_maggie_crawl(debris);
-		return states;
-	case 30:
-		rescued_maggie_sound_then_stop(debris);
-		return states;
-	case 38:
-		return rescued_maggie_crawl_to_burns(debris);
-	case 40:
-		rescued_maggie_finish(debris, state);
-		return states;
-	case 42:
-		burns_bomb_fall_4p(debris);
-		return states;
-	case 44:
-		return burns_bomb_fuse_4p(debris, states);
-	case 46:
-		return burns_bomb_blast(debris);
-	case 48:
-		burns_part_vanish(debris);
-		return states;
-	case 50:
-		burns_shot_arm(debris);
-		return states;
-	case 52:
-		burns_shot_fly(debris);
-		return states;
-	case 54:
-		return mr_burns_appear(debris);
-	case 56:
-		return mr_burns_wait_for_blow_4p(debris, states);
-	case 58:
-		mr_burns_beaten(debris, state);
-		return states;
-	case 60:
-		return mr_burns_release_maggie(debris, states);
-	case 62:
-		mr_burns_see_maggie_4p(debris);
-		return states;
-	case 64:
-		mr_burns_done();
-		return states;
-	case -12:
-		burns_breakout_start(debris);
-		return states;
-	case -10:
-		return burns_breakout_wait(debris, states);
-	case -8:
-		return burns_breakout_break_wall_4p(debris);
-	case -6:
-		return burns_breakout_end(debris);
-	case -4:
-		burns_tossed_part_launch(debris);
-		return states;
-	case -2:
-		burns_tossed_part_fly(debris);
-		return states;
-	}
-	unreachable();
-}
-
-/* The same for 5280 type E6. */
-uint16_t burns_debris_run_e6_2pj(uint16_t debris, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_debris_steps_ADDRESS_2pj;
-	state_2 = OBJECT(debris)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-	case 2:
-	case 4:
-		burns_debris_bounce(debris);
-		return states;
-	case 6:
-		burns_debris_blink(debris);
-		return states;
-	case 8:
-		rescued_maggie_wait();
-		return states;
-	case 10:
-		return rescued_maggie_drop(debris);
-	case 12:
-		return rescued_maggie_fall(debris, states);
-	case 14:
-	case 16:
-		rescued_maggie_bounce(debris);
-		return states;
-	case 18:
-		rescued_maggie_stop_2pj(debris);
-		return states;
-	case 20:
-	case 28:
-		rescued_maggie_pose(debris);
-		return states;
-	case 22:
-	case 30:
-		rescued_maggie_pose_2(debris);
-		return states;
-	case 24:
-	case 32:
-		rescued_maggie_crawl(debris);
-		return states;
-	case 26:
-		rescued_maggie_sound_then_stop(debris);
-		return states;
-	case 34:
-		return rescued_maggie_crawl_to_burns(debris);
-	case 36:
-		rescued_maggie_finish(debris, state);
-		return states;
-	case 38:
-		burns_bomb_fall_2pj(debris);
-		return states;
-	case 40:
-		return burns_bomb_fuse_2pj(debris, states);
-	case 42:
-		return burns_bomb_blast(debris);
-	case 44:
-		burns_part_vanish(debris);
-		return states;
-	case 46:
-		burns_shot_arm(debris);
-		return states;
-	case 48:
-		burns_shot_fly(debris);
-		return states;
-	case 50:
-		return mr_burns_appear(debris);
-	case 52:
-		return mr_burns_wait_for_blow_2pj(debris, states);
-	case 54:
-		mr_burns_beaten(debris, state);
-		return states;
-	case 56:
-		return mr_burns_release_maggie(debris, states);
-	case 58:
-		mr_burns_see_maggie_2pj(debris);
-		return states;
-	case 60:
-		mr_burns_done();
-		return states;
-	case -12:
-		burns_breakout_start(debris);
-		return states;
-	case -10:
-		return burns_breakout_wait(debris, states);
-	case -8:
-		return burns_breakout_break_wall_2pj(debris);
+		return burns_breakout_break_wall(debris);
 	case -6:
 		return burns_breakout_end(debris);
 	case -4:
@@ -1263,12 +437,12 @@ uint16_t burns_debris_run_e6_2pj(uint16_t debris, uint8_t state)
 }
 
 /* What falls from the beaten robot and turns into Maggie (5280 type E7): runs its step. */
-uint16_t rescued_maggie_run_4p(uint16_t maggie, uint8_t state)
+uint16_t rescued_maggie_run(uint16_t maggie, uint8_t state)
 {
 	uint16_t states = 0;
 	uint8_t state_2 = 0;
 
-	states = rescued_maggie_states_ADDRESS_4p;
+	states = rescued_maggie_states_ADDRESS;
 	state_2 = OBJECT(maggie)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
@@ -1286,7 +460,7 @@ uint16_t rescued_maggie_run_4p(uint16_t maggie, uint8_t state)
 		rescued_maggie_bounce(maggie);
 		return states;
 	case 14:
-		rescued_maggie_stop_4p(maggie);
+		rescued_maggie_stop(maggie);
 		return states;
 	case 16:
 	case 24:
@@ -1309,10 +483,10 @@ uint16_t rescued_maggie_run_4p(uint16_t maggie, uint8_t state)
 		rescued_maggie_finish(maggie, state);
 		return states;
 	case 34:
-		burns_bomb_fall_4p(maggie);
+		burns_bomb_fall(maggie);
 		return states;
 	case 36:
-		return burns_bomb_fuse_4p(maggie, states);
+		return burns_bomb_fuse(maggie, states);
 	case 38:
 		return burns_bomb_blast(maggie);
 	case 40:
@@ -1327,14 +501,14 @@ uint16_t rescued_maggie_run_4p(uint16_t maggie, uint8_t state)
 	case 46:
 		return mr_burns_appear(maggie);
 	case 48:
-		return mr_burns_wait_for_blow_4p(maggie, states);
+		return mr_burns_wait_for_blow(maggie, states);
 	case 50:
 		mr_burns_beaten(maggie, state);
 		return states;
 	case 52:
 		return mr_burns_release_maggie(maggie, states);
 	case 54:
-		mr_burns_see_maggie_4p(maggie);
+		mr_burns_see_maggie(maggie);
 		return states;
 	case 56:
 		mr_burns_done();
@@ -1347,213 +521,7 @@ uint16_t rescued_maggie_run_4p(uint16_t maggie, uint8_t state)
 	case -18:
 		return burns_breakout_wait(maggie, states);
 	case -16:
-		return burns_breakout_break_wall_4p(maggie);
-	case -14:
-		return burns_breakout_end(maggie);
-	case -12:
-		burns_tossed_part_launch(maggie);
-		return states;
-	case -10:
-		burns_tossed_part_fly(maggie);
-		return states;
-	case -8:
-	case -6:
-	case -4:
-		burns_debris_bounce(maggie);
-		return states;
-	case -2:
-		burns_debris_blink(maggie);
-		return states;
-	}
-	unreachable();
-}
-
-/* What falls from the beaten robot and turns into Maggie (5280 type E7): runs its step. */
-uint16_t rescued_maggie_run_2p(uint16_t maggie, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = rescued_maggie_states_ADDRESS_2p;
-	state_2 = OBJECT(maggie)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		rescued_maggie_wait();
-		return states;
-	case 2:
-		return rescued_maggie_drop(maggie);
-	case 4:
-		return rescued_maggie_fall(maggie, states);
-	case 6:
-	case 8:
-	case 10:
-	case 12:
-		rescued_maggie_bounce(maggie);
-		return states;
-	case 14:
-		rescued_maggie_stop_4p(maggie);
-		return states;
-	case 16:
-	case 24:
-		rescued_maggie_pose(maggie);
-		return states;
-	case 18:
-	case 26:
-		rescued_maggie_pose_2(maggie);
-		return states;
-	case 20:
-	case 28:
-		rescued_maggie_crawl(maggie);
-		return states;
-	case 22:
-		rescued_maggie_sound_then_stop(maggie);
-		return states;
-	case 30:
-		return rescued_maggie_crawl_to_burns(maggie);
-	case 32:
-		rescued_maggie_finish(maggie, state);
-		return states;
-	case 34:
-		burns_bomb_fall_4p(maggie);
-		return states;
-	case 36:
-		return burns_bomb_fuse_4p(maggie, states);
-	case 38:
-		return burns_bomb_blast(maggie);
-	case 40:
-		burns_part_vanish(maggie);
-		return states;
-	case 42:
-		burns_shot_arm(maggie);
-		return states;
-	case 44:
-		burns_shot_fly(maggie);
-		return states;
-	case 46:
-		return mr_burns_appear(maggie);
-	case 48:
-		return mr_burns_wait_for_blow_4p(maggie, states);
-	case 50:
-		mr_burns_beaten(maggie, state);
-		return states;
-	case 52:
-		return mr_burns_release_maggie(maggie, states);
-	case 54:
-		mr_burns_see_maggie_4p(maggie);
-		return states;
-	case 56:
-		mr_burns_done();
-		return states;
-	case -20:
-		burns_breakout_start(maggie);
-		return states;
-	case -18:
-		return burns_breakout_wait(maggie, states);
-	case -16:
-		return burns_breakout_break_wall_4p(maggie);
-	case -14:
-		return burns_breakout_end(maggie);
-	case -12:
-		burns_tossed_part_launch(maggie);
-		return states;
-	case -10:
-		burns_tossed_part_fly(maggie);
-		return states;
-	case -8:
-	case -6:
-	case -4:
-		burns_debris_bounce(maggie);
-		return states;
-	case -2:
-		burns_debris_blink(maggie);
-		return states;
-	}
-	unreachable();
-}
-
-/* What falls from the beaten robot and turns into Maggie (5280 type E7): runs its step. */
-uint16_t rescued_maggie_run_2pj(uint16_t maggie, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = rescued_maggie_states_ADDRESS_2pj;
-	state_2 = OBJECT(maggie)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		rescued_maggie_wait();
-		return states;
-	case 2:
-		return rescued_maggie_drop(maggie);
-	case 4:
-		return rescued_maggie_fall(maggie, states);
-	case 6:
-	case 8:
-		rescued_maggie_bounce(maggie);
-		return states;
-	case 10:
-		rescued_maggie_stop_2pj(maggie);
-		return states;
-	case 12:
-	case 20:
-		rescued_maggie_pose(maggie);
-		return states;
-	case 14:
-	case 22:
-		rescued_maggie_pose_2(maggie);
-		return states;
-	case 16:
-	case 24:
-		rescued_maggie_crawl(maggie);
-		return states;
-	case 18:
-		rescued_maggie_sound_then_stop(maggie);
-		return states;
-	case 26:
-		return rescued_maggie_crawl_to_burns(maggie);
-	case 28:
-		rescued_maggie_finish(maggie, state);
-		return states;
-	case 30:
-		burns_bomb_fall_2pj(maggie);
-		return states;
-	case 32:
-		return burns_bomb_fuse_2pj(maggie, states);
-	case 34:
-		return burns_bomb_blast(maggie);
-	case 36:
-		burns_part_vanish(maggie);
-		return states;
-	case 38:
-		burns_shot_arm(maggie);
-		return states;
-	case 40:
-		burns_shot_fly(maggie);
-		return states;
-	case 42:
-		return mr_burns_appear(maggie);
-	case 44:
-		return mr_burns_wait_for_blow_2pj(maggie, states);
-	case 46:
-		mr_burns_beaten(maggie, state);
-		return states;
-	case 48:
-		return mr_burns_release_maggie(maggie, states);
-	case 50:
-		mr_burns_see_maggie_2pj(maggie);
-		return states;
-	case 52:
-		mr_burns_done();
-		return states;
-	case -20:
-		burns_breakout_start(maggie);
-		return states;
-	case -18:
-		return burns_breakout_wait(maggie, states);
-	case -16:
-		return burns_breakout_break_wall_2pj(maggie);
+		return burns_breakout_break_wall(maggie);
 	case -14:
 		return burns_breakout_end(maggie);
 	case -12:
@@ -1575,7 +543,7 @@ uint16_t rescued_maggie_run_2pj(uint16_t maggie, uint8_t state)
 }
 
 /* A bomb the robot throws (4D40 type 26): turned back by walls, runs its step. */
-uint16_t burns_bomb_run_4p(uint16_t bomb)
+uint16_t burns_bomb_run(uint16_t bomb)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -1597,15 +565,15 @@ uint16_t burns_bomb_run_4p(uint16_t bomb)
 		y_speed = OBJECT(bomb)->y_speed;
 		OBJECT(bomb)->y_speed = 0u - y_speed;
 	}
-	states = burns_bomb_states_ADDRESS_4p;
+	states = burns_bomb_states_ADDRESS;
 	state = OBJECT(bomb)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 	{
 	case 0:
-		burns_bomb_fall_4p(bomb);
+		burns_bomb_fall(bomb);
 		return states;
 	case 2:
-		return burns_bomb_fuse_4p(bomb, states);
+		return burns_bomb_fuse(bomb, states);
 	case 4:
 		return burns_bomb_blast(bomb);
 	case 6:
@@ -1620,14 +588,14 @@ uint16_t burns_bomb_run_4p(uint16_t bomb)
 	case 12:
 		return mr_burns_appear(bomb);
 	case 14:
-		return mr_burns_wait_for_blow_4p(bomb, states);
+		return mr_burns_wait_for_blow(bomb, states);
 	case 16:
 		mr_burns_beaten(bomb, (uint8_t)floor_cell);
 		return states;
 	case 18:
 		return mr_burns_release_maggie(bomb, states);
 	case 20:
-		mr_burns_see_maggie_4p(bomb);
+		mr_burns_see_maggie(bomb);
 		return states;
 	case 22:
 		mr_burns_done();
@@ -1640,7 +608,7 @@ uint16_t burns_bomb_run_4p(uint16_t bomb)
 	case -52:
 		return burns_breakout_wait(bomb, states);
 	case -50:
-		return burns_breakout_break_wall_4p(bomb);
+		return burns_breakout_break_wall(bomb);
 	case -48:
 		return burns_breakout_end(bomb);
 	case -46:
@@ -1671,247 +639,7 @@ uint16_t burns_bomb_run_4p(uint16_t bomb)
 		rescued_maggie_bounce(bomb);
 		return states;
 	case -20:
-		rescued_maggie_stop_4p(bomb);
-		return states;
-	case -18:
-	case -10:
-		rescued_maggie_pose(bomb);
-		return states;
-	case -16:
-	case -8:
-		rescued_maggie_pose_2(bomb);
-		return states;
-	case -14:
-	case -6:
-		rescued_maggie_crawl(bomb);
-		return states;
-	case -12:
-		rescued_maggie_sound_then_stop(bomb);
-		return states;
-	case -4:
-		return rescued_maggie_crawl_to_burns(bomb);
-	case -2:
-		rescued_maggie_finish(bomb, floor_cell);
-		return states;
-	}
-	unreachable();
-}
-
-/* A bomb the robot throws (4D40 type 26): turned back by walls, runs its step. */
-uint16_t burns_bomb_run_2p(uint16_t bomb)
-{
-	uint32_t negative = 0;
-	uint8_t cell = 0;
-	uint16_t floor_cell = 0, states = 0;
-	uint8_t state = 0;
-	uint16_t x_speed = 0, y_speed = 0;
-
-	vector_floor_ahead_x(bomb, &floor_cell, &negative);
-	cell = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)cell < 0)
-	{
-		x_speed = OBJECT(bomb)->x_speed;
-		OBJECT(bomb)->x_speed = 0u - x_speed;
-	}
-	vector_floor_ahead_y(bomb, &floor_cell, &negative);
-	cell = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)cell < 0)
-	{
-		y_speed = OBJECT(bomb)->y_speed;
-		OBJECT(bomb)->y_speed = 0u - y_speed;
-	}
-	states = burns_bomb_states_ADDRESS_2p;
-	state = OBJECT(bomb)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		burns_bomb_fall_4p(bomb);
-		return states;
-	case 2:
-		return burns_bomb_fuse_4p(bomb, states);
-	case 4:
-		return burns_bomb_blast(bomb);
-	case 6:
-		burns_part_vanish(bomb);
-		return states;
-	case 8:
-		burns_shot_arm(bomb);
-		return states;
-	case 10:
-		burns_shot_fly(bomb);
-		return states;
-	case 12:
-		return mr_burns_appear(bomb);
-	case 14:
-		return mr_burns_wait_for_blow_4p(bomb, states);
-	case 16:
-		mr_burns_beaten(bomb, (uint8_t)floor_cell);
-		return states;
-	case 18:
-		return mr_burns_release_maggie(bomb, states);
-	case 20:
-		mr_burns_see_maggie_4p(bomb);
-		return states;
-	case 22:
-		mr_burns_done();
-		return states;
-	case -54:
-		burns_breakout_start(bomb);
-		return states;
-	case -52:
-		return burns_breakout_wait(bomb, states);
-	case -50:
-		return burns_breakout_break_wall_4p(bomb);
-	case -48:
-		return burns_breakout_end(bomb);
-	case -46:
-		burns_tossed_part_launch(bomb);
-		return states;
-	case -44:
-		burns_tossed_part_fly(bomb);
-		return states;
-	case -42:
-	case -40:
-	case -38:
-		burns_debris_bounce(bomb);
-		return states;
-	case -36:
-		burns_debris_blink(bomb);
-		return states;
-	case -34:
-		rescued_maggie_wait();
-		return states;
-	case -32:
-		return rescued_maggie_drop(bomb);
-	case -30:
-		return rescued_maggie_fall(bomb, states);
-	case -28:
-	case -26:
-	case -24:
-	case -22:
-		rescued_maggie_bounce(bomb);
-		return states;
-	case -20:
-		rescued_maggie_stop_4p(bomb);
-		return states;
-	case -18:
-	case -10:
-		rescued_maggie_pose(bomb);
-		return states;
-	case -16:
-	case -8:
-		rescued_maggie_pose_2(bomb);
-		return states;
-	case -14:
-	case -6:
-		rescued_maggie_crawl(bomb);
-		return states;
-	case -12:
-		rescued_maggie_sound_then_stop(bomb);
-		return states;
-	case -4:
-		return rescued_maggie_crawl_to_burns(bomb);
-	case -2:
-		rescued_maggie_finish(bomb, floor_cell);
-		return states;
-	}
-	unreachable();
-}
-
-/* A bomb the robot throws (4D40 type 26): turned back by walls, runs its step. */
-uint16_t burns_bomb_run_2pj(uint16_t bomb)
-{
-	uint32_t negative = 0;
-	uint8_t cell = 0;
-	uint16_t floor_cell = 0, states = 0;
-	uint8_t state = 0;
-	uint16_t x_speed = 0, y_speed = 0;
-
-	vector_floor_ahead_x(bomb, &floor_cell, &negative);
-	cell = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)cell < 0)
-	{
-		x_speed = OBJECT(bomb)->x_speed;
-		OBJECT(bomb)->x_speed = 0u - x_speed;
-	}
-	vector_floor_ahead_y(bomb, &floor_cell, &negative);
-	cell = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)cell < 0)
-	{
-		y_speed = OBJECT(bomb)->y_speed;
-		OBJECT(bomb)->y_speed = 0u - y_speed;
-	}
-	states = burns_bomb_states_ADDRESS_2pj;
-	state = OBJECT(bomb)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		burns_bomb_fall_2pj(bomb);
-		return states;
-	case 2:
-		return burns_bomb_fuse_2pj(bomb, states);
-	case 4:
-		return burns_bomb_blast(bomb);
-	case 6:
-		burns_part_vanish(bomb);
-		return states;
-	case 8:
-		burns_shot_arm(bomb);
-		return states;
-	case 10:
-		burns_shot_fly(bomb);
-		return states;
-	case 12:
-		return mr_burns_appear(bomb);
-	case 14:
-		return mr_burns_wait_for_blow_2pj(bomb, states);
-	case 16:
-		mr_burns_beaten(bomb, (uint8_t)floor_cell);
-		return states;
-	case 18:
-		return mr_burns_release_maggie(bomb, states);
-	case 20:
-		mr_burns_see_maggie_2pj(bomb);
-		return states;
-	case 22:
-		mr_burns_done();
-		return states;
-	case -50:
-		burns_breakout_start(bomb);
-		return states;
-	case -48:
-		return burns_breakout_wait(bomb, states);
-	case -46:
-		return burns_breakout_break_wall_2pj(bomb);
-	case -44:
-		return burns_breakout_end(bomb);
-	case -42:
-		burns_tossed_part_launch(bomb);
-		return states;
-	case -40:
-		burns_tossed_part_fly(bomb);
-		return states;
-	case -38:
-	case -36:
-	case -34:
-		burns_debris_bounce(bomb);
-		return states;
-	case -32:
-		burns_debris_blink(bomb);
-		return states;
-	case -30:
-		rescued_maggie_wait();
-		return states;
-	case -28:
-		return rescued_maggie_drop(bomb);
-	case -26:
-		return rescued_maggie_fall(bomb, states);
-	case -24:
-	case -22:
-		rescued_maggie_bounce(bomb);
-		return states;
-	case -20:
-		rescued_maggie_stop_2pj(bomb);
+		rescued_maggie_stop(bomb);
 		return states;
 	case -18:
 	case -10:
@@ -1938,14 +666,14 @@ uint16_t burns_bomb_run_2pj(uint16_t bomb)
 }
 
 /* A shot the robot fires (4D40 type 25): runs its step and bursts on a wall. */
-uint16_t burns_shot_run_4p(uint16_t shot, uint8_t state)
+uint16_t burns_shot_run(uint16_t shot, uint8_t state)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
 	uint16_t floor_cell = 0, states = 0;
 	uint8_t state_2 = 0;
 
-	states = burns_shot_states_ADDRESS_4p;
+	states = burns_shot_states_ADDRESS;
 	state_2 = OBJECT(shot)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
@@ -1959,7 +687,7 @@ uint16_t burns_shot_run_4p(uint16_t shot, uint8_t state)
 		states = mr_burns_appear(shot);
 		break;
 	case 6:
-		states = mr_burns_wait_for_blow_4p(shot, states);
+		states = mr_burns_wait_for_blow(shot, states);
 		break;
 	case 8:
 		mr_burns_beaten(shot, state);
@@ -1968,7 +696,7 @@ uint16_t burns_shot_run_4p(uint16_t shot, uint8_t state)
 		states = mr_burns_release_maggie(shot, states);
 		break;
 	case 12:
-		mr_burns_see_maggie_4p(shot);
+		mr_burns_see_maggie(shot);
 		break;
 	case 14:
 		mr_burns_done();
@@ -1983,7 +711,7 @@ uint16_t burns_shot_run_4p(uint16_t shot, uint8_t state)
 		states = burns_breakout_wait(shot, states);
 		break;
 	case -58:
-		states = burns_breakout_break_wall_4p(shot);
+		states = burns_breakout_break_wall(shot);
 		break;
 	case -56:
 		states = burns_breakout_end(shot);
@@ -2018,7 +746,7 @@ uint16_t burns_shot_run_4p(uint16_t shot, uint8_t state)
 		rescued_maggie_bounce(shot);
 		break;
 	case -28:
-		rescued_maggie_stop_4p(shot);
+		rescued_maggie_stop(shot);
 		break;
 	case -26:
 	case -18:
@@ -2042,256 +770,10 @@ uint16_t burns_shot_run_4p(uint16_t shot, uint8_t state)
 		rescued_maggie_finish(shot, state);
 		break;
 	case -8:
-		burns_bomb_fall_4p(shot);
+		burns_bomb_fall(shot);
 		break;
 	case -6:
-		states = burns_bomb_fuse_4p(shot, states);
-		break;
-	case -4:
-		states = burns_bomb_blast(shot);
-		break;
-	case -2:
-		burns_part_vanish(shot);
-		break;
-	}
-	vector_floor_ahead(shot, &floor_cell, &negative);
-	cell = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)cell < 0)
-	{
-		burns_shot_burst(shot);
-		return states;
-	}
-	return states;
-}
-
-/* A shot the robot fires (4D40 type 25): runs its step and bursts on a wall. */
-uint16_t burns_shot_run_2p(uint16_t shot, uint8_t state)
-{
-	uint32_t negative = 0;
-	uint8_t cell = 0;
-	uint16_t floor_cell = 0, states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_shot_states_ADDRESS_2p;
-	state_2 = OBJECT(shot)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		burns_shot_arm(shot);
-		break;
-	case 2:
-		burns_shot_fly(shot);
-		break;
-	case 4:
-		states = mr_burns_appear(shot);
-		break;
-	case 6:
-		states = mr_burns_wait_for_blow_4p(shot, states);
-		break;
-	case 8:
-		mr_burns_beaten(shot, state);
-		break;
-	case 10:
-		states = mr_burns_release_maggie(shot, states);
-		break;
-	case 12:
-		mr_burns_see_maggie_4p(shot);
-		break;
-	case 14:
-		mr_burns_done();
-		break;
-	case -62:
-		burns_breakout_start(shot);
-		break;
-	case -60:
-		states = burns_breakout_wait(shot, states);
-		break;
-	case -58:
-		states = burns_breakout_break_wall_4p(shot);
-		break;
-	case -56:
-		states = burns_breakout_end(shot);
-		break;
-	case -54:
-		burns_tossed_part_launch(shot);
-		break;
-	case -52:
-		burns_tossed_part_fly(shot);
-		break;
-	case -50:
-	case -48:
-	case -46:
-		burns_debris_bounce(shot);
-		break;
-	case -44:
-		burns_debris_blink(shot);
-		break;
-	case -42:
-		rescued_maggie_wait();
-		break;
-	case -40:
-		states = rescued_maggie_drop(shot);
-		break;
-	case -38:
-		states = rescued_maggie_fall(shot, states);
-		break;
-	case -36:
-	case -34:
-	case -32:
-	case -30:
-		rescued_maggie_bounce(shot);
-		break;
-	case -28:
-		rescued_maggie_stop_4p(shot);
-		break;
-	case -26:
-	case -18:
-		rescued_maggie_pose(shot);
-		break;
-	case -24:
-	case -16:
-		rescued_maggie_pose_2(shot);
-		break;
-	case -22:
-	case -14:
-		rescued_maggie_crawl(shot);
-		break;
-	case -20:
-		rescued_maggie_sound_then_stop(shot);
-		break;
-	case -12:
-		states = rescued_maggie_crawl_to_burns(shot);
-		break;
-	case -10:
-		rescued_maggie_finish(shot, state);
-		break;
-	case -8:
-		burns_bomb_fall_4p(shot);
-		break;
-	case -6:
-		states = burns_bomb_fuse_4p(shot, states);
-		break;
-	case -4:
-		states = burns_bomb_blast(shot);
-		break;
-	case -2:
-		burns_part_vanish(shot);
-		break;
-	}
-	vector_floor_ahead(shot, &floor_cell, &negative);
-	cell = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)cell < 0)
-	{
-		burns_shot_burst(shot);
-		return states;
-	}
-	return states;
-}
-
-/* A shot the robot fires (4D40 type 25): runs its step and bursts on a wall. */
-uint16_t burns_shot_run_2pj(uint16_t shot, uint8_t state)
-{
-	uint32_t negative = 0;
-	uint8_t cell = 0;
-	uint16_t floor_cell = 0, states = 0;
-	uint8_t state_2 = 0;
-
-	states = burns_shot_states_ADDRESS_2pj;
-	state_2 = OBJECT(shot)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		burns_shot_arm(shot);
-		break;
-	case 2:
-		burns_shot_fly(shot);
-		break;
-	case 4:
-		states = mr_burns_appear(shot);
-		break;
-	case 6:
-		states = mr_burns_wait_for_blow_2pj(shot, states);
-		break;
-	case 8:
-		mr_burns_beaten(shot, state);
-		break;
-	case 10:
-		states = mr_burns_release_maggie(shot, states);
-		break;
-	case 12:
-		mr_burns_see_maggie_2pj(shot);
-		break;
-	case 14:
-		mr_burns_done();
-		break;
-	case -58:
-		burns_breakout_start(shot);
-		break;
-	case -56:
-		states = burns_breakout_wait(shot, states);
-		break;
-	case -54:
-		states = burns_breakout_break_wall_2pj(shot);
-		break;
-	case -52:
-		states = burns_breakout_end(shot);
-		break;
-	case -50:
-		burns_tossed_part_launch(shot);
-		break;
-	case -48:
-		burns_tossed_part_fly(shot);
-		break;
-	case -46:
-	case -44:
-	case -42:
-		burns_debris_bounce(shot);
-		break;
-	case -40:
-		burns_debris_blink(shot);
-		break;
-	case -38:
-		rescued_maggie_wait();
-		break;
-	case -36:
-		states = rescued_maggie_drop(shot);
-		break;
-	case -34:
-		states = rescued_maggie_fall(shot, states);
-		break;
-	case -32:
-	case -30:
-		rescued_maggie_bounce(shot);
-		break;
-	case -28:
-		rescued_maggie_stop_2pj(shot);
-		break;
-	case -26:
-	case -18:
-		rescued_maggie_pose(shot);
-		break;
-	case -24:
-	case -16:
-		rescued_maggie_pose_2(shot);
-		break;
-	case -22:
-	case -14:
-		rescued_maggie_crawl(shot);
-		break;
-	case -20:
-		rescued_maggie_sound_then_stop(shot);
-		break;
-	case -12:
-		states = rescued_maggie_crawl_to_burns(shot);
-		break;
-	case -10:
-		rescued_maggie_finish(shot, state);
-		break;
-	case -8:
-		burns_bomb_fall_2pj(shot);
-		break;
-	case -6:
-		states = burns_bomb_fuse_2pj(shot, states);
+		states = burns_bomb_fuse(shot, states);
 		break;
 	case -4:
 		states = burns_bomb_blast(shot);
@@ -2347,26 +829,26 @@ void burns_held_part_run(uint16_t part)
 }
 
 /* Mr. Burns out of his beaten robot (5280 type E2, kind D3): runs his step. */
-uint16_t mr_burns_run_4p(uint16_t burns, uint8_t state)
+uint16_t mr_burns_run(uint16_t burns, uint8_t state)
 {
 	uint16_t states = 0;
 	uint8_t state_2 = 0;
 
-	states = mr_burns_states_ADDRESS_4p;
+	states = mr_burns_states_ADDRESS;
 	state_2 = OBJECT(burns)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
 		return mr_burns_appear(burns);
 	case 2:
-		return mr_burns_wait_for_blow_4p(burns, states);
+		return mr_burns_wait_for_blow(burns, states);
 	case 4:
 		mr_burns_beaten(burns, state);
 		return states;
 	case 6:
 		return mr_burns_release_maggie(burns, states);
 	case 8:
-		mr_burns_see_maggie_4p(burns);
+		mr_burns_see_maggie(burns);
 		return states;
 	case 10:
 		mr_burns_done();
@@ -2379,7 +861,7 @@ uint16_t mr_burns_run_4p(uint16_t burns, uint8_t state)
 	case -64:
 		return burns_breakout_wait(burns, states);
 	case -62:
-		return burns_breakout_break_wall_4p(burns);
+		return burns_breakout_break_wall(burns);
 	case -60:
 		return burns_breakout_end(burns);
 	case -58:
@@ -2410,7 +892,7 @@ uint16_t mr_burns_run_4p(uint16_t burns, uint8_t state)
 		rescued_maggie_bounce(burns);
 		return states;
 	case -32:
-		rescued_maggie_stop_4p(burns);
+		rescued_maggie_stop(burns);
 		return states;
 	case -30:
 	case -22:
@@ -2433,216 +915,10 @@ uint16_t mr_burns_run_4p(uint16_t burns, uint8_t state)
 		rescued_maggie_finish(burns, state);
 		return states;
 	case -12:
-		burns_bomb_fall_4p(burns);
+		burns_bomb_fall(burns);
 		return states;
 	case -10:
-		return burns_bomb_fuse_4p(burns, states);
-	case -8:
-		return burns_bomb_blast(burns);
-	case -6:
-		burns_part_vanish(burns);
-		return states;
-	case -4:
-		burns_shot_arm(burns);
-		return states;
-	case -2:
-		burns_shot_fly(burns);
-		return states;
-	}
-	unreachable();
-}
-
-/* Mr. Burns out of his beaten robot (5280 type E2, kind D3): runs his step. */
-uint16_t mr_burns_run_2p(uint16_t burns, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = mr_burns_states_ADDRESS_2p;
-	state_2 = OBJECT(burns)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		return mr_burns_appear(burns);
-	case 2:
-		return mr_burns_wait_for_blow_4p(burns, states);
-	case 4:
-		mr_burns_beaten(burns, state);
-		return states;
-	case 6:
-		return mr_burns_release_maggie(burns, states);
-	case 8:
-		mr_burns_see_maggie_4p(burns);
-		return states;
-	case 10:
-		mr_burns_done();
-		return states;
-	case -66:
-		burns_breakout_start(burns);
-		return states;
-	case -64:
-		return burns_breakout_wait(burns, states);
-	case -62:
-		return burns_breakout_break_wall_4p(burns);
-	case -60:
-		return burns_breakout_end(burns);
-	case -58:
-		burns_tossed_part_launch(burns);
-		return states;
-	case -56:
-		burns_tossed_part_fly(burns);
-		return states;
-	case -54:
-	case -52:
-	case -50:
-		burns_debris_bounce(burns);
-		return states;
-	case -48:
-		burns_debris_blink(burns);
-		return states;
-	case -46:
-		rescued_maggie_wait();
-		return states;
-	case -44:
-		return rescued_maggie_drop(burns);
-	case -42:
-		return rescued_maggie_fall(burns, states);
-	case -40:
-	case -38:
-	case -36:
-	case -34:
-		rescued_maggie_bounce(burns);
-		return states;
-	case -32:
-		rescued_maggie_stop_4p(burns);
-		return states;
-	case -30:
-	case -22:
-		rescued_maggie_pose(burns);
-		return states;
-	case -28:
-	case -20:
-		rescued_maggie_pose_2(burns);
-		return states;
-	case -26:
-	case -18:
-		rescued_maggie_crawl(burns);
-		return states;
-	case -24:
-		rescued_maggie_sound_then_stop(burns);
-		return states;
-	case -16:
-		return rescued_maggie_crawl_to_burns(burns);
-	case -14:
-		rescued_maggie_finish(burns, state);
-		return states;
-	case -12:
-		burns_bomb_fall_4p(burns);
-		return states;
-	case -10:
-		return burns_bomb_fuse_4p(burns, states);
-	case -8:
-		return burns_bomb_blast(burns);
-	case -6:
-		burns_part_vanish(burns);
-		return states;
-	case -4:
-		burns_shot_arm(burns);
-		return states;
-	case -2:
-		burns_shot_fly(burns);
-		return states;
-	}
-	unreachable();
-}
-
-/* Mr. Burns out of his beaten robot (5280 type E2, kind D3): runs his step. */
-uint16_t mr_burns_run_2pj(uint16_t burns, uint8_t state)
-{
-	uint16_t states = 0;
-	uint8_t state_2 = 0;
-
-	states = mr_burns_states_ADDRESS_2pj;
-	state_2 = OBJECT(burns)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		return mr_burns_appear(burns);
-	case 2:
-		return mr_burns_wait_for_blow_2pj(burns, states);
-	case 4:
-		mr_burns_beaten(burns, state);
-		return states;
-	case 6:
-		return mr_burns_release_maggie(burns, states);
-	case 8:
-		mr_burns_see_maggie_2pj(burns);
-		return states;
-	case 10:
-		mr_burns_done();
-		return states;
-	case -62:
-		burns_breakout_start(burns);
-		return states;
-	case -60:
-		return burns_breakout_wait(burns, states);
-	case -58:
-		return burns_breakout_break_wall_2pj(burns);
-	case -56:
-		return burns_breakout_end(burns);
-	case -54:
-		burns_tossed_part_launch(burns);
-		return states;
-	case -52:
-		burns_tossed_part_fly(burns);
-		return states;
-	case -50:
-	case -48:
-	case -46:
-		burns_debris_bounce(burns);
-		return states;
-	case -44:
-		burns_debris_blink(burns);
-		return states;
-	case -42:
-		rescued_maggie_wait();
-		return states;
-	case -40:
-		return rescued_maggie_drop(burns);
-	case -38:
-		return rescued_maggie_fall(burns, states);
-	case -36:
-	case -34:
-		rescued_maggie_bounce(burns);
-		return states;
-	case -32:
-		rescued_maggie_stop_2pj(burns);
-		return states;
-	case -30:
-	case -22:
-		rescued_maggie_pose(burns);
-		return states;
-	case -28:
-	case -20:
-		rescued_maggie_pose_2(burns);
-		return states;
-	case -26:
-	case -18:
-		rescued_maggie_crawl(burns);
-		return states;
-	case -24:
-		rescued_maggie_sound_then_stop(burns);
-		return states;
-	case -16:
-		return rescued_maggie_crawl_to_burns(burns);
-	case -14:
-		rescued_maggie_finish(burns, state);
-		return states;
-	case -12:
-		burns_bomb_fall_2pj(burns);
-		return states;
-	case -10:
-		return burns_bomb_fuse_2pj(burns, states);
+		return burns_bomb_fuse(burns, states);
 	case -8:
 		return burns_bomb_blast(burns);
 	case -6:
@@ -2710,7 +986,7 @@ uint16_t burns_breakout_wait(uint16_t shape, uint16_t piece)
 }
 
 /* At the piece's frame knocks a hole in the wall's tiles (16 rows of 32), hides the shape, sound 4F. */
-uint16_t burns_breakout_break_wall_4p(uint16_t shape)
+uint16_t burns_breakout_break_wall(uint16_t shape)
 {
 	uint8_t fill = 0;
 	uint16_t command = 0, piece = 0;
@@ -2748,53 +1024,7 @@ uint16_t burns_breakout_break_wall_4p(uint16_t shape)
 	} while (rows_left != 1u);
 	OBJECT(shape)->flags = 4u;
 	command = 0x4F00u;
-	vector_queue_sound_4p(command);
-	state = OBJECT(shape)->state;
-	OBJECT(shape)->state = state + 1u;
-	return piece;
-}
-
-/* At the piece's frame knocks a hole in the wall's tiles (16 rows of 32), hides the shape, sound 4F. */
-uint16_t burns_breakout_break_wall_2pj(uint16_t shape)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t fill = 0;
-	uint16_t command = 0, piece = 0;
-	uint16_t row_start = 0;
-	uint8_t animation_flags = 0, tiles_left = 0, rows_left = 0, state = 0;
-	uint16_t piece_2 = 0, piece_y = 0, raised_y = 0, tile_at = 0;
-
-	piece_2 = OBJECT(shape)->burns_breakout.piece;
-	piece = piece_2;
-	animation_flags = OBJECT(piece)->animation_flags;
-	if ((animation_flags & 2u) == 0u)
-		return piece;
-	piece_y = OBJECT(piece)->y;
-	raised_y = piece_y - 0x10u;
-	OBJECT(piece)->y = raised_y;
-	piece = 0x30ACu;
-	wall_rows_left = 0x10u;
-	do
-	{
-		wall_tiles_left = 0x20u;
-		fill = 0x10u;
-		row_start = piece;
-		do
-		{
-			mem_write8(piece - 0x2000u, 0u);
-			tile_at = piece;
-			piece = tile_at + 1u;
-			mem_write8(tile_at, fill);
-			tiles_left = wall_tiles_left;
-			wall_tiles_left = tiles_left - 1u;
-		} while (tiles_left != 1u);
-		piece = row_start + 0x40u;
-		rows_left = wall_rows_left;
-		wall_rows_left = rows_left - 1u;
-	} while (rows_left != 1u);
-	OBJECT(shape)->flags = 4u;
-	command = 0x4F00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	state = OBJECT(shape)->state;
 	OBJECT(shape)->state = state + 1u;
 	return piece;
@@ -3025,7 +1255,7 @@ void rescued_maggie_sound_then_stop(uint16_t maggie)
 }
 
 /* Stops as Maggie (kind 11, animation 88) with sound 48, for 32 frames. */
-void rescued_maggie_stop_4p(uint16_t maggie)
+void rescued_maggie_stop(uint16_t maggie)
 {
 	uint16_t command = 0;
 	uint8_t wait_frames = 0, wait_frames_2 = 0, state = 0;
@@ -3038,33 +1268,7 @@ void rescued_maggie_stop_4p(uint16_t maggie)
 		return;
 	}
 	command = 0x4800u;
-	vector_queue_sound_4p(command);
-	OBJECT(maggie)->x_speed = 0;
-	OBJECT(maggie)->y_speed = 0;
-	OBJECT(maggie)->z_speed = 0;
-	OBJECT(maggie)->kind = 0x11u;
-	OBJECT(maggie)->animation = 0x88u;
-	OBJECT(maggie)->rescued_maggie.wait_frames = 0x20u;
-	state = OBJECT(maggie)->state;
-	OBJECT(maggie)->state = state + 1u;
-}
-
-/* Stops as Maggie (kind 11, animation 88) with sound 48, for 32 frames. */
-void rescued_maggie_stop_2pj(uint16_t maggie)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t wait_frames = 0, wait_frames_2 = 0, state = 0;
-
-	wait_frames = OBJECT(maggie)->rescued_maggie.wait_frames;
-	if (wait_frames != 0u)
-	{
-		wait_frames_2 = OBJECT(maggie)->rescued_maggie.wait_frames;
-		OBJECT(maggie)->rescued_maggie.wait_frames = wait_frames_2 - 1u;
-		return;
-	}
-	command = 0x4800u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(maggie)->x_speed = 0;
 	OBJECT(maggie)->y_speed = 0;
 	OBJECT(maggie)->z_speed = 0;
@@ -3151,60 +1355,42 @@ uint16_t rescued_maggie_crawl_to_burns(uint16_t maggie)
 }
 
 /* After its 128 frames the step moves on (the game's end). */
-void rescued_maggie_finish(uint16_t maggie, uint16_t state)
+void rescued_maggie_finish(uint16_t maggie, uint16_t d)
 {
 	uint8_t wait_frames = 0;
 
-	state = rescued_maggie_sound(state);
+	d = rescued_maggie_sound(d);
 	wait_frames = OBJECT(maggie)->rescued_maggie.wait_frames;
 	OBJECT(maggie)->rescued_maggie.wait_frames = wait_frames - 1u;
 	if (wait_frames == 1u)
 	{
 		step_phase++;
-		step_subphase = (uint8_t)(state >> 8u);
-		step_countdown = (uint8_t)state;
+		step_subphase = (uint8_t)(d >> 8u);
+		step_countdown = (uint8_t)d;
 	}
 }
 
 /* Sound 45 every 16 frames. */
-uint16_t rescued_maggie_sound_4p(uint16_t state)
+uint16_t rescued_maggie_sound(uint16_t d)
 {
 	uint8_t phase_then_sound = 0;
+	uint16_t d_2 = 0;
 	uint8_t frame_phase = 0;
 
 	frame_phase = (uint8_t)frame_count & 0xFu;
 	phase_then_sound = frame_phase;
 	if (frame_phase == 0u)
 	{
-		state = 0x4500u;
+		d = 0x4500u;
 		phase_then_sound = 0x45u;
-		vector_queue_sound_4p(state);
+		vector_queue_sound(d);
 	}
-	state = (state & 0xFFu) | ((uint32_t)phase_then_sound << 8);
-	return state;
-}
-
-/* Sound 45 every 16 frames. */
-uint16_t rescued_maggie_sound_2pj(uint16_t state)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t phase_then_sound = 0;
-	uint8_t frame_phase = 0;
-
-	frame_phase = (uint8_t)frame_count & 0xFu;
-	phase_then_sound = frame_phase;
-	if (frame_phase == 0u)
-	{
-		state = 0x4500u;
-		phase_then_sound = 0x45u;
-		vector_queue_sound_2pj(state, &zero, &negative, &overflow, &carry);
-	}
-	state = (state & 0xFFu) | ((uint32_t)phase_then_sound << 8);
-	return state;
+	d_2 = (d & 0xFFu) | ((uint32_t)phase_then_sound << 8);
+	return d_2;
 }
 
 /* A lobbed bomb falls; landing, sound 52 and its fuse (animation 87, 32 frames). */
-void burns_bomb_fall_4p(uint16_t bomb)
+void burns_bomb_fall(uint16_t bomb)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -3214,25 +1400,7 @@ void burns_bomb_fall_4p(uint16_t bomb)
 	if (landed == 0u)
 		return;
 	command = 0x5200u;
-	vector_queue_sound_4p(command);
-	OBJECT(bomb)->animation = 0x87u;
-	OBJECT(bomb)->burns_bomb.fuse = 0x20u;
-	state = OBJECT(bomb)->state;
-	OBJECT(bomb)->state = state + 1u;
-}
-
-/* A lobbed bomb falls; landing, sound 52 and its fuse (animation 87, 32 frames). */
-void burns_bomb_fall_2pj(uint16_t bomb)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t state = 0;
-
-	vector_apply_gravity(bomb, &ignored16, &landed);
-	if (landed == 0u)
-		return;
-	command = 0x5200u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	OBJECT(bomb)->animation = 0x87u;
 	OBJECT(bomb)->burns_bomb.fuse = 0x20u;
 	state = OBJECT(bomb)->state;
@@ -3241,7 +1409,7 @@ void burns_bomb_fall_2pj(uint16_t bomb)
 
 /* Burns its fuse; touched or out of time it blows up: the screen shakes, sound 4C, a flash, its blast
    (animation 89). */
-uint16_t burns_bomb_fuse_4p(uint16_t bomb, uint16_t palette_job)
+uint16_t burns_bomb_fuse(uint16_t bomb, uint16_t palette_job)
 {
 	uint16_t command = 0, request = 0;
 	uint8_t state = 0, fuse = 0;
@@ -3251,7 +1419,7 @@ uint16_t burns_bomb_fuse_4p(uint16_t bomb, uint16_t palette_job)
 		screen_shake_on = 1u;
 		screen_shake_kind = 0u;
 		command = 0x4C00u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		palette_request_kind = 6u;
 		request = 0xE20u;
 		palette_job = vector_palette_request(palette_job, request);
@@ -3270,54 +1438,7 @@ uint16_t burns_bomb_fuse_4p(uint16_t bomb, uint16_t palette_job)
 			screen_shake_on = 1u;
 			screen_shake_kind = 0u;
 			command = 0x4C00u;
-			vector_queue_sound_4p(command);
-			palette_request_kind = 6u;
-			request = 0xE20u;
-			palette_job = vector_palette_request(palette_job, request);
-			OBJECT(bomb)->animation = 0x89u;
-			OBJECT(bomb)->x_speed = 0;
-			OBJECT(bomb)->y_speed = 0;
-			state = OBJECT(bomb)->state;
-			OBJECT(bomb)->state = state + 1u;
-			return palette_job;
-		}
-	}
-	return palette_job;
-}
-
-/* Burns its fuse; touched or out of time it blows up: the screen shakes, sound 4C, a flash, its blast
-   (animation 89). */
-uint16_t burns_bomb_fuse_2pj(uint16_t bomb, uint16_t palette_job)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, request = 0;
-	uint8_t state = 0, fuse = 0;
-
-	if ((OBJECT(bomb)->flags & 0x20u) != 0u)
-	{
-		screen_shake_on = 1u;
-		screen_shake_kind = 0u;
-		command = 0x4C00u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		palette_request_kind = 6u;
-		request = 0xE20u;
-		palette_job = vector_palette_request(palette_job, request);
-		OBJECT(bomb)->animation = 0x89u;
-		OBJECT(bomb)->x_speed = 0;
-		OBJECT(bomb)->y_speed = 0;
-		state = OBJECT(bomb)->state;
-		OBJECT(bomb)->state = state + 1u;
-	}
-	else
-	{
-		fuse = OBJECT(bomb)->burns_bomb.fuse;
-		OBJECT(bomb)->burns_bomb.fuse = fuse - 1u;
-		if (fuse == 1u)
-		{
-			screen_shake_on = 1u;
-			screen_shake_kind = 0u;
-			command = 0x4C00u;
-			vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+			vector_queue_sound(command);
 			palette_request_kind = 6u;
 			request = 0xE20u;
 			palette_job = vector_palette_request(palette_job, request);
@@ -3413,7 +1534,7 @@ uint16_t mr_burns_appear(uint16_t burns)
 
 /* Waits for a player's blow (noting who in 18FC, sound 63) or the end of its 192 frames; then sound 98,
    his voice (3F39), turned left (animation 81). */
-uint16_t mr_burns_wait_for_blow_4p(uint16_t burns, uint16_t object)
+uint16_t mr_burns_wait_for_blow(uint16_t burns, uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t old_blow_player = 0, wait_frames = 0, state = 0, hit = 0, shadow_player = 0;
@@ -3426,9 +1547,9 @@ uint16_t mr_burns_wait_for_blow_4p(uint16_t burns, uint16_t object)
 	if (wait_frames == 1u)
 	{
 		command = 0x9800u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		command = 0x3F39u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		OBJECT(burns)->attributes = 0x40u;
 		OBJECT(burns)->animation = 0x81u;
 		OBJECT(burns)->mr_burns.wait_frames = 0x20u;
@@ -3446,60 +1567,11 @@ uint16_t mr_burns_wait_for_blow_4p(uint16_t burns, uint16_t object)
 	shadow_player = OBJECT(object)->shadow_player;
 	io_write8(maggie_rescuer, shadow_player & ~0xFu);
 	command = 0x6300u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	command = 0x9800u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	command = 0x3F39u;
-	vector_queue_sound_4p(command);
-	OBJECT(burns)->attributes = 0x40u;
-	OBJECT(burns)->animation = 0x81u;
-	OBJECT(burns)->mr_burns.wait_frames = 0x20u;
-	state = OBJECT(burns)->state;
-	OBJECT(burns)->state = state + 1u;
-	return object;
-}
-
-/* Waits for a player's blow (noting who in 18FC, sound 63) or the end of its 192 frames; then sound 98,
-   his voice (3F39), turned left (animation 81). */
-uint16_t mr_burns_wait_for_blow_2pj(uint16_t burns, uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t old_blow_player = 0, wait_frames = 0, state = 0, hit = 0, shadow_player = 0;
-	uint16_t hit_by = 0;
-
-	old_blow_player = io_read8(maggie_rescuer);
-	io_write8(maggie_rescuer, 0u);
-	wait_frames = OBJECT(burns)->mr_burns.wait_frames;
-	OBJECT(burns)->mr_burns.wait_frames = wait_frames - 1u;
-	if (wait_frames == 1u)
-	{
-		command = 0x9800u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		command = 0x3F39u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		OBJECT(burns)->attributes = 0x40u;
-		OBJECT(burns)->animation = 0x81u;
-		OBJECT(burns)->mr_burns.wait_frames = 0x20u;
-		state = OBJECT(burns)->state;
-		OBJECT(burns)->state = state + 1u;
-		return object;
-	}
-	if ((OBJECT(burns)->flags & 0x20u) == 0u)
-		return object;
-	hit = OBJECT(burns)->hit;
-	if (hit == 0u)
-		return object;
-	hit_by = OBJECT(burns)->hit_by;
-	object = hit_by;
-	shadow_player = OBJECT(object)->shadow_player;
-	io_write8(maggie_rescuer, shadow_player & ~0xFu);
-	command = 0x6300u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	command = 0x9800u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	command = 0x3F39u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	OBJECT(burns)->attributes = 0x40u;
 	OBJECT(burns)->animation = 0x81u;
 	OBJECT(burns)->mr_burns.wait_frames = 0x20u;
@@ -3549,7 +1621,7 @@ uint16_t mr_burns_release_maggie(uint16_t burns, uint16_t rescued)
 }
 
 /* When Maggie lands: his voice (3F2C), his place and the scroll kept in 18F4-18FA, animation 82. */
-void mr_burns_see_maggie_4p(uint16_t burns)
+void mr_burns_see_maggie(uint16_t burns)
 {
 	uint16_t command = 0;
 	uint8_t maggie_landed = 0, state = 0;
@@ -3559,32 +1631,7 @@ void mr_burns_see_maggie_4p(uint16_t burns)
 	if (maggie_landed == 0u)
 		return;
 	command = 0x3F2Cu;
-	vector_queue_sound_4p(command);
-	burns_x = OBJECT(burns)->x;
-	io_write16(reunion_spot_x, burns_x);
-	burns_y = OBJECT(burns)->y;
-	io_write16(reunion_spot_y, burns_y);
-	io_write16(reunion_camera_x, camera_x);
-	io_write16(reunion_camera_y, camera_y);
-	OBJECT(burns)->animation = 0x82u;
-	OBJECT(burns)->mr_burns.wait_frames = 0x40u;
-	state = OBJECT(burns)->state;
-	OBJECT(burns)->state = state + 1u;
-}
-
-/* When Maggie lands: his voice (3F2C), his place and the scroll kept in 18F4-18FA, animation 82. */
-void mr_burns_see_maggie_2pj(uint16_t burns)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t maggie_landed = 0, state = 0;
-	uint16_t burns_x = 0, burns_y = 0;
-
-	maggie_landed = OBJECT(burns)->mr_burns.maggie_landed;
-	if (maggie_landed == 0u)
-		return;
-	command = 0x3F2Cu;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	burns_x = OBJECT(burns)->x;
 	io_write16(reunion_spot_x, burns_x);
 	burns_y = OBJECT(burns)->y;

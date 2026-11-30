@@ -4,7 +4,7 @@
  *                 interrupts, the EEPROM, the video chips' memories and registers
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    25-11-2026
+ *    Modified:    05-11-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -188,13 +188,6 @@ typedef struct
 } simpsons_machine;
 
 extern simpsons_machine simpsons_board;
-
-/* The version of the program the board runs: the 4 players World set (simpsons, the one the repository is made
-   from), the 2 players World one (simpsons2p) and the 2 players Japanese one (simpsons2pj), in the order
-   game/extract.h's game_rom_set gives them. The board is the same; where the program waits for its frames is not
-   (simpsons/frame.h). simpsons_reset leaves it as it is */
-enum { SIMPSONS_4P, SIMPSONS_2P, SIMPSONS_2PJ, SIMPSONS_VERSIONS };
-extern uint8_t simpsons_version;
 
 /* The work RAM's 'size' bytes from 'address' as the host has them: the board keeps the work RAM the other way round
    (the byte at its last address first), so that a big-endian value of the 053248's of any width at any address is a

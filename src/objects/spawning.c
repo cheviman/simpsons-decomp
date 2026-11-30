@@ -3,7 +3,7 @@
  *    Description: the stage's spawns by the scroll, the free-slot search, child objects, the enemy limit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -13,7 +13,7 @@
 
 /* At a stage's start: points the spawns at the scene's spawn list, puts in the spawns already due, and
    runs the four object lists once. */
-uint32_t start_stage_objects_4p(uint32_t left_caller)
+uint32_t start_stage_objects(uint32_t left_caller)
 {
 	uint16_t ignored16 = 0;
 	uint8_t old_enemy_count = 0;
@@ -23,33 +23,13 @@ uint32_t start_stage_objects_4p(uint32_t left_caller)
 	io_write8(enemies_present, 0u);
 	window_bank = 0x1Bu;
 	set_lines(window_bank);
-	spawn_next = SPAWN_LIST(spawn_list_places[(int8_t)((uint8_t)((uint32_t)scene << 1)) / 2]);
+	spawn_next = mem_read16(spawn_list_places[(int8_t)((uint8_t)((uint32_t)scene << 1)) / 2]);
 	spawn_stage_objects();
-	left_caller = run_enemies_4p(left_caller);
-	run_list_1_objects_4p(&ignored16, &left_caller);
-	run_child_objects_4p(ignored16);
+	left_caller = run_enemies(left_caller);
+	run_list_1_objects(&ignored16, &left_caller);
+	run_child_objects(ignored16);
 	run_stage_event();
 	return left_caller;
-}
-
-/* At a stage's start: points the spawns at the scene's spawn list, puts in the spawns already due, and
-   runs the four object lists once. */
-void start_stage_objects_2pj(void)
-{
-	uint16_t ignored16 = 0;
-	uint8_t old_enemy_count = 0;
-
-	io_write16(nearest_player_found, OBJECT_ADDRESS(0));
-	old_enemy_count = io_read8(enemies_present);
-	io_write8(enemies_present, 0u);
-	window_bank = 0x1Bu;
-	set_lines(window_bank);
-	spawn_next = SPAWN_LIST(spawn_list_places[(int8_t)((uint8_t)((uint32_t)scene << 1)) / 2]);
-	spawn_stage_objects();
-	run_enemies_2pj();
-	run_list_1_objects_2pj(0u);
-	run_child_objects_2pj(ignored16);
-	run_stage_event();
 }
 
 /* Puts in every spawn of the scene's list the camera has reached (its x within 336 pixels past the
@@ -260,11 +240,11 @@ void spawn_child_object(uint16_t object, uint16_t record, uint16_t *p_child, uin
 
 /* Places a new child object at the record's offset from its parent (the x offset mirrored, and the child
    turned, when the parent faces left), keeping the parent in it. */
-void place_child_object(uint16_t object, uint16_t record, uint16_t child, uint16_t *p_child_z_complemented, uint32_t *p_slot_found)
+void place_child_object(uint16_t object, uint16_t record, uint16_t child, uint16_t *p_d, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
 	uint8_t child_z_high = 0, child_z_low = 0;
-	uint16_t child_z_complemented = 0;
+	uint16_t d = 0;
 	uint8_t attributes = 0, attributes_2 = 0, dz = 0;
 	uint16_t dx = 0, offset_from_parent = 0, parent_place_x = 0, child_x = 0, dy = 0, parent_place_y = 0, child_y = 0, z = 0, child_z = 0;
 
@@ -295,8 +275,8 @@ void place_child_object(uint16_t object, uint16_t record, uint16_t child, uint16
 	OBJECT(child)->z = ((uint32_t)child_z_high << 8) | child_z_low;
 	OBJECT(child)->carried = 0u;
 	slot_found = 1u;
-	child_z_complemented = ((uint32_t)(uint8_t)~child_z_high << 8) | child_z_low;
-	*p_child_z_complemented = child_z_complemented;
+	d = ((uint32_t)(uint8_t)~child_z_high << 8) | child_z_low;
+	*p_d = d;
 	*p_slot_found = slot_found;
 }
 

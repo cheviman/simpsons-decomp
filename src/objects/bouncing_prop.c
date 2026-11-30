@@ -3,7 +3,7 @@
  *    Description: the kind 05 prop a stage event drops in (5280 type FB)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -180,7 +180,7 @@ void bouncing_prop_knocked(uint16_t object)
 }
 
 /* Starts the prop's bounce (step 5) with its bouncing hit box; past scroll 03A2 it leaves instead. */
-void bouncing_prop_bounce_start_4p(uint16_t object)
+void bouncing_prop_bounce_start(uint16_t object)
 {
 	uint16_t camera_x_now = 0;
 
@@ -194,31 +194,7 @@ void bouncing_prop_bounce_start_4p(uint16_t object)
 	}
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->animation = 0x93u;
-	leftover_y = bouncing_prop_bounce_start_box_ADDRESS_4p;
-	vector_set_hit_box(object);
-	face_movement(object);
-	OBJECT(object)->z_speed = -0x100;
-	OBJECT(object)->state = 5u;
-	OBJECT(object)->action = 0u;
-	OBJECT(object)->action_step = 0u;
-}
-
-/* Starts the prop's bounce (step 5) with its bouncing hit box; past scroll 03A2 it leaves instead. */
-void bouncing_prop_bounce_start_2pj(uint16_t object)
-{
-	uint16_t camera_x_now = 0;
-
-	camera_x_now = camera_x;
-	if (camera_x_now > 0x3A2u)
-	{
-		OBJECT(object)->state = 0xFEu;
-		OBJECT(object)->action = 0u;
-		OBJECT(object)->action_step = 0u;
-		return;
-	}
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->animation = 0x93u;
-	leftover_y = bouncing_prop_bounce_start_box_ADDRESS_2pj;
+	leftover_y = bouncing_prop_bounce_start_box_ADDRESS;
 	vector_set_hit_box(object);
 	face_movement(object);
 	OBJECT(object)->z_speed = -0x100;

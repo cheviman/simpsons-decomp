@@ -157,8 +157,9 @@ TABLE = re.compile(r"([0-9A-Fa-f]{6})\s+table\s+(\w+)\[(\d+)\]\s+(\w+)")
 STRUCT = re.compile(r"struct\s+(\w+)\s+([0-9A-Fa-f]+)\b")
 SIZES = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4}
 # the engines' instructions that read what the walk reads, what --reads checks the walk against: the sprite engine
-# (079B02-079E38), the map engine (07C5A2-07C930)... (the profile's, a version's own)
-ENGINES = game_profile.DATA_ENGINES
+# (079B02-079E38), the map engine (07C5A2-07C930)
+ENGINES = ((0x079B00, 0x079E39), (0x07C5A2, 0x07C931), (0x07BB12, 0x07BDE6), (0x07BF51, 0x07BF94),
+           (0x07C954, 0x07CA50))
 # the scene tables, each pair side by side (a scene's maps and its blocks, area by area), and the layers' registers
 MAP_TABLES = (("map_scenes_a", "block_scenes_a"), ("map_scenes_a_high", "block_scenes_a_high"),
               ("map_scenes_b", "block_scenes_b"), ("map_scenes_b_high", "block_scenes_b_high"))
@@ -203,7 +204,7 @@ TEXT_TABLES = ("test_mode_texts", "test_mode_words")
 TEXT_PLACE, TEXT_END, TEXT_WORD = 0x30, 0xC0, 0xC7
 MAX_TEXT = 512
 # the fixed program's printer (07936D prints, 079384 clears, 07939B by a colour; U the text) and its characters
-FIXED_PRINTER = game_profile.FIXED_PRINTER
+FIXED_PRINTER = (0x07936D, 0x079384, 0x07939B)
 FIXED_TEXT_END, FIXED_TEXT_LINE = 0x23, 0x2F
 FIXED_TEXT_TABLES = ("game_texts",)
 # the characters' profiles in the attract (bank 20's 04082C, "LDX #$7106; ASLA; LDX A,X")
@@ -220,17 +221,16 @@ PATH_TAIL = 7
 MAX_PATH = 0x400
 # the attract mode's demos (07A0A4 "LDX #$E6A1"), their inputs in bank 2C (07A0C8 "LDB #$2C")
 DEMOS = "demos"
-# (a demo's record: the players, the frames, the step, then where each player's inputs are: its size is symbols.txt's
-# struct demo, 12 in the base, 8 in the 2 players versions)
-DEMO_INPUTS = 4
+DEMO = 12
+DEMO_PLAYERS = 4
 DEMO_BANK = 0x2C
 DEMO_STEP = 2
 DEMO_PADDING = 4                # the zeros a recording ends with, at least
 # the stories' scripts in bank 1F: the table of operations (03E27B "LDU #$7000"), where a handler goes back to the loop
 # (03E67C "LBRA $6273", 03E67F after it stores Y: the next frame), and the end
 STORY_SCRIPTS = "story_scripts"
-STORY_OPERATIONS = 0x6000 + game_profile.STORY_OPERATIONS % 0x2000
-STORY_LOOP = tuple(0x6000 + place % 0x2000 for place in game_profile.STORY_LOOP)
+STORY_OPERATIONS = 0x7000
+STORY_LOOP = (0x667C, 0x667F)
 STORY_END = 0xFF
 MAX_SCRIPT = 0x400
 MAX_HANDLER = 400               # the instructions a handler is followed through, at most
@@ -243,16 +243,15 @@ STORES = {"stu": "U", "sty": "Y", "std": "D", "stx": "X"}
 # points at), ...)): an object's setup (07D132-07D14D: its kind and animation, its hit box, fields 1B and 27) and a hit
 # box (07D1B7-07D1C8: 4 words into fields 1C, 1F, 21, 23)
 OBJECT_START = 10
-SETUP, HIT_BOX, OBJECT_START_ROUTINE, CHILD_OBJECT, SHORT_CHILD_OBJECT = game_profile.RECORD_ROUTINES
-ARGUMENT_RECORDS = ((SETUP, "U", 6, "object setup", ((2, HIT_BOX),)),
-                    (HIT_BOX, "Y", 8, "hit box", ()),
+ARGUMENT_RECORDS = ((0x07D132, "U", 6, "object setup", ((2, 0x07D1B7),)),
+                    (0x07D1B7, "Y", 8, "hit box", ()),
                     # (bank 13's 0277D6: an object in RAM to start, the two bytes of its 04 and 05, and its x, y and z)
-                    (OBJECT_START_ROUTINE, "U", OBJECT_START, "object start", ()),
+                    (0x0277D6, "U", OBJECT_START, "object start", ()),
                     # (07CA8A and 07CA9E, through 07862C and 07862F: an object born at an offset from X's, its x, y
                     # and z offsets (x mirrored if X faces left) and its kind; 07CA8A's, also its list and two bytes for
                     # its 30 and 01)
-                    (CHILD_OBJECT, "Y", 8, "child object", ()),
-                    (SHORT_CHILD_OBJECT, "Y", 6, "child object", ()))
+                    (0x07CA8A, "Y", 8, "child object", ()),
+                    (0x07CA9E, "Y", 6, "child object", ()))
 # what an instruction reads from memory, by its mnemonic: a byte or a word (BMOVE copies bytes from Y: an indexed table)
 READS_8 = {"lda", "ldb", "cmpa", "cmpb", "adda", "addb", "suba", "subb", "anda", "andb", "ora", "orb", "eora", "eorb",
            "bita", "bitb", "adca", "adcb", "sbca", "sbcb", "tst"}
@@ -269,25 +268,15 @@ RESIDUE = 16                    # the bytes that must repeat another bank's for 
 FIXED_START_PLACE = konami_analysis.FIXED_START
 
 
-def symbols_lines():
-    return [line.split("#", 1)[0].strip() for line in game_profile.SYMBOLS.read_text(encoding="utf-8").splitlines()]
-
-
-def struct_sizes():
-    """{type: bytes} of the numbers and of symbols.txt's structures ('struct NAME SIZE')"""
-    sizes = dict(SIZES)
-    for line in symbols_lines():
-        match = STRUCT.match(line)
-        if match:
-            sizes[match.group(1)] = int(match.group(2), 16)
-    return sizes
-
-
 def table_places():
     """{name: (place, count, bytes an element)} of symbols.txt's table lines ('PLACE table NAME[COUNT] TYPE', TYPE a
     number's or a structure's: 'struct NAME SIZE'), which the analysis does not read"""
-    lines = symbols_lines()
-    sizes = struct_sizes()
+    lines = [line.split("#", 1)[0].strip() for line in (ROOT / "symbols.txt").read_text(encoding="utf-8").splitlines()]
+    sizes = dict(SIZES)
+    for line in lines:
+        match = STRUCT.match(line)
+        if match:
+            sizes[match.group(1)] = int(match.group(2), 16)
     places = {}
     for line in lines:
         match = TABLE.match(line)
@@ -724,15 +713,14 @@ class Walk:
 
     def demos(self):
         table, count, _ = self.tables_named[DEMOS]
-        demo_size = struct_sizes()["demo"]
         self.claim(table, table + 2 * count, "demo table")
         streams = {}                # {cpu: the frames its demo plays}
         for index in range(count):
             demo = place_of(None, self.mem.r16(table + 2 * index))
-            if demo is None or not self.claim(demo, demo + demo_size, "demo"):
+            if demo is None or not self.claim(demo, demo + DEMO, "demo"):
                 continue
-            for player in range((demo_size - DEMO_INPUTS) // 2):
-                cpu = self.mem.r16(demo + DEMO_INPUTS + 2 * player)
+            for player in range(DEMO_PLAYERS):
+                cpu = self.mem.r16(demo + 4 + 2 * player)
                 streams[cpu] = max(streams.get(cpu, 0), self.mem.r16(demo + 1))
         starts = sorted(streams)
         for position, cpu in enumerate(starts):
@@ -1523,14 +1511,14 @@ def main():
             raise SystemExit("Usage: python tools/data_walk.py [rom folder or .zip] [--reads FOLDER]")
         reads_folder = arguments[position + 1]
         del arguments[position:position + 2]
-    source = Path(arguments[0]) if arguments else game_profile.ROM
+    source = Path(arguments[0]) if arguments else ROOT / "rom"
     image = game_profile.rom.build_program(game_profile.rom.load_set(source))
-    analysis = konami_analysis.Analysis(image, konami_analysis.load_symbols(game_profile.SYMBOLS))
+    analysis = konami_analysis.Analysis(image, konami_analysis.load_symbols(ROOT / "symbols.txt"))
     analysis.run()
     walk = Walk(analysis)
     walk.run()
     lines = report(walk, load_reads(reads_folder) if reads_folder else None)
-    out = game_profile.LISTING
+    out = ROOT / "build" / "listing"
     out.mkdir(parents=True, exist_ok=True)
     (out / "data_walk.txt").write_text("\n".join(lines) + "\n", encoding="ascii")
     print("\n".join(lines[:60]))

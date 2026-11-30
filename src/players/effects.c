@@ -3,7 +3,7 @@
  *    Description: a player's blinking, hit sparks, balloons and voices: the second sprite at +60 and the sounds by character
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -13,7 +13,7 @@
 
 /* Makes the player safe and blinking for 120 frames after it joins, with its mark (its own kind,
    animation 87) above it. */
-void player_start_blinking_4p(uint16_t player)
+void player_start_blinking(uint16_t player)
 {
 	uint8_t attributes = 0, kind = 0;
 
@@ -27,66 +27,6 @@ void player_start_blinking_4p(uint16_t player)
 	OBJECT(player + 0x60u)->animation = 0x87u;
 	OBJECT(player + 0x60u)->attributes = 0u;
 	OBJECT(player)->flags = 0xC4u;
-}
-
-/* Makes the player safe and blinking for 120 frames after it joins, with its mark (its own kind,
-   animation 87) above it. */
-uint16_t player_start_blinking_2p(uint16_t x, uint16_t player)
-{
-	uint8_t a = 0, b = 0;
-	uint8_t attributes = 0, kind = 0;
-	uint32_t kind_halfword = 0;
-
-	attributes = OBJECT(player)->attributes;
-	OBJECT(player)->attributes = attributes & 0x4Fu;
-	OBJECT(player)->player.blink_frames = 0x78u;
-	OBJECT(player + 0x60u)->player.player_state = 0xCu;
-	OBJECT(player + 0x60u)->flags = 0x80u;
-	kind = OBJECT(player)->kind;
-	a = kind;
-	b = 0x87u;
-	if (unk_483C == 0u)
-	{
-		x = character_seats_ADDRESS;
-		a = mem_read8(character_seats_ADDRESS + (int8_t)a);
-		b = 0xCFu;
-	}
-	kind_halfword = ((uint32_t)a << 8) | b;
-	OBJECT(player + 0x60u)->kind = (uint8_t)(kind_halfword >> 8u);
-	OBJECT(player + 0x60u)->animation = (uint8_t)kind_halfword;
-	OBJECT(player + 0x60u)->attributes = 0u;
-	OBJECT(player)->flags = 0xC4u;
-	return x;
-}
-
-/* Makes the player safe and blinking for 120 frames after it joins, with its mark (its own kind,
-   animation 87) above it. */
-uint16_t player_start_blinking_2pj(uint16_t x, uint16_t player)
-{
-	uint8_t a = 0, b = 0;
-	uint8_t attributes = 0, kind = 0;
-	uint32_t kind_halfword = 0;
-
-	attributes = OBJECT(player)->attributes;
-	OBJECT(player)->attributes = attributes & 0x4Fu;
-	OBJECT(player)->player.blink_frames = 0x78u;
-	OBJECT(player + 0x60u)->player.player_state = 0xEu;
-	OBJECT(player + 0x60u)->flags = 0x80u;
-	kind = OBJECT(player)->kind;
-	a = kind;
-	b = 0x87u;
-	if (unk_483C == 0u)
-	{
-		x = character_seats_ADDRESS;
-		a = mem_read8(character_seats_ADDRESS + (int8_t)a);
-		b = 0xCFu;
-	}
-	kind_halfword = ((uint32_t)a << 8) | b;
-	OBJECT(player + 0x60u)->kind = (uint8_t)(kind_halfword >> 8u);
-	OBJECT(player + 0x60u)->animation = (uint8_t)kind_halfword;
-	OBJECT(player + 0x60u)->attributes = 0u;
-	OBJECT(player)->flags = 0xC4u;
-	return x;
 }
 
 /* Compares the player's height after its height speed with its floor (above, at or below). */
@@ -167,19 +107,19 @@ void player_hurt_voice(uint16_t player)
 }
 
 /* Flashes the player's palette (palette effect 22 plus its character). */
-uint16_t player_flash_palette(uint16_t state_handlers, uint16_t player)
+uint16_t player_flash_palette(uint16_t y, uint16_t player)
 {
-	uint16_t palette = 0;
+	uint16_t palette = 0, y_2 = 0;
 	uint16_t saved_y = 0;
 	uint8_t kind = 0;
 
-	saved_y = state_handlers;
+	saved_y = y;
 	palette_request_kind = 2u;
 	kind = OBJECT(player)->kind;
 	palette = (uint8_t)(0x22u + kind);
 	vector_palette_request(player, palette);
-	state_handlers = saved_y;
-	return state_handlers;
+	y_2 = saved_y;
+	return y_2;
 }
 
 /* Marks the player in the air. */
@@ -195,7 +135,7 @@ void player_set_on_floor(uint16_t player)
 }
 
 /* No hit, and the player's box back to its body's (0E by 06). */
-uint16_t player_reset_box_4p(uint16_t player)
+uint16_t player_reset_box(uint16_t player)
 {
 	uint16_t box_size = 0;
 
@@ -205,22 +145,6 @@ uint16_t player_reset_box_4p(uint16_t player)
 	box_size = 0xE06u;
 	OBJECT(player)->box_width = 0xEu;
 	OBJECT(player)->box_depth = 6u;
-	return box_size;
-}
-
-/* No hit, and the player's box back to its body's (0E by 06). */
-uint16_t player_reset_box_2pj(uint16_t player)
-{
-	uint16_t box_size = 0;
-
-	OBJECT(player)->damage = 0u;
-	OBJECT(player)->attack = 0u;
-	OBJECT(player)->box_dx = 0;
-	box_size = 0xE06u;
-	OBJECT(player)->box_width = 0xEu;
-	OBJECT(player)->box_depth = 6u;
-	OBJECT(player)->box_height = 0x18u;
-	OBJECT(player)->box_dz = 0x18u;
 	return box_size;
 }
 
@@ -282,7 +206,7 @@ uint16_t player_show_hit_spark(uint16_t spark_height, uint16_t player)
 	player_y = OBJECT(player)->y;
 	OBJECT(player + 0x60u)->y = player_y - 0x20u;
 	z = OBJECT(player)->z;
-	OBJECT(player + 0x60u)->z = HIT_SPARK_HEIGHT(spark_height) + z + 0x20u;
+	OBJECT(player + 0x60u)->z = mem_read8(spark_height) + z + 0x20u;
 	object_hit = OBJECT(player)->player.object_hit;
 	hit_object = object_hit;
 	hit_x = OBJECT(hit_object)->x;
@@ -328,43 +252,21 @@ uint32_t player_start_effect(uint16_t kind, uint16_t player, uint16_t effect_sta
 }
 
 /* Plays the sound in D for the player's character (its number added to B). */
-void player_play_voice_4p(uint16_t player, uint16_t command)
+void player_play_voice(uint16_t player, uint16_t command)
 {
 	uint8_t kind = 0;
 
 	kind = OBJECT(player)->kind;
 	command = (command & ~0xFFu) | (uint8_t)(command + kind);
-	vector_queue_sound_4p(command);
-}
-
-/* Plays the sound in D for the player's character (its number added to B). */
-void player_play_voice_2pj(uint16_t player, uint16_t command)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t kind = 0;
-
-	kind = OBJECT(player)->kind;
-	command = (command & ~0xFFu) | (uint8_t)(command + kind);
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }
 
 /* Unused: queues a sound command plus the player's character. */
-void unused_player_play_character_sound_4p(uint16_t object, uint16_t command)
+void unused_player_play_character_sound(uint16_t object, uint16_t command)
 {
 	uint8_t kind = 0;
 
 	kind = OBJECT(object)->kind;
 	command = (command & 0xFFu) | ((uint32_t)(uint8_t)((command >> 8) + kind) << 8);
-	vector_queue_sound_4p(command);
-}
-
-/* Unused: queues a sound command plus the player's character. */
-void unused_player_play_character_sound_2pj(uint16_t object, uint16_t command)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t kind = 0;
-
-	kind = OBJECT(object)->kind;
-	command = (command & 0xFFu) | ((uint32_t)(uint8_t)((command >> 8) + kind) << 8);
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }

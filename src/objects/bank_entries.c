@@ -3,7 +3,7 @@
  *    Description: each object bank's jump table: the handlers the object lists' dispatchers and the enemies' actions reach
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    22-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs a fat goon that grabs: its start, then the enemies' shared fight by its step. */
-uint32_t fat_goon_grabber_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_grabber_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -31,7 +31,7 @@ uint32_t fat_goon_grabber_update_4p(uint16_t object, uint8_t state)
 	case 66:
 	case 78:
 	case 116:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
 	case 24:
@@ -40,7 +40,7 @@ uint32_t fat_goon_grabber_update_4p(uint16_t object, uint8_t state)
 	case 68:
 	case 80:
 	case 118:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 	case 26:
@@ -49,7 +49,7 @@ uint32_t fat_goon_grabber_update_4p(uint16_t object, uint8_t state)
 	case 70:
 	case 82:
 	case 120:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case 10:
 	case 28:
@@ -58,70 +58,17 @@ uint32_t fat_goon_grabber_update_4p(uint16_t object, uint8_t state)
 	case 72:
 	case 84:
 	case 122:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs a fat goon that grabs: its start, then the enemies' shared fight by its step. */
-void fat_goon_grabber_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_grabber_start(object);
-		break;
-	case 4:
-	case 22:
-	case 34:
-	case 46:
-	case 66:
-	case 78:
-	case 116:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-	case 24:
-	case 36:
-	case 48:
-	case 68:
-	case 80:
-	case 118:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-	case 26:
-	case 38:
-	case 50:
-	case 70:
-	case 82:
-	case 120:
-		vector_enemy_react_2pj(object);
-		break;
-	case 10:
-	case 28:
-	case 40:
-	case 52:
-	case 72:
-	case 84:
-	case 122:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs the kind 85 fighter (set up like a fat goon): its start, then the enemies' shared fight by its
    step. */
-uint32_t kind_85_update_4p(uint16_t object, uint8_t state)
+uint32_t kind_85_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -141,7 +88,7 @@ uint32_t kind_85_update_4p(uint16_t object, uint8_t state)
 	case 36:
 	case 74:
 	case 94:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -36:
 	case -18:
@@ -151,7 +98,7 @@ uint32_t kind_85_update_4p(uint16_t object, uint8_t state)
 	case 38:
 	case 76:
 	case 96:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -34:
 	case -16:
@@ -161,7 +108,7 @@ uint32_t kind_85_update_4p(uint16_t object, uint8_t state)
 	case 40:
 	case 78:
 	case 98:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -32:
 	case -14:
@@ -171,7 +118,7 @@ uint32_t kind_85_update_4p(uint16_t object, uint8_t state)
 	case 42:
 	case 80:
 	case 100:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case -24:
 		fat_goon_puncher_start(object);
@@ -180,73 +127,9 @@ uint32_t kind_85_update_4p(uint16_t object, uint8_t state)
 		fat_goon_jumper_start(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the kind 85 fighter (set up like a fat goon): its start, then the enemies' shared fight by its
-   step. */
-void kind_85_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		kind_85_start(object);
-		break;
-	case -38:
-	case -20:
-	case -8:
-	case 4:
-	case 24:
-	case 36:
-	case 74:
-	case 94:
-		vector_enemy_think_2pj(object);
-		break;
-	case -36:
-	case -18:
-	case -6:
-	case 6:
-	case 26:
-	case 38:
-	case 76:
-	case 96:
-		vector_enemy_act_2pj(object);
-		break;
-	case -34:
-	case -16:
-	case -4:
-	case 8:
-	case 28:
-	case 40:
-	case 78:
-	case 98:
-		vector_enemy_react_2pj(object);
-		break;
-	case -32:
-	case -14:
-	case -2:
-	case 10:
-	case 30:
-	case 42:
-	case 80:
-	case 100:
-		vector_enemy_climb_2pj(object);
-		break;
-	case -24:
-		fat_goon_puncher_start(object);
-		break;
-	case -12:
-		fat_goon_jumper_start(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs the police car by its step: drives in, stops, then reacts to the players' hits. */
@@ -506,7 +389,7 @@ uint16_t fat_goon_reach_strike_update(uint16_t object, uint8_t step)
 }
 
 /* Runs the fat goon that carries an obstacle in and throws it, then fights. */
-uint32_t fat_goon_thrower_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_thrower_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -519,7 +402,7 @@ uint32_t fat_goon_thrower_update_4p(uint16_t object, uint8_t state)
 		fat_goon_thrower_start(object);
 		break;
 	case 2:
-		fat_goon_thrower_steps_4p(object);
+		fat_goon_thrower_steps(object);
 		break;
 	case -106:
 	case -86:
@@ -528,7 +411,7 @@ uint32_t fat_goon_thrower_update_4p(uint16_t object, uint8_t state)
 	case 4:
 	case 32:
 	case 66:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -104:
 	case -84:
@@ -537,7 +420,7 @@ uint32_t fat_goon_thrower_update_4p(uint16_t object, uint8_t state)
 	case 6:
 	case 34:
 	case 68:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -102:
 	case -82:
@@ -546,7 +429,7 @@ uint32_t fat_goon_thrower_update_4p(uint16_t object, uint8_t state)
 	case 8:
 	case 36:
 	case 70:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -100:
 	case -80:
@@ -555,7 +438,7 @@ uint32_t fat_goon_thrower_update_4p(uint16_t object, uint8_t state)
 	case 10:
 	case 38:
 	case 72:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		fat_goon_thrower_pick_up(object);
@@ -570,81 +453,13 @@ uint32_t fat_goon_thrower_update_4p(uint16_t object, uint8_t state)
 		fat_goon_thrower_end(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs the fat goon that carries an obstacle in and throws it, then fights. */
-void fat_goon_thrower_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_thrower_start(object);
-		break;
-	case 2:
-		fat_goon_thrower_steps_2pj(object);
-		break;
-	case -106:
-	case -86:
-	case -38:
-	case -22:
-	case 4:
-	case 32:
-	case 66:
-		vector_enemy_think_2pj(object);
-		break;
-	case -104:
-	case -84:
-	case -36:
-	case -20:
-	case 6:
-	case 34:
-	case 68:
-		vector_enemy_act_2pj(object);
-		break;
-	case -102:
-	case -82:
-	case -34:
-	case -18:
-	case 8:
-	case 36:
-	case 70:
-		vector_enemy_react_2pj(object);
-		break;
-	case -100:
-	case -80:
-	case -32:
-	case -16:
-	case 10:
-	case 38:
-	case 72:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_thrower_pick_up(object);
-		break;
-	case 14:
-		fat_goon_thrower_carry(object);
-		break;
-	case 16:
-		fat_goon_thrower_throw(object);
-		break;
-	case 18:
-		fat_goon_thrower_end(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs the fat goon that comes down from far away under a balloon, then fights. */
-uint32_t fat_goon_descent_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_descent_update(uint16_t object, uint8_t state)
 {
 	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
@@ -663,35 +478,35 @@ uint32_t fat_goon_descent_update_4p(uint16_t object, uint8_t state)
 		fat_goon_descent_start(object);
 		break;
 	case 2:
-		fat_goon_descent_steps_4p(object);
+		fat_goon_descent_steps(object);
 		break;
 	case -100:
 	case -84:
 	case -58:
 	case -30:
 	case 4:
-		vector_enemy_think_4p(object, &states, &ignored);
+		vector_enemy_think(object, &states, &ignored);
 		break;
 	case -98:
 	case -82:
 	case -56:
 	case -28:
 	case 6:
-		vector_enemy_act_4p(object, &states, &ignored);
+		vector_enemy_act(object, &states, &ignored);
 		break;
 	case -96:
 	case -80:
 	case -54:
 	case -26:
 	case 8:
-		vector_enemy_react_4p(object, &states, &ignored);
+		vector_enemy_react(object, &states, &ignored);
 		break;
 	case -94:
 	case -78:
 	case -52:
 	case -24:
 	case 10:
-		vector_enemy_climb_4p(object, &states, &ignored);
+		vector_enemy_climb(object, &states, &ignored);
 		break;
 	case 12:
 		fat_goon_descent_fall(object);
@@ -717,141 +532,9 @@ uint32_t fat_goon_descent_update_4p(uint16_t object, uint8_t state)
 		fat_goon_delayed_appear(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that comes down from far away under a balloon, then fights. */
-uint32_t fat_goon_descent_update_2p(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_descent_start(object);
-		break;
-	case 2:
-		fat_goon_descent_steps_2p(object);
-		break;
-	case -100:
-	case -84:
-	case -58:
-	case -30:
-	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
-		break;
-	case -98:
-	case -82:
-	case -56:
-	case -28:
-	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
-		break;
-	case -96:
-	case -80:
-	case -54:
-	case -26:
-	case 8:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
-		break;
-	case -94:
-	case -78:
-	case -52:
-	case -24:
-	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
-		break;
-	case 12:
-		fat_goon_descent_fall(object);
-		break;
-	case 14:
-		fat_goon_descent_land(object);
-		break;
-	case -108:
-	case -4:
-		fat_goon_reach_ground(object);
-		break;
-	case -106:
-	case -2:
-		fat_goon_entrance_end(object);
-		break;
-	case -6:
-		fat_goon_delayed_appear(object);
-		break;
-	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
-}
-
-/* Runs the fat goon that comes down from far away under a balloon, then fights. */
-void fat_goon_descent_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_descent_start(object);
-		break;
-	case 2:
-		fat_goon_descent_steps_2pj(object);
-		break;
-	case -100:
-	case -84:
-	case -58:
-	case -30:
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case -98:
-	case -82:
-	case -56:
-	case -28:
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case -96:
-	case -80:
-	case -54:
-	case -26:
-	case 8:
-		vector_enemy_react_2pj(object);
-		break;
-	case -94:
-	case -78:
-	case -52:
-	case -24:
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_descent_fall(object);
-		break;
-	case 14:
-		fat_goon_descent_land(object);
-		break;
-	case -108:
-	case -4:
-		fat_goon_reach_ground(object);
-		break;
-	case -106:
-	case -2:
-		fat_goon_entrance_end(object);
-		break;
-	case -6:
-		fat_goon_delayed_appear(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs the balloon a descending fat goon lets go of, by its step. */
@@ -879,7 +562,7 @@ uint16_t descent_balloon_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the fat goon that walks in for a time and then fights. */
-uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_walk_in_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -892,7 +575,7 @@ uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
 		fat_goon_walk_in_start(object);
 		break;
 	case 2:
-		fat_goon_walk_in_steps_4p(object);
+		fat_goon_walk_in_steps(object);
 		break;
 	case -114:
 	case -102:
@@ -903,7 +586,7 @@ uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
 	case 46:
 	case 74:
 	case 108:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -112:
 	case -100:
@@ -914,7 +597,7 @@ uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
 	case 48:
 	case 76:
 	case 110:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -110:
 	case -98:
@@ -925,7 +608,7 @@ uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
 	case 50:
 	case 78:
 	case 112:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -128:
 	case -108:
@@ -937,7 +620,7 @@ uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
 	case 52:
 	case 80:
 	case 114:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		fat_goon_walk_in_go(object);
@@ -949,7 +632,7 @@ uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
 		fat_goon_from_back_start(object);
 		break;
 	case 18:
-		fat_goon_from_back_steps_4p(object);
+		fat_goon_from_back_steps(object);
 		break;
 	case 28:
 		fat_goon_from_back_place(object);
@@ -983,121 +666,13 @@ uint32_t fat_goon_walk_in_update_4p(uint16_t object, uint8_t state)
 		fat_goon_entrance_pose_end(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs the fat goon that walks in for a time and then fights. */
-void fat_goon_walk_in_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_walk_in_start(object);
-		break;
-	case 2:
-		fat_goon_walk_in_steps_2pj(object);
-		break;
-	case -114:
-	case -102:
-	case -64:
-	case -44:
-	case 4:
-	case 20:
-	case 46:
-	case 74:
-	case 108:
-		vector_enemy_think_2pj(object);
-		break;
-	case -112:
-	case -100:
-	case -62:
-	case -42:
-	case 6:
-	case 22:
-	case 48:
-	case 76:
-	case 110:
-		vector_enemy_act_2pj(object);
-		break;
-	case -110:
-	case -98:
-	case -60:
-	case -40:
-	case 8:
-	case 24:
-	case 50:
-	case 78:
-	case 112:
-		vector_enemy_react_2pj(object);
-		break;
-	case -128:
-	case -108:
-	case -96:
-	case -58:
-	case -38:
-	case 10:
-	case 26:
-	case 52:
-	case 80:
-	case 114:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_walk_in_go(object);
-		break;
-	case 14:
-		fat_goon_walk_in_end(object);
-		break;
-	case 16:
-		fat_goon_from_back_start(object);
-		break;
-	case 18:
-		fat_goon_from_back_steps_2pj(object);
-		break;
-	case 28:
-		fat_goon_from_back_place(object);
-		break;
-	case 30:
-		fat_goon_from_back_walk(object);
-		break;
-	case 32:
-		fat_goon_from_back_wait(object);
-		break;
-	case -4:
-	case 100:
-		fat_goon_reach_ground(object);
-		break;
-	case -50:
-	case -2:
-	case 102:
-		fat_goon_entrance_end(object);
-		break;
-	case -54:
-	case -6:
-		fat_goon_entrance_walk_out(object);
-		break;
-	case -12:
-		fat_goon_entrance_appear(object);
-		break;
-	case -10:
-		fat_goon_entrance_pose(object);
-		break;
-	case -8:
-		fat_goon_entrance_pose_end(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs the fat goon that shows after a wait and moves onto the floor, then fights. */
-uint32_t fat_goon_delayed_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_delayed_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -1110,7 +685,7 @@ uint32_t fat_goon_delayed_update_4p(uint16_t object, uint8_t state)
 		fat_goon_delayed_start(object);
 		break;
 	case 2:
-		fat_goon_delayed_steps_4p_2p(object);
+		fat_goon_delayed_steps(object);
 		break;
 	case -114:
 	case -66:
@@ -1118,7 +693,7 @@ uint32_t fat_goon_delayed_update_4p(uint16_t object, uint8_t state)
 	case -24:
 	case 4:
 	case 38:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -112:
 	case -64:
@@ -1126,7 +701,7 @@ uint32_t fat_goon_delayed_update_4p(uint16_t object, uint8_t state)
 	case -22:
 	case 6:
 	case 40:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -110:
 	case -62:
@@ -1134,7 +709,7 @@ uint32_t fat_goon_delayed_update_4p(uint16_t object, uint8_t state)
 	case -20:
 	case 8:
 	case 42:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -128:
 	case -108:
@@ -1143,69 +718,16 @@ uint32_t fat_goon_delayed_update_4p(uint16_t object, uint8_t state)
 	case -18:
 	case 10:
 	case 44:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that shows after a wait and moves onto the floor, then fights. */
-void fat_goon_delayed_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_delayed_start(object);
-		break;
-	case 2:
-		fat_goon_delayed_steps_2pj(object);
-		break;
-	case -114:
-	case -66:
-	case -50:
-	case -24:
-	case 4:
-	case 38:
-		vector_enemy_think_2pj(object);
-		break;
-	case -112:
-	case -64:
-	case -48:
-	case -22:
-	case 6:
-	case 40:
-		vector_enemy_act_2pj(object);
-		break;
-	case -110:
-	case -62:
-	case -46:
-	case -20:
-	case 8:
-	case 42:
-		vector_enemy_react_2pj(object);
-		break;
-	case -128:
-	case -108:
-	case -60:
-	case -44:
-	case -18:
-	case 10:
-	case 44:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs the fat goon that comes from the back of the stage, then fights. */
-uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_from_back_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -1218,7 +740,7 @@ uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
 		fat_goon_from_back_start(object);
 		break;
 	case 2:
-		fat_goon_from_back_steps_4p(object);
+		fat_goon_from_back_steps(object);
 		break;
 	case -118:
 	case -80:
@@ -1228,7 +750,7 @@ uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
 	case 30:
 	case 58:
 	case 92:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -128:
 	case -116:
@@ -1239,7 +761,7 @@ uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
 	case 32:
 	case 60:
 	case 94:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -126:
 	case -114:
@@ -1250,7 +772,7 @@ uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
 	case 34:
 	case 62:
 	case 96:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -124:
 	case -112:
@@ -1261,7 +783,7 @@ uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
 	case 36:
 	case 64:
 	case 98:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		fat_goon_from_back_place(object);
@@ -1298,7 +820,7 @@ uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
 		fat_goon_walk_in_start(object);
 		break;
 	case -14:
-		fat_goon_walk_in_steps_4p(object);
+		fat_goon_walk_in_steps(object);
 		break;
 	case -4:
 		fat_goon_walk_in_go(object);
@@ -1307,115 +829,9 @@ uint32_t fat_goon_from_back_update_4p(uint16_t object, uint8_t state)
 		fat_goon_walk_in_end(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that comes from the back of the stage, then fights. */
-void fat_goon_from_back_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_from_back_start(object);
-		break;
-	case 2:
-		fat_goon_from_back_steps_2pj(object);
-		break;
-	case -118:
-	case -80:
-	case -60:
-	case -12:
-	case 4:
-	case 30:
-	case 58:
-	case 92:
-		vector_enemy_think_2pj(object);
-		break;
-	case -128:
-	case -116:
-	case -78:
-	case -58:
-	case -10:
-	case 6:
-	case 32:
-	case 60:
-	case 94:
-		vector_enemy_act_2pj(object);
-		break;
-	case -126:
-	case -114:
-	case -76:
-	case -56:
-	case -8:
-	case 8:
-	case 34:
-	case 62:
-	case 96:
-		vector_enemy_react_2pj(object);
-		break;
-	case -124:
-	case -112:
-	case -74:
-	case -54:
-	case -6:
-	case 10:
-	case 36:
-	case 64:
-	case 98:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_from_back_place(object);
-		break;
-	case 14:
-		fat_goon_from_back_walk(object);
-		break;
-	case 16:
-		fat_goon_from_back_wait(object);
-		break;
-	case -20:
-	case 84:
-		fat_goon_reach_ground(object);
-		break;
-	case -66:
-	case -18:
-	case 86:
-		fat_goon_entrance_end(object);
-		break;
-	case -70:
-	case -22:
-		fat_goon_entrance_walk_out(object);
-		break;
-	case -28:
-		fat_goon_entrance_appear(object);
-		break;
-	case -26:
-		fat_goon_entrance_pose(object);
-		break;
-	case -24:
-		fat_goon_entrance_pose_end(object);
-		break;
-	case -16:
-		fat_goon_walk_in_start(object);
-		break;
-	case -14:
-		fat_goon_walk_in_steps_2pj(object);
-		break;
-	case -4:
-		fat_goon_walk_in_go(object);
-		break;
-	case -2:
-		fat_goon_walk_in_end(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs enemy action 29: the fat goon backs into its target. */
@@ -1579,7 +995,7 @@ uint16_t fat_goon_idle_action_update(uint16_t object, uint8_t step)
 }
 
 /* Runs the fat goon that walks up the screen into the stage, onto the ground, then fights. */
-uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_entrance_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -1593,7 +1009,7 @@ uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
 		fat_goon_entrance_start(object);
 		break;
 	case 2:
-		fat_goon_entrance_steps_4p(object);
+		fat_goon_entrance_steps(object);
 		break;
 	case -128:
 	case -110:
@@ -1607,7 +1023,7 @@ uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
 	case 68:
 	case 94:
 	case 122:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -126:
 	case -108:
@@ -1621,7 +1037,7 @@ uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
 	case 70:
 	case 96:
 	case 124:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -124:
 	case -106:
@@ -1635,7 +1051,7 @@ uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
 	case 72:
 	case 98:
 	case 126:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -122:
 	case -104:
@@ -1648,7 +1064,7 @@ uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
 	case 58:
 	case 74:
 	case 100:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case -6:
 	case 42:
@@ -1659,7 +1075,7 @@ uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
 		fat_goon_entrance_end(object);
 		break;
 	case -18:
-		fat_goon_entrance_to_floor_steps_4p(object);
+		fat_goon_entrance_to_floor_steps(object);
 		break;
 	case -8:
 		fat_goon_entrance_show(object);
@@ -1668,106 +1084,13 @@ uint32_t fat_goon_entrance_update_4p(uint16_t object, uint8_t state)
 		fat_goon_reach_any_floor(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs the fat goon that walks up the screen into the stage, onto the ground, then fights. */
-void fat_goon_entrance_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case -20:
-	case 0:
-		fat_goon_entrance_start(object);
-		break;
-	case 2:
-		fat_goon_entrance_steps_2pj(object);
-		break;
-	case -128:
-	case -110:
-	case -98:
-	case -86:
-	case -66:
-	case -54:
-	case -16:
-	case 4:
-	case 52:
-	case 68:
-	case 94:
-	case 122:
-		vector_enemy_think_2pj(object);
-		break;
-	case -126:
-	case -108:
-	case -96:
-	case -84:
-	case -64:
-	case -52:
-	case -14:
-	case 6:
-	case 54:
-	case 70:
-	case 96:
-	case 124:
-		vector_enemy_act_2pj(object);
-		break;
-	case -124:
-	case -106:
-	case -94:
-	case -82:
-	case -62:
-	case -50:
-	case -12:
-	case 8:
-	case 56:
-	case 72:
-	case 98:
-	case 126:
-		vector_enemy_react_2pj(object);
-		break;
-	case -122:
-	case -104:
-	case -92:
-	case -80:
-	case -60:
-	case -48:
-	case -10:
-	case 10:
-	case 58:
-	case 74:
-	case 100:
-		vector_enemy_climb_2pj(object);
-		break;
-	case -6:
-	case 42:
-		fat_goon_entrance_walk_out(object);
-		break;
-	case -2:
-	case 46:
-		fat_goon_entrance_end(object);
-		break;
-	case -18:
-		fat_goon_entrance_to_floor_steps_2pj(object);
-		break;
-	case -8:
-		fat_goon_entrance_show(object);
-		break;
-	case -4:
-		fat_goon_reach_any_floor(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs the fat goon that drops in and walks a route to its floor, then fights. */
-uint32_t fat_goon_drop_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_drop_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -1780,7 +1103,7 @@ uint32_t fat_goon_drop_update_4p(uint16_t object, uint8_t state)
 		fat_goon_drop_start(object);
 		break;
 	case 2:
-		fat_goon_drop_route_update_4p(object);
+		fat_goon_drop_route_update(object);
 		break;
 	case -70:
 	case -52:
@@ -1792,7 +1115,7 @@ uint32_t fat_goon_drop_update_4p(uint16_t object, uint8_t state)
 	case 62:
 	case 110:
 	case 126:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -68:
 	case -50:
@@ -1803,7 +1126,7 @@ uint32_t fat_goon_drop_update_4p(uint16_t object, uint8_t state)
 	case 44:
 	case 64:
 	case 112:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -66:
 	case -48:
@@ -1814,7 +1137,7 @@ uint32_t fat_goon_drop_update_4p(uint16_t object, uint8_t state)
 	case 46:
 	case 66:
 	case 114:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -64:
 	case -46:
@@ -1825,7 +1148,7 @@ uint32_t fat_goon_drop_update_4p(uint16_t object, uint8_t state)
 	case 48:
 	case 68:
 	case 116:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		fat_goon_drop_fall(object);
@@ -1859,105 +1182,9 @@ uint32_t fat_goon_drop_update_4p(uint16_t object, uint8_t state)
 		fat_goon_waiting(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that drops in and walks a route to its floor, then fights. */
-void fat_goon_drop_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_drop_start(object);
-		break;
-	case 2:
-		fat_goon_drop_route_update_2pj(object);
-		break;
-	case -70:
-	case -52:
-	case -40:
-	case -28:
-	case -8:
-	case 4:
-	case 42:
-	case 62:
-	case 110:
-	case 126:
-		vector_enemy_think_2pj(object);
-		break;
-	case -68:
-	case -50:
-	case -38:
-	case -26:
-	case -6:
-	case 6:
-	case 44:
-	case 64:
-	case 112:
-		vector_enemy_act_2pj(object);
-		break;
-	case -66:
-	case -48:
-	case -36:
-	case -24:
-	case -4:
-	case 8:
-	case 46:
-	case 66:
-	case 114:
-		vector_enemy_react_2pj(object);
-		break;
-	case -64:
-	case -46:
-	case -34:
-	case -22:
-	case -2:
-	case 10:
-	case 48:
-	case 68:
-	case 116:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_drop_fall(object);
-		break;
-	case 14:
-		fat_goon_drop_take_route(object);
-		break;
-	case 16:
-		fat_goon_drop_walk_up_left(object);
-		break;
-	case 18:
-	case 28:
-		fat_goon_drop_walk_to_floor(object);
-		break;
-	case 20:
-		fat_goon_drop_walk_right(object);
-		break;
-	case 22:
-		fat_goon_drop_stop(object);
-		break;
-	case 24:
-		fat_goon_drop_fall_again(object);
-		break;
-	case 26:
-		fat_goon_drop_walk_up(object);
-		break;
-	case -12:
-		fat_goon_waiting_start(object);
-		break;
-	case -10:
-		fat_goon_waiting(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs a prop standing in the stage until the scroll takes it away. */
@@ -2051,7 +1278,7 @@ uint16_t krustyland_door_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the fat goon that walks up the screen into the stage, onto any floor, then fights. */
-uint32_t fat_goon_entrance_to_floor_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_entrance_to_floor_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -2065,7 +1292,7 @@ uint32_t fat_goon_entrance_to_floor_update_4p(uint16_t object, uint8_t state)
 		fat_goon_entrance_start(object);
 		break;
 	case 2:
-		fat_goon_entrance_to_floor_steps_4p(object);
+		fat_goon_entrance_to_floor_steps(object);
 		break;
 	case -108:
 	case -90:
@@ -2078,7 +1305,7 @@ uint32_t fat_goon_entrance_to_floor_update_4p(uint16_t object, uint8_t state)
 	case 72:
 	case 88:
 	case 114:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -106:
 	case -88:
@@ -2091,7 +1318,7 @@ uint32_t fat_goon_entrance_to_floor_update_4p(uint16_t object, uint8_t state)
 	case 74:
 	case 90:
 	case 116:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -104:
 	case -86:
@@ -2104,7 +1331,7 @@ uint32_t fat_goon_entrance_to_floor_update_4p(uint16_t object, uint8_t state)
 	case 76:
 	case 92:
 	case 118:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -102:
 	case -84:
@@ -2117,7 +1344,7 @@ uint32_t fat_goon_entrance_to_floor_update_4p(uint16_t object, uint8_t state)
 	case 78:
 	case 94:
 	case 120:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		fat_goon_entrance_show(object);
@@ -2134,102 +1361,12 @@ uint32_t fat_goon_entrance_to_floor_update_4p(uint16_t object, uint8_t state)
 		fat_goon_entrance_end(object);
 		break;
 	case 22:
-		fat_goon_entrance_steps_4p(object);
+		fat_goon_entrance_steps(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that walks up the screen into the stage, onto any floor, then fights. */
-void fat_goon_entrance_to_floor_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-	case 20:
-		fat_goon_entrance_start(object);
-		break;
-	case 2:
-		fat_goon_entrance_to_floor_steps_2pj(object);
-		break;
-	case -108:
-	case -90:
-	case -78:
-	case -66:
-	case -46:
-	case -34:
-	case 4:
-	case 24:
-	case 72:
-	case 88:
-	case 114:
-		vector_enemy_think_2pj(object);
-		break;
-	case -106:
-	case -88:
-	case -76:
-	case -64:
-	case -44:
-	case -32:
-	case 6:
-	case 26:
-	case 74:
-	case 90:
-	case 116:
-		vector_enemy_act_2pj(object);
-		break;
-	case -104:
-	case -86:
-	case -74:
-	case -62:
-	case -42:
-	case -30:
-	case 8:
-	case 28:
-	case 76:
-	case 92:
-	case 118:
-		vector_enemy_react_2pj(object);
-		break;
-	case -102:
-	case -84:
-	case -72:
-	case -60:
-	case -40:
-	case -28:
-	case 10:
-	case 30:
-	case 78:
-	case 94:
-	case 120:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_entrance_show(object);
-		break;
-	case 14:
-	case 62:
-		fat_goon_entrance_walk_out(object);
-		break;
-	case 16:
-		fat_goon_reach_any_floor(object);
-		break;
-	case 18:
-	case 66:
-		fat_goon_entrance_end(object);
-		break;
-	case 22:
-		fat_goon_entrance_steps_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs the kind AB object that lets out an object each time it is hit, three times. */
@@ -2295,7 +1432,7 @@ uint16_t burger_eater_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the fat goon that stands out of play until it comes on screen or is hit, then fights. */
-uint32_t fat_goon_waiting_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_waiting_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -2319,7 +1456,7 @@ uint32_t fat_goon_waiting_update_4p(uint16_t object, uint8_t state)
 	case 54:
 	case 74:
 	case 122:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -56:
 	case -38:
@@ -2330,7 +1467,7 @@ uint32_t fat_goon_waiting_update_4p(uint16_t object, uint8_t state)
 	case 56:
 	case 76:
 	case 124:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -54:
 	case -36:
@@ -2341,7 +1478,7 @@ uint32_t fat_goon_waiting_update_4p(uint16_t object, uint8_t state)
 	case 58:
 	case 78:
 	case 126:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -52:
 	case -34:
@@ -2351,13 +1488,13 @@ uint32_t fat_goon_waiting_update_4p(uint16_t object, uint8_t state)
 	case 22:
 	case 60:
 	case 80:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		fat_goon_drop_start(object);
 		break;
 	case 14:
-		fat_goon_drop_route_update_4p(object);
+		fat_goon_drop_route_update(object);
 		break;
 	case 24:
 		fat_goon_drop_fall(object);
@@ -2385,103 +1522,9 @@ uint32_t fat_goon_waiting_update_4p(uint16_t object, uint8_t state)
 		fat_goon_drop_walk_up(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that stands out of play until it comes on screen or is hit, then fights. */
-void fat_goon_waiting_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_waiting_start(object);
-		break;
-	case 2:
-		fat_goon_waiting(object);
-		break;
-	case -58:
-	case -40:
-	case -28:
-	case -16:
-	case 4:
-	case 16:
-	case 54:
-	case 74:
-	case 122:
-		vector_enemy_think_2pj(object);
-		break;
-	case -56:
-	case -38:
-	case -26:
-	case -14:
-	case 6:
-	case 18:
-	case 56:
-	case 76:
-	case 124:
-		vector_enemy_act_2pj(object);
-		break;
-	case -54:
-	case -36:
-	case -24:
-	case -12:
-	case 8:
-	case 20:
-	case 58:
-	case 78:
-	case 126:
-		vector_enemy_react_2pj(object);
-		break;
-	case -52:
-	case -34:
-	case -22:
-	case -10:
-	case 10:
-	case 22:
-	case 60:
-	case 80:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_drop_start(object);
-		break;
-	case 14:
-		fat_goon_drop_route_update_2pj(object);
-		break;
-	case 24:
-		fat_goon_drop_fall(object);
-		break;
-	case 26:
-		fat_goon_drop_take_route(object);
-		break;
-	case 28:
-		fat_goon_drop_walk_up_left(object);
-		break;
-	case 30:
-	case 40:
-		fat_goon_drop_walk_to_floor(object);
-		break;
-	case 32:
-		fat_goon_drop_walk_right(object);
-		break;
-	case 34:
-		fat_goon_drop_stop(object);
-		break;
-	case 36:
-		fat_goon_drop_fall_again(object);
-		break;
-	case 38:
-		fat_goon_drop_walk_up(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs enemy action 38: the fat goon goes for its target, grabs it and squeezes. */
@@ -2532,7 +1575,7 @@ uint16_t fat_goon_grab_update(uint16_t object, uint8_t step)
 }
 
 /* Runs a fat goon that strikes: its start, then the enemies' shared fight. */
-uint32_t fat_goon_puncher_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_puncher_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -2552,7 +1595,7 @@ uint32_t fat_goon_puncher_update_4p(uint16_t object, uint8_t state)
 	case 60:
 	case 98:
 	case 118:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -12:
 	case 6:
@@ -2562,7 +1605,7 @@ uint32_t fat_goon_puncher_update_4p(uint16_t object, uint8_t state)
 	case 62:
 	case 100:
 	case 120:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -10:
 	case 8:
@@ -2572,7 +1615,7 @@ uint32_t fat_goon_puncher_update_4p(uint16_t object, uint8_t state)
 	case 64:
 	case 102:
 	case 122:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -8:
 	case 10:
@@ -2582,7 +1625,7 @@ uint32_t fat_goon_puncher_update_4p(uint16_t object, uint8_t state)
 	case 66:
 	case 104:
 	case 124:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		fat_goon_jumper_start(object);
@@ -2591,76 +1634,13 @@ uint32_t fat_goon_puncher_update_4p(uint16_t object, uint8_t state)
 		kind_85_start(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs a fat goon that strikes: its start, then the enemies' shared fight. */
-void fat_goon_puncher_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_puncher_start(object);
-		break;
-	case -14:
-	case 4:
-	case 16:
-	case 28:
-	case 48:
-	case 60:
-	case 98:
-	case 118:
-		vector_enemy_think_2pj(object);
-		break;
-	case -12:
-	case 6:
-	case 18:
-	case 30:
-	case 50:
-	case 62:
-	case 100:
-	case 120:
-		vector_enemy_act_2pj(object);
-		break;
-	case -10:
-	case 8:
-	case 20:
-	case 32:
-	case 52:
-	case 64:
-	case 102:
-	case 122:
-		vector_enemy_react_2pj(object);
-		break;
-	case -8:
-	case 10:
-	case 22:
-	case 34:
-	case 54:
-	case 66:
-	case 104:
-	case 124:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		fat_goon_jumper_start(object);
-		break;
-	case 24:
-		kind_85_start(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs the plain fat goon: its start, then the enemies' shared fight. */
-uint32_t fat_goon_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -2673,54 +1653,25 @@ uint32_t fat_goon_update_4p(uint16_t object, uint8_t state)
 		fat_goon_start(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs the plain fat goon: its start, then the enemies' shared fight. */
-void fat_goon_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_start(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		vector_enemy_react_2pj(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs the fat goon that jumps in from a side of the cemetery, then fights. */
-uint32_t fat_goon_jump_in_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_jump_in_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -2733,68 +1684,32 @@ uint32_t fat_goon_jump_in_update_4p(uint16_t object, uint8_t state)
 		fat_goon_jump_in_start(object);
 		break;
 	case 2:
-		fat_goon_jump_in_steps_4p(object);
+		fat_goon_jump_in_steps(object);
 		break;
 	case 4:
 	case 24:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
 	case 26:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 	case 28:
-		enemy_react_with_pits_4p(object);
+		enemy_react_with_pits(object);
 		break;
 	case 10:
 	case 30:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that jumps in from a side of the cemetery, then fights. */
-void fat_goon_jump_in_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_jump_in_start(object);
-		break;
-	case 2:
-		fat_goon_jump_in_steps_2pj(object);
-		break;
-	case 4:
-	case 24:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-	case 26:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-	case 28:
-		enemy_react_with_pits_2pj(object);
-		break;
-	case 10:
-	case 30:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs the fat goon that comes up from below the cemetery's floor, then fights. */
-uint32_t fat_goon_from_below_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_from_below_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -2811,19 +1726,19 @@ uint32_t fat_goon_from_below_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -16:
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -14:
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -12:
 	case 8:
-		enemy_react_with_pits_4p(object);
+		enemy_react_with_pits(object);
 		break;
 	case -10:
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case -4:
 		fat_goon_jump_in_jump(object);
@@ -2832,51 +1747,9 @@ uint32_t fat_goon_from_below_update_4p(uint16_t object, uint8_t state)
 		fat_goon_jump_in_land(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the fat goon that comes up from below the cemetery's floor, then fights. */
-void fat_goon_from_below_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_from_below_start(object);
-		break;
-	case 2:
-		fat_goon_from_below_steps(object);
-		break;
-	case -16:
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case -14:
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case -12:
-	case 8:
-		enemy_react_with_pits_2pj(object);
-		break;
-	case -10:
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	case -4:
-		fat_goon_jump_in_jump(object);
-		break;
-	case -2:
-		fat_goon_jump_in_land(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs the stage event that holds the scroll while there are more enemies than its count. */
@@ -3098,7 +1971,7 @@ uint16_t floor_blocker_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the hat a goon with a hat throws: it flies out and back, hurting what it touches. */
-uint16_t goon_hat_update_4p(uint16_t object, uint8_t state)
+uint16_t goon_hat_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
@@ -3113,10 +1986,10 @@ uint16_t goon_hat_update_4p(uint16_t object, uint8_t state)
 		states = goon_hat_throw_start(object);
 		break;
 	case 2:
-		goon_hat_turn_back_4p(object);
+		goon_hat_turn_back(object);
 		break;
 	case 4:
-		states = goon_hat_return_4p(object, states);
+		states = goon_hat_return(object, states);
 		break;
 	case 6:
 		goon_hat_done();
@@ -3129,12 +2002,12 @@ uint16_t goon_hat_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -4:
 	case -2:
-		states = goon_hat_burst_steps_4p(object);
+		states = goon_hat_burst_steps(object);
 		break;
 	}
 	states = goon_hat_check_thrower(object, states);
 	goon_hat_floor_priority(object);
-	states = object_take_special_hit_4p(object, states);
+	states = object_take_special_hit(object, states);
 	hat_x = OBJECT(object)->x;
 	if (!X_BETWEEN(hat_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
 		OBJECT(object)->flags = 0u;
@@ -3153,56 +2026,6 @@ uint16_t goon_hat_update_4p(uint16_t object, uint8_t state)
 	return states;
 }
 
-/* Runs the hat a goon with a hat throws: it flies out and back, hurting what it touches. */
-uint16_t goon_hat_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-	uint8_t state_3 = 0, timer = 0;
-	uint16_t hat_x = 0;
-
-	state_2 = (uint8_t)state;
-	states = goon_hat_floor_priority_table_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = goon_hat_throw_start(object);
-		break;
-	case 2:
-		goon_hat_done();
-		break;
-	case -8:
-		goon_hat_burst(object);
-		break;
-	case -6:
-		goon_hat_burst_end(object);
-		break;
-	case -4:
-	case -2:
-		states = goon_hat_burst_steps_2pj(object);
-		break;
-	}
-	states = goon_hat_check_thrower(object, states);
-	goon_hat_floor_priority(object);
-	states = object_take_special_hit_2pj(object, states);
-	hat_x = OBJECT(object)->x;
-	if (!X_BETWEEN(hat_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
-		OBJECT(object)->flags = 0u;
-	state_3 = OBJECT(object)->state;
-	if ((int8_t)state_3 < 0)
-		return states;
-	timer = OBJECT(object)->timer;
-	if ((timer & 3u) != 0u)
-	{
-		OBJECT(object)->damage = 0u;
-		OBJECT(object)->attack = 0u;
-		return states;
-	}
-	OBJECT(object)->damage = 4u;
-	OBJECT(object)->attack = 1u;
-	return states;
-}
-
 /* Unused: the handler of list 2's type 03, which does nothing; no object of that type is put in. */
 void empty_child_type_03_handler(void)
 {
@@ -3214,7 +2037,7 @@ void empty_child_type_04_handler(void)
 }
 
 /* Runs a fat goon that grabs and body-slams: its start, then the enemies' shared fight. */
-uint32_t fat_goon_jumper_update_4p(uint16_t object, uint8_t state)
+uint32_t fat_goon_jumper_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -3234,7 +2057,7 @@ uint32_t fat_goon_jumper_update_4p(uint16_t object, uint8_t state)
 	case 48:
 	case 86:
 	case 106:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -24:
 	case -6:
@@ -3244,7 +2067,7 @@ uint32_t fat_goon_jumper_update_4p(uint16_t object, uint8_t state)
 	case 50:
 	case 88:
 	case 108:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -22:
 	case -4:
@@ -3254,7 +2077,7 @@ uint32_t fat_goon_jumper_update_4p(uint16_t object, uint8_t state)
 	case 52:
 	case 90:
 	case 110:
-		vector_enemy_react_4p(object, &ignored16, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case -20:
 	case -2:
@@ -3264,7 +2087,7 @@ uint32_t fat_goon_jumper_update_4p(uint16_t object, uint8_t state)
 	case 54:
 	case 92:
 	case 112:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
 		kind_85_start(object);
@@ -3273,72 +2096,9 @@ uint32_t fat_goon_jumper_update_4p(uint16_t object, uint8_t state)
 		fat_goon_puncher_start(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs a fat goon that grabs and body-slams: its start, then the enemies' shared fight. */
-void fat_goon_jumper_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fat_goon_jumper_start(object);
-		break;
-	case -26:
-	case -8:
-	case 4:
-	case 16:
-	case 36:
-	case 48:
-	case 86:
-	case 106:
-		vector_enemy_think_2pj(object);
-		break;
-	case -24:
-	case -6:
-	case 6:
-	case 18:
-	case 38:
-	case 50:
-	case 88:
-	case 108:
-		vector_enemy_act_2pj(object);
-		break;
-	case -22:
-	case -4:
-	case 8:
-	case 20:
-	case 40:
-	case 52:
-	case 90:
-	case 110:
-		vector_enemy_react_2pj(object);
-		break;
-	case -20:
-	case -2:
-	case 10:
-	case 22:
-	case 42:
-	case 54:
-	case 92:
-	case 112:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		kind_85_start(object);
-		break;
-	case -12:
-		fat_goon_puncher_start(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs enemy action 3E: the fat goon walks away from its target for a while. */
@@ -3500,14 +2260,14 @@ uint16_t police_car_door_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the obstacle a fat goon carries and throws: carried, thrown, bouncing and breaking. */
-uint16_t carried_obstacle_update_4p(uint16_t object, uint8_t state)
+uint16_t carried_obstacle_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 	uint16_t obstacle_x = 0, screen_offset = 0;
 
 	state_2 = (uint8_t)state;
-	states = carried_obstacle_states_ADDRESS_4p;
+	states = carried_obstacle_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -3526,11 +2286,11 @@ uint16_t carried_obstacle_update_4p(uint16_t object, uint8_t state)
 		break;
 	case 8:
 	case 26:
-		carried_obstacle_bounce_4p(object);
+		carried_obstacle_bounce(object);
 		break;
 	case 10:
 	case 28:
-		carried_obstacle_land_4p(object);
+		carried_obstacle_land(object);
 		break;
 	case 12:
 	case 30:
@@ -3538,88 +2298,21 @@ uint16_t carried_obstacle_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -4:
 	case 14:
-		states = carried_obstacle_break_steps_4p(object);
+		states = carried_obstacle_break_steps(object);
 		break;
 	case -2:
 	case 16:
-		states = carried_obstacle_drop_steps_4p(object);
+		states = carried_obstacle_drop_steps(object);
 		break;
 	case 20:
-		states = tossed_obstacle_held_4p(object);
+		states = tossed_obstacle_held(object);
 		break;
 	case 22:
 		tossed_obstacle_toss(object);
 		break;
 	}
-	states = object_take_special_hit_4p(object, states);
-	carried_obstacle_check_floor_4p(object);
-	if (OBJECT(object)->flags != 0u)
-	{
-		obstacle_x = OBJECT(object)->x;
-		screen_offset = obstacle_x - PAST_LEFT(0x30);
-		if (screen_offset >= SCREEN_SPAN(0x30, 0x30))
-			OBJECT(object)->flags = 0u;
-	}
-	return states;
-}
-
-/* Runs the obstacle a fat goon carries and throws: carried, thrown, bouncing and breaking. */
-uint16_t carried_obstacle_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-	uint16_t obstacle_x = 0, screen_offset = 0;
-
-	state_2 = (uint8_t)state;
-	states = carried_obstacle_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-	case 20:
-		states = carried_obstacle_start(object);
-		break;
-	case 2:
-		states = carried_obstacle_held(object);
-		break;
-	case 4:
-		carried_obstacle_thrown(object);
-		break;
-	case 6:
-	case 26:
-		carried_obstacle_fly(object);
-		break;
-	case 8:
-	case 28:
-		carried_obstacle_bounce_2pj(object);
-		break;
-	case 10:
-	case 30:
-		carried_obstacle_land_2pj(object);
-		break;
-	case 12:
-	case 32:
-		carried_obstacle_slide(object);
-		break;
-	case 14:
-		states = tossed_obstacle_drop_and_open_steps(object);
-		break;
-	case -4:
-	case 16:
-		states = carried_obstacle_break_steps_2pj(object);
-		break;
-	case -2:
-	case 18:
-		states = carried_obstacle_drop_steps_2pj(object);
-		break;
-	case 22:
-		states = tossed_obstacle_held_2pj(object);
-		break;
-	case 24:
-		tossed_obstacle_toss(object);
-		break;
-	}
-	states = object_take_special_hit_2pj(object, states);
-	carried_obstacle_check_floor_2pj(object);
+	states = object_take_special_hit(object, states);
+	carried_obstacle_check_floor(object);
 	if (OBJECT(object)->flags != 0u)
 	{
 		obstacle_x = OBJECT(object)->x;
@@ -3721,7 +2414,7 @@ uint16_t scenery_debris_update(uint16_t object, uint8_t state)
 }
 
 /* Runs an obstacle that raises the floor under it and can be picked up, thrown and broken. */
-void obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_states, uint32_t *p_left_caller)
+void obstacle_update(uint16_t object, uint32_t carry, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint16_t states = (uint16_t)*p_states;
 	uint8_t state_now = 0;
@@ -3730,15 +2423,15 @@ void obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_states, uin
 	carry = remove_off_screen(object, carry);
 	if (carry)
 	{
-		states = obstacle_states_ADDRESS_4p;
+		states = obstacle_states_ADDRESS;
 		state = OBJECT(object)->state;
 		switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 		{
 		case 0:
-			obstacle_start_4p(object, &states, p_left_caller);
+			obstacle_start(object, &states, p_left_caller);
 			break;
 		case 2:
-			obstacle_settle_4p(object, &states, p_left_caller);
+			obstacle_settle(object, &states, p_left_caller);
 			break;
 		case 4:
 			obstacle_lie();
@@ -3772,7 +2465,7 @@ void obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_states, uin
 		state_now = state_2;
 		if ((int8_t)state_2 >= 0 && state_now < 4u)
 		{
-			states = object_take_special_hit_4p(object, states);
+			states = object_take_special_hit(object, states);
 			state_3 = OBJECT(object)->state;
 			if ((int8_t)state_3 < 0)
 			{
@@ -3782,94 +2475,13 @@ void obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_states, uin
 				OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | points_player_bits;
 			}
 		}
-		states = throwable_follow_floor_4p(object, states);
+		states = throwable_follow_floor(object, states);
 	}
 	*p_states = states;
 }
 
-/* Runs an obstacle that raises the floor under it and can be picked up, thrown and broken. */
-uint16_t obstacle_update_2pj(uint16_t object, uint16_t states, uint32_t carry)
-{
-	uint8_t state_now = 0;
-	uint8_t state = 0, state_2 = 0, state_3 = 0, points = 0, shadow_player = 0;
-
-	carry = remove_off_screen(object, carry);
-	if (carry == 0u)
-		return states;
-	states = obstacle_states_ADDRESS_2pj;
-	state = OBJECT(object)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		states = obstacle_start_2pj(object, states);
-		break;
-	case 2:
-		states = obstacle_settle_2pj(object, states);
-		break;
-	case 4:
-		obstacle_lie();
-		break;
-	case 6:
-		states = obstacle_pick_up(object);
-		break;
-	case 8:
-		obstacle_throw(object);
-		break;
-	case 10:
-		obstacle_fly(object);
-		break;
-	case 12:
-		states = obstacle_rebound(object);
-		break;
-	case 14:
-		obstacle_rebound_rise(object);
-		break;
-	case 16:
-		obstacle_rebound_fall(object);
-		break;
-	case -12:
-		bomb_fuse(object);
-		break;
-	case -10:
-		states = bomb_explode(object, states);
-		break;
-	case -8:
-		bomb_blast_hurt(object);
-		break;
-	case -6:
-		bomb_blast_end(object);
-		break;
-	case -4:
-		states = obstacle_smashed_steps(object);
-		break;
-	case -2:
-		states = obstacle_knocked_steps(object);
-		break;
-	}
-	state_2 = OBJECT(object)->state;
-	state_now = state_2;
-	if ((int8_t)state_2 < 0 || state_now >= 4u)
-	{
-		states = throwable_follow_floor_2pj(object, states);
-		return states;
-	}
-	states = object_take_special_hit_2pj(object, states);
-	state_3 = OBJECT(object)->state;
-	if ((int8_t)state_3 >= 0)
-	{
-		states = throwable_follow_floor_2pj(object, states);
-		return states;
-	}
-	points = OBJECT(object)->points;
-	points_player_bits = points & 0x30u;
-	shadow_player = OBJECT(object)->shadow_player;
-	OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | points_player_bits;
-	states = throwable_follow_floor_2pj(object, states);
-	return states;
-}
-
 /* Runs a small object lying in the stage that a player can pick up and throw at the enemies. */
-uint16_t throwable_update_4p(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
+uint16_t throwable_update(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
 {
 	uint16_t states = 0;
 	uint8_t state = 0, state_2 = 0, state_3 = 0;
@@ -3877,7 +2489,7 @@ uint16_t throwable_update_4p(uint16_t object, uint16_t list_1_handlers, uint32_t
 	carry = remove_off_screen(object, carry);
 	if (carry == 0u)
 		return list_1_handlers;
-	states = throwable_states_ADDRESS_4p;
+	states = throwable_states_ADDRESS;
 	state = OBJECT(object)->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 	{
@@ -3918,11 +2530,11 @@ uint16_t throwable_update_4p(uint16_t object, uint16_t list_1_handlers, uint32_t
 		obstacle_break_end(object);
 		break;
 	case -10:
-		obstacle_fall_and_break_4p(object);
+		obstacle_fall_and_break(object);
 		break;
 	case -4:
 	case -2:
-		states = throwable_stop_steps_4p(object);
+		states = throwable_stop_steps(object);
 		break;
 	}
 	state_2 = OBJECT(object)->state;
@@ -3931,74 +2543,15 @@ uint16_t throwable_update_4p(uint16_t object, uint16_t list_1_handlers, uint32_t
 		state_3 = OBJECT(object)->state;
 		if (state_3 > 2u)
 		{
-			states = object_take_special_hit_4p(object, states);
+			states = object_take_special_hit(object, states);
 			throwable_check_hit(object);
 		}
 	}
-	return throwable_follow_floor_4p(object, states);
-}
-
-/* Runs a small object lying in the stage that a player can pick up and throw at the enemies. */
-uint16_t throwable_update_2pj(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
-{
-	uint16_t states = 0;
-	uint8_t state = 0, state_2 = 0, state_3 = 0;
-
-	carry = remove_off_screen(object, carry);
-	if (carry == 0u)
-		return list_1_handlers;
-	states = throwable_states_ADDRESS_2pj;
-	state = OBJECT(object)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		states = throwable_start(object);
-		break;
-	case 2:
-	case 4:
-		throwable_lie();
-		break;
-	case 6:
-		throwable_pick_up(object);
-		break;
-	case 8:
-		throwable_throw(object);
-		break;
-	case 10:
-		throwable_hurt_enemies(object);
-		break;
-	case 12:
-		states = throwable_rebound(object);
-		break;
-	case 14:
-		throwable_fall(object);
-		break;
-	case 16:
-		throwable_stop(object);
-		break;
-	case 18:
-		throwable_stop_end(object);
-		break;
-	case -4:
-	case -2:
-		states = throwable_stop_steps_2pj(object);
-		break;
-	}
-	state_2 = OBJECT(object)->state;
-	if ((int8_t)state_2 >= 0)
-	{
-		state_3 = OBJECT(object)->state;
-		if (state_3 > 2u)
-		{
-			states = object_take_special_hit_2pj(object, states);
-			throwable_check_hit(object);
-		}
-	}
-	return throwable_follow_floor_2pj(object, states);
+	return throwable_follow_floor(object, states);
 }
 
 /* Runs the kind 0F scenery of stage 1 that sets its shape in the floor as it scrolls in. */
-uint16_t platform_scenery_update_4p(uint16_t object, uint8_t state)
+uint16_t platform_scenery_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t steps = 0;
@@ -4021,10 +2574,10 @@ uint16_t platform_scenery_update_4p(uint16_t object, uint8_t state)
 		platform_scenery_clear_floor(object, 0u);
 		break;
 	case 8:
-		platform_scenery_launch_4p(object);
+		platform_scenery_launch(object);
 		break;
 	case 10:
-		platform_scenery_crash_4p(object, 0u);
+		platform_scenery_crash(object, 0u);
 		break;
 	case 12:
 		platform_scenery_crash_wait(object);
@@ -4051,7 +2604,7 @@ uint16_t platform_scenery_update_4p(uint16_t object, uint8_t state)
 		platform_scenery_part_wait();
 		break;
 	}
-	steps = platform_scenery_parts_ADDRESS_4p;
+	steps = platform_scenery_parts_ADDRESS;
 	part = OBJECT(object)->platform_scenery.part;
 	switch ((int8_t)(uint8_t)((uint32_t)part << 1))
 	{
@@ -4077,105 +2630,10 @@ uint16_t platform_scenery_update_4p(uint16_t object, uint8_t state)
 	case -12:
 		return platform_scenery_clear_floor(object, steps);
 	case -10:
-		platform_scenery_launch_4p(object);
+		platform_scenery_launch(object);
 		return steps;
 	case -8:
-		return platform_scenery_crash_4p(object, steps);
-	case -6:
-		platform_scenery_crash_wait(object);
-		return steps;
-	case -4:
-		platform_scenery_vanish(object);
-		return steps;
-	case -2:
-		return platform_scenery_first_part(object);
-	}
-	unreachable();
-}
-
-/* Runs the kind 0F scenery of stage 1 that sets its shape in the floor as it scrolls in. */
-uint16_t platform_scenery_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t steps = 0;
-	uint8_t part = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		platform_scenery_start(object);
-		break;
-	case 2:
-	case 94:
-		platform_scenery_idle();
-		break;
-	case 4:
-		platform_scenery_react(object);
-		break;
-	case 6:
-		platform_scenery_clear_floor(object, 0u);
-		break;
-	case 8:
-		platform_scenery_launch_2pj(object);
-		break;
-	case 10:
-		platform_scenery_crash_2pj(object, 0u);
-		break;
-	case 12:
-		platform_scenery_crash_wait(object);
-		break;
-	case 14:
-		platform_scenery_vanish(object);
-		break;
-	case 16:
-		platform_scenery_first_part(object);
-		break;
-	case 18:
-		platform_scenery_second_part(object, 0u);
-		break;
-	case 20:
-		platform_scenery_third_part(object, 0u);
-		break;
-	case 22:
-		platform_scenery_fourth_part(object, 0u);
-		break;
-	case 24:
-		platform_scenery_last_part(object, 0u);
-		break;
-	case 26:
-		platform_scenery_part_wait();
-		break;
-	}
-	steps = platform_scenery_parts_ADDRESS_2pj;
-	part = OBJECT(object)->platform_scenery.part;
-	switch ((int8_t)(uint8_t)((uint32_t)part << 1))
-	{
-	case 0:
-		return platform_scenery_second_part(object, steps);
-	case 2:
-		return platform_scenery_third_part(object, steps);
-	case 4:
-		return platform_scenery_fourth_part(object, steps);
-	case 6:
-		return platform_scenery_last_part(object, steps);
-	case 8:
-		platform_scenery_part_wait();
-		return steps;
-	case -16:
-	case 76:
-		platform_scenery_idle();
-		return steps;
-	case -18:
-		return platform_scenery_start(object);
-	case -14:
-		return platform_scenery_react(object);
-	case -12:
-		return platform_scenery_clear_floor(object, steps);
-	case -10:
-		return platform_scenery_launch_2pj(object);
-	case -8:
-		return platform_scenery_crash_2pj(object, steps);
+		return platform_scenery_crash(object, steps);
 	case -6:
 		platform_scenery_crash_wait(object);
 		return steps;
@@ -4241,7 +2699,7 @@ uint16_t shaking_scenery_update(uint16_t object, uint8_t state)
 }
 
 /* Runs an obstacle that raises the floor by 4 steps; nothing puts one in. */
-void heavy_obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_states, uint32_t *p_left_caller)
+void heavy_obstacle_update(uint16_t object, uint32_t carry, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint16_t states = (uint16_t)*p_states;
 	uint8_t state_now = 0;
@@ -4251,25 +2709,25 @@ void heavy_obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_state
 	carry = remove_off_screen(object, carry);
 	if (carry)
 	{
-		states = heavy_obstacle_states_ADDRESS_4p;
+		states = heavy_obstacle_states_ADDRESS;
 		state = OBJECT(object)->state;
 		switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 		{
 		case 0:
-			heavy_obstacle_start_4p(object, &states, p_left_caller);
+			heavy_obstacle_start(object, &states, p_left_caller);
 			break;
 		case 2:
 			heavy_obstacle_idle();
 			break;
 		case 4:
 		case 6:
-			heavy_obstacle_hit_steps_4p(object, &states, p_left_caller);
+			heavy_obstacle_hit_steps(object, &states, p_left_caller);
 			break;
 		case 8:
 			states = throwable_start(object);
 			break;
 		case 10:
-			timed_throwable_wait_4p(object);
+			timed_throwable_wait(object);
 			break;
 		case 12:
 			timed_throwable_idle();
@@ -4287,13 +2745,13 @@ void heavy_obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_state
 			states = throwable_rebound(object);
 			break;
 		case 22:
-			timed_throwable_fall_4p(object);
+			timed_throwable_fall(object);
 			break;
 		case 24:
 			timed_throwable_smash_end(object);
 			break;
 		case 26:
-			obstacle_smash_4p(object);
+			obstacle_smash(object);
 			break;
 		case 28:
 			obstacle_smash_end(object);
@@ -4302,7 +2760,7 @@ void heavy_obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_state
 			states = moes_street_scenery_riser_start(object);
 			break;
 		case 32:
-			moes_street_scenery_riser_wait_boss_4p(object);
+			moes_street_scenery_riser_wait_boss(object);
 			break;
 		case 34:
 			moes_street_scenery_riser_rise_slowly(object);
@@ -4323,7 +2781,7 @@ void heavy_obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_state
 			states = obstacle_knocked_steps(object);
 			break;
 		}
-		states = object_take_special_hit_4p(object, states);
+		states = object_take_special_hit(object, states);
 		state_2 = OBJECT(object)->state;
 		state_now = state_2;
 		if ((int8_t)state_2 < 0)
@@ -4331,123 +2789,20 @@ void heavy_obstacle_update_4p(uint16_t object, uint32_t carry, uint16_t *p_state
 			if (state_now == 0xFFu && (frame_count & 0x1Fu) == 0u)
 			{
 				command = 0x6500u;
-				vector_queue_sound_4p(command);
+				vector_queue_sound(command);
 			}
 			points = OBJECT(object)->points;
 			points_player_bits = points & 0x30u;
 			shadow_player = OBJECT(object)->shadow_player;
 			OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | points_player_bits;
 		}
-		states = throwable_follow_floor_4p(object, states);
+		states = throwable_follow_floor(object, states);
 	}
 	*p_states = states;
 }
 
-/* Runs an obstacle that raises the floor by 4 steps; nothing puts one in. */
-uint16_t heavy_obstacle_update_2pj(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint8_t state_now = 0;
-	uint16_t command = 0, states = 0;
-	uint8_t state = 0, state_2 = 0, points = 0, shadow_player = 0;
-
-	carry = remove_off_screen(object, carry);
-	if (carry == 0u)
-		return list_1_handlers;
-	states = heavy_obstacle_states_ADDRESS_2pj;
-	state = OBJECT(object)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		states = heavy_obstacle_start_2pj(object);
-		break;
-	case 2:
-		heavy_obstacle_idle();
-		break;
-	case 4:
-	case 6:
-		states = heavy_obstacle_hit_steps_2pj(object);
-		break;
-	case 8:
-		states = throwable_start(object);
-		break;
-	case 10:
-		timed_throwable_wait_2pj(object);
-		break;
-	case 12:
-		timed_throwable_idle();
-		break;
-	case 14:
-		throwable_pick_up(object);
-		break;
-	case 16:
-		timed_throwable_throw(object);
-		break;
-	case 18:
-		throwable_hurt_enemies(object);
-		break;
-	case 20:
-		states = throwable_rebound(object);
-		break;
-	case 22:
-		timed_throwable_fall_2pj(object);
-		break;
-	case 24:
-		timed_throwable_smash_end(object);
-		break;
-	case 26:
-		obstacle_smash_2pj(object);
-		break;
-	case 28:
-		obstacle_smash_hit(object);
-		break;
-	case 30:
-		obstacle_smash_end(object);
-		break;
-	case 32:
-		states = moes_street_scenery_riser_start(object);
-		break;
-	case 34:
-		moes_street_scenery_riser_wait_boss_2pj(object);
-		break;
-	case 36:
-		moes_street_scenery_riser_rise_slowly(object);
-		break;
-	case 38:
-		moes_street_scenery_riser_rise_faster(object);
-		break;
-	case 40:
-		moes_street_scenery_riser_stop(object);
-		break;
-	case 42:
-		moes_street_scenery_riser_idle();
-		break;
-	case -4:
-		states = obstacle_smashed_steps(object);
-		break;
-	case -2:
-		states = obstacle_knocked_steps(object);
-		break;
-	}
-	states = object_take_special_hit_2pj(object, states);
-	state_2 = OBJECT(object)->state;
-	state_now = state_2;
-	if ((int8_t)state_2 >= 0)
-		return throwable_follow_floor_2pj(object, states);
-	if (state_now == 0xFFu && (frame_count & 0x1Fu) == 0u)
-	{
-		command = 0x6500u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	}
-	points = OBJECT(object)->points;
-	points_player_bits = points & 0x30u;
-	shadow_player = OBJECT(object)->shadow_player;
-	OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | points_player_bits;
-	return throwable_follow_floor_2pj(object, states);
-}
-
 /* Runs the kind 87 character that wanders near its device and runs to it when the device is hit. */
-uint16_t woman_in_apron_update_4p(uint16_t object, uint8_t state)
+uint16_t woman_in_apron_update(uint16_t object, uint8_t state)
 {
 	uint16_t home_distance = 0, states = 0;
 	uint8_t blocked = 0, blocked_2 = 0;
@@ -4506,66 +2861,6 @@ uint16_t woman_in_apron_update_4p(uint16_t object, uint8_t state)
 	return states;
 }
 
-/* Runs the kind 87 character that wanders near its device and runs to it when the device is hit. */
-uint16_t woman_in_apron_update_2pj(uint16_t object, uint8_t state)
-{
-	uint16_t home_distance = 0, u = 0;
-	uint8_t blocked = 0, blocked_2 = 0;
-	uint16_t t1 = 0, walker_x = 0, home_x = 0, x_speed = 0;
-
-	u = bird_item_land_box_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		u = woman_in_apron_start(object);
-		break;
-	case 2:
-		woman_in_apron_stop(object);
-		break;
-	case 4:
-		woman_in_apron_wander(object);
-		break;
-	case 6:
-		u = woman_in_apron_run_to_device(object);
-		break;
-	case 8:
-		u = woman_in_apron_reach_device(object);
-		break;
-	case 10:
-		woman_in_apron_behind_device(object);
-		break;
-	case 12:
-		woman_in_apron_come_back(object);
-		break;
-	case 14:
-		woman_in_apron_back(object);
-		break;
-	}
-	t1 = OBJECT(object)->x;
-	if (!X_BETWEEN(t1, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
-	{
-		OBJECT(object)->flags = 0u;
-		return u;
-	}
-	walker_x = OBJECT(object)->x;
-	home_x = OBJECT(object)->woman_in_apron.home_x;
-	home_distance = walker_x + camera_x - home_x;
-	if ((uint16_t)(home_distance >> 15 ? 0u - home_distance : home_distance) < 0x34u)
-	{
-		OBJECT(object)->blocked = 0u;
-		return u;
-	}
-	blocked = OBJECT(object)->blocked;
-	if (blocked != 0u)
-		return u;
-	blocked_2 = OBJECT(object)->blocked;
-	OBJECT(object)->blocked = blocked_2 + 1u;
-	x_speed = OBJECT(object)->x_speed;
-	OBJECT(object)->x_speed = 0u - x_speed;
-	face_movement(object);
-	return u;
-}
-
 /* Runs the kind 95 character of stage 2 that flinches when hit and runs off when beaten. */
 uint16_t rabbit_update(uint16_t object, uint8_t state)
 {
@@ -4604,22 +2899,62 @@ uint16_t rabbit_update(uint16_t object, uint8_t state)
 	return states;
 }
 
+/* Runs the kind 87 character's device, which strikes when its keeper works it. */
+uint16_t woman_in_apron_device_update(uint16_t object, uint8_t state)
+{
+	uint32_t carry = 0;
+	uint8_t state_2 = 0;
+	uint16_t states = 0;
+
+	state_2 = (uint8_t)state;
+	states = woman_in_apron_device_states_ADDRESS;
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	{
+	case 0:
+		states = woman_in_apron_device_start(object);
+		break;
+	case 2:
+		states = woman_in_apron_device_wait_hit(object, states);
+		break;
+	case 4:
+		woman_in_apron_device_idle();
+		break;
+	case 6:
+		woman_in_apron_device_strike(object);
+		break;
+	case 8:
+		woman_in_apron_device_strike_end(object);
+		break;
+	case 10:
+		woman_in_apron_device_reset(object);
+		break;
+	case 12:
+		woman_in_apron_device_reset_end(object);
+		break;
+	case 14:
+		woman_in_apron_device_rest(object);
+		break;
+	}
+	remove_off_screen(object, carry);
+	return states;
+}
+
 /* Runs a throwable that smashes when it lands. */
-void timed_throwable_update_4p(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
+void timed_throwable_update(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 	uint8_t state_3 = 0, state_4 = 0;
 
 	state_2 = (uint8_t)state;
-	states = timed_throwable_states_ADDRESS_4p;
+	states = timed_throwable_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
 		states = throwable_start(object);
 		break;
 	case 2:
-		timed_throwable_wait_4p(object);
+		timed_throwable_wait(object);
 		break;
 	case 4:
 		timed_throwable_idle();
@@ -4637,13 +2972,13 @@ void timed_throwable_update_4p(uint16_t object, uint8_t state, uint16_t *p_state
 		states = throwable_rebound(object);
 		break;
 	case 14:
-		timed_throwable_fall_4p(object);
+		timed_throwable_fall(object);
 		break;
 	case 16:
 		timed_throwable_smash_end(object);
 		break;
 	case 18:
-		obstacle_smash_4p(object);
+		obstacle_smash(object);
 		break;
 	case 20:
 		obstacle_smash_end(object);
@@ -4652,7 +2987,7 @@ void timed_throwable_update_4p(uint16_t object, uint8_t state, uint16_t *p_state
 		states = moes_street_scenery_riser_start(object);
 		break;
 	case 24:
-		moes_street_scenery_riser_wait_boss_4p(object);
+		moes_street_scenery_riser_wait_boss(object);
 		break;
 	case 26:
 		moes_street_scenery_riser_rise_slowly(object);
@@ -4673,14 +3008,14 @@ void timed_throwable_update_4p(uint16_t object, uint8_t state, uint16_t *p_state
 		states = obstacle_knocked_steps(object);
 		break;
 	case -8:
-		heavy_obstacle_start_4p(object, &states, p_left_caller);
+		heavy_obstacle_start(object, &states, p_left_caller);
 		break;
 	case -6:
 		heavy_obstacle_idle();
 		break;
 	case -4:
 	case -2:
-		heavy_obstacle_hit_steps_4p(object, &states, p_left_caller);
+		heavy_obstacle_hit_steps(object, &states, p_left_caller);
 		break;
 	}
 	state_3 = OBJECT(object)->state;
@@ -4689,196 +3024,54 @@ void timed_throwable_update_4p(uint16_t object, uint8_t state, uint16_t *p_state
 		state_4 = OBJECT(object)->state;
 		if (state_4 > 2u)
 		{
-			states = object_take_special_hit_4p(object, states);
+			states = object_take_special_hit(object, states);
 			throwable_check_hit(object);
 		}
 	}
-	states = throwable_follow_floor_4p(object, states);
+	states = throwable_follow_floor(object, states);
 	*p_states = states;
 }
 
-/* Runs a throwable that smashes when it lands. */
-uint16_t timed_throwable_update_2pj(uint16_t object, uint16_t list_1_handlers)
-{
-	uint16_t u = 0;
-	uint8_t state = 0, state_2 = 0, state_3 = 0;
-	uint16_t t1 = 0;
-
-	t1 = OBJECT(object)->x;
-	if (t1 >= 0x200u)
-	{
-		OBJECT(object)->flags = 0u;
-		return list_1_handlers;
-	}
-	u = timed_throwable_states_ADDRESS_2pj;
-	state = OBJECT(object)->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		u = throwable_start(object);
-		break;
-	case 2:
-		timed_throwable_wait_2pj(object);
-		break;
-	case 4:
-		timed_throwable_idle();
-		break;
-	case 6:
-		throwable_pick_up(object);
-		break;
-	case 8:
-		timed_throwable_throw(object);
-		break;
-	case 10:
-		throwable_hurt_enemies(object);
-		break;
-	case 12:
-		u = throwable_rebound(object);
-		break;
-	case 14:
-		timed_throwable_fall_2pj(object);
-		break;
-	case 16:
-		timed_throwable_smash_end(object);
-		break;
-	case 18:
-		obstacle_smash_2pj(object);
-		break;
-	case 20:
-		obstacle_smash_hit(object);
-		break;
-	case 22:
-		obstacle_smash_end(object);
-		break;
-	case 24:
-		u = moes_street_scenery_riser_start(object);
-		break;
-	case 26:
-		moes_street_scenery_riser_wait_boss_2pj(object);
-		break;
-	case 28:
-		moes_street_scenery_riser_rise_slowly(object);
-		break;
-	case 30:
-		moes_street_scenery_riser_rise_faster(object);
-		break;
-	case 32:
-		moes_street_scenery_riser_stop(object);
-		break;
-	case 34:
-		moes_street_scenery_riser_idle();
-		break;
-	case -12:
-		u = obstacle_smashed_steps(object);
-		break;
-	case -10:
-		u = obstacle_knocked_steps(object);
-		break;
-	case -8:
-		u = heavy_obstacle_start_2pj(object);
-		break;
-	case -6:
-		heavy_obstacle_idle();
-		break;
-	case -4:
-	case -2:
-		u = heavy_obstacle_hit_steps_2pj(object);
-		break;
-	}
-	state_2 = OBJECT(object)->state;
-	if ((int8_t)state_2 >= 0)
-	{
-		state_3 = OBJECT(object)->state;
-		if (state_3 > 2u)
-		{
-			u = object_take_special_hit_2pj(object, u);
-			throwable_check_hit(object);
-		}
-	}
-	return throwable_follow_floor_2pj(object, u);
-}
-
 /* Runs a cemetery obstacle that raises the floor and breaks when hit, some into food. */
-void cemetery_obstacle_update_4p(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
+void cemetery_obstacle_update(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = cemetery_obstacle_states_ADDRESS_4p;
+	states = cemetery_obstacle_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		states = cemetery_obstacle_start_4p(object);
+		states = cemetery_obstacle_start(object);
 		break;
 	case 2:
-		cemetery_obstacle_raise_floor_4p(object, &states, p_left_caller);
+		cemetery_obstacle_raise_floor(object, &states, p_left_caller);
 		break;
 	case 4:
-		states = cemetery_obstacle_wait_boss_4p(object, states);
+		states = cemetery_obstacle_wait_boss(object, states);
 		break;
 	case 6:
 		cemetery_obstacle_idle();
 		break;
 	case 8:
-		states = cemetery_obstacle_break_4p(object);
+		states = cemetery_obstacle_break(object);
 		break;
 	case 10:
 		cemetery_obstacle_vanish(object);
 		break;
 	case 12:
-		cemetery_obstacle_food_fall_4p(object);
+		cemetery_obstacle_food_fall(object);
 		break;
 	case -4:
 	case -2:
-		cemetery_obstacle_broken_steps_4p(object, &states, p_left_caller);
+		cemetery_obstacle_broken_steps(object, &states, p_left_caller);
 		break;
 	}
-	states = object_take_special_hit_4p(object, states);
+	states = object_take_special_hit(object, states);
 	check_hits_with_enemies(object);
-	states = object_take_special_hit_4p(object, states);
+	states = object_take_special_hit(object, states);
 	*p_states = states;
-}
-
-/* Runs a cemetery obstacle that raises the floor and breaks when hit, some into food. */
-uint16_t cemetery_obstacle_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = cemetery_obstacle_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = cemetery_obstacle_start_2pj(object);
-		break;
-	case 2:
-		states = cemetery_obstacle_raise_floor_2pj(object, states);
-		break;
-	case 4:
-		states = cemetery_obstacle_wait_boss_2pj(object, states);
-		break;
-	case 6:
-		cemetery_obstacle_idle();
-		break;
-	case 8:
-		states = cemetery_obstacle_break_2pj(object);
-		break;
-	case 10:
-		cemetery_obstacle_vanish(object);
-		break;
-	case 12:
-		cemetery_obstacle_food_fall_2pj(object);
-		break;
-	case -4:
-	case -2:
-		states = cemetery_obstacle_broken_steps_2pj(object);
-		break;
-	}
-	states = object_take_special_hit_2pj(object, states);
-	check_hits_with_enemies(object);
-	return object_take_special_hit_2pj(object, states);
 }
 
 /* Unused: the handler of list 1's type 13, which does nothing; no object of that type is put in. */
@@ -4920,21 +3113,21 @@ uint16_t bird_item_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the scenery that rises out of the stage once the camera reaches it. */
-uint16_t rising_scenery_update_4p(uint16_t object, uint8_t state)
+uint16_t rising_scenery_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = rising_scenery_steps_ADDRESS_4p;
+	states = rising_scenery_steps_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
 		states = rising_scenery_start(object);
 		break;
 	case 2:
-		rising_scenery_wait_camera_4p(object);
+		rising_scenery_wait_camera(object);
 		break;
 	case 4:
 		rising_scenery_rise(object);
@@ -4944,40 +3137,15 @@ uint16_t rising_scenery_update_4p(uint16_t object, uint8_t state)
 	return states;
 }
 
-/* Runs the scenery that rises out of the stage once the camera reaches it. */
-uint16_t rising_scenery_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t u = 0;
-
-	state_2 = (uint8_t)state;
-	u = rising_scenery_steps_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		u = rising_scenery_start(object);
-		break;
-	case 2:
-		rising_scenery_wait_camera_2pj(object);
-		break;
-	case 4:
-		rising_scenery_rise(object);
-		break;
-	}
-	remove_off_screen(object, carry);
-	return u;
-}
-
 /* Runs an obstacle held by another object, dropped when the holder is hit or tossed after a moment. */
-uint16_t tossed_obstacle_update_4p(uint16_t object, uint8_t state)
+uint16_t tossed_obstacle_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = tossed_obstacle_states_ADDRESS_4p;
+	states = tossed_obstacle_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case -18:
@@ -4985,7 +3153,7 @@ uint16_t tossed_obstacle_update_4p(uint16_t object, uint8_t state)
 		states = carried_obstacle_start(object);
 		break;
 	case 2:
-		states = tossed_obstacle_held_4p(object);
+		states = tossed_obstacle_held(object);
 		break;
 	case 4:
 		tossed_obstacle_toss(object);
@@ -4996,11 +3164,11 @@ uint16_t tossed_obstacle_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -10:
 	case 8:
-		carried_obstacle_bounce_4p(object);
+		carried_obstacle_bounce(object);
 		break;
 	case -8:
 	case 10:
-		carried_obstacle_land_4p(object);
+		carried_obstacle_land(object);
 		break;
 	case -6:
 	case 12:
@@ -5008,11 +3176,11 @@ uint16_t tossed_obstacle_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -22:
 	case -4:
-		states = carried_obstacle_break_steps_4p(object);
+		states = carried_obstacle_break_steps(object);
 		break;
 	case -20:
 	case -2:
-		states = carried_obstacle_drop_steps_4p(object);
+		states = carried_obstacle_drop_steps(object);
 		break;
 	case -16:
 		states = carried_obstacle_held(object);
@@ -5021,69 +3189,8 @@ uint16_t tossed_obstacle_update_4p(uint16_t object, uint8_t state)
 		carried_obstacle_thrown(object);
 		break;
 	}
-	states = object_take_special_hit_4p(object, states);
-	carried_obstacle_check_floor_4p(object);
-	remove_off_screen(object, carry);
-	return states;
-}
-
-/* Runs an obstacle held by another object, dropped when the holder is hit or tossed after a moment. */
-uint16_t tossed_obstacle_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = tossed_obstacle_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case -20:
-	case 0:
-		states = carried_obstacle_start(object);
-		break;
-	case 2:
-		states = tossed_obstacle_held_2pj(object);
-		break;
-	case 4:
-		tossed_obstacle_toss(object);
-		break;
-	case -14:
-	case 6:
-		carried_obstacle_fly(object);
-		break;
-	case -12:
-	case 8:
-		carried_obstacle_bounce_2pj(object);
-		break;
-	case -10:
-	case 10:
-		carried_obstacle_land_2pj(object);
-		break;
-	case -8:
-	case 12:
-		carried_obstacle_slide(object);
-		break;
-	case -24:
-	case -4:
-		states = carried_obstacle_break_steps_2pj(object);
-		break;
-	case -22:
-	case -2:
-		states = carried_obstacle_drop_steps_2pj(object);
-		break;
-	case -18:
-		states = carried_obstacle_held(object);
-		break;
-	case -16:
-		carried_obstacle_thrown(object);
-		break;
-	case -6:
-		states = tossed_obstacle_drop_and_open_steps(object);
-		break;
-	}
-	states = object_take_special_hit_2pj(object, states);
-	carried_obstacle_check_floor_2pj(object);
+	states = object_take_special_hit(object, states);
+	carried_obstacle_check_floor(object);
 	remove_off_screen(object, carry);
 	return states;
 }
@@ -5116,20 +3223,20 @@ uint16_t moes_street_scenery_dropper_update(uint16_t object, uint8_t state)
 }
 
 /* Runs the kind 10 scenery of stage 4 that rises away once the boss is beaten. */
-void moes_street_scenery_riser_update_4p(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
+void moes_street_scenery_riser_update(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = moes_street_scenery_riser_states_ADDRESS_4p;
+	states = moes_street_scenery_riser_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
 		states = moes_street_scenery_riser_start(object);
 		break;
 	case 2:
-		moes_street_scenery_riser_wait_boss_4p(object);
+		moes_street_scenery_riser_wait_boss(object);
 		break;
 	case 4:
 		moes_street_scenery_riser_rise_slowly(object);
@@ -5150,20 +3257,20 @@ void moes_street_scenery_riser_update_4p(uint16_t object, uint8_t state, uint16_
 		states = obstacle_knocked_steps(object);
 		break;
 	case -30:
-		heavy_obstacle_start_4p(object, &states, p_left_caller);
+		heavy_obstacle_start(object, &states, p_left_caller);
 		break;
 	case -28:
 		heavy_obstacle_idle();
 		break;
 	case -26:
 	case -24:
-		heavy_obstacle_hit_steps_4p(object, &states, p_left_caller);
+		heavy_obstacle_hit_steps(object, &states, p_left_caller);
 		break;
 	case -22:
 		states = throwable_start(object);
 		break;
 	case -20:
-		timed_throwable_wait_4p(object);
+		timed_throwable_wait(object);
 		break;
 	case -18:
 		timed_throwable_idle();
@@ -5181,13 +3288,13 @@ void moes_street_scenery_riser_update_4p(uint16_t object, uint8_t state, uint16_
 		states = throwable_rebound(object);
 		break;
 	case -8:
-		timed_throwable_fall_4p(object);
+		timed_throwable_fall(object);
 		break;
 	case -6:
 		timed_throwable_smash_end(object);
 		break;
 	case -4:
-		obstacle_smash_4p(object);
+		obstacle_smash(object);
 		break;
 	case -2:
 		obstacle_smash_end(object);
@@ -5196,85 +3303,8 @@ void moes_street_scenery_riser_update_4p(uint16_t object, uint8_t state, uint16_
 	*p_states = states;
 }
 
-/* Runs the kind 10 scenery of stage 4 that rises away once the boss is beaten. */
-uint16_t moes_street_scenery_riser_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = moes_street_scenery_riser_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		return moes_street_scenery_riser_start(object);
-	case 2:
-		moes_street_scenery_riser_wait_boss_2pj(object);
-		return states;
-	case 4:
-		moes_street_scenery_riser_rise_slowly(object);
-		return states;
-	case 6:
-		moes_street_scenery_riser_rise_faster(object);
-		return states;
-	case 8:
-		moes_street_scenery_riser_stop(object);
-		return states;
-	case 10:
-		moes_street_scenery_riser_idle();
-		return states;
-	case -36:
-		return obstacle_smashed_steps(object);
-	case -34:
-		return obstacle_knocked_steps(object);
-	case -32:
-		return heavy_obstacle_start_2pj(object);
-	case -30:
-		heavy_obstacle_idle();
-		return states;
-	case -28:
-	case -26:
-		return heavy_obstacle_hit_steps_2pj(object);
-	case -24:
-		return throwable_start(object);
-	case -22:
-		timed_throwable_wait_2pj(object);
-		return states;
-	case -20:
-		timed_throwable_idle();
-		return states;
-	case -18:
-		throwable_pick_up(object);
-		return states;
-	case -16:
-		timed_throwable_throw(object);
-		return states;
-	case -14:
-		throwable_hurt_enemies(object);
-		return states;
-	case -12:
-		return throwable_rebound(object);
-	case -10:
-		timed_throwable_fall_2pj(object);
-		return states;
-	case -8:
-		timed_throwable_smash_end(object);
-		return states;
-	case -6:
-		obstacle_smash_2pj(object);
-		return states;
-	case -4:
-		obstacle_smash_hit(object);
-		return states;
-	case -2:
-		obstacle_smash_end(object);
-		return states;
-	}
-	unreachable();
-}
-
 /* Runs an animal that runs across the stage, which a player can pick up and throw. */
-uint16_t running_animal_update_4p(uint16_t object, uint8_t state)
+uint16_t running_animal_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
@@ -5282,7 +3312,7 @@ uint16_t running_animal_update_4p(uint16_t object, uint8_t state)
 	uint8_t state_3 = 0;
 
 	state_2 = (uint8_t)state;
-	states = running_animal_states_ADDRESS_4p;
+	states = running_animal_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -5298,7 +3328,7 @@ uint16_t running_animal_update_4p(uint16_t object, uint8_t state)
 		running_animal_picked_up(object);
 		break;
 	case 8:
-		running_animal_thrown_4p(object);
+		running_animal_thrown(object);
 		break;
 	case 10:
 		running_animal_hurt_enemies(object);
@@ -5323,7 +3353,7 @@ uint16_t running_animal_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -4:
 	case -2:
-		states = running_animal_hit_steps_4p(object);
+		states = running_animal_hit_steps(object);
 		break;
 	}
 	state_3 = OBJECT(object)->state;
@@ -5333,75 +3363,7 @@ uint16_t running_animal_update_4p(uint16_t object, uint8_t state)
 		return states;
 	}
 	face_movement(object);
-	states = throwable_follow_floor_4p(object, states);
-	remove_off_screen(object, carry);
-	return states;
-}
-
-/* Runs an animal that runs across the stage, which a player can pick up and throw. */
-uint16_t running_animal_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-	uint8_t state_3 = 0;
-
-	state_2 = (uint8_t)state;
-	states = running_animal_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = running_animal_start(object);
-		break;
-	case 2:
-		running_animal_run(object);
-		break;
-	case 4:
-		running_animal_stop(object);
-		break;
-	case 6:
-		running_animal_picked_up(object);
-		break;
-	case 8:
-		running_animal_thrown_2pj(object);
-		break;
-	case 10:
-		running_animal_hurt_enemies(object);
-		break;
-	case 12:
-		running_animal_land(object);
-		break;
-	case 14:
-		running_animal_idle();
-		break;
-	case 16:
-		running_animal_knocked(object);
-		break;
-	case 18:
-		running_animal_knocked_away(object);
-		break;
-	case 20:
-		running_animal_knocked_back(object);
-		break;
-	case 22:
-		running_animal_gone();
-		break;
-	case -6:
-		running_animal_fall_end(object);
-		break;
-	case -4:
-	case -2:
-		states = running_animal_hit_steps_2pj(object);
-		break;
-	}
-	state_3 = OBJECT(object)->state;
-	if ((int8_t)state_3 < 0)
-	{
-		remove_off_screen(object, carry);
-		return states;
-	}
-	face_movement(object);
-	states = throwable_follow_floor_2pj(object, states);
+	states = throwable_follow_floor(object, states);
 	remove_off_screen(object, carry);
 	return states;
 }
@@ -5534,14 +3496,14 @@ uint16_t shaken_object_update(uint16_t object, uint8_t state)
 }
 
 /* Runs an obstacle thrown into Dreamland that then lies as an obstacle to pick up. */
-uint16_t dreamland_obstacle_update_4p(uint16_t object, uint8_t state)
+uint16_t dreamland_obstacle_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 	uint16_t obstacle_x = 0, screen_offset = 0;
 
 	state_2 = (uint8_t)state;
-	states = dreamland_obstacle_states_ADDRESS_4p;
+	states = dreamland_obstacle_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -5578,64 +3540,7 @@ uint16_t dreamland_obstacle_update_4p(uint16_t object, uint8_t state)
 		states = obstacle_knocked_steps(object);
 		break;
 	}
-	states = throwable_follow_floor_4p(object, states);
-	if (OBJECT(object)->flags != 0u)
-	{
-		obstacle_x = OBJECT(object)->x;
-		screen_offset = obstacle_x - PAST_LEFT(0);
-		if (screen_offset >= SCREEN_SPAN(0, 0x80))
-			OBJECT(object)->flags = 0u;
-	}
-	return states;
-}
-
-/* Runs an obstacle thrown into Dreamland that then lies as an obstacle to pick up. */
-uint16_t dreamland_obstacle_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-	uint16_t obstacle_x = 0, screen_offset = 0;
-
-	state_2 = (uint8_t)state;
-	states = dreamland_obstacle_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = dreamland_obstacle_start(object);
-		break;
-	case 2:
-		states = dreamland_obstacle_drop_steps(object);
-		break;
-	case 4:
-		dreamland_obstacle_idle();
-		break;
-	case 6:
-	case 124:
-		dreamland_obstacle_pick_up(object);
-		break;
-	case 8:
-		obstacle_throw(object);
-		break;
-	case 10:
-		obstacle_fly(object);
-		break;
-	case 12:
-		states = obstacle_rebound(object);
-		break;
-	case 14:
-		obstacle_rebound_rise(object);
-		break;
-	case 16:
-		obstacle_rebound_fall(object);
-		break;
-	case -4:
-		states = obstacle_smashed_steps(object);
-		break;
-	case -2:
-		states = obstacle_knocked_steps(object);
-		break;
-	}
-	states = throwable_follow_floor_2pj(object, states);
+	states = throwable_follow_floor(object, states);
 	if (OBJECT(object)->flags != 0u)
 	{
 		obstacle_x = OBJECT(object)->x;
@@ -5667,14 +3572,14 @@ uint16_t looping_scenery_update(uint16_t object, uint8_t state)
 }
 
 /* Runs a piece of food lying in the stage until a player eats it. */
-uint16_t food_update_4p(uint16_t object, uint8_t state)
+uint16_t food_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = food_states_ADDRESS_4p;
+	states = food_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -5686,7 +3591,7 @@ uint16_t food_update_4p(uint16_t object, uint8_t state)
 	case -56:
 	case 4:
 	case 34:
-		food_eaten_4p(object);
+		food_eaten(object);
 		break;
 	case -54:
 	case 6:
@@ -5703,104 +3608,27 @@ uint16_t food_update_4p(uint16_t object, uint8_t state)
 	return states;
 }
 
-/* Runs a piece of food lying in the stage until a player eats it. */
-uint16_t food_update_2p(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = food_states_ADDRESS_2p;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = food_start(object);
-		break;
-	case 2:
-		food_lie();
-		break;
-	case -58:
-	case 4:
-	case 34:
-		food_eaten_4p(object);
-		break;
-	case -56:
-	case 6:
-	case 36:
-		food_eaten_shrink(object);
-		break;
-	case -54:
-	case 8:
-	case 38:
-		food_eaten_vanish(object);
-		break;
-	}
-	remove_off_screen(object, carry);
-	return states;
-}
-
-/* Runs a piece of food lying in the stage until a player eats it. */
-uint16_t food_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = food_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = food_start(object);
-		break;
-	case 2:
-		food_lie();
-		break;
-	case -90:
-	case -74:
-	case 4:
-	case 34:
-		food_eaten_2pj(object);
-		break;
-	case -88:
-	case -72:
-	case 6:
-	case 36:
-		food_eaten_shrink(object);
-		break;
-	case -86:
-	case -70:
-	case 8:
-	case 38:
-		food_eaten_vanish(object);
-		break;
-	}
-	remove_off_screen(object, carry);
-	return states;
-}
-
 /* Runs food jumping out of the shaking scenery, then lying until eaten or gone. */
-uint16_t food_jump_out_update_4p(uint16_t object, uint8_t state)
+uint16_t food_jump_out_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = food_jump_out_states_ADDRESS_4p;
+	states = food_jump_out_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		states = food_jump_out_start_4p(object);
+		states = food_jump_out_start(object);
 		break;
 	case 2:
-		food_jump_out_bounce_4p(object);
+		food_jump_out_bounce(object);
 		break;
 	case 4:
 	case 64:
 	case 94:
-		food_eaten_4p(object);
+		food_eaten(object);
 		break;
 	case 6:
 	case 66:
@@ -5813,7 +3641,7 @@ uint16_t food_jump_out_update_4p(uint16_t object, uint8_t state)
 		food_eaten_vanish(object);
 		break;
 	case 10:
-		food_jump_out_expire_4p(object);
+		food_jump_out_expire(object);
 		break;
 	case 12:
 		food_jump_out_vanish(object);
@@ -5821,108 +3649,10 @@ uint16_t food_jump_out_update_4p(uint16_t object, uint8_t state)
 	}
 	remove_off_screen(object, carry);
 	return states;
-}
-
-/* Runs food jumping out of the shaking scenery, then lying until eaten or gone. */
-uint16_t food_jump_out_update_2p(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = food_jump_out_states_ADDRESS_2p;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = food_jump_out_start_4p(object);
-		break;
-	case 2:
-		food_jump_out_bounce_4p(object);
-		break;
-	case 4:
-	case 66:
-	case 96:
-		food_eaten_4p(object);
-		break;
-	case 6:
-	case 68:
-	case 98:
-		food_eaten_shrink(object);
-		break;
-	case 8:
-	case 70:
-	case 100:
-		food_eaten_vanish(object);
-		break;
-	case 10:
-		food_jump_out_expire_2p(object);
-		break;
-	case 12:
-		food_jump_out_start_vanish_2p(object);
-		break;
-	case 14:
-		food_jump_out_vanish(object);
-		break;
-	}
-	remove_off_screen(object, carry);
-	return states;
-}
-
-/* Runs food jumping out of the shaking scenery, then lying until eaten or gone. */
-uint16_t food_jump_out_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t u = 0;
-
-	state_2 = (uint8_t)state;
-	u = food_jump_out_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		u = food_jump_out_start_2pj(object);
-		break;
-	case 2:
-		food_jump_out_bounce_2pj(object);
-		break;
-	case -12:
-	case 4:
-	case 82:
-	case 112:
-		food_eaten_2pj(object);
-		break;
-	case -10:
-	case 6:
-	case 84:
-	case 114:
-		food_eaten_shrink(object);
-		break;
-	case -8:
-	case 8:
-	case 86:
-	case 116:
-		food_eaten_vanish(object);
-		break;
-	case -6:
-	case 10:
-		food_jump_out_expire_2p(object);
-		break;
-	case -4:
-	case 12:
-		food_jump_out_start_vanish_2pj(object);
-		break;
-	case -2:
-	case 14:
-		food_jump_out_vanish(object);
-		break;
-	}
-	remove_off_screen(object, carry);
-	return u;
 }
 
 /* Runs the kind 90 enemy of stage 1 that throws things: its entrance, then the enemies' shared fight. */
-uint32_t fireman_goon_update_4p(uint16_t object, uint8_t state)
+uint32_t fireman_goon_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -5932,59 +3662,27 @@ uint32_t fireman_goon_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		fireman_goon_setup_4p_2p(object);
+		fireman_goon_setup(object);
 		break;
 	case 2:
 		fireman_goon_entrance_steps(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		enemy_hurt(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the kind 90 enemy of stage 1 that throws things: its entrance, then the enemies' shared fight. */
-void fireman_goon_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		fireman_goon_setup_2pj(object);
-		break;
-	case 2:
-		fireman_goon_entrance_steps(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		enemy_hurt(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs enemy action 08: the kind 90 enemy throws at its target. */
@@ -6051,7 +3749,7 @@ void empty_object_type_24_handler(void)
 }
 
 /* Runs the kind 98 enemy of Krustyland: its walk out of a door, then the enemies' shared fight. */
-uint32_t one_eared_rabbit_update_4p(uint16_t object, uint8_t state)
+uint32_t one_eared_rabbit_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -6061,7 +3759,7 @@ uint32_t one_eared_rabbit_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		one_eared_rabbit_start_4p_2p(object);
+		one_eared_rabbit_start(object);
 		break;
 	case 2:
 		one_eared_rabbit_entrance_steps(object);
@@ -6069,12 +3767,12 @@ uint32_t one_eared_rabbit_update_4p(uint16_t object, uint8_t state)
 	case -8:
 	case 4:
 	case 66:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -6:
 	case 6:
 	case 68:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -4:
 	case 8:
@@ -6084,7 +3782,7 @@ uint32_t one_eared_rabbit_update_4p(uint16_t object, uint8_t state)
 	case -2:
 	case 10:
 	case 72:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case -20:
 		teacup_goon_switch_side(object);
@@ -6102,64 +3800,9 @@ uint32_t one_eared_rabbit_update_4p(uint16_t object, uint8_t state)
 		vector_goon_start(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the kind 98 enemy of Krustyland: its walk out of a door, then the enemies' shared fight. */
-void one_eared_rabbit_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		one_eared_rabbit_start_2pj(object);
-		break;
-	case 2:
-		one_eared_rabbit_entrance_steps(object);
-		break;
-	case -8:
-	case 4:
-	case 66:
-		vector_enemy_think_2pj(object);
-		break;
-	case -6:
-	case 6:
-	case 68:
-		vector_enemy_act_2pj(object);
-		break;
-	case -4:
-	case 8:
-	case 70:
-		enemy_hurt(object);
-		break;
-	case -2:
-	case 10:
-	case 72:
-		vector_enemy_climb_2pj(object);
-		break;
-	case -20:
-		teacup_goon_switch_side(object);
-		break;
-	case -18:
-		teacup_goon_approach(object);
-		break;
-	case -16:
-		teacup_goon_charge(object);
-		break;
-	case -14:
-		teacup_goon_charge_hit(object);
-		break;
-	case -12:
-		vector_goon_start(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs a bystander of stage 1 who flees when the police car stops. */
@@ -6192,7 +3835,7 @@ uint16_t bystander_update(uint16_t object, uint8_t state)
 
 /* Unused: would run a goon (the fixed program's setup) with the kind 98 enemy's steps; no list 1 type 3B
    is put in. */
-void unused_goon_update_4p(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
+void unused_goon_update(uint16_t object, uint8_t state, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
@@ -6208,12 +3851,12 @@ void unused_goon_update_4p(uint16_t object, uint8_t state, uint16_t *p_states, u
 	case 4:
 	case 16:
 	case 78:
-		vector_enemy_think_4p(object, &states, &ignored);
+		vector_enemy_think(object, &states, &ignored);
 		break;
 	case 6:
 	case 18:
 	case 80:
-		vector_enemy_act_4p(object, &states, &ignored);
+		vector_enemy_act(object, &states, &ignored);
 		break;
 	case 8:
 	case 20:
@@ -6223,10 +3866,10 @@ void unused_goon_update_4p(uint16_t object, uint8_t state, uint16_t *p_states, u
 	case 10:
 	case 22:
 	case 84:
-		vector_enemy_climb_4p(object, &states, &ignored);
+		vector_enemy_climb(object, &states, &ignored);
 		break;
 	case 12:
-		states = one_eared_rabbit_start_4p_2p(object);
+		states = one_eared_rabbit_start(object);
 		break;
 	case 14:
 		states = one_eared_rabbit_entrance_steps(object);
@@ -6244,66 +3887,9 @@ void unused_goon_update_4p(uint16_t object, uint8_t state, uint16_t *p_states, u
 		teacup_goon_charge_hit(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &states, p_left_caller);
+	vector_enemy_take_special_hit(object, &states, p_left_caller);
 	states = vector_remove_past_right_edge(object, states);
 	*p_states = states;
-}
-
-/* Unused: would run a goon (the fixed program's setup) with the kind 98 enemy's steps; no list 1 type 3B
-   is put in. */
-uint16_t unused_goon_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = unused_goon_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = vector_goon_start(object);
-		break;
-	case 4:
-	case 16:
-	case 78:
-		states = vector_enemy_think_2pj(object);
-		break;
-	case 6:
-	case 18:
-	case 80:
-		states = vector_enemy_act_2pj(object);
-		break;
-	case 8:
-	case 20:
-	case 82:
-		states = enemy_hurt(object);
-		break;
-	case 10:
-	case 22:
-	case 84:
-		states = vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		states = one_eared_rabbit_start_2pj(object);
-		break;
-	case 14:
-		states = one_eared_rabbit_entrance_steps(object);
-		break;
-	case -8:
-		teacup_goon_switch_side(object);
-		break;
-	case -6:
-		teacup_goon_approach(object);
-		break;
-	case -4:
-		teacup_goon_charge(object);
-		break;
-	case -2:
-		teacup_goon_charge_hit(object);
-		break;
-	}
-	states = vector_enemy_take_special_hit_2pj(object, states);
-	return vector_remove_past_right_edge(object, states);
 }
 
 /* Runs enemy action 10: the kind 98 enemy strikes. */
@@ -6372,7 +3958,7 @@ uint16_t one_eared_rabbit_strike_update(uint16_t object, uint8_t step)
 }
 
 /* Runs the clown on a ball: its pose until it comes on screen, then the enemies' shared fight. */
-uint32_t clown_on_ball_update_4p(uint16_t object, uint8_t state)
+uint32_t clown_on_ball_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -6383,7 +3969,7 @@ uint32_t clown_on_ball_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		clown_on_ball_start_4p_2p(object);
+		clown_on_ball_start(object);
 		break;
 	case 2:
 		clown_on_ball_pose(object);
@@ -6391,12 +3977,12 @@ uint32_t clown_on_ball_update_4p(uint16_t object, uint8_t state)
 	case -70:
 	case -58:
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -68:
 	case -56:
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -66:
 	case -54:
@@ -6406,10 +3992,10 @@ uint32_t clown_on_ball_update_4p(uint16_t object, uint8_t state)
 	case -64:
 	case -52:
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	state_3 = OBJECT(object)->state;
 	if (state_3 != 4u)
 	{
@@ -6420,55 +4006,6 @@ uint32_t clown_on_ball_update_4p(uint16_t object, uint8_t state)
 	OBJECT(object)->entrance_pending = 0u;
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs the clown on a ball: its pose until it comes on screen, then the enemies' shared fight. */
-void clown_on_ball_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-	uint8_t state_3 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		clown_on_ball_start_2pj(object);
-		break;
-	case 2:
-		clown_on_ball_pose(object);
-		break;
-	case -70:
-	case -58:
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case -68:
-	case -56:
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case -66:
-	case -54:
-	case 8:
-		enemy_hurt(object);
-		break;
-	case -64:
-	case -52:
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	state_3 = OBJECT(object)->state;
-	if (state_3 != 4u)
-	{
-		vector_remove_past_right_edge(object, ignored16);
-		return;
-	}
-	OBJECT(object)->enemy_class = 0;
-	OBJECT(object)->entrance_pending = 0u;
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs enemy action 1C: the clown on a ball strikes. */
@@ -6696,7 +4233,7 @@ void empty_object_type_0a_handler(void)
 }
 
 /* Runs the kind 88 enemy of Krustyland: riding round, leaping off, then fighting. */
-uint32_t teacup_goon_update_4p(uint16_t object, uint8_t state, uint32_t left_caller)
+uint32_t teacup_goon_update(uint16_t object, uint8_t state, uint32_t left_caller)
 {
 	uint8_t state_2 = 0;
 	uint16_t arm = 0;
@@ -6722,7 +4259,7 @@ uint32_t teacup_goon_update_4p(uint16_t object, uint8_t state, uint32_t left_cal
 		teacup_goon_leap_off(object);
 		break;
 	case 10:
-		teacup_goon_leap_land_4p(object);
+		teacup_goon_leap_land(object);
 		break;
 	case 12:
 		teacup_goon_ready(object);
@@ -6731,22 +4268,22 @@ uint32_t teacup_goon_update_4p(uint16_t object, uint8_t state, uint32_t left_cal
 		teacup_goon_ready_wait(object);
 		break;
 	case 16:
-		left_caller = teacup_goon_fight_steps_4p(object, left_caller);
+		left_caller = teacup_goon_fight_steps(object, left_caller);
 		break;
 	case 18:
-		teacup_goon_hop_land_4p(object);
+		teacup_goon_hop_land(object);
 		break;
 	case 20:
 		teacup_goon_hop_wait(object);
 		break;
 	case -4:
-		teacup_goon_beaten_4p(object);
+		teacup_goon_beaten(object);
 		break;
 	case -2:
 		teacup_goon_hit_steps(object);
 		break;
 	}
-	object_take_special_hit_4p(object, 0u);
+	object_take_special_hit(object, 0u);
 	state_3 = OBJECT(object)->state;
 	if (state_3 < 3u)
 	{
@@ -6760,72 +4297,6 @@ uint32_t teacup_goon_update_4p(uint16_t object, uint8_t state, uint32_t left_cal
 		}
 	}
 	return left_caller;
-}
-
-/* Runs the kind 88 enemy of Krustyland: riding round, leaping off, then fighting. */
-void teacup_goon_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t arm = 0;
-	uint8_t state_3 = 0;
-	uint16_t parent = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		teacup_goon_start(object);
-		break;
-	case 2:
-		teacup_goon_wait_ride(object);
-		break;
-	case 4:
-		teacup_goon_shown_on_ride(object);
-		break;
-	case 6:
-		teacup_goon_riding(object);
-		break;
-	case 8:
-		teacup_goon_leap_off(object);
-		break;
-	case 10:
-		teacup_goon_leap_land_2pj(object);
-		break;
-	case 12:
-		teacup_goon_ready(object);
-		break;
-	case 14:
-		teacup_goon_ready_wait(object);
-		break;
-	case 16:
-		teacup_goon_fight_steps_2pj(object);
-		break;
-	case 18:
-		teacup_goon_hop_land_2pj(object);
-		break;
-	case 20:
-		teacup_goon_hop_wait(object);
-		break;
-	case -4:
-		teacup_goon_beaten_2pj(object);
-		break;
-	case -2:
-		teacup_goon_hit_steps(object);
-		break;
-	}
-	object_take_special_hit_2pj(object, 0u);
-	state_3 = OBJECT(object)->state;
-	if (state_3 < 3u)
-	{
-		parent = OBJECT(object)->parent;
-		arm = parent;
-		if (OBJECT(arm)->flags == 0u)
-		{
-			OBJECT(object)->x_speed = 0;
-			OBJECT(object)->y_speed = 0;
-			OBJECT(object)->state = 0xFFu;
-		}
-	}
 }
 
 /* Runs the unseen hub of the Krustyland ride whose arms carry kind 88 enemies. */
@@ -7105,13 +4576,13 @@ uint16_t buzzing_chaser_update(uint16_t object, uint8_t state)
 }
 
 /* Runs food dropped by a character, lying until eaten. */
-uint16_t dropped_food_update_4p(uint16_t object, uint8_t state)
+uint16_t dropped_food_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
 	state_2 = (uint8_t)state;
-	states = dropped_food_states_ADDRESS_4p;
+	states = dropped_food_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -7119,7 +4590,7 @@ uint16_t dropped_food_update_4p(uint16_t object, uint8_t state)
 	case -88:
 	case -28:
 	case 2:
-		food_eaten_4p(object);
+		food_eaten(object);
 		return states;
 	case -86:
 	case -26:
@@ -7154,116 +4625,13 @@ uint16_t dropped_food_update_4p(uint16_t object, uint8_t state)
 	unreachable();
 }
 
-/* Runs food dropped by a character, lying until eaten. */
-uint16_t dropped_food_update_2p(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = dropped_food_states_ADDRESS_2p;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		return dropped_food_start(object);
-	case -90:
-	case -28:
-	case 2:
-		food_eaten_4p(object);
-		return states;
-	case -88:
-	case -26:
-	case 4:
-		food_eaten_shrink(object);
-		return states;
-	case -86:
-	case -24:
-	case 6:
-		food_eaten_vanish(object);
-		return states;
-	case 8:
-		return girl_with_food_start(object);
-	case 10:
-		girl_with_food_walk_in(object);
-		return states;
-	case 12:
-		return girl_with_food_drop_food(object, states);
-	case 14:
-		girl_with_food_after_drop(object);
-		return states;
-	case 16:
-		girl_with_food_walking();
-		return states;
-	case 18:
-		girl_with_food_turn(object);
-		return states;
-	case 20:
-		girl_with_food_wait(object);
-		return states;
-	}
-	unreachable();
-}
-
-/* Runs food dropped by a character, lying until eaten. */
-uint16_t dropped_food_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-
-	state_2 = (uint8_t)state;
-	states = dropped_food_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		return dropped_food_start(object);
-	case -122:
-	case -106:
-	case -28:
-	case 2:
-		food_eaten_2pj(object);
-		return states;
-	case -120:
-	case -104:
-	case -26:
-	case 4:
-		food_eaten_shrink(object);
-		return states;
-	case -118:
-	case -102:
-	case -24:
-	case 6:
-		food_eaten_vanish(object);
-		return states;
-	case 8:
-		return girl_with_food_start(object);
-	case 10:
-		girl_with_food_walk_in(object);
-		return states;
-	case 12:
-		return girl_with_food_drop_food(object, states);
-	case 14:
-		girl_with_food_after_drop(object);
-		return states;
-	case 16:
-		girl_with_food_walking();
-		return states;
-	case 18:
-		girl_with_food_turn(object);
-		return states;
-	case 20:
-		girl_with_food_wait(object);
-		return states;
-	}
-	unreachable();
-}
-
 /* Runs the kind A5 character that walks in, maybe with a partner, and drops food. */
-uint16_t girl_with_food_update_4p(uint16_t object, uint8_t state)
+uint16_t girl_with_food_update(uint16_t object, uint8_t state)
 {
 	uint16_t states = 0;
 	uint16_t walker_x = 0;
 
-	states = girl_with_food_states_ADDRESS_4p;
+	states = girl_with_food_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 	{
 	case 0:
@@ -7290,7 +4658,7 @@ uint16_t girl_with_food_update_4p(uint16_t object, uint8_t state)
 	case -96:
 	case -36:
 	case -6:
-		food_eaten_4p(object);
+		food_eaten(object);
 		break;
 	case -94:
 	case -34:
@@ -7301,118 +4669,6 @@ uint16_t girl_with_food_update_4p(uint16_t object, uint8_t state)
 	case -32:
 	case -2:
 		food_eaten_vanish(object);
-		break;
-	case -8:
-		states = dropped_food_start(object);
-		break;
-	}
-	walker_x = OBJECT(object)->x;
-	if (!X_BETWEEN(walker_x, PAST_LEFT(0), PAST_RIGHT(0x50)))
-		OBJECT(object)->flags = 0u;
-	return states;
-}
-
-/* Runs the kind A5 character that walks in, maybe with a partner, and drops food. */
-uint16_t girl_with_food_update_2p(uint16_t object, uint8_t state)
-{
-	uint16_t states = 0;
-	uint16_t walker_x = 0;
-
-	states = girl_with_food_states_ADDRESS_2p;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		states = girl_with_food_start(object);
-		break;
-	case 2:
-		girl_with_food_walk_in(object);
-		break;
-	case 4:
-		states = girl_with_food_drop_food(object, states);
-		break;
-	case 6:
-		girl_with_food_after_drop(object);
-		break;
-	case 8:
-		girl_with_food_walking();
-		break;
-	case 10:
-		girl_with_food_turn(object);
-		break;
-	case 12:
-		girl_with_food_wait(object);
-		break;
-	case -98:
-	case -36:
-	case -6:
-		food_eaten_4p(object);
-		break;
-	case -96:
-	case -34:
-	case -4:
-		food_eaten_shrink(object);
-		break;
-	case -94:
-	case -32:
-	case -2:
-		food_eaten_vanish(object);
-		break;
-	case -8:
-		states = dropped_food_start(object);
-		break;
-	}
-	walker_x = OBJECT(object)->x;
-	if (!X_BETWEEN(walker_x, PAST_LEFT(0), PAST_RIGHT(0x50)))
-		OBJECT(object)->flags = 0u;
-	return states;
-}
-
-/* Runs the kind A5 character that walks in, maybe with a partner, and drops food. */
-uint16_t girl_with_food_update_2pj(uint16_t object, uint8_t state)
-{
-	uint16_t states = 0;
-	uint16_t walker_x = 0;
-
-	states = girl_with_food_states_ADDRESS_2pj;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
-	{
-	case 0:
-		states = girl_with_food_start(object);
-		break;
-	case 2:
-		girl_with_food_walk_in(object);
-		break;
-	case 4:
-		states = girl_with_food_drop_food(object, states);
-		break;
-	case 6:
-		girl_with_food_after_drop(object);
-		break;
-	case 8:
-		girl_with_food_walking();
-		break;
-	case 10:
-		girl_with_food_turn(object);
-		break;
-	case 12:
-		girl_with_food_wait(object);
-		break;
-	case -128:
-	case -112:
-	case -34:
-	case -4:
-		food_eaten_shrink(object);
-		break;
-	case -126:
-	case -110:
-	case -32:
-	case -2:
-		food_eaten_vanish(object);
-		break;
-	case -114:
-	case -36:
-	case -6:
-		food_eaten_2pj(object);
 		break;
 	case -8:
 		states = dropped_food_start(object);
@@ -7836,7 +5092,7 @@ void empty_action_19(void)
 
 /* Runs stage 4's kind 8A object by its step: it brings in a goon on its back, sets it down and runs off;
    it can be hit and is removed off screen. */
-void woman_in_green_carrier_update_4p(uint16_t object, uint8_t state)
+void woman_in_green_carrier_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -7870,62 +5126,16 @@ void woman_in_green_carrier_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -4:
 	case -2:
-		woman_in_green_carrier_hurt_4p(object);
+		woman_in_green_carrier_hurt(object);
 		break;
 	}
 	object_take_special_hit(object, 0u);
 	vector_remove_past_right_edge(object, ignored16);
 }
 
-/* Runs stage 4's kind 8A object by its step: it brings in a goon on its back, sets it down and runs off;
-   it can be hit and is removed off screen. */
-void woman_in_green_carrier_update_2p(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		woman_in_green_carrier_setup(object);
-		break;
-	case 2:
-		woman_in_green_carrier_pick_up(object);
-		break;
-	case 4:
-		woman_in_green_carrier_carry(object);
-		break;
-	case 6:
-		woman_in_green_carrier_set_down(object);
-		break;
-	case 8:
-		woman_in_green_carrier_straighten(object);
-		break;
-	case 10:
-		woman_in_green_carrier_done(object);
-		break;
-	case 12:
-		woman_in_green_carrier_run_off(object);
-		break;
-	case 14:
-		woman_in_green_carrier_running();
-		break;
-	case -6:
-		next_random();
-		break;
-	case -4:
-	case -2:
-		woman_in_green_carrier_hurt_2p(object);
-		break;
-	}
-	object_take_special_hit_4p(object, 0u);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs a zombie (stage 3) by its step: its setup, its way out of the ground, then the shared enemy steps
    (choosing and running an action, the hit reaction); checks its hits and removes it off screen. */
-uint32_t zombie_update_4p(uint16_t object, uint8_t state)
+uint32_t zombie_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -7935,60 +5145,27 @@ uint32_t zombie_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		zombie_setup_4p(object);
+		zombie_setup(object);
 		break;
 	case 2:
 		zombie_come_out(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		enemy_hurt(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs a zombie (stage 3) by its step: its setup, its way out of the ground, then the shared enemy steps
-   (choosing and running an action, the hit reaction); checks its hits and removes it off screen. */
-void zombie_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		zombie_setup_2pj(object);
-		break;
-	case 2:
-		zombie_come_out(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		enemy_hurt(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs stage 3's kind 9A object by its step: it hangs out of sight, drops on a player who comes near and
@@ -8370,7 +5547,7 @@ uint16_t moe_update(uint16_t object, uint8_t state)
 
 /* Runs a kind 97 zombie that rises after a wait, walks one way for a while and sinks back, by its step;
    when hit it sinks at once. */
-void wandering_zombie_update_4p(uint16_t object, uint8_t state)
+void wandering_zombie_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -8379,39 +5556,33 @@ void wandering_zombie_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		wandering_zombie_setup_4p(object);
+		wandering_zombie_setup(object);
 		break;
 	case 2:
-		wandering_zombie_wait_4p(object);
+		wandering_zombie_wait(object);
 		break;
 	case 4:
-		wandering_zombie_set_off_4p(object);
+		wandering_zombie_set_off(object);
 		break;
 	case 6:
-		wandering_zombie_walk_4p(object);
+		wandering_zombie_walk(object);
 		break;
 	case 8:
-		wandering_zombie_remove_when_gone_4p(object);
+		wandering_zombie_remove_when_gone(object);
 		break;
 	case 10:
-		wandering_zombie_start_sinking_4p(object);
+		wandering_zombie_start_sinking(object);
 		break;
 	case 12:
-		wandering_zombie_remove_when_sunk_4p(object);
+		wandering_zombie_remove_when_sunk(object);
 		break;
 	case -4:
 	case -2:
-		wandering_zombie_hit_4p(object);
+		wandering_zombie_hit(object);
 		break;
 	}
-	object_take_special_hit_4p(object, 0u);
+	object_take_special_hit(object, 0u);
 	vector_remove_past_right_edge(object, ignored16);
-}
-
-/* Runs a kind 97 zombie that rises after a wait, walks one way for a while and sinks back, by its step;
-   when hit it sinks at once. */
-void wandering_zombie_update_2pj(void)
-{
 }
 
 /* The zombies' action 1D by its step: it sinks into the ground, moves under it and comes up again
@@ -8699,7 +5870,7 @@ uint16_t zombie_leap_action(uint16_t object, uint8_t step)
 
 /* Runs a lumberjack (stage 5) by its step: its setup, its jump in, then the shared enemy steps; checks
    its hits and removes it off screen. */
-uint32_t lumberjack_update_4p(uint16_t object, uint8_t state)
+uint32_t lumberjack_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -8709,60 +5880,27 @@ uint32_t lumberjack_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		lumberjack_setup_4p(object);
+		lumberjack_setup(object);
 		break;
 	case 2:
 		lumberjack_jump_in(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		enemy_hurt(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs a lumberjack (stage 5) by its step: its setup, its jump in, then the shared enemy steps; checks
-   its hits and removes it off screen. */
-void lumberjack_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		lumberjack_setup_2pj(object);
-		break;
-	case 2:
-		lumberjack_jump_in(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		enemy_hurt(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* The lumberjack's attack (action 22) by its step: swings of the axe, then a pause. */
@@ -8809,7 +5947,7 @@ uint16_t lumberjack_axe_action(uint16_t object, uint8_t step)
 
 /* Runs a gorilla (stage 5) by its step: its setup, its way in, then the shared enemy steps; checks its
    hits and removes it off screen. */
-uint32_t gorilla_update_4p(uint16_t object, uint8_t state)
+uint32_t gorilla_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -8819,60 +5957,27 @@ uint32_t gorilla_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		gorilla_setup_4p(object);
+		gorilla_setup(object);
 		break;
 	case 2:
 		gorilla_come_in(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		enemy_hurt(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs a gorilla (stage 5) by its step: its setup, its way in, then the shared enemy steps; checks its
-   hits and removes it off screen. */
-void gorilla_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		gorilla_setup_2pj(object);
-		break;
-	case 2:
-		gorilla_come_in(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		enemy_hurt(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* The gorilla's close attack (action 26) by its step: a blow on the animation's marked frame. */
@@ -8911,7 +6016,7 @@ uint16_t gorilla_punch_action(uint16_t object, uint8_t step)
 
 /* Runs a zombie that comes out of the ground and takes hold of the players (stage 3) by its step; checks
    its hits and removes it off screen. */
-uint32_t grabbing_zombie_update_4p(uint16_t object, uint8_t state)
+uint32_t grabbing_zombie_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -8921,60 +6026,27 @@ uint32_t grabbing_zombie_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		grabbing_zombie_setup_4p(object);
+		grabbing_zombie_setup(object);
 		break;
 	case 2:
 		grabbing_zombie_come_out(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		enemy_hurt(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs a zombie that comes out of the ground and takes hold of the players (stage 3) by its step; checks
-   its hits and removes it off screen. */
-void grabbing_zombie_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		grabbing_zombie_setup_2pj(object);
-		break;
-	case 2:
-		grabbing_zombie_come_out(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		enemy_hurt(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* The grabbing zombie's action 31 by its step: it walks at its player, takes hold of him and holds on
@@ -9055,7 +6127,7 @@ uint16_t gorilla_back_off_action(uint16_t object, uint8_t step)
 
 /* Runs a knight (stage 6) by its step: its setup, its way in, the shared enemy steps, its fall from the
    first form; beaten in its first form (field 44 set) it falls instead of dying. */
-uint32_t knight_update_4p(uint16_t object, uint8_t state, uint32_t left_caller)
+uint32_t knight_update(uint16_t object, uint8_t state, uint32_t left_caller)
 {
 	uint8_t state_2 = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -9066,141 +6138,63 @@ uint32_t knight_update_4p(uint16_t object, uint8_t state, uint32_t left_caller)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		knight_setup_4p(object);
+		knight_setup(object);
 		break;
 	case 2:
 		knight_come_in(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &left_caller);
+		vector_enemy_think(object, &ignored16, &left_caller);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &left_caller);
+		vector_enemy_act(object, &ignored16, &left_caller);
 		break;
 	case 8:
 		enemy_hurt(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &left_caller);
+		vector_enemy_climb(object, &ignored16, &left_caller);
 		break;
 	case 12:
-		knight_fall_4p(object);
+		knight_fall(object);
 		break;
 	case 14:
-		knight_get_up_4p(object);
+		knight_get_up(object);
 		break;
 	case -2:
-		left_caller = knight_lose_first_form_4p(object, left_caller);
+		left_caller = knight_lose_first_form(object, left_caller);
 		break;
 	}
 	first_form = OBJECT(object)->knight.first_form;
 	if (first_form == 0u)
 	{
-		vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller_2);
+		vector_enemy_take_special_hit(object, &ignored16, &left_caller_2);
 		vector_remove_past_right_edge(object, ignored16);
 		return left_caller_2;
 	}
 	vitality = OBJECT(object)->vitality;
 	if (vitality != 0u)
 	{
-		vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller_2);
+		vector_enemy_take_special_hit(object, &ignored16, &left_caller_2);
 		vector_remove_past_right_edge(object, ignored16);
 		return left_caller_2;
 	}
 	state_3 = OBJECT(object)->state;
 	if ((int8_t)state_3 >= 0)
 	{
-		leftover_y = knight_body_box_ADDRESS_4p;
+		leftover_y = knight_body_box_ADDRESS;
 		vector_set_hit_box(object);
 		command = 0x6300u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		OBJECT(object)->flags = 0x80u;
 		OBJECT(object)->state = 0xFFu;
 		OBJECT(object)->action_step = 0u;
 		vector_remove_past_right_edge(object, ignored16);
 		return left_caller;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller_2);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller_2);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller_2;
-}
-
-/* Runs a knight (stage 6) by its step: its setup, its way in, the shared enemy steps, its fall from the
-   first form; beaten in its first form (field 44 set) it falls instead of dying. */
-void knight_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t stack = 0;
-	uint8_t first_form = 0, vitality = 0, state_3 = 0, shadow_player = 0, points = 0;
-	uint16_t hit_by = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		knight_setup_2pj(object);
-		break;
-	case 2:
-		knight_come_in(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		enemy_hurt(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		knight_fall_2pj(object);
-		break;
-	case 14:
-		knight_get_up_2pj(object);
-		break;
-	case -2:
-		knight_lose_first_form_2pj(object);
-		break;
-	}
-	first_form = OBJECT(object)->knight.first_form;
-	if (first_form == 0u)
-	{
-		vector_enemy_take_special_hit_2pj(object, ignored16);
-		vector_remove_past_right_edge(object, ignored16);
-		return;
-	}
-	vitality = OBJECT(object)->vitality;
-	if (vitality != 0u)
-	{
-		vector_enemy_take_special_hit_2pj(object, ignored16);
-		vector_remove_past_right_edge(object, ignored16);
-		return;
-	}
-	state_3 = OBJECT(object)->state;
-	if ((int8_t)state_3 >= 0)
-	{
-		hit_by = OBJECT(object)->hit_by;
-		shadow_player = OBJECT(hit_by)->shadow_player;
-		stack = shadow_player & 0x70u;
-		points = OBJECT(object)->points;
-		OBJECT(object)->points = (points & 0x8Fu) | stack;
-		leftover_y = knight_body_box_ADDRESS_2pj;
-		vector_set_hit_box(object);
-		command = 0x6300u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		OBJECT(object)->flags = 0x80u;
-		OBJECT(object)->state = 0xFFu;
-		OBJECT(object)->action_step = 0u;
-		vector_remove_past_right_edge(object, ignored16);
-		return;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* The knight's attack (action 3C) by its step: a blow on the animation's marked frame. */
@@ -9285,7 +6279,7 @@ uint16_t lightning_bolt_update(uint16_t object, uint8_t state)
 
 /* Runs the robot (stage 7) by its step: its setup, the shared enemy steps and its own hit reaction;
    checks its hits, removes it off screen and plays its footsteps while it walks. */
-uint32_t robot_update_4p(uint16_t object, uint8_t state)
+uint32_t robot_update(uint16_t object, uint8_t state)
 {
 	uint8_t animation_now = 0, state_2 = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -9296,22 +6290,22 @@ uint32_t robot_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		robot_setup_4p(object);
+		robot_setup(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		robot_hit_reaction(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	state_3 = OBJECT(object)->state;
 	if (state_3 != 2u)
@@ -9324,64 +6318,14 @@ uint32_t robot_update_4p(uint16_t object, uint8_t state)
 	if (animation_now == 0x87u)
 	{
 		command = 0x2700u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		return left_caller;
 	}
 	if (animation_now != 0x80u)
 		return left_caller;
 	command = 0x2700u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	return left_caller;
-}
-
-/* Runs the robot (stage 7) by its step: its setup, the shared enemy steps and its own hit reaction;
-   checks its hits, removes it off screen and plays its footsteps while it walks. */
-void robot_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t animation_now = 0, state_2 = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t state_3 = 0, parameter = 0, animation = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		robot_setup_2pj(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		robot_hit_reaction(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-	state_3 = OBJECT(object)->state;
-	if (state_3 != 2u)
-		return;
-	parameter = OBJECT(object)->parameter;
-	if (parameter != 3u)
-		return;
-	animation = OBJECT(object)->animation;
-	animation_now = animation;
-	if (animation_now == 0x87u)
-	{
-		command = 0x2700u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		return;
-	}
-	if (animation_now != 0x80u)
-		return;
-	command = 0x2700u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
 }
 
 /* The robot's action 23 by its step: turned to its player, a shock (animation 92) that puts in sparks by
@@ -9618,7 +6562,7 @@ uint16_t robot_launch_part_action(uint16_t object, uint8_t step)
 
 /* Runs a ninja (stage 7) by its step: its setup, its way in, the shared enemy steps; when work RAM 187E
    is set it vanishes in smoke; checks its hits and removes it off screen. */
-uint32_t ninja_update_4p(uint16_t object, uint8_t state)
+uint32_t ninja_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -9629,7 +6573,7 @@ uint32_t ninja_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		ninja_setup_4p(object);
+		ninja_setup(object);
 		break;
 	case -22:
 	case -10:
@@ -9639,12 +6583,12 @@ uint32_t ninja_update_4p(uint16_t object, uint8_t state)
 	case -20:
 	case -8:
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -18:
 	case -6:
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -16:
 	case -4:
@@ -9654,10 +6598,10 @@ uint32_t ninja_update_4p(uint16_t object, uint8_t state)
 	case -14:
 	case -2:
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
-		ninja_leave_4p(object);
+		ninja_leave(object);
 		break;
 	case 14:
 		ninja_leave_start(object);
@@ -9666,13 +6610,13 @@ uint32_t ninja_update_4p(uint16_t object, uint8_t state)
 		ninja_leave_end(object);
 		break;
 	case -24:
-		ninja_thrower_setup_4p(object);
+		ninja_thrower_setup(object);
 		break;
 	case -12:
-		ninja_fighter_setup_4p(object);
+		ninja_fighter_setup(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	ninjas_vanish = io_read8(ninjas_dismissed);
 	if (ninjas_vanish != 0u && OBJECT(object)->flags != 0u)
@@ -9690,80 +6634,6 @@ uint32_t ninja_update_4p(uint16_t object, uint8_t state)
 		}
 	}
 	return left_caller;
-}
-
-/* Runs a ninja (stage 7) by its step: its setup, its way in, the shared enemy steps; when work RAM 187E
-   is set it vanishes in smoke; checks its hits and removes it off screen. */
-void ninja_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-	uint8_t ninjas_vanish = 0, state_3 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		ninja_setup_2pj(object);
-		break;
-	case -22:
-	case -10:
-	case 2:
-		ninja_come_in(object);
-		break;
-	case -20:
-	case -8:
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case -18:
-	case -6:
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case -16:
-	case -4:
-	case 8:
-		enemy_hurt(object);
-		break;
-	case -14:
-	case -2:
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		ninja_leave_2pj(object);
-		break;
-	case 14:
-		ninja_leave_start(object);
-		break;
-	case 16:
-		ninja_leave_end(object);
-		break;
-	case -24:
-		ninja_thrower_setup_2pj(object);
-		break;
-	case -12:
-		ninja_fighter_setup_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-	ninjas_vanish = io_read8(ninjas_dismissed);
-	if (ninjas_vanish != 0u && OBJECT(object)->flags != 0u)
-	{
-		state_3 = OBJECT(object)->state;
-		if (state_3 != 6u)
-		{
-			OBJECT(object)->state = 6u;
-			OBJECT(object)->action = 0u;
-			OBJECT(object)->action_step = 0u;
-			OBJECT(object)->x_speed = 0;
-			OBJECT(object)->y_speed = 0;
-			OBJECT(object)->z_speed = 0;
-			OBJECT(object)->flags = 0x80u;
-		}
-	}
 }
 
 /* The ninjas' action 37 by its step: it crouches for a wait (kind_a1_attack_delays_by_players), then
@@ -10131,7 +7001,7 @@ uint16_t ninja_hop_strike_action(uint16_t object, uint8_t step)
 
 /* Runs a ninja that only fights hand to hand (stage 7) by its step; checks its hits and removes it off
    screen. */
-uint32_t ninja_fighter_update_4p(uint16_t object, uint8_t state)
+uint32_t ninja_fighter_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -10141,7 +7011,7 @@ uint32_t ninja_fighter_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		ninja_fighter_setup_4p(object);
+		ninja_fighter_setup(object);
 		break;
 	case -10:
 	case 2:
@@ -10151,12 +7021,12 @@ uint32_t ninja_fighter_update_4p(uint16_t object, uint8_t state)
 	case -8:
 	case 4:
 	case 16:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case -6:
 	case 6:
 	case 18:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case -4:
 	case 8:
@@ -10166,13 +7036,13 @@ uint32_t ninja_fighter_update_4p(uint16_t object, uint8_t state)
 	case -2:
 	case 10:
 	case 22:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
-		ninja_setup_4p(object);
+		ninja_setup(object);
 		break;
 	case 24:
-		ninja_leave_4p(object);
+		ninja_leave(object);
 		break;
 	case 26:
 		ninja_leave_start(object);
@@ -10181,75 +7051,18 @@ uint32_t ninja_fighter_update_4p(uint16_t object, uint8_t state)
 		ninja_leave_end(object);
 		break;
 	case -12:
-		ninja_thrower_setup_4p(object);
+		ninja_thrower_setup(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs a ninja that only fights hand to hand (stage 7) by its step; checks its hits and removes it off
-   screen. */
-void ninja_fighter_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		ninja_fighter_setup_2pj(object);
-		break;
-	case -10:
-	case 2:
-	case 14:
-		ninja_come_in(object);
-		break;
-	case -8:
-	case 4:
-	case 16:
-		vector_enemy_think_2pj(object);
-		break;
-	case -6:
-	case 6:
-	case 18:
-		vector_enemy_act_2pj(object);
-		break;
-	case -4:
-	case 8:
-	case 20:
-		enemy_hurt(object);
-		break;
-	case -2:
-	case 10:
-	case 22:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		ninja_setup_2pj(object);
-		break;
-	case 24:
-		ninja_leave_2pj(object);
-		break;
-	case 26:
-		ninja_leave_start(object);
-		break;
-	case 28:
-		ninja_leave_end(object);
-		break;
-	case -12:
-		ninja_thrower_setup_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs stage 7's lift that brings two goons down by its step; removed off screen. */
-uint16_t goon_lift_update(uint16_t object, uint8_t state)
+void goon_lift_update(uint8_t state, uint16_t *p_x, uint16_t *p_states, uint32_t *p_left_caller)
 {
+	uint16_t x = (uint16_t)*p_x;
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
@@ -10259,32 +7072,36 @@ uint16_t goon_lift_update(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		states = goon_lift_setup(object);
+		states = goon_lift_setup(x);
 		break;
 	case 2:
-		states = goon_lift_arrive(object, states);
+		states = goon_lift_arrive(x, states);
 		break;
 	case 4:
-		goon_lift_stop(object);
+		goon_lift_stop(x);
 		break;
 	case 6:
-		goon_lift_descend(object);
+		goon_lift_descend(x);
 		break;
 	case 8:
-		goon_lift_settle(object);
+		goon_lift_settle(x);
 		break;
 	case 10:
-		goon_lift_open(object);
+		goon_lift_open(x);
 		break;
 	case 12:
-		goon_lift_rise(object);
+		goon_lift_rise(x);
 		break;
 	case 14:
-		goon_lift_remove(object);
+		goon_lift_remove(x);
+		break;
+	case -2:
+		stage_7_begin_scene(&x, &states, p_left_caller);
 		break;
 	}
-	remove_off_screen(object, carry);
-	return states;
+	remove_off_screen(x, carry);
+	*p_x = x;
+	*p_states = states;
 }
 
 /* Runs a part of stage 7's lift by its step: it changes its look at the lift's steps; removed off
@@ -10451,7 +7268,7 @@ uint16_t robot_spark_update(uint16_t object, uint8_t state)
 
 /* Runs the scrap the beaten robot leaves on the floor by its step: it lies there, can be carried, thrown
    or dropped, and bursts when it hits something or lands; removed off screen. */
-uint16_t robot_scrap_update_4p(uint16_t object, uint8_t state)
+uint16_t robot_scrap_update(uint16_t object, uint8_t state)
 {
 	uint32_t carry = 0;
 	uint8_t state_2 = 0;
@@ -10492,7 +7309,7 @@ uint16_t robot_scrap_update_4p(uint16_t object, uint8_t state)
 		break;
 	case -4:
 	case -2:
-		states = robot_scrap_burst_4p(object);
+		states = robot_scrap_burst(object);
 		break;
 	}
 	state_3 = OBJECT(object)->state;
@@ -10501,68 +7318,7 @@ uint16_t robot_scrap_update_4p(uint16_t object, uint8_t state)
 		state_4 = OBJECT(object)->state;
 		if (state_4 > 2u)
 		{
-			states = object_take_special_hit_4p(object, states);
-			robot_scrap_check_hit(object);
-		}
-	}
-	states = robot_scrap_keep_on_floor(object, states);
-	remove_off_screen(object, carry);
-	return states;
-}
-
-/* Runs the scrap the beaten robot leaves on the floor by its step: it lies there, can be carried, thrown
-   or dropped, and bursts when it hits something or lands; removed off screen. */
-uint16_t robot_scrap_update_2pj(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t state_2 = 0;
-	uint16_t states = 0;
-	uint8_t state_3 = 0, state_4 = 0;
-
-	state_2 = (uint8_t)state;
-	states = 0x7A48u;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		states = robot_scrap_setup(object);
-		break;
-	case 2:
-	case 4:
-		robot_scrap_lie();
-		break;
-	case 6:
-		robot_scrap_pick_up(object);
-		break;
-	case 8:
-		robot_scrap_throw(object);
-		break;
-	case 10:
-		robot_scrap_fly(object);
-		break;
-	case 12:
-		robot_scrap_drop(object);
-		break;
-	case 14:
-		robot_scrap_drop_land(object);
-		break;
-	case 16:
-		robot_scrap_burst_start(object);
-		break;
-	case 18:
-		robot_scrap_remove(object);
-		break;
-	case -4:
-	case -2:
-		states = robot_scrap_burst_2pj(object);
-		break;
-	}
-	state_3 = OBJECT(object)->state;
-	if ((int8_t)state_3 >= 0)
-	{
-		state_4 = OBJECT(object)->state;
-		if (state_4 > 2u)
-		{
-			states = object_take_special_hit_2pj(object, states);
+			states = object_take_special_hit(object, states);
 			robot_scrap_check_hit(object);
 		}
 	}
@@ -10572,7 +7328,7 @@ uint16_t robot_scrap_update_2pj(uint16_t object, uint8_t state)
 }
 
 /* Runs a ninja that throws stars (stage 7) by its step; checks its hits and removes it off screen. */
-uint32_t ninja_thrower_update_4p(uint16_t object, uint8_t state)
+uint32_t ninja_thrower_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -10582,7 +7338,7 @@ uint32_t ninja_thrower_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		ninja_thrower_setup_4p(object);
+		ninja_thrower_setup(object);
 		break;
 	case 2:
 	case 14:
@@ -10592,12 +7348,12 @@ uint32_t ninja_thrower_update_4p(uint16_t object, uint8_t state)
 	case 4:
 	case 16:
 	case 28:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
 	case 18:
 	case 30:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 	case 20:
@@ -10607,16 +7363,16 @@ uint32_t ninja_thrower_update_4p(uint16_t object, uint8_t state)
 	case 10:
 	case 22:
 	case 34:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	case 12:
-		ninja_fighter_setup_4p(object);
+		ninja_fighter_setup(object);
 		break;
 	case 24:
-		ninja_setup_4p(object);
+		ninja_setup(object);
 		break;
 	case 36:
-		ninja_leave_4p(object);
+		ninja_leave(object);
 		break;
 	case 38:
 		ninja_leave_start(object);
@@ -10625,71 +7381,14 @@ uint32_t ninja_thrower_update_4p(uint16_t object, uint8_t state)
 		ninja_leave_end(object);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
 }
 
-/* Runs a ninja that throws stars (stage 7) by its step; checks its hits and removes it off screen. */
-void ninja_thrower_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		ninja_thrower_setup_2pj(object);
-		break;
-	case 2:
-	case 14:
-	case 26:
-		ninja_come_in(object);
-		break;
-	case 4:
-	case 16:
-	case 28:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-	case 18:
-	case 30:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-	case 20:
-	case 32:
-		enemy_hurt(object);
-		break;
-	case 10:
-	case 22:
-	case 34:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 12:
-		ninja_fighter_setup_2pj(object);
-		break;
-	case 24:
-		ninja_setup_2pj(object);
-		break;
-	case 36:
-		ninja_leave_2pj(object);
-		break;
-	case 38:
-		ninja_leave_start(object);
-		break;
-	case 40:
-		ninja_leave_end(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
-}
-
 /* Runs a walking donut (stage 6) by its step: its setup, its way in, the shared enemy steps; checks its
    hits and removes it off screen. */
-uint32_t donut_update_4p(uint16_t object, uint8_t state)
+uint32_t donut_update(uint16_t object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
@@ -10699,60 +7398,27 @@ uint32_t donut_update_4p(uint16_t object, uint8_t state)
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		donut_setup_4p(object);
+		donut_setup(object);
 		break;
 	case 2:
 		donut_come_in(object);
 		break;
 	case 4:
-		vector_enemy_think_4p(object, &ignored16, &ignored);
+		vector_enemy_think(object, &ignored16, &ignored);
 		break;
 	case 6:
-		vector_enemy_act_4p(object, &ignored16, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		enemy_hurt(object);
 		break;
 	case 10:
-		vector_enemy_climb_4p(object, &ignored16, &ignored);
+		vector_enemy_climb(object, &ignored16, &ignored);
 		break;
 	}
-	vector_enemy_take_special_hit_4p(object, &ignored16, &left_caller);
+	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
 	return left_caller;
-}
-
-/* Runs a walking donut (stage 6) by its step: its setup, its way in, the shared enemy steps; checks its
-   hits and removes it off screen. */
-void donut_update_2pj(uint16_t object, uint8_t state)
-{
-	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0;
-
-	state_2 = (uint8_t)state;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
-	{
-	case 0:
-		donut_setup_2pj(object);
-		break;
-	case 2:
-		donut_come_in(object);
-		break;
-	case 4:
-		vector_enemy_think_2pj(object);
-		break;
-	case 6:
-		vector_enemy_act_2pj(object);
-		break;
-	case 8:
-		enemy_hurt(object);
-		break;
-	case 10:
-		vector_enemy_climb_2pj(object);
-		break;
-	}
-	vector_enemy_take_special_hit_2pj(object, ignored16);
-	vector_remove_past_right_edge(object, ignored16);
 }
 
 /* Runs the flying kind B8 thrower (stage 6) by its step; checks its hits. */
@@ -11166,7 +7832,7 @@ uint16_t boss_ball_trail_update(uint16_t object, uint8_t state)
 
 /* Unused: prints in hex the first enemy's vitality, a scene variable, the camera's x and the cemetery's
    scroll (a debug display). */
-void unused_show_debug_values_4p(void)
+void unused_show_debug_values(void)
 {
 	uint16_t place = 0, value = 0;
 	uint8_t object_1a_level_shown = 0;
@@ -11196,94 +7862,4 @@ void unused_show_debug_values_4p(void)
 	place = unused_debug_tile_places[9];
 	value = (uint32_t)debug_value_low << 8;
 	unused_vector_print_hex_byte(place, value);
-}
-
-/* Unused: prints in hex 1879, a scene variable and the camera's x (a debug display; the World version's
-   prints the first enemy's vitality and the cemetery's scroll too). */
-void unused_show_debug_values_2pj(void)
-{
-	uint16_t place = 0, value = 0;
-	uint8_t t1 = 0, object_1a_level_shown = 0;
-	uint16_t camera_x_now = 0, shown_scroll_x = 0;
-
-	t1 = io_read8(list_1_objects_in_play);
-	place = unused_debug_tile_places[0];
-	value = (uint32_t)t1 << 8;
-	unused_vector_print_hex_byte(place, value);
-	object_1a_level_shown = io_read8(dreamland_boss_phase_vitality);
-	place = unused_debug_tile_places[1];
-	value = (uint32_t)object_1a_level_shown << 8;
-	unused_vector_print_hex_byte(place, value);
-	camera_x_now = camera_x;
-	shown_scroll_x = camera_x_now + 0x150u;
-	debug_value = shown_scroll_x;
-	place = unused_debug_tile_places[2];
-	value = (uint32_t)debug_value_high << 8;
-	unused_vector_print_hex_byte(place, value);
-	place = unused_debug_tile_places[3];
-	value = (uint32_t)debug_value_low << 8;
-	unused_vector_print_hex_byte(place, value);
-}
-
-/* Runs a bomb lying in the stage that a player can pick up and throw; it blows up where it lands after a
-   fuse (type DA). */
-uint16_t bomb_update(uint16_t object, uint16_t list_1_handlers, uint32_t carry)
-{
-	return bomb_run(object, list_1_handlers, carry);
-}
-
-/* Runs a piece of food that jumps out of the defeated stage 8 boss (type DC); not removed when it leaves
-   the screen. */
-uint16_t stage_8_boss_food_update(uint16_t object, uint8_t state)
-{
-	return stage_8_boss_food_run(object, state);
-}
-
-/* Unused: runs a hidden obstacle-looking object that drops a piece of food every 16 frames. */
-uint16_t unused_food_spawner_update(uint16_t object, uint8_t state)
-{
-	return unused_food_spawner_run(object, state);
-}
-
-/* Runs a rock of stage 5's gorge that raises the floor, can be picked up and thrown, and lets a food out
-   as it is thrown. */
-uint16_t food_rock_update(uint16_t object, uint8_t state)
-{
-	uint32_t carry = 0;
-	uint8_t b = 0;
-	uint16_t u = 0;
-
-	b = (uint8_t)state;
-	u = food_rock_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)b << 1))
-	{
-	case 0:
-		u = food_rock_start(object, u);
-		break;
-	case 2:
-	case 20:
-		food_rock_stand();
-		break;
-	case 4:
-		u = food_rock_carried_steps(object);
-		break;
-	case 6:
-		u = food_rock_pick_up(object, u);
-		break;
-	case 8:
-		u = food_rock_thrown(object);
-		break;
-	case 10:
-		food_rock_fly(object);
-		break;
-	case 12:
-		food_rock_break_end(object);
-		break;
-	case -4:
-	case -2:
-		food_rock_remove(object);
-		break;
-	}
-	remove_off_screen(object, carry);
-	return u;
 }

@@ -3,7 +3,7 @@
  *    Description: stage 3's zombie that takes hold of the players (type 14, action 31)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -13,45 +13,18 @@
 
 /* Sets the grabbing zombie up with its behaviour grabbing_zombie_behaviour, turned to its player: state
    0 joins the fight at once, the others stay hidden for their way out. */
-void grabbing_zombie_setup_4p(uint16_t object)
+void grabbing_zombie_setup(uint16_t object)
 {
 	uint16_t nearest_player = 0, setup = 0;
 	uint8_t parameter = 0, state = 0;
 
-	setup = grabbing_zombie_object_setup_ADDRESS_4p;
+	setup = grabbing_zombie_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	OBJECT(object)->grabbing_zombie.frame_sound = 0x5100u;
 	OBJECT(object)->grabbing_zombie.vanishes = 1u;
 	OBJECT(object)->behaviour = 0x7A88u;
-	OBJECT(object)->retarget_time = 0x10u;
-	parameter = OBJECT(object)->parameter;
-	if (parameter == 0u)
-	{
-		OBJECT(object)->parameter = 0u;
-		OBJECT(object)->state = 2u;
-		return;
-	}
-	OBJECT(object)->flags = 4u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-}
-
-/* Sets the grabbing zombie up with its behaviour grabbing_zombie_behaviour, turned to its player: state
-   0 joins the fight at once, the others stay hidden for their way out. */
-void grabbing_zombie_setup_2pj(uint16_t object)
-{
-	uint16_t nearest_player = 0, setup = 0;
-	uint8_t parameter = 0, state = 0;
-
-	setup = grabbing_zombie_object_setup_ADDRESS_2pj;
-	vector_object_setup(object, setup);
-	nearest_player = vector_choose_nearest_player(object);
-	vector_measure_target(object, nearest_player);
-	OBJECT(object)->grabbing_zombie.frame_sound = 0x5100u;
-	OBJECT(object)->grabbing_zombie.vanishes = 1u;
-	OBJECT(object)->behaviour = 0x7AA9u;
 	OBJECT(object)->retarget_time = 0x10u;
 	parameter = OBJECT(object)->parameter;
 	if (parameter == 0u)
@@ -103,7 +76,7 @@ void grabbing_zombie_place(uint16_t object)
 }
 
 /* Counts the wait down, then plays the zombie climbing out, with a sound. */
-void grabbing_zombie_rise_4p(uint16_t object)
+void grabbing_zombie_rise(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t timer = 0, action_step = 0;
@@ -116,25 +89,7 @@ void grabbing_zombie_rise_4p(uint16_t object)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x4800u;
-	vector_queue_sound_4p(command);
-}
-
-/* Counts the wait down, then plays the zombie climbing out, with a sound. */
-void grabbing_zombie_rise_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t timer = 0, action_step = 0;
-
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
-	if (timer != 1u)
-		return;
-	OBJECT(object)->animation = 0x91u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-	command = 0x4800u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }
 
 /* When the climbing-out animation ends, makes the zombie hittable and lets it join the fight. */

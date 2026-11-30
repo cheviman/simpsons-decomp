@@ -3,7 +3,7 @@
  *    Description: Krustyland's ride: its hub, its arms, the kind 88 enemies riding it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -384,7 +384,7 @@ void teacup_goon_piece_blink(uint16_t object)
 }
 
 /* Beaten: goes away with sound 6C00, counted off the hub, shedding its piece. */
-void teacup_goon_beaten_4p(uint16_t object)
+void teacup_goon_beaten(uint16_t object)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, hub = 0, ignored16 = 0, piece_record = 0;
@@ -392,7 +392,7 @@ void teacup_goon_beaten_4p(uint16_t object)
 	uint16_t hub_2 = 0;
 
 	command = 0x6C00u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	hub_2 = OBJECT(object)->teacup_goon.hub;
 	hub = hub_2;
 	riders_out = OBJECT(hub)->teacup_goon_ride.riders_out;
@@ -404,31 +404,6 @@ void teacup_goon_beaten_4p(uint16_t object)
 	points = OBJECT(object)->points;
 	OBJECT(object)->points = points | 0x80u;
 	piece_record = teacup_goon_beaten_child_ADDRESS;
-	spawn_list_2_child(object, piece_record, &ignored16, &carry);
-	spawn_kind_90_effect(object);
-}
-
-/* Beaten: goes away with sound 6C00, counted off the hub, shedding its piece. */
-void teacup_goon_beaten_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0, hub = 0, ignored16 = 0, piece_record = 0;
-	uint8_t riders_out = 0, riders_out_2 = 0, points = 0;
-	uint16_t hub_2 = 0;
-
-	command = 0x6C00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	hub_2 = OBJECT(object)->teacup_goon.hub;
-	hub = hub_2;
-	riders_out = OBJECT(hub)->teacup_goon_ride.riders_out;
-	OBJECT(hub)->teacup_goon_ride.riders_out = riders_out - 1u;
-	riders_out_2 = OBJECT(hub)->teacup_goon_ride.riders_out;
-	if ((int8_t)riders_out_2 < 0)
-		OBJECT(hub)->teacup_goon_ride.riders_out = 0u;
-	OBJECT(object)->flags = 0u;
-	points = OBJECT(object)->points;
-	OBJECT(object)->points = points | 0x80u;
-	piece_record = teacup_goon_beaten_child_ADDRESS_2pj;
 	spawn_list_2_child(object, piece_record, &ignored16, &carry);
 	spawn_kind_90_effect(object);
 }
@@ -472,7 +447,7 @@ void teacup_goon_colour_by_health(uint16_t object)
 }
 
 /* Knocked back: flies up and away with sound 6300. */
-void teacup_goon_knocked_4p(uint16_t object)
+void teacup_goon_knocked(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t attributes = 0, blocked = 0, action_step = 0;
@@ -503,47 +478,11 @@ void teacup_goon_knocked_4p(uint16_t object)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6300u;
-	vector_queue_sound_4p(command);
-}
-
-/* Knocked back: flies up and away with sound 6300. */
-void teacup_goon_knocked_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t attributes = 0, blocked = 0, action_step = 0;
-	uint16_t screen_x = 0, x_speed = 0, x_speed_2 = 0;
-
-	OBJECT(object)->animation = 0x84u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & ~0xFu) | 9u;
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->timer = 0x10u;
-	OBJECT(object)->x_speed = 0x200;
-	blocked = OBJECT(object)->blocked;
-	if (blocked != 0u)
-	{
-		screen_x = OBJECT(object)->x;
-		if (screen_x >= 0xE0u)
-		{
-			x_speed = OBJECT(object)->x_speed;
-			OBJECT(object)->x_speed = 0u - x_speed;
-		}
-	}
-	else if (random_number & 1u)
-	{
-		x_speed_2 = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = 0u - x_speed_2;
-	}
-	OBJECT(object)->z_speed = 0x200;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-	command = 0x6300u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }
 
 /* Falls back (blinking at the end) and lands with sound 6B00. */
-void teacup_goon_knocked_fall_4p(uint16_t object)
+void teacup_goon_knocked_fall(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0;
@@ -572,44 +511,7 @@ void teacup_goon_knocked_fall_4p(uint16_t object)
 		return;
 	}
 	command = 0x6B00u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->animation = 0x83u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-	teacup_goon_colour_by_health(object);
-}
-
-/* Falls back (blinking at the end) and lands with sound 6B00. */
-void teacup_goon_knocked_fall_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0;
-	uint8_t timer = 0, timer_2 = 0, attributes = 0, animation_flags = 0, action_step = 0;
-	uint16_t z_speed = 0, new_z_speed = 0;
-
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
-	timer_2 = OBJECT(object)->timer;
-	if (timer_2 > 0x10u)
-		teacup_goon_colour_by_health(object);
-	else
-	{
-		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = attributes ^ 0x80u;
-		animation_flags = OBJECT(object)->animation_flags;
-		OBJECT(object)->animation_flags = animation_flags | 0x80u;
-	}
-	z_speed = OBJECT(object)->z_speed;
-	new_z_speed = z_speed - 0x20u;
-	OBJECT(object)->z_speed = new_z_speed;
-	landed = vector_check_landing(object);
-	if (landed == 0u)
-	{
-		teacup_goon_knocked_wait();
-		return;
-	}
-	command = 0x6B00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	OBJECT(object)->animation = 0x83u;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
@@ -815,7 +717,7 @@ void teacup_goon_leap_off(uint16_t object)
 }
 
 /* Lands with sound 6B00, counted off its arm, and is in play. */
-void teacup_goon_leap_land_4p(uint16_t object)
+void teacup_goon_leap_land(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t arm = 0, command = 0;
@@ -829,38 +731,7 @@ void teacup_goon_leap_land_4p(uint16_t object)
 	if (landed == 0u)
 		return;
 	command = 0x6B00u;
-	vector_queue_sound_4p(command);
-	parent = OBJECT(object)->parent;
-	arm = parent;
-	riders = OBJECT(arm)->teacup_goon_ride_arm.riders;
-	OBJECT(arm)->teacup_goon_ride_arm.riders = riders - 1u;
-	OBJECT(object)->animation = 0x80u;
-	OBJECT(object)->enemy_class = 0;
-	OBJECT(object)->flags = 0xC0u;
-	OBJECT(object)->box_dz = 0x10u;
-	OBJECT(object)->timer = 0x40u;
-	OBJECT(object)->blocked = 0u;
-	OBJECT(object)->parameter = 0u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-}
-
-/* Lands with sound 6B00, counted off its arm, and is in play. */
-void teacup_goon_leap_land_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t arm = 0, command = 0;
-	uint8_t riders = 0, state = 0;
-	uint16_t z_speed = 0, new_z_speed = 0, parent = 0;
-
-	z_speed = OBJECT(object)->z_speed;
-	new_z_speed = z_speed - 0x20u;
-	OBJECT(object)->z_speed = new_z_speed;
-	landed = vector_check_landing(object);
-	if (landed == 0u)
-		return;
-	command = 0x6B00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	parent = OBJECT(object)->parent;
 	arm = parent;
 	riders = OBJECT(arm)->teacup_goon_ride_arm.riders;
@@ -966,7 +837,7 @@ void teacup_goon_keep_on_screen(uint16_t object)
 }
 
 /* Runs the kind 88 enemy's fight by its substep, keeping track of the nearest player. */
-uint32_t teacup_goon_fight_steps_4p(uint16_t object, uint32_t left_caller)
+uint32_t teacup_goon_fight_steps(uint16_t object, uint32_t left_caller)
 {
 	uint16_t ignored16 = 0, target = 0;
 	uint8_t action_step = 0;
@@ -993,12 +864,12 @@ uint32_t teacup_goon_fight_steps_4p(uint16_t object, uint32_t left_caller)
 	case 12:
 	case 24:
 	case 86:
-		vector_enemy_think_4p(object, &ignored16, &left_caller);
+		vector_enemy_think(object, &ignored16, &left_caller);
 		break;
 	case 14:
 	case 26:
 	case 88:
-		vector_enemy_act_4p(object, &ignored16, &left_caller);
+		vector_enemy_act(object, &ignored16, &left_caller);
 		break;
 	case 16:
 	case 28:
@@ -1008,10 +879,10 @@ uint32_t teacup_goon_fight_steps_4p(uint16_t object, uint32_t left_caller)
 	case 18:
 	case 30:
 	case 92:
-		vector_enemy_climb_4p(object, &ignored16, &left_caller);
+		vector_enemy_climb(object, &ignored16, &left_caller);
 		break;
 	case 20:
-		one_eared_rabbit_start_4p_2p(object);
+		one_eared_rabbit_start(object);
 		break;
 	case 22:
 		one_eared_rabbit_entrance_steps(object);
@@ -1024,66 +895,6 @@ uint32_t teacup_goon_fight_steps_4p(uint16_t object, uint32_t left_caller)
 	vector_measure_target(object, target);
 	teacup_goon_keep_on_screen(object);
 	return left_caller;
-}
-
-/* Runs the kind 88 enemy's fight by its substep, keeping track of the nearest player. */
-void teacup_goon_fight_steps_2pj(uint16_t object)
-{
-	uint16_t target = 0;
-	uint8_t action_step = 0;
-	uint16_t target_2 = 0;
-
-	action_step = OBJECT(object)->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-	{
-	case 0:
-		teacup_goon_switch_side(object);
-		break;
-	case 2:
-		teacup_goon_approach(object);
-		break;
-	case 4:
-		teacup_goon_charge(object);
-		break;
-	case 6:
-		teacup_goon_charge_hit(object);
-		break;
-	case 8:
-		vector_goon_start(object);
-		break;
-	case 12:
-	case 24:
-	case 86:
-		vector_enemy_think_2pj(object);
-		break;
-	case 14:
-	case 26:
-	case 88:
-		vector_enemy_act_2pj(object);
-		break;
-	case 16:
-	case 28:
-	case 90:
-		enemy_hurt(object);
-		break;
-	case 18:
-	case 30:
-	case 92:
-		vector_enemy_climb_2pj(object);
-		break;
-	case 20:
-		one_eared_rabbit_start_2pj(object);
-		break;
-	case 22:
-		one_eared_rabbit_entrance_steps(object);
-		break;
-	}
-	if ((frame_count & 0xFu) == 0u)
-		vector_choose_nearest_player(object);
-	target_2 = OBJECT(object)->target;
-	target = target_2;
-	vector_measure_target(object, target);
-	teacup_goon_keep_on_screen(object);
 }
 
 /* Switches the side it comes at its target from. */
@@ -1219,7 +1030,7 @@ void teacup_goon_charge_hit(uint16_t object)
 }
 
 /* Lands from its hop with sound 6B00. */
-void teacup_goon_hop_land_4p(uint16_t object)
+void teacup_goon_hop_land(uint16_t object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -1233,30 +1044,7 @@ void teacup_goon_hop_land_4p(uint16_t object)
 	}
 	teacup_goon_colour_by_health(object);
 	command = 0x6B00u;
-	vector_queue_sound_4p(command);
-	OBJECT(object)->timer = 0x40u;
-	OBJECT(object)->flags = 0xC0u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	teacup_goon_keep_on_screen(object);
-}
-
-/* Lands from its hop with sound 6B00. */
-void teacup_goon_hop_land_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0, ignored16 = 0;
-	uint8_t state = 0;
-
-	vector_apply_gravity(object, &ignored16, &landed);
-	if (landed == 0u)
-	{
-		teacup_goon_keep_on_screen(object);
-		return;
-	}
-	teacup_goon_colour_by_health(object);
-	command = 0x6B00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	OBJECT(object)->timer = 0x40u;
 	OBJECT(object)->flags = 0xC0u;
 	state = OBJECT(object)->state;

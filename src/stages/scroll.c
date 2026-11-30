@@ -3,7 +3,7 @@
  *    Description: the camera, the stages' scrolling and the screen shake
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -13,11 +13,11 @@
 
 /* Each frame of a step: clears the camera's move, runs the screen shake and the step's scrolling (the
    camera for stages 1-4 and 8, the special scrolls of the cemetery and stages 5-7, story 1's). */
-uint16_t stage_scroll(uint16_t controls_port)
+uint16_t stage_scroll(uint16_t u)
 {
 	camera_x_speed = 0;
 	camera_y_speed = 0;
-	controls_port = screen_shake(controls_port);
+	u = screen_shake(u);
 	switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
 	{
 	case 0:
@@ -28,10 +28,10 @@ uint16_t stage_scroll(uint16_t controls_port)
 	case 28:
 	case 32:
 		stage_scroll_none();
-		return controls_port;
+		return u;
 	case 2:
 		story_1_scroll();
-		return controls_port;
+		return u;
 	case 4:
 	case 8:
 	case 12:
@@ -39,7 +39,7 @@ uint16_t stage_scroll(uint16_t controls_port)
 	case 30:
 		return stage_follow_camera();
 	case 14:
-		return cemetery_scroll_update(controls_port);
+		return cemetery_scroll_update(u);
 	case 18:
 		return stage_5_scroll();
 	case 22:
@@ -48,18 +48,18 @@ uint16_t stage_scroll(uint16_t controls_port)
 		return stage_7_scroll();
 	case 34:
 		cemetery_scroll_start();
-		return controls_port;
+		return u;
 	case 36:
 		cemetery_scroll_speed_up();
-		return controls_port;
+		return u;
 	case 38:
 		cemetery_scroll_cruise();
-		return controls_port;
+		return u;
 	case 40:
 		cemetery_scroll_slow_down();
-		return controls_port;
+		return u;
 	case 42:
-		return cemetery_put_in_boss(controls_port);
+		return cemetery_put_in_boss(u);
 	case 44:
 		return cemetery_follow_camera();
 	case 46:
@@ -70,10 +70,10 @@ uint16_t stage_scroll(uint16_t controls_port)
 	case 56:
 	case 58:
 	case 60:
-		return stage_5_next_part(controls_port);
+		return stage_5_next_part(u);
 	case 62:
 		stage_5_scroll_end();
-		return controls_port;
+		return u;
 	}
 	unreachable();
 }
@@ -88,7 +88,7 @@ uint16_t stage_follow_camera(void)
 }
 
 /* Stage 3's cemetery (step 7): runs its scroll's step (stage_scroll_step). */
-uint16_t cemetery_scroll_update(uint16_t controls_port)
+uint16_t cemetery_scroll_update(uint16_t u)
 {
 	for (;;)
 	{
@@ -96,18 +96,18 @@ uint16_t cemetery_scroll_update(uint16_t controls_port)
 		{
 		case 0:
 			cemetery_scroll_start();
-			return controls_port;
+			return u;
 		case 2:
 			cemetery_scroll_speed_up();
-			return controls_port;
+			return u;
 		case 4:
 			cemetery_scroll_cruise();
-			return controls_port;
+			return u;
 		case 6:
 			cemetery_scroll_slow_down();
-			return controls_port;
+			return u;
 		case 8:
-			return cemetery_put_in_boss(controls_port);
+			return cemetery_put_in_boss(u);
 		case 10:
 			return cemetery_follow_camera();
 		case 12:
@@ -118,7 +118,7 @@ uint16_t cemetery_scroll_update(uint16_t controls_port)
 		case 22:
 		case 24:
 		case 26:
-			return stage_5_next_part(controls_port);
+			return stage_5_next_part(u);
 		case 28:
 			break;
 		case -34:
@@ -129,10 +129,10 @@ uint16_t cemetery_scroll_update(uint16_t controls_port)
 		case -6:
 		case -2:
 			stage_scroll_none();
-			return controls_port;
+			return u;
 		case -32:
 			story_1_scroll();
-			return controls_port;
+			return u;
 		case -30:
 		case -26:
 		case -22:
@@ -151,12 +151,12 @@ uint16_t cemetery_scroll_update(uint16_t controls_port)
 		break;
 	}
 	stage_5_scroll_end();
-	return controls_port;
+	return u;
 }
 
 /* The cemetery's step 0: makes layer B the camera's main layer, queues sound 5A00 and the next part's
    music, and goes on. */
-void cemetery_scroll_start_4p(void)
+void cemetery_scroll_start(void)
 {
 	uint16_t command = 0;
 
@@ -164,24 +164,7 @@ void cemetery_scroll_start_4p(void)
 	layer_rows_on = 1u;
 	camera_main_layer = 1u;
 	command = 0x5A00u;
-	vector_queue_sound_4p(command);
-	stage_part++;
-	vector_play_scene_music();
-	stage_scroll_step++;
-}
-
-/* The cemetery's step 0: makes layer B the camera's main layer, queues sound 5A00 and the next part's
-   music, and goes on. */
-void cemetery_scroll_start_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-
-	layer_a_edges_on = 1u;
-	layer_rows_on = 1u;
-	camera_main_layer = 1u;
-	command = 0x5A00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	stage_part++;
 	vector_play_scene_music();
 	stage_scroll_step++;
@@ -219,7 +202,7 @@ void cemetery_scroll_cruise(void)
 
 /* The cemetery's step 3: slows down; at 0500 stops there, lays 6 rows of 9 cells of floor in the floor
    map and queues sound 5B00. */
-void cemetery_scroll_slow_down_4p(void)
+void cemetery_scroll_slow_down(void)
 {
 	uint8_t tile_code = 0;
 	uint16_t command = 0, tile = 0;
@@ -254,49 +237,7 @@ void cemetery_scroll_slow_down_4p(void)
 		cemetery_floor_rows_left = rows_left - 1u;
 	} while (rows_left != 1u);
 	command = 0x5B00u;
-	vector_queue_sound_4p(command);
-	stage_scroll_step++;
-}
-
-/* The cemetery's step 3: slows down; at 0500 stops there, lays 6 rows of 9 cells of floor in the floor
-   map and queues sound 5B00. */
-void cemetery_scroll_slow_down_2pj(void)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t tile_code = 0;
-	uint16_t command = 0, tile = 0;
-	uint16_t row_start = 0;
-	uint8_t cells_left = 0, rows_left = 0;
-	uint16_t floor_place = 0;
-
-	cemetery_scroll_speed--;
-	cemetery_scroll_up();
-	if ((int16_t)cemetery_scroll < 0x500)
-		return;
-	cemetery_scroll_speed = 0u;
-	layer_a_scroll_y = 0x500u;
-	cemetery_scroll = 0x500u;
-	tile = 0x4460u;
-	cemetery_floor_rows_left = 6u;
-	do
-	{
-		cemetery_floor_cells_left = 9u;
-		tile_code = 0x10u;
-		row_start = tile;
-		do
-		{
-			floor_place = tile;
-			tile = floor_place + 1u;
-			mem_write8(floor_place, tile_code);
-			cells_left = cemetery_floor_cells_left;
-			cemetery_floor_cells_left = cells_left - 1u;
-		} while (cells_left != 1u);
-		tile = row_start + 0x40u;
-		rows_left = cemetery_floor_rows_left;
-		cemetery_floor_rows_left = rows_left - 1u;
-	} while (rows_left != 1u);
-	command = 0x5B00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	stage_scroll_step++;
 }
 
@@ -449,39 +390,19 @@ uint16_t stage_5_scroll(void)
 
 /* When the camera's x reaches the part's place (0370, 03C5, 041A, 0470, 04B0, 0500, 0550, 05A0), moves
    to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
-uint16_t stage_5_next_part_4p(uint16_t part)
+uint16_t stage_5_next_part(uint16_t part)
 {
-	uint16_t start_camera_x = 0;
+	uint16_t command = 0;
 	uint16_t part_x_at = 0;
 
 	part_x_at = part;
 	part = part_x_at + 2u;
-	if (SCROLL_PART(part_x_at)->start_camera_x <= (int16_t)camera_x)
+	if ((int16_t)mem_read16(part_x_at) <= (int16_t)camera_x)
 	{
 		stage_scroll_step++;
 		stage_part++;
-		start_camera_x = SCROLL_PART(part)->start_camera_x;
-		vector_queue_sound_4p(start_camera_x);
-	}
-	return part;
-}
-
-/* When the camera's x reaches the part's place (0370, 03C5, 041A, 0470, 04B0, 0500, 0550, 05A0), moves
-   to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
-uint16_t stage_5_next_part_2pj(uint16_t part)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t start_camera_x = 0;
-	uint16_t part_x_at = 0;
-
-	part_x_at = part;
-	part = part_x_at + 2u;
-	if (SCROLL_PART(part_x_at)->start_camera_x <= (int16_t)camera_x)
-	{
-		stage_scroll_step++;
-		stage_part++;
-		start_camera_x = SCROLL_PART(part)->start_camera_x;
-		vector_queue_sound_2pj(start_camera_x, &zero, &negative, &overflow, &carry);
+		command = mem_read16(part);
+		vector_queue_sound(command);
 	}
 	return part;
 }
@@ -535,25 +456,25 @@ void story_1_scroll(void)
 }
 
 /* Runs the screen shake while one is on (screen_shake_on). */
-uint16_t screen_shake(uint16_t controls_port)
+uint16_t screen_shake(uint16_t u)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)screen_shake_on << 1))
 	{
 	case 0:
 		screen_shake_none();
-		return controls_port;
+		return u;
 	case 2:
-		return screen_shake_by_kind(controls_port);
+		return screen_shake_by_kind(u);
 	case 4:
 	case 6:
 	case 8:
-		return screen_shake_advance(controls_port);
+		return screen_shake_advance(u);
 	case -4:
 		stage_7_next_part();
-		return controls_port;
+		return u;
 	case -2:
 		stage_7_scroll_end();
-		return controls_port;
+		return u;
 	}
 	unreachable();
 }
@@ -564,7 +485,7 @@ void screen_shake_none(void)
 }
 
 /* Runs the screen shake of its kind (screen_shake_kind). */
-uint16_t screen_shake_by_kind(uint16_t controls_port)
+uint16_t screen_shake_by_kind(uint16_t u)
 {
 	for (;;)
 	{
@@ -576,24 +497,24 @@ uint16_t screen_shake_by_kind(uint16_t controls_port)
 			break;
 		case -8:
 			stage_7_next_part();
-			return controls_port;
+			return u;
 		case -6:
 			stage_7_scroll_end();
-			return controls_port;
+			return u;
 		case -4:
 			screen_shake_none();
-			return controls_port;
+			return u;
 		case -2:
 			continue;
 		}
 		break;
 	}
-	return screen_shake_advance(controls_port);
+	return screen_shake_advance(u);
 }
 
 /* Every other frame moves both layers by the shake's next step (screen_shake_steps) and the sprites the
    other way, until the kind's length (screen_shake_lengths), then ends the shake. */
-uint16_t screen_shake_advance(uint16_t controls_port)
+uint16_t screen_shake_advance(uint16_t u)
 {
 	uint32_t carry = 0;
 	uint8_t sprite_scroll_x_high = 0, sprite_scroll_x_low = 0;
@@ -603,7 +524,7 @@ uint16_t screen_shake_advance(uint16_t controls_port)
 	if (screen_shake_frame != 1u)
 	{
 		screen_shake_frame++;
-		return controls_port;
+		return u;
 	}
 	screen_shake_frame = 0u;
 	shake = screen_shake_steps_ADDRESS + (uint8_t)((screen_shake_step & 7u) << 1);
@@ -628,16 +549,16 @@ uint16_t screen_shake_advance(uint16_t controls_port)
 	sprite_scroll_x = ((uint32_t)sprite_scroll_x_high << 8) | sprite_scroll_x_low;
 	io_write16(sprite_chip_scroll_x, ((uint32_t)sprite_scroll_x_high << 8) | sprite_scroll_x_low);
 	screen_shake_step++;
-	controls_port = screen_shake_lengths_ADDRESS;
+	u = screen_shake_lengths_ADDRESS;
 	if (screen_shake_step != screen_shake_lengths[(int8_t)screen_shake_kind])
 	{
 		screen_shake_frame++;
-		return controls_port;
+		return u;
 	}
 	screen_shake_step = 0u;
 	screen_shake_on = 0u;
 	screen_shake_kind = 0u;
-	return controls_port;
+	return u;
 }
 
 /* Moves the camera: takes the players' push into the move (unless held), applies the stage record
@@ -685,15 +606,15 @@ uint16_t camera_update(void)
 	camera_y = (camera_y & 0xFFu) | ((((uint16_t)(int8_t)(uint8_t)(camera_y_speed >> 8u) >> 8) + (uint8_t)(camera_y >> 8u) + carry & 0xFFu) << 8u);
 	entry_data = camera_scroll_layers(entry_data);
 	layer_a_edges_at = entry_data;
-	layer_a_edges_on = CAMERA_SCROLL(layer_a_edges_at)->main_layer;
+	layer_a_edges_on = mem_read8(layer_a_edges_at);
 	layer_b_edges_at = layer_a_edges_at + 1u;
-	layer_b_edges_on = CAMERA_SCROLL(layer_b_edges_at - 0x1u)->ratio;
+	layer_b_edges_on = mem_read8(layer_b_edges_at);
 	columns_at = layer_b_edges_at + 1u;
-	layer_columns_on = CAMERA_SCROLL(columns_at - 0x2u)->layer_a_edges;
+	layer_columns_on = mem_read8(columns_at);
 	rows_at = columns_at + 1u;
 	entry_data = rows_at + 1u;
-	layer_rows_on = CAMERA_SCROLL(rows_at - 0x3u)->layer_b_edges;
-	stage_scrolls_on = CAMERA_SCROLL(entry_data - 0x4u)->columns;
+	layer_rows_on = mem_read8(rows_at);
+	stage_scrolls_on = mem_read8(entry_data);
 	if (camera_entry_advance != 0u)
 		stage_record_entry += 4u;
 	if (draw_all_layer_edges == 0u && layer_columns_on != 0u)
@@ -717,7 +638,7 @@ void camera_check_x(uint16_t *p_entry, uint16_t *p_entry_data)
 	if (camera_x_speed < 0)
 	{
 		entry_data += 3u;
-		switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
 		{
 		case 0:
 			camera_stop_at_x_left(entry_data);
@@ -768,7 +689,7 @@ void camera_check_x(uint16_t *p_entry, uint16_t *p_entry_data)
 	}
 	else
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
 		{
 		case 0:
 			camera_stop_at_x(entry_data);
@@ -945,7 +866,7 @@ uint16_t camera_check_y(uint16_t entry, uint16_t entry_data)
 	if (camera_y_speed < 0)
 	{
 		entry_data += 3u;
-		switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
 		{
 		case 0:
 			camera_y_free_up();
@@ -995,7 +916,7 @@ uint16_t camera_check_y(uint16_t entry, uint16_t entry_data)
 		entry_data += 3u;
 		return entry_data;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
 	{
 	case 0:
 		camera_y_free_down();
@@ -1121,7 +1042,7 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 
 	main_layer_at = entry_data;
 	entry_data = main_layer_at + 1u;
-	main_layer = (uint32_t)CAMERA_SCROLL(main_layer_at)->main_layer << 8;
+	main_layer = (uint32_t)mem_read8(main_layer_at) << 8;
 	camera_main_layer = main_layer >> 8;
 	scroll = LAYER_SCROLL(layer_scrolls_ADDRESS + (int8_t)((uint16_t)((uint32_t)(uint8_t)((uint32_t)(main_layer >> 8) << 1) << 8) >> 8) - 0x4u)->x;
 	layer_move_x = camera_x_speed;
@@ -1132,7 +1053,7 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 	camera_scaled_move = x_move;
 	ratio_at = entry_data;
 	entry_data = ratio_at + 1u;
-	ratio = (x_move & 0xFFu) | ((uint32_t)CAMERA_SCROLL(ratio_at)->main_layer << 8);
+	ratio = (x_move & 0xFFu) | ((uint32_t)mem_read8(ratio_at) << 8);
 	saved_ratio = ratio >> 8;
 	ratio = camera_scale_move(scroll, ratio);
 	layer_move_x = ratio;
@@ -1169,23 +1090,21 @@ void layer_scroll_move(uint16_t scroll)
 
 	scroll_variable = LAYER_SCROLL(scroll)->x;
 	move_x = layer_move_x;
-	scroll_x_low = (((uint32_t)(SCROLL_AXIS(scroll_variable)->position & 0xFFu) << 8u) | SCROLL_AXIS(scroll_variable)->fraction);
+	scroll_x_low = io_read16(scroll_variable + 1u);
 	added_move_x = move_x;
 	new_scroll_x_low = added_move_x + scroll_x_low;
 	carry = (uint16_t)(added_move_x + scroll_x_low) < added_move_x;
-	SCROLL_AXIS(scroll_variable)->position = (SCROLL_AXIS(scroll_variable)->position & 0xFF00u) | ((new_scroll_x_low >> 8u) & 0xFFu);
-	SCROLL_AXIS(scroll_variable)->fraction = (uint8_t)new_scroll_x_low;
-	SCROLL_AXIS(scroll_variable)->position = (SCROLL_AXIS(scroll_variable)->position & 0xFFu) | ((((uint16_t)layer_move_x_high >> 8) + (uint8_t)(SCROLL_AXIS(scroll_variable)->position >> 8u) + carry & 0xFFu) << 8u);
+	io_write16(scroll_variable + 1u, new_scroll_x_low);
+	mem_write8(scroll_variable, ((uint16_t)layer_move_x_high >> 8) + mem_read8(scroll_variable) + carry);
 	y_variable = LAYER_SCROLL(scroll)->y;
 	scroll_variable = y_variable;
 	move_y = layer_move_y;
-	scroll_y_low = (((uint32_t)(SCROLL_AXIS(scroll_variable)->position & 0xFFu) << 8u) | SCROLL_AXIS(scroll_variable)->fraction);
+	scroll_y_low = mem_read16(scroll_variable + 1u);
 	added_move_y = move_y;
 	new_scroll_y_low = added_move_y + scroll_y_low;
 	carry = (uint16_t)(added_move_y + scroll_y_low) < added_move_y;
-	SCROLL_AXIS(scroll_variable)->position = (SCROLL_AXIS(scroll_variable)->position & 0xFF00u) | ((new_scroll_y_low >> 8u) & 0xFFu);
-	SCROLL_AXIS(scroll_variable)->fraction = (uint8_t)new_scroll_y_low;
-	SCROLL_AXIS(scroll_variable)->position = (SCROLL_AXIS(scroll_variable)->position & 0xFFu) | ((((uint16_t)layer_move_y_high >> 8) + (uint8_t)(SCROLL_AXIS(scroll_variable)->position >> 8u) + carry & 0xFFu) << 8u);
+	mem_write16(scroll_variable + 1u, new_scroll_y_low);
+	mem_write8(scroll_variable, ((uint16_t)layer_move_y_high >> 8) + mem_read8(scroll_variable) + carry);
 }
 
 /* Moves to the stage record's next entry and runs its start (by its first byte). */
@@ -1199,7 +1118,7 @@ void camera_next_entry(uint16_t *p_entry, uint16_t *p_entry_data)
 	stage_record_entry = entry;
 	next_data = CAMERA_ENTRY(entry)->data;
 	entry_data = next_data;
-	switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
 	{
 	case 0:
 	case 4:

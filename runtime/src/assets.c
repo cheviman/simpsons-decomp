@@ -3,7 +3,7 @@
  *    Description: the game's assets loaded back into the board's memories (game/assets.h)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    26-11-2026
+ *    Modified:    06-11-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -1418,52 +1418,6 @@ static int read_eeprom(const char *folder, const game_assets_memory *into)
 	return ok && give(into, GAME_ASSETS_EEPROM, 0, data, count);
 }
 
-/* ---- the set: set.txt, MAME's name of the set the assets are from ('#' a comment) ---- */
-
-/* The sets the game knows, in game/extract.h's order (machine.h's simpsons_version) */
-static const char *const SET_NAMES[] = { "simpsons", "simpsons2p", "simpsons2pj" };
-static int g_set;
-
-static int read_set(const char *folder)
-{
-	char full[1024], *text, *cursor, *line, *name = NULL;
-	int ok = 1;
-
-	g_set = 0;
-	snprintf(full, sizeof(full), "%s/set.txt", folder);
-	if (!(text = read_file(full, NULL)))
-		return 1;    /* (assets extracted before the versions: the base set's) */
-	cursor = text;
-	while (!name && (line = next_line(&cursor)) != NULL)
-	{
-		char *comment = strchr(line, '#'), *at = line;
-
-		if (comment)
-			*comment = 0;
-		name = next_token(&at);
-	}
-	if (!name)
-		ok = fail("set.txt names no set");
-	else
-	{
-		size_t set = 0;
-
-		while (set < sizeof(SET_NAMES) / sizeof(SET_NAMES[0]) && strcmp(SET_NAMES[set], name))
-			set++;
-		if (set == sizeof(SET_NAMES) / sizeof(SET_NAMES[0]))
-			ok = fail("set.txt: %s is no set the game knows", name);
-		else
-			g_set = (int)set;
-	}
-	free(text);
-	return ok;
-}
-
-int game_assets_set(void)
-{
-	return g_set;
-}
-
 /* ---- all of them ---- */
 
 const char *game_assets_load_into(const char *folder, const game_assets_memory into[GAME_ASSETS_REGIONS])
@@ -1484,24 +1438,10 @@ const char *game_assets_load_into(const char *folder, const game_assets_memory i
 	}
 	forget_kept(&g_kept[GAME_ASSETS_PROGRAM]);
 	forget_kept(&g_kept[GAME_ASSETS_SOUND]);
-	/* (a version's own assets, ASSETS/versions/SET, keep no tiles, sprites or sounds: they are the base's, two folders
-	   up, the same ROM files in every set: tools/extract_assets.py --version-of) */
-	char shared[1024], probe_path[1100];
-	FILE *probe;
-
-	snprintf(probe_path, sizeof(probe_path), "%s/tiles/tiles.txt", folder);
-	probe = fopen(probe_path, "rb");
-	if (probe)
-	{
-		fclose(probe);
-		snprintf(shared, sizeof(shared), "%s", folder);
-	}
-	else
-		snprintf(shared, sizeof(shared), "%s/../..", folder);
-	if (!read_sheets(shared, "tiles", GAME_ASSETS_TILES, 8, TILE_COLUMNS, TILE_BYTES, into)
-		|| !read_sheets(shared, "sprites", GAME_ASSETS_SPRITES, 16, SPRITE_COLUMNS, SPRITE_BYTES, into)
-		|| !read_samples(shared, into) || !read_program_data(folder, into) || !read_sound_data(folder, into)
-		|| !read_eeprom(folder, into) || !read_set(folder) || !order_kept(&g_kept[GAME_ASSETS_PROGRAM], "data")
+	if (!read_sheets(folder, "tiles", GAME_ASSETS_TILES, 8, TILE_COLUMNS, TILE_BYTES, into)
+		|| !read_sheets(folder, "sprites", GAME_ASSETS_SPRITES, 16, SPRITE_COLUMNS, SPRITE_BYTES, into)
+		|| !read_samples(folder, into) || !read_program_data(folder, into) || !read_sound_data(folder, into)
+		|| !read_eeprom(folder, into) || !order_kept(&g_kept[GAME_ASSETS_PROGRAM], "data")
 		|| !order_kept(&g_kept[GAME_ASSETS_SOUND], "sound_data"))
 		return g_problem[0] ? g_problem : "the assets do not load";
 	return NULL;

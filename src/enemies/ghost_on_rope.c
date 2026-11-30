@@ -3,7 +3,7 @@
  *    Description: stage 3's kind 9A object that hangs above and drops on the players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -114,7 +114,7 @@ uint16_t ghost_on_rope_hurt(uint16_t object)
 }
 
 /* Stops the hit object with the hit sound and a short wait. */
-void ghost_on_rope_hurt_start_4p(uint16_t object)
+void ghost_on_rope_hurt_start(uint16_t object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
@@ -125,23 +125,7 @@ void ghost_on_rope_hurt_start_4p(uint16_t object)
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	command = 0x6300u;
-	vector_queue_sound_4p(command);
-}
-
-/* Stops the hit object with the hit sound and a short wait. */
-void ghost_on_rope_hurt_start_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t action_step = 0;
-
-	OBJECT(object)->z_speed = 0;
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->timer = 8u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
-	command = 0x6300u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 }
 
 /* Flashes the hit object for 8 frames, then lets it fall (step FE). */
@@ -167,7 +151,7 @@ void ghost_on_rope_hurt_flash(uint16_t object)
 
 /* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
    and the knocked-down animation), left one vitality point. */
-uint16_t ghost_on_rope_fall_4p(uint16_t object, uint16_t behaviour_address)
+uint16_t ghost_on_rope_fall(uint16_t object, uint16_t behaviour_address)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0, nearest_player = 0;
@@ -182,59 +166,7 @@ uint16_t ghost_on_rope_fall_4p(uint16_t object, uint16_t behaviour_address)
 	OBJECT(object)->enemy_class = 0;
 	nearest_player = vector_choose_nearest_player(object);
 	command = 0x6C00u;
-	vector_queue_sound_4p(command);
-	vector_measure_target(object, nearest_player);
-	spawn_kind_90_effect(object);
-	behaviour_address = vector_enemy_hurt_become_goon(object);
-	OBJECT(object)->vitality = 1u;
-	return behaviour_address;
-}
-
-/* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
-   and the knocked-down animation), left one vitality point. */
-uint16_t ghost_on_rope_fall_2p(uint16_t object, uint16_t behaviour_address)
-{
-	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0, nearest_player = 0;
-
-	vector_apply_gravity(object, &ignored16, &landed);
-	if (landed == 0u)
-		return behaviour_address;
-	OBJECT(object)->entrance_pending = 0u;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->z_speed = 0;
-	OBJECT(object)->shadow_player = 0u;
-	OBJECT(object)->enemy_class = 0;
-	OBJECT(object)->entrance_pending = 0u;
-	nearest_player = vector_choose_nearest_player(object);
-	command = 0x6C00u;
-	vector_queue_sound_4p(command);
-	vector_measure_target(object, nearest_player);
-	spawn_kind_90_effect(object);
-	behaviour_address = vector_enemy_hurt_become_goon(object);
-	OBJECT(object)->vitality = 1u;
-	return behaviour_address;
-}
-
-/* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
-   and the knocked-down animation), left one vitality point. */
-uint16_t ghost_on_rope_fall_2pj(uint16_t object, uint16_t behaviour_address)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint16_t command = 0, ignored16 = 0, nearest_player = 0;
-
-	vector_apply_gravity(object, &ignored16, &landed);
-	if (landed == 0u)
-		return behaviour_address;
-	OBJECT(object)->entrance_pending = 0u;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->z_speed = 0;
-	OBJECT(object)->shadow_player = 0u;
-	OBJECT(object)->enemy_class = 0;
-	OBJECT(object)->entrance_pending = 0u;
-	nearest_player = vector_choose_nearest_player(object);
-	command = 0x6C00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
+	vector_queue_sound(command);
 	vector_measure_target(object, nearest_player);
 	spawn_kind_90_effect(object);
 	behaviour_address = vector_enemy_hurt_become_goon(object);
@@ -295,16 +227,16 @@ void ghost_on_rope_wait_mode(uint16_t object)
 
 /* Every 4 frames looks for the nearest player; within 64 pixels across and in depth, drops toward him
    from its place, with a sound. */
-uint16_t ghost_on_rope_watch_4p(uint16_t object, uint16_t step_handlers)
+uint16_t ghost_on_rope_watch(uint16_t object, uint16_t u)
 {
 	uint16_t command = 0;
 	uint8_t state = 0;
 	uint16_t target_dx = 0, target_dy = 0, stage_x = 0, drop_x_offset = 0, drop_x_offset_2 = 0;
 
 	if ((((uint16_t)((uint32_t)(uint8_t)frame_count << 8) >> 8) & 3u) != 0u)
-		return step_handlers;
-	step_handlers = vector_choose_nearest_player(object);
-	vector_measure_target(object, step_handlers);
+		return u;
+	u = vector_choose_nearest_player(object);
+	vector_measure_target(object, u);
 	target_dx = OBJECT(object)->target_dx;
 	if (target_dx < 0x40u)
 	{
@@ -320,57 +252,19 @@ uint16_t ghost_on_rope_watch_4p(uint16_t object, uint16_t step_handlers)
 			OBJECT(object)->ghost_on_rope.drop_x_offset = 0u - drop_x_offset_2;
 			OBJECT(object)->z_speed = -0x200;
 			command = 0x5000u;
-			vector_queue_sound_4p(command);
+			vector_queue_sound(command);
 			state = OBJECT(object)->state;
 			OBJECT(object)->state = state + 1u;
 			vector_face_direction(object);
-			return step_handlers;
+			return u;
 		}
 	}
-	return step_handlers;
-}
-
-/* Every 4 frames looks for the nearest player; within 64 pixels across and in depth, drops toward him
-   from its place, with a sound. */
-uint16_t ghost_on_rope_watch_2pj(uint16_t object, uint16_t step_handlers)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t command = 0;
-	uint8_t state = 0;
-	uint16_t target_dx = 0, target_dy = 0, stage_x = 0, drop_x_offset = 0, drop_x_offset_2 = 0;
-
-	if ((((uint16_t)((uint32_t)(uint8_t)frame_count << 8) >> 8) & 3u) != 0u)
-		return step_handlers;
-	step_handlers = vector_choose_nearest_player(object);
-	vector_measure_target(object, step_handlers);
-	target_dx = OBJECT(object)->target_dx;
-	if (target_dx < 0x40u)
-	{
-		target_dy = OBJECT(object)->target_dy;
-		if (target_dy < 0x40u)
-		{
-			OBJECT(object)->animation_flags = 0x80u;
-			OBJECT(object)->flags = 0xC8u;
-			stage_x = OBJECT(object)->ghost_on_rope.stage_x;
-			drop_x_offset = OBJECT(object)->ghost_on_rope.drop_x_offset;
-			OBJECT(object)->x = stage_x - camera_x + drop_x_offset;
-			drop_x_offset_2 = OBJECT(object)->ghost_on_rope.drop_x_offset;
-			OBJECT(object)->ghost_on_rope.drop_x_offset = 0u - drop_x_offset_2;
-			OBJECT(object)->z_speed = -0x200;
-			command = 0x5000u;
-			vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-			state = OBJECT(object)->state;
-			OBJECT(object)->state = state + 1u;
-			vector_face_direction(object);
-			return step_handlers;
-		}
-	}
-	return step_handlers;
+	return u;
 }
 
 /* When it has dropped near the ground, stops it there for a random 8 to 39 frames with its attacking hit
    box, facing the player. */
-uint16_t ghost_on_rope_drop(uint16_t object, uint16_t step_handlers)
+uint16_t ghost_on_rope_drop(uint16_t object, uint16_t u)
 {
 	uint16_t nearest_player = 0;
 	uint8_t state = 0;
@@ -378,7 +272,7 @@ uint16_t ghost_on_rope_drop(uint16_t object, uint16_t step_handlers)
 
 	z = OBJECT(object)->z;
 	if (z >= 0x10u)
-		return step_handlers;
+		return u;
 	OBJECT(object)->timer = (random_number & 0x1Fu) + 8u;
 	OBJECT(object)->z_speed = 0;
 	OBJECT(object)->animation = 0x80u;

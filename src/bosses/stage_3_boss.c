@@ -3,7 +3,7 @@
  *    Description: stage 3's two bosses (type 3E, kinds C4 and C3)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs one of stage 3's two bosses by its state */
-void stage_3_boss_4p(uint16_t object)
+void stage_3_boss(uint16_t object)
 {
 	uint32_t partner_ready = 0;
 	uint16_t ignored16 = 0, states = 0;
@@ -30,11 +30,11 @@ void stage_3_boss_4p(uint16_t object)
 		return;
 	case 2:
 		leftover_y = states;
-		stage_3_boss_enter_4p(object);
+		stage_3_boss_enter(object);
 		return;
 	case 4:
 		leftover_y = states;
-		stage_3_boss_arrive_4p(object, 0u);
+		stage_3_boss_arrive(object, 0u);
 		return;
 	case 6:
 		leftover_y = states;
@@ -48,7 +48,7 @@ void stage_3_boss_4p(uint16_t object)
 		stage_3_boss_leap(object, 0u);
 		return;
 	case 12:
-		stage_3_boss_attack_4p(object, 0u);
+		stage_3_boss_attack(object, 0u);
 		return;
 	case 14:
 	case 28:
@@ -87,7 +87,7 @@ void stage_3_boss_4p(uint16_t object)
 		return;
 	case 36:
 		leftover_y = states;
-		stage_3_boss_knocked_4p(object, 0u);
+		stage_3_boss_knocked(object, 0u);
 		return;
 	case 38:
 		leftover_y = states;
@@ -95,7 +95,7 @@ void stage_3_boss_4p(uint16_t object)
 		return;
 	case 40:
 		leftover_y = states;
-		stage_3_boss_defeated_4p(object);
+		stage_3_boss_defeated(object);
 		return;
 	case 42:
 		stage_3_boss_push(object, 0u);
@@ -104,122 +104,7 @@ void stage_3_boss_4p(uint16_t object)
 	case -14:
 	case -12:
 		leftover_y = states;
-		hurry_up_enter_4p(object);
-		return;
-	case -10:
-	case -8:
-		leftover_y = states;
-		hurry_up_next_player(object);
-		return;
-	case -6:
-		leftover_y = states;
-		hurry_up_go_to_player(object);
-		return;
-	case -4:
-		leftover_y = states;
-		hurry_up_hit(object);
-		return;
-	case -2:
-		leftover_y = states;
-		hurry_up_vanish(object);
-		return;
-	}
-}
-
-/* Runs one of stage 3's two bosses by its state */
-void stage_3_boss_2pj(uint16_t object)
-{
-	uint32_t partner_ready = 0;
-	uint16_t ignored16 = 0, states = 0;
-	uint8_t phase = 0;
-
-	OBJECT(object)->damage = 0u;
-	OBJECT(object)->attack = 0u;
-	phase = OBJECT(object)->stage_3_boss.phase;
-	states = stage_3_boss_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)phase << 1))
-	{
-	case 0:
-		leftover_y = states;
-		stage_3_boss_start(object, 0u);
-		return;
-	case 2:
-		leftover_y = states;
-		stage_3_boss_enter_2pj(object);
-		return;
-	case 4:
-		leftover_y = states;
-		stage_3_boss_arrive_2pj(object, 0u);
-		return;
-	case 6:
-		leftover_y = states;
-		stage_3_boss_wait(object, 0u);
-		return;
-	case 8:
-		stage_3_boss_walk(object, 0u);
-		return;
-	case 10:
-		leftover_y = states;
-		stage_3_boss_leap(object, 0u);
-		return;
-	case 12:
-		stage_3_boss_attack_2pj(object, 0u);
-		return;
-	case 14:
-	case 28:
-		stage_3_boss_strike(object, 0u);
-		return;
-	case 16:
-		stage_3_boss_follow_up(object, 0u);
-		return;
-	case 18:
-		stage_3_boss_reach_partner(object);
-		return;
-	case 20:
-		stage_3_boss_follow_partner(object);
-		return;
-	case 22:
-		leftover_y = states;
-		stage_3_boss_join(object, 0u);
-		return;
-	case 24:
-		leftover_y = states;
-		stage_3_boss_jump_on(object);
-		return;
-	case 26:
-		stage_3_boss_together(object, 0u);
-		return;
-	case 30:
-		leftover_y = states;
-		stage_3_boss_partner_ready(object, &ignored16, &partner_ready);
-		return;
-	case 32:
-		stage_3_boss_pause(object, 0u);
-		return;
-	case 34:
-		leftover_y = states;
-		stage_3_boss_flinch(object, 0u);
-		return;
-	case 36:
-		leftover_y = states;
-		stage_3_boss_knocked_2pj(object, 0u);
-		return;
-	case 38:
-		leftover_y = states;
-		stage_3_boss_down(object);
-		return;
-	case 40:
-		leftover_y = states;
-		sub_03D4F6(object);
-		return;
-	case 42:
-		stage_3_boss_push(object, 0u);
-		return;
-	case -16:
-	case -14:
-	case -12:
-		leftover_y = states;
-		hurry_up_enter_2pj(object);
+		hurry_up_enter(object);
 		return;
 	case -10:
 	case -8:
@@ -291,7 +176,7 @@ uint16_t stage_3_boss_start(uint16_t object, uint16_t object_2)
 }
 
 /* When the stage lets it, comes in from the right and tells the story's object */
-void stage_3_boss_enter_4p(uint16_t object)
+void stage_3_boss_enter(uint16_t object)
 {
 	uint16_t animation_number = 0, command = 0, marker = 0, state_wait = 0, x_speed = 0;
 	uint8_t second = 0;
@@ -318,45 +203,12 @@ void stage_3_boss_enter_4p(uint16_t object)
 	marker = stored_marker;
 	OBJECT(marker)->behaviour = (OBJECT(marker)->behaviour & 0xFFu) | 0x100u;
 	command = 0x6000u;
-	vector_queue_sound_4p(command);
-	leftover_y = marker;
-}
-
-/* When the stage lets it, comes in from the right and tells the story's object */
-void stage_3_boss_enter_2pj(uint16_t object)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t animation_number = 0, command = 0, marker = 0, state_wait = 0, x_speed = 0;
-	uint8_t second = 0;
-	uint16_t stored_marker = 0;
-
-	if (stage_scrolls_on != 0u)
-		return;
-	OBJECT(object)->entrance_pending = 0u;
-	boss_arrived = 1u;
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->attributes = 0x60u;
-	OBJECT(object)->x = 0x1A0u;
-	OBJECT(object)->y = 0xE8u;
-	state_wait = 0x2E0u;
-	animation_number = 0x81E8u;
-	stage_boss_set_state(object, state_wait, animation_number);
-	x_speed = 0xFF40u;
-	second = OBJECT(object)->stage_3_boss.second;
-	if (second != 0u)
-		x_speed = 0xFEE0u;
-	OBJECT(object)->x_speed = x_speed;
-	OBJECT(object)->y_speed = -0x20;
-	stored_marker = io_read16(stage_kept_object);
-	marker = stored_marker;
-	OBJECT(marker)->behaviour = (OBJECT(marker)->behaviour & 0xFFu) | 0x100u;
-	command = 0x6000u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	leftover_y = marker;
 }
 
 /* Arrives, with its cry, and waits */
-uint16_t stage_3_boss_arrive_4p(uint16_t object, uint16_t child)
+uint16_t stage_3_boss_arrive(uint16_t object, uint16_t child)
 {
 	uint32_t carry = 0;
 	uint16_t animation_number = 0, child_object = 0, command = 0, marker = 0, state_wait = 0;
@@ -374,7 +226,7 @@ uint16_t stage_3_boss_arrive_4p(uint16_t object, uint16_t child)
 		marker = stored_marker;
 		OBJECT(marker)->behaviour &= 0xFFu;
 		command = 0x6000u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		leftover_y = marker;
 		return child;
 	}
@@ -386,45 +238,7 @@ uint16_t stage_3_boss_arrive_4p(uint16_t object, uint16_t child)
 	if (second != 0u)
 		return child;
 	command = 0x3F35u;
-	vector_queue_sound_4p(command);
-	leftover_y = stage_3_boss_arrive_child_ADDRESS;
-	child_object = stage_3_boss_arrive_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &child, &carry);
-	return child;
-}
-
-/* Arrives, with its cry, and waits */
-uint16_t stage_3_boss_arrive_2pj(uint16_t object, uint16_t child)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint16_t animation_number = 0, child_object = 0, command = 0, marker = 0, state_wait = 0;
-	uint8_t wait = 0, wait_2 = 0, second = 0;
-	uint16_t stored_marker = 0;
-
-	wait = OBJECT(object)->stage_3_boss.wait;
-	OBJECT(object)->stage_3_boss.wait = wait - 1u;
-	if (wait != 1u)
-	{
-		wait_2 = OBJECT(object)->stage_3_boss.wait;
-		if (wait_2 != 0x14u)
-			return child;
-		stored_marker = io_read16(stage_kept_object);
-		marker = stored_marker;
-		OBJECT(marker)->behaviour &= 0xFFu;
-		command = 0x6000u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-		leftover_y = marker;
-		return child;
-	}
-	leftover_y = 0x3C0u;
-	state_wait = 0x3C0u;
-	animation_number = 0x8900u;
-	stage_boss_set_state(object, state_wait, animation_number);
-	second = OBJECT(object)->stage_3_boss.second;
-	if (second != 0u)
-		return child;
-	command = 0x3F35u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
+	vector_queue_sound(command);
 	leftover_y = stage_3_boss_arrive_child_ADDRESS;
 	child_object = stage_3_boss_arrive_child_ADDRESS;
 	spawn_list_2_child(object, child_object, &child, &carry);
@@ -432,7 +246,7 @@ uint16_t stage_3_boss_arrive_2pj(uint16_t object, uint16_t child)
 }
 
 /* Waits, then walks */
-uint16_t stage_3_boss_wait(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_wait(uint16_t object, uint16_t u)
 {
 	uint8_t wait = 0;
 
@@ -440,7 +254,7 @@ uint16_t stage_3_boss_wait(uint16_t object, uint16_t child_handlers)
 	OBJECT(object)->stage_3_boss.wait = wait - 1u;
 	if (wait == 1u)
 		return stage_3_boss_start_walk(object);
-	return child_handlers;
+	return u;
 }
 
 /* Takes the carrying state (13) and picks a target */
@@ -531,7 +345,7 @@ uint16_t stage_3_boss_together(uint16_t object, uint16_t other_object)
 }
 
 /* Walks at its target, stopping after a while, and attacks it in reach */
-uint16_t stage_3_boss_walk(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_walk(uint16_t object, uint16_t u)
 {
 	uint16_t animation_number = 0, distance = 0, state_wait = 0, target = 0;
 	uint8_t walk_time = 0, second = 0;
@@ -544,7 +358,7 @@ uint16_t stage_3_boss_walk(uint16_t object, uint16_t child_handlers)
 		state_wait = 0x1500u;
 		animation_number = 0x8300u;
 		stage_boss_set_state(object, state_wait, animation_number);
-		return stage_3_boss_push(object, child_handlers);
+		return stage_3_boss_push(object, u);
 	}
 	chase_target = OBJECT(object)->stage_3_boss.chase_target;
 	target = chase_target;
@@ -567,7 +381,7 @@ uint16_t stage_3_boss_walk(uint16_t object, uint16_t child_handlers)
 }
 
 /* Faces its target and attacks now or after a pause */
-uint16_t stage_3_boss_attack_or_wait_4p(uint16_t object, uint16_t target)
+uint16_t stage_3_boss_attack_or_wait(uint16_t object, uint16_t target)
 {
 	uint8_t attributes = 0;
 	uint16_t boxes = 0;
@@ -604,54 +418,6 @@ uint16_t stage_3_boss_attack_or_wait_4p(uint16_t object, uint16_t target)
 	}
 	second = OBJECT(object)->stage_3_boss.second;
 	if (stage_3_boss_slow_attack_chances_by_players[(int8_t)player_count - 1] < ((random_number ^ second) & 0xFu))
-	{
-		OBJECT(object)->stage_3_boss.phase = 6u;
-		OBJECT(object)->stage_3_boss.wait = 1u;
-		return stage_3_boss_update(object, target);
-	}
-	OBJECT(object)->stage_3_boss.phase = 6u;
-	OBJECT(object)->stage_3_boss.wait = 0xEu;
-	return stage_3_boss_update(object, target);
-}
-
-/* Faces its target and attacks now or after a pause */
-uint16_t stage_3_boss_attack_or_wait_2pj(uint16_t object, uint16_t target)
-{
-	uint8_t attributes = 0;
-	uint16_t boxes = 0;
-	uint8_t attributes_2 = 0, second = 0;
-	uint16_t own_x = 0, target_x = 0, z = 0;
-
-	boxes = stage_3_boss_attack_box_ADDRESS;
-	stage_3_boss_set_hit_box(object, boxes);
-	attributes_2 = OBJECT(object)->attributes;
-	attributes = attributes_2 | 0x40u;
-	own_x = OBJECT(object)->x;
-	target_x = OBJECT(target)->x;
-	if ((int16_t)own_x < (int16_t)target_x)
-		attributes &= 0xBFu;
-	OBJECT(object)->attributes = attributes;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->y_speed = 0;
-	if (player_count != 1u)
-	{
-		z = OBJECT(target)->z;
-		if (z == 0u)
-		{
-			second = OBJECT(object)->stage_3_boss.second;
-			if (((random_number ^ second) & 0xFu) <= rom_03DF35[(int8_t)player_count])
-			{
-				OBJECT(object)->stage_3_boss.phase = 6u;
-				OBJECT(object)->stage_3_boss.wait = 0xEu;
-				return stage_3_boss_update(object, target);
-			}
-		}
-		OBJECT(object)->stage_3_boss.phase = 6u;
-		OBJECT(object)->stage_3_boss.wait = 1u;
-		return stage_3_boss_update(object, target);
-	}
-	second = OBJECT(object)->stage_3_boss.second;
-	if (rom_03DF35[(int8_t)player_count] < ((random_number ^ second) & 0xFu))
 	{
 		OBJECT(object)->stage_3_boss.phase = 6u;
 		OBJECT(object)->stage_3_boss.wait = 1u;
@@ -708,7 +474,7 @@ uint16_t stage_3_boss_move(uint16_t object, uint16_t target)
 }
 
 /* Picks its attack: a strike, a leap (the second, at a player down) or the carried one's */
-uint16_t stage_3_boss_attack_4p(uint16_t object, uint16_t other_object)
+uint16_t stage_3_boss_attack(uint16_t object, uint16_t other_object)
 {
 	uint16_t animation_number = 0, box = 0, state_wait = 0, u = 0;
 	uint8_t wait = 0, together = 0, target_state = 0, second = 0, z_low = 0;
@@ -748,68 +514,6 @@ uint16_t stage_3_boss_attack_4p(uint16_t object, uint16_t other_object)
 	{
 		box = stage_3_boss_strike_box_ADDRESS;
 		stage_boss_set_hit_box(object, box);
-		leftover_y = 0x800u;
-		state_wait = 0x800u;
-		animation_number = 0x8400u;
-		stage_boss_set_state(object, state_wait, animation_number);
-		return other_object;
-	}
-	state_wait = 0x500u;
-	animation_number = 0x8200u;
-	stage_boss_set_state(object, state_wait, animation_number);
-	stage_boss_set_airborne(object);
-	OBJECT(object)->flags = 0x80u;
-	u = 0x580u;
-	leftover_y = 0x400u;
-	z_low = (uint8_t)OBJECT(object)->z;
-	OBJECT(object)->z = (OBJECT(object)->z & 0xFF00u) | (z_low + 1u & 0xFFu);
-	u = stage_boss_knock_away(object, u);
-	stage_boss_move_on_screen(object);
-	return u;
-}
-
-/* Picks its attack: a strike, a leap (the second, at a player down) or the carried one's */
-uint16_t stage_3_boss_attack_2pj(uint16_t object, uint16_t other_object)
-{
-	uint16_t animation_number = 0, box = 0, state_wait = 0, u = 0;
-	uint8_t wait = 0, together = 0, target_state = 0, second = 0, z_low = 0;
-	uint16_t partner = 0, chase_target = 0;
-
-	wait = OBJECT(object)->stage_3_boss.wait;
-	OBJECT(object)->stage_3_boss.wait = wait - 1u;
-	if (wait != 1u)
-		return stage_3_boss_update(object, other_object);
-	stage_boss_shield(object);
-	together = OBJECT(object)->stage_3_boss.together;
-	if (together != 0u)
-	{
-		state_wait = 0xE00u;
-		animation_number = 0x8800u;
-		stage_boss_set_state(object, state_wait, animation_number);
-		partner = OBJECT(object)->stage_3_boss.partner;
-		other_object = partner;
-		OBJECT(other_object)->x_speed = 0;
-		OBJECT(other_object)->y_speed = 0;
-		OBJECT(other_object)->z_speed = 0;
-		return stage_3_boss_update(object, other_object);
-	}
-	chase_target = OBJECT(object)->stage_3_boss.chase_target;
-	other_object = chase_target;
-	target_state = OBJECT(other_object)->state;
-	if (target_state != 1u)
-	{
-		u = stage_boss_face_nearest_player(object);
-		state_wait = 0x700u;
-		animation_number = 0x8300u;
-		stage_boss_set_state(object, state_wait, animation_number);
-		return stage_3_boss_strike(object, u);
-	}
-	second = OBJECT(object)->stage_3_boss.second;
-	if (second != 1u)
-	{
-		box = stage_3_boss_strike_box_ADDRESS;
-		stage_boss_set_hit_box(object, box);
-		stage_boss_unshield(object);
 		leftover_y = 0x800u;
 		state_wait = 0x800u;
 		animation_number = 0x8400u;
@@ -831,34 +535,34 @@ uint16_t stage_3_boss_attack_2pj(uint16_t object, uint16_t other_object)
 }
 
 /* A strike that pushes without damage */
-uint16_t stage_3_boss_push(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_push(uint16_t object, uint16_t u)
 {
 	uint16_t damage = 0;
 
 	damage = 0x11u;
-	return stage_3_boss_strike_frames(object, damage, child_handlers);
+	return stage_3_boss_strike_frames(object, damage, u);
 }
 
 /* Its follow-up strike (damage 4) */
-uint16_t stage_3_boss_follow_up(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_follow_up(uint16_t object, uint16_t u)
 {
 	uint16_t damage = 0;
 
 	damage = 0x401u;
-	return stage_3_boss_strike_frames(object, damage, child_handlers);
+	return stage_3_boss_strike_frames(object, damage, u);
 }
 
 /* Its strike (damage 8) */
-uint16_t stage_3_boss_strike(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_strike(uint16_t object, uint16_t u)
 {
 	uint16_t damage = 0;
 
 	damage = 0x801u;
-	return stage_3_boss_strike_frames(object, damage, child_handlers);
+	return stage_3_boss_strike_frames(object, damage, u);
 }
 
 /* A strike's damage on its attack frames, then walking or a follow-up */
-uint16_t stage_3_boss_strike_frames_4p(uint16_t object, uint16_t damage, uint16_t child_handlers)
+uint16_t stage_3_boss_strike_frames(uint16_t object, uint16_t damage, uint16_t u)
 {
 	uint32_t animation_ended = 0;
 	uint16_t animation_number = 0, box = 0, state_wait = 0;
@@ -866,7 +570,7 @@ uint16_t stage_3_boss_strike_frames_4p(uint16_t object, uint16_t damage, uint16_
 
 	animation_ended = stage_boss_attack_frame(object, damage);
 	if (animation_ended == 0u)
-		return stage_3_boss_update(object, child_handlers);
+		return stage_3_boss_update(object, u);
 	OBJECT(object)->damage = 0u;
 	OBJECT(object)->attack = 0u;
 	together = OBJECT(object)->stage_3_boss.together;
@@ -884,41 +588,10 @@ uint16_t stage_3_boss_strike_frames_4p(uint16_t object, uint16_t damage, uint16_
 			state_wait = 0x800u;
 			animation_number = 0x8400u;
 			stage_boss_set_state(object, state_wait, animation_number);
-			return child_handlers;
+			return u;
 		}
 	}
 	return stage_3_boss_start_walk(object);
-}
-
-/* A strike's damage on its attack frames, then walking or a follow-up */
-uint16_t stage_3_boss_strike_frames_2pj(uint16_t object, uint16_t damage, uint16_t child_handlers)
-{
-	uint32_t animation_ended = 0;
-	uint16_t animation_number = 0, box = 0, state_wait = 0;
-	uint8_t together = 0, second = 0, phase = 0;
-
-	animation_ended = stage_boss_attack_frame(object, damage);
-	if (animation_ended == 0u)
-		return stage_3_boss_update(object, child_handlers);
-	OBJECT(object)->damage = 0u;
-	OBJECT(object)->attack = 0u;
-	together = OBJECT(object)->stage_3_boss.together;
-	if (together != 0u)
-		return stage_3_boss_start_together(object);
-	second = OBJECT(object)->stage_3_boss.second;
-	if (second == 1u)
-		return stage_3_boss_start_walk(object);
-	phase = OBJECT(object)->stage_3_boss.phase;
-	if (phase == 8u || stage_3_boss_follow_up_chances_by_players[(int8_t)player_count] < random_number)
-		return stage_3_boss_start_walk(object);
-	box = stage_3_boss_strike_box_ADDRESS;
-	stage_boss_set_hit_box(object, box);
-	stage_boss_unshield(object);
-	leftover_y = 0x800u;
-	state_wait = 0x800u;
-	animation_number = 0x8400u;
-	stage_boss_set_state(object, state_wait, animation_number);
-	return child_handlers;
 }
 
 /* Waits, then walks (or carries) */
@@ -937,29 +610,29 @@ uint16_t stage_3_boss_pause(uint16_t object, uint16_t other_object)
 }
 
 /* In the air on its leap; walks on landing */
-uint16_t stage_3_boss_leap(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_leap(uint16_t object, uint16_t u)
 {
 	uint32_t landed = 0;
 
 	landed = stage_boss_move_on_screen(object);
 	if (landed)
 		return stage_3_boss_start_walk(object);
-	return child_handlers;
+	return u;
 }
 
 /* Flinches until its animation ends */
-uint16_t stage_3_boss_flinch(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_flinch(uint16_t object, uint16_t u)
 {
 	uint8_t animation_flags = 0;
 
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) != 0u)
 		return stage_3_boss_start_walk(object);
-	return child_handlers;
+	return u;
 }
 
 /* Knocked away; walks on landing, or lies beaten */
-uint16_t stage_3_boss_knocked_4p(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_knocked(uint16_t object, uint16_t u)
 {
 	uint32_t landed = 0;
 	uint16_t animation_number = 0, command = 0, partner_boss = 0, state_wait = 0;
@@ -968,7 +641,7 @@ uint16_t stage_3_boss_knocked_4p(uint16_t object, uint16_t child_handlers)
 
 	landed = stage_boss_move_on_screen(object);
 	if (landed == 0u)
-		return child_handlers;
+		return u;
 	vitality = OBJECT(object)->vitality;
 	if (vitality != 0u)
 		return stage_3_boss_start_walk(object);
@@ -978,7 +651,7 @@ uint16_t stage_3_boss_knocked_4p(uint16_t object, uint16_t child_handlers)
 	if ((int8_t)partner_phase >= 0x13)
 	{
 		command = 0u;
-		vector_queue_sound_4p(command);
+		vector_queue_sound(command);
 		command = 0x9800u;
 		vector_queue_sound_unless_attract(command);
 	}
@@ -989,43 +662,7 @@ uint16_t stage_3_boss_knocked_4p(uint16_t object, uint16_t child_handlers)
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->damage = 0u;
 	OBJECT(object)->attack = 0u;
-	return child_handlers;
-}
-
-/* Knocked away; walks on landing, or lies beaten */
-uint16_t stage_3_boss_knocked_2pj(uint16_t object, uint16_t child_handlers)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, landed = 0;
-	uint8_t a = 0;
-	uint16_t animation_number = 0, command = 0, partner_boss = 0, state_wait = 0;
-	uint8_t vitality = 0, partner_phase = 0;
-	uint16_t partner = 0;
-
-	landed = stage_boss_move_on_screen(object);
-	if (landed == 0u)
-		return child_handlers;
-	vitality = OBJECT(object)->vitality;
-	if (vitality != 0u)
-		return stage_3_boss_start_walk(object);
-	partner = OBJECT(object)->stage_3_boss.partner;
-	partner_boss = partner;
-	partner_phase = OBJECT(partner_boss)->stage_3_boss.phase;
-	a = partner_phase;
-	if ((int8_t)a >= 0x13 && (int8_t)a <= 0x14)
-	{
-		command = 0u;
-		vector_queue_sound_2pj(command, &zero, &negative, &overflow, &landed);
-		command = 0x9800u;
-		vector_queue_sound_unless_attract(command);
-	}
-	leftover_y = 0x133Cu;
-	state_wait = 0x133Cu;
-	animation_number = 0x8600u;
-	stage_boss_set_state(object, state_wait, animation_number);
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->damage = 0u;
-	OBJECT(object)->attack = 0u;
-	return child_handlers;
+	return u;
 }
 
 /* Lies beaten, then blinks out */
@@ -1045,13 +682,13 @@ void stage_3_boss_down(uint16_t object)
 }
 
 /* Blinks out; the last of the two marks the bosses beaten and moves the stage on */
-void stage_3_boss_defeated_4p(uint16_t object)
+void stage_3_boss_defeated(uint16_t object)
 {
 	uint32_t gone = 0;
 	uint16_t command = 0, other_object = 0;
 	uint16_t partner = 0, stored_marker = 0;
 
-	gone = stage_boss_blink_out_4p(object);
+	gone = stage_boss_blink_out(object);
 	if (gone == 0u)
 		return;
 	OBJECT(object)->flags = 0u;
@@ -1063,37 +700,7 @@ void stage_3_boss_defeated_4p(uint16_t object)
 		return;
 	}
 	command = 0x6000u;
-	vector_queue_sound_4p(command);
-	stored_marker = io_read16(stage_kept_object);
-	other_object = stored_marker;
-	OBJECT(other_object)->behaviour = (OBJECT(other_object)->behaviour & 0xFFu) | 0x100u;
-	boss_beaten = 1u;
-	step_phase++;
-	step_subphase = 1u;
-	step_countdown = 0u;
-	leftover_y = other_object;
-}
-
-/* Blinks out; the last of the two marks the bosses beaten and moves the stage on */
-void stage_3_boss_defeated_2pj(uint16_t object, uint16_t d)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, gone = 0;
-	uint16_t command = 0, other_object = 0;
-	uint16_t partner = 0, stored_marker = 0;
-
-	gone = stage_boss_blink_out_2pj(object, d);
-	if (gone == 0u)
-		return;
-	OBJECT(object)->flags = 0u;
-	partner = OBJECT(object)->stage_3_boss.partner;
-	other_object = partner;
-	if (OBJECT(other_object)->flags != 0u)
-	{
-		leftover_y = other_object;
-		return;
-	}
-	command = 0x6000u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &gone);
+	vector_queue_sound(command);
 	stored_marker = io_read16(stage_kept_object);
 	other_object = stored_marker;
 	OBJECT(other_object)->behaviour = (OBJECT(other_object)->behaviour & 0xFFu) | 0x100u;
@@ -1338,7 +945,7 @@ void stage_3_boss_jump_on(uint16_t object)
 }
 
 /* After its wait the two are one: the partner carried, a shared hit box */
-uint16_t stage_3_boss_join(uint16_t object, uint16_t child_handlers)
+uint16_t stage_3_boss_join(uint16_t object, uint16_t u)
 {
 	uint16_t boxes = 0, partner = 0;
 	uint8_t wait = 0;
@@ -1347,7 +954,7 @@ uint16_t stage_3_boss_join(uint16_t object, uint16_t child_handlers)
 	wait = OBJECT(object)->stage_3_boss.wait;
 	OBJECT(object)->stage_3_boss.wait = wait - 1u;
 	if (wait != 1u)
-		return child_handlers;
+		return u;
 	partner_2 = OBJECT(object)->stage_3_boss.partner;
 	partner = partner_2;
 	OBJECT(partner)->stage_3_boss.phase = 0xDu;
@@ -1420,12 +1027,4 @@ void stage_3_boss_walk_speed(uint16_t object, uint16_t direction)
 	}
 	speeds_by_rank = stage_3_boss_walk_speeds_2_ADDRESS;
 	stage_boss_walk_by_rank(object, speeds_by_rank, direction);
-}
-
-void sub_03D4F6(uint16_t object)
-{
-	uint16_t d = 0;
-
-	d = 0x500u;
-	stage_3_boss_defeated_2pj(object, d);
 }

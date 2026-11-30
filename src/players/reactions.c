@@ -3,7 +3,7 @@
  *    Description: what touches a player each frame: pickups, weapons, blows by their strength, another player's team-up
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,7 @@
 /* Every state's end: counts the blinking down after joining, takes what touched the player by its
    strength (a pickup, a weapon, a blow, or another player's offer of a team move, which teams the two up
    by their characters), and moves it. */
-void player_take_touches_4p(uint16_t kind, uint16_t player)
+void player_take_touches(uint16_t kind, uint16_t player)
 {
 	uint8_t box_width = 0, hit_kind = 0, move = 0;
 	uint16_t balloon_value = 0, effect_state = 0, facing = 0, other = 0, partner = 0, player_vars = 0, team_member = 0, team_move = 0, team_sound = 0;
@@ -105,7 +105,7 @@ void player_take_touches_4p(uint16_t kind, uint16_t player)
 		OBJECT(other)->player.partner = player;
 		kind_3 = OBJECT(player)->kind;
 		kind_4 = OBJECT(other)->kind;
-		team_move_record = team_moves_by_characters_ADDRESS_4p + (uint8_t)(((((((uint32_t)kind_3 << 1) << 1) + kind_4) << 1) << 1) << 1);
+		team_move_record = team_moves_by_characters_ADDRESS + (uint8_t)(((((((uint32_t)kind_3 << 1) << 1) + kind_4) << 1) << 1) << 1);
 		team_move = team_move_record + 1u;
 		move = TEAM_MOVE(team_move_record)->move;
 		OBJECT(player)->player.team_move_number = move;
@@ -116,7 +116,7 @@ void player_take_touches_4p(uint16_t kind, uint16_t player)
 		OBJECT(other)->player.hold_presses = 0xFFu;
 		sound = TEAM_MOVE(team_move - 0x1u)->sound;
 		team_sound = sound;
-		vector_queue_sound_4p(team_sound);
+		vector_queue_sound(team_sound);
 		first_object_address = team_move;
 		first_object_offset = (uint32_t)TEAM_MOVE(first_object_address - 0x1u)->first_object << 2;
 		team_member = OBJECT_ADDRESS(0) + first_object_offset;
@@ -181,10 +181,10 @@ void player_take_touches_4p(uint16_t kind, uint16_t player)
 		player_get_grabbed(player);
 		return;
 	case 8:
-		player_take_stun_blow_4p(player);
+		player_take_stun_blow(player);
 		return;
 	case 10:
-		player_take_stun_blow_2_4p(kind, player);
+		player_take_stun_blow_2(kind, player);
 		return;
 	case 12:
 		player_take_knockaway_blow(player);
@@ -217,220 +217,7 @@ void player_take_touches_4p(uint16_t kind, uint16_t player)
 	case -12:
 	case -10:
 	case -8:
-		player_eat_food_4p(player);
-		return;
-	}
-}
-
-/* Every state's end: counts the blinking down after joining, takes what touched the player by its
-   strength (a pickup, a weapon, a blow, or another player's offer of a team move, which teams the two up
-   by their characters), and moves it. */
-void player_take_touches_2pj(uint16_t kind, uint16_t player)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t box_width = 0, hit_kind = 0, move = 0;
-	uint16_t balloon_value = 0, effect_state = 0, facing = 0, other = 0, partner = 0, player_vars = 0, team_member = 0, team_move = 0, team_sound = 0, x = 0;
-	uint16_t saved_team_member = 0;
-	uint8_t blink_frames = 0, blink_frames_2 = 0, hit = 0, blink_frames_3 = 0, teamed = 0, teamed_2 = 0, hit_2 = 0, kind_2 = 0, team_move_number = 0, kind_3 = 0, kind_4 = 0, team_move_number_2 = 0, attributes = 0;
-	uint16_t running_values = 0, hit_by = 0, team_move_record = 0, sound = 0, first_object_address = 0, first_object_offset = 0, first_direction_address = 0, second_object_offset = 0, second_direction_address = 0, second_x = 0, first_x = 0, partner_2 = 0, hit_offset = 0;
-
-	blink_frames = OBJECT(player)->player.blink_frames;
-	if (blink_frames != 0u)
-	{
-		blink_frames_2 = OBJECT(player)->player.blink_frames;
-		OBJECT(player)->player.blink_frames = blink_frames_2 - 1u;
-		if (blink_frames_2 == 1u)
-		{
-			OBJECT(player)->flags = 0xC0u;
-			running_values = io_read16(running_player_values);
-			player_vars = running_values;
-			PLAYER_VALUES(player_vars)->entry_status = 2u;
-			effect_state = 0xF00u;
-			player_start_effect(kind, player, effect_state);
-			player_check_motion_2p(player);
-			return;
-		}
-		player_blink(player);
-		player_check_motion_2p(player);
-		return;
-	}
-	if ((OBJECT(player)->flags & 0x20u) == 0u)
-	{
-		player_check_motion_2p(player);
-		return;
-	}
-	hit = OBJECT(player)->hit;
-	hit_kind = hit;
-	if (hit == 0u)
-	{
-		player_check_motion_2p(player);
-		return;
-	}
-	if ((int8_t)hit_kind < -0x10)
-	{
-		if ((int8_t)hit_kind > -0x7D)
-		{
-			player_check_motion_2p(player);
-			return;
-		}
-		hit_by = OBJECT(player)->hit_by;
-		other = hit_by;
-		blink_frames_3 = OBJECT(other)->player.blink_frames;
-		if (blink_frames_3 != 0u)
-		{
-			player_check_motion_2p(player);
-			return;
-		}
-		teamed = OBJECT(player)->player.teamed;
-		if ((int8_t)teamed < 0)
-		{
-			player_check_motion_2p(player);
-			return;
-		}
-		teamed_2 = OBJECT(other)->player.teamed;
-		if ((int8_t)teamed_2 < 0)
-		{
-			player_check_motion_2p(player);
-			return;
-		}
-		OBJECT(player)->player.heavy_object_presses = 0u;
-		hit_2 = OBJECT(other)->hit;
-		kind_2 = OBJECT(player)->kind;
-		if ((uint8_t)(hit_2 + 0x80u) != kind_2)
-		{
-			player_check_motion_2p(player);
-			return;
-		}
-		team_move_number = OBJECT(player)->player.team_move_number;
-		box_width = team_move_box_widths[(int8_t)team_move_number];
-		OBJECT(player)->box_width = box_width;
-		OBJECT(other)->box_width = box_width;
-		player_stop(player);
-		OBJECT(other)->x_speed = 0;
-		OBJECT(other)->y_speed = 0;
-		OBJECT(other)->z_speed = 0;
-		OBJECT(player)->damage = 0u;
-		OBJECT(player)->attack = 0u;
-		OBJECT(other)->damage = 0u;
-		OBJECT(other)->attack = 0u;
-		OBJECT(player)->player.partner = other;
-		OBJECT(other)->player.partner = player;
-		kind_3 = OBJECT(player)->kind;
-		kind_4 = OBJECT(other)->kind;
-		team_move_record = team_moves_by_characters_ADDRESS_2pj + (uint8_t)(((((((uint32_t)kind_3 << 1) << 1) + kind_4) << 1) << 1) << 1);
-		team_move = team_move_record + 1u;
-		move = TEAM_MOVE(team_move_record)->move;
-		OBJECT(player)->player.team_move_number = move;
-		OBJECT(other)->player.team_move_number = move;
-		OBJECT(player)->player.teamed = 0xFFu;
-		OBJECT(other)->player.teamed = 0xFFu;
-		OBJECT(player)->player.hold_presses = 0xFFu;
-		OBJECT(other)->player.hold_presses = 0xFFu;
-		sound = TEAM_MOVE(team_move - 0x1u)->sound;
-		team_sound = sound;
-		vector_queue_sound_2pj(team_sound, &zero, &negative, &overflow, &carry);
-		first_object_address = team_move;
-		first_object_offset = (uint32_t)TEAM_MOVE(first_object_address - 0x1u)->first_object << 2;
-		team_member = OBJECT_ADDRESS(0) + first_object_offset;
-		first_direction_address = first_object_address + 1u;
-		team_move = first_direction_address + 1u;
-		OBJECT(team_member)->target_direction = TEAM_MOVE(first_direction_address - 0x2u)->direction;
-		team_move_number_2 = OBJECT(player)->player.team_move_number;
-		OBJECT(team_member)->animation = team_move_number_2 - 0x20u;
-		OBJECT(team_member)->parameter = 0x30u;
-		saved_team_member = team_member;
-		second_object_offset = (uint32_t)TEAM_MOVE(team_move - 0x3u)->second_object << 2;
-		team_member = OBJECT_ADDRESS(0) + second_object_offset;
-		second_direction_address = team_move - 1u;
-		facing = second_direction_address;
-		OBJECT(team_member)->target_direction = TEAM_MOVE(second_direction_address - 0x2u)->direction - 1u;
-		OBJECT(team_member)->flags = 4u;
-		OBJECT(team_member)->parameter = 0x39u;
-		balloon_value = (team_sound & 0xFFu) | 0x300u;
-		player_show_balloon(facing, player, balloon_value);
-		second_x = OBJECT(team_member)->x;
-		team_member = saved_team_member;
-		facing += 4u;
-		first_x = OBJECT(team_member)->x;
-		if ((int16_t)second_x < (int16_t)first_x)
-			facing++;
-		attributes = OBJECT(team_member)->attributes;
-		OBJECT(team_member)->attributes = (attributes & 0xBFu) | SECOND_OBJECT_FACING(facing);
-		partner_2 = OBJECT(player)->player.partner;
-		partner = partner_2;
-		player_team_follow(partner, player);
-		player_check_motion_2p(player);
-		return;
-	}
-	if ((int8_t)hit_kind >= 0x10)
-	{
-		player_check_motion_2p(player);
-		return;
-	}
-	hit_offset = (int8_t)((uint32_t)hit_kind << 1);
-	x = player_take_touches_table_ADDRESS_2pj;
-	switch ((int16_t)hit_offset)
-	{
-	case 0:
-	case 22:
-	case 24:
-	case 30:
-	case -32:
-	case -30:
-	case -28:
-	case -26:
-	case -6:
-	case -4:
-	case -2:
-		player_check_motion_2p(player);
-		return;
-	case 2:
-		player_take_blow(player);
-		return;
-	case 4:
-		player_take_heavy_blow(player);
-		return;
-	case 6:
-		player_get_grabbed(player);
-		return;
-	case 8:
-		player_take_stun_blow_2pj(player);
-		return;
-	case 10:
-		player_take_stun_blow_2_2pj(kind, player);
-		return;
-	case 12:
-		player_take_knockaway_blow(player);
-		return;
-	case 14:
-		player_squash(player);
-		return;
-	case 16:
-		player_take_fling_blow(player);
-		return;
-	case 18:
-		player_take_knockdown_blow(player);
-		return;
-	case 20:
-		player_knock_up(player);
-		return;
-	case 26:
-		player_take_pose_blow(player);
-		return;
-	case -24:
-	case -22:
-		player_pick_up_item(player);
-		return;
-	case -20:
-	case -18:
-	case -16:
-		player_pick_up_weapon(player);
-		return;
-	case -14:
-	case -12:
-	case -10:
-	case -8:
-		sub_039402(x, player);
+		player_eat_food(player);
 		return;
 	}
 }
@@ -596,7 +383,7 @@ void player_pick_up_weapon(uint16_t player)
 
 /* Food (strength F9-FC): its life goes up by pickup_vitality (at most 28), to the partner with less life
    when teamed, with its voice and a balloon; it picks it up (state 1D). */
-void player_eat_food_4p(uint16_t player)
+void player_eat_food(uint16_t player)
 {
 	uint32_t same_vitality = 0, less_vitality = 0;
 	uint8_t vitality = 0, vitality_2 = 0;
@@ -634,7 +421,7 @@ void player_eat_food_4p(uint16_t player)
 			player = partner;
 	}
 	command = 0x3F0Cu;
-	player_play_voice_4p(player, command);
+	player_play_voice(player, command);
 	balloon_value = 0x10Cu;
 	player_show_balloon(picked_up, player, balloon_value);
 	vitality_5 = OBJECT(player)->vitality;
@@ -671,83 +458,6 @@ void player_eat_food_4p(uint16_t player)
 		}
 	}
 	player_check_motion(player);
-}
-
-/* Food (strength F9-FC): its life goes up by pickup_vitality (at most 28), to the partner with less life
-   when teamed, with its voice and a balloon; it picks it up (state 1D). */
-void player_eat_food_2pj(uint16_t x, uint16_t player)
-{
-	uint32_t same_vitality = 0, less_vitality = 0;
-	uint8_t a = 0, b = 0;
-	uint16_t balloon_value = 0, command = 0, held_object = 0, picked_up = 0;
-	uint8_t food_kind = 0;
-	uint16_t saved_player = 0;
-	uint8_t state = 0, hit = 0, teamed = 0, vitality = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, held_high = 0;
-	uint16_t hit_by = 0, held = 0;
-
-	hit_by = OBJECT(player)->hit_by;
-	picked_up = hit_by;
-	state = OBJECT(picked_up)->state;
-	if (state == 2u)
-	{
-		player_check_motion_2p(player);
-		return;
-	}
-	saved_player = player;
-	hit = OBJECT(player)->hit;
-	food_kind = hit;
-	teamed = OBJECT(player)->player.teamed;
-	if ((int8_t)teamed < 0)
-	{
-		mem_write16(x + 0xFu, 0u);
-		mem_write16(x + 0x14u, 0u);
-		mem_write16(x + 0x19u, 0u);
-		vitality = OBJECT(player)->vitality;
-		a = vitality;
-		t1 = mem_read8(x + 0x1Bu);
-		same_vitality = (uint8_t)(a - t1) == 0u;
-		less_vitality = a < t1;
-		if (t1 <= a && ((less_vitality | same_vitality) == 0u || (int8_t)random_number < 0))
-			player = x;
-	}
-	command = 0x3F0Cu;
-	player_play_voice_2pj(player, command);
-	balloon_value = 0x10Cu;
-	player_show_balloon(picked_up, player, balloon_value);
-	t2 = mem_read8(player + 0x1Bu);
-	b = t2 + pickup_vitality[(int8_t)((uint8_t)(food_kind + 7u))];
-	if (b > 0x78u)
-		b = 0x78u;
-	mem_write8(player + 0x1Bu, b);
-	t3 = mem_read8(player + 0x34u);
-	mem_write8(player + 0x34u, t3 & ~1u);
-	t4 = mem_read8(player + 0x39u);
-	if ((int8_t)t4 >= 0)
-	{
-		mem_write8(player, 0x80u);
-		mem_write8(player + 0x30u, 0x1Du);
-		mem_write8(player + 5u, 0xBEu);
-	}
-	OBJECT(picked_up)->state = 2u;
-	OBJECT(picked_up)->carried = 1u;
-	OBJECT(picked_up)->flags &= 0xBFu;
-	player_stop(player);
-	player = saved_player;
-	held = OBJECT(player)->player.held;
-	held_object = held;
-	if (held != 0u)
-	{
-		held_high = (uint8_t)(OBJECT(player)->player.held >> 8u);
-		if (held_high != 0u)
-		{
-			OBJECT(held_object)->x_speed = 0;
-			OBJECT(held_object)->y_speed = 0;
-			OBJECT(held_object)->z_speed = 0;
-			player_check_motion_2p(player);
-			return;
-		}
-	}
-	player_check_motion_2p(player);
 }
 
 /* A blow of strength 07: flung toward the back of the stage (state 0F, animation DB). */
@@ -1048,66 +758,32 @@ void player_get_grabbed(uint16_t player)
 }
 
 /* A blow of strength 03: sound 5E, its voice, stunned for 60 frames (state 1B, animation D9). */
-void player_take_stun_blow_4p(uint16_t player)
+void player_take_stun_blow(uint16_t player)
 {
 	uint8_t animation = 0;
 	uint16_t command = 0, state_and_time = 0;
 
 	command = 0x5E00u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	command = 0x3F28u;
-	player_play_voice_4p(player, command);
-	state_and_time = 0x1B3Cu;
-	animation = 0xD9u;
-	player_set_hurt_state(state_and_time, player, animation);
-}
-
-/* A blow of strength 03: sound 5E, its voice, stunned for 60 frames (state 1B, animation D9). */
-void player_take_stun_blow_2pj(uint16_t player)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t animation = 0;
-	uint16_t command = 0, state_and_time = 0;
-
-	command = 0x5E00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	command = 0x3F28u;
-	player_play_voice_2pj(player, command);
+	player_play_voice(player, command);
 	state_and_time = 0x1B3Cu;
 	animation = 0xD9u;
 	player_set_hurt_state(state_and_time, player, animation);
 }
 
 /* A blow of strength 04: sound 5E, balloon 0, its voice, stunned for 60 frames (state 1A, animation D8). */
-void player_take_stun_blow_2_4p(uint16_t kind, uint16_t player)
+void player_take_stun_blow_2(uint16_t kind, uint16_t player)
 {
 	uint8_t animation = 0;
 	uint16_t balloon_value = 0, command = 0, state_and_time = 0;
 
 	command = 0x5E00u;
-	vector_queue_sound_4p(command);
+	vector_queue_sound(command);
 	balloon_value = 0u;
 	player_show_balloon(kind, player, balloon_value);
 	command = 0x3F04u;
-	player_play_voice_4p(player, command);
-	state_and_time = 0x1A3Cu;
-	animation = 0xD8u;
-	player_set_hurt_state(state_and_time, player, animation);
-}
-
-/* A blow of strength 04: sound 5E, balloon 0, its voice, stunned for 60 frames (state 1A, animation D8). */
-void player_take_stun_blow_2_2pj(uint16_t kind, uint16_t player)
-{
-	uint32_t zero = 0, negative = 0, overflow = 0, carry = 0;
-	uint8_t animation = 0;
-	uint16_t balloon_value = 0, command = 0, state_and_time = 0;
-
-	command = 0x5E00u;
-	vector_queue_sound_2pj(command, &zero, &negative, &overflow, &carry);
-	balloon_value = 0u;
-	player_show_balloon(kind, player, balloon_value);
-	command = 0x3F04u;
-	player_play_voice_2pj(player, command);
+	player_play_voice(player, command);
 	state_and_time = 0x1A3Cu;
 	animation = 0xD8u;
 	player_set_hurt_state(state_and_time, player, animation);
@@ -1272,28 +948,4 @@ void player_break_team(uint16_t player)
 		vitality = 0u;
 	OBJECT(object)->vitality = vitality;
 	player_check_motion(player);
-}
-
-void sub_039402(uint16_t x, uint16_t object)
-{
-	uint8_t a = 0;
-	uint8_t teamed = 0, t1 = 0, controls_pressed = 0;
-	uint16_t partner = 0;
-
-	a = 0u;
-	teamed = OBJECT(object)->player.teamed;
-	if ((int8_t)teamed < 0)
-	{
-		partner = OBJECT(object)->player.partner;
-		x = partner;
-		t1 = mem_read8(x + 0x2Fu);
-		a = t1;
-	}
-	controls_pressed = OBJECT(object)->player.controls_pressed;
-	if (((a | controls_pressed) & 0x10u) == 0u)
-	{
-		player_check_motion_2p(object);
-		return;
-	}
-	player_eat_food_2pj(x, object);
 }

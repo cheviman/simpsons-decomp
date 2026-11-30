@@ -33,7 +33,7 @@
 #include <string.h>
 
 #define USAGE "Usage: simpsons_headless [--frames N] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE]" \
-	" [--sound-wav FILE] [--script FILE] [--service] [--assets FOLDER] [--version SET] [--dump FRAME ... --dump-dir DIR]\n"
+	" [--sound-wav FILE] [--script FILE] [--service] [--assets FOLDER] [--dump FRAME ... --dump-dir DIR]\n"
 #define DUMPS_MAX 64
 
 static uint64_t g_frames = 600;
@@ -172,8 +172,7 @@ static void frame_done(void)
 
 int main(int argc, char **argv)
 {
-	const char *assets = "assets", *script_path = NULL, *problem, *version = NULL;
-	char version_path[1100];
+	const char *assets = "assets", *script_path = NULL, *problem;
 	bool frames_given = false, service = false;
 
 	for (int index = 1; index < argc; index++)
@@ -203,8 +202,6 @@ int main(int argc, char **argv)
 			script_path = argv[++index];
 		else if (!strcmp(argv[index], "--assets") && has_value)
 			assets = argv[++index];
-		else if (!strcmp(argv[index], "--version") && has_value)
-			version = argv[++index];
 		else if (!strcmp(argv[index], "--service"))
 			service = true;
 		else if (!strcmp(argv[index], "--dump") && has_value)
@@ -217,12 +214,6 @@ int main(int argc, char **argv)
 			fprintf(stderr, "%s", USAGE);
 			return 1;
 		}
-	}
-	/* (another version than the one the assets are of: its own assets in their versions/SET, the rest theirs) */
-	if (version)
-	{
-		snprintf(version_path, sizeof(version_path), "%s/versions/%s", assets, version);
-		assets = version_path;
 	}
 	if ((problem = game_load(assets)) != NULL)
 	{

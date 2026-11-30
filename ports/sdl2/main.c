@@ -60,7 +60,7 @@
 #define FRAME_RATE_DENOMINATOR  (384u * 264u)
 
 #define USAGE "Usage: simpsons [--script FILE [--fast]] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE]" \
-	" [--service] [--assets FOLDER] [--version SET]"
+	" [--service] [--assets FOLDER]"
 
 static SDL_Window *window;
 static SDL_Renderer *renderer;
@@ -370,8 +370,7 @@ static void fail(const char *message)
 int main(int argc, char **argv)
 {
 	char assets_path[1024];
-	const char *assets = NULL, *version = NULL;
-	char version_path[1100];
+	const char *assets = NULL;
 	const char *script_path = NULL;
 	bool service = false;
 	char message[1200];
@@ -392,8 +391,6 @@ int main(int argc, char **argv)
 			service = true;
 		else if (strcmp(argv[index], "--assets") == 0 && index + 1 < argc)
 			assets = argv[++index];
-		else if (strcmp(argv[index], "--version") == 0 && index + 1 < argc)
-			version = argv[++index];
 		else
 			fail(USAGE);
 	}
@@ -404,12 +401,6 @@ int main(int argc, char **argv)
 	}
 	if (!assets)
 		assets = find_assets(assets_path, sizeof(assets_path));
-	/* (another version than the one the assets are of: its own assets in their versions/SET, the rest theirs) */
-	if (version)
-	{
-		snprintf(version_path, sizeof(version_path), "%s/versions/%s", assets, version);
-		assets = version_path;
-	}
 	{
 		const char *problem = game_load(assets);
 

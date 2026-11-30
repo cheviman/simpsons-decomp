@@ -3,7 +3,7 @@
  *    Description: Krustyland's kind 98 enemy, let out by the doors
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,74 +12,18 @@
 #include "game.h"
 
 /* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
-uint16_t one_eared_rabbit_start_4p(uint16_t object)
+uint16_t one_eared_rabbit_start(uint16_t object)
 {
 	uint16_t behaviour = 0, setup = 0;
 	uint8_t setup_count = 0, parameter = 0, state = 0;
 
-	setup = one_eared_rabbit_setup_ADDRESS_4p;
+	setup = one_eared_rabbit_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	OBJECT(object)->one_eared_rabbit.vanishes = 1u;
 	setup_count = OBJECT(object)->one_eared_rabbit.setup_count;
 	OBJECT(object)->one_eared_rabbit.setup_count = setup_count + 1u;
 	behaviour = 0x7CE6u;
 	OBJECT(object)->behaviour = 0x7CE6u;
-	OBJECT(object)->retarget_time = 0x10u;
-	parameter = OBJECT(object)->parameter;
-	if (parameter == 0u)
-	{
-		OBJECT(object)->parameter = 0u;
-		OBJECT(object)->state = 2u;
-		return behaviour;
-	}
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->attributes = 0x20u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	return behaviour;
-}
-
-/* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
-uint16_t one_eared_rabbit_start_2p(uint16_t object)
-{
-	uint16_t behaviour = 0, setup = 0;
-	uint8_t setup_count = 0, parameter = 0, state = 0;
-
-	setup = one_eared_rabbit_setup_ADDRESS_2p;
-	vector_object_setup(object, setup);
-	OBJECT(object)->one_eared_rabbit.vanishes = 1u;
-	setup_count = OBJECT(object)->one_eared_rabbit.setup_count;
-	OBJECT(object)->one_eared_rabbit.setup_count = setup_count + 1u;
-	behaviour = 0x7CE8u;
-	OBJECT(object)->behaviour = 0x7CE8u;
-	OBJECT(object)->retarget_time = 0x10u;
-	parameter = OBJECT(object)->parameter;
-	if (parameter == 0u)
-	{
-		OBJECT(object)->parameter = 0u;
-		OBJECT(object)->state = 2u;
-		return behaviour;
-	}
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->attributes = 0x20u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	return behaviour;
-}
-
-/* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
-uint16_t one_eared_rabbit_start_2pj(uint16_t object)
-{
-	uint16_t behaviour = 0, setup = 0;
-	uint8_t setup_count = 0, parameter = 0, state = 0;
-
-	setup = one_eared_rabbit_setup_ADDRESS_2pj;
-	vector_object_setup(object, setup);
-	OBJECT(object)->one_eared_rabbit.vanishes = 1u;
-	setup_count = OBJECT(object)->one_eared_rabbit.setup_count;
-	OBJECT(object)->one_eared_rabbit.setup_count = setup_count + 1u;
-	behaviour = 0x7CA4u;
-	OBJECT(object)->behaviour = 0x7CA4u;
 	OBJECT(object)->retarget_time = 0x10u;
 	parameter = OBJECT(object)->parameter;
 	if (parameter == 0u)

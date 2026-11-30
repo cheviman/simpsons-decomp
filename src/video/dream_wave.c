@@ -3,7 +3,7 @@
  *    Description: the dream's wave over layer A's line scroll (stage 6's start and end)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,29 +12,11 @@
 #include "game.h"
 
 /* The dream's wave: sets every line's x scroll back to straight. */
-void dream_wave_straighten_4p(uint16_t *p_line_scroll, uint16_t *p_count)
+void dream_wave_straighten(uint16_t *p_line_scroll, uint16_t *p_count)
 {
 	uint16_t count = 0, line_scroll = 0, straight = 0;
 
 	straight = 0x9601u;
-	count = 0x100u;
-	line_scroll = tile_chip_layer_a_x;
-	while (count != 0u)
-	{
-		mem_write16(line_scroll, straight);
-		line_scroll += 2u;
-		count--;
-	}
-	*p_line_scroll = line_scroll;
-	*p_count = count;
-}
-
-/* The dream's wave: sets every line's x scroll back to straight. */
-void dream_wave_straighten_2p(uint16_t *p_line_scroll, uint16_t *p_count)
-{
-	uint16_t count = 0, line_scroll = 0, straight = 0;
-
-	straight = 0xA601u;
 	count = 0x100u;
 	line_scroll = tile_chip_layer_a_x;
 	while (count != 0u)
@@ -203,7 +185,7 @@ void dream_wave_done(void)
 
 /* The dream's wave: sets each line's x scroll to straight plus the sine of its line and the phase, of
    the given size; the wave moves 2 a frame. */
-uint16_t dream_wave_draw_lines_4p(uint8_t size)
+uint16_t dream_wave_draw_lines(uint8_t size)
 {
 	uint8_t line_offset_high = 0, line_offset_low = 0, scroll_high = 0;
 	uint16_t line_scroll = 0, line_wave_offset = 0;
@@ -224,42 +206,6 @@ uint16_t dream_wave_draw_lines_4p(uint8_t size)
 		line_offset_high = (uint8_t)(line_wave_offset >> 8);
 		line_offset_low = (uint8_t)line_wave_offset;
 		line_x_scroll = (((uint32_t)line_offset_high << 8) | line_offset_low) + 0x196u;
-		scroll_high = (line_x_scroll >> 8) & 1u;
-		swapped_scroll = scroll_high | 0x1000u;
-		written_place = line_scroll;
-		line_scroll = written_place + 2u;
-		mem_write16(written_place, ((uint32_t)(uint8_t)line_x_scroll << 8) | (uint8_t)swapped_scroll);
-		lines_left_before = io_read8(dream_wave_line);
-		io_write8(dream_wave_line, lines_left_before - 1u);
-	} while (lines_left_before != 1u);
-	wave_phase_before = io_read8(scene_layer_b_speed);
-	io_write8(scene_layer_b_speed, wave_phase_before - 2u);
-	return line_scroll;
-}
-
-/* The dream's wave: sets each line's x scroll to straight plus the sine of its line and the phase, of
-   the given size; the wave moves 2 a frame. */
-uint16_t dream_wave_draw_lines_2p(uint8_t size)
-{
-	uint8_t line_offset_high = 0, line_offset_low = 0, scroll_high = 0;
-	uint16_t line_scroll = 0, line_wave_offset = 0;
-	uint8_t previous_line_count = 0, wave_line = 0, wave_phase = 0, line_wave_size = 0, lines_left_before = 0, wave_phase_before = 0;
-	uint16_t line_x_scroll = 0, swapped_scroll = 0, written_place = 0;
-
-	io_write8(scene_shared_value, size);
-	previous_line_count = io_read8(dream_wave_line);
-	io_write8(dream_wave_line, 0u);
-	line_scroll = tile_chip_layer_a_x;
-	do
-	{
-		wave_line = io_read8(dream_wave_line);
-		wave_phase = io_read8(scene_layer_b_speed);
-		line_wave_size = io_read8(scene_shared_value);
-		line_wave_offset = ((uint32_t)(uint8_t)((uint32_t)(wave_line + wave_phase) << 1) << 8) | line_wave_size;
-		line_wave_offset = wave_sine(line_wave_offset);
-		line_offset_high = (uint8_t)(line_wave_offset >> 8);
-		line_offset_low = (uint8_t)line_wave_offset;
-		line_x_scroll = (((uint32_t)line_offset_high << 8) | line_offset_low) + 0x1A6u;
 		scroll_high = (line_x_scroll >> 8) & 1u;
 		swapped_scroll = scroll_high | 0x1000u;
 		written_place = line_scroll;

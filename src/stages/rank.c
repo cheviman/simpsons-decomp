@@ -3,7 +3,7 @@
  *    Description: the game's rank (direct page 61) and the HURRY UP's timer
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    11-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -138,16 +138,4 @@ void set_spawn_level(void)
 	else
 		level += difficulty_setting;
 	difficulty = level;
-}
-
-/* Bank 20's entry to gauges_byte_to_bcd for the other banks (coin_title_draw prints the credits with it) */
-void byte_to_bcd(uint16_t *p_value, uint32_t *p_past_99)
-{
-	uint16_t value = (uint16_t)*p_value;
-	uint32_t past_99 = *p_past_99;
-	uint16_t ignored16 = 0;
-
-	*p_value = value;
-	gauges_byte_to_bcd(&ignored16, p_value, &past_99);
-	*p_past_99 = past_99;
 }

@@ -3,11 +3,10 @@ Name:        extract_assets.py
 Description: The Simpsons' assets from the player's ROM set into common formats, by subject, and back byte for byte
 Version:     0.1.0
 Created:     06-11-2026
-Modified:    29-11-2026
+Modified:    06-11-2026
 Author:      Sebastian Toyos
 
-Usage: python tools/extract_assets.py [rom folder or .zip] [--check] [--out FOLDER] [--version-of ASSETS]
-       (assets/ by default)
+Usage: python tools/extract_assets.py [rom folder or .zip] [--check] [--out FOLDER]   (assets/ by default)
 
 Writes the assets the game loads (none of them goes into the repository):
   sprites/  the K053247's 16 x 16 cells in sheets by the objects whose animations show them (tools/data_walk.py: an
@@ -27,14 +26,9 @@ Writes the assets the game loads (none of them goes into the repository):
             bytes no sample plays; samples.txt says where each goes.
   eeprom.txt  the ER5911's 128 bytes as the board leaves the factory (simpsons.12c.nv: the settings the game starts
             with; without them it boots upside down and reports the EEPROM bad), u8 lines in hex.
-  set.txt   MAME's name of the set the assets are from (simpsons, simpsons2p, simpsons2pj): the version of the program
-            the game runs on them (machine.h's simpsons_version: where it waits for its frames, its ROM test's sums).
 With --check, the tile, sprite and sample ROM files are rebuilt from the assets and compared with the set's, byte for byte,
 and the programs' data bytes with the programs' (the sound program's music from the MIDI files; nothing is written),
-the EEPROM's with the set's, and the set's name with the set's.
-With --version-of ASSETS (a version, --set SET, whose graphics and samples are the same ROM files as the base's), only
-the version's own assets go to ASSETS/versions/SET (data/, sound_data/, eeprom.txt, set.txt): the game takes the
-tiles, the sprites and the sounds of ASSETS, two folders up, so a folder of the base's assets holds every version once.
+and the EEPROM's with the set's.
 """
 import bisect
 import re
@@ -298,7 +292,6 @@ def split_words(region, lanes):
 
 
 EEPROM_FILE = "eeprom.txt"
-SET_FILE = "set.txt"
 
 
 def write_eeprom(path, data):
@@ -316,53 +309,23 @@ def read_eeprom(path):
     return bytes(data)
 
 
-def write_set(path, name):
-    path.write_text("# MAME's name of the ROM set these assets are from (the version of the program the game runs)\n"
-                    f"{name}\n", encoding="ascii")
-
-
-def read_set(path):
-    """The set's name set.txt gives (the base's where there is none, as the game takes it: assets extracted before
-    the versions), or None if it names none"""
-    if not path.exists():
-        return rom.SET_NAME
-    words = [line.split("#", 1)[0].strip() for line in path.read_text(encoding="ascii").splitlines()]
-    words = [word for word in words if word]
-    return words[0] if words else None
-
-
 def main():
     arguments = sys.argv[1:]
     check = "--check" in arguments
     if check:
         arguments.remove("--check")
-    out = game_profile.ASSETS
+    out = ROOT / "assets"
     if "--out" in arguments:
         position = arguments.index("--out")
         out = Path(arguments[position + 1])
         del arguments[position:position + 2]
-    shared = None
-    if "--version-of" in arguments:
-        position = arguments.index("--version-of")
-        shared = Path(arguments[position + 1])
-        del arguments[position:position + 2]
-        if not game_profile.VERSION:
-            raise SystemExit("--version-of writes a version's own assets: give its --set")
-        missing = [name for name in TILE_FILES + SPRITE_FILES + SAMPLE_FILES if name not in rom.SHARED_FILES]
-        if missing:
-            raise SystemExit(f"--version-of: {', '.join(missing)} are not the base's files")
-        if "--out" not in sys.argv:
-            out = shared / "versions" / game_profile.SET
-    # (the tiles, the sprites and the samples: the version's own folder's, or the base's it shares them with)
-    common = shared if shared is not None else out
-    source = Path(arguments[0]) if arguments else game_profile.ROM
+    source = Path(arguments[0]) if arguments else ROOT / "rom"
     found_set = rom.load_set(source)
     if check:
         failures = 0
         for folder, files, lanes, total, size, columns, to_bytes, cell_bytes in (
-                (common / "tiles", TILE_FILES, 2, graphics.TILES, 8, TILE_COLUMNS, graphics.tile_bytes,
-                 graphics.TILE_BYTES),
-                (common / "sprites", SPRITE_FILES, 4, graphics.SPRITES, 16, SPRITE_COLUMNS, graphics.sprite_bytes,
+                (out / "tiles", TILE_FILES, 2, graphics.TILES, 8, TILE_COLUMNS, graphics.tile_bytes, graphics.TILE_BYTES),
+                (out / "sprites", SPRITE_FILES, 4, graphics.SPRITES, 16, SPRITE_COLUMNS, graphics.sprite_bytes,
                  graphics.SPRITE_BYTES)):
             chips = split_words(read_sheets(folder, total, size, columns, to_bytes, cell_bytes), lanes)
             for name, data in zip(files, chips):
@@ -382,11 +345,7 @@ def main():
         same = read_eeprom(out / EEPROM_FILE) == rom.build_eeprom(found_set)
         failures += not same
         print(f"the EEPROM: {'the same' if same else 'DIFFERENT'}")
-        named = read_set(out / SET_FILE)
-        same = named == rom.set_of(found_set)
-        failures += not same
-        print(f"the set: {'the same' if same else f'DIFFERENT ({named} for {rom.set_of(found_set)})'}")
-        region = sound_assets.read(common / "sounds", len(rom.build_samples(found_set)))
+        region = sound_assets.read(out / "sounds", len(rom.build_samples(found_set)))
         at = 0
         for name in SAMPLE_FILES:
             same = region[at:at + len(found_set[name])] == found_set[name]
@@ -399,31 +358,25 @@ def main():
         if (out / folder).is_dir():
             shutil.rmtree(out / folder)
     image = rom.build_program(found_set)
-    analysis = konami_analysis.Analysis(image, konami_analysis.load_symbols(game_profile.SYMBOLS))
+    analysis = konami_analysis.Analysis(image, konami_analysis.load_symbols(ROOT / "symbols.txt"))
     analysis.run()
     walk = data_walk.Walk(analysis)
     walk.run()
     ram = palette_ram(walk, image)
     sprites, tiles = rom.build_sprites(found_set), rom.build_tiles(found_set)
-    out.mkdir(parents=True, exist_ok=True)
-    if shared is None:
-        found = sheets(sprite_subjects(walk, image), graphics.SPRITES)
-        write_sheets(out / "sprites", found, lambda code: graphics.sprite_pens(sprites, code), 16, SPRITE_COLUMNS, ram,
-                     SPRITE_PALETTES)
-        print(f"sprites: {len(found)} sheets, "
-              f"{sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
-        found = sheets(tile_subjects(walk, image), graphics.TILES)
-        write_sheets(out / "tiles", found, lambda code: graphics.tile_pens(tiles, code), 8, TILE_COLUMNS, ram,
-                     LAYER_PALETTES)
-        print(f"tiles: {len(found)} sheets, {sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
-    else:
-        print(f"sprites, tiles, sounds: {shared}'s")
+    found = sheets(sprite_subjects(walk, image), graphics.SPRITES)
+    write_sheets(out / "sprites", found, lambda code: graphics.sprite_pens(sprites, code), 16, SPRITE_COLUMNS, ram,
+                 SPRITE_PALETTES)
+    print(f"sprites: {len(found)} sheets, {sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
+    found = sheets(tile_subjects(walk, image), graphics.TILES)
+    write_sheets(out / "tiles", found, lambda code: graphics.tile_pens(tiles, code), 8, TILE_COLUMNS, ram,
+                 LAYER_PALETTES)
+    print(f"tiles: {len(found)} sheets, {sum(1 for name, _, _ in found if not name.startswith('unused_'))} by subject")
     # the program's data: every byte that is not code, by the coverage's classes and the walk's kinds
-    reads, _ = coverage.load_reads([game_profile.READS]) if game_profile.READS.exists() else ({}, {})
+    reads, _ = coverage.load_reads([ROOT / "build" / "reads"]) if (ROOT / "build" / "reads").exists() else ({}, {})
     analysis.described.extend((first, stop) for first, (stop, _) in walk.spans.items())
     classes = coverage.classify(analysis, coverage.data_references(analysis, reads), reads)
-    # (a fill line's third word is its length, no name: its piece is named as the fill after what comes before it)
-    names = {place: symbol.name for place, symbol in analysis.symbols.items() if symbol.kind != "fill"}
+    names = {place: symbol.name for place, symbol in analysis.symbols.items()}
     names.update({place: name for name, (place, _, _) in data_walk.table_places().items()})
     # what names a piece in the program: the functions whose instructions name its place, by the function an
     # instruction is in (the nearest function before it in its bank, or in the fixed program)
@@ -446,7 +399,7 @@ def main():
                 readers[place].add(function)
     taken = set(names.values()) | set(functions.values()) | set(re.findall(
         r"^[0-9A-Fa-f]{4,6}\s+(?:var|io|table|data|func|code)\s+(\w+)",
-        game_profile.SYMBOLS.read_text(encoding="utf-8"), re.M))
+        (ROOT / "symbols.txt").read_text(encoding="utf-8"), re.M))
     # each object kind's animation table by its set's name (the fixed program reaches it through a bank and an offset,
     # which no ref line follows): its animations, their frames' sprite lists, take their names from it
     for (bank, offset), set_name in sorted(animation_set_names(walk, image).items()):
@@ -463,22 +416,19 @@ def main():
                                          {place for place, kind in classes.items() if kind == coverage.DESCRIBED},
                                          {place for place, kind in classes.items() if kind == coverage.FILL}, names,
                                          out / "data", set(analysis.instructions),
-                                         data_assets.Layouts(game_profile.SYMBOLS), walk.code_reads,
+                                         data_assets.Layouts(ROOT / "symbols.txt"), walk.code_reads,
                                          readers=readers, taken=taken, function_at=function_at)
     print(f"data: {count} pieces in {len(families)} files")
     sound = rom.build_sound(found_set)
-    program = z80_analysis.load_program(sound, game_profile.SOUND_SYMBOLS)
+    program = z80_analysis.load_program(sound, ROOT / "sound_symbols.txt")
     code = {byte for address, instruction in program.analysis.instructions.items()
             for byte in range(address, address + instruction.length)}
-    count = sound_data_assets.export(sound, code, game_profile.SOUND_SYMBOLS, out / "sound_data")
+    count = sound_data_assets.export(sound, code, ROOT / "sound_symbols.txt", out / "sound_data")
     print(f"sound data: {count} pieces")
-    if shared is None:
-        samples, rest = sound_assets.write(rom.build_sound(found_set), rom.build_samples(found_set), out / "sounds")
-        print(f"sounds: {samples} samples, {rest} pieces no sample plays")
+    samples, rest = sound_assets.write(rom.build_sound(found_set), rom.build_samples(found_set), out / "sounds")
+    print(f"sounds: {samples} samples, {rest} pieces no sample plays")
     write_eeprom(out / EEPROM_FILE, rom.build_eeprom(found_set))
     print("eeprom: the factory settings")
-    write_set(out / SET_FILE, rom.set_of(found_set))
-    print(f"set: {rom.set_of(found_set)}")
     return 0
 
 
