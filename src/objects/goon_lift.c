@@ -17,15 +17,13 @@ uint16_t goon_lift_setup(struct object *object)
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, setup = 0;
-	struct object *part = NULL;
-	uint8_t state = 0;
+	struct object *part = OBJECT(0u);
 
 	setup = goon_lift_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 4u;
 	object->attributes = 0x20u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	leftover_y = goon_lift_part_child_1_ADDRESS;
 	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 	leftover_y = goon_lift_part_child_2_ADDRESS;
@@ -39,8 +37,7 @@ uint16_t goon_lift_arrive(struct object *object, uint16_t states)
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-	struct object *goon = NULL;
-	uint8_t state = 0;
+	struct object *goon = OBJECT(0u);
 	uint16_t lift_x = 0;
 
 	lift_x = object->x;
@@ -49,8 +46,7 @@ uint16_t goon_lift_arrive(struct object *object, uint16_t states)
 	object->flags = 0x80u;
 	object->z_speed = -0x100;
 	object->timer = 0x60u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	leftover_y = goon_lift_goon_1_ADDRESS;
 	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 	leftover_y = goon_lift_goon_2_ADDRESS;
@@ -61,7 +57,7 @@ uint16_t goon_lift_arrive(struct object *object, uint16_t states)
 /* Counts the descent down, then stops the lift for 128 frames. */
 void goon_lift_stop(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -69,15 +65,14 @@ void goon_lift_stop(struct object *object)
 	{
 		object->z_speed = 0;
 		object->timer = 0x80u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* Counts down, then moves the lift down again for 96 frames. */
 void goon_lift_descend(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -85,15 +80,14 @@ void goon_lift_descend(struct object *object)
 	{
 		object->z_speed = -0x100;
 		object->timer = 0x60u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* Counts down, then stops the lift for 32 frames. */
 void goon_lift_settle(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -101,14 +95,13 @@ void goon_lift_settle(struct object *object)
 		return;
 	object->z_speed = 0;
 	object->timer = 0x20u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
 /* Counts down, then makes the lift hittable for 96 frames. */
 void goon_lift_open(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -116,15 +109,14 @@ void goon_lift_open(struct object *object)
 	{
 		object->flags = 0xC0u;
 		object->timer = 0x60u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* Counts down, then sends the lift back up, unhittable. */
 void goon_lift_rise(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -132,8 +124,7 @@ void goon_lift_rise(struct object *object)
 	{
 		object->flags = 0x80u;
 		object->z_speed = 0x100;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
@@ -153,22 +144,18 @@ void goon_lift_remove(struct object *object)
 uint16_t goon_lift_part_setup(struct object *object)
 {
 	uint16_t part = 0, setup = 0;
-	uint8_t parameter = 0, height = 0, state = 0;
 	uint16_t parent_step = 0;
 
 	setup = goon_lift_part_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
-	parameter = object->parameter;
-	part = channel_6_scenery_parts_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
+	part = channel_6_scenery_parts_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
 	parent_step = (((uint32_t)CHANNEL_6_SCENERY_PART(part)->parent_step << 8u) | CHANNEL_6_SCENERY_PART(part)->wait);
 	object->goon_lift_part.lift_step = parent_step >> 8;
 	object->goon_lift_part.wait = parent_step;
-	height = CHANNEL_6_SCENERY_PART(part)->height;
-	object->z = height;
-	state = object->state;
-	object->state = state + 1u;
+	object->z = CHANNEL_6_SCENERY_PART(part)->height;
+	object->state++;
 	return part;
 }
 
@@ -176,18 +163,12 @@ uint16_t goon_lift_part_setup(struct object *object)
 uint16_t goon_lift_part_wait_for_lift(struct object *object)
 {
 	struct object *lift = NULL;
-	uint8_t state = 0, lift_step = 0, state_2 = 0;
-	struct object *parent = NULL;
 
-	parent = OBJECT(object->parent);
-	lift = parent;
-	state = lift->state;
-	lift_step = object->goon_lift_part.lift_step;
-	if (state == lift_step)
+	lift = OBJECT(object->parent);
+	if (lift->state == object->goon_lift_part.lift_step)
 	{
 		object->animation = 0x82u;
-		state_2 = object->state;
-		object->state = state_2 + 1u;
+		object->state++;
 	}
 	return ADDRESS(lift);
 }
@@ -195,7 +176,7 @@ uint16_t goon_lift_part_wait_for_lift(struct object *object)
 /* Counts its wait down, then plays animation 8F. */
 void goon_lift_part_change(struct object *object)
 {
-	uint8_t wait = 0, state = 0;
+	uint8_t wait = 0;
 
 	wait = object->goon_lift_part.wait;
 	object->goon_lift_part.wait = wait - 1u;
@@ -205,8 +186,7 @@ void goon_lift_part_change(struct object *object)
 		return;
 	}
 	object->animation = 0x8Fu;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	goon_lift_part_idle();
 }
 

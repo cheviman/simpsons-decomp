@@ -42,29 +42,22 @@ uint16_t enemy_flinch_from_behind(struct object *object, uint8_t step)
 void enemy_flinch_from_behind_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t action_step = 0;
 
 	command = 0x6300u;
 	vector_queue_sound(command);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = 0x8Bu;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Once its animation has ended: back in the hit checks with its hit box, thinking. */
 void enemy_back_to_thinking_after_animation(struct object *object)
 {
-	uint8_t animation_flags = 0;
-	uint16_t hit_box = 0;
-
-	animation_flags = object->animation_flags;
-	if ((animation_flags & 1u) == 0u)
+	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->flags = 0xC0u;
-	hit_box = object->hit_box;
-	leftover_y = hit_box;
+	leftover_y = object->hit_box;
 	vector_set_hit_box(object);
 	object->state = 2u;
 	object->timer = 0u;
@@ -92,15 +85,13 @@ uint16_t enemy_flinch_kind_12(struct object *object, uint8_t step)
 void enemy_flinch_kind_12_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t action_step = 0;
 
 	command = 0x6300u;
 	vector_queue_sound(command);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = 0x8Au;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Reaction 9, a hit of kind 11 from the front: a hit sound and its flinch, then back to thinking. */
@@ -125,15 +116,13 @@ uint16_t enemy_flinch_kind_11(struct object *object, uint8_t step)
 void enemy_flinch_kind_11_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t action_step = 0;
 
 	command = 0x6300u;
 	vector_queue_sound(command);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = 0x89u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Reaction 2: knocked down forward, flying the way it faces; on landing it dies or lies to get up. */
@@ -160,8 +149,7 @@ uint16_t enemy_knocked_forward(struct object *object, uint8_t step)
 void enemy_knocked_forward_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t attributes = 0, action_step = 0;
-	uint16_t z = 0, floor_z = 0, height_above_floor = 0, x_speed = 0;
+	uint16_t z = 0, height_above_floor = 0;
 
 	command = 0x6300u;
 	vector_queue_sound(command);
@@ -169,26 +157,19 @@ void enemy_knocked_forward_start(struct object *object)
 	object->x_speed = 0x200;
 	object->y_speed = 0;
 	z = object->z;
-	floor_z = object->floor_z;
-	height_above_floor = z - floor_z;
+	height_above_floor = z - object->floor_z;
 	if (height_above_floor < 0x20u)
 		object->z_speed = 0x200;
-	attributes = object->attributes;
-	if ((attributes & 0x40u) != 0u)
-	{
-		x_speed = object->x_speed;
-		object->x_speed = 0u - x_speed;
-	}
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	if ((object->attributes & 0x40u) != 0u)
+		object->x_speed = 0u - object->x_speed;
+	object->action_step++;
 }
 
 /* Falls with gravity; landed, it dies or lies to get up; stopped by a wall in the air, it drops. */
 void enemy_knocked_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint8_t enemy_class = 0;
-	uint16_t z_speed = 0, falling_z_speed = 0, x_speed = 0;
+	uint16_t z_speed = 0, falling_z_speed = 0;
 
 	z_speed = object->z_speed;
 	falling_z_speed = z_speed - 0x20u;
@@ -201,11 +182,9 @@ void enemy_knocked_fall(struct object *object)
 		enemy_die_or_get_up(object);
 		return;
 	}
-	x_speed = object->x_speed;
-	if (x_speed != 0u)
+	if ((uint16_t)object->x_speed != 0u)
 		return;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x95u;
 	else
 		object->animation = 0x85u;
@@ -216,10 +195,7 @@ void enemy_knocked_fall(struct object *object)
 /* With no life left, dies; otherwise lies 32 frames and gets up. */
 void enemy_die_or_get_up(struct object *object)
 {
-	uint8_t vitality = 0;
-
-	vitality = object->vitality;
-	if (vitality != 0u)
+	if (object->vitality != 0u)
 	{
 		object->action = 4u;
 		object->action_step = 0u;
@@ -256,8 +232,7 @@ uint16_t enemy_knocked_back(struct object *object, uint8_t step)
 void enemy_knocked_back_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t attributes = 0, action_step = 0;
-	uint16_t z = 0, floor_z = 0, height_above_floor = 0, x_speed = 0;
+	uint16_t z = 0, height_above_floor = 0;
 
 	command = 0x6300u;
 	vector_queue_sound(command);
@@ -265,18 +240,12 @@ void enemy_knocked_back_start(struct object *object)
 	object->x_speed = -0x200;
 	object->y_speed = 0;
 	z = object->z;
-	floor_z = object->floor_z;
-	height_above_floor = z - floor_z;
+	height_above_floor = z - object->floor_z;
 	if (height_above_floor < 0x20u)
 		object->z_speed = 0x200;
-	attributes = object->attributes;
-	if ((attributes & 0x40u) != 0u)
-	{
-		x_speed = object->x_speed;
-		object->x_speed = 0u - x_speed;
-	}
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	if ((object->attributes & 0x40u) != 0u)
+		object->x_speed = 0u - object->x_speed;
+	object->action_step++;
 }
 
 /* Falls with gravity; landed on its back, it dies with no life left or lies 4 frames; stopped by a wall
@@ -284,8 +253,7 @@ void enemy_knocked_back_start(struct object *object)
 void enemy_knocked_back_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint8_t vitality = 0, action_step = 0, enemy_class = 0;
-	uint16_t z_speed = 0, falling_z_speed = 0, x_speed = 0;
+	uint16_t z_speed = 0, falling_z_speed = 0;
 
 	z_speed = object->z_speed;
 	falling_z_speed = z_speed - 0x20u;
@@ -296,23 +264,19 @@ void enemy_knocked_back_fall(struct object *object)
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->animation = 0x8Du;
-		vitality = object->vitality;
-		if (vitality != 0u)
+		if (object->vitality != 0u)
 		{
 			object->timer = 4u;
-			action_step = object->action_step;
-			object->action_step = action_step + 1u;
+			object->action_step++;
 			return;
 		}
 		object->action = 5u;
 		object->action_step = 0u;
 		return;
 	}
-	x_speed = object->x_speed;
-	if (x_speed != 0u)
+	if ((uint16_t)object->x_speed != 0u)
 		return;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x96u;
 	else
 		object->animation = 0x84u;
@@ -356,72 +320,61 @@ uint16_t enemy_get_up(struct object *object, uint8_t step)
 /* Lies until its timer runs out, then the getting-up animation. */
 void enemy_get_up_start(struct object *object)
 {
-	uint8_t timer = 0, action_step = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
 		object->animation = 0x8Fu;
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->action_step++;
 	}
 }
 
 /* Reaction 5: lies blinking, then is gone, defeated. */
 void enemy_die(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_die_steps_ADDRESS;
+	*p_step_handlers = enemy_die_steps_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
 	case 0:
 		*p_left_caller = 0u;
 		enemy_die_start(object);
-		break;
+		return;
 	case 2:
-		enemy_die_blink(object, &step_handlers, p_left_caller);
-		break;
+		enemy_die_blink(object, p_step_handlers, p_left_caller);
+		return;
 	}
-	*p_step_handlers = step_handlers;
 }
 
 /* The dying animation (unless it is already on animation 0E), no longer kept from damage, 32 frames to
    go. */
 void enemy_die_start(struct object *object)
 {
-	uint8_t animation = 0, action_step = 0;
-
-	animation = object->animation;
-	if (animation != 0xEu)
+	if (object->animation != 0xEu)
 		object->animation = 0x88u;
 	object->flags &= ~4u;
 	object->timer = 0x20u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Blinks in its last 16 frames, then is removed and marked defeated, and its handler stops there. */
 void enemy_die_blink(struct object *object, uint16_t *p_target, uint32_t *p_left_caller)
 {
-	uint16_t target = (uint16_t)*p_target;
-	uint8_t timer = 0, timer_2 = 0;
+	uint8_t timer = 0;
 
-	timer = object->timer;
-	if (timer < 0x10u)
+	if (object->timer < 0x10u)
 		blink(object);
-	timer_2 = object->timer;
-	object->timer = timer_2 - 1u;
-	if (timer_2 != 1u)
+	timer = object->timer;
+	object->timer = timer - 1u;
+	if (timer != 1u)
 		*p_left_caller = 0u;
 	else
 	{
 		object->flags = 0u;
-		target = vector_enemy_score_and_release(object, target);
+		*p_target = vector_enemy_score_and_release(object, *p_target);
 		*p_left_caller = 1u;
 	}
-	*p_target = target;
 }
 
 /* Reaction 6: drops to its floor, then dies or lies to get up. */
@@ -444,10 +397,8 @@ uint16_t enemy_drop(struct object *object, uint8_t step)
 void enemy_drop_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t z_speed = 0;
 
-	z_speed = object->z_speed;
-	object->z_speed = z_speed - 0x10u;
+	object->z_speed -= 0x10u;
 	landed = vector_check_landing(object);
 	if (landed)
 	{
@@ -482,8 +433,7 @@ uint16_t enemy_sent_flying(struct object *object, uint8_t step)
 void enemy_sent_flying_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t attributes = 0, action_step = 0;
-	uint16_t x_speed = 0, x_speed_2 = 0;
+	uint16_t x_speed = 0;
 
 	object->timer = 0x20u;
 	command = 0x6300u;
@@ -491,42 +441,29 @@ void enemy_sent_flying_start(struct object *object)
 	object->animation = 0x98u;
 	object->x_speed = 0x200;
 	object->y_speed = 0;
-	attributes = object->attributes;
-	if ((attributes & 0x40u) != 0u)
-	{
-		x_speed = object->x_speed;
-		object->x_speed = 0u - x_speed;
-	}
-	x_speed_2 = object->x_speed;
-	object->enemy_sent_flying.flight_x_speed = x_speed_2;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	if ((object->attributes & 0x40u) != 0u)
+		object->x_speed = 0u - object->x_speed;
+	x_speed = object->x_speed;
+	object->enemy_sent_flying.flight_x_speed = x_speed;
+	object->action_step++;
 }
 
 /* Flies with gravity for its 32 frames; when a step stops it, it is lifted a pixel and keeps its speed. */
 void enemy_sent_flying_step(struct object *object)
 {
 	uint16_t blocked_flags = 0;
-	uint8_t timer = 0, action_step = 0, blocked = 0, z_low = 0;
-	uint16_t z_speed = 0, flight_x_speed = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer == 1u)
-	{
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
-	}
-	z_speed = object->z_speed;
-	object->z_speed = z_speed - 0x20u;
+		object->action_step++;
+	object->z_speed -= 0x20u;
 	vector_check_landing(object);
-	blocked = object->blocked;
-	blocked_flags = (uint32_t)blocked << 8;
+	blocked_flags = (uint32_t)object->blocked << 8;
 	if (((blocked_flags >> 8) & 0x80u) != 0u && ((blocked_flags >> 8) & 8u) == 0u)
 	{
-		z_low = (uint8_t)object->z;
-		object->z = (object->z & 0xFF00u) | (z_low + 1u & 0xFFu);
-		flight_x_speed = object->enemy_sent_flying.flight_x_speed;
-		object->x_speed = flight_x_speed;
+		object->z = (object->z & 0xFF00u) | ((uint8_t)object->z + 1u & 0xFFu);
+		object->x_speed = object->enemy_sent_flying.flight_x_speed;
 	}
 }

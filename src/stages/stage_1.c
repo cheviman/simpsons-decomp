@@ -144,7 +144,7 @@ uint32_t stage_1_end_phase(uint32_t left_caller)
 	uint16_t command = 0, ignored16 = 0;
 
 	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	ram.window_bank = 0x1Fu;
 	set_lines(ram.window_bank);
 	story_stage_1_end();

@@ -15,68 +15,55 @@
 uint16_t lightning_bolt_setup(struct object *object)
 {
 	uint16_t command = 0, setup = 0;
-	uint8_t attributes = 0, state = 0;
 	uint16_t z = 0, bolt_z = 0;
 
 	setup = lightning_bolt_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	attributes = object->attributes;
-	object->attributes = (attributes & 0xCFu) | 0x10u;
+	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	z = object->z;
 	bolt_z = z - 0x30u;
 	object->z = bolt_z;
 	command = 0x4C00u;
 	vector_queue_sound(command);
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return setup;
 }
 
 /* Frees the bolt's slot when its animation ends. */
 void lightning_bolt_end(struct object *object)
 {
-	uint8_t animation_flags = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 		object->flags = 0u;
 }
 
-/* Sets the devil up, hidden, at its height, with its x, heading and sweep from the kind_c7 tables by its
-   state and 600 frames to stay. */
+/* Sets the devil up, hidden, at its height, with its x, heading and sweep from the cloud_devil tables by
+   its parameter and 600 frames to stay. */
 void cloud_devil_setup(struct object *object)
 {
 	uint8_t variant = 0;
 	uint16_t setup = 0;
-	uint8_t parameter = 0, parameter_2 = 0, state = 0;
 	uint16_t start_x = 0;
 
 	setup = cloud_devil_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 4u;
-	parameter = object->parameter;
-	variant = parameter;
-	object->cloud_devil.sweep_way = kind_c7_sweep_ways[(int8_t)variant];
-	object->cloud_devil.heading = (object->cloud_devil.heading & 0xFFu) | ((kind_c7_headings[(int8_t)variant] & 0xFFu) << 8u);
-	object->cloud_devil.sweep_rate = kind_c7_sweep_rates[(int8_t)variant];
-	parameter_2 = object->parameter;
-	start_x = kind_c7_start_x[(int8_t)((uint8_t)((uint32_t)parameter_2 << 1)) / 2];
+	variant = object->parameter;
+	object->cloud_devil.sweep_way = cloud_devil_sweep_ways[(int8_t)variant];
+	object->cloud_devil.heading = (object->cloud_devil.heading & 0xFFu) | ((cloud_devil_headings[(int8_t)variant] & 0xFFu) << 8u);
+	object->cloud_devil.sweep_rate = cloud_devil_sweep_rates[(int8_t)variant];
+	start_x = cloud_devil_start_x[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
 	object->x = start_x;
 	object->z = 0x40u;
 	object->timer = 0x80u;
 	object->cloud_devil.stay_time = 0x258u;
 	vector_choose_nearest_player(object);
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
-/* The devil's way in, by field 29. */
+/* The devil's way in, by its action_step. */
 void cloud_devil_come_in(struct object *object)
 {
-	uint8_t action_step = 0;
-
-	action_step = object->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
 	{
 	case 0:
 		cloud_devil_appear(object);
@@ -94,32 +81,26 @@ void cloud_devil_come_in(struct object *object)
 void cloud_devil_appear(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t action_step = 0;
 
 	cloud_devil_bob_in(object);
 	object->flags = 0x88u;
 	command = 0x6C00u;
 	vector_queue_sound(command);
 	object->animation = 0x84u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* When it has appeared, sets the devil flying at the nearest player with a wait before its first bolt. */
 void cloud_devil_start_flying(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t animation_flags = 0, parameter = 0, parameter_2 = 0, action_step = 0;
 
-	animation_flags = object->animation_flags;
-	if ((animation_flags & 1u) == 0u)
+	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->animation = 0x81u;
-	parameter = object->parameter;
-	if (parameter != 3u)
+	if (object->parameter != 3u)
 	{
-		parameter_2 = object->parameter;
-		if (parameter_2 == 2u)
+		if (object->parameter == 2u)
 		{
 			command = 0x4B00u;
 			vector_queue_sound(command);
@@ -128,8 +109,7 @@ void cloud_devil_start_flying(struct object *object)
 		return;
 	}
 	object->timer = 8u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Counts a short wait down before the devil flies. */
@@ -148,29 +128,24 @@ void cloud_devil_wait_to_fly(struct object *object)
    and its speeds. */
 void cloud_devil_take_off(struct object *object)
 {
-	uint8_t state = 0;
-
 	object->flags = 0xC8u;
 	vector_choose_nearest_player(object);
 	cloud_devil_choose_shot_wait(object);
 	cloud_devil_set_speeds(object);
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	object->action = 0u;
 	object->action_step = 0u;
 }
 
 /* Flies the devil around its player, bobbing, until its next bolt is due, then turns it to face him;
-   when its stay (field 2C) is over, it rises off the screen and goes. */
+   when its stay (stay_time) is over, it rises off the screen and goes. */
 void cloud_devil_fly(struct object *object)
 {
 	uint8_t attributes = 0;
-	uint8_t timer = 0, state = 0, attributes_2 = 0, attributes_3 = 0;
-	uint16_t stay_time = 0, z = 0, stay_time_2 = 0, devil_x = 0, player_x = 0;
-	struct object *target = NULL;
+	uint8_t timer = 0;
+	uint16_t z = 0, devil_x = 0;
 
-	stay_time = object->cloud_devil.stay_time;
-	if (stay_time == 0u)
+	if (object->cloud_devil.stay_time == 0u)
 	{
 		cloud_devil_steer(object);
 		object->z_speed = 0x100;
@@ -179,8 +154,7 @@ void cloud_devil_fly(struct object *object)
 			object->flags = 0u;
 		return;
 	}
-	stay_time_2 = object->cloud_devil.stay_time;
-	object->cloud_devil.stay_time = stay_time_2 - 1u;
+	object->cloud_devil.stay_time--;
 	cloud_devil_bob(object);
 	cloud_devil_steer(object);
 	timer = object->timer;
@@ -188,57 +162,44 @@ void cloud_devil_fly(struct object *object)
 	if (timer != 1u)
 		return;
 	object->timer = 1u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	if (object->flags == 0u)
 		return;
-	target = OBJECT(object->target);
 	devil_x = object->x;
-	player_x = target->x;
-	if (player_x <= devil_x)
-	{
-		attributes_2 = object->attributes;
-		attributes = attributes_2 | 0x40u;
-	}
+	if (OBJECT(object->target)->x <= devil_x)
+		attributes = object->attributes | 0x40u;
 	else
-	{
-		attributes_3 = object->attributes;
-		attributes = attributes_3 & 0xBFu;
-	}
+		attributes = object->attributes & 0xBFu;
 	object->attributes = attributes;
 }
 
 /* Stops the devil and plays its lightning animation for 64 frames. */
 void cloud_devil_stop_to_shoot(struct object *object)
 {
-	uint8_t state = 0;
-
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->z_speed = 0;
 	object->animation = 0x83u;
 	object->timer = 0x40u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
 /* Counts down, then puts in a lightning bolt under the cloud. */
 void cloud_devil_drop_bolt(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
-	uint32_t carry = 0;
+	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
 	leftover_y = cloud_devil_drop_bolt_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &carry);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 	object->timer = 0x20u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
 /* Counts down, then sends the devil flying again with a new wait before its next bolt. */
@@ -256,13 +217,10 @@ void cloud_devil_resume(struct object *object)
 	}
 }
 
-/* The devil's hit (step FF), by field 29. */
+/* The devil's hit (step FF), by its action_step. */
 void cloud_devil_hurt(struct object *object)
 {
-	uint8_t action_step = 0;
-
-	action_step = object->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
 	{
 	case 0:
 		cloud_devil_hurt_start(object);
@@ -277,7 +235,6 @@ void cloud_devil_hurt(struct object *object)
 void cloud_devil_hurt_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t action_step = 0;
 	uint16_t z = 0;
 
 	object->flags = 0x88u;
@@ -290,38 +247,29 @@ void cloud_devil_hurt_start(struct object *object)
 	command = 0x6300u;
 	vector_queue_sound(command);
 	object->animation = 0x85u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Shakes and flashes the hit devil, then sends it flying again. */
 void cloud_devil_hurt_shake(struct object *object)
 {
 	uint8_t attributes = 0;
-	uint8_t timer = 0, timer_2 = 0, attributes_2 = 0, attributes_3 = 0, attributes_4 = 0;
+	uint8_t timer = 0;
 
 	cloud_devil_shake_height(object);
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 	{
-		timer_2 = object->timer;
-		if (timer_2 & 1u)
-		{
-			attributes_2 = object->attributes;
-			attributes = (attributes_2 & 0x30u) | 0x8Fu;
-		}
+		if (object->timer & 1u)
+			attributes = (object->attributes & 0x30u) | 0x8Fu;
 		else
-		{
-			attributes_3 = object->attributes;
-			attributes = attributes_3 & 0x7Fu;
-		}
+			attributes = object->attributes & 0x7Fu;
 		object->attributes = attributes;
 		object->animation_flags = 0x80u;
 		return;
 	}
-	attributes_4 = object->attributes;
-	object->attributes = attributes_4 & 0x7Fu;
+	object->attributes &= 0x7Fu;
 	object->animation = 0x81u;
 	object->state = 2u;
 	object->flags = 0xC8u;
@@ -329,13 +277,10 @@ void cloud_devil_hurt_shake(struct object *object)
 	object->timer = 0x10u;
 }
 
-/* The beaten devil (step FE), by field 29. */
+/* The beaten devil (step FE), by its action_step. */
 void cloud_devil_die(struct object *object)
 {
-	uint8_t action_step = 0;
-
-	action_step = object->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
 	{
 	case 0:
 		cloud_devil_die_start(object);
@@ -353,7 +298,6 @@ void cloud_devil_die(struct object *object)
 void cloud_devil_die_start(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t action_step = 0;
 
 	object->flags = 0x88u;
 	object->x_speed = 0;
@@ -362,8 +306,7 @@ void cloud_devil_die_start(struct object *object)
 	command = 0x6300u;
 	vector_queue_sound(command);
 	object->animation = 0x86u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Pulls the beaten devil down; when it lands, with a sound, plays its last animation. */
@@ -371,41 +314,28 @@ void cloud_devil_die_fall(struct object *object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0;
-	uint8_t points = 0, action_step = 0;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
-	points = object->points;
-	object->points = points | 0x80u;
+	object->points |= 0x80u;
 	command = 0x4800u;
 	vector_queue_sound(command);
 	object->animation = 0x88u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Frees the devil's slot when its last animation ends. */
 void cloud_devil_die_end(struct object *object)
 {
-	uint8_t animation_flags = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 		object->flags = 0u;
 }
 
-/* Sets the hit devil's height speed toward its kept height plus a shake from kind_c7_hurt_shakes. */
+/* Sets the hit devil's height speed toward its kept height plus a shake from cloud_devil_hurt_shakes. */
 void cloud_devil_shake_height(struct object *object)
 {
-	uint8_t a = 0;
-	uint8_t timer = 0;
-	uint16_t kept_height = 0, z = 0;
-
-	timer = object->timer;
-	kept_height = object->cloud_devil.kept_height;
-	z = object->z;
-	object->z_speed = (uint32_t)(uint16_t)(((uint32_t)a << 8) | (uint8_t)((((uint32_t)a << 8) | (uint8_t)((((uint32_t)a << 8) | kind_c7_hurt_shakes[timer & 3u]) + kept_height)) - z)) << 8;
+	object->z_speed = (uint32_t)(uint8_t)((uint8_t)(cloud_devil_hurt_shakes[object->timer & 3u] + object->cloud_devil.kept_height) - object->z) << 8;
 }
 
 /* Steers the devil around its player: sweeps its heading back and forth on its side of him, follows his
@@ -414,84 +344,53 @@ void cloud_devil_steer(struct object *object)
 {
 	uint8_t dy_high = 0, goal_x_high = 0, goal_x_low = 0, goal_y_high = 0, goal_y_low = 0, heading_whole = 0;
 	struct object *target_player = NULL;
-	uint8_t sweep_way = 0, sweep_rate = 0, sweep_way_2 = 0, sweep_rate_2 = 0, sweep_way_3 = 0, sweep_way_4 = 0, sweep_rate_3 = 0, sweep_way_5 = 0, sweep_rate_4 = 0, sweep_way_6 = 0;
-	uint16_t devil_x = 0, player_x = 0, turn = 0, heading = 0, new_heading = 0, heading_2 = 0, right_heading_up = 0, left_minus_rate = 0, heading_3 = 0, left_heading_down = 0, heading_4 = 0, left_heading_up = 0, devil_y = 0, player_y = 0, dy = 0, depth_difference = 0, depth_distance = 0, y_speed = 0, checked_x = 0, old_x = 0, checked_y = 0, old_y = 0;
-	struct object *target = NULL, *target_2 = NULL;
+	uint16_t devil_x = 0, turn = 0, new_heading = 0, right_heading_up = 0, left_minus_rate = 0, left_heading_down = 0, left_heading_up = 0, devil_y = 0, dy = 0, depth_difference = 0, depth_distance = 0, checked_x = 0, checked_y = 0;
 
-	target = OBJECT(object->target);
-	target_player = target;
+	target_player = OBJECT(object->target);
 	if ((ram.frame_count & 0x7F00u) == 0u)
 		target_player = vector_choose_nearest_player(object);
 	devil_x = object->x;
-	player_x = target_player->x;
-	if (devil_x < player_x)
+	if (devil_x < target_player->x)
 	{
-		sweep_way = object->cloud_devil.sweep_way;
-		if (sweep_way != 0u)
+		if (object->cloud_devil.sweep_way != 0u)
 		{
-			sweep_rate = object->cloud_devil.sweep_rate;
-			turn = 0u - sweep_rate;
-			heading = object->cloud_devil.heading;
-			new_heading = turn + heading;
+			turn = 0u - object->cloud_devil.sweep_rate;
+			new_heading = turn + object->cloud_devil.heading;
 			heading_whole = (new_heading >> 8) & 0xFu;
 			object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)new_heading;
 			if (heading_whole == 0xCu)
-			{
-				sweep_way_2 = object->cloud_devil.sweep_way;
-				object->cloud_devil.sweep_way = ~sweep_way_2;
-			}
+				object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 		}
 		else
 		{
-			sweep_rate_2 = object->cloud_devil.sweep_rate;
-			heading_2 = object->cloud_devil.heading;
-			right_heading_up = sweep_rate_2 + heading_2;
+			right_heading_up = object->cloud_devil.sweep_rate + object->cloud_devil.heading;
 			heading_whole = (right_heading_up >> 8) & 0xFu;
 			object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)right_heading_up;
 			if (heading_whole == 4u)
-			{
-				sweep_way_3 = object->cloud_devil.sweep_way;
-				object->cloud_devil.sweep_way = ~sweep_way_3;
-			}
+				object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 		}
+	}
+	else if (object->cloud_devil.sweep_way != 0u)
+	{
+		left_minus_rate = 0u - object->cloud_devil.sweep_rate;
+		left_heading_down = left_minus_rate + object->cloud_devil.heading;
+		heading_whole = (left_heading_down >> 8) & 0xFu;
+		object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_down;
+		if (heading_whole == 4u)
+			object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 	}
 	else
 	{
-		sweep_way_4 = object->cloud_devil.sweep_way;
-		if (sweep_way_4 != 0u)
-		{
-			sweep_rate_3 = object->cloud_devil.sweep_rate;
-			left_minus_rate = 0u - sweep_rate_3;
-			heading_3 = object->cloud_devil.heading;
-			left_heading_down = left_minus_rate + heading_3;
-			heading_whole = (left_heading_down >> 8) & 0xFu;
-			object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_down;
-			if (heading_whole == 4u)
-			{
-				sweep_way_5 = object->cloud_devil.sweep_way;
-				object->cloud_devil.sweep_way = ~sweep_way_5;
-			}
-		}
-		else
-		{
-			sweep_rate_4 = object->cloud_devil.sweep_rate;
-			heading_4 = object->cloud_devil.heading;
-			left_heading_up = sweep_rate_4 + heading_4;
-			heading_whole = (left_heading_up >> 8) & 0xFu;
-			object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_up;
-			if (heading_whole == 0xCu)
-			{
-				sweep_way_6 = object->cloud_devil.sweep_way;
-				object->cloud_devil.sweep_way = ~sweep_way_6;
-			}
-		}
+		left_heading_up = object->cloud_devil.sweep_rate + object->cloud_devil.heading;
+		heading_whole = (left_heading_up >> 8) & 0xFu;
+		object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_up;
+		if (heading_whole == 0xCu)
+			object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 	}
 	cloud_devil_set_speeds(object);
-	target_2 = OBJECT(object->target);
-	target_player = target_2;
+	target_player = OBJECT(object->target);
 	devil_y = object->y;
-	player_y = target_player->y;
-	dy = devil_y - player_y;
+	dy = devil_y - target_player->y;
 	dy_high = (uint8_t)(dy >> 8);
 	ram.steer_dy_high = dy_high;
 	depth_difference = ((uint32_t)dy_high << 8) | (uint8_t)dy;
@@ -500,10 +399,7 @@ void cloud_devil_steer(struct object *object)
 	{
 		object->y_speed = 0x100;
 		if (ram.steer_dy_high >= 0)
-		{
-			y_speed = object->y_speed;
-			object->y_speed = 0u - y_speed;
-		}
+			object->y_speed = 0u - object->y_speed;
 	}
 	checked_x = object->x;
 	goal_x_high = (uint8_t)(checked_x >> 8);
@@ -511,31 +407,27 @@ void cloud_devil_steer(struct object *object)
 	if ((uint16_t)(((uint32_t)goal_x_high << 8) | goal_x_low) < 0x60u)
 	{
 		goal_x_low = 0x60u;
-		old_x = object->x;
-		object->x_speed = (uint32_t)(uint8_t)((((uint32_t)goal_x_high << 8) | goal_x_low) - old_x) << 8;
+		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
 		checked_y = object->y;
 		goal_y_high = (uint8_t)(checked_y >> 8);
 		goal_y_low = (uint8_t)checked_y;
 		if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) < 0x90u)
 		{
 			goal_y_low = 0x90u;
-			old_y = object->y;
-			object->y_speed = (uint32_t)(uint8_t)((((uint32_t)goal_y_high << 8) | goal_y_low) - old_y) << 8;
+			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
 			return;
 		}
 		if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) >= 0x100u)
 		{
 			goal_y_low = 0xFFu;
-			old_y = object->y;
-			object->y_speed = (uint32_t)(uint8_t)((((uint32_t)goal_y_high << 8) | goal_y_low) - old_y) << 8;
+			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
 		}
 		return;
 	}
 	if ((uint16_t)(((uint32_t)goal_x_high << 8) | goal_x_low) >= 0x160u)
 	{
 		goal_x_low = 0x5Fu;
-		old_x = object->x;
-		object->x_speed = (uint32_t)(uint8_t)((((uint32_t)goal_x_high << 8) | goal_x_low) - old_x) << 8;
+		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
 	}
 	checked_y = object->y;
 	goal_y_high = (uint8_t)(checked_y >> 8);
@@ -543,73 +435,56 @@ void cloud_devil_steer(struct object *object)
 	if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) < 0x90u)
 	{
 		goal_y_low = 0x90u;
-		old_y = object->y;
-		object->y_speed = (uint32_t)(uint8_t)((((uint32_t)goal_y_high << 8) | goal_y_low) - old_y) << 8;
+		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
 		return;
 	}
 	if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) >= 0x100u)
 	{
 		goal_y_low = 0xFFu;
-		old_y = object->y;
-		object->y_speed = (uint32_t)(uint8_t)((((uint32_t)goal_y_high << 8) | goal_y_low) - old_y) << 8;
+		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
 	}
 }
 
-/* Bobs the appearing devil's height by kind_c7_bob_up. */
+/* Bobs the appearing devil's height by cloud_devil_bob_up. */
 void cloud_devil_bob_in(struct object *object)
 {
-	uint8_t a = 0;
-	uint8_t bob_phase = 0, bob_phase_2 = 0;
-	uint16_t z = 0;
-
-	bob_phase = object->cloud_devil.bob_phase;
-	z = object->z;
-	object->z_speed = (uint32_t)(uint16_t)(((uint32_t)a << 8) | (uint8_t)((((uint32_t)a << 8) | (uint8_t)((((uint32_t)a << 8) | kind_c7_bob_up[(int8_t)bob_phase]) + 0x40u)) - z)) << 8;
-	bob_phase_2 = object->cloud_devil.bob_phase;
-	object->cloud_devil.bob_phase = (bob_phase_2 + 1u) & 0x1Fu;
+	object->z_speed = (uint32_t)(uint8_t)((uint8_t)(cloud_devil_bob_up[(int8_t)(object->cloud_devil.bob_phase)] + 0x40u) - object->z) << 8;
+	object->cloud_devil.bob_phase = (object->cloud_devil.bob_phase + 1u) & 0x1Fu;
 }
 
-/* Bobs the flying devil's height up and down by kind_c7_bob_down and kind_c7_bob_up. */
+/* Bobs the flying devil's height up and down by cloud_devil_bob_down and cloud_devil_bob_up. */
 void cloud_devil_bob(struct object *object)
 {
-	uint8_t a = 0, phase = 0;
+	uint8_t phase = 0;
 	uint16_t heights = 0;
-	uint8_t bob_phase = 0, bob_phase_2 = 0;
-	uint16_t z = 0;
 
-	bob_phase = object->cloud_devil.bob_phase;
-	phase = bob_phase;
+	phase = object->cloud_devil.bob_phase;
 	if ((phase & 0xE0u) != 0u)
-		heights = kind_c7_bob_up_ADDRESS;
+		heights = cloud_devil_bob_up_ADDRESS;
 	else
-		heights = kind_c7_bob_down_ADDRESS;
-	z = object->z;
-	object->z_speed = (uint32_t)(uint16_t)(((uint32_t)a << 8) | (uint8_t)((((uint32_t)a << 8) | (uint8_t)((((uint32_t)a << 8) | (uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu))) + 0x40u)) - z)) << 8;
-	bob_phase_2 = object->cloud_devil.bob_phase;
-	object->cloud_devil.bob_phase = bob_phase_2 + 1u;
+		heights = cloud_devil_bob_down_ADDRESS;
+	object->z_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu)) + 0x40u) - object->z) << 8;
+	object->cloud_devil.bob_phase++;
 }
 
 /* Sets the devil's x and y speeds by its heading, slow while it circles its player, fast otherwise. */
 void cloud_devil_set_speeds(struct object *object)
 {
 	uint16_t speeds = 0;
-	uint8_t state = 0, heading_whole = 0;
 	uint16_t x_speed = 0, y_speed = 0;
 
-	state = object->state;
-	if (state != 2u)
-		speeds = kind_c7_fast_velocities_ADDRESS;
+	if (object->state != 2u)
+		speeds = cloud_devil_fast_velocities_ADDRESS;
 	else
-		speeds = kind_c7_slow_velocities_ADDRESS;
-	heading_whole = (uint8_t)(object->cloud_devil.heading >> 8u);
-	speeds += (int8_t)(((uint32_t)heading_whole << 1) << 1);
+		speeds = cloud_devil_slow_velocities_ADDRESS;
+	speeds += (int8_t)(((uint32_t)(uint8_t)(object->cloud_devil.heading >> 8u) << 1) << 1);
 	x_speed = VELOCITY(speeds)->x_speed;
 	object->x_speed = x_speed;
 	y_speed = VELOCITY(speeds)->y_speed;
 	object->y_speed = y_speed;
 }
 
-/* Picks the frames before the devil's next bolt at random from kind_c7_shot_waits. */
+/* Picks the frames before the devil's next bolt at random from cloud_devil_shot_waits. */
 void cloud_devil_choose_shot_wait(struct object *object)
 {
 	uint8_t random_byte = 0;
@@ -617,5 +492,5 @@ void cloud_devil_choose_shot_wait(struct object *object)
 
 	roll = vector_next_random_byte(0u);
 	random_byte = (uint8_t)(roll >> 8);
-	object->timer = (uint8_t)(VELOCITY(kind_c7_slow_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8u);
+	object->timer = (uint8_t)(VELOCITY(cloud_devil_slow_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8u);
 }

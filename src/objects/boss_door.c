@@ -16,11 +16,9 @@
 struct object *boss_door(struct object *object)
 {
 	uint16_t states = 0;
-	uint8_t state = 0;
 
 	states = boss_door_states_ADDRESS;
-	state = object->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
 	{
 	case 0:
 		return boss_door_set_up(object);
@@ -34,15 +32,13 @@ struct object *boss_door(struct object *object)
 
 /* The same door at the start of stage 8 (list 2 type 1F, scene 0B's spawn list): runs its state and goes
    once the camera's x reaches 0320. */
-uint16_t boss_door_stage_8(struct object *object)
+struct object *boss_door_stage_8(struct object *object)
 {
 	struct object *states = NULL;
-	uint8_t state = 0;
 	uint16_t camera_x_now = 0;
 
 	states = OBJECT(boss_door_stage_8_states_ADDRESS);
-	state = object->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
 	{
 	case 0:
 		states = boss_door_stage_8_set_up(object);
@@ -57,7 +53,7 @@ uint16_t boss_door_stage_8(struct object *object)
 	camera_x_now = ram.camera_x;
 	if ((int16_t)camera_x_now >= 0x320)
 		object->flags = 0u;
-	return ADDRESS(states);
+	return states;
 }
 
 /* Keeps itself in 1852 and puts in its other half (list 1 type F4, which has no handler) in front of it,
@@ -66,11 +62,10 @@ struct object *boss_door_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t list = 0;
-	struct object *other_half = NULL;
-	uint8_t state = 0;
+	struct object *other_half = OBJECT(0u);
 	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
-	io_write16(stage_kept_object, ADDRESS(object));
+	ram.stage_kept_object = ADDRESS(object);
 	list = 1u;
 	vector_find_free_slot(list, &other_half, &slot_found);
 	if (slot_found)
@@ -93,8 +88,7 @@ struct object *boss_door_set_up(struct object *object)
 		object->animation = 0x85u;
 		object->attributes = 0x60u;
 		other_half->attributes = 0x60u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 	return other_half;
 }
@@ -103,19 +97,13 @@ struct object *boss_door_set_up(struct object *object)
    87. */
 struct object *boss_door_closed(struct object *object, struct object *half)
 {
-	uint8_t open = 0, state = 0;
-	struct object *other_half = NULL;
-
-	open = object->boss_door.open;
-	if (open != 0u)
+	if (object->boss_door.open != 0u)
 	{
 		object->animation = 0x86u;
-		other_half = OBJECT(object->boss_door.other_half);
-		half = other_half;
+		half = OBJECT(object->boss_door.other_half);
 		half->flags = 0x80u;
 		half->animation = 0x87u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 	return half;
 }
@@ -123,18 +111,12 @@ struct object *boss_door_closed(struct object *object, struct object *half)
 /* Open (state 2): once its field 2A is clear closes: animation 85 and its other half hidden. */
 struct object *boss_door_open(struct object *object, struct object *half)
 {
-	uint8_t open = 0, state = 0;
-	struct object *other_half = NULL;
-
-	open = object->boss_door.open;
-	if (open == 0u)
+	if (object->boss_door.open == 0u)
 	{
 		object->animation = 0x85u;
-		other_half = OBJECT(object->boss_door.other_half);
-		half = other_half;
+		half = OBJECT(object->boss_door.other_half);
 		half->flags = 4u;
-		state = object->state;
-		object->state = state - 1u;
+		object->state--;
 	}
 	return half;
 }
@@ -144,11 +126,10 @@ struct object *boss_door_stage_8_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t list = 0;
-	struct object *other_half = NULL;
-	uint8_t state = 0;
+	struct object *other_half = OBJECT(0u);
 	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
-	io_write16(stage_kept_object, ADDRESS(object));
+	ram.stage_kept_object = ADDRESS(object);
 	list = 2u;
 	vector_find_free_slot(list, &other_half, &slot_found);
 	if (slot_found)
@@ -170,8 +151,7 @@ struct object *boss_door_stage_8_set_up(struct object *object)
 		object->animation = 0x85u;
 		object->attributes = 0x20u;
 		other_half->attributes = 0x20u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 	return other_half;
 }

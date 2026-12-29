@@ -3,7 +3,7 @@
  *    Description: the reset and its self test, the commands from the 053248, the main loop
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the Z80 sound program decompiled into C by
@@ -1132,8 +1132,7 @@ uint16_t stop_all_channels(void)
    after command 00. */
 void stop_music(uint16_t *p_last_channel, uint8_t *p_cleared)
 {
-	uint8_t cleared = 0;
-	uint16_t channel = 0, last_channel = 0;
+	uint16_t channel = 0;
 
 	z80_block(31);
 	channel = FM_0;
@@ -1169,17 +1168,15 @@ void stop_music(uint16_t *p_last_channel, uint8_t *p_cleared)
 	channel = PCM_2;
 	stop_music_channel(channel);
 	z80_block(31);
-	last_channel = PCM_3;
-	stop_music_channel(last_channel);
+	*p_last_channel = PCM_3;
+	stop_music_channel(*p_last_channel);
 	z80_block(79);
-	cleared = 0u;
+	*p_cleared = 0u;
 	fade = 0u;
 	fade_attenuation = 0u;
 	fade_timer = 0u;
 	fade_next_song = 0u;
 	fade_hold = 0u;
-	*p_last_channel = last_channel;
-	*p_cleared = cleared;
 }
 
 /* stop_channel, unless the record's priority is C0 or more (PCM effects 40 to 42). */

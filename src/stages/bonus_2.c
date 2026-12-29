@@ -42,7 +42,7 @@ void step_bonus_2(uint16_t controls_port)
    scene, the tile layers' clear queued */
 void bonus_2_setup(void)
 {
-	uint16_t job = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0;
+	uint16_t job = 0, palette_job = 0, request = 0, scroll_x = 0, scroll_y = 0;
 	uint8_t discarded_read = 0;
 
 	discarded_read = io_read8(tile_chip_scroll_control);
@@ -50,10 +50,10 @@ void bonus_2_setup(void)
 	clear_sprites();
 	job = 0u;
 	queue_job(job);
-	u = reset_for_stage();
+	palette_job = reset_for_stage();
 	ram.palette_request_kind = 1u;
 	request = 0xF82u;
-	palette_request(u, request);
+	palette_request(palette_job, request);
 	scroll_x = 0xFFF0u;
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
@@ -88,11 +88,11 @@ void bonus_2_draw(void)
 void bonus_2_intro_phase(void)
 {
 	uint32_t skipped = 0;
-	uint8_t b = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0, wait = 0;
+	uint8_t wait = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0;
 	uint16_t intro_wait = 0;
 
-	wait = 0xD000u | b;
+	wait = 0xD0u;
 	skipped = check_skip(wait);
 	if (skipped == 0u)
 	{
@@ -153,10 +153,9 @@ void bonus_2_wait(void)
 void bonus_2_end_phase(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint8_t b = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
-	wait = 0xC000u | b;
+	wait = 0xC0u;
 	skipped = check_skip(wait);
 	if (skipped)
 	{

@@ -15,22 +15,19 @@
 uint16_t kent_brockman_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t attributes = 0, state = 0;
 
 	setup = kent_brockman_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	attributes = object->attributes;
-	object->attributes = (attributes & 0xCFu) | 0x20u;
+	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->kent_brockman.hits_left = 6u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return setup;
 }
 
 /* Takes a hit, showing the animation of the hits left; the sixth breaks it for good. */
 uint16_t kent_brockman_wait_hit(struct object *object, uint16_t states)
 {
-	uint8_t hits_left = 0, hits_left_2 = 0, state = 0;
+	uint8_t hits_left = 0;
 
 	if ((object->flags & 0x20u) == 0u)
 		return states;
@@ -43,19 +40,17 @@ uint16_t kent_brockman_wait_hit(struct object *object, uint16_t states)
 		return states;
 	}
 	states = kent_brockman_damage_animations_ADDRESS;
-	hits_left_2 = object->kent_brockman.hits_left;
-	object->animation = kent_brockman_damage_animations[(int8_t)hits_left_2];
+	object->animation = kent_brockman_damage_animations[(int8_t)(object->kent_brockman.hits_left)];
 	object->flags = 0x80u;
 	object->timer = 0x20u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return states;
 }
 
 /* After 32 frames goes back to its standing animation. */
 void kent_brockman_hit_end(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -63,8 +58,7 @@ void kent_brockman_hit_end(struct object *object)
 	{
 		object->animation = 0x80u;
 		object->timer = 0x40u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 

@@ -47,12 +47,10 @@ uint16_t enemy_goon_set_up(struct object *object)
 {
 	uint16_t behaviour_address = 0, setup = 0;
 	struct object *nearest_player = NULL;
-	uint8_t attributes = 0;
 
 	setup = goon_setup_ADDRESS;
 	start_object_from_setup(object, setup);
-	attributes = object->attributes;
-	object->attributes = attributes | 0x40u;
+	object->attributes |= 0x40u;
 	object->enemy_class = 1;
 	nearest_player = enemy_target_nearest_player(object);
 	enemy_look_at_target(object, nearest_player);
@@ -67,11 +65,9 @@ uint16_t enemy_goon_set_up(struct object *object)
 uint16_t enemy_goon_enter(struct object *object)
 {
 	uint16_t behaviour_address = 0;
-	uint8_t parameter = 0;
 
 	behaviour_address = enemy_goon_set_up(object);
-	parameter = object->parameter;
-	if (parameter != 0u)
+	if (object->parameter != 0u)
 		object->vitality = 1u;
 	object->parameter = 0u;
 	object->state = 2u;
@@ -84,16 +80,12 @@ uint16_t enemy_become_goon(struct object *object)
 {
 	uint16_t behaviour = 0, setup = 0;
 	struct object *target = NULL;
-	uint8_t enemy_class = 0;
-	struct object *target_2 = NULL;
 
 	setup = goon_setup_ADDRESS;
 	start_object_from_setup(object, setup);
-	enemy_class = object->enemy_class;
-	if ((int8_t)enemy_class >= 0)
+	if (object->enemy_class >= 0)
 	{
-		target_2 = OBJECT(object->target);
-		target = target_2;
+		target = OBJECT(object->target);
 		enemy_leave_side_if_holding(object, target);
 	}
 	object->enemy_class = 1;

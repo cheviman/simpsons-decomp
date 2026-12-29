@@ -1511,7 +1511,7 @@ field timed_move 00 delay u8
 field timed_move 01 travel u8
 field timed_move 02 direction u8
 field timed_move 03 animation u8
-031988  table  kind_97_timed_moves[16]  timed_move
+031988  table  wandering_zombie_moves[16]  timed_move
 
 # ---- type 10, kind 91: object_18_behaviours stays; its read through U ----
 # 030137 "LDU #$79DA; LDA #$30,X; ASLA; ASLA", 03013F "LEAU A,U", 030141 "LDD ,U" (state, flags), 030154 "LDD #$02,U;
@@ -1538,7 +1538,7 @@ field appearance 00 wait u8
 field appearance 01 flags u8
 field appearance 02 step u8
 field appearance 03 unused u8
-031A56  table  kind_91_appearances[7]  appearance
+031A56  table  rising_zombie_appearances[7]  appearance
 
 # ---- type 14, kind 97 (stage 3's forest; its behaviour 7A88: 030684 "LDU #$7A88; STU #$2A,X") ----
 # its way in, by its state 1-4 (state 0 skips it: 03068F "LDA #$30,X; BEQ" to 03069D, entry 0 unread): 0306B4 "LDU
@@ -1547,12 +1547,12 @@ field appearance 03 unused u8
 struct timed_spot 02 rom
 field timed_spot 00 wait u8
 field timed_spot 01 x u8
-031AF8  table  kind_97_entrances[5]  timed_spot
+031AF8  table  grabbing_zombie_entrances[5]  timed_spot
 # action 31 (bank 18's 66F5; only kind 97's behaviour 031A88 lists it): it takes hold of a player (030721-0307A8:
 # within 8 in x and 4 in z it sets the player's 4B to itself, 3D to 0C, 00 |= 20, 1E to 3), and shows the animation by
 # the held player's field 5B >> 4: 0307AB "LDY #$7B0A; LDA #$5B,U; LSRA x4; LDA A,Y; ORA #$80; STA #$05,X" (5B's
 # high bits hold a character, field 04 x 16: 039216-03921A in bank 1C; 4 entries, one a character)
-031B0A  table  kind_97_hold_animations[4]  u8
+031B0A  table  grabbing_zombie_hold_animations[4]  u8
 
 # ---- type 2F, the lumberjack (setup 7BF2: 8D00; behaviour 7B36) ----
 # action 22 (bank 18's 68EA; only the lumberjack's behaviour 031B36 lists it): after its swings (hit boxes 7B16/7B0E,
@@ -1605,27 +1605,27 @@ field knight_entrance_style 01 slowdown u8
 # ("CLRA; LDB #$3A,X; ADDD #$2E,X"), 3D the way it goes now (FF back, 00 on; "COM #$3D,X" at the ends). kref
 # --rom-reads: 030EA0 reads 031DA1-031DA6 and 030EBC 031DB6-031DC1 (states 0-5); the spawn lists give F2 states 0-7,
 # and 6-7 would read past each table (into the next one; for the x, into the setup at 7DC2)
-031DA1  table  kind_c7_sweep_ways[7]  u8
-031DA8  table  kind_c7_headings[7]  u8
-031DAF  table  kind_c7_sweep_rates[7]  u8
-031DB6  table  kind_c7_start_x[6]  u16
+031DA1  table  cloud_devil_sweep_ways[7]  u8
+031DA8  table  cloud_devil_headings[7]  u8
+031DAF  table  cloud_devil_sweep_rates[7]  u8
+031DB6  table  cloud_devil_start_x[6]  u16
 # when hit (030FBF: 00 88, sound 63, animation 85, 1E frames) its height shakes: 03107A "LDU #$7DD8; CLRA; LDB
 # #$3B,X; ANDB #$03; LDB B,U; ADDD #$50,X; SUBD #$16,X; TFR B,A" (only the low byte is kept: FA acts as -6)
-031DD8  table  kind_c7_hurt_shakes[4]  u8
+031DD8  table  cloud_devil_hurt_shakes[4]  u8
 # its bobbing: the height speed that brings it to 0040 plus a wave, by its counter 37: 031165 "LDU #$7DDC; CLRA; LDB
 # #$37,X; LDB B,U; ADDD #$0040" (37 kept to 0-1F), and 031184 "LDB #$37,X; BITB #$E0; BNE" -> "LDU #$7DFC" while 37 is
 # below 20, else "LDU #$7DDC"; "ANDB #$1F; LDB B,U; SEX; ADDD #$0040". 7DDC rises 00-20 and back, 7DFC falls 00 to E0
 # and back (kref --rom-reads: 031195 reads 031DDC-031E1B)
-031DDC  table  kind_c7_bob_up[32]  u8
-031DFC  table  kind_c7_bob_down[32]  s8
+031DDC  table  cloud_devil_bob_up[32]  u8
+031DFC  table  cloud_devil_bob_down[32]  s8
 # the frames before its next shot, one of 4 at random: 0311CE "LBSR $8623; ANDA #$03; LDU #$7E1C; LDA A,U; STA
 # #$3B,X"; 030F57 counts 3B down, then 030F87 "LDY #$6FAE; LBSR $862C" (a child of type 28)
-031E1C  table  kind_c7_shot_waits[4]  u8
+031E1C  table  cloud_devil_shot_waits[4]  u8
 # its x and y speeds by its heading: 0311AC "LDA #$02,X; CMPA #$02; BNE": "LDU #$7E20" while it circles (step 2,
 # 030F3D), else "LDU #$7E60"; 0311BB "LDA #$2E,X; ASLA; ASLA", 0311C0 "LEAU A,U", 0311C2 "LDD ,U; STD #$0F,X", 0311C7
 # "LDD #$02,U; STD #$14,X". The 7E60 ones are 3 times as fast (05FA against 01FE)
-031E20  table  kind_c7_slow_velocities[16]  velocity
-031E60  table  kind_c7_fast_velocities[16]  velocity
+031E20  table  cloud_devil_slow_velocities[16]  velocity
+031E60  table  cloud_devil_fast_velocities[16]  velocity
 
 # ---- 5280 type 20, kind 8E (stages 4 and 5) ----
 # by its state (0-2): 0314ED "LDU #$7F52; LDA #$30,X; ASLA", 0314F4 "LEAU A,U", 0314F6 "LDD ,U; STA #$09,X; STB
@@ -1647,11 +1647,11 @@ field pose 01 animation u8
 # ---- types 32, 33, 3D, kind A1 (stage 2 and stage 7; setup 7A32: A100; behaviours 7958, 7900, 79B0) ----
 # its way in, by its state: 032342 "LDU #$7A72; LDA #$30,X; LDA A,U; STA #$29,X; CLR #$30,X": the step of its table
 # 7A38 it starts at (01, 03, 05, 08, 0C, 11, 15, 16, 19, 1B)
-033A72  table  kind_a1_entrance_steps[11]  u8
+033A72  table  ninja_entrance_steps[11]  u8
 # action 37 (bank 19's 669A; its behaviours 033900 and 0339B0 list it): 0326A0 "LDA #$A7; STA #$05,X; LDU #$7AB5; LDA
 # <$57; LDA A,U; STA #$3B,X", 0326B4 "DEC #$3B,X", then animation A4 and its hit box 78F8 (0326CE). By the players in
 # the game (1-4: 8, 6, 3, 1; kref --rom-reads: 0326AB reads 033AB9)
-033AB5  table  kind_a1_attack_delays_by_players[5]  u8
+033AB5  table  ninja_attack_delays_by_players[5]  u8
 
 # ---- 5280 type 33: the robot's pieces (kind 8F, the robot: 032A4A "LDA #$8F; STA #$04,X") ----
 # by its state (0-7): 032A4F "LDU #$7B10; LDA #$30,X; ASLA; ASLA", 032A57 "LEAU A,U", 032A59 "LDD ,U; STA #$19,X; STB
@@ -3612,7 +3612,7 @@ comment enemy_spin_backward Action 8: the enemy hit from the front by an attack 
 # 07E031 "LDA #$20; STA #$3B,X", 07E036 "LDD #$6300; LBSR $8680" (the hit's sound), "LDA #$97; STA #$05,X", "LDD
 # #$FE00; STD #$0F,X" (backwards, turned when it faces left), 07E054 "LDD #$0F,X; STD #$3E,X"
 07E031  func  enemy_spin_backward_start
-comment enemy_spin_backward_start Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start it again after a wall) and a time of 20 frames.
+comment enemy_spin_backward_start Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start it again after a wall) and a time of 32 frames.
 # action 0A: 07E05E "LDU #$F274" steps 07E064, 07E0AC, 07E0EC
 07E05E  func  enemy_defeated_forward
 comment enemy_defeated_forward Action 0A: the enemy defeated from behind is knocked forwards and away, by its step.
@@ -3630,7 +3630,7 @@ comment enemy_defeated_fly Flies the defeated enemy: when it lands it blinks out
 # 07E0EC z speed down to FC00 at most, 07E0FC "DEC #$3B,X; BNE" (the end: "CLR #$00,X; LBSR $8599"), under 18
 # frames y speed 0, flags 90 (zoomed), 07E118 "ADDD #$0101" to the zoom; 07E124 "CMPA #$40" the sound 0301
 07E0EC  func  enemy_defeated_shrink
-comment enemy_defeated_shrink Lets the defeated enemy fall into the distance, smaller each frame for its last 18 frames, with the falling sound at 40; at the end it is gone and its points scored.
+comment enemy_defeated_shrink Lets the defeated enemy fall into the distance, smaller each frame for its last 23 frames, with the falling sound at 64; at the end it is gone and its points scored.
 # action 0B: 07E12F "LDU #$F27A" steps 07E135, 07E0AC, 07E0EC
 07E12F  func  enemy_defeated_backward
 comment enemy_defeated_backward Action 0B: the enemy defeated from the front is knocked backwards and away, by its step.
@@ -3642,7 +3642,7 @@ comment enemy_defeated_backward_start Starts the backward knock: animation 8C an
 comment enemy_pit Action 0C: the enemy over a place with no floor falls into the pit, by its step.
 # 07E149 "LDA #$40; STA #$3B,X; CLR #$1B,X; INC #$29,X"
 07E149  func  enemy_pit_start
-comment enemy_pit_start Starts the fall into the pit: no vitality left, a time of 40 frames.
+comment enemy_pit_start Starts the fall into the pit: no vitality left, a time of 64 frames.
 # 07E155 "DEC #$3B,X; BNE" (the end: gone and scored, 07E15D "LBSR $8599"), at 38 the sound 0301, z speed down 0040 a
 # frame to FC00 at most, below the floor (z negative) priority 20
 07E155  func  enemy_pit_fall
@@ -3686,7 +3686,7 @@ comment enemy_hurt_lie_defeated Keeps the defeated enemy lying until its animati
 comment enemy_hurt_vanish Blinks the defeated enemy out; at the end it is gone and its points scored.
 # step 5: 07E2AF "LBSR $D16E; BCC", "CLRW #$0F,X; LDA #$10; STA #$3B,X; INC #$29,X"
 07E2AF  func  enemy_hurt_fall
-comment enemy_hurt_fall Lets the knocked enemy fall; once it lands it stays down for 10 frames.
+comment enemy_hurt_fall Lets the knocked enemy fall; once it lands it stays down for 16 frames.
 # step 6: 07E2C0 "DEC #$3B,X; BNE", "LDY #$48,X; LBSR $D1B7", "LDA #$C0; STA #$00,X", animation 8F, step 1
 07E2C0  func  enemy_hurt_get_up
 comment enemy_hurt_get_up After its time down, the knocked enemy gets up (animation 8F) with its hit box back.
@@ -3817,12 +3817,16 @@ comment enemy_hurt_get_up After its time down, the knocked enemy gets up (animat
 # the tile layers' scrolls (layers' layer_map records: 2800 48BE 48C5 ... and 3000 48CE 48D5): the IRQ writes them to
 # the K052109 (0790B6 "LDD <$BE; SUBD #$005A" into 1A00, 0790C4 "LDB <$C6" into 180C, 0790DD "LDD <$CE" into 3A00,
 # 0790EB "LDB <$D6" into 380C) and keeps them as last frame's (0790F4-079109 "STD <$C1", "STD <$C8", "STD <$D1", "STD
-# <$D8"; layer_map's last_scroll_y names 48C8 and 48D8)
+# <$D8"; layer_map's last_scroll_y names 48C8 and 48D8). The byte after each is its fraction, which the sums that
+# move it take with it (0400CA "LDD <$BF; SUBD #$0080; STD <$BF", 0246DF "LDD <$C6", 0400DB "LDD <$CF")
 48BE  var  layer_a_scroll_x  u16
+48C0  var  layer_a_scroll_x_fraction  u8
 48C1  var  layer_a_last_scroll_x  u16
 48C5  var  layer_a_scroll_y  u16
+48C7  var  layer_a_scroll_y_fraction  u8
 48C8  var  layer_a_last_scroll_y  u16
 48CE  var  layer_b_scroll_x  u16
+48D0  var  layer_b_scroll_x_fraction  u8
 48D1  var  layer_b_last_scroll_x  u16
 48D5  var  layer_b_scroll_y  u16
 48D8  var  layer_b_last_scroll_y  u16
@@ -3865,8 +3869,6 @@ comment enemy_hurt_get_up After its time down, the knocked enemy gets up (animat
 param print_text d colour
 param print_text u text
 param erase_text u text
-param print_big_text u text
-param erase_big_text u text
 param print_hex_byte x place
 param print_hex_word x place
 param print_hex_word d value
@@ -3897,7 +3899,6 @@ param read_controls u port
 param update_controls u port
 param floor_at_offset d offsets
 # the hitter, read through field hit_by (07CFAD "LDU #$25,X"; 07E21B "LDU #$25,X")
-local object_take_special_hit 07CFAD u hitter object
 local enemy_hurt_start 07E21B u hitter object
 # these replace the lines symbols.txt has on the functions' old names (sub_079AE9, sub_07E1E8)
 local draw_object 079B0D,079B26 u kind_set animation_set
@@ -4803,7 +4804,6 @@ local palette_job_load_sets 07BCCE,07BCD6 x set_table palette_set
 # 1 while the object bank 20 puts in after 256 frames of stall_frames is out (040D24 "STU <$90", 040D27 "LDA #$01; STA
 # <$8F"); check_players_out frees it (07B8EB "CLR <$8F; CLR [$4890]")
 488F  var  hurry_up_out  u8
-4890  var  hurry_up_object  u16
 # the frames counted by bank 20 (040CD7 "LDD <$93; ADDD #$0001"), cleared while that object is out or other things go
 # on (040CE6-040D14); at 0100 it puts the object in; check_players_out clears it (07B8F3 "STD <$93")
 4893  var  hurry_up_frames  u16
@@ -5512,7 +5512,7 @@ comment enemy_keep_distance_start A long timer, the next step, and the walk anim
 # 07DAD8 "LDD #$2C,X; CMPD #$0050" / "LDD #$2E,X; CMPD #$0020" (too close: 07DAEE "LDA #$36,X; ADDA #$80" away), 07DAF5
 # "CMPD #$0070" / "CMPD #$0040" (in between: stand, 07DB0A "LDB #$87" or 86/94 by the side), 07DB23 far: toward it
 07DAD8  func  enemy_keep_distance_step
-comment enemy_keep_distance_step Within 80 pixels in x and 32 in depth of its target, walks away from it; beyond 112 and 64, walks at it; in between, stands facing it.
+comment enemy_keep_distance_step Within 80 pixels in x and 32 in depth of its target, walks away from it; beyond 112 in x or 64 in depth, walks at it; in between, stands facing it.
 # 07DB35 "LBSR $D7DA", "CMPD #$0050" / "CMPD #$0020", 07DB48 "CLR #$29,X"
 07DB35  func  enemy_keep_distance_back_off
 comment enemy_keep_distance_back_off Walks away from its target until it is no longer too close, then looks again.
@@ -7164,11 +7164,12 @@ comment wave_sine The sine of an angle (256 to a turn) times a size (wave_cosine
 487A  var  bonus_seconds  u8
 487B  var  bonus_frames  u8
 
-# the K052109's RAM the scripted scenes keep their state in (not work RAM: these would be io lines, see the report):
+# the K052109's spare RAM, where the scripted scenes keep their state (the profile's SPARE_RAM: variables as the work RAM's):
 # 18E0 the scene's state (every scene's "LDA $18E0; ASLA; JMP [A,X]": 024024, 0227AE, 020016, 07B5B6's scenes), 18E1
 # its sub-state (020107 "LDA $18E1", 0241E2, 02472D)
-18E0  io  scene_state  u8
-18E1  io  scene_substate  u8
+18E0  var  scene_state  u8
+18E1  var  scene_substate  u8
+scoped global stage_1_end 18E1 police_car_part_1 u16 object
 
 # ============================================================================================== renamed locals
 # symbols.txt's local lines on functions named here (the same lines with the new function names):
@@ -8227,7 +8228,7 @@ comment hat_goon_brawler_start Its state 0: set up, weakened when its spawn says
 # #$42,X",
 # 028116 "LBSR $8620; LBSR $8626"
 0280FE  func  goon_base_set_up
-comment goon_base_set_up Sets up a goon (kind 80, setup 79B0): its retarget time, facing, counted among the stage's enemies (field 42), its nearest player and the distances to it.
+comment goon_base_set_up Sets up a goon (kind 80, setup 79B0): its retarget time, facing, counted among the stage's enemies (enemy_class), its nearest player and the distances to it.
 # 02811D "BSR $60FE", 02811F "LDU #$78B8; STU #$2A,X", 028125 "LDA #$86; STA #$05,X"
 02811D  func  goon_keeps_away_set_up
 comment goon_keeps_away_set_up Sets up a goon with behaviour 0298B8, standing (animation 86).
@@ -8242,7 +8243,7 @@ comment goon_striker_set_up Sets up a goon with behaviour 029860 (no grabs).
 comment goon_striker_start Its state 0: set up, weakened when its spawn says so, straight to choosing.
 # 028164 "LDA #$30,X; BEQ; LDA #$01; STA #$1B,X"
 028164  func  goon_weaken_if_marked
-comment goon_weaken_if_marked A goon whose spawn gave it a field 30 has 1 health.
+comment goon_weaken_if_marked A goon whose spawn gave it a parameter other than 0 has 1 health.
 # 02817B "BSR $60FE; LDU #$7808; STU #$2A,X"
 02817B  func  goon_close_grabber_set_up
 comment goon_close_grabber_set_up Sets up a goon with behaviour 029808.
@@ -8297,10 +8298,10 @@ comment goon_balloon_rise Rising (state 3), faster and faster, until gone at F0 
 # #$C8;
 # STA #$00,X", 028257 "LDD #$FE00; STD #$19,X"
 028216  func  goon_descent_set_up
-comment goon_descent_set_up Its state 0: a goon with its balloon (straight to choosing when there is no room for one), animation B0, at the x and x speed goon_descent_starts gives, coming down for 68 frames.
+comment goon_descent_set_up Its state 0: a goon with its balloon (straight to choosing when there is no room for one), animation B0, at the x and x speed goon_descent_starts gives, coming down for 104 frames.
 # 028264 "LDU #$79E8; LDB #$29,X; ASLB; JSR [B,U]", 02826D "LBRA $85C9"
 028264  func  goon_descent_step
-comment goon_descent_step Its entrance (state 1): runs its step (field 29) and faces the way it moves.
+comment goon_descent_step Its entrance (state 1): runs its step (action_step) and faces the way it moves.
 # 028270 "CLRD; LBSR $8638; ANDA #$0F; ... STA #$5D,X", 02827C "DEC #$3B,X", 028281 "LDU #$40,X; LDA #$02; STA #$02,U",
 # 028289
 # "LDA #$A8; STA #$05,X", 028291 "LBRA $8662"
@@ -8373,7 +8374,7 @@ comment goon_from_back_place Step 0: at the x goon_from_back_xs gives, at the ba
 # "LDA
 # #$40; STA #$3B,X"
 028456  func  goon_from_back_reach_floor
-comment goon_from_back_reach_floor Step 1: once there is floor under it, takes its height and can be hit; waits 40 frames.
+comment goon_from_back_reach_floor Step 1: once there is floor under it, takes its height and can be hit; waits 64 frames.
 # 028477 "DEC #$3B,X; BNE; INC #$02,X", 028480 "LDA <$16; BITA #$07" (every 8 frames 028487 "LDU #$38,X; LBSR $8626;
 # LBRA $85C9")
 028477  func  goon_from_back_wait
@@ -8465,7 +8466,7 @@ comment goon_step_out_set_up Its state 0: a goon in its entrance pose.
 # #$09,X",
 # 02874F "LDA #$08; STA #$3B,X", 028754 "INC #$02,X"
 028736  func  goon_take_entrance_pose
-comment goon_take_entrance_pose Shown (animation 91) with the wait and sprite attributes goon_entrances gives by its spawn's field 30, then its entrance (state 1).
+comment goon_take_entrance_pose Shown (animation 91) with the wait and sprite attributes goon_entrances gives by its parameter, then its entrance (state 1).
 # 028758 "CLRD; LBSR $8638; TSTA; BMI", 02875F-028770 priority, 028772-02877A "STB #$5D,X"
 028758  func  goon_follow_floor
 comment goon_follow_floor Takes the priority and the height of the floor under it, where there is floor.
@@ -8516,7 +8517,7 @@ comment goon_from_side_walk Step 0: walks right (animation 81).
 # #$3B,X"),
 # 0288C2-0288C9 priority 20, 0288CC "LDA #$FF; STA #$42,X; STA #$57,X"
 028895  func  goon_run_in_set_up
-comment goon_run_in_set_up Its state 0: a hidden goon, not counted among the stage's enemies yet, with the x the scroll must bring it in at and its wait on the floor from goon_run_in_starts.
+comment goon_run_in_set_up Its state 0: a hidden goon, not counted among the stage's enemies yet, with the x the scroll must bring it in at and its wait on the floor from goon_run_in_starts; 1 health when its parameter's bit 0 is clear.
 # 0288DB "LDU #$7B86; LDA #$29,X; ASLA; JMP [A,U]" (68E4 690B 6925)
 0288DB  func  goon_run_in_step
 comment goon_run_in_step Its entrance (state 1): runs its step.
@@ -8610,7 +8611,7 @@ comment goon_striker_jump_in_set_up Its state 0: a striker goon at its place, ru
 # 02940A "LDU #$7F9B; LDA #$30,X; ASLA; LDD A,U; STD #$0C,X" (goon_jump_in_xs), 029416 "LDA #$30,X; BPL; LDA #$01; STA
 # #$1B,X"
 02940A  func  goon_jump_in_place
-comment goon_jump_in_place Puts it at the x goon_jump_in_xs gives (by its spawn's field 30), with 1 health when its bit 7 is set.
+comment goon_jump_in_place Puts it at the x goon_jump_in_xs gives (by its parameter), with 1 health when its bit 7 is set.
 # 029424 "BSR $740A; LBSR $85F9" then 029429
 029424  func  goon_jump_in_set_up
 comment goon_jump_in_set_up Its state 0: a goon at its place, running in.
@@ -8636,7 +8637,7 @@ comment goon_jump_in_land Step 1: falls with gravity; landing, can be hit, takes
 # from E0,
 # 0294F4 "LDD <$E2; STD #$19,X"
 0294B9  func  goon_from_below_set_up
-comment goon_from_below_set_up Its state 0: a goon (hit box 7F7B, animation 86) at the x goon_from_below_xs gives, 80 under the floor, riding the cemetery's ground.
+comment goon_from_below_set_up Its state 0: a goon (hit box 7F7B, animation 86) at the x goon_from_below_xs gives, 128 under the floor, riding the cemetery's ground.
 # 0294FE "LDU #$7FB3; LDB #$29,X; ASLB; JMP [B,U]" (7507 7546)
 0294FE  func  goon_from_below_step
 comment goon_from_below_step Its entrance (state 1): runs its step.
@@ -8719,7 +8720,7 @@ comment umbrella_goon_strike Action 11: strikes with the umbrella (animation A0,
 comment umbrella_goon_charge Action 12: runs at its target with the umbrella out (hit box 7EB7) for a time by the distance.
 # action 13 (02808D "LBRA $71B9", 7F0B: 71BF 71CB 71E1 71F5)
 02808D  func  umbrella_goon_long_strike
-comment umbrella_goon_long_strike Action 13: a long strike with the umbrella (animation 92, hit box 7EC7, held 10 frames), then animation A5.
+comment umbrella_goon_long_strike Action 13: a long strike with the umbrella (animation 92, hit box 7EC7, held 16 frames), then animation A5.
 # action 14 (028090 "LBRA $716E", 7EF9: 70D2 7174 7185 715B 7164): goon_with_shovel's mid range
 028090  func  shovel_goon_strike
 comment shovel_goon_strike Action 14: waits facing its target, then strikes with the shovel (animation A0, hit box 7E97).
@@ -8734,7 +8735,7 @@ comment umbrella_goon_quick_strike Action 16: strikes at once with the umbrella 
 comment goon_dash_strike Action 17: dashes at its target and, when close in line with it, strikes (animation B8, hit box 7C16).
 # action 18 (02805D "LBRA $6BD7", 7C68: 6BE0 6BFA 6C39 6C4D), 028BDD "LBRA $85C9"
 02805D  func  goon_keep_distance
-comment goon_keep_distance Action 18: with fewer than 3 players present keeps 30 to 50 away from its target for 40 frames, facing the way it moves.
+comment goon_keep_distance Action 18: with fewer than 3 players present keeps 48 to 80 away from its target for 64 frames, facing the way it moves.
 # action 1B (028030 "LBRA $7097", 7ECF: 709D 70A9 7164): the bomb goon's far range
 028030  func  bomb_goon_throw
 comment bomb_goon_throw Action 1B: throws a bomb (animation 91).
@@ -8746,14 +8747,14 @@ comment goon_approach_strike Action 27: runs up to its target and, when close in
 comment shovel_goon_close_strike Action 33: waits facing its target (shovel_goon_close_strike_waits_by_players), then strikes with the shovel (animation 92, hit box 7E8F).
 # action 3D (0280AB "LBRA $6B48", 7C5A: 6B4E 6B71): the brawler's mid range
 0280AB  func  goon_back_off
-comment goon_back_off Action 3D: walks away from its target for 20 frames.
+comment goon_back_off Action 3D: walks away from its target for 32 frames.
 
 # ---- the actions' steps ----
 # 028AFC "LDD #$2C,X; CMPD #$0040; BCS", 028B04 "DEC #$3B,X", 028B09 "LDD #$2E,X; CMPD #$0008; LBCC $8635", 028B12 "LDA
 # #$B9",
 # 028B17 "LDD #$4800; LBSR $8680", 028B1D "LDA #$20; STA #$3B,X"
 028AFC  func  goon_approach_until_close
-comment goon_approach_until_close Action 27, step 1: runs on until within 40 of its target in x (or its time is up); out of line (8 or more in y) gives up, else strikes with sound 4800.
+comment goon_approach_until_close Action 27, step 1: runs on until within 64 of its target in x (or its time is up); out of line (8 or more in y) gives up, else strikes with sound 4800.
 # 028B26 "LDA #$06,X; BITA #$02; BEQ", 028B2D "LDY #$7C1E; LBSR $85B4"
 028B26  func  goon_approach_strike_hit
 comment goon_approach_strike_hit Action 27, step 2: at the animation's event its strike's hit box.
@@ -8764,7 +8765,7 @@ comment goon_approach_strike_recover Action 27, step 3: after its time stops (an
 # "LDA #$20; STA
 # #$3B,X", 028B6E "LBRA $85C9"
 028B4E  func  goon_back_off_start
-comment goon_back_off_start Action 3D, step 0: faces its target and walks away from it (animation 86) for 20 frames.
+comment goon_back_off_start Action 3D, step 0: faces its target and walks away from it (animation 86) for 32 frames.
 # 028B71 "DEC #$3B,X; BNE; LBRA $8635"
 028B71  func  goon_back_off_walk
 comment goon_back_off_walk Action 3D, step 1: done after its time.
@@ -8772,29 +8773,29 @@ comment goon_back_off_walk Action 3D, step 1: done after its time.
 # #$40; STA
 # #$3B,X", 028BA0 "LBRA $85C6"
 028B80  func  goon_dash_start
-comment goon_dash_start Actions 17 and 27, step 0: runs at its target (animation 90) for up to 40 frames.
+comment goon_dash_start Actions 17 and 27, step 0: runs at its target (animation 90) for up to 64 frames.
 # 028BA4 "LDD #$2C,X; CMPD #$0020; BCS", 028BAC "DEC #$3B,X", 028BB1 "CLRW #$0F,X", 028BB4 "LDD #$2E,X; CMPD #$0008;
 # LBCC $8635",
 # 028BBD "LDA #$B8"
 028BA4  func  goon_dash_until_close
-comment goon_dash_until_close Action 17, step 1: runs on until within 20 of its target in x (or its time is up), stops; out of line gives up, else strikes (animation B8).
+comment goon_dash_until_close Action 17, step 1: runs on until within 32 of its target in x (or its time is up), stops; out of line gives up, else strikes (animation B8).
 # 028BC6 "LDA #$06,X; BITA #$02; BEQ", 028BCD "LDY #$7C16; LBSR $85B4"
 028BC6  func  goon_dash_strike_hit
 comment goon_dash_strike_hit Action 17, step 2: at the animation's event its strike's hit box.
 # 028BE0 "LDA $1874; CMPA #$03; LBCC $8635", 028BE9 "LDA #$86", 028BEE "LBSR $859C", 028BF1 "LDA #$40; STA #$3B,X"
 028BE0  func  goon_keep_distance_start
-comment goon_keep_distance_start Action 18, step 0: with 3 players or more present done at once; else faces its target, standing, for up to 40 frames.
+comment goon_keep_distance_start Action 18, step 0: with 3 players or more present done at once; else faces its target, standing, for up to 64 frames.
 # 028BFA "DEC #$3B,X; LBEQ $8635", 028C00 "LDD #$2C,X; CMPD #$0030; BCC", 028C14 "CMPD #$0050; BCC" (028C1C stands),
 # 028C23-028C32
 # "LDD #$0080" or "#$FF80" toward or away
 028BFA  func  goon_keep_distance_check
-comment goon_keep_distance_check Action 18, step 1: within 30 of its target steps away, beyond 50 steps closer, between them stands.
+comment goon_keep_distance_check Action 18, step 1: within 48 of its target steps away, beyond 80 steps closer, between them stands.
 # 028C39 "DEC #$3B,X; LBEQ $8635", 028C3F "LDD #$2C,X; CMPD #$0030; BCC", 028C47 "LDA #$01; STA #$29,X"
 028C39  func  goon_keep_distance_closing
-comment goon_keep_distance_closing Action 18, step 2: stepping closer until within 30.
+comment goon_keep_distance_closing Action 18, step 2: stepping closer until within 48.
 # 028C4D "DEC #$3B,X; LBEQ $8635", 028C53 "LDD #$2C,X; CMPD #$0050; BCS", 028C5B "LDA #$01; STA #$29,X"
 028C4D  func  goon_keep_distance_backing
-comment goon_keep_distance_backing Action 18, step 3: stepping away until 50 off.
+comment goon_keep_distance_backing Action 18, step 3: stepping away until 80 off.
 # 028C67 "LDU #$38,X; LDD #$16,U; CMPD #$5C,U; BNE", 028C72 "LDA #$86", 028C77 "LDU #$7C7A; LDA <$57; LDA A,U; STA
 # #$3B,X",
 # 028C88 "LDA #$01; STA #$3B,X", 028C85/028C90 "LBRA $859C"
@@ -8834,7 +8835,7 @@ comment goon_jump_attack_run_end Action 04, step 4: its short run done after its
 # 028D58 "LDD #$0180;
 # STD #$0F,X", 028D68 "LDA #$10; STA #$3B,X; LDA #$04; STA #$29,X", 028D73 "LDA #$A6"
 028D43  func  goon_jump_or_run
-comment goon_jump_or_run Actions 04 and 05, step 0: when goon_jump_attack_chances_by_rank's chance comes up crouches to jump (animation A6); else runs the way it faces for 10 frames (animation 90).
+comment goon_jump_or_run Actions 04 and 05, step 0: when goon_jump_attack_chances_by_rank's chance comes up crouches to jump (animation A6); else runs the way it faces for 16 frames (animation 90).
 # 028D7E "LDA #$06,X; LSRA; BCC", 028D84 "LDA #$A7", 028D89-028D96 x speed 0200 the way it faces, 028D99 "LDD #$0400;
 # STD #$19,X"
 028D7E  func  goon_jump_attack_leap
@@ -8859,7 +8860,7 @@ comment goon_jump_up_leap Action 05, step 1: at the animation's end leaps straig
 # $8617",
 # 028E3C "LBRA $85CF"
 028E14  func  goon_grab_approach
-comment goon_grab_approach Action 0F, step 0: when its field 32 has bit 7 strikes at once instead (action 02); with its target down or already held gives up; else walks at it for up to 40 frames.
+comment goon_grab_approach Action 0F, step 0: when not_behind_target has bit 7 strikes at once instead (action 02); with its target down or already held gives up; else walks at it for up to 64 frames.
 # 028E4C "LDU #$38,X", 028E4F "LDA #$00,X; BITA #$20; LBEQ $6EE8" (touching), 028E57 "LDA #$3E,U; BNE", 028E5C "LDA
 # #$3D,U; BNE",
 # 028E61 "CMPU #$25,X", 028E67-028E83 within 8 in x and 4 in y, both on the floor, 028E85 "LBSR $859F", 028E88 "STX
@@ -8869,7 +8870,7 @@ comment goon_grab_approach Action 0F, step 0: when its field 32 has bit 7 strike
 # its facing and colour, 028ED3 "LDY #$7CD3 ... LDA #$5B,U; LSRA x4; LDA A,Y; ORA #$80; STA #$05,X", 028EE8-028EFD else
 # on toward it
 028E4C  func  goon_grab_try
-comment goon_grab_try Action 0F, step 1: touching its target, close and both on the floor: grabs the player (its fields 4B, 3D, 1E and the hit flag), takes its place and shows the animation of holding that player's character (goon_hold_animations); else keeps walking at it until its time is up.
+comment goon_grab_try Action 0F, step 1: touching its target, close and both on the floor: grabs the player (its holder, hold_presses, hit and the hit flag), takes its place and shows the animation of holding that player's character (goon_hold_animations); else keeps walking at it until its time is up.
 # 028F00 "CLR #$1D,X", 028F03 "LDU #$38,X; LDA #$3D,U; BEQ $6F32" (broke free), 028F0B "LDA #$1B,U; BEQ $6F5C", 028F10
 # "LDA #$58,X;
 # CMPA #$02", 028F1A-028F29 the next animation ("LDA A,Y; INCA"), 028F32-028F59 "SUBA #$02" health, state 4, action 2 or
@@ -8931,7 +8932,7 @@ comment umbrella_goon_quick_hit Action 16, step 1: at the animation's event the 
 comment umbrella_goon_long_swing Action 13, step 0: strikes (animation 92) facing its target.
 # 0291CB "LDA #$06,X; BITA #$02; BEQ", 0291D2 "LDY #$7EC7; LBSR $85B4", 0291D8 "LDA #$10; STA #$3B,X"
 0291CB  func  umbrella_goon_long_hit
-comment umbrella_goon_long_hit Action 13, step 1: at the animation's event the umbrella's hit box (7EC7), held for 10 frames.
+comment umbrella_goon_long_hit Action 13, step 1: at the animation's event the umbrella's hit box (7EC7), held for 16 frames.
 # 0291E1 "DEC #$3B,X; BNE", 0291E6 "LDY #$7E87; LBSR $85B4", 0291EC "LDA #$A5"
 0291E1  func  umbrella_goon_long_recover
 comment umbrella_goon_long_recover Action 13, step 2: after its time back to its body's hit box, animation A5.
@@ -8971,10 +8972,10 @@ comment hat_goon_throw_start Action 06, step 0: winds up (animation AB) facing i
 # $8635",
 # 0292B7 "STU #$40,X", 0292BA "LDA #$30; STA #$3B,X"
 0292A7  func  hat_goon_throw_release
-comment hat_goon_throw_release Action 06, step 1: at the animation's event throws its hat (list 2 type 02) and keeps it in field 40; no room, done.
+comment hat_goon_throw_release Action 06, step 1: at the animation's event throws its hat (list 2 type 02) and keeps it in hat; no room, done.
 # 0292C3 "LDU #$40,X; LDA #$00,U; LBEQ $8635", 0292CC "DEC #$3B,X", 0292D1 "LDA #$AC"
 0292C3  func  hat_goon_throw_wait
-comment hat_goon_throw_wait Action 06, step 2: done once the hat is gone; after 30 frames catches it (animation AC).
+comment hat_goon_throw_wait Action 06, step 2: done once the hat is gone; after 48 frames catches it (animation AC).
 # 0292DA "LDA #$06,X; LSRA; BCC; LBRA $8635"
 0292DA  func  hat_goon_throw_end
 comment hat_goon_throw_end Action 06, step 3: done at the animation's end.
@@ -11473,11 +11474,9 @@ local enemy_waves_spawn 02ADB8 y spawn timed_spawn
 local drink_vendor_wait_child 02AF0C u child object.throwable
 local krustyland_door_open 02AF98 y release door_release
 local krustyland_door_open 02AFAD y released child_object
-local caged_gorilla_leaper_jump 02B022 u bear object.bear
 local goon_hat_throw_start 02B3A5 u thrower object
 local goon_hat_return 02B3EE u thrower object
 local goon_hat_check_thrower 02B405 u thrower object
-local police_car_check_hit 02B4CD u hitter object
 local carried_obstacle_held 02C4AA u carrier object
 local carried_obstacle_start 02C56A u carrier object
 local tossed_obstacle_held 02C5BF u holder object
@@ -11648,22 +11647,22 @@ comment lightning_bolt_update Runs the devil's lightning bolt by its step: it st
 030060  file  enemies/zombies    # the zombies of stage 3 and their actions: kinds 91 and 97 (types 10, 14, 23, 5280 18)
 # step FE/FF (7974 entries -2, -1: 6060): by field 28, 7974's entries again: 0 6069, 1 6077
 030060  func  wandering_zombie_hit
-comment wandering_zombie_hit When a wandering zombie is hit: by field 28 it starts sinking, then goes when that ends.
+comment wandering_zombie_hit When a wandering zombie is hit: by its action it starts sinking, then goes when that ends.
 # 030069 "LDA #$30,X; ADDA #$02; ORA #$80; STA #$05,X; INC #$28,X"
 030069  func  wandering_zombie_start_sinking
-comment wandering_zombie_start_sinking Starts the wandering zombie's sinking animation (its base animation in field 30, plus 2).
+comment wandering_zombie_start_sinking Starts the wandering zombie's sinking animation (its base animation in its parameter, plus 2).
 # 030077 "LDA #$06,X; LSRA; BCC; CLR #$00,X"
 030077  func  wandering_zombie_remove_when_sunk
 comment wandering_zombie_remove_when_sunk Frees the wandering zombie's slot when its sinking animation ends.
-# 030081 "LDU #$7982; LBSR $85AB", "LDU #$7988 ... LDA #$30,X; ASLA; ASLA" (kind_97_timed_moves by its state)
+# 030081 "LDU #$7982; LBSR $85AB", "LDU #$7988 ... LDA #$30,X; ASLA; ASLA" (wandering_zombie_moves by its state)
 030081  func  wandering_zombie_setup
-comment wandering_zombie_setup Sets the wandering zombie up, hidden, with its wait, how long it walks, its direction and its animation from kind_97_timed_moves by its state.
+comment wandering_zombie_setup Sets the wandering zombie up, hidden, with its wait, how long it walks, its direction and its animation from wandering_zombie_moves by its parameter.
 # 0300B0 "DEC #$3C,X; BNE", "LBSR $8620; LBSR $8626", "LDA #$80; STA #$00,X"
 0300B0  func  wandering_zombie_wait
 comment wandering_zombie_wait Counts the wandering zombie's wait down, then shows it rising, turned to the nearest player.
 # 0300CF "LDA #$06,X; LSRA", "LDA #$3E,X; ... LBSR $866B" (07CCDD: the speeds by a direction)
 0300CF  func  wandering_zombie_set_off
-comment wandering_zombie_set_off When the rising animation ends, sets the wandering zombie walking in its direction (field 3E), facing the way it goes.
+comment wandering_zombie_set_off When the rising animation ends, sets the wandering zombie walking in its direction (wandering_zombie.direction), facing the way it goes.
 # 0300F0 "DEC #$3B,X", "CLRW #$0F,X; CLRW #$14,X", animation 30 + 2
 0300F0  func  wandering_zombie_walk
 comment wandering_zombie_walk Counts the wandering zombie's walk down, then stops it and starts it sinking.
@@ -11675,26 +11674,26 @@ comment wandering_zombie_remove_when_gone Frees the wandering zombie's slot when
 # 030122 "LDU #$79D4; LBSR $85AB"; state 80 and up: 03015E "LDU #$78C0; STU #$2A,X", straight to step 2; else
 # object_18_behaviours by its state
 030122  func  zombie_setup
-comment zombie_setup Sets a zombie up: with field 30 bit 7 it comes in at once with the behaviour zombie_behaviour, turned to its player; otherwise it stays hidden and takes its next state, flags and behaviour from object_18_behaviours.
+comment zombie_setup Sets a zombie up: with its parameter's bit 7 it comes in at once with the behaviour zombie_behaviour, turned to its player; otherwise it stays hidden and takes its parameter, sprite attributes and behaviour from object_18_behaviours by its parameter.
 # 030173 "LDU #$79EE; LDA #$28,X; ASLA; JMP [A,U]" (79EE: 617C 61D9 61F4 6219 6223)
 030173  func  zombie_come_out
-comment zombie_come_out The zombie's way in, by field 28: rising out of the ground (or walking in as kind 97) until it joins the fight.
+comment zombie_come_out The zombie's way in, by its action: rising out of the ground (or walking in as kind 97) until it joins the fight.
 # 03017C: state 3 gives vitality 8 ("LDA #$08; STA #$1B,X"); state bit 7: "LDA #$97; STA #$04,X; LDA #$90; STA #$05,X;
 # LDD #$0100; STD #$0F,X" (walks in as kind 97, 28 = 4); else animation 92 and sound 7B00 (28 = 1)
 03017C  func  zombie_start_coming_out
 comment zombie_start_coming_out Starts the zombie's way in: either walking in from the side's edge with kind 97's walk, or rising out of the ground with its sound.
 # 0301D9 "LDA #$06,X; LSRA; BCC", "LDA #$C0; STA #$00,X", state below 2: "LDA #$87; STA #$05,X"
 0301D9  func  zombie_finish_rising
-comment zombie_finish_rising When the zombie's rising animation ends, makes it hittable and, for states 0-1, plays its climbing-out animation; others join the fight at once.
+comment zombie_finish_rising When the zombie's rising animation ends, makes it hittable and, for parameter 0-1, plays its climbing-out animation; others join the fight at once.
 # 0301F4 "LDA #$30,X; BNE", 03020D "LDA #$10; STA #$3A,X; CLR #$30,X; INC #$02,X"
 0301F4  func  zombie_finish_climbing
-comment zombie_finish_climbing When the climbing-out animation ends, a zombie of state 1 joins the fight (step 2); one of state 0 sinks back into the ground (animation 93), out of reach.
+comment zombie_finish_climbing When the climbing-out animation ends, a zombie of parameter 1 joins the fight (step 2); one of parameter 0 sinks back into the ground (animation 93), out of reach.
 # 030219 "LDA #$06,X; LSRA; BCC; CLR #$00,X"
 030219  func  zombie_remove_when_sunk
 comment zombie_remove_when_sunk Frees the zombie's slot when its sinking animation ends.
 # 030223 "DEC #$3B,X", "LDA #$91; STA #$04,X; LDA #$92; STA #$05,X; LDA #$01; STA #$28,X; LDD #$7B00; LBRA $8680"
 030223  func  zombie_walk_in
-comment zombie_walk_in Walks the zombie in for a while (field 3B), then turns it back into kind 91 rising out of the ground, with its sound.
+comment zombie_walk_in Walks the zombie in for a while (its timer), then turns it back into kind 91 rising out of the ground, with its sound.
 # action 1D's steps (table 79F8: 6247 6250 6295 62B7)
 # 030247 "LDA #$93; STA #$05,X; INC #$29,X"
 030247  func  zombie_burrow_start
@@ -11753,7 +11752,7 @@ comment zombie_swipe_end Stops the zombie's step back when its time is up and en
 0303E9  file  enemies/ghost_on_rope    # stage 3's kind 9A object that hangs above and drops on the players
 # step FF (7A1A entry -1: 63E9 "LDU #$7A26; LDA #$29,X; ASLA; JMP [A,U]": 63F2, 6408)
 0303E9  func  ghost_on_rope_hurt
-comment ghost_on_rope_hurt The kind 9A object's hit (step FF) by field 29: it shakes, then falls.
+comment ghost_on_rope_hurt The kind 9A object's hit (step FF) by its action_step: it shakes, then falls.
 # 0303F2 "CLRW #$19,X; LDA #$88; STA #$00,X; LDA #$08; STA #$3B,X", "LDD #$6300; LBRA $8680"
 0303F2  func  ghost_on_rope_hurt_start
 comment ghost_on_rope_hurt_start Stops the hit object with the hit sound and a short wait.
@@ -11767,7 +11766,7 @@ comment ghost_on_rope_fall Pulls the beaten object down; when it lands, with a t
 # 03045F "LDU #$7A2A; LBSR $85AB", "LDA #$C8; STA #$00,X", "DEC #$42,X", ghost_on_rope_drop_starts by its state, "LDD #$0C,X;
 # ADDD <$AC; STD #$2A,X"
 03045F  func  ghost_on_rope_setup
-comment ghost_on_rope_setup Sets the kind 9A object up out of the enemy count, with its x offset and its mode from ghost_on_rope_drop_starts, keeping its place along the stage in field 2A.
+comment ghost_on_rope_setup Sets the kind 9A object up out of the enemy count, with its x offset and its mode from ghost_on_rope_drop_starts, keeping its place along the stage in stage_x.
 # 0304A4 "LDA #$30,X; BEQ", "CMPD #$0100; BCC", "LDA #$FE; STA #$02,X"
 0304A4  func  ghost_on_rope_wait_mode
 comment ghost_on_rope_wait_mode In mode 0 starts watching for players; in mode 1 lets it fall (step FE) once it comes onto the screen's left part.
@@ -11786,9 +11785,9 @@ comment ghost_on_rope_climb Stops it at the top and makes it watch for players a
 
 # ---- 5280 type 18: a zombie that rises and drifts (030565-03064A) ----
 030565  file  enemies/rising_zombie    # the zombie of the list at 5280 (type 18) that rises and drifts toward an object
-# 030565 "LDU #$7A72; LBSR $85AB", "LDU $1854; STU #$40,X", kind_91_appearances by its state
+# 030565 "LDU #$7A72; LBSR $85AB", "LDU $1854; STU #$40,X", rising_zombie_appearances by its state
 030565  func  rising_zombie_setup
-comment rising_zombie_setup Sets the rising zombie up, hidden, with its wait, flags and the step it starts at from kind_91_appearances, and the object at work RAM 1854 to drift toward.
+comment rising_zombie_setup Sets the rising zombie up, hidden, with its wait, flags and the step it starts at from rising_zombie_appearances, and the object kept in stage_kept_object_2 to drift toward.
 # 030590 "DEC #$3B,X", "LDA #$80; STA #$00,X; LDA #$92 ... LDD #$7B00; LBRA $8680"
 030590  func  rising_zombie_wait
 comment rising_zombie_wait Counts the zombie's wait down, then shows it rising out of the ground with its sound.
@@ -11797,7 +11796,7 @@ comment rising_zombie_wait Counts the zombie's wait down, then shows it rising o
 comment rising_zombie_climb_out When the rising animation ends, plays the climbing-out one.
 # 0305B8 "LDU #$40,X; LBSR $861D; STA #$3E,X; LDA #$40; STA #$3B,X"
 0305B8  func  rising_zombie_aim
-comment rising_zombie_aim When the climbing-out animation ends, takes the direction toward its object (field 40) and waits 64 frames.
+comment rising_zombie_aim When the climbing-out animation ends, takes the direction toward the object it drifts to (drift_target) and waits 64 frames.
 # 0305D0 "DEC #$3B,X", "LDA #$80; STA #$3B,X; LDA #$94; STA #$05,X"
 0305D0  func  rising_zombie_stand
 comment rising_zombie_stand Counts the wait down, then plays animation 94.
@@ -11812,7 +11811,7 @@ comment rising_zombie_set_off Counts down, then sets it drifting slowly in its d
 comment rising_zombie_drift Counts the drift down, then stops its move in depth.
 # 030619 "DEC #$3B,X; BNE; INC #$02,X"
 030619  func  rising_zombie_count_down
-comment rising_zombie_count_down Counts field 3B down, then goes on to the next step.
+comment rising_zombie_count_down Counts its timer down, then goes on to the next step.
 # 030622 "LDD #$0F,X; SUBD #$0001; STD #$0F,X"
 030622  func  rising_zombie_slow_down
 comment rising_zombie_slow_down Takes a little off its x speed each frame.
@@ -11834,10 +11833,10 @@ comment rising_zombie_walk_off Counts down, then sets it walking slowly right (a
 comment grabbing_zombie_setup Sets the grabbing zombie up with its behaviour grabbing_zombie_behaviour, turned to its player: state 0 joins the fight at once, the others stay hidden for their way out.
 # 0306A6 "LDU #$7AF2; LDA #$29,X; ASLA; JMP [A,U]" (66AF 66CF 66E3)
 0306A6  func  grabbing_zombie_come_out
-comment grabbing_zombie_come_out The grabbing zombie's way out of the ground, by field 29.
-# 0306AF kind_97_entrances by its state (wait, x / 16), "LDA #$90; STA #$05,X"
+comment grabbing_zombie_come_out The grabbing zombie's way out of the ground, by its action_step.
+# 0306AF grabbing_zombie_entrances by its state (wait, x / 16), "LDA #$90; STA #$05,X"
 0306AF  func  grabbing_zombie_place
-comment grabbing_zombie_place Shows the zombie's hand coming out at its place from kind_97_entrances, for its wait.
+comment grabbing_zombie_place Shows the zombie's hand coming out at its place from grabbing_zombie_entrances, for its wait.
 # 0306CF "DEC #$3B,X", "LDA #$91; STA #$05,X", "LDD #$4800; LBRA $8680"
 0306CF  func  grabbing_zombie_rise
 comment grabbing_zombie_rise Counts the wait down, then plays the zombie climbing out, with a sound.
@@ -11853,7 +11852,7 @@ comment zombie_grab_start Starts the grab when its player is free (not hurt, not
 # #$3D,U", "ORA #$20; STA #$00,U", "LDA #$03; STA #$1E,U"; its animation by the player's character (kind_97_hold_
 # animations); else 0307C0 counts 3B down, steering at the player
 030721  func  zombie_grab_reach
-comment zombie_grab_reach Walks the zombie at its player; when it touches him on the ground, takes hold of him (the player's field 4B points to it), puts itself on his place and plays the hold for his character; gives up after its time.
+comment zombie_grab_reach Walks the zombie at its player; when it touches him on the ground, takes hold of him (the player's holder points to it), puts itself on his place and plays the hold for his character; gives up after its time.
 # 0307D8: while held ("LDA #$3D,U; BEQ"): field 58 counts the shakes; let go: "LDA #$1B,X; SUBA #$03", "LDA #$04; STA
 # #$02,X", "LDA <$58; ANDA #$01; ADDA #$02; STA #$28,X" (thrown off: the hit reaction 2 or 3)
 0307D8  func  zombie_grab_hold
@@ -11869,7 +11868,7 @@ comment zombie_grab_hold_loop Plays the hold again when it ends, then goes on ho
 comment lumberjack_setup Sets the lumberjack up with its behaviour lumberjack_behaviour, turned to its player: state 0 joins the fight at once, the others jump in first.
 # 03087F "LDU #$7BF8; LDA #$29,X; ASLA; JMP [A,U]" (6888 68A4 68C1)
 03087F  func  lumberjack_jump_in
-comment lumberjack_jump_in The lumberjack's way in, by field 29: a walk, then a jump down into the stage.
+comment lumberjack_jump_in The lumberjack's way in, by its action_step: a walk, then a jump down into the stage.
 # 030888 "LDD #$0100; STD #$0F,X; LDA #$60; STA #$3B,X"
 030888  func  lumberjack_walk_in
 comment lumberjack_walk_in Walks the lumberjack in toward its player for 96 frames.
@@ -11908,7 +11907,7 @@ comment lumberjack_axe_wait Counts the pause's loops down and ends the action.
 comment gorilla_setup Sets the gorilla up with its behaviour gorilla_behaviour, turned to its player: state 0 joins the fight at once, the others come in first, out of the enemy count.
 # 0309AA "LDU #$7C23; LDA #$29,X; ASLA; JMP [A,U]" (69B3 69E6 69FC 6A10 6A3F 6A63 6A74 6A10 6A8E 6A63 6A74 6A10)
 0309AA  func  gorilla_come_in
-comment gorilla_come_in The gorilla's way in, by field 29: the steps its entrance (gorilla_entrances) starts it at.
+comment gorilla_come_in The gorilla's way in, by its action_step: the steps its entrance (gorilla_entrances) starts it at.
 # 0309B3 "LDA #$80; STA #$00,X; STA #$57,X", gorilla_entrances by its state
 0309B3  func  gorilla_entrance_setup
 comment gorilla_entrance_setup Takes the gorilla's flags, the x it comes to, the step it starts at (hidden with bit 7) and its animation from gorilla_entrances.
@@ -11970,20 +11969,20 @@ comment gorilla_back_off_end Ends the action when the walk's time is up.
 # step FF of its table (7CD9 entry -1: 6BB8 "LDU #$7CE5; LDA #$29,X"): 6BC1 6BE1; 030B9D sets it when its first form
 # (field 44) is beaten: "LDY #$7C6F; LBSR $85B4", "LDD #$6300; LBSR $8680", "LDD #$80FF"
 030BB8  func  knight_lose_first_form
-comment knight_lose_first_form The knight beaten in its first form, by field 29: it falls and comes back as its fighting kind.
+comment knight_lose_first_form The knight beaten in its first form, by its action_step: it falls and comes back as its fighting kind.
 # 030BC1 "LBSR $85B1; BCC", "LDY #$7CE9; LBSR $862C" (a child: 0000 0000 30 02 80 09, 4D40 type 09), "LDA #$88; STA
 # #$05,X", "LDU #$38,X; LBRA $859F"
 030BC1  func  knight_fall
 comment knight_fall Pulls the beaten knight down; when it lands, puts in what it leaves behind (4D40 type 09) and plays animation 88.
 # 030BE1 "LDA #$50,X; STA #$04,X; LDA #$80; STA #$05,X; LDA #$C0; STA #$00,X; LDD #$0201; STA #$02,X; STB #$1B,X"
 030BE1  func  knight_get_up
-comment knight_get_up When that animation ends, the knight takes its fighting kind (field 50) with one vitality point and fights again.
+comment knight_get_up When that animation ends, the knight takes its fighting kind (fighting_kind) with one vitality point and fights again.
 # 030C0A "LDU #$7CF1; LBSR $85AB", "INC #$44,X", "LDU #$7C7F; STU #$2A,X", knight_entrances by its state
 030C0A  func  knight_setup
-comment knight_setup Sets the knight up with its behaviour knight_behaviour in its first form: with state bit 7 hidden, with the entrance kind, wait, fighting kind and x from knight_entrances; otherwise fighting at once.
+comment knight_setup Sets the knight up with its behaviour knight_behaviour in its first form: with its parameter's bit 7 hidden, with the entrance kind, wait, fighting kind and x from knight_entrances; otherwise fighting at once.
 # 030C65 "LDU #$7D37; LDB #$29,X; ASLB; JMP [B,U]"
 030C65  func  knight_come_in
-comment knight_come_in The knight's way in, by field 29 (knight_entrance_styles gives where it starts).
+comment knight_come_in The knight's way in, by its action_step (knight_entrance_styles gives where it starts).
 # 030C6E knight_entrance_styles by its state: "STA #$29,X; CLRA; STD #$3E,X; CLR #$30,X"
 030C6E  func  knight_choose_entrance
 comment knight_choose_entrance Takes the step the knight's way in starts at and its slowdown from knight_entrance_styles.
@@ -12020,7 +12019,7 @@ comment knight_leap_in After its wait, the knight leaps in from the front fast a
 comment knight_leap_rise Shrinks the leaping knight and slows it; once it falls, moves it toward the front with a sound.
 # 030DCA "LBSR $6CF6", "LDD #$0F,X; SUBD #$3E,X", "SUBD #$0020", "LBSR $8662; BCC" ... "INC #$02,X"
 030DCA  func  knight_leap_land
-comment knight_leap_land Shrinks the knight, slows it by its slowdown (field 3E) and pulls it down until it lands with a sound, then lets it fight.
+comment knight_leap_land Shrinks the knight, slows it by its slowdown (entrance_slowdown) and pulls it down until it lands with a sound, then lets it fight.
 # action 3C's steps (table 7D71: 6E05 6E10 6E23)
 # 030E05 "LDA #$90; STA #$05,X; INC #$29,X; LBRA $859C"
 030E05  func  knight_strike_start
@@ -12042,13 +12041,13 @@ comment lightning_bolt_setup Sets the lightning bolt up below the cloud with its
 comment lightning_bolt_end Frees the bolt's slot when its animation ends.
 
 # ---- 4F80 type F2: the devil on a cloud (030E8F-0311DB) ----
-# 030E8F "LDU #$7DC2; LBSR $85AB", kind_c7_sweep_ways/headings/sweep_rates/start_x by its state, "LDD #$0040; STD
+# 030E8F "LDU #$7DC2; LBSR $85AB", cloud_devil_sweep_ways/headings/sweep_rates/start_x by its state, "LDD #$0040; STD
 # #$16,X", "LDD #$0258; STD #$2C,X" (600 frames)
 030E8F  func  cloud_devil_setup
-comment cloud_devil_setup Sets the devil up, hidden, at its height, with its x, heading and sweep from the kind_c7 tables by its state and 600 frames to stay.
+comment cloud_devil_setup Sets the devil up, hidden, at its height, with its x, heading and sweep from the cloud_devil tables by its parameter and 600 frames to stay.
 # 030ED9 "LDU #$7DC8; LDB #$29,X" (6EE2 6EF9 6F14)
 030ED9  func  cloud_devil_come_in
-comment cloud_devil_come_in The devil's way in, by field 29.
+comment cloud_devil_come_in The devil's way in, by its action_step.
 # 030EE2 "LBSR $7165", "LDA #$88; STA #$00,X", "LDD #$6C00; LBSR $8680", "LDA #$84; STA #$05,X"
 030EE2  func  cloud_devil_appear
 comment cloud_devil_appear Shows the devil appearing, bobbing, with a sound.
@@ -12067,7 +12066,7 @@ comment cloud_devil_take_off Makes the devil hittable and sends it flying at the
 # $7184; LBSR $7092; DEC #$3B,X", at 0 "INC #$02,X; LBRA $6E6F" (030E6F: turns it to its player's side, "LDD #$0C,X;
 # CMPD #$0C,U", field 09 bit 6)
 030F3D  func  cloud_devil_fly
-comment cloud_devil_fly Flies the devil around its player, bobbing, until its next bolt is due, then turns it to face him; when its stay (field 2C) is over, it rises off the screen and goes.
+comment cloud_devil_fly Flies the devil around its player, bobbing, until its next bolt is due, then turns it to face him; when its stay (stay_time) is over, it rises off the screen and goes.
 # 030F70 "CLRW #$0F,X; CLRW #$14,X; CLRW #$19,X; LDA #$83; STA #$05,X; LDA #$40; STA #$3B,X"
 030F70  func  cloud_devil_stop_to_shoot
 comment cloud_devil_stop_to_shoot Stops the devil and plays its lightning animation for 64 frames.
@@ -12079,7 +12078,7 @@ comment cloud_devil_drop_bolt Counts down, then puts in a lightning bolt under t
 comment cloud_devil_resume Counts down, then sends the devil flying again with a new wait before its next bolt.
 # step FF (7D95 entry -1: 6FB6 "LDU #$7DCE": 6FBF 6FE7)
 030FB6  func  cloud_devil_hurt
-comment cloud_devil_hurt The devil's hit (step FF), by field 29.
+comment cloud_devil_hurt The devil's hit (step FF), by its action_step.
 # 030FBF "LDA #$88; STA #$00,X", speeds cleared, "LDD #$16,X; STD #$50,X; LDA #$1E; STA #$3B,X; LDD #$6300; LBSR
 # $8680; LDA #$85; STA #$05,X"
 030FBF  func  cloud_devil_hurt_start
@@ -12089,7 +12088,7 @@ comment cloud_devil_hurt_start Stops the hit devil, keeps its height and plays i
 comment cloud_devil_hurt_shake Shakes and flashes the hit devil, then sends it flying again.
 # step FE (7D95 entry -2: 702E "LDU #$7DD2": 7037 7054 7070)
 03102E  func  cloud_devil_die
-comment cloud_devil_die The beaten devil (step FE), by field 29.
+comment cloud_devil_die The beaten devil (step FE), by its action_step.
 # 031037 "LDA #$88; STA #$00,X", speeds cleared, "LDD #$6300; LBSR $8680; LDA #$86; STA #$05,X"
 031037  func  cloud_devil_die_start
 comment cloud_devil_die_start Stops the beaten devil with the hit sound and its falling animation.
@@ -12099,25 +12098,25 @@ comment cloud_devil_die_fall Pulls the beaten devil down; when it lands, with a 
 # 031070 "LDA #$06,X; LSRA; BCC; CLR #$00,X"
 031070  func  cloud_devil_die_end
 comment cloud_devil_die_end Frees the devil's slot when its last animation ends.
-# 03107A kind_c7_hurt_shakes (see symbols.txt)
+# 03107A cloud_devil_hurt_shakes (see symbols.txt)
 03107A  func  cloud_devil_shake_height
-comment cloud_devil_shake_height Sets the hit devil's height speed toward its kept height plus a shake from kind_c7_hurt_shakes.
+comment cloud_devil_shake_height Sets the hit devil's height speed toward its kept height plus a shake from cloud_devil_hurt_shakes.
 # 031092: "LDA <$15; ANDA #$7F; BNE; LBSR $8620" (a new player each 128 frames), the heading 2E swept by 3A between 4 and
 # C ("COM #$3D,X"), "LBSR $71AC", y speed toward the player's y, x kept to 0060-015F and y to 0090-00FF
 031092  func  cloud_devil_steer
 comment cloud_devil_steer Steers the devil around its player: sweeps its heading back and forth on its side of him, follows his depth and keeps it on the screen.
-# 031165 kind_c7_bob_up by field 37 ("ADDD #$0040; SUBD #$16,X"), 37 kept to 0-1F
+# 031165 cloud_devil_bob_up by field 37 ("ADDD #$0040; SUBD #$16,X"), 37 kept to 0-1F
 031165  func  cloud_devil_bob_in
-comment cloud_devil_bob_in Bobs the appearing devil's height by kind_c7_bob_up.
-# 031184 kind_c7_bob_down / kind_c7_bob_up by field 37's bits
+comment cloud_devil_bob_in Bobs the appearing devil's height by cloud_devil_bob_up.
+# 031184 cloud_devil_bob_down / cloud_devil_bob_up by field 37's bits
 031184  func  cloud_devil_bob
-comment cloud_devil_bob Bobs the flying devil's height up and down by kind_c7_bob_down and kind_c7_bob_up.
-# 0311AC kind_c7_slow_velocities while it circles (step 2), else kind_c7_fast_velocities, by its heading
+comment cloud_devil_bob Bobs the flying devil's height up and down by cloud_devil_bob_down and cloud_devil_bob_up.
+# 0311AC cloud_devil_slow_velocities while it circles (step 2), else cloud_devil_fast_velocities, by its heading
 0311AC  func  cloud_devil_set_speeds
 comment cloud_devil_set_speeds Sets the devil's x and y speeds by its heading, slow while it circles its player, fast otherwise.
 # 0311CE "LBSR $8623; ANDA #$03; LDU #$7E1C; LDA A,U; STA #$3B,X"
 0311CE  func  cloud_devil_choose_shot_wait
-comment cloud_devil_choose_shot_wait Picks the frames before the devil's next bolt at random from kind_c7_shot_waits.
+comment cloud_devil_choose_shot_wait Picks the frames before the devil's next bolt at random from cloud_devil_shot_waits.
 
 # ---- 4D40 type 11: the shot kind 8E throws (0311F5-031237) ----
 0311F5  file  objects/belly_dancer    # the kind 8E figures (types 24, 5280 20) and the shot type 24 throws (4D40 type 11)
@@ -12334,7 +12333,7 @@ comment robot_launch_part_action The robot's action 2A by its step: it sends off
 comment ninja_update Runs a ninja (stage 7) by its step: its setup, its way in, the shared enemy steps; when work RAM 187E is set it vanishes in smoke; checks its hits and removes it off screen.
 # action 37 (6015 -> 669A "LDU #$7AAB"): the ninjas' behaviours 033900 and 0339B0
 032015  func  ninja_crouch_strike_action
-comment ninja_crouch_strike_action The ninjas' action 37 by its step: it crouches for a wait (kind_a1_attack_delays_by_players), then strikes.
+comment ninja_crouch_strike_action The ninjas' action 37 by its step: it crouches for a wait (ninja_attack_delays_by_players), then strikes.
 # 4D40 type 17 (6018 -> 6E70 "LDU #$7D16"): setup 7D1C = 8F18 (the robot's set, animation 18); the robot's action 2A
 # puts it in (032E5A "LDY #$7D10; LBRA $862F": 0000 0000 5C 17)
 032018  func  robot_part_update
@@ -12485,7 +12484,7 @@ comment ninja_thrower_setup Sets a star-throwing ninja up with its behaviour nin
 comment ninja_fighter_setup Sets a hand-to-hand ninja up with its behaviour ninja_fighter_behaviour.
 # step 6 (7A20 entry 6: 62E5 "LDU #$7A2E; LDA #$29,X": 62EE 62F7)
 0322E5  func  ninja_leave
-comment ninja_leave The ninja called away (step 6), by field 29: it vanishes in smoke.
+comment ninja_leave The ninja called away (step 6), by its action_step: it vanishes in smoke.
 # 0322EE "LDA #$95; STA #$05,X; INC #$29,X"
 0322EE  func  ninja_leave_start
 comment ninja_leave_start Plays the ninja vanishing in a puff of smoke.
@@ -12501,10 +12500,10 @@ comment ninja_setup Sets a ninja of type 32 up with its behaviour ninja_behaviou
 comment ninja_setup_common The ninjas' common setup: turned to the nearest player; state 0 fights at once, the others stay hidden for their way in.
 # step 1 (7A08/7A14/7A20 entry 1: 6339 "LDU #$7A38; LDA #$29,X")
 032339  func  ninja_come_in
-comment ninja_come_in The ninja's way in, by field 29 (kind_a1_entrance_steps gives the step it starts at).
+comment ninja_come_in The ninja's way in, by its action_step (ninja_entrance_steps gives the step it starts at).
 # 032342 "LDU #$7A72; LDA #$30,X; LDA A,U; STA #$29,X; CLR #$30,X"
 032342  func  ninja_choose_entrance
-comment ninja_choose_entrance Takes the step the ninja's way in starts at from kind_a1_entrance_steps by its state.
+comment ninja_choose_entrance Takes the step the ninja's way in starts at from ninja_entrance_steps by its parameter.
 # 032351 "LDA #$C0; STA #$00,X; LDA #$30; STA #$3B,X; LDA #$90", "LDD #$0200; STD #$0F,X" toward its player
 032351  func  ninja_run_in
 comment ninja_run_in Shows the ninja running in at its player for 48 frames.
@@ -12612,9 +12611,9 @@ comment ninja_slash_start Starts the ninja's slash, turned to its player.
 032689  func  ninja_slash_hit
 comment ninja_slash_hit On the marked frame, gives the ninja its attacking hit box.
 # action 37's steps (table 7AAB: 66A0 66B4 66C4 66D5 66DE)
-# 0326A0 "LDA #$A7", kind_a1_attack_delays_by_players
+# 0326A0 "LDA #$A7", ninja_attack_delays_by_players
 0326A0  func  ninja_crouch
-comment ninja_crouch Shows the ninja crouching for the wait kind_a1_attack_delays_by_players gives.
+comment ninja_crouch Shows the ninja crouching for the wait ninja_attack_delays_by_players gives.
 # 0326B4 "DEC #$3B,X", "LDA #$A4; STA #$05,X; INC #$29,X; LBRA $859C"
 0326B4  func  ninja_crouch_strike_start
 comment ninja_crouch_strike_start Counts the crouch down, then starts the strike, turned to its player.
@@ -12750,7 +12749,7 @@ comment robot_spark_fade Counts the spark's time down and frees its slot.
 # 032B4C "LDU #$7BE2; LBSR $85AB", "LDA <$57; LSRA; BCC; LDA #$30; STA #$1B,X", "LDU #$7B70; STU #$2A,X", "LDA #$01;
 # STA <$80", "LDD #$9B00; LBRA $8689"
 032B4C  func  robot_setup
-comment robot_setup Sets the robot up with its behaviour robot_behaviour (less vitality with 1 or 3 players), turned to its player, fighting at once; sets direct page 80 and starts its music.
+comment robot_setup Sets the robot up with its behaviour robot_behaviour (less vitality with 1 or 3 players), turned to its player, fighting at once; sets the stage's part to 1 and starts its music.
 # action 28's steps (table 7BE8: 6B9B 6BAE 6CDE 6CE7 6D1C 6D25 6BBC 6BAE 6BCF 6CDE 6CE7 6D1C 6D25 6C4B)
 # 032B9B "LDA #$8B; STA #$05,X; LDA #$40; STA #$3B,X", "LDD #$2700; LBRA $8680"
 032B9B  func  robot_combo_wind_up
@@ -12819,7 +12818,7 @@ comment robot_shock_91_sparks On the shock's marked frames puts in its sparks by
 # step 4 (7BD6 entry 4: 6D51 "LDU #$7CAA; LDA #$29,X": 6D60 6D93 6D99 6D9C 6D9F 6DE4 6E06), then "LBSR $85BA; LBRA
 # $863E"
 032D51  func  robot_hit_reaction
-comment robot_hit_reaction The robot's own hit reaction (step 4), by field 29.
+comment robot_hit_reaction The robot's own hit reaction (step 4), by its action_step.
 # 032D60 "LBSR $6C6D; LDY #$48,X; LBSR $85B4; LDD #$6300; LBSR $8680", "LBSR $85B1", vitality 0: "LDA #$88; ... LDA #$05;
 # STA #$29,X", else "LDA #$90"
 032D60  func  robot_hit_land
@@ -12913,7 +12912,7 @@ comment goon_lift_part_idle The part after its change: nothing to do.
 comment donut_setup Sets the donut up with its behaviour donut_behaviour, turned to its player: with state bit 7 it stays hidden for its way in, otherwise it fights at once.
 # 033028 "LDU #$7E20; LDA #$29,X"
 033028  func  donut_come_in
-comment donut_come_in The donut's way in, by field 29 (kind_b7_entrances gives where it starts).
+comment donut_come_in The donut's way in, by its action_step (kind_b7_entrances gives where it starts).
 # 033031 kind_b7_entrances by its state: "STA #$3B,X; STB #$29,X; CLR #$30,X"
 033031  func  donut_choose_entrance
 comment donut_choose_entrance Takes the donut's wait and the step its way in starts at from kind_b7_entrances.
@@ -12981,7 +12980,7 @@ comment flying_saxophone_face_player Turns the flyer toward its player by which 
 comment flying_saxophone_setup Sets the flyer up leaping in big from the front with a sound, with its heading, sweep and descent from the flying_saxophone tables and 1200 frames to stay.
 # 03329A "LDU #$7EBD; LDB #$29,X" (72A3 72D4 7318 7334 734F)
 03329A  func  flying_saxophone_come_in
-comment flying_saxophone_come_in The flyer's way in, by field 29.
+comment flying_saxophone_come_in The flyer's way in, by its action_step.
 # 0332A3 "SUBD #$0101" on 0A, "SUBD #$0010" on 0F and 19, once falling "LDD #$52,X; STD #$14,X"
 0332A3  func  flying_saxophone_leap_in
 comment flying_saxophone_leap_in Shrinks the leaping flyer and slows it; once it falls, gives it its y speed (flying_saxophone_descent_y_speeds).
@@ -13013,7 +13012,7 @@ comment flying_saxophone_next_throw_wait Waits 7 frames before the next shot and
 comment flying_saxophone_single_throw Throws its single shots one after the other, still flying, then sends it flying again with a new wait.
 # step FF (7E7C entry -1: 741C "LDU #$7F03": 7425 744D)
 03341C  func  flying_saxophone_hurt
-comment flying_saxophone_hurt The flyer's hit (step FF), by field 29.
+comment flying_saxophone_hurt The flyer's hit (step FF), by its action_step.
 # 033425 "LDA #$88; STA #$00,X", speeds cleared, "LDD #$16,X; STD #$50,X; LDA #$1E; STA #$3B,X; LDD #$5300; LBSR $8680;
 # LDA #$89"
 033425  func  flying_saxophone_hurt_start
@@ -13023,7 +13022,7 @@ comment flying_saxophone_hurt_start Stops the hit flyer, keeps its height and pl
 comment flying_saxophone_hurt_shake Shakes and flashes the hit flyer, then sends it flying again.
 # step FE (7E7C entry -2: 7494 "LDU #$7F07": 749D 74B7)
 033494  func  flying_saxophone_die
-comment flying_saxophone_die The beaten flyer (step FE), by field 29.
+comment flying_saxophone_die The beaten flyer (step FE), by its action_step.
 # 03349D "LDD #$5300; LBSR $8680", speeds cleared, "LDA #$88; STA #$00,X; LDA #$88; STA #$05,X"
 03349D  func  flying_saxophone_die_start
 comment flying_saxophone_die_start Stops the beaten flyer with its sound and its falling animation.
@@ -13589,9 +13588,9 @@ scoped object ghost_on_rope 2A stage_x u16
 scoped object ghost_on_rope 3E drop_x_offset s16
 
 # ---- wandering_zombie ----
-# 030096 "STA #$3C,X" (kind_97_timed_moves.delay), 0300B0 "DEC #$3C,X"
+# 030096 "STA #$3C,X" (wandering_zombie_moves.delay), 0300B0 "DEC #$3C,X"
 scoped object wandering_zombie 3C wait u8
-# 03009E "STA #$3E,X" (kind_97_timed_moves.direction), 0300DD "LDA #$3E,X; LBSR $866B"
+# 03009E "STA #$3E,X" (wandering_zombie_moves.direction), 0300DD "LDA #$3E,X; LBSR $866B"
 scoped object wandering_zombie 3E direction u8
 
 # ---- rising_zombie ----
@@ -13622,14 +13621,14 @@ scoped object knight 3E entrance_slowdown u16
 # 030ECF "LDD #$0258; STD #$2C,X", 030F57 "DECW #$2C,X"; 03328D "LDD #$04B0; STD #$2C,X", 03337B "DECW #$2C,X"
 scoped object cloud_devil 2C stay_time u16
 scoped object flying_saxophone 2C stay_time u16
-# 030EAA "STB #$2E,X" (kind_c7_headings), 0310AC "LDB #$3A,X; ADDD #$2E,X; ANDA #$0F; STD #$2E,X", 0311BB "LDA #$2E,X;
+# 030EAA "STB #$2E,X" (cloud_devil_headings), 0310AC "LDB #$3A,X; ADDD #$2E,X; ANDA #$0F; STD #$2E,X", 0311BB "LDA #$2E,X;
 # ASLA; ASLA" (the velocity table's index); 03324A, 033509 the same
 scoped object cloud_devil 2E heading u16
 scoped object flying_saxophone 2E heading u16
-# 030EB2 "STB #$3A,X" (kind_c7_sweep_rates), 0310AD "LDB #$3A,X"; 033252, 03350A
+# 030EB2 "STB #$3A,X" (cloud_devil_sweep_rates), 0310AD "LDB #$3A,X"; 033252, 03350A
 scoped object cloud_devil 3A sweep_rate u8
 scoped object flying_saxophone 3A sweep_rate u8
-# 030EA2 "STB #$3D,X" (kind_c7_sweep_ways), 0310A7 "LDA #$3D,X; BNE", "COM #$3D,X"; 033242, 033504
+# 030EA2 "STB #$3D,X" (cloud_devil_sweep_ways), 0310A7 "LDA #$3D,X; BNE", "COM #$3D,X"; 033242, 033504
 scoped object cloud_devil 3D sweep_way u8
 scoped object flying_saxophone 3D sweep_way u8
 # 031169 "LDB #$37,X; LDB B,U", 03117A "LDA #$37,X; INCA; ANDA #$1F; STA #$37,X"; 0335C6, 0335D7
@@ -16894,7 +16893,6 @@ comment continue_erase_count Blanks the continue's countdown
 # 040B88 "LDD ,U++" (width, height), "LDA ,U+" (colour), "BMI" (A bit 7: blank tiles 10)
 040B88  func  gauges_put_picture
 comment gauges_put_picture Draws a picture of tiles at X (blank with A bit 7 set)
-param gauges_put_picture u picture
 param gauges_put_picture x tiles
 # 040BCE "LDX #$730E" (gauge_player_columns), "LDX #$7316" (gauge_pictures), blocks up to a non-zero byte
 040BCE  func  gauge_draw_picture
@@ -17317,7 +17315,6 @@ comment test_open_page Prints test_mode_texts[A] and takes its menu: its length,
 # 05E650: 30-BF a letter (tile less 30), under 30 a place (208C + 64a + b), C0 end, C1-C6 by 6691, C7 on a word
 05E650  func  test_print
 comment test_print The test mode's printer: letters, places, new lines, hex bytes and words, up to C0
-param test_print u text
 param test_print x tiles
 # 05E6FD "STB #$-2000,X; STA ,X+"
 05E6FD  func  test_put_tile
@@ -17462,8 +17459,6 @@ comment portrait_wait_animation Waits for the idle animation's end, then waits f
 5909  var  test_page_step  u8
 # 05E638 "STA $590A", 05E63E "STD $590B", 05E646 "STU $590D"
 590A  var  test_menu_length  u8
-590B  var  test_menu_cursor_variable  u16
-590D  var  test_menu_lines  u16
 # the pages' cursor (test_mode_texts' menus name 5913: "Y\x13")
 5913  var  test_cursor  u8
 # 05E542 "LDA #$07; STA $5914" (the cursor's repeat)
@@ -18373,7 +18368,7 @@ local draw_tile_picture 07C51C u places tile_picture_entry
 033A20  data  ninja_states  record=2 count=7 code=0
 # Indexed by action_step, cleared together with the write of state 6 (bank_entries.c:6627); leave_start (0322F3) adds 1 and leave_end frees the slot
 033A2E  data  ninja_leave_steps  record=2 count=2 code=0
-# Indexed by action_step: choose_entrance (ninja.c:249) stores one of 01,03,05,08,0C,11,15,16,19,1B from kind_a1_entrance_steps[11], each chain of handlers only climbs to its end (split_copy goes 21 to 20), and the highest, 28 = fall_in_land (ninja.c:701), sets the next state without adding
+# Indexed by action_step: choose_entrance (ninja.c:249) stores one of 01,03,05,08,0C,11,15,16,19,1B from ninja_entrance_steps[11], each chain of handlers only climbs to its end (split_copy goes 21 to 20), and the highest, 28 = fall_in_land (ninja.c:701), sets the next state without adding
 033A38  data  ninja_come_in_steps  record=2 count=29 code=0
 # 0325D6 "LDU #$7A85", 0325DA "JMP [B,U]" (index B: its step, field 29, as enemy_attack passes it): ninja_hop_strike_start ninja_hop_strike_hit ninja_attack_recover ninja_attack_end; the scenarios jump to 4 of its 4 (was loaded_table_033A85); entries 0 to 3
 033A85  data  ninja_hop_strike_steps  record=2 count=4 code=0
@@ -20756,26 +20751,29 @@ scoped global obstacle_rebound_fall 48F0 rebound_x_speed_high s8
 # the next food's byte of the pattern, its state unless there are too few players for it (02D328 "STB <$F0", 02D332
 # "LDA <$F0")
 scoped global shaking_scenery_drop_food 48F0 food_state u8
-# where the next place in the stage is, a 16.8 value: its high byte (wrestler_keep_in_area 0217A5 "STA <$F0", 0217B4
-# "ADCA <$F0"; stage_7_boss_keep_in_x 022EDD, 022EEC; krusty_balloon_keep_in_arena_x 026D11, 026D20) and the rest
-# (02179B "STD <$F1", 0217A8 "LDD <$F1", 0217AE "STD <$F1", 0217B7 "LDB <$F1"; 022ED3-022EEF; 026D07-026D23); on the
-# floor likewise (stage_7_boss_keep_in_y 022F0C "STD <$F1", 022F16 "STA <$F0", 022F25 "ADCA <$F0"; krusty_balloon_keep_
-# in_arena_y 026D44, 026D4E, 026D5A "LDA <$F0")
-scoped global wrestler_keep_in_area 48F0 area_next_x_high u8
-scoped global wrestler_keep_in_area 48F1 area_next_x u16
-scoped global wrestler_keep_in_area 48F1 area_next_x_pixels u8
-scoped global stage_7_boss_keep_in_x 48F0 area_next_x_high u8
-scoped global stage_7_boss_keep_in_x 48F1 area_next_x u16
-scoped global stage_7_boss_keep_in_x 48F1 area_next_x_pixels u8
-scoped global krusty_balloon_keep_in_arena_x 48F0 area_next_x_high u8
-scoped global krusty_balloon_keep_in_arena_x 48F1 area_next_x u16
-scoped global krusty_balloon_keep_in_arena_x 48F1 area_next_x_pixels u8
+# where the next place is, a 16.8 value: x or y (48F0, a word) and its fraction (48F2), which wrestler_keep_in_area keeps
+# at 02179B "STD <$F1" and 0217A5 "STA <$F0"; stage_7_boss_keep_in_x at 022ED3, 022EDD; krusty_balloon_keep_in_arena_x at
+# 026D07, 026D11; krusty_balloon_keep_in_arena_y at 026D44, 026D4E. With the camera's place added (taken away, in y) the
+# low byte and the fraction go back to 48F1 (0217AE, 022EE6, 026D1A, 026D57 "STD <$F1"), and nothing reads them there but
+# the "LDB <$F1" after it
+scoped global wrestler_keep_in_area 48F0 area_next_x u16
+scoped global wrestler_keep_in_area 48F2 area_next_x_fraction u8
+scoped global wrestler_keep_in_area 48F1 area_next_stage_x_low u16
+scoped global stage_7_boss_keep_in_x 48F0 area_next_x u16
+scoped global stage_7_boss_keep_in_x 48F2 area_next_x_fraction u8
+scoped global stage_7_boss_keep_in_x 48F1 area_next_stage_x_low u16
+scoped global krusty_balloon_keep_in_arena_x 48F0 area_next_x u16
+scoped global krusty_balloon_keep_in_arena_x 48F2 area_next_x_fraction u8
+scoped global krusty_balloon_keep_in_arena_x 48F1 area_next_stage_x_low u16
+scoped global krusty_balloon_keep_in_arena_y 48F0 area_next_y u16
+scoped global krusty_balloon_keep_in_arena_y 48F2 area_next_y_fraction u8
+scoped global krusty_balloon_keep_in_arena_y 48F1 area_next_screen_y_low u16
+# stage_7_boss_keep_in_y keeps the high byte (022F16 "STA <$F0") and the rest (022F0C "STD <$F1") apart: it takes the
+# camera's place away with "SUBD <$B3" (022F1C) but its high byte with "ADCA <$F0" (022F25), so its two steps are no
+# subtraction
 scoped global stage_7_boss_keep_in_y 48F0 area_next_y_high u8
-scoped global stage_7_boss_keep_in_y 48F1 area_next_y u16
+scoped global stage_7_boss_keep_in_y 48F1 area_next_y_low u16
 scoped global stage_7_boss_keep_in_y 48F1 area_next_y_pixels u8
-scoped global krusty_balloon_keep_in_arena_y 48F0 area_next_y_high u8
-scoped global krusty_balloon_keep_in_arena_y 48F1 area_next_y u16
-scoped global krusty_balloon_keep_in_arena_y 48F1 area_next_y_pixels u8
 # a random number the jump's chance by the rank is compared with (021982 "LDB <$58; ADDB <$16; STB <$F0", 021988 "CMPA
 # <$F0")
 scoped global wrestler_approach 48F0 attack_roll u8
@@ -20933,10 +20931,8 @@ scoped global bear_boulder 48F3 boulder_bounce_speed s16
 # record left (03C901 "STA <$F0" 8, 0A, 6; 03C970 "DEC <$F0")
 scoped global bear_start 48F0 cage_parts_left u8
 scoped global bear_start 48F1 cage_part_number u8
-scoped global bear_start 48F8 cage_part_offsets u16
 scoped global bear_put_parts 48F0 cage_parts_left u8
 scoped global bear_put_parts 48F1 cage_part_number u8
-scoped global bear_put_parts 48F8 cage_part_offsets u16
 # the wait before its charge and its throw, less by the players (football_player_start_charge 03C457 "STA <$F0", 03C45C
 # "SUBA <$F0; SUBA <$F0"; football_player_run 03C5C8, 03C5CD-03C5DE); first in its run the high byte of its x and y
 # speeds' sums (03C542 "STA <$F0", 03C550 "ADCA <$F0", 03C56C, 03C57A)
@@ -21949,7 +21945,6 @@ local item_carrier_start 02E53C y box
 # "BSR $62F7", 02E3A4 "LBSR $62F7")
 local food_set_hit_kind 02E2F7 u hit_kinds
 local food_start 02E2E3 u hit_kinds
-local girl_with_food_start 02E3A4 u hit_kinds
 # its partner by its parameter (02E3BC "LDA #$30,X"; 02E3CF "LDY A,Y" of girl_with_food_partners, 02E3D1 "LBSR $862C": the
 # partner in U)
 local girl_with_food_start 02E3BC a partner_number
@@ -23295,7 +23290,6 @@ local scripted_object 03DBD4 b wait_x_low
 # 03DBE3 "LDB #$3C,X; BMI": the floor height it waits to land on (landing_floor; negative: none)
 local scripted_object 03DBE3 b landing_height
 # 03DBE8 "LDU #$19,X; CMPU #$0000; BGT": its height speed, still rising while above 0
-local scripted_object 03DBE8 u rise_speed
 # 03DBF0 "SEX; CMPD #$16,X; BLT; STD #$16,X": that landing height as a word, its new height
 local scripted_object 03DBF0 a landing_z_high
 local scripted_object 03DBF0 b landing_z_low
@@ -23382,7 +23376,6 @@ local shaking_scenery_drop_bit 02D2FC,02D302 u dropped_bit object
 # 02D305 "LDU #$7ED1; LDA #$28,X; ASLA; JMP [A,U]": the handlers by its action (field 28)
 local shaking_scenery_hit_steps 02D305 u action_handlers
 # 02D311 "LBSR $862C; BCC" hands back the food in U, 02D33A "STA #$30,U"
-local shaking_scenery_drop_food 02D311 u food object
 # 02D326 "LDB A,Y; STB <$F0; LSRB; LSRB; CMPB <$57": the pattern's byte for this food (the players it needs in bits 2-7)
 local shaking_scenery_drop_food 02D326 b pattern_byte
 # 02D332 "LDA <$F0" / 02D337 "LDA #$47,X" then 02D33A "STA #$30,U": the food's spawn state (field 30)
@@ -24533,7 +24526,7 @@ local gorilla_leap_take_off 030AFD u leap_speeds
 local zombie_grab_start 030713 d direction
 local zombie_grab_start 030713 a angle
 local zombie_grab_reach 0307CD d direction
-# 0307AB "LDY #$7B0A": the zombie's hold animations (kind_97_hold_animations), left in Y
+# 0307AB "LDY #$7B0A": the zombie's hold animations (grabbing_zombie_hold_animations), left in Y
 local zombie_grab_reach 0307AB y hold_animations
 # done: enemies/grabbing_zombie.c
 
@@ -24582,7 +24575,6 @@ local lumberjack_axe_swing 030911 y box
 local lumberjack_axe_recover 030926 y box hit_box
 local lumberjack_axe_rest 030939 y box hit_box
 # 03094D "LDU #$7C0C": lumberjack_pause_loops_by_players
-local lumberjack_axe_pause 03094D u pause_loops
 # done: enemies/lumberjack.c
 
 # ======== enemies/rising_zombie.c ========
@@ -24628,7 +24620,7 @@ local ninja_throw_release 032623 y child_record child_object
 local ninja_star_setup 032651 u setup object_setup
 # 032657 "LDA #$47,X": the floor level (field 47) the star keeps, times 8 its floor height
 local ninja_star_setup 032657 a floor_level
-# 0326A5 "LDU #$7AB5": kind_a1_attack_delays_by_players
+# 0326A5 "LDU #$7AB5": ninja_attack_delays_by_players
 local ninja_crouch 0326A5 u attack_delays
 # "LDY #$78D8 / #$78F0; LBSR set_hit_box": the ninja's plain and attacking hit boxes
 local ninja_attack_recover 0326D5 y box hit_box
@@ -24767,7 +24759,6 @@ local continue_draw_count 040B60,040B70 d blank
 local gauges_put_picture 040BAF a blank_tile
 local gauges_put_picture 040B9D,040BB1 b colour
 # 040B8E / 040BA4 "LDA ,U+": the picture's tiles, read in turn
-local gauges_put_picture 040B8E,040BA4 u cursor
 # gauge_draw_picture: "Draws picture B in player A's quarter, in its colour (blank with A bit 7 set)"
 param gauge_draw_picture d quarter_and_picture
 local gauge_draw_player_picture 040B13 d quarter_and_picture
@@ -24776,7 +24767,6 @@ local gauge_draw_picture 040C1B b colour
 # 040BFB "LDU ,X; LEAU B,U", 040C24 "STA ,U+", 040C30 "LEAU A,U": the tile address drawn at
 local gauge_draw_picture 040BFB,040C24,040C30 u tile
 # 040BF4 "LDX B,X" (gauge_pictures), then "LDA ,X+": the picture's pieces read in turn
-local gauge_draw_picture 040BF4,040C07,040C22,040C37 x cursor
 # gauge_draw_player: A of D the player's number (gauges_draw: "LDA ,S; ... LBSR gauge_draw_player")
 param gauge_draw_player d player_number
 # 0409AF "LDD [#$06,X]" (the lives), 0409B7 "LDB #$FF" past FF: the lives shown, less one
@@ -24789,7 +24779,7 @@ local gauges_byte_to_bcd 0409D8,0409DD,0409DF a bcd
 local gauges_byte_to_bcd 0409CF,0409E5 b bits
 local gauges_byte_to_bcd 0409F0 d bcd_word
 # 0409D1 "LDU #$777A" (the BCD values of B's bits, 1 to 128), 0409E2 "LEAU #$01,U"
-local gauges_byte_to_bcd 0409D1,0409E2,0409F0 u bcd_powers
+local gauges_byte_to_bcd 0409F0 u bcd_powers
 # gauge_print_count: U the count's tiles, A of D the count in BCD (two big digits)
 param gauge_print_count u tiles
 param gauge_print_count d count
@@ -25075,7 +25065,6 @@ local name_entry_edit_initials 02242A,02244D a control
 local stage_7_boss_update 022A52 a state
 # 022037 "LDX #$3860", 022040 "LDA ,X+" (a player, best first: name_entry_rank_players), 022055/022061 "STA ,X+" (its
 # place, FF out of the table)
-local name_entry_set_up 022037,022040,022055,022061 x ranked
 # 022042 "ASLA" (the player times 2: name_entry_player_records), 022046 "LEAU A,U" (its entry, 3842 + 4 x player)
 local name_entry_set_up 022042 a player_offset
 local name_entry_set_up 022046 u entry name_entry_slot
@@ -25089,7 +25078,6 @@ local name_entry_set_up 022129,022131,02214C,022155,022173,02217B a digit
 # 022073 "LDX #$3842", 02219F "LEAX #$04,X": each player's entry (its place, bit 7 out of the table)
 local name_entry_set_up 022073,02219F x entry name_entry_slot
 # 0221AD "LDX #$3852; LDA #$41; STA ,X+; LDD #$4040; STD ,X++": each player's initials, A then blanks
-local name_entry_set_up 0221AD,0221BC x initials
 # 022085 "LDU ,Y" (the player's sprites), then print_sprite_letter's and name_entry_print_tall_letter's
 local name_entry_set_up 022085,0220C5,0220DD,0220F8,02210B,02213A,02215E,022184,02219C u sprite
 # 022111 "LDY <$FC" (name_entry_player, saved at 02207C "STY <$FC"), 022114 "LDD #$14,Y" (its place_x)
@@ -25123,7 +25111,6 @@ local name_entry_draw_picture 022491 a column
 local name_entry_draw_picture 0224CC,0224D4 a colour
 local name_entry_draw_picture 0224DE b colour
 local name_entry_draw_picture 0224BE,0224E7,0224F3 u tile
-local name_entry_draw_picture 0224B7,0224CA,0224E5,0224FA x picture
 # 022569 "LDX #$1A00; ... STD ,X++": the layer's line scrolls, waved; 0225A4 "LDX #$2000", 0225B7 "STB #$0B,X; LEAX
 # #$10,X": each sprite's height
 local high_scores_wave_out 022569,022581 x line_scroll word_variable
@@ -25843,7 +25830,6 @@ local irq_handler 078F91,078FAB,078FD4,078FEE a output
 # #$482F"; add_coin's slot)
 # the sound queue's place read (079054 "LDX $4902; CMPX $4900", 07905E "LDD ,X++; STD $1FC6", 07906D "LDX #$4904" back
 # to its start, 079070 "STX $4902")
-local irq_handler 079054,07905E,07906D x queue_place
 # the board's control byte, kept on the stack at the start (078F5B "LDA <$0F; PUSHS A") and put back (079079/079149
 # "PULLS A; STA <$0F; STA $1FC2"), with the tile ROM read and the palette RAM off (0790D2 "ANDA #$FC") and the FIRQ
 # on (079159 "ORA #$04"); the K053246's control with its interrupt on (079169 "ORA #$10; STA <$55; STA $1FA5")
@@ -25964,7 +25950,7 @@ local boot 0789A5 a sprite_control
 # 07889E "LDA #$01; STA $1E80")
 local boot 078892 b screen_flip
 # the job and sound queues filled with FFFF (078914 "LDX #$4944", 078929 "LDX #$4904"; 078922/078937 "STD ,X++")
-local boot 078914,078922,078929,078937 x queue_place
+local boot 078914,078922 x queue_place
 # the high scores copied from default_high_scores (07893E "LDU #$4980", 078941 "LDX #$E380", 078944 "LDB #$50",
 # 078946 "LDA ,X+; STA ,U+", 07894A "DECB")
 local boot 07893E,078948 u high_score_place
@@ -26038,7 +26024,6 @@ local set_check_colours 078D99,078DAE d colour_low
 # text OK or BAD (078E91 "LDX #$E41B", 078E97 "ABX" by the result, 078EA3 "LDA ,X+") and its tiles (078EA5 "SUBA #$30")
 local print_rom_sum 078DC3 b colour
 local print_check_result 078E98 b colour
-local print_check_result 078E91,078E97,078EA3 x letters
 local print_check_result 078EA5 a tile
 # ask_sound_cpu_check: the command F181 (078EB0 "LDD #$F181; STD $1FC6"), whose 81 the Z80 sends back with its answer
 # (078EC3 "CMPB $1FC7"), the wait (078EBB "LDX #$2000", 078EBE "LEAX #$-01,X"), the answer (078EC9 "LDD $1FC6"; 8F00
@@ -26081,30 +26066,20 @@ local eeprom_load_settings 05EA84,05EA86,05EA8B a address
 local eeprom_load_settings 05EA81,05EA89 u setting_place
 # the EEPROM's commands: lists of the control lines' values written to 1FC2 one at a time until FF (05E932 "LDX #$7C7C",
 # 05E938, 05E98A, 05E9A1, 05E9A6, 05E9E0 "LDX #$7CF7"; 05E9E5 "LDA ,X+; STA $1FC2; ... CMPA #$FF")
-local eeprom_send_unlock 05E932,05E9E5 x signals
-local eeprom_send_write 05E938 x signals
-local eeprom_deselect 05E98A x signals
-local eeprom_send_lock 05E9A1 x signals
-local eeprom_send_read 05E9A6 x signals
-local unused_eeprom_send_ones 05E9E0 x signals
 local eeprom_send_unlock 05E9E5 a signal
 # the address's 7 bits and the data's 8 sent from the top (05E943 "LDB $5A00", 05E95D "ASLB"; 05E96A "LDB $5A01",
 # 05E982 "ASLB"), each a value of the lines with the data bit (05E941/05E968 "LDA ,X+", 05E94B/05E972 "ORA #$80") and
 # the clock's (05E954/05E97A "ORA ,X+")
-local eeprom_send_address 05E941,05E954,05E95E x signals
 local eeprom_send_address 05E941,05E94B,05E95E a signal
 local eeprom_send_address 05E943,05E95D b address_bits
-local eeprom_send_data 05E968,05E97A,05E983 x signals
 local eeprom_send_data 05E968,05E972,05E983 a signal
 local eeprom_send_data 05E96A,05E982 b data_bits
 # the 8 bits received (05E9AB "LDX #$7D23", 05E9AE "LDB #$08", 05E9DC "DECB"; 05E9C6 "LDA $1F81; ANDA #$10", 05E9CE
 # "LDA #$01": the bit read)
-local eeprom_receive_data 05E9AB,05E9B4,05E9BD x signals
 local eeprom_receive_data 05E9AE,05E9DC b bits_left
 local eeprom_receive_data 05E9CA,05E9CE a data_bit
 # eeprom_write_defaults: the factory settings from eeprom_factory_settings until FF (05EA46 "LDU #$7D36", 05EA4B "LDB ,U+;
 # CMPB #$FF") at 68 on (05EA49 "LDA #$68", 05EA54 "INCA")
-local eeprom_write_defaults 05EA46,05EA4B u defaults
 local eeprom_write_defaults 05EA49,05EA54 a address
 local eeprom_write_defaults 05EA4B b data
 local eeprom_write_sum 05EA59 a address
@@ -26633,7 +26608,6 @@ local test_sum_sprite_rom 05EC6D,05ECCE y reads_left
 # ---- test_mode/sound_test.c ----
 # test_sound_test_next: X the number's variable (05E22E "LDX #$5915"), A the last number, B the menu's line (05E248
 # "TSTB; BNE": only the first steps it), the number stepped (05E24F "INCA", 05E254 "CLRA" past the last)
-param test_sound_test_next x number_variable
 param test_sound_test_next d last_and_line
 local test_sound_test_next 05E24F,05E254 a number
 # the number played, an entry of the sound test's list from 30 on (05E23E "LDA $5915", 05E2A0 "LDA $5916", 05E728 "SUBA
@@ -27002,7 +26976,7 @@ local bonus_1_intro_set_up 0200AF t1 state_number
 # sound (0200D7 "PUSHS U,X", 0200DC "PULLS X,U"), and the player again for bonus_1_blow (0200DE "LDA $18EE; LBSR $634A")
 local bonus_1_intro_show_how 0200B7 t1 shown_player_number
 local bonus_1_intro_show_how 0200C1,0200DC x player_balloon object
-local bonus_1_intro_show_how 0200DE t1 blowing_player
+local bonus_1_intro_show_how 0200DE t1 player_to_blow
 # bonus_1_contest_start: 02010C "LDX #$7B8C", 02010F "LDA $18E1; ASLA", 020114 "JMP [A,X]"
 local bonus_1_contest_start 02010C x step_table
 local bonus_1_contest_start 02010F t1 step_number
@@ -27751,6 +27725,7 @@ local test_sum_tile_rom 05EC49 t2 pages_to_go
 # test_sum_sprite_rom: the sprite ROM's two bytes (05ECAF "LDB $1FC8", 05ECB4 "LDB $1FC9"), the address's low word
 # before its step of 4 (05ECB9 "LDD <$F5", 05ECBC "ADDD #$0004"), the watchdog's read (05ECCA "TST $1FCA"), the
 # reads left after the count down (05ECCE "LEAY #$-01,Y")
+local test_sum_sprite_rom 05EC9A t2 address_high
 local test_sum_sprite_rom 05ECAF t1 first_byte
 local test_sum_sprite_rom 05ECB4 t1 second_byte
 local test_sum_sprite_rom 05ECB9 t4 old_address_low
@@ -29427,11 +29402,11 @@ struct shape_column 09 rom
 field shape_column 00 top_cell u8
 field shape_column 04 middle_cell u8
 field shape_column 08 bottom_cell u8
-param floor_blocker_write_cells y cells floor_template_cell
+param floor_blocker_write_cells y cells shape_column
 local floor_blocker_write_cells 02B302 y cells shape_column
 local floor_blocker_write_cells 02B2F6 t3 cell_in_middle
 local floor_blocker_write_cells 02B2FB t3 cell_at_bottom
-param platform_scenery_write_cells y cells floor_template_cell
+param platform_scenery_write_cells y cells shape_column
 local platform_scenery_write_cells 02C807 y cells shape_column
 local platform_scenery_write_cells 02C7FB t3 cell_in_middle
 local platform_scenery_write_cells 02C800 t3 cell_at_bottom
@@ -29639,7 +29614,7 @@ local hurry_up_go_to_player 03D0CE t5 hurry_y
 local hurry_up_go_to_player 03D0D4 t5 raised_y_checked
 local hurry_up_go_to_player 03D0DC t5 raised_y_checked_2nd
 # D, the window's edges, then the way to the player (03D0F9 "LDB #$F6; LBSR $8671")
-local hurry_up_go_to_player 03D0BE,03D0D1,03D0F9,03D0FB d edge_or_direction
+local hurry_up_go_to_player 03D0BE,03D0D1 d edge_or_direction
 # its y, kept in player_y (03D12D "LDD #$11,X; STD #$32,X")
 local hurry_up_go_to_player 03D12D t5 hurry_y_now
 # done: objects/hurry_up.c
@@ -29702,7 +29677,6 @@ local moes_street_scenery_dropper_write_floor 02C3E0 t2 columns_to_write
 # 02D87F "LDD #$0C,X; ADDD <$AC; SUBD #$0030; STD #$3E,X": its home, 48 left of where it starts on the stage
 local woman_in_apron_start 02D87F t5 screen_x
 local woman_in_apron_start 02D882 t6 world_x
-local woman_in_apron_start 02D885 t2 home_place
 # 02D89A "LDD #$11,X; SUBD #$0006; STD #$11,X": 6 up
 local woman_in_apron_start 02D89A t5 old_y
 local woman_in_apron_start 02D89D t2 new_y
@@ -30795,7 +30769,7 @@ local chain_link_offset 0354B7 t2 quarter
 local lightning_bolt_setup 030E4C t2 bolt_z
 # 030E92 "LBSR $85AB" (vector_object_setup leaves the setup's hit box record in Y), handed back
 local cloud_devil_setup 030E92 y box
-# 030EBC "LDD A,U" from kind_c7_start_x (C "t1 = kind_c7_start_x[...]; OBJECT(object)->x = t1")
+# 030EBC "LDD A,U" from cloud_devil_start_x (C "t1 = cloud_devil_start_x[...]; OBJECT(object)->x = t1")
 local cloud_devil_setup 030EBC t4 start_x
 # 030E77 "LDD #$0C,X" (the devil's x), 030E7A "CMPD #$0C,U" (its player's): it faces him
 local cloud_devil_fly 030E77 t5 devil_x
@@ -31215,7 +31189,7 @@ local gorilla_leap_take_off 030B04 t4 leap_speed
 # done: enemies/gorilla.c
 
 # ---- enemies/grabbing_zombie.c ----
-# 0306C1 "ASLDI #$04; STD #$0C,X": kind_97_entrances' x byte times 16
+# 0306C1 "ASLDI #$04; STD #$0C,X": grabbing_zombie_entrances' x byte times 16
 local grabbing_zombie_place 0306C1 t2 start_x
 # as goon_grab_try: 030750 "LDD #$5C,U; CMPD #$16,U" (the player's floor height), 0307CD "LBSR $861D" (the
 # direction's whole part), 03077B "LDD #$0C,U; STD #$0C,X", 030781 "LDD #$11,U; STD #$11,X" (the player's place)
@@ -31231,8 +31205,6 @@ local zombie_grab_reach 030781 t5 player_y
 local enemy_hurt_start 07E225 t5 hitter_x
 local enemy_hurt_start 07E228 t5 enemy_x
 # 07E290 "LDD #$4C,X; BEQ", 07E295 "LBRA $97D3" (queue_sound): the sound of the marked frame
-local enemy_hurt_lie_defeated 07E290 a sound_high
-local enemy_hurt_lie_defeated 07E290 d sound_low
 # 07E27E "LBRA $E1AE" (enemy_hurt_become_goon hands back the hit box record in Y and the behaviour in U)
 local enemy_hurt_lie_defeated 07E27E y box
 local enemy_hurt_lie_defeated 07E27E u behaviour_address
@@ -33634,8 +33606,8 @@ local title_card_put_picture 0271B8 t4 placement_x
 # 1E00, 1E80, 1F00 and the same of layer B at 380C/3A00 (MAME konami/k052109.cpp, k052109_device::write); the rest of
 # 1800-1FFF and 3800-3FFF is RAM the program keeps variables in. Boot clears 1840-19FF and 3840-39FF (0787A9 "LDX #$1840;
 # ... LDU #$01BF; BMOVE", 0787B9 "LDX #$3840"), reset_sprites_and_objects 18E0-18FF, 1860-18DF and 1840-185F (079652,
-# 07965D, 079668). One name per address: where scenes reuse a byte for their own ends, the name is that of most uses
-# and the comment says what else keeps it there.
+# 07965D, 079668). 1840-18FF are variables as the work RAM's (the profile's SPARE_RAM): where a scene reuses a byte for its
+# own ends, a scoped line names it for that scene's functions.
 
 # ============================================================================================ 1840-185F: the stage's
 # ---- the bonuses' bytes (1840-1846; outside the bonuses the step's start copies the scene's camera lines there: 03ED31
@@ -33646,148 +33618,156 @@ local title_card_put_picture 0271B8 t4 placement_x
 # $1840" (5), 020BDD/020BFC "STD $1840" (628, 70A), 020CD1/020DEE/020E66 read it; 17 of its 20 uses. Also the first
 # camera line (player_request_scroll's word), and the start of the cleared block (boot.c, reset.c, scene_load_story_
 # settings's "copy_to", ram_rom_check's "start": those constants read bonus_2_state too)
-1840  io  bonus_2_state  u8
+1840  var  bonus_2_state_and_timer  u16
+1840  var  bonus_2_state  u8
+scoped global player_request_scroll 1840 lower_scroll_line_y u16
 # bonus 2's frames: 020B9E "DEC $1841" (bonus_2_countdown: at 1 the music 8A00 and state 5), 020BE3 "TST $1841",
 # 020BE9 "DEC $1841" (bonus_2_results), 020C17 "DEC $1841" (bonus_2_end); set with the state by 020B16 "STY $1840"
-1841  io  bonus_2_timer  u8
+1841  var  bonus_2_timer  u8
 # the bonuses' results' state: 020F39 "LDA $1842; ASLA; LDX #$7D8D; JMP [A,X]" (bonus_results by it,
 # bonus_results_states), 020F45 "STA $1842" (1), 020FC6/020FD5/02109F/021180 "STD $1842" (state and frames),
 # 0211E6 "TST $1842" (bonus_show_player_portraits); 7 of its 8 uses (the eighth: the second camera line). u16: the state
 # is a byte, but 5 of the 8 uses are words (state and frames written together, and the camera line)
-1842  io  bonus_results_state  u16
+1842  var  bonus_results_state_and_timer  u16
+1842  var  bonus_results_state  u8
+scoped global player_request_scroll 1842 upper_scroll_line_y u16
 # the results' frames: 020F87 "DEC $1843; BNE; INC $1843" (bonus_results_second, _third, _fourth), 020FBD/020FCC/021017
 # "DEC $1843", 02101F "STA $1843" (4: bonus_results_count_points)
-1843  io  bonus_results_timer  u8
+1843  var  bonus_results_timer  u8
 # the result last placed: 020F4B "STA $1844" (FF at the start), 0210B8 "CMPB $1844" (each round takes the best result
 # below it), 0210D9 "STB $1844", 0210F5 "CMPA $1844" (the boxes of that result placed); 4 of 5 uses (the fifth: the
 # third camera line)
-1844  io  results_last_result  u8
+1844  var  results_last_result  u8
+scoped global player_request_scroll 1844 upper_others_line_y u16
 # the result boxes placed so far: 020F7B "CLR $1845", 02115E "INC $1845" (each box placed), 02116F "LDA $1845" (all four
 # placed: the results go on to state 5)
-1845  io  results_boxes_placed  u8
+1845  var  results_boxes_placed  u8
 # the place being given (1st, 2nd...): 020F77 "STA $1846" (1), 021131 "LDA $1846" (into the box: its place), 021184
 # "INC $1846" (after each result); 4 of 5 uses (the fifth: the fourth camera line)
-1846  io  results_place  u8
+1846  var  results_place  u8
+scoped global player_request_scroll 1846 lower_others_line_y u16
 # ---- the players' run ----
 # the running player's values (player_values, 49D0 + 8 x player): 03801E/038038/038052/03806C "STX $1848" (player_run_all,
 # 49D0 49D8 49E0 49E8 before each player_run), 038FD9 "LDD [$1848]; CMPD #$0001" (its last life), 03905E "DECW
 # [$1848]" (a life less), 039305/0395B5/039865 "LDX $1848"/"LDY $1848" (player_take_touches, player_get_grabbed,
 # player_keep_life)
-1848  io  running_player_values  u16
+1848  var  running_player_values  u16 player_values
 # a count or phase the objects of one set share: the football player's line pieces (03C8A6 "LDA $184A", 03C8AF "INC
 # $184A": up to 8, each piece by it; 03C393/03C733 "CLR $184A"; football_player_wait_cue waits for it), the bear's
 # phase for its parts (03C91D "CLR", 03C998 "STA" 1, 03CA11 "STB" 2: the parts fly; 03CE65 "LDA $184A"), kind 10's
 # droppers down (02C374 "INC $184A": the first rewrites the floor)
-184A  io  object_group_count  u8
+184A  var  object_group_count  u8
 # the players stop for a scene: 07B666 "LDA #$01; STA $184B" (stage_over), 07A9B7 (stage_3_forest_cleared), 07B32C
 # (stage_8_first_part_exit), 02655B (krusty_balloon_beaten_wait), 03E497 (story_actor_wait_for_players), 03E511 (the
 # height story_actor_wait_for_height waits for); the players' code tests it, 03807A/0380BB/038B1A/038E96/039170 "TST
 # $184B" (no controls, a team-up broken up, stand still); cleared by 03E736 (story_actor_remove) and 03ED43 (each step's
 # start)
-184B  io  players_stop_request  u8
+184B  var  players_stop_request  u8
 # the players standing or absent this frame: 038003 "CLR $184C" (player_run_all), 0380B0 "INC $184C" (a player not in
 # the game, or all idle already), 038471 "INC $184C" (player_stand); 038080 "LDA $184C; CMPA #$04" (all four)
-184C  io  players_idle_count  u8
+184C  var  players_idle_count  u8
 # the players done working a heavy object (three attacks each): 038007 "CLR $184D", 03914B "INC $184D"
 # (player_work_heavy_object), 03EA5E "LDA $184D; CMPA #$02; BLT" (two of them: they lift it, state 2D)
-184D  io  heavy_object_workers  u8
+184D  var  heavy_object_workers  u8
 # all four players idle after a stop: 038076 "CLR $184E", 038088 "STA $184E" (4, when 184B is set and 184C is 4); read
 # by 07B693 "LDA $184E; BEQ" (stage_players_exit), 026563 (krusty_balloon_wait_for_players), 03E1A6/03E48B/03E6AC
 # (the story actor waiting for the players); cleared by 03E73A and 03ED47
-184E  io  players_all_idle  u8
-# (1850: only ever cleared, 03C78E "CLR $1850" in football_player_defeated and 03ED4B at each step's start; nothing sets
-# or reads it: left unnamed)
+184E  var  players_all_idle  u8
+# (1850, named further down: only ever cleared, 03C78E "CLR $1850" in football_player_defeated and 03ED4B at each step's start; nothing sets
+# or reads it)
 # the object the stage keeps for its scene and its other objects: 027805/0278A8 "STX $1852" (the boss's door keeps
 # itself; 03D230/03D24D/03D500 "LDY $1852" the stage 3 boss opens and closes it), 026594 (the beaten Krusty balloon),
 # 03B981 (Mr. Burns beaten), 03C39D "STU $1852" (the football player's marker), 03E812/03E888 "STX $1852" (the story
 # actor, the noted actor), 03E943/03E9D5/03EA24 read it (story_stage_4_end, stage_8_events, story_stage_8_end); also
 # stage 8's boss keeps its bombs' random word there (03A2C4 "LDD <$58; STD $1852", 03A7EF/03A80D/03A8B3 "LDA $1852",
 # 03A863 "LDY #$1852": stage_8_boss.c's "seed = 0x1852u" will read stage_kept_object)
-1852  io  stage_kept_object  u16
+1852  var  stage_kept_object  u16 object
+scoped global stage_8_boss 1852 stage_8_boss_bomb_random u16
 # a second object kept for the stories: 03AD44 "STX $1854" (burns_robot_place: the robot), 030570 "LDU $1854; STU
 # #$40,X" (the rising zombies drift toward it), 03E895/03E93A/03E961 "STX $1854" (the noted actor); stage_8_events
 # reads its byte as a wait (03E9CE "LDA $1854", 03E9DD "CLR $1854"); 03E743 "STD $1854" (cleared)
-1854  io  stage_kept_object_2  u16
+1854  var  stage_kept_object_2  u16 object
+scoped global stage_8_events 1854 stage_8_events_wait u8
 # cleared with the kept objects by story_actor_remove (03E747 "STD $1856" with D = 0) and read nowhere
-1856  io  unread_kept_word  u16
+1856  var  unread_kept_word  u16
 # the x a player dropping in tries first: 038168 "STD $1858" (player_run: 00D0 + 20 x kind, stepped back 10 at a time
 # until the floor is under it), 038193 "LDX $1858" (back to it when no place had floor); 03E74B cleared
-1858  io  player_drop_x  u16
+1858  var  player_drop_x  u16
 # no speech balloons over the players: 034BD0 "LDA #$01; STA $185A" (dreamland_boss_put_out_chain), 03EC60 "TST $185A;
 # LBNE" (player_second_sprite_start_balloon: the second sprite off), 03ED4F "CLR $185A" (each step's start)
-185A  io  player_balloons_off  u8
+185A  var  player_balloons_off  u8
 
 # ============================================================================================ 1860-18DF: the objects'
-# (1860: the start of the block reset_sprites_and_objects clears, 07965D "LDX #$1860"; nothing else: left unnamed)
+# (1860: the start of the block reset_sprites_and_objects clears, 07965D "LDX #$1860"; nothing else: object_run_variables)
 # the player the fewest enemies attack: 07CC4E "STU $1870" (find_least_attacked_player), 07D4C6 "LDU $1870" (enemy_think
 # turns to it when its target has too many)
-1870  io  least_attacked_player  u16
+1870  var  least_attacked_player  u16 object
 # the nearest player found: 07D338 "STU $1872" (enemy_target_nearest_player, the nearest so far), 07D347 "LDU $1872"
 # (its target), 07D2E8/07D2F7 the same, 07C957 "STU $1872" (start_stage_objects: player 1's object)
-1872  io  nearest_player_found  u16
+1872  var  nearest_player_found  u16 object
 # the players in the game, as the stage's spawns count them: 07C994 "LDA <$57; STA $1874" (spawn_stage_objects:
 # player_count), 07CC33 (unused_note_player_count); read by the spawns and doors (02ADDD/0361CB/036399 "CMPA $1874"),
 # kind A5, the police car's doors, goon_keep_distance_start, share_out_attackers, enemy_target_nearest_player
-1874  io  stage_player_count  u8
+1874  var  stage_player_count  u8
 # the enemies in play: 07CB56 "CLR $1876", 07CB89 "INC $1876" (run_enemies: each object of list 0 with field 2E's
 # class not negative), 07CB2C/07CB37 "CMPA $1876" (the enemy limit), 02AD47/02AD74/02AE21/02AE31 (the waves wait for
 # them), 0260F1, 02AF7F, 02E901, 02E95D, 07CC5A/07CC69 (share_out_attackers)
-1876  io  enemies_present  u8
+1876  var  enemies_present  u8
 # how many enemies may attack one player: 07CC64/07CC76/07CC87 "STA $1877" (share_out_attackers: 4, by
 # attackers_per_player, or the enemies), 07D4BD "CMPA $1877" (enemy_think: past it, to the least attacked player)
-1877  io  attackers_per_player_limit  u8
+1877  var  attackers_per_player_limit  u8
 # the walk delays the enemies take in turn this frame: 07CB5E "CLR $1878" (run_enemies), 07D99A "INC $1878; LDA
 # $1878" (enemy_walk_start_in_turn: its timer)
-1878  io  walk_delay_turn  u8
+1878  var  walk_delay_turn  u8
 # list 1's objects (4F80) run this frame: 07CB9F "CLR $1879", 07CBC5 "INC $1879" (run_list_1_objects)
-1879  io  list_1_objects_in_play  u8
+1879  var  list_1_objects_in_play  u8
 # the child objects run this frame: 07CBD2 "CLR $187A", 07CBF8 "INC $187A" (run_child_objects)
-187A  io  child_objects_in_play  u8
+187A  var  child_objects_in_play  u8
 # knocked down or sent flying by turns: 07D064 "DEC $187B; LDA $187B" (enemy_react_to_hit: bit 0 picks)
-187B  io  knockdown_turn  u8
+187B  var  knockdown_turn  u8
 # the kind A5 characters that dropped their food: 02E3B1 "CLR $187C" (girl_with_food_start), 02E40E "INC $187C"
 # (girl_with_food_drop_food), 02E3FC "LDA $187C" (girl_with_food_walk_in stops at once when one has)
-187C  io  girl_with_food_drop_count  u8
+187C  var  girl_with_food_drop_count  u8
 # the kind A5 characters walking off: 02E3B5 "CLR $187D", 02E454 "INC $187D; LDA $187D" (girl_with_food_walk_off: the first
 # and its partner go opposite ways)
-187D  io  girl_with_food_leave_count  u8
+187D  var  girl_with_food_leave_count  u8
 # the ninjas called off: 022FDA "INC $187E" (stage 7's boss beaten: stage_7_boss_fall), 0322BC "LDA $187E" (each ninja
 # then leaves, state 6: ninja_update)
-187E  io  ninjas_dismissed  u8
+187E  var  ninjas_dismissed  u8
 # the rising scenery's cue: 02D742 "CLR $187F" (rising_scenery_start), 02D7A2 "STA $187F" (rising_scenery_rise with 20
 # frames left), 03150D "LDA $187F" (belly_dancer_watcher_wait_signal: the figures become hittable)
-187F  io  rising_scenery_cue  u8
+187F  var  rising_scenery_cue  u8
 # last frame's enemies in play: 07CB4E "LDA $1876; STA $1880" (run_enemies), 022F6E "LDB $1880"
 # (stage_7_boss_order_throws)
-1880  io  enemies_present_last_frame  u8
-# (1881: only 02E8E3 "CLR $1881" in teacup_goon_ride_start, read nowhere: left unnamed)
+1880  var  enemies_present_last_frame  u8
+# (1881: only 02E8E3 "CLR $1881" in teacup_goon_ride_start, read nowhere: unread_teacup_byte)
 # the enemies that have entered (field 57, entrance_pending, clear): 07CB5A "CLR $1883", 07CB92 "INC $1883"
 # (run_enemies), 040CE9 "LDA $1883" (hurry_up_timer: no hurry-up while any)
-1883  io  enemies_entered  u8
+1883  var  enemies_entered  u8
 # the police car stopped: 02B489 "STA $1884" (police_car_drive_in, C0), 02C442 "LDA $1884" (its doors open),
 # 02E673 (bystander_wait_car: startled), 02E945 (teacup_goon_ride_wait_signal)
-1884  io  police_car_stop_signal  u8
+1884  var  police_car_stop_signal  u8
 # how many enemies the scroll waits for: 07CB06-07CB0E "LDU #$F000; LDA <$6B; LDA A,U; STA $1885"
 # (enemy_limits_by_difficulty), 07CB1A "ADDA $1885", 07CB1E "STA $1885" (plus extra_enemies_by_scene; in the cemetery
 # 07CAFC "LDU #$F014; LDA <$57; LDA A,U": cemetery_enemy_limits_by_players), then 07CB29 "JMP [B,U]" by the scene to
 # hold_scroll_over_enemy_limit / compare_enemy_limit
-1885  io  enemies_allowed  u8
+1885  var  enemies_allowed  u8
 # the enemies' walking speed: 07C985-07C990 "LDU #$EFD4; LDB <$61; LDB B,U; ASLDI #$01; STD $1886" (by the rank,
 # doubled), 07DA35/07DA49/07DA87 "LDD $1886" (enemy_line_up_in_depth, enemy_line_up_in_x)
-1886  io  enemy_walk_speed  u16
+1886  var  enemy_walk_speed  u16
 # the x offset of the Dreamland boss's chain from its holder: 0351E4 "LDD $1888" and 035200/035213 "STD $1888"
 # (dreamland_boss_chain_shift_offset, -10 to 0F by the holder's facing), 035220 "ADDD $1888" (the chain's base)
-1888  io  dreamland_chain_x_offset  u16
+1888  var  dreamland_chain_x_offset  u16
 # how high the obstacle raises the floor: 02CC4A "STA $188B", 02CCA6 "ADDA $188B" (each floor cell, obstacle_raise_floor)
-188B  io  floor_raise_height  u8
+188B  var  floor_raise_height  u8
 # the Dreamland boss's vitality for its next phase: 0340A9 "STA $188C" (dreamland_boss_hit, by object_1a_level_rows and
 # the players), 03402F "LDA $188C" (unused_show_debug_values prints it)
-188C  io  dreamland_boss_phase_vitality  u8
+188C  var  dreamland_boss_phase_vitality  u8
 # hold both scrolls (nothing writes it, but the clear of 1860-18DF): 07CAEF "LDA $189C; BEQ", 07CAF5 "LDD #$0101; STD
 # <$A7" (check_enemy_limit: camera_x_held and camera_y_held)
-189C  io  hold_both_scrolls  u8
+189C  var  hold_both_scrolls  u8
 # the enemies' random number: 07D34F "LDA $189E; ADDA <$58; STA $189E" (enemy_random: the frame's random number added)
-189E  io  enemy_random_number  u8
+189E  var  enemy_random_number  u8
 
 # ============================================================================================ 18E0-18FF: the scenes'
 # (18E0 scene_state and 18E1 scene_substate are named; the scripted scenes keep their own bytes after them, each its own
@@ -33798,80 +33778,97 @@ local title_card_put_picture 0271B8 t4 placement_x
 # start), 024E62-025359 (stage 8's end): "STD $18E2" then "DECW $18E2"; bonus 1 a byte (020136 "LDA #$60; STA $18E2",
 # 020160 "DEC $18E2"), stage 6's end once (024573/02457C). Story 1 keeps a byte there instead, its part done (0272C5-
 # 0275A6 "INC $18E2", 027237 "LDA $18E2; CLR $18E2": the next part). u16: 61 word uses, 23 byte uses
-18E2  io  scene_wait  u16
+18E2  var  scene_wait  u16
+18E2  var  scene_countdown  u8
 # a byte wait: story 1's (0272C1 "STA $18E3" B0, 0272D1 "DEC $18E3" ... 02759A: 25 of 27 uses, each part's frames);
 # stage 1's end keeps a part of the police car there (02407C "STU $18E3", 0240F9 "LDX $18E3")
-18E3  io  scene_short_wait  u8
+18E3  var  scene_short_wait  u8
+scoped global stage_1_end 18E3 police_car_part_2 u16 object
 # a palette effect the scene runs: 024438 "STU $18E4" (stage_5_end_set_up), 0244A2 (stage_end_show_players), 02458D
 # (stage_6_end_effect), 02448F/024538/0245A9 "CLR [$18E4]" (stopped); the ending's staff roll keeps its wait there
 # (022940 "LDA $18E4", 022946 "DEC", 02298A "STA" A0); bonus 1 each player's flight wait from it (020212 "LDY #$18E4",
 # 0202E4 "LDU #$18E4": balloon.c's "wait_place" will read scene_palette_effect)
-18E4  io  scene_palette_effect  u16
+18E4  var  scene_palette_effect  u16
+scoped global ending 18E4 staff_roll_wait u8
+scoped global bonus_1 18E4 bonus_1_flight_waits u8
 # layer A's scroll speed in story 1: 0273FD "LDD #$FA00; STD $18E5", 02741E/02744E "LDD $18E5; ADDD #$000A" (slowing
 # down), 027463 "ADDD $18E5" (story_1_scroll_layer_a); stage 1's end keeps the police car's third part there
 # (0240AC "STU $18E5", 024100 "LDX $18E5")
-18E5  io  scene_layer_a_speed  u16
+18E5  var  scene_layer_a_speed  u16
+scoped global stage_1_end 18E5 police_car_part_3 u16 object
 # the staff roll's line: 0227EB "CLR $18E6" (ending_set_up), 02294B/022959 "LDA $18E6" (the name and title erased),
 # 022967 "INC $18E6", 02296B/02297A "LDA $18E6" (the next printed: staff_roll_names, staff_roll_titles); stage 5's end
 # keeps its second palette effect there (024447 "STU $18E6", 024493/02453C "CLR [$18E6]"): 8 of 12 uses
-18E6  io  staff_roll_line  u8
+18E6  var  scene_second_palette_effect  u16
+scoped global ending 18E6 staff_roll_line u8
 # a second wait, a word: stage 1's end (024031 "STD $18E7" 80, 02403A/0240E3/024113/02413E "DECW $18E7": the police
 # car's), the ending's family (02299E "CMPD $18E7", 0229BB "INCW $18E7", 0229B2 "STD $18E7": frames since the last
 # animation); story 1 keeps a palette effect there (02733D "STU $18E7", 027376 "CLR [$18E7]")
-18E7  io  scene_second_wait  u16
+18E7  var  scene_second_wait  u16
+scoped global ending 18E7 ending_family_frames u16
+scoped global story_1 18E7 story_1_palette_effect u16
 # bonus 1's presses, a byte a player from here (Marge's): 020116 "CLR $18E8" ... 020122 "CLR $18EB" (the contest's
 # start), read by the players' bonus records ("LDA [,U]": field bonus_player 00 presses)
-18E8  io  bonus_1_presses  u8
+18E8  var  bonus_1_presses[4]  u8
 # the ending's family step: 022992 "LDA $18E9" (ending_family_waits by it), 0229B6 "INC $18E9"; also Homer's presses in
 # bonus 1 (02011A "CLR $18E9")
-18E9  io  ending_family_step  u8
+scoped global ending 18E9 ending_family_step u8
 # the dream's wave line: 0254C3 "CLR $18EA", 0254CA "LDA $18EA" (its sine), 0254E3 "DEC $18EA" (256 lines) in
 # dream_wave_draw_lines and dream_wave_draw (025533-025551); the ending's scroll wait (02291E "LDA $18EA" up to 68,
 # 022926 "CLR", 022938 "INC"); Bart's presses in bonus 1 (02011E): 10 of 19 uses
-18EA  io  dream_wave_line  u8
+scoped global dream_wave 18EA dream_wave_line u8
+scoped global ending 18EA ending_scroll_wait u8
 # layer B's scroll speed: stage 7's lift (0247B0 "LDD $18EB; ADDD #$0002; STD $18EB", 0247BE "ADDD $18EB": layer B's
 # y and the four items' z speed), stage 8's start (024C27 "STD $18EB" 0400, 024C33-024C49 slowing by 9, 024C95/024D58:
 # the riders' z speed); the dream's wave keeps its phase there as a byte (025437/025476 "CLR $18EB", 0254CE "ADDA
 # $18EB", 0254E9 "LDA $18EB; SUBA #$02; STA $18EB"), Lisa's presses in bonus 1 (020122): the speed is 11 of the 21
 # uses (10 of them words), but u8 since 11 of the 21 are bytes (the wave, the presses and stage 7's speed's high byte)
-18EB  io  scene_layer_b_speed  u8
+scoped global stage_7_scene 18EB scene_layer_b_speed u16
+scoped global stage_8_start 18EB scene_layer_b_speed u16
+scoped global dream_wave 18EB dream_wave_phase u8
 # the dream's wave step: 025441/02545F/02548C/02549E/0254BA "INC $18EC", 02546F "LDA $18EC" (dream_wave_fade_out by
 # it), 025416; bonus 1 counts the balloons gone there (0202DD "CLR $18EC", 0205BB/020628 "INC $18EC", 020308)
-18EC  io  dream_wave_step  u8
+18EC  var  dream_wave_step  u8
+scoped global bonus_1 18EC bonus_1_balloons_gone u8
 # the dream's wave size: 025433 "CLR $18ED", 02544D-025453 "ADDA #$08; STA $18ED" (growing to C0), 02547C "STA $18ED"
 # (C0), 0254AA-0254B0 (shrinking by 2), 025446/025464/025491/0254A3 "LDB $18ED" (drawn at it); bonus 1's frames since a
 # press sound (0208AB-0208DE), stage 7's links moved (0248B4 "INC $18ED"): 12 of 21 uses
-18ED  io  dream_wave_size  u8
+18ED  var  dream_wave_size  u8
+scoped global bonus_1 18ED bonus_1_press_sound_frames u8
+scoped global stage_7_scene 18ED chain_links_moved u8
 # a value three scenes keep here, each its own: the player bonus 1's introduction shows (02005B "STA $18EE",
 # bonus_1_intro_set_up; 0200B7/0200DE "LDA $18EE", bonus_1_intro_show_how), stage 7's chain spacing (02483C "STD $18EE"
 # 0808, 0248AB "SUBD $18EE": a word), the dream's wave line size (0254BF "STB", 0254D3 "LDB")
-18EE  io  scene_shared_value  u8
+18EE  var  dream_wave_line_size  u8
+scoped global bonus_1 18EE bonus_1_intro_player u8
+scoped global stage_7_scene 18EE chain_spacing u16
 # the bonus title's frames: 0209CD "STD $18EF" (C0, bonus_title_wait), 0209D6 "DECW $18EF" (bonus_title_show);
 # 02542F "CLRW $18EF" (dream_wave_start)
-18EF  io  bonus_title_frames  u16
+18EF  var  bonus_title_frames  u16
 # stage 7's chain's lead link: 024843 "STU $18F0" (the first, stage_7_scene_put_chain), 02487A "LDD $18F0" (the last
 # link's next), 02489E/0248D4 "LDX $18F0" (the link moving), 0248C3 "STX $18F0" (the next one moves)
-18F0  io  chain_lead_link  u16
+18F0  var  chain_lead_link  u16 object
 # the bonus title's step: 0209C3 "LDB $18F1" (bonus_title by it), 0209D1/0209F2 "INC $18F1"; 02542B "CLRW $18F1"
-18F1  io  bonus_title_step  u8
+18F1  var  bonus_title_step  u8
+scoped global dream_wave 18F1 dream_wave_unread_word u16
 # stage 7's chain's end link: 024847 "STU $18F2" (stage_7_scene_put_chain), 02488C "LDX $18F2" (in place when its x
 # reaches 09E8 from the camera)
-18F2  io  chain_end_link  u16
+18F2  var  chain_end_link  u16 object
 # the dream's wave held at full size: 025488 "STA $18F3" (40 frames, dream_wave_start_full), 025498 "DEC $18F3"
 # (dream_wave_hold)
-18F3  io  dream_wave_hold_frames  u8
+18F3  var  dream_wave_hold_frames  u8
 # where Mr. Burns stood when he lost Maggie, and the camera then: 03B9BB "STD $18F4", 03B9C2 "STD $18F6", 03B9C9 "STD
 # $18F8", 03B9D0 "STD $18FA" (mr_burns_see_maggie); stage 8's end puts the family round the spot (024FFD-025195 "LDD
 # $18F4" / "LDD $18F6", 025222/025263 "SUBD $18F4": the walkers arrive) and the camera back (024F2F "LDD $18F8",
 # 024F39 "LDD $18FA")
-18F4  io  reunion_spot_x  u16
-18F6  io  reunion_spot_y  u16
-18F8  io  reunion_camera_x  u16
-18FA  io  reunion_camera_y  u16
+18F4  var  reunion_spot_x  u16
+18F6  var  reunion_spot_y  u16
+18F8  var  reunion_camera_x  u16
+18FA  var  reunion_camera_y  u16
 # the player who takes Maggie back: 03B937 "CLR $18FC", 03B953 "STA $18FC" (mr_burns_wait_for_blow: the last blow's
 # player, from the hitter's field 41), 024F8F "LDA $18FC" (stage_8_end_reunion: as a bit, or the first player present,
 # 024FB1/024FC0), 024FE9 "LDA $18FC; LSRA" each player, 02506B "CLR", 0250A8 "LSR $18FC"
-18FC  io  maggie_rescuer  u8
+18FC  var  maggie_rescuer  u8
 
 # ============================================================================================ the K052109's registers
 # layer A's y scroll: 0790C9 "STB $180C" (irq_handler: layer_a_scroll_y less 10), 0788B9 (boot: 0)
@@ -37428,6 +37425,17 @@ field cage_part_offset 02 dz s8
 # Two lines are worth trying on one function first (e.g. scripted_object_set_attributes) [C]:
 elements script_operand u8
 param scripted_object_set_attributes y script_cursor script_operand
+param scripted_object_set_kind y script_cursor script_operand
+param scripted_object_set_animation y script_cursor script_operand
+param scripted_object_set_place y script_cursor script_operand
+param scripted_object_set_speeds y script_cursor script_operand
+param scripted_object_set_accelerations y script_cursor script_operand
+param scripted_object_toggle_airborne y script_cursor script_operand
+param scripted_object_set_shadow y script_cursor script_operand
+param scripted_object_play_sound y script_cursor script_operand
+param scripted_object_set_zoom y script_cursor script_operand
+param scripted_object_set_zoom_step y script_cursor script_operand
+param scripted_object_stop y script_cursor script_operand
 # If those lines work, repeat for: scripted_object_set_kind, scripted_object_set_animation, scripted_object_set_place,
 # scripted_object_set_speeds, scripted_object_set_accelerations, scripted_object_toggle_airborne, scripted_object_set_shadow,
 # scripted_object_play_sound, scripted_object_set_zoom, scripted_object_set_zoom_step, scripted_object_stop and
@@ -37467,6 +37475,14 @@ local spawn_child_object 07CA92 a child_parameter
 #      at once). Naming the byte parts fixes the merge: [A]
 param stage_boss_walk_by_rank a direction
 param unused_stage_8_boss_set_speed_by_rank a direction
+# the boss each of these moves or keeps in its arena is the object in X (its x and speed at #$0C-#$10,X, its y and speed at
+# #$11-#$15,X, its state #$02,X), whose place no variable of the direct page shares
+param wrestler_keep_in_area x object object
+param stage_7_boss_keep_in_x x object object
+param stage_7_boss_keep_in_y x object object
+param krusty_balloon_keep_in_arena_x x object object
+param krusty_balloon_keep_in_arena_y x object object
+param football_player_run x object object
 # memory_2: the 130 functions of mem_2.txt (base version, build/versions/simpsons/src)
 #
 # How to read this: every line below is meant for symbols.txt (or, for the memory_routine lines, the profile's
@@ -37644,3 +37660,1138 @@ elements scene_music_command u16
 struct test_page_menu 03 rom
 field test_page_menu 00 length u8
 field test_page_menu 01 cursor_variable u16
+# the sums the 053248 does in two steps, 16 bits ("ADDD") and then the high byte with the carry ("ADCA"), as one
+# (tools/core/decompiler/wide_sums.py): t90 at the ADDD is the whole sum, a 16.8 place after its speed (or the score's
+# four digits, 07970B "ADDA; DAA" and 079711 "ADCA; DAA")
+local wrestler_keep_in_area 021798 t90 moved_x
+local wrestler_keep_in_area 0217AB t90 moved_stage_x
+local stage_7_boss_keep_in_x 022ED0 t90 moved_x
+local stage_7_boss_keep_in_x 022EE3 t90 moved_stage_x
+local stage_7_boss_keep_in_y 022F09 t90 moved_y
+local stage_7_boss_helper_moving 0231A9 t90 moved_distance
+local post_bonus_2_scene_pan 0246E2 t90 moved_layer_a_y
+local post_bonus_2_scene_pan 0246F4 t90 moved_layer_b_y
+local stage_7_scene_lift 0247BE t90 moved_layer_b_y
+local stage_8_start_descend 024C49 t90 moved_layer_b_y
+local cemetery_scroll_up 026142 t90 moved_cemetery_y
+local story_1_scroll 02619D t90 moved_layer_a_x
+local story_1_scroll 0261B0 t90 moved_layer_a_y
+local screen_shake_advance 0261EC t90 moved_layer_a_x
+local screen_shake_advance 0261FD t90 moved_layer_b_x
+local camera_update 026277 t90 moved_camera_x
+local camera_update 02628A t90 moved_camera_y
+local camera_stop_at_x 026307 t90 moved_camera_x
+local camera_next_entry_at_x 026330 t90 moved_camera_x
+local camera_stop_at_x_left 02637B t90 moved_camera_x
+local camera_stop_at_y 0263C9 t90 moved_camera_y
+local camera_stop_at_y_up 0263EB t90 moved_camera_y
+local krusty_balloon_keep_in_arena_x 026D04 t90 moved_x
+local krusty_balloon_keep_in_arena_x 026D17 t90 moved_stage_x
+local krusty_balloon_keep_in_arena_y 026D41 t90 moved_y
+local krusty_balloon_keep_in_arena_y 026D54 t90 moved_screen_y
+local story_1_scroll_layer_a 027463 t90 moved_layer_a_y
+local story_1_pan_right 02749D t90 moved_layer_b_x
+local dreamland_scroll 02796B t90 moved_layer_a_y
+local player_check_motion 0397AA t90 moved_y
+local player_check_motion 0397C6 t90 moved_x
+local player_check_screen_edges 039ADB t90 moved_x
+local player_next_height_against_floor 039B42 t90 moved_z
+local stage_boss_move_on_screen 03C0EE t90 moved_x
+local football_player_run 03C548 t90 moved_x
+local football_player_run 03C572 t90 moved_y
+local attract_opening_zoom 0400CD t90 moved_layer_a_x
+local attract_opening_zoom 0400DE t90 moved_layer_b_x
+local attract_opening_end_scroll 040176 t90 moved_layer_a_y
+local attract_opening_end_scroll 040187 t90 moved_layer_b_y
+local attract_bart_scene_move 040229 t90 moved_layer_a_x
+local attract_lisa_scene_walk 0403C5 t90 moved_layer_a_x
+local test_sum_sprite_rom 05ECBC t90 next_address
+local floor_cell_at 0794F6 t90 cell_x
+local floor_cell_at 07951E t90 cell_y
+local add_score 07970B t90 new_score
+local move_objects 07997B t90 moved_object_x
+local move_objects 0799FF t90 moved_object_y
+local move_objects 079A1D t90 moved_object_z
+local title_scroll_layers 07A055 t90 moved_layer_a_x
+local title_scroll_layers 07A066 t90 moved_layer_b_x
+local burns_part_fall 03B6D3 t90 moved_z
+local burns_part_fall 03B6E3 t5 new_z
+
+# ======== bosses/: names and types of what the C still said by a register or a flag ========
+# ---- flags: the free slot and the child put in (callers that only drop the result) ----
+# 03A9E3, 03AA73, 03AB04, 03AB86, 03ABF0, 03ACF4, 03B5B9 "LBSR $867D" (vector_find_free_slot): carry when a slot is
+# found (flag take_free_object / find_free_object_from_4d40), never read by these
+flag burns_robot_drop_maggie cy slot_found
+flag burns_robot_let_burns_out cy slot_found
+flag burns_robot_throw_piece cy slot_found
+flag burns_robot_throw_piece_2 cy slot_found
+flag burns_robot_throw_piece_3 cy slot_found
+flag burns_robot_throw_piece_4 cy slot_found
+flag burns_breakout_wait cy slot_found
+# 022B48 "LBSR $867D": the same, for the helper it puts in
+flag stage_7_boss_put_in cy slot_found
+# 0350EC "LBSR $867D" (read) and 035101 "LBSR $7442" (find_free_object_from_4d40, read): a free slot either way
+flag dreamland_boss_chain_setup cy slot_found
+# 03CD16, 034452, 034D4F, 034EBC, 03C39A, 03D1C8 "LBSR $862C" (vector_spawn_child): the same carry, never read
+flag bear_change cy slot_found
+flag dreamland_boss_second_change_flash cy slot_found
+flag dreamland_boss_defeat_release cy slot_found
+flag boss_ball_fly_out cy slot_found
+flag football_player_start cy slot_found
+flag stage_3_boss_start cy slot_found
+# 03C8B6, 03C6BB, 03D271, 03A33B, 03A92B "LBSR $862F" (spawn_list_2_child): flag spawn_list_2_child cy child_placed
+# (stage_8_boss_throw_bombs reads it at 03A92E "BCS" and also calls vector_spawn_child at 03A933 and 03A958, which
+# leaves the same "a child was put in")
+flag football_line_piece cy child_placed
+flag football_player_throw cy child_placed
+flag stage_3_boss_arrive cy child_placed
+flag stage_8_boss_speak cy child_placed
+flag stage_8_boss_throw_bombs cy child_placed
+
+# ---- flags: the floor probes' sign, dropped by these (they test the cell itself) ----
+# "LBSR $8647 / $8644 / $863B / $8638" followed by "TSTA" or "ANDA" (03B33A; 03B814, 03B81D; 03B89C; 03438C, 034397,
+# 0343B0; 034F33; 03B2BE; 03A45A; 03A47B; 03A885; 03C07B; 03C114, 03C11A, 03C123; 03C537): the probe's N is that of
+# the floor cell (no floor there), overwritten before anything reads it
+flag burns_robot_run s no_floor
+flag burns_bomb_run s no_floor
+flag burns_shot_run s no_floor
+flag burns_robot_aim_at_target s no_floor
+flag dreamland_boss_bounce_off_edges s no_floor
+flag boss_ball_land s no_floor
+flag stage_8_boss_phase_2 s no_floor
+flag stage_8_boss_run_around s no_floor
+flag stage_8_boss_bomb_fly s no_floor
+flag stage_boss_knock_away s no_floor
+flag stage_boss_follow_floor s no_floor
+# (only its N: its carry is also the carry of the position's sums)
+flag football_player_run s no_floor
+
+# ---- flags: results handed back by a call ----
+# 03CDE8, 03D598 "LBSR $6260; LBEQ" (stage_boss_check_hit: Z not hit, N beaten, flag stage_boss_check_hit s beaten):
+# these branch on Z alone
+flag bear_check_hit s beaten
+flag stage_3_boss_update s beaten
+# 03D54A "LBSR $76AF" (stage_3_boss_partner_ready), 03D54D "BCC" (flag stage_3_boss_partner_ready cy partner_ready)
+flag stage_3_boss_update cy partner_ready
+# 0269B9, 026CB5, 022E40, 021708 "LBSR $8686" (find_nearest_player: flag find_nearest_player cy player_found)
+flag krusty_balloon_keep_target cy player_found
+flag krusty_balloon_stomp cy player_found
+flag stage_7_boss_pick_target cy player_found
+flag wrestler_pick_target cy player_found
+# krusty_balloon_wobble: 026A82 "CMPA #$04", 026A89 "COMA" / 026A8C "CLRA": carry set once the squash's four steps are
+# done (its return)
+flag krusty_balloon_wobble cy squash_done
+
+# ---- flags: the bit that ASLA shifts out of a jump or table index ----
+# 02176B and 022EA3 "ASLA; LDD A,U" on the animation number: the carry is its bit 7, which these hand back and nobody
+# tests (the wrestler's states call wrestler_set_animation at 0213B5, 02140A, 0214D1, 0214E4, 021530, 02154B,
+# 0215A3, 0215C7, 021618, 021663, 02166C, 021818, 021850, 02187F, 0218D5, 0218F4)
+flag wrestler_set_animation cy animation_high_bit
+flag wrestler_go_idle cy animation_high_bit
+flag wrestler_lie cy animation_high_bit
+flag wrestler_entrance_pose cy animation_high_bit
+flag wrestler_entrance_step_out cy animation_high_bit
+flag wrestler_entrance_stand cy animation_high_bit
+flag wrestler_entrance_shout cy animation_high_bit
+flag wrestler_punch_wind_up cy animation_high_bit
+flag wrestler_punch_strike cy animation_high_bit
+flag wrestler_jump_rise cy animation_high_bit
+flag wrestler_jump_recover cy animation_high_bit
+flag wrestler_stand cy animation_high_bit
+flag wrestler_take_hit cy animation_high_bit
+flag stage_7_boss_set_animation cy animation_high_bit
+flag stage_7_boss_go_idle cy animation_high_bit
+# 02131B and 022A76 "ASLA; JMP [A,U]" on the action: the carry is its bit 7 (0 for the two actions there are), handed
+# to the blink's RORA
+flag wrestler_beaten cy action_high_bit
+flag stage_7_boss_beaten cy action_high_bit
+# 026A55 "LDB <$58; SEX" then 026A59 "ROLB; ASLA": the carry that comes in from the throw is bit 0 of the sideways
+# speed's doubled random number (krusty_balloon_throw sets it from the side it throws to)
+flag krusty_balloon_throw_right cy side_high_bit
+flag krusty_balloon_throw_left cy side_high_bit
+flag krusty_balloon_throw_spread cy side_high_bit
+
+# ---- U: the box record that burns_robot_start_walking hands back ----
+# 03AAF9, 03AB7B, 03ACD8, 03AD34, 03AF41, 03AFD1, 03B07D, 03B121, 03B15A "LBSR $739A" (burns_robot_start_walking,
+# whose own U is box_end: local burns_robot_start_walking 03B3A6 u box_end)
+local burns_robot_shed_form_3 03AAF9 u box_end
+local burns_robot_shed_form_2 03AB7B u box_end
+local burns_robot_start_form 03ACD8 u box_end
+local burns_robot_hurt_end 03AD34 u box_end
+local burns_robot_walk_on 03AF41 u box_end
+local burns_robot_volley_end 03AFD1 u box_end
+local burns_robot_part_attack_carry 03B07D u box_end
+local burns_robot_lob_end 03B121 u box_end
+local burns_robot_gloat_end 03B15A u box_end
+# 03B886, 03B92B "LBSR $72FF" (burns_robot_set_box, whose U is box_end: local burns_robot_set_box 03B317 u box_end)
+local burns_bomb_blast 03B886 u box_end
+local mr_burns_appear 03B92B u box_end
+
+# ---- U: the target that the choosing call hands back ----
+# 03AE41 "LBSR $7176", 03AE74 "LBSR $71B5", 03AEB4 "LBSR $71FF" (burns_robot_decide_form_0 / _1 / _late_forms): U is
+# the target they chose, which 03AE46/03AE79/03AEB9 walk to
+local burns_robot_walk_form_0 03AE41 u target object
+local burns_robot_walk_form_1 entry,03AE74 u target object
+local burns_robot_walk_late_forms 03AEB4 u target object
+# 022C80 "LBSR $6DF2" (stage_7_boss_approach: its U is the target player)
+local stage_7_boss_walk entry,022C80 u target object
+# 021565 "LBSR $76E4" (wrestler_approach: local wrestler_approach 0216E4,021920 u target object)
+local wrestler_walk entry,021565 u target object
+# 026CB5 "LBSR $8686" (find_nearest_player): U comes in from the callers as their step handlers and goes out as the
+# player found
+param krusty_balloon_stomp u target object
+# krusty_balloon_volley_shrink and krusty_balloon_knocked_up_stomp take the U their callers hold, the table of steps
+# (local krusty_balloon_volley 0267C0 u step_handlers, krusty_balloon_knocked_up 0265BE u step_handlers), and hand it
+# to krusty_balloon_stomp
+param krusty_balloon_volley_shrink u step_handlers
+param krusty_balloon_knocked_up_stomp u step_handlers
+
+# ---- other registers ----
+# 023044 "CLRA; LBSR $6EAD" (stage_7_boss_set_hit_box): A is the box number
+local stage_7_boss_take_hit 023044,023045 d box_number
+# 02306C "LDD #$6600; LBSR $8689": a sound command, as 02303E's
+local stage_7_boss_take_hit 02306C d command
+# 03A877 "LDU #$16,X; BMI": the bomb's height (z)
+local stage_8_boss_bomb_fly 03A877 u bomb_height
+# 03A534 "LDU #$3A,X; LBSR $861D; ADDA #$80": the player it marked, which it backs away from
+local stage_8_boss_keep_away 03A534 u retreat_from object
+# 03A57B "LBSR $60E7" (stage_8_boss_pick_player), 03A580 "LBSR $8671": the player it dashes at
+local stage_8_boss_keep_away 03A57B u dash_player object
+
+# ---- the hitter is a player: its fields ----
+# 03B3FB, 026B79, 023016, 03A19A, 03C271, 02188B "LDU #$25,X" (hit_by), then "STA #$2A,U; STX #$49,U": the player's
+# blow_landed and object_hit (scoped object player 2A / 49), in place of a half write of behaviour and of
+# ACROSS16(hit_box, 1). (stage_8_boss_take_hit and stage_boss_check_hit write only when U is one of the players'
+# records, 4A40-4D3F; the other four write whatever hit them)
+local burns_robot_take_hit 03B3FB u striker object.player
+local krusty_balloon_hit 026B79 u striker object.player
+local stage_7_boss_take_hit 023016 u striker object.player
+local stage_8_boss_take_hit 03A19A u striker object.player
+local stage_boss_check_hit 03C271 u striker object.player
+local wrestler_take_hit 02188B u striker object.player
+
+# ---- the cage's part offsets ----
+# 03C933 "LDY <$F8" (48F8), 03C936 "LDB ,Y+", 03C942, 03C94E: signed dx, dy, dz records (struct cage_part_offset).
+# The type on the temporary (local bear_put_parts 03C936 t1 offset_record cage_part_offset) is not applied by the
+# generator, so the pointer's global says it
+scoped global bear_start 48F8 cage_part_offsets u16 cage_part_offset
+scoped global bear_put_parts 48F8 cage_part_offsets u16 cage_part_offset
+
+# ---- the random number as the word it is (shared work RAM: other areas read it) ----
+# 03A2C1 "LDD <$58; STD $1852" (stage_8_boss_start), 07A092 "CLRD; STD <$58": 4858-4859 written and read as one word;
+# random_number (u8) stays as the narrower name of its first byte
+4858  var  random_state  u16
+
+# ======== enemies/: names and types of what the C still said by a register or a flag ========
+# ---- flags handed back by a callee: named by what the callee leaves in them ----
+# bit 7 of the floor cell, "no floor": 0794EB floor_cell_at (flag floor_cell_at s no_floor), reached through
+# 078638 "LBRA $9495" (vector_floor_at_offset); 028271, 028457, 0285E4 "LBSR $8638" and the like
+flag goon_descent_float s no_floor
+flag goon_from_back_reach_floor s no_floor
+flag goon_reach_floor_level s no_floor
+flag goon_follow_floor s no_floor
+flag goon_walk_up_reach_floor s no_floor
+flag goon_reach_floor s no_floor
+flag goon_drop_set_up s no_floor
+flag umbrella_goon_float_down_set_up s no_floor
+flag gorilla_reach_floor s no_floor
+flag ninja_drop_land s no_floor
+flag ninja_leap_find_floor s no_floor
+flag ninja_step_out_end s no_floor
+flag ninja_fall_in s no_floor
+flag enemy_defeated_fly s no_floor
+# the same cell through floor_ahead, floor_ahead_x and floor_ahead_y (the same floor_cell_at)
+flag hat_goon_jump_in_fly s no_floor
+flag goon_jump_in_leap s no_floor
+flag robot_piece_bounce_off_walls s no_floor
+# 030F8F "LBSR $862C" (vector_spawn_child to spawn_child_object: carry is "a free slot was found", as
+# take_free_object's cy slot_found)
+flag cloud_devil_drop_bolt cy slot_found
+flag flying_saxophone_single_throw cy slot_found
+flag robot_advance_shock_sparks cy slot_found
+flag robot_shock_92_sparks cy slot_found
+flag robot_shock_91_sparks cy slot_found
+# spawn_list_2_child's carry (flag spawn_list_2_child cy child_placed)
+flag goon_bomb_run_in_throw cy child_placed
+# vector_apply_gravity's carry (flag apply_gravity cy landed)
+flag goon_bomb_fly cy landed
+# 07D5A1 "LBSR $D216; LBCC $D5FF" (enemy_on_screen) and 07D5C6 "LBSR $D3D7; BCC $D5FF" (enemy_find_attack_range):
+# both carries say the enemy may go on to attack
+flag enemy_think cy may_attack
+
+# ---- registers that are a variable ----
+# 07D5C6 "LBSR $D3D7" hands D back (A the chance), 07D5CD, 07D5D4, 07D60F "LBSR $D34F" the random number in A
+local enemy_think 07D5C6,07D5CD,07D5D4,07D60F d roll_word
+# 0304C2 "LBSR $8620" (vector_choose_nearest_player: U is the player), 0304C5 "LBSR $8626" measures to it
+local ghost_on_rope_watch 0304C2 u nearest_player object.player
+# 07D6B9 "JSR [A,U]": each climb and hop hands U back as check_floor's step handlers, 07D6BB "LBRA $CDE9"
+local enemy_climb 07D6B9 u step_handlers
+# 07E1B4 "LBSR $D450" (enemy_become_goon leaves U at its behaviour: 07D466 "LDU #$F144"), handed back as is
+local enemy_hurt_become_goon 07E1B4 u behaviour_address
+# 07D49A "JMP [A,U]": U is the table of handlers (as 07D62F "LDU #$F586" in enemy_think)
+param unused_enemy_run_action_jump u action_handlers
+# 07D34F "LDA $189E; ADDA <$58; STA $189E; RTS" leaves B as it came: the low byte of D handed back
+param enemy_random d kept_b
+
+# ---- enemy_take_hit: the hitter is a player when the object's kind is negative and the hitter's kind is 0-3 ----
+# 07D004 "LDU #$25,X", 07D00C "LDA #$04,U; CMPA #$03; BHI", 07D013 "INC #$2A,U" (player 2A blow_landed),
+# 07D016 "STX #$49,U" (player 49 object_hit), as 02188B "LDU #$25,X; LDA #$01; STA #$2A,U; STX #$49,U"
+local enemy_take_hit 07D004 u hitter_player object.player
+# 07D02A "LDU #$25,X; LDD #$0F,U": U comes back to the caller as the hitter
+param enemy_take_hit u hitter object
+
+#   07E290 "LDD #$4C,X; BEQ $E298; LBRA $97D3": D is one word, the frame_sound field, handed whole to queue_sound
+#   (the two names split it in two bytes and join them again, and "d sound_low" names D after its low byte)
+
+
+# ---- Found while reading the 25 files of the area ----
+
+# 033393 "DEC #$48,X; LDA #$48,X; BITA #$03" (flying_saxophone_fly): a byte counter in the high half of the hit box
+scoped object flying_saxophone 48 throw_count u8
+
+# 028C67 "LDU #$38,X": U is the target until the next LDU; object_2 says nothing
+local goon_wait_for_target_on_floor 028C67 u target_player object
+
+# 0290D2 "LDU #$38,X"
+local shovel_goon_wait_for_target 0290D2 u target_player object
+
+# 07D9BC "LDU #$38,X"
+local enemy_walk_to_target_step 07D9BC u target_player object
+
+# 07D889 "LDU #$38,X" (here U is only a 16-bit address, handed to set_walk_speeds_from_direction)
+local enemy_walk_to_target_side_step 07D889 u target_address
+
+# 0292C3 "LDU #$40,X" (hat_goon_throw_wait): the hat it threw
+local hat_goon_throw_wait 0292C3 u thrown_hat object
+
+# 029324 "LDU #$40,X" (goon_bomb_set_up): the goon that threw it
+local goon_bomb_set_up 029324 u thrower object
+
+# 0281A2 and 0281DD "LDU #$40,X" (the balloon's parent): the goon that hangs from it
+local goon_balloon_set_up 0281A2 u goon object
+local goon_balloon_carried 0281DD u goon object
+
+# 03094D "LDU #$7C0C" (lumberjack_pause_loops_by_players): from there U is that table, not a count of loops;
+# what comes in U is the action's step table, handed back (030945 "LSRA; BCC $695B")
+local lumberjack_axe_pause 03094D u loop_counts
+param lumberjack_axe_pause u step_handlers
+param lumberjack_axe_rest u step_handlers
+
+# 07E172 (enemy_pit_fall) and enemy_hurt_vanish: U is the step table of the reaction, as in enemy_defeated_shrink
+param enemy_pit_fall u step_handlers
+param enemy_hurt_vanish u hurt_step_table
+
+# Words that LDD reads as two byte fields: named for both halves (028579 "LDD ,U", 02859A "LDD #$02,U")
+local goon_walk_in_set_up 028579 d flags_and_trigger
+local goon_walk_in_set_up 02859A d waits
+
+# 0309C5 "LDD ,U": GORILLA_ENTRANCE's flags and x
+local gorilla_entrance_setup 0309C5 d flags_and_x
+
+# 0306BB "LDD A,U": the entrance's wait and x / 16
+local grabbing_zombie_place 0306BB d wait_and_x
+
+# 030C3A "LDD ,U": wait and entrance kind; 030C42 "LDD #$02,U": fighting kind and x / 16
+local knight_setup 030C3A d wait_and_kind
+local knight_setup 030C42 d kind_and_x
+
+# 030C77 "LDD ,U": step and slowdown
+local knight_choose_entrance 030C77 d step_and_slowdown
+
+# The tables named by a sprite set's number: each is read by one enemy only (the instructions are in the
+# comments above each one in symbols.txt). object_18_behaviours is left: tools/data_walk.py names it.
+
+# Comments: what each said wrong or with a field's number: the code of the function proves the new one
+# (numbers written in decimal: several were hexadecimal read as decimal, e.g. "#$40" as "40 frames")
+
+# ======== players/, game/, engine/: names and types of what the C still said by a register or a flag ========
+# The joystick's bits, from the two ROM tables indexed by them (039F21 player_walk_velocities, 039F5D
+# team_walk_velocities, {x speed, y speed}): bit 0 x = -512, bit 1 x = +512, bit 2 y = +512 (away), bit 3 y = -512.
+# The buttons: 10 attack, 20 jump (038665 player_jump "BITA #$20", 03864F "BITB #$10"; README "attacks, B jumps"), 80 start.
+# In each function below every use of the value in the C is a test (or a fake press) of the controls. All [A].
+# 03988B "ANDA #$0F" (the joystick byte, before the velocity table)
+constant player_steer F JOYSTICK
+# 07B75E "ANDA #$B0", 07B77D "ANDA #$B0"
+constant player_join B0 BUTTONS_START_ATTACK_JUMP
+# 039363 "BITA #$10"
+constant player_pick_up_item 10 BUTTON_ATTACK
+# 0382E1, 0382FE, 038305 "BITA #$10", 038355 "ANDA #$10"
+constant player_team_move 10 BUTTON_ATTACK
+# 0382D6 "BITA #$20"
+constant player_team_move 20 BUTTON_JUMP
+# 03836A "ANDA #$1F"
+constant player_team_move 1F JOYSTICK_AND_ATTACK
+# 038365 "ANDA #$EF" (clears the attack button before the team's attack is put back)
+constant player_team_move EF ALL_BUT_ATTACK
+# 0383B1 "BITB #$0F", 0383CC "ANDA #$0F"
+constant player_stand F JOYSTICK
+# 038459 "ANDA #$1F"
+constant player_walk 1F JOYSTICK_AND_ATTACK
+# 038424, 038443 "BITA #$04" (away from the screen: the other walk animation)
+constant player_walk 4 JOYSTICK_UP
+# 03852E "BITB #$10"
+constant player_team_jump 10 BUTTON_ATTACK
+# 038547 "BITA #$20"
+constant player_team_jump 20 BUTTON_JUMP
+# 03857E "BITB #$10"
+constant player_team_fall 10 BUTTON_ATTACK
+# 03864F "BITB #$10"
+constant player_jump 10 BUTTON_ATTACK
+# 038665 "BITA #$20"
+constant player_jump 20 BUTTON_JUMP
+# 038698 "BITB #$10"
+constant player_fall 10 BUTTON_ATTACK
+# 038B3A "ANDA #$0F"
+constant player_attack_walking F JOYSTICK
+# 039155 "ANDA #$10"
+constant player_work_heavy_object 10 BUTTON_ATTACK
+# 039137 "ANDA #$2F"
+constant player_work_heavy_object 2F JOYSTICK_AND_JUMP
+# 039193 "BITA #$1F"
+constant player_team_ready 1F JOYSTICK_AND_ATTACK
+# 039184 "BITA #$20"
+constant player_team_ready 20 BUTTON_JUMP
+# 0389F1 "BITA #$01" (the jump kick turns to the side the joystick holds)
+constant player_jump_kick 1 JOYSTICK_LEFT
+# 07B969 "ANDA #$10"
+constant continue_screen 10 BUTTON_ATTACK
+# 0223D2 "ANDA #$30"
+constant name_entry_edit_initials 30 BUTTONS_ATTACK_JUMP
+# 07A46A "LDA #$A0" (portraits_run writes it into the four players' controls: a fake press of start and jump)
+constant portraits_run A0 BUTTONS_START_JUMP
+
+# ======== flags handed back that nothing reads, or that one callee gives a meaning to ========
+# N of the floor cell floor_cell_at reads last (079545 "LDA ,U; RTS", flag floor_cell_at s no_floor), handed back by
+# floor_at_offset / floor_ahead / floor_ahead_x / floor_ahead_y / vector_floor_ahead[_x]; these callers test the cell
+# itself ("BMI" on A) and never the flag [A]
+flag unused_take_floor_priority s no_floor
+flag check_floor s no_floor
+flag check_floor_ahead s no_floor
+flag player_floor_at_next_place s no_floor
+flag player_check_screen_edges s no_floor
+flag player_run s no_floor
+flag player_second_sprite_fall s no_floor
+# player_check_screen_edges (039A93) hands back carry when it stopped the player (player_knocked_flying and
+# player_entry_crash already call it blocked_ahead) and Z as no_crash [A]
+flag player_check_screen_edges cy blocked_ahead
+flag player_flung_back z no_crash
+flag player_flung_back cy blocked_ahead
+flag player_knocked_up cy blocked_ahead
+flag player_entry_crash z no_crash
+flag player_break_team z no_crash
+flag player_break_team cy blocked_ahead
+
+# ======== players/gauges.c ========
+# A picture for gauges_put_picture: 040B8A "LDD ,U++" (columns in A, rows in B), 040B8E "LDA ,U+" (the colour), then
+# the tile codes, 040BA4 "LDA ,U+" [C]
+struct tile_block_picture 03 rom
+field tile_block_picture 00 size u16
+field tile_block_picture 02 colour u8
+elements picture_tile u8 rom
+param gauges_put_picture u picture tile_block_picture
+local gauges_put_picture 040B8E,040BA4 u cursor picture_tile
+# gauge_draw_picture: 040BF4 "LDX B,X" the picture; each part is 040BF6 "LDU ,X++" (where), 040BFD/040C02/040C07
+# "LDA ,X+" (columns, rows, colour), the tile codes 040C22 "LDA ,X+", and 040C37 "LDA ,X+; BEQ $6BF6" (another part).
+# The same 5-byte header as name_entry_block. X walks both, so two names: the parts and their tiles [C]
+local gauge_draw_picture 040BF4,040C37 x part_cursor name_entry_block
+local gauge_draw_picture 040C07,040C22 x tile_cursor picture_tile
+# gauges_byte_to_bcd: 0409D1 "LDU #$777A" (bcd_bit_values), 0409DD "ADDA ,U", 0409E2 "LEAU #$01,U" (bcd_bit_value is
+# declared already) [A]
+local gauges_byte_to_bcd 0409D1,0409E2 u bcd_powers bcd_bit_value
+
+# ======== players/players.c ========
+# 038125 "LDX #$02,S" (the player's values record, saved at 0380FE), 038128 "STA #$02,X" (kept_life = 28) [C]
+local player_run 038125 x record player_values
+# player_join: 07B7B6 "LDD [#$09,X]" (the score: A its high byte, B its low), 07B7BF "LBSR $9718" (high_score_rank:
+# the place in A), 07B7C6 "LDD #$0B,X" (the first two initials: B the second) [A]
+local player_join 07B7B6 a last_score_high
+local player_join 07B7B6 b last_score_low
+local player_join 07B7B6,07B7BF d score_and_place
+local player_join 07B7C6 b initial_2_value
+
+# ======== game/ ========
+# end_game: 07B6D6 "LBSR $96A3", 07B6EF "LBSR $9692", 07B6FA "LBSR $BAC7": U is the palette job handed on [A]
+local end_game 07B6D6,07B6EF,07B6FA u palette_job
+# name_entry_end: 07B595 "LBSR $B6A6", 07B5A0 "LBSR $BAC7" [A]
+local name_entry_end 07B595,07B5A0 u palette_job
+# name_entry_set_up: 022037 "LDX #$3860" (the ranking), 022040 "LDA ,X+" (the player: X then at the place), 022055 and
+# 022061 "STA ,X+" (the place: X then at the next entry) [C]
+local name_entry_set_up 022037,022055,022061 x ranked name_entry_rank
+local name_entry_set_up 022040 x ranked name_entry_rank+1
+# name_entry_set_up: 0221AD "LDX #$3852" (the players' initials, 3 bytes each), 0221B7 "STA ,X+" (the first), 0221BC
+# "STD ,X++" (the other two) [C]
+local name_entry_set_up 0221AD,0221BC x initials name_initials
+local name_entry_set_up 0221B7 x initials name_initials+1
+# name_entry_edit_initials: 02240B "LDU <$FC" (entry_player_record), 02240E "LDB #$18,U" (the record's colour, a
+# program record: today it is read with io_read8) [C]
+local name_entry_edit_initials 02240B u entry_record name_entry_player
+# name_entry_draw_picture: 0224B7 "LDX B,X", 0224B9 "LDU ,X++", 0224C0/0224C5/0224CA "LDA ,X+" (the block's header,
+# name_entry_block), 0224E5 "LDA ,X+" (tile codes), 0224FA "LDA ,X+; BEQ $64B9" (another block) [C]
+local name_entry_draw_picture 0224B7,0224FA x block_cursor name_entry_block
+local name_entry_draw_picture 0224CA,0224E5 x tile_cursor picture_tile
+
+# check_players_out: 040D26 "STU <$A2" keeps a free object there and 07B8EE "CLR [$4890]" clears its flags. [A]
+4890  var  hurry_up_object  u16 object
+
+# ======== scenes/, attract/, bonus/: names and types of what the C still said by a register or a flag ========
+# 1850: only ever cleared (03C78E "CLR $1850", 03ED4B "CLR $1850"); its two readers keep nothing (football_player,
+# scene_load_story_settings). No instruction writes another value
+1850  var  unused_stage_flag  u8
+# 1860: where reset_sprites_and_objects starts clearing the objects' variables (07965D "LDX #$1860"); 1881: only 02E8E3 "CLR $1881"
+# (teacup_goon_ride_start), read nowhere
+1860  var  object_run_variables  u8
+1881  var  unread_teacup_byte  u8
+
+# ---- scenes ----
+# 024962 "LBSR $868C" (vector_clear_objects): U comes back as the sprite's place (07955F-079562) and is handed on
+local stage_7_end_set_up 024962 u sprite_place
+# 024AE4 "LBSR $868C" (stage_7_end_finish, and stage_7_end's skip: 024929 "LBCS $6AE4"): the same U
+local stage_7_end_finish 024AE4 u sprite_place
+# 02531D "LBSR $868C": X the object's place (scene_put_placement takes it), U the sprite's (handed on to the palette
+# request at 025334)
+local stage_8_end_run_family 02531D x object_place
+local stage_8_end_run_family 02531D u sprite_place
+# 024049, 024079, 0240A9 "LBSR $867D" (vector_find_free_slot: carry and U when found): stage 1's police car
+flag stage_1_end_put_police_car cy slot_found
+
+# ---- story actors ----
+# story_actor_run walks the operations with U (03E2E9 and after), and its callers (03E006, 03E018, 03E024 in the
+# dispatch table) hand theirs on
+param story_actor_run u operations
+param story_follower u operations
+param story_noted_actor u operations
+param story_extra_actor u operations
+param story_extra_actor_2 u operations
+param story_extra_actor_3 u operations
+# 03E138 "LBSR $8671" (vector_direction_to_offset): D goes in as the offset (B: 03E122/03E136) and comes back with the
+# direction in A (03E13B "LDB #$3A,X" then the speed)
+local story_actor_run 03E138 d direction_offset
+# 03E1C4 "BSR $61CB" (story_clear_player, the fourth): U comes back as the clearing loop's counter (03E1CC "LDU
+# #$002F"), and that is what goes on as the operations pointer
+local story_actor_run 03E1C4 u fields_left
+# 03E257 "LBSR $863B" (vector_floor_ahead): N comes back as the cell's bit 7, no floor there (unread: 03E25A "ANDA #$0F")
+flag story_actor_run s no_floor
+# 03E51D "LBSR $862C" (vector_spawn_child): the child in U; carry set when a free object was found (07CA90 "BCC")
+local story_actor_put_in_child 03E51D u child object
+flag story_actor_put_in_child cy slot_found
+# 03E7B3 "BSR $67A3" (itself): A comes back as the child slots still to look at (03E7A7 "LDA #$0B", 03E7B5 "DECA")
+local story_actor_remove_children 03E7B3 d slots_left
+
+# ---- attract ----
+# 07A084 "LBSR $955F" (clear_objects): U the sprite's place
+local demo_start 07A084 u sprite_place
+# 07A263/07A26A "LBSR $C4A3" (draw_layer_columns): U the tile's place, handed to the palette request at 07A285
+local high_scores_draw_background 07A263,07A26A u tile_place
+# 07A032 and 07A371 "LBSR $955F" (clear_objects): U the sprite's place
+local title_end 07A032 u sprite_place
+local coin_title_draw 07A371 u sprite_place
+# 079FF2 / 07A2FF "LBSR $9311" (print_game_text): U comes back past the text's last character (07936D "LDX ,U++",
+# 07936F "LDB ,U+" walk it), and goes on into the palette request
+local attract_title_draw 079FF2 u text_end
+local warning_first_page 07A2FF u text_end
+# 04012E "LBSR $686B" (attract_draw_layers), 04086D "BSR $6897" (attract_draw_layer_b), 0408AB "LBSR $86AD"
+# (vector_draw_layer_strips), 04073E "LBSR $6897": U the tile's place
+local attract_opening_end_start 04012E u tile_place
+local attract_draw_layers 04086D u tile_place
+local attract_draw_layer_b 0408AB u tile_place
+local attract_last_screen_start 04073E u tile_place
+# 040555 "LBSR $868C" (vector_clear_objects): U the sprite's place
+local attract_marge_scene_end 040555 u sprite_place
+
+# ---- bonus 1 ----
+# 020904-020918 bonus_1_zoom_players: D returns with A the last player's flags (020909 "LDA #$00,X") and B the players
+# left (020907 "LDB #$04", 020915 "DECB": 0)
+# 0200FA "LBSR $6904" (bonus_1_zoom_players): the same D, whose B goes on to bonus_1_finish
+local bonus_1_contest 0200FA d flags_and_players_left
+# 0201F9 "ASLA" (A the step's offset) over the caller's B: the D bonus_1_end is handed
+local bonus_1_finish 0201F9 d end_step_and_b
+# 02041A "LDB #$2B,X" / 02041D "NEGB": the height negated, added to the negated width (020417 "PUSHS D")
+local bonus_1_blow 02041D b negated_height
+# 020698 "LDD <$F8": A the digit's x, high byte (B is digit_x_low)
+local unused_bonus_draw_timer_digits 020698 a digit_x_high
+# 0206CB "LDA <$7A" ... 0206D1 "LSRA": the seconds' tens digit, the first digit's animation
+local unused_bonus_draw_timer_digits 0206D1 a tens_digit
+# 0209DE "ADDA #$1A": A is the bonus's number, the high byte of the D it was handed (0209E9 indexes its sound by it)
+local bonus_title_show entry a bonus
+# 0209E0 "LBSR $67C7" (bonus_put_placement): the title's object in Y
+local bonus_title_show 0209E0 y title_object object
+
+# ---- bonuses' results ----
+# 021055 "LDD #$0A01" (the sound) leaves B, which 021041 "LBSR $725F" hands on in D and back
+local bonus_results_count_points 021041,021055 b kept_b
+# 02103E "STA #$46,U" (A the points shown) with that B: D for bonus_results_print_number
+local bonus_results_count_points 021041 d points_and_kept_b
+
+# ---- bonus 2 ----
+# 020C4F/020C63/020C77/020C8B "BSR $6C8E" (bonus_2_player): D back, A the player's controls and B its bit, the last
+# player's kept as what bonus_2_all_players hands back
+local bonus_2_all_players 020C4F,020C63,020C77,020C8B a last_controls
+local bonus_2_all_players 020C4F,020C63,020C77,020C8B b last_bit
+# bonus_2_set_up, _countdown and _end: the carry of bonus_2_all_players, their only source of it
+flag bonus_2_set_up cy level_full
+flag bonus_2_countdown cy level_full
+flag bonus_2_end cy level_full
+
+# ======== stages/, system/, test_mode/: names and types of what the C still said by a register or a flag ========
+# Written against the frozen C of build/r4/src. None of these lines has been checked against a new
+# ======================================================================================================
+
+# ---------------- system/boot.c ----------------
+# 078929 "LDX #$4904" / 078937 "STD ,X++": boot frees the sound queue's slots as well as the job queue's
+local boot 078929,078937 x queue_place queued_sound
+# print_check_result's letters are program ROM text: 078E91 "LDX #$E41B", 078E97 "ABX", 078EA3 "LDA ,X+"
+elements screen_text_byte u8 rom
+local print_check_result 078E91,078E97,078EA3 x letters screen_text_byte
+
+# ---------------- system/eeprom.c ----------------
+# Each routine leaves X on its list of signals, which 05E9E5 "LDA ,X+; STA $1FC2; BSR $69F2; CMPA #$FF"
+# walks; the struct lines that exist name a temporary (t1), which types nothing
+# 05E932 "LDX #$7C7C"
+local eeprom_send_unlock 05E932,05E9E5 x signals eeprom_signal
+# 05E938 "LDX #$7C9A"
+local eeprom_send_write 05E938 x signals eeprom_signal
+# 05E98A "LDX #$7CC7"
+local eeprom_deselect 05E98A x signals eeprom_signal
+# 05E9A1 "LDX #$7CCC"
+local eeprom_send_lock 05E9A1 x signals eeprom_signal
+# 05E9A6 "LDX #$7D08"
+local eeprom_send_read 05E9A6 x signals eeprom_signal
+# 05E9E0 "LDX #$7CF7"
+local unused_eeprom_send_ones 05E9E0 x signals eeprom_signal
+# 05E93E "LDX #$7CA7", 05E941 "LDA ,X+", 05E954 "ORA ,X+", 05E95E "LDA ,X+"
+local eeprom_send_address 05E941,05E954,05E95E x signals eeprom_signal
+# 05E965 "LDX #$7CB6", 05E968 "LDA ,X+", 05E97A "ORA ,X+", 05E983 "LDA ,X+"
+local eeprom_send_data 05E968,05E97A,05E983 x signals eeprom_signal
+# 05E9AB "LDX #$7D23", 05E9B4 "LDA ,X+", 05E9BD "LDA ,X+"
+local eeprom_receive_data 05E9AB,05E9B4,05E9BD x signals eeprom_signal
+# 05E909 "LBSR $69A1": X is what eeprom_send_lock hands back
+local eeprom_write 05E909 x signals
+# 05EA65 "LBRA $68F1": X is handed on to eeprom_write
+local eeprom_write_sum 05EA65 x signals
+# 05E9D0 "ROL $5A02": the carry is the bit that leaves the byte
+flag eeprom_receive_data cy rotated_out
+# 05EA46 "LDU #$7D36", 05EA4B "LDB ,U+": the factory settings are program ROM bytes
+elements factory_setting_byte u8 rom
+local eeprom_write_defaults 05EA46,05EA4B u defaults factory_setting_byte
+
+# ---------------- system/interrupts.c ----------------
+# 079054 "LDX $4902", 07905E "LDD ,X++", 07906D "LDX #$4904": X walks the sound queue
+local irq_handler 079054,07905E,07906D x queue_place queued_sound
+# 07912A "LDD <$B9": B is the cemetery scroll's fraction byte, which 079141 "JSR [A,X]" hands the dispatch
+# (param test_mode d scroll_fraction_left)
+local irq_handler 07912A b scroll_fraction_left
+
+# ---------------- system/jobs.c ----------------
+# 0797BF "LDX $4940", 0797C3 "STD ,X++"
+local queue_job 0797BF x job_slot_place queued_job
+# 0797F4 "LDX $4900", 0797F8 "STD ,X++"
+local queue_sound_always 0797F4 x sound_slot_place queued_sound
+# 0797D3 "CMPD #$FFFF": carry is the compare's, set when the command is one the queue takes
+flag queue_sound cy sound_given
+# 0797ED "CMPD #$FFFF"
+flag queue_sound_always cy sound_given
+
+# ---------------- system/jump_table.c ----------------
+# 07CFAD "LDU #$25,X" (the hitter), 07CFBC "INC #$2A,U" (the player's blow_landed), 07CFBF "STX #$49,U"
+# (the player's object_hit): the hitter is one of the players
+local object_take_special_hit 07CFAD u hitter object.player
+# 07D6A5 "LBSR $9495" (floor_at_offset), 07D6A8 "TSTA", 07D6A9 "BPL": S set where there is no floor
+flag enemy_react_with_pits s no_floor
+# 078632 "LBRA $94A7" (floor_cell_at): S as floor_cell_at leaves it (flag floor_cell_at s no_floor)
+flag floor_at_scratch_offset s no_floor
+# 07CDAE "LBSR $9495", 07CDB1 "TSTA", 07CDB2 "BMI"
+flag unused_take_floor_height_and_priority s no_floor
+# 07C0FC "BSR $C13A" (boxes_overlap), 07C0FE "BCC"
+flag check_hits_with_enemies cy boxes_touch
+# 07D1EE "CMPD #$0180", 07D1F1 "BCS": carry while the object is inside 0040-01BF
+# The big text is program ROM data: 07939D "LDX ,U++" (a place), 07939F "LDB ,U+"; 0793D1, 0793D3 the same
+elements big_text_byte u8 rom
+param print_big_text u text big_text_byte
+param erase_big_text u text big_text_byte
+
+# ---------------- system/random.c ----------------
+# 079548 "LDD <$58", 07954D "ADDD <$58", 079550 "STD <$58" ... 07955B "STD <$58": the generator's word is 4858-4859
+# here; everyone else reads random_number, its high byte
+scoped global next_random 4858 random_state u16
+
+# ---------------- stages/scroll.c ----------------
+# U is what camera_update hands back (local camera_update ... u entry_data): 026049 "LBSR $6237"
+local stage_follow_camera 026049 u entry_data
+# 026110 "LBSR $6237"
+local cemetery_follow_camera 026110 u entry_data
+# 0279E2 "LBSR $6237"
+local dreamland_scroll 0279E2 u entry_data
+# 0279E6 "LBSR $6237"
+local stage_7_scroll 0279E6 u entry_data
+# 0260FA "LBSR $867D", 026104 "LBSR $867D" (vector_find_free_slot: carry when one was found)
+flag cemetery_put_in_boss cy slot_found
+
+# ---------------- stages/rank.c ----------------
+# 040D21 "LBSR $867D" (vector_find_free_slot)
+flag hurry_up_timer cy slot_found
+
+# ---------------- stages/stage.c, bonus_1.c, bonus_2.c, stage_3.c, stage_6.c ----------------
+# 07B62B "LBSR $B70D" (update_players), 07B62E "LBSR $B8B0" (game_phase_check): U is the coin slot record
+# (see the note above param game_phase_check u slot)
+local stage_play_frame 07B62B,07B62E u coin_slot
+# 07A66B "LBSR $960F" (reset_for_stage): U goes on to 07A676 "LBSR $BAC7" (param palette_request u palette_job)
+local bonus_1_setup 07A66B u palette_job
+# 07AF39 "LBSR $960F", 07AF44 "LBSR $BAC7"
+local bonus_2_setup 07AF39 u palette_job
+# 07A978 "LBSR $B5DD" (stage_play_frame): U goes on to 07A98D "LBSR $BAC7"
+local stage_3_forest_play 07A978 u palette_job
+# 07A9D2 "LBSR $B676" (stage_players_exit: carry when the players are out)
+flag stage_3_forest_exit cy players_out
+# 07AEB9 "LBSR $B676"
+flag stage_6_exit cy players_out
+
+# ---------------- test_mode/checks.c ----------------
+# Each page's dispatcher hands the carry on: test_menu_update leaves it clear (05E595 "CLRA") or set by
+# 05E5A5 "COMA" when a line is chosen (flag test_menu_update cy line_chosen)
+# 05E09E "LBRA $603B"
+flag test_rom_check_page cy line_chosen
+# 05E0C6 "LBRA $603B"
+flag test_screen_check_page cy line_chosen
+# 05E0EF "LBRA $603B"
+flag test_color_check_page cy line_chosen
+# the I/O check's dispatcher, the same shape
+flag test_io_check_page cy line_chosen
+# 05E1D1 "LBSR $660A" (test_read_setting): D is its value (param test_read_setting d value)
+local test_io_check_run 05E1D1 d value
+
+# ---------------- test_mode/menu.c ----------------
+# the test menu page's dispatcher
+flag test_menu_page cy line_chosen
+# 05E097 "LBSR $6650" (test_print) is test_menu_open's last call: its carry is what test_menu_open hands back
+flag test_menu_open cy line_chosen
+# 05E086 "LBSR $660A" (test_read_setting: Z set when the setting is off)
+flag test_menu_open z setting_off
+# 05E68E "ASLA" / 05E68F "JMP [A,Y]": the carry test_print passes back to test_open_page, which clears it
+flag test_print cy line_chosen
+# 05E07B "LBSR $869B" (vector_clear_text_layer): X goes on to 05E080 "LBSR $662A" (test_open_page's tiles)
+local test_menu_open 05E07B x after_text_layer
+# B carries the menu line: at entry, after 05E53F "LBSR $65BD", 05E563 "LBSR $65BE" and 05E58E "LBSR $869B"
+local test_menu_update entry,05E53F,05E563,05E58E b kept_line
+# 05E53B "LDB #$10" / 05E561 "LDA #$40": D is the colour test_unmark_row and test_colour_row take
+local test_menu_update 05E53B,05E53F,05E561,05E563 d colour
+# 05E595 "CLRA", 05E5A3 "PULLS D", 05E5A5 "COMA": D as the menu hands it back
+local test_menu_update 05E595,05E5A3,05E5A5 d handed_line
+# 05E63E "STD $590B" (a page's cursor variable), read through 05E51D "LDB [,Y]", 05E523 "ADDA [,Y]",
+# 05E534 "STA [,Y]", 05E555 "LDA [,Y]": the word points at a byte in work RAM
+590B  var  test_menu_cursor_variable  u16  byte_variable
+# 05E646 "STU $590D" (the page menu's lines), 05E538 "ABX", 05E539 "LDX ,X": the word points at the menu's
+# first test_menu_line (struct test_menu_line 03 rom, which exists)
+590D  var  test_menu_lines  u16  test_menu_line
+# 05E656 "LDA ,U+", 05E675 "ADDB ,U+": the printer's text is program ROM bytes
+elements test_text_byte u8 rom
+param test_print u text test_text_byte
+
+# ---------------- test_mode/options.c ----------------
+# 05E3B0.. the options page's dispatcher
+flag test_options_page cy line_chosen
+# 05E2D9 "LBSR $660A" (test_read_setting)
+flag test_print_coinage z setting_off
+# 05E2FF "LBSR $6650" (test_print)
+flag test_print_coinage cy line_chosen
+# 05E330 "LBSR $660A"
+flag test_options_open z setting_off
+# 05E3A4 "LBRA $6650"
+flag test_print_off_on cy line_chosen
+# 05E3EC "LBSR $660A"
+flag test_open_coinage_page z setting_off
+# 05E418 "LBSR $6425" (test_choose_setting)
+flag test_screen_flip_page cy setting_chosen
+# 05E449 "LBSR $660A"
+flag test_choose_setting_run z setting_off
+# 05E461 "LBSR $660A"
+flag test_mark_setting z setting_off
+# 05E46A "LBRA $603B": the factory setting page's dispatcher
+flag test_factory_setting_page cy line_chosen
+# 05E3C3 "LBSR $660A", 05E3CE "LDA #$14", 05E3D0 "SUBB #$02", 05E3D2 "LBSR $63EF": D is the premium coins read,
+# then the page (A) and marked line (B) handed to test_open_page_marked
+local test_coin_setting_page 05E3C3,05E3CE,05E3D0,05E3D2 d coins_then_page
+# 05E487 "LDB #$12", 05E489 "LBSR $6425" (test_choose_setting), 05E497 "LBSR $660A"
+local test_premium_start_page 05E487,05E489,05E497 d text_and_choice
+# 05E479 "LBSR $6A46" (eeprom_write_defaults: X as eeprom_write leaves it, param ... x signals)
+local test_factory_setting_apply 05E479 x signals
+
+# ---------------- test_mode/rom_check.c ----------------
+# 05EB77 "LBSR $6CFE" (test_check_rom_sum): D goes back as the step's menu line
+local test_rom_check_sum_sprites 05EB77 d handed_line
+# 05EBAF "LBSR $6D0F" (test_print_rom_ok)
+local test_rom_check_6g 05EBAF d handed_line
+# 05EBD6 "LBSR $6D0F"
+local test_rom_check_7g 05EBD6 d handed_line
+# 05ED4E "LBSR $8692" (vector_print_hex_word); test_print_rom_bad runs into the same code from 05ED45
+local test_print_rom_ok 05ED4E d handed_value
+local test_print_rom_bad 05ED4E d handed_value
+
+# ---------------- test_mode/sound_test.c ----------------
+# 05E218 "LBRA $603B": the page's dispatcher
+flag test_music_page cy line_chosen
+# 05E274 "LBRA $603B"
+flag test_sound_page cy line_chosen
+# 05E245 "LBRA $6728" (the sound test's queueing, carry as queue_sound leaves it)
+flag test_music_play cy sound_given
+# 05E23A "DEC $5909", which runs into test_music_play
+flag test_music_replay cy sound_given
+# 05E2A7 "LBRA $6728"
+flag test_sound_play cy sound_given
+# 05E29C "DEC $5909", which runs into test_sound_play
+flag test_sound_replay cy sound_given
+# 05E24D "LDA ,X" / 05E255 "STA ,X": X is the address of the music or effect number
+param test_sound_test_next x number_variable byte_variable
+
+# ======== objects/, bank_entries.c to the doors: names and types of what the C still said by a register or a flag ========
+# ---- flags handed back by a callee ----
+# remove_off_screen keeps the object (carry set) or drops it: 07D1E3 "LDA #$00,X", 07D1E6 "BEQ $D1F6",
+# 07D1E8 "LDD #$0C,X", 07D1EB "SUBD #$0040", 07D1EE "CMPD #$0180", 07D1F1 "BCS $D1F6" (inside), else 07D1F3
+# "CLR #$00,X"; reached through 078683 "LBRA $D1E3". Names the flag that obstacle_update, throwable_update and
+# heavy_obstacle_update take and read.
+flag remove_off_screen cy on_screen
+
+# bit 7 of the floor cell, "no floor" (flag floor_cell_at s no_floor), reached through 078638 "LBRA $9495"
+# (vector_floor_at_offset), 07863B "LBRA $94D9" (vector_floor_ahead) and 078644 "LBRA $94B9" (vector_floor_ahead_x)
+# 02CEA1 "LBSR $8638", 02CEA5 "BMI $6EAF"
+flag boulder_start s no_floor
+# 02CF81 "LBSR $8638", 02CF85 "BMI $6FBA"
+flag boulder_bounce s no_floor
+# 0321E4 "LBSR $863B", 0321E8 "BPL $61F0"
+flag bouncing_prop_follow s no_floor
+# 036080 "LBSR $8638", 036084 "BMI $607E"
+flag kid_in_sunglasses_wait_for_floor s no_floor
+# 02A26B "LBSR $8638" (only the cell's low nibble is read after it)
+flag fat_goon_drop_walk_to_floor s no_floor
+# 02A2FD "LBSR $8638", 02A301 "BMI $6327"
+flag fat_goon_reach_any_floor s no_floor
+# 02A3CD "LBSR $8638", 02A3D1 "BMI $63F1"
+flag fat_goon_walk_in_steps s no_floor
+# 02A47F "LBSR $8638", 02A483 "BMI $64A0"
+flag fat_goon_from_back_walk s no_floor
+# 02A4E5 "LBSR $8638" (the cell is kept, 02A4E8 "STA #$45,X")
+flag fat_goon_thrower_start s no_floor
+# 02A4C7 "LBSR $863B", 02A4CA "CMPA #$45,X"
+flag fat_goon_thrower_steps s no_floor
+# 02A5FD "LBSR $8638", 02A601 "BMI $662B"
+flag fat_goon_reach_ground s no_floor
+# 02A71C "LBSR $8638", 02A720 "BMI $672A"
+flag fat_goon_descent_fall s no_floor
+# 02AC1E "LBSR $8644", 02AC28 "BMI $6C56"
+flag fat_goon_jump_in_jump s no_floor
+# 02E766 "LBSR $8638", 02E76A "BMI $676F"
+flag fireman_goon_find_floor s no_floor
+# 03263D "LBSR $8638", 032641 "BMI $664D"
+flag ninja_star_update s no_floor
+
+# a child object asked for: carry set when it found a slot and was placed
+# 0361D4 "LBSR $862C" (vector_spawn_child; flag take_free_object / place_child_object cy slot_found)
+flag car_doors_let_out_enemies cy slot_found
+# 0363A2 "LBSR $862C" (vector_spawn_child)
+flag door_let_out_list cy slot_found
+# 0312CE "LBSR $862F" (spawn_list_2_child; flag spawn_list_2_child cy child_placed)
+flag belly_dancer_thrower_throw cy child_placed
+# 02E7AA "LBSR $67C1" (fireman_goon_put_in_missile, which hands on spawn_list_2_child's), read by 02E7AD "BCC $67B9"
+flag fireman_goon_throw cy child_placed
+
+# ---- U handed back by a dispatcher ----
+# the list 1 walker's U (object_lists.c hands &list_1_handlers to every handler): 02EEF7 "LDU #$7E0F" replaces
+# it with this handler's table of states (already "states"), and what comes back is what the calls leave in U
+param unused_goon_update u list_1_handlers
+# 02EF00 "LBRA $85B7" (vector_remove_past_right_edge) hands U on to the walker
+local unused_goon_update 02EF00 u list_1_handlers
+
+# ---- U left by a call ----
+# 02F507 "LDU #$7F65", 02F50A "LBSR $85AB": the setup's table, handed to object_setup
+local bluebird_start 02F507 u setup object_setup
+# 02B2BB "LBSR $72C2": the writer leaves U at the last column's floor cell (02B2EF "LEAU B,U")
+local floor_blocker_last_part 02B2BB u last_cell
+# the two parts call the same writer (BSR $67C7), which leaves U at the floor cell it wrote last
+local platform_scenery_first_part 02C778 u last_cell
+local platform_scenery_last_part 02C7BC u last_cell
+# 02C9BC, 02C9E0 "LBSR $67C7": the same writer
+local charging_scenery_first_part 02C9BC u last_cell
+local charging_scenery_last_part 02C9E0 u last_cell
+# 02CE5F "LBSR $7218" (scenery_block_floor): U comes back at the last floor cell written (02D251 "LEAU B,U")
+local solid_scenery_start 02CE5F u last_cell
+# 02CA63 "BSR $6A45" (pick_random_player): U = the player it picked
+local charging_scenery_wait_target 02CA63 u target object
+# 02A54B "LBSR $8620" (vector_choose_nearest_player): U = the nearest player
+local fat_goon_thrower_carry 02A54B u target object
+
+# ---- loose or wrong names found reading the files ----
+# the value loaded is not what the C calls it: only the list (B) survives the STB
+# 036268 "LDD #$02,U"
+local door_kind_12_start 036268 d wait_and_list
+# 0362C8 "LDD #$02,U"
+local door_kind_10_start 0362C8 d wait_and_list
+# 036337 "LDD #$02,U"
+local door_kind_0f_start 036337 d wait_and_list
+# 0361C5 "LDA ,Y+", 0361CB "CMPA $1874": the record's fewest players (door_let_out_list calls it so)
+local car_doors_let_out_enemies 0361C5 a fewest_players
+# the two zooms (x:y) read as one word and called zoom_x
+# 02CF72 "LDD #$0A,X"
+local boulder_bounce 02CF72 d old_zoom
+# 02D017 "LDD #$0A,X", 02D01A "ADDD #$0202"
+local boulder_fall_in_front 02D017 d old_zoom
+# 0320DB "LDD #$0A,X", 0320DE "ADDD #$0303"
+local bouncing_prop_shrink_away 0320DB d old_zoom
+# 032194 "LDD #$0A,X", 032197 "SUBD #$0808"
+local bouncing_prop_fall_in 032194 d old_zoom
+# 02F6EA "LDD #$0A,X"
+local bluebird_launch_fly 02F6EA d old_zoom
+# 02A72A "LDD #$0A,X"
+local fat_goon_descent_fall 02A72A d old_zoom
+# two fields loaded as one word, named by the first only
+# 02CE8C "LDD ,U"
+local boulder_start 02CE8C d bounces_and_floor
+# 02E64A "LDD ,U"
+local bystander_start 02E64A d kind_and_place
+# 02E70C "LDD #$02,U"
+local fireman_goon_setup 02E70C d wait_and_throws
+# 02A348 "LDD A,U"
+local fat_goon_entrance_start 02A348 d wait_and_attributes
+# 02A673 "LDD ,U"
+local fat_goon_delayed_start 02A673 d appear_and_floor_waits
+# 02A67B "LDD #$02,U"
+local fat_goon_delayed_start 02A67B d direction_and_speed
+# 02E09B "LDD #$02,U"
+local looping_scenery_start 02E09B d animation_and_attributes
+# the target's kind of hit before this one (compared with 1D), called "attack"
+# 07C2B6 "LDA #$1E,U"
+local give_hit 07C2B6 a previous_hit
+# 07C280 "LDA #$1E,X"
+local trade_hits_with_enemy 07C280 a previous_hit
+# 07C2EC "LDA #$1E,X", 07C31A "LDA #$1E,U"
+local trade_hits 07C2EC,07C31A a previous_hit
+
+# ======== objects/, the rest: names and types of what the C still said by a register or a flag ========
+# ---- flags: a floor read hands back N = no floor (079545 floor_cell_at "LDA ,U; RTS") ----
+# 02B33C "LBSR $8638", 02B340 "BMI"
+flag goon_hat_floor_priority s no_floor
+# 03D756 "LBSR $863B" (the floor ahead; the caller tests FF with 03D759 "INCA")
+flag marge_cloud_wander s no_floor
+# 07D15E "LBSR $9495" (floor_at_offset; N not tested)
+flag start_object_from_setup s no_floor
+# 02C4E3 "LBSR $8638", 02C4E9 "TSTA"
+flag carried_obstacle_check_floor s no_floor
+# 02C735 "LBSR $8638" (N not tested)
+flag throwable_rebound s no_floor
+# 02CB1C "LBSR $8638", 02CB22 "TSTA"
+flag throwable_follow_floor s no_floor
+# 02CD56 "LBSR $8638" (N not tested)
+flag obstacle_throw s no_floor
+# 02EF8E "LBSR $8638", 02EF92 "BMI"
+flag one_eared_rabbit_entrance_reach_floor s no_floor
+# 03298C "LBSR $8638" (N not tested)
+flag robot_scrap_drop s no_floor
+# 0329D5 "LBSR $8638", 0329DC "BMI"
+flag robot_scrap_keep_on_floor s no_floor
+# 02D3C7 "LBSR $8647", 02D3CB "BPL"; 02D3CE "LBSR $8638"
+flag running_animal_knocked_away s no_floor
+# 03DBC2 "LBSR $863B"
+flag scripted_object s no_floor
+# 02D136 "LBSR $8638", 02D13A "BMI"
+flag shaken_object_land s no_floor
+# 02EDF2 "LBSR $8647", 02EDF6 "BPL"
+flag teacup_goon_keep_on_screen s no_floor
+
+# ---- flags: vector_spawn_child ($862C) hands back carry = a slot was found ----
+# 02E3D1 "LBSR $862C"
+flag girl_with_food_start cy slot_found
+# 02E41B "LBSR $862C"
+flag girl_with_food_drop_food cy slot_found
+# 02E4E6 "LBSR $862C"
+flag sideshow_bob_drop_food cy slot_found
+# 02D19C, 02D1A2, 02D1A8, 02D1B2 "LBSR $862C"
+flag shaking_scenery_start cy slot_found
+# 02AE66 "LBSR $862C"
+flag moe_spawner_put_in_object cy slot_found
+# 02AFB0 "LBSR $862C"
+flag krustyland_door_open cy slot_found
+# 02C471 "LBSR $862C"
+flag police_car_door_open cy slot_found
+# 02D88E "LBSR $862C"
+flag woman_in_apron_start cy slot_found
+
+# ---- flags: other callees ----
+# 02C07B "LBSR $862F" (spawn_list_2_child: carry = child placed, as "flag spawn_list_2_child cy child_placed")
+flag cemetery_obstacle_break cy child_placed
+# 02EB55 "LBSR $862F"
+flag teacup_goon_beaten cy child_placed
+# 02D12D "LBSR $85B1" (apply_gravity: carry = landed), 02D130 "BCC"
+flag shaken_object_land cy landed
+# 07CBC2 "ASLA" of the object's type before 07CBC3 "JSR [A,U]": the carry is the type's bit 7, which the updates
+# hand to remove_off_screen
+flag run_list_1_objects cy type_high_bit
+
+# ---- pointer types and registers that hold something else than their name says ----
+# 02B4CD "LDU #$25,X" is the player that hit: 02B4DC "INC #$2A,U" (blow_landed), 02B4DF "STX #$49,U" (object_hit)
+local police_car_check_hit 02B4CD u hitter object.player
+# 02B022 "LDU #$40,X": "bear" is a function's name (03C009), so the C shows object_2
+local caged_gorilla_leaper_jump 02B022 u partner_bear object.bear
+# 0329B3 "LDU #$40,X", 0329B6 "LDA #$09,U": the holder, whose priority the carried scrap takes
+local robot_scrap_keep_on_floor 0329B3 u holder object
+# 02E3A4 "LBSR $62F7" leaves food_hit_kinds in U and 02E3D1 "LBSR $862C" the partner over it; one C variable,
+# returned either way
+local girl_with_food_start 02E3A4 u partner_or_hit_kinds object
+# 02E56D "LBSR $862C", 02E572 "STU #$38,X": the item the carrier puts down
+local item_carrier_put_down 02E56D u item object
+# 02E976 "LDY #$7DAD", 02E979 "LBRA $862C": U comes back as the child put in, which the function hands on
+local teacup_goon_ride_end 02E979 u last_goon object
+# 02B105 "LDU #$7E61" (the setup) then 02B120 "LBRA $862C" (the other of the pair): one C variable, returned
+local poster_pair_start 02B105 u pair object
+local poster_pair_start 02B120 u pair object
+# 02AF61 "LDD #$-02,Y": the word before the release list, stored at field 38, which krustyland_door_open loads
+# into Y for vector_spawn_child: the child record
+local krustyland_door_start 02AF61 d child_record
+# 02AF50 "LDD ,U": the door's wait (A) and trigger x (B)
+local krustyland_door_start 02AF50 d wait_and_trigger_x
+
+# 07CA80 "COMB" / 07CA88 "CLRB": what take_free_object leaves in D
+local take_free_object 07CA80,07CA88 d left_in_d
+# 03DBE8: U here is whatever the caller handed in (a handler table), not a speed
+local scripted_object 03DBE8 u left_in_u
+# 03D0F9 "LDB #$F6", 03D0FB "LBSR $8671" (vector_direction_to_offset): first the offset handed in, then the
+# direction handed back
+local hurry_up_go_to_player 03D0F9 d x_offset
+local hurry_up_go_to_player 03D0FB d direction
+
+# ---- words read as a pair of bytes (LDD): the name of both ----
+# 03C05D "LDD B,Y" of marge_cloud_state_starts: 03C05F "STA #$2F,X" (wait), 03C062 "STB #$05,X" (animation)
+local marge_cloud_set_state 03C05D d wait_and_animation
+# 032FB4 "LDD ,U": 032FB6 "STA #$3D,X" (the lift's step), 032FB9 "STB #$3C,X" (the wait)
+local goon_lift_part_setup 032FB4 d step_and_wait
+# 02D447 "LDD ,U": kind and animation
+local running_animal_start 02D447 d kind_and_animation
+# 02D44F "LDD #$02,U": 02D452 "STA #$09,X", 02D455 "STB #$44,X"
+local running_animal_start 02D44F d attributes_and_quiet
+# 02D45F "LDD A,U": 02D461 "STA #$50,X", 02D464 "STB #$51,X"
+local running_animal_start 02D45F d stop_frames_and_fast
+# 02D3B9, 02D3EB, 02D407 "LDD #$0A,X": zoom x and zoom y at once (C calls it zoom_x)
+local running_animal_knocked_away 02D3B9 d zoom
+local running_animal_knocked_back 02D3EB,02D407 d zoom
+# 02D3EE "ADDD #$0101"
+local running_animal_knocked_back 02D3EE d bigger_zoom
+# 02D1DD "LDD #$02,U": kind and animation
+local shaking_scenery_start 02D1DD d kind_and_animation
+# 02D1F6 "LDD ,U": shake animations 1 and 2 (fields 50, 51)
+local shaking_scenery_start 02D1F6 d first_and_second
+# 02D1FE "LDD #$02,U": shake animations 3 and 4 (fields 52, 53)
+local shaking_scenery_start 02D1FE d third_and_fourth
+# 0314F6 "LDD ,U": 0314F8 "STA #$09,X", 0314FB "STB #$05,X"
+local belly_dancer_watcher_setup 0314F6 d attributes_and_animation
+# 02D885 "SUBD": what it stores in woman_in_apron.home_x (was home_place)
+local woman_in_apron_start 02D885 t2 home_x
+
+# ---- fields used under another family's name ----
+# 02F75F random_pose_figure_start stores the record's poses at field 2A ("behaviour" for enemies);
+# random_pose_figure_pose reads them back
+scoped object random_pose_figure 2A poses u16
+# food let out by the shaking scenery keeps at field 2A the object that hit it; 02E262 food_jump_out_start reads
+# it back as the object to jump away from
+scoped object food_jump_out 2A source u16 object
+local shaking_scenery_drop_food 02D311 u food object.food_jump_out
+
+# ---- tables still shown as raw addresses ----
+# 03D86A "LDY #$7FA1; LBSR $6260" in marge_cloud_check_hit: stage_boss_check_hit's vitality limits by player count
+# (03C28C "LDB <$57", 03C28F "CMPA B,Y"), based one byte early as bear_beaten_vitality; entries 1-4 are 00
+03DFA1  data  marge_cloud_beaten_vitality
+# 02EF1D "LDU #$7CE6; STU #$2A,X": the kind 98 enemy's behaviour record. The C keeps the number while "field
+# object 2A behaviour u16" names no structure (see the generator notes)
+02FCE6  data  one_eared_rabbit_behaviour
+
+# D where the 053248 puts together again the high part of a whole sum: 026D60 "LDB <$F1" under the A of 026D5D; 03B6E3
+# "LDD #$16,X"; 039AE7 "PULLS B"; 03C550 and 03C57A "ADCA <$F0" over the B of 03C54B and 03C575
+local krusty_balloon_keep_in_arena_y 026D60 d next_screen_y
+local burns_part_fall 03B6E3 d next_z
+local player_check_screen_edges 039AE7 d next_x
+local football_player_run 03C550,03C57A d next_place
+# 03C541 and 03C56B "SEX; STA <$F0": the byte above the speed, its sign
+local football_player_run 03C542,03C56C a speed_sign
+
+# --- what the routines that take a byte in A call it, and values in D, A and B no other line names ---
+param bonus_title a bonus_number
+param player_show_balloon a balloon_kind
+param stage_7_scene_put_link a record_number
+param vector_check_skip a wait
+param vector_print_text a colour
+param find_layer_column a layer
+param find_layer_row a layer
+local bonus_1_finish 0201FA d step_and_carried
+local bonus_put_placement 0207E7 d placement_x
+local bonus_1_zoom_players 020918 d flags_and_count
+local wrestler_check_hit 0216D2 a flags
+local wrestler_check_hit 0216D2 b state_or_hit
+local wrestler_check_hit 0216E0 d state_taken
+local wrestler_check_hit 0216E3 d flags_and_state
+local wrestler_take_hit 0218E0 d state_and_animation
+local name_entry_edit_initials 022411 b letter_colour
+local stage_7_boss_keep_in_y 022F19 d y_low_and_fraction
+local stage_7_boss_keep_in_y 022F28 d screen_y
+local camera_scroll_layers 02641E t4 main_layer_move_x
+local camera_scroll_layers 026424 t4 main_layer_move_y
+local camera_scroll_layers 026438 t4 x_move_to_scale
+local camera_scroll_layers 026448 t4 y_move_to_scale
+local camera_scroll_layers 026442 a move_high
+local krusty_balloon_keep_in_arena_y 026D35 d state_word
+local dreamland_boss_chain_link_follow 03529A a next_dx_high
+local dreamland_boss_chain_link_follow 0352A9 a y_step
+local player_check_screen_edges 039AE7 a next_x_high
+local football_player_run 03C541 a speed_sign
+local football_player_run 03C550 b next_x_low
+local bear_walk 03CB8A a direction
+local hurry_up_go_to_player 03D12D d player_y
+local stage_3_boss_update 03D5BD u boss_x
+local stage_3_boss_update 03D5C0 y boss_y
+local stage_3_boss_head_to_partner 03D642 a heading
+local test_sound_test_first_press 05E261 a menu_line_high
+local test_open_coinage_page 05E3E9 d page_word
+local test_open_page_marked 05E3EF a page
+local test_choose_setting_run 05E43E b chosen_line
+local test_choose_setting_run 05E449 d mark_colour
+local test_factory_setting_apply 05E479 b cell_low
+local test_menu_update 05E596 d menu_line_kept
+local test_rom_check_step 05EAB8 d step_and_line
+local test_rom_check_start 05EADD d sound_cpu_result
+local test_rom_check_sum_tiles 05EB18 d chip_and_rom_byte
+local test_rom_check_tiles_result 05EB30 d check_result
+local test_print_rom_ok 05ED4E a sum_high
+local test_print_rom_ok 05ED4E b sum_low
+local test_print_rom_ok 05ED55 d printed_sum_word
+local test_print_rom_bad 05ED4E a sum_high
+local test_print_rom_bad 05ED4E b sum_low
+local test_print_rom_bad 05ED55 d printed_sum_word
+local boot 07884D d eeprom_answer
+local irq_handler 079141 d scroll_fraction_kept
+local palette_request 07BAD4 a request_high
+local palette_job_effect 07BD1A a control
+local palette_job_effect 07BD41 a control
+local palette_effect_command 07BDA8 y effect_handlers
+local palette_job_white_flash 07BECA d black
+local draw_layer_columns 07C4B0 a layer
+local draw_layer_columns_with_floor_map 07C4F0 a layer
+local find_layer_row 07C623 a scroll_x_high
+local find_layer_row 07C623 b scroll_x_low
+local find_layer_column 07C58C b scroll_y_low
+local take_free_object 07CA81 d no_slot_word
+local take_free_object 07CA89 d sprites_word
+local set_walk_speeds_from_direction 07CCDF d speed
+local enemy_walk_to_target_side_step 07D8B3 a heading
+local enemy_hurt_lie_defeated 07E290 a sound_high
+local enemy_hurt_lie_defeated 07E290 d sound_low
+local bear_put_parts 03C92C s2 saved_child_record
+local camera_scroll_layers 026450 a y_move_high
+local football_player_run 03C56B a y_speed_sign
+local football_player_run 03C57A b next_y_low
+local find_layer_column 07C5EC b strip_column
+local find_layer_column 07C5FA b edge_y_low
+local find_layer_row 07C63F a tile_offset_high
+local find_layer_row 07C63F b tile_offset_low
+local find_layer_row 07C67B a strip_index
+local find_layer_row 07C6A4 a edge_y_high
+local player_join 07B7BF a rank_taken
+local test_choose_setting_run 05E449 b mark_colour_low
+local test_choose_setting_run 05E449 a mark_colour_high
+local test_choose_setting_run 05E457 d marked_colour
+local test_rom_check_tiles_result 05EB47 d step_result
+local wrestler_take_hit 021912 d state_and_animation

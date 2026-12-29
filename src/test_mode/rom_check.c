@@ -15,7 +15,7 @@
 uint16_t test_rom_check_step(uint16_t menu_line)
 {
 	uint8_t step_offset = 0;
-	uint16_t d = 0;
+	uint16_t step_and_line = 0;
 
 	step_offset = (uint32_t)ram.rom_check_step << 1;
 	switch ((int8_t)step_offset)
@@ -39,9 +39,9 @@ uint16_t test_rom_check_step(uint16_t menu_line)
 	case 22:
 		return test_rom_check_7g(menu_line);
 	case 24:
-		d = (menu_line & 0xFFu) | ((uint32_t)step_offset << 8);
+		step_and_line = (menu_line & 0xFFu) | ((uint32_t)step_offset << 8);
 		test_rom_check_done();
-		return d;
+		return step_and_line;
 	}
 	unreachable();
 }
@@ -50,7 +50,7 @@ uint16_t test_rom_check_step(uint16_t menu_line)
 uint16_t test_rom_check_start(void)
 {
 	uint8_t answer_low = 0, no_sound_cpu = 0;
-	uint16_t clear_from = 0, clear_to = 0, count = 0, d = 0, ignored16 = 0, sound_cpu_answer = 0, text_number = 0;
+	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, sound_cpu_answer = 0, sound_cpu_result = 0, text_number = 0;
 
 	clear_from = ADDRESS(&ram.rom_check_step);
 	clear_to = ADDRESS(&ram.rom_check_chip);
@@ -77,15 +77,15 @@ uint16_t test_rom_check_start(void)
 		answer_low = (uint8_t)sound_cpu_answer;
 	}
 	ram.rom_check_step++;
-	d = ((uint32_t)no_sound_cpu << 8) | answer_low;
-	return d;
+	sound_cpu_result = ((uint32_t)no_sound_cpu << 8) | answer_low;
+	return sound_cpu_result;
 }
 
 /* Sums a quarter of the tile ROMs (both banks of the K052109) */
 uint16_t test_rom_check_sum_tiles(void)
 {
 	uint8_t chip_offset = 0;
-	uint16_t d = 0, ignored16 = 0, output_and_rom_byte = 0, sum = 0;
+	uint16_t chip_and_rom_byte = 0, ignored16 = 0, output_and_rom_byte = 0, sum = 0;
 
 	sum = 0u;
 	ram.tile_rom_address = 0u;
@@ -100,14 +100,14 @@ uint16_t test_rom_check_sum_tiles(void)
 	mem_write16(ADDRESS(&ram.rom_check_tile_sums) + (int8_t)chip_offset, sum);
 	ram.rom_check_chip++;
 	ram.rom_check_step++;
-	d = (output_and_rom_byte & 0xFFu) | ((uint32_t)chip_offset << 8);
-	return d;
+	chip_and_rom_byte = (output_and_rom_byte & 0xFFu) | ((uint32_t)chip_offset << 8);
+	return chip_and_rom_byte;
 }
 
 /* Checks the two tile ROMs' sums and prints them */
 uint16_t test_rom_check_tiles_result(void)
 {
-	uint16_t d = 0, sum = 0;
+	uint16_t check_result = 0, step_result = 0, sum = 0;
 	uint16_t tile_sum = 0, tile_sum_4 = 0;
 
 	tile_sum = ELEMENT(ram.rom_check_tile_sums, 1);
@@ -115,20 +115,20 @@ uint16_t test_rom_check_tiles_result(void)
 	test_check_rom_sum(sum);
 	tile_sum_4 = ELEMENT(ram.rom_check_tile_sums, 3);
 	sum = ELEMENT(ram.rom_check_tile_sums, 2) + tile_sum_4;
-	d = test_check_rom_sum(sum);
+	check_result = test_check_rom_sum(sum);
 	io_write8(tile_chip_banks_0_1, 0x10u);
 	io_write8(tile_chip_banks_2_3, 0x32u);
 	ram.rom_check_chip = 0u;
 	ram.rom_check_step++;
-	d = (d & 0xFFu) | 0x3200u;
-	return d;
+	step_result = (check_result & 0xFFu) | 0x3200u;
+	return step_result;
 }
 
 /* Sums one sprite ROM through the K053246 and checks it */
 uint16_t test_rom_check_sum_sprites(void)
 {
 	uint8_t sprite_control = 0;
-	uint16_t d = 0, sum = 0;
+	uint16_t handed_line = 0, sum = 0;
 	uint8_t passes_to_go = 0;
 
 	sprite_control = ram.sprite_chip_control & 0xEFu;
@@ -144,10 +144,10 @@ uint16_t test_rom_check_sum_sprites(void)
 		passes_to_go = ram.sprite_rom_passes_left;
 		ram.sprite_rom_passes_left = passes_to_go - 1u;
 	} while (passes_to_go != 1u);
-	d = test_check_rom_sum(sum);
+	handed_line = test_check_rom_sum(sum);
 	ram.rom_check_chip++;
 	ram.rom_check_step++;
-	return d;
+	return handed_line;
 }
 
 /* Prints the sound board's 6G result and sum the sound CPU reports */
@@ -155,7 +155,7 @@ uint16_t test_rom_check_6g(uint16_t menu_line)
 {
 	uint32_t answered = 0;
 	uint8_t answer_bits = 0, no_sound_cpu = 0, sprite_control = 0;
-	uint16_t answer = 0, d = 0, place = 0, sample_sum = 0;
+	uint16_t answer = 0, handed_line = 0, place = 0, sample_sum = 0;
 	uint8_t sound_cpu_missing = 0;
 
 	sprite_control = ram.sprite_chip_control | 0x10u;
@@ -187,16 +187,16 @@ uint16_t test_rom_check_6g(uint16_t menu_line)
 		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
 		return menu_line;
 	}
-	d = test_print_rom_ok(sample_sum, place);
+	handed_line = test_print_rom_ok(sample_sum, place);
 	ram.rom_check_step++;
-	return d;
+	return handed_line;
 }
 
 /* Prints the sound board's 7G result and sum the sound CPU reports */
 uint16_t test_rom_check_7g(uint16_t menu_line)
 {
 	uint8_t answer_bits = 0, no_sound_cpu = 0;
-	uint16_t answer = 0, d = 0, place = 0, sample_sum = 0;
+	uint16_t answer = 0, handed_line = 0, place = 0, sample_sum = 0;
 	uint8_t sound_cpu_missing = 0;
 
 	sound_cpu_missing = ram.rom_check_no_sound_cpu;
@@ -219,9 +219,9 @@ uint16_t test_rom_check_7g(uint16_t menu_line)
 		menu_line = (menu_line & 0xFFu) | ((uint32_t)no_sound_cpu << 8);
 		return menu_line;
 	}
-	d = test_print_rom_ok(sample_sum, place);
+	handed_line = test_print_rom_ok(sample_sum, place);
 	ram.rom_check_step++;
-	return d;
+	return handed_line;
 }
 
 /* The check's last step: nothing more */
@@ -232,9 +232,8 @@ void test_rom_check_done(void)
 /* Adds up the tile ROM's bytes through the K052109, interrupts off */
 void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 {
-	uint16_t sum = (uint16_t)*p_sum;
 	uint8_t control = 0, output = 0, rom_byte = 0;
-	uint16_t bytes_left = 0, output_and_rom_byte = 0, rom_place = 0;
+	uint16_t bytes_left = 0, rom_place = 0;
 	uint8_t saved_output = 0;
 	uint8_t watchdog_read = 0, pages_to_go = 0;
 	uint16_t remaining_bytes = 0;
@@ -258,7 +257,7 @@ void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 		{
 			watchdog_read = io_read8(watchdog_port);
 			rom_byte = mem_read8(rom_place);
-			sum += rom_byte;
+			*p_sum += rom_byte;
 			rom_place += 4u;
 			remaining_bytes = bytes_left - 1u;
 			bytes_left = remaining_bytes;
@@ -281,19 +280,17 @@ void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 	control = ram.board_control | 4u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	output_and_rom_byte = ((uint32_t)saved_output << 8) | rom_byte;
-	*p_sum = sum;
-	*p_output_and_rom_byte = output_and_rom_byte;
+	*p_output_and_rom_byte = ((uint32_t)saved_output << 8) | rom_byte;
 }
 
 /* Adds up 10000 words of a sprite ROM through the K053246, interrupts off */
 uint16_t test_sum_sprite_rom(uint16_t sum)
 {
-	uint32_t carry = 0;
 	uint8_t control = 0, output = 0;
 	uint16_t reads_left = 0;
-	uint8_t first_byte = 0, second_byte = 0, watchdog_read = 0;
-	uint16_t old_address_low = 0, address_low_before = 0, remaining_reads = 0;
+	uint8_t address_high = 0, first_byte = 0, second_byte = 0, watchdog_read = 0;
+	uint16_t remaining_reads = 0;
+	uint32_t next_address = 0;
 
 	reads_left = 0u;
 	disable_irq();
@@ -307,17 +304,16 @@ uint16_t test_sum_sprite_rom(uint16_t sum)
 	io_write8(board_output_register, output);
 	do
 	{
-		io_write8(sprite_chip_rom_high, ram.sprite_rom_address_high);
+		address_high = ram.sprite_rom_address_high;
+		io_write8(sprite_chip_rom_high, address_high);
 		io_write8(sprite_chip_rom_middle, ram.sprite_rom_address_middle);
 		io_write8(sprite_chip_rom_bottom, ram.sprite_rom_address_bottom);
 		first_byte = io_read8(sprite_chip_rom_first_byte);
 		second_byte = io_read8(sprite_chip_rom_second_byte);
 		sum = sum + first_byte + second_byte;
-		old_address_low = ram.sprite_rom_address_low;
-		address_low_before = old_address_low;
-		carry = (uint16_t)(address_low_before + 4u) < address_low_before;
-		ram.sprite_rom_address_low = address_low_before + 4u;
-		ram.sprite_rom_address_high += carry;
+		next_address = (((uint32_t)address_high << 16) | ram.sprite_rom_address_low) + 4u;
+		ram.sprite_rom_address_low = ((uint32_t)((uint16_t)next_address >> 8) << 8) | (uint8_t)next_address;
+		ram.sprite_rom_address_high = next_address >> 16;
 		watchdog_read = io_read8(watchdog_port);
 		remaining_reads = reads_left - 1u;
 		reads_left = remaining_reads;
@@ -354,8 +350,8 @@ uint16_t test_check_rom_sum(uint16_t sum)
 /* Prints OK and the sum, and moves to the next result's line */
 uint16_t test_print_rom_ok(uint16_t sum, uint16_t place)
 {
-	uint8_t a = 0, b = 0;
-	uint16_t d = 0, place_2 = 0;
+	uint8_t sum_high = 0, sum_low = 0;
+	uint16_t handed_value = 0, place_2 = 0, printed_sum_word = 0;
 	uint16_t printed_sum = 0;
 	uint16_t letter_o_place = 0, letter_k_place = 0;
 
@@ -370,20 +366,20 @@ uint16_t test_print_rom_ok(uint16_t sum, uint16_t place)
 	place = letter_k_place + 2u;
 	printed_sum = sum;
 	place_2 = place + 2u;
-	d = printed_sum;
-	d = vector_print_hex_word(place_2, d);
-	a = (uint8_t)(d >> 8);
-	b = (uint8_t)d;
+	handed_value = printed_sum;
+	handed_value = vector_print_hex_word(place_2, handed_value);
+	sum_high = (uint8_t)(handed_value >> 8);
+	sum_low = (uint8_t)handed_value;
 	ram.rom_check_line++;
-	d = ((uint32_t)a << 8) | b;
-	return d;
+	printed_sum_word = ((uint32_t)sum_high << 8) | sum_low;
+	return printed_sum_word;
 }
 
 /* Prints BAD (in colour 40) and the sum, and moves to the next result's line */
 uint16_t test_print_rom_bad(uint16_t sum, uint16_t place)
 {
-	uint8_t a = 0, b = 0;
-	uint16_t d = 0, place_2 = 0;
+	uint8_t sum_high = 0, sum_low = 0;
+	uint16_t handed_value = 0, place_2 = 0, printed_sum_word = 0;
 	uint16_t printed_sum = 0;
 	uint16_t letter_b_place = 0, letter_a_place = 0, letter_d_place = 0;
 
@@ -401,11 +397,11 @@ uint16_t test_print_rom_bad(uint16_t sum, uint16_t place)
 	ram.hex_colour = 0x40u;
 	printed_sum = sum;
 	place_2 = letter_d_place + 3u;
-	d = printed_sum;
-	d = vector_print_hex_word(place_2, d);
-	a = (uint8_t)(d >> 8);
-	b = (uint8_t)d;
+	handed_value = printed_sum;
+	handed_value = vector_print_hex_word(place_2, handed_value);
+	sum_high = (uint8_t)(handed_value >> 8);
+	sum_low = (uint8_t)handed_value;
 	ram.rom_check_line++;
-	d = ((uint32_t)a << 8) | b;
-	return d;
+	printed_sum_word = ((uint32_t)sum_high << 8) | sum_low;
+	return printed_sum_word;
 }

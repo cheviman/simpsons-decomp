@@ -13,12 +13,12 @@
 
 /* After waiting A frames, whether a player in the game newly presses attack or jump (carry), which skips
    a story. */
-uint32_t check_skip(uint16_t wait)
+uint32_t check_skip(uint8_t wait)
 {
 	uint32_t skipped = 0;
 	uint8_t player_bits = 0;
 
-	if (ram.skip_wait <= wait >> 8)
+	if (ram.skip_wait <= wait)
 	{
 		ram.skip_wait++;
 		skipped = 0u;

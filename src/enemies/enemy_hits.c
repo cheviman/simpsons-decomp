@@ -14,59 +14,34 @@
 /* When the enemy was hit by an attack (kinds 11-14) and is not going down: credits the player that hit
    it, takes it out of the hit checks into its hit reactions (state 4) and notes which way the hit pushes
    it and who gets its score; otherwise its caller returns at once. */
-void enemy_take_hit(struct object *object, uint16_t *p_object_2, uint32_t *p_left_caller)
+void enemy_take_hit(struct object *object, uint16_t *p_hitter, uint32_t *p_left_caller)
 {
-	struct object *object_2 = OBJECT(*p_object_2);
+	struct object *hitter = OBJECT(*p_hitter);
 	uint32_t hitter_still = 0, hitter_moving_left = 0;
-	struct object *object_3 = NULL;
-	uint32_t left_caller = 0;
-	uint8_t hit = 0, state = 0, kind = 0, kind_2 = 0, behaviour = 0, attributes = 0;
+	struct object *hitter_player = NULL;
 	uint16_t x_speed = 0;
-	struct object *hit_by = NULL, *hit_by_2 = NULL;
 
-	if ((object->flags & 0x20u) == 0u)
-		left_caller = 1u;
+	if ((object->flags & 0x20u) == 0u || object->hit < 0x11 || object->hit > 0x14 || (int8_t)object->state < 0)
+		*p_left_caller = 1u;
 	else
 	{
-		hit = object->hit;
-		if (hit < 0x11 || hit > 0x14)
-			left_caller = 1u;
-		else
+		hitter_player = OBJECT(object->hit_by);
+		if ((int8_t)object->kind < 0 && hitter_player->kind <= 3u)
 		{
-			state = object->state;
-			if ((int8_t)state < 0)
-				left_caller = 1u;
-			else
-			{
-				hit_by = OBJECT(object->hit_by);
-				object_3 = hit_by;
-				kind = object->kind;
-				if ((int8_t)kind < 0)
-				{
-					kind_2 = object_3->kind;
-					if (kind_2 <= 3u)
-					{
-						behaviour = (uint8_t)(object_3->behaviour >> 8u);
-						object_3->behaviour = (object_3->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
-						ACROSS16(object_3->hit_box, 1) = ADDRESS(object);
-					}
-				}
-				object->flags = 0x80u;
-				object->state = 4u;
-				attributes = object->attributes;
-				object->hit_from_behind = attributes & 0x40u;
-				hit_by_2 = OBJECT(object->hit_by);
-				object_2 = hit_by_2;
-				x_speed = object_2->x_speed;
-				hitter_moving_left = x_speed >> 15;
-				hitter_still = x_speed == 0u;
-				left_caller = 0u;
-				enemy_set_knock_direction(object, object_2, hitter_still, hitter_moving_left);
-			}
+			hitter_player->player.blow_landed++;
+			hitter_player->player.object_hit = ADDRESS(object);
 		}
+		object->flags = 0x80u;
+		object->state = 4u;
+		object->hit_from_behind = object->attributes & 0x40u;
+		hitter = OBJECT(object->hit_by);
+		x_speed = hitter->x_speed;
+		hitter_moving_left = x_speed >> 15;
+		hitter_still = x_speed == 0u;
+		*p_left_caller = 0u;
+		enemy_set_knock_direction(object, hitter, hitter_still, hitter_moving_left);
 	}
-	*p_object_2 = ADDRESS(object_2);
-	*p_left_caller = left_caller;
+	*p_hitter = ADDRESS(hitter);
 }
 
 /* Notes whether the hit pushes the enemy the way it faces (by the hitter's x speed, or by the side the
@@ -74,69 +49,51 @@ void enemy_take_hit(struct object *object, uint16_t *p_object_2, uint32_t *p_lef
 void enemy_set_knock_direction(struct object *object, struct object *hitter, uint32_t hitter_still, uint32_t hitter_moving_left)
 {
 	uint8_t hitter_player_bits = 0;
-	uint8_t shadow_player = 0, points = 0, hit_from_behind = 0;
-	uint16_t hitter_x = 0, enemy_x = 0;
+	uint16_t hitter_x = 0;
 
 	if (hitter_moving_left)
 	{
-		shadow_player = hitter->shadow_player;
-		hitter_player_bits = shadow_player & 0x70u;
-		points = object->points;
-		object->points = (points & 0x8Fu) | hitter_player_bits;
+		hitter_player_bits = hitter->shadow_player & 0x70u;
+		object->points = (object->points & 0x8Fu) | hitter_player_bits;
 		return;
 	}
 	if (hitter_still)
 	{
 		hitter_x = hitter->x;
-		enemy_x = object->x;
-		if (hitter_x < enemy_x)
-		{
-			hit_from_behind = object->hit_from_behind;
-			object->hit_from_behind = hit_from_behind ^ 0x40u;
-		}
-		shadow_player = hitter->shadow_player;
-		hitter_player_bits = shadow_player & 0x70u;
-		points = object->points;
-		object->points = (points & 0x8Fu) | hitter_player_bits;
+		if (hitter_x < object->x)
+			object->hit_from_behind ^= 0x40u;
+		hitter_player_bits = hitter->shadow_player & 0x70u;
+		object->points = (object->points & 0x8Fu) | hitter_player_bits;
 		return;
 	}
-	hit_from_behind = object->hit_from_behind;
-	object->hit_from_behind = hit_from_behind ^ 0x40u;
-	shadow_player = hitter->shadow_player;
-	hitter_player_bits = shadow_player & 0x70u;
-	points = object->points;
-	object->points = (points & 0x8Fu) | hitter_player_bits;
+	object->hit_from_behind ^= 0x40u;
+	hitter_player_bits = hitter->shadow_player & 0x70u;
+	object->points = (object->points & 0x8Fu) | hitter_player_bits;
 }
 
 /* When the enemy was hit by an attack: takes the hit and starts the hit reaction its kind gives (kinds
    11 and 12 a flinch or a fall, 13 sent flying, 14 knocked down). */
 void enemy_check_hit(struct object *object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
 {
-	uint16_t reaction_handlers = (uint16_t)*p_reaction_handlers;
-	uint8_t hit = 0;
-
-	enemy_take_hit(object, &reaction_handlers, p_left_caller);
-	if (*p_left_caller != 0u)
-		*p_left_caller = 0u;
-	else
+	enemy_take_hit(object, p_reaction_handlers, p_left_caller);
+	if (*p_left_caller == 0u)
 	{
-		reaction_handlers = enemy_hit_kind_reactions_ADDRESS;
-		hit = object->hit;
-		switch ((int8_t)(uint8_t)((hit - 0x11u) << 1))
+		*p_reaction_handlers = enemy_hit_kind_reactions_ADDRESS;
+		switch ((int8_t)(uint8_t)((object->hit - 0x11u) << 1))
 		{
 		case 0:
 		case 2:
 			enemy_react_to_hit(object);
-			break;
+			return;
 		case 4:
 			enemy_react_sent_flying(object);
-			break;
+			return;
 		case 6:
 			enemy_react_knocked_down(object);
-			break;
+			return;
 		}
 	}
-	*p_reaction_handlers = reaction_handlers;
+	*p_left_caller = 0u;
 }
 
 /* Picks the reaction to a hit of kind 11 or 12: with no life left or in the air, knocked down or sent
@@ -144,16 +101,11 @@ void enemy_check_hit(struct object *object, uint16_t *p_reaction_handlers, uint3
 void enemy_react_to_hit(struct object *object)
 {
 	uint8_t action = 0;
-	uint8_t vitality = 0, knock_turn = 0, next_knock_turn = 0, hit_from_behind = 0, hit = 0;
-	uint16_t z_speed = 0;
 
-	vitality = object->vitality;
-	if (vitality == 0u)
+	if (object->vitality == 0u || (uint16_t)object->z_speed != 0u)
 	{
-		knock_turn = io_read8(knockdown_turn);
-		io_write8(knockdown_turn, knock_turn - 1u);
-		next_knock_turn = io_read8(knockdown_turn);
-		if ((next_knock_turn & 1u) == 0u)
+		ram.knockdown_turn--;
+		if ((ram.knockdown_turn & 1u) == 0u)
 		{
 			enemy_react_knocked_down(object);
 			return;
@@ -161,25 +113,9 @@ void enemy_react_to_hit(struct object *object)
 		enemy_react_sent_flying(object);
 		return;
 	}
-	z_speed = object->z_speed;
-	if (z_speed != 0u)
+	if (object->hit_from_behind == 0u)
 	{
-		knock_turn = io_read8(knockdown_turn);
-		io_write8(knockdown_turn, knock_turn - 1u);
-		next_knock_turn = io_read8(knockdown_turn);
-		if ((next_knock_turn & 1u) == 0u)
-		{
-			enemy_react_knocked_down(object);
-			return;
-		}
-		enemy_react_sent_flying(object);
-		return;
-	}
-	hit_from_behind = object->hit_from_behind;
-	if (hit_from_behind == 0u)
-	{
-		hit = object->hit;
-		if (hit == 0x11u)
+		if (object->hit == 0x11u)
 			action = 9u;
 		else
 			action = 1u;
@@ -194,10 +130,8 @@ void enemy_react_to_hit(struct object *object)
 void enemy_react_sent_flying(struct object *object)
 {
 	uint8_t action = 0;
-	uint8_t hit_from_behind = 0;
 
-	hit_from_behind = object->hit_from_behind;
-	if (hit_from_behind == 0u)
+	if (object->hit_from_behind == 0u)
 		action = 8u;
 	else
 		action = 7u;
@@ -209,10 +143,8 @@ void enemy_react_sent_flying(struct object *object)
 void enemy_react_knocked_down(struct object *object)
 {
 	uint8_t action = 0;
-	uint8_t hit_from_behind = 0;
 
-	hit_from_behind = object->hit_from_behind;
-	if (hit_from_behind == 0u)
+	if (object->hit_from_behind == 0u)
 		action = 3u;
 	else
 		action = 2u;
@@ -223,10 +155,7 @@ void enemy_react_knocked_down(struct object *object)
 /* Marks the enemy defeated (its score is given) and lets go of its target. */
 uint16_t enemy_mark_defeated(struct object *object, uint16_t target)
 {
-	uint8_t points = 0;
-
-	points = object->points;
-	object->points = points | 0x80u;
+	object->points |= 0x80u;
 	return enemy_release_target(object, OBJECT(target));
 }
 
@@ -234,16 +163,12 @@ uint16_t enemy_mark_defeated(struct object *object, uint16_t target)
    took given back. */
 uint16_t enemy_release_target(struct object *object, struct object *target)
 {
-	uint8_t enemy_class = 0, attackers = 0, attackers_left = 0;
-	struct object *target_2 = NULL;
+	uint8_t attackers_left = 0;
 
-	enemy_class = object->enemy_class;
-	if ((int8_t)enemy_class < 0)
+	if (object->enemy_class < 0)
 		return ADDRESS(target);
-	target_2 = OBJECT(object->target);
-	target = target_2;
-	attackers = target->player.attackers;
-	attackers_left = attackers - 1u;
+	target = OBJECT(object->target);
+	attackers_left = target->player.attackers - 1u;
 	target->player.attackers = attackers_left;
 	if ((int8_t)attackers_left < 0)
 		target->player.attackers = 0u;
@@ -254,10 +179,7 @@ uint16_t enemy_release_target(struct object *object, struct object *target)
 /* Gives the target's side back when the enemy holds one. */
 void enemy_leave_side_if_holding(struct object *object, struct object *target)
 {
-	uint8_t parameter = 0;
-
-	parameter = object->parameter;
-	if (parameter != 1u)
+	if (object->parameter != 1u)
 		return;
 	enemy_leave_side(object, target);
 }
@@ -267,10 +189,9 @@ void enemy_leave_side_if_holding(struct object *object, struct object *target)
 void enemy_leave_side(struct object *object, struct object *target)
 {
 	uint8_t side_flags = 0, target_sides = 0;
-	uint8_t sides_taken = 0, side = 0;
+	uint8_t side = 0;
 
-	sides_taken = target->player.sides_taken;
-	target_sides = sides_taken;
+	target_sides = target->player.sides_taken;
 	side = object->enemy.side;
 	side_flags = side;
 	if ((int8_t)side >= 0)

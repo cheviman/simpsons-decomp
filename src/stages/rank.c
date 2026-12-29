@@ -93,10 +93,9 @@ void rank_check_frame_limit(void)
 /* Counts idle frames; after 256 puts in the HURRY UP */
 void hurry_up_timer(void)
 {
-	uint32_t carry = 0;
+	uint32_t slot_found = 0;
 	uint8_t list_number = 0;
-	struct object *hurry_object = NULL;
-	uint8_t enemies_in_play = 0;
+	struct object *hurry_object = OBJECT(0u);
 	uint16_t old_hurry_frames = 0, new_hurry_frames = 0, hurry_frames = 0;
 
 	old_hurry_frames = ram.hurry_up_frames;
@@ -104,8 +103,7 @@ void hurry_up_timer(void)
 	ram.hurry_up_frames = new_hurry_frames;
 	if (ram.hurry_up_out != 0u)
 		ram.hurry_up_frames = 0u;
-	enemies_in_play = io_read8(enemies_entered);
-	if (enemies_in_play != 0u)
+	if (ram.enemies_entered != 0u)
 		ram.hurry_up_frames = 0u;
 	if (ram.stage_scrolls_on == 0u)
 		ram.hurry_up_frames = 0u;
@@ -119,7 +117,7 @@ void hurry_up_timer(void)
 	if (hurry_frames < 0x100u)
 		return;
 	list_number = 2u;
-	vector_find_free_slot(list_number, &hurry_object, &carry);
+	vector_find_free_slot(list_number, &hurry_object, &slot_found);
 	ram.hurry_up_object = ADDRESS(hurry_object);
 	ram.hurry_up_out = 1u;
 	hurry_object->type = 8;

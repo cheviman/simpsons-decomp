@@ -15,7 +15,6 @@
 uint16_t bird_item_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t state = 0;
 
 	setup = bird_item_setup_ADDRESS;
 	vector_object_setup(object, setup);
@@ -23,8 +22,7 @@ uint16_t bird_item_start(struct object *object)
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
 	object->z_speed = 0xC0;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return setup;
 }
 
@@ -32,7 +30,6 @@ uint16_t bird_item_start(struct object *object)
 void bird_item_rise(struct object *object)
 {
 	uint16_t height = 0;
-	uint8_t state = 0;
 	uint16_t z = 0;
 
 	z = object->z;
@@ -41,23 +38,20 @@ void bird_item_rise(struct object *object)
 	{
 		object->z_speed = -0x100;
 		object->timer = 0x30u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* Flutters in place for 48 frames, then flies up the screen. */
 void bird_item_flutter(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
-	uint16_t z_speed = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 	{
-		z_speed = object->z_speed;
-		object->z_speed = 0u - z_speed;
+		object->z_speed = 0u - object->z_speed;
 		return;
 	}
 	object->attributes = 0x10u;
@@ -65,8 +59,7 @@ void bird_item_flutter(struct object *object)
 	object->z_speed = 0x200;
 	object->floor_z = 0x50u;
 	object->animation = 0x81u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
 /* Comes down as a kind 05 object (animation 8C) lying as a throwable (list 1 type 01). */

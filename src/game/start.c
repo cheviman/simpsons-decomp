@@ -63,10 +63,10 @@ void portraits_run(uint16_t controls_port)
 	ram.step_timer = timer_before - 1u;
 	if (timer_before == 1u)
 	{
-		ELEMENT(ram.player_controls, 2) = 0xA0u;
-		ELEMENT(ram.player_controls, 6) = 0xA0u;
-		ELEMENT(ram.player_controls, 10) = 0xA0u;
-		ELEMENT(ram.player_controls, 14) = 0xA0u;
+		ELEMENT(ram.player_controls, 2) = BUTTONS_START_JUMP;
+		ELEMENT(ram.player_controls, 6) = BUTTONS_START_JUMP;
+		ELEMENT(ram.player_controls, 10) = BUTTONS_START_JUMP;
+		ELEMENT(ram.player_controls, 14) = BUTTONS_START_JUMP;
 		update_players();
 		portraits_end();
 		return;

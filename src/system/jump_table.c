@@ -19,37 +19,23 @@ uint16_t object_take_special_hit(struct object *object, uint16_t hitter)
 {
 	uint8_t state = 0;
 	uint8_t hitter_player_bits = 0;
-	uint8_t hit = 0, state_2 = 0, kind = 0, kind_2 = 0, behaviour = 0, shadow_player = 0, points = 0, vitality = 0;
-	uint16_t hit_by = 0;
 
 	if ((object->flags & 0x20u) == 0u)
 		return hitter;
-	hit = object->hit;
-	if (hit < 0x11 || hit > 0x15)
+	if (object->hit < 0x11 || object->hit > 0x15)
 		return hitter;
-	state_2 = object->state;
-	if ((int8_t)state_2 < 0)
+	if ((int8_t)object->state < 0)
 		return hitter;
-	hit_by = object->hit_by;
-	hitter = hit_by;
-	kind = object->kind;
-	if ((int8_t)kind < 0)
+	hitter = object->hit_by;
+	if ((int8_t)object->kind < 0 && OBJECT(hitter)->kind <= 3u)
 	{
-		kind_2 = OBJECT(hitter)->kind;
-		if (kind_2 <= 3u)
-		{
-			behaviour = (uint8_t)(OBJECT(hitter)->behaviour >> 8u);
-			OBJECT(hitter)->behaviour = (OBJECT(hitter)->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
-			ACROSS16(OBJECT(hitter)->hit_box, 1) = ADDRESS(object);
-		}
+		OBJECT(hitter)->player.blow_landed++;
+		OBJECT(hitter)->player.object_hit = ADDRESS(object);
 	}
-	shadow_player = OBJECT(hitter)->shadow_player;
-	hitter_player_bits = shadow_player & 0x70u;
-	points = object->points;
-	object->points = (points & 0x8Fu) | hitter_player_bits;
+	hitter_player_bits = OBJECT(hitter)->shadow_player & 0x70u;
+	object->points = (object->points & 0x8Fu) | hitter_player_bits;
 	object->flags = 0x80u;
-	vitality = object->vitality;
-	if (vitality != 0u)
+	if (object->vitality != 0u)
 		state = 0xFFu;
 	else
 		state = 0xFEu;
@@ -63,9 +49,6 @@ uint16_t object_take_special_hit(struct object *object, uint16_t hitter)
    flinch, a knock-down, a spin or a knock-back). */
 void vector_enemy_take_special_hit(struct object *object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
 {
-	uint16_t reaction_handlers = (uint16_t)*p_reaction_handlers;
-
-	*p_reaction_handlers = reaction_handlers;
 	enemy_check_hit(object, p_reaction_handlers, p_left_caller);
 }
 
@@ -80,12 +63,9 @@ uint16_t vector_enemy_score_and_release(struct object *object, uint16_t target)
 void face_target(struct object *object)
 {
 	uint8_t attributes = 0;
-	uint8_t attributes_2 = 0, target_direction = 0;
 
-	attributes_2 = object->attributes;
-	attributes = attributes_2 & 0xBFu;
-	target_direction = object->target_direction;
-	if ((int8_t)(target_direction - 0x40u) >= 0)
+	attributes = object->attributes & 0xBFu;
+	if ((int8_t)(object->target_direction - 0x40u) >= 0)
 		attributes |= 0x40u;
 	object->attributes = attributes;
 }
@@ -104,7 +84,7 @@ void unused_vector_enemy_leave_side(struct object *object, struct object *target
 }
 
 /* Jumps to print_text. */
-uint16_t vector_print_text(uint16_t text, uint16_t colour)
+uint16_t vector_print_text(uint16_t text, uint8_t colour)
 {
 	return print_text(text, colour);
 }
@@ -177,16 +157,11 @@ void vector_clear_list_1_objects(void)
 void face_movement(struct object *object)
 {
 	uint8_t attributes = 0;
-	uint8_t attributes_2 = 0, x_speed_2 = 0;
-	uint16_t x_speed = 0;
 
-	x_speed = object->x_speed;
-	if (x_speed == 0u)
+	if ((uint16_t)object->x_speed == 0u)
 		return;
-	attributes_2 = object->attributes;
-	attributes = attributes_2;
-	x_speed_2 = (uint8_t)(object->x_speed >> 8u);
-	if ((int8_t)x_speed_2 >= 0)
+	attributes = object->attributes;
+	if ((int8_t)(uint8_t)(object->x_speed >> 8u) >= 0)
 		attributes &= 0xBFu;
 	else
 		attributes |= 0x40u;
@@ -228,18 +203,12 @@ uint16_t vector_enemy_think(struct object *object)
 /* Jumps to the enemies' state 3: they run the action in field action. */
 void vector_enemy_act(struct object *object, uint16_t *p_attack_handlers, uint32_t *p_left_caller)
 {
-	uint16_t u = 0;
-
-	*p_attack_handlers = u;
 	enemy_attack(object, p_attack_handlers, p_left_caller);
 }
 
 /* Jumps to the enemies' state 4: they run the shared hit reaction in field action. */
 void vector_enemy_react(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
-	uint16_t u = 0;
-
-	*p_step_handlers = u;
 	enemy_hit_reaction(object, p_step_handlers, p_left_caller);
 }
 
@@ -312,11 +281,10 @@ void vector_goon_setup(struct object *object)
    it into the pit reaction when there is no floor under it, else stops it at the walls. */
 void enemy_react_with_pits(struct object *object)
 {
-	uint32_t negative = 0;
+	uint32_t no_floor = 0;
 	uint8_t action_step = 0, floor_cell = 0;
 	uint16_t floor_probe = 0, ignored16 = 0;
 	uint32_t left_caller = 0;
-	uint8_t action_2 = 0;
 	uint16_t action = 0, cemetery_position = 0;
 
 	action = (((uint32_t)object->action << 8u) | object->action_step);
@@ -372,11 +340,10 @@ void enemy_react_with_pits(struct object *object)
 		check_floor(object, ignored16);
 		return;
 	}
-	action_2 = object->action;
-	if (action_2 == 0xCu)
+	if (object->action == 0xCu)
 		return;
 	floor_probe = 0u;
-	floor_at_offset(object, &floor_probe, &negative);
+	floor_at_offset(object, &floor_probe, &no_floor);
 	floor_cell = (uint8_t)(floor_probe >> 8);
 	if ((int8_t)floor_cell < 0)
 	{
@@ -432,7 +399,6 @@ void enemy_react_with_walls(struct object *object)
 	uint8_t action_step = 0;
 	uint16_t ignored16 = 0;
 	uint32_t left_caller = 0;
-	uint8_t action_2 = 0;
 	uint16_t action = 0;
 
 	action = (((uint32_t)object->action << 8u) | object->action_step);
@@ -482,8 +448,7 @@ void enemy_react_with_walls(struct object *object)
 	}
 	if (left_caller != 0u)
 		return;
-	action_2 = object->action;
-	if (action_2 < 0xAu)
+	if (object->action < 0xAu)
 	{
 		check_floor(object, ignored16);
 		return;
@@ -493,10 +458,6 @@ void enemy_react_with_walls(struct object *object)
 /* Jumps to ask_sound_cpu_check. */
 void vector_ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 {
-	uint16_t d = 0, x = 0;
-
-	*p_wait_left = x;
-	*p_answer = d;
 	ask_sound_cpu_check(p_wait_left, p_answer);
 }
 
@@ -581,9 +542,9 @@ struct object *vector_choose_nearest_player(struct object *object)
 }
 
 /* Jumps to the routine that adds the random number to work RAM 189E and returns it in A. */
-uint16_t vector_next_random_byte(uint16_t roll)
+uint16_t vector_next_random_byte(uint16_t kept_b)
 {
-	return enemy_random((uint8_t)roll);
+	return enemy_random((uint8_t)kept_b);
 }
 
 /* Jumps to the routine that measures the distance and the way to the object at U into target_dx,
@@ -607,14 +568,9 @@ void unused_vector_enemy_find_attack_range(struct object *object, uint16_t range
 void vector_spawn_child(struct object *object, uint16_t *p_record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	uint16_t d = 0, record = 0;
-	struct object *u = OBJECT(0u);
 
-	record = (uint16_t)leftover_y;
-	*p_child = u;
-	*p_list_number = d;
-	spawn_child_object(object, record, p_child, p_list_number, &slot_found);
-	*p_record = record;
+	*p_record = (uint16_t)leftover_y;
+	spawn_child_object(object, *p_record, p_child, p_list_number, &slot_found);
 	*p_slot_found = slot_found;
 }
 
@@ -624,18 +580,14 @@ void spawn_list_2_child(struct object *object, uint16_t child_object, struct obj
 {
 	uint32_t child_placed = *p_child_placed;
 	uint16_t ignored16 = 0, list_number = 0;
-	struct object *child = NULL;
-	uint8_t list = 0;
 
 	list_number = 2u;
-	take_free_object(&child, &list_number, &child_placed);
+	take_free_object(p_child, &list_number, &child_placed);
 	if (child_placed)
 	{
-		list = CHILD_OBJECT(child_object)->list;
-		child->type = list;
-		place_child_object(object, child_object, child, &ignored16, &child_placed);
+		(*p_child)->type = CHILD_OBJECT(child_object)->list;
+		place_child_object(object, child_object, *p_child, &ignored16, &child_placed);
 	}
-	*p_child = child;
 	*p_child_placed = child_placed;
 }
 
@@ -643,22 +595,20 @@ void spawn_list_2_child(struct object *object, uint16_t child_object, struct obj
    (on the floor). */
 uint16_t floor_at_scratch_offset(struct object *object)
 {
-	uint32_t negative = 0;
+	uint32_t no_floor = 0;
 	uint16_t cell = 0, ignored16 = 0;
 
 	ram.floor_offset_x = ram.floor_probe_dx;
 	ram.floor_offset_y = ram.floor_probe_dy;
-	floor_cell_at(object, &ignored16, &cell, &negative);
+	floor_cell_at(object, &ignored16, &cell, &no_floor);
 	return cell;
 }
 
 /* Jumps to floor_at_offset. */
 void vector_floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t *p_no_floor)
 {
-	uint16_t offsets = (uint16_t)*p_offsets;
 	uint32_t no_floor = *p_no_floor;
 
-	*p_offsets = offsets;
 	floor_at_offset(object, p_offsets, &no_floor);
 	*p_no_floor = no_floor;
 }
@@ -667,9 +617,7 @@ void vector_floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t
 void vector_floor_ahead(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
-	uint16_t d = 0;
 
-	*p_cell = d;
 	floor_ahead(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
@@ -684,9 +632,7 @@ void unused_vector_enemy_start_climbing(struct object *object)
 void vector_floor_ahead_x(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
-	uint16_t d = 0;
 
-	*p_cell = d;
 	floor_ahead_x(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
@@ -695,9 +641,7 @@ void vector_floor_ahead_x(struct object *object, uint16_t *p_cell, uint32_t *p_n
 void vector_floor_ahead_y(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
-	uint16_t d = 0;
 
-	*p_cell = d;
 	floor_ahead_y(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
@@ -711,21 +655,19 @@ void blink(struct object *object)
 /* Unused: on a floor, takes the floor cell's height and sprite priority under the object. */
 void unused_take_floor_height_and_priority(struct object *object)
 {
-	uint32_t negative = 0;
+	uint32_t no_floor = 0;
 	uint8_t floor_cell = 0;
 	uint16_t floor_probe = 0;
-	uint8_t attributes = 0;
 
 	floor_probe = 0u;
-	floor_at_offset(object, &floor_probe, &negative);
+	floor_at_offset(object, &floor_probe, &no_floor);
 	floor_cell = (uint8_t)(floor_probe >> 8);
 	if ((int8_t)floor_cell >= 0)
 	{
 		ram.floor_priority_bits = floor_cell;
 		object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
 		ram.floor_priority_bits &= 0x30u;
-		attributes = object->attributes;
-		object->attributes = (attributes & 0xCFu) | ram.floor_priority_bits;
+		object->attributes = (object->attributes & 0xCFu) | ram.floor_priority_bits;
 	}
 }
 
@@ -733,17 +675,14 @@ void unused_take_floor_height_and_priority(struct object *object)
 void floor_cell_under(struct object *object, uint16_t *p_cell_address, uint16_t *p_cell)
 {
 	uint32_t no_floor = 0;
-	uint16_t d = 0, u = 0;
 
 	ram.floor_offset_x = 0;
 	ram.floor_offset_y = 0;
-	*p_cell_address = u;
-	floor_cell_at(object, p_cell_address, &d, &no_floor);
-	*p_cell = d;
+	floor_cell_at(object, p_cell_address, p_cell, &no_floor);
 }
 
 /* Jumps to check_skip. */
-uint32_t vector_check_skip(uint16_t wait)
+uint32_t vector_check_skip(uint8_t wait)
 {
 	return check_skip(wait);
 }
@@ -766,11 +705,9 @@ void vector_reset_sound(void)
 uint16_t enemy_hurt(struct object *object)
 {
 	uint16_t hurt_step_table = 0;
-	uint8_t action_step = 0;
 
 	hurt_step_table = enemy_hurt_steps_ADDRESS;
-	action_step = object->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
 	{
 	case 0:
 		hurt_step_table = enemy_hurt_start(object, hurt_step_table);
@@ -815,7 +752,7 @@ void unused_vector_take_floor_priority(struct object *object)
 
 /* Jumps to the routine that sets the object's x and y speeds from a direction (A) at the walk's speed
    (sines_20). */
-void vector_set_walk_speed_by_direction(struct object *object, uint16_t heading)
+void vector_set_walk_speed_by_direction(struct object *object, uint8_t heading)
 {
 	set_walk_speeds_from_direction(object, 0u, heading);
 }
@@ -836,7 +773,7 @@ uint16_t vector_direction_to_offset(struct object *object, struct object *other,
    takes the other's damage and attack. */
 void check_hits_with_enemies(struct object *object)
 {
-	uint32_t carry = 0;
+	uint32_t boxes_touch = 0;
 	struct object *object_2 = NULL;
 	uint8_t enemies_left_was = 0;
 
@@ -848,8 +785,8 @@ void check_hits_with_enemies(struct object *object)
 	{
 		if ((object_2->flags & 0x40u) != 0u)
 		{
-			carry = boxes_overlap(object, object_2);
-			if (carry)
+			boxes_touch = boxes_overlap(object, object_2);
+			if (boxes_touch)
 				trade_hits(object, object_2);
 		}
 		object_2 = AFTER(object_2, 1);
@@ -874,9 +811,7 @@ void unused_vector_collide_with_list_1_objects(struct object *object)
 void vector_find_free_slot(uint16_t list_number, struct object **p_slot, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	struct object *u = OBJECT(0u);
 
-	*p_slot = u;
 	take_free_object(p_slot, &list_number, &slot_found);
 	*p_slot_found = slot_found;
 }
@@ -888,41 +823,37 @@ uint32_t vector_queue_sound(uint16_t command)
 }
 
 /* Removes the object when its x is outside 0040-01BF; carry while it is inside. */
-uint32_t remove_off_screen(struct object *object, uint32_t carry)
+uint32_t remove_off_screen(struct object *object, uint32_t on_screen)
 {
 	uint16_t window_x = 0;
-	uint16_t object_x = 0;
 
 	if (object->flags != 0u)
 	{
-		object_x = object->x;
-		window_x = object_x - PAST_LEFT(0);
-		carry = window_x < SCREEN_SPAN(0, 0x40);
+		window_x = object->x - PAST_LEFT(0);
+		on_screen = window_x < SCREEN_SPAN(0, 0x40);
 		if (window_x >= SCREEN_SPAN(0, 0x40))
 		{
-			carry = 0u;
+			on_screen = 0u;
 			object->flags = 0u;
 		}
 	}
-	return carry;
+	return on_screen;
 }
 
 /* Finds the nearest player in play to the object (U, and A the distance's high byte; carry when one was
    found). */
 void find_nearest_player(struct object *object, struct object **p_nearest, uint16_t *p_nearest_result, uint32_t *p_player_found)
 {
-	struct object *nearest = *p_nearest;
 	uint16_t nearest_result = (uint16_t)*p_nearest_result;
 	uint32_t player_found = *p_player_found;
 	uint16_t distance = 0, x_distance = 0;
 	struct object *object_2 = NULL;
 	uint8_t players_to_check = 0;
 	uint16_t kept_x_distance = 0;
-	uint8_t present_count = 0, state = 0, players_left_was = 0;
-	uint16_t own_x = 0, player_x = 0, x_difference = 0, own_y = 0, player_y = 0, y_difference = 0, nearest_found = 0;
+	uint8_t players_left_was = 0;
+	uint16_t x_difference = 0, y_difference = 0;
 
-	present_count = io_read8(stage_player_count);
-	if (present_count != 0u)
+	if (ram.stage_player_count != 0u)
 	{
 		players_to_check = 4u;
 		object_2 = OBJECT_NUMBER(0);
@@ -930,38 +861,29 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 		ram.nearest_player_distance = 0x7FFFu;
 		do
 		{
-			if (object_2->flags != 0u)
+			if (object_2->flags != 0u && (int8_t)object_2->state >= 0)
 			{
-				state = object_2->state;
-				if ((int8_t)state >= 0)
+				x_difference = object->x - object_2->x;
+				x_distance = x_difference;
+				if ((int16_t)x_difference < 0)
+					x_distance = 0u - x_distance;
+				kept_x_distance = x_distance;
+				y_difference = object->y - object_2->y;
+				distance = y_difference;
+				if ((int16_t)y_difference < 0)
+					distance = 0u - distance;
+				distance += kept_x_distance;
+				if (distance < ram.nearest_player_distance)
 				{
-					own_x = object->x;
-					player_x = object_2->x;
-					x_difference = own_x - player_x;
-					x_distance = x_difference;
-					if ((int16_t)x_difference < 0)
-						x_distance = 0u - x_distance;
-					kept_x_distance = x_distance;
-					own_y = object->y;
-					player_y = object_2->y;
-					y_difference = own_y - player_y;
-					distance = y_difference;
-					if ((int16_t)y_difference < 0)
-						distance = 0u - distance;
-					distance += kept_x_distance;
-					if (distance < ram.nearest_player_distance)
-					{
-						ram.nearest_player_distance = distance;
-						io_write16(nearest_player_found, ADDRESS(object_2));
-					}
+					ram.nearest_player_distance = distance;
+					ram.nearest_player_found = ADDRESS(object_2);
 				}
 			}
 			object_2 = AFTER(object_2, 2);
 			players_left_was = players_to_check;
 			players_to_check = players_left_was - 1u;
 		} while (players_left_was != 1u);
-		nearest_found = io_read16(nearest_player_found);
-		nearest = OBJECT(nearest_found);
+		*p_nearest = OBJECT(ram.nearest_player_found);
 		nearest_result = (distance & 0xFFu) | ((uint32_t)ram.nearest_player_distance_high << 8);
 		player_found = nearest_result >> 8 < 0x7Fu;
 	}
@@ -970,7 +892,6 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 		player_found = 0u;
 		nearest_result &= 0xFFu;
 	}
-	*p_nearest = nearest;
 	*p_nearest_result = nearest_result;
 	*p_player_found = player_found;
 }
@@ -984,10 +905,6 @@ void vector_queue_sound_unless_attract(uint16_t command)
 /* Jumps to clear_objects. */
 void vector_clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 {
-	uint16_t u = 0, x = 0;
-
-	*p_object_place = x;
-	*p_sprite_place = u;
 	clear_objects(p_object_place, p_sprite_place);
 }
 
@@ -1018,10 +935,6 @@ void vector_clear_layer_b(void)
 /* Jumps to clear_text_layer. */
 void vector_clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 {
-	uint16_t d = 0, x = 0;
-
-	*p_place = x;
-	*p_last_edge_colours = d;
 	clear_text_layer(p_place, p_last_edge_colours);
 }
 
@@ -1032,7 +945,7 @@ void vector_queue_sound_always(uint16_t command)
 }
 
 /* Jumps to insert_high_score. */
-void vector_insert_high_score(uint16_t place)
+void vector_insert_high_score(uint8_t place)
 {
 	insert_high_score(place);
 }
@@ -1072,7 +985,7 @@ void print_bcd_word(uint16_t place, uint16_t value)
 	tile_place_2 = place;
 	place = tile_place_2 + 1u;
 	mem_write8(tile_place_2, digit_2);
-	low_byte = (uint8_t)value;
+	low_byte = (uint8_t)(value & 0xFFu);
 	low_digits = low_byte;
 	nibble_3 = (((low_byte >> 1) >> 1) >> 1) >> 1;
 	digit_3 = nibble_3;
@@ -1090,9 +1003,7 @@ void print_bcd_word(uint16_t place, uint16_t value)
 void vector_find_free_slot_by_flags(uint8_t spawn_flags, struct object **p_slot, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	struct object *u = OBJECT(0u);
 
-	*p_slot = u;
 	take_free_object_for_spawn(spawn_flags, p_slot, &slot_found);
 	*p_slot_found = slot_found;
 }
@@ -1100,10 +1011,6 @@ void vector_find_free_slot_by_flags(uint8_t spawn_flags, struct object **p_slot,
 /* Jumps to the routine that draws B strips of 8 pixels of the layer A names, from its scroll on. */
 void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_layer_map, uint16_t *p_tile_place)
 {
-	uint16_t u = 0, x = 0;
-
-	*p_layer_map = x;
-	*p_tile_place = u;
 	draw_layer_columns(layer_and_columns, p_layer_map, p_tile_place);
 }
 
@@ -1115,24 +1022,21 @@ void vector_set_layer_modes(void)
 
 /* Takes A objects from X out of the game (flags 1) and gives their sprites fixed orders from FF down, so
    a screen can draw with them. */
-void reserve_objects_for_sprites(struct object *object, uint16_t object_count)
+void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 {
-	uint8_t control = 0, order = 0, reserve_count = 0;
+	uint8_t control = 0, order = 0;
 	struct sprite_entry *sprite_place = NULL;
 	uint8_t objects_left = 0, sprites_left = 0;
 	uint8_t sprites_left_was = 0, objects_left_was = 0;
-	struct sprite_entry *sprites = NULL;
 
-	reserve_count = (uint8_t)(object_count >> 8);
-	objects_left = reserve_count;
+	objects_left = object_count;
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
 	order = 0xFFu;
 	do
 	{
-		sprites = SPRITE_ENTRY(object->sprites);
-		sprite_place = sprites;
+		sprite_place = SPRITE_ENTRY(object->sprites);
 		sprites_left = 8u;
 		do
 		{
@@ -1165,7 +1069,6 @@ uint32_t enemy_take_special_hit_or_fall(struct object *object)
 	uint8_t action = 0;
 	uint16_t ignored16 = 0;
 	uint32_t left_caller = 0;
-	uint8_t vitality = 0, hit_from_behind = 0, hit = 0;
 
 	enemy_take_hit(object, &ignored16, &left_caller);
 	if (left_caller != 0u)
@@ -1173,11 +1076,9 @@ uint32_t enemy_take_special_hit_or_fall(struct object *object)
 		left_caller = 0u;
 		return left_caller;
 	}
-	vitality = object->vitality;
-	if (vitality == 0u)
+	if (object->vitality == 0u)
 	{
-		hit_from_behind = object->hit_from_behind;
-		if (hit_from_behind == 0u)
+		if (object->hit_from_behind == 0u)
 			action = 0xBu;
 		else
 			action = 0xAu;
@@ -1185,8 +1086,7 @@ uint32_t enemy_take_special_hit_or_fall(struct object *object)
 		object->action_step = 0u;
 		return left_caller;
 	}
-	hit = object->hit;
-	switch ((int8_t)(uint8_t)((hit - 0x11u) << 1))
+	switch ((int8_t)(uint8_t)((object->hit - 0x11u) << 1))
 	{
 	case 0:
 	case 2:
@@ -1214,23 +1114,20 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 {
 	uint8_t effect_row = 0, shade_level = 0, threshold = 0, vitality_step = 0;
 	uint16_t hurt_row = 0, palette_job = 0, request = 0, shade_job = 0;
-	uint8_t vitality = 0, shade_level_2 = 0, vitality_2 = 0, full_vitality = 0, vitality_3 = 0;
 	uint16_t shade_job_2 = 0, normal = 0, shade_job_3 = 0, normal_2 = 0;
 
 	vitality_step = (uint8_t)(step_and_row >> 8);
 	effect_row = (uint8_t)step_and_row;
 	ram.shade_arguments = ((uint32_t)vitality_step << 8) | effect_row;
 	ram.shade_new_level = 0u;
-	vitality = object->vitality;
-	if (vitality == 0u)
+	if (object->vitality == 0u)
 	{
 		shade_job_2 = object->boss_shade.shade_job;
 		palette_job = shade_job_2;
 		if (shade_job_2 != 0u)
 		{
 			shade_level = ram.shade_new_level;
-			shade_level_2 = object->boss_shade.shade_level;
-			if (shade_level < shade_level_2)
+			if (shade_level < object->boss_shade.shade_level)
 			{
 				object->boss_shade.shade_level = shade_level;
 				ram.palette_request_kind = 8u;
@@ -1248,8 +1145,7 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 	if (shade_job_3 == 0u)
 	{
 		object->boss_shade.shade_level = 5u;
-		vitality_2 = object->vitality;
-		object->boss_shade.full_vitality = vitality_2;
+		object->boss_shade.full_vitality = object->vitality;
 		ram.palette_request_kind = 2u;
 		shade_job = hurt_effect_rows_ADDRESS;
 		normal_2 = HURT_EFFECT_ROW(hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2])->normal;
@@ -1259,10 +1155,8 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 		return;
 	}
 	ram.shade_vitality_over = vitality_step * 5u;
-	full_vitality = object->boss_shade.full_vitality;
-	ram.shade_vitality_over = full_vitality - ram.shade_vitality_over;
-	vitality_3 = object->vitality;
-	ram.shade_vitality_over = vitality_3 - ram.shade_vitality_over;
+	ram.shade_vitality_over = object->boss_shade.full_vitality - ram.shade_vitality_over;
+	ram.shade_vitality_over = object->vitality - ram.shade_vitality_over;
 	threshold = ram.shade_vitality_step;
 	ram.shade_new_level++;
 	while (threshold < ram.shade_vitality_over)
@@ -1273,8 +1167,7 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 			return;
 	}
 	shade_level = ram.shade_new_level;
-	shade_level_2 = object->boss_shade.shade_level;
-	if (shade_level < shade_level_2)
+	if (shade_level < object->boss_shade.shade_level)
 	{
 		object->boss_shade.shade_level = shade_level;
 		ram.palette_request_kind = 8u;
@@ -1299,38 +1192,37 @@ void vector_set_scroll_y(uint16_t scroll_y)
 }
 
 /* Prints the text at U (an address, its characters, '/' a new address, ' */
-void print_big_text(uint16_t text, uint16_t colour)
+void print_big_text(uint16_t text, uint8_t colour)
 {
-	uint8_t attribute = 0, character = 0;
+	uint8_t character = 0;
 	uint16_t place = 0;
 	uint16_t place_source = 0, character_source = 0;
 
-	attribute = (uint8_t)(colour >> 8);
-	attribute += 2u;
+	colour += 2u;
 	for (;;)
 	{
 		place_source = text;
 		text = place_source + 2u;
-		place = mem_read16(place_source);
+		place = BIG_TEXT_BYTE_16(place_source);
 		for (;;)
 		{
 			character_source = text;
 			text = character_source + 1u;
-			character = mem_read8(character_source);
+			character = BIG_TEXT_BYTE(character_source);
 			if (character == 0x23u)
 				return;
 			if (character == 0x2Fu)
 				break;
 			character = ((character - 0x30u) << 1) << 1;
-			mem_write8(place - 0x2000u, attribute);
+			mem_write8(place - 0x2000u, colour);
 			mem_write8(place, character);
 			character++;
-			mem_write8(place - 0x1FFFu, attribute);
+			mem_write8(place - 0x1FFFu, colour);
 			mem_write8(place + 1u, character);
 			character++;
-			mem_write8(place - 0x1FC0u, attribute);
+			mem_write8(place - 0x1FC0u, colour);
 			mem_write8(place + 0x40u, character);
-			mem_write8(place - 0x1FBFu, attribute);
+			mem_write8(place - 0x1FBFu, colour);
 			mem_write8(place + 0x41u, character + 1u);
 			place += 2u;
 		}
@@ -1348,12 +1240,12 @@ void erase_big_text(uint16_t text)
 	{
 		place_source = text;
 		text = place_source + 2u;
-		place = mem_read16(place_source);
+		place = BIG_TEXT_BYTE_16(place_source);
 		for (;;)
 		{
 			character_source = text;
 			text = character_source + 1u;
-			character = mem_read8(character_source);
+			character = BIG_TEXT_BYTE(character_source);
 			if (character == 0x23u)
 				return;
 			if (character == 0x2Fu)

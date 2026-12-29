@@ -16,18 +16,16 @@
 uint32_t start_stage_objects(uint32_t left_caller)
 {
 	uint16_t ignored16 = 0;
-	uint8_t old_enemy_count = 0;
 
-	io_write16(nearest_player_found, ADDRESS(OBJECT_NUMBER(0)));
-	old_enemy_count = io_read8(enemies_present);
-	io_write8(enemies_present, 0u);
+	ram.nearest_player_found = ADDRESS(OBJECT_NUMBER(0));
+	ram.enemies_present = 0u;
 	ram.window_bank = 0x1Bu;
 	set_lines(ram.window_bank);
 	ram.spawn_next = SPAWN_LIST(spawn_list_places[(int8_t)((uint8_t)((uint32_t)ram.scene << 1)) / 2]);
 	spawn_stage_objects();
 	left_caller = run_enemies(left_caller);
 	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	run_stage_event();
 	return left_caller;
 }
@@ -41,15 +39,14 @@ void spawn_stage_objects(void)
 	uint32_t carry = 0;
 	uint8_t enemy_speed = 0, spawn_flags = 0, spawn_height = 0;
 	uint16_t spawn = 0;
-	struct object *spawned = NULL;
-	uint8_t flags = 0, level = 0, flags_2 = 0, kind = 0, state = 0, flags_3 = 0, height_steps = 0, depth = 0;
+	struct object *spawned = OBJECT(0u);
 	uint16_t enemies_speed = 0, camera_position = 0, spawn_edge = 0, scroll_position = 0, spawn_place = 0, compared_scroll = 0, spawn_stage_x = 0, camera_offset = 0, spawn_screen_x = 0, placed_x = 0, left_side_x = 0, signed_steps = 0, height_pixels = 0, negated_height = 0, height_on_screen = 0, spawn_y = 0;
 
 	enemy_speed = enemy_speeds_by_rank[(int8_t)ram.rank];
 	enemies_speed = (uint32_t)enemy_speed << 1;
 	carry = 0u;
-	io_write16(enemy_walk_speed, enemies_speed);
-	io_write8(stage_player_count, ram.player_count);
+	ram.enemy_walk_speed = enemies_speed;
+	ram.stage_player_count = ram.player_count;
 	if (ram.in_cemetery != 0u)
 	{
 		ram.window_bank = 0x1Bu;
@@ -83,8 +80,7 @@ void spawn_stage_objects(void)
 			carry = compared_scroll < spawn_place;
 			if (compared_scroll < spawn_place)
 				break;
-			flags = SPAWN(spawn)->flags;
-			if ((flags & 0xCu) == 0u)
+			if ((SPAWN(spawn)->flags & 0xCu) == 0u)
 			{
 				carry = check_enemy_limit(carry);
 				if (carry)
@@ -94,47 +90,40 @@ void spawn_stage_objects(void)
 				}
 			}
 		}
-		level = SPAWN(spawn)->level;
-		if (ram.difficulty < level)
+		if (ram.difficulty < SPAWN(spawn)->level)
 		{
 			ram.spawn_next = spawn + 8u;
 			continue;
 		}
-		flags_2 = SPAWN(spawn)->flags;
-		spawn_flags = flags_2;
+		spawn_flags = SPAWN(spawn)->flags;
 		take_free_object_for_spawn(spawn_flags, &spawned, &carry);
 		if (carry == 0u)
 		{
 			ram.spawn_next = spawn + 8u;
 			continue;
 		}
-		kind = SPAWN(spawn)->kind;
-		spawned->type = kind;
+		spawned->type = SPAWN(spawn)->kind;
 		ACROSS16(spawned->state, 0) = 0u;
-		state = SPAWN(spawn)->state;
-		spawned->parameter = state;
+		spawned->parameter = SPAWN(spawn)->state;
 		spawn_stage_x = SPAWN(spawn)->x;
 		camera_offset = spawn_stage_x - ram.camera_x;
 		spawn_screen_x = camera_offset + 0x40u;
 		spawned->x = spawn_screen_x;
-		flags_3 = SPAWN(spawn)->flags;
-		if ((int8_t)flags_3 < 0)
+		if ((int8_t)SPAWN(spawn)->flags < 0)
 		{
 			placed_x = spawned->x;
 			left_side_x = placed_x - 0x160u;
 			spawned->x = left_side_x;
 		}
 		spawned->x_fraction = 0u;
-		height_steps = SPAWN(spawn)->y;
-		signed_steps = (int8_t)height_steps;
+		signed_steps = SPAWN(spawn)->y;
 		height_pixels = (uint32_t)signed_steps << 3;
 		negated_height = 0u - height_pixels;
 		height_on_screen = negated_height + ram.camera_y;
 		spawn_y = height_on_screen + 0x190u;
 		spawned->y = spawn_y;
 		spawned->y_fraction = 0u;
-		depth = SPAWN(spawn)->depth;
-		spawn_height = depth;
+		spawn_height = SPAWN(spawn)->depth;
 		spawned->z = spawn_height;
 		spawned->z_fraction = 0u;
 		spawned->floor_z = spawn_height;
@@ -148,10 +137,8 @@ void spawn_stage_objects(void)
 void take_free_object_for_spawn(uint16_t spawn_flags, struct object **p_slot, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	struct object *slot = OBJECT(0u);
 
 	spawn_flags = ((spawn_flags & 0xCu) >> 1) >> 1;
-	*p_slot = slot;
 	take_free_object(p_slot, &spawn_flags, &slot_found);
 	*p_slot_found = slot_found;
 }
@@ -164,7 +151,7 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 	uint8_t list_number = (uint8_t)*p_list_number;
 	uint32_t slot_found = *p_slot_found;
 	uint8_t fill = 0, fill_2 = 0, list_index = 0, slots_left = 0, sprite_place_high = 0;
-	uint16_t clear_place = 0, d = 0, words_left = 0;
+	uint16_t clear_place = 0, no_slot_word = 0, words_left = 0;
 	struct object *slot_object = NULL;
 	struct object *saved_slot_object = NULL;
 	uint8_t slots_to_check = 0;
@@ -183,7 +170,7 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 			if (slots_to_check != 1u)
 				continue;
 			slot_found = 0u;
-			d = (uint32_t)slots_left << 8;
+			no_slot_word = (uint32_t)slots_left << 8;
 			break;
 		}
 		kept_sprites = slot_object->sprites;
@@ -206,11 +193,11 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 		slot_object->sprites = ((uint32_t)sprite_place_high << 8) | (uint8_t)restored_sprites;
 		slot_object->flags = 4u;
 		slot_found = 1u;
-		d = ((uint32_t)sprite_place_high << 8) | 0xFBu;
+		no_slot_word = ((uint32_t)sprite_place_high << 8) | 0xFBu;
 		break;
 	}
 	*p_slot = slot_object;
-	*p_list_number = d;
+	*p_list_number = no_slot_word;
 	*p_slot_found = slot_found;
 }
 
@@ -219,25 +206,19 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 void spawn_child_object(struct object *object, uint16_t record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	uint8_t child_type = 0;
-	uint16_t list_number = 0;
 	struct object *child = NULL;
-	uint8_t list = 0;
 	uint16_t state = 0;
 
-	list = CHILD_OBJECT(record)->list;
-	list_number = list;
-	take_free_object(&child, &list_number, &slot_found);
+	*p_list_number = CHILD_OBJECT(record)->list;
+	take_free_object(&child, p_list_number, &slot_found);
 	if (slot_found)
 	{
 		state = (((uint32_t)CHILD_OBJECT(record)->state << 8u) | CHILD_OBJECT(record)->type);
-		child_type = (uint8_t)state;
-		child->parameter = ((state & ~0xFFu) | child_type) >> 8;
-		child->type = child_type;
-		place_child_object(object, record, child, &list_number, &slot_found);
+		child->parameter = state >> 8;
+		child->type = state;
+		place_child_object(object, record, child, p_list_number, &slot_found);
 	}
 	*p_child = child;
-	*p_list_number = list_number;
 	*p_slot_found = slot_found;
 }
 
@@ -247,39 +228,30 @@ void place_child_object(struct object *object, uint16_t record, struct object *c
 {
 	uint32_t slot_found = *p_slot_found;
 	uint8_t child_z_high = 0, child_z_low = 0;
-	uint16_t child_z_complemented = 0;
-	uint8_t attributes = 0, attributes_2 = 0, dz = 0;
-	uint16_t dx = 0, offset_from_parent = 0, parent_place_x = 0, child_x = 0, dy = 0, parent_place_y = 0, child_y = 0, z = 0, child_z = 0;
+	uint16_t dx = 0, offset_from_parent = 0, child_x = 0, dy = 0, child_y = 0, child_z = 0;
 
 	child->parent = ADDRESS(object);
 	ACROSS16(child->state, 0) = 0u;
 	dx = CHILD_OBJECT(record)->dx;
 	ram.child_dx = dx;
-	attributes = object->attributes;
-	if ((attributes & 0x40u) != 0u)
+	if ((object->attributes & 0x40u) != 0u)
 	{
-		attributes_2 = child->attributes;
-		child->attributes = attributes_2 | 0x40u;
+		child->attributes |= 0x40u;
 		ram.child_dx = 0u - ram.child_dx;
 	}
 	offset_from_parent = ram.child_dx;
-	parent_place_x = object->x;
-	child_x = offset_from_parent + parent_place_x;
+	child_x = offset_from_parent + object->x;
 	child->x = child_x;
 	dy = CHILD_OBJECT(record)->dy;
-	parent_place_y = object->y;
-	child_y = dy + parent_place_y;
+	child_y = dy + object->y;
 	child->y = child_y;
-	dz = CHILD_OBJECT(record)->dz;
-	z = object->z;
-	child_z = dz + z;
+	child_z = CHILD_OBJECT(record)->dz + object->z;
 	child_z_high = (uint8_t)(child_z >> 8);
 	child_z_low = (uint8_t)child_z;
 	child->z = ((uint32_t)child_z_high << 8) | child_z_low;
 	child->carried = 0u;
 	slot_found = 1u;
-	child_z_complemented = ((uint32_t)(uint8_t)~child_z_high << 8) | child_z_low;
-	*p_child_z_complemented = child_z_complemented;
+	*p_child_z_complemented = ((uint32_t)(uint8_t)~child_z_high << 8) | child_z_low;
 	*p_slot_found = slot_found;
 }
 
@@ -289,13 +261,11 @@ void place_child_object(struct object *object, uint16_t record, struct object *c
 uint32_t check_enemy_limit(uint32_t too_many_enemies)
 {
 	uint8_t limit = 0;
-	uint16_t enemy_limit = 0;
-	uint8_t hold_scrolls = 0, difficulty_limit = 0;
 
 	if (ram.in_cemetery != 0u)
 	{
 		limit = cemetery_enemy_limits_by_players[(int8_t)ram.player_count];
-		io_write8(enemies_allowed, limit);
+		ram.enemies_allowed = limit;
 		switch ((int8_t)(uint8_t)((uint32_t)ram.scene << 1))
 		{
 		case 0:
@@ -306,27 +276,23 @@ uint32_t check_enemy_limit(uint32_t too_many_enemies)
 		case 16:
 		case 18:
 		case 22:
-			enemy_limit = (uint32_t)limit << 8;
-			return hold_scroll_over_enemy_limit(enemy_limit);
+			return hold_scroll_over_enemy_limit(limit);
 		case 4:
 		case 8:
 		case 14:
 		case 20:
-			enemy_limit = (uint32_t)limit << 8;
-			return compare_enemy_limit(enemy_limit);
+			return compare_enemy_limit(limit);
 		}
 	}
-	hold_scrolls = io_read8(hold_both_scrolls);
-	if (hold_scrolls != 0u)
+	if (ram.hold_both_scrolls != 0u)
 	{
 		ram.camera_x_held = 1u;
 		ram.camera_y_held = 1u;
 		return too_many_enemies;
 	}
-	io_write8(enemies_allowed, enemy_limits_by_difficulty[(int8_t)ram.difficulty]);
-	difficulty_limit = io_read8(enemies_allowed);
-	limit = extra_enemies_by_scene[(int8_t)ram.scene] + difficulty_limit;
-	io_write8(enemies_allowed, limit);
+	ram.enemies_allowed = enemy_limits_by_difficulty[(int8_t)ram.difficulty];
+	limit = extra_enemies_by_scene[(int8_t)ram.scene] + ram.enemies_allowed;
+	ram.enemies_allowed = limit;
 	switch ((int8_t)(uint8_t)((uint32_t)ram.scene << 1))
 	{
 	case 0:
@@ -337,43 +303,38 @@ uint32_t check_enemy_limit(uint32_t too_many_enemies)
 	case 16:
 	case 18:
 	case 22:
-		enemy_limit = (uint32_t)limit << 8;
-		return hold_scroll_over_enemy_limit(enemy_limit);
+		return hold_scroll_over_enemy_limit(limit);
 	case 4:
 	case 8:
 	case 14:
 	case 20:
-		enemy_limit = (uint32_t)limit << 8;
-		return compare_enemy_limit(enemy_limit);
+		return compare_enemy_limit(limit);
 	}
 	unreachable();
 }
 
 /* Holds the camera's x scroll while there are more enemies than the limit (carry set), lets it go
    otherwise. */
-uint32_t hold_scroll_over_enemy_limit(uint16_t enemy_limit)
+uint32_t hold_scroll_over_enemy_limit(uint8_t enemy_limit)
 {
 	uint32_t too_many_enemies = 0;
 	uint8_t held = 0;
-	uint8_t enemies = 0, limit_value = 0;
+	uint8_t enemies = 0;
 
 	held = 0u;
-	enemies = io_read8(enemies_present);
-	limit_value = enemy_limit >> 8;
-	too_many_enemies = limit_value < enemies;
-	if (limit_value < enemies)
+	enemies = ram.enemies_present;
+	too_many_enemies = enemy_limit < enemies;
+	if (enemy_limit < enemies)
 		held--;
 	ram.camera_x_held = held;
 	return too_many_enemies;
 }
 
 /* Whether there are more enemies than the limit (carry set), without touching the scroll. */
-uint32_t compare_enemy_limit(uint16_t enemy_limit)
+uint32_t compare_enemy_limit(uint8_t enemy_limit)
 {
 	uint32_t too_many_enemies = 0;
-	uint8_t enemies = 0;
 
-	enemies = io_read8(enemies_present);
-	too_many_enemies = enemy_limit >> 8 < enemies;
+	too_many_enemies = enemy_limit < ram.enemies_present;
 	return too_many_enemies;
 }

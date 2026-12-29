@@ -136,6 +136,12 @@ WINDOW_ELEMENTS = {0x079AE9: {0x6000: "animation_set_index"}}
 # (object_lists, 07EFF8: 4D40 x 6, 4F80 x 8, 5280 x 10, 5640 x 1, each list right after the one before). The
 # dispatchers hand each handler its object in X (07CB62 "LDX #$4F80" ... "JSR [A,U]")
 STRUCT_ARRAYS = {"object": (0x4A40, 33)}
+# The K052109's RAM its chip does not look at (after the columns' scroll, 1800-183F), where the game keeps variables as
+# it does in the work RAM: the stage's and its players' (1840-185A, cleared with the camera's lines), the enemies'
+# (1870-189E) and the scripted scenes' (18E0-18FC). The runtime keeps them after the work RAM (simpsons/machine.h)
+SPARE_RAM = ((0x1840, 0x1900),)
+# Reading the rest of the K052109's RAM does nothing else, as reading its registers (1C00 on) and the board's ports may
+PLAIN_BOARD_RAM = ((0x0000, 0x1C00),)
 # The last step over the C (decompiler/open_ram.py, docs/ram_design.md): "variables", the work RAM as one structure whose
 # fields the C reaches by name; "pointers", the records' addresses as C pointers too. None leaves the C as it was, macros
 # over addresses, which decompile.py --closed DIR also writes, for tools/check_open_ram.py to compare

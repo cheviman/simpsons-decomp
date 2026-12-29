@@ -19,6 +19,8 @@
  *    a variable. AS8 and AT8, a part of a variable by its place in the host, are still a little-endian host's. The
  *    build turns strict aliasing off for this code. That is the work RAM: the program's data, below, is still read as
  *    a little-endian host's (data_record and the loader of the tables, game_program.c; its structures in ram.h).
+ *    The variables the game keeps in the spare part of the tile chip's RAM (1840-18FF) are in the same structure, after
+ *    the work RAM's (simpsons/machine.h).
  *
  *    The program's data is its assets' (game/assets.h), read through the bank the CPU has, as the program reads it: a
  *    table the C reads by name is NAME[i], a copy the loader makes of it with each element in the host's byte order
@@ -114,11 +116,13 @@ struct game_across16
 	(((struct game_across16 *)((uintptr_t)&(variable) + (uintptr_t)GAME_ACROSS16_AT(variable, b)))->value)
 
 /* Does not compile where 'field' of struct work_ram (ram.h) is not at its 16-bit address on this host */
+#define GAME_RAM_OFFSET(address) ((address) >= SIMPSONS_WORK_RAM ? (address) - SIMPSONS_WORK_RAM \
+	: SIMPSONS_WORK_RAM_SIZE + ((address) - SIMPSONS_SPARE_RAM))
 #if GAME_BIG_ENDIAN
-#define GAME_WORK_RAM_OFFSET(field, address) ((size_t)((address) - SIMPSONS_WORK_RAM))
+#define GAME_WORK_RAM_OFFSET(field, address) ((size_t)GAME_RAM_OFFSET(address))
 #else
 #define GAME_WORK_RAM_OFFSET(field, address) \
-	((size_t)(SIMPSONS_WORK_RAM_SIZE - ((address) - SIMPSONS_WORK_RAM)) - sizeof(((struct work_ram *)0)->field))
+	((size_t)(SIMPSONS_GAME_RAM_SIZE - GAME_RAM_OFFSET(address)) - sizeof(((struct work_ram *)0)->field))
 #endif
 #define WORK_RAM_PLACE(field, address) \
 	_Static_assert(offsetof(struct work_ram, field) == GAME_WORK_RAM_OFFSET(field, address), \
@@ -209,6 +213,33 @@ static inline void mem_write16(uint32_t address, uint32_t data)
 #define io_read16(address)         mem_read16(address)
 #define io_write8(address, data)   mem_write8((address), (data))
 #define io_write16(address, data)  mem_write16((address), (data))
+
+/* ---- decimal sums: two digits a byte (0x99 is 99, and adding it takes one away), as the game's scores, clocks and
+   places are kept. What is no digit adds as the original's "ADDA; DAA" does: the binary sum, 6 more where the low digits
+   pass 9 and 0x60 more where the sum passes 99 ---- */
+
+/* does the sum pass 99? */
+static inline uint32_t bcd_add8_carry(uint32_t a, uint32_t b)
+{
+	return (a & 0xFFu) + (b & 0xFFu) > 0x99u;
+}
+
+static inline uint32_t bcd_add_digits(uint32_t a, uint32_t b, uint32_t carry)
+{
+	const uint32_t sum = (a & 0xFFu) + (b & 0xFFu) + carry;
+
+	return (sum + ((a & 0x0Fu) + (b & 0x0Fu) + carry > 9u ? 0x06u : 0u) + (sum > 0x99u ? 0x60u : 0u)) & 0xFFu;
+}
+
+static inline uint32_t bcd_add8(uint32_t a, uint32_t b)
+{
+	return bcd_add_digits(a, b, 0u);
+}
+
+static inline uint32_t bcd_add16(uint32_t a, uint32_t b)
+{
+	return bcd_add_digits(a >> 8, b >> 8, bcd_add8_carry(a, b)) << 8 | bcd_add8(a, b);
+}
 
 /* ---- the CPU's arithmetic the IR leaves to helpers: the carry and the overflow of a + b + c, a - b - c ---- */
 

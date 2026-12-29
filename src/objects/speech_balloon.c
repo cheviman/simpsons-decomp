@@ -15,25 +15,15 @@
 struct object *speech_balloon_start(struct object *object)
 {
 	struct object *speaker = NULL;
-	uint8_t state = 0;
-	uint16_t speaker_x = 0, speaker_y = 0, z = 0, x_speed = 0, y_speed = 0;
-	struct object *speaker_2 = NULL;
 
 	object->flags = 0x80u;
-	speaker_2 = OBJECT(object->speech_balloon.speaker);
-	speaker = speaker_2;
-	speaker_x = speaker->x;
-	object->x = speaker_x - 0x20u;
-	speaker_y = speaker->y;
-	object->y = speaker_y - 2u;
-	z = speaker->z;
-	object->z = z + 0x6Cu;
-	state = object->state;
-	object->state = state + 1u;
-	x_speed = speaker->x_speed;
-	object->x_speed = x_speed;
-	y_speed = speaker->y_speed;
-	object->y_speed = y_speed;
+	speaker = OBJECT(object->speech_balloon.speaker);
+	object->x = speaker->x - 0x20u;
+	object->y = speaker->y - 2u;
+	object->z = speaker->z + 0x6Cu;
+	object->state++;
+	object->x_speed = speaker->x_speed;
+	object->y_speed = speaker->y_speed;
 	return speaker;
 }
 
@@ -42,19 +32,14 @@ struct object *speech_balloon_follow(struct object *object)
 {
 	struct object *speaker = NULL;
 	uint8_t time = 0;
-	uint16_t x_speed = 0, y_speed = 0;
-	struct object *speaker_2 = NULL;
 
-	speaker_2 = OBJECT(object->speech_balloon.speaker);
-	speaker = speaker_2;
+	speaker = OBJECT(object->speech_balloon.speaker);
 	time = object->speech_balloon.time;
 	object->speech_balloon.time = time - 1u;
 	if (time != 1u)
 	{
-		x_speed = speaker->x_speed;
-		object->x_speed = x_speed;
-		y_speed = speaker->y_speed;
-		object->y_speed = y_speed;
+		object->x_speed = speaker->x_speed;
+		object->y_speed = speaker->y_speed;
 		return speaker;
 	}
 	object->flags = 0u;

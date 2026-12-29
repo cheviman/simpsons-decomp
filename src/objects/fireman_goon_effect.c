@@ -32,22 +32,17 @@ uint16_t fireman_goon_effect(struct object *object, uint8_t state)
 uint16_t fireman_goon_effect_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t state = 0;
 
 	setup = fireman_goon_effect_setup_ADDRESS;
 	start_object_from_setup(object, setup);
 	object->flags = 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return setup;
 }
 
 /* Removes it once its animation has run to its end. */
 void fireman_goon_effect_wait(struct object *object)
 {
-	uint8_t animation_flags = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 		object->flags = 0u;
 }

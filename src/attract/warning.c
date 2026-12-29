@@ -53,7 +53,7 @@ void warning_start(uint16_t palette_job)
 /* Never reached: prints WARNING and the first page of the export warning once the layers are clear */
 void warning_first_page(void)
 {
-	uint16_t request = 0, text_number = 0, u = 0;
+	uint16_t request = 0, text_end = 0, text_number = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -62,10 +62,10 @@ void warning_first_page(void)
 	text_number = 0x800Du;
 	print_game_text(text_number);
 	text_number = 0xEu;
-	u = print_game_text(text_number);
+	text_end = print_game_text(text_number);
 	ram.palette_request_kind = 3u;
 	request = 0x6D6Bu;
-	palette_request(u, request);
+	palette_request(text_end, request);
 	ram.attract_timer = 0u;
 	ram.mode_phase++;
 }

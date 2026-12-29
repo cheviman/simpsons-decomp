@@ -16,10 +16,10 @@
 void ending(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, wait = 0;
-	uint8_t ending_state = 0;
+	uint8_t wait = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	wait = 0xC000u;
+	wait = 0xC0u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -28,8 +28,7 @@ void ending(uint16_t controls_port)
 		return;
 	}
 	ram.gauges_shown = 0u;
-	ending_state = io_read8(scene_state);
-	switch ((int8_t)(uint8_t)((uint32_t)ending_state << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
 	{
 	case 0:
 		ending_set_up(controls_port);
@@ -58,9 +57,9 @@ void ending(uint16_t controls_port)
 /* The ending: clears the screen and loads its colours. */
 void ending_set_up(uint16_t palette_job)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, job = 0, object_count = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint8_t object_count = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
 	struct object *object = NULL;
-	uint8_t discarded_read = 0, old_scene_state = 0;
 
 	job = 0u;
 	vector_queue_job(job);
@@ -77,20 +76,18 @@ void ending_set_up(uint16_t palette_job)
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_sprites();
 	object = OBJECT_NUMBER(14);
-	object_count = 0x800u;
+	object_count = 8u;
 	reserve_objects_for_sprites(object, object_count);
-	discarded_read = io_read8(staff_roll_line);
-	io_write8(staff_roll_line, 0u);
-	old_scene_state = io_read8(scene_state);
-	io_write8(scene_state, old_scene_state + 1u);
+	ram.staff_roll_line = 0u;
+	ram.scene_state++;
 }
 
 /* The ending: draws its background and puts the family. */
 void ending_show_family(void)
 {
+	uint8_t record_number = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_placement = 0;
 	struct object *object = NULL;
-	uint8_t old_scene_state = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -105,14 +102,13 @@ void ending_show_family(void)
 	vector_draw_layer_strips(layer_then_placement, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	layer_then_placement &= 0xFFu;
-	ending_put_placement(layer_then_placement);
-	layer_then_placement |= 0x100u;
-	object = ending_put_placement(layer_then_placement);
+	record_number = 0u;
+	ending_put_placement(record_number);
+	record_number = 1u;
+	object = ending_put_placement(record_number);
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	old_scene_state = io_read8(scene_state);
-	io_write8(scene_state, old_scene_state + 1u);
+	ram.scene_state++;
 }
 
 /* The ending: rolls the staff and moves the family through its animations while the view rises; then the
@@ -120,26 +116,24 @@ void ending_show_family(void)
 void ending_roll_credits(void)
 {
 	uint32_t at_top = 0;
-	uint16_t record_number = 0;
-	uint8_t old_scene_state = 0;
+	uint8_t record_number = 0;
 
 	ending_staff_roll(0u);
 	ending_family_animations();
 	at_top = ending_scroll_up();
 	if (at_top == 0u)
 		return;
-	record_number = 0x400u;
+	record_number = 4u;
 	ending_put_placement(record_number);
-	old_scene_state = io_read8(scene_state);
-	io_write8(scene_state, old_scene_state + 1u);
+	ram.scene_state++;
 }
 
 /* The ending: on the family's cue something is tossed up, with a sound (0101). */
 void ending_toss(void)
 {
-	uint16_t command = 0, record_number = 0;
+	uint8_t record_number = 0;
+	uint16_t command = 0;
 	struct object *object = NULL;
-	uint8_t old_scene_state = 0;
 	uint16_t tossed_y = 0, new_tossed_y = 0;
 
 	ending_staff_roll(0u);
@@ -148,7 +142,7 @@ void ending_toss(void)
 		return;
 	command = 0x101u;
 	vector_queue_sound(command);
-	record_number = 0x501u;
+	record_number = 5u;
 	object = ending_put_placement(record_number);
 	tossed_y = object->y;
 	new_tossed_y = tossed_y - 2u;
@@ -157,22 +151,18 @@ void ending_toss(void)
 	object->z_speed = 0x1E0;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	old_scene_state = io_read8(scene_state);
-	io_write8(scene_state, old_scene_state + 1u);
+	ram.scene_state++;
 }
 
 /* The ending: the tossed object rises while the family's pose plays out. */
 void ending_catch(void)
 {
-	uint8_t old_scene_state = 0;
-
 	ending_staff_roll(0u);
 	ending_tossed_rise();
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
 	if ((OBJECT_NUMBER(8)->animation_flags & 1u) == 0u)
 		return;
-	old_scene_state = io_read8(scene_state);
-	io_write8(scene_state, old_scene_state + 1u);
+	ram.scene_state++;
 }
 
 /* The ending: when the tossed object is gone, the family floats away and the colours start to fade. */
@@ -180,7 +170,6 @@ void ending_fade_start(uint16_t controls_port)
 {
 	uint32_t gone = 0;
 	uint16_t request = 0;
-	uint8_t old_scene_state = 0;
 
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
 	controls_port = ending_staff_roll(controls_port);
@@ -196,9 +185,8 @@ void ending_fade_start(uint16_t controls_port)
 		ram.palette_request_kind = 4u;
 		request = 0x220u;
 		vector_palette_request(controls_port, request);
-		io_write16(scene_wait, 0x180u);
-		old_scene_state = io_read8(scene_state);
-		io_write8(scene_state, old_scene_state + 1u);
+		ram.scene_wait = 0x180u;
+		ram.scene_state++;
 		return;
 	}
 	ending_family_float();
@@ -212,15 +200,15 @@ void ending_fade(uint16_t palette_job)
 
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
 	ending_family_float();
-	fade_frames_left = io_read16(scene_wait);
-	io_write16(scene_wait, fade_frames_left - 1u);
+	fade_frames_left = ram.scene_wait;
+	ram.scene_wait = fade_frames_left - 1u;
 	if (fade_frames_left == 1u)
 	{
 		vector_clear_objects(&ignored16, &ignored16_2);
 		ram.scene_running = 0u;
 		return;
 	}
-	fade_frames = io_read16(scene_wait);
+	fade_frames = ram.scene_wait;
 	if (fade_frames == 0x80u)
 	{
 		ram.palette_request_kind = 2u;
@@ -234,19 +222,15 @@ uint32_t ending_scroll_up(void)
 {
 	uint32_t at_top = 0;
 	uint8_t scroll_y_high = 0, scroll_y_low = 0;
-	uint8_t scroll_wait = 0, old_scroll_wait = 0, discarded_read = 0;
 	uint16_t layer_a_y = 0, new_layer_a_y = 0;
 
-	scroll_wait = io_read8(dream_wave_line);
-	if (scroll_wait != 0x68u)
+	if (ram.ending_scroll_wait != 0x68u)
 	{
-		old_scroll_wait = io_read8(dream_wave_line);
-		io_write8(dream_wave_line, old_scroll_wait + 1u);
+		ram.ending_scroll_wait++;
 		at_top = 0u;
 		return at_top;
 	}
-	discarded_read = io_read8(dream_wave_line);
-	io_write8(dream_wave_line, 0u);
+	ram.ending_scroll_wait = 0u;
 	layer_a_y = ram.layer_a_scroll_y;
 	scroll_y_low = (uint8_t)layer_a_y;
 	scroll_y_high = (uint8_t)(layer_a_y >> 8);
@@ -257,8 +241,7 @@ uint32_t ending_scroll_up(void)
 	}
 	new_layer_a_y = (((uint32_t)scroll_y_high << 8) | (scroll_y_low & 0xFFu)) + 1u;
 	ram.layer_a_scroll_y = new_layer_a_y;
-	old_scroll_wait = io_read8(dream_wave_line);
-	io_write8(dream_wave_line, old_scroll_wait + 1u);
+	ram.ending_scroll_wait++;
 	at_top = 0u;
 	return at_top;
 }
@@ -266,64 +249,51 @@ uint32_t ending_scroll_up(void)
 /* The ending: every 160 frames, replaces the staff roll's title and name with the next ones. */
 uint16_t ending_staff_roll(uint16_t controls_port)
 {
-	uint16_t colour = 0, text = 0, title = 0;
-	uint8_t roll_wait = 0, old_roll_wait = 0, erased_name_line = 0, erased_title_line = 0, old_roll_line = 0, name_line = 0, title_line = 0;
+	uint8_t colour = 0;
+	uint16_t text = 0, title = 0;
 
-	roll_wait = io_read8(scene_palette_effect);
-	if (roll_wait != 0u)
+	if (ram.staff_roll_wait != 0u)
 	{
-		old_roll_wait = io_read8(scene_palette_effect);
-		io_write8(scene_palette_effect, old_roll_wait - 1u);
+		ram.staff_roll_wait--;
 		return controls_port;
 	}
-	erased_name_line = io_read8(staff_roll_line);
-	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)erased_name_line << 1)) / 2];
+	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
 	erase_big_text(text);
-	erased_title_line = io_read8(staff_roll_line);
-	text = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)erased_title_line << 1)) / 2];
+	text = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
 	vector_erase_text(text);
-	old_roll_line = io_read8(staff_roll_line);
-	io_write8(staff_roll_line, old_roll_line + 1u);
-	name_line = io_read8(staff_roll_line);
-	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)name_line << 1)) / 2];
-	colour = 0x4000u;
+	ram.staff_roll_line++;
+	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
+	colour = 0x40u;
 	print_big_text(text, colour);
-	title_line = io_read8(staff_roll_line);
-	title = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)title_line << 1)) / 2];
+	title = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
 	colour = 0u;
 	title = vector_print_text(title, colour);
-	io_write8(scene_palette_effect, 0xA0u);
+	ram.staff_roll_wait = 0xA0u;
 	return title;
 }
 
 /* The ending: after each wait of ending_family_waits, starts the family's next animation. */
 void ending_family_animations(void)
 {
-	uint8_t wait_high = 0, wait_low = 0;
-	uint16_t record_number = 0;
-	uint8_t family_step = 0, old_family_step = 0;
-	uint16_t step_wait = 0, frames_waited = 0, old_frames_waited = 0;
+	uint8_t record_number = 0, wait_high = 0, wait_low = 0;
+	uint16_t step_wait = 0;
 
-	family_step = io_read8(ending_family_step);
-	step_wait = ending_family_waits[(int8_t)((uint8_t)((uint32_t)family_step << 1)) / 2];
+	step_wait = ending_family_waits[(int8_t)((uint8_t)((uint32_t)ram.ending_family_step << 1)) / 2];
 	wait_low = (uint8_t)step_wait;
 	wait_high = (uint8_t)(step_wait >> 8);
 	if ((uint16_t)(((uint32_t)wait_high << 8) | (wait_low & 0xFFu)) == 0xFFFFu)
 		return;
-	frames_waited = io_read16(scene_second_wait);
-	if (frames_waited < (uint16_t)(((uint32_t)wait_high << 8) | (wait_low & 0xFFu)))
+	if (ram.ending_family_frames < (uint16_t)(((uint32_t)wait_high << 8) | (wait_low & 0xFFu)))
 	{
-		old_frames_waited = io_read16(scene_second_wait);
-		io_write16(scene_second_wait, old_frames_waited + 1u);
+		ram.ending_family_frames++;
 		return;
 	}
 	if ((OBJECT_NUMBER(8)->animation_flags & 1u) == 0u)
 		return;
-	record_number = (wait_low & 0xFFu) | 0x200u;
+	record_number = 2u;
 	ending_put_placement(record_number);
-	io_write16(scene_second_wait, 0u);
-	old_family_step = io_read8(ending_family_step);
-	io_write8(ending_family_step, old_family_step + 1u);
+	ram.ending_family_frames = 0u;
+	ram.ending_family_step++;
 }
 
 /* The ending: the tossed object flies up and comes closer, growing, through its animations until gone
@@ -333,7 +303,6 @@ uint32_t ending_tossed_rise(void)
 	uint32_t gone = 0;
 	uint8_t zoom = 0;
 	struct object *object = NULL;
-	uint8_t zoom_x = 0, animation = 0, animation_2 = 0;
 	uint16_t z_speed = 0, new_z_speed = 0;
 
 	object = OBJECT_NUMBER(10);
@@ -348,8 +317,7 @@ uint32_t ending_tossed_rise(void)
 		return gone;
 	}
 	object->action = 0u;
-	zoom_x = object->zoom_x;
-	zoom = zoom_x - 1u;
+	zoom = object->zoom_x - 1u;
 	if (zoom != 0x30u)
 	{
 		object->zoom_x = zoom;
@@ -357,15 +325,13 @@ uint32_t ending_tossed_rise(void)
 		gone = 0u;
 		return gone;
 	}
-	animation = object->animation;
-	if (animation == 7u)
+	if (object->animation == 7u)
 	{
 		object->flags = 0u;
 		gone = 1u;
 		return gone;
 	}
-	animation_2 = object->animation;
-	object->animation = animation_2 + 1u;
+	object->animation++;
 	zoom = 0x60u;
 	object->zoom_x = zoom;
 	object->zoom_y = zoom;
@@ -377,35 +343,30 @@ uint32_t ending_tossed_rise(void)
 void ending_family_float(void)
 {
 	struct object *object = NULL;
-	uint8_t zoom_x = 0, zoom_y = 0;
 
 	object = OBJECT_NUMBER(8);
 	OBJECT_NUMBER(8)->flags |= 0x10u;
 	OBJECT_NUMBER(8)->z_speed = 4;
 	if ((ram.frame_count & 0xFu) == 0u)
 	{
-		zoom_x = object->zoom_x;
-		object->zoom_x = zoom_x + 1u;
-		zoom_y = object->zoom_y;
-		object->zoom_y = zoom_y + 1u;
+		object->zoom_x++;
+		object->zoom_y++;
 	}
 }
 
 /* The ending: puts the given record of ending_placements and hands back its object. */
-struct object *ending_put_placement(uint16_t record_number)
+struct object *ending_put_placement(uint8_t record_number)
 {
 	uint32_t shifted_bit = 0;
 	uint8_t offset_high = 0, offset_low = 0;
 	struct object *object = NULL;
-	uint16_t exchanged = 0, placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, z = 0;
+	uint16_t placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, z = 0;
 	uint32_t kind_halfword = 0;
 
-	offset_high = (uint8_t)(record_number >> 8);
-	exchanged = offset_high | 0x1000u;
-	offset_low = (uint8_t)exchanged;
+	offset_low = record_number;
 	shifted_bit = (int8_t)offset_low < 0;
 	offset_low = (uint32_t)offset_low << 1;
-	offset_high = (uint8_t)(((uint32_t)(uint8_t)((uint32_t)offset_high << 8) << 1) | shifted_bit);
+	offset_high = shifted_bit;
 	shifted_bit = (int8_t)offset_low < 0;
 	offset_low = (uint32_t)offset_low << 1;
 	offset_high = (uint8_t)(((uint32_t)offset_high << 1) | shifted_bit);

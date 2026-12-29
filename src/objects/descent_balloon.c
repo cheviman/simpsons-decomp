@@ -15,13 +15,11 @@
 uint16_t descent_balloon_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t state = 0;
 
 	setup = descent_balloon_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 4u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	descent_balloon_wait();
 	return setup;
 }
@@ -35,17 +33,12 @@ void descent_balloon_wait(void)
 uint16_t descent_balloon_release(struct object *object)
 {
 	struct object *carrier = NULL;
-	uint8_t attributes = 0, attributes_2 = 0, state = 0;
 	uint16_t carrier_x = 0, carrier_y = 0, z = 0, balloon_z = 0;
-	struct object *parent = NULL;
 
 	object->flags = 0x88u;
-	parent = OBJECT(object->parent);
-	carrier = parent;
-	attributes = carrier->attributes;
-	ram.priority_bits = attributes & 0x30u;
-	attributes_2 = object->attributes;
-	object->attributes = (attributes_2 & 0xCFu) | ram.priority_bits;
+	carrier = OBJECT(object->parent);
+	ram.priority_bits = carrier->attributes & 0x30u;
+	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 	carrier_x = carrier->x;
 	object->x = carrier_x;
 	carrier_y = carrier->y;
@@ -54,19 +47,14 @@ uint16_t descent_balloon_release(struct object *object)
 	balloon_z = z + 0x3Cu;
 	object->z = balloon_z;
 	object->z_speed = 0x100;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return ADDRESS(carrier);
 }
 
 /* Rises ever faster, gone once high enough. */
 void descent_balloon_fly_away(struct object *object)
 {
-	uint16_t z_speed = 0, z = 0;
-
-	z_speed = object->z_speed;
-	object->z_speed = z_speed + 4u;
-	z = object->z;
-	if (z >= 0xF0u)
+	object->z_speed += 4u;
+	if (object->z >= 0xF0u)
 		object->flags = 0u;
 }

@@ -148,9 +148,9 @@ void stage_6_over(void)
 /* Stage 6's players leaving */
 uint32_t stage_6_exit(uint32_t left_caller)
 {
-	uint32_t carry = 0;
+	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &carry);
+	stage_players_exit(&left_caller, &players_out);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(0u);

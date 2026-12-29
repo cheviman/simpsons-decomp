@@ -32,8 +32,7 @@ uint16_t eeprom_test(void)
 	address = 0u;
 	do
 	{
-		cell = (cell & 0xFFu) | ((uint32_t)address << 8);
-		cell = eeprom_read(cell);
+		cell = eeprom_read(address);
 		address = (uint8_t)(cell >> 8);
 		data = (uint8_t)cell;
 		if (data != ram.eeprom_test_address)
@@ -67,19 +66,19 @@ void eeprom_reset_settings(void)
 /* Checks the settings' sum against the one stored: B 0 good, 3 bad */
 uint16_t eeprom_verify(void)
 {
-	uint8_t address = 0, d = 0, stored_high = 0, stored_high_2 = 0, stored_low = 0;
-	uint16_t bad = 0, cell = 0;
+	uint8_t address = 0, cell = 0, stored_high = 0, stored_high_2 = 0, stored_low = 0;
+	uint16_t bad = 0, cell_2 = 0;
 	uint8_t saved_sum_high = 0;
 
 	eeprom_sum();
-	cell = (d & 0xFFu) | 0x7E00u;
-	cell = eeprom_read(cell);
-	address = (uint8_t)(cell >> 8);
-	stored_high_2 = (uint8_t)cell;
+	cell = 0x7Eu;
+	cell_2 = eeprom_read(cell);
+	address = (uint8_t)(cell_2 >> 8);
+	stored_high_2 = (uint8_t)cell_2;
 	saved_sum_high = stored_high_2;
-	cell = (cell & 0xFFu) | ((uint32_t)(uint8_t)(address + 1u) << 8);
-	cell = eeprom_read(cell);
-	stored_low = (uint8_t)cell;
+	address++;
+	cell_2 = eeprom_read(address);
+	stored_low = (uint8_t)cell_2;
 	stored_high = saved_sum_high;
 	if ((uint16_t)(((uint32_t)stored_high << 8) | stored_low) == ram.eeprom_total)
 	{
@@ -101,8 +100,7 @@ void eeprom_load_settings(void)
 	address = 0x68u;
 	do
 	{
-		cell = (cell & 0xFFu) | ((uint32_t)address << 8);
-		cell = eeprom_read(cell);
+		cell = eeprom_read(address);
 		address = (uint8_t)(cell >> 8);
 		setting_byte_place = setting_place;
 		setting_place = setting_byte_place + 1u;
@@ -112,7 +110,7 @@ void eeprom_load_settings(void)
 }
 
 /* Reads EEPROM address A into B (for the fixed program) */
-uint16_t eeprom_read_byte(uint16_t cell)
+uint16_t eeprom_read_byte(uint8_t cell)
 {
 	return eeprom_read(cell);
 }
@@ -120,7 +118,7 @@ uint16_t eeprom_read_byte(uint16_t cell)
 /* Writes byte B at EEPROM address A: unlock, write, address, data, end, wait, lock */
 uint16_t eeprom_write(uint16_t cell)
 {
-	uint16_t x = 0;
+	uint16_t signals = 0;
 
 	ram.eeprom_address = cell >> 8;
 	ram.eeprom_data = (uint8_t)cell;
@@ -130,28 +128,28 @@ uint16_t eeprom_write(uint16_t cell)
 	eeprom_send_data();
 	eeprom_deselect();
 	eeprom_wait_ready();
-	x = eeprom_send_lock();
+	signals = eeprom_send_lock();
 	io_write8(board_control_register, ram.board_control);
-	return x;
+	return signals;
 }
 
 /* Reads the EEPROM at address A into B */
-uint16_t eeprom_read(uint16_t cell)
+uint16_t eeprom_read(uint8_t cell)
 {
-	uint8_t address = 0, data = 0;
+	uint8_t data = 0;
+	uint16_t cell_2 = 0;
 	uint8_t saved_address = 0;
 
-	address = (uint8_t)(cell >> 8);
-	saved_address = address;
-	ram.eeprom_address = address;
+	saved_address = cell;
+	ram.eeprom_address = cell;
 	eeprom_send_read();
 	eeprom_send_address();
 	eeprom_receive_data();
 	eeprom_deselect();
 	data = ram.eeprom_read_data;
 	io_write8(board_control_register, ram.board_control);
-	cell = ((uint32_t)saved_address << 8) | data;
-	return cell;
+	cell_2 = ((uint32_t)saved_address << 8) | data;
+	return cell_2;
 }
 
 /* Sends the unlock command */
@@ -166,7 +164,7 @@ void eeprom_send_unlock(void)
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 		io_write8(board_control_register, signal);
 		eeprom_delay();
 	} while (signal != 0xFFu);
@@ -184,7 +182,7 @@ void eeprom_send_write(void)
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 		io_write8(board_control_register, signal);
 		eeprom_delay();
 	} while (signal != 0xFFu);
@@ -208,12 +206,12 @@ void eeprom_send_address(void)
 		eeprom_delay();
 		clock_place = signals;
 		signals = clock_place + 1u;
-		io_write8(board_control_register, signal | mem_read8(clock_place));
+		io_write8(board_control_register, signal | EEPROM_SIGNAL(clock_place));
 		eeprom_delay();
 		address_bits = (uint32_t)address_bits << 1;
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 	} while (signal != 0xFFu);
 }
 
@@ -235,12 +233,12 @@ void eeprom_send_data(void)
 		eeprom_delay();
 		clock_place = signals;
 		signals = clock_place + 1u;
-		io_write8(board_control_register, signal | mem_read8(clock_place));
+		io_write8(board_control_register, signal | EEPROM_SIGNAL(clock_place));
 		eeprom_delay();
 		data_bits = (uint32_t)data_bits << 1;
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 	} while (signal != 0xFFu);
 }
 
@@ -256,7 +254,7 @@ void eeprom_deselect(void)
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 		io_write8(board_control_register, signal);
 		eeprom_delay();
 	} while (signal != 0xFFu);
@@ -286,7 +284,7 @@ uint16_t eeprom_send_lock(void)
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 		io_write8(board_control_register, signal);
 		eeprom_delay();
 	} while (signal != 0xFFu);
@@ -305,7 +303,7 @@ void eeprom_send_read(void)
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 		io_write8(board_control_register, signal);
 		eeprom_delay();
 	} while (signal != 0xFFu);
@@ -314,7 +312,7 @@ void eeprom_send_read(void)
 /* Clocks in 8 data bits into 5A02 */
 void eeprom_receive_data(void)
 {
-	uint32_t carry = 0;
+	uint32_t rotated_out = 0;
 	uint8_t bits_left = 0, data_bit = 0;
 	uint16_t signals = 0;
 	uint8_t status_port = 0, data_line = 0, read_bits = 0, bits_left_was = 0;
@@ -323,17 +321,17 @@ void eeprom_receive_data(void)
 
 	signals = eeprom_receive_bits_ADDRESS;
 	bits_left = 8u;
-	carry = 0u;
+	rotated_out = 0u;
 	ram.eeprom_read_data = 0u;
 	do
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
-		io_write8(board_control_register, mem_read8(signal_place));
+		io_write8(board_control_register, EEPROM_SIGNAL(signal_place));
 		eeprom_delay();
 		clock_place = signals;
 		signals = clock_place + 1u;
-		io_write8(board_control_register, mem_read8(clock_place));
+		io_write8(board_control_register, EEPROM_SIGNAL(clock_place));
 		eeprom_delay();
 		status_port = io_read8(test_eeprom_port);
 		data_line = status_port & 0x10u;
@@ -341,8 +339,8 @@ void eeprom_receive_data(void)
 		if (data_line != 0u)
 			data_bit = 1u;
 		read_bits = ram.eeprom_read_data;
-		read_bits_shifted = ((uint32_t)read_bits << 1) | carry;
-		carry = read_bits >> 7;
+		read_bits_shifted = ((uint32_t)read_bits << 1) | rotated_out;
+		rotated_out = read_bits >> 7;
 		ram.eeprom_read_data = read_bits_shifted;
 		ram.eeprom_read_data |= data_bit;
 		bits_left_was = bits_left;
@@ -362,7 +360,7 @@ void unused_eeprom_send_ones(void)
 	{
 		signal_place = signals;
 		signals = signal_place + 1u;
-		signal = mem_read8(signal_place);
+		signal = EEPROM_SIGNAL(signal_place);
 		io_write8(board_control_register, signal);
 		eeprom_delay();
 	} while (signal != 0xFFu);
@@ -380,7 +378,7 @@ void eeprom_delay(void)
 void eeprom_write_defaults(uint16_t *p_signals, uint16_t *p_cell)
 {
 	uint8_t address = 0, data = 0;
-	uint16_t cell = 0, d = 0, defaults = 0, x = 0;
+	uint16_t cell = 0, defaults = 0;
 	uint16_t default_place = 0;
 
 	defaults = eeprom_factory_settings_ADDRESS;
@@ -389,15 +387,13 @@ void eeprom_write_defaults(uint16_t *p_signals, uint16_t *p_cell)
 	{
 		default_place = defaults;
 		defaults = default_place + 1u;
-		data = mem_read8(default_place);
+		data = FACTORY_SETTING_BYTE(default_place);
 		if (data == 0xFFu)
 			break;
 		cell = ((uint32_t)address << 8) | data;
 		eeprom_write(cell);
 		address++;
 	}
-	*p_signals = x;
-	*p_cell = d;
 	eeprom_write_sum(p_signals, p_cell);
 }
 
@@ -405,35 +401,32 @@ void eeprom_write_defaults(uint16_t *p_signals, uint16_t *p_cell)
 void eeprom_write_sum(uint16_t *p_signals, uint16_t *p_cell)
 {
 	uint8_t address = 0;
-	uint16_t cell = 0, x = 0;
+	uint16_t cell = 0;
 
 	eeprom_sum();
 	address = 0x7Eu;
 	cell = 0x7E00u | ram.eeprom_total_high;
 	eeprom_write(cell);
 	cell = ((uint32_t)(uint8_t)(address + 1u) << 8) | ram.eeprom_total_low;
-	x = eeprom_write(cell);
-	*p_signals = x;
+	*p_signals = eeprom_write(cell);
 	*p_cell = cell;
 }
 
 /* Adds up EEPROM 00-7D into the scratch word */
 void eeprom_sum(void)
 {
-	uint8_t total_low = 0;
-	uint16_t cell = 0;
+	uint8_t cell = 0;
+	uint16_t cell_2 = 0;
 	uint16_t new_total = 0;
 
-	total_low = 0u;
 	ram.eeprom_total = 0u;
 	ram.eeprom_sum_address = 0u;
 	do
 	{
-		cell = (total_low & 0xFFu) | ((uint32_t)ram.eeprom_sum_address << 8);
-		cell = eeprom_read(cell);
-		new_total = (cell & 0xFFu) + ram.eeprom_total;
-		total_low = (uint8_t)new_total;
-		ram.eeprom_total = ((uint32_t)(new_total >> 8) << 8) | (total_low & 0xFFu);
+		cell = ram.eeprom_sum_address;
+		cell_2 = eeprom_read(cell);
+		new_total = (cell_2 & 0xFFu) + ram.eeprom_total;
+		ram.eeprom_total = new_total;
 		ram.eeprom_sum_address++;
 	} while (ram.eeprom_sum_address < 0x7Eu);
 }

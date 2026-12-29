@@ -178,7 +178,7 @@ uint32_t game_run_step(uint16_t controls_port)
 uint16_t end_game(void)
 {
 	uint8_t players_left = 0;
-	uint16_t play_status = 0, request = 0, u = 0;
+	uint16_t palette_job = 0, play_status = 0, request = 0;
 	struct byte_variable *health_address = NULL;
 	uint8_t players_to_check = 0;
 
@@ -206,20 +206,20 @@ uint16_t end_game(void)
 	} while (players_to_check != 1u);
 	if (ram.players_going_on != 0u)
 	{
-		u = reset_for_game();
+		palette_job = reset_for_game();
 		ram.palette_request_kind = 1u;
 		request = 0xF00u;
-		u = palette_request(u, request);
+		palette_job = palette_request(palette_job, request);
 		ram.game_mode = 2u;
 		ram.mode_phase = 1u;
 		ram.game_step = 1u;
-		return u;
+		return palette_job;
 	}
-	u = reset_for_play();
+	palette_job = reset_for_play();
 	ram.game_mode = 1u;
 	ram.marge_state = 0u;
 	ram.homer_state = 0u;
 	ram.bart_state = 0u;
 	ram.lisa_state = 0u;
-	return u;
+	return palette_job;
 }

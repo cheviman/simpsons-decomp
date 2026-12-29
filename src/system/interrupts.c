@@ -18,11 +18,12 @@
 void irq_handler(void)
 {
 	uint32_t coin_dropped = 0;
-	uint8_t b = 0, control = 0, d = 0, output = 0, scroll_x_high = 0, sprite_control = 0;
-	uint16_t coin_bit = 0, controls = 0, controls_port = 0, port = 0, queue_place = 0, request = 0, slot = 0;
+	uint8_t coin_bit = 0, control = 0, output = 0, scroll_fraction_kept = 0, scroll_fraction_left = 0, sprite_control = 0;
+	uint16_t controls = 0, controls_port = 0, port = 0, queue_place = 0, request = 0, slot = 0;
 	uint8_t saved_board_control = 0;
 	uint8_t coin_port = 0, mode_before_firq = 0, test_inputs = 0, sound_irq_read = 0, watchdog_read = 0;
-	uint16_t sound_slot_place = 0, sound_command = 0, layer_a_x = 0, layer_a_chip_x = 0, layer_a_x_swapped = 0, layer_b_x = 0, layer_b_chip_x = 0, layer_b_x_swapped = 0, kept_layer_a_x = 0, kept_layer_a_y = 0, kept_layer_b_x = 0, kept_layer_b_y = 0, camera_x_low = 0, camera_y_low = 0, cemetery_scroll_low = 0;
+	uint16_t sound_command = 0, layer_a_x = 0, layer_a_chip_x = 0, layer_a_x_swapped = 0, layer_b_x = 0, layer_b_chip_x = 0, layer_b_x_swapped = 0, kept_layer_a_x = 0, kept_layer_a_y = 0, kept_layer_b_x = 0, kept_layer_b_y = 0, camera_x_low = 0, camera_y_low = 0, cemetery_scroll_low = 0;
+	struct queued_sound *sound_slot_place = NULL;
 
 	disable_irq();
 	io_write8(tile_chip_irq_control, 0xFBu);
@@ -85,14 +86,14 @@ void irq_handler(void)
 				}
 			}
 		}
-		coin_bit = 0x100u;
+		coin_bit = 1u;
 		coin_dropped = coin_inserted(coin_bit);
 		if (coin_dropped)
 		{
 			slot = ADDRESS(&ram.slot_credits);
 			add_coin(COIN_SLOT(slot));
 		}
-		coin_bit = 0x200u;
+		coin_bit = 2u;
 		coin_dropped = coin_inserted(coin_bit);
 		if (coin_dropped)
 		{
@@ -101,14 +102,14 @@ void irq_handler(void)
 		}
 		if (ram.four_coin_slots != 0u)
 		{
-			coin_bit = 0x400u;
+			coin_bit = 4u;
 			coin_dropped = coin_inserted(coin_bit);
 			if (coin_dropped)
 			{
 				slot = ADDRESS(&ram.slot_3_credits);
 				add_coin(COIN_SLOT(slot));
 			}
-			coin_bit = 0x800u;
+			coin_bit = 8u;
 			coin_dropped = coin_inserted(coin_bit);
 			if (coin_dropped)
 			{
@@ -132,9 +133,9 @@ void irq_handler(void)
 	queue_place = ram.sound_queue_read;
 	if (queue_place != ram.sound_queue_write)
 	{
-		sound_slot_place = queue_place;
-		queue_place = sound_slot_place + 2u;
-		sound_command = mem_read16(sound_slot_place);
+		sound_slot_place = QUEUED_SOUND(queue_place);
+		queue_place = ADDRESS(sound_slot_place) + 2u;
+		sound_command = sound_slot_place->command;
 		io_write16(sound_command_port, sound_command);
 		sound_irq_read = io_read8(sound_irq_port);
 		if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
@@ -166,8 +167,7 @@ void irq_handler(void)
 	read_controls(controls, controls_port);
 	layer_a_x = ram.layer_a_scroll_x;
 	layer_a_chip_x = layer_a_x - 0x5Au;
-	scroll_x_high = (layer_a_chip_x >> 8) & 1u;
-	layer_a_x_swapped = scroll_x_high | 0x1000u;
+	layer_a_x_swapped = ((layer_a_chip_x >> 8) & 1u) | 0x1000u;
 	io_write16(tile_chip_layer_a_x, ((uint32_t)(uint8_t)layer_a_chip_x << 8) | (uint8_t)layer_a_x_swapped);
 	io_write8(tile_chip_layer_a_y, (uint8_t)ram.layer_a_scroll_y - 0x10u);
 	control = ram.board_control & ~3u;
@@ -175,8 +175,7 @@ void irq_handler(void)
 	io_write8(board_control_register, control);
 	layer_b_x = ram.layer_b_scroll_x;
 	layer_b_chip_x = layer_b_x - 0x5Au;
-	scroll_x_high = (layer_b_chip_x >> 8) & 1u;
-	layer_b_x_swapped = scroll_x_high | 0x1000u;
+	layer_b_x_swapped = ((layer_b_chip_x >> 8) & 1u) | 0x1000u;
 	io_write16(tile_chip_layer_b_x, ((uint32_t)(uint8_t)layer_b_chip_x << 8) | (uint8_t)layer_b_x_swapped);
 	io_write8(tile_chip_layer_b_y, (uint8_t)ram.layer_b_scroll_y - 0x10u);
 	kept_layer_a_x = ram.layer_a_scroll_x;
@@ -195,17 +194,17 @@ void irq_handler(void)
 	ACROSS16(ram.last_stage_scroll_y, 1) = camera_y_low;
 	ram.last_cemetery_scroll_high = (uint8_t)(ram.cemetery_scroll >> 8u);
 	cemetery_scroll_low = (((uint32_t)(ram.cemetery_scroll & 0xFFu) << 8u) | ram.cemetery_scroll_fraction);
-	b = (uint8_t)cemetery_scroll_low;
-	ram.last_cemetery_scroll_low = ((uint32_t)(cemetery_scroll_low >> 8) << 8) | b;
+	scroll_fraction_left = (uint8_t)cemetery_scroll_low;
+	ram.last_cemetery_scroll_low = ((uint32_t)(cemetery_scroll_low >> 8) << 8) | scroll_fraction_left;
 	do
 	{
 	} while (ram.dma_pending != 0u);
 	ram.dma_pending = 1u;
-	d = b;
+	scroll_fraction_kept = scroll_fraction_left;
 	switch ((int8_t)(uint8_t)((uint32_t)ram.game_mode << 1))
 	{
 	case 0:
-		test_mode(d);
+		test_mode(scroll_fraction_kept);
 		break;
 	case 2:
 		attract(controls_port);

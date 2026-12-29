@@ -35,19 +35,16 @@ uint16_t enemy_climb_up_front(struct object *object, uint8_t step)
    stopped. */
 uint16_t enemy_climb_up_front_start(struct object *object)
 {
-	uint16_t floor_level = 0, speeds_table = 0;
-	uint8_t enemy_class = 0, step_level = 0, action_step = 0;
+	uint8_t step_level = 0;
+	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x84u;
 	step_level = object->enemy.step_level;
-	floor_level = (uint32_t)step_level << 8;
-	speeds_table = set_climb_speed(object, floor_level);
+	speeds_table = set_climb_speed(object, step_level);
 	object->x_speed = 0;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 	return speeds_table;
 }
 
@@ -96,19 +93,16 @@ uint16_t enemy_climb_up_back(struct object *object, uint8_t step)
    x speed stopped. */
 uint16_t enemy_climb_up_back_start(struct object *object)
 {
-	uint16_t floor_level = 0, speeds_table = 0;
-	uint8_t enemy_class = 0, step_level = 0, action_step = 0;
+	uint8_t step_level = 0;
+	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x85u;
 	step_level = object->enemy.step_level;
-	floor_level = (uint32_t)step_level << 8;
-	speeds_table = set_climb_speed(object, floor_level);
+	speeds_table = set_climb_speed(object, step_level);
 	object->x_speed = 0;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 	return speeds_table;
 }
 
@@ -143,19 +137,16 @@ uint16_t enemy_climb_up_left(struct object *object, uint8_t step)
    stopped. */
 uint16_t enemy_climb_up_left_start(struct object *object)
 {
-	uint16_t floor_level = 0, speeds_table = 0;
-	uint8_t enemy_class = 0, step_level = 0, action_step = 0;
+	uint8_t step_level = 0;
+	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x84u;
 	step_level = object->enemy.step_level;
-	floor_level = (uint32_t)step_level << 8;
-	speeds_table = set_climb_speed(object, floor_level);
+	speeds_table = set_climb_speed(object, step_level);
 	object->y_speed = 0;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 	return speeds_table;
 }
 
@@ -190,19 +181,16 @@ uint16_t enemy_climb_up_right(struct object *object, uint8_t step)
    (the same as the left climb's start). */
 uint16_t enemy_climb_up_right_start(struct object *object)
 {
-	uint16_t floor_level = 0, speeds_table = 0;
-	uint8_t enemy_class = 0, step_level = 0, action_step = 0;
+	uint8_t step_level = 0;
+	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x84u;
 	step_level = object->enemy.step_level;
-	floor_level = (uint32_t)step_level << 8;
-	speeds_table = set_climb_speed(object, floor_level);
+	speeds_table = set_climb_speed(object, step_level);
 	object->y_speed = 0;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 	return speeds_table;
 }
 
@@ -217,7 +205,6 @@ void enemy_move_right_until_landed(struct object *object)
 void enemy_fall_until_landed(struct object *object)
 {
 	uint32_t landed = 0;
-	uint8_t action_step = 0;
 
 	landed = apply_gravity(object);
 	if (landed)
@@ -225,8 +212,7 @@ void enemy_fall_until_landed(struct object *object)
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->timer = 4u;
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->action_step++;
 	}
 }
 
@@ -254,15 +240,11 @@ uint16_t enemy_hop_down_front(struct object *object, uint8_t step)
 /* Out of the hit checks, the jump animation and a hop up. */
 void enemy_hop_start(struct object *object)
 {
-	uint8_t enemy_class = 0, action_step = 0;
-
 	object->flags = 0x80u;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x84u;
 	object->z_speed = 0x600;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Hops down a step toward the back: a hop, back until it lands, waits and thinks again. */
@@ -289,15 +271,11 @@ uint16_t enemy_hop_down_back(struct object *object, uint8_t step)
 /* Out of the hit checks, the jump animation facing the back and a hop up. */
 void enemy_hop_back_start(struct object *object)
 {
-	uint8_t enemy_class = 0, action_step = 0;
-
 	object->flags = 0x80u;
-	enemy_class = object->enemy_class;
-	if (enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x85u;
 	object->z_speed = 0x600;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Hops down a step to the left: a hop, left until it lands, waits and thinks again. */

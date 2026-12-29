@@ -36,7 +36,7 @@ void title_show_notices(void)
    colour are reset and the attract moves to its next step */
 void title_end(void)
 {
-	uint16_t ignored16 = 0, request = 0, u = 0;
+	uint16_t ignored16 = 0, request = 0, sprite_place = 0;
 	uint8_t wait_left = 0;
 
 	title_scroll_layers();
@@ -46,10 +46,10 @@ void title_end(void)
 		return;
 	ram.layer_a_scroll_y = 0u;
 	ram.layer_b_scroll_y = 0u;
-	clear_objects(&ignored16, &u);
+	clear_objects(&ignored16, &sprite_place);
 	ram.palette_request_kind = 3u;
 	request = 0u;
-	palette_request(u, request);
+	palette_request(sprite_place, request);
 	ram.mode_step++;
 	ram.mode_phase = 0u;
 	ram.game_step = 0u;
@@ -61,20 +61,14 @@ void title_end(void)
 /* Slides the title's two tile layers a quarter of a pixel a frame, layer A one way and layer B the other */
 void title_scroll_layers(void)
 {
-	uint32_t carry = 0;
-	uint16_t layer_a_x_low = 0, old_layer_a_x_low = 0, new_layer_a_x_low = 0, layer_b_x_low = 0, old_layer_b_x_low = 0;
+	uint32_t moved_layer_a_x = 0, moved_layer_b_x = 0;
 
-	layer_a_x_low = ACROSS16(ram.layer_a_scroll_x, 1);
-	old_layer_a_x_low = layer_a_x_low;
-	new_layer_a_x_low = old_layer_a_x_low - 0x40u;
-	carry = old_layer_a_x_low < 0x40u;
-	ACROSS16(ram.layer_a_scroll_x, 1) = new_layer_a_x_low;
-	ram.layer_a_scroll_x = (ram.layer_a_scroll_x & 0xFFu) | (((uint8_t)(ram.layer_a_scroll_x >> 8u) - carry & 0xFFu) << 8u);
-	layer_b_x_low = ACROSS16(ram.layer_b_scroll_x, 1);
-	old_layer_b_x_low = layer_b_x_low;
-	carry = (uint16_t)(old_layer_b_x_low + 0x40u) < old_layer_b_x_low;
-	ACROSS16(ram.layer_b_scroll_x, 1) = old_layer_b_x_low + 0x40u;
-	ram.layer_b_scroll_x = (ram.layer_b_scroll_x & 0xFFu) | (((uint8_t)(ram.layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
+	moved_layer_a_x = (((uint32_t)ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) - 0x40u;
+	ram.layer_a_scroll_x = moved_layer_a_x >> 8;
+	ram.layer_a_scroll_x_fraction = moved_layer_a_x;
+	moved_layer_b_x = (((uint32_t)ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + 0x40u;
+	ram.layer_b_scroll_x = moved_layer_b_x >> 8;
+	ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 }
 
 /* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
@@ -108,7 +102,7 @@ void coin_title_start(void)
    two halves apart */
 void coin_title_draw(void)
 {
-	uint16_t command = 0, ignored16 = 0, u = 0;
+	uint16_t command = 0, ignored16 = 0, sprite_place = 0;
 	uint8_t discarded_read = 0;
 
 	if (ram.layer_clear_pending != 0u)
@@ -118,8 +112,8 @@ void coin_title_draw(void)
 	io_write8(tile_chip_scroll_control, 0u);
 	command = 0u;
 	queue_sound(command);
-	clear_objects(&ignored16, &u);
-	attract_title_draw(u);
+	clear_objects(&ignored16, &sprite_place);
+	attract_title_draw(sprite_place);
 	ram.layer_a_scroll_x = 0xFF80u;
 	ram.layer_b_scroll_x = 0x80u;
 }

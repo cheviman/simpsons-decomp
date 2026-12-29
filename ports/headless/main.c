@@ -111,11 +111,12 @@ static void finish(void)
 static void dump_memories(uint64_t frame)
 {
 	static uint8_t work_ram[SIMPSONS_WORK_RAM_SIZE];
+	static uint8_t tile_ram[SIMPSONS_TILE_RAM_SIZE];
 	const struct { const char *name; const uint8_t *data; size_t size; } memories[] = {
 		{ "work_ram", work_ram, sizeof(work_ram) },
 		{ "extra_ram", simpsons_board.extra_ram, sizeof(simpsons_board.extra_ram) },
 		{ "palette", simpsons_board.palette, sizeof(simpsons_board.palette) },
-		{ "tile_ram", simpsons_board.tile_ram, sizeof(simpsons_board.tile_ram) },
+		{ "tile_ram", tile_ram, sizeof(tile_ram) },
 		{ "sprite_ram", simpsons_board.sprite_ram, sizeof(simpsons_board.sprite_ram) },
 		{ "object_ram", simpsons_board.object_ram, sizeof(simpsons_board.object_ram) },
 		{ "eeprom", simpsons_board.eeprom.data, sizeof(simpsons_board.eeprom.data) },
@@ -123,6 +124,7 @@ static void dump_memories(uint64_t frame)
 
 	for (uint32_t offset = 0; offset < SIMPSONS_WORK_RAM_SIZE; offset++)
 		work_ram[offset] = *simpsons_work_ram_byte((uint16_t)(SIMPSONS_WORK_RAM + offset));
+	simpsons_tile_ram_copy(tile_ram);
 	for (size_t index = 0; index < sizeof(memories) / sizeof(memories[0]); index++)
 	{
 		char path[1024];

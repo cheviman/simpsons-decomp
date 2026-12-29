@@ -17,9 +17,9 @@ void next_random(void)
 	uint16_t old_random = 0;
 	uint16_t saved_random = 0;
 
-	old_random = ACROSS16(ram.random_number, 0);
+	old_random = ram.random_state;
 	saved_random = old_random;
-	old_random += ACROSS16(ram.random_number, 0);
-	ACROSS16(ram.random_number, 0) = old_random;
-	ACROSS16(ram.random_number, 0) = old_random + ACROSS16(ram.random_number, 0) + saved_random + 0x3711u;
+	old_random += ram.random_state;
+	ram.random_state = old_random;
+	ram.random_state = old_random + ram.random_state + saved_random + 0x3711u;
 }

@@ -15,21 +15,17 @@
 uint16_t shaken_bit_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t attributes = 0, parameter = 0, state = 0;
 
 	setup = shaken_bit_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	attributes = object->attributes;
-	object->attributes = (attributes & 0xCFu) | 0x10u;
+	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->flags = 0x80u;
 	object->timer = 0x20u;
 	object->x_speed = 0x20;
 	object->z_speed = -0x100;
-	parameter = object->parameter;
-	if (parameter != 0u)
+	if (object->parameter != 0u)
 		object->animation = 0x90u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return setup;
 }
 
@@ -37,34 +33,24 @@ uint16_t shaken_bit_start(struct object *object)
 void shaken_bit_fall(struct object *object)
 {
 	uint8_t timer = 0;
-	uint16_t z = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
-	if (timer != 1u)
-	{
-		z = object->z;
-		if (z < 0x10u)
-			object->flags = 0u;
-		return;
-	}
-	object->flags = 0u;
+	if (timer == 1u || object->z < 0x10u)
+		object->flags = 0u;
 }
 
 /* Sets up the object sitting on the shaking scenery. */
 uint16_t shaken_object_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t attributes = 0, state = 0;
 
 	setup = shaken_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
-	attributes = object->attributes;
-	object->attributes = (attributes & 0xCFu) | 0x10u;
+	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->parameter = 0x1Cu;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return setup;
 }
 
@@ -72,16 +58,12 @@ uint16_t shaken_object_start(struct object *object)
 uint16_t shaken_object_wait(struct object *object)
 {
 	struct object *scenery = NULL;
-	uint8_t state = 0;
-	struct object *parent = NULL;
 
-	parent = OBJECT(object->parent);
-	scenery = parent;
+	scenery = OBJECT(object->parent);
 	if ((scenery->flags & 0x40u) == 0u)
 	{
 		object->flags = 0x88u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 	return ADDRESS(scenery);
 }
@@ -90,7 +72,6 @@ uint16_t shaken_object_wait(struct object *object)
 void shaken_object_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint8_t state = 0;
 
 	landed = vector_apply_gravity(object);
 	if (landed)
@@ -98,31 +79,30 @@ void shaken_object_fall(struct object *object)
 		object->flags = 0x88u;
 		object->x_speed = 0x200;
 		object->z_speed = 0x200;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* Lands for good: becomes a throwable (list 1 type 01) and lets out a buzzing chaser. */
 uint16_t shaken_object_land(struct object *object, uint16_t states)
 {
-	uint32_t negative = 0, carry = 0;
+	uint32_t no_floor = 0, landed = 0;
 	uint16_t child_object = 0, floor_cell = 0;
-	struct object *chaser = NULL;
+	struct object *chaser = OBJECT(0u);
 
-	carry = vector_apply_gravity(object);
-	if (carry == 0u)
+	landed = vector_apply_gravity(object);
+	if (landed == 0u)
 		return states;
 	object->x_speed = 0;
 	floor_cell = 0u;
-	vector_floor_at_offset(object, &floor_cell, &negative);
+	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	if ((int8_t)(floor_cell >> 8) >= 0)
 	{
 		object->type = 1;
 		object->state = 0u;
 		leftover_y = shaken_object_land_child_ADDRESS;
 		child_object = shaken_object_land_child_ADDRESS;
-		spawn_list_2_child(object, child_object, &chaser, &carry);
+		spawn_list_2_child(object, child_object, &chaser, &landed);
 		return ADDRESS(chaser);
 	}
 	object->flags = 0u;
@@ -132,18 +112,13 @@ uint16_t shaken_object_land(struct object *object, uint16_t states)
 /* When hit by something 0050 or more over its floor, starts the reaction to a hit from above. */
 struct object *shaking_scenery_check_hit_from_above(struct object *object, struct object *hitter)
 {
-	uint8_t state = 0;
-	uint16_t z = 0, floor_z = 0, height_above_floor = 0;
-	struct object *hit_by = NULL;
+	uint16_t z = 0, height_above_floor = 0;
 
-	state = object->state;
-	if ((int8_t)state >= 0 && (object->flags & 0x20u) != 0u)
+	if ((int8_t)object->state >= 0 && (object->flags & 0x20u) != 0u)
 	{
-		hit_by = OBJECT(object->hit_by);
-		hitter = hit_by;
+		hitter = OBJECT(object->hit_by);
 		z = hitter->z;
-		floor_z = object->floor_z;
-		height_above_floor = z - floor_z;
+		height_above_floor = z - object->floor_z;
 		if (height_above_floor >= 0x50u)
 		{
 			object->flags = 0x80u;
@@ -167,10 +142,10 @@ void shaking_scenery_idle(void)
 uint16_t shaking_scenery_start(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
-	uint32_t carry = 0;
+	uint32_t slot_found = 0;
 	uint8_t parameter = 0, start_animation = 0, variant = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, object_16_animation_run = 0, pattern_start = 0, setup = 0;
-	uint8_t parameter_2 = 0, masked_parameter = 0, attributes = 0, parameter_3 = 0, state = 0;
+	uint8_t parameter_2 = 0, masked_parameter = 0;
 	uint16_t pattern = 0, kind = 0, first = 0, third = 0, old_y = 0, new_y = 0;
 
 	setup = shaking_scenery_setup_ADDRESS;
@@ -183,8 +158,7 @@ uint16_t shaking_scenery_start(struct object *object)
 		parameter = masked_parameter;
 		if (masked_parameter == 0u)
 		{
-			attributes = object->attributes;
-			object->attributes = (attributes & 0xCFu) | 0x20u;
+			object->attributes = (object->attributes & 0xCFu) | 0x20u;
 			object->flags = 0x80u;
 			return setup;
 		}
@@ -192,17 +166,17 @@ uint16_t shaking_scenery_start(struct object *object)
 		if (parameter != 1u)
 		{
 			leftover_y = shaking_scenery_child_4_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &carry);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 			variant = 2u;
 		}
 		else
 		{
 			leftover_y = shaking_scenery_child_1_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &carry);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 			leftover_y = shaking_scenery_child_2_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &carry);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 			leftover_y = shaking_scenery_child_3_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &carry);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 			variant = 0u;
 		}
 	}
@@ -216,8 +190,7 @@ uint16_t shaking_scenery_start(struct object *object)
 	object->animation = start_animation;
 	object->shaking_scenery.kept_animation = start_animation;
 	object->shaking_scenery.standing_animation = start_animation;
-	parameter_3 = object->parameter;
-	object_16_animation_run = object_16_animation_runs_ADDRESS + (int8_t)(((uint32_t)parameter_3 << 1) << 1);
+	object_16_animation_run = object_16_animation_runs_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
 	first = (((uint32_t)OBJECT_16_ANIMATION_RUN(object_16_animation_run)->first << 8u) | OBJECT_16_ANIMATION_RUN(object_16_animation_run)->second);
 	object->shaking_scenery.shake_animation_1 = (uint8_t)(first >> 8u);
 	object->shaking_scenery.shake_animation_2 = (uint8_t)first;
@@ -225,8 +198,7 @@ uint16_t shaking_scenery_start(struct object *object)
 	object->shaking_scenery.shake_animation_3 = (uint8_t)(third >> 8u);
 	object->shaking_scenery.shake_animation_4 = (uint8_t)third;
 	object->shaking_scenery.food_left = 5u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	old_y = object->y;
 	new_y = old_y - 2u;
 	object->y = new_y;
@@ -240,11 +212,9 @@ uint16_t scenery_block_floor(struct object *object)
 	uint16_t cell_address = 0, floor_cell = 0;
 	struct floor_cell *floor_place = NULL;
 	uint8_t cell_or_column = 0, floor_row_high = 0;
-	uint8_t blocked = 0, floor_column_2 = 0, columns_to_block = 0;
-	uint16_t floor_row = 0;
+	uint8_t columns_to_block = 0;
 
-	blocked = object->blocked;
-	object->blocked = blocked + 1u;
+	object->blocked++;
 	floor_cell_under(object, &cell_address, &floor_cell);
 	old_cell = (uint8_t)(floor_cell >> 8);
 	cell_or_column = old_cell;
@@ -259,14 +229,12 @@ uint16_t scenery_block_floor(struct object *object)
 	object->scenery.floor_column = floor_column;
 	object->scenery.floor_row = ((uint32_t)floor_row_high << 8) | (floor_column & 0xC0u);
 	ram.floor_columns_left = 3u;
-	floor_column_2 = object->scenery.floor_column;
-	column = floor_column_2 - 2u;
+	column = object->scenery.floor_column - 2u;
 	no_floor = 0xFFu;
 	do
 	{
-		floor_row = object->scenery.floor_row;
 		column &= 0x3Fu;
-		floor_place = FLOOR_CELL(floor_row + column);
+		floor_place = FLOOR_CELL(object->scenery.floor_row + column);
 		floor_place->value = no_floor;
 		column++;
 		columns_to_block = ram.floor_columns_left;
@@ -282,11 +250,9 @@ uint16_t scenery_block_floor(struct object *object)
 uint16_t shaking_scenery_shake_steps(struct object *object)
 {
 	uint16_t step_handlers = 0;
-	uint8_t action_step = 0;
 
 	step_handlers = shaking_scenery_shake_step_handlers_ADDRESS;
-	action_step = object->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
 	{
 	case 0:
 		shaking_scenery_shake(object);
@@ -311,33 +277,25 @@ uint16_t shaking_scenery_shake_steps(struct object *object)
 void shaking_scenery_shake(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t shake_animation = 0, action_step = 0;
 
 	command = 0x4800u;
 	vector_queue_sound(command);
-	shake_animation = object->shaking_scenery.shake_animation_1;
-	object->animation = shake_animation;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->animation = object->shaking_scenery.shake_animation_1;
+	object->action_step++;
 }
 
 /* After the first animation, the second; at its mark, sound 0C01. */
 void shaking_scenery_shake_second(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t animation_flags = 0, shake_animation = 0, action_step = 0, animation_flags_2 = 0;
 
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
-		shake_animation = object->shaking_scenery.shake_animation_2;
-		object->animation = shake_animation;
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->animation = object->shaking_scenery.shake_animation_2;
+		object->action_step++;
 		return;
 	}
-	animation_flags_2 = object->animation_flags;
-	if ((animation_flags_2 & 2u) == 0u)
+	if ((object->animation_flags & 2u) == 0u)
 		return;
 	command = 0xC01u;
 	vector_queue_sound(command);
@@ -346,44 +304,30 @@ void shaking_scenery_shake_second(struct object *object)
 /* After the second animation, the third. */
 void shaking_scenery_shake_third(struct object *object)
 {
-	uint8_t animation_flags = 0, shake_animation = 0, action_step = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
-		shake_animation = object->shaking_scenery.shake_animation_3;
-		object->animation = shake_animation;
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->animation = object->shaking_scenery.shake_animation_3;
+		object->action_step++;
 	}
 }
 
 /* After the third animation, the fourth. */
 void shaking_scenery_shake_fourth(struct object *object)
 {
-	uint8_t animation_flags = 0, shake_animation = 0, action_step = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
-		shake_animation = object->shaking_scenery.shake_animation_4;
-		object->animation = shake_animation;
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->animation = object->shaking_scenery.shake_animation_4;
+		object->action_step++;
 	}
 }
 
 /* After the fourth animation, goes back to standing. */
 void shaking_scenery_shake_end(struct object *object)
 {
-	uint8_t animation_flags = 0, kept_animation = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
 		object->flags = 0xC0u;
-		kept_animation = object->shaking_scenery.kept_animation;
-		object->animation = kept_animation;
+		object->animation = object->shaking_scenery.kept_animation;
 		object->state = 1u;
 	}
 }
@@ -392,11 +336,9 @@ void shaking_scenery_shake_end(struct object *object)
 uint16_t shaking_scenery_hit_from_above_steps(struct object *object)
 {
 	uint16_t action_handlers = 0;
-	uint8_t action = 0;
 
 	action_handlers = shaking_scenery_hit_from_above_actions_ADDRESS;
-	action = object->action;
-	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
 	{
 	case 0:
 		return ADDRESS(shaking_scenery_drop_bit(object));
@@ -412,16 +354,12 @@ struct object *shaking_scenery_drop_bit(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
-	struct object *dropped_bit = NULL;
-	uint8_t standing_animation = 0, action = 0, kind = 0;
+	struct object *dropped_bit = OBJECT(0u);
 
-	standing_animation = object->shaking_scenery.standing_animation;
-	object->animation = standing_animation + 1u;
+	object->animation = object->shaking_scenery.standing_animation + 1u;
 	object->timer = 0x20u;
-	action = object->action;
-	object->action = action + 1u;
-	kind = object->kind;
-	if (kind != 0xFu)
+	object->action++;
+	if (object->kind != 0xFu)
 	{
 		leftover_y = shaking_scenery_bit_2_ADDRESS;
 		vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found);
@@ -436,11 +374,9 @@ struct object *shaking_scenery_drop_bit(struct object *object)
 uint16_t shaking_scenery_hit_steps(struct object *object)
 {
 	uint16_t action_handlers = 0;
-	uint8_t action = 0;
 
 	action_handlers = shaking_scenery_hit_actions_ADDRESS;
-	action = object->action;
-	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
 	{
 	case 0:
 		return ADDRESS(shaking_scenery_drop_food(object));
@@ -457,9 +393,9 @@ struct object *shaking_scenery_drop_food(struct object *object)
 	uint32_t slot_found = 0;
 	uint8_t food_parameter = 0, pattern_byte = 0;
 	uint16_t command = 0, food_data = 0, ignored16 = 0;
-	struct object *food = NULL;
-	uint8_t standing_animation = 0, action = 0, food_left = 0, food_left_2 = 0, food_flags = 0;
-	uint16_t pattern = 0, hit_by = 0;
+	struct object *food = OBJECT(0u);
+	uint8_t food_left = 0;
+	struct object *hit_by = NULL;
 
 	leftover_y = shaking_scenery_drop_food_child_ADDRESS;
 	vector_spawn_child(object, &food_data, &food, &ignored16, &slot_found);
@@ -467,40 +403,31 @@ struct object *shaking_scenery_drop_food(struct object *object)
 	{
 		command = 0x1C00u;
 		vector_queue_sound(command);
-		standing_animation = object->shaking_scenery.standing_animation;
-		object->animation = standing_animation + 1u;
+		object->animation = object->shaking_scenery.standing_animation + 1u;
 		object->timer = 0x20u;
-		action = object->action;
-		object->action = action + 1u;
+		object->action++;
 		leftover_y = food_data;
 		return food;
 	}
-	pattern = object->shaking_scenery.pattern;
-	food_data = pattern;
+	food_data = object->shaking_scenery.pattern;
 	food_left = object->shaking_scenery.food_left;
 	object->shaking_scenery.food_left = food_left - 1u;
 	if (food_left == 1u)
 		object->vitality = 0u;
-	food_left_2 = object->shaking_scenery.food_left;
-	pattern_byte = FOOD_PATTERN(food_data + (food_left_2 & 0xFu));
+	pattern_byte = FOOD_PATTERN(food_data + (object->shaking_scenery.food_left & 0xFu));
 	ram.food_state = pattern_byte;
 	if (ram.player_count <= (pattern_byte >> 1) >> 1)
-	{
-		food_flags = object->shaking_scenery.food_flags;
-		food_parameter = food_flags;
-	}
+		food_parameter = object->shaking_scenery.food_flags;
 	else
 		food_parameter = ram.food_state;
 	food->parameter = food_parameter;
-	hit_by = object->hit_by;
-	food->behaviour = hit_by;
+	hit_by = OBJECT(object->hit_by);
+	food->food_jump_out.source = ADDRESS(hit_by);
 	command = 0x1C00u;
 	vector_queue_sound(command);
-	standing_animation = object->shaking_scenery.standing_animation;
-	object->animation = standing_animation + 1u;
+	object->animation = object->shaking_scenery.standing_animation + 1u;
 	object->timer = 0x20u;
-	action = object->action;
-	object->action = action + 1u;
+	object->action++;
 	leftover_y = food_data;
 	return food;
 }
@@ -508,14 +435,13 @@ struct object *shaking_scenery_drop_food(struct object *object)
 /* After 32 frames, goes back to standing. */
 void shaking_scenery_recover(struct object *object)
 {
-	uint8_t timer = 0, standing_animation = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		standing_animation = object->shaking_scenery.standing_animation;
-		object->animation = standing_animation;
+		object->animation = object->shaking_scenery.standing_animation;
 		object->state = 1u;
 		object->flags = 0xC0u;
 		object->action = 0u;

@@ -30,57 +30,40 @@ void dream_wave_straighten(void)
 /* The dream's wave: straight lines, line scroll on, the wave's size 0 (no scenario reaches it). */
 void dream_wave_start(void)
 {
-	uint8_t previous_wave_size = 0, previous_wave_phase = 0, wave_step = 0;
-
 	dream_wave_straighten();
-	io_write16(bonus_title_step, 0u);
-	io_write16(bonus_title_frames, 0u);
-	previous_wave_size = io_read8(dream_wave_size);
-	io_write8(dream_wave_size, 0u);
-	previous_wave_phase = io_read8(scene_layer_b_speed);
-	io_write8(scene_layer_b_speed, 0u);
+	ram.dream_wave_unread_word = 0u;
+	ram.bonus_title_frames = 0u;
+	ram.dream_wave_size = 0u;
+	ram.dream_wave_phase = 0u;
 	io_write8(tile_chip_scroll_control, 3u);
-	wave_step = io_read8(dream_wave_step);
-	io_write8(dream_wave_step, wave_step + 1u);
+	ram.dream_wave_step++;
 }
 
 /* The dream's wave: draws it growing 8 a frame up to C0 (no scenario reaches it). */
 void dream_wave_grow(void)
 {
 	uint8_t size = 0;
-	uint8_t wave_size = 0, wave_size_before = 0, grown_size = 0, wave_step = 0;
 
-	wave_size = io_read8(dream_wave_size);
-	size = wave_size;
+	size = ram.dream_wave_size;
 	dream_wave_draw_lines(size);
-	wave_size_before = io_read8(dream_wave_size);
-	io_write8(dream_wave_size, wave_size_before + 8u);
-	grown_size = io_read8(dream_wave_size);
-	if (grown_size >= 0xC0u)
-	{
-		wave_step = io_read8(dream_wave_step);
-		io_write8(dream_wave_step, wave_step + 1u);
-	}
+	ram.dream_wave_size += 8u;
+	if (ram.dream_wave_size >= 0xC0u)
+		ram.dream_wave_step++;
 }
 
 /* The dream's wave: draws it at its size (no scenario reaches it). */
 void dream_wave_keep(void)
 {
 	uint8_t size = 0;
-	uint8_t wave_size = 0;
 
-	wave_size = io_read8(dream_wave_size);
-	size = wave_size;
+	size = ram.dream_wave_size;
 	dream_wave_draw_lines(size);
 }
 
 /* The dream's wave going away, by its step: full, held, shrinking, done. */
 void dream_wave_fade_out(void)
 {
-	uint8_t wave_step = 0;
-
-	wave_step = io_read8(dream_wave_step);
-	switch ((int8_t)(uint8_t)((uint32_t)wave_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.dream_wave_step << 1))
 	{
 	case 0:
 		dream_wave_start_full();
@@ -100,47 +83,37 @@ void dream_wave_fade_out(void)
 /* The dream's wave: starts it at full size, line scroll on. */
 void dream_wave_start_full(void)
 {
-	uint8_t previous_wave_phase = 0, wave_step = 0;
-
-	previous_wave_phase = io_read8(scene_layer_b_speed);
-	io_write8(scene_layer_b_speed, 0u);
-	io_write8(dream_wave_size, 0xC0u);
+	ram.dream_wave_phase = 0u;
+	ram.dream_wave_size = 0xC0u;
 	io_write8(tile_chip_scroll_control, 3u);
-	io_write8(dream_wave_hold_frames, 0x40u);
-	wave_step = io_read8(dream_wave_step);
-	io_write8(dream_wave_step, wave_step + 1u);
+	ram.dream_wave_hold_frames = 0x40u;
+	ram.dream_wave_step++;
 }
 
 /* The dream's wave: draws it at full size for 64 frames. */
 void dream_wave_hold(void)
 {
 	uint8_t size = 0;
-	uint8_t wave_size = 0, hold_frames_left = 0, wave_step = 0;
+	uint8_t hold_frames_left = 0;
 
-	wave_size = io_read8(dream_wave_size);
-	size = wave_size;
+	size = ram.dream_wave_size;
 	dream_wave_draw_lines(size);
-	hold_frames_left = io_read8(dream_wave_hold_frames);
-	io_write8(dream_wave_hold_frames, hold_frames_left - 1u);
+	hold_frames_left = ram.dream_wave_hold_frames;
+	ram.dream_wave_hold_frames = hold_frames_left - 1u;
 	if (hold_frames_left == 1u)
-	{
-		wave_step = io_read8(dream_wave_step);
-		io_write8(dream_wave_step, wave_step + 1u);
-	}
+		ram.dream_wave_step++;
 }
 
 /* The dream's wave: draws it 2 smaller each frame; at nothing, line scroll off. */
 void dream_wave_shrink(void)
 {
 	uint8_t size = 0, size_2 = 0;
-	uint8_t wave_size = 0, wave_size_before = 0, previous_line_scroll_mode = 0, wave_step = 0;
+	uint8_t previous_line_scroll_mode = 0;
 
-	wave_size = io_read8(dream_wave_size);
-	size = wave_size;
+	size = ram.dream_wave_size;
 	dream_wave_draw_lines(size);
-	wave_size_before = io_read8(dream_wave_size);
-	size_2 = wave_size_before - 2u;
-	io_write8(dream_wave_size, size_2);
+	size_2 = ram.dream_wave_size - 2u;
+	ram.dream_wave_size = size_2;
 	if (size_2 != 0u)
 	{
 		dream_wave_done();
@@ -148,8 +121,7 @@ void dream_wave_shrink(void)
 	}
 	previous_line_scroll_mode = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
-	wave_step = io_read8(dream_wave_step);
-	io_write8(dream_wave_step, wave_step + 1u);
+	ram.dream_wave_step++;
 	dream_wave_done();
 }
 
@@ -162,35 +134,29 @@ void dream_wave_done(void)
    the given size; the wave moves 2 a frame. */
 void dream_wave_draw_lines(uint8_t size)
 {
-	uint8_t line_offset_high = 0, line_offset_low = 0, scroll_high = 0;
+	uint8_t line_offset_high = 0, line_offset_low = 0;
 	uint16_t line_scroll = 0, line_wave_offset = 0;
-	uint8_t previous_line_count = 0, wave_line = 0, wave_phase = 0, line_wave_size = 0, lines_left_before = 0, wave_phase_before = 0;
+	uint8_t lines_left_before = 0;
 	uint16_t line_x_scroll = 0, swapped_scroll = 0, written_place = 0;
 
-	io_write8(scene_shared_value, size);
-	previous_line_count = io_read8(dream_wave_line);
-	io_write8(dream_wave_line, 0u);
+	ram.dream_wave_line_size = size;
+	ram.dream_wave_line = 0u;
 	line_scroll = tile_chip_layer_a_x;
 	do
 	{
-		wave_line = io_read8(dream_wave_line);
-		wave_phase = io_read8(scene_layer_b_speed);
-		line_wave_size = io_read8(scene_shared_value);
-		line_wave_offset = ((uint32_t)(uint8_t)((uint32_t)(wave_line + wave_phase) << 1) << 8) | line_wave_size;
+		line_wave_offset = ((uint32_t)(uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | ram.dream_wave_line_size;
 		line_wave_offset = wave_sine(line_wave_offset);
 		line_offset_high = (uint8_t)(line_wave_offset >> 8);
 		line_offset_low = (uint8_t)line_wave_offset;
 		line_x_scroll = (((uint32_t)line_offset_high << 8) | line_offset_low) + 0x196u;
-		scroll_high = (line_x_scroll >> 8) & 1u;
-		swapped_scroll = scroll_high | 0x1000u;
+		swapped_scroll = ((line_x_scroll >> 8) & 1u) | 0x1000u;
 		written_place = line_scroll;
 		line_scroll = written_place + 2u;
 		mem_write16(written_place, ((uint32_t)(uint8_t)line_x_scroll << 8) | (uint8_t)swapped_scroll);
-		lines_left_before = io_read8(dream_wave_line);
-		io_write8(dream_wave_line, lines_left_before - 1u);
+		lines_left_before = ram.dream_wave_line;
+		ram.dream_wave_line = lines_left_before - 1u;
 	} while (lines_left_before != 1u);
-	wave_phase_before = io_read8(scene_layer_b_speed);
-	io_write8(scene_layer_b_speed, wave_phase_before - 2u);
+	ram.dream_wave_phase -= 2u;
 }
 
 /* The sine of an angle (256 to a turn) times a size (wave_cosines). */

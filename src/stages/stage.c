@@ -25,7 +25,7 @@ void stage_opening(void)
 		return;
 	}
 	ram.scene_running = 1u;
-	run_child_objects(0u);
+	run_child_objects(OBJECT(0u));
 	routine_record = scene_routines_ADDRESS + (int8_t)(((uint32_t)ram.scene << 1) << 1);
 	ram.window_bank = SCENE_ROUTINE(routine_record)->bank;
 	set_lines(ram.window_bank);
@@ -79,7 +79,7 @@ void stage_opening(void)
    the players' handling and the check that someone still plays */
 void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 {
-	uint16_t ignored16 = 0, u = 0;
+	uint16_t coin_slot = 0, ignored16 = 0;
 
 	ram.window_bank = 0x20u;
 	set_lines(ram.window_bank);
@@ -88,7 +88,7 @@ void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 	spawn_stage_objects();
 	run_list_1_objects(&ignored16, p_left_caller);
 	*p_left_caller = run_enemies(*p_left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	run_stage_event();
 	ram.window_bank = 0x1Cu;
 	set_lines(ram.window_bank);
@@ -99,9 +99,9 @@ void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(ignored16);
-	u = update_players();
-	u = game_phase_check(u);
-	*p_coin_slot = u;
+	coin_slot = update_players();
+	coin_slot = game_phase_check(coin_slot);
+	*p_coin_slot = coin_slot;
 }
 
 /* Sets the stage's and both tile layers' scroll x (and their last frame's copies) and clears the layers'
@@ -135,7 +135,7 @@ void set_scroll_y(uint16_t scroll_y)
 /* Marks the stage over for the players' objects, clears the enemies and moves to the next phase */
 void stage_over(void)
 {
-	io_write8(players_stop_request, 1u);
+	ram.players_stop_request = 1u;
 	clear_enemy_objects();
 	ram.step_phase++;
 	update_players();
@@ -147,17 +147,15 @@ void stage_players_exit(uint32_t *p_left_caller, uint32_t *p_players_out)
 {
 	uint32_t players_out = *p_players_out;
 	uint16_t ignored16 = 0;
-	uint8_t players_signal = 0;
 
 	ram.scene_running = 1u;
 	run_list_1_objects(&ignored16, p_left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	ram.window_bank = 0x1Cu;
 	set_lines(ram.window_bank);
 	player_run_all();
 	update_players();
-	players_signal = io_read8(players_all_idle);
-	if (players_signal == 0u)
+	if (ram.players_all_idle == 0u)
 		players_out = scene_routine_nothing();
 	else
 	{

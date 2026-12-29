@@ -12,25 +12,21 @@
 #include "game.h"
 
 /* Sets the rising zombie up, hidden, with its wait, flags and the step it starts at from
-   kind_91_appearances, and the object at work RAM 1854 to drift toward. */
+   rising_zombie_appearances, and the object kept in stage_kept_object_2 to drift toward. */
 uint16_t rising_zombie_setup(struct object *object)
 {
 	uint16_t setup = 0, start = 0;
-	uint8_t parameter = 0;
-	uint16_t drift_object = 0, wait = 0, step = 0;
+	uint16_t wait = 0;
 
 	setup = rising_zombie_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 4u;
-	drift_object = io_read16(stage_kept_object_2);
-	object->rising_zombie.drift_target = drift_object;
-	parameter = object->parameter;
-	start = kind_91_appearances_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
+	object->rising_zombie.drift_target = ram.stage_kept_object_2;
+	start = rising_zombie_appearances_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
 	wait = (((uint32_t)APPEARANCE(start)->wait << 8u) | APPEARANCE(start)->flags);
 	object->timer = wait >> 8;
 	object->attributes = wait;
-	step = (((uint32_t)APPEARANCE(start)->step << 8u) | APPEARANCE(start)->unused);
-	object->state = step >> 8;
+	object->state = (((uint32_t)APPEARANCE(start)->step << 8u) | APPEARANCE(start)->unused) >> 8;
 	return start;
 }
 
@@ -38,7 +34,7 @@ uint16_t rising_zombie_setup(struct object *object)
 void rising_zombie_wait(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -46,8 +42,7 @@ void rising_zombie_wait(struct object *object)
 		return;
 	object->flags = 0x80u;
 	object->animation = 0x92u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	command = 0x7B00u;
 	vector_queue_sound(command);
 }
@@ -55,44 +50,35 @@ void rising_zombie_wait(struct object *object)
 /* When the rising animation ends, plays the climbing-out one. */
 void rising_zombie_climb_out(struct object *object)
 {
-	uint8_t animation_flags = 0, state = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
 		object->animation = 0x87u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
-/* When the climbing-out animation ends, takes the direction toward its object (field 40) and waits 64
-   frames. */
+/* When the climbing-out animation ends, takes the direction toward the object it drifts to
+   (drift_target) and waits 64 frames. */
 uint16_t rising_zombie_aim(struct object *object, uint16_t drift_target)
 {
 	uint8_t direction = 0;
 	uint16_t aim = 0;
-	uint8_t animation_flags = 0, state = 0;
-	uint16_t drift_target_2 = 0;
 
-	animation_flags = object->animation_flags;
-	if ((animation_flags & 1u) == 0u)
+	if ((object->animation_flags & 1u) == 0u)
 		return drift_target;
-	drift_target_2 = object->rising_zombie.drift_target;
-	drift_target = drift_target_2;
+	drift_target = object->rising_zombie.drift_target;
 	aim = vector_direction_to(object, OBJECT(drift_target));
 	direction = (uint8_t)(aim >> 8);
 	object->rising_zombie.direction = direction;
 	object->timer = 0x40u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return drift_target;
 }
 
 /* Counts the wait down, then plays animation 94. */
 void rising_zombie_stand(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -100,22 +86,17 @@ void rising_zombie_stand(struct object *object)
 	{
 		object->timer = 0x80u;
 		object->animation = 0x94u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* When that animation ends, plays animation 99. */
 void rising_zombie_rise_up(struct object *object)
 {
-	uint8_t animation_flags = 0, state = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
 		object->animation = 0x99u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
@@ -123,84 +104,67 @@ void rising_zombie_rise_up(struct object *object)
 void rising_zombie_set_off(struct object *object)
 {
 	uint16_t heading = 0;
-	uint8_t timer = 0, direction = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	direction = object->rising_zombie.direction;
-	heading = ((uint32_t)direction << 8) | 0xCu;
+	heading = ((uint32_t)object->rising_zombie.direction << 8) | 0xCu;
 	vector_set_speed_by_direction(object, heading);
 	object->animation = 0x9Au;
 	object->timer = 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
 /* Counts the drift down, then stops its move in depth. */
 void rising_zombie_drift(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
 		object->y_speed = 0;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
-/* Counts field 3B down, then goes on to the next step. */
+/* Counts its timer down, then goes on to the next step. */
 void rising_zombie_count_down(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer == 1u)
-	{
-		state = object->state;
-		object->state = state + 1u;
-	}
+		object->state++;
 }
 
 /* Takes a little off its x speed each frame. */
 void rising_zombie_slow_down(struct object *object)
 {
-	uint16_t x_speed = 0;
-
-	x_speed = object->x_speed;
-	object->x_speed = x_speed - 1u;
+	object->x_speed--;
 }
 
 /* The second way in: when the rising animation ends, plays the climbing-out one. */
 void rising_zombie_climb_out_again(struct object *object)
 {
-	uint8_t animation_flags = 0, state = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
 		object->animation = 0x87u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* When the climbing-out animation ends, plays animation 94. */
 void rising_zombie_stand_again(struct object *object)
 {
-	uint8_t animation_flags = 0, state = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 	{
 		object->animation = 0x94u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 

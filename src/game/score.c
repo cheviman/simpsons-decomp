@@ -14,28 +14,11 @@
 /* Adds score_additions' entry B (BCD) to the score at X. */
 void add_score(struct bcd_word *score, uint8_t addition)
 {
-	uint32_t carry = 0, half_carry = 0;
-	uint8_t addition_low = 0, high = 0, low_sum = 0;
-	uint16_t score_addition = 0;
-	uint8_t low = 0, score_low = 0, low_binary_sum = 0, low_digits = 0, score_high = 0, high_binary_sum = 0;
+	uint32_t high_halfword = 0;
 
-	score_addition = score_additions_ADDRESS + (int8_t)((uint32_t)addition << 1);
-	low = SCORE_ADDITION(score_addition)->low;
-	addition_low = low;
-	score_low = score->low;
-	low_binary_sum = addition_low + score_low;
-	half_carry = ((addition_low ^ score_low ^ low_binary_sum) >> 4) & 1u;
-	carry = (uint8_t)(addition_low + score_low) < addition_low;
-	low_sum = low_binary_sum;
-	low_digits = konami_daa(low_sum, half_carry, carry);
-	carry = konami_daa_carry(low_sum, half_carry, carry);
-	score->low = low_digits;
-	high = SCORE_ADDITION(score_addition)->high;
-	score_high = score->high;
-	high_binary_sum = high + score_high + carry;
-	half_carry = ((high ^ score_high ^ high_binary_sum) >> 4) & 1u;
-	carry = konami_carry_add8(high, score_high, carry);
-	score->high = konami_daa(high_binary_sum, half_carry, carry);
+	high_halfword = bcd_add16((((uint32_t)score_additions[(int8_t)((uint32_t)addition << 1) / 2].high << 8u) | score_additions[(int8_t)((uint32_t)addition << 1) / 2].low), (((uint32_t)score->high << 8u) | score->low));
+	score->high = (uint8_t)(high_halfword >> 8u);
+	score->low = (uint8_t)high_halfword;
 }
 
 /* Finds the place of the score D in the high score table (A, 0-9; carry when it gets in). */
@@ -74,13 +57,13 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 }
 
 /* Puts the initials and score at 48F0 into the high score table at place A, moving the lower ones down. */
-void insert_high_score(uint16_t place)
+void insert_high_score(uint8_t place)
 {
 	uint16_t new_entry = 0, record_place = 0;
 	uint8_t moved_place = 0, words_left = 0, words_left_2 = 0;
 	uint16_t moved_word = 0, word_place = 0, entry_word_place = 0, entry_word = 0, word_place_2 = 0;
 
-	ram.new_high_score_place = place >> 8;
+	ram.new_high_score_place = place;
 	ram.high_score_moved_place = 9u;
 	record_place = ADDRESS(&ram.high_scores) + 0x48u;
 	while (ram.new_high_score_place != ram.high_score_moved_place)

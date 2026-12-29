@@ -54,9 +54,9 @@ uint16_t reset_sprites_and_objects(void)
 	ram.sprite_scroll_x_pad = 0u;
 	ram.sprite_scroll_y_pad = 0u;
 	clear_objects(&ignored16, &ignored16_2);
-	clear_from = scene_state;
-	clear_to = scene_substate;
-	io_write8(scene_state, 0u);
+	clear_from = ADDRESS(&ram.scene_state);
+	clear_to = ADDRESS(&ram.scene_substate);
+	ram.scene_state = 0u;
 	count = 0x1Fu;
 	while (count != 0u)
 	{
@@ -65,9 +65,9 @@ uint16_t reset_sprites_and_objects(void)
 		clear_to++;
 		count--;
 	}
-	clear_from = 0x1860u;
+	clear_from = ADDRESS(&ram.object_run_variables);
 	clear_to = 0x1861u;
-	io_write8(0x1860u, 0u);
+	ram.object_run_variables = 0u;
 	count = 0x7Fu;
 	while (count != 0u)
 	{
@@ -76,9 +76,9 @@ uint16_t reset_sprites_and_objects(void)
 		clear_to++;
 		count--;
 	}
-	clear_from = bonus_2_state;
-	clear_to = bonus_2_timer;
-	io_write8(bonus_2_state, 0u);
+	clear_from = ADDRESS(&ram.bonus_2_state_and_timer);
+	clear_to = ADDRESS(&ram.bonus_2_timer);
+	ram.bonus_2_state = 0u;
 	count = 0x1Fu;
 	while (count != 0u)
 	{

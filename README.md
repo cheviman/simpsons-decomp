@@ -64,8 +64,9 @@ As of 11-11-2026:
 - [x] What the 053248's routines leave in Y for later ones, which no call links to them, kept as a global
       (`leftover_y`, as TMNT's carried registers), not passed through hundreds of handlers; its temporaries named,
       and its work RAM's records (palette jobs, sprite entries, coin slots, the players' records) as structures
-- [x] The board's memory the 053248 keeps variables in (the K052109's RAM at 1840-18FF and 3840-38FF: scene waits,
-      counts, signals) read and written by name, as are the board's registers
+- [x] The variables the 053248 keeps in the K052109's RAM (scene waits, counts, signals): the ones at 1840-18FF are
+      fields of the game's state with the rest, the few at 3840-38FF are read and written by name, as are the board's
+      registers
 - [x] Every object field the 053248's C reaches named, by the family that owns it (no `->unk_XX` left)
 - [x] The flags a 053248 routine hands its caller named by what they say (the 6809's convention: a carry for
       `landed`, `slot_found`, `gone`, `player_down`...): named where the routine works it out, and the name goes up
@@ -94,8 +95,8 @@ As of 11-11-2026:
 
 Ready for its ports, which go on alongside the rest of the decompilation:
 
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,183 of the
-      4,360 functions (95.9 %) and 99.4 % of the lines of code; what the others still keep is listed under "Reading
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,251 of the
+      4,360 functions (97.5 %) and 99.6 % of the lines of code; what the others still keep is listed under "Reading
       the C"
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
@@ -367,6 +368,7 @@ tools/recompile.py        the translation scaffold: build/generated/
 tools/check_scenarios.py, check_sound_board.py, check_structure.py, rom_in_executables.py   the checks
 tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structure against the C from before that step,
                           and its types and the places of its fields, with no compiler
+tools/check_wide_sums.py  the sums the 053248 does in two steps with a carry, as the C's one sum, from random states
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
 tools/noise_report.py     what the C still has of the CPU, against tools/noise_baseline.txt
 ```
@@ -515,8 +517,8 @@ and a file's functions are in the order of their addresses. What the C uses besi
   (`GAME_TEXT_ENTRY(p)`). The fixed program picks the bank it sees at 6000-7FFF itself, `ram.window_bank = 0x12u;
   set_lines(ram.window_bank);` (the original's SETLN), and the C reads the data of the bank the CPU has. The board's
   devices are reached through its bus, as the board has them: its registers by name
-  (`io_write8(colour_bases_layers_a_b, 0x36u)`), and the K052109's RAM the program keeps variables in
-  (`bonus_2_state`, at 1840).
+  (`io_write8(colour_bases_layers_a_b, 0x36u)`). The variables the program keeps in the part of the K052109's RAM that
+  the chip does not use (1840-18FF) are fields of `ram` as the others are (`ram.bonus_2_state`).
 - **Registers.** Everything a function keeps in registers is a parameter, a result or a local, named by
   `symbols.txt` or by what it holds (the object a handler runs on is `object`, a player's record `player`). What
   one routine leaves in Y and another reads before setting it, all through the frame (the object lists' runners
@@ -528,6 +530,10 @@ and a file's functions are in the order of their addresses. What the C uses besi
   carry mostly: in the C that is a result named by what it says, where the routine works it out (`landed`,
   `slot_found`, `no_floor`, `gone`, `player_down`), and the name goes up to every caller whose flag only comes from
   routines that say the same.
+- **Sums.** The 053248 adds 16 bits at most: it moves a place (a word and its fraction, a byte) by its speed in two
+  steps joined by the carry, and in the C that is one 32-bit sum (`moved_x`, a 16.8 value: `moved_x >> 8` is the
+  place). The scores, the clocks and the places in a table are decimal, two digits a byte: `bcd_add8` and
+  `bcd_add16` (`runtime/include/game/support.h`) add them, and adding 0x99 takes one away.
 - **Comments.** Every function has a comment above it in the game's terms (the `comment` lines of `symbols.txt`
   and `sound_symbols.txt`); code nothing runs starts with "Unused:". The rest of `symbols.txt`'s comments keep the
   evidence: the instructions of the listing that show each name.
@@ -562,33 +568,35 @@ and a file's functions are in the order of their addresses. What the C uses besi
 What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
 
 - One global variable, `leftover_y`, for what the routines carry in Y from one to a later one (above).
-- 117 parameters and locals named after a register (`d`, `u`) and 210 flags' variables (`carry`) that only pass a
+- 2 parameters and locals named after a register (`d`, `u`) and 2 flags' variables (`carry`) that only pass a
   value along (`passed_registers`, `passed_flags`): what the register or the flag held between routines. The steps
   of a mode and the objects' states run through tables of handlers, and a handler that does not use D, U or the
   carry hands it on as it found it; the C hands them on as the original does.
-- 55 results written back before an early return (`*p_d = d;`): a dispatcher hands back what the handler it ran
+- 31 results written back before an early return (`*p_d = d;`): a dispatcher hands back what the handler it ran
   left.
-- 82 parameters and locals still named after a register that the code uses, and 102 flags' variables it uses,
-  all of the 053248's: values that are two things at once (D's two halves set apart, a register that holds a count
-  and then a pointer), and the carries of sums and shifts the original does a byte at a time, which are carries.
-- 35 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
-  afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
-- 76 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
+- 15 parameters and locals still named after a register that the code uses, and 38 flags' variables it uses, nearly all
+  of the 053248's: a 16-bit value the C keeps as its two bytes (`a` and `b`, D's halves, where each is written on more
+  than one way), and the carries of shifts, and of the three sums the original does by parts that are not one sum in
+  the C: the two axes of `layer_scroll_move`, which read the high byte of the move from a variable of its own after the
+  low part is stored, and `stage_7_boss_keep_in_y`, which subtracts the low part and then adds the high one.
+- 23 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
+  afterwards (the 053248's A and B are the halves of D); 14 of them put a part of one value into another.
+- 26 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- 458 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
+- 350 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
   that clear, copy or test memory wherever they are told (`tools/game_profile.py`'s `MEMORY_ROUTINES` lists each
   with its reason), the printers and the map drawers, the scripts, and the players' records whose variables'
-  addresses the data gives; and 1,281 reads and writes of the board's devices through the bus (`io_write8`), the
-  K052109's RAM the program keeps variables in among them.
-- 7,504 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+  addresses the data gives; and 471 reads and writes of the board's devices through the bus (`io_write8`), with the
+  21 of the variables at 3840-386F and 3C00 of the K052109's RAM among them.
+- 6,786 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 179 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
-  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); and 10 functions with a control variable
+  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); and 7 functions with a control variable
   (above).
 
-With nothing of all that, 4,114 of the 4,360 functions (94.4 %) and 99.2 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,183 (95.9 %) and
-99.4 %.
+With nothing of all that, 4,199 of the 4,360 functions (96.3 %) and 99.4 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,251 (97.5 %) and
+99.6 %.
 
 ## How the port works
 

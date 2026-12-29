@@ -28,11 +28,9 @@ void rabbit_beaten(struct object *object)
 uint16_t rabbit_hit_steps(struct object *object)
 {
 	uint16_t step_handlers = 0;
-	uint8_t action_step = 0;
 
 	step_handlers = rabbit_hit_step_handlers_ADDRESS;
-	action_step = object->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
 	{
 	case 0:
 		rabbit_hit(object);
@@ -47,12 +45,9 @@ uint16_t rabbit_hit_steps(struct object *object)
 /* Shows its hit animation for 64 frames. */
 void rabbit_hit(struct object *object)
 {
-	uint8_t action_step = 0;
-
 	object->animation = 0x82u;
 	object->timer = 0x40u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 	rabbit_wait();
 }
 
@@ -80,12 +75,10 @@ void rabbit_hit_end(struct object *object)
 uint16_t rabbit_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t state = 0;
 
 	setup = rabbit_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	rabbit_stand();
 	return setup;
 }

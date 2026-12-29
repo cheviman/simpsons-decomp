@@ -15,13 +15,10 @@
 uint16_t item_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t parameter = 0, state = 0;
 
-	parameter = object->parameter;
-	setup = item_setups[(int8_t)((uint8_t)((uint32_t)parameter << 1)) / 2];
+	setup = item_setups[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
 	vector_object_setup(object, setup);
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	item_lie();
 	return setup;
 }
@@ -44,14 +41,13 @@ uint16_t food_jump_out_start(struct object *object)
 	uint8_t half_roll = 0;
 	uint16_t chosen_move = 0, setup = 0;
 	struct object *source = NULL;
-	uint8_t parameter = 0, roll = 0, attributes = 0, state = 0;
-	uint16_t animation_and_hit = 0, move_gravity = 0, move_x_speed = 0, move_z_speed = 0, behaviour = 0, source_x = 0, food_x = 0, x_speed = 0;
+	uint8_t roll = 0;
+	uint16_t animation_and_hit = 0, move_gravity = 0, move_x_speed = 0, move_z_speed = 0, source_x = 0;
 
 	setup = food_jump_out_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
-	parameter = object->parameter;
-	chosen_move = (((uint32_t)FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((parameter & 3u) << 1) - 0x8u)->animation << 8u) | FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((parameter & 3u) << 1) - 0x8u)->hit_kind);
+	chosen_move = (((uint32_t)FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((object->parameter & 3u) << 1) - 0x8u)->animation << 8u) | FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((object->parameter & 3u) << 1) - 0x8u)->hit_kind);
 	animation_and_hit = (((uint32_t)FOOD_MOVE(chosen_move)->animation << 8u) | FOOD_MOVE(chosen_move)->hit_kind);
 	object->animation = (animation_and_hit >> 8) | 0x80u;
 	object->attack = animation_and_hit;
@@ -67,20 +63,13 @@ uint16_t food_jump_out_start(struct object *object)
 	object->z_speed = move_z_speed;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	attributes = object->attributes;
-	object->attributes = (attributes & 0xCFu) | 0x10u;
-	behaviour = object->behaviour;
-	source = OBJECT(behaviour);
+	object->attributes = (object->attributes & 0xCFu) | 0x10u;
+	source = OBJECT(object->food_jump_out.source);
 	source_x = source->x;
-	food_x = object->x;
-	if (source_x < food_x)
-	{
-		x_speed = object->x_speed;
-		object->x_speed = 0u - x_speed;
-	}
+	if (source_x < object->x)
+		object->x_speed = 0u - object->x_speed;
 	object->food_jump_out.bounces_left = 3u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return ADDRESS(source);
 }
 
@@ -89,18 +78,16 @@ uint16_t food_jump_out_start(struct object *object)
 void food_jump_out_bounce(struct object *object)
 {
 	uint32_t landed = 0;
-	uint8_t parameter = 0, bounces_left = 0, bounces_left_2 = 0;
-	uint16_t z_speed = 0, bounce_speed = 0, next_z_speed = 0;
+	uint8_t bounces_left = 0;
+	uint16_t z_speed = 0, next_z_speed = 0;
 
 	z_speed = object->z_speed;
-	bounce_speed = object->food_jump_out.bounce_speed;
-	next_z_speed = z_speed - bounce_speed;
+	next_z_speed = z_speed - object->food_jump_out.bounce_speed;
 	object->z_speed = next_z_speed;
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	parameter = object->parameter;
-	if (parameter < 2u)
+	if (object->parameter < 2u)
 	{
 		object->flags = 0u;
 		return;
@@ -115,14 +102,13 @@ void food_jump_out_bounce(struct object *object)
 		object->state = 5u;
 		return;
 	}
-	bounces_left_2 = object->food_jump_out.bounces_left;
-	object->z_speed = (object->z_speed & 0xFFu) | (((uint32_t)bounces_left_2 << 1 & 0xFFu) << 8u);
+	object->z_speed = (object->z_speed & 0xFFu) | (((uint32_t)object->food_jump_out.bounces_left << 1 & 0xFFu) << 8u);
 }
 
 /* When its time runs out uneaten, turns into a puff. */
 void food_jump_out_expire(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -131,18 +117,14 @@ void food_jump_out_expire(struct object *object)
 		object->kind = 4u;
 		object->animation = 0x80u;
 		object->flags = 0x80u;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
 /* Takes the puff away when its animation ends. */
 void food_jump_out_vanish(struct object *object)
 {
-	uint8_t animation_flags = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 		object->flags = 0u;
 }
 
@@ -150,17 +132,14 @@ void food_jump_out_vanish(struct object *object)
 uint16_t food_start(struct object *object)
 {
 	uint16_t hit_kinds = 0, setup = 0;
-	uint8_t parameter = 0, state = 0;
 
 	setup = food_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	hit_kinds = food_set_hit_kind(object);
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	parameter = object->parameter;
-	object->animation = parameter | 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->animation = object->parameter | 0x80u;
+	object->state++;
 	food_lie();
 	return hit_kinds;
 }
@@ -174,11 +153,9 @@ void food_lie(void)
 uint16_t food_set_hit_kind(struct object *object)
 {
 	uint16_t hit_kinds = 0;
-	uint8_t parameter = 0;
 
 	hit_kinds = food_hit_kinds_ADDRESS;
-	parameter = object->parameter;
-	object->attack = food_hit_kinds[(parameter & 0x7Fu) >> 1];
+	object->attack = food_hit_kinds[(object->parameter & 0x7Fu) >> 1];
 	return hit_kinds;
 }
 
@@ -186,10 +163,8 @@ uint16_t food_set_hit_kind(struct object *object)
 void food_eaten(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t attributes = 0, state = 0;
 
-	attributes = object->attributes;
-	object->attributes = attributes & 0xBFu;
+	object->attributes &= 0xBFu;
 	object->flags = 0x80u;
 	command = 0x2401u;
 	vector_queue_sound(command);
@@ -197,14 +172,13 @@ void food_eaten(struct object *object)
 	object->y_speed = -0x80;
 	object->z_speed = 0x300;
 	object->timer = 0x20u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
 /* Shrinks for 32 frames, then stops. */
 void food_eaten_shrink(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 	uint16_t zoom_x = 0, smaller_zoom = 0;
 
 	object->flags = 0x90u;
@@ -219,8 +193,7 @@ void food_eaten_shrink(struct object *object)
 		object->timer = 0x10u;
 		object->y_speed = 0;
 		object->z_speed = 0;
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 	}
 }
 
@@ -240,7 +213,6 @@ void food_eaten_vanish(struct object *object)
 uint16_t dropped_food_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t parameter = 0, state = 0;
 
 	setup = food_setup_ADDRESS;
 	vector_object_setup(object, setup);
@@ -248,10 +220,8 @@ uint16_t dropped_food_start(struct object *object)
 	object->attributes = 0x10u;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	parameter = object->parameter;
-	object->animation = parameter | 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->animation = object->parameter | 0x80u;
+	object->state++;
 	return setup;
 }
 
@@ -259,47 +229,38 @@ uint16_t dropped_food_start(struct object *object)
    present. */
 uint16_t girl_with_food_start(struct object *object)
 {
-	uint32_t carry = 0;
+	uint32_t slot_found = 0;
 	uint8_t partner_number = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, setup = 0;
-	struct object *hit_kinds = NULL;
-	uint8_t attributes = 0, old_food_drops = 0, old_leavers = 0, parameter = 0, players_counted = 0, parameter_2 = 0, state = 0;
+	struct object *partner_or_hit_kinds = NULL;
+	uint8_t parameter = 0;
 
 	setup = girl_with_food_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	hit_kinds = OBJECT(food_set_hit_kind(object));
-	attributes = object->attributes;
-	object->attributes = (attributes & 0xCFu) | 0x10u;
-	old_food_drops = io_read8(girl_with_food_drop_count);
-	io_write8(girl_with_food_drop_count, 0u);
-	old_leavers = io_read8(girl_with_food_leave_count);
-	io_write8(girl_with_food_leave_count, 0u);
+	partner_or_hit_kinds = OBJECT(food_set_hit_kind(object));
+	object->attributes = (object->attributes & 0xCFu) | 0x10u;
+	ram.girl_with_food_drop_count = 0u;
+	ram.girl_with_food_leave_count = 0u;
 	object->girl_with_food.food_dropped = 0u;
 	parameter = object->parameter;
 	partner_number = parameter;
-	if ((int8_t)parameter >= 0)
+	if ((int8_t)parameter >= 0 && ram.stage_player_count > 2u)
 	{
-		players_counted = io_read8(stage_player_count);
-		if (players_counted > 2u)
-		{
-			leftover_y = girl_with_food_partners[partner_number & 3u];
-			vector_spawn_child(object, &ignored16, &hit_kinds, &ignored16_2, &carry);
-		}
+		leftover_y = girl_with_food_partners[partner_number & 3u];
+		vector_spawn_child(object, &ignored16, &partner_or_hit_kinds, &ignored16_2, &slot_found);
 	}
-	parameter_2 = object->parameter;
-	object->animation = ((uint32_t)parameter_2 << 1) | 0x80u;
+	object->animation = ((uint32_t)object->parameter << 1) | 0x80u;
 	object->timer = 0x40u;
 	object->x_speed = -0x100;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	face_movement(object);
-	return ADDRESS(hit_kinds);
+	return ADDRESS(partner_or_hit_kinds);
 }
 
 /* Walks in for 64 frames and stops, or stops at once when another one has dropped food. */
 void girl_with_food_walk_in(struct object *object)
 {
-	uint8_t timer = 0, food_drops = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -309,58 +270,44 @@ void girl_with_food_walk_in(struct object *object)
 		object->state = 5u;
 		return;
 	}
-	food_drops = io_read8(girl_with_food_drop_count);
-	if (food_drops != 0u)
-	{
-		state = object->state;
-		object->state = state + 1u;
-	}
+	if (ram.girl_with_food_drop_count != 0u)
+		object->state++;
 }
 
 /* Drops its food (counted in 187C) and shows its dropping animation. */
 uint16_t girl_with_food_drop_food(struct object *object, uint16_t states)
 {
-	uint32_t carry = 0;
+	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
-	struct object *food = NULL;
-	uint8_t food_dropped = 0, food_drops_before = 0, parameter = 0, state = 0;
+	struct object *food = OBJECT(0u);
 
 	object->x_speed = 0;
-	food_dropped = object->girl_with_food.food_dropped;
-	if (food_dropped == 0u)
+	if (object->girl_with_food.food_dropped == 0u)
 	{
 		object->timer = 0u;
 		object->state = 5u;
 		return states;
 	}
-	food_drops_before = io_read8(girl_with_food_drop_count);
-	io_write8(girl_with_food_drop_count, food_drops_before + 1u);
-	parameter = object->parameter;
-	leftover_y = girl_with_food_food_drops[(int8_t)((uint8_t)((uint32_t)parameter << 1)) / 2];
-	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &carry);
+	ram.girl_with_food_drop_count++;
+	leftover_y = girl_with_food_food_drops[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found);
 	object->flags = 0x80u;
 	object->animation = 0x8Au;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return ADDRESS(food);
 }
 
 /* When the dropping animation ends, walks off, or waits. */
 void girl_with_food_after_drop(struct object *object)
 {
-	uint8_t animation_flags = 0, food_dropped = 0, state = 0;
-
-	animation_flags = object->animation_flags;
-	if ((animation_flags & 1u) == 0u)
+	if ((object->animation_flags & 1u) == 0u)
 	{
 		girl_with_food_walking();
 		return;
 	}
-	food_dropped = object->girl_with_food.food_dropped;
-	if (food_dropped != 0u)
+	if (object->girl_with_food.food_dropped != 0u)
 	{
-		state = object->state;
-		object->state = state + 1u;
+		object->state++;
 		object->animation = 0x88u;
 		girl_with_food_walk_off(object);
 		return;
@@ -371,34 +318,25 @@ void girl_with_food_after_drop(struct object *object)
 /* Walks off (counted in 187D), the first one and the partner going opposite ways. */
 void girl_with_food_walk_off(struct object *object)
 {
-	uint8_t leavers_before = 0, leavers = 0, parameter = 0, parameter_2 = 0;
-	uint16_t x_speed = 0, x_speed_2 = 0;
-
 	object->x_speed = 0x180;
-	leavers_before = io_read8(girl_with_food_leave_count);
-	io_write8(girl_with_food_leave_count, leavers_before + 1u);
-	leavers = io_read8(girl_with_food_leave_count);
-	if (leavers == 1u)
+	ram.girl_with_food_leave_count++;
+	if (ram.girl_with_food_leave_count == 1u)
 	{
-		parameter = object->parameter;
-		if ((int8_t)parameter < 0)
+		if ((int8_t)object->parameter < 0)
 		{
 			face_movement(object);
 			return;
 		}
-		x_speed = object->x_speed;
-		object->x_speed = 0u - x_speed;
+		object->x_speed = 0u - object->x_speed;
 		face_movement(object);
 		return;
 	}
-	parameter_2 = object->parameter;
-	if ((int8_t)parameter_2 >= 0)
+	if ((int8_t)object->parameter >= 0)
 	{
 		face_movement(object);
 		return;
 	}
-	x_speed_2 = object->x_speed;
-	object->x_speed = 0u - x_speed_2;
+	object->x_speed = 0u - object->x_speed;
 	face_movement(object);
 }
 
@@ -410,25 +348,20 @@ void girl_with_food_walking(void)
 /* Shows its next animation. */
 void girl_with_food_turn(struct object *object)
 {
-	uint8_t animation = 0, state = 0;
-
-	animation = object->animation;
-	object->animation = (animation + 1u) | 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->animation = (object->animation + 1u) | 0x80u;
+	object->state++;
 }
 
 /* After its wait, walks off. */
 void girl_with_food_wait(struct object *object)
 {
-	uint8_t timer = 0, parameter = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	parameter = object->parameter;
-	object->animation = ((uint32_t)parameter << 1) | 0x80u;
+	object->animation = ((uint32_t)object->parameter << 1) | 0x80u;
 	object->state = 4u;
 	girl_with_food_walk_off(object);
 }
@@ -437,14 +370,12 @@ void girl_with_food_wait(struct object *object)
 uint16_t sideshow_bob_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t state = 0;
 
 	setup = sideshow_bob_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->x_speed = -0x100;
 	object->timer = 0x40u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	face_movement(object);
 	return setup;
 }
@@ -466,27 +397,24 @@ void sideshow_bob_walk_in(struct object *object)
 /* Once told to (field 3D), drops its food and shows its dropping animation. */
 struct object *sideshow_bob_drop_food(struct object *object, struct object *food)
 {
-	uint32_t carry = 0;
+	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
-	uint8_t food_dropped = 0, state = 0;
 
 	object->x_speed = 0;
-	food_dropped = object->sideshow_bob.food_dropped;
-	if (food_dropped == 0u)
+	if (object->sideshow_bob.food_dropped == 0u)
 		return food;
 	leftover_y = sideshow_bob_drop_food_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &carry);
+	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found);
 	object->flags = 0x80u;
 	object->animation = 0x82u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return food;
 }
 
 /* After the drop, walks off to the left. */
 void sideshow_bob_leave(struct object *object)
 {
-	uint8_t timer = 0, state = 0;
+	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -497,8 +425,7 @@ void sideshow_bob_leave(struct object *object)
 	}
 	object->x_speed = -0x200;
 	object->animation = 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	sideshow_bob_walking();
 }
 
@@ -510,11 +437,8 @@ void sideshow_bob_walking(void)
 /* Stops and shows its waiting animation. */
 void sideshow_bob_pause(struct object *object)
 {
-	uint8_t state = 0;
-
 	object->animation = 0x83u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }
 
 /* After its wait, walks on to the left. */
@@ -536,16 +460,13 @@ void sideshow_bob_pause_end(struct object *object)
 uint16_t item_carrier_start(struct object *object)
 {
 	uint16_t setup = 0;
-	uint8_t parameter = 0, state = 0;
 
-	parameter = object->parameter;
-	setup = item_carrier_setups[(int8_t)((uint8_t)((uint32_t)parameter << 1)) / 2];
+	setup = item_carrier_setups[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
 	vector_object_setup(object, setup);
 	object->item_carrier.food_dropped = 0u;
 	object->timer = 0x40u;
 	object->x_speed = -0x100;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	face_movement(object);
 	return setup;
 }
@@ -569,43 +490,36 @@ struct object *item_carrier_put_down(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
-	struct object *target = NULL;
-	uint8_t parameter = 0, state = 0;
+	struct object *item = OBJECT(0u);
 
 	object->x_speed = 0;
-	parameter = object->parameter;
-	leftover_y = item_carrier_items[(int8_t)((uint8_t)((uint32_t)parameter << 1)) / 2];
-	vector_spawn_child(object, &ignored16, &target, &ignored16_2, &slot_found);
+	leftover_y = item_carrier_items[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+	vector_spawn_child(object, &ignored16, &item, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
 		object->target = 0xFFFFu;
 		object->x_speed = -0x180;
 		object->state = 4u;
-		return target;
+		return item;
 	}
-	object->target = ADDRESS(target);
+	object->target = ADDRESS(item);
 	object->flags = 0x80u;
 	object->animation = 0x84u;
-	state = object->state;
-	object->state = state + 1u;
-	return target;
+	object->state++;
+	return item;
 }
 
 /* When the putting-down animation ends, walks off to the left. */
 void item_carrier_leave(struct object *object)
 {
-	uint8_t animation_flags = 0, state = 0;
-
-	animation_flags = object->animation_flags;
-	if ((animation_flags & 1u) == 0u)
+	if ((object->animation_flags & 1u) == 0u)
 	{
 		item_carrier_walking();
 		return;
 	}
 	object->animation = 0x80u;
 	object->x_speed = -0x180;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	item_carrier_walking();
 }
 
@@ -617,12 +531,8 @@ void item_carrier_walking(void)
 /* Shows its next animation. */
 void item_carrier_pause(struct object *object)
 {
-	uint8_t animation = 0, state = 0;
-
-	animation = object->animation;
-	object->animation = (animation + 1u) | 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->animation = (object->animation + 1u) | 0x80u;
+	object->state++;
 }
 
 /* After its wait, walks on to the left. */
@@ -644,19 +554,16 @@ void item_carrier_pause_end(struct object *object)
 uint16_t carried_item_start(struct object *object)
 {
 	uint16_t kinds = 0, setup = 0;
-	uint8_t parameter = 0, state = 0;
 
 	setup = carried_item_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->animation = 0x80u;
 	kinds = carried_item_kinds_ADDRESS;
-	parameter = object->parameter;
-	object->kind = carried_item_kinds[(int8_t)parameter];
+	object->kind = carried_item_kinds[(int8_t)(object->parameter)];
 	object->flags = 0x80u;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	return kinds;
 }
 
@@ -664,12 +571,9 @@ uint16_t carried_item_start(struct object *object)
 void carried_item_pop(struct object *object)
 {
 	uint16_t command = 0;
-	uint8_t animation = 0, attributes = 0, state = 0;
 
-	animation = object->animation;
-	object->animation = (animation + 1u) | 0x80u;
-	attributes = object->attributes;
-	object->attributes = attributes & 0xBFu;
+	object->animation = (object->animation + 1u) | 0x80u;
+	object->attributes &= 0xBFu;
 	object->flags = 0x80u;
 	command = 0x2401u;
 	vector_queue_sound(command);
@@ -677,6 +581,5 @@ void carried_item_pop(struct object *object)
 	object->y_speed = -0x80;
 	object->z_speed = 0x100;
 	object->timer = 0x20u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 }

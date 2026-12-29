@@ -7,7 +7,7 @@ What the RAM holds is in [ram_inventory.md](ram_inventory.md).
 
 ## What does not change
 
-- The work RAM's 8192 bytes, each at its place. There is no copy to convert before comparing: the state hash, `kref`,
+- The work RAM's 8192 bytes and the 192 spare ones (below), each at its place. There is no copy to convert before comparing: the state hash, `kref`,
   `--dump` and the bus (`mem_read8`...) see the bytes at their addresses, as today.
 - What the game keeps in those bytes. A link from one object to another (`parent`, `target`, `hit_by`, `draw_next`...)
   stays the 16-bit address the original writes: a host's pointer there would be another state, and wider than its field.
@@ -15,12 +15,17 @@ What the RAM holds is in [ram_inventory.md](ram_inventory.md).
 
 ## The structure
 
-`ram.h` declares `struct work_ram`, 0x2000 bytes, and `ram` is the board's: `ram.game_mode`, `ram.camera_x`,
+`ram.h` declares `struct work_ram`, 0x20C0 bytes, and `ram` is the board's: `ram.game_mode`, `ram.camera_x`,
 `ram.cage_parts_left`. It is written by the decompiler from `symbols.txt`, as the macros were.
 
 - **Places with two uses.** 48E8-48FF is each family of functions' own scratch: a union with a view a family, whose
   names are all different and so need no prefix. `scene_timer` and `step_timer`, which share 480B, are a union too.
 - **The objects** are `ram.objects`, 33 of `struct object`; `OBJECT_NUMBER(n)` points at one.
+- **The spare RAM.** The game keeps some 60 more variables in 1840-18FF, bytes of the K052109's RAM that the chip never
+  draws from. They are the game's, not the picture's, so they are fields of `ram` too, after the 0x2000 bytes of the
+  work RAM (the profile's `SPARE_RAM`). The bus still finds them at their addresses, and the state hash takes them where
+  the board has them. Nothing reads them while the tile ROM's window is open over that RAM: only the test mode opens it,
+  with the interrupts off, and what it uses meanwhile is in the work RAM.
 - **Checks when it is compiled.** A `_Static_assert` for the size and the place of every variable: a wrong layout does
   not build.
 

@@ -27,11 +27,11 @@ void high_scores_set_up(void)
 /* The attract's high score table: clears the objects' sprites and sets the page's time (192 frames). */
 void high_scores_clear_sprites(void)
 {
-	uint16_t object_count = 0;
+	uint8_t object_count = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(0);
-	object_count = 0x800u;
+	object_count = 8u;
 	reserve_objects_for_sprites(object, object_count);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0xC000u;
 	ram.game_step++;
@@ -41,12 +41,13 @@ void high_scores_clear_sprites(void)
    its sound (0700). */
 void high_scores_show_first(void)
 {
-	uint16_t command = 0, entry = 0, first_place = 0;
+	uint8_t first_place = 0;
+	uint16_t command = 0, entry = 0;
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
 	entry = ADDRESS(&ram.high_scores);
-	first_place = 0x100u;
+	first_place = 1u;
 	high_scores_print_entries(entry, first_place);
 	wait_left = (uint8_t)(ram.scene_timer >> 8u);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
@@ -119,12 +120,13 @@ void high_scores_wave_out(void)
 /* The attract's high score table: shows places 6 to 10; when its time is up, starts the wavy exit. */
 void high_scores_show_second(void)
 {
-	uint16_t command = 0, entry = 0, first_place = 0;
+	uint8_t first_place = 0;
+	uint16_t command = 0, entry = 0;
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
 	entry = ADDRESS(&ram.high_scores) + 0x28u;
-	first_place = 0x600u;
+	first_place = 6u;
 	high_scores_print_entries(entry, first_place);
 	wait_left = (uint8_t)(ram.scene_timer >> 8u);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
@@ -172,10 +174,9 @@ void high_scores_end(void)
 
 /* The high score table: prints five entries, numbered from the given place: place, initials, score and
    the player's little animated face. */
-void high_scores_print_entries(uint16_t entry, uint16_t first_place)
+void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 {
-	uint32_t carry = 0, half_carry = 0;
-	uint8_t icon_frame = 0, place = 0, tens = 0;
+	uint8_t icon_frame = 0, tens = 0;
 	uint16_t entry_icon = 0, icons = 0, letter_and_colour = 0;
 	struct sprite_entry *sprite = NULL;
 	uint8_t saved_entry_low = 0, saved_entry_high = 0, digits_low_then_icon = 0, digits_high_then_sprite_low = 0, sprite_high = 0;
@@ -183,7 +184,7 @@ void high_scores_print_entries(uint16_t entry, uint16_t first_place)
 	uint16_t place_tens_x = 0, x_after_tens = 0, initial_at = 0, initial_x = 0, x_after_initial = 0, score_at = 0, bcd_score = 0, digits = 0, digits_shifted = 0, stored_digits = 0, digit_x = 0, x_after_digit = 0, entry_y = 0, next_entry_y = 0;
 
 	sprite = SPRITE_ENTRY(0x2000u);
-	ram.table_place = first_place >> 8;
+	ram.table_place = first_place;
 	ram.table_entries_left = 5u;
 	ram.sprite_text_x = 0x88u;
 	ram.sprite_text_y = 0x130u;
@@ -227,7 +228,7 @@ void high_scores_print_entries(uint16_t entry, uint16_t first_place)
 		ram.table_digit_shown = 0u;
 		do
 		{
-			if (ram.table_digit_shown != 0u || ram.table_characters_left == 1u || (digits_high_then_sprite_low & ~0xFu) != 0u)
+			if (ram.table_digit_shown != 0u || ram.table_characters_left == 1u || (((uint16_t)((uint32_t)digits_high_then_sprite_low << 8) >> 8) & ~0xFu) != 0u)
 			{
 				letter_and_colour = (uint32_t)(uint8_t)(((((digits_high_then_sprite_low >> 1) >> 1) >> 1) >> 1) + 0x30u) << 8;
 				sprite = print_sprite_letter(sprite, letter_and_colour);
@@ -258,10 +259,7 @@ void high_scores_print_entries(uint16_t entry, uint16_t first_place)
 		entry_y = ram.sprite_text_y;
 		next_entry_y = entry_y - 0x18u;
 		ram.sprite_text_y = next_entry_y;
-		place = ram.table_place;
-		half_carry = ((uint8_t)(place ^ 1u ^ (place + 1u)) >> 4) & 1u;
-		carry = (uint8_t)(place + 1u) < place;
-		ram.table_place = konami_daa((uint8_t)(place + 1u), half_carry, carry);
+		ram.table_place = bcd_add8(ram.table_place, 1u);
 		entry = (((uint32_t)saved_entry_high << 8) | saved_entry_low) + 8u;
 		entries_left = ram.table_entries_left;
 		ram.table_entries_left = entries_left - 1u;
@@ -367,7 +365,7 @@ void high_scores_start(uint16_t palette_job)
    background */
 void high_scores_draw_background(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, u = 0;
+	uint16_t ignored16 = 0, layer_and_columns = 0, request = 0, tile_place = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -377,14 +375,14 @@ void high_scores_draw_background(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored16, &tile_place);
 	layer_and_columns = 0x126u;
-	draw_layer_columns(layer_and_columns, &ignored16, &u);
+	draw_layer_columns(layer_and_columns, &ignored16, &tile_place);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.palette_request_kind = 3u;
 	request = 0x7A53u;
-	palette_request(u, request);
+	palette_request(tile_place, request);
 	ram.mode_phase++;
 }
 

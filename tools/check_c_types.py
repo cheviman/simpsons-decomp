@@ -24,8 +24,19 @@ sys.path[:0] = [str(TOOLS / "core"), str(TOOLS)]
 
 from decompiler import c_text  # noqa: E402
 
-WORK_RAM = 0x4000
-WORK_RAM_SIZE = 0x2000
+# the game's RAMs, one after another in struct work_ram: the work RAM, and the spare part of the K052109's (1840-18FF)
+RAMS = ((0x4000, 0x2000), (0x1840, 0xC0))
+RAMS_SIZE = sum(size for _, size in RAMS)
+
+
+def ram_offset(address):
+    """Where an address is in struct work_ram, in the board's order, or None"""
+    before = 0
+    for start, size in RAMS:
+        if start <= address < start + size:
+            return before + address - start
+        before += size
+    return None
 
 
 # ---- types ----
@@ -1120,7 +1131,7 @@ def check_layout(orders, folder, report):
     # the work RAM's variables
     wanted = {}    # name -> (address, kind, count)
     def variable(name, address, kind, count=None):
-        if WORK_RAM <= address < WORK_RAM + WORK_RAM_SIZE:
+        if ram_offset(address) is not None:
             old = wanted.setdefault(name, (address, kind, count))
             if old != (address, kind, count):
                 report("symbols.txt", "", name, f"two places of the work RAM by one name: {old}, {(address, kind)}")
@@ -1150,13 +1161,13 @@ def check_layout(orders, folder, report):
                     continue
                 if isinstance(kind, tuple):
                     size = names.structs[kind[1]] * count
-                    offset = address - WORK_RAM
-                    place = offset if big else WORK_RAM_SIZE - offset - size
+                    offset = ram_offset(address)
+                    place = offset if big else RAMS_SIZE - offset - size
                     if (leaf.offset, leaf.size) != (place, size):
                         report("ram.h", "struct work_ram", name, f"at 0x{leaf.offset:X} of 0x{leaf.size:X} bytes, "
                                f"not 0x{place:X} of 0x{size:X} ({order})")
                     continue
-                check("work_ram", leaf, address - WORK_RAM, WORK_RAM_SIZE, kind, count, big, not big)
+                check("work_ram", leaf, ram_offset(address), RAMS_SIZE, kind, count, big, not big)
             for name, leaf in sorted(fields.items()):
                 if name in wanted:
                     continue
@@ -1164,8 +1175,8 @@ def check_layout(orders, folder, report):
                 if unnamed is None:
                     report("ram.h", "struct work_ram", name, f"a field symbols.txt has no variable for ({order})")
                     continue
-                offset = int(unnamed.group(1), 16) - WORK_RAM
-                place = offset if big else WORK_RAM_SIZE - offset - leaf.size
+                offset = ram_offset(int(unnamed.group(1), 16))
+                place = offset if big else RAMS_SIZE - offset - leaf.size
                 if leaf.offset != place:
                     report("ram.h", "struct work_ram", name, f"at 0x{leaf.offset:X}, not 0x{place:X} ({order})")
             # (two variables on the same bytes must be in different members of a union)

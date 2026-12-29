@@ -166,7 +166,7 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 	set_lines(ram.window_bank);
 	story_stage_7_end();
 	run_list_1_objects(&u, &left_caller);
-	run_child_objects(u);
+	run_child_objects(OBJECT(u));
 	if (ram.scene_running != 0u)
 	{
 		ram.window_bank = 0x13u;
@@ -175,9 +175,9 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 		update_players();
 		return left_caller;
 	}
-	clear_from = scene_state;
-	clear_to = scene_substate;
-	io_write8(scene_state, 0u);
+	clear_from = ADDRESS(&ram.scene_state);
+	clear_to = ADDRESS(&ram.scene_substate);
+	ram.scene_state = 0u;
 	u = 0x1Fu;
 	while (u != 0u)
 	{
@@ -205,7 +205,7 @@ uint32_t stage_7_end_phase(uint16_t controls_port, uint32_t left_caller)
 	set_lines(ram.window_bank);
 	controls_port = stage_7_end(controls_port);
 	run_list_1_objects(&controls_port, &left_caller);
-	controls_port = run_child_objects(controls_port);
+	controls_port = run_child_objects(OBJECT(controls_port));
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;

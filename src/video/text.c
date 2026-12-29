@@ -16,7 +16,7 @@
 uint16_t print_game_text(uint16_t text_number)
 {
 	uint8_t colour_byte = 0, text_offset = 0;
-	uint16_t colour = 0, text = 0;
+	uint16_t text = 0;
 	uint8_t saved_window_bank = 0, text_entry_offset = 0;
 	uint8_t text_byte = 0;
 
@@ -40,8 +40,7 @@ uint16_t print_game_text(uint16_t text_number)
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
 	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
-	colour = (text_number & 0xFFu) | ((uint32_t)colour_byte << 8);
-	text = print_text(text, colour);
+	text = print_text(text, colour_byte);
 	ram.window_bank = saved_window_bank;
 	set_lines(ram.window_bank);
 	return text;
@@ -49,7 +48,7 @@ uint16_t print_game_text(uint16_t text_number)
 
 /* Prints the text at U in colour A: an address in the tile RAM, the characters (each a tile, the
    character less 30), '/' and another address, ' */
-uint16_t print_text(uint16_t text, uint16_t colour)
+uint16_t print_text(uint16_t text, uint8_t colour)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
@@ -69,11 +68,10 @@ uint16_t print_text(uint16_t text, uint16_t colour)
 				return text;
 			if (character == 0x2Fu)
 				break;
-			character -= 0x30u;
-			mem_write8(place - 0x2000u, ((colour & ~0xFFu) | character) >> 8);
+			mem_write8(place - 0x2000u, colour);
 			written_place = place;
 			place = written_place + 1u;
-			mem_write8(written_place, character);
+			mem_write8(written_place, character - 0x30u);
 		}
 	}
 	unreachable();

@@ -14,79 +14,79 @@
 /* The 1 ROM CHECK page, by its step */
 void test_rom_check_page(uint16_t scroll_fraction_left)
 {
-	uint32_t carry = 0;
+	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_rom_check_page_steps_ADDRESS;
 	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &carry);
+		test_menu_open(&ignored16, &line_chosen);
 		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
-		test_menu_update(&ignored16, &carry);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	case test_rom_check_page_steps_ADDRESS:
 		test_rom_check_open(page_steps);
 		return;
 	case 0x60A3u:
-		test_rom_check_run(&ignored16, &carry);
+		test_rom_check_run(&ignored16, &line_chosen);
 		return;
 	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(&ignored16, &carry);
+		test_screen_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(&ignored16, &carry);
+		test_color_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &carry);
+		test_io_check_open(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x617Fu:
-		test_io_check_run(&ignored16, &carry);
+		test_io_check_run(&ignored16, &line_chosen);
 		return;
 	case test_music_page_steps_ADDRESS:
 		test_music_open(page_steps);
 		return;
 	case 0x621Du:
-		test_music_first_choice(&ignored16, &carry);
+		test_music_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x621Fu:
-		test_music_choice(&scroll_fraction_left, &carry);
+		test_music_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x6221u:
-		test_music_replay(&ignored16, &carry);
+		test_music_replay(&ignored16, &line_chosen);
 		return;
 	case test_sound_page_steps_ADDRESS:
 		test_sound_open(page_steps);
 		return;
 	case 0x6279u:
-		test_sound_first_choice(&ignored16, &carry);
+		test_sound_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x627Bu:
-		test_sound_choice(&scroll_fraction_left, &carry);
+		test_sound_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x627Du:
-		test_sound_replay(&ignored16, &carry);
+		test_sound_replay(&ignored16, &line_chosen);
 		return;
 	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &carry);
+		test_options_open(&ignored16, &line_chosen);
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &carry);
+		test_factory_setting_apply(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &carry);
+		test_factory_setting_wait(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -94,10 +94,10 @@ void test_rom_check_page(uint16_t scroll_fraction_left)
 /* Starts the ROM check and prints its page */
 uint32_t test_rom_check_open(uint16_t tiles)
 {
-	uint16_t text_number = 0;
+	uint8_t text_number = 0;
 
 	ram.rom_check_step = 0u;
-	text_number = 0x100u;
+	text_number = 1u;
 	return test_open_page(tiles, text_number);
 }
 
@@ -110,15 +110,13 @@ void unused_test_rom_check_next_step(void)
 /* Runs the ROM check's next step and the page's menu */
 void test_rom_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
-	uint16_t menu_line = (uint16_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
 	uint16_t ignored16 = 0, row = 0;
 
 	row = 0x26DDu;
 	io_write8(0x26DDu, 0x10u);
-	test_unmark_row(row, &ignored16, &menu_line);
-	menu_line = test_rom_check_step(menu_line);
-	*p_menu_line = menu_line;
+	test_unmark_row(row, &ignored16, p_menu_line);
+	*p_menu_line = test_rom_check_step(*p_menu_line);
 	test_menu_update(p_menu_line, &line_chosen);
 	*p_line_chosen = line_chosen;
 }
@@ -126,79 +124,79 @@ void test_rom_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 /* The 2 SCREEN CHECK page, by its step */
 void test_screen_check_page(uint16_t scroll_fraction_left)
 {
-	uint32_t carry = 0;
+	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_screen_check_page_steps_ADDRESS;
 	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &carry);
+		test_menu_open(&ignored16, &line_chosen);
 		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
-		test_menu_update(&ignored16, &carry);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	case test_rom_check_page_steps_ADDRESS:
 		test_rom_check_open(page_steps);
 		return;
 	case 0x60A3u:
-		test_rom_check_run(&ignored16, &carry);
+		test_rom_check_run(&ignored16, &line_chosen);
 		return;
 	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(&ignored16, &carry);
+		test_screen_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(&ignored16, &carry);
+		test_color_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &carry);
+		test_io_check_open(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x617Fu:
-		test_io_check_run(&ignored16, &carry);
+		test_io_check_run(&ignored16, &line_chosen);
 		return;
 	case test_music_page_steps_ADDRESS:
 		test_music_open(page_steps);
 		return;
 	case 0x621Du:
-		test_music_first_choice(&ignored16, &carry);
+		test_music_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x621Fu:
-		test_music_choice(&scroll_fraction_left, &carry);
+		test_music_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x6221u:
-		test_music_replay(&ignored16, &carry);
+		test_music_replay(&ignored16, &line_chosen);
 		return;
 	case test_sound_page_steps_ADDRESS:
 		test_sound_open(page_steps);
 		return;
 	case 0x6279u:
-		test_sound_first_choice(&ignored16, &carry);
+		test_sound_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x627Bu:
-		test_sound_choice(&scroll_fraction_left, &carry);
+		test_sound_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x627Du:
-		test_sound_replay(&ignored16, &carry);
+		test_sound_replay(&ignored16, &line_chosen);
 		return;
 	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &carry);
+		test_options_open(&ignored16, &line_chosen);
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &carry);
+		test_factory_setting_apply(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &carry);
+		test_factory_setting_wait(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -207,8 +205,8 @@ void test_screen_check_page(uint16_t scroll_fraction_left)
 void test_screen_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen)
 {
 	uint32_t line_chosen = *p_line_chosen;
-	uint8_t pairs_left = 0, rows_left = 0;
-	uint16_t lower_tiles = 0, text_number = 0, tiles = 0, upper_tiles = 0;
+	uint8_t pairs_left = 0, rows_left = 0, text_number = 0;
+	uint16_t lower_tiles = 0, tiles = 0, upper_tiles = 0;
 	uint8_t pairs_to_go = 0, rows_to_go = 0;
 	uint16_t tile_place = 0;
 
@@ -232,88 +230,88 @@ void test_screen_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen)
 		rows_to_go = rows_left;
 		rows_left = rows_to_go - 1u;
 	} while (rows_to_go != 1u);
-	text_number = 0x200u | pairs_left;
+	text_number = 2u;
+	*p_text_number = 0x200u | pairs_left;
 	line_chosen = test_open_page(tiles, text_number);
-	*p_text_number = text_number;
 	*p_line_chosen = line_chosen;
 }
 
 /* The 3 COLOR CHECK page, by its step */
 void test_color_check_page(uint16_t scroll_fraction_left)
 {
-	uint32_t carry = 0;
+	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_color_check_page_steps_ADDRESS;
 	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &carry);
+		test_menu_open(&ignored16, &line_chosen);
 		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
-		test_menu_update(&ignored16, &carry);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	case test_rom_check_page_steps_ADDRESS:
 		test_rom_check_open(page_steps);
 		return;
 	case 0x60A3u:
-		test_rom_check_run(&ignored16, &carry);
+		test_rom_check_run(&ignored16, &line_chosen);
 		return;
 	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(&ignored16, &carry);
+		test_screen_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(&ignored16, &carry);
+		test_color_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &carry);
+		test_io_check_open(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x617Fu:
-		test_io_check_run(&ignored16, &carry);
+		test_io_check_run(&ignored16, &line_chosen);
 		return;
 	case test_music_page_steps_ADDRESS:
 		test_music_open(page_steps);
 		return;
 	case 0x621Du:
-		test_music_first_choice(&ignored16, &carry);
+		test_music_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x621Fu:
-		test_music_choice(&scroll_fraction_left, &carry);
+		test_music_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x6221u:
-		test_music_replay(&ignored16, &carry);
+		test_music_replay(&ignored16, &line_chosen);
 		return;
 	case test_sound_page_steps_ADDRESS:
 		test_sound_open(page_steps);
 		return;
 	case 0x6279u:
-		test_sound_first_choice(&ignored16, &carry);
+		test_sound_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x627Bu:
-		test_sound_choice(&scroll_fraction_left, &carry);
+		test_sound_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x627Du:
-		test_sound_replay(&ignored16, &carry);
+		test_sound_replay(&ignored16, &line_chosen);
 		return;
 	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &carry);
+		test_options_open(&ignored16, &line_chosen);
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &carry);
+		test_factory_setting_apply(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &carry);
+		test_factory_setting_wait(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -322,8 +320,8 @@ void test_color_check_page(uint16_t scroll_fraction_left)
 void test_color_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen)
 {
 	uint32_t line_chosen = *p_line_chosen;
-	uint8_t colour = 0, ramp_colour = 0, tile = 0;
-	uint16_t ramp_tile_and_colour = 0, text_number = 0, tile_and_colour = 0, tiles = 0;
+	uint8_t colour = 0, ramp_colour = 0, text_number = 0, tile = 0;
+	uint16_t ramp_tile_and_colour = 0, tile_and_colour = 0, tiles = 0;
 	uint8_t block_tiles_to_go = 0, block_rows_to_go = 0, blocks_to_go = 0;
 
 	tile = 0x31u;
@@ -365,9 +363,9 @@ void test_color_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen)
 	ramp_tile_and_colour = 0x30C0u;
 	test_color_check_draw_ramp(&tiles, &ramp_tile_and_colour);
 	ramp_colour = (uint8_t)ramp_tile_and_colour;
-	text_number = 0x300u | ramp_colour;
+	text_number = 3u;
+	*p_text_number = 0x300u | ramp_colour;
 	line_chosen = test_open_page(tiles, text_number);
-	*p_text_number = text_number;
 	*p_line_chosen = line_chosen;
 }
 
@@ -413,79 +411,79 @@ void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour)
 /* The 4 IO CHECK page, by its step */
 void test_io_check_page(uint16_t scroll_fraction_left)
 {
-	uint32_t carry = 0;
+	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_io_check_page_steps_ADDRESS;
 	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &carry);
+		test_menu_open(&ignored16, &line_chosen);
 		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
-		test_menu_update(&ignored16, &carry);
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	case test_rom_check_page_steps_ADDRESS:
 		test_rom_check_open(page_steps);
 		return;
 	case 0x60A3u:
-		test_rom_check_run(&ignored16, &carry);
+		test_rom_check_run(&ignored16, &line_chosen);
 		return;
 	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(&ignored16, &carry);
+		test_screen_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(&ignored16, &carry);
+		test_color_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &carry);
+		test_io_check_open(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x617Fu:
-		test_io_check_run(&ignored16, &carry);
+		test_io_check_run(&ignored16, &line_chosen);
 		return;
 	case test_music_page_steps_ADDRESS:
 		test_music_open(page_steps);
 		return;
 	case 0x621Du:
-		test_music_first_choice(&ignored16, &carry);
+		test_music_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x621Fu:
-		test_music_choice(&scroll_fraction_left, &carry);
+		test_music_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x6221u:
-		test_music_replay(&ignored16, &carry);
+		test_music_replay(&ignored16, &line_chosen);
 		return;
 	case test_sound_page_steps_ADDRESS:
 		test_sound_open(page_steps);
 		return;
 	case 0x6279u:
-		test_sound_first_choice(&ignored16, &carry);
+		test_sound_first_choice(&ignored16, &line_chosen);
 		return;
 	case 0x627Bu:
-		test_sound_choice(&scroll_fraction_left, &carry);
+		test_sound_choice(&scroll_fraction_left, &line_chosen);
 		return;
 	case 0x627Du:
-		test_sound_replay(&ignored16, &carry);
+		test_sound_replay(&ignored16, &line_chosen);
 		return;
 	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &carry);
+		test_options_open(&ignored16, &line_chosen);
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &carry);
+		test_factory_setting_apply(page_steps, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &carry);
+		test_factory_setting_wait(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -495,16 +493,17 @@ void test_io_check_open(uint16_t tiles, uint16_t *p_text_number, uint32_t *p_lin
 {
 	uint32_t line_chosen = *p_line_chosen;
 	uint32_t setting_off = 0;
-	uint16_t setting = 0, text_number = 0, value = 0;
+	uint8_t text_number = 0;
+	uint16_t setting = 0, value = 0;
 	uint16_t second_pair_place = 0, third_pair_place = 0;
 
 	setting = 0x5A60u;
 	test_read_setting(&tiles, &setting, &value, &setting_off);
 	if (setting_off == 0u)
 	{
-		text_number = (value & 0xFFu) | 0x1700u;
+		text_number = 0x17u;
 		line_chosen = test_open_page(tiles, text_number);
-		text_number = 0x1010u;
+		*p_text_number = 0x1010u;
 		io_write16(0x24E2u, 0x1010u);
 		second_pair_place = 0x24E4u;
 		io_write16(second_pair_place, 0x1010u);
@@ -514,10 +513,10 @@ void test_io_check_open(uint16_t tiles, uint16_t *p_text_number, uint32_t *p_lin
 	}
 	else
 	{
-		text_number = (value & 0xFFu) | 0x400u;
+		text_number = 4u;
+		*p_text_number = (value & 0xFFu) | 0x400u;
 		line_chosen = test_open_page(tiles, text_number);
 	}
-	*p_text_number = text_number;
 	*p_line_chosen = line_chosen;
 }
 
@@ -527,7 +526,7 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint32_t line_chosen = *p_line_chosen;
 	uint32_t setting_off = 0;
 	uint8_t bit = 0, bit_2 = 0, bits_left = 0, port_bits = 0, port_bits_left = 0, ports_left = 0, start_buttons_setting = 0;
-	uint16_t d = 0, menu_line = 0, port = 0, setting = 0, tiles = 0;
+	uint16_t port = 0, setting = 0, tiles = 0, value = 0;
 	uint8_t row_place_low = 0, row_place_high = 0, ports_remaining = 0, kept_byte = 0, saved_port_high = 0;
 	uint8_t bits_before_shift = 0, bits_to_go = 0, coin_bits_before_shift = 0, ports_to_go = 0;
 	uint16_t port_place = 0;
@@ -563,10 +562,10 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		saved_port_high = port >> 8;
 		kept_byte = (uint8_t)port;
 		setting = 0x5A60u;
-		d = (uint32_t)port_bits << 8;
-		test_read_setting(&tiles, &setting, &d, &setting_off);
-		port_bits_left = (uint8_t)(d >> 8);
-		start_buttons_setting = (uint8_t)d;
+		value = (uint32_t)port_bits << 8;
+		test_read_setting(&tiles, &setting, &value, &setting_off);
+		port_bits_left = (uint8_t)(value >> 8);
+		start_buttons_setting = (uint8_t)value;
 		port = ((uint32_t)saved_port_high << 8) | kept_byte;
 		kept_byte = start_buttons_setting;
 		if (setting_off || (int8_t)ports_remaining > 2)
@@ -593,8 +592,7 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		ports_to_go = ports_remaining;
 		ports_left = ports_to_go - 1u;
 	} while (ports_to_go != 1u);
-	menu_line = ports_left;
-	*p_menu_line = menu_line;
+	*p_menu_line = ports_left;
 	test_menu_update(p_menu_line, &line_chosen);
 	*p_line_chosen = line_chosen;
 }

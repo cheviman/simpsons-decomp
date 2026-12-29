@@ -76,6 +76,11 @@ extern "C" {
 
 #define SIMPSONS_WORK_RAM         0x4000u
 #define SIMPSONS_WORK_RAM_SIZE    0x2000       /* 4000-5FFF */
+/* 1840-18FF: the part of the K052109's RAM its chip does not look at, where the game keeps more of its variables. They
+   are the program's, so they live next to the work RAM, after it, laid out as it is, and not in tile_ram */
+#define SIMPSONS_SPARE_RAM        0x1840u
+#define SIMPSONS_SPARE_RAM_SIZE   0xC0
+#define SIMPSONS_GAME_RAM_SIZE    (SIMPSONS_WORK_RAM_SIZE + SIMPSONS_SPARE_RAM_SIZE)
 /* The 053248's stack: the boot sets S to 5E00 (07870B) and nothing sets it again; the scenarios take it no lower
    than SIMPSONS_STACK_LOW (kref --stack). Only the original's stack discipline writes there (the return addresses,
    the registers it pushes, the interrupts' frames), which the decompiled program keeps in its own variables: the
@@ -132,12 +137,14 @@ typedef struct
 
 typedef struct
 {
-	/* little-endian host: the other way round; big-endian: as the board has it (simpsons_work_ram_at) */
-	SIMPSONS_ALIGN4 uint8_t work_ram[SIMPSONS_WORK_RAM_SIZE];
+	/* the work RAM and the spare RAM after it. Little-endian host: the other way round; big-endian: as the board has
+	   it (simpsons_work_ram_at) */
+	SIMPSONS_ALIGN4 uint8_t work_ram[SIMPSONS_GAME_RAM_SIZE];
 	uint8_t extra_ram[SIMPSONS_EXTRA_RAM_SIZE];
 	uint8_t palette[SIMPSONS_PALETTE_SIZE];
 
-	/* K052109: three tile layers (codes, colors), their scroll and its registers, all in one RAM */
+	/* K052109: three tile layers (codes, colors), their scroll and its registers, all in one RAM (but for the spare
+	   RAM's stretch, whose bytes here are not used: simpsons_tile_ram_copy gives it whole) */
 	uint8_t tile_ram[SIMPSONS_TILE_RAM_SIZE];
 	uint8_t char_rom_bank[4];      /* 1D80, 1F00 */
 	uint8_t char_rom_bank_2[4];    /* 3D80, 3F00 */
@@ -216,7 +223,10 @@ extern simpsons_machine simpsons_board;
    variables (game/support.h); a big-endian host keeps it as the board does. The bus and the state hash see the bytes
    at their addresses.
 
-   Outside the work RAM the pointer is to a copy of the board's bytes, laid out as the work RAM is (machine.c):
+   The spare RAM (1840-18FF) goes on after the work RAM's bytes, in the same way: what has an address in one of the two
+   is in this array, at simpsons_ram_offset.
+
+   Outside them the pointer is to a copy of the board's bytes, laid out as the work RAM is (machine.c):
    simpsons_shadow_at makes it, simpsons_shadow_address_of gives its address back, and simpsons_settle_shadow, at the
    frame's end, takes back to the board what the program wrote in the copies and lets them go */
 void *simpsons_shadow_at(uint16_t address, uint32_t size);
@@ -224,15 +234,27 @@ uint16_t simpsons_shadow_address_of(const void *pointer, uint32_t size);
 void simpsons_settle_shadow(void);
 extern bool simpsons_shadow_pending;
 
-static inline void *simpsons_work_ram_at(uint16_t address, uint32_t size)
+/* Where the 'size' bytes from 'address' are among the work RAM's and the spare RAM's, in the board's order; a number
+   past SIMPSONS_GAME_RAM_SIZE - size when they are not all in one of the two */
+static inline uint32_t simpsons_ram_offset(uint16_t address, uint32_t size)
 {
 	const uint32_t offset = (uint16_t)(address - SIMPSONS_WORK_RAM);
+	const uint32_t spare = (uint16_t)(address - SIMPSONS_SPARE_RAM);
 
 	if (offset + size <= SIMPSONS_WORK_RAM_SIZE)
+		return offset;
+	return spare + size <= SIMPSONS_SPARE_RAM_SIZE ? SIMPSONS_WORK_RAM_SIZE + spare : 0xFFFFFFFFu;
+}
+
+static inline void *simpsons_work_ram_at(uint16_t address, uint32_t size)
+{
+	const uint32_t offset = simpsons_ram_offset(address, size);
+
+	if (offset < SIMPSONS_GAME_RAM_SIZE)
 #if SIMPSONS_BIG_ENDIAN
 		return &simpsons_board.work_ram[offset];
 #else
-		return &simpsons_board.work_ram[SIMPSONS_WORK_RAM_SIZE - size - offset];
+		return &simpsons_board.work_ram[SIMPSONS_GAME_RAM_SIZE - size - offset];
 #endif
 	/* (a structure the program reaches through a pointer outside the work RAM, where the 053248 goes too: a null
 	   pointer reaches the K052109's RAM at 0000) */
@@ -246,16 +268,21 @@ static inline uint16_t simpsons_address_of(const void *pointer, uint32_t size)
 	/* (a pointer below the work RAM wraps to a number past its size) */
 	const uintptr_t at = (uintptr_t)pointer - (uintptr_t)&simpsons_board.work_ram[0];
 
-	if (size <= (uint32_t)SIMPSONS_WORK_RAM_SIZE && at <= (uintptr_t)((uint32_t)SIMPSONS_WORK_RAM_SIZE - size))
+	if (size <= (uint32_t)SIMPSONS_GAME_RAM_SIZE && at <= (uintptr_t)((uint32_t)SIMPSONS_GAME_RAM_SIZE - size))
+	{
 #if SIMPSONS_BIG_ENDIAN
-		return (uint16_t)(SIMPSONS_WORK_RAM + (uint32_t)at);
+		const uint32_t offset = (uint32_t)at;
 #else
-		return (uint16_t)(SIMPSONS_WORK_RAM + ((uint32_t)SIMPSONS_WORK_RAM_SIZE - size - (uint32_t)at));
+		const uint32_t offset = (uint32_t)SIMPSONS_GAME_RAM_SIZE - size - (uint32_t)at;
 #endif
+
+		return (uint16_t)(offset < SIMPSONS_WORK_RAM_SIZE ? SIMPSONS_WORK_RAM + offset
+			: SIMPSONS_SPARE_RAM + (offset - SIMPSONS_WORK_RAM_SIZE));
+	}
 	return simpsons_shadow_address_of(pointer, size);
 }
 
-/* The work RAM's byte at 'address' */
+/* The work RAM's (or the spare RAM's) byte at 'address' */
 static inline uint8_t *simpsons_work_ram_byte(uint16_t address)
 {
 	return (uint8_t *)simpsons_work_ram_at(address, 1u);
@@ -274,6 +301,9 @@ void simpsons_set_lines(uint8_t data);
 /* The program ROM's place of a CPU address: the bank's at 6000-7FFF, the fixed four's at 8000-FFFF; -1 for
    the RAM and the devices below 6000 */
 int32_t simpsons_program_offset(uint16_t address);
+
+/* The K052109's whole RAM (SIMPSONS_TILE_RAM_SIZE bytes) as the board has it, the game's variables in it too */
+void simpsons_tile_ram_copy(uint8_t *copy);
 
 /* The screen's VBLANK begins (line 240): the K052109's IRQ if the program enables it, and the sprite DMA with
    its FIRQ (simpsons_dma_start / simpsons_dma_end at dma_start_at / dma_end_at) if the K053246's DMA is on */

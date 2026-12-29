@@ -16,13 +16,13 @@
 void queue_job(uint16_t job)
 {
 	uint16_t queue_place = 0;
-	uint16_t job_slot_place = 0;
+	struct queued_job *job_slot_place = NULL;
 
 	if (job >> 8 == 0u)
 		ram.layer_clear_pending++;
-	job_slot_place = ram.job_queue_write;
-	queue_place = job_slot_place + 2u;
-	mem_write16(job_slot_place, job);
+	job_slot_place = QUEUED_JOB(ram.job_queue_write);
+	queue_place = ADDRESS(job_slot_place) + 2u;
+	job_slot_place->job = job;
 	if (queue_place >= ADDRESS(&ram.high_scores))
 		queue_place = ADDRESS(&ram.job_queue);
 	ram.job_queue_write = queue_place;
@@ -31,11 +31,11 @@ void queue_job(uint16_t job)
 /* Queues the sound command D for the Z80, unless it is FFFF or the attract runs with its sound off. */
 uint32_t queue_sound(uint16_t command)
 {
-	uint32_t carry = 0;
+	uint32_t sound_given = 0;
 
-	carry = command < 0xFFFFu;
+	sound_given = command < 0xFFFFu;
 	if (command == 0xFFFFu || (ram.in_attract != 0u && ram.attract_sound == 0u))
-		return carry;
+		return sound_given;
 	return queue_sound_always(command);
 }
 
@@ -50,21 +50,21 @@ void queue_sound_unless_attract(uint16_t command)
 /* Queues the sound command D for the Z80 unless it is FFFF. */
 uint32_t queue_sound_always(uint16_t command)
 {
-	uint32_t carry = 0;
+	uint32_t sound_given = 0;
 	uint16_t queue_place = 0;
-	uint16_t sound_slot_place = 0;
+	struct queued_sound *sound_slot_place = NULL;
 
-	carry = command < 0xFFFFu;
+	sound_given = command < 0xFFFFu;
 	if (command == 0xFFFFu)
-		return carry;
-	sound_slot_place = ram.sound_queue_write;
-	queue_place = sound_slot_place + 2u;
-	mem_write16(sound_slot_place, command);
-	carry = queue_place < ADDRESS(&ram.sound_queue) + 0x3Bu;
+		return sound_given;
+	sound_slot_place = QUEUED_SOUND(ram.sound_queue_write);
+	queue_place = ADDRESS(sound_slot_place) + 2u;
+	sound_slot_place->command = command;
+	sound_given = queue_place < ADDRESS(&ram.sound_queue) + 0x3Bu;
 	if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
 		queue_place = ADDRESS(&ram.sound_queue);
 	ram.sound_queue_write = queue_place;
-	return carry;
+	return sound_given;
 }
 
 /* Job 0: clears the tile layers B names (0 all, 1 the text layer, 2 layer A, 3 layer B) and marks the

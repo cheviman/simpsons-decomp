@@ -145,29 +145,29 @@ const void *krustyland_child_limits_by_players_data;
 const void *clown_on_ball_pause_waits_by_rank_data;
 const void *orbit_cosines_data;
 const void *caged_gorilla_idle_animations_data;
-const void *kind_97_timed_moves_data;
+const void *wandering_zombie_moves_data;
 const void *object_18_behaviours_data;
 const void *ghost_on_rope_drop_starts_data;
-const void *kind_91_appearances_data;
-const void *kind_97_entrances_data;
-const void *kind_97_hold_animations_data;
+const void *rising_zombie_appearances_data;
+const void *grabbing_zombie_entrances_data;
+const void *grabbing_zombie_hold_animations_data;
 const void *lumberjack_pause_loops_by_players_data;
 const void *gorilla_entrances_data;
 const void *gorilla_leap_speeds_data;
 const void *knight_entrances_data;
 const void *knight_entrance_styles_data;
-const void *kind_c7_sweep_ways_data;
-const void *kind_c7_headings_data;
-const void *kind_c7_sweep_rates_data;
-const void *kind_c7_start_x_data;
-const void *kind_c7_hurt_shakes_data;
-const void *kind_c7_bob_up_data;
-const void *kind_c7_bob_down_data;
-const void *kind_c7_shot_waits_data;
+const void *cloud_devil_sweep_ways_data;
+const void *cloud_devil_headings_data;
+const void *cloud_devil_sweep_rates_data;
+const void *cloud_devil_start_x_data;
+const void *cloud_devil_hurt_shakes_data;
+const void *cloud_devil_bob_up_data;
+const void *cloud_devil_bob_down_data;
+const void *cloud_devil_shot_waits_data;
 const void *belly_dancer_poses_data;
 const void *barney_animations_data;
-const void *kind_a1_entrance_steps_data;
-const void *kind_a1_attack_delays_by_players_data;
+const void *ninja_entrance_steps_data;
+const void *ninja_attack_delays_by_players_data;
 const void *robot_pieces_data;
 const void *hit_spark_times_data;
 const void *robot_sparks_by_frame_9d_data;
@@ -440,29 +440,29 @@ const game_table game_tables[] =
 	{ "clown_on_ball_pause_waits_by_rank", 0x02FE87u, &clown_on_ball_pause_waits_by_rank_data, 1 },
 	{ "orbit_cosines", 0x02FE8Fu, &orbit_cosines_data, 1 },
 	{ "caged_gorilla_idle_animations", 0x02FF3Bu, &caged_gorilla_idle_animations_data, 1 },
-	{ "kind_97_timed_moves", 0x031988u, &kind_97_timed_moves_data, 4 },
+	{ "wandering_zombie_moves", 0x031988u, &wandering_zombie_moves_data, 4 },
 	{ "object_18_behaviours", 0x0319DAu, &object_18_behaviours_data, 4 },
 	{ "ghost_on_rope_drop_starts", 0x031A30u, &ghost_on_rope_drop_starts_data, 4 },
-	{ "kind_91_appearances", 0x031A56u, &kind_91_appearances_data, 4 },
-	{ "kind_97_entrances", 0x031AF8u, &kind_97_entrances_data, 2 },
-	{ "kind_97_hold_animations", 0x031B0Au, &kind_97_hold_animations_data, 1 },
+	{ "rising_zombie_appearances", 0x031A56u, &rising_zombie_appearances_data, 4 },
+	{ "grabbing_zombie_entrances", 0x031AF8u, &grabbing_zombie_entrances_data, 2 },
+	{ "grabbing_zombie_hold_animations", 0x031B0Au, &grabbing_zombie_hold_animations_data, 1 },
 	{ "lumberjack_pause_loops_by_players", 0x031C0Cu, &lumberjack_pause_loops_by_players_data, 1 },
 	{ "gorilla_entrances", 0x031C3Bu, &gorilla_entrances_data, 4 },
 	{ "gorilla_leap_speeds", 0x031C5Du, &gorilla_leap_speeds_data, 2 },
 	{ "knight_entrances", 0x031CF7u, &knight_entrances_data, 4 },
 	{ "knight_entrance_styles", 0x031D51u, &knight_entrance_styles_data, 2 },
-	{ "kind_c7_sweep_ways", 0x031DA1u, &kind_c7_sweep_ways_data, 1 },
-	{ "kind_c7_headings", 0x031DA8u, &kind_c7_headings_data, 1 },
-	{ "kind_c7_sweep_rates", 0x031DAFu, &kind_c7_sweep_rates_data, 1 },
-	{ "kind_c7_start_x", 0x031DB6u, &kind_c7_start_x_data, 2 },
-	{ "kind_c7_hurt_shakes", 0x031DD8u, &kind_c7_hurt_shakes_data, 1 },
-	{ "kind_c7_bob_up", 0x031DDCu, &kind_c7_bob_up_data, 1 },
-	{ "kind_c7_bob_down", 0x031DFCu, &kind_c7_bob_down_data, 1 },
-	{ "kind_c7_shot_waits", 0x031E1Cu, &kind_c7_shot_waits_data, 1 },
+	{ "cloud_devil_sweep_ways", 0x031DA1u, &cloud_devil_sweep_ways_data, 1 },
+	{ "cloud_devil_headings", 0x031DA8u, &cloud_devil_headings_data, 1 },
+	{ "cloud_devil_sweep_rates", 0x031DAFu, &cloud_devil_sweep_rates_data, 1 },
+	{ "cloud_devil_start_x", 0x031DB6u, &cloud_devil_start_x_data, 2 },
+	{ "cloud_devil_hurt_shakes", 0x031DD8u, &cloud_devil_hurt_shakes_data, 1 },
+	{ "cloud_devil_bob_up", 0x031DDCu, &cloud_devil_bob_up_data, 1 },
+	{ "cloud_devil_bob_down", 0x031DFCu, &cloud_devil_bob_down_data, 1 },
+	{ "cloud_devil_shot_waits", 0x031E1Cu, &cloud_devil_shot_waits_data, 1 },
 	{ "belly_dancer_poses", 0x031F52u, &belly_dancer_poses_data, 2 },
 	{ "barney_animations", 0x031F7Au, &barney_animations_data, 1 },
-	{ "kind_a1_entrance_steps", 0x033A72u, &kind_a1_entrance_steps_data, 1 },
-	{ "kind_a1_attack_delays_by_players", 0x033AB5u, &kind_a1_attack_delays_by_players_data, 1 },
+	{ "ninja_entrance_steps", 0x033A72u, &ninja_entrance_steps_data, 1 },
+	{ "ninja_attack_delays_by_players", 0x033AB5u, &ninja_attack_delays_by_players_data, 1 },
 	{ "robot_pieces", 0x033B10u, &robot_pieces_data, 4 },
 	{ "hit_spark_times", 0x033BCCu, &hit_spark_times_data, 1 },
 	{ "robot_sparks_by_frame_9d", 0x033C16u, &robot_sparks_by_frame_9d_data, 2 },

@@ -18,11 +18,12 @@
 void boot(void)
 {
 	uint32_t work_ram_good = 0;
-	uint8_t control = 0, delay = 0, eeprom_bad = 0, free_mark_high = 0, free_mark_low = 0, job_argument = 0, job_argument_2 = 0, job_kind = 0, letters_left = 0, pattern = 0, screen_flip = 0, sprite_control = 0, table_bytes_left = 0;
-	uint16_t bytes_left = 0, clear_from = 0, clear_to = 0, count = 0, d = 0, default_entries = 0, destination = 0, high_score_place = 0, ignored16 = 0, ignored16_2 = 0, job_place = 0, letters = 0, palette_count = 0, place = 0, queue_place = 0, source = 0, test_place = 0, text_number = 0, wait_left = 0;
+	uint8_t cell = 0, control = 0, delay = 0, eeprom_bad = 0, free_mark_high = 0, free_mark_low = 0, job_argument = 0, job_argument_2 = 0, job_kind = 0, letters_left = 0, palette_count = 0, pattern = 0, screen_flip = 0, sprite_control = 0, table_bytes_left = 0;
+	uint16_t bytes_left = 0, cell_2 = 0, clear_from = 0, clear_to = 0, count = 0, default_entries = 0, destination = 0, eeprom_answer = 0, high_score_place = 0, ignored16 = 0, ignored16_2 = 0, job_place = 0, letters = 0, place = 0, queue_place = 0, source = 0, test_place = 0, text_number = 0, wait_left = 0;
 	uint8_t power_on_count = 0, old_scroll_control = 0, sound_irq_read = 0, old_flip = 0, watchdog_read = 0, letters_left_was = 0, watchdog_read_10 = 0, delay_was = 0, watchdog_read_2 = 0, watchdog_read_3 = 0, dma_still_pending = 0, test_inputs = 0, watchdog_read_4 = 0, test_inputs_2 = 0, old_flip_2 = 0, watchdog_read_5 = 0, watchdog_read_6 = 0, watchdog_read_7 = 0, delay_was_2 = 0, table_bytes_left_was = 0, watchdog_read_8 = 0, watchdog_read_9 = 0;
-	uint16_t pattern_place = 0, remaining_bytes = 0, checked_place = 0, letter_place = 0, tile_place = 0, remaining_wait = 0, remaining_bytes_2 = 0, cleared_place = 0, remaining_bytes_3 = 0, remaining_wait_2 = 0, sound_slot_place = 0, default_byte_place = 0, high_score_byte_place = 0, job_word = 0;
+	uint16_t pattern_place = 0, remaining_bytes = 0, checked_place = 0, letter_place = 0, tile_place = 0, remaining_wait = 0, remaining_bytes_2 = 0, cleared_place = 0, remaining_bytes_3 = 0, remaining_wait_2 = 0, default_byte_place = 0, high_score_byte_place = 0, job_word = 0;
 	struct queued_job *job_slot_place = NULL, *taken_job_place = NULL;
+	struct queued_sound *sound_slot_place = NULL;
 
 	delay = 0u;
 	do
@@ -170,9 +171,9 @@ void boot(void)
 		clear_to++;
 		count--;
 	}
-	clear_from = bonus_2_state;
-	clear_to = bonus_2_timer;
-	io_write8(bonus_2_state, 0u);
+	clear_from = ADDRESS(&ram.bonus_2_state_and_timer);
+	clear_to = ADDRESS(&ram.bonus_2_timer);
+	ram.bonus_2_state = 0u;
 	count = 0x1BFu;
 	while (count != 0u)
 	{
@@ -259,8 +260,8 @@ void boot(void)
 		print_game_text(text_number);
 		ram.window_bank = 0x2Fu;
 		set_lines(ram.window_bank);
-		d = eeprom_test();
-		eeprom_bad = (uint8_t)(d >> 8);
+		eeprom_answer = eeprom_test();
+		eeprom_bad = (uint8_t)(eeprom_answer >> 8);
 		if (eeprom_bad != 0u)
 		{
 			text_number = 8u;
@@ -276,8 +277,8 @@ void boot(void)
 		ram.window_bank = 0x2Fu;
 		set_lines(ram.window_bank);
 		eeprom_reset_settings();
-		d = 0xAu;
-		print_game_text(d);
+		text_number = 0xAu;
+		print_game_text(text_number);
 		do
 		{
 			test_inputs_2 = io_read8(test_eeprom_port);
@@ -287,9 +288,9 @@ void boot(void)
 	}
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);
-	d |= 0x6F00u;
-	d = eeprom_read_byte(d);
-	screen_flip = (uint8_t)d;
+	cell = 0x6Fu;
+	cell_2 = eeprom_read_byte(cell);
+	screen_flip = (uint8_t)cell_2;
 	if (screen_flip != 0u)
 		io_write8(tile_chip_flip, 1u);
 	else
@@ -306,19 +307,19 @@ void boot(void)
 	io_write8(tile_chip_layer_b_y, 0u);
 	destination = 0u;
 	source = boot_table_ADDRESS;
-	d = (d & 0xFFu) | 0xF00u;
-	load_palettes(destination, source, d);
+	palette_count = 0xFu;
+	load_palettes(destination, source, palette_count);
 	destination = 0x400u;
 	source = 0x6F00u;
-	d = (d & 0xFFu) | 0x300u;
-	load_palettes(destination, source, d);
+	palette_count = 3u;
+	load_palettes(destination, source, palette_count);
 	destination = 0x800u;
 	source = 0x6000u;
-	d = (d & 0xFFu) | 0x300u;
-	load_palettes(destination, source, d);
+	palette_count = 3u;
+	load_palettes(destination, source, palette_count);
 	destination = 0xA00u;
 	source = 0x6860u;
-	palette_count = (d & 0xFFu) | 0x300u;
+	palette_count = 3u;
 	load_palettes(destination, source, palette_count);
 	clear_tile_layers();
 	watchdog_read_5 = io_read8(watchdog_port);
@@ -357,9 +358,9 @@ void boot(void)
 	free_mark_low = 0xFFu;
 	do
 	{
-		sound_slot_place = queue_place;
-		queue_place = sound_slot_place + 2u;
-		mem_write16(sound_slot_place, ((uint32_t)free_mark_high << 8) | free_mark_low);
+		sound_slot_place = QUEUED_SOUND(queue_place);
+		queue_place = ADDRESS(sound_slot_place) + 2u;
+		sound_slot_place->command = ((uint32_t)free_mark_high << 8) | free_mark_low;
 	} while (queue_place != ADDRESS(&ram.job_queue_write));
 	high_score_place = ADDRESS(&ram.high_scores);
 	default_entries = default_high_scores_ADDRESS;
@@ -471,7 +472,6 @@ void apply_settings(void)
 	uint8_t coinage = 0, coinage_coins = 0, output = 0, sprite_control = 0;
 	uint16_t settings = 0;
 	uint8_t coinage_byte = 0;
-	uint8_t lives_chosen = 0, difficulty_chosen = 0, attract_sound_chosen = 0, flip_chosen = 0, stereo_chosen = 0, extra_coins_chosen = 0;
 
 	settings = ADDRESS(&ram.coin_setting);
 	coinage = coinages[(int8_t)ram.coin_setting];
@@ -492,14 +492,10 @@ void apply_settings(void)
 		ram.separate_coin_slots = 0u;
 		ram.four_coin_slots = 0u;
 	}
-	lives_chosen = ram.lives_option;
-	ram.lives_per_credit = lives_chosen + 1u;
-	difficulty_chosen = ram.difficulty_option;
-	ram.difficulty_setting = difficulty_chosen;
-	attract_sound_chosen = ram.attract_sound_option;
-	ram.attract_sound = attract_sound_chosen;
-	flip_chosen = ram.screen_flip_option;
-	if (flip_chosen != 0u)
+	ram.lives_per_credit = ram.lives_option + 1u;
+	ram.difficulty_setting = ram.difficulty_option;
+	ram.attract_sound = ram.attract_sound_option;
+	if (ram.screen_flip_option != 0u)
 	{
 		io_write8(tile_chip_flip, 1u);
 		sprite_control = ram.sprite_chip_control | 3u;
@@ -526,12 +522,10 @@ void apply_settings(void)
 	ram.sprite_scroll_x_pad = 0u;
 	ram.sprite_scroll_y_pad = 0u;
 	output = 0x30u;
-	stereo_chosen = ram.sound_output_option;
-	if (stereo_chosen != 0u)
+	if (ram.sound_output_option != 0u)
 		output |= 4u;
 	ram.board_output = output;
-	extra_coins_chosen = ram.first_credit_coins_option;
-	ram.first_credit_extra_coins = extra_coins_chosen;
+	ram.first_credit_extra_coins = ram.first_credit_coins_option;
 }
 
 /* Fills the text layer's middle, 36 tiles by 32 rows, with a pattern of tiles 2E 2F over 2C 2D. */
@@ -617,7 +611,7 @@ void ram_rom_check(void)
 	check_word = test_ram_words(count_2, start);
 	check_result = (uint8_t)check_word;
 	ram.check_16g = check_result;
-	start = bonus_2_state;
+	start = ADDRESS(&ram.bonus_2_state_and_timer);
 	count_2 = 0xE0u;
 	check_word = test_ram_words(count_2, start);
 	check_result = (uint8_t)check_word;
@@ -1043,7 +1037,7 @@ uint16_t print_check_result(uint16_t place, uint8_t bad)
 		mem_write8(place - 0x2000u, colour);
 		letter_place = letters;
 		letters = letter_place + 1u;
-		tile = mem_read8(letter_place) - 0x30u;
+		tile = SCREEN_TEXT_BYTE(letter_place) - 0x30u;
 		tile_place = place;
 		place = tile_place + 1u;
 		mem_write8(tile_place, tile);
@@ -1059,7 +1053,7 @@ uint16_t print_check_result(uint16_t place, uint8_t bad)
 void ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 {
 	uint8_t command = 0;
-	uint16_t answer = 0, wait_left = 0;
+	uint16_t wait_left = 0;
 	uint8_t sound_irq_read = 0, sound_echo = 0;
 	uint16_t wait_still_left = 0, sound_answer = 0;
 
@@ -1073,19 +1067,18 @@ void ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 		wait_left = wait_still_left;
 		if (wait_still_left == 0u)
 		{
-			answer = 0x8F00u;
+			*p_answer = 0x8F00u;
 			break;
 		}
 		sound_echo = io_read8(sound_echo_port);
 		if ((uint8_t)command == sound_echo)
 		{
 			sound_answer = io_read16(sound_command_port);
-			answer = sound_answer;
+			*p_answer = sound_answer;
 			break;
 		}
 	}
 	*p_wait_left = wait_left;
-	*p_answer = answer;
 }
 
 /* Asks the Z80 for the sum of its ROM (commands F383 and F282) and returns it in D. */

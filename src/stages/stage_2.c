@@ -158,10 +158,10 @@ void stage_2_closing_scene(void)
 void stage_2_end_phase(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint8_t b = 0;
-	uint16_t command = 0, wait = 0;
+	uint8_t wait = 0;
+	uint16_t command = 0;
 
-	wait = 0xF000u | b;
+	wait = 0xF0u;
 	skipped = check_skip(wait);
 	if (skipped)
 	{

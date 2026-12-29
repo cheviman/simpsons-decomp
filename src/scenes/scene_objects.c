@@ -12,21 +12,19 @@
 #include "game.h"
 
 /* A scripted scene: puts the given record of object_12_placements and hands back its object. */
-struct object *scene_put_placement(uint16_t default_object, uint16_t record_number)
+struct object *scene_put_placement(uint16_t default_object, uint8_t record_number)
 {
 	uint32_t shifted_bit = 0;
 	uint8_t value_high = 0, value_low = 0;
 	uint16_t place = 0, placement = 0;
 	struct object *object = NULL;
-	uint16_t exchanged = 0, placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, placement_z = 0;
+	uint16_t placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, placement_z = 0;
 	uint32_t kind_halfword = 0;
 
-	value_high = (uint8_t)(record_number >> 8);
-	exchanged = value_high | 0x1000u;
-	value_low = (uint8_t)exchanged;
+	value_low = record_number;
 	shifted_bit = (int8_t)value_low < 0;
 	value_low = (uint32_t)value_low << 1;
-	value_high = (uint8_t)(((uint32_t)(uint8_t)((uint32_t)value_high << 8) << 1) | shifted_bit);
+	value_high = shifted_bit;
 	shifted_bit = (int8_t)value_low < 0;
 	value_low = (uint32_t)value_low << 1;
 	value_high = (uint8_t)(((uint32_t)value_high << 1) | shifted_bit);

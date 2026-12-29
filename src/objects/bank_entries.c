@@ -77,7 +77,7 @@ uint32_t kind_85_update(struct object *object, uint8_t state)
 /* Runs the police car by its step: drives in, stops, then reacts to the players' hits. */
 uint16_t police_car_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	struct object *states = NULL;
 
@@ -108,7 +108,7 @@ uint16_t police_car_update(struct object *object, uint8_t state)
 		states = OBJECT(police_car_hit_steps(object));
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return ADDRESS(states);
 }
 
@@ -581,7 +581,7 @@ uint16_t prop_update(struct object *object, uint8_t state)
 /* Runs the kind B2 object that leaps off when its bear starts, by its step. */
 uint16_t caged_gorilla_leaper_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -611,14 +611,14 @@ uint16_t caged_gorilla_leaper_update(struct object *object, uint8_t state)
 		caged_gorilla_leaper_idle();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs a Krustyland door that opens to let out objects, by its step. */
 uint16_t krustyland_door_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -645,7 +645,7 @@ uint16_t krustyland_door_update(struct object *object, uint8_t state)
 		krustyland_door_closed(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -686,7 +686,7 @@ uint32_t fat_goon_entrance_to_floor_update(struct object *object, uint8_t state)
 /* Runs the kind AB object that lets out an object each time it is hit, three times. */
 uint16_t drink_vendor_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -713,14 +713,14 @@ uint16_t drink_vendor_update(struct object *object, uint8_t state)
 		drink_vendor_done();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs the kind AC object that drops food, by its step. */
 uint16_t burger_eater_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -741,7 +741,7 @@ uint16_t burger_eater_update(struct object *object, uint8_t state)
 		burger_eater_done();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -991,7 +991,6 @@ void cleared_wave_update(struct object *object, uint8_t state)
 uint16_t cemetery_piece_update(struct object *object, uint8_t state)
 {
 	uint16_t states = 0;
-	uint16_t z = 0;
 
 	states = cemetery_piece_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
@@ -1003,8 +1002,7 @@ uint16_t cemetery_piece_update(struct object *object, uint8_t state)
 		cemetery_piece_bob(object);
 		break;
 	}
-	z = object->z;
-	if ((uint16_t)(z + 0x80u) >= 0x120u)
+	if ((uint16_t)(object->z + 0x80u) >= 0x120u)
 		object->flags = 0u;
 	return states;
 }
@@ -1050,7 +1048,7 @@ uint16_t poster_pair_update(struct object *object, uint8_t state)
 /* Runs the kind CB object that reacts to three hits, by its step. */
 uint16_t bleeding_gums_murphy_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1074,7 +1072,7 @@ uint16_t bleeding_gums_murphy_update(struct object *object, uint8_t state)
 		bleeding_gums_murphy_done();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -1101,7 +1099,7 @@ uint16_t dream_ball_fling_update(struct object *object, uint8_t state)
    puts one in. */
 uint16_t floor_blocker_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1119,7 +1117,7 @@ uint16_t floor_blocker_update(struct object *object, uint8_t state)
 		floor_blocker_wait();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -1128,7 +1126,6 @@ uint16_t goon_hat_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
-	uint8_t state_3 = 0, timer = 0;
 	uint16_t hat_x = 0;
 
 	state_2 = (uint8_t)state;
@@ -1158,11 +1155,9 @@ uint16_t goon_hat_update(struct object *object, uint8_t state)
 	hat_x = object->x;
 	if (!X_BETWEEN(hat_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
 		object->flags = 0u;
-	state_3 = object->state;
-	if ((int8_t)state_3 < 0)
+	if ((int8_t)object->state < 0)
 		return states;
-	timer = object->timer;
-	if ((timer & 3u) != 0u)
+	if ((object->timer & 3u) != 0u)
 	{
 		object->damage = 0u;
 		object->attack = 0u;
@@ -1237,7 +1232,7 @@ uint16_t fat_goon_back_off_update(struct object *object, uint8_t step)
 /* Runs the kind 9E object that puts in another object once the camera gets there. */
 uint16_t moe_spawner_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1255,7 +1250,7 @@ uint16_t moe_spawner_update(struct object *object, uint8_t state)
 		moe_spawner_wait();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -1286,7 +1281,7 @@ uint16_t solid_scenery_update(struct object *object, uint8_t state)
 /* Runs a door of the police car, which lets goons out once the car has stopped. */
 uint16_t police_car_door_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1310,7 +1305,7 @@ uint16_t police_car_door_update(struct object *object, uint8_t state)
 		police_car_door_idle();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -1372,7 +1367,6 @@ uint16_t charging_scenery_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t steps = 0;
-	uint8_t part = 0;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
@@ -1391,8 +1385,7 @@ uint16_t charging_scenery_update(struct object *object, uint8_t state)
 		break;
 	}
 	steps = charging_scenery_parts_ADDRESS;
-	part = object->charging_scenery.part;
-	switch ((int8_t)(uint8_t)((uint32_t)part << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->charging_scenery.part << 1))
 	{
 	case 0:
 		return charging_scenery_first_part(object);
@@ -1410,7 +1403,7 @@ uint16_t charging_scenery_update(struct object *object, uint8_t state)
 /* Runs a piece flying off the platform scenery when it crashes. */
 uint16_t scenery_debris_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1431,23 +1424,22 @@ uint16_t scenery_debris_update(struct object *object, uint8_t state)
 		scenery_debris_idle();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs an obstacle that raises the floor under it and can be picked up, thrown and broken. */
-void obstacle_update(struct object *object, uint32_t carry, uint16_t *p_states, uint32_t *p_left_caller)
+void obstacle_update(struct object *object, uint32_t on_screen, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint16_t states = (uint16_t)*p_states;
 	uint8_t state_now = 0;
-	uint8_t state = 0, state_2 = 0, state_3 = 0, points = 0, shadow_player = 0;
+	uint8_t state = 0;
 
-	carry = remove_off_screen(object, carry);
-	if (carry)
+	on_screen = remove_off_screen(object, on_screen);
+	if (on_screen)
 	{
 		states = obstacle_states_ADDRESS;
-		state = object->state;
-		switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
 		{
 		case 0:
 			obstacle_start(object, &states, p_left_caller);
@@ -1483,18 +1475,15 @@ void obstacle_update(struct object *object, uint32_t carry, uint16_t *p_states, 
 			states = obstacle_knocked_steps(object);
 			break;
 		}
-		state_2 = object->state;
-		state_now = state_2;
-		if ((int8_t)state_2 >= 0 && state_now < 4u)
+		state = object->state;
+		state_now = state;
+		if ((int8_t)state >= 0 && state_now < 4u)
 		{
 			states = object_take_special_hit(object, states);
-			state_3 = object->state;
-			if ((int8_t)state_3 < 0)
+			if ((int8_t)object->state < 0)
 			{
-				points = object->points;
-				ram.points_player_bits = points & 0x30u;
-				shadow_player = object->shadow_player;
-				object->shadow_player = (shadow_player & 0xCFu) | ram.points_player_bits;
+				ram.points_player_bits = object->points & 0x30u;
+				object->shadow_player = (object->shadow_player & 0xCFu) | ram.points_player_bits;
 			}
 		}
 		states = throwable_follow_floor(object, states);
@@ -1503,17 +1492,15 @@ void obstacle_update(struct object *object, uint32_t carry, uint16_t *p_states, 
 }
 
 /* Runs a small object lying in the stage that a player can pick up and throw at the enemies. */
-uint16_t throwable_update(struct object *object, uint16_t list_1_handlers, uint32_t carry)
+uint16_t throwable_update(struct object *object, uint16_t list_1_handlers, uint32_t on_screen)
 {
 	uint16_t states = 0;
-	uint8_t state = 0, state_2 = 0, state_3 = 0;
 
-	carry = remove_off_screen(object, carry);
-	if (carry == 0u)
+	on_screen = remove_off_screen(object, on_screen);
+	if (on_screen == 0u)
 		return list_1_handlers;
 	states = throwable_states_ADDRESS;
-	state = object->state;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
 	{
 	case 0:
 		states = throwable_start(object);
@@ -1542,16 +1529,10 @@ uint16_t throwable_update(struct object *object, uint16_t list_1_handlers, uint3
 		states = throwable_stop_steps(object);
 		break;
 	}
-	state_2 = object->state;
-	if ((int8_t)state_2 >= 0)
-	{
-		state_3 = object->state;
-		if (state_3 > 2u)
-		{
-			states = object_take_special_hit(object, states);
-			throwable_check_hit(object);
-		}
-	}
+	if ((int8_t)object->state < 0 || object->state <= 2u)
+		return throwable_follow_floor(object, states);
+	states = object_take_special_hit(object, states);
+	throwable_check_hit(object);
 	return throwable_follow_floor(object, states);
 }
 
@@ -1560,7 +1541,6 @@ uint16_t platform_scenery_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t steps = 0;
-	uint8_t part = 0;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
@@ -1591,8 +1571,7 @@ uint16_t platform_scenery_update(struct object *object, uint8_t state)
 		break;
 	}
 	steps = platform_scenery_parts_ADDRESS;
-	part = object->platform_scenery.part;
-	switch ((int8_t)(uint8_t)((uint32_t)part << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->platform_scenery.part << 1))
 	{
 	case 0:
 		return platform_scenery_second_part(object, steps);
@@ -1633,7 +1612,7 @@ uint16_t shaken_bit_update(struct object *object, uint8_t state)
 /* Runs the scenery that shakes when a player hits it, dropping food five times. */
 uint16_t shaking_scenery_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1659,24 +1638,23 @@ uint16_t shaking_scenery_update(struct object *object, uint8_t state)
 	}
 	states = object_take_special_hit(object, states);
 	states = ADDRESS(shaking_scenery_check_hit_from_above(object, OBJECT(states)));
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs an obstacle that raises the floor by 4 steps; nothing puts one in. */
-void heavy_obstacle_update(struct object *object, uint32_t carry, uint16_t *p_states, uint32_t *p_left_caller)
+void heavy_obstacle_update(struct object *object, uint32_t on_screen, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint16_t states = (uint16_t)*p_states;
 	uint8_t state_now = 0;
 	uint16_t command = 0;
-	uint8_t state = 0, state_2 = 0, points = 0, shadow_player = 0;
+	uint8_t state = 0;
 
-	carry = remove_off_screen(object, carry);
-	if (carry)
+	on_screen = remove_off_screen(object, on_screen);
+	if (on_screen)
 	{
 		states = heavy_obstacle_states_ADDRESS;
-		state = object->state;
-		switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
 		{
 		case 0:
 			heavy_obstacle_start(object, &states, p_left_caller);
@@ -1696,19 +1674,17 @@ void heavy_obstacle_update(struct object *object, uint32_t carry, uint16_t *p_st
 			break;
 		}
 		states = object_take_special_hit(object, states);
-		state_2 = object->state;
-		state_now = state_2;
-		if ((int8_t)state_2 < 0)
+		state = object->state;
+		state_now = state;
+		if ((int8_t)state < 0)
 		{
 			if (state_now == 0xFFu && (ram.frame_count & 0x1Fu) == 0u)
 			{
 				command = 0x6500u;
 				vector_queue_sound(command);
 			}
-			points = object->points;
-			ram.points_player_bits = points & 0x30u;
-			shadow_player = object->shadow_player;
-			object->shadow_player = (shadow_player & 0xCFu) | ram.points_player_bits;
+			ram.points_player_bits = object->points & 0x30u;
+			object->shadow_player = (object->shadow_player & 0xCFu) | ram.points_player_bits;
 		}
 		states = throwable_follow_floor(object, states);
 	}
@@ -1719,8 +1695,6 @@ void heavy_obstacle_update(struct object *object, uint32_t carry, uint16_t *p_st
 uint16_t woman_in_apron_update(struct object *object, uint8_t state)
 {
 	uint16_t home_distance = 0, states = 0;
-	uint8_t blocked = 0, blocked_2 = 0;
-	uint16_t screen_x = 0, walker_x = 0, home_x = 0, x_speed = 0;
 
 	states = woman_in_apron_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
@@ -1750,27 +1724,21 @@ uint16_t woman_in_apron_update(struct object *object, uint8_t state)
 		woman_in_apron_back(object);
 		break;
 	}
-	screen_x = object->x;
-	if (!X_BETWEEN(screen_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
+	if (!X_BETWEEN(object->x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
 	{
 		object->flags = 0u;
 		return states;
 	}
-	walker_x = object->x;
-	home_x = object->woman_in_apron.home_x;
-	home_distance = walker_x + ram.camera_x - home_x;
+	home_distance = object->x + ram.camera_x - object->woman_in_apron.home_x;
 	if ((uint16_t)(home_distance >> 15 ? 0u - home_distance : home_distance) < 0x34u)
 	{
 		object->blocked = 0u;
 		return states;
 	}
-	blocked = object->blocked;
-	if (blocked != 0u)
+	if (object->blocked != 0u)
 		return states;
-	blocked_2 = object->blocked;
-	object->blocked = blocked_2 + 1u;
-	x_speed = object->x_speed;
-	object->x_speed = 0u - x_speed;
+	object->blocked++;
+	object->x_speed = 0u - object->x_speed;
 	face_movement(object);
 	return states;
 }
@@ -1778,7 +1746,7 @@ uint16_t woman_in_apron_update(struct object *object, uint8_t state)
 /* Runs the kind 95 character of stage 2 that flinches when hit and runs off when beaten. */
 uint16_t rabbit_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1803,14 +1771,14 @@ uint16_t rabbit_update(struct object *object, uint8_t state)
 		break;
 	}
 	states = object_take_special_hit(object, states);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs the kind 87 character's device, which strikes when its keeper works it. */
 uint16_t woman_in_apron_device_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1843,7 +1811,7 @@ uint16_t woman_in_apron_device_update(struct object *object, uint8_t state)
 		woman_in_apron_device_rest(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -1852,7 +1820,6 @@ uint16_t timed_throwable_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
-	uint8_t state_3 = 0, state_4 = 0;
 
 	state_2 = (uint8_t)state;
 	states = timed_throwable_states_ADDRESS;
@@ -1890,16 +1857,10 @@ uint16_t timed_throwable_update(struct object *object, uint8_t state)
 		states = heavy_obstacle_hit_steps(object);
 		break;
 	}
-	state_3 = object->state;
-	if ((int8_t)state_3 >= 0)
-	{
-		state_4 = object->state;
-		if (state_4 > 2u)
-		{
-			states = object_take_special_hit(object, states);
-			throwable_check_hit(object);
-		}
-	}
+	if ((int8_t)object->state < 0 || object->state <= 2u)
+		return throwable_follow_floor(object, states);
+	states = object_take_special_hit(object, states);
+	throwable_check_hit(object);
 	return throwable_follow_floor(object, states);
 }
 
@@ -1949,7 +1910,7 @@ void empty_object_type_14_handler(void)
 /* Runs the bird that rises, flutters and comes down as an object to pick up. */
 uint16_t bird_item_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1970,14 +1931,14 @@ uint16_t bird_item_update(struct object *object, uint8_t state)
 		bird_item_land(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs the scenery that rises out of the stage once the camera reaches it. */
 uint16_t rising_scenery_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -1995,14 +1956,14 @@ uint16_t rising_scenery_update(struct object *object, uint8_t state)
 		rising_scenery_rise(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs an obstacle held by another object, dropped when the holder is hit or tossed after a moment. */
 uint16_t tossed_obstacle_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2040,7 +2001,7 @@ uint16_t tossed_obstacle_update(struct object *object, uint8_t state)
 	}
 	states = object_take_special_hit(object, states);
 	carried_obstacle_check_floor(object);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -2105,10 +2066,9 @@ uint16_t moes_street_scenery_riser_update(struct object *object, uint8_t state)
 /* Runs an animal that runs across the stage, which a player can pick up and throw. */
 uint16_t running_animal_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
-	uint8_t state_3 = 0;
 
 	state_2 = (uint8_t)state;
 	states = running_animal_states_ADDRESS;
@@ -2143,22 +2103,21 @@ uint16_t running_animal_update(struct object *object, uint8_t state)
 		states = running_animal_hit_steps(object);
 		break;
 	}
-	state_3 = object->state;
-	if ((int8_t)state_3 < 0)
+	if ((int8_t)object->state < 0)
 	{
-		remove_off_screen(object, carry);
+		remove_off_screen(object, on_screen);
 		return states;
 	}
 	face_movement(object);
 	states = throwable_follow_floor(object, states);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs a rock of stage 5's gorge that breaks when hit. */
 uint16_t gorge_rock_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2176,14 +2135,14 @@ uint16_t gorge_rock_update(struct object *object, uint8_t state)
 		gorge_rock_break_end(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs a boulder of stage 5's gorge that falls and bounces through the stage. */
 uint16_t boulder_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2207,14 +2166,14 @@ uint16_t boulder_update(struct object *object, uint8_t state)
 		boulder_fall_in_front(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs a throwable that bounces once when it lands. */
 uint16_t bouncing_throwable_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2250,14 +2209,14 @@ uint16_t bouncing_throwable_update(struct object *object, uint8_t state)
 		break;
 	}
 	states = throwable_follow_floor(object, states);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs the object on the shaking scenery that falls off it when shaken and lets out a chaser. */
 uint16_t shaken_object_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2278,7 +2237,7 @@ uint16_t shaken_object_update(struct object *object, uint8_t state)
 		states = shaken_object_land(object, states);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -2360,7 +2319,7 @@ uint16_t looping_scenery_update(struct object *object, uint8_t state)
 /* Runs a piece of food lying in the stage until a player eats it. */
 uint16_t food_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2384,14 +2343,14 @@ uint16_t food_update(struct object *object, uint8_t state)
 		food_eaten_vanish(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs food jumping out of the shaking scenery, then lying until eaten or gone. */
 uint16_t food_jump_out_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2421,7 +2380,7 @@ uint16_t food_jump_out_update(struct object *object, uint8_t state)
 		food_jump_out_vanish(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -2473,7 +2432,7 @@ uint16_t fireman_goon_throw_update(struct object *object, uint8_t step)
 		fireman_goon_throw_wind_up(object);
 		return steps;
 	case 2:
-		return fireman_goon_throw(object, steps);
+		return ADDRESS(fireman_goon_throw(object, OBJECT(steps)));
 	case 4:
 		fireman_goon_throw_end(object);
 		return steps;
@@ -2548,7 +2507,7 @@ uint32_t one_eared_rabbit_update(struct object *object, uint8_t state)
 /* Runs a bystander of stage 1 who flees when the police car stops. */
 uint16_t bystander_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2569,40 +2528,40 @@ uint16_t bystander_update(struct object *object, uint8_t state)
 		bystander_gone();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Unused: would run a goon (the fixed program's setup) with the kind 98 enemy's steps; no list 1 type 3B
    is put in. */
-void unused_goon_update(struct object *object, uint8_t state, uint16_t *p_u, uint32_t *p_left_caller)
+void unused_goon_update(struct object *object, uint8_t state, uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 {
 	uint8_t state_2 = 0;
-	uint16_t u = 0;
+	uint16_t list_1_handlers = 0;
 	uint32_t ignored = 0;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-		u = vector_goon_start(object);
+		list_1_handlers = vector_goon_start(object);
 		break;
 	case 4:
-		u = vector_enemy_think(object);
+		list_1_handlers = vector_enemy_think(object);
 		break;
 	case 6:
-		vector_enemy_act(object, &u, &ignored);
+		vector_enemy_act(object, &list_1_handlers, &ignored);
 		break;
 	case 8:
-		u = enemy_hurt(object);
+		list_1_handlers = enemy_hurt(object);
 		break;
 	case 10:
-		u = vector_enemy_climb(object);
+		list_1_handlers = vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &u, p_left_caller);
-	u = vector_remove_past_right_edge(object, u);
-	*p_u = u;
+	vector_enemy_take_special_hit(object, &list_1_handlers, p_left_caller);
+	list_1_handlers = vector_remove_past_right_edge(object, list_1_handlers);
+	*p_list_1_handlers = list_1_handlers;
 }
 
 /* Runs enemy action 10: the kind 98 enemy strikes. */
@@ -2637,7 +2596,6 @@ uint32_t clown_on_ball_update(struct object *object, uint8_t state)
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
-	uint8_t state_3 = 0;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
@@ -2662,8 +2620,7 @@ uint32_t clown_on_ball_update(struct object *object, uint8_t state)
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	state_3 = object->state;
-	if (state_3 != 4u)
+	if (object->state != 4u)
 	{
 		vector_remove_past_right_edge(object, ignored16);
 		return left_caller;
@@ -2697,7 +2654,7 @@ uint16_t clown_on_ball_strike_update(struct object *object, uint8_t step)
 /* Runs a ball thrown off by a clown, which bursts on landing. */
 uint16_t clown_ball_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2721,14 +2678,14 @@ uint16_t clown_ball_update(struct object *object, uint8_t state)
 		break;
 	}
 	states = object_take_special_hit(object, states);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Unused: runs an object with Homer's sprites that holds the player who hits it; nothing puts one in. */
 uint16_t unused_homer_object_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2752,7 +2709,7 @@ uint16_t unused_homer_object_update(struct object *object, uint8_t state)
 		unused_homer_object_rest(object);
 		break;
 	case 10:
-		states = ADDRESS(unused_homer_object_hold(object));
+		states = unused_homer_object_hold(object);
 		break;
 	case -4:
 		unused_homer_object_idle();
@@ -2762,7 +2719,7 @@ uint16_t unused_homer_object_update(struct object *object, uint8_t state)
 		break;
 	}
 	states = object_take_special_hit(object, states);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -2789,7 +2746,7 @@ uint16_t clown_on_ball_jump_update(struct object *object, uint8_t step)
 /* Runs a figure of stage 1 that strikes a pose picked at random. */
 uint16_t random_pose_figure_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -2804,7 +2761,7 @@ uint16_t random_pose_figure_update(struct object *object, uint8_t state)
 		states = random_pose_figure_pose(object, states);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -2818,8 +2775,6 @@ void teacup_goon_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	struct object *arm = NULL;
-	uint8_t state_3 = 0;
-	struct object *parent = NULL;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
@@ -2865,11 +2820,9 @@ void teacup_goon_update(struct object *object, uint8_t state)
 		break;
 	}
 	object_take_special_hit(object, 0u);
-	state_3 = object->state;
-	if (state_3 < 3u)
+	if (object->state < 3u)
 	{
-		parent = OBJECT(object->parent);
-		arm = parent;
+		arm = OBJECT(object->parent);
 		if (arm->flags == 0u)
 		{
 			object->x_speed = 0;
@@ -2884,7 +2837,6 @@ uint16_t teacup_goon_ride_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
-	uint8_t players_counted = 0, riders_out = 0, too_many_out = 0;
 	uint16_t hub_x = 0, hub_x_now = 0;
 
 	state_2 = (uint8_t)state;
@@ -2917,13 +2869,8 @@ uint16_t teacup_goon_ride_update(struct object *object, uint8_t state)
 		ram.camera_x_held--;
 	object->teacup_goon_ride.too_many_out = 0u;
 	states = krustyland_child_limits_by_players_ADDRESS;
-	players_counted = io_read8(stage_player_count);
-	riders_out = object->teacup_goon_ride.riders_out;
-	if (krustyland_child_limits_by_players[(int8_t)players_counted] < riders_out)
-	{
-		too_many_out = object->teacup_goon_ride.too_many_out;
-		object->teacup_goon_ride.too_many_out = too_many_out + 1u;
-	}
+	if (krustyland_child_limits_by_players[(int8_t)ram.stage_player_count] < object->teacup_goon_ride.riders_out)
+		object->teacup_goon_ride.too_many_out++;
 	hub_x_now = object->x;
 	if (!X_BETWEEN(hub_x_now, PAST_LEFT(0x40), PAST_RIGHT(0x60)))
 		object->flags = 0u;
@@ -2958,7 +2905,6 @@ struct object *teacup_goon_ride_arm_update(struct object *object, uint8_t state)
 uint16_t clown_on_ball_charge_update(struct object *object, uint8_t step)
 {
 	uint16_t steps = 0;
-	uint16_t clown_x = 0;
 
 	steps = clown_on_ball_charge_steps_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
@@ -2976,8 +2922,7 @@ uint16_t clown_on_ball_charge_update(struct object *object, uint8_t step)
 		clown_on_ball_charge_end(object);
 		break;
 	}
-	clown_x = object->x;
-	if (clown_x < 0x60 || clown_x > 0x15F)
+	if (object->x < 0x60 || object->x > 0x15F)
 		object->x_speed = 0;
 	return steps;
 }
@@ -3028,7 +2973,6 @@ uint16_t bluebird_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
-	uint8_t state_3 = 0;
 	uint16_t creature_x = 0;
 
 	state_2 = (uint8_t)state;
@@ -3069,8 +3013,7 @@ uint16_t bluebird_update(struct object *object, uint8_t state)
 		states = ADDRESS(bluebird_sit_on_scenery(object));
 		break;
 	}
-	state_3 = object->state;
-	if (state_3 == 7u && object->flags != 0u)
+	if (object->state == 7u && object->flags != 0u)
 	{
 		creature_x = object->x;
 		if (!X_BETWEEN(creature_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
@@ -3082,7 +3025,7 @@ uint16_t bluebird_update(struct object *object, uint8_t state)
 /* Runs the buzzing thing that spirals out and chases a player for a while. */
 uint16_t buzzing_chaser_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3109,7 +3052,7 @@ uint16_t buzzing_chaser_update(struct object *object, uint8_t state)
 		buzzing_chaser_idle();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -3142,7 +3085,6 @@ uint16_t dropped_food_update(struct object *object, uint8_t state)
 uint16_t girl_with_food_update(struct object *object, uint8_t state)
 {
 	uint16_t states = 0;
-	uint16_t walker_x = 0;
 
 	states = girl_with_food_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
@@ -3169,8 +3111,7 @@ uint16_t girl_with_food_update(struct object *object, uint8_t state)
 		girl_with_food_wait(object);
 		break;
 	}
-	walker_x = object->x;
-	if (!X_BETWEEN(walker_x, PAST_LEFT(0), PAST_RIGHT(0x50)))
+	if (!X_BETWEEN(object->x, PAST_LEFT(0), PAST_RIGHT(0x50)))
 		object->flags = 0u;
 	return states;
 }
@@ -3178,7 +3119,7 @@ uint16_t girl_with_food_update(struct object *object, uint8_t state)
 /* Runs the kind B2 object of Krustyland that idles, makes a sound when near and reacts to hits. */
 uint16_t caged_gorilla_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3205,14 +3146,14 @@ uint16_t caged_gorilla_update(struct object *object, uint8_t state)
 		caged_gorilla_recover_end(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs the bear that wakes when the camera comes and rides across the stage. */
 uint16_t krustyland_bear_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3239,14 +3180,14 @@ uint16_t krustyland_bear_update(struct object *object, uint8_t state)
 		krustyland_bear_idle();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
 /* Runs an item lying in the stage until a player takes it. */
 uint16_t item_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3265,7 +3206,7 @@ uint16_t item_update(struct object *object, uint8_t state)
 		item_taken(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -3315,7 +3256,7 @@ uint16_t sideshow_bob_update(struct object *object, uint8_t state)
 /* Runs a character that walks in, puts down an item and walks off. */
 uint16_t item_carrier_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3345,7 +3286,7 @@ uint16_t item_carrier_update(struct object *object, uint8_t state)
 		item_carrier_pause_end(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -3439,7 +3380,7 @@ uint16_t looping_scenery_leaving_update(struct object *object, uint8_t state)
 /* Unused: runs a kind B7 object that bounces in from the right; no list 0 type E5 is put in. */
 void unused_kind_b7_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 
 	state_2 = (uint8_t)state;
@@ -3458,13 +3399,13 @@ void unused_kind_b7_update(struct object *object, uint8_t state)
 		unused_kind_b7_speed_up(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 }
 
 /* Runs the kind B3 object of stage 7 that takes six hits. */
 uint16_t kent_brockman_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3488,7 +3429,7 @@ uint16_t kent_brockman_update(struct object *object, uint8_t state)
 		kent_brockman_broken();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -3496,7 +3437,7 @@ uint16_t kent_brockman_update(struct object *object, uint8_t state)
    far enough or when hit; it can be hit and is removed off screen. */
 void barney_bystander_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 
 	state_2 = (uint8_t)state;
@@ -3517,7 +3458,7 @@ void barney_bystander_update(struct object *object, uint8_t state)
 		break;
 	}
 	object_take_special_hit(object, 0u);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 }
 
 /* Action 19 of the enemies: does nothing. */
@@ -3732,7 +3673,7 @@ uint16_t zombie_swipe_action(struct object *object, uint8_t step)
    and walks off; removed off screen. */
 uint16_t walking_kind_87_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3762,7 +3703,7 @@ uint16_t walking_kind_87_update(struct object *object, uint8_t state)
 		walking_kind_87_running();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -3770,7 +3711,7 @@ uint16_t walking_kind_87_update(struct object *object, uint8_t state)
    hit once work RAM 187F is set; removed off screen. */
 uint16_t belly_dancer_watcher_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3791,7 +3732,7 @@ uint16_t belly_dancer_watcher_update(struct object *object, uint8_t state)
 		belly_dancer_watcher_wait_hit(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -3800,7 +3741,7 @@ uint16_t belly_dancer_watcher_update(struct object *object, uint8_t state)
    leaves; removed off screen. */
 uint16_t moe_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3839,7 +3780,7 @@ uint16_t moe_update(struct object *object, uint8_t state)
 		moe_remove_at_edge(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -3908,7 +3849,7 @@ uint16_t zombie_burrow_action(struct object *object, uint8_t step)
    by its step; removed off screen. */
 void belly_dancer_thrower_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 
 	state_2 = (uint8_t)state;
@@ -3937,14 +3878,14 @@ void belly_dancer_thrower_update(struct object *object, uint8_t state)
 		break;
 	}
 	belly_dancer_thrower_check_hit(object);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 }
 
 /* Runs the shot a kind 8E figure throws by its step: it flies left; when it hits something it bursts and
    goes; removed off screen. */
 uint16_t spark_shot_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -3968,7 +3909,7 @@ uint16_t spark_shot_update(struct object *object, uint8_t state)
 		object->flags = 0x80u;
 		object->state = 0xFFu;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -4239,7 +4180,6 @@ uint32_t knight_update(struct object *object, uint8_t state, uint32_t left_calle
 	uint8_t state_2 = 0;
 	uint16_t command = 0, ignored16 = 0;
 	uint32_t left_caller_2 = 0;
-	uint8_t first_form = 0, vitality = 0, state_3 = 0;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
@@ -4266,36 +4206,21 @@ uint32_t knight_update(struct object *object, uint8_t state, uint32_t left_calle
 		knight_lose_first_form(object);
 		break;
 	}
-	first_form = object->knight.first_form;
-	if (first_form == 0u)
+	if (object->knight.first_form == 0u || object->vitality != 0u || (int8_t)object->state < 0)
 	{
 		vector_enemy_take_special_hit(object, &ignored16, &left_caller_2);
 		vector_remove_past_right_edge(object, ignored16);
 		return left_caller_2;
 	}
-	vitality = object->vitality;
-	if (vitality != 0u)
-	{
-		vector_enemy_take_special_hit(object, &ignored16, &left_caller_2);
-		vector_remove_past_right_edge(object, ignored16);
-		return left_caller_2;
-	}
-	state_3 = object->state;
-	if ((int8_t)state_3 >= 0)
-	{
-		leftover_y = knight_body_box_ADDRESS;
-		vector_set_hit_box(object);
-		command = 0x6300u;
-		vector_queue_sound(command);
-		object->flags = 0x80u;
-		object->state = 0xFFu;
-		object->action_step = 0u;
-		vector_remove_past_right_edge(object, ignored16);
-		return left_caller;
-	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller_2);
+	leftover_y = knight_body_box_ADDRESS;
+	vector_set_hit_box(object);
+	command = 0x6300u;
+	vector_queue_sound(command);
+	object->flags = 0x80u;
+	object->state = 0xFFu;
+	object->action_step = 0u;
 	vector_remove_past_right_edge(object, ignored16);
-	return left_caller_2;
+	return left_caller;
 }
 
 /* The knight's attack (action 3C) by its step: a blow on the animation's marked frame. */
@@ -4385,7 +4310,6 @@ uint32_t robot_update(struct object *object, uint8_t state)
 	uint8_t animation_now = 0, state_2 = 0;
 	uint16_t command = 0, ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
-	uint8_t state_3 = 0, parameter = 0, animation = 0;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
@@ -4408,14 +4332,9 @@ uint32_t robot_update(struct object *object, uint8_t state)
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
-	state_3 = object->state;
-	if (state_3 != 2u)
+	if (object->state != 2u || object->parameter != 3u)
 		return left_caller;
-	parameter = object->parameter;
-	if (parameter != 3u)
-		return left_caller;
-	animation = object->animation;
-	animation_now = animation;
+	animation_now = object->animation;
 	if (animation_now == 0x87u)
 	{
 		command = 0x2700u;
@@ -4481,7 +4400,6 @@ uint16_t robot_punch_action(struct object *object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t steps = 0;
-	uint8_t flashing = 0;
 
 	step_2 = (uint8_t)step;
 	steps = robot_punch_steps_ADDRESS;
@@ -4506,8 +4424,7 @@ uint16_t robot_punch_action(struct object *object, uint8_t step)
 		robot_attack_end_with_animation(object);
 		break;
 	}
-	flashing = object->robot.flashing;
-	if (flashing != 0u)
+	if (object->robot.flashing != 0u)
 	{
 		robot_flash(object);
 		return steps;
@@ -4591,7 +4508,6 @@ uint32_t ninja_update(struct object *object, uint8_t state)
 	uint8_t state_2 = 0;
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
-	uint8_t ninjas_vanish = 0, state_3 = 0;
 
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
@@ -4620,25 +4536,20 @@ uint32_t ninja_update(struct object *object, uint8_t state)
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
 	vector_remove_past_right_edge(object, ignored16);
-	ninjas_vanish = io_read8(ninjas_dismissed);
-	if (ninjas_vanish != 0u && object->flags != 0u)
+	if (ram.ninjas_dismissed != 0u && object->flags != 0u && object->state != 6u)
 	{
-		state_3 = object->state;
-		if (state_3 != 6u)
-		{
-			object->state = 6u;
-			object->action = 0u;
-			object->action_step = 0u;
-			object->x_speed = 0;
-			object->y_speed = 0;
-			object->z_speed = 0;
-			object->flags = 0x80u;
-		}
+		object->state = 6u;
+		object->action = 0u;
+		object->action_step = 0u;
+		object->x_speed = 0;
+		object->y_speed = 0;
+		object->z_speed = 0;
+		object->flags = 0x80u;
 	}
 	return left_caller;
 }
 
-/* The ninjas' action 37 by its step: it crouches for a wait (kind_a1_attack_delays_by_players), then
+/* The ninjas' action 37 by its step: it crouches for a wait (ninja_attack_delays_by_players), then
    strikes. */
 uint16_t ninja_crouch_strike_action(struct object *object, uint8_t step)
 {
@@ -4741,10 +4652,10 @@ uint16_t ninja_throw_action(struct object *object, uint8_t step)
    screen. */
 uint16_t ninja_star_update(struct object *object, uint8_t state)
 {
-	uint32_t negative = 0, carry = 0;
+	uint32_t no_floor = 0, carry = 0;
 	uint8_t cell = 0, flags_now = 0, state_2 = 0;
 	uint16_t floor_cell = 0, states = 0;
-	uint8_t flags = 0, star_floor_z = 0;
+	uint8_t flags = 0;
 
 	state_2 = (uint8_t)state;
 	states = ninja_star_states_ADDRESS;
@@ -4763,22 +4674,18 @@ uint16_t ninja_star_update(struct object *object, uint8_t state)
 	if (flags == 0u)
 		return states;
 	if ((flags_now & 0x20u) != 0u)
-	{
 		object->flags = 0u;
-		return states;
-	}
-	floor_cell = 0u;
-	vector_floor_at_offset(object, &floor_cell, &negative);
-	cell = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)cell < 0)
+	else
 	{
-		object->flags = 0u;
-		return states;
+		floor_cell = 0u;
+		vector_floor_at_offset(object, &floor_cell, &no_floor);
+		cell = (uint8_t)(floor_cell >> 8);
+		if ((int8_t)cell < 0 || (uint8_t)object->floor_z < (uint8_t)((((cell & 0xFu) << 1) << 1) << 1))
+		{
+			object->flags = 0u;
+			return states;
+		}
 	}
-	star_floor_z = (uint8_t)object->floor_z;
-	if ((uint8_t)((((cell & 0xFu) << 1) << 1) << 1) <= star_floor_z)
-		return states;
-	object->flags = 0u;
 	return states;
 }
 
@@ -4929,7 +4836,7 @@ uint32_t ninja_fighter_update(struct object *object, uint8_t state)
 /* Runs stage 7's lift that brings two goons down by its step; removed off screen. */
 uint16_t goon_lift_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -4962,7 +4869,7 @@ uint16_t goon_lift_update(struct object *object, uint8_t state)
 		goon_lift_remove(object);
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -4970,7 +4877,7 @@ uint16_t goon_lift_update(struct object *object, uint8_t state)
    screen. */
 uint16_t goon_lift_part_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -4991,7 +4898,7 @@ uint16_t goon_lift_part_update(struct object *object, uint8_t state)
 		goon_lift_part_idle();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -5032,7 +4939,7 @@ uint16_t ninja_vanish_action(struct object *object, uint8_t step)
    and goes after its third landing; removed off screen. */
 uint16_t bouncing_prop_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -5067,7 +4974,7 @@ uint16_t bouncing_prop_update(struct object *object, uint8_t state)
 		break;
 	}
 	states = bouncing_prop_check_owner(object, OBJECT(states));
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -5094,10 +5001,9 @@ uint16_t robot_spark_update(struct object *object, uint8_t state)
    or dropped, and bursts when it hits something or lands; removed off screen. */
 uint16_t robot_scrap_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
-	uint8_t state_3 = 0, state_4 = 0;
 
 	state_2 = (uint8_t)state;
 	states = robot_scrap_states_ADDRESS;
@@ -5130,18 +5036,13 @@ uint16_t robot_scrap_update(struct object *object, uint8_t state)
 		states = robot_scrap_burst(object);
 		break;
 	}
-	state_3 = object->state;
-	if ((int8_t)state_3 >= 0)
+	if ((int8_t)object->state >= 0 && object->state > 2u)
 	{
-		state_4 = object->state;
-		if (state_4 > 2u)
-		{
-			states = object_take_special_hit(object, states);
-			robot_scrap_check_hit(object);
-		}
+		states = object_take_special_hit(object, states);
+		robot_scrap_check_hit(object);
 	}
 	states = robot_scrap_keep_on_floor(object, states);
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -5319,7 +5220,7 @@ uint16_t donut_throw_action(struct object *object, uint8_t step)
 /* Runs what the donut throws by its step: it flies straight, fast; removed off screen. */
 uint16_t donut_shot_update(struct object *object, uint8_t state)
 {
-	uint32_t carry = 0;
+	uint32_t on_screen = 0;
 	uint8_t state_2 = 0;
 	uint16_t states = 0;
 
@@ -5334,7 +5235,7 @@ uint16_t donut_shot_update(struct object *object, uint8_t state)
 		donut_shot_fly();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	return states;
 }
 
@@ -5397,7 +5298,7 @@ void dreamland_boss_update(struct object *object, uint8_t step)
 
 /* Runs a piece of the boss's chain of balls by its step (the base, a link), then keeps it facing as its
    holder does. */
-uint16_t dreamland_boss_chain_update(struct object *object, uint8_t state)
+struct object *dreamland_boss_chain_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 
@@ -5428,7 +5329,7 @@ uint16_t dreamland_boss_chain_update(struct object *object, uint8_t state)
 }
 
 /* Runs the head of the boss's chain by its step: it follows its paths and lashes out. */
-uint16_t dreamland_boss_chain_head_update(struct object *object, uint8_t state)
+struct object *dreamland_boss_chain_head_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 
@@ -5483,7 +5384,7 @@ void chain_holder_update(struct object *object, uint8_t state)
 
 /* Runs a ball the Dreamland boss spits by its step; it bursts when it hits something, and stretches with
    its speed in depth. */
-uint16_t boss_ball_update(struct object *object, uint8_t state)
+struct object *boss_ball_update(struct object *object, uint8_t state)
 {
 	uint8_t state_2 = 0;
 	struct object *states = NULL;
@@ -5525,7 +5426,7 @@ uint16_t boss_ball_update(struct object *object, uint8_t state)
 	object->zoom_x = (y_speed_size >> 3) + 0x40u;
 	object->flags |= 0x10u;
 	face_movement(object);
-	return ADDRESS(states);
+	return states;
 }
 
 /* Runs a puff of the trail the boss's balls leave, by its step. */
@@ -5552,15 +5453,13 @@ uint16_t boss_ball_trail_update(struct object *object, uint8_t state)
 void unused_show_debug_values(void)
 {
 	uint16_t place = 0, value = 0;
-	uint8_t object_1a_level_shown = 0;
 	uint16_t camera_x_now = 0, shown_scroll_x = 0, shown_cemetery_scroll = 0;
 
 	place = unused_debug_tile_places[0];
 	value = (uint32_t)OBJECT_NUMBER(14)->vitality << 8;
 	unused_vector_print_hex_byte(place, value);
-	object_1a_level_shown = io_read8(dreamland_boss_phase_vitality);
 	place = unused_debug_tile_places[1];
-	value = (uint32_t)object_1a_level_shown << 8;
+	value = (uint32_t)ram.dreamland_boss_phase_vitality << 8;
 	unused_vector_print_hex_byte(place, value);
 	camera_x_now = ram.camera_x;
 	shown_scroll_x = camera_x_now + 0x150u;

@@ -283,7 +283,7 @@ void attract_title_wait(uint16_t palette_job)
    GROENING and the copyright, and fades the colours in. */
 void attract_title_draw(uint16_t palette_job)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0, text_number = 0, u = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0, text_end = 0, text_number = 0;
 
 	scroll_x = 0x10u;
 	set_scroll_x(scroll_x);
@@ -323,10 +323,10 @@ void attract_title_draw(uint16_t palette_job)
 	text_number = 0x103u;
 	print_game_text(text_number);
 	text_number = 0x7304u;
-	u = print_game_text(text_number);
+	text_end = print_game_text(text_number);
 	ram.palette_request_kind = 4u;
 	request = 0x1640u;
-	palette_request(u, request);
+	palette_request(text_end, request);
 	ram.attract_timer = 0u;
 	ram.mode_phase++;
 }

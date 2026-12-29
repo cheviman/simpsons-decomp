@@ -39,15 +39,15 @@ void step_bonus_1(void)
    layers' clear queued */
 void bonus_1_setup(void)
 {
-	uint16_t job = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0;
+	uint16_t job = 0, palette_job = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	clear_sprites();
 	job = 0u;
 	queue_job(job);
-	u = reset_for_stage();
+	palette_job = reset_for_stage();
 	ram.palette_request_kind = 1u;
 	request = 0xF82u;
-	palette_request(u, request);
+	palette_request(palette_job, request);
 	scroll_x = 0xFFF0u;
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
@@ -84,12 +84,11 @@ void bonus_1_draw(void)
 void bonus_1_intro_phase(void)
 {
 	uint32_t skipped = 0;
-	uint8_t b = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0, wait = 0;
-	uint8_t discarded_read = 0;
+	uint8_t wait = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0;
 	uint16_t intro_wait = 0;
 
-	wait = 0xD000u | b;
+	wait = 0xD0u;
 	skipped = check_skip(wait);
 	if (skipped == 0u)
 	{
@@ -120,8 +119,7 @@ void bonus_1_intro_phase(void)
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	discarded_read = io_read8(scene_state);
-	io_write8(scene_state, 0u);
+	ram.scene_state = 0u;
 	command = 0u;
 	queue_sound_always(command);
 	ram.step_phase++;

@@ -15,48 +15,40 @@
    up and fights on. */
 uint16_t enemy_hurt_become_goon(struct object *object)
 {
-	uint16_t u = 0;
-	uint8_t attributes = 0;
+	uint16_t behaviour_address = 0;
 
-	attributes = object->attributes;
-	object->enemy_hurt.kept_attributes = attributes;
-	u = enemy_become_goon(object);
+	object->enemy_hurt.kept_attributes = object->attributes;
+	behaviour_address = enemy_become_goon(object);
 	object->animation = 0x8Du;
 	object->timer = 0x18u;
 	object->state = 4u;
 	object->action = 4u;
 	object->action_step = 0u;
-	return u;
+	return behaviour_address;
 }
 
 /* Starts the reaction to a hit: the hit's sound and the hit animation of its action; a flinch for
    actions 0 and 1, else knocked up and away from the hitter; with no vitality left, the defeat. */
 uint16_t enemy_hurt_start(struct object *object, uint16_t hurt_step_table)
 {
-	uint32_t hitter_still = 0;
 	uint8_t reaction = 0;
 	uint16_t animations = 0, command = 0;
 	struct object *hitter = NULL;
-	uint8_t vitality = 0, action = 0, action_step = 0;
-	uint16_t x_speed = 0, hitter_x = 0, enemy_x = 0, x_speed_2 = 0;
-	struct object *hit_by = NULL;
+	uint16_t hitter_x = 0;
 
 	command = 0x6300u;
 	queue_sound(command);
-	vitality = object->vitality;
-	if (vitality == 0u)
+	if (object->vitality == 0u)
 	{
 		object->action_step = 2u;
 		enemy_hurt_fall_defeated(object);
 		return hurt_step_table;
 	}
 	animations = hit_animations_ADDRESS;
-	action = object->action;
-	reaction = action;
+	reaction = object->action;
 	if (reaction < 2u)
 	{
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->action_step++;
 		object->animation = HIT_ANIMATION(animations + (int8_t)reaction) | 0x80u;
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -66,29 +58,21 @@ uint16_t enemy_hurt_start(struct object *object, uint16_t hurt_step_table)
 	object->y_speed = 0;
 	object->z_speed = 0x400;
 	object->x_speed = -0x200;
-	hit_by = OBJECT(object->hit_by);
-	hitter = hit_by;
-	x_speed = hitter->x_speed;
-	hitter_still = x_speed == 0u;
-	if ((int16_t)x_speed < 0)
+	hitter = OBJECT(object->hit_by);
+	if (hitter->x_speed < 0)
 	{
 		object->action_step = 5u;
 		return ADDRESS(hitter);
 	}
-	if (hitter_still)
+	if ((uint16_t)hitter->x_speed == 0u)
 	{
 		hitter_x = hitter->x;
-		enemy_x = object->x;
-		if (hitter_x < enemy_x)
-		{
-			x_speed_2 = object->x_speed;
-			object->x_speed = 0u - x_speed_2;
-		}
+		if (hitter_x < object->x)
+			object->x_speed = 0u - object->x_speed;
 		object->action_step = 5u;
 		return ADDRESS(hitter);
 	}
-	x_speed_2 = object->x_speed;
-	object->x_speed = 0u - x_speed_2;
+	object->x_speed = 0u - object->x_speed;
 	object->action_step = 5u;
 	return ADDRESS(hitter);
 }
@@ -97,15 +81,11 @@ uint16_t enemy_hurt_start(struct object *object, uint16_t hurt_step_table)
 void enemy_hurt_recover(struct object *object)
 {
 	uint16_t box = 0;
-	uint8_t animation_flags = 0;
-	uint16_t hit_box = 0;
 
-	animation_flags = object->animation_flags;
-	if ((animation_flags & 1u) == 0u)
+	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->flags = 0xC0u;
-	hit_box = object->hit_box;
-	leftover_y = hit_box;
+	leftover_y = object->hit_box;
 	box = (uint16_t)leftover_y;
 	set_hit_box(object, box);
 	object->state = 2u;
@@ -116,7 +96,6 @@ void enemy_hurt_recover(struct object *object)
 void enemy_hurt_fall_defeated(struct object *object)
 {
 	uint32_t landed = 0;
-	uint8_t action_step = 0;
 
 	landed = apply_gravity(object);
 	if (landed)
@@ -124,8 +103,7 @@ void enemy_hurt_fall_defeated(struct object *object)
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->animation = 0x88u;
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->action_step++;
 	}
 }
 
@@ -135,14 +113,11 @@ uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table
 {
 	uint8_t sound_high = 0, sound_low = 0;
 	uint16_t command = 0;
-	uint8_t animation_flags = 0, animation_flags_2 = 0, vanishes = 0, action_step = 0;
 	uint16_t frame_sound = 0;
 
-	animation_flags = object->animation_flags;
-	if ((animation_flags & 1u) == 0u)
+	if ((object->animation_flags & 1u) == 0u)
 	{
-		animation_flags_2 = object->animation_flags;
-		if ((animation_flags_2 & 2u) != 0u)
+		if ((object->animation_flags & 2u) != 0u)
 		{
 			frame_sound = object->enemy_hurt.frame_sound;
 			sound_low = (uint8_t)frame_sound;
@@ -156,17 +131,14 @@ uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table
 		}
 		return hurt_step_table;
 	}
-	vanishes = object->enemy_hurt.vanishes;
-	if (vanishes == 0u)
+	if (object->enemy_hurt.vanishes == 0u)
 	{
 		object->x_speed = 0;
 		return enemy_hurt_become_goon(object);
 	}
 	object->timer = 0x10u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
-	animation_flags_2 = object->animation_flags;
-	if ((animation_flags_2 & 2u) != 0u)
+	object->action_step++;
+	if ((object->animation_flags & 2u) != 0u)
 	{
 		frame_sound = object->enemy_hurt.frame_sound;
 		sound_low = (uint8_t)frame_sound;
@@ -182,7 +154,7 @@ uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table
 }
 
 /* Blinks the defeated enemy out; at the end it is gone and its points scored. */
-uint16_t enemy_hurt_vanish(struct object *object, uint16_t target)
+uint16_t enemy_hurt_vanish(struct object *object, uint16_t hurt_step_table)
 {
 	uint8_t timer = 0;
 
@@ -191,25 +163,23 @@ uint16_t enemy_hurt_vanish(struct object *object, uint16_t target)
 	if (timer != 1u)
 	{
 		object->flags = (object->flags ^ 0x80u) | 4u;
-		return target;
+		return hurt_step_table;
 	}
 	object->flags = 0u;
-	return enemy_mark_defeated(object, target);
+	return enemy_mark_defeated(object, hurt_step_table);
 }
 
-/* Lets the knocked enemy fall; once it lands it stays down for 10 frames. */
+/* Lets the knocked enemy fall; once it lands it stays down for 16 frames. */
 void enemy_hurt_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint8_t action_step = 0;
 
 	landed = apply_gravity(object);
 	if (landed)
 	{
 		object->x_speed = 0;
 		object->timer = 0x10u;
-		action_step = object->action_step;
-		object->action_step = action_step + 1u;
+		object->action_step++;
 	}
 }
 
@@ -218,14 +188,12 @@ void enemy_hurt_get_up(struct object *object)
 {
 	uint16_t box = 0;
 	uint8_t timer = 0;
-	uint16_t hit_box = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	hit_box = object->hit_box;
-	leftover_y = hit_box;
+	leftover_y = object->hit_box;
 	box = (uint16_t)leftover_y;
 	set_hit_box(object, box);
 	object->flags = 0xC0u;

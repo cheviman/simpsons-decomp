@@ -126,17 +126,18 @@ void stage_3_forest_opening(void)
    cleared and the next phase */
 uint32_t stage_3_forest_play(uint32_t left_caller)
 {
-	uint16_t effect_then_picture = 0, u = 0;
+	uint8_t picture_number = 0;
+	uint16_t effect_then_picture = 0, palette_job = 0;
 
-	stage_play_frame(&u, &left_caller);
+	stage_play_frame(&palette_job, &left_caller);
 	if (ram.stage_cue == 0u)
 		return left_caller;
 	ram.stage_cue_timer = 8u;
 	ram.palette_request_kind = 6u;
 	effect_then_picture = 0xE08u;
-	palette_request(u, effect_then_picture);
-	effect_then_picture &= 0xFFu;
-	draw_tile_picture(effect_then_picture);
+	palette_request(palette_job, effect_then_picture);
+	picture_number = 0u;
+	draw_tile_picture(picture_number);
 	clear_list_1_objects();
 	ram.step_phase++;
 	return left_caller;
@@ -146,7 +147,8 @@ uint32_t stage_3_forest_play(uint32_t left_caller)
    boss_beaten the stage is over and the next phase starts */
 uint32_t stage_3_forest_cleared(uint32_t left_caller)
 {
-	uint16_t ignored16 = 0, picture_number = 0;
+	uint8_t picture_number = 0;
+	uint16_t ignored16 = 0;
 	uint8_t cue_wait = 0;
 
 	stage_play_frame(&ignored16, &left_caller);
@@ -158,19 +160,19 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 		{
 			if (ram.boss_beaten != 0u)
 			{
-				io_write8(players_stop_request, 1u);
+				ram.players_stop_request = 1u;
 				ram.step_phase++;
 			}
 			update_players();
 			return left_caller;
 		}
-		picture_number = 0x8000u;
+		picture_number = 0x80u;
 		draw_tile_picture(picture_number);
 		ram.stage_cue = 0u;
 	}
 	if (ram.boss_beaten != 0u)
 	{
-		io_write8(players_stop_request, 1u);
+		ram.players_stop_request = 1u;
 		ram.step_phase++;
 	}
 	update_players();
@@ -192,9 +194,9 @@ void stage_3_forest_over(void)
 /* The forest's players leaving, with the hits */
 uint32_t stage_3_forest_exit(uint32_t left_caller)
 {
-	uint32_t carry = 0;
+	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &carry);
+	stage_players_exit(&left_caller, &players_out);
 	check_collisions();
 	update_players();
 	return left_caller;
@@ -209,7 +211,7 @@ uint32_t stage_3_forest_end_phase(void)
 
 	ram.scene_running = 1u;
 	run_list_1_objects(&ignored16, &ignored);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	run_stage_event();
 	if (ram.scene_running != 0u)
 	{
@@ -386,7 +388,7 @@ uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
 
 	ram.scene_running = 1u;
 	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	ram.window_bank = 0x1Fu;
 	set_lines(ram.window_bank);
 	story_stage_3_end();

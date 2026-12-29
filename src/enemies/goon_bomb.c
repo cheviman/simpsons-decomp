@@ -46,11 +46,9 @@ uint16_t goon_bomb(struct object *object, uint8_t state)
 uint16_t goon_bomb_broken(struct object *object)
 {
 	uint16_t step_handlers = 0;
-	uint8_t action_step = 0;
 
 	step_handlers = goon_bomb_broken_steps_ADDRESS;
-	action_step = object->action_step;
-	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
 	{
 	case 0:
 		goon_bomb_break(object);
@@ -65,23 +63,17 @@ uint16_t goon_bomb_broken(struct object *object)
 /* Stops and shows hit sparks. */
 void goon_bomb_break(struct object *object)
 {
-	uint8_t action_step = 0;
-
 	object->x_speed = 0;
 	object->z_speed = 0;
 	object->kind = 4u;
 	object->animation = 0x80u;
-	action_step = object->action_step;
-	object->action_step = action_step + 1u;
+	object->action_step++;
 }
 
 /* Gone at the sparks' end. */
 void goon_bomb_break_end(struct object *object)
 {
-	uint8_t animation_flags = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 		object->flags = 0u;
 }
 
@@ -89,39 +81,29 @@ void goon_bomb_break_end(struct object *object)
 uint16_t goon_bomb_set_up(struct object *object)
 {
 	uint16_t setup = 0;
-	struct object *object_2 = NULL;
-	uint8_t attributes = 0, state = 0;
-	uint16_t x_speed = 0;
-	struct object *parent = NULL;
+	struct object *thrower = NULL;
 
 	setup = goon_bomb_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->z_speed = 0x200;
 	object->x_speed = 0x200;
-	parent = OBJECT(object->parent);
-	object_2 = parent;
-	attributes = object_2->attributes;
-	if ((attributes & 0x40u) != 0u)
-	{
-		x_speed = object->x_speed;
-		object->x_speed = 0u - x_speed;
-	}
+	thrower = OBJECT(object->parent);
+	if ((thrower->attributes & 0x40u) != 0u)
+		object->x_speed = 0u - object->x_speed;
 	object->flags = 0xC8u;
-	state = object->state;
-	object->state = state + 1u;
-	return ADDRESS(object_2);
+	object->state++;
+	return ADDRESS(thrower);
 }
 
 /* Flying (state 1): falls with gravity; landing, explodes (kind 9C animation 8A) with a hit box and
    sound 6F00. */
 void goon_bomb_fly(struct object *object)
 {
-	uint32_t carry = 0;
+	uint32_t landed = 0;
 	uint16_t command = 0;
-	uint8_t state = 0;
 
-	carry = vector_apply_gravity(object);
-	if (carry == 0u)
+	landed = vector_apply_gravity(object);
+	if (landed == 0u)
 		return;
 	object->x_speed = 0;
 	object->kind = 0x9Cu;
@@ -129,8 +111,7 @@ void goon_bomb_fly(struct object *object)
 	object->flags = 0xC0u;
 	leftover_y = goon_bomb_fly_box_ADDRESS;
 	vector_set_hit_box(object);
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	command = 0x6F00u;
 	vector_queue_sound(command);
 }
@@ -138,20 +119,14 @@ void goon_bomb_fly(struct object *object)
 /* Exploding (state 2): its flags back to 80, then waits for the explosion's end. */
 void goon_bomb_explode(struct object *object)
 {
-	uint8_t state = 0;
-
 	object->flags = 0x80u;
-	state = object->state;
-	object->state = state + 1u;
+	object->state++;
 	goon_bomb_explosion_end(object);
 }
 
 /* Gone at the explosion's end. */
 void goon_bomb_explosion_end(struct object *object)
 {
-	uint8_t animation_flags = 0;
-
-	animation_flags = object->animation_flags;
-	if (animation_flags & 1u)
+	if (object->animation_flags & 1u)
 		object->flags = 0u;
 }

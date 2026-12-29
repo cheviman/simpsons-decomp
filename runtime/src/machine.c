@@ -233,10 +233,24 @@ static uint8_t test_port(void)
    K052109
    --------------------------------------------------------------------------------------------------------- */
 
+/* A byte of the K052109's RAM: the game's variables' (the spare RAM) are with the work RAM's */
+static uint8_t *tile_ram_byte(uint32_t offset)
+{
+	if (offset - SIMPSONS_SPARE_RAM < SIMPSONS_SPARE_RAM_SIZE)
+		return simpsons_work_ram_byte((uint16_t)offset);
+	return &simpsons_board.tile_ram[offset];
+}
+
+void simpsons_tile_ram_copy(uint8_t *copy)
+{
+	for (uint32_t offset = 0; offset < SIMPSONS_TILE_RAM_SIZE; offset++)
+		copy[offset] = *tile_ram_byte(offset);
+}
+
 static uint8_t k052109_read(uint32_t offset)
 {
 	if (!simpsons_board.read_char_rom)
-		return simpsons_board.tile_ram[offset];
+		return *tile_ram_byte(offset);
 	{
 		/* the tile ROM through the RAM's window: 32 bytes a tile, the tile from the offset and the ROM subbank
 		   register as the layers' tile callback takes them (code, color bits 0-5, bank) */
@@ -251,7 +265,7 @@ static uint8_t k052109_read(uint32_t offset)
 
 static void k052109_write(uint32_t offset, uint8_t data)
 {
-	simpsons_board.tile_ram[offset] = data;
+	*tile_ram_byte(offset) = data;
 	if ((offset & 0x1FFFu) < 0x1800u)
 		return;
 	/* the registers that latch (the scroll and the others stay in the RAM, where the video reads them) */
@@ -530,13 +544,16 @@ static void settle(void)
 			shadow_written(address);
 		}
 	}
-	/* (the work RAM under a record that overlaps it changes without the bus) */
+	/* (the work RAM and the spare RAM under a record that overlaps one change without the bus) */
 	for (uint32_t run = 0; run < shadow_run_count; run++)
 	{
 		const uint32_t first = shadow_runs[run].first, end = shadow_runs[run].end;
 
 		for (uint32_t position = first < SIMPSONS_WORK_RAM ? SIMPSONS_WORK_RAM : first;
 				position < end && position < SIMPSONS_WORK_RAM + SIMPSONS_WORK_RAM_SIZE; position++)
+			shadow_load(position);
+		for (uint32_t position = first < SIMPSONS_SPARE_RAM ? SIMPSONS_SPARE_RAM : first;
+				position < end && position < SIMPSONS_SPARE_RAM + SIMPSONS_SPARE_RAM_SIZE; position++)
 			shadow_load(position);
 	}
 	if (window_state() != windows)
@@ -901,7 +918,8 @@ uint64_t simpsons_state_hash(void)
 			hash = (hash ^ *simpsons_work_ram_byte((uint16_t)address)) * 0x100000001b3ull;
 	hash = hash_bytes(board->extra_ram, sizeof(board->extra_ram), hash);
 	hash = hash_bytes(board->palette, sizeof(board->palette), hash);
-	hash = hash_bytes(board->tile_ram, sizeof(board->tile_ram), hash);
+	for (address = 0; address < SIMPSONS_TILE_RAM_SIZE; address++)
+		hash = (hash ^ *tile_ram_byte(address)) * 0x100000001b3ull;
 	hash = hash_bytes(board->sprite_ram, sizeof(board->sprite_ram), hash);
 	hash = hash_bytes(board->object_ram, sizeof(board->object_ram), hash);
 	hash = hash_bytes(board->sprite_registers, sizeof(board->sprite_registers), hash);

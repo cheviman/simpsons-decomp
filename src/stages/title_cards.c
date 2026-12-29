@@ -77,7 +77,7 @@ void title_card_none(uint16_t palette_job)
 void stage_1_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -85,7 +85,7 @@ void stage_1_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -175,7 +175,8 @@ void title_card_ready_screen(void)
    DOWNTOWN SPRINGFIELD" and puts in its picture (sliding left) and the card's object of kind 0F (4DA0). */
 void stage_1_title_show(uint16_t palette_job)
 {
-	uint16_t colour = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t text = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -188,7 +189,7 @@ void stage_1_title_show(uint16_t palette_job)
 	record_number = 0u;
 	object = title_card_put_picture(record_number);
 	object->x_speed = -0x200;
-	record_number = 0x900u;
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.title_card_step++;
@@ -249,7 +250,6 @@ void title_card_count_frames(void)
 	uint8_t action = 0;
 	uint16_t command = 0;
 	struct object *object = NULL;
-	uint8_t action_2 = 0, action_3 = 0, action_4 = 0, animation_flags = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
@@ -257,31 +257,27 @@ void title_card_count_frames(void)
 	action = OBJECT_NUMBER(9)->action;
 	if (action <= 0x40u)
 	{
-		action_2 = object->action;
-		object->action = action_2 + 1u;
+		object->action++;
 		return;
 	}
 	if (action == 0xA0u)
 	{
-		action_3 = object->action;
-		object->action = action_3 + 1u;
+		object->action++;
 		command = 0x700u;
 		vector_queue_sound(command);
 		return;
 	}
 	if (action >= 0xA0u)
 		return;
-	action_4 = object->action;
-	object->action = action_4 + 1u;
-	animation_flags = object->animation_flags;
-	object->animation_flags = animation_flags | 0x40u;
+	object->action++;
+	object->animation_flags |= 0x40u;
 }
 
 /* Stage 2's title card for C0 frames, or until a player presses a button after 40: runs its step. */
 void stage_2_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -289,7 +285,7 @@ void stage_2_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -314,7 +310,8 @@ void stage_2_title_card(uint16_t controls_port)
    picture and the card's object of kind 0F (4DA0). */
 void stage_2_title_show(uint16_t palette_job)
 {
-	uint16_t colour = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t text = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -324,9 +321,9 @@ void stage_2_title_show(uint16_t palette_job)
 	text = stage_2_title_text_ADDRESS;
 	colour = 0u;
 	vector_print_text(text, colour);
-	record_number = 0x100u;
+	record_number = 1u;
 	title_card_put_picture(record_number);
-	record_number = 0x900u;
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.title_card_step++;
@@ -336,7 +333,7 @@ void stage_2_title_show(uint16_t palette_job)
 void stage_3_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -344,7 +341,7 @@ void stage_3_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -377,7 +374,8 @@ void stage_3_title_ready_screen(void)
    kind 0F (4DA0). */
 void stage_3_title_show(uint16_t palette_job)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, text = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -390,10 +388,11 @@ void stage_3_title_show(uint16_t palette_job)
 	layer_then_picture = 0x2Cu;
 	vector_draw_layer_strips(layer_then_picture, &ignored16, &ignored16_2);
 	text = stage_3_title_text_ADDRESS;
-	vector_print_text(text, layer_then_picture);
-	layer_then_picture |= 0x200u;
-	title_card_put_picture(layer_then_picture);
-	record_number = (layer_then_picture & 0xFFu) | 0x900u;
+	colour = 0u;
+	vector_print_text(text, colour);
+	record_number = 2u;
+	title_card_put_picture(record_number);
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.title_card_step++;
@@ -403,7 +402,7 @@ void stage_3_title_show(uint16_t palette_job)
 void stage_4_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -411,7 +410,7 @@ void stage_4_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -436,7 +435,8 @@ void stage_4_title_card(uint16_t controls_port)
    picture and the card's object of kind 0F (4DA0). */
 void stage_4_title_show(uint16_t palette_job)
 {
-	uint16_t colour = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t text = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -446,9 +446,9 @@ void stage_4_title_show(uint16_t palette_job)
 	text = stage_4_title_text_ADDRESS;
 	colour = 0u;
 	vector_print_text(text, colour);
-	record_number = 0x300u;
+	record_number = 3u;
 	title_card_put_picture(record_number);
-	record_number = 0x900u;
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.title_card_step++;
@@ -458,7 +458,7 @@ void stage_4_title_show(uint16_t palette_job)
 void stage_5_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -466,7 +466,7 @@ void stage_5_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -499,7 +499,8 @@ void stage_5_title_ready_screen(void)
    of kind 0F (4DA0). */
 void stage_5_title_show(uint16_t palette_job)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, text = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -513,10 +514,11 @@ void stage_5_title_show(uint16_t palette_job)
 	layer_then_picture = 0x2Cu;
 	vector_draw_layer_strips(layer_then_picture, &ignored16, &ignored16_2);
 	text = stage_5_title_text_ADDRESS;
-	vector_print_text(text, layer_then_picture);
-	layer_then_picture |= 0x400u;
-	title_card_put_picture(layer_then_picture);
-	record_number = (layer_then_picture & 0xFFu) | 0x900u;
+	colour = 0u;
+	vector_print_text(text, colour);
+	record_number = 4u;
+	title_card_put_picture(record_number);
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.title_card_step++;
@@ -526,7 +528,7 @@ void stage_5_title_show(uint16_t palette_job)
 void stage_6_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -534,7 +536,7 @@ void stage_6_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -559,7 +561,8 @@ void stage_6_title_card(uint16_t controls_port)
    picture and the card's object of kind 0F (4DA0). */
 void stage_6_title_show(uint16_t palette_job)
 {
-	uint16_t colour = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t text = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -569,9 +572,9 @@ void stage_6_title_show(uint16_t palette_job)
 	text = stage_6_title_text_ADDRESS;
 	colour = 0u;
 	vector_print_text(text, colour);
-	record_number = 0x500u;
+	record_number = 5u;
 	title_card_put_picture(record_number);
-	record_number = 0x900u;
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.title_card_step++;
@@ -581,7 +584,7 @@ void stage_6_title_show(uint16_t palette_job)
 void stage_7_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -589,7 +592,7 @@ void stage_7_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -617,7 +620,8 @@ void stage_7_title_card(uint16_t controls_port)
    picture (sliding left and up) and the card's object of kind 0F (4DA0). */
 void stage_7_title_show(uint16_t palette_job)
 {
-	uint16_t colour = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t text = 0;
 	struct object *object = NULL;
 
 	title_card_load_palettes(palette_job);
@@ -625,12 +629,12 @@ void stage_7_title_show(uint16_t palette_job)
 	text = stage_7_title_text_ADDRESS;
 	colour = 0u;
 	vector_print_text(text, colour);
-	record_number = 0x600u;
+	record_number = 6u;
 	object = title_card_put_picture(record_number);
 	object->y = 0x82u;
 	object->x_speed = -0x100;
 	object->z_speed = 0x100;
-	record_number = 0x900u;
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.step_countdown = 0x80u;
@@ -641,8 +645,7 @@ void stage_7_title_show(uint16_t palette_job)
    second picture. */
 void stage_7_title_second_picture(void)
 {
-	uint8_t z_low = 0;
-	uint16_t record_number = 0;
+	uint8_t record_number = 0;
 	struct object *object = NULL, *object_2 = NULL;
 	uint8_t picture_wait = 0;
 	uint16_t picture_x = 0, z = 0;
@@ -655,12 +658,8 @@ void stage_7_title_second_picture(void)
 	if (picture_x == 0xE0u)
 		object->x_speed = 0;
 	z = object->z;
-	z_low = (uint8_t)z;
-	if ((uint16_t)(((uint32_t)(z >> 8) << 8) | (z_low & 0xFFu)) == 0x46u)
-	{
-		z_low = 0u;
+	if (z == 0x46u)
 		object->z_speed = 0;
-	}
 	picture_wait = ram.step_countdown;
 	ram.step_countdown = picture_wait - 1u;
 	if (picture_wait != 1u)
@@ -668,7 +667,7 @@ void stage_7_title_second_picture(void)
 		title_card_count_frames();
 		return;
 	}
-	record_number = (z_low & 0xFFu) | 0x700u;
+	record_number = 7u;
 	object_2 = title_card_put_picture(record_number);
 	object_2->y = 0x82u;
 	ram.title_card_step++;
@@ -679,7 +678,7 @@ void stage_7_title_second_picture(void)
 void stage_8_title_card(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint16_t wait = 0;
+	uint8_t wait = 0;
 
 	ram.step_subphase++;
 	if (ram.step_subphase == 0xC0u)
@@ -687,7 +686,7 @@ void stage_8_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	wait = 0x4000u;
+	wait = 0x40u;
 	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
@@ -712,7 +711,8 @@ void stage_8_title_card(uint16_t controls_port)
    PLANT" and puts in its picture and the card's object of kind 0F (4DA0). */
 void stage_8_title_show(uint16_t palette_job)
 {
-	uint16_t colour = 0, record_number = 0, text = 0;
+	uint8_t colour = 0, record_number = 0;
+	uint16_t text = 0;
 	struct object *object = NULL;
 
 	title_card_load_palettes(palette_job);
@@ -720,9 +720,9 @@ void stage_8_title_show(uint16_t palette_job)
 	text = stage_8_title_text_ADDRESS;
 	colour = 0u;
 	vector_print_text(text, colour);
-	record_number = 0x800u;
+	record_number = 8u;
 	title_card_put_picture(record_number);
-	record_number = 0x900u;
+	record_number = 9u;
 	object = title_card_put_picture(record_number);
 	object->attributes = 0u;
 	ram.title_card_step++;
@@ -748,20 +748,18 @@ void title_card_end(uint16_t controls_port)
 
 /* Puts in record A of stage_title_placements (0-8 a stage's picture at 4D40, kind C2 with the stage's
    animation; 9 an object of kind 0F, animation 1F, at 4DA0) and leaves its object in Y. */
-struct object *title_card_put_picture(uint16_t record_number)
+struct object *title_card_put_picture(uint8_t record_number)
 {
 	uint32_t shifted_bit = 0;
 	uint8_t offset_high = 0, offset_low = 0;
 	struct object *object = NULL;
-	uint16_t exchanged = 0, placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, z = 0;
+	uint16_t placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, z = 0;
 	uint32_t kind_halfword = 0;
 
-	offset_high = (uint8_t)(record_number >> 8);
-	exchanged = offset_high | 0x1000u;
-	offset_low = (uint8_t)exchanged;
+	offset_low = record_number;
 	shifted_bit = (int8_t)offset_low < 0;
 	offset_low = (uint32_t)offset_low << 1;
-	offset_high = (uint8_t)(((uint32_t)(uint8_t)((uint32_t)offset_high << 8) << 1) | shifted_bit);
+	offset_high = shifted_bit;
 	shifted_bit = (int8_t)offset_low < 0;
 	offset_low = (uint32_t)offset_low << 1;
 	offset_high = (uint8_t)(((uint32_t)offset_high << 1) | shifted_bit);

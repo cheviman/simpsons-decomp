@@ -191,7 +191,7 @@ uint32_t stage_8_first_part_exit(uint32_t left_caller)
 {
 	uint32_t players_out = 0;
 
-	io_write8(players_stop_request, 1u);
+	ram.players_stop_request = 1u;
 	stage_players_exit(&left_caller, &players_out);
 	return left_caller;
 }
@@ -213,7 +213,7 @@ uint32_t stage_8_story(uint32_t left_caller)
 		ram.step_phase++;
 	}
 	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(ignored16);
@@ -235,7 +235,7 @@ uint32_t stage_8_robot_entrance(uint32_t left_caller)
 	}
 	run_list_1_objects(&ignored16, &left_caller);
 	left_caller = run_enemies(left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	update_players();
 	return left_caller;
 }
@@ -280,7 +280,7 @@ uint32_t stage_8_closing_scene(uint32_t left_caller)
 	set_lines(ram.window_bank);
 	story_stage_8_end();
 	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 	ram.window_bank = 0x13u;
@@ -296,7 +296,7 @@ uint32_t stage_8_objects_wait(uint32_t left_caller)
 	uint16_t ignored16 = 0;
 
 	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	return left_caller;
 }
 
@@ -310,7 +310,7 @@ uint32_t stage_8_end_phase(uint16_t controls_port, uint32_t left_caller)
 	set_lines(ram.window_bank);
 	stage_8_end(controls_port);
 	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(ignored16);
+	run_child_objects(OBJECT(ignored16));
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;

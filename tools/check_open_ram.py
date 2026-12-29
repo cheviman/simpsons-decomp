@@ -212,22 +212,37 @@ class Header:
         return fields, total
 
 
+# the game's RAMs, one after another in struct work_ram: the work RAM, and the spare part of the K052109's (1840-18FF)
+RAMS = ((0x4000, 0x2000), (0x1840, 0xC0))
+RAMS_SIZE = sum(size for _, size in RAMS)
+
+
+def ram_offset(address):
+    """Where an address is in struct work_ram, in the board's order"""
+    before = 0
+    for start, size in RAMS:
+        if start <= address < start + size:
+            return before + address - start
+        before += size
+    raise ValueError(f"{address:04X} is in none of the game's RAMs")
+
+
 def check_headers(old, new, report):
     if "work_ram" not in new.struct_texts:
         report("ram.h", "no struct work_ram")
         return
     big, total = new.layout("work_ram")
     little, total_little = new.layout("work_ram", False)
-    if (total, total_little) != (0x2000, 0x2000):
-        report("ram.h", f"struct work_ram is {total:#x} / {total_little:#x} bytes, not 0x2000")
+    if (total, total_little) != (RAMS_SIZE, RAMS_SIZE):
+        report("ram.h", f"struct work_ram is {total:#x} / {total_little:#x} bytes, not {RAMS_SIZE:#x}")
     for name, (kind, array) in old.variables.items():
-        offset = old.addresses[name] - 0x4000
+        offset = ram_offset(old.addresses[name])
         for fields, order in ((big, "big"), (little, "little")):
             if name not in fields:
                 report("ram.h", f"{name}: no field in struct work_ram ({order} endian)")
                 continue
             at, field_kind, _, is_array, length = fields[name]
-            wanted = offset if order == "big" else 0x2000 - offset - length
+            wanted = offset if order == "big" else RAMS_SIZE - offset - length
             if at != wanted or field_kind != kind or is_array != array:
                 report("ram.h", f"{name} ({order} endian): {field_kind} at {at:#x} (array {is_array}), the macro is "
                                 f"{kind} at {wanted:#x} (array {array})")

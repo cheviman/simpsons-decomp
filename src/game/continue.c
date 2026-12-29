@@ -61,7 +61,7 @@ void check_players_out(void)
 	if (ram.hurry_up_out != 0u)
 	{
 		ram.hurry_up_out = 0u;
-		mem_write8(ram.hurry_up_object, 0u);
+		OBJECT(ram.hurry_up_object)->flags = 0u;
 	}
 	ram.hurry_up_frames = 0u;
 	ram.objects_frozen = 1u;
@@ -73,14 +73,10 @@ void check_players_out(void)
    phase starts */
 struct player_counters *continue_screen(struct player_counters *countdown_address)
 {
-	uint32_t carry = 0, half_carry = 0;
 	uint8_t player_number = 0, seconds = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, player = 0;
 	struct player_values *player_vars = NULL;
 	uint8_t saved_player_number = 0;
-	uint8_t old_seconds = 0, seconds_sum = 0, record_state = 0, old_seconds_2 = 0, seconds_sum_2 = 0, record_state_2 = 0;
-	struct byte_variable *credit_given = NULL;
-	struct player_counters *countdown = NULL, *countdown_2 = NULL, *countdown_3 = NULL;
 
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
 	{
@@ -100,28 +96,21 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	ram.continue_frames++;
 	if (ram.continue_frames == 0x3Cu)
 	{
-		old_seconds = ram.continue_seconds;
-		seconds_sum = 0x99u + old_seconds;
-		half_carry = ((0x99u ^ old_seconds ^ seconds_sum) >> 4) & 1u;
-		carry = (uint8_t)(0x99u + old_seconds) < 0x99u;
-		seconds = konami_daa(seconds_sum, half_carry, carry);
+		seconds = bcd_add8(0x99u, ram.continue_seconds);
 		if (seconds == 0x99u)
 		{
 			player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
 			player_number = 0u;
 			do
 			{
-				record_state = player_vars->state;
-				if (record_state == 3u)
+				if (player_vars->state == 3u)
 				{
 					saved_player_number = player_number;
 					player = player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
-					countdown = PLAYER_COUNTERS(PLAYER(player)->countdown);
-					countdown_address = countdown;
+					countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
 					countdown_address->seconds = 0u;
 					countdown_address->frames = 0u;
-					credit_given = BYTE_VARIABLE(PLAYER(player)->credit_given);
-					credit_given->value = 0u;
+					BYTE_VARIABLE(PLAYER(player)->credit_given)->value = 0u;
 					player_vars->state = 4u;
 					player_number = saved_player_number;
 				}
@@ -143,7 +132,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		ram.continue_seconds = seconds;
 		ram.continue_frames = 0u;
 	}
-	if (((ELEMENT(ram.player_controls, 2) | ELEMENT(ram.player_controls, 6) | ELEMENT(ram.player_controls, 10) | ELEMENT(ram.player_controls, 14)) & 0x10u) == 0u)
+	if (((ELEMENT(ram.player_controls, 2) | ELEMENT(ram.player_controls, 6) | ELEMENT(ram.player_controls, 10) | ELEMENT(ram.player_controls, 14)) & BUTTON_ATTACK) == 0u)
 	{
 		if (ram.continue_seconds != ram.continue_seconds_heard)
 		{
@@ -153,30 +142,22 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		ram.continue_seconds_heard = ram.continue_seconds;
 		return countdown_address;
 	}
-	countdown_2 = PLAYER_COUNTERS(PLAYER(player)->countdown);
-	countdown_address = countdown_2;
-	old_seconds_2 = ram.continue_seconds;
-	seconds_sum_2 = 0x99u + old_seconds_2;
-	half_carry = ((0x99u ^ old_seconds_2 ^ seconds_sum_2) >> 4) & 1u;
-	carry = (uint8_t)(0x99u + old_seconds_2) < 0x99u;
-	seconds = konami_daa(seconds_sum_2, half_carry, carry);
+	countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
+	seconds = bcd_add8(0x99u, ram.continue_seconds);
 	if (seconds == 0x99u)
 	{
 		player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
 		player_number = 0u;
 		do
 		{
-			record_state = player_vars->state;
-			if (record_state == 3u)
+			if (player_vars->state == 3u)
 			{
 				saved_player_number = player_number;
 				player = player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
-				countdown = PLAYER_COUNTERS(PLAYER(player)->countdown);
-				countdown_address = countdown;
+				countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
 				countdown_address->seconds = 0u;
 				countdown_address->frames = 0u;
-				credit_given = BYTE_VARIABLE(PLAYER(player)->credit_given);
-				credit_given->value = 0u;
+				BYTE_VARIABLE(PLAYER(player)->credit_given)->value = 0u;
 				player_vars->state = 4u;
 				player_number = saved_player_number;
 			}
@@ -202,12 +183,10 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	player_number = 0u;
 	do
 	{
-		record_state_2 = player_vars->state;
-		if (record_state_2 == 3u)
+		if (player_vars->state == 3u)
 		{
 			saved_player_number = player_number;
-			countdown_3 = PLAYER_COUNTERS(PLAYER(player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2])->countdown);
-			countdown_address = countdown_3;
+			countdown_address = PLAYER_COUNTERS(PLAYER(player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2])->countdown);
 			seconds = ram.continue_seconds;
 			if (seconds <= countdown_address->seconds)
 			{
