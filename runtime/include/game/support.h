@@ -17,7 +17,8 @@
  *    has a name, so that the C is the same for both: ELEMENT an element of an array, AFTER the record so many places
  *    on, ADDRESS a pointer's 16-bit address (the links in the RAM stay addresses), ACROSS16 the 16 bits that go past
  *    a variable. AS8 and AT8, a part of a variable by its place in the host, are still a little-endian host's. The
- *    build turns strict aliasing off for this code.
+ *    build turns strict aliasing off for this code. That is the work RAM: the program's data, below, is still read as
+ *    a little-endian host's (data_record and the loader of the tables, game_program.c; its structures in ram.h).
  *
  *    The program's data is its assets' (game/assets.h), read through the bank the CPU has, as the program reads it: a
  *    table the C reads by name is NAME[i], a copy the loader makes of it with each element in the host's byte order

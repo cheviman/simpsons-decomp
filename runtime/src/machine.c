@@ -378,7 +378,8 @@ static void program_not_given(int32_t place, uint16_t address)
    board is reached again (the next read or write, the frame's end); what the bus writes shows in them, and so does a
    change of what an address maps to (the video bank, the K052109's window on the tile ROM, the program bank). A
    record that overlaps the work RAM (it starts or ends out of it) has its bytes taken from the work RAM again at each
-   of those points: a write through the work RAM itself does not show in it before one */
+   of those points: a write through the work RAM itself does not show in it before one, and is lost if the program
+   wrote the same byte through that record first (no record of the game is known to be there) */
 
 #define SHADOW_MAX    0x100u
 #define SHADOW_SPAN   (0x10000u + SHADOW_MAX)    /* the addresses, and on past FFFF for a record that wraps there */

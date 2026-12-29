@@ -99,7 +99,8 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
       one structure whose fields the code reaches by name (`ram.game_mode`), and the objects and records are C pointers
-      (`object->flags`); written, but not yet compiled nor compared with the original
+      (`object->flags`); written, but not yet compiled nor compared with the original. The program's data (tables and
+      records) is still read as a little-endian host's
 - [ ] C that does not lean on the 053248: the work RAM kept the other way round for its big-endian values, D as A and
       B, the signed byte index, the carry as a routine's answer
 - [ ] Ports to other platforms, from `ports/sdl2/`

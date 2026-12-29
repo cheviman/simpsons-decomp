@@ -77,6 +77,13 @@ the C written without the step. They have to say the same, statement by statemen
 the type of every expression and the place of every field, in both byte orders. Neither says anything about what a
 compiler thinks of the new C, nor about the runtime's part (the copies, `ADDRESS`), which only the scenarios check.
 
+## What a big-endian host still lacks
+
+The program's data, which this work leaves alone. The loader turns every table's elements round and `data_record` gives
+a record turned round (`runtime/src/game_program.c`), whatever the host, and the data's structures in `ram.h` are
+declared in that order only. A big-endian build would compile and read them wrong: it needs the loader and
+`data_record` to leave the bytes as they are there, and the decompiler to declare those structures in both orders too.
+
 ## Parts
 
 1. The inventory.
