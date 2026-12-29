@@ -14,7 +14,7 @@
 /* Sets up the kind 0F scenery at x 0180 and takes the floor map's row and column under it. */
 uint16_t floor_blocker_start(struct object *object)
 {
-	uint16_t cell_value = 0, floor_start = 0, setup = 0;
+	uint16_t cell_address = 0, cell_value = 0, setup = 0;
 	uint16_t floor_place = 0;
 	uint8_t blocked = 0, state = 0;
 	uint16_t blocker_y = 0;
@@ -27,17 +27,17 @@ uint16_t floor_blocker_start(struct object *object)
 	object->y = blocker_y - 2u;
 	blocked = object->blocked;
 	object->blocked = blocked + 1u;
-	floor_cell_under(object, &floor_start, &cell_value);
+	floor_cell_under(object, &cell_address, &cell_value);
 	object->floor_blocker.floor_cell = cell_value >> 8;
-	object->floor_blocker.floor_start = floor_start;
-	floor_place = floor_start;
+	object->floor_blocker.floor_start = cell_address;
+	floor_place = cell_address;
 	object->floor_blocker.floor_row = floor_place & ~0x3Fu;
 	object->floor_blocker.part = 0u;
 	object->blocked = 0u;
 	state = object->state;
 	object->state = state + 1u;
 	floor_blocker_wait();
-	return floor_start;
+	return cell_address;
 }
 
 /* Does nothing once all its floor cells are written. */
@@ -130,7 +130,7 @@ void floor_blocker_part_wait(void)
 uint16_t floor_blocker_write_cells(struct object *object)
 {
 	uint8_t control = 0, floor_column = 0;
-	uint16_t place = 0;
+	struct floor_cell *place = NULL;
 	uint8_t part_place_low = 0;
 	uint8_t part = 0, cell_in_middle = 0, cell_at_bottom = 0, columns_left = 0;
 	uint16_t floor_start = 0, floor_row = 0;
@@ -149,12 +149,12 @@ uint16_t floor_blocker_write_cells(struct object *object)
 	{
 		floor_row = object->floor_blocker.floor_row;
 		floor_column &= 0x3Fu;
-		place = floor_row + floor_column;
-		mem_write8(place - 0x40u, mem_read8(leftover_y));
+		place = FLOOR_CELL(floor_row + floor_column);
+		AFTER(place, -64)->value = mem_read8(leftover_y);
 		cell_in_middle = mem_read8(leftover_y + 4u);
-		mem_write8(place, cell_in_middle);
+		place->value = cell_in_middle;
 		cell_at_bottom = mem_read8(leftover_y + 8u);
-		mem_write8(place + 0x40u, cell_at_bottom);
+		AFTER(place, 64)->value = cell_at_bottom;
 		floor_column++;
 		leftover_y = leftover_y + 1u;
 		columns_left = ram.floor_columns_left;
@@ -163,7 +163,7 @@ uint16_t floor_blocker_write_cells(struct object *object)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	return place;
+	return ADDRESS(place);
 }
 
 /* Writes the first part of its shape into the floor map. */
@@ -180,55 +180,55 @@ uint16_t platform_scenery_first_part(struct object *object)
 }
 
 /* Writes the second part once the scroll brings it left of 01B0. */
-uint16_t platform_scenery_second_part(struct object *object, uint16_t steps)
+uint16_t platform_scenery_second_part(struct object *object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = object->x;
 	if (scenery_x >= 0x1B0u)
-		return steps;
+		return parts;
 	leftover_y = platform_scenery_shape_2_ADDRESS;
-	steps = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = object->platform_scenery.part;
 	object->platform_scenery.part = part + 1u;
-	return steps;
+	return parts;
 }
 
 /* Writes the third part once left of 0190. */
-uint16_t platform_scenery_third_part(struct object *object, uint16_t steps)
+uint16_t platform_scenery_third_part(struct object *object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = object->x;
 	if (scenery_x >= 0x190u)
-		return steps;
+		return parts;
 	leftover_y = platform_scenery_shape_3_ADDRESS;
-	steps = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = object->platform_scenery.part;
 	object->platform_scenery.part = part + 1u;
-	return steps;
+	return parts;
 }
 
 /* Writes the fourth part once left of 0170. */
-uint16_t platform_scenery_fourth_part(struct object *object, uint16_t steps)
+uint16_t platform_scenery_fourth_part(struct object *object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = object->x;
 	if (scenery_x >= 0x170u)
-		return steps;
+		return parts;
 	leftover_y = platform_scenery_shape_4_ADDRESS;
-	steps = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = object->platform_scenery.part;
 	object->platform_scenery.part = part + 1u;
-	return steps;
+	return parts;
 }
 
 /* Writes the last part once left of 0150, and settles. */
-uint16_t platform_scenery_last_part(struct object *object, uint16_t steps)
+uint16_t platform_scenery_last_part(struct object *object, uint16_t parts)
 {
 	uint16_t u = 0;
 	uint8_t part = 0;
@@ -238,7 +238,7 @@ uint16_t platform_scenery_last_part(struct object *object, uint16_t steps)
 	if (scenery_x >= 0x150u)
 	{
 		platform_scenery_part_wait();
-		return steps;
+		return parts;
 	}
 	leftover_y = platform_scenery_shape_5_ADDRESS;
 	u = platform_scenery_write_cells(object);
@@ -258,7 +258,7 @@ void platform_scenery_part_wait(void)
 uint16_t platform_scenery_write_cells(struct object *object)
 {
 	uint8_t control = 0, floor_column = 0;
-	uint16_t place = 0;
+	struct floor_cell *place = NULL;
 	uint8_t part_place_low = 0;
 	uint8_t part = 0, cell_in_middle = 0, cell_at_bottom = 0, columns_left = 0;
 	uint16_t floor_start = 0, floor_row = 0;
@@ -277,12 +277,12 @@ uint16_t platform_scenery_write_cells(struct object *object)
 	{
 		floor_row = object->platform_scenery.floor_row;
 		floor_column &= 0x3Fu;
-		place = floor_row + floor_column;
-		mem_write8(place - 0x40u, mem_read8(leftover_y));
+		place = FLOOR_CELL(floor_row + floor_column);
+		AFTER(place, -64)->value = mem_read8(leftover_y);
 		cell_in_middle = mem_read8(leftover_y + 4u);
-		mem_write8(place, cell_in_middle);
+		place->value = cell_in_middle;
 		cell_at_bottom = mem_read8(leftover_y + 8u);
-		mem_write8(place + 0x40u, cell_at_bottom);
+		AFTER(place, 64)->value = cell_at_bottom;
 		floor_column++;
 		leftover_y = leftover_y + 1u;
 		columns_left = ram.floor_columns_left;
@@ -291,7 +291,7 @@ uint16_t platform_scenery_write_cells(struct object *object)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	return place;
+	return ADDRESS(place);
 }
 
 /* Sets up the platform scenery at the screen's right edge, taking the floor map's row and column there. */
@@ -333,7 +333,7 @@ void platform_scenery_start(struct object *object)
 void platform_scenery_clear_floor(struct object *object)
 {
 	uint8_t floor_column = 0, stood_cell = 0;
-	uint16_t place = 0;
+	struct floor_cell *place = NULL;
 	uint16_t floor_place = 0;
 	uint8_t held_up = 0, state = 0, floor_cell = 0, columns_left = 0;
 	uint16_t floor_start = 0, floor_row = 0;
@@ -361,10 +361,10 @@ void platform_scenery_clear_floor(struct object *object)
 	{
 		floor_row = object->platform_scenery.floor_row;
 		floor_column &= 0x3Fu;
-		place = floor_row + floor_column;
-		mem_write8(place - 0x40u, stood_cell);
-		mem_write8(place, stood_cell);
-		mem_write8(place + 0x40u, stood_cell);
+		place = FLOOR_CELL(floor_row + floor_column);
+		AFTER(place, -64)->value = stood_cell;
+		place->value = stood_cell;
+		AFTER(place, 64)->value = stood_cell;
 		floor_column++;
 		columns_left = ram.floor_columns_left;
 		ram.floor_columns_left = columns_left - 1u;
@@ -593,23 +593,23 @@ uint16_t charging_scenery_first_part(struct object *object)
 }
 
 /* Writes the second part once the scroll brings it left of 0180. */
-uint16_t charging_scenery_second_part(struct object *object, uint16_t steps)
+uint16_t charging_scenery_second_part(struct object *object, uint16_t parts)
 {
 	uint8_t part = 0;
 	uint16_t scenery_x = 0;
 
 	scenery_x = object->x;
 	if (scenery_x >= 0x180u)
-		return steps;
+		return parts;
 	leftover_y = charging_scenery_shape_2_ADDRESS;
-	steps = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object);
 	part = object->charging_scenery.part;
 	object->charging_scenery.part = part + 1u;
-	return steps;
+	return parts;
 }
 
 /* Writes the last part once left of 01A0. */
-uint16_t charging_scenery_last_part(struct object *object, uint16_t steps)
+uint16_t charging_scenery_last_part(struct object *object, uint16_t parts)
 {
 	uint16_t u = 0;
 	uint8_t part = 0;
@@ -619,7 +619,7 @@ uint16_t charging_scenery_last_part(struct object *object, uint16_t steps)
 	if (scenery_x >= 0x1A0u)
 	{
 		charging_scenery_part_wait();
-		return steps;
+		return parts;
 	}
 	leftover_y = charging_scenery_shape_3_ADDRESS;
 	u = platform_scenery_write_cells(object);

@@ -387,7 +387,7 @@ void robot_advance_shock_start(struct object *object)
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_9d, with the sound at frames
    6 and 0E. */
-struct object *robot_advance_shock_sparks(struct object *object, struct object *steps)
+struct object *robot_advance_shock_sparks(struct object *object, struct object *child)
 {
 	uint32_t carry = 0;
 	uint8_t animation_frame = 0;
@@ -404,7 +404,7 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 			action_step = object->action_step;
 			object->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = object->frame;
 	animation_frame = frame;
@@ -424,16 +424,16 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 			action_step = object->action_step;
 			object->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
-	vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_2 = object->animation_flags;
 	if (animation_flags_2 & 1u)
 	{
 		action_step = object->action_step;
 		object->action_step = action_step + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* Turns the robot to its player and starts the shock. */
@@ -454,7 +454,7 @@ void robot_shock_92_begin(struct object *object)
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_92. */
-struct object *robot_shock_92_sparks(struct object *object, struct object *steps)
+struct object *robot_shock_92_sparks(struct object *object, struct object *child)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
@@ -470,7 +470,7 @@ struct object *robot_shock_92_sparks(struct object *object, struct object *steps
 			action_step = object->action_step;
 			object->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
 	frame = object->frame;
 	if (frame == 6u)
@@ -489,16 +489,16 @@ struct object *robot_shock_92_sparks(struct object *object, struct object *steps
 			action_step = object->action_step;
 			object->action_step = action_step + 1u;
 		}
-		return steps;
+		return child;
 	}
-	vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_2 = object->animation_flags;
 	if (animation_flags_2 & 1u)
 	{
 		action_step = object->action_step;
 		object->action_step = action_step + 1u;
 	}
-	return steps;
+	return child;
 }
 
 /* Turns the robot to its player and starts the shock. */
@@ -519,7 +519,7 @@ void robot_shock_91_begin(struct object *object)
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_91. */
-uint16_t robot_shock_91_sparks(struct object *object, struct object *steps)
+uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
@@ -535,7 +535,7 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *steps)
 			action_step = object->action_step;
 			object->action_step = action_step + 1u;
 		}
-		return ADDRESS(steps);
+		return ADDRESS(child);
 	}
 	frame = object->frame;
 	if (frame == 6u)
@@ -547,14 +547,14 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *steps)
 	spark_record = robot_sparks_by_frame_91[(int8_t)((uint8_t)((uint32_t)frame_2 << 1)) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record >= 0)
-		vector_spawn_child(object, &ignored16, &steps, &ignored16_2, &carry);
+		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
 	animation_flags_3 = object->animation_flags;
 	if (animation_flags_3 & 1u)
 	{
 		action_step_2 = object->action_step;
 		object->action_step = action_step_2 + 1u;
 	}
-	return ADDRESS(steps);
+	return ADDRESS(child);
 }
 
 /* The robot's own hit reaction (step 4), by field 29. */

@@ -131,7 +131,7 @@ uint16_t woman_in_apron_start(struct object *object)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, setup = 0;
-	struct object *device = NULL;
+	struct object *child = NULL;
 	uint8_t attributes = 0, state = 0;
 	uint16_t screen_x = 0, world_x = 0, home_place = 0, old_y = 0, new_y = 0;
 
@@ -145,8 +145,8 @@ uint16_t woman_in_apron_start(struct object *object)
 	home_place = world_x - 0x30u;
 	object->woman_in_apron.home_x = home_place;
 	leftover_y = woman_in_apron_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &device, &ignored16_2, &carry);
-	object->woman_in_apron.device = ADDRESS(device);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
+	object->woman_in_apron.device = ADDRESS(child);
 	object->x = 0x18Eu;
 	old_y = object->y;
 	new_y = old_y - 6u;
@@ -156,7 +156,7 @@ uint16_t woman_in_apron_start(struct object *object)
 	state = object->state;
 	object->state = state + 1u;
 	face_movement(object);
-	return ADDRESS(device);
+	return ADDRESS(child);
 }
 
 /* After 64 frames stops. */

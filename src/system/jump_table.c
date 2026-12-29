@@ -226,21 +226,21 @@ uint16_t vector_enemy_think(struct object *object)
 }
 
 /* Jumps to the enemies' state 3: they run the action in field action. */
-void vector_enemy_act(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_act(struct object *object, uint16_t *p_attack_handlers, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
-	*p_u = u;
-	enemy_attack(object, p_u, p_left_caller);
+	*p_attack_handlers = u;
+	enemy_attack(object, p_attack_handlers, p_left_caller);
 }
 
 /* Jumps to the enemies' state 4: they run the shared hit reaction in field action. */
-void vector_enemy_react(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_react(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
-	*p_u = u;
-	enemy_hit_reaction(object, p_u, p_left_caller);
+	*p_step_handlers = u;
+	enemy_hit_reaction(object, p_step_handlers, p_left_caller);
 }
 
 /* Jumps to the enemies' state 5: they climb or jump to the floor field blocked found. */
@@ -491,13 +491,13 @@ void enemy_react_with_walls(struct object *object)
 }
 
 /* Jumps to ask_sound_cpu_check. */
-void vector_ask_sound_cpu_check(uint16_t *p_x, uint16_t *p_d)
+void vector_ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 {
 	uint16_t d = 0, x = 0;
 
-	*p_x = x;
-	*p_d = d;
-	ask_sound_cpu_check(p_x, p_d);
+	*p_wait_left = x;
+	*p_answer = d;
+	ask_sound_cpu_check(p_wait_left, p_answer);
 }
 
 /* Asks the Z80 to check the K053260's sample ROMs (command FE88), without waiting. */
@@ -604,17 +604,17 @@ void unused_vector_enemy_find_attack_range(struct object *object, uint16_t range
 
 /* Jumps to the routine that puts in a child object by the record at Y, at an offset from the object at
    X. */
-void vector_spawn_child(struct object *object, uint16_t *p_y, struct object **p_u, uint16_t *p_d, uint32_t *p_slot_found)
+void vector_spawn_child(struct object *object, uint16_t *p_record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
 	uint16_t d = 0, record = 0;
 	struct object *u = OBJECT(0u);
 
 	record = (uint16_t)leftover_y;
-	*p_u = u;
-	*p_d = d;
-	spawn_child_object(object, record, p_u, p_d, &slot_found);
-	*p_y = record;
+	*p_child = u;
+	*p_list_number = d;
+	spawn_child_object(object, record, p_child, p_list_number, &slot_found);
+	*p_record = record;
 	*p_slot_found = slot_found;
 }
 
@@ -664,13 +664,13 @@ void vector_floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t
 }
 
 /* Jumps to floor_ahead. */
-void vector_floor_ahead(struct object *object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
 
-	*p_d = d;
-	floor_ahead(object, p_d, &no_floor);
+	*p_cell = d;
+	floor_ahead(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
 
@@ -681,24 +681,24 @@ void unused_vector_enemy_start_climbing(struct object *object)
 }
 
 /* Jumps to floor_ahead_x. */
-void vector_floor_ahead_x(struct object *object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead_x(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
 
-	*p_d = d;
-	floor_ahead_x(object, p_d, &no_floor);
+	*p_cell = d;
+	floor_ahead_x(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
 
 /* Jumps to floor_ahead_y. */
-void vector_floor_ahead_y(struct object *object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead_y(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
 
-	*p_d = d;
-	floor_ahead_y(object, p_d, &no_floor);
+	*p_cell = d;
+	floor_ahead_y(object, p_cell, &no_floor);
 	*p_no_floor = no_floor;
 }
 
@@ -730,16 +730,16 @@ void unused_take_floor_height_and_priority(struct object *object)
 }
 
 /* The floor map's cell under the object: its address in U and its value in A. */
-void floor_cell_under(struct object *object, uint16_t *p_u, uint16_t *p_d)
+void floor_cell_under(struct object *object, uint16_t *p_cell_address, uint16_t *p_cell)
 {
 	uint32_t no_floor = 0;
 	uint16_t d = 0, u = 0;
 
 	ram.floor_offset_x = 0;
 	ram.floor_offset_y = 0;
-	*p_u = u;
-	*p_d = d;
-	floor_cell_at(object, p_u, p_d, &no_floor);
+	*p_cell_address = u;
+	floor_cell_at(object, p_cell_address, &d, &no_floor);
+	*p_cell = d;
 }
 
 /* Jumps to check_skip. */
@@ -871,13 +871,13 @@ void unused_vector_collide_with_list_1_objects(struct object *object)
 }
 
 /* Jumps to the routine that finds and clears a free object of the list in B (carry and U when found). */
-void vector_find_free_slot(uint16_t list_number, struct object **p_u, uint32_t *p_slot_found)
+void vector_find_free_slot(uint16_t list_number, struct object **p_slot, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
 	struct object *u = OBJECT(0u);
 
-	*p_u = u;
-	take_free_object(p_u, &list_number, &slot_found);
+	*p_slot = u;
+	take_free_object(p_slot, &list_number, &slot_found);
 	*p_slot_found = slot_found;
 }
 
@@ -909,9 +909,9 @@ uint32_t remove_off_screen(struct object *object, uint32_t carry)
 
 /* Finds the nearest player in play to the object (U, and A the distance's high byte; carry when one was
    found). */
-void find_nearest_player(struct object *object, uint16_t *p_nearest, uint16_t *p_nearest_result, uint32_t *p_player_found)
+void find_nearest_player(struct object *object, struct object **p_nearest, uint16_t *p_nearest_result, uint32_t *p_player_found)
 {
-	uint16_t nearest = (uint16_t)*p_nearest;
+	struct object *nearest = *p_nearest;
 	uint16_t nearest_result = (uint16_t)*p_nearest_result;
 	uint32_t player_found = *p_player_found;
 	uint16_t distance = 0, x_distance = 0;
@@ -961,7 +961,7 @@ void find_nearest_player(struct object *object, uint16_t *p_nearest, uint16_t *p
 			players_to_check = players_left_was - 1u;
 		} while (players_left_was != 1u);
 		nearest_found = io_read16(nearest_player_found);
-		nearest = nearest_found;
+		nearest = OBJECT(nearest_found);
 		nearest_result = (distance & 0xFFu) | ((uint32_t)ram.nearest_player_distance_high << 8);
 		player_found = nearest_result >> 8 < 0x7Fu;
 	}
@@ -982,13 +982,13 @@ void vector_queue_sound_unless_attract(uint16_t command)
 }
 
 /* Jumps to clear_objects. */
-void vector_clear_objects(uint16_t *p_x, uint16_t *p_u)
+void vector_clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 {
 	uint16_t u = 0, x = 0;
 
-	*p_x = x;
-	*p_u = u;
-	clear_objects(p_x, p_u);
+	*p_object_place = x;
+	*p_sprite_place = u;
+	clear_objects(p_object_place, p_sprite_place);
 }
 
 /* Jumps to clear_sprites. */
@@ -1016,13 +1016,13 @@ void vector_clear_layer_b(void)
 }
 
 /* Jumps to clear_text_layer. */
-void vector_clear_text_layer(uint16_t *p_x, uint16_t *p_d)
+void vector_clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 {
 	uint16_t d = 0, x = 0;
 
-	*p_x = x;
-	*p_d = d;
-	clear_text_layer(p_x, p_d);
+	*p_place = x;
+	*p_last_edge_colours = d;
+	clear_text_layer(p_place, p_last_edge_colours);
 }
 
 /* Jumps to queue_sound_always. */
@@ -1087,24 +1087,24 @@ void print_bcd_word(uint16_t place, uint16_t value)
 }
 
 /* Jumps to the routine that finds a free object in the list bits 2-3 of B name (a spawn record's flags). */
-void vector_find_free_slot_by_flags(uint8_t spawn_flags, struct object **p_u, uint32_t *p_slot_found)
+void vector_find_free_slot_by_flags(uint8_t spawn_flags, struct object **p_slot, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
 	struct object *u = OBJECT(0u);
 
-	*p_u = u;
-	take_free_object_for_spawn(spawn_flags, p_u, &slot_found);
+	*p_slot = u;
+	take_free_object_for_spawn(spawn_flags, p_slot, &slot_found);
 	*p_slot_found = slot_found;
 }
 
 /* Jumps to the routine that draws B strips of 8 pixels of the layer A names, from its scroll on. */
-void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_x, uint16_t *p_u)
+void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_layer_map, uint16_t *p_tile_place)
 {
 	uint16_t u = 0, x = 0;
 
-	*p_x = x;
-	*p_u = u;
-	draw_layer_columns(layer_and_columns, p_x, p_u);
+	*p_layer_map = x;
+	*p_tile_place = u;
+	draw_layer_columns(layer_and_columns, p_layer_map, p_tile_place);
 }
 
 /* Jumps to the routine that sets the K052109's tile banks (1D80, 1F00) by the map's scene and area. */

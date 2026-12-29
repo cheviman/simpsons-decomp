@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 12, bonus stage 2, by step_phase, the gauges hidden */
-void step_bonus_2(uint16_t palette_job)
+void step_bonus_2(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
@@ -33,7 +33,7 @@ void step_bonus_2(uint16_t palette_job)
 		bonus_2_wait();
 		return;
 	case 10:
-		bonus_2_end_phase(palette_job);
+		bonus_2_end_phase(controls_port);
 		return;
 	}
 }
@@ -150,7 +150,7 @@ void bonus_2_wait(void)
 }
 
 /* Bonus stage 2's end (bank 12), which a button skips after C0 frames; then the next step */
-void bonus_2_end_phase(uint16_t palette_job)
+void bonus_2_end_phase(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
@@ -170,7 +170,7 @@ void bonus_2_end_phase(uint16_t palette_job)
 		ram.scene_running = 1u;
 		ram.window_bank = 0x12u;
 		set_lines(ram.window_bank);
-		post_bonus_2_scene(palette_job);
+		post_bonus_2_scene(controls_port);
 		if (ram.scene_running == 0u)
 		{
 			ram.game_step++;

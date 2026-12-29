@@ -58,16 +58,16 @@ void stage_2_events(void)
 }
 
 /* A story actor that takes its parent's kind and starts 40 higher than its own place */
-void story_follower(struct object **p_object, uint16_t *p_object_2)
+void story_follower(struct object **p_object, uint16_t *p_u)
 {
 	struct object *object = *p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 	uint8_t kind = 0;
 	uint16_t z = 0, new_z = 0;
 	struct object *parent = NULL;
 
 	if (object->flags != 4u)
-		story_actor_run(&object, &object_2);
+		story_actor_run(&object, &u);
 	else
 	{
 		parent = OBJECT(object->parent);
@@ -76,10 +76,10 @@ void story_follower(struct object **p_object, uint16_t *p_object_2)
 		z = object->z;
 		new_z = z + 0x40u;
 		object->z = new_z;
-		story_actor_run(&object, &object_2);
+		story_actor_run(&object, &u);
 	}
 	*p_object = object;
-	*p_object_2 = object_2;
+	*p_u = u;
 }
 
 /* Runs stage 2's closing story on the actor at 5640 */
@@ -126,15 +126,15 @@ struct object *stage_event_actor(struct object *object)
 }
 
 /* A story actor noted in 1854 for the stories */
-void story_noted_actor(struct object **p_x, uint16_t *p_object_2)
+void story_noted_actor(struct object **p_actor, uint16_t *p_u)
 {
-	struct object *x = *p_x;
-	uint16_t object = (uint16_t)*p_object_2;
+	struct object *actor = *p_actor;
+	uint16_t u = (uint16_t)*p_u;
 
-	io_write16(stage_kept_object_2, ADDRESS(x));
-	*p_x = x;
-	*p_object_2 = object;
-	story_actor_run(p_x, p_object_2);
+	io_write16(stage_kept_object_2, ADDRESS(actor));
+	*p_actor = actor;
+	*p_u = u;
+	story_actor_run(p_actor, p_u);
 }
 
 /* Stage 4's events: the actor at 5640 on its script */
@@ -169,14 +169,14 @@ void story_marker(void)
 }
 
 /* A story actor of list 2 (type 07) */
-void story_extra_actor(struct object **p_object, uint16_t *p_object_2)
+void story_extra_actor(struct object **p_object, uint16_t *p_u)
 {
 	struct object *object = *p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 
 	*p_object = object;
-	*p_object_2 = object_2;
-	story_actor_run(p_object, p_object_2);
+	*p_u = u;
+	story_actor_run(p_object, p_u);
 }
 
 /* Stage 5's events: the actor at 5640, with Marge's partner object noted in 1852 */
@@ -214,25 +214,25 @@ void unused_events_actor_24(void)
 }
 
 /* A story actor of list 2 (type 14) */
-void story_extra_actor_2(struct object **p_object, uint16_t *p_object_2)
+void story_extra_actor_2(struct object **p_object, uint16_t *p_u)
 {
 	struct object *object = *p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 
 	*p_object = object;
-	*p_object_2 = object_2;
-	story_actor_run(p_object, p_object_2);
+	*p_u = u;
+	story_actor_run(p_object, p_u);
 }
 
 /* A story actor of list 2 (type 15) */
-void story_extra_actor_3(struct object **p_object, uint16_t *p_object_2)
+void story_extra_actor_3(struct object **p_object, uint16_t *p_u)
 {
 	struct object *object = *p_object;
-	uint16_t object_2 = (uint16_t)*p_object_2;
+	uint16_t u = (uint16_t)*p_u;
 
 	*p_object = object;
-	*p_object_2 = object_2;
-	story_actor_run(p_object, p_object_2);
+	*p_u = u;
+	story_actor_run(p_object, p_u);
 }
 
 /* Runs stage 5's closing story on the actor at 5640 */

@@ -530,6 +530,14 @@ class Canon:
         _, kind, _, array, _ = fields[path]
         return ("field", struct, address, path), "other" if array else kind
 
+    def data_kind(self, macro, path):
+        """The type of a field of a record of the program's data, from the structure ram.h's macro points at"""
+        found = re.search(rf"#define {macro}\(address\) \(\(const struct (\w+) \*\)", self.header.text)
+        if not found:
+            return "other"
+        _, kind, _, array, _ = self.header.layout(found[1])[0].get(path, (0, "other", 0, False, 0))
+        return "other" if array else kind
+
     def member(self, e):
         base, mark = bare(e.parts[0]), e.value
         if mark.startswith("."):
@@ -544,7 +552,7 @@ class Canon:
         macro = called(base)
         if macro is not None and macro not in self.header.record_macros and macro != "AFTER" \
                 and macro != "OBJECT_NUMBER" and macro not in self.side.signatures:
-            return ("rec", macro, tuple(self.plain(a) for a in base.parts[1:]), mark[2:]), "other"
+            return ("rec", macro, tuple(self.plain(a) for a in base.parts[1:]), mark[2:]), self.data_kind(macro, mark[2:])
         if macro in self.header.record_macros:
             return self.field(self.header.record_macros[macro], self.word(base.parts[1], "u16"), mark[2:])
         tree, kind = self.value(base)

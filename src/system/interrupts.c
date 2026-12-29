@@ -233,7 +233,7 @@ void irq_handler(void)
 }
 
 /* The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode. */
-void test_mode(uint8_t d)
+void test_mode(uint8_t scroll_fraction_left)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
 	{
@@ -241,7 +241,7 @@ void test_mode(uint8_t d)
 		test_mode_start();
 		return;
 	case 2:
-		test_mode_run(d);
+		test_mode_run(scroll_fraction_left);
 		return;
 	}
 }
@@ -269,16 +269,15 @@ void test_mode_start(void)
 }
 
 /* Runs a frame of bank 2F's test mode. */
-void test_mode_run(uint8_t d)
+void test_mode_run(uint8_t scroll_fraction_left)
 {
-	uint8_t d_2 = 0;
 	uint8_t saved_b = 0;
 
-	saved_b = d;
+	saved_b = scroll_fraction_left;
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);
-	d_2 = saved_b;
-	test_run_page(d_2);
+	scroll_fraction_left = saved_b;
+	test_run_page(scroll_fraction_left);
 }
 
 /* The FIRQ's routine, once the sprite DMA is over: turns the FIRQ and the K053246's interrupt off and

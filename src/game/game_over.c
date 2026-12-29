@@ -92,18 +92,19 @@ void game_over_wait(void)
 void game_finish(void)
 {
 	uint32_t in_high_scores = 0;
-	uint16_t score = 0, score_address = 0;
+	uint16_t score = 0;
+	struct word_variable *score_address = NULL;
 	uint8_t old_scroll_control = 0, scores_left = 0;
 
 	old_scroll_control = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
 	clear_sprites();
 	clear_tile_layers();
-	score_address = ADDRESS(&ram.marge_score);
+	score_address = WORD_VARIABLE(ADDRESS(&ram.marge_score));
 	ram.finish_scores_left = 4u;
 	do
 	{
-		score = mem_read16(score_address);
+		score = score_address->value;
 		high_score_rank(&score, &in_high_scores);
 		if (in_high_scores)
 		{
@@ -112,7 +113,7 @@ void game_finish(void)
 			ram.game_step = 0u;
 			return;
 		}
-		score_address += 8u;
+		score_address = AFTER(score_address, 4);
 		scores_left = ram.finish_scores_left;
 		ram.finish_scores_left = scores_left - 1u;
 	} while (scores_left != 1u);

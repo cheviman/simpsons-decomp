@@ -293,9 +293,9 @@ void bonus_1_intro_show_how(void)
 	object = BONUS_PLAYER(bonus_player)->object;
 	player_balloon = OBJECT(object);
 	player_balloon->flags |= 0x10u;
-	mem_write8(BONUS_PLAYER(bonus_player)->presses, 0u);
+	BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0u;
 	if ((ram.frame_count & 3u) == 0u)
-		mem_write8(BONUS_PLAYER(bonus_player)->presses, 0x10u);
+		BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0x10u;
 	saved_bonus_player = bonus_player;
 	saved_player_balloon = player_balloon;
 	bonus_1_press_sound();
@@ -461,10 +461,10 @@ void bonus_1_blow_until_done(void)
 
 /* Bonus 1's end: runs it by the sub-state: the music, the results, the small balloons topped up and the
    flight. */
-void bonus_1_finish(uint8_t d)
+void bonus_1_finish(uint8_t step_offset_and_b)
 {
 	uint8_t step_offset = 0;
-	uint16_t d_2 = 0;
+	uint16_t d = 0;
 	uint8_t step_number = 0;
 
 	step_number = io_read8(scene_substate);
@@ -484,8 +484,8 @@ void bonus_1_finish(uint8_t d)
 		bonus_1_fly_away();
 		return;
 	case 8:
-		d_2 = (d & 0xFFu) | ((uint32_t)step_offset << 8);
-		bonus_1_end(d_2);
+		d = (step_offset_and_b & 0xFFu) | ((uint32_t)step_offset << 8);
+		bonus_1_end(d);
 		return;
 	}
 }
@@ -508,12 +508,14 @@ void bonus_1_results(void)
 {
 	uint32_t results_done = 0;
 	uint8_t animation = 0;
-	uint16_t places = 0, wait_place = 0;
+	uint16_t places = 0;
+	struct byte_variable *wait_place = NULL;
 	struct object *balloon = NULL, *blower = NULL, *middle_part_object = NULL;
 	uint8_t player_counter = 0;
-	uint16_t saved_wait_place = 0;
+	struct byte_variable *saved_wait_place = NULL;
 	uint8_t too_small = 0, in_game = 0, step_number = 0;
-	uint16_t size = 0, place_address = 0;
+	uint16_t size = 0;
+	struct byte_variable *place_address = NULL;
 	struct object *blower_2 = NULL, *middle_part = NULL;
 
 	results_done = bonus_results();
@@ -521,7 +523,7 @@ void bonus_1_results(void)
 		return;
 	balloon = OBJECT_NUMBER(0);
 	places = ADDRESS(&ram.results_places);
-	wait_place = scene_palette_effect;
+	wait_place = BYTE_VARIABLE(scene_palette_effect);
 	player_counter = 0u;
 	do
 	{
@@ -546,10 +548,10 @@ void bonus_1_results(void)
 			middle_part_object->animation = 0x81u;
 			wait_place = saved_wait_place;
 		}
-		place_address = places;
-		places = place_address + 1u;
-		mem_write8(wait_place, 0xFu * mem_read8(place_address));
-		wait_place++;
+		place_address = BYTE_VARIABLE(places);
+		places = ADDRESS(place_address) + 1u;
+		wait_place->value = 0xFu * place_address->value;
+		wait_place = BYTE_VARIABLE(ADDRESS(wait_place) + 1u);
 		balloon = AFTER(balloon, 2);
 		player_counter = player_counter + 1u;
 	} while (player_counter != 4u);
@@ -595,9 +597,9 @@ void bonus_1_top_up_balloons(void)
 			else
 			{
 				bonus_player = bonus_1_player_records[(int8_t)((uint8_t)((uint32_t)player_counter << 1)) / 2];
-				mem_write8(BONUS_PLAYER(bonus_player)->presses, 0u);
+				BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0u;
 				if ((ram.frame_count & 1u) == 0u)
-					mem_write8(BONUS_PLAYER(bonus_player)->presses, 0x10u);
+					BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0x10u;
 				player_number = (uint32_t)player_counter << 8;
 				balloon = bonus_1_blow(balloon, bonus_player, player_number);
 			}
@@ -620,21 +622,21 @@ void bonus_1_top_up_balloons(void)
 /* Bonus 1's end: after each player's wait, runs its balloon's flight; goes on when all four are gone. */
 void bonus_1_fly_away(void)
 {
-	uint16_t wait_place = 0;
+	struct byte_variable *wait_place = NULL;
 	struct object *player_object = NULL;
 	uint8_t player_counter = 0;
-	uint16_t saved_wait_place = 0;
+	struct byte_variable *saved_wait_place = NULL;
 	uint8_t old_flown = 0, flown_count = 0, step_number = 0;
 
 	old_flown = io_read8(dream_wave_step);
 	io_write8(dream_wave_step, 0u);
 	player_object = OBJECT_NUMBER(0);
-	wait_place = scene_palette_effect;
+	wait_place = BYTE_VARIABLE(scene_palette_effect);
 	player_counter = 0u;
 	do
 	{
-		if (mem_read8(wait_place) != 0u)
-			mem_write8(wait_place, mem_read8(wait_place) - 1u);
+		if (wait_place->value != 0u)
+			wait_place->value--;
 		else
 		{
 			saved_wait_place = wait_place;
@@ -642,7 +644,7 @@ void bonus_1_fly_away(void)
 			wait_place = saved_wait_place;
 		}
 		player_object = AFTER(player_object, 2);
-		wait_place++;
+		wait_place = BYTE_VARIABLE(ADDRESS(wait_place) + 1u);
 		player_counter = player_counter + 1u;
 	} while (player_counter != 4u);
 	flown_count = io_read8(dream_wave_step);
@@ -654,12 +656,12 @@ void bonus_1_fly_away(void)
 }
 
 /* Bonus 1's last state: gives the winner its health and goes on to the step's next part. */
-void bonus_1_end(uint16_t d)
+void bonus_1_end(uint16_t step_offset_and_b)
 {
-	d = bonus_reward_winners(d);
+	step_offset_and_b = bonus_reward_winners(step_offset_and_b);
 	ram.step_phase++;
-	ram.step_subphase = (uint8_t)(d >> 8u);
-	ram.step_countdown = (uint8_t)d;
+	ram.step_subphase = (uint8_t)(step_offset_and_b >> 8u);
+	ram.step_countdown = (uint8_t)step_offset_and_b;
 }
 
 /* Bonus 1: blows each player's balloon by its presses. */
@@ -708,7 +710,7 @@ struct object *bonus_1_blow(struct object *object, uint16_t record, uint16_t pla
 	animation_flags_2 = object->animation_flags;
 	object->animation_flags = animation_flags_2 & 0xBFu;
 	object->bonus_1.growth = 0;
-	if ((mem_read8(BONUS_PLAYER(record)->presses) & 0x30u) == 0u)
+	if ((BYTE_VARIABLE(BONUS_PLAYER(record)->presses)->value & 0x30u) == 0u)
 	{
 		growing = object->bonus_1.growing;
 		if (growing == 0u)
@@ -1452,7 +1454,7 @@ void bonus_1_take_presses(void)
 	struct object *balloon = NULL;
 	uint8_t player_counter = 0;
 	uint8_t in_game = 0;
-	uint16_t controls_pressed = 0;
+	struct byte_variable *controls_pressed = NULL;
 
 	balloon = OBJECT_NUMBER(0);
 	player_counter = 0u;
@@ -1462,8 +1464,8 @@ void bonus_1_take_presses(void)
 		if (in_game != 0u)
 		{
 			bonus_player = bonus_1_player_records[(int8_t)((uint8_t)((uint32_t)player_counter << 1)) / 2];
-			controls_pressed = BONUS_PLAYER(bonus_player)->controls_pressed;
-			mem_write8(BONUS_PLAYER(bonus_player)->presses, mem_read8(controls_pressed));
+			controls_pressed = BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->controls_pressed);
+			BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = controls_pressed->value;
 		}
 		balloon = AFTER(balloon, 2);
 		player_counter = player_counter + 1u;
@@ -1523,13 +1525,13 @@ void bonus_1_absent_presses(void)
 			press_wait = balloon->bonus_1.press_wait;
 			if (press_wait != 0u)
 			{
-				mem_write8(BONUS_PLAYER(bonus_player)->presses, 0u);
+				BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0u;
 				press_wait_2 = balloon->bonus_1.press_wait;
 				balloon->bonus_1.press_wait = press_wait_2 - 1u;
 			}
 			else
 			{
-				mem_write8(BONUS_PLAYER(bonus_player)->presses, 0x10u);
+				BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0x10u;
 				press_rate = balloon->bonus_1.press_rate;
 				balloon->bonus_1.press_wait = press_rate;
 			}
@@ -1558,10 +1560,10 @@ void bonus_1_press_sound(void)
 	player_records_place = bonus_1_player_records_ADDRESS;
 	do
 	{
-		record = mem_read16(player_records_place);
-		slot_in_game = mem_read8(player_records_place + 0x3Eu);
+		record = BONUS_PLAYER_RECORD(player_records_place);
+		slot_in_game = BONUS_PLAYER_RECORD_8(player_records_place + 0x3Eu);
 		if (slot_in_game != 0u)
-			presses |= mem_read8(mem_read16(record));
+			presses |= BYTE_VARIABLE(BONUS_PLAYER(record)->presses)->value;
 		player_records_place += 2u;
 		player_counter = player_counter + 1u;
 	} while (player_counter != 4u);
@@ -1752,7 +1754,7 @@ void bonus_keep_backdrop(void)
 }
 
 /* The bonuses' introduction: shows the bonus' title by its step: a wait, then the title and its sound. */
-void bonus_title(uint16_t d)
+void bonus_title(uint16_t bonus_number)
 {
 	uint16_t step_table = 0;
 	uint8_t title_step = 0;
@@ -1765,7 +1767,7 @@ void bonus_title(uint16_t d)
 		bonus_title_wait();
 		return;
 	case 2:
-		bonus_title_show(step_table, d);
+		bonus_title_show(step_table, bonus_number);
 		return;
 	case 4:
 		bonus_title_done();
@@ -1784,7 +1786,7 @@ void bonus_title_wait(void)
 }
 
 /* The bonuses' introduction: puts the given bonus' title and plays its voice. */
-void bonus_title_show(uint16_t default_object, uint16_t d)
+void bonus_title_show(uint16_t default_object, uint16_t bonus_number)
 {
 	uint8_t a = 0;
 	uint16_t record_number = 0, voice = 0, y = 0;
@@ -1792,7 +1794,7 @@ void bonus_title_show(uint16_t default_object, uint16_t d)
 	uint8_t title_step = 0;
 	uint16_t title_frames_left = 0;
 
-	a = (uint8_t)(d >> 8);
+	a = (uint8_t)(bonus_number >> 8);
 	title_frames_left = io_read16(bonus_title_frames);
 	io_write16(bonus_title_frames, title_frames_left - 1u);
 	if (title_frames_left != 1u)
@@ -1814,17 +1816,17 @@ void bonus_title_done(void)
 }
 
 /* The bonuses' end: each player in first place gets 20 health, up to the full 40. */
-uint16_t bonus_reward_winners(uint16_t d)
+uint16_t bonus_reward_winners(uint16_t step_offset_and_b)
 {
 	uint8_t health = 0;
-	uint16_t d_2 = 0, health_address = 0;
+	struct byte_variable *health_address = NULL;
 	struct object *box = NULL;
 	uint8_t saved_state_offset = 0, boxes_to_check = 0;
 	uint8_t look = 0, place = 0, no_points = 0, boxes_left = 0;
 
-	saved_state_offset = d >> 8;
+	saved_state_offset = step_offset_and_b >> 8;
 	box = OBJECT_NUMBER(14);
-	health_address = 0x49D2u;
+	health_address = BYTE_VARIABLE(0x49D2u);
 	boxes_to_check = 4u;
 	do
 	{
@@ -1837,18 +1839,18 @@ uint16_t bonus_reward_winners(uint16_t d)
 				no_points = box->bonus_results.no_points;
 				if (no_points == 0u)
 				{
-					health = mem_read8(health_address) + 0x14u;
+					health = health_address->value + 0x14u;
 					if (health > 0x28u)
 						health = 0x28u;
-					mem_write8(health_address, health);
+					health_address->value = health;
 				}
 			}
 		}
 		box = AFTER(box, 2);
-		health_address += 8u;
+		health_address = AFTER(health_address, 8);
 		boxes_left = boxes_to_check;
 		boxes_to_check = boxes_left - 1u;
 	} while (boxes_left != 1u);
-	d_2 = (d & 0xFFu) | ((uint32_t)saved_state_offset << 8);
-	return d_2;
+	step_offset_and_b = (step_offset_and_b & 0xFFu) | ((uint32_t)saved_state_offset << 8);
+	return step_offset_and_b;
 }

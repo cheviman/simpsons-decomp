@@ -110,19 +110,19 @@ void player_hurt_voice(struct object *player)
 }
 
 /* Flashes the player's palette (palette effect 22 plus its character). */
-uint16_t player_flash_palette(uint16_t y, struct object *player)
+uint16_t player_flash_palette(uint16_t state_handlers, struct object *player)
 {
-	uint16_t palette = 0, y_2 = 0;
+	uint16_t palette = 0;
 	uint16_t saved_y = 0;
 	uint8_t kind = 0;
 
-	saved_y = y;
+	saved_y = state_handlers;
 	ram.palette_request_kind = 2u;
 	kind = player->kind;
 	palette = (uint8_t)(0x22u + kind);
 	vector_palette_request(ADDRESS(player), palette);
-	y_2 = saved_y;
-	return y_2;
+	state_handlers = saved_y;
+	return state_handlers;
 }
 
 /* Marks the player in the air. */
@@ -212,7 +212,7 @@ uint16_t player_show_hit_spark(uint16_t spark_height, struct object *player)
 	player_y = player->y;
 	AFTER(player, 1)->y = player_y - 0x20u;
 	z = player->z;
-	AFTER(player, 1)->z = mem_read8(spark_height) + z + 0x20u;
+	AFTER(player, 1)->z = HIT_SPARK_HEIGHT(spark_height) + z + 0x20u;
 	object_hit = OBJECT(player->player.object_hit);
 	hit_object = object_hit;
 	hit_x = hit_object->x;

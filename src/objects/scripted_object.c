@@ -233,7 +233,7 @@ void scripted_object_wait(struct object *object, uint16_t script_cursor)
 
 	operand_place = script_cursor;
 	script = operand_place + 1u;
-	object->scripted_object.wait = mem_read8(operand_place);
+	object->scripted_object.wait = SCRIPT_OPERAND(operand_place);
 	object->scripted_object.script = script;
 	leftover_y = script;
 }
@@ -685,7 +685,7 @@ void scripted_object_wait_landing(struct object *object, uint16_t script_cursor)
 
 	operand_place = script_cursor;
 	script = operand_place + 1u;
-	object->scripted_object.landing_floor = mem_read8(operand_place);
+	object->scripted_object.landing_floor = SCRIPT_OPERAND(operand_place);
 	object->scripted_object.script = script;
 	leftover_y = script;
 }
@@ -961,7 +961,7 @@ void scripted_object_wait_x(struct object *object, uint16_t script_cursor)
 
 	operand_place = script_cursor;
 	script = operand_place + 2u;
-	object->scripted_object.wait_x = mem_read16(operand_place);
+	object->scripted_object.wait_x = SCRIPT_OPERAND_16(operand_place);
 	object->scripted_object.script = script;
 	leftover_y = script;
 }

@@ -94,8 +94,8 @@ As of 11-11-2026:
 
 Ready for its ports, which go on alongside the rest of the decompilation:
 
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 3,948 of the
-      4,360 functions (90.6 %) and 99.1 % of the lines of code; what the others still keep is listed under "Reading
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,183 of the
+      4,360 functions (95.9 %) and 99.4 % of the lines of code; what the others still keep is listed under "Reading
       the C"
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
@@ -562,33 +562,33 @@ and a file's functions are in the order of their addresses. What the C uses besi
 What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
 
 - One global variable, `leftover_y`, for what the routines carry in Y from one to a later one (above).
-- 286 parameters and locals named after a register (`d`, `u`) and 210 flags' variables (`carry`) that only pass a
+- 117 parameters and locals named after a register (`d`, `u`) and 210 flags' variables (`carry`) that only pass a
   value along (`passed_registers`, `passed_flags`): what the register or the flag held between routines. The steps
   of a mode and the objects' states run through tables of handlers, and a handler that does not use D, U or the
   carry hands it on as it found it; the C hands them on as the original does.
 - 55 results written back before an early return (`*p_d = d;`): a dispatcher hands back what the handler it ran
   left.
-- 123 parameters and locals still named after a register that the code uses, and 102 flags' variables it uses,
+- 82 parameters and locals still named after a register that the code uses, and 102 flags' variables it uses,
   all of the 053248's: values that are two things at once (D's two halves set apart, a register that holds a count
   and then a pointer), and the carries of sums and shifts the original does a byte at a time, which are carries.
 - 35 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
   afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
-- 74 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
+- 76 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- 764 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
+- 458 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
   that clear, copy or test memory wherever they are told (`tools/game_profile.py`'s `MEMORY_ROUTINES` lists each
   with its reason), the printers and the map drawers, the scripts, and the players' records whose variables'
-  addresses the data gives; and 1,289 reads and writes of the board's devices through the bus (`io_write8`), the
+  addresses the data gives; and 1,281 reads and writes of the board's devices through the bus (`io_write8`), the
   K052109's RAM the program keeps variables in among them.
-- 7,501 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 7,504 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 179 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); and 10 functions with a control variable
   (above).
 
-With nothing of all that, 3,886 of the 4,360 functions (89.1 %) and 98.9 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 3,948 (90.6 %) and
-99.1 %.
+With nothing of all that, 4,114 of the 4,360 functions (94.4 %) and 99.2 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,183 (95.9 %) and
+99.4 %.
 
 ## How the port works
 

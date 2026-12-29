@@ -12,12 +12,12 @@
 #include "game.h"
 
 /* The attract's export warning step, by mode_phase */
-void attract_warning(uint16_t palette_job)
+void attract_warning(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
 	case 0:
-		warning_skip(palette_job);
+		warning_skip(controls_port);
 		return;
 	case 2:
 		warning_first_page();
@@ -26,7 +26,7 @@ void attract_warning(uint16_t palette_job)
 		warning_second_page();
 		return;
 	case 6:
-		warning_end(palette_job);
+		warning_end(controls_port);
 		return;
 	}
 }

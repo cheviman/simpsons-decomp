@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 15, stage 8 (the Springfield Nuclear Power Plant), by step_phase */
-uint32_t step_stage_8(uint16_t palette_job, uint32_t left_caller)
+uint32_t step_stage_8(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -20,13 +20,13 @@ uint32_t step_stage_8(uint16_t palette_job, uint32_t left_caller)
 		stage_8_setup();
 		return left_caller;
 	case 2:
-		stage_8_title(palette_job);
+		stage_8_title(controls_port);
 		return left_caller;
 	case 4:
-		stage_8_entrance(palette_job);
+		stage_8_entrance(controls_port);
 		return left_caller;
 	case 6:
-		return stage_8_begin(palette_job, left_caller);
+		return stage_8_begin(controls_port, left_caller);
 	case 8:
 		stage_8_opening();
 		return left_caller;
@@ -50,7 +50,7 @@ uint32_t step_stage_8(uint16_t palette_job, uint32_t left_caller)
 	case 26:
 		return stage_8_objects_wait(left_caller);
 	case 28:
-		return stage_8_end_phase(palette_job, left_caller);
+		return stage_8_end_phase(controls_port, left_caller);
 	}
 	unreachable();
 }
@@ -76,20 +76,20 @@ void stage_8_setup(void)
 }
 
 /* Stage 8's title card, run by bank 13 */
-void stage_8_title(uint16_t palette_job)
+void stage_8_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* Stage 8's first scene (bank 12) until it clears scene_running */
-void stage_8_entrance(uint16_t palette_job)
+void stage_8_entrance(uint16_t controls_port)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
-	stage_8_start(palette_job);
+	stage_8_start(controls_port);
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 }
@@ -301,14 +301,14 @@ uint32_t stage_8_objects_wait(uint32_t left_caller)
 }
 
 /* Stage 8's end (bank 12) until it clears scene_running; then the next step, the ending */
-uint32_t stage_8_end_phase(uint16_t palette_job, uint32_t left_caller)
+uint32_t stage_8_end_phase(uint16_t controls_port, uint32_t left_caller)
 {
 	uint16_t ignored16 = 0;
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
-	stage_8_end(palette_job);
+	stage_8_end(controls_port);
 	run_list_1_objects(&ignored16, &left_caller);
 	run_child_objects(ignored16);
 	if (ram.scene_running == 0u)

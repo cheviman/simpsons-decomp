@@ -168,7 +168,7 @@ void wrestler_lie(struct object *object)
 /* The wrestler knocked down: once up, stands and picks its target again. */
 void wrestler_get_up(struct object *object)
 {
-	uint16_t box_end = 0;
+	struct object *box_end = NULL;
 	uint8_t animation_flags = 0;
 
 	animation_flags = object->animation_flags;
@@ -212,7 +212,7 @@ void wrestler_flinch_wait(struct object *object)
 void wrestler_flinch_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t box_end = 0;
+	struct object *box_end = NULL;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
@@ -457,7 +457,8 @@ void wrestler_entrance_end(struct object *object)
 void wrestler_walk(struct object *object)
 {
 	uint32_t action_started = 0;
-	uint16_t animation_number = 0, heading = 0, u = 0;
+	uint16_t animation_number = 0, heading = 0;
+	struct object *u = OBJECT(0u);
 	uint8_t animation = 0, side_direction = 0;
 
 	wrestler_approach(object, &u, &action_started);
@@ -548,7 +549,7 @@ void wrestler_punch_strike(struct object *object)
 /* The wrestler punches: after 16 frames, stands and picks its target again. */
 void wrestler_punch_recover(struct object *object)
 {
-	uint16_t box_end = 0;
+	struct object *box_end = NULL;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -577,7 +578,8 @@ void wrestler_guard(struct object *object)
 void wrestler_guarding(struct object *object)
 {
 	uint8_t own_box = 0;
-	uint16_t box_end = 0, box_number = 0;
+	uint16_t box_number = 0;
+	struct object *box_end = NULL;
 	uint8_t action_step = 0, animation_flags = 0;
 
 	action_step = object->action_step;
@@ -699,7 +701,7 @@ void wrestler_jump_end(struct object *object, uint16_t nearest)
 		object->flags |= 0x40u;
 		object->state = 1u;
 		object->action = 0u;
-		wrestler_pick_target(object, nearest);
+		wrestler_pick_target(object, OBJECT(nearest));
 	}
 }
 
@@ -726,7 +728,8 @@ void wrestler_idle(struct object *object)
 void wrestler_idle_look(struct object *object)
 {
 	uint32_t player_found = 0;
-	uint16_t animation_number = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t animation_number = 0, ignored16_2 = 0;
+	struct object *ignored16 = OBJECT(0u);
 	uint8_t action = 0;
 
 	object->x_speed = 0;
@@ -753,7 +756,7 @@ void wrestler_idle_end(struct object *object, uint16_t nearest)
 	{
 		object->state = 1u;
 		object->action = 0u;
-		wrestler_pick_target(object, nearest);
+		wrestler_pick_target(object, OBJECT(nearest));
 	}
 }
 
@@ -803,7 +806,7 @@ uint16_t wrestler_check_hit(struct object *object, uint8_t state)
 }
 
 /* The wrestler walking: when facing its target and within reach, decides how to attack (carry: it did). */
-void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_carry)
+void wrestler_approach(struct object *object, struct object **p_object_2, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint8_t jump_chance = 0, leap_speed_high = 0, leap_speed_low = 0;
@@ -823,7 +826,7 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 		if ((attributes & 0x40u) != 0u)
 		{
 			carry = 0u;
-			*p_object_2 = ADDRESS(target);
+			*p_object_2 = target;
 			*p_carry = carry;
 			return;
 		}
@@ -834,7 +837,7 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 		if ((attributes_2 & 0x40u) == 0u)
 		{
 			carry = 0u;
-			*p_object_2 = ADDRESS(target);
+			*p_object_2 = target;
 			*p_carry = carry;
 			return;
 		}
@@ -843,7 +846,7 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 	if (carry == 0u)
 	{
 		carry = 0u;
-		*p_object_2 = ADDRESS(target);
+		*p_object_2 = target;
 		*p_carry = carry;
 		return;
 	}
@@ -853,7 +856,7 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 	if ((int8_t)state < 0)
 	{
 		carry = wrestler_go_idle(object);
-		*p_object_2 = ADDRESS(target);
+		*p_object_2 = target;
 		*p_carry = carry;
 		return;
 	}
@@ -872,7 +875,7 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 			object->action = 0u;
 			object->action_step = 0x20u;
 			carry = 1u;
-			*p_object_2 = chance_table;
+			*p_object_2 = OBJECT(chance_table);
 			*p_carry = carry;
 			return;
 		}
@@ -893,7 +896,7 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 			wrestler_set_animation(object, &animation_number, &carry);
 			wrestler_face_target(object);
 			carry = 1u;
-			*p_object_2 = chance_table;
+			*p_object_2 = OBJECT(chance_table);
 			*p_carry = carry;
 			return;
 		}
@@ -906,7 +909,7 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 		object->state = 2u;
 		object->action = 0u;
 		carry = 1u;
-		*p_object_2 = chance_table;
+		*p_object_2 = OBJECT(chance_table);
 		*p_carry = carry;
 		return;
 	}
@@ -931,12 +934,12 @@ void wrestler_approach(struct object *object, uint16_t *p_object_2, uint32_t *p_
 	object->z_speed = 0x700;
 	object->flags = (object->flags & 0xBFu) | 8u;
 	carry = 1u;
-	*p_object_2 = chance_table;
+	*p_object_2 = OBJECT(chance_table);
 	*p_carry = carry;
 }
 
 /* The wrestler: keeps its target a while, then takes the nearest player; with none present, goes idle. */
-void wrestler_pick_target(struct object *object, uint16_t nearest)
+void wrestler_pick_target(struct object *object, struct object *nearest)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0;
@@ -968,7 +971,7 @@ void wrestler_pick_target(struct object *object, uint16_t nearest)
 		}
 	}
 	object->wrestler.target_wait = 0x40u;
-	object->wrestler.target = nearest;
+	object->wrestler.target = ADDRESS(nearest);
 	leftover_y = ADDRESS(target_player);
 }
 
@@ -1154,7 +1157,7 @@ uint32_t wrestler_surrounded(struct object *object)
 }
 
 /* The wrestler stands and goes back to walking. */
-uint16_t wrestler_stand(struct object *object)
+struct object *wrestler_stand(struct object *object)
 {
 	uint32_t carry = 0;
 	uint16_t box_end = 0, look_numbers = 0;
@@ -1167,7 +1170,7 @@ uint16_t wrestler_stand(struct object *object)
 	object->state = 1u;
 	object->action = 0u;
 	object->action_step = 0u;
-	return box_end;
+	return OBJECT(box_end);
 }
 
 /* The wrestler has no target left: laughs (6800) and waits. */

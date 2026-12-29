@@ -13,7 +13,7 @@
 
 /* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
    5), with credits starts the game (state 2). */
-void attract(uint16_t u)
+void attract(uint16_t controls_port)
 {
 	uint8_t credits_high = 0;
 	uint16_t slot_1_credit_count = 0, slot_2_credit_count = 0, slot_3_credit_count = 0, slot_4_credit_count = 0, credit_count = 0;
@@ -51,19 +51,19 @@ void attract(uint16_t u)
 						switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
 						{
 						case 0:
-							attract_opening_scene(u);
+							attract_opening_scene(controls_port);
 							break;
 						case 2:
-							attract_demo(u);
+							attract_demo(controls_port);
 							break;
 						case 4:
-							attract_title(u);
+							attract_title(controls_port);
 							break;
 						case 6:
-							attract_high_scores(u);
+							attract_high_scores(controls_port);
 							break;
 						case 8:
-							attract_warning(u);
+							attract_warning(controls_port);
 							break;
 						case 10:
 							attract_coin_title();
@@ -94,19 +94,19 @@ void attract(uint16_t u)
 			switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
 			{
 			case 0:
-				attract_opening_scene(u);
+				attract_opening_scene(controls_port);
 				break;
 			case 2:
-				attract_demo(u);
+				attract_demo(controls_port);
 				break;
 			case 4:
-				attract_title(u);
+				attract_title(controls_port);
 				break;
 			case 6:
-				attract_high_scores(u);
+				attract_high_scores(controls_port);
 				break;
 			case 8:
-				attract_warning(u);
+				attract_warning(controls_port);
 				break;
 			case 10:
 				attract_coin_title();
@@ -144,7 +144,7 @@ void attract(uint16_t u)
 
 /* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
    the next scene. */
-void attract_opening_scene(uint16_t u)
+void attract_opening_scene(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
@@ -155,7 +155,7 @@ void attract_opening_scene(uint16_t u)
 		attract_wait_clear();
 		return;
 	case 4:
-		attract_opening_run(u);
+		attract_opening_run(controls_port);
 		return;
 	case 6:
 		attract_next_scene();
@@ -187,35 +187,35 @@ void attract_wait_clear(void)
 }
 
 /* Runs bank 20's opening for its step. */
-void attract_opening_run(uint16_t u)
+void attract_opening_run(uint16_t controls_port)
 {
 	ram.window_bank = 0x20u;
 	set_lines(ram.window_bank);
 	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
 	{
 	case 0:
-		attract_opening(u);
+		attract_opening(controls_port);
 		return;
 	case 2:
 		attract_opening_end();
 		return;
 	case 4:
-		attract_bart(u);
+		attract_bart(controls_port);
 		return;
 	case 6:
 		attract_homer();
 		return;
 	case 8:
-		attract_lisa(u);
+		attract_lisa(controls_port);
 		return;
 	case 10:
-		attract_marge(u);
+		attract_marge(controls_port);
 		return;
 	case 12:
 		attract_leap();
 		return;
 	case 14:
-		attract_last_screen(u);
+		attract_last_screen(controls_port);
 		return;
 	}
 }
@@ -239,7 +239,7 @@ void attract_next_scene(void)
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
-void attract_title(uint16_t palette_job)
+void attract_title(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
@@ -247,7 +247,7 @@ void attract_title(uint16_t palette_job)
 		attract_title_clear();
 		return;
 	case 2:
-		attract_title_wait(palette_job);
+		attract_title_wait(controls_port);
 		return;
 	case 4:
 		title_show_notices();

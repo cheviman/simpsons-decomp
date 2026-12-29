@@ -183,9 +183,9 @@ void enemy_defeated_fly(struct object *object)
 
 /* Lets the defeated enemy fall into the distance, smaller each frame for its last 18 frames, with the
    falling sound at 40; at the end it is gone and its points scored. */
-void enemy_defeated_shrink(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
+void enemy_defeated_shrink(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t step_handlers = (uint16_t)*p_step_handlers;
 	uint16_t command = 0, z_speed = 0;
 	uint32_t left_caller = 0;
 	uint8_t timer = 0, timer_2 = 0, timer_3 = 0;
@@ -224,10 +224,10 @@ void enemy_defeated_shrink(struct object *object, uint16_t *p_u, uint32_t *p_lef
 	else
 	{
 		object->flags = 0u;
-		u = vector_enemy_score_and_release(object, u);
+		step_handlers = vector_enemy_score_and_release(object, step_handlers);
 		left_caller = 1u;
 	}
-	*p_u = u;
+	*p_step_handlers = step_handlers;
 	*p_left_caller = left_caller;
 }
 

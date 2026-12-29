@@ -77,7 +77,7 @@ void stage_opening(void)
 
 /* A frame of a stage's play: the rank, the hits, the spawns, every object list, the players' objects,
    the players' handling and the check that someone still plays */
-void stage_play_frame(uint16_t *p_u, uint32_t *p_left_caller)
+void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 {
 	uint16_t ignored16 = 0, u = 0;
 
@@ -101,7 +101,7 @@ void stage_play_frame(uint16_t *p_u, uint32_t *p_left_caller)
 	stage_scroll(ignored16);
 	u = update_players();
 	u = game_phase_check(u);
-	*p_u = u;
+	*p_coin_slot = u;
 }
 
 /* Sets the stage's and both tile layers' scroll x (and their last frame's copies) and clears the layers'
@@ -211,18 +211,18 @@ void play_scene_music(uint16_t music_by_scene)
 
 	if (ram.boss_beaten != 0u)
 		return;
-	scene_music = mem_read16(music_by_scene + (int8_t)((uint32_t)ram.scene << 1));
+	scene_music = SCENE_MUSIC_ADDRESS(music_by_scene + (int8_t)((uint32_t)ram.scene << 1));
 	part_offset = (uint32_t)ram.stage_part << 1;
 	if (ram.scene == 6u)
 		part_offset = (uint32_t)part_offset << 1;
 	music_at = scene_music + (int8_t)part_offset;
 	scene_music = music_at + 2u;
-	music_command = mem_read16(music_at);
+	music_command = SCENE_MUSIC_COMMAND(music_at);
 	command = music_command;
 	queue_sound_unless_attract(command);
 	if (ram.scene == 6u)
 	{
-		second_command = mem_read16(scene_music);
+		second_command = SCENE_MUSIC_COMMAND(scene_music);
 		command = second_command;
 		queue_sound_unless_attract(command);
 	}

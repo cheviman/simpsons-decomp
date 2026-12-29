@@ -380,7 +380,7 @@ uint16_t player_place_carried(struct object *carried, uint16_t offsets, struct o
 	kind = player->kind;
 	kind_offsets = offsets + (int8_t)((uint32_t)kind << 1);
 	height_address = kind_offsets + 1u;
-	x_offset = mem_read8(kind_offsets);
+	x_offset = CARRIED_OFFSET(kind_offsets)->x;
 	attributes = player->attributes;
 	if ((attributes & 0x40u) != 0u)
 		x_offset = 0u - x_offset;
@@ -388,7 +388,7 @@ uint16_t player_place_carried(struct object *carried, uint16_t offsets, struct o
 	player_x = player->x;
 	carried_x = x_offset_word + player_x;
 	carried->x = carried_x;
-	height = mem_read8(height_address);
+	height = CARRIED_OFFSET(height_address - 0x1u)->height;
 	player_place_carried_above(carried, player, height);
 	return height_address;
 }

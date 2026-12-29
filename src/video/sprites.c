@@ -267,7 +267,7 @@ void move_objects(void)
 					y_shift_now = ram.sprite_move;
 					a = (uint8_t)(y_shift_now >> 8);
 					b = (uint8_t)y_shift_now;
-					sprite_priority = sprite->priority;
+					sprite_priority = (uint8_t)(sprite->priority_and_colour >> 8u);
 					if ((int8_t)sprite_priority < 0)
 					{
 						floor_y_shift = ram.shadow_move_y;
@@ -330,14 +330,16 @@ void move_objects(void)
 void sort_objects_by_depth(void)
 {
 	uint8_t a = 0, b = 0, sprite_order = 0;
-	uint16_t row_place = 0, rows = 0;
+	uint16_t rows = 0;
+	struct depth_row *row_place = NULL;
 	struct object *last_in_row = NULL, *next_in_row = NULL, *object = NULL, *row_object = NULL;
 	struct sprite_entry *sprite = NULL;
 	uint8_t linked_object_high = 0, linked_object_low = 0;
 	uint16_t first_in_row = 0;
 	uint8_t sort_slots_left_was = 0, rows_left_was = 0;
-	uint16_t object_y = 0, object_y_again = 0, row_head = 0, next_drawn = 0, row_at = 0, row_first = 0, sort_lender = 0, sort_lender_sprites = 0;
-	struct object *next_drawn_read = NULL;
+	uint16_t object_y = 0, object_y_again = 0, row_head = 0, next_drawn = 0, sort_lender = 0, sort_lender_sprites = 0;
+	struct depth_row *row_at = NULL;
+	struct object *row_first = NULL, *next_drawn_read = NULL;
 	struct sprite_entry *row_object_sprites = NULL;
 
 	object = OBJECT_NUMBER(0);
@@ -392,18 +394,18 @@ void sort_objects_by_depth(void)
 		}
 		object = AFTER(object, 1);
 	} while (object != OBJECT_NUMBER(32));
-	row_place = 0x3000u;
+	row_place = DEPTH_ROW(0x3000u);
 	ram.next_sprite_number = 1u;
 	ram.depth_rows_left = 0xC0u;
 	do
 	{
 		row_at = row_place;
-		row_place = row_at + 2u;
-		row_first = mem_read16(row_at);
-		row_object = OBJECT(row_first);
-		if (row_first != 0u)
+		row_place = AFTER(row_at, 1);
+		row_first = OBJECT(row_at->first);
+		row_object = row_first;
+		if (ADDRESS(row_first) != 0u)
 		{
-			mem_write16(row_place - 2u, 0u);
+			AFTER(row_place, -1)->first = 0u;
 			for (;;)
 			{
 				row_object_sprites = SPRITE_ENTRY(row_object->sprites);
@@ -598,7 +600,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 	uint16_t code_at = 0, listed_code = 0, colour_at = 0, size_at = 0, offset_x_at = 0, plain_x = 0, scaled_offset_x = 0, x_before_minus = 0, x_minus_offset = 0, x_before_plus = 0, x_plus_offset = 0, offset_y_at = 0, plain_y = 0, scaled_offset_y = 0, y_before_minus = 0, y_minus_offset = 0, y_before_plus = 0, y_plus_offset = 0, zoomed_object_z = 0, zoomed_sprite_y = 0, plain_offset_x_at = 0, offset_x = 0, object_x = 0, sprite_x = 0, plain_offset_y_at = 0, offset_y = 0, object_y = 0, ground_y = 0, plain_object_z = 0, sprite_y = 0, next_block_object = 0, next_block_sprites = 0;
 	struct object *spare_block_object = NULL;
 	struct sprite_entry *spare_block_sprites = NULL;
-	uint32_t priority_halfword = 0, zoomed_product_x = 0, zoomed_product_y = 0;
+	uint32_t zoomed_product_x = 0, zoomed_product_y = 0;
 
 	do
 	{
@@ -629,9 +631,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			list = colour_at + 1u;
 			b = mem_read8(colour_at);
 		}
-		priority_halfword = ((uint32_t)a << 8) | b;
-		sprite->priority = (uint8_t)(priority_halfword >> 8u);
-		sprite->colour = (uint8_t)priority_halfword;
+		sprite->priority_and_colour = ((uint32_t)a << 8) | b;
 		size_at = list;
 		list = size_at + 1u;
 		sprite->flags = (ram.frame_attributes ^ ram.sprite_flipped) | mem_read8(size_at);
@@ -887,7 +887,6 @@ struct sprite_entry *write_shadow_sprite(struct object *object, struct sprite_en
 	uint16_t shadow_sprite = 0;
 	uint8_t shadow_player = 0;
 	uint16_t floor_z = 0, shadow_object_y = 0, shadow_y = 0, shadow_x = 0, shadow_record = 0, code = 0;
-	uint32_t priority_halfword = 0;
 
 	floor_z = object->floor_z;
 	shadow_object_y = object->y;
@@ -900,9 +899,7 @@ struct sprite_entry *write_shadow_sprite(struct object *object, struct sprite_en
 	shadow_sprite = shadow_record + 1u;
 	sprite->flags = SHADOW_SPRITE(shadow_record)->attributes;
 	set_object_priority(object);
-	priority_halfword = (ram.object_sprite_priority | 0x80u) << 8;
-	sprite->priority = (uint8_t)(priority_halfword >> 8u);
-	sprite->colour = (uint8_t)priority_halfword;
+	sprite->priority_and_colour = (ram.object_sprite_priority | 0x80u) << 8;
 	code = SHADOW_SPRITE(shadow_sprite - 0x1u)->code;
 	sprite->code = code;
 	sprite->zoom_y = 0x40u;

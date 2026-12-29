@@ -119,7 +119,7 @@ struct object *boss_ball_fly_out(struct object *object, struct object *target_pl
 
 /* Turns the ball toward its player a little each frame and brings it down, leaving a trail, until it
    lands. */
-struct object *boss_ball_home_in(struct object *object, struct object *states)
+struct object *boss_ball_home_in(struct object *object, struct object *child)
 {
 	uint32_t landed = 0;
 	uint8_t heading_2 = 0;
@@ -147,7 +147,7 @@ struct object *boss_ball_home_in(struct object *object, struct object *states)
 	if ((timer_2 & 1u) == 0u)
 	{
 		leftover_y = boss_ball_fly_out_child_ADDRESS;
-		vector_spawn_child(object, &ignored16, &states, &ignored16_2, &landed);
+		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &landed);
 	}
 	z_speed = object->z_speed;
 	lowered_z_speed = z_speed - 0x80u;
@@ -165,11 +165,11 @@ struct object *boss_ball_home_in(struct object *object, struct object *states)
 	object->boss_ball.heading = heading_2;
 	heading = ((uint32_t)heading_2 << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
-	return states;
+	return child;
 }
 
 /* Pulls the ball down; where it lands, or when its time is up, it bursts with its hit box and a sound. */
-struct object *boss_ball_land(struct object *object, struct object *u)
+struct object *boss_ball_land(struct object *object, struct object *states)
 {
 	uint32_t negative = 0, landed = 0;
 	uint16_t command = 0, floor_cell = 0, ignored16 = 0, ignored16_2 = 0;
@@ -194,7 +194,7 @@ struct object *boss_ball_land(struct object *object, struct object *u)
 			object->animation = 0x80u;
 			state = object->state;
 			object->state = state + 1u;
-			return u;
+			return states;
 		}
 	}
 	timer = object->timer;
@@ -205,9 +205,9 @@ struct object *boss_ball_land(struct object *object, struct object *u)
 		if ((((uint16_t)((uint32_t)timer_2 << 8) >> 8) & 1u) == 0u)
 		{
 			leftover_y = boss_ball_fly_out_child_ADDRESS;
-			vector_spawn_child(object, &ignored16, &u, &ignored16_2, &landed);
+			vector_spawn_child(object, &ignored16, &states, &ignored16_2, &landed);
 		}
-		return u;
+		return states;
 	}
 	leftover_y = boss_ball_land_box_ADDRESS;
 	vector_set_hit_box(object);
@@ -220,7 +220,7 @@ struct object *boss_ball_land(struct object *object, struct object *u)
 	object->animation = 0x80u;
 	state = object->state;
 	object->state = state + 1u;
-	return u;
+	return states;
 }
 
 /* Makes the ball's burst harmless. */

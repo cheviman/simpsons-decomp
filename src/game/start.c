@@ -12,18 +12,18 @@
 #include "game.h"
 
 /* Step 0, the game's start on the four portraits, by step_phase */
-void step_portraits(uint16_t u)
+void step_portraits(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
 	case 0:
-		portraits_start(u);
+		portraits_start(controls_port);
 		return;
 	case 2:
-		portraits_run(u);
+		portraits_run(controls_port);
 		return;
 	case 4:
-		portraits_wait(u);
+		portraits_wait(controls_port);
 		return;
 	}
 }
@@ -53,7 +53,7 @@ void portraits_start(uint16_t palette_job)
 
 /* A frame of the portraits: the players join; when one has pressed, a short wait follows (none with
    separate coin slots), and when step_timer runs out everyone with a credit is made to join */
-void portraits_run(uint16_t u)
+void portraits_run(uint16_t controls_port)
 {
 	uint16_t timer_before = 0;
 
@@ -74,7 +74,7 @@ void portraits_run(uint16_t u)
 	ram.scene_running = 0u;
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);
-	game_start_portraits(u);
+	game_start_portraits(controls_port);
 	if (ram.scene_running == 0u)
 	{
 		update_players();
@@ -91,13 +91,13 @@ void portraits_run(uint16_t u)
 }
 
 /* The portraits' last 64 frames after a player has pressed */
-void portraits_wait(uint16_t u)
+void portraits_wait(uint16_t controls_port)
 {
 	uint8_t wait_before = 0;
 
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);
-	game_start_portraits(u);
+	game_start_portraits(controls_port);
 	wait_before = (uint8_t)(ram.step_timer >> 8u);
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8u);
 	if (wait_before != 1u)

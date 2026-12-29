@@ -338,7 +338,7 @@ void player_team_move(struct object *player)
 /* The player standing: jumps, attacks, picks up or uses what it touches, walks by its joystick, gets
    bored after 160 idle frames and, after 32 still frames, offers a team move to a player that touches
    it. */
-void player_stand(uint16_t y, struct object *player)
+void player_stand(uint16_t state_handlers, struct object *player)
 {
 	uint32_t effect_busy = 0;
 	uint8_t base_animation = 0, held = 0, joystick_bits = 0, joystick_x = 0, pressed = 0, state_frames = 0, touched_by = 0;
@@ -391,7 +391,7 @@ void player_stand(uint16_t y, struct object *player)
 			if (jump_joystick_x == 0u)
 			{
 				animation = 0xDB9u;
-				player_set_move_stopped(y, player, animation);
+				player_set_move_stopped(state_handlers, player, animation);
 				return;
 			}
 			x_speed = 0xC0u;
@@ -399,7 +399,7 @@ void player_stand(uint16_t y, struct object *player)
 				x_speed = 0xFF40u;
 			player->x_speed = x_speed;
 			animation = 0xDB9u;
-			player_set_move_stopped(y, player, animation);
+			player_set_move_stopped(state_handlers, player, animation);
 			return;
 		}
 		held_high = (uint8_t)(player->player.held >> 8u);
@@ -477,7 +477,7 @@ void player_stand(uint16_t y, struct object *player)
 		}
 		if (touched_by != 0xFFu)
 		{
-			player_start_attack(y, player);
+			player_start_attack(state_handlers, player);
 			return;
 		}
 		player->damage = 0u;
@@ -487,13 +487,13 @@ void player_stand(uint16_t y, struct object *player)
 		attack = picked_up->attack;
 		if (attack != 0xFFu)
 		{
-			player_start_attack(y, player);
+			player_start_attack(state_handlers, player);
 			return;
 		}
 		carrier_kind = picked_up->throwable.carrier_kind;
 		if (carrier_kind != 0u)
 		{
-			player_start_attack(y, player);
+			player_start_attack(state_handlers, player);
 			return;
 		}
 		kind_2 = picked_up->kind;
@@ -572,10 +572,10 @@ void player_stand(uint16_t y, struct object *player)
 			command = 0x3F10u;
 			player_play_voice(player, command);
 			balloon_value = 0x210u;
-			player_show_balloon(y, player, balloon_value);
+			player_show_balloon(state_handlers, player, balloon_value);
 			player->animation = 0xAFu;
 			player->player.state_frames = 1u;
-			player_take_touches(y, player);
+			player_take_touches(state_handlers, player);
 			return;
 		}
 		held_5 = player->player.held;
@@ -1421,7 +1421,7 @@ void player_use_held(struct object *held, struct object *player)
 
 /* Starts throwing a carried kind-4 object (state 04), with Homer's own animation E0 for the kind-04
    object showing animation 1A. */
-void player_start_throw_kind_4(struct object *held, uint16_t y, struct object *player, uint8_t use_index_2)
+void player_start_throw_kind_4(struct object *held, uint16_t use_handlers, struct object *player, uint8_t use_index_2)
 {
 	uint8_t use_index = 0, use_index_3 = 0;
 	uint16_t move_and_animation = 0;
@@ -1441,23 +1441,23 @@ void player_start_throw_kind_4(struct object *held, uint16_t y, struct object *p
 		{
 			player->player.state_timer = 0u;
 			move_and_animation = 0x4E0u;
-			player_set_move_on_floor(y, player, move_and_animation);
+			player_set_move_on_floor(use_handlers, player, move_and_animation);
 			return;
 		}
 	}
 	use_index_3 = use_index;
-	player_start_throw(y, player, use_index_3);
+	player_start_throw(use_handlers, player, use_index_3);
 }
 
 /* Starts throwing what it carries: the state its kind gives (04 or 05) with animation B0 plus the kind
    less 4. */
-void player_start_throw(uint16_t y, struct object *player, uint16_t d)
+void player_start_throw(uint16_t use_handlers, struct object *player, uint16_t use_index)
 {
 	uint8_t a = 0;
 
 	player->player.state_timer = 0u;
-	d = ((uint32_t)(uint8_t)((uint16_t)(((uint32_t)a << 8) | d) + 4u) << 8) | (uint8_t)(d - 0x50u);
-	player_set_move_on_floor(y, player, d);
+	use_index = ((uint32_t)(uint8_t)((uint16_t)(((uint32_t)a << 8) | use_index) + 4u) << 8) | (uint8_t)(use_index - 0x50u);
+	player_set_move_on_floor(use_handlers, player, use_index);
 }
 
 /* Starts swinging weapon 6, with its sound (6A). */
@@ -1475,18 +1475,18 @@ void player_start_swing_6(struct object *player, uint8_t use_index_2)
 }
 
 /* Starts swinging its weapon (6 or 7): the state and animation by its kind, hit 0813. */
-void player_start_swing(struct object *player, uint16_t d)
+void player_start_swing(struct object *player, uint16_t use_index)
 {
 	uint16_t move_hit = 0;
 
 	player->player.state_timer = 0x3Cu;
 	move_hit = 0x813u;
-	d = ((uint32_t)(uint8_t)(d + 4u) << 8) | (uint8_t)(d - 0x50u);
-	player_set_move_with_hit(move_hit, player, d);
+	use_index = ((uint32_t)(uint8_t)(use_index + 4u) << 8) | (uint8_t)(use_index - 0x50u);
+	player_set_move_with_hit(move_hit, player, use_index);
 }
 
 /* Starts throwing weapon 8 (state 08, animation B4) when its second sprite is free. */
-void player_start_throw_weapon_8(uint16_t y, struct object *player)
+void player_start_throw_weapon_8(uint16_t use_handlers, struct object *player)
 {
 	uint16_t move_and_animation = 0;
 	uint8_t flags = 0;
@@ -1494,12 +1494,12 @@ void player_start_throw_weapon_8(uint16_t y, struct object *player)
 	flags = AFTER(player, 1)->flags;
 	if (flags != 0u)
 	{
-		player_take_touches(y, player);
+		player_take_touches(use_handlers, player);
 		return;
 	}
 	player->player.state_timer = 0x3Cu;
 	move_and_animation = 0x8B4u;
-	player_set_move_on_floor(y, player, move_and_animation);
+	player_set_move_on_floor(use_handlers, player, move_and_animation);
 }
 
 /* Starts an attack: in the air a jump attack; after 4 quick presses of the joystick a dash attack (move
@@ -1667,19 +1667,19 @@ uint16_t player_start_jump_attack(uint16_t z, struct object *player)
 	if ((int16_t)height_above_floor < 0x40)
 		cursor += 0xAu;
 	settings = cursor;
-	move_hit = mem_read16(settings);
+	move_hit = JUMP_ATTACK_SETTING(settings);
 	gravity_address = settings + 2u;
-	gravity = mem_read16(gravity_address);
+	gravity = JUMP_ATTACK_SETTING(gravity_address);
 	player->player.attack_gravity = gravity;
 	player->flags |= 2u;
 	rise_address = gravity_address + 2u;
 	cursor = rise_address + 2u;
-	rise_speed = mem_read16(rise_address);
+	rise_speed = JUMP_ATTACK_SETTING(rise_address);
 	player->z_speed = rise_speed;
 	attributes = player->attributes;
 	if ((attributes & 0x40u) != 0u)
 		cursor += 2u;
-	player->x_speed = mem_read16(cursor);
+	player->x_speed = JUMP_ATTACK_SETTING(cursor);
 	player->box_width = 8u;
 	player->box_depth = 4u;
 	player->box_dx = 8;
@@ -1687,14 +1687,14 @@ uint16_t player_start_jump_attack(uint16_t z, struct object *player)
 }
 
 /* Keeps the move's hit (Y) and sets the move. */
-void player_set_move_with_hit(uint16_t move_hit, struct object *player, uint16_t d)
+void player_set_move_with_hit(uint16_t move_hit, struct object *player, uint16_t move_and_animation)
 {
 	player->player.move_hit = move_hit;
-	player_set_move_on_floor(move_hit, player, d);
+	player_set_move_on_floor(move_hit, player, move_and_animation);
 }
 
 /* Sets the move: on the floor stopped, in the air its jump version. */
-void player_set_move_on_floor(uint16_t y, struct object *player, uint16_t d)
+void player_set_move_on_floor(uint16_t move_hit, struct object *player, uint16_t move_and_animation)
 {
 	uint16_t z = 0, floor_z = 0;
 
@@ -1702,11 +1702,11 @@ void player_set_move_on_floor(uint16_t y, struct object *player, uint16_t d)
 	floor_z = player->floor_z;
 	if ((int16_t)floor_z < (int16_t)z)
 	{
-		player_set_air_move(y, player, d);
+		player_set_air_move(move_hit, player, move_and_animation);
 		return;
 	}
 	player->x_speed = 0;
-	player_set_move_stopped(y, player, d);
+	player_set_move_stopped(move_hit, player, move_and_animation);
 }
 
 /* Keeps the move's hit and takes the air version of its animation (16 on). */
@@ -1742,7 +1742,7 @@ void player_set_move(uint16_t animation_offsets, struct object *player, uint16_t
 
 /* The kid of a Marge team attack, thrown: flies on while it has speed, then turns three times and
    stands. */
-void player_team_thrown(uint16_t y, struct object *player)
+void player_team_thrown(uint16_t state_handlers, struct object *player)
 {
 	uint8_t attributes = 0, x_speed = 0;
 	uint8_t blow_landed = 0, state_timer = 0, attributes_2 = 0;
@@ -1752,13 +1752,13 @@ void player_team_thrown(uint16_t y, struct object *player)
 	blow_landed = player->player.blow_landed;
 	if (blow_landed != 0u)
 	{
-		y = hit_spark_height_in_air_ADDRESS;
-		y = player_show_hit_spark(y, player);
+		state_handlers = hit_spark_height_in_air_ADDRESS;
+		state_handlers = player_show_hit_spark(state_handlers, player);
 	}
 	x_speed_2 = player->x_speed;
 	if (x_speed_2 != 0u)
 	{
-		player_take_touches(y, player);
+		player_take_touches(state_handlers, player);
 		return;
 	}
 	state_timer = player->player.state_timer;
@@ -1769,7 +1769,7 @@ void player_team_thrown(uint16_t y, struct object *player)
 		player->animation = 0x80u;
 		player->damage = 0u;
 		player->attack = 0u;
-		player_take_touches(y, player);
+		player_take_touches(state_handlers, player);
 		return;
 	}
 	x_speed = 8u;
@@ -1779,7 +1779,7 @@ void player_team_thrown(uint16_t y, struct object *player)
 	if ((attributes & 0x40u) != 0u)
 		x_speed = 0u - x_speed;
 	player->x_speed = (player->x_speed & 0xFFu) | ((x_speed & 0xFFu) << 8u);
-	player_take_touches(y, player);
+	player_take_touches(state_handlers, player);
 }
 
 /* The jump kick (both buttons): faces by the joystick, kicks with hit 0C13 at the top of the jump, lands
@@ -2006,7 +2006,7 @@ void player_swing_7(struct object *player)
 }
 
 /* The team attack of Homer and a kid (state 38), undone at a stage's end. */
-void player_team_attack_homer(struct object *teammate, uint16_t y, struct object *player)
+void player_team_attack_homer(struct object *teammate, uint16_t state_handlers, struct object *player)
 {
 	uint16_t spark_height = 0;
 	uint8_t stage_is_over = 0;
@@ -2020,7 +2020,7 @@ void player_team_attack_homer(struct object *teammate, uint16_t y, struct object
 	}
 	player_team_split(teammate, player);
 	teammate->flags = 0xC0u;
-	player_stand(y, player);
+	player_stand(state_handlers, player);
 }
 
 /* The first attack move (09, animation B5). */
@@ -2042,7 +2042,7 @@ void player_attack_2(struct object *player)
 }
 
 /* Moves 09 and 0A on the floor: the player creeps at an eighth of its walk speed by its joystick. */
-void player_attack_walking(uint16_t y, struct object *player)
+void player_attack_walking(uint16_t spark_height, struct object *player)
 {
 	uint8_t animation = 0, controls = 0;
 	uint16_t x_speed = 0, slow_x_speed = 0;
@@ -2050,14 +2050,14 @@ void player_attack_walking(uint16_t y, struct object *player)
 	animation = player->animation;
 	if ((int8_t)(animation & 0x7Fu) >= 0x40)
 	{
-		player_jump_attack(y, player);
+		player_jump_attack(spark_height, player);
 		return;
 	}
 	controls = player->player.controls;
 	x_speed = player_walk_velocities[controls & 0xFu].x_speed;
 	slow_x_speed = (int16_t)x_speed >> 3;
 	player->x_speed = slow_x_speed;
-	player_ground_attack(y, player);
+	player_ground_attack(spark_height, player);
 }
 
 /* The third attack move (0B, animation B7), also the dash attack. */
@@ -2079,7 +2079,7 @@ void player_attack_finish(struct object *player)
 }
 
 /* Runs an attack move, on the floor or as a jump attack by its animation. */
-void player_attack_move(uint16_t y, struct object *player)
+void player_attack_move(uint16_t spark_height, struct object *player)
 {
 	uint8_t animation_number = 0;
 	uint8_t animation = 0;
@@ -2088,15 +2088,15 @@ void player_attack_move(uint16_t y, struct object *player)
 	animation_number = animation & 0x7Fu;
 	if ((int8_t)animation_number < 0x40 || animation_number == 0x7Bu)
 	{
-		player_ground_attack(y, player);
+		player_ground_attack(spark_height, player);
 		return;
 	}
-	player_jump_attack(y, player);
+	player_jump_attack(spark_height, player);
 }
 
 /* A jump attack: falls with its gravity, hitting every 8 frames while 30 above the floor, until it
    lands. */
-void player_jump_attack(uint16_t y, struct object *player)
+void player_jump_attack(uint16_t spark_height, struct object *player)
 {
 	uint32_t at_floor = 0, below_floor = 0, compare_overflow = 0;
 	uint8_t jump_attack = 0, blow_landed = 0;
@@ -2112,12 +2112,12 @@ void player_jump_attack(uint16_t y, struct object *player)
 		player_next_height_against_floor(player, &at_floor, &below_floor, &compare_overflow);
 		if (((below_floor ^ compare_overflow) | at_floor) == 0u)
 		{
-			player_take_touches(y, player);
+			player_take_touches(spark_height, player);
 			return;
 		}
 		player->animation_flags = 1u;
 		player->player.jump_attack = 0u;
-		player_attack_land(y, player);
+		player_attack_land(spark_height, player);
 		return;
 	}
 	blow_landed = player->player.blow_landed;
@@ -2136,12 +2136,12 @@ void player_jump_attack(uint16_t y, struct object *player)
 			player_next_height_against_floor(player, &at_floor, &below_floor, &compare_overflow);
 			if (((below_floor ^ compare_overflow) | at_floor) == 0u)
 			{
-				player_take_touches(y, player);
+				player_take_touches(spark_height, player);
 				return;
 			}
 			player->animation_flags = 1u;
 			player->player.jump_attack = 0u;
-			player_attack_land(y, player);
+			player_attack_land(spark_height, player);
 			return;
 		}
 		move_hit = player->player.move_hit;
@@ -2154,16 +2154,16 @@ void player_jump_attack(uint16_t y, struct object *player)
 		player_next_height_against_floor(player, &at_floor, &below_floor, &compare_overflow);
 		if (((below_floor ^ compare_overflow) | at_floor) == 0u)
 		{
-			player_take_touches(y, player);
+			player_take_touches(spark_height, player);
 			return;
 		}
 		player->animation_flags = 1u;
 		player->player.jump_attack = 0u;
-		player_attack_land(y, player);
+		player_attack_land(spark_height, player);
 		return;
 	}
-	y = hit_spark_height_in_air_ADDRESS;
-	y = player_show_hit_spark(y, player);
+	spark_height = hit_spark_height_in_air_ADDRESS;
+	spark_height = player_show_hit_spark(spark_height, player);
 	player->damage = 0u;
 	player->attack = 0u;
 	z_speed = player->z_speed;
@@ -2173,17 +2173,17 @@ void player_jump_attack(uint16_t y, struct object *player)
 	player_next_height_against_floor(player, &at_floor, &below_floor, &compare_overflow);
 	if (((below_floor ^ compare_overflow) | at_floor) == 0u)
 	{
-		player_take_touches(y, player);
+		player_take_touches(spark_height, player);
 		return;
 	}
 	player->animation_flags = 1u;
 	player->player.jump_attack = 0u;
-	player_attack_land(y, player);
+	player_attack_land(spark_height, player);
 }
 
 /* An attack on the floor: at the animation's hit frame its hit and the box of player_attack_boxes (state
    38 its own); otherwise no box. */
-void player_ground_attack(uint16_t y, struct object *player)
+void player_ground_attack(uint16_t spark_height, struct object *player)
 {
 	uint8_t flags = 0, state_value = 0;
 	uint8_t blow_landed = 0, animation_flags = 0, player_state = 0, kind = 0;
@@ -2191,16 +2191,16 @@ void player_ground_attack(uint16_t y, struct object *player)
 
 	blow_landed = player->player.blow_landed;
 	if (blow_landed != 0u)
-		y = player_show_hit_spark(y, player);
+		spark_height = player_show_hit_spark(spark_height, player);
 	animation_flags = player->animation_flags;
 	if ((animation_flags & 2u) == 0u)
 	{
-		y = player_reset_box(player);
+		spark_height = player_reset_box(player);
 		player->damage = 0u;
 		player->attack = 0u;
 		flags = player->flags & ~2u;
 		player->flags = flags;
-		player_attack_fall(y, player);
+		player_attack_fall(spark_height, player);
 		return;
 	}
 	move_hit = player->player.move_hit;
@@ -2212,7 +2212,7 @@ void player_ground_attack(uint16_t y, struct object *player)
 	{
 		player->box_width = 0x12u;
 		player->box_dx = 0x10;
-		player_attack_fall(y, player);
+		player_attack_fall(spark_height, player);
 		return;
 	}
 	kind = player->kind;
@@ -2221,7 +2221,7 @@ void player_ground_attack(uint16_t y, struct object *player)
 	player->box_dx = width;
 	flags = player->flags | 2u;
 	player->flags = flags;
-	player_attack_fall(y, player);
+	player_attack_fall(spark_height, player);
 }
 
 /* Lets an attacking player fall to the floor, then ends the move when its animation does. */
@@ -2757,7 +2757,7 @@ void player_stunned(uint16_t kind, struct object *player)
 }
 
 /* Held by an enemy: a blow frees it (state 3A); every 60 frames it loses 4 of its life. */
-void player_grabbed(uint16_t y, struct object *player)
+void player_grabbed(uint16_t state_handlers, struct object *player)
 {
 	uint8_t hit_kind = 0, vitality = 0;
 	uint16_t command = 0;
@@ -2778,8 +2778,8 @@ void player_grabbed(uint16_t y, struct object *player)
 			player_play_voice(player, command);
 			flags = AFTER(player, 1)->flags;
 			if (flags == 0u)
-				player_show_hurt_spark(player, &grabber, &y);
-			y = player_flash_palette(y, player);
+				player_show_hurt_spark(player, &grabber, &state_handlers);
+			state_handlers = player_flash_palette(state_handlers, player);
 			player->flags = 0x80u;
 			player->player.player_state = 0x3Au;
 		}
@@ -2788,10 +2788,10 @@ void player_grabbed(uint16_t y, struct object *player)
 	player->player.state_timer = state_timer - 1u;
 	if (state_timer != 1u)
 	{
-		player_struggle(grabber, y, player);
+		player_struggle(grabber, state_handlers, player);
 		return;
 	}
-	y = player_flash_palette(y, player);
+	state_handlers = player_flash_palette(state_handlers, player);
 	player->player.state_timer = 0x3Cu;
 	vitality_2 = player->vitality;
 	life_before = vitality_2;
@@ -2799,7 +2799,7 @@ void player_grabbed(uint16_t y, struct object *player)
 	if (life_before < 4u)
 		vitality = 0u;
 	player->vitality = vitality;
-	player_struggle(grabber, y, player);
+	player_struggle(grabber, state_handlers, player);
 }
 
 /* While held: escapes (state 3B) at the stage's end, when its holder is thrown, or after enough presses;
@@ -3692,7 +3692,7 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 	kind_5 = player->kind;
 	kind_offsets = carry_offsets + (int8_t)(animation_offset + kind_4 + kind_5);
 	height_address = kind_offsets + 1u;
-	dx = mem_read8(kind_offsets);
+	dx = XZ_OFFSET(kind_offsets)->dx;
 	attributes = player->attributes;
 	facing_left_bit = attributes & 0x40u;
 	facing_left = facing_left_bit;
@@ -3709,7 +3709,7 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 	status_2 = player->player.status;
 	status = ((animation_flags & 2u) >> 1) ^ status_2;
 	player->player.status = status;
-	height = (uint8_t)(status + mem_read8(height_address));
+	height = (uint8_t)(status + XZ_OFFSET(height_address)->dx);
 	player_place_carried_above(held_object, player, height);
 	player_take_touches(height_address, player);
 }

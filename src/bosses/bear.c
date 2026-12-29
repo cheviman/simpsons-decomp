@@ -454,7 +454,8 @@ void bear_stir(struct object *object)
 struct object *bear_break_out(struct object *object)
 {
 	uint8_t control = 0, fill = 0, parts_phase = 0, row_start_low = 0, wait_then_row_high = 0;
-	uint16_t animation_number = 0, cell_place = 0, command = 0, count = 0, floor_row = 0, ignored16 = 0, state_wait = 0;
+	uint16_t animation_number = 0, cell_place = 0, command = 0, count = 0, ignored16 = 0, state_wait = 0;
+	struct floor_cell *floor_row = NULL;
 	uint8_t place_or_object_low = 0, place_or_object_high = 0, floor_row_low = 0, floor_row_high = 0;
 	uint8_t wait = 0, wait_2 = 0, row_mask = 0;
 	uint16_t bear_y = 0, lowered_y = 0;
@@ -498,13 +499,13 @@ struct object *bear_break_out(struct object *object)
 	place_or_object_low = (uint8_t)ADDRESS(object);
 	floor_row_low = row_start_low;
 	floor_row_high = wait_then_row_high;
-	floor_row = ((uint32_t)floor_row_high << 8) | floor_row_low;
+	floor_row = FLOOR_CELL(((uint32_t)floor_row_high << 8) | floor_row_low);
 	count = 0x100u;
 	fill = 0u;
 	while (count != 0u)
 	{
-		mem_write8(floor_row, fill);
-		floor_row++;
+		floor_row->value = fill;
+		floor_row = FLOOR_CELL(ADDRESS(floor_row) + 1u);
 		count--;
 	}
 	object = OBJECT(((uint32_t)place_or_object_high << 8) | place_or_object_low);
@@ -795,7 +796,7 @@ void bear_walk(struct object *object)
 }
 
 /* After its wind-up, charges across the screen */
-void bear_start_charge(struct object *object, struct object *enemy_handlers)
+void bear_start_charge(struct object *object, struct object *hitter)
 {
 	uint8_t speed_high = 0, speed_low = 0;
 	uint16_t animation_number = 0, box = 0, state_wait = 0;
@@ -806,7 +807,7 @@ void bear_start_charge(struct object *object, struct object *enemy_handlers)
 	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 	{
-		bear_charge_check_hit(object, enemy_handlers);
+		bear_charge_check_hit(object, hitter);
 		return;
 	}
 	object->flags = 0xC0u;
@@ -828,18 +829,18 @@ void bear_start_charge(struct object *object, struct object *enemy_handlers)
 	object->x_speed = ((uint32_t)speed_high << 8) | (speed_low & 0xFFu);
 	box = bear_charge_box_ADDRESS;
 	stage_boss_set_hit_box(object, box);
-	bear_charge_check_hit(object, enemy_handlers);
+	bear_charge_check_hit(object, hitter);
 }
 
 /* Its hits while charging: flashes, or beaten */
-void bear_charge_check_hit(struct object *object, struct object *u)
+void bear_charge_check_hit(struct object *object, struct object *hitter)
 {
 	uint32_t not_hit = 0, beaten = 0;
 	uint16_t health_limits = 0, request = 0;
 
 	leftover_y = bear_beaten_vitality_ADDRESS;
 	health_limits = bear_beaten_vitality_ADDRESS;
-	stage_boss_check_hit(object, health_limits, &u, &not_hit, &beaten);
+	stage_boss_check_hit(object, health_limits, &hitter, &not_hit, &beaten);
 	if (not_hit)
 	{
 		stage_boss_move_on_screen(object);
@@ -852,7 +853,7 @@ void bear_charge_check_hit(struct object *object, struct object *u)
 	}
 	ram.palette_request_kind = 2u;
 	request = 0x27u;
-	vector_palette_request(ADDRESS(u), request);
+	vector_palette_request(ADDRESS(hitter), request);
 	object->flags = 0xC4u;
 	stage_boss_move_on_screen(object);
 }

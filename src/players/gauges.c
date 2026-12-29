@@ -124,10 +124,11 @@ void gauges_count_delays(void)
 void gauge_print_score(uint16_t gauge_player)
 {
 	uint16_t place = 0, value = 0;
-	uint16_t score = 0, score_tiles = 0;
+	uint16_t score_tiles = 0;
+	struct word_variable *score = NULL;
 
-	score = GAUGE_PLAYER(gauge_player)->score;
-	value = mem_read16(score);
+	score = WORD_VARIABLE(GAUGE_PLAYER(gauge_player)->score);
+	value = score->value;
 	score_tiles = GAUGE_PLAYER(gauge_player)->score_tiles;
 	place = score_tiles;
 	print_bcd_word(place, value);
@@ -140,17 +141,19 @@ void gauge_draw_player(uint16_t player_number)
 	uint8_t lives_bcd = 0, lives_shown = 0, player_status = 0;
 	uint16_t bcd_value = 0, count = 0, gauge_player = 0, quarter_and_picture = 0, tiles = 0;
 	uint8_t quarter = 0, number = 0, number_2 = 0, number_3 = 0, number_4 = 0, number_5 = 0, number_6 = 0;
-	uint16_t status = 0, lives_tiles = 0, lives = 0, lives_count = 0, status_2 = 0, continue_tiles = 0;
+	uint16_t lives_tiles = 0, lives_count = 0, continue_tiles = 0;
+	struct byte_variable *status = NULL, *status_2 = NULL;
 	struct player_counters *counters = NULL;
+	struct player_values *lives = NULL;
 
 	gauge_player = gauge_player_records[(int8_t)((uint8_t)((uint32_t)(player_number >> 8) << 1)) / 2];
-	status = GAUGE_PLAYER(gauge_player)->status;
-	if (mem_read8(status) == 2u)
+	status = BYTE_VARIABLE(GAUGE_PLAYER(gauge_player)->status);
+	if (status->value == 2u)
 	{
 		lives_tiles = GAUGE_PLAYER(gauge_player)->lives_tiles;
 		tiles = lives_tiles;
-		lives = GAUGE_PLAYER(gauge_player)->lives;
-		lives_count = mem_read16(lives);
+		lives = PLAYER_VALUES(GAUGE_PLAYER(gauge_player)->lives);
+		lives_count = lives->lives;
 		lives_shown = (uint8_t)lives_count;
 		if ((uint16_t)(((uint32_t)(lives_count >> 8) << 8) | lives_shown) > 0xFFu)
 			lives_shown = 0xFFu;
@@ -174,8 +177,8 @@ void gauge_draw_player(uint16_t player_number)
 	number_2 = GAUGE_PLAYER(gauge_player)->number;
 	quarter_and_picture = ((uint32_t)number_2 << 8) | 1u;
 	gauge_draw_picture(quarter_and_picture);
-	status_2 = GAUGE_PLAYER(gauge_player)->status;
-	player_status = mem_read8(status_2);
+	status_2 = BYTE_VARIABLE(GAUGE_PLAYER(gauge_player)->status);
+	player_status = status_2->value;
 	if (player_status == 3u)
 	{
 		continue_tiles = GAUGE_PLAYER(gauge_player)->continue_tiles;
@@ -263,14 +266,15 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 	struct player_counters *gauge_counters = NULL;
 	uint8_t player_low_or_tiles_left = 0, player_high_or_steps = 0, division_low = 0, division_high = 0;
 	uint8_t health_value = 0, shown_step = 0, gauge_step = 0, step_delay = 0, steps_before = 0, tiles_before = 0;
-	uint16_t health = 0, scaled_health = 0, first_tile = 0, step_record = 0;
+	uint16_t scaled_health = 0, first_tile = 0, step_record = 0;
+	struct byte_variable *health = NULL;
 	struct player_counters *counters = NULL;
 
 	counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player)->counters);
 	gauge_counters = counters;
 	gauge_scale = 0x1Fu;
-	health = GAUGE_PLAYER(gauge_player)->health;
-	health_value = mem_read8(health);
+	health = BYTE_VARIABLE(GAUGE_PLAYER(gauge_player)->health);
+	health_value = health->value;
 	target_step = health_value;
 	if (health_value != 0u)
 	{

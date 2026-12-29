@@ -730,22 +730,21 @@ void rescued_maggie_finish(struct object *maggie, uint16_t state)
 }
 
 /* Sound 45 every 16 frames. */
-uint16_t rescued_maggie_sound(uint16_t d)
+uint16_t rescued_maggie_sound(uint16_t state)
 {
 	uint8_t phase_then_sound = 0;
-	uint16_t d_2 = 0;
 	uint8_t frame_phase = 0;
 
 	frame_phase = (uint8_t)ram.frame_count & 0xFu;
 	phase_then_sound = frame_phase;
 	if (frame_phase == 0u)
 	{
-		d = 0x4500u;
+		state = 0x4500u;
 		phase_then_sound = 0x45u;
-		vector_queue_sound(d);
+		vector_queue_sound(state);
 	}
-	d_2 = (d & 0xFFu) | ((uint32_t)phase_then_sound << 8);
-	return d_2;
+	state = (state & 0xFFu) | ((uint32_t)phase_then_sound << 8);
+	return state;
 }
 
 /* A lobbed bomb falls; landing, sound 52 and its fuse (animation 87, 32 frames). */

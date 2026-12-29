@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 9, stage 5 (Springfield Butte), by step_phase */
-uint32_t step_stage_5(uint16_t u, uint32_t left_caller)
+uint32_t step_stage_5(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_5(uint16_t u, uint32_t left_caller)
 		stage_5_setup();
 		return left_caller;
 	case 2:
-		stage_5_title(u);
+		stage_5_title(controls_port);
 		return left_caller;
 	case 4:
-		return stage_5_begin(u, left_caller);
+		return stage_5_begin(controls_port, left_caller);
 	case 6:
 		stage_5_opening();
 		return left_caller;
@@ -38,7 +38,7 @@ uint32_t step_stage_5(uint16_t u, uint32_t left_caller)
 		stage_5_closing_scene();
 		return left_caller;
 	case 16:
-		stage_5_end_phase(u);
+		stage_5_end_phase(controls_port);
 		return left_caller;
 	}
 	unreachable();
@@ -64,11 +64,11 @@ void stage_5_setup(void)
 }
 
 /* Stage 5's title card, run by bank 13 */
-void stage_5_title(uint16_t palette_job)
+void stage_5_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* Stage 5's start: its palettes and palette effect, scroll and music, map scene 89 on both layers, its
@@ -167,7 +167,7 @@ void stage_5_closing_scene(void)
 
 /* Stage 5's end, the players walking off (bank 12), which a button skips after F0 frames; then the next
    step */
-void stage_5_end_phase(uint16_t u)
+void stage_5_end_phase(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
@@ -188,7 +188,7 @@ void stage_5_end_phase(uint16_t u)
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
-	stage_5_end(u);
+	stage_5_end(controls_port);
 	if (ram.scene_running != 0u)
 		return;
 	command = 0u;

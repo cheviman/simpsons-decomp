@@ -570,18 +570,18 @@ void woman_in_green_carrier_pick_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
-	struct object *carried_goon = NULL;
+	struct object *child = NULL;
 	uint8_t state = 0;
 
 	leftover_y = woman_in_green_carrier_pick_up_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &carried_goon, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
 		object->state = 0xFEu;
 		object->action = 0u;
 		return;
 	}
-	object->woman_in_green_carrier.carried_goon = ADDRESS(carried_goon);
+	object->woman_in_green_carrier.carried_goon = ADDRESS(child);
 	object->timer = 0x40u;
 	object->flags = 0xC0u;
 	object->x_speed = -0x100;

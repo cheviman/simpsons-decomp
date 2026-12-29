@@ -377,7 +377,7 @@ void eeprom_delay(void)
 }
 
 /* Writes the factory settings from 68 on, then the sum */
-void eeprom_write_defaults(uint16_t *p_x, uint16_t *p_d)
+void eeprom_write_defaults(uint16_t *p_signals, uint16_t *p_cell)
 {
 	uint8_t address = 0, data = 0;
 	uint16_t cell = 0, d = 0, defaults = 0, x = 0;
@@ -396,13 +396,13 @@ void eeprom_write_defaults(uint16_t *p_x, uint16_t *p_d)
 		eeprom_write(cell);
 		address++;
 	}
-	*p_x = x;
-	*p_d = d;
-	eeprom_write_sum(p_x, p_d);
+	*p_signals = x;
+	*p_cell = d;
+	eeprom_write_sum(p_signals, p_cell);
 }
 
 /* Writes the sum of EEPROM 00-7D at 7E-7F */
-void eeprom_write_sum(uint16_t *p_x, uint16_t *p_d)
+void eeprom_write_sum(uint16_t *p_signals, uint16_t *p_cell)
 {
 	uint8_t address = 0;
 	uint16_t cell = 0, x = 0;
@@ -413,8 +413,8 @@ void eeprom_write_sum(uint16_t *p_x, uint16_t *p_d)
 	eeprom_write(cell);
 	cell = ((uint32_t)(uint8_t)(address + 1u) << 8) | ram.eeprom_total_low;
 	x = eeprom_write(cell);
-	*p_x = x;
-	*p_d = cell;
+	*p_signals = x;
+	*p_cell = cell;
 }
 
 /* Adds up EEPROM 00-7D into the scratch word */

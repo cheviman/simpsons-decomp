@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 2, stage 1 (downtown Springfield), by step_phase */
-uint32_t step_stage_1(uint16_t palette_job, uint32_t left_caller)
+uint32_t step_stage_1(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_1(uint16_t palette_job, uint32_t left_caller)
 		stage_1_setup();
 		return left_caller;
 	case 2:
-		stage_1_title(palette_job);
+		stage_1_title(controls_port);
 		return left_caller;
 	case 4:
-		return stage_1_begin(palette_job, left_caller);
+		return stage_1_begin(controls_port, left_caller);
 	case 6:
 		stage_1_opening();
 		return left_caller;
@@ -60,11 +60,11 @@ void stage_1_setup(void)
 }
 
 /* Stage 1's title card (STAGE 1 DOWNTOWN SPRINGFIELD), run by bank 13 */
-void stage_1_title(uint16_t palette_job)
+void stage_1_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* Stage 1's start: its palettes, scroll and music, map scene 82 on both layers, its spawns and objects,

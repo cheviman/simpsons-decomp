@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 13, stage 7 (Channel 6), by step_phase */
-uint32_t step_stage_7(uint16_t u, uint32_t left_caller)
+uint32_t step_stage_7(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_7(uint16_t u, uint32_t left_caller)
 		stage_7_setup();
 		return left_caller;
 	case 2:
-		stage_7_title(u);
+		stage_7_title(controls_port);
 		return left_caller;
 	case 4:
-		return stage_7_begin(u, left_caller);
+		return stage_7_begin(controls_port, left_caller);
 	case 6:
 		stage_7_opening();
 		return left_caller;
@@ -37,7 +37,7 @@ uint32_t step_stage_7(uint16_t u, uint32_t left_caller)
 	case 14:
 		return stage_7_closing_scene(left_caller);
 	case 16:
-		return stage_7_end_phase(u, left_caller);
+		return stage_7_end_phase(controls_port, left_caller);
 	}
 	unreachable();
 }
@@ -62,11 +62,11 @@ void stage_7_setup(void)
 }
 
 /* Stage 7's title card, run by bank 13 */
-void stage_7_title(uint16_t palette_job)
+void stage_7_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
@@ -196,16 +196,16 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 
 /* Stage 7's end (bank 12) until it clears scene_running; then the next step and the background colour
    reset */
-uint32_t stage_7_end_phase(uint16_t u, uint32_t left_caller)
+uint32_t stage_7_end_phase(uint16_t controls_port, uint32_t left_caller)
 {
 	uint16_t request = 0;
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
-	u = stage_7_end(u);
-	run_list_1_objects(&u, &left_caller);
-	u = run_child_objects(u);
+	controls_port = stage_7_end(controls_port);
+	run_list_1_objects(&controls_port, &left_caller);
+	controls_port = run_child_objects(controls_port);
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;
@@ -214,7 +214,7 @@ uint32_t stage_7_end_phase(uint16_t u, uint32_t left_caller)
 		ram.step_countdown = 0u;
 		ram.palette_request_kind = 3u;
 		request = 0u;
-		palette_request(u, request);
+		palette_request(controls_port, request);
 	}
 	return left_caller;
 }

@@ -13,7 +13,7 @@
 
 /* The game mode's frame: the random number, the gauges shown, the players counted, the game's phase by
    mode_phase, the points of the beaten enemies; in_attract cleared */
-void game_mode_frame(uint16_t u)
+void game_mode_frame(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -27,10 +27,10 @@ void game_mode_frame(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
 	case 0:
-		game_start_phase(u);
+		game_start_phase(controls_port);
 		break;
 	case 2:
-		left_caller = game_run_step(u);
+		left_caller = game_run_step(controls_port);
 		break;
 	case 4:
 		game_continue_phase();
@@ -39,7 +39,7 @@ void game_mode_frame(uint16_t u)
 		game_over_phase();
 		break;
 	case 8:
-		name_entry_phase(u);
+		name_entry_phase(controls_port);
 		break;
 	}
 	if (left_caller != 0u)
@@ -49,7 +49,7 @@ void game_mode_frame(uint16_t u)
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
-void game_start_phase(uint16_t palette_job)
+void game_start_phase(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
 	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
@@ -58,7 +58,7 @@ void game_start_phase(uint16_t palette_job)
 		game_start_clear();
 		return;
 	case 2:
-		game_start_palettes(palette_job);
+		game_start_palettes(controls_port);
 		return;
 	}
 }
@@ -105,7 +105,7 @@ void game_start_palettes(uint16_t palette_job)
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
    ending */
-uint32_t game_run_step(uint16_t u)
+uint32_t game_run_step(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -113,61 +113,61 @@ uint32_t game_run_step(uint16_t u)
 	{
 	case 0:
 		left_caller = 0u;
-		step_portraits(u);
+		step_portraits(controls_port);
 		return left_caller;
 	case 2:
 		left_caller = 0u;
-		step_story_1(u);
+		step_story_1(controls_port);
 		return left_caller;
 	case 4:
 		left_caller = 0u;
-		return step_stage_1(u, left_caller);
+		return step_stage_1(controls_port, left_caller);
 	case 6:
 		left_caller = 0u;
 		step_bonus_1();
 		return left_caller;
 	case 8:
 		left_caller = 0u;
-		return step_stage_2(u, left_caller);
+		return step_stage_2(controls_port, left_caller);
 	case 10:
 		left_caller = 0u;
 		step_story_2();
 		return left_caller;
 	case 12:
-		return step_stage_3_forest(u);
+		return step_stage_3_forest(controls_port);
 	case 14:
 		left_caller = 0u;
-		return step_stage_3_cemetery(u, left_caller);
+		return step_stage_3_cemetery(controls_port, left_caller);
 	case 16:
 		left_caller = 0u;
-		return step_stage_4(u, left_caller);
+		return step_stage_4(controls_port, left_caller);
 	case 18:
 		left_caller = 0u;
-		return step_stage_5(u, left_caller);
+		return step_stage_5(controls_port, left_caller);
 	case 20:
 		left_caller = 0u;
 		step_story_3();
 		return left_caller;
 	case 22:
 		left_caller = 0u;
-		return step_stage_6(u, left_caller);
+		return step_stage_6(controls_port, left_caller);
 	case 24:
 		left_caller = 0u;
-		step_bonus_2(u);
+		step_bonus_2(controls_port);
 		return left_caller;
 	case 26:
 		left_caller = 0u;
-		return step_stage_7(u, left_caller);
+		return step_stage_7(controls_port, left_caller);
 	case 28:
 		left_caller = 0u;
 		step_story_4();
 		return left_caller;
 	case 30:
 		left_caller = 0u;
-		return step_stage_8(u, left_caller);
+		return step_stage_8(controls_port, left_caller);
 	case 32:
 		left_caller = 0u;
-		step_ending(u);
+		step_ending(controls_port);
 		return left_caller;
 	}
 	unreachable();
@@ -178,7 +178,8 @@ uint32_t game_run_step(uint16_t u)
 uint16_t end_game(void)
 {
 	uint8_t players_left = 0;
-	uint16_t health_address = 0, play_status = 0, request = 0, u = 0;
+	uint16_t play_status = 0, request = 0, u = 0;
+	struct byte_variable *health_address = NULL;
 	uint8_t players_to_check = 0;
 
 	ram.mode_step = 0u;
@@ -189,17 +190,17 @@ uint16_t end_game(void)
 	ram.step_countdown = 0u;
 	ram.players_going_on = 0u;
 	play_status = ADDRESS(&ram.marge_play_status);
-	health_address = 0x49D2u;
+	health_address = BYTE_VARIABLE(0x49D2u);
 	players_left = 4u;
 	do
 	{
-		if (mem_read8(play_status) == 2u)
+		if (BYTE_VARIABLE(play_status)->value == 2u)
 		{
-			mem_write8(health_address, 0x28u);
+			health_address->value = 0x28u;
 			ram.players_going_on++;
 		}
 		play_status++;
-		health_address += 8u;
+		health_address = AFTER(health_address, 8);
 		players_to_check = players_left;
 		players_left = players_to_check - 1u;
 	} while (players_to_check != 1u);

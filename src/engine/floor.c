@@ -82,7 +82,8 @@ void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_
 	uint32_t no_floor = *p_no_floor;
 	uint32_t carry = 0;
 	uint8_t offset_high = 0, offset_low = 0;
-	uint16_t cell = 0, cell_address = 0;
+	uint16_t cell = 0;
+	struct floor_cell *cell_address = NULL;
 	uint8_t x_high = 0, y_high = 0, cell_byte = 0;
 	uint16_t x_offset_read = 0, x_low_and_fraction = 0, x_offset_added = 0, map_x = 0, map_column_x = 0, y_offset_read = 0, y_low_and_fraction = 0, y_offset_added = 0, row_offset = 0, cell_offset = 0;
 
@@ -116,11 +117,11 @@ void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_
 	row_offset = 0x40u * ((((uint8_t)((((uint32_t)offset_high << 8) | (uint8_t)((((uint32_t)offset_high << 8) | 0x70u) - ram.floor_place_y)) + ram.camera_y) >> 1) >> 1) >> 1);
 	cell_offset = row_offset + ram.floor_cell_column;
 	offset_low = (uint8_t)cell_offset;
-	cell_address = ADDRESS(&ram.floor_map) + (((uint32_t)(cell_offset >> 8) << 8) | offset_low);
-	cell_byte = mem_read8(cell_address);
+	cell_address = FLOOR_CELL(ADDRESS(&ram.floor_map) + (((uint32_t)(cell_offset >> 8) << 8) | offset_low));
+	cell_byte = cell_address->value;
 	no_floor = cell_byte >> 7;
 	cell = ((uint32_t)cell_byte << 8) | offset_low;
-	*p_cell_address = cell_address;
+	*p_cell_address = ADDRESS(cell_address);
 	*p_cell = cell;
 	*p_no_floor = no_floor;
 }

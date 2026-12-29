@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 11, stage 6 (Dreamland), by step_phase */
-uint32_t step_stage_6(uint16_t u, uint32_t left_caller)
+uint32_t step_stage_6(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_6(uint16_t u, uint32_t left_caller)
 		stage_6_setup();
 		return left_caller;
 	case 2:
-		stage_6_title(u);
+		stage_6_title(controls_port);
 		return left_caller;
 	case 4:
-		return stage_6_begin(u, left_caller);
+		return stage_6_begin(controls_port, left_caller);
 	case 6:
 		stage_6_opening();
 		return left_caller;
@@ -35,10 +35,10 @@ uint32_t step_stage_6(uint16_t u, uint32_t left_caller)
 	case 12:
 		return stage_6_exit(left_caller);
 	case 14:
-		stage_6_closing_scene(u);
+		stage_6_closing_scene(controls_port);
 		return left_caller;
 	case 16:
-		stage_6_end_phase(u);
+		stage_6_end_phase(controls_port);
 		return left_caller;
 	}
 	unreachable();
@@ -67,11 +67,11 @@ void stage_6_setup(void)
 }
 
 /* Stage 6's title card, run by bank 13 */
-void stage_6_title(uint16_t palette_job)
+void stage_6_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* Stage 6's start: its palettes, scroll and music, map scene 8A on both layers, the K052109's 1C80 set
@@ -158,14 +158,14 @@ uint32_t stage_6_exit(uint32_t left_caller)
 }
 
 /* Stage 6's closing scene (bank 12) until it clears scene_running */
-void stage_6_closing_scene(uint16_t u)
+void stage_6_closing_scene(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0;
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
-	stage_6_end(u);
+	stage_6_end(controls_port);
 	update_players();
 	if (ram.scene_running == 0u)
 	{
@@ -179,7 +179,7 @@ void stage_6_closing_scene(uint16_t u)
 
 /* Stage 6's end (bank 12) until it clears scene_running; then the K052109's 1C80 cleared, the sound
    stopped and the next step */
-void stage_6_end_phase(uint16_t u)
+void stage_6_end_phase(uint16_t controls_port)
 {
 	uint16_t command = 0;
 	uint8_t discarded_read = 0;
@@ -187,7 +187,7 @@ void stage_6_end_phase(uint16_t u)
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
-	stage_6_wake(u);
+	stage_6_wake(controls_port);
 	if (ram.scene_running != 0u)
 		return;
 	discarded_read = io_read8(tile_chip_scroll_control);

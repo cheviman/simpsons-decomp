@@ -23,7 +23,7 @@ void game_continue_phase(void)
 
 /* By mode_phase: while the stages play, the check that someone still plays; in the continue phase, the
    continue screen */
-uint16_t game_phase_check(uint16_t u)
+uint16_t game_phase_check(uint16_t slot)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
@@ -31,12 +31,12 @@ uint16_t game_phase_check(uint16_t u)
 	case 6:
 	case 8:
 		game_phase_check_none();
-		return u;
+		return slot;
 	case 2:
 		check_players_out();
-		return u;
+		return slot;
 	case 4:
-		return ADDRESS(continue_screen(PLAYER_COUNTERS(u)));
+		return ADDRESS(continue_screen(PLAYER_COUNTERS(slot)));
 	}
 	unreachable();
 }
@@ -79,7 +79,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	struct player_values *player_vars = NULL;
 	uint8_t saved_player_number = 0;
 	uint8_t old_seconds = 0, seconds_sum = 0, record_state = 0, old_seconds_2 = 0, seconds_sum_2 = 0, record_state_2 = 0;
-	uint16_t credit_given = 0;
+	struct byte_variable *credit_given = NULL;
 	struct player_counters *countdown = NULL, *countdown_2 = NULL, *countdown_3 = NULL;
 
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
@@ -120,8 +120,8 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 					countdown_address = countdown;
 					countdown_address->seconds = 0u;
 					countdown_address->frames = 0u;
-					credit_given = PLAYER(player)->credit_given;
-					mem_write8(credit_given, 0u);
+					credit_given = BYTE_VARIABLE(PLAYER(player)->credit_given);
+					credit_given->value = 0u;
 					player_vars->state = 4u;
 					player_number = saved_player_number;
 				}
@@ -175,8 +175,8 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 				countdown_address = countdown;
 				countdown_address->seconds = 0u;
 				countdown_address->frames = 0u;
-				credit_given = PLAYER(player)->credit_given;
-				mem_write8(credit_given, 0u);
+				credit_given = BYTE_VARIABLE(PLAYER(player)->credit_given);
+				credit_given->value = 0u;
 				player_vars->state = 4u;
 				player_number = saved_player_number;
 			}

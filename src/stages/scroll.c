@@ -13,11 +13,11 @@
 
 /* Each frame of a step: clears the camera's move, runs the screen shake and the step's scrolling (the
    camera for stages 1-4 and 8, the special scrolls of the cemetery and stages 5-7, story 1's). */
-uint16_t stage_scroll(uint16_t u)
+uint16_t stage_scroll(uint16_t controls_port)
 {
 	ram.camera_x_speed = 0;
 	ram.camera_y_speed = 0;
-	u = screen_shake(u);
+	controls_port = screen_shake(controls_port);
 	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
 	{
 	case 0:
@@ -28,10 +28,10 @@ uint16_t stage_scroll(uint16_t u)
 	case 28:
 	case 32:
 		stage_scroll_none();
-		return u;
+		return controls_port;
 	case 2:
 		story_1_scroll();
-		return u;
+		return controls_port;
 	case 4:
 	case 8:
 	case 12:
@@ -39,7 +39,7 @@ uint16_t stage_scroll(uint16_t u)
 	case 30:
 		return stage_follow_camera();
 	case 14:
-		return cemetery_scroll_update(u);
+		return cemetery_scroll_update(controls_port);
 	case 18:
 		return stage_5_scroll();
 	case 22:
@@ -60,24 +60,24 @@ uint16_t stage_follow_camera(void)
 }
 
 /* Stage 3's cemetery (step 7): runs its scroll's step (stage_scroll_step). */
-uint16_t cemetery_scroll_update(uint16_t u)
+uint16_t cemetery_scroll_update(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.stage_scroll_step << 1))
 	{
 	case 0:
 		cemetery_scroll_start();
-		return u;
+		return controls_port;
 	case 2:
 		cemetery_scroll_speed_up();
-		return u;
+		return controls_port;
 	case 4:
 		cemetery_scroll_cruise();
-		return u;
+		return controls_port;
 	case 6:
 		cemetery_scroll_slow_down();
-		return u;
+		return controls_port;
 	case 8:
-		return ADDRESS(cemetery_put_in_boss(OBJECT(u)));
+		return ADDRESS(cemetery_put_in_boss(OBJECT(controls_port)));
 	case 10:
 		return cemetery_follow_camera();
 	}
@@ -276,17 +276,17 @@ uint16_t stage_5_scroll(void)
    to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
 uint16_t stage_5_next_part(uint16_t part)
 {
-	uint16_t command = 0;
+	uint16_t start_camera_x = 0;
 	uint16_t part_x_at = 0;
 
 	part_x_at = part;
 	part = part_x_at + 2u;
-	if ((int16_t)mem_read16(part_x_at) <= (int16_t)ram.camera_x)
+	if (SCROLL_PART(part_x_at)->start_camera_x <= (int16_t)ram.camera_x)
 	{
 		ram.stage_scroll_step++;
 		ram.stage_part++;
-		command = mem_read16(part);
-		vector_queue_sound(command);
+		start_camera_x = SCROLL_PART(part)->start_camera_x;
+		vector_queue_sound(start_camera_x);
 	}
 	return part;
 }
@@ -340,15 +340,15 @@ void story_1_scroll(void)
 }
 
 /* Runs the screen shake while one is on (screen_shake_on). */
-uint16_t screen_shake(uint16_t u)
+uint16_t screen_shake(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.screen_shake_on << 1))
 	{
 	case 0:
 		screen_shake_none();
-		return u;
+		return controls_port;
 	case 2:
-		return screen_shake_by_kind(u);
+		return screen_shake_by_kind(controls_port);
 	}
 	unreachable();
 }
@@ -359,7 +359,7 @@ void screen_shake_none(void)
 }
 
 /* Runs the screen shake of its kind (screen_shake_kind). */
-uint16_t screen_shake_by_kind(uint16_t u)
+uint16_t screen_shake_by_kind(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.screen_shake_kind << 1))
 	{
@@ -368,12 +368,12 @@ uint16_t screen_shake_by_kind(uint16_t u)
 	case 4:
 		break;
 	}
-	return screen_shake_advance(u);
+	return screen_shake_advance(controls_port);
 }
 
 /* Every other frame moves both layers by the shake's next step (screen_shake_steps) and the sprites the
    other way, until the kind's length (screen_shake_lengths), then ends the shake. */
-uint16_t screen_shake_advance(uint16_t u)
+uint16_t screen_shake_advance(uint16_t controls_port)
 {
 	uint32_t carry = 0;
 	uint8_t sprite_scroll_x_high = 0, sprite_scroll_x_low = 0;
@@ -383,7 +383,7 @@ uint16_t screen_shake_advance(uint16_t u)
 	if (ram.screen_shake_frame != 1u)
 	{
 		ram.screen_shake_frame++;
-		return u;
+		return controls_port;
 	}
 	ram.screen_shake_frame = 0u;
 	shake = screen_shake_steps_ADDRESS + (uint8_t)((ram.screen_shake_step & 7u) << 1);
@@ -408,16 +408,16 @@ uint16_t screen_shake_advance(uint16_t u)
 	ram.sprite_scroll_x = ((uint32_t)sprite_scroll_x_high << 8) | sprite_scroll_x_low;
 	io_write16(sprite_chip_scroll_x, ((uint32_t)sprite_scroll_x_high << 8) | sprite_scroll_x_low);
 	ram.screen_shake_step++;
-	u = screen_shake_lengths_ADDRESS;
+	controls_port = screen_shake_lengths_ADDRESS;
 	if (ram.screen_shake_step != screen_shake_lengths[(int8_t)ram.screen_shake_kind])
 	{
 		ram.screen_shake_frame++;
-		return u;
+		return controls_port;
 	}
 	ram.screen_shake_step = 0u;
 	ram.screen_shake_on = 0u;
 	ram.screen_shake_kind = 0u;
-	return u;
+	return controls_port;
 }
 
 /* Moves the camera: takes the players' push into the move (unless held), applies the stage record
@@ -465,15 +465,15 @@ uint16_t camera_update(void)
 	ram.camera_y = (ram.camera_y & 0xFFu) | ((((uint16_t)(int8_t)(uint8_t)(ram.camera_y_speed >> 8u) >> 8) + (uint8_t)(ram.camera_y >> 8u) + carry & 0xFFu) << 8u);
 	entry_data = camera_scroll_layers(entry_data);
 	layer_a_edges_at = entry_data;
-	ram.layer_a_edges_on = mem_read8(layer_a_edges_at);
+	ram.layer_a_edges_on = CAMERA_SCROLL(layer_a_edges_at)->main_layer;
 	layer_b_edges_at = layer_a_edges_at + 1u;
-	ram.layer_b_edges_on = mem_read8(layer_b_edges_at);
+	ram.layer_b_edges_on = CAMERA_SCROLL(layer_b_edges_at - 0x1u)->ratio;
 	columns_at = layer_b_edges_at + 1u;
-	ram.layer_columns_on = mem_read8(columns_at);
+	ram.layer_columns_on = CAMERA_SCROLL(columns_at - 0x2u)->layer_a_edges;
 	rows_at = columns_at + 1u;
 	entry_data = rows_at + 1u;
-	ram.layer_rows_on = mem_read8(rows_at);
-	ram.stage_scrolls_on = mem_read8(entry_data);
+	ram.layer_rows_on = CAMERA_SCROLL(rows_at - 0x3u)->layer_b_edges;
+	ram.stage_scrolls_on = CAMERA_SCROLL(entry_data - 0x4u)->columns;
 	if (ram.camera_entry_advance != 0u)
 		ram.stage_record_entry += 4u;
 	if (ram.draw_all_layer_edges == 0u && ram.layer_columns_on != 0u)
@@ -494,7 +494,7 @@ uint16_t camera_check_x(uint16_t entry, uint16_t entry_data)
 	if (ram.camera_x_speed < 0)
 	{
 		entry_data += 3u;
-		switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
 		{
 		case 0:
 			camera_stop_at_x_left(entry_data);
@@ -515,7 +515,7 @@ uint16_t camera_check_x(uint16_t entry, uint16_t entry_data)
 		entry_data += 3u;
 		return entry_data;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
 	{
 	case 0:
 		camera_stop_at_x(entry_data);
@@ -658,7 +658,7 @@ uint16_t camera_check_y(uint16_t entry_data)
 	if (ram.camera_y_speed < 0)
 	{
 		entry_data += 3u;
-		switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
 		{
 		case 0:
 			camera_y_free_up();
@@ -676,7 +676,7 @@ uint16_t camera_check_y(uint16_t entry_data)
 		entry_data += 3u;
 		return entry_data;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
 	{
 	case 0:
 		camera_y_free_down();
@@ -770,7 +770,7 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 
 	main_layer_at = entry_data;
 	entry_data = main_layer_at + 1u;
-	main_layer = (uint32_t)mem_read8(main_layer_at) << 8;
+	main_layer = (uint32_t)CAMERA_SCROLL(main_layer_at)->main_layer << 8;
 	ram.camera_main_layer = main_layer >> 8;
 	scroll = LAYER_SCROLL(layer_scrolls_ADDRESS + (int8_t)((uint16_t)((uint32_t)(uint8_t)((uint32_t)(main_layer >> 8) << 1) << 8) >> 8) - 0x4u)->x;
 	ram.layer_move_x = ram.camera_x_speed;
@@ -781,7 +781,7 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 	ram.camera_scaled_move = x_move;
 	ratio_at = entry_data;
 	entry_data = ratio_at + 1u;
-	ratio = (x_move & 0xFFu) | ((uint32_t)mem_read8(ratio_at) << 8);
+	ratio = (x_move & 0xFFu) | ((uint32_t)CAMERA_SCROLL(ratio_at)->main_layer << 8);
 	saved_ratio = ratio >> 8;
 	ratio = camera_scale_move(ratio);
 	ram.layer_move_x = ratio;
@@ -813,26 +813,29 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 void layer_scroll_move(uint16_t scroll)
 {
 	uint32_t carry = 0;
-	uint16_t scroll_variable = 0;
-	uint16_t move_x = 0, scroll_x_low = 0, added_move_x = 0, new_scroll_x_low = 0, y_variable = 0, move_y = 0, scroll_y_low = 0, added_move_y = 0, new_scroll_y_low = 0;
+	struct scroll_axis *scroll_variable = NULL;
+	uint16_t move_x = 0, scroll_x_low = 0, added_move_x = 0, new_scroll_x_low = 0, move_y = 0, scroll_y_low = 0, added_move_y = 0, new_scroll_y_low = 0;
+	struct scroll_axis *y_variable = NULL;
 
-	scroll_variable = LAYER_SCROLL(scroll)->x;
+	scroll_variable = SCROLL_AXIS(LAYER_SCROLL(scroll)->x);
 	move_x = ram.layer_move_x;
-	scroll_x_low = io_read16(scroll_variable + 1u);
+	scroll_x_low = (((uint32_t)(scroll_variable->position & 0xFFu) << 8u) | scroll_variable->fraction);
 	added_move_x = move_x;
 	new_scroll_x_low = added_move_x + scroll_x_low;
 	carry = (uint16_t)(added_move_x + scroll_x_low) < added_move_x;
-	io_write16(scroll_variable + 1u, new_scroll_x_low);
-	mem_write8(scroll_variable, ((uint16_t)ram.layer_move_x_high >> 8) + mem_read8(scroll_variable) + carry);
-	y_variable = LAYER_SCROLL(scroll)->y;
+	scroll_variable->position = (scroll_variable->position & 0xFF00u) | ((new_scroll_x_low >> 8u) & 0xFFu);
+	scroll_variable->fraction = (uint8_t)new_scroll_x_low;
+	scroll_variable->position = (scroll_variable->position & 0xFFu) | ((((uint16_t)ram.layer_move_x_high >> 8) + (uint8_t)(scroll_variable->position >> 8u) + carry & 0xFFu) << 8u);
+	y_variable = SCROLL_AXIS(LAYER_SCROLL(scroll)->y);
 	scroll_variable = y_variable;
 	move_y = ram.layer_move_y;
-	scroll_y_low = mem_read16(scroll_variable + 1u);
+	scroll_y_low = (((uint32_t)(scroll_variable->position & 0xFFu) << 8u) | scroll_variable->fraction);
 	added_move_y = move_y;
 	new_scroll_y_low = added_move_y + scroll_y_low;
 	carry = (uint16_t)(added_move_y + scroll_y_low) < added_move_y;
-	mem_write16(scroll_variable + 1u, new_scroll_y_low);
-	mem_write8(scroll_variable, ((uint16_t)ram.layer_move_y_high >> 8) + mem_read8(scroll_variable) + carry);
+	scroll_variable->position = (scroll_variable->position & 0xFF00u) | ((new_scroll_y_low >> 8u) & 0xFFu);
+	scroll_variable->fraction = (uint8_t)new_scroll_y_low;
+	scroll_variable->position = (scroll_variable->position & 0xFFu) | ((((uint16_t)ram.layer_move_y_high >> 8) + (uint8_t)(scroll_variable->position >> 8u) + carry & 0xFFu) << 8u);
 }
 
 /* Moves to the stage record's next entry and runs its start (by its first byte). */
@@ -845,7 +848,7 @@ uint16_t camera_next_entry(uint16_t entry)
 	ram.stage_record_entry = entry;
 	next_data = CAMERA_ENTRY(entry)->data;
 	entry_data = next_data;
-	switch ((int8_t)(uint8_t)((uint32_t)mem_read8(entry_data) << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)CAMERA_CHECK(entry_data)->kind << 1))
 	{
 	case 0:
 	case 4:

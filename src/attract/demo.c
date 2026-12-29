@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The attract's demo step: its start, then its frames, by mode_phase */
-void attract_demo(uint16_t palette_job)
+void attract_demo(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
@@ -20,7 +20,7 @@ void attract_demo(uint16_t palette_job)
 		demo_start();
 		return;
 	case 2:
-		demo_play(palette_job);
+		demo_play(controls_port);
 		return;
 	}
 }
@@ -34,7 +34,8 @@ void demo_start(void)
 	struct demo_playback *playback = NULL;
 	uint8_t saved_player_low = 0, saved_player_high = 0;
 	uint8_t frames_2 = 0;
-	uint16_t demo_record = 0, frames_at = 0, frames = 0, step_at = 0, state = 0, object_kind = 0, inputs_at = 0, lives = 0, lives_2 = 0, state_2 = 0;
+	uint16_t demo_record = 0, frames_at = 0, frames = 0, step_at = 0, inputs_at = 0;
+	struct byte_variable *state = NULL, *object_kind = NULL, *lives = NULL, *lives_2 = NULL, *state_2 = NULL;
 
 	clear_tile_layers();
 	reset_for_play();
@@ -74,12 +75,12 @@ void demo_start(void)
 	do
 	{
 		player = player_records[(int8_t)((uint8_t)((uint32_t)ram.demo_player << 1)) / 2];
-		state = PLAYER(player)->state;
-		mem_write8(state, 0u);
+		state = BYTE_VARIABLE(PLAYER(player)->state);
+		state->value = 0u;
 		saved_player_high = player >> 8;
 		saved_player_low = (uint8_t)player;
-		object_kind = PLAYER(player)->object_kind;
-		mem_write8(object_kind, ram.demo_player);
+		object_kind = BYTE_VARIABLE(PLAYER(player)->object_kind);
+		object_kind->value = ram.demo_player;
 		inputs_at = demo_cursor;
 		demo_cursor = inputs_at + 2u;
 		inputs = mem_read16(inputs_at);
@@ -88,14 +89,14 @@ void demo_start(void)
 		playback->frames = frames_2;
 		playback->controls = DEMO_INPUT(inputs)->controls;
 		record = ((uint32_t)saved_player_high << 8) | saved_player_low;
-		lives = PLAYER(record)->lives;
-		mem_write8(lives, 0u);
+		lives = BYTE_VARIABLE(PLAYER(record)->lives);
+		lives->value = 0u;
 		if ((ram.demo_player_bits & 1u) != 0u)
 		{
-			lives_2 = PLAYER(record)->lives;
-			mem_write8(lives_2, 2u);
-			state_2 = PLAYER(record)->state;
-			mem_write8(state_2, 2u);
+			lives_2 = BYTE_VARIABLE(PLAYER(record)->lives);
+			lives_2->value = 2u;
+			state_2 = BYTE_VARIABLE(PLAYER(record)->state);
+			state_2->value = 2u;
 		}
 		playback = AFTER(playback, 1);
 		ram.demo_player_bits = ram.demo_player_bits >> 1;
@@ -113,7 +114,8 @@ void demo_play(uint16_t palette_job)
 	uint16_t controls_2 = 0, input_step = 0, port = 0, request = 0;
 	struct demo_playback *playback = NULL;
 	uint8_t step_frames_left = 0, frames = 0;
-	uint16_t demo_frames_left = 0, object_kind = 0;
+	uint16_t demo_frames_left = 0;
+	struct byte_variable *object_kind = NULL;
 
 	if (ram.step_phase == 2u)
 	{
@@ -147,8 +149,8 @@ void demo_play(uint16_t palette_job)
 	ram.demo_player_bits = ram.players_playing;
 	do
 	{
-		object_kind = PLAYER(player_records[(int8_t)((uint8_t)((uint32_t)ram.demo_player << 1)) / 2])->object_kind;
-		mem_write8(object_kind, ram.demo_player);
+		object_kind = BYTE_VARIABLE(PLAYER(player_records[(int8_t)((uint8_t)((uint32_t)ram.demo_player << 1)) / 2])->object_kind);
+		object_kind->value = ram.demo_player;
 		input_step = playback->input;
 		playback->controls = DEMO_INPUT(input_step)->controls;
 		step_frames_left = playback->frames;

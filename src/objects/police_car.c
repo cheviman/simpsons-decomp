@@ -286,7 +286,7 @@ uint16_t police_car_door_open(struct object *object, uint16_t states)
 	{
 		release_record = release;
 		release = release_record + 1u;
-		player_threshold = mem_read8(release_record);
+		player_threshold = CAR_DOOR_RELEASE(release_record)->players;
 		if (player_threshold == 0x7Fu)
 			break;
 		players_now = io_read8(stage_player_count);

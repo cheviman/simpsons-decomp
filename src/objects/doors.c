@@ -837,9 +837,9 @@ uint16_t door_let_out_list(struct object *object, struct object *lists)
 	uint16_t first_spawn_record = 0, spawn_record = 0;
 
 	spawn_list = object->door.spawn_list;
-	first_spawn_record = mem_read16(ADDRESS(lists) + (int8_t)((uint32_t)spawn_list << 1));
+	first_spawn_record = DOOR_SPAWN_LIST(ADDRESS(lists) + (int8_t)((uint32_t)spawn_list << 1));
 	spawn = first_spawn_record + 1u;
-	fewest_players = mem_read8(first_spawn_record);
+	fewest_players = DOOR_SPAWN(first_spawn_record)->players;
 	if (fewest_players == 0x7Fu)
 	{
 		object->timer = 0x18u;

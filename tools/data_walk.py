@@ -1346,8 +1346,9 @@ class Walk:
             limit = FIXED_START_PLACE + 0x8000 if place >= FIXED_START_PLACE else (place // 0x2000 + 1) * 0x2000
             following = next((start for start in starts if start > place), limit)
             stop = place + 1
+            # (the entries of a table of routines symbols.txt gives a length are its own, whatever other bank has them)
             while stop < min(following, limit) and stop not in self.owner and stop not in self.analysis.owner \
-                    and not self.residue_at(stop):
+                    and (self.taken(stop) or not self.residue_at(stop)):
                 stop += 1
             if self.claim(place, stop, "loaded table"):
                 self.loaded[place] = loader

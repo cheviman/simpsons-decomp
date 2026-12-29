@@ -233,7 +233,8 @@ void moes_street_scenery_dropper_idle(void)
 uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 {
 	uint8_t control = 0, floor_column = 0;
-	uint16_t column = 0, floor_place = 0;
+	uint16_t column = 0;
+	struct floor_cell *floor_place = NULL;
 	uint8_t start_place_low = 0;
 	uint8_t row = 0, row_2 = 0, row_3 = 0, row_4 = 0, row_5 = 0, columns_to_write = 0;
 	uint16_t floor_start = 0, floor_row = 0;
@@ -255,18 +256,18 @@ uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 			column = moes_street_scenery_floor_cells_ADDRESS;
 		floor_row = object->moes_street_scenery_dropper.floor_row;
 		floor_column &= 0x3Fu;
-		floor_place = floor_row + floor_column;
-		mem_write8(floor_place, FLOOR_COLUMN(column)->row_0);
+		floor_place = FLOOR_CELL(floor_row + floor_column);
+		floor_place->value = FLOOR_COLUMN(column)->row_0;
 		row = FLOOR_COLUMN(column)->row_1;
-		mem_write8(floor_place + 0x40u, row);
+		AFTER(floor_place, 64)->value = row;
 		row_2 = FLOOR_COLUMN(column)->row_2;
-		mem_write8(floor_place + 0x80u, row_2);
+		AFTER(floor_place, 128)->value = row_2;
 		row_3 = FLOOR_COLUMN(column)->row_3;
-		mem_write8(floor_place + 0xC0u, row_3);
+		AFTER(floor_place, 192)->value = row_3;
 		row_4 = FLOOR_COLUMN(column)->row_4;
-		mem_write8(floor_place + 0x100u, row_4);
+		AFTER(floor_place, 256)->value = row_4;
 		row_5 = FLOOR_COLUMN(column)->row_5;
-		mem_write8(floor_place + 0x140u, row_5);
+		AFTER(floor_place, 320)->value = row_5;
 		floor_column++;
 		columns_to_write = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_write - 1u;
@@ -275,5 +276,5 @@ uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 	ram.board_control = control;
 	io_write8(board_control_register, control);
 	leftover_y = column;
-	return floor_place;
+	return ADDRESS(floor_place);
 }

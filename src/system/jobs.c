@@ -136,7 +136,7 @@ void job_add_marge_score(uint8_t addition)
 	uint16_t score = 0;
 
 	score = ADDRESS(&ram.marge_score);
-	add_score(score, addition);
+	add_score(BCD_WORD(score), addition);
 }
 
 /* Job 4: adds score_additions' entry B to Homer's score (player 2). */
@@ -145,7 +145,7 @@ void job_add_homer_score(uint8_t addition)
 	uint16_t score = 0;
 
 	score = ADDRESS(&ram.homer_score);
-	add_score(score, addition);
+	add_score(BCD_WORD(score), addition);
 }
 
 /* Job 5: adds score_additions' entry B to Bart's score (player 3). */
@@ -154,7 +154,7 @@ void job_add_bart_score(uint8_t addition)
 	uint16_t score = 0;
 
 	score = ADDRESS(&ram.bart_score);
-	add_score(score, addition);
+	add_score(BCD_WORD(score), addition);
 }
 
 /* Job 6: adds score_additions' entry B to Lisa's score (player 4). */
@@ -163,7 +163,7 @@ void job_add_lisa_score(uint8_t addition)
 	uint16_t score = 0;
 
 	score = ADDRESS(&ram.lisa_score);
-	add_score(score, addition);
+	add_score(BCD_WORD(score), addition);
 }
 
 /* Jobs 7 to 15: nothing. */

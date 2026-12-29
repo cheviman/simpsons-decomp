@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 4, stage 2 (Krustyland), by step_phase */
-uint32_t step_stage_2(uint16_t palette_job, uint32_t left_caller)
+uint32_t step_stage_2(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_2(uint16_t palette_job, uint32_t left_caller)
 		stage_2_setup();
 		return left_caller;
 	case 2:
-		stage_2_title(palette_job);
+		stage_2_title(controls_port);
 		return left_caller;
 	case 4:
-		return stage_2_begin(palette_job, left_caller);
+		return stage_2_begin(controls_port, left_caller);
 	case 6:
 		stage_2_opening();
 		return left_caller;
@@ -36,7 +36,7 @@ uint32_t step_stage_2(uint16_t palette_job, uint32_t left_caller)
 		stage_2_closing_scene();
 		return left_caller;
 	case 14:
-		stage_2_end_phase(palette_job);
+		stage_2_end_phase(controls_port);
 		return left_caller;
 	}
 	unreachable();
@@ -62,11 +62,11 @@ void stage_2_setup(void)
 }
 
 /* Stage 2's title card, run by bank 13 */
-void stage_2_title(uint16_t palette_job)
+void stage_2_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* Stage 2's start: its palettes, scroll and music, map scene 84 on both layers, its spawns and objects,
@@ -155,7 +155,7 @@ void stage_2_closing_scene(void)
 
 /* Stage 2's end, the players walking off (bank 12), which a button skips after F0 frames; then the next
    step */
-void stage_2_end_phase(uint16_t palette_job)
+void stage_2_end_phase(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
@@ -177,7 +177,7 @@ void stage_2_end_phase(uint16_t palette_job)
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
-	stage_2_end(palette_job);
+	stage_2_end(controls_port);
 	if (ram.scene_running != 0u)
 		return;
 	command = 0u;

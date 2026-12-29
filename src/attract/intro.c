@@ -12,12 +12,12 @@
 #include "game.h"
 
 /* The attract's opening, by its substep */
-void attract_opening(uint16_t palette_job)
+void attract_opening(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
 	case 0:
-		attract_opening_start(palette_job);
+		attract_opening_start(controls_port);
 		return;
 	case 2:
 		attract_opening_zoom();
@@ -232,7 +232,7 @@ void attract_opening_end_wait(void)
 }
 
 /* Bart's part of the attract, by its substep */
-void attract_bart(uint16_t palette_job)
+void attract_bart(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -252,7 +252,7 @@ void attract_bart(uint16_t palette_job)
 		attract_bart_profile_type();
 		return;
 	case 10:
-		attract_bart_profile_end(palette_job);
+		attract_bart_profile_end(controls_port);
 		return;
 	}
 }
@@ -502,7 +502,7 @@ void attract_homer_profile_end(void)
 }
 
 /* Lisa's part of the attract, by its substep */
-void attract_lisa(uint16_t palette_job)
+void attract_lisa(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -522,7 +522,7 @@ void attract_lisa(uint16_t palette_job)
 		attract_lisa_profile_type();
 		return;
 	case 10:
-		attract_lisa_profile_end(palette_job);
+		attract_lisa_profile_end(controls_port);
 		return;
 	}
 }
@@ -668,7 +668,7 @@ void attract_lisa_scene_animate(void)
 }
 
 /* Marge and Maggie's part of the attract, by its substep */
-void attract_marge(uint16_t action_step)
+void attract_marge(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -685,7 +685,7 @@ void attract_marge(uint16_t action_step)
 		attract_marge_scene_end();
 		return;
 	case 8:
-		attract_marge_profile_start(action_step);
+		attract_marge_profile_start(controls_port);
 		return;
 	case 10:
 		attract_marge_profile_type();
@@ -1037,15 +1037,15 @@ void attract_leap_end(void)
 }
 
 /* The attract's last screen of this part, by its substep */
-void attract_last_screen(uint16_t palette_job)
+void attract_last_screen(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
 	case 0:
-		attract_last_screen_start(palette_job);
+		attract_last_screen_start(controls_port);
 		return;
 	case 2:
-		attract_last_screen_wait(palette_job);
+		attract_last_screen_wait(controls_port);
 		return;
 	}
 }

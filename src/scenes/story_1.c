@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
-void story_1(uint16_t u)
+void story_1(uint16_t controls_port)
 {
 	uint8_t scene_step = 0, part_done = 0, discarded_read = 0, old_scene_state = 0, discarded_read_2 = 0;
 
@@ -20,16 +20,16 @@ void story_1(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
 	case 0:
-		story_1_set_up_street(u);
+		story_1_set_up_street(controls_port);
 		break;
 	case 2:
-		story_1_street(u);
+		story_1_street(controls_port);
 		break;
 	case 4:
 		story_1_redraw();
 		break;
 	case 6:
-		story_1_rise(u);
+		story_1_rise(controls_port);
 		break;
 	case 8:
 		story_1_pan();
@@ -194,7 +194,7 @@ void story_1_redraw(void)
 }
 
 /* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
-void story_1_rise(uint16_t palette_job)
+void story_1_rise(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -216,7 +216,7 @@ void story_1_rise(uint16_t palette_job)
 		story_1_rise_start();
 		return;
 	case 2:
-		story_1_rise_slow_down(palette_job);
+		story_1_rise_slow_down(controls_port);
 		return;
 	case 4:
 		story_1_rise_coast();

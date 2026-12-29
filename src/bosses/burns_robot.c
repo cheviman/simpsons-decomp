@@ -322,8 +322,8 @@ void burns_robot_form_3_broken(struct object *robot)
 void burns_robot_shed_form_3(struct object *robot)
 {
 	uint8_t health = 0, piece_word_high = 0;
-	uint16_t piece_number = 0, piece_word = 0, u = 0;
-	struct object *piece = NULL;
+	uint16_t piece_number = 0, piece_word = 0;
+	struct object *piece = NULL, *u = NULL;
 	uint8_t animation_flags = 0, form_extra = 0, form_base = 0, form_extra_2 = 0;
 
 	animation_flags = robot->animation_flags;
@@ -417,8 +417,8 @@ void burns_robot_start_breaking(struct object *robot)
 void burns_robot_shed_form_2(struct object *robot)
 {
 	uint8_t first_piece = 0, health = 0;
-	uint16_t piece_number = 0, u = 0;
-	struct object *piece = NULL;
+	uint16_t piece_number = 0;
+	struct object *piece = NULL, *u = NULL;
 	uint8_t animation_flags = 0, shed_frame = 0, form_extra = 0, form_base = 0, form_extra_2 = 0;
 	uint16_t robot_x = 0, piece_x = 0;
 
@@ -744,7 +744,7 @@ void burns_robot_rise_as_next_form(struct object *robot)
 void burns_robot_start_form(struct object *robot)
 {
 	uint8_t health = 0;
-	uint16_t u = 0;
+	struct object *u = NULL;
 	uint8_t wait_frames = 0, form_base = 0, form_extra = 0;
 
 	wait_frames = robot->burns_robot.wait_frames;
@@ -820,7 +820,7 @@ void burns_robot_hurt_flash(struct object *robot, uint16_t palette_job)
 /* When the 16 frames are up, walks at a target again. */
 void burns_robot_hurt_end(struct object *robot)
 {
-	uint16_t u = 0;
+	struct object *u = NULL;
 	uint8_t wait_frames = 0;
 
 	wait_frames = robot->burns_robot.wait_frames;
@@ -1040,7 +1040,8 @@ void burns_robot_ready(struct object *robot)
 void burns_robot_walk_form_0(struct object *robot)
 {
 	uint32_t action_started = 0;
-	uint16_t command = 0, look = 0, u = 0;
+	uint16_t command = 0, look = 0;
+	struct object *u = NULL;
 	uint8_t animation = 0, form_base = 0, aim = 0, animation_flags = 0;
 
 	burns_robot_decide_form_0(robot, &u, &action_started);
@@ -1081,7 +1082,7 @@ void burns_robot_walk_form_1(struct object *robot)
 	burns_robot_decide_form_1(robot, &u, &action_started);
 	if (action_started)
 		return;
-	action_started = burns_robot_choose_target(robot, ADDRESS(u));
+	action_started = burns_robot_choose_target(robot, u);
 	if (action_started)
 		return;
 	if ((ram.frame_count & 0x3Fu) == 0u)
@@ -1118,7 +1119,8 @@ void burns_robot_walk_form_1(struct object *robot)
 void burns_robot_walk_late_forms(struct object *robot)
 {
 	uint32_t action_started = 0;
-	uint16_t look = 0, u = 0;
+	uint16_t look = 0;
+	struct object *u = NULL;
 	uint8_t animation = 0, form_base = 0, form_extra = 0;
 
 	burns_robot_decide_late_forms(robot, &u, &action_started);
@@ -1247,7 +1249,7 @@ void burns_robot_swing_hit(struct object *robot)
 /* Walks at a target again. */
 void burns_robot_walk_on(struct object *robot)
 {
-	uint16_t u = 0;
+	struct object *u = NULL;
 
 	u = burns_robot_start_walking(robot);
 	burns_robot_choose_target(robot, u);
@@ -1353,7 +1355,7 @@ void burns_robot_volley_next(struct object *robot)
 /* When the animation ends, walks at a target again. */
 void burns_robot_volley_end(struct object *robot)
 {
-	uint16_t u = 0;
+	struct object *u = NULL;
 	uint8_t animation_flags = 0;
 
 	animation_flags = robot->animation_flags;
@@ -1511,8 +1513,7 @@ void burns_robot_part_attack_hold(struct object *robot)
    target. */
 void burns_robot_part_attack_carry(struct object *robot)
 {
-	uint16_t u = 0;
-	struct object *part = NULL;
+	struct object *part = NULL, *u = NULL;
 	uint8_t wait_frames = 0;
 	uint16_t x_speed = 0, y_speed = 0;
 	struct object *held_part = NULL;
@@ -1643,7 +1644,7 @@ void burns_robot_lob_recover(struct object *robot)
 /* When its animation ends, form 4 throws again up to three bombs; then walks at a target. */
 void burns_robot_lob_end(struct object *robot)
 {
-	uint16_t u = 0;
+	struct object *u = NULL;
 	uint8_t animation_flags = 0, form_base = 0, form_extra = 0, bombs_lobbed = 0, bombs_lobbed_2 = 0;
 
 	animation_flags = robot->animation_flags;
@@ -1688,7 +1689,8 @@ void burns_robot_gloat(struct object *robot)
 void burns_robot_gloat_until_player(struct object *robot)
 {
 	uint32_t player_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
+	struct object *ignored16 = OBJECT(0u);
 	uint8_t form_base = 0, step = 0;
 
 	form_base = robot->burns_robot.form_base;
@@ -1707,7 +1709,7 @@ void burns_robot_gloat_until_player(struct object *robot)
 /* After 32 frames walks at a target. */
 void burns_robot_gloat_end(struct object *robot)
 {
-	uint16_t u = 0;
+	struct object *u = NULL;
 	uint8_t wait_frames = 0;
 
 	wait_frames = robot->burns_robot.wait_frames;
@@ -1738,7 +1740,7 @@ void burns_robot_check_hit(struct object *robot)
 
 /* Form 0: facing its target, lobs bombs when they are due and it is in the middle, else attacks a target
    in reach (its second attack by chance); carry when it does. */
-void burns_robot_decide_form_0(struct object *robot, uint16_t *p_target, uint32_t *p_carry)
+void burns_robot_decide_form_0(struct object *robot, struct object **p_target, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	struct object *target = NULL;
@@ -1792,7 +1794,7 @@ void burns_robot_decide_form_0(struct object *robot, uint16_t *p_target, uint32_
 			}
 		}
 	}
-	*p_target = ADDRESS(target);
+	*p_target = target;
 	*p_carry = carry;
 }
 
@@ -1881,7 +1883,7 @@ void burns_robot_decide_form_1(struct object *robot, struct object **p_target, u
 
 /* Forms 2-4: as form 0, and holds out its part when burns_robot_held_part_times have passed (not form
    4). */
-void burns_robot_decide_late_forms(struct object *robot, uint16_t *p_target, uint32_t *p_carry)
+void burns_robot_decide_late_forms(struct object *robot, struct object **p_target, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	struct object *target = NULL;
@@ -1973,7 +1975,7 @@ void burns_robot_decide_late_forms(struct object *robot, uint16_t *p_target, uin
 			}
 		}
 	}
-	*p_target = ADDRESS(target);
+	*p_target = target;
 	*p_carry = carry;
 }
 
@@ -2028,7 +2030,7 @@ void burns_robot_walk(struct object *robot)
 
 /* Keeps its target for 64 frames, taking the player 07D2AB finds when the target is gone or down; with
    none it gloats (carry). */
-uint32_t burns_robot_choose_target(struct object *robot, uint16_t target_player)
+uint32_t burns_robot_choose_target(struct object *robot, struct object *target_player)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0;
@@ -2058,7 +2060,7 @@ uint32_t burns_robot_choose_target(struct object *robot, uint16_t target_player)
 		}
 	}
 	robot->burns_robot.target_frames = 0x40u;
-	robot->burns_robot.target_player = target_player;
+	robot->burns_robot.target_player = ADDRESS(target_player);
 	carry = 0u;
 	leftover_y = ADDRESS(current_target);
 	return carry;
@@ -2221,7 +2223,7 @@ uint32_t burns_robot_target_across(struct object *robot, struct object *target)
 }
 
 /* Back to walking: can be hit and hurt, its body's box, its form's walking handler. */
-uint16_t burns_robot_start_walking(struct object *robot)
+struct object *burns_robot_start_walking(struct object *robot)
 {
 	uint16_t box_end = 0, box_number = 0;
 	uint8_t form_base = 0, form_base_2 = 0;
@@ -2234,7 +2236,7 @@ uint16_t burns_robot_start_walking(struct object *robot)
 	robot->state = 1u + form_base_2;
 	robot->burns_robot.step = 0u;
 	robot->burns_robot.wait_frames = 0u;
-	return box_end;
+	return OBJECT(box_end);
 }
 
 /* Mr. Burns gloats (voice 3F38): handler 0D with its gloating look; it can not be hit meanwhile. */

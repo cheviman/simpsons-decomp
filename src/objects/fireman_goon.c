@@ -163,7 +163,7 @@ void fireman_goon_throw_wind_up(struct object *object)
 }
 
 /* When the animation ends, throws (sound 6100): always from difficulty 3, else three times out of four. */
-uint16_t fireman_goon_throw(struct object *object, uint16_t steps)
+uint16_t fireman_goon_throw(struct object *object, uint16_t throw_steps)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0;
@@ -171,20 +171,20 @@ uint16_t fireman_goon_throw(struct object *object, uint16_t steps)
 
 	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) == 0u)
-		return steps;
+		return throw_steps;
 	if (ram.difficulty >= 3u)
 	{
-		fireman_goon_put_in_missile(object, &steps, &carry);
+		fireman_goon_put_in_missile(object, &throw_steps, &carry);
 		if (carry == 0u)
 		{
 			fireman_goon_throw_end(object);
-			return steps;
+			return throw_steps;
 		}
 		action_step = object->action_step;
 		object->action_step = action_step + 1u;
 		command = 0x6100u;
 		vector_queue_sound(command);
-		return steps;
+		return throw_steps;
 	}
 	throws_left = object->fireman_goon.throws_left;
 	object->fireman_goon.throws_left = throws_left - 1u;
@@ -192,19 +192,19 @@ uint16_t fireman_goon_throw(struct object *object, uint16_t steps)
 	if ((throws_left_2 & 3u) == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return steps;
+		return throw_steps;
 	}
-	fireman_goon_put_in_missile(object, &steps, &carry);
+	fireman_goon_put_in_missile(object, &throw_steps, &carry);
 	if (carry == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return steps;
+		return throw_steps;
 	}
 	action_step = object->action_step;
 	object->action_step = action_step + 1u;
 	command = 0x6100u;
 	vector_queue_sound(command);
-	return steps;
+	return throw_steps;
 }
 
 /* Ends the throw and goes back to the fight. */

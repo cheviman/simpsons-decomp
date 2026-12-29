@@ -588,15 +588,15 @@ uint16_t update_players(void)
 {
 	uint16_t player = 0, slot = 0;
 	uint8_t player_counter = 0;
-	uint16_t state = 0;
+	struct byte_variable *state = NULL;
 
 	slot = ADDRESS(&ram.slot_credits);
 	player_counter = 0u;
 	do
 	{
 		player = player_records[(int8_t)((uint8_t)((uint32_t)player_counter << 1)) / 2];
-		state = PLAYER(player)->state;
-		switch ((int8_t)(uint8_t)((uint32_t)mem_read8(state) << 1))
+		state = BYTE_VARIABLE(PLAYER(player)->state);
+		switch ((int8_t)(uint8_t)((uint32_t)state->value << 1))
 		{
 		case 0:
 			player_out(player, COIN_SLOT(slot));
@@ -624,23 +624,23 @@ uint16_t update_players(void)
 /* A player out of the game: not playing; a credit (its slot's own with separate coin slots) lets it join */
 void player_out(uint16_t player, struct coin_slot *slot)
 {
-	uint16_t play_status = 0, state = 0, state_2 = 0;
+	struct byte_variable *play_status = NULL, *state = NULL, *state_2 = NULL;
 
-	play_status = PLAYER(player)->play_status;
-	mem_write8(play_status, 0u);
+	play_status = BYTE_VARIABLE(PLAYER(player)->play_status);
+	play_status->value = 0u;
 	if (ram.separate_coin_slots != 0u)
 	{
 		if (slot->own_credits != 0u)
 		{
-			state = PLAYER(player)->state;
-			mem_write8(state, 1u);
+			state = BYTE_VARIABLE(PLAYER(player)->state);
+			state->value = 1u;
 		}
 		return;
 	}
 	if (ram.credits != 0u)
 	{
-		state_2 = PLAYER(player)->state;
-		mem_write8(state_2, 1u);
+		state_2 = BYTE_VARIABLE(PLAYER(player)->state);
+		state_2->value = 1u;
 	}
 }
 
@@ -654,17 +654,19 @@ void player_join(uint16_t player, struct coin_slot *slot)
 	uint16_t coins = 0, d = 0, place = 0;
 	uint8_t high_score_place = 0;
 	uint8_t lives_added = 0, lives_before = 0, bit = 0, initial_3 = 0, number = 0;
-	uint16_t play_status = 0, lives = 0, coins_left = 0, lives_2 = 0, state = 0, credits_before = 0, credits_left = 0, lives_3 = 0, lives_4 = 0, life = 0, object_life = 0, state_2 = 0, play_status_2 = 0, state_3 = 0, score = 0, last_score = 0, score_2 = 0, initial = 0;
+	uint16_t coins_left = 0, credits_before = 0, credits_left = 0, last_score = 0, initial = 0;
+	struct byte_variable *play_status = NULL, *lives = NULL, *lives_2 = NULL, *state = NULL, *lives_3 = NULL, *lives_4 = NULL, *life = NULL, *object_life = NULL, *state_2 = NULL, *play_status_2 = NULL, *state_3 = NULL;
 	struct player_counters *countdown = NULL;
+	struct word_variable *score = NULL, *score_2 = NULL;
 
-	play_status = PLAYER(player)->play_status;
-	mem_write8(play_status, 0u);
+	play_status = BYTE_VARIABLE(PLAYER(player)->play_status);
+	play_status->value = 0u;
 	if (ram.separate_coin_slots != 0u)
 	{
-		if ((mem_read8(PLAYER(player)->pressed) & 0xB0u) == 0u)
+		if ((BYTE_VARIABLE(PLAYER(player)->pressed)->value & 0xB0u) == 0u)
 			return;
-		lives = PLAYER(player)->lives;
-		new_lives = mem_read8(lives);
+		lives = BYTE_VARIABLE(PLAYER(player)->lives);
+		new_lives = lives->value;
 		coins = slot->own_credits;
 		do
 		{
@@ -676,61 +678,61 @@ void player_join(uint16_t player, struct coin_slot *slot)
 			coins_left = coins - 1u;
 			coins = coins_left;
 		} while (coins_left != 0u);
-		lives_2 = PLAYER(player)->lives;
-		mem_write8(lives_2, new_lives);
+		lives_2 = BYTE_VARIABLE(PLAYER(player)->lives);
+		lives_2->value = new_lives;
 		slot->own_credits = 0u;
 	}
 	else
 	{
 		if (ram.credits == 0u)
 		{
-			state = PLAYER(player)->state;
-			mem_write8(state, 0u);
+			state = BYTE_VARIABLE(PLAYER(player)->state);
+			state->value = 0u;
 			return;
 		}
-		if ((mem_read8(PLAYER(player)->pressed) & 0xB0u) == 0u)
+		if ((BYTE_VARIABLE(PLAYER(player)->pressed)->value & 0xB0u) == 0u)
 			return;
 		credits_before = ram.credits;
 		credits_left = credits_before - 1u;
 		ram.credits = credits_left;
-		lives_3 = PLAYER(player)->lives;
-		lives_4 = PLAYER(player)->lives;
-		mem_write8(lives_4, mem_read8(lives_3) + ram.lives_per_credit);
+		lives_3 = BYTE_VARIABLE(PLAYER(player)->lives);
+		lives_4 = BYTE_VARIABLE(PLAYER(player)->lives);
+		lives_4->value = lives_3->value + ram.lives_per_credit;
 	}
 	bit = PLAYER(player)->bit;
 	ram.players_playing |= bit;
-	life = PLAYER(player)->life;
-	mem_write8(life, 0x28u);
-	object_life = PLAYER(player)->object_life;
-	mem_write8(object_life, 0x28u);
+	life = BYTE_VARIABLE(PLAYER(player)->life);
+	life->value = 0x28u;
+	object_life = BYTE_VARIABLE(PLAYER(player)->object_life);
+	object_life->value = 0x28u;
 	countdown = PLAYER_COUNTERS(PLAYER(player)->countdown);
 	countdown->seconds = 0u;
 	countdown->frames = 0u;
-	state_2 = PLAYER(player)->state;
-	if (mem_read8(state_2) == 5u)
+	state_2 = BYTE_VARIABLE(PLAYER(player)->state);
+	if (state_2->value == 5u)
 	{
-		play_status_2 = PLAYER(player)->play_status;
-		mem_write8(play_status_2, 2u);
-		state_3 = PLAYER(player)->state;
-		mem_write8(state_3, 2u);
+		play_status_2 = BYTE_VARIABLE(PLAYER(player)->play_status);
+		play_status_2->value = 2u;
+		state_3 = BYTE_VARIABLE(PLAYER(player)->state);
+		state_3->value = 2u;
 		return;
 	}
-	score = PLAYER(player)->score;
-	last_score = mem_read16(score);
+	score = WORD_VARIABLE(PLAYER(player)->score);
+	last_score = score->value;
 	a = (uint8_t)(last_score >> 8);
 	b = (uint8_t)last_score;
 	ram.new_high_score_points = ((uint32_t)a << 8) | b;
-	score_2 = PLAYER(player)->score;
-	mem_write16(score_2, 0u);
+	score_2 = WORD_VARIABLE(PLAYER(player)->score);
+	score_2->value = 0u;
 	d = ((uint32_t)a << 8) | b;
 	high_score_rank(&d, &in_high_scores);
 	a = (uint8_t)(d >> 8);
 	if (in_high_scores == 0u)
 	{
-		play_status_2 = PLAYER(player)->play_status;
-		mem_write8(play_status_2, 2u);
-		state_3 = PLAYER(player)->state;
-		mem_write8(state_3, 2u);
+		play_status_2 = BYTE_VARIABLE(PLAYER(player)->play_status);
+		play_status_2->value = 2u;
+		state_3 = BYTE_VARIABLE(PLAYER(player)->state);
+		state_3->value = 2u;
 		return;
 	}
 	high_score_place = a;
@@ -743,10 +745,10 @@ void player_join(uint16_t player, struct coin_slot *slot)
 	ram.new_high_score_player = number;
 	place = ((uint32_t)high_score_place << 8) | b;
 	insert_high_score(place);
-	play_status_2 = PLAYER(player)->play_status;
-	mem_write8(play_status_2, 2u);
-	state_3 = PLAYER(player)->state;
-	mem_write8(state_3, 2u);
+	play_status_2 = BYTE_VARIABLE(PLAYER(player)->play_status);
+	play_status_2->value = 2u;
+	state_3 = BYTE_VARIABLE(PLAYER(player)->state);
+	state_3->value = 2u;
 }
 
 /* A player playing: when its lives run out it leaves players_in_game and its continue's countdown starts
@@ -756,13 +758,14 @@ void player_playing(uint16_t player, struct coin_slot *slot)
 	uint8_t new_lives = 0;
 	uint16_t coins = 0;
 	uint8_t bit = 0, number = 0, lives_added = 0, lives_before = 0;
-	uint16_t play_status = 0, lives = 0, play_status_2 = 0, state = 0, lives_2 = 0, coins_left = 0, lives_3 = 0;
+	uint16_t coins_left = 0;
+	struct byte_variable *play_status = NULL, *lives = NULL, *play_status_2 = NULL, *state = NULL, *lives_2 = NULL, *lives_3 = NULL;
 	struct player_counters *countdown = NULL, *countdown_2 = NULL;
 
-	play_status = PLAYER(player)->play_status;
-	mem_write8(play_status, 2u);
-	lives = PLAYER(player)->lives;
-	if (mem_read8(lives) == 0u)
+	play_status = BYTE_VARIABLE(PLAYER(player)->play_status);
+	play_status->value = 2u;
+	lives = BYTE_VARIABLE(PLAYER(player)->lives);
+	if (lives->value == 0u)
 	{
 		bit = PLAYER(player)->bit;
 		ram.players_playing &= ~bit;
@@ -775,16 +778,16 @@ void player_playing(uint16_t player, struct coin_slot *slot)
 		countdown_2->seconds = 0x20u;
 		ram.continue_seconds = 0x20u;
 		ram.continue_frames = 0u;
-		play_status_2 = PLAYER(player)->play_status;
-		mem_write8(play_status_2, 1u);
-		state = PLAYER(player)->state;
-		mem_write8(state, 3u);
+		play_status_2 = BYTE_VARIABLE(PLAYER(player)->play_status);
+		play_status_2->value = 1u;
+		state = BYTE_VARIABLE(PLAYER(player)->state);
+		state->value = 3u;
 		return;
 	}
 	if (ram.separate_coin_slots == 0u || slot->own_credits == 0u)
 		return;
-	lives_2 = PLAYER(player)->lives;
-	new_lives = mem_read8(lives_2);
+	lives_2 = BYTE_VARIABLE(PLAYER(player)->lives);
+	new_lives = lives_2->value;
 	coins = slot->own_credits;
 	do
 	{
@@ -796,8 +799,8 @@ void player_playing(uint16_t player, struct coin_slot *slot)
 		coins_left = coins - 1u;
 		coins = coins_left;
 	} while (coins_left != 0u);
-	lives_3 = PLAYER(player)->lives;
-	mem_write8(lives_3, new_lives);
+	lives_3 = BYTE_VARIABLE(PLAYER(player)->lives);
+	lives_3->value = new_lives;
 	slot->own_credits = 0u;
 }
 
@@ -809,28 +812,28 @@ void player_continue_countdown(uint16_t player, struct coin_slot *slot)
 	uint8_t seconds_left = 0;
 	struct player_counters *countdown_digits = NULL;
 	uint8_t frames_before = 0, frames_now = 0, seconds_now = 0, seconds_sum = 0;
-	uint16_t play_status = 0, play_status_2 = 0, state = 0, play_status_3 = 0, state_2 = 0, credit_given = 0, play_status_4 = 0, state_3 = 0;
+	struct byte_variable *play_status = NULL, *play_status_2 = NULL, *state = NULL, *play_status_3 = NULL, *state_2 = NULL, *credit_given = NULL, *play_status_4 = NULL, *state_3 = NULL;
 	struct player_counters *countdown = NULL;
 
-	play_status = PLAYER(player)->play_status;
-	mem_write8(play_status, 1u);
+	play_status = BYTE_VARIABLE(PLAYER(player)->play_status);
+	play_status->value = 1u;
 	if (ram.separate_coin_slots != 0u)
 	{
 		if (slot->own_credits != 0u)
 		{
-			play_status_2 = PLAYER(player)->play_status;
-			mem_write8(play_status_2, 0u);
-			state = PLAYER(player)->state;
-			mem_write8(state, 5u);
+			play_status_2 = BYTE_VARIABLE(PLAYER(player)->play_status);
+			play_status_2->value = 0u;
+			state = BYTE_VARIABLE(PLAYER(player)->state);
+			state->value = 5u;
 			return;
 		}
 	}
 	else if (ram.credits != 0u)
 	{
-		play_status_3 = PLAYER(player)->play_status;
-		mem_write8(play_status_3, 0u);
-		state_2 = PLAYER(player)->state;
-		mem_write8(state_2, 5u);
+		play_status_3 = BYTE_VARIABLE(PLAYER(player)->play_status);
+		play_status_3->value = 0u;
+		state_2 = BYTE_VARIABLE(PLAYER(player)->state);
+		state_2->value = 5u;
 		return;
 	}
 	if (ram.gauges_shown != 0u)
@@ -853,12 +856,12 @@ void player_continue_countdown(uint16_t player, struct coin_slot *slot)
 			{
 				countdown_digits->seconds = 0u;
 				countdown_digits->frames = 0u;
-				credit_given = PLAYER(player)->credit_given;
-				mem_write8(credit_given, 0u);
-				play_status_4 = PLAYER(player)->play_status;
-				mem_write8(play_status_4, 0u);
-				state_3 = PLAYER(player)->state;
-				mem_write8(state_3, 4u);
+				credit_given = BYTE_VARIABLE(PLAYER(player)->credit_given);
+				credit_given->value = 0u;
+				play_status_4 = BYTE_VARIABLE(PLAYER(player)->play_status);
+				play_status_4->value = 0u;
+				state_3 = BYTE_VARIABLE(PLAYER(player)->state);
+				state_3->value = 4u;
 			}
 		}
 	}
@@ -867,11 +870,11 @@ void player_continue_countdown(uint16_t player, struct coin_slot *slot)
 /* A player's game over: C0 frames during which a credit still lets it in, then out of the game */
 void player_game_over(uint16_t player, struct coin_slot *slot)
 {
-	uint16_t play_status = 0, state = 0;
+	struct byte_variable *play_status = NULL, *state = NULL;
 	struct player_counters *countdown = NULL, *countdown_2 = NULL, *countdown_3 = NULL;
 
-	play_status = PLAYER(player)->play_status;
-	mem_write8(play_status, 0u);
+	play_status = BYTE_VARIABLE(PLAYER(player)->play_status);
+	play_status->value = 0u;
 	slot->credit_given = 0u;
 	countdown = PLAYER_COUNTERS(PLAYER(player)->countdown);
 	countdown->seconds++;
@@ -884,8 +887,8 @@ void player_game_over(uint16_t player, struct coin_slot *slot)
 	countdown_3 = PLAYER_COUNTERS(PLAYER(player)->countdown);
 	countdown_3->seconds = 0u;
 	countdown_3->frames = 0u;
-	state = PLAYER(player)->state;
-	mem_write8(state, 0u);
+	state = BYTE_VARIABLE(PLAYER(player)->state);
+	state->value = 0u;
 }
 
 /* Counts the players in players_in_game into player_count, at least 1 */

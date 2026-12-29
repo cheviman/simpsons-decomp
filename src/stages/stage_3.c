@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 6, stage 3's first part (the forest, map scene 86), by step_phase */
-uint32_t step_stage_3_forest(uint16_t palette_job)
+uint32_t step_stage_3_forest(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
@@ -24,11 +24,11 @@ uint32_t step_stage_3_forest(uint16_t palette_job)
 		return left_caller;
 	case 2:
 		left_caller = 0u;
-		stage_3_forest_title(palette_job);
+		stage_3_forest_title(controls_port);
 		return left_caller;
 	case 4:
 		left_caller = 0u;
-		return stage_3_forest_begin(palette_job, left_caller);
+		return stage_3_forest_begin(controls_port, left_caller);
 	case 6:
 		left_caller = 0u;
 		stage_3_forest_opening();
@@ -72,11 +72,11 @@ void stage_3_forest_setup(void)
 }
 
 /* Stage 3's title card, run by bank 13 */
-void stage_3_forest_title(uint16_t palette_job)
+void stage_3_forest_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* The forest's start: its palettes and palette effect, scroll and music, map scene 86 on both layers,
@@ -241,7 +241,7 @@ uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
 }
 
 /* Step 7, stage 3's second part (the Springfield Discount Cemetery, map scene 87), by step_phase */
-uint32_t step_stage_3_cemetery(uint16_t palette_job, uint32_t left_caller)
+uint32_t step_stage_3_cemetery(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -249,7 +249,7 @@ uint32_t step_stage_3_cemetery(uint16_t palette_job, uint32_t left_caller)
 		stage_3_cemetery_setup();
 		return left_caller;
 	case 2:
-		return stage_3_cemetery_begin(palette_job, left_caller);
+		return stage_3_cemetery_begin(controls_port, left_caller);
 	case 4:
 		stage_3_cemetery_opening();
 		return left_caller;

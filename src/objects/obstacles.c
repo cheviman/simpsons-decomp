@@ -881,9 +881,9 @@ uint16_t throwable_follow_floor(struct object *object, uint16_t states)
 }
 
 /* Sets an obstacle up by its spawn's state and, once on screen, raises the floor under it by its height. */
-void obstacle_start(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
+void obstacle_start(struct object *object, uint16_t *p_states, uint32_t *p_left_caller)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t states = (uint16_t)*p_states;
 	uint8_t animation = 0, new_y = 0;
 	uint16_t raise_steps = 0, setup = 0;
 	uint8_t action = 0, height = 0, state = 0, parameter = 0, parameter_2 = 0, carried = 0, action_2 = 0, floor_raised = 0;
@@ -902,7 +902,7 @@ void obstacle_start(struct object *object, uint16_t *p_u, uint32_t *p_left_calle
 			object->animation_flags = 0x80u;
 			height = object->obstacle.height;
 			raise_steps = (new_y & 0xFFu) | ((uint32_t)height << 8);
-			obstacle_raise_floor(object, raise_steps, &u, p_left_caller);
+			obstacle_raise_floor(object, raise_steps, &states, p_left_caller);
 			if (*p_left_caller != 0u)
 				*p_left_caller = 0u;
 			else
@@ -916,7 +916,7 @@ void obstacle_start(struct object *object, uint16_t *p_u, uint32_t *p_left_calle
 	{
 		setup = heavy_obstacle_setup_ADDRESS;
 		vector_object_setup(object, setup);
-		u = obstacle_heights_ADDRESS;
+		states = obstacle_heights_ADDRESS;
 		parameter = object->parameter;
 		object->obstacle.height = obstacle_heights[parameter >> 1];
 		parameter_2 = object->parameter;
@@ -937,7 +937,7 @@ void obstacle_start(struct object *object, uint16_t *p_u, uint32_t *p_left_calle
 			object->obstacle.floor_raised = floor_raised + 1u;
 		}
 	}
-	*p_u = u;
+	*p_states = states;
 }
 
 /* Runs the obstacle's smashing by its substep. */
@@ -960,7 +960,7 @@ uint16_t obstacle_smashed_steps(struct object *object)
 }
 
 /* Smashes the obstacle (sound 6C00), giving the floor back, and starts its breaking animation. */
-uint16_t obstacle_smashed(struct object *object, uint16_t step_handlers)
+uint16_t obstacle_smashed(struct object *object, uint16_t states)
 {
 	uint16_t command = 0;
 	uint8_t floor_raised = 0, action_step = 0;
@@ -972,11 +972,11 @@ uint16_t obstacle_smashed(struct object *object, uint16_t step_handlers)
 	object->z_speed = 0;
 	floor_raised = object->obstacle.floor_raised;
 	if (floor_raised != 0u)
-		step_handlers = obstacle_restore_floor(object);
+		states = obstacle_restore_floor(object);
 	object->animation = 0x80u;
 	action_step = object->action_step;
 	object->action_step = action_step + 1u;
-	return step_handlers;
+	return states;
 }
 
 /* Takes the smashed obstacle away when its animation ends. */
@@ -1085,7 +1085,7 @@ void obstacle_raise_floor(struct object *object, uint16_t raise_steps, uint16_t 
 		column &= 0x3Fu;
 		floor_place = floor_row + column;
 		floor_cell_2 = object->obstacle.floor_cell;
-		if (mem_read8(floor_place) != floor_cell_2)
+		if (FLOOR_CELL(floor_place)->value != floor_cell_2)
 		{
 			object->state = 0xFEu;
 			control = ram.board_control & ~3u;
@@ -1094,7 +1094,7 @@ void obstacle_raise_floor(struct object *object, uint16_t raise_steps, uint16_t 
 			left_caller = 1u;
 			break;
 		}
-		cell_below = mem_read8(floor_place + 0x40u);
+		cell_below = FLOOR_CELL(floor_place + 0x40u)->value;
 		floor_cell_3 = object->obstacle.floor_cell;
 		if (cell_below != floor_cell_3)
 		{
@@ -1129,7 +1129,7 @@ void obstacle_raise_floor(struct object *object, uint16_t raise_steps, uint16_t 
 			floor_row_2 = object->obstacle.floor_row;
 			column &= 0x3Fu;
 			floor_place = floor_row_2 + column;
-			mem_write8(floor_place, raised_cell);
+			FLOOR_CELL(floor_place)->value = raised_cell;
 			column++;
 			columns_to_raise = ram.floor_columns_left;
 			ram.floor_columns_left = columns_to_raise - 1u;
@@ -1150,7 +1150,7 @@ void obstacle_raise_floor(struct object *object, uint16_t raise_steps, uint16_t 
 uint16_t obstacle_restore_floor(struct object *object)
 {
 	uint8_t column = 0, control = 0, old_cell = 0;
-	uint16_t floor_place = 0;
+	struct floor_cell *floor_place = NULL;
 	uint8_t floor_column = 0, floor_cell = 0, columns_to_restore = 0;
 	uint16_t floor_row = 0;
 
@@ -1166,8 +1166,8 @@ uint16_t obstacle_restore_floor(struct object *object)
 	{
 		floor_row = object->obstacle.floor_row;
 		column &= 0x3Fu;
-		floor_place = floor_row + column;
-		mem_write8(floor_place, old_cell);
+		floor_place = FLOOR_CELL(floor_row + column);
+		floor_place->value = old_cell;
 		column++;
 		columns_to_restore = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_restore - 1u;
@@ -1176,13 +1176,13 @@ uint16_t obstacle_restore_floor(struct object *object)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	return floor_place;
+	return ADDRESS(floor_place);
 }
 
 /* Gives the obstacle its standing hit box, raising the floor first if needed. */
-void obstacle_settle(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
+void obstacle_settle(struct object *object, uint16_t *p_states, uint32_t *p_left_caller)
 {
-	uint16_t u = (uint16_t)*p_u;
+	uint16_t states = (uint16_t)*p_states;
 	uint16_t raise_steps = 0;
 	uint8_t carried = 0, state = 0, action = 0;
 
@@ -1209,7 +1209,7 @@ void obstacle_settle(struct object *object, uint16_t *p_u, uint32_t *p_left_call
 		else
 		{
 			raise_steps = 0x400u;
-			obstacle_raise_floor(object, raise_steps, &u, p_left_caller);
+			obstacle_raise_floor(object, raise_steps, &states, p_left_caller);
 			if (*p_left_caller != 0u)
 				*p_left_caller = 0u;
 			else
@@ -1222,7 +1222,7 @@ void obstacle_settle(struct object *object, uint16_t *p_u, uint32_t *p_left_call
 			}
 		}
 	}
-	*p_u = u;
+	*p_states = states;
 }
 
 /* Does nothing while the obstacle stands. */

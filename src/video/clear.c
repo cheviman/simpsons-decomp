@@ -63,10 +63,10 @@ void clear_layer_b(void)
 
 /* Clears the text layer's 36 visible columns of its 32 rows and puts tile 3F in the two columns at each
    side of them. */
-void clear_text_layer(uint16_t *p_place, uint16_t *p_d)
+void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 {
 	uint8_t edge_high = 0, edge_low = 0;
-	uint16_t d = 0, place = 0;
+	uint16_t last_edge_colours = 0, place = 0;
 	uint8_t rows_to_go = 0, row_or_colours_low = 0, row_or_colours_high = 0, words_or_tiles_low = 0, edge_tiles_high = 0;
 	uint8_t row_words_left = 0, rows_left = 0, edge_rows_left = 0;
 	uint16_t written_place = 0, edge_tiles = 0, edge_colours = 0;
@@ -113,9 +113,9 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_d)
 		edge_rows_left = rows_to_go;
 		rows_to_go = edge_rows_left - 1u;
 	} while (edge_rows_left != 1u);
-	d = (uint32_t)edge_high << 8;
+	last_edge_colours = (uint32_t)edge_high << 8;
 	*p_place = place;
-	*p_d = d;
+	*p_last_edge_colours = last_edge_colours;
 }
 
 /* Clears the sprite RAM (2000-2FFF). */

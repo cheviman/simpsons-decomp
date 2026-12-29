@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Stage 8's opening: stops the sound, loads its colours and clears the screen. */
-void stage_8_start_set_up(uint16_t palette_job)
+void stage_8_start_set_up(uint16_t controls_port)
 {
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
 	uint8_t old_scene_state = 0;
@@ -23,7 +23,7 @@ void stage_8_start_set_up(uint16_t palette_job)
 	vector_queue_sound_always(command);
 	ram.palette_request_kind = 1u;
 	request = 0xE91u;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(controls_port, request);
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
@@ -520,7 +520,7 @@ void stage_8_end_show_kind_13(void)
 
 /* The scene after stage 8's last boss: back where the fight ended, Maggie, Mr. Burns and the family: one
    player who played picked at random to get Maggie, the others walking in. */
-void stage_8_end_reunion(uint16_t palette_job)
+void stage_8_end_reunion(uint16_t controls_port)
 {
 	uint8_t bit = 0, blink_flags = 0, count = 0, present = 0, scroll_x_high = 0, scroll_x_low = 0, scroll_y_high = 0, scroll_y_low = 0, shifts = 0, stop_offset_high = 0, stop_offset_low = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0;
@@ -560,10 +560,10 @@ void stage_8_end_reunion(uint16_t palette_job)
 	ram.layer_b_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
 	ram.palette_request_kind = 1u;
 	request = 0x880u;
-	palette_job = vector_palette_request(palette_job, request);
+	controls_port = vector_palette_request(controls_port, request);
 	ram.palette_request_kind = 1u;
 	request = 0xF8Eu;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(controls_port, request);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x8Du;

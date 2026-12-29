@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The 5 MUSIC CHECK page, by its step */
-void test_music_page(uint16_t d)
+void test_music_page(uint16_t scroll_fraction_left)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
@@ -54,7 +54,7 @@ void test_music_page(uint16_t d)
 		test_music_first_choice(&ignored16, &carry);
 		return;
 	case 0x621Fu:
-		test_music_choice(&d, &carry);
+		test_music_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x6221u:
 		test_music_replay(&ignored16, &carry);
@@ -66,7 +66,7 @@ void test_music_page(uint16_t d)
 		test_sound_first_choice(&ignored16, &carry);
 		return;
 	case 0x627Bu:
-		test_sound_choice(&d, &carry);
+		test_sound_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x627Du:
 		test_sound_replay(&ignored16, &carry);
@@ -76,11 +76,11 @@ void test_music_page(uint16_t d)
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &d, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &d, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
 		test_factory_setting_apply(page_steps, &ignored16, &carry);
@@ -92,34 +92,34 @@ void test_music_page(uint16_t d)
 }
 
 /* Waits for the first choice, then plays the music number */
-void test_music_first_choice(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_music_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_chosen)
 {
-	uint16_t d = (uint16_t)*p_d;
+	uint16_t sound_test_command = (uint16_t)*p_sound_test_command;
 	uint32_t line_chosen = *p_line_chosen;
 
-	test_sound_test_first_press(&d, &line_chosen);
+	test_sound_test_first_press(&sound_test_command, &line_chosen);
 	if (line_chosen)
-		test_music_play(&d, &line_chosen);
-	*p_d = d;
+		test_music_play(&sound_test_command, &line_chosen);
+	*p_sound_test_command = sound_test_command;
 	*p_line_chosen = line_chosen;
 }
 
 /* NEXT MUSIC steps the number (wrapping past 30), REPLAY MUSIC replays it */
-void test_music_choice(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
-	uint16_t d = (uint16_t)*p_d;
+	uint16_t menu_line = (uint16_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
 	uint16_t number_variable = 0;
 
-	test_menu_update(&d, &line_chosen);
+	test_menu_update(&menu_line, &line_chosen);
 	if (line_chosen)
 	{
 		number_variable = ADDRESS(&ram.test_music_number);
-		d = (d & 0xFFu) | 0x3000u;
-		d = test_sound_test_next(number_variable, d);
+		menu_line = (menu_line & 0xFFu) | 0x3000u;
+		menu_line = test_sound_test_next(number_variable, menu_line);
 		line_chosen = test_music_open(number_variable);
 	}
-	*p_d = d;
+	*p_menu_line = menu_line;
 	*p_line_chosen = line_chosen;
 }
 
@@ -133,19 +133,19 @@ uint32_t test_music_open(uint16_t tiles)
 }
 
 /* Plays the music number again after the page is printed */
-void test_music_replay(uint16_t *p_d, uint32_t *p_carry)
+void test_music_replay(uint16_t *p_sound_test_command, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint16_t d = 0;
 
 	ram.test_page_step--;
-	*p_d = d;
-	test_music_play(p_d, &carry);
+	*p_sound_test_command = d;
+	test_music_play(p_sound_test_command, &carry);
 	*p_carry = carry;
 }
 
 /* Plays music number 5915 from the music list */
-void test_music_play(uint16_t *p_d, uint32_t *p_carry)
+void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint8_t number = 0;
@@ -156,7 +156,7 @@ void test_music_play(uint16_t *p_d, uint32_t *p_carry)
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
 	carry = vector_queue_sound(sound_test_command);
-	*p_d = sound_test_command;
+	*p_sound_test_command = sound_test_command;
 	*p_carry = carry;
 }
 
@@ -182,28 +182,27 @@ uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line)
 }
 
 /* On a choice in the menu, restarts the timer and goes to the page's next step */
-void test_sound_test_first_press(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
-	uint16_t d = (uint16_t)*p_d;
+	uint16_t menu_line = (uint16_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
 	uint8_t a = 0;
-	uint16_t d_2 = 0;
 
-	test_menu_update(&d, &line_chosen);
-	a = (uint8_t)(d >> 8);
+	test_menu_update(&menu_line, &line_chosen);
+	a = (uint8_t)(menu_line >> 8);
 	if (line_chosen)
 	{
 		a = 0xFAu;
 		ram.test_sound_timer = 0xFAu;
 		ram.test_page_step++;
 	}
-	d_2 = (d & 0xFFu) | ((uint32_t)a << 8);
-	*p_d = d_2;
+	menu_line = (menu_line & 0xFFu) | ((uint32_t)a << 8);
+	*p_menu_line = menu_line;
 	*p_line_chosen = line_chosen;
 }
 
 /* The 6 SOUND CHECK page, by its step */
-void test_sound_page(uint16_t d)
+void test_sound_page(uint16_t scroll_fraction_left)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
@@ -245,7 +244,7 @@ void test_sound_page(uint16_t d)
 		test_music_first_choice(&ignored16, &carry);
 		return;
 	case 0x621Fu:
-		test_music_choice(&d, &carry);
+		test_music_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x6221u:
 		test_music_replay(&ignored16, &carry);
@@ -257,7 +256,7 @@ void test_sound_page(uint16_t d)
 		test_sound_first_choice(&ignored16, &carry);
 		return;
 	case 0x627Bu:
-		test_sound_choice(&d, &carry);
+		test_sound_choice(&scroll_fraction_left, &carry);
 		return;
 	case 0x627Du:
 		test_sound_replay(&ignored16, &carry);
@@ -267,11 +266,11 @@ void test_sound_page(uint16_t d)
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &d, &carry);
+		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &carry);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &d, &carry);
+		test_choose_setting_run(setting, &scroll_fraction_left, &carry);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
 		test_factory_setting_apply(page_steps, &ignored16, &carry);
@@ -283,22 +282,22 @@ void test_sound_page(uint16_t d)
 }
 
 /* Waits for the first choice, then plays the sound number */
-void test_sound_first_choice(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_sound_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_chosen)
 {
-	uint16_t d = (uint16_t)*p_d;
+	uint16_t sound_test_command = (uint16_t)*p_sound_test_command;
 	uint32_t line_chosen = *p_line_chosen;
 
-	test_sound_test_first_press(&d, &line_chosen);
+	test_sound_test_first_press(&sound_test_command, &line_chosen);
 	if (line_chosen)
-		test_sound_play(&d, &line_chosen);
-	*p_d = d;
+		test_sound_play(&sound_test_command, &line_chosen);
+	*p_sound_test_command = sound_test_command;
 	*p_line_chosen = line_chosen;
 }
 
 /* NEXT SOUND or REPLAY SOUND; the timer running out steps to the next sound by itself */
-void test_sound_choice(uint16_t *p_d, uint32_t *p_line_chosen)
+void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
-	uint16_t d = (uint16_t)*p_d;
+	uint16_t menu_line = (uint16_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
 	uint16_t number_variable = 0;
 	uint8_t timer_before = 0;
@@ -308,22 +307,22 @@ void test_sound_choice(uint16_t *p_d, uint32_t *p_line_chosen)
 	if (timer_before == 1u)
 	{
 		number_variable = ADDRESS(&ram.test_sound_number);
-		d = (d & 0xFFu) | 0xAA00u;
-		d = test_sound_test_next(number_variable, d);
+		menu_line = (menu_line & 0xFFu) | 0xAA00u;
+		menu_line = test_sound_test_next(number_variable, menu_line);
 		line_chosen = test_sound_open(number_variable);
 	}
 	else
 	{
-		test_menu_update(&d, &line_chosen);
+		test_menu_update(&menu_line, &line_chosen);
 		if (line_chosen)
 		{
 			number_variable = ADDRESS(&ram.test_sound_number);
-			d = (d & 0xFFu) | 0xAA00u;
-			d = test_sound_test_next(number_variable, d);
+			menu_line = (menu_line & 0xFFu) | 0xAA00u;
+			menu_line = test_sound_test_next(number_variable, menu_line);
 			line_chosen = test_sound_open(number_variable);
 		}
 	}
-	*p_d = d;
+	*p_menu_line = menu_line;
 	*p_line_chosen = line_chosen;
 }
 
@@ -337,19 +336,19 @@ uint32_t test_sound_open(uint16_t tiles)
 }
 
 /* Plays the sound number again after the page is printed */
-void test_sound_replay(uint16_t *p_d, uint32_t *p_carry)
+void test_sound_replay(uint16_t *p_sound_test_command, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint16_t d = 0;
 
 	ram.test_page_step--;
-	*p_d = d;
-	test_sound_play(p_d, &carry);
+	*p_sound_test_command = d;
+	test_sound_play(p_sound_test_command, &carry);
 	*p_carry = carry;
 }
 
 /* Plays sound number 5916 from the effects' list */
-void test_sound_play(uint16_t *p_d, uint32_t *p_carry)
+void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint8_t number = 0;
@@ -360,6 +359,6 @@ void test_sound_play(uint16_t *p_d, uint32_t *p_carry)
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
 	carry = vector_queue_sound(sound_test_command);
-	*p_d = sound_test_command;
+	*p_sound_test_command = sound_test_command;
 	*p_carry = carry;
 }

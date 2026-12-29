@@ -237,23 +237,24 @@ uint16_t shaking_scenery_start(struct object *object)
 uint16_t scenery_block_floor(struct object *object)
 {
 	uint8_t column = 0, control = 0, floor_column = 0, no_floor = 0, old_cell = 0;
-	uint16_t floor_cell = 0, floor_place = 0, floor_start = 0;
+	uint16_t cell_address = 0, floor_cell = 0;
+	struct floor_cell *floor_place = NULL;
 	uint8_t cell_or_column = 0, floor_row_high = 0;
 	uint8_t blocked = 0, floor_column_2 = 0, columns_to_block = 0;
 	uint16_t floor_row = 0;
 
 	blocked = object->blocked;
 	object->blocked = blocked + 1u;
-	floor_cell_under(object, &floor_start, &floor_cell);
+	floor_cell_under(object, &cell_address, &floor_cell);
 	old_cell = (uint8_t)(floor_cell >> 8);
 	cell_or_column = old_cell;
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
 	object->scenery.floor_cell = cell_or_column;
-	object->scenery.floor_start = floor_start;
-	floor_row_high = floor_start >> 8;
-	cell_or_column = (uint8_t)floor_start;
+	object->scenery.floor_start = cell_address;
+	floor_row_high = cell_address >> 8;
+	cell_or_column = (uint8_t)cell_address;
 	floor_column = cell_or_column;
 	object->scenery.floor_column = floor_column;
 	object->scenery.floor_row = ((uint32_t)floor_row_high << 8) | (floor_column & 0xC0u);
@@ -265,8 +266,8 @@ uint16_t scenery_block_floor(struct object *object)
 	{
 		floor_row = object->scenery.floor_row;
 		column &= 0x3Fu;
-		floor_place = floor_row + column;
-		mem_write8(floor_place, no_floor);
+		floor_place = FLOOR_CELL(floor_row + column);
+		floor_place->value = no_floor;
 		column++;
 		columns_to_block = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_block - 1u;
@@ -274,7 +275,7 @@ uint16_t scenery_block_floor(struct object *object)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	return floor_place;
+	return ADDRESS(floor_place);
 }
 
 /* Runs the scenery's shake by its substep. */
@@ -481,7 +482,7 @@ struct object *shaking_scenery_drop_food(struct object *object)
 	if (food_left == 1u)
 		object->vitality = 0u;
 	food_left_2 = object->shaking_scenery.food_left;
-	pattern_byte = mem_read8(food_data + (food_left_2 & 0xFu));
+	pattern_byte = FOOD_PATTERN(food_data + (food_left_2 & 0xFu));
 	ram.food_state = pattern_byte;
 	if (ram.player_count <= (pattern_byte >> 1) >> 1)
 	{

@@ -64,9 +64,12 @@ void high_scores_show_first(void)
 void high_scores_wave_out(void)
 {
 	uint8_t control = 0, height = 0, wave = 0;
-	uint16_t command = 0, line_scroll = 0, sprite = 0;
+	uint16_t command = 0;
+	struct sprite_entry *sprite = NULL;
+	struct word_variable *line_scroll = NULL;
 	uint8_t wait_left = 0, discarded_read = 0, rows_left = 0;
-	uint16_t wave_product = 0, row_scroll = 0, row_scroll_at = 0;
+	uint16_t wave_product = 0, row_scroll = 0;
+	struct word_variable *row_scroll_at = NULL;
 
 	wait_left = (uint8_t)(ram.scene_timer >> 8u);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
@@ -80,7 +83,7 @@ void high_scores_wave_out(void)
 		ram.game_step++;
 		return;
 	}
-	line_scroll = tile_chip_layer_a_x;
+	line_scroll = WORD_VARIABLE(tile_chip_layer_a_x);
 	ram.wave_lines_left = 0u;
 	ram.table_wave_offset = 0xDu * (uint8_t)ram.frame_count;
 	do
@@ -89,8 +92,8 @@ void high_scores_wave_out(void)
 		row_scroll = wave_product - 0x7001u;
 		wave = (uint8_t)row_scroll;
 		row_scroll_at = line_scroll;
-		line_scroll = row_scroll_at + 2u;
-		mem_write16(row_scroll_at, ((uint32_t)(row_scroll >> 8) << 8) | wave);
+		line_scroll = AFTER(row_scroll_at, 1);
+		row_scroll_at->value = ((uint32_t)(row_scroll >> 8) << 8) | wave;
 		ram.table_wave_offset = wave;
 		rows_left = ram.wave_lines_left;
 		ram.wave_lines_left = rows_left - 1u;
@@ -99,14 +102,14 @@ void high_scores_wave_out(void)
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	sprite = 0x2000u;
-	while (mem_read8(sprite) != 0u)
+	sprite = SPRITE_ENTRY(0x2000u);
+	while (sprite->flags != 0u)
 	{
 		height = 0xDu * ram.table_wave_offset;
 		if (height < 0x30u)
 			height = 0x30u;
-		mem_write8(sprite + 0xBu, height);
-		sprite += 0x10u;
+		sprite->zoom_x = height;
+		sprite = AFTER(sprite, 1);
 	}
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
@@ -173,12 +176,13 @@ void high_scores_print_entries(uint16_t entry, uint16_t first_place)
 {
 	uint32_t carry = 0, half_carry = 0;
 	uint8_t icon_frame = 0, place = 0, tens = 0;
-	uint16_t entry_icon = 0, icons = 0, letter_and_colour = 0, sprite = 0;
+	uint16_t entry_icon = 0, icons = 0, letter_and_colour = 0;
+	struct sprite_entry *sprite = NULL;
 	uint8_t saved_entry_low = 0, saved_entry_high = 0, digits_low_then_icon = 0, digits_high_then_sprite_low = 0, sprite_high = 0;
 	uint8_t place_tens = 0, initials_to_print = 0, digits_left = 0, entries_left = 0;
 	uint16_t place_tens_x = 0, x_after_tens = 0, initial_at = 0, initial_x = 0, x_after_initial = 0, score_at = 0, bcd_score = 0, digits = 0, digits_shifted = 0, stored_digits = 0, digit_x = 0, x_after_digit = 0, entry_y = 0, next_entry_y = 0;
 
-	sprite = 0x2000u;
+	sprite = SPRITE_ENTRY(0x2000u);
 	ram.table_place = first_place >> 8;
 	ram.table_entries_left = 5u;
 	ram.sprite_text_x = 0x88u;
@@ -243,8 +247,8 @@ void high_scores_print_entries(uint16_t entry, uint16_t first_place)
 		ram.sprite_text_x = 0x128u;
 		digits_low_then_icon = mem_read8(entry_icon);
 		icons = high_score_icons_ADDRESS;
-		sprite_high = sprite >> 8;
-		digits_high_then_sprite_low = (uint8_t)sprite;
+		sprite_high = ADDRESS(sprite) >> 8;
+		digits_high_then_sprite_low = (uint8_t)ADDRESS(sprite);
 		icon_frame = ((((uint8_t)(((uint16_t)(((uint32_t)sprite_high << 8) | digits_high_then_sprite_low) >> 3) + (uint8_t)ram.frame_count) >> 1) >> 1) >> 1) >> 1;
 		if ((icon_frame & 4u) == 0u)
 			icon_frame = 0u;
@@ -266,7 +270,7 @@ void high_scores_print_entries(uint16_t entry, uint16_t first_place)
 
 /* Puts a letter as a sprite of the given colour at the current place, into the next sprite of the sprite
    RAM. */
-uint16_t print_sprite_letter(uint16_t sprite, uint16_t letter_and_colour)
+struct sprite_entry *print_sprite_letter(struct sprite_entry *sprite, uint16_t letter_and_colour)
 {
 	uint16_t colour = 0;
 	uint8_t saved_colour = 0;
@@ -279,12 +283,12 @@ uint16_t print_sprite_letter(uint16_t sprite, uint16_t letter_and_colour)
 }
 
 /* Unused: would put a sprite code taken from a table, colour 0F, into the next sprite. */
-void unused_print_sprite_code(uint16_t sprite_codes, uint16_t sprite)
+void unused_print_sprite_code(uint16_t sprite_codes, struct sprite_entry *sprite)
 {
 	uint16_t colour = 0;
 	uint16_t sprite_code = 0;
 
-	sprite_code = mem_read16(sprite_codes + (int8_t)((uint32_t)ram.sprite_code_index << 1));
+	sprite_code = SPRITE_CODE(sprite_codes + (int8_t)((uint32_t)ram.sprite_code_index << 1));
 	ram.sprite_text_code = sprite_code;
 	colour = 0xFu;
 	put_sprite(sprite, colour);
@@ -292,7 +296,7 @@ void unused_print_sprite_code(uint16_t sprite_codes, uint16_t sprite)
 
 /* Writes a sprite straight into the sprite RAM: the code, the current place, the given colour, at normal
    size; then moves on to the next sprite. */
-uint16_t put_sprite(uint16_t sprite, uint16_t colour)
+struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour)
 {
 	uint8_t control = 0;
 	uint8_t saved_flags = 0;
@@ -302,17 +306,17 @@ uint16_t put_sprite(uint16_t sprite, uint16_t colour)
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	io_write8(sprite, saved_flags | 0x80u);
-	mem_write16(sprite + 0xCu, colour | 0x20u);
+	sprite->flags = saved_flags | 0x80u;
+	sprite->priority_and_colour = colour | 0x20u;
 	sprite_code = ram.sprite_text_code;
-	mem_write16(sprite + 2u, sprite_code);
+	sprite->code = sprite_code;
 	sprite_x = ram.sprite_text_x;
-	mem_write16(sprite + 6u, sprite_x);
+	sprite->x = sprite_x;
 	sprite_y = ram.sprite_text_y;
-	mem_write16(sprite + 4u, sprite_y);
-	mem_write16(sprite + 8u, 0x40u);
-	mem_write16(sprite + 0xAu, 0x40u);
-	sprite += 0x10u;
+	sprite->y = sprite_y;
+	sprite->zoom_y_word = 0x40u;
+	sprite->zoom_x_word = 0x40u;
+	sprite = AFTER(sprite, 1);
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
@@ -320,21 +324,21 @@ uint16_t put_sprite(uint16_t sprite, uint16_t colour)
 }
 
 /* The attract's high score step, by mode_phase */
-void attract_high_scores(uint16_t palette_job)
+void attract_high_scores(uint16_t controls_port)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
 	case 0:
-		high_scores_start(palette_job);
+		high_scores_start(controls_port);
 		return;
 	case 2:
 		high_scores_draw_background();
 		return;
 	case 4:
-		high_scores_show(palette_job);
+		high_scores_show(controls_port);
 		return;
 	case 6:
-		high_scores_close(palette_job);
+		high_scores_close(controls_port);
 		return;
 	}
 }

@@ -320,7 +320,7 @@ uint16_t stage_7_scene_new_object(void)
 }
 
 /* Stage 7's closing scene: stops the sound, loads its colours and clears the screen. */
-uint16_t stage_7_end_set_up(uint16_t palette_job)
+uint16_t stage_7_end_set_up(uint16_t controls_port)
 {
 	uint16_t command = 0, ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0;
 	uint8_t old_scene_state = 0;
@@ -333,7 +333,7 @@ uint16_t stage_7_end_set_up(uint16_t palette_job)
 	vector_queue_sound_always(command);
 	ram.palette_request_kind = 1u;
 	request = 0xC8Cu;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(controls_port, request);
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
@@ -346,28 +346,28 @@ uint16_t stage_7_end_set_up(uint16_t palette_job)
 }
 
 /* Stage 7's closing scene: Channel 6's area 1 with its colours. */
-uint16_t stage_7_end_show(uint16_t u)
+uint16_t stage_7_end_show(uint16_t controls_port)
 {
 	uint16_t ignored16 = 0, layer_and_columns = 0, request = 0;
 	uint8_t old_scene_state = 0;
 
 	if (ram.layer_clear_pending != 0u)
-		return u;
+		return controls_port;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x8Cu;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &u);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &controls_port);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.palette_request_kind = 3u;
 	request = 0x7A53u;
-	u = vector_palette_request(u, request);
+	controls_port = vector_palette_request(controls_port, request);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	return u;
+	return controls_port;
 }
 
 /* Stage 7's closing scene: puts the kind-A4 object moving off and the players who played aboard it. */
@@ -485,7 +485,7 @@ void stage_7_end_take_off(void)
 }
 
 /* Stage 7's closing scene: the kind-A4 object slows down until it is in place (no scenario reaches it). */
-uint16_t stage_7_end_slow_down(uint16_t u)
+uint16_t stage_7_end_slow_down(uint16_t controls_port)
 {
 	uint16_t z_speed = 0;
 	uint8_t old_scene_state = 0;
@@ -499,18 +499,18 @@ uint16_t stage_7_end_slow_down(uint16_t u)
 	if ((int16_t)OBJECT_NUMBER(8)->x > 0x130)
 	{
 		stage_7_end_zoom_riders();
-		return u;
+		return controls_port;
 	}
 	io_write16(scene_wait, 0x100u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	return stage_7_end_finish(u);
+	return stage_7_end_finish(controls_port);
 }
 
 /* Stage 7's closing scene: after its time, it is over and the objects are cleared. */
-uint16_t stage_7_end_finish(uint16_t u)
+uint16_t stage_7_end_finish(uint16_t controls_port)
 {
-	uint16_t ignored16 = 0, u_2 = 0;
+	uint16_t ignored16 = 0, u = 0;
 	uint16_t finish_wait = 0;
 
 	OBJECT_NUMBER(8)->z_speed--;
@@ -519,11 +519,11 @@ uint16_t stage_7_end_finish(uint16_t u)
 	if (finish_wait != 1u)
 	{
 		stage_7_end_zoom_riders();
-		return u;
+		return controls_port;
 	}
-	vector_clear_objects(&ignored16, &u_2);
+	vector_clear_objects(&ignored16, &u);
 	ram.scene_running = 0u;
-	return u_2;
+	return u;
 }
 
 /* Stage 7's closing scene: the kind-A4 object and its riders drawn zoomed, the riders moving with it. */

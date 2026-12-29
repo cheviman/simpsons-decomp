@@ -12,10 +12,10 @@
 #include "game.h"
 
 /* Runs the game start's portraits screen and counts the players' presses */
-void game_start_portraits(uint16_t u)
+void game_start_portraits(uint16_t palette_job)
 {
 	uint8_t wait = 0;
-	uint16_t controls = 0;
+	struct player_input *controls = NULL;
 	uint8_t old_skip_wait = 0, players_left = 0;
 
 	ram.scene_running = 0u;
@@ -23,7 +23,7 @@ void game_start_portraits(uint16_t u)
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_subphase << 1))
 	{
 	case 0:
-		game_start_draw_portraits(u);
+		game_start_draw_portraits(palette_job);
 		break;
 	case 2:
 		game_start_run_portraits();
@@ -36,7 +36,7 @@ void game_start_portraits(uint16_t u)
 	ram.skip_wait = wait;
 	if (wait < 0x20u)
 		return;
-	controls = ADDRESS(&ram.player_controls) + 0x2u;
+	controls = PLAYER_INPUT(ADDRESS(&ram.player_controls) + 0x2u);
 	ram.portrait_player_bit = 1u;
 	ram.portrait_players_left = 4u;
 	do
@@ -45,19 +45,19 @@ void game_start_portraits(uint16_t u)
 		{
 			if (ram.separate_coin_slots != 0u)
 			{
-				if ((mem_read8(controls) & 0xB0u) != 0u)
+				if ((controls->now & 0xB0u) != 0u)
 				{
 					ram.skip_wait = 0u;
 					ram.scene_running++;
 				}
 			}
-			else if ((mem_read8(controls) & 0xB0u) != 0u)
+			else if ((controls->now & 0xB0u) != 0u)
 			{
 				ram.skip_wait = 0u;
 				ram.scene_running++;
 			}
 		}
-		controls += 4u;
+		controls = AFTER(controls, 1);
 		ram.portrait_player_bit = (uint32_t)ram.portrait_player_bit << 1;
 		players_left = ram.portrait_players_left;
 		ram.portrait_players_left = players_left - 1u;
@@ -68,19 +68,20 @@ void game_start_portraits(uint16_t u)
 void game_start_join_players(void)
 {
 	uint8_t count = 0;
-	uint16_t controls = 0, slot_credit = 0;
+	struct coin_slot *slot_credit = NULL;
+	struct player_input *controls = NULL;
 	uint8_t slots_left = 0, players_left = 0;
 
 	if (ram.separate_coin_slots != 0u)
 	{
-		slot_credit = ADDRESS(&ram.slot_credits);
+		slot_credit = COIN_SLOT(ADDRESS(&ram.slot_credits));
 		ram.join_bit_or_slots = 4u;
 		ram.join_slot_bit = 1u;
 		do
 		{
-			if (mem_read16(slot_credit) != 0u)
+			if (slot_credit->own_credits != 0u)
 				ram.players_joined |= ram.join_slot_bit;
-			slot_credit += 8u;
+			slot_credit = AFTER(slot_credit, 1);
 			ram.join_slot_bit = (uint32_t)ram.join_slot_bit << 1;
 			slots_left = ram.join_bit_or_slots;
 			ram.join_bit_or_slots = slots_left - 1u;
@@ -89,14 +90,14 @@ void game_start_join_players(void)
 	}
 	if (ram.credits == 0u)
 		return;
-	controls = ADDRESS(&ram.player_controls) + 0x2u;
+	controls = PLAYER_INPUT(ADDRESS(&ram.player_controls) + 0x2u);
 	count = 4u;
 	ram.join_bit_or_slots = 1u;
 	do
 	{
-		if ((mem_read8(controls) & 0xB0u) != 0u)
+		if ((controls->now & 0xB0u) != 0u)
 			ram.players_joined |= ram.join_bit_or_slots;
-		controls += 4u;
+		controls = AFTER(controls, 1);
 		ram.join_bit_or_slots = (uint32_t)ram.join_bit_or_slots << 1;
 		players_left = count;
 		count = players_left - 1u;

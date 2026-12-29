@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 8, stage 4 (Moe's Tavern), by step_phase */
-uint32_t step_stage_4(uint16_t palette_job, uint32_t left_caller)
+uint32_t step_stage_4(uint16_t controls_port, uint32_t left_caller)
 {
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
@@ -20,10 +20,10 @@ uint32_t step_stage_4(uint16_t palette_job, uint32_t left_caller)
 		stage_4_setup();
 		return left_caller;
 	case 2:
-		stage_4_title(palette_job);
+		stage_4_title(controls_port);
 		return left_caller;
 	case 4:
-		return stage_4_begin(palette_job, left_caller);
+		return stage_4_begin(controls_port, left_caller);
 	case 6:
 		stage_4_opening();
 		return left_caller;
@@ -60,11 +60,11 @@ void stage_4_setup(void)
 }
 
 /* Stage 4's title card, run by bank 13 */
-void stage_4_title(uint16_t palette_job)
+void stage_4_title(uint16_t controls_port)
 {
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_title_card(palette_job);
+	stage_title_card(controls_port);
 }
 
 /* Stage 4's start: its palettes and palette effect, scroll and music, map scene 88 on both layers, its

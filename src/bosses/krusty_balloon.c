@@ -279,7 +279,7 @@ void krusty_balloon_fly_up(struct object *object)
 /* Knocked up, step 1: drops onto its target (krusty_balloon_stomp). */
 void krusty_balloon_knocked_up_stomp(struct object *object, uint16_t u)
 {
-	krusty_balloon_stomp(object, u);
+	krusty_balloon_stomp(object, OBJECT(u));
 }
 
 /* Flinching (state -1): wobbles through its four squash steps, then goes back to chasing. */
@@ -489,7 +489,8 @@ void krusty_balloon_bounce_up(struct object *object)
 void krusty_balloon_chase(struct object *object)
 {
 	uint32_t chase_ended = 0;
-	uint16_t animation_number = 0, heading = 0, target = 0;
+	uint16_t animation_number = 0, heading = 0;
+	struct object *target = NULL;
 	uint8_t animation = 0, direction = 0;
 
 	krusty_balloon_check_over_target(object, &target, &chase_ended);
@@ -603,7 +604,7 @@ void krusty_balloon_attack_end(struct object *object, uint16_t target)
 	attack_object->flags = 0u;
 	object->krusty_balloon.attack_object = 0u;
 	krusty_balloon_start_chase(object);
-	krusty_balloon_keep_target(object, target);
+	krusty_balloon_keep_target(object, OBJECT(target));
 }
 
 /* Throwing (state 3): runs its step (field 28). */
@@ -789,7 +790,7 @@ void krusty_balloon_volley_shrink(struct object *object, uint16_t u)
 	object->y = stomp_y;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	krusty_balloon_stomp(object, u);
+	krusty_balloon_stomp(object, OBJECT(u));
 }
 
 /* Stomping (state 4): runs its step (field 28). */
@@ -882,7 +883,7 @@ void krusty_balloon_wait_for_target(struct object *object)
 	if (state != 4u)
 	{
 		krusty_balloon_start_chase(object);
-		krusty_balloon_keep_target(object, ADDRESS(target_player));
+		krusty_balloon_keep_target(object, target_player);
 		return;
 	}
 	object->state = state;
@@ -919,7 +920,7 @@ void krusty_balloon_check_hit(struct object *object)
 
 /* Starts an attack when its target is just in front of it (up to 10 in y) and 10 to 40 away in x;
    without a target in play waits for one. */
-void krusty_balloon_check_over_target(struct object *object, uint16_t *p_other_object, uint32_t *p_chase_ended)
+void krusty_balloon_check_over_target(struct object *object, struct object **p_other_object, uint32_t *p_chase_ended)
 {
 	uint32_t chase_ended = *p_chase_ended;
 	uint8_t distance_high = 0, distance_low = 0, slot_list = 0;
@@ -1008,7 +1009,7 @@ void krusty_balloon_check_over_target(struct object *object, uint16_t *p_other_o
 			}
 		}
 	}
-	*p_other_object = ADDRESS(other_object);
+	*p_other_object = other_object;
 	*p_chase_ended = chase_ended;
 }
 
@@ -1072,7 +1073,7 @@ void krusty_balloon_aim(struct object *object)
 
 /* Keeps its target (field 2B) for 40 frames, then takes the one the search gives; without one in play
    waits for one. */
-void krusty_balloon_keep_target(struct object *object, uint16_t target)
+void krusty_balloon_keep_target(struct object *object, struct object *target)
 {
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0;
@@ -1104,7 +1105,7 @@ void krusty_balloon_keep_target(struct object *object, uint16_t target)
 		}
 	}
 	object->krusty_balloon.target_time = 0x40u;
-	object->krusty_balloon.target = target;
+	object->krusty_balloon.target = ADDRESS(target);
 	leftover_y = ADDRESS(target_player);
 }
 
@@ -1334,7 +1335,7 @@ void krusty_balloon_rebound_end(struct object *object, uint16_t target)
 	object->z_speed = 0;
 	object->z = 0x20u;
 	object->flags |= 0x40u;
-	krusty_balloon_keep_target(object, target);
+	krusty_balloon_keep_target(object, OBJECT(target));
 	krusty_balloon_start_chase(object);
 }
 
@@ -1447,7 +1448,7 @@ void krusty_balloon_hit(struct object *object)
 
 /* Drops onto its target (state 4): can not be hurt, hit box 5, flies toward the target falling fast with
    animation 1. */
-void krusty_balloon_stomp(struct object *object, uint16_t u)
+void krusty_balloon_stomp(struct object *object, struct object *u)
 {
 	uint32_t carry = 0;
 	uint8_t angle = 0;
@@ -1457,7 +1458,7 @@ void krusty_balloon_stomp(struct object *object, uint16_t u)
 	box_number = 0x500u;
 	krusty_balloon_set_hit_box(object, box_number);
 	find_nearest_player(object, &u, &ignored16, &carry);
-	direction = vector_direction_to(object, OBJECT(u));
+	direction = vector_direction_to(object, u);
 	angle = (uint8_t)(direction >> 8);
 	direction_and_speed = ((uint32_t)angle << 8) | 0xC0u;
 	vector_set_speed_by_direction(object, direction_and_speed);

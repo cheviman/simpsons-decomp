@@ -1079,13 +1079,13 @@ void fat_goon_descent_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t descent_start = 0, ignored16 = 0, ignored16_2 = 0;
-	struct object *carried_object = NULL;
+	struct object *child = NULL;
 	uint8_t parameter = 0, state = 0;
 	uint16_t first_x = 0, x_speed = 0;
 
 	fat_goon_setup(object);
 	leftover_y = fat_goon_descent_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &carried_object, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
 		object->timer = 0u;
@@ -1093,7 +1093,7 @@ void fat_goon_descent_start(struct object *object)
 		object->state = 2u;
 		return;
 	}
-	object->fat_goon.carried_object = ADDRESS(carried_object);
+	object->fat_goon.carried_object = ADDRESS(child);
 	object->animation = 0xAFu;
 	object->timer = 0x68u;
 	parameter = object->parameter;
