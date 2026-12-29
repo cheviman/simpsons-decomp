@@ -366,6 +366,7 @@ void stage_8_entrance(uint16_t u)
    layers, its spawns and objects */
 uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0u;
@@ -394,7 +395,7 @@ uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_area = 1u;
 	set_area_tile_banks();
 	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	left_caller = start_stage_objects(left_caller);
@@ -411,6 +412,7 @@ uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
    and both layers drawn again without their offsets */
 void stage_8_opening(void)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, layer_and_columns = 0, u = 0;
 
@@ -421,7 +423,7 @@ void stage_8_opening(void)
 		ram.window_bank = 0x13u;
 		set_lines(ram.window_bank);
 		stage_scroll(u);
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 		return;
 	}
 	ram.stage_part++;
@@ -431,13 +433,13 @@ void stage_8_opening(void)
 	ram.layer_a_offset_y = 0u;
 	ram.layer_b_offset_y = 0u;
 	layer_and_columns = 0x40u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x140u;
 	u = draw_layer_columns_with_floor_map(layer_and_columns);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 }
 
 /* A frame of stage 8's first part; when boss_arrived is set the music moves to the stage's next part */
@@ -470,6 +472,7 @@ uint32_t stage_8_first_part_exit(uint32_t left_caller)
    stage_cue lets Mr. Burns' robot come in */
 uint32_t stage_8_story(uint16_t u, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -488,7 +491,7 @@ uint32_t stage_8_story(uint16_t u, uint32_t left_caller)
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 	return left_caller;
 }
 
@@ -496,6 +499,7 @@ uint32_t stage_8_story(uint16_t u, uint32_t left_caller)
    until it moves the phase on */
 uint32_t stage_8_robot_entrance(uint32_t left_caller)
 {
+	struct object *ignored_object_2 = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -508,7 +512,7 @@ uint32_t stage_8_robot_entrance(uint32_t left_caller)
 	run_list_1_objects(&ignored16, &left_caller);
 	left_caller = run_enemies(left_caller);
 	run_child_objects(ignored16);
-	update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+	update_players(&ignored_object_2, &ignored16, &ignored16_3, &carry);
 	return left_caller;
 }
 
@@ -546,6 +550,7 @@ uint32_t stage_8_exit(uint32_t left_caller)
 /* Stage 8's closing story script for the actor (bank 1F) until it clears scene_running */
 uint32_t stage_8_closing_scene(uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 
@@ -560,7 +565,7 @@ uint32_t stage_8_closing_scene(uint32_t left_caller)
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 	return left_caller;
 }
 

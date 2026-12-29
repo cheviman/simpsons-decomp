@@ -354,6 +354,7 @@ void story_1_wait_layers(void)
    (stage 1) */
 void story_1_run(uint16_t u)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -371,7 +372,7 @@ void story_1_run(uint16_t u)
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
 	}
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 }
 
 /* Step 5, the second story: only sets the step's scene and moves on; the story plays in the next stage's

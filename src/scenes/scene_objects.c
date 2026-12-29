@@ -12,11 +12,12 @@
 #include "game.h"
 
 /* A scripted scene: puts the given record of object_12_placements and hands back its object. */
-uint16_t scene_put_placement(uint16_t default_object, uint16_t record_number)
+struct object *scene_put_placement(struct object *default_object, uint16_t record_number)
 {
 	uint32_t shifted_bit = 0;
 	uint8_t value_high = 0, value_low = 0;
-	uint16_t object = 0, place = 0, placement = 0;
+	uint16_t place = 0, placement = 0;
+	struct object *object = NULL;
 	uint16_t exchanged = 0, placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, placement_z = 0;
 	uint32_t kind_halfword = 0;
 
@@ -32,28 +33,28 @@ uint16_t scene_put_placement(uint16_t default_object, uint16_t record_number)
 	shifted_bit = (int8_t)value_low < 0;
 	placement_record = object_12_placements_ADDRESS + (((((uint32_t)value_high << 1) | shifted_bit) << 8) | (uint8_t)((uint32_t)value_low << 1));
 	place = placement_record + 2u;
-	object = PLACEMENT(placement_record)->object;
-	if (object == 0xFFFFu)
+	object = OBJECT(PLACEMENT(placement_record)->object);
+	if (ADDRESS(object) == 0xFFFFu)
 		object = default_object;
-	OBJECT(object)->flags = 0x80u;
+	object->flags = 0x80u;
 	kind_at = place;
 	kind = PLACEMENT(kind_at - 0x2u)->kind;
 	kind_halfword = ((uint32_t)(kind >> 8) << 8) | (uint8_t)(kind | 0x80u);
-	OBJECT(object)->kind = (uint8_t)(kind_halfword >> 8u);
-	OBJECT(object)->animation = (uint8_t)kind_halfword;
+	object->kind = (uint8_t)(kind_halfword >> 8u);
+	object->animation = (uint8_t)kind_halfword;
 	x_at = kind_at + 2u;
 	placement = x_at + 2u;
 	placement_x = PLACEMENT(x_at - 0x4u)->x;
 	value_high = (uint8_t)(placement_x >> 8);
 	value_low = (uint8_t)placement_x;
 	if ((uint16_t)(((uint32_t)value_high << 8) | value_low) != 0xFFFFu)
-		OBJECT(object)->x = ((uint32_t)value_high << 8) | value_low;
-	OBJECT(object)->y = 0x80u;
+		object->x = ((uint32_t)value_high << 8) | value_low;
+	object->y = 0x80u;
 	placement_z = PLACEMENT(placement - 0x6u)->z;
 	value_high = (uint8_t)(placement_z >> 8);
 	value_low = (uint8_t)placement_z;
 	if ((uint16_t)(((uint32_t)value_high << 8) | value_low) != 0xFFFFu)
-		OBJECT(object)->z = ((uint32_t)value_high << 8) | value_low;
+		object->z = ((uint32_t)value_high << 8) | value_low;
 	return object;
 }
 

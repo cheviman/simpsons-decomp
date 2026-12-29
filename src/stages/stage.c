@@ -15,6 +15,7 @@
    runs until it clears scene_running, then the stage plays; in the attract's demo it is skipped at once */
 uint16_t stage_opening(void)
 {
+	struct object *ignored_object_3 = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 	uint16_t routine_record = 0;
@@ -23,7 +24,7 @@ uint16_t stage_opening(void)
 	{
 		ram.step_phase++;
 		check_collisions(&ignored16, &ignored16_2);
-		update_players(&ignored16_3, &u, &ignored16_2, &carry);
+		update_players(&ignored_object_3, &u, &ignored16_2, &carry);
 		return u;
 	}
 	ram.scene_running = 1u;
@@ -69,12 +70,12 @@ uint16_t stage_opening(void)
 	if (ram.scene_running != 0u)
 	{
 		check_collisions(&ignored16, &ignored16_2);
-		update_players(&ignored16_3, &u, &ignored16_2, &carry);
+		update_players(&ignored_object_3, &u, &ignored16_2, &carry);
 		return u;
 	}
 	ram.step_phase++;
 	check_collisions(&ignored16, &ignored16_2);
-	update_players(&ignored16_3, &u, &ignored16_2, &carry);
+	update_players(&ignored_object_3, &u, &ignored16_2, &carry);
 	return u;
 }
 
@@ -82,6 +83,7 @@ uint16_t stage_opening(void)
    the players' handling and the check that someone still plays */
 void stage_play_frame(uint16_t *p_u, uint32_t *p_left_caller)
 {
+	struct object *ignored_object_3 = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 
@@ -99,11 +101,11 @@ void stage_play_frame(uint16_t *p_u, uint32_t *p_left_caller)
 	player_run_all();
 	ram.window_bank = 0x1Fu;
 	set_lines(ram.window_bank);
-	u = players_update_second_sprites();
+	u = ADDRESS(players_update_second_sprites());
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(u);
-	update_players(&ignored16_3, &u, &ignored16_2, &carry);
+	update_players(&ignored_object_3, &u, &ignored16_2, &carry);
 	u = game_phase_check(u);
 	*p_u = u;
 }
@@ -139,13 +141,14 @@ void set_scroll_y(uint16_t scroll_y)
 /* Marks the stage over for the players' objects, clears the enemies and moves to the next phase */
 uint16_t stage_over(void)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, u = 0;
 
 	io_write8(players_stop_request, 1u);
 	clear_enemy_objects();
 	ram.step_phase++;
-	update_players(&ignored16, &u, &ignored16_2, &carry);
+	update_players(&ignored_object, &u, &ignored16_2, &carry);
 	return u;
 }
 
@@ -153,6 +156,7 @@ uint16_t stage_over(void)
    the next phase starts and it returns done (carry) */
 void stage_players_exit(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_players_out)
 {
+	struct object *ignored_object_2 = NULL;
 	uint32_t players_out = *p_players_out;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 	uint8_t players_signal = 0;
@@ -163,7 +167,7 @@ void stage_players_exit(uint16_t *p_u, uint32_t *p_left_caller, uint32_t *p_play
 	ram.window_bank = 0x1Cu;
 	set_lines(ram.window_bank);
 	player_run_all();
-	update_players(&ignored16_2, &u, &ignored16_3, &players_out);
+	update_players(&ignored_object_2, &u, &ignored16_3, &players_out);
 	players_signal = io_read8(players_all_idle);
 	if (players_signal == 0u)
 		players_out = scene_routine_nothing();

@@ -13,7 +13,7 @@
 
 /* The floor map's cell at the object's place moved A pixels across and B on the floor: bits 0-3 the
    floor's height in steps of 8, bits 4-5 the sprites' priority there, bit 7 no floor. */
-void floor_at_offset(uint16_t object, uint16_t *p_offsets, uint32_t *p_no_floor)
+void floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t *p_no_floor)
 {
 	uint16_t offsets = (uint16_t)*p_offsets;
 	uint32_t no_floor = *p_no_floor;
@@ -29,13 +29,13 @@ void floor_at_offset(uint16_t object, uint16_t *p_offsets, uint32_t *p_no_floor)
 }
 
 /* The floor map's cell where the object's x speed takes it next. */
-void floor_ahead_x(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
+void floor_ahead_x(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t cell = 0, ignored16 = 0;
 	uint16_t x_speed = 0;
 
-	x_speed = OBJECT(object)->x_speed;
+	x_speed = object->x_speed;
 	ram.floor_offset_x = x_speed;
 	ram.floor_offset_y = 0;
 	*p_cell = cell;
@@ -44,14 +44,14 @@ void floor_ahead_x(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
 }
 
 /* The floor map's cell where the object's y speed takes it next. */
-void floor_ahead_y(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
+void floor_ahead_y(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t cell = 0, ignored16 = 0;
 	uint16_t y_speed = 0;
 
 	ram.floor_offset_x = 0;
-	y_speed = OBJECT(object)->y_speed;
+	y_speed = object->y_speed;
 	ram.floor_offset_y = y_speed;
 	*p_cell = cell;
 	floor_cell_at(object, &ignored16, p_cell, &no_floor);
@@ -59,15 +59,15 @@ void floor_ahead_y(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
 }
 
 /* The floor map's cell where the object's x and y speeds take it next. */
-void floor_ahead(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
+void floor_ahead(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t cell = 0, ignored16 = 0;
 	uint16_t x_speed = 0, y_speed = 0;
 
-	x_speed = OBJECT(object)->x_speed;
+	x_speed = object->x_speed;
 	ram.floor_offset_x = x_speed;
-	y_speed = OBJECT(object)->y_speed;
+	y_speed = object->y_speed;
 	ram.floor_offset_y = y_speed;
 	*p_cell = cell;
 	floor_cell_at(object, &ignored16, p_cell, &no_floor);
@@ -77,7 +77,7 @@ void floor_ahead(uint16_t object, uint16_t *p_cell, uint32_t *p_no_floor)
 /* The floor map's cell (work RAM 4000: 40 cells of 8 pixels a row) at the object's place moved by the
    8.8 offsets at 48E9 (across) and 48ED (on the floor): its address in U, its value in A (negative: no
    floor). */
-void floor_cell_at(uint16_t object, uint16_t *p_cell_address, uint16_t *p_cell, uint32_t *p_no_floor)
+void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint32_t carry = 0;
@@ -92,10 +92,10 @@ void floor_cell_at(uint16_t object, uint16_t *p_cell_address, uint16_t *p_cell, 
 	offset_low = (uint8_t)x_offset_read;
 	if ((int16_t)x_offset_read < 0)
 		ram.floor_offset_x_sign = ~ram.floor_offset_x_sign;
-	x_low_and_fraction = (((uint32_t)(OBJECT(object)->x & 0xFFu) << 8u) | OBJECT(object)->x_fraction);
+	x_low_and_fraction = (((uint32_t)(object->x & 0xFFu) << 8u) | object->x_fraction);
 	x_offset_added = ((uint32_t)offset_high << 8) | offset_low;
 	carry = (uint16_t)(x_offset_added + x_low_and_fraction) < x_offset_added;
-	x_high = (uint8_t)(OBJECT(object)->x >> 8u);
+	x_high = (uint8_t)(object->x >> 8u);
 	map_x = (((uint32_t)(uint8_t)(x_high + ram.floor_offset_x_sign + carry) << 8) | ((uint16_t)(x_offset_added + x_low_and_fraction) >> 8)) + ram.camera_x;
 	map_column_x = map_x - 0x40u;
 	carry = (map_column_x >> 8) & 1u;
@@ -107,10 +107,10 @@ void floor_cell_at(uint16_t object, uint16_t *p_cell_address, uint16_t *p_cell, 
 	offset_low = (uint8_t)y_offset_read;
 	if ((int16_t)y_offset_read < 0)
 		ram.floor_offset_y_sign = ~ram.floor_offset_y_sign;
-	y_low_and_fraction = (((uint32_t)(OBJECT(object)->y & 0xFFu) << 8u) | OBJECT(object)->y_fraction);
+	y_low_and_fraction = (((uint32_t)(object->y & 0xFFu) << 8u) | object->y_fraction);
 	y_offset_added = ((uint32_t)offset_high << 8) | offset_low;
 	carry = (uint16_t)(y_offset_added + y_low_and_fraction) < y_offset_added;
-	y_high = (uint8_t)(OBJECT(object)->y >> 8u);
+	y_high = (uint8_t)(object->y >> 8u);
 	offset_high = y_high + ram.floor_offset_y_sign + carry;
 	ram.floor_place_y = ((uint32_t)offset_high << 8) | ((uint16_t)(y_offset_added + y_low_and_fraction) >> 8);
 	row_offset = 0x40u * ((((uint8_t)((((uint32_t)offset_high << 8) | (uint8_t)((((uint32_t)offset_high << 8) | 0x70u) - ram.floor_place_y)) + ram.camera_y) >> 1) >> 1) >> 1);
@@ -126,7 +126,7 @@ void floor_cell_at(uint16_t object, uint16_t *p_cell_address, uint16_t *p_cell, 
 }
 
 /* Unused: on a floor, takes the floor cell's sprite priority under the object and marks it active. */
-void unused_take_floor_priority(uint16_t object)
+void unused_take_floor_priority(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t floor_cell = 0;
@@ -139,15 +139,15 @@ void unused_take_floor_priority(uint16_t object)
 	if ((int8_t)floor_cell >= 0)
 	{
 		ram.floor_priority_bits = floor_cell & 0x30u;
-		old_attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (old_attributes & 0xCFu) | ram.floor_priority_bits;
-		OBJECT(object)->flags = 0xC0u;
+		old_attributes = object->attributes;
+		object->attributes = (old_attributes & 0xCFu) | ram.floor_priority_bits;
+		object->flags = 0xC0u;
 	}
 }
 
 /* Sets the object's speed up to jump onto a floor the given level (in steps of 8 pixels) by how many
    steps it is above the one it is on (climb_speeds). */
-uint16_t set_climb_speed(uint16_t object, uint16_t target_level)
+uint16_t set_climb_speed(struct object *object, uint16_t target_level)
 {
 	uint16_t climb_speed_table = 0;
 	uint8_t current_level = 0;
@@ -155,16 +155,16 @@ uint16_t set_climb_speed(uint16_t object, uint16_t target_level)
 	uint16_t climb_z_speed = 0;
 
 	climb_speed_table = climb_speeds_ADDRESS;
-	floor_height = (uint8_t)OBJECT(object)->floor_z;
+	floor_height = (uint8_t)object->floor_z;
 	current_level = ((floor_height >> 1) >> 1) >> 1;
 	climb_z_speed = (uint32_t)climb_speeds[(int8_t)((uint8_t)((target_level >> 8) - current_level))] << 4;
-	OBJECT(object)->z_speed = climb_z_speed;
+	object->z_speed = climb_z_speed;
 	return climb_speed_table;
 }
 
 /* Reads the floor map under the object (its cell, its floor's height, its priority) and, while it moves,
    where its speeds take it: on another floor or no floor there, checks the way ahead. */
-uint16_t check_floor(uint16_t object, uint16_t object_2)
+uint16_t check_floor(struct object *object, uint16_t object_2)
 {
 	uint32_t negative = 0;
 	uint8_t floor_cell = 0;
@@ -172,66 +172,67 @@ uint16_t check_floor(uint16_t object, uint16_t object_2)
 	uint8_t blocked = 0, blocked_2 = 0, attributes = 0, blocked_3 = 0, next_floor_cell = 0;
 	uint16_t z = 0, floor_z = 0, x_speed = 0, y_speed = 0;
 
-	blocked = OBJECT(object)->blocked;
-	OBJECT(object)->blocked = blocked & 0x10u;
-	z = OBJECT(object)->z;
-	floor_z = OBJECT(object)->floor_z;
+	blocked = object->blocked;
+	object->blocked = blocked & 0x10u;
+	z = object->z;
+	floor_z = object->floor_z;
 	if (z != floor_z)
 	{
-		blocked_2 = OBJECT(object)->blocked;
-		OBJECT(object)->blocked = blocked_2 | 0x40u;
-		OBJECT(object)->flags |= 8u;
+		blocked_2 = object->blocked;
+		object->blocked = blocked_2 | 0x40u;
+		object->flags |= 8u;
 	}
 	cell_here = 0u;
 	floor_at_offset(object, &cell_here, &negative);
 	floor_cell = (uint8_t)(cell_here >> 8);
 	ram.floor_cell_here = floor_cell;
-	OBJECT(object)->floor_cell = floor_cell;
-	OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((floor_cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_cell = floor_cell;
+	object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
 	ram.floor_cell_probe = ram.floor_cell_here & 0x30u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | ram.floor_cell_probe;
-	x_speed = OBJECT(object)->x_speed;
+	attributes = object->attributes;
+	object->attributes = (attributes & 0xCFu) | ram.floor_cell_probe;
+	x_speed = object->x_speed;
 	if (x_speed != 0u)
 	{
 		floor_ahead(object, &cell, &negative);
 		floor_cell = (uint8_t)(cell >> 8);
 		ram.floor_cell_ahead = floor_cell;
-		OBJECT(object)->next_floor_cell = floor_cell;
+		object->next_floor_cell = floor_cell;
 		if (floor_cell != ram.floor_cell_here)
-			return check_floor_ahead(object, object_2);
-		blocked_3 = OBJECT(object)->blocked;
-		OBJECT(object)->blocked = blocked_3 & 0xEFu;
+			return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
+		blocked_3 = object->blocked;
+		object->blocked = blocked_3 & 0xEFu;
 		return object_2;
 	}
-	y_speed = OBJECT(object)->y_speed;
+	y_speed = object->y_speed;
 	if (y_speed == 0u)
 	{
-		next_floor_cell = OBJECT(object)->next_floor_cell;
+		next_floor_cell = object->next_floor_cell;
 		ram.floor_cell_ahead = next_floor_cell;
-		return check_floor_ahead(object, object_2);
+		return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
 	}
 	floor_ahead(object, &cell, &negative);
 	floor_cell = (uint8_t)(cell >> 8);
 	ram.floor_cell_ahead = floor_cell;
-	OBJECT(object)->next_floor_cell = floor_cell;
+	object->next_floor_cell = floor_cell;
 	if (floor_cell != ram.floor_cell_here)
-		return check_floor_ahead(object, object_2);
-	blocked_3 = OBJECT(object)->blocked;
-	OBJECT(object)->blocked = blocked_3 & 0xEFu;
+		return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
+	blocked_3 = object->blocked;
+	object->blocked = blocked_3 & 0xEFu;
 	return object_2;
 }
 
 /* Checks the floor where the object is going: before a step it notes the step's level and the way it met
    it (front, back, left, right) and stops, and notes whether its target is beyond it; before a gap or a
    wall it stops (sliding along one way first when it was already looking for a way round). */
-uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
+struct object *check_floor_ahead(struct object *object, struct object *object_2)
 {
 	uint32_t no_enemy_class = 0, negative = 0;
 	uint8_t blocked = 0, floor_cell = 0;
 	uint16_t cell = 0;
 	uint8_t x_speed = 0, enemy_class = 0, state = 0, action = 0, y_speed_2 = 0, blocked_2 = 0, blocked_3 = 0, blocked_4 = 0, blocked_5 = 0, step_level = 0;
-	uint16_t x_speed_2 = 0, y_speed = 0, target = 0, floor_z = 0, floor_z_2 = 0, step_height = 0, z = 0;
+	uint16_t x_speed_2 = 0, y_speed = 0, floor_z = 0, floor_z_2 = 0, step_height = 0, z = 0;
+	struct object *target = NULL;
 
 	if ((int8_t)ram.floor_cell_ahead >= 0)
 	{
@@ -245,8 +246,8 @@ uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
 			ram.floor_cell_probe = floor_cell;
 			if (((floor_cell ^ ram.floor_cell_here) & 0xFu) != 0u)
 			{
-				OBJECT(object)->enemy.step_level = ram.floor_cell_probe & 0xFu;
-				x_speed = (uint8_t)(OBJECT(object)->x_speed >> 8u);
+				object->enemy.step_level = ram.floor_cell_probe & 0xFu;
+				x_speed = (uint8_t)(object->x_speed >> 8u);
 				if ((int8_t)x_speed >= 0)
 					blocked = 0x83u;
 				else
@@ -256,34 +257,34 @@ uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
 			{
 				if (((ram.floor_cell_ahead ^ ram.floor_cell_here) & 0xFu) == 0u)
 				{
-					enemy_class = OBJECT(object)->enemy_class;
+					enemy_class = object->enemy_class;
 					no_enemy_class = enemy_class == 0u;
 					if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 					{
-						state = OBJECT(object)->state;
-						action = OBJECT(object)->action;
+						state = object->state;
+						action = object->action;
 					}
 					return object_2;
 				}
-				x_speed_2 = OBJECT(object)->x_speed;
+				x_speed_2 = object->x_speed;
 				if (x_speed_2 == 0u)
 				{
-					y_speed = OBJECT(object)->y_speed;
+					y_speed = object->y_speed;
 					if (y_speed == 0u)
 					{
-						enemy_class = OBJECT(object)->enemy_class;
+						enemy_class = object->enemy_class;
 						no_enemy_class = enemy_class == 0u;
 						if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 						{
-							state = OBJECT(object)->state;
-							action = OBJECT(object)->action;
+							state = object->state;
+							action = object->action;
 						}
 						return object_2;
 					}
 				}
 				floor_cell = ram.floor_cell_ahead;
-				OBJECT(object)->enemy.step_level = floor_cell & 0xFu;
-				y_speed_2 = (uint8_t)(OBJECT(object)->y_speed >> 8u);
+				object->enemy.step_level = floor_cell & 0xFu;
+				y_speed_2 = (uint8_t)(object->y_speed >> 8u);
 				if ((int8_t)y_speed_2 >= 0)
 					blocked = 0x81u;
 				else
@@ -293,8 +294,8 @@ uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
 		else
 		{
 			floor_cell = ram.floor_cell_probe;
-			OBJECT(object)->enemy.step_level = floor_cell & 0xFu;
-			y_speed_2 = (uint8_t)(OBJECT(object)->y_speed >> 8u);
+			object->enemy.step_level = floor_cell & 0xFu;
+			y_speed_2 = (uint8_t)(object->y_speed >> 8u);
 			if ((int8_t)y_speed_2 >= 0)
 				blocked = 0x81u;
 			else
@@ -303,13 +304,13 @@ uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
 	}
 	else
 	{
-		blocked_2 = OBJECT(object)->blocked;
+		blocked_2 = object->blocked;
 		floor_cell = blocked_2;
 		if ((floor_cell & 0x10u) == 0u)
 		{
-			OBJECT(object)->blocked = floor_cell | 0x88u;
-			OBJECT(object)->x_speed = 0;
-			OBJECT(object)->y_speed = 0;
+			object->blocked = floor_cell | 0x88u;
+			object->x_speed = 0;
+			object->y_speed = 0;
 			return object_2;
 		}
 		floor_ahead_x(object, &cell, &negative);
@@ -322,27 +323,27 @@ uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
 			ram.floor_cell_probe = floor_cell;
 			if ((int8_t)floor_cell < 0)
 			{
-				OBJECT(object)->blocked = floor_cell | 0x88u;
-				OBJECT(object)->x_speed = 0;
-				OBJECT(object)->y_speed = 0;
+				object->blocked = floor_cell | 0x88u;
+				object->x_speed = 0;
+				object->y_speed = 0;
 				return object_2;
 			}
-			OBJECT(object)->x_speed = 0;
+			object->x_speed = 0;
 			ram.floor_cell_ahead = floor_cell;
 			if (((floor_cell ^ ram.floor_cell_here) & 0xFu) == 0u)
 			{
-				enemy_class = OBJECT(object)->enemy_class;
+				enemy_class = object->enemy_class;
 				no_enemy_class = enemy_class == 0u;
 				if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 				{
-					state = OBJECT(object)->state;
-					action = OBJECT(object)->action;
+					state = object->state;
+					action = object->action;
 				}
 				return object_2;
 			}
 			floor_cell = ram.floor_cell_probe;
-			OBJECT(object)->enemy.step_level = floor_cell & 0xFu;
-			y_speed_2 = (uint8_t)(OBJECT(object)->y_speed >> 8u);
+			object->enemy.step_level = floor_cell & 0xFu;
+			y_speed_2 = (uint8_t)(object->y_speed >> 8u);
 			if ((int8_t)y_speed_2 >= 0)
 				blocked = 0x81u;
 			else
@@ -350,93 +351,93 @@ uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
 		}
 		else
 		{
-			OBJECT(object)->y_speed = 0;
+			object->y_speed = 0;
 			ram.floor_cell_ahead = floor_cell;
 			if (((floor_cell ^ ram.floor_cell_here) & 0xFu) == 0u)
 			{
-				enemy_class = OBJECT(object)->enemy_class;
+				enemy_class = object->enemy_class;
 				no_enemy_class = enemy_class == 0u;
 				if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 				{
-					state = OBJECT(object)->state;
-					action = OBJECT(object)->action;
+					state = object->state;
+					action = object->action;
 				}
 				return object_2;
 			}
-			OBJECT(object)->enemy.step_level = ram.floor_cell_probe & 0xFu;
-			x_speed = (uint8_t)(OBJECT(object)->x_speed >> 8u);
+			object->enemy.step_level = ram.floor_cell_probe & 0xFu;
+			x_speed = (uint8_t)(object->x_speed >> 8u);
 			if ((int8_t)x_speed >= 0)
 				blocked = 0x83u;
 			else
 				blocked = 0x82u;
 		}
 	}
-	blocked_3 = OBJECT(object)->blocked;
+	blocked_3 = object->blocked;
 	blocked |= blocked_3;
-	OBJECT(object)->blocked = blocked;
+	object->blocked = blocked;
 	if ((blocked & 0x40u) == 0u)
 	{
-		target = OBJECT(object)->target;
+		target = OBJECT(object->target);
 		object_2 = target;
-		floor_z = OBJECT(object_2)->floor_z;
-		floor_z_2 = OBJECT(object)->floor_z;
+		floor_z = object_2->floor_z;
+		floor_z_2 = object->floor_z;
 		if (floor_z != floor_z_2)
 		{
-			OBJECT(object)->x_speed = 0;
-			OBJECT(object)->y_speed = 0;
-			blocked_4 = OBJECT(object)->blocked;
-			OBJECT(object)->blocked = blocked_4 | 0x20u;
-			enemy_class = OBJECT(object)->enemy_class;
+			object->x_speed = 0;
+			object->y_speed = 0;
+			blocked_4 = object->blocked;
+			object->blocked = blocked_4 | 0x20u;
+			enemy_class = object->enemy_class;
 			no_enemy_class = enemy_class == 0u;
 			if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 			{
-				state = OBJECT(object)->state;
-				action = OBJECT(object)->action;
+				state = object->state;
+				action = object->action;
 			}
 			return object_2;
 		}
-		blocked_5 = OBJECT(object)->blocked;
+		blocked_5 = object->blocked;
 		blocked = blocked_5;
 		if ((blocked & 0x10u) != 0u)
 		{
 			blocked |= 0x20u;
-			OBJECT(object)->blocked = blocked;
+			object->blocked = blocked;
 		}
-		OBJECT(object)->blocked = blocked | 0x10u;
-		OBJECT(object)->x_speed = 0;
-		OBJECT(object)->y_speed = 0;
-		enemy_class = OBJECT(object)->enemy_class;
+		object->blocked = blocked | 0x10u;
+		object->x_speed = 0;
+		object->y_speed = 0;
+		enemy_class = object->enemy_class;
 		no_enemy_class = enemy_class == 0u;
 		if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 		{
-			state = OBJECT(object)->state;
-			action = OBJECT(object)->action;
+			state = object->state;
+			action = object->action;
 		}
 		return object_2;
 	}
-	OBJECT(object)->blocked = blocked & 0xEFu;
-	step_level = OBJECT(object)->enemy.step_level;
+	object->blocked = blocked & 0xEFu;
+	step_level = object->enemy.step_level;
 	step_height = (uint32_t)step_level << 3;
-	z = OBJECT(object)->z;
+	z = object->z;
 	if (z <= step_height)
 	{
-		OBJECT(object)->x_speed = 0;
-		OBJECT(object)->y_speed = 0;
-		enemy_class = OBJECT(object)->enemy_class;
+		object->x_speed = 0;
+		object->y_speed = 0;
+		enemy_class = object->enemy_class;
 		no_enemy_class = enemy_class == 0u;
 		if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 		{
-			state = OBJECT(object)->state;
-			action = OBJECT(object)->action;
+			state = object->state;
+			action = object->action;
 		}
 		return object_2;
 	}
-	enemy_class = OBJECT(object)->enemy_class;
+	enemy_class = object->enemy_class;
 	no_enemy_class = enemy_class == 0u;
 	if ((int8_t)enemy_class >= 0 && no_enemy_class == 0u)
 	{
-		state = OBJECT(object)->state;
-		action = OBJECT(object)->action;
+		state = object->state;
+		action = object->action;
 	}
 	return object_2;
 }
@@ -444,31 +445,31 @@ uint16_t check_floor_ahead(uint16_t object, uint16_t object_2)
 /* When the floor check stopped the enemy on the ground at a step it means to take (its target is on
    another floor, or it met the step twice): starts climbing it (state 5), up when the step is higher
    than its floor, hopping down otherwise, the way it met it. */
-void enemy_start_climbing(uint16_t object)
+void enemy_start_climbing(struct object *object)
 {
 	uint8_t blocked_bits = 0;
 	uint8_t blocked = 0, blocked_2 = 0, step_level = 0, blocked_3 = 0, blocked_4 = 0;
 	uint16_t step_height = 0, floor_z = 0;
 
-	blocked = OBJECT(object)->blocked;
+	blocked = object->blocked;
 	if ((blocked & 0x40u) == 0u)
 	{
-		blocked_2 = OBJECT(object)->blocked;
+		blocked_2 = object->blocked;
 		blocked_bits = blocked_2;
 		if ((int8_t)blocked_2 < 0 && (blocked_bits & 8u) == 0u && (blocked_bits & 0x20u) != 0u)
 		{
-			step_level = OBJECT(object)->enemy.step_level;
+			step_level = object->enemy.step_level;
 			step_height = (uint32_t)step_level << 3;
-			floor_z = OBJECT(object)->floor_z;
+			floor_z = object->floor_z;
 			if (step_height <= floor_z)
 			{
-				blocked_3 = OBJECT(object)->blocked;
-				OBJECT(object)->blocked = blocked_3 | 4u;
+				blocked_3 = object->blocked;
+				object->blocked = blocked_3 | 4u;
 			}
-			blocked_4 = OBJECT(object)->blocked;
-			OBJECT(object)->action = blocked_4 & 7u;
-			OBJECT(object)->action_step = 0u;
-			OBJECT(object)->state = 5u;
+			blocked_4 = object->blocked;
+			object->action = blocked_4 & 7u;
+			object->action_step = 0u;
+			object->state = 5u;
 		}
 	}
 }

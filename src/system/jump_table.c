@@ -15,24 +15,24 @@
    the hit for the player who hit an enemy, gives the hitter's player its points, and sends it to its
    state FF, or FE when its vitality is gone, with its action cleared and its flags 80 (shown, not hit
    again). */
-uint16_t object_take_special_hit(uint16_t object, uint16_t hitter)
+uint16_t object_take_special_hit(struct object *object, uint16_t hitter)
 {
 	uint8_t state = 0;
 	uint8_t hitter_player_bits = 0;
 	uint8_t hit = 0, state_2 = 0, kind = 0, kind_2 = 0, behaviour = 0, shadow_player = 0, points = 0, vitality = 0;
 	uint16_t hit_by = 0;
 
-	if ((OBJECT(object)->flags & 0x20u) == 0u)
+	if ((object->flags & 0x20u) == 0u)
 		return hitter;
-	hit = OBJECT(object)->hit;
+	hit = object->hit;
 	if (hit < 0x11 || hit > 0x15)
 		return hitter;
-	state_2 = OBJECT(object)->state;
+	state_2 = object->state;
 	if ((int8_t)state_2 < 0)
 		return hitter;
-	hit_by = OBJECT(object)->hit_by;
+	hit_by = object->hit_by;
 	hitter = hit_by;
-	kind = OBJECT(object)->kind;
+	kind = object->kind;
 	if ((int8_t)kind < 0)
 	{
 		kind_2 = OBJECT(hitter)->kind;
@@ -40,28 +40,28 @@ uint16_t object_take_special_hit(uint16_t object, uint16_t hitter)
 		{
 			behaviour = (uint8_t)(OBJECT(hitter)->behaviour >> 8u);
 			OBJECT(hitter)->behaviour = (OBJECT(hitter)->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
-			ACROSS16(OBJECT(hitter)->hit_box, 1) = object;
+			ACROSS16(OBJECT(hitter)->hit_box, 1) = ADDRESS(object);
 		}
 	}
 	shadow_player = OBJECT(hitter)->shadow_player;
 	hitter_player_bits = shadow_player & 0x70u;
-	points = OBJECT(object)->points;
-	OBJECT(object)->points = (points & 0x8Fu) | hitter_player_bits;
-	OBJECT(object)->flags = 0x80u;
-	vitality = OBJECT(object)->vitality;
+	points = object->points;
+	object->points = (points & 0x8Fu) | hitter_player_bits;
+	object->flags = 0x80u;
+	vitality = object->vitality;
 	if (vitality != 0u)
 		state = 0xFFu;
 	else
 		state = 0xFEu;
-	OBJECT(object)->state = state;
-	OBJECT(object)->action = 0u;
-	OBJECT(object)->action_step = 0u;
+	object->state = state;
+	object->action = 0u;
+	object->action_step = 0u;
 	return hitter;
 }
 
 /* Jumps to the enemies' hit check: an attack of kind 11 to 14 starts the reaction it calls for (a
    flinch, a knock-down, a spin or a knock-back). */
-void vector_enemy_take_special_hit(uint16_t object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
+void vector_enemy_take_special_hit(struct object *object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
 {
 	uint16_t reaction_handlers = (uint16_t)*p_reaction_handlers;
 
@@ -71,43 +71,43 @@ void vector_enemy_take_special_hit(uint16_t object, uint16_t *p_reaction_handler
 
 /* Jumps to the routine that marks a gone enemy's points to be scored and frees its place by the player
    it went after. */
-uint16_t vector_enemy_score_and_release(uint16_t object, uint16_t target)
+uint16_t vector_enemy_score_and_release(struct object *object, uint16_t target)
 {
 	return enemy_mark_defeated(object, target);
 }
 
 /* Turns the object to face the way field target_direction points (left when it is 40 to BF). */
-void face_target(uint16_t object)
+void face_target(struct object *object)
 {
 	uint8_t attributes = 0;
 	uint8_t attributes_2 = 0, target_direction = 0;
 
-	attributes_2 = OBJECT(object)->attributes;
+	attributes_2 = object->attributes;
 	attributes = attributes_2 & 0xBFu;
-	target_direction = OBJECT(object)->target_direction;
+	target_direction = object->target_direction;
 	if ((int8_t)(target_direction - 0x40u) >= 0)
 		attributes |= 0x40u;
-	OBJECT(object)->attributes = attributes;
+	object->attributes = attributes;
 }
 
 /* Jumps to the routine that frees the enemy's place at its player's side when it holds one (parameter
    1). */
-void vector_enemy_leave_side(uint16_t object, uint16_t target)
+void vector_enemy_leave_side(struct object *object, struct object *target)
 {
 	enemy_leave_side_if_holding(object, target);
 }
 
 /* Unused: jumps to enemy_leave_side. */
-void unused_vector_enemy_leave_side(uint16_t object, uint16_t target)
+void unused_vector_enemy_leave_side(struct object *object, struct object *target)
 {
 	enemy_leave_side(object, target);
 }
 
 /* Jumps to print_text. */
-void vector_print_text(uint16_t colour, uint16_t *p_x, uint16_t *p_text)
+void vector_print_text(uint16_t colour, struct object **p_x, uint16_t *p_text)
 {
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t x = 0;
+	struct object *x = OBJECT(0u);
 
 	*p_x = x;
 	*p_text = text;
@@ -122,7 +122,7 @@ void unused_vector_print_hex_byte(uint16_t place, uint16_t value)
 
 /* Jumps to the object setup: kind and animation, hit box, vitality and points from the record at U, and
    its priority from the floor under it. */
-void vector_object_setup(uint16_t object, uint16_t setup)
+void vector_object_setup(struct object *object, uint16_t setup)
 {
 	start_object_from_setup(object, setup);
 }
@@ -134,7 +134,7 @@ void unused_vector_no_op_1(void)
 
 /* Jumps to the routine that takes gravity off the object's z speed and lands it on the floor (carry when
    it lands). */
-void vector_apply_gravity(uint16_t object, uint16_t *p_d, uint32_t *p_landed)
+void vector_apply_gravity(struct object *object, uint16_t *p_d, uint32_t *p_landed)
 {
 	uint32_t landed = *p_landed;
 	uint16_t d = 0;
@@ -145,7 +145,7 @@ void vector_apply_gravity(uint16_t object, uint16_t *p_d, uint32_t *p_landed)
 }
 
 /* Jumps to the routine that copies the hit box record at Y into the object's attack and box fields. */
-void vector_set_hit_box(uint16_t object)
+void vector_set_hit_box(struct object *object)
 {
 	uint16_t box = 0;
 
@@ -154,13 +154,13 @@ void vector_set_hit_box(uint16_t object)
 }
 
 /* Jumps to the routine that removes the object once its x is past 01C0, scoring or releasing an enemy. */
-uint16_t vector_remove_past_right_edge(uint16_t object, uint16_t target)
+uint16_t vector_remove_past_right_edge(struct object *object, uint16_t target)
 {
 	return enemy_remove_off_screen(object, target);
 }
 
 /* Jumps to the routine that stops the object's x speed when its x is outside 0010-01AF. */
-void vector_stop_at_screen_edges(uint16_t object)
+void vector_stop_at_screen_edges(struct object *object)
 {
 	stop_beyond_screen_edge(object);
 }
@@ -168,7 +168,7 @@ void vector_stop_at_screen_edges(uint16_t object)
 /* Unused: jumps to enemy_on_screen. */
 void unused_vector_enemy_on_screen(void)
 {
-	enemy_on_screen(0u);
+	enemy_on_screen(OBJECT(0u));
 }
 
 /* Jumps to print_game_text. */
@@ -184,53 +184,53 @@ void vector_clear_list_1_objects(void)
 }
 
 /* Turns the object to face the way it moves across, when it moves. */
-void face_movement(uint16_t object)
+void face_movement(struct object *object)
 {
 	uint8_t attributes = 0;
 	uint8_t attributes_2 = 0, x_speed_2 = 0;
 	uint16_t x_speed = 0;
 
-	x_speed = OBJECT(object)->x_speed;
+	x_speed = object->x_speed;
 	if (x_speed == 0u)
 		return;
-	attributes_2 = OBJECT(object)->attributes;
+	attributes_2 = object->attributes;
 	attributes = attributes_2;
-	x_speed_2 = (uint8_t)(OBJECT(object)->x_speed >> 8u);
+	x_speed_2 = (uint8_t)(object->x_speed >> 8u);
 	if ((int8_t)x_speed_2 >= 0)
 		attributes &= 0xBFu;
 	else
 		attributes |= 0x40u;
-	OBJECT(object)->attributes = attributes;
+	object->attributes = attributes;
 }
 
 /* Jumps to the routine that turns the object to face the way field target_direction points. */
-void vector_face_direction(uint16_t object)
+void vector_face_direction(struct object *object)
 {
 	enemy_face_target(object);
 }
 
 /* Jumps to the routine that picks the enemy's walk animation by the way to its player. */
-void vector_choose_walk_animation(uint16_t object)
+void vector_choose_walk_animation(struct object *object)
 {
 	enemy_pick_walk_animation(object);
 }
 
 /* Unused: jumps to enemy_pick_walk_animation_noting_direction. */
-void unused_vector_enemy_pick_walk_animation(uint16_t object)
+void unused_vector_enemy_pick_walk_animation(struct object *object)
 {
 	enemy_pick_walk_animation_noting_direction(object);
 }
 
 /* Jumps to the plain goon's start: its setup, its vitality 1 when its parameter is set, then its state
    2. */
-uint16_t vector_goon_start(uint16_t object)
+uint16_t vector_goon_start(struct object *object)
 {
 	return enemy_goon_enter(object);
 }
 
 /* Jumps to the enemies' state 2: they go after a player, take a place by it and pick an action by their
    behaviour. */
-void vector_enemy_think(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_think(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
@@ -239,7 +239,7 @@ void vector_enemy_think(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 }
 
 /* Jumps to the enemies' state 3: they run the action in field action. */
-void vector_enemy_act(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_act(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
@@ -248,7 +248,7 @@ void vector_enemy_act(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 }
 
 /* Jumps to the enemies' state 4: they run the shared hit reaction in field action. */
-void vector_enemy_react(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_react(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
@@ -257,7 +257,7 @@ void vector_enemy_react(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 }
 
 /* Jumps to the enemies' state 5: they climb or jump to the floor field blocked found. */
-void vector_enemy_climb(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
+void vector_enemy_climb(struct object *object, uint16_t *p_u, uint32_t *p_left_caller)
 {
 	uint16_t u = 0;
 
@@ -266,7 +266,7 @@ void vector_enemy_climb(uint16_t object, uint16_t *p_u, uint32_t *p_left_caller)
 }
 
 /* Unused: jumps to enemy_become_goon. */
-void unused_vector_enemy_become_goon(uint16_t object)
+void unused_vector_enemy_become_goon(struct object *object)
 {
 	enemy_become_goon(object);
 }
@@ -294,38 +294,39 @@ void print_bcd_byte(uint16_t place, uint16_t value)
 }
 
 /* Unused: jumps to fireman_goon_effect. */
-void unused_vector_kind_90_effect(uint16_t object, uint8_t state)
+void unused_vector_kind_90_effect(struct object *object, uint8_t state)
 {
 	fireman_goon_effect(object, state);
 }
 
 /* Puts in a fireman_goon_effect object at the object's place. */
-void spawn_kind_90_effect(uint16_t object)
+void spawn_kind_90_effect(struct object *object)
 {
+	struct object *ignored_object = NULL;
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, record = 0;
 
 	leftover_y = fireman_goon_effect_child_ADDRESS;
 	record = fireman_goon_effect_child_ADDRESS;
-	spawn_child_object(object, record, &ignored16, &ignored16_2, &slot_found);
+	spawn_child_object(object, record, &ignored_object, &ignored16_2, &slot_found);
 }
 
 /* Jumps to enemy_hurt_become_goon. */
-uint16_t vector_enemy_hurt_become_goon(uint16_t object)
+uint16_t vector_enemy_hurt_become_goon(struct object *object)
 {
 	return enemy_hurt_become_goon(object);
 }
 
 /* Jumps to the plain goon's setup (object_setup_07F1A8, kind 80): facing left, after the nearest player,
    the goon's behaviour and its retarget time. */
-void vector_goon_setup(uint16_t object)
+void vector_goon_setup(struct object *object)
 {
 	enemy_goon_set_up(object);
 }
 
 /* Runs the enemy's shared hit reaction by field action; then, while work RAM 48B8 is under 0500, sends
    it into the pit reaction when there is no floor under it, else stops it at the walls. */
-void enemy_react_with_pits(uint16_t object)
+void enemy_react_with_pits(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t action_step = 0, floor_cell = 0;
@@ -334,7 +335,7 @@ void enemy_react_with_pits(uint16_t object)
 	uint8_t action_2 = 0;
 	uint16_t action = 0, cemetery_position = 0;
 
-	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action = (((uint32_t)object->action << 8u) | object->action_step);
 	action_step = (uint8_t)action;
 	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
 	{
@@ -386,7 +387,7 @@ void enemy_react_with_pits(uint16_t object)
 		check_floor(object, ignored16);
 		return;
 	}
-	action_2 = OBJECT(object)->action;
+	action_2 = object->action;
 	if (action_2 == 0xCu)
 		return;
 	floor_probe = 0u;
@@ -394,14 +395,14 @@ void enemy_react_with_pits(uint16_t object)
 	floor_cell = (uint8_t)(floor_probe >> 8);
 	if ((int8_t)floor_cell < 0)
 	{
-		OBJECT(object)->action = 0xCu;
-		OBJECT(object)->action_step = 0u;
+		object->action = 0xCu;
+		object->action_step = 0u;
 	}
 }
 
 /* Clears the 6 objects of list 2 (4D40), all but the ones lending their sprites (flags 1), keeping their
    sprite slots. */
-uint16_t clear_child_objects(void)
+struct object *clear_child_objects(void)
 {
 	uint8_t clear_value = 0, clear_value_high = 0;
 	uint16_t object_place = 0;
@@ -436,12 +437,12 @@ uint16_t clear_child_objects(void)
 		objects_left_was = ram.cleared_objects_left;
 		ram.cleared_objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
-	return object_place;
+	return OBJECT(object_place);
 }
 
 /* Runs the enemy's shared hit reaction by field action; then, for the actions under 0A, stops it at the
    walls. */
-void enemy_react_with_walls(uint16_t object)
+void enemy_react_with_walls(struct object *object)
 {
 	uint8_t action_step = 0;
 	uint16_t ignored16 = 0;
@@ -449,7 +450,7 @@ void enemy_react_with_walls(uint16_t object)
 	uint8_t action_2 = 0;
 	uint16_t action = 0;
 
-	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action = (((uint32_t)object->action << 8u) | object->action_step);
 	action_step = (uint8_t)action;
 	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
 	{
@@ -495,7 +496,7 @@ void enemy_react_with_walls(uint16_t object)
 	}
 	if (left_caller != 0u)
 		return;
-	action_2 = OBJECT(object)->action;
+	action_2 = object->action;
 	if (action_2 < 0xAu)
 	{
 		check_floor(object, ignored16);
@@ -567,7 +568,7 @@ void unused_vector_no_op_2(void)
 }
 
 /* Jumps to the routine that sets the object's x and y speeds from a direction (A) and a speed (B). */
-void vector_set_speed_by_direction(uint16_t object, uint16_t heading)
+void vector_set_speed_by_direction(struct object *object, uint16_t heading)
 {
 	set_speeds_from_direction(object, heading);
 }
@@ -582,13 +583,13 @@ void unused_vector_scaled_sine(uint16_t heading)
 
 /* Jumps to the routine that gives the direction, in 256ths of a turn, from the object at X to the one at
    U. */
-uint16_t vector_direction_to(uint16_t object, uint16_t other)
+uint16_t vector_direction_to(struct object *object, struct object *other)
 {
 	return direction_to(object, other);
 }
 
 /* Jumps to the routine that makes the nearest player the enemy's target. */
-uint16_t vector_choose_nearest_player(uint16_t object)
+struct object *vector_choose_nearest_player(struct object *object)
 {
 	return enemy_target_nearest_player(object);
 }
@@ -601,13 +602,13 @@ uint16_t vector_next_random_byte(uint16_t roll)
 
 /* Jumps to the routine that measures the distance and the way to the object at U into target_dx,
    target_dy and target_direction. */
-void vector_measure_target(uint16_t object, uint16_t target)
+void vector_measure_target(struct object *object, struct object *target)
 {
 	enemy_look_at_target(object, target);
 }
 
 /* Unused: jumps to enemy_find_attack_range. */
-void unused_vector_enemy_find_attack_range(uint16_t object, uint16_t range)
+void unused_vector_enemy_find_attack_range(struct object *object, uint16_t range)
 {
 	uint32_t in_range = 0;
 	uint16_t ignored16 = 0;
@@ -617,10 +618,11 @@ void unused_vector_enemy_find_attack_range(uint16_t object, uint16_t range)
 
 /* Jumps to the routine that puts in a child object by the record at Y, at an offset from the object at
    X. */
-void vector_spawn_child(uint16_t object, uint16_t *p_y, uint16_t *p_u, uint16_t *p_d, uint32_t *p_slot_found)
+void vector_spawn_child(struct object *object, uint16_t *p_y, struct object **p_u, uint16_t *p_d, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	uint16_t d = 0, record = 0, u = 0;
+	uint16_t d = 0, record = 0;
+	struct object *u = OBJECT(0u);
 
 	record = (uint16_t)leftover_y;
 	*p_u = u;
@@ -632,10 +634,11 @@ void vector_spawn_child(uint16_t object, uint16_t *p_y, uint16_t *p_u, uint16_t 
 
 /* Puts in an object of list 2 (4D40) with the type of the record at Y (its byte 5), at the record's
    offset from the object at X; carry when there was a free slot. */
-void spawn_list_2_child(uint16_t object, uint16_t child_object, uint16_t *p_child, uint32_t *p_child_placed)
+void spawn_list_2_child(struct object *object, uint16_t child_object, struct object **p_child, uint32_t *p_child_placed)
 {
 	uint32_t child_placed = *p_child_placed;
-	uint16_t child = 0, ignored16 = 0, list_number = 0;
+	uint16_t ignored16 = 0, list_number = 0;
+	struct object *child = NULL;
 	uint8_t list = 0;
 
 	list_number = 2u;
@@ -643,7 +646,7 @@ void spawn_list_2_child(uint16_t object, uint16_t child_object, uint16_t *p_chil
 	if (child_placed)
 	{
 		list = CHILD_OBJECT(child_object)->list;
-		OBJECT(child)->type = list;
+		child->type = list;
 		place_child_object(object, child_object, child, &ignored16, &child_placed);
 	}
 	*p_child = child;
@@ -652,7 +655,7 @@ void spawn_list_2_child(uint16_t object, uint16_t child_object, uint16_t *p_chil
 
 /* The floor map's cell at the object's place moved by the 8.8 offsets in work RAM 48F8 (across) and 48FA
    (on the floor). */
-uint16_t floor_at_scratch_offset(uint16_t object)
+uint16_t floor_at_scratch_offset(struct object *object)
 {
 	uint32_t negative = 0;
 	uint16_t cell = 0, ignored16 = 0;
@@ -664,7 +667,7 @@ uint16_t floor_at_scratch_offset(uint16_t object)
 }
 
 /* Jumps to floor_at_offset. */
-void vector_floor_at_offset(uint16_t object, uint16_t *p_offsets, uint32_t *p_no_floor)
+void vector_floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t *p_no_floor)
 {
 	uint16_t offsets = (uint16_t)*p_offsets;
 	uint32_t no_floor = *p_no_floor;
@@ -675,7 +678,7 @@ void vector_floor_at_offset(uint16_t object, uint16_t *p_offsets, uint32_t *p_no
 }
 
 /* Jumps to floor_ahead. */
-void vector_floor_ahead(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead(struct object *object, uint16_t *p_d, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
@@ -686,13 +689,13 @@ void vector_floor_ahead(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
 }
 
 /* Unused: jumps to enemy_start_climbing. */
-void unused_vector_enemy_start_climbing(uint16_t object)
+void unused_vector_enemy_start_climbing(struct object *object)
 {
 	enemy_start_climbing(object);
 }
 
 /* Jumps to floor_ahead_x. */
-void vector_floor_ahead_x(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead_x(struct object *object, uint16_t *p_d, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
@@ -703,7 +706,7 @@ void vector_floor_ahead_x(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
 }
 
 /* Jumps to floor_ahead_y. */
-void vector_floor_ahead_y(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
+void vector_floor_ahead_y(struct object *object, uint16_t *p_d, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
 	uint16_t d = 0;
@@ -714,13 +717,13 @@ void vector_floor_ahead_y(uint16_t object, uint16_t *p_d, uint32_t *p_no_floor)
 }
 
 /* Turns the object's flags 80 (shown) and 04 over: called each frame, it blinks. */
-void blink(uint16_t object)
+void blink(struct object *object)
 {
-	OBJECT(object)->flags ^= 0x84u;
+	object->flags ^= 0x84u;
 }
 
 /* Unused: on a floor, takes the floor cell's height and sprite priority under the object. */
-void unused_take_floor_height_and_priority(uint16_t object)
+void unused_take_floor_height_and_priority(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t floor_cell = 0;
@@ -733,15 +736,15 @@ void unused_take_floor_height_and_priority(uint16_t object)
 	if ((int8_t)floor_cell >= 0)
 	{
 		ram.floor_priority_bits = floor_cell;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((floor_cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
 		ram.floor_priority_bits &= 0x30u;
-		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.floor_priority_bits;
+		attributes = object->attributes;
+		object->attributes = (attributes & 0xCFu) | ram.floor_priority_bits;
 	}
 }
 
 /* The floor map's cell under the object: its address in U and its value in A. */
-void floor_cell_under(uint16_t object, uint16_t *p_u, uint16_t *p_d)
+void floor_cell_under(struct object *object, uint16_t *p_u, uint16_t *p_d)
 {
 	uint32_t no_floor = 0;
 	uint16_t d = 0, u = 0;
@@ -754,9 +757,9 @@ void floor_cell_under(uint16_t object, uint16_t *p_u, uint16_t *p_d)
 }
 
 /* Jumps to check_skip. */
-void vector_check_skip(uint16_t wait, uint16_t *p_presses_addresses, uint32_t *p_skipped)
+void vector_check_skip(uint16_t wait, struct object **p_presses_addresses, uint32_t *p_skipped)
 {
-	uint16_t presses_addresses = (uint16_t)*p_presses_addresses;
+	struct object *presses_addresses = *p_presses_addresses;
 	uint32_t skipped = *p_skipped;
 
 	*p_presses_addresses = presses_addresses;
@@ -779,13 +782,13 @@ void vector_reset_sound(void)
 /* The hit reaction of the enemies with their own hit animations, by its step: a flinch or a knock-down
    by field action and getting up, or when defeated lying down and then becoming a plain goon or blinking
    out; it keeps them inside the screen and stops them at the walls. */
-uint16_t enemy_hurt(uint16_t object)
+uint16_t enemy_hurt(struct object *object)
 {
 	uint16_t hurt_step_table = 0;
 	uint8_t action_step = 0;
 
 	hurt_step_table = enemy_hurt_steps_ADDRESS;
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
@@ -810,7 +813,7 @@ uint16_t enemy_hurt(uint16_t object)
 		enemy_hurt_get_up(object);
 		break;
 	}
-	if (OBJECT(object)->flags == 0u)
+	if (object->flags == 0u)
 		return hurt_step_table;
 	stop_beyond_screen_edge(object);
 	return check_floor(object, hurt_step_table);
@@ -818,20 +821,20 @@ uint16_t enemy_hurt(uint16_t object)
 
 /* Jumps to the routine that, while the object falls, lands it on the floor under it (carry when it
    lands). */
-uint32_t vector_check_landing(uint16_t object)
+uint32_t vector_check_landing(struct object *object)
 {
 	return land_if_falling(object);
 }
 
 /* Unused: jumps to unused_take_floor_priority. */
-void unused_vector_take_floor_priority(uint16_t object)
+void unused_vector_take_floor_priority(struct object *object)
 {
 	unused_take_floor_priority(object);
 }
 
 /* Jumps to the routine that sets the object's x and y speeds from a direction (A) at the walk's speed
    (sines_20). */
-void vector_set_walk_speed_by_direction(uint16_t object, uint16_t heading)
+void vector_set_walk_speed_by_direction(struct object *object, uint16_t heading)
 {
 	set_walk_speeds_from_direction(object, 0u, heading);
 }
@@ -843,32 +846,33 @@ void unused_vector_no_op_3(void)
 
 /* Jumps to the routine that gives the direction from the object at X to the place B pixels across from
    the object at U. */
-uint16_t vector_direction_to_offset(uint16_t object, uint16_t other, uint16_t x_offset)
+uint16_t vector_direction_to_offset(struct object *object, struct object *other, uint16_t x_offset)
 {
 	return direction_to_beside(object, other, (uint8_t)x_offset);
 }
 
 /* Checks the object's hit box against the 8 enemies' (list 0) that can be hit; each pair that touches
    takes the other's damage and attack. */
-void check_hits_with_enemies(uint16_t object)
+void check_hits_with_enemies(struct object *object)
 {
 	uint32_t carry = 0;
-	uint16_t ignored16 = 0, object_2 = 0;
+	uint16_t ignored16 = 0;
+	struct object *object_2 = NULL;
 	uint8_t enemies_left_was = 0;
 
-	OBJECT(object)->flags &= 0xDFu;
-	OBJECT(object)->hit = 0u;
-	object_2 = ADDRESS(OBJECT_NUMBER(14));
+	object->flags &= 0xDFu;
+	object->hit = 0u;
+	object_2 = OBJECT_NUMBER(14);
 	ram.hit_check_enemies_left = 8u;
 	do
 	{
-		if ((OBJECT(object_2)->flags & 0x40u) != 0u)
+		if ((object_2->flags & 0x40u) != 0u)
 		{
 			boxes_overlap(object, object_2, &ignored16, &carry);
 			if (carry)
 				trade_hits(object, object_2);
 		}
-		object_2 += 0x60u;
+		object_2 = AFTER(object_2, 1);
 		enemies_left_was = ram.hit_check_enemies_left;
 		ram.hit_check_enemies_left = enemies_left_was - 1u;
 	} while (enemies_left_was != 1u);
@@ -881,16 +885,16 @@ uint16_t vector_palette_request(uint16_t palette_job, uint16_t request)
 }
 
 /* Unused: jumps to unused_collide_with_list_1_objects. */
-void unused_vector_collide_with_list_1_objects(uint16_t object)
+void unused_vector_collide_with_list_1_objects(struct object *object)
 {
 	unused_collide_with_list_1_objects(object);
 }
 
 /* Jumps to the routine that finds and clears a free object of the list in B (carry and U when found). */
-void vector_find_free_slot(uint16_t list_number, uint16_t *p_u, uint32_t *p_slot_found)
+void vector_find_free_slot(uint16_t list_number, struct object **p_u, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	uint16_t u = 0;
+	struct object *u = OBJECT(0u);
 
 	*p_u = u;
 	take_free_object(p_u, &list_number, &slot_found);
@@ -904,20 +908,20 @@ uint32_t vector_queue_sound(uint16_t command)
 }
 
 /* Removes the object when its x is outside 0040-01BF; carry while it is inside. */
-uint32_t remove_off_screen(uint16_t object, uint32_t carry)
+uint32_t remove_off_screen(struct object *object, uint32_t carry)
 {
 	uint16_t window_x = 0;
 	uint16_t object_x = 0;
 
-	if (OBJECT(object)->flags != 0u)
+	if (object->flags != 0u)
 	{
-		object_x = OBJECT(object)->x;
+		object_x = object->x;
 		window_x = object_x - PAST_LEFT(0);
 		carry = window_x < SCREEN_SPAN(0, 0x40);
 		if (window_x >= SCREEN_SPAN(0, 0x40))
 		{
 			carry = 0u;
-			OBJECT(object)->flags = 0u;
+			object->flags = 0u;
 		}
 	}
 	return carry;
@@ -925,12 +929,13 @@ uint32_t remove_off_screen(uint16_t object, uint32_t carry)
 
 /* Finds the nearest player in play to the object (U, and A the distance's high byte; carry when one was
    found). */
-void find_nearest_player(uint16_t object, uint16_t *p_nearest, uint16_t *p_nearest_result, uint32_t *p_player_found)
+void find_nearest_player(struct object *object, uint16_t *p_nearest, uint16_t *p_nearest_result, uint32_t *p_player_found)
 {
 	uint16_t nearest = (uint16_t)*p_nearest;
 	uint16_t nearest_result = (uint16_t)*p_nearest_result;
 	uint32_t player_found = *p_player_found;
-	uint16_t distance = 0, object_2 = 0, x_distance = 0;
+	uint16_t distance = 0, x_distance = 0;
+	struct object *object_2 = NULL;
 	uint8_t players_to_check = 0;
 	uint16_t kept_x_distance = 0;
 	uint8_t present_count = 0, state = 0, players_left_was = 0;
@@ -940,25 +945,25 @@ void find_nearest_player(uint16_t object, uint16_t *p_nearest, uint16_t *p_neare
 	if (present_count != 0u)
 	{
 		players_to_check = 4u;
-		object_2 = ADDRESS(OBJECT_NUMBER(0));
+		object_2 = OBJECT_NUMBER(0);
 		distance = 0x7FFFu;
 		ram.nearest_player_distance = 0x7FFFu;
 		do
 		{
-			if (OBJECT(object_2)->flags != 0u)
+			if (object_2->flags != 0u)
 			{
-				state = OBJECT(object_2)->state;
+				state = object_2->state;
 				if ((int8_t)state >= 0)
 				{
-					own_x = OBJECT(object)->x;
-					player_x = OBJECT(object_2)->x;
+					own_x = object->x;
+					player_x = object_2->x;
 					x_difference = own_x - player_x;
 					x_distance = x_difference;
 					if ((int16_t)x_difference < 0)
 						x_distance = 0u - x_distance;
 					kept_x_distance = x_distance;
-					own_y = OBJECT(object)->y;
-					player_y = OBJECT(object_2)->y;
+					own_y = object->y;
+					player_y = object_2->y;
 					y_difference = own_y - player_y;
 					distance = y_difference;
 					if ((int16_t)y_difference < 0)
@@ -967,11 +972,11 @@ void find_nearest_player(uint16_t object, uint16_t *p_nearest, uint16_t *p_neare
 					if (distance < ram.nearest_player_distance)
 					{
 						ram.nearest_player_distance = distance;
-						io_write16(nearest_player_found, object_2);
+						io_write16(nearest_player_found, ADDRESS(object_2));
 					}
 				}
 			}
-			object_2 += 0xC0u;
+			object_2 = AFTER(object_2, 2);
 			players_left_was = players_to_check;
 			players_to_check = players_left_was - 1u;
 		} while (players_left_was != 1u);
@@ -997,9 +1002,10 @@ uint32_t vector_queue_sound_unless_attract(uint16_t command)
 }
 
 /* Jumps to clear_objects. */
-void vector_clear_objects(uint16_t *p_x, uint16_t *p_u)
+void vector_clear_objects(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t u = 0, x = 0;
+	uint16_t u = 0;
+	struct object *x = OBJECT(0u);
 
 	*p_x = x;
 	*p_u = u;
@@ -1007,9 +1013,9 @@ void vector_clear_objects(uint16_t *p_x, uint16_t *p_u)
 }
 
 /* Jumps to clear_sprites. */
-uint16_t vector_clear_sprites(void)
+struct object *vector_clear_sprites(void)
 {
-	return clear_sprites();
+	return OBJECT(clear_sprites());
 }
 
 /* Jumps to print_hex_word. */
@@ -1102,10 +1108,10 @@ void print_bcd_word(uint16_t place, uint16_t value)
 }
 
 /* Jumps to the routine that finds a free object in the list bits 2-3 of B name (a spawn record's flags). */
-void vector_find_free_slot_by_flags(uint8_t spawn_flags, uint16_t *p_u, uint32_t *p_slot_found)
+void vector_find_free_slot_by_flags(uint8_t spawn_flags, struct object **p_u, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	uint16_t u = 0;
+	struct object *u = OBJECT(0u);
 
 	*p_u = u;
 	take_free_object_for_spawn(spawn_flags, p_u, &slot_found);
@@ -1113,9 +1119,10 @@ void vector_find_free_slot_by_flags(uint8_t spawn_flags, uint16_t *p_u, uint32_t
 }
 
 /* Jumps to the routine that draws B strips of 8 pixels of the layer A names, from its scroll on. */
-void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_x, uint16_t *p_u)
+void vector_draw_layer_strips(uint16_t layer_and_columns, struct object **p_x, uint16_t *p_u)
 {
-	uint16_t u = 0, x = 0;
+	uint16_t u = 0;
+	struct object *x = OBJECT(0u);
 
 	*p_x = x;
 	*p_u = u;
@@ -1130,13 +1137,13 @@ void vector_set_layer_modes(void)
 
 /* Takes A objects from X out of the game (flags 1) and gives their sprites fixed orders from FF down, so
    a screen can draw with them. */
-void reserve_objects_for_sprites(uint16_t object, uint16_t object_count)
+void reserve_objects_for_sprites(struct object *object, uint16_t object_count)
 {
 	uint8_t control = 0, order = 0, reserve_count = 0;
-	uint16_t sprite_place = 0;
+	struct sprite_entry *sprite_place = NULL;
 	uint8_t objects_left = 0, sprites_left = 0;
 	uint8_t sprites_left_was = 0, objects_left_was = 0;
-	uint16_t sprites = 0;
+	struct sprite_entry *sprites = NULL;
 
 	reserve_count = (uint8_t)(object_count >> 8);
 	objects_left = reserve_count;
@@ -1146,19 +1153,19 @@ void reserve_objects_for_sprites(uint16_t object, uint16_t object_count)
 	order = 0xFFu;
 	do
 	{
-		sprites = OBJECT(object)->sprites;
+		sprites = SPRITE_ENTRY(object->sprites);
 		sprite_place = sprites;
 		sprites_left = 8u;
 		do
 		{
-			OBJECT(object)->flags = 1u;
-			SPRITE_ENTRY(sprite_place)->depth = order;
-			sprite_place += 0x10u;
+			object->flags = 1u;
+			sprite_place->depth = order;
+			sprite_place = AFTER(sprite_place, 1);
 			order--;
 			sprites_left_was = sprites_left;
 			sprites_left = sprites_left_was - 1u;
 		} while (sprites_left_was != 1u);
-		object += 0x60u;
+		object = AFTER(object, 1);
 		objects_left_was = objects_left;
 		objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
@@ -1175,7 +1182,7 @@ void vector_erase_text(uint16_t text)
 
 /* The enemies' hit check: an attack of kind 11 to 14 starts the reaction it calls for, or the defeat
    when the enemy's vitality is gone. */
-uint32_t enemy_take_special_hit_or_fall(uint16_t object)
+uint32_t enemy_take_special_hit_or_fall(struct object *object)
 {
 	uint8_t action = 0;
 	uint16_t ignored16 = 0;
@@ -1188,19 +1195,19 @@ uint32_t enemy_take_special_hit_or_fall(uint16_t object)
 		left_caller = 0u;
 		return left_caller;
 	}
-	vitality = OBJECT(object)->vitality;
+	vitality = object->vitality;
 	if (vitality == 0u)
 	{
-		hit_from_behind = OBJECT(object)->hit_from_behind;
+		hit_from_behind = object->hit_from_behind;
 		if (hit_from_behind == 0u)
 			action = 0xBu;
 		else
 			action = 0xAu;
-		OBJECT(object)->action = action;
-		OBJECT(object)->action_step = 0u;
+		object->action = action;
+		object->action_step = 0u;
 		return left_caller;
 	}
-	hit = OBJECT(object)->hit;
+	hit = object->hit;
 	switch ((int8_t)(uint8_t)((hit - 0x11u) << 1))
 	{
 	case 0:
@@ -1225,7 +1232,7 @@ void vector_play_scene_music(void)
 
 /* Turns the boss's colours by how much of its vitality is left, in 5 steps of A, with the palette
    effects of row B of hurt_effect_rows; the first call starts the row's normal effect and keeps its job. */
-void boss_shade_by_vitality(uint16_t object, uint16_t step_and_row)
+void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 {
 	uint8_t effect_row = 0, shade_level = 0, threshold = 0, vitality_step = 0;
 	uint16_t hurt_row = 0, palette_job = 0, request = 0, shade_job = 0;
@@ -1236,18 +1243,18 @@ void boss_shade_by_vitality(uint16_t object, uint16_t step_and_row)
 	effect_row = (uint8_t)step_and_row;
 	ram.shade_arguments = ((uint32_t)vitality_step << 8) | effect_row;
 	ram.shade_new_level = 0u;
-	vitality = OBJECT(object)->vitality;
+	vitality = object->vitality;
 	if (vitality == 0u)
 	{
-		shade_job_2 = OBJECT(object)->boss_shade.shade_job;
+		shade_job_2 = object->boss_shade.shade_job;
 		palette_job = shade_job_2;
 		if (shade_job_2 != 0u)
 		{
 			shade_level = ram.shade_new_level;
-			shade_level_2 = OBJECT(object)->boss_shade.shade_level;
+			shade_level_2 = object->boss_shade.shade_level;
 			if (shade_level < shade_level_2)
 			{
-				OBJECT(object)->boss_shade.shade_level = shade_level;
+				object->boss_shade.shade_level = shade_level;
 				ram.palette_request_kind = 8u;
 				hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2];
 				leftover_y = hurt_row;
@@ -1258,25 +1265,25 @@ void boss_shade_by_vitality(uint16_t object, uint16_t step_and_row)
 		}
 		return;
 	}
-	shade_job_3 = OBJECT(object)->boss_shade.shade_job;
+	shade_job_3 = object->boss_shade.shade_job;
 	palette_job = shade_job_3;
 	if (shade_job_3 == 0u)
 	{
-		OBJECT(object)->boss_shade.shade_level = 5u;
-		vitality_2 = OBJECT(object)->vitality;
-		OBJECT(object)->boss_shade.full_vitality = vitality_2;
+		object->boss_shade.shade_level = 5u;
+		vitality_2 = object->vitality;
+		object->boss_shade.full_vitality = vitality_2;
 		ram.palette_request_kind = 2u;
 		shade_job = hurt_effect_rows_ADDRESS;
 		normal_2 = HURT_EFFECT_ROW(hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2])->normal;
 		request = normal_2;
 		shade_job = palette_request(shade_job, request);
-		OBJECT(object)->boss_shade.shade_job = shade_job;
+		object->boss_shade.shade_job = shade_job;
 		return;
 	}
 	ram.shade_vitality_over = vitality_step * 5u;
-	full_vitality = OBJECT(object)->boss_shade.full_vitality;
+	full_vitality = object->boss_shade.full_vitality;
 	ram.shade_vitality_over = full_vitality - ram.shade_vitality_over;
-	vitality_3 = OBJECT(object)->vitality;
+	vitality_3 = object->vitality;
 	ram.shade_vitality_over = vitality_3 - ram.shade_vitality_over;
 	threshold = ram.shade_vitality_step;
 	ram.shade_new_level++;
@@ -1288,10 +1295,10 @@ void boss_shade_by_vitality(uint16_t object, uint16_t step_and_row)
 			return;
 	}
 	shade_level = ram.shade_new_level;
-	shade_level_2 = OBJECT(object)->boss_shade.shade_level;
+	shade_level_2 = object->boss_shade.shade_level;
 	if (shade_level < shade_level_2)
 	{
-		OBJECT(object)->boss_shade.shade_level = shade_level;
+		object->boss_shade.shade_level = shade_level;
 		ram.palette_request_kind = 8u;
 		hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2];
 		leftover_y = hurt_row;

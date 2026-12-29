@@ -13,9 +13,9 @@
 
 /* After waiting A frames, whether a player in the game newly presses attack or jump (carry), which skips
    a story. */
-void check_skip(uint16_t wait, uint16_t *p_presses_addresses, uint32_t *p_skipped)
+void check_skip(uint16_t wait, struct object **p_presses_addresses, uint32_t *p_skipped)
 {
-	uint16_t presses_addresses = (uint16_t)*p_presses_addresses;
+	uint16_t presses_addresses = ADDRESS(*p_presses_addresses);
 	uint32_t skipped = *p_skipped;
 	uint8_t player_bits = 0;
 
@@ -49,6 +49,6 @@ void check_skip(uint16_t wait, uint16_t *p_presses_addresses, uint32_t *p_skippe
 			ram.skip_player++;
 		}
 	}
-	*p_presses_addresses = presses_addresses;
+	*p_presses_addresses = OBJECT(presses_addresses);
 	*p_skipped = skipped;
 }

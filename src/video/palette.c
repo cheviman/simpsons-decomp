@@ -29,7 +29,7 @@ uint16_t palette_request(uint16_t palette_job, uint16_t request)
 		palette_job = request_palette_sets(request);
 		break;
 	case 0xBB12u:
-		palette_job = request_palette_effect_in_slot(palette_job, request);
+		palette_job = request_palette_effect_in_slot(PALETTE_JOB(palette_job), request);
 		break;
 	case 0xBB1Fu:
 		palette_job = request_palette_effect(request);
@@ -38,10 +38,10 @@ uint16_t palette_request(uint16_t palette_job, uint16_t request)
 		palette_job = request_background_colour(request);
 		break;
 	case 0xBB85u:
-		palette_job = request_palette_fade(request);
+		palette_job = ADDRESS(request_palette_fade(request));
 		break;
 	case 0xBBF6u:
-		palette_job = request_white_flash(request);
+		palette_job = ADDRESS(request_white_flash(request));
 		break;
 	case 0xBC78u:
 		palette_job = request_palette_clear(request);
@@ -54,7 +54,7 @@ uint16_t palette_request(uint16_t palette_job, uint16_t request)
 uint16_t request_palette_sets(uint16_t request)
 {
 	uint32_t no_free_job = 0;
-	uint16_t palette_job = 0;
+	struct palette_job *palette_job = NULL;
 	uint16_t loads_and_set = 0;
 
 	ram.palette_request_word = request;
@@ -62,18 +62,18 @@ uint16_t request_palette_sets(uint16_t request)
 	if (no_free_job == 0u)
 	{
 		ram.palette_request_saved_bank = ram.window_bank;
-		PALETTE_JOB(palette_job)->kind = 1u;
+		palette_job->kind = 1u;
 		loads_and_set = ram.palette_request_word;
-		PALETTE_JOB(palette_job)->sets.loads = (uint8_t)(loads_and_set >> 8u);
-		PALETTE_JOB(palette_job)->sets.set = (uint8_t)loads_and_set;
+		palette_job->sets.loads = (uint8_t)(loads_and_set >> 8u);
+		palette_job->sets.set = (uint8_t)loads_and_set;
 		ram.window_bank = ram.palette_request_saved_bank;
 		set_lines(ram.window_bank);
 	}
-	return palette_job;
+	return ADDRESS(palette_job);
 }
 
 /* Starts a palette effect again in the caller's job when that job runs one, else in a new job */
-uint16_t request_palette_effect_in_slot(uint16_t palette_job, uint16_t request)
+uint16_t request_palette_effect_in_slot(struct palette_job *palette_job, uint16_t request)
 {
 	uint32_t carry = 0;
 	uint8_t delay = 0, effect_low = 0, job_kind = 0;
@@ -81,31 +81,31 @@ uint16_t request_palette_effect_in_slot(uint16_t palette_job, uint16_t request)
 
 	effect_low = (uint8_t)request;
 	ram.palette_request_word = ((uint32_t)(request >> 8) << 8) | effect_low;
-	job_kind = PALETTE_JOB(palette_job)->kind;
+	job_kind = palette_job->kind;
 	if (job_kind != 2u)
 	{
 		request = ((uint32_t)job_kind << 8) | effect_low;
 		return request_palette_effect(request);
 	}
 	ram.palette_request_saved_bank = ram.window_bank;
-	PALETTE_JOB(palette_job)->kind = 2u;
+	palette_job->kind = 2u;
 	ram.window_bank = 0x2Eu;
 	set_lines(ram.window_bank);
-	PALETTE_JOB(palette_job)->effect.direction = 0u;
-	PALETTE_JOB(palette_job)->effect.repeats = 0u;
+	palette_job->effect.direction = 0u;
+	palette_job->effect.repeats = 0u;
 	effect_number = ram.palette_request_word;
 	effect_low = (uint8_t)effect_number;
 	carry = (int8_t)effect_low < 0;
 	extra_colours_at = TABLE16(palette_effects, (uint16_t)(((uint32_t)(uint8_t)(((uint32_t)(effect_number >> 8) << 1) | carry) << 8) | (uint8_t)((uint32_t)effect_low << 1))) + 2u;
-	PALETTE_JOB(palette_job)->effect.extra_colours = io_read8(extra_colours_at);
+	palette_job->effect.extra_colours = io_read8(extra_colours_at);
 	delay_at = extra_colours_at + 1u;
 	delay = mem_read8(delay_at);
-	PALETTE_JOB(palette_job)->effect.frames_waited = delay;
-	PALETTE_JOB(palette_job)->effect.delay = delay;
-	PALETTE_JOB(palette_job)->effect.step = delay_at + 1u;
+	palette_job->effect.frames_waited = delay;
+	palette_job->effect.delay = delay;
+	palette_job->effect.step = delay_at + 1u;
 	ram.window_bank = ram.palette_request_saved_bank;
 	set_lines(ram.window_bank);
-	return palette_job;
+	return ADDRESS(palette_job);
 }
 
 /* Takes a free palette job for a palette effect of bank 2E: its colours a step, its delay and its first
@@ -114,7 +114,7 @@ uint16_t request_palette_effect(uint16_t request)
 {
 	uint32_t carry = 0;
 	uint8_t delay = 0, effect_low = 0;
-	uint16_t palette_job = 0;
+	struct palette_job *palette_job = NULL;
 	uint16_t effect_number = 0, extra_colours_at = 0, delay_at = 0;
 
 	ram.palette_request_word = request;
@@ -122,61 +122,61 @@ uint16_t request_palette_effect(uint16_t request)
 	if (carry == 0u)
 	{
 		ram.palette_request_saved_bank = ram.window_bank;
-		PALETTE_JOB(palette_job)->kind = 2u;
+		palette_job->kind = 2u;
 		ram.window_bank = 0x2Eu;
 		set_lines(ram.window_bank);
-		PALETTE_JOB(palette_job)->effect.direction = 0u;
-		PALETTE_JOB(palette_job)->effect.repeats = 0u;
+		palette_job->effect.direction = 0u;
+		palette_job->effect.repeats = 0u;
 		effect_number = ram.palette_request_word;
 		effect_low = (uint8_t)effect_number;
 		carry = (int8_t)effect_low < 0;
 		extra_colours_at = TABLE16(palette_effects, (uint16_t)(((uint32_t)(uint8_t)(((uint32_t)(effect_number >> 8) << 1) | carry) << 8) | (uint8_t)((uint32_t)effect_low << 1))) + 2u;
-		PALETTE_JOB(palette_job)->effect.extra_colours = io_read8(extra_colours_at);
+		palette_job->effect.extra_colours = io_read8(extra_colours_at);
 		delay_at = extra_colours_at + 1u;
 		delay = mem_read8(delay_at);
-		PALETTE_JOB(palette_job)->effect.frames_waited = delay;
-		PALETTE_JOB(palette_job)->effect.delay = delay;
-		PALETTE_JOB(palette_job)->effect.step = delay_at + 1u;
+		palette_job->effect.frames_waited = delay;
+		palette_job->effect.delay = delay;
+		palette_job->effect.step = delay_at + 1u;
 		ram.window_bank = ram.palette_request_saved_bank;
 		set_lines(ram.window_bank);
 	}
-	return palette_job;
+	return ADDRESS(palette_job);
 }
 
 /* Takes a free palette job to set the background colour */
 uint16_t request_background_colour(uint16_t request)
 {
 	uint32_t no_free_job = 0;
-	uint16_t palette_job = 0;
+	struct palette_job *palette_job = NULL;
 	uint16_t background_colour = 0;
 
 	ram.palette_request_word = request;
 	find_free_palette_job(&palette_job, &no_free_job);
 	if (no_free_job == 0u)
 	{
-		PALETTE_JOB(palette_job)->kind = 3u;
+		palette_job->kind = 3u;
 		background_colour = ram.palette_request_word;
-		PALETTE_JOB(palette_job)->background.colour = background_colour;
+		palette_job->background.colour = background_colour;
 	}
-	return palette_job;
+	return ADDRESS(palette_job);
 }
 
 /* Takes a free palette job to darken (kind 4) or brighten (kind 5) the palette ranges the request's bits
    name */
-uint16_t request_palette_fade(uint16_t request)
+struct palette_job *request_palette_fade(uint16_t request)
 {
 	uint32_t no_free_job = 0;
 	uint8_t fade_mask = 0, fade_mask_high = 0;
-	uint16_t palette_job = 0;
+	struct palette_job *palette_job = NULL;
 	uint16_t ranges_mask = 0;
 
 	ram.palette_request_word = request;
 	find_free_palette_job(&palette_job, &no_free_job);
 	if (no_free_job)
 		return palette_job;
-	PALETTE_JOB(palette_job)->fade.frames_left &= 0xFFu;
-	PALETTE_JOB(palette_job)->fade.frames_left = (PALETTE_JOB(palette_job)->fade.frames_left & 0xFF00u) | (ram.palette_request_argument & 0xFFu);
-	PALETTE_JOB(palette_job)->kind = ram.palette_request_kind;
+	palette_job->fade.frames_left &= 0xFFu;
+	palette_job->fade.frames_left = (palette_job->fade.frames_left & 0xFF00u) | (ram.palette_request_argument & 0xFFu);
+	palette_job->kind = ram.palette_request_kind;
 	ram.palette_fade_ranges = 0u;
 	if ((ram.palette_request_bits & 0x10u) != 0u)
 		ram.palette_fade_ranges_high = 0x40u;
@@ -194,18 +194,19 @@ uint16_t request_palette_fade(uint16_t request)
 	ranges_mask = ram.palette_fade_ranges;
 	fade_mask = (uint8_t)ranges_mask;
 	fade_mask_high = (uint8_t)(ranges_mask >> 8);
-	PALETTE_JOB(palette_job)->fade.ranges = ((uint32_t)fade_mask_high << 8) | (fade_mask & 0xFFu);
-	PALETTE_JOB(palette_job)->fade.ranges_left = ((uint32_t)fade_mask_high << 8) | (fade_mask & 0xFFu);
+	palette_job->fade.ranges = ((uint32_t)fade_mask_high << 8) | (fade_mask & 0xFFu);
+	palette_job->fade.ranges_left = ((uint32_t)fade_mask_high << 8) | (fade_mask & 0xFFu);
 	return palette_job;
 }
 
 /* Takes a free palette job for a white flash: a palette bank turned white and the K053251's priorities
    that show it on the layers the request's bits name */
-uint16_t request_white_flash(uint16_t request)
+struct palette_job *request_white_flash(uint16_t request)
 {
 	uint32_t no_free_job = 0;
 	uint8_t control = 0, layer_bits = 0, priority = 0, white_high = 0, white_low = 0;
-	uint16_t colour_place = 0, palette_job = 0, words_left = 0;
+	uint16_t colour_place = 0, words_left = 0;
+	struct palette_job *palette_job = NULL;
 	uint16_t white_place = 0, words_after = 0, flash_request = 0, flash_priorities = 0;
 
 	ram.palette_request_word = request;
@@ -249,13 +250,13 @@ uint16_t request_white_flash(uint16_t request)
 	if ((layer_bits & 2u) != 0u)
 		priority = 6u;
 	ram.white_flash_priorities_low |= priority;
-	PALETTE_JOB(palette_job)->kind = 6u;
+	palette_job->kind = 6u;
 	flash_request = ram.palette_request_word;
-	PALETTE_JOB(palette_job)->flash.flash_layers = (uint8_t)(flash_request >> 8u);
-	PALETTE_JOB(palette_job)->flash.frames_left = (uint8_t)flash_request;
+	palette_job->flash.flash_layers = (uint8_t)(flash_request >> 8u);
+	palette_job->flash.frames_left = (uint8_t)flash_request;
 	flash_priorities = ram.white_flash_priorities;
-	PALETTE_JOB(palette_job)->flash.k053251_9 = (uint8_t)(flash_priorities >> 8u);
-	PALETTE_JOB(palette_job)->flash.k053251_10 = (uint8_t)flash_priorities;
+	palette_job->flash.k053251_9 = (uint8_t)(flash_priorities >> 8u);
+	palette_job->flash.k053251_10 = (uint8_t)flash_priorities;
 	return palette_job;
 }
 
@@ -263,31 +264,31 @@ uint16_t request_white_flash(uint16_t request)
 uint16_t request_palette_clear(uint16_t request)
 {
 	uint32_t no_free_job = 0;
-	uint16_t palette_job = 0;
+	struct palette_job *palette_job = NULL;
 
 	ram.palette_request_bits = request >> 8;
 	find_free_palette_job(&palette_job, &no_free_job);
 	if (no_free_job == 0u)
 	{
-		PALETTE_JOB(palette_job)->clearing.ranges = ram.palette_request_bits;
-		PALETTE_JOB(palette_job)->kind = 7u;
+		palette_job->clearing.ranges = ram.palette_request_bits;
+		palette_job->kind = 7u;
 	}
-	return palette_job;
+	return ADDRESS(palette_job);
 }
 
 /* Runs each of the 64 palette jobs that is in use, by its kind */
 void run_palette_jobs(uint16_t d)
 {
 	uint8_t job_kind = 0;
-	uint16_t palette_job = 0;
-	uint16_t saved_job = 0;
+	struct palette_job *palette_job = NULL;
+	struct palette_job *saved_job = NULL;
 	uint8_t slot_kind = 0, jobs_left_was = 0;
 
-	palette_job = palette_jobs;
+	palette_job = PALETTE_JOB(palette_jobs);
 	ram.palette_jobs_left = 0x40u;
 	do
 	{
-		slot_kind = PALETTE_JOB(palette_job)->kind;
+		slot_kind = palette_job->kind;
 		job_kind = slot_kind;
 		if (slot_kind != 0u)
 		{
@@ -299,7 +300,7 @@ void run_palette_jobs(uint16_t d)
 				d = palette_job_load_sets(palette_job);
 				break;
 			case 4:
-				d = palette_job_effect(palette_job, (uint8_t)d);
+				d = palette_job_effect(ADDRESS(palette_job), (uint8_t)d);
 				break;
 			case 6:
 				d = palette_job_background_colour(palette_job);
@@ -319,14 +320,14 @@ void run_palette_jobs(uint16_t d)
 			}
 			palette_job = saved_job;
 		}
-		palette_job += 8u;
+		palette_job = AFTER(palette_job, 1);
 		jobs_left_was = ram.palette_jobs_left;
 		ram.palette_jobs_left = jobs_left_was - 1u;
 	} while (jobs_left_was != 1u);
 }
 
 /* Palette job 1: loads the set's palettes whose bits the job holds, and frees the job */
-uint16_t palette_job_load_sets(uint16_t palette_job)
+uint16_t palette_job_load_sets(struct palette_job *palette_job)
 {
 	uint8_t load_bit = 0, set_number = 0;
 	uint16_t d = 0, destination = 0, palette_load = 0, set_table = 0, source = 0;
@@ -335,11 +336,11 @@ uint16_t palette_job_load_sets(uint16_t palette_job)
 
 	ram.window_bank = 0x2Du;
 	set_lines(ram.window_bank);
-	PALETTE_JOB(palette_job)->kind = 0u;
-	wanted_loads = PALETTE_JOB(palette_job)->sets.loads;
+	palette_job->kind = 0u;
+	wanted_loads = palette_job->sets.loads;
 	ram.palette_loads_wanted = wanted_loads;
 	set_table = palette_sets_ADDRESS;
-	job_set = PALETTE_JOB(palette_job)->sets.set;
+	job_set = palette_job->sets.set;
 	set_number = job_set;
 	if ((int8_t)job_set < 0)
 	{
@@ -380,7 +381,8 @@ uint16_t palette_job_effect(uint16_t palette_job, uint8_t d)
 {
 	uint32_t effect_ended = 0;
 	uint8_t a = 0, b = 0, frames_waited = 0, step_mark = 0;
-	uint16_t d_2 = 0, step = 0;
+	uint16_t d_2 = 0;
+	struct object *step = NULL;
 	uint32_t left_caller = 0;
 	uint8_t kept_byte = 0;
 	uint8_t frames_waited_now = 0, effect_delay = 0, frames_waited_was = 0, address = 0, effect_direction = 0;
@@ -405,8 +407,8 @@ uint16_t palette_job_effect(uint16_t palette_job, uint8_t d)
 	io_write8(board_control_register, a);
 	PALETTE_JOB(palette_job)->effect.frames_waited = 0u;
 	effect_step = PALETTE_JOB(palette_job)->effect.step;
-	step = effect_step;
-	address = (uint8_t)(PALETTE_EFFECT_STEP(step)->address >> 8u);
+	step = OBJECT(effect_step);
+	address = (uint8_t)(PALETTE_EFFECT_STEP(ADDRESS(step))->address >> 8u);
 	step_mark = address;
 	if ((int8_t)address >= 0)
 	{
@@ -418,25 +420,25 @@ uint16_t palette_job_effect(uint16_t palette_job, uint8_t d)
 		switch ((int8_t)a)
 		{
 		case 0:
-			palette_effect_forward(palette_job, &step, &d_2);
+			palette_effect_forward(PALETTE_JOB(palette_job), &step, &d_2);
 			break;
 		case 2:
-			palette_effect_backward(palette_job, &step, &d_2, &effect_ended);
+			palette_effect_backward(PALETTE_JOB(palette_job), &step, &d_2, &effect_ended);
 			break;
 		case 4:
 			palette_effect_stop(palette_job);
 			break;
 		case 6:
-			palette_effect_reverse(palette_job, &step, &effect_ended);
+			palette_effect_reverse(PALETTE_JOB(palette_job), &step, &effect_ended);
 			break;
 		case 8:
-			palette_effect_repeat(palette_job, &step, &effect_ended);
+			palette_effect_repeat(PALETTE_JOB(palette_job), &step, &effect_ended);
 			break;
 		case 10:
-			darken_colour(palette_job, &d_2, &effect_ended);
+			darken_colour(PALETTE_JOB(palette_job), &d_2, &effect_ended);
 			break;
 		case 12:
-			brighten_colour(palette_job, &d_2, &effect_ended);
+			brighten_colour(PALETTE_JOB(palette_job), &d_2, &effect_ended);
 			break;
 		case -76:
 		case -4:
@@ -487,25 +489,25 @@ uint16_t palette_job_effect(uint16_t palette_job, uint8_t d)
 	switch ((int8_t)a)
 	{
 	case 0:
-		palette_effect_forward(palette_job, &step, &d_2);
+		palette_effect_forward(PALETTE_JOB(palette_job), &step, &d_2);
 		break;
 	case 2:
-		palette_effect_backward(palette_job, &step, &d_2, &effect_ended);
+		palette_effect_backward(PALETTE_JOB(palette_job), &step, &d_2, &effect_ended);
 		break;
 	case 4:
 		palette_effect_stop(palette_job);
 		break;
 	case 6:
-		palette_effect_reverse(palette_job, &step, &effect_ended);
+		palette_effect_reverse(PALETTE_JOB(palette_job), &step, &effect_ended);
 		break;
 	case 8:
-		palette_effect_repeat(palette_job, &step, &effect_ended);
+		palette_effect_repeat(PALETTE_JOB(palette_job), &step, &effect_ended);
 		break;
 	case 10:
-		darken_colour(palette_job, &d_2, &effect_ended);
+		darken_colour(PALETTE_JOB(palette_job), &d_2, &effect_ended);
 		break;
 	case 12:
-		brighten_colour(palette_job, &d_2, &effect_ended);
+		brighten_colour(PALETTE_JOB(palette_job), &d_2, &effect_ended);
 		break;
 	case -76:
 	case -4:
@@ -532,16 +534,16 @@ uint16_t palette_job_effect(uint16_t palette_job, uint8_t d)
 }
 
 /* Sets the colours of the effect's step and moves to the next step */
-void palette_effect_forward(uint16_t palette_job, uint16_t *p_step, uint16_t *p_d)
+void palette_effect_forward(struct palette_job *palette_job, struct object **p_step, uint16_t *p_d)
 {
-	uint16_t step = (uint16_t)*p_step;
+	uint16_t step = ADDRESS(*p_step);
 	uint8_t colour_low = 0, colours_left = 0, control = 0;
 	uint16_t address = 0, d = 0;
 	uint8_t saved_step_mark = 0;
 	uint8_t step_extra_colours = 0, more_colours = 0;
 	uint16_t step_at = 0, colour_at = 0, colour = 0;
 
-	step_extra_colours = PALETTE_JOB(palette_job)->effect.extra_colours;
+	step_extra_colours = palette_job->effect.extra_colours;
 	ram.palette_effect_colours_left = step_extra_colours;
 	for (;;)
 	{
@@ -558,22 +560,22 @@ void palette_effect_forward(uint16_t palette_job, uint16_t *p_step, uint16_t *p_
 			break;
 		ram.palette_effect_colours_left--;
 	}
-	PALETTE_JOB(palette_job)->effect.step = step;
+	palette_job->effect.step = step;
 	saved_step_mark = colours_left;
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
 	leftover_y = address;
 	d = (colour_low & 0xFFu) | ((uint32_t)saved_step_mark << 8);
-	*p_step = step;
+	*p_step = OBJECT(step);
 	*p_d = d;
 }
 
 /* Sets the colours of the effect's step and moves to the one before; at its first step the effect runs
    forward again */
-void palette_effect_backward(uint16_t palette_job, uint16_t *p_step, uint16_t *p_d, uint32_t *p_effect_ended)
+void palette_effect_backward(struct palette_job *palette_job, struct object **p_step, uint16_t *p_d, uint32_t *p_effect_ended)
 {
-	uint16_t step = (uint16_t)*p_step;
+	uint16_t step = ADDRESS(*p_step);
 	uint32_t effect_ended = *p_effect_ended;
 	uint8_t colour_low = 0, control = 0, step_mark = 0;
 	uint16_t address = 0, d = 0;
@@ -581,7 +583,7 @@ void palette_effect_backward(uint16_t palette_job, uint16_t *p_step, uint16_t *p
 	uint8_t step_extra_colours = 0, address_2 = 0;
 	uint16_t step_at = 0, colour_at = 0, colour = 0;
 
-	step_extra_colours = PALETTE_JOB(palette_job)->effect.extra_colours;
+	step_extra_colours = palette_job->effect.extra_colours;
 	ram.palette_effect_colours_left = step_extra_colours;
 	for (;;)
 	{
@@ -603,25 +605,25 @@ void palette_effect_backward(uint16_t palette_job, uint16_t *p_step, uint16_t *p
 	if ((int8_t)address_2 < 0)
 	{
 		effect_ended = 0u;
-		PALETTE_JOB(palette_job)->effect.direction = 0u;
+		palette_job->effect.direction = 0u;
 		step += 4u;
 	}
-	PALETTE_JOB(palette_job)->effect.step = step;
+	palette_job->effect.step = step;
 	saved_step_mark = step_mark;
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
 	leftover_y = address;
 	d = (colour_low & 0xFFu) | ((uint32_t)saved_step_mark << 8);
-	*p_step = step;
+	*p_step = OBJECT(step);
 	*p_d = d;
 	*p_effect_ended = effect_ended;
 }
 
 /* Runs the command of an effect's step: stop, reverse or repeat */
-void palette_effect_command(uint16_t *p_x, uint16_t *p_u, uint16_t *p_d, uint32_t *p_left_caller, uint32_t *p_effect_ended)
+void palette_effect_command(struct object **p_x, uint16_t *p_u, uint16_t *p_d, uint32_t *p_left_caller, uint32_t *p_effect_ended)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint16_t d = (uint16_t)*p_d;
 	uint32_t effect_ended = *p_effect_ended;
@@ -643,22 +645,22 @@ void palette_effect_command(uint16_t *p_x, uint16_t *p_u, uint16_t *p_d, uint32_
 	case 2:
 		left_caller = 0u;
 		leftover_y = y;
-		palette_effect_reverse(u, &x, &effect_ended);
+		palette_effect_reverse(PALETTE_JOB(u), &x, &effect_ended);
 		break;
 	case 4:
 		left_caller = 0u;
 		leftover_y = y;
-		palette_effect_repeat(u, &x, &effect_ended);
+		palette_effect_repeat(PALETTE_JOB(u), &x, &effect_ended);
 		break;
 	case 6:
 		left_caller = 0u;
 		leftover_y = y;
-		darken_colour(u, &d, &effect_ended);
+		darken_colour(PALETTE_JOB(u), &d, &effect_ended);
 		break;
 	case 8:
 		left_caller = 0u;
 		leftover_y = y;
-		brighten_colour(u, &d, &effect_ended);
+		brighten_colour(PALETTE_JOB(u), &d, &effect_ended);
 		break;
 	case -80:
 	case -8:
@@ -674,11 +676,11 @@ void palette_effect_command(uint16_t *p_x, uint16_t *p_u, uint16_t *p_d, uint32_
 		break;
 	case -4:
 		left_caller = 0u;
-		palette_effect_forward(u, &x, &d);
+		palette_effect_forward(PALETTE_JOB(u), &x, &d);
 		break;
 	case -2:
 		left_caller = 0u;
-		palette_effect_backward(u, &x, &d, &effect_ended);
+		palette_effect_backward(PALETTE_JOB(u), &x, &d, &effect_ended);
 		break;
 	}
 	*p_x = x;
@@ -699,24 +701,24 @@ uint32_t palette_effect_stop(uint16_t palette_job)
 }
 
 /* An effect's command 81: the effect runs backward from its last step */
-void palette_effect_reverse(uint16_t palette_job, uint16_t *p_step, uint32_t *p_effect_ended)
+void palette_effect_reverse(struct palette_job *palette_job, struct object **p_step, uint32_t *p_effect_ended)
 {
-	uint16_t step = (uint16_t)*p_step;
+	uint16_t step = ADDRESS(*p_step);
 	uint32_t effect_ended = *p_effect_ended;
 
-	PALETTE_JOB(palette_job)->effect.direction = 1u;
+	palette_job->effect.direction = 1u;
 	step -= 4u;
-	PALETTE_JOB(palette_job)->effect.step = step;
+	palette_job->effect.step = step;
 	effect_ended = 0u;
-	*p_step = step;
+	*p_step = OBJECT(step);
 	*p_effect_ended = effect_ended;
 }
 
 /* An effect's command 82: goes back to the step it names, the number of times it says (FF for ever),
    then on */
-void palette_effect_repeat(uint16_t palette_job, uint16_t *p_step, uint32_t *p_effect_ended)
+void palette_effect_repeat(struct palette_job *palette_job, struct object **p_step, uint32_t *p_effect_ended)
 {
-	uint16_t step = (uint16_t)*p_step;
+	uint16_t step = ADDRESS(*p_step);
 	uint32_t effect_ended = *p_effect_ended;
 	uint8_t repeat_count = 0;
 	uint8_t wanted_repeats = 0, repeats_done = 0, repeats_was = 0;
@@ -728,35 +730,35 @@ void palette_effect_repeat(uint16_t palette_job, uint16_t *p_step, uint32_t *p_e
 	{
 		repeat_target = mem_read16(step + 2u);
 		step = repeat_target + 4u;
-		PALETTE_JOB(palette_job)->effect.step = step;
+		palette_job->effect.step = step;
 		effect_ended = 0u;
 	}
 	else
 	{
-		repeats_done = PALETTE_JOB(palette_job)->effect.repeats;
+		repeats_done = palette_job->effect.repeats;
 		if (repeat_count == repeats_done)
 		{
-			PALETTE_JOB(palette_job)->effect.repeats = 0u;
+			palette_job->effect.repeats = 0u;
 			step += 4u;
-			PALETTE_JOB(palette_job)->effect.step = step;
+			palette_job->effect.step = step;
 			effect_ended = 0u;
 		}
 		else
 		{
-			repeats_was = PALETTE_JOB(palette_job)->effect.repeats;
-			PALETTE_JOB(palette_job)->effect.repeats = repeats_was + 1u;
+			repeats_was = palette_job->effect.repeats;
+			palette_job->effect.repeats = repeats_was + 1u;
 			repeat_target = mem_read16(step + 2u);
 			step = repeat_target + 4u;
-			PALETTE_JOB(palette_job)->effect.step = step;
+			palette_job->effect.step = step;
 			effect_ended = 0u;
 		}
 	}
-	*p_step = step;
+	*p_step = OBJECT(step);
 	*p_effect_ended = effect_ended;
 }
 
 /* Palette job 3: sets the background colour and frees the job */
-uint16_t palette_job_background_colour(uint16_t palette_job)
+uint16_t palette_job_background_colour(struct palette_job *palette_job)
 {
 	uint8_t colour_high = 0, colour_low = 0, control = 0;
 	uint16_t d = 0;
@@ -766,11 +768,11 @@ uint16_t palette_job_background_colour(uint16_t palette_job)
 	control = ram.board_control | 1u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	background_colour = PALETTE_JOB(palette_job)->background.colour;
+	background_colour = palette_job->background.colour;
 	colour_low = (uint8_t)background_colour;
 	colour_high = (uint8_t)(background_colour >> 8);
 	io_write16(0xC00u, ((uint32_t)colour_high << 8) | (colour_low & 0xFFu));
-	PALETTE_JOB(palette_job)->kind = 0u;
+	palette_job->kind = 0u;
 	saved_colour_high = colour_high;
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
@@ -780,24 +782,24 @@ uint16_t palette_job_background_colour(uint16_t palette_job)
 }
 
 /* Palette job 4: a step of a fade to dark */
-uint16_t palette_job_darken(uint16_t palette_job)
+uint16_t palette_job_darken(struct palette_job *palette_job)
 {
 	uint16_t frames_left = 0;
 	uint16_t job_frames_left = 0;
 
 	ram.palette_fade_brightens = 0u;
-	job_frames_left = PALETTE_JOB(palette_job)->fade.frames_left;
+	job_frames_left = palette_job->fade.frames_left;
 	frames_left = job_frames_left;
 	if (job_frames_left == 0u)
 	{
-		PALETTE_JOB(palette_job)->kind = 0u;
+		palette_job->kind = 0u;
 		return frames_left;
 	}
 	return palette_job_fade(palette_job, frames_left);
 }
 
 /* Palette job 5: a step of a fade to bright */
-uint16_t palette_job_brighten(uint16_t palette_job, uint16_t fade_mask)
+uint16_t palette_job_brighten(struct palette_job *palette_job, uint16_t fade_mask)
 {
 	ram.palette_fade_brightens = 1u;
 	return palette_job_fade(palette_job, fade_mask);
@@ -805,41 +807,42 @@ uint16_t palette_job_brighten(uint16_t palette_job, uint16_t fade_mask)
 
 /* A step of a fade: each colour of the step's palette range darkened or brightened by one when the job's
    mask names it; the job ends when its frames run out */
-uint16_t palette_job_fade(uint16_t palette_job, uint16_t fade_mask)
+uint16_t palette_job_fade(struct palette_job *palette_job, uint16_t fade_mask)
 {
 	uint32_t carry = 0;
 	uint8_t control = 0, fade_direction = 0, step_bit = 0;
-	uint16_t colour_place = 0, fade_range = 0;
+	uint16_t colour_place = 0;
+	struct object *fade_range = NULL;
 	uint32_t left_caller = 0;
 	uint8_t job_low_then_step_bit = 0, saved_job_high = 0;
 	uint8_t range_number = 0, ranges_left_low = 0, range_on = 0, range_index = 0, colours_left_was = 0, range_was = 0;
 	uint16_t frames_left_was = 0, all_ranges = 0, range_record = 0, ranges_left_was = 0;
 
-	frames_left_was = PALETTE_JOB(palette_job)->fade.frames_left;
-	PALETTE_JOB(palette_job)->fade.frames_left = frames_left_was - 1u;
-	range_number = PALETTE_JOB(palette_job)->fade.range;
+	frames_left_was = palette_job->fade.frames_left;
+	palette_job->fade.frames_left = frames_left_was - 1u;
+	range_number = palette_job->fade.range;
 	if (range_number == 0x10u)
 	{
-		all_ranges = PALETTE_JOB(palette_job)->fade.ranges;
+		all_ranges = palette_job->fade.ranges;
 		fade_mask = all_ranges;
-		PALETTE_JOB(palette_job)->fade.ranges_left = ((uint32_t)(all_ranges >> 8) << 8) | (fade_mask & 0xFFu);
-		PALETTE_JOB(palette_job)->fade.range = 0u;
+		palette_job->fade.ranges_left = ((uint32_t)(all_ranges >> 8) << 8) | (fade_mask & 0xFFu);
+		palette_job->fade.range = 0u;
 	}
-	ranges_left_low = (uint8_t)PALETTE_JOB(palette_job)->fade.ranges_left;
+	ranges_left_low = (uint8_t)palette_job->fade.ranges_left;
 	range_on = ranges_left_low & 1u;
 	step_bit = range_on;
 	if (range_on != 0u)
 	{
-		saved_job_high = palette_job >> 8;
-		job_low_then_step_bit = (uint8_t)palette_job;
+		saved_job_high = ADDRESS(palette_job) >> 8;
+		job_low_then_step_bit = (uint8_t)ADDRESS(palette_job);
 		control = ram.board_control | 1u;
 		ram.board_control = control;
 		io_write8(board_control_register, control);
-		range_index = PALETTE_JOB(palette_job)->fade.range;
+		range_index = palette_job->fade.range;
 		range_record = fade_ranges_ADDRESS + (int8_t)(((uint32_t)range_index << 1) << 1);
-		fade_range = range_record + 1u;
+		fade_range = OBJECT(range_record + 1u);
 		ram.palette_fade_colours_left = FADE_RANGE(range_record)->colours;
-		colour_place = FADE_RANGE(fade_range - 0x1u)->address;
+		colour_place = FADE_RANGE(ADDRESS(fade_range) - 0x1u)->address;
 		do
 		{
 			leftover_y = palette_fade_directions_ADDRESS;
@@ -849,10 +852,10 @@ uint16_t palette_job_fade(uint16_t palette_job, uint16_t fade_mask)
 			switch ((int8_t)fade_direction)
 			{
 			case 0:
-				darken_colour(colour_place, &fade_mask, &carry);
+				darken_colour(PALETTE_JOB(colour_place), &fade_mask, &carry);
 				break;
 			case 2:
-				brighten_colour(colour_place, &fade_mask, &carry);
+				brighten_colour(PALETTE_JOB(colour_place), &fade_mask, &carry);
 				break;
 			case -86:
 			case -14:
@@ -863,19 +866,19 @@ uint16_t palette_job_fade(uint16_t palette_job, uint16_t fade_mask)
 				palette_effects_overrun();
 				break;
 			case -10:
-				palette_effect_forward(colour_place, &fade_range, &fade_mask);
+				palette_effect_forward(PALETTE_JOB(colour_place), &fade_range, &fade_mask);
 				break;
 			case -8:
-				palette_effect_backward(colour_place, &fade_range, &fade_mask, &carry);
+				palette_effect_backward(PALETTE_JOB(colour_place), &fade_range, &fade_mask, &carry);
 				break;
 			case -6:
 				palette_effect_stop(colour_place);
 				break;
 			case -4:
-				palette_effect_reverse(colour_place, &fade_range, &carry);
+				palette_effect_reverse(PALETTE_JOB(colour_place), &fade_range, &carry);
 				break;
 			case -2:
-				palette_effect_repeat(colour_place, &fade_range, &carry);
+				palette_effect_repeat(PALETTE_JOB(colour_place), &fade_range, &carry);
 				break;
 			}
 			step_bit = (uint8_t)(fade_mask >> 8);
@@ -885,12 +888,12 @@ uint16_t palette_job_fade(uint16_t palette_job, uint16_t fade_mask)
 			colours_left_was = ram.palette_fade_colours_left;
 			ram.palette_fade_colours_left = colours_left_was - 1u;
 		} while (colours_left_was != 1u);
-		palette_job = ((uint32_t)saved_job_high << 8) | job_low_then_step_bit;
+		palette_job = PALETTE_JOB(((uint32_t)saved_job_high << 8) | job_low_then_step_bit);
 	}
-	ranges_left_was = PALETTE_JOB(palette_job)->fade.ranges_left;
-	PALETTE_JOB(palette_job)->fade.ranges_left = ranges_left_was >> 1;
-	range_was = PALETTE_JOB(palette_job)->fade.range;
-	PALETTE_JOB(palette_job)->fade.range = range_was + 1u;
+	ranges_left_was = palette_job->fade.ranges_left;
+	palette_job->fade.ranges_left = ranges_left_was >> 1;
+	range_was = palette_job->fade.range;
+	palette_job->fade.range = range_was + 1u;
 	job_low_then_step_bit = step_bit;
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
@@ -901,22 +904,22 @@ uint16_t palette_job_fade(uint16_t palette_job, uint16_t fade_mask)
 
 /* Palette job 6: the white flash every other frame for its frames, then the white palette bank cleared
    and the job freed */
-uint16_t palette_job_white_flash(uint16_t palette_job, uint8_t d)
+uint16_t palette_job_white_flash(struct palette_job *palette_job, uint8_t d)
 {
 	uint8_t black_high = 0, control = 0, priority = 0;
 	uint16_t colour_place = 0, d_2 = 0, words_left = 0;
 	uint8_t flash_frames_was = 0, flash_k053251 = 0, flash_k053251_10 = 0;
 	uint16_t cleared_place = 0, cleared_words_after = 0;
 
-	flash_frames_was = PALETTE_JOB(palette_job)->flash.frames_left;
-	PALETTE_JOB(palette_job)->flash.frames_left = flash_frames_was - 1u;
+	flash_frames_was = palette_job->flash.frames_left;
+	palette_job->flash.frames_left = flash_frames_was - 1u;
 	if (flash_frames_was != 1u)
 	{
 		if ((ram.frame_count & 1u) == 0u)
 		{
-			flash_k053251 = PALETTE_JOB(palette_job)->flash.k053251_9;
+			flash_k053251 = palette_job->flash.k053251_9;
 			io_write8(colour_bases_back_sprites_fixed, flash_k053251);
-			flash_k053251_10 = PALETTE_JOB(palette_job)->flash.k053251_10;
+			flash_k053251_10 = palette_job->flash.k053251_10;
 			priority = flash_k053251_10;
 			io_write8(colour_bases_layers_a_b, priority);
 		}
@@ -948,7 +951,7 @@ uint16_t palette_job_white_flash(uint16_t palette_job, uint8_t d)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	PALETTE_JOB(palette_job)->kind = 0u;
+	palette_job->kind = 0u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	priority = 0x2Cu;
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
@@ -957,7 +960,7 @@ uint16_t palette_job_white_flash(uint16_t palette_job, uint8_t d)
 }
 
 /* Palette job 7: clears the palette ranges whose bits the job holds, and frees the job */
-void palette_job_clear(uint16_t palette_job)
+void palette_job_clear(struct palette_job *palette_job)
 {
 	uint8_t control = 0;
 	uint16_t address = 0, clear_to = 0, count = 0, fill_source = 0;
@@ -967,9 +970,9 @@ void palette_job_clear(uint16_t palette_job)
 	control = ram.board_control | 1u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	PALETTE_JOB(palette_job)->kind = 0u;
+	palette_job->kind = 0u;
 	ram.palette_clear_range = 0u;
-	clear_ranges = PALETTE_JOB(palette_job)->clearing.ranges;
+	clear_ranges = palette_job->clearing.ranges;
 	ram.palette_clear_bits = clear_ranges;
 	do
 	{
@@ -1001,22 +1004,22 @@ void palette_job_clear(uint16_t palette_job)
 }
 
 /* Finds a free palette job among the 64; carry when there is none */
-void find_free_palette_job(uint16_t *p_palette_job, uint32_t *p_no_free_job)
+void find_free_palette_job(struct palette_job **p_palette_job, uint32_t *p_no_free_job)
 {
 	uint32_t no_free_job = *p_no_free_job;
-	uint16_t palette_job = 0;
+	struct palette_job *palette_job = NULL;
 	uint8_t jobs_left_was = 0;
 
-	palette_job = palette_jobs;
+	palette_job = PALETTE_JOB(palette_jobs);
 	ram.palette_jobs_left = 0x40u;
 	for (;;)
 	{
-		if (PALETTE_JOB(palette_job)->kind == 0u)
+		if (palette_job->kind == 0u)
 		{
 			no_free_job = 0u;
 			break;
 		}
-		palette_job += 8u;
+		palette_job = AFTER(palette_job, 1);
 		jobs_left_was = ram.palette_jobs_left;
 		ram.palette_jobs_left = jobs_left_was - 1u;
 		if (jobs_left_was == 1u)
@@ -1072,7 +1075,7 @@ uint16_t load_palettes(uint16_t destination, uint16_t source, uint16_t palette_c
 }
 
 /* Takes one step off each component of a colour that is not at 0 */
-void darken_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carry)
+void darken_colour(struct palette_job *colour_place, uint16_t *p_colour, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint8_t colour_high = 0;
@@ -1081,7 +1084,7 @@ void darken_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carry)
 	uint32_t kind_halfword = 0;
 
 	ram.fade_steps = 0u;
-	old_colour = (((uint32_t)PALETTE_JOB(colour_place)->kind << 8u) | PALETTE_JOB(colour_place)->effect.direction);
+	old_colour = (((uint32_t)colour_place->kind << 8u) | colour_place->effect.direction);
 	colour_high = (uint8_t)(old_colour >> 8);
 	ram.fade_colour = ((uint32_t)colour_high << 8) | (old_colour & 0xFFu);
 	if ((colour_high & ~7u) != 0u)
@@ -1097,14 +1100,14 @@ void darken_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carry)
 	carry = colour_before < component_steps;
 	colour = darker_colour;
 	kind_halfword = ((uint32_t)(darker_colour >> 8) << 8) | (colour & 0xFFu);
-	PALETTE_JOB(colour_place)->kind = (uint8_t)(kind_halfword >> 8u);
-	PALETTE_JOB(colour_place)->effect.direction = (uint8_t)kind_halfword;
+	colour_place->kind = (uint8_t)(kind_halfword >> 8u);
+	colour_place->effect.direction = (uint8_t)kind_halfword;
 	*p_colour = colour;
 	*p_carry = carry;
 }
 
 /* Adds one step to each component of a colour that is not at its top */
-void brighten_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carry)
+void brighten_colour(struct palette_job *colour_place, uint16_t *p_colour, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
 	uint8_t colour_high = 0;
@@ -1113,7 +1116,7 @@ void brighten_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carr
 	uint32_t kind_halfword = 0;
 
 	ram.fade_steps = 0u;
-	old_colour = (((uint32_t)PALETTE_JOB(colour_place)->kind << 8u) | PALETTE_JOB(colour_place)->effect.direction);
+	old_colour = (((uint32_t)colour_place->kind << 8u) | colour_place->effect.direction);
 	colour_high = (uint8_t)(old_colour >> 8);
 	ram.fade_colour = ((uint32_t)colour_high << 8) | (old_colour & 0xFFu);
 	if ((colour_high & 0x78u) != 0x78u)
@@ -1129,8 +1132,8 @@ void brighten_colour(uint16_t colour_place, uint16_t *p_colour, uint32_t *p_carr
 	carry = (uint16_t)(colour_before + component_steps) < colour_before;
 	colour = brighter_colour;
 	kind_halfword = ((uint32_t)(brighter_colour >> 8) << 8) | (colour & 0xFFu);
-	PALETTE_JOB(colour_place)->kind = (uint8_t)(kind_halfword >> 8u);
-	PALETTE_JOB(colour_place)->effect.direction = (uint8_t)kind_halfword;
+	colour_place->kind = (uint8_t)(kind_halfword >> 8u);
+	colour_place->effect.direction = (uint8_t)kind_halfword;
 	*p_colour = colour;
 	*p_carry = carry;
 }

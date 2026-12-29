@@ -12,20 +12,20 @@
 #include "game.h"
 
 /* Beaten: cries out (sound 6300) and runs off to the left. */
-void rabbit_beaten(uint16_t object)
+void rabbit_beaten(struct object *object)
 {
 	uint16_t command = 0;
 
 	command = 0x6300u;
 	vector_queue_sound(command);
-	OBJECT(object)->x_speed = -0x200;
-	OBJECT(object)->animation = 0x81u;
-	OBJECT(object)->state = 0xFDu;
+	object->x_speed = -0x200;
+	object->animation = 0x81u;
+	object->state = 0xFDu;
 	face_movement(object);
 }
 
 /* Runs its reaction to a hit by its substep. */
-uint16_t rabbit_hit_steps(uint16_t object)
+uint16_t rabbit_hit_steps(struct object *object)
 {
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
@@ -33,7 +33,7 @@ uint16_t rabbit_hit_steps(uint16_t object)
 	for (;;)
 	{
 		step_handlers = rabbit_hit_step_handlers_ADDRESS;
-		action_step = OBJECT(object)->action_step;
+		action_step = object->action_step;
 		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 		{
 		case 0:
@@ -62,14 +62,14 @@ uint16_t rabbit_hit_steps(uint16_t object)
 }
 
 /* Shows its hit animation for 64 frames. */
-void rabbit_hit(uint16_t object)
+void rabbit_hit(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	OBJECT(object)->animation = 0x82u;
-	OBJECT(object)->timer = 0x40u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->animation = 0x82u;
+	object->timer = 0x40u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	rabbit_wait();
 }
 
@@ -79,30 +79,30 @@ void rabbit_wait(void)
 }
 
 /* After its hit animation, stands again. */
-void rabbit_hit_end(uint16_t object)
+void rabbit_hit_end(struct object *object)
 {
 	uint8_t timer = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->flags = 0xC0u;
-		OBJECT(object)->state = 1u;
-		OBJECT(object)->animation = 0x80u;
+		object->flags = 0xC0u;
+		object->state = 1u;
+		object->animation = 0x80u;
 	}
 }
 
 /* Sets up the kind 95 character. */
-uint16_t rabbit_start(uint16_t object)
+uint16_t rabbit_start(struct object *object)
 {
 	uint16_t setup = 0;
 	uint8_t state = 0;
 
 	setup = rabbit_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	state = object->state;
+	object->state = state + 1u;
 	rabbit_stand();
 	return setup;
 }

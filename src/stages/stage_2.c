@@ -283,6 +283,7 @@ void stage_2_title(uint16_t u)
    stage_players */
 uint32_t stage_2_begin(uint16_t palette_job, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0u;
@@ -299,7 +300,7 @@ uint32_t stage_2_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	left_caller = start_stage_objects(left_caller);
@@ -337,12 +338,13 @@ uint32_t stage_2_play(uint32_t left_caller)
 /* Stage 2 after its boss: the background's area 1 drawn on the second layer, a sound, and the stage over */
 void stage_2_after_boss(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
 
 	ram.layer_b_offset_x = 0u - (ram.camera_x - 0x680u);
 	ram.map_area = 1u;
 	layer_and_columns = 0x13Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	command = 0x4F00u;
 	queue_sound(command);
 	stage_over();
@@ -351,6 +353,7 @@ void stage_2_after_boss(void)
 /* Stage 2's closing story script for the actor (bank 1F) until it clears scene_running */
 void stage_2_closing_scene(void)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -363,7 +366,7 @@ void stage_2_closing_scene(void)
 		ram.scene_running = 1u;
 		ram.step_phase++;
 	}
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 }
 
 /* Stage 2's end, the players walking off (bank 12), which a button skips after F0 frames; then the next
@@ -372,7 +375,8 @@ void stage_2_end_phase(uint16_t u)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
-	uint16_t command = 0, ignored16 = 0, wait = 0;
+	uint16_t command = 0, wait = 0;
+	struct object *ignored16 = OBJECT(0u);
 
 	wait = 0xF000u | b;
 	check_skip(wait, &ignored16, &skipped);

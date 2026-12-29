@@ -14,9 +14,9 @@
 /* Runs stage 1's closing story on the actor at 5640 */
 uint16_t story_stage_1_end(uint16_t object_2)
 {
-	uint16_t object = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x10u;
 	story_actor_run(&object, &object_2);
@@ -27,52 +27,55 @@ uint16_t story_stage_1_end(uint16_t object_2)
 void stage_2_events(void)
 {
 	uint8_t animation_flags = 0;
-	uint16_t actor = 0, child = 0, ignored16 = 0;
+	uint16_t ignored16 = 0;
+	struct object *actor = NULL, *child = NULL;
 	uint8_t animation_flags_2 = 0;
-	uint16_t child_actor_3 = 0, z = 0, child_actor = 0, second_child = 0;
+	uint16_t z = 0;
+	struct object *child_actor_3 = NULL, *child_actor = NULL, *second_child = NULL;
 
-	actor = ADDRESS(OBJECT_NUMBER(32));
+	actor = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x14u;
 	story_actor_run(&actor, &ignored16);
-	child_actor_3 = OBJECT(actor)->story_actor.child_actor_3;
+	child_actor_3 = OBJECT(actor->story_actor.child_actor_3);
 	child = child_actor_3;
-	OBJECT(child)->shadow_player = 1u;
-	z = OBJECT(child)->z;
+	child->shadow_player = 1u;
+	z = child->z;
 	if ((int16_t)z < 0)
 	{
-		OBJECT(child)->z = 0u;
-		animation_flags_2 = OBJECT(child)->animation_flags;
+		child->z = 0u;
+		animation_flags_2 = child->animation_flags;
 		animation_flags = animation_flags_2 | 0x80u;
-		OBJECT(child)->animation_flags = animation_flags;
-		child_actor = OBJECT(actor)->story_actor.child_actor_1;
+		child->animation_flags = animation_flags;
+		child_actor = OBJECT(actor->story_actor.child_actor_1);
 		child = child_actor;
-		OBJECT(child)->z = 0u;
-		OBJECT(child)->animation_flags = animation_flags;
-		second_child = OBJECT(actor)->story_actor.child_actor_2;
+		child->z = 0u;
+		child->animation_flags = animation_flags;
+		second_child = OBJECT(actor->story_actor.child_actor_2);
 		child = second_child;
-		OBJECT(child)->z = 0u;
-		OBJECT(child)->animation_flags = animation_flags;
+		child->z = 0u;
+		child->animation_flags = animation_flags;
 	}
 }
 
 /* A story actor that takes its parent's kind and starts 40 higher than its own place */
-void story_follower(uint16_t *p_object, uint16_t *p_object_2)
+void story_follower(struct object **p_object, uint16_t *p_object_2)
 {
-	uint16_t object = (uint16_t)*p_object;
+	struct object *object = *p_object;
 	uint16_t object_2 = (uint16_t)*p_object_2;
 	uint8_t kind = 0;
-	uint16_t parent = 0, z = 0, new_z = 0;
+	uint16_t z = 0, new_z = 0;
+	struct object *parent = NULL;
 
-	if (OBJECT(object)->flags != 4u)
+	if (object->flags != 4u)
 		story_actor_run(&object, &object_2);
 	else
 	{
-		parent = OBJECT(object)->parent;
-		kind = OBJECT(parent)->kind;
-		OBJECT(object)->kind = kind;
-		z = OBJECT(object)->z;
+		parent = OBJECT(object->parent);
+		kind = parent->kind;
+		object->kind = kind;
+		z = object->z;
 		new_z = z + 0x40u;
-		OBJECT(object)->z = new_z;
+		object->z = new_z;
 		story_actor_run(&object, &object_2);
 	}
 	*p_object = object;
@@ -82,9 +85,10 @@ void story_follower(uint16_t *p_object, uint16_t *p_object_2)
 /* Runs stage 2's closing story on the actor at 5640 */
 void story_stage_2_end(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x2Cu;
 	story_actor_run(&object, &ignored16);
 }
@@ -102,31 +106,32 @@ void unused_story_vector_no_op_2(void)
 /* Stage 3's forest events: the actor at 5640 on its script */
 void stage_3_forest_events(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->parameter = 0x1Cu;
 	story_actor_run(&object, &ignored16);
 }
 
 /* The stage's event object at 5640 as a story actor on its script */
-uint16_t stage_event_actor(uint16_t object)
+struct object *stage_event_actor(struct object *object)
 {
 	uint16_t ignored16 = 0;
 
-	io_write16(stage_kept_object, object);
-	OBJECT(object)->parameter = 0x20u;
+	io_write16(stage_kept_object, ADDRESS(object));
+	object->parameter = 0x20u;
 	story_actor_run(&object, &ignored16);
 	return object;
 }
 
 /* A story actor noted in 1854 for the stories */
-void story_noted_actor(uint16_t *p_x, uint16_t *p_object_2)
+void story_noted_actor(struct object **p_x, uint16_t *p_object_2)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t object = (uint16_t)*p_object_2;
 
-	io_write16(stage_kept_object_2, x);
+	io_write16(stage_kept_object_2, ADDRESS(x));
 	*p_x = x;
 	*p_object_2 = object;
 	story_actor_run(p_x, p_object_2);
@@ -135,9 +140,10 @@ void story_noted_actor(uint16_t *p_x, uint16_t *p_object_2)
 /* Stage 4's events: the actor at 5640 on its script */
 void stage_4_events(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->parameter = 0x30u;
 	story_actor_run(&object, &ignored16);
 }
@@ -145,10 +151,11 @@ void stage_4_events(void)
 /* Runs stage 4's closing story on the actor at 5640 */
 void story_stage_4_end(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 	uint16_t noted_actor = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object_2, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->story_actor.script_number = 0xCu;
 	noted_actor = io_read16(stage_kept_object);
@@ -162,9 +169,9 @@ void story_marker(void)
 }
 
 /* A story actor of list 2 (type 07) */
-void story_extra_actor(uint16_t *p_object, uint16_t *p_object_2)
+void story_extra_actor(struct object **p_object, uint16_t *p_object_2)
 {
-	uint16_t object = (uint16_t)*p_object;
+	struct object *object = *p_object;
 	uint16_t object_2 = (uint16_t)*p_object_2;
 
 	*p_object = object;
@@ -175,19 +182,21 @@ void story_extra_actor(uint16_t *p_object, uint16_t *p_object_2)
 /* Stage 5's events: the actor at 5640, with Marge's partner object noted in 1852 */
 void stage_5_events(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
 	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(1)));
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	story_actor_run(&object, &ignored16);
 }
 
 /* Stage 1's events: the actor at 5640 on its script */
 void stage_1_events(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->parameter = 0x38u;
 	story_actor_run(&object, &ignored16);
 }
@@ -195,18 +204,19 @@ void stage_1_events(void)
 /* Unused: runs the stage's events object (list 3's) as a story actor on script 24, noting it in 1854. */
 void unused_events_actor_24(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object_2, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->parameter = 0x24u;
 	story_actor_run(&object, &ignored16);
 }
 
 /* A story actor of list 2 (type 14) */
-void story_extra_actor_2(uint16_t *p_object, uint16_t *p_object_2)
+void story_extra_actor_2(struct object **p_object, uint16_t *p_object_2)
 {
-	uint16_t object = (uint16_t)*p_object;
+	struct object *object = *p_object;
 	uint16_t object_2 = (uint16_t)*p_object_2;
 
 	*p_object = object;
@@ -215,9 +225,9 @@ void story_extra_actor_2(uint16_t *p_object, uint16_t *p_object_2)
 }
 
 /* A story actor of list 2 (type 15) */
-void story_extra_actor_3(uint16_t *p_object, uint16_t *p_object_2)
+void story_extra_actor_3(struct object **p_object, uint16_t *p_object_2)
 {
-	uint16_t object = (uint16_t)*p_object;
+	struct object *object = *p_object;
 	uint16_t object_2 = (uint16_t)*p_object_2;
 
 	*p_object = object;
@@ -228,9 +238,9 @@ void story_extra_actor_3(uint16_t *p_object, uint16_t *p_object_2)
 /* Runs stage 5's closing story on the actor at 5640 */
 uint16_t story_stage_5_end(uint16_t object_2)
 {
-	uint16_t object = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object_2, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x24u;
 	story_actor_run(&object, &object_2);
@@ -240,9 +250,10 @@ uint16_t story_stage_5_end(uint16_t object_2)
 /* Stage 7's events: the actor at 5640 on stage 4's script */
 void stage_7_events(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->parameter = 0x30u;
 	story_actor_run(&object, &ignored16);
 }
@@ -250,9 +261,9 @@ void stage_7_events(void)
 /* Runs stage 7's closing story on the actor at 5640 */
 uint16_t story_stage_7_end(uint16_t object_2)
 {
-	uint16_t object = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x34u;
 	story_actor_run(&object, &object_2);
@@ -262,9 +273,10 @@ uint16_t story_stage_7_end(uint16_t object_2)
 /* Stage 6's events: the actor at 5640 on its script */
 void stage_6_events(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->parameter = 0x4Cu;
 	story_actor_run(&object, &ignored16);
 }
@@ -272,9 +284,10 @@ void stage_6_events(void)
 /* Unused: runs the stage's events object (list 3's) as a story actor on script 50. */
 void unused_events_actor_50(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->parameter = 0x50u;
 	story_actor_run(&object, &ignored16);
 }
@@ -282,9 +295,10 @@ void unused_events_actor_50(void)
 /* Stage 3's cemetery events: the actor at 5640 on its script */
 void stage_3_cemetery_events(void)
 {
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->parameter = 0x54u;
 	story_actor_run(&object, &ignored16);
 }
@@ -292,9 +306,9 @@ void stage_3_cemetery_events(void)
 /* Runs stage 3's closing story on the actor at 5640 */
 uint16_t story_stage_3_end(uint16_t object_2)
 {
-	uint16_t object = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x58u;
 	story_actor_run(&object, &object_2);
 	return object_2;
@@ -304,11 +318,12 @@ uint16_t story_stage_3_end(uint16_t object_2)
 void stage_8_events(void)
 {
 	uint8_t wait = 0;
-	uint16_t ignored16 = 0, object = 0;
+	uint16_t ignored16 = 0;
+	struct object *object = NULL;
 	uint8_t noted_wait = 0, discarded_read = 0;
 	uint16_t noted_actor = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x5Cu;
 	noted_wait = io_read8(stage_kept_object_2);
 	wait = noted_wait;
@@ -329,12 +344,13 @@ uint16_t story_stage_8_end(void)
 {
 	uint32_t none_left = 0;
 	uint8_t flags = 0, noted_x_high = 0, noted_x_low = 0, speed_high = 0, speed_low = 0;
-	uint16_t actor = 0, noted_actor = 0, player = 0;
-	uint16_t saved_actor = 0;
+	uint16_t noted_actor = 0;
+	struct object *actor = NULL, *player = NULL;
+	struct object *saved_actor = NULL;
 	uint8_t flags_2 = 0, kind = 0;
 	uint16_t noted_object = 0, noted_x = 0, kind_offset = 0, noted_again = 0, noted_x_again = 0, partner_x = 0, noted_y = 0, partner_y = 0;
 
-	actor = ADDRESS(OBJECT_NUMBER(32));
+	actor = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
 	noted_object = io_read16(stage_kept_object);
 	noted_actor = noted_object;
@@ -345,40 +361,40 @@ uint16_t story_stage_8_end(void)
 	{
 		speed_high = 0xFEu;
 		speed_low = 0u;
-		OBJECT(actor)->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
-		OBJECT(actor)->story_actor.acceleration_y = -0x100;
+		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		actor->story_actor.acceleration_y = -0x100;
 	}
 	else if ((int16_t)(((uint32_t)noted_x_high << 8) | noted_x_low) > 0xB1)
 	{
 		speed_high = 2u;
 		speed_low = 0u;
-		OBJECT(actor)->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
-		OBJECT(actor)->story_actor.acceleration_y = -0x100;
+		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		actor->story_actor.acceleration_y = -0x100;
 	}
 	saved_actor = actor;
 	player = story_first_player();
 	do
 	{
-		flags_2 = OBJECT(player)->flags;
+		flags_2 = player->flags;
 		flags = flags_2;
 		if (flags_2 != 0u)
 		{
-			OBJECT(player)->flags = flags | 0x40u;
-			kind = OBJECT(player)->kind;
+			player->flags = flags | 0x40u;
+			kind = player->kind;
 			kind_offset = (int8_t)((((((uint32_t)kind << 1) << 1) << 1) << 1) << 1);
 			noted_again = io_read16(stage_kept_object);
 			noted_actor = noted_again;
 			noted_x_again = OBJECT(noted_actor)->x;
 			partner_x = kind_offset + noted_x_again;
-			OBJECT(player + 0x60u)->x = partner_x;
+			AFTER(player, 1)->x = partner_x;
 			noted_y = OBJECT(noted_actor)->y;
 			partner_y = noted_y + 0x10u;
-			OBJECT(player + 0x60u)->y = partner_y;
+			AFTER(player, 1)->y = partner_y;
 		}
 		story_next_player(&player, &none_left);
 	} while (none_left == 0u);
 	actor = saved_actor;
-	OBJECT(actor)->story_actor.script_number = 0x60u;
+	actor->story_actor.script_number = 0x60u;
 	story_actor_run(&actor, &noted_actor);
 	return noted_actor;
 }
@@ -389,12 +405,12 @@ uint16_t story_burns_robot_entrance(uint16_t object_2)
 {
 	uint32_t none_left = 0;
 	uint8_t camera_x_high = 0, camera_x_low = 0, flags = 0, speed_high = 0, speed_low = 0;
-	uint16_t actor = 0, player = 0;
-	uint16_t saved_actor = 0;
+	struct object *actor = NULL, *player = NULL;
+	struct object *saved_actor = NULL;
 	uint8_t flags_2 = 0, kind = 0;
 	uint16_t camera_x_now = 0, kind_offset = 0, offset_place_x = 0, partner_x = 0, partner_y = 0;
 
-	actor = ADDRESS(OBJECT_NUMBER(32));
+	actor = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x64u;
 	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
 	camera_x_now = ram.camera_x;
@@ -404,35 +420,35 @@ uint16_t story_burns_robot_entrance(uint16_t object_2)
 	{
 		speed_high = 2u;
 		speed_low = 0u;
-		OBJECT(actor)->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
 	}
 	else if ((int16_t)(((uint32_t)camera_x_high << 8) | camera_x_low) > 0x33E)
 	{
 		speed_high = 0xFEu;
 		speed_low = 0u;
-		OBJECT(actor)->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
 	}
 	saved_actor = actor;
 	player = story_first_player();
 	do
 	{
-		flags_2 = OBJECT(player)->flags;
+		flags_2 = player->flags;
 		flags = flags_2;
 		if (flags_2 != 0u)
 		{
-			OBJECT(player)->flags = flags | 0x40u;
-			kind = OBJECT(player)->kind;
+			player->flags = flags | 0x40u;
+			kind = player->kind;
 			kind_offset = (int8_t)((((((uint32_t)kind << 1) << 1) << 1) << 1) << 1);
 			offset_place_x = kind_offset + 0x3EDu;
 			partner_x = offset_place_x - ram.camera_x;
-			OBJECT(player + 0x60u)->x = partner_x;
+			AFTER(player, 1)->x = partner_x;
 			partner_y = 0xB0u + ram.camera_y;
-			OBJECT(player + 0x60u)->y = partner_y;
+			AFTER(player, 1)->y = partner_y;
 		}
 		story_next_player(&player, &none_left);
 	} while (none_left == 0u);
 	actor = saved_actor;
-	OBJECT(actor)->story_actor.acceleration_y = 0x100;
+	actor->story_actor.acceleration_y = 0x100;
 	story_actor_run(&actor, &object_2);
 	return object_2;
 }

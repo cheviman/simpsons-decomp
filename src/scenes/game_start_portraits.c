@@ -15,12 +15,13 @@
 void game_start_portraits(uint16_t u)
 {
 	uint8_t wait = 0;
-	uint16_t controls = 0, subphase_steps = 0;
+	uint16_t controls = 0;
+	struct object *subphase_steps = NULL;
 	uint8_t old_skip_wait = 0, players_left = 0;
 
 	ram.scene_running = 0u;
 	game_start_join_players();
-	subphase_steps = game_start_portraits_steps_ADDRESS;
+	subphase_steps = OBJECT(game_start_portraits_steps_ADDRESS);
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_subphase << 1))
 	{
 	case 0:
@@ -125,6 +126,7 @@ void game_start_join_players(void)
 /* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
 void game_start_draw_portraits(uint16_t palette_job)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, portrait_area = 0, request = 0, tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
 	uint8_t columns_left = 0, rows_left = 0;
@@ -142,9 +144,9 @@ void game_start_draw_portraits(uint16_t palette_job)
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	ram.portrait_number = 0u;
 	do
 	{
@@ -184,28 +186,29 @@ void game_start_draw_portraits(uint16_t palette_job)
 /* Runs the four portrait objects */
 void game_start_run_portraits(void)
 {
-	uint16_t object = 0, test_player = 0;
+	uint16_t test_player = 0;
+	struct object *object = NULL;
 	uint8_t portrait_index = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(14));
+	object = OBJECT_NUMBER(14);
 	ram.portrait_player_bit = 1u;
 	portrait_index = 0u;
 	do
 	{
 		test_player = test_player_records[(int8_t)((uint8_t)((uint32_t)portrait_index << 1)) / 2];
 		portrait_run(object, test_player);
-		object += 0xC0u;
+		object = AFTER(object, 2);
 		ram.portrait_player_bit = (uint32_t)ram.portrait_player_bit << 1;
 		portrait_index = portrait_index + 1u;
 	} while (portrait_index != 4u);
 }
 
 /* Runs a portrait by its step */
-void portrait_run(uint16_t object, uint16_t test_player)
+void portrait_run(struct object *object, uint16_t test_player)
 {
 	uint8_t step = 0;
 
-	step = OBJECT(object)->portrait.step;
+	step = object->portrait.step;
 	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
 	case 0:
@@ -230,66 +233,66 @@ void portrait_run(uint16_t object, uint16_t test_player)
 }
 
 /* Sets the portrait and its shadow up from its record */
-void portrait_start(uint16_t object, uint16_t test_player)
+void portrait_start(struct object *object, uint16_t test_player)
 {
 	uint16_t kind = 0, kind_and_animation = 0;
 	uint8_t step = 0;
 	uint16_t kind_2 = 0, portrait_x = 0, z = 0, shadow_kind = 0, shadow_x = 0;
 
-	OBJECT(object)->flags = 0x80u;
+	object->flags = 0x80u;
 	kind_2 = (((uint32_t)TEST_PLAYER(test_player)->kind << 8u) | TEST_PLAYER(test_player)->animation);
 	kind_and_animation = kind_2;
-	OBJECT(object)->kind = kind_and_animation >> 8;
-	OBJECT(object)->animation = kind_and_animation | 0x80u;
+	object->kind = kind_and_animation >> 8;
+	object->animation = kind_and_animation | 0x80u;
 	portrait_x = TEST_PLAYER(test_player)->x;
-	OBJECT(object)->x = portrait_x;
-	OBJECT(object)->y = 0x80u;
+	object->x = portrait_x;
+	object->y = 0x80u;
 	z = TEST_PLAYER(test_player)->z;
-	OBJECT(object)->z = z;
+	object->z = z;
 	shadow_kind = TEST_PLAYER(test_player)->shadow_kind;
 	kind = shadow_kind;
-	OBJECT(object + 0x60u)->kind = (uint8_t)(kind >> 8u);
-	OBJECT(object + 0x60u)->animation = (uint8_t)kind;
+	AFTER(object, 1)->kind = (uint8_t)(kind >> 8u);
+	AFTER(object, 1)->animation = (uint8_t)kind;
 	shadow_x = TEST_PLAYER(test_player)->shadow_x;
-	OBJECT(object + 0x60u)->x = shadow_x;
-	OBJECT(object + 0x60u)->y = 0x80u;
-	OBJECT(object + 0x60u)->z = 0x58u;
-	step = OBJECT(object)->portrait.step;
-	OBJECT(object)->portrait.step = step + 1u;
+	AFTER(object, 1)->x = shadow_x;
+	AFTER(object, 1)->y = 0x80u;
+	AFTER(object, 1)->z = 0x58u;
+	step = object->portrait.step;
+	object->portrait.step = step + 1u;
 }
 
 /* Waits for its player to join */
-void portrait_wait_join(uint16_t object, uint16_t test_player)
+void portrait_wait_join(struct object *object, uint16_t test_player)
 {
 	uint8_t button = 0, step = 0;
 
 	button = TEST_PLAYER(test_player)->button;
 	if ((button & ram.players_joined) != 0u)
 	{
-		OBJECT(object)->portrait.wait = 0x20u;
-		step = OBJECT(object)->portrait.step;
-		OBJECT(object)->portrait.step = step + 1u;
+		object->portrait.wait = 0x20u;
+		step = object->portrait.step;
+		object->portrait.step = step + 1u;
 	}
 }
 
 /* Waits 20 frames after its player joins */
-void portrait_wait(uint16_t object)
+void portrait_wait(struct object *object)
 {
 	uint8_t wait = 0, step = 0;
 
-	wait = OBJECT(object)->portrait.wait;
-	OBJECT(object)->portrait.wait = wait - 1u;
+	wait = object->portrait.wait;
+	object->portrait.wait = wait - 1u;
 	if (wait != 1u)
 	{
-		OBJECT(object)->portrait.portrait_frame = 0x11u;
-		OBJECT(object)->portrait.frame_wait = 3u;
-		step = OBJECT(object)->portrait.step;
-		OBJECT(object)->portrait.step = step + 1u;
+		object->portrait.portrait_frame = 0x11u;
+		object->portrait.frame_wait = 3u;
+		step = object->portrait.step;
+		object->portrait.step = step + 1u;
 	}
 }
 
 /* Animates the portrait coming alive, then its colours and its voice */
-void portrait_come_alive(uint16_t object, uint16_t test_player)
+void portrait_come_alive(struct object *object, uint16_t test_player)
 {
 	uint8_t frame = 0;
 	uint16_t command = 0, request = 0, test_player_again = 0;
@@ -298,21 +301,21 @@ void portrait_come_alive(uint16_t object, uint16_t test_player)
 	uint8_t wait_left = 0, portrait_frame = 0, portrait_frame_2 = 0, palette_set = 0, step = 0;
 	uint16_t palette_effect = 0, start_sound = 0;
 
-	wait_left = OBJECT(object)->portrait.frame_wait;
-	OBJECT(object)->portrait.frame_wait = wait_left - 1u;
+	wait_left = object->portrait.frame_wait;
+	object->portrait.frame_wait = wait_left - 1u;
 	if (wait_left != 1u)
 		return;
-	OBJECT(object)->portrait.frame_wait = 3u;
-	portrait_frame = OBJECT(object)->portrait.portrait_frame;
-	OBJECT(object)->portrait.portrait_frame = portrait_frame + 1u;
-	portrait_frame_2 = OBJECT(object)->portrait.portrait_frame;
+	object->portrait.frame_wait = 3u;
+	portrait_frame = object->portrait.portrait_frame;
+	object->portrait.portrait_frame = portrait_frame + 1u;
+	portrait_frame_2 = object->portrait.portrait_frame;
 	frame = portrait_frame_2;
 	if (frame != 0x16u)
 	{
-		OBJECT(object)->animation = frame | 0x80u;
+		object->animation = frame | 0x80u;
 		return;
 	}
-	OBJECT(object + 0x60u)->flags = 0x80u;
+	AFTER(object, 1)->flags = 0x80u;
 	saved_frame = frame;
 	saved_test_player = test_player;
 	ram.palette_request_kind = 1u;
@@ -329,35 +332,35 @@ void portrait_come_alive(uint16_t object, uint16_t test_player)
 	command = start_sound;
 	vector_queue_sound_always(command);
 	frame = saved_frame;
-	step = OBJECT(object)->portrait.step;
-	OBJECT(object)->portrait.step = step + 1u;
-	OBJECT(object)->animation = frame | 0x80u;
+	step = object->portrait.step;
+	object->portrait.step = step + 1u;
+	object->animation = frame | 0x80u;
 }
 
 /* Now and then (at random) plays its idle animation */
-void portrait_blink_now_and_then(uint16_t object)
+void portrait_blink_now_and_then(struct object *object)
 {
 	uint16_t object_as_number = 0;
 	uint8_t step = 0;
 
-	object_as_number = object;
+	object_as_number = ADDRESS(object);
 	if (((object_as_number + ram.random_number) & 0xF7u) == 0u)
 	{
-		OBJECT(object)->animation = 0x8Bu;
-		step = OBJECT(object)->portrait.step;
-		OBJECT(object)->portrait.step = step + 1u;
+		object->animation = 0x8Bu;
+		step = object->portrait.step;
+		object->portrait.step = step + 1u;
 	}
 }
 
 /* Waits for the idle animation's end, then waits for the next */
-void portrait_wait_animation(uint16_t object)
+void portrait_wait_animation(struct object *object)
 {
 	uint8_t animation_flags = 0, step = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) != 0u)
 	{
-		step = OBJECT(object)->portrait.step;
-		OBJECT(object)->portrait.step = step - 1u;
+		step = object->portrait.step;
+		object->portrait.step = step - 1u;
 	}
 }

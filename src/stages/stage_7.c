@@ -353,20 +353,22 @@ void stage_7_title(uint16_t u)
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
 uint32_t stage_7_begin(uint16_t u, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0u;
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
-	stage_7_begin_scene(&ignored16, &u, &left_caller);
+	stage_7_begin_scene(&ignored_object, &u, &left_caller);
 	return left_caller;
 }
 
 /* The rest of stage 7's start: its palettes and palette effect, music, map scene 8C on both layers, its
    spawns and objects, stage_players */
-void stage_7_begin_scene(uint16_t *p_copy_to, uint16_t *p_u, uint32_t *p_left_caller)
+void stage_7_begin_scene(struct object **p_copy_to, uint16_t *p_u, uint32_t *p_left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t u = (uint16_t)*p_u;
 	uint16_t copy_to = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, u_2 = 0;
 
@@ -383,7 +385,7 @@ void stage_7_begin_scene(uint16_t *p_copy_to, uint16_t *p_u, uint32_t *p_left_ca
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	*p_left_caller = start_stage_objects(*p_left_caller);
@@ -394,7 +396,7 @@ void stage_7_begin_scene(uint16_t *p_copy_to, uint16_t *p_u, uint32_t *p_left_ca
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
-	*p_copy_to = copy_to;
+	*p_copy_to = OBJECT(copy_to);
 	*p_u = u_2;
 }
 
@@ -441,6 +443,7 @@ uint32_t stage_7_exit(uint32_t left_caller)
    18E0-18FF cleared */
 uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t clear_from = 0, clear_to = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -458,7 +461,7 @@ uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 		ram.window_bank = 0x13u;
 		set_lines(ram.window_bank);
 		stage_scroll(u);
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 		return left_caller;
 	}
 	clear_from = scene_state;
@@ -476,7 +479,7 @@ uint32_t stage_7_closing_scene(uint16_t u, uint32_t left_caller)
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 	return left_caller;
 }
 

@@ -347,6 +347,7 @@ void portraits_start(uint16_t palette_job)
    separate coin slots), and when step_timer runs out everyone with a credit is made to join */
 void portraits_run(uint16_t u)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint16_t timer_before = 0;
@@ -361,7 +362,7 @@ void portraits_run(uint16_t u)
 		ELEMENT(ram.player_controls, 6) = 0xA0u;
 		ELEMENT(ram.player_controls, 10) = 0xA0u;
 		ELEMENT(ram.player_controls, 14) = 0xA0u;
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 		portraits_end();
 		return;
 	}
@@ -371,7 +372,7 @@ void portraits_run(uint16_t u)
 	game_start_portraits(u);
 	if (ram.scene_running == 0u)
 	{
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 		return;
 	}
 	if (ram.separate_coin_slots != 0u)
@@ -381,12 +382,13 @@ void portraits_run(uint16_t u)
 	}
 	ram.step_timer = (ram.step_timer & 0xFFu) | 0x4000u;
 	ram.step_phase++;
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 }
 
 /* The portraits' last 64 frames after a player has pressed */
 void portraits_wait(uint16_t u)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint8_t wait_before = 0;
@@ -398,7 +400,7 @@ void portraits_wait(uint16_t u)
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8u);
 	if (wait_before != 1u)
 	{
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 		return;
 	}
 	portraits_end();
@@ -407,6 +409,7 @@ void portraits_wait(uint16_t u)
 /* Ends the portraits: step_timer cleared and the game's next step (story 1), with the players' handling */
 void portraits_end(void)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -415,5 +418,5 @@ void portraits_end(void)
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 }

@@ -293,6 +293,7 @@ void stage_3_forest_title(uint16_t u)
    its spawns and objects, stage_players */
 uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0u;
@@ -312,7 +313,7 @@ uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	left_caller = start_stage_objects(left_caller);
@@ -356,6 +357,7 @@ uint32_t stage_3_forest_play(uint32_t left_caller)
    boss_beaten the stage is over and the next phase starts */
 uint32_t stage_3_forest_cleared(uint32_t left_caller)
 {
+	struct object *ignored_object_2 = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, picture_number = 0;
 	uint8_t cue_wait = 0;
@@ -372,7 +374,7 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 				io_write8(players_stop_request, 1u);
 				ram.step_phase++;
 			}
-			update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+			update_players(&ignored_object_2, &ignored16, &ignored16_3, &carry);
 			return left_caller;
 		}
 		picture_number = 0x8000u;
@@ -384,13 +386,14 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 		io_write8(players_stop_request, 1u);
 		ram.step_phase++;
 	}
-	update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+	update_players(&ignored_object_2, &ignored16, &ignored16_3, &carry);
 	return left_caller;
 }
 
 /* The forest over: its end music, the enemies cleared */
 void stage_3_forest_over(void)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -398,18 +401,19 @@ void stage_3_forest_over(void)
 	queue_sound_unless_attract(command);
 	clear_enemy_objects();
 	ram.step_phase++;
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 }
 
 /* The forest's players leaving, with the hits */
 uint32_t stage_3_forest_exit(uint32_t left_caller)
 {
+	struct object *ignored_object_3 = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
 	stage_players_exit(&ignored16, &left_caller, &carry);
 	check_collisions(&ignored16, &ignored16_2);
-	update_players(&ignored16_3, &ignored16, &ignored16_2, &carry);
+	update_players(&ignored_object_3, &ignored16, &ignored16_2, &carry);
 	return left_caller;
 }
 
@@ -417,6 +421,7 @@ uint32_t stage_3_forest_exit(uint32_t left_caller)
    sound stopped, the sprites cleared and the next step (the cemetery) */
 uint32_t stage_3_forest_end_phase(void)
 {
+	struct object *ignored_object_2 = NULL;
 	uint32_t carry = 0;
 	uint16_t cleared_steps = 0, command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint32_t ignored = 0, left_caller = 0;
@@ -428,7 +433,7 @@ uint32_t stage_3_forest_end_phase(void)
 	if (ram.scene_running != 0u)
 	{
 		check_collisions(&ignored16, &ignored16_3);
-		update_players(&ignored16_2, &ignored16, &ignored16_3, &carry);
+		update_players(&ignored_object_2, &ignored16, &ignored16_3, &carry);
 		left_caller = 0u;
 		return left_caller;
 	}
@@ -438,16 +443,17 @@ uint32_t stage_3_forest_end_phase(void)
 	ram.game_step++;
 	cleared_steps = 0u;
 	ram.step_phase = 0u;
-	stage_3_forest_end_phase_tail(&ignored16_2, &ignored16, &cleared_steps, &left_caller, &carry);
+	stage_3_forest_end_phase_tail(&ignored_object_2, &ignored16, &cleared_steps, &left_caller, &carry);
 	return left_caller;
 }
 
 /* The end of stage_3_forest_end_phase: step_subphase cleared, the hits and the players' handling */
-void stage_3_forest_end_phase_tail(uint16_t *p_player, uint16_t *p_slot, uint16_t *p_subphase_and_countdown, uint32_t *p_left_caller, uint32_t *p_carry)
+void stage_3_forest_end_phase_tail(struct object **p_player, uint16_t *p_slot, uint16_t *p_subphase_and_countdown, uint32_t *p_left_caller, uint32_t *p_carry)
 {
 	uint16_t subphase_and_countdown = (uint16_t)*p_subphase_and_countdown;
 	uint32_t carry = *p_carry;
-	uint16_t d = 0, ignored16 = 0, player = 0, slot = 0;
+	uint16_t d = 0, ignored16 = 0, slot = 0;
+	struct object *player = OBJECT(0u);
 
 	ram.step_subphase = (uint8_t)(subphase_and_countdown >> 8u);
 	ram.step_countdown = (uint8_t)subphase_and_countdown;
@@ -762,6 +768,7 @@ void stage_3_cemetery_setup(void)
    87 on both layers, in_cemetery set, its spawns and objects, stage_players */
 uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t count = 0, fill_from = 0, fill_to = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0x10u;
@@ -801,7 +808,7 @@ uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x126u;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	ram.in_cemetery = 1u;
@@ -857,6 +864,7 @@ uint32_t stage_3_cemetery_exit(uint32_t left_caller)
    stopped and the next step */
 uint32_t stage_3_cemetery_end_phase(uint16_t u, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
@@ -871,7 +879,7 @@ uint32_t stage_3_cemetery_end_phase(uint16_t u, uint32_t left_caller)
 		ram.window_bank = 0x13u;
 		set_lines(ram.window_bank);
 		stage_scroll(u);
-		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+		update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 		return left_caller;
 	}
 	command = 0u;
@@ -883,6 +891,6 @@ uint32_t stage_3_cemetery_end_phase(uint16_t u, uint32_t left_caller)
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_scroll(u);
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 	return left_caller;
 }

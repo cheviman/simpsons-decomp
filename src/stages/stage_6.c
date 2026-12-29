@@ -357,6 +357,7 @@ void stage_6_title(uint16_t u)
    to 3, bank 12's start, its spawns and objects, stage_players */
 uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0u;
@@ -373,7 +374,7 @@ uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	layer_and_columns = 0x40u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	left_caller = start_stage_objects(left_caller);
@@ -444,6 +445,7 @@ uint32_t stage_6_exit(uint32_t left_caller)
 /* Stage 6's closing scene (bank 12) until it clears scene_running */
 void stage_6_closing_scene(uint16_t u)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, u_2 = 0;
 
@@ -451,7 +453,7 @@ void stage_6_closing_scene(uint16_t u)
 	ram.window_bank = 0x12u;
 	set_lines(ram.window_bank);
 	stage_6_end(u);
-	update_players(&ignored16, &u_2, &ignored16_2, &carry);
+	update_players(&ignored_object, &u_2, &ignored16_2, &carry);
 	if (ram.scene_running == 0u)
 	{
 		ram.step_phase++;

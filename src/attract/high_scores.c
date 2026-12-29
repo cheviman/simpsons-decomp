@@ -27,9 +27,10 @@ void high_scores_set_up(void)
 /* The attract's high score table: clears the objects' sprites and sets the page's time (192 frames). */
 void high_scores_clear_sprites(void)
 {
-	uint16_t object = 0, object_count = 0;
+	uint16_t object_count = 0;
+	struct object *object = NULL;
 
-	object = ADDRESS(OBJECT_NUMBER(0));
+	object = OBJECT_NUMBER(0);
 	object_count = 0x800u;
 	reserve_objects_for_sprites(object, object_count);
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0xC000u;
@@ -150,6 +151,7 @@ void high_scores_fade_out(uint16_t palette_job)
    part. */
 void high_scores_end(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
@@ -158,7 +160,7 @@ void high_scores_end(void)
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored_object, &ignored16_2);
 	ram.mode_phase++;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
@@ -434,6 +436,7 @@ void high_scores_start(uint16_t palette_job)
    background */
 void high_scores_draw_background(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, u = 0;
 
 	if (ram.layer_clear_pending != 0u)
@@ -444,9 +447,9 @@ void high_scores_draw_background(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x126u;
-	draw_layer_columns(layer_and_columns, &ignored16, &u);
+	draw_layer_columns(layer_and_columns, &ignored_object, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.palette_request_kind = 3u;

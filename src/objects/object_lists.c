@@ -17,7 +17,8 @@
 uint32_t run_enemies(uint32_t left_caller)
 {
 	uint8_t object_type = 0, state = 0;
-	uint16_t enemy_handlers = 0, object = 0;
+	uint16_t enemy_handlers = 0;
+	struct object *object = NULL;
 	uint8_t kept_state = 0;
 	uint8_t enemies_last_frame = 0, old_enemy_count = 0, old_entered_count = 0, old_walk_delays = 0, enemy_class = 0, enemies_so_far = 0, entrance_pending = 0, entered_so_far = 0;
 	uint16_t type = 0;
@@ -34,12 +35,12 @@ uint32_t run_enemies(uint32_t left_caller)
 	io_write8(enemies_entered, 0u);
 	old_walk_delays = io_read8(walk_delay_turn);
 	io_write8(walk_delay_turn, 0u);
-	object = ADDRESS(OBJECT_NUMBER(14));
+	object = OBJECT_NUMBER(14);
 	do
 	{
-		if (OBJECT(object)->flags > 1u)
+		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
+			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = enemy_banks[(int8_t)object_type];
@@ -125,7 +126,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				left_caller = hat_goon_jump_in(object, state);
 				break;
 			case 50:
-				football_player(object, enemy_handlers);
+				football_player(object, OBJECT(enemy_handlers));
 				break;
 			case 52:
 				left_caller = teacup_goon_update(object, state, left_caller);
@@ -146,7 +147,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				wrestler_update(object, state);
 				break;
 			case 64:
-				object = bear(object, enemy_handlers);
+				object = bear(object, OBJECT(enemy_handlers));
 				break;
 			case 66:
 				woman_in_green_carrier_update(object, state);
@@ -293,7 +294,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				left_caller = knight_update(object, state, left_caller);
 				break;
 			case -20:
-				stage_8_boss_run(object, enemy_handlers);
+				stage_8_boss_run(object, OBJECT(enemy_handlers));
 				break;
 			case -18:
 				chain_holder_update(object, state);
@@ -323,21 +324,21 @@ uint32_t run_enemies(uint32_t left_caller)
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
-			enemy_class = OBJECT(object)->enemy_class;
+			enemy_class = object->enemy_class;
 			if ((int8_t)enemy_class >= 0)
 			{
 				enemies_so_far = io_read8(enemies_present);
 				io_write8(enemies_present, enemies_so_far + 1u);
 			}
-			entrance_pending = OBJECT(object)->entrance_pending;
+			entrance_pending = object->entrance_pending;
 			if (entrance_pending == 0u)
 			{
 				entered_so_far = io_read8(enemies_entered);
 				io_write8(enemies_entered, entered_so_far + 1u);
 			}
 		}
-		object += 0x60u;
-	} while (object < ADDRESS(OBJECT_NUMBER(22)));
+		object = AFTER(object, 1);
+	} while (ADDRESS(object) < ADDRESS(OBJECT_NUMBER(22)));
 	return left_caller;
 }
 
@@ -347,19 +348,19 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 	uint16_t list_1_handlers = (uint16_t)*p_list_1_handlers;
 	uint32_t carry = 0;
 	uint8_t object_type = 0, state = 0;
-	uint16_t object = 0;
+	struct object *object = NULL;
 	uint8_t kept_state = 0;
 	uint8_t old_list_1_count = 0, list_1_count = 0;
 	uint16_t type = 0;
 
 	old_list_1_count = io_read8(list_1_objects_in_play);
 	io_write8(list_1_objects_in_play, 0u);
-	object = ADDRESS(OBJECT_NUMBER(22));
+	object = OBJECT_NUMBER(22);
 	do
 	{
-		if (OBJECT(object)->flags > 1u)
+		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
+			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = object_list_1_banks[(int8_t)object_type];
@@ -575,22 +576,22 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 				timed_throwable_update(object, state, &list_1_handlers, p_left_caller);
 				break;
 			case -60:
-				list_1_handlers = mr_burns_run(object, state);
+				list_1_handlers = ADDRESS(mr_burns_run(object, state));
 				break;
 			case -58:
 				list_1_handlers = dreamland_boss_shadow_update(object, state);
 				break;
 			case -56:
-				list_1_handlers = burns_tossed_part_run(object, state);
+				list_1_handlers = ADDRESS(burns_tossed_part_run(object, state));
 				break;
 			case -54:
-				list_1_handlers = burns_debris_run(object, state);
+				list_1_handlers = ADDRESS(burns_debris_run(object, state));
 				break;
 			case -52:
-				list_1_handlers = burns_debris_run_e6(object, state);
+				list_1_handlers = ADDRESS(burns_debris_run_e6(object, state));
 				break;
 			case -50:
-				list_1_handlers = rescued_maggie_run(object, state);
+				list_1_handlers = ADDRESS(rescued_maggie_run(object, state));
 				break;
 			case -48:
 				list_1_handlers = looping_scenery_leaving_update(object, state);
@@ -608,7 +609,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 				list_1_handlers = police_car_update(object, state);
 				break;
 			case -38:
-				list_1_handlers = boss_door(object);
+				list_1_handlers = ADDRESS(boss_door(object));
 				break;
 			case -36:
 				list_1_handlers = poster_pair_update(object, state);
@@ -668,8 +669,8 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 			list_1_count = io_read8(list_1_objects_in_play);
 			io_write8(list_1_objects_in_play, list_1_count + 1u);
 		}
-		object += 0x60u;
-	} while (object < ADDRESS(OBJECT_NUMBER(32)));
+		object = AFTER(object, 1);
+	} while (ADDRESS(object) < ADDRESS(OBJECT_NUMBER(32)));
 	*p_list_1_handlers = list_1_handlers;
 }
 
@@ -677,19 +678,19 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 uint16_t run_child_objects(uint16_t child_handlers)
 {
 	uint8_t object_type = 0, state = 0;
-	uint16_t object = 0;
+	struct object *object = NULL;
 	uint8_t kept_state = 0;
 	uint8_t old_child_count = 0, child_count = 0;
 	uint16_t type = 0;
 
 	old_child_count = io_read8(child_objects_in_play);
 	io_write8(child_objects_in_play, 0u);
-	object = ADDRESS(OBJECT_NUMBER(8));
+	object = OBJECT_NUMBER(8);
 	do
 	{
-		if (OBJECT(object)->flags > 1u)
+		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
+			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = child_object_banks[(int8_t)object_type];
@@ -709,7 +710,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				bear_part(object);
 				break;
 			case 4:
-				child_handlers = goon_hat_update(object, state);
+				child_handlers = ADDRESS(goon_hat_update(object, state));
 				break;
 			case 6:
 				empty_child_type_03_handler();
@@ -721,13 +722,13 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				football_thrown(object);
 				break;
 			case 12:
-				child_handlers = football_line_piece(object, child_handlers);
+				child_handlers = ADDRESS(football_line_piece(object, OBJECT(child_handlers)));
 				break;
 			case 14:
 				story_extra_actor(&object, &child_handlers);
 				break;
 			case 16:
-				child_handlers = hurry_up(object, child_handlers);
+				child_handlers = ADDRESS(hurry_up(object, OBJECT(child_handlers)));
 				break;
 			case 18:
 				child_handlers = clown_ball_update(object, state);
@@ -790,7 +791,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = stage_8_boss_bomb_run(object, child_handlers);
 				break;
 			case 60:
-				child_handlers = teacup_goon_ride_arm_update(object, state);
+				child_handlers = ADDRESS(teacup_goon_ride_arm_update(object, state));
 				break;
 			case 62:
 				child_handlers = boss_door_stage_8(object);
@@ -799,13 +800,13 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = boss_ball_update(object, state);
 				break;
 			case 66:
-				child_handlers = burns_breakout_run(object, state);
+				child_handlers = ADDRESS(burns_breakout_run(object, state));
 				break;
 			case 74:
-				child_handlers = burns_shot_run(object, state);
+				child_handlers = ADDRESS(burns_shot_run(object, state));
 				break;
 			case 76:
-				child_handlers = burns_bomb_run(object);
+				child_handlers = ADDRESS(burns_bomb_run(object));
 				break;
 			case 78:
 				child_handlers = dream_ball_fling_update(object, state);
@@ -814,7 +815,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = lightning_bolt_update(object, state);
 				break;
 			case 82:
-				child_handlers = speech_balloon_update(object);
+				child_handlers = ADDRESS(speech_balloon_update(object));
 				break;
 			case 84:
 				child_handlers = scripted_object(object, child_handlers);
@@ -829,8 +830,8 @@ uint16_t run_child_objects(uint16_t child_handlers)
 			child_count = io_read8(child_objects_in_play);
 			io_write8(child_objects_in_play, child_count + 1u);
 		}
-		object += 0x60u;
-	} while (object < ADDRESS(OBJECT_NUMBER(14)));
+		object = AFTER(object, 1);
+	} while (ADDRESS(object) < ADDRESS(OBJECT_NUMBER(14)));
 	return child_handlers;
 }
 
@@ -838,16 +839,16 @@ uint16_t run_child_objects(uint16_t child_handlers)
 void run_stage_event(void)
 {
 	uint8_t object_type = 0, state = 0;
-	uint16_t object = 0;
+	struct object *object = NULL;
 	uint8_t kept_state = 0;
 	uint16_t type = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(32));
+	object = OBJECT_NUMBER(32);
 	do
 	{
-		if (OBJECT(object)->flags > 1u)
+		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
+			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = stage_event_banks[(int8_t)object_type];
@@ -873,8 +874,8 @@ void run_stage_event(void)
 				break;
 			}
 		}
-		object += 0x60u;
-	} while (object < 0x56A0u);
+		object = AFTER(object, 1);
+	} while (ADDRESS(object) < 0x56A0u);
 }
 
 /* Unused: notes the number of players in a scene variable. */
@@ -888,26 +889,26 @@ void unused_note_player_count(void)
 void find_least_attacked_player(void)
 {
 	uint8_t attackers = 0, players_left = 0;
-	uint16_t player = 0;
+	struct object *player = NULL;
 	uint8_t fewest_attackers = 0;
 	uint8_t attackers_2 = 0, players_to_check = 0;
 
 	players_left = 4u;
 	fewest_attackers = 0x7Fu;
-	player = ADDRESS(OBJECT_NUMBER(0));
+	player = OBJECT_NUMBER(0);
 	do
 	{
-		if (OBJECT(player)->flags != 0u)
+		if (player->flags != 0u)
 		{
-			attackers_2 = OBJECT(player)->player.attackers;
+			attackers_2 = player->player.attackers;
 			attackers = attackers_2;
 			if (attackers < fewest_attackers)
 			{
 				fewest_attackers = attackers;
-				io_write16(least_attacked_player, player);
+				io_write16(least_attacked_player, ADDRESS(player));
 			}
 		}
-		player += 0xC0u;
+		player = AFTER(player, 2);
 		players_to_check = players_left;
 		players_left = players_to_check - 1u;
 	} while (players_to_check != 1u);

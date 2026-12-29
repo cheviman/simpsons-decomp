@@ -98,26 +98,26 @@ void game_over_draw(void)
 void gauges_count_delays(void)
 {
 	uint8_t delay = 0, player_index = 0;
-	uint16_t gauge_counters = 0;
+	struct player_counters *gauge_counters = NULL;
 	uint8_t player_counter = 0;
 	uint8_t old_delay = 0;
-	uint16_t counters = 0;
+	struct player_counters *counters = NULL;
 
 	player_index = 0u;
 	player_counter = 0u;
 	do
 	{
-		counters = GAUGE_PLAYER(gauge_player_records[(int8_t)((uint8_t)((uint32_t)player_index << 1)) / 2])->counters;
+		counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[(int8_t)((uint8_t)((uint32_t)player_index << 1)) / 2])->counters);
 		gauge_counters = counters;
-		old_delay = PLAYER_COUNTERS(gauge_counters)->gauge_delay;
+		old_delay = gauge_counters->gauge_delay;
 		delay = old_delay;
 		if (old_delay != 0u)
 			delay--;
-		PLAYER_COUNTERS(gauge_counters)->gauge_delay = delay;
+		gauge_counters->gauge_delay = delay;
 		player_counter = player_counter + 1u;
 		player_index = player_counter;
 	} while (player_index != 4u);
-	leftover_y = gauge_counters;
+	leftover_y = ADDRESS(gauge_counters);
 }
 
 /* Prints a player's score in its quarter */
@@ -140,7 +140,8 @@ void gauge_draw_player(uint16_t player_number)
 	uint8_t lives_bcd = 0, lives_shown = 0, player_status = 0;
 	uint16_t bcd_value = 0, count = 0, gauge_player = 0, quarter_and_picture = 0, tiles = 0;
 	uint8_t quarter = 0, number = 0, number_2 = 0, number_3 = 0, number_4 = 0, number_5 = 0, number_6 = 0;
-	uint16_t status = 0, lives_tiles = 0, lives = 0, lives_count = 0, status_2 = 0, continue_tiles = 0, counters = 0;
+	uint16_t status = 0, lives_tiles = 0, lives = 0, lives_count = 0, status_2 = 0, continue_tiles = 0;
+	struct player_counters *counters = NULL;
 
 	gauge_player = gauge_player_records[(int8_t)((uint8_t)((uint32_t)(player_number >> 8) << 1)) / 2];
 	status = GAUGE_PLAYER(gauge_player)->status;
@@ -179,8 +180,8 @@ void gauge_draw_player(uint16_t player_number)
 	{
 		continue_tiles = GAUGE_PLAYER(gauge_player)->continue_tiles;
 		tiles = continue_tiles;
-		counters = GAUGE_PLAYER(gauge_player)->counters;
-		count = (quarter_and_picture & 0xFFu) | ((uint32_t)PLAYER_COUNTERS(counters)->seconds << 8);
+		counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player)->counters);
+		count = (quarter_and_picture & 0xFFu) | ((uint32_t)counters->seconds << 8);
 		gauge_print_count(gauge_player, tiles, count);
 		number_3 = GAUGE_PLAYER(gauge_player)->number;
 		quarter_and_picture = ((uint32_t)number_3 << 8) | 2u;
@@ -258,12 +259,14 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 {
 	uint32_t gauge_at_health = 0, gauge_above_health = 0;
 	uint8_t bottom = 0, gauge_scale = 0, gauge_steps = 0, step_change = 0, target_step = 0;
-	uint16_t gauge_counters = 0, gauge_tile = 0;
+	uint16_t gauge_tile = 0;
+	struct player_counters *gauge_counters = NULL;
 	uint8_t player_low_or_tiles_left = 0, player_high_or_steps = 0, division_low = 0, division_high = 0;
 	uint8_t health_value = 0, shown_step = 0, gauge_step = 0, step_delay = 0, steps_before = 0, tiles_before = 0;
-	uint16_t counters = 0, health = 0, scaled_health = 0, first_tile = 0, step_record = 0;
+	uint16_t health = 0, scaled_health = 0, first_tile = 0, step_record = 0;
+	struct player_counters *counters = NULL;
 
-	counters = GAUGE_PLAYER(gauge_player)->counters;
+	counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player)->counters);
 	gauge_counters = counters;
 	gauge_scale = 0x1Fu;
 	health = GAUGE_PLAYER(gauge_player)->health;
@@ -280,7 +283,7 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 		target_step = division_low + 1u;
 		gauge_player = ((uint32_t)player_high_or_steps << 8) | player_low_or_tiles_left;
 	}
-	shown_step = PLAYER_COUNTERS(gauge_counters)->gauge_step;
+	shown_step = gauge_counters->gauge_step;
 	gauge_at_health = (uint8_t)(target_step - shown_step) == 0u;
 	gauge_above_health = target_step < shown_step;
 	if (target_step == shown_step)
@@ -289,9 +292,9 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 		step_change = 1u;
 	else
 		step_change = 0u;
-	gauge_step = PLAYER_COUNTERS(gauge_counters)->gauge_step;
+	gauge_step = gauge_counters->gauge_step;
 	gauge_steps = gauge_step;
-	step_delay = PLAYER_COUNTERS(gauge_counters)->gauge_delay;
+	step_delay = gauge_counters->gauge_delay;
 	if (step_delay != 0u)
 		return gauge_player;
 	if (step_change != 2u)
@@ -300,8 +303,8 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 			gauge_steps--;
 		else
 			gauge_steps++;
-		PLAYER_COUNTERS(gauge_counters)->gauge_step = gauge_steps;
-		PLAYER_COUNTERS(gauge_counters)->gauge_delay = 2u;
+		gauge_counters->gauge_step = gauge_steps;
+		gauge_counters->gauge_delay = 2u;
 	}
 	first_tile = GAUGE_PLAYER(gauge_player)->gauge_tiles;
 	gauge_tile = first_tile;

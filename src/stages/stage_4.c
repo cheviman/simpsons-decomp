@@ -350,6 +350,7 @@ void stage_4_title(uint16_t u)
    spawns and objects, stage_players */
 uint32_t stage_4_begin(uint16_t palette_job, uint32_t left_caller)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0u;
@@ -369,7 +370,7 @@ uint32_t stage_4_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	left_caller = start_stage_objects(left_caller);
@@ -431,6 +432,7 @@ uint32_t stage_4_exit(uint32_t left_caller)
    stopped, the sprites cleared and the next step */
 uint32_t stage_4_end_phase(uint32_t left_caller)
 {
+	struct object *ignored_object_3 = NULL;
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 
@@ -446,7 +448,7 @@ uint32_t stage_4_end_phase(uint32_t left_caller)
 		ram.window_bank = 0x13u;
 		set_lines(ram.window_bank);
 		stage_scroll(u);
-		update_players(&ignored16_3, &ignored16, &ignored16_2, &carry);
+		update_players(&ignored_object_3, &ignored16, &ignored16_2, &carry);
 		return left_caller;
 	}
 	command = 0u;

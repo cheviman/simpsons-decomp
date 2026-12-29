@@ -36,6 +36,7 @@ void title_show_notices(void)
    colour are reset and the attract moves to its next step */
 void title_end(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, request = 0, u = 0;
 	uint8_t wait_left = 0;
 
@@ -46,7 +47,7 @@ void title_end(void)
 		return;
 	ram.layer_a_scroll_y = 0u;
 	ram.layer_b_scroll_y = 0u;
-	clear_objects(&ignored16, &u);
+	clear_objects(&ignored_object, &u);
 	ram.palette_request_kind = 3u;
 	request = 0u;
 	palette_request(u, request);
@@ -183,6 +184,7 @@ void coin_title_start(void)
    two halves apart */
 void coin_title_draw(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t command = 0, ignored16 = 0, u = 0;
 	uint8_t discarded_read = 0;
 
@@ -193,7 +195,7 @@ void coin_title_draw(void)
 	io_write8(tile_chip_scroll_control, 0u);
 	command = 0u;
 	queue_sound(command);
-	clear_objects(&ignored16, &u);
+	clear_objects(&ignored_object, &u);
 	attract_title_draw(u);
 	ram.layer_a_scroll_x = 0xFF80u;
 	ram.layer_b_scroll_x = 0x80u;

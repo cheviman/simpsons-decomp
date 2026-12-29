@@ -195,7 +195,7 @@ void draw_layer_b_row(void)
 
 /* Draws a number of columns of a tile layer (0 A, 1 B) from its scroll x on, 8 pixels apart (38 for the
    whole screen), then puts its x offset back to 0 and the bank as it was. */
-void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map, uint16_t *p_tile_place)
+void draw_layer_columns(uint16_t layer_and_columns, struct object **p_layer_map, uint16_t *p_tile_place)
 {
 	uint8_t layer = 0;
 	uint16_t layer_and_block_column = 0, layer_map = 0, map_cell = 0, tile_place = 0;
@@ -229,7 +229,7 @@ void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map, uint1
 	mem_write16(offset_x_3, 0u);
 	ram.window_bank = saved_window_bank;
 	set_lines(ram.window_bank);
-	*p_layer_map = layer_map;
+	*p_layer_map = OBJECT(layer_map);
 	*p_tile_place = tile_place;
 }
 

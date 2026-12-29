@@ -388,11 +388,12 @@ void attract_wait_clear(void)
 void attract_opening_run(uint16_t u)
 {
 	uint8_t step_offset = 0;
-	uint16_t move = 0, move_number = 0, object = 0;
+	uint16_t move = 0, move_number = 0;
+	struct object *object = NULL;
 
 	ram.window_bank = 0x20u;
 	set_lines(ram.window_bank);
-	object = attract_opening_scenes_ADDRESS;
+	object = OBJECT(attract_opening_scenes_ADDRESS);
 	step_offset = (uint32_t)ram.game_step << 1;
 	switch ((int8_t)step_offset)
 	{
@@ -667,11 +668,12 @@ void attract_title(uint16_t u)
 /* Silences the sound, clears the objects and queues the clearing of the layers. */
 void attract_title_clear(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, job = 0;
 
 	command = 0u;
 	queue_sound(command);
-	clear_objects(&ignored16, &ignored16_2);
+	clear_objects(&ignored_object, &ignored16_2);
 	job = 0u;
 	queue_job(job);
 	ram.mode_phase++;
@@ -689,6 +691,7 @@ void attract_title_wait(uint16_t palette_job)
    GROENING and the copyright, and fades the colours in. */
 void attract_title_draw(uint16_t palette_job)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0, text_number = 0, u = 0;
 
 	scroll_x = 0x10u;
@@ -707,9 +710,9 @@ void attract_title_draw(uint16_t palette_job)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x126u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	ram.layer_a_scroll_y = 0x20u;
 	ram.layer_b_scroll_y = 0x20u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);

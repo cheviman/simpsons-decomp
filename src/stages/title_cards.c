@@ -15,7 +15,7 @@
    the cemetery and the attract's demo. */
 void stage_title_card(uint16_t u)
 {
-	uint16_t ignored16 = 0, object = 0;
+	struct object *ignored16 = OBJECT(0u), *object = NULL;
 
 	ram.gauges_shown = 0u;
 	if (ram.in_attract != 0u)
@@ -25,7 +25,7 @@ void stage_title_card(uint16_t u)
 		ram.step_phase++;
 		return;
 	}
-	object = title_cards_by_scene_ADDRESS;
+	object = OBJECT(title_cards_by_scene_ADDRESS);
 	switch ((int8_t)(uint8_t)((uint32_t)ram.scene << 1))
 	{
 	case 0:
@@ -158,9 +158,9 @@ uint16_t title_card_none(uint16_t palette_job)
 
 /* Stage 1's title card for C0 frames, or until a player presses a button after 40: runs its step
    (title_card_step). */
-void stage_1_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_1_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -180,7 +180,7 @@ void stage_1_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_1_title_card_steps_ADDRESS;
+		x = OBJECT(stage_1_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
@@ -366,11 +366,12 @@ void title_card_ready_screen(void)
 
 /* Stage 1's card, step 1: once the screen job is done, sets up the card's screen, prints "STAGE 1 /
    DOWNTOWN SPRINGFIELD" and puts in its picture (sliding left) and the card's object of kind 0F (4DA0). */
-void stage_1_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_1_title_show(struct object **p_x, uint16_t *p_text)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
+	uint16_t colour = 0, record_number = 0;
+	struct object *object = NULL, *x_2 = NULL;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -380,11 +381,11 @@ void stage_1_title_show(uint16_t *p_x, uint16_t *p_text)
 	colour = 0u;
 	vector_print_text(colour, &x_2, &text);
 	record_number = 0u;
-	object = title_card_put_picture(record_number);
-	OBJECT(object)->x_speed = -0x200;
+	object = OBJECT(title_card_put_picture(record_number));
+	object->x_speed = -0x200;
 	record_number = 0x900u;
-	object = title_card_put_picture(record_number);
-	leftover_y = object;
+	object = OBJECT(title_card_put_picture(record_number));
+	leftover_y = ADDRESS(object);
 	OBJECT(leftover_y)->attributes = 0u;
 	ram.title_card_step++;
 	*p_x = x_2;
@@ -393,7 +394,7 @@ void stage_1_title_show(uint16_t *p_x, uint16_t *p_text)
 
 /* Stage 3's card, step 2: queues sound 5500 at its picture's animation event, then counts the card's
    frames (title_card_count_frames). */
-uint16_t stage_3_title_picture_sound(void)
+struct object *stage_3_title_picture_sound(void)
 {
 	uint16_t command = 0;
 
@@ -406,7 +407,7 @@ uint16_t stage_3_title_picture_sound(void)
 
 /* Stage 4's card, step 2: queues sound 2C02 at its picture's animation event, then counts the card's
    frames (title_card_count_frames). */
-uint16_t stage_4_title_picture_sound(void)
+struct object *stage_4_title_picture_sound(void)
 {
 	uint16_t command = 0;
 
@@ -419,7 +420,7 @@ uint16_t stage_4_title_picture_sound(void)
 
 /* Stage 2's card, step 2: queues sound 0F00 at its picture's animation event, then counts the card's
    frames (title_card_count_frames). */
-uint16_t stage_2_title_picture_sound(void)
+struct object *stage_2_title_picture_sound(void)
 {
 	uint16_t command = 0;
 
@@ -432,43 +433,44 @@ uint16_t stage_2_title_picture_sound(void)
 
 /* The cards' last step: sets the layers' priorities and counts the frames in the 4DA0 object's field 28
    in its field 28: past 40 sets its field 06 bit 6, at A0 queues sound 0700. */
-uint16_t title_card_count_frames(void)
+struct object *title_card_count_frames(void)
 {
 	uint8_t action = 0;
-	uint16_t command = 0, object = 0;
+	uint16_t command = 0;
+	struct object *object = NULL;
 	uint8_t action_2 = 0, action_3 = 0, action_4 = 0, animation_flags = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	object = ADDRESS(OBJECT_NUMBER(9));
+	object = OBJECT_NUMBER(9);
 	action = OBJECT_NUMBER(9)->action;
 	if (action <= 0x40u)
 	{
-		action_2 = OBJECT(object)->action;
-		OBJECT(object)->action = action_2 + 1u;
+		action_2 = object->action;
+		object->action = action_2 + 1u;
 		return object;
 	}
 	if (action == 0xA0u)
 	{
-		action_3 = OBJECT(object)->action;
-		OBJECT(object)->action = action_3 + 1u;
+		action_3 = object->action;
+		object->action = action_3 + 1u;
 		command = 0x700u;
 		vector_queue_sound(command);
 		return object;
 	}
 	if (action >= 0xA0u)
 		return object;
-	action_4 = OBJECT(object)->action;
-	OBJECT(object)->action = action_4 + 1u;
-	animation_flags = OBJECT(object)->animation_flags;
-	OBJECT(object)->animation_flags = animation_flags | 0x40u;
+	action_4 = object->action;
+	object->action = action_4 + 1u;
+	animation_flags = object->animation_flags;
+	object->animation_flags = animation_flags | 0x40u;
 	return object;
 }
 
 /* Stage 2's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_2_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_2_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -488,7 +490,7 @@ void stage_2_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_2_title_card_steps_ADDRESS;
+		x = OBJECT(stage_2_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
@@ -609,11 +611,12 @@ void stage_2_title_card(uint16_t *p_x, uint16_t *p_u)
 
 /* Stage 2's card, step 1: sets up the card's screen, prints "STAGE 2 / KRUSTYLAND" and puts in its
    picture and the card's object of kind 0F (4DA0). */
-void stage_2_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_2_title_show(struct object **p_x, uint16_t *p_text)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
+	uint16_t colour = 0, object = 0, record_number = 0;
+	struct object *x_2 = NULL;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -634,9 +637,9 @@ void stage_2_title_show(uint16_t *p_x, uint16_t *p_text)
 }
 
 /* Stage 3's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_3_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_3_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -656,7 +659,7 @@ void stage_3_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_3_title_card_steps_ADDRESS;
+		x = OBJECT(stage_3_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
@@ -785,11 +788,13 @@ void stage_3_title_ready_screen(void)
 /* Stage 3's card, step 1: sets up the card's screen over the forest's area 1 (scene 86) drawn on layer
    A, prints "STAGE 3 / SPRINGFIELD / DISCOUNT CEMETERY" and puts in its picture and the card's object of
    kind 0F (4DA0). */
-void stage_3_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_3_title_show(struct object **p_x, uint16_t *p_text)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *ignored_object = NULL;
+	struct object *x = *p_x;
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, object = 0, record_number = 0, x_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, object = 0, record_number = 0;
+	struct object *x_2 = NULL;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -799,7 +804,7 @@ void stage_3_title_show(uint16_t *p_x, uint16_t *p_text)
 	ram.map_area = 1u;
 	vector_set_layer_modes();
 	layer_then_picture = 0x2Cu;
-	vector_draw_layer_strips(layer_then_picture, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_then_picture, &ignored_object, &ignored16_2);
 	text = stage_3_title_text_ADDRESS;
 	vector_print_text(layer_then_picture, &x_2, &text);
 	layer_then_picture |= 0x200u;
@@ -814,9 +819,9 @@ void stage_3_title_show(uint16_t *p_x, uint16_t *p_text)
 }
 
 /* Stage 4's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_4_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_4_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -836,7 +841,7 @@ void stage_4_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_4_title_card_steps_ADDRESS;
+		x = OBJECT(stage_4_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case -12:
@@ -957,11 +962,12 @@ void stage_4_title_card(uint16_t *p_x, uint16_t *p_u)
 
 /* Stage 4's card, step 1: sets up the card's screen, prints "STAGE 4 / MOE'S TAVERN" and puts in its
    picture and the card's object of kind 0F (4DA0). */
-void stage_4_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_4_title_show(struct object **p_x, uint16_t *p_text)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
+	uint16_t colour = 0, object = 0, record_number = 0;
+	struct object *x_2 = NULL;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -982,9 +988,9 @@ void stage_4_title_show(uint16_t *p_x, uint16_t *p_text)
 }
 
 /* Stage 5's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_5_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_5_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -1004,7 +1010,7 @@ void stage_5_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_5_title_card_steps_ADDRESS;
+		x = OBJECT(stage_5_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
@@ -1133,11 +1139,13 @@ void stage_5_title_ready_screen(void)
 /* Stage 5's card, step 1: sets up the card's screen over the gorge (scene 89, area 2's tiles, area 4
    drawn on layer A), prints "STAGE 5 / SPRINGFIELD BUTTE" and puts in its picture and the card's object
    of kind 0F (4DA0). */
-void stage_5_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_5_title_show(struct object **p_x, uint16_t *p_text)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *ignored_object = NULL;
+	struct object *x = *p_x;
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, object = 0, record_number = 0, x_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, object = 0, record_number = 0;
+	struct object *x_2 = NULL;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -1148,7 +1156,7 @@ void stage_5_title_show(uint16_t *p_x, uint16_t *p_text)
 	vector_set_layer_modes();
 	ram.map_area = 4u;
 	layer_then_picture = 0x2Cu;
-	vector_draw_layer_strips(layer_then_picture, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_then_picture, &ignored_object, &ignored16_2);
 	text = stage_5_title_text_ADDRESS;
 	vector_print_text(layer_then_picture, &x_2, &text);
 	layer_then_picture |= 0x400u;
@@ -1163,9 +1171,9 @@ void stage_5_title_show(uint16_t *p_x, uint16_t *p_text)
 }
 
 /* Stage 6's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_6_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_6_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -1185,7 +1193,7 @@ void stage_6_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_6_title_card_steps_ADDRESS;
+		x = OBJECT(stage_6_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
@@ -1306,11 +1314,12 @@ void stage_6_title_card(uint16_t *p_x, uint16_t *p_u)
 
 /* Stage 6's card, step 1: sets up the card's screen, prints "STAGE 6 / DREAMLAND" and puts in its
    picture and the card's object of kind 0F (4DA0). */
-void stage_6_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_6_title_show(struct object **p_x, uint16_t *p_text)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
+	uint16_t colour = 0, object = 0, record_number = 0;
+	struct object *x_2 = NULL;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -1331,9 +1340,9 @@ void stage_6_title_show(uint16_t *p_x, uint16_t *p_text)
 }
 
 /* Stage 7's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_7_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_7_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -1353,7 +1362,7 @@ void stage_7_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_7_title_card_steps_ADDRESS;
+		x = OBJECT(stage_7_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
@@ -1474,10 +1483,11 @@ void stage_7_title_card(uint16_t *p_x, uint16_t *p_u)
 
 /* Stage 7's card, step 1: sets up the card's screen, prints "STAGE 7 / CHANNEL 6" and puts in its first
    picture (sliding left and up) and the card's object of kind 0F (4DA0). */
-void stage_7_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_7_title_show(struct object **p_x, uint16_t *p_text)
 {
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t colour = 0, object = 0, record_number = 0, x = 0;
+	uint16_t colour = 0, record_number = 0;
+	struct object *object = NULL, *x = NULL;
 
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
@@ -1485,13 +1495,13 @@ void stage_7_title_show(uint16_t *p_x, uint16_t *p_text)
 	colour = 0u;
 	vector_print_text(colour, &x, &text);
 	record_number = 0x600u;
-	object = title_card_put_picture(record_number);
-	OBJECT(object)->y = 0x82u;
-	OBJECT(object)->x_speed = -0x100;
-	OBJECT(object)->z_speed = 0x100;
+	object = OBJECT(title_card_put_picture(record_number));
+	object->y = 0x82u;
+	object->x_speed = -0x100;
+	object->z_speed = 0x100;
 	record_number = 0x900u;
-	object = title_card_put_picture(record_number);
-	leftover_y = object;
+	object = OBJECT(title_card_put_picture(record_number));
+	leftover_y = ADDRESS(object);
 	OBJECT(leftover_y)->attributes = 0u;
 	ram.step_countdown = 0x80u;
 	ram.title_card_step++;
@@ -1501,26 +1511,27 @@ void stage_7_title_show(uint16_t *p_x, uint16_t *p_text)
 
 /* Stage 7's card, step 2: stops its first picture at x E0 and 46 high; after 80 frames puts in the
    second picture. */
-uint16_t stage_7_title_second_picture(void)
+struct object *stage_7_title_second_picture(void)
 {
 	uint8_t z_low = 0;
-	uint16_t object = 0, object_2 = 0, record_number = 0;
+	uint16_t object_2 = 0, record_number = 0;
+	struct object *object = NULL;
 	uint8_t picture_wait = 0;
 	uint16_t picture_x = 0, z = 0;
 
 	OBJECT_NUMBER(9)->animation_flags |= 0x40u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	object = ADDRESS(OBJECT_NUMBER(8));
+	object = OBJECT_NUMBER(8);
 	picture_x = OBJECT_NUMBER(8)->x;
 	if (picture_x == 0xE0u)
-		OBJECT(object)->x_speed = 0;
-	z = OBJECT(object)->z;
+		object->x_speed = 0;
+	z = object->z;
 	z_low = (uint8_t)z;
 	if ((uint16_t)(((uint32_t)(z >> 8) << 8) | (z_low & 0xFFu)) == 0x46u)
 	{
 		z_low = 0u;
-		OBJECT(object)->z_speed = 0;
+		object->z_speed = 0;
 	}
 	picture_wait = ram.step_countdown;
 	ram.step_countdown = picture_wait - 1u;
@@ -1535,9 +1546,9 @@ uint16_t stage_7_title_second_picture(void)
 }
 
 /* Stage 8's title card for C0 frames, or until a player presses a button after 40: runs its step. */
-void stage_8_title_card(uint16_t *p_x, uint16_t *p_u)
+void stage_8_title_card(struct object **p_x, uint16_t *p_u)
 {
-	uint16_t x = (uint16_t)*p_x;
+	struct object *x = *p_x;
 	uint16_t u = (uint16_t)*p_u;
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
@@ -1557,7 +1568,7 @@ void stage_8_title_card(uint16_t *p_x, uint16_t *p_u)
 			title_card_end(&x, &u);
 			break;
 		}
-		x = stage_8_title_card_steps_ADDRESS;
+		x = OBJECT(stage_8_title_card_steps_ADDRESS);
 		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
@@ -1678,10 +1689,11 @@ void stage_8_title_card(uint16_t *p_x, uint16_t *p_u)
 
 /* Stage 8's card, step 1: sets up the card's screen, prints "STAGE 8 / SPRINGFIELD / NUCLEAR POWER
    PLANT" and puts in its picture and the card's object of kind 0F (4DA0). */
-void stage_8_title_show(uint16_t *p_x, uint16_t *p_text)
+void stage_8_title_show(struct object **p_x, uint16_t *p_text)
 {
 	uint16_t text = (uint16_t)*p_text;
-	uint16_t colour = 0, object = 0, record_number = 0, x = 0;
+	uint16_t colour = 0, object = 0, record_number = 0;
+	struct object *x = NULL;
 
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
@@ -1701,10 +1713,11 @@ void stage_8_title_show(uint16_t *p_x, uint16_t *p_text)
 
 /* The card's end: stops the sound, loads palette sets 0880, clears the screen's layers and all the
    objects, and ends the substep. */
-void title_card_end(uint16_t *p_x, uint16_t *p_u)
+void title_card_end(struct object **p_x, uint16_t *p_u)
 {
 	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, request = 0, u_2 = 0, x = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, request = 0, u_2 = 0;
+	struct object *x = NULL;
 
 	command = 0u;
 	vector_queue_sound(command);
@@ -1726,7 +1739,7 @@ uint16_t title_card_put_picture(uint16_t record_number)
 {
 	uint32_t shifted_bit = 0;
 	uint8_t offset_high = 0, offset_low = 0;
-	uint16_t object = 0;
+	struct object *object = NULL;
 	uint16_t exchanged = 0, placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, z = 0;
 	uint32_t kind_halfword = 0;
 
@@ -1741,27 +1754,28 @@ uint16_t title_card_put_picture(uint16_t record_number)
 	offset_high = (uint8_t)(((uint32_t)offset_high << 1) | shifted_bit);
 	shifted_bit = (int8_t)offset_low < 0;
 	placement_record = stage_title_placements_ADDRESS + (((((uint32_t)offset_high << 1) | shifted_bit) << 8) | (uint8_t)((uint32_t)offset_low << 1));
-	object = PLACEMENT(placement_record)->object;
-	OBJECT(object)->flags = 0x80u;
+	object = OBJECT(PLACEMENT(placement_record)->object);
+	object->flags = 0x80u;
 	kind_at = placement_record + 2u;
 	kind = PLACEMENT(kind_at - 0x2u)->kind;
 	kind_halfword = ((uint32_t)(kind >> 8) << 8) | (uint8_t)(kind | 0x80u);
-	OBJECT(object)->kind = (uint8_t)(kind_halfword >> 8u);
-	OBJECT(object)->animation = (uint8_t)kind_halfword;
+	object->kind = (uint8_t)(kind_halfword >> 8u);
+	object->animation = (uint8_t)kind_halfword;
 	x_at = kind_at + 2u;
 	placement_x = PLACEMENT(x_at - 0x4u)->x;
-	OBJECT(object)->x = placement_x;
-	OBJECT(object)->y = 0x80u;
+	object->x = placement_x;
+	object->y = 0x80u;
 	z = PLACEMENT(x_at - 0x4u)->z;
-	OBJECT(object)->z = z;
-	OBJECT(object)->attributes = 0x20u;
-	return object;
+	object->z = z;
+	object->attributes = 0x20u;
+	return ADDRESS(object);
 }
 
 /* Clears the text layer, takes scene 2's area 0 (its tile banks) and draws it on layer B, with the
    card's layer priorities. */
 void title_card_set_up_screen(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, layer_and_columns = 0;
 
 	vector_clear_text_layer(&ignored16, &ignored16_2);
@@ -1771,7 +1785,7 @@ void title_card_set_up_screen(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_3);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_3);
 }
 
 /* Loads palette sets 0F0C and starts the players' colour cycles. */

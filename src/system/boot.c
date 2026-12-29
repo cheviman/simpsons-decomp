@@ -17,11 +17,13 @@
    queue holds, one at a time. */
 void boot(void)
 {
+	struct object *ignored_object_2 = NULL;
 	uint32_t work_ram_good = 0;
 	uint8_t control = 0, delay = 0, eeprom_bad = 0, free_mark_high = 0, free_mark_low = 0, job_argument = 0, job_argument_2 = 0, job_kind = 0, letters_left = 0, pattern = 0, screen_flip = 0, sprite_control = 0, table_bytes_left = 0;
 	uint16_t bytes_left = 0, clear_from = 0, clear_to = 0, count = 0, d = 0, default_entries = 0, destination = 0, high_score_place = 0, ignored16 = 0, ignored16_2 = 0, job_place = 0, letters = 0, palette_count = 0, place = 0, queue_place = 0, source = 0, test_place = 0, text_number = 0, wait_left = 0;
 	uint8_t power_on_count = 0, old_scroll_control = 0, sound_irq_read = 0, old_flip = 0, watchdog_read = 0, letters_left_was = 0, watchdog_read_10 = 0, delay_was = 0, watchdog_read_2 = 0, watchdog_read_3 = 0, dma_still_pending = 0, test_inputs = 0, watchdog_read_4 = 0, test_inputs_2 = 0, old_flip_2 = 0, watchdog_read_5 = 0, watchdog_read_6 = 0, watchdog_read_7 = 0, delay_was_2 = 0, table_bytes_left_was = 0, watchdog_read_8 = 0, watchdog_read_9 = 0;
-	uint16_t pattern_place = 0, remaining_bytes = 0, checked_place = 0, letter_place = 0, tile_place = 0, remaining_wait = 0, remaining_bytes_2 = 0, cleared_place = 0, remaining_bytes_3 = 0, remaining_wait_2 = 0, job_slot_place = 0, sound_slot_place = 0, default_byte_place = 0, high_score_byte_place = 0, job_word = 0, taken_job_place = 0;
+	uint16_t pattern_place = 0, remaining_bytes = 0, checked_place = 0, letter_place = 0, tile_place = 0, remaining_wait = 0, remaining_bytes_2 = 0, cleared_place = 0, remaining_bytes_3 = 0, remaining_wait_2 = 0, sound_slot_place = 0, default_byte_place = 0, high_score_byte_place = 0, job_word = 0;
+	struct queued_job *job_slot_place = NULL, *taken_job_place = NULL;
 
 	delay = 0u;
 	do
@@ -345,9 +347,9 @@ void boot(void)
 	free_mark_low = 0xFFu;
 	do
 	{
-		job_slot_place = queue_place;
-		queue_place = job_slot_place + 2u;
-		QUEUED_JOB(job_slot_place)->job = ((uint32_t)free_mark_high << 8) | free_mark_low;
+		job_slot_place = QUEUED_JOB(queue_place);
+		queue_place = ADDRESS(job_slot_place) + 2u;
+		job_slot_place->job = ((uint32_t)free_mark_high << 8) | free_mark_low;
 	} while (queue_place != ADDRESS(&ram.high_scores));
 	queue_place = ADDRESS(&ram.sound_queue);
 	ram.sound_queue_write = ADDRESS(&ram.sound_queue);
@@ -373,7 +375,7 @@ void boot(void)
 		table_bytes_left_was = table_bytes_left;
 		table_bytes_left = table_bytes_left_was - 1u;
 	} while (table_bytes_left_was != 1u);
-	clear_objects(&ignored16_2, &ignored16);
+	clear_objects(&ignored_object_2, &ignored16);
 	watchdog_read_8 = io_read8(watchdog_port);
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);
@@ -411,9 +413,9 @@ void boot(void)
 		take_interrupts();
 		if ((int16_t)job_word < 0)
 			continue;
-		taken_job_place = job_place;
-		job_place = taken_job_place + 2u;
-		QUEUED_JOB(taken_job_place)->job = 0xFFFFu;
+		taken_job_place = QUEUED_JOB(job_place);
+		job_place = ADDRESS(taken_job_place) + 2u;
+		taken_job_place->job = 0xFFFFu;
 		if (job_place >= ADDRESS(&ram.job_queue) + 0x3Bu)
 			job_place = ADDRESS(&ram.job_queue);
 		ram.job_queue_read = job_place;

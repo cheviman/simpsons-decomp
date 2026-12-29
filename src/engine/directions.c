@@ -13,17 +13,17 @@
 
 /* Sets the object's y and x speeds from a direction (in 256ths of a turn, 40 a quarter: 0 is +x, 40 +y)
    and a speed: the speed times the sine and the cosine, over 16. */
-void set_speeds_from_direction(uint16_t object, uint16_t heading)
+void set_speeds_from_direction(struct object *object, uint16_t heading)
 {
 	uint16_t quarter_wave = 0, x_speed = 0;
 	uint16_t saved_heading = 0;
 
 	saved_heading = heading;
 	scaled_sine(&quarter_wave, &heading);
-	OBJECT(object)->y_speed = heading;
+	object->y_speed = heading;
 	x_speed = (saved_heading & 0xFFu) | ((uint32_t)(uint8_t)((saved_heading >> 8) + 0x40u) << 8);
 	x_speed = scaled_sine_from_table(quarter_wave, x_speed);
-	OBJECT(object)->x_speed = x_speed;
+	object->x_speed = x_speed;
 }
 
 /* The sine of a direction (sines) times a factor, over 16, signed. */
@@ -108,7 +108,7 @@ uint16_t walk_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 }
 
 /* Sets the object's y and x speeds to walk in a direction (in 256ths of a turn) at the walking speed. */
-uint16_t set_walk_speeds_from_direction(uint16_t object, uint16_t u, uint16_t heading)
+uint16_t set_walk_speeds_from_direction(struct object *object, uint16_t u, uint16_t heading)
 {
 	uint8_t speed_high = 0, speed_low = 0;
 	uint16_t across_heading = 0, quarter_wave = 0, u_2 = 0;
@@ -120,19 +120,19 @@ uint16_t set_walk_speeds_from_direction(uint16_t object, uint16_t u, uint16_t he
 	walk_sine(&quarter_wave, &heading);
 	speed_high = (uint8_t)(heading >> 8);
 	speed_low = (uint8_t)heading;
-	OBJECT(object)->y_speed = ((uint32_t)speed_high << 8) | speed_low;
+	object->y_speed = ((uint32_t)speed_high << 8) | speed_low;
 	across_heading = (heading & 0xFFu) | ((uint32_t)(uint8_t)(heading_angle + 0x40u) << 8);
 	across_heading = walk_sine_from_table(quarter_wave, across_heading);
 	speed_high = (uint8_t)(across_heading >> 8);
 	speed_low = (uint8_t)across_heading;
-	OBJECT(object)->x_speed = ((uint32_t)speed_high << 8) | speed_low;
+	object->x_speed = ((uint32_t)speed_high << 8) | speed_low;
 	u_2 = ((uint32_t)saved_u_high << 8) | saved_u_low;
 	return u_2;
 }
 
 /* The direction from the object to a point beside the other one, a signed number of pixels away from it
    in x. */
-uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
+uint16_t direction_to_beside(struct object *object, struct object *other, uint8_t x_offset)
 {
 	uint8_t angle = 0, difference_high = 0, difference_low = 0, shifts = 0;
 	uint16_t direction = 0;
@@ -143,9 +143,9 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 	difference_low = (uint8_t)x_offset;
 	saved_x_offset = difference_low;
 	x_offset_word = (int8_t)difference_low;
-	other_x = OBJECT(other)->x;
+	other_x = other->x;
 	beside_x = x_offset_word + other_x;
-	own_x = OBJECT(object)->x;
+	own_x = object->x;
 	x_difference = beside_x - own_x;
 	difference_high = (uint8_t)(x_difference >> 8);
 	difference_low = (uint8_t)x_difference;
@@ -153,8 +153,8 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 	signed_x_difference = ((uint32_t)difference_high << 8) | difference_low;
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
 	ram.direction_dx = x_distance;
-	other_y = OBJECT(other)->y;
-	own_y = OBJECT(object)->y;
+	other_y = other->y;
+	own_y = object->y;
 	y_difference = other_y - own_y;
 	difference_high = (uint8_t)(y_difference >> 8);
 	ram.direction_dy_sign = difference_high;
@@ -241,7 +241,7 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 
 /* The direction from the object to the other one, in 256ths of a turn (0 is +x, 40 +y), from the
    arctangent of the shorter distance over the longer. */
-uint16_t direction_to(uint16_t object, uint16_t other)
+uint16_t direction_to(struct object *object, struct object *other)
 {
 	uint8_t angle = 0, b = 0, difference_high = 0, difference_low = 0, shifts = 0;
 	uint16_t direction = 0;
@@ -250,16 +250,16 @@ uint16_t direction_to(uint16_t object, uint16_t other)
 	uint16_t other_x = 0, own_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, other_y = 0, own_y = 0, y_difference = 0, signed_y_difference = 0, y_distance = 0;
 
 	direction_low = b;
-	other_x = OBJECT(other)->x;
-	own_x = OBJECT(object)->x;
+	other_x = other->x;
+	own_x = object->x;
 	x_difference = other_x - own_x;
 	difference_high = (uint8_t)(x_difference >> 8);
 	ram.direction_dx_sign = difference_high;
 	signed_x_difference = ((uint32_t)difference_high << 8) | (uint8_t)x_difference;
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
 	ram.direction_dx = x_distance;
-	other_y = OBJECT(other)->y;
-	own_y = OBJECT(object)->y;
+	other_y = other->y;
+	own_y = object->y;
 	y_difference = other_y - own_y;
 	difference_high = (uint8_t)(y_difference >> 8);
 	ram.direction_dy_sign = difference_high;

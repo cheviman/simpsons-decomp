@@ -139,7 +139,7 @@ STRUCT_ARRAYS = {"object": (0x4A40, 33)}
 # The last step over the C (decompiler/open_ram.py, docs/ram_design.md): "variables", the work RAM as one structure whose
 # fields the C reaches by name; "pointers", the records' addresses as C pointers too. None leaves the C as it was, macros
 # over addresses, which decompile.py --closed DIR also writes, for tools/check_open_ram.py to compare
-OPEN_RAM = "variables"
+OPEN_RAM = "pointers"
 OBJECT_REGISTER = "x"
 # an object at a fixed address that is of one family in some functions only: the list at 5640 (one object, the
 # stage's events) is the story actor in the stories' routines and stage 2's and 8's events (03E804 "LDX #$5640; LDA #$38; STA #$30,X; LBRA $605A":

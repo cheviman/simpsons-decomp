@@ -40,11 +40,12 @@ uint32_t name_entry_set_up(void)
 {
 	uint32_t carry = 0, half_carry = 0;
 	uint8_t digit = 0, place = 0, place_number = 0, player_offset = 0, tens = 0;
-	uint16_t column_and_picture = 0, entry = 0, entry_2 = 0, high_score_place = 0, initials = 0, letter_and_colour = 0, name_entry_player = 0, object = 0, object_count = 0, place_suffix = 0, ranked = 0, sprite = 0;
+	uint16_t column_and_picture = 0, entry = 0, entry_2 = 0, high_score_place = 0, initials = 0, letter_and_colour = 0, name_entry_player = 0, object_count = 0, place_suffix = 0, ranked = 0, sprite = 0;
+	struct object *object = NULL;
 	uint8_t place_tens = 0, score_digit = 0, leading_check = 0, score_digit_2 = 0, leading_check_2 = 0, score_digit_3 = 0, leading_check_3 = 0, players_left = 0, maggies_left = 0, old_entry_phase = 0;
 	uint16_t ranking_at = 0, score = 0, player_score = 0, no_place_at = 0, no_place_entry = 0, sprites = 0, place_at = 0, place_entry = 0, sprites_2 = 0, score_2 = 0, entry_player_score = 0, place_x = 0, place_y = 0, tens_x = 0, x_after_tens = 0, units_x = 0, x_after_units = 0, suffix = 0, suffix_x = 0, x_after_suffix = 0, score_x = 0, score_y = 0, digit_1_x = 0, x_after_digit = 0, digit_2_x = 0, x_after_digit_2 = 0, digit_3_x = 0, x_after_digit_3 = 0, initial_at = 0, other_initials_at = 0, maggie_x = 0, maggie_offset = 0, next_maggie_offset = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(0));
+	object = OBJECT_NUMBER(0);
 	object_count = 0x800u;
 	reserve_objects_for_sprites(object, object_count);
 	name_entry_rank_players();
@@ -205,21 +206,21 @@ uint32_t name_entry_set_up(void)
 	} while (players_left != 1u);
 	ram.entry_player = 7u;
 	ram.maggie_x_offset = 0u;
-	object = ADDRESS(OBJECT_NUMBER(8));
+	object = OBJECT_NUMBER(8);
 	do
 	{
-		OBJECT(object)->flags = 0x80u;
-		OBJECT(object)->attributes = 0x20u;
-		OBJECT(object)->kind = 0x11u;
-		OBJECT(object)->animation = 1u;
+		object->flags = 0x80u;
+		object->attributes = 0x20u;
+		object->kind = 0x11u;
+		object->animation = 1u;
 		maggie_x = 0x30u + ram.maggie_x_offset;
-		OBJECT(object)->x = maggie_x;
-		OBJECT(object)->y = 0xA0u;
-		OBJECT(object)->x_speed = 0x100;
+		object->x = maggie_x;
+		object->y = 0xA0u;
+		object->x_speed = 0x100;
 		maggie_offset = ram.maggie_x_offset;
 		next_maggie_offset = maggie_offset + 0x30u;
 		ram.maggie_x_offset = next_maggie_offset;
-		object += 0x60u;
+		object = AFTER(object, 1);
 		maggies_left = ram.entry_player;
 		ram.entry_player = maggies_left - 1u;
 	} while (maggies_left != 1u);
@@ -236,7 +237,8 @@ uint32_t name_entry_type_initials(void)
 {
 	uint32_t done = 0;
 	uint8_t all_done = 0, count = 0, timer_high = 0, timer_low = 0;
-	uint16_t command = 0, entry = 0, name_entry_player = 0, object = 0;
+	uint16_t command = 0, entry = 0, name_entry_player = 0;
+	struct object *object = NULL;
 	uint8_t kept_word_high = 0, kept_word_low = 0;
 	uint8_t maggies_left = 0, entries_left = 0, old_entry_phase = 0;
 	uint16_t entry_time = 0, new_entry_time = 0, maggie_x = 0, player_text_x = 0, next_player_text_x = 0;
@@ -259,14 +261,14 @@ uint32_t name_entry_type_initials(void)
 	}
 	if ((int16_t)(((uint32_t)timer_high << 8) | timer_low) <= 0x580)
 	{
-		object = ADDRESS(OBJECT_NUMBER(8));
+		object = OBJECT_NUMBER(8);
 		ram.entry_player = 7u;
 		do
 		{
-			maggie_x = OBJECT(object)->x;
+			maggie_x = object->x;
 			if ((int16_t)maggie_x >= 0x180)
-				OBJECT(object)->x = 0x30u;
-			object += 0x60u;
+				object->x = 0x30u;
+			object = AFTER(object, 1);
 			maggies_left = ram.entry_player;
 			ram.entry_player = maggies_left - 1u;
 		} while (maggies_left != 1u);
@@ -804,6 +806,7 @@ uint32_t name_entry_phase(uint16_t u, uint32_t left_caller)
    drawn */
 void name_entry_start(uint16_t palette_job)
 {
+	struct object *ignored_object = NULL;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	command = 0x9000u;
@@ -831,7 +834,7 @@ void name_entry_start(uint16_t palette_job)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.game_step++;

@@ -14,11 +14,12 @@
 /* The game's continue phase: the objects frozen, the players' handling and the continue screen */
 void game_continue_phase(void)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, u = 0;
 
 	ram.objects_frozen = 1u;
-	update_players(&ignored16, &u, &ignored16_2, &carry);
+	update_players(&ignored_object, &u, &ignored16_2, &carry);
 	game_phase_check(u);
 }
 
@@ -43,20 +44,20 @@ uint16_t game_phase_check(uint16_t u)
 		continue_screen(&ignored16, &u, &ignored16_2);
 		return u;
 	case -12:
-		player_out(player, u);
+		player_out(player, COIN_SLOT(u));
 		return u;
 	case -10:
 	case -2:
-		player_join(player, u, 0u);
+		player_join(player, COIN_SLOT(u), 0u);
 		return u;
 	case -8:
-		player_playing(player, u, 0u);
+		player_playing(player, COIN_SLOT(u), 0u);
 		return u;
 	case -6:
-		player_continue_countdown(player, u);
+		player_continue_countdown(player, COIN_SLOT(u));
 		return u;
 	case -4:
-		player_game_over(player, u);
+		player_game_over(player, COIN_SLOT(u));
 		return u;
 	}
 	unreachable();
@@ -115,14 +116,16 @@ uint16_t check_players_out(uint8_t d)
    phase starts */
 void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t *p_d)
 {
-	uint16_t countdown_address = (uint16_t)*p_countdown_address;
+	struct player_counters *countdown_address = PLAYER_COUNTERS(*p_countdown_address);
 	uint8_t d = (uint8_t)*p_d;
 	uint32_t carry = 0, half_carry = 0;
 	uint8_t a = 0, b = 0, player_number = 0, seconds = 0, state = 0;
-	uint16_t command = 0, d_2 = 0, player = 0, player_vars = 0, x = 0;
+	uint16_t command = 0, d_2 = 0, player = 0, x = 0;
+	struct player_values *player_vars = NULL;
 	uint8_t saved_player_number = 0;
 	uint8_t old_seconds = 0, seconds_sum = 0, record_state = 0, old_seconds_2 = 0, seconds_sum_2 = 0, record_state_2 = 0;
-	uint16_t countdown = 0, credit_given = 0, countdown_2 = 0, countdown_3 = 0;
+	uint16_t credit_given = 0;
+	struct player_counters *countdown = NULL, *countdown_2 = NULL, *countdown_3 = NULL;
 
 	b = (uint8_t)d;
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
@@ -157,25 +160,25 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 		seconds = konami_daa(seconds_sum, half_carry, carry);
 		if (seconds == 0x99u)
 		{
-			player_vars = ADDRESS(&ram.player_variables);
+			player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
 			player_number = 0u;
 			do
 			{
-				record_state = PLAYER_VALUES(player_vars)->state;
+				record_state = player_vars->state;
 				if (record_state == 3u)
 				{
 					saved_player_number = player_number;
 					player = player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
-					countdown = PLAYER(player)->countdown;
+					countdown = PLAYER_COUNTERS(PLAYER(player)->countdown);
 					countdown_address = countdown;
-					PLAYER_COUNTERS(countdown_address)->seconds = 0u;
-					PLAYER_COUNTERS(countdown_address)->frames = 0u;
+					countdown_address->seconds = 0u;
+					countdown_address->frames = 0u;
 					credit_given = PLAYER(player)->credit_given;
 					mem_write8(credit_given, 0u);
-					PLAYER_VALUES(player_vars)->state = 4u;
+					player_vars->state = 4u;
 					player_number = saved_player_number;
 				}
-				player_vars += 8u;
+				player_vars = AFTER(player_vars, 1);
 				player_number++;
 			} while (player_number != 4u);
 			command = 0u;
@@ -188,10 +191,10 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 			ram.continue_player = 0u;
 			ram.mode_phase = 3u;
 			ram.game_step = 0u;
-			leftover_y = player_vars;
+			leftover_y = ADDRESS(player_vars);
 			d_2 = 0x300u;
 			*p_player = player;
-			*p_countdown_address = countdown_address;
+			*p_countdown_address = ADDRESS(countdown_address);
 			*p_d = d_2;
 			return;
 		}
@@ -206,7 +209,7 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 			ram.continue_seconds_heard = seconds;
 			d_2 = ((uint32_t)seconds << 8) | state;
 			*p_player = player;
-			*p_countdown_address = countdown_address;
+			*p_countdown_address = ADDRESS(countdown_address);
 			*p_d = d_2;
 			return;
 		}
@@ -217,11 +220,11 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 		ram.continue_seconds_heard = seconds;
 		d_2 = ((uint32_t)seconds << 8) | b;
 		*p_player = player;
-		*p_countdown_address = countdown_address;
+		*p_countdown_address = ADDRESS(countdown_address);
 		*p_d = d_2;
 		return;
 	}
-	countdown_2 = PLAYER(player)->countdown;
+	countdown_2 = PLAYER_COUNTERS(PLAYER(player)->countdown);
 	countdown_address = countdown_2;
 	old_seconds_2 = ram.continue_seconds;
 	seconds_sum_2 = 0x99u + old_seconds_2;
@@ -230,25 +233,25 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 	seconds = konami_daa(seconds_sum_2, half_carry, carry);
 	if (seconds == 0x99u)
 	{
-		player_vars = ADDRESS(&ram.player_variables);
+		player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
 		player_number = 0u;
 		do
 		{
-			record_state = PLAYER_VALUES(player_vars)->state;
+			record_state = player_vars->state;
 			if (record_state == 3u)
 			{
 				saved_player_number = player_number;
 				player = player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
-				countdown = PLAYER(player)->countdown;
+				countdown = PLAYER_COUNTERS(PLAYER(player)->countdown);
 				countdown_address = countdown;
-				PLAYER_COUNTERS(countdown_address)->seconds = 0u;
-				PLAYER_COUNTERS(countdown_address)->frames = 0u;
+				countdown_address->seconds = 0u;
+				countdown_address->frames = 0u;
 				credit_given = PLAYER(player)->credit_given;
 				mem_write8(credit_given, 0u);
-				PLAYER_VALUES(player_vars)->state = 4u;
+				player_vars->state = 4u;
 				player_number = saved_player_number;
 			}
-			player_vars += 8u;
+			player_vars = AFTER(player_vars, 1);
 			player_number++;
 		} while (player_number != 4u);
 		command = 0u;
@@ -261,38 +264,38 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 		ram.continue_player = 0u;
 		ram.mode_phase = 3u;
 		ram.game_step = 0u;
-		leftover_y = player_vars;
+		leftover_y = ADDRESS(player_vars);
 		d_2 = 0x300u;
 		*p_player = player;
-		*p_countdown_address = countdown_address;
+		*p_countdown_address = ADDRESS(countdown_address);
 		*p_d = d_2;
 		return;
 	}
 	ram.continue_frames = 0u;
 	ram.continue_seconds = seconds;
-	PLAYER_COUNTERS(countdown_address)->seconds = seconds;
-	player_vars = ADDRESS(&ram.player_variables);
+	countdown_address->seconds = seconds;
+	player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
 	player_number = 0u;
 	do
 	{
-		record_state_2 = PLAYER_VALUES(player_vars)->state;
+		record_state_2 = player_vars->state;
 		state = record_state_2;
 		if (state == 3u)
 		{
 			saved_player_number = player_number;
 			player = player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
-			countdown_3 = PLAYER(player)->countdown;
+			countdown_3 = PLAYER_COUNTERS(PLAYER(player)->countdown);
 			countdown_address = countdown_3;
 			seconds = ram.continue_seconds;
-			if (seconds <= PLAYER_COUNTERS(countdown_address)->seconds)
+			if (seconds <= countdown_address->seconds)
 			{
-				PLAYER_COUNTERS(countdown_address)->seconds = seconds;
-				PLAYER_COUNTERS(countdown_address)->frames = 0u;
+				countdown_address->seconds = seconds;
+				countdown_address->frames = 0u;
 			}
 			player_number = saved_player_number;
 		}
-		player_vars += 8u;
-		leftover_y = player_vars;
+		player_vars = AFTER(player_vars, 1);
+		leftover_y = ADDRESS(player_vars);
 		player_number++;
 	} while (player_number != 4u);
 	if (ram.continue_seconds == ram.continue_seconds_heard)
@@ -301,7 +304,7 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 		ram.continue_seconds_heard = seconds;
 		d_2 = ((uint32_t)seconds << 8) | state;
 		*p_player = player;
-		*p_countdown_address = countdown_address;
+		*p_countdown_address = ADDRESS(countdown_address);
 		*p_d = d_2;
 		return;
 	}
@@ -312,6 +315,6 @@ void continue_screen(uint16_t *p_player, uint16_t *p_countdown_address, uint16_t
 	ram.continue_seconds_heard = seconds;
 	d_2 = ((uint32_t)seconds << 8) | b;
 	*p_player = player;
-	*p_countdown_address = countdown_address;
+	*p_countdown_address = ADDRESS(countdown_address);
 	*p_d = d_2;
 }

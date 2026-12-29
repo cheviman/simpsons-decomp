@@ -12,16 +12,18 @@
 #include "game.h"
 
 /* Unused: an enemy's action run through tables that hold no code. */
-void unused_enemy_run_action(uint16_t object)
+void unused_enemy_run_action(struct object *object)
 {
 	uint8_t action = 0;
-	uint16_t action_handlers = 0, action_offset = 0, target = 0;
-	uint16_t target_2 = 0, action_2 = 0;
+	uint16_t action_handlers = 0, action_offset = 0;
+	struct object *target = NULL;
+	uint16_t action_2 = 0;
+	struct object *target_2 = NULL;
 
-	target_2 = OBJECT(object)->target;
+	target_2 = OBJECT(object->target);
 	target = target_2;
 	enemy_look_at_target(object, target);
-	action_2 = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action_2 = (((uint32_t)object->action << 8u) | object->action_step);
 	action = (uint8_t)(action_2 >> 8);
 	ram.window_bank = unused_object_banks[(int8_t)action];
 	set_lines(ram.window_bank);
@@ -40,85 +42,87 @@ void unused_enemy_run_action_jump(uint16_t u, uint16_t action_offset)
    the fewest go after when the nearest has its share), takes or gives back a side of it, and, on the
    screen with the target in one of its behaviour's ranges, may start an attack by the range's chance;
    otherwise runs a move its behaviour picks by chance, then checks the floor and any step to climb. */
-void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
+void enemy_think(struct object *object, uint16_t *p_object_2, uint32_t *p_left_caller)
 {
 	bool L_07D53B = false, L_07D59B = false;
 	uint32_t carry = 0;
 	uint8_t action_offset = 0, attack_chance = 0, choice = 0, roll = 0, sides = 0, step = 0;
-	uint16_t action_handlers = 0, d = 0, range = 0, state_record = 0, target = 0, target_player = 0;
+	uint16_t action_handlers = 0, d = 0, range = 0, state_record = 0;
+	struct object *target = NULL, *target_player = NULL;
 	uint8_t attack_odds = 0;
 	uint8_t retarget_time = 0, attackers = 0, attackers_left = 0, nearest_attackers = 0, attackers_limit = 0, old_attackers = 0, parameter = 0, parameter_2 = 0, parameter_3 = 0, taken_sides = 0, sides_taken = 0, target_direction = 0, sides_taken_2 = 0, sides_taken_3 = 0, side = 0, side_2 = 0, target_state = 0, parameter_4 = 0, timer = 0, timer_2 = 0, state = 0, action_chance = 0, remaining_roll = 0, choices_left = 0, parameter_5 = 0, behaviour_chance = 0, roll_before = 0, choice_before = 0;
-	uint16_t target_2 = 0, least_attacked = 0, target_3 = 0, z = 0, floor_z = 0, target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0, action = 0, target_floor = 0, floor_z_2 = 0, floor_difference = 0, floor_gap = 0, floor_distance = 0, z_2 = 0, floor_z_3 = 0, behaviour = 0, behaviour_2 = 0;
+	uint16_t least_attacked = 0, z = 0, floor_z = 0, target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0, action = 0, target_floor = 0, floor_z_2 = 0, floor_difference = 0, floor_gap = 0, floor_distance = 0, z_2 = 0, floor_z_3 = 0, behaviour = 0, behaviour_2 = 0;
+	struct object *target_2 = NULL, *target_3 = NULL;
 
-	target_2 = OBJECT(object)->target;
+	target_2 = OBJECT(object->target);
 	target_player = target_2;
 	enemy_look_at_target(object, target_player);
-	retarget_time = OBJECT(object)->retarget_time;
-	OBJECT(object)->retarget_time = retarget_time - 1u;
+	retarget_time = object->retarget_time;
+	object->retarget_time = retarget_time - 1u;
 	if (retarget_time == 1u)
 	{
-		OBJECT(object)->retarget_time = 0x10u;
-		ram.previous_target = target_player;
-		attackers = OBJECT(target_player)->player.attackers;
+		object->retarget_time = 0x10u;
+		ram.previous_target = ADDRESS(target_player);
+		attackers = target_player->player.attackers;
 		attackers_left = attackers - 1u;
-		OBJECT(target_player)->player.attackers = attackers_left;
+		target_player->player.attackers = attackers_left;
 		if ((int8_t)attackers_left < 0)
-			OBJECT(target_player)->player.attackers = 0u;
+			target_player->player.attackers = 0u;
 		target_player = enemy_target_nearest_player(object);
-		nearest_attackers = OBJECT(target_player)->player.attackers;
+		nearest_attackers = target_player->player.attackers;
 		attackers_limit = io_read8(attackers_per_player_limit);
 		if (attackers_limit <= nearest_attackers)
 		{
 			find_least_attacked_player();
 			least_attacked = io_read16(least_attacked_player);
-			target_player = least_attacked;
-			OBJECT(object)->target = target_player;
+			target_player = OBJECT(least_attacked);
+			object->target = ADDRESS(target_player);
 		}
-		old_attackers = OBJECT(target_player)->player.attackers;
-		OBJECT(target_player)->player.attackers = old_attackers + 1u;
-		if (target_player != ram.previous_target)
+		old_attackers = target_player->player.attackers;
+		target_player->player.attackers = old_attackers + 1u;
+		if (ADDRESS(target_player) != ram.previous_target)
 		{
-			target = ram.previous_target;
+			target = OBJECT(ram.previous_target);
 			enemy_leave_side_if_holding(object, target);
-			target_3 = OBJECT(object)->target;
+			target_3 = OBJECT(object->target);
 			target_player = target_3;
 		}
 	}
 	if (ram.boss_beaten != 0u)
 	{
-		OBJECT(object)->flags = 0u;
-		*p_object_2 = target_player;
+		object->flags = 0u;
+		*p_object_2 = ADDRESS(target_player);
 		return;
 	}
-	z = OBJECT(object)->z;
-	floor_z = OBJECT(object)->floor_z;
+	z = object->z;
+	floor_z = object->floor_z;
 	if (z != floor_z)
 		apply_gravity(object, &d, &carry);
-	parameter = OBJECT(object)->parameter;
+	parameter = object->parameter;
 	if (parameter != 0u)
 	{
-		parameter_2 = OBJECT(object)->parameter;
+		parameter_2 = object->parameter;
 		if (parameter_2 != 1u)
 		{
-			parameter_3 = OBJECT(object)->parameter;
+			parameter_3 = object->parameter;
 			if (parameter_3 == 2u)
 			{
-				taken_sides = OBJECT(target_player)->player.sides_taken;
+				taken_sides = target_player->player.sides_taken;
 				if (taken_sides < 0xC0u)
 				{
-					OBJECT(object)->parameter = 0u;
-					OBJECT(object)->timer = 0u;
+					object->parameter = 0u;
+					object->timer = 0u;
 				}
 			}
 		}
 		else
 		{
-			target_dx = OBJECT(object)->target_dx;
+			target_dx = object->target_dx;
 			if (target_dx >= 0x50u)
 				enemy_leave_side(object, target_player);
 			else
 			{
-				target_dy = OBJECT(object)->target_dy;
+				target_dy = object->target_dy;
 				if (target_dy >= 0x50u)
 					enemy_leave_side(object, target_player);
 			}
@@ -126,18 +130,18 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 	}
 	else
 	{
-		sides_taken = OBJECT(target_player)->player.sides_taken;
+		sides_taken = target_player->player.sides_taken;
 		if (sides_taken < 0xC0u)
 		{
-			target_dx_2 = OBJECT(object)->target_dx;
+			target_dx_2 = object->target_dx;
 			if (target_dx_2 < 0x40u)
 			{
-				target_dy_2 = OBJECT(object)->target_dy;
+				target_dy_2 = object->target_dy;
 				if (target_dy_2 < 0x40u)
 				{
-					OBJECT(object)->parameter = 1u;
-					OBJECT(object)->timer = 0u;
-					target_direction = OBJECT(object)->target_direction;
+					object->parameter = 1u;
+					object->timer = 0u;
+					target_direction = object->target_direction;
 					do
 					{
 						if (L_07D53B || target_direction <= 0x40u)
@@ -145,35 +149,35 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 							for (;;)
 							{
 								L_07D53B = false;
-								sides_taken_2 = OBJECT(target_player)->player.sides_taken;
+								sides_taken_2 = target_player->player.sides_taken;
 								sides = sides_taken_2;
 								if ((sides & 0x40u) != 0u)
 								{
-									sides_taken_3 = OBJECT(target_player)->player.sides_taken;
+									sides_taken_3 = target_player->player.sides_taken;
 									sides = sides_taken_3;
 									if ((int8_t)sides_taken_3 < 0)
 										continue;
-									OBJECT(target_player)->player.sides_taken = sides | 0x80u;
-									side = OBJECT(object)->enemy.side;
-									OBJECT(object)->enemy.side = side & 0x7Fu;
+									target_player->player.sides_taken = sides | 0x80u;
+									side = object->enemy.side;
+									object->enemy.side = side & 0x7Fu;
 									break;
 								}
-								OBJECT(target_player)->player.sides_taken = sides | 0x40u;
-								side_2 = OBJECT(object)->enemy.side;
-								OBJECT(object)->enemy.side = side_2 | 0x80u;
+								target_player->player.sides_taken = sides | 0x40u;
+								side_2 = object->enemy.side;
+								object->enemy.side = side_2 | 0x80u;
 								break;
 							}
 						}
 						else
 						{
-							sides_taken_3 = OBJECT(target_player)->player.sides_taken;
+							sides_taken_3 = target_player->player.sides_taken;
 							sides = sides_taken_3;
 							L_07D53B = (int8_t)sides_taken_3 < 0;
 							if (!L_07D53B)
 							{
-								OBJECT(target_player)->player.sides_taken = sides | 0x80u;
-								side = OBJECT(object)->enemy.side;
-								OBJECT(object)->enemy.side = side & 0x7Fu;
+								target_player->player.sides_taken = sides | 0x80u;
+								side = object->enemy.side;
+								object->enemy.side = side & 0x7Fu;
 							}
 						}
 					} while (L_07D53B);
@@ -182,25 +186,25 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 		}
 		else
 		{
-			OBJECT(object)->parameter = 2u;
-			OBJECT(object)->timer = 0u;
+			object->parameter = 2u;
+			object->timer = 0u;
 		}
 	}
-	target_state = OBJECT(target_player)->state;
+	target_state = target_player->state;
 	L_07D59B = (int8_t)target_state >= 0;
 	if (!L_07D59B)
 	{
-		parameter_4 = OBJECT(object)->parameter;
+		parameter_4 = object->parameter;
 		L_07D59B = parameter_4 != 1u;
 		if (!L_07D59B)
 		{
 			enemy_leave_side(object, target_player);
-			OBJECT(object)->parameter = 3u;
-			OBJECT(object)->timer = 0u;
-			timer = OBJECT(object)->timer;
+			object->parameter = 3u;
+			object->timer = 0u;
+			timer = object->timer;
 			if (timer != 0u)
 			{
-				action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+				action = (((uint32_t)object->action << 8u) | object->action_step);
 				action_handlers = enemy_think_actions_ADDRESS;
 				action_offset = (uint32_t)(action >> 8) << 1;
 				step = (uint8_t)action;
@@ -258,27 +262,27 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 	}
 	if (L_07D59B)
 	{
-		timer_2 = OBJECT(object)->timer;
+		timer_2 = object->timer;
 		if (timer_2 != 0u)
 		{
 			carry = enemy_on_screen(object);
 			if (carry)
 			{
-				state = OBJECT(target_player)->state;
+				state = target_player->state;
 				if ((int8_t)state >= 0)
 				{
-					target_floor = OBJECT(target_player)->floor_z;
-					floor_z_2 = OBJECT(object)->floor_z;
+					target_floor = target_player->floor_z;
+					floor_z_2 = object->floor_z;
 					floor_difference = target_floor - floor_z_2;
 					floor_gap = floor_difference;
 					floor_distance = floor_gap >> 15 ? 0u - floor_gap : floor_gap;
 					if (floor_distance <= 0x20u)
 					{
-						z_2 = OBJECT(object)->z;
-						floor_z_3 = OBJECT(object)->floor_z;
+						z_2 = object->z;
+						floor_z_3 = object->floor_z;
 						if (z_2 == floor_z_3)
 						{
-							behaviour = OBJECT(object)->behaviour;
+							behaviour = object->behaviour;
 							range = behaviour + 0x28u;
 							enemy_find_attack_range(object, &range, &d, &carry);
 							attack_chance = (uint8_t)(d >> 8);
@@ -301,12 +305,12 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 										if (remaining_roll < action_chance)
 										{
 											range -= 4u;
-											OBJECT(object)->action = BEHAVIOUR_ACTION(range + (int8_t)choice);
-											OBJECT(object)->state = 3u;
-											OBJECT(object)->action_step = 0u;
-											OBJECT(object)->x_speed = 0;
-											OBJECT(object)->y_speed = 0;
-											OBJECT(object)->z_speed = 0;
+											object->action = BEHAVIOUR_ACTION(range + (int8_t)choice);
+											object->state = 3u;
+											object->action_step = 0u;
+											object->x_speed = 0;
+											object->y_speed = 0;
+											object->z_speed = 0;
 											*p_object_2 = range;
 											return;
 										}
@@ -319,10 +323,10 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 					}
 				}
 			}
-			timer = OBJECT(object)->timer;
+			timer = object->timer;
 			if (timer != 0u)
 			{
-				action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+				action = (((uint32_t)object->action << 8u) | object->action_step);
 				action_handlers = enemy_think_actions_ADDRESS;
 				action_offset = (uint32_t)(action >> 8) << 1;
 				step = (uint8_t)action;
@@ -378,8 +382,8 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 			}
 		}
 	}
-	behaviour_2 = OBJECT(object)->behaviour;
-	parameter_5 = OBJECT(object)->parameter;
+	behaviour_2 = object->behaviour;
+	parameter_5 = object->parameter;
 	state_record = behaviour_2 + (int8_t)((((uint32_t)parameter_5 << 1) << 1) << 1);
 	d = enemy_random((uint8_t)d);
 	roll = (uint8_t)(d >> 8);
@@ -399,9 +403,9 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 		choice = choice_before - 1u;
 	} while (choice_before != 1u);
 	state_record -= 3u;
-	OBJECT(object)->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
-	OBJECT(object)->action_step = 0u;
-	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	object->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
+	object->action_step = 0u;
+	action = (((uint32_t)object->action << 8u) | object->action_step);
 	action_handlers = enemy_think_actions_ADDRESS;
 	action_offset = (uint32_t)(action >> 8) << 1;
 	step = (uint8_t)action;
@@ -457,21 +461,23 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 
 /* An enemy's attacking state: lands it if it falls, looks at its target, runs the attack in its bank
    (action_banks and the handlers after them) and checks the floor. */
-void enemy_attack(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left_caller)
+void enemy_attack(struct object *object, uint16_t *p_attack_handlers, uint32_t *p_left_caller)
 {
 	uint8_t attack = 0, step = 0;
-	uint16_t attack_handlers = 0, target = 0;
+	uint16_t attack_handlers = 0;
+	struct object *target = NULL;
 	uint8_t saved_action_step = 0;
-	uint16_t z = 0, floor_z = 0, target_2 = 0, action = 0;
+	uint16_t z = 0, floor_z = 0, action = 0;
+	struct object *target_2 = NULL;
 
-	z = OBJECT(object)->z;
-	floor_z = OBJECT(object)->floor_z;
+	z = object->z;
+	floor_z = object->floor_z;
 	if (z != floor_z)
 		land_if_falling(object);
-	target_2 = OBJECT(object)->target;
+	target_2 = OBJECT(object->target);
 	target = target_2;
 	enemy_look_at_target(object, target);
-	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action = (((uint32_t)object->action << 8u) | object->action_step);
 	attack = (uint8_t)(action >> 8);
 	saved_action_step = action;
 	ram.window_bank = action_banks[(int8_t)attack];
@@ -593,7 +599,7 @@ void enemy_attack(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left
 		attack_handlers = robot_shock_91_action(object, step);
 		break;
 	case 74:
-		attack_handlers = robot_punch_action(object, step);
+		attack_handlers = ADDRESS(robot_punch_action(object, step));
 		break;
 	case 76:
 		attack_handlers = gorilla_punch_action(object, step);
@@ -602,7 +608,7 @@ void enemy_attack(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left
 		attack_handlers = goon_approach_strike(object, step);
 		break;
 	case 80:
-		attack_handlers = robot_combo_action(object, step);
+		attack_handlers = ADDRESS(robot_combo_action(object, step));
 		break;
 	case 82:
 		attack_handlers = fat_goon_bump_update(object, step);
@@ -629,7 +635,7 @@ void enemy_attack(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left
 		attack_handlers = ninja_hop_strike_action(object, step);
 		break;
 	case 98:
-		attack_handlers = zombie_grab_action(object, step);
+		attack_handlers = ADDRESS(zombie_grab_action(object, step));
 		break;
 	case 100:
 		attack_handlers = ninja_vanish_action(object, step);
@@ -653,7 +659,7 @@ void enemy_attack(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left
 		attack_handlers = fat_goon_grab_update(object, step);
 		break;
 	case 114:
-		attack_handlers = robot_advance_shock_action(object, step);
+		attack_handlers = ADDRESS(robot_advance_shock_action(object, step));
 		break;
 	case 116:
 		attack_handlers = donut_roll_action(object, step);
@@ -719,13 +725,13 @@ void enemy_attack(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left
 
 /* An enemy's hit reaction state: runs the reaction it is in (flinching, knocked down, getting up,
    dying...) and, unless it is gone, checks the floor. */
-void enemy_hit_reaction(uint16_t object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_hit_reaction(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint8_t step = 0;
 	uint16_t step_handlers = 0;
 	uint16_t action = 0;
 
-	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action = (((uint32_t)object->action << 8u) | object->action_step);
 	step = (uint8_t)action;
 	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
 	{
@@ -771,21 +777,21 @@ void enemy_hit_reaction(uint16_t object, uint16_t *p_step_handlers, uint32_t *p_
 	}
 	if (*p_left_caller != 0u)
 		*p_left_caller = 0u;
-	else if (OBJECT(object)->flags != 0u)
+	else if (object->flags != 0u)
 		step_handlers = check_floor(object, step_handlers);
 	*p_step_handlers = step_handlers;
 }
 
 /* An enemy's climbing state: runs the climb up or the hop down a step the floor check started, the way
    it met the step, and checks the floor. */
-void enemy_climb(uint16_t object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_climb(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	uint8_t step = 0;
 	uint16_t step_handlers = 0;
 	uint16_t action = 0;
 
 	step_handlers = enemy_climb_actions_ADDRESS;
-	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
+	action = (((uint32_t)object->action << 8u) | object->action_step);
 	step = (uint8_t)action;
 	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
 	{

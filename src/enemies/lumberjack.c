@@ -13,38 +13,39 @@
 
 /* Sets the lumberjack up with its behaviour lumberjack_behaviour, turned to its player: state 0 joins
    the fight at once, the others jump in first. */
-void lumberjack_setup(uint16_t object)
+void lumberjack_setup(struct object *object)
 {
-	uint16_t nearest_player = 0, setup = 0;
+	uint16_t setup = 0;
+	struct object *nearest_player = NULL;
 	uint8_t parameter = 0, attributes = 0, state = 0;
 
 	setup = lumberjack_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
-	OBJECT(object)->lumberjack.vanishes = 1u;
-	OBJECT(object)->behaviour = 0x7B36u;
-	OBJECT(object)->retarget_time = 0x10u;
-	parameter = OBJECT(object)->parameter;
+	object->lumberjack.vanishes = 1u;
+	object->behaviour = 0x7B36u;
+	object->retarget_time = 0x10u;
+	parameter = object->parameter;
 	if (parameter == 0u)
 	{
-		OBJECT(object)->parameter = 0u;
-		OBJECT(object)->state = 2u;
+		object->parameter = 0u;
+		object->state = 2u;
 		return;
 	}
-	OBJECT(object)->flags = 0x80u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x20u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->flags = 0x80u;
+	attributes = object->attributes;
+	object->attributes = (attributes & 0xCFu) | 0x20u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* The lumberjack's way in, by field 29: a walk, then a jump down into the stage. */
-void lumberjack_jump_in(uint16_t object)
+void lumberjack_jump_in(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
@@ -81,79 +82,79 @@ void lumberjack_jump_in(uint16_t object)
 }
 
 /* Walks the lumberjack in toward its player for 96 frames. */
-void lumberjack_walk_in(uint16_t object)
+void lumberjack_walk_in(struct object *object)
 {
 	uint8_t action_step = 0, attributes = 0;
 	uint16_t x_speed = 0;
 
-	OBJECT(object)->x_speed = 0x100;
-	OBJECT(object)->timer = 0x60u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->x_speed = 0x100;
+	object->timer = 0x60u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	face_target(object);
-	attributes = OBJECT(object)->attributes;
+	attributes = object->attributes;
 	if ((attributes & 0x40u) != 0u)
 	{
-		x_speed = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = 0u - x_speed;
+		x_speed = object->x_speed;
+		object->x_speed = 0u - x_speed;
 	}
 }
 
 /* When the walk is over, jumps the lumberjack down toward the front. */
-void lumberjack_jump_down(uint16_t object)
+void lumberjack_jump_down(struct object *object)
 {
 	uint8_t timer = 0, action_step = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->x_speed = 0;
-		OBJECT(object)->y_speed = -0x80;
-		OBJECT(object)->z_speed = 0x400;
-		OBJECT(object)->timer = 0x10u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->x_speed = 0;
+		object->y_speed = -0x80;
+		object->z_speed = 0x400;
+		object->timer = 0x10u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* Pulls the lumberjack down until it lands, then makes it hittable and lets it fight. */
-void lumberjack_land(uint16_t object)
+void lumberjack_land(struct object *object)
 {
 	uint32_t landed = 0;
 	uint8_t timer = 0, attributes = 0;
 	uint16_t z_speed = 0, falling_z_speed = 0;
 
-	z_speed = OBJECT(object)->z_speed;
+	z_speed = object->z_speed;
 	falling_z_speed = z_speed - 0x30u;
-	OBJECT(object)->z_speed = falling_z_speed;
+	object->z_speed = falling_z_speed;
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 	{
-		timer = OBJECT(object)->timer;
-		OBJECT(object)->timer = timer - 1u;
+		timer = object->timer;
+		object->timer = timer - 1u;
 		if (timer == 1u)
 		{
-			attributes = OBJECT(object)->attributes;
-			OBJECT(object)->attributes = (attributes & 0xCFu) | 0x10u;
+			attributes = object->attributes;
+			object->attributes = (attributes & 0xCFu) | 0x10u;
 		}
 		return;
 	}
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->flags = 0xC0u;
-	OBJECT(object)->state = 2u;
-	OBJECT(object)->timer = 0u;
+	object->parameter = 0u;
+	object->flags = 0xC0u;
+	object->state = 2u;
+	object->timer = 0u;
 }
 
 /* Starts the lumberjack's swing with its sound, turned to its player. */
-void lumberjack_axe_start(uint16_t object)
+void lumberjack_axe_start(struct object *object)
 {
 	uint16_t command = 0;
 	uint8_t action_step = 0;
 
-	OBJECT(object)->animation = 0x90u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->animation = 0x90u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	command = 0x6A00u;
 	vector_queue_sound(command);
 	face_target(object);
@@ -161,96 +162,96 @@ void lumberjack_axe_start(uint16_t object)
 
 /* On the swing's marked frame gives it the axe's hit box with the sound; every other swing goes on to
    the pause. */
-void lumberjack_axe_swing(uint16_t object)
+void lumberjack_axe_swing(struct object *object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0, action_step = 0, swings = 0, swings_2 = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if ((animation_flags & 2u) == 0u)
 		return;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	command = 0x6A00u;
 	vector_queue_sound(command);
 	leftover_y = lumberjack_axe_swing_box_ADDRESS;
 	vector_set_hit_box(object);
-	swings = OBJECT(object)->lumberjack.swings;
-	OBJECT(object)->lumberjack.swings = swings - 1u;
-	swings_2 = OBJECT(object)->lumberjack.swings;
+	swings = object->lumberjack.swings;
+	object->lumberjack.swings = swings - 1u;
+	swings_2 = object->lumberjack.swings;
 	if (swings_2 & 1u)
-		OBJECT(object)->action_step = 4u;
+		object->action_step = 4u;
 }
 
 /* Gives the lumberjack back its plain hit box and ends the action when the swing ends. */
-void lumberjack_axe_recover(uint16_t object)
+void lumberjack_axe_recover(struct object *object)
 {
 	uint8_t action_step = 0;
 
 	leftover_y = lumberjack_body_box_ADDRESS;
 	vector_set_hit_box(object);
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	enemy_end_action_with_animation(object);
 }
 
 /* Ends the enemy's action when its animation ends (shared by the lumberjack's and the gorilla's
    attacks). */
-void enemy_end_action_with_animation(uint16_t object)
+void enemy_end_action_with_animation(struct object *object)
 {
 	uint8_t animation_flags = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 		return;
-	OBJECT(object)->state = 2u;
-	OBJECT(object)->timer = 0u;
+	object->state = 2u;
+	object->timer = 0u;
 }
 
 /* Gives the lumberjack back its plain hit box and goes on to its pause. */
-uint16_t lumberjack_axe_rest(uint16_t object, uint16_t pause_loops)
+uint16_t lumberjack_axe_rest(struct object *object, uint16_t pause_loops)
 {
 	uint8_t action_step = 0;
 
 	leftover_y = lumberjack_body_box_ADDRESS;
 	vector_set_hit_box(object);
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	return lumberjack_axe_pause(object, pause_loops);
 }
 
 /* When the swing ends, starts the pause animation for as many times as lumberjack_pause_loops_by_players
    gives. */
-uint16_t lumberjack_axe_pause(uint16_t object, uint16_t pause_loops)
+uint16_t lumberjack_axe_pause(struct object *object, uint16_t pause_loops)
 {
 	uint8_t animation_flags = 0, action_step = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if (animation_flags & 1u)
 	{
-		OBJECT(object)->animation = 0x86u;
+		object->animation = 0x86u;
 		pause_loops = lumberjack_pause_loops_by_players_ADDRESS;
-		OBJECT(object)->lumberjack.pause_loops = lumberjack_pause_loops_by_players[(int8_t)ram.player_count];
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->lumberjack.pause_loops = lumberjack_pause_loops_by_players[(int8_t)ram.player_count];
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 	return pause_loops;
 }
 
 /* Counts the pause's loops down and ends the action. */
-void lumberjack_axe_wait(uint16_t object)
+void lumberjack_axe_wait(struct object *object)
 {
 	uint8_t animation_flags = 0, pause_loops = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if (animation_flags & 1u)
 	{
-		pause_loops = OBJECT(object)->lumberjack.pause_loops;
-		OBJECT(object)->lumberjack.pause_loops = pause_loops - 1u;
+		pause_loops = object->lumberjack.pause_loops;
+		object->lumberjack.pause_loops = pause_loops - 1u;
 		if (pause_loops == 1u)
 		{
-			OBJECT(object)->state = 2u;
-			OBJECT(object)->timer = 0u;
+			object->state = 2u;
+			object->timer = 0u;
 			return;
 		}
 	}

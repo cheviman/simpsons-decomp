@@ -98,9 +98,8 @@ Ready for its ports, which go on alongside the rest of the decompilation:
       the C"
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
-      one structure whose fields the code reaches by name (`ram.game_mode`), written but not yet compiled nor compared
-      with the original; the objects and records are still 16-bit addresses (`OBJECT(object)->flags` in some 16,000
-      places), to become C pointers
+      one structure whose fields the code reaches by name (`ram.game_mode`), and the objects and records are C pointers
+      (`object->flags`); written, but not yet compiled nor compared with the original
 - [ ] C that does not lean on the 053248: the work RAM kept the other way round for its big-endian values, D as A and
       B, the signed byte index, the carry as a routine's answer
 - [ ] Ports to other platforms, from `ports/sdl2/`
@@ -497,19 +496,22 @@ and a file's functions are in the order of their addresses. What the C uses besi
   `ACROSS16(ram.layer_a_scroll_x, 1)`, a variable's 16-bit address `ADDRESS(&ram.sound_queue)`. The decompiler does
   all this in a last step over its C (`tools/core/decompiler/open_ram.py`, the profile's `OPEN_RAM`), which
   `tools/check_open_ram.py` undoes to compare it with the C from before it (`decompile.py --closed DIR`). The RAM's
-  structures are reached with `OBJECT(address)` (the 33
-  objects from 4A40, `OBJECT_ADDRESS(n)`: the four players at 4A40 + C0 x n, each with its second sprite's object
-  60 after it, then the four lists the dispatchers run, 4D40 x 6, 4F80 x 8, 5280 x 10 and 5640), `PALETTE_JOB`,
-  `SPRITE_ENTRY`, `COIN_SLOT`, `PLAYER_INPUT`, `PLAYER_VALUES` and `PLAYER_COUNTERS`: the game keeps 16-bit
-  addresses in its variables, as the original does. The fields every object has are the object's own
-  (`OBJECT(object)->animation`); what each kind keeps in the rest of its bytes is a view of the object for its
-  family of functions (`OBJECT(boss)->stage_3_boss.join_wait`), and a family whose name starts with another's reads
-  that one's fields too.
+  structures are reached through pointers (`struct object *object`: the 33 objects from 4A40, `OBJECT_ADDRESS(n)`, the
+  four players at 4A40 + C0 x n, each with its second sprite's object 60 after it, then the four lists the dispatchers
+  run, 4D40 x 6, 4F80 x 8, 5280 x 10 and 5640; and the palette jobs,
+  the sprite entries, the coin slots, the players' inputs, values and counters); the next ones in an array are
+  `AFTER(object, 1)`. What the game keeps in the RAM is still a 16-bit address, as the original's:
+  `OBJECT(object->parent)` is the object at one and `ADDRESS(object)` the address of one (`PALETTE_JOB`,
+  `SPRITE_ENTRY`... for the other structures). A few variables that hold two things at once stay addresses. An address
+  outside the work RAM has a pointer too, to a copy the runtime keeps the same as what the board has there. The fields
+  every object has are the object's own (`object->animation`); what each kind keeps in the rest of its bytes is a view
+  of the object for its family of functions (`boss->stage_3_boss.join_wait`), and a family whose name starts with
+  another's reads that one's fields too.
 - **Data and banks.** The program's data are read by name from the assets: tables (`goon_hold_animations[i]`,
   `TABLE8(name, offset)` where the code reads one at another width or past its start), records reached through an
   address the program keeps (`PLAYER(player)->state`, `SPAWN(spawn)->...`), single values a pointer walks
-  (`GAME_TEXT_ENTRY(p)`). The fixed program picks the bank it sees at 6000-7FFF itself, `window_bank = 0x12u;
-  set_lines(window_bank);` (the original's SETLN), and the C reads the data of the bank the CPU has. The board's
+  (`GAME_TEXT_ENTRY(p)`). The fixed program picks the bank it sees at 6000-7FFF itself, `ram.window_bank = 0x12u;
+  set_lines(ram.window_bank);` (the original's SETLN), and the C reads the data of the bank the CPU has. The board's
   devices are reached through its bus, as the board has them: its registers by name
   (`io_write8(colour_bases_layers_a_b, 0x36u)`), and the K052109's RAM the program keeps variables in
   (`bonus_2_state`, at 1840).
@@ -529,7 +531,7 @@ and a file's functions are in the order of their addresses. What the C uses besi
   evidence: the instructions of the listing that show each name.
 - **Control flow.** Loops, `if`, `switch` and `return` come from the original's branches; there is no `goto`. A
   jump through a table of handlers (a mode's steps, an object's states) is a `switch` on the offset the table is
-  read with (`switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))`), each case the call of the handler the table
+  read with (`switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))`), each case the call of the handler the table
   holds there; the tables have no length, and a switch keeps the cases of the handlers that follow its table,
   which an index past its end reaches. In the sound program, the handler a channel's record keeps is a `switch` on
   that handler, its cases named after them (`case fm_effect_02_ADDRESS:`). Where the original's jumps cross in a
@@ -576,14 +578,14 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   with its reason), the printers and the map drawers, the scripts, and the players' records whose variables'
   addresses the data gives; and 1,294 reads and writes of the board's devices through the bus (`io_write8`), the
   K052109's RAM the program keeps variables in among them.
-- 7,927 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 7,828 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 136 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); 2 functions nothing reaches that keep a
   stack the C has not (`lost_stack`: `story_1_bart_steps_overrun` and `palette_effects_overrun`, where an entry past
   the end of a table would lead, the middle of other code); and 10 functions with a control variable (above).
 
-With nothing of all that, 3,734 of the 4,362 functions (85.6 %) and 99.1 % of the lines of code; with nothing but
+With nothing of all that, 3,734 of the 4,362 functions (85.6 %) and 99.2 % of the lines of code; with nothing but
 the global, the fields at once, the parts changed in place and the memory routines' addresses, 3,794 (87.0 %) and
 99.3 %.
 

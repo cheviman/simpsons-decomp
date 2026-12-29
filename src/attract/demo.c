@@ -108,14 +108,16 @@ void attract_demo(uint16_t u)
    inputs */
 void demo_start(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, count = 0, demo_cursor = 0, ignored16 = 0, inputs = 0, playback = 0, player = 0, record = 0, request = 0, u = 0;
+	struct object *ignored_object = NULL;
+	uint16_t clear_from = 0, clear_to = 0, count = 0, demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0, record = 0, request = 0, u = 0;
+	struct demo_playback *playback = NULL;
 	uint8_t saved_player_low = 0, saved_player_high = 0;
 	uint8_t frames_2 = 0;
 	uint16_t demo_record = 0, frames_at = 0, frames = 0, step_at = 0, state = 0, object_kind = 0, inputs_at = 0, lives = 0, lives_2 = 0, state_2 = 0;
 
 	clear_tile_layers();
 	reset_for_play();
-	clear_objects(&ignored16, &u);
+	clear_objects(&ignored_object, &u);
 	ram.palette_request_kind = 1u;
 	request = 0x880u;
 	palette_request(u, request);
@@ -145,7 +147,7 @@ void demo_start(void)
 	ram.step_countdown = 0u;
 	ram.window_bank = 0x2Cu;
 	set_lines(ram.window_bank);
-	playback = 0x5810u;
+	playback = DEMO_PLAYBACK(0x5810u);
 	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;
 	do
@@ -160,10 +162,10 @@ void demo_start(void)
 		inputs_at = demo_cursor;
 		demo_cursor = inputs_at + 2u;
 		inputs = mem_read16(inputs_at);
-		DEMO_PLAYBACK(playback)->input = inputs;
+		playback->input = inputs;
 		frames_2 = DEMO_INPUT(inputs)->frames;
-		DEMO_PLAYBACK(playback)->frames = frames_2;
-		DEMO_PLAYBACK(playback)->controls = DEMO_INPUT(inputs)->controls;
+		playback->frames = frames_2;
+		playback->controls = DEMO_INPUT(inputs)->controls;
 		record = ((uint32_t)saved_player_high << 8) | saved_player_low;
 		lives = PLAYER(record)->lives;
 		mem_write8(lives, 0u);
@@ -174,7 +176,7 @@ void demo_start(void)
 			state_2 = PLAYER(record)->state;
 			mem_write8(state_2, 2u);
 		}
-		playback += 0x10u;
+		playback = AFTER(playback, 1);
 		ram.demo_player_bits = ram.demo_player_bits >> 1;
 		ram.demo_player++;
 	} while (ram.demo_player != 4u);
@@ -187,7 +189,8 @@ void demo_start(void)
 void demo_play(uint16_t palette_job)
 {
 	uint8_t controls = 0;
-	uint16_t controls_2 = 0, input_step = 0, playback = 0, port = 0, request = 0;
+	uint16_t controls_2 = 0, input_step = 0, port = 0, request = 0;
+	struct demo_playback *playback = NULL;
 	uint8_t step_frames_left = 0, frames = 0;
 	uint16_t demo_frames_left = 0, object_kind = 0;
 
@@ -218,47 +221,47 @@ void demo_play(uint16_t palette_job)
 	}
 	ram.window_bank = 0x2Cu;
 	set_lines(ram.window_bank);
-	playback = 0x5810u;
+	playback = DEMO_PLAYBACK(0x5810u);
 	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;
 	do
 	{
 		object_kind = PLAYER(player_records[(int8_t)((uint8_t)((uint32_t)ram.demo_player << 1)) / 2])->object_kind;
 		mem_write8(object_kind, ram.demo_player);
-		input_step = DEMO_PLAYBACK(playback)->input;
-		DEMO_PLAYBACK(playback)->controls = DEMO_INPUT(input_step)->controls;
-		step_frames_left = DEMO_PLAYBACK(playback)->frames;
-		DEMO_PLAYBACK(playback)->frames = step_frames_left - 1u;
+		input_step = playback->input;
+		playback->controls = DEMO_INPUT(input_step)->controls;
+		step_frames_left = playback->frames;
+		playback->frames = step_frames_left - 1u;
 		if (step_frames_left == 1u)
 		{
 			input_step += 2u;
 			controls = DEMO_INPUT(input_step)->controls;
-			DEMO_PLAYBACK(playback)->controls = controls;
-			DEMO_PLAYBACK(playback)->controls_inverted = ~controls;
+			playback->controls = controls;
+			playback->controls_inverted = ~controls;
 			frames = DEMO_INPUT(input_step)->frames;
-			DEMO_PLAYBACK(playback)->frames = frames;
-			DEMO_PLAYBACK(playback)->input = input_step;
+			playback->frames = frames;
+			playback->input = input_step;
 		}
-		playback += 0x10u;
+		playback = AFTER(playback, 1);
 		ram.demo_player_bits = ram.demo_player_bits >> 1;
 		ram.demo_player++;
 	} while (ram.demo_player != 4u);
 	ram.marge_demo_controls = ~ram.marge_demo_controls;
 	port = ADDRESS(&ram.marge_demo_controls);
 	controls_2 = ADDRESS(&ram.player_controls);
-	update_controls(controls_2, port);
+	update_controls(PLAYER_INPUT(controls_2), port);
 	ram.homer_demo_controls = ~ram.homer_demo_controls;
 	port = ADDRESS(&ram.homer_demo_controls);
 	controls_2 = ADDRESS(&ram.player_controls) + 0x4u;
-	update_controls(controls_2, port);
+	update_controls(PLAYER_INPUT(controls_2), port);
 	ram.bart_demo_controls = ~ram.bart_demo_controls;
 	port = ADDRESS(&ram.bart_demo_controls);
 	controls_2 = ADDRESS(&ram.player_controls) + 0x8u;
-	update_controls(controls_2, port);
+	update_controls(PLAYER_INPUT(controls_2), port);
 	ram.lisa_demo_controls = ~ram.lisa_demo_controls;
 	port = ADDRESS(&ram.lisa_demo_controls);
 	controls_2 = ADDRESS(&ram.player_controls) + 0xCu;
-	update_controls(controls_2, port);
+	update_controls(PLAYER_INPUT(controls_2), port);
 	game_mode_frame(port);
 	ram.in_attract = 1u;
 }

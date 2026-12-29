@@ -90,7 +90,7 @@ void irq_handler(void)
 		if (coin_dropped)
 		{
 			slot = ADDRESS(&ram.slot_credits);
-			add_coin(slot, (uint8_t)coin_bit);
+			add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
 		}
 		coin_bit = 0x200u;
 		coin_inserted(&coin_bit, &coin_dropped);
@@ -98,7 +98,7 @@ void irq_handler(void)
 		if (coin_dropped)
 		{
 			slot = ADDRESS(&ram.slot_2_credits);
-			coin_bit = add_coin(slot, (uint8_t)coin_bit);
+			coin_bit = add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
 			b = (uint8_t)coin_bit;
 		}
 		if (ram.four_coin_slots != 0u)
@@ -108,7 +108,7 @@ void irq_handler(void)
 			if (coin_dropped)
 			{
 				slot = ADDRESS(&ram.slot_3_credits);
-				add_coin(slot, (uint8_t)coin_bit);
+				add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
 			}
 			coin_bit = 0x800u;
 			coin_inserted(&coin_bit, &coin_dropped);
@@ -116,7 +116,7 @@ void irq_handler(void)
 			if (coin_dropped)
 			{
 				slot = ADDRESS(&ram.slot_4_credits);
-				coin_bit = add_coin(slot, (uint8_t)coin_bit);
+				coin_bit = add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
 				b = (uint8_t)coin_bit;
 			}
 		}

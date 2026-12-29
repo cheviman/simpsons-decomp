@@ -398,6 +398,7 @@ void bonus_1_setup(void)
    384 frames */
 void bonus_1_draw(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
 
 	if (ram.layer_clear_pending != 0u)
@@ -410,9 +411,9 @@ void bonus_1_draw(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x126u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
 	ram.layer_a_scroll_y = 0xFF30u;
 	ram.scene_timer = 0x180u;
 	ram.step_phase++;
@@ -424,7 +425,8 @@ void bonus_1_intro_phase(void)
 {
 	uint32_t carry = 0;
 	uint8_t b = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0, wait = 0;
+	uint16_t command = 0, ignored16_2 = 0, ignored16_3 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0, wait = 0;
+	struct object *ignored16 = OBJECT(0u);
 	uint8_t discarded_read = 0;
 	uint16_t intro_wait = 0;
 
@@ -469,13 +471,14 @@ void bonus_1_intro_phase(void)
 /* A frame of bonus stage 1's game, run by bank 10 */
 void bonus_1_run(void)
 {
+	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
 	ram.window_bank = 0x10u;
 	set_lines(ram.window_bank);
 	bonus_1_contest();
-	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
+	update_players(&ignored_object, &ignored16_2, &ignored16_3, &carry);
 }
 
 /* Ends bonus stage 1: the sprites cleared and the next step */

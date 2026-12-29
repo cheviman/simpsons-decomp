@@ -30,7 +30,7 @@ void dream_wave_straighten(uint16_t *p_line_scroll, uint16_t *p_count)
 }
 
 /* The dream's wave: straight lines, line scroll on, the wave's size 0 (no scenario reaches it). */
-void dream_wave_start(uint16_t *p_line_scroll, uint16_t *p_count)
+void dream_wave_start(struct object **p_line_scroll, uint16_t *p_count)
 {
 	uint16_t count = 0, line_scroll = 0;
 	uint8_t previous_wave_size = 0, previous_wave_phase = 0, wave_step = 0;
@@ -45,15 +45,15 @@ void dream_wave_start(uint16_t *p_line_scroll, uint16_t *p_count)
 	io_write8(tile_chip_scroll_control, 3u);
 	wave_step = io_read8(dream_wave_step);
 	io_write8(dream_wave_step, wave_step + 1u);
-	*p_line_scroll = line_scroll;
+	*p_line_scroll = OBJECT(line_scroll);
 	*p_count = count;
 }
 
 /* The dream's wave: draws it growing 8 a frame up to C0 (no scenario reaches it). */
-uint16_t dream_wave_grow(void)
+struct object *dream_wave_grow(void)
 {
 	uint8_t size = 0;
-	uint16_t x = 0;
+	struct object *x = NULL;
 	uint8_t wave_size = 0, wave_size_before = 0, grown_size = 0, wave_step = 0;
 
 	wave_size = io_read8(dream_wave_size);
@@ -71,10 +71,10 @@ uint16_t dream_wave_grow(void)
 }
 
 /* The dream's wave: draws it at its size (no scenario reaches it). */
-uint16_t dream_wave_keep(void)
+struct object *dream_wave_keep(void)
 {
 	uint8_t size = 0;
-	uint16_t x = 0;
+	struct object *x = NULL;
 	uint8_t wave_size = 0;
 
 	wave_size = io_read8(dream_wave_size);
@@ -86,6 +86,7 @@ uint16_t dream_wave_keep(void)
 /* The dream's wave going away, by its step: full, held, shrinking, done. */
 uint16_t dream_wave_fade_out(void)
 {
+	struct object *ignored_object = NULL;
 	uint16_t fade_out_step_table = 0, ignored16 = 0;
 	uint8_t wave_step = 0;
 
@@ -106,7 +107,7 @@ uint16_t dream_wave_fade_out(void)
 		dream_wave_done();
 		return fade_out_step_table;
 	case -6:
-		dream_wave_start(&ignored16, &fade_out_step_table);
+		dream_wave_start(&ignored_object, &fade_out_step_table);
 		return fade_out_step_table;
 	case -4:
 		dream_wave_grow();
@@ -133,10 +134,10 @@ void dream_wave_start_full(void)
 }
 
 /* The dream's wave: draws it at full size for 64 frames. */
-uint16_t dream_wave_hold(void)
+struct object *dream_wave_hold(void)
 {
 	uint8_t size = 0;
-	uint16_t x = 0;
+	struct object *x = NULL;
 	uint8_t wave_size = 0, hold_frames_left = 0, wave_step = 0;
 
 	wave_size = io_read8(dream_wave_size);
@@ -153,10 +154,10 @@ uint16_t dream_wave_hold(void)
 }
 
 /* The dream's wave: draws it 2 smaller each frame; at nothing, line scroll off. */
-uint16_t dream_wave_shrink(void)
+struct object *dream_wave_shrink(void)
 {
 	uint8_t size = 0, size_2 = 0;
-	uint16_t x = 0;
+	struct object *x = NULL;
 	uint8_t wave_size = 0, wave_size_before = 0, previous_line_scroll_mode = 0, wave_step = 0;
 
 	wave_size = io_read8(dream_wave_size);
@@ -185,7 +186,7 @@ void dream_wave_done(void)
 
 /* The dream's wave: sets each line's x scroll to straight plus the sine of its line and the phase, of
    the given size; the wave moves 2 a frame. */
-uint16_t dream_wave_draw_lines(uint8_t size)
+struct object *dream_wave_draw_lines(uint8_t size)
 {
 	uint8_t line_offset_high = 0, line_offset_low = 0, scroll_high = 0;
 	uint16_t line_scroll = 0, line_wave_offset = 0;
@@ -216,7 +217,7 @@ uint16_t dream_wave_draw_lines(uint8_t size)
 	} while (lines_left_before != 1u);
 	wave_phase_before = io_read8(scene_layer_b_speed);
 	io_write8(scene_layer_b_speed, wave_phase_before - 2u);
-	return line_scroll;
+	return OBJECT(line_scroll);
 }
 
 /* The sine of an angle (256 to a turn) times a size (wave_cosines). */

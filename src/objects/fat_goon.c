@@ -13,210 +13,213 @@
 
 /* Sets a fat goon up: its sprite, hit box and life, facing the nearest player, the plain fat goon's
    behaviour. */
-void fat_goon_setup(uint16_t object)
+void fat_goon_setup(struct object *object)
 {
-	uint16_t player = 0, setup = 0;
+	uint16_t setup = 0;
+	struct object *player = NULL;
 	uint8_t attributes = 0;
 
 	setup = fat_goon_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = attributes | 0x40u;
-	OBJECT(object)->enemy_class = 2;
+	attributes = object->attributes;
+	object->attributes = attributes | 0x40u;
+	object->enemy_class = 2;
 	player = vector_choose_nearest_player(object);
 	vector_measure_target(object, player);
-	OBJECT(object)->behaviour = 0x75E8u;
-	OBJECT(object)->retarget_time = 0x10u;
+	object->behaviour = 0x75E8u;
+	object->retarget_time = 0x10u;
 }
 
 /* Sets up the plain fat goon (with less life when its spawn's state is set) and lets it fight at once. */
-void fat_goon_start(uint16_t object)
+void fat_goon_start(struct object *object)
 {
 	uint8_t parameter = 0;
 
 	fat_goon_setup(object);
-	parameter = OBJECT(object)->parameter;
+	parameter = object->parameter;
 	if (parameter != 0u)
-		OBJECT(object)->vitality = 8u;
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->state = 2u;
+		object->vitality = 8u;
+	object->parameter = 0u;
+	object->state = 2u;
 }
 
 /* Unused: turns the object into a fat goon: its setup and behaviour, its old target's side given back,
    thinking as enemy type 0E. */
-void unused_become_fat_goon(uint16_t enemy)
+void unused_become_fat_goon(struct object *enemy)
 {
-	uint16_t setup = 0, target = 0;
+	uint16_t setup = 0;
+	struct object *target = NULL;
 	uint8_t old_class = 0;
-	uint16_t old_target = 0;
+	struct object *old_target = NULL;
 
 	setup = fat_goon_object_setup_ADDRESS;
 	vector_object_setup(enemy, setup);
-	old_class = OBJECT(enemy)->enemy_class;
+	old_class = enemy->enemy_class;
 	if ((int8_t)old_class >= 0)
 	{
-		old_target = OBJECT(enemy)->target;
+		old_target = OBJECT(enemy->target);
 		target = old_target;
 		vector_enemy_leave_side(enemy, target);
 	}
-	OBJECT(enemy)->enemy_class = 2;
-	OBJECT(enemy)->behaviour = 0x75E8u;
-	OBJECT(enemy)->retarget_time = 0x10u;
-	OBJECT(enemy)->parameter = 0u;
-	OBJECT(enemy)->timer = 0u;
-	OBJECT(enemy)->type = 0xE;
-	OBJECT(enemy)->state = 2u;
+	enemy->enemy_class = 2;
+	enemy->behaviour = 0x75E8u;
+	enemy->retarget_time = 0x10u;
+	enemy->parameter = 0u;
+	enemy->timer = 0u;
+	enemy->type = 0xE;
+	enemy->state = 2u;
 }
 
 /* Sets a fat goon up with the grabbing behaviour. */
-void fat_goon_grabber_setup(uint16_t object)
+void fat_goon_grabber_setup(struct object *object)
 {
 	fat_goon_base_setup(object);
-	OBJECT(object)->behaviour = 0x765Au;
+	object->behaviour = 0x765Au;
 }
 
 /* Sets up the grabbing fat goon and lets it fight at once. */
-void fat_goon_grabber_start(uint16_t object)
+void fat_goon_grabber_start(struct object *object)
 {
 	uint8_t parameter = 0;
 
 	fat_goon_grabber_setup(object);
 	fat_goon_weaken(object);
-	parameter = OBJECT(object)->parameter;
+	parameter = object->parameter;
 	if (parameter != 0u)
-		OBJECT(object)->vitality = 8u;
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->state = 2u;
+		object->vitality = 8u;
+	object->parameter = 0u;
+	object->state = 2u;
 }
 
 /* Sets a fat goon up with the striking behaviour. */
-void fat_goon_puncher_setup(uint16_t object)
+void fat_goon_puncher_setup(struct object *object)
 {
 	fat_goon_base_setup(object);
-	OBJECT(object)->behaviour = 0x76B2u;
+	object->behaviour = 0x76B2u;
 }
 
 /* Sets up the striking fat goon and lets it fight at once. */
-void fat_goon_puncher_start(uint16_t object)
+void fat_goon_puncher_start(struct object *object)
 {
 	fat_goon_puncher_setup(object);
 	fat_goon_weaken(object);
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->state = 2u;
+	object->parameter = 0u;
+	object->state = 2u;
 }
 
 /* Sets a fat goon up without a behaviour: its sprite, hit box and life, facing the nearest player. */
-void fat_goon_base_setup(uint16_t object)
+void fat_goon_base_setup(struct object *object)
 {
-	uint16_t player = 0, setup = 0;
+	uint16_t setup = 0;
+	struct object *player = NULL;
 	uint8_t attributes = 0;
 
 	setup = fat_goon_base_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	OBJECT(object)->retarget_time = 0x10u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = attributes | 0x40u;
-	OBJECT(object)->enemy_class = 2;
+	object->retarget_time = 0x10u;
+	attributes = object->attributes;
+	object->attributes = attributes | 0x40u;
+	object->enemy_class = 2;
 	player = vector_choose_nearest_player(object);
 	vector_measure_target(object, player);
 }
 
 /* Gives the fat goon less life when its spawn's state is set. */
-void fat_goon_weaken(uint16_t object)
+void fat_goon_weaken(struct object *object)
 {
 	uint8_t parameter = 0;
 
-	parameter = OBJECT(object)->parameter;
+	parameter = object->parameter;
 	if (parameter != 0u)
-		OBJECT(object)->vitality = 8u;
+		object->vitality = 8u;
 }
 
 /* Sets a fat goon up with the grabbing and body-slamming behaviour. */
-void fat_goon_jumper_setup(uint16_t object)
+void fat_goon_jumper_setup(struct object *object)
 {
 	fat_goon_base_setup(object);
-	OBJECT(object)->behaviour = 0x770Au;
+	object->behaviour = 0x770Au;
 }
 
 /* Sets up the grabbing and body-slamming fat goon and lets it fight at once. */
-void fat_goon_jumper_start(uint16_t object)
+void fat_goon_jumper_start(struct object *object)
 {
 	fat_goon_jumper_setup(object);
 	fat_goon_weaken(object);
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->state = 2u;
+	object->parameter = 0u;
+	object->state = 2u;
 }
 
 /* Sets the kind 85 fighter up on a fat goon's setup: its own sprites and a behaviour of heavy strikes
    only. */
-void kind_85_setup(uint16_t object)
+void kind_85_setup(struct object *object)
 {
 	fat_goon_base_setup(object);
 	fat_goon_weaken(object);
-	OBJECT(object)->kind = 0x85u;
-	OBJECT(object)->behaviour = 0x7762u;
+	object->kind = 0x85u;
+	object->behaviour = 0x7762u;
 }
 
 /* Sets up the kind 85 fighter and lets it fight at once. */
-void kind_85_start(uint16_t object)
+void kind_85_start(struct object *object)
 {
 	kind_85_setup(object);
 	fat_goon_weaken(object);
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->state = 2u;
+	object->parameter = 0u;
+	object->state = 2u;
 }
 
 /* Sets up the fat goon that stands still (animation B3) out of play. */
-void fat_goon_waiting_start(uint16_t object)
+void fat_goon_waiting_start(struct object *object)
 {
 	uint8_t state = 0;
 
 	fat_goon_setup(object);
-	OBJECT(object)->animation = 0xB3u;
-	OBJECT(object)->entrance_pending = 1u;
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->retarget_time = 0x10u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->animation = 0xB3u;
+	object->entrance_pending = 1u;
+	object->parameter = 0u;
+	object->retarget_time = 0x10u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Keeps the standing fat goon out of play until it is hit or comes past x 0100, then lets it fight. */
-void fat_goon_waiting(uint16_t object)
+void fat_goon_waiting(struct object *object)
 {
 	uint8_t state = 0;
 	uint16_t goon_x = 0;
 
-	if ((OBJECT(object)->flags & 0x20u) == 0u)
+	if ((object->flags & 0x20u) == 0u)
 	{
-		goon_x = OBJECT(object)->x;
+		goon_x = object->x;
 		if (goon_x < 0x100u)
 		{
-			OBJECT(object)->entrance_pending = 0u;
-			state = OBJECT(object)->state;
-			OBJECT(object)->state = state + 1u;
+			object->entrance_pending = 0u;
+			state = object->state;
+			object->state = state + 1u;
 		}
 		return;
 	}
-	OBJECT(object)->entrance_pending = 0u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->entrance_pending = 0u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Sets up the dropping fat goon, shown at once. */
-void fat_goon_drop_start(uint16_t object)
+void fat_goon_drop_start(struct object *object)
 {
 	uint8_t state = 0;
 
 	fat_goon_setup(object);
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->attributes = 0x20u;
-	OBJECT(object)->animation = 0xB3u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->flags = 0x80u;
+	object->attributes = 0x20u;
+	object->animation = 0xB3u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Runs the dropping fat goon's route by its substep. */
-void fat_goon_drop_route_update(uint16_t object)
+void fat_goon_drop_route_update(struct object *object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -224,7 +227,7 @@ void fat_goon_drop_route_update(uint16_t object)
 
 	for (;;)
 	{
-		action_step = OBJECT(object)->action_step;
+		action_step = object->action_step;
 		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 		{
 		case 0:
@@ -317,56 +320,56 @@ void fat_goon_drop_route_update(uint16_t object)
 }
 
 /* Starts the fat goon falling for 96 frames. */
-void fat_goon_drop_fall(uint16_t object)
+void fat_goon_drop_fall(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	OBJECT(object)->z_speed = -0x100;
-	OBJECT(object)->timer = 0x60u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->z_speed = -0x100;
+	object->timer = 0x60u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* When the fall ends, takes its route by its spawn's state: the substep to go on with, the floor to walk
    to, the wait. */
-void fat_goon_drop_take_route(uint16_t object)
+void fat_goon_drop_take_route(struct object *object)
 {
 	uint8_t floor = 0;
 	uint16_t fat_goon_drop_route = 0;
 	uint8_t timer = 0, parameter = 0, wait = 0;
 	uint16_t next_step = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->z_speed = 0;
-		parameter = OBJECT(object)->parameter;
+		object->z_speed = 0;
+		parameter = object->parameter;
 		fat_goon_drop_route = fat_goon_drop_routes_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
 		next_step = (((uint32_t)FAT_GOON_DROP_ROUTE(fat_goon_drop_route)->next_step << 8u) | FAT_GOON_DROP_ROUTE(fat_goon_drop_route)->floor);
 		floor = (uint8_t)next_step;
-		OBJECT(object)->action_step = next_step >> 8;
-		OBJECT(object)->fat_goon_drop.route_floor = floor;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | (floor & 0xFFu);
+		object->action_step = next_step >> 8;
+		object->fat_goon_drop.route_floor = floor;
+		object->floor_z = (object->floor_z & 0xFF00u) | (floor & 0xFFu);
 		wait = FAT_GOON_DROP_ROUTE(fat_goon_drop_route)->wait;
-		OBJECT(object)->fat_goon_drop.route_wait = wait;
+		object->fat_goon_drop.route_wait = wait;
 	}
 }
 
 /* Starts the fat goon walking up and to the left. */
-void fat_goon_drop_walk_up_left(uint16_t object)
+void fat_goon_drop_walk_up_left(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	OBJECT(object)->x_speed = -0x80;
-	OBJECT(object)->y_speed = -0x80;
-	OBJECT(object)->animation = 0x91u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->x_speed = -0x80;
+	object->y_speed = -0x80;
+	object->animation = 0x91u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Walks until the floor under it is the route's floor, then lets the fat goon fight. */
-void fat_goon_drop_walk_to_floor(uint16_t object)
+void fat_goon_drop_walk_to_floor(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -376,83 +379,83 @@ void fat_goon_drop_walk_to_floor(uint16_t object)
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
-	route_floor = OBJECT(object)->fat_goon_drop.route_floor;
+	route_floor = object->fat_goon_drop.route_floor;
 	if ((uint8_t)((((cell & 0xFu) << 1) << 1) << 1) != route_floor)
 	{
-		route_wait = OBJECT(object)->fat_goon_drop.route_wait;
-		OBJECT(object)->fat_goon_drop.route_wait = route_wait - 1u;
+		route_wait = object->fat_goon_drop.route_wait;
+		object->fat_goon_drop.route_wait = route_wait - 1u;
 		if (route_wait == 1u)
-			OBJECT(object)->attributes = 0x10u;
+			object->attributes = 0x10u;
 		return;
 	}
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->flags = 0xC0u;
-	OBJECT(object)->state = 2u;
-	OBJECT(object)->timer = 0u;
+	object->parameter = 0u;
+	object->flags = 0xC0u;
+	object->state = 2u;
+	object->timer = 0u;
 }
 
 /* Starts the fat goon walking right for 32 frames. */
-void fat_goon_drop_walk_right(uint16_t object)
+void fat_goon_drop_walk_right(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	OBJECT(object)->x_speed = 0x80;
-	OBJECT(object)->timer = 0x20u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->x_speed = 0x80;
+	object->timer = 0x20u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Stops the fat goon after its walk and waits 96 frames. */
-void fat_goon_drop_stop(uint16_t object)
+void fat_goon_drop_stop(struct object *object)
 {
 	uint8_t timer = 0, action_step = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->x_speed = 0;
-		OBJECT(object)->timer = 0x60u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->x_speed = 0;
+		object->timer = 0x60u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* After the wait, starts the fat goon falling again. */
-void fat_goon_drop_fall_again(uint16_t object)
+void fat_goon_drop_fall_again(struct object *object)
 {
 	uint8_t timer = 0, action_step = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->z_speed = -0x100;
-		OBJECT(object)->timer = 0x60u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->z_speed = -0x100;
+		object->timer = 0x60u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* After the second fall, starts the fat goon walking up. */
-void fat_goon_drop_walk_up(uint16_t object)
+void fat_goon_drop_walk_up(struct object *object)
 {
 	uint8_t timer = 0, action_step = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->y_speed = -0x80;
-		OBJECT(object)->z_speed = 0;
-		OBJECT(object)->animation = 0x91u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->y_speed = -0x80;
+		object->z_speed = 0;
+		object->animation = 0x91u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* Runs the steps of the fat goon that walks up onto any floor, by its substep. */
-void fat_goon_entrance_to_floor_steps(uint16_t object)
+void fat_goon_entrance_to_floor_steps(struct object *object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -460,7 +463,7 @@ void fat_goon_entrance_to_floor_steps(uint16_t object)
 
 	for (;;)
 	{
-		action_step = OBJECT(object)->action_step;
+		action_step = object->action_step;
 		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 		{
 		case 0:
@@ -544,18 +547,18 @@ void fat_goon_entrance_to_floor_steps(uint16_t object)
 }
 
 /* Shows the fat goon with sprite priority 1 (field 09 bits 4-5). */
-void fat_goon_entrance_show(uint16_t object)
+void fat_goon_entrance_show(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->attributes = 0x10u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->flags = 0x80u;
+	object->attributes = 0x10u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Waits until there is floor under the fat goon, then takes that floor's height and priority. */
-void fat_goon_reach_any_floor(uint16_t object)
+void fat_goon_reach_any_floor(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -568,42 +571,42 @@ void fat_goon_reach_any_floor(uint16_t object)
 	if ((int8_t)cell >= 0)
 	{
 		ram.cell_seen = cell;
-		OBJECT(object)->next_floor_cell = cell;
+		object->next_floor_cell = cell;
 		ram.priority_bits = cell & 0x30u;
-		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		attributes = object->attributes;
+		object->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		object->floor_z = (object->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* Sets up the entering fat goon: its wait and attributes by its spawn's state. */
-void fat_goon_entrance_start(uint16_t object)
+void fat_goon_entrance_start(struct object *object)
 {
 	uint8_t parameter = 0, state = 0;
 	uint16_t wait = 0;
 
 	fat_goon_setup(object);
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->animation = 0x91u;
-	parameter = OBJECT(object)->parameter;
+	object->flags = 0x80u;
+	object->animation = 0x91u;
+	parameter = object->parameter;
 	wait = (((uint32_t)fat_goon_entrances[(int8_t)((uint32_t)parameter << 1) / 2].wait << 8u) | fat_goon_entrances[(int8_t)((uint32_t)parameter << 1) / 2].attributes);
-	OBJECT(object)->fat_goon_entrance.entrance_wait = wait >> 8;
-	OBJECT(object)->attributes = wait;
-	OBJECT(object)->timer = 8u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->fat_goon_entrance.entrance_wait = wait >> 8;
+	object->attributes = wait;
+	object->timer = 8u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Runs the steps of the fat goon stepping out onto the ground, by its substep. */
-void fat_goon_entrance_steps(uint16_t object)
+void fat_goon_entrance_steps(struct object *object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
@@ -708,81 +711,81 @@ void fat_goon_entrance_steps(uint16_t object)
 }
 
 /* Shows the fat goon; without a pose in its spawn's state it goes straight to walking out. */
-void fat_goon_entrance_appear(uint16_t object)
+void fat_goon_entrance_appear(struct object *object)
 {
 	uint8_t parameter = 0, action_step = 0;
 
-	OBJECT(object)->flags = 0x80u;
-	parameter = OBJECT(object)->parameter;
+	object->flags = 0x80u;
+	parameter = object->parameter;
 	if ((int8_t)parameter >= 0)
 	{
-		OBJECT(object)->action_step = 3u;
+		object->action_step = 3u;
 		return;
 	}
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* After its wait, starts the fat goon's pose (animation B1). */
-void fat_goon_entrance_pose(uint16_t object)
+void fat_goon_entrance_pose(struct object *object)
 {
 	uint8_t entrance_wait = 0, action_step = 0;
 
-	entrance_wait = OBJECT(object)->fat_goon_entrance.entrance_wait;
-	OBJECT(object)->fat_goon_entrance.entrance_wait = entrance_wait - 1u;
+	entrance_wait = object->fat_goon_entrance.entrance_wait;
+	object->fat_goon_entrance.entrance_wait = entrance_wait - 1u;
 	if (entrance_wait == 1u)
 	{
-		OBJECT(object)->animation = 0xB1u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->animation = 0xB1u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* When the pose ends, starts the walking animation. */
-void fat_goon_entrance_pose_end(uint16_t object)
+void fat_goon_entrance_pose_end(struct object *object)
 {
 	uint8_t animation_flags = 0, action_step = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if (animation_flags & 1u)
 	{
-		OBJECT(object)->fat_goon_entrance.entrance_wait = 1u;
-		OBJECT(object)->animation = 0x91u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->fat_goon_entrance.entrance_wait = 1u;
+		object->animation = 0x91u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* After its wait, starts the fat goon walking up the screen. */
-void fat_goon_entrance_walk_out(uint16_t object)
+void fat_goon_entrance_walk_out(struct object *object)
 {
 	uint8_t entrance_wait = 0, action_step = 0;
 
-	entrance_wait = OBJECT(object)->fat_goon_entrance.entrance_wait;
-	OBJECT(object)->fat_goon_entrance.entrance_wait = entrance_wait - 1u;
+	entrance_wait = object->fat_goon_entrance.entrance_wait;
+	object->fat_goon_entrance.entrance_wait = entrance_wait - 1u;
 	if (entrance_wait == 1u)
 	{
-		OBJECT(object)->y_speed = -0x100;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->y_speed = -0x100;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* Sets up the fat goon that walks in for as many frames as its spawn's state says. */
-void fat_goon_walk_in_start(uint16_t object)
+void fat_goon_walk_in_start(struct object *object)
 {
 	uint8_t parameter = 0, state = 0;
 
 	fat_goon_setup(object);
-	parameter = OBJECT(object)->parameter;
-	OBJECT(object)->timer = parameter;
-	OBJECT(object)->parameter = 0u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	parameter = object->parameter;
+	object->timer = parameter;
+	object->parameter = 0u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Runs the steps of the walking-in fat goon by its substep, keeping its priority by the floor. */
-void fat_goon_walk_in_steps(uint16_t object)
+void fat_goon_walk_in_steps(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -790,7 +793,7 @@ void fat_goon_walk_in_steps(uint16_t object)
 	uint32_t ignored = 0;
 	uint8_t action_step = 0, attributes = 0;
 
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
@@ -894,71 +897,72 @@ void fat_goon_walk_in_steps(uint16_t object)
 	{
 		ram.cell_seen = cell;
 		ram.priority_bits = cell & 0x30u;
-		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		attributes = object->attributes;
+		object->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		object->floor_z = (object->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
 	}
 }
 
 /* Starts the fat goon walking towards its target. */
-void fat_goon_walk_in_go(uint16_t object)
+void fat_goon_walk_in_go(struct object *object)
 {
 	uint8_t target_direction = 0, action_step = 0;
 	uint16_t x_speed = 0;
 
-	OBJECT(object)->animation = 0x90u;
-	OBJECT(object)->x_speed = 0x200;
-	target_direction = OBJECT(object)->target_direction;
+	object->animation = 0x90u;
+	object->x_speed = 0x200;
+	target_direction = object->target_direction;
 	if ((int8_t)(target_direction - 0x40u) >= 0)
 	{
-		x_speed = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = 0u - x_speed;
+		x_speed = object->x_speed;
+		object->x_speed = 0u - x_speed;
 	}
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	vector_face_direction(object);
 }
 
 /* When the walk's frames run out, faces the nearest player and lets the fat goon fight. */
-void fat_goon_walk_in_end(uint16_t object)
+void fat_goon_walk_in_end(struct object *object)
 {
-	uint16_t heading = 0, player = 0;
+	uint16_t heading = 0;
+	struct object *player = NULL;
 	uint8_t timer = 0, target_direction = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
 	player = vector_choose_nearest_player(object);
 	vector_measure_target(object, player);
-	target_direction = OBJECT(object)->target_direction;
+	target_direction = object->target_direction;
 	heading = (uint32_t)target_direction << 8;
 	vector_set_walk_speed_by_direction(object, heading);
 	vector_face_direction(object);
-	OBJECT(object)->state = 2u;
-	OBJECT(object)->timer = 0u;
+	object->state = 2u;
+	object->timer = 0u;
 }
 
 /* Sets up the fat goon coming from the back of the stage, facing the nearest player. */
-void fat_goon_from_back_start(uint16_t object)
+void fat_goon_from_back_start(struct object *object)
 {
-	uint16_t player = 0;
+	struct object *player = NULL;
 	uint8_t state = 0, attributes = 0;
 
 	fat_goon_setup(object);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	OBJECT(object)->animation = 0x83u;
-	OBJECT(object)->flags = 0x80u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x10u;
+	state = object->state;
+	object->state = state + 1u;
+	object->animation = 0x83u;
+	object->flags = 0x80u;
+	attributes = object->attributes;
+	object->attributes = (attributes & 0xCFu) | 0x10u;
 	player = vector_choose_nearest_player(object);
 	vector_measure_target(object, player);
 	vector_face_direction(object);
 }
 
 /* Runs the steps of the fat goon coming from the back, by its substep. */
-void fat_goon_from_back_steps(uint16_t object)
+void fat_goon_from_back_steps(struct object *object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
@@ -966,7 +970,7 @@ void fat_goon_from_back_steps(uint16_t object)
 
 	for (;;)
 	{
-		action_step = OBJECT(object)->action_step;
+		action_step = object->action_step;
 		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 		{
 		case 0:
@@ -1062,97 +1066,98 @@ void fat_goon_from_back_steps(uint16_t object)
 }
 
 /* Puts the fat goon at the back of the stage, at the x its spawn's state picks, walking down. */
-void fat_goon_from_back_place(uint16_t object)
+void fat_goon_from_back_place(struct object *object)
 {
 	uint8_t parameter = 0, action_step = 0;
 	uint16_t first_x = 0;
 
-	OBJECT(object)->flags = 0x80u;
-	parameter = OBJECT(object)->parameter;
+	object->flags = 0x80u;
+	parameter = object->parameter;
 	first_x = fat_goon_from_back_xs[(int8_t)((uint8_t)((uint32_t)parameter << 1)) / 2];
-	OBJECT(object)->x = first_x;
-	OBJECT(object)->y = 0x40u;
-	OBJECT(object)->y_speed = 0x100;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->x = first_x;
+	object->y = 0x40u;
+	object->y_speed = 0x100;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Walks down until there is floor under it, facing its target every 8 frames. */
-void fat_goon_from_back_walk(uint16_t object)
+void fat_goon_from_back_walk(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
-	uint16_t floor_cell = 0, target = 0;
+	uint16_t floor_cell = 0;
+	struct object *target = NULL;
 	uint8_t action_step = 0;
-	uint16_t target_2 = 0;
+	struct object *target_2 = NULL;
 
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0)
 	{
-		OBJECT(object)->next_floor_cell = cell;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
-		OBJECT(object)->parameter = 0u;
-		OBJECT(object)->flags = 0xC0u;
-		OBJECT(object)->timer = 0x20u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		object->next_floor_cell = cell;
+		object->floor_z = (object->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		object->parameter = 0u;
+		object->flags = 0xC0u;
+		object->timer = 0x20u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 	if ((ram.frame_count & 7u) != 0u)
 		return;
-	target_2 = OBJECT(object)->target;
+	target_2 = OBJECT(object->target);
 	target = target_2;
 	vector_measure_target(object, target);
 	vector_face_direction(object);
 }
 
 /* Waits 32 frames on the floor facing its target, then lets the fat goon fight. */
-void fat_goon_from_back_wait(uint16_t object)
+void fat_goon_from_back_wait(struct object *object)
 {
-	uint16_t target = 0;
+	struct object *target = NULL;
 	uint8_t timer = 0, state = 0;
-	uint16_t target_2 = 0;
+	struct object *target_2 = NULL;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer != 1u)
 	{
 		if ((ram.frame_count & 7u) != 0u)
 			return;
-		target_2 = OBJECT(object)->target;
+		target_2 = OBJECT(object->target);
 		target = target_2;
 		vector_measure_target(object, target);
 		vector_face_direction(object);
 		return;
 	}
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Sets up the fat goon that carries an obstacle, walking for as many steps as its spawn's state says. */
-void fat_goon_thrower_start(uint16_t object)
+void fat_goon_thrower_start(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
 	uint16_t floor_cell = 0;
 	uint8_t parameter = 0, state = 0;
 
-	parameter = OBJECT(object)->parameter;
-	OBJECT(object)->fat_goon_thrower.carry_time = parameter;
+	parameter = object->parameter;
+	object->fat_goon_thrower.carry_time = parameter;
 	fat_goon_setup(object);
-	OBJECT(object)->animation = 0xA6u;
+	object->animation = 0xA6u;
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
-	OBJECT(object)->fat_goon_thrower.start_cell = cell;
-	OBJECT(object)->parameter = 0u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->fat_goon_thrower.start_cell = cell;
+	object->parameter = 0u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Runs the thrower's steps by its substep, stopping where the floor ahead changes. */
-void fat_goon_thrower_steps(uint16_t object)
+void fat_goon_thrower_steps(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -1160,7 +1165,7 @@ void fat_goon_thrower_steps(uint16_t object)
 	uint32_t ignored = 0;
 	uint8_t action_step = 0, start_cell = 0;
 
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
@@ -1220,25 +1225,26 @@ void fat_goon_thrower_steps(uint16_t object)
 	}
 	vector_floor_ahead(object, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
-	start_cell = OBJECT(object)->fat_goon_thrower.start_cell;
+	start_cell = object->fat_goon_thrower.start_cell;
 	if (cell != start_cell)
 	{
-		OBJECT(object)->x_speed = 0;
-		OBJECT(object)->y_speed = 0;
+		object->x_speed = 0;
+		object->y_speed = 0;
 	}
 }
 
 /* Puts in the obstacle the fat goon carries on its head and starts it walking; without a free slot it
    fights at once. */
-void fat_goon_thrower_pick_up(uint16_t object)
+void fat_goon_thrower_pick_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t x_speed_high = 0, x_speed_low = 0;
-	uint16_t carried = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
+	struct object *carried = NULL;
 	uint8_t target_direction = 0, carry_time = 0, action_step = 0;
 
-	OBJECT(object)->timer = 0x40u;
-	target_direction = OBJECT(object)->target_direction;
+	object->timer = 0x40u;
+	target_direction = object->target_direction;
 	if ((int8_t)(target_direction - 0x40u) < 0)
 	{
 		x_speed_low = 0u;
@@ -1249,152 +1255,152 @@ void fat_goon_thrower_pick_up(uint16_t object)
 		x_speed_low = 0u;
 		x_speed_high = 0xFFu;
 	}
-	OBJECT(object)->x_speed = (uint32_t)x_speed_high << 8;
+	object->x_speed = (uint32_t)x_speed_high << 8;
 	leftover_y = fat_goon_thrower_pick_up_child_ADDRESS;
 	vector_spawn_child(object, &ignored16, &carried, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
-		OBJECT(object)->state = 2u;
-		OBJECT(object)->timer = 0u;
+		object->state = 2u;
+		object->timer = 0u;
 		return;
 	}
-	OBJECT(object)->fat_goon_thrower.carried_object = carried;
-	carry_time = OBJECT(object)->fat_goon_thrower.carry_time;
-	OBJECT(carried)->parameter = carry_time;
-	OBJECT(carried)->carried = 1u;
-	OBJECT(object)->fat_goon_thrower.carry_time = 8u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->fat_goon_thrower.carried_object = ADDRESS(carried);
+	carry_time = object->fat_goon_thrower.carry_time;
+	carried->parameter = carry_time;
+	carried->carried = 1u;
+	object->fat_goon_thrower.carry_time = 8u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Walks with the obstacle on its head, and starts the throw when its steps run out or the target is
    near. */
-void fat_goon_thrower_carry(uint16_t object)
+void fat_goon_thrower_carry(struct object *object)
 {
-	uint16_t carried = 0, u = 0;
+	struct object *carried = NULL, *u = NULL;
 	uint8_t state = 0, timer = 0, carry_time = 0, action_step = 0, target_direction = 0, animation_flags = 0;
 	uint16_t carried_object = 0, y_speed = 0, carried_object_2 = 0, thrower_x = 0, thrower_y = 0, z = 0, carried_z = 0, target_dy = 0, target_dx = 0, thrower_x_now = 0, screen_offset = 0;
 
-	carried_object = OBJECT(object)->fat_goon_thrower.carried_object;
-	carried = carried_object;
-	OBJECT(carried)->carried = 1u;
-	state = OBJECT(carried)->state;
+	carried_object = object->fat_goon_thrower.carried_object;
+	carried = OBJECT(carried_object);
+	carried->carried = 1u;
+	state = carried->state;
 	if ((int8_t)state < 0)
 	{
-		OBJECT(object)->state = 4u;
-		OBJECT(object)->action = 0u;
-		OBJECT(object)->action_step = 0u;
+		object->state = 4u;
+		object->action = 0u;
+		object->action_step = 0u;
 		return;
 	}
 	u = vector_choose_nearest_player(object);
 	vector_measure_target(object, u);
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->timer = 0x10u;
-		carry_time = OBJECT(object)->fat_goon_thrower.carry_time;
-		OBJECT(object)->fat_goon_thrower.carry_time = carry_time - 1u;
+		object->timer = 0x10u;
+		carry_time = object->fat_goon_thrower.carry_time;
+		object->fat_goon_thrower.carry_time = carry_time - 1u;
 		if (carry_time == 1u)
 		{
-			OBJECT(object)->animation = 0xA7u;
-			OBJECT(object)->timer = 0x10u;
-			OBJECT(object)->x_speed = 0;
-			OBJECT(object)->y_speed = 0;
-			action_step = OBJECT(object)->action_step;
-			OBJECT(object)->action_step = action_step + 1u;
+			object->animation = 0xA7u;
+			object->timer = 0x10u;
+			object->x_speed = 0;
+			object->y_speed = 0;
+			action_step = object->action_step;
+			object->action_step = action_step + 1u;
 			vector_face_direction(object);
 			return;
 		}
-		OBJECT(object)->x_speed = 4;
-		OBJECT(object)->y_speed = 0x40;
-		target_direction = OBJECT(object)->target_direction;
+		object->x_speed = 4;
+		object->y_speed = 0x40;
+		target_direction = object->target_direction;
 		if ((int8_t)target_direction < 0)
 		{
-			y_speed = OBJECT(object)->y_speed;
-			OBJECT(object)->y_speed = 0u - y_speed;
+			y_speed = object->y_speed;
+			object->y_speed = 0u - y_speed;
 		}
 	}
-	carried_object_2 = OBJECT(object)->fat_goon_thrower.carried_object;
-	carried = carried_object_2;
-	animation_flags = OBJECT(carried)->animation_flags;
-	OBJECT(carried)->animation_flags = animation_flags | 0x80u;
-	thrower_x = OBJECT(object)->x;
-	OBJECT(carried)->x = thrower_x;
-	thrower_y = OBJECT(object)->y;
-	OBJECT(carried)->y = thrower_y;
-	z = OBJECT(object)->z;
+	carried_object_2 = object->fat_goon_thrower.carried_object;
+	carried = OBJECT(carried_object_2);
+	animation_flags = carried->animation_flags;
+	carried->animation_flags = animation_flags | 0x80u;
+	thrower_x = object->x;
+	carried->x = thrower_x;
+	thrower_y = object->y;
+	carried->y = thrower_y;
+	z = object->z;
 	carried_z = z + 0x44u;
-	OBJECT(carried)->z = carried_z;
-	target_dy = OBJECT(object)->target_dy;
+	carried->z = carried_z;
+	target_dy = object->target_dy;
 	if (target_dy >= 0x10u)
 	{
 		vector_face_direction(object);
 		return;
 	}
-	target_dx = OBJECT(object)->target_dx;
+	target_dx = object->target_dx;
 	if (target_dx >= 0x60u)
 	{
 		vector_face_direction(object);
 		return;
 	}
-	thrower_x_now = OBJECT(object)->x;
+	thrower_x_now = object->x;
 	screen_offset = thrower_x_now - 0x60u;
 	if (screen_offset >= 0x100u)
 	{
 		vector_face_direction(object);
 		return;
 	}
-	OBJECT(object)->animation = 0xA7u;
-	OBJECT(object)->timer = 0x10u;
-	OBJECT(object)->x_speed = 0;
-	OBJECT(object)->y_speed = 0;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->animation = 0xA7u;
+	object->timer = 0x10u;
+	object->x_speed = 0;
+	object->y_speed = 0;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 	vector_face_direction(object);
 }
 
 /* At the throw's frame, sends the carried obstacle flying the way the fat goon faces. */
-void fat_goon_thrower_throw(uint16_t object)
+void fat_goon_thrower_throw(struct object *object)
 {
-	uint16_t carried = 0;
+	struct object *carried = NULL;
 	uint8_t animation_flags = 0, attributes = 0, action_step = 0;
 	uint16_t carried_object = 0, x_speed = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if ((animation_flags & 2u) == 0u)
 		return;
-	carried_object = OBJECT(object)->fat_goon_thrower.carried_object;
-	carried = carried_object;
-	OBJECT(carried)->state = 2u;
-	OBJECT(carried)->x_speed = 0x380;
-	OBJECT(carried)->z_speed = 0x100;
-	attributes = OBJECT(object)->attributes;
+	carried_object = object->fat_goon_thrower.carried_object;
+	carried = OBJECT(carried_object);
+	carried->state = 2u;
+	carried->x_speed = 0x380;
+	carried->z_speed = 0x100;
+	attributes = object->attributes;
 	if ((attributes & 0x40u) != 0u)
 	{
-		x_speed = OBJECT(carried)->x_speed;
-		OBJECT(carried)->x_speed = 0u - x_speed;
+		x_speed = carried->x_speed;
+		carried->x_speed = 0u - x_speed;
 	}
-	OBJECT(object)->timer = 0x20u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->timer = 0x20u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* After the throw, waits 32 frames and lets the fat goon fight. */
-void fat_goon_thrower_end(uint16_t object)
+void fat_goon_thrower_end(struct object *object)
 {
 	uint8_t timer = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	OBJECT(object)->state = 2u;
-	OBJECT(object)->timer = 0u;
+	object->state = 2u;
+	object->timer = 0u;
 }
 
 /* Waits until the fat goon is over the ground floor, then takes its priority and height. */
-void fat_goon_reach_ground(uint16_t object)
+void fat_goon_reach_ground(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -1407,61 +1413,61 @@ void fat_goon_reach_ground(uint16_t object)
 	if ((int8_t)cell >= 0 && (cell & 0xFu) == 0u)
 	{
 		ram.cell_seen = cell;
-		OBJECT(object)->next_floor_cell = cell;
+		object->next_floor_cell = cell;
 		ram.priority_bits = cell & 0x30u;
-		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		attributes = object->attributes;
+		object->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		object->floor_z = (object->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 }
 
 /* After its last wait, stops the fat goon and lets it fight. */
-void fat_goon_entrance_end(uint16_t object)
+void fat_goon_entrance_end(struct object *object)
 {
 	uint8_t timer = 0, state = 0;
 
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->parameter = 0u;
-		OBJECT(object)->flags = 0xC0u;
-		OBJECT(object)->x_speed = 0;
-		OBJECT(object)->y_speed = 0;
-		state = OBJECT(object)->state;
-		OBJECT(object)->state = state + 1u;
+		object->parameter = 0u;
+		object->flags = 0xC0u;
+		object->x_speed = 0;
+		object->y_speed = 0;
+		state = object->state;
+		object->state = state + 1u;
 	}
 }
 
 /* Sets up the hidden fat goon: its wait, its floor wait and the direction and speed it comes in by. */
-void fat_goon_delayed_start(uint16_t object)
+void fat_goon_delayed_start(struct object *object)
 {
 	uint16_t delayed_start = 0;
 	uint8_t state = 0, attributes = 0, parameter = 0;
 	uint16_t wait = 0, direction = 0;
 
 	fat_goon_puncher_setup(object);
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
-	OBJECT(object)->animation = 0x82u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x20u;
-	OBJECT(object)->flags = 8u;
-	parameter = OBJECT(object)->parameter;
+	state = object->state;
+	object->state = state + 1u;
+	object->animation = 0x82u;
+	attributes = object->attributes;
+	object->attributes = (attributes & 0xCFu) | 0x20u;
+	object->flags = 8u;
+	parameter = object->parameter;
 	delayed_start = delayed_fat_goon_starts_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
 	wait = (((uint32_t)DELAYED_START(delayed_start)->wait << 8u) | DELAYED_START(delayed_start)->floor_wait);
-	OBJECT(object)->fat_goon_delayed.appear_wait = wait >> 8;
-	OBJECT(object)->timer = wait;
+	object->fat_goon_delayed.appear_wait = wait >> 8;
+	object->timer = wait;
 	direction = (((uint32_t)DELAYED_START(delayed_start)->direction << 8u) | DELAYED_START(delayed_start)->speed);
-	OBJECT(object)->fat_goon_delayed.direction = (uint8_t)(direction >> 8u);
-	OBJECT(object)->fat_goon_delayed.speed = (uint8_t)direction;
-	OBJECT(object)->parameter = 0u;
+	object->fat_goon_delayed.direction = (uint8_t)(direction >> 8u);
+	object->fat_goon_delayed.speed = (uint8_t)direction;
+	object->parameter = 0u;
 }
 
 /* Runs the delayed fat goon's steps by its substep. */
-void fat_goon_delayed_steps(uint16_t object)
+void fat_goon_delayed_steps(struct object *object)
 {
 	uint32_t zero = 0, negative = 0;
 	uint16_t ignored16 = 0, steps = 0;
@@ -1469,7 +1475,7 @@ void fat_goon_delayed_steps(uint16_t object)
 	uint8_t action_step = 0, step_offset = 0;
 
 	steps = fat_goon_delayed_step_handlers_ADDRESS;
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	step_offset = (uint32_t)action_step << 1;
 	negative = step_offset >> 7;
 	zero = step_offset == 0u;
@@ -1530,35 +1536,36 @@ void fat_goon_delayed_steps(uint16_t object)
 	case -10:
 	case -6:
 	case -2:
-		enemy_set_knock_direction(object, steps, zero, negative);
+		enemy_set_knock_direction(object, OBJECT(steps), zero, negative);
 		return;
 	}
 }
 
 /* When its wait runs out, shows the fat goon and starts it moving by its direction and speed. */
-void fat_goon_delayed_appear(uint16_t object)
+void fat_goon_delayed_appear(struct object *object)
 {
 	uint16_t heading = 0;
 	uint8_t appear_wait = 0, action_step = 0;
 	uint16_t direction_and_speed = 0;
 
-	appear_wait = OBJECT(object)->fat_goon_delayed.appear_wait;
-	OBJECT(object)->fat_goon_delayed.appear_wait = appear_wait - 1u;
+	appear_wait = object->fat_goon_delayed.appear_wait;
+	object->fat_goon_delayed.appear_wait = appear_wait - 1u;
 	if (appear_wait != 1u)
 		return;
-	OBJECT(object)->flags = 0x80u;
-	direction_and_speed = (((uint32_t)OBJECT(object)->fat_goon_delayed.direction << 8u) | OBJECT(object)->fat_goon_delayed.speed);
+	object->flags = 0x80u;
+	direction_and_speed = (((uint32_t)object->fat_goon_delayed.direction << 8u) | object->fat_goon_delayed.speed);
 	heading = direction_and_speed;
 	vector_set_speed_by_direction(object, heading);
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Sets up the fat goon coming down from far away, small and high, with the balloon it will let go of. */
-void fat_goon_descent_start(uint16_t object)
+void fat_goon_descent_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t carried_object = 0, descent_start = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t descent_start = 0, ignored16 = 0, ignored16_2 = 0;
+	struct object *carried_object = NULL;
 	uint8_t parameter = 0, state = 0;
 	uint16_t first_x = 0, x_speed = 0;
 
@@ -1567,34 +1574,34 @@ void fat_goon_descent_start(uint16_t object)
 	vector_spawn_child(object, &ignored16, &carried_object, &ignored16_2, &slot_found);
 	if (slot_found == 0u)
 	{
-		OBJECT(object)->timer = 0u;
-		OBJECT(object)->parameter = 0u;
-		OBJECT(object)->state = 2u;
+		object->timer = 0u;
+		object->parameter = 0u;
+		object->state = 2u;
 		return;
 	}
-	OBJECT(object)->fat_goon.carried_object = carried_object;
-	OBJECT(object)->animation = 0xAFu;
-	OBJECT(object)->timer = 0x68u;
-	parameter = OBJECT(object)->parameter;
+	object->fat_goon.carried_object = ADDRESS(carried_object);
+	object->animation = 0xAFu;
+	object->timer = 0x68u;
+	parameter = object->parameter;
 	descent_start = fat_goon_descent_starts_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
 	first_x = DESCENT_START(descent_start)->x;
-	OBJECT(object)->x = first_x;
-	OBJECT(object)->y = 0x60u;
-	OBJECT(object)->z = 0xE0u;
+	object->x = first_x;
+	object->y = 0x60u;
+	object->z = 0xE0u;
 	x_speed = DESCENT_START(descent_start)->x_speed;
-	OBJECT(object)->x_speed = x_speed;
-	OBJECT(object)->y_speed = 0x100;
-	OBJECT(object)->z_speed = -0x200;
-	OBJECT(object)->floor_z = 0u;
-	OBJECT(object)->zoom_x = 0x10u;
-	OBJECT(object)->zoom_y = 0x10u;
-	OBJECT(object)->parameter = 0u;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->x_speed = x_speed;
+	object->y_speed = 0x100;
+	object->z_speed = -0x200;
+	object->floor_z = 0u;
+	object->zoom_x = 0x10u;
+	object->zoom_y = 0x10u;
+	object->parameter = 0u;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Runs the descending fat goon's steps by its substep, facing its target. */
-void fat_goon_descent_steps(uint16_t object)
+void fat_goon_descent_steps(struct object *object)
 {
 	uint32_t zero = 0, negative = 0;
 	uint16_t steps = 0;
@@ -1602,7 +1609,7 @@ void fat_goon_descent_steps(uint16_t object)
 	uint8_t action_step = 0, step_offset = 0;
 
 	steps = fat_goon_descent_step_handlers_ADDRESS;
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	step_offset = (uint32_t)action_step << 1;
 	negative = step_offset >> 7;
 	zero = step_offset == 0u;
@@ -1654,7 +1661,7 @@ void fat_goon_descent_steps(uint16_t object)
 	case -28:
 	case -24:
 	case -20:
-		enemy_set_knock_direction(object, steps, zero, negative);
+		enemy_set_knock_direction(object, OBJECT(steps), zero, negative);
 		break;
 	case -18:
 		fat_goon_delayed_appear(object);
@@ -1670,52 +1677,55 @@ void fat_goon_descent_steps(uint16_t object)
 }
 
 /* Grows the fat goon as it comes nearer, and after its time lets the balloon go. */
-void fat_goon_descent_fall(uint16_t object)
+void fat_goon_descent_fall(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0, new_zoom_x = 0, new_zoom_y = 0;
-	uint16_t balloon = 0, floor_cell = 0;
+	uint16_t floor_cell = 0;
+	struct object *balloon = NULL;
 	uint8_t timer = 0, action_step = 0;
-	uint16_t zoom_x = 0, bigger_zoom = 0, carried_object = 0;
+	uint16_t zoom_x = 0, bigger_zoom = 0;
+	struct object *carried_object = NULL;
 	uint32_t zoom_x_halfword = 0;
 
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0)
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
-	zoom_x = (((uint32_t)OBJECT(object)->zoom_x << 8u) | OBJECT(object)->zoom_y);
+		object->floor_z = (object->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y);
 	bigger_zoom = zoom_x + 0x101u;
 	new_zoom_y = (uint8_t)bigger_zoom;
 	new_zoom_x = (uint8_t)(bigger_zoom >> 8);
 	if ((uint16_t)(((uint32_t)new_zoom_x << 8) | (new_zoom_y & 0xFFu)) <= 0x4040u)
 	{
 		zoom_x_halfword = ((uint32_t)new_zoom_x << 8) | (new_zoom_y & 0xFFu);
-		OBJECT(object)->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
-		OBJECT(object)->zoom_y = (uint8_t)zoom_x_halfword;
-		OBJECT(object)->flags = 0x98u;
+		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+		object->zoom_y = (uint8_t)zoom_x_halfword;
+		object->flags = 0x98u;
 	}
-	timer = OBJECT(object)->timer;
-	OBJECT(object)->timer = timer - 1u;
+	timer = object->timer;
+	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		OBJECT(object)->y_speed = 0;
-		carried_object = OBJECT(object)->fat_goon.carried_object;
+		object->y_speed = 0;
+		carried_object = OBJECT(object->fat_goon.carried_object);
 		balloon = carried_object;
-		OBJECT(balloon)->state = 2u;
-		OBJECT(object)->flags = 0xC8u;
-		OBJECT(object)->animation = 0xA8u;
-		action_step = OBJECT(object)->action_step;
-		OBJECT(object)->action_step = action_step + 1u;
+		balloon->state = 2u;
+		object->flags = 0xC8u;
+		object->animation = 0xA8u;
+		action_step = object->action_step;
+		object->action_step = action_step + 1u;
 	}
 	vector_check_landing(object);
 }
 
 /* Falls to the floor, then faces the nearest player and lets the fat goon fight. */
-void fat_goon_descent_land(uint16_t object)
+void fat_goon_descent_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t d = 0, heading = 0, player = 0;
+	uint16_t d = 0, heading = 0;
+	struct object *player = NULL;
 	uint8_t target_direction = 0;
 
 	vector_apply_gravity(object, &d, &landed);
@@ -1723,53 +1733,53 @@ void fat_goon_descent_land(uint16_t object)
 		return;
 	player = vector_choose_nearest_player(object);
 	vector_measure_target(object, player);
-	target_direction = OBJECT(object)->target_direction;
+	target_direction = object->target_direction;
 	heading = (d & 0xFFu) | ((uint32_t)target_direction << 8);
 	vector_set_walk_speed_by_direction(object, heading);
 	vector_face_direction(object);
-	OBJECT(object)->state = 2u;
-	OBJECT(object)->timer = 0u;
+	object->state = 2u;
+	object->timer = 0u;
 }
 
 /* Sets up the fat goon coming in from a side of the cemetery, walking in. */
-void fat_goon_jump_in_start(uint16_t object)
+void fat_goon_jump_in_start(struct object *object)
 {
 	uint8_t parameter = 0, parameter_2 = 0, state = 0;
 	uint16_t first_x = 0, goon_x = 0, x_speed = 0, scroll_z_speed = 0;
 
-	parameter = OBJECT(object)->parameter;
+	parameter = object->parameter;
 	first_x = fat_goon_jump_in_xs[(int8_t)((uint8_t)((uint32_t)parameter << 1)) / 2];
-	OBJECT(object)->x = first_x;
-	parameter_2 = OBJECT(object)->parameter;
+	object->x = first_x;
+	parameter_2 = object->parameter;
 	if ((int8_t)parameter_2 < 0)
-		OBJECT(object)->vitality = 1u;
-	OBJECT(object)->parameter = 0u;
+		object->vitality = 1u;
+	object->parameter = 0u;
 	fat_goon_puncher_setup(object);
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->attributes = 0x20u;
-	OBJECT(object)->animation = 0x90u;
-	OBJECT(object)->x_speed = 0x200;
-	goon_x = OBJECT(object)->x;
+	object->flags = 0x80u;
+	object->attributes = 0x20u;
+	object->animation = 0x90u;
+	object->x_speed = 0x200;
+	goon_x = object->x;
 	if (goon_x >= 0xE0u)
 	{
-		x_speed = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = 0u - x_speed;
+		x_speed = object->x_speed;
+		object->x_speed = 0u - x_speed;
 	}
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	state = object->state;
+	object->state = state + 1u;
 	face_movement(object);
 	scroll_z_speed = ram.cemetery_scroll_speed;
-	OBJECT(object)->z_speed = scroll_z_speed;
+	object->z_speed = scroll_z_speed;
 }
 
 /* Runs the steps of the fat goon jumping in, by its substep. */
-void fat_goon_jump_in_steps(uint16_t object)
+void fat_goon_jump_in_steps(struct object *object)
 {
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
@@ -1804,7 +1814,7 @@ void fat_goon_jump_in_steps(uint16_t object)
 }
 
 /* Walks in until there is floor ahead, then jumps onto it. */
-void fat_goon_jump_in_jump(uint16_t object)
+void fat_goon_jump_in_jump(struct object *object)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0;
@@ -1815,26 +1825,26 @@ void fat_goon_jump_in_jump(uint16_t object)
 	vector_floor_ahead_x(object, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
 	ram.priority_bits = cell;
-	OBJECT(object)->floor_cell = cell;
+	object->floor_cell = cell;
 	if ((int8_t)cell < 0)
 	{
 		scroll_z_speed = ram.cemetery_scroll_speed;
-		OBJECT(object)->z_speed = scroll_z_speed;
+		object->z_speed = scroll_z_speed;
 		return;
 	}
-	OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
 	ram.priority_bits &= 0x30u;
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = attributes & 0xC0u;
-	OBJECT(object)->z_speed = 0x400;
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->animation = 0x84u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	attributes = object->attributes;
+	object->attributes = attributes & 0xC0u;
+	object->z_speed = 0x400;
+	object->flags = 0x88u;
+	object->animation = 0x84u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Lands, then finds the nearest player and fights. */
-void fat_goon_jump_in_land(uint16_t object)
+void fat_goon_jump_in_land(struct object *object)
 {
 	uint32_t landed = 0;
 	uint16_t ignored16 = 0;
@@ -1842,45 +1852,45 @@ void fat_goon_jump_in_land(uint16_t object)
 	vector_apply_gravity(object, &ignored16, &landed);
 	if (landed == 0u)
 		return;
-	OBJECT(object)->flags = 0xC0u;
+	object->flags = 0xC0u;
 	vector_choose_nearest_player(object);
-	OBJECT(object)->state = 2u;
+	object->state = 2u;
 }
 
 /* Sets up the fat goon under the cemetery's floor, at the x its spawn's state picks. */
-void fat_goon_from_below_start(uint16_t object)
+void fat_goon_from_below_start(struct object *object)
 {
 	uint8_t parameter = 0, attributes = 0, state = 0;
 	uint16_t first_x = 0, goon_x = 0, scroll_z_speed = 0;
 
-	parameter = OBJECT(object)->parameter;
+	parameter = object->parameter;
 	first_x = fat_goon_from_below_xs[(int8_t)((uint8_t)((uint32_t)parameter << 1)) / 2];
-	OBJECT(object)->x = first_x;
-	OBJECT(object)->parameter = 0u;
-	OBJECT(object)->z = 0xFF80u;
+	object->x = first_x;
+	object->parameter = 0u;
+	object->z = 0xFF80u;
 	fat_goon_grabber_setup(object);
-	OBJECT(object)->flags = 0x80u;
-	OBJECT(object)->attributes = 0x20u;
-	OBJECT(object)->animation = 0x86u;
-	OBJECT(object)->floor_z = 0u;
-	goon_x = OBJECT(object)->x;
+	object->flags = 0x80u;
+	object->attributes = 0x20u;
+	object->animation = 0x86u;
+	object->floor_z = 0u;
+	goon_x = object->x;
 	if (goon_x >= 0xE0u)
 	{
-		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = attributes | 0x40u;
+		attributes = object->attributes;
+		object->attributes = attributes | 0x40u;
 	}
 	scroll_z_speed = ram.cemetery_scroll_speed;
-	OBJECT(object)->z_speed = scroll_z_speed;
-	state = OBJECT(object)->state;
-	OBJECT(object)->state = state + 1u;
+	object->z_speed = scroll_z_speed;
+	state = object->state;
+	object->state = state + 1u;
 }
 
 /* Runs the steps of the fat goon coming up from below, by its substep. */
-void fat_goon_from_below_steps(uint16_t object)
+void fat_goon_from_below_steps(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	action_step = OBJECT(object)->action_step;
+	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
@@ -1899,39 +1909,39 @@ void fat_goon_from_below_steps(uint16_t object)
 }
 
 /* Rises until out of the floor, then jumps out forward. */
-void fat_goon_from_below_rise(uint16_t object)
+void fat_goon_from_below_rise(struct object *object)
 {
 	uint8_t z_high = 0, z_low = 0;
 	uint8_t attributes = 0, attributes_2 = 0, action_step = 0;
 	uint16_t z = 0, scroll_z_speed = 0, x_speed = 0;
 
-	z = OBJECT(object)->z;
+	z = object->z;
 	z_low = (uint8_t)z;
 	z_high = (uint8_t)(z >> 8);
 	if ((int16_t)z < 0 || (uint16_t)(((uint32_t)z_high << 8) | (z_low & 0xFFu)) < 0u)
 	{
 		scroll_z_speed = ram.cemetery_scroll_speed;
-		OBJECT(object)->z_speed = scroll_z_speed;
+		object->z_speed = scroll_z_speed;
 		return;
 	}
-	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x10u;
-	OBJECT(object)->z_speed = 0x400;
-	OBJECT(object)->x_speed = 0x200;
-	attributes_2 = OBJECT(object)->attributes;
+	attributes = object->attributes;
+	object->attributes = (attributes & 0xCFu) | 0x10u;
+	object->z_speed = 0x400;
+	object->x_speed = 0x200;
+	attributes_2 = object->attributes;
 	if ((attributes_2 & 0x40u) != 0u)
 	{
-		x_speed = OBJECT(object)->x_speed;
-		OBJECT(object)->x_speed = 0u - x_speed;
+		x_speed = object->x_speed;
+		object->x_speed = 0u - x_speed;
 	}
-	OBJECT(object)->flags = 0x88u;
-	OBJECT(object)->animation = 0x84u;
-	action_step = OBJECT(object)->action_step;
-	OBJECT(object)->action_step = action_step + 1u;
+	object->flags = 0x88u;
+	object->animation = 0x84u;
+	action_step = object->action_step;
+	object->action_step = action_step + 1u;
 }
 
 /* Lands, then finds the nearest player and fights. */
-void fat_goon_from_below_land(uint16_t object)
+void fat_goon_from_below_land(struct object *object)
 {
 	uint32_t landed = 0;
 	uint16_t ignored16 = 0;
@@ -1939,7 +1949,7 @@ void fat_goon_from_below_land(uint16_t object)
 	vector_apply_gravity(object, &ignored16, &landed);
 	if (landed == 0u)
 		return;
-	OBJECT(object)->flags = 0xC0u;
+	object->flags = 0xC0u;
 	vector_choose_nearest_player(object);
-	OBJECT(object)->state = 2u;
+	object->state = 2u;
 }

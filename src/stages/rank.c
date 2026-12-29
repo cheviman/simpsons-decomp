@@ -95,7 +95,7 @@ void hurry_up_timer(void)
 {
 	uint32_t carry = 0;
 	uint8_t list_number = 0;
-	uint16_t hurry_object = 0;
+	struct object *hurry_object = NULL;
 	uint8_t enemies_in_play = 0;
 	uint16_t old_hurry_frames = 0, new_hurry_frames = 0, hurry_frames = 0;
 
@@ -120,9 +120,9 @@ void hurry_up_timer(void)
 		return;
 	list_number = 2u;
 	vector_find_free_slot(list_number, &hurry_object, &carry);
-	ram.hurry_up_object = hurry_object;
+	ram.hurry_up_object = ADDRESS(hurry_object);
 	ram.hurry_up_out = 1u;
-	OBJECT(hurry_object)->type = 8;
+	hurry_object->type = 8;
 	ram.hurry_up_frames = 0u;
 }
 

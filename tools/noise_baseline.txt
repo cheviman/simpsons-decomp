@@ -28,8 +28,8 @@ address_names 0
 passed_registers 625
 passed_flags 254
 functions 4362
-lines 151078
-casts 7927
+lines 151794
+casts 7828
 partial_writes 35
 mixed_partial_writes 30
 board_registers 1294

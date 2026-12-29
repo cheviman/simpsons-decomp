@@ -59,7 +59,7 @@ uint16_t stage_scroll(uint16_t u)
 		cemetery_scroll_slow_down();
 		return u;
 	case 42:
-		return cemetery_put_in_boss(u);
+		return cemetery_put_in_boss(OBJECT(u));
 	case 44:
 		return cemetery_follow_camera();
 	case 46:
@@ -107,7 +107,7 @@ uint16_t cemetery_scroll_update(uint16_t u)
 			cemetery_scroll_slow_down();
 			return u;
 		case 8:
-			return cemetery_put_in_boss(u);
+			return cemetery_put_in_boss(OBJECT(u));
 		case 10:
 			return cemetery_follow_camera();
 		case 12:
@@ -243,24 +243,24 @@ void cemetery_scroll_slow_down(void)
 
 /* The cemetery's step 4: once 2 enemies or fewer are left, puts in stage 3's boss (list 0 type 3E) and
    its door (list 1 type ED). */
-uint16_t cemetery_put_in_boss(uint16_t object)
+uint16_t cemetery_put_in_boss(struct object *object)
 {
 	uint32_t carry = 0;
 	uint8_t list_number = 0;
-	uint16_t new_object = 0;
+	struct object *new_object = NULL;
 	uint8_t enemies_in_play = 0;
 
 	enemies_in_play = io_read8(enemies_present);
 	if (enemies_in_play > 2u)
-		return object;
+		return ADDRESS(object);
 	list_number = 0u;
 	vector_find_free_slot(list_number, &new_object, &carry);
-	OBJECT(new_object)->type = 0x3E;
+	new_object->type = 0x3E;
 	list_number = 1u;
 	vector_find_free_slot(list_number, &object, &carry);
-	OBJECT(object)->type = -0x13;
+	object->type = -0x13;
 	ram.stage_scroll_step++;
-	return object;
+	return ADDRESS(object);
 }
 
 /* The cemetery's step 5: the camera follows the stage's record, with both layers' x offset at 0130 and
@@ -378,7 +378,7 @@ uint16_t stage_5_scroll(void)
 			cemetery_scroll_slow_down();
 			return part;
 		case -4:
-			return cemetery_put_in_boss(part);
+			return cemetery_put_in_boss(OBJECT(part));
 		case -2:
 			return cemetery_follow_camera();
 		}

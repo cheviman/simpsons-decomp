@@ -14,10 +14,10 @@
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
 void story_1(uint16_t u)
 {
-	uint16_t scene_steps = 0;
+	struct object *scene_steps = NULL;
 	uint8_t scene_step = 0, part_done = 0, discarded_read = 0, old_scene_state = 0, discarded_read_2 = 0;
 
-	scene_steps = story_1_states_ADDRESS;
+	scene_steps = OBJECT(story_1_states_ADDRESS);
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
@@ -182,9 +182,11 @@ void story_1(uint16_t u)
 
 /* Story 1's first part: the stage 1 street (scene 82) drawn, its palettes, sounds 9100 and 4600, and two
    objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
-uint16_t story_1_set_up_street(uint16_t palette_job)
+struct object *story_1_set_up_street(uint16_t palette_job)
 {
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, scroll_x = 0, scroll_y = 0, street_object = 0;
+	struct object *ignored_object = NULL;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	struct object *street_object = NULL;
 	uint8_t old_part_done = 0;
 
 	scroll_x = 0u;
@@ -207,9 +209,9 @@ uint16_t story_1_set_up_street(uint16_t palette_job)
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	record = story_1_street_object_start_1_ADDRESS;
@@ -226,11 +228,12 @@ uint16_t story_1_set_up_street(uint16_t palette_job)
    runs off to the right with his two goons, and a text shows; after B0 frames (or a button) the story's
    scene 81 is drawn with palette effect 3, sound 3F25, a text (kind 0E animation 25) and a screen shake,
    for 50 frames. */
-uint16_t story_1_street(uint16_t palette_job)
+struct object *story_1_street(uint16_t palette_job)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
-	uint16_t command = 0, effect_job = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object = 0, record = 0, request = 0, wait = 0, x = 0;
+	uint16_t command = 0, effect_job = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, wait = 0;
+	struct object *ignored16 = OBJECT(0u), *object = NULL, *x = NULL;
 	uint8_t street_wait = 0, old_part_done = 0;
 
 	wait = 0x4000u | b;
@@ -273,7 +276,7 @@ uint16_t story_1_street(uint16_t palette_job)
 	vector_clear_objects(&ignored16, &ignored16_2);
 	record = story_1_street_text_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->y_speed = 0x180;
+	object->y_speed = 0x180;
 	ram.screen_shake_on = 1u;
 	ram.screen_shake_kind = 1u;
 	io_write8(scene_short_wait, 0x50u);
@@ -284,8 +287,9 @@ uint16_t story_1_street(uint16_t palette_job)
 
 /* Story 1, after 50 frames (or a button): stops the palette effect, draws both layers at their new
    places and shows the text again. */
-uint16_t story_1_redraw(uint16_t x)
+struct object *story_1_redraw(struct object *x)
 {
+	struct object *ignored_object = NULL;
 	uint32_t skipped = 0;
 	uint8_t b = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, wait = 0;
@@ -309,16 +313,16 @@ uint16_t story_1_redraw(uint16_t x)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x124u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	ram.layer_b_scroll_x = 0xF0u;
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_a_scroll_y = 0x200u;
 	ram.map_area = 1u;
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored_object, &ignored16_2);
 	record = story_1_redraw_text_start_ADDRESS;
 	x = story_put_object(record);
 	old_part_done = io_read8(scene_wait);
@@ -327,10 +331,11 @@ uint16_t story_1_redraw(uint16_t x)
 }
 
 /* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
-uint16_t story_1_rise(uint16_t u)
+struct object *story_1_rise(uint16_t u)
 {
 	uint32_t skipped = 0;
-	uint16_t steps = 0, wait = 0;
+	uint16_t wait = 0;
+	struct object *steps = OBJECT(0u);
 	uint8_t old_scene_state = 0, scene_substep = 0;
 
 	for (;;)
@@ -343,7 +348,7 @@ uint16_t story_1_rise(uint16_t u)
 			io_write8(scene_state, old_scene_state + 1u);
 			return story_1_last_view();
 		}
-		steps = story_1_rise_steps_ADDRESS;
+		steps = OBJECT(story_1_rise_steps_ADDRESS);
 		scene_substep = io_read8(scene_substate);
 		switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
 		{
@@ -563,14 +568,14 @@ void story_1_scroll_layer_a(void)
 }
 
 /* Story 1's panning part: runs its step (18E1). */
-uint16_t story_1_pan(uint16_t u)
+struct object *story_1_pan(uint16_t u)
 {
-	uint16_t steps = 0;
+	struct object *steps = NULL;
 	uint8_t scene_substep = 0;
 
 	for (;;)
 	{
-		steps = story_1_pan_steps_ADDRESS;
+		steps = OBJECT(story_1_pan_steps_ADDRESS);
 		scene_substep = io_read8(scene_substate);
 		switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
 		{
@@ -705,10 +710,11 @@ uint16_t story_1_pan(uint16_t u)
 
 /* Its step 0: layer B scrolls 10 pixels a frame; then a text (kind 0E animation 26) with sound 4400, for
    40 frames. */
-uint16_t story_1_pan_right(uint16_t x)
+struct object *story_1_pan_right(struct object *x)
 {
 	uint32_t carry = 0;
-	uint16_t command = 0, object = 0, record = 0;
+	uint16_t command = 0, record = 0;
+	struct object *object = NULL;
 	uint8_t pan_wait = 0, old_scene_substate = 0;
 	uint16_t layer_b_x_low = 0, old_layer_b_x_low = 0;
 
@@ -718,7 +724,7 @@ uint16_t story_1_pan_right(uint16_t x)
 	{
 		record = story_1_pan_text_start_ADDRESS;
 		object = story_put_object(record);
-		OBJECT(object)->z_speed = 0;
+		object->z_speed = 0;
 		command = 0x4400u;
 		vector_queue_sound(command);
 		io_write8(scene_short_wait, 0x40u);
@@ -735,7 +741,7 @@ uint16_t story_1_pan_right(uint16_t x)
 }
 
 /* Its step 1: waits, then redraws for the last part. */
-uint16_t story_1_pan_wait(uint16_t x)
+struct object *story_1_pan_wait(struct object *x)
 {
 	uint8_t pan_wait = 0;
 
@@ -747,9 +753,11 @@ uint16_t story_1_pan_wait(uint16_t x)
 }
 
 /* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
-uint16_t story_1_last_view(void)
+struct object *story_1_last_view(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, text_object = 0;
+	struct object *ignored_object = NULL;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0;
+	struct object *text_object = NULL;
 	uint8_t old_part_done = 0;
 
 	ram.layer_a_scroll_x = 0x110u;
@@ -760,12 +768,12 @@ uint16_t story_1_last_view(void)
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_area = 0u;
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored_object, &ignored16_2);
 	record = story_1_last_view_text_start_ADDRESS;
 	text_object = story_put_object(record);
 	old_part_done = io_read8(scene_wait);
@@ -774,10 +782,11 @@ uint16_t story_1_last_view(void)
 }
 
 /* Story 1's last part: runs its step (18E1); a button ends the story. */
-uint16_t story_1_end(uint16_t u)
+struct object *story_1_end(uint16_t u)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, steps = 0, wait = 0, x = 0;
+	uint16_t ignored16 = 0, wait = 0;
+	struct object *steps = OBJECT(0u), *x = NULL;
 	uint8_t scene_substep = 0, old_part_done = 0;
 
 	for (;;)
@@ -786,7 +795,7 @@ uint16_t story_1_end(uint16_t u)
 		vector_check_skip(wait, &steps, &skipped);
 		if (skipped)
 			break;
-		steps = story_1_end_steps_ADDRESS;
+		steps = OBJECT(story_1_end_steps_ADDRESS);
 		scene_substep = io_read8(scene_substate);
 		switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
 		{
@@ -990,7 +999,7 @@ void story_1_show_text(void)
 }
 
 /* After the last wait the story ends: the objects cleared, direct page 72 cleared. */
-uint16_t story_1_finish(uint16_t x)
+struct object *story_1_finish(struct object *x)
 {
 	uint16_t ignored16 = 0;
 	uint8_t finish_wait = 0, old_part_done = 0;
@@ -1009,10 +1018,11 @@ uint16_t story_1_finish(uint16_t x)
 /* Runs the script of each of the four players' objects (their field 01 the step). */
 void story_1_family(void)
 {
-	uint16_t family_scripts = 0, object = 0;
+	uint16_t family_scripts = 0;
+	struct object *object = NULL;
 	uint8_t family_member = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(0));
+	object = OBJECT_NUMBER(0);
 	family_member = 0u;
 	do
 	{
@@ -1167,13 +1177,13 @@ void story_1_family(void)
 			object = story_1_finish(object);
 			break;
 		}
-		object += 0xC0u;
+		object = AFTER(object, 2);
 		family_member = family_member + 1u;
 	} while (family_member != 4u);
 }
 
 /* Marge's slot (4A40), shown with kind 11 (the maggie set): runs its step. */
-uint16_t story_1_marge(uint16_t object)
+struct object *story_1_marge(struct object *object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -1181,7 +1191,7 @@ uint16_t story_1_marge(uint16_t object)
 	for (;;)
 	{
 		steps = story_1_marge_steps_ADDRESS;
-		type = OBJECT(object)->type;
+		type = object->type;
 		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 		{
 		case 0:
@@ -1314,22 +1324,23 @@ uint16_t story_1_marge(uint16_t object)
 }
 
 /* Puts her in at the right, walking left. */
-uint16_t story_1_marge_walks_in(void)
+struct object *story_1_marge_walks_in(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_marge_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->attributes = 0x40u;
-	OBJECT(object)->x_speed = -0x100;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->attributes = 0x40u;
+	object->x_speed = -0x100;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
 /* Homer (4B00): runs his step. */
-uint16_t story_1_homer(uint16_t object)
+struct object *story_1_homer(struct object *object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -1337,7 +1348,7 @@ uint16_t story_1_homer(uint16_t object)
 	for (;;)
 	{
 		steps = story_1_homer_steps_ADDRESS;
-		type = OBJECT(object)->type;
+		type = object->type;
 		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 		{
 		case 0:
@@ -1470,39 +1481,40 @@ uint16_t story_1_homer(uint16_t object)
 }
 
 /* Puts him in at the right, walking left for A8 frames. */
-uint16_t story_1_homer_walks_in(void)
+struct object *story_1_homer_walks_in(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_homer_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->attributes = 0x40u;
-	OBJECT(object)->x_speed = -0x100;
-	OBJECT(object)->action = 0xA8u;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->attributes = 0x40u;
+	object->x_speed = -0x100;
+	object->action = 0xA8u;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
 /* After his walk stops with animation D1. */
-void story_1_homer_stops(uint16_t object)
+void story_1_homer_stops(struct object *object)
 {
 	uint8_t action = 0, type = 0;
 
-	action = OBJECT(object)->action;
-	OBJECT(object)->action = action - 1u;
+	action = object->action;
+	object->action = action - 1u;
 	if (action == 1u)
 	{
-		OBJECT(object)->animation = 0xD1u;
-		OBJECT(object)->x_speed = 0;
-		type = OBJECT(object)->type;
-		OBJECT(object)->type = type + 1u;
+		object->animation = 0xD1u;
+		object->x_speed = 0;
+		type = object->type;
+		object->type = type + 1u;
 	}
 }
 
 /* Bart (4BC0): runs his step. */
-uint16_t story_1_bart(uint16_t object)
+struct object *story_1_bart(struct object *object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -1510,7 +1522,7 @@ uint16_t story_1_bart(uint16_t object)
 	for (;;)
 	{
 		steps = story_1_bart_steps_ADDRESS;
-		type = OBJECT(object)->type;
+		type = object->type;
 		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 		{
 		case 0:
@@ -1646,22 +1658,23 @@ uint16_t story_1_bart(uint16_t object)
 }
 
 /* Puts him in at the right, walking left. */
-uint16_t story_1_bart_walks_in(void)
+struct object *story_1_bart_walks_in(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_bart_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->attributes = 0x40u;
-	OBJECT(object)->x_speed = -0x100;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->attributes = 0x40u;
+	object->x_speed = -0x100;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
 /* Lisa (4C80): runs her step. */
-uint16_t story_1_lisa(uint16_t object)
+struct object *story_1_lisa(struct object *object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -1669,7 +1682,7 @@ uint16_t story_1_lisa(uint16_t object)
 	for (;;)
 	{
 		steps = story_1_lisa_steps_ADDRESS;
-		type = OBJECT(object)->type;
+		type = object->type;
 		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 		{
 		case 0:
@@ -1802,17 +1815,18 @@ uint16_t story_1_lisa(uint16_t object)
 }
 
 /* Puts her in at the right, walking left. */
-uint16_t story_1_lisa_walks_in(void)
+struct object *story_1_lisa_walks_in(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_lisa_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->attributes = 0x40u;
-	OBJECT(object)->x_speed = -0x100;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->attributes = 0x40u;
+	object->x_speed = -0x100;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
@@ -1825,11 +1839,12 @@ void story_1_character_done(void)
 void story_1_runners(void)
 {
 	uint8_t attributes = 0;
-	uint16_t object = 0, runner_scripts = 0;
+	uint16_t runner_scripts = 0;
+	struct object *object = NULL;
 	uint8_t runner_number = 0;
 	uint8_t attributes_2 = 0, x_speed = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(15));
+	object = OBJECT_NUMBER(15);
 	runner_number = 0u;
 	do
 	{
@@ -1984,19 +1999,19 @@ void story_1_runners(void)
 			object = story_1_lisa_walks_in();
 			break;
 		}
-		attributes_2 = OBJECT(object)->attributes;
+		attributes_2 = object->attributes;
 		attributes = attributes_2 & 0xBFu;
-		x_speed = (uint8_t)(OBJECT(object)->x_speed >> 8u);
+		x_speed = (uint8_t)(object->x_speed >> 8u);
 		if ((int8_t)x_speed < 0)
 			attributes |= 0x40u;
-		OBJECT(object)->attributes = attributes;
-		object += 0x60u;
+		object->attributes = attributes;
+		object = AFTER(object, 1);
 		runner_number = runner_number + 1u;
 	} while (runner_number != 3u);
 }
 
 /* Smithers (kind 9C): runs his step. */
-uint16_t story_1_smithers(uint16_t object)
+struct object *story_1_smithers(struct object *object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -2004,7 +2019,7 @@ uint16_t story_1_smithers(uint16_t object)
 	for (;;)
 	{
 		steps = story_1_smithers_steps_ADDRESS;
-		type = OBJECT(object)->type;
+		type = object->type;
 		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 		{
 		case 0:
@@ -2137,77 +2152,78 @@ uint16_t story_1_smithers(uint16_t object)
 }
 
 /* Puts him in running left fast. */
-uint16_t story_1_smithers_runs_in(void)
+struct object *story_1_smithers_runs_in(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_smithers_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->x_speed = -0x200;
-	OBJECT(object)->action_step = 0xA0u;
-	OBJECT(object)->attributes = 0x60u;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->x_speed = -0x200;
+	object->action_step = 0xA0u;
+	object->attributes = 0x60u;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
 /* At x A0 stops with animation 8D, a little further back. */
-void story_1_smithers_collide(uint16_t object)
+void story_1_smithers_collide(struct object *object)
 {
 	uint8_t type = 0;
 	uint16_t smithers_x = 0, smithers_y = 0;
 
-	smithers_x = OBJECT(object)->x;
+	smithers_x = object->x;
 	if ((int16_t)smithers_x <= 0xA0)
 	{
-		OBJECT(object)->animation = 0x8Du;
-		OBJECT(object)->attributes = 0x88u;
-		OBJECT(object)->x_speed = 0;
-		smithers_y = OBJECT(object)->y;
-		OBJECT(object)->y = smithers_y - 8u;
-		type = OBJECT(object)->type;
-		OBJECT(object)->type = type + 1u;
+		object->animation = 0x8Du;
+		object->attributes = 0x88u;
+		object->x_speed = 0;
+		smithers_y = object->y;
+		object->y = smithers_y - 8u;
+		type = object->type;
+		object->type = type + 1u;
 	}
 }
 
 /* At the animation's end lets go of an object (kind 9C animation 09) and shows animation 80. */
-void story_1_smithers_drop(uint16_t object)
+void story_1_smithers_drop(struct object *object)
 {
 	uint16_t record = 0;
-	uint16_t saved_object = 0;
+	struct object *saved_object = NULL;
 	uint8_t animation_flags = 0, type = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 		return;
-	OBJECT(object)->attributes = 0u;
+	object->attributes = 0u;
 	record = story_1_smithers_drop_start_ADDRESS;
 	saved_object = object;
 	story_put_object(record);
 	object = saved_object;
-	OBJECT(object)->animation = 0x80u;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->animation = 0x80u;
+	type = object->type;
+	object->type = type + 1u;
 }
 
 /* Runs off along a curve (his direction, field 29, turning by 2 a frame), then straight right. */
-void story_1_smithers_run_off(uint16_t object)
+void story_1_smithers_run_off(struct object *object)
 {
 	uint8_t action_step = 0;
 	uint16_t heading = 0;
 	uint8_t action_step_2 = 0, old_heading = 0, type = 0;
 
-	action_step_2 = OBJECT(object)->action_step;
+	action_step_2 = object->action_step;
 	old_heading = action_step_2;
 	action_step = old_heading + 2u;
-	OBJECT(object)->action_step = action_step;
+	object->action_step = action_step;
 	if ((uint8_t)(old_heading + 2u) < old_heading)
 	{
-		OBJECT(object)->x_speed = 0x200;
-		OBJECT(object)->y_speed = 0;
-		type = OBJECT(object)->type;
-		OBJECT(object)->type = type + 1u;
+		object->x_speed = 0x200;
+		object->y_speed = 0;
+		type = object->type;
+		object->type = type + 1u;
 		return;
 	}
 	heading = ((uint32_t)action_step << 8) | 0x40u;
@@ -2220,7 +2236,7 @@ void story_1_smithers_gone(void)
 }
 
 /* The first of Smithers' goons (5040): runs its step. */
-uint16_t story_1_first_goon(uint16_t object)
+struct object *story_1_first_goon(struct object *object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -2228,7 +2244,7 @@ uint16_t story_1_first_goon(uint16_t object)
 	for (;;)
 	{
 		steps = story_1_first_goon_steps_ADDRESS;
-		type = OBJECT(object)->type;
+		type = object->type;
 		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 		{
 		case 0:
@@ -2361,22 +2377,23 @@ uint16_t story_1_first_goon(uint16_t object)
 }
 
 /* Puts it in standing, to wait 60 frames and set off to the direction A0. */
-uint16_t story_1_first_goon_appears(void)
+struct object *story_1_first_goon_appears(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_first_goon_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->action = 0x60u;
-	OBJECT(object)->action_step = 0xA0u;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->action = 0x60u;
+	object->action_step = 0xA0u;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
 /* The second of Smithers' goons (50A0): runs its step. */
-uint16_t story_1_second_goon(uint16_t object)
+struct object *story_1_second_goon(struct object *object)
 {
 	uint16_t steps = 0;
 	uint8_t type = 0;
@@ -2384,7 +2401,7 @@ uint16_t story_1_second_goon(uint16_t object)
 	for (;;)
 	{
 		steps = story_1_second_goon_steps_ADDRESS;
-		type = OBJECT(object)->type;
+		type = object->type;
 		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 		{
 		case 0:
@@ -2517,52 +2534,53 @@ uint16_t story_1_second_goon(uint16_t object)
 }
 
 /* Puts it in standing, to wait 60 frames and set off to the direction 80. */
-uint16_t story_1_second_goon_appears(void)
+struct object *story_1_second_goon_appears(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_second_goon_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->action = 0x60u;
-	OBJECT(object)->action_step = 0x80u;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->action = 0x60u;
+	object->action_step = 0x80u;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
 /* After its wait starts running (animation 90). */
-void story_1_goon_start_running(uint16_t object)
+void story_1_goon_start_running(struct object *object)
 {
 	uint8_t action = 0, type = 0;
 
-	action = OBJECT(object)->action;
-	OBJECT(object)->action = action - 1u;
+	action = object->action;
+	object->action = action - 1u;
 	if (action == 1u)
 	{
-		OBJECT(object)->animation = 0x90u;
-		type = OBJECT(object)->type;
-		OBJECT(object)->type = type + 1u;
+		object->animation = 0x90u;
+		type = object->type;
+		object->type = type + 1u;
 	}
 }
 
 /* Runs off along a curve (its direction turning by 2 a frame), then straight right. */
-void story_1_goon_run_off(uint16_t object)
+void story_1_goon_run_off(struct object *object)
 {
 	uint8_t action_step = 0;
 	uint16_t heading = 0;
 	uint8_t action_step_2 = 0, old_heading = 0, type = 0;
 
-	action_step_2 = OBJECT(object)->action_step;
+	action_step_2 = object->action_step;
 	old_heading = action_step_2;
 	action_step = old_heading + 2u;
-	OBJECT(object)->action_step = action_step;
+	object->action_step = action_step;
 	if ((uint8_t)(old_heading + 2u) < old_heading)
 	{
-		OBJECT(object)->x_speed = 0x200;
-		OBJECT(object)->y_speed = 0;
-		type = OBJECT(object)->type;
-		OBJECT(object)->type = type + 1u;
+		object->x_speed = 0x200;
+		object->y_speed = 0;
+		type = object->type;
+		object->type = type + 1u;
 		return;
 	}
 	heading = ((uint32_t)action_step << 8) | 0x20u;
@@ -2577,10 +2595,11 @@ void story_1_goon_gone(void)
 /* The story's text (4F80): runs its step. */
 void story_1_text(void)
 {
-	uint16_t text_object = 0, text_steps = 0;
+	uint16_t text_steps = 0;
+	struct object *text_object = NULL;
 
 	text_steps = story_1_text_steps_ADDRESS;
-	text_object = ADDRESS(OBJECT_NUMBER(14));
+	text_object = OBJECT_NUMBER(14);
 	switch ((int8_t)(uint8_t)((uint32_t)OBJECT_NUMBER(14)->type << 1))
 	{
 	case 0:
@@ -2734,48 +2753,49 @@ void story_1_text(void)
 }
 
 /* Puts in a text (kind 0E animation 28) for 20 frames. */
-uint16_t story_1_text_appears(void)
+struct object *story_1_text_appears(void)
 {
-	uint16_t object = 0, record = 0;
+	uint16_t record = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
 	record = story_1_text_start_ADDRESS;
 	object = story_put_object(record);
-	OBJECT(object)->action = 0x20u;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->action = 0x20u;
+	type = object->type;
+	object->type = type + 1u;
 	return object;
 }
 
 /* Sets its field 06 bit 6; after 20 frames queues sound 5900. */
-void story_1_text_sound(uint16_t object)
+void story_1_text_sound(struct object *object)
 {
 	uint16_t command = 0;
 	uint8_t animation_flags = 0, action = 0, type = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
-	OBJECT(object)->animation_flags = animation_flags | 0x40u;
-	action = OBJECT(object)->action;
-	OBJECT(object)->action = action - 1u;
+	animation_flags = object->animation_flags;
+	object->animation_flags = animation_flags | 0x40u;
+	action = object->action;
+	object->action = action - 1u;
 	if (action != 1u)
 		return;
 	command = 0x5900u;
 	vector_queue_sound(command);
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	type = object->type;
+	object->type = type + 1u;
 }
 
 /* The text is gone at its animation's end. */
-void story_1_text_goes(uint16_t object)
+void story_1_text_goes(struct object *object)
 {
 	uint8_t animation_flags = 0, type = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) != 0u)
 	{
-		OBJECT(object)->flags = 0u;
-		type = OBJECT(object)->type;
-		OBJECT(object)->type = type + 1u;
+		object->flags = 0u;
+		type = object->type;
+		object->type = type + 1u;
 	}
 }
 
@@ -2785,16 +2805,17 @@ void story_1_text_gone(void)
 }
 
 /* What Smithers lets go of (4D40), while it is there: runs its step. */
-uint16_t story_1_dropped_object(void)
+struct object *story_1_dropped_object(void)
 {
-	uint16_t object = 0, steps = 0;
+	uint16_t steps = 0;
+	struct object *object = NULL;
 	uint8_t type = 0;
 
-	object = ADDRESS(OBJECT_NUMBER(8));
+	object = OBJECT_NUMBER(8);
 	if (OBJECT_NUMBER(8)->flags == 0u)
 		return object;
 	steps = story_1_dropped_object_steps_ADDRESS;
-	type = OBJECT(object)->type;
+	type = object->type;
 	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
 	case 0:
@@ -2925,7 +2946,7 @@ uint16_t story_1_dropped_object(void)
 }
 
 /* Falls with gravity; landing, crashes (animation 8A, sound 6F00). */
-void story_1_dropped_object_fall(uint16_t object)
+void story_1_dropped_object_fall(struct object *object)
 {
 	uint32_t landed = 0;
 	uint16_t command = 0, ignored16 = 0;
@@ -2936,42 +2957,42 @@ void story_1_dropped_object_fall(uint16_t object)
 		return;
 	command = 0x6F00u;
 	vector_queue_sound(command);
-	OBJECT(object)->animation = 0x8Au;
-	type = OBJECT(object)->type;
-	OBJECT(object)->type = type + 1u;
+	object->animation = 0x8Au;
+	type = object->type;
+	object->type = type + 1u;
 }
 
 /* Gone at its animation's end. */
-void story_1_dropped_object_gone(uint16_t object)
+void story_1_dropped_object_gone(struct object *object)
 {
 	uint8_t animation_flags = 0;
 
-	animation_flags = OBJECT(object)->animation_flags;
+	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) != 0u)
-		OBJECT(object)->flags = 0u;
+		object->flags = 0u;
 }
 
 /* Puts in an object from a story record at U: its address, kind, animation, x, y and z; leaves it in X. */
-uint16_t story_put_object(uint16_t record)
+struct object *story_put_object(uint16_t record)
 {
-	uint16_t object = 0;
+	struct object *object = NULL;
 	uint16_t object_at = 0, kind_at = 0, animation_at = 0, x_at = 0, placed_x = 0, y_at = 0, placed_y = 0, placed_z = 0;
 
 	object_at = record;
-	object = STORY_OBJECT_START(object_at)->object;
-	OBJECT(object)->animation_flags = 0x80u;
-	OBJECT(object)->flags = 0x80u;
+	object = OBJECT(STORY_OBJECT_START(object_at)->object);
+	object->animation_flags = 0x80u;
+	object->flags = 0x80u;
 	kind_at = object_at + 2u;
-	OBJECT(object)->kind = STORY_OBJECT_START(kind_at - 0x2u)->kind;
+	object->kind = STORY_OBJECT_START(kind_at - 0x2u)->kind;
 	animation_at = kind_at + 1u;
-	OBJECT(object)->animation = STORY_OBJECT_START(animation_at - 0x3u)->animation | 0x80u;
+	object->animation = STORY_OBJECT_START(animation_at - 0x3u)->animation | 0x80u;
 	x_at = animation_at + 1u;
 	placed_x = STORY_OBJECT_START(x_at - 0x4u)->x;
-	OBJECT(object)->x = placed_x;
+	object->x = placed_x;
 	y_at = x_at + 2u;
 	placed_y = STORY_OBJECT_START(y_at - 0x6u)->y;
-	OBJECT(object)->y = placed_y;
+	object->y = placed_y;
 	placed_z = STORY_OBJECT_START(y_at - 0x6u)->z;
-	OBJECT(object)->z = placed_z;
+	object->z = placed_z;
 	return object;
 }
