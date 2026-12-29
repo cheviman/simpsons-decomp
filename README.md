@@ -13,7 +13,8 @@ you build your own executable, which runs from the assets and opens no ROM.
 
 ## Status
 
-As of 11-11-2026:
+As of 29-12-2026 (where an item says the game's sound is the reference's, that was the emulated sound board the game
+had until then; its sound engine, which takes its place, is an item of its own):
 
 - [x] ROM set verification (MAME set `simpsons`, 4 Players World, set 1), by CRC32 and SHA-1 of every file
 - [x] A reference: the original programs on MAME's 053248 and Z80 cores, with MAME's K053260 and ymfm's YM2151,
@@ -94,6 +95,9 @@ As of 11-11-2026:
 
 Ready for its ports, which go on alongside the rest of the decompilation:
 
+- [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
+      written, and the same as the original's sound program tick by tick in what each voice is told to play
+      (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
 - [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,183 of the
       4,360 functions (95.9 %) and 99.4 % of the lines of code; what the others still keep is listed under "Reading
       the C"
@@ -215,11 +219,11 @@ checks, music and sound tests, the start buttons and the coin and game options);
 
 Options of `simpsons` and `simpsons_game_headless`: `--script FILE` plays a control script instead of the
 controls (`simpsons --fast` runs it without waiting for each frame's time); `--hashes`, `--video-hashes` and
-`--sound-hashes FILE` write a hash of every frame's state, picture and sound, as the reference does; `--service`
-holds the test switch from the start; `--assets FOLDER` says where the assets are. `simpsons_game_headless` also
-takes `--frames N` (600, or the script's `end`, by default), `--sound-wav FILE` (the sound the ports play, 16-bit
-stereo) and `--dump FRAME ... --dump-dir DIR` (the board's memories at the end of those frames, as `kref --dump`
-writes them).
+`--sound-hashes FILE` write a hash of every frame's state, picture and sound: the first two as the reference
+does, the sound's only to compare one build of the game with another; `--service` holds the test switch from the
+start; `--assets FOLDER` says where the assets are. `simpsons_game_headless` also takes `--frames N` (600, or
+the script's `end`, by default), `--sound-wav FILE` (the sound the ports play, 16-bit stereo) and `--dump FRAME
+... --dump-dir DIR` (the board's memories at the end of those frames, as `kref --dump` writes them).
 
 A control script (`runtime/include/simpsons/script.h` has the format) is a line an event, applied when a frame's
 VBLANK starts: `FRAME press INPUT [FRAMES]`, `hold INPUT`, `release INPUT`, `poke ADDRESS VALUE` (a byte through
@@ -243,22 +247,29 @@ python tools/decompile_sound.py
 ```
 
 `decompile_sound.py` also writes the Z80's timing table, `build/sound/timing.txt`, which the reference needs to
-keep the sound program's time as the game's own sound board does: run it once in a new clone before the checks
+keep the sound program's time as our own model of the sound board does: run it once in a new clone before the checks
 below. Then build again (step 4 of "Getting started").
 
 `build/bin/kref` runs the original programs on MAME's cores against the same board model. Both it and the game
 take the control scripts of `tests/controls/` (written by `tools/make_scenarios.py`), and both write hashes of
-every frame. This runs every script on both, compares them frame by frame in state, picture and sound, and
+every frame. This runs every script on both, compares them frame by frame in state and picture, and
 checks that the static analysis alone finds all the code the reference ran (results in `build/scenarios/`, or
 `--out DIR`; `--native-only` reuses the reference's results of an earlier run there; scripts named by their file
 name, without `.txt`, run alone):
 
 ```bash
-python tools/check_scenarios.py --video --sound --jobs 6
+python tools/check_scenarios.py --video --jobs 6
 ```
 
-The game's own sound board against MAME's, sample for sample and byte for byte of the Z80's RAM, `kref` running
-both on the same commands:
+The game's sound engine against the decompiled sound program, every song and every effect, tick by tick, with no
+compiler (it runs the C of both in Python; some minutes, `--only 81` or `--only effects` for a part):
+
+```bash
+python tools/check_native_sound.py --jobs 6
+```
+
+The emulated sound board, which only the reference tools have, against MAME's, sample for sample and byte for byte of
+the Z80's RAM, `kref` running both on the same commands:
 
 ```bash
 python tools/check_sound_board.py --jobs 6
@@ -328,19 +339,22 @@ Other tools:
 rom/                      your ROM set (not in the repository)
 assets/, build/           made on your machine (not in the repository)
 src/                      the 053248 program's C, decompiled (tools/decompile.py writes it), in files by subject
-src/sound/                the Z80 sound program's C (tools/decompile_sound.py writes it)
+src/sound/                the Z80 sound program's C (tools/decompile_sound.py writes it): what the game's sound
+                          engine is checked against; the game does not build it
 symbols.txt               the 053248 program's names, types, structures and fields, parameters and locals, what
                           pointers point at, the files, and the layout of the tables the analysis cannot measure
                           alone; its comments keep the evidence for each name, and its "comment" lines are what
                           the C says above each function
 sound_symbols.txt         the same for the sound program
 runtime/                  the board in C: its memory map, banks, inputs, interrupts and EEPROM (machine.c), the
-                          video (video.c), the sound board and its chips (sound_board.c, sound_cpu.c, ym2151.c,
-                          k053260.c), the assets into the board's memories and the programs' data by name
+                          video (video.c), the sound engine (native_sound.c, sound_bank.c, sound_sequencer.c,
+                          sound_scripts.c, sound_synth.c, sound_mixer.c; game_sound.c joins it to the program's
+                          ports), the assets into the board's memories and the programs' data by name
                           (assets.c, png.c, music.c), the decompiled program's runtime (game_program.c: the frame,
                           the bank, the interrupts, the tables) and the game as the ports run it (game.c); also
-                          what only the tools use: the ROM set's reader (rom_set.c, inflate.c), the board as the
-                          reference's Z80 sees it (sound.c), the scripts (script.c) and the translation
+                          what only the tools use: the ROM set's reader (rom_set.c, inflate.c), the arcade's sound
+                          board emulated (sound_board.c, sound_cpu.c, ym2151.c, k053260.c, and sound.c, the board
+                          as the reference's Z80 sees it), the scripts (script.c) and the translation
                           scaffold's runtime (konami_cpu.c, konami_ops.c, board_code.c)
 runtime/replaced.txt      the functions the board puts its own in place of (the boot's ROM test), and
 runtime/sound_replaced.txt  the sound program's (its reset and its ROM test)
@@ -365,6 +379,8 @@ tools/coverage.py, sound_coverage.py   every byte of each program as code, data 
 tools/decompile.py, decompile_sound.py   the programs as C
 tools/recompile.py        the translation scaffold: build/generated/
 tools/check_scenarios.py, check_sound_board.py, check_structure.py, rom_in_executables.py   the checks
+tools/check_native_sound.py, c_model.py   the sound engine against the original's sound program, and what runs the
+                          C of both in Python
 tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structure against the C from before that step,
                           and its types and the places of its fields, with no compiler
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
@@ -550,7 +566,8 @@ and a file's functions are in the order of their addresses. What the C uses besi
   runtime's (`enable_irq()`, `restore_mask()`), and the handlers are ordinary functions (`irq_handler`,
   `firq_handler`). The boot's ROM test is the board's own (`BOARD_ORIGINAL(add_rom_bytes)`, `runtime/replaced.txt`;
   the sound program's reset and ROM test, `runtime/sound_replaced.txt`): the game has no ROM to sum.
-- **The sound program.** `src/sound/` is the Z80 program the same way: its 12 channel records as `struct channel`,
+- **The sound program.** The game does not run it (its sound is its own engine, below): it is what the arcade does, for
+  the reference tools. `src/sound/` is the Z80 program the same way: its 12 channel records as `struct channel`,
   by the chip's channel each drives (`CHANNEL(FM_0)` to `CHANNEL(FM_7)` for the YM2151's, `CHANNEL(PCM_0)` to
   `CHANNEL(PCM_3)` for the K053260's voices), their fields by the family of handlers that uses them
   (`CHANNEL(channel)->pcm.key_bit`); its tables by name from the assets (`src/sound/tables.c`), the self test's
@@ -592,22 +609,26 @@ the global, the fields at once, the parts changed in place and the memory routin
 
 ## How the port works
 
-- **Game code.** The 053248 and Z80 machine code is decompiled to C (`src/`, `src/sound/`), so the game runs
+- **Game code.** The 053248 machine code is decompiled to C (`src/`), so the game runs
   natively with no CPU emulation. `runtime/src/game_program.c` runs it by frames: the program takes no time, and
   the board moves on to its next VBLANK where the program waits for one, as on a board fast enough never to lag;
   the interrupt handlers are functions it calls there, and the bank the program picks is a variable of the
-  runtime's. The sound board runs the sound program on its own timing model (`runtime/src/sound_cpu.c`), which the
-  reference keeps around MAME's Z80 too, so that the two compare sample for sample.
+  runtime's.
 - **Data.** The game loads its assets (`runtime/src/assets.c`, `png.c`, `music.c`): the sheets into the video
-  chips' memories, the samples into the K053260's, the factory EEPROM, and both programs' data, piece by piece,
-  by the places the programs know them by. The tables the C reads by name are copies the loader makes, each
-  element in the host's byte order (`src/table.c`, `src/sound/tables.c`); an address a program keeps in its
+  chips' memories, the samples and the songs for the sound engine, the factory EEPROM, and the programs' data, piece by
+  piece, by the places the programs know them by. The tables the C reads by name are copies the loader makes, each
+  element in the host's byte order (`src/table.c`); an address a program keeps in its
   variables is found among the pieces through the bank the CPU has; a read of a byte only the original's code
   holds stops the game. It opens no ROM.
-- **Video and sound.** The K052109, the K053246/K053247, the K053251 and the palette are a library
-  (`runtime/src/video.c`) that draws each frame from the board's memories into a 320 x 224 picture; the YM2151
-  (`ym2151.c`) and the K053260 (`k053260.c`) are libraries that make the samples, which the sound board mixes in
-  stereo as the board's speaker has them (`sound_board.c`: the YM2151's left output on both sides).
+- **Video.** The K052109, the K053246/K053247, the K053251 and the palette are a library
+  (`runtime/src/video.c`) that draws each frame from the board's memories into a 320 x 224 picture.
+- **Sound.** An engine of the game's own (`runtime/include/game/native_sound.h`), with no sound chip, no Z80 and none of
+  its times: a sequencer plays the songs of the MIDI files, scripts the effects, a synthesizer of four operators the
+  instruments of `patches.txt`, and the WAV files are its samples; it mixes in 16-bit stereo at 48000 Hz, in integers.
+  `runtime/src/game_sound.c` hands it what the program asks for through its two ports. The emulation it had before (the
+  decompiled Z80 program on a timing model, a YM2151 and a K053260) is built only with the reference tools
+  (`SIMPSONS_REFERENCE_TOOLS`), for `kref` and `tools/check_sound_board.py`. [docs/native_sound.md](docs/native_sound.md)
+  has the design, what was compared with the original, and what was not.
 - **Platforms.** A port provides a window, input, audio output and the frame's pace (59.185 frames a second),
   through the game's calls (`runtime/include/game/game.h`: load the assets, reset, run, and a hook at the end of
   every frame) and the board's inputs (`runtime/include/simpsons/machine.h`); `ports/sdl2/` is the first.

@@ -1,10 +1,10 @@
 /**
  *    Name:        sound_board.h
- *    Description: the game's own sound board: the decompiled sound program (src/sound/) on its Z80's timing
+ *    Description: the arcade's sound board, for the reference tools: the decompiled sound program (src/sound/) on its Z80's timing
  *                 model, the YM2151 and the K053260
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -13,7 +13,8 @@
  *    it with MAME's own chips: every sample and every byte of the Z80's RAM compare with it (kref
  *    --sound-board-check). No MAME code: the chips are runtime/src/ym2151.c and k053260.c.
  *
- *    The game drives it from the board's time (the 053248's cycles, SIMPSONS_CPU_CLOCK): the ports between the
+ *    The game does not use it: its sound is its own engine (game/native_sound.h). kref runs this one beside MAME's.
+ *    It is driven from the board's time (the 053248's cycles, SIMPSONS_CPU_CLOCK): the ports between the
  *    two CPUs are the board model's (simpsons_board.sound_ports: 0-1 the 053248 writes, which the Z80 reads at
  *    FC00-FC01; 2-3 the Z80's answers, FC02-FC03); before the 053248 reads or writes them or raises the Z80's
  *    IRQ (its read of 1FC4), the sound board catches up with the present (simpsons_sound_run); the IRQ stays
