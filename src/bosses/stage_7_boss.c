@@ -15,16 +15,12 @@
    helpers and draws its health gauge. */
 void stage_7_boss_update(struct object *object)
 {
-	uint32_t state_top_bit = 0;
-	uint8_t state = 0;
 	uint16_t boss_states = 0, step_and_row = 0;
-	uint8_t state_2 = 0;
+	uint8_t state = 0;
 
 	stage_7_boss_check_hit(object);
 	boss_states = stage_7_boss_states_ADDRESS;
-	state_2 = object->state;
-	state = state_2;
-	state_top_bit = (int8_t)state < 0;
+	state = object->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 	{
 	case 0:
@@ -48,72 +44,6 @@ void stage_7_boss_update(struct object *object)
 	case 12:
 		stage_7_boss_wait_target_up(object);
 		break;
-	case 14:
-		stage_7_boss_beaten_wait(object);
-		break;
-	case 16:
-		stage_7_boss_blink_out(object, state_top_bit);
-		break;
-	case 18:
-		stage_7_boss_fall(object);
-		break;
-	case 20:
-		stage_7_boss_lie(object);
-		break;
-	case 22:
-		stage_7_boss_get_up(object);
-		break;
-	case 24:
-		stage_7_boss_flinch_wait(object);
-		break;
-	case 26:
-		stage_7_boss_flinch_land(object);
-		break;
-	case 28:
-		stage_7_boss_put_in(object);
-		break;
-	case 30:
-		stage_7_boss_start_entrance(object);
-		break;
-	case 32:
-		stage_7_boss_move_helpers(object);
-		break;
-	case 34:
-		stage_7_boss_step_forward(object);
-		break;
-	case 36:
-		stage_7_boss_arrive(object);
-		break;
-	case 38:
-		stage_7_boss_entrance_pose(object);
-		break;
-	case 40:
-		stage_7_boss_entrance_end(object);
-		break;
-	case 42:
-		stage_7_boss_wind_up(object);
-		break;
-	case 44:
-		stage_7_boss_strike(object);
-		break;
-	case 46:
-		stage_7_boss_recover(object);
-		break;
-	case 48:
-		stage_7_boss_charging(object);
-		break;
-	case 50:
-		stage_7_boss_charge_end(object);
-		break;
-	case 52:
-		stage_7_boss_jump_rise(object);
-		break;
-	case 54:
-		stage_7_boss_jump_land(object);
-		break;
-	case 56:
-		stage_7_boss_jump_end(object);
-		break;
 	case -6:
 		stage_7_boss_beaten(object);
 		break;
@@ -136,115 +66,20 @@ void stage_7_boss_beaten(struct object *object)
 {
 	uint32_t carry = 0;
 	uint8_t action_index = 0;
-	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	action_index = action;
+	carry = (int8_t)action_index < 0;
+	switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
 	{
-		action_handlers = stage_7_boss_beaten_actions_ADDRESS;
-		action = object->action;
-		action_index = action;
-		carry = (int8_t)action_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
-		{
-		case 0:
-			stage_7_boss_beaten_wait(object);
-			return;
-		case 2:
-			stage_7_boss_blink_out(object, carry);
-			return;
-		case 4:
-			stage_7_boss_fall(object);
-			return;
-		case 6:
-			stage_7_boss_lie(object);
-			return;
-		case 8:
-			stage_7_boss_get_up(object);
-			return;
-		case 10:
-			stage_7_boss_flinch_wait(object);
-			return;
-		case 12:
-			stage_7_boss_flinch_land(object);
-			return;
-		case 14:
-			stage_7_boss_put_in(object);
-			return;
-		case 16:
-			stage_7_boss_start_entrance(object);
-			return;
-		case 18:
-			stage_7_boss_move_helpers(object);
-			return;
-		case 20:
-			stage_7_boss_step_forward(object);
-			return;
-		case 22:
-			stage_7_boss_arrive(object);
-			return;
-		case 24:
-			stage_7_boss_entrance_pose(object);
-			return;
-		case 26:
-			stage_7_boss_entrance_end(object);
-			return;
-		case 28:
-			stage_7_boss_wind_up(object);
-			return;
-		case 30:
-			stage_7_boss_strike(object);
-			return;
-		case 32:
-			stage_7_boss_recover(object);
-			return;
-		case 34:
-			stage_7_boss_charging(object);
-			return;
-		case 36:
-			stage_7_boss_charge_end(object);
-			return;
-		case 38:
-			stage_7_boss_jump_rise(object);
-			return;
-		case 40:
-			stage_7_boss_jump_land(object);
-			return;
-		case 42:
-			break;
-		case -20:
-			continue;
-		case -18:
-			stage_7_boss_knocked_down(object);
-			return;
-		case -16:
-			stage_7_boss_flinch(object);
-			return;
-		case -14:
-			stage_7_boss_entrance(object);
-			return;
-		case -12:
-			stage_7_boss_walk(object);
-			return;
-		case -10:
-			stage_7_boss_attack(object);
-			return;
-		case -8:
-			stage_7_boss_charge(object);
-			return;
-		case -6:
-			stage_7_boss_jump_away(object);
-			return;
-		case -4:
-			stage_7_boss_idle(object, action_handlers);
-			return;
-		case -2:
-			stage_7_boss_wait_target_up(object);
-			return;
-		}
-		break;
+	case 0:
+		stage_7_boss_beaten_wait(object);
+		return;
+	case 2:
+		stage_7_boss_blink_out(object, carry);
+		return;
 	}
-	stage_7_boss_jump_end(object);
 }
 
 /* Stage 7's boss beaten: waits, then cries out (3F3B). */
@@ -295,128 +130,32 @@ void stage_7_boss_blink_out(struct object *object, uint32_t carry)
 /* Stage 7's boss knocked down (state FE), by its step. */
 void stage_7_boss_knocked_down(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t action_index = 0;
-	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_knocked_down_actions_ADDRESS;
-		action = object->action;
-		action_index = action;
-		carry = (int8_t)action_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
-		{
-		case 0:
-			stage_7_boss_fall(object);
-			return;
-		case 2:
-			stage_7_boss_lie(object);
-			return;
-		case 4:
-			stage_7_boss_get_up(object);
-			return;
-		case 6:
-			stage_7_boss_flinch_wait(object);
-			return;
-		case 8:
-			stage_7_boss_flinch_land(object);
-			return;
-		case 10:
-			stage_7_boss_put_in(object);
-			return;
-		case 12:
-			stage_7_boss_start_entrance(object);
-			return;
-		case 14:
-			stage_7_boss_move_helpers(object);
-			return;
-		case 16:
-			stage_7_boss_step_forward(object);
-			return;
-		case 18:
-			stage_7_boss_arrive(object);
-			return;
-		case 20:
-			stage_7_boss_entrance_pose(object);
-			return;
-		case 22:
-			stage_7_boss_entrance_end(object);
-			return;
-		case 24:
-			stage_7_boss_wind_up(object);
-			return;
-		case 26:
-			stage_7_boss_strike(object);
-			return;
-		case 28:
-			stage_7_boss_recover(object);
-			return;
-		case 30:
-			stage_7_boss_charging(object);
-			return;
-		case 32:
-			stage_7_boss_charge_end(object);
-			return;
-		case 34:
-			stage_7_boss_jump_rise(object);
-			return;
-		case 36:
-			stage_7_boss_jump_land(object);
-			return;
-		case 38:
-			break;
-		case -24:
-			stage_7_boss_beaten(object);
-			return;
-		case -22:
-			continue;
-		case -20:
-			stage_7_boss_flinch(object);
-			return;
-		case -18:
-			stage_7_boss_entrance(object);
-			return;
-		case -16:
-			stage_7_boss_walk(object);
-			return;
-		case -14:
-			stage_7_boss_attack(object);
-			return;
-		case -12:
-			stage_7_boss_charge(object);
-			return;
-		case -10:
-			stage_7_boss_jump_away(object);
-			return;
-		case -8:
-			stage_7_boss_idle(object, action_handlers);
-			return;
-		case -6:
-			stage_7_boss_wait_target_up(object);
-			return;
-		case -4:
-			stage_7_boss_beaten_wait(object);
-			return;
-		case -2:
-			stage_7_boss_blink_out(object, carry);
-			return;
-		}
-		break;
+	case 0:
+		stage_7_boss_fall(object);
+		return;
+	case 2:
+		stage_7_boss_lie(object);
+		return;
+	case 4:
+		stage_7_boss_get_up(object);
+		return;
 	}
-	stage_7_boss_jump_end(object);
 }
 
 /* Stage 7's boss knocked down: falls; landing with too little health it is beaten, else it lies. */
 void stage_7_boss_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t animation_number = 0, command = 0, landing_result = 0;
+	uint16_t animation_number = 0, command = 0;
 	uint8_t vitality = 0, ninja_vanish_signal = 0, shadow_player = 0, action = 0;
 	struct object *hit_by = NULL;
 
-	vector_apply_gravity(object, &landing_result, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->x_speed = 0;
@@ -425,7 +164,7 @@ void stage_7_boss_fall(struct object *object)
 	if (vitality <= stage_7_boss_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 	{
 		object->flags = (object->flags & 0xBFu) | 4u;
-		animation_number = (landing_result & 0xFFu) | 0x800u;
+		animation_number = 0x800u;
 		stage_7_boss_set_animation(object, animation_number);
 		ninja_vanish_signal = io_read8(ninjas_dismissed);
 		io_write8(ninjas_dismissed, ninja_vanish_signal + 1u);
@@ -440,7 +179,7 @@ void stage_7_boss_fall(struct object *object)
 		object->action = 0u;
 		return;
 	}
-	animation_number = (landing_result & 0xFFu) | 0xB00u;
+	animation_number = 0xB00u;
 	stage_7_boss_set_animation(object, animation_number);
 	object->action_step = 0x40u;
 	action = object->action;
@@ -479,117 +218,18 @@ void stage_7_boss_get_up(struct object *object)
 /* Stage 7's boss hit (state FF), by its step. */
 void stage_7_boss_flinch(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t action_index = 0;
-	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_flinch_actions_ADDRESS;
-		action = object->action;
-		action_index = action;
-		carry = (int8_t)action_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
-		{
-		case 0:
-			stage_7_boss_flinch_wait(object);
-			return;
-		case 2:
-			stage_7_boss_flinch_land(object);
-			return;
-		case 4:
-			stage_7_boss_put_in(object);
-			return;
-		case 6:
-			stage_7_boss_start_entrance(object);
-			return;
-		case 8:
-			stage_7_boss_move_helpers(object);
-			return;
-		case 10:
-			stage_7_boss_step_forward(object);
-			return;
-		case 12:
-			stage_7_boss_arrive(object);
-			return;
-		case 14:
-			stage_7_boss_entrance_pose(object);
-			return;
-		case 16:
-			stage_7_boss_entrance_end(object);
-			return;
-		case 18:
-			stage_7_boss_wind_up(object);
-			return;
-		case 20:
-			stage_7_boss_strike(object);
-			return;
-		case 22:
-			stage_7_boss_recover(object);
-			return;
-		case 24:
-			stage_7_boss_charging(object);
-			return;
-		case 26:
-			stage_7_boss_charge_end(object);
-			return;
-		case 28:
-			stage_7_boss_jump_rise(object);
-			return;
-		case 30:
-			stage_7_boss_jump_land(object);
-			return;
-		case 32:
-			break;
-		case -30:
-			stage_7_boss_beaten(object);
-			return;
-		case -28:
-			stage_7_boss_knocked_down(object);
-			return;
-		case -26:
-			continue;
-		case -24:
-			stage_7_boss_entrance(object);
-			return;
-		case -22:
-			stage_7_boss_walk(object);
-			return;
-		case -20:
-			stage_7_boss_attack(object);
-			return;
-		case -18:
-			stage_7_boss_charge(object);
-			return;
-		case -16:
-			stage_7_boss_jump_away(object);
-			return;
-		case -14:
-			stage_7_boss_idle(object, action_handlers);
-			return;
-		case -12:
-			stage_7_boss_wait_target_up(object);
-			return;
-		case -10:
-			stage_7_boss_beaten_wait(object);
-			return;
-		case -8:
-			stage_7_boss_blink_out(object, carry);
-			return;
-		case -6:
-			stage_7_boss_fall(object);
-			return;
-		case -4:
-			stage_7_boss_lie(object);
-			return;
-		case -2:
-			stage_7_boss_get_up(object);
-			return;
-		}
-		break;
+	case 0:
+		stage_7_boss_flinch_wait(object);
+		return;
+	case 2:
+		stage_7_boss_flinch_land(object);
+		return;
 	}
-	stage_7_boss_jump_end(object);
 }
 
 /* Stage 7's boss hit: waits for its flinch's animation to end. */
@@ -609,9 +249,9 @@ void stage_7_boss_flinch_wait(struct object *object)
 void stage_7_boss_flinch_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t box_end = 0, ignored16 = 0;
+	uint16_t box_end = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	box_end = stage_7_boss_stand(object);
@@ -621,117 +261,33 @@ void stage_7_boss_flinch_land(struct object *object)
 /* Stage 7's boss' entrance (state 0), by its step. */
 void stage_7_boss_entrance(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t action_index = 0;
-	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_entrance_actions_ADDRESS;
-		action = object->action;
-		action_index = action;
-		carry = (int8_t)action_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
-		{
-		case 0:
-			stage_7_boss_put_in(object);
-			return;
-		case 2:
-			stage_7_boss_start_entrance(object);
-			return;
-		case 4:
-			stage_7_boss_move_helpers(object);
-			return;
-		case 6:
-			stage_7_boss_step_forward(object);
-			return;
-		case 8:
-			stage_7_boss_arrive(object);
-			return;
-		case 10:
-			stage_7_boss_entrance_pose(object);
-			return;
-		case 12:
-			stage_7_boss_entrance_end(object);
-			return;
-		case 14:
-			stage_7_boss_wind_up(object);
-			return;
-		case 16:
-			stage_7_boss_strike(object);
-			return;
-		case 18:
-			stage_7_boss_recover(object);
-			return;
-		case 20:
-			stage_7_boss_charging(object);
-			return;
-		case 22:
-			stage_7_boss_charge_end(object);
-			return;
-		case 24:
-			stage_7_boss_jump_rise(object);
-			return;
-		case 26:
-			stage_7_boss_jump_land(object);
-			return;
-		case 28:
-			break;
-		case -34:
-			stage_7_boss_beaten(object);
-			return;
-		case -32:
-			stage_7_boss_knocked_down(object);
-			return;
-		case -30:
-			stage_7_boss_flinch(object);
-			return;
-		case -28:
-			continue;
-		case -26:
-			stage_7_boss_walk(object);
-			return;
-		case -24:
-			stage_7_boss_attack(object);
-			return;
-		case -22:
-			stage_7_boss_charge(object);
-			return;
-		case -20:
-			stage_7_boss_jump_away(object);
-			return;
-		case -18:
-			stage_7_boss_idle(object, action_handlers);
-			return;
-		case -16:
-			stage_7_boss_wait_target_up(object);
-			return;
-		case -14:
-			stage_7_boss_beaten_wait(object);
-			return;
-		case -12:
-			stage_7_boss_blink_out(object, carry);
-			return;
-		case -10:
-			stage_7_boss_fall(object);
-			return;
-		case -8:
-			stage_7_boss_lie(object);
-			return;
-		case -6:
-			stage_7_boss_get_up(object);
-			return;
-		case -4:
-			stage_7_boss_flinch_wait(object);
-			return;
-		case -2:
-			stage_7_boss_flinch_land(object);
-			return;
-		}
-		break;
+	case 0:
+		stage_7_boss_put_in(object);
+		return;
+	case 2:
+		stage_7_boss_start_entrance(object);
+		return;
+	case 4:
+		stage_7_boss_move_helpers(object);
+		return;
+	case 6:
+		stage_7_boss_step_forward(object);
+		return;
+	case 8:
+		stage_7_boss_arrive(object);
+		return;
+	case 10:
+		stage_7_boss_entrance_pose(object);
+		return;
+	case 12:
+		stage_7_boss_entrance_end(object);
+		return;
 	}
-	stage_7_boss_jump_end(object);
 }
 
 /* Stage 7's boss' entrance: puts its four helpers in their places and itself, with its health. */
@@ -941,117 +497,21 @@ void stage_7_boss_walk(struct object *object)
 /* Stage 7's boss attacks (state 2), by its step. */
 void stage_7_boss_attack(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t action_index = 0;
-	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_attack_actions_ADDRESS;
-		action = object->action;
-		action_index = action;
-		carry = (int8_t)action_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
-		{
-		case 0:
-			stage_7_boss_wind_up(object);
-			return;
-		case 2:
-			stage_7_boss_strike(object);
-			return;
-		case 4:
-			stage_7_boss_recover(object);
-			return;
-		case 6:
-			stage_7_boss_charging(object);
-			return;
-		case 8:
-			stage_7_boss_charge_end(object);
-			return;
-		case 10:
-			stage_7_boss_jump_rise(object);
-			return;
-		case 12:
-			stage_7_boss_jump_land(object);
-			return;
-		case 14:
-			break;
-		case -48:
-			stage_7_boss_beaten(object);
-			return;
-		case -46:
-			stage_7_boss_knocked_down(object);
-			return;
-		case -44:
-			stage_7_boss_flinch(object);
-			return;
-		case -42:
-			stage_7_boss_entrance(object);
-			return;
-		case -40:
-			stage_7_boss_walk(object);
-			return;
-		case -38:
-			continue;
-		case -36:
-			stage_7_boss_charge(object);
-			return;
-		case -34:
-			stage_7_boss_jump_away(object);
-			return;
-		case -32:
-			stage_7_boss_idle(object, action_handlers);
-			return;
-		case -30:
-			stage_7_boss_wait_target_up(object);
-			return;
-		case -28:
-			stage_7_boss_beaten_wait(object);
-			return;
-		case -26:
-			stage_7_boss_blink_out(object, carry);
-			return;
-		case -24:
-			stage_7_boss_fall(object);
-			return;
-		case -22:
-			stage_7_boss_lie(object);
-			return;
-		case -20:
-			stage_7_boss_get_up(object);
-			return;
-		case -18:
-			stage_7_boss_flinch_wait(object);
-			return;
-		case -16:
-			stage_7_boss_flinch_land(object);
-			return;
-		case -14:
-			stage_7_boss_put_in(object);
-			return;
-		case -12:
-			stage_7_boss_start_entrance(object);
-			return;
-		case -10:
-			stage_7_boss_move_helpers(object);
-			return;
-		case -8:
-			stage_7_boss_step_forward(object);
-			return;
-		case -6:
-			stage_7_boss_arrive(object);
-			return;
-		case -4:
-			stage_7_boss_entrance_pose(object);
-			return;
-		case -2:
-			stage_7_boss_entrance_end(object);
-			return;
-		}
-		break;
+	case 0:
+		stage_7_boss_wind_up(object);
+		return;
+	case 2:
+		stage_7_boss_strike(object);
+		return;
+	case 4:
+		stage_7_boss_recover(object);
+		return;
 	}
-	stage_7_boss_jump_end(object);
 }
 
 /* Stage 7's boss attacks: after a wait, winds up (sound 6A00), not to be hurt meanwhile. */
@@ -1116,117 +576,18 @@ void stage_7_boss_recover(struct object *object)
 /* Stage 7's boss charges (state 3), by its step. */
 void stage_7_boss_charge(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t action_index = 0;
-	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_charge_actions_ADDRESS;
-		action = object->action;
-		action_index = action;
-		carry = (int8_t)action_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
-		{
-		case 0:
-			stage_7_boss_charging(object);
-			return;
-		case 2:
-			stage_7_boss_charge_end(object);
-			return;
-		case 4:
-			stage_7_boss_jump_rise(object);
-			return;
-		case 6:
-			stage_7_boss_jump_land(object);
-			return;
-		case 8:
-			break;
-		case -54:
-			stage_7_boss_beaten(object);
-			return;
-		case -52:
-			stage_7_boss_knocked_down(object);
-			return;
-		case -50:
-			stage_7_boss_flinch(object);
-			return;
-		case -48:
-			stage_7_boss_entrance(object);
-			return;
-		case -46:
-			stage_7_boss_walk(object);
-			return;
-		case -44:
-			stage_7_boss_attack(object);
-			return;
-		case -42:
-			continue;
-		case -40:
-			stage_7_boss_jump_away(object);
-			return;
-		case -38:
-			stage_7_boss_idle(object, action_handlers);
-			return;
-		case -36:
-			stage_7_boss_wait_target_up(object);
-			return;
-		case -34:
-			stage_7_boss_beaten_wait(object);
-			return;
-		case -32:
-			stage_7_boss_blink_out(object, carry);
-			return;
-		case -30:
-			stage_7_boss_fall(object);
-			return;
-		case -28:
-			stage_7_boss_lie(object);
-			return;
-		case -26:
-			stage_7_boss_get_up(object);
-			return;
-		case -24:
-			stage_7_boss_flinch_wait(object);
-			return;
-		case -22:
-			stage_7_boss_flinch_land(object);
-			return;
-		case -20:
-			stage_7_boss_put_in(object);
-			return;
-		case -18:
-			stage_7_boss_start_entrance(object);
-			return;
-		case -16:
-			stage_7_boss_move_helpers(object);
-			return;
-		case -14:
-			stage_7_boss_step_forward(object);
-			return;
-		case -12:
-			stage_7_boss_arrive(object);
-			return;
-		case -10:
-			stage_7_boss_entrance_pose(object);
-			return;
-		case -8:
-			stage_7_boss_entrance_end(object);
-			return;
-		case -6:
-			stage_7_boss_wind_up(object);
-			return;
-		case -4:
-			stage_7_boss_strike(object);
-			return;
-		case -2:
-			stage_7_boss_recover(object);
-			return;
-		}
-		break;
+	case 0:
+		stage_7_boss_charging(object);
+		return;
+	case 2:
+		stage_7_boss_charge_end(object);
+		return;
 	}
-	stage_7_boss_jump_end(object);
 }
 
 /* Stage 7's boss charges at its target, turning toward it a little each frame, with a sound every 64
@@ -1339,131 +700,34 @@ void stage_7_boss_charge_end(struct object *object)
 /* Stage 7's boss jumps away (state 4), by its step. */
 void stage_7_boss_jump_away(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t action_index = 0;
-	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_jump_away_actions_ADDRESS;
-		action = object->action;
-		action_index = action;
-		carry = (int8_t)action_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
-		{
-		case 0:
-			stage_7_boss_jump_rise(object);
-			return;
-		case 2:
-			stage_7_boss_jump_land(object);
-			return;
-		case 4:
-			break;
-		case -58:
-			stage_7_boss_beaten(object);
-			return;
-		case -56:
-			stage_7_boss_knocked_down(object);
-			return;
-		case -54:
-			stage_7_boss_flinch(object);
-			return;
-		case -52:
-			stage_7_boss_entrance(object);
-			return;
-		case -50:
-			stage_7_boss_walk(object);
-			return;
-		case -48:
-			stage_7_boss_attack(object);
-			return;
-		case -46:
-			stage_7_boss_charge(object);
-			return;
-		case -44:
-			continue;
-		case -42:
-			stage_7_boss_idle(object, action_handlers);
-			return;
-		case -40:
-			stage_7_boss_wait_target_up(object);
-			return;
-		case -38:
-			stage_7_boss_beaten_wait(object);
-			return;
-		case -36:
-			stage_7_boss_blink_out(object, carry);
-			return;
-		case -34:
-			stage_7_boss_fall(object);
-			return;
-		case -32:
-			stage_7_boss_lie(object);
-			return;
-		case -30:
-			stage_7_boss_get_up(object);
-			return;
-		case -28:
-			stage_7_boss_flinch_wait(object);
-			return;
-		case -26:
-			stage_7_boss_flinch_land(object);
-			return;
-		case -24:
-			stage_7_boss_put_in(object);
-			return;
-		case -22:
-			stage_7_boss_start_entrance(object);
-			return;
-		case -20:
-			stage_7_boss_move_helpers(object);
-			return;
-		case -18:
-			stage_7_boss_step_forward(object);
-			return;
-		case -16:
-			stage_7_boss_arrive(object);
-			return;
-		case -14:
-			stage_7_boss_entrance_pose(object);
-			return;
-		case -12:
-			stage_7_boss_entrance_end(object);
-			return;
-		case -10:
-			stage_7_boss_wind_up(object);
-			return;
-		case -8:
-			stage_7_boss_strike(object);
-			return;
-		case -6:
-			stage_7_boss_recover(object);
-			return;
-		case -4:
-			stage_7_boss_charging(object);
-			return;
-		case -2:
-			stage_7_boss_charge_end(object);
-			return;
-		}
-		break;
+	case 0:
+		stage_7_boss_jump_rise(object);
+		return;
+	case 2:
+		stage_7_boss_jump_land(object);
+		return;
+	case 4:
+		stage_7_boss_jump_end(object);
+		return;
 	}
-	stage_7_boss_jump_end(object);
 }
 
 /* Stage 7's boss jumps away: in the air until its animation ends. */
 void stage_7_boss_jump_rise(struct object *object)
 {
-	uint32_t carry = 0;
-	uint16_t animation_number = 0, landing_result = 0;
+	uint16_t animation_number = 0;
 	uint8_t animation_flags = 0, action = 0;
 
-	vector_apply_gravity(object, &landing_result, &carry);
+	vector_apply_gravity(object);
 	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 		return;
-	animation_number = (landing_result & 0xFFu) | 0xC00u;
+	animation_number = 0xC00u;
 	stage_7_boss_set_animation(object, animation_number);
 	action = object->action;
 	object->action = action + 1u;
@@ -1473,10 +737,10 @@ void stage_7_boss_jump_rise(struct object *object)
 void stage_7_boss_jump_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t animation_number = 0, ignored16 = 0;
+	uint16_t animation_number = 0;
 	uint8_t action = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->x_speed = 0;

@@ -12,12 +12,9 @@
 #include "game.h"
 
 /* Stage 8's opening: stops the sound, loads its colours and clears the screen. */
-void stage_8_start_set_up(struct object **p_x, uint16_t *p_u)
+void stage_8_start_set_up(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0;
-	struct object *x = NULL;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
 	uint8_t old_scene_state = 0;
 
 	job = 0u;
@@ -26,7 +23,7 @@ void stage_8_start_set_up(struct object **p_x, uint16_t *p_u)
 	vector_queue_sound_always(command);
 	ram.palette_request_kind = 1u;
 	request = 0xE91u;
-	vector_palette_request(u, request);
+	vector_palette_request(palette_job, request);
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
@@ -35,22 +32,17 @@ void stage_8_start_set_up(struct object **p_x, uint16_t *p_u)
 	ram.layer_b_scroll_y = 0x100u;
 	ram.layer_b_edges_on = 1u;
 	ram.layer_rows_on = 1u;
-	vector_clear_objects(&ignored_object, &u_2);
-	x = vector_clear_sprites();
+	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u_2;
 }
 
 /* Stage 8's opening: the power plant's area 0, the kind-A4 objects, the kind-13 object and the players
    who played, then the music (9600). */
-void stage_8_start_show(struct object **p_default_object, uint16_t *p_u)
+void stage_8_start_show(void)
 {
-	struct object *ignored_object = NULL;
-	struct object *default_object = *p_default_object;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, rider_record = 0, u_2 = 0;
+	uint16_t command = 0, default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, rider_record = 0;
 	struct object *object = NULL;
 	uint8_t riders_left = 0, old_scene_state = 0;
 
@@ -62,9 +54,9 @@ void stage_8_start_show(struct object **p_default_object, uint16_t *p_u)
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &default_object, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &default_object, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	record_number = 0x2E26u;
@@ -102,24 +94,20 @@ void stage_8_start_show(struct object **p_default_object, uint16_t *p_u)
 	io_write16(scene_layer_b_speed, 0x400u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_default_object = default_object;
-	*p_u = u_2;
 }
 
 /* Stage 8's opening: the view goes down, slowing, the players with it; at the bottom one of the kind-A4
    objects turns into the kind-9C character and jumps out. */
-void stage_8_start_descend(struct object **p_object, uint16_t *p_player_states)
+void stage_8_start_descend(void)
 {
-	struct object *ignored_object = NULL;
-	uint16_t player_states = (uint16_t)*p_player_states;
 	uint32_t carry = 0;
-	uint16_t descent_speed = 0, ignored16 = 0, scroll_y_low = 0;
+	uint16_t descent_speed = 0, scroll_y_low = 0;
 	struct object *object = NULL;
 	uint8_t old_scene_state = 0, objects_left = 0;
 	uint16_t old_descent_speed = 0, descent_step = 0, object_speed = 0;
 	uint32_t layer_b_scroll_y_halfword = 0;
 
-	stage_8_start_run_players(&ignored_object, &player_states);
+	stage_8_start_run_players();
 	old_descent_speed = io_read16(scene_layer_b_speed);
 	descent_speed = old_descent_speed - 9u;
 	if ((int16_t)descent_speed <= 9)
@@ -154,14 +142,11 @@ void stage_8_start_descend(struct object **p_object, uint16_t *p_player_states)
 		objects_left = ram.scene_objects_left;
 		ram.scene_objects_left = objects_left - 1u;
 	} while (objects_left != 1u);
-	*p_object = object;
-	*p_player_states = player_states;
 }
 
 /* Stage 8's opening: the descent is over. */
-void stage_8_start_stop(struct object **p_object, uint16_t *p_player_states)
+void stage_8_start_stop(void)
 {
-	uint16_t player_states = (uint16_t)*p_player_states;
 	uint8_t stop_speed = 0, stop_speed_high = 0;
 	struct object *object = NULL;
 	uint8_t objects_left = 0, old_scene_state = 0;
@@ -177,27 +162,24 @@ void stage_8_start_stop(struct object **p_object, uint16_t *p_player_states)
 		objects_left = ram.scene_objects_left;
 		ram.scene_objects_left = objects_left - 1u;
 	} while (objects_left != 1u);
-	stage_8_start_run_players(&object, &player_states);
+	stage_8_start_run_players();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_object = object;
-	*p_player_states = player_states;
 }
 
 /* Stage 8's opening: the kind-9C character lands (sound 6000) and runs. */
-struct object *stage_8_start_landing(void)
+void stage_8_start_landing(void)
 {
-	uint32_t carry = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	struct object *object = NULL;
 	uint8_t old_scene_state = 0;
 	uint16_t z = 0;
 
 	object = OBJECT_NUMBER(26);
-	vector_apply_gravity(object, &ignored16, &carry);
+	vector_apply_gravity(object);
 	z = object->z;
 	if ((int16_t)z > 0x38)
-		return object;
+		return;
 	object->animation = 0x81u;
 	object->z_speed = 0;
 	command = 0x6000u;
@@ -206,19 +188,15 @@ struct object *stage_8_start_landing(void)
 	object->animation = 0x81u;
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	return object;
 }
 
 /* Stage 8's opening: the kind-9C character runs off the screen. */
-void stage_8_start_run_off(struct object **p_object, uint16_t *p_player_states)
+void stage_8_start_run_off(void)
 {
-	struct object *ignored_object = NULL;
-	uint16_t player_states = (uint16_t)*p_player_states;
-	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 	uint8_t old_scene_state = 0;
 
-	stage_8_start_run_players(&ignored_object, &player_states);
+	stage_8_start_run_players();
 	object = OBJECT_NUMBER(26);
 	if ((int16_t)OBJECT_NUMBER(26)->x >= 0x150)
 	{
@@ -227,33 +205,28 @@ void stage_8_start_run_off(struct object **p_object, uint16_t *p_player_states)
 		old_scene_state = io_read8(scene_state);
 		io_write8(scene_state, old_scene_state + 1u);
 	}
-	*p_object = object;
-	*p_player_states = player_states;
 }
 
 /* Stage 8's opening: runs the players for the last 128 frames, then ends the scene (no scenario reaches
    its end here). */
-void stage_8_start_wait_end(struct object **p_x, uint16_t *p_player_states)
+void stage_8_start_wait_end(void)
 {
-	uint16_t player_states = (uint16_t)*p_player_states;
-	struct object *x = NULL;
 	uint16_t end_wait = 0;
 
 	end_wait = io_read16(scene_wait);
 	io_write16(scene_wait, end_wait - 1u);
 	if (end_wait != 1u)
-		stage_8_start_run_players(&x, &player_states);
-	else
-		stage_8_start_finish(&x, &player_states);
-	*p_x = x;
-	*p_player_states = player_states;
+	{
+		stage_8_start_run_players();
+		return;
+	}
+	stage_8_start_finish();
 }
 
 /* Stage 8's opening is over: the scene's variables, the sound and the objects cleared. */
-void stage_8_start_finish(struct object **p_x, uint16_t *p_u)
+void stage_8_start_finish(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, command = 0, count = 0, u = 0;
-	struct object *x = NULL;
+	uint16_t clear_from = 0, clear_to = 0, command = 0, count = 0, ignored16 = 0, ignored16_2 = 0;
 
 	clear_from = scene_state;
 	clear_to = scene_substate;
@@ -268,16 +241,13 @@ void stage_8_start_finish(struct object **p_x, uint16_t *p_u)
 	}
 	command = 0u;
 	vector_queue_sound(command);
-	vector_clear_objects(&x, &u);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	ram.scene_running = 0u;
-	*p_x = x;
-	*p_u = u;
 }
 
 /* Stage 8's opening: runs the players' objects by their state. */
-void stage_8_start_run_players(struct object **p_object, uint16_t *p_player_states)
+void stage_8_start_run_players(void)
 {
-	uint16_t player_states = (uint16_t)*p_player_states;
 	struct object *object = NULL;
 	uint8_t players_to_run = 0;
 	uint8_t state = 0, players_left = 0;
@@ -288,7 +258,6 @@ void stage_8_start_run_players(struct object **p_object, uint16_t *p_player_stat
 	{
 		if ((int8_t)object->flags < 0)
 		{
-			player_states = stage_8_start_run_players_states_ADDRESS;
 			state = object->state;
 			switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 			{
@@ -310,259 +279,12 @@ void stage_8_start_run_players(struct object **p_object, uint16_t *p_player_stat
 			case 10:
 				stage_8_start_player_gone(object);
 				break;
-			case 12:
-				stage_8_end_set_up(&object, &player_states);
-				break;
-			case 14:
-				stage_8_end_show(&object, &player_states);
-				break;
-			case 16:
-				stage_8_end_hold();
-				break;
-			case 18:
-				stage_8_end_switch_view(&object, &player_states);
-				break;
-			case 20:
-				stage_8_end_show_kind_13(&object, &player_states);
-				break;
-			case 22:
-				stage_8_end_reunion(&object, &player_states);
-				break;
-			case 24:
-				stage_8_end_run_family(&object, &player_states);
-				break;
-			case 26:
-				stage_8_end_finish(&object, &player_states);
-				break;
-			case 28:
-				stage_8_end_actor_rest();
-				break;
-			case 30:
-				stage_8_end_walker(&object, &player_states);
-				break;
-			case 32:
-				stage_8_end_maggie_taker(&object, &player_states);
-				break;
-			case 34:
-				stage_8_end_extra(&object, &player_states);
-				break;
-			case 36:
-				stage_8_end_slow_extra(&object, &player_states);
-				break;
-			case 38:
-			case 46:
-			case 54:
-				stage_8_end_actor_start(object);
-				break;
-			case 40:
-				stage_8_end_walker_go(object);
-				break;
-			case 42:
-				stage_8_end_walker_arrive(object);
-				break;
-			case 44:
-			case 52:
-			case 60:
-				stage_8_end_actor_done();
-				break;
-			case 48:
-				stage_8_end_extra_go(object);
-				break;
-			case 50:
-			case 58:
-				stage_8_end_extra_arrive(object);
-				break;
-			case 56:
-				stage_8_end_slow_extra_go(object);
-				break;
-			case 62:
-				stage_8_end_taker_wait(object);
-				break;
-			case 64:
-				stage_8_end_take_maggie(object);
-				break;
-			case 66:
-				stage_8_end_holding_maggie(object);
-				break;
-			case 68:
-				stage_8_end_taker_done();
-				break;
-			case -116:
-				stage_1_end_start();
-				break;
-			case -114:
-				player_states = stage_1_end_put_police_car(OBJECT(player_states));
-				break;
-			case -112:
-				object = stage_1_end_move_police_car(object);
-				break;
-			case -110:
-				stage_1_end_wait();
-				break;
-			case -108:
-				object = stage_1_end_car_sound(object);
-				break;
-			case -106:
-			case -78:
-				scene_clear(&object, &player_states);
-				break;
-			case -104:
-				stage_2_end_set_up(&object, &player_states);
-				break;
-			case -102:
-			case -74:
-				stage_end_jump_away(&object, &player_states);
-				break;
-			case -100:
-				stage_2_end_show_area_3(&object, &player_states);
-				break;
-			case -98:
-				stage_2_end_put_players(object);
-				break;
-			case -96:
-			case -94:
-				stage_2_end_players_look_around(&object, &player_states);
-				break;
-			case -92:
-				scene_end(&object, &player_states);
-				break;
-			case -90:
-				object = stage_end_put_jumpers(object);
-				break;
-			case -88:
-				stage_end_run_jumpers(&object, &player_states);
-				break;
-			case -86:
-				player_states = stage_end_jumper_wait(object, player_states);
-				break;
-			case -84:
-				stage_end_jumper_fly(object);
-				break;
-			case -82:
-				stage_end_jumper_last_leg(object);
-				break;
-			case -80:
-				stage_end_jumper_vanish(object);
-				break;
-			case -76:
-				stage_5_end_set_up(&object, &player_states);
-				break;
-			case -72:
-				stage_5_end_show_players(&object, &player_states);
-				break;
-			case -70:
-				player_states = stage_5_end_fade(player_states);
-				break;
-			case -68:
-				stage_5_end_finish(&object, &player_states);
-				break;
-			case -66:
-				stage_6_end_start();
-				break;
-			case -64:
-				player_states = stage_6_end_effect(player_states);
-				break;
-			case -62:
-				stage_6_end_finish(&object, &player_states);
-				break;
-			case -60:
-				stage_6_wake_set_up(&object, &player_states);
-				break;
-			case -58:
-				stage_6_wake_show_players(&object, &player_states);
-				break;
-			case -56:
-				stage_6_wake_start();
-				break;
-			case -54:
-				stage_6_wake_wave(&object, &player_states);
-				break;
-			case -52:
-				post_bonus_2_scene_set_up(&object, &player_states);
-				break;
-			case -50:
-				post_bonus_2_scene_show(&object, &player_states);
-				break;
-			case -48:
-				post_bonus_2_scene_wait();
-				break;
-			case -46:
-				post_bonus_2_scene_pan();
-				break;
-			case -44:
-				post_bonus_2_scene_finish();
-				break;
-			case -42:
-				object = stage_7_scene_set_up();
-				break;
-			case -40:
-				stage_7_scene_wait_scroll();
-				break;
-			case -38:
-				stage_7_scene_wait_signal();
-				break;
-			case -36:
-				stage_7_scene_lift(&object, &player_states);
-				break;
-			case -34:
-				stage_7_scene_wait_train();
-				break;
-			case -32:
-				stage_7_scene_put_chain(&object, &player_states);
-				break;
-			case -30:
-				stage_7_scene_move_chain(&object, &player_states);
-				break;
-			case -28:
-				stage_7_scene_chain_done();
-				break;
-			case -26:
-				stage_7_end_set_up(&object, &player_states);
-				break;
-			case -24:
-				stage_7_end_show(&object, &player_states);
-				break;
-			case -22:
-				stage_7_end_board(object);
-				break;
-			case -20:
-				object = stage_7_end_take_off();
-				break;
-			case -18:
-				stage_7_end_slow_down(&object, &player_states);
-				break;
-			case -16:
-				stage_7_end_finish(&object, &player_states);
-				break;
-			case -14:
-				stage_8_start_set_up(&object, &player_states);
-				break;
-			case -12:
-				stage_8_start_show(&object, &player_states);
-				break;
-			case -10:
-				stage_8_start_descend(&object, &player_states);
-				break;
-			case -8:
-				stage_8_start_stop(&object, &player_states);
-				break;
-			case -6:
-				object = stage_8_start_landing();
-				break;
-			case -4:
-				stage_8_start_run_off(&object, &player_states);
-				break;
-			case -2:
-				stage_8_start_wait_end(&object, &player_states);
-				break;
 			}
 		}
 		object = AFTER(object, 1);
 		players_left = players_to_run;
 		players_to_run = players_left - 1u;
 	} while (players_left != 1u);
-	*p_object = object;
-	*p_player_states = player_states;
 }
 
 /* Stage 8's opening: a player comes down with the view. */
@@ -587,12 +309,11 @@ void stage_8_start_player_ride(struct object *object)
 /* Stage 8's opening: a player drops to the floor and says something. */
 void stage_8_start_player_drop(struct object *object)
 {
-	uint32_t carry = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t kind = 0, state = 0;
 	uint16_t z = 0, landing_shout = 0;
 
-	vector_apply_gravity(object, &ignored16, &carry);
+	vector_apply_gravity(object);
 	z = object->z;
 	if ((int16_t)z > 0x38)
 		return;
@@ -664,11 +385,9 @@ void stage_8_start_player_gone(struct object *object)
 
 /* The scene after stage 8's last boss: stops the sound, clears the tiles, loads its colours and clears
    the screen. */
-void stage_8_end_set_up(struct object **p_x, uint16_t *p_u)
+void stage_8_end_set_up(void)
 {
-	struct object *ignored_object = NULL;
-	uint16_t clear_from = 0, clear_to = 0, command = 0, count = 0, ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0;
-	struct object *x = NULL;
+	uint16_t clear_from = 0, clear_to = 0, command = 0, count = 0, ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
 	uint8_t old_scene_state = 0;
 
 	job = 0u;
@@ -693,22 +412,17 @@ void stage_8_end_set_up(struct object **p_x, uint16_t *p_u)
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	vector_set_scroll_y(scroll_y);
-	vector_clear_objects(&ignored_object, &u);
-	x = vector_clear_sprites();
+	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u;
 }
 
 /* The scene after stage 8's last boss: the power plant's area 2 with the kind-13 object and the music
    (9600). */
-void stage_8_end_show(struct object **p_default_object, uint16_t *p_u)
+void stage_8_end_show(void)
 {
-	struct object *ignored_object = NULL;
-	struct object *default_object = *p_default_object;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, u_2 = 0;
+	uint16_t command = 0, default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0;
 	struct object *object = NULL;
 	uint8_t old_scene_state = 0;
 
@@ -720,9 +434,9 @@ void stage_8_end_show(struct object **p_default_object, uint16_t *p_u)
 	ram.map_area = 2u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &default_object, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &default_object, &ignored16_2);
 	record_number = 0x2326u;
 	object = scene_put_placement(default_object, record_number);
 	object->attributes = 0x10u;
@@ -733,8 +447,6 @@ void stage_8_end_show(struct object **p_default_object, uint16_t *p_u)
 	io_write16(scene_wait, 0x30u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_default_object = default_object;
-	*p_u = u_2;
 }
 
 /* The scene after stage 8's last boss: holds the kind-13 object's picture. */
@@ -755,11 +467,9 @@ void stage_8_end_hold(void)
 }
 
 /* The scene after stage 8's last boss: moves layer B and clears the objects. */
-void stage_8_end_switch_view(struct object **p_x, uint16_t *p_u)
+void stage_8_end_switch_view(void)
 {
-	struct object *ignored_object = NULL;
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, u = 0;
-	struct object *x = NULL;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
 	uint8_t old_scene_state = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
@@ -768,23 +478,18 @@ void stage_8_end_switch_view(struct object **p_x, uint16_t *p_u)
 	ram.layer_b_last_scroll_x = 0x120u;
 	ram.layer_b_offset_x = 0u;
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
-	vector_clear_objects(&ignored_object, &u);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	io_write16(scene_wait, 0x60u);
-	x = clear_child_objects();
+	clear_child_objects();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u;
 }
 
 /* The scene after stage 8's last boss: back to the scene, the kind-13 objects in it. */
-void stage_8_end_show_kind_13(struct object **p_default_object, uint16_t *p_u)
+void stage_8_end_show_kind_13(void)
 {
-	struct object *ignored_object = NULL;
-	struct object *default_object = *p_default_object;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, u_2 = 0;
+	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0;
 	uint8_t old_scene_state = 0;
 	uint16_t view_wait = 0;
 
@@ -800,8 +505,8 @@ void stage_8_end_show_kind_13(struct object **p_default_object, uint16_t *p_u)
 	ram.layer_b_last_scroll_x = 0xFFF0u;
 	ram.layer_b_offset_x = 0u;
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
-	vector_clear_objects(&default_object, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_clear_objects(&default_object, &ignored16_2);
 	record_number = 0x2426u;
 	scene_put_placement(default_object, record_number);
 	record_number = 0x2526u;
@@ -811,19 +516,15 @@ void stage_8_end_show_kind_13(struct object **p_default_object, uint16_t *p_u)
 	io_write16(scene_wait, 0x100u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_default_object = default_object;
-	*p_u = u_2;
 }
 
 /* The scene after stage 8's last boss: back where the fight ended, Maggie, Mr. Burns and the family: one
    player who played picked at random to get Maggie, the others walking in. */
-void stage_8_end_reunion(struct object **p_object, uint16_t *p_u)
+void stage_8_end_reunion(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
-	struct object *object = *p_object;
-	uint16_t u = (uint16_t)*p_u;
 	uint8_t bit = 0, blink_flags = 0, count = 0, present = 0, scroll_x_high = 0, scroll_x_low = 0, scroll_y_high = 0, scroll_y_low = 0, shifts = 0, stop_offset_high = 0, stop_offset_low = 0;
-	uint16_t command = 0, ignored16 = 0, layer_and_columns = 0, request = 0, u_2 = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0;
+	struct object *object = NULL;
 	uint8_t picked = 0, picked_number = 0, players_left = 0, picked_bit = 0, discarded_read = 0, old_picked_bits = 0, extras_left = 0, old_scene_state = 0;
 	uint16_t reunion_wait = 0, saved_scroll_x = 0, saved_scroll_y = 0, walker_spot_x = 0, walker_x = 0, walker_spot_y = 0, walker_y = 0, old_walker_x = 0, next_walker_x = 0, old_stop_offset = 0, walker_stop_offset = 0, taker_spot_x = 0, taker_x = 0, taker_spot_y = 0, taker_y = 0, stander_spot_x = 0, stander_x = 0, stander_spot_y = 0, stander_y = 0, old_stander_x = 0, next_stander_x = 0, extra_spot_x = 0, extra_x = 0, extra_spot_y = 0, extra_y = 0, old_extra_x = 0, next_extra_x = 0, old_extra_offset = 0, extra_stop_offset = 0, slow_spot_x = 0, slow_extra_x = 0, slow_spot_y = 0, slow_extra_y = 0, old_slow_offset = 0, slow_stop_offset = 0, maggie_spot_x = 0, maggie_x = 0, maggie_spot_y = 0, maggie_y = 0, spot_x = 0, spot_y = 0;
 	uint32_t kind_halfword = 0, kind_halfword_2 = 0, kind_halfword_3 = 0, kind_halfword_4 = 0;
@@ -839,10 +540,11 @@ void stage_8_end_reunion(struct object **p_object, uint16_t *p_u)
 			blink_flags = 0x80u;
 		OBJECT_NUMBER(9)->flags = blink_flags;
 		OBJECT_NUMBER(9)->animation_flags = blink_flags;
-		if ((ram.frame_count & 0x1Fu) != 0u)
-			return;
-		command = 0x4500u;
-		vector_queue_sound(command);
+		if ((ram.frame_count & 0x1Fu) == 0u)
+		{
+			command = 0x4500u;
+			vector_queue_sound(command);
+		}
 		return;
 	}
 	clear_child_objects();
@@ -858,17 +560,17 @@ void stage_8_end_reunion(struct object **p_object, uint16_t *p_u)
 	ram.layer_b_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
 	ram.palette_request_kind = 1u;
 	request = 0x880u;
-	u = vector_palette_request(u, request);
+	palette_job = vector_palette_request(palette_job, request);
 	ram.palette_request_kind = 1u;
 	request = 0xF8Eu;
-	vector_palette_request(u, request);
+	vector_palette_request(palette_job, request);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x8Du;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	vector_clear_layer_b();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
@@ -1041,7 +743,6 @@ void stage_8_end_reunion(struct object **p_object, uint16_t *p_u)
 	maggie_y = maggie_spot_y - 0x10u;
 	OBJECT_NUMBER(29)->y = maggie_y;
 	OBJECT_NUMBER(29)->type = -0xC;
-	object = OBJECT_NUMBER(30);
 	OBJECT_NUMBER(30)->flags = 0x80u;
 	OBJECT_NUMBER(30)->kind = 0xD3u;
 	OBJECT_NUMBER(30)->animation = 0x83u;
@@ -1054,64 +755,26 @@ void stage_8_end_reunion(struct object **p_object, uint16_t *p_u)
 	io_write16(scene_wait, 0x1C0u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_object = object;
-	*p_u = u_2;
 }
 
 /* The scene after stage 8's last boss: runs each actor by its state; when the time is up, moves to the
    power plant's area 3 with its music (8B00). */
-void stage_8_end_run_family(struct object **p_object, uint16_t *p_steps)
+void stage_8_end_run_family(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
-	uint16_t steps = (uint16_t)*p_steps;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0, x = 0;
 	struct object *object = NULL;
 	uint8_t actors_to_run = 0;
-	uint8_t old_scene_state = 0, state = 0, actors_left = 0;
+	uint8_t state = 0, actors_left = 0, old_scene_state = 0;
 	uint16_t family_wait = 0;
 
 	family_wait = io_read16(scene_wait);
 	io_write16(scene_wait, family_wait - 1u);
-	if (family_wait == 1u)
-	{
-		io_write16(scene_wait, 0xC0u);
-		vector_clear_list_1_objects();
-		scroll_x = 0xFFF0u;
-		vector_set_scroll_x(scroll_x);
-		scroll_y = 0u;
-		vector_set_scroll_y(scroll_y);
-		ram.palette_request_kind = 1u;
-		request = 0xE8Fu;
-		vector_palette_request(steps, request);
-		ram.map_scene = 0x8Du;
-		ram.map_area = 3u;
-		vector_set_layer_modes();
-		io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
-		io_write8(colour_bases_layers_a_b, 0x36u);
-		layer_and_columns = 0x26u;
-		vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
-		layer_and_columns = 0x126u;
-		vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
-		vector_clear_objects(&object, &steps);
-		record_number = 0x2726u;
-		scene_put_placement(object, record_number);
-		io_write16(scene_wait, 0x140u);
-		ram.palette_request_kind = 2u;
-		request = 0x39u;
-		steps = vector_palette_request(steps, request);
-		command = 0x8B00u;
-		vector_queue_sound(command);
-		io_write16(scene_wait, 0x140u);
-		old_scene_state = io_read8(scene_state);
-		io_write8(scene_state, old_scene_state + 1u);
-	}
-	else
+	if (family_wait != 1u)
 	{
 		object = OBJECT_NUMBER(22);
 		actors_to_run = 7u;
 		do
 		{
-			steps = stage_8_end_run_family_states_ADDRESS;
 			state = object->state;
 			switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 			{
@@ -1119,253 +782,54 @@ void stage_8_end_run_family(struct object **p_object, uint16_t *p_steps)
 				stage_8_end_actor_rest();
 				break;
 			case 2:
-				stage_8_end_walker(&object, &steps);
+				stage_8_end_walker(object);
 				break;
 			case 4:
-				stage_8_end_maggie_taker(&object, &steps);
+				stage_8_end_maggie_taker(object);
 				break;
 			case 6:
-				stage_8_end_extra(&object, &steps);
+				stage_8_end_extra(object);
 				break;
 			case 8:
-				stage_8_end_slow_extra(&object, &steps);
-				break;
-			case 10:
-			case 18:
-			case 26:
-				stage_8_end_actor_start(object);
-				break;
-			case 12:
-				stage_8_end_walker_go(object);
-				break;
-			case 14:
-				stage_8_end_walker_arrive(object);
-				break;
-			case 16:
-			case 24:
-			case 32:
-				stage_8_end_actor_done();
-				break;
-			case 20:
-				stage_8_end_extra_go(object);
-				break;
-			case 22:
-			case 30:
-				stage_8_end_extra_arrive(object);
-				break;
-			case 28:
-				stage_8_end_slow_extra_go(object);
-				break;
-			case 34:
-				stage_8_end_taker_wait(object);
-				break;
-			case 36:
-				stage_8_end_take_maggie(object);
-				break;
-			case 38:
-				stage_8_end_holding_maggie(object);
-				break;
-			case 40:
-				stage_8_end_taker_done();
-				break;
-			case -128:
-				stage_2_end_show_area_3(&object, &steps);
-				break;
-			case -126:
-				stage_2_end_put_players(object);
-				break;
-			case -124:
-			case -122:
-				stage_2_end_players_look_around(&object, &steps);
-				break;
-			case -120:
-				scene_end(&object, &steps);
-				break;
-			case -118:
-				object = stage_end_put_jumpers(object);
-				break;
-			case -116:
-				stage_end_run_jumpers(&object, &steps);
-				break;
-			case -114:
-				steps = stage_end_jumper_wait(object, steps);
-				break;
-			case -112:
-				stage_end_jumper_fly(object);
-				break;
-			case -110:
-				stage_end_jumper_last_leg(object);
-				break;
-			case -108:
-				stage_end_jumper_vanish(object);
-				break;
-			case -106:
-				scene_clear(&object, &steps);
-				break;
-			case -104:
-				stage_5_end_set_up(&object, &steps);
-				break;
-			case -102:
-				stage_end_jump_away(&object, &steps);
-				break;
-			case -100:
-				stage_5_end_show_players(&object, &steps);
-				break;
-			case -98:
-				steps = stage_5_end_fade(steps);
-				break;
-			case -96:
-				stage_5_end_finish(&object, &steps);
-				break;
-			case -94:
-				stage_6_end_start();
-				break;
-			case -92:
-				steps = stage_6_end_effect(steps);
-				break;
-			case -90:
-				stage_6_end_finish(&object, &steps);
-				break;
-			case -88:
-				stage_6_wake_set_up(&object, &steps);
-				break;
-			case -86:
-				stage_6_wake_show_players(&object, &steps);
-				break;
-			case -84:
-				stage_6_wake_start();
-				break;
-			case -82:
-				stage_6_wake_wave(&object, &steps);
-				break;
-			case -80:
-				post_bonus_2_scene_set_up(&object, &steps);
-				break;
-			case -78:
-				post_bonus_2_scene_show(&object, &steps);
-				break;
-			case -76:
-				post_bonus_2_scene_wait();
-				break;
-			case -74:
-				post_bonus_2_scene_pan();
-				break;
-			case -72:
-				post_bonus_2_scene_finish();
-				break;
-			case -70:
-				object = stage_7_scene_set_up();
-				break;
-			case -68:
-				stage_7_scene_wait_scroll();
-				break;
-			case -66:
-				stage_7_scene_wait_signal();
-				break;
-			case -64:
-				stage_7_scene_lift(&object, &steps);
-				break;
-			case -62:
-				stage_7_scene_wait_train();
-				break;
-			case -60:
-				stage_7_scene_put_chain(&object, &steps);
-				break;
-			case -58:
-				stage_7_scene_move_chain(&object, &steps);
-				break;
-			case -56:
-				stage_7_scene_chain_done();
-				break;
-			case -54:
-				stage_7_end_set_up(&object, &steps);
-				break;
-			case -52:
-				stage_7_end_show(&object, &steps);
-				break;
-			case -50:
-				stage_7_end_board(object);
-				break;
-			case -48:
-				object = stage_7_end_take_off();
-				break;
-			case -46:
-				stage_7_end_slow_down(&object, &steps);
-				break;
-			case -44:
-				stage_7_end_finish(&object, &steps);
-				break;
-			case -42:
-				stage_8_start_set_up(&object, &steps);
-				break;
-			case -40:
-				stage_8_start_show(&object, &steps);
-				break;
-			case -38:
-				stage_8_start_descend(&object, &steps);
-				break;
-			case -36:
-				stage_8_start_stop(&object, &steps);
-				break;
-			case -34:
-				object = stage_8_start_landing();
-				break;
-			case -32:
-				stage_8_start_run_off(&object, &steps);
-				break;
-			case -30:
-				stage_8_start_wait_end(&object, &steps);
-				break;
-			case -28:
-				stage_8_start_player_ride(object);
-				break;
-			case -26:
-				stage_8_start_player_drop(object);
-				break;
-			case -24:
-				stage_8_start_player_look(object);
-				break;
-			case -22:
-				stage_8_start_player_turn(object);
-				break;
-			case -20:
-				stage_8_start_player_run(object);
-				break;
-			case -18:
-				stage_8_start_player_gone(object);
-				break;
-			case -16:
-				stage_8_end_set_up(&object, &steps);
-				break;
-			case -14:
-				stage_8_end_show(&object, &steps);
-				break;
-			case -12:
-				stage_8_end_hold();
-				break;
-			case -10:
-				stage_8_end_switch_view(&object, &steps);
-				break;
-			case -8:
-				stage_8_end_show_kind_13(&object, &steps);
-				break;
-			case -6:
-				stage_8_end_reunion(&object, &steps);
-				break;
-			case -4:
-				stage_8_end_run_family(&object, &steps);
-				break;
-			case -2:
-				stage_8_end_finish(&object, &steps);
+				stage_8_end_slow_extra(object);
 				break;
 			}
 			object = AFTER(object, 1);
 			actors_left = actors_to_run;
 			actors_to_run = actors_left - 1u;
 		} while (actors_left != 1u);
+		return;
 	}
-	*p_object = object;
-	*p_steps = steps;
+	io_write16(scene_wait, 0xC0u);
+	vector_clear_list_1_objects();
+	scroll_x = 0xFFF0u;
+	vector_set_scroll_x(scroll_x);
+	scroll_y = 0u;
+	vector_set_scroll_y(scroll_y);
+	ram.palette_request_kind = 1u;
+	request = 0xE8Fu;
+	vector_palette_request(palette_job, request);
+	ram.map_scene = 0x8Du;
+	ram.map_area = 3u;
+	vector_set_layer_modes();
+	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
+	io_write8(colour_bases_layers_a_b, 0x36u);
+	layer_and_columns = 0x26u;
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	layer_and_columns = 0x126u;
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_clear_objects(&x, &u);
+	record_number = 0x2726u;
+	scene_put_placement(x, record_number);
+	io_write16(scene_wait, 0x140u);
+	ram.palette_request_kind = 2u;
+	request = 0x39u;
+	vector_palette_request(u, request);
+	command = 0x8B00u;
+	vector_queue_sound(command);
+	io_write16(scene_wait, 0x140u);
+	old_scene_state = io_read8(scene_state);
+	io_write8(scene_state, old_scene_state + 1u);
 }
 
 /* The scene after stage 8's last boss: an actor that does nothing. */
@@ -1374,252 +838,26 @@ void stage_8_end_actor_rest(void)
 }
 
 /* The scene after stage 8's last boss: a player walking in, by its step. */
-void stage_8_end_walker(struct object **p_object, uint16_t *p_walker_steps)
+void stage_8_end_walker(struct object *object)
 {
-	struct object *object = *p_object;
-	uint16_t walker_steps = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		walker_steps = stage_8_end_walker_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-		case 8:
-		case 16:
-			stage_8_end_actor_start(object);
-			break;
-		case 2:
-			stage_8_end_walker_go(object);
-			break;
-		case 4:
-			stage_8_end_walker_arrive(object);
-			break;
-		case 6:
-		case 14:
-		case 22:
-			stage_8_end_actor_done();
-			break;
-		case 10:
-			stage_8_end_extra_go(object);
-			break;
-		case 12:
-		case 20:
-			stage_8_end_extra_arrive(object);
-			break;
-		case 18:
-			stage_8_end_slow_extra_go(object);
-			break;
-		case 24:
-			stage_8_end_taker_wait(object);
-			break;
-		case 26:
-			stage_8_end_take_maggie(object);
-			break;
-		case 28:
-			stage_8_end_holding_maggie(object);
-			break;
-		case 30:
-			stage_8_end_taker_done();
-			break;
-		case -128:
-			object = stage_end_put_jumpers(object);
-			break;
-		case -126:
-			stage_end_run_jumpers(&object, &walker_steps);
-			break;
-		case -124:
-			walker_steps = stage_end_jumper_wait(object, walker_steps);
-			break;
-		case -122:
-			stage_end_jumper_fly(object);
-			break;
-		case -120:
-			stage_end_jumper_last_leg(object);
-			break;
-		case -118:
-			stage_end_jumper_vanish(object);
-			break;
-		case -116:
-			scene_clear(&object, &walker_steps);
-			break;
-		case -114:
-			stage_5_end_set_up(&object, &walker_steps);
-			break;
-		case -112:
-			stage_end_jump_away(&object, &walker_steps);
-			break;
-		case -110:
-			stage_5_end_show_players(&object, &walker_steps);
-			break;
-		case -108:
-			walker_steps = stage_5_end_fade(walker_steps);
-			break;
-		case -106:
-			stage_5_end_finish(&object, &walker_steps);
-			break;
-		case -104:
-			stage_6_end_start();
-			break;
-		case -102:
-			walker_steps = stage_6_end_effect(walker_steps);
-			break;
-		case -100:
-			stage_6_end_finish(&object, &walker_steps);
-			break;
-		case -98:
-			stage_6_wake_set_up(&object, &walker_steps);
-			break;
-		case -96:
-			stage_6_wake_show_players(&object, &walker_steps);
-			break;
-		case -94:
-			stage_6_wake_start();
-			break;
-		case -92:
-			stage_6_wake_wave(&object, &walker_steps);
-			break;
-		case -90:
-			post_bonus_2_scene_set_up(&object, &walker_steps);
-			break;
-		case -88:
-			post_bonus_2_scene_show(&object, &walker_steps);
-			break;
-		case -86:
-			post_bonus_2_scene_wait();
-			break;
-		case -84:
-			post_bonus_2_scene_pan();
-			break;
-		case -82:
-			post_bonus_2_scene_finish();
-			break;
-		case -80:
-			object = stage_7_scene_set_up();
-			break;
-		case -78:
-			stage_7_scene_wait_scroll();
-			break;
-		case -76:
-			stage_7_scene_wait_signal();
-			break;
-		case -74:
-			stage_7_scene_lift(&object, &walker_steps);
-			break;
-		case -72:
-			stage_7_scene_wait_train();
-			break;
-		case -70:
-			stage_7_scene_put_chain(&object, &walker_steps);
-			break;
-		case -68:
-			stage_7_scene_move_chain(&object, &walker_steps);
-			break;
-		case -66:
-			stage_7_scene_chain_done();
-			break;
-		case -64:
-			stage_7_end_set_up(&object, &walker_steps);
-			break;
-		case -62:
-			stage_7_end_show(&object, &walker_steps);
-			break;
-		case -60:
-			stage_7_end_board(object);
-			break;
-		case -58:
-			object = stage_7_end_take_off();
-			break;
-		case -56:
-			stage_7_end_slow_down(&object, &walker_steps);
-			break;
-		case -54:
-			stage_7_end_finish(&object, &walker_steps);
-			break;
-		case -52:
-			stage_8_start_set_up(&object, &walker_steps);
-			break;
-		case -50:
-			stage_8_start_show(&object, &walker_steps);
-			break;
-		case -48:
-			stage_8_start_descend(&object, &walker_steps);
-			break;
-		case -46:
-			stage_8_start_stop(&object, &walker_steps);
-			break;
-		case -44:
-			object = stage_8_start_landing();
-			break;
-		case -42:
-			stage_8_start_run_off(&object, &walker_steps);
-			break;
-		case -40:
-			stage_8_start_wait_end(&object, &walker_steps);
-			break;
-		case -38:
-			stage_8_start_player_ride(object);
-			break;
-		case -36:
-			stage_8_start_player_drop(object);
-			break;
-		case -34:
-			stage_8_start_player_look(object);
-			break;
-		case -32:
-			stage_8_start_player_turn(object);
-			break;
-		case -30:
-			stage_8_start_player_run(object);
-			break;
-		case -28:
-			stage_8_start_player_gone(object);
-			break;
-		case -26:
-			stage_8_end_set_up(&object, &walker_steps);
-			break;
-		case -24:
-			stage_8_end_show(&object, &walker_steps);
-			break;
-		case -22:
-			stage_8_end_hold();
-			break;
-		case -20:
-			stage_8_end_switch_view(&object, &walker_steps);
-			break;
-		case -18:
-			stage_8_end_show_kind_13(&object, &walker_steps);
-			break;
-		case -16:
-			stage_8_end_reunion(&object, &walker_steps);
-			break;
-		case -14:
-			stage_8_end_run_family(&object, &walker_steps);
-			break;
-		case -12:
-			stage_8_end_finish(&object, &walker_steps);
-			break;
-		case -10:
-			stage_8_end_actor_rest();
-			break;
-		case -8:
-			continue;
-		case -6:
-			stage_8_end_maggie_taker(&object, &walker_steps);
-			break;
-		case -4:
-			stage_8_end_extra(&object, &walker_steps);
-			break;
-		case -2:
-			stage_8_end_slow_extra(&object, &walker_steps);
-			break;
-		}
-		break;
+	case 0:
+		stage_8_end_actor_start(object);
+		return;
+	case 2:
+		stage_8_end_walker_go(object);
+		return;
+	case 4:
+		stage_8_end_walker_arrive(object);
+		return;
+	case 6:
+		stage_8_end_actor_done();
+		return;
 	}
-	*p_object = object;
-	*p_walker_steps = walker_steps;
 }
 
 /* The scene after stage 8's last boss: an actor's 32-frame wait. */
@@ -1677,240 +915,26 @@ void stage_8_end_actor_done(void)
 }
 
 /* The scene after stage 8's last boss: an extra character walking in, by its step. */
-void stage_8_end_extra(struct object **p_object, uint16_t *p_extra_steps)
+void stage_8_end_extra(struct object *object)
 {
-	struct object *object = *p_object;
-	uint16_t extra_steps = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		extra_steps = stage_8_end_extra_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case -8:
-		case 0:
-		case 8:
-			stage_8_end_actor_start(object);
-			break;
-		case 2:
-			stage_8_end_extra_go(object);
-			break;
-		case 4:
-		case 12:
-			stage_8_end_extra_arrive(object);
-			break;
-		case -2:
-		case 6:
-		case 14:
-			stage_8_end_actor_done();
-			break;
-		case 10:
-			stage_8_end_slow_extra_go(object);
-			break;
-		case 16:
-			stage_8_end_taker_wait(object);
-			break;
-		case 18:
-			stage_8_end_take_maggie(object);
-			break;
-		case 20:
-			stage_8_end_holding_maggie(object);
-			break;
-		case 22:
-			stage_8_end_taker_done();
-			break;
-		case -128:
-			stage_end_jumper_last_leg(object);
-			break;
-		case -126:
-			stage_end_jumper_vanish(object);
-			break;
-		case -124:
-			scene_clear(&object, &extra_steps);
-			break;
-		case -122:
-			stage_5_end_set_up(&object, &extra_steps);
-			break;
-		case -120:
-			stage_end_jump_away(&object, &extra_steps);
-			break;
-		case -118:
-			stage_5_end_show_players(&object, &extra_steps);
-			break;
-		case -116:
-			extra_steps = stage_5_end_fade(extra_steps);
-			break;
-		case -114:
-			stage_5_end_finish(&object, &extra_steps);
-			break;
-		case -112:
-			stage_6_end_start();
-			break;
-		case -110:
-			extra_steps = stage_6_end_effect(extra_steps);
-			break;
-		case -108:
-			stage_6_end_finish(&object, &extra_steps);
-			break;
-		case -106:
-			stage_6_wake_set_up(&object, &extra_steps);
-			break;
-		case -104:
-			stage_6_wake_show_players(&object, &extra_steps);
-			break;
-		case -102:
-			stage_6_wake_start();
-			break;
-		case -100:
-			stage_6_wake_wave(&object, &extra_steps);
-			break;
-		case -98:
-			post_bonus_2_scene_set_up(&object, &extra_steps);
-			break;
-		case -96:
-			post_bonus_2_scene_show(&object, &extra_steps);
-			break;
-		case -94:
-			post_bonus_2_scene_wait();
-			break;
-		case -92:
-			post_bonus_2_scene_pan();
-			break;
-		case -90:
-			post_bonus_2_scene_finish();
-			break;
-		case -88:
-			object = stage_7_scene_set_up();
-			break;
-		case -86:
-			stage_7_scene_wait_scroll();
-			break;
-		case -84:
-			stage_7_scene_wait_signal();
-			break;
-		case -82:
-			stage_7_scene_lift(&object, &extra_steps);
-			break;
-		case -80:
-			stage_7_scene_wait_train();
-			break;
-		case -78:
-			stage_7_scene_put_chain(&object, &extra_steps);
-			break;
-		case -76:
-			stage_7_scene_move_chain(&object, &extra_steps);
-			break;
-		case -74:
-			stage_7_scene_chain_done();
-			break;
-		case -72:
-			stage_7_end_set_up(&object, &extra_steps);
-			break;
-		case -70:
-			stage_7_end_show(&object, &extra_steps);
-			break;
-		case -68:
-			stage_7_end_board(object);
-			break;
-		case -66:
-			object = stage_7_end_take_off();
-			break;
-		case -64:
-			stage_7_end_slow_down(&object, &extra_steps);
-			break;
-		case -62:
-			stage_7_end_finish(&object, &extra_steps);
-			break;
-		case -60:
-			stage_8_start_set_up(&object, &extra_steps);
-			break;
-		case -58:
-			stage_8_start_show(&object, &extra_steps);
-			break;
-		case -56:
-			stage_8_start_descend(&object, &extra_steps);
-			break;
-		case -54:
-			stage_8_start_stop(&object, &extra_steps);
-			break;
-		case -52:
-			object = stage_8_start_landing();
-			break;
-		case -50:
-			stage_8_start_run_off(&object, &extra_steps);
-			break;
-		case -48:
-			stage_8_start_wait_end(&object, &extra_steps);
-			break;
-		case -46:
-			stage_8_start_player_ride(object);
-			break;
-		case -44:
-			stage_8_start_player_drop(object);
-			break;
-		case -42:
-			stage_8_start_player_look(object);
-			break;
-		case -40:
-			stage_8_start_player_turn(object);
-			break;
-		case -38:
-			stage_8_start_player_run(object);
-			break;
-		case -36:
-			stage_8_start_player_gone(object);
-			break;
-		case -34:
-			stage_8_end_set_up(&object, &extra_steps);
-			break;
-		case -32:
-			stage_8_end_show(&object, &extra_steps);
-			break;
-		case -30:
-			stage_8_end_hold();
-			break;
-		case -28:
-			stage_8_end_switch_view(&object, &extra_steps);
-			break;
-		case -26:
-			stage_8_end_show_kind_13(&object, &extra_steps);
-			break;
-		case -24:
-			stage_8_end_reunion(&object, &extra_steps);
-			break;
-		case -22:
-			stage_8_end_run_family(&object, &extra_steps);
-			break;
-		case -20:
-			stage_8_end_finish(&object, &extra_steps);
-			break;
-		case -18:
-			stage_8_end_actor_rest();
-			break;
-		case -16:
-			stage_8_end_walker(&object, &extra_steps);
-			break;
-		case -14:
-			stage_8_end_maggie_taker(&object, &extra_steps);
-			break;
-		case -12:
-			continue;
-		case -10:
-			stage_8_end_slow_extra(&object, &extra_steps);
-			break;
-		case -6:
-			stage_8_end_walker_go(object);
-			break;
-		case -4:
-			stage_8_end_walker_arrive(object);
-			break;
-		}
-		break;
+	case 0:
+		stage_8_end_actor_start(object);
+		return;
+	case 2:
+		stage_8_end_extra_go(object);
+		return;
+	case 4:
+		stage_8_end_extra_arrive(object);
+		return;
+	case 6:
+		stage_8_end_actor_done();
+		return;
 	}
-	*p_object = object;
-	*p_extra_steps = extra_steps;
 }
 
 /* The scene after stage 8's last boss: after the wait, the extra walks in. */
@@ -1951,228 +975,26 @@ void stage_8_end_extra_arrive(struct object *object)
 }
 
 /* The scene after stage 8's last boss: the slow extra walking in, by its step. */
-void stage_8_end_slow_extra(struct object **p_object, uint16_t *p_slow_extra_steps)
+void stage_8_end_slow_extra(struct object *object)
 {
-	struct object *object = *p_object;
-	uint16_t slow_extra_steps = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		slow_extra_steps = stage_8_end_slow_extra_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case -16:
-		case -8:
-		case 0:
-			stage_8_end_actor_start(object);
-			break;
-		case 2:
-			stage_8_end_slow_extra_go(object);
-			break;
-		case -4:
-		case 4:
-			stage_8_end_extra_arrive(object);
-			break;
-		case -10:
-		case -2:
-		case 6:
-			stage_8_end_actor_done();
-			break;
-		case 8:
-			stage_8_end_taker_wait(object);
-			break;
-		case 10:
-			stage_8_end_take_maggie(object);
-			break;
-		case 12:
-			stage_8_end_holding_maggie(object);
-			break;
-		case 14:
-			stage_8_end_taker_done();
-			break;
-		case -128:
-			stage_end_jump_away(&object, &slow_extra_steps);
-			break;
-		case -126:
-			stage_5_end_show_players(&object, &slow_extra_steps);
-			break;
-		case -124:
-			slow_extra_steps = stage_5_end_fade(slow_extra_steps);
-			break;
-		case -122:
-			stage_5_end_finish(&object, &slow_extra_steps);
-			break;
-		case -120:
-			stage_6_end_start();
-			break;
-		case -118:
-			slow_extra_steps = stage_6_end_effect(slow_extra_steps);
-			break;
-		case -116:
-			stage_6_end_finish(&object, &slow_extra_steps);
-			break;
-		case -114:
-			stage_6_wake_set_up(&object, &slow_extra_steps);
-			break;
-		case -112:
-			stage_6_wake_show_players(&object, &slow_extra_steps);
-			break;
-		case -110:
-			stage_6_wake_start();
-			break;
-		case -108:
-			stage_6_wake_wave(&object, &slow_extra_steps);
-			break;
-		case -106:
-			post_bonus_2_scene_set_up(&object, &slow_extra_steps);
-			break;
-		case -104:
-			post_bonus_2_scene_show(&object, &slow_extra_steps);
-			break;
-		case -102:
-			post_bonus_2_scene_wait();
-			break;
-		case -100:
-			post_bonus_2_scene_pan();
-			break;
-		case -98:
-			post_bonus_2_scene_finish();
-			break;
-		case -96:
-			object = stage_7_scene_set_up();
-			break;
-		case -94:
-			stage_7_scene_wait_scroll();
-			break;
-		case -92:
-			stage_7_scene_wait_signal();
-			break;
-		case -90:
-			stage_7_scene_lift(&object, &slow_extra_steps);
-			break;
-		case -88:
-			stage_7_scene_wait_train();
-			break;
-		case -86:
-			stage_7_scene_put_chain(&object, &slow_extra_steps);
-			break;
-		case -84:
-			stage_7_scene_move_chain(&object, &slow_extra_steps);
-			break;
-		case -82:
-			stage_7_scene_chain_done();
-			break;
-		case -80:
-			stage_7_end_set_up(&object, &slow_extra_steps);
-			break;
-		case -78:
-			stage_7_end_show(&object, &slow_extra_steps);
-			break;
-		case -76:
-			stage_7_end_board(object);
-			break;
-		case -74:
-			object = stage_7_end_take_off();
-			break;
-		case -72:
-			stage_7_end_slow_down(&object, &slow_extra_steps);
-			break;
-		case -70:
-			stage_7_end_finish(&object, &slow_extra_steps);
-			break;
-		case -68:
-			stage_8_start_set_up(&object, &slow_extra_steps);
-			break;
-		case -66:
-			stage_8_start_show(&object, &slow_extra_steps);
-			break;
-		case -64:
-			stage_8_start_descend(&object, &slow_extra_steps);
-			break;
-		case -62:
-			stage_8_start_stop(&object, &slow_extra_steps);
-			break;
-		case -60:
-			object = stage_8_start_landing();
-			break;
-		case -58:
-			stage_8_start_run_off(&object, &slow_extra_steps);
-			break;
-		case -56:
-			stage_8_start_wait_end(&object, &slow_extra_steps);
-			break;
-		case -54:
-			stage_8_start_player_ride(object);
-			break;
-		case -52:
-			stage_8_start_player_drop(object);
-			break;
-		case -50:
-			stage_8_start_player_look(object);
-			break;
-		case -48:
-			stage_8_start_player_turn(object);
-			break;
-		case -46:
-			stage_8_start_player_run(object);
-			break;
-		case -44:
-			stage_8_start_player_gone(object);
-			break;
-		case -42:
-			stage_8_end_set_up(&object, &slow_extra_steps);
-			break;
-		case -40:
-			stage_8_end_show(&object, &slow_extra_steps);
-			break;
-		case -38:
-			stage_8_end_hold();
-			break;
-		case -36:
-			stage_8_end_switch_view(&object, &slow_extra_steps);
-			break;
-		case -34:
-			stage_8_end_show_kind_13(&object, &slow_extra_steps);
-			break;
-		case -32:
-			stage_8_end_reunion(&object, &slow_extra_steps);
-			break;
-		case -30:
-			stage_8_end_run_family(&object, &slow_extra_steps);
-			break;
-		case -28:
-			stage_8_end_finish(&object, &slow_extra_steps);
-			break;
-		case -26:
-			stage_8_end_actor_rest();
-			break;
-		case -24:
-			stage_8_end_walker(&object, &slow_extra_steps);
-			break;
-		case -22:
-			stage_8_end_maggie_taker(&object, &slow_extra_steps);
-			break;
-		case -20:
-			stage_8_end_extra(&object, &slow_extra_steps);
-			break;
-		case -18:
-			continue;
-		case -14:
-			stage_8_end_walker_go(object);
-			break;
-		case -12:
-			stage_8_end_walker_arrive(object);
-			break;
-		case -6:
-			stage_8_end_extra_go(object);
-			break;
-		}
-		break;
+	case 0:
+		stage_8_end_actor_start(object);
+		return;
+	case 2:
+		stage_8_end_slow_extra_go(object);
+		return;
+	case 4:
+		stage_8_end_extra_arrive(object);
+		return;
+	case 6:
+		stage_8_end_actor_done();
+		return;
 	}
-	*p_object = object;
-	*p_slow_extra_steps = slow_extra_steps;
 }
 
 /* The scene after stage 8's last boss: after the wait, the slow extra walks in. */
@@ -2191,216 +1013,26 @@ void stage_8_end_slow_extra_go(struct object *object)
 }
 
 /* The scene after stage 8's last boss: the player picked to get Maggie, by its step. */
-void stage_8_end_maggie_taker(struct object **p_object, uint16_t *p_taker_steps)
+void stage_8_end_maggie_taker(struct object *object)
 {
-	struct object *object = *p_object;
-	uint16_t taker_steps = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		taker_steps = stage_8_end_maggie_taker_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			stage_8_end_taker_wait(object);
-			break;
-		case 2:
-			stage_8_end_take_maggie(object);
-			break;
-		case 4:
-			stage_8_end_holding_maggie(object);
-			break;
-		case 6:
-			stage_8_end_taker_done();
-			break;
-		case -128:
-			stage_6_end_start();
-			break;
-		case -126:
-			taker_steps = stage_6_end_effect(taker_steps);
-			break;
-		case -124:
-			stage_6_end_finish(&object, &taker_steps);
-			break;
-		case -122:
-			stage_6_wake_set_up(&object, &taker_steps);
-			break;
-		case -120:
-			stage_6_wake_show_players(&object, &taker_steps);
-			break;
-		case -118:
-			stage_6_wake_start();
-			break;
-		case -116:
-			stage_6_wake_wave(&object, &taker_steps);
-			break;
-		case -114:
-			post_bonus_2_scene_set_up(&object, &taker_steps);
-			break;
-		case -112:
-			post_bonus_2_scene_show(&object, &taker_steps);
-			break;
-		case -110:
-			post_bonus_2_scene_wait();
-			break;
-		case -108:
-			post_bonus_2_scene_pan();
-			break;
-		case -106:
-			post_bonus_2_scene_finish();
-			break;
-		case -104:
-			object = stage_7_scene_set_up();
-			break;
-		case -102:
-			stage_7_scene_wait_scroll();
-			break;
-		case -100:
-			stage_7_scene_wait_signal();
-			break;
-		case -98:
-			stage_7_scene_lift(&object, &taker_steps);
-			break;
-		case -96:
-			stage_7_scene_wait_train();
-			break;
-		case -94:
-			stage_7_scene_put_chain(&object, &taker_steps);
-			break;
-		case -92:
-			stage_7_scene_move_chain(&object, &taker_steps);
-			break;
-		case -90:
-			stage_7_scene_chain_done();
-			break;
-		case -88:
-			stage_7_end_set_up(&object, &taker_steps);
-			break;
-		case -86:
-			stage_7_end_show(&object, &taker_steps);
-			break;
-		case -84:
-			stage_7_end_board(object);
-			break;
-		case -82:
-			object = stage_7_end_take_off();
-			break;
-		case -80:
-			stage_7_end_slow_down(&object, &taker_steps);
-			break;
-		case -78:
-			stage_7_end_finish(&object, &taker_steps);
-			break;
-		case -76:
-			stage_8_start_set_up(&object, &taker_steps);
-			break;
-		case -74:
-			stage_8_start_show(&object, &taker_steps);
-			break;
-		case -72:
-			stage_8_start_descend(&object, &taker_steps);
-			break;
-		case -70:
-			stage_8_start_stop(&object, &taker_steps);
-			break;
-		case -68:
-			object = stage_8_start_landing();
-			break;
-		case -66:
-			stage_8_start_run_off(&object, &taker_steps);
-			break;
-		case -64:
-			stage_8_start_wait_end(&object, &taker_steps);
-			break;
-		case -62:
-			stage_8_start_player_ride(object);
-			break;
-		case -60:
-			stage_8_start_player_drop(object);
-			break;
-		case -58:
-			stage_8_start_player_look(object);
-			break;
-		case -56:
-			stage_8_start_player_turn(object);
-			break;
-		case -54:
-			stage_8_start_player_run(object);
-			break;
-		case -52:
-			stage_8_start_player_gone(object);
-			break;
-		case -50:
-			stage_8_end_set_up(&object, &taker_steps);
-			break;
-		case -48:
-			stage_8_end_show(&object, &taker_steps);
-			break;
-		case -46:
-			stage_8_end_hold();
-			break;
-		case -44:
-			stage_8_end_switch_view(&object, &taker_steps);
-			break;
-		case -42:
-			stage_8_end_show_kind_13(&object, &taker_steps);
-			break;
-		case -40:
-			stage_8_end_reunion(&object, &taker_steps);
-			break;
-		case -38:
-			stage_8_end_run_family(&object, &taker_steps);
-			break;
-		case -36:
-			stage_8_end_finish(&object, &taker_steps);
-			break;
-		case -34:
-			stage_8_end_actor_rest();
-			break;
-		case -32:
-			stage_8_end_walker(&object, &taker_steps);
-			break;
-		case -30:
-			continue;
-		case -28:
-			stage_8_end_extra(&object, &taker_steps);
-			break;
-		case -26:
-			stage_8_end_slow_extra(&object, &taker_steps);
-			break;
-		case -24:
-		case -16:
-		case -8:
-			stage_8_end_actor_start(object);
-			break;
-		case -22:
-			stage_8_end_walker_go(object);
-			break;
-		case -20:
-			stage_8_end_walker_arrive(object);
-			break;
-		case -18:
-		case -10:
-		case -2:
-			stage_8_end_actor_done();
-			break;
-		case -14:
-			stage_8_end_extra_go(object);
-			break;
-		case -12:
-		case -4:
-			stage_8_end_extra_arrive(object);
-			break;
-		case -6:
-			stage_8_end_slow_extra_go(object);
-			break;
-		}
-		break;
+	case 0:
+		stage_8_end_taker_wait(object);
+		return;
+	case 2:
+		stage_8_end_take_maggie(object);
+		return;
+	case 4:
+		stage_8_end_holding_maggie(object);
+		return;
+	case 6:
+		stage_8_end_taker_done();
+		return;
 	}
-	*p_object = object;
-	*p_taker_steps = taker_steps;
 }
 
 /* The scene after stage 8's last boss: the picked player waits 128 frames. */
@@ -2462,11 +1094,9 @@ void stage_8_end_taker_done(void)
 }
 
 /* The scene after stage 8's last boss: waits in area 3, then it is over. */
-void stage_8_end_finish(struct object **p_x, uint16_t *p_u)
+void stage_8_end_finish(void)
 {
-	struct object *x = *p_x;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
 	uint16_t finish_wait = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -2475,16 +1105,15 @@ void stage_8_end_finish(struct object **p_x, uint16_t *p_u)
 	io_write16(scene_wait, finish_wait - 1u);
 	if (finish_wait == 1u)
 	{
-		vector_clear_objects(&x, &u);
+		vector_clear_objects(&ignored16, &ignored16_2);
 		ram.scene_running = 0u;
+		return;
 	}
-	else if ((ram.frame_count & 0x1Fu) == 0u)
+	if ((ram.frame_count & 0x1Fu) == 0u)
 	{
 		command = 0x4500u;
 		vector_queue_sound(command);
 	}
-	*p_x = x;
-	*p_u = u;
 }
 
 /* Unused: would blink an object by the frame and play a sound (4500) every 32 frames. */

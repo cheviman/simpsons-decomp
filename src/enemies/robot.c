@@ -519,7 +519,7 @@ void robot_shock_91_begin(struct object *object)
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_91. */
-struct object *robot_shock_91_sparks(struct object *object, struct object *steps)
+uint16_t robot_shock_91_sparks(struct object *object, struct object *steps)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
@@ -535,7 +535,7 @@ struct object *robot_shock_91_sparks(struct object *object, struct object *steps
 			action_step = object->action_step;
 			object->action_step = action_step + 1u;
 		}
-		return steps;
+		return ADDRESS(steps);
 	}
 	frame = object->frame;
 	if (frame == 6u)
@@ -554,7 +554,7 @@ struct object *robot_shock_91_sparks(struct object *object, struct object *steps
 		action_step_2 = object->action_step;
 		object->action_step = action_step_2 + 1u;
 	}
-	return steps;
+	return ADDRESS(steps);
 }
 
 /* The robot's own hit reaction (step 4), by field 29. */
@@ -596,7 +596,7 @@ void robot_hit_reaction(struct object *object)
 void robot_hit_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t vitality = 0, action_step = 0;
 	uint16_t hit_box = 0;
 
@@ -606,7 +606,7 @@ void robot_hit_land(struct object *object)
 	vector_set_hit_box(object);
 	command = 0x6300u;
 	vector_queue_sound(command);
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->x_speed = 0;

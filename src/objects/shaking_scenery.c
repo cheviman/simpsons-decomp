@@ -90,10 +90,9 @@ uint16_t shaken_object_wait(struct object *object)
 void shaken_object_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->flags = 0x88u;
@@ -108,10 +107,10 @@ void shaken_object_fall(struct object *object)
 uint16_t shaken_object_land(struct object *object, uint16_t states)
 {
 	uint32_t negative = 0, carry = 0;
-	uint16_t child_object = 0, floor_cell = 0, ignored16 = 0;
+	uint16_t child_object = 0, floor_cell = 0;
 	struct object *chaser = NULL;
 
-	vector_apply_gravity(object, &ignored16, &carry);
+	carry = vector_apply_gravity(object);
 	if (carry == 0u)
 		return states;
 	object->x_speed = 0;
@@ -303,12 +302,6 @@ uint16_t shaking_scenery_shake_steps(struct object *object)
 	case 8:
 		shaking_scenery_shake_end(object);
 		return step_handlers;
-	case 10:
-		return shaking_scenery_drop_bit(object);
-	case 12:
-	case 32:
-		shaking_scenery_recover(object);
-		return step_handlers;
 	}
 	unreachable();
 }
@@ -405,32 +398,16 @@ uint16_t shaking_scenery_hit_from_above_steps(struct object *object)
 	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
 	case 0:
-		return shaking_scenery_drop_bit(object);
+		return ADDRESS(shaking_scenery_drop_bit(object));
 	case 2:
-	case 22:
 		shaking_scenery_recover(object);
-		return action_handlers;
-	case -10:
-		shaking_scenery_shake(object);
-		return action_handlers;
-	case -8:
-		shaking_scenery_shake_second(object);
-		return action_handlers;
-	case -6:
-		shaking_scenery_shake_third(object);
-		return action_handlers;
-	case -4:
-		shaking_scenery_shake_fourth(object);
-		return action_handlers;
-	case -2:
-		shaking_scenery_shake_end(object);
 		return action_handlers;
 	}
 	unreachable();
 }
 
 /* Shows its hit animation and drops a small piece. */
-uint16_t shaking_scenery_drop_bit(struct object *object)
+struct object *shaking_scenery_drop_bit(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -447,11 +424,11 @@ uint16_t shaking_scenery_drop_bit(struct object *object)
 	{
 		leftover_y = shaking_scenery_bit_2_ADDRESS;
 		vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found);
-		return ADDRESS(dropped_bit);
+		return dropped_bit;
 	}
 	leftover_y = shaking_scenery_bit_1_ADDRESS;
 	vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found);
-	return ADDRESS(dropped_bit);
+	return dropped_bit;
 }
 
 /* Runs the reaction to a hit by field 28. */
@@ -466,7 +443,6 @@ uint16_t shaking_scenery_hit_steps(struct object *object)
 	{
 	case 0:
 		return ADDRESS(shaking_scenery_drop_food(object));
-	case -18:
 	case 2:
 		shaking_scenery_recover(object);
 		return action_handlers;

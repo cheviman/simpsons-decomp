@@ -93,12 +93,6 @@ void unused_obstacle_update(struct object *object, uint8_t state)
 	case 2:
 		unused_obstacle_idle();
 		break;
-	case 4:
-		unused_obstacle_break(object);
-		break;
-	case 6:
-		unused_obstacle_break_end(object);
-		break;
 	case -4:
 	case -2:
 		unused_obstacle_break_steps(object);
@@ -112,29 +106,16 @@ void unused_obstacle_break_steps(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			unused_obstacle_break(object);
-			return;
-		case 2:
-			break;
-		case -8:
-		case -6:
-			continue;
-		case -4:
-			unused_obstacle_start(object);
-			return;
-		case -2:
-			unused_obstacle_idle();
-			return;
-		}
-		break;
+	case 0:
+		unused_obstacle_break(object);
+		return;
+	case 2:
+		unused_obstacle_break_end(object);
+		return;
 	}
-	unused_obstacle_break_end(object);
 }
 
 /* Unused: breaks the obstacle with sound 6C00. */

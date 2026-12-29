@@ -12,15 +12,15 @@
 #include "game.h"
 
 /* Runs stage 1's closing story on the actor at 5640 */
-uint16_t story_stage_1_end(uint16_t object_2)
+void story_stage_1_end(void)
 {
+	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x10u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &ignored16);
 }
 
 /* Stage 2's events while it plays: the actor at 5640 on its script */
@@ -236,15 +236,15 @@ void story_extra_actor_3(struct object **p_object, uint16_t *p_object_2)
 }
 
 /* Runs stage 5's closing story on the actor at 5640 */
-uint16_t story_stage_5_end(uint16_t object_2)
+void story_stage_5_end(void)
 {
+	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object_2, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x24u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &ignored16);
 }
 
 /* Stage 7's events: the actor at 5640 on stage 4's script */
@@ -259,15 +259,15 @@ void stage_7_events(void)
 }
 
 /* Runs stage 7's closing story on the actor at 5640 */
-uint16_t story_stage_7_end(uint16_t object_2)
+void story_stage_7_end(void)
 {
+	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(32);
 	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(32)));
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x34u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &ignored16);
 }
 
 /* Stage 6's events: the actor at 5640 on its script */
@@ -304,14 +304,14 @@ void stage_3_cemetery_events(void)
 }
 
 /* Runs stage 3's closing story on the actor at 5640 */
-uint16_t story_stage_3_end(uint16_t object_2)
+void story_stage_3_end(void)
 {
+	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x58u;
-	story_actor_run(&object, &object_2);
-	return object_2;
+	story_actor_run(&object, &ignored16);
 }
 
 /* Stage 8's events: the actor at 5640 on its script */
@@ -340,12 +340,12 @@ void stage_8_events(void)
 }
 
 /* Runs the story after Mr. Burns' robot, the players' second sprites lined up by the object in 1852 */
-uint16_t story_stage_8_end(void)
+void story_stage_8_end(void)
 {
 	uint32_t none_left = 0;
 	uint8_t flags = 0, noted_x_high = 0, noted_x_low = 0, speed_high = 0, speed_low = 0;
-	uint16_t noted_actor = 0;
-	struct object *actor = NULL, *player = NULL;
+	uint16_t ignored16 = 0;
+	struct object *actor = NULL, *noted_actor = NULL, *player = NULL;
 	struct object *saved_actor = NULL;
 	uint8_t flags_2 = 0, kind = 0;
 	uint16_t noted_object = 0, noted_x = 0, kind_offset = 0, noted_again = 0, noted_x_again = 0, partner_x = 0, noted_y = 0, partner_y = 0;
@@ -353,8 +353,8 @@ uint16_t story_stage_8_end(void)
 	actor = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
 	noted_object = io_read16(stage_kept_object);
-	noted_actor = noted_object;
-	noted_x = OBJECT(noted_actor)->x;
+	noted_actor = OBJECT(noted_object);
+	noted_x = noted_actor->x;
 	noted_x_high = (uint8_t)(noted_x >> 8);
 	noted_x_low = (uint8_t)noted_x;
 	if ((int16_t)(((uint32_t)noted_x_high << 8) | noted_x_low) < 0xAF)
@@ -383,11 +383,11 @@ uint16_t story_stage_8_end(void)
 			kind = player->kind;
 			kind_offset = (int8_t)((((((uint32_t)kind << 1) << 1) << 1) << 1) << 1);
 			noted_again = io_read16(stage_kept_object);
-			noted_actor = noted_again;
-			noted_x_again = OBJECT(noted_actor)->x;
+			noted_actor = OBJECT(noted_again);
+			noted_x_again = noted_actor->x;
 			partner_x = kind_offset + noted_x_again;
 			AFTER(player, 1)->x = partner_x;
-			noted_y = OBJECT(noted_actor)->y;
+			noted_y = noted_actor->y;
 			partner_y = noted_y + 0x10u;
 			AFTER(player, 1)->y = partner_y;
 		}
@@ -395,16 +395,16 @@ uint16_t story_stage_8_end(void)
 	} while (none_left == 0u);
 	actor = saved_actor;
 	actor->story_actor.script_number = 0x60u;
-	story_actor_run(&actor, &noted_actor);
-	return noted_actor;
+	story_actor_run(&actor, &ignored16);
 }
 
 /* Runs the story before Mr. Burns' robot, each player's second sprite put at its character's place on
    the screen */
-uint16_t story_burns_robot_entrance(uint16_t object_2)
+void story_burns_robot_entrance(void)
 {
 	uint32_t none_left = 0;
 	uint8_t camera_x_high = 0, camera_x_low = 0, flags = 0, speed_high = 0, speed_low = 0;
+	uint16_t ignored16 = 0;
 	struct object *actor = NULL, *player = NULL;
 	struct object *saved_actor = NULL;
 	uint8_t flags_2 = 0, kind = 0;
@@ -449,12 +449,11 @@ uint16_t story_burns_robot_entrance(uint16_t object_2)
 	} while (none_left == 0u);
 	actor = saved_actor;
 	actor->story_actor.acceleration_y = 0x100;
-	story_actor_run(&actor, &object_2);
-	return object_2;
+	story_actor_run(&actor, &ignored16);
 }
 
 /* Copies the scene's 8 bytes of settings to 1840-1847 and clears the stories' flags */
-void scene_load_story_settings(uint16_t *p_copy_to, uint16_t *p_count)
+void scene_load_story_settings(void)
 {
 	uint16_t copy_to = 0, count = 0, settings = 0;
 	uint8_t discarded_read = 0, discarded_read_2 = 0, discarded_read_3 = 0, discarded_read_4 = 0;
@@ -477,7 +476,4 @@ void scene_load_story_settings(uint16_t *p_copy_to, uint16_t *p_count)
 	io_write8(0x1850u, 0u);
 	discarded_read_4 = io_read8(player_balloons_off);
 	io_write8(player_balloons_off, 0u);
-	leftover_y = settings;
-	*p_copy_to = copy_to;
-	*p_count = count;
 }

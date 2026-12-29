@@ -30,35 +30,18 @@ uint16_t rabbit_hit_steps(struct object *object)
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	step_handlers = rabbit_hit_step_handlers_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		step_handlers = rabbit_hit_step_handlers_ADDRESS;
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			rabbit_hit(object);
-			return step_handlers;
-		case 2:
-			break;
-		case -10:
-			rabbit_wait();
-			return step_handlers;
-		case -8:
-			rabbit_beaten(object);
-			return step_handlers;
-		case -6:
-			continue;
-		case -4:
-			return rabbit_start(object);
-		case -2:
-			rabbit_stand();
-			return step_handlers;
-		}
-		break;
+	case 0:
+		rabbit_hit(object);
+		return step_handlers;
+	case 2:
+		rabbit_hit_end(object);
+		return step_handlers;
 	}
-	rabbit_hit_end(object);
-	return step_handlers;
+	unreachable();
 }
 
 /* Shows its hit animation for 64 frames. */

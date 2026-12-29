@@ -12,10 +12,10 @@
 #include "game.h"
 
 /* Stage 7's scene: puts the four kind-A4 objects at their places in the stage. */
-struct object *stage_7_scene_set_up(void)
+void stage_7_scene_set_up(void)
 {
-	uint16_t record_and_count = 0;
-	struct object *default_object = NULL, *object = NULL;
+	uint16_t default_object = 0, record_and_count = 0;
+	struct object *object = NULL;
 	uint16_t saved_record_and_count = 0;
 	uint8_t placements_left = 0, old_scene_state = 0;
 	uint16_t placed_x = 0, z = 0;
@@ -38,7 +38,6 @@ struct object *stage_7_scene_set_up(void)
 	} while (placements_left != 1u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	return default_object;
 }
 
 /* Stage 7's scene: waits for the scroll to reach them, then a sound (7A00). */
@@ -82,13 +81,12 @@ void stage_7_scene_wait_signal(void)
 
 /* Stage 7's scene: the view and the objects rise faster and faster, a row of tiles blanked as it goes;
    when the time is up, the scene's variables are cleared and it is over. */
-void stage_7_scene_lift(struct object **p_tile, uint16_t *p_u)
+void stage_7_scene_lift(void)
 {
-	uint16_t u = (uint16_t)*p_u;
 	uint32_t carry = 0;
 	uint8_t tile_code = 0, tile_colour = 0;
-	uint16_t clear_from = 0, clear_to = 0, count = 0;
-	struct object *object = NULL, *tile = NULL;
+	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, ignored16_2 = 0, tile = 0;
+	struct object *object = NULL;
 	uint8_t speed_high = 0, items_left = 0, columns_left = 0;
 	uint16_t lift_frames_left = 0, lift_speed = 0, new_lift_speed = 0, layer_b_y_low = 0, speed_added = 0, old_layer_b_y_low = 0, new_layer_b_y_low = 0, item_speed = 0, z = 0, row_offset = 0, tile_place = 0;
 
@@ -107,53 +105,49 @@ void stage_7_scene_lift(struct object **p_tile, uint16_t *p_u)
 			clear_to++;
 			count--;
 		}
-		vector_clear_objects(&tile, &u);
+		vector_clear_objects(&ignored16, &ignored16_2);
 		ram.scene_running = 0u;
+		return;
 	}
-	else
+	lift_speed = io_read16(scene_layer_b_speed);
+	new_lift_speed = lift_speed + 2u;
+	io_write16(scene_layer_b_speed, new_lift_speed);
+	layer_b_y_low = (((uint32_t)(ram.layer_b_scroll_y & 0xFFu) << 8u) | ram.layer_b_scroll_y_fraction);
+	speed_added = io_read16(scene_layer_b_speed);
+	old_layer_b_y_low = layer_b_y_low;
+	new_layer_b_y_low = old_layer_b_y_low + speed_added;
+	carry = (uint16_t)(old_layer_b_y_low + speed_added) < old_layer_b_y_low;
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFF00u) | ((new_layer_b_y_low >> 8u) & 0xFFu);
+	ram.layer_b_scroll_y_fraction = (uint8_t)new_layer_b_y_low;
+	speed_high = io_read8(scene_layer_b_speed);
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFFu) | ((((uint16_t)(int8_t)speed_high >> 8) + (uint8_t)(ram.layer_b_scroll_y >> 8u) + carry & 0xFFu) << 8u);
+	object = OBJECT_NUMBER(8);
+	ram.lift_items_left = 4u;
+	do
 	{
-		lift_speed = io_read16(scene_layer_b_speed);
-		new_lift_speed = lift_speed + 2u;
-		io_write16(scene_layer_b_speed, new_lift_speed);
-		layer_b_y_low = (((uint32_t)(ram.layer_b_scroll_y & 0xFFu) << 8u) | ram.layer_b_scroll_y_fraction);
-		speed_added = io_read16(scene_layer_b_speed);
-		old_layer_b_y_low = layer_b_y_low;
-		new_layer_b_y_low = old_layer_b_y_low + speed_added;
-		carry = (uint16_t)(old_layer_b_y_low + speed_added) < old_layer_b_y_low;
-		ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFF00u) | ((new_layer_b_y_low >> 8u) & 0xFFu);
-		ram.layer_b_scroll_y_fraction = (uint8_t)new_layer_b_y_low;
-		speed_high = io_read8(scene_layer_b_speed);
-		ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFFu) | ((((uint16_t)(int8_t)speed_high >> 8) + (uint8_t)(ram.layer_b_scroll_y >> 8u) + carry & 0xFFu) << 8u);
-		object = OBJECT_NUMBER(8);
-		ram.lift_items_left = 4u;
-		do
-		{
-			item_speed = io_read16(scene_layer_b_speed);
-			object->z_speed = item_speed;
-			object = AFTER(object, 1);
-			items_left = ram.lift_items_left;
-			ram.lift_items_left = items_left - 1u;
-		} while (items_left != 1u);
-		z = OBJECT_NUMBER(10)->z;
-		if ((int16_t)z >= 0x8F)
-			OBJECT_NUMBER(10)->shadow_player = 1u;
-		row_offset = ((((((uint8_t)ram.layer_b_scroll_y >> 1) >> 1) >> 1) + 0x1Cu) & 0x1Fu) * 0x40u;
-		tile = OBJECT(0x3000u + row_offset);
-		ram.lift_items_left = 0x40u;
-		tile_code = 0x10u;
-		tile_colour = 0u;
-		do
-		{
-			mem_write8(ADDRESS(tile) - 0x2000u, tile_colour);
-			tile_place = ADDRESS(tile);
-			tile = OBJECT(tile_place + 1u);
-			mem_write8(tile_place, tile_code);
-			columns_left = ram.lift_items_left;
-			ram.lift_items_left = columns_left - 1u;
-		} while (columns_left != 1u);
-	}
-	*p_tile = tile;
-	*p_u = u;
+		item_speed = io_read16(scene_layer_b_speed);
+		object->z_speed = item_speed;
+		object = AFTER(object, 1);
+		items_left = ram.lift_items_left;
+		ram.lift_items_left = items_left - 1u;
+	} while (items_left != 1u);
+	z = OBJECT_NUMBER(10)->z;
+	if ((int16_t)z >= 0x8F)
+		OBJECT_NUMBER(10)->shadow_player = 1u;
+	row_offset = ((((((uint8_t)ram.layer_b_scroll_y >> 1) >> 1) >> 1) + 0x1Cu) & 0x1Fu) * 0x40u;
+	tile = 0x3000u + row_offset;
+	ram.lift_items_left = 0x40u;
+	tile_code = 0x10u;
+	tile_colour = 0u;
+	do
+	{
+		mem_write8(tile - 0x2000u, tile_colour);
+		tile_place = tile;
+		tile = tile_place + 1u;
+		mem_write8(tile_place, tile_code);
+		columns_left = ram.lift_items_left;
+		ram.lift_items_left = columns_left - 1u;
+	} while (columns_left != 1u);
 }
 
 /* Stage 7's scene, second track: waits for its signal from the stage. */
@@ -169,7 +163,7 @@ void stage_7_scene_wait_train(void)
 }
 
 /* Stage 7's scene, second track: puts a chain of six linked pairs of objects and plays a sound (8300). */
-void stage_7_scene_put_chain(struct object **p_last_link, uint16_t *p_new_object)
+void stage_7_scene_put_chain(void)
 {
 	uint16_t command = 0, new_object = 0, record_number = 0;
 	struct object *last_link = NULL, *link = NULL, *link_before = NULL, *upper_link = NULL;
@@ -207,12 +201,10 @@ void stage_7_scene_put_chain(struct object **p_last_link, uint16_t *p_new_object
 	vector_queue_sound(command);
 	old_scene_substate = io_read8(scene_substate);
 	io_write8(scene_substate, old_scene_substate + 1u);
-	*p_last_link = last_link;
-	*p_new_object = new_object;
 }
 
 /* Stage 7's scene, second track: moves the chain along until it is in place, then stops it. */
-void stage_7_scene_move_chain(struct object **p_link, uint16_t *p_pair)
+void stage_7_scene_move_chain(void)
 {
 	uint16_t x_speed = 0;
 	struct object *end_link = NULL, *link = NULL, *pair = NULL;
@@ -242,59 +234,51 @@ void stage_7_scene_move_chain(struct object **p_link, uint16_t *p_pair)
 		} while (links_left != 1u);
 		old_scene_substate = io_read8(scene_substate);
 		io_write8(scene_substate, old_scene_substate + 1u);
+		return;
 	}
-	else
+	lead_link = io_read16(chain_lead_link);
+	link = OBJECT(lead_link);
+	lead_x = link->x;
+	chain_spacing = io_read16(scene_shared_value);
+	if ((uint16_t)(lead_x - 0x40u + ram.camera_x - chain_spacing) != 0x60u)
 	{
-		lead_link = io_read16(chain_lead_link);
-		link = OBJECT(lead_link);
-		lead_x = link->x;
-		chain_spacing = io_read16(scene_shared_value);
-		if ((uint16_t)(lead_x - 0x40u + ram.camera_x - chain_spacing) != 0x60u)
-		{
-			link->x_speed = 0x200;
-			pair_3 = OBJECT(link->stage_7_link.pair);
-			pair = pair_3;
-			pair->x_speed = 0x200;
-		}
-		else
-		{
-			old_links_moved = io_read8(dream_wave_size);
-			io_write8(dream_wave_size, old_links_moved + 1u);
-			links_moved = io_read8(dream_wave_size);
-			if ((uint16_t)((uint32_t)links_moved << 8) >> 8 == 6u)
-			{
-				first_link = io_read16(chain_lead_link);
-				link = OBJECT(first_link);
-				ram.chain_links_left = 6u;
-				x_speed = 0u;
-				do
-				{
-					link->x_speed = x_speed;
-					pair_2 = OBJECT(link->stage_7_link.pair);
-					pair = pair_2;
-					pair->x_speed = x_speed;
-					next_link = OBJECT(link->stage_7_link.next_link);
-					link = next_link;
-					links_left = ram.chain_links_left;
-					ram.chain_links_left = links_left - 1u;
-				} while (links_left != 1u);
-				old_scene_substate = io_read8(scene_substate);
-				io_write8(scene_substate, old_scene_substate + 1u);
-			}
-			else
-			{
-				next_link_2 = OBJECT(link->stage_7_link.next_link);
-				link = next_link_2;
-				io_write16(chain_lead_link, ADDRESS(link));
-				link->x_speed = 0x200;
-				pair_3 = OBJECT(link->stage_7_link.pair);
-				pair = pair_3;
-				pair->x_speed = 0x200;
-			}
-		}
+		link->x_speed = 0x200;
+		pair_3 = OBJECT(link->stage_7_link.pair);
+		pair = pair_3;
+		pair->x_speed = 0x200;
+		return;
 	}
-	*p_link = link;
-	*p_pair = ADDRESS(pair);
+	old_links_moved = io_read8(dream_wave_size);
+	io_write8(dream_wave_size, old_links_moved + 1u);
+	links_moved = io_read8(dream_wave_size);
+	if ((uint16_t)((uint32_t)links_moved << 8) >> 8 == 6u)
+	{
+		first_link = io_read16(chain_lead_link);
+		link = OBJECT(first_link);
+		ram.chain_links_left = 6u;
+		x_speed = 0u;
+		do
+		{
+			link->x_speed = x_speed;
+			pair_2 = OBJECT(link->stage_7_link.pair);
+			pair = pair_2;
+			pair->x_speed = x_speed;
+			next_link = OBJECT(link->stage_7_link.next_link);
+			link = next_link;
+			links_left = ram.chain_links_left;
+			ram.chain_links_left = links_left - 1u;
+		} while (links_left != 1u);
+		old_scene_substate = io_read8(scene_substate);
+		io_write8(scene_substate, old_scene_substate + 1u);
+		return;
+	}
+	next_link_2 = OBJECT(link->stage_7_link.next_link);
+	link = next_link_2;
+	io_write16(chain_lead_link, ADDRESS(link));
+	link->x_speed = 0x200;
+	pair_3 = OBJECT(link->stage_7_link.pair);
+	pair = pair_3;
+	pair->x_speed = 0x200;
 }
 
 /* Stage 7's scene, second track: clears its signal. */
@@ -311,7 +295,7 @@ struct object *stage_7_scene_put_link(uint16_t new_object, uint16_t record_numbe
 	struct object *link = NULL;
 
 	default_object = new_object;
-	link = scene_put_placement(OBJECT(default_object), record_number);
+	link = scene_put_placement(default_object, record_number);
 	link->type = -0xC;
 	link->x = 0x808u - ram.camera_x + 0x40u;
 	link->y = 0x90u + ram.camera_y;
@@ -336,12 +320,9 @@ uint16_t stage_7_scene_new_object(void)
 }
 
 /* Stage 7's closing scene: stops the sound, loads its colours and clears the screen. */
-void stage_7_end_set_up(struct object **p_x, uint16_t *p_u)
+uint16_t stage_7_end_set_up(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t command = 0, ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0;
-	struct object *x = NULL;
+	uint16_t command = 0, ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u = 0;
 	uint8_t old_scene_state = 0;
 
 	job = 0u;
@@ -352,50 +333,45 @@ void stage_7_end_set_up(struct object **p_x, uint16_t *p_u)
 	vector_queue_sound_always(command);
 	ram.palette_request_kind = 1u;
 	request = 0xC8Cu;
-	vector_palette_request(u, request);
+	vector_palette_request(palette_job, request);
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	vector_set_scroll_y(scroll_y);
-	vector_clear_objects(&ignored_object, &u_2);
-	x = vector_clear_sprites();
+	vector_clear_objects(&ignored16, &u);
+	vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x;
-	*p_u = u_2;
+	return u;
 }
 
 /* Stage 7's closing scene: Channel 6's area 1 with its colours. */
-void stage_7_end_show(struct object **p_x, uint16_t *p_u)
+uint16_t stage_7_end_show(uint16_t u)
 {
-	struct object *x = *p_x;
-	uint16_t u = (uint16_t)*p_u;
-	uint16_t layer_and_columns = 0, request = 0, u_2 = 0;
-	struct object *x_2 = NULL;
+	uint16_t ignored16 = 0, layer_and_columns = 0, request = 0;
 	uint8_t old_scene_state = 0;
 
 	if (ram.layer_clear_pending != 0u)
-		return;
+		return u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x8Cu;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &x_2, &u_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.palette_request_kind = 3u;
 	request = 0x7A53u;
-	u_2 = vector_palette_request(u_2, request);
+	u = vector_palette_request(u, request);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	*p_x = x_2;
-	*p_u = u_2;
+	return u;
 }
 
 /* Stage 7's closing scene: puts the kind-A4 object moving off and the players who played aboard it. */
-void stage_7_end_board(struct object *default_object)
+void stage_7_end_board(uint16_t default_object)
 {
 	uint8_t record = 0;
 	uint16_t record_number = 0;
@@ -436,11 +412,11 @@ void stage_7_end_board(struct object *default_object)
 
 /* Stage 7's closing scene: the kind-A4 object flies up into the distance with the players aboard, then
    crosses back far off, small. */
-struct object *stage_7_end_take_off(void)
+void stage_7_end_take_off(void)
 {
 	uint8_t record = 0;
-	uint16_t record_number = 0;
-	struct object *default_object = NULL, *object = NULL, *object_2 = NULL;
+	uint16_t default_object = 0, record_number = 0;
+	struct object *object = NULL, *object_2 = NULL;
 	uint8_t saved_record = 0;
 	uint8_t zoom_x = 0, zoom_y = 0, riders_left = 0, old_scene_state = 0;
 	uint16_t board_x = 0, z_speed = 0, new_z_speed = 0, take_off_wait = 0;
@@ -464,7 +440,10 @@ struct object *stage_7_end_take_off(void)
 	take_off_wait = io_read16(scene_wait);
 	io_write16(scene_wait, take_off_wait - 1u);
 	if (take_off_wait != 1u)
-		return stage_7_end_move_riders();
+	{
+		stage_7_end_move_riders();
+		return;
+	}
 	record_number = 0x1D00u;
 	object_2 = scene_put_placement(default_object, record_number);
 	object_2->x_speed = -0x80;
@@ -502,15 +481,13 @@ struct object *stage_7_end_take_off(void)
 	OBJECT_NUMBER(12)->attributes = 0x20u;
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
-	return stage_7_end_zoom_riders();
+	stage_7_end_zoom_riders();
 }
 
 /* Stage 7's closing scene: the kind-A4 object slows down until it is in place (no scenario reaches it). */
-void stage_7_end_slow_down(struct object **p_x, uint16_t *p_u)
+uint16_t stage_7_end_slow_down(uint16_t u)
 {
-	uint16_t u = (uint16_t)*p_u;
 	uint16_t z_speed = 0;
-	struct object *x = NULL;
 	uint8_t old_scene_state = 0;
 	uint16_t z_speed_2 = 0;
 
@@ -520,41 +497,37 @@ void stage_7_end_slow_down(struct object **p_x, uint16_t *p_u)
 		z_speed = 0u;
 	OBJECT_NUMBER(8)->z_speed = z_speed;
 	if ((int16_t)OBJECT_NUMBER(8)->x > 0x130)
-		x = stage_7_end_zoom_riders();
-	else
 	{
-		io_write16(scene_wait, 0x100u);
-		old_scene_state = io_read8(scene_state);
-		io_write8(scene_state, old_scene_state + 1u);
-		stage_7_end_finish(&x, &u);
+		stage_7_end_zoom_riders();
+		return u;
 	}
-	*p_x = x;
-	*p_u = u;
+	io_write16(scene_wait, 0x100u);
+	old_scene_state = io_read8(scene_state);
+	io_write8(scene_state, old_scene_state + 1u);
+	return stage_7_end_finish(u);
 }
 
 /* Stage 7's closing scene: after its time, it is over and the objects are cleared. */
-void stage_7_end_finish(struct object **p_x, uint16_t *p_u)
+uint16_t stage_7_end_finish(uint16_t u)
 {
-	uint16_t u = (uint16_t)*p_u;
-	struct object *x = NULL;
+	uint16_t ignored16 = 0, u_2 = 0;
 	uint16_t finish_wait = 0;
 
 	OBJECT_NUMBER(8)->z_speed--;
 	finish_wait = io_read16(scene_wait);
 	io_write16(scene_wait, finish_wait - 1u);
 	if (finish_wait != 1u)
-		x = stage_7_end_zoom_riders();
-	else
 	{
-		vector_clear_objects(&x, &u);
-		ram.scene_running = 0u;
+		stage_7_end_zoom_riders();
+		return u;
 	}
-	*p_x = x;
-	*p_u = u;
+	vector_clear_objects(&ignored16, &u_2);
+	ram.scene_running = 0u;
+	return u_2;
 }
 
 /* Stage 7's closing scene: the kind-A4 object and its riders drawn zoomed, the riders moving with it. */
-struct object *stage_7_end_zoom_riders(void)
+uint16_t stage_7_end_zoom_riders(void)
 {
 	struct object *object = NULL;
 	uint8_t objects_left = 0;
@@ -572,7 +545,7 @@ struct object *stage_7_end_zoom_riders(void)
 }
 
 /* Stage 7's closing scene: the riders take the kind-A4 object's speeds and size. */
-struct object *stage_7_end_move_riders(void)
+uint16_t stage_7_end_move_riders(void)
 {
 	uint8_t zoom_x = 0;
 	struct object *object = NULL;
@@ -594,5 +567,5 @@ struct object *stage_7_end_move_riders(void)
 		riders_left = ram.scene_objects_left;
 		ram.scene_objects_left = riders_left - 1u;
 	} while (riders_left != 1u);
-	return object;
+	return ADDRESS(object);
 }

@@ -25,13 +25,9 @@ struct object *boss_door(struct object *object)
 	case 0:
 		return boss_door_set_up(object);
 	case 2:
-	case 8:
 		return boss_door_closed(object, OBJECT(states));
 	case 4:
-	case 10:
 		return boss_door_open(object, OBJECT(states));
-	case 6:
-		return boss_door_stage_8_set_up(object);
 	}
 	unreachable();
 }
@@ -51,16 +47,11 @@ uint16_t boss_door_stage_8(struct object *object)
 	case 0:
 		states = boss_door_stage_8_set_up(object);
 		break;
-	case -4:
 	case 2:
 		states = boss_door_closed(object, states);
 		break;
-	case -2:
 	case 4:
 		states = boss_door_open(object, states);
-		break;
-	case -6:
-		states = boss_door_set_up(object);
 		break;
 	}
 	camera_x_now = ram.camera_x;

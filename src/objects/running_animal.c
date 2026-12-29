@@ -17,54 +17,24 @@ uint16_t running_animal_hit_steps(struct object *object)
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	step_handlers = running_animal_hit_step_handlers_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		step_handlers = running_animal_hit_step_handlers_ADDRESS;
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			running_animal_knocked(object);
-			return step_handlers;
-		case 2:
-			running_animal_knocked_away(object);
-			return step_handlers;
-		case 4:
-			running_animal_knocked_back(object);
-			return step_handlers;
-		case 6:
-			break;
-		case -20:
-		case -18:
-			continue;
-		case -16:
-			return running_animal_start(object);
-		case -14:
-			running_animal_run(object);
-			return step_handlers;
-		case -12:
-			running_animal_stop(object);
-			return step_handlers;
-		case -10:
-			running_animal_picked_up(object);
-			return step_handlers;
-		case -8:
-			running_animal_thrown(object);
-			return step_handlers;
-		case -6:
-			running_animal_hurt_enemies(object);
-			return step_handlers;
-		case -4:
-			running_animal_land(object);
-			return step_handlers;
-		case -2:
-			running_animal_idle();
-			return step_handlers;
-		}
-		break;
+	case 0:
+		running_animal_knocked(object);
+		return step_handlers;
+	case 2:
+		running_animal_knocked_away(object);
+		return step_handlers;
+	case 4:
+		running_animal_knocked_back(object);
+		return step_handlers;
+	case 6:
+		running_animal_gone();
+		return step_handlers;
 	}
-	running_animal_gone();
-	return step_handlers;
+	unreachable();
 }
 
 /* Knocked away: shows its knocked look and flies up the screen. */

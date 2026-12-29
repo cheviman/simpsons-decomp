@@ -355,15 +355,6 @@ void flying_saxophone_hurt(struct object *object)
 	case 2:
 		flying_saxophone_hurt_shake(object);
 		return;
-	case 4:
-		flying_saxophone_die_start(object);
-		return;
-	case 6:
-		flying_saxophone_die_fall(object);
-		return;
-	case 8:
-		flying_saxophone_die_end(object);
-		return;
 	}
 }
 
@@ -440,12 +431,6 @@ void flying_saxophone_die(struct object *object)
 	case 4:
 		flying_saxophone_die_end(object);
 		return;
-	case -4:
-		flying_saxophone_hurt_start(object);
-		return;
-	case -2:
-		flying_saxophone_hurt_shake(object);
-		return;
 	}
 }
 
@@ -469,10 +454,10 @@ void flying_saxophone_die_start(struct object *object)
 void flying_saxophone_die_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t action_step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 	{
 		flying_saxophone_die_end(object);
@@ -754,10 +739,9 @@ uint16_t flying_saxophone_shot_setup(struct object *object)
 void flying_saxophone_shot_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->x_speed = 0;

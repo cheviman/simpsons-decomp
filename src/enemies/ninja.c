@@ -42,60 +42,18 @@ void ninja_fighter_setup(struct object *object)
 /* The ninja called away (step 6), by field 29: it vanishes in smoke. */
 void ninja_leave(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			ninja_leave_start(object);
-			return;
-		case 2:
-			break;
-		case -38:
-			ninja_thrower_setup(object);
-			return;
-		case -36:
-		case -24:
-		case -12:
-			ninja_come_in(object);
-			return;
-		case -34:
-		case -22:
-		case -10:
-			vector_enemy_think(object, &ignored16, &ignored);
-			return;
-		case -32:
-		case -20:
-		case -8:
-			vector_enemy_act(object, &ignored16, &ignored);
-			return;
-		case -30:
-		case -18:
-		case -6:
-			enemy_hurt(object);
-			return;
-		case -28:
-		case -16:
-		case -4:
-			vector_enemy_climb(object, &ignored16, &ignored);
-			return;
-		case -26:
-			ninja_fighter_setup(object);
-			return;
-		case -14:
-			ninja_setup(object);
-			return;
-		case -2:
-			continue;
-		}
-		break;
+	case 0:
+		ninja_leave_start(object);
+		return;
+	case 2:
+		ninja_leave_end(object);
+		return;
 	}
-	ninja_leave_end(object);
 }
 
 /* Plays the ninja vanishing in a puff of smoke. */

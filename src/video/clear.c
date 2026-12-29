@@ -39,7 +39,6 @@ void clear_layer_a(void)
 		remaining_words = words_left - 1u;
 		words_left = remaining_words;
 	} while (remaining_words != 0u);
-	leftover_y = words_left;
 }
 
 /* Clears layer B: its tiles blank (10) and its colours 0. */
@@ -120,7 +119,7 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_d)
 }
 
 /* Clears the sprite RAM (2000-2FFF). */
-uint16_t clear_sprites(void)
+void clear_sprites(void)
 {
 	uint8_t control = 0, words_left = 0;
 	uint16_t bytes_left = 0, place = 0;
@@ -149,5 +148,4 @@ uint16_t clear_sprites(void)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	return place;
 }

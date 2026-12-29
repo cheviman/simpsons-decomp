@@ -14,154 +14,54 @@
 /* The krusty balloon, stage 2's boss: checks its hits (krusty_balloon_check_hit), runs its state (field
    02: -3 beaten, -2 knocked up, -1 flinching, 0 coming in, 1 chasing, 2 attacking, 3 throwing, 4
    stomping, 5 waiting for a target), keeps itself inside the arena and draws its 5-piece health gauge. */
-struct object *krusty_balloon(struct object *object)
+void krusty_balloon(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t state_index = 0;
-	uint16_t shade_step_and_row = 0, state_handlers = 0;
+	uint16_t shade_step_and_row = 0;
 	uint8_t state = 0;
 
 	object->flags |= 0x10u;
 	krusty_balloon_check_hit(object);
-	state_handlers = krusty_balloon_states_ADDRESS;
 	state = object->state;
-	state_index = state;
-	carry = (int8_t)state_index < 0;
-	switch ((int8_t)(uint8_t)((uint32_t)state_index << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
 	{
 	case 0:
-		object = krusty_balloon_come_in(object);
+		krusty_balloon_come_in(object);
 		break;
 	case 2:
 		krusty_balloon_chase(object);
 		break;
 	case 4:
-		object = krusty_balloon_attack(object);
+		krusty_balloon_attack(object);
 		break;
 	case 6:
-		object = krusty_balloon_volley(object);
+		krusty_balloon_volley(object);
 		break;
 	case 8:
-		object = krusty_balloon_stomping(object);
+		krusty_balloon_stomping(object);
 		break;
 	case 10:
 		krusty_balloon_wait_for_target(object);
 		break;
-	case 12:
-		krusty_balloon_deflate(object);
-		break;
-	case 14:
-		krusty_balloon_beaten_wait(object);
-		break;
-	case 16:
-		krusty_balloon_wait_for_players(object);
-		break;
-	case 18:
-		krusty_balloon_fall_and_land(object);
-		break;
-	case 20:
-		krusty_balloon_fly_up(object);
-		break;
-	case 22:
-		krusty_balloon_knocked_up_stomp(object, state_handlers);
-		break;
-	case 24:
-		krusty_balloon_appear(object, state_handlers);
-		break;
-	case 26:
-		krusty_balloon_rise(object);
-		break;
-	case 28:
-		krusty_balloon_drift_away(object);
-		break;
-	case 30:
-		krusty_balloon_drift_back(object);
-		break;
-	case 32:
-		krusty_balloon_land(object);
-		break;
-	case 34:
-		object = krusty_balloon_bounce_up(object);
-		break;
-	case 36:
-		krusty_balloon_attack_start(object);
-		break;
-	case 38:
-		krusty_balloon_attack_hit(object);
-		break;
-	case 40:
-		krusty_balloon_attack_end(object, state_handlers);
-		break;
-	case 42:
-		krusty_balloon_volley_take_position(object);
-		break;
-	case 44:
-		object = krusty_balloon_volley_throw(object);
-		break;
-	case 46:
-		krusty_balloon_volley_pause(object);
-		break;
-	case 48:
-		krusty_balloon_volley_wait(object);
-		break;
-	case 50:
-		krusty_balloon_volley_shrink(object, state_handlers);
-		break;
-	case 52:
-		krusty_balloon_stomp_land(object);
-		break;
-	case 54:
-		object = krusty_balloon_stomp_bounce(object);
-		break;
-	case 56:
-		krusty_balloon_throw_right(state_handlers, carry);
-		break;
-	case 58:
-		krusty_balloon_throw_spread(OBJECT(state_handlers), carry);
-		break;
-	case 60:
-		krusty_balloon_throw_left(state_handlers, carry);
-		break;
-	case 62:
-		krusty_balloon_wobble_widen(object);
-		break;
-	case 64:
-		krusty_balloon_wobble_narrow(object);
-		break;
-	case 66:
-		krusty_balloon_wobble_stretch(object);
-		break;
-	case 68:
-		krusty_balloon_wobble_restore(object);
-		break;
-	case 70:
-		krusty_balloon_rebound(object);
-		break;
-	case 72:
-		krusty_balloon_rebound_end(object, state_handlers);
-		break;
 	case -6:
-		object = krusty_balloon_beaten(object);
+		krusty_balloon_beaten(object);
 		break;
 	case -4:
-		object = krusty_balloon_knocked_up(object);
+		krusty_balloon_knocked_up(object);
 		break;
 	case -2:
-		object = krusty_balloon_flinch(object);
+		krusty_balloon_flinch(object);
 		break;
 	}
 	krusty_balloon_keep_in_arena_x(object);
 	krusty_balloon_keep_in_arena_y(object);
 	shade_step_and_row = ((uint32_t)krusty_balloon_gauge_piece_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] << 8) | 1u;
 	boss_shade_by_vitality(object, shade_step_and_row);
-	return object;
 }
 
 /* What the krusty balloon throws: when hit stops and bursts; runs its state (field 02: -1 burst, 0
    flying, 1 drifting, 2 opening, 3 falling). */
-void krusty_balloon_shot(struct object **p_object, uint16_t *p_state_handlers)
+uint16_t krusty_balloon_shot(struct object *object)
 {
-	struct object *object = *p_object;
 	uint16_t state_handlers = 0;
 	uint8_t state = 0;
 
@@ -178,134 +78,32 @@ void krusty_balloon_shot(struct object **p_object, uint16_t *p_state_handlers)
 	{
 	case 0:
 		krusty_balloon_shot_fly(object);
-		break;
+		return state_handlers;
 	case 2:
 		krusty_balloon_shot_drift(object);
-		break;
+		return state_handlers;
 	case 4:
 		krusty_balloon_shot_open(object);
-		break;
+		return state_handlers;
 	case 6:
 		krusty_balloon_shot_fall(object);
-		break;
-	case 8:
-		stage_1_title_card(&object, &state_handlers);
-		break;
-	case 10:
-		stage_2_title_card(&object, &state_handlers);
-		break;
-	case 12:
-	case 16:
-	case 22:
-	case 28:
-		state_handlers = title_card_none(state_handlers);
-		break;
-	case 14:
-		stage_3_title_card(&object, &state_handlers);
-		break;
-	case 18:
-		stage_4_title_card(&object, &state_handlers);
-		break;
-	case 20:
-		stage_5_title_card(&object, &state_handlers);
-		break;
-	case 24:
-		stage_6_title_card(&object, &state_handlers);
-		break;
-	case 26:
-		stage_7_title_card(&object, &state_handlers);
-		break;
-	case 30:
-		stage_8_title_card(&object, &state_handlers);
-		break;
-	case 32:
-		stage_1_title_sound();
-		break;
-	case 34:
-		stage_1_title_show(&object, &state_handlers);
-		break;
-	case 36:
-	case 60:
-	case 66:
-	case 74:
-	case 80:
-		object = title_card_count_frames();
-		break;
-	case 38:
-	case 50:
-		title_card_ready_screen();
-		break;
-	case 40:
-		stage_2_title_show(&object, &state_handlers);
-		break;
-	case 42:
-		object = stage_2_title_picture_sound();
-		break;
-	case 44:
-		stage_3_title_ready_screen();
-		break;
-	case 46:
-		stage_3_title_show(&object, &state_handlers);
-		break;
-	case 48:
-		object = stage_3_title_picture_sound();
-		break;
-	case 52:
-		stage_4_title_show(&object, &state_handlers);
-		break;
-	case 54:
-		object = stage_4_title_picture_sound();
-		break;
-	case 56:
-		stage_5_title_ready_screen();
-		break;
-	case 58:
-		stage_5_title_show(&object, &state_handlers);
-		break;
-	case 62:
-		stage_6_title_sound();
-		break;
-	case 64:
-		stage_6_title_show(&object, &state_handlers);
-		break;
-	case 68:
-		stage_7_title_sound();
-		break;
-	case 70:
-		stage_7_title_show(&object, &state_handlers);
-		break;
-	case 72:
-		object = stage_7_title_second_picture();
-		break;
-	case 76:
-		stage_8_title_sound();
-		break;
-	case 78:
-		stage_8_title_show(&object, &state_handlers);
-		break;
+		return state_handlers;
 	case -2:
 		krusty_balloon_shot_vanish(object);
-		break;
+		return state_handlers;
 	}
-	*p_object = object;
-	*p_state_handlers = state_handlers;
+	unreachable();
 }
 
 /* Beaten (state -3): runs its step (field 28) while it drifts toward the middle of the screen at 4
    pixels a frame. */
-struct object *krusty_balloon_beaten(struct object *object)
+void krusty_balloon_beaten(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t step_index = 0;
-	uint16_t step_handlers = 0;
 	uint8_t step = 0;
 	uint16_t screen_x = 0, x_speed = 0;
 
-	step_handlers = krusty_balloon_beaten_actions_ADDRESS;
 	step = object->krusty_balloon.step;
-	step_index = step;
-	carry = (int8_t)step_index < 0;
-	switch ((int8_t)(uint8_t)((uint32_t)step_index << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
 	case 0:
 		krusty_balloon_deflate(object);
@@ -319,114 +117,6 @@ struct object *krusty_balloon_beaten(struct object *object)
 	case 6:
 		krusty_balloon_fall_and_land(object);
 		break;
-	case 8:
-		krusty_balloon_fly_up(object);
-		break;
-	case 10:
-		krusty_balloon_knocked_up_stomp(object, step_handlers);
-		break;
-	case 12:
-		krusty_balloon_appear(object, step_handlers);
-		break;
-	case 14:
-		krusty_balloon_rise(object);
-		break;
-	case 16:
-		krusty_balloon_drift_away(object);
-		break;
-	case 18:
-		krusty_balloon_drift_back(object);
-		break;
-	case 20:
-		krusty_balloon_land(object);
-		break;
-	case 22:
-		object = krusty_balloon_bounce_up(object);
-		break;
-	case 24:
-		krusty_balloon_attack_start(object);
-		break;
-	case 26:
-		krusty_balloon_attack_hit(object);
-		break;
-	case 28:
-		krusty_balloon_attack_end(object, step_handlers);
-		break;
-	case 30:
-		krusty_balloon_volley_take_position(object);
-		break;
-	case 32:
-		object = krusty_balloon_volley_throw(object);
-		break;
-	case 34:
-		krusty_balloon_volley_pause(object);
-		break;
-	case 36:
-		krusty_balloon_volley_wait(object);
-		break;
-	case 38:
-		krusty_balloon_volley_shrink(object, step_handlers);
-		break;
-	case 40:
-		krusty_balloon_stomp_land(object);
-		break;
-	case 42:
-		object = krusty_balloon_stomp_bounce(object);
-		break;
-	case 44:
-		krusty_balloon_throw_right(step_handlers, carry);
-		break;
-	case 46:
-		krusty_balloon_throw_spread(OBJECT(step_handlers), carry);
-		break;
-	case 48:
-		krusty_balloon_throw_left(step_handlers, carry);
-		break;
-	case 50:
-		krusty_balloon_wobble_widen(object);
-		break;
-	case 52:
-		krusty_balloon_wobble_narrow(object);
-		break;
-	case 54:
-		krusty_balloon_wobble_stretch(object);
-		break;
-	case 56:
-		krusty_balloon_wobble_restore(object);
-		break;
-	case 58:
-		krusty_balloon_rebound(object);
-		break;
-	case 60:
-		krusty_balloon_rebound_end(object, step_handlers);
-		break;
-	case -18:
-		object = krusty_balloon_beaten(object);
-		break;
-	case -16:
-		object = krusty_balloon_knocked_up(object);
-		break;
-	case -14:
-		object = krusty_balloon_flinch(object);
-		break;
-	case -12:
-		object = krusty_balloon_come_in(object);
-		break;
-	case -10:
-		krusty_balloon_chase(object);
-		break;
-	case -8:
-		object = krusty_balloon_attack(object);
-		break;
-	case -6:
-		object = krusty_balloon_volley(object);
-		break;
-	case -4:
-		object = krusty_balloon_stomping(object);
-		break;
-	case -2:
-		krusty_balloon_wait_for_target(object);
-		break;
 	}
 	object->x_speed = 0x400;
 	screen_x = object->x;
@@ -435,7 +125,6 @@ struct object *krusty_balloon_beaten(struct object *object)
 		x_speed = object->x_speed;
 		object->x_speed = 0u - x_speed;
 	}
-	return object;
 }
 
 /* Beaten, step 0: shrinks a step a frame (its zoom, fields 0A-0B) down to 20, then waits 20 frames. */
@@ -492,10 +181,10 @@ void krusty_balloon_wait_for_players(struct object *object)
 void krusty_balloon_fall_and_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t points = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	points = object->points;
@@ -514,135 +203,22 @@ void krusty_balloon_fall_and_land(struct object *object)
 }
 
 /* Knocked up (state -2): runs its step (field 28). */
-struct object *krusty_balloon_knocked_up(struct object *object)
+void krusty_balloon_knocked_up(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t step_index = 0;
 	uint16_t step_handlers = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step_handlers = krusty_balloon_knocked_up_actions_ADDRESS;
+	step = object->krusty_balloon.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		step_handlers = krusty_balloon_knocked_up_actions_ADDRESS;
-		step = object->krusty_balloon.step;
-		step_index = step;
-		carry = (int8_t)step_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)step_index << 1))
-		{
-		case 0:
-			krusty_balloon_fly_up(object);
-			return object;
-		case 2:
-			krusty_balloon_knocked_up_stomp(object, step_handlers);
-			return object;
-		case 4:
-			krusty_balloon_appear(object, step_handlers);
-			return object;
-		case 6:
-			krusty_balloon_rise(object);
-			return object;
-		case 8:
-			krusty_balloon_drift_away(object);
-			return object;
-		case 10:
-			krusty_balloon_drift_back(object);
-			return object;
-		case 12:
-			krusty_balloon_land(object);
-			return object;
-		case 14:
-			return krusty_balloon_bounce_up(object);
-		case 16:
-			krusty_balloon_attack_start(object);
-			return object;
-		case 18:
-			krusty_balloon_attack_hit(object);
-			return object;
-		case 20:
-			krusty_balloon_attack_end(object, step_handlers);
-			return object;
-		case 22:
-			krusty_balloon_volley_take_position(object);
-			return object;
-		case 24:
-			return krusty_balloon_volley_throw(object);
-		case 26:
-			krusty_balloon_volley_pause(object);
-			return object;
-		case 28:
-			krusty_balloon_volley_wait(object);
-			return object;
-		case 30:
-			krusty_balloon_volley_shrink(object, step_handlers);
-			return object;
-		case 32:
-			krusty_balloon_stomp_land(object);
-			return object;
-		case 34:
-			return krusty_balloon_stomp_bounce(object);
-		case 36:
-			krusty_balloon_throw_right(step_handlers, carry);
-			return object;
-		case 38:
-			krusty_balloon_throw_spread(OBJECT(step_handlers), carry);
-			return object;
-		case 40:
-			krusty_balloon_throw_left(step_handlers, carry);
-			return object;
-		case 42:
-			krusty_balloon_wobble_widen(object);
-			return object;
-		case 44:
-			krusty_balloon_wobble_narrow(object);
-			return object;
-		case 46:
-			krusty_balloon_wobble_stretch(object);
-			return object;
-		case 48:
-			krusty_balloon_wobble_restore(object);
-			return object;
-		case 50:
-			krusty_balloon_rebound(object);
-			return object;
-		case 52:
-			break;
-		case -26:
-			return krusty_balloon_beaten(object);
-		case -24:
-			continue;
-		case -22:
-			return krusty_balloon_flinch(object);
-		case -20:
-			return krusty_balloon_come_in(object);
-		case -18:
-			krusty_balloon_chase(object);
-			return object;
-		case -16:
-			return krusty_balloon_attack(object);
-		case -14:
-			return krusty_balloon_volley(object);
-		case -12:
-			return krusty_balloon_stomping(object);
-		case -10:
-			krusty_balloon_wait_for_target(object);
-			return object;
-		case -8:
-			krusty_balloon_deflate(object);
-			return object;
-		case -6:
-			krusty_balloon_beaten_wait(object);
-			return object;
-		case -4:
-			krusty_balloon_wait_for_players(object);
-			return object;
-		case -2:
-			krusty_balloon_fall_and_land(object);
-			return object;
-		}
-		break;
+	case 0:
+		krusty_balloon_fly_up(object);
+		return;
+	case 2:
+		krusty_balloon_knocked_up_stomp(object, step_handlers);
+		return;
 	}
-	krusty_balloon_rebound_end(object, step_handlers);
-	return object;
 }
 
 /* Knocked up, step 0: bounces off the screen's sides until it is 80 high; there it stops and is beaten
@@ -701,155 +277,53 @@ void krusty_balloon_fly_up(struct object *object)
 }
 
 /* Knocked up, step 1: drops onto its target (krusty_balloon_stomp). */
-void krusty_balloon_knocked_up_stomp(struct object *object, uint16_t object_2)
+void krusty_balloon_knocked_up_stomp(struct object *object, uint16_t u)
 {
-	krusty_balloon_stomp(object, object_2);
+	krusty_balloon_stomp(object, u);
 }
 
 /* Flinching (state -1): wobbles through its four squash steps, then goes back to chasing. */
-struct object *krusty_balloon_flinch(struct object *balloon)
+void krusty_balloon_flinch(struct object *balloon)
 {
 	uint32_t wobble_done = 0;
 
-	krusty_balloon_wobble(&balloon, &wobble_done);
+	wobble_done = krusty_balloon_wobble(balloon);
 	if (wobble_done)
 	{
 		krusty_balloon_start_chase(balloon);
-		return balloon;
+		return;
 	}
-	return balloon;
 }
 
 /* Coming in (state 0): runs its step (field 28). */
-struct object *krusty_balloon_come_in(struct object *object)
+void krusty_balloon_come_in(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t step_index = 0;
 	uint16_t step_handlers = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step_handlers = krusty_balloon_come_in_actions_ADDRESS;
+	step = object->krusty_balloon.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		step_handlers = krusty_balloon_come_in_actions_ADDRESS;
-		step = object->krusty_balloon.step;
-		step_index = step;
-		carry = (int8_t)step_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)step_index << 1))
-		{
-		case 0:
-			krusty_balloon_appear(object, step_handlers);
-			return object;
-		case 2:
-			krusty_balloon_rise(object);
-			return object;
-		case 4:
-			krusty_balloon_drift_away(object);
-			return object;
-		case 6:
-			krusty_balloon_drift_back(object);
-			return object;
-		case 8:
-			krusty_balloon_land(object);
-			return object;
-		case 10:
-			return krusty_balloon_bounce_up(object);
-		case 12:
-			krusty_balloon_attack_start(object);
-			return object;
-		case 14:
-			krusty_balloon_attack_hit(object);
-			return object;
-		case 16:
-			krusty_balloon_attack_end(object, step_handlers);
-			return object;
-		case 18:
-			krusty_balloon_volley_take_position(object);
-			return object;
-		case 20:
-			return krusty_balloon_volley_throw(object);
-		case 22:
-			krusty_balloon_volley_pause(object);
-			return object;
-		case 24:
-			krusty_balloon_volley_wait(object);
-			return object;
-		case 26:
-			krusty_balloon_volley_shrink(object, step_handlers);
-			return object;
-		case 28:
-			krusty_balloon_stomp_land(object);
-			return object;
-		case 30:
-			return krusty_balloon_stomp_bounce(object);
-		case 32:
-			krusty_balloon_throw_right(step_handlers, carry);
-			return object;
-		case 34:
-			krusty_balloon_throw_spread(OBJECT(step_handlers), carry);
-			return object;
-		case 36:
-			krusty_balloon_throw_left(step_handlers, carry);
-			return object;
-		case 38:
-			krusty_balloon_wobble_widen(object);
-			return object;
-		case 40:
-			krusty_balloon_wobble_narrow(object);
-			return object;
-		case 42:
-			krusty_balloon_wobble_stretch(object);
-			return object;
-		case 44:
-			krusty_balloon_wobble_restore(object);
-			return object;
-		case 46:
-			krusty_balloon_rebound(object);
-			return object;
-		case 48:
-			break;
-		case -30:
-			return krusty_balloon_beaten(object);
-		case -28:
-			return krusty_balloon_knocked_up(object);
-		case -26:
-			return krusty_balloon_flinch(object);
-		case -24:
-			continue;
-		case -22:
-			krusty_balloon_chase(object);
-			return object;
-		case -20:
-			return krusty_balloon_attack(object);
-		case -18:
-			return krusty_balloon_volley(object);
-		case -16:
-			return krusty_balloon_stomping(object);
-		case -14:
-			krusty_balloon_wait_for_target(object);
-			return object;
-		case -12:
-			krusty_balloon_deflate(object);
-			return object;
-		case -10:
-			krusty_balloon_beaten_wait(object);
-			return object;
-		case -8:
-			krusty_balloon_wait_for_players(object);
-			return object;
-		case -6:
-			krusty_balloon_fall_and_land(object);
-			return object;
-		case -4:
-			krusty_balloon_fly_up(object);
-			return object;
-		case -2:
-			krusty_balloon_knocked_up_stomp(object, step_handlers);
-			return object;
-		}
-		break;
+	case 0:
+		krusty_balloon_appear(object, step_handlers);
+		return;
+	case 2:
+		krusty_balloon_rise(object);
+		return;
+	case 4:
+		krusty_balloon_drift_away(object);
+		return;
+	case 6:
+		krusty_balloon_drift_back(object);
+		return;
+	case 8:
+		krusty_balloon_land(object);
+		return;
+	case 10:
+		krusty_balloon_bounce_up(object);
+		return;
 	}
-	krusty_balloon_rebound_end(object, step_handlers);
-	return object;
 }
 
 /* Coming in, step 0: once direct page 92 is clear, appears below the floor at x C0 rising, zoomed to 60,
@@ -974,10 +448,10 @@ void krusty_balloon_drift_back(struct object *object)
 void krusty_balloon_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t box_number = 0, command = 0, ignored16 = 0;
+	uint16_t box_number = 0, command = 0;
 	uint8_t step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	command = 0x6500u;
@@ -991,136 +465,23 @@ void krusty_balloon_land(struct object *object)
 }
 
 /* Coming in, step 5: bounces up off the floor (krusty_balloon_rebound), and from there chases. */
-struct object *krusty_balloon_bounce_up(struct object *object)
+void krusty_balloon_bounce_up(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t squash_index = 0;
 	uint16_t squash_handlers = 0;
 	uint8_t squash_step = 0;
 
-	for (;;)
+	object->flags &= 0xBFu;
+	squash_handlers = krusty_balloon_rebound_steps_ADDRESS;
+	squash_step = object->krusty_balloon.squash_step;
+	switch ((int8_t)(uint8_t)((uint32_t)squash_step << 1))
 	{
-		object->flags &= 0xBFu;
-		squash_handlers = krusty_balloon_rebound_steps_ADDRESS;
-		squash_step = object->krusty_balloon.squash_step;
-		squash_index = squash_step;
-		carry = (int8_t)squash_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)squash_index << 1))
-		{
-		case 0:
-			krusty_balloon_rebound(object);
-			return object;
-		case 2:
-			break;
-		case -76:
-			return krusty_balloon_beaten(object);
-		case -74:
-			return krusty_balloon_knocked_up(object);
-		case -72:
-			return krusty_balloon_flinch(object);
-		case -70:
-			return krusty_balloon_come_in(object);
-		case -68:
-			krusty_balloon_chase(object);
-			return object;
-		case -66:
-			return krusty_balloon_attack(object);
-		case -64:
-			return krusty_balloon_volley(object);
-		case -62:
-			return krusty_balloon_stomping(object);
-		case -60:
-			krusty_balloon_wait_for_target(object);
-			return object;
-		case -58:
-			krusty_balloon_deflate(object);
-			return object;
-		case -56:
-			krusty_balloon_beaten_wait(object);
-			return object;
-		case -54:
-			krusty_balloon_wait_for_players(object);
-			return object;
-		case -52:
-			krusty_balloon_fall_and_land(object);
-			return object;
-		case -50:
-			krusty_balloon_fly_up(object);
-			return object;
-		case -48:
-			krusty_balloon_knocked_up_stomp(object, squash_handlers);
-			return object;
-		case -46:
-			krusty_balloon_appear(object, squash_handlers);
-			return object;
-		case -44:
-			krusty_balloon_rise(object);
-			return object;
-		case -42:
-			krusty_balloon_drift_away(object);
-			return object;
-		case -40:
-			krusty_balloon_drift_back(object);
-			return object;
-		case -38:
-			krusty_balloon_land(object);
-			return object;
-		case -36:
-			continue;
-		case -34:
-			krusty_balloon_attack_start(object);
-			return object;
-		case -32:
-			krusty_balloon_attack_hit(object);
-			return object;
-		case -30:
-			krusty_balloon_attack_end(object, squash_handlers);
-			return object;
-		case -28:
-			krusty_balloon_volley_take_position(object);
-			return object;
-		case -26:
-			return krusty_balloon_volley_throw(object);
-		case -24:
-			krusty_balloon_volley_pause(object);
-			return object;
-		case -22:
-			krusty_balloon_volley_wait(object);
-			return object;
-		case -20:
-			krusty_balloon_volley_shrink(object, squash_handlers);
-			return object;
-		case -18:
-			krusty_balloon_stomp_land(object);
-			return object;
-		case -16:
-			return krusty_balloon_stomp_bounce(object);
-		case -14:
-			krusty_balloon_throw_right(squash_handlers, carry);
-			return object;
-		case -12:
-			krusty_balloon_throw_spread(OBJECT(squash_handlers), carry);
-			return object;
-		case -10:
-			krusty_balloon_throw_left(squash_handlers, carry);
-			return object;
-		case -8:
-			krusty_balloon_wobble_widen(object);
-			return object;
-		case -6:
-			krusty_balloon_wobble_narrow(object);
-			return object;
-		case -4:
-			krusty_balloon_wobble_stretch(object);
-			return object;
-		case -2:
-			krusty_balloon_wobble_restore(object);
-			return object;
-		}
-		break;
+	case 0:
+		krusty_balloon_rebound(object);
+		return;
+	case 2:
+		krusty_balloon_rebound_end(object, squash_handlers);
+		return;
 	}
-	krusty_balloon_rebound_end(object, squash_handlers);
-	return object;
 }
 
 /* Chasing (state 1): attacks when over its target, else keeps its target, faces it and flies toward it
@@ -1149,135 +510,25 @@ void krusty_balloon_chase(struct object *object)
 }
 
 /* Attacking (state 2): runs its step (field 28). */
-struct object *krusty_balloon_attack(struct object *object)
+void krusty_balloon_attack(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t step_index = 0;
 	uint16_t step_handlers = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step_handlers = krusty_balloon_attack_actions_ADDRESS;
+	step = object->krusty_balloon.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		step_handlers = krusty_balloon_attack_actions_ADDRESS;
-		step = object->krusty_balloon.step;
-		step_index = step;
-		carry = (int8_t)step_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)step_index << 1))
-		{
-		case 0:
-			krusty_balloon_attack_start(object);
-			return object;
-		case 2:
-			krusty_balloon_attack_hit(object);
-			return object;
-		case 4:
-			krusty_balloon_attack_end(object, step_handlers);
-			return object;
-		case 6:
-			krusty_balloon_volley_take_position(object);
-			return object;
-		case 8:
-			return krusty_balloon_volley_throw(object);
-		case 10:
-			krusty_balloon_volley_pause(object);
-			return object;
-		case 12:
-			krusty_balloon_volley_wait(object);
-			return object;
-		case 14:
-			krusty_balloon_volley_shrink(object, step_handlers);
-			return object;
-		case 16:
-			krusty_balloon_stomp_land(object);
-			return object;
-		case 18:
-			return krusty_balloon_stomp_bounce(object);
-		case 20:
-			krusty_balloon_throw_right(step_handlers, carry);
-			return object;
-		case 22:
-			krusty_balloon_throw_spread(OBJECT(step_handlers), carry);
-			return object;
-		case 24:
-			krusty_balloon_throw_left(step_handlers, carry);
-			return object;
-		case 26:
-			krusty_balloon_wobble_widen(object);
-			return object;
-		case 28:
-			krusty_balloon_wobble_narrow(object);
-			return object;
-		case 30:
-			krusty_balloon_wobble_stretch(object);
-			return object;
-		case 32:
-			krusty_balloon_wobble_restore(object);
-			return object;
-		case 34:
-			krusty_balloon_rebound(object);
-			return object;
-		case 36:
-			break;
-		case -42:
-			return krusty_balloon_beaten(object);
-		case -40:
-			return krusty_balloon_knocked_up(object);
-		case -38:
-			return krusty_balloon_flinch(object);
-		case -36:
-			return krusty_balloon_come_in(object);
-		case -34:
-			krusty_balloon_chase(object);
-			return object;
-		case -32:
-			continue;
-		case -30:
-			return krusty_balloon_volley(object);
-		case -28:
-			return krusty_balloon_stomping(object);
-		case -26:
-			krusty_balloon_wait_for_target(object);
-			return object;
-		case -24:
-			krusty_balloon_deflate(object);
-			return object;
-		case -22:
-			krusty_balloon_beaten_wait(object);
-			return object;
-		case -20:
-			krusty_balloon_wait_for_players(object);
-			return object;
-		case -18:
-			krusty_balloon_fall_and_land(object);
-			return object;
-		case -16:
-			krusty_balloon_fly_up(object);
-			return object;
-		case -14:
-			krusty_balloon_knocked_up_stomp(object, step_handlers);
-			return object;
-		case -12:
-			krusty_balloon_appear(object, step_handlers);
-			return object;
-		case -10:
-			krusty_balloon_rise(object);
-			return object;
-		case -8:
-			krusty_balloon_drift_away(object);
-			return object;
-		case -6:
-			krusty_balloon_drift_back(object);
-			return object;
-		case -4:
-			krusty_balloon_land(object);
-			return object;
-		case -2:
-			return krusty_balloon_bounce_up(object);
-		}
-		break;
+	case 0:
+		krusty_balloon_attack_start(object);
+		return;
+	case 2:
+		krusty_balloon_attack_hit(object);
+		return;
+	case 4:
+		krusty_balloon_attack_end(object, step_handlers);
+		return;
 	}
-	krusty_balloon_rebound_end(object, step_handlers);
-	return object;
 }
 
 /* Attacking, step 0: after its wait shows animation 2 and can not be hurt (flags bit 2). */
@@ -1356,135 +607,31 @@ void krusty_balloon_attack_end(struct object *object, uint16_t target)
 }
 
 /* Throwing (state 3): runs its step (field 28). */
-struct object *krusty_balloon_volley(struct object *object)
+void krusty_balloon_volley(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t step_index = 0;
 	uint16_t step_handlers = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step_handlers = krusty_balloon_volley_actions_ADDRESS;
+	step = object->krusty_balloon.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		step_handlers = krusty_balloon_volley_actions_ADDRESS;
-		step = object->krusty_balloon.step;
-		step_index = step;
-		carry = (int8_t)step_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)step_index << 1))
-		{
-		case 0:
-			krusty_balloon_volley_take_position(object);
-			return object;
-		case 2:
-			return krusty_balloon_volley_throw(object);
-		case 4:
-			krusty_balloon_volley_pause(object);
-			return object;
-		case 6:
-			krusty_balloon_volley_wait(object);
-			return object;
-		case 8:
-			krusty_balloon_volley_shrink(object, step_handlers);
-			return object;
-		case 10:
-			krusty_balloon_stomp_land(object);
-			return object;
-		case 12:
-			return krusty_balloon_stomp_bounce(object);
-		case 14:
-			krusty_balloon_throw_right(step_handlers, carry);
-			return object;
-		case 16:
-			krusty_balloon_throw_spread(OBJECT(step_handlers), carry);
-			return object;
-		case 18:
-			krusty_balloon_throw_left(step_handlers, carry);
-			return object;
-		case 20:
-			krusty_balloon_wobble_widen(object);
-			return object;
-		case 22:
-			krusty_balloon_wobble_narrow(object);
-			return object;
-		case 24:
-			krusty_balloon_wobble_stretch(object);
-			return object;
-		case 26:
-			krusty_balloon_wobble_restore(object);
-			return object;
-		case 28:
-			krusty_balloon_rebound(object);
-			return object;
-		case 30:
-			break;
-		case -48:
-			return krusty_balloon_beaten(object);
-		case -46:
-			return krusty_balloon_knocked_up(object);
-		case -44:
-			return krusty_balloon_flinch(object);
-		case -42:
-			return krusty_balloon_come_in(object);
-		case -40:
-			krusty_balloon_chase(object);
-			return object;
-		case -38:
-			return krusty_balloon_attack(object);
-		case -36:
-			continue;
-		case -34:
-			return krusty_balloon_stomping(object);
-		case -32:
-			krusty_balloon_wait_for_target(object);
-			return object;
-		case -30:
-			krusty_balloon_deflate(object);
-			return object;
-		case -28:
-			krusty_balloon_beaten_wait(object);
-			return object;
-		case -26:
-			krusty_balloon_wait_for_players(object);
-			return object;
-		case -24:
-			krusty_balloon_fall_and_land(object);
-			return object;
-		case -22:
-			krusty_balloon_fly_up(object);
-			return object;
-		case -20:
-			krusty_balloon_knocked_up_stomp(object, step_handlers);
-			return object;
-		case -18:
-			krusty_balloon_appear(object, step_handlers);
-			return object;
-		case -16:
-			krusty_balloon_rise(object);
-			return object;
-		case -14:
-			krusty_balloon_drift_away(object);
-			return object;
-		case -12:
-			krusty_balloon_drift_back(object);
-			return object;
-		case -10:
-			krusty_balloon_land(object);
-			return object;
-		case -8:
-			return krusty_balloon_bounce_up(object);
-		case -6:
-			krusty_balloon_attack_start(object);
-			return object;
-		case -4:
-			krusty_balloon_attack_hit(object);
-			return object;
-		case -2:
-			krusty_balloon_attack_end(object, step_handlers);
-			return object;
-		}
-		break;
+	case 0:
+		krusty_balloon_volley_take_position(object);
+		return;
+	case 2:
+		krusty_balloon_volley_throw(object);
+		return;
+	case 4:
+		krusty_balloon_volley_pause(object);
+		return;
+	case 6:
+		krusty_balloon_volley_wait(object);
+		return;
+	case 8:
+		krusty_balloon_volley_shrink(object, step_handlers);
+		return;
 	}
-	krusty_balloon_rebound_end(object, step_handlers);
-	return object;
 }
 
 /* Throwing, step 0: flies to x E0, y 100 below the camera, 38 high, growing to zoom 60; there plays
@@ -1546,51 +693,50 @@ void krusty_balloon_volley_take_position(struct object *object)
 
 /* Throwing, step 1: every 4 to 11 frames throws a shot, right, at random and left in turn (field 32),
    with that throw's animation; after 12 throws, or when there is no room for a shot, goes on. */
-struct object *krusty_balloon_volley_throw(struct object *balloon)
+void krusty_balloon_volley_throw(struct object *object)
 {
 	uint32_t no_room = 0;
 	uint8_t next_throw_side = 0;
 	uint16_t animation_number = 0, side = 0;
-	uint8_t balloon_timer = 0, throws = 0, throws_2 = 0, action = 0, throw_side = 0, throw_side_2 = 0, throw_side_3 = 0;
+	uint8_t balloon_timer = 0, throws = 0, throws_2 = 0, step = 0, throw_side = 0, throw_side_2 = 0, throw_side_3 = 0;
 
-	balloon_timer = balloon->krusty_balloon.balloon_timer;
-	balloon->krusty_balloon.balloon_timer = balloon_timer - 1u;
+	balloon_timer = object->krusty_balloon.balloon_timer;
+	object->krusty_balloon.balloon_timer = balloon_timer - 1u;
 	if (balloon_timer != 1u)
-		return balloon;
-	throws = balloon->krusty_balloon.throws;
-	balloon->krusty_balloon.throws = throws + 1u;
-	throws_2 = balloon->krusty_balloon.throws;
+		return;
+	throws = object->krusty_balloon.throws;
+	object->krusty_balloon.throws = throws + 1u;
+	throws_2 = object->krusty_balloon.throws;
 	if (throws_2 == 0xCu)
 	{
 		animation_number = 0u;
-		krusty_balloon_set_animation(balloon, animation_number);
-		balloon->action_step = 1u;
-		action = balloon->action;
-		balloon->action = action + 1u;
-		return balloon;
+		krusty_balloon_set_animation(object, animation_number);
+		object->krusty_balloon.balloon_timer = 1u;
+		step = object->krusty_balloon.step;
+		object->krusty_balloon.step = step + 1u;
+		return;
 	}
-	throw_side = balloon->krusty_balloon.throw_side;
+	throw_side = object->krusty_balloon.throw_side;
 	side = (uint32_t)throw_side << 8;
-	krusty_balloon_throw(side, &balloon, &no_room);
+	no_room = krusty_balloon_throw(object, side);
 	if (no_room)
 	{
 		animation_number = 0u;
-		krusty_balloon_set_animation(balloon, animation_number);
-		balloon->action_step = 1u;
-		action = balloon->action;
-		balloon->action = action + 1u;
-		return balloon;
+		krusty_balloon_set_animation(object, animation_number);
+		object->krusty_balloon.balloon_timer = 1u;
+		step = object->krusty_balloon.step;
+		object->krusty_balloon.step = step + 1u;
+		return;
 	}
-	throw_side_2 = balloon->krusty_balloon.throw_side;
+	throw_side_2 = object->krusty_balloon.throw_side;
 	animation_number = (uint32_t)(uint8_t)(4u + throw_side_2) << 8;
-	krusty_balloon_set_animation(balloon, animation_number);
-	throw_side_3 = balloon->krusty_balloon.throw_side;
+	krusty_balloon_set_animation(object, animation_number);
+	throw_side_3 = object->krusty_balloon.throw_side;
 	next_throw_side = throw_side_3 + 1u;
 	if (next_throw_side == 3u)
 		next_throw_side = 0u;
-	balloon->krusty_balloon.throw_side = next_throw_side;
-	balloon->krusty_balloon.balloon_timer = (ram.random_number & 7u) + 4u;
-	return balloon;
+	object->krusty_balloon.throw_side = next_throw_side;
+	object->krusty_balloon.balloon_timer = (ram.random_number & 7u) + 4u;
 }
 
 /* Throwing, step 2: after a frame waits 40 more and counts the volley in field 36. */
@@ -1625,7 +771,7 @@ void krusty_balloon_volley_wait(struct object *object)
 }
 
 /* Throwing, step 4: shrinks a step a frame back to zoom 40, then drops onto its target. */
-void krusty_balloon_volley_shrink(struct object *object, uint16_t object_2)
+void krusty_balloon_volley_shrink(struct object *object, uint16_t u)
 {
 	uint8_t zoom = 0;
 	uint8_t zoom_x = 0;
@@ -1643,139 +789,24 @@ void krusty_balloon_volley_shrink(struct object *object, uint16_t object_2)
 	object->y = stomp_y;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	krusty_balloon_stomp(object, object_2);
+	krusty_balloon_stomp(object, u);
 }
 
 /* Stomping (state 4): runs its step (field 28). */
-struct object *krusty_balloon_stomping(struct object *object)
+void krusty_balloon_stomping(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t step_index = 0;
-	uint16_t step_handlers = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = object->krusty_balloon.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		step_handlers = krusty_balloon_stomping_actions_ADDRESS;
-		step = object->krusty_balloon.step;
-		step_index = step;
-		carry = (int8_t)step_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)step_index << 1))
-		{
-		case 0:
-			krusty_balloon_stomp_land(object);
-			return object;
-		case 2:
-			return krusty_balloon_stomp_bounce(object);
-		case 4:
-			krusty_balloon_throw_right(step_handlers, carry);
-			return object;
-		case 6:
-			krusty_balloon_throw_spread(OBJECT(step_handlers), carry);
-			return object;
-		case 8:
-			krusty_balloon_throw_left(step_handlers, carry);
-			return object;
-		case 10:
-			krusty_balloon_wobble_widen(object);
-			return object;
-		case 12:
-			krusty_balloon_wobble_narrow(object);
-			return object;
-		case 14:
-			krusty_balloon_wobble_stretch(object);
-			return object;
-		case 16:
-			krusty_balloon_wobble_restore(object);
-			return object;
-		case 18:
-			krusty_balloon_rebound(object);
-			return object;
-		case 20:
-			break;
-		case -58:
-			return krusty_balloon_beaten(object);
-		case -56:
-			return krusty_balloon_knocked_up(object);
-		case -54:
-			return krusty_balloon_flinch(object);
-		case -52:
-			return krusty_balloon_come_in(object);
-		case -50:
-			krusty_balloon_chase(object);
-			return object;
-		case -48:
-			return krusty_balloon_attack(object);
-		case -46:
-			return krusty_balloon_volley(object);
-		case -44:
-			continue;
-		case -42:
-			krusty_balloon_wait_for_target(object);
-			return object;
-		case -40:
-			krusty_balloon_deflate(object);
-			return object;
-		case -38:
-			krusty_balloon_beaten_wait(object);
-			return object;
-		case -36:
-			krusty_balloon_wait_for_players(object);
-			return object;
-		case -34:
-			krusty_balloon_fall_and_land(object);
-			return object;
-		case -32:
-			krusty_balloon_fly_up(object);
-			return object;
-		case -30:
-			krusty_balloon_knocked_up_stomp(object, step_handlers);
-			return object;
-		case -28:
-			krusty_balloon_appear(object, step_handlers);
-			return object;
-		case -26:
-			krusty_balloon_rise(object);
-			return object;
-		case -24:
-			krusty_balloon_drift_away(object);
-			return object;
-		case -22:
-			krusty_balloon_drift_back(object);
-			return object;
-		case -20:
-			krusty_balloon_land(object);
-			return object;
-		case -18:
-			return krusty_balloon_bounce_up(object);
-		case -16:
-			krusty_balloon_attack_start(object);
-			return object;
-		case -14:
-			krusty_balloon_attack_hit(object);
-			return object;
-		case -12:
-			krusty_balloon_attack_end(object, step_handlers);
-			return object;
-		case -10:
-			krusty_balloon_volley_take_position(object);
-			return object;
-		case -8:
-			return krusty_balloon_volley_throw(object);
-		case -6:
-			krusty_balloon_volley_pause(object);
-			return object;
-		case -4:
-			krusty_balloon_volley_wait(object);
-			return object;
-		case -2:
-			krusty_balloon_volley_shrink(object, step_handlers);
-			return object;
-		}
-		break;
+	case 0:
+		krusty_balloon_stomp_land(object);
+		return;
+	case 2:
+		krusty_balloon_stomp_bounce(object);
+		return;
 	}
-	krusty_balloon_rebound_end(object, step_handlers);
-	return object;
 }
 
 /* Stomping, step 0: falls with gravity, not above y 90; landing, plays sound 6500, shakes the screen and
@@ -1783,11 +814,11 @@ struct object *krusty_balloon_stomping(struct object *object)
 void krusty_balloon_stomp_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t box_number = 0, command = 0, ignored16 = 0;
+	uint16_t box_number = 0, command = 0;
 	uint8_t step = 0;
 	uint16_t own_y = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 	{
 		own_y = object->y;
@@ -1811,135 +842,22 @@ void krusty_balloon_stomp_land(struct object *object)
 }
 
 /* Stomping, step 1: bounces up off the floor (krusty_balloon_rebound), and from there chases. */
-struct object *krusty_balloon_stomp_bounce(struct object *object)
+void krusty_balloon_stomp_bounce(struct object *object)
 {
-	uint32_t carry = 0;
-	uint8_t squash_index = 0;
 	uint16_t squash_handlers = 0;
 	uint8_t squash_step = 0;
 
-	for (;;)
+	squash_handlers = krusty_balloon_rebound_steps_ADDRESS;
+	squash_step = object->krusty_balloon.squash_step;
+	switch ((int8_t)(uint8_t)((uint32_t)squash_step << 1))
 	{
-		squash_handlers = krusty_balloon_rebound_steps_ADDRESS;
-		squash_step = object->krusty_balloon.squash_step;
-		squash_index = squash_step;
-		carry = (int8_t)squash_index < 0;
-		switch ((int8_t)(uint8_t)((uint32_t)squash_index << 1))
-		{
-		case 0:
-			krusty_balloon_rebound(object);
-			return object;
-		case 2:
-			break;
-		case -76:
-			return krusty_balloon_beaten(object);
-		case -74:
-			return krusty_balloon_knocked_up(object);
-		case -72:
-			return krusty_balloon_flinch(object);
-		case -70:
-			return krusty_balloon_come_in(object);
-		case -68:
-			krusty_balloon_chase(object);
-			return object;
-		case -66:
-			return krusty_balloon_attack(object);
-		case -64:
-			return krusty_balloon_volley(object);
-		case -62:
-			return krusty_balloon_stomping(object);
-		case -60:
-			krusty_balloon_wait_for_target(object);
-			return object;
-		case -58:
-			krusty_balloon_deflate(object);
-			return object;
-		case -56:
-			krusty_balloon_beaten_wait(object);
-			return object;
-		case -54:
-			krusty_balloon_wait_for_players(object);
-			return object;
-		case -52:
-			krusty_balloon_fall_and_land(object);
-			return object;
-		case -50:
-			krusty_balloon_fly_up(object);
-			return object;
-		case -48:
-			krusty_balloon_knocked_up_stomp(object, squash_handlers);
-			return object;
-		case -46:
-			krusty_balloon_appear(object, squash_handlers);
-			return object;
-		case -44:
-			krusty_balloon_rise(object);
-			return object;
-		case -42:
-			krusty_balloon_drift_away(object);
-			return object;
-		case -40:
-			krusty_balloon_drift_back(object);
-			return object;
-		case -38:
-			krusty_balloon_land(object);
-			return object;
-		case -36:
-			return krusty_balloon_bounce_up(object);
-		case -34:
-			krusty_balloon_attack_start(object);
-			return object;
-		case -32:
-			krusty_balloon_attack_hit(object);
-			return object;
-		case -30:
-			krusty_balloon_attack_end(object, squash_handlers);
-			return object;
-		case -28:
-			krusty_balloon_volley_take_position(object);
-			return object;
-		case -26:
-			return krusty_balloon_volley_throw(object);
-		case -24:
-			krusty_balloon_volley_pause(object);
-			return object;
-		case -22:
-			krusty_balloon_volley_wait(object);
-			return object;
-		case -20:
-			krusty_balloon_volley_shrink(object, squash_handlers);
-			return object;
-		case -18:
-			krusty_balloon_stomp_land(object);
-			return object;
-		case -16:
-			continue;
-		case -14:
-			krusty_balloon_throw_right(squash_handlers, carry);
-			return object;
-		case -12:
-			krusty_balloon_throw_spread(OBJECT(squash_handlers), carry);
-			return object;
-		case -10:
-			krusty_balloon_throw_left(squash_handlers, carry);
-			return object;
-		case -8:
-			krusty_balloon_wobble_widen(object);
-			return object;
-		case -6:
-			krusty_balloon_wobble_narrow(object);
-			return object;
-		case -4:
-			krusty_balloon_wobble_stretch(object);
-			return object;
-		case -2:
-			krusty_balloon_wobble_restore(object);
-			return object;
-		}
-		break;
+	case 0:
+		krusty_balloon_rebound(object);
+		return;
+	case 2:
+		krusty_balloon_rebound_end(object, squash_handlers);
+		return;
 	}
-	krusty_balloon_rebound_end(object, squash_handlers);
-	return object;
 }
 
 /* Without a target (state 5): while its target is in play and not down, waits; else goes back to the
@@ -2193,15 +1111,14 @@ void krusty_balloon_keep_target(struct object *object, uint16_t target)
 /* Throws a shot (list 1 type 31, or list 2 type 10 when list 1 is full) from its place, rising, with
    animation 8 and hit box 2, sideways by A (0 right, 1 at random, 2 left), and plays sound 2600; carry
    set when there was no room. */
-void krusty_balloon_throw(uint16_t side, struct object **p_balloon, uint32_t *p_carry)
+uint32_t krusty_balloon_throw(struct object *object, uint16_t side)
 {
-	struct object *balloon = *p_balloon;
-	uint32_t carry = *p_carry;
+	uint32_t carry = 0;
 	uint8_t side_index = 0, type = 0;
 	uint16_t box_number = 0, command = 0, slot_list = 0;
-	struct object *object = NULL, *object_2 = NULL, *shot = NULL;
+	struct object *object_2 = NULL, *shot = NULL;
 	uint8_t saved_side = 0;
-	struct object *saved_shot = NULL, *saved_balloon = NULL;
+	struct object *saved_shot = NULL;
 	uint16_t balloon_x = 0, balloon_y = 0, z = 0;
 
 	saved_side = side >> 8;
@@ -2216,178 +1133,62 @@ void krusty_balloon_throw(uint16_t side, struct object **p_balloon, uint32_t *p_
 		if (carry == 0u)
 		{
 			carry = 1u;
-			*p_carry = carry;
-			return;
+			return carry;
 		}
 		type = 0x10u;
 	}
 	shot->type = type;
 	shot->flags = 0xC8u;
-	balloon_x = balloon->x;
+	balloon_x = object->x;
 	shot->x = balloon_x;
-	balloon_y = balloon->y;
+	balloon_y = object->y;
 	shot->y = balloon_y;
-	z = balloon->z;
+	z = object->z;
 	shot->z = z;
-	shot->action_step = (uint8_t)(ADDRESS(balloon) >> 8u);
-	shot->behaviour = (shot->behaviour & 0xFFu) | ((ADDRESS(balloon) & 0xFFu) << 8u);
+	shot->action_step = (uint8_t)(ADDRESS(object) >> 8u);
+	shot->behaviour = (shot->behaviour & 0xFFu) | ((ADDRESS(object) & 0xFFu) << 8u);
 	shot->shadow_player = 2u;
 	saved_shot = shot;
-	saved_balloon = balloon;
-	object_2 = shot;
+	object = shot;
 	slot_list |= 0x800u;
-	krusty_balloon_set_animation(object_2, slot_list);
+	krusty_balloon_set_animation(object, slot_list);
 	box_number = (slot_list & 0xFFu) | 0x200u;
-	krusty_balloon_set_hit_box(object_2, box_number);
-	balloon = saved_balloon;
-	object = saved_shot;
-	object->x_speed = 0;
-	object->z_speed = 0x280;
-	leftover_y = krusty_balloon_throw_directions_ADDRESS;
+	krusty_balloon_set_hit_box(object, box_number);
+	object_2 = saved_shot;
+	object_2->x_speed = 0;
+	object_2->z_speed = 0x280;
 	side_index = saved_side;
 	carry = (int8_t)side_index < 0;
 	switch ((int8_t)(uint8_t)((uint32_t)side_index << 1))
 	{
 	case 0:
-		krusty_balloon_throw_right(ADDRESS(object), carry);
+		krusty_balloon_throw_right(object_2, carry);
 		break;
 	case 2:
-		krusty_balloon_throw_spread(object, carry);
+		krusty_balloon_throw_spread(object_2, carry);
 		break;
 	case 4:
-		krusty_balloon_throw_left(ADDRESS(object), carry);
-		break;
-	case 6:
-		krusty_balloon_wobble_widen(balloon);
-		break;
-	case 8:
-		krusty_balloon_wobble_narrow(balloon);
-		break;
-	case 10:
-		krusty_balloon_wobble_stretch(balloon);
-		break;
-	case 12:
-		krusty_balloon_wobble_restore(balloon);
-		break;
-	case 14:
-		krusty_balloon_rebound(balloon);
-		break;
-	case 16:
-		krusty_balloon_rebound_end(balloon, ADDRESS(object));
-		break;
-	case -62:
-		balloon = krusty_balloon_beaten(balloon);
-		break;
-	case -60:
-		balloon = krusty_balloon_knocked_up(balloon);
-		break;
-	case -58:
-		balloon = krusty_balloon_flinch(balloon);
-		break;
-	case -56:
-		balloon = krusty_balloon_come_in(balloon);
-		break;
-	case -54:
-		krusty_balloon_chase(balloon);
-		break;
-	case -52:
-		balloon = krusty_balloon_attack(balloon);
-		break;
-	case -50:
-		balloon = krusty_balloon_volley(balloon);
-		break;
-	case -48:
-		balloon = krusty_balloon_stomping(balloon);
-		break;
-	case -46:
-		krusty_balloon_wait_for_target(balloon);
-		break;
-	case -44:
-		krusty_balloon_deflate(balloon);
-		break;
-	case -42:
-		krusty_balloon_beaten_wait(balloon);
-		break;
-	case -40:
-		krusty_balloon_wait_for_players(balloon);
-		break;
-	case -38:
-		krusty_balloon_fall_and_land(balloon);
-		break;
-	case -36:
-		krusty_balloon_fly_up(balloon);
-		break;
-	case -34:
-		krusty_balloon_knocked_up_stomp(balloon, ADDRESS(object));
-		break;
-	case -32:
-		krusty_balloon_appear(balloon, ADDRESS(object));
-		break;
-	case -30:
-		krusty_balloon_rise(balloon);
-		break;
-	case -28:
-		krusty_balloon_drift_away(balloon);
-		break;
-	case -26:
-		krusty_balloon_drift_back(balloon);
-		break;
-	case -24:
-		krusty_balloon_land(balloon);
-		break;
-	case -22:
-		balloon = krusty_balloon_bounce_up(balloon);
-		break;
-	case -20:
-		krusty_balloon_attack_start(balloon);
-		break;
-	case -18:
-		krusty_balloon_attack_hit(balloon);
-		break;
-	case -16:
-		krusty_balloon_attack_end(balloon, ADDRESS(object));
-		break;
-	case -14:
-		krusty_balloon_volley_take_position(balloon);
-		break;
-	case -12:
-		balloon = krusty_balloon_volley_throw(balloon);
-		break;
-	case -10:
-		krusty_balloon_volley_pause(balloon);
-		break;
-	case -8:
-		krusty_balloon_volley_wait(balloon);
-		break;
-	case -6:
-		krusty_balloon_volley_shrink(balloon, ADDRESS(object));
-		break;
-	case -4:
-		krusty_balloon_stomp_land(balloon);
-		break;
-	case -2:
-		balloon = krusty_balloon_stomp_bounce(balloon);
+		krusty_balloon_throw_left(object_2, carry);
 		break;
 	}
 	command = 0x2600u;
 	vector_queue_sound_unless_attract(command);
 	carry = 0u;
-	*p_balloon = balloon;
-	*p_carry = carry;
+	return carry;
 }
 
 /* The shot's x speed 0280 plus a random part and its y speed (krusty_balloon_throw_spread). */
-void krusty_balloon_throw_right(uint16_t object, uint32_t carry)
+void krusty_balloon_throw_right(struct object *object, uint32_t carry)
 {
-	OBJECT(object)->x_speed = 0x280;
-	krusty_balloon_throw_spread(OBJECT(object), carry);
+	object->x_speed = 0x280;
+	krusty_balloon_throw_spread(object, carry);
 }
 
 /* The shot's x speed -0280 plus a random part and its y speed (krusty_balloon_throw_spread). */
-void krusty_balloon_throw_left(uint16_t object, uint32_t carry)
+void krusty_balloon_throw_left(struct object *object, uint32_t carry)
 {
-	OBJECT(object)->x_speed = -0x280;
-	krusty_balloon_throw_spread(OBJECT(object), carry);
+	object->x_speed = -0x280;
+	krusty_balloon_throw_spread(object, carry);
 }
 
 /* Adds a random part to the shot's x speed and gives it a random y speed toward the back (field 14, from
@@ -2406,19 +1207,13 @@ void krusty_balloon_throw_spread(struct object *object, uint32_t carry)
 }
 
 /* Runs its squash step (field 35); carry set once the four steps are done. */
-void krusty_balloon_wobble(struct object **p_balloon, uint32_t *p_carry)
+uint32_t krusty_balloon_wobble(struct object *balloon)
 {
-	struct object *balloon = *p_balloon;
-	uint32_t carry = *p_carry;
-	uint8_t squash_index = 0;
-	uint16_t squash_handlers = 0;
+	uint32_t carry = 0;
 	uint8_t squash_step = 0, wobble_step = 0;
 
-	squash_handlers = krusty_balloon_wobble_steps_ADDRESS;
 	squash_step = balloon->krusty_balloon.squash_step;
-	squash_index = squash_step;
-	carry = (int8_t)squash_index < 0;
-	switch ((int8_t)(uint8_t)((uint32_t)squash_index << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)squash_step << 1))
 	{
 	case 0:
 		krusty_balloon_wobble_widen(balloon);
@@ -2432,114 +1227,6 @@ void krusty_balloon_wobble(struct object **p_balloon, uint32_t *p_carry)
 	case 6:
 		krusty_balloon_wobble_restore(balloon);
 		break;
-	case 8:
-		krusty_balloon_rebound(balloon);
-		break;
-	case 10:
-		krusty_balloon_rebound_end(balloon, squash_handlers);
-		break;
-	case -68:
-		balloon = krusty_balloon_beaten(balloon);
-		break;
-	case -66:
-		balloon = krusty_balloon_knocked_up(balloon);
-		break;
-	case -64:
-		balloon = krusty_balloon_flinch(balloon);
-		break;
-	case -62:
-		balloon = krusty_balloon_come_in(balloon);
-		break;
-	case -60:
-		krusty_balloon_chase(balloon);
-		break;
-	case -58:
-		balloon = krusty_balloon_attack(balloon);
-		break;
-	case -56:
-		balloon = krusty_balloon_volley(balloon);
-		break;
-	case -54:
-		balloon = krusty_balloon_stomping(balloon);
-		break;
-	case -52:
-		krusty_balloon_wait_for_target(balloon);
-		break;
-	case -50:
-		krusty_balloon_deflate(balloon);
-		break;
-	case -48:
-		krusty_balloon_beaten_wait(balloon);
-		break;
-	case -46:
-		krusty_balloon_wait_for_players(balloon);
-		break;
-	case -44:
-		krusty_balloon_fall_and_land(balloon);
-		break;
-	case -42:
-		krusty_balloon_fly_up(balloon);
-		break;
-	case -40:
-		krusty_balloon_knocked_up_stomp(balloon, squash_handlers);
-		break;
-	case -38:
-		krusty_balloon_appear(balloon, squash_handlers);
-		break;
-	case -36:
-		krusty_balloon_rise(balloon);
-		break;
-	case -34:
-		krusty_balloon_drift_away(balloon);
-		break;
-	case -32:
-		krusty_balloon_drift_back(balloon);
-		break;
-	case -30:
-		krusty_balloon_land(balloon);
-		break;
-	case -28:
-		balloon = krusty_balloon_bounce_up(balloon);
-		break;
-	case -26:
-		krusty_balloon_attack_start(balloon);
-		break;
-	case -24:
-		krusty_balloon_attack_hit(balloon);
-		break;
-	case -22:
-		krusty_balloon_attack_end(balloon, squash_handlers);
-		break;
-	case -20:
-		krusty_balloon_volley_take_position(balloon);
-		break;
-	case -18:
-		balloon = krusty_balloon_volley_throw(balloon);
-		break;
-	case -16:
-		krusty_balloon_volley_pause(balloon);
-		break;
-	case -14:
-		krusty_balloon_volley_wait(balloon);
-		break;
-	case -12:
-		krusty_balloon_volley_shrink(balloon, squash_handlers);
-		break;
-	case -10:
-		krusty_balloon_stomp_land(balloon);
-		break;
-	case -8:
-		balloon = krusty_balloon_stomp_bounce(balloon);
-		break;
-	case -6:
-		krusty_balloon_throw_right(squash_handlers, carry);
-		break;
-	case -4:
-		krusty_balloon_throw_spread(OBJECT(squash_handlers), carry);
-		break;
-	case -2:
-		krusty_balloon_throw_left(squash_handlers, carry);
-		break;
 	}
 	wobble_step = balloon->krusty_balloon.squash_step;
 	if (wobble_step != 4u)
@@ -2549,8 +1236,7 @@ void krusty_balloon_wobble(struct object **p_balloon, uint32_t *p_carry)
 		balloon->krusty_balloon.squash_step = 0u;
 		carry = 1u;
 	}
-	*p_balloon = balloon;
-	*p_carry = carry;
+	return carry;
 }
 
 /* Squash step 0: widens (field 0A) by 4 a frame up to 60. */
@@ -2761,7 +1447,7 @@ void krusty_balloon_hit(struct object *object)
 
 /* Drops onto its target (state 4): can not be hurt, hit box 5, flies toward the target falling fast with
    animation 1. */
-void krusty_balloon_stomp(struct object *object, uint16_t object_2)
+void krusty_balloon_stomp(struct object *object, uint16_t u)
 {
 	uint32_t carry = 0;
 	uint8_t angle = 0;
@@ -2770,8 +1456,8 @@ void krusty_balloon_stomp(struct object *object, uint16_t object_2)
 	object->flags |= 0x4Cu;
 	box_number = 0x500u;
 	krusty_balloon_set_hit_box(object, box_number);
-	find_nearest_player(object, &object_2, &ignored16, &carry);
-	direction = vector_direction_to(object, OBJECT(object_2));
+	find_nearest_player(object, &u, &ignored16, &carry);
+	direction = vector_direction_to(object, OBJECT(u));
 	angle = (uint8_t)(direction >> 8);
 	direction_and_speed = ((uint32_t)angle << 8) | 0xC0u;
 	vector_set_speed_by_direction(object, direction_and_speed);
@@ -2965,9 +1651,8 @@ void krusty_balloon_shot_open(struct object *object)
 void krusty_balloon_shot_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		krusty_balloon_shot_burst(object);

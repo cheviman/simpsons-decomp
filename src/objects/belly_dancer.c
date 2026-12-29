@@ -17,30 +17,18 @@ uint16_t spark_shot_burst(struct object *object)
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	step_handlers = spark_shot_burst_steps_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		step_handlers = spark_shot_burst_steps_ADDRESS;
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			spark_shot_burst_start(object);
-			return step_handlers;
-		case 2:
-			break;
-		case -8:
-		case -6:
-			continue;
-		case -4:
-			return spark_shot_setup(object);
-		case -2:
-			spark_shot_fly();
-			return step_handlers;
-		}
-		break;
+	case 0:
+		spark_shot_burst_start(object);
+		return step_handlers;
+	case 2:
+		spark_shot_remove(object);
+		return step_handlers;
 	}
-	spark_shot_remove(object);
-	return step_handlers;
+	unreachable();
 }
 
 /* Stops the shot and plays its burst. */
@@ -103,46 +91,16 @@ void belly_dancer_thrower_hurt(struct object *object)
 {
 	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			belly_dancer_thrower_run_off(object);
-			return;
-		case 2:
-			belly_dancer_thrower_running();
-			return;
-		case 4:
-			belly_dancer_thrower_stagger(object);
-			return;
-		case 6:
-			break;
-		case -14:
-			continue;
-		case -12:
-			belly_dancer_thrower_setup(object);
-			return;
-		case -10:
-			belly_dancer_thrower_wait(object);
-			return;
-		case -8:
-			belly_dancer_thrower_wind_up(object);
-			return;
-		case -6:
-			belly_dancer_thrower_throw(object);
-			return;
-		case -4:
-			belly_dancer_thrower_follow_through(object);
-			return;
-		case -2:
-			belly_dancer_thrower_repeat(object);
-			return;
-		}
-		break;
+	case 0:
+		belly_dancer_thrower_run_off(object);
+		return;
+	case 2:
+		belly_dancer_thrower_running();
+		return;
 	}
-	belly_dancer_thrower_recover(object);
 }
 
 /* Sends the hit thrower running off to the right. */
@@ -178,33 +136,6 @@ void unused_kind_8e_thrower_run_step(struct object *object)
 		return;
 	case 2:
 		belly_dancer_thrower_recover(object);
-		return;
-	case -18:
-		belly_dancer_thrower_hurt(object);
-		return;
-	case -16:
-		belly_dancer_thrower_setup(object);
-		return;
-	case -14:
-		belly_dancer_thrower_wait(object);
-		return;
-	case -12:
-		belly_dancer_thrower_wind_up(object);
-		return;
-	case -10:
-		belly_dancer_thrower_throw(object);
-		return;
-	case -8:
-		belly_dancer_thrower_follow_through(object);
-		return;
-	case -6:
-		belly_dancer_thrower_repeat(object);
-		return;
-	case -4:
-		belly_dancer_thrower_run_off(object);
-		return;
-	case -2:
-		belly_dancer_thrower_running();
 		return;
 	}
 }

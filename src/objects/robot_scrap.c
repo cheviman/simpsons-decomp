@@ -30,46 +30,18 @@ uint16_t robot_scrap_burst(struct object *object)
 	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action_handlers = robot_scrap_burst_steps_ADDRESS;
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = 0x7AFCu;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			robot_scrap_burst_start(object);
-			return action_handlers;
-		case 2:
-			break;
-		case -20:
-		case -18:
-			continue;
-		case -16:
-			return robot_scrap_setup(object);
-		case -14:
-		case -12:
-			robot_scrap_lie();
-			return action_handlers;
-		case -10:
-			robot_scrap_pick_up(object);
-			return action_handlers;
-		case -8:
-			robot_scrap_throw(object);
-			return action_handlers;
-		case -6:
-			robot_scrap_fly(object);
-			return action_handlers;
-		case -4:
-			robot_scrap_drop(object);
-			return action_handlers;
-		case -2:
-			robot_scrap_drop_land(object);
-			return action_handlers;
-		}
-		break;
+	case 0:
+		robot_scrap_burst_start(object);
+		return action_handlers;
+	case 2:
+		robot_scrap_remove(object);
+		return action_handlers;
 	}
-	robot_scrap_remove(object);
-	return action_handlers;
+	unreachable();
 }
 
 /* Stops the scrap, pops it up a little and plays its burst. */
@@ -176,9 +148,8 @@ void robot_scrap_drop(struct object *object)
 void robot_scrap_drop_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->state = 0xFFu;

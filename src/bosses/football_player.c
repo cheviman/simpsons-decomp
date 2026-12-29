@@ -1182,7 +1182,7 @@ void football_player_defeated(struct object *object)
 void football_player_check_hit(struct object *object, struct object *u)
 {
 	uint32_t not_hit = 0, beaten = 0;
-	uint16_t animation_number = 0, command = 0, health_limits = 0, object_2 = 0, request = 0, state_wait = 0;
+	uint16_t animation_number = 0, command = 0, health_limits = 0, request = 0, state_wait = 0, z_speed = 0;
 	uint8_t flinch_health = 0, vitality = 0, vitality_2 = 0, z_low = 0;
 
 	leftover_y = football_player_beaten_vitality_ADDRESS;
@@ -1199,9 +1199,9 @@ void football_player_check_hit(struct object *object, struct object *u)
 		state_wait = 0x1178u;
 		animation_number = 0x8F00u;
 		stage_boss_set_state(object, state_wait, animation_number);
-		object_2 = 0x600u;
+		z_speed = 0x600u;
 		leftover_y = 0x400u;
-		stage_boss_knock_away(object, OBJECT(object_2));
+		stage_boss_knock_away(object, z_speed);
 		return;
 	}
 	ram.palette_request_kind = 2u;
@@ -1222,9 +1222,9 @@ void football_player_check_hit(struct object *object, struct object *u)
 	state_wait = 0x1006u;
 	animation_number = 0x8E0Eu;
 	stage_boss_set_state(object, state_wait, animation_number);
-	object_2 = 0x600u;
+	z_speed = 0x600u;
 	leftover_y = 0x400u;
-	stage_boss_knock_away(object, OBJECT(object_2));
+	stage_boss_knock_away(object, z_speed);
 	z_low = (uint8_t)object->z;
 	object->z = (object->z & 0xFF00u) | (z_low + 1u & 0xFFu);
 	football_player_knocked_back(object);

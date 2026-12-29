@@ -57,27 +57,6 @@ void lumberjack_jump_in(struct object *object)
 	case 4:
 		lumberjack_land(object);
 		return;
-	case 6:
-		lumberjack_axe_start(object);
-		return;
-	case 8:
-		lumberjack_axe_swing(object);
-		return;
-	case 10:
-		lumberjack_axe_recover(object);
-		return;
-	case 12:
-		enemy_end_action_with_animation(object);
-		return;
-	case 14:
-		lumberjack_axe_rest(object, 0u);
-		return;
-	case 16:
-		lumberjack_axe_pause(object, 0u);
-		return;
-	case 18:
-		lumberjack_axe_wait(object);
-		return;
 	}
 }
 

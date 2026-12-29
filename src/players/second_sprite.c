@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs each player's second sprite; in the last story moves the players in state 2C on */
-struct object *players_update_second_sprites(void)
+void players_update_second_sprites(void)
 {
 	uint16_t push_speed = 0;
 	struct object *held_object = NULL, *object = NULL, *player = NULL;
@@ -25,8 +25,8 @@ struct object *players_update_second_sprites(void)
 	player_second_sprite_run(object);
 	object = OBJECT_NUMBER(4);
 	player_second_sprite_run(object);
-	player = OBJECT_NUMBER(6);
-	player_second_sprite_run(player);
+	object = OBJECT_NUMBER(6);
+	player_second_sprite_run(object);
 	heavy_workers = io_read8(heavy_object_workers);
 	if ((int8_t)heavy_workers >= 2)
 	{
@@ -53,13 +53,12 @@ struct object *players_update_second_sprites(void)
 		} while (players_before != 1u);
 	}
 	if ((uint16_t)ram.players_push_y == 0u)
-		return player;
+		return;
 	if (ram.players_push_y >= 0)
 		push_speed = 0x200u;
 	else
 		push_speed = 0xFE00u;
 	ram.players_push_y = push_speed;
-	return player;
 }
 
 /* Runs the second sprite of the player in U by its state */

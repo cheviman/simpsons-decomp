@@ -13,42 +13,32 @@
 
 /* After waiting A frames, whether a player in the game newly presses attack or jump (carry), which skips
    a story. */
-void check_skip(uint16_t wait, struct object **p_presses_addresses, uint32_t *p_skipped)
+uint32_t check_skip(uint16_t wait)
 {
-	uint16_t presses_addresses = ADDRESS(*p_presses_addresses);
-	uint32_t skipped = *p_skipped;
+	uint32_t skipped = 0;
 	uint8_t player_bits = 0;
 
 	if (ram.skip_wait <= wait >> 8)
 	{
 		ram.skip_wait++;
 		skipped = 0u;
+		return skipped;
 	}
-	else
+	ram.skip_player = 0u;
+	player_bits = ram.players_playing;
+	for (;;)
 	{
-		ram.skip_player = 0u;
-		player_bits = ram.players_playing;
-		for (;;)
+		if (ram.skip_player == 4u)
 		{
-			if (ram.skip_player == 4u)
-			{
-				skipped = 0u;
-				break;
-			}
-			if ((player_bits & 1u) != 0u)
-			{
-				presses_addresses = player_presses_ADDRESS;
-				if ((mem_read8(player_presses[(int8_t)((uint8_t)((uint32_t)ram.skip_player << 1)) / 2]) & 0x30u) != 0u)
-				{
-					ram.skip_wait = 0u;
-					skipped = 1u;
-					break;
-				}
-			}
-			player_bits = player_bits >> 1;
-			ram.skip_player++;
+			skipped = 0u;
+			return skipped;
 		}
+		if ((player_bits & 1u) != 0u && (mem_read8(player_presses[(int8_t)((uint8_t)((uint32_t)ram.skip_player << 1)) / 2]) & 0x30u) != 0u)
+			break;
+		player_bits = player_bits >> 1;
+		ram.skip_player++;
 	}
-	*p_presses_addresses = OBJECT(presses_addresses);
-	*p_skipped = skipped;
+	ram.skip_wait = 0u;
+	skipped = 1u;
+	return skipped;
 }

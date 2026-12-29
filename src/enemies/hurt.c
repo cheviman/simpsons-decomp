@@ -116,10 +116,9 @@ void enemy_hurt_recover(struct object *object)
 void enemy_hurt_fall_defeated(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 
-	apply_gravity(object, &ignored16, &landed);
+	landed = apply_gravity(object);
 	if (landed)
 	{
 		object->x_speed = 0;
@@ -202,10 +201,9 @@ uint16_t enemy_hurt_vanish(struct object *object, uint16_t target)
 void enemy_hurt_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 
-	apply_gravity(object, &ignored16, &landed);
+	landed = apply_gravity(object);
 	if (landed)
 	{
 		object->x_speed = 0;

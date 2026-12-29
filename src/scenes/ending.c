@@ -16,12 +16,11 @@
 void ending(uint16_t u)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16_2 = 0, wait = 0;
-	struct object *ignored16 = OBJECT(0u);
+	uint16_t ignored16 = 0, ignored16_2 = 0, wait = 0;
 	uint8_t ending_state = 0;
 
 	wait = 0xC000u;
-	vector_check_skip(wait, &ignored16, &skipped);
+	skipped = vector_check_skip(wait);
 	if (skipped)
 	{
 		vector_clear_objects(&ignored16, &ignored16_2);
@@ -59,7 +58,6 @@ void ending(uint16_t u)
 /* The ending: clears the screen and loads its colours. */
 void ending_set_up(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, job = 0, object_count = 0, request = 0, scroll_x = 0, scroll_y = 0;
 	struct object *object = NULL;
 	uint8_t discarded_read = 0, old_scene_state = 0;
@@ -76,7 +74,7 @@ void ending_set_up(uint16_t palette_job)
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	vector_set_scroll_y(scroll_y);
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_sprites();
 	object = OBJECT_NUMBER(14);
 	object_count = 0x800u;
@@ -90,7 +88,6 @@ void ending_set_up(uint16_t palette_job)
 /* The ending: draws its background and puts the family. */
 void ending_show_family(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_placement = 0;
 	struct object *object = NULL;
 	uint8_t old_scene_state = 0;
@@ -103,9 +100,9 @@ void ending_show_family(void)
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_then_placement = 0x126u;
-	vector_draw_layer_strips(layer_then_placement, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_then_placement, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	layer_then_placement &= 0xFFu;
@@ -210,7 +207,6 @@ void ending_fade_start(uint16_t u)
 /* The ending: the family floats away while the colours fade; then the ending is over. */
 void ending_fade(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, request = 0;
 	uint16_t fade_frames_left = 0, fade_frames = 0;
 
@@ -220,7 +216,7 @@ void ending_fade(uint16_t palette_job)
 	io_write16(scene_wait, fade_frames_left - 1u);
 	if (fade_frames_left == 1u)
 	{
-		vector_clear_objects(&ignored_object, &ignored16_2);
+		vector_clear_objects(&ignored16, &ignored16_2);
 		ram.scene_running = 0u;
 		return;
 	}
@@ -270,8 +266,7 @@ uint32_t ending_scroll_up(void)
 /* The ending: every 160 frames, replaces the staff roll's title and name with the next ones. */
 uint16_t ending_staff_roll(uint16_t u)
 {
-	struct object *ignored_object = NULL;
-	uint16_t colour = 0, ignored16 = 0, text = 0, title = 0;
+	uint16_t colour = 0, text = 0, title = 0;
 	uint8_t roll_wait = 0, old_roll_wait = 0, erased_name_line = 0, erased_title_line = 0, old_roll_line = 0, name_line = 0, title_line = 0;
 
 	roll_wait = io_read8(scene_palette_effect);
@@ -296,7 +291,7 @@ uint16_t ending_staff_roll(uint16_t u)
 	title_line = io_read8(staff_roll_line);
 	title = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)title_line << 1)) / 2];
 	colour = 0u;
-	vector_print_text(colour, &ignored_object, &title);
+	title = vector_print_text(title, colour);
 	io_write8(scene_palette_effect, 0xA0u);
 	return title;
 }
@@ -433,276 +428,21 @@ struct object *ending_put_placement(uint16_t record_number)
 }
 
 /* Step 16, the ending, by step_phase, the gauges hidden */
-uint32_t step_ending(uint16_t u)
+void step_ending(uint16_t u)
 {
-	uint32_t left_caller = 0;
-
 	ram.gauges_shown = 0u;
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
 	case 0:
-		left_caller = 0u;
 		ending_setup();
-		return left_caller;
+		return;
 	case 2:
-		left_caller = 0u;
 		ending_run(u);
-		return left_caller;
+		return;
 	case 4:
-		left_caller = 0u;
 		ending_end();
-		return left_caller;
-	case 6:
-		left_caller = 0u;
-		game_over_start();
-		return left_caller;
-	case 8:
-		left_caller = 0u;
-		game_over_show();
-		return left_caller;
-	case 10:
-		left_caller = 0u;
-		game_over_wait();
-		return left_caller;
-	case 12:
-		left_caller = 0u;
-		name_entry_start(u);
-		return left_caller;
-	case 14:
-		left_caller = 0u;
-		name_entry_run();
-		return left_caller;
-	case 16:
-		left_caller = 0u;
-		name_entry_end();
-		return left_caller;
-	case -128:
-		return stage_3_forest_end_phase();
-	case -126:
-		left_caller = 0u;
-		stage_3_cemetery_setup();
-		return left_caller;
-	case -124:
-		left_caller = 0u;
-		return stage_3_cemetery_begin(u, left_caller);
-	case -122:
-		left_caller = 0u;
-		stage_3_cemetery_opening();
-		return left_caller;
-	case -120:
-		left_caller = 0u;
-		return stage_3_cemetery_play(left_caller);
-	case -118:
-		left_caller = 0u;
-		stage_3_cemetery_over();
-		return left_caller;
-	case -116:
-		left_caller = 0u;
-		return stage_3_cemetery_exit(left_caller);
-	case -114:
-		left_caller = 0u;
-		return stage_3_cemetery_end_phase(u, left_caller);
-	case -112:
-		left_caller = 0u;
-		stage_4_setup();
-		return left_caller;
-	case -110:
-		left_caller = 0u;
-		stage_4_title(u);
-		return left_caller;
-	case -108:
-		left_caller = 0u;
-		return stage_4_begin(u, left_caller);
-	case -106:
-		left_caller = 0u;
-		stage_4_opening();
-		return left_caller;
-	case -104:
-		left_caller = 0u;
-		return stage_4_play(left_caller);
-	case -102:
-		left_caller = 0u;
-		stage_4_over();
-		return left_caller;
-	case -100:
-		left_caller = 0u;
-		return stage_4_exit(left_caller);
-	case -98:
-		left_caller = 0u;
-		return stage_4_end_phase(left_caller);
-	case -96:
-		left_caller = 0u;
-		stage_5_setup();
-		return left_caller;
-	case -94:
-		left_caller = 0u;
-		stage_5_title(u);
-		return left_caller;
-	case -92:
-		left_caller = 0u;
-		return stage_5_begin(u, left_caller);
-	case -90:
-		left_caller = 0u;
-		stage_5_opening();
-		return left_caller;
-	case -88:
-		left_caller = 0u;
-		return stage_5_play(left_caller);
-	case -86:
-		left_caller = 0u;
-		stage_5_over();
-		return left_caller;
-	case -84:
-		left_caller = 0u;
-		return stage_5_exit(left_caller);
-	case -82:
-		left_caller = 0u;
-		stage_5_closing_scene(u);
-		return left_caller;
-	case -80:
-		left_caller = 0u;
-		stage_5_end_phase(u);
-		return left_caller;
-	case -78:
-		left_caller = 0u;
-		stage_6_setup();
-		return left_caller;
-	case -76:
-		left_caller = 0u;
-		stage_6_title(u);
-		return left_caller;
-	case -74:
-		left_caller = 0u;
-		return stage_6_begin(u, left_caller);
-	case -72:
-		left_caller = 0u;
-		stage_6_opening();
-		return left_caller;
-	case -70:
-		left_caller = 0u;
-		return stage_6_play(left_caller);
-	case -68:
-		left_caller = 0u;
-		stage_6_over();
-		return left_caller;
-	case -66:
-		left_caller = 0u;
-		return stage_6_exit(left_caller);
-	case -64:
-		left_caller = 0u;
-		stage_6_closing_scene(u);
-		return left_caller;
-	case -62:
-		left_caller = 0u;
-		stage_6_end_phase(u);
-		return left_caller;
-	case -60:
-		left_caller = 0u;
-		bonus_2_setup();
-		return left_caller;
-	case -58:
-		left_caller = 0u;
-		bonus_2_draw();
-		return left_caller;
-	case -56:
-		left_caller = 0u;
-		bonus_2_intro_phase();
-		return left_caller;
-	case -54:
-		left_caller = 0u;
-		bonus_2_run();
-		return left_caller;
-	case -52:
-		left_caller = 0u;
-		bonus_2_wait();
-		return left_caller;
-	case -50:
-		left_caller = 0u;
-		bonus_2_end_phase(u);
-		return left_caller;
-	case -48:
-		left_caller = 0u;
-		stage_7_setup();
-		return left_caller;
-	case -46:
-		left_caller = 0u;
-		stage_7_title(u);
-		return left_caller;
-	case -44:
-		left_caller = 0u;
-		return stage_7_begin(u, left_caller);
-	case -42:
-		left_caller = 0u;
-		stage_7_opening();
-		return left_caller;
-	case -40:
-		left_caller = 0u;
-		return stage_7_play(left_caller);
-	case -38:
-		left_caller = 0u;
-		stage_7_over();
-		return left_caller;
-	case -36:
-		left_caller = 0u;
-		return stage_7_exit(left_caller);
-	case -34:
-		left_caller = 0u;
-		return stage_7_closing_scene(u, left_caller);
-	case -32:
-		left_caller = 0u;
-		return stage_7_end_phase(u, left_caller);
-	case -30:
-		left_caller = 0u;
-		stage_8_setup();
-		return left_caller;
-	case -28:
-		left_caller = 0u;
-		stage_8_title(u);
-		return left_caller;
-	case -26:
-		left_caller = 0u;
-		stage_8_entrance(u);
-		return left_caller;
-	case -24:
-		left_caller = 0u;
-		return stage_8_begin(u, left_caller);
-	case -22:
-		left_caller = 0u;
-		stage_8_opening();
-		return left_caller;
-	case -20:
-		left_caller = 0u;
-		return stage_8_play(left_caller);
-	case -18:
-		left_caller = 0u;
-		return stage_8_first_part_exit(left_caller);
-	case -16:
-		left_caller = 0u;
-		return stage_8_story(u, left_caller);
-	case -14:
-		left_caller = 0u;
-		return stage_8_robot_entrance(left_caller);
-	case -12:
-		left_caller = 0u;
-		return stage_8_final_fight(left_caller);
-	case -10:
-		left_caller = 0u;
-		stage_8_over();
-		return left_caller;
-	case -8:
-		left_caller = 0u;
-		return stage_8_exit(left_caller);
-	case -6:
-		left_caller = 0u;
-		return stage_8_closing_scene(left_caller);
-	case -4:
-		left_caller = 0u;
-		return stage_8_objects_wait(left_caller);
-	case -2:
-		left_caller = 0u;
-		return stage_8_end_phase(u, left_caller);
+		return;
 	}
-	unreachable();
 }
 
 /* Clears the sprites, the tile layers and the scene's variables for the ending */
@@ -736,12 +476,11 @@ void ending_run(uint16_t u)
    checked */
 void ending_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	ram.gauges_shown = 0u;
 	if (ram.layer_clear_pending != 0u)
 		return;
-	clear_objects(&ignored_object, &ignored16_2);
+	clear_objects(&ignored16, &ignored16_2);
 	game_finish();
 }

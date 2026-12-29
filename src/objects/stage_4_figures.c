@@ -396,40 +396,19 @@ void barney_bystander_leave(struct object *object)
 {
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			barney_bystander_turn_away(object);
-			return;
-		case 2:
-		case 8:
-			barney_bystander_walk_off(object);
-			return;
-		case 4:
-		case 10:
-			barney_bystander_walking();
-			return;
-		case 6:
-			break;
-		case -10:
-			continue;
-		case -8:
-		case -6:
-			barney_bystander_hurt(object);
-			return;
-		case -4:
-			barney_bystander_setup(object);
-			return;
-		case -2:
-			barney_bystander_pose(object);
-			return;
-		}
-		break;
+	case 0:
+		barney_bystander_turn_away(object);
+		return;
+	case 2:
+		barney_bystander_walk_off(object);
+		return;
+	case 4:
+		barney_bystander_walking();
+		return;
 	}
-	barney_bystander_reel(object);
 }
 
 /* Stops the bystander and plays its turning animation. */
@@ -449,40 +428,19 @@ void barney_bystander_hurt(struct object *object)
 {
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			break;
-		case -4:
-		case 2:
-			barney_bystander_walk_off(object);
-			return;
-		case -2:
-		case 4:
-			barney_bystander_walking();
-			return;
-		case -16:
-			barney_bystander_leave(object);
-			return;
-		case -14:
-		case -12:
-			continue;
-		case -10:
-			barney_bystander_setup(object);
-			return;
-		case -8:
-			barney_bystander_pose(object);
-			return;
-		case -6:
-			barney_bystander_turn_away(object);
-			return;
-		}
-		break;
+	case 0:
+		barney_bystander_reel(object);
+		return;
+	case 2:
+		barney_bystander_walk_off(object);
+		return;
+	case 4:
+		barney_bystander_walking();
+		return;
 	}
-	barney_bystander_reel(object);
 }
 
 /* Stops the hit bystander with the hit sound and its hurt animation. */
@@ -563,41 +521,16 @@ void woman_in_green_carrier_hurt(struct object *object)
 {
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			woman_in_green_carrier_run_off(object);
-			return;
-		case 2:
-			break;
-		case -16:
-		case -14:
-			continue;
-		case -12:
-			woman_in_green_carrier_setup(object);
-			return;
-		case -10:
-			woman_in_green_carrier_pick_up(object);
-			return;
-		case -8:
-			woman_in_green_carrier_carry(object);
-			return;
-		case -6:
-			woman_in_green_carrier_set_down(object);
-			return;
-		case -4:
-			woman_in_green_carrier_straighten(object);
-			return;
-		case -2:
-			woman_in_green_carrier_done(object);
-			return;
-		}
-		break;
+	case 0:
+		woman_in_green_carrier_run_off(object);
+		return;
+	case 2:
+		woman_in_green_carrier_running();
+		return;
 	}
-	woman_in_green_carrier_running();
 }
 
 /* Sends the carrier running off to the right. */

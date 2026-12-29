@@ -12,195 +12,21 @@
 #include "game.h"
 
 /* The game over phase, by game_step, the gauges hidden */
-uint32_t game_over_phase(uint16_t u, uint32_t left_caller)
+void game_over_phase(void)
 {
 	ram.gauges_shown = 0u;
 	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
 	{
 	case 0:
 		game_over_start();
-		return left_caller;
+		return;
 	case 2:
 		game_over_show();
-		return left_caller;
+		return;
 	case 4:
 		game_over_wait();
-		return left_caller;
-	case 6:
-		name_entry_start(u);
-		return left_caller;
-	case 8:
-		name_entry_run();
-		return left_caller;
-	case 10:
-		name_entry_end();
-		return left_caller;
-	case -128:
-		stage_3_cemetery_opening();
-		return left_caller;
-	case -126:
-		return stage_3_cemetery_play(left_caller);
-	case -124:
-		stage_3_cemetery_over();
-		return left_caller;
-	case -122:
-		return stage_3_cemetery_exit(left_caller);
-	case -120:
-		return stage_3_cemetery_end_phase(u, left_caller);
-	case -118:
-		stage_4_setup();
-		return left_caller;
-	case -116:
-		stage_4_title(u);
-		return left_caller;
-	case -114:
-		return stage_4_begin(u, left_caller);
-	case -112:
-		stage_4_opening();
-		return left_caller;
-	case -110:
-		return stage_4_play(left_caller);
-	case -108:
-		stage_4_over();
-		return left_caller;
-	case -106:
-		return stage_4_exit(left_caller);
-	case -104:
-		return stage_4_end_phase(left_caller);
-	case -102:
-		stage_5_setup();
-		return left_caller;
-	case -100:
-		stage_5_title(u);
-		return left_caller;
-	case -98:
-		return stage_5_begin(u, left_caller);
-	case -96:
-		stage_5_opening();
-		return left_caller;
-	case -94:
-		return stage_5_play(left_caller);
-	case -92:
-		stage_5_over();
-		return left_caller;
-	case -90:
-		return stage_5_exit(left_caller);
-	case -88:
-		stage_5_closing_scene(u);
-		return left_caller;
-	case -86:
-		stage_5_end_phase(u);
-		return left_caller;
-	case -84:
-		stage_6_setup();
-		return left_caller;
-	case -82:
-		stage_6_title(u);
-		return left_caller;
-	case -80:
-		return stage_6_begin(u, left_caller);
-	case -78:
-		stage_6_opening();
-		return left_caller;
-	case -76:
-		return stage_6_play(left_caller);
-	case -74:
-		stage_6_over();
-		return left_caller;
-	case -72:
-		return stage_6_exit(left_caller);
-	case -70:
-		stage_6_closing_scene(u);
-		return left_caller;
-	case -68:
-		stage_6_end_phase(u);
-		return left_caller;
-	case -66:
-		bonus_2_setup();
-		return left_caller;
-	case -64:
-		bonus_2_draw();
-		return left_caller;
-	case -62:
-		bonus_2_intro_phase();
-		return left_caller;
-	case -60:
-		bonus_2_run();
-		return left_caller;
-	case -58:
-		bonus_2_wait();
-		return left_caller;
-	case -56:
-		bonus_2_end_phase(u);
-		return left_caller;
-	case -54:
-		stage_7_setup();
-		return left_caller;
-	case -52:
-		stage_7_title(u);
-		return left_caller;
-	case -50:
-		return stage_7_begin(u, left_caller);
-	case -48:
-		stage_7_opening();
-		return left_caller;
-	case -46:
-		return stage_7_play(left_caller);
-	case -44:
-		stage_7_over();
-		return left_caller;
-	case -42:
-		return stage_7_exit(left_caller);
-	case -40:
-		return stage_7_closing_scene(u, left_caller);
-	case -38:
-		return stage_7_end_phase(u, left_caller);
-	case -36:
-		stage_8_setup();
-		return left_caller;
-	case -34:
-		stage_8_title(u);
-		return left_caller;
-	case -32:
-		stage_8_entrance(u);
-		return left_caller;
-	case -30:
-		return stage_8_begin(u, left_caller);
-	case -28:
-		stage_8_opening();
-		return left_caller;
-	case -26:
-		return stage_8_play(left_caller);
-	case -24:
-		return stage_8_first_part_exit(left_caller);
-	case -22:
-		return stage_8_story(u, left_caller);
-	case -20:
-		return stage_8_robot_entrance(left_caller);
-	case -18:
-		return stage_8_final_fight(left_caller);
-	case -16:
-		stage_8_over();
-		return left_caller;
-	case -14:
-		return stage_8_exit(left_caller);
-	case -12:
-		return stage_8_closing_scene(left_caller);
-	case -10:
-		return stage_8_objects_wait(left_caller);
-	case -8:
-		return stage_8_end_phase(u, left_caller);
-	case -6:
-		ending_setup();
-		return left_caller;
-	case -4:
-		ending_run(u);
-		return left_caller;
-	case -2:
-		ending_end();
-		return left_caller;
+		return;
 	}
-	unreachable();
 }
 
 /* Starts GAME OVER: the fixed layer's texts cleared, every palette job stopped, a palette effect and the

@@ -12,46 +12,26 @@
 #include "game.h"
 
 /* Runs the police car's reaction to a hit, by its substep. */
-struct object *police_car_hit_steps(struct object *object)
+uint16_t police_car_hit_steps(struct object *object)
 {
-	struct object *step_handlers = NULL;
+	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	step_handlers = police_car_hit_step_handlers_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		step_handlers = OBJECT(police_car_hit_step_handlers_ADDRESS);
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			police_car_hit(object);
-			return step_handlers;
-		case 2:
-			police_car_drive_off(object);
-			return step_handlers;
-		case 4:
-			break;
-		case -16:
-		case -14:
-			continue;
-		case -12:
-			return police_car_start(object);
-		case -10:
-			police_car_drive_in(object);
-			return step_handlers;
-		case -8:
-			return police_car_stopped(object, step_handlers);
-		case -6:
-			return police_car_wait(object, step_handlers);
-		case -4:
-			return police_car_leave(object, step_handlers);
-		case -2:
-			return police_car_driving_off(object, step_handlers);
-		}
-		break;
+	case 0:
+		police_car_hit(object);
+		return step_handlers;
+	case 2:
+		police_car_drive_off(object);
+		return step_handlers;
+	case 4:
+		police_car_hit_wait();
+		return step_handlers;
 	}
-	police_car_hit_wait();
-	return step_handlers;
+	unreachable();
 }
 
 /* Plays sound 6300 and the car's hit animation. */
@@ -89,7 +69,7 @@ void police_car_drive_off(struct object *object)
 }
 
 /* Sets the police car up by its spawn's state: its speed, the frames it drives and its kind. */
-struct object *police_car_start(struct object *object)
+uint16_t police_car_start(struct object *object)
 {
 	uint16_t police_car_arrival = 0, setup = 0;
 	uint8_t parameter = 0, state = 0;
@@ -108,7 +88,7 @@ struct object *police_car_start(struct object *object)
 	state = object->state;
 	object->state = state + 1u;
 	face_movement(object);
-	return OBJECT(police_car_arrival);
+	return police_car_arrival;
 }
 
 /* Drives in (holding the scroll in stage 1), then stops and tells the doors and bystanders (1884). */
@@ -205,20 +185,20 @@ struct object *police_car_wait(struct object *object, struct object *hitter)
 }
 
 /* When its animation ends, drives away to the right. */
-struct object *police_car_leave(struct object *object, struct object *u)
+struct object *police_car_leave(struct object *object, struct object *states)
 {
 	uint8_t animation_flags = 0, state = 0;
 
 	animation_flags = object->animation_flags;
 	if ((animation_flags & 1u) == 0u)
-		return police_car_driving_off(object, u);
+		return police_car_driving_off(object, states);
 	object->flags = 0x80u;
 	object->animation = 0x81u;
 	object->x_speed = 0x200;
 	state = object->state;
 	object->state = state + 1u;
 	face_movement(object);
-	return u;
+	return states;
 }
 
 /* Drives away, taking hits. */

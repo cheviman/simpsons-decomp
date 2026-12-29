@@ -14,10 +14,8 @@
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
 void story_1(uint16_t u)
 {
-	struct object *scene_steps = NULL;
 	uint8_t scene_step = 0, part_done = 0, discarded_read = 0, old_scene_state = 0, discarded_read_2 = 0;
 
-	scene_steps = OBJECT(story_1_states_ADDRESS);
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
 	{
@@ -28,145 +26,16 @@ void story_1(uint16_t u)
 		story_1_street(u);
 		break;
 	case 4:
-		story_1_redraw(scene_steps);
+		story_1_redraw();
 		break;
 	case 6:
 		story_1_rise(u);
 		break;
 	case 8:
-		story_1_pan(u);
+		story_1_pan();
 		break;
 	case 10:
-		story_1_end(u);
-		break;
-	case 12:
-		story_1_rise_start();
-		break;
-	case 14:
-		story_1_rise_slow_down(u);
-		break;
-	case 16:
-		story_1_rise_coast();
-		break;
-	case 18:
-		story_1_pan_right(scene_steps);
-		break;
-	case 20:
-		story_1_pan_wait(scene_steps);
-		break;
-	case 22:
-		story_1_end_start();
-		break;
-	case 24:
-		story_1_end_sounds();
-		break;
-	case 26:
-	case 30:
-	case 34:
-	case 38:
-		story_1_hide_text();
-		break;
-	case 28:
-	case 32:
-	case 36:
-	case 40:
-		story_1_show_text();
-		break;
-	case 42:
-		story_1_finish(scene_steps);
-		break;
-	case 44:
-		story_1_marge(scene_steps);
-		break;
-	case 46:
-		story_1_homer(scene_steps);
-		break;
-	case 48:
-		story_1_bart(scene_steps);
-		break;
-	case 50:
-		story_1_lisa(scene_steps);
-		break;
-	case 52:
-		story_1_marge_walks_in();
-		break;
-	case 54:
-	case 60:
-	case 64:
-	case 68:
-		story_1_character_done();
-		break;
-	case 56:
-		story_1_homer_walks_in();
-		break;
-	case 58:
-		story_1_homer_stops(scene_steps);
-		break;
-	case 62:
-		story_1_bart_walks_in();
-		break;
-	case 66:
-		story_1_lisa_walks_in();
-		break;
-	case 70:
-		story_1_smithers(scene_steps);
-		break;
-	case 72:
-		story_1_first_goon(scene_steps);
-		break;
-	case 74:
-		story_1_second_goon(scene_steps);
-		break;
-	case 76:
-		story_1_smithers_runs_in();
-		break;
-	case 78:
-		story_1_smithers_collide(scene_steps);
-		break;
-	case 80:
-		story_1_smithers_drop(scene_steps);
-		break;
-	case 82:
-		story_1_smithers_run_off(scene_steps);
-		break;
-	case 84:
-		story_1_smithers_gone();
-		break;
-	case 86:
-		story_1_first_goon_appears();
-		break;
-	case 88:
-	case 96:
-		story_1_goon_start_running(scene_steps);
-		break;
-	case 90:
-	case 98:
-		story_1_goon_run_off(scene_steps);
-		break;
-	case 92:
-	case 100:
-		story_1_goon_gone();
-		break;
-	case 94:
-		story_1_second_goon_appears();
-		break;
-	case 102:
-		story_1_text_appears();
-		break;
-	case 104:
-		story_1_text_sound(scene_steps);
-		break;
-	case 106:
-		story_1_text_goes(scene_steps);
-		break;
-	case 108:
-		story_1_text_gone();
-		break;
-	case 110:
-		story_1_dropped_object_fall(scene_steps);
-		break;
-	case 112:
-		story_1_dropped_object_gone(scene_steps);
+		story_1_end();
 		break;
 	}
 	part_done = io_read8(scene_wait);
@@ -182,11 +51,9 @@ void story_1(uint16_t u)
 
 /* Story 1's first part: the stage 1 street (scene 82) drawn, its palettes, sounds 9100 and 4600, and two
    objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
-struct object *story_1_set_up_street(uint16_t palette_job)
+void story_1_set_up_street(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, scroll_x = 0, scroll_y = 0;
-	struct object *street_object = NULL;
 	uint8_t old_part_done = 0;
 
 	scroll_x = 0u;
@@ -209,35 +76,34 @@ struct object *story_1_set_up_street(uint16_t palette_job)
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	record = story_1_street_object_start_1_ADDRESS;
 	story_put_object(record);
 	record = story_1_street_object_start_2_ADDRESS;
-	street_object = story_put_object(record);
+	story_put_object(record);
 	io_write8(scene_short_wait, 0xB0u);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return street_object;
 }
 
 /* Story 1's street: the family walks in from the right, Smithers runs in, stops, lets something fall and
    runs off to the right with his two goons, and a text shows; after B0 frames (or a button) the story's
    scene 81 is drawn with palette effect 3, sound 3F25, a text (kind 0E animation 25) and a screen shake,
    for 50 frames. */
-struct object *story_1_street(uint16_t palette_job)
+void story_1_street(uint16_t palette_job)
 {
 	uint32_t skipped = 0;
 	uint8_t b = 0;
-	uint16_t command = 0, effect_job = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, wait = 0;
-	struct object *ignored16 = OBJECT(0u), *object = NULL, *x = NULL;
+	uint16_t command = 0, effect_job = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, wait = 0;
+	struct object *object = NULL;
 	uint8_t street_wait = 0, old_part_done = 0;
 
 	wait = 0x4000u | b;
-	vector_check_skip(wait, &ignored16, &skipped);
+	skipped = vector_check_skip(wait);
 	if (skipped == 0u)
 	{
 		street_wait = io_read8(scene_short_wait);
@@ -247,8 +113,8 @@ struct object *story_1_street(uint16_t palette_job)
 			story_1_family();
 			story_1_runners();
 			story_1_text();
-			x = story_1_dropped_object();
-			return x;
+			story_1_dropped_object();
+			return;
 		}
 	}
 	ram.palette_request_kind = 1u;
@@ -282,14 +148,12 @@ struct object *story_1_street(uint16_t palette_job)
 	io_write8(scene_short_wait, 0x50u);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return object;
 }
 
 /* Story 1, after 50 frames (or a button): stops the palette effect, draws both layers at their new
    places and shows the text again. */
-struct object *story_1_redraw(struct object *x)
+void story_1_redraw(void)
 {
-	struct object *ignored_object = NULL;
 	uint32_t skipped = 0;
 	uint8_t b = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, wait = 0;
@@ -297,13 +161,13 @@ struct object *story_1_redraw(struct object *x)
 	uint16_t effect_job = 0;
 
 	wait = 0x4000u | b;
-	vector_check_skip(wait, &x, &skipped);
+	skipped = vector_check_skip(wait);
 	if (skipped == 0u)
 	{
 		street_wait = io_read8(scene_short_wait);
 		io_write8(scene_short_wait, street_wait - 1u);
 		if (street_wait != 1u)
-			return x;
+			return;
 	}
 	effect_job = io_read16(scene_second_wait);
 	mem_write8(effect_job, 0u);
@@ -313,172 +177,51 @@ struct object *story_1_redraw(struct object *x)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x124u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	ram.layer_b_scroll_x = 0xF0u;
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_a_scroll_y = 0x200u;
 	ram.map_area = 1u;
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	record = story_1_redraw_text_start_ADDRESS;
-	x = story_put_object(record);
+	story_put_object(record);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return x;
 }
 
 /* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
-struct object *story_1_rise(uint16_t u)
+void story_1_rise(uint16_t palette_job)
 {
 	uint32_t skipped = 0;
 	uint16_t wait = 0;
-	struct object *steps = OBJECT(0u);
 	uint8_t old_scene_state = 0, scene_substep = 0;
 
-	for (;;)
+	wait = 0x4000u;
+	skipped = vector_check_skip(wait);
+	if (skipped)
 	{
-		wait = 0x4000u;
-		vector_check_skip(wait, &steps, &skipped);
-		if (skipped)
-		{
-			old_scene_state = io_read8(scene_state);
-			io_write8(scene_state, old_scene_state + 1u);
-			return story_1_last_view();
-		}
-		steps = OBJECT(story_1_rise_steps_ADDRESS);
-		scene_substep = io_read8(scene_substate);
-		switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
-		{
-		case 0:
-			story_1_rise_start();
-			return steps;
-		case 2:
-			story_1_rise_slow_down(u);
-			return steps;
-		case 4:
-			story_1_rise_coast();
-			return steps;
-		case 6:
-			return story_1_pan_right(steps);
-		case 8:
-			return story_1_pan_wait(steps);
-		case 10:
-			story_1_end_start();
-			return steps;
-		case 12:
-			story_1_end_sounds();
-			return steps;
-		case 14:
-		case 18:
-		case 22:
-		case 26:
-			story_1_hide_text();
-			return steps;
-		case 16:
-		case 20:
-		case 24:
-		case 28:
-			story_1_show_text();
-			return steps;
-		case 30:
-			return story_1_finish(steps);
-		case 32:
-			return story_1_marge(steps);
-		case 34:
-			return story_1_homer(steps);
-		case 36:
-			return story_1_bart(steps);
-		case 38:
-			return story_1_lisa(steps);
-		case 40:
-			return story_1_marge_walks_in();
-		case 42:
-		case 48:
-		case 52:
-		case 56:
-			story_1_character_done();
-			return steps;
-		case 44:
-			return story_1_homer_walks_in();
-		case 46:
-			story_1_homer_stops(steps);
-			return steps;
-		case 50:
-			return story_1_bart_walks_in();
-		case 54:
-			return story_1_lisa_walks_in();
-		case 58:
-			return story_1_smithers(steps);
-		case 60:
-			return story_1_first_goon(steps);
-		case 62:
-			return story_1_second_goon(steps);
-		case 64:
-			return story_1_smithers_runs_in();
-		case 66:
-			story_1_smithers_collide(steps);
-			return steps;
-		case 68:
-			story_1_smithers_drop(steps);
-			return steps;
-		case 70:
-			story_1_smithers_run_off(steps);
-			return steps;
-		case 72:
-			story_1_smithers_gone();
-			return steps;
-		case 74:
-			return story_1_first_goon_appears();
-		case 76:
-		case 84:
-			story_1_goon_start_running(steps);
-			return steps;
-		case 78:
-		case 86:
-			story_1_goon_run_off(steps);
-			return steps;
-		case 80:
-		case 88:
-			story_1_goon_gone();
-			return steps;
-		case 82:
-			return story_1_second_goon_appears();
-		case 90:
-			return story_1_text_appears();
-		case 92:
-			story_1_text_sound(steps);
-			return steps;
-		case 94:
-			story_1_text_goes(steps);
-			return steps;
-		case 96:
-			story_1_text_gone();
-			return steps;
-		case 98:
-			story_1_dropped_object_fall(steps);
-			return steps;
-		case 100:
-			break;
-		case -12:
-			return story_1_set_up_street(u);
-		case -10:
-			return story_1_street(u);
-		case -8:
-			return story_1_redraw(steps);
-		case -6:
-			continue;
-		case -4:
-			return story_1_pan(u);
-		case -2:
-			return story_1_end(u);
-		}
-		break;
+		old_scene_state = io_read8(scene_state);
+		io_write8(scene_state, old_scene_state + 1u);
+		story_1_last_view();
+		return;
 	}
-	story_1_dropped_object_gone(steps);
-	return steps;
+	scene_substep = io_read8(scene_substate);
+	switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
+	{
+	case 0:
+		story_1_rise_start();
+		return;
+	case 2:
+		story_1_rise_slow_down(palette_job);
+		return;
+	case 4:
+		story_1_rise_coast();
+		return;
+	}
 }
 
 /* Its step 0: layer A's y offset 0, a scroll speed of FA00, queues sound 0101. */
@@ -568,149 +311,25 @@ void story_1_scroll_layer_a(void)
 }
 
 /* Story 1's panning part: runs its step (18E1). */
-struct object *story_1_pan(uint16_t u)
+void story_1_pan(void)
 {
-	struct object *steps = NULL;
 	uint8_t scene_substep = 0;
 
-	for (;;)
+	scene_substep = io_read8(scene_substate);
+	switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
 	{
-		steps = OBJECT(story_1_pan_steps_ADDRESS);
-		scene_substep = io_read8(scene_substate);
-		switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
-		{
-		case 0:
-			return story_1_pan_right(steps);
-		case 2:
-			return story_1_pan_wait(steps);
-		case 4:
-			story_1_end_start();
-			return steps;
-		case 6:
-			story_1_end_sounds();
-			return steps;
-		case 8:
-		case 12:
-		case 16:
-		case 20:
-			story_1_hide_text();
-			return steps;
-		case 10:
-		case 14:
-		case 18:
-		case 22:
-			story_1_show_text();
-			return steps;
-		case 24:
-			return story_1_finish(steps);
-		case 26:
-			return story_1_marge(steps);
-		case 28:
-			return story_1_homer(steps);
-		case 30:
-			return story_1_bart(steps);
-		case 32:
-			return story_1_lisa(steps);
-		case 34:
-			return story_1_marge_walks_in();
-		case 36:
-		case 42:
-		case 46:
-		case 50:
-			story_1_character_done();
-			return steps;
-		case 38:
-			return story_1_homer_walks_in();
-		case 40:
-			story_1_homer_stops(steps);
-			return steps;
-		case 44:
-			return story_1_bart_walks_in();
-		case 48:
-			return story_1_lisa_walks_in();
-		case 52:
-			return story_1_smithers(steps);
-		case 54:
-			return story_1_first_goon(steps);
-		case 56:
-			return story_1_second_goon(steps);
-		case 58:
-			return story_1_smithers_runs_in();
-		case 60:
-			story_1_smithers_collide(steps);
-			return steps;
-		case 62:
-			story_1_smithers_drop(steps);
-			return steps;
-		case 64:
-			story_1_smithers_run_off(steps);
-			return steps;
-		case 66:
-			story_1_smithers_gone();
-			return steps;
-		case 68:
-			return story_1_first_goon_appears();
-		case 70:
-		case 78:
-			story_1_goon_start_running(steps);
-			return steps;
-		case 72:
-		case 80:
-			story_1_goon_run_off(steps);
-			return steps;
-		case 74:
-		case 82:
-			story_1_goon_gone();
-			return steps;
-		case 76:
-			return story_1_second_goon_appears();
-		case 84:
-			return story_1_text_appears();
-		case 86:
-			story_1_text_sound(steps);
-			return steps;
-		case 88:
-			story_1_text_goes(steps);
-			return steps;
-		case 90:
-			story_1_text_gone();
-			return steps;
-		case 92:
-			story_1_dropped_object_fall(steps);
-			return steps;
-		case 94:
-			break;
-		case -18:
-			return story_1_set_up_street(u);
-		case -16:
-			return story_1_street(u);
-		case -14:
-			return story_1_redraw(steps);
-		case -12:
-			return story_1_rise(u);
-		case -10:
-			continue;
-		case -8:
-			return story_1_end(u);
-		case -6:
-			story_1_rise_start();
-			return steps;
-		case -4:
-			story_1_rise_slow_down(u);
-			return steps;
-		case -2:
-			story_1_rise_coast();
-			return steps;
-		}
-		break;
+	case 0:
+		story_1_pan_right();
+		return;
+	case 2:
+		story_1_pan_wait();
+		return;
 	}
-	story_1_dropped_object_gone(steps);
-	return steps;
 }
 
 /* Its step 0: layer B scrolls 10 pixels a frame; then a text (kind 0E animation 26) with sound 4400, for
    40 frames. */
-struct object *story_1_pan_right(struct object *x)
+void story_1_pan_right(void)
 {
 	uint32_t carry = 0;
 	uint16_t command = 0, record = 0;
@@ -730,34 +349,33 @@ struct object *story_1_pan_right(struct object *x)
 		io_write8(scene_short_wait, 0x40u);
 		old_scene_substate = io_read8(scene_substate);
 		io_write8(scene_substate, old_scene_substate + 1u);
-		return object;
+		return;
 	}
 	layer_b_x_low = ACROSS16(ram.layer_b_scroll_x, 1);
 	old_layer_b_x_low = layer_b_x_low;
 	carry = (uint16_t)(old_layer_b_x_low + 0xA00u) < old_layer_b_x_low;
 	ACROSS16(ram.layer_b_scroll_x, 1) = old_layer_b_x_low + 0xA00u;
 	ram.layer_b_scroll_x = (ram.layer_b_scroll_x & 0xFFu) | ((0u + (uint8_t)(ram.layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
-	return x;
 }
 
 /* Its step 1: waits, then redraws for the last part. */
-struct object *story_1_pan_wait(struct object *x)
+void story_1_pan_wait(void)
 {
 	uint8_t pan_wait = 0;
 
 	pan_wait = io_read8(scene_short_wait);
 	io_write8(scene_short_wait, pan_wait - 1u);
 	if (pan_wait == 1u)
-		return story_1_last_view();
-	return x;
+	{
+		story_1_last_view();
+		return;
+	}
 }
 
 /* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
-struct object *story_1_last_view(void)
+void story_1_last_view(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0;
-	struct object *text_object = NULL;
 	uint8_t old_part_done = 0;
 
 	ram.layer_a_scroll_x = 0x110u;
@@ -768,167 +386,60 @@ struct object *story_1_last_view(void)
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_area = 0u;
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	record = story_1_last_view_text_start_ADDRESS;
-	text_object = story_put_object(record);
+	story_put_object(record);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return text_object;
 }
 
 /* Story 1's last part: runs its step (18E1); a button ends the story. */
-struct object *story_1_end(uint16_t u)
+void story_1_end(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, wait = 0;
-	struct object *steps = OBJECT(0u), *x = NULL;
-	uint8_t scene_substep = 0, old_part_done = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, wait = 0;
+	uint8_t old_part_done = 0, scene_substep = 0;
 
-	for (;;)
+	wait = 0x4000u;
+	skipped = vector_check_skip(wait);
+	if (skipped)
 	{
-		wait = 0x4000u;
-		vector_check_skip(wait, &steps, &skipped);
-		if (skipped)
-			break;
-		steps = OBJECT(story_1_end_steps_ADDRESS);
-		scene_substep = io_read8(scene_substate);
-		switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
-		{
-		case 0:
-			story_1_end_start();
-			return steps;
-		case 2:
-			story_1_end_sounds();
-			return steps;
-		case 4:
-		case 8:
-		case 12:
-		case 16:
-			story_1_hide_text();
-			return steps;
-		case 6:
-		case 10:
-		case 14:
-		case 18:
-			story_1_show_text();
-			return steps;
-		case 20:
-			return story_1_finish(steps);
-		case 22:
-			return story_1_marge(steps);
-		case 24:
-			return story_1_homer(steps);
-		case 26:
-			return story_1_bart(steps);
-		case 28:
-			return story_1_lisa(steps);
-		case 30:
-			return story_1_marge_walks_in();
-		case 32:
-		case 38:
-		case 42:
-		case 46:
-			story_1_character_done();
-			return steps;
-		case 34:
-			return story_1_homer_walks_in();
-		case 36:
-			story_1_homer_stops(steps);
-			return steps;
-		case 40:
-			return story_1_bart_walks_in();
-		case 44:
-			return story_1_lisa_walks_in();
-		case 48:
-			return story_1_smithers(steps);
-		case 50:
-			return story_1_first_goon(steps);
-		case 52:
-			return story_1_second_goon(steps);
-		case 54:
-			return story_1_smithers_runs_in();
-		case 56:
-			story_1_smithers_collide(steps);
-			return steps;
-		case 58:
-			story_1_smithers_drop(steps);
-			return steps;
-		case 60:
-			story_1_smithers_run_off(steps);
-			return steps;
-		case 62:
-			story_1_smithers_gone();
-			return steps;
-		case 64:
-			return story_1_first_goon_appears();
-		case 66:
-		case 74:
-			story_1_goon_start_running(steps);
-			return steps;
-		case 68:
-		case 76:
-			story_1_goon_run_off(steps);
-			return steps;
-		case 70:
-		case 78:
-			story_1_goon_gone();
-			return steps;
-		case 72:
-			return story_1_second_goon_appears();
-		case 80:
-			return story_1_text_appears();
-		case 82:
-			story_1_text_sound(steps);
-			return steps;
-		case 84:
-			story_1_text_goes(steps);
-			return steps;
-		case 86:
-			story_1_text_gone();
-			return steps;
-		case 88:
-			story_1_dropped_object_fall(steps);
-			return steps;
-		case 90:
-			story_1_dropped_object_gone(steps);
-			return steps;
-		case -22:
-			return story_1_set_up_street(u);
-		case -20:
-			return story_1_street(u);
-		case -18:
-			return story_1_redraw(steps);
-		case -16:
-			return story_1_rise(u);
-		case -14:
-			return story_1_pan(u);
-		case -12:
-			continue;
-		case -10:
-			story_1_rise_start();
-			return steps;
-		case -8:
-			story_1_rise_slow_down(u);
-			return steps;
-		case -6:
-			story_1_rise_coast();
-			return steps;
-		case -4:
-			return story_1_pan_right(steps);
-		case -2:
-			return story_1_pan_wait(steps);
-		}
+		ram.scene_running = 0u;
+		vector_clear_objects(&ignored16, &ignored16_2);
+		old_part_done = io_read8(scene_wait);
+		io_write8(scene_wait, old_part_done + 1u);
+		return;
 	}
-	ram.scene_running = 0u;
-	vector_clear_objects(&x, &ignored16);
-	old_part_done = io_read8(scene_wait);
-	io_write8(scene_wait, old_part_done + 1u);
-	return x;
+	scene_substep = io_read8(scene_substate);
+	switch ((int8_t)(uint8_t)((uint32_t)scene_substep << 1))
+	{
+	case 0:
+		story_1_end_start();
+		return;
+	case 2:
+		story_1_end_sounds();
+		return;
+	case 4:
+	case 8:
+	case 12:
+	case 16:
+		story_1_hide_text();
+		return;
+	case 6:
+	case 10:
+	case 14:
+	case 18:
+		story_1_show_text();
+		return;
+	case 20:
+		story_1_finish();
+		return;
+	}
 }
 
 /* Its first step: a wait of 20 frames. */
@@ -999,26 +510,24 @@ void story_1_show_text(void)
 }
 
 /* After the last wait the story ends: the objects cleared, direct page 72 cleared. */
-struct object *story_1_finish(struct object *x)
+void story_1_finish(void)
 {
-	uint16_t ignored16 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t finish_wait = 0, old_part_done = 0;
 
 	finish_wait = io_read8(scene_short_wait);
 	io_write8(scene_short_wait, finish_wait - 1u);
 	if (finish_wait != 1u)
-		return x;
+		return;
 	ram.scene_running = 0u;
-	vector_clear_objects(&x, &ignored16);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
-	return x;
 }
 
 /* Runs the script of each of the four players' objects (their field 01 the step). */
 void story_1_family(void)
 {
-	uint16_t family_scripts = 0;
 	struct object *object = NULL;
 	uint8_t family_member = 0;
 
@@ -1026,7 +535,6 @@ void story_1_family(void)
 	family_member = 0u;
 	do
 	{
-		family_scripts = story_1_family_scripts_ADDRESS;
 		switch ((int8_t)(uint8_t)((uint32_t)family_member << 1))
 		{
 		case 0:
@@ -1041,141 +549,6 @@ void story_1_family(void)
 		case 6:
 			object = story_1_lisa(object);
 			break;
-		case 8:
-			object = story_1_marge_walks_in();
-			break;
-		case 10:
-		case 16:
-		case 20:
-		case 24:
-			story_1_character_done();
-			break;
-		case 12:
-			object = story_1_homer_walks_in();
-			break;
-		case 14:
-			story_1_homer_stops(object);
-			break;
-		case 18:
-			object = story_1_bart_walks_in();
-			break;
-		case 22:
-			object = story_1_lisa_walks_in();
-			break;
-		case 26:
-			object = story_1_smithers(object);
-			break;
-		case 28:
-			object = story_1_first_goon(object);
-			break;
-		case 30:
-			object = story_1_second_goon(object);
-			break;
-		case 32:
-			object = story_1_smithers_runs_in();
-			break;
-		case 34:
-			story_1_smithers_collide(object);
-			break;
-		case 36:
-			story_1_smithers_drop(object);
-			break;
-		case 38:
-			story_1_smithers_run_off(object);
-			break;
-		case 40:
-			story_1_smithers_gone();
-			break;
-		case 42:
-			object = story_1_first_goon_appears();
-			break;
-		case 44:
-		case 52:
-			story_1_goon_start_running(object);
-			break;
-		case 46:
-		case 54:
-			story_1_goon_run_off(object);
-			break;
-		case 48:
-		case 56:
-			story_1_goon_gone();
-			break;
-		case 50:
-			object = story_1_second_goon_appears();
-			break;
-		case 58:
-			object = story_1_text_appears();
-			break;
-		case 60:
-			story_1_text_sound(object);
-			break;
-		case 62:
-			story_1_text_goes(object);
-			break;
-		case 64:
-			story_1_text_gone();
-			break;
-		case 66:
-			story_1_dropped_object_fall(object);
-			break;
-		case 68:
-			story_1_dropped_object_gone(object);
-			break;
-		case -44:
-			object = story_1_set_up_street(family_scripts);
-			break;
-		case -42:
-			object = story_1_street(family_scripts);
-			break;
-		case -40:
-			object = story_1_redraw(object);
-			break;
-		case -38:
-			object = story_1_rise(family_scripts);
-			break;
-		case -36:
-			object = story_1_pan(family_scripts);
-			break;
-		case -34:
-			object = story_1_end(family_scripts);
-			break;
-		case -32:
-			story_1_rise_start();
-			break;
-		case -30:
-			story_1_rise_slow_down(family_scripts);
-			break;
-		case -28:
-			story_1_rise_coast();
-			break;
-		case -26:
-			object = story_1_pan_right(object);
-			break;
-		case -24:
-			object = story_1_pan_wait(object);
-			break;
-		case -22:
-			story_1_end_start();
-			break;
-		case -20:
-			story_1_end_sounds();
-			break;
-		case -18:
-		case -14:
-		case -10:
-		case -6:
-			story_1_hide_text();
-			break;
-		case -16:
-		case -12:
-		case -8:
-		case -4:
-			story_1_show_text();
-			break;
-		case -2:
-			object = story_1_finish(object);
-			break;
 		}
 		object = AFTER(object, 2);
 		family_member = family_member + 1u;
@@ -1185,142 +558,18 @@ void story_1_family(void)
 /* Marge's slot (4A40), shown with kind 11 (the maggie set): runs its step. */
 struct object *story_1_marge(struct object *object)
 {
-	uint16_t steps = 0;
 	uint8_t type = 0;
 
-	for (;;)
+	type = object->type;
+	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
-		steps = story_1_marge_steps_ADDRESS;
-		type = object->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_marge_walks_in();
-		case 2:
-		case 8:
-		case 12:
-		case 16:
-			story_1_character_done();
-			return object;
-		case 4:
-			return story_1_homer_walks_in();
-		case 6:
-			story_1_homer_stops(object);
-			return object;
-		case 10:
-			return story_1_bart_walks_in();
-		case 14:
-			return story_1_lisa_walks_in();
-		case 18:
-			return story_1_smithers(object);
-		case 20:
-			return story_1_first_goon(object);
-		case 22:
-			return story_1_second_goon(object);
-		case 24:
-			return story_1_smithers_runs_in();
-		case 26:
-			story_1_smithers_collide(object);
-			return object;
-		case 28:
-			story_1_smithers_drop(object);
-			return object;
-		case 30:
-			story_1_smithers_run_off(object);
-			return object;
-		case 32:
-			story_1_smithers_gone();
-			return object;
-		case 34:
-			return story_1_first_goon_appears();
-		case 36:
-		case 44:
-			story_1_goon_start_running(object);
-			return object;
-		case 38:
-		case 46:
-			story_1_goon_run_off(object);
-			return object;
-		case 40:
-		case 48:
-			story_1_goon_gone();
-			return object;
-		case 42:
-			return story_1_second_goon_appears();
-		case 50:
-			return story_1_text_appears();
-		case 52:
-			story_1_text_sound(object);
-			return object;
-		case 54:
-			story_1_text_goes(object);
-			return object;
-		case 56:
-			story_1_text_gone();
-			return object;
-		case 58:
-			story_1_dropped_object_fall(object);
-			return object;
-		case 60:
-			break;
-		case -52:
-			return story_1_set_up_street(steps);
-		case -50:
-			return story_1_street(steps);
-		case -48:
-			return story_1_redraw(object);
-		case -46:
-			return story_1_rise(steps);
-		case -44:
-			return story_1_pan(steps);
-		case -42:
-			return story_1_end(steps);
-		case -40:
-			story_1_rise_start();
-			return object;
-		case -38:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -36:
-			story_1_rise_coast();
-			return object;
-		case -34:
-			return story_1_pan_right(object);
-		case -32:
-			return story_1_pan_wait(object);
-		case -30:
-			story_1_end_start();
-			return object;
-		case -28:
-			story_1_end_sounds();
-			return object;
-		case -26:
-		case -22:
-		case -18:
-		case -14:
-			story_1_hide_text();
-			return object;
-		case -24:
-		case -20:
-		case -16:
-		case -12:
-			story_1_show_text();
-			return object;
-		case -10:
-			return story_1_finish(object);
-		case -8:
-			continue;
-		case -6:
-			return story_1_homer(object);
-		case -4:
-			return story_1_bart(object);
-		case -2:
-			return story_1_lisa(object);
-		}
-		break;
+	case 0:
+		return story_1_marge_walks_in();
+	case 2:
+		story_1_character_done();
+		return object;
 	}
-	story_1_dropped_object_gone(object);
-	return object;
+	unreachable();
 }
 
 /* Puts her in at the right, walking left. */
@@ -1342,142 +591,21 @@ struct object *story_1_marge_walks_in(void)
 /* Homer (4B00): runs his step. */
 struct object *story_1_homer(struct object *object)
 {
-	uint16_t steps = 0;
 	uint8_t type = 0;
 
-	for (;;)
+	type = object->type;
+	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
-		steps = story_1_homer_steps_ADDRESS;
-		type = object->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_homer_walks_in();
-		case 2:
-			story_1_homer_stops(object);
-			return object;
-		case -2:
-		case 4:
-		case 8:
-		case 12:
-			story_1_character_done();
-			return object;
-		case 6:
-			return story_1_bart_walks_in();
-		case 10:
-			return story_1_lisa_walks_in();
-		case 14:
-			return story_1_smithers(object);
-		case 16:
-			return story_1_first_goon(object);
-		case 18:
-			return story_1_second_goon(object);
-		case 20:
-			return story_1_smithers_runs_in();
-		case 22:
-			story_1_smithers_collide(object);
-			return object;
-		case 24:
-			story_1_smithers_drop(object);
-			return object;
-		case 26:
-			story_1_smithers_run_off(object);
-			return object;
-		case 28:
-			story_1_smithers_gone();
-			return object;
-		case 30:
-			return story_1_first_goon_appears();
-		case 32:
-		case 40:
-			story_1_goon_start_running(object);
-			return object;
-		case 34:
-		case 42:
-			story_1_goon_run_off(object);
-			return object;
-		case 36:
-		case 44:
-			story_1_goon_gone();
-			return object;
-		case 38:
-			return story_1_second_goon_appears();
-		case 46:
-			return story_1_text_appears();
-		case 48:
-			story_1_text_sound(object);
-			return object;
-		case 50:
-			story_1_text_goes(object);
-			return object;
-		case 52:
-			story_1_text_gone();
-			return object;
-		case 54:
-			story_1_dropped_object_fall(object);
-			return object;
-		case 56:
-			break;
-		case -56:
-			return story_1_set_up_street(steps);
-		case -54:
-			return story_1_street(steps);
-		case -52:
-			return story_1_redraw(object);
-		case -50:
-			return story_1_rise(steps);
-		case -48:
-			return story_1_pan(steps);
-		case -46:
-			return story_1_end(steps);
-		case -44:
-			story_1_rise_start();
-			return object;
-		case -42:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -40:
-			story_1_rise_coast();
-			return object;
-		case -38:
-			return story_1_pan_right(object);
-		case -36:
-			return story_1_pan_wait(object);
-		case -34:
-			story_1_end_start();
-			return object;
-		case -32:
-			story_1_end_sounds();
-			return object;
-		case -30:
-		case -26:
-		case -22:
-		case -18:
-			story_1_hide_text();
-			return object;
-		case -28:
-		case -24:
-		case -20:
-		case -16:
-			story_1_show_text();
-			return object;
-		case -14:
-			return story_1_finish(object);
-		case -12:
-			return story_1_marge(object);
-		case -10:
-			continue;
-		case -8:
-			return story_1_bart(object);
-		case -6:
-			return story_1_lisa(object);
-		case -4:
-			return story_1_marge_walks_in();
-		}
-		break;
+	case 0:
+		return story_1_homer_walks_in();
+	case 2:
+		story_1_homer_stops(object);
+		return object;
+	case 4:
+		story_1_character_done();
+		return object;
 	}
-	story_1_dropped_object_gone(object);
-	return object;
+	unreachable();
 }
 
 /* Puts him in at the right, walking left for A8 frames. */
@@ -1516,145 +644,18 @@ void story_1_homer_stops(struct object *object)
 /* Bart (4BC0): runs his step. */
 struct object *story_1_bart(struct object *object)
 {
-	uint16_t steps = 0;
 	uint8_t type = 0;
 
-	for (;;)
+	type = object->type;
+	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
-		steps = story_1_bart_steps_ADDRESS;
-		type = object->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_bart_walks_in();
-		case -8:
-		case -2:
-		case 2:
-		case 6:
-			story_1_character_done();
-			return object;
-		case 4:
-			return story_1_lisa_walks_in();
-		case 8:
-			return story_1_smithers(object);
-		case 10:
-			return story_1_first_goon(object);
-		case 12:
-			return story_1_second_goon(object);
-		case 14:
-			return story_1_smithers_runs_in();
-		case 16:
-			story_1_smithers_collide(object);
-			return object;
-		case 18:
-			story_1_smithers_drop(object);
-			return object;
-		case 20:
-			story_1_smithers_run_off(object);
-			return object;
-		case 22:
-			story_1_smithers_gone();
-			return object;
-		case 24:
-			return story_1_first_goon_appears();
-		case 26:
-		case 34:
-			story_1_goon_start_running(object);
-			return object;
-		case 28:
-		case 36:
-			story_1_goon_run_off(object);
-			return object;
-		case 30:
-		case 38:
-			story_1_goon_gone();
-			return object;
-		case 32:
-			return story_1_second_goon_appears();
-		case 40:
-			return story_1_text_appears();
-		case 42:
-			story_1_text_sound(object);
-			return object;
-		case 44:
-			story_1_text_goes(object);
-			return object;
-		case 46:
-			story_1_text_gone();
-			return object;
-		case 48:
-			story_1_dropped_object_fall(object);
-			return object;
-		case 50:
-			break;
-		case 104:
-			story_1_bart_steps_overrun();
-			return object;
-		case -62:
-			return story_1_set_up_street(steps);
-		case -60:
-			return story_1_street(steps);
-		case -58:
-			return story_1_redraw(object);
-		case -56:
-			return story_1_rise(steps);
-		case -54:
-			return story_1_pan(steps);
-		case -52:
-			return story_1_end(steps);
-		case -50:
-			story_1_rise_start();
-			return object;
-		case -48:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -46:
-			story_1_rise_coast();
-			return object;
-		case -44:
-			return story_1_pan_right(object);
-		case -42:
-			return story_1_pan_wait(object);
-		case -40:
-			story_1_end_start();
-			return object;
-		case -38:
-			story_1_end_sounds();
-			return object;
-		case -36:
-		case -32:
-		case -28:
-		case -24:
-			story_1_hide_text();
-			return object;
-		case -34:
-		case -30:
-		case -26:
-		case -22:
-			story_1_show_text();
-			return object;
-		case -20:
-			return story_1_finish(object);
-		case -18:
-			return story_1_marge(object);
-		case -16:
-			return story_1_homer(object);
-		case -14:
-			continue;
-		case -12:
-			return story_1_lisa(object);
-		case -10:
-			return story_1_marge_walks_in();
-		case -6:
-			return story_1_homer_walks_in();
-		case -4:
-			story_1_homer_stops(object);
-			return object;
-		}
-		break;
+	case 0:
+		return story_1_bart_walks_in();
+	case 2:
+		story_1_character_done();
+		return object;
 	}
-	story_1_dropped_object_gone(object);
-	return object;
+	unreachable();
 }
 
 /* Puts him in at the right, walking left. */
@@ -1676,142 +677,18 @@ struct object *story_1_bart_walks_in(void)
 /* Lisa (4C80): runs her step. */
 struct object *story_1_lisa(struct object *object)
 {
-	uint16_t steps = 0;
 	uint8_t type = 0;
 
-	for (;;)
+	type = object->type;
+	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
-		steps = story_1_lisa_steps_ADDRESS;
-		type = object->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_lisa_walks_in();
-		case -12:
-		case -6:
-		case -2:
-		case 2:
-			story_1_character_done();
-			return object;
-		case 4:
-			return story_1_smithers(object);
-		case 6:
-			return story_1_first_goon(object);
-		case 8:
-			return story_1_second_goon(object);
-		case 10:
-			return story_1_smithers_runs_in();
-		case 12:
-			story_1_smithers_collide(object);
-			return object;
-		case 14:
-			story_1_smithers_drop(object);
-			return object;
-		case 16:
-			story_1_smithers_run_off(object);
-			return object;
-		case 18:
-			story_1_smithers_gone();
-			return object;
-		case 20:
-			return story_1_first_goon_appears();
-		case 22:
-		case 30:
-			story_1_goon_start_running(object);
-			return object;
-		case 24:
-		case 32:
-			story_1_goon_run_off(object);
-			return object;
-		case 26:
-		case 34:
-			story_1_goon_gone();
-			return object;
-		case 28:
-			return story_1_second_goon_appears();
-		case 36:
-			return story_1_text_appears();
-		case 38:
-			story_1_text_sound(object);
-			return object;
-		case 40:
-			story_1_text_goes(object);
-			return object;
-		case 42:
-			story_1_text_gone();
-			return object;
-		case 44:
-			story_1_dropped_object_fall(object);
-			return object;
-		case 46:
-			break;
-		case -66:
-			return story_1_set_up_street(steps);
-		case -64:
-			return story_1_street(steps);
-		case -62:
-			return story_1_redraw(object);
-		case -60:
-			return story_1_rise(steps);
-		case -58:
-			return story_1_pan(steps);
-		case -56:
-			return story_1_end(steps);
-		case -54:
-			story_1_rise_start();
-			return object;
-		case -52:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -50:
-			story_1_rise_coast();
-			return object;
-		case -48:
-			return story_1_pan_right(object);
-		case -46:
-			return story_1_pan_wait(object);
-		case -44:
-			story_1_end_start();
-			return object;
-		case -42:
-			story_1_end_sounds();
-			return object;
-		case -40:
-		case -36:
-		case -32:
-		case -28:
-			story_1_hide_text();
-			return object;
-		case -38:
-		case -34:
-		case -30:
-		case -26:
-			story_1_show_text();
-			return object;
-		case -24:
-			return story_1_finish(object);
-		case -22:
-			return story_1_marge(object);
-		case -20:
-			return story_1_homer(object);
-		case -18:
-			return story_1_bart(object);
-		case -16:
-			continue;
-		case -14:
-			return story_1_marge_walks_in();
-		case -10:
-			return story_1_homer_walks_in();
-		case -8:
-			story_1_homer_stops(object);
-			return object;
-		case -4:
-			return story_1_bart_walks_in();
-		}
-		break;
+	case 0:
+		return story_1_lisa_walks_in();
+	case 2:
+		story_1_character_done();
+		return object;
 	}
-	story_1_dropped_object_gone(object);
-	return object;
+	unreachable();
 }
 
 /* Puts her in at the right, walking left. */
@@ -1839,7 +716,6 @@ void story_1_character_done(void)
 void story_1_runners(void)
 {
 	uint8_t attributes = 0;
-	uint16_t runner_scripts = 0;
 	struct object *object = NULL;
 	uint8_t runner_number = 0;
 	uint8_t attributes_2 = 0, x_speed = 0;
@@ -1848,7 +724,6 @@ void story_1_runners(void)
 	runner_number = 0u;
 	do
 	{
-		runner_scripts = story_1_runner_scripts_ADDRESS;
 		switch ((int8_t)(uint8_t)((uint32_t)runner_number << 1))
 		{
 		case 0:
@@ -1859,144 +734,6 @@ void story_1_runners(void)
 			break;
 		case 4:
 			object = story_1_second_goon(object);
-			break;
-		case 6:
-			object = story_1_smithers_runs_in();
-			break;
-		case 8:
-			story_1_smithers_collide(object);
-			break;
-		case 10:
-			story_1_smithers_drop(object);
-			break;
-		case 12:
-			story_1_smithers_run_off(object);
-			break;
-		case 14:
-			story_1_smithers_gone();
-			break;
-		case 16:
-			object = story_1_first_goon_appears();
-			break;
-		case 18:
-		case 26:
-			story_1_goon_start_running(object);
-			break;
-		case 20:
-		case 28:
-			story_1_goon_run_off(object);
-			break;
-		case 22:
-		case 30:
-			story_1_goon_gone();
-			break;
-		case 24:
-			object = story_1_second_goon_appears();
-			break;
-		case 32:
-			object = story_1_text_appears();
-			break;
-		case 34:
-			story_1_text_sound(object);
-			break;
-		case 36:
-			story_1_text_goes(object);
-			break;
-		case 38:
-			story_1_text_gone();
-			break;
-		case 40:
-			story_1_dropped_object_fall(object);
-			break;
-		case 42:
-			story_1_dropped_object_gone(object);
-			break;
-		case -70:
-			object = story_1_set_up_street(runner_scripts);
-			break;
-		case -68:
-			object = story_1_street(runner_scripts);
-			break;
-		case -66:
-			object = story_1_redraw(object);
-			break;
-		case -64:
-			object = story_1_rise(runner_scripts);
-			break;
-		case -62:
-			object = story_1_pan(runner_scripts);
-			break;
-		case -60:
-			object = story_1_end(runner_scripts);
-			break;
-		case -58:
-			story_1_rise_start();
-			break;
-		case -56:
-			story_1_rise_slow_down(runner_scripts);
-			break;
-		case -54:
-			story_1_rise_coast();
-			break;
-		case -52:
-			object = story_1_pan_right(object);
-			break;
-		case -50:
-			object = story_1_pan_wait(object);
-			break;
-		case -48:
-			story_1_end_start();
-			break;
-		case -46:
-			story_1_end_sounds();
-			break;
-		case -44:
-		case -40:
-		case -36:
-		case -32:
-			story_1_hide_text();
-			break;
-		case -42:
-		case -38:
-		case -34:
-		case -30:
-			story_1_show_text();
-			break;
-		case -28:
-			object = story_1_finish(object);
-			break;
-		case -26:
-			object = story_1_marge(object);
-			break;
-		case -24:
-			object = story_1_homer(object);
-			break;
-		case -22:
-			object = story_1_bart(object);
-			break;
-		case -20:
-			object = story_1_lisa(object);
-			break;
-		case -18:
-			object = story_1_marge_walks_in();
-			break;
-		case -16:
-		case -10:
-		case -6:
-		case -2:
-			story_1_character_done();
-			break;
-		case -14:
-			object = story_1_homer_walks_in();
-			break;
-		case -12:
-			story_1_homer_stops(object);
-			break;
-		case -8:
-			object = story_1_bart_walks_in();
-			break;
-		case -4:
-			object = story_1_lisa_walks_in();
 			break;
 		}
 		attributes_2 = object->attributes;
@@ -2013,142 +750,27 @@ void story_1_runners(void)
 /* Smithers (kind 9C): runs his step. */
 struct object *story_1_smithers(struct object *object)
 {
-	uint16_t steps = 0;
 	uint8_t type = 0;
 
-	for (;;)
+	type = object->type;
+	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
-		steps = story_1_smithers_steps_ADDRESS;
-		type = object->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_smithers_runs_in();
-		case 2:
-			story_1_smithers_collide(object);
-			return object;
-		case 4:
-			story_1_smithers_drop(object);
-			return object;
-		case 6:
-			story_1_smithers_run_off(object);
-			return object;
-		case 8:
-			story_1_smithers_gone();
-			return object;
-		case 10:
-			return story_1_first_goon_appears();
-		case 12:
-		case 20:
-			story_1_goon_start_running(object);
-			return object;
-		case 14:
-		case 22:
-			story_1_goon_run_off(object);
-			return object;
-		case 16:
-		case 24:
-			story_1_goon_gone();
-			return object;
-		case 18:
-			return story_1_second_goon_appears();
-		case 26:
-			return story_1_text_appears();
-		case 28:
-			story_1_text_sound(object);
-			return object;
-		case 30:
-			story_1_text_goes(object);
-			return object;
-		case 32:
-			story_1_text_gone();
-			return object;
-		case 34:
-			story_1_dropped_object_fall(object);
-			return object;
-		case 36:
-			break;
-		case -76:
-			return story_1_set_up_street(steps);
-		case -74:
-			return story_1_street(steps);
-		case -72:
-			return story_1_redraw(object);
-		case -70:
-			return story_1_rise(steps);
-		case -68:
-			return story_1_pan(steps);
-		case -66:
-			return story_1_end(steps);
-		case -64:
-			story_1_rise_start();
-			return object;
-		case -62:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -60:
-			story_1_rise_coast();
-			return object;
-		case -58:
-			return story_1_pan_right(object);
-		case -56:
-			return story_1_pan_wait(object);
-		case -54:
-			story_1_end_start();
-			return object;
-		case -52:
-			story_1_end_sounds();
-			return object;
-		case -50:
-		case -46:
-		case -42:
-		case -38:
-			story_1_hide_text();
-			return object;
-		case -48:
-		case -44:
-		case -40:
-		case -36:
-			story_1_show_text();
-			return object;
-		case -34:
-			return story_1_finish(object);
-		case -32:
-			return story_1_marge(object);
-		case -30:
-			return story_1_homer(object);
-		case -28:
-			return story_1_bart(object);
-		case -26:
-			return story_1_lisa(object);
-		case -24:
-			return story_1_marge_walks_in();
-		case -22:
-		case -16:
-		case -12:
-		case -8:
-			story_1_character_done();
-			return object;
-		case -20:
-			return story_1_homer_walks_in();
-		case -18:
-			story_1_homer_stops(object);
-			return object;
-		case -14:
-			return story_1_bart_walks_in();
-		case -10:
-			return story_1_lisa_walks_in();
-		case -6:
-			continue;
-		case -4:
-			return story_1_first_goon(object);
-		case -2:
-			return story_1_second_goon(object);
-		}
-		break;
+	case 0:
+		return story_1_smithers_runs_in();
+	case 2:
+		story_1_smithers_collide(object);
+		return object;
+	case 4:
+		story_1_smithers_drop(object);
+		return object;
+	case 6:
+		story_1_smithers_run_off(object);
+		return object;
+	case 8:
+		story_1_smithers_gone();
+		return object;
 	}
-	story_1_dropped_object_gone(object);
-	return object;
+	unreachable();
 }
 
 /* Puts him in running left fast. */
@@ -2238,142 +860,24 @@ void story_1_smithers_gone(void)
 /* The first of Smithers' goons (5040): runs its step. */
 struct object *story_1_first_goon(struct object *object)
 {
-	uint16_t steps = 0;
 	uint8_t type = 0;
 
-	for (;;)
+	type = object->type;
+	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
-		steps = story_1_first_goon_steps_ADDRESS;
-		type = object->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_first_goon_appears();
-		case 2:
-		case 10:
-			story_1_goon_start_running(object);
-			return object;
-		case 4:
-		case 12:
-			story_1_goon_run_off(object);
-			return object;
-		case 6:
-		case 14:
-			story_1_goon_gone();
-			return object;
-		case 8:
-			return story_1_second_goon_appears();
-		case 16:
-			return story_1_text_appears();
-		case 18:
-			story_1_text_sound(object);
-			return object;
-		case 20:
-			story_1_text_goes(object);
-			return object;
-		case 22:
-			story_1_text_gone();
-			return object;
-		case 24:
-			story_1_dropped_object_fall(object);
-			return object;
-		case 26:
-			break;
-		case -86:
-			return story_1_set_up_street(steps);
-		case -84:
-			return story_1_street(steps);
-		case -82:
-			return story_1_redraw(object);
-		case -80:
-			return story_1_rise(steps);
-		case -78:
-			return story_1_pan(steps);
-		case -76:
-			return story_1_end(steps);
-		case -74:
-			story_1_rise_start();
-			return object;
-		case -72:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -70:
-			story_1_rise_coast();
-			return object;
-		case -68:
-			return story_1_pan_right(object);
-		case -66:
-			return story_1_pan_wait(object);
-		case -64:
-			story_1_end_start();
-			return object;
-		case -62:
-			story_1_end_sounds();
-			return object;
-		case -60:
-		case -56:
-		case -52:
-		case -48:
-			story_1_hide_text();
-			return object;
-		case -58:
-		case -54:
-		case -50:
-		case -46:
-			story_1_show_text();
-			return object;
-		case -44:
-			return story_1_finish(object);
-		case -42:
-			return story_1_marge(object);
-		case -40:
-			return story_1_homer(object);
-		case -38:
-			return story_1_bart(object);
-		case -36:
-			return story_1_lisa(object);
-		case -34:
-			return story_1_marge_walks_in();
-		case -32:
-		case -26:
-		case -22:
-		case -18:
-			story_1_character_done();
-			return object;
-		case -30:
-			return story_1_homer_walks_in();
-		case -28:
-			story_1_homer_stops(object);
-			return object;
-		case -24:
-			return story_1_bart_walks_in();
-		case -20:
-			return story_1_lisa_walks_in();
-		case -16:
-			return story_1_smithers(object);
-		case -14:
-			continue;
-		case -12:
-			return story_1_second_goon(object);
-		case -10:
-			return story_1_smithers_runs_in();
-		case -8:
-			story_1_smithers_collide(object);
-			return object;
-		case -6:
-			story_1_smithers_drop(object);
-			return object;
-		case -4:
-			story_1_smithers_run_off(object);
-			return object;
-		case -2:
-			story_1_smithers_gone();
-			return object;
-		}
-		break;
+	case 0:
+		return story_1_first_goon_appears();
+	case 2:
+		story_1_goon_start_running(object);
+		return object;
+	case 4:
+		story_1_goon_run_off(object);
+		return object;
+	case 6:
+		story_1_goon_gone();
+		return object;
 	}
-	story_1_dropped_object_gone(object);
-	return object;
+	unreachable();
 }
 
 /* Puts it in standing, to wait 60 frames and set off to the direction A0. */
@@ -2395,142 +899,24 @@ struct object *story_1_first_goon_appears(void)
 /* The second of Smithers' goons (50A0): runs its step. */
 struct object *story_1_second_goon(struct object *object)
 {
-	uint16_t steps = 0;
 	uint8_t type = 0;
 
-	for (;;)
+	type = object->type;
+	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
-		steps = story_1_second_goon_steps_ADDRESS;
-		type = object->type;
-		switch ((int8_t)(uint8_t)((uint32_t)type << 1))
-		{
-		case 0:
-			return story_1_second_goon_appears();
-		case -6:
-		case 2:
-			story_1_goon_start_running(object);
-			return object;
-		case -4:
-		case 4:
-			story_1_goon_run_off(object);
-			return object;
-		case -2:
-		case 6:
-			story_1_goon_gone();
-			return object;
-		case 8:
-			return story_1_text_appears();
-		case 10:
-			story_1_text_sound(object);
-			return object;
-		case 12:
-			story_1_text_goes(object);
-			return object;
-		case 14:
-			story_1_text_gone();
-			return object;
-		case 16:
-			story_1_dropped_object_fall(object);
-			return object;
-		case 18:
-			break;
-		case -94:
-			return story_1_set_up_street(steps);
-		case -92:
-			return story_1_street(steps);
-		case -90:
-			return story_1_redraw(object);
-		case -88:
-			return story_1_rise(steps);
-		case -86:
-			return story_1_pan(steps);
-		case -84:
-			return story_1_end(steps);
-		case -82:
-			story_1_rise_start();
-			return object;
-		case -80:
-			story_1_rise_slow_down(steps);
-			return object;
-		case -78:
-			story_1_rise_coast();
-			return object;
-		case -76:
-			return story_1_pan_right(object);
-		case -74:
-			return story_1_pan_wait(object);
-		case -72:
-			story_1_end_start();
-			return object;
-		case -70:
-			story_1_end_sounds();
-			return object;
-		case -68:
-		case -64:
-		case -60:
-		case -56:
-			story_1_hide_text();
-			return object;
-		case -66:
-		case -62:
-		case -58:
-		case -54:
-			story_1_show_text();
-			return object;
-		case -52:
-			return story_1_finish(object);
-		case -50:
-			return story_1_marge(object);
-		case -48:
-			return story_1_homer(object);
-		case -46:
-			return story_1_bart(object);
-		case -44:
-			return story_1_lisa(object);
-		case -42:
-			return story_1_marge_walks_in();
-		case -40:
-		case -34:
-		case -30:
-		case -26:
-			story_1_character_done();
-			return object;
-		case -38:
-			return story_1_homer_walks_in();
-		case -36:
-			story_1_homer_stops(object);
-			return object;
-		case -32:
-			return story_1_bart_walks_in();
-		case -28:
-			return story_1_lisa_walks_in();
-		case -24:
-			return story_1_smithers(object);
-		case -22:
-			return story_1_first_goon(object);
-		case -20:
-			continue;
-		case -18:
-			return story_1_smithers_runs_in();
-		case -16:
-			story_1_smithers_collide(object);
-			return object;
-		case -14:
-			story_1_smithers_drop(object);
-			return object;
-		case -12:
-			story_1_smithers_run_off(object);
-			return object;
-		case -10:
-			story_1_smithers_gone();
-			return object;
-		case -8:
-			return story_1_first_goon_appears();
-		}
-		break;
+	case 0:
+		return story_1_second_goon_appears();
+	case 2:
+		story_1_goon_start_running(object);
+		return object;
+	case 4:
+		story_1_goon_run_off(object);
+		return object;
+	case 6:
+		story_1_goon_gone();
+		return object;
 	}
-	story_1_dropped_object_gone(object);
-	return object;
+	unreachable();
 }
 
 /* Puts it in standing, to wait 60 frames and set off to the direction 80. */
@@ -2595,10 +981,8 @@ void story_1_goon_gone(void)
 /* The story's text (4F80): runs its step. */
 void story_1_text(void)
 {
-	uint16_t text_steps = 0;
 	struct object *text_object = NULL;
 
-	text_steps = story_1_text_steps_ADDRESS;
 	text_object = OBJECT_NUMBER(14);
 	switch ((int8_t)(uint8_t)((uint32_t)OBJECT_NUMBER(14)->type << 1))
 	{
@@ -2614,146 +998,11 @@ void story_1_text(void)
 	case 6:
 		story_1_text_gone();
 		return;
-	case 8:
-		story_1_dropped_object_fall(text_object);
-		return;
-	case 10:
-		story_1_dropped_object_gone(text_object);
-		return;
-	case -102:
-		story_1_set_up_street(text_steps);
-		return;
-	case -100:
-		story_1_street(text_steps);
-		return;
-	case -98:
-		story_1_redraw(text_object);
-		return;
-	case -96:
-		story_1_rise(text_steps);
-		return;
-	case -94:
-		story_1_pan(text_steps);
-		return;
-	case -92:
-		story_1_end(text_steps);
-		return;
-	case -90:
-		story_1_rise_start();
-		return;
-	case -88:
-		story_1_rise_slow_down(text_steps);
-		return;
-	case -86:
-		story_1_rise_coast();
-		return;
-	case -84:
-		story_1_pan_right(text_object);
-		return;
-	case -82:
-		story_1_pan_wait(text_object);
-		return;
-	case -80:
-		story_1_end_start();
-		return;
-	case -78:
-		story_1_end_sounds();
-		return;
-	case -76:
-	case -72:
-	case -68:
-	case -64:
-		story_1_hide_text();
-		return;
-	case -74:
-	case -70:
-	case -66:
-	case -62:
-		story_1_show_text();
-		return;
-	case -60:
-		story_1_finish(text_object);
-		return;
-	case -58:
-		story_1_marge(text_object);
-		return;
-	case -56:
-		story_1_homer(text_object);
-		return;
-	case -54:
-		story_1_bart(text_object);
-		return;
-	case -52:
-		story_1_lisa(text_object);
-		return;
-	case -50:
-		story_1_marge_walks_in();
-		return;
-	case -48:
-	case -42:
-	case -38:
-	case -34:
-		story_1_character_done();
-		return;
-	case -46:
-		story_1_homer_walks_in();
-		return;
-	case -44:
-		story_1_homer_stops(text_object);
-		return;
-	case -40:
-		story_1_bart_walks_in();
-		return;
-	case -36:
-		story_1_lisa_walks_in();
-		return;
-	case -32:
-		story_1_smithers(text_object);
-		return;
-	case -30:
-		story_1_first_goon(text_object);
-		return;
-	case -28:
-		story_1_second_goon(text_object);
-		return;
-	case -26:
-		story_1_smithers_runs_in();
-		return;
-	case -24:
-		story_1_smithers_collide(text_object);
-		return;
-	case -22:
-		story_1_smithers_drop(text_object);
-		return;
-	case -20:
-		story_1_smithers_run_off(text_object);
-		return;
-	case -18:
-		story_1_smithers_gone();
-		return;
-	case -16:
-		story_1_first_goon_appears();
-		return;
-	case -14:
-	case -6:
-		story_1_goon_start_running(text_object);
-		return;
-	case -12:
-	case -4:
-		story_1_goon_run_off(text_object);
-		return;
-	case -10:
-	case -2:
-		story_1_goon_gone();
-		return;
-	case -8:
-		story_1_second_goon_appears();
-		return;
 	}
 }
 
 /* Puts in a text (kind 0E animation 28) for 20 frames. */
-struct object *story_1_text_appears(void)
+void story_1_text_appears(void)
 {
 	uint16_t record = 0;
 	struct object *object = NULL;
@@ -2764,7 +1013,6 @@ struct object *story_1_text_appears(void)
 	object->action = 0x20u;
 	type = object->type;
 	object->type = type + 1u;
-	return object;
 }
 
 /* Sets its field 06 bit 6; after 20 frames queues sound 5900. */
@@ -2805,154 +1053,34 @@ void story_1_text_gone(void)
 }
 
 /* What Smithers lets go of (4D40), while it is there: runs its step. */
-struct object *story_1_dropped_object(void)
+void story_1_dropped_object(void)
 {
-	uint16_t steps = 0;
 	struct object *object = NULL;
 	uint8_t type = 0;
 
 	object = OBJECT_NUMBER(8);
 	if (OBJECT_NUMBER(8)->flags == 0u)
-		return object;
-	steps = story_1_dropped_object_steps_ADDRESS;
+		return;
 	type = object->type;
 	switch ((int8_t)(uint8_t)((uint32_t)type << 1))
 	{
 	case 0:
 		story_1_dropped_object_fall(object);
-		return object;
+		return;
 	case 2:
 		story_1_dropped_object_gone(object);
-		return object;
-	case -110:
-		return story_1_set_up_street(steps);
-	case -108:
-		return story_1_street(steps);
-	case -106:
-		return story_1_redraw(object);
-	case -104:
-		return story_1_rise(steps);
-	case -102:
-		return story_1_pan(steps);
-	case -100:
-		return story_1_end(steps);
-	case -98:
-		story_1_rise_start();
-		return object;
-	case -96:
-		story_1_rise_slow_down(steps);
-		return object;
-	case -94:
-		story_1_rise_coast();
-		return object;
-	case -92:
-		return story_1_pan_right(object);
-	case -90:
-		return story_1_pan_wait(object);
-	case -88:
-		story_1_end_start();
-		return object;
-	case -86:
-		story_1_end_sounds();
-		return object;
-	case -84:
-	case -80:
-	case -76:
-	case -72:
-		story_1_hide_text();
-		return object;
-	case -82:
-	case -78:
-	case -74:
-	case -70:
-		story_1_show_text();
-		return object;
-	case -68:
-		return story_1_finish(object);
-	case -66:
-		return story_1_marge(object);
-	case -64:
-		return story_1_homer(object);
-	case -62:
-		return story_1_bart(object);
-	case -60:
-		return story_1_lisa(object);
-	case -58:
-		return story_1_marge_walks_in();
-	case -56:
-	case -50:
-	case -46:
-	case -42:
-		story_1_character_done();
-		return object;
-	case -54:
-		return story_1_homer_walks_in();
-	case -52:
-		story_1_homer_stops(object);
-		return object;
-	case -48:
-		return story_1_bart_walks_in();
-	case -44:
-		return story_1_lisa_walks_in();
-	case -40:
-		return story_1_smithers(object);
-	case -38:
-		return story_1_first_goon(object);
-	case -36:
-		return story_1_second_goon(object);
-	case -34:
-		return story_1_smithers_runs_in();
-	case -32:
-		story_1_smithers_collide(object);
-		return object;
-	case -30:
-		story_1_smithers_drop(object);
-		return object;
-	case -28:
-		story_1_smithers_run_off(object);
-		return object;
-	case -26:
-		story_1_smithers_gone();
-		return object;
-	case -24:
-		return story_1_first_goon_appears();
-	case -22:
-	case -14:
-		story_1_goon_start_running(object);
-		return object;
-	case -20:
-	case -12:
-		story_1_goon_run_off(object);
-		return object;
-	case -18:
-	case -10:
-		story_1_goon_gone();
-		return object;
-	case -16:
-		return story_1_second_goon_appears();
-	case -8:
-		return story_1_text_appears();
-	case -6:
-		story_1_text_sound(object);
-		return object;
-	case -4:
-		story_1_text_goes(object);
-		return object;
-	case -2:
-		story_1_text_gone();
-		return object;
+		return;
 	}
-	unreachable();
 }
 
 /* Falls with gravity; landing, crashes (animation 8A, sound 6F00). */
 void story_1_dropped_object_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t type = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	command = 0x6F00u;

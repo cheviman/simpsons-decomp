@@ -61,7 +61,7 @@ DECOMPILED = "06-11-2026"
 # names them (a, b, d, x, y, u), and the names made of an address (sub_078E68, unused_020686) counted as such
 NOISE_REGISTERS = r"(?:[abdxyu]|r\d+)"
 # ... and the ones of those (and of the flags' variables) that only pass a value along counted apart, as faithful:
-# the handlers reached through step tables with no length hand D, U, X and the carry on to each other
+# the handlers reached through the step tables hand D, U, X and the carry on to each other
 NOISE_PASSED_VALUES = True
 # ... and the plain stack the emitter gives a function's first stack slot when the name is free, counted with the
 # stack_N ones (it is no name either)

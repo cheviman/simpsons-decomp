@@ -182,30 +182,6 @@ void dreamland_boss_entrance(struct object *object)
 	case 14:
 		dreamland_boss_start_fight(object);
 		return;
-	case 16:
-		dreamland_boss_flinch_start(object);
-		return;
-	case 18:
-		dreamland_boss_flinch_end(object);
-		return;
-	case 20:
-		dreamland_boss_chase_start(object);
-		return;
-	case 22:
-		dreamland_boss_chase_leg(object);
-		return;
-	case 24:
-		dreamland_boss_chase_run(object);
-		return;
-	case 26:
-		dreamland_boss_chase_next_leg(object);
-		return;
-	case 28:
-		dreamland_boss_chase_rest(object);
-		return;
-	case 30:
-		dreamland_boss_chase_rest_end(object);
-		return;
 	}
 }
 
@@ -263,10 +239,9 @@ void dreamland_boss_drop_in(struct object *object)
 void dreamland_boss_bounce_in(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t routine_step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 	{
 		object->flags = 0x98u;
@@ -427,48 +402,6 @@ void dreamland_boss_flinch(struct object *object)
 	case 2:
 		dreamland_boss_flinch_end(object);
 		break;
-	case 4:
-		dreamland_boss_chase_start(object);
-		break;
-	case 6:
-		dreamland_boss_chase_leg(object);
-		break;
-	case 8:
-		dreamland_boss_chase_run(object);
-		break;
-	case 10:
-		dreamland_boss_chase_next_leg(object);
-		break;
-	case 12:
-		dreamland_boss_chase_rest(object);
-		break;
-	case 14:
-		dreamland_boss_chase_rest_end(object);
-		break;
-	case -16:
-		dreamland_boss_appear(object);
-		break;
-	case -14:
-		dreamland_boss_drop_in(object);
-		break;
-	case -12:
-		dreamland_boss_bounce_in(object);
-		break;
-	case -10:
-		dreamland_boss_settle(object);
-		break;
-	case -8:
-		dreamland_boss_grow(object);
-		break;
-	case -6:
-		dreamland_boss_entrance_pose(object);
-		break;
-	case -4:
-		dreamland_boss_entrance_pose_end(object);
-		break;
-	case -2:
-		dreamland_boss_start_fight(object);
-		break;
 	}
 	resume_step = object->dreamland_boss.resume_step;
 	step = resume_step;
@@ -533,36 +466,6 @@ void dreamland_boss_chase(struct object *object)
 		return;
 	case 10:
 		dreamland_boss_chase_rest_end(object);
-		return;
-	case -20:
-		dreamland_boss_appear(object);
-		return;
-	case -18:
-		dreamland_boss_drop_in(object);
-		return;
-	case -16:
-		dreamland_boss_bounce_in(object);
-		return;
-	case -14:
-		dreamland_boss_settle(object);
-		return;
-	case -12:
-		dreamland_boss_grow(object);
-		return;
-	case -10:
-		dreamland_boss_entrance_pose(object);
-		return;
-	case -8:
-		dreamland_boss_entrance_pose_end(object);
-		return;
-	case -6:
-		dreamland_boss_start_fight(object);
-		return;
-	case -4:
-		dreamland_boss_flinch_start(object);
-		return;
-	case -2:
-		dreamland_boss_flinch_end(object);
 		return;
 	}
 }
@@ -723,15 +626,6 @@ void dreamland_boss_charge(struct object *object)
 		return;
 	case 4:
 		dreamland_boss_charge_end(object);
-		return;
-	case 6:
-		dreamland_boss_second_change_start(object);
-		return;
-	case 8:
-		dreamland_boss_second_change_flash(object);
-		return;
-	case 10:
-		dreamland_boss_second_form_start(object);
 		return;
 	}
 }
@@ -902,15 +796,6 @@ void dreamland_boss_change_to_second_form(struct object *object)
 		return;
 	case 4:
 		dreamland_boss_second_form_start(object);
-		return;
-	case -6:
-		dreamland_boss_charge_wind_up(object);
-		return;
-	case -4:
-		dreamland_boss_charge_dash(object);
-		return;
-	case -2:
-		dreamland_boss_charge_end(object);
 		return;
 	}
 }
@@ -1120,7 +1005,6 @@ void dreamland_boss_knocked_up(struct object *object)
 void dreamland_boss_knocked_rise(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 	uint16_t z_speed = 0;
 
@@ -1134,7 +1018,7 @@ void dreamland_boss_knocked_rise(struct object *object)
 		vector_set_hit_box(object);
 		return;
 	}
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		dreamland_boss_knocked_bounce(object);
@@ -1384,7 +1268,6 @@ void dreamland_boss_leap_take_off(struct object *object)
 void dreamland_boss_leap_rise(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t routine_step = 0;
 	uint16_t z_speed = 0;
 
@@ -1395,7 +1278,7 @@ void dreamland_boss_leap_rise(struct object *object)
 		routine_step = object->dreamland_boss.routine_step;
 		object->dreamland_boss.routine_step = routine_step + 1u;
 	}
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		dreamland_boss_leap_bounce(object);
@@ -1444,9 +1327,8 @@ void dreamland_boss_leap_rebound(struct object *object)
 void dreamland_boss_leap_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->x_speed = 0;
@@ -1478,39 +1360,6 @@ void dreamland_boss_second_form_hit(struct object *object)
 		break;
 	case 4:
 		dreamland_boss_second_form_recover(object);
-		break;
-	case 6:
-		dreamland_boss_third_change_start(object);
-		break;
-	case 8:
-		dreamland_boss_third_change_land(object);
-		break;
-	case 10:
-		dreamland_boss_third_change_flash(object);
-		break;
-	case 12:
-		dreamland_boss_third_change_kind(object);
-		break;
-	case 14:
-		dreamland_boss_third_form_start(object);
-		break;
-	case 16:
-		dreamland_boss_third_form_walk_start(object);
-		break;
-	case 18:
-		dreamland_boss_third_form_approach(object);
-		break;
-	case 20:
-		dreamland_boss_third_form_close_in(object);
-		break;
-	case 22:
-		dreamland_boss_spit_start(object);
-		break;
-	case 24:
-		dreamland_boss_spit_ball(object);
-		break;
-	case 26:
-		dreamland_boss_spit_end(object);
 		break;
 	case -2:
 		dreamland_boss_second_form_flash_end(object);
@@ -1616,36 +1465,6 @@ void dreamland_boss_change_to_third_form(struct object *object)
 	case 8:
 		dreamland_boss_third_form_start(object);
 		return;
-	case 10:
-		dreamland_boss_third_form_walk_start(object);
-		return;
-	case 12:
-		dreamland_boss_third_form_approach(object);
-		return;
-	case 14:
-		dreamland_boss_third_form_close_in(object);
-		return;
-	case 16:
-		dreamland_boss_spit_start(object);
-		return;
-	case 18:
-		dreamland_boss_spit_ball(object);
-		return;
-	case 20:
-		dreamland_boss_spit_end(object);
-		return;
-	case -8:
-		dreamland_boss_second_form_flash_end(object);
-		return;
-	case -6:
-		dreamland_boss_second_form_hit_start(object);
-		return;
-	case -4:
-		dreamland_boss_second_form_reel(object);
-		return;
-	case -2:
-		dreamland_boss_second_form_recover(object);
-		return;
 	}
 }
 
@@ -1669,10 +1488,9 @@ void dreamland_boss_third_change_start(struct object *object)
 void dreamland_boss_third_change_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t change_step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->flags = 0xC8u;
@@ -1777,42 +1595,6 @@ void dreamland_boss_third_form_walk(struct object *object)
 		break;
 	case 4:
 		dreamland_boss_third_form_close_in(object);
-		break;
-	case 6:
-		dreamland_boss_spit_start(object);
-		break;
-	case 8:
-		dreamland_boss_spit_ball(object);
-		break;
-	case 10:
-		dreamland_boss_spit_end(object);
-		break;
-	case -18:
-		dreamland_boss_second_form_flash_end(object);
-		break;
-	case -16:
-		dreamland_boss_second_form_hit_start(object);
-		break;
-	case -14:
-		dreamland_boss_second_form_reel(object);
-		break;
-	case -12:
-		dreamland_boss_second_form_recover(object);
-		break;
-	case -10:
-		dreamland_boss_third_change_start(object);
-		break;
-	case -8:
-		dreamland_boss_third_change_land(object);
-		break;
-	case -6:
-		dreamland_boss_third_change_flash(object);
-		break;
-	case -4:
-		dreamland_boss_third_change_kind(object);
-		break;
-	case -2:
-		dreamland_boss_third_form_start(object);
 		break;
 	}
 	dreamland_boss_check_spit(object);
@@ -1956,42 +1738,6 @@ void dreamland_boss_spit(struct object *object)
 		break;
 	case 4:
 		dreamland_boss_spit_end(object);
-		break;
-	case -24:
-		dreamland_boss_second_form_flash_end(object);
-		break;
-	case -22:
-		dreamland_boss_second_form_hit_start(object);
-		break;
-	case -20:
-		dreamland_boss_second_form_reel(object);
-		break;
-	case -18:
-		dreamland_boss_second_form_recover(object);
-		break;
-	case -16:
-		dreamland_boss_third_change_start(object);
-		break;
-	case -14:
-		dreamland_boss_third_change_land(object);
-		break;
-	case -12:
-		dreamland_boss_third_change_flash(object);
-		break;
-	case -10:
-		dreamland_boss_third_change_kind(object);
-		break;
-	case -8:
-		dreamland_boss_third_form_start(object);
-		break;
-	case -6:
-		dreamland_boss_third_form_walk_start(object);
-		break;
-	case -4:
-		dreamland_boss_third_form_approach(object);
-		break;
-	case -2:
-		dreamland_boss_third_form_close_in(object);
 		break;
 	}
 	dreamland_boss_bounce_off_edges(object);
@@ -2240,30 +1986,6 @@ void dreamland_boss_change_to_last_form(struct object *object)
 	case 6:
 		dreamland_boss_last_form_start(object);
 		return;
-	case 8:
-		dreamland_boss_wobble_start(object);
-		return;
-	case 10:
-		dreamland_boss_stretch_tall(object);
-		return;
-	case 12:
-		dreamland_boss_squash_short(object);
-		return;
-	case 14:
-		dreamland_boss_stretch_wide(object);
-		return;
-	case 16:
-		dreamland_boss_squash_narrow(object);
-		return;
-	case 18:
-		dreamland_boss_wobble_wait(object);
-		return;
-	case 20:
-		dreamland_boss_put_out_chain(object);
-		return;
-	case 22:
-		dreamland_boss_last_form_fight(object);
-		return;
 	}
 }
 
@@ -2371,18 +2093,6 @@ void dreamland_boss_wobble(struct object *object)
 		return;
 	case 14:
 		dreamland_boss_last_form_fight(object);
-		return;
-	case -8:
-		dreamland_boss_last_change_start(object);
-		return;
-	case -6:
-		dreamland_boss_last_change_pose(object);
-		return;
-	case -4:
-		dreamland_boss_last_change_kind(object);
-		return;
-	case -2:
-		dreamland_boss_last_form_start(object);
 		return;
 	}
 }
@@ -2607,43 +2317,16 @@ void dreamland_boss_creep_end(struct object *object)
 /* The last form's lash, by field 52. */
 void dreamland_boss_lash(struct object *object)
 {
-	uint8_t step_offset = 0, step_offset_2 = 0;
 	uint8_t routine_step = 0;
 
 	routine_step = object->dreamland_boss.routine_step;
-	step_offset = (uint32_t)routine_step << 1;
-	switch ((int8_t)step_offset)
+	switch ((int8_t)(uint8_t)((uint32_t)routine_step << 1))
 	{
 	case 0:
 		dreamland_boss_lash_start(object);
 		return;
 	case 2:
 		dreamland_boss_lash_end(object);
-		return;
-	case 4:
-		dreamland_boss_defeat_start(object);
-		return;
-	case 6:
-		dreamland_boss_defeat_reach_middle(object);
-		return;
-	case 8:
-		dreamland_boss_defeat_pop_chain(object);
-		return;
-	case 10:
-		dreamland_boss_defeat_burst(object);
-		return;
-	case 12:
-		dreamland_boss_defeat_release(object);
-		return;
-	case 14:
-		dreamland_boss_defeat_bounce(object);
-		return;
-	case 16:
-		dreamland_boss_defeat_land(object);
-		return;
-	case 18:
-		step_offset_2 = step_offset;
-		dreamland_boss_defeat_vanish(object, step_offset_2);
 		return;
 	}
 }
@@ -2719,12 +2402,6 @@ void dreamland_boss_defeat(struct object *object)
 		break;
 	case 14:
 		dreamland_boss_defeat_vanish(object, step_offset_2);
-		break;
-	case -4:
-		dreamland_boss_lash_start(object);
-		break;
-	case -2:
-		dreamland_boss_lash_end(object);
 		break;
 	}
 	ram.camera_x_held--;
@@ -2872,10 +2549,10 @@ void dreamland_boss_defeat_release(struct object *object)
 void dreamland_boss_defeat_bounce(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t action_step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	command = 0x2000u;
@@ -2890,10 +2567,10 @@ void dreamland_boss_defeat_bounce(struct object *object)
 void dreamland_boss_defeat_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t action_step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->flags = 0x88u;

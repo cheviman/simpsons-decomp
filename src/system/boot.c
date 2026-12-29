@@ -17,7 +17,6 @@
    queue holds, one at a time. */
 void boot(void)
 {
-	struct object *ignored_object_2 = NULL;
 	uint32_t work_ram_good = 0;
 	uint8_t control = 0, delay = 0, eeprom_bad = 0, free_mark_high = 0, free_mark_low = 0, job_argument = 0, job_argument_2 = 0, job_kind = 0, letters_left = 0, pattern = 0, screen_flip = 0, sprite_control = 0, table_bytes_left = 0;
 	uint16_t bytes_left = 0, clear_from = 0, clear_to = 0, count = 0, d = 0, default_entries = 0, destination = 0, high_score_place = 0, ignored16 = 0, ignored16_2 = 0, job_place = 0, letters = 0, palette_count = 0, place = 0, queue_place = 0, source = 0, test_place = 0, text_number = 0, wait_left = 0;
@@ -308,15 +307,15 @@ void boot(void)
 	destination = 0u;
 	source = boot_table_ADDRESS;
 	d = (d & 0xFFu) | 0xF00u;
-	d = load_palettes(destination, source, d);
+	load_palettes(destination, source, d);
 	destination = 0x400u;
 	source = 0x6F00u;
 	d = (d & 0xFFu) | 0x300u;
-	d = load_palettes(destination, source, d);
+	load_palettes(destination, source, d);
 	destination = 0x800u;
 	source = 0x6000u;
 	d = (d & 0xFFu) | 0x300u;
-	d = load_palettes(destination, source, d);
+	load_palettes(destination, source, d);
 	destination = 0xA00u;
 	source = 0x6860u;
 	palette_count = (d & 0xFFu) | 0x300u;
@@ -375,7 +374,7 @@ void boot(void)
 		table_bytes_left_was = table_bytes_left;
 		table_bytes_left = table_bytes_left_was - 1u;
 	} while (table_bytes_left_was != 1u);
-	clear_objects(&ignored_object_2, &ignored16);
+	clear_objects(&ignored16_2, &ignored16);
 	watchdog_read_8 = io_read8(watchdog_port);
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);

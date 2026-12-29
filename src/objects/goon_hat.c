@@ -22,40 +22,23 @@ void goon_hat_burst_end(struct object *object)
 }
 
 /* Runs the hat's burst after a hit, by its substep. */
-struct object *goon_hat_burst_steps(struct object *object)
+uint16_t goon_hat_burst_steps(struct object *object)
 {
-	struct object *steps = NULL;
+	uint16_t steps = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	steps = goon_hat_burst_step_handlers_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		steps = OBJECT(0x7F2Fu);
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			goon_hat_burst(object);
-			return steps;
-		case 2:
-			goon_hat_burst_end(object);
-			return steps;
-		case 4:
-		case 6:
-			continue;
-		case 8:
-			return goon_hat_throw_start(object);
-		case 10:
-			goon_hat_turn_back(object);
-			return steps;
-		case 12:
-			return goon_hat_return(object, steps);
-		case 14:
-			break;
-		}
-		break;
+	case 0:
+		goon_hat_burst(object);
+		return steps;
+	case 2:
+		goon_hat_burst_end(object);
+		return steps;
 	}
-	goon_hat_done();
-	return steps;
+	unreachable();
 }
 
 /* Turns the hat into a burst of hit sparks and stops it. */
@@ -92,7 +75,7 @@ void goon_hat_floor_priority(struct object *object)
 }
 
 /* Sets the hat flying fast the way its thrower faces, at the thrower's floor. */
-struct object *goon_hat_throw_start(struct object *object)
+uint16_t goon_hat_throw_start(struct object *object)
 {
 	uint16_t setup = 0;
 	struct object *thrower = NULL;
@@ -119,7 +102,7 @@ struct object *goon_hat_throw_start(struct object *object)
 	state = object->state;
 	object->state = state + 1u;
 	face_movement(object);
-	return thrower;
+	return ADDRESS(thrower);
 }
 
 /* Does nothing once the hat's flight has ended. */
@@ -181,7 +164,7 @@ struct object *goon_hat_return(struct object *object, struct object *thrower)
 }
 
 /* Ends the hat's flight once its thrower is back at its throwing step. */
-struct object *goon_hat_check_thrower(struct object *object, struct object *thrower)
+uint16_t goon_hat_check_thrower(struct object *object, struct object *thrower)
 {
 	uint8_t flight = 0, state = 0;
 	struct object *parent = NULL;
@@ -195,5 +178,5 @@ struct object *goon_hat_check_thrower(struct object *object, struct object *thro
 		if (state == 4u)
 			object->goon_hat.flight = 0u;
 	}
-	return thrower;
+	return ADDRESS(thrower);
 }

@@ -16,12 +16,10 @@ void game_start_portraits(uint16_t u)
 {
 	uint8_t wait = 0;
 	uint16_t controls = 0;
-	struct object *subphase_steps = NULL;
 	uint8_t old_skip_wait = 0, players_left = 0;
 
 	ram.scene_running = 0u;
 	game_start_join_players();
-	subphase_steps = OBJECT(game_start_portraits_steps_ADDRESS);
 	switch ((int8_t)(uint8_t)((uint32_t)ram.step_subphase << 1))
 	{
 	case 0:
@@ -29,24 +27,6 @@ void game_start_portraits(uint16_t u)
 		break;
 	case 2:
 		game_start_run_portraits();
-		break;
-	case 4:
-		portrait_start(subphase_steps, u);
-		break;
-	case 6:
-		portrait_wait_join(subphase_steps, u);
-		break;
-	case 8:
-		portrait_wait(subphase_steps);
-		break;
-	case 10:
-		portrait_come_alive(subphase_steps, u);
-		break;
-	case 12:
-		portrait_blink_now_and_then(subphase_steps);
-		break;
-	case 14:
-		portrait_wait_animation(subphase_steps);
 		break;
 	}
 	old_skip_wait = ram.skip_wait;
@@ -126,7 +106,6 @@ void game_start_join_players(void)
 /* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
 void game_start_draw_portraits(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, portrait_area = 0, request = 0, tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
 	uint8_t columns_left = 0, rows_left = 0;
@@ -144,9 +123,9 @@ void game_start_draw_portraits(uint16_t palette_job)
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	ram.portrait_number = 0u;
 	do
 	{

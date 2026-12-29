@@ -151,7 +151,6 @@ void high_scores_fade_out(uint16_t palette_job)
    part. */
 void high_scores_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
@@ -160,7 +159,7 @@ void high_scores_end(void)
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	ram.mode_phase++;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
@@ -321,95 +320,23 @@ uint16_t put_sprite(uint16_t sprite, uint16_t colour)
 }
 
 /* The attract's high score step, by mode_phase */
-void attract_high_scores(uint16_t u)
+void attract_high_scores(uint16_t palette_job)
 {
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
-		{
-		case 0:
-			high_scores_start(u);
-			return;
-		case 2:
-			high_scores_draw_background();
-			return;
-		case 4:
-			high_scores_show(u);
-			return;
-		case 6:
-			high_scores_close(u);
-			return;
-		case 8:
-			warning_skip(u);
-			return;
-		case 10:
-			warning_first_page();
-			return;
-		case 12:
-			warning_second_page();
-			return;
-		case 14:
-			warning_end(u);
-			return;
-		case 16:
-			coin_title_start();
-			return;
-		case 18:
-			coin_title_draw();
-			return;
-		case 20:
-			break;
-		case -32:
-			attract_opening_scene(u);
-			return;
-		case -30:
-			attract_demo(u);
-			return;
-		case -28:
-			attract_title(u);
-			return;
-		case -26:
-			continue;
-		case -24:
-			attract_warning(u);
-			return;
-		case -22:
-			attract_coin_title(u);
-			return;
-		case -20:
-			attract_clear_screen();
-			return;
-		case -18:
-			attract_wait_clear();
-			return;
-		case -16:
-			attract_opening_run(u);
-			return;
-		case -14:
-			attract_next_scene();
-			return;
-		case -12:
-			attract_title_clear();
-			return;
-		case -10:
-			attract_title_wait(u);
-			return;
-		case -8:
-			title_show_notices();
-			return;
-		case -6:
-			title_end();
-			return;
-		case -4:
-			demo_start();
-			return;
-		case -2:
-			demo_play(u);
-			return;
-		}
-		break;
+	case 0:
+		high_scores_start(palette_job);
+		return;
+	case 2:
+		high_scores_draw_background();
+		return;
+	case 4:
+		high_scores_show(palette_job);
+		return;
+	case 6:
+		high_scores_close(palette_job);
+		return;
 	}
-	coin_title_blink();
 }
 
 /* Starts the high score screen: queues the tile layers' clear, sets the background colour, the scroll
@@ -436,7 +363,6 @@ void high_scores_start(uint16_t palette_job)
    background */
 void high_scores_draw_background(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, u = 0;
 
 	if (ram.layer_clear_pending != 0u)
@@ -447,9 +373,9 @@ void high_scores_draw_background(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored_object, &ignored16_2);
+	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x126u;
-	draw_layer_columns(layer_and_columns, &ignored_object, &u);
+	draw_layer_columns(layer_and_columns, &ignored16, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.palette_request_kind = 3u;

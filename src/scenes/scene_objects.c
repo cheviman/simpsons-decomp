@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* A scripted scene: puts the given record of object_12_placements and hands back its object. */
-struct object *scene_put_placement(struct object *default_object, uint16_t record_number)
+struct object *scene_put_placement(uint16_t default_object, uint16_t record_number)
 {
 	uint32_t shifted_bit = 0;
 	uint8_t value_high = 0, value_low = 0;
@@ -35,7 +35,7 @@ struct object *scene_put_placement(struct object *default_object, uint16_t recor
 	place = placement_record + 2u;
 	object = OBJECT(PLACEMENT(placement_record)->object);
 	if (ADDRESS(object) == 0xFFFFu)
-		object = default_object;
+		object = OBJECT(default_object);
 	object->flags = 0x80u;
 	kind_at = place;
 	kind = PLACEMENT(kind_at - 0x2u)->kind;

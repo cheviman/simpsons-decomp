@@ -87,21 +87,6 @@ void cloud_devil_come_in(struct object *object)
 	case 4:
 		cloud_devil_wait_to_fly(object);
 		return;
-	case 6:
-		cloud_devil_hurt_start(object);
-		return;
-	case 8:
-		cloud_devil_hurt_shake(object);
-		return;
-	case 10:
-		cloud_devil_die_start(object);
-		return;
-	case 12:
-		cloud_devil_die_fall(object);
-		return;
-	case 14:
-		cloud_devil_die_end(object);
-		return;
 	}
 }
 
@@ -285,24 +270,6 @@ void cloud_devil_hurt(struct object *object)
 	case 2:
 		cloud_devil_hurt_shake(object);
 		return;
-	case 4:
-		cloud_devil_die_start(object);
-		return;
-	case 6:
-		cloud_devil_die_fall(object);
-		return;
-	case 8:
-		cloud_devil_die_end(object);
-		return;
-	case -6:
-		cloud_devil_appear(object);
-		return;
-	case -4:
-		cloud_devil_start_flying(object);
-		return;
-	case -2:
-		cloud_devil_wait_to_fly(object);
-		return;
 	}
 }
 
@@ -379,21 +346,6 @@ void cloud_devil_die(struct object *object)
 	case 4:
 		cloud_devil_die_end(object);
 		return;
-	case -10:
-		cloud_devil_appear(object);
-		return;
-	case -8:
-		cloud_devil_start_flying(object);
-		return;
-	case -6:
-		cloud_devil_wait_to_fly(object);
-		return;
-	case -4:
-		cloud_devil_hurt_start(object);
-		return;
-	case -2:
-		cloud_devil_hurt_shake(object);
-		return;
 	}
 }
 
@@ -418,10 +370,10 @@ void cloud_devil_die_start(struct object *object)
 void cloud_devil_die_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t points = 0, action_step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	points = object->points;

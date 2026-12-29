@@ -66,7 +66,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				object_does_nothing();
 				break;
 			case 10:
-				object = krusty_balloon(object);
+				krusty_balloon(object);
 				break;
 			case 12:
 				left_caller = hat_goon_waiting(object, state);
@@ -129,7 +129,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				football_player(object, OBJECT(enemy_handlers));
 				break;
 			case 52:
-				left_caller = teacup_goon_update(object, state, left_caller);
+				teacup_goon_update(object, state);
 				break;
 			case 54:
 				left_caller = shovel_goon_step_out(object, state);
@@ -468,7 +468,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 				list_1_handlers = belly_dancer_watcher_update(object, state);
 				break;
 			case 66:
-				moes_street_scenery_riser_update(object, state, &list_1_handlers, p_left_caller);
+				list_1_handlers = moes_street_scenery_riser_update(object, state);
 				break;
 			case 68:
 				list_1_handlers = moe_update(object, state);
@@ -516,7 +516,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 				list_1_handlers = girl_with_food_update(object, state);
 				break;
 			case 98:
-				krusty_balloon_shot(&object, &list_1_handlers);
+				list_1_handlers = krusty_balloon_shot(object);
 				break;
 			case 100:
 				list_1_handlers = kent_brockman_update(object, state);
@@ -540,7 +540,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 				list_1_handlers = door_kind_12_run(object, state);
 				break;
 			case 114:
-				goon_lift_update(state, &object, &list_1_handlers, p_left_caller);
+				list_1_handlers = goon_lift_update(object, state);
 				break;
 			case 116:
 				list_1_handlers = goon_lift_part_update(object, state);
@@ -573,25 +573,25 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 				heavy_obstacle_update(object, carry, &list_1_handlers, p_left_caller);
 				break;
 			case -62:
-				timed_throwable_update(object, state, &list_1_handlers, p_left_caller);
+				list_1_handlers = timed_throwable_update(object, state);
 				break;
 			case -60:
-				list_1_handlers = ADDRESS(mr_burns_run(object, state));
+				list_1_handlers = mr_burns_run(object, state);
 				break;
 			case -58:
 				list_1_handlers = dreamland_boss_shadow_update(object, state);
 				break;
 			case -56:
-				list_1_handlers = ADDRESS(burns_tossed_part_run(object, state));
+				list_1_handlers = burns_tossed_part_run(object);
 				break;
 			case -54:
-				list_1_handlers = ADDRESS(burns_debris_run(object, state));
+				list_1_handlers = burns_debris_run(object);
 				break;
 			case -52:
-				list_1_handlers = ADDRESS(burns_debris_run_e6(object, state));
+				list_1_handlers = burns_debris_run_e6(object);
 				break;
 			case -50:
-				list_1_handlers = ADDRESS(rescued_maggie_run(object, state));
+				list_1_handlers = rescued_maggie_run(object, state);
 				break;
 			case -48:
 				list_1_handlers = looping_scenery_leaving_update(object, state);
@@ -710,7 +710,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				bear_part(object);
 				break;
 			case 4:
-				child_handlers = ADDRESS(goon_hat_update(object, state));
+				child_handlers = goon_hat_update(object, state);
 				break;
 			case 6:
 				empty_child_type_03_handler();
@@ -728,7 +728,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				story_extra_actor(&object, &child_handlers);
 				break;
 			case 16:
-				child_handlers = ADDRESS(hurry_up(object, OBJECT(child_handlers)));
+				child_handlers = hurry_up(object, child_handlers);
 				break;
 			case 18:
 				child_handlers = clown_ball_update(object, state);
@@ -752,7 +752,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				story_follower(&object, &child_handlers);
 				break;
 			case 32:
-				krusty_balloon_shot(&object, &child_handlers);
+				child_handlers = krusty_balloon_shot(object);
 				break;
 			case 34:
 				child_handlers = spark_shot_update(object, state);
@@ -800,13 +800,13 @@ uint16_t run_child_objects(uint16_t child_handlers)
 				child_handlers = boss_ball_update(object, state);
 				break;
 			case 66:
-				child_handlers = ADDRESS(burns_breakout_run(object, state));
+				child_handlers = ADDRESS(burns_breakout_run(object));
 				break;
 			case 74:
-				child_handlers = ADDRESS(burns_shot_run(object, state));
+				child_handlers = burns_shot_run(object);
 				break;
 			case 76:
-				child_handlers = ADDRESS(burns_bomb_run(object));
+				child_handlers = burns_bomb_run(object);
 				break;
 			case 78:
 				child_handlers = dream_ball_fling_update(object, state);

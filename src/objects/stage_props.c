@@ -402,10 +402,10 @@ struct object *caged_gorilla_leaper_jump(struct object *object)
 void caged_gorilla_leaper_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t timer = 0, state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 	{
 		timer = object->timer;

@@ -72,16 +72,6 @@ void draw_scrolled_layer_edges(void)
 			case 4:
 				draw_layer_a_column();
 				break;
-			case 8:
-			case 14:
-				draw_floor_map_row();
-				break;
-			case 10:
-				draw_layer_b_row();
-				break;
-			case 12:
-				draw_layer_a_row();
-				break;
 			}
 			ram.layer_columns_to_draw &= ~edge_bit;
 			if (ram.draw_all_layer_edges == 0u)
@@ -108,16 +98,6 @@ void draw_scrolled_layer_edges(void)
 				break;
 			case 4:
 				draw_layer_a_row();
-				break;
-			case -8:
-			case -2:
-				draw_floor_map_column();
-				break;
-			case -6:
-				draw_layer_b_column();
-				break;
-			case -4:
-				draw_layer_a_column();
 				break;
 			}
 			ram.layer_rows_to_draw &= ~edge_bit;
@@ -195,7 +175,7 @@ void draw_layer_b_row(void)
 
 /* Draws a number of columns of a tile layer (0 A, 1 B) from its scroll x on, 8 pixels apart (38 for the
    whole screen), then puts its x offset back to 0 and the bank as it was. */
-void draw_layer_columns(uint16_t layer_and_columns, struct object **p_layer_map, uint16_t *p_tile_place)
+void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map, uint16_t *p_tile_place)
 {
 	uint8_t layer = 0;
 	uint16_t layer_and_block_column = 0, layer_map = 0, map_cell = 0, tile_place = 0;
@@ -229,16 +209,16 @@ void draw_layer_columns(uint16_t layer_and_columns, struct object **p_layer_map,
 	mem_write16(offset_x_3, 0u);
 	ram.window_bank = saved_window_bank;
 	set_lines(ram.window_bank);
-	*p_layer_map = OBJECT(layer_map);
+	*p_layer_map = layer_map;
 	*p_tile_place = tile_place;
 }
 
 /* Draws a number of columns of a tile layer from its scroll x on and fills the floor map's same columns
    from its map, then puts its x offset back to 0. */
-uint16_t draw_layer_columns_with_floor_map(uint16_t layer_and_columns)
+void draw_layer_columns_with_floor_map(uint16_t layer_and_columns)
 {
 	uint8_t layer = 0;
-	uint16_t layer_and_block_column = 0, layer_map = 0, map_cell = 0, tile_place = 0, u = 0;
+	uint16_t ignored16 = 0, layer_and_block_column = 0, layer_map = 0, map_cell = 0, tile_place = 0;
 	uint8_t columns_to_go = 0, kept_layer = 0, saved_layer_map_low = 0, saved_layer_map_high = 0;
 	uint8_t columns_left_before = 0;
 	uint16_t offset_x = 0, offset_y = 0, layer_offset_x_at = 0, layer_offset_x = 0, next_offset_x = 0, layer_offset_x_to = 0, cleared_offset_x_at = 0;
@@ -263,7 +243,7 @@ uint16_t draw_layer_columns_with_floor_map(uint16_t layer_and_columns)
 		saved_layer_map_high = layer_map >> 8;
 		saved_layer_map_low = (uint8_t)layer_map;
 		layer_and_block_column = (uint32_t)kept_layer << 8;
-		find_layer_column(&map_cell, &u, &layer_and_block_column);
+		find_layer_column(&map_cell, &ignored16, &layer_and_block_column);
 		leftover_y = map_cell;
 		fill_floor_map_column((uint8_t)layer_and_block_column);
 		layer_map = ((uint32_t)saved_layer_map_high << 8) | saved_layer_map_low;
@@ -277,7 +257,6 @@ uint16_t draw_layer_columns_with_floor_map(uint16_t layer_and_columns)
 	} while (columns_left_before != 1u);
 	cleared_offset_x_at = LAYER_MAP(layer_map)->offset_x;
 	mem_write16(cleared_offset_x_at, 0u);
-	return u;
 }
 
 /* Draws a picture of tiles (tile_pictures) into the tile RAM in its colour, or, with bit 7 of the

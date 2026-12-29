@@ -30,52 +30,11 @@ uint16_t goon_wait_then_strike(struct object *object, uint8_t step)
 	case 4:
 		goon_strike_hit(object);
 		return step_handlers;
-	case -26:
-	case -12:
 	case 6:
 		goon_strike_recover(object);
 		return step_handlers;
-	case -24:
-	case -10:
 	case 8:
 		goon_action_end(object);
-		return step_handlers;
-	case -34:
-	case -18:
-		goon_dash_start(object);
-		return step_handlers;
-	case -32:
-		goon_approach_until_close(object);
-		return step_handlers;
-	case -30:
-		goon_approach_strike_hit(object);
-		return step_handlers;
-	case -28:
-		goon_approach_strike_recover(object);
-		return step_handlers;
-	case -22:
-		goon_back_off_start(object);
-		return step_handlers;
-	case -20:
-		goon_back_off_walk(object);
-		return step_handlers;
-	case -16:
-		goon_dash_until_close(object);
-		return step_handlers;
-	case -14:
-		goon_dash_strike_hit(object);
-		return step_handlers;
-	case -8:
-		goon_keep_distance_start(object);
-		return step_handlers;
-	case -6:
-		goon_keep_distance_check(object);
-		return step_handlers;
-	case -4:
-		goon_keep_distance_closing(object);
-		return step_handlers;
-	case -2:
-		goon_keep_distance_backing(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -100,43 +59,10 @@ uint16_t goon_wait_then_strike_2(struct object *object, uint8_t step)
 		goon_strike_hit(object);
 		return step_handlers;
 	case 6:
-	case 14:
-	case 22:
 		goon_strike_recover(object);
 		return step_handlers;
 	case 8:
-	case 16:
-	case 24:
 		goon_action_end(object);
-		return step_handlers;
-	case 10:
-		goon_quick_strike_swing(object);
-		return step_handlers;
-	case 12:
-		goon_quick_strike_hit(object);
-		return step_handlers;
-	case 18:
-		goon_quick_strike_2_swing(object);
-		return step_handlers;
-	case 20:
-		goon_quick_strike_2_hit(object);
-		return step_handlers;
-	case 26:
-	case 68:
-		return goon_jump_or_run(object);
-	case 28:
-		goon_jump_attack_leap(object);
-		return step_handlers;
-	case 30:
-	case 72:
-		goon_jump_attack_fall(object);
-		return step_handlers;
-	case 32:
-	case 74:
-		goon_jump_attack_land(object);
-		return step_handlers;
-	case 34:
-		goon_jump_attack_run_end(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -158,46 +84,11 @@ uint16_t goon_quick_strike(struct object *object, uint8_t step)
 	case 2:
 		goon_quick_strike_hit(object);
 		return step_handlers;
-	case -4:
 	case 4:
-	case 12:
 		goon_strike_recover(object);
 		return step_handlers;
-	case -2:
 	case 6:
-	case 14:
 		goon_action_end(object);
-		return step_handlers;
-	case 8:
-		goon_quick_strike_2_swing(object);
-		return step_handlers;
-	case 10:
-		goon_quick_strike_2_hit(object);
-		return step_handlers;
-	case 16:
-	case 58:
-		return goon_jump_or_run(object);
-	case 18:
-		goon_jump_attack_leap(object);
-		return step_handlers;
-	case 20:
-	case 62:
-		goon_jump_attack_fall(object);
-		return step_handlers;
-	case 22:
-	case 64:
-		goon_jump_attack_land(object);
-		return step_handlers;
-	case 24:
-		goon_jump_attack_run_end(object);
-		return step_handlers;
-	case -10:
-		return goon_wait_for_target_on_floor(object);
-	case -8:
-		goon_wait_then_strike_2_swing(object);
-		return step_handlers;
-	case -6:
-		goon_strike_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -219,46 +110,11 @@ uint16_t goon_quick_strike_2(struct object *object, uint8_t step)
 	case 2:
 		goon_quick_strike_2_hit(object);
 		return step_handlers;
-	case -12:
-	case -4:
 	case 4:
 		goon_strike_recover(object);
 		return step_handlers;
-	case -10:
-	case -2:
 	case 6:
 		goon_action_end(object);
-		return step_handlers;
-	case 8:
-	case 50:
-		return goon_jump_or_run(object);
-	case 10:
-		goon_jump_attack_leap(object);
-		return step_handlers;
-	case 12:
-	case 54:
-		goon_jump_attack_fall(object);
-		return step_handlers;
-	case 14:
-	case 56:
-		goon_jump_attack_land(object);
-		return step_handlers;
-	case 16:
-		goon_jump_attack_run_end(object);
-		return step_handlers;
-	case -18:
-		return goon_wait_for_target_on_floor(object);
-	case -16:
-		goon_wait_then_strike_2_swing(object);
-		return step_handlers;
-	case -14:
-		goon_strike_hit(object);
-		return step_handlers;
-	case -8:
-		goon_quick_strike_swing(object);
-		return step_handlers;
-	case -6:
-		goon_quick_strike_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -276,51 +132,18 @@ uint16_t goon_jump_attack(struct object *object, uint8_t step)
 	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
 	{
 	case 0:
-	case 42:
 		return goon_jump_or_run(object);
 	case 2:
 		goon_jump_attack_leap(object);
 		return step_handlers;
 	case 4:
-	case 46:
 		goon_jump_attack_fall(object);
 		return step_handlers;
 	case 6:
-	case 48:
 		goon_jump_attack_land(object);
 		return step_handlers;
 	case 8:
 		goon_jump_attack_run_end(object);
-		return step_handlers;
-	case -26:
-		return goon_wait_for_target_on_floor(object);
-	case -24:
-		goon_wait_then_strike_2_swing(object);
-		return step_handlers;
-	case -22:
-		goon_strike_hit(object);
-		return step_handlers;
-	case -20:
-	case -12:
-	case -4:
-		goon_strike_recover(object);
-		return step_handlers;
-	case -18:
-	case -10:
-	case -2:
-		goon_action_end(object);
-		return step_handlers;
-	case -16:
-		goon_quick_strike_swing(object);
-		return step_handlers;
-	case -14:
-		goon_quick_strike_hit(object);
-		return step_handlers;
-	case -8:
-		goon_quick_strike_2_swing(object);
-		return step_handlers;
-	case -6:
-		goon_quick_strike_2_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -328,7 +151,7 @@ uint16_t goon_jump_attack(struct object *object, uint8_t step)
 
 /* Action 05: by the rank's chance jumps straight up and comes down striking; else goes for a grab (no
    behaviour picks it). */
-void goon_jump_up_or_grab(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+uint16_t goon_jump_up_or_grab(struct object *object, uint8_t step)
 {
 	uint8_t step_2 = 0;
 	uint16_t step_handlers = 0;
@@ -337,35 +160,19 @@ void goon_jump_up_or_grab(struct object *object, uint8_t step, uint16_t *p_step_
 	step_handlers = goon_jump_up_or_grab_steps_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
 	{
-	case -42:
 	case 0:
-		step_handlers = goon_jump_or_run(object);
-		break;
+		return goon_jump_or_run(object);
 	case 2:
 		goon_jump_up_leap(object);
-		break;
-	case -38:
+		return step_handlers;
 	case 4:
 		goon_jump_attack_fall(object);
-		break;
-	case -36:
+		return step_handlers;
 	case 6:
 		goon_jump_attack_land(object);
-		break;
-	case 8:
-		step_handlers = goon_grab_approach(object, step_handlers);
-		break;
-	case 10:
-		step_handlers = ADDRESS(goon_grab_try(object));
-		break;
-	case 12:
-		goon_grab_hold(object, &step_handlers, p_left_caller);
-		break;
-	case 14:
-		goon_grab_squeeze(object, &step_handlers, p_left_caller);
-		break;
+		return step_handlers;
 	}
-	*p_step_handlers = step_handlers;
+	unreachable();
 }
 
 /* Action 1B: throws a bomb (animation 91). */
@@ -384,10 +191,6 @@ uint16_t bomb_goon_throw(struct object *object, uint8_t step)
 	case 2:
 		return ADDRESS(bomb_goon_throw_release(object, OBJECT(step_handlers)));
 	case 4:
-	case 20:
-	case 50:
-	case 58:
-	case 74:
 		armed_goon_action_end(object);
 		return step_handlers;
 	}
@@ -406,7 +209,6 @@ uint16_t shovel_goon_close_strike(struct object *object, uint8_t step)
 	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
 	{
 	case 0:
-	case 30:
 		return shovel_goon_wait_for_target(object);
 	case 2:
 		shovel_goon_close_swing(object);
@@ -415,16 +217,9 @@ uint16_t shovel_goon_close_strike(struct object *object, uint8_t step)
 		shovel_goon_close_hit(object);
 		return step_handlers;
 	case 6:
-	case 36:
-	case 44:
-	case 60:
 		armed_goon_strike_recover(object);
 		return step_handlers;
-	case -8:
 	case 8:
-	case 38:
-	case 46:
-	case 62:
 		armed_goon_action_end(object);
 		return step_handlers;
 	}
@@ -443,7 +238,7 @@ void goon_grab(struct object *object, uint8_t step, uint16_t *p_step_handlers, u
 	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
 	{
 	case 0:
-		step_handlers = goon_grab_approach(object, step_handlers);
+		step_handlers = ADDRESS(goon_grab_approach(object, step_handlers));
 		break;
 	case 2:
 		step_handlers = ADDRESS(goon_grab_try(object));
@@ -453,21 +248,6 @@ void goon_grab(struct object *object, uint8_t step, uint16_t *p_step_handlers, u
 		break;
 	case 6:
 		goon_grab_squeeze(object, &step_handlers, p_left_caller);
-		break;
-	case -50:
-	case -8:
-		step_handlers = goon_jump_or_run(object);
-		break;
-	case -46:
-	case -4:
-		goon_jump_attack_fall(object);
-		break;
-	case -44:
-	case -2:
-		goon_jump_attack_land(object);
-		break;
-	case -6:
-		goon_jump_up_leap(object);
 		break;
 	}
 	*p_step_handlers = step_handlers;
@@ -496,50 +276,6 @@ uint16_t goon_keep_distance(struct object *object, uint8_t step)
 	case 6:
 		goon_keep_distance_backing(object);
 		break;
-	case 8:
-		step_handlers = goon_wait_for_target_on_floor(object);
-		break;
-	case 10:
-		goon_wait_then_strike_swing(object);
-		break;
-	case 12:
-		goon_strike_hit(object);
-		break;
-	case -18:
-	case -4:
-	case 14:
-		goon_strike_recover(object);
-		break;
-	case -16:
-	case -2:
-	case 16:
-		goon_action_end(object);
-		break;
-	case -26:
-	case -10:
-		goon_dash_start(object);
-		break;
-	case -24:
-		goon_approach_until_close(object);
-		break;
-	case -22:
-		goon_approach_strike_hit(object);
-		break;
-	case -20:
-		goon_approach_strike_recover(object);
-		break;
-	case -14:
-		goon_back_off_start(object);
-		break;
-	case -12:
-		goon_back_off_walk(object);
-		break;
-	case -8:
-		goon_dash_until_close(object);
-		break;
-	case -6:
-		goon_dash_strike_hit(object);
-		break;
 	}
 	vector_face_direction(object);
 	return step_handlers;
@@ -559,73 +295,11 @@ uint16_t hat_goon_throw_hat(struct object *object, uint8_t step)
 		hat_goon_throw_start(object);
 		return step_handlers;
 	case 2:
-		return hat_goon_throw_release(object, OBJECT(step_handlers));
+		return ADDRESS(hat_goon_throw_release(object, OBJECT(step_handlers)));
 	case 4:
-		return hat_goon_throw_wait(object);
+		return ADDRESS(hat_goon_throw_wait(object));
 	case 6:
 		hat_goon_throw_end(object);
-		return step_handlers;
-	case -84:
-	case -68:
-	case -38:
-	case -30:
-	case -14:
-		armed_goon_action_end(object);
-		return step_handlers;
-	case -76:
-	case -46:
-		return shovel_goon_wait_for_target(object);
-	case -70:
-	case -40:
-	case -32:
-	case -16:
-		armed_goon_strike_recover(object);
-		return step_handlers;
-	case -44:
-		shovel_goon_swing(object);
-		return step_handlers;
-	case -42:
-		shovel_goon_hit(object);
-		return step_handlers;
-	case -36:
-		umbrella_goon_quick_swing(object);
-		return step_handlers;
-	case -34:
-		umbrella_goon_quick_hit(object);
-		return step_handlers;
-	case -28:
-		umbrella_goon_long_swing(object);
-		return step_handlers;
-	case -26:
-		umbrella_goon_long_hit(object);
-		return step_handlers;
-	case -24:
-		umbrella_goon_long_recover(object);
-		return step_handlers;
-	case -22:
-		umbrella_goon_long_end(object);
-		return step_handlers;
-	case -20:
-		umbrella_goon_swing(object);
-		return step_handlers;
-	case -18:
-		umbrella_goon_hit(object);
-		return step_handlers;
-	case -12:
-		umbrella_goon_charge_start(object);
-		return step_handlers;
-	case -10:
-		umbrella_goon_charge_hit(object);
-		return step_handlers;
-	case -8:
-	case -2:
-		goon_run_through_end(object);
-		return step_handlers;
-	case -6:
-		goon_strike_and_run_swing(object);
-		return step_handlers;
-	case -4:
-		goon_strike_and_run_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -647,71 +321,11 @@ uint16_t umbrella_goon_strike(struct object *object, uint8_t step)
 	case 2:
 		umbrella_goon_hit(object);
 		return step_handlers;
-	case -50:
-	case -20:
-	case -12:
 	case 4:
 		armed_goon_strike_recover(object);
 		return step_handlers;
-	case -64:
-	case -48:
-	case -18:
-	case -10:
 	case 6:
 		armed_goon_action_end(object);
-		return step_handlers;
-	case 8:
-		umbrella_goon_charge_start(object);
-		return step_handlers;
-	case 10:
-		umbrella_goon_charge_hit(object);
-		return step_handlers;
-	case 12:
-	case 18:
-		goon_run_through_end(object);
-		return step_handlers;
-	case 14:
-		goon_strike_and_run_swing(object);
-		return step_handlers;
-	case 16:
-		goon_strike_and_run_hit(object);
-		return step_handlers;
-	case 20:
-		hat_goon_throw_start(object);
-		return step_handlers;
-	case 22:
-		return hat_goon_throw_release(object, OBJECT(step_handlers));
-	case 24:
-		return hat_goon_throw_wait(object);
-	case 26:
-		hat_goon_throw_end(object);
-		return step_handlers;
-	case -56:
-	case -26:
-		return shovel_goon_wait_for_target(object);
-	case -24:
-		shovel_goon_swing(object);
-		return step_handlers;
-	case -22:
-		shovel_goon_hit(object);
-		return step_handlers;
-	case -16:
-		umbrella_goon_quick_swing(object);
-		return step_handlers;
-	case -14:
-		umbrella_goon_quick_hit(object);
-		return step_handlers;
-	case -8:
-		umbrella_goon_long_swing(object);
-		return step_handlers;
-	case -6:
-		umbrella_goon_long_hit(object);
-		return step_handlers;
-	case -4:
-		umbrella_goon_long_recover(object);
-		return step_handlers;
-	case -2:
-		umbrella_goon_long_end(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -734,70 +348,7 @@ uint16_t umbrella_goon_charge(struct object *object, uint8_t step)
 		umbrella_goon_charge_hit(object);
 		return step_handlers;
 	case 4:
-	case 10:
 		goon_run_through_end(object);
-		return step_handlers;
-	case 6:
-		goon_strike_and_run_swing(object);
-		return step_handlers;
-	case 8:
-		goon_strike_and_run_hit(object);
-		return step_handlers;
-	case 12:
-		hat_goon_throw_start(object);
-		return step_handlers;
-	case 14:
-		return hat_goon_throw_release(object, OBJECT(step_handlers));
-	case 16:
-		return hat_goon_throw_wait(object);
-	case 18:
-		hat_goon_throw_end(object);
-		return step_handlers;
-	case -72:
-	case -56:
-	case -26:
-	case -18:
-	case -2:
-		armed_goon_action_end(object);
-		return step_handlers;
-	case -64:
-	case -34:
-		return shovel_goon_wait_for_target(object);
-	case -58:
-	case -28:
-	case -20:
-	case -4:
-		armed_goon_strike_recover(object);
-		return step_handlers;
-	case -32:
-		shovel_goon_swing(object);
-		return step_handlers;
-	case -30:
-		shovel_goon_hit(object);
-		return step_handlers;
-	case -24:
-		umbrella_goon_quick_swing(object);
-		return step_handlers;
-	case -22:
-		umbrella_goon_quick_hit(object);
-		return step_handlers;
-	case -16:
-		umbrella_goon_long_swing(object);
-		return step_handlers;
-	case -14:
-		umbrella_goon_long_hit(object);
-		return step_handlers;
-	case -12:
-		umbrella_goon_long_recover(object);
-		return step_handlers;
-	case -10:
-		umbrella_goon_long_end(object);
-		return step_handlers;
-	case -8:
-		umbrella_goon_swing(object);
-		return step_handlers;
-	case -6:
-		umbrella_goon_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -826,66 +377,6 @@ uint16_t umbrella_goon_long_strike(struct object *object, uint8_t step)
 	case 6:
 		umbrella_goon_long_end(object);
 		return step_handlers;
-	case 8:
-		umbrella_goon_swing(object);
-		return step_handlers;
-	case 10:
-		umbrella_goon_hit(object);
-		return step_handlers;
-	case -42:
-	case -12:
-	case -4:
-	case 12:
-		armed_goon_strike_recover(object);
-		return step_handlers;
-	case -56:
-	case -40:
-	case -10:
-	case -2:
-	case 14:
-		armed_goon_action_end(object);
-		return step_handlers;
-	case 16:
-		umbrella_goon_charge_start(object);
-		return step_handlers;
-	case 18:
-		umbrella_goon_charge_hit(object);
-		return step_handlers;
-	case 20:
-	case 26:
-		goon_run_through_end(object);
-		return step_handlers;
-	case 22:
-		goon_strike_and_run_swing(object);
-		return step_handlers;
-	case 24:
-		goon_strike_and_run_hit(object);
-		return step_handlers;
-	case 28:
-		hat_goon_throw_start(object);
-		return step_handlers;
-	case 30:
-		return hat_goon_throw_release(object, OBJECT(step_handlers));
-	case 32:
-		return hat_goon_throw_wait(object);
-	case 34:
-		hat_goon_throw_end(object);
-		return step_handlers;
-	case -48:
-	case -18:
-		return shovel_goon_wait_for_target(object);
-	case -16:
-		shovel_goon_swing(object);
-		return step_handlers;
-	case -14:
-		shovel_goon_hit(object);
-		return step_handlers;
-	case -8:
-		umbrella_goon_quick_swing(object);
-		return step_handlers;
-	case -6:
-		umbrella_goon_quick_hit(object);
-		return step_handlers;
 	}
 	unreachable();
 }
@@ -900,7 +391,6 @@ uint16_t shovel_goon_strike(struct object *object, uint8_t step)
 	step_handlers = shovel_goon_strike_steps_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
 	{
-	case -30:
 	case 0:
 		return shovel_goon_wait_for_target(object);
 	case 2:
@@ -909,68 +399,11 @@ uint16_t shovel_goon_strike(struct object *object, uint8_t step)
 	case 4:
 		shovel_goon_hit(object);
 		return step_handlers;
-	case -24:
 	case 6:
-	case 14:
-	case 30:
 		armed_goon_strike_recover(object);
 		return step_handlers;
-	case -38:
-	case -22:
 	case 8:
-	case 16:
-	case 32:
 		armed_goon_action_end(object);
-		return step_handlers;
-	case 10:
-		umbrella_goon_quick_swing(object);
-		return step_handlers;
-	case 12:
-		umbrella_goon_quick_hit(object);
-		return step_handlers;
-	case 18:
-		umbrella_goon_long_swing(object);
-		return step_handlers;
-	case 20:
-		umbrella_goon_long_hit(object);
-		return step_handlers;
-	case 22:
-		umbrella_goon_long_recover(object);
-		return step_handlers;
-	case 24:
-		umbrella_goon_long_end(object);
-		return step_handlers;
-	case 26:
-		umbrella_goon_swing(object);
-		return step_handlers;
-	case 28:
-		umbrella_goon_hit(object);
-		return step_handlers;
-	case 34:
-		umbrella_goon_charge_start(object);
-		return step_handlers;
-	case 36:
-		umbrella_goon_charge_hit(object);
-		return step_handlers;
-	case 38:
-	case 44:
-		goon_run_through_end(object);
-		return step_handlers;
-	case 40:
-		goon_strike_and_run_swing(object);
-		return step_handlers;
-	case 42:
-		goon_strike_and_run_hit(object);
-		return step_handlers;
-	case 46:
-		hat_goon_throw_start(object);
-		return step_handlers;
-	case 48:
-		return hat_goon_throw_release(object, OBJECT(step_handlers));
-	case 50:
-		return hat_goon_throw_wait(object);
-	case 52:
-		hat_goon_throw_end(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -1021,55 +454,6 @@ uint16_t goon_back_off(struct object *object, uint8_t step)
 	case 2:
 		goon_back_off_walk(object);
 		return step_handlers;
-	case -12:
-	case 4:
-		goon_dash_start(object);
-		return step_handlers;
-	case 6:
-		goon_dash_until_close(object);
-		return step_handlers;
-	case 8:
-		goon_dash_strike_hit(object);
-		return step_handlers;
-	case -4:
-	case 10:
-	case 28:
-		goon_strike_recover(object);
-		return step_handlers;
-	case -2:
-	case 12:
-	case 30:
-		goon_action_end(object);
-		return step_handlers;
-	case 14:
-		goon_keep_distance_start(object);
-		return step_handlers;
-	case 16:
-		goon_keep_distance_check(object);
-		return step_handlers;
-	case 18:
-		goon_keep_distance_closing(object);
-		return step_handlers;
-	case 20:
-		goon_keep_distance_backing(object);
-		return step_handlers;
-	case 22:
-		return goon_wait_for_target_on_floor(object);
-	case 24:
-		goon_wait_then_strike_swing(object);
-		return step_handlers;
-	case 26:
-		goon_strike_hit(object);
-		return step_handlers;
-	case -10:
-		goon_approach_until_close(object);
-		return step_handlers;
-	case -8:
-		goon_approach_strike_hit(object);
-		return step_handlers;
-	case -6:
-		goon_approach_strike_recover(object);
-		return step_handlers;
 	}
 	unreachable();
 }
@@ -1090,71 +474,8 @@ uint16_t goon_strike_and_run(struct object *object, uint8_t step)
 	case 2:
 		goon_strike_and_run_hit(object);
 		return step_handlers;
-	case -2:
 	case 4:
 		goon_run_through_end(object);
-		return step_handlers;
-	case 6:
-		hat_goon_throw_start(object);
-		return step_handlers;
-	case 8:
-		return hat_goon_throw_release(object, OBJECT(step_handlers));
-	case 10:
-		return hat_goon_throw_wait(object);
-	case 12:
-		hat_goon_throw_end(object);
-		return step_handlers;
-	case -78:
-	case -62:
-	case -32:
-	case -24:
-	case -8:
-		armed_goon_action_end(object);
-		return step_handlers;
-	case -70:
-	case -40:
-		return shovel_goon_wait_for_target(object);
-	case -64:
-	case -34:
-	case -26:
-	case -10:
-		armed_goon_strike_recover(object);
-		return step_handlers;
-	case -38:
-		shovel_goon_swing(object);
-		return step_handlers;
-	case -36:
-		shovel_goon_hit(object);
-		return step_handlers;
-	case -30:
-		umbrella_goon_quick_swing(object);
-		return step_handlers;
-	case -28:
-		umbrella_goon_quick_hit(object);
-		return step_handlers;
-	case -22:
-		umbrella_goon_long_swing(object);
-		return step_handlers;
-	case -20:
-		umbrella_goon_long_hit(object);
-		return step_handlers;
-	case -18:
-		umbrella_goon_long_recover(object);
-		return step_handlers;
-	case -16:
-		umbrella_goon_long_end(object);
-		return step_handlers;
-	case -14:
-		umbrella_goon_swing(object);
-		return step_handlers;
-	case -12:
-		umbrella_goon_hit(object);
-		return step_handlers;
-	case -6:
-		umbrella_goon_charge_start(object);
-		return step_handlers;
-	case -4:
-		umbrella_goon_charge_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -1176,71 +497,11 @@ uint16_t umbrella_goon_quick_strike(struct object *object, uint8_t step)
 	case 2:
 		umbrella_goon_quick_hit(object);
 		return step_handlers;
-	case -34:
-	case -4:
 	case 4:
-	case 20:
 		armed_goon_strike_recover(object);
 		return step_handlers;
-	case -48:
-	case -32:
-	case -2:
 	case 6:
-	case 22:
 		armed_goon_action_end(object);
-		return step_handlers;
-	case 8:
-		umbrella_goon_long_swing(object);
-		return step_handlers;
-	case 10:
-		umbrella_goon_long_hit(object);
-		return step_handlers;
-	case 12:
-		umbrella_goon_long_recover(object);
-		return step_handlers;
-	case 14:
-		umbrella_goon_long_end(object);
-		return step_handlers;
-	case 16:
-		umbrella_goon_swing(object);
-		return step_handlers;
-	case 18:
-		umbrella_goon_hit(object);
-		return step_handlers;
-	case 24:
-		umbrella_goon_charge_start(object);
-		return step_handlers;
-	case 26:
-		umbrella_goon_charge_hit(object);
-		return step_handlers;
-	case 28:
-	case 34:
-		goon_run_through_end(object);
-		return step_handlers;
-	case 30:
-		goon_strike_and_run_swing(object);
-		return step_handlers;
-	case 32:
-		goon_strike_and_run_hit(object);
-		return step_handlers;
-	case 36:
-		hat_goon_throw_start(object);
-		return step_handlers;
-	case 38:
-		return hat_goon_throw_release(object, OBJECT(step_handlers));
-	case 40:
-		return hat_goon_throw_wait(object);
-	case 42:
-		hat_goon_throw_end(object);
-		return step_handlers;
-	case -40:
-	case -10:
-		return shovel_goon_wait_for_target(object);
-	case -8:
-		shovel_goon_swing(object);
-		return step_handlers;
-	case -6:
-		shovel_goon_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -1256,7 +517,6 @@ uint16_t goon_dash_strike(struct object *object, uint8_t step)
 	step_handlers = goon_dash_strike_steps_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
 	{
-	case -16:
 	case 0:
 		goon_dash_start(object);
 		return step_handlers;
@@ -1266,50 +526,11 @@ uint16_t goon_dash_strike(struct object *object, uint8_t step)
 	case 4:
 		goon_dash_strike_hit(object);
 		return step_handlers;
-	case -8:
 	case 6:
-	case 24:
 		goon_strike_recover(object);
 		return step_handlers;
-	case -6:
 	case 8:
-	case 26:
 		goon_action_end(object);
-		return step_handlers;
-	case 10:
-		goon_keep_distance_start(object);
-		return step_handlers;
-	case 12:
-		goon_keep_distance_check(object);
-		return step_handlers;
-	case 14:
-		goon_keep_distance_closing(object);
-		return step_handlers;
-	case 16:
-		goon_keep_distance_backing(object);
-		return step_handlers;
-	case 18:
-		return goon_wait_for_target_on_floor(object);
-	case 20:
-		goon_wait_then_strike_swing(object);
-		return step_handlers;
-	case 22:
-		goon_strike_hit(object);
-		return step_handlers;
-	case -14:
-		goon_approach_until_close(object);
-		return step_handlers;
-	case -12:
-		goon_approach_strike_hit(object);
-		return step_handlers;
-	case -10:
-		goon_approach_strike_recover(object);
-		return step_handlers;
-	case -4:
-		goon_back_off_start(object);
-		return step_handlers;
-	case -2:
-		goon_back_off_walk(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -1327,7 +548,6 @@ uint16_t goon_approach_strike(struct object *object, uint8_t step)
 	switch ((int8_t)(uint8_t)((uint32_t)step_2 << 1))
 	{
 	case 0:
-	case 16:
 		goon_dash_start(object);
 		return step_handlers;
 	case 2:
@@ -1340,46 +560,10 @@ uint16_t goon_approach_strike(struct object *object, uint8_t step)
 		goon_approach_strike_recover(object);
 		return step_handlers;
 	case 8:
-	case 22:
-	case 40:
 		goon_strike_recover(object);
 		return step_handlers;
 	case 10:
-	case 24:
-	case 42:
 		goon_action_end(object);
-		return step_handlers;
-	case 12:
-		goon_back_off_start(object);
-		return step_handlers;
-	case 14:
-		goon_back_off_walk(object);
-		return step_handlers;
-	case 18:
-		goon_dash_until_close(object);
-		return step_handlers;
-	case 20:
-		goon_dash_strike_hit(object);
-		return step_handlers;
-	case 26:
-		goon_keep_distance_start(object);
-		return step_handlers;
-	case 28:
-		goon_keep_distance_check(object);
-		return step_handlers;
-	case 30:
-		goon_keep_distance_closing(object);
-		return step_handlers;
-	case 32:
-		goon_keep_distance_backing(object);
-		return step_handlers;
-	case 34:
-		return goon_wait_for_target_on_floor(object);
-	case 36:
-		goon_wait_then_strike_swing(object);
-		return step_handlers;
-	case 38:
-		goon_strike_hit(object);
 		return step_handlers;
 	}
 	unreachable();
@@ -1992,7 +1176,7 @@ void goon_jump_up_leap(struct object *object)
 
 /* Action 0F, step 0: when its field 32 has bit 7 strikes at once instead (action 02); with its target
    down or already held gives up; else walks at it for up to 40 frames. */
-uint16_t goon_grab_approach(struct object *object, uint16_t step_handlers)
+struct object *goon_grab_approach(struct object *object, uint16_t step_handlers)
 {
 	uint8_t angle = 0;
 	uint16_t direction = 0, heading = 0;
@@ -2006,7 +1190,7 @@ uint16_t goon_grab_approach(struct object *object, uint16_t step_handlers)
 		object->action = 2u;
 		object->action_step = 0u;
 		goon_quick_strike_swing(object);
-		return step_handlers;
+		return OBJECT(step_handlers);
 	}
 	target = OBJECT(object->target);
 	target_player = target;
@@ -2015,14 +1199,14 @@ uint16_t goon_grab_approach(struct object *object, uint16_t step_handlers)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return ADDRESS(target_player);
+		return target_player;
 	}
 	hold_presses = target_player->player.hold_presses;
 	if (hold_presses != 0u)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return ADDRESS(target_player);
+		return target_player;
 	}
 	face_target(object);
 	object->timer = 0x40u;
@@ -2033,7 +1217,7 @@ uint16_t goon_grab_approach(struct object *object, uint16_t step_handlers)
 	action_step = object->action_step;
 	object->action_step = action_step + 1u;
 	enemy_restart_walk_animation(object);
-	return ADDRESS(target_player);
+	return target_player;
 }
 
 /* Action 0F, step 1: touching its target, close and both on the floor: grabs the player (its fields 4B,
@@ -2714,7 +1898,7 @@ void hat_goon_throw_start(struct object *object)
 
 /* Action 06, step 1: at the animation's event throws its hat (list 2 type 02) and keeps it in field 40;
    no room, done. */
-uint16_t hat_goon_throw_release(struct object *object, struct object *hat)
+struct object *hat_goon_throw_release(struct object *object, struct object *hat)
 {
 	uint32_t child_placed = 0;
 	uint16_t child_object = 0;
@@ -2722,7 +1906,7 @@ uint16_t hat_goon_throw_release(struct object *object, struct object *hat)
 
 	animation_flags = object->animation_flags;
 	if ((animation_flags & 2u) == 0u)
-		return ADDRESS(hat);
+		return hat;
 	leftover_y = hat_goon_throw_release_child_ADDRESS;
 	child_object = hat_goon_throw_release_child_ADDRESS;
 	spawn_list_2_child(object, child_object, &hat, &child_placed);
@@ -2730,17 +1914,17 @@ uint16_t hat_goon_throw_release(struct object *object, struct object *hat)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return ADDRESS(hat);
+		return hat;
 	}
 	object->hat_goon_throw.hat = ADDRESS(hat);
 	object->timer = 0x30u;
 	action_step = object->action_step;
 	object->action_step = action_step + 1u;
-	return ADDRESS(hat);
+	return hat;
 }
 
 /* Action 06, step 2: done once the hat is gone; after 30 frames catches it (animation AC). */
-uint16_t hat_goon_throw_wait(struct object *object)
+struct object *hat_goon_throw_wait(struct object *object)
 {
 	struct object *object_2 = NULL;
 	uint8_t timer = 0, action_step = 0;
@@ -2752,7 +1936,7 @@ uint16_t hat_goon_throw_wait(struct object *object)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return ADDRESS(object_2);
+		return object_2;
 	}
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -2762,7 +1946,7 @@ uint16_t hat_goon_throw_wait(struct object *object)
 		action_step = object->action_step;
 		object->action_step = action_step + 1u;
 	}
-	return ADDRESS(object_2);
+	return object_2;
 }
 
 /* Action 06, step 3: done at the animation's end. */

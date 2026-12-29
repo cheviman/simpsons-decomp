@@ -960,7 +960,7 @@ void bear_knocked_down(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, object_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, z_speed = 0;
 	uint8_t wait = 0, wait_2 = 0;
 
 	landed = stage_boss_move_on_screen(object);
@@ -986,8 +986,8 @@ void bear_knocked_down(struct object *object)
 				return;
 			}
 			leftover_y = 0x280u;
-			object_2 = 0x400u;
-			stage_boss_knock_away(object, OBJECT(object_2));
+			z_speed = 0x400u;
+			stage_boss_knock_away(object, z_speed);
 			return;
 		}
 		leftover_y = bear_boulder_child_1_ADDRESS;
@@ -1000,8 +1000,8 @@ void bear_knocked_down(struct object *object)
 				return;
 			}
 			leftover_y = 0x280u;
-			object_2 = 0x400u;
-			stage_boss_knock_away(object, OBJECT(object_2));
+			z_speed = 0x400u;
+			stage_boss_knock_away(object, z_speed);
 			return;
 		}
 		leftover_y = bear_boulder_child_1_ADDRESS;
@@ -1012,8 +1012,8 @@ void bear_knocked_down(struct object *object)
 			return;
 		}
 		leftover_y = 0x280u;
-		object_2 = 0x400u;
-		stage_boss_knock_away(object, OBJECT(object_2));
+		z_speed = 0x400u;
+		stage_boss_knock_away(object, z_speed);
 		return;
 	}
 	ram.screen_shake_on = 1u;
@@ -1299,7 +1299,7 @@ void bear_beaten(struct object *object)
 /* Knocked away, shaking the screen */
 void bear_knocked_away(struct object *object)
 {
-	uint16_t animation_number = 0, object_2 = 0, state_wait = 0;
+	uint16_t animation_number = 0, state_wait = 0, z_speed = 0;
 	uint8_t vitality = 0;
 
 	vitality = object->vitality;
@@ -1309,7 +1309,7 @@ void bear_knocked_away(struct object *object)
 	stage_boss_set_state(object, state_wait, animation_number);
 	ram.screen_shake_on = 1u;
 	ram.screen_shake_kind = 1u;
-	object_2 = 0x500u;
+	z_speed = 0x500u;
 	leftover_y = 0x380u;
-	stage_boss_knock_away(object, OBJECT(object_2));
+	stage_boss_knock_away(object, z_speed);
 }

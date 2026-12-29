@@ -204,9 +204,8 @@ void donut_drop_slow(struct object *object)
 void donut_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->flags = 0xC0u;

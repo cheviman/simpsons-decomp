@@ -36,7 +36,6 @@ void title_show_notices(void)
    colour are reset and the attract moves to its next step */
 void title_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, request = 0, u = 0;
 	uint8_t wait_left = 0;
 
@@ -47,7 +46,7 @@ void title_end(void)
 		return;
 	ram.layer_a_scroll_y = 0u;
 	ram.layer_b_scroll_y = 0u;
-	clear_objects(&ignored_object, &u);
+	clear_objects(&ignored16, &u);
 	ram.palette_request_kind = 3u;
 	request = 0u;
 	palette_request(u, request);
@@ -79,95 +78,20 @@ void title_scroll_layers(void)
 }
 
 /* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
-void attract_coin_title(uint16_t u)
+void attract_coin_title(void)
 {
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
-		{
-		case 0:
-			coin_title_start();
-			return;
-		case 2:
-			coin_title_draw();
-			return;
-		case 4:
-			break;
-		case -48:
-			attract_opening_scene(u);
-			return;
-		case -46:
-			attract_demo(u);
-			return;
-		case -44:
-			attract_title(u);
-			return;
-		case -42:
-			attract_high_scores(u);
-			return;
-		case -40:
-			attract_warning(u);
-			return;
-		case -38:
-			continue;
-		case -36:
-			attract_clear_screen();
-			return;
-		case -34:
-			attract_wait_clear();
-			return;
-		case -32:
-			attract_opening_run(u);
-			return;
-		case -30:
-			attract_next_scene();
-			return;
-		case -28:
-			attract_title_clear();
-			return;
-		case -26:
-			attract_title_wait(u);
-			return;
-		case -24:
-			title_show_notices();
-			return;
-		case -22:
-			title_end();
-			return;
-		case -20:
-			demo_start();
-			return;
-		case -18:
-			demo_play(u);
-			return;
-		case -16:
-			high_scores_start(u);
-			return;
-		case -14:
-			high_scores_draw_background();
-			return;
-		case -12:
-			high_scores_show(u);
-			return;
-		case -10:
-			high_scores_close(u);
-			return;
-		case -8:
-			warning_skip(u);
-			return;
-		case -6:
-			warning_first_page();
-			return;
-		case -4:
-			warning_second_page();
-			return;
-		case -2:
-			warning_end(u);
-			return;
-		}
-		break;
+	case 0:
+		coin_title_start();
+		return;
+	case 2:
+		coin_title_draw();
+		return;
+	case 4:
+		coin_title_blink();
+		return;
 	}
-	coin_title_blink();
 }
 
 /* Queues the tile layers' clear for the title after a coin */
@@ -184,7 +108,6 @@ void coin_title_start(void)
    two halves apart */
 void coin_title_draw(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t command = 0, ignored16 = 0, u = 0;
 	uint8_t discarded_read = 0;
 
@@ -195,7 +118,7 @@ void coin_title_draw(void)
 	io_write8(tile_chip_scroll_control, 0u);
 	command = 0u;
 	queue_sound(command);
-	clear_objects(&ignored_object, &u);
+	clear_objects(&ignored16, &u);
 	attract_title_draw(u);
 	ram.layer_a_scroll_x = 0xFF80u;
 	ram.layer_b_scroll_x = 0x80u;

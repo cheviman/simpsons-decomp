@@ -199,7 +199,7 @@ uint16_t check_floor(struct object *object, uint16_t object_2)
 		ram.floor_cell_ahead = floor_cell;
 		object->next_floor_cell = floor_cell;
 		if (floor_cell != ram.floor_cell_here)
-			return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
+			return check_floor_ahead(object, object_2);
 		blocked_3 = object->blocked;
 		object->blocked = blocked_3 & 0xEFu;
 		return object_2;
@@ -209,14 +209,14 @@ uint16_t check_floor(struct object *object, uint16_t object_2)
 	{
 		next_floor_cell = object->next_floor_cell;
 		ram.floor_cell_ahead = next_floor_cell;
-		return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
+		return check_floor_ahead(object, object_2);
 	}
 	floor_ahead(object, &cell, &negative);
 	floor_cell = (uint8_t)(cell >> 8);
 	ram.floor_cell_ahead = floor_cell;
 	object->next_floor_cell = floor_cell;
 	if (floor_cell != ram.floor_cell_here)
-		return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
+		return check_floor_ahead(object, object_2);
 	blocked_3 = object->blocked;
 	object->blocked = blocked_3 & 0xEFu;
 	return object_2;
@@ -225,14 +225,13 @@ uint16_t check_floor(struct object *object, uint16_t object_2)
 /* Checks the floor where the object is going: before a step it notes the step's level and the way it met
    it (front, back, left, right) and stops, and notes whether its target is beyond it; before a gap or a
    wall it stops (sliding along one way first when it was already looking for a way round). */
-struct object *check_floor_ahead(struct object *object, struct object *object_2)
+uint16_t check_floor_ahead(struct object *object, uint16_t object_2)
 {
 	uint32_t no_enemy_class = 0, negative = 0;
 	uint8_t blocked = 0, floor_cell = 0;
 	uint16_t cell = 0;
 	uint8_t x_speed = 0, enemy_class = 0, state = 0, action = 0, y_speed_2 = 0, blocked_2 = 0, blocked_3 = 0, blocked_4 = 0, blocked_5 = 0, step_level = 0;
-	uint16_t x_speed_2 = 0, y_speed = 0, floor_z = 0, floor_z_2 = 0, step_height = 0, z = 0;
-	struct object *target = NULL;
+	uint16_t x_speed_2 = 0, y_speed = 0, target = 0, floor_z = 0, floor_z_2 = 0, step_height = 0, z = 0;
 
 	if ((int8_t)ram.floor_cell_ahead >= 0)
 	{
@@ -377,9 +376,9 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 	object->blocked = blocked;
 	if ((blocked & 0x40u) == 0u)
 	{
-		target = OBJECT(object->target);
+		target = object->target;
 		object_2 = target;
-		floor_z = object_2->floor_z;
+		floor_z = OBJECT(object_2)->floor_z;
 		floor_z_2 = object->floor_z;
 		if (floor_z != floor_z_2)
 		{

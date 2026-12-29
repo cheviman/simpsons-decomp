@@ -853,9 +853,8 @@ void teacup_goon_keep_on_screen(struct object *object)
 }
 
 /* Runs the kind 88 enemy's fight by its substep, keeping track of the nearest player. */
-uint32_t teacup_goon_fight_steps(struct object *object, uint32_t left_caller)
+void teacup_goon_fight_steps(struct object *object)
 {
-	uint16_t ignored16 = 0;
 	struct object *target = NULL;
 	uint8_t action_step = 0;
 	struct object *target_2 = NULL;
@@ -875,35 +874,6 @@ uint32_t teacup_goon_fight_steps(struct object *object, uint32_t left_caller)
 	case 6:
 		teacup_goon_charge_hit(object);
 		break;
-	case 8:
-		vector_goon_start(object);
-		break;
-	case 12:
-	case 24:
-	case 86:
-		vector_enemy_think(object, &ignored16, &left_caller);
-		break;
-	case 14:
-	case 26:
-	case 88:
-		vector_enemy_act(object, &ignored16, &left_caller);
-		break;
-	case 16:
-	case 28:
-	case 90:
-		enemy_hurt(object);
-		break;
-	case 18:
-	case 30:
-	case 92:
-		vector_enemy_climb(object, &ignored16, &left_caller);
-		break;
-	case 20:
-		one_eared_rabbit_start(object);
-		break;
-	case 22:
-		one_eared_rabbit_entrance_steps(object);
-		break;
 	}
 	if ((ram.frame_count & 0xFu) == 0u)
 		vector_choose_nearest_player(object);
@@ -911,7 +881,6 @@ uint32_t teacup_goon_fight_steps(struct object *object, uint32_t left_caller)
 	target = target_2;
 	vector_measure_target(object, target);
 	teacup_goon_keep_on_screen(object);
-	return left_caller;
 }
 
 /* Switches the side it comes at its target from. */
@@ -1050,10 +1019,10 @@ void teacup_goon_charge_hit(struct object *object)
 void teacup_goon_hop_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 	{
 		teacup_goon_keep_on_screen(object);

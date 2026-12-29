@@ -37,49 +37,24 @@ uint16_t bouncing_prop_leave(struct object *object)
 	uint16_t steps = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	steps = bouncing_prop_leave_steps_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		steps = bouncing_prop_leave_steps_ADDRESS;
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			bouncing_prop_leave_start(object);
-			return steps;
-		case 2:
-			bouncing_prop_fly_away(object);
-			return steps;
-		case 4:
-			bouncing_prop_shrink_away(object);
-			return steps;
-		case 6:
-			break;
-		case -18:
-			continue;
-		case -16:
-			bouncing_prop_fall_in(object);
-			return steps;
-		case -14:
-			return bouncing_prop_setup(object);
-		case -12:
-		case -10:
-			return ADDRESS(bouncing_prop_follow(object, OBJECT(steps)));
-		case -8:
-			bouncing_prop_stop(object);
-			return steps;
-		case -6:
-			bouncing_prop_bounce_start(object);
-			return steps;
-		case -4:
-			return bouncing_prop_bounce(object);
-		case -2:
-			bouncing_prop_knocked(object);
-			return steps;
-		}
-		break;
+	case 0:
+		bouncing_prop_leave_start(object);
+		return steps;
+	case 2:
+		bouncing_prop_fly_away(object);
+		return steps;
+	case 4:
+		bouncing_prop_shrink_away(object);
+		return steps;
+	case 6:
+		bouncing_prop_rise_out(object);
+		return steps;
 	}
-	bouncing_prop_rise_out(object);
-	return steps;
+	unreachable();
 }
 
 /* Stops the prop at its plain size and throws it up. */
@@ -404,10 +379,9 @@ void bouncing_prop_bounce_off_edge(struct object *object)
 void bouncing_prop_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t bounces_left = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->x_speed = 0;

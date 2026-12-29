@@ -40,14 +40,11 @@ uint32_t queue_sound(uint16_t command)
 }
 
 /* Queues the sound command D for the Z80, unless it is FFFF or the attract runs. */
-uint32_t queue_sound_unless_attract(uint16_t command)
+void queue_sound_unless_attract(uint16_t command)
 {
-	uint32_t carry = 0;
-
-	carry = command < 0xFFFFu;
 	if (command == 0xFFFFu || ram.in_attract != 0u)
-		return carry;
-	return queue_sound_always(command);
+		return;
+	queue_sound_always(command);
 }
 
 /* Queues the sound command D for the Z80 unless it is FFFF. */

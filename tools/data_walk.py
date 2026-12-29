@@ -957,6 +957,9 @@ class Walk:
             place = place_of(bank, cpu)
             if place is None or place_of(bank, cpu + size - 1) is None:
                 continue
+            # (a register that still holds a table of routines symbols.txt gives a length hands no record over)
+            if place in self.analysis.data_words:
+                continue
             if self.claim(place, place + size, kind):
                 self.arguments.add(place)
                 for field, pointed in pointers:
@@ -1134,11 +1137,14 @@ class Walk:
     def more_records(self):
         """After a hit box or an object start, whole records of the kind up to what starts next (records kept with
         the others, which no call hands over: bank 13's 027F93 and 027FA7 between the object starts it passes)"""
-        for place, (stop, kind) in sorted(self.spans.items()):
+        for first, (stop, kind) in sorted(self.spans.items()):
             size = MORE_RECORDS.get(kind)
             if size is None or stop in self.owner or stop in self.analysis.owner:
                 continue
             end = self.next_start(stop, (stop // 0x2000 + 1) * 0x2000)
+            # (the tables of routines symbols.txt gives a length are no records)
+            if any(place in self.analysis.data_words for place in range(stop, end)):
+                continue
             if (end - stop) % size == 0 and 0 < end - stop <= MAX_MORE_RECORDS * size and not self.residue_at(stop):
                 self.claim(stop, end, kind)
 

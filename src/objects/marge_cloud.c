@@ -37,7 +37,6 @@ void marge_cloud(struct object *object)
 		marge_cloud_wait_for_player(object);
 		return;
 	case 4:
-	case 28:
 		leftover_y = states;
 		marge_cloud_wander(object);
 		return;

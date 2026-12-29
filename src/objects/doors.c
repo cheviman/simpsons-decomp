@@ -62,7 +62,6 @@ uint16_t door_kind_10_run(struct object *object, uint8_t state)
 	case 0:
 		states = door_kind_10_start(object);
 		break;
-	case -118:
 	case 2:
 		door_wait_for_place(object);
 		break;
@@ -75,7 +74,6 @@ uint16_t door_kind_10_run(struct object *object, uint8_t state)
 	case 8:
 		door_kind_10_finish(object);
 		break;
-	case -108:
 	case 10:
 		door_idle();
 		break;
@@ -100,7 +98,6 @@ uint16_t door_kind_12_run(struct object *object, uint8_t state)
 		states = door_kind_12_start(object);
 		break;
 	case 2:
-	case 122:
 		door_wait_for_place(object);
 		break;
 	case 4:

@@ -73,9 +73,8 @@ void bird_item_flutter(struct object *object)
 void bird_item_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->flags = 0xC0u;

@@ -16,38 +16,16 @@ void wandering_zombie_hit(struct object *object)
 {
 	uint8_t action = 0;
 
-	for (;;)
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			wandering_zombie_start_sinking(object);
-			return;
-		case 2:
-			break;
-		case -14:
-		case -12:
-			continue;
-		case -10:
-			wandering_zombie_setup(object);
-			return;
-		case -8:
-			wandering_zombie_wait(object);
-			return;
-		case -6:
-			wandering_zombie_set_off(object);
-			return;
-		case -4:
-			wandering_zombie_walk(object);
-			return;
-		case -2:
-			wandering_zombie_remove_when_gone(object);
-			return;
-		}
-		break;
+	case 0:
+		wandering_zombie_start_sinking(object);
+		return;
+	case 2:
+		wandering_zombie_remove_when_sunk(object);
+		return;
 	}
-	wandering_zombie_remove_when_sunk(object);
 }
 
 /* Starts the wandering zombie's sinking animation (its base animation in field 30, plus 2). */
@@ -230,98 +208,24 @@ void zombie_come_out(struct object *object)
 	case 8:
 		zombie_walk_in(object);
 		return;
-	case 10:
-		zombie_burrow_start(object);
-		return;
-	case 12:
-		zombie_burrow_move(object);
-		return;
-	case 14:
-		zombie_burrow_surface(object);
-		return;
-	case 16:
-		zombie_burrow_end(object);
-		return;
-	case 18:
-		zombie_leap_start(object);
-		return;
-	case 20:
-		zombie_leap_take_off(object);
-		return;
-	case 22:
-		zombie_leap_rise(object);
-		return;
-	case 24:
-		zombie_leap_fall(object);
-		return;
-	case 26:
-		zombie_leap_turn(object);
-		return;
-	case 28:
-		zombie_leap_end(object);
-		return;
-	case 30:
-		zombie_swipe_start(object);
-		return;
-	case 32:
-		zombie_swipe_hit(object);
-		return;
-	case 34:
-		zombie_swipe_recover(object);
-		return;
-	case 36:
-		zombie_swipe_step_back(object);
-		return;
-	case 38:
-		zombie_swipe_end(object);
-		return;
-	case 40:
-		ghost_on_rope_fall(object, 0u);
-		return;
-	case 42:
-		ghost_on_rope_hurt(object);
-		return;
-	case 44:
-		ghost_on_rope_setup(object);
-		return;
-	case 46:
-		ghost_on_rope_wait_mode(object);
-		return;
-	case 48:
-		ghost_on_rope_watch(object, 0u);
-		return;
-	case 50:
-		ghost_on_rope_drop(object, 0u);
-		return;
-	case 52:
-		ghost_on_rope_hang(object);
-		return;
-	case 54:
-		ghost_on_rope_climb(object);
-		return;
-	case 56:
-		ghost_on_rope_hurt_start(object);
-		return;
-	case 58:
-		ghost_on_rope_hurt_flash(object);
-		return;
 	}
 }
 
 /* Starts the zombie's way in: either walking in from the side's edge with kind 97's walk, or rising out
    of the ground with its sound. */
-uint16_t zombie_start_coming_out(struct object *object)
+void zombie_start_coming_out(struct object *object)
 {
 	uint8_t start_parameter = 0;
-	uint16_t command = 0, nearest_player = 0;
+	uint16_t command = 0;
+	struct object *nearest_player = NULL;
 	uint8_t parameter = 0, parameter_2 = 0, action = 0;
 	uint16_t zombie_x = 0, x_speed = 0;
 
 	parameter = object->parameter;
 	if ((parameter & 3u) == 3u)
 		object->vitality = 8u;
-	nearest_player = ADDRESS(vector_choose_nearest_player(object));
-	vector_measure_target(object, OBJECT(nearest_player));
+	nearest_player = vector_choose_nearest_player(object);
+	vector_measure_target(object, nearest_player);
 	parameter_2 = object->parameter;
 	start_parameter = parameter_2;
 	if ((int8_t)parameter_2 < 0)
@@ -338,7 +242,7 @@ uint16_t zombie_start_coming_out(struct object *object)
 		}
 		object->timer = 0x80u;
 		object->action = 4u;
-		return nearest_player;
+		return;
 	}
 	object->parameter = start_parameter & 0x7Fu;
 	object->flags = 0x80u;
@@ -347,7 +251,6 @@ uint16_t zombie_start_coming_out(struct object *object)
 	object->action = action + 1u;
 	command = 0x7B00u;
 	vector_queue_sound(command);
-	return nearest_player;
 }
 
 /* Unused: does nothing. */

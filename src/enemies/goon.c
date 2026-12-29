@@ -24,7 +24,7 @@ uint32_t enemy_goon_run(struct object *object, uint8_t state)
 		enemy_goon_enter(object);
 		break;
 	case 4:
-		enemy_think(object, &ignored16, &ignored);
+		enemy_think(object);
 		break;
 	case 6:
 		enemy_attack(object, &ignored16, &ignored);
@@ -33,7 +33,7 @@ uint32_t enemy_goon_run(struct object *object, uint8_t state)
 		enemy_hit_reaction(object, &ignored16, &ignored);
 		break;
 	case 10:
-		enemy_climb(object, &ignored16, &ignored);
+		enemy_climb(object);
 		break;
 	}
 	enemy_check_hit(object, &ignored16, &left_caller);

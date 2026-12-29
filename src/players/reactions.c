@@ -207,6 +207,9 @@ void player_take_touches(uint16_t kind, struct object *player)
 	case 26:
 		player_take_pose_blow(player);
 		return;
+	case 28:
+		player_bounce_away(player);
+		return;
 	case -24:
 	case -22:
 		player_pick_up_item(player);

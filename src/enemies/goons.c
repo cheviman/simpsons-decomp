@@ -25,28 +25,16 @@ uint32_t bomb_goon(struct object *object, uint8_t state)
 		bomb_goon_start(object);
 		break;
 	case 4:
-	case 22:
-	case 40:
-	case 58:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
 	case 6:
-	case 24:
-	case 42:
-	case 60:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
-	case 26:
-	case 44:
-	case 62:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case 10:
-	case 28:
-	case 46:
-	case 64:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -71,37 +59,16 @@ uint32_t goon_bomb_run_in(struct object *object, uint8_t state)
 		goon_bomb_run_in_step(object);
 		break;
 	case 4:
-	case 44:
-	case 56:
-	case 76:
-	case 96:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
 	case 6:
-	case 46:
-	case 58:
-	case 78:
-	case 98:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case 10:
-	case 50:
-	case 62:
-	case 82:
-	case 102:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_bomb_run_in_stop(object);
-		break;
-	case 14:
-		goon_bomb_run_in_throw(object);
-		break;
-	case 16:
-		goon_bomb_run_in_end(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -122,55 +89,17 @@ uint32_t goon_close_grabber(struct object *object, uint8_t state)
 	case 0:
 		goon_close_grabber_start(object);
 		break;
-	case -44:
-	case -32:
-	case -20:
-	case -8:
 	case 4:
-	case 60:
-	case 116:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -42:
-	case -30:
-	case -18:
-	case -6:
 	case 6:
-	case 62:
-	case 118:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -40:
-	case -16:
-	case -4:
 	case 8:
-	case 64:
-	case 120:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -38:
-	case -26:
-	case -14:
-	case -2:
 	case 10:
-	case 66:
-	case 122:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -48:
-		hat_goon_brawler_start(object);
-		break;
-	case -36:
-		vector_goon_start(object);
-		break;
-	case -28:
-		enemy_react_with_walls(object);
-		break;
-	case -24:
-		goon_keeps_away_start(object);
-		break;
-	case -12:
-		goon_striker_start(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -192,51 +121,17 @@ uint32_t goon_striker(struct object *object, uint8_t state)
 	case 0:
 		goon_striker_start(object);
 		break;
-	case -32:
-	case -20:
-	case -8:
 	case 4:
-	case 16:
-	case 72:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -30:
-	case -18:
-	case -6:
 	case 6:
-	case 18:
-	case 74:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -28:
-	case -4:
 	case 8:
-	case 20:
-	case 76:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -26:
-	case -14:
-	case -2:
 	case 10:
-	case 22:
-	case 78:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_close_grabber_start(object);
-		break;
-	case -36:
-		hat_goon_brawler_start(object);
-		break;
-	case -24:
-		vector_goon_start(object);
-		break;
-	case -16:
-		enemy_react_with_walls(object);
-		break;
-	case -12:
-		goon_keeps_away_start(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -257,51 +152,17 @@ uint32_t goon_from_timed_list(struct object *object, uint8_t state)
 	case 0:
 		vector_goon_start(object);
 		break;
-	case -8:
 	case 4:
-	case 16:
-	case 28:
-	case 40:
-	case 96:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -6:
 	case 6:
-	case 18:
-	case 30:
-	case 42:
-	case 98:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
 		enemy_react_with_walls(object);
 		break;
-	case -2:
 	case 10:
-	case 22:
-	case 34:
-	case 46:
-	case 102:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_keeps_away_start(object);
-		break;
-	case -4:
-	case 20:
-	case 32:
-	case 44:
-	case 100:
-		vector_enemy_react(object, &ignored16, &ignored);
-		break;
-	case 24:
-		goon_striker_start(object);
-		break;
-	case 36:
-		goon_close_grabber_start(object);
-		break;
-	case -12:
-		hat_goon_brawler_start(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	left_caller = enemy_take_special_hit_or_fall(object);
@@ -326,62 +187,17 @@ uint32_t goon_descent(struct object *object, uint8_t state)
 	case 2:
 		goon_descent_step(object);
 		break;
-	case -100:
-	case -88:
-	case -76:
-	case -64:
-	case -52:
 	case 4:
-	case 60:
-	case 80:
-	case 92:
-	case 108:
-	case 120:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -98:
-	case -86:
-	case -74:
-	case -62:
-	case -50:
 	case 6:
-	case 62:
-	case 82:
-	case 94:
-	case 110:
-	case 122:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -96:
-	case -72:
-	case -60:
-	case -48:
 	case 8:
-	case 64:
-	case 84:
-	case 96:
-	case 112:
-	case 124:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -94:
-	case -82:
-	case -70:
-	case -58:
-	case -46:
 	case 10:
-	case 66:
-	case 86:
-	case 98:
-	case 114:
-	case 126:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_descent_float(object);
-		break;
-	case 14:
-		goon_descent_land(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -402,114 +218,20 @@ uint32_t goon_rush_in(struct object *object, uint8_t state)
 	case 0:
 		goon_rush_in_set_up(object);
 		break;
-	case -38:
-	case -10:
 	case 2:
 		goon_rush_in_step(object);
 		break;
-	case -112:
-	case -56:
-	case -36:
-	case -24:
-	case -8:
 	case 4:
-	case 20:
-	case 46:
-	case 80:
-	case 122:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -110:
-	case -54:
-	case -34:
-	case -22:
-	case -6:
 	case 6:
-	case 22:
-	case 48:
-	case 82:
-	case 124:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -108:
-	case -52:
-	case -32:
-	case -20:
-	case -4:
 	case 8:
-	case 24:
-	case 50:
-	case 84:
-	case 126:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -106:
-	case -50:
-	case -30:
-	case -18:
-	case -2:
 	case 10:
-	case 26:
-	case 52:
-	case 86:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_rush_in_start(object);
-		break;
-	case 14:
-		goon_rush_in_run(object);
-		break;
-	case 16:
-		goon_from_back_set_up(object);
-		break;
-	case 18:
-		goon_from_back_step(object);
-		break;
-	case 28:
-		goon_from_back_place(object);
-		break;
-	case 30:
-		goon_from_back_reach_floor(object);
-		break;
-	case 32:
-		goon_from_back_wait(object);
-		break;
-	case -60:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -58:
-		hat_goon_run_across_step(object);
-		break;
-	case -48:
-		hat_goon_run_across_pose(object);
-		break;
-	case -46:
-		hat_goon_run_across_wait(object);
-		break;
-	case -44:
-		hat_goon_run_across_run(object);
-		break;
-	case -42:
-		hat_goon_run_across_running();
-		break;
-	case -40:
-		umbrella_goon_rush_in_set_up(object);
-		break;
-	case -28:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case -26:
-		shovel_goon_rush_in_step(object);
-		break;
-	case -16:
-		shovel_goon_rush_in_start(object);
-		break;
-	case -14:
-		shovel_goon_rush_in_swing(object);
-		break;
-	case -12:
-		goon_striker_rush_in_set_up(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -533,112 +255,17 @@ uint32_t goon_from_back(struct object *object, uint8_t state)
 	case 2:
 		goon_from_back_step(object);
 		break;
-	case -128:
-	case -72:
-	case -52:
-	case -40:
-	case -24:
-	case -12:
 	case 4:
-	case 30:
-	case 64:
-	case 106:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -126:
-	case -70:
-	case -50:
-	case -38:
-	case -22:
-	case -10:
 	case 6:
-	case 32:
-	case 66:
-	case 108:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -124:
-	case -68:
-	case -48:
-	case -36:
-	case -20:
-	case -8:
 	case 8:
-	case 34:
-	case 68:
-	case 110:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -122:
-	case -66:
-	case -46:
-	case -34:
-	case -18:
-	case -6:
 	case 10:
-	case 36:
-	case 70:
-	case 112:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_from_back_place(object);
-		break;
-	case 14:
-		goon_from_back_reach_floor(object);
-		break;
-	case 16:
-		goon_from_back_wait(object);
-		break;
-	case -76:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -74:
-		hat_goon_run_across_step(object);
-		break;
-	case -64:
-		hat_goon_run_across_pose(object);
-		break;
-	case -62:
-		hat_goon_run_across_wait(object);
-		break;
-	case -60:
-		hat_goon_run_across_run(object);
-		break;
-	case -58:
-		hat_goon_run_across_running();
-		break;
-	case -56:
-		umbrella_goon_rush_in_set_up(object);
-		break;
-	case -54:
-	case -26:
-	case -14:
-		goon_rush_in_step(object);
-		break;
-	case -44:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case -42:
-		shovel_goon_rush_in_step(object);
-		break;
-	case -32:
-		shovel_goon_rush_in_start(object);
-		break;
-	case -30:
-		shovel_goon_rush_in_swing(object);
-		break;
-	case -28:
-		goon_striker_rush_in_set_up(object);
-		break;
-	case -16:
-		goon_rush_in_set_up(object);
-		break;
-	case -4:
-		goon_rush_in_start(object);
-		break;
-	case -2:
-		goon_rush_in_run(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -649,118 +276,30 @@ uint32_t goon_from_back(struct object *object, uint8_t state)
 /* A goon with a hat that strikes its entrance pose and walks up onto the floor (type 3C). */
 uint32_t hat_goon_step_out(struct object *object, uint8_t state)
 {
-	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0, state_handlers = 0;
+	uint16_t ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
-	uint8_t state_offset = 0;
 
 	state_2 = (uint8_t)state;
-	state_handlers = hat_goon_step_out_states_ADDRESS;
-	state_offset = (uint32_t)state_2 << 1;
-	negative = state_offset >> 7;
-	zero = state_offset == 0u;
-	switch ((int8_t)state_offset)
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
 		hat_goon_step_out_set_up(object);
 		break;
 	case 2:
-	case 14:
 		goon_step_out_step(object);
 		break;
-	case -128:
-	case -94:
-	case -52:
-	case -18:
 	case 4:
-	case 16:
-	case 66:
-	case 86:
-	case 98:
-	case 120:
-		vector_enemy_think(object, &state_handlers, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -126:
-	case -92:
-	case -50:
-	case -16:
 	case 6:
-	case 18:
-	case 68:
-	case 88:
-	case 100:
-	case 122:
-		vector_enemy_act(object, &state_handlers, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -124:
-	case -90:
-	case -48:
-	case -14:
 	case 8:
-	case 20:
-	case 70:
-	case 90:
-	case 102:
-	case 124:
-		vector_enemy_react(object, &state_handlers, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -122:
-	case -88:
-	case -46:
-	case -12:
 	case 10:
-	case 22:
-	case 72:
-	case 92:
-	case 104:
-	case 126:
-		vector_enemy_climb(object, &state_handlers, &ignored);
-		break;
-	case 12:
-	case 62:
-		goon_step_out_set_up(object);
-		break;
-	case -102:
-	case -60:
-	case -26:
-	case -6:
-	case 58:
-		goon_reach_floor_level(object);
-		break;
-	case -100:
-	case -58:
-	case -24:
-	case 60:
-	case 80:
-		goon_entrance_end(object);
-		break;
-	case -42:
-	case -38:
-	case -34:
-	case -30:
-		enemy_set_knock_direction(object, OBJECT(state_handlers), zero, negative);
-		break;
-	case -28:
-		goon_delayed_start(object);
-		break;
-	case -22:
-		shovel_goon_step_out_set_up(object);
-		break;
-	case -20:
-		shovel_goon_step_out_step(object);
-		break;
-	case -10:
-		shovel_goon_step_out_show(object);
-		break;
-	case -8:
-		shovel_goon_step_out_walk(object);
-		break;
-	case -4:
-		shovel_goon_step_out_pause(object);
-		break;
-	case -2:
-		shovel_goon_step_out_arm(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -782,39 +321,20 @@ uint32_t goon_jump_in(struct object *object, uint8_t state)
 	case 0:
 		goon_jump_in_set_up(object);
 		break;
-	case -10:
 	case 2:
 		goon_jump_in_step(object);
 		break;
-	case -48:
-	case -8:
 	case 4:
-	case 24:
-	case 44:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -46:
-	case -6:
 	case 6:
-	case 26:
-	case 46:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -4:
 	case 8:
-	case 28:
-	case 48:
 		enemy_react_with_pits(object);
 		break;
-	case -42:
-	case -2:
 	case 10:
-	case 30:
-	case 50:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -12:
-		goon_striker_jump_in_set_up(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -838,38 +358,17 @@ uint32_t goon_from_below(struct object *object, uint8_t state)
 	case 2:
 		goon_from_below_step(object);
 		break;
-	case -68:
-	case -28:
-	case -16:
 	case 4:
-	case 24:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -66:
-	case -26:
-	case -14:
 	case 6:
-	case 26:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -24:
-	case -12:
 	case 8:
-	case 28:
 		enemy_react_with_pits(object);
 		break;
-	case -62:
-	case -22:
-	case -10:
 	case 10:
-	case 30:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -4:
-		goon_jump_in_leap(object);
-		break;
-	case -2:
-		goon_jump_in_land(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -892,38 +391,19 @@ uint32_t goon_striker_jump_in(struct object *object, uint8_t state)
 		goon_striker_jump_in_set_up(object);
 		break;
 	case 2:
-	case 14:
 		goon_jump_in_step(object);
 		break;
-	case -36:
 	case 4:
-	case 16:
-	case 36:
-	case 56:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -34:
 	case 6:
-	case 18:
-	case 38:
-	case 58:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
-	case 20:
-	case 40:
-	case 60:
 		enemy_react_with_pits(object);
 		break;
-	case -30:
 	case 10:
-	case 22:
-	case 42:
-	case 62:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_jump_in_set_up(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -941,97 +421,23 @@ uint32_t goon_walk_up(struct object *object, uint8_t state)
 	state_2 = (uint8_t)state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
-	case -50:
 	case 0:
 		goon_step_out_set_up(object);
 		break;
 	case 2:
 		goon_walk_up_step(object);
 		break;
-	case -114:
-	case -80:
-	case -58:
-	case -46:
 	case 4:
-	case 24:
-	case 36:
-	case 58:
-	case 84:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -112:
-	case -78:
-	case -56:
-	case -44:
 	case 6:
-	case 26:
-	case 38:
-	case 60:
-	case 86:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -110:
-	case -76:
-	case -54:
-	case -42:
 	case 8:
-	case 28:
-	case 40:
-	case 62:
-	case 88:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -108:
-	case -74:
-	case -52:
-	case -40:
 	case 10:
-	case 30:
-	case 42:
-	case 64:
-	case 90:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_walk_up_show(object);
-		break;
-	case -6:
-	case 14:
-		goon_walk_up_start(object);
-		break;
-	case 16:
-		goon_walk_up_reach_floor(object);
-		break;
-	case -120:
-	case -86:
-	case -2:
-	case 18:
-		goon_entrance_end(object);
-		break;
-	case 20:
-		goon_striker_from_side_set_up(object);
-		break;
-	case 22:
-	case 34:
-		goon_from_side_step(object);
-		break;
-	case 32:
-		goon_from_side_set_up(object);
-		break;
-	case -122:
-	case -88:
-	case -68:
-	case -4:
-		goon_reach_floor_level(object);
-		break;
-	case -12:
-		goon_step_out_check(object);
-		break;
-	case -10:
-		goon_step_out_pose(object);
-		break;
-	case -8:
-		goon_step_out_pose_end(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1056,79 +462,17 @@ uint32_t goon_walk_in(struct object *object, uint8_t state)
 	case 2:
 		goon_walk_in_step(object);
 		break;
-	case -112:
-	case -100:
-	case -84:
-	case -72:
-	case -56:
-	case -30:
 	case 4:
-	case 46:
-	case 80:
-	case 102:
-	case 114:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -110:
-	case -98:
-	case -82:
-	case -70:
-	case -54:
-	case -28:
 	case 6:
-	case 48:
-	case 82:
-	case 104:
-	case 116:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -128:
-	case -108:
-	case -96:
-	case -80:
-	case -68:
-	case -52:
-	case -26:
 	case 8:
-	case 50:
-	case 84:
-	case 106:
-	case 118:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -126:
-	case -106:
-	case -94:
-	case -78:
-	case -66:
-	case -50:
-	case -24:
 	case 10:
-	case 52:
-	case 86:
-	case 108:
-	case 120:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -4:
-	case 38:
-	case 72:
-	case 92:
-		goon_reach_floor_level(object);
-		break;
-	case -2:
-	case 40:
-	case 74:
-		goon_entrance_end(object);
-		break;
-	case -10:
-		hat_goon_waiting_show(object);
-		break;
-	case -8:
-		hat_goon_waiting_for_scroll(object);
-		break;
-	case -6:
-		hat_goon_waiting_step_forward(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1140,114 +484,30 @@ uint32_t goon_walk_in(struct object *object, uint8_t state)
    and walks up onto the floor (type 16). */
 uint32_t goon_step_out(struct object *object, uint8_t state)
 {
-	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0, state_handlers = 0;
+	uint16_t ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
-	uint8_t state_offset = 0;
 
 	state_2 = (uint8_t)state;
-	state_handlers = goon_step_out_states_ADDRESS;
-	state_offset = (uint32_t)state_2 << 1;
-	negative = state_offset >> 7;
-	zero = state_offset == 0u;
-	switch ((int8_t)state_offset)
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
-	case 50:
 		goon_step_out_set_up(object);
 		break;
-	case -10:
 	case 2:
 		goon_step_out_step(object);
 		break;
-	case -106:
-	case -64:
-	case -30:
-	case -8:
 	case 4:
-	case 54:
-	case 74:
-	case 86:
-	case 108:
-		vector_enemy_think(object, &state_handlers, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -104:
-	case -62:
-	case -28:
-	case -6:
 	case 6:
-	case 56:
-	case 76:
-	case 88:
-	case 110:
-		vector_enemy_act(object, &state_handlers, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -102:
-	case -60:
-	case -26:
-	case -4:
 	case 8:
-	case 58:
-	case 78:
-	case 90:
-	case 112:
-		vector_enemy_react(object, &state_handlers, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -100:
-	case -58:
-	case -24:
-	case -2:
 	case 10:
-	case 60:
-	case 80:
-	case 92:
-	case 114:
-		vector_enemy_climb(object, &state_handlers, &ignored);
-		break;
-	case -114:
-	case -72:
-	case -38:
-	case -18:
-	case 46:
-		goon_reach_floor_level(object);
-		break;
-	case -112:
-	case -70:
-	case -36:
-	case 48:
-	case 68:
-		goon_entrance_end(object);
-		break;
-	case -54:
-	case -50:
-	case -46:
-	case -42:
-		enemy_set_knock_direction(object, OBJECT(state_handlers), zero, negative);
-		break;
-	case -40:
-		goon_delayed_start(object);
-		break;
-	case -34:
-		shovel_goon_step_out_set_up(object);
-		break;
-	case -32:
-		shovel_goon_step_out_step(object);
-		break;
-	case -22:
-		shovel_goon_step_out_show(object);
-		break;
-	case -20:
-		shovel_goon_step_out_walk(object);
-		break;
-	case -16:
-		shovel_goon_step_out_pause(object);
-		break;
-	case -14:
-		shovel_goon_step_out_arm(object);
-		break;
-	case -12:
-		hat_goon_step_out_set_up(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1296,61 +556,17 @@ uint32_t goon_run_in(struct object *object, uint8_t state)
 	case 2:
 		goon_run_in_step(object);
 		break;
-	case -112:
-	case -100:
-	case -50:
-	case -30:
-	case -18:
 	case 4:
-	case 30:
-	case 78:
-	case 102:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -110:
-	case -98:
-	case -48:
-	case -28:
-	case -16:
 	case 6:
-	case 32:
-	case 80:
-	case 104:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -108:
-	case -96:
-	case -46:
-	case -26:
-	case -14:
 	case 8:
-	case 34:
-	case 82:
-	case 106:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -128:
-	case -106:
-	case -94:
-	case -44:
-	case -24:
-	case -12:
 	case 10:
-	case 36:
-	case 84:
-	case 108:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -4:
-	case 22:
-		goon_reach_floor(object);
-		break;
-	case -2:
-	case 24:
-		goon_wait_on_floor(object);
-		break;
-	case -6:
-		goon_from_side_walk(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1374,56 +590,17 @@ uint32_t hat_goon_jump_in(struct object *object, uint8_t state)
 	case 2:
 		hat_goon_jump_in_step(object);
 		break;
-	case -126:
-	case -76:
-	case -56:
-	case -44:
-	case -22:
 	case 4:
-	case 52:
-	case 76:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -124:
-	case -74:
-	case -54:
-	case -42:
-	case -20:
 	case 6:
-	case 54:
-	case 78:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -122:
-	case -72:
-	case -52:
-	case -40:
-	case -18:
 	case 8:
-	case 56:
-	case 80:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -120:
-	case -70:
-	case -50:
-	case -38:
-	case -16:
 	case 10:
-	case 58:
-	case 82:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -30:
-	case -4:
-		goon_reach_floor(object);
-		break;
-	case -28:
-	case -2:
-		goon_wait_on_floor(object);
-		break;
-	case -6:
-		goon_run_in_go(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1447,53 +624,17 @@ uint32_t hat_goon_waiting(struct object *object, uint8_t state)
 	case 2:
 		hat_goon_waiting_step(object);
 		break;
-	case -98:
-	case -78:
-	case -66:
-	case -50:
-	case -38:
-	case -22:
 	case 4:
-	case 38:
-	case 80:
-	case 114:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -96:
-	case -76:
-	case -64:
-	case -48:
-	case -36:
-	case -20:
 	case 6:
-	case 40:
-	case 82:
-	case 116:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -94:
-	case -74:
-	case -62:
-	case -46:
-	case -34:
-	case -18:
 	case 8:
-	case 42:
-	case 84:
-	case 118:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -92:
-	case -72:
-	case -60:
-	case -44:
-	case -32:
-	case -16:
 	case 10:
-	case 44:
-	case 86:
-	case 120:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1517,71 +658,17 @@ uint32_t goon_delayed(struct object *object, uint8_t state)
 	case 2:
 		goon_delayed_step(object);
 		break;
-	case -126:
-	case -114:
-	case -98:
-	case -72:
-	case -38:
 	case 4:
-	case 38:
-	case 60:
-	case 72:
-	case 122:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -124:
-	case -112:
-	case -96:
-	case -70:
-	case -36:
 	case 6:
-	case 40:
-	case 62:
-	case 74:
-	case 124:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -122:
-	case -110:
-	case -94:
-	case -68:
-	case -34:
 	case 8:
-	case 42:
-	case 64:
-	case 76:
-	case 126:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -120:
-	case -108:
-	case -92:
-	case -66:
-	case -32:
 	case 10:
-	case 44:
-	case 66:
-	case 78:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -46:
-	case -4:
-	case 30:
-	case 50:
-	case 114:
-		goon_reach_floor_level(object);
-		break;
-	case -44:
-	case -2:
-	case 32:
-	case 116:
-		goon_entrance_end(object);
-		break;
-	case -8:
-		goon_walk_in_wait_for_scroll(object);
-		break;
-	case -6:
-		goon_walk_in_go(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1605,62 +692,17 @@ uint32_t goon_drop(struct object *object, uint8_t state)
 	case 2:
 		goon_drop_step(object);
 		break;
-	case -124:
-	case -104:
-	case -92:
-	case -70:
-	case -44:
 	case 4:
-	case 28:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -122:
-	case -102:
-	case -90:
-	case -68:
-	case -42:
 	case 6:
-	case 30:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -120:
-	case -100:
-	case -88:
-	case -66:
-	case -40:
 	case 8:
-	case 32:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -118:
-	case -98:
-	case -86:
-	case -64:
-	case -38:
 	case 10:
-	case 34:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -12:
-	case 16:
-		goon_wait_for_scroll(object);
-		break;
-	case -4:
-	case 20:
-		goon_stop_and_fall(object);
-		break;
-	case -2:
-	case 22:
-		goon_fall_to_floor(object);
-		break;
-	case -10:
-		hat_goon_jump_in_show(object);
-		break;
-	case -8:
-		hat_goon_jump_in_leap(object);
-		break;
-	case -6:
-		hat_goon_jump_in_fly(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1684,38 +726,17 @@ uint32_t cemetery_umbrella_goon(struct object *object, uint8_t state)
 	case 2:
 		cemetery_umbrella_goon_float_down(object);
 		break;
-	case -88:
-	case -48:
-	case -36:
-	case -16:
 	case 4:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -86:
-	case -46:
-	case -34:
-	case -14:
 	case 6:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -44:
-	case -32:
-	case -12:
 	case 8:
 		enemy_react_with_pits(object);
 		break;
-	case -82:
-	case -42:
-	case -30:
-	case -10:
 	case 10:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -4:
-		goon_from_below_leap(object);
-		break;
-	case -2:
-		goon_from_below_land(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1737,51 +758,17 @@ uint32_t goon_keeps_away(struct object *object, uint8_t state)
 	case 0:
 		goon_keeps_away_start(object);
 		break;
-	case -20:
-	case -8:
 	case 4:
-	case 16:
-	case 28:
-	case 84:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -18:
-	case -6:
 	case 6:
-	case 18:
-	case 30:
-	case 86:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -16:
 	case 8:
-	case 20:
-	case 32:
-	case 88:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -14:
-	case -2:
 	case 10:
-	case 22:
-	case 34:
-	case 90:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_striker_start(object);
-		break;
-	case 24:
-		goon_close_grabber_start(object);
-		break;
-	case -24:
-		hat_goon_brawler_start(object);
-		break;
-	case -12:
-		vector_goon_start(object);
-		break;
-	case -4:
-		enemy_react_with_walls(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1805,52 +792,17 @@ uint32_t umbrella_goon_float_down(struct object *object, uint8_t state)
 	case 2:
 		umbrella_goon_float_down_step(object);
 		break;
-	case -128:
-	case -116:
-	case -94:
-	case -68:
-	case -20:
 	case 4:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -126:
-	case -114:
-	case -92:
-	case -66:
-	case -18:
 	case 6:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -124:
-	case -112:
-	case -90:
-	case -64:
-	case -16:
 	case 8:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -122:
-	case -110:
-	case -88:
-	case -62:
-	case -14:
 	case 10:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -36:
-	case -8:
-		goon_wait_for_scroll(object);
-		break;
-	case -28:
-	case -4:
-		goon_stop_and_fall(object);
-		break;
-	case -26:
-	case -2:
-		goon_fall_to_floor(object);
-		break;
-	case -6:
-		goon_drop_show(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1875,114 +827,17 @@ uint32_t hat_goon_run_across(struct object *object, uint8_t state)
 	case 2:
 		hat_goon_run_across_step(object);
 		break;
-	case -120:
-	case -108:
-	case -52:
 	case 4:
-	case 24:
-	case 36:
-	case 52:
-	case 64:
-	case 80:
-	case 106:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -118:
-	case -106:
-	case -50:
 	case 6:
-	case 26:
-	case 38:
-	case 54:
-	case 66:
-	case 82:
-	case 108:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -128:
-	case -116:
-	case -104:
-	case -48:
 	case 8:
-	case 28:
-	case 40:
-	case 56:
-	case 68:
-	case 84:
-	case 110:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -126:
-	case -114:
-	case -102:
-	case -46:
 	case 10:
-	case 30:
-	case 42:
-	case 58:
-	case 70:
-	case 86:
-	case 112:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		hat_goon_run_across_pose(object);
-		break;
-	case 14:
-		hat_goon_run_across_wait(object);
-		break;
-	case 16:
-		hat_goon_run_across_run(object);
-		break;
-	case 18:
-		hat_goon_run_across_running();
-		break;
-	case 20:
-		umbrella_goon_rush_in_set_up(object);
-		break;
-	case 22:
-	case 50:
-	case 62:
-		goon_rush_in_step(object);
-		break;
-	case 32:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case 34:
-		shovel_goon_rush_in_step(object);
-		break;
-	case 44:
-		shovel_goon_rush_in_start(object);
-		break;
-	case 46:
-		shovel_goon_rush_in_swing(object);
-		break;
-	case 48:
-		goon_striker_rush_in_set_up(object);
-		break;
-	case 60:
-		goon_rush_in_set_up(object);
-		break;
-	case 72:
-		goon_rush_in_start(object);
-		break;
-	case 74:
-		goon_rush_in_run(object);
-		break;
-	case 76:
-		goon_from_back_set_up(object);
-		break;
-	case 78:
-		goon_from_back_step(object);
-		break;
-	case 88:
-		goon_from_back_place(object);
-		break;
-	case 90:
-		goon_from_back_reach_floor(object);
-		break;
-	case 92:
-		goon_from_back_wait(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -1993,18 +848,12 @@ uint32_t hat_goon_run_across(struct object *object, uint8_t state)
 /* A goon that strikes its entrance pose, steps onto the floor and takes up a shovel (type 1B). */
 uint32_t shovel_goon_step_out(struct object *object, uint8_t state)
 {
-	uint32_t zero = 0, negative = 0;
 	uint8_t state_2 = 0;
-	uint16_t ignored16 = 0, state_handlers = 0;
+	uint16_t ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
-	uint8_t state_offset = 0;
 
 	state_2 = (uint8_t)state;
-	state_handlers = shovel_goon_step_out_states_ADDRESS;
-	state_offset = (uint32_t)state_2 << 1;
-	negative = state_offset >> 7;
-	zero = state_offset == 0u;
-	switch ((int8_t)state_offset)
+	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
 		shovel_goon_step_out_set_up(object);
@@ -2012,97 +861,17 @@ uint32_t shovel_goon_step_out(struct object *object, uint8_t state)
 	case 2:
 		shovel_goon_step_out_step(object);
 		break;
-	case -106:
-	case -72:
-	case -30:
 	case 4:
-	case 26:
-	case 38:
-	case 88:
-	case 108:
-	case 120:
-		vector_enemy_think(object, &state_handlers, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -104:
-	case -70:
-	case -28:
 	case 6:
-	case 28:
-	case 40:
-	case 90:
-	case 110:
-	case 122:
-		vector_enemy_act(object, &state_handlers, &ignored);
+		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -128:
-	case -102:
-	case -68:
-	case -26:
 	case 8:
-	case 30:
-	case 42:
-	case 92:
-	case 112:
-	case 124:
-		vector_enemy_react(object, &state_handlers, &ignored);
+		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -126:
-	case -100:
-	case -66:
-	case -24:
 	case 10:
-	case 32:
-	case 44:
-	case 94:
-	case 114:
-	case 126:
-		vector_enemy_climb(object, &state_handlers, &ignored);
-		break;
-	case 12:
-		shovel_goon_step_out_show(object);
-		break;
-	case 14:
-		shovel_goon_step_out_walk(object);
-		break;
-	case -80:
-	case -38:
-	case -4:
-	case 16:
-	case 80:
-		goon_reach_floor_level(object);
-		break;
-	case 18:
-		shovel_goon_step_out_pause(object);
-		break;
-	case 20:
-		shovel_goon_step_out_arm(object);
-		break;
-	case 22:
-		hat_goon_step_out_set_up(object);
-		break;
-	case 24:
-	case 36:
-		goon_step_out_step(object);
-		break;
-	case 34:
-	case 84:
-		goon_step_out_set_up(object);
-		break;
-	case -78:
-	case -36:
-	case -2:
-	case 82:
-	case 102:
-		goon_entrance_end(object);
-		break;
-	case -20:
-	case -16:
-	case -12:
-	case -8:
-		enemy_set_knock_direction(object, OBJECT(state_handlers), zero, negative);
-		break;
-	case -6:
-		goon_delayed_start(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2124,111 +893,20 @@ uint32_t goon_striker_rush_in(struct object *object, uint8_t state)
 	case 0:
 		goon_striker_rush_in_set_up(object);
 		break;
-	case -26:
 	case 2:
-	case 14:
 		goon_rush_in_step(object);
 		break;
-	case -100:
-	case -44:
-	case -24:
-	case -12:
 	case 4:
-	case 16:
-	case 32:
-	case 58:
-	case 92:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -98:
-	case -42:
-	case -22:
-	case -10:
 	case 6:
-	case 18:
-	case 34:
-	case 60:
-	case 94:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -96:
-	case -40:
-	case -20:
-	case -8:
 	case 8:
-	case 20:
-	case 36:
-	case 62:
-	case 96:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -94:
-	case -38:
-	case -18:
-	case -6:
 	case 10:
-	case 22:
-	case 38:
-	case 64:
-	case 98:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_rush_in_set_up(object);
-		break;
-	case 24:
-		goon_rush_in_start(object);
-		break;
-	case 26:
-		goon_rush_in_run(object);
-		break;
-	case 28:
-		goon_from_back_set_up(object);
-		break;
-	case 30:
-		goon_from_back_step(object);
-		break;
-	case 40:
-		goon_from_back_place(object);
-		break;
-	case 42:
-		goon_from_back_reach_floor(object);
-		break;
-	case 44:
-		goon_from_back_wait(object);
-		break;
-	case -48:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -46:
-		hat_goon_run_across_step(object);
-		break;
-	case -36:
-		hat_goon_run_across_pose(object);
-		break;
-	case -34:
-		hat_goon_run_across_wait(object);
-		break;
-	case -32:
-		hat_goon_run_across_run(object);
-		break;
-	case -30:
-		hat_goon_run_across_running();
-		break;
-	case -28:
-		umbrella_goon_rush_in_set_up(object);
-		break;
-	case -16:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case -14:
-		shovel_goon_rush_in_step(object);
-		break;
-	case -4:
-		shovel_goon_rush_in_start(object);
-		break;
-	case -2:
-		shovel_goon_rush_in_swing(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2249,29 +927,17 @@ uint32_t hat_goon(struct object *object, uint8_t state)
 	case 0:
 		hat_goon_start(object);
 		break;
-	case -14:
 	case 4:
-	case 22:
-	case 40:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -12:
 	case 6:
-	case 24:
-	case 42:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -10:
 	case 8:
-	case 26:
-	case 44:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -8:
 	case 10:
-	case 28:
-	case 46:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2292,29 +958,17 @@ uint32_t umbrella_goon(struct object *object, uint8_t state)
 	case 0:
 		umbrella_goon_start(object);
 		break;
-	case -32:
-	case -14:
 	case 4:
-	case 22:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -30:
-	case -12:
 	case 6:
-	case 24:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -28:
-	case -10:
 	case 8:
-	case 26:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -26:
-	case -8:
 	case 10:
-	case 28:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2335,29 +989,17 @@ uint32_t shovel_goon(struct object *object, uint8_t state)
 	case 0:
 		shovel_goon_start(object);
 		break;
-	case -50:
-	case -32:
-	case -14:
 	case 4:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -48:
-	case -30:
-	case -12:
 	case 6:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -46:
-	case -28:
-	case -10:
 	case 8:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -44:
-	case -26:
-	case -8:
 	case 10:
-		vector_enemy_climb(object, &ignored16, &ignored);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2380,50 +1022,16 @@ uint32_t hat_goon_brawler(struct object *object, uint8_t state)
 		hat_goon_brawler_start(object);
 		break;
 	case 4:
-	case 16:
-	case 28:
-	case 40:
-	case 52:
-	case 108:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
 	case 6:
-	case 18:
-	case 30:
-	case 42:
-	case 54:
-	case 110:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
 	case 8:
-	case 32:
-	case 44:
-	case 56:
-	case 112:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
 	case 10:
-	case 22:
-	case 34:
-	case 46:
-	case 58:
-	case 114:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		vector_goon_start(object);
-		break;
-	case 20:
-		enemy_react_with_walls(object);
-		break;
-	case 24:
-		goon_keeps_away_start(object);
-		break;
-	case 36:
-		goon_striker_start(object);
-		break;
-	case 48:
-		goon_close_grabber_start(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2462,94 +1070,20 @@ uint32_t goon_from_side(struct object *object, uint8_t state)
 	case 0:
 		goon_from_side_set_up(object);
 		break;
-	case -10:
 	case 2:
 		goon_from_side_step(object);
 		break;
-	case -112:
-	case -90:
-	case -78:
-	case -28:
-	case -8:
 	case 4:
-	case 26:
-	case 52:
-	case 100:
-	case 124:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -110:
-	case -88:
-	case -76:
-	case -26:
-	case -6:
 	case 6:
-	case 28:
-	case 54:
-	case 102:
-	case 126:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -108:
-	case -86:
-	case -74:
-	case -24:
-	case -4:
 	case 8:
-	case 30:
-	case 56:
-	case 104:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -106:
-	case -84:
-	case -72:
-	case -22:
-	case -2:
 	case 10:
-	case 32:
-	case 58:
-	case 106:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -120:
-	case -100:
-	case -36:
-		goon_reach_floor_level(object);
-		break;
-	case -118:
-	case -34:
-	case -14:
-		goon_entrance_end(object);
-		break;
-	case -82:
-	case -32:
-		goon_step_out_set_up(object);
-		break;
-	case -44:
-		goon_step_out_check(object);
-		break;
-	case -42:
-		goon_step_out_pose(object);
-		break;
-	case -40:
-		goon_step_out_pose_end(object);
-		break;
-	case -38:
-	case -18:
-		goon_walk_up_start(object);
-		break;
-	case -30:
-		goon_walk_up_step(object);
-		break;
-	case -20:
-		goon_walk_up_show(object);
-		break;
-	case -16:
-		goon_walk_up_reach_floor(object);
-		break;
-	case -12:
-		goon_striker_from_side_set_up(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2574,108 +1108,17 @@ uint32_t shovel_goon_rush_in(struct object *object, uint8_t state)
 	case 2:
 		shovel_goon_rush_in_step(object);
 		break;
-	case -84:
-	case -28:
-	case -8:
 	case 4:
-	case 20:
-	case 32:
-	case 48:
-	case 74:
-	case 108:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -82:
-	case -26:
-	case -6:
 	case 6:
-	case 22:
-	case 34:
-	case 50:
-	case 76:
-	case 110:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -80:
-	case -24:
-	case -4:
 	case 8:
-	case 24:
-	case 36:
-	case 52:
-	case 78:
-	case 112:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -78:
-	case -22:
-	case -2:
 	case 10:
-	case 26:
-	case 38:
-	case 54:
-	case 80:
-	case 114:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		shovel_goon_rush_in_start(object);
-		break;
-	case 14:
-		shovel_goon_rush_in_swing(object);
-		break;
-	case 16:
-		goon_striker_rush_in_set_up(object);
-		break;
-	case -10:
-	case 18:
-	case 30:
-		goon_rush_in_step(object);
-		break;
-	case 28:
-		goon_rush_in_set_up(object);
-		break;
-	case 40:
-		goon_rush_in_start(object);
-		break;
-	case 42:
-		goon_rush_in_run(object);
-		break;
-	case 44:
-		goon_from_back_set_up(object);
-		break;
-	case 46:
-		goon_from_back_step(object);
-		break;
-	case 56:
-		goon_from_back_place(object);
-		break;
-	case 58:
-		goon_from_back_reach_floor(object);
-		break;
-	case 60:
-		goon_from_back_wait(object);
-		break;
-	case -32:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -30:
-		hat_goon_run_across_step(object);
-		break;
-	case -20:
-		hat_goon_run_across_pose(object);
-		break;
-	case -18:
-		hat_goon_run_across_wait(object);
-		break;
-	case -16:
-		hat_goon_run_across_run(object);
-		break;
-	case -14:
-		hat_goon_run_across_running();
-		break;
-	case -12:
-		umbrella_goon_rush_in_set_up(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2698,114 +1141,19 @@ uint32_t umbrella_goon_rush_in(struct object *object, uint8_t state)
 		umbrella_goon_rush_in_set_up(object);
 		break;
 	case 2:
-	case 30:
-	case 42:
 		goon_rush_in_step(object);
 		break;
-	case -128:
-	case -72:
-	case -16:
 	case 4:
-	case 16:
-	case 32:
-	case 44:
-	case 60:
-	case 86:
-	case 120:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -126:
-	case -70:
-	case -14:
 	case 6:
-	case 18:
-	case 34:
-	case 46:
-	case 62:
-	case 88:
-	case 122:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -124:
-	case -68:
-	case -12:
 	case 8:
-	case 20:
-	case 36:
-	case 48:
-	case 64:
-	case 90:
-	case 124:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -122:
-	case -66:
-	case -10:
 	case 10:
-	case 22:
-	case 38:
-	case 50:
-	case 66:
-	case 92:
-	case 126:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case 14:
-		shovel_goon_rush_in_step(object);
-		break;
-	case 24:
-		shovel_goon_rush_in_start(object);
-		break;
-	case 26:
-		shovel_goon_rush_in_swing(object);
-		break;
-	case 28:
-		goon_striker_rush_in_set_up(object);
-		break;
-	case 40:
-		goon_rush_in_set_up(object);
-		break;
-	case 52:
-		goon_rush_in_start(object);
-		break;
-	case 54:
-		goon_rush_in_run(object);
-		break;
-	case 56:
-		goon_from_back_set_up(object);
-		break;
-	case 58:
-		goon_from_back_step(object);
-		break;
-	case 68:
-		goon_from_back_place(object);
-		break;
-	case 70:
-		goon_from_back_reach_floor(object);
-		break;
-	case 72:
-		goon_from_back_wait(object);
-		break;
-	case -20:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -18:
-		hat_goon_run_across_step(object);
-		break;
-	case -8:
-		hat_goon_run_across_pose(object);
-		break;
-	case -6:
-		hat_goon_run_across_wait(object);
-		break;
-	case -4:
-		hat_goon_run_across_run(object);
-		break;
-	case -2:
-		hat_goon_run_across_running();
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -2828,92 +1176,19 @@ uint32_t goon_striker_from_side(struct object *object, uint8_t state)
 		goon_striker_from_side_set_up(object);
 		break;
 	case 2:
-	case 14:
 		goon_from_side_step(object);
 		break;
-	case -100:
-	case -78:
-	case -66:
-	case -16:
 	case 4:
-	case 16:
-	case 38:
-	case 64:
-	case 112:
-		vector_enemy_think(object, &ignored16, &ignored);
+		vector_enemy_think(object);
 		break;
-	case -98:
-	case -76:
-	case -64:
-	case -14:
 	case 6:
-	case 18:
-	case 40:
-	case 66:
-	case 114:
 		vector_enemy_act(object, &ignored16, &ignored);
 		break;
-	case -96:
-	case -74:
-	case -62:
-	case -12:
 	case 8:
-	case 20:
-	case 42:
-	case 68:
-	case 116:
 		vector_enemy_react(object, &ignored16, &ignored);
 		break;
-	case -128:
-	case -94:
-	case -72:
-	case -60:
-	case -10:
 	case 10:
-	case 22:
-	case 44:
-	case 70:
-	case 118:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 12:
-		goon_from_side_set_up(object);
-		break;
-	case -108:
-	case -88:
-	case -24:
-		goon_reach_floor_level(object);
-		break;
-	case -106:
-	case -22:
-	case -2:
-		goon_entrance_end(object);
-		break;
-	case -70:
-	case -20:
-		goon_step_out_set_up(object);
-		break;
-	case -32:
-		goon_step_out_check(object);
-		break;
-	case -30:
-		goon_step_out_pose(object);
-		break;
-	case -28:
-		goon_step_out_pose_end(object);
-		break;
-	case -26:
-	case -6:
-		goon_walk_up_start(object);
-		break;
-	case -18:
-		goon_walk_up_step(object);
-		break;
-	case -8:
-		goon_walk_up_show(object);
-		break;
-	case -4:
-		goon_walk_up_reach_floor(object);
+		vector_enemy_climb(object);
 		break;
 	}
 	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
@@ -3137,8 +1412,6 @@ void goon_descent_set_up(struct object *object)
 /* Its entrance (state 1): runs its step (field 29) and faces the way it moves. */
 void goon_descent_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -3149,65 +1422,6 @@ void goon_descent_step(struct object *object)
 		break;
 	case 2:
 		goon_descent_land(object);
-		break;
-	case -112:
-	case -100:
-	case -88:
-	case -76:
-	case -64:
-	case -8:
-	case 48:
-	case 68:
-	case 80:
-	case 96:
-	case 108:
-	case 124:
-		vector_enemy_think(object, &ignored16, &ignored);
-		break;
-	case -110:
-	case -98:
-	case -86:
-	case -74:
-	case -62:
-	case -6:
-	case 50:
-	case 70:
-	case 82:
-	case 98:
-	case 110:
-	case 126:
-		vector_enemy_act(object, &ignored16, &ignored);
-		break;
-	case -108:
-	case -84:
-	case -72:
-	case -60:
-	case -4:
-	case 52:
-	case 72:
-	case 84:
-	case 100:
-	case 112:
-		vector_enemy_react(object, &ignored16, &ignored);
-		break;
-	case -106:
-	case -94:
-	case -82:
-	case -70:
-	case -58:
-	case -2:
-	case 54:
-	case 74:
-	case 86:
-	case 102:
-	case 114:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case -12:
-		goon_descent_set_up(object);
-		break;
-	case -10:
-		goon_descent_step(object);
 		break;
 	}
 	vector_face_direction(object);
@@ -3248,13 +1462,13 @@ void goon_descent_land(struct object *object)
 	struct object *nearest_player = NULL;
 	uint8_t target_direction = 0;
 
-	vector_apply_gravity(object, &direction, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	target_direction = object->target_direction;
-	direction = (direction & 0xFFu) | ((uint32_t)target_direction << 8);
+	direction = (uint32_t)target_direction << 8;
 	vector_set_walk_speed_by_direction(object, direction);
 	vector_face_direction(object);
 	object->state = 2u;
@@ -3277,8 +1491,6 @@ void hat_goon_run_across_set_up(struct object *object)
 /* Its entrance (state 1): runs its step and takes the floor's priority and height under it. */
 void hat_goon_run_across_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -3295,105 +1507,6 @@ void hat_goon_run_across_step(struct object *object)
 		break;
 	case 6:
 		hat_goon_run_across_running();
-		break;
-	case 8:
-		umbrella_goon_rush_in_set_up(object);
-		break;
-	case 10:
-	case 38:
-	case 50:
-		goon_rush_in_step(object);
-		break;
-	case -120:
-	case -64:
-	case -8:
-	case 12:
-	case 24:
-	case 40:
-	case 52:
-	case 68:
-	case 94:
-		vector_enemy_think(object, &ignored16, &ignored);
-		break;
-	case -118:
-	case -62:
-	case -6:
-	case 14:
-	case 26:
-	case 42:
-	case 54:
-	case 70:
-	case 96:
-		vector_enemy_act(object, &ignored16, &ignored);
-		break;
-	case -128:
-	case -116:
-	case -60:
-	case -4:
-	case 16:
-	case 28:
-	case 44:
-	case 56:
-	case 72:
-	case 98:
-		vector_enemy_react(object, &ignored16, &ignored);
-		break;
-	case -126:
-	case -114:
-	case -58:
-	case -2:
-	case 18:
-	case 30:
-	case 46:
-	case 58:
-	case 74:
-	case 100:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 20:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case 22:
-		shovel_goon_rush_in_step(object);
-		break;
-	case 32:
-		shovel_goon_rush_in_start(object);
-		break;
-	case 34:
-		shovel_goon_rush_in_swing(object);
-		break;
-	case 36:
-		goon_striker_rush_in_set_up(object);
-		break;
-	case 48:
-		goon_rush_in_set_up(object);
-		break;
-	case 60:
-		goon_rush_in_start(object);
-		break;
-	case 62:
-		goon_rush_in_run(object);
-		break;
-	case 64:
-		goon_from_back_set_up(object);
-		break;
-	case 66:
-		goon_from_back_step(object);
-		break;
-	case 76:
-		goon_from_back_place(object);
-		break;
-	case 78:
-		goon_from_back_reach_floor(object);
-		break;
-	case 80:
-		goon_from_back_wait(object);
-		break;
-	case -12:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -10:
-		hat_goon_run_across_step(object);
 		break;
 	}
 	goon_follow_floor(object);
@@ -3478,8 +1591,6 @@ void shovel_goon_rush_in_set_up(struct object *object)
 /* Its entrance (state 1): runs its step and takes the floor's priority and height under it. */
 void shovel_goon_rush_in_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -3490,109 +1601,6 @@ void shovel_goon_rush_in_step(struct object *object)
 		break;
 	case 2:
 		shovel_goon_rush_in_swing(object);
-		break;
-	case 4:
-		goon_striker_rush_in_set_up(object);
-		break;
-	case -22:
-	case 6:
-	case 18:
-		goon_rush_in_step(object);
-		break;
-	case -96:
-	case -40:
-	case -20:
-	case -8:
-	case 8:
-	case 20:
-	case 36:
-	case 62:
-	case 96:
-		vector_enemy_think(object, &ignored16, &ignored);
-		break;
-	case -94:
-	case -38:
-	case -18:
-	case -6:
-	case 10:
-	case 22:
-	case 38:
-	case 64:
-	case 98:
-		vector_enemy_act(object, &ignored16, &ignored);
-		break;
-	case -92:
-	case -36:
-	case -16:
-	case -4:
-	case 12:
-	case 24:
-	case 40:
-	case 66:
-	case 100:
-		vector_enemy_react(object, &ignored16, &ignored);
-		break;
-	case -90:
-	case -34:
-	case -14:
-	case -2:
-	case 14:
-	case 26:
-	case 42:
-	case 68:
-	case 102:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 16:
-		goon_rush_in_set_up(object);
-		break;
-	case 28:
-		goon_rush_in_start(object);
-		break;
-	case 30:
-		goon_rush_in_run(object);
-		break;
-	case 32:
-		goon_from_back_set_up(object);
-		break;
-	case 34:
-		goon_from_back_step(object);
-		break;
-	case 44:
-		goon_from_back_place(object);
-		break;
-	case 46:
-		goon_from_back_reach_floor(object);
-		break;
-	case 48:
-		goon_from_back_wait(object);
-		break;
-	case -44:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -42:
-		hat_goon_run_across_step(object);
-		break;
-	case -32:
-		hat_goon_run_across_pose(object);
-		break;
-	case -30:
-		hat_goon_run_across_wait(object);
-		break;
-	case -28:
-		hat_goon_run_across_run(object);
-		break;
-	case -26:
-		hat_goon_run_across_running();
-		break;
-	case -24:
-		umbrella_goon_rush_in_set_up(object);
-		break;
-	case -12:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case -10:
-		shovel_goon_rush_in_step(object);
 		break;
 	}
 	goon_follow_floor(object);
@@ -3672,8 +1680,6 @@ void goon_rush_in_set_up(struct object *object)
 /* The rush in (state 1): runs its step and takes the floor's priority and height under it. */
 void goon_rush_in_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -3684,113 +1690,6 @@ void goon_rush_in_step(struct object *object)
 		break;
 	case 2:
 		goon_rush_in_run(object);
-		break;
-	case 4:
-		goon_from_back_set_up(object);
-		break;
-	case 6:
-		goon_from_back_step(object);
-		break;
-	case -124:
-	case -68:
-	case -48:
-	case -36:
-	case -20:
-	case -8:
-	case 8:
-	case 34:
-	case 68:
-	case 110:
-		vector_enemy_think(object, &ignored16, &ignored);
-		break;
-	case -122:
-	case -66:
-	case -46:
-	case -34:
-	case -18:
-	case -6:
-	case 10:
-	case 36:
-	case 70:
-	case 112:
-		vector_enemy_act(object, &ignored16, &ignored);
-		break;
-	case -120:
-	case -64:
-	case -44:
-	case -32:
-	case -16:
-	case -4:
-	case 12:
-	case 38:
-	case 72:
-	case 114:
-		vector_enemy_react(object, &ignored16, &ignored);
-		break;
-	case -118:
-	case -62:
-	case -42:
-	case -30:
-	case -14:
-	case -2:
-	case 14:
-	case 40:
-	case 74:
-	case 116:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		break;
-	case 16:
-		goon_from_back_place(object);
-		break;
-	case 18:
-		goon_from_back_reach_floor(object);
-		break;
-	case 20:
-		goon_from_back_wait(object);
-		break;
-	case -72:
-		hat_goon_run_across_set_up(object);
-		break;
-	case -70:
-		hat_goon_run_across_step(object);
-		break;
-	case -60:
-		hat_goon_run_across_pose(object);
-		break;
-	case -58:
-		hat_goon_run_across_wait(object);
-		break;
-	case -56:
-		hat_goon_run_across_run(object);
-		break;
-	case -54:
-		hat_goon_run_across_running();
-		break;
-	case -52:
-		umbrella_goon_rush_in_set_up(object);
-		break;
-	case -50:
-	case -22:
-	case -10:
-		goon_rush_in_step(object);
-		break;
-	case -40:
-		shovel_goon_rush_in_set_up(object);
-		break;
-	case -38:
-		shovel_goon_rush_in_step(object);
-		break;
-	case -28:
-		shovel_goon_rush_in_start(object);
-		break;
-	case -26:
-		shovel_goon_rush_in_swing(object);
-		break;
-	case -24:
-		goon_striker_rush_in_set_up(object);
-		break;
-	case -12:
-		goon_rush_in_set_up(object);
 		break;
 	}
 	goon_follow_floor(object);
@@ -3858,126 +1757,21 @@ void goon_from_back_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_from_back_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			goon_from_back_place(object);
-			return;
-		case 2:
-			goon_from_back_reach_floor(object);
-			return;
-		case 4:
-			break;
-		case -84:
-		case -64:
-		case -52:
-		case -36:
-		case -24:
-		case -8:
-		case 18:
-		case 52:
-		case 94:
-			vector_enemy_think(object, &ignored16, &ignored);
-			return;
-		case -82:
-		case -62:
-		case -50:
-		case -34:
-		case -22:
-		case -6:
-		case 20:
-		case 54:
-		case 96:
-			vector_enemy_act(object, &ignored16, &ignored);
-			return;
-		case -80:
-		case -60:
-		case -48:
-		case -32:
-		case -20:
-		case -4:
-		case 22:
-		case 56:
-		case 98:
-			vector_enemy_react(object, &ignored16, &ignored);
-			return;
-		case -78:
-		case -58:
-		case -46:
-		case -30:
-		case -18:
-		case -2:
-		case 24:
-		case 58:
-		case 100:
-			vector_enemy_climb(object, &ignored16, &ignored);
-			return;
-		case -88:
-			hat_goon_run_across_set_up(object);
-			return;
-		case -86:
-			hat_goon_run_across_step(object);
-			return;
-		case -76:
-			hat_goon_run_across_pose(object);
-			return;
-		case -74:
-			hat_goon_run_across_wait(object);
-			return;
-		case -72:
-			hat_goon_run_across_run(object);
-			return;
-		case -70:
-			hat_goon_run_across_running();
-			return;
-		case -68:
-			umbrella_goon_rush_in_set_up(object);
-			return;
-		case -66:
-		case -38:
-		case -26:
-			goon_rush_in_step(object);
-			return;
-		case -56:
-			shovel_goon_rush_in_set_up(object);
-			return;
-		case -54:
-			shovel_goon_rush_in_step(object);
-			return;
-		case -44:
-			shovel_goon_rush_in_start(object);
-			return;
-		case -42:
-			shovel_goon_rush_in_swing(object);
-			return;
-		case -40:
-			goon_striker_rush_in_set_up(object);
-			return;
-		case -28:
-			goon_rush_in_set_up(object);
-			return;
-		case -16:
-			goon_rush_in_start(object);
-			return;
-		case -14:
-			goon_rush_in_run(object);
-			return;
-		case -12:
-			goon_from_back_set_up(object);
-			return;
-		case -10:
-			continue;
-		}
-		break;
+	case 0:
+		goon_from_back_place(object);
+		return;
+	case 2:
+		goon_from_back_reach_floor(object);
+		return;
+	case 4:
+		goon_from_back_wait(object);
+		return;
 	}
-	goon_from_back_wait(object);
 }
 
 /* Step 0: at the x goon_from_back_xs gives, at the back (y 50), coming forward. */
@@ -4076,8 +1870,6 @@ void hat_goon_waiting_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void hat_goon_waiting_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -4093,75 +1885,10 @@ void hat_goon_waiting_step(struct object *object)
 		hat_goon_waiting_step_forward(object);
 		return;
 	case 6:
-	case 48:
-	case 82:
-	case 102:
 		goon_reach_floor_level(object);
 		return;
 	case 8:
-	case 50:
-	case 84:
 		goon_entrance_end(object);
-		return;
-	case 10:
-		goon_walk_in_set_up(object);
-		return;
-	case 12:
-		goon_walk_in_step(object);
-		return;
-	case -122:
-	case -102:
-	case -90:
-	case -74:
-	case -62:
-	case -46:
-	case -20:
-	case 14:
-	case 56:
-	case 90:
-	case 112:
-	case 124:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -120:
-	case -100:
-	case -88:
-	case -72:
-	case -60:
-	case -44:
-	case -18:
-	case 16:
-	case 58:
-	case 92:
-	case 114:
-	case 126:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -118:
-	case -98:
-	case -86:
-	case -70:
-	case -58:
-	case -42:
-	case -16:
-	case 18:
-	case 60:
-	case 94:
-	case 116:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -116:
-	case -96:
-	case -84:
-	case -68:
-	case -56:
-	case -40:
-	case -14:
-	case 20:
-	case 62:
-	case 96:
-	case 118:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -4281,8 +2008,6 @@ void goon_walk_in_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_walk_in_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -4294,69 +2019,11 @@ void goon_walk_in_step(struct object *object)
 	case 2:
 		goon_walk_in_go(object);
 		return;
-	case -38:
 	case 4:
-	case 38:
-	case 58:
-	case 122:
 		goon_reach_floor_level(object);
 		return;
-	case -36:
 	case 6:
-	case 40:
-	case 124:
 		goon_entrance_end(object);
-		return;
-	case 8:
-		goon_delayed_set_up(object);
-		return;
-	case 10:
-		goon_delayed_step(object);
-		return;
-	case -118:
-	case -106:
-	case -90:
-	case -64:
-	case -30:
-	case 12:
-	case 46:
-	case 68:
-	case 80:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -116:
-	case -104:
-	case -88:
-	case -62:
-	case -28:
-	case 14:
-	case 48:
-	case 70:
-	case 82:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -114:
-	case -102:
-	case -86:
-	case -60:
-	case -26:
-	case 16:
-	case 50:
-	case 72:
-	case 84:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -128:
-	case -112:
-	case -100:
-	case -84:
-	case -58:
-	case -24:
-	case 18:
-	case 52:
-	case 74:
-	case 86:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -4473,114 +2140,19 @@ void goon_delayed_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_delayed_step(struct object *object)
 {
-	uint32_t zero = 0, negative = 0;
-	uint16_t hitter = 0, ignored16 = 0;
-	uint32_t ignored = 0;
-	uint8_t action_step = 0, step_offset = 0;
+	uint8_t action_step = 0;
 
-	hitter = goon_delayed_steps_ADDRESS;
 	action_step = object->action_step;
-	step_offset = (uint32_t)action_step << 1;
-	negative = step_offset >> 7;
-	zero = step_offset == 0u;
-	switch ((int8_t)step_offset)
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
 		goon_delayed_start(object);
 		return;
-	case -74:
-	case -32:
 	case 2:
-	case 22:
-	case 86:
 		goon_reach_floor_level(object);
 		return;
-	case -72:
-	case -30:
 	case 4:
-	case 88:
-	case 108:
 		goon_entrance_end(object);
-		return;
-	case 6:
-		shovel_goon_step_out_set_up(object);
-		return;
-	case 8:
-		shovel_goon_step_out_step(object);
-		return;
-	case -126:
-	case -100:
-	case -66:
-	case -24:
-	case 10:
-	case 32:
-	case 44:
-	case 94:
-	case 114:
-	case 126:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -124:
-	case -98:
-	case -64:
-	case -22:
-	case 12:
-	case 34:
-	case 46:
-	case 96:
-	case 116:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -122:
-	case -96:
-	case -62:
-	case -20:
-	case 14:
-	case 36:
-	case 48:
-	case 98:
-	case 118:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -120:
-	case -94:
-	case -60:
-	case -18:
-	case 16:
-	case 38:
-	case 50:
-	case 100:
-	case 120:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		return;
-	case 18:
-		shovel_goon_step_out_show(object);
-		return;
-	case 20:
-		shovel_goon_step_out_walk(object);
-		return;
-	case 24:
-		shovel_goon_step_out_pause(object);
-		return;
-	case 26:
-		shovel_goon_step_out_arm(object);
-		return;
-	case 28:
-		hat_goon_step_out_set_up(object);
-		return;
-	case 30:
-	case 42:
-		goon_step_out_step(object);
-		return;
-	case 40:
-	case 90:
-		goon_step_out_set_up(object);
-		return;
-	case -14:
-	case -10:
-	case -6:
-	case -2:
-		enemy_set_knock_direction(object, OBJECT(hitter), zero, negative);
 		return;
 	}
 }
@@ -4630,118 +2202,27 @@ void shovel_goon_step_out_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void shovel_goon_step_out_step(struct object *object)
 {
-	uint32_t zero = 0, negative = 0;
-	uint16_t hitter = 0, ignored16 = 0;
-	uint32_t ignored = 0;
-	uint8_t action_step = 0, step_offset = 0;
+	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		hitter = shovel_goon_step_out_steps_ADDRESS;
-		action_step = object->action_step;
-		step_offset = (uint32_t)action_step << 1;
-		negative = step_offset >> 7;
-		zero = step_offset == 0u;
-		switch ((int8_t)step_offset)
-		{
-		case 0:
-			shovel_goon_step_out_show(object);
-			return;
-		case 2:
-			shovel_goon_step_out_walk(object);
-			return;
-		case -92:
-		case -50:
-		case -16:
-		case 4:
-		case 68:
-			goon_reach_floor_level(object);
-			return;
-		case 6:
-			shovel_goon_step_out_pause(object);
-			return;
-		case 8:
-			shovel_goon_step_out_arm(object);
-			return;
-		case 10:
-			hat_goon_step_out_set_up(object);
-			return;
-		case 12:
-		case 24:
-			goon_step_out_step(object);
-			return;
-		case -118:
-		case -84:
-		case -42:
-		case -8:
-		case 14:
-		case 26:
-		case 76:
-		case 96:
-		case 108:
-			vector_enemy_think(object, &ignored16, &ignored);
-			return;
-		case -116:
-		case -82:
-		case -40:
-		case -6:
-		case 16:
-		case 28:
-		case 78:
-		case 98:
-		case 110:
-			vector_enemy_act(object, &ignored16, &ignored);
-			return;
-		case -114:
-		case -80:
-		case -38:
-		case -4:
-		case 18:
-		case 30:
-		case 80:
-		case 100:
-		case 112:
-			vector_enemy_react(object, &ignored16, &ignored);
-			return;
-		case -112:
-		case -78:
-		case -36:
-		case -2:
-		case 20:
-		case 32:
-		case 82:
-		case 102:
-		case 114:
-			vector_enemy_climb(object, &ignored16, &ignored);
-			return;
-		case 22:
-		case 72:
-			break;
-		case -90:
-		case -48:
-		case -14:
-		case 70:
-		case 90:
-			goon_entrance_end(object);
-			return;
-		case -32:
-		case -28:
-		case -24:
-		case -20:
-			enemy_set_knock_direction(object, OBJECT(hitter), zero, negative);
-			return;
-		case -18:
-			goon_delayed_start(object);
-			return;
-		case -12:
-			shovel_goon_step_out_set_up(object);
-			return;
-		case -10:
-			continue;
-		}
-		break;
+	case 0:
+		shovel_goon_step_out_show(object);
+		return;
+	case 2:
+		shovel_goon_step_out_walk(object);
+		return;
+	case 4:
+		goon_reach_floor_level(object);
+		return;
+	case 6:
+		shovel_goon_step_out_pause(object);
+		return;
+	case 8:
+		shovel_goon_step_out_arm(object);
+		return;
 	}
-	goon_step_out_set_up(object);
 }
 
 /* Step 0: takes its nearest player and is shown, its animation started again. */
@@ -4857,8 +2338,6 @@ void goon_follow_floor(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_step_out_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -4874,87 +2353,13 @@ void goon_step_out_step(struct object *object)
 		goon_step_out_pose_end(object);
 		return;
 	case 6:
-	case 26:
 		goon_walk_up_start(object);
 		return;
-	case -110:
-	case -76:
-	case -56:
 	case 8:
 		goon_reach_floor_level(object);
 		return;
-	case -108:
-	case -74:
 	case 10:
-	case 30:
 		goon_entrance_end(object);
-		return;
-	case -38:
-	case 12:
-		goon_step_out_set_up(object);
-		return;
-	case 14:
-		goon_walk_up_step(object);
-		return;
-	case -102:
-	case -68:
-	case -46:
-	case -34:
-	case 16:
-	case 36:
-	case 48:
-	case 70:
-	case 96:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -100:
-	case -66:
-	case -44:
-	case -32:
-	case 18:
-	case 38:
-	case 50:
-	case 72:
-	case 98:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -98:
-	case -64:
-	case -42:
-	case -30:
-	case 20:
-	case 40:
-	case 52:
-	case 74:
-	case 100:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -96:
-	case -62:
-	case -40:
-	case -28:
-	case 22:
-	case 42:
-	case 54:
-	case 76:
-	case 102:
-		vector_enemy_climb(object, &ignored16, &ignored);
-		return;
-	case 24:
-		goon_walk_up_show(object);
-		return;
-	case 28:
-		goon_walk_up_reach_floor(object);
-		return;
-	case 32:
-		goon_striker_from_side_set_up(object);
-		return;
-	case 34:
-	case 46:
-		goon_from_side_step(object);
-		return;
-	case 44:
-		goon_from_side_set_up(object);
 		return;
 	}
 }
@@ -5023,111 +2428,24 @@ void goon_walk_up_start(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_walk_up_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			goon_walk_up_show(object);
-			return;
-		case -18:
-		case 2:
-			goon_walk_up_start(object);
-			return;
-		case 4:
-			goon_walk_up_reach_floor(object);
-			return;
-		case -98:
-		case -14:
-		case 6:
-			goon_entrance_end(object);
-			return;
-		case 8:
-			goon_striker_from_side_set_up(object);
-			return;
-		case 10:
-		case 22:
-			goon_from_side_step(object);
-			return;
-		case -126:
-		case -92:
-		case -70:
-		case -58:
-		case -8:
-		case 12:
-		case 24:
-		case 46:
-		case 72:
-		case 120:
-			vector_enemy_think(object, &ignored16, &ignored);
-			return;
-		case -124:
-		case -90:
-		case -68:
-		case -56:
-		case -6:
-		case 14:
-		case 26:
-		case 48:
-		case 74:
-		case 122:
-			vector_enemy_act(object, &ignored16, &ignored);
-			return;
-		case -122:
-		case -88:
-		case -66:
-		case -54:
-		case -4:
-		case 16:
-		case 28:
-		case 50:
-		case 76:
-		case 124:
-			vector_enemy_react(object, &ignored16, &ignored);
-			return;
-		case -120:
-		case -86:
-		case -64:
-		case -52:
-		case -2:
-		case 18:
-		case 30:
-		case 52:
-		case 78:
-		case 126:
-			vector_enemy_climb(object, &ignored16, &ignored);
-			return;
-		case 20:
-			break;
-		case -100:
-		case -80:
-		case -16:
-			goon_reach_floor_level(object);
-			return;
-		case -62:
-		case -12:
-			goon_step_out_set_up(object);
-			return;
-		case -24:
-			goon_step_out_check(object);
-			return;
-		case -22:
-			goon_step_out_pose(object);
-			return;
-		case -20:
-			goon_step_out_pose_end(object);
-			return;
-		case -10:
-			continue;
-		}
-		break;
+	case 0:
+		goon_walk_up_show(object);
+		return;
+	case 2:
+		goon_walk_up_start(object);
+		return;
+	case 4:
+		goon_walk_up_reach_floor(object);
+		return;
+	case 6:
+		goon_entrance_end(object);
+		return;
 	}
-	goon_from_side_set_up(object);
 }
 
 /* Step 0: shown, behind the layers' front (priority 10). */
@@ -5206,8 +2524,6 @@ void goon_from_side_place(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_from_side_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -5217,66 +2533,10 @@ void goon_from_side_step(struct object *object)
 		goon_from_side_walk(object);
 		return;
 	case 2:
-	case 28:
 		goon_reach_floor(object);
 		return;
 	case 4:
-	case 30:
 		goon_wait_on_floor(object);
-		return;
-	case 6:
-		goon_run_in_set_up(object);
-		return;
-	case 8:
-		goon_run_in_step(object);
-		return;
-	case -128:
-	case -106:
-	case -94:
-	case -44:
-	case -24:
-	case -12:
-	case 10:
-	case 36:
-	case 84:
-	case 108:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -126:
-	case -104:
-	case -92:
-	case -42:
-	case -22:
-	case -10:
-	case 12:
-	case 38:
-	case 86:
-	case 110:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -124:
-	case -102:
-	case -90:
-	case -40:
-	case -20:
-	case -8:
-	case 14:
-	case 40:
-	case 88:
-	case 112:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -122:
-	case -100:
-	case -88:
-	case -38:
-	case -18:
-	case -6:
-	case 16:
-	case 42:
-	case 90:
-	case 114:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -5325,8 +2585,6 @@ void goon_run_in_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_run_in_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -5335,61 +2593,11 @@ void goon_run_in_step(struct object *object)
 	case 0:
 		goon_run_in_go(object);
 		return;
-	case -24:
 	case 2:
 		goon_reach_floor(object);
 		return;
-	case -22:
 	case 4:
 		goon_wait_on_floor(object);
-		return;
-	case 6:
-		hat_goon_jump_in_set_up(object);
-		return;
-	case 8:
-		hat_goon_jump_in_step(object);
-		return;
-	case -120:
-	case -70:
-	case -50:
-	case -38:
-	case -16:
-	case 10:
-	case 58:
-	case 82:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -118:
-	case -68:
-	case -48:
-	case -36:
-	case -14:
-	case 12:
-	case 60:
-	case 84:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -128:
-	case -116:
-	case -66:
-	case -46:
-	case -34:
-	case -12:
-	case 14:
-	case 62:
-	case 86:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -126:
-	case -114:
-	case -64:
-	case -44:
-	case -32:
-	case -10:
-	case 16:
-	case 64:
-	case 88:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -5482,15 +2690,12 @@ void hat_goon_jump_in_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void hat_goon_jump_in_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
-	case 28:
 		goon_wait_for_scroll(object);
 		return;
 	case 2:
@@ -5503,54 +2708,10 @@ void hat_goon_jump_in_step(struct object *object)
 		hat_goon_jump_in_fly(object);
 		return;
 	case 8:
-	case 32:
 		goon_stop_and_fall(object);
 		return;
 	case 10:
-	case 34:
 		goon_fall_to_floor(object);
-		return;
-	case 12:
-		goon_drop_set_up(object);
-		return;
-	case 14:
-		goon_drop_step(object);
-		return;
-	case -112:
-	case -92:
-	case -80:
-	case -58:
-	case -32:
-	case 16:
-	case 40:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -110:
-	case -90:
-	case -78:
-	case -56:
-	case -30:
-	case 18:
-	case 42:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -108:
-	case -88:
-	case -76:
-	case -54:
-	case -28:
-	case 20:
-	case 44:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -106:
-	case -86:
-	case -74:
-	case -52:
-	case -26:
-	case 22:
-	case 46:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -5649,10 +2810,9 @@ void goon_stop_and_fall(struct object *object)
 void goon_fall_to_floor(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->x_speed = 0;
@@ -5692,65 +2852,22 @@ void goon_drop_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_drop_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-	case -28:
 	case 0:
 		goon_wait_for_scroll(object);
 		return;
 	case 2:
 		goon_drop_show(object);
 		return;
-	case -20:
 	case 4:
 		goon_stop_and_fall(object);
 		return;
-	case -18:
 	case 6:
 		goon_fall_to_floor(object);
-		return;
-	case 8:
-		umbrella_goon_float_down_set_up(object);
-		return;
-	case 10:
-		umbrella_goon_float_down_step(object);
-		return;
-	case -120:
-	case -108:
-	case -86:
-	case -60:
-	case -12:
-	case 12:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -118:
-	case -106:
-	case -84:
-	case -58:
-	case -10:
-	case 14:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -116:
-	case -104:
-	case -82:
-	case -56:
-	case -8:
-	case 16:
-		vector_enemy_react(object, &ignored16, &ignored);
-		return;
-	case -114:
-	case -102:
-	case -80:
-	case -54:
-	case -6:
-	case 18:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -6028,56 +3145,21 @@ void goon_bomb_run_in_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_bomb_run_in_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			goon_bomb_run_in_stop(object);
-			return;
-		case 2:
-			goon_bomb_run_in_throw(object);
-			return;
-		case 4:
-			break;
-		case -8:
-		case 32:
-		case 44:
-		case 64:
-		case 84:
-			vector_enemy_think(object, &ignored16, &ignored);
-			return;
-		case -6:
-		case 34:
-		case 46:
-		case 66:
-		case 86:
-			vector_enemy_act(object, &ignored16, &ignored);
-			return;
-		case -2:
-		case 38:
-		case 50:
-		case 70:
-		case 90:
-			vector_enemy_climb(object, &ignored16, &ignored);
-			return;
-		case -12:
-			goon_bomb_run_in_set_up(object);
-			return;
-		case -10:
-			continue;
-		case -4:
-			vector_enemy_react(object, &ignored16, &ignored);
-			return;
-		}
-		break;
+	case 0:
+		goon_bomb_run_in_stop(object);
+		return;
+	case 2:
+		goon_bomb_run_in_throw(object);
+		return;
+	case 4:
+		goon_bomb_run_in_end(object);
+		return;
 	}
-	goon_bomb_run_in_end(object);
 }
 
 /* Step 0: after its run stops (animation A9) facing its nearest player. */
@@ -6189,8 +3271,6 @@ void goon_jump_in_run(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_jump_in_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -6201,39 +3281,6 @@ void goon_jump_in_step(struct object *object)
 		return;
 	case 2:
 		goon_jump_in_land(object);
-		return;
-	case 4:
-		goon_from_below_set_up(object);
-		return;
-	case 6:
-		goon_from_below_step(object);
-		return;
-	case -64:
-	case -24:
-	case -12:
-	case 8:
-	case 28:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -62:
-	case -22:
-	case -10:
-	case 10:
-	case 30:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -20:
-	case -8:
-	case 12:
-	case 32:
-		enemy_react_with_pits(object);
-		return;
-	case -58:
-	case -18:
-	case -6:
-	case 14:
-	case 34:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -6270,9 +3317,8 @@ void goon_jump_in_leap(struct object *object)
 void goon_jump_in_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->flags = 0xC0u;
@@ -6313,8 +3359,6 @@ void goon_from_below_set_up(struct object *object)
 /* Its entrance (state 1): runs its step. */
 void goon_from_below_step(struct object *object)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -6325,39 +3369,6 @@ void goon_from_below_step(struct object *object)
 		return;
 	case 2:
 		goon_from_below_land(object);
-		return;
-	case 4:
-		cemetery_umbrella_goon_set_up(object);
-		return;
-	case 6:
-		cemetery_umbrella_goon_float_down(object);
-		return;
-	case -84:
-	case -44:
-	case -32:
-	case -12:
-	case 8:
-		vector_enemy_think(object, &ignored16, &ignored);
-		return;
-	case -82:
-	case -42:
-	case -30:
-	case -10:
-	case 10:
-		vector_enemy_act(object, &ignored16, &ignored);
-		return;
-	case -40:
-	case -28:
-	case -8:
-	case 12:
-		enemy_react_with_pits(object);
-		return;
-	case -78:
-	case -38:
-	case -26:
-	case -6:
-	case 14:
-		vector_enemy_climb(object, &ignored16, &ignored);
 		return;
 	}
 }
@@ -6399,9 +3410,8 @@ void goon_from_below_leap(struct object *object)
 void goon_from_below_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->flags = 0xC0u;

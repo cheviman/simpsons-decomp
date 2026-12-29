@@ -17,7 +17,7 @@ void burns_robot_run(struct object *robot)
 {
 	uint32_t negative = 0;
 	uint8_t cell = 0, look_ahead_high = 0, look_ahead_low = 0;
-	uint16_t floor_cell = 0, handlers = 0;
+	uint16_t floor_cell = 0;
 	uint8_t state = 0, state_2 = 0, state_3 = 0, walk_direction = 0, walk_direction_2 = 0, walk_direction_3 = 0;
 	uint16_t lob_frames = 0, new_lob_frames = 0, volley_frames = 0, new_volley_frames = 0, part_frames = 0, new_part_frames = 0, x_speed = 0, look_ahead_left = 0, look_ahead_right = 0, saved_look_ahead = 0, y_speed = 0;
 
@@ -33,7 +33,6 @@ void burns_robot_run(struct object *robot)
 	state = robot->state;
 	if (state != 0xF9u)
 		burns_robot_check_hit(robot);
-	handlers = burns_robot_states_ADDRESS;
 	state_2 = robot->state;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
@@ -70,112 +69,6 @@ void burns_robot_run(struct object *robot)
 		break;
 	case 26:
 		burns_robot_gloat(robot);
-		break;
-	case 28:
-		burns_robot_drop_maggie(robot);
-		break;
-	case 30:
-		burns_robot_walk_to_maggie(robot);
-		break;
-	case 32:
-		burns_robot_stop_at_maggie(robot);
-		break;
-	case 34:
-		burns_robot_let_burns_out(robot);
-		break;
-	case 36:
-		burns_robot_leave(robot);
-		break;
-	case 38:
-	case 42:
-		burns_robot_start_breaking(robot);
-		break;
-	case 40:
-		burns_robot_shed_form_3(robot);
-		break;
-	case 44:
-		burns_robot_shed_form_2(robot);
-		break;
-	case 46:
-	case 60:
-		burns_robot_broken_shake(robot);
-		break;
-	case 48:
-	case 62:
-		burns_robot_broken_cry(robot);
-		break;
-	case 50:
-		burns_robot_shed_form_1(robot);
-		break;
-	case 52:
-	case 66:
-		burns_robot_fall_down(robot);
-		break;
-	case 54:
-	case 68:
-		burns_robot_lie_broken(robot);
-		break;
-	case 56:
-	case 70:
-		burns_robot_rise_as_next_form(robot);
-		break;
-	case 58:
-	case 72:
-		burns_robot_start_form(robot);
-		break;
-	case 64:
-		burns_robot_shed_form_0(robot);
-		break;
-	case 74:
-		burns_robot_hurt_flash(robot, handlers);
-		break;
-	case 76:
-		burns_robot_hurt_end(robot);
-		break;
-	case 78:
-		burns_robot_place(robot);
-		break;
-	case 80:
-		burns_robot_wait_for_story(robot);
-		break;
-	case 82:
-		burns_robot_appear(robot);
-		break;
-	case 84:
-		burns_robot_step_up(robot);
-		break;
-	case 86:
-		burns_robot_speak(robot);
-		break;
-	case 88:
-		burns_robot_toss_part(robot);
-		break;
-	case 90:
-		burns_robot_start_fight(robot);
-		break;
-	case 92:
-		burns_robot_ready(robot);
-		break;
-	case 94:
-	case 100:
-		burns_robot_stop_and_wind_up(robot);
-		break;
-	case 96:
-	case 116:
-		burns_robot_swing_hit(robot);
-		break;
-	case 98:
-	case 118:
-		burns_robot_walk_on(robot);
-		break;
-	case 102:
-		burns_robot_fire_shot(robot);
-		break;
-	case 104:
-		burns_robot_volley_next(robot);
-		break;
-	case 106:
-		burns_robot_volley_end(robot);
 		break;
 	case -12:
 		burns_robot_final_defeat(robot);
@@ -251,175 +144,27 @@ void burns_robot_run(struct object *robot)
 /* Its last form broken: drops Maggie's object, walks to it, stops and lets Mr. Burns out, then is gone. */
 void burns_robot_final_defeat(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_final_defeat_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case 0:
-			burns_robot_drop_maggie(robot);
-			return;
-		case 2:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case 4:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case 6:
-			burns_robot_let_burns_out(robot);
-			return;
-		case 8:
-			burns_robot_leave(robot);
-			return;
-		case 10:
-		case 14:
-			burns_robot_start_breaking(robot);
-			return;
-		case 12:
-			burns_robot_shed_form_3(robot);
-			return;
-		case 16:
-			burns_robot_shed_form_2(robot);
-			return;
-		case 18:
-		case 32:
-			burns_robot_broken_shake(robot);
-			return;
-		case 20:
-		case 34:
-			burns_robot_broken_cry(robot);
-			return;
-		case 22:
-			burns_robot_shed_form_1(robot);
-			return;
-		case 24:
-		case 38:
-			burns_robot_fall_down(robot);
-			return;
-		case 26:
-		case 40:
-			burns_robot_lie_broken(robot);
-			return;
-		case 28:
-		case 42:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case 30:
-		case 44:
-			burns_robot_start_form(robot);
-			return;
-		case 36:
-			burns_robot_shed_form_0(robot);
-			return;
-		case 46:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case 48:
-			burns_robot_hurt_end(robot);
-			return;
-		case 50:
-			burns_robot_place(robot);
-			return;
-		case 52:
-			burns_robot_wait_for_story(robot);
-			return;
-		case 54:
-			burns_robot_appear(robot);
-			return;
-		case 56:
-			burns_robot_step_up(robot);
-			return;
-		case 58:
-			burns_robot_speak(robot);
-			return;
-		case 60:
-			burns_robot_toss_part(robot);
-			return;
-		case 62:
-			burns_robot_start_fight(robot);
-			return;
-		case 64:
-			burns_robot_ready(robot);
-			return;
-		case 66:
-		case 72:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 68:
-		case 88:
-			burns_robot_swing_hit(robot);
-			return;
-		case 70:
-		case 90:
-			burns_robot_walk_on(robot);
-			return;
-		case 74:
-			burns_robot_fire_shot(robot);
-			return;
-		case 76:
-			burns_robot_volley_next(robot);
-			return;
-		case 78:
-			break;
-		case -40:
-			continue;
-		case -38:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -36:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -34:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -32:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -30:
-			burns_robot_hurt(robot);
-			return;
-		case -28:
-			burns_robot_entrance(robot);
-			return;
-		case -26:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -24:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -22:
-		case -20:
-		case -18:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -16:
-		case -14:
-		case -12:
-			burns_robot_swing(robot);
-			return;
-		case -10:
-			burns_robot_volley(robot);
-			return;
-		case -8:
-			burns_robot_lunge(robot);
-			return;
-		case -6:
-			burns_robot_part_attack(robot);
-			return;
-		case -4:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -2:
-			burns_robot_gloat(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_drop_maggie(robot);
+		return;
+	case 2:
+		burns_robot_walk_to_maggie(robot);
+		return;
+	case 4:
+		burns_robot_stop_at_maggie(robot);
+		return;
+	case 6:
+		burns_robot_let_burns_out(robot);
+		return;
+	case 8:
+		burns_robot_leave(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* Puts in Maggie's object (5280 type E7) at the stage's x 420 and keeps it; walks 192 frames, then up to
@@ -558,175 +303,18 @@ void burns_robot_leave(struct object *robot)
 /* Form 3 broken: slows, sheds its pieces and goes on as form 4. */
 void burns_robot_form_3_broken(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_form_3_broken_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case 0:
-		case 4:
-			burns_robot_start_breaking(robot);
-			return;
-		case 2:
-			burns_robot_shed_form_3(robot);
-			return;
-		case 6:
-			burns_robot_shed_form_2(robot);
-			return;
-		case 8:
-		case 22:
-			burns_robot_broken_shake(robot);
-			return;
-		case 10:
-		case 24:
-			burns_robot_broken_cry(robot);
-			return;
-		case 12:
-			burns_robot_shed_form_1(robot);
-			return;
-		case 14:
-		case 28:
-			burns_robot_fall_down(robot);
-			return;
-		case 16:
-		case 30:
-			burns_robot_lie_broken(robot);
-			return;
-		case 18:
-		case 32:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case 20:
-		case 34:
-			burns_robot_start_form(robot);
-			return;
-		case 26:
-			burns_robot_shed_form_0(robot);
-			return;
-		case 36:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case 38:
-			burns_robot_hurt_end(robot);
-			return;
-		case 40:
-			burns_robot_place(robot);
-			return;
-		case 42:
-			burns_robot_wait_for_story(robot);
-			return;
-		case 44:
-			burns_robot_appear(robot);
-			return;
-		case 46:
-			burns_robot_step_up(robot);
-			return;
-		case 48:
-			burns_robot_speak(robot);
-			return;
-		case 50:
-			burns_robot_toss_part(robot);
-			return;
-		case 52:
-			burns_robot_start_fight(robot);
-			return;
-		case 54:
-			burns_robot_ready(robot);
-			return;
-		case 56:
-		case 62:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 58:
-		case 78:
-			burns_robot_swing_hit(robot);
-			return;
-		case 60:
-		case 80:
-			burns_robot_walk_on(robot);
-			return;
-		case 64:
-			burns_robot_fire_shot(robot);
-			return;
-		case 66:
-			burns_robot_volley_next(robot);
-			return;
-		case 68:
-			break;
-		case -50:
-			burns_robot_final_defeat(robot);
-			return;
-		case -48:
-			continue;
-		case -46:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -44:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -42:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -40:
-			burns_robot_hurt(robot);
-			return;
-		case -38:
-			burns_robot_entrance(robot);
-			return;
-		case -36:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -34:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -32:
-		case -30:
-		case -28:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -26:
-		case -24:
-		case -22:
-			burns_robot_swing(robot);
-			return;
-		case -20:
-			burns_robot_volley(robot);
-			return;
-		case -18:
-			burns_robot_lunge(robot);
-			return;
-		case -16:
-			burns_robot_part_attack(robot);
-			return;
-		case -14:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -12:
-			burns_robot_gloat(robot);
-			return;
-		case -10:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -8:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -6:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -4:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -2:
-			burns_robot_leave(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_start_breaking(robot);
+		return;
+	case 2:
+		burns_robot_shed_form_3(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* At its frame: the next music, pieces 3 and 4 fly off both ways, and it goes on as the next form with
@@ -793,175 +381,18 @@ void burns_robot_throw_piece(struct object *robot, struct object **p_piece, uint
 /* Form 2 broken: slows, sheds its pieces and goes on as form 3. */
 void burns_robot_form_2_broken(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_form_2_broken_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case -4:
-		case 0:
-			burns_robot_start_breaking(robot);
-			return;
-		case 2:
-			burns_robot_shed_form_2(robot);
-			return;
-		case 4:
-		case 18:
-			burns_robot_broken_shake(robot);
-			return;
-		case 6:
-		case 20:
-			burns_robot_broken_cry(robot);
-			return;
-		case 8:
-			burns_robot_shed_form_1(robot);
-			return;
-		case 10:
-		case 24:
-			burns_robot_fall_down(robot);
-			return;
-		case 12:
-		case 26:
-			burns_robot_lie_broken(robot);
-			return;
-		case 14:
-		case 28:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case 16:
-		case 30:
-			burns_robot_start_form(robot);
-			return;
-		case 22:
-			burns_robot_shed_form_0(robot);
-			return;
-		case 32:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case 34:
-			burns_robot_hurt_end(robot);
-			return;
-		case 36:
-			burns_robot_place(robot);
-			return;
-		case 38:
-			burns_robot_wait_for_story(robot);
-			return;
-		case 40:
-			burns_robot_appear(robot);
-			return;
-		case 42:
-			burns_robot_step_up(robot);
-			return;
-		case 44:
-			burns_robot_speak(robot);
-			return;
-		case 46:
-			burns_robot_toss_part(robot);
-			return;
-		case 48:
-			burns_robot_start_fight(robot);
-			return;
-		case 50:
-			burns_robot_ready(robot);
-			return;
-		case 52:
-		case 58:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 54:
-		case 74:
-			burns_robot_swing_hit(robot);
-			return;
-		case 56:
-		case 76:
-			burns_robot_walk_on(robot);
-			return;
-		case 60:
-			burns_robot_fire_shot(robot);
-			return;
-		case 62:
-			burns_robot_volley_next(robot);
-			return;
-		case 64:
-			break;
-		case -54:
-			burns_robot_final_defeat(robot);
-			return;
-		case -52:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -50:
-			continue;
-		case -48:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -46:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -44:
-			burns_robot_hurt(robot);
-			return;
-		case -42:
-			burns_robot_entrance(robot);
-			return;
-		case -40:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -38:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -36:
-		case -34:
-		case -32:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -30:
-		case -28:
-		case -26:
-			burns_robot_swing(robot);
-			return;
-		case -24:
-			burns_robot_volley(robot);
-			return;
-		case -22:
-			burns_robot_lunge(robot);
-			return;
-		case -20:
-			burns_robot_part_attack(robot);
-			return;
-		case -18:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -16:
-			burns_robot_gloat(robot);
-			return;
-		case -14:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -12:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -10:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -8:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -6:
-			burns_robot_leave(robot);
-			return;
-		case -2:
-			burns_robot_shed_form_3(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_start_breaking(robot);
+		return;
+	case 2:
+		burns_robot_shed_form_2(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* Starts breaking: its breaking look for its form, sound 6E, slowed to a quarter. */
@@ -1042,175 +473,33 @@ struct object *burns_robot_throw_piece_2(struct object *robot, uint16_t piece_nu
 /* Form 1 broken: shakes, sheds its pieces, falls, lies, and gets up as form 2. */
 void burns_robot_form_1_broken(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_form_1_broken_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case 0:
-		case 14:
-			burns_robot_broken_shake(robot);
-			return;
-		case 2:
-		case 16:
-			burns_robot_broken_cry(robot);
-			return;
-		case 4:
-			burns_robot_shed_form_1(robot);
-			return;
-		case 6:
-		case 20:
-			burns_robot_fall_down(robot);
-			return;
-		case 8:
-		case 22:
-			burns_robot_lie_broken(robot);
-			return;
-		case 10:
-		case 24:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case 12:
-		case 26:
-			burns_robot_start_form(robot);
-			return;
-		case 18:
-			burns_robot_shed_form_0(robot);
-			return;
-		case 28:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case 30:
-			burns_robot_hurt_end(robot);
-			return;
-		case 32:
-			burns_robot_place(robot);
-			return;
-		case 34:
-			burns_robot_wait_for_story(robot);
-			return;
-		case 36:
-			burns_robot_appear(robot);
-			return;
-		case 38:
-			burns_robot_step_up(robot);
-			return;
-		case 40:
-			burns_robot_speak(robot);
-			return;
-		case 42:
-			burns_robot_toss_part(robot);
-			return;
-		case 44:
-			burns_robot_start_fight(robot);
-			return;
-		case 46:
-			burns_robot_ready(robot);
-			return;
-		case 48:
-		case 54:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 50:
-		case 70:
-			burns_robot_swing_hit(robot);
-			return;
-		case 52:
-		case 72:
-			burns_robot_walk_on(robot);
-			return;
-		case 56:
-			burns_robot_fire_shot(robot);
-			return;
-		case 58:
-			burns_robot_volley_next(robot);
-			return;
-		case 60:
-			break;
-		case -58:
-			burns_robot_final_defeat(robot);
-			return;
-		case -56:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -54:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -52:
-			continue;
-		case -50:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -48:
-			burns_robot_hurt(robot);
-			return;
-		case -46:
-			burns_robot_entrance(robot);
-			return;
-		case -44:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -42:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -40:
-		case -38:
-		case -36:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -34:
-		case -32:
-		case -30:
-			burns_robot_swing(robot);
-			return;
-		case -28:
-			burns_robot_volley(robot);
-			return;
-		case -26:
-			burns_robot_lunge(robot);
-			return;
-		case -24:
-			burns_robot_part_attack(robot);
-			return;
-		case -22:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -20:
-			burns_robot_gloat(robot);
-			return;
-		case -18:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -16:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -14:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -12:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -10:
-			burns_robot_leave(robot);
-			return;
-		case -8:
-		case -4:
-			burns_robot_start_breaking(robot);
-			return;
-		case -6:
-			burns_robot_shed_form_3(robot);
-			return;
-		case -2:
-			burns_robot_shed_form_2(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_broken_shake(robot);
+		return;
+	case 2:
+		burns_robot_broken_cry(robot);
+		return;
+	case 4:
+		burns_robot_shed_form_1(robot);
+		return;
+	case 6:
+		burns_robot_fall_down(robot);
+		return;
+	case 8:
+		burns_robot_lie_broken(robot);
+		return;
+	case 10:
+		burns_robot_rise_as_next_form(robot);
+		return;
+	case 12:
+		burns_robot_start_form(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* At its frame: stops, rises 32, throws off pieces 1 both ways, and takes its falling look. */
@@ -1275,175 +564,33 @@ struct object *burns_robot_throw_piece_3(struct object *robot, uint16_t piece_nu
 /* Form 0 broken: shakes, sheds its pieces, falls, lies, and gets up as form 1. */
 void burns_robot_form_0_broken(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_form_0_broken_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case -14:
-		case 0:
-			burns_robot_broken_shake(robot);
-			return;
-		case -12:
-		case 2:
-			burns_robot_broken_cry(robot);
-			return;
-		case 4:
-			burns_robot_shed_form_0(robot);
-			return;
-		case -8:
-		case 6:
-			burns_robot_fall_down(robot);
-			return;
-		case -6:
-		case 8:
-			burns_robot_lie_broken(robot);
-			return;
-		case -4:
-		case 10:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case -2:
-		case 12:
-			burns_robot_start_form(robot);
-			return;
-		case 14:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case 16:
-			burns_robot_hurt_end(robot);
-			return;
-		case 18:
-			burns_robot_place(robot);
-			return;
-		case 20:
-			burns_robot_wait_for_story(robot);
-			return;
-		case 22:
-			burns_robot_appear(robot);
-			return;
-		case 24:
-			burns_robot_step_up(robot);
-			return;
-		case 26:
-			burns_robot_speak(robot);
-			return;
-		case 28:
-			burns_robot_toss_part(robot);
-			return;
-		case 30:
-			burns_robot_start_fight(robot);
-			return;
-		case 32:
-			burns_robot_ready(robot);
-			return;
-		case 34:
-		case 40:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 36:
-		case 56:
-			burns_robot_swing_hit(robot);
-			return;
-		case 38:
-		case 58:
-			burns_robot_walk_on(robot);
-			return;
-		case 42:
-			burns_robot_fire_shot(robot);
-			return;
-		case 44:
-			burns_robot_volley_next(robot);
-			return;
-		case 46:
-			break;
-		case -72:
-			burns_robot_final_defeat(robot);
-			return;
-		case -70:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -68:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -66:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -64:
-			continue;
-		case -62:
-			burns_robot_hurt(robot);
-			return;
-		case -60:
-			burns_robot_entrance(robot);
-			return;
-		case -58:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -56:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -54:
-		case -52:
-		case -50:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -48:
-		case -46:
-		case -44:
-			burns_robot_swing(robot);
-			return;
-		case -42:
-			burns_robot_volley(robot);
-			return;
-		case -40:
-			burns_robot_lunge(robot);
-			return;
-		case -38:
-			burns_robot_part_attack(robot);
-			return;
-		case -36:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -34:
-			burns_robot_gloat(robot);
-			return;
-		case -32:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -30:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -28:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -26:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -24:
-			burns_robot_leave(robot);
-			return;
-		case -22:
-		case -18:
-			burns_robot_start_breaking(robot);
-			return;
-		case -20:
-			burns_robot_shed_form_3(robot);
-			return;
-		case -16:
-			burns_robot_shed_form_2(robot);
-			return;
-		case -10:
-			burns_robot_shed_form_1(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_broken_shake(robot);
+		return;
+	case 2:
+		burns_robot_broken_cry(robot);
+		return;
+	case 4:
+		burns_robot_shed_form_0(robot);
+		return;
+	case 6:
+		burns_robot_fall_down(robot);
+		return;
+	case 8:
+		burns_robot_lie_broken(robot);
+		return;
+	case 10:
+		burns_robot_rise_as_next_form(robot);
+		return;
+	case 12:
+		burns_robot_start_form(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* Shakes in its form's look for 64 frames. */
@@ -1540,10 +687,9 @@ void burns_robot_shed_form_0(struct object *robot)
 void burns_robot_fall_down(struct object *robot)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t step = 0;
 
-	vector_apply_gravity(robot, &ignored16, &landed);
+	landed = vector_apply_gravity(robot);
 	if (landed)
 	{
 		robot->burns_robot.wait_frames = 0x80u;
@@ -1640,172 +786,17 @@ void burns_robot_hurt(struct object *robot)
 	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	steps = burns_robot_hurt_actions_ADDRESS;
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_hurt_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case 0:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case 2:
-			burns_robot_hurt_end(robot);
-			return;
-		case 4:
-			burns_robot_place(robot);
-			return;
-		case 6:
-			burns_robot_wait_for_story(robot);
-			return;
-		case 8:
-			burns_robot_appear(robot);
-			return;
-		case 10:
-			burns_robot_step_up(robot);
-			return;
-		case 12:
-			burns_robot_speak(robot);
-			return;
-		case 14:
-			burns_robot_toss_part(robot);
-			return;
-		case 16:
-			burns_robot_start_fight(robot);
-			return;
-		case 18:
-			burns_robot_ready(robot);
-			return;
-		case 20:
-		case 26:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 22:
-		case 42:
-			burns_robot_swing_hit(robot);
-			return;
-		case 24:
-		case 44:
-			burns_robot_walk_on(robot);
-			return;
-		case 28:
-			burns_robot_fire_shot(robot);
-			return;
-		case 30:
-			burns_robot_volley_next(robot);
-			return;
-		case 32:
-			break;
-		case -86:
-			burns_robot_final_defeat(robot);
-			return;
-		case -84:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -82:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -80:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -78:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -76:
-			continue;
-		case -74:
-			burns_robot_entrance(robot);
-			return;
-		case -72:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -70:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -68:
-		case -66:
-		case -64:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -62:
-		case -60:
-		case -58:
-			burns_robot_swing(robot);
-			return;
-		case -56:
-			burns_robot_volley(robot);
-			return;
-		case -54:
-			burns_robot_lunge(robot);
-			return;
-		case -52:
-			burns_robot_part_attack(robot);
-			return;
-		case -50:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -48:
-			burns_robot_gloat(robot);
-			return;
-		case -46:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -44:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -42:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -40:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -38:
-			burns_robot_leave(robot);
-			return;
-		case -36:
-		case -32:
-			burns_robot_start_breaking(robot);
-			return;
-		case -34:
-			burns_robot_shed_form_3(robot);
-			return;
-		case -30:
-			burns_robot_shed_form_2(robot);
-			return;
-		case -28:
-		case -14:
-			burns_robot_broken_shake(robot);
-			return;
-		case -26:
-		case -12:
-			burns_robot_broken_cry(robot);
-			return;
-		case -24:
-			burns_robot_shed_form_1(robot);
-			return;
-		case -22:
-		case -8:
-			burns_robot_fall_down(robot);
-			return;
-		case -20:
-		case -6:
-			burns_robot_lie_broken(robot);
-			return;
-		case -18:
-		case -4:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case -16:
-		case -2:
-			burns_robot_start_form(robot);
-			return;
-		case -10:
-			burns_robot_shed_form_0(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_hurt_flash(robot, steps);
+		return;
+	case 2:
+		burns_robot_hurt_end(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* Flashes its palette and takes its hurt look for 16 frames. */
@@ -1843,175 +834,36 @@ void burns_robot_hurt_end(struct object *robot)
 /* Its entrance, step by step until it can be fought. */
 void burns_robot_entrance(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_entrance_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case 0:
-			burns_robot_place(robot);
-			return;
-		case 2:
-			burns_robot_wait_for_story(robot);
-			return;
-		case 4:
-			burns_robot_appear(robot);
-			return;
-		case 6:
-			burns_robot_step_up(robot);
-			return;
-		case 8:
-			burns_robot_speak(robot);
-			return;
-		case 10:
-			burns_robot_toss_part(robot);
-			return;
-		case 12:
-			burns_robot_start_fight(robot);
-			return;
-		case 14:
-			burns_robot_ready(robot);
-			return;
-		case 16:
-		case 22:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 18:
-		case 38:
-			burns_robot_swing_hit(robot);
-			return;
-		case 20:
-		case 40:
-			burns_robot_walk_on(robot);
-			return;
-		case 24:
-			burns_robot_fire_shot(robot);
-			return;
-		case 26:
-			burns_robot_volley_next(robot);
-			return;
-		case 28:
-			break;
-		case -90:
-			burns_robot_final_defeat(robot);
-			return;
-		case -88:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -86:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -84:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -82:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -80:
-			burns_robot_hurt(robot);
-			return;
-		case -78:
-			continue;
-		case -76:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -74:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -72:
-		case -70:
-		case -68:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -66:
-		case -64:
-		case -62:
-			burns_robot_swing(robot);
-			return;
-		case -60:
-			burns_robot_volley(robot);
-			return;
-		case -58:
-			burns_robot_lunge(robot);
-			return;
-		case -56:
-			burns_robot_part_attack(robot);
-			return;
-		case -54:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -52:
-			burns_robot_gloat(robot);
-			return;
-		case -50:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -48:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -46:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -44:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -42:
-			burns_robot_leave(robot);
-			return;
-		case -40:
-		case -36:
-			burns_robot_start_breaking(robot);
-			return;
-		case -38:
-			burns_robot_shed_form_3(robot);
-			return;
-		case -34:
-			burns_robot_shed_form_2(robot);
-			return;
-		case -32:
-		case -18:
-			burns_robot_broken_shake(robot);
-			return;
-		case -30:
-		case -16:
-			burns_robot_broken_cry(robot);
-			return;
-		case -28:
-			burns_robot_shed_form_1(robot);
-			return;
-		case -26:
-		case -12:
-			burns_robot_fall_down(robot);
-			return;
-		case -24:
-		case -10:
-			burns_robot_lie_broken(robot);
-			return;
-		case -22:
-		case -8:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case -20:
-		case -6:
-			burns_robot_start_form(robot);
-			return;
-		case -14:
-			burns_robot_shed_form_0(robot);
-			return;
-		case -4:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case -2:
-			burns_robot_hurt_end(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_place(robot);
+		return;
+	case 2:
+		burns_robot_wait_for_story(robot);
+		return;
+	case 4:
+		burns_robot_appear(robot);
+		return;
+	case 6:
+		burns_robot_step_up(robot);
+		return;
+	case 8:
+		burns_robot_speak(robot);
+		return;
+	case 10:
+		burns_robot_toss_part(robot);
+		return;
+	case 12:
+		burns_robot_start_fight(robot);
+		return;
+	case 14:
+		burns_robot_ready(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* Puts the robot at the stage's x 420 with health A0, and keeps it in 1854. */
@@ -2314,175 +1166,21 @@ void burns_robot_steer(struct object *robot)
 /* A swing (forms 0 and 1, and form 2's other attack): stops, winds up, hits at its frames, walks on. */
 void burns_robot_swing(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_swing_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case 0:
-		case 6:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 2:
-		case 22:
-			burns_robot_swing_hit(robot);
-			return;
-		case 4:
-		case 24:
-			burns_robot_walk_on(robot);
-			return;
-		case 8:
-			burns_robot_fire_shot(robot);
-			return;
-		case 10:
-			burns_robot_volley_next(robot);
-			return;
-		case 12:
-			break;
-		case -106:
-			burns_robot_final_defeat(robot);
-			return;
-		case -104:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -102:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -100:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -98:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -96:
-			burns_robot_hurt(robot);
-			return;
-		case -94:
-			burns_robot_entrance(robot);
-			return;
-		case -92:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -90:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -88:
-		case -86:
-		case -84:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -82:
-		case -80:
-		case -78:
-			continue;
-		case -76:
-			burns_robot_volley(robot);
-			return;
-		case -74:
-			burns_robot_lunge(robot);
-			return;
-		case -72:
-			burns_robot_part_attack(robot);
-			return;
-		case -70:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -68:
-			burns_robot_gloat(robot);
-			return;
-		case -66:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -64:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -62:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -60:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -58:
-			burns_robot_leave(robot);
-			return;
-		case -56:
-		case -52:
-			burns_robot_start_breaking(robot);
-			return;
-		case -54:
-			burns_robot_shed_form_3(robot);
-			return;
-		case -50:
-			burns_robot_shed_form_2(robot);
-			return;
-		case -48:
-		case -34:
-			burns_robot_broken_shake(robot);
-			return;
-		case -46:
-		case -32:
-			burns_robot_broken_cry(robot);
-			return;
-		case -44:
-			burns_robot_shed_form_1(robot);
-			return;
-		case -42:
-		case -28:
-			burns_robot_fall_down(robot);
-			return;
-		case -40:
-		case -26:
-			burns_robot_lie_broken(robot);
-			return;
-		case -38:
-		case -24:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case -36:
-		case -22:
-			burns_robot_start_form(robot);
-			return;
-		case -30:
-			burns_robot_shed_form_0(robot);
-			return;
-		case -20:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case -18:
-			burns_robot_hurt_end(robot);
-			return;
-		case -16:
-			burns_robot_place(robot);
-			return;
-		case -14:
-			burns_robot_wait_for_story(robot);
-			return;
-		case -12:
-			burns_robot_appear(robot);
-			return;
-		case -10:
-			burns_robot_step_up(robot);
-			return;
-		case -8:
-			burns_robot_speak(robot);
-			return;
-		case -6:
-			burns_robot_toss_part(robot);
-			return;
-		case -4:
-			burns_robot_start_fight(robot);
-			return;
-		case -2:
-			burns_robot_ready(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_stop_and_wind_up(robot);
+		return;
+	case 2:
+		burns_robot_swing_hit(robot);
+		return;
+	case 4:
+		burns_robot_walk_on(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* Stops and winds up. */
@@ -2558,175 +1256,24 @@ void burns_robot_walk_on(struct object *robot)
 /* A volley of shots (form 1's second attack): winds up, fires shot after shot, walks on. */
 void burns_robot_volley(struct object *robot)
 {
-	uint16_t steps = 0;
 	uint8_t step = 0;
 
-	for (;;)
+	step = robot->burns_robot.step;
+	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
 	{
-		steps = burns_robot_volley_actions_ADDRESS;
-		step = robot->burns_robot.step;
-		switch ((int8_t)(uint8_t)((uint32_t)step << 1))
-		{
-		case -6:
-		case 0:
-			burns_robot_stop_and_wind_up(robot);
-			return;
-		case 2:
-			burns_robot_fire_shot(robot);
-			return;
-		case 4:
-			burns_robot_volley_next(robot);
-			return;
-		case 6:
-			break;
-		case -4:
-		case 16:
-			burns_robot_swing_hit(robot);
-			return;
-		case -2:
-		case 18:
-			burns_robot_walk_on(robot);
-			return;
-		case -112:
-			burns_robot_final_defeat(robot);
-			return;
-		case -110:
-			burns_robot_form_3_broken(robot);
-			return;
-		case -108:
-			burns_robot_form_2_broken(robot);
-			return;
-		case -106:
-			burns_robot_form_1_broken(robot);
-			return;
-		case -104:
-			burns_robot_form_0_broken(robot);
-			return;
-		case -102:
-			burns_robot_hurt(robot);
-			return;
-		case -100:
-			burns_robot_entrance(robot);
-			return;
-		case -98:
-			burns_robot_walk_form_0(robot);
-			return;
-		case -96:
-			burns_robot_walk_form_1(robot);
-			return;
-		case -94:
-		case -92:
-		case -90:
-			burns_robot_walk_late_forms(robot);
-			return;
-		case -88:
-		case -86:
-		case -84:
-			burns_robot_swing(robot);
-			return;
-		case -82:
-			continue;
-		case -80:
-			burns_robot_lunge(robot);
-			return;
-		case -78:
-			burns_robot_part_attack(robot);
-			return;
-		case -76:
-			burns_robot_lob_bombs(robot);
-			return;
-		case -74:
-			burns_robot_gloat(robot);
-			return;
-		case -72:
-			burns_robot_drop_maggie(robot);
-			return;
-		case -70:
-			burns_robot_walk_to_maggie(robot);
-			return;
-		case -68:
-			burns_robot_stop_at_maggie(robot);
-			return;
-		case -66:
-			burns_robot_let_burns_out(robot);
-			return;
-		case -64:
-			burns_robot_leave(robot);
-			return;
-		case -62:
-		case -58:
-			burns_robot_start_breaking(robot);
-			return;
-		case -60:
-			burns_robot_shed_form_3(robot);
-			return;
-		case -56:
-			burns_robot_shed_form_2(robot);
-			return;
-		case -54:
-		case -40:
-			burns_robot_broken_shake(robot);
-			return;
-		case -52:
-		case -38:
-			burns_robot_broken_cry(robot);
-			return;
-		case -50:
-			burns_robot_shed_form_1(robot);
-			return;
-		case -48:
-		case -34:
-			burns_robot_fall_down(robot);
-			return;
-		case -46:
-		case -32:
-			burns_robot_lie_broken(robot);
-			return;
-		case -44:
-		case -30:
-			burns_robot_rise_as_next_form(robot);
-			return;
-		case -42:
-		case -28:
-			burns_robot_start_form(robot);
-			return;
-		case -36:
-			burns_robot_shed_form_0(robot);
-			return;
-		case -26:
-			burns_robot_hurt_flash(robot, steps);
-			return;
-		case -24:
-			burns_robot_hurt_end(robot);
-			return;
-		case -22:
-			burns_robot_place(robot);
-			return;
-		case -20:
-			burns_robot_wait_for_story(robot);
-			return;
-		case -18:
-			burns_robot_appear(robot);
-			return;
-		case -16:
-			burns_robot_step_up(robot);
-			return;
-		case -14:
-			burns_robot_speak(robot);
-			return;
-		case -12:
-			burns_robot_toss_part(robot);
-			return;
-		case -10:
-			burns_robot_start_fight(robot);
-			return;
-		case -8:
-			burns_robot_ready(robot);
-			return;
-		}
-		break;
+	case 0:
+		burns_robot_stop_and_wind_up(robot);
+		return;
+	case 2:
+		burns_robot_fire_shot(robot);
+		return;
+	case 4:
+		burns_robot_volley_next(robot);
+		return;
+	case 6:
+		burns_robot_volley_end(robot);
+		return;
 	}
-	burns_robot_volley_end(robot);
 }
 
 /* At its frame fires a shot (4D40 type 25) at x speed 0500 the way it faces, sound 1D. */
@@ -2830,37 +1377,11 @@ void burns_robot_lunge(struct object *robot)
 	case 2:
 		burns_robot_wind_up(robot);
 		return;
-	case -16:
 	case 4:
 		burns_robot_swing_hit(robot);
 		return;
-	case -14:
 	case 6:
 		burns_robot_walk_on(robot);
-		return;
-	case 8:
-		burns_robot_part_attack_start(robot);
-		return;
-	case 10:
-		burns_robot_part_attack_raise(robot);
-		return;
-	case 12:
-		burns_robot_part_attack_hold(robot);
-		return;
-	case 14:
-		burns_robot_part_attack_carry(robot);
-		return;
-	case 16:
-		burns_robot_lob_aim(robot);
-		return;
-	case 18:
-		burns_robot_lob_throw(robot);
-		return;
-	case 20:
-		burns_robot_lob_recover(robot);
-		return;
-	case 22:
-		burns_robot_lob_end(robot);
 		return;
 	}
 }
@@ -2895,32 +1416,6 @@ void burns_robot_part_attack(struct object *robot)
 		break;
 	case 6:
 		burns_robot_part_attack_carry(robot);
-		break;
-	case 8:
-		burns_robot_lob_aim(robot);
-		break;
-	case 10:
-		burns_robot_lob_throw(robot);
-		break;
-	case 12:
-		burns_robot_lob_recover(robot);
-		break;
-	case 14:
-		burns_robot_lob_end(robot);
-		break;
-	case -24:
-	case -4:
-		burns_robot_swing_hit(robot);
-		break;
-	case -22:
-	case -2:
-		burns_robot_walk_on(robot);
-		break;
-	case -8:
-		burns_robot_slow_down_step(robot);
-		break;
-	case -6:
-		burns_robot_wind_up(robot);
 		break;
 	}
 	burns_robot_aim_at_target(robot);
@@ -3056,32 +1551,6 @@ void burns_robot_lob_bombs(struct object *robot)
 		return;
 	case 6:
 		burns_robot_lob_end(robot);
-		return;
-	case -32:
-	case -12:
-		burns_robot_swing_hit(robot);
-		return;
-	case -30:
-	case -10:
-		burns_robot_walk_on(robot);
-		return;
-	case -16:
-		burns_robot_slow_down_step(robot);
-		return;
-	case -14:
-		burns_robot_wind_up(robot);
-		return;
-	case -8:
-		burns_robot_part_attack_start(robot);
-		return;
-	case -6:
-		burns_robot_part_attack_raise(robot);
-		return;
-	case -4:
-		burns_robot_part_attack_hold(robot);
-		return;
-	case -2:
-		burns_robot_part_attack_carry(robot);
 		return;
 	}
 }

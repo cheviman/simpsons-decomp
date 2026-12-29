@@ -12,175 +12,17 @@
 #include "game.h"
 
 /* The attract's opening, by its substep */
-void attract_opening(uint16_t u)
+void attract_opening(uint16_t palette_job)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_opening_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_opening_start(u);
-			return;
-		case 2:
-			attract_opening_zoom();
-			return;
-		case 4:
-			attract_opening_end_start();
-			return;
-		case 6:
-			attract_opening_end_scroll();
-			return;
-		case 8:
-			attract_opening_end_wait();
-			return;
-		case 10:
-			attract_bart_scene_start();
-			return;
-		case 12:
-			attract_bart_scene_move();
-			return;
-		case 14:
-			attract_bart_scene_wait();
-			return;
-		case 16:
-			attract_bart_profile_start();
-			return;
-		case 18:
-			attract_bart_profile_type();
-			return;
-		case 20:
-			attract_bart_profile_end(u);
-			return;
-		case 22:
-			attract_homer_scene_start();
-			return;
-		case 24:
-			attract_homer_scene_wait();
-			return;
-		case 26:
-			attract_homer_scene_end();
-			return;
-		case 28:
-			attract_homer_profile_start();
-			return;
-		case 30:
-			attract_homer_profile_type();
-			return;
-		case 32:
-			attract_homer_profile_end();
-			return;
-		case 34:
-			attract_lisa_scene_start();
-			return;
-		case 36:
-			attract_lisa_scene_walk();
-			return;
-		case 38:
-			attract_lisa_scene_play();
-			return;
-		case 40:
-			attract_lisa_profile_start();
-			return;
-		case 42:
-			attract_lisa_profile_type();
-			return;
-		case 44:
-			attract_lisa_profile_end(u);
-			return;
-		case 46:
-			attract_marge_scene_start();
-			return;
-		case 48:
-			attract_marge_scene_wait();
-			return;
-		case 50:
-			attract_marge_scene_pose();
-			return;
-		case 52:
-			attract_marge_scene_end();
-			return;
-		case 54:
-			attract_marge_profile_start(u);
-			return;
-		case 56:
-			attract_marge_profile_type();
-			return;
-		case 58:
-			attract_marge_profile_end();
-			return;
-		case 60:
-			attract_leap_start();
-			return;
-		case 62:
-			attract_leap_rise();
-			return;
-		case 64:
-			attract_leap_fall();
-			return;
-		case 66:
-			attract_leap_land();
-			return;
-		case 68:
-			attract_leap_end();
-			return;
-		case 70:
-			attract_last_screen_start(u);
-			return;
-		case 72:
-			attract_last_screen_wait(u);
-			return;
-		case 74:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 76:
-		case 82:
-			attract_profile_move_stop(object);
-			return;
-		case 78:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 80:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 84:
-			break;
-		case -16:
-			continue;
-		case -14:
-			attract_opening_end(u);
-			return;
-		case -12:
-			attract_bart(u);
-			return;
-		case -10:
-			attract_homer(u);
-			return;
-		case -8:
-			attract_lisa(u);
-			return;
-		case -6:
-			attract_marge(u);
-			return;
-		case -4:
-			attract_leap(u);
-			return;
-		case -2:
-			attract_last_screen(u);
-			return;
-		}
-		break;
+	case 0:
+		attract_opening_start(palette_job);
+		return;
+	case 2:
+		attract_opening_zoom();
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Sets the opening up: palettes, the layers, the attract song and the big picture at full zoom */
@@ -282,175 +124,20 @@ void attract_opening_zoom(void)
 }
 
 /* The opening's second part, by its substep */
-void attract_opening_end(uint16_t u)
+void attract_opening_end(void)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_opening_end_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_opening_end_start();
-			return;
-		case 2:
-			attract_opening_end_scroll();
-			return;
-		case 4:
-			attract_opening_end_wait();
-			return;
-		case 6:
-			attract_bart_scene_start();
-			return;
-		case 8:
-			attract_bart_scene_move();
-			return;
-		case 10:
-			attract_bart_scene_wait();
-			return;
-		case 12:
-			attract_bart_profile_start();
-			return;
-		case 14:
-			attract_bart_profile_type();
-			return;
-		case 16:
-			attract_bart_profile_end(u);
-			return;
-		case 18:
-			attract_homer_scene_start();
-			return;
-		case 20:
-			attract_homer_scene_wait();
-			return;
-		case 22:
-			attract_homer_scene_end();
-			return;
-		case 24:
-			attract_homer_profile_start();
-			return;
-		case 26:
-			attract_homer_profile_type();
-			return;
-		case 28:
-			attract_homer_profile_end();
-			return;
-		case 30:
-			attract_lisa_scene_start();
-			return;
-		case 32:
-			attract_lisa_scene_walk();
-			return;
-		case 34:
-			attract_lisa_scene_play();
-			return;
-		case 36:
-			attract_lisa_profile_start();
-			return;
-		case 38:
-			attract_lisa_profile_type();
-			return;
-		case 40:
-			attract_lisa_profile_end(u);
-			return;
-		case 42:
-			attract_marge_scene_start();
-			return;
-		case 44:
-			attract_marge_scene_wait();
-			return;
-		case 46:
-			attract_marge_scene_pose();
-			return;
-		case 48:
-			attract_marge_scene_end();
-			return;
-		case 50:
-			attract_marge_profile_start(u);
-			return;
-		case 52:
-			attract_marge_profile_type();
-			return;
-		case 54:
-			attract_marge_profile_end();
-			return;
-		case 56:
-			attract_leap_start();
-			return;
-		case 58:
-			attract_leap_rise();
-			return;
-		case 60:
-			attract_leap_fall();
-			return;
-		case 62:
-			attract_leap_land();
-			return;
-		case 64:
-			attract_leap_end();
-			return;
-		case 66:
-			attract_last_screen_start(u);
-			return;
-		case 68:
-			attract_last_screen_wait(u);
-			return;
-		case 70:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 72:
-		case 78:
-			attract_profile_move_stop(object);
-			return;
-		case 74:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 76:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 80:
-			break;
-		case -20:
-			attract_opening(u);
-			return;
-		case -18:
-			continue;
-		case -16:
-			attract_bart(u);
-			return;
-		case -14:
-			attract_homer(u);
-			return;
-		case -12:
-			attract_lisa(u);
-			return;
-		case -10:
-			attract_marge(u);
-			return;
-		case -8:
-			attract_leap(u);
-			return;
-		case -6:
-			attract_last_screen(u);
-			return;
-		case -4:
-			attract_opening_start(u);
-			return;
-		case -2:
-			attract_opening_zoom();
-			return;
-		}
-		break;
+	case 0:
+		attract_opening_end_start();
+		return;
+	case 2:
+		attract_opening_end_scroll();
+		return;
+	case 4:
+		attract_opening_end_wait();
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Draws the next layers while the picture keeps shrinking */
@@ -485,7 +172,6 @@ void attract_opening_end_start(void)
 /* The layers scroll up and down apart, the picture shrinks away */
 void attract_opening_end_scroll(void)
 {
-	struct object *ignored_object = NULL;
 	uint32_t carry = 0;
 	uint8_t zoom = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -507,7 +193,7 @@ void attract_opening_end_scroll(void)
 		object->zoom_x = zoom;
 		object->zoom_y = zoom;
 		if (zoom <= 0x10u)
-			vector_clear_objects(&ignored_object, &ignored16_2);
+			vector_clear_objects(&ignored16, &ignored16_2);
 	}
 	wait_left = (uint8_t)(ram.step_timer >> 8u);
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
@@ -546,181 +232,34 @@ void attract_opening_end_wait(void)
 }
 
 /* Bart's part of the attract, by its substep */
-void attract_bart(uint16_t u)
+void attract_bart(uint16_t palette_job)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_bart_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_bart_scene_start();
-			return;
-		case 2:
-			attract_bart_scene_move();
-			return;
-		case 4:
-			attract_bart_scene_wait();
-			return;
-		case 6:
-			attract_bart_profile_start();
-			return;
-		case 8:
-			attract_bart_profile_type();
-			return;
-		case 10:
-			attract_bart_profile_end(u);
-			return;
-		case 12:
-			attract_homer_scene_start();
-			return;
-		case 14:
-			attract_homer_scene_wait();
-			return;
-		case 16:
-			attract_homer_scene_end();
-			return;
-		case 18:
-			attract_homer_profile_start();
-			return;
-		case 20:
-			attract_homer_profile_type();
-			return;
-		case 22:
-			attract_homer_profile_end();
-			return;
-		case 24:
-			attract_lisa_scene_start();
-			return;
-		case 26:
-			attract_lisa_scene_walk();
-			return;
-		case 28:
-			attract_lisa_scene_play();
-			return;
-		case 30:
-			attract_lisa_profile_start();
-			return;
-		case 32:
-			attract_lisa_profile_type();
-			return;
-		case 34:
-			attract_lisa_profile_end(u);
-			return;
-		case 36:
-			attract_marge_scene_start();
-			return;
-		case 38:
-			attract_marge_scene_wait();
-			return;
-		case 40:
-			attract_marge_scene_pose();
-			return;
-		case 42:
-			attract_marge_scene_end();
-			return;
-		case 44:
-			attract_marge_profile_start(u);
-			return;
-		case 46:
-			attract_marge_profile_type();
-			return;
-		case 48:
-			attract_marge_profile_end();
-			return;
-		case 50:
-			attract_leap_start();
-			return;
-		case 52:
-			attract_leap_rise();
-			return;
-		case 54:
-			attract_leap_fall();
-			return;
-		case 56:
-			attract_leap_land();
-			return;
-		case 58:
-			attract_leap_end();
-			return;
-		case 60:
-			attract_last_screen_start(u);
-			return;
-		case 62:
-			attract_last_screen_wait(u);
-			return;
-		case 64:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 66:
-		case 72:
-			attract_profile_move_stop(object);
-			return;
-		case 68:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 70:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 74:
-			break;
-		case -26:
-			attract_opening(u);
-			return;
-		case -24:
-			attract_opening_end(u);
-			return;
-		case -22:
-			continue;
-		case -20:
-			attract_homer(u);
-			return;
-		case -18:
-			attract_lisa(u);
-			return;
-		case -16:
-			attract_marge(u);
-			return;
-		case -14:
-			attract_leap(u);
-			return;
-		case -12:
-			attract_last_screen(u);
-			return;
-		case -10:
-			attract_opening_start(u);
-			return;
-		case -8:
-			attract_opening_zoom();
-			return;
-		case -6:
-			attract_opening_end_start();
-			return;
-		case -4:
-			attract_opening_end_scroll();
-			return;
-		case -2:
-			attract_opening_end_wait();
-			return;
-		}
-		break;
+	case 0:
+		attract_bart_scene_start();
+		return;
+	case 2:
+		attract_bart_scene_move();
+		return;
+	case 4:
+		attract_bart_scene_wait();
+		return;
+	case 6:
+		attract_bart_profile_start();
+		return;
+	case 8:
+		attract_bart_profile_type();
+		return;
+	case 10:
+		attract_bart_profile_end(palette_job);
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Starts Bart's scene: its layer and its object moving */
 void attract_bart_scene_start(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, picture = 0;
 	struct object *object = NULL;
 
@@ -733,7 +272,7 @@ void attract_bart_scene_start(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x2Au;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	object = OBJECT_NUMBER(14);
@@ -824,188 +363,41 @@ void attract_bart_profile_type(void)
 /* Ends Bart's profile: palette, objects and texts cleared */
 void attract_bart_profile_end(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
 	ram.palette_request_kind = 1u;
 	request = 0x203u;
 	vector_palette_request(palette_job, request);
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
 	ram.game_step++;
 	ram.step_phase = 0u;
 }
 
 /* Homer's part of the attract, by its substep */
-void attract_homer(uint16_t u)
+void attract_homer(void)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_homer_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_homer_scene_start();
-			return;
-		case 2:
-			attract_homer_scene_wait();
-			return;
-		case 4:
-			attract_homer_scene_end();
-			return;
-		case 6:
-			attract_homer_profile_start();
-			return;
-		case 8:
-			attract_homer_profile_type();
-			return;
-		case 10:
-			attract_homer_profile_end();
-			return;
-		case 12:
-			attract_lisa_scene_start();
-			return;
-		case 14:
-			attract_lisa_scene_walk();
-			return;
-		case 16:
-			attract_lisa_scene_play();
-			return;
-		case 18:
-			attract_lisa_profile_start();
-			return;
-		case 20:
-			attract_lisa_profile_type();
-			return;
-		case 22:
-			attract_lisa_profile_end(u);
-			return;
-		case 24:
-			attract_marge_scene_start();
-			return;
-		case 26:
-			attract_marge_scene_wait();
-			return;
-		case 28:
-			attract_marge_scene_pose();
-			return;
-		case 30:
-			attract_marge_scene_end();
-			return;
-		case 32:
-			attract_marge_profile_start(u);
-			return;
-		case 34:
-			attract_marge_profile_type();
-			return;
-		case 36:
-			attract_marge_profile_end();
-			return;
-		case 38:
-			attract_leap_start();
-			return;
-		case 40:
-			attract_leap_rise();
-			return;
-		case 42:
-			attract_leap_fall();
-			return;
-		case 44:
-			attract_leap_land();
-			return;
-		case 46:
-			attract_leap_end();
-			return;
-		case 48:
-			attract_last_screen_start(u);
-			return;
-		case 50:
-			attract_last_screen_wait(u);
-			return;
-		case 52:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 54:
-		case 60:
-			attract_profile_move_stop(object);
-			return;
-		case 56:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 58:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 62:
-			break;
-		case -38:
-			attract_opening(u);
-			return;
-		case -36:
-			attract_opening_end(u);
-			return;
-		case -34:
-			attract_bart(u);
-			return;
-		case -32:
-			continue;
-		case -30:
-			attract_lisa(u);
-			return;
-		case -28:
-			attract_marge(u);
-			return;
-		case -26:
-			attract_leap(u);
-			return;
-		case -24:
-			attract_last_screen(u);
-			return;
-		case -22:
-			attract_opening_start(u);
-			return;
-		case -20:
-			attract_opening_zoom();
-			return;
-		case -18:
-			attract_opening_end_start();
-			return;
-		case -16:
-			attract_opening_end_scroll();
-			return;
-		case -14:
-			attract_opening_end_wait();
-			return;
-		case -12:
-			attract_bart_scene_start();
-			return;
-		case -10:
-			attract_bart_scene_move();
-			return;
-		case -8:
-			attract_bart_scene_wait();
-			return;
-		case -6:
-			attract_bart_profile_start();
-			return;
-		case -4:
-			attract_bart_profile_type();
-			return;
-		case -2:
-			attract_bart_profile_end(u);
-			return;
-		}
-		break;
+	case 0:
+		attract_homer_scene_start();
+		return;
+	case 2:
+		attract_homer_scene_wait();
+		return;
+	case 4:
+		attract_homer_scene_end();
+		return;
+	case 6:
+		attract_homer_profile_start();
+		return;
+	case 8:
+		attract_homer_profile_type();
+		return;
+	case 10:
+		attract_homer_profile_end();
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Starts Homer's scene: its layers and its object */
@@ -1049,7 +441,6 @@ void attract_homer_scene_wait(void)
 /* Clears the scene's objects and layer */
 void attract_homer_scene_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
@@ -1057,7 +448,7 @@ void attract_homer_scene_end(void)
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_layer_b();
 	ram.step_phase++;
 }
@@ -1102,191 +493,43 @@ void attract_homer_profile_type(void)
 /* Ends Homer's profile: objects and texts cleared */
 void attract_homer_profile_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
 	ram.game_step++;
 	ram.step_phase = 0u;
 }
 
 /* Lisa's part of the attract, by its substep */
-void attract_lisa(uint16_t u)
+void attract_lisa(uint16_t palette_job)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_lisa_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_lisa_scene_start();
-			return;
-		case 2:
-			attract_lisa_scene_walk();
-			return;
-		case 4:
-			attract_lisa_scene_play();
-			return;
-		case 6:
-			attract_lisa_profile_start();
-			return;
-		case 8:
-			attract_lisa_profile_type();
-			return;
-		case 10:
-			attract_lisa_profile_end(u);
-			return;
-		case 12:
-			attract_marge_scene_start();
-			return;
-		case 14:
-			attract_marge_scene_wait();
-			return;
-		case 16:
-			attract_marge_scene_pose();
-			return;
-		case 18:
-			attract_marge_scene_end();
-			return;
-		case 20:
-			attract_marge_profile_start(u);
-			return;
-		case 22:
-			attract_marge_profile_type();
-			return;
-		case 24:
-			attract_marge_profile_end();
-			return;
-		case 26:
-			attract_leap_start();
-			return;
-		case 28:
-			attract_leap_rise();
-			return;
-		case 30:
-			attract_leap_fall();
-			return;
-		case 32:
-			attract_leap_land();
-			return;
-		case 34:
-			attract_leap_end();
-			return;
-		case 36:
-			attract_last_screen_start(u);
-			return;
-		case 38:
-			attract_last_screen_wait(u);
-			return;
-		case 40:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 42:
-		case 48:
-			attract_profile_move_stop(object);
-			return;
-		case 44:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 46:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 50:
-			break;
-		case -50:
-			attract_opening(u);
-			return;
-		case -48:
-			attract_opening_end(u);
-			return;
-		case -46:
-			attract_bart(u);
-			return;
-		case -44:
-			attract_homer(u);
-			return;
-		case -42:
-			continue;
-		case -40:
-			attract_marge(u);
-			return;
-		case -38:
-			attract_leap(u);
-			return;
-		case -36:
-			attract_last_screen(u);
-			return;
-		case -34:
-			attract_opening_start(u);
-			return;
-		case -32:
-			attract_opening_zoom();
-			return;
-		case -30:
-			attract_opening_end_start();
-			return;
-		case -28:
-			attract_opening_end_scroll();
-			return;
-		case -26:
-			attract_opening_end_wait();
-			return;
-		case -24:
-			attract_bart_scene_start();
-			return;
-		case -22:
-			attract_bart_scene_move();
-			return;
-		case -20:
-			attract_bart_scene_wait();
-			return;
-		case -18:
-			attract_bart_profile_start();
-			return;
-		case -16:
-			attract_bart_profile_type();
-			return;
-		case -14:
-			attract_bart_profile_end(u);
-			return;
-		case -12:
-			attract_homer_scene_start();
-			return;
-		case -10:
-			attract_homer_scene_wait();
-			return;
-		case -8:
-			attract_homer_scene_end();
-			return;
-		case -6:
-			attract_homer_profile_start();
-			return;
-		case -4:
-			attract_homer_profile_type();
-			return;
-		case -2:
-			attract_homer_profile_end();
-			return;
-		}
-		break;
+	case 0:
+		attract_lisa_scene_start();
+		return;
+	case 2:
+		attract_lisa_scene_walk();
+		return;
+	case 4:
+		attract_lisa_scene_play();
+		return;
+	case 6:
+		attract_lisa_profile_start();
+		return;
+	case 8:
+		attract_lisa_profile_type();
+		return;
+	case 10:
+		attract_lisa_profile_end(palette_job);
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Starts Lisa's scene: its layers and two objects */
 void attract_lisa_scene_start(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, picture = 0;
 	struct object *object = NULL;
 
@@ -1296,7 +539,7 @@ void attract_lisa_scene_start(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x40u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	ram.layer_a_scroll_x = 0x2B0u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
@@ -1339,7 +582,6 @@ void attract_lisa_scene_walk(void)
 /* Its objects change pictures at random for the scene's frames */
 void attract_lisa_scene_play(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
@@ -1348,7 +590,7 @@ void attract_lisa_scene_play(void)
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	ram.step_phase++;
 }
 
@@ -1392,13 +634,12 @@ void attract_lisa_profile_type(void)
 /* Ends Lisa's profile: palette, objects and texts cleared */
 void attract_lisa_profile_end(uint16_t palette_job)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
 	ram.palette_request_kind = 1u;
 	request = 0x204u;
 	vector_palette_request(palette_job, request);
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
 	ram.game_step++;
 	ram.step_phase = 0u;
@@ -1427,175 +668,32 @@ void attract_lisa_scene_animate(void)
 }
 
 /* Marge and Maggie's part of the attract, by its substep */
-void attract_marge(uint16_t u)
+void attract_marge(uint16_t action_step)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_marge_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_marge_scene_start();
-			return;
-		case 2:
-			attract_marge_scene_wait();
-			return;
-		case 4:
-			attract_marge_scene_pose();
-			return;
-		case 6:
-			attract_marge_scene_end();
-			return;
-		case 8:
-			attract_marge_profile_start(u);
-			return;
-		case 10:
-			attract_marge_profile_type();
-			return;
-		case 12:
-			attract_marge_profile_end();
-			return;
-		case 14:
-			attract_leap_start();
-			return;
-		case 16:
-			attract_leap_rise();
-			return;
-		case 18:
-			attract_leap_fall();
-			return;
-		case 20:
-			attract_leap_land();
-			return;
-		case 22:
-			attract_leap_end();
-			return;
-		case 24:
-			attract_last_screen_start(u);
-			return;
-		case 26:
-			attract_last_screen_wait(u);
-			return;
-		case 28:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 30:
-		case 36:
-			attract_profile_move_stop(object);
-			return;
-		case 32:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 34:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 38:
-			break;
-		case -62:
-			attract_opening(u);
-			return;
-		case -60:
-			attract_opening_end(u);
-			return;
-		case -58:
-			attract_bart(u);
-			return;
-		case -56:
-			attract_homer(u);
-			return;
-		case -54:
-			attract_lisa(u);
-			return;
-		case -52:
-			continue;
-		case -50:
-			attract_leap(u);
-			return;
-		case -48:
-			attract_last_screen(u);
-			return;
-		case -46:
-			attract_opening_start(u);
-			return;
-		case -44:
-			attract_opening_zoom();
-			return;
-		case -42:
-			attract_opening_end_start();
-			return;
-		case -40:
-			attract_opening_end_scroll();
-			return;
-		case -38:
-			attract_opening_end_wait();
-			return;
-		case -36:
-			attract_bart_scene_start();
-			return;
-		case -34:
-			attract_bart_scene_move();
-			return;
-		case -32:
-			attract_bart_scene_wait();
-			return;
-		case -30:
-			attract_bart_profile_start();
-			return;
-		case -28:
-			attract_bart_profile_type();
-			return;
-		case -26:
-			attract_bart_profile_end(u);
-			return;
-		case -24:
-			attract_homer_scene_start();
-			return;
-		case -22:
-			attract_homer_scene_wait();
-			return;
-		case -20:
-			attract_homer_scene_end();
-			return;
-		case -18:
-			attract_homer_profile_start();
-			return;
-		case -16:
-			attract_homer_profile_type();
-			return;
-		case -14:
-			attract_homer_profile_end();
-			return;
-		case -12:
-			attract_lisa_scene_start();
-			return;
-		case -10:
-			attract_lisa_scene_walk();
-			return;
-		case -8:
-			attract_lisa_scene_play();
-			return;
-		case -6:
-			attract_lisa_profile_start();
-			return;
-		case -4:
-			attract_lisa_profile_type();
-			return;
-		case -2:
-			attract_lisa_profile_end(u);
-			return;
-		}
-		break;
+	case 0:
+		attract_marge_scene_start();
+		return;
+	case 2:
+		attract_marge_scene_wait();
+		return;
+	case 4:
+		attract_marge_scene_pose();
+		return;
+	case 6:
+		attract_marge_scene_end();
+		return;
+	case 8:
+		attract_marge_profile_start(action_step);
+		return;
+	case 10:
+		attract_marge_profile_type();
+		return;
+	case 12:
+		attract_marge_profile_end();
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Starts Marge's scene: its layers and objects */
@@ -1680,7 +778,6 @@ void attract_marge_scene_pose(void)
 /* Ends Marge's scene: layer and objects cleared */
 void attract_marge_scene_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, request = 0, u = 0;
 	struct object *object = NULL;
 	uint8_t wait_left = 0;
@@ -1695,7 +792,7 @@ void attract_marge_scene_end(void)
 	}
 	object->action = 0u;
 	vector_clear_layer_b();
-	vector_clear_objects(&ignored_object, &u);
+	vector_clear_objects(&ignored16, &u);
 	ram.palette_request_kind = 3u;
 	request = 0u;
 	vector_palette_request(u, request);
@@ -1791,10 +888,9 @@ void attract_marge_profile_type(void)
 /* Ends their profiles: objects and texts cleared */
 void attract_marge_profile_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
 	ram.game_step++;
 	ram.step_phase = 0u;
@@ -1815,175 +911,26 @@ struct object *attract_marge_scene_wrap(void)
 }
 
 /* The attract's leap scene, by its substep */
-void attract_leap(uint16_t u)
+void attract_leap(void)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_leap_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_leap_start();
-			return;
-		case 2:
-			attract_leap_rise();
-			return;
-		case 4:
-			attract_leap_fall();
-			return;
-		case 6:
-			attract_leap_land();
-			return;
-		case 8:
-			attract_leap_end();
-			return;
-		case 10:
-			attract_last_screen_start(u);
-			return;
-		case 12:
-			attract_last_screen_wait(u);
-			return;
-		case 14:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 16:
-		case 22:
-			attract_profile_move_stop(object);
-			return;
-		case 18:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 20:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 24:
-			break;
-		case -76:
-			attract_opening(u);
-			return;
-		case -74:
-			attract_opening_end(u);
-			return;
-		case -72:
-			attract_bart(u);
-			return;
-		case -70:
-			attract_homer(u);
-			return;
-		case -68:
-			attract_lisa(u);
-			return;
-		case -66:
-			attract_marge(u);
-			return;
-		case -64:
-			continue;
-		case -62:
-			attract_last_screen(u);
-			return;
-		case -60:
-			attract_opening_start(u);
-			return;
-		case -58:
-			attract_opening_zoom();
-			return;
-		case -56:
-			attract_opening_end_start();
-			return;
-		case -54:
-			attract_opening_end_scroll();
-			return;
-		case -52:
-			attract_opening_end_wait();
-			return;
-		case -50:
-			attract_bart_scene_start();
-			return;
-		case -48:
-			attract_bart_scene_move();
-			return;
-		case -46:
-			attract_bart_scene_wait();
-			return;
-		case -44:
-			attract_bart_profile_start();
-			return;
-		case -42:
-			attract_bart_profile_type();
-			return;
-		case -40:
-			attract_bart_profile_end(u);
-			return;
-		case -38:
-			attract_homer_scene_start();
-			return;
-		case -36:
-			attract_homer_scene_wait();
-			return;
-		case -34:
-			attract_homer_scene_end();
-			return;
-		case -32:
-			attract_homer_profile_start();
-			return;
-		case -30:
-			attract_homer_profile_type();
-			return;
-		case -28:
-			attract_homer_profile_end();
-			return;
-		case -26:
-			attract_lisa_scene_start();
-			return;
-		case -24:
-			attract_lisa_scene_walk();
-			return;
-		case -22:
-			attract_lisa_scene_play();
-			return;
-		case -20:
-			attract_lisa_profile_start();
-			return;
-		case -18:
-			attract_lisa_profile_type();
-			return;
-		case -16:
-			attract_lisa_profile_end(u);
-			return;
-		case -14:
-			attract_marge_scene_start();
-			return;
-		case -12:
-			attract_marge_scene_wait();
-			return;
-		case -10:
-			attract_marge_scene_pose();
-			return;
-		case -8:
-			attract_marge_scene_end();
-			return;
-		case -6:
-			attract_marge_profile_start(u);
-			return;
-		case -4:
-			attract_marge_profile_type();
-			return;
-		case -2:
-			attract_marge_profile_end();
-			return;
-		}
-		break;
+	case 0:
+		attract_leap_start();
+		return;
+	case 2:
+		attract_leap_rise();
+		return;
+	case 4:
+		attract_leap_fall();
+		return;
+	case 6:
+		attract_leap_land();
+		return;
+	case 8:
+		attract_leap_end();
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Starts the scene: its layer, a sound and three objects, one leaping up */
@@ -2076,7 +1023,6 @@ void attract_leap_land(void)
 /* Waits, then clears the objects and goes on */
 void attract_leap_end(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
@@ -2085,181 +1031,23 @@ void attract_leap_end(void)
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
-	vector_clear_objects(&ignored_object, &ignored16_2);
+	vector_clear_objects(&ignored16, &ignored16_2);
 	ram.step_phase = 0u;
 	ram.game_step++;
 }
 
 /* The attract's last screen of this part, by its substep */
-void attract_last_screen(uint16_t u)
+void attract_last_screen(uint16_t palette_job)
 {
-	uint8_t phase_offset = 0;
-	uint16_t move = 0, move_number = 0;
-	struct object *object = NULL;
-
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
-		object = OBJECT(attract_last_screen_phases_ADDRESS);
-		phase_offset = (uint32_t)ram.step_phase << 1;
-		switch ((int8_t)phase_offset)
-		{
-		case 0:
-			attract_last_screen_start(u);
-			return;
-		case 2:
-			attract_last_screen_wait(u);
-			return;
-		case 4:
-			move = (uint16_t)leftover_y;
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_out(object, move, move_number);
-			return;
-		case 6:
-		case 12:
-			attract_profile_move_stop(object);
-			return;
-		case 8:
-			move_number = (uint32_t)phase_offset << 8;
-			attract_profile_move_pause(object, move_number);
-			return;
-		case 10:
-			move = (uint16_t)leftover_y;
-			attract_profile_move_back(object, move);
-			return;
-		case 14:
-			break;
-		case -86:
-			attract_opening(u);
-			return;
-		case -84:
-			attract_opening_end(u);
-			return;
-		case -82:
-			attract_bart(u);
-			return;
-		case -80:
-			attract_homer(u);
-			return;
-		case -78:
-			attract_lisa(u);
-			return;
-		case -76:
-			attract_marge(u);
-			return;
-		case -74:
-			attract_leap(u);
-			return;
-		case -72:
-			continue;
-		case -70:
-			attract_opening_start(u);
-			return;
-		case -68:
-			attract_opening_zoom();
-			return;
-		case -66:
-			attract_opening_end_start();
-			return;
-		case -64:
-			attract_opening_end_scroll();
-			return;
-		case -62:
-			attract_opening_end_wait();
-			return;
-		case -60:
-			attract_bart_scene_start();
-			return;
-		case -58:
-			attract_bart_scene_move();
-			return;
-		case -56:
-			attract_bart_scene_wait();
-			return;
-		case -54:
-			attract_bart_profile_start();
-			return;
-		case -52:
-			attract_bart_profile_type();
-			return;
-		case -50:
-			attract_bart_profile_end(u);
-			return;
-		case -48:
-			attract_homer_scene_start();
-			return;
-		case -46:
-			attract_homer_scene_wait();
-			return;
-		case -44:
-			attract_homer_scene_end();
-			return;
-		case -42:
-			attract_homer_profile_start();
-			return;
-		case -40:
-			attract_homer_profile_type();
-			return;
-		case -38:
-			attract_homer_profile_end();
-			return;
-		case -36:
-			attract_lisa_scene_start();
-			return;
-		case -34:
-			attract_lisa_scene_walk();
-			return;
-		case -32:
-			attract_lisa_scene_play();
-			return;
-		case -30:
-			attract_lisa_profile_start();
-			return;
-		case -28:
-			attract_lisa_profile_type();
-			return;
-		case -26:
-			attract_lisa_profile_end(u);
-			return;
-		case -24:
-			attract_marge_scene_start();
-			return;
-		case -22:
-			attract_marge_scene_wait();
-			return;
-		case -20:
-			attract_marge_scene_pose();
-			return;
-		case -18:
-			attract_marge_scene_end();
-			return;
-		case -16:
-			attract_marge_profile_start(u);
-			return;
-		case -14:
-			attract_marge_profile_type();
-			return;
-		case -12:
-			attract_marge_profile_end();
-			return;
-		case -10:
-			attract_leap_start();
-			return;
-		case -8:
-			attract_leap_rise();
-			return;
-		case -6:
-			attract_leap_fall();
-			return;
-		case -4:
-			attract_leap_land();
-			return;
-		case -2:
-			attract_leap_end();
-			return;
-		}
-		break;
+	case 0:
+		attract_last_screen_start(palette_job);
+		return;
+	case 2:
+		attract_last_screen_wait(palette_job);
+		return;
 	}
-	attract_profile_move_done();
 }
 
 /* Draws the two layers of the last screen and its palettes */
@@ -2325,16 +1113,14 @@ struct object *attract_profile_place(struct object *object, uint16_t picture)
 void attract_profile_move(struct object *object, uint16_t move_number)
 {
 	uint8_t b = 0;
-	uint16_t move = 0, move_steps = 0;
+	uint16_t move = 0;
 	uint8_t move_step = 0;
 
-	move_steps = attract_profile_move_steps_ADDRESS;
-	leftover_y = profile_moves[((move_number | b) >> 8) & 0x7Fu];
+	move = profile_moves[((move_number | b) >> 8) & 0x7Fu];
 	move_step = object->attract_profile.move_step;
 	switch ((int8_t)(uint8_t)((uint32_t)move_step << 1))
 	{
 	case 0:
-		move = (uint16_t)leftover_y;
 		attract_profile_move_out(object, move, move_number);
 		return;
 	case 2:
@@ -2345,146 +1131,10 @@ void attract_profile_move(struct object *object, uint16_t move_number)
 		attract_profile_move_pause(object, move_number);
 		return;
 	case 6:
-		move = (uint16_t)leftover_y;
 		attract_profile_move_back(object, move);
 		return;
 	case 10:
 		attract_profile_move_done();
-		return;
-	case -90:
-		attract_opening(move_steps);
-		return;
-	case -88:
-		attract_opening_end(move_steps);
-		return;
-	case -86:
-		attract_bart(move_steps);
-		return;
-	case -84:
-		attract_homer(move_steps);
-		return;
-	case -82:
-		attract_lisa(move_steps);
-		return;
-	case -80:
-		attract_marge(move_steps);
-		return;
-	case -78:
-		attract_leap(move_steps);
-		return;
-	case -76:
-		attract_last_screen(move_steps);
-		return;
-	case -74:
-		attract_opening_start(move_steps);
-		return;
-	case -72:
-		attract_opening_zoom();
-		return;
-	case -70:
-		attract_opening_end_start();
-		return;
-	case -68:
-		attract_opening_end_scroll();
-		return;
-	case -66:
-		attract_opening_end_wait();
-		return;
-	case -64:
-		attract_bart_scene_start();
-		return;
-	case -62:
-		attract_bart_scene_move();
-		return;
-	case -60:
-		attract_bart_scene_wait();
-		return;
-	case -58:
-		attract_bart_profile_start();
-		return;
-	case -56:
-		attract_bart_profile_type();
-		return;
-	case -54:
-		attract_bart_profile_end(move_steps);
-		return;
-	case -52:
-		attract_homer_scene_start();
-		return;
-	case -50:
-		attract_homer_scene_wait();
-		return;
-	case -48:
-		attract_homer_scene_end();
-		return;
-	case -46:
-		attract_homer_profile_start();
-		return;
-	case -44:
-		attract_homer_profile_type();
-		return;
-	case -42:
-		attract_homer_profile_end();
-		return;
-	case -40:
-		attract_lisa_scene_start();
-		return;
-	case -38:
-		attract_lisa_scene_walk();
-		return;
-	case -36:
-		attract_lisa_scene_play();
-		return;
-	case -34:
-		attract_lisa_profile_start();
-		return;
-	case -32:
-		attract_lisa_profile_type();
-		return;
-	case -30:
-		attract_lisa_profile_end(move_steps);
-		return;
-	case -28:
-		attract_marge_scene_start();
-		return;
-	case -26:
-		attract_marge_scene_wait();
-		return;
-	case -24:
-		attract_marge_scene_pose();
-		return;
-	case -22:
-		attract_marge_scene_end();
-		return;
-	case -20:
-		attract_marge_profile_start(move_steps);
-		return;
-	case -18:
-		attract_marge_profile_type();
-		return;
-	case -16:
-		attract_marge_profile_end();
-		return;
-	case -14:
-		attract_leap_start();
-		return;
-	case -12:
-		attract_leap_rise();
-		return;
-	case -10:
-		attract_leap_fall();
-		return;
-	case -8:
-		attract_leap_land();
-		return;
-	case -6:
-		attract_leap_end();
-		return;
-	case -4:
-		attract_last_screen_start(move_steps);
-		return;
-	case -2:
-		attract_last_screen_wait(move_steps);
 		return;
 	}
 }
@@ -2656,13 +1306,12 @@ uint16_t attract_draw_layers(void)
 /* Draws layer A of the scene */
 void attract_draw_layer_a(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &ignored16_2);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 }
@@ -2670,13 +1319,12 @@ void attract_draw_layer_a(void)
 /* Draws layer B of the scene */
 uint16_t attract_draw_layer_b(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t ignored16 = 0, layer_and_columns = 0, u = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &ignored_object, &u);
+	vector_draw_layer_strips(layer_and_columns, &ignored16, &u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	return u;

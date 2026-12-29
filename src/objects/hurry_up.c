@@ -12,10 +12,8 @@
 #include "game.h"
 
 /* Runs the HURRY UP: set up on its first frame, then by its step */
-struct object *hurry_up(struct object *object, struct object *child_handlers)
+uint16_t hurry_up(struct object *object, uint16_t child_handlers)
 {
-	uint32_t partner_ready = 0;
-	struct object *u = NULL;
 	uint8_t step = 0;
 	uint16_t player_offset = 0, player_object = 0, camera_x_now = 0;
 
@@ -51,63 +49,15 @@ struct object *hurry_up(struct object *object, struct object *child_handlers)
 		return child_handlers;
 	case 6:
 	case 8:
-		return hurry_up_next_player(object);
+		return ADDRESS(hurry_up_next_player(object));
 	case 10:
-		return hurry_up_go_to_player(object);
+		return ADDRESS(hurry_up_go_to_player(object));
 	case 12:
 		hurry_up_hit(object);
 		return child_handlers;
 	case 14:
 		hurry_up_vanish(object);
 		return child_handlers;
-	case 16:
-		return stage_3_boss_start(object, child_handlers);
-	case 18:
-		stage_3_boss_enter(object);
-		return child_handlers;
-	case 20:
-		return stage_3_boss_arrive(object, child_handlers);
-	case 22:
-		return stage_3_boss_wait(object, child_handlers);
-	case 24:
-		return stage_3_boss_walk(object, child_handlers);
-	case 26:
-		return stage_3_boss_leap(object, child_handlers);
-	case 28:
-		return stage_3_boss_attack(object, child_handlers);
-	case 30:
-	case 44:
-		return stage_3_boss_strike(object, child_handlers);
-	case 32:
-		return stage_3_boss_follow_up(object, child_handlers);
-	case 34:
-		return stage_3_boss_reach_partner(object);
-	case 36:
-		return stage_3_boss_follow_partner(object);
-	case 38:
-		return stage_3_boss_join(object, child_handlers);
-	case 40:
-		stage_3_boss_jump_on(object);
-		return child_handlers;
-	case 42:
-		return stage_3_boss_together(object, child_handlers);
-	case 46:
-		stage_3_boss_partner_ready(object, &u, &partner_ready);
-		return u;
-	case 48:
-		return stage_3_boss_pause(object, child_handlers);
-	case 50:
-		return stage_3_boss_flinch(object, child_handlers);
-	case 52:
-		return stage_3_boss_knocked(object, child_handlers);
-	case 54:
-		stage_3_boss_down(object);
-		return child_handlers;
-	case 56:
-		stage_3_boss_defeated(object);
-		return child_handlers;
-	case 58:
-		return stage_3_boss_push(object, child_handlers);
 	}
 	unreachable();
 }

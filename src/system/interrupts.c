@@ -86,38 +86,34 @@ void irq_handler(void)
 			}
 		}
 		coin_bit = 0x100u;
-		coin_inserted(&coin_bit, &coin_dropped);
+		coin_dropped = coin_inserted(coin_bit);
 		if (coin_dropped)
 		{
 			slot = ADDRESS(&ram.slot_credits);
-			add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
+			add_coin(COIN_SLOT(slot));
 		}
 		coin_bit = 0x200u;
-		coin_inserted(&coin_bit, &coin_dropped);
-		b = (uint8_t)coin_bit;
+		coin_dropped = coin_inserted(coin_bit);
 		if (coin_dropped)
 		{
 			slot = ADDRESS(&ram.slot_2_credits);
-			coin_bit = add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
-			b = (uint8_t)coin_bit;
+			add_coin(COIN_SLOT(slot));
 		}
 		if (ram.four_coin_slots != 0u)
 		{
 			coin_bit = 0x400u;
-			coin_inserted(&coin_bit, &coin_dropped);
+			coin_dropped = coin_inserted(coin_bit);
 			if (coin_dropped)
 			{
 				slot = ADDRESS(&ram.slot_3_credits);
-				add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
+				add_coin(COIN_SLOT(slot));
 			}
 			coin_bit = 0x800u;
-			coin_inserted(&coin_bit, &coin_dropped);
-			b = (uint8_t)coin_bit;
+			coin_dropped = coin_inserted(coin_bit);
 			if (coin_dropped)
 			{
 				slot = ADDRESS(&ram.slot_4_credits);
-				coin_bit = add_coin(COIN_SLOT(slot), (uint8_t)coin_bit);
-				b = (uint8_t)coin_bit;
+				add_coin(COIN_SLOT(slot));
 			}
 		}
 		test_inputs = io_read8(test_eeprom_port);
@@ -126,7 +122,6 @@ void irq_handler(void)
 			ram.palette_request_kind = 3u;
 			request = 0u;
 			palette_request(slot, request);
-			b = 0u;
 			ram.in_attract = 0u;
 			ram.game_mode = 0u;
 			ram.mode_step = 0u;
@@ -140,8 +135,7 @@ void irq_handler(void)
 		sound_slot_place = queue_place;
 		queue_place = sound_slot_place + 2u;
 		sound_command = mem_read16(sound_slot_place);
-		b = (uint8_t)sound_command;
-		io_write16(sound_command_port, ((uint32_t)(sound_command >> 8) << 8) | b);
+		io_write16(sound_command_port, sound_command);
 		sound_irq_read = io_read8(sound_irq_port);
 		if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
 			queue_place = ADDRESS(&ram.sound_queue);
@@ -157,8 +151,7 @@ void irq_handler(void)
 	ram.frame_count++;
 	ram.irq_busy = 1u;
 	watchdog_read = io_read8(watchdog_port);
-	d = b;
-	run_palette_jobs(d);
+	run_palette_jobs();
 	port = player_1_input_port;
 	controls = ADDRESS(&ram.player_controls);
 	read_controls(controls, port);
@@ -212,19 +205,13 @@ void irq_handler(void)
 	switch ((int8_t)(uint8_t)((uint32_t)ram.game_mode << 1))
 	{
 	case 0:
-		test_mode(controls_port, d);
+		test_mode(d);
 		break;
 	case 2:
 		attract(controls_port);
 		break;
 	case 4:
 		game_mode_frame(controls_port);
-		break;
-	case 6:
-		test_mode_start();
-		break;
-	case 8:
-		test_mode_run(d);
 		break;
 	}
 	draw_scrolled_layer_edges();
@@ -246,29 +233,17 @@ void irq_handler(void)
 }
 
 /* The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode. */
-void test_mode(uint16_t u, uint8_t d)
+void test_mode(uint8_t d)
 {
-	for (;;)
+	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
-		{
-		case 0:
-			test_mode_start();
-			return;
-		case 2:
-			break;
-		case -6:
-			continue;
-		case -4:
-			attract(u);
-			return;
-		case -2:
-			game_mode_frame(u);
-			return;
-		}
-		break;
+	case 0:
+		test_mode_start();
+		return;
+	case 2:
+		test_mode_run(d);
+		return;
 	}
-	test_mode_run(d);
 }
 
 /* Starts the test mode: clears the tile layers, the scores and the game's variables, and the test mode's

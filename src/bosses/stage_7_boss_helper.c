@@ -33,17 +33,6 @@ uint16_t stage_7_boss_helper_update(struct object *object)
 		return stage_7_boss_helper_move(object);
 	case 14:
 		return stage_7_boss_helper_attack(object);
-	case 16:
-		return stage_7_boss_helper_start_move(object);
-	case 18:
-		stage_7_boss_helper_moving(object);
-		return helper_states;
-	case 20:
-		stage_7_boss_helper_throw_start(object);
-		return helper_states;
-	case 22:
-		stage_7_boss_helper_throw_end(object);
-		return helper_states;
 	}
 	unreachable();
 }
@@ -59,39 +48,17 @@ uint16_t stage_7_boss_helper_move(struct object *object)
 	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action_handlers = stage_7_boss_helper_move_actions_ADDRESS;
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_helper_move_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			return stage_7_boss_helper_start_move(object);
-		case 2:
-			stage_7_boss_helper_moving(object);
-			return action_handlers;
-		case 4:
-			stage_7_boss_helper_throw_start(object);
-			return action_handlers;
-		case 6:
-			break;
-		case -16:
-			stage_7_boss_helper_idle();
-			return action_handlers;
-		case -14:
-		case -12:
-		case -10:
-		case -8:
-		case -6:
-		case -4:
-			continue;
-		case -2:
-			return stage_7_boss_helper_attack(object);
-		}
-		break;
+	case 0:
+		return stage_7_boss_helper_start_move(object);
+	case 2:
+		stage_7_boss_helper_moving(object);
+		return action_handlers;
 	}
-	stage_7_boss_helper_throw_end(object);
-	return action_handlers;
+	unreachable();
 }
 
 /* Stage 7's boss' helper: starts its move at the state's speed. */
@@ -149,39 +116,18 @@ uint16_t stage_7_boss_helper_attack(struct object *object)
 	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action_handlers = stage_7_boss_helper_attack_actions_ADDRESS;
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = stage_7_boss_helper_attack_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			stage_7_boss_helper_throw_start(object);
-			return action_handlers;
-		case 2:
-			break;
-		case -20:
-			stage_7_boss_helper_idle();
-			return action_handlers;
-		case -18:
-		case -16:
-		case -14:
-		case -12:
-		case -10:
-		case -8:
-			return stage_7_boss_helper_move(object);
-		case -6:
-			continue;
-		case -4:
-			return stage_7_boss_helper_start_move(object);
-		case -2:
-			stage_7_boss_helper_moving(object);
-			return action_handlers;
-		}
-		break;
+	case 0:
+		stage_7_boss_helper_throw_start(object);
+		return action_handlers;
+	case 2:
+		stage_7_boss_helper_throw_end(object);
+		return action_handlers;
 	}
-	stage_7_boss_helper_throw_end(object);
-	return action_handlers;
+	unreachable();
 }
 
 /* Stage 7's boss' helper: throws (sound 6000). */

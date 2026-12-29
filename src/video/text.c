@@ -15,9 +15,8 @@
    12: INSERT COIN, the copyright, the RAM ROM CHECK's...). */
 uint16_t print_game_text(uint16_t text_number)
 {
-	struct object *ignored_object = NULL;
 	uint8_t colour_byte = 0, text_offset = 0;
-	uint16_t colour = 0, ignored16 = 0, text = 0;
+	uint16_t colour = 0, text = 0;
 	uint8_t saved_window_bank = 0, text_entry_offset = 0;
 	uint8_t text_byte = 0;
 
@@ -42,7 +41,7 @@ uint16_t print_game_text(uint16_t text_number)
 	set_lines(ram.window_bank);
 	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
 	colour = (text_number & 0xFFu) | ((uint32_t)colour_byte << 8);
-	print_text(colour, &ignored_object, &text);
+	text = print_text(text, colour);
 	ram.window_bank = saved_window_bank;
 	set_lines(ram.window_bank);
 	return text;
@@ -50,9 +49,8 @@ uint16_t print_game_text(uint16_t text_number)
 
 /* Prints the text at U in colour A: an address in the tile RAM, the characters (each a tile, the
    character less 30), '/' and another address, ' */
-void print_text(uint16_t colour, struct object **p_place, uint16_t *p_text)
+uint16_t print_text(uint16_t text, uint16_t colour)
 {
-	uint16_t text = (uint16_t)*p_text;
 	uint8_t character = 0;
 	uint16_t place = 0;
 	uint16_t place_word_at = 0, character_at = 0, written_place = 0;
@@ -68,11 +66,7 @@ void print_text(uint16_t colour, struct object **p_place, uint16_t *p_text)
 			text = character_at + 1u;
 			character = mem_read8(character_at);
 			if (character == 0x23u)
-			{
-				*p_place = OBJECT(place);
-				*p_text = text;
-				return;
-			}
+				return text;
 			if (character == 0x2Fu)
 				break;
 			character -= 0x30u;
@@ -82,6 +76,7 @@ void print_text(uint16_t colour, struct object **p_place, uint16_t *p_text)
 			mem_write8(written_place, character);
 		}
 	}
+	unreachable();
 }
 
 /* Blanks the text at U where print_text put it. */

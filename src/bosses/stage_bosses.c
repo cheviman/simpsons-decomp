@@ -62,7 +62,7 @@ void stage_boss_clear_airborne(struct object *object)
 }
 
 /* Throws the boss up and away from its attacker or the screen's edge, and marks it in the air */
-struct object *stage_boss_knock_away(struct object *object, struct object *object_2)
+void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 {
 	uint32_t negative = 0;
 	uint16_t floor_cell = 0, x_place = 0;
@@ -71,7 +71,7 @@ struct object *stage_boss_knock_away(struct object *object, struct object *objec
 	uint16_t boss_x = 0, boss_x_at_wall = 0;
 	struct object *hit_by = NULL;
 
-	object->z_speed = ADDRESS(object_2);
+	object->z_speed = z_speed;
 	vector_floor_ahead_x(object, &floor_cell, &negative);
 	if (floor_cell >> 8 == 0u)
 	{
@@ -91,10 +91,71 @@ struct object *stage_boss_knock_away(struct object *object, struct object *objec
 				leftover_y = knock_speed;
 				object->x_speed = leftover_y;
 				stage_boss_set_airborne(object);
-				return object_2;
+				return;
 			}
 			boss_x = object->x;
 			x_place = boss_x;
+			if ((int16_t)x_place < 0x78)
+			{
+				if ((int16_t)leftover_y >= 0)
+				{
+					object->x_speed = leftover_y;
+					stage_boss_set_airborne(object);
+					return;
+				}
+				if ((int16_t)leftover_y < 0)
+				{
+					knock_speed = leftover_y;
+					knock_speed = 0u - knock_speed;
+					leftover_y = knock_speed;
+					object->x_speed = leftover_y;
+					stage_boss_set_airborne(object);
+					return;
+				}
+			}
+			if ((int16_t)x_place <= 0x138)
+			{
+				hit_by = OBJECT(object->hit_by);
+				attributes = hit_by->attributes;
+				if ((attributes & 0x40u) == 0u)
+				{
+					object->x_speed = leftover_y;
+					stage_boss_set_airborne(object);
+					return;
+				}
+				knock_speed = leftover_y;
+				knock_speed = 0u - knock_speed;
+				leftover_y = knock_speed;
+				object->x_speed = leftover_y;
+				stage_boss_set_airborne(object);
+				return;
+			}
+			if ((int16_t)leftover_y >= 0)
+			{
+				knock_speed = leftover_y;
+				knock_speed = 0u - knock_speed;
+				leftover_y = knock_speed;
+				object->x_speed = leftover_y;
+				stage_boss_set_airborne(object);
+				return;
+			}
+			if ((int16_t)leftover_y < 0)
+			{
+				object->x_speed = leftover_y;
+				stage_boss_set_airborne(object);
+				return;
+			}
+			hit_by = OBJECT(object->hit_by);
+			attributes = hit_by->attributes;
+			if ((attributes & 0x40u) != 0u)
+			{
+				knock_speed = leftover_y;
+				knock_speed = 0u - knock_speed;
+				leftover_y = knock_speed;
+			}
+			object->x_speed = leftover_y;
+			stage_boss_set_airborne(object);
+			return;
 		}
 	}
 	if ((int16_t)x_place < 0x78)
@@ -103,7 +164,7 @@ struct object *stage_boss_knock_away(struct object *object, struct object *objec
 		{
 			object->x_speed = leftover_y;
 			stage_boss_set_airborne(object);
-			return object_2;
+			return;
 		}
 		if ((int16_t)leftover_y < 0)
 		{
@@ -112,26 +173,25 @@ struct object *stage_boss_knock_away(struct object *object, struct object *objec
 			leftover_y = knock_speed;
 			object->x_speed = leftover_y;
 			stage_boss_set_airborne(object);
-			return object_2;
+			return;
 		}
 	}
 	if ((int16_t)x_place <= 0x138)
 	{
 		hit_by = OBJECT(object->hit_by);
-		object_2 = hit_by;
-		attributes = object_2->attributes;
+		attributes = hit_by->attributes;
 		if ((attributes & 0x40u) == 0u)
 		{
 			object->x_speed = leftover_y;
 			stage_boss_set_airborne(object);
-			return object_2;
+			return;
 		}
 		knock_speed = leftover_y;
 		knock_speed = 0u - knock_speed;
 		leftover_y = knock_speed;
 		object->x_speed = leftover_y;
 		stage_boss_set_airborne(object);
-		return object_2;
+		return;
 	}
 	if ((int16_t)leftover_y >= 0)
 	{
@@ -140,17 +200,16 @@ struct object *stage_boss_knock_away(struct object *object, struct object *objec
 		leftover_y = knock_speed;
 		object->x_speed = leftover_y;
 		stage_boss_set_airborne(object);
-		return object_2;
+		return;
 	}
 	if ((int16_t)leftover_y < 0)
 	{
 		object->x_speed = leftover_y;
 		stage_boss_set_airborne(object);
-		return object_2;
+		return;
 	}
 	hit_by = OBJECT(object->hit_by);
-	object_2 = hit_by;
-	attributes = object_2->attributes;
+	attributes = hit_by->attributes;
 	if ((attributes & 0x40u) != 0u)
 	{
 		knock_speed = leftover_y;
@@ -159,7 +218,6 @@ struct object *stage_boss_knock_away(struct object *object, struct object *objec
 	}
 	object->x_speed = leftover_y;
 	stage_boss_set_airborne(object);
-	return object_2;
 }
 
 /* Unused: when the boss is beaten by a kind 5 object, marks that object. */

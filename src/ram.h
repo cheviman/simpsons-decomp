@@ -1787,6 +1787,8 @@ extern const void *reset_vector_data;
 #define goon_bomb_setup_box_ADDRESS 0x7F35u    /* 029F35 */
 #define goon_bomb_fly_box_ADDRESS 0x7F3Du    /* 029F3D */
 #define goon_bomb_fly_box_rest_ADDRESS 0x7F45u    /* 029F45 */
+#define goon_bomb_states_ADDRESS 0x7F49u    /* 029F49 */
+#define goon_bomb_broken_steps_ADDRESS 0x7F51u    /* 029F51 */
 #define goon_bomb_setup_ADDRESS 0x7F55u    /* 029F55 */
 #define goon_bomb_explosion_end_table_ADDRESS 0x7F5Bu    /* 029F5B */
 #define goon_bomb_run_in_step_table_ADDRESS 0x7F67u    /* 029F67 */
@@ -1794,6 +1796,7 @@ extern const void *reset_vector_data;
 #define goon_from_below_body_box_ADDRESS 0x7F73u    /* 029F73 */
 #define goon_from_below_entrance_box_ADDRESS 0x7F7Bu    /* 029F7B */
 #define goon_bomb_run_in_end_box_ADDRESS 0x7F83u    /* 029F83 */
+#define goon_jump_in_states_ADDRESS 0x7F8Fu    /* 029F8F */
 #define goon_jump_in_step_table_ADDRESS 0x7F9Fu    /* 029F9F */
 #define goon_jump_in_land_table_ADDRESS 0x7FA3u    /* 029FA3 */
 #define goon_from_below_step_table_ADDRESS 0x7FB3u    /* 029FB3 */
@@ -1845,6 +1848,11 @@ extern const void *reset_vector_data;
 #define fat_goon_reach_strike_hit_box_ADDRESS 0x792Cu    /* 02B92C */
 #define fat_goon_heavy_strike_hit_box_ADDRESS 0x7934u    /* 02B934 */
 #define fat_goon_heavy_strike_hit_box_rest_ADDRESS 0x793Cu    /* 02B93C */
+#define fat_goon_back_off_steps_ADDRESS 0x7944u    /* 02B944 */
+#define fat_goon_bump_steps_ADDRESS 0x7948u    /* 02B948 */
+#define fat_goon_walk_up_strike_steps_ADDRESS 0x7950u    /* 02B950 */
+#define fat_goon_body_slam_steps_ADDRESS 0x795Cu    /* 02B95C */
+#define fat_goon_strike_steps_ADDRESS 0x796Au    /* 02B96A */
 #define fat_goon_reach_strike_steps_ADDRESS 0x7979u    /* 02B979 */
 #define fat_goon_idle_action_steps_ADDRESS 0x7983u    /* 02B983 */
 #define fat_goon_heavy_strike_steps_ADDRESS 0x7985u    /* 02B985 */
@@ -1914,6 +1922,8 @@ extern const void *reset_vector_data;
 #define floor_blocker_shape_3_ADDRESS 0x7F0Bu    /* 02BF0B */
 #define goon_hat_throw_setup_box_ADDRESS 0x7F17u    /* 02BF17 */
 #define goon_hat_throw_setup_box_rest_ADDRESS 0x7F1Fu    /* 02BF1F */
+#define goon_hat_burst_step_handlers_ADDRESS 0x7F2Fu    /* 02BF2F */
+#define goon_hat_states_ADDRESS 0x7F37u    /* 02BF37 */
 #define goon_hat_throw_setup_ADDRESS 0x7F3Fu    /* 02BF3F */
 #define police_car_setup_box_ADDRESS 0x7F45u    /* 02BF45 */
 #define police_car_setup_box_rest_ADDRESS 0x7F4Du    /* 02BF4D */
@@ -2321,6 +2331,8 @@ extern const void *reset_vector_data;
 #define robot_piece_object_setup_box_ADDRESS 0x7AD8u    /* 033AD8 */
 #define robot_scrap_throw_box_ADDRESS 0x7AE0u    /* 033AE0 */
 #define robot_scrap_throw_box_rest_ADDRESS 0x7AE8u    /* 033AE8 */
+#define robot_scrap_states_ADDRESS 0x7AECu    /* 033AEC */
+#define robot_scrap_burst_steps_ADDRESS 0x7AFCu    /* 033AFC */
 #define robot_piece_object_setup_ADDRESS 0x7B00u    /* 033B00 */
 #define robot_piece_states_ADDRESS 0x7B06u    /* 033B06 */
 #define robot_spark_object_setup_box_ADDRESS 0x7B30u    /* 033B30 */

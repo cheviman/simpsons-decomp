@@ -12,9 +12,9 @@
 #include "game.h"
 
 /* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
-uint16_t one_eared_rabbit_start(struct object *object)
+void one_eared_rabbit_start(struct object *object)
 {
-	uint16_t behaviour = 0, setup = 0;
+	uint16_t setup = 0;
 	uint8_t setup_count = 0, parameter = 0, state = 0;
 
 	setup = one_eared_rabbit_setup_ADDRESS;
@@ -22,7 +22,6 @@ uint16_t one_eared_rabbit_start(struct object *object)
 	object->one_eared_rabbit.vanishes = 1u;
 	setup_count = object->one_eared_rabbit.setup_count;
 	object->one_eared_rabbit.setup_count = setup_count + 1u;
-	behaviour = 0x7CE6u;
 	object->behaviour = 0x7CE6u;
 	object->retarget_time = 0x10u;
 	parameter = object->parameter;
@@ -30,78 +29,38 @@ uint16_t one_eared_rabbit_start(struct object *object)
 	{
 		object->parameter = 0u;
 		object->state = 2u;
-		return behaviour;
+		return;
 	}
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
 	state = object->state;
 	object->state = state + 1u;
-	return behaviour;
 }
 
 /* Runs the kind 98 enemy's walk out of the door by its substep. */
-uint16_t one_eared_rabbit_entrance_steps(struct object *object)
+void one_eared_rabbit_entrance_steps(struct object *object)
 {
-	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	step_handlers = one_eared_rabbit_entrance_step_handlers_ADDRESS;
 	action_step = object->action_step;
 	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
 	case 0:
 		one_eared_rabbit_entrance_show(object);
-		return step_handlers;
+		return;
 	case 2:
 		one_eared_rabbit_entrance_next(object);
-		return step_handlers;
+		return;
 	case 4:
 		one_eared_rabbit_entrance_wait(object);
-		return step_handlers;
+		return;
 	case 6:
 		one_eared_rabbit_entrance_walk(object);
-		return step_handlers;
+		return;
 	case 8:
 		one_eared_rabbit_entrance_reach_floor(object);
-		return step_handlers;
-	case 10:
-		one_eared_rabbit_step_back(object);
-		return step_handlers;
-	case 12:
-		one_eared_rabbit_step_back_end(object);
-		return step_handlers;
-	case 14:
-		one_eared_rabbit_strike_swing(object);
-		return step_handlers;
-	case 16:
-		one_eared_rabbit_strike_hit(object);
-		return step_handlers;
-	case 18:
-		one_eared_rabbit_strike_recover(object);
-		return step_handlers;
-	case 20:
-		one_eared_rabbit_strike_end(object);
-		return step_handlers;
-	case 22:
-	case 24:
-		return clown_ball_burst_steps(object);
-	case 26:
-		return clown_ball_start(object);
-	case 28:
-	case 30:
-		clown_ball_fall(object);
-		return step_handlers;
-	case 32:
-		clown_ball_vanish(object);
-		return step_handlers;
-	case 34:
-		clown_ball_burst(object);
-		return step_handlers;
-	case 36:
-		clown_ball_burst_end(object);
-		return step_handlers;
+		return;
 	}
-	unreachable();
 }
 
 /* Shows the enemy in the doorway. */

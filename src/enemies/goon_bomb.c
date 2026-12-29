@@ -18,7 +18,7 @@ uint16_t goon_bomb(struct object *object, uint8_t state)
 	uint16_t state_handlers = 0;
 
 	state_2 = (uint8_t)state;
-	state_handlers = 0x7F49u;
+	state_handlers = goon_bomb_states_ADDRESS;
 	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
 	{
 	case 0:
@@ -32,12 +32,6 @@ uint16_t goon_bomb(struct object *object, uint8_t state)
 		break;
 	case 6:
 		goon_bomb_explosion_end(object);
-		break;
-	case 8:
-		goon_bomb_break(object);
-		break;
-	case 10:
-		goon_bomb_break_end(object);
 		break;
 	case -4:
 	case -2:
@@ -54,36 +48,18 @@ uint16_t goon_bomb_broken(struct object *object)
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	step_handlers = goon_bomb_broken_steps_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		step_handlers = 0x7F51u;
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			goon_bomb_break(object);
-			return step_handlers;
-		case 2:
-			break;
-		case -12:
-		case -10:
-			continue;
-		case -8:
-			return goon_bomb_set_up(object);
-		case -6:
-			goon_bomb_fly(object);
-			return step_handlers;
-		case -4:
-			goon_bomb_explode(object);
-			return step_handlers;
-		case -2:
-			goon_bomb_explosion_end(object);
-			return step_handlers;
-		}
-		break;
+	case 0:
+		goon_bomb_break(object);
+		return step_handlers;
+	case 2:
+		goon_bomb_break_end(object);
+		return step_handlers;
 	}
-	goon_bomb_break_end(object);
-	return step_handlers;
+	unreachable();
 }
 
 /* Stops and shows hit sparks. */
@@ -141,10 +117,10 @@ uint16_t goon_bomb_set_up(struct object *object)
 void goon_bomb_fly(struct object *object)
 {
 	uint32_t carry = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &carry);
+	carry = vector_apply_gravity(object);
 	if (carry == 0u)
 		return;
 	object->x_speed = 0;

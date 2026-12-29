@@ -17,67 +17,18 @@ uint16_t clown_ball_burst_steps(struct object *object)
 	uint16_t steps = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	steps = clown_ball_burst_actions_ADDRESS;
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		steps = clown_ball_burst_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			clown_ball_burst(object);
-			return steps;
-		case 2:
-			break;
-		case -34:
-			one_eared_rabbit_entrance_show(object);
-			return steps;
-		case -32:
-			one_eared_rabbit_entrance_next(object);
-			return steps;
-		case -30:
-			one_eared_rabbit_entrance_wait(object);
-			return steps;
-		case -28:
-			one_eared_rabbit_entrance_walk(object);
-			return steps;
-		case -26:
-			one_eared_rabbit_entrance_reach_floor(object);
-			return steps;
-		case -24:
-			one_eared_rabbit_step_back(object);
-			return steps;
-		case -22:
-			one_eared_rabbit_step_back_end(object);
-			return steps;
-		case -20:
-			one_eared_rabbit_strike_swing(object);
-			return steps;
-		case -18:
-			one_eared_rabbit_strike_hit(object);
-			return steps;
-		case -16:
-			one_eared_rabbit_strike_recover(object);
-			return steps;
-		case -14:
-			one_eared_rabbit_strike_end(object);
-			return steps;
-		case -12:
-		case -10:
-			continue;
-		case -8:
-			return clown_ball_start(object);
-		case -6:
-		case -4:
-			clown_ball_fall(object);
-			return steps;
-		case -2:
-			clown_ball_vanish(object);
-			return steps;
-		}
-		break;
+	case 0:
+		clown_ball_burst(object);
+		return steps;
+	case 2:
+		clown_ball_burst_end(object);
+		return steps;
 	}
-	clown_ball_burst_end(object);
-	return steps;
+	unreachable();
 }
 
 /* Turns the ball into a burst. */
@@ -126,10 +77,9 @@ uint16_t clown_ball_start(struct object *object)
 void clown_ball_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->kind = 4u;
@@ -465,11 +415,10 @@ void clown_on_ball_hop_away(struct object *object)
 void clown_on_ball_hop(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t hops_left = 0;
 	uint16_t clown_x = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 	{
 		clown_x = object->x;

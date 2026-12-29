@@ -102,7 +102,6 @@ void stage_8_boss_run(struct object *boss, struct object *enemy_handlers)
 		stage_8_boss_dash(boss, enemy_handlers);
 		return;
 	case 42:
-	case 60:
 		leftover_y = states;
 		stage_8_boss_reel(boss, enemy_handlers);
 		return;

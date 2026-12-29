@@ -27,18 +27,17 @@ void bonus_2_start_music(void)
    the middle to show how it goes. */
 void bonus_2_intro_set_up(void)
 {
-	struct object *ignored_object = NULL;
 	uint32_t no_player = 0, pan_done = 0;
 	uint8_t player_number = 0;
-	uint16_t amount = 0, bonus_number = 0, field_offset = 0, first_player = 0, ignored16 = 0;
+	uint16_t amount = 0, bonus_number = 0, field_offset = 0, first_player = 0;
 	struct object *object = NULL;
 	uint8_t walk_distance_high = 0, walk_distance_low = 0;
 	uint8_t state_number = 0;
 	uint16_t first_player_x = 0;
 
 	bonus_number = 0x100u;
-	bonus_number = bonus_title(bonus_number);
-	bonus_pan(&ignored_object, &bonus_number, &pan_done);
+	bonus_title(bonus_number);
+	pan_done = bonus_pan();
 	if (pan_done == 0u)
 		return;
 	bonus_keep_backdrop();
@@ -222,9 +221,8 @@ void bonus_2_yell(void)
 /* Bonus 2's end: shows the results; when they are done, the players take their end pose. */
 void bonus_2_results(void)
 {
-	struct object *ignored_object_2 = NULL;
 	uint32_t results_done = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 	uint8_t bonus_2_frames_left = 0, frames_before = 0, tested_frames = 0;
 
 	bonus_2_frames_left = io_read8(bonus_2_timer);
@@ -234,7 +232,7 @@ void bonus_2_results(void)
 		io_write8(bonus_2_timer, frames_before - 1u);
 	}
 	bonus_2_all_players(&ignored16, &results_done);
-	bonus_results(&ignored_object_2, &ignored16, &results_done);
+	results_done = bonus_results();
 	if (results_done)
 	{
 		tested_frames = io_read8(bonus_2_timer);
@@ -262,7 +260,7 @@ void bonus_2_end(void)
 		bonus_2_show_portraits();
 		return;
 	}
-	bonus_reward_winners(&d, &carry);
+	d = bonus_reward_winners(d);
 	ram.step_phase++;
 	ram.step_subphase = (uint8_t)(d >> 8u);
 	ram.step_countdown = (uint8_t)d;

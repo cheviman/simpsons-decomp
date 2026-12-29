@@ -586,13 +586,6 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 	return object;
 }
 
-/* Not code of its own: where an entry past the end of story 1's actor steps would lead, the middle of
-   the sprite writer's loop; the game never goes there. */
-void story_1_bart_steps_overrun(void)
-{
-	lost_stack(0x079C00u);
-}
-
 /* Writes the sprites of the frame's list at U for the object into its slots from Y: code, colour,
    attributes and place, zoomed when its flags say, then its shadow, and clears the slots left over. */
 struct object *write_object_sprites(struct object *object, struct sprite_entry *sprite, uint16_t list)

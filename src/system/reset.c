@@ -35,7 +35,6 @@ uint16_t reset_for_stage(void)
    record. */
 uint16_t reset_sprites_and_objects(void)
 {
-	struct object *ignored_object = NULL;
 	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, ignored16_2 = 0;
 
 	if (ram.flip_screen != 0u)
@@ -54,7 +53,7 @@ uint16_t reset_sprites_and_objects(void)
 	}
 	ram.sprite_scroll_x_pad = 0u;
 	ram.sprite_scroll_y_pad = 0u;
-	clear_objects(&ignored_object, &ignored16_2);
+	clear_objects(&ignored16, &ignored16_2);
 	clear_from = scene_state;
 	clear_to = scene_substate;
 	io_write8(scene_state, 0u);
@@ -88,7 +87,7 @@ uint16_t reset_sprites_and_objects(void)
 		clear_to++;
 		count--;
 	}
-	clear_objects(&ignored_object, &ignored16_2);
+	clear_objects(&ignored16, &ignored16_2);
 	clear_from = palette_jobs;
 	clear_to = 0x3C01u;
 	io_write8(palette_jobs, 0u);

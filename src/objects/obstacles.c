@@ -12,45 +12,25 @@
 #include "game.h"
 
 /* Runs the cemetery obstacle's breaking by its substep. */
-void cemetery_obstacle_broken_steps(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+uint16_t cemetery_obstacle_broken_steps(struct object *object)
 {
 	uint16_t step_handlers = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	step_handlers = cemetery_obstacle_broken_step_handlers_ADDRESS;
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		step_handlers = cemetery_obstacle_broken_step_handlers_ADDRESS;
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			step_handlers = cemetery_obstacle_break(object);
-			break;
-		case 2:
-			cemetery_obstacle_vanish(object);
-			break;
-		case 4:
-			cemetery_obstacle_food_fall(object);
-			break;
-		case -12:
-		case -10:
-			continue;
-		case -8:
-			step_handlers = cemetery_obstacle_start(object);
-			break;
-		case -6:
-			cemetery_obstacle_raise_floor(object, &step_handlers, p_left_caller);
-			break;
-		case -4:
-			step_handlers = cemetery_obstacle_wait_boss(object, step_handlers);
-			break;
-		case -2:
-			cemetery_obstacle_idle();
-			break;
-		}
-		break;
+	case 0:
+		return cemetery_obstacle_break(object);
+	case 2:
+		cemetery_obstacle_vanish(object);
+		return step_handlers;
+	case 4:
+		cemetery_obstacle_food_fall(object);
+		return step_handlers;
 	}
-	*p_step_handlers = step_handlers;
+	unreachable();
 }
 
 /* Breaks the obstacle (sound 6C00), gives the floor back, and either jumps out as food or vanishes. */
@@ -101,9 +81,8 @@ void cemetery_obstacle_vanish(struct object *object)
 void cemetery_obstacle_food_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->type = 0x27;
@@ -162,7 +141,7 @@ void cemetery_obstacle_raise_floor(struct object *object, uint16_t *p_floor_plac
 }
 
 /* Gives the floor back once the stage's boss is beaten. */
-uint16_t cemetery_obstacle_wait_boss(struct object *object, uint16_t u)
+uint16_t cemetery_obstacle_wait_boss(struct object *object, uint16_t states)
 {
 	uint16_t floor_place = 0;
 	uint8_t state = 0;
@@ -170,7 +149,7 @@ uint16_t cemetery_obstacle_wait_boss(struct object *object, uint16_t u)
 	if (ram.boss_beaten == 0u)
 	{
 		cemetery_obstacle_idle();
-		return u;
+		return states;
 	}
 	floor_place = obstacle_restore_floor(object);
 	state = object->state;
@@ -223,87 +202,23 @@ void heavy_obstacle_idle(void)
 }
 
 /* Unused: runs the obstacle's smashing by field 28. */
-void heavy_obstacle_hit_steps(struct object *object, uint16_t *p_action_handlers, uint32_t *p_left_caller)
+uint16_t heavy_obstacle_hit_steps(struct object *object)
 {
 	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action_handlers = heavy_obstacle_hit_actions_ADDRESS;
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = heavy_obstacle_hit_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			obstacle_smash(object);
-			break;
-		case 2:
-			obstacle_smash_end(object);
-			break;
-		case 4:
-			action_handlers = moes_street_scenery_riser_start(object);
-			break;
-		case 6:
-			moes_street_scenery_riser_wait_boss(object);
-			break;
-		case 8:
-			moes_street_scenery_riser_rise_slowly(object);
-			break;
-		case 10:
-			moes_street_scenery_riser_rise_faster(object);
-			break;
-		case 12:
-			moes_street_scenery_riser_stop(object);
-			break;
-		case 14:
-			moes_street_scenery_riser_idle();
-			break;
-		case -30:
-			action_handlers = obstacle_smashed_steps(object);
-			break;
-		case -28:
-			action_handlers = obstacle_knocked_steps(object);
-			break;
-		case -26:
-			heavy_obstacle_start(object, &action_handlers, p_left_caller);
-			break;
-		case -24:
-			heavy_obstacle_idle();
-			break;
-		case -22:
-		case -20:
-			continue;
-		case -18:
-			action_handlers = throwable_start(object);
-			break;
-		case -16:
-			timed_throwable_wait(object);
-			break;
-		case -14:
-			timed_throwable_idle();
-			break;
-		case -12:
-			throwable_pick_up(object);
-			break;
-		case -10:
-			timed_throwable_throw(object);
-			break;
-		case -8:
-			throwable_hurt_enemies(object);
-			break;
-		case -6:
-			action_handlers = throwable_rebound(object);
-			break;
-		case -4:
-			timed_throwable_fall(object);
-			break;
-		case -2:
-			timed_throwable_smash_end(object);
-			break;
-		}
-		break;
+	case 0:
+		obstacle_smash(object);
+		return action_handlers;
+	case 2:
+		obstacle_smash_end(object);
+		return action_handlers;
 	}
-	*p_action_handlers = action_handlers;
+	unreachable();
 }
 
 /* Turns the object into a smash (kind 9C, animation A2) with sound 6C00, hurting the enemies it touches. */
@@ -376,10 +291,10 @@ void timed_throwable_throw(struct object *object)
 void timed_throwable_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	command = 0x6C00u;
@@ -546,44 +461,10 @@ uint16_t carried_obstacle_break_steps(struct object *object)
 	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
 	case 0:
-	case 6:
 		obstacle_break(object);
 		return action_handlers;
 	case 2:
-	case 8:
 		obstacle_break_end(object);
-		return action_handlers;
-	case 4:
-		obstacle_fall_and_break(object);
-		return action_handlers;
-	case 10:
-	case 12:
-		return throwable_stop_steps(object);
-	case 14:
-		return throwable_start(object);
-	case 16:
-	case 18:
-		throwable_lie();
-		return action_handlers;
-	case 20:
-		throwable_pick_up(object);
-		return action_handlers;
-	case 22:
-		throwable_throw(object);
-		return action_handlers;
-	case 24:
-		throwable_hurt_enemies(object);
-		return action_handlers;
-	case 26:
-		return throwable_rebound(object);
-	case 28:
-		throwable_fall(object);
-		return action_handlers;
-	case 30:
-		throwable_stop(object);
-		return action_handlers;
-	case 32:
-		throwable_stop_end(object);
 		return action_handlers;
 	}
 	unreachable();
@@ -624,43 +505,15 @@ uint16_t carried_obstacle_drop_steps(struct object *object)
 	case 0:
 		obstacle_fall_and_break(object);
 		return action_handlers;
-	case -4:
 	case 2:
 		obstacle_break(object);
 		return action_handlers;
-	case -2:
 	case 4:
 		obstacle_break_end(object);
 		return action_handlers;
 	case 6:
 	case 8:
 		return throwable_stop_steps(object);
-	case 10:
-		return throwable_start(object);
-	case 12:
-	case 14:
-		throwable_lie();
-		return action_handlers;
-	case 16:
-		throwable_pick_up(object);
-		return action_handlers;
-	case 18:
-		throwable_throw(object);
-		return action_handlers;
-	case 20:
-		throwable_hurt_enemies(object);
-		return action_handlers;
-	case 22:
-		return throwable_rebound(object);
-	case 24:
-		throwable_fall(object);
-		return action_handlers;
-	case 26:
-		throwable_stop(object);
-		return action_handlers;
-	case 28:
-		throwable_stop_end(object);
-		return action_handlers;
 	}
 	unreachable();
 }
@@ -669,10 +522,10 @@ uint16_t carried_obstacle_drop_steps(struct object *object)
 void obstacle_fall_and_break(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t action = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	command = 0x6500u;
@@ -736,10 +589,10 @@ void carried_obstacle_fly(struct object *object)
 void carried_obstacle_bounce(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->z_speed = 0x500;
@@ -754,10 +607,10 @@ void carried_obstacle_bounce(struct object *object)
 void carried_obstacle_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	command = 0x6500u;
@@ -808,56 +661,18 @@ uint16_t throwable_stop_steps(struct object *object)
 	uint16_t action_handlers = 0;
 	uint8_t action = 0;
 
-	for (;;)
+	action_handlers = throwable_stop_actions_ADDRESS;
+	action = object->action;
+	switch ((int8_t)(uint8_t)((uint32_t)action << 1))
 	{
-		action_handlers = throwable_stop_actions_ADDRESS;
-		action = object->action;
-		switch ((int8_t)(uint8_t)((uint32_t)action << 1))
-		{
-		case 0:
-			throwable_stop(object);
-			return action_handlers;
-		case 2:
-			break;
-		case -30:
-		case -24:
-			obstacle_break(object);
-			return action_handlers;
-		case -28:
-		case -22:
-			obstacle_break_end(object);
-			return action_handlers;
-		case -26:
-			obstacle_fall_and_break(object);
-			return action_handlers;
-		case -20:
-		case -18:
-			continue;
-		case -16:
-			return throwable_start(object);
-		case -14:
-		case -12:
-			throwable_lie();
-			return action_handlers;
-		case -10:
-			throwable_pick_up(object);
-			return action_handlers;
-		case -8:
-			throwable_throw(object);
-			return action_handlers;
-		case -6:
-			throwable_hurt_enemies(object);
-			return action_handlers;
-		case -4:
-			return throwable_rebound(object);
-		case -2:
-			throwable_fall(object);
-			return action_handlers;
-		}
-		break;
+	case 0:
+		throwable_stop(object);
+		return action_handlers;
+	case 2:
+		throwable_stop_end(object);
+		return action_handlers;
 	}
-	throwable_stop_end(object);
-	return action_handlers;
+	unreachable();
 }
 
 /* Stops the throwable with a little hop and starts its end animation. */
@@ -980,10 +795,9 @@ uint16_t throwable_rebound(struct object *object)
 void throwable_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint16_t z_speed = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->state = 0xFFu;
@@ -1141,22 +955,12 @@ uint16_t obstacle_smashed_steps(struct object *object)
 	case 2:
 		obstacle_smashed_end(object);
 		return step_handlers;
-	case 4:
-		return obstacle_knocked(object);
-	case 6:
-		obstacle_knocked_fall(object);
-		return step_handlers;
-	case 8:
-		return solid_scenery_start(object);
-	case 10:
-		solid_scenery_idle();
-		return step_handlers;
 	}
 	unreachable();
 }
 
 /* Smashes the obstacle (sound 6C00), giving the floor back, and starts its breaking animation. */
-uint16_t obstacle_smashed(struct object *object, uint16_t u)
+uint16_t obstacle_smashed(struct object *object, uint16_t step_handlers)
 {
 	uint16_t command = 0;
 	uint8_t floor_raised = 0, action_step = 0;
@@ -1168,11 +972,11 @@ uint16_t obstacle_smashed(struct object *object, uint16_t u)
 	object->z_speed = 0;
 	floor_raised = object->obstacle.floor_raised;
 	if (floor_raised != 0u)
-		u = obstacle_restore_floor(object);
+		step_handlers = obstacle_restore_floor(object);
 	object->animation = 0x80u;
 	action_step = object->action_step;
 	object->action_step = action_step + 1u;
-	return u;
+	return step_handlers;
 }
 
 /* Takes the smashed obstacle away when its animation ends. */
@@ -1200,18 +1004,6 @@ uint16_t obstacle_knocked_steps(struct object *object)
 		break;
 	case 2:
 		obstacle_knocked_fall(object);
-		break;
-	case 4:
-		action_handlers = solid_scenery_start(object);
-		break;
-	case 6:
-		solid_scenery_idle();
-		break;
-	case -4:
-		action_handlers = obstacle_smashed(object, action_handlers);
-		break;
-	case -2:
-		obstacle_smashed_end(object);
 		break;
 	}
 	check_hits_with_enemies(object);
@@ -1254,9 +1046,8 @@ uint16_t obstacle_knocked(struct object *object)
 void obstacle_knocked_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	check_hits_with_enemies(object);
 }
 
@@ -1483,10 +1274,9 @@ void obstacle_throw(struct object *object)
 void obstacle_fly(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t parameter = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		object->z_speed = 0x400;
@@ -1526,12 +1316,10 @@ uint16_t obstacle_rebound(struct object *object)
 /* Rises after the rebound; when it starts falling, puts its hit box back out. */
 void obstacle_rebound_rise(struct object *object)
 {
-	uint32_t carry = 0;
-	uint16_t ignored16 = 0;
 	uint8_t state = 0;
 	uint16_t z_speed = 0;
 
-	vector_apply_gravity(object, &ignored16, &carry);
+	vector_apply_gravity(object);
 	z_speed = object->z_speed;
 	if ((int16_t)z_speed >= 0)
 		return;
@@ -1546,11 +1334,10 @@ void obstacle_rebound_rise(struct object *object)
 void obstacle_rebound_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t x_speed = 0, parameter = 0;
 	uint16_t x_speed_2 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 	{
 		check_hits_with_enemies(object);
@@ -1576,11 +1363,10 @@ void obstacle_rebound_fall(struct object *object)
 void unused_obstacle_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t state = 0;
 
 	object->carried = 0u;
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		state = object->state;
@@ -1592,10 +1378,9 @@ void unused_obstacle_fall(struct object *object)
 void unused_obstacle_keep_falling(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t state = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		state = object->state;
@@ -1681,10 +1466,9 @@ void bouncing_throwable_throw(struct object *object)
 void bouncing_throwable_fly(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	uint8_t flight_count = 0, flight_count_2 = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed)
 	{
 		flight_count = object->bouncing_throwable.flight_count;
@@ -1781,10 +1565,10 @@ void dreamland_obstacle_throw_in(struct object *object)
 void dreamland_obstacle_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t command = 0;
 	uint8_t drop_animation = 0, action_step = 0;
 
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	drop_animation = object->dreamland_obstacle.drop_animation;

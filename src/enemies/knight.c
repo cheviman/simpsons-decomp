@@ -12,53 +12,27 @@
 #include "game.h"
 
 /* The knight beaten in its first form, by field 29: it falls and comes back as its fighting kind. */
-uint32_t knight_lose_first_form(struct object *object, uint32_t left_caller)
+void knight_lose_first_form(struct object *object)
 {
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 
-	for (;;)
+	action_step = object->action_step;
+	switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
 	{
-		action_step = object->action_step;
-		switch ((int8_t)(uint8_t)((uint32_t)action_step << 1))
-		{
-		case 0:
-			knight_fall(object);
-			return left_caller;
-		case 2:
-			break;
-		case -14:
-			continue;
-		case -12:
-			knight_setup(object);
-			return left_caller;
-		case -10:
-			knight_come_in(object);
-			return left_caller;
-		case -8:
-			vector_enemy_think(object, &ignored16, &left_caller);
-			return left_caller;
-		case -6:
-			vector_enemy_act(object, &ignored16, &left_caller);
-			return left_caller;
-		case -4:
-			enemy_hurt(object);
-			return left_caller;
-		case -2:
-			vector_enemy_climb(object, &ignored16, &left_caller);
-			return left_caller;
-		}
-		break;
+	case 0:
+		knight_fall(object);
+		return;
+	case 2:
+		knight_get_up(object);
+		return;
 	}
-	knight_get_up(object);
-	return left_caller;
 }
 
 /* Pulls the beaten knight down; when it lands, puts in what it leaves behind (4D40 type 09) and plays
    animation 88. */
 void knight_fall(struct object *object)
 {
-	struct object *ignored_object_3 = NULL;
+	struct object *ignored_object_2 = NULL;
 	uint32_t landed = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	struct object *target_player = NULL;
@@ -67,11 +41,11 @@ void knight_fall(struct object *object)
 
 	object->x_speed = 0;
 	object->y_speed = 0;
-	vector_apply_gravity(object, &ignored16, &landed);
+	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	leftover_y = knight_fall_child_ADDRESS;
-	vector_spawn_child(object, &ignored16_2, &ignored_object_3, &ignored16, &landed);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &landed);
 	object->animation = 0x88u;
 	action_step = object->action_step;
 	object->action_step = action_step + 1u;
