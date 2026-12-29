@@ -13,7 +13,8 @@
  *        name without .mid;
  *      - a file is a Standard MIDI File; the tracks with an 'S' event (FF 7F LEN 7D 'S' NAME) are the song's 12
  *        channels, YM2151 1-8 then K053260 1-4; 'N' names the song header, 'U' gives bytes no track shows; the
- *        file's other events (tempo, names, programs, pans, pitch bends) are the writer's, for players;
+ *        file's other events (names, programs, pans, pitch bends) are the writer's, for players; its tempo events
+ *        too, but they say as well how long the driver's passes lasted (song_tick);
  *      - a channel's events at a tick are its commands ('C': the driver's bytes, an address last as a place's
  *        name) and then a step: a note (Note On; its Note Off where the driver keys it off), a rest ('R'), a
  *        held note ('H': the bytes after E5, and its Note On), or 'Z', where the file stops showing it; a step
@@ -40,6 +41,7 @@
 #define WINDOW          0x8000u /* the Z80's window onto a bank of 16 KB */
 #define BANK_START      0x10000u
 #define BANK_SIZE       0x4000u
+#define TEMPO_COMMAND   0xE1
 #define NAME_SIZE       128
 #define WHERE_SIZE      256
 #define NO_TICK         (-1)
@@ -481,6 +483,14 @@ typedef struct
 
 typedef struct
 {
+	int64_t tick;
+	uint32_t quarter;           /* microseconds a quarter note */
+} tempo_event;
+
+typedef struct
+{
+	tempo_event *tempos;
+	size_t tempo_count, tempo_capacity;
 	char header[NAME_SIZE];     /* 'N': the song header's place */
 	char header_where[WHERE_SIZE];
 	int has_header;
@@ -499,6 +509,7 @@ static void free_song(song *each)
 	}
 	free(each->tracks);
 	free(each->unshown);
+	free(each->tempos);
 	memset(each, 0, sizeof(*each));
 }
 
@@ -555,6 +566,19 @@ static int read_track(song *into, events *track, const char *file, size_t index)
 		{
 			const uint8_t *zero;
 
+			if (each->type == 0x51 && each->size == 3)
+			{
+				into->tempos = grow(into->tempos, &into->tempo_capacity, into->tempo_count + 1, sizeof(tempo_event));
+				if (!into->tempos)
+				{
+					fail("no memory for the music");
+					goto failed;
+				}
+				into->tempos[into->tempo_count].tick = each->tick;
+				into->tempos[into->tempo_count++].quarter = (uint32_t)each->data[0] << 16 | (uint32_t)each->data[1] << 8
+					| each->data[2];
+				continue;
+			}
 			if (each->type != 0x7F || each->size < 2 || each->data[0] != TAG)
 				continue;
 			tag = (char)each->data[1];
@@ -895,6 +919,71 @@ static int put_track(music_bytes *into, const driver_track *track, int number, u
 	return 1;
 }
 
+/* The tempo most of the channels that still play have at a tick (the lowest channel's on a tie), 0: none plays */
+static uint32_t tempo_at(const song *found, int64_t tick)
+{
+	uint8_t tempos[SONG_TRACKS];
+	size_t playing = 0, most = 0;
+	uint32_t tempo = 0;
+
+	for (size_t index = 0; index < found->track_count; index++)
+	{
+		const driver_track *track = &found->tracks[index];
+		uint8_t own = 1;
+
+		if (!track->read_count || track->reads[track->read_count - 1].tick <= tick)
+			continue;
+		for (size_t read = 0; read < track->read_count && track->reads[read].tick <= tick; read++)
+			for (size_t at = 0; at < track->reads[read].count; at++)
+			{
+				const command *item = &track->commands[track->reads[read].first + at];
+
+				if (item->size >= 2 && item->data[0] == TEMPO_COMMAND)
+					own = item->data[1];
+			}
+		tempos[playing++] = own;
+	}
+	for (size_t index = 0; index < playing; index++)
+	{
+		size_t same = 0;
+
+		for (size_t other = 0; other < playing; other++)
+			same += tempos[other] == tempos[index];
+		if (same > most)
+		{
+			most = same;
+			tempo = tempos[index];
+		}
+	}
+	return tempo;
+}
+
+/* How long the driver's pass lasts while the song plays, in ns: the time the file's tempo events give the song over the
+   passes the driver takes for it (8 for each tempo's worth of units, UNIT units a tick); 0: no tempo events */
+static uint32_t song_tick(const song *found, uint32_t division)
+{
+	uint64_t time = 0, passes = 0;      /* ns; 65536ths */
+	int64_t end = 0;
+
+	for (size_t index = 0; index < found->track_count; index++)
+		if (found->tracks[index].read_count
+			&& found->tracks[index].reads[found->tracks[index].read_count - 1].tick > end)
+			end = found->tracks[index].reads[found->tracks[index].read_count - 1].tick;
+	for (size_t index = 0; index < found->tempo_count; index++)
+	{
+		const int64_t first = found->tempos[index].tick * TICKS_A_QUARTER / division;
+		const int64_t next = index + 1 < found->tempo_count
+			? found->tempos[index + 1].tick * TICKS_A_QUARTER / division : end;
+		const uint32_t tempo = tempo_at(found, first);
+
+		if (next <= first || !tempo)
+			continue;
+		time += (uint64_t)found->tempos[index].quarter * 1000u * (uint64_t)(next - first) / TICKS_A_QUARTER;
+		passes += (uint64_t)(next - first) * (8u * UNIT) * 65536u / tempo;
+	}
+	return passes ? (uint32_t)(time * 256u / (passes / 256u)) : 0u;
+}
+
 /* A file's song into the bytes: the header, the channels, the bytes no track shows */
 static int rebuild(music_bytes *into, const uint8_t *data, size_t size, const char *file)
 {
@@ -959,6 +1048,16 @@ static int rebuild(music_bytes *into, const uint8_t *data, size_t size, const ch
 		snprintf(where, sizeof(where), "%s's 'S'", file);
 		if (!put(into, header + 2 * (uint32_t)index, entry, 2, where))
 			goto done;
+	}
+	if (places->tick_of && found.tempo_count)
+	{
+		const uint32_t ns = song_tick(&found, division);
+
+		if (ns && !places->tick_of(places->host, header, ns))
+		{
+			fail("no memory for the music");
+			goto done;
+		}
 	}
 	for (size_t index = 0; index < SONG_TRACKS; index++)
 		if (!put_track(into, &found.tracks[index], (int)index, starts[index]))

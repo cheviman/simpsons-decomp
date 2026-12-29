@@ -9,7 +9,8 @@
  *
  *    license:BSD-3-Clause
  *    What the game reads at start instead of the ROM set (runtime/src/assets.c): the tiles and the sprites (PNG
- *    sheets) into the video chips' memories, as the chips read them; the samples (WAV) into the K053260's; and
+ *    sheets) into the video chips' memories, as the chips read them; the samples (WAV), kept as they are for the
+ *    game and into the K053260's memory for the tools; and
  *    the data of both programs (text pieces by name, the sound program's music from the songs' MIDI files), kept
  *    as its pieces by the places the programs know them by; and the factory EEPROM (eeprom.txt). The programs'
  *    code is not in the assets (it is C): no piece is there (but the code the 053248's map engines read as tiles,
@@ -40,9 +41,10 @@ typedef enum
 } game_assets_region;
 
 /* Where a region's bytes go: 'memory', the region's size (game_assets_size), and 'given', the same size or
-   NULL: a 1 at every byte an asset gives. The programs' data (GAME_ASSETS_PROGRAM, GAME_ASSETS_SOUND) may have no
-   memory: the game keeps it as its pieces only (game_assets_program_at, game_assets_sound_at), never in an image of
-   the ROM's regions; the tools that check the assets against the ROM set ask for the regions */
+   NULL: a 1 at every byte an asset gives. The programs' data (GAME_ASSETS_PROGRAM, GAME_ASSETS_SOUND) and the samples
+   (GAME_ASSETS_SAMPLES) may have no memory: the game keeps them as their pieces only (game_assets_program_at,
+   game_assets_sound_at, game_assets_sample_at), never in an image of the ROM's regions; the tools that check the assets
+   against the ROM set ask for the regions */
 typedef struct
 {
 	uint8_t *memory;
@@ -65,6 +67,14 @@ const char *game_assets_load(const char *folder);
    assets give nothing (the program's code) */
 const uint8_t *game_assets_program_at(uint32_t place);
 const uint8_t *game_assets_sound_at(uint32_t place);
+
+/* The sample whose WAV begins at a place of the samples' region (samples.txt's): its levels, signed, and how many;
+   NULL: none begins there */
+const int8_t *game_assets_sample_at(uint32_t place, uint32_t *count);
+
+/* How long a pass of the sound program lasts, in ns, while the song with its header at a place plays (the tempo events
+   of its MIDI file, averaged over the song); 0: the file has none, or there is no such song */
+uint32_t game_assets_song_tick(uint32_t header);
 
 #ifdef __cplusplus
 }

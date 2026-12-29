@@ -1,10 +1,10 @@
 /**
  *    Name:        sound_board.c
- *    Description: the game's own sound board: the Z80's memory map, the sound chips and their samples, the
+ *    Description: the arcade's sound board, for the reference tools: the Z80's memory map, the sound chips and their samples, the
  *                 frame's hashes and mix
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause

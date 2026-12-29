@@ -4,7 +4,7 @@
  *                 pace, around the same game and board the headless runs check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -21,8 +21,9 @@
  *    folder. The game starts with the factory settings every time (the EEPROM's, from the assets).
  *
  *    --script plays a control script (runtime/include/simpsons/script.h) instead of the keyboard, to its end;
- *    --fast runs it without waiting for the frames' time. --hashes, --video-hashes and --sound-hashes write for
- *    each frame the hashes kref writes, so a run in the window compares with the reference frame by frame.
+ *    --fast runs it without waiting for the frames' time. --hashes and --video-hashes write for each frame the hashes
+ *    kref writes, so a run in the window compares with the reference frame by frame; --sound-hashes the sound engine's
+ *    own, which compare with the headless game's.
  *    --service holds the test switch all along (from the start: the board then resets its EEPROM).
  *
  *    Controls (the cabinet has four players, each with a coin slot and a start button, which the factory settings

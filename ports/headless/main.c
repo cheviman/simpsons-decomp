@@ -4,18 +4,19 @@
  *                 formats tools/core/konami/reference/kref writes
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
  *    Usage: simpsons_headless [--frames N] [--hashes FILE] [--video-hashes FILE] [--sound-hashes FILE]
  *                             [--sound-wav FILE] [--script FILE] [--service] [--assets FOLDER]
  *                             [--dump FRAME ... --dump-dir DIR]
- *    The game (runtime/src/game.c: the program on the board, its own video and sound board) from its assets
+ *    The game (runtime/src/game.c: the program on the board, its own video and sound engine) from its assets
  *    (--assets, assets/ by default); it opens no ROM. It runs with frame timing, as kref --timing frames does
  *    (simpsons/frame.h): the script is applied when each VBLANK starts, and the hashes are kref's ("FRAME HASH":
- *    simpsons_state_hash, the frame's pixels with --video-hashes, the sound board's samples and RAM with
- *    --sound-hashes, as kref --sound-timing makes them), so the two compare line by line. --sound-wav writes the
+ *    simpsons_state_hash, the frame's pixels with --video-hashes), so the two compare line by line. --sound-hashes
+ *    writes the sound engine's own (its samples, its state): they compare one build of the game with another, never
+ *    with kref's, which are the arcade's chips' and sound computer's. --sound-wav writes the
  *    sound the ports play (game_audio: stereo, 16 bits), as kref --sound-wav writes the reference's. --service
  *    holds the test switch from the start. --dump writes the board's memories at the end of those frames into
  *    --dump-dir's folder (FRAME_work_ram.bin, FRAME_palette.bin...), as kref --dump writes the reference's.

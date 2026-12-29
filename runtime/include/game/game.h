@@ -4,7 +4,7 @@
  *                 it, its frames drawn and its sound made
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -27,18 +27,21 @@
 extern "C" {
 #endif
 
-/* Loads the assets in 'folder' into the board's memories: NULL, or what failed */
+/* The sound's stereo samples a second */
+#define GAME_AUDIO_RATE 48000u
+
+/* Loads the assets in 'folder' into the board's memories and the sound engine's bank: NULL, or what failed */
 const char *game_load(const char *folder);
 
-/* The board after its reset (the factory EEPROM from the assets), its sound board at power on, the program at its
-   reset; the test switch on if 'service'. With 'draw', every frame is drawn (game_frame). NULL, or what failed */
+/* The board after its reset (the factory EEPROM from the assets), its sound silent, the program at its reset; the test
+   switch on if 'service'. With 'draw', every frame is drawn (game_frame). NULL, or what failed */
 const char *game_reset(bool service, bool draw);
 
 /* What the port does when a frame is done (the VBLANK's events are over): its controls, game_end_frame, its
    output */
 extern void (*game_frame_done)(void);
 
-/* Closes the frame's sound (the sound board catches up with the frame's end): its samples (game_audio) and hashes */
+/* Closes the frame's sound (the engine catches up with the frame's end): its samples (game_audio) and hashes */
 void game_end_frame(void);
 
 /* The frame drawn when the last VBLANK ended */
@@ -48,7 +51,8 @@ const simpsons_frame *game_frame(void);
 const int16_t *game_audio(size_t *count);
 uint32_t game_audio_rate(void);
 
-/* The last frame's sound hashes (the samples, the sound board's state), as kref --sound-hashes writes them */
+/* The last frame's sound hashes (the samples, the engine's state): the same on every computer, and nothing to do with
+   the reference's (kref --sound-hashes), whose samples and state are the arcade's chips' */
 uint64_t game_sound_samples_hash(void);
 uint64_t game_sound_state_hash(void);
 
