@@ -235,10 +235,8 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint32_t line_chosen = *p_line_chosen;
 	uint8_t cursor = 0, joystick = 0, kept_line = 0, old_cursor = 0, page = 0, repeat_delay = 0;
 	uint16_t colour = 0, cursor_place = 0, cursor_variable = 0, ignored16 = 0, last_edge_colours = 0, menu_line_kept = 0, menu_lines = 0;
-	uint8_t cursor_high = 0, cursor_low = 0;
-	uint16_t chosen_line = 0;
+	uint16_t chosen_line = 0, cursor_2 = 0;
 	uint8_t player_1_port = 0, up_down_bits = 0, moved_cursor = 0;
-	uint16_t cursor_word = 0;
 
 	kept_line = (uint8_t)menu_line;
 	cursor_variable = ADDRESS(&ram.test_menu_cursor_variable);
@@ -284,14 +282,12 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	}
 	else
 	{
-		mem_write8(cursor_place, 0x10u);
+		io_write8(cursor_place, 0x10u);
 		page = mem_read8(mem_read16(menu_lines) + (int8_t)(mem_read8(ram.test_menu_cursor_variable) + 2u));
 		if (page == 0x20u)
 		{
-			cursor_word = (int8_t)mem_read8(ram.test_menu_cursor_variable);
-			cursor_high = cursor_word >> 8;
-			cursor_low = cursor_word;
-			chosen_line = konami_divx((uint16_t)(((uint32_t)cursor_high << 8) | cursor_low), 3u);
+			cursor_2 = (int8_t)mem_read8(ram.test_menu_cursor_variable);
+			chosen_line = konami_divx(cursor_2, 3u);
 			line_chosen = 1u;
 			menu_line_kept = ((uint32_t)(uint8_t)~(chosen_line >> 8) << 8) | (uint8_t)chosen_line;
 		}
@@ -337,29 +333,21 @@ void test_unmark_row(uint16_t row, uint16_t *p_menu_lines, uint16_t *p_colour)
 /* Colours the row at X with A */
 void test_colour_row(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour)
 {
-	uint16_t row = (uint16_t)*p_row;
-	uint16_t menu_lines = (uint16_t)*p_menu_lines;
-	uint16_t colour = (uint16_t)*p_colour;
 	uint8_t colour_byte = 0, page = 0;
 	uint16_t colour_place = 0, count = 0;
-	uint8_t saved_u_low = 0, saved_u_high = 0, row_low = 0, row_high = 0, saved_colour_low = 0, row_colour = 0, colour_place_low = 0, colour_place_high = 0;
-	uint16_t saved_row = 0, row_colours = 0;
+	uint16_t saved_u = 0, row_2 = 0, saved_colour = 0, colour_place_2 = 0;
+	uint16_t row_colours = 0;
 
-	saved_u_high = menu_lines >> 8;
-	saved_u_low = (uint8_t)menu_lines;
-	row_high = row >> 8;
-	row_low = (uint8_t)row;
-	saved_colour_low = (uint8_t)colour;
-	row_colour = colour >> 8;
-	saved_row = ((uint32_t)row_high << 8) | row_low;
-	row_colours = saved_row - 0x2000u;
-	colour_place_low = (row_colours & 0xC0u) + 0xFu;
-	colour_place_high = row_colours >> 8;
-	colour_place = ((uint32_t)colour_place_high << 8) | colour_place_low;
+	saved_u = *p_menu_lines;
+	row_2 = *p_row;
+	saved_colour = *p_colour;
+	row_colours = row_2 - 0x2000u;
+	colour_place_2 = ((uint32_t)(row_colours >> 8) << 8) | (uint8_t)((row_colours & 0xC0u) + 0xFu);
+	colour_place = colour_place_2;
 	page = ram.test_page;
 	if (page == 0x15u)
 		colour_place += 0x11u;
-	colour_byte = row_colour;
+	colour_byte = (uint8_t)(saved_colour >> 8);
 	count = 0x24u;
 	if ((int8_t)page >= 0x14)
 		count = 0x12u;
@@ -369,45 +357,42 @@ void test_colour_row(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour
 		colour_place++;
 		count--;
 	}
-	row = ((uint32_t)row_high << 8) | row_low;
-	menu_lines = ((uint32_t)saved_u_high << 8) | saved_u_low;
-	colour = ((uint32_t)row_colour << 8) | saved_colour_low;
-	*p_row = row;
-	*p_menu_lines = menu_lines;
-	*p_colour = colour;
+	*p_row = row_2;
+	*p_menu_lines = saved_u;
+	*p_colour = saved_colour;
 }
 
 /* Writes setting Y (5A58-5A67 stand for EEPROM 68-77) and the EEPROM's sum; else the variable */
 uint16_t test_write_setting(uint16_t setting, uint8_t value)
 {
 	uint16_t cell = 0, ignored16 = 0, ignored16_2 = 0;
-	uint8_t saved_setting_low = 0, saved_setting_high = 0, eeprom_cell = 0;
+	uint8_t eeprom_cell = 0;
+	uint16_t saved_setting = 0;
 
 	if ((int16_t)setting < 0x5A58 || setting > 0x5A67u)
 	{
 		mem_write8(setting, value);
 		return setting;
 	}
-	saved_setting_high = setting >> 8;
-	saved_setting_low = (uint8_t)setting;
+	saved_setting = setting;
 	eeprom_cell = setting - 0x59F0u;
 	cell = (value & 0xFFu) | ((uint32_t)eeprom_cell << 8);
 	eeprom_write(cell);
 	eeprom_write_sum(&ignored16, &ignored16_2);
-	setting = ((uint32_t)saved_setting_high << 8) | saved_setting_low;
+	setting = saved_setting;
 	return setting;
 }
 
 /* Reads setting Y from the EEPROM (5A58-5A67), else the variable, into B */
 void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value, uint32_t *p_setting_off)
 {
-	uint16_t tiles = (uint16_t)*p_tiles;
 	uint16_t setting = (uint16_t)*p_setting;
 	uint16_t value = (uint16_t)*p_value;
 	uint32_t setting_off = *p_setting_off;
 	uint8_t cell = 0, value_byte = 0, value_high = 0;
 	uint16_t eeprom_word = 0;
-	uint8_t saved_setting_low = 0, saved_setting_high = 0, saved_tiles_low = 0, saved_tiles_high = 0, saved_value_high = 0, eeprom_cell = 0;
+	uint8_t saved_value_high = 0, eeprom_cell = 0;
+	uint16_t saved_setting = 0, saved_tiles = 0;
 	uint8_t setting_byte = 0;
 
 	value_high = (uint8_t)(value >> 8);
@@ -419,21 +404,18 @@ void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value
 	}
 	else
 	{
-		saved_setting_high = setting >> 8;
-		saved_setting_low = (uint8_t)setting;
-		saved_tiles_high = tiles >> 8;
-		saved_tiles_low = (uint8_t)tiles;
+		saved_setting = setting;
+		saved_tiles = *p_tiles;
 		saved_value_high = value_high;
 		eeprom_cell = setting - 0x59F0u;
 		cell = eeprom_cell;
 		eeprom_word = eeprom_read(cell);
 		value_byte = (uint8_t)eeprom_word;
 		setting_off = value_byte == 0u;
-		tiles = ((uint32_t)saved_tiles_high << 8) | saved_tiles_low;
-		setting = ((uint32_t)saved_setting_high << 8) | saved_setting_low;
+		*p_tiles = saved_tiles;
+		setting = saved_setting;
 		value = ((uint32_t)saved_value_high << 8) | value_byte;
 	}
-	*p_tiles = tiles;
 	*p_setting = setting;
 	*p_value = value;
 	*p_setting_off = setting_off;
@@ -470,10 +452,10 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 	uint32_t line_chosen = *p_line_chosen;
 	bool L_05E69F = false, L_05E6A6 = false, L_05E6AE = false, L_05E6C1 = false;
 	uint8_t character = 0, colour_byte = 0, command = 0, tile = 0;
-	uint8_t new_place_high = 0, new_place_low = 0, saved_word_number = 0, saved_colour = 0;
-	uint16_t line_start = 0, saved_text = 0;
+	uint8_t saved_word_number = 0, saved_colour = 0;
+	uint16_t line_start = 0, saved_text = 0, new_place = 0;
 	uint8_t printed_character = 0, command_character = 0;
-	uint16_t text_place = 0, variable_address_place = 0, place_row_offset = 0, column_place = 0, new_tiles = 0;
+	uint16_t text_place = 0, variable_address_place = 0, place_row_offset = 0, column_place = 0;
 
 	for (;;)
 	{
@@ -570,10 +552,8 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 						place_row_offset = (uint32_t)(uint8_t)(tile + 0x30u) << 6;
 						column_place = text;
 						text = column_place + 1u;
-						new_tiles = (((uint32_t)(place_row_offset >> 8) << 8) | (uint8_t)(place_row_offset + TEST_TEXT_BYTE(column_place))) + 0x208Cu;
-						new_place_high = new_tiles >> 8;
-						new_place_low = new_tiles;
-						tiles = ((uint32_t)new_place_high << 8) | new_place_low;
+						new_place = (((uint32_t)(place_row_offset >> 8) << 8) | (uint8_t)(place_row_offset + TEST_TEXT_BYTE(column_place))) + 0x208Cu;
+						tiles = new_place;
 						continue;
 					}
 					L_05E69F = false;

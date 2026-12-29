@@ -49,7 +49,7 @@ uint16_t test_rom_check_step(uint16_t menu_line)
 /* Clears the check's variables and asks the sound CPU to sum its ROM */
 uint16_t test_rom_check_start(void)
 {
-	uint8_t answer_low = 0, no_sound_cpu = 0;
+	uint8_t sound_cpu_answer_high = 0, sound_cpu_answer_low = 0;
 	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, sound_cpu_answer = 0, sound_cpu_result = 0, text_number = 0;
 
 	clear_from = ADDRESS(&ram.rom_check_step);
@@ -66,18 +66,18 @@ uint16_t test_rom_check_start(void)
 	text_number = 0xCu;
 	vector_print_game_text(text_number);
 	vector_ask_sound_cpu_check(&ignored16, &sound_cpu_answer);
-	no_sound_cpu = (uint8_t)(sound_cpu_answer >> 8);
-	answer_low = (uint8_t)sound_cpu_answer;
-	no_sound_cpu &= 0x80u;
-	ram.rom_check_no_sound_cpu = no_sound_cpu;
-	if (no_sound_cpu == 0u)
+	sound_cpu_answer_high = (uint8_t)(sound_cpu_answer >> 8);
+	sound_cpu_answer_low = (uint8_t)sound_cpu_answer;
+	sound_cpu_answer_high &= 0x80u;
+	ram.rom_check_no_sound_cpu = sound_cpu_answer_high;
+	if (sound_cpu_answer_high == 0u)
 	{
 		sound_cpu_answer = start_sample_rom_check();
-		no_sound_cpu = (uint8_t)(sound_cpu_answer >> 8);
-		answer_low = (uint8_t)sound_cpu_answer;
+		sound_cpu_answer_high = (uint8_t)(sound_cpu_answer >> 8);
+		sound_cpu_answer_low = (uint8_t)sound_cpu_answer;
 	}
 	ram.rom_check_step++;
-	sound_cpu_result = ((uint32_t)no_sound_cpu << 8) | answer_low;
+	sound_cpu_result = ((uint32_t)sound_cpu_answer_high << 8) | sound_cpu_answer_low;
 	return sound_cpu_result;
 }
 
@@ -350,38 +350,32 @@ uint16_t test_check_rom_sum(uint16_t sum)
 /* Prints OK and the sum, and moves to the next result's line */
 uint16_t test_print_rom_ok(uint16_t sum, uint16_t place)
 {
-	uint8_t sum_high = 0, sum_low = 0;
-	uint16_t handed_value = 0, place_2 = 0, printed_sum_word = 0;
+	uint16_t handed_value = 0, place_2 = 0;
 	uint16_t printed_sum = 0;
-	uint16_t letter_o_place = 0, letter_k_place = 0;
+	uint16_t letter_o_place = 0;
 
 	io_write8(place - 0x2000u, 0u);
 	letter_o_place = place;
 	place = letter_o_place + 1u;
 	io_write8(letter_o_place, 0x1Fu);
 	mem_write8(place - 0x2000u, 0u);
-	letter_k_place = place;
-	mem_write8(letter_k_place, 0x1Bu);
+	mem_write8(place, 0x1Bu);
 	ram.hex_colour = 0u;
-	place = letter_k_place + 2u;
+	place += 2u;
 	printed_sum = sum;
 	place_2 = place + 2u;
 	handed_value = printed_sum;
 	handed_value = vector_print_hex_word(place_2, handed_value);
-	sum_high = (uint8_t)(handed_value >> 8);
-	sum_low = (uint8_t)handed_value;
 	ram.rom_check_line++;
-	printed_sum_word = ((uint32_t)sum_high << 8) | sum_low;
-	return printed_sum_word;
+	return handed_value;
 }
 
 /* Prints BAD (in colour 40) and the sum, and moves to the next result's line */
 uint16_t test_print_rom_bad(uint16_t sum, uint16_t place)
 {
-	uint8_t sum_high = 0, sum_low = 0;
-	uint16_t handed_value = 0, place_2 = 0, printed_sum_word = 0;
+	uint16_t handed_value = 0, place_2 = 0;
 	uint16_t printed_sum = 0;
-	uint16_t letter_b_place = 0, letter_a_place = 0, letter_d_place = 0;
+	uint16_t letter_b_place = 0, letter_a_place = 0;
 
 	io_write8(place - 0x2000u, 0x40u);
 	letter_b_place = place;
@@ -392,16 +386,12 @@ uint16_t test_print_rom_bad(uint16_t sum, uint16_t place)
 	place = letter_a_place + 1u;
 	mem_write8(letter_a_place, 0x11u);
 	mem_write8(place - 0x2000u, 0x40u);
-	letter_d_place = place;
-	mem_write8(letter_d_place, 0x14u);
+	mem_write8(place, 0x14u);
 	ram.hex_colour = 0x40u;
 	printed_sum = sum;
-	place_2 = letter_d_place + 3u;
+	place_2 = place + 3u;
 	handed_value = printed_sum;
 	handed_value = vector_print_hex_word(place_2, handed_value);
-	sum_high = (uint8_t)(handed_value >> 8);
-	sum_low = (uint8_t)handed_value;
 	ram.rom_check_line++;
-	printed_sum_word = ((uint32_t)sum_high << 8) | sum_low;
-	return printed_sum_word;
+	return handed_value;
 }

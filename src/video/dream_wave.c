@@ -134,10 +134,9 @@ void dream_wave_done(void)
    the given size; the wave moves 2 a frame. */
 void dream_wave_draw_lines(uint8_t size)
 {
-	uint8_t line_offset_high = 0, line_offset_low = 0;
 	uint16_t line_scroll = 0, line_wave_offset = 0;
 	uint8_t lines_left_before = 0;
-	uint16_t line_x_scroll = 0, swapped_scroll = 0, written_place = 0;
+	uint16_t written_place = 0;
 
 	ram.dream_wave_line_size = size;
 	ram.dream_wave_line = 0u;
@@ -146,13 +145,9 @@ void dream_wave_draw_lines(uint8_t size)
 	{
 		line_wave_offset = ((uint32_t)(uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | ram.dream_wave_line_size;
 		line_wave_offset = wave_sine(line_wave_offset);
-		line_offset_high = (uint8_t)(line_wave_offset >> 8);
-		line_offset_low = (uint8_t)line_wave_offset;
-		line_x_scroll = (((uint32_t)line_offset_high << 8) | line_offset_low) + 0x196u;
-		swapped_scroll = ((line_x_scroll >> 8) & 1u) | 0x1000u;
 		written_place = line_scroll;
 		line_scroll = written_place + 2u;
-		mem_write16(written_place, ((uint32_t)(uint8_t)line_x_scroll << 8) | (uint8_t)swapped_scroll);
+		mem_write16(written_place, ((uint32_t)(uint8_t)(line_wave_offset + 0x196u) << 8) | (((uint16_t)(line_wave_offset + 0x196u) >> 8) & 1u));
 		lines_left_before = ram.dream_wave_line;
 		ram.dream_wave_line = lines_left_before - 1u;
 	} while (lines_left_before != 1u);

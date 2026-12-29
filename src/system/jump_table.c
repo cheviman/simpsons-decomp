@@ -358,9 +358,9 @@ uint16_t clear_child_objects(void)
 {
 	uint8_t clear_value = 0, clear_value_high = 0;
 	uint16_t object_place = 0;
-	uint8_t saved_sprites_high = 0, saved_sprites_low = 0;
+	uint16_t saved_sprites = 0;
 	uint8_t object_words_left_was = 0, objects_left_was = 0;
-	uint16_t kept_sprites = 0, cleared_word_place = 0;
+	uint16_t cleared_word_place = 0;
 
 	object_place = ADDRESS(OBJECT_NUMBER(8));
 	ram.cleared_objects_left = 6u;
@@ -369,9 +369,7 @@ uint16_t clear_child_objects(void)
 		if (mem_read8(object_place) != 1u)
 		{
 			ram.cleared_object_words_left = 0x30u;
-			kept_sprites = mem_read16(object_place + 0x59u);
-			saved_sprites_high = kept_sprites >> 8;
-			saved_sprites_low = kept_sprites;
+			saved_sprites = mem_read16(object_place + 0x59u);
 			clear_value = 0u;
 			clear_value_high = 0u;
 			do
@@ -382,7 +380,7 @@ uint16_t clear_child_objects(void)
 				object_words_left_was = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = object_words_left_was - 1u;
 			} while (object_words_left_was != 1u);
-			mem_write16(object_place - 7u, ((uint32_t)saved_sprites_high << 8) | saved_sprites_low);
+			mem_write16(object_place - 7u, saved_sprites);
 		}
 		else
 			object_place += 0x60u;

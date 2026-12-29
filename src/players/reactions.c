@@ -585,25 +585,23 @@ void player_take_heavy_blow(struct object *player)
 /* Bounced away up and back the way its hitter faces (state 19, animation D2), to turn round after. */
 void player_bounce_away(struct object *player)
 {
-	uint8_t animation = 0, speed_high = 0, speed_low = 0;
-	uint16_t state_and_time = 0;
+	uint8_t animation = 0;
+	uint16_t speed = 0, state_and_time = 0;
 
 	player_set_in_air(player);
 	if ((OBJECT(player->hit_by)->attributes & 0x40u) != 0u)
 	{
 		player->attributes = 0x40u;
-		speed_low = 0u;
 		player->x_speed = (player->x_speed & 0xFFu) | 0xFC00u;
-		speed_high = 4u;
+		speed = 0x400u;
 	}
 	else
 	{
 		player->attributes = 0u;
-		speed_high = 4u;
-		speed_low = 0u;
+		speed = 0x400u;
 		player->x_speed = 0x400;
 	}
-	player->z_speed = ((uint32_t)speed_high << 8) | speed_low;
+	player->z_speed = speed;
 	player->y_speed = 0;
 	state_and_time = 0x1900u;
 	player->player.status |= 0x80u;

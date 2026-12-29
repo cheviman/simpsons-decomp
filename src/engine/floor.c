@@ -69,18 +69,18 @@ void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_
 {
 	uint32_t no_floor = *p_no_floor;
 	uint32_t carry = 0;
-	uint8_t offset_high = 0, offset_low = 0;
+	uint8_t offset_low = 0;
+	uint16_t offset = 0;
 	uint8_t cell_byte = 0;
 	uint16_t x_offset_read = 0, map_x = 0, map_column_x = 0, y_offset_read = 0, row_offset = 0, cell_offset = 0;
 	uint32_t cell_x = 0, cell_y = 0;
 
 	ram.floor_offset_x_sign = 0u;
 	x_offset_read = ram.floor_offset_x;
-	offset_high = (uint8_t)(x_offset_read >> 8);
-	offset_low = (uint8_t)x_offset_read;
+	offset = x_offset_read;
 	if ((int16_t)x_offset_read < 0)
 		ram.floor_offset_x_sign = ~ram.floor_offset_x_sign;
-	cell_x = (((uint32_t)ram.floor_offset_x_sign << 16) | (uint16_t)(((uint32_t)offset_high << 8) | offset_low)) + (((uint32_t)object->x << 8) | object->x_fraction);
+	cell_x = (((uint32_t)ram.floor_offset_x_sign << 16) | offset) + (((uint32_t)object->x << 8) | object->x_fraction);
 	map_x = (((uint32_t)((uint16_t)(cell_x >> 8) >> 8) << 8) | (uint8_t)(cell_x >> 8)) + ram.camera_x;
 	map_column_x = map_x - 0x40u;
 	carry = (map_column_x >> 8) & 1u;
@@ -88,11 +88,10 @@ void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_
 	ram.floor_cell_column_low = ((uint8_t)(((uint8_t)map_column_x >> 1) | (carry << 7)) >> 1) >> 1;
 	ram.floor_offset_y_sign = 0u;
 	y_offset_read = ram.floor_offset_y;
-	offset_high = (uint8_t)(y_offset_read >> 8);
-	offset_low = (uint8_t)y_offset_read;
+	offset = y_offset_read;
 	if ((int16_t)y_offset_read < 0)
 		ram.floor_offset_y_sign = ~ram.floor_offset_y_sign;
-	cell_y = (((uint32_t)ram.floor_offset_y_sign << 16) | (uint16_t)(((uint32_t)offset_high << 8) | offset_low)) + (((uint32_t)object->y << 8) | object->y_fraction);
+	cell_y = (((uint32_t)ram.floor_offset_y_sign << 16) | offset) + (((uint32_t)object->y << 8) | object->y_fraction);
 	ram.floor_place_y = ((uint32_t)((uint16_t)(cell_y >> 8) >> 8) << 8) | (uint8_t)(cell_y >> 8);
 	row_offset = 0x40u * ((((uint8_t)((uint8_t)(0x70u - (cell_y >> 8)) + ram.camera_y) >> 1) >> 1) >> 1);
 	cell_offset = row_offset + ram.floor_cell_column;

@@ -259,9 +259,8 @@ uint32_t stage_boss_move_on_screen(struct object *object)
 uint32_t stage_boss_follow_floor(struct object *object)
 {
 	uint32_t no_floor = 0;
-	uint8_t floor_height_high = 0, floor_height_low = 0, floor_value = 0;
-	uint16_t floor_cell = 0, z = 0;
-	uint16_t floor_height = 0;
+	uint8_t floor_value = 0;
+	uint16_t floor_cell = 0, floor_height = 0;
 
 	vector_floor_ahead(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
@@ -270,16 +269,13 @@ uint32_t stage_boss_follow_floor(struct object *object)
 		ram.priority_bits = floor_value & 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-		floor_height_high = (uint8_t)(floor_height >> 8);
-		floor_height_low = (uint8_t)floor_height;
-		if ((int16_t)object->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+		if ((int16_t)object->z < (int16_t)floor_height)
 		{
 			object->y_speed = 0;
 			return stage_boss_stop_on_floor(object);
 		}
-		object->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-		z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-		return stage_boss_settle(object, z);
+		object->floor_z = floor_height;
+		return stage_boss_settle(object, floor_height);
 	}
 	vector_floor_ahead_x(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
@@ -289,16 +285,13 @@ uint32_t stage_boss_follow_floor(struct object *object)
 		ram.priority_bits = floor_value & 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-		floor_height_high = (uint8_t)(floor_height >> 8);
-		floor_height_low = (uint8_t)floor_height;
-		if ((int16_t)object->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+		if ((int16_t)object->z < (int16_t)floor_height)
 		{
 			object->y_speed = 0;
 			return stage_boss_stop_on_floor(object);
 		}
-		object->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-		z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-		return stage_boss_settle(object, z);
+		object->floor_z = floor_height;
+		return stage_boss_settle(object, floor_height);
 	}
 	object->x_speed = 0;
 	vector_floor_ahead_y(object, &floor_cell, &no_floor);
@@ -308,16 +301,13 @@ uint32_t stage_boss_follow_floor(struct object *object)
 		ram.priority_bits = floor_value & 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-		floor_height_high = (uint8_t)(floor_height >> 8);
-		floor_height_low = (uint8_t)floor_height;
-		if ((int16_t)object->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+		if ((int16_t)object->z < (int16_t)floor_height)
 		{
 			object->y_speed = 0;
 			return stage_boss_stop_on_floor(object);
 		}
-		object->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-		z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-		return stage_boss_settle(object, z);
+		object->floor_z = floor_height;
+		return stage_boss_settle(object, floor_height);
 	}
 	if ((int8_t)floor_value < 0)
 	{
@@ -328,16 +318,13 @@ uint32_t stage_boss_follow_floor(struct object *object)
 	ram.priority_bits = floor_value & 0x30u;
 	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 	floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-	floor_height_high = (uint8_t)(floor_height >> 8);
-	floor_height_low = (uint8_t)floor_height;
-	if ((int16_t)object->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+	if ((int16_t)object->z < (int16_t)floor_height)
 	{
 		object->y_speed = 0;
 		return stage_boss_stop_on_floor(object);
 	}
-	object->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-	z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-	return stage_boss_settle(object, z);
+	object->floor_z = floor_height;
+	return stage_boss_settle(object, floor_height);
 }
 
 /* Stops the boss's x speed and settles it on its floor height */
@@ -385,14 +372,12 @@ struct object *stage_boss_pick_random_player(void)
 {
 	uint32_t slot_empty = 0;
 	struct object *player = NULL;
-	uint8_t start_player_high = 0, start_player_low = 0;
-	uint16_t player_offset = 0, start_player = 0;
+	uint16_t start_player = 0;
+	uint16_t player_offset = 0;
 
 	player_offset = (ram.random_number & 3u) * 0xC0u;
 	start_player = player_offset + ADDRESS(OBJECT_NUMBER(0));
-	start_player_high = start_player >> 8;
-	start_player_low = start_player;
-	player = OBJECT(((uint32_t)start_player_high << 8) | start_player_low);
+	player = OBJECT(start_player);
 	stage_boss_next_player_slot(&player, &slot_empty);
 	if (slot_empty == 0u)
 		return player;

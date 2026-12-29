@@ -1826,9 +1826,9 @@ void hat_goon_waiting_step_forward(struct object *object)
    must bring it in at and its two waits from goon_walk_in_starts. */
 void goon_walk_in_set_up(struct object *object)
 {
-	uint8_t attributes = 0, trigger_x_high = 0, trigger_x_low = 0;
-	uint16_t goon_walk_in_start = 0, setup = 0;
-	uint16_t flags = 0, scaled_trigger_x = 0, wait = 0;
+	uint8_t attributes = 0;
+	uint16_t goon_walk_in_start = 0, setup = 0, trigger_x = 0;
+	uint16_t flags = 0, wait = 0;
 
 	setup = goon_walk_in_setup_ADDRESS;
 	vector_object_setup(object, setup);
@@ -1839,11 +1839,9 @@ void goon_walk_in_set_up(struct object *object)
 	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 	flags = (((uint32_t)GOON_WALK_IN_START(goon_walk_in_start)->flags << 8u) | GOON_WALK_IN_START(goon_walk_in_start)->trigger_x);
 	object->retarget_time = (flags >> 8) & 0x80u;
-	scaled_trigger_x = (flags & 0xFFu) << 4;
-	trigger_x_low = (uint8_t)scaled_trigger_x;
-	trigger_x_high = (uint8_t)(scaled_trigger_x >> 8);
-	object->goon.trigger_x = ((uint32_t)trigger_x_high << 8) | (trigger_x_low & 0xFFu);
-	if ((uint16_t)(((uint32_t)trigger_x_high << 8) | (trigger_x_low & 0xFFu)) >= 0x100u)
+	trigger_x = (flags & 0xFFu) << 4;
+	object->goon.trigger_x = trigger_x;
+	if (trigger_x >= 0x100u)
 		attributes = object->attributes | 0x40u;
 	else
 		attributes = object->attributes & 0xBFu;
@@ -3015,13 +3013,12 @@ void goon_from_below_step(struct object *object)
 /* Step 0: rides the ground until it is up through the floor, then leaps out (animation 84) forward. */
 void goon_from_below_leap(struct object *object)
 {
-	uint8_t z_high = 0, z_low = 0;
-	uint16_t z = 0, ground_speed = 0;
+	uint16_t z = 0;
+	uint16_t z_2 = 0, ground_speed = 0;
 
-	z = object->z;
-	z_low = (uint8_t)z;
-	z_high = (uint8_t)(z >> 8);
-	if ((int16_t)z < 0 || (uint16_t)(((uint32_t)z_high << 8) | (z_low & 0xFFu)) < 0u)
+	z_2 = object->z;
+	z = z_2;
+	if ((int16_t)z_2 < 0 || z < 0u)
 	{
 		ground_speed = ram.cemetery_scroll_speed;
 		object->z_speed = ground_speed;

@@ -1084,11 +1084,12 @@ void bonus_draw_timer(void)
 /* Unused: would draw the bonus timer's 4 digits as sprites (kind 0E, animations B0-B9). */
 void unused_bonus_draw_timer_digits(void)
 {
-	uint8_t digit_x_high = 0, digit_x_low = 0, tens_digit = 0;
+	uint8_t tens_digit = 0;
+	uint16_t digit_x = 0;
 	struct object *object = NULL;
 	uint8_t digit_count = 0;
 	uint8_t digits_left = 0, seconds_tens = 0;
-	uint16_t digit_x = 0, next_digit_x = 0, digit_z = 0, x_before_gap = 0, x_after_gap = 0;
+	uint16_t digit_z = 0, x_before_gap = 0, x_after_gap = 0;
 
 	object = OBJECT_NUMBER(9);
 	digit_count = 4u;
@@ -1097,11 +1098,8 @@ void unused_bonus_draw_timer_digits(void)
 		object->flags = 0x80u;
 		object->kind = 0xEu;
 		digit_x = ram.bonus_draw_x;
-		digit_x_low = (uint8_t)digit_x;
-		digit_x_high = (uint8_t)(digit_x >> 8);
-		object->x = ((uint32_t)digit_x_high << 8) | (digit_x_low & 0xFFu);
-		next_digit_x = (((uint32_t)digit_x_high << 8) | (digit_x_low & 0xFFu)) + 0x10u;
-		ram.bonus_draw_x = next_digit_x;
+		object->x = digit_x;
+		ram.bonus_draw_x = digit_x + 0x10u;
 		object->y = 0xA0u;
 		digit_z = ram.bonus_draw_y;
 		object->z = digit_z;
@@ -1155,7 +1153,8 @@ void bonus_1_put_players(void)
 {
 	uint8_t player_number = 0, record_number = 0, zoom_x = 0, zoom_y = 0;
 	struct object *balloon = NULL, *default_object = NULL, *object = NULL, *placed_part = NULL, *player_object = NULL;
-	uint8_t player_or_object_low = 0, saved_player_object_high = 0;
+	uint8_t player_or_object_low = 0;
+	struct object *saved_player_object = NULL;
 
 	balloon = OBJECT_NUMBER(0);
 	player_number = 0u;
@@ -1194,12 +1193,11 @@ void bonus_1_put_players(void)
 			placed_part = bonus_put_placement(player_object, record_number);
 			if (player_object->bonus_1.in_game == 0u)
 			{
-				saved_player_object_high = ADDRESS(player_object) >> 8;
-				player_or_object_low = (uint8_t)ADDRESS(player_object);
+				saved_player_object = player_object;
 				default_object = placed_part;
 				record_number = 0x11u + ram.balloon_part;
 				placed_part = bonus_put_placement(default_object, record_number);
-				player_object = OBJECT(((uint32_t)saved_player_object_high << 8) | player_or_object_low);
+				player_object = saved_player_object;
 			}
 			mem_write16(ADDRESS(player_object) + (int8_t)(((uint32_t)ram.balloon_part << 1) + 0x33u), ADDRESS(placed_part));
 			ram.balloon_part++;

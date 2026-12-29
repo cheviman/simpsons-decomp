@@ -260,8 +260,8 @@ void football_player_appear(struct object *object)
 void football_player_ready(struct object *object)
 {
 	uint32_t player_near = 0;
-	uint8_t animation_number = 0, next_state = 0, next_wait = 0, place_high = 0, place_low = 0;
-	uint16_t box = 0, ignored16 = 0, state_wait = 0;
+	uint8_t animation_number = 0, next_state = 0, next_wait = 0;
+	uint16_t box = 0, grab_reach = 0, ignored16 = 0, state_wait = 0;
 	struct object *player = NULL;
 
 	if ((object->animation_flags & 1u) == 0u)
@@ -273,9 +273,8 @@ void football_player_ready(struct object *object)
 	box = football_player_box_ADDRESS;
 	stage_boss_set_hit_box(object, box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
-	place_high = 0u;
-	place_low = 0x3Cu;
-	ram.reach_x = ((uint32_t)place_high << 8) | place_low;
+	grab_reach = 0x3Cu;
+	ram.reach_x = grab_reach;
 	ram.reach_y = 0xC;
 	stage_boss_find_near_player(object, &player, &ignored16, &player_near);
 	if (player_near == 0u)
@@ -510,12 +509,11 @@ void football_player_wander(struct object *object, struct object *chase_target)
 void football_player_run(struct object *object, struct object *enemy_handlers)
 {
 	uint32_t no_floor = 0, carry = 0;
-	uint8_t animation_number = 0, attributes = 0, cell = 0, next_state = 0, next_wait = 0, next_x_low = 0, next_y_low = 0, place_high = 0, place_low = 0, speed_sign = 0, y_speed_sign = 0;
-	uint16_t floor_cell = 0, ignored16 = 0, limit = 0, state_wait = 0;
+	uint8_t animation_number = 0, attributes = 0, cell = 0, next_state = 0, next_wait = 0, speed_sign = 0, y_speed_sign = 0;
+	uint16_t floor_cell = 0, grab_reach = 0, ignored16 = 0, limit = 0, next_x = 0, next_y = 0, state_wait = 0;
 	struct object *player = NULL;
 	uint8_t new_state = 0, wait_time = 0;
 	uint8_t throw_wait = 0;
-	uint32_t moved_x = 0, moved_y = 0;
 
 	attributes = 0u;
 	if (object->x_speed < 0)
@@ -545,11 +543,9 @@ void football_player_run(struct object *object, struct object *enemy_handlers)
 	{
 		speed_sign = (uint8_t)((uint16_t)(int8_t)(uint8_t)(object->x_speed >> 8u) >> 8);
 		ram.players_share = speed_sign;
-		moved_x = (((uint32_t)object->x << 8) | object->x_fraction) + (((uint32_t)speed_sign << 16) | (uint16_t)object->x_speed);
-		place_high = (uint8_t)((uint16_t)(moved_x >> 8) >> 8);
-		next_x_low = (uint8_t)(moved_x >> 8);
+		next_x = (uint16_t)(((((uint32_t)object->x << 8) | object->x_fraction) + (((uint32_t)speed_sign << 16) | (uint16_t)object->x_speed)) >> 8);
 		limit = 0x30u;
-		if ((int16_t)(((uint32_t)place_high << 8) | next_x_low) < 0x30)
+		if ((int16_t)next_x < 0x30)
 		{
 			object->x = limit;
 			object->football_player.direction -= 0x80u;
@@ -559,15 +555,13 @@ void football_player_run(struct object *object, struct object *enemy_handlers)
 		else
 		{
 			limit = 0x180u;
-			if ((int16_t)(((uint32_t)place_high << 8) | next_x_low) <= 0x180)
+			if ((int16_t)next_x <= 0x180)
 			{
 				y_speed_sign = (uint8_t)((uint16_t)(int8_t)(uint8_t)(object->y_speed >> 8u) >> 8);
 				ram.players_share = y_speed_sign;
-				moved_y = (((uint32_t)object->y << 8) | object->y_fraction) + (((uint32_t)y_speed_sign << 16) | (uint16_t)object->y_speed);
-				place_high = (uint8_t)((uint16_t)(moved_y >> 8) >> 8);
-				next_y_low = (uint8_t)(moved_y >> 8);
+				next_y = (uint16_t)(((((uint32_t)object->y << 8) | object->y_fraction) + (((uint32_t)y_speed_sign << 16) | (uint16_t)object->y_speed)) >> 8);
 				limit = 0x58u;
-				if ((int16_t)(((uint32_t)place_high << 8) | next_y_low) < 0x58)
+				if ((int16_t)next_y < 0x58)
 				{
 					object->y = limit;
 					object->football_player.direction -= 0x80u;
@@ -577,7 +571,7 @@ void football_player_run(struct object *object, struct object *enemy_handlers)
 				else
 				{
 					limit = 0x170u;
-					if ((int16_t)(((uint32_t)place_high << 8) | next_y_low) > 0x170)
+					if ((int16_t)next_y > 0x170)
 					{
 						object->y = limit;
 						object->football_player.direction -= 0x80u;
@@ -624,9 +618,8 @@ void football_player_run(struct object *object, struct object *enemy_handlers)
 	carry = stage_boss_any_player_down();
 	if (carry == 0u)
 	{
-		place_high = 0u;
-		place_low = 0x3Cu;
-		ram.reach_x = ((uint32_t)place_high << 8) | place_low;
+		grab_reach = 0x3Cu;
+		ram.reach_x = grab_reach;
 		ram.reach_y = 0xC;
 		stage_boss_find_near_player(object, &player, &ignored16, &carry);
 		if (carry == 0u)
@@ -699,8 +692,8 @@ void football_player_start_tackle(struct object *object, struct object *enemy_ha
 void football_player_tackle(struct object *object, struct object *enemy_handlers)
 {
 	uint32_t player_near = 0;
-	uint8_t animation_number = 0, next_state = 0, next_wait = 0, place_high = 0, place_low = 0, throw_wait = 0;
-	uint16_t box = 0, damage = 0, ignored16 = 0, state_wait = 0;
+	uint8_t animation_number = 0, next_state = 0, next_wait = 0, throw_wait = 0;
+	uint16_t box = 0, damage = 0, grab_reach = 0, ignored16 = 0, state_wait = 0;
 	uint8_t wait = 0;
 
 	damage = 0xC0Au;
@@ -723,9 +716,8 @@ void football_player_tackle(struct object *object, struct object *enemy_handlers
 	box = football_player_box_ADDRESS;
 	stage_boss_set_hit_box(object, box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
-	place_high = 0u;
-	place_low = 0x3Cu;
-	ram.reach_x = ((uint32_t)place_high << 8) | place_low;
+	grab_reach = 0x3Cu;
+	ram.reach_x = grab_reach;
 	ram.reach_y = 0xC;
 	stage_boss_find_near_player(object, &enemy_handlers, &ignored16, &player_near);
 	if (player_near == 0u)
@@ -804,15 +796,15 @@ void football_player_shield_if_crowded(struct object *object, struct object *hit
 void football_player_throwing(struct object *object, struct object *hitter)
 {
 	uint32_t player_near = 0;
-	uint8_t animation_number = 0, frame_or_reach_high = 0, next_state = 0, next_wait = 0, place_high = 0, place_low = 0;
-	uint16_t box = 0, ignored16 = 0, state_wait = 0;
+	uint8_t animation_number = 0, frame = 0, next_state = 0, next_wait = 0;
+	uint16_t box = 0, grab_reach = 0, ignored16 = 0, state_wait = 0;
 	struct object *player = NULL;
 
 	object->flags |= 0xC0u;
-	frame_or_reach_high = object->animation_flags;
-	if ((frame_or_reach_high & 1u) == 0u)
+	frame = object->animation_flags;
+	if ((frame & 1u) == 0u)
 	{
-		if ((frame_or_reach_high & 2u) == 0u)
+		if ((frame & 2u) == 0u)
 		{
 			object->damage = 0u;
 			object->attack = 0u;
@@ -830,9 +822,8 @@ void football_player_throwing(struct object *object, struct object *hitter)
 	box = football_player_box_ADDRESS;
 	stage_boss_set_hit_box(object, box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
-	place_high = 0u;
-	place_low = 0x3Cu;
-	ram.reach_x = ((uint32_t)place_high << 8) | place_low;
+	grab_reach = 0x3Cu;
+	ram.reach_x = grab_reach;
 	ram.reach_y = 0xC;
 	stage_boss_find_near_player(object, &player, &ignored16, &player_near);
 	if (player_near == 0u)
@@ -883,13 +874,13 @@ void football_player_charge_windup(struct object *object, struct object *hitter)
 void football_player_charge(struct object *object, struct object *enemy_handlers)
 {
 	uint32_t player_near = 0;
-	uint8_t animation_number = 0, frame_or_reach_high = 0, next_state = 0, next_wait = 0, place_high = 0, place_low = 0;
-	uint16_t box = 0, command = 0, ignored16 = 0, record = 0, state_wait = 0;
+	uint8_t animation_number = 0, frame = 0, next_state = 0, next_wait = 0;
+	uint16_t box = 0, command = 0, grab_reach = 0, ignored16 = 0, record = 0, state_wait = 0;
 	struct object *piece = OBJECT(0u);
 
 	object->flags |= 0xC0u;
-	frame_or_reach_high = object->animation_flags;
-	if ((frame_or_reach_high & 1u) != 0u)
+	frame = object->animation_flags;
+	if ((frame & 1u) != 0u)
 	{
 		state_wait = 0x214u;
 		animation_number = 0x80u;
@@ -897,9 +888,8 @@ void football_player_charge(struct object *object, struct object *enemy_handlers
 		box = football_player_box_ADDRESS;
 		stage_boss_set_hit_box(object, box);
 		object->flags = (object->flags & ~4u) | 0xC0u;
-		place_high = 0u;
-		place_low = 0x3Cu;
-		ram.reach_x = ((uint32_t)place_high << 8) | place_low;
+		grab_reach = 0x3Cu;
+		ram.reach_x = grab_reach;
 		ram.reach_y = 0xC;
 		stage_boss_find_near_player(object, &enemy_handlers, &ignored16, &player_near);
 		if (player_near == 0u)
@@ -925,7 +915,7 @@ void football_player_charge(struct object *object, struct object *enemy_handlers
 		football_player_start_tackle(object, enemy_handlers);
 		return;
 	}
-	if ((frame_or_reach_high & 2u) == 0u)
+	if ((frame & 2u) == 0u)
 	{
 		football_player_check_hit(object, enemy_handlers);
 		return;
@@ -980,8 +970,8 @@ void football_player_hurt_pose_wait(struct object *object, struct object *hitter
 void football_player_flinch(struct object *object)
 {
 	uint32_t player_near = 0;
-	uint8_t animation_number = 0, next_state = 0, next_wait = 0, place_high = 0, place_low = 0;
-	uint16_t box = 0, ignored16 = 0, state_wait = 0;
+	uint8_t animation_number = 0, next_state = 0, next_wait = 0;
+	uint16_t box = 0, grab_reach = 0, ignored16 = 0, state_wait = 0;
 	struct object *player = NULL;
 
 	if ((object->animation_flags & 1u) == 0u)
@@ -992,9 +982,8 @@ void football_player_flinch(struct object *object)
 	box = football_player_box_ADDRESS;
 	stage_boss_set_hit_box(object, box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
-	place_high = 0u;
-	place_low = 0x3Cu;
-	ram.reach_x = ((uint32_t)place_high << 8) | place_low;
+	grab_reach = 0x3Cu;
+	ram.reach_x = grab_reach;
 	ram.reach_y = 0xC;
 	stage_boss_find_near_player(object, &player, &ignored16, &player_near);
 	if (player_near == 0u)

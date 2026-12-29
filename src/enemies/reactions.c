@@ -255,10 +255,9 @@ void enemy_pit_start(struct object *object)
    floor; at the end it is gone and its points scored. */
 void enemy_pit_fall(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
-	uint8_t z_speed_high = 0, z_speed_low = 0;
-	uint16_t command = 0;
+	uint16_t command = 0, z_speed = 0;
 	uint8_t timer = 0;
-	uint16_t z_speed = 0, falling_z_speed = 0;
+	uint16_t z_speed_2 = 0, falling_z_speed = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -269,12 +268,11 @@ void enemy_pit_fall(struct object *object, uint16_t *p_step_handlers, uint32_t *
 			command = 0x301u;
 			vector_queue_sound(command);
 		}
-		z_speed = object->z_speed;
-		falling_z_speed = z_speed - 0x40u;
-		z_speed_low = (uint8_t)falling_z_speed;
-		z_speed_high = (uint8_t)(falling_z_speed >> 8);
-		if ((int16_t)falling_z_speed >= 0 || (uint16_t)(((uint32_t)z_speed_high << 8) | (z_speed_low & 0xFFu)) >= 0xFC00u)
-			object->z_speed = ((uint32_t)z_speed_high << 8) | (z_speed_low & 0xFFu);
+		z_speed_2 = object->z_speed;
+		falling_z_speed = z_speed_2 - 0x40u;
+		z_speed = falling_z_speed;
+		if ((int16_t)falling_z_speed >= 0 || z_speed >= 0xFC00u)
+			object->z_speed = z_speed;
 		if ((int16_t)object->z < 0)
 			object->attributes = (object->attributes & 0xCFu) | 0x20u;
 		*p_left_caller = 0u;

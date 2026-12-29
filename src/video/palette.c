@@ -168,9 +168,8 @@ uint16_t request_background_colour(uint16_t request)
 struct palette_job *request_palette_fade(uint16_t request)
 {
 	uint32_t no_free_job = 0;
-	uint8_t fade_mask = 0, fade_mask_high = 0;
+	uint16_t fade_mask = 0;
 	struct palette_job *palette_job = NULL;
-	uint16_t ranges_mask = 0;
 
 	ram.palette_request_word = request;
 	find_free_palette_job(&palette_job, &no_free_job);
@@ -193,11 +192,9 @@ struct palette_job *request_palette_fade(uint16_t request)
 		ram.palette_fade_ranges_low |= 0xCu;
 	if ((ram.palette_request_bits & 1u) != 0u)
 		ram.palette_fade_ranges_low |= 3u;
-	ranges_mask = ram.palette_fade_ranges;
-	fade_mask = (uint8_t)ranges_mask;
-	fade_mask_high = (uint8_t)(ranges_mask >> 8);
-	palette_job->fade.ranges = ((uint32_t)fade_mask_high << 8) | (fade_mask & 0xFFu);
-	palette_job->fade.ranges_left = ((uint32_t)fade_mask_high << 8) | (fade_mask & 0xFFu);
+	fade_mask = ram.palette_fade_ranges;
+	palette_job->fade.ranges = fade_mask;
+	palette_job->fade.ranges_left = fade_mask;
 	return palette_job;
 }
 
@@ -206,8 +203,8 @@ struct palette_job *request_palette_fade(uint16_t request)
 struct palette_job *request_white_flash(uint16_t request)
 {
 	uint32_t no_free_job = 0;
-	uint8_t control = 0, layer_bits = 0, priority = 0, white_high = 0, white_low = 0;
-	uint16_t colour_place = 0, words_left = 0;
+	uint8_t control = 0, layer_bits = 0, priority = 0;
+	uint16_t colour_place = 0, white = 0, words_left = 0;
 	struct palette_job *palette_job = NULL;
 	uint16_t white_place = 0, words_after = 0, flash_request = 0, flash_priorities = 0;
 
@@ -220,13 +217,12 @@ struct palette_job *request_white_flash(uint16_t request)
 	io_write8(board_control_register, control);
 	colour_place = 0xC00u;
 	words_left = 0x100u;
-	white_high = 0xFFu;
-	white_low = 0xFFu;
+	white = 0xFFFFu;
 	do
 	{
 		white_place = colour_place;
 		colour_place = white_place + 2u;
-		mem_write16(white_place, ((uint32_t)white_high << 8) | white_low);
+		mem_write16(white_place, white);
 		words_after = words_left - 1u;
 		words_left = words_after;
 		leftover_y = words_left;
@@ -610,7 +606,7 @@ void palette_job_fade(struct palette_job *palette_job)
 {
 	uint8_t control = 0;
 	uint16_t colour_place = 0;
-	uint8_t job_low_then_step_bit = 0, saved_job_high = 0;
+	struct palette_job *saved_job = NULL;
 	uint8_t colours_left_was = 0;
 	uint16_t all_ranges = 0, range_record = 0;
 
@@ -623,8 +619,7 @@ void palette_job_fade(struct palette_job *palette_job)
 	}
 	if ((palette_job->fade.ranges_left & 1u) != 0u)
 	{
-		saved_job_high = ADDRESS(palette_job) >> 8;
-		job_low_then_step_bit = (uint8_t)ADDRESS(palette_job);
+		saved_job = palette_job;
 		control = ram.board_control | 1u;
 		ram.board_control = control;
 		io_write8(board_control_register, control);
@@ -647,7 +642,7 @@ void palette_job_fade(struct palette_job *palette_job)
 			colours_left_was = ram.palette_fade_colours_left;
 			ram.palette_fade_colours_left = colours_left_was - 1u;
 		} while (colours_left_was != 1u);
-		palette_job = PALETTE_JOB(((uint32_t)saved_job_high << 8) | job_low_then_step_bit);
+		palette_job = saved_job;
 	}
 	palette_job->fade.ranges_left = palette_job->fade.ranges_left >> 1;
 	palette_job->fade.range++;

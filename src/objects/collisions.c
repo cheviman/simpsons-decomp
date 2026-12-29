@@ -178,9 +178,10 @@ void unused_collide_with_list_1_objects(struct object *checked)
 uint32_t boxes_overlap(struct object *object, struct object *other)
 {
 	uint32_t carry = 0;
-	uint8_t distance_high = 0, distance_low = 0;
+	uint8_t distance_low = 0;
+	uint16_t distance = 0;
 	uint8_t box_depth = 0, box_width = 0, box_height = 0;
-	uint16_t object_dy = 0, object_box_y = 0, other_dy = 0, other_box_y = 0, difference_y = 0, distance_y = 0, object_dx = 0, object_x = 0, object_box_x = 0, turned_object_x = 0, turned_object_box_x = 0, other_dx = 0, other_x = 0, other_box_x = 0, turned_other_x = 0, turned_other_box_x = 0, difference_x = 0, distance_x = 0, object_box_z = 0, other_box_z = 0, difference_z = 0, distance_z = 0;
+	uint16_t object_dy = 0, object_box_y = 0, other_dy = 0, other_box_y = 0, difference_y = 0, object_dx = 0, object_x = 0, turned_object_x = 0, other_dx = 0, other_x = 0, turned_other_x = 0, difference_x = 0, object_box_z = 0, other_box_z = 0, difference_z = 0;
 
 	object_dy = object->box_dy;
 	object_box_y = object_dy + object->y;
@@ -188,15 +189,10 @@ uint32_t boxes_overlap(struct object *object, struct object *other)
 	other_dy = other->box_dy;
 	other_box_y = other_dy + other->y;
 	difference_y = other_box_y - ram.box_distance;
-	distance_high = (uint8_t)(difference_y >> 8);
-	distance_low = (uint8_t)difference_y;
+	distance = difference_y;
 	if ((int16_t)difference_y < 0)
-	{
-		distance_y = 0u - (((uint32_t)distance_high << 8) | distance_low);
-		distance_high = (uint8_t)(distance_y >> 8);
-		distance_low = (uint8_t)distance_y;
-	}
-	ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
+		distance = 0u - distance;
+	ram.box_distance = distance;
 	distance_low = object->box_depth;
 	box_depth = other->box_depth;
 	carry = (uint8_t)(distance_low + box_depth) < distance_low;
@@ -210,44 +206,31 @@ uint32_t boxes_overlap(struct object *object, struct object *other)
 	if ((object->attributes & 0x40u) == 0u)
 	{
 		object_x = object->x;
-		object_box_x = object_x + ram.box_x_offset;
-		distance_high = (uint8_t)(object_box_x >> 8);
-		distance_low = (uint8_t)object_box_x;
+		distance = object_x + ram.box_x_offset;
 	}
 	else
 	{
 		turned_object_x = object->x;
-		turned_object_box_x = turned_object_x - ram.box_x_offset;
-		distance_high = (uint8_t)(turned_object_box_x >> 8);
-		distance_low = (uint8_t)turned_object_box_x;
+		distance = turned_object_x - ram.box_x_offset;
 	}
-	ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
+	ram.box_distance = distance;
 	other_dx = other->box_dx;
 	ram.box_x_offset = other_dx;
 	if ((other->attributes & 0x40u) == 0u)
 	{
 		other_x = other->x;
-		other_box_x = other_x + ram.box_x_offset;
-		distance_high = (uint8_t)(other_box_x >> 8);
-		distance_low = (uint8_t)other_box_x;
+		distance = other_x + ram.box_x_offset;
 	}
 	else
 	{
 		turned_other_x = other->x;
-		turned_other_box_x = turned_other_x - ram.box_x_offset;
-		distance_high = (uint8_t)(turned_other_box_x >> 8);
-		distance_low = (uint8_t)turned_other_box_x;
+		distance = turned_other_x - ram.box_x_offset;
 	}
-	difference_x = (((uint32_t)distance_high << 8) | distance_low) - ram.box_distance;
-	distance_high = (uint8_t)(difference_x >> 8);
-	distance_low = (uint8_t)difference_x;
+	difference_x = distance - ram.box_distance;
+	distance = difference_x;
 	if ((int16_t)difference_x < 0)
-	{
-		distance_x = 0u - (((uint32_t)distance_high << 8) | distance_low);
-		distance_high = (uint8_t)(distance_x >> 8);
-		distance_low = (uint8_t)distance_x;
-	}
-	ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
+		distance = 0u - distance;
+	ram.box_distance = distance;
 	distance_low = object->box_width;
 	box_width = other->box_width;
 	carry = (uint8_t)(distance_low + box_width) < distance_low;
@@ -260,15 +243,10 @@ uint32_t boxes_overlap(struct object *object, struct object *other)
 	ram.box_distance = object_box_z;
 	other_box_z = other->box_dz + other->z;
 	difference_z = other_box_z - ram.box_distance;
-	distance_high = (uint8_t)(difference_z >> 8);
-	distance_low = (uint8_t)difference_z;
+	distance = difference_z;
 	if ((int16_t)difference_z < 0)
-	{
-		distance_z = 0u - (((uint32_t)distance_high << 8) | distance_low);
-		distance_high = (uint8_t)(distance_z >> 8);
-		distance_low = (uint8_t)distance_z;
-	}
-	ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
+		distance = 0u - distance;
+	ram.box_distance = distance;
 	distance_low = object->box_height;
 	box_height = other->box_height;
 	carry = (uint8_t)(distance_low + box_height) < distance_low;

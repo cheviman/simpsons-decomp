@@ -780,7 +780,7 @@ void stage_8_boss_bomb_set_state(struct object *bomb, uint16_t state_wait, uint8
 void stage_8_boss_set_in_air(struct object *self);
 void stage_8_boss_set_on_floor(struct object *self);
 uint32_t stage_8_boss_move(struct object *boss);
-void stage_8_boss_pick_player(struct object **p_player, uint16_t *p_first_slot);
+void stage_8_boss_pick_player(struct object **p_player, uint16_t *p_slot);
 void stage_8_boss_next_player(struct object **p_player, uint32_t *p_slot_empty);
 struct object *stage_8_boss_credit_hitter(struct object *boss);
 void stage_8_boss_give_score(struct object *boss);
@@ -3811,7 +3811,7 @@ void test_attract_sound_page(void);
 void test_screen_flip_page(void);
 void test_sound_output_page(void);
 void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t *p_setting_chosen);
-void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_mark_colour_word, uint32_t *p_setting_chosen);
+void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_text_and_mark, uint32_t *p_setting_chosen);
 void test_choose_setting_run(uint16_t setting, uint16_t *p_text_and_choice, uint32_t *p_setting_chosen);
 void test_mark_setting(uint16_t *p_setting, uint16_t *p_colour_and_line);
 void test_factory_setting_page(uint16_t scroll_fraction_left);

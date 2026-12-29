@@ -351,9 +351,8 @@ uint16_t screen_shake_by_kind(uint16_t controls_port)
    other way, until the kind's length (screen_shake_lengths), then ends the shake. */
 uint16_t screen_shake_advance(uint16_t controls_port)
 {
-	uint8_t sprite_scroll_x_high = 0, sprite_scroll_x_low = 0;
-	uint16_t shake = 0;
-	uint16_t pixels = 0, back_pixels = 0, new_sprite_scroll_x = 0;
+	uint16_t shake = 0, shaken_scroll_x = 0;
+	uint16_t pixels = 0, back_pixels = 0;
 	uint32_t moved_layer_a_x = 0, moved_layer_b_x = 0;
 
 	if (ram.screen_shake_frame != 1u)
@@ -371,11 +370,9 @@ uint16_t screen_shake_advance(uint16_t controls_port)
 	ram.layer_b_scroll_x = moved_layer_b_x >> 8;
 	ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 	back_pixels = (int8_t)(0u - SHAKE_STEP(shake)->pixels);
-	new_sprite_scroll_x = back_pixels + ram.sprite_scroll_x;
-	sprite_scroll_x_high = (uint8_t)(new_sprite_scroll_x >> 8);
-	sprite_scroll_x_low = (uint8_t)new_sprite_scroll_x;
-	ram.sprite_scroll_x = ((uint32_t)sprite_scroll_x_high << 8) | sprite_scroll_x_low;
-	io_write16(sprite_chip_scroll_x, ((uint32_t)sprite_scroll_x_high << 8) | sprite_scroll_x_low);
+	shaken_scroll_x = back_pixels + ram.sprite_scroll_x;
+	ram.sprite_scroll_x = shaken_scroll_x;
+	io_write16(sprite_chip_scroll_x, shaken_scroll_x);
 	ram.screen_shake_step++;
 	controls_port = screen_shake_lengths_ADDRESS;
 	if (ram.screen_shake_step != screen_shake_lengths[(int8_t)ram.screen_shake_kind])

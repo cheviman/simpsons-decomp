@@ -253,8 +253,7 @@ void platform_scenery_start(struct object *object)
 {
 	uint8_t cell_low = 0, floor_cell = 0;
 	uint16_t cell_place = 0, cell_value = 0, setup = 0;
-	uint8_t floor_start_high = 0, floor_start_low = 0;
-	uint16_t floor_place = 0;
+	uint16_t floor_place = 0, floor_start = 0;
 	uint16_t scenery_y = 0, raised_y = 0, floor_row = 0;
 
 	setup = platform_scenery_setup_ADDRESS;
@@ -274,9 +273,8 @@ void platform_scenery_start(struct object *object)
 	object->platform_scenery.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (cell_low & 0xC0u);
 	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = object->platform_scenery.floor_row;
-	floor_start_high = floor_row >> 8;
-	floor_start_low = floor_row | ram.scenery_floor_column;
-	object->platform_scenery.floor_start = ((uint32_t)floor_start_high << 8) | floor_start_low;
+	floor_start = ((uint32_t)(floor_row >> 8) << 8) | (uint8_t)(floor_row | ram.scenery_floor_column);
+	object->platform_scenery.floor_start = floor_start;
 	object->platform_scenery.part = 0xFFu;
 	object->state++;
 }
@@ -547,8 +545,7 @@ void charging_scenery_start(struct object *object)
 {
 	uint8_t cell_low = 0, floor_cell = 0;
 	uint16_t cell_place = 0, cell_value = 0, setup = 0;
-	uint8_t floor_start_high = 0, floor_start_low = 0;
-	uint16_t floor_place = 0;
+	uint16_t floor_place = 0, floor_start = 0;
 	uint16_t scenery_y = 0, raised_y = 0, floor_row = 0;
 
 	setup = charging_scenery_setup_ADDRESS;
@@ -568,9 +565,8 @@ void charging_scenery_start(struct object *object)
 	object->charging_scenery.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (cell_low & 0xC0u);
 	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = object->charging_scenery.floor_row;
-	floor_start_high = floor_row >> 8;
-	floor_start_low = floor_row | ram.scenery_floor_column;
-	object->charging_scenery.floor_start = ((uint32_t)floor_start_high << 8) | floor_start_low;
+	floor_start = ((uint32_t)(floor_row >> 8) << 8) | (uint8_t)(floor_row | ram.scenery_floor_column);
+	object->charging_scenery.floor_start = floor_start;
 	object->charging_scenery.part = 0u;
 	object->state++;
 }

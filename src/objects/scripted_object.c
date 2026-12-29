@@ -16,15 +16,13 @@ uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 {
 	bool L_03DC18 = false;
 	uint32_t no_floor = 0;
-	uint8_t floor_height = 0, floor_value = 0, landing_height = 0, landing_z_high = 0, landing_z_low = 0, wait_x_high = 0, wait_x_low = 0, x_high = 0, x_low = 0, zoom = 0, zoom_bits = 0;
-	uint16_t command_handlers = 0, floor_cell = 0, script_cursor = 0;
+	uint8_t floor_height = 0, floor_value = 0, landing_height = 0, zoom = 0, zoom_bits = 0;
+	uint16_t command_handlers = 0, floor_cell = 0, landing_z = 0, object_x = 0, script_cursor = 0, wait_x = 0;
 	uint8_t zoom_flags = 0, landing_floor = 0, wait = 0;
-	uint16_t screen_x = 0, acceleration_x = 0, new_x_speed = 0, acceleration_y = 0, new_y_speed = 0, acceleration_z = 0, new_z_speed = 0, new_floor_z = 0, wait_x = 0, landing_z = 0, command_place = 0;
+	uint16_t acceleration_x = 0, new_x_speed = 0, acceleration_y = 0, new_y_speed = 0, acceleration_z = 0, new_z_speed = 0, new_floor_z = 0, wait_x_2 = 0, command_place = 0;
 
-	screen_x = object->x;
-	x_high = (uint8_t)(screen_x >> 8);
-	x_low = (uint8_t)screen_x;
-	if (!X_BETWEEN((uint16_t)(((uint32_t)x_high << 8) | x_low), PAST_LEFT(0x40), PAST_RIGHT(0x21)) || (int16_t)(((uint32_t)x_high << 8) | x_low) < PAST_LEFT(0x20))
+	object_x = object->x;
+	if (!X_BETWEEN(object_x, PAST_LEFT(0x40), PAST_RIGHT(0x21)) || (int16_t)object_x < PAST_LEFT(0x20))
 	{
 		object->flags = 0u;
 		return left_in_u;
@@ -63,12 +61,11 @@ uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 			floor_height = (((floor_value & 0xFu) << 1) << 1) << 1;
 		new_floor_z = floor_height;
 		object->floor_z = new_floor_z;
-		wait_x = object->scripted_object.wait_x;
-		wait_x_high = (uint8_t)(wait_x >> 8);
-		wait_x_low = (uint8_t)wait_x;
-		if (wait_x != 0u)
+		wait_x_2 = object->scripted_object.wait_x;
+		wait_x = wait_x_2;
+		if (wait_x_2 != 0u)
 		{
-			if ((int16_t)(((uint32_t)wait_x_high << 8) | wait_x_low) < (int16_t)object->x)
+			if ((int16_t)wait_x < (int16_t)object->x)
 				return left_in_u;
 			object->scripted_object.wait_x = 0u;
 			L_03DC18 = true;
@@ -83,11 +80,9 @@ uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 				if ((int16_t)left_in_u > 0)
 					return left_in_u;
 				landing_z = (int8_t)landing_height;
-				landing_z_high = (uint8_t)(landing_z >> 8);
-				landing_z_low = (uint8_t)landing_z;
-				if ((int16_t)(((uint32_t)landing_z_high << 8) | landing_z_low) < (int16_t)object->z)
+				if ((int16_t)landing_z < (int16_t)object->z)
 					return left_in_u;
-				object->z = ((uint32_t)landing_z_high << 8) | landing_z_low;
+				object->z = landing_z;
 				object->scripted_object.landing_floor = -1;
 				object->x_speed = 0;
 				object->y_speed = 0;

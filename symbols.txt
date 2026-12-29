@@ -22829,8 +22829,6 @@ local krusty_balloon_beaten 026535 a step_index
 local krusty_balloon_knocked_up 0265BE u step_handlers
 local krusty_balloon_knocked_up 0265C1 a step_index
 # 0265E8 "LDD #$0C,X; CMPD #$0040 ... #$017F": its x, kept between the screen's sides (A high byte, B low)
-local krusty_balloon_fly_up 0265E8 a x_high
-local krusty_balloon_fly_up 0265E8 b x_low
 # 026608 "LDU #$7C7C; LDA #$28,X; ASLA; JSR [A,U]": the coming in balloon's step handlers by field 28
 local krusty_balloon_come_in 026608 u step_handlers
 local krusty_balloon_come_in 02660B a step_index
@@ -23273,8 +23271,6 @@ local unused_homer_object_start 02F7B9 y box
 
 # ======== objects/scripted_object.c ========
 # 03DB61 "LDD #$0C,X; CMPD #$01A0 ... #$0020": its x on the screen (removed past either side)
-local scripted_object 03DB61 a x_high
-local scripted_object 03DB61 b x_low
 # 03DBAB "LDA #$3D,X; BEQ; ORA #$00,X; STA #$00,X": its zoom flags, put into its flags
 local scripted_object 03DBAB a zoom_bits
 # 03DBB6 "LDA #$3E,X; ADDA #$0A,X; STA #$0A,X; STA #$0B,X": its zoom, one zoom step on
@@ -23516,8 +23512,6 @@ local moe_setup 03138C u setup object_setup
 # 03138F "LBSR $85AB": the setup's hit box record handed back in Y
 local moe_setup 03138F y box
 # 03149B "LDD #$0C,X; CMPD #$00E0": its x (A high byte, B low)
-local moe_pace 03149B a x_high
-local moe_pace 03149B d x_low
 # 0314E5 "LBSR $85AB": the setup's hit box record handed back in Y
 local belly_dancer_watcher_setup 0314E5 y box
 # 03159F "LBSR $85AB": the setup's hit box record handed back in Y
@@ -25470,8 +25464,6 @@ local story_stage_8_end 03EA0E,03EA37 x player object
 local story_stage_8_end 03EA11 a flags
 # 03FDD2 "LDD <$AC; CMPD #$033C" (camera_x), 03FDDF "LDD #$FE00", 03FDE4 "LDD #$0200" (the speed), 03FDEC/03FE14
 # the players
-local story_burns_robot_entrance 03FDD2 a camera_x_high
-local story_burns_robot_entrance 03FDD2 b camera_x_low
 local story_burns_robot_entrance 03FDDF,03FDE4 a speed_high
 local story_burns_robot_entrance 03FDDF,03FDE4 b speed_low
 local story_burns_robot_entrance 03FDEC,03FE14 x player object
@@ -25563,8 +25555,6 @@ param stage_5_next_part u part scroll_part
 # 026172 "LDD <$AC; CMPD ,U++" (the part's place), then its sound command
 local stage_5_next_part 026175 u part scroll_part
 # 02620E "SEX; ADDD <$86; STD <$86; STD $1FA0": the sprites' scroll x, shaken
-local screen_shake_advance 02620F a sprite_scroll_x_high
-local screen_shake_advance 02620F b sprite_scroll_x_low
 # 026257 "LDX <$A4" (stage_record_entry), 02625A "LDU #$02,X" (the entry's data: its x check, its y check, the layers'
 # ratios, its flags, read on by camera_check_x, camera_check_y, camera_scroll_layers, 0262AC "LDA ,U+")
 local camera_update 02625A,02626F,026271,02629A,0262AC u entry_data
@@ -26565,7 +26555,6 @@ local test_rom_check_start 05EABF,05EAC4 x clear_to
 local test_rom_check_start 05EAC1,05EAC4 u count
 # the Z80's answer, bit 7 set when it is not there (05EACB "LBSR $8605", 05EACE "ANDA #$80; STA $5A1B"; 05EB93/05EBBF
 # "LDA $5A1B"), and its bits for the sample ROMs (05EBA5/05EBCC "LBSR $8605", "BITA #$04" / "BITA #$02")
-local test_rom_check_start 05EACE a no_sound_cpu
 local test_rom_check_6g 05EB93 a no_sound_cpu
 local test_rom_check_7g 05EBBF a no_sound_cpu
 local test_rom_check_6g 05EBA5 a answer_bits
@@ -27695,7 +27684,6 @@ local test_print_coinage 05E2ED d coins_and_extra
 local test_options_open 05E338 a players_digit
 local test_options_open 05E330,05E34A,05E369,05E380 b setting_byte
 # test_choose_setting_open: the marking colour handed to test_mark_setting (05E438 "LDA #$40", 05E43A "BSR $6461")
-local test_choose_setting_open 05E43A d mark_colour_word
 # done: test_mode/options.c
 
 # ---- test_mode/rom_check.c ----
@@ -27704,7 +27692,6 @@ local test_rom_check_step 05EAB7 a step_offset
 # test_rom_check_start: the sound CPU's answer (05EACB "LBSR $8605", 05EACE "ANDA #$80": no sound CPU) and the
 # sample ROM check's start (05EAD6 "LBSR $8608")
 local test_rom_check_start 05EACB,05EAD6 d sound_cpu_answer
-local test_rom_check_start 05EACB,05EAD6 b answer_low
 # test_rom_check_tiles_result: the second and fourth tile ROM sums (05EB1D "LDD $5A14", 05EB2A "LDD $5A18"), added to
 # the first and third (05EB21 / 05EB2E "LEAX D,X")
 local test_rom_check_tiles_result 05EB1D t3 tile_sum_2
@@ -28864,7 +28851,6 @@ local bear_break_out 03C9FB t2 lowered_y
 local bear_break_out 03C9D2 t1 row_mask
 local bear_break_out 03C9D2 b row_start_low
 # A: its wait (03C9A9 "LDA #$2F,X; CMPA #$DC"), then the floor cell's high byte (03C9D0 "PULLS D")
-local bear_break_out 03C9A9,03C9D0 a wait_then_row_high
 # bear_choose_target: a player's object by a random number's bits 0-1 (03CA85 "ANDA #$03; LDB #$C0", 03CA8A "MUL",
 # 03CA8B "ADDD #$4A40"), its flags tested to take it (03CA90 "PULLS U", 03CA92 "TST #$00,U")
 local bear_choose_target 03CA8A t1 player_offset
@@ -29482,16 +29468,6 @@ local football_player_wait_cue 03C3AE t5 football_y
 # the reach to look for a player in, 003C across (03C615 "LDD #$003C"; 03C61D "STD <$F8"), in the handlers that end in
 # that shared tail; in football_player_throwing and football_player_charge A is first its animation's flags (03C6DD,
 # 03C720 "LDA #$06,X; BITA #$01")
-local football_player_ready 03C615 a reach_x_high
-local football_player_ready 03C615 b reach_x_low
-local football_player_tackle 03C615 a reach_x_high
-local football_player_tackle 03C615 b reach_x_low
-local football_player_flinch 03C615 a reach_x_high
-local football_player_flinch 03C615 b reach_x_low
-local football_player_throwing 03C615,03C6DD a frame_or_reach_high
-local football_player_throwing 03C615 b reach_x_low
-local football_player_charge 03C615,03C720 a frame_or_reach_high
-local football_player_charge 03C615 b reach_x_low
 # football_player_start_run, football_player_run_at_target: D, the x offset ahead of the target (03C422, 03C483 "LBSR
 # $60E0": stage_boss_offset_ahead_of), then the way to it (03C425, 03C486 "LBSR $8671", "STA #$32,X")
 local football_player_start_run 03C422,03C425 d direction_word
@@ -29505,8 +29481,7 @@ local football_player_run 03C54D t3 x_high
 local football_player_run 03C56F t5 y_low_and_fraction
 local football_player_run 03C572 t6 y_low_fraction
 local football_player_run 03C577 t3 y_high
-local football_player_run 03C550,03C57A,03C615 a place_high
-local football_player_run 03C54B,03C575,03C615 b place_low
+local football_player_run 03C54B,03C575 b place_low
 # football_player_charge: what clearing 184A reads, the line's count (03C733 "CLR $184A")
 local football_player_charge 03C733 t1 old_line_pieces
 # football_player_defeated: what clearing the stage's flag 1850 reads (03C78E "CLR $1850")
@@ -35307,9 +35282,6 @@ local high_scores_print_entries 022654 s1 saved_entry_low
 # 022702 "PULLS A; ADDB A,Y" in high_score_icons) and 0226EE "PUSHS U; PULLS D" (the sprite place, for the icon's
 # frame: 0226F2 "LSRDI #$03; ADDB <$16"). s4: the score's high digits, then the sprite place's low byte; s3: the
 # score's low digits, then the icon number; s5: the sprite place's high byte
-local high_scores_print_entries 0226A5,0226CF,0226EE s4 digits_high_then_sprite_low
-local high_scores_print_entries 0226A5,0226CF,0226E9 s3 digits_low_then_icon
-local high_scores_print_entries 0226EE s5 sprite_high
 # done: src/scenes/high_scores.c
 
 # ---- src/scenes/scene_objects.c ----
@@ -35322,8 +35294,6 @@ local scene_put_placement 0253AD t4 placement_x
 # #$39,X; ASRA"); 03E1B0 "PUSHS X" (the actor, over clearing the players' fields 2F: 03E1C6 "PULLS X"); 03E1F2
 # "PUSHS D; PULLS U" (the player's controls place 4842 + 4 x kind). s2: the high byte of the actor (or of the
 # controls place); s1: their low byte, or the half margin; s3: the actor's script number
-local story_actor_run 03E081,03E1B0,03E1F2 s2 kept_high
-local story_actor_run 03E081,03E134,03E1B0,03E1F2 s1 kept_low
 local story_actor_run 03E081 s3 saved_script_number
 # story_actor_play_sound_if_player 03E42A "PUSHS X" (the actor, over 03E42C-03E430 the player's flags, 03E432 "PULLS
 # X") and 03E437 "PUSHS U; PULLS D" (the operation's sound, 03E420 "LDU ,Y++", to D for 03E43B "LBSR $8680"): s2,
@@ -35402,7 +35372,7 @@ local test_io_check_run 05E1B8 s3 ports_remaining
 # s4: 05E1BC "PUSHS B" (the bits still to show, 05E1BA "LDB #$06", 05E1C5 "PULLS B; DBJNZ"), 05E1CC "PUSHS Y" (the
 # next port's place, low byte, over test_read_setting) and 05E1D6 "PUSHS B" (the start buttons setting it read, 05E1EF
 # "PULLS B; TSTB"); s5: the port place's high byte
-local test_io_check_run 05E1BC,05E1CC,05E1D6 s4 kept_byte
+local test_io_check_run 05E1BC,05E1D6 s4 kept_byte
 local test_io_check_run 05E1CC s5 saved_port_high
 # done: src/test_mode/checks.c
 
@@ -35421,7 +35391,6 @@ local test_colour_row 05E5BE s2 saved_u_high
 local test_colour_row 05E5BE s1 saved_u_low
 local test_colour_row 05E5BE s4 row_high
 local test_colour_row 05E5BE s3 row_low
-local test_colour_row 05E5BE s6 row_colour
 local test_colour_row 05E5BE s5 saved_colour_low
 # 05E5C6 "ANDB #$C0; ADDB #$0F; PUSHS D; PULLS X": the row's colour place (from the line's start, column 0F), D to X
 local test_colour_row 05E5CA s8 colour_place_high
@@ -35469,7 +35438,6 @@ local test_print_coinage 05E2F0 s2 added_extra_coins
 # test_choose_setting_run 05E43C "PUSHS Y": the setting's place, over test_menu_update (05E441 "PULLS Y"); then
 # 05E447 "PUSHS B": the line chosen, back at 05E44F "PULLS B; DECB" (the value to write)
 local test_choose_setting_run 05E43C s2 saved_setting_high
-local test_choose_setting_run 05E43C,05E447 s1 setting_low_then_line
 # done: src/test_mode/options.c
 
 # ---- src/video/background_maps.c ----
@@ -35518,9 +35486,6 @@ local clear_text_layer 07927F,079298,0792A3,0792C2 s1 rows_to_go
 # "DEC ,S"); then 0792A5 "CLRD; PUSHS D" (the edges' colours, 0792B4 "LDD #$02,S") and 0792A8 "LDD #$3F3F; PUSHS D"
 # (the edges' tiles, 0792AD "LDD ,S"). s3/s2: the row place, then the colours; s4: the words left, then the tiles'
 # low byte; s5: the tiles' high byte
-local clear_text_layer 079283,0792A6 s3 row_or_colours_high
-local clear_text_layer 079283,0792A6 s2 row_or_colours_low
-local clear_text_layer 079283,07928F,0792AB s4 words_or_tiles_low
 local clear_text_layer 0792AB s5 edge_tiles_high
 # done: src/video/clear.c
 
@@ -35528,7 +35493,6 @@ local clear_text_layer 0792AB s5 edge_tiles_high
 # palette_job_fade 07BE3B "PUSHS U": the palette job, over the range's colours (07BE6F "PULLS U"); 07BE77 "PUSHS A":
 # A (the step's bit from the last colour routine) over the board's control write, handed back (07BE85 "PULLS A")
 local palette_job_fade 07BE3B s2 saved_job_high
-local palette_job_fade 07BE3B,07BE77 s1 job_low_then_step_bit
 # done: src/video/palette.c
 
 # ---- src/video/sprites.c ----
@@ -35537,8 +35501,8 @@ local palette_job_fade 07BE3B,07BE77 s1 job_low_then_step_bit
 local sort_objects_by_depth 079A60 s2 first_in_row
 # 079A64 "PUSHS D; PULLS Y" (the next object in the row, 079A68 "LDD #$5E,Y": draw_next) and 079ABC "PUSHS D; PULLS
 # U" (the object lending the next sprites, 079AB6 "LDD #$-0002,U"): an object reached by a link, D to Y or U
-local sort_objects_by_depth 079A64,079ABC s10001 linked_object_high
-local sort_objects_by_depth 079A64,079ABC s10002 linked_object_low
+local sort_objects_by_depth 079A64 s10001 linked_object_high
+local sort_objects_by_depth 079A64 s10002 linked_object_low
 # draw_object 079BE5 "PUSHS X": the object, while X looks for an object to lend it sprites (079BE7 "LDX #$7E,Y",
 # 079BEC "LBSR $9CBD"), back at 079BF1/079C00 "PULLS X"
 local draw_object 079BE5 s2 saved_object_high
@@ -35547,15 +35511,9 @@ local draw_object 079BE5 s1 saved_object_low
 # Y: s2 its high byte, s1 its low byte); 079CD7 "PUSHS A" (the window's bank, 079CD4 "LDA <$0E", set back at 079D51-
 # 079D5C "LDB #$04,U; STB <$0E; SETLN" and 079DCF-079DD7: s1); 079D02 / 079D82 "PUSHS Y" (the sprite entry, over the
 # zoom table in bank 1D) and 079D51 "PUSHS U,B,CC" (the sprite list): s3 their high byte, s2 their low byte
-local write_object_sprites 079C71,079CD7 s1 bank_or_lender_low
-local write_object_sprites 079C71,079D02,079D51,079D82 s2 pointer_low_or_lender_high
-local write_object_sprites 079D02,079D51,079D82 s3 kept_pointer_high
 # 079D04 / 079D84 "PUSHS B,CC": the zoom less 10 (the zoom step's index, 079D0E "PULLS CC,B; ... LDX D,X"); 079D1D /
 # 079D9D "CLRA; LDB <$EB; PUSHS D; PULLS Y": the offset to scale (s5 0, s4 the offset), D to Y for "LMUL"; 079D22 /
 # 079DA2 "PUSHS Y,X; LDD #$01,S": the product's middle bytes, the scaled offset (s6 its high byte, s5 its low byte)
-local write_object_sprites 079D04,079D1D,079D84,079D9D s4 zoom_then_offset
-local write_object_sprites 079D1D,079D22,079D9D,079DA2 s5 offset_high_then_scaled_low
-local write_object_sprites 079D22,079DA2 s6 scaled_offset_high
 # done: src/video/sprites.c
 
 # ======== the plain `stack` slots of the group's other functions (not in the work list) ========
@@ -35948,7 +35906,6 @@ local flying_saxophone_steer 0335B8 t5 old_y
 local bear_boulder 03CF30,03CF4F s10002 saved_z_speed_low
 # 03C9CE "PUSHS U; PULLS D" (the floor cell's place, high byte), 03C9D6 "PUSHS X" ... 03C9E1 "PULLS X" (the bear kept
 # around the fill): the slot holds the place's high byte, then the bear's
-local bear_break_out 03C9CE,03C9D6 s2 place_or_object_high
 # 03C9D2 "ANDB $00C0" (the row's start), 03C9D8 "PUSHS D; PULLS X", 03C9E0 "BSET A,X,U": the floor row cleared
 local bear_break_out 03C9D8 s3 floor_row_low
 local bear_break_out 03C9D8 s4 floor_row_high
@@ -36031,7 +35988,6 @@ local gauges_byte_to_bcd 0409CF s2 saved_tiles_high
 local gauges_byte_to_bcd 0409D6,0409E9 s4 bit_count
 # 0409FD "PUSHS X" ... 040A0B "PULLS X" (the gauge player kept around the division, its high byte); 040A4A, 040A69,
 # 040A82 "PUSHS A" (the gauge's steps kept while a tile is drawn): the slot holds both
-local gauge_draw_health 0409FD,040A4A,040A69,040A82 s2 player_high_or_steps
 # 0409FC "MUL" (1F x health), 0409FF "PUSHS D; PULLS X", 040A05 "DIV X,B" (by 28), 040A06 "PUSHS X; PULLS D": the
 # division's dividend, then its quotient (the step)
 local gauge_draw_health 0409FF,040A06 s3 division_low
@@ -36224,7 +36180,7 @@ local bonus_1_any_balloon_full 020632,020640 s1 balloon_count
 local unused_bonus_draw_timer_digits 02068D,0206C2 s3 digit_count
 # 020731 "CLRA", 020732 "PUSHS A" (the player number, first loop); 020795 "PUSHS X" (the player's object, its low byte
 # here): the slot holds the player number, then the object's low byte
-local bonus_1_put_players 020732,020795 s1 player_or_object_low
+local bonus_1_put_players 020732 s1 player_or_object_low
 # 020806 "CLRA; PUSHS A", 02081F "INC ,S; LDA ,S; CMPA #$04"
 local bonus_1_take_presses 020807,02081F s1 player_counter
 # 020831 "CLRB", 020832 "PUSHS D" (B at 1,S), 020868 "INC #$01,S; LDA #$01,S; CMPA #$04", 02084C "ADDA ,S" (the rate)
@@ -36297,7 +36253,6 @@ local zombie_grab_reach 03079F s1 target_player_bits
 local bear_boulder 03CF30,03CF4F s10001 saved_z_speed_high
 # 03C9CE "PUSHS U; PULLS D" (the floor cell's place, low byte), 03C9D6 "PUSHS X" ... 03C9E1 "PULLS X" (the bear, low
 # byte): the slot holds the place's low byte, then the bear's
-local bear_break_out 03C9CE,03C9D6 s1 place_or_object_low
 # 03CA5B "LDY #$0610", 03CA5E "PUSHS Y", 03CA63 "LBSR $62E5" (stage_boss_set_hit_box), 03CA66 "PULLS Y", 03CA6A "LBSR
 # $604C" (stage_boss_set_state)
 local bear_face_player 03CA5E s2 saved_state_wait
@@ -36488,7 +36443,6 @@ local gauges_count_delays 0408E3,0408F7 s1 player_counter
 local gauges_byte_to_bcd 0409CF s1 saved_tiles_low
 # 0409FD "PUSHS X" (the gauge player, low byte) ... 040A0B "PULLS X"; 040A3F "LDB #$04; PUSHS B", 040AA1 "DEC ,S; BNE":
 # the slot holds the player's low byte, then the tiles still to draw
-local gauge_draw_health 0409FD,040A41,040AA1 s1 player_low_or_tiles_left
 # 040AA8 "LEAS #$-10,S", 040AAB "STA #$00,S" (the count, BCD), 040ABE "LDA #$00,S; ANDA #$F0" (tens), 040AE9 "LDA #$00,S;
 # ANDA #$0F" (units)
 local gauge_print_count 040AAB s10 bcd_count
@@ -36507,7 +36461,6 @@ local player_check_motion 0397AD,0397C9,0397F7 s1 next_position_byte
 # 039898 "STD #$0F,U" (the x speed), 03989B "ANDA #$40", 03989D "PUSHS A", 0398A4 "ORA ,S+; STA #$09,U" (the facing)
 local player_steer 03989D s1 facing_left_bit
 # 039AD4 "PUSHS D; PULLS X" (the floor's z, low byte); 039ADE "PUSHS A" (the next x's low byte), 039AE7 "PULLS B"
-local player_check_screen_edges 039AD4,039ADE s1 floor_or_next_x_low
 # done: src/players/motion.c
 
 # ---- src/players/players.c ----
@@ -38794,4 +38747,121 @@ local test_choose_setting_run 05E449 b mark_colour_low
 local test_choose_setting_run 05E449 a mark_colour_high
 local test_choose_setting_run 05E457 d marked_colour
 local test_rom_check_tiles_result 05EB47 d step_result
-local wrestler_take_hit 021912 d state_and_animation
+local bonus_1_put_players 020795 s1 saved_player_object_low
+local high_scores_print_entries 0226EE s4 saved_sprite_low
+local high_scores_print_entries 0226EE s5 saved_sprite_high
+local high_scores_print_entries 0226A5,0226CF s4 kept_digits_high
+local high_scores_print_entries 0226A5,0226CF s3 kept_digits_low
+local high_scores_print_entries 0226E9 s3 kept_icon
+local bear_break_out 03C9CE s2 saved_place_high
+local bear_break_out 03C9CE s1 saved_place_low
+local bear_break_out 03C9D6 s2 saved_bear_high
+local bear_break_out 03C9D6 s1 saved_bear_low
+local bear_break_out 03C9D0 a row_start_high
+local bear_break_out 03C9A9 a wait_left
+local story_actor_run 03E081 s2 saved_object_high
+local story_actor_run 03E081 s1 saved_object_low
+local story_actor_run 03E1B0 s2 cleared_object_high
+local story_actor_run 03E1B0 s1 cleared_object_low
+local story_actor_run 03E1F2 s2 controls_at_high
+local story_actor_run 03E1F2 s1 controls_at_low
+local story_actor_run 03E134 s1 half_margin
+local gauge_draw_health 0409FD s2 saved_player_high
+local gauge_draw_health 0409FD s1 saved_player_low
+local gauge_draw_health 040A4A,040A69,040A82 s2 steps_left
+local gauge_draw_health 040A41,040AA1 s1 tiles_to_draw
+local test_io_check_run 05E1CC s4 saved_port_low
+local test_choose_setting_run 05E43C s1 saved_setting_low
+local test_choose_setting_run 05E447 s1 kept_line
+local clear_text_layer 079283 s3 row_place_high
+local clear_text_layer 079283 s2 row_place_low
+local clear_text_layer 0792A6 s3 colours_place_high
+local clear_text_layer 0792A6 s2 colours_place_low
+local clear_text_layer 079283,07928F s4 row_words_to_go
+local clear_text_layer 0792AB s4 edge_tiles_low
+local write_object_sprites 079C71 s2 saved_lender_high
+local write_object_sprites 079C71 s1 saved_lender_low
+local write_object_sprites 079CD7 s1 saved_bank
+local write_object_sprites 079D02 s3 saved_sprite_high
+local write_object_sprites 079D02 s2 saved_sprite_low
+local write_object_sprites 079D51 s3 saved_list_high
+local write_object_sprites 079D51 s2 saved_list_low
+local write_object_sprites 079D82 s3 kept_sprite_high
+local write_object_sprites 079D82 s2 kept_sprite_low
+local write_object_sprites 079D04,079D84 s4 kept_zoom
+local write_object_sprites 079D1D,079D9D s5 listed_offset_high
+local write_object_sprites 079D1D,079D9D s4 listed_offset_low
+local write_object_sprites 079D22,079DA2 s6 scaled_offset_high
+local write_object_sprites 079D22,079DA2 s5 scaled_offset_low
+local football_player_ready 03C615 a grab_reach_high
+local football_player_ready 03C615 b grab_reach_low
+local football_player_tackle 03C615 a grab_reach_high
+local football_player_tackle 03C615 b grab_reach_low
+local football_player_flinch 03C615 a grab_reach_high
+local football_player_flinch 03C615 b grab_reach_low
+local football_player_run 03C615 a grab_reach_high
+local football_player_run 03C615 b grab_reach_low
+local football_player_run 03C550 a next_x_high
+local football_player_run 03C57A a next_y_high
+local football_player_throwing 03C615 a grab_reach_high
+local football_player_throwing 03C615 b grab_reach_low
+local football_player_throwing 03C6DD a frame
+local football_player_charge 03C615 a grab_reach_high
+local football_player_charge 03C615 b grab_reach_low
+local football_player_charge 03C720 a frame
+local krusty_balloon_fly_up 0265E8 a balloon_x_high
+local krusty_balloon_fly_up 0265E8 b balloon_x_low
+local scripted_object 03DB61 a object_x_high
+local scripted_object 03DB61 b object_x_low
+local story_burns_robot_entrance 03FDD2 a camera_place_high
+local story_burns_robot_entrance 03FDD2 b camera_place_low
+local screen_shake_advance 02620F a shaken_scroll_x_high
+local screen_shake_advance 02620F b shaken_scroll_x_low
+local test_rom_check_start 05EACE a sound_cpu_answer_high
+local test_rom_check_start 05EACB,05EAD6 b sound_cpu_answer_low
+local test_colour_row 05E5BE s6 saved_colour_high
+local bonus_2_level 020DD2 a level_quarter
+local bonus_2_level 020DEE a wake_up_state
+local bonus_2_level 020E24,020E27 a random_bits
+local bonus_2_level 020DD3,020DE7,020E10,020E20,020E2E b passed_bit
+local sort_objects_by_depth 079A44,079A4A,079A52,079A57,079A5A d object_row
+local sort_objects_by_depth 079A62,079A68 a next_linked_high
+local sort_objects_by_depth 079A62,079A68 b next_linked_low
+local sort_objects_by_depth 079AB6 a lender_at_high
+local sort_objects_by_depth 079AB6 b lender_at_low
+local write_object_sprites 079C05 d sprite_code
+local write_object_sprites 079C18 a priority
+local write_object_sprites 079C1B,079C20,079C27 b colour_bits
+local write_object_sprites 079CF2,079CF8 a offset_size_x
+local write_object_sprites 079D72,079D78 a offset_size_y
+local write_object_sprites 079C3F,079C48 b plain_offset
+local write_object_sprites 079D0E,079D8E b zoom_level
+local write_object_sprites 079D3E,079D43,079D4B d new_x
+local write_object_sprites 079DB9,079DBE,079DC6 d new_y
+local move_objects 079901,07990A d camera_step_x
+local move_objects 079919,079923 d camera_step_y
+local move_objects 079936 d object_step_x
+local move_objects 0799D0,0799D9 d sprite_step
+local move_objects 079A18 d object_z_speed
+local test_choose_setting_run 05E457 a colour_high
+local test_choose_setting_run 05E457,05E45D b colour_low
+local test_choose_setting_run 05E45D d mark_colour_again
+local player_check_screen_edges 039AD4 s1 floor_z_low
+local player_check_screen_edges 039ADE s1 kept_next_x_low
+local palette_job_fade 07BE3B s1 saved_job_low
+local palette_job_fade 07BE77 s1 kept_step_bit
+local test_color_check_draw_ramp 05E15B d tile_and_colour
+local add_rom_bytes 078E68 b sum_low
+local stage_7_closing_scene 07B16F,07B172 u last_object
+local stage_7_closing_scene 07B181,07B184 u bytes_left
+local stage_7_closing_scene 07B194 u after_scroll
+local direction_to entry b left_low
+local wrestler_take_hit 021912,021919 d pushed_speed
+local moe_pace 03149B a moe_x_high
+local moe_pace 03149B d moe_x_low
+local test_choose_setting_open 05E43A d setting_mark
+param test_choose_setting_open d text_and_mark
+local sort_objects_by_depth 079AB6 d lender_at object
+local sort_objects_by_depth 079A62,079A68 d next_linked object
+local sort_objects_by_depth 079ABC s10001 kept_lender_high
+local sort_objects_by_depth 079ABC s10002 kept_lender_low object

@@ -1159,13 +1159,12 @@ void fat_goon_from_below_steps(struct object *object)
 /* Rises until out of the floor, then jumps out forward. */
 void fat_goon_from_below_rise(struct object *object)
 {
-	uint8_t z_high = 0, z_low = 0;
-	uint16_t z = 0, scroll_z_speed = 0;
+	uint16_t z = 0;
+	uint16_t z_2 = 0, scroll_z_speed = 0;
 
-	z = object->z;
-	z_low = (uint8_t)z;
-	z_high = (uint8_t)(z >> 8);
-	if ((int16_t)z < 0 || (uint16_t)(((uint32_t)z_high << 8) | (z_low & 0xFFu)) < 0u)
+	z_2 = object->z;
+	z = z_2;
+	if ((int16_t)z_2 < 0 || z < 0u)
 	{
 		scroll_z_speed = ram.cemetery_scroll_speed;
 		object->z_speed = scroll_z_speed;

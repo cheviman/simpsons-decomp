@@ -623,10 +623,10 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 {
 	uint8_t colour = 0, rows = 0, rows_left = 0;
 	uint16_t box_tiles = 0, count = 0, tiles = 0;
-	uint8_t colour_or_rows = 0, first_tile_high = 0, first_tile_low = 0;
-	uint16_t saved_box_x = 0, box_start = 0;
+	uint8_t colour_or_rows = 0;
+	uint16_t saved_box_x = 0, box_start = 0, first_tile = 0;
 	uint8_t tile_rows_before = 0, colour_rows_before = 0;
-	uint16_t screen_x = 0, tile_column = 0, first_tile = 0;
+	uint16_t screen_x = 0, tile_column = 0;
 
 	saved_box_x = box_x;
 	colour = 0xB2u;
@@ -637,9 +637,7 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 	screen_x = box_start - io_read16(0xA0u);
 	tile_column = screen_x >> 3;
 	first_tile = tile_column + 0x22C0u;
-	first_tile_high = first_tile >> 8;
-	first_tile_low = first_tile;
-	tiles = ((uint32_t)first_tile_high << 8) | first_tile_low;
+	tiles = first_tile;
 	colour = colour_or_rows;
 	rows = 7u;
 	if ((uint8_t)AFTER(box, -14)->type == 0u)

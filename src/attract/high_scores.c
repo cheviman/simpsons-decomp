@@ -179,9 +179,10 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 	uint8_t icon_frame = 0, tens = 0;
 	uint16_t entry_icon = 0, icons = 0, letter_and_colour = 0;
 	struct sprite_entry *sprite = NULL;
-	uint8_t saved_entry_low = 0, saved_entry_high = 0, digits_low_then_icon = 0, digits_high_then_sprite_low = 0, sprite_high = 0;
+	uint8_t kept_icon = 0;
+	uint16_t saved_entry = 0, saved_sprite = 0, kept_digits = 0;
 	uint8_t place_tens = 0, initials_to_print = 0, digits_left = 0, entries_left = 0;
-	uint16_t place_tens_x = 0, x_after_tens = 0, initial_at = 0, initial_x = 0, x_after_initial = 0, score_at = 0, bcd_score = 0, digits = 0, digits_shifted = 0, stored_digits = 0, digit_x = 0, x_after_digit = 0, entry_y = 0, next_entry_y = 0;
+	uint16_t place_tens_x = 0, x_after_tens = 0, initial_at = 0, initial_x = 0, x_after_initial = 0, score_at = 0, digits_shifted = 0, digit_x = 0, x_after_digit = 0, entry_y = 0, next_entry_y = 0;
 
 	sprite = SPRITE_ENTRY(0x2000u);
 	ram.table_place = first_place;
@@ -190,8 +191,7 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 	ram.sprite_text_y = 0x130u;
 	do
 	{
-		saved_entry_high = entry >> 8;
-		saved_entry_low = (uint8_t)entry;
+		saved_entry = entry;
 		place_tens = (((ram.table_place >> 1) >> 1) >> 1) >> 1;
 		tens = place_tens;
 		if (place_tens != 0u)
@@ -222,23 +222,18 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		ram.table_characters_left = 4u;
 		score_at = entry;
 		entry_icon = score_at + 2u;
-		bcd_score = mem_read16(score_at);
-		digits_low_then_icon = bcd_score;
-		digits_high_then_sprite_low = bcd_score >> 8;
+		kept_digits = mem_read16(score_at);
 		ram.table_digit_shown = 0u;
 		do
 		{
-			if (ram.table_digit_shown != 0u || ram.table_characters_left == 1u || (((uint16_t)((uint32_t)digits_high_then_sprite_low << 8) >> 8) & ~0xFu) != 0u)
+			if (ram.table_digit_shown != 0u || ram.table_characters_left == 1u || (((uint16_t)((uint32_t)(kept_digits >> 8) << 8) >> 8) & ~0xFu) != 0u)
 			{
-				letter_and_colour = (uint32_t)(uint8_t)(((((digits_high_then_sprite_low >> 1) >> 1) >> 1) >> 1) + 0x30u) << 8;
+				letter_and_colour = (uint32_t)(uint8_t)((((((kept_digits >> 8) >> 1) >> 1) >> 1) >> 1) + 0x30u) << 8;
 				sprite = print_sprite_letter(sprite, letter_and_colour);
 				ram.table_digit_shown++;
 			}
-			digits = ((uint32_t)digits_high_then_sprite_low << 8) | digits_low_then_icon;
-			digits_shifted = (uint32_t)digits << 4;
-			stored_digits = digits_shifted;
-			digits_high_then_sprite_low = stored_digits >> 8;
-			digits_low_then_icon = stored_digits;
+			digits_shifted = (uint32_t)kept_digits << 4;
+			kept_digits = digits_shifted;
 			digit_x = ram.sprite_text_x;
 			x_after_digit = digit_x + 0x10u;
 			ram.sprite_text_x = x_after_digit;
@@ -246,21 +241,20 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 			ram.table_characters_left = digits_left - 1u;
 		} while (digits_left != 1u);
 		ram.sprite_text_x = 0x128u;
-		digits_low_then_icon = mem_read8(entry_icon);
+		kept_icon = mem_read8(entry_icon);
 		icons = high_score_icons_ADDRESS;
-		sprite_high = ADDRESS(sprite) >> 8;
-		digits_high_then_sprite_low = (uint8_t)ADDRESS(sprite);
-		icon_frame = ((((uint8_t)(((uint16_t)(((uint32_t)sprite_high << 8) | digits_high_then_sprite_low) >> 3) + (uint8_t)ram.frame_count) >> 1) >> 1) >> 1) >> 1;
+		saved_sprite = ADDRESS(sprite);
+		icon_frame = ((((uint8_t)((saved_sprite >> 3) + (uint8_t)ram.frame_count) >> 1) >> 1) >> 1) >> 1;
 		if ((icon_frame & 4u) == 0u)
 			icon_frame = 0u;
-		letter_and_colour = (uint32_t)(uint8_t)((icon_frame & 3u) + HIGH_SCORE_ICON(icons + (int8_t)digits_low_then_icon)) << 8;
+		letter_and_colour = (uint32_t)(uint8_t)((icon_frame & 3u) + HIGH_SCORE_ICON(icons + (int8_t)kept_icon)) << 8;
 		sprite = print_sprite_letter(sprite, letter_and_colour);
 		ram.sprite_text_x = 0x88u;
 		entry_y = ram.sprite_text_y;
 		next_entry_y = entry_y - 0x18u;
 		ram.sprite_text_y = next_entry_y;
 		ram.table_place = bcd_add8(ram.table_place, 1u);
-		entry = (((uint32_t)saved_entry_high << 8) | saved_entry_low) + 8u;
+		entry = saved_entry + 8u;
 		entries_left = ram.table_entries_left;
 		ram.table_entries_left = entries_left - 1u;
 	} while (entries_left != 1u);

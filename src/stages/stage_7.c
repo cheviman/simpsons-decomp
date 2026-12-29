@@ -156,7 +156,7 @@ uint32_t stage_7_exit(uint32_t left_caller)
    18E0-18FF cleared */
 uint32_t stage_7_closing_scene(uint32_t left_caller)
 {
-	uint16_t clear_from = 0, clear_to = 0, u = 0;
+	uint16_t clear_from = 0, clear_to = 0, last_object = 0;
 
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
@@ -165,31 +165,31 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 	ram.window_bank = 0x1Fu;
 	set_lines(ram.window_bank);
 	story_stage_7_end();
-	run_list_1_objects(&u, &left_caller);
-	run_child_objects(OBJECT(u));
+	run_list_1_objects(&last_object, &left_caller);
+	run_child_objects(OBJECT(last_object));
 	if (ram.scene_running != 0u)
 	{
 		ram.window_bank = 0x13u;
 		set_lines(ram.window_bank);
-		stage_scroll(u);
+		stage_scroll(last_object);
 		update_players();
 		return left_caller;
 	}
 	clear_from = ADDRESS(&ram.scene_state);
 	clear_to = ADDRESS(&ram.scene_substate);
 	ram.scene_state = 0u;
-	u = 0x1Fu;
-	while (u != 0u)
+	last_object = 0x1Fu;
+	while (last_object != 0u)
 	{
 		mem_write8(clear_to, mem_read8(clear_from));
 		clear_from++;
 		clear_to++;
-		u--;
+		last_object--;
 	}
 	ram.step_phase++;
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
-	stage_scroll(u);
+	stage_scroll(last_object);
 	update_players();
 	return left_caller;
 }

@@ -831,11 +831,11 @@ void player_team_start_fall(struct object *player)
 void player_team_fall(struct object *player)
 {
 	uint32_t at_floor = 0, below_floor = 0, compare_overflow = 0;
-	uint8_t animation_base = 0, animation_offset = 0, attack_state = 0, joystick = 0, owner_kind = 0, z_speed_high = 0, z_speed_low = 0;
-	uint16_t floor_z = 0, player_z = 0, velocity = 0;
+	uint8_t animation_base = 0, animation_offset = 0, attack_state = 0, joystick = 0, owner_kind = 0, z_speed_high = 0;
+	uint16_t floor_z = 0, player_z = 0, velocity = 0, z_speed = 0;
 	struct object *teammate = NULL;
 	uint8_t animation_entry = 0;
-	uint16_t z_speed = 0, bounce_z_speed = 0, bounce_up_speed = 0, z_speed_2 = 0, new_z_speed = 0, faster_z_speed = 0, action = 0;
+	uint16_t z_speed_2 = 0, bounce_up_speed = 0, z_speed_3 = 0, action = 0;
 	uint32_t action_halfword = 0, action_halfword_2 = 0;
 
 	teammate = OBJECT(player->player.partner);
@@ -855,17 +855,15 @@ void player_team_fall(struct object *player)
 			teammate->z_fraction = 0u;
 			if (player->kind == 0u)
 			{
-				z_speed = player->z_speed;
-				bounce_z_speed = (int16_t)z_speed >> 1;
-				z_speed_high = (uint8_t)(bounce_z_speed >> 8);
-				z_speed_low = (uint8_t)bounce_z_speed;
-				if ((int8_t)z_speed_high >= -4)
+				z_speed_2 = player->z_speed;
+				z_speed = (int16_t)z_speed_2 >> 1;
+				if ((int8_t)(z_speed >> 8) >= -4)
 				{
 					player->z_speed = 0;
 					player_team_resume(player);
 					return;
 				}
-				bounce_up_speed = 0u - (((uint32_t)z_speed_high << 8) | z_speed_low);
+				bounce_up_speed = 0u - z_speed;
 				z_speed_high = (uint8_t)(bounce_up_speed >> 8);
 				player->z_speed = ((uint32_t)z_speed_high << 8) | (uint8_t)bounce_up_speed;
 				player->z = floor_z + (int8_t)(0u - z_speed_high);
@@ -877,17 +875,11 @@ void player_team_fall(struct object *player)
 			player_team_resume(player);
 			return;
 		}
-		z_speed_2 = player->z_speed;
-		new_z_speed = z_speed_2 - 0x40u;
-		z_speed_high = (uint8_t)(new_z_speed >> 8);
-		z_speed_low = (uint8_t)new_z_speed;
-		if ((int16_t)(((uint32_t)z_speed_high << 8) | z_speed_low) > -0x300)
-		{
-			faster_z_speed = (((uint32_t)z_speed_high << 8) | z_speed_low) - 0x80u;
-			z_speed_high = (uint8_t)(faster_z_speed >> 8);
-			z_speed_low = (uint8_t)faster_z_speed;
-		}
-		player->z_speed = ((uint32_t)z_speed_high << 8) | z_speed_low;
+		z_speed_3 = player->z_speed;
+		z_speed = z_speed_3 - 0x40u;
+		if ((int16_t)z_speed > -0x300)
+			z_speed -= 0x80u;
+		player->z_speed = z_speed;
 		teammate = OBJECT(player->player.partner);
 		player_team_follow(teammate, player);
 		owner_kind = teammate->kind;
@@ -1041,9 +1033,9 @@ void player_start_fall(uint16_t kind, struct object *player)
 void player_fall(struct object *player)
 {
 	uint32_t at_floor = 0, below_floor = 0, compare_overflow = 0;
-	uint8_t base_animation = 0, controls = 0, z_speed_high = 0, z_speed_low = 0;
-	uint16_t carry_offsets = 0, velocity = 0;
-	uint16_t z_speed = 0, new_z_speed = 0, faster_z_speed = 0;
+	uint8_t base_animation = 0, controls = 0;
+	uint16_t carry_offsets = 0, velocity = 0, z_speed = 0;
+	uint16_t z_speed_2 = 0, new_z_speed = 0;
 
 	controls = player->player.controls;
 	velocity = player_steer(player, controls);
@@ -1058,17 +1050,12 @@ void player_fall(struct object *player)
 		player_land(player);
 		return;
 	}
-	z_speed = player->z_speed;
-	new_z_speed = z_speed - 0x40u;
-	z_speed_high = (uint8_t)(new_z_speed >> 8);
-	z_speed_low = (uint8_t)new_z_speed;
+	z_speed_2 = player->z_speed;
+	new_z_speed = z_speed_2 - 0x40u;
+	z_speed = new_z_speed;
 	if ((int16_t)new_z_speed >= 0)
-	{
-		faster_z_speed = (((uint32_t)z_speed_high << 8) | z_speed_low) - 0x80u;
-		z_speed_high = (uint8_t)(faster_z_speed >> 8);
-		z_speed_low = (uint8_t)faster_z_speed;
-	}
-	player->z_speed = ((uint32_t)z_speed_high << 8) | z_speed_low;
+		z_speed -= 0x80u;
+	player->z_speed = z_speed;
 	carry_offsets = carry_offsets_still_ADDRESS;
 	base_animation = 0x85u;
 	player_set_animation(carry_offsets, player, base_animation);
@@ -1905,12 +1892,12 @@ void player_attack_land(uint16_t animation_offsets, struct object *player)
 /* Ends an attack move when its animation does, a team's its own way. */
 void player_attack_end(uint16_t animation_offsets, struct object *player)
 {
-	uint8_t animation_base = 0, animation_offset = 0, attack_state = 0, facing_left = 0, floor_high = 0, floor_low = 0, owner_kind = 0;
-	uint16_t player_z = 0, x_speed = 0;
+	uint8_t animation_base = 0, animation_offset = 0, attack_state = 0, facing_left = 0, owner_kind = 0;
+	uint16_t floor = 0, player_z = 0, x_speed = 0;
 	struct object *teammate = NULL;
 	uint8_t facing_for_teammate = 0;
 	uint8_t animation_entry = 0, facing_left_bit = 0;
-	uint16_t action = 0, z = 0, floor_z = 0;
+	uint16_t action = 0, z = 0;
 	uint32_t action_halfword = 0;
 
 	if ((int8_t)player->player.teamed >= 0)
@@ -1986,12 +1973,10 @@ void player_attack_end(uint16_t animation_offsets, struct object *player)
 		player_team_start_fall(player);
 		return;
 	}
-	floor_z = player->floor_z;
-	floor_high = (uint8_t)(floor_z >> 8);
-	floor_low = (uint8_t)floor_z;
-	if ((int16_t)player->z <= (int16_t)(((uint32_t)floor_high << 8) | floor_low))
+	floor = player->floor_z;
+	if ((int16_t)player->z <= (int16_t)floor)
 	{
-		player->z = ((uint32_t)floor_high << 8) | floor_low;
+		player->z = floor;
 		player->z_fraction = 0u;
 		player->z_speed = 0;
 		player->x_speed = 0;

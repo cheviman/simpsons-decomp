@@ -449,22 +449,22 @@ void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t
 }
 
 /* Prints the setting's page and marks its value's line */
-void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_mark_colour_word, uint32_t *p_setting_chosen)
+void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_text_and_mark, uint32_t *p_setting_chosen)
 {
-	uint8_t mark_colour_word = (uint8_t)*p_mark_colour_word;
+	uint8_t text_and_mark = (uint8_t)*p_text_and_mark;
 	uint32_t setting_chosen = *p_setting_chosen;
 	uint8_t text_number = 0;
-	uint16_t d = 0;
+	uint16_t setting_mark = 0;
 	uint16_t saved_setting = 0;
 
 	saved_setting = setting;
-	text_number = (uint8_t)mark_colour_word;
+	text_number = (uint8_t)text_and_mark;
 	test_open_page(tiles, text_number);
 	setting = saved_setting;
-	d = 0x4000u;
-	test_mark_setting(&setting, &d);
-	*p_mark_colour_word = d;
-	test_choose_setting_run(setting, p_mark_colour_word, &setting_chosen);
+	setting_mark = 0x4000u;
+	test_mark_setting(&setting, &setting_mark);
+	*p_text_and_mark = setting_mark;
+	test_choose_setting_run(setting, p_text_and_mark, &setting_chosen);
 	*p_setting_chosen = setting_chosen;
 }
 
@@ -474,40 +474,37 @@ void test_choose_setting_run(uint16_t setting, uint16_t *p_text_and_choice, uint
 	uint16_t text_and_choice = (uint16_t)*p_text_and_choice;
 	uint32_t setting_chosen = *p_setting_chosen;
 	uint32_t setting_off = 0;
-	uint8_t a = 0, b = 0, chosen_line = 0, mark_colour_high = 0, mark_colour_low = 0, value = 0;
-	uint16_t colour_and_line = 0, d = 0, ignored16 = 0, mark_colour = 0, marked_colour = 0;
-	uint8_t setting_low_then_line = 0, saved_setting_high = 0;
+	uint8_t chosen_line = 0, colour_high = 0, colour_low = 0, value = 0;
+	uint16_t ignored16 = 0, mark_colour = 0, mark_colour_again = 0, marked_colour = 0;
+	uint8_t kept_line = 0;
+	uint16_t saved_setting = 0;
 
-	saved_setting_high = setting >> 8;
-	setting_low_then_line = (uint8_t)setting;
+	saved_setting = setting;
 	test_menu_update(&text_and_choice, &setting_chosen);
 	chosen_line = (uint8_t)text_and_choice;
-	setting = ((uint32_t)saved_setting_high << 8) | setting_low_then_line;
+	setting = saved_setting;
 	if (setting_chosen == 0u)
 	{
-		d = 0x4000u;
-		test_mark_setting(&setting, &d);
-		b = (uint8_t)d;
+		mark_colour_again = 0x4000u;
+		test_mark_setting(&setting, &mark_colour_again);
+		colour_low = (uint8_t)mark_colour_again;
 		setting_chosen = 0u;
-		text_and_choice = b;
+		text_and_choice = colour_low;
 	}
 	else
 	{
-		setting_low_then_line = chosen_line;
+		kept_line = chosen_line;
 		mark_colour = 0u;
 		test_read_setting(&ignored16, &setting, &mark_colour, &setting_off);
-		mark_colour_high = (uint8_t)(mark_colour >> 8);
-		mark_colour_low = (uint8_t)mark_colour;
-		colour_and_line = ((uint32_t)mark_colour_high << 8) | mark_colour_low;
-		test_mark_line(colour_and_line);
-		value = (uint8_t)(setting_low_then_line - 1u);
+		test_mark_line(mark_colour);
+		value = (uint8_t)(kept_line - 1u);
 		setting = test_write_setting(setting, value);
 		marked_colour = 0x4000u;
 		test_mark_setting(&setting, &marked_colour);
-		a = (uint8_t)(marked_colour >> 8);
-		b = (uint8_t)marked_colour;
+		colour_high = (uint8_t)(marked_colour >> 8);
+		colour_low = (uint8_t)marked_colour;
 		setting_chosen = 1u;
-		text_and_choice = ((uint32_t)(uint8_t)~a << 8) | b;
+		text_and_choice = ((uint32_t)(uint8_t)~colour_high << 8) | colour_low;
 	}
 	*p_text_and_choice = text_and_choice;
 	*p_setting_chosen = setting_chosen;

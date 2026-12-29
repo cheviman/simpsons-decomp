@@ -374,10 +374,8 @@ void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour)
 {
 	uint16_t tiles = (uint16_t)*p_tiles;
 	uint16_t tile_and_colour = (uint16_t)*p_tile_and_colour;
-	uint8_t ramp_colour = 0, ramp_tile = 0;
 	uint8_t kept_colour = 0, step_tile = 0;
 	uint8_t rows_to_go = 0, colours_to_go = 0;
-	uint16_t ramp_step = 0;
 
 	kept_colour = (uint8_t)tile_and_colour;
 	step_tile = tile_and_colour >> 8;
@@ -387,12 +385,8 @@ void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour)
 		ram.ramp_rows_left = 2u;
 		do
 		{
-			ramp_step = ((uint32_t)step_tile << 8) | kept_colour;
-			ramp_tile = (uint8_t)(ramp_step >> 8);
-			ramp_colour = (uint8_t)ramp_step;
-			tile_and_colour = ((uint32_t)ramp_tile << 8) | ramp_colour;
+			tile_and_colour = ((uint32_t)step_tile << 8) | kept_colour;
 			tiles = test_put_tile(tiles, tile_and_colour);
-			tile_and_colour = ((uint32_t)ramp_tile << 8) | ramp_colour;
 			tiles = test_put_tile(tiles, tile_and_colour);
 			tiles += 0x3Eu;
 			rows_to_go = ram.ramp_rows_left;
@@ -527,8 +521,9 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint32_t setting_off = 0;
 	uint8_t bit = 0, bit_2 = 0, bits_left = 0, port_bits = 0, port_bits_left = 0, ports_left = 0, start_buttons_setting = 0;
 	uint16_t port = 0, setting = 0, tiles = 0, value = 0;
-	uint8_t row_place_low = 0, row_place_high = 0, ports_remaining = 0, kept_byte = 0, saved_port_high = 0;
-	uint8_t bits_before_shift = 0, bits_to_go = 0, coin_bits_before_shift = 0, ports_to_go = 0;
+	uint8_t ports_remaining = 0, kept_byte = 0;
+	uint16_t row_place = 0, saved_port = 0;
+	uint8_t bits_before_shift = 0, coin_bits_before_shift = 0;
 	uint16_t port_place = 0;
 
 	port = player_1_input_port;
@@ -541,8 +536,7 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		port = port_place + 1u;
 		port_bits = mem_read8(port_place);
 		tiles += 9u;
-		row_place_high = tiles >> 8;
-		row_place_low = (uint8_t)tiles;
+		row_place = tiles;
 		ports_remaining = ports_left;
 		bits_left = 6u;
 		do
@@ -555,18 +549,16 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 				bit++;
 			bit_2 = bit;
 			tiles = test_io_check_draw_bit(tiles, bit_2);
-			bits_to_go = kept_byte;
-			bits_left = bits_to_go - 1u;
-		} while (bits_to_go != 1u);
+			bits_left = kept_byte - 1u;
+		} while (kept_byte != 1u);
 		tiles += 0x40u;
-		saved_port_high = port >> 8;
-		kept_byte = (uint8_t)port;
+		saved_port = port;
 		setting = 0x5A60u;
 		value = (uint32_t)port_bits << 8;
 		test_read_setting(&tiles, &setting, &value, &setting_off);
 		port_bits_left = (uint8_t)(value >> 8);
 		start_buttons_setting = (uint8_t)value;
-		port = ((uint32_t)saved_port_high << 8) | kept_byte;
+		port = saved_port;
 		kept_byte = start_buttons_setting;
 		if (setting_off || (int8_t)ports_remaining > 2)
 		{
@@ -588,10 +580,9 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 			bit_2 = bit;
 			test_io_check_draw_bit(tiles, bit_2);
 		}
-		tiles = ((uint32_t)row_place_high << 8) | row_place_low;
-		ports_to_go = ports_remaining;
-		ports_left = ports_to_go - 1u;
-	} while (ports_to_go != 1u);
+		tiles = row_place;
+		ports_left = ports_remaining - 1u;
+	} while (ports_remaining != 1u);
 	*p_menu_line = ports_left;
 	test_menu_update(p_menu_line, &line_chosen);
 	*p_line_chosen = line_chosen;
@@ -613,7 +604,7 @@ uint16_t test_io_check_draw_bit(uint16_t tiles, uint8_t bit)
 	bit_tile = rotated_once;
 	rotated_twice = (bit_tile >> 1) | (carry << 7);
 	carry = bit_tile & 1u;
-	mem_write8(tiles - 0x1FC0u, (rotated_twice >> 1) | (carry << 7));
+	io_write8(tiles - 0x1FC0u, (rotated_twice >> 1) | (carry << 7));
 	tiles += 0x40u;
 	return tiles;
 }

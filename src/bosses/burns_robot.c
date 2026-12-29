@@ -16,9 +16,9 @@
 void burns_robot_run(struct object *robot)
 {
 	uint32_t no_floor = 0;
-	uint8_t cell = 0, look_ahead_high = 0, look_ahead_low = 0;
-	uint16_t floor_cell = 0;
-	uint16_t lob_frames = 0, new_lob_frames = 0, volley_frames = 0, new_volley_frames = 0, part_frames = 0, new_part_frames = 0, x_speed = 0, look_ahead_left = 0, look_ahead_right = 0, saved_look_ahead = 0, y_speed = 0;
+	uint8_t cell = 0;
+	uint16_t floor_cell = 0, look_ahead = 0;
+	uint16_t lob_frames = 0, new_lob_frames = 0, volley_frames = 0, new_volley_frames = 0, part_frames = 0, new_part_frames = 0, x_speed = 0, saved_look_ahead = 0, y_speed = 0;
 
 	lob_frames = robot->burns_robot.lob_frames;
 	new_lob_frames = lob_frames + 1u;
@@ -89,22 +89,13 @@ void burns_robot_run(struct object *robot)
 	if (robot->state == 0u)
 		return;
 	x_speed = robot->x_speed;
-	look_ahead_low = (uint8_t)x_speed;
-	look_ahead_high = (uint8_t)(x_speed >> 8);
+	look_ahead = x_speed;
 	if ((int16_t)x_speed < 0)
-	{
-		look_ahead_left = (((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu)) - 0x20u;
-		look_ahead_low = (uint8_t)look_ahead_left;
-		look_ahead_high = (uint8_t)(look_ahead_left >> 8);
-	}
+		look_ahead -= 0x20u;
 	else
-	{
-		look_ahead_right = (((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu)) + 0x20u;
-		look_ahead_low = (uint8_t)look_ahead_right;
-		look_ahead_high = (uint8_t)(look_ahead_right >> 8);
-	}
-	ram.floor_probe_dx = ((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu);
-	ram.wall_probe_dx = ((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu);
+		look_ahead += 0x20u;
+	ram.floor_probe_dx = look_ahead;
+	ram.wall_probe_dx = look_ahead;
 	ram.floor_probe_dy = 0;
 	floor_cell = floor_at_scratch_offset(robot);
 	cell = (uint8_t)(floor_cell >> 8);
@@ -1114,7 +1105,7 @@ void burns_robot_fire_shot(struct object *robot)
 	uint8_t box_number = 0, facing = 0, list = 0, turned_part = 0;
 	uint16_t command = 0;
 	struct object *self = NULL, *shot = OBJECT(0u);
-	uint16_t saved_robot = 0;
+	struct object *saved_robot = NULL;
 	uint16_t shot_x_speed = 0;
 
 	if ((robot->animation_flags & 2u) == 0u)
@@ -1143,11 +1134,11 @@ void burns_robot_fire_shot(struct object *robot)
 	vector_queue_sound(command);
 	shot_x_speed = ram.shot_speed;
 	shot->x_speed = shot_x_speed;
-	saved_robot = ADDRESS(robot);
+	saved_robot = robot;
 	self = shot;
 	box_number = 0xFu;
 	burns_robot_set_box(self, box_number);
-	mem_write8(saved_robot + 0x28u, mem_read8(saved_robot + 0x28u) + 1u);
+	saved_robot->action++;
 }
 
 /* When the animation ends: another shot until burns_robot_volleys_by_players are fired, then the
@@ -2059,9 +2050,8 @@ void burns_robot_slow_down(struct object *robot)
    bit 7): its offsets, type, kind and animation. */
 void burns_robot_place_part(struct object *self, struct object *part, uint8_t part_code)
 {
-	uint8_t shift_x_high = 0, shift_x_low = 0;
-	uint16_t part_2 = 0;
-	uint16_t part_record = 0, record_dy = 0, dy = 0, part_y = 0, record_dz = 0, dz = 0, part_z = 0, record_type = 0, kind = 0, shift_x = 0, turned_shift_x = 0, part_x = 0;
+	uint16_t part_2 = 0, shift_x = 0;
+	uint16_t part_record = 0, dy = 0, part_y = 0, record_dz = 0, dz = 0, part_z = 0, kind = 0, part_x = 0;
 
 	ram.part_dx &= 0xFFu;
 	ram.placed_part_number = part_code;
@@ -2072,30 +2062,22 @@ void burns_robot_place_part(struct object *self, struct object *part, uint8_t pa
 	}
 	part_record = object_1d_parts_ADDRESS + (int8_t)((((uint32_t)part_code << 1) << 1) << 1);
 	ram.part_dx_low = PART(part_record)->dx;
-	record_dy = part_record + 1u;
-	dy = PART(record_dy - 0x1u)->dy;
+	dy = PART(part_record)->dy;
 	part_y = dy + self->y;
 	part->y = part_y;
-	record_dz = record_dy + 1u;
+	record_dz = part_record + 2u;
 	dz = PART(record_dz - 0x2u)->dz;
 	part_z = dz + self->z;
 	part->z = part_z;
-	record_type = record_dz + 1u;
-	part_2 = record_type + 1u;
-	part->type = PART(record_type - 0x3u)->type;
+	part_2 = record_dz + 2u;
+	part->type = PART(record_dz - 0x2u)->type;
 	kind = (((uint32_t)PART(part_2 - 0x4u)->kind << 8u) | PART(part_2 - 0x4u)->animation);
 	part->kind = (uint8_t)(kind >> 8u);
 	part->animation = (uint8_t)kind;
 	shift_x = ram.part_dx;
-	shift_x_high = (uint8_t)(shift_x >> 8);
-	shift_x_low = (uint8_t)shift_x;
 	if ((int8_t)ram.placed_part_number < 0)
-	{
-		turned_shift_x = 0u - (((uint32_t)shift_x_high << 8) | shift_x_low);
-		shift_x_high = (uint8_t)(turned_shift_x >> 8);
-		shift_x_low = (uint8_t)turned_shift_x;
-	}
-	part_x = (((uint32_t)shift_x_high << 8) | shift_x_low) + self->x;
+		shift_x = 0u - shift_x;
+	part_x = shift_x + self->x;
 	part->x = part_x;
 	leftover_y = part_2;
 }
@@ -2104,13 +2086,10 @@ void burns_robot_place_part(struct object *self, struct object *part, uint8_t pa
 uint32_t burns_robot_in_middle(struct object *robot)
 {
 	uint32_t in_middle = 0;
-	uint8_t robot_x_high = 0, robot_x_low = 0;
 	uint16_t robot_x = 0;
 
 	robot_x = robot->x;
-	robot_x_low = (uint8_t)robot_x;
-	robot_x_high = (uint8_t)(robot_x >> 8);
-	if ((int16_t)(((uint32_t)robot_x_high << 8) | (robot_x_low & 0xFFu)) < 0x40 || (int16_t)(((uint32_t)robot_x_high << 8) | (robot_x_low & 0xFFu)) > 0x180)
+	if ((int16_t)robot_x < 0x40 || (int16_t)robot_x > 0x180)
 	{
 		in_middle = 0u;
 		return in_middle;

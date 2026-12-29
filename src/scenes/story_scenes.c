@@ -287,30 +287,27 @@ void stage_8_events(void)
 void story_stage_8_end(void)
 {
 	uint32_t none_left = 0;
-	uint8_t flags = 0, noted_x_high = 0, noted_x_low = 0, speed_high = 0, speed_low = 0;
+	uint8_t flags = 0;
+	uint16_t noted_x = 0, speed = 0;
 	struct object *actor = NULL, *ignored16 = OBJECT(0u), *noted_actor = NULL, *player = NULL;
 	struct object *saved_actor = NULL;
 	uint8_t flags_2 = 0;
-	uint16_t noted_x = 0, kind_offset = 0, partner_x = 0, noted_y = 0, partner_y = 0;
+	uint16_t kind_offset = 0, partner_x = 0, noted_y = 0, partner_y = 0;
 
 	actor = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
 	noted_actor = OBJECT(ram.stage_kept_object);
 	noted_x = noted_actor->x;
-	noted_x_high = (uint8_t)(noted_x >> 8);
-	noted_x_low = (uint8_t)noted_x;
-	if ((int16_t)(((uint32_t)noted_x_high << 8) | noted_x_low) < 0xAF)
+	if ((int16_t)noted_x < 0xAF)
 	{
-		speed_high = 0xFEu;
-		speed_low = 0u;
-		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		speed = 0xFE00u;
+		actor->story_actor.acceleration_x = speed;
 		actor->story_actor.acceleration_y = -0x100;
 	}
-	else if ((int16_t)(((uint32_t)noted_x_high << 8) | noted_x_low) > 0xB1)
+	else if ((int16_t)noted_x > 0xB1)
 	{
-		speed_high = 2u;
-		speed_low = 0u;
-		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		speed = 0x200u;
+		actor->story_actor.acceleration_x = speed;
 		actor->story_actor.acceleration_y = -0x100;
 	}
 	saved_actor = actor;
@@ -342,29 +339,26 @@ void story_stage_8_end(void)
 void story_burns_robot_entrance(void)
 {
 	uint32_t none_left = 0;
-	uint8_t camera_x_high = 0, camera_x_low = 0, flags = 0, speed_high = 0, speed_low = 0;
+	uint8_t flags = 0;
+	uint16_t camera_place = 0, speed = 0;
 	struct object *actor = NULL, *ignored16 = OBJECT(0u), *player = NULL;
 	struct object *saved_actor = NULL;
 	uint8_t flags_2 = 0;
-	uint16_t camera_x_now = 0, kind_offset = 0, offset_place_x = 0, partner_x = 0, partner_y = 0;
+	uint16_t kind_offset = 0, offset_place_x = 0, partner_x = 0, partner_y = 0;
 
 	actor = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x64u;
 	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
-	camera_x_now = ram.camera_x;
-	camera_x_high = (uint8_t)(camera_x_now >> 8);
-	camera_x_low = (uint8_t)camera_x_now;
-	if ((int16_t)(((uint32_t)camera_x_high << 8) | camera_x_low) < 0x33C)
+	camera_place = ram.camera_x;
+	if ((int16_t)camera_place < 0x33C)
 	{
-		speed_high = 2u;
-		speed_low = 0u;
-		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		speed = 0x200u;
+		actor->story_actor.acceleration_x = speed;
 	}
-	else if ((int16_t)(((uint32_t)camera_x_high << 8) | camera_x_low) > 0x33E)
+	else if ((int16_t)camera_place > 0x33E)
 	{
-		speed_high = 0xFEu;
-		speed_low = 0u;
-		actor->story_actor.acceleration_x = ((uint32_t)speed_high << 8) | speed_low;
+		speed = 0xFE00u;
+		actor->story_actor.acceleration_x = speed;
 	}
 	saved_actor = actor;
 	player = story_first_player();

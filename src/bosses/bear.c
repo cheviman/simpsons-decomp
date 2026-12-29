@@ -96,10 +96,10 @@ struct object *bear(struct object *object, struct object *enemy_handlers)
 /* A part of the bear's cage: shakes while the bear stirs, flies off as it breaks out */
 void bear_part(struct object *object)
 {
-	uint8_t phase = 0, z_speed_high = 0, z_speed_low = 0;
-	uint16_t part_flight = 0, z = 0;
+	uint8_t phase = 0;
+	uint16_t part_flight = 0, z = 0, z_speed = 0;
 	uint8_t parts_phase = 0;
-	uint16_t z_speed = 0, rebound_speed = 0, halved_rebound = 0, next_z_speed = 0, part_y = 0, flight_record = 0, speed_x = 0, flight_rest = 0;
+	uint16_t rebound_speed = 0, next_z_speed = 0, part_y = 0, flight_record = 0, speed_x = 0;
 
 	if (object->flags == 4u)
 	{
@@ -111,17 +111,13 @@ void bear_part(struct object *object)
 	if (object->bear_part.phase != 0u)
 	{
 		z_speed = object->z_speed;
-		z_speed_low = (uint8_t)z_speed;
-		z_speed_high = (uint8_t)(z_speed >> 8);
 		if ((int8_t)(uint8_t)(object->z >> 8u) < 0)
 		{
 			object->z = 0u;
-			rebound_speed = 0u - (((uint32_t)z_speed_high << 8) | (z_speed_low & 0xFFu));
-			halved_rebound = (int16_t)rebound_speed >> 1;
-			z_speed_low = (uint8_t)halved_rebound;
-			z_speed_high = (uint8_t)(halved_rebound >> 8);
+			rebound_speed = 0u - z_speed;
+			z_speed = (int16_t)rebound_speed >> 1;
 		}
-		next_z_speed = (((uint32_t)z_speed_high << 8) | (z_speed_low & 0xFFu)) - 0x60u;
+		next_z_speed = z_speed - 0x60u;
 		object->z_speed = next_z_speed;
 		part_y = object->y;
 		if ((int16_t)part_y <= 0x76)
@@ -138,10 +134,9 @@ void bear_part(struct object *object)
 		flight_record = bear_part_flights_ADDRESS + (int8_t)(((uint32_t)object->bear_part.number << 1) << 1);
 		speed_x = PART_FLIGHT(flight_record)->speed_x;
 		object->x_speed = speed_x;
-		flight_rest = flight_record + 2u;
-		part_flight = flight_rest + 1u;
+		part_flight = flight_record + 3u;
 		leftover_y = part_flight;
-		object->y_speed = (object->y_speed & 0xFFu) | ((PART_FLIGHT(flight_rest - 0x2u)->speed_y & 0xFFu) << 8u);
+		object->y_speed = (object->y_speed & 0xFFu) | ((PART_FLIGHT(flight_record)->speed_y & 0xFFu) << 8u);
 		object->z_speed = (object->z_speed & 0xFFu) | ((PART_FLIGHT(part_flight - 0x3u)->speed_z & 0xFFu) << 8u);
 		object->flags = 0x88u;
 		return;
@@ -157,12 +152,11 @@ void bear_part(struct object *object)
 /* A boulder the bear's stomp brings down: falls, bounces and hurts while the bear stands */
 uint16_t bear_boulder(struct object *object, uint16_t damage)
 {
-	uint8_t flags = 0, word_high = 0, word_low = 0;
-	uint16_t command = 0;
+	uint8_t flags = 0;
+	uint16_t command = 0, word = 0;
 	struct object *object_2 = NULL;
-	uint8_t saved_z_speed_high = 0, saved_z_speed_low = 0;
-	uint16_t first_x = 0, first_y = 0, z_speed = 0, rebound_speed = 0, rebound_twice = 0, rebound_thrice = 0, bounce_back_speed = 0, floor_y = 0, landing_y = 0, next_z_speed = 0;
-	uint32_t box_width_halfword = 0;
+	uint16_t saved_z_speed_2 = 0, saved_z_speed = 0;
+	uint16_t first_x = 0, first_y = 0, rebound_twice = 0, rebound_thrice = 0, floor_y = 0, next_z_speed = 0;
 
 	if (object->flags == 4u)
 	{
@@ -172,21 +166,18 @@ uint16_t bear_boulder(struct object *object, uint16_t damage)
 		{
 			object->kind = 0xAFu;
 			object->animation = 0x83u;
-			word_high = 0x10u;
-			word_low = 4u;
+			word = 0x1004u;
 		}
 		else
 		{
 			object->kind = 0xAFu;
 			object->animation = 0x83u;
-			word_high = 0x10u;
-			word_low = 4u;
+			word = 0x1004u;
 		}
-		box_width_halfword = ((uint32_t)word_high << 8) | word_low;
-		object->box_width = (uint8_t)(box_width_halfword >> 8u);
-		object->box_depth = (uint8_t)box_width_halfword;
-		object->box_height = word_high;
-		object->box_dz = word_high;
+		object->box_width = (uint8_t)(word >> 8u);
+		object->box_depth = (uint8_t)word;
+		object->box_height = word >> 8;
+		object->box_dz = word >> 8;
 		first_x = (uint8_t)((((ram.random_number & 0x1Fu) << 1) << 1) << 1) + 0x60u;
 		object->x = first_x;
 		first_y = 0xF0u + ram.camera_y;
@@ -200,37 +191,27 @@ uint16_t bear_boulder(struct object *object, uint16_t damage)
 			object->flags = 0u;
 		return damage;
 	}
-	z_speed = object->z_speed;
-	word_high = (uint8_t)(z_speed >> 8);
-	word_low = (uint8_t)z_speed;
+	word = object->z_speed;
 	if ((int8_t)(uint8_t)(object->z >> 8u) < 0)
 	{
-		if ((int16_t)(((uint32_t)word_high << 8) | word_low) < -0x110)
+		if ((int16_t)word < -0x110)
 		{
-			saved_z_speed_high = word_high;
-			saved_z_speed_low = word_low;
+			saved_z_speed = word;
 			command = 0x6500u;
 			vector_queue_sound(command);
-			word_high = saved_z_speed_high;
-			word_low = saved_z_speed_low;
+			word = saved_z_speed;
 			leftover_y = 0xFE80u;
 			object->y_speed = -0x180;
 		}
 		object->z = 0u;
-		rebound_speed = 0u - (((uint32_t)word_high << 8) | word_low);
-		word_high = (uint8_t)(rebound_speed >> 8);
-		word_low = (uint8_t)rebound_speed;
-		ram.boulder_bounce_speed = ((uint32_t)word_high << 8) | word_low;
-		rebound_twice = (((uint32_t)word_high << 8) | word_low) + ram.boulder_bounce_speed;
+		word = 0u - word;
+		ram.boulder_bounce_speed = word;
+		rebound_twice = word + ram.boulder_bounce_speed;
 		rebound_thrice = rebound_twice + ram.boulder_bounce_speed;
-		bounce_back_speed = (int16_t)rebound_thrice >> 2;
-		saved_z_speed_high = bounce_back_speed >> 8;
-		saved_z_speed_low = bounce_back_speed;
+		saved_z_speed_2 = (int16_t)rebound_thrice >> 2;
 		floor_y = 0x98u + ram.camera_y;
-		landing_y = floor_y;
-		word_high = saved_z_speed_high;
-		word_low = saved_z_speed_low;
-		if ((int16_t)object->y <= (int16_t)landing_y)
+		word = saved_z_speed_2;
+		if ((int16_t)object->y <= (int16_t)floor_y)
 		{
 			object->z_speed = 0;
 			object->y_speed = 0;
@@ -240,7 +221,7 @@ uint16_t bear_boulder(struct object *object, uint16_t damage)
 			return damage;
 		}
 	}
-	next_z_speed = (((uint32_t)word_high << 8) | word_low) - 0x60u;
+	next_z_speed = word - 0x60u;
 	object->z_speed = next_z_speed;
 	if ((ram.frame_count & 1u) == 0u)
 	{
@@ -337,12 +318,11 @@ void bear_start(struct object *object)
 void bear_put_parts(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint8_t place_high = 0, place_low = 0;
-	uint16_t child_record = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t child_record = 0, ignored16 = 0, ignored16_2 = 0, place = 0;
 	struct object *part = OBJECT(0u);
 	uint16_t saved_child_record = 0;
 	uint8_t parts_left = 0;
-	uint16_t offset_record = 0, offset_dx = 0, placed_x = 0, dy_at = 0, offset_dy = 0, placed_y = 0, dz_at = 0, offset_dz = 0, placed_z = 0;
+	uint16_t offset_record = 0, offset_dx = 0, offset_dy = 0, dz_at = 0, offset_dz = 0;
 
 	do
 	{
@@ -355,25 +335,18 @@ void bear_put_parts(struct object *object)
 		{
 			offset_record = ram.cage_part_offsets;
 			offset_dx = CAGE_PART_OFFSET(offset_record)->dx;
-			placed_x = offset_dx + part->x;
-			place_high = (uint8_t)(placed_x >> 8);
-			place_low = (uint8_t)placed_x;
-			part->x = ((uint32_t)place_high << 8) | place_low;
-			part->bear_part.rest_x = ((uint32_t)place_high << 8) | place_low;
-			dy_at = offset_record + 1u;
-			offset_dy = CAGE_PART_OFFSET(dy_at - 0x1u)->dy;
-			placed_y = offset_dy + part->y;
-			place_high = (uint8_t)(placed_y >> 8);
-			place_low = (uint8_t)placed_y;
-			part->y = ((uint32_t)place_high << 8) | place_low;
-			part->bear_part.rest_y = ((uint32_t)place_high << 8) | place_low;
-			dz_at = dy_at + 1u;
+			place = offset_dx + part->x;
+			part->x = place;
+			part->bear_part.rest_x = place;
+			offset_dy = CAGE_PART_OFFSET(offset_record)->dy;
+			place = offset_dy + part->y;
+			part->y = place;
+			part->bear_part.rest_y = place;
+			dz_at = offset_record + 2u;
 			offset_dz = CAGE_PART_OFFSET(dz_at - 0x2u)->dz;
-			placed_z = offset_dz + part->z;
-			place_high = (uint8_t)(placed_z >> 8);
-			place_low = (uint8_t)placed_z;
-			part->z = ((uint32_t)place_high << 8) | place_low;
-			part->bear_part.rest_height = ((uint32_t)place_high << 8) | place_low;
+			place = offset_dz + part->z;
+			part->z = place;
+			part->bear_part.rest_height = place;
 			ram.cage_part_offsets = dz_at + 1u;
 			part->enemy_class = -1;
 			part->entrance_pending = 0xFFu;
@@ -427,10 +400,12 @@ void bear_stir(struct object *object)
 /* Breaks out of its cage: the parts shake, then fly; its tiles are cleared */
 struct object *bear_break_out(struct object *object)
 {
-	uint8_t animation_number = 0, control = 0, fill = 0, parts_phase = 0, row_start_low = 0, wait_then_row_high = 0;
-	uint16_t cell_place = 0, command = 0, count = 0, ignored16 = 0, state_wait = 0;
+	uint8_t animation_number = 0, control = 0, fill = 0, parts_phase = 0, wait_left = 0;
+	uint16_t cell_place = 0, command = 0, count = 0, ignored16 = 0, row_start = 0, state_wait = 0;
 	struct floor_cell *floor_row = NULL;
-	uint8_t place_or_object_low = 0, place_or_object_high = 0, floor_row_low = 0, floor_row_high = 0;
+	uint8_t saved_place_low = 0, saved_place_high = 0;
+	uint16_t floor_row_2 = 0;
+	struct object *saved_bear = NULL;
 	uint8_t wait = 0;
 	uint16_t bear_y = 0, lowered_y = 0;
 
@@ -446,32 +421,29 @@ struct object *bear_break_out(struct object *object)
 		leftover_y = 0xFF00u;
 		return object;
 	}
-	wait_then_row_high = object->bear.wait;
-	if (wait_then_row_high == 0xDCu)
+	wait_left = object->bear.wait;
+	if (wait_left == 0xDCu)
 		ram.boss_arrived = 1u;
-	if ((int8_t)wait_then_row_high > 0x4B)
+	if ((int8_t)wait_left > 0x4B)
 	{
 		parts_phase = 0u;
-		if ((wait_then_row_high & 0x10u) == 0u)
+		if ((wait_left & 0x10u) == 0u)
 			parts_phase++;
 		ram.object_group_count = parts_phase;
 		return object;
 	}
-	if ((int8_t)wait_then_row_high < 0x4B)
+	if ((int8_t)wait_left < 0x4B)
 		return object;
 	floor_cell_under(object, &cell_place, &ignored16);
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	place_or_object_high = cell_place >> 8;
-	place_or_object_low = (uint8_t)cell_place;
-	wait_then_row_high = place_or_object_high;
-	row_start_low = place_or_object_low & io_read8(0xC0u);
-	place_or_object_high = ADDRESS(object) >> 8;
-	place_or_object_low = (uint8_t)ADDRESS(object);
-	floor_row_low = row_start_low;
-	floor_row_high = wait_then_row_high;
-	floor_row = FLOOR_CELL(((uint32_t)floor_row_high << 8) | floor_row_low);
+	saved_place_high = cell_place >> 8;
+	saved_place_low = (uint8_t)cell_place;
+	row_start = ((uint32_t)saved_place_high << 8) | (saved_place_low & io_read8(0xC0u));
+	saved_bear = object;
+	floor_row_2 = row_start;
+	floor_row = FLOOR_CELL(floor_row_2);
 	count = 0x100u;
 	fill = 0u;
 	while (count != 0u)
@@ -480,7 +452,7 @@ struct object *bear_break_out(struct object *object)
 		floor_row = FLOOR_CELL(ADDRESS(floor_row) + 1u);
 		count--;
 	}
-	object = OBJECT(((uint32_t)place_or_object_high << 8) | place_or_object_low);
+	object = saved_bear;
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
@@ -590,9 +562,9 @@ void bear_choose_target(struct object *object, struct object *object_2)
 	uint8_t animation_number = 0, roll = 0;
 	uint16_t state_wait = 0;
 	struct object *chosen_target = NULL;
-	uint8_t chosen_player_high = 0, chosen_player_low = 0;
+	uint16_t chosen_player = 0;
 	uint8_t wait = 0;
-	uint16_t player_offset = 0, player_object = 0;
+	uint16_t player_offset = 0;
 
 	wait = object->bear.wait;
 	object->bear.wait = wait - 1u;
@@ -605,10 +577,8 @@ void bear_choose_target(struct object *object, struct object *object_2)
 	if ((roll & 8u) == 0u)
 	{
 		player_offset = (roll & 3u) * 0xC0u;
-		player_object = player_offset + ADDRESS(OBJECT_NUMBER(0));
-		chosen_player_high = player_object >> 8;
-		chosen_player_low = player_object;
-		chosen_target = OBJECT(((uint32_t)chosen_player_high << 8) | chosen_player_low);
+		chosen_player = player_offset + ADDRESS(OBJECT_NUMBER(0));
+		chosen_target = OBJECT(chosen_player);
 		if (chosen_target->flags == 0u)
 			chosen_target = vector_choose_nearest_player(object);
 		object->bear.chase_target = ADDRESS(chosen_target);

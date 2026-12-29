@@ -236,9 +236,9 @@ void stage_8_boss_set_on_floor(struct object *self)
 uint32_t stage_8_boss_move(struct object *boss)
 {
 	uint32_t no_floor = 0, landed = 0;
-	uint8_t floor_height_high = 0, floor_height_low = 0, floor_value = 0;
-	uint16_t floor_cell = 0;
-	uint16_t floor_height = 0, floor_z = 0, z_speed = 0, new_z_speed = 0, z_speed_2 = 0;
+	uint8_t floor_value = 0;
+	uint16_t floor_cell = 0, floor_height = 0;
+	uint16_t z_speed = 0, new_z_speed = 0, z_speed_2 = 0;
 
 	vector_floor_ahead(boss, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
@@ -247,18 +247,14 @@ uint32_t stage_8_boss_move(struct object *boss)
 		ram.priority_bits = floor_value & 0x30u;
 		boss->attributes = (boss->attributes & 0xCFu) | ram.priority_bits;
 		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-		floor_height_high = (uint8_t)(floor_height >> 8);
-		floor_height_low = (uint8_t)floor_height;
-		if ((int16_t)boss->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+		if ((int16_t)boss->z < (int16_t)floor_height)
 		{
 			boss->y_speed = 0;
 			boss->x_speed = 0;
-			floor_z = boss->floor_z;
-			floor_height_high = (uint8_t)(floor_z >> 8);
-			floor_height_low = (uint8_t)floor_z;
+			floor_height = boss->floor_z;
 		}
 		else
-			boss->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
+			boss->floor_z = floor_height;
 	}
 	else
 	{
@@ -270,18 +266,14 @@ uint32_t stage_8_boss_move(struct object *boss)
 			ram.priority_bits = floor_value & 0x30u;
 			boss->attributes = (boss->attributes & 0xCFu) | ram.priority_bits;
 			floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-			floor_height_high = (uint8_t)(floor_height >> 8);
-			floor_height_low = (uint8_t)floor_height;
-			if ((int16_t)boss->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+			if ((int16_t)boss->z < (int16_t)floor_height)
 			{
 				boss->y_speed = 0;
 				boss->x_speed = 0;
-				floor_z = boss->floor_z;
-				floor_height_high = (uint8_t)(floor_z >> 8);
-				floor_height_low = (uint8_t)floor_z;
+				floor_height = boss->floor_z;
 			}
 			else
-				boss->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
+				boss->floor_z = floor_height;
 		}
 		else
 		{
@@ -293,49 +285,57 @@ uint32_t stage_8_boss_move(struct object *boss)
 				ram.priority_bits = floor_value & 0x30u;
 				boss->attributes = (boss->attributes & 0xCFu) | ram.priority_bits;
 				floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-				floor_height_high = (uint8_t)(floor_height >> 8);
-				floor_height_low = (uint8_t)floor_height;
-				if ((int16_t)boss->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+				if ((int16_t)boss->z < (int16_t)floor_height)
 				{
 					boss->y_speed = 0;
 					boss->x_speed = 0;
-					floor_z = boss->floor_z;
-					floor_height_high = (uint8_t)(floor_z >> 8);
-					floor_height_low = (uint8_t)floor_z;
+					floor_height = boss->floor_z;
 				}
 				else
-					boss->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
-			}
-			else if (no_floor)
-			{
-				boss->y_speed = 0;
-				boss->x_speed = 0;
-				floor_z = boss->floor_z;
-				floor_height_high = (uint8_t)(floor_z >> 8);
-				floor_height_low = (uint8_t)floor_z;
+					boss->floor_z = floor_height;
 			}
 			else
 			{
+				if (no_floor)
+				{
+					boss->y_speed = 0;
+					boss->x_speed = 0;
+					floor_height = boss->floor_z;
+					if ((int16_t)floor_height < (int16_t)boss->z)
+					{
+						z_speed = boss->z_speed;
+						new_z_speed = z_speed - 0x60u;
+						boss->z_speed = new_z_speed;
+						landed = 0u;
+						return landed;
+					}
+					boss->z = floor_height;
+					z_speed_2 = boss->z_speed;
+					leftover_y = z_speed_2;
+					if (z_speed_2 != 0u)
+					{
+						boss->z_speed = 0;
+						stage_8_boss_set_on_floor(boss);
+					}
+					landed = 1u;
+					return landed;
+				}
 				boss->y_speed = 0;
 				ram.priority_bits = floor_value & 0x30u;
 				boss->attributes = (boss->attributes & 0xCFu) | ram.priority_bits;
 				floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
-				floor_height_high = (uint8_t)(floor_height >> 8);
-				floor_height_low = (uint8_t)floor_height;
-				if ((int16_t)boss->z < (int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low))
+				if ((int16_t)boss->z < (int16_t)floor_height)
 				{
 					boss->y_speed = 0;
 					boss->x_speed = 0;
-					floor_z = boss->floor_z;
-					floor_height_high = (uint8_t)(floor_z >> 8);
-					floor_height_low = (uint8_t)floor_z;
+					floor_height = boss->floor_z;
 				}
 				else
-					boss->floor_z = ((uint32_t)floor_height_high << 8) | floor_height_low;
+					boss->floor_z = floor_height;
 			}
 		}
 	}
-	if ((int16_t)(((uint32_t)floor_height_high << 8) | floor_height_low) < (int16_t)boss->z)
+	if ((int16_t)floor_height < (int16_t)boss->z)
 	{
 		z_speed = boss->z_speed;
 		new_z_speed = z_speed - 0x60u;
@@ -343,7 +343,7 @@ uint32_t stage_8_boss_move(struct object *boss)
 		landed = 0u;
 		return landed;
 	}
-	boss->z = ((uint32_t)floor_height_high << 8) | floor_height_low;
+	boss->z = floor_height;
 	z_speed_2 = boss->z_speed;
 	leftover_y = z_speed_2;
 	if (z_speed_2 != 0u)
@@ -356,20 +356,16 @@ uint32_t stage_8_boss_move(struct object *boss)
 }
 
 /* A random player in play, in U. */
-void stage_8_boss_pick_player(struct object **p_player, uint16_t *p_first_slot)
+void stage_8_boss_pick_player(struct object **p_player, uint16_t *p_slot)
 {
 	uint32_t slot_empty = 0;
-	uint8_t slot_high = 0, slot_low = 0;
-	uint8_t start_player_high = 0, start_player_low = 0;
-	uint16_t player_offset = 0, start_player = 0;
+	uint16_t start_player = 0;
+	uint16_t player_offset = 0;
 
 	player_offset = (ram.random_number & 3u) * 0xC0u;
-	start_player = player_offset + ADDRESS(OBJECT_NUMBER(0));
-	slot_high = (uint8_t)(start_player >> 8);
-	slot_low = (uint8_t)start_player;
-	start_player_high = slot_high;
-	start_player_low = slot_low;
-	*p_player = OBJECT(((uint32_t)start_player_high << 8) | start_player_low);
+	*p_slot = player_offset + ADDRESS(OBJECT_NUMBER(0));
+	start_player = *p_slot;
+	*p_player = OBJECT(start_player);
 	stage_8_boss_next_player(p_player, &slot_empty);
 	if (slot_empty)
 	{
@@ -381,7 +377,6 @@ void stage_8_boss_pick_player(struct object **p_player, uint16_t *p_first_slot)
 				stage_8_boss_next_player(p_player, &slot_empty);
 		}
 	}
-	*p_first_slot = ((uint32_t)slot_high << 8) | slot_low;
 }
 
 /* The next player's object after U (from the first after the fourth); Z when it is not in play. */
@@ -962,9 +957,7 @@ void stage_8_boss_phase_1(struct object *boss, struct object *target_player)
 	else
 	{
 		speed = stage_8_boss_speed(boss);
-		speed_high = (uint8_t)(speed >> 8);
-		speed_low = (uint8_t)speed;
-		if ((int16_t)(((uint32_t)speed_high << 8) | speed_low) <= 0xC0)
+		if ((int16_t)speed <= 0xC0)
 		{
 			new_phase = 0xBu;
 			stage_8_boss_stop_and_start_state(boss, new_phase);
@@ -1578,10 +1571,10 @@ void stage_8_boss_vanish(struct object *boss, uint8_t countdown_value)
    number, high enough for the distance; a bomb dropped while the boss walks just bounces about. */
 struct object *stage_8_boss_bomb_throw(struct object *bomb)
 {
-	uint8_t angle = 0, reach_high = 0, reach_low = 0, throw_speed_high = 0, throw_speed_low = 0;
-	uint16_t command = 0, direction = 0, heading = 0, ignored16 = 0, seed = 0;
+	uint8_t angle = 0;
+	uint16_t command = 0, direction = 0, heading = 0, ignored16 = 0, reach = 0, seed = 0;
 	struct object *object = NULL, *target_player = OBJECT(0u);
-	uint16_t x_speed = 0, doubled_x_speed = 0, bomb_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, bomb_y = 0, y_difference = 0, signed_y_difference = 0, y_distance = 0, distance_sum = 0, weighted_reach = 0, throw_z_speed = 0, z = 0;
+	uint16_t x_speed = 0, doubled_x_speed = 0, bomb_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, bomb_y = 0, y_difference = 0, signed_y_difference = 0, y_distance = 0, distance_sum = 0, z = 0;
 
 	bomb->flags = 0x80u;
 	bomb->kind = 0x9Cu;
@@ -1620,15 +1613,11 @@ struct object *stage_8_boss_bomb_throw(struct object *bomb)
 	signed_y_difference = y_difference;
 	y_distance = signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference;
 	distance_sum = y_distance + ram.bomb_distance;
-	weighted_reach = distance_sum + ram.bomb_distance;
-	reach_high = (uint8_t)(weighted_reach >> 8);
-	reach_low = (uint8_t)weighted_reach;
-	ram.bomb_distance = ((uint32_t)reach_high << 8) | reach_low;
-	throw_z_speed = (((uint32_t)reach_high << 8) | reach_low) + ram.bomb_distance;
-	throw_speed_high = (uint8_t)(throw_z_speed >> 8);
-	throw_speed_low = (uint8_t)throw_z_speed;
-	bomb->z_speed = ((uint32_t)throw_speed_high << 8) | throw_speed_low;
-	if ((int16_t)(((uint32_t)throw_speed_high << 8) | throw_speed_low) < 0x2C0)
+	reach = distance_sum + ram.bomb_distance;
+	ram.bomb_distance = reach;
+	reach += ram.bomb_distance;
+	bomb->z_speed = reach;
+	if ((int16_t)reach < 0x2C0)
 	{
 		z = bomb->z;
 		if (z > 0x40u)

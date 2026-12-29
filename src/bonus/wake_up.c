@@ -29,8 +29,7 @@ void bonus_2_intro_set_up(void)
 	uint8_t bonus_number = 0, player_number = 0;
 	uint16_t amount = 0, field_offset = 0, first_player = 0;
 	struct object *object = NULL;
-	uint8_t walk_distance_high = 0, walk_distance_low = 0;
-	uint16_t first_player_x = 0;
+	uint16_t walk_distance = 0;
 
 	bonus_number = 1u;
 	bonus_title(bonus_number);
@@ -50,10 +49,8 @@ void bonus_2_intro_set_up(void)
 	object = OBJECT_NUMBER(0);
 	bonus_2_put_player(object);
 	object->parameter = 1u;
-	first_player_x = 0xA8u - OBJECT_NUMBER(0)->x;
-	walk_distance_high = first_player_x >> 8;
-	walk_distance_low = first_player_x;
-	amount = ((uint32_t)walk_distance_high << 8) | walk_distance_low;
+	walk_distance = 0xA8u - OBJECT_NUMBER(0)->x;
+	amount = walk_distance;
 	field_offset = 0xCu;
 	bonus_2_move_player(amount, ADDRESS(object), field_offset);
 	amount = 0x28u;
@@ -266,7 +263,6 @@ void bonus_2_show_portraits(void)
 void bonus_2_all_players(uint16_t *p_last_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint8_t last_bit = 0, last_controls = 0;
 	uint16_t controls_and_bit = 0, player_vars = 0;
 	struct object *player = NULL;
 
@@ -275,8 +271,6 @@ void bonus_2_all_players(uint16_t *p_last_controls_and_bit, uint32_t *p_level_fu
 	player_vars = ADDRESS(&ram.player_variables);
 	controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 2) << 8) | 1u;
 	bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
-	last_controls = (uint8_t)(controls_and_bit >> 8);
-	last_bit = (uint8_t)controls_and_bit;
 	if (level_full == 0u)
 	{
 		ram.bonus_2_player_number = 1u;
@@ -284,8 +278,6 @@ void bonus_2_all_players(uint16_t *p_last_controls_and_bit, uint32_t *p_level_fu
 		player_vars = ADDRESS(&ram.homer_lives);
 		controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 6) << 8) | 2u;
 		bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
-		last_controls = (uint8_t)(controls_and_bit >> 8);
-		last_bit = (uint8_t)controls_and_bit;
 		if (level_full == 0u)
 		{
 			ram.bonus_2_player_number = 2u;
@@ -293,8 +285,6 @@ void bonus_2_all_players(uint16_t *p_last_controls_and_bit, uint32_t *p_level_fu
 			player_vars = ADDRESS(&ram.bart_lives);
 			controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 10) << 8) | 4u;
 			bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
-			last_controls = (uint8_t)(controls_and_bit >> 8);
-			last_bit = (uint8_t)controls_and_bit;
 			if (level_full == 0u)
 			{
 				ram.bonus_2_player_number = 3u;
@@ -302,12 +292,10 @@ void bonus_2_all_players(uint16_t *p_last_controls_and_bit, uint32_t *p_level_fu
 				player_vars = ADDRESS(&ram.lisa_lives);
 				controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 14) << 8) | 8u;
 				bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
-				last_controls = (uint8_t)(controls_and_bit >> 8);
-				last_bit = (uint8_t)controls_and_bit;
 			}
 		}
 	}
-	*p_last_controls_and_bit = ((uint32_t)last_controls << 8) | last_bit;
+	*p_last_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
 }
 
@@ -553,53 +541,45 @@ void bonus_2_bounce(struct object *player, uint16_t *p_controls_and_bit, uint32_
 void bonus_2_level(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
 	uint32_t level_full = *p_level_full;
-	uint8_t a = 0, b = 0, reaction = 0;
+	uint8_t level_quarter = 0, passed_bit = 0, random_bits = 0, reaction = 0, wake_up_state = 0;
 	uint16_t controls_and_bit = 0;
 	uint8_t level_low_bits = 0;
 	uint16_t level = 0, lowered_level = 0, level_2 = 0, dropped_level = 0, level_3 = 0, raised_level = 0;
 	uint32_t random_rolled_once = 0, random_rolled_twice = 0, reaction_halfword = 0;
 
 	bonus_2_place_meter(player);
-	a = ((uint8_t)(player->bonus_2.level >> 8u) >> 1) >> 1;
-	b = a;
-	AFTER(player, 1)->animation = ((a >> 1) >> 1) - 0x6Fu;
-	if (b <= 0x14u)
+	level_quarter = ((uint8_t)(player->bonus_2.level >> 8u) >> 1) >> 1;
+	passed_bit = level_quarter;
+	AFTER(player, 1)->animation = ((level_quarter >> 1) >> 1) - 0x6Fu;
+	if (passed_bit <= 0x14u)
 	{
-		a = ram.bonus_2_state;
-		if (a == 2u || a == 5u)
+		wake_up_state = ram.bonus_2_state;
+		if (wake_up_state == 2u || wake_up_state == 5u)
 		{
 			level = player->bonus_2.level;
 			lowered_level = level - 8u;
-			a = (uint8_t)(lowered_level >> 8);
-			b = (uint8_t)lowered_level;
+			controls_and_bit = lowered_level;
 			if ((int16_t)lowered_level < 0)
-			{
-				a = 0u;
-				b = 0u;
-			}
-			player->bonus_2.level = ((uint32_t)a << 8) | b;
+				controls_and_bit = 0u;
+			player->bonus_2.level = controls_and_bit;
 			if ((player->target_dy & 0x30u) == 0u)
 			{
 				if (player->bonus_2.quiet_frames == 0xFu)
 				{
 					level_2 = player->bonus_2.level;
 					dropped_level = level_2 - 0xB0u;
-					a = (uint8_t)(dropped_level >> 8);
-					b = (uint8_t)dropped_level;
+					controls_and_bit = dropped_level;
 					if ((int16_t)dropped_level < 0)
 					{
-						a = 0u;
-						b = 0u;
+						controls_and_bit = 0u;
 						player->bonus_2.quiet_frames = 0u;
 					}
-					player->bonus_2.level = ((uint32_t)a << 8) | b;
-					controls_and_bit = b;
+					player->bonus_2.level = controls_and_bit;
 					bonus_2_not_full(&controls_and_bit, &level_full);
 				}
 				else
 				{
 					player->bonus_2.quiet_frames++;
-					controls_and_bit = b;
 					bonus_2_not_full(&controls_and_bit, &level_full);
 				}
 			}
@@ -607,24 +587,24 @@ void bonus_2_level(struct object *player, uint16_t *p_controls_and_bit, uint32_t
 			{
 				level_3 = player->bonus_2.level;
 				raised_level = level_3 + 0x180u;
-				b = (uint8_t)raised_level;
-				player->bonus_2.level = ((uint32_t)(raised_level >> 8) << 8) | b;
+				passed_bit = (uint8_t)raised_level;
+				player->bonus_2.level = ((uint32_t)(raised_level >> 8) << 8) | passed_bit;
 				player->bonus_2.quiet_frames = 0u;
 				reaction = player->bonus_2.reaction;
 				level_full = reaction < 3u;
 				if ((int8_t)reaction < 3)
 				{
-					level_low_bits = b & 3u;
-					b = level_low_bits;
+					level_low_bits = passed_bit & 3u;
+					passed_bit = level_low_bits;
 					if (level_low_bits == 0u)
 					{
-						a = ram.random_number;
-						random_rolled_once = ((uint32_t)a << 1) | level_full;
-						level_full = a >> 7;
-						a = (uint8_t)random_rolled_once;
-						random_rolled_twice = ((uint32_t)a << 1) | level_full;
-						level_full = a >> 7;
-						b = 0x10u;
+						random_bits = ram.random_number;
+						random_rolled_once = ((uint32_t)random_bits << 1) | level_full;
+						level_full = random_bits >> 7;
+						random_bits = (uint8_t)random_rolled_once;
+						random_rolled_twice = ((uint32_t)random_bits << 1) | level_full;
+						level_full = random_bits >> 7;
+						passed_bit = 0x10u;
 						reaction_halfword = ((uint32_t)(uint8_t)(((((uint32_t)(uint8_t)random_rolled_twice << 1) | level_full) & 3u) + 8u) << 8) | 0x10u;
 						player->bonus_2.reaction = (uint8_t)(reaction_halfword >> 8u);
 						player->bonus_2.reaction_time = (uint8_t)reaction_halfword;
@@ -633,13 +613,13 @@ void bonus_2_level(struct object *player, uint16_t *p_controls_and_bit, uint32_t
 						player->y = 0xC0u;
 					}
 				}
-				controls_and_bit = b;
+				controls_and_bit = passed_bit;
 				bonus_2_not_full(&controls_and_bit, &level_full);
 			}
 		}
 		else
 		{
-			controls_and_bit = b;
+			controls_and_bit = passed_bit;
 			bonus_2_not_full(&controls_and_bit, &level_full);
 		}
 	}
@@ -648,11 +628,11 @@ void bonus_2_level(struct object *player, uint16_t *p_controls_and_bit, uint32_t
 		reaction = player->bonus_2.reaction;
 		if ((int8_t)reaction < 8)
 		{
-			b = 7u;
+			passed_bit = 7u;
 			player->bonus_2.reaction = 7u;
 		}
 		level_full = 1u;
-		controls_and_bit = ((uint32_t)(uint8_t)~reaction << 8) | b;
+		controls_and_bit = ((uint32_t)(uint8_t)~reaction << 8) | passed_bit;
 	}
 	*p_controls_and_bit = controls_and_bit;
 	*p_level_full = level_full;
@@ -674,15 +654,12 @@ void bonus_2_not_full(uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 uint16_t bonus_2_portrait_x(void)
 {
 	uint16_t portrait_x = 0;
-	uint8_t player_x_high = 0, player_x_low = 0;
-	uint16_t table_x = 0;
+	uint16_t player_x = 0;
 
 	if (ram.bonus_2_state != 2u)
 	{
-		table_x = bonus_2_player_x[(int8_t)((uint8_t)((uint32_t)ram.bonus_2_player_number << 1)) / 2];
-		player_x_high = table_x >> 8;
-		player_x_low = table_x;
-		portrait_x = ((uint32_t)player_x_high << 8) | player_x_low;
+		player_x = bonus_2_player_x[(int8_t)((uint8_t)((uint32_t)ram.bonus_2_player_number << 1)) / 2];
+		portrait_x = player_x;
 		return portrait_x;
 	}
 	portrait_x = 0xA8u;

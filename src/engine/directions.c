@@ -36,9 +36,8 @@ void scaled_sine(uint16_t *p_quarter_wave, uint16_t *p_heading)
 /* The sine of a direction times a factor, over 16, signed, from the quarter-wave table given. */
 uint16_t scaled_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 {
-	uint8_t direction = 0, scaled_high = 0, scaled_low = 0, sine = 0;
-	uint16_t scaled = 0;
-	uint16_t sine_product = 0, sine_sixteenths = 0, negated_sine = 0;
+	uint8_t direction = 0, sine = 0;
+	uint16_t sine_product = 0;
 
 	direction = (uint8_t)(heading >> 8);
 	ram.sine_direction = direction;
@@ -52,17 +51,10 @@ uint16_t scaled_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 		heading = sine_product;
 		sine = (uint8_t)(sine_product >> 8);
 	}
-	sine_sixteenths = (uint16_t)(((uint32_t)sine << 8) | (heading & 0xFFu)) >> 4;
-	scaled_low = (uint8_t)sine_sixteenths;
-	scaled_high = (uint8_t)(sine_sixteenths >> 8);
+	heading = (uint16_t)(((uint32_t)sine << 8) | (heading & 0xFFu)) >> 4;
 	if ((int8_t)ram.sine_direction < 0)
-	{
-		negated_sine = 0u - (((uint32_t)scaled_high << 8) | (scaled_low & 0xFFu));
-		scaled_low = (uint8_t)negated_sine;
-		scaled_high = (uint8_t)(negated_sine >> 8);
-	}
-	scaled = (scaled_low & 0xFFu) | ((uint32_t)scaled_high << 8);
-	return scaled;
+		heading = 0u - heading;
+	return heading;
 }
 
 /* The sine of a direction at the walking speed (sines_20 times 16: 0140 at a quarter), signed. */
@@ -75,47 +67,33 @@ void walk_sine(uint8_t heading, uint16_t *p_quarter_wave, uint16_t *p_d)
 /* The sine of a direction from the quarter-wave table given, times 16, signed. */
 uint16_t walk_sine_from_table(uint16_t quarter_wave, uint8_t heading)
 {
-	uint8_t speed_high = 0, speed_low = 0;
-	uint16_t scaled = 0;
-	uint16_t sine_speed = 0, negated_speed = 0;
+	uint16_t speed = 0;
 
 	ram.sine_direction = heading;
 	heading &= 0x7Fu;
 	if ((heading & 0x40u) != 0u)
 		heading = 0u - ((heading & 0x3Fu) - 0x40u);
-	sine_speed = (uint32_t)SINE(quarter_wave + (int8_t)heading) << 4;
-	speed_high = (uint8_t)(sine_speed >> 8);
-	speed_low = (uint8_t)sine_speed;
+	speed = (uint32_t)SINE(quarter_wave + (int8_t)heading) << 4;
 	if ((int8_t)ram.sine_direction < 0)
-	{
-		negated_speed = 0u - (((uint32_t)speed_high << 8) | speed_low);
-		speed_high = (uint8_t)(negated_speed >> 8);
-		speed_low = (uint8_t)negated_speed;
-	}
-	scaled = ((uint32_t)speed_high << 8) | speed_low;
-	return scaled;
+		speed = 0u - speed;
+	return speed;
 }
 
 /* Sets the object's y and x speeds to walk in a direction (in 256ths of a turn) at the walking speed. */
 uint16_t set_walk_speeds_from_direction(struct object *object, uint16_t step_handlers, uint8_t heading)
 {
-	uint8_t speed_high = 0, speed_low = 0;
 	uint16_t across_heading = 0, quarter_wave = 0, speed = 0;
-	uint8_t saved_u_low = 0, saved_u_high = 0, heading_angle = 0;
+	uint8_t heading_angle = 0;
+	uint16_t saved_u = 0;
 
-	saved_u_high = step_handlers >> 8;
-	saved_u_low = (uint8_t)step_handlers;
+	saved_u = step_handlers;
 	heading_angle = heading;
 	walk_sine(heading, &quarter_wave, &speed);
-	speed_high = (uint8_t)(speed >> 8);
-	speed_low = (uint8_t)speed;
-	object->y_speed = ((uint32_t)speed_high << 8) | speed_low;
+	object->y_speed = speed;
 	heading = heading_angle + 0x40u;
 	across_heading = walk_sine_from_table(quarter_wave, heading);
-	speed_high = (uint8_t)(across_heading >> 8);
-	speed_low = (uint8_t)across_heading;
-	object->x_speed = ((uint32_t)speed_high << 8) | speed_low;
-	step_handlers = ((uint32_t)saved_u_high << 8) | saved_u_low;
+	object->x_speed = across_heading;
+	step_handlers = saved_u;
 	return step_handlers;
 }
 
@@ -124,32 +102,27 @@ uint16_t set_walk_speeds_from_direction(struct object *object, uint16_t step_han
 uint16_t direction_to_beside(struct object *object, struct object *other, uint8_t x_offset)
 {
 	uint8_t angle = 0, difference_high = 0, difference_low = 0, shifts = 0;
-	uint16_t direction = 0;
+	uint16_t difference = 0, direction = 0;
 	uint8_t saved_x_offset = 0;
 	uint8_t shifts_left_2 = 0, shifts_to_go_2 = 0, shifts_left = 0, shifts_to_go = 0;
-	uint16_t x_offset_word = 0, beside_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, other_y = 0, y_difference = 0, signed_y_difference = 0, y_distance = 0;
+	uint16_t x_offset_word = 0, beside_x = 0, x_distance = 0, other_y = 0, y_difference = 0, signed_y_difference = 0;
 
 	difference_low = (uint8_t)x_offset;
 	saved_x_offset = difference_low;
 	x_offset_word = (int8_t)difference_low;
 	beside_x = x_offset_word + other->x;
-	x_difference = beside_x - object->x;
-	difference_high = (uint8_t)(x_difference >> 8);
-	difference_low = (uint8_t)x_difference;
-	ram.direction_dx_sign = difference_high;
-	signed_x_difference = ((uint32_t)difference_high << 8) | difference_low;
-	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
+	difference = beside_x - object->x;
+	ram.direction_dx_sign = difference >> 8;
+	x_distance = difference >> 15 ? 0u - difference : difference;
 	ram.direction_dx = x_distance;
 	other_y = other->y;
 	y_difference = other_y - object->y;
 	difference_high = (uint8_t)(y_difference >> 8);
 	ram.direction_dy_sign = difference_high;
 	signed_y_difference = ((uint32_t)difference_high << 8) | (uint8_t)y_difference;
-	y_distance = signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference;
-	difference_high = (uint8_t)(y_distance >> 8);
-	difference_low = (uint8_t)y_distance;
-	ram.direction_dy = ((uint32_t)difference_high << 8) | difference_low;
-	if (ram.direction_dx < (uint16_t)(((uint32_t)difference_high << 8) | difference_low))
+	difference = (uint16_t)(signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference);
+	ram.direction_dy = difference;
+	if (ram.direction_dx < difference)
 	{
 		shifts = 6u;
 		while (ram.direction_dy_high != 0u)
@@ -229,13 +202,13 @@ uint16_t direction_to_beside(struct object *object, struct object *other, uint8_
    arctangent of the shorter distance over the longer. */
 uint16_t direction_to(struct object *object, struct object *other)
 {
-	uint8_t angle = 0, b = 0, difference_high = 0, difference_low = 0, shifts = 0;
-	uint16_t direction = 0;
+	uint8_t angle = 0, difference_high = 0, left_low = 0, shifts = 0;
+	uint16_t difference = 0, direction = 0;
 	uint8_t direction_low = 0;
 	uint8_t shifts_left_2 = 0, shifts_to_go_2 = 0, shifts_left = 0, shifts_to_go = 0;
-	uint16_t other_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, other_y = 0, y_difference = 0, signed_y_difference = 0, y_distance = 0;
+	uint16_t other_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, other_y = 0, y_difference = 0, signed_y_difference = 0;
 
-	direction_low = b;
+	direction_low = left_low;
 	other_x = other->x;
 	x_difference = other_x - object->x;
 	difference_high = (uint8_t)(x_difference >> 8);
@@ -248,11 +221,9 @@ uint16_t direction_to(struct object *object, struct object *other)
 	difference_high = (uint8_t)(y_difference >> 8);
 	ram.direction_dy_sign = difference_high;
 	signed_y_difference = ((uint32_t)difference_high << 8) | (uint8_t)y_difference;
-	y_distance = signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference;
-	difference_high = (uint8_t)(y_distance >> 8);
-	difference_low = (uint8_t)y_distance;
-	ram.direction_dy = ((uint32_t)difference_high << 8) | difference_low;
-	if (ram.direction_dx < (uint16_t)(((uint32_t)difference_high << 8) | difference_low))
+	difference = (uint16_t)(signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference);
+	ram.direction_dy = difference;
+	if (ram.direction_dx < difference)
 	{
 		shifts = 6u;
 		while (ram.direction_dy_high != 0u)

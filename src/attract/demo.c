@@ -32,8 +32,8 @@ void demo_start(void)
 {
 	uint16_t clear_from = 0, clear_to = 0, count = 0, demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0, record = 0, request = 0, sprite_place = 0;
 	struct demo_playback *playback = NULL;
-	uint8_t saved_player_low = 0, saved_player_high = 0;
-	uint16_t demo_record = 0, frames_at = 0, frames = 0, step_at = 0, inputs_at = 0;
+	uint16_t saved_player = 0;
+	uint16_t demo_record = 0, frames = 0, step_at = 0, inputs_at = 0;
 
 	clear_tile_layers();
 	reset_for_play();
@@ -56,10 +56,9 @@ void demo_start(void)
 	}
 	demo_record = demos[(int8_t)((uint8_t)((uint32_t)ram.demo_number << 1)) / 2];
 	ram.players_playing = DEMO(demo_record)->players;
-	frames_at = demo_record + 1u;
-	frames = DEMO(frames_at - 0x1u)->frames;
+	frames = DEMO(demo_record)->frames;
 	ram.demo_frames = frames;
-	step_at = frames_at + 2u;
+	step_at = demo_record + 3u;
 	demo_cursor = step_at + 1u;
 	ram.game_step = DEMO(step_at - 0x3u)->step;
 	ram.step_phase = 0u;
@@ -74,8 +73,7 @@ void demo_start(void)
 	{
 		player = player_records[(int8_t)((uint8_t)((uint32_t)ram.demo_player << 1)) / 2];
 		BYTE_VARIABLE(PLAYER(player)->state)->value = 0u;
-		saved_player_high = player >> 8;
-		saved_player_low = (uint8_t)player;
+		saved_player = player;
 		BYTE_VARIABLE(PLAYER(player)->object_kind)->value = ram.demo_player;
 		inputs_at = demo_cursor;
 		demo_cursor = inputs_at + 2u;
@@ -83,7 +81,7 @@ void demo_start(void)
 		playback->input = inputs;
 		playback->frames = DEMO_INPUT(inputs)->frames;
 		playback->controls = DEMO_INPUT(inputs)->controls;
-		record = ((uint32_t)saved_player_high << 8) | saved_player_low;
+		record = saved_player;
 		BYTE_VARIABLE(PLAYER(record)->lives)->value = 0u;
 		if ((ram.demo_player_bits & 1u) != 0u)
 		{

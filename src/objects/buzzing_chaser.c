@@ -87,8 +87,8 @@ void buzzing_chaser_spiral_end(struct object *object)
    four times. */
 struct object *buzzing_chaser_chase(struct object *object)
 {
-	uint8_t direction = 0, z_speed_high = 0, z_speed_low = 0;
-	uint16_t command = 0, direction_to_target = 0, heading = 0;
+	uint8_t direction = 0;
+	uint16_t command = 0, direction_to_target = 0, heading = 0, z_speed = 0;
 	struct object *target = NULL;
 	uint8_t timer = 0, chases_left = 0;
 	uint16_t z = 0, target_height = 0;
@@ -112,16 +112,10 @@ struct object *buzzing_chaser_chase(struct object *object)
 			z = target->z;
 			target_height = z + 0x30u;
 			if (object->z <= target_height)
-			{
-				z_speed_high = 0u;
-				z_speed_low = 0x40u;
-			}
+				z_speed = 0x40u;
 			else
-			{
-				z_speed_high = 0xFFu;
-				z_speed_low = 0xC0u;
-			}
-			object->z_speed = ((uint32_t)z_speed_high << 8) | z_speed_low;
+				z_speed = 0xFFC0u;
+			object->z_speed = z_speed;
 		}
 		if (object->timer >= 0xFu)
 		{

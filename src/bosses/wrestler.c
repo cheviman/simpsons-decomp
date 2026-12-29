@@ -731,8 +731,8 @@ uint16_t wrestler_check_hit(struct object *object, uint8_t state)
 void wrestler_approach(struct object *object, struct object **p_object_2, uint32_t *p_carry)
 {
 	uint32_t carry = *p_carry;
-	uint8_t animation_number = 0, jump_chance = 0, leap_speed_high = 0, leap_speed_low = 0;
-	uint16_t ignored16 = 0;
+	uint8_t animation_number = 0, jump_chance = 0;
+	uint16_t ignored16 = 0, leap_speed = 0;
 	uint16_t own_x = 0;
 
 	*p_object_2 = OBJECT(object->wrestler.target);
@@ -816,16 +816,10 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 	wrestler_set_animation(object, animation_number, &ignored16, &carry);
 	wrestler_face_target(object);
 	if ((object->attributes & 0x40u) == 0u)
-	{
-		leap_speed_high = 1u;
-		leap_speed_low = 0x80u;
-	}
+		leap_speed = 0x180u;
 	else
-	{
-		leap_speed_high = 0xFEu;
-		leap_speed_low = 0x80u;
-	}
-	object->x_speed = ((uint32_t)leap_speed_high << 8) | leap_speed_low;
+		leap_speed = 0xFE80u;
+	object->x_speed = leap_speed;
 	object->y_speed = 0;
 	object->z_speed = 0x700;
 	object->flags = (object->flags & 0xBFu) | 8u;
@@ -1050,7 +1044,7 @@ uint16_t wrestler_take_hit(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
 	uint8_t animation_number_2 = 0, box_number = 0;
-	uint16_t animation_number = 0, command = 0, d = 0, ignored16 = 0, palette_effect_number = 0, state_and_animation = 0;
+	uint16_t animation_number = 0, command = 0, ignored16 = 0, palette_effect_number = 0, pushed_speed = 0, state_and_animation = 0;
 	struct object *striker = NULL;
 
 	striker = OBJECT(object->hit_by);
@@ -1096,11 +1090,11 @@ uint16_t wrestler_take_hit(struct object *object)
 	object->z_speed = 0x400;
 	if ((uint8_t)(object->wrestler.direction + 0x40u) < 0x80u)
 	{
-		d = 0xFD00u;
+		pushed_speed = 0xFD00u;
 		object->x_speed = -0x300;
-		return d;
+		return pushed_speed;
 	}
-	state_and_animation = 0x300u;
+	pushed_speed = 0x300u;
 	object->x_speed = 0x300;
-	return state_and_animation;
+	return pushed_speed;
 }

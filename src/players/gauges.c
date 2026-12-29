@@ -194,12 +194,12 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 	uint32_t past_99 = *p_past_99;
 	uint8_t bcd = 0, bits = 0;
 	uint16_t bcd_word = 0;
-	uint8_t saved_tiles_low = 0, saved_tiles_high = 0, bit_count = 0;
+	uint8_t bit_count = 0;
+	uint16_t saved_tiles = 0;
 	uint8_t bit_value = 0, bits_before = 0;
 
 	bits = (uint8_t)value;
-	saved_tiles_high = bcd_powers >> 8;
-	saved_tiles_low = (uint8_t)bcd_powers;
+	saved_tiles = bcd_powers;
 	bcd_powers = bcd_bit_values_ADDRESS;
 	bit_count = 8u;
 	past_99 = 0u;
@@ -220,7 +220,7 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 		bits_before = bit_count;
 		bit_count = bits_before - 1u;
 	} while (bits_before != 1u);
-	bcd_powers = ((uint32_t)saved_tiles_high << 8) | saved_tiles_low;
+	bcd_powers = saved_tiles;
 	bcd_word = ((uint32_t)bcd << 8) | bits;
 	*p_bcd_powers = bcd_powers;
 	*p_value = bcd_word;
@@ -233,9 +233,10 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 	uint8_t gauge_scale = 0, gauge_steps = 0, step_change = 0, target_step = 0;
 	uint16_t gauge_tile = 0;
 	struct player_counters *gauge_counters = NULL;
-	uint8_t player_low_or_tiles_left = 0, player_high_or_steps = 0, division_low = 0, division_high = 0;
+	uint8_t tiles_to_draw = 0, steps_left = 0, division_low = 0;
+	uint16_t division = 0, saved_player = 0;
 	uint8_t health_value = 0, steps_before = 0, tiles_before = 0;
-	uint16_t scaled_health = 0, step_record = 0;
+	uint16_t step_record = 0;
 
 	gauge_counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player)->counters);
 	gauge_scale = 0x1Fu;
@@ -243,14 +244,11 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 	target_step = health_value;
 	if (health_value != 0u)
 	{
-		scaled_health = (uint32_t)gauge_scale * target_step;
-		player_high_or_steps = gauge_player >> 8;
-		player_low_or_tiles_left = (uint8_t)gauge_player;
-		division_low = scaled_health;
-		division_high = scaled_health >> 8;
-		division_low = konami_divx((uint16_t)(((uint32_t)division_high << 8) | division_low), 0x28u);
+		saved_player = gauge_player;
+		division = (uint32_t)gauge_scale * target_step;
+		division_low = konami_divx(division, 0x28u);
 		target_step = division_low + 1u;
-		gauge_player = ((uint32_t)player_high_or_steps << 8) | player_low_or_tiles_left;
+		gauge_player = saved_player;
 	}
 	if (target_step == gauge_counters->gauge_step)
 		step_change = 2u;
@@ -271,38 +269,38 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 		gauge_counters->gauge_delay = 2u;
 	}
 	gauge_tile = GAUGE_PLAYER(gauge_player)->gauge_tiles;
-	player_low_or_tiles_left = 4u;
+	tiles_to_draw = 4u;
 	do
 	{
 		if (gauge_steps == 0u)
 		{
-			player_high_or_steps = gauge_steps;
+			steps_left = gauge_steps;
 			mem_write8(gauge_tile, 0x8Du);
 			mem_write8(gauge_tile - 0x2000u, 0xC0u);
 			mem_write8(gauge_tile + 0x40u, 0x9Du);
 			mem_write8(gauge_tile - 0x1FC0u, 0xC0u);
-			gauge_steps = player_high_or_steps;
+			gauge_steps = steps_left;
 		}
 		else
 		{
 			if (gauge_steps > 8u)
 			{
-				player_high_or_steps = gauge_steps;
+				steps_left = gauge_steps;
 				mem_write8(gauge_tile, 0x85u);
 				mem_write8(gauge_tile - 0x2000u, 0xC0u);
 				mem_write8(gauge_tile + 0x40u, 0x95u);
 				mem_write8(gauge_tile - 0x1FC0u, 0xC0u);
-				gauge_steps = player_high_or_steps;
+				gauge_steps = steps_left;
 			}
 			else
 			{
-				player_high_or_steps = gauge_steps;
+				steps_left = gauge_steps;
 				step_record = gauge_step_tiles_ADDRESS + (int8_t)((uint32_t)gauge_steps << 1);
 				mem_write8(gauge_tile, GAUGE_STEP(step_record)->top);
 				mem_write8(gauge_tile - 0x2000u, 0xC0u);
 				mem_write8(gauge_tile + 0x40u, GAUGE_STEP(step_record)->bottom);
 				mem_write8(gauge_tile - 0x1FC0u, 0xC0u);
-				gauge_steps = player_high_or_steps;
+				gauge_steps = steps_left;
 			}
 			steps_before = gauge_steps;
 			gauge_steps = steps_before - 8u;
@@ -310,8 +308,8 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 				gauge_steps = 0u;
 		}
 		gauge_tile++;
-		tiles_before = player_low_or_tiles_left;
-		player_low_or_tiles_left = tiles_before - 1u;
+		tiles_before = tiles_to_draw;
+		tiles_to_draw = tiles_before - 1u;
 	} while (tiles_before != 1u);
 	return gauge_player;
 }

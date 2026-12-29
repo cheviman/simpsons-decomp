@@ -201,16 +201,14 @@ void krusty_balloon_knocked_up(struct object *object)
    when its health is at krusty_balloon_beaten_health_by_players or below, else goes on. */
 void krusty_balloon_fly_up(struct object *object)
 {
-	uint8_t x_high = 0, x_low = 0;
-	uint16_t z = 0, screen_x = 0, x_speed = 0, reversed_x_speed = 0;
+	uint16_t balloon_x = 0;
+	uint16_t z = 0, x_speed = 0, reversed_x_speed = 0;
 
 	z = object->z;
 	if ((int16_t)z < 0x80)
 	{
-		screen_x = object->x;
-		x_high = (uint8_t)(screen_x >> 8);
-		x_low = (uint8_t)screen_x;
-		if ((int16_t)(((uint32_t)x_high << 8) | x_low) < 0x40 || (int16_t)(((uint32_t)x_high << 8) | x_low) > 0x17F)
+		balloon_x = object->x;
+		if ((int16_t)balloon_x < 0x40 || (int16_t)balloon_x > 0x17F)
 		{
 			x_speed = object->x_speed;
 			reversed_x_speed = 0u - x_speed;
@@ -224,10 +222,8 @@ void krusty_balloon_fly_up(struct object *object)
 	if (krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] < object->vitality)
 	{
 		object->krusty_balloon.step++;
-		screen_x = object->x;
-		x_high = (uint8_t)(screen_x >> 8);
-		x_low = (uint8_t)screen_x;
-		if ((int16_t)(((uint32_t)x_high << 8) | x_low) < 0x40 || (int16_t)(((uint32_t)x_high << 8) | x_low) > 0x17F)
+		balloon_x = object->x;
+		if ((int16_t)balloon_x < 0x40 || (int16_t)balloon_x > 0x17F)
 		{
 			x_speed = object->x_speed;
 			reversed_x_speed = 0u - x_speed;
@@ -801,9 +797,10 @@ void krusty_balloon_check_hit(struct object *object)
 void krusty_balloon_check_over_target(struct object *object, struct object **p_other_object, uint32_t *p_chase_ended)
 {
 	uint32_t chase_ended = *p_chase_ended;
-	uint8_t animation_number = 0, distance_high = 0, distance_low = 0, slot_list = 0;
+	uint8_t animation_number = 0, slot_list = 0;
+	uint16_t distance = 0;
 	struct object *other_object = NULL;
-	uint16_t own_y = 0, y_difference = 0, own_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0, attack_x = 0, attack_y = 0, z = 0;
+	uint16_t own_y = 0, y_difference = 0, own_x = 0, x_difference = 0, signed_x_difference = 0, attack_x = 0, attack_y = 0, z = 0;
 
 	other_object = OBJECT(object->krusty_balloon.target);
 	if (other_object->flags == 0u || (int8_t)other_object->state < 0)
@@ -812,19 +809,16 @@ void krusty_balloon_check_over_target(struct object *object, struct object **p_o
 	{
 		own_y = object->y;
 		y_difference = own_y - other_object->y;
-		distance_high = (uint8_t)(y_difference >> 8);
-		distance_low = (uint8_t)y_difference;
-		if ((int16_t)y_difference < 0 || (int16_t)(((uint32_t)distance_high << 8) | distance_low) > 0x10)
+		distance = y_difference;
+		if ((int16_t)y_difference < 0 || (int16_t)distance > 0x10)
 			chase_ended = 0u;
 		else
 		{
 			own_x = object->x;
 			x_difference = own_x - other_object->x;
 			signed_x_difference = x_difference;
-			x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
-			distance_high = (uint8_t)(x_distance >> 8);
-			distance_low = (uint8_t)x_distance;
-			if ((int16_t)(((uint32_t)distance_high << 8) | distance_low) > 0x40 || (int16_t)(((uint32_t)distance_high << 8) | distance_low) < 0x10)
+			distance = (uint16_t)(signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference);
+			if ((int16_t)distance > 0x40 || (int16_t)distance < 0x10)
 				chase_ended = 0u;
 			else
 			{

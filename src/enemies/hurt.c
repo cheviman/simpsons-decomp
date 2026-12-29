@@ -111,8 +111,7 @@ void enemy_hurt_fall_defeated(struct object *object)
    it gets up as a plain goon, or (field vanishes) it starts to blink out. */
 uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table)
 {
-	uint8_t sound_high = 0, sound_low = 0;
-	uint16_t command = 0;
+	uint16_t sound = 0;
 	uint16_t frame_sound = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
@@ -120,12 +119,10 @@ uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table
 		if ((object->animation_flags & 2u) != 0u)
 		{
 			frame_sound = object->enemy_hurt.frame_sound;
-			sound_low = (uint8_t)frame_sound;
-			sound_high = (uint8_t)(frame_sound >> 8);
+			sound = frame_sound;
 			if (frame_sound != 0u)
 			{
-				command = (sound_low & 0xFFu) | ((uint32_t)sound_high << 8);
-				queue_sound(command);
+				queue_sound(sound);
 				return hurt_step_table;
 			}
 		}
@@ -141,12 +138,10 @@ uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table
 	if ((object->animation_flags & 2u) != 0u)
 	{
 		frame_sound = object->enemy_hurt.frame_sound;
-		sound_low = (uint8_t)frame_sound;
-		sound_high = (uint8_t)(frame_sound >> 8);
+		sound = frame_sound;
 		if (frame_sound != 0u)
 		{
-			command = (sound_low & 0xFFu) | ((uint32_t)sound_high << 8);
-			queue_sound(command);
+			queue_sound(sound);
 			return hurt_step_table;
 		}
 	}

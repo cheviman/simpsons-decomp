@@ -16,9 +16,9 @@ struct object *scene_put_placement(uint16_t default_object, uint8_t record_numbe
 {
 	uint32_t shifted_bit = 0;
 	uint8_t value_high = 0, value_low = 0;
-	uint16_t place = 0, placement = 0;
+	uint16_t place = 0, placement = 0, value = 0;
 	struct object *object = NULL;
-	uint16_t placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, placement_z = 0;
+	uint16_t placement_record = 0, kind = 0, x_at = 0;
 	uint32_t kind_halfword = 0;
 
 	value_low = record_number;
@@ -35,24 +35,19 @@ struct object *scene_put_placement(uint16_t default_object, uint8_t record_numbe
 	if (ADDRESS(object) == 0xFFFFu)
 		object = OBJECT(default_object);
 	object->flags = 0x80u;
-	kind_at = place;
-	kind = PLACEMENT(kind_at - 0x2u)->kind;
+	kind = PLACEMENT(place - 0x2u)->kind;
 	kind_halfword = ((uint32_t)(kind >> 8) << 8) | (uint8_t)(kind | 0x80u);
 	object->kind = (uint8_t)(kind_halfword >> 8u);
 	object->animation = (uint8_t)kind_halfword;
-	x_at = kind_at + 2u;
+	x_at = place + 2u;
 	placement = x_at + 2u;
-	placement_x = PLACEMENT(x_at - 0x4u)->x;
-	value_high = (uint8_t)(placement_x >> 8);
-	value_low = (uint8_t)placement_x;
-	if ((uint16_t)(((uint32_t)value_high << 8) | value_low) != 0xFFFFu)
-		object->x = ((uint32_t)value_high << 8) | value_low;
+	value = PLACEMENT(x_at - 0x4u)->x;
+	if (value != 0xFFFFu)
+		object->x = value;
 	object->y = 0x80u;
-	placement_z = PLACEMENT(placement - 0x6u)->z;
-	value_high = (uint8_t)(placement_z >> 8);
-	value_low = (uint8_t)placement_z;
-	if ((uint16_t)(((uint32_t)value_high << 8) | value_low) != 0xFFFFu)
-		object->z = ((uint32_t)value_high << 8) | value_low;
+	value = PLACEMENT(placement - 0x6u)->z;
+	if (value != 0xFFFFu)
+		object->z = value;
 	return object;
 }
 

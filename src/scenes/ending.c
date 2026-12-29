@@ -221,8 +221,7 @@ void ending_fade(uint16_t palette_job)
 uint32_t ending_scroll_up(void)
 {
 	uint32_t at_top = 0;
-	uint8_t scroll_y_high = 0, scroll_y_low = 0;
-	uint16_t layer_a_y = 0, new_layer_a_y = 0;
+	uint16_t scroll_y = 0;
 
 	if (ram.ending_scroll_wait != 0x68u)
 	{
@@ -231,16 +230,13 @@ uint32_t ending_scroll_up(void)
 		return at_top;
 	}
 	ram.ending_scroll_wait = 0u;
-	layer_a_y = ram.layer_a_scroll_y;
-	scroll_y_low = (uint8_t)layer_a_y;
-	scroll_y_high = (uint8_t)(layer_a_y >> 8);
-	if ((uint16_t)(((uint32_t)scroll_y_high << 8) | (scroll_y_low & 0xFFu)) == 0x1Bu)
+	scroll_y = ram.layer_a_scroll_y;
+	if (scroll_y == 0x1Bu)
 	{
 		at_top = 1u;
 		return at_top;
 	}
-	new_layer_a_y = (((uint32_t)scroll_y_high << 8) | (scroll_y_low & 0xFFu)) + 1u;
-	ram.layer_a_scroll_y = new_layer_a_y;
+	ram.layer_a_scroll_y = scroll_y + 1u;
 	ram.ending_scroll_wait++;
 	at_top = 0u;
 	return at_top;
@@ -275,15 +271,13 @@ uint16_t ending_staff_roll(uint16_t controls_port)
 /* The ending: after each wait of ending_family_waits, starts the family's next animation. */
 void ending_family_animations(void)
 {
-	uint8_t record_number = 0, wait_high = 0, wait_low = 0;
-	uint16_t step_wait = 0;
+	uint8_t record_number = 0;
+	uint16_t wait = 0;
 
-	step_wait = ending_family_waits[(int8_t)((uint8_t)((uint32_t)ram.ending_family_step << 1)) / 2];
-	wait_low = (uint8_t)step_wait;
-	wait_high = (uint8_t)(step_wait >> 8);
-	if ((uint16_t)(((uint32_t)wait_high << 8) | (wait_low & 0xFFu)) == 0xFFFFu)
+	wait = ending_family_waits[(int8_t)((uint8_t)((uint32_t)ram.ending_family_step << 1)) / 2];
+	if (wait == 0xFFFFu)
 		return;
-	if (ram.ending_family_frames < (uint16_t)(((uint32_t)wait_high << 8) | (wait_low & 0xFFu)))
+	if (ram.ending_family_frames < wait)
 	{
 		ram.ending_family_frames++;
 		return;

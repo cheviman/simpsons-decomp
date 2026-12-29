@@ -232,10 +232,9 @@ void stage_8_end(uint16_t controls_port)
 /* Draws the dream's wave once: each line of layer A's x scroll swung by a sine of 64. */
 void dream_wave_draw(void)
 {
-	uint8_t wave_high = 0, wave_low = 0;
 	uint16_t line_scroll = 0, wave_value = 0;
 	uint8_t rows_left = 0;
-	uint16_t row_scroll = 0, exchanged = 0, row_scroll_at = 0;
+	uint16_t row_scroll_at = 0;
 
 	ram.dream_wave_line = 0u;
 	line_scroll = tile_chip_layer_a_x;
@@ -243,13 +242,9 @@ void dream_wave_draw(void)
 	{
 		wave_value = ((uint32_t)(uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | 0x40u;
 		wave_value = wave_sine(wave_value);
-		wave_high = (uint8_t)(wave_value >> 8);
-		wave_low = (uint8_t)wave_value;
-		row_scroll = (((uint32_t)wave_high << 8) | wave_low) + 0x196u;
-		exchanged = ((row_scroll >> 8) & 1u) | 0x1000u;
 		row_scroll_at = line_scroll;
 		line_scroll = row_scroll_at + 2u;
-		mem_write16(row_scroll_at, ((uint32_t)(uint8_t)row_scroll << 8) | (uint8_t)exchanged);
+		mem_write16(row_scroll_at, ((uint32_t)(uint8_t)(wave_value + 0x196u) << 8) | (((uint16_t)(wave_value + 0x196u) >> 8) & 1u));
 		rows_left = ram.dream_wave_line;
 		ram.dream_wave_line = rows_left - 1u;
 	} while (rows_left != 1u);
@@ -676,9 +671,10 @@ void stage_end_jumper_last_leg(struct object *object)
    again at normal size with its next animation. */
 void stage_end_jumper_fly(struct object *object)
 {
-	uint8_t animation = 0, speed_high = 0, speed_low = 0, zoom = 0;
+	uint8_t animation = 0, zoom = 0;
+	uint16_t speed = 0;
 	uint8_t old_zoom = 0;
-	uint16_t x_speed = 0, old_x_speed = 0, slower_x_speed = 0, z_speed = 0, new_z_speed = 0;
+	uint16_t x_speed = 0, old_x_speed = 0, z_speed = 0;
 
 	old_zoom = object->zoom_x;
 	zoom = old_zoom + 2u;
@@ -699,25 +695,15 @@ void stage_end_jumper_fly(struct object *object)
 	object->flags |= 0x10u;
 	x_speed = object->x_speed;
 	old_x_speed = x_speed;
-	slower_x_speed = old_x_speed - 8u;
-	speed_high = (uint8_t)(slower_x_speed >> 8);
-	speed_low = (uint8_t)slower_x_speed;
+	speed = old_x_speed - 8u;
 	if (old_x_speed < 8u)
-	{
-		speed_high = 0u;
-		speed_low = 0u;
-	}
-	object->x_speed = ((uint32_t)speed_high << 8) | speed_low;
+		speed = 0u;
+	object->x_speed = speed;
 	z_speed = object->z_speed;
-	new_z_speed = z_speed + 0x16u;
-	speed_high = (uint8_t)(new_z_speed >> 8);
-	speed_low = (uint8_t)new_z_speed;
-	if ((int16_t)(((uint32_t)speed_high << 8) | speed_low) >= -0x10)
-	{
-		speed_high = 0xFFu;
-		speed_low = 0xF0u;
-	}
-	object->z_speed = ((uint32_t)speed_high << 8) | speed_low;
+	speed = z_speed + 0x16u;
+	if ((int16_t)speed >= -0x10)
+		speed = 0xFFF0u;
+	object->z_speed = speed;
 }
 
 /* A stage's closing scene: a jumper is gone when its animation ends. */

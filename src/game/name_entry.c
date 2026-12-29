@@ -238,31 +238,27 @@ uint32_t name_entry_set_up(void)
 uint32_t name_entry_type_initials(void)
 {
 	uint32_t done = 0;
-	uint8_t all_done = 0, count = 0, timer_high = 0, timer_low = 0;
-	uint16_t command = 0, name_entry_player = 0;
+	uint8_t all_done = 0, count = 0;
+	uint16_t command = 0, name_entry_player = 0, timer = 0;
 	struct name_entry_slot *entry = NULL;
 	struct object *object = NULL;
-	uint8_t kept_word_high = 0, kept_word_low = 0;
+	uint16_t kept_word_2 = 0, kept_word = 0;
 	uint8_t maggies_left = 0, entries_left = 0, old_entry_phase = 0;
-	uint16_t entry_time = 0, new_entry_time = 0, maggie_x = 0, player_text_x = 0, next_player_text_x = 0;
+	uint16_t entry_time = 0, maggie_x = 0;
 
 	entry_time = io_read16(name_entry_time);
-	new_entry_time = entry_time + 1u;
-	timer_high = (uint8_t)(new_entry_time >> 8);
-	timer_low = (uint8_t)new_entry_time;
-	io_write16(name_entry_time, ((uint32_t)timer_high << 8) | timer_low);
-	if ((uint16_t)(((uint32_t)timer_high << 8) | timer_low) == 0x700u)
+	timer = entry_time + 1u;
+	io_write16(name_entry_time, timer);
+	if (timer == 0x700u)
 		return name_entry_save();
-	if ((uint16_t)(((uint32_t)timer_high << 8) | timer_low) == 0x6C0u)
+	if (timer == 0x6C0u)
 	{
-		kept_word_high = timer_high;
-		kept_word_low = timer_low;
+		kept_word = timer;
 		command = 0xFD00u;
 		vector_queue_sound_always(command);
-		timer_high = kept_word_high;
-		timer_low = kept_word_low;
+		timer = kept_word;
 	}
-	if ((int16_t)(((uint32_t)timer_high << 8) | timer_low) <= 0x580)
+	if ((int16_t)timer <= 0x580)
 	{
 		object = OBJECT_NUMBER(8);
 		ram.entry_player = 7u;
@@ -301,13 +297,10 @@ uint32_t name_entry_type_initials(void)
 	do
 	{
 		name_entry_player = name_entry_player_records[(int8_t)((uint8_t)((uint32_t)ram.entry_player << 1)) / 2];
-		player_text_x = ram.sprite_text_x;
-		kept_word_high = player_text_x >> 8;
-		kept_word_low = player_text_x;
+		kept_word_2 = ram.sprite_text_x;
 		if ((int8_t)entry->place >= 0)
 			entry = name_entry_edit_initials(entry, name_entry_player);
-		next_player_text_x = (((uint32_t)kept_word_high << 8) | kept_word_low) + 0x48u;
-		ram.sprite_text_x = next_player_text_x;
+		ram.sprite_text_x = kept_word_2 + 0x48u;
 		entry = AFTER(entry, 1);
 		ram.entry_player++;
 	} while (ram.entry_player != 4u);
@@ -423,7 +416,8 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 	uint8_t control = 0, initial = 0, letter = 0, letter_colour = 0;
 	uint16_t command = 0, entry_record = 0, initials = 0, letter_and_colour = 0;
 	struct sprite_entry *sprite = NULL;
-	uint8_t kept_pointer_low = 0, kept_pointer_high = 0;
+	struct name_entry_slot *kept_pointer_2 = NULL;
+	struct sprite_entry *kept_pointer = NULL;
 	uint8_t letters_left = 0;
 	uint16_t letter_up_at = 0, letter_down_at = 0, letter_at = 0, letter_x = 0, next_letter_x = 0;
 	struct byte_variable *repeat_wait = NULL;
@@ -481,24 +475,22 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 	ram.initials_left = entry->initial + 1u;
 	do
 	{
-		kept_pointer_high = ADDRESS(sprite) >> 8;
-		kept_pointer_low = (uint8_t)ADDRESS(sprite);
+		kept_pointer = sprite;
 		letter_at = initials;
 		initials = letter_at + 1u;
 		entry_record = ram.entry_player_record;
 		letter_colour = NAME_ENTRY_PLAYER(entry_record)->colour + 0xAu;
-		sprite = SPRITE_ENTRY(((uint32_t)kept_pointer_high << 8) | kept_pointer_low);
+		sprite = kept_pointer;
 		letter_and_colour = ((uint32_t)mem_read8(letter_at) << 8) | letter_colour;
 		sprite = print_sprite_letter(sprite, letter_and_colour);
-		if (mem_read8(ADDRESS(entry)) != 0xFFu && ram.initials_left == 1u)
+		if (entry->place != 0xFFu && ram.initials_left == 1u)
 		{
 			control = ram.board_control | 2u;
 			ram.board_control = control;
 			io_write8(board_control_register, control);
-			kept_pointer_high = ADDRESS(entry) >> 8;
-			kept_pointer_low = (uint8_t)ADDRESS(entry);
+			kept_pointer_2 = entry;
 			AFTER(sprite, -1)->zoom_y = name_entry_cursor_zooms[((uint8_t)ram.frame_count & 0x1Fu) >> 1];
-			entry = NAME_ENTRY_SLOT(((uint32_t)kept_pointer_high << 8) | kept_pointer_low);
+			entry = kept_pointer_2;
 			control = ram.board_control & ~3u;
 			ram.board_control = control;
 			io_write8(board_control_register, control);

@@ -227,8 +227,8 @@ void spawn_child_object(struct object *object, uint16_t record, struct object **
 void place_child_object(struct object *object, uint16_t record, struct object *child, uint16_t *p_child_z_complemented, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = *p_slot_found;
-	uint8_t child_z_high = 0, child_z_low = 0;
-	uint16_t dx = 0, offset_from_parent = 0, child_x = 0, dy = 0, child_y = 0, child_z = 0;
+	uint16_t child_z = 0;
+	uint16_t dx = 0, offset_from_parent = 0, child_x = 0, dy = 0, child_y = 0;
 
 	child->parent = ADDRESS(object);
 	ACROSS16(child->state, 0) = 0u;
@@ -246,12 +246,11 @@ void place_child_object(struct object *object, uint16_t record, struct object *c
 	child_y = dy + object->y;
 	child->y = child_y;
 	child_z = CHILD_OBJECT(record)->dz + object->z;
-	child_z_high = (uint8_t)(child_z >> 8);
-	child_z_low = (uint8_t)child_z;
-	child->z = ((uint32_t)child_z_high << 8) | child_z_low;
+	child->z = child_z;
 	child->carried = 0u;
 	slot_found = 1u;
-	*p_child_z_complemented = ((uint32_t)(uint8_t)~child_z_high << 8) | child_z_low;
+	child_z = ((uint32_t)(uint8_t)~(child_z >> 8) << 8) | (uint8_t)child_z;
+	*p_child_z_complemented = child_z;
 	*p_slot_found = slot_found;
 }
 

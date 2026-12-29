@@ -90,13 +90,13 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 {
 	bool L_038159 = false;
 	uint32_t no_floor = 0, wall = 0;
-	uint8_t clear_value = 0, drop_x_high = 0, drop_x_low = 0, floor_value = 0, player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
-	uint16_t bytes_left = 0, command = 0, cursor = 0, floor_cell = 0, state_handlers = 0;
+	uint8_t clear_value = 0, floor_value = 0, player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
+	uint16_t bytes_left = 0, command = 0, cursor = 0, drop_x = 0, floor_cell = 0, state_handlers = 0;
 	uint8_t saved_player_number = 0;
 	uint16_t saved_record = 0;
 	struct object *saved_player = NULL;
 	uint8_t tries_before = 0, second_tries_before = 0, drop_tries_before = 0;
-	uint16_t entry_z = 0, kind_offset = 0, entry_x = 0, drop_offset = 0, drop_x = 0, player_x = 0, moved_x = 0, scan_x = 0, next_scan_x = 0;
+	uint16_t entry_z = 0, kind_offset = 0, entry_x = 0, drop_offset = 0, player_x = 0, moved_x = 0, scan_x = 0, next_scan_x = 0;
 
 	player_number = (uint8_t)bit_and_number;
 	if (((bit_and_number >> 8) & ram.players_playing) == 0u)
@@ -225,10 +225,8 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 			{
 				drop_offset = (int8_t)((((((uint32_t)player->kind << 1) << 1) << 1) << 1) << 1);
 				drop_x = drop_offset + 0xD0u;
-				drop_x_high = (uint8_t)(drop_x >> 8);
-				drop_x_low = (uint8_t)drop_x;
-				player->x = ((uint32_t)drop_x_high << 8) | drop_x_low;
-				ram.player_drop_x = ((uint32_t)drop_x_high << 8) | drop_x_low;
+				player->x = drop_x;
+				ram.player_drop_x = drop_x;
 				player->y = 0xC0u;
 				player->z = 0xD0u;
 				ram.entry_tries_left = 8u;
@@ -592,11 +590,11 @@ void player_out(uint16_t player, struct coin_slot *slot)
 void player_join(uint16_t player, struct coin_slot *slot)
 {
 	uint32_t in_high_scores = 0;
-	uint8_t last_score_high = 0, last_score_low = 0, new_lives = 0, place = 0, rank_taken = 0;
-	uint16_t coins = 0, score_and_place = 0;
+	uint8_t new_lives = 0, place = 0, rank_taken = 0;
+	uint16_t coins = 0, last_score = 0;
 	uint8_t high_score_place = 0;
 	uint8_t lives_added = 0, lives_before = 0;
-	uint16_t coins_left = 0, credits_before = 0, credits_left = 0, last_score = 0, initial = 0;
+	uint16_t coins_left = 0, credits_before = 0, credits_left = 0, initial = 0;
 
 	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
 	if (ram.separate_coin_slots != 0u)
@@ -644,13 +642,10 @@ void player_join(uint16_t player, struct coin_slot *slot)
 		return;
 	}
 	last_score = WORD_VARIABLE(PLAYER(player)->score)->value;
-	last_score_high = (uint8_t)(last_score >> 8);
-	last_score_low = (uint8_t)last_score;
-	ram.new_high_score_points = ((uint32_t)last_score_high << 8) | last_score_low;
+	ram.new_high_score_points = last_score;
 	WORD_VARIABLE(PLAYER(player)->score)->value = 0u;
-	score_and_place = ((uint32_t)last_score_high << 8) | last_score_low;
-	high_score_rank(&score_and_place, &in_high_scores);
-	rank_taken = (uint8_t)(score_and_place >> 8);
+	high_score_rank(&last_score, &in_high_scores);
+	rank_taken = (uint8_t)(last_score >> 8);
 	if (in_high_scores == 0u)
 	{
 		BYTE_VARIABLE(PLAYER(player)->play_status)->value = 2u;

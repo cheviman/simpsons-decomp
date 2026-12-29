@@ -76,33 +76,31 @@ uint16_t enemy_random(uint8_t kept_b)
    turn, and whether it stands close behind a target that faces away. */
 void enemy_look_at_target(struct object *object, struct object *target)
 {
-	uint8_t distance_high = 0, distance_low = 0;
+	uint16_t distance = 0;
 	uint16_t target_x = 0, dx = 0, x_distance = 0, target_y = 0, dy = 0, y_distance = 0, target_dx = 0, target_dx_2 = 0, target_dy = 0, target_dx_3 = 0;
 
 	ram.target_left_bit = 0u;
 	object->target_direction = 0u;
 	target_x = target->x;
 	dx = target_x - object->x;
-	distance_low = (uint8_t)dx;
-	distance_high = (uint8_t)(dx >> 8);
+	distance = dx;
 	if ((int16_t)dx >= 0)
-		object->target_dx = ((uint32_t)distance_high << 8) | (distance_low & 0xFFu);
+		object->target_dx = distance;
 	else
 	{
-		x_distance = 0u - (((uint32_t)distance_high << 8) | (distance_low & 0xFFu));
+		x_distance = 0u - distance;
 		object->target_dx = x_distance;
 		object->target_direction = 0x40u;
 		ram.target_left_bit = 0x40u;
 	}
 	target_y = target->y;
 	dy = target_y - object->y;
-	distance_low = (uint8_t)dy;
-	distance_high = (uint8_t)(dy >> 8);
+	distance = dy;
 	if ((int16_t)dy >= 0)
-		object->target_dy = ((uint32_t)distance_high << 8) | (distance_low & 0xFFu);
+		object->target_dy = distance;
 	else
 	{
-		y_distance = 0u - (((uint32_t)distance_high << 8) | (distance_low & 0xFFu));
+		y_distance = 0u - distance;
 		object->target_dy = y_distance;
 		object->target_direction ^= 0xC0u;
 	}

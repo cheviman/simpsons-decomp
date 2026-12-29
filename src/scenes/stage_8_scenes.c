@@ -476,11 +476,11 @@ void stage_8_end_show_kind_13(void)
    player who played picked at random to get Maggie, the others walking in. */
 void stage_8_end_reunion(uint16_t controls_port)
 {
-	uint8_t bit = 0, blink_flags = 0, count = 0, present = 0, scroll_x_high = 0, scroll_x_low = 0, scroll_y_high = 0, scroll_y_low = 0, shifts = 0, stop_offset_high = 0, stop_offset_low = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0;
+	uint8_t bit = 0, blink_flags = 0, count = 0, present = 0, shifts = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0, stop_offset = 0;
 	struct object *object = NULL;
 	uint8_t picked_number = 0, players_left = 0, extras_left = 0;
-	uint16_t reunion_wait = 0, saved_scroll_x = 0, saved_scroll_y = 0, walker_spot_x = 0, walker_x = 0, walker_spot_y = 0, walker_y = 0, old_walker_x = 0, next_walker_x = 0, old_stop_offset = 0, walker_stop_offset = 0, taker_spot_x = 0, taker_x = 0, taker_spot_y = 0, taker_y = 0, stander_spot_x = 0, stander_x = 0, stander_spot_y = 0, stander_y = 0, old_stander_x = 0, next_stander_x = 0, extra_spot_x = 0, extra_x = 0, extra_spot_y = 0, extra_y = 0, old_extra_x = 0, next_extra_x = 0, old_extra_offset = 0, extra_stop_offset = 0, slow_spot_x = 0, slow_extra_x = 0, slow_spot_y = 0, slow_extra_y = 0, old_slow_offset = 0, slow_stop_offset = 0, maggie_spot_x = 0, maggie_x = 0, maggie_spot_y = 0, maggie_y = 0, spot_x = 0, spot_y = 0;
+	uint16_t reunion_wait = 0, walker_spot_x = 0, walker_x = 0, walker_spot_y = 0, walker_y = 0, old_walker_x = 0, next_walker_x = 0, old_stop_offset = 0, taker_spot_x = 0, taker_x = 0, taker_spot_y = 0, taker_y = 0, stander_spot_x = 0, stander_x = 0, stander_spot_y = 0, stander_y = 0, old_stander_x = 0, next_stander_x = 0, extra_spot_x = 0, extra_x = 0, extra_spot_y = 0, extra_y = 0, old_extra_x = 0, next_extra_x = 0, old_extra_offset = 0, slow_spot_x = 0, slow_extra_x = 0, slow_spot_y = 0, slow_extra_y = 0, old_slow_offset = 0, slow_stop_offset = 0, maggie_spot_x = 0, maggie_x = 0, maggie_spot_y = 0, maggie_y = 0, spot_x = 0, spot_y = 0;
 	uint32_t kind_halfword = 0, kind_halfword_2 = 0, kind_halfword_3 = 0, kind_halfword_4 = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -502,16 +502,12 @@ void stage_8_end_reunion(uint16_t controls_port)
 		return;
 	}
 	clear_child_objects();
-	saved_scroll_x = ram.reunion_camera_x;
-	scroll_x_high = (uint8_t)(saved_scroll_x >> 8);
-	scroll_x_low = (uint8_t)saved_scroll_x;
-	ram.layer_a_scroll_x = ((uint32_t)scroll_x_high << 8) | scroll_x_low;
-	ram.layer_b_scroll_x = ((uint32_t)scroll_x_high << 8) | scroll_x_low;
-	saved_scroll_y = ram.reunion_camera_y;
-	scroll_y_high = (uint8_t)(saved_scroll_y >> 8);
-	scroll_y_low = (uint8_t)saved_scroll_y;
-	ram.layer_a_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
-	ram.layer_b_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
+	scroll_x = ram.reunion_camera_x;
+	ram.layer_a_scroll_x = scroll_x;
+	ram.layer_b_scroll_x = scroll_x;
+	scroll_y = ram.reunion_camera_y;
+	ram.layer_a_scroll_y = scroll_y;
+	ram.layer_b_scroll_y = scroll_y;
 	ram.palette_request_kind = 1u;
 	request = 0x880u;
 	controls_port = vector_palette_request(controls_port, request);
@@ -579,11 +575,9 @@ void stage_8_end_reunion(uint16_t controls_port)
 			next_walker_x = old_walker_x - 0x20u;
 			ram.reunion_walker_x = next_walker_x;
 			old_stop_offset = ram.reunion_walker_stop_offset;
-			walker_stop_offset = old_stop_offset + 0x20u;
-			stop_offset_high = (uint8_t)(walker_stop_offset >> 8);
-			stop_offset_low = (uint8_t)walker_stop_offset;
-			ram.reunion_walker_stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
-			object->stage_8_end.stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
+			stop_offset = old_stop_offset + 0x20u;
+			ram.reunion_walker_stop_offset = stop_offset;
+			object->stage_8_end.stop_offset = stop_offset;
 			object->type = -0xC;
 			object->state = 1u;
 		}
@@ -653,11 +647,9 @@ void stage_8_end_reunion(uint16_t controls_port)
 			next_extra_x = old_extra_x - 0x20u;
 			ram.reunion_walker_x = next_extra_x;
 			old_extra_offset = ram.reunion_walker_stop_offset;
-			extra_stop_offset = old_extra_offset + 0x20u;
-			stop_offset_high = (uint8_t)(extra_stop_offset >> 8);
-			stop_offset_low = (uint8_t)extra_stop_offset;
-			ram.reunion_walker_stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
-			object->stage_8_end.stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
+			stop_offset = old_extra_offset + 0x20u;
+			ram.reunion_walker_stop_offset = stop_offset;
+			object->stage_8_end.stop_offset = stop_offset;
 			object->type = -0xC;
 			object->state = 3u;
 			object = AFTER(object, 1);

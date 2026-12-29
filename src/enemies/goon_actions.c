@@ -1105,12 +1105,12 @@ uint16_t goon_grab_approach(struct object *object, uint16_t step_handlers)
    character (goon_hold_animations); else keeps walking at it until its time is up. */
 struct object *goon_grab_try(struct object *object)
 {
-	uint8_t angle = 0, floor_high = 0, floor_low = 0;
-	uint16_t direction = 0, heading = 0;
+	uint8_t angle = 0;
+	uint16_t direction = 0, floor = 0, heading = 0;
 	struct object *target_player = NULL;
 	uint8_t target_player_bits = 0;
 	uint8_t timer = 0;
-	uint16_t target_dx = 0, target_dy = 0, floor_z = 0, player_x = 0, player_y = 0;
+	uint16_t target_dx = 0, target_dy = 0, player_x = 0, player_y = 0;
 
 	target_player = OBJECT(object->target);
 	if ((object->flags & 0x20u) != 0u)
@@ -1131,10 +1131,8 @@ struct object *goon_grab_try(struct object *object)
 				target_dy = object->target_dy;
 				if (target_dy < 4u)
 				{
-					floor_z = target_player->floor_z;
-					floor_high = (uint8_t)(floor_z >> 8);
-					floor_low = (uint8_t)floor_z;
-					if ((uint16_t)(((uint32_t)floor_high << 8) | floor_low) == target_player->z && (uint16_t)(((uint32_t)floor_high << 8) | floor_low) == object->floor_z)
+					floor = target_player->floor_z;
+					if (floor == target_player->z && floor == object->floor_z)
 					{
 						vector_enemy_leave_side(object, target_player);
 						target_player->player.holder = ADDRESS(object);

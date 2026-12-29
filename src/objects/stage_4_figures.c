@@ -222,9 +222,9 @@ void moe_wander(struct object *object)
    wait. */
 void moe_pace(struct object *object)
 {
-	uint8_t x_high = 0, x_low = 0;
+	uint16_t moe_x = 0;
 	uint8_t timer = 0;
-	uint16_t camera_position = 0, screen_x = 0;
+	uint16_t camera_position = 0;
 
 	camera_position = ram.camera_x;
 	if (camera_position >= 0x340u)
@@ -244,15 +244,13 @@ void moe_pace(struct object *object)
 		object->state--;
 		return;
 	}
-	screen_x = object->x;
-	x_low = (uint8_t)screen_x;
-	x_high = (uint8_t)(screen_x >> 8);
-	if ((uint16_t)(((uint32_t)x_high << 8) | (x_low & 0xFFu)) < 0xE0u)
+	moe_x = object->x;
+	if (moe_x < 0xE0u)
 	{
 		object->x_speed = 0x100;
 		return;
 	}
-	if ((uint16_t)(((uint32_t)x_high << 8) | (x_low & 0xFFu)) >= 0x100u)
+	if (moe_x >= 0x100u)
 		object->x_speed = -0x100;
 }
 

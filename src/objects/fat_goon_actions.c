@@ -393,13 +393,12 @@ struct object *fat_goon_grab_approach(struct object *object)
    character). */
 struct object *fat_goon_grab(struct object *object)
 {
-	uint8_t action_or_floor_high = 0, action_or_floor_low = 0, direction = 0;
-	uint16_t direction_word = 0, heading = 0;
+	uint8_t direction = 0;
+	uint16_t action_or_floor = 0, direction_word = 0, heading = 0;
 	struct object *target = NULL;
 	uint8_t target_player_bits = 0;
 	uint8_t timer = 0;
-	uint16_t target_dx = 0, target_dy = 0, floor_z = 0, target_x = 0, target_y = 0;
-	uint32_t action_halfword = 0, action_halfword_2 = 0;
+	uint16_t target_dx = 0, target_dy = 0, target_x = 0, target_y = 0;
 
 	target = OBJECT(object->target);
 	if ((object->flags & 0x20u) == 0u)
@@ -427,22 +426,18 @@ struct object *fat_goon_grab(struct object *object)
 	}
 	if (target->player.blink_frames != 0u)
 	{
-		action_or_floor_high = 0xBu;
-		action_or_floor_low = 0u;
-		action_halfword = ((uint32_t)action_or_floor_high << 8) | action_or_floor_low;
-		object->action = (uint8_t)(action_halfword >> 8u);
-		object->action_step = (uint8_t)action_halfword;
+		action_or_floor = 0xB00u;
+		object->action = (uint8_t)(action_or_floor >> 8u);
+		object->action_step = (uint8_t)action_or_floor;
 		object->x_speed = 0;
 		object->y_speed = 0;
 		return target;
 	}
 	if (target->player.hold_presses != 0u)
 	{
-		action_or_floor_high = 0xCu;
-		action_or_floor_low = 0u;
-		action_halfword_2 = ((uint32_t)action_or_floor_high << 8) | action_or_floor_low;
-		object->action = (uint8_t)(action_halfword_2 >> 8u);
-		object->action_step = (uint8_t)action_halfword_2;
+		action_or_floor = 0xC00u;
+		object->action = (uint8_t)(action_or_floor >> 8u);
+		object->action_step = (uint8_t)action_or_floor;
 		object->x_speed = 0;
 		object->y_speed = 0;
 		return target;
@@ -518,10 +513,8 @@ struct object *fat_goon_grab(struct object *object)
 		vector_choose_walk_animation(object);
 		return target;
 	}
-	floor_z = target->floor_z;
-	action_or_floor_high = (uint8_t)(floor_z >> 8);
-	action_or_floor_low = (uint8_t)floor_z;
-	if ((uint16_t)(((uint32_t)action_or_floor_high << 8) | action_or_floor_low) != target->z || (uint16_t)(((uint32_t)action_or_floor_high << 8) | action_or_floor_low) != object->floor_z)
+	action_or_floor = target->floor_z;
+	if (action_or_floor != target->z || action_or_floor != object->floor_z)
 	{
 		if ((int8_t)target->state < 0)
 		{

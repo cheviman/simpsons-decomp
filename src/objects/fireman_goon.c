@@ -15,9 +15,9 @@
    spawn's state. */
 void fireman_goon_setup(struct object *object)
 {
-	uint8_t attributes = 0, start_x_high = 0, start_x_low = 0;
-	uint16_t fireman_goon_start = 0, setup = 0;
-	uint16_t old_y = 0, new_y = 0, entry_x = 0, wait = 0;
+	uint8_t attributes = 0;
+	uint16_t fireman_goon_start = 0, setup = 0, start_x = 0;
+	uint16_t old_y = 0, new_y = 0, wait = 0;
 
 	setup = fireman_goon_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
@@ -33,11 +33,9 @@ void fireman_goon_setup(struct object *object)
 	object->behaviour = 0x7BEFu;
 	object->retarget_time = 0x10u;
 	fireman_goon_start = fireman_goon_starts_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	entry_x = FIREMAN_GOON_START(fireman_goon_start)->x;
-	start_x_low = (uint8_t)entry_x;
-	start_x_high = (uint8_t)(entry_x >> 8);
-	object->fireman_goon.start_x = ((uint32_t)start_x_high << 8) | (start_x_low & 0xFFu);
-	if ((uint16_t)(((uint32_t)start_x_high << 8) | (start_x_low & 0xFFu)) >= 0x100u)
+	start_x = FIREMAN_GOON_START(fireman_goon_start)->x;
+	object->fireman_goon.start_x = start_x;
+	if (start_x >= 0x100u)
 		attributes = object->attributes | 0x40u;
 	else
 		attributes = object->attributes & 0xBFu;

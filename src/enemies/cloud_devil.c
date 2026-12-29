@@ -342,9 +342,10 @@ void cloud_devil_shake_height(struct object *object)
    depth and keeps it on the screen. */
 void cloud_devil_steer(struct object *object)
 {
-	uint8_t dy_high = 0, goal_x_high = 0, goal_x_low = 0, goal_y_high = 0, goal_y_low = 0, heading_whole = 0;
+	uint8_t dy_high = 0, goal_x_low = 0, goal_y_low = 0, heading_whole = 0;
+	uint16_t goal_x = 0, goal_y = 0;
 	struct object *target_player = NULL;
-	uint16_t devil_x = 0, turn = 0, new_heading = 0, right_heading_up = 0, left_minus_rate = 0, left_heading_down = 0, left_heading_up = 0, devil_y = 0, dy = 0, depth_difference = 0, depth_distance = 0, checked_x = 0, checked_y = 0;
+	uint16_t devil_x = 0, turn = 0, new_heading = 0, right_heading_up = 0, left_minus_rate = 0, left_heading_down = 0, left_heading_up = 0, devil_y = 0, dy = 0, depth_difference = 0, depth_distance = 0;
 
 	target_player = OBJECT(object->target);
 	if ((ram.frame_count & 0x7F00u) == 0u)
@@ -401,44 +402,38 @@ void cloud_devil_steer(struct object *object)
 		if (ram.steer_dy_high >= 0)
 			object->y_speed = 0u - object->y_speed;
 	}
-	checked_x = object->x;
-	goal_x_high = (uint8_t)(checked_x >> 8);
-	goal_x_low = (uint8_t)checked_x;
-	if ((uint16_t)(((uint32_t)goal_x_high << 8) | goal_x_low) < 0x60u)
+	goal_x = object->x;
+	if (goal_x < 0x60u)
 	{
 		goal_x_low = 0x60u;
 		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
-		checked_y = object->y;
-		goal_y_high = (uint8_t)(checked_y >> 8);
-		goal_y_low = (uint8_t)checked_y;
-		if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) < 0x90u)
+		goal_y = object->y;
+		if (goal_y < 0x90u)
 		{
 			goal_y_low = 0x90u;
 			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
 			return;
 		}
-		if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) >= 0x100u)
+		if (goal_y >= 0x100u)
 		{
 			goal_y_low = 0xFFu;
 			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
 		}
 		return;
 	}
-	if ((uint16_t)(((uint32_t)goal_x_high << 8) | goal_x_low) >= 0x160u)
+	if (goal_x >= 0x160u)
 	{
 		goal_x_low = 0x5Fu;
 		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
 	}
-	checked_y = object->y;
-	goal_y_high = (uint8_t)(checked_y >> 8);
-	goal_y_low = (uint8_t)checked_y;
-	if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) < 0x90u)
+	goal_y = object->y;
+	if (goal_y < 0x90u)
 	{
 		goal_y_low = 0x90u;
 		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
 		return;
 	}
-	if ((uint16_t)(((uint32_t)goal_y_high << 8) | goal_y_low) >= 0x100u)
+	if (goal_y >= 0x100u)
 	{
 		goal_y_low = 0xFFu;
 		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
