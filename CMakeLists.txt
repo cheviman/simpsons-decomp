@@ -2,7 +2,7 @@
 # Description: build of The Simpsons: the game (from its assets, in a window or headless) and its development tools
 # Version:     0.1.0
 # Created:     05-11-2026
-# Modified:    11-11-2026
+# Modified:    29-12-2026
 # Author:      Sebastian Toyos
 cmake_minimum_required(VERSION 3.20)
 project(simpsons C CXX)
@@ -44,7 +44,6 @@ endfunction()
 # ROM set's regions
 add_library(simpsons_runtime STATIC
 	runtime/src/machine.c
-	runtime/src/sound.c
 	runtime/src/script.c
 	runtime/src/game_data.c
 )
@@ -64,25 +63,20 @@ target_include_directories(simpsons_rom_set PRIVATE runtime/src)
 add_library(simpsons_video STATIC runtime/src/video.c)
 target_link_libraries(simpsons_video PUBLIC simpsons_runtime)
 
-# The game's own sound chips (runtime/src/ym2151.c, k053260.c): the samples MAME's make (kref --sound-check)
-add_library(simpsons_sound_chips STATIC runtime/src/ym2151.c runtime/src/k053260.c)
-target_link_libraries(simpsons_sound_chips PUBLIC simpsons_runtime)
-
 # The game's assets (runtime/src/assets.c, png.c, game/assets.h): the ROM set's bytes back from the files
 # tools/extract_assets.py writes (kref --assets-check)
 add_library(simpsons_assets STATIC runtime/src/assets.c runtime/src/png.c runtime/src/music.c)
 target_link_libraries(simpsons_assets PUBLIC simpsons_runtime simpsons_inflate)
 
-# The game's own sound board: the Z80 sound program decompiled to C (src/sound/, tools/decompile_sound.py) on its
-# timing model and the board's chips (runtime/src/sound_cpu.c, sound_board.c, simpsons/sound_board.h): the samples and
-# the RAM MAME's board makes under the same timing model (kref --sound-timing --sound-board-check)
-file(GLOB SIMPSONS_SOUND_PROGRAM CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/sound/*.c)
-add_library(simpsons_sound STATIC runtime/src/sound_cpu.c runtime/src/sound_board.c ${SIMPSONS_SOUND_PROGRAM})
-target_include_directories(simpsons_sound PUBLIC runtime/include PRIVATE runtime/src src/sound)
-target_link_libraries(simpsons_sound PUBLIC simpsons_sound_chips simpsons_runtime)
-if(MSVC)
-	target_compile_options(simpsons_sound PRIVATE /wd4102 /wd4244)
-endif()
+# The game's sound: its own engine (game/native_sound.h, docs/native_sound.md), fed by the assets: a sequencer for the
+# songs, the effects' scripts, a synthesizer of four operators, the samples and the mix, in integers; and game_sound.c,
+# which joins it to the program's sound ports. No sound chip and no Z80: those are the reference tools', below
+# (tools/check_native_sound.py compares the two with no compiler)
+add_library(simpsons_native_sound STATIC runtime/src/native_sound.c runtime/src/sound_bank.c
+	runtime/src/sound_sequencer.c runtime/src/sound_scripts.c runtime/src/sound_synth.c runtime/src/sound_mixer.c
+	runtime/src/game_sound.c)
+target_include_directories(simpsons_native_sound PUBLIC runtime/include PRIVATE runtime/src)
+target_link_libraries(simpsons_native_sound PUBLIC simpsons_assets simpsons_runtime)
 
 find_package(Python3 COMPONENTS Interpreter)
 
@@ -93,11 +87,25 @@ if(SIMPSONS_REFERENCE_TOOLS)
 	if(NOT Python3_FOUND)
 		message(FATAL_ERROR "The reference tools need Python 3 (MAME's Konami CPU core is written by m6809make.py)")
 	endif()
+	# The arcade's sound board emulated, for these tools only (the game has simpsons_native_sound): the chips
+	# (runtime/src/ym2151.c, k053260.c: the samples MAME's make, kref --sound-check) with the board's memory as the Z80
+	# sees it (sound.c), and the Z80 sound program decompiled to C (src/sound/, tools/decompile_sound.py) on its timing
+	# model and those chips (sound_cpu.c, sound_board.c, simpsons/sound_board.h): the samples and the RAM MAME's board
+	# makes under the same timing model (kref --sound-timing --sound-board-check, tools/check_sound_board.py)
+	add_library(simpsons_sound_chips STATIC runtime/src/ym2151.c runtime/src/k053260.c runtime/src/sound.c)
+	target_link_libraries(simpsons_sound_chips PUBLIC simpsons_runtime)
+	file(GLOB SIMPSONS_SOUND_PROGRAM CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/sound/*.c)
+	add_library(simpsons_sound STATIC runtime/src/sound_cpu.c runtime/src/sound_board.c ${SIMPSONS_SOUND_PROGRAM})
+	target_include_directories(simpsons_sound PUBLIC runtime/include PRIVATE runtime/src src/sound)
+	target_link_libraries(simpsons_sound PUBLIC simpsons_sound_chips simpsons_runtime)
+	if(MSVC)
+		target_compile_options(simpsons_sound PRIVATE /wd4102 /wd4244)
+	endif()
 	set(K_CPU 053248)
 	set(K_GAME_RUNTIME simpsons_rom_set simpsons_video simpsons_sound_chips simpsons_assets)
 	set(K_GAME_SOUND simpsons_sound)
 	include(${CMAKE_SOURCE_DIR}/tools/core/konami/reference/reference.cmake)
-	# the reference's sound board runs the game's own chips beside MAME's (kref --sound-check), wherever it goes
+	# the reference's sound board runs our own chips beside MAME's (kref --sound-check), wherever it goes
 	target_link_libraries(ksound_053260_reference PUBLIC simpsons_sound_chips)
 	# the translated program's helpers on all their inputs (tools/core/konami/reference/compare_konami_ops.py)
 	add_executable(konami_ops_check tools/core/konami/reference/konami_ops_check.c runtime/src/konami_ops.c)
@@ -107,11 +115,11 @@ endif()
 # The game: the decompiled 053248 program (src/, tools/decompile.py; SIMPSONS_DECOMPILED_DIR picks another copy) on
 # its runtime (runtime/src/game_program.c: the frame, the bank, the interrupt mask and the interrupts, the tables it
 # reads by name from the assets), the board's code in place of the boot's ROM sum (runtime/src/board_game.c), the
-# game's own video and sound board, from its assets (runtime/src/game.c). simpsons_game_headless runs it with no
+# game's own video and sound engine, from its assets (runtime/src/game.c). simpsons_game_headless runs it with no
 # screen or sound (check_scenarios.py compares it with kref), simpsons in a window. It opens no ROM
 set(SIMPSONS_DECOMPILED_DIR ${CMAKE_SOURCE_DIR}/src CACHE PATH "The game's C (tools/decompile.py)")
 file(GLOB_RECURSE SIMPSONS_DECOMPILED CONFIGURE_DEPENDS ${SIMPSONS_DECOMPILED_DIR}/*.c)
-list(FILTER SIMPSONS_DECOMPILED EXCLUDE REGEX "/sound/[^/]*\\.c$")    # (the sound program's: simpsons_sound)
+list(FILTER SIMPSONS_DECOMPILED EXCLUDE REGEX "/sound/[^/]*\\.c$")    # (the Z80 sound program's: simpsons_sound, the reference tools')
 if(SIMPSONS_DECOMPILED)
 	add_library(simpsons_game_program STATIC runtime/src/game_program.c runtime/src/konami_ops.c
 		runtime/src/board_game.c ${SIMPSONS_DECOMPILED})
@@ -123,7 +131,7 @@ if(SIMPSONS_DECOMPILED)
 		target_compile_options(simpsons_game_program PRIVATE -fno-strict-aliasing)
 	endif()
 	add_library(simpsons_game_decompiled STATIC runtime/src/game.c)
-	target_link_libraries(simpsons_game_decompiled PUBLIC simpsons_game_program simpsons_video simpsons_sound
+	target_link_libraries(simpsons_game_decompiled PUBLIC simpsons_game_program simpsons_video simpsons_native_sound
 		simpsons_assets)
 	add_executable(simpsons_game_headless ports/headless/main.c)
 	target_link_libraries(simpsons_game_headless PRIVATE simpsons_game_decompiled)
@@ -136,7 +144,7 @@ endif()
 
 # The game: the 053248 program translated to C an instruction at a time (the translation scaffold: tools/recompile.py
 # writes build/generated, from the player's ROM: never part of the repository) with the board's own code in place of
-# its ROM test, on the board model with frame timing, the game's own video and sound board, from its assets
+# its ROM test, on the board model with frame timing, the game's own video and sound engine, from its assets
 # (runtime/src/game.c). simpsons_headless runs it with no screen or sound (check_scenarios.py --translated compares it
 # with kref), simpsons in a window (SDL2). Neither opens the ROM set (tools/rom_in_executables.py: they hold none of it).
 file(GLOB SIMPSONS_GENERATED CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/build/generated/*.c)
@@ -146,7 +154,8 @@ if(SIMPSONS_GENERATED)
 	target_include_directories(simpsons_program PUBLIC runtime/include PRIVATE ${CMAKE_SOURCE_DIR}/build/generated)
 	target_link_libraries(simpsons_program PUBLIC simpsons_runtime)
 	add_library(simpsons_game STATIC runtime/src/game.c)
-	target_link_libraries(simpsons_game PUBLIC simpsons_program simpsons_video simpsons_sound simpsons_assets)
+	target_link_libraries(simpsons_game PUBLIC simpsons_program simpsons_video simpsons_native_sound
+		simpsons_assets)
 	add_executable(simpsons_headless ports/headless/main.c)
 	target_link_libraries(simpsons_headless PRIVATE simpsons_game)
 	if(MSVC)
