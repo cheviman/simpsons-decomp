@@ -1,0 +1,85 @@
+# The work RAM (4000-5FFF) as structures and pointers: design
+
+The aim is the README's: the work RAM as one structure whose fields the C reaches by name, and the objects and records
+as C pointers, laid out as the board's work RAM, so that every frame still compares byte for byte with the original's.
+The next platform is the Sega Saturn: big endian, and an SH-2 stops on a 16-bit access at an odd address.
+What the RAM holds is in [ram_inventory.md](ram_inventory.md).
+
+## What does not change
+
+- The work RAM's 8192 bytes, each at its place. There is no copy to convert before comparing: the state hash, `kref`,
+  `--dump` and the bus (`mem_read8`...) see the bytes at their addresses, as today.
+- What the game keeps in those bytes. A link from one object to another (`parent`, `target`, `hit_by`, `draw_next`...)
+  stays the 16-bit address the original writes: a host's pointer there would be another state, and wider than its field.
+- The program's data (ROM), the video and the sound.
+
+## The structure
+
+`ram.h` declares `struct work_ram`, 0x2000 bytes, and `ram` is the board's: `ram.game_mode`, `ram.camera_x`,
+`ram.cage_parts_left`. It is written by the decompiler from `symbols.txt`, as the macros were.
+
+- **Places with two uses.** 48E8-48FF is each family of functions' own scratch: a union with a view a family, whose
+  names are all different and so need no prefix. `scene_timer` and `step_timer`, which share 480B, are a union too.
+- **The objects** are `ram.objects`, 33 of `struct object`; `OBJECT_NUMBER(n)` points at one.
+- **Checks when it is compiled.** A `_Static_assert` for the size and the place of every variable: a wrong layout does
+  not build.
+
+## Byte order
+
+A little-endian host keeps the work RAM the other way round, as today, so that the 053248's words are its own. A
+big-endian host keeps it as the board does. The structures' fields are declared in both orders, under
+`GAME_BIG_ENDIAN` (`simpsons/machine.h`). The C is the same for both, because what depends on the order has a name:
+
+| In the C | What it is |
+|---|---|
+| `ELEMENT(ram.player_controls, i)` | an element of an array in the work RAM |
+| `AFTER(object, n)` | the record n places after one (before it, n negative) |
+| `ACROSS16(ram.layer_a_scroll_x, 1)` | the 16 bits that start 1 byte into a variable and go on past it |
+| `OBJECT(address)` | the object at a 16-bit address (a link's) |
+| `ADDRESS(object)` | the 16-bit address of a record or a variable |
+
+## 16-bit values at odd addresses
+
+36 variables and, in every object, `x_speed`, `y`, `z_speed`, `hit_by` and `sprites`. Moving them would change the state.
+The structures are packed (`#pragma pack(1)`, as they are today), so the compiler knows a field may be anywhere and
+reads those by bytes where the processor needs it. For that to hold, the C reaches them only as fields: never through a
+`uint16_t *`, which says the address is even. `RAM16`, which made one, goes; `ACROSS16` goes through a packed structure.
+
+The cost is that a compiler for the SH-2 may read the fields at even offsets by bytes too. A port that wants them as
+words can say that a record is at an even address (`GAME_EVEN_RECORDS`); off by default, for a link the game never set
+could be odd.
+
+## Pointers
+
+A variable, a parameter or a result that holds a record's address becomes a pointer to it: `struct object *object`,
+`object->flags`. The addresses are turned into pointers where they are read from a link, `OBJECT(object->parent)`, and
+back where one is stored, `ADDRESS(object)`. Every address has a pointer and every pointer gives its address back, so a
+conversion never loses a value, whatever the variable held.
+
+A null link is followed by the original too: it reads the K052109's RAM at 0000. Today each access makes a copy of
+those bytes. A pointer lives longer than one access, so its copy has to as well: the copies stay until the frame ends,
+follow what the bus writes under them, and the game stops if it needs more than there are.
+
+What the registers carry from a routine to a later one (`leftover_y`) stays a 16-bit value: it is not always a record's
+address.
+
+## Where the change is made
+
+In the core, `decompiler/open_ram.py`: a last step over the C the decompiler has written, before it goes to the files.
+It parses that C, finds which variables hold a record's address (they are read through, or handed to what reads through
+them), and writes the declarations, the accesses and the conversions. A game turns it on in its profile (`OPEN_RAM`);
+without it the C comes out as before.
+
+Being a last step, it can be undone: `tools/check_open_ram.py` puts the addresses back in the new C and compares it with
+the C written without the step. They have to be the same, token by token. It says nothing about what a compiler thinks of
+the new C, nor about the runtime's part (the copies, `ADDRESS`), which only the scenarios check.
+
+## Parts
+
+1. The inventory.
+2. This design.
+3. The variables: `struct work_ram`, and the runtime in both byte orders.
+4. The objects and the records as pointers.
+
+Until someone with a compiler builds it and runs `tools/check_scenarios.py --video --sound` and
+`tools/check_structure.py`, none of this is checked against the reference.
