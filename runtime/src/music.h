@@ -31,6 +31,9 @@ typedef struct
 	size_t length_count;
 	const int32_t *transpositions;      /* each PCM instrument's, in the pitch table's bytes */
 	size_t transposition_count;
+	/* a song's header and how long the driver's pass lasts while it plays, in ns, by the file's tempo events (NULL:
+	   not wanted; not called for a file with none) */
+	int (*tick_of)(void *host, uint32_t header, uint32_t ns);
 } music_places;
 
 /* The songs' MIDI files that 'folder'/music.txt lists, back into the music's bytes: 'image' and 'given'

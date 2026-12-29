@@ -193,6 +193,82 @@ const uint8_t *game_assets_sound_at(uint32_t place)
 	return kept_at(&g_kept[GAME_ASSETS_SOUND], place);
 }
 
+/* ---- the samples and the songs' passes as the game's sound keeps them ---- */
+
+typedef struct
+{
+	uint32_t place, count;
+	int8_t *levels;
+} kept_sample;
+
+typedef struct
+{
+	uint32_t header, ns;
+} kept_song;
+
+static kept_sample *g_kept_samples;
+static size_t g_kept_sample_count, g_kept_sample_capacity;
+static kept_song *g_kept_songs;
+static size_t g_kept_song_count, g_kept_song_capacity;
+
+static void forget_sound(void)
+{
+	for (size_t index = 0; index < g_kept_sample_count; index++)
+		free(g_kept_samples[index].levels);
+	g_kept_sample_count = 0;
+	g_kept_song_count = 0;
+}
+
+/* A WAV's levels (as the file has them: unsigned, 80 the middle), signed */
+static int keep_sample(uint32_t place, const uint8_t *samples, size_t count)
+{
+	int8_t *levels = malloc(count + 1);
+
+	g_kept_samples = grow(g_kept_samples, &g_kept_sample_capacity, g_kept_sample_count + 1, sizeof(kept_sample));
+	if (!levels || !g_kept_samples)
+	{
+		free(levels);
+		return fail("no memory for the samples");
+	}
+	for (size_t index = 0; index < count; index++)
+		levels[index] = (int8_t)(samples[index] - 128);
+	g_kept_samples[g_kept_sample_count].place = place;
+	g_kept_samples[g_kept_sample_count].count = (uint32_t)count;
+	g_kept_samples[g_kept_sample_count++].levels = levels;
+	return 1;
+}
+
+const int8_t *game_assets_sample_at(uint32_t place, uint32_t *count)
+{
+	for (size_t index = 0; index < g_kept_sample_count; index++)
+		if (g_kept_samples[index].place == place)
+		{
+			*count = g_kept_samples[index].count;
+			return g_kept_samples[index].levels;
+		}
+	*count = 0;
+	return NULL;
+}
+
+static int keep_song_tick(void *host, uint32_t header, uint32_t ns)
+{
+	(void)host;
+	g_kept_songs = grow(g_kept_songs, &g_kept_song_capacity, g_kept_song_count + 1, sizeof(kept_song));
+	if (!g_kept_songs)
+		return 0;
+	g_kept_songs[g_kept_song_count].header = header;
+	g_kept_songs[g_kept_song_count++].ns = ns;
+	return 1;
+}
+
+uint32_t game_assets_song_tick(uint32_t header)
+{
+	for (size_t index = 0; index < g_kept_song_count; index++)
+		if (g_kept_songs[index].header == header)
+			return g_kept_songs[index].ns;
+	return 0;
+}
+
 /* 'data' at 'place' of a region, and its bytes given; a program's data is kept as a piece too */
 static int give(const game_assets_memory *into, game_assets_region region, uint32_t place, const uint8_t *data,
 	size_t length)
@@ -596,6 +672,8 @@ static int read_samples(const char *folder, const game_assets_memory *into)
 			ok = fail("sounds/%s.wav: %zu bytes, samples.txt says %u", name, size, (unsigned)length);
 		if (ok)
 			ok = give(into, GAME_ASSETS_SAMPLES, first, data, size);
+		if (ok && samples)
+			ok = keep_sample(first, samples, count);
 		free(samples);
 		free(data);
 	}
@@ -1329,6 +1407,7 @@ static int read_music(const char *folder, layout *pieces, const game_assets_memo
 		places.length_count = lengths_piece->size / 2;
 		places.transpositions = transpositions;
 		places.transposition_count = transpositions_piece->size / 2;
+		places.tick_of = keep_song_tick;
 		snprintf(path, sizeof(path), "%s/sound_data/music", folder);
 		if ((problem = music_read(path, &places, image, given)) != NULL)
 			ok = fail("sound_data/music: %s", problem);
@@ -1427,8 +1506,9 @@ const char *game_assets_load_into(const char *folder, const game_assets_memory i
 	{
 		if (!into[region].memory)
 		{
-			/* (the programs' data may be kept as pieces only: game_assets_program_at, game_assets_sound_at) */
-			if (region != GAME_ASSETS_PROGRAM && region != GAME_ASSETS_SOUND)
+			/* (the programs' data and the samples may be kept as pieces only: game_assets_program_at,
+			   game_assets_sound_at, game_assets_sample_at) */
+			if (region != GAME_ASSETS_PROGRAM && region != GAME_ASSETS_SOUND && region != GAME_ASSETS_SAMPLES)
 				return "a region has no memory to load into";
 			continue;
 		}
@@ -1438,6 +1518,7 @@ const char *game_assets_load_into(const char *folder, const game_assets_memory i
 	}
 	forget_kept(&g_kept[GAME_ASSETS_PROGRAM]);
 	forget_kept(&g_kept[GAME_ASSETS_SOUND]);
+	forget_sound();
 	if (!read_sheets(folder, "tiles", GAME_ASSETS_TILES, 8, TILE_COLUMNS, TILE_BYTES, into)
 		|| !read_sheets(folder, "sprites", GAME_ASSETS_SPRITES, 16, SPRITE_COLUMNS, SPRITE_BYTES, into)
 		|| !read_samples(folder, into) || !read_program_data(folder, into) || !read_sound_data(folder, into)
