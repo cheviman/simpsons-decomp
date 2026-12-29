@@ -3,7 +3,7 @@
  *    Description: stage 1, downtown Springfield
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,7 +18,7 @@ uint32_t step_stage_1(uint16_t u)
 
 	for (;;)
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 		{
 		case 0:
 			left_caller = 0u;
@@ -348,24 +348,24 @@ void stage_1_setup(void)
 {
 	uint16_t command = 0;
 
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	clear_sprites();
 	reset_for_stage();
 	command = 0u;
 	queue_sound(command);
 	clear_tile_layers();
-	window_bank = 0x13u;
-	set_lines(window_bank);
-	stage_record_entry = stage_slots[0].record;
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
+	ram.stage_record_entry = stage_slots[0].record;
 	set_step_scene();
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* Stage 1's title card (STAGE 1 DOWNTOWN SPRINGFIELD), run by bank 13 */
 void stage_1_title(uint16_t u)
 {
-	window_bank = 0x13u;
-	set_lines(window_bank);
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
 	stage_title_card(u);
 }
 
@@ -375,7 +375,7 @@ uint32_t stage_1_begin(uint16_t palette_job, uint32_t left_caller)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF81u;
 	palette_request(palette_job, request);
 	scroll_x = 0u;
@@ -385,21 +385,21 @@ uint32_t stage_1_begin(uint16_t palette_job, uint32_t left_caller)
 	play_stage_music();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x82u;
-	map_area = 0u;
+	ram.map_scene = 0x82u;
+	ram.map_area = 0u;
 	set_area_tile_banks();
 	layer_and_columns = 0x2Cu;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	left_caller = start_stage_objects(left_caller);
-	window_bank = 0x1Fu;
-	set_lines(window_bank);
+	ram.window_bank = 0x1Fu;
+	set_lines(ram.window_bank);
 	scene_load_story_settings(&ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	players_present = players_playing;
-	step_phase++;
+	ram.players_present = ram.players_playing;
+	ram.step_phase++;
 	return left_caller;
 }
 
@@ -415,10 +415,10 @@ uint32_t stage_1_play(uint32_t left_caller)
 	uint16_t ignored16 = 0;
 
 	stage_play_frame(&ignored16, &left_caller);
-	if (boss_arrived != 0u)
+	if (ram.boss_arrived != 0u)
 	{
-		boss_arrived = 0u;
-		stage_part++;
+		ram.boss_arrived = 0u;
+		ram.stage_part++;
 		play_stage_music();
 	}
 	return left_caller;
@@ -449,18 +449,18 @@ uint32_t stage_1_end_phase(uint16_t u, uint32_t left_caller)
 
 	run_list_1_objects(&u, &left_caller);
 	u = run_child_objects(u);
-	window_bank = 0x1Fu;
-	set_lines(window_bank);
+	ram.window_bank = 0x1Fu;
+	set_lines(ram.window_bank);
 	u = story_stage_1_end(u);
-	scene_running = 1u;
-	window_bank = 0x12u;
-	set_lines(window_bank);
+	ram.scene_running = 1u;
+	ram.window_bank = 0x12u;
+	set_lines(ram.window_bank);
 	stage_1_end(u);
-	if (scene_running != 0u)
+	if (ram.scene_running != 0u)
 	{
 		check_collisions(&u_2, &ignored16_2);
-		window_bank = 0x13u;
-		set_lines(window_bank);
+		ram.window_bank = 0x13u;
+		set_lines(ram.window_bank);
 		stage_scroll(u_2);
 		update_players(&ignored16, &ignored16_3, &ignored16_2, &carry);
 		return left_caller;
@@ -468,13 +468,13 @@ uint32_t stage_1_end_phase(uint16_t u, uint32_t left_caller)
 	command = 0u;
 	queue_sound_always(command);
 	clear_sprites();
-	game_step++;
-	step_phase = 0u;
-	step_subphase = 0u;
-	step_countdown = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
+	ram.step_subphase = 0u;
+	ram.step_countdown = 0u;
 	check_collisions(&u_2, &ignored16_2);
-	window_bank = 0x13u;
-	set_lines(window_bank);
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
 	stage_scroll(u_2);
 	update_players(&ignored16, &ignored16_3, &ignored16_2, &carry);
 	return left_caller;

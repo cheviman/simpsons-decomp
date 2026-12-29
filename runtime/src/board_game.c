@@ -3,7 +3,7 @@
  *    Description: the code the board puts in place of the decompiled game's (runtime/replaced.txt)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    06-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -40,6 +40,6 @@ void add_rom_bytes(uint16_t x, uint16_t u)
 	if (x == WINDOW && u == BANK_BYTES)
 		for (size_t chip = 0; chip < sizeof(k_chips) / sizeof(k_chips[0]); chip++)
 			if (simpsons_board.bank == k_chips[chip].last_bank)
-				RAM16(SUM) = (uint16_t)DATA16(k_chips[chip].good_sum);
+				mem_write16(SUM, DATA16(k_chips[chip].good_sum));
 	(void)io_read8(WATCHDOG);
 }

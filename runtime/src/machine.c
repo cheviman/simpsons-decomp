@@ -4,7 +4,7 @@
  *                 interrupts, the EEPROM, the video chips' memories and registers
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    05-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -25,6 +25,11 @@
 #include <string.h>
 
 simpsons_machine simpsons_board;
+
+/* The copies of the board's bytes the program holds pointers to (below) */
+static void settle(void);
+static void shadow_refresh(uint32_t from, uint32_t to);
+static void shadow_forget(void);
 
 static uint64_t now(void)
 {
@@ -302,6 +307,7 @@ void simpsons_reset(void)
 	int player;
 
 	memset(&simpsons_board, 0, sizeof(simpsons_board));
+	shadow_forget();
 	/* the K052109's reset writes 0 to its registers 1C00-1F00 (all zero already) */
 	for (offset = 0x1C00u; offset <= 0x1F00u; offset += 0x80u)
 		k052109_write(offset, 0);
@@ -315,7 +321,17 @@ void simpsons_reset(void)
 
 void simpsons_set_lines(uint8_t data)
 {
-	simpsons_board.bank = data & 0x3F;
+	const uint8_t bank = data & 0x3F;
+
+	if (!simpsons_shadow_pending || bank == simpsons_board.bank)
+	{
+		simpsons_board.bank = bank;
+		return;
+	}
+	/* (what the program wrote goes back before the window changes, and the copies of it show the new bank) */
+	settle();
+	simpsons_board.bank = bank;
+	shadow_refresh(0x6000u, 0x8000u);
 }
 
 int32_t simpsons_program_offset(uint16_t address)
@@ -347,114 +363,283 @@ static void program_not_given(int32_t place, uint16_t address)
 }
 
 /* ---- a structure reached through a pointer outside the work RAM ---- */
-/* The decompiled program reads and writes a structure as C (game/support.h's ram()); where its pointer is not in the
-   work RAM the 053248 still goes there, through the bus (a palette job in the RAM at 3000-3FFF, a sprite's entry; a
-   null pointer: the K052109's RAM at 0000). Its bytes come from the bus into a copy laid out as the work RAM's are,
-   and what the program changed goes back through the bus before the board is reached again (the next read or write,
-   the frame's end). A few copies stay live together, so that one statement can reach two structures, or one twice
-   (the same copy): a copy is made again from the bus each time the C names its structure, and a write through the
-   bus to a byte a live copy holds changes the copy too */
+/* The decompiled program holds C pointers to records (game/support.h); where one's address is not in the work RAM the
+   053248 still goes there, through the bus (a palette job in the RAM at 3000-3FFF, a sprite's entry; a null pointer:
+   the K052109's RAM at 0000). The pointer is into a copy of the whole address space, laid out as the work RAM is
+   (shadow_bytes), so it and the address are a matter of arithmetic: the same address always gives the same pointer,
+   records that overlap share their bytes, there is no set of copies to run out of, and a value that is turned into a
+   pointer only to be handed on gives its address back.
+
+   The bytes of the copy that a record was made over are live (shadow_runs) until the frame's end: the program waits
+   for its frames only in the boot and in its main loop, which keep no record's pointer across the wait, and naming an
+   address again takes its bytes again. Their values come from the board without the effects of reading it (bus_peek:
+   a port reads 0, and so does the program's code, which the assets do not give; making a pointer never stops the
+   game). What the program changed in them (shadow_bytes against shadow_found) goes back through the bus before the
+   board is reached again (the next read or write, the frame's end); what the bus writes shows in them, and so does a
+   change of what an address maps to (the video bank, the K052109's window on the tile ROM, the program bank). A
+   record that overlaps the work RAM (it starts or ends out of it) has its bytes taken from the work RAM again at each
+   of those points: a write through the work RAM itself does not show in it before one */
 
 #define SHADOW_MAX    0x100u
-#define SHADOW_COPIES 8u
+#define SHADOW_SPAN   (0x10000u + SHADOW_MAX)    /* the addresses, and on past FFFF for a record that wraps there */
+/* The stretches of live bytes apart from each other (those that touch are one), far more than a frame's records
+   make: past that the two nearest become one, the bytes between them live too, which changes nothing but the time */
+#define SHADOW_RUNS   256u
 #define IO_PORTS_FIRST 0x1F80u    /* the ports, whose reads do things (1FC4 interrupts the Z80, 1FCA the watchdog) */
 #define IO_PORTS_END   0x2000u
 
+/* A position is an address, or one past FFFF of the same byte; its place in the copy runs the way the work RAM's
+   does. shadow_found has what the board had where shadow_bytes was last in step with it */
+static SIMPSONS_ALIGN4 uint8_t shadow_bytes[SHADOW_SPAN];
+static uint8_t shadow_found[SHADOW_SPAN];
 static struct
 {
-	uint8_t bytes[SHADOW_MAX], found[SHADOW_MAX];
-	uint16_t address;
-	uint32_t size;
-	bool live;
-} shadows[SHADOW_COPIES];
-static unsigned next_shadow;
+	uint32_t first, end;    /* positions, the runs in order */
+} shadow_runs[SHADOW_RUNS + 1u];    /* (one more, until the nearest two are joined) */
+static uint32_t shadow_run_count;
 static bool settling;
-bool simpsons_shadow_pending;
+bool simpsons_shadow_pending;    /* some bytes are live */
 
 static void bus_write(uint16_t address, uint8_t data);
-static void shadow_written(uint16_t address, uint8_t data);
 
-/* What the program changed in the live copies, back through the bus; with 'retire' (the frame's end) the copies end */
-static void settle(bool retire)
+/* Where the positions 'first' up to 'end' are in the copy */
+static inline uint32_t shadow_index(uint32_t first, uint32_t end)
 {
+#if SIMPSONS_BIG_ENDIAN
+	(void)end;
+	return first;
+#else
+	(void)first;
+	return SHADOW_SPAN - end;
+#endif
+}
+
+/* What a read of 'address' would give, with none of a read's effects: the ports, and the code the assets do not
+   give, read 0 */
+static uint8_t bus_peek(uint16_t address)
+{
+	if (address >= 0x6000u)
+	{
+		const int32_t place = simpsons_program_offset(address);
+		const uint8_t *byte;
+
+		if (!simpsons_board.program_at)
+			return game_program[place];
+		byte = simpsons_board.program_at((uint32_t)place);
+		return byte ? *byte : 0u;
+	}
+	if (address >= 0x4000u)
+		return *simpsons_work_ram_byte(address);
+	if (address >= 0x2000u)
+	{
+		if (simpsons_board.video_bank & 0x02u)
+			return address < 0x3000u ? simpsons_board.sprite_ram[address - 0x2000u]
+				: simpsons_board.extra_ram[address - 0x3000u];
+		return k052109_read(address);
+	}
+	if (address < 0x1000u && (simpsons_board.video_bank & 0x01u))
+		return simpsons_board.palette[address];
+	if (address >= IO_PORTS_FIRST)
+		return 0;
+	return k052109_read(address);
+}
+
+/* The copy's byte at a position, from the board */
+static void shadow_load(uint32_t position)
+{
+	const uint32_t index = shadow_index(position, position + 1u);
+
+	shadow_bytes[index] = shadow_found[index] = bus_peek((uint16_t)position);
+}
+
+/* A byte the bus wrote: the copy takes what the board has there now */
+static void shadow_written(uint16_t address)
+{
+	shadow_load(address);
+	if (address < SHADOW_MAX)
+	{
+		/* (its other place, unless the program has a write of its own waiting there) */
+		const uint32_t index = shadow_index(0x10000u + address, 0x10001u + address);
+
+		if (shadow_bytes[index] == shadow_found[index])
+			shadow_load(0x10000u + address);
+	}
+}
+
+/* The live bytes at the addresses 'from' up to 'to', from the board again (with nothing waiting to go back) */
+static void shadow_refresh(uint32_t from, uint32_t to)
+{
+	for (uint32_t run = 0; run < shadow_run_count; run++)
+		/* (at their own positions, and at those past FFFF) */
+		for (uint32_t page = 0; page <= 0x10000u; page += 0x10000u)
+		{
+			const uint32_t first = shadow_runs[run].first > page + from ? shadow_runs[run].first : page + from;
+			const uint32_t end = shadow_runs[run].end < page + to ? shadow_runs[run].end : page + to;
+
+			for (uint32_t position = first; position < end; position++)
+				shadow_load(position);
+		}
+}
+
+/* What the bus's registers make 0000-3FFF show: the palette's and the sprite RAM's views, the tile ROM's window */
+static uint64_t window_state(void)
+{
+	const simpsons_machine *board = &simpsons_board;
+	uint64_t state = (uint64_t)board->video_bank | (uint64_t)board->read_char_rom << 2
+		| (uint64_t)board->rom_subbank << 3;
+
+	for (int bank = 0; bank < 4; bank++)
+		state |= (uint64_t)board->char_rom_bank[bank] << (11 + 4 * bank)
+			| (uint64_t)board->char_rom_bank_2[bank] << (27 + 4 * bank);
+	return state;
+}
+
+/* What the program changed in the live bytes, back through the bus, in the order of the addresses */
+static void settle(void)
+{
+	uint64_t windows;
+
 	if (!simpsons_shadow_pending || settling)
 		return;
 	settling = true;
-	for (unsigned copy = 0; copy < SHADOW_COPIES; copy++)
+	windows = window_state();
+	for (uint32_t run = 0; run < shadow_run_count; run++)
 	{
-		if (!shadows[copy].live)
+		const uint32_t first = shadow_runs[run].first, end = shadow_runs[run].end;
+		const uint32_t start = shadow_index(first, end);
+
+		if (!memcmp(&shadow_bytes[start], &shadow_found[start], end - first))
 			continue;
-		for (uint32_t at = 0; at < shadows[copy].size; at++)
+		for (uint32_t position = first; position < end; position++)
 		{
-			const uint32_t index = shadows[copy].size - 1u - at;
+			const uint32_t index = shadow_index(position, position + 1u);
+			const uint16_t address = (uint16_t)position;
+			const uint8_t data = shadow_bytes[index];
 
-			if (shadows[copy].bytes[index] != shadows[copy].found[index])
+			if (data == shadow_found[index])
+				continue;
+			if (address >= IO_PORTS_FIRST && address < IO_PORTS_END)
 			{
-				const uint8_t data = shadows[copy].bytes[index];
-
-				shadows[copy].found[index] = data;
-				bus_write((uint16_t)(shadows[copy].address + at), data);
-				shadow_written((uint16_t)(shadows[copy].address + at), data);
+				fprintf(stderr, "The program wrote %02X through a pointer to the board's port %04X in frame %llu\n",
+					data, address, (unsigned long long)simpsons_board.frame);
+				exit(4);
 			}
+			shadow_found[index] = data;
+			bus_write(address, data);
+			shadow_written(address);
 		}
-		if (retire)
-			shadows[copy].live = false;
 	}
+	/* (the work RAM under a record that overlaps it changes without the bus) */
+	for (uint32_t run = 0; run < shadow_run_count; run++)
+	{
+		const uint32_t first = shadow_runs[run].first, end = shadow_runs[run].end;
+
+		for (uint32_t position = first < SIMPSONS_WORK_RAM ? SIMPSONS_WORK_RAM : first;
+				position < end && position < SIMPSONS_WORK_RAM + SIMPSONS_WORK_RAM_SIZE; position++)
+			shadow_load(position);
+	}
+	if (window_state() != windows)
+		shadow_refresh(0x0000u, 0x4000u);
 	settling = false;
-	if (retire)
-		simpsons_shadow_pending = false;
 }
 
+/* One run less: the two with the fewest bytes between them become one, those bytes taken from the board */
+static void shadow_join_nearest(void)
+{
+	uint32_t nearest = 0;
+
+	for (uint32_t run = 1; run + 1u < shadow_run_count; run++)
+		if (shadow_runs[run + 1u].first - shadow_runs[run].end
+				< shadow_runs[nearest + 1u].first - shadow_runs[nearest].end)
+			nearest = run;
+	for (uint32_t position = shadow_runs[nearest].end; position < shadow_runs[nearest + 1u].first; position++)
+		shadow_load(position);
+	shadow_runs[nearest].end = shadow_runs[nearest + 1u].end;
+	shadow_run_count--;
+	memmove(&shadow_runs[nearest + 1u], &shadow_runs[nearest + 2u],
+		(shadow_run_count - nearest - 1u) * sizeof(shadow_runs[0]));
+}
+
+/* The positions 'first' up to 'end' are live from here on: one run with those they overlap or touch (with nothing
+   waiting to go back) */
+static void shadow_track(uint32_t first, uint32_t end)
+{
+	uint32_t at = 0, past;
+
+	while (at < shadow_run_count && shadow_runs[at].end < first)
+		at++;
+	for (past = at; past < shadow_run_count && shadow_runs[past].first <= end; past++)
+	{
+		if (shadow_runs[past].first < first)
+			first = shadow_runs[past].first;
+		if (shadow_runs[past].end > end)
+			end = shadow_runs[past].end;
+	}
+	memmove(&shadow_runs[at + 1u], &shadow_runs[past], (shadow_run_count - past) * sizeof(shadow_runs[0]));
+	shadow_run_count = shadow_run_count + 1u - (past - at);
+	shadow_runs[at].first = first;
+	shadow_runs[at].end = end;
+	if (shadow_run_count > SHADOW_RUNS)
+		shadow_join_nearest();
+}
+
+/* No pointer is left: the board's reset */
+static void shadow_forget(void)
+{
+	memset(shadow_bytes, 0, sizeof(shadow_bytes));
+	memset(shadow_found, 0, sizeof(shadow_found));
+	shadow_run_count = 0;
+	simpsons_shadow_pending = false;
+}
+
+/* The frame's end: what the program wrote goes back, and no byte is live until a record is made again (the pointers
+   stay good: their places in the copy do not move) */
 void simpsons_settle_shadow(void)
 {
-	settle(true);
-}
-
-/* A byte the bus wrote: the live copies that hold it take it too */
-static void shadow_written(uint16_t address, uint8_t data)
-{
-	for (unsigned copy = 0; copy < SHADOW_COPIES; copy++)
-	{
-		const uint32_t at = (uint16_t)(address - shadows[copy].address);
-
-		if (shadows[copy].live && at < shadows[copy].size)
-			shadows[copy].bytes[shadows[copy].size - 1u - at] = shadows[copy].found[shadows[copy].size - 1u - at] = data;
-	}
+	settle();
+	shadow_run_count = 0;
+	simpsons_shadow_pending = false;
 }
 
 void *simpsons_shadow_at(uint16_t address, uint32_t size)
 {
-	unsigned copy;
+	const uint32_t end = address + size;
 
-	if (size > SHADOW_MAX || (address < IO_PORTS_END && address + size > IO_PORTS_FIRST))
+	if (size > SHADOW_MAX)
 	{
-		fprintf(stderr, "The program reached a structure of %u bytes at %04X in frame %llu, over the board's ports\n",
+		fprintf(stderr, "The program reached a structure of %u bytes at %04X in frame %llu, out of the work RAM\n",
 			(unsigned)size, address, (unsigned long long)simpsons_board.frame);
 		exit(4);
 	}
-	settle(false);
-	for (copy = 0; copy < SHADOW_COPIES; copy++)
-		if (shadows[copy].live && shadows[copy].address == address && shadows[copy].size == size)
-			break;
-	if (copy == SHADOW_COPIES)
-	{
-		copy = next_shadow++ % SHADOW_COPIES;
-		shadows[copy].live = false;
-		shadows[copy].address = address;
-		shadows[copy].size = size;
-	}
-	for (uint32_t at = 0; at < size; at++)
-		shadows[copy].bytes[size - 1u - at] = shadows[copy].found[size - 1u - at] =
-			simpsons_read((uint16_t)(address + at));
-	shadows[copy].live = true;
+	settle();
+	shadow_track(address, end);
+	for (uint32_t position = address; position < end; position++)
+		shadow_load(position);
 	simpsons_shadow_pending = true;
-	return shadows[copy].bytes;
+	return &shadow_bytes[shadow_index(address, end)];
+}
+
+uint16_t simpsons_shadow_address_of(const void *pointer, uint32_t size)
+{
+	const uintptr_t at = (uintptr_t)pointer - (uintptr_t)&shadow_bytes[0];
+
+	if (!pointer)
+		return 0;
+	if (size <= SHADOW_SPAN && at <= (uintptr_t)(SHADOW_SPAN - size))
+#if SIMPSONS_BIG_ENDIAN
+		return (uint16_t)at;
+#else
+		return (uint16_t)(SHADOW_SPAN - size - (uint32_t)at);
+#endif
+	fprintf(stderr, "The program took the address of %u bytes that are not the board's, in frame %llu\n",
+		(unsigned)size, (unsigned long long)simpsons_board.frame);
+	exit(4);
 }
 
 uint8_t simpsons_read(uint16_t address)
 {
 	if (simpsons_shadow_pending)
-		settle(false);
+		settle();
 	if (address >= 0x6000u)
 	{
 		const int32_t place = simpsons_program_offset(address);
@@ -539,9 +724,14 @@ void simpsons_write(uint16_t address, uint8_t data)
 {
 	if (simpsons_shadow_pending)
 	{
-		settle(false);
+		uint64_t windows;
+
+		settle();
+		windows = window_state();
 		bus_write(address, data);
-		shadow_written(address, data);
+		shadow_written(address);
+		if (window_state() != windows)
+			shadow_refresh(0x0000u, 0x4000u);
 		return;
 	}
 	bus_write(address, data);

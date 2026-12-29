@@ -3,7 +3,7 @@
  *    Description: the items and the food lying in the stages, and who brings them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -58,7 +58,7 @@ uint16_t food_jump_out_start(uint16_t object)
 	OBJECT(object)->food_jump_out.bounce_speed = move_gravity;
 	move_x_speed = FOOD_MOVE(chosen_move)->x_speed;
 	OBJECT(object)->x_speed = move_x_speed;
-	roll = random_number;
+	roll = ram.random_number;
 	half_roll = roll >> 1;
 	if ((roll & 1u) == 0u)
 		OBJECT(object)->x_speed = (OBJECT(object)->x_speed & 0xFF00u) | (half_roll & 0xFFu);

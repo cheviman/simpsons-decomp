@@ -3,7 +3,7 @@
  *    Description: a player's blinking, hit sparks, balloons and voices: the second sprite at +60 and the sounds by character
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -40,14 +40,14 @@ void player_next_height_against_floor(uint16_t player, uint32_t *p_at_floor, uin
 	uint16_t z_and_fraction = 0, z_speed_2 = 0, z_low_and_fraction = 0, floor_z = 0, next_z = 0, next_height_above_floor = 0;
 
 	z_speed = (uint8_t)(OBJECT(player)->z_speed >> 8u);
-	z_speed_sign = (uint16_t)(int8_t)z_speed >> 8;
+	ram.z_speed_sign = (uint16_t)(int8_t)z_speed >> 8;
 	z_and_fraction = (((uint32_t)(OBJECT(player)->z & 0xFFu) << 8u) | OBJECT(player)->z_fraction);
 	z_speed_2 = OBJECT(player)->z_speed;
 	z_low_and_fraction = z_and_fraction;
 	carry = (uint16_t)(z_low_and_fraction + z_speed_2) < z_low_and_fraction;
 	z = (uint8_t)(OBJECT(player)->z >> 8u);
 	floor_z = OBJECT(player)->floor_z;
-	next_z = ((uint32_t)(uint8_t)(z + z_speed_sign + carry) << 8) | ((uint16_t)(z_low_and_fraction + z_speed_2) >> 8);
+	next_z = ((uint32_t)(uint8_t)(z + ram.z_speed_sign + carry) << 8) | ((uint16_t)(z_low_and_fraction + z_speed_2) >> 8);
 	next_height_above_floor = next_z - floor_z;
 	below_floor = next_height_above_floor >> 15;
 	at_floor = next_height_above_floor == 0u;
@@ -114,7 +114,7 @@ uint16_t player_flash_palette(uint16_t y, uint16_t player)
 	uint8_t kind = 0;
 
 	saved_y = y;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	kind = OBJECT(player)->kind;
 	palette = (uint8_t)(0x22u + kind);
 	vector_palette_request(player, palette);

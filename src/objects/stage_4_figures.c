@@ -3,7 +3,7 @@
  *    Description: the figures of stages 4 and 5: kinds 87, 9E, 8E (5280 types 1D, 22, 20), 8C, 8A (4F80 22, 21)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -180,7 +180,7 @@ void moe_wait_for_scroll(uint16_t object)
 	uint8_t state = 0;
 	uint16_t camera_position = 0;
 
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	if (camera_position >= 0x238u)
 	{
 		OBJECT(object)->animation = 0x84u;
@@ -226,7 +226,7 @@ void moe_walk_right(uint16_t object)
 		state = OBJECT(object)->state;
 		OBJECT(object)->state = state + 1u;
 	}
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	if (camera_position >= 0x340u)
 	{
 		OBJECT(object)->x_speed = 0;
@@ -248,7 +248,7 @@ void moe_wander(uint16_t object)
 	OBJECT(object)->animation = 0x81u;
 	OBJECT(object)->timer = 0x20u;
 	OBJECT(object)->x_speed = 0x100;
-	if ((int8_t)random_number < 0)
+	if ((int8_t)ram.random_number < 0)
 	{
 		x_speed = OBJECT(object)->x_speed;
 		OBJECT(object)->x_speed = 0u - x_speed;
@@ -266,7 +266,7 @@ void moe_pace(uint16_t object)
 	uint8_t timer = 0, state = 0, state_2 = 0;
 	uint16_t camera_position = 0, screen_x = 0;
 
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	if (camera_position < 0x340u)
 	{
 		timer = OBJECT(object)->timer;
@@ -366,10 +366,10 @@ void belly_dancer_watcher_wait_signal(uint16_t object)
 	watch_signal = io_read8(rising_scenery_cue);
 	if (watch_signal != 0u)
 	{
-		OBJECT(OBJECT_ADDRESS(0))->player.pose_animation = 0x9Fu;
-		OBJECT(OBJECT_ADDRESS(2))->player.pose_animation = 0x9Fu;
-		OBJECT(OBJECT_ADDRESS(4))->player.pose_animation = 0x9Fu;
-		OBJECT(OBJECT_ADDRESS(6))->player.pose_animation = 0x9Fu;
+		OBJECT_NUMBER(0)->player.pose_animation = 0x9Fu;
+		OBJECT_NUMBER(2)->player.pose_animation = 0x9Fu;
+		OBJECT_NUMBER(4)->player.pose_animation = 0x9Fu;
+		OBJECT_NUMBER(6)->player.pose_animation = 0x9Fu;
 		OBJECT(object)->flags = 0xC0u;
 		state = OBJECT(object)->state;
 		OBJECT(object)->state = state + 1u;
@@ -542,14 +542,14 @@ void barney_bystander_pose(uint16_t object)
 	uint8_t pose = 0, pose_2 = 0;
 	uint16_t camera_position = 0;
 
-	if ((frame_count & 0x7Fu) == 0u)
+	if ((ram.frame_count & 0x7Fu) == 0u)
 	{
 		pose = OBJECT(object)->barney_bystander.pose;
 		OBJECT(object)->barney_bystander.pose = pose + 1u;
 		pose_2 = OBJECT(object)->barney_bystander.pose;
 		OBJECT(object)->animation = barney_animations[pose_2 & 3u];
 	}
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	if (camera_position >= 0x270u)
 	{
 		OBJECT(object)->flags = 0x80u;

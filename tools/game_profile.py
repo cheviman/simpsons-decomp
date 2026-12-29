@@ -4,7 +4,7 @@ Description: what the shared decompiler core (tools/core) needs to know of The S
              ROM set, and its settings
 Version:     0.1.0
 Created:     05-11-2026
-Modified:    11-11-2026
+Modified:    29-12-2026
 Author:      Sebastian Toyos
 
 The core (arcade-decomp: the decompiler, the CPU frontends, the analysis, the checks) is the same for every
@@ -136,6 +136,10 @@ WINDOW_ELEMENTS = {0x079AE9: {0x6000: "animation_set_index"}}
 # (object_lists, 07EFF8: 4D40 x 6, 4F80 x 8, 5280 x 10, 5640 x 1, each list right after the one before). The
 # dispatchers hand each handler its object in X (07CB62 "LDX #$4F80" ... "JSR [A,U]")
 STRUCT_ARRAYS = {"object": (0x4A40, 33)}
+# The last step over the C (decompiler/open_ram.py, docs/ram_design.md): "variables", the work RAM as one structure whose
+# fields the C reaches by name; "pointers", the records' addresses as C pointers too. None leaves the C as it was, macros
+# over addresses, which decompile.py --closed DIR also writes, for tools/check_open_ram.py to compare
+OPEN_RAM = "variables"
 OBJECT_REGISTER = "x"
 # an object at a fixed address that is of one family in some functions only: the list at 5640 (one object, the
 # stage's events) is the story actor in the stories' routines and stage 2's and 8's events (03E804 "LDX #$5640; LDA #$38; STA #$30,X; LBRA $605A":

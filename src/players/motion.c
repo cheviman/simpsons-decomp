@@ -3,7 +3,7 @@
  *    Description: a player's motion against walls, floors, the screen's edges and the scroll, and helpers on its speeds and partner
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -62,15 +62,15 @@ void player_check_motion(uint16_t player)
 			if (vitality_2 != 0u)
 			{
 				next_position_byte = next_x_high;
-				scene_number = scene;
+				scene_number = ram.scene;
 				next_x_high = next_position_byte;
 				if (scene_number == 4u)
 					right_limit = 0x150u;
 			}
 			else
 				right_limit += 0x26u;
-			player_x_limit = right_limit;
-			if ((int16_t)player_x_limit < (int16_t)(((uint32_t)next_x_high << 8) | next_x_low))
+			ram.player_x_limit = right_limit;
+			if ((int16_t)ram.player_x_limit < (int16_t)(((uint32_t)next_x_high << 8) | next_x_low))
 				OBJECT(player)->x_speed = 0;
 		}
 		else
@@ -83,15 +83,15 @@ void player_check_motion(uint16_t player)
 		if (vitality_2 != 0u)
 		{
 			next_position_byte = next_x_high;
-			scene_number = scene;
+			scene_number = ram.scene;
 			next_x_high = next_position_byte;
 			if (scene_number == 4u)
 				right_limit = 0x150u;
 		}
 		else
 			right_limit += 0x26u;
-		player_x_limit = right_limit;
-		if ((int16_t)player_x_limit < (int16_t)(((uint32_t)next_x_high << 8) | next_x_low))
+		ram.player_x_limit = right_limit;
+		if ((int16_t)ram.player_x_limit < (int16_t)(((uint32_t)next_x_high << 8) | next_x_low))
 			OBJECT(player)->x_speed = 0;
 	}
 	else
@@ -108,7 +108,7 @@ void player_check_motion(uint16_t player)
 		{
 			OBJECT(player)->floor_z = ((uint32_t)floor_high << 8) | floor_low;
 			attributes = OBJECT(player)->attributes;
-			OBJECT(player)->attributes = (attributes & 0xCFu) | player_floor_priority;
+			OBJECT(player)->attributes = (attributes & 0xCFu) | ram.player_floor_priority;
 			x_speed_3 = OBJECT(player)->x_speed;
 			OBJECT(mover)->x_speed = x_speed_3;
 			vitality_3 = OBJECT(player)->vitality;
@@ -132,7 +132,7 @@ void player_check_motion(uint16_t player)
 			OBJECT(mover)->y_speed = 0;
 			OBJECT(player)->floor_z = ((uint32_t)floor_high << 8) | floor_low;
 			attributes = OBJECT(player)->attributes;
-			OBJECT(player)->attributes = (attributes & 0xCFu) | player_floor_priority;
+			OBJECT(player)->attributes = (attributes & 0xCFu) | ram.player_floor_priority;
 			x_speed_3 = OBJECT(player)->x_speed;
 			OBJECT(mover)->x_speed = x_speed_3;
 			vitality_3 = OBJECT(player)->vitality;
@@ -165,7 +165,7 @@ void player_check_motion(uint16_t player)
 	{
 		OBJECT(player)->floor_z = ((uint32_t)floor_high << 8) | floor_low;
 		attributes = OBJECT(player)->attributes;
-		OBJECT(player)->attributes = (attributes & 0xCFu) | player_floor_priority;
+		OBJECT(player)->attributes = (attributes & 0xCFu) | ram.player_floor_priority;
 		x_speed_3 = OBJECT(player)->x_speed;
 		OBJECT(mover)->x_speed = x_speed_3;
 		vitality_3 = OBJECT(player)->vitality;
@@ -197,7 +197,7 @@ void player_floor_against_height(uint16_t player, uint16_t *p_floor_cell, uint32
 	uint16_t floor_height_byte = 0, z = 0, floor_height_word = 0, height_difference = 0;
 
 	block_flags = (uint8_t)(floor_cell >> 8);
-	player_floor_priority = block_flags & 0x30u;
+	ram.player_floor_priority = block_flags & 0x30u;
 	floor_height_byte = (uint8_t)((((block_flags & 0xFu) << 1) << 1) << 1);
 	height_high = (uint8_t)(floor_height_byte >> 8);
 	height_low = (uint8_t)floor_height_byte;
@@ -306,20 +306,20 @@ void player_request_scroll(uint16_t velocity, uint16_t player)
 		if ((int16_t)place_x < 0xC0)
 		{
 			scroll_line_x = 0x118u;
-			if ((OBJECT(OBJECT_ADDRESS(0))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(0))->x < (int16_t)scroll_line_x) && (OBJECT(OBJECT_ADDRESS(2))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(2))->x < (int16_t)scroll_line_x) && (OBJECT(OBJECT_ADDRESS(4))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(4))->x < (int16_t)scroll_line_x) && (OBJECT(OBJECT_ADDRESS(6))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(6))->x < (int16_t)scroll_line_x))
+			if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)OBJECT_NUMBER(0)->x < (int16_t)scroll_line_x) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)OBJECT_NUMBER(2)->x < (int16_t)scroll_line_x) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)OBJECT_NUMBER(4)->x < (int16_t)scroll_line_x) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)OBJECT_NUMBER(6)->x < (int16_t)scroll_line_x))
 			{
 				x_speed = OBJECT(player)->x_speed;
-				players_push_x = x_speed;
+				ram.players_push_x = x_speed;
 			}
 		}
 	}
 	else if ((int16_t)place_x > 0x100)
 	{
 		scroll_line_x = 0x98u;
-		if ((OBJECT(OBJECT_ADDRESS(0))->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT(OBJECT_ADDRESS(0))->x) && (OBJECT(OBJECT_ADDRESS(2))->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT(OBJECT_ADDRESS(2))->x) && (OBJECT(OBJECT_ADDRESS(4))->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT(OBJECT_ADDRESS(4))->x) && (OBJECT(OBJECT_ADDRESS(6))->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT(OBJECT_ADDRESS(6))->x))
+		if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(0)->x) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(2)->x) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(4)->x) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(6)->x))
 		{
 			x_speed = OBJECT(player)->x_speed;
-			players_push_x = x_speed;
+			ram.players_push_x = x_speed;
 		}
 	}
 	player_y = OBJECT(player)->y;
@@ -338,11 +338,11 @@ void player_request_scroll(uint16_t velocity, uint16_t player)
 		{
 			upper_others_line = io_read16(results_last_result);
 			others_line_y = upper_others_line;
-			if ((OBJECT(OBJECT_ADDRESS(0))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(0))->y < (int16_t)others_line_y) && (OBJECT(OBJECT_ADDRESS(2))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(2))->y < (int16_t)others_line_y) && (OBJECT(OBJECT_ADDRESS(4))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(4))->y < (int16_t)others_line_y) && (OBJECT(OBJECT_ADDRESS(6))->flags == 0u || (int16_t)OBJECT(OBJECT_ADDRESS(6))->y < (int16_t)others_line_y))
+			if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)OBJECT_NUMBER(0)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)OBJECT_NUMBER(2)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)OBJECT_NUMBER(4)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)OBJECT_NUMBER(6)->y < (int16_t)others_line_y))
 			{
 				y_speed_2 = OBJECT(player)->y_speed;
-				push_sum = y_speed_2 + players_push_y;
-				players_push_y = push_sum;
+				push_sum = y_speed_2 + ram.players_push_y;
+				ram.players_push_y = push_sum;
 			}
 		}
 	}
@@ -353,11 +353,11 @@ void player_request_scroll(uint16_t velocity, uint16_t player)
 		{
 			lower_others_line = io_read16(results_place);
 			others_line_y = lower_others_line;
-			if ((OBJECT(OBJECT_ADDRESS(0))->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT(OBJECT_ADDRESS(0))->y) && (OBJECT(OBJECT_ADDRESS(2))->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT(OBJECT_ADDRESS(2))->y) && (OBJECT(OBJECT_ADDRESS(4))->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT(OBJECT_ADDRESS(4))->y) && (OBJECT(OBJECT_ADDRESS(6))->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT(OBJECT_ADDRESS(6))->y))
+			if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(0)->y) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(2)->y) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(4)->y) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(6)->y))
 			{
 				y_speed_2 = OBJECT(player)->y_speed;
-				push_sum = y_speed_2 + players_push_y;
-				players_push_y = push_sum;
+				push_sum = y_speed_2 + ram.players_push_y;
+				ram.players_push_y = push_sum;
 				return;
 			}
 		}
@@ -499,8 +499,8 @@ void player_check_screen_edges(uint16_t player, uint32_t *p_no_crash, uint32_t *
 			right_limit += 0x26u;
 		}
 	}
-	screen_left_edge = left_limit;
-	screen_right_edge = right_limit;
+	ram.screen_left_edge = left_limit;
+	ram.screen_right_edge = right_limit;
 	object = player;
 	vector_floor_ahead_x(object, &floor_cell, &negative);
 	floor_value = (uint8_t)(floor_cell >> 8);
@@ -518,9 +518,9 @@ void player_check_screen_edges(uint16_t player, uint32_t *p_no_crash, uint32_t *
 	}
 	else
 	{
-		edge_floor_priority = floor_value & 0x30u;
+		ram.edge_floor_priority = floor_value & 0x30u;
 		attributes = OBJECT(player)->attributes;
-		OBJECT(player)->attributes = (attributes & 0xCFu) | edge_floor_priority;
+		OBJECT(player)->attributes = (attributes & 0xCFu) | ram.edge_floor_priority;
 		floor_height_byte = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
 		height_high = (uint8_t)(floor_height_byte >> 8);
 		height_low = (uint8_t)floor_height_byte;
@@ -551,7 +551,7 @@ void player_check_screen_edges(uint16_t player, uint32_t *p_no_crash, uint32_t *
 			x_high = (uint8_t)(OBJECT(player)->x >> 8u);
 			next_x_high = ((uint16_t)(int8_t)x_speed_2 >> 8) + x_high + carry;
 			next_x_low = floor_or_next_x_low;
-			if ((int16_t)screen_left_edge <= (int16_t)(((uint32_t)next_x_high << 8) | next_x_low) && (int16_t)(((uint32_t)next_x_high << 8) | next_x_low) <= (int16_t)screen_right_edge)
+			if ((int16_t)ram.screen_left_edge <= (int16_t)(((uint32_t)next_x_high << 8) | next_x_low) && (int16_t)(((uint32_t)next_x_high << 8) | next_x_low) <= (int16_t)ram.screen_right_edge)
 			{
 				OBJECT(player)->floor_z = floor_z;
 				no_crash = 1u;

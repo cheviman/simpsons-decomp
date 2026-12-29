@@ -8,10 +8,11 @@ Modified:    29-12-2026
 Author:      Sebastian Toyos
 
 Usage: python tools/ram_inventory.py [--src DIR] [--out FILE]
-  --src   the C to count the uses in (src/ by default)
+  --src   the C to count the uses in (build/closed by default)
   --out   where to write the inventory (docs/ram_inventory.md by default)
 
-It reads symbols.txt (the names, through the core's load_names) and the C the decompiler wrote; it needs no ROM.
+It reads symbols.txt (the names, through the core's load_names) and the C as it was before the work RAM became a
+structure, its variables macros over their addresses: python tools/decompile.py --closed build/closed writes it.
 """
 import re
 import sys
@@ -43,7 +44,9 @@ def table(head, rows):
 
 
 def main():
-    source = option("--src", ROOT / "src")
+    source = option("--src", ROOT / "build" / "closed")
+    if not (source / "ram.h").exists():
+        raise SystemExit(f"{source} has no C: python tools/decompile.py --closed build/closed writes it")
     out = option("--out", ROOT / "docs" / "ram_inventory.md")
     names = disassemble.load_names(ROOT / "symbols.txt", REGISTERS)
     texts = {path.relative_to(source).as_posix(): path.read_text(encoding="utf-8")
@@ -76,8 +79,8 @@ def main():
               if address in names.variables}
 
     lines = ["# The work RAM (4000-5FFF): inventory", "",
-             "Written by `python tools/ram_inventory.py` from `symbols.txt` and the C in `src/`; no address here was read",
-             "from the ROM. Offsets and addresses are hexadecimal.", ""]
+             "Written by `python tools/ram_inventory.py` from `symbols.txt` and the C as it was before the work RAM",
+             "became a structure; no address here was read from the ROM. Offsets and addresses are hexadecimal.", ""]
 
     whole = [name for name in variables if name in general or name not in families]
     scoped = [name for name in variables if name in families]

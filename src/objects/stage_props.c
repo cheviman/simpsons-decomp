@@ -3,7 +3,7 @@
  *    Description: Krustyland's doors and booths, props, the cemetery's pieces
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -39,7 +39,7 @@ uint16_t moe_spawner_put_in_object(uint16_t object, uint16_t child)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t state = 0;
 
-	if (camera_x < 0x190u)
+	if (ram.camera_x < 0x190u)
 		return child;
 	leftover_y = moe_spawner_object_child_ADDRESS;
 	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &carry);
@@ -239,7 +239,7 @@ void krustyland_door_wait_camera(uint16_t object)
 {
 	uint8_t state = 0;
 
-	if (camera_x >= 0x4E0u)
+	if (ram.camera_x >= 0x4E0u)
 	{
 		state = OBJECT(object)->state;
 		OBJECT(object)->state = state + 1u;
@@ -286,7 +286,7 @@ uint16_t krustyland_door_open(uint16_t object, uint16_t released_child)
 	OBJECT(object)->timer = timer;
 	release += 2u;
 	OBJECT(object)->krustyland_door.release = release;
-	if (players_needed < player_count)
+	if (players_needed < ram.player_count)
 	{
 		released_object = OBJECT(object)->krustyland_door.released_object;
 		leftover_y = released_object;
@@ -697,5 +697,5 @@ uint16_t cemetery_piece_start(uint16_t object)
 /* Moves the piece up and down with the stage's vertical speed (48E2). */
 void cemetery_piece_bob(uint16_t object)
 {
-	OBJECT(object)->z_speed = cemetery_scroll_speed;
+	OBJECT(object)->z_speed = ram.cemetery_scroll_speed;
 }

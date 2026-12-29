@@ -4,7 +4,7 @@
  *                 interrupts, the EEPROM, the video chips' memories and registers
  *    Version:     0.1.0
  *    Created:     05-11-2026
- *    Modified:    05-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
@@ -32,6 +32,26 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+
+/* The host's byte order, which decides how the work RAM is kept (simpsons_work_ram_at): the compiler says it where it
+   can (MSVC's hosts are all little endian), and -DSIMPSONS_BIG_ENDIAN=0 or 1 gives it */
+#ifndef SIMPSONS_BIG_ENDIAN
+#if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__)
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define SIMPSONS_BIG_ENDIAN 1
+#else
+#define SIMPSONS_BIG_ENDIAN 0
+#endif
+#else
+#define SIMPSONS_BIG_ENDIAN 0
+#endif
+#endif
+
+#ifdef __cplusplus
+#define SIMPSONS_ALIGN4 alignas(4)
+#else
+#define SIMPSONS_ALIGN4 _Alignas(4)
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -112,7 +132,8 @@ typedef struct
 
 typedef struct
 {
-	uint8_t work_ram[SIMPSONS_WORK_RAM_SIZE];    /* the other way round: simpsons_work_ram_at */
+	/* little-endian host: the other way round; big-endian: as the board has it (simpsons_work_ram_at) */
+	SIMPSONS_ALIGN4 uint8_t work_ram[SIMPSONS_WORK_RAM_SIZE];
 	uint8_t extra_ram[SIMPSONS_EXTRA_RAM_SIZE];
 	uint8_t palette[SIMPSONS_PALETTE_SIZE];
 
@@ -189,11 +210,17 @@ typedef struct
 
 extern simpsons_machine simpsons_board;
 
-/* The work RAM's 'size' bytes from 'address' as the host has them: the board keeps the work RAM the other way round
-   (the byte at its last address first), so that a big-endian value of the 053248's of any width at any address is a
-   little-endian value of the host's there, which the decompiled program reads and writes as plain C variables
-   (game/support.h); the bus and the state hash see the bytes at their addresses */
+/* The work RAM's 'size' bytes from 'address' as the host has them. A little-endian host keeps the work RAM the other
+   way round (the byte at its last address first), so that a big-endian value of the 053248's of any width at any
+   address is a little-endian value of the host's there, which the decompiled program reads and writes as plain C
+   variables (game/support.h); a big-endian host keeps it as the board does. The bus and the state hash see the bytes
+   at their addresses.
+
+   Outside the work RAM the pointer is to a copy of the board's bytes, laid out as the work RAM is (machine.c):
+   simpsons_shadow_at makes it, simpsons_shadow_address_of gives its address back, and simpsons_settle_shadow, at the
+   frame's end, takes back to the board what the program wrote in the copies and lets them go */
 void *simpsons_shadow_at(uint16_t address, uint32_t size);
+uint16_t simpsons_shadow_address_of(const void *pointer, uint32_t size);
 void simpsons_settle_shadow(void);
 extern bool simpsons_shadow_pending;
 
@@ -202,10 +229,30 @@ static inline void *simpsons_work_ram_at(uint16_t address, uint32_t size)
 	const uint32_t offset = (uint16_t)(address - SIMPSONS_WORK_RAM);
 
 	if (offset + size <= SIMPSONS_WORK_RAM_SIZE)
+#if SIMPSONS_BIG_ENDIAN
+		return &simpsons_board.work_ram[offset];
+#else
 		return &simpsons_board.work_ram[SIMPSONS_WORK_RAM_SIZE - size - offset];
+#endif
 	/* (a structure the program reaches through a pointer outside the work RAM, where the 053248 goes too: a null
 	   pointer reaches the K052109's RAM at 0000) */
 	return simpsons_shadow_at(address, size);
+}
+
+/* The address of the 'size' bytes simpsons_work_ram_at gave 'pointer' for, or of a part of them (its own size);
+   NULL gives 0. A pointer to neither the work RAM nor a copy of the board's bytes stops the game */
+static inline uint16_t simpsons_address_of(const void *pointer, uint32_t size)
+{
+	/* (a pointer below the work RAM wraps to a number past its size) */
+	const uintptr_t at = (uintptr_t)pointer - (uintptr_t)&simpsons_board.work_ram[0];
+
+	if (size <= (uint32_t)SIMPSONS_WORK_RAM_SIZE && at <= (uintptr_t)((uint32_t)SIMPSONS_WORK_RAM_SIZE - size))
+#if SIMPSONS_BIG_ENDIAN
+		return (uint16_t)(SIMPSONS_WORK_RAM + (uint32_t)at);
+#else
+		return (uint16_t)(SIMPSONS_WORK_RAM + ((uint32_t)SIMPSONS_WORK_RAM_SIZE - size - (uint32_t)at));
+#endif
+	return simpsons_shadow_address_of(pointer, size);
 }
 
 /* The work RAM's byte at 'address' */

@@ -3,7 +3,7 @@
  *    Description: stage 1's boss, the wrestler
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -147,7 +147,7 @@ void wrestler_beaten_wait(uint16_t object, uint16_t palette_job)
 	OBJECT(object)->action_step = action_step - 1u;
 	if (action_step != 1u)
 		return;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x20u;
 	vector_palette_request(palette_job, palette_effect_number);
 	command = 0x6700u;
@@ -167,7 +167,7 @@ void wrestler_blink_out(uint16_t object, uint8_t d, uint32_t carry)
 	uint32_t step_subphase_halfword = 0;
 
 	OBJECT(object)->flags &= 0x7Fu;
-	frame_bit = (uint8_t)frame_count & 1u;
+	frame_bit = (uint8_t)ram.frame_count & 1u;
 	rotated_once = (frame_bit >> 1) | (carry << 7);
 	carry = frame_bit;
 	OBJECT(object)->flags |= (rotated_once >> 1) | (carry << 7);
@@ -182,11 +182,11 @@ void wrestler_blink_out(uint16_t object, uint8_t d, uint32_t carry)
 		partner = OBJECT(object)->wrestler.partner;
 		partner_object = partner;
 		OBJECT(partner_object)->flags = 0u;
-		boss_beaten = 1u;
-		step_phase++;
+		ram.boss_beaten = 1u;
+		ram.step_phase++;
 		step_subphase_halfword = 0x100u | (d & 0xFFu);
-		step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
-		step_countdown = (uint8_t)step_subphase_halfword;
+		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
+		ram.step_countdown = (uint8_t)step_subphase_halfword;
 	}
 }
 
@@ -330,7 +330,7 @@ void wrestler_fall(uint16_t object)
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	vitality = OBJECT(object)->vitality;
-	if (vitality <= wrestler_beaten_health_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+	if (vitality <= wrestler_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 	{
 		command = 0x9800u;
 		vector_queue_sound_unless_attract(command);
@@ -675,7 +675,7 @@ void wrestler_put_in(uint16_t object)
 	uint16_t entrance_z = 0, partner_z = 0;
 
 	OBJECT(object)->entrance_pending = 1u;
-	if (stage_scrolls_on != 0u)
+	if (ram.stage_scrolls_on != 0u)
 		return;
 	OBJECT(object)->flags = 0x88u;
 	OBJECT(object)->shadow_player = 1u;
@@ -685,12 +685,12 @@ void wrestler_put_in(uint16_t object)
 	wrestler_set_hit_box(object, look_numbers);
 	OBJECT(object)->x = 0xE0u;
 	OBJECT(object)->y = 0x82u;
-	entrance_z = 0x100u - camera_y;
+	entrance_z = 0x100u - ram.camera_y;
 	OBJECT(object)->z = entrance_z;
 	OBJECT(object)->z_speed = -0x100;
 	OBJECT(object)->vitality = 0xC0u;
 	OBJECT(object)->wrestler.last_health = 0xC0u;
-	boss_arrived++;
+	ram.boss_arrived++;
 	slot_list = 2u;
 	vector_find_free_slot(slot_list, &partner_object, &carry);
 	OBJECT(partner_object)->flags = 0x80u;
@@ -700,15 +700,15 @@ void wrestler_put_in(uint16_t object)
 	OBJECT(partner_object)->animation = 0x91u;
 	OBJECT(partner_object)->x = 0xE0u;
 	OBJECT(partner_object)->y = 0x80u;
-	partner_z = 0x158u - camera_y;
+	partner_z = 0x158u - ram.camera_y;
 	OBJECT(partner_object)->z = partner_z;
 	OBJECT(partner_object)->z_speed = -0x100;
 	OBJECT(object)->wrestler.partner = partner_object;
 	OBJECT(object)->entrance_pending = 0u;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x16u;
 	partner_object = vector_palette_request(partner_object, palette_effect_number);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x17u;
 	vector_palette_request(partner_object, palette_effect_number);
 	action = OBJECT(object)->action;
@@ -726,10 +726,10 @@ void wrestler_entrance_drop(uint16_t object)
 	partner_object = partner;
 	partner_z = OBJECT(partner_object)->z;
 	partner_y = OBJECT(partner_object)->y;
-	if ((uint16_t)(partner_z + partner_y - camera_y) <= 0x130u)
+	if ((uint16_t)(partner_z + partner_y - ram.camera_y) <= 0x130u)
 	{
 		partner_y_2 = OBJECT(partner_object)->y;
-		OBJECT(partner_object)->z = 0x130u + camera_y - partner_y_2;
+		OBJECT(partner_object)->z = 0x130u + ram.camera_y - partner_y_2;
 		OBJECT(object)->action_step = 0x20u;
 		OBJECT(object)->z_speed = 0;
 		OBJECT(partner_object)->z_speed = 0;
@@ -749,7 +749,7 @@ void wrestler_entrance_pose(uint16_t object, uint16_t palette_job)
 	OBJECT(object)->action_step = action_step - 1u;
 	if (action_step != 1u)
 		return;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0xCu;
 	vector_palette_request(palette_job, palette_effect_number);
 	command = 0x6700u;
@@ -789,13 +789,13 @@ void wrestler_entrance_land(uint16_t object, uint16_t palette_job)
 	vector_apply_gravity(object, &ignored16, &landed);
 	if (landed == 0u)
 		return;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x21u;
 	palette_job = vector_palette_request(palette_job, palette_effect_number);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x26u;
 	vector_palette_request(palette_job, palette_effect_number);
-	screen_shake_on = 1u;
+	ram.screen_shake_on = 1u;
 	command = 0x6400u;
 	vector_queue_sound(command);
 	OBJECT(object)->y_speed = 0;
@@ -877,7 +877,7 @@ void wrestler_walk(uint16_t object)
 	wrestler_aim(object);
 	side_direction = OBJECT(object)->wrestler.side_direction;
 	leftover_y = wrestler_speeds_by_rank_ADDRESS;
-	heading = ((uint32_t)side_direction << 8) | wrestler_speeds_by_rank[rank >> 1];
+	heading = ((uint32_t)side_direction << 8) | wrestler_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 	wrestler_face_target(object);
 }
@@ -1372,7 +1372,7 @@ void wrestler_jump_land(uint16_t object)
 	if (landed == 0u)
 		return;
 	OBJECT(object)->flags |= 0x40u;
-	screen_shake_on = 1u;
+	ram.screen_shake_on = 1u;
 	command = 0x6400u;
 	vector_queue_sound(command);
 	OBJECT(object)->flags |= 0x40u;
@@ -1690,7 +1690,7 @@ void wrestler_approach(uint16_t object, uint16_t *p_object_2, uint32_t *p_carry)
 	wrestler_face_target(object);
 	OBJECT(object)->action_step = 0u;
 	chance_table = wrestler_quick_attack_chances_by_players_ADDRESS;
-	if (wrestler_quick_attack_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))] <= random_number)
+	if (wrestler_quick_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] <= ram.random_number)
 	{
 		last_health = OBJECT(object)->wrestler.last_health;
 		vitality = OBJECT(object)->vitality;
@@ -1711,7 +1711,7 @@ void wrestler_approach(uint16_t object, uint16_t *p_object_2, uint32_t *p_carry)
 	if (carry)
 	{
 		chance_table = wrestler_guard_chances_by_players_ADDRESS;
-		if (random_number < wrestler_guard_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+		if (ram.random_number < wrestler_guard_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 		{
 			OBJECT(object)->flags |= 4u;
 			OBJECT(object)->action_step = 0x40u;
@@ -1727,9 +1727,9 @@ void wrestler_approach(uint16_t object, uint16_t *p_object_2, uint32_t *p_carry)
 		}
 	}
 	chance_table = wrestler_jump_chances_by_rank_ADDRESS;
-	jump_chance = wrestler_jump_chances_by_rank[rank >> 1];
-	attack_roll = random_number + (uint8_t)frame_count;
-	if (jump_chance <= attack_roll)
+	jump_chance = wrestler_jump_chances_by_rank[ram.rank >> 1];
+	ram.attack_roll = ram.random_number + (uint8_t)ram.frame_count;
+	if (jump_chance <= ram.attack_roll)
 	{
 		OBJECT(object)->state = 2u;
 		OBJECT(object)->action = 0u;
@@ -1898,15 +1898,15 @@ void wrestler_keep_in_area(uint16_t object)
 	x_and_fraction = x_low_and_fraction;
 	x_speed = OBJECT(object)->x_speed;
 	carry = (uint16_t)(x_and_fraction + x_speed) < x_and_fraction;
-	area_next_x = x_and_fraction + x_speed;
+	ram.area_next_x = x_and_fraction + x_speed;
 	x_speed_2 = (uint8_t)(OBJECT(object)->x_speed >> 8u);
 	x_high = (uint8_t)(OBJECT(object)->x >> 8u);
-	area_next_x_high = (uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)x_speed_2 >> 8) + x_high + carry) << 8) >> 8;
-	next_x_and_fraction = area_next_x;
-	camera_x_low_and_fraction = (((uint32_t)(camera_x & 0xFFu) << 8u) | camera_x_fraction);
+	ram.area_next_x_high = (uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)x_speed_2 >> 8) + x_high + carry) << 8) >> 8;
+	next_x_and_fraction = ram.area_next_x;
+	camera_x_low_and_fraction = (((uint32_t)(ram.camera_x & 0xFFu) << 8u) | ram.camera_x_fraction);
 	carry = (uint16_t)(next_x_and_fraction + camera_x_low_and_fraction) < next_x_and_fraction;
-	area_next_x = next_x_and_fraction + camera_x_low_and_fraction;
-	next_stage_x = ((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(camera_x >> 8u) << 8) >> 8) + area_next_x_high + carry) << 8) | area_next_x_pixels;
+	ram.area_next_x = next_x_and_fraction + camera_x_low_and_fraction;
+	next_stage_x = ((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(ram.camera_x >> 8u) << 8) >> 8) + ram.area_next_x_high + carry) << 8) | ram.area_next_x_pixels;
 	if ((int16_t)next_stage_x <= 0x57F || (int16_t)next_stage_x >= 0x69F)
 		OBJECT(object)->x_speed = 0;
 }
@@ -1945,12 +1945,12 @@ uint32_t wrestler_surrounded(uint16_t object)
 	uint8_t players_in_reach = 0, slots_left = 0;
 	uint8_t state = 0, players_to_check = 0;
 
-	if (player_count == 1u)
+	if (ram.player_count == 1u)
 	{
 		carry = 1u;
 		return carry;
 	}
-	object_2 = OBJECT_ADDRESS(0);
+	object_2 = ADDRESS(OBJECT_NUMBER(0));
 	players_in_reach = 0u;
 	slots_left = 4u;
 	do
@@ -2023,12 +2023,12 @@ uint16_t wrestler_take_hit(uint16_t object)
 	hit_by = OBJECT(object)->hit_by;
 	object_2 = hit_by;
 	OBJECT(object_2)->behaviour = (OBJECT(object_2)->behaviour & 0xFFu) | 0x100u;
-	AT16(OBJECT(object_2)->hit_box, -1) = object;
+	ACROSS16(OBJECT(object_2)->hit_box, 1) = object;
 	OBJECT(object)->flags &= 0xBBu;
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->z_speed = 0;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 2u;
 	vector_palette_request(object_2, palette_effect_number);
 	command = 0x6600u;

@@ -3,7 +3,7 @@
  *    Description: stage 8, the Springfield Nuclear Power Plant
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,7 +16,7 @@ uint32_t step_stage_8(uint16_t u)
 {
 	uint32_t left_caller = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
 	case 0:
 		left_caller = 0u;
@@ -329,37 +329,37 @@ void stage_8_setup(void)
 {
 	uint16_t command = 0;
 
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
 	command = 0u;
 	queue_sound_always(command);
-	window_bank = 0x13u;
-	set_lines(window_bank);
-	stage_record_entry = stage_slots[8].record;
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
+	ram.stage_record_entry = stage_slots[8].record;
 	set_step_scene();
-	players_present = players_playing;
-	step_phase++;
+	ram.players_present = ram.players_playing;
+	ram.step_phase++;
 }
 
 /* Stage 8's title card, run by bank 13 */
 void stage_8_title(uint16_t u)
 {
-	window_bank = 0x13u;
-	set_lines(window_bank);
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
 	stage_title_card(u);
 }
 
 /* Stage 8's first scene (bank 12) until it clears scene_running */
 void stage_8_entrance(uint16_t u)
 {
-	scene_running = 1u;
-	window_bank = 0x12u;
-	set_lines(window_bank);
+	ram.scene_running = 1u;
+	ram.window_bank = 0x12u;
+	set_lines(ram.window_bank);
 	stage_8_start(u);
-	if (scene_running == 0u)
-		step_phase++;
+	if (ram.scene_running == 0u)
+		ram.step_phase++;
 }
 
 /* Stage 8's start: its palettes and palette effects, scroll and music, map scene 8D's area 1 on both
@@ -372,38 +372,38 @@ uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x880u;
 	palette_job = palette_request(palette_job, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF8Eu;
 	palette_job = palette_request(palette_job, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x892u;
 	palette_job = palette_request(palette_job, request);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x3Du;
 	palette_job = palette_request(palette_job, request);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x3Eu;
 	palette_request(palette_job, request);
 	play_stage_music();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x8Du;
-	map_area = 1u;
+	ram.map_scene = 0x8Du;
+	ram.map_area = 1u;
 	set_area_tile_banks();
 	layer_and_columns = 0x2Cu;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	draw_layer_columns_with_floor_map(layer_and_columns);
 	left_caller = start_stage_objects(left_caller);
-	window_bank = 0x1Fu;
-	set_lines(window_bank);
+	ram.window_bank = 0x1Fu;
+	set_lines(ram.window_bank);
 	scene_load_story_settings(&ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	step_phase++;
+	ram.step_phase++;
 	return left_caller;
 }
 
@@ -416,26 +416,26 @@ void stage_8_opening(void)
 
 	spawn_stage_objects();
 	u = stage_opening();
-	if (scene_running != 0u)
+	if (ram.scene_running != 0u)
 	{
-		window_bank = 0x13u;
-		set_lines(window_bank);
+		ram.window_bank = 0x13u;
+		set_lines(ram.window_bank);
 		stage_scroll(u);
 		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 		return;
 	}
-	stage_part++;
+	ram.stage_part++;
 	play_stage_music();
-	layer_a_offset_x = 0u;
-	layer_b_offset_x = 0u;
-	layer_a_offset_y = 0u;
-	layer_b_offset_y = 0u;
+	ram.layer_a_offset_x = 0u;
+	ram.layer_b_offset_x = 0u;
+	ram.layer_a_offset_y = 0u;
+	ram.layer_b_offset_y = 0u;
 	layer_and_columns = 0x40u;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x140u;
 	u = draw_layer_columns_with_floor_map(layer_and_columns);
-	window_bank = 0x13u;
-	set_lines(window_bank);
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
 	stage_scroll(u);
 	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 }
@@ -446,10 +446,10 @@ uint32_t stage_8_play(uint32_t left_caller)
 	uint16_t ignored16 = 0;
 
 	stage_play_frame(&ignored16, &left_caller);
-	if (boss_arrived != 0u)
+	if (ram.boss_arrived != 0u)
 	{
-		boss_arrived = 0u;
-		stage_part++;
+		ram.boss_arrived = 0u;
+		ram.stage_part++;
 		play_stage_music();
 	}
 	return left_caller;
@@ -473,20 +473,20 @@ uint32_t stage_8_story(uint16_t u, uint32_t left_caller)
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
-	boss_beaten = 0u;
-	scene_running = 1u;
-	window_bank = 0x1Fu;
-	set_lines(window_bank);
+	ram.boss_beaten = 0u;
+	ram.scene_running = 1u;
+	ram.window_bank = 0x1Fu;
+	set_lines(ram.window_bank);
 	u = story_burns_robot_entrance(u);
-	if (scene_running == 0u)
+	if (ram.scene_running == 0u)
 	{
-		stage_cue = 1u;
-		step_phase++;
+		ram.stage_cue = 1u;
+		ram.step_phase++;
 	}
 	run_list_1_objects(&u, &left_caller);
 	u = run_child_objects(u);
-	window_bank = 0x13u;
-	set_lines(window_bank);
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
 	stage_scroll(u);
 	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 	return left_caller;
@@ -499,10 +499,10 @@ uint32_t stage_8_robot_entrance(uint32_t left_caller)
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
-	if (boss_arrived != 0u)
+	if (ram.boss_arrived != 0u)
 	{
-		boss_arrived = 0u;
-		stage_part++;
+		ram.boss_arrived = 0u;
+		ram.stage_part++;
 		play_stage_music();
 	}
 	run_list_1_objects(&ignored16, &left_caller);
@@ -518,10 +518,10 @@ uint32_t stage_8_final_fight(uint32_t left_caller)
 	uint16_t ignored16 = 0;
 
 	stage_play_frame(&ignored16, &left_caller);
-	if (boss_arrived != 0u)
+	if (ram.boss_arrived != 0u)
 	{
-		boss_arrived = 0u;
-		stage_part++;
+		ram.boss_arrived = 0u;
+		ram.stage_part++;
 		play_stage_music();
 	}
 	return left_caller;
@@ -549,16 +549,16 @@ uint32_t stage_8_closing_scene(uint32_t left_caller)
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, u = 0;
 
-	scene_running = 1u;
-	window_bank = 0x1Fu;
-	set_lines(window_bank);
+	ram.scene_running = 1u;
+	ram.window_bank = 0x1Fu;
+	set_lines(ram.window_bank);
 	u = story_stage_8_end();
 	run_list_1_objects(&u, &left_caller);
 	u = run_child_objects(u);
-	if (scene_running == 0u)
-		step_phase++;
-	window_bank = 0x13u;
-	set_lines(window_bank);
+	if (ram.scene_running == 0u)
+		ram.step_phase++;
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
 	stage_scroll(u);
 	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 	return left_caller;
@@ -579,18 +579,18 @@ uint32_t stage_8_end_phase(uint16_t u, uint32_t left_caller)
 {
 	uint16_t ignored16 = 0;
 
-	scene_running = 1u;
-	window_bank = 0x12u;
-	set_lines(window_bank);
+	ram.scene_running = 1u;
+	ram.window_bank = 0x12u;
+	set_lines(ram.window_bank);
 	stage_8_end(u);
 	run_list_1_objects(&ignored16, &left_caller);
 	run_child_objects(ignored16);
-	if (scene_running == 0u)
+	if (ram.scene_running == 0u)
 	{
-		game_step++;
-		step_phase = 0u;
-		step_subphase = 0u;
-		step_countdown = 0u;
+		ram.game_step++;
+		ram.step_phase = 0u;
+		ram.step_subphase = 0u;
+		ram.step_countdown = 0u;
 	}
 	return left_caller;
 }

@@ -3,7 +3,7 @@
  *    Description: the test mode's page runner
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -19,7 +19,7 @@ void test_run_page(uint8_t d)
 	disable_irq();
 	io_write8(tile_chip_irq_control, 0xFBu);
 	pages = test_pages_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)test_page << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.test_page << 1))
 	{
 	case 0:
 		test_menu_page(d);
@@ -101,7 +101,7 @@ void test_menu_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_menu_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -184,8 +184,8 @@ void test_menu_open(uint16_t *p_d, uint32_t *p_carry)
 	uint8_t palettes_to_go = 0;
 	uint16_t palette_record = 0;
 
-	control = board_control | 1u;
-	board_control = control;
+	control = ram.board_control | 1u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	palettes_left = 8u;
 	palette_data = test_mode_palettes_ADDRESS;
@@ -205,8 +205,8 @@ void test_menu_open(uint16_t *p_d, uint32_t *p_carry)
 		palettes_to_go = palettes_left;
 		palettes_left = palettes_to_go - 1u;
 	} while (palettes_to_go != 1u);
-	control = board_control & ~3u;
-	board_control = control;
+	control = ram.board_control & ~3u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	test_silence();
 	vector_clear_text_layer(&x, &ignored16);
@@ -243,43 +243,43 @@ void test_menu_update(uint16_t *p_d, uint32_t *p_line_chosen)
 	uint16_t cursor_word = 0;
 
 	b = (uint8_t)d;
-	cursor_variable = test_menu_cursor_variable_ADDRESS;
-	menu_lines = test_menu_lines_ADDRESS;
+	cursor_variable = ADDRESS(&ram.test_menu_cursor_variable);
+	menu_lines = ADDRESS(&ram.test_menu_lines);
 	player_1_port = io_read8(player_1_input_port);
 	up_down_bits = player_1_port & 0xCu;
 	joystick = up_down_bits;
 	if (up_down_bits == 0u)
 	{
 		repeat_delay = 0u;
-		test_cursor_repeat = repeat_delay;
+		ram.test_cursor_repeat = repeat_delay;
 	}
-	else if (test_cursor_repeat != 0u)
-		test_cursor_repeat--;
+	else if (ram.test_cursor_repeat != 0u)
+		ram.test_cursor_repeat--;
 	else
 	{
-		old_cursor = mem_read8(test_menu_cursor_variable);
-		moved_cursor = test_menu_cursor_steps[(joystick >> 1) >> 1] + mem_read8(test_menu_cursor_variable);
+		old_cursor = mem_read8(ram.test_menu_cursor_variable);
+		moved_cursor = test_menu_cursor_steps[(joystick >> 1) >> 1] + mem_read8(ram.test_menu_cursor_variable);
 		cursor = moved_cursor;
 		if ((int8_t)moved_cursor < 0)
-			cursor = test_menu_length - 3u;
-		if ((int8_t)test_menu_length <= (int8_t)cursor)
+			cursor = ram.test_menu_length - 3u;
+		if ((int8_t)ram.test_menu_length <= (int8_t)cursor)
 			cursor = 0u;
-		mem_write8(test_menu_cursor_variable, cursor);
-		cursor_place = mem_read16(test_menu_lines + old_cursor);
+		mem_write8(ram.test_menu_cursor_variable, cursor);
+		cursor_place = mem_read16(ram.test_menu_lines + old_cursor);
 		mem_write8(cursor_place, 0x10u);
 		d_2 = 0x10u;
 		test_unmark_row(cursor_place, &menu_lines, &d_2);
 		b = (uint8_t)d_2;
 		repeat_delay = 7u;
-		test_cursor_repeat = 7u;
-		test_cursor_repeat = repeat_delay;
+		ram.test_cursor_repeat = 7u;
+		ram.test_cursor_repeat = repeat_delay;
 	}
-	cursor_place = mem_read16(mem_read16(menu_lines) + (int8_t)mem_read8(test_menu_cursor_variable));
+	cursor_place = mem_read16(mem_read16(menu_lines) + (int8_t)mem_read8(ram.test_menu_cursor_variable));
 	mem_write8(cursor_place, 0xA0u);
 	d_2 = 0x4000u | b;
 	test_colour_row(&cursor_place, &menu_lines, &d_2);
 	b = (uint8_t)d_2;
-	if ((player_controls(2) & 0x10u) == 0u)
+	if ((ELEMENT(ram.player_controls, 2) & 0x10u) == 0u)
 	{
 		line_chosen = 0u;
 		d_2 = b;
@@ -287,10 +287,10 @@ void test_menu_update(uint16_t *p_d, uint32_t *p_line_chosen)
 	else
 	{
 		mem_write8(cursor_place, 0x10u);
-		page = mem_read8(mem_read16(menu_lines) + (int8_t)(mem_read8(test_menu_cursor_variable) + 2u));
+		page = mem_read8(mem_read16(menu_lines) + (int8_t)(mem_read8(ram.test_menu_cursor_variable) + 2u));
 		if (page == 0x20u)
 		{
-			cursor_word = (int8_t)mem_read8(test_menu_cursor_variable);
+			cursor_word = (int8_t)mem_read8(ram.test_menu_cursor_variable);
 			cursor_high = cursor_word >> 8;
 			cursor_low = cursor_word;
 			chosen_line = konami_divx((uint16_t)(((uint32_t)cursor_high << 8) | cursor_low), 3u);
@@ -299,14 +299,14 @@ void test_menu_update(uint16_t *p_d, uint32_t *p_line_chosen)
 		}
 		else
 		{
-			test_page = page;
-			test_page_step = 0u;
+			ram.test_page = page;
+			ram.test_page_step = 0u;
 			test_silence();
 			vector_clear_layer_a();
 			vector_clear_layer_b();
 			vector_clear_text_layer(&ignored16, &d_2);
 			b = (uint8_t)d_2;
-			test_cursor = 0u;
+			ram.test_cursor = 0u;
 			line_chosen = 0u;
 			d_2 = b;
 		}
@@ -324,7 +324,7 @@ uint16_t test_mark_line(uint16_t colour_and_line)
 
 	saved_colour = colour_and_line >> 8;
 	line_offset = 3u * (colour_and_line + 1u);
-	row = mem_read16(test_menu_lines + (int8_t)line_offset);
+	row = mem_read16(ram.test_menu_lines + (int8_t)line_offset);
 	colour = (uint32_t)saved_colour << 8;
 	test_colour_row(&row, &ignored16, &colour);
 	return row;
@@ -363,7 +363,7 @@ void test_colour_row(uint16_t *p_row, uint16_t *p_u, uint16_t *p_colour)
 	colour_place_low = (row_colours & 0xC0u) + 0xFu;
 	colour_place_high = row_colours >> 8;
 	colour_place = ((uint32_t)colour_place_high << 8) | colour_place_low;
-	page = test_page;
+	page = ram.test_page;
 	if (page == 0x15u)
 		colour_place += 0x11u;
 	colour_byte = row_colour;
@@ -458,14 +458,14 @@ uint32_t test_open_page(uint16_t tiles, uint16_t text_number)
 	colour = 0u;
 	test_print(colour, &tiles, &text, &line_chosen);
 	page_menu = text;
-	test_menu_length = mem_read8(page_menu);
+	ram.test_menu_length = mem_read8(page_menu);
 	cursor_variable_place = page_menu + 1u;
 	cursor_variable_address = mem_read16(cursor_variable_place);
-	test_menu_cursor_variable = cursor_variable_address;
+	ram.test_menu_cursor_variable = cursor_variable_address;
 	line_chosen = 0u;
-	test_check_cursor = 0u;
-	test_menu_lines = cursor_variable_place + 2u;
-	test_page_step++;
+	ram.test_check_cursor = 0u;
+	ram.test_menu_lines = cursor_variable_place + 2u;
+	ram.test_page_step++;
 	return line_chosen;
 }
 
@@ -486,7 +486,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 	{
 		colour_byte = (uint8_t)colour;
 		line_start = tiles;
-		test_print_down = 0u;
+		ram.test_print_down = 0u;
 		for (;;)
 		{
 			text_place = text;
@@ -500,7 +500,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 					break;
 				colour = ((uint32_t)tile << 8) | colour_byte;
 				tiles = test_put_tile(tiles, colour);
-				if (test_print_down == 0u)
+				if (ram.test_print_down == 0u)
 					continue;
 				tiles += 0x3Fu;
 				continue;
@@ -538,7 +538,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 					colour_byte = (uint8_t)colour;
 					continue;
 				case 12:
-					test_print_down++;
+					ram.test_print_down++;
 					continue;
 				}
 			}
@@ -593,7 +593,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 			}
 			L_05E6AE = false;
 			tiles = line_start;
-			if (test_print_down != 0u)
+			if (ram.test_print_down != 0u)
 			{
 				tiles += 3u;
 				continue;
@@ -603,7 +603,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 		}
 		L_05E6C1 = false;
 		tiles = line_start;
-		if (test_print_down != 0u)
+		if (ram.test_print_down != 0u)
 		{
 			tiles += 4u;
 			continue;

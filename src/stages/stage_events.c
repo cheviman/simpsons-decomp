@@ -3,7 +3,7 @@
  *    Description: the stage events: holding the scroll, the waves of enemies
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -23,7 +23,7 @@ void cleared_wave_start(uint16_t object)
 	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
 	if (slot_found)
 		OBJECT(child)->behaviour = object;
-	if (difficulty < 3u)
+	if (ram.difficulty < 3u)
 	{
 		state = OBJECT(object)->state;
 		OBJECT(object)->state = state + 1u;
@@ -50,10 +50,10 @@ void cleared_wave_wait(uint16_t object)
 	enemies_in_play = io_read8(enemies_present);
 	if (enemies_in_play != 0u)
 	{
-		camera_x_held--;
+		ram.camera_x_held--;
 		return;
 	}
-	stage_part = 2u;
+	ram.stage_part = 2u;
 	command = 0x9300u;
 	vector_queue_sound(command);
 	OBJECT(object)->flags = 0u;
@@ -82,7 +82,7 @@ void scroll_lock(uint16_t object)
 	enemies_left = OBJECT(object)->scroll_lock.enemies_left;
 	if (enemies_left < enemies_in_play)
 	{
-		camera_x_held--;
+		ram.camera_x_held--;
 		return;
 	}
 	OBJECT(object)->flags = 0u;
@@ -100,7 +100,7 @@ void enemy_waves_start(uint16_t object)
 	OBJECT(object)->enemy_waves.end_enemies = enemy_waves_end_enemies[(int8_t)wave];
 	wave = (uint32_t)wave << 1;
 	OBJECT(object)->enemy_waves.spawns = TABLE16(object_15_spawn_lists, (int8_t)wave);
-	OBJECT(object)->enemy_waves.next_wave_enemies = TABLE8(enemy_waves_next_wave_enemies, (uint16_t)((int8_t)((uint32_t)wave << 1) + ((player_count - 1u) & 3u)));
+	OBJECT(object)->enemy_waves.next_wave_enemies = TABLE8(enemy_waves_next_wave_enemies, (uint16_t)((int8_t)((uint32_t)wave << 1) + ((ram.player_count - 1u) & 3u)));
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 }
@@ -143,7 +143,7 @@ void enemy_waves_spawn(uint16_t object)
 				OBJECT(enemy)->x = enemy_x;
 				spawn_y = TIMED_SPAWN(spawn)->y;
 				screen_y = (uint32_t)spawn_y << 3;
-				enemy_y = screen_y + camera_y;
+				enemy_y = screen_y + ram.camera_y;
 				OBJECT(enemy)->y = enemy_y;
 				z = TIMED_SPAWN(spawn)->z;
 				enemy_z = z;

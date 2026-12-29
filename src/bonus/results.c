@@ -3,7 +3,7 @@
  *    Description: the bonuses' READY and GO signs, the ranking of the results and the portraits row
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,8 +16,8 @@ void bonus_show_ready(void)
 {
 	uint16_t command = 0, object = 0;
 
-	object = OBJECT_ADDRESS(30);
-	if ((OBJECT(OBJECT_ADDRESS(30))->flags & 0x80u) == 0u)
+	object = ADDRESS(OBJECT_NUMBER(30));
+	if ((OBJECT_NUMBER(30)->flags & 0x80u) == 0u)
 	{
 		OBJECT(object)->flags = 0x80u;
 		OBJECT(object)->x = 0xE8u;
@@ -38,8 +38,8 @@ void bonus_show_go(void)
 	uint16_t type = 0, type_2 = 0;
 	uint32_t type_halfword = 0;
 
-	object = OBJECT_ADDRESS(30);
-	type = (((uint32_t)(uint8_t)OBJECT(OBJECT_ADDRESS(30))->type << 8u) | OBJECT(OBJECT_ADDRESS(30))->state);
+	object = ADDRESS(OBJECT_NUMBER(30));
+	type = (((uint32_t)(uint8_t)OBJECT_NUMBER(30)->type << 8u) | OBJECT_NUMBER(30)->state);
 	go_frames = type;
 	if (type == 0u)
 		return;
@@ -117,10 +117,10 @@ void bonus_results_start(uint16_t *p_x, uint16_t *p_d, uint32_t *p_results_done)
 
 	io_write8(bonus_results_state, 1u);
 	io_write8(results_last_result, 0xFFu);
-	results_boxes_left = 4u;
-	object = OBJECT_ADDRESS(14);
+	ram.results_boxes_left = 4u;
+	object = ADDRESS(OBJECT_NUMBER(14));
 	parent = 0x2310u;
-	results_print_place = 0x2310u;
+	ram.results_print_place = 0x2310u;
 	do
 	{
 		OBJECT(object)->parameter = 0u;
@@ -129,8 +129,8 @@ void bonus_results_start(uint16_t *p_x, uint16_t *p_d, uint32_t *p_results_done)
 		parent += 9u;
 		OBJECT(object)->enemy_class = -1;
 		object += 0xC0u;
-		boxes_left_before = results_boxes_left;
-		results_boxes_left = boxes_left_before - 1u;
+		boxes_left_before = ram.results_boxes_left;
+		ram.results_boxes_left = boxes_left_before - 1u;
 	} while (boxes_left_before != 1u);
 	io_write8(results_place, 1u);
 	old_boxes_placed = io_read8(results_boxes_placed);
@@ -286,8 +286,8 @@ void bonus_results_animate(uint16_t *p_hop_speed_table, uint16_t *p_d, uint32_t 
 	uint16_t box = 0;
 	uint8_t blocked = 0, blocked_2 = 0, hop_2 = 0, hop_3 = 0, boxes_left_before = 0;
 
-	results_typed_boxes_left = 4u;
-	box = OBJECT_ADDRESS(14);
+	ram.results_typed_boxes_left = 4u;
+	box = ADDRESS(OBJECT_NUMBER(14));
 	do
 	{
 		blocked = OBJECT(box)->blocked;
@@ -298,7 +298,7 @@ void bonus_results_animate(uint16_t *p_hop_speed_table, uint16_t *p_d, uint32_t 
 			if (blocked_2 == 1u)
 				OBJECT(box)->bonus_results.text_wait = 4u;
 		}
-		results_number = 0u;
+		ram.results_number = 0u;
 		d = bonus_results_type_text(box, d);
 		hop_2 = OBJECT(box)->bonus_results.hop;
 		hop = hop_2;
@@ -312,8 +312,8 @@ void bonus_results_animate(uint16_t *p_hop_speed_table, uint16_t *p_d, uint32_t 
 			OBJECT(box + 0x60u)->z_speed = (OBJECT(box + 0x60u)->z_speed & 0xFFu) | ((z_speed & 0xFFu) << 8u);
 		}
 		box += 0xC0u;
-		boxes_left_before = results_typed_boxes_left;
-		results_typed_boxes_left = boxes_left_before - 1u;
+		boxes_left_before = ram.results_typed_boxes_left;
+		ram.results_typed_boxes_left = boxes_left_before - 1u;
 	} while (boxes_left_before != 1u);
 	bonus_results_read_places();
 	results_done = 0u;
@@ -345,17 +345,17 @@ void bonus_results_count_points(uint16_t *p_next_print_place, uint16_t *p_d, uin
 	else
 	{
 		io_write8(bonus_results_timer, 4u);
-		results_boxes_left = 4u;
-		box = OBJECT_ADDRESS(14);
-		results_print_place = 0x2411u;
-		results_counts_done = 0u;
+		ram.results_boxes_left = 4u;
+		box = ADDRESS(OBJECT_NUMBER(14));
+		ram.results_print_place = 0x2411u;
+		ram.results_counts_done = 0u;
 		do
 		{
 			points_shown_2 = OBJECT(box)->bonus_results.points_shown;
 			points_shown = points_shown_2 + 1u;
 			if (points_shown == (uint8_t)OBJECT(box - 0x540u)->type)
 			{
-				results_counts_done++;
+				ram.results_counts_done++;
 				target_dy = (uint8_t)(OBJECT(box)->target_dy >> 8u);
 				if (target_dy == 0u)
 				{
@@ -374,15 +374,15 @@ void bonus_results_count_points(uint16_t *p_next_print_place, uint16_t *p_d, uin
 				players_done = (uint8_t)d_2;
 				look = OBJECT(box)->bonus_results.look;
 			}
-			next_print_place = results_print_place + 9u;
-			results_print_place = next_print_place;
+			next_print_place = ram.results_print_place + 9u;
+			ram.results_print_place = next_print_place;
 			box += 0xC0u;
-			boxes_left_before = results_boxes_left;
-			results_boxes_left = boxes_left_before - 1u;
+			boxes_left_before = ram.results_boxes_left;
+			ram.results_boxes_left = boxes_left_before - 1u;
 		} while (boxes_left_before != 1u);
 		command = 0x801u;
 		vector_queue_sound(command);
-		players_done = results_counts_done;
+		players_done = ram.results_counts_done;
 		bonus_results_read_places();
 		if (players_done == 4u)
 		{
@@ -404,10 +404,10 @@ void bonus_results_count_points(uint16_t *p_next_print_place, uint16_t *p_d, uin
 /* The bonuses' results: keeps the four players' places (for bonus 1's flight waits). */
 void bonus_results_read_places(void)
 {
-	results_marge_place = OBJECT(OBJECT_ADDRESS(14))->bonus_results.place;
-	results_homer_place = OBJECT(OBJECT_ADDRESS(16))->bonus_results.place;
-	results_bart_place = OBJECT(OBJECT_ADDRESS(18))->bonus_results.place;
-	results_lisa_place = OBJECT(OBJECT_ADDRESS(20))->bonus_results.place;
+	ram.results_marge_place = OBJECT_NUMBER(14)->bonus_results.place;
+	ram.results_homer_place = OBJECT_NUMBER(16)->bonus_results.place;
+	ram.results_bart_place = OBJECT_NUMBER(18)->bonus_results.place;
+	ram.results_lisa_place = OBJECT_NUMBER(20)->bonus_results.place;
 }
 
 /* The bonuses' results: finds the best result not placed yet and puts every player who has it in that
@@ -420,37 +420,37 @@ void bonus_results_place_next(uint16_t *p_sign_kind, uint16_t *p_d)
 	uint8_t type = 0, placed_before = 0, players_left_before = 0, look_3 = 0, result_to_place = 0, current_place = 0, old_boxes_placed = 0, boxes_left_before = 0, boxes_placed = 0, old_place = 0;
 	uint32_t kind_halfword = 0;
 
-	placed_sign = sign_kind;
-	placed_count = 0u;
-	placed_result = 0u;
+	ram.placed_sign = sign_kind;
+	ram.placed_count = 0u;
+	ram.placed_result = 0u;
 	players_left = 4u;
-	object = OBJECT_ADDRESS(0);
+	object = ADDRESS(OBJECT_NUMBER(0));
 	do
 	{
 		type = OBJECT(object)->type;
 		result = type;
 		placed_before = io_read8(results_last_result);
-		if (result < placed_before && placed_result <= result)
+		if (result < placed_before && ram.placed_result <= result)
 		{
-			placed_count++;
-			placed_result = result;
+			ram.placed_count++;
+			ram.placed_result = result;
 		}
 		object += 0xC0u;
 		players_left_before = players_left;
 		players_left = players_left_before - 1u;
 	} while (players_left_before != 1u);
-	if (placed_count != 0u)
+	if (ram.placed_count != 0u)
 	{
-		io_write8(results_last_result, placed_result);
-		placed_count = 0u;
-		placed_result = 4u;
-		box = OBJECT_ADDRESS(14);
+		io_write8(results_last_result, ram.placed_result);
+		ram.placed_count = 0u;
+		ram.placed_result = 4u;
+		box = ADDRESS(OBJECT_NUMBER(14));
 		sign_kind = 0x78u;
 		do
 		{
 			look_3 = OBJECT(box)->bonus_results.look;
 			look = look_3;
-			placed_count++;
+			ram.placed_count++;
 			result_to_place = io_read8(results_last_result);
 			if ((uint8_t)OBJECT(box - 0x540u)->type == result_to_place)
 			{
@@ -462,7 +462,7 @@ void bonus_results_place_next(uint16_t *p_sign_kind, uint16_t *p_d)
 				OBJECT(box + 0x60u)->y = 0x60u;
 				OBJECT(box)->z = 0xD0u;
 				OBJECT(box + 0x60u)->z = 0xD0u;
-				kind = placed_sign;
+				kind = ram.placed_sign;
 				OBJECT(box)->kind = (uint8_t)(kind >> 8u);
 				OBJECT(box)->animation = (uint8_t)kind;
 				kind_halfword = kind + 5u;
@@ -494,12 +494,12 @@ void bonus_results_place_next(uint16_t *p_sign_kind, uint16_t *p_d)
 			}
 			box += 0xC0u;
 			sign_kind += 0x48u;
-			boxes_left_before = placed_result;
-			placed_result = boxes_left_before - 1u;
+			boxes_left_before = ram.placed_result;
+			ram.placed_result = boxes_left_before - 1u;
 		} while (boxes_left_before != 1u);
 		boxes_placed = io_read8(results_boxes_placed);
 		placed = boxes_placed;
-		if (placed == placed_count)
+		if (placed == ram.placed_count)
 			placed = 5u;
 		else
 			placed++;
@@ -524,9 +524,9 @@ void bonus_show_player_portraits(void)
 	uint8_t current_look = 0, look_before = 0, kind_2 = 0, state = 0, results_state = 0;
 	uint16_t portrait_offset = 0, portrait_x = 0, portrait_y = 0;
 
-	bonus_portrait_player = 0u;
-	portrait = OBJECT_ADDRESS(14);
-	player_bits = players_playing;
+	ram.bonus_portrait_player = 0u;
+	portrait = ADDRESS(OBJECT_NUMBER(14));
+	player_bits = ram.players_playing;
 	do
 	{
 		player_bits_left = player_bits;
@@ -561,10 +561,10 @@ void bonus_show_player_portraits(void)
 						OBJECT(portrait)->kind = (uint8_t)(kind >> 8u);
 						OBJECT(portrait)->animation = (uint8_t)kind;
 						OBJECT(portrait)->flags = 0x80u;
-						portrait_offset = bonus_portrait_player * 0x48u;
-						portrait_x = portrait_offset + bonus_draw_x;
+						portrait_offset = ram.bonus_portrait_player * 0x48u;
+						portrait_x = portrait_offset + ram.bonus_draw_x;
 						OBJECT(portrait)->x = portrait_x;
-						portrait_y = bonus_draw_y;
+						portrait_y = ram.bonus_draw_y;
 						OBJECT(portrait)->y = portrait_y;
 						OBJECT(portrait)->z = 0u;
 					}
@@ -574,8 +574,8 @@ void bonus_show_player_portraits(void)
 		else if ((player_bits & 1u) != 0u)
 		{
 			OBJECT(portrait)->state = 0xFFu;
-			portrait_kind = bonus_portrait_player + 0xAu;
-			saved_portrait_animation = portrait_animation;
+			portrait_kind = ram.bonus_portrait_player + 0xAu;
+			saved_portrait_animation = ram.portrait_animation;
 			kind = ((uint32_t)portrait_kind << 8) | saved_portrait_animation;
 			leftover_y = kind;
 			look = 3u;
@@ -583,10 +583,10 @@ void bonus_show_player_portraits(void)
 			OBJECT(portrait)->kind = (uint8_t)(kind >> 8u);
 			OBJECT(portrait)->animation = (uint8_t)kind;
 			OBJECT(portrait)->flags = 0x80u;
-			portrait_offset = bonus_portrait_player * 0x48u;
-			portrait_x = portrait_offset + bonus_draw_x;
+			portrait_offset = ram.bonus_portrait_player * 0x48u;
+			portrait_x = portrait_offset + ram.bonus_draw_x;
 			OBJECT(portrait)->x = portrait_x;
-			portrait_y = bonus_draw_y;
+			portrait_y = ram.bonus_draw_y;
 			OBJECT(portrait)->y = portrait_y;
 			OBJECT(portrait)->z = 0u;
 		}
@@ -599,17 +599,17 @@ void bonus_show_player_portraits(void)
 			OBJECT(portrait)->kind = (uint8_t)(kind >> 8u);
 			OBJECT(portrait)->animation = (uint8_t)kind;
 			OBJECT(portrait)->flags = 0x80u;
-			portrait_offset = bonus_portrait_player * 0x48u;
-			portrait_x = portrait_offset + bonus_draw_x;
+			portrait_offset = ram.bonus_portrait_player * 0x48u;
+			portrait_x = portrait_offset + ram.bonus_draw_x;
 			OBJECT(portrait)->x = portrait_x;
-			portrait_y = bonus_draw_y;
+			portrait_y = ram.bonus_draw_y;
 			OBJECT(portrait)->y = portrait_y;
 			OBJECT(portrait)->z = 0u;
 		}
 		player_bits = player_bits_left >> 1;
 		portrait += 0xC0u;
-		bonus_portrait_player++;
-	} while (bonus_portrait_player != 4u);
+		ram.bonus_portrait_player++;
+	} while (ram.bonus_portrait_player != 4u);
 }
 
 /* The bonuses' results: types a box's text one letter every 4 frames into the tile RAM ('$' moves, '%'
@@ -659,9 +659,9 @@ uint16_t bonus_results_type_text(uint16_t box, uint16_t move)
 		OBJECT(box)->bonus_results.text = text;
 		if (character == 0x25u)
 		{
-			points = results_number;
+			points = ram.results_number;
 			text_cursor_3 = OBJECT(box)->bonus_results.text_cursor;
-			results_print_place = text_cursor_3;
+			ram.results_print_place = text_cursor_3;
 			move = (move & 0xFFu) | ((uint32_t)points << 8);
 			move = bonus_results_print_number(move);
 		}
@@ -690,7 +690,7 @@ uint16_t bonus_results_print_number(uint16_t number)
 
 	number_left = (uint8_t)(number >> 8);
 	b = (uint8_t)number;
-	place = results_print_place + 1u;
+	place = ram.results_print_place + 1u;
 	if (number_left < 0xAu)
 	{
 		io_write8(place, number_left);
@@ -747,18 +747,18 @@ void bonus_first_player_in_game(uint16_t *p_first_player, uint32_t *p_no_player)
 	uint16_t first_player = 0;
 	uint8_t bits_before = 0, slots_left_before = 0, first_player_number = 0;
 
-	player_bits = players_playing;
-	first_player_slots_left = 4u;
+	player_bits = ram.players_playing;
+	ram.first_player_slots_left = 4u;
 	do
 	{
 		bits_before = player_bits;
 		player_bits = bits_before >> 1;
 		if (bits_before & 1u)
 			break;
-		slots_left_before = first_player_slots_left;
-		first_player_slots_left = slots_left_before - 1u;
+		slots_left_before = ram.first_player_slots_left;
+		ram.first_player_slots_left = slots_left_before - 1u;
 	} while (slots_left_before != 1u);
-	first_player_number = 4u - first_player_slots_left;
+	first_player_number = 4u - ram.first_player_slots_left;
 	no_player = first_player_number >> 7;
 	first_player = ((uint32_t)first_player_number << 8) | player_bits;
 	*p_first_player = first_player;

@@ -3,7 +3,7 @@
  *    Description: speeds from a direction, the sine tables, the direction from one object to another
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -46,7 +46,7 @@ uint16_t scaled_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 	uint16_t sine_product = 0, sine_sixteenths = 0, negated_sine = 0;
 
 	direction = (uint8_t)(heading >> 8);
-	sine_direction = direction;
+	ram.sine_direction = direction;
 	direction &= 0x7Fu;
 	if ((direction & 0x40u) != 0u)
 		direction = 0u - ((direction & 0x3Fu) - 0x40u);
@@ -60,7 +60,7 @@ uint16_t scaled_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 	sine_sixteenths = (uint16_t)(((uint32_t)sine << 8) | (heading & 0xFFu)) >> 4;
 	scaled_low = (uint8_t)sine_sixteenths;
 	scaled_high = (uint8_t)(sine_sixteenths >> 8);
-	if ((int8_t)sine_direction < 0)
+	if ((int8_t)ram.sine_direction < 0)
 	{
 		negated_sine = 0u - (((uint32_t)scaled_high << 8) | (scaled_low & 0xFFu));
 		scaled_low = (uint8_t)negated_sine;
@@ -90,14 +90,14 @@ uint16_t walk_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 	uint16_t sine_speed = 0, negated_speed = 0;
 
 	direction = (uint8_t)(heading >> 8);
-	sine_direction = direction;
+	ram.sine_direction = direction;
 	direction &= 0x7Fu;
 	if ((direction & 0x40u) != 0u)
 		direction = 0u - ((direction & 0x3Fu) - 0x40u);
 	sine_speed = (uint32_t)mem_read8(quarter_wave + (int8_t)direction) << 4;
 	speed_high = (uint8_t)(sine_speed >> 8);
 	speed_low = (uint8_t)sine_speed;
-	if ((int8_t)sine_direction < 0)
+	if ((int8_t)ram.sine_direction < 0)
 	{
 		negated_speed = 0u - (((uint32_t)speed_high << 8) | speed_low);
 		speed_high = (uint8_t)(negated_speed >> 8);
@@ -149,26 +149,26 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 	x_difference = beside_x - own_x;
 	difference_high = (uint8_t)(x_difference >> 8);
 	difference_low = (uint8_t)x_difference;
-	direction_dx_sign = difference_high;
+	ram.direction_dx_sign = difference_high;
 	signed_x_difference = ((uint32_t)difference_high << 8) | difference_low;
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
-	direction_dx = x_distance;
+	ram.direction_dx = x_distance;
 	other_y = OBJECT(other)->y;
 	own_y = OBJECT(object)->y;
 	y_difference = other_y - own_y;
 	difference_high = (uint8_t)(y_difference >> 8);
-	direction_dy_sign = difference_high;
+	ram.direction_dy_sign = difference_high;
 	signed_y_difference = ((uint32_t)difference_high << 8) | (uint8_t)y_difference;
 	y_distance = signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference;
 	difference_high = (uint8_t)(y_distance >> 8);
 	difference_low = (uint8_t)y_distance;
-	direction_dy = ((uint32_t)difference_high << 8) | difference_low;
-	if (direction_dx < (uint16_t)(((uint32_t)difference_high << 8) | difference_low))
+	ram.direction_dy = ((uint32_t)difference_high << 8) | difference_low;
+	if (ram.direction_dx < (uint16_t)(((uint32_t)difference_high << 8) | difference_low))
 	{
 		shifts = 6u;
-		while (direction_dy_high != 0u)
+		while (ram.direction_dy_high != 0u)
 		{
-			direction_dy = direction_dy >> 1;
+			ram.direction_dy = ram.direction_dy >> 1;
 			shifts--;
 		}
 		if (shifts != 0u)
@@ -177,7 +177,7 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 			{
 				do
 				{
-					direction_dx = (uint32_t)direction_dx << 1;
+					ram.direction_dx = (uint32_t)ram.direction_dx << 1;
 					shifts_left_2 = shifts;
 					shifts = shifts_left_2 - 1u;
 				} while (shifts_left_2 != 1u);
@@ -186,20 +186,20 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 			{
 				do
 				{
-					direction_dx = direction_dx >> 1;
+					ram.direction_dx = ram.direction_dx >> 1;
 					shifts_to_go_2 = shifts + 1u;
 					shifts = shifts_to_go_2;
 				} while (shifts_to_go_2 != 0u);
 			}
 		}
-		angle = 0u - (arctangents[konami_divx(direction_dx, direction_dy_low)] - 0x40u);
+		angle = 0u - (arctangents[konami_divx(ram.direction_dx, ram.direction_dy_low)] - 0x40u);
 	}
 	else
 	{
 		shifts = 6u;
-		while (direction_dx_high != 0u)
+		while (ram.direction_dx_high != 0u)
 		{
-			direction_dx = direction_dx >> 1;
+			ram.direction_dx = ram.direction_dx >> 1;
 			shifts--;
 		}
 		if (shifts != 0u)
@@ -208,7 +208,7 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 			{
 				do
 				{
-					direction_dy = (uint32_t)direction_dy << 1;
+					ram.direction_dy = (uint32_t)ram.direction_dy << 1;
 					shifts_left = shifts;
 					shifts = shifts_left - 1u;
 				} while (shifts_left != 1u);
@@ -217,23 +217,23 @@ uint16_t direction_to_beside(uint16_t object, uint16_t other, uint8_t x_offset)
 			{
 				do
 				{
-					direction_dy = direction_dy >> 1;
+					ram.direction_dy = ram.direction_dy >> 1;
 					shifts_to_go = shifts + 1u;
 					shifts = shifts_to_go;
 				} while (shifts_to_go != 0u);
 			}
 		}
-		angle = arctangents[konami_divx(direction_dy, direction_dx_low)];
+		angle = arctangents[konami_divx(ram.direction_dy, ram.direction_dx_low)];
 	}
-	if (direction_dx_sign >= 0)
+	if (ram.direction_dx_sign >= 0)
 	{
-		if (direction_dy_sign < 0)
+		if (ram.direction_dy_sign < 0)
 			angle = 0u - angle;
 		direction = ((uint32_t)angle << 8) | saved_x_offset;
 		return direction;
 	}
 	angle += 0x80u;
-	if (direction_dy_sign >= 0)
+	if (ram.direction_dy_sign >= 0)
 		angle = 0u - angle;
 	direction = ((uint32_t)angle << 8) | saved_x_offset;
 	return direction;
@@ -254,26 +254,26 @@ uint16_t direction_to(uint16_t object, uint16_t other)
 	own_x = OBJECT(object)->x;
 	x_difference = other_x - own_x;
 	difference_high = (uint8_t)(x_difference >> 8);
-	direction_dx_sign = difference_high;
+	ram.direction_dx_sign = difference_high;
 	signed_x_difference = ((uint32_t)difference_high << 8) | (uint8_t)x_difference;
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
-	direction_dx = x_distance;
+	ram.direction_dx = x_distance;
 	other_y = OBJECT(other)->y;
 	own_y = OBJECT(object)->y;
 	y_difference = other_y - own_y;
 	difference_high = (uint8_t)(y_difference >> 8);
-	direction_dy_sign = difference_high;
+	ram.direction_dy_sign = difference_high;
 	signed_y_difference = ((uint32_t)difference_high << 8) | (uint8_t)y_difference;
 	y_distance = signed_y_difference >> 15 ? 0u - signed_y_difference : signed_y_difference;
 	difference_high = (uint8_t)(y_distance >> 8);
 	difference_low = (uint8_t)y_distance;
-	direction_dy = ((uint32_t)difference_high << 8) | difference_low;
-	if (direction_dx < (uint16_t)(((uint32_t)difference_high << 8) | difference_low))
+	ram.direction_dy = ((uint32_t)difference_high << 8) | difference_low;
+	if (ram.direction_dx < (uint16_t)(((uint32_t)difference_high << 8) | difference_low))
 	{
 		shifts = 6u;
-		while (direction_dy_high != 0u)
+		while (ram.direction_dy_high != 0u)
 		{
-			direction_dy = direction_dy >> 1;
+			ram.direction_dy = ram.direction_dy >> 1;
 			shifts--;
 		}
 		if (shifts != 0u)
@@ -282,7 +282,7 @@ uint16_t direction_to(uint16_t object, uint16_t other)
 			{
 				do
 				{
-					direction_dx = (uint32_t)direction_dx << 1;
+					ram.direction_dx = (uint32_t)ram.direction_dx << 1;
 					shifts_left_2 = shifts;
 					shifts = shifts_left_2 - 1u;
 				} while (shifts_left_2 != 1u);
@@ -291,20 +291,20 @@ uint16_t direction_to(uint16_t object, uint16_t other)
 			{
 				do
 				{
-					direction_dx = direction_dx >> 1;
+					ram.direction_dx = ram.direction_dx >> 1;
 					shifts_to_go_2 = shifts + 1u;
 					shifts = shifts_to_go_2;
 				} while (shifts_to_go_2 != 0u);
 			}
 		}
-		angle = 0u - (arctangents[konami_divx(direction_dx, direction_dy_low)] - 0x40u);
+		angle = 0u - (arctangents[konami_divx(ram.direction_dx, ram.direction_dy_low)] - 0x40u);
 	}
 	else
 	{
 		shifts = 6u;
-		while (direction_dx_high != 0u)
+		while (ram.direction_dx_high != 0u)
 		{
-			direction_dx = direction_dx >> 1;
+			ram.direction_dx = ram.direction_dx >> 1;
 			shifts--;
 		}
 		if (shifts != 0u)
@@ -313,7 +313,7 @@ uint16_t direction_to(uint16_t object, uint16_t other)
 			{
 				do
 				{
-					direction_dy = (uint32_t)direction_dy << 1;
+					ram.direction_dy = (uint32_t)ram.direction_dy << 1;
 					shifts_left = shifts;
 					shifts = shifts_left - 1u;
 				} while (shifts_left != 1u);
@@ -322,23 +322,23 @@ uint16_t direction_to(uint16_t object, uint16_t other)
 			{
 				do
 				{
-					direction_dy = direction_dy >> 1;
+					ram.direction_dy = ram.direction_dy >> 1;
 					shifts_to_go = shifts + 1u;
 					shifts = shifts_to_go;
 				} while (shifts_to_go != 0u);
 			}
 		}
-		angle = arctangents[konami_divx(direction_dy, direction_dx_low)];
+		angle = arctangents[konami_divx(ram.direction_dy, ram.direction_dx_low)];
 	}
-	if (direction_dx_sign >= 0)
+	if (ram.direction_dx_sign >= 0)
 	{
-		if (direction_dy_sign < 0)
+		if (ram.direction_dy_sign < 0)
 			angle = 0u - angle;
 		direction = ((uint32_t)angle << 8) | direction_low;
 		return direction;
 	}
 	angle += 0x80u;
-	if (direction_dy_sign >= 0)
+	if (ram.direction_dy_sign >= 0)
 		angle = 0u - angle;
 	direction = ((uint32_t)angle << 8) | direction_low;
 	return direction;

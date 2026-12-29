@@ -3,7 +3,7 @@
  *    Description: the scripted scenes' placements and the blanked places of absent players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -66,21 +66,21 @@ void blank_absent_player(uint16_t player_and_blank)
 	uint8_t columns_left = 0, rows_left = 0;
 	uint16_t blank = 0, height_at = 0, tile_at = 0, colour_at = 0, tile_place = 0;
 
-	blank_player = player_and_blank >> 8;
+	ram.blank_player = player_and_blank >> 8;
 	blank = absent_player_blanks[player_and_blank & 0x7Fu];
-	blank_width = PLAYER_BLANK(blank)->width;
+	ram.blank_width = PLAYER_BLANK(blank)->width;
 	height_at = blank + 1u;
-	blank_rows_left = PLAYER_BLANK(height_at - 0x1u)->height;
+	ram.blank_rows_left = PLAYER_BLANK(height_at - 0x1u)->height;
 	tile_at = height_at + 1u;
 	colour_at = tile_at + 1u;
 	colour = PLAYER_BLANK(colour_at - 0x3u)->colour;
 	saved_tile_or_colour = PLAYER_BLANK(tile_at - 0x2u)->tile;
-	place = PLAYER_BLANK(colour_at + (int8_t)((uint32_t)blank_player << 1) - 0x3u)->marge_place;
+	place = PLAYER_BLANK(colour_at + (int8_t)((uint32_t)ram.blank_player << 1) - 0x3u)->marge_place;
 	tile = saved_tile_or_colour;
 	do
 	{
 		saved_tile_or_colour = tile;
-		blank_columns_left = blank_width;
+		ram.blank_columns_left = ram.blank_width;
 		tile = saved_tile_or_colour;
 		do
 		{
@@ -88,13 +88,13 @@ void blank_absent_player(uint16_t player_and_blank)
 			tile_place = place;
 			place = tile_place + 1u;
 			mem_write8(tile_place, tile);
-			columns_left = blank_columns_left;
-			blank_columns_left = columns_left - 1u;
+			columns_left = ram.blank_columns_left;
+			ram.blank_columns_left = columns_left - 1u;
 		} while (columns_left != 1u);
 		saved_tile_or_colour = colour;
-		place += (int8_t)(0x40u - blank_width);
+		place += (int8_t)(0x40u - ram.blank_width);
 		colour = saved_tile_or_colour;
-		rows_left = blank_rows_left;
-		blank_rows_left = rows_left - 1u;
+		rows_left = ram.blank_rows_left;
+		ram.blank_rows_left = rows_left - 1u;
 	} while (rows_left != 1u);
 }

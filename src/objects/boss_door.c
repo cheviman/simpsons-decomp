@@ -3,7 +3,7 @@
  *    Description: the door stage 3's boss comes out of
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -63,7 +63,7 @@ uint16_t boss_door_stage_8(uint16_t object)
 		states = boss_door_set_up(object);
 		break;
 	}
-	camera_x_now = camera_x;
+	camera_x_now = ram.camera_x;
 	if ((int16_t)camera_x_now >= 0x320)
 		OBJECT(object)->flags = 0u;
 	return states;
@@ -87,13 +87,13 @@ uint16_t boss_door_set_up(uint16_t object)
 		OBJECT(other_half)->type = -0xC;
 		OBJECT(object)->boss_door.other_half = other_half;
 		OBJECT(object)->flags = 0x80u;
-		door_x = 0x2E0u - camera_x;
+		door_x = 0x2E0u - ram.camera_x;
 		OBJECT(object)->x = door_x;
-		other_half_x = 0x2E8u - camera_x;
+		other_half_x = 0x2E8u - ram.camera_x;
 		OBJECT(other_half)->x = other_half_x;
-		door_y = 0x108u + camera_y;
+		door_y = 0x108u + ram.camera_y;
 		OBJECT(object)->y = door_y;
-		other_half_y = 0xC8u + camera_y;
+		other_half_y = 0xC8u + ram.camera_y;
 		OBJECT(other_half)->y = other_half_y;
 		OBJECT(object)->z = 0xFFE0u;
 		OBJECT(other_half)->z = 0x20u;
@@ -164,13 +164,13 @@ uint16_t boss_door_stage_8_set_up(uint16_t object)
 	{
 		OBJECT(object)->boss_door.other_half = other_half;
 		OBJECT(object)->flags = 0x80u;
-		door_x = 0x330u - camera_x;
+		door_x = 0x330u - ram.camera_x;
 		OBJECT(object)->x = door_x;
-		other_half_x = 0x328u - camera_x;
+		other_half_x = 0x328u - ram.camera_x;
 		OBJECT(other_half)->x = other_half_x;
-		door_y = 0xD0u + camera_y;
+		door_y = 0xD0u + ram.camera_y;
 		OBJECT(object)->y = door_y;
-		other_half_y = 0x90u + camera_y;
+		other_half_y = 0x90u + ram.camera_y;
 		OBJECT(other_half)->y = other_half_y;
 		OBJECT(object)->z = 0xFFE0u;
 		OBJECT(other_half)->z = 0x20u;

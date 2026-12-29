@@ -3,7 +3,7 @@
  *    Description: the players' states: standing, walking, jumping, attacks, weapons, carrying, team moves, hit reactions, losing a life
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -62,7 +62,7 @@ void player_team_move(uint16_t player)
 										}
 									}
 									L_0391EB = false;
-									team_animation_base = animation_base;
+									ram.team_animation_base = animation_base;
 									walk_velocities = team_move_animation_offsets_ADDRESS;
 									team_move_number = OBJECT(player)->player.team_move_number;
 									kind = OBJECT(player)->kind;
@@ -85,7 +85,7 @@ void player_team_move(uint16_t player)
 									}
 									for (;;)
 									{
-										if (L_039216 || L_0386E1 || (int8_t)random_number >= 0)
+										if (L_039216 || L_0386E1 || (int8_t)ram.random_number >= 0)
 										{
 											if (L_039216 || !L_0386E1)
 											{
@@ -148,7 +148,7 @@ void player_team_move(uint16_t player)
 								}
 								if (L_0391EB)
 									break;
-								OBJECT(player)->animation = animation_offset + team_animation_base;
+								OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 								L_039205 = true;
 							}
 						} while (L_0391EB);
@@ -260,7 +260,7 @@ void player_team_move(uint16_t player)
 							break;
 						if (L_0386E1)
 							break;
-						if ((frame_count & 0xFu) == 0u)
+						if ((ram.frame_count & 0xFu) == 0u)
 						{
 							z_low = 0x11u;
 							OBJECT(player)->damage = 4u;
@@ -284,7 +284,7 @@ void player_team_move(uint16_t player)
 								{
 									controls_pressed_4 = OBJECT(player)->player.controls_pressed;
 									controls_pressed_5 = OBJECT(teammate)->player.controls_pressed;
-									team_attack_pressed = (controls_pressed_4 | controls_pressed_5) & 0x10u;
+									ram.team_attack_pressed = (controls_pressed_4 | controls_pressed_5) & 0x10u;
 									controls_3 = OBJECT(player)->player.controls;
 									walk_controls = controls_3;
 									team_direction_2 = OBJECT(player)->player.team_direction;
@@ -296,7 +296,7 @@ void player_team_move(uint16_t player)
 										if (L_038365 || !L_03836A)
 										{
 											L_038365 = false;
-											walk_controls = (walk_controls & 0xEFu) | team_attack_pressed;
+											walk_controls = (walk_controls & 0xEFu) | ram.team_attack_pressed;
 										}
 										L_03836A = false;
 										active_controls = walk_controls & 0x1Fu;
@@ -626,16 +626,16 @@ void player_walk(uint16_t velocities, uint16_t player, uint16_t joystick)
 	OBJECT(player)->x_speed = walk_x_speed;
 	if (walk_x_speed != 0u)
 	{
-		walk_facing = x_speed_high & 0x40u;
+		ram.walk_facing = x_speed_high & 0x40u;
 		attributes = OBJECT(player)->attributes;
-		OBJECT(player)->attributes = (attributes & 0xBFu) | walk_facing;
+		OBJECT(player)->attributes = (attributes & 0xBFu) | ram.walk_facing;
 		teamed = OBJECT(player)->player.teamed;
 		if ((int8_t)teamed < 0)
 		{
 			partner = OBJECT(player)->player.partner;
 			teammate = partner;
 			attributes_2 = OBJECT(teammate)->attributes;
-			OBJECT(teammate)->attributes = (attributes_2 & 0xBFu) | walk_facing;
+			OBJECT(teammate)->attributes = (attributes_2 & 0xBFu) | ram.walk_facing;
 		}
 	}
 	player_request_scroll(velocity, player);
@@ -712,7 +712,7 @@ void player_walk(uint16_t velocities, uint16_t player, uint16_t joystick)
 		player_team_follow(teammate, player);
 		kind = OBJECT(teammate)->kind;
 		owner_kind = kind;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_2 = OBJECT(player)->kind;
 			owner_kind = kind_2;
@@ -750,7 +750,7 @@ void player_walk(uint16_t velocities, uint16_t player, uint16_t joystick)
 			animation_base = 0xF8u;
 		}
 		OBJECT(player)->player.player_state = attack_state;
-		team_animation_base = animation_base;
+		ram.team_animation_base = animation_base;
 		velocity = team_move_animation_offsets_ADDRESS;
 		team_move_number_3 = OBJECT(player)->player.team_move_number;
 		kind_3 = OBJECT(player)->kind;
@@ -758,7 +758,7 @@ void player_walk(uint16_t velocities, uint16_t player, uint16_t joystick)
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry < 0)
 			continue;
-		OBJECT(player)->animation = animation_offset + team_animation_base;
+		OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 	}
 	player_team_split(teammate, player);
 	OBJECT(teammate)->flags = 0xC0u;
@@ -828,7 +828,7 @@ void player_team_jump(uint16_t player)
 		player_team_follow(teammate, player);
 		kind = OBJECT(teammate)->kind;
 		owner_kind = kind;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_2 = OBJECT(player)->kind;
 			owner_kind = kind_2;
@@ -878,20 +878,20 @@ void player_team_jump(uint16_t player)
 			animation_base = 0xF8u;
 		}
 		OBJECT(player)->player.player_state = attack_state;
-		team_animation_base = animation_base;
+		ram.team_animation_base = animation_base;
 		velocity = team_move_animation_offsets_ADDRESS;
 		team_move_number_4 = OBJECT(player)->player.team_move_number;
 		kind_3 = OBJECT(player)->kind;
 		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)team_move_number_4 << 1) << 1) + kind_3))];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
-			OBJECT(player)->animation = animation_offset + team_animation_base;
+			OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 		partner_2 = OBJECT(player)->player.partner;
 		teammate = partner_2;
 		player_team_follow(teammate, player);
 		kind = OBJECT(teammate)->kind;
 		owner_kind = kind;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_2 = OBJECT(player)->kind;
 			owner_kind = kind_2;
@@ -930,20 +930,20 @@ void player_team_start_fall(uint16_t player)
 	animation_base = 0xF4u;
 	for (;;)
 	{
-		team_animation_base = animation_base;
+		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
 		team_move_number = OBJECT(player)->player.team_move_number;
 		kind = OBJECT(player)->kind;
 		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)team_move_number << 1) << 1) + kind))];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
-			OBJECT(player)->animation = animation_offset + team_animation_base;
+			OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 		partner = OBJECT(player)->player.partner;
 		teammate = partner;
 		player_team_follow(teammate, player);
 		kind_2 = OBJECT(teammate)->kind;
 		owner_kind = kind_2;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_3 = OBJECT(player)->kind;
 			owner_kind = kind_3;
@@ -1075,7 +1075,7 @@ void player_team_fall(uint16_t player)
 		player_team_follow(teammate, player);
 		kind_2 = OBJECT(teammate)->kind;
 		owner_kind = kind_2;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_3 = OBJECT(player)->kind;
 			owner_kind = kind_3;
@@ -1125,20 +1125,20 @@ void player_team_fall(uint16_t player)
 			animation_base = 0xF8u;
 		}
 		OBJECT(player)->player.player_state = attack_state;
-		team_animation_base = animation_base;
+		ram.team_animation_base = animation_base;
 		velocity = team_move_animation_offsets_ADDRESS;
 		team_move_number_4 = OBJECT(player)->player.team_move_number;
 		kind_4 = OBJECT(player)->kind;
 		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)team_move_number_4 << 1) << 1) + kind_4))];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
-			OBJECT(player)->animation = animation_offset + team_animation_base;
+			OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 		partner_2 = OBJECT(player)->player.partner;
 		teammate = partner_2;
 		player_team_follow(teammate, player);
 		kind_2 = OBJECT(teammate)->kind;
 		owner_kind = kind_2;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_3 = OBJECT(player)->kind;
 			owner_kind = kind_3;
@@ -1562,7 +1562,7 @@ void player_choose_attack(uint16_t player)
 	}
 	hit_by = OBJECT(player)->hit_by;
 	hit_object = hit_by;
-	if (hit_object < OBJECT_ADDRESS(14) || hit_object >= OBJECT_ADDRESS(22))
+	if (hit_object < ADDRESS(OBJECT_NUMBER(14)) || hit_object >= ADDRESS(OBJECT_NUMBER(22)))
 	{
 		player_plain_attack(player);
 		return;
@@ -2110,7 +2110,7 @@ void player_jump_attack(uint16_t y, uint16_t player)
 	{
 		floor_z = OBJECT(player)->floor_z;
 		z = OBJECT(player)->z;
-		if ((int16_t)z <= (int16_t)(floor_z + 0x1Eu) || (frame_count & 7u) != 0u)
+		if ((int16_t)z <= (int16_t)(floor_z + 0x1Eu) || (ram.frame_count & 7u) != 0u)
 		{
 			OBJECT(player)->damage = 0u;
 			OBJECT(player)->attack = 0u;
@@ -2271,7 +2271,7 @@ void player_attack_end(uint16_t animation_offsets, uint16_t player)
 			player_team_follow(teammate, player);
 			kind = OBJECT(teammate)->kind;
 			owner_kind = kind;
-			if ((int8_t)random_number < 0)
+			if ((int8_t)ram.random_number < 0)
 			{
 				kind_2 = OBJECT(player)->kind;
 				owner_kind = kind_2;
@@ -2309,7 +2309,7 @@ void player_attack_end(uint16_t animation_offsets, uint16_t player)
 				animation_base = 0xF8u;
 			}
 			OBJECT(player)->player.player_state = attack_state;
-			team_animation_base = animation_base;
+			ram.team_animation_base = animation_base;
 			animation_offsets = team_move_animation_offsets_ADDRESS;
 			team_move_number_3 = OBJECT(player)->player.team_move_number;
 			kind_3 = OBJECT(player)->kind;
@@ -2317,7 +2317,7 @@ void player_attack_end(uint16_t animation_offsets, uint16_t player)
 			animation_offset = animation_entry;
 			if ((int8_t)animation_entry < 0)
 				continue;
-			OBJECT(player)->animation = animation_offset + team_animation_base;
+			OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 		}
 		player_team_split(teammate, player);
 		OBJECT(teammate)->flags = 0xC0u;
@@ -3043,7 +3043,7 @@ void player_die(uint16_t player)
 	player_stop(player);
 	command = 0x1A00u;
 	vector_queue_sound(command);
-	rank_time_step = 0u;
+	ram.rank_time_step = 0u;
 	lives_address = io_read16(running_player_values);
 	lives_word = mem_read16(lives_address);
 	lives_low = (uint8_t)lives_word;
@@ -3090,8 +3090,8 @@ void player_lose_life(uint16_t player)
 	OBJECT(player)->player.state_timer = state_timer - 1u;
 	if (state_timer == 1u)
 	{
-		camera_wait_frames = 0u;
-		rank_frames = 0u;
+		ram.camera_wait_frames = 0u;
+		ram.rank_frames = 0u;
 		running_values = io_read16(running_player_values);
 		player_vars = running_values;
 		PLAYER_VALUES(player_vars)->entry_status = 0u;
@@ -3174,8 +3174,8 @@ void player_game_over_end(uint16_t player)
 	PLAYER_VALUES(player_vars)->entry_status = 0u;
 	OBJECT(player + 0x60u)->flags = 0u;
 	OBJECT(player)->flags = 0u;
-	camera_wait_frames = 0u;
-	rank_frames = 0u;
+	ram.camera_wait_frames = 0u;
+	ram.rank_frames = 0u;
 	running_values = io_read16(running_player_values);
 	player_vars = running_values;
 	PLAYER_VALUES(player_vars)->entry_status = 0u;
@@ -3394,7 +3394,7 @@ void player_team_ready(uint16_t animation_offsets, uint16_t player)
 		return;
 	}
 	team_move_number = OBJECT(player)->player.team_move_number;
-	if ((int8_t)team_move_number < 2 && scene == 0u)
+	if ((int8_t)team_move_number < 2 && ram.scene == 0u)
 	{
 		OBJECT(player + 0x60u)->player.blink_frames = 0u;
 		kind = 0xB180u;
@@ -3406,20 +3406,20 @@ void player_team_ready(uint16_t animation_offsets, uint16_t player)
 	animation_base = 0xE4u;
 	for (;;)
 	{
-		team_animation_base = animation_base;
+		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
 		team_move_number_2 = OBJECT(player)->player.team_move_number;
 		kind_2 = OBJECT(player)->kind;
 		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)team_move_number_2 << 1) << 1) + kind_2))];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
-			OBJECT(player)->animation = animation_offset + team_animation_base;
+			OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 		partner_2 = OBJECT(player)->player.partner;
 		teammate = partner_2;
 		player_team_follow(teammate, player);
 		kind_3 = OBJECT(teammate)->kind;
 		owner_kind = kind_3;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_4 = OBJECT(player)->kind;
 			owner_kind = kind_4;
@@ -3510,14 +3510,14 @@ void player_team_together(uint16_t player)
 	if (team_move_number != 0u)
 	{
 		animation_base = 0xECu;
-		team_animation_base = animation_base;
+		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
 		team_move_number_2 = OBJECT(player)->player.team_move_number;
 		kind = OBJECT(player)->kind;
 		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)team_move_number_2 << 1) << 1) + kind))];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
-			OBJECT(player)->animation = animation_offset + team_animation_base;
+			OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 	}
 	for (;;)
 	{
@@ -3526,7 +3526,7 @@ void player_team_together(uint16_t player)
 		player_team_follow(teammate, player);
 		kind_2 = OBJECT(teammate)->kind;
 		owner_kind = kind_2;
-		if ((int8_t)random_number < 0)
+		if ((int8_t)ram.random_number < 0)
 		{
 			kind_3 = OBJECT(player)->kind;
 			owner_kind = kind_3;
@@ -3564,7 +3564,7 @@ void player_team_together(uint16_t player)
 			animation_base = 0xF8u;
 		}
 		OBJECT(player)->player.player_state = attack_state;
-		team_animation_base = animation_base;
+		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
 		team_move_number_2 = OBJECT(player)->player.team_move_number;
 		kind = OBJECT(player)->kind;
@@ -3572,7 +3572,7 @@ void player_team_together(uint16_t player)
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry < 0)
 			continue;
-		OBJECT(player)->animation = animation_offset + team_animation_base;
+		OBJECT(player)->animation = animation_offset + ram.team_animation_base;
 	}
 	player_team_split(teammate, player);
 	OBJECT(teammate)->flags = 0xC0u;

@@ -3,7 +3,7 @@
  *    Description: the game's start: the four portraits the players join on
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,7 +18,7 @@ uint32_t step_portraits(uint16_t u)
 
 	for (;;)
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 		{
 		case 0:
 			left_caller = 0u;
@@ -329,18 +329,18 @@ void portraits_start(uint16_t palette_job)
 	clear_sprites();
 	job = 0u;
 	queue_job(job);
-	palette_request_kind = 7u;
+	ram.palette_request_kind = 7u;
 	request = 0x200u;
 	palette_job = palette_request(palette_job, request);
-	window_bank = 0x13u;
-	set_lines(window_bank);
+	ram.window_bank = 0x13u;
+	set_lines(ram.window_bank);
 	stage_start_colour_cycles(palette_job);
 	scroll_x = 0xFFF0u;
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
-	step_timer = 0x780u;
-	step_phase++;
+	ram.step_timer = 0x780u;
+	ram.step_phase++;
 }
 
 /* A frame of the portraits: the players join; when one has pressed, a short wait follows (none with
@@ -351,36 +351,36 @@ void portraits_run(uint16_t u)
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint16_t timer_before = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
-	timer_before = step_timer;
-	step_timer = timer_before - 1u;
+	timer_before = ram.step_timer;
+	ram.step_timer = timer_before - 1u;
 	if (timer_before == 1u)
 	{
-		player_controls(2) = 0xA0u;
-		player_controls(6) = 0xA0u;
-		player_controls(10) = 0xA0u;
-		player_controls(14) = 0xA0u;
+		ELEMENT(ram.player_controls, 2) = 0xA0u;
+		ELEMENT(ram.player_controls, 6) = 0xA0u;
+		ELEMENT(ram.player_controls, 10) = 0xA0u;
+		ELEMENT(ram.player_controls, 14) = 0xA0u;
 		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 		portraits_end();
 		return;
 	}
-	scene_running = 0u;
-	window_bank = 0x2Fu;
-	set_lines(window_bank);
+	ram.scene_running = 0u;
+	ram.window_bank = 0x2Fu;
+	set_lines(ram.window_bank);
 	game_start_portraits(u);
-	if (scene_running == 0u)
+	if (ram.scene_running == 0u)
 	{
 		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 		return;
 	}
-	if (separate_coin_slots != 0u)
+	if (ram.separate_coin_slots != 0u)
 	{
 		portraits_end();
 		return;
 	}
-	step_timer = (step_timer & 0xFFu) | 0x4000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x4000u;
+	ram.step_phase++;
 	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 }
 
@@ -391,11 +391,11 @@ void portraits_wait(uint16_t u)
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint8_t wait_before = 0;
 
-	window_bank = 0x2Fu;
-	set_lines(window_bank);
+	ram.window_bank = 0x2Fu;
+	set_lines(ram.window_bank);
 	game_start_portraits(u);
-	wait_before = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8u);
+	wait_before = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8u);
 	if (wait_before != 1u)
 	{
 		update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
@@ -410,10 +410,10 @@ void portraits_end(void)
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
-	step_timer = 0u;
-	game_step++;
-	step_phase = 0u;
-	step_subphase = 0u;
-	step_countdown = 0u;
+	ram.step_timer = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
+	ram.step_subphase = 0u;
+	ram.step_countdown = 0u;
 	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 }

@@ -3,7 +3,7 @@
  *    Description: each object bank's jump table: the handlers the object lists' dispatchers and the enemies' actions reach
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -1808,7 +1808,7 @@ void enemy_waves_update(uint16_t object, uint8_t state)
 		scroll_lock(object);
 		break;
 	}
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* Runs the stage event that puts in objects and, once no enemy is left, two more goons. */
@@ -2470,9 +2470,9 @@ void obstacle_update(uint16_t object, uint32_t carry, uint16_t *p_states, uint32
 			if ((int8_t)state_3 < 0)
 			{
 				points = OBJECT(object)->points;
-				points_player_bits = points & 0x30u;
+				ram.points_player_bits = points & 0x30u;
 				shadow_player = OBJECT(object)->shadow_player;
-				OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | points_player_bits;
+				OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | ram.points_player_bits;
 			}
 		}
 		states = throwable_follow_floor(object, states);
@@ -2786,15 +2786,15 @@ void heavy_obstacle_update(uint16_t object, uint32_t carry, uint16_t *p_states, 
 		state_now = state_2;
 		if ((int8_t)state_2 < 0)
 		{
-			if (state_now == 0xFFu && (frame_count & 0x1Fu) == 0u)
+			if (state_now == 0xFFu && (ram.frame_count & 0x1Fu) == 0u)
 			{
 				command = 0x6500u;
 				vector_queue_sound(command);
 			}
 			points = OBJECT(object)->points;
-			points_player_bits = points & 0x30u;
+			ram.points_player_bits = points & 0x30u;
 			shadow_player = OBJECT(object)->shadow_player;
-			OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | points_player_bits;
+			OBJECT(object)->shadow_player = (shadow_player & 0xCFu) | ram.points_player_bits;
 		}
 		states = throwable_follow_floor(object, states);
 	}
@@ -2844,7 +2844,7 @@ uint16_t woman_in_apron_update(uint16_t object, uint8_t state)
 	}
 	walker_x = OBJECT(object)->x;
 	home_x = OBJECT(object)->woman_in_apron.home_x;
-	home_distance = walker_x + camera_x - home_x;
+	home_distance = walker_x + ram.camera_x - home_x;
 	if ((uint16_t)(home_distance >> 15 ? 0u - home_distance : home_distance) < 0x34u)
 	{
 		OBJECT(object)->blocked = 0u;
@@ -4334,7 +4334,7 @@ uint16_t teacup_goon_ride_update(uint16_t object, uint8_t state)
 		return states;
 	hub_x = OBJECT(object)->x;
 	if (hub_x < 0xE0u)
-		camera_x_held--;
+		ram.camera_x_held--;
 	OBJECT(object)->teacup_goon_ride.too_many_out = 0u;
 	states = krustyland_child_limits_by_players_ADDRESS;
 	players_counted = io_read8(stage_player_count);
@@ -7839,27 +7839,27 @@ void unused_show_debug_values(void)
 	uint16_t camera_x_now = 0, shown_scroll_x = 0, shown_cemetery_scroll = 0;
 
 	place = unused_debug_tile_places[0];
-	value = (uint32_t)OBJECT(OBJECT_ADDRESS(14))->vitality << 8;
+	value = (uint32_t)OBJECT_NUMBER(14)->vitality << 8;
 	unused_vector_print_hex_byte(place, value);
 	object_1a_level_shown = io_read8(dreamland_boss_phase_vitality);
 	place = unused_debug_tile_places[1];
 	value = (uint32_t)object_1a_level_shown << 8;
 	unused_vector_print_hex_byte(place, value);
-	camera_x_now = camera_x;
+	camera_x_now = ram.camera_x;
 	shown_scroll_x = camera_x_now + 0x150u;
-	debug_value = shown_scroll_x;
+	ram.debug_value = shown_scroll_x;
 	place = unused_debug_tile_places[6];
-	value = (uint32_t)debug_value_high << 8;
+	value = (uint32_t)ram.debug_value_high << 8;
 	unused_vector_print_hex_byte(place, value);
 	place = unused_debug_tile_places[7];
-	value = (uint32_t)debug_value_low << 8;
+	value = (uint32_t)ram.debug_value_low << 8;
 	unused_vector_print_hex_byte(place, value);
-	shown_cemetery_scroll = cemetery_scroll;
-	debug_value = shown_cemetery_scroll;
+	shown_cemetery_scroll = ram.cemetery_scroll;
+	ram.debug_value = shown_cemetery_scroll;
 	place = unused_debug_tile_places[8];
-	value = (uint32_t)debug_value_high << 8;
+	value = (uint32_t)ram.debug_value_high << 8;
 	unused_vector_print_hex_byte(place, value);
 	place = unused_debug_tile_places[9];
-	value = (uint32_t)debug_value_low << 8;
+	value = (uint32_t)ram.debug_value_low << 8;
 	unused_vector_print_hex_byte(place, value);
 }

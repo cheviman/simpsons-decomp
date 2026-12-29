@@ -3,7 +3,7 @@
  *    Description: the EEPROM's test and reset
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -28,7 +28,7 @@ uint16_t eeprom_test(void)
 		address = (uint8_t)(next_cell >> 8);
 		data = (uint8_t)next_cell;
 	} while (address < 0x80u);
-	eeprom_test_address = 0u;
+	ram.eeprom_test_address = 0u;
 	address = 0u;
 	do
 	{
@@ -36,13 +36,13 @@ uint16_t eeprom_test(void)
 		cell = eeprom_read(cell);
 		address = (uint8_t)(cell >> 8);
 		data = (uint8_t)cell;
-		if (data != eeprom_test_address)
+		if (data != ram.eeprom_test_address)
 		{
 			bad = 0x100u | data;
 			return bad;
 		}
 		address++;
-		eeprom_test_address++;
+		ram.eeprom_test_address++;
 	} while (address < 0x80u);
 	bad = data;
 	return bad;
@@ -81,7 +81,7 @@ uint16_t eeprom_verify(void)
 	cell = eeprom_read(cell);
 	stored_low = (uint8_t)cell;
 	stored_high = saved_sum_high;
-	if ((uint16_t)(((uint32_t)stored_high << 8) | stored_low) == eeprom_total)
+	if ((uint16_t)(((uint32_t)stored_high << 8) | stored_low) == ram.eeprom_total)
 	{
 		bad = (uint32_t)stored_high << 8;
 		return bad;
@@ -122,8 +122,8 @@ uint16_t eeprom_write(uint16_t cell)
 {
 	uint16_t x = 0;
 
-	eeprom_address = cell >> 8;
-	eeprom_data = (uint8_t)cell;
+	ram.eeprom_address = cell >> 8;
+	ram.eeprom_data = (uint8_t)cell;
 	eeprom_send_unlock();
 	eeprom_send_write();
 	eeprom_send_address();
@@ -131,7 +131,7 @@ uint16_t eeprom_write(uint16_t cell)
 	eeprom_deselect();
 	eeprom_wait_ready();
 	x = eeprom_send_lock();
-	io_write8(board_control_register, board_control);
+	io_write8(board_control_register, ram.board_control);
 	return x;
 }
 
@@ -143,13 +143,13 @@ uint16_t eeprom_read(uint16_t cell)
 
 	address = (uint8_t)(cell >> 8);
 	saved_address = address;
-	eeprom_address = address;
+	ram.eeprom_address = address;
 	eeprom_send_read();
 	eeprom_send_address();
 	eeprom_receive_data();
 	eeprom_deselect();
-	data = eeprom_read_data;
-	io_write8(board_control_register, board_control);
+	data = ram.eeprom_read_data;
+	io_write8(board_control_register, ram.board_control);
 	cell = ((uint32_t)saved_address << 8) | data;
 	return cell;
 }
@@ -199,7 +199,7 @@ void eeprom_send_address(void)
 
 	signals = 0x7CA8u;
 	signal = eeprom_address_signals[0];
-	address_bits = eeprom_address;
+	address_bits = ram.eeprom_address;
 	do
 	{
 		if ((address_bits & 0x40u) != 0u)
@@ -226,7 +226,7 @@ void eeprom_send_data(void)
 
 	signals = 0x7CB7u;
 	signal = eeprom_data_signals[0];
-	data_bits = eeprom_data;
+	data_bits = ram.eeprom_data;
 	do
 	{
 		if ((data_bits & 0x80u) != 0u)
@@ -324,7 +324,7 @@ void eeprom_receive_data(void)
 	signals = eeprom_receive_bits_ADDRESS;
 	bits_left = 8u;
 	carry = 0u;
-	eeprom_read_data = 0u;
+	ram.eeprom_read_data = 0u;
 	do
 	{
 		signal_place = signals;
@@ -340,11 +340,11 @@ void eeprom_receive_data(void)
 		data_bit = data_line;
 		if (data_line != 0u)
 			data_bit = 1u;
-		read_bits = eeprom_read_data;
+		read_bits = ram.eeprom_read_data;
 		read_bits_shifted = ((uint32_t)read_bits << 1) | carry;
 		carry = read_bits >> 7;
-		eeprom_read_data = read_bits_shifted;
-		eeprom_read_data |= data_bit;
+		ram.eeprom_read_data = read_bits_shifted;
+		ram.eeprom_read_data |= data_bit;
 		bits_left_was = bits_left;
 		bits_left = bits_left_was - 1u;
 	} while (bits_left_was != 1u);
@@ -409,9 +409,9 @@ void eeprom_write_sum(uint16_t *p_x, uint16_t *p_d)
 
 	eeprom_sum();
 	address = 0x7Eu;
-	cell = 0x7E00u | eeprom_total_high;
+	cell = 0x7E00u | ram.eeprom_total_high;
 	eeprom_write(cell);
-	cell = ((uint32_t)(uint8_t)(address + 1u) << 8) | eeprom_total_low;
+	cell = ((uint32_t)(uint8_t)(address + 1u) << 8) | ram.eeprom_total_low;
 	x = eeprom_write(cell);
 	*p_x = x;
 	*p_d = cell;
@@ -425,15 +425,15 @@ void eeprom_sum(void)
 	uint16_t new_total = 0;
 
 	total_low = 0u;
-	eeprom_total = 0u;
-	eeprom_sum_address = 0u;
+	ram.eeprom_total = 0u;
+	ram.eeprom_sum_address = 0u;
 	do
 	{
-		cell = (total_low & 0xFFu) | ((uint32_t)eeprom_sum_address << 8);
+		cell = (total_low & 0xFFu) | ((uint32_t)ram.eeprom_sum_address << 8);
 		cell = eeprom_read(cell);
-		new_total = (cell & 0xFFu) + eeprom_total;
+		new_total = (cell & 0xFFu) + ram.eeprom_total;
 		total_low = (uint8_t)new_total;
-		eeprom_total = ((uint32_t)(new_total >> 8) << 8) | (total_low & 0xFFu);
-		eeprom_sum_address++;
-	} while (eeprom_sum_address < 0x7Eu);
+		ram.eeprom_total = ((uint32_t)(new_total >> 8) << 8) | (total_low & 0xFFu);
+		ram.eeprom_sum_address++;
+	} while (ram.eeprom_sum_address < 0x7Eu);
 }

@@ -3,7 +3,7 @@
  *    Description: stage 5's gorge: the falling boulders and the rocks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -122,7 +122,7 @@ void boulder_fall(uint16_t object)
 /* Hurts the players and the enemies it touches on alternate frames. */
 void boulder_hurt(uint16_t object)
 {
-	if (((uint8_t)frame_count & 1u) == 0u)
+	if (((uint8_t)ram.frame_count & 1u) == 0u)
 	{
 		OBJECT(object)->flags |= 0x40u;
 		OBJECT(object)->attack = 0xAu;
@@ -255,10 +255,10 @@ uint16_t gorge_rock_start(uint16_t object)
 	parameter = OBJECT(object)->parameter;
 	if (parameter == 0u)
 	{
-		OBJECT(OBJECT_ADDRESS(0))->player.pose_animation = 0x97u;
-		OBJECT(OBJECT_ADDRESS(2))->player.pose_animation = 0x97u;
-		OBJECT(OBJECT_ADDRESS(4))->player.pose_animation = 0x97u;
-		OBJECT(OBJECT_ADDRESS(6))->player.pose_animation = 0x97u;
+		OBJECT_NUMBER(0)->player.pose_animation = 0x97u;
+		OBJECT_NUMBER(2)->player.pose_animation = 0x97u;
+		OBJECT_NUMBER(4)->player.pose_animation = 0x97u;
+		OBJECT_NUMBER(6)->player.pose_animation = 0x97u;
 	}
 	attributes = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x10u;

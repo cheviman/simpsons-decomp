@@ -3,7 +3,7 @@
  *    Description: the stages' story scenes and events, the story actors' types
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,9 +16,9 @@ uint16_t story_stage_1_end(uint16_t object_2)
 {
 	uint16_t object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	io_write16(stage_kept_object, OBJECT_ADDRESS(32));
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x10u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(32)));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x10u;
 	story_actor_run(&object, &object_2);
 	return object_2;
 }
@@ -31,8 +31,8 @@ void stage_2_events(void)
 	uint8_t animation_flags_2 = 0;
 	uint16_t child_actor_3 = 0, z = 0, child_actor = 0, second_child = 0;
 
-	actor = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x14u;
+	actor = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x14u;
 	story_actor_run(&actor, &ignored16);
 	child_actor_3 = OBJECT(actor)->story_actor.child_actor_3;
 	child = child_actor_3;
@@ -84,8 +84,8 @@ void story_stage_2_end(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x2Cu;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x2Cu;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -104,8 +104,8 @@ void stage_3_forest_events(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x1Cu;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->parameter = 0x1Cu;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -137,8 +137,8 @@ void stage_4_events(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x30u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->parameter = 0x30u;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -148,11 +148,11 @@ void story_stage_4_end(void)
 	uint16_t ignored16 = 0, object = 0;
 	uint16_t noted_actor = 0;
 
-	object = OBJECT_ADDRESS(32);
-	io_write16(stage_kept_object_2, OBJECT_ADDRESS(32));
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0xCu;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	io_write16(stage_kept_object_2, ADDRESS(OBJECT_NUMBER(32)));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0xCu;
 	noted_actor = io_read16(stage_kept_object);
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.child_actor_2 = noted_actor;
+	OBJECT_NUMBER(32)->story_actor.child_actor_2 = noted_actor;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -177,8 +177,8 @@ void stage_5_events(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	io_write16(stage_kept_object, OBJECT_ADDRESS(1));
-	object = OBJECT_ADDRESS(32);
+	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(1)));
+	object = ADDRESS(OBJECT_NUMBER(32));
 	story_actor_run(&object, &ignored16);
 }
 
@@ -187,8 +187,8 @@ void stage_1_events(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x38u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->parameter = 0x38u;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -197,9 +197,9 @@ void unused_events_actor_24(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	io_write16(stage_kept_object_2, OBJECT_ADDRESS(32));
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x24u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	io_write16(stage_kept_object_2, ADDRESS(OBJECT_NUMBER(32)));
+	OBJECT_NUMBER(32)->parameter = 0x24u;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -230,9 +230,9 @@ uint16_t story_stage_5_end(uint16_t object_2)
 {
 	uint16_t object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	io_write16(stage_kept_object_2, OBJECT_ADDRESS(32));
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x24u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	io_write16(stage_kept_object_2, ADDRESS(OBJECT_NUMBER(32)));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x24u;
 	story_actor_run(&object, &object_2);
 	return object_2;
 }
@@ -242,8 +242,8 @@ void stage_7_events(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x30u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->parameter = 0x30u;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -252,9 +252,9 @@ uint16_t story_stage_7_end(uint16_t object_2)
 {
 	uint16_t object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	io_write16(stage_kept_object, OBJECT_ADDRESS(32));
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x34u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	io_write16(stage_kept_object, ADDRESS(OBJECT_NUMBER(32)));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x34u;
 	story_actor_run(&object, &object_2);
 	return object_2;
 }
@@ -264,8 +264,8 @@ void stage_6_events(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x4Cu;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->parameter = 0x4Cu;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -274,8 +274,8 @@ void unused_events_actor_50(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x50u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->parameter = 0x50u;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -284,8 +284,8 @@ void stage_3_cemetery_events(void)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->parameter = 0x54u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->parameter = 0x54u;
 	story_actor_run(&object, &ignored16);
 }
 
@@ -294,8 +294,8 @@ uint16_t story_stage_3_end(uint16_t object_2)
 {
 	uint16_t object = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x58u;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x58u;
 	story_actor_run(&object, &object_2);
 	return object_2;
 }
@@ -308,8 +308,8 @@ void stage_8_events(void)
 	uint8_t noted_wait = 0, discarded_read = 0;
 	uint16_t noted_actor = 0;
 
-	object = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x5Cu;
+	object = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x5Cu;
 	noted_wait = io_read8(stage_kept_object_2);
 	wait = noted_wait;
 	if (noted_wait == 0u)
@@ -334,8 +334,8 @@ uint16_t story_stage_8_end(void)
 	uint8_t flags_2 = 0, kind = 0;
 	uint16_t noted_object = 0, noted_x = 0, kind_offset = 0, noted_again = 0, noted_x_again = 0, partner_x = 0, noted_y = 0, partner_y = 0;
 
-	actor = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.acceleration_x = 0;
+	actor = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
 	noted_object = io_read16(stage_kept_object);
 	noted_actor = noted_object;
 	noted_x = OBJECT(noted_actor)->x;
@@ -394,10 +394,10 @@ uint16_t story_burns_robot_entrance(uint16_t object_2)
 	uint8_t flags_2 = 0, kind = 0;
 	uint16_t camera_x_now = 0, kind_offset = 0, offset_place_x = 0, partner_x = 0, partner_y = 0;
 
-	actor = OBJECT_ADDRESS(32);
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.script_number = 0x64u;
-	OBJECT(OBJECT_ADDRESS(32))->story_actor.acceleration_x = 0;
-	camera_x_now = camera_x;
+	actor = ADDRESS(OBJECT_NUMBER(32));
+	OBJECT_NUMBER(32)->story_actor.script_number = 0x64u;
+	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
+	camera_x_now = ram.camera_x;
 	camera_x_high = (uint8_t)(camera_x_now >> 8);
 	camera_x_low = (uint8_t)camera_x_now;
 	if ((int16_t)(((uint32_t)camera_x_high << 8) | camera_x_low) < 0x33C)
@@ -424,9 +424,9 @@ uint16_t story_burns_robot_entrance(uint16_t object_2)
 			kind = OBJECT(player)->kind;
 			kind_offset = (int8_t)((((((uint32_t)kind << 1) << 1) << 1) << 1) << 1);
 			offset_place_x = kind_offset + 0x3EDu;
-			partner_x = offset_place_x - camera_x;
+			partner_x = offset_place_x - ram.camera_x;
 			OBJECT(player + 0x60u)->x = partner_x;
-			partner_y = 0xB0u + camera_y;
+			partner_y = 0xB0u + ram.camera_y;
 			OBJECT(player + 0x60u)->y = partner_y;
 		}
 		story_next_player(&player, &none_left);
@@ -443,7 +443,7 @@ void scene_load_story_settings(uint16_t *p_copy_to, uint16_t *p_count)
 	uint16_t copy_to = 0, count = 0, settings = 0;
 	uint8_t discarded_read = 0, discarded_read_2 = 0, discarded_read_3 = 0, discarded_read_4 = 0;
 
-	settings = story_scene_settings_ADDRESS + (int8_t)((((uint32_t)scene << 1) << 1) << 1);
+	settings = story_scene_settings_ADDRESS + (int8_t)((((uint32_t)ram.scene << 1) << 1) << 1);
 	copy_to = bonus_2_state;
 	count = 8u;
 	while (count != 0u)

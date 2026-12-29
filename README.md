@@ -96,10 +96,11 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 3,794 of the
       4,362 functions (87.0 %) and 99.3 % of the lines of code; what the others still keep is listed under "Reading
       the C"
-- [ ] The game's state as C: the work RAM (4000-5FFF) as one structure whose fields the code reaches by name, in
-      place of 715 variables over fixed addresses, and the objects and records as C pointers in place of the 16-bit
-      addresses the code keeps (`OBJECT(object)->flags` in some 16,000 places), laid out as the board's work RAM so
-      that every frame still compares byte for byte with the original's
+- [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
+      frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
+      one structure whose fields the code reaches by name (`ram.game_mode`), written but not yet compiled nor compared
+      with the original; the objects and records are still 16-bit addresses (`OBJECT(object)->flags` in some 16,000
+      places), to become C pointers
 - [ ] C that does not lean on the 053248: the work RAM kept the other way round for its big-endian values, D as A and
       B, the signed byte index, the carry as a routine's answer
 - [ ] Ports to other platforms, from `ports/sdl2/`
@@ -363,6 +364,9 @@ tools/coverage.py, sound_coverage.py   every byte of each program as code, data 
 tools/decompile.py, decompile_sound.py   the programs as C
 tools/recompile.py        the translation scaffold: build/generated/
 tools/check_scenarios.py, check_sound_board.py, check_structure.py, rom_in_executables.py   the checks
+tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structure against the C from before that step,
+                          and its types and the places of its fields, with no compiler
+tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
 tools/noise_report.py     what the C still has of the CPU, against tools/noise_baseline.txt
 ```
 
@@ -429,9 +433,10 @@ pens can change. A note a loop or a part plays more than once has to be the same
 The 053248 program's C lives in `src/`, in files by subject:
 
 ```
-game.h  ram.h  table.c   the prototypes and leftover_y; the work RAM's variables and structures, the board's
-                         registers, the data's tables and records; the code the board runs by itself (the reset,
-                         the IRQ and FIRQ handlers) and the registry of the tables the game loads by name
+game.h  ram.h  table.c   the prototypes and leftover_y; the work RAM as a structure and the objects' and records',
+                         the board's registers, the data's tables and records; the code the board runs by itself (the
+                         reset, the IRQ and FIRQ handlers) and the registry of the tables the game loads by name
+ram_places.c             no code: it does not compile if a variable of the work RAM is not at its place
 system/   boot.c         the reset: the board set up, the RAM and ROM checks, the main loop that runs the jobs
           interrupts.c   the IRQ's handler (the K052109's, at VBLANK: the inputs, the coin counters, the jobs) and
                          the FIRQ's (the sprite DMA's)
@@ -483,10 +488,16 @@ Each file's header says what it holds; `symbols.txt`'s `file` lines give each st
 and a file's functions are in the order of their addresses. What the C uses besides memory is in
 `runtime/include/game/support.h`.
 
-- **Memory.** The game's variables are lvalues over the work RAM (4000-5FFF) by name (`game_mode`, `game_step`,
-  `step_phase`, `camera_x`); the work RAM is kept the other way round in the host's memory, so that a value of the
-  big-endian 053248 of any width at any address is a value of the (little-endian) host's, and an array of it is
-  written as `NAME(index)` (`player_controls(2)`). Its structures are reached with `OBJECT(address)` (the 33
+- **Memory.** The work RAM (4000-5FFF) is one structure, `ram`, and the game's variables are its fields
+  (`ram.game_mode`, `ram.step_phase`, `ram.camera_x`), each at its place on the board; the 24 bytes every family of
+  functions uses its own way (48E8-48FF) are a union. A little-endian host keeps the work RAM the other way round, so
+  that a value of the big-endian 053248 of any width at any address is a value of the host's; a big-endian one keeps
+  it as the board does. The structures are declared in both orders, and what else depends on the order has a name: an
+  element of an array is `ELEMENT(ram.player_controls, 2)`, the 16 bits from a byte into a variable on
+  `ACROSS16(ram.layer_a_scroll_x, 1)`, a variable's 16-bit address `ADDRESS(&ram.sound_queue)`. The decompiler does
+  all this in a last step over its C (`tools/core/decompiler/open_ram.py`, the profile's `OPEN_RAM`), which
+  `tools/check_open_ram.py` undoes to compare it with the C from before it (`decompile.py --closed DIR`). The RAM's
+  structures are reached with `OBJECT(address)` (the 33
   objects from 4A40, `OBJECT_ADDRESS(n)`: the four players at 4A40 + C0 x n, each with its second sprite's object
   60 after it, then the four lists the dispatchers run, 4D40 x 6, 4F80 x 8, 5280 x 10 and 5640), `PALETTE_JOB`,
   `SPRITE_ENTRY`, `COIN_SLOT`, `PLAYER_INPUT`, `PLAYER_VALUES` and `PLAYER_COUNTERS`: the game keeps 16-bit
@@ -558,7 +569,7 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   and then a pointer), and the carries of sums and shifts the original does a byte at a time, which are carries.
 - 35 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
   afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
-- 73 places that read or write several fields at once or a table at another width (`AS16`, `AT16`, `TABLE8`,
+- 73 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
 - 763 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
   that clear, copy or test memory wherever they are told (`tools/game_profile.py`'s `MEMORY_ROUTINES` lists each

@@ -3,7 +3,7 @@
  *    Description: story 1: the opening
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -191,10 +191,10 @@ uint16_t story_1_set_up_street(uint16_t palette_job)
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0x10u;
 	vector_set_scroll_y(scroll_y);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xE81u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x805u;
 	vector_palette_request(palette_job, request);
 	command = 0x9100u;
@@ -203,8 +203,8 @@ uint16_t story_1_set_up_street(uint16_t palette_job)
 	vector_queue_sound(command);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x82u;
-	map_area = 0u;
+	ram.map_scene = 0x82u;
+	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
@@ -248,23 +248,23 @@ uint16_t story_1_street(uint16_t palette_job)
 			return x;
 		}
 	}
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF05u;
 	vector_palette_request(palette_job, request);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_a_scroll_x = 0xFFF0u;
-	layer_a_scroll_y = 0u;
-	map_scene = 0x81u;
-	map_area = 0u;
+	ram.layer_a_scroll_x = 0xFFF0u;
+	ram.layer_a_scroll_y = 0u;
+	ram.map_scene = 0x81u;
+	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &effect_job);
 	vector_clear_layer_b();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	skip_wait = 0u;
-	palette_request_kind = 2u;
+	ram.skip_wait = 0u;
+	ram.palette_request_kind = 2u;
 	request = 3u;
 	effect_job = vector_palette_request(effect_job, request);
 	io_write16(scene_second_wait, effect_job);
@@ -274,8 +274,8 @@ uint16_t story_1_street(uint16_t palette_job)
 	record = story_1_street_text_start_ADDRESS;
 	object = story_put_object(record);
 	OBJECT(object)->y_speed = 0x180;
-	screen_shake_on = 1u;
-	screen_shake_kind = 1u;
+	ram.screen_shake_on = 1u;
+	ram.screen_shake_kind = 1u;
 	io_write8(scene_short_wait, 0x50u);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
@@ -303,17 +303,17 @@ uint16_t story_1_redraw(uint16_t x)
 	}
 	effect_job = io_read16(scene_second_wait);
 	mem_write8(effect_job, 0u);
-	layer_b_scroll_x = 0xFFF0u;
-	layer_b_scroll_y = 0u;
-	map_area = 0u;
+	ram.layer_b_scroll_x = 0xFFF0u;
+	ram.layer_b_scroll_y = 0u;
+	ram.map_area = 0u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x124u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_b_scroll_x = 0xF0u;
-	layer_a_scroll_x = 0x10u;
-	layer_a_scroll_y = 0x200u;
-	map_area = 1u;
+	ram.layer_b_scroll_x = 0xF0u;
+	ram.layer_a_scroll_x = 0x10u;
+	ram.layer_a_scroll_y = 0x200u;
+	ram.map_area = 1u;
 	layer_and_columns = 0x2Cu;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -482,11 +482,11 @@ void story_1_rise_start(void)
 	uint16_t command = 0;
 	uint8_t old_scene_substate = 0;
 
-	layer_a_offset_y = 0u;
+	ram.layer_a_offset_y = 0u;
 	io_write16(scene_layer_a_speed, 0xFA00u);
-	layer_a_edges_on = 1u;
-	layer_rows_on = 1u;
-	draw_all_layer_edges = 1u;
+	ram.layer_a_edges_on = 1u;
+	ram.layer_rows_on = 1u;
+	ram.draw_all_layer_edges = 1u;
 	command = 0x101u;
 	vector_queue_sound(command);
 	old_scene_substate = io_read8(scene_substate);
@@ -502,7 +502,7 @@ void story_1_rise_slow_down(uint16_t palette_job)
 	uint8_t old_scene_substate = 0;
 	uint16_t rise_speed = 0, new_rise_speed = 0;
 
-	OBJECT(OBJECT_ADDRESS(14))->z_speed = 0x70;
+	OBJECT_NUMBER(14)->z_speed = 0x70;
 	rise_speed = io_read16(scene_layer_a_speed);
 	new_rise_speed = rise_speed + 0xAu;
 	speed_high = (uint8_t)(new_rise_speed >> 8);
@@ -512,11 +512,11 @@ void story_1_rise_slow_down(uint16_t palette_job)
 		story_1_scroll_layer_a();
 		return;
 	}
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 4u;
 	vector_palette_request(palette_job, request);
 	io_write8(scene_short_wait, 0x98u);
-	layer_a_offset_y = 0xE0u;
+	ram.layer_a_offset_y = 0xE0u;
 	old_scene_substate = io_read8(scene_substate);
 	io_write8(scene_substate, old_scene_substate + 1u);
 }
@@ -533,13 +533,13 @@ void story_1_rise_coast(void)
 	{
 		rise_speed = io_read16(scene_layer_a_speed);
 		io_write16(scene_layer_a_speed, rise_speed + 0xAu);
-		OBJECT(OBJECT_ADDRESS(14))->z_speed = -0x60;
+		OBJECT_NUMBER(14)->z_speed = -0x60;
 		story_1_scroll_layer_a();
 		return;
 	}
-	layer_a_edges_on = 0u;
-	layer_rows_on = 0u;
-	draw_all_layer_edges = 0u;
+	ram.layer_a_edges_on = 0u;
+	ram.layer_rows_on = 0u;
+	ram.draw_all_layer_edges = 0u;
 	io_write8(scene_short_wait, 0x18u);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
@@ -552,14 +552,14 @@ void story_1_scroll_layer_a(void)
 	uint8_t rise_speed_high = 0;
 	uint16_t layer_a_y_low = 0, rise_speed = 0, old_layer_a_y_low = 0, new_layer_a_y_low = 0;
 
-	layer_a_y_low = AT16(layer_a_scroll_y, -1);
+	layer_a_y_low = ACROSS16(ram.layer_a_scroll_y, 1);
 	rise_speed = io_read16(scene_layer_a_speed);
 	old_layer_a_y_low = layer_a_y_low;
 	new_layer_a_y_low = old_layer_a_y_low + rise_speed;
 	carry = (uint16_t)(old_layer_a_y_low + rise_speed) < old_layer_a_y_low;
-	AT16(layer_a_scroll_y, -1) = new_layer_a_y_low;
+	ACROSS16(ram.layer_a_scroll_y, 1) = new_layer_a_y_low;
 	rise_speed_high = io_read8(scene_layer_a_speed);
-	layer_a_scroll_y = (layer_a_scroll_y & 0xFFu) | ((((uint16_t)(int8_t)rise_speed_high >> 8) + (uint8_t)(layer_a_scroll_y >> 8u) + carry & 0xFFu) << 8u);
+	ram.layer_a_scroll_y = (ram.layer_a_scroll_y & 0xFFu) | ((((uint16_t)(int8_t)rise_speed_high >> 8) + (uint8_t)(ram.layer_a_scroll_y >> 8u) + carry & 0xFFu) << 8u);
 }
 
 /* Story 1's panning part: runs its step (18E1). */
@@ -726,11 +726,11 @@ uint16_t story_1_pan_right(uint16_t x)
 		io_write8(scene_substate, old_scene_substate + 1u);
 		return object;
 	}
-	layer_b_x_low = AT16(layer_b_scroll_x, -1);
+	layer_b_x_low = ACROSS16(ram.layer_b_scroll_x, 1);
 	old_layer_b_x_low = layer_b_x_low;
 	carry = (uint16_t)(old_layer_b_x_low + 0xA00u) < old_layer_b_x_low;
-	AT16(layer_b_scroll_x, -1) = old_layer_b_x_low + 0xA00u;
-	layer_b_scroll_x = (layer_b_scroll_x & 0xFFu) | ((0u + (uint8_t)(layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
+	ACROSS16(ram.layer_b_scroll_x, 1) = old_layer_b_x_low + 0xA00u;
+	ram.layer_b_scroll_x = (ram.layer_b_scroll_x & 0xFFu) | ((0u + (uint8_t)(ram.layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
 	return x;
 }
 
@@ -752,13 +752,13 @@ uint16_t story_1_last_view(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, text_object = 0;
 	uint8_t old_part_done = 0;
 
-	layer_a_scroll_x = 0x110u;
-	layer_a_scroll_y = 0u;
-	layer_b_scroll_x = 0x110u;
-	layer_b_scroll_y = 0u;
+	ram.layer_a_scroll_x = 0x110u;
+	ram.layer_a_scroll_y = 0u;
+	ram.layer_b_scroll_x = 0x110u;
+	ram.layer_b_scroll_y = 0u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_area = 0u;
+	ram.map_area = 0u;
 	layer_and_columns = 0x2Cu;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
@@ -915,7 +915,7 @@ uint16_t story_1_end(uint16_t u)
 			return story_1_pan_wait(steps);
 		}
 	}
-	scene_running = 0u;
+	ram.scene_running = 0u;
 	vector_clear_objects(&x, &ignored16);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
@@ -958,7 +958,7 @@ void story_1_hide_text(void)
 	io_write8(scene_short_wait, caption_wait - 1u);
 	if (caption_wait == 1u)
 	{
-		OBJECT(OBJECT_ADDRESS(14))->flags = 4u;
+		OBJECT_NUMBER(14)->flags = 4u;
 		io_write8(scene_short_wait, 8u);
 		old_scene_substate = io_read8(scene_substate);
 		io_write8(scene_substate, old_scene_substate + 1u);
@@ -979,7 +979,7 @@ void story_1_show_text(void)
 		return;
 	command = 0x4A00u;
 	vector_queue_sound(command);
-	OBJECT(OBJECT_ADDRESS(14))->flags = 0x80u;
+	OBJECT_NUMBER(14)->flags = 0x80u;
 	next_wait = 8u;
 	substate_now = io_read8(scene_substate);
 	if (substate_now == 9u)
@@ -999,7 +999,7 @@ uint16_t story_1_finish(uint16_t x)
 	io_write8(scene_short_wait, finish_wait - 1u);
 	if (finish_wait != 1u)
 		return x;
-	scene_running = 0u;
+	ram.scene_running = 0u;
 	vector_clear_objects(&x, &ignored16);
 	old_part_done = io_read8(scene_wait);
 	io_write8(scene_wait, old_part_done + 1u);
@@ -1012,7 +1012,7 @@ void story_1_family(void)
 	uint16_t family_scripts = 0, object = 0;
 	uint8_t family_member = 0;
 
-	object = OBJECT_ADDRESS(0);
+	object = ADDRESS(OBJECT_NUMBER(0));
 	family_member = 0u;
 	do
 	{
@@ -1829,7 +1829,7 @@ void story_1_runners(void)
 	uint8_t runner_number = 0;
 	uint8_t attributes_2 = 0, x_speed = 0;
 
-	object = OBJECT_ADDRESS(15);
+	object = ADDRESS(OBJECT_NUMBER(15));
 	runner_number = 0u;
 	do
 	{
@@ -2580,8 +2580,8 @@ void story_1_text(void)
 	uint16_t text_object = 0, text_steps = 0;
 
 	text_steps = story_1_text_steps_ADDRESS;
-	text_object = OBJECT_ADDRESS(14);
-	switch ((int8_t)(uint8_t)((uint32_t)OBJECT(OBJECT_ADDRESS(14))->type << 1))
+	text_object = ADDRESS(OBJECT_NUMBER(14));
+	switch ((int8_t)(uint8_t)((uint32_t)OBJECT_NUMBER(14)->type << 1))
 	{
 	case 0:
 		story_1_text_appears();
@@ -2790,8 +2790,8 @@ uint16_t story_1_dropped_object(void)
 	uint16_t object = 0, steps = 0;
 	uint8_t type = 0;
 
-	object = OBJECT_ADDRESS(8);
-	if (OBJECT(OBJECT_ADDRESS(8))->flags == 0u)
+	object = ADDRESS(OBJECT_NUMBER(8));
+	if (OBJECT_NUMBER(8)->flags == 0u)
 		return object;
 	steps = story_1_dropped_object_steps_ADDRESS;
 	type = OBJECT(object)->type;

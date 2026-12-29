@@ -3,7 +3,7 @@
  *    Description: Krustyland's clown on a ball, its attacks, and its ball
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -372,7 +372,7 @@ void clown_on_ball_charge_turn(uint16_t object)
 		vector_set_hit_box(object);
 		return;
 	}
-	if (random_number & 1u)
+	if (ram.random_number & 1u)
 	{
 		x_speed = OBJECT(object)->x_speed;
 		OBJECT(object)->x_speed = 0u - x_speed;
@@ -414,13 +414,13 @@ uint16_t clown_on_ball_pause(uint16_t object)
 	uint8_t animation = 0, action_step = 0;
 
 	OBJECT(object)->animation = 0x86u;
-	if (random_number & 1u)
+	if (ram.random_number & 1u)
 	{
 		animation = OBJECT(object)->animation;
 		OBJECT(object)->animation = (animation + 1u) | 0x80u;
 	}
 	waits = clown_on_ball_pause_waits_by_rank_ADDRESS;
-	OBJECT(object)->timer = clown_on_ball_pause_waits_by_rank[((rank >> 1) >> 1) >> 1];
+	OBJECT(object)->timer = clown_on_ball_pause_waits_by_rank[((ram.rank >> 1) >> 1) >> 1];
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	return waits;
@@ -500,23 +500,23 @@ void orbit_offset(uint16_t angle_and_radius)
 
 	angle = (uint8_t)(angle_and_radius >> 8);
 	radius = (uint8_t)angle_and_radius;
-	orbit_angle_and_radius = ((uint32_t)angle << 8) | radius;
+	ram.orbit_angle_and_radius = ((uint32_t)angle << 8) | radius;
 	angle &= 0x3Fu;
-	orbit_quarter_angle = angle;
-	orbit_x_offset_low = (uint16_t)((uint32_t)orbit_cosines[angle] * radius) >> 8;
-	orbit_y_offset_low = (uint16_t)((uint32_t)orbit_cosines[(int8_t)((uint8_t)(0x3Fu - orbit_quarter_angle))] * orbit_radius) >> 8;
-	orbit_x_offset_high = 0u;
-	orbit_y_offset_high = 0u;
-	if ((orbit_angle & 0x40u) != 0u)
+	ram.orbit_quarter_angle = angle;
+	ram.orbit_x_offset_low = (uint16_t)((uint32_t)orbit_cosines[angle] * radius) >> 8;
+	ram.orbit_y_offset_low = (uint16_t)((uint32_t)orbit_cosines[(int8_t)((uint8_t)(0x3Fu - ram.orbit_quarter_angle))] * ram.orbit_radius) >> 8;
+	ram.orbit_x_offset_high = 0u;
+	ram.orbit_y_offset_high = 0u;
+	if ((ram.orbit_angle & 0x40u) != 0u)
 	{
-		swap = orbit_y_offset_low;
-		orbit_y_offset_low = orbit_x_offset_low;
-		orbit_x_offset_low = swap;
+		swap = ram.orbit_y_offset_low;
+		ram.orbit_y_offset_low = ram.orbit_x_offset_low;
+		ram.orbit_x_offset_low = swap;
 	}
-	if ((int8_t)orbit_angle < 0)
-		orbit_y_offset = 0u - orbit_y_offset;
-	quadrant_bits = orbit_angle & 0xC0u;
+	if ((int8_t)ram.orbit_angle < 0)
+		ram.orbit_y_offset = 0u - ram.orbit_y_offset;
+	quadrant_bits = ram.orbit_angle & 0xC0u;
 	quarter = quadrant_bits;
 	if (quadrant_bits != 0u && quarter != 0xC0u)
-		orbit_x_offset = 0u - orbit_x_offset;
+		ram.orbit_x_offset = 0u - ram.orbit_x_offset;
 }

@@ -3,7 +3,7 @@
  *    Description: the enemies' shared reactions: spun away, defeated and knocked into the distance, fallen into a pit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -283,7 +283,7 @@ void enemy_defeated_launch(uint16_t object)
 	OBJECT(object)->y_speed = 0x100;
 	OBJECT(object)->timer = 0x68u;
 	enemy_y = OBJECT(object)->y;
-	screen_y = enemy_y - camera_y;
+	screen_y = enemy_y - ram.camera_y;
 	if (screen_y < 0xA0u)
 	{
 		OBJECT(object)->timer = 0x48u;

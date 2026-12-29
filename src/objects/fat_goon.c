@@ -3,7 +3,7 @@
  *    Description: the fat goons (kind 81): their setups, entrances and starts
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -567,12 +567,12 @@ void fat_goon_reach_any_floor(uint16_t object)
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0)
 	{
-		cell_seen = cell;
+		ram.cell_seen = cell;
 		OBJECT(object)->next_floor_cell = cell;
-		priority_bits = cell & 0x30u;
+		ram.priority_bits = cell & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
@@ -892,11 +892,11 @@ void fat_goon_walk_in_steps(uint16_t object)
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0)
 	{
-		cell_seen = cell;
-		priority_bits = cell & 0x30u;
+		ram.cell_seen = cell;
+		ram.priority_bits = cell & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
 	}
 }
 
@@ -1099,7 +1099,7 @@ void fat_goon_from_back_walk(uint16_t object)
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
-	if ((frame_count & 7u) != 0u)
+	if ((ram.frame_count & 7u) != 0u)
 		return;
 	target_2 = OBJECT(object)->target;
 	target = target_2;
@@ -1118,7 +1118,7 @@ void fat_goon_from_back_wait(uint16_t object)
 	OBJECT(object)->timer = timer - 1u;
 	if (timer != 1u)
 	{
-		if ((frame_count & 7u) != 0u)
+		if ((ram.frame_count & 7u) != 0u)
 			return;
 		target_2 = OBJECT(object)->target;
 		target = target_2;
@@ -1406,12 +1406,12 @@ void fat_goon_reach_ground(uint16_t object)
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0 && (cell & 0xFu) == 0u)
 	{
-		cell_seen = cell;
+		ram.cell_seen = cell;
 		OBJECT(object)->next_floor_cell = cell;
-		priority_bits = cell & 0x30u;
+		ram.priority_bits = cell & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
@@ -1758,7 +1758,7 @@ void fat_goon_jump_in_start(uint16_t object)
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	face_movement(object);
-	scroll_z_speed = cemetery_scroll_speed;
+	scroll_z_speed = ram.cemetery_scroll_speed;
 	OBJECT(object)->z_speed = scroll_z_speed;
 }
 
@@ -1814,16 +1814,16 @@ void fat_goon_jump_in_jump(uint16_t object)
 
 	vector_floor_ahead_x(object, &floor_cell, &negative);
 	cell = (uint8_t)(floor_cell >> 8);
-	priority_bits = cell;
+	ram.priority_bits = cell;
 	OBJECT(object)->floor_cell = cell;
 	if ((int8_t)cell < 0)
 	{
-		scroll_z_speed = cemetery_scroll_speed;
+		scroll_z_speed = ram.cemetery_scroll_speed;
 		OBJECT(object)->z_speed = scroll_z_speed;
 		return;
 	}
 	OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
-	priority_bits &= 0x30u;
+	ram.priority_bits &= 0x30u;
 	attributes = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = attributes & 0xC0u;
 	OBJECT(object)->z_speed = 0x400;
@@ -1869,7 +1869,7 @@ void fat_goon_from_below_start(uint16_t object)
 		attributes = OBJECT(object)->attributes;
 		OBJECT(object)->attributes = attributes | 0x40u;
 	}
-	scroll_z_speed = cemetery_scroll_speed;
+	scroll_z_speed = ram.cemetery_scroll_speed;
 	OBJECT(object)->z_speed = scroll_z_speed;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
@@ -1910,7 +1910,7 @@ void fat_goon_from_below_rise(uint16_t object)
 	z_high = (uint8_t)(z >> 8);
 	if ((int16_t)z < 0 || (uint16_t)(((uint32_t)z_high << 8) | (z_low & 0xFFu)) < 0u)
 	{
-		scroll_z_speed = cemetery_scroll_speed;
+		scroll_z_speed = ram.cemetery_scroll_speed;
 		OBJECT(object)->z_speed = scroll_z_speed;
 		return;
 	}

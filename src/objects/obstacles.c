@@ -3,7 +3,7 @@
  *    Description: the obstacles: raising the floor, picked up, thrown and broken
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -125,7 +125,7 @@ uint16_t cemetery_obstacle_start(uint16_t object)
 	OBJECT(object)->y = new_y;
 	OBJECT(object)->attributes = 0x10u;
 	parameter = OBJECT(object)->parameter;
-	OBJECT(object)->cemetery_obstacle.holds_food = TABLE8(cemetery_obstacle_food, (uint16_t)((uint8_t)((((((uint8_t)marge_score + (uint8_t)homer_score + (uint8_t)bart_score + (uint8_t)lisa_score) & 7u) << 1) << 1) << 1) + (int8_t)parameter));
+	OBJECT(object)->cemetery_obstacle.holds_food = TABLE8(cemetery_obstacle_food, (uint16_t)((uint8_t)((((((uint8_t)ram.marge_score + (uint8_t)ram.homer_score + (uint8_t)ram.bart_score + (uint8_t)ram.lisa_score) & 7u) << 1) << 1) << 1) + (int8_t)parameter));
 	x_table = cemetery_obstacle_xs_ADDRESS;
 	parameter_2 = OBJECT(object)->parameter;
 	entry_x = cemetery_obstacle_xs[(int8_t)((uint8_t)((uint32_t)parameter_2 << 1)) / 2];
@@ -166,7 +166,7 @@ uint16_t cemetery_obstacle_wait_boss(uint16_t object, uint16_t u)
 	uint16_t floor_place = 0;
 	uint8_t state = 0;
 
-	if (boss_beaten == 0u)
+	if (ram.boss_beaten == 0u)
 	{
 		cemetery_obstacle_idle();
 		return u;
@@ -450,7 +450,7 @@ void carried_obstacle_check_floor(uint16_t object)
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	thrown_cell_here = floor_value;
+	ram.thrown_cell_here = floor_value;
 	if ((int8_t)floor_value < 0)
 	{
 		OBJECT(object)->x_speed = 0;
@@ -472,8 +472,8 @@ void carried_obstacle_check_floor(uint16_t object)
 	OBJECT(object)->flags = flags;
 	vector_floor_ahead(object, &floor_cell, &negative);
 	value_ahead = (uint8_t)(floor_cell >> 8);
-	thrown_cell_ahead = value_ahead;
-	if (value_ahead == thrown_cell_here)
+	ram.thrown_cell_ahead = value_ahead;
+	if (value_ahead == ram.thrown_cell_here)
 		return;
 	if ((int8_t)value_ahead < 0)
 	{
@@ -486,13 +486,13 @@ void carried_obstacle_check_floor(uint16_t object)
 		vector_queue_sound(command);
 		return;
 	}
-	height_ahead = (thrown_cell_ahead & 0xFu) << 3;
+	height_ahead = (ram.thrown_cell_ahead & 0xFu) << 3;
 	z_2 = OBJECT(object)->z;
 	if (height_ahead < z_2)
 	{
-		thrown_cell_priority = thrown_cell_ahead & 0x30u;
+		ram.thrown_cell_priority = ram.thrown_cell_ahead & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | thrown_cell_priority;
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.thrown_cell_priority;
 		return;
 	}
 	OBJECT(object)->x_speed = 0;
@@ -721,7 +721,7 @@ void carried_obstacle_fly(uint16_t object)
 
 	leftover_y = carried_obstacle_fly_box_ADDRESS;
 	vector_set_hit_box(object);
-	if (player_count >= 3u)
+	if (ram.player_count >= 3u)
 		OBJECT(object)->damage = 0x10u;
 	parameter = OBJECT(object)->parameter;
 	OBJECT(object)->animation = parameter | 0x80u;
@@ -1015,15 +1015,15 @@ uint16_t throwable_follow_floor(uint16_t object, uint16_t states)
 		parent = OBJECT(object)->parent;
 		carrier = parent;
 		attributes = OBJECT(carrier)->attributes;
-		thrown_cell_here = attributes & 0x30u;
+		ram.thrown_cell_here = attributes & 0x30u;
 		attributes_2 = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes_2 & 0xCFu) | thrown_cell_here;
+		OBJECT(object)->attributes = (attributes_2 & 0xCFu) | ram.thrown_cell_here;
 		return carrier;
 	}
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	thrown_cell_here = floor_value;
+	ram.thrown_cell_here = floor_value;
 	if ((int8_t)floor_value < 0)
 	{
 		OBJECT(object)->x_speed = 0;
@@ -1040,18 +1040,18 @@ uint16_t throwable_follow_floor(uint16_t object, uint16_t states)
 	OBJECT(object)->flags = flags;
 	vector_floor_ahead(object, &floor_cell, &negative);
 	value_ahead = (uint8_t)(floor_cell >> 8);
-	thrown_cell_ahead = value_ahead;
-	if (value_ahead == thrown_cell_here)
+	ram.thrown_cell_ahead = value_ahead;
+	if (value_ahead == ram.thrown_cell_here)
 		return states;
 	if ((int8_t)value_ahead >= 0)
 	{
-		height_ahead = (thrown_cell_ahead & 0xFu) << 3;
+		height_ahead = (ram.thrown_cell_ahead & 0xFu) << 3;
 		z_2 = OBJECT(object)->z;
 		if (height_ahead < z_2)
 		{
-			thrown_cell_priority = thrown_cell_ahead & 0x30u;
+			ram.thrown_cell_priority = ram.thrown_cell_ahead & 0x30u;
 			attributes_3 = OBJECT(object)->attributes;
-			OBJECT(object)->attributes = (attributes_3 & 0xCFu) | thrown_cell_priority;
+			OBJECT(object)->attributes = (attributes_3 & 0xCFu) | ram.thrown_cell_priority;
 			return states;
 		}
 	}
@@ -1268,8 +1268,8 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 	floor_cell_under(object, &floor_place, &floor_cell);
 	old_cell = (uint8_t)(floor_cell >> 8);
 	cell_or_column = old_cell;
-	control = board_control | 2u;
-	board_control = control;
+	control = ram.board_control | 2u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	OBJECT(object)->obstacle.floor_cell = cell_or_column;
 	floor_row_high = floor_place >> 8;
@@ -1277,10 +1277,10 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 	floor_column = cell_or_column;
 	OBJECT(object)->obstacle.floor_column = floor_column;
 	OBJECT(object)->obstacle.floor_row = ((uint32_t)floor_row_high << 8) | (floor_column & 0xC0u);
-	floor_columns_left = 3u;
+	ram.floor_columns_left = 3u;
 	floor_column_2 = OBJECT(object)->obstacle.floor_column;
 	column = floor_column_2 - 1u;
-	floor_raise_steps = column;
+	ram.floor_raise_steps = column;
 	for (;;)
 	{
 		floor_row = OBJECT(object)->obstacle.floor_row;
@@ -1290,8 +1290,8 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 		if (mem_read8(floor_place) != floor_cell_2)
 		{
 			OBJECT(object)->state = 0xFEu;
-			control = board_control & ~3u;
-			board_control = control;
+			control = ram.board_control & ~3u;
+			ram.board_control = control;
 			io_write8(board_control_register, control);
 			left_caller = 1u;
 			break;
@@ -1301,27 +1301,27 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 		if (cell_below != floor_cell_3)
 		{
 			OBJECT(object)->state = 0xFEu;
-			control = board_control & ~3u;
-			board_control = control;
+			control = ram.board_control & ~3u;
+			ram.board_control = control;
 			io_write8(board_control_register, control);
 			left_caller = 1u;
 			break;
 		}
 		column++;
-		columns_to_check = floor_columns_left;
-		floor_columns_left = columns_to_check - 1u;
+		columns_to_check = ram.floor_columns_left;
+		ram.floor_columns_left = columns_to_check - 1u;
 		if (columns_to_check != 1u)
 			continue;
-		floor_columns_left = 3u;
-		column = floor_raise_steps;
+		ram.floor_columns_left = 3u;
+		column = ram.floor_raise_steps;
 		floor_cell_4 = OBJECT(object)->obstacle.floor_cell;
 		raise_height = io_read8(floor_raise_height);
 		raised_cell = (floor_cell_4 & 0xFu) + raise_height;
 		if (raised_cell >= 0x10u)
 		{
 			OBJECT(object)->state = 0xFEu;
-			control = board_control & ~3u;
-			board_control = control;
+			control = ram.board_control & ~3u;
+			ram.board_control = control;
 			io_write8(board_control_register, control);
 			left_caller = 1u;
 			break;
@@ -1333,11 +1333,11 @@ void obstacle_raise_floor(uint16_t object, uint16_t raise_steps, uint16_t *p_flo
 			floor_place = floor_row_2 + column;
 			mem_write8(floor_place, raised_cell);
 			column++;
-			columns_to_raise = floor_columns_left;
-			floor_columns_left = columns_to_raise - 1u;
+			columns_to_raise = ram.floor_columns_left;
+			ram.floor_columns_left = columns_to_raise - 1u;
 		} while (columns_to_raise != 1u);
-		control = board_control & ~3u;
-		board_control = control;
+		control = ram.board_control & ~3u;
+		ram.board_control = control;
 		io_write8(board_control_register, control);
 		floor_raised = OBJECT(object)->obstacle.floor_raised;
 		OBJECT(object)->obstacle.floor_raised = floor_raised + 1u;
@@ -1356,12 +1356,12 @@ uint16_t obstacle_restore_floor(uint16_t object)
 	uint8_t floor_column = 0, floor_cell = 0, columns_to_restore = 0;
 	uint16_t floor_row = 0;
 
-	control = board_control | 2u;
-	board_control = control;
+	control = ram.board_control | 2u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	floor_column = OBJECT(object)->obstacle.floor_column;
 	column = floor_column - 1u;
-	floor_columns_left = 3u;
+	ram.floor_columns_left = 3u;
 	floor_cell = OBJECT(object)->obstacle.floor_cell;
 	old_cell = floor_cell;
 	do
@@ -1371,12 +1371,12 @@ uint16_t obstacle_restore_floor(uint16_t object)
 		floor_place = floor_row + column;
 		mem_write8(floor_place, old_cell);
 		column++;
-		columns_to_restore = floor_columns_left;
-		floor_columns_left = columns_to_restore - 1u;
+		columns_to_restore = ram.floor_columns_left;
+		ram.floor_columns_left = columns_to_restore - 1u;
 	} while (columns_to_restore != 1u);
 	OBJECT(object)->obstacle.floor_raised = 0u;
-	control = board_control & ~3u;
-	board_control = control;
+	control = ram.board_control & ~3u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	return floor_place;
 }
@@ -1549,9 +1549,9 @@ void obstacle_rebound_fall(uint16_t object)
 		return;
 	}
 	x_speed = (uint8_t)(OBJECT(object)->x_speed >> 8u);
-	rebound_x_speed_high = x_speed;
+	ram.rebound_x_speed_high = x_speed;
 	OBJECT(object)->x_speed = 0x400;
-	if (rebound_x_speed_high < 0)
+	if (ram.rebound_x_speed_high < 0)
 	{
 		x_speed_2 = OBJECT(object)->x_speed;
 		OBJECT(object)->x_speed = 0u - x_speed_2;

@@ -3,7 +3,7 @@
  *    Description: the dream's wave over layer A's line scroll (stage 6's start and end)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -228,19 +228,19 @@ uint16_t wave_sine(uint16_t angle_and_size)
 
 	angle = (uint8_t)(angle_and_size >> 8);
 	wave_size = (uint8_t)angle_and_size;
-	wave_sine_angle = angle;
-	wave_sine_size = wave_size;
-	wave_sine_quarter = angle & 0x3Fu;
+	ram.wave_sine_angle = angle;
+	ram.wave_sine_size = wave_size;
+	ram.wave_sine_quarter = angle & 0x3Fu;
 	cosines = wave_cosines_ADDRESS;
-	if ((wave_sine_angle & 0x40u) == 0u)
-		offset = (uint8_t)((uint16_t)((uint32_t)WAVE_COSINE(cosines + ((int8_t)(0x3Fu - wave_sine_quarter))) * wave_sine_size) >> 8);
+	if ((ram.wave_sine_angle & 0x40u) == 0u)
+		offset = (uint8_t)((uint16_t)((uint32_t)WAVE_COSINE(cosines + ((int8_t)(0x3Fu - ram.wave_sine_quarter))) * ram.wave_sine_size) >> 8);
 	else
-		offset = (uint8_t)((uint16_t)((uint32_t)WAVE_COSINE(cosines + (int8_t)wave_sine_quarter) * wave_size) >> 8);
-	wave_sine_low = offset;
-	wave_sine_high = 0u;
-	if ((wave_sine_angle & 0x80u) != 0u)
-		wave_sine_value = 0u - wave_sine_value;
-	signed_offset = wave_sine_value;
+		offset = (uint8_t)((uint16_t)((uint32_t)WAVE_COSINE(cosines + (int8_t)ram.wave_sine_quarter) * wave_size) >> 8);
+	ram.wave_sine_low = offset;
+	ram.wave_sine_high = 0u;
+	if ((ram.wave_sine_angle & 0x80u) != 0u)
+		ram.wave_sine_value = 0u - ram.wave_sine_value;
+	signed_offset = ram.wave_sine_value;
 	wave_offset = signed_offset;
 	return wave_offset;
 }

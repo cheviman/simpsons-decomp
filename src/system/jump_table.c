@@ -3,7 +3,7 @@
  *    Description: the fixed program's entry points for the banks (an LBRA each) and the routines the decompiler folded into them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -40,7 +40,7 @@ uint16_t object_take_special_hit(uint16_t object, uint16_t hitter)
 		{
 			behaviour = (uint8_t)(OBJECT(hitter)->behaviour >> 8u);
 			OBJECT(hitter)->behaviour = (OBJECT(hitter)->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
-			AT16(OBJECT(hitter)->hit_box, -1) = object;
+			ACROSS16(OBJECT(hitter)->hit_box, 1) = object;
 		}
 	}
 	shadow_player = OBJECT(hitter)->shadow_player;
@@ -380,7 +380,7 @@ void enemy_react_with_pits(uint16_t object)
 	}
 	if (left_caller != 0u)
 		return;
-	cemetery_position = cemetery_scroll;
+	cemetery_position = ram.cemetery_scroll;
 	if (cemetery_position >= 0x500u)
 	{
 		check_floor(object, ignored16);
@@ -409,13 +409,13 @@ uint16_t clear_child_objects(void)
 	uint8_t object_words_left_was = 0, objects_left_was = 0;
 	uint16_t kept_sprites = 0, cleared_word_place = 0;
 
-	object_place = OBJECT_ADDRESS(8);
-	cleared_objects_left = 6u;
+	object_place = ADDRESS(OBJECT_NUMBER(8));
+	ram.cleared_objects_left = 6u;
 	do
 	{
 		if (mem_read8(object_place) != 1u)
 		{
-			cleared_object_words_left = 0x30u;
+			ram.cleared_object_words_left = 0x30u;
 			kept_sprites = mem_read16(object_place + 0x59u);
 			saved_sprites_high = kept_sprites >> 8;
 			saved_sprites_low = kept_sprites;
@@ -426,15 +426,15 @@ uint16_t clear_child_objects(void)
 				cleared_word_place = object_place;
 				object_place = cleared_word_place + 2u;
 				mem_write16(cleared_word_place, (uint32_t)clear_value_high << 8);
-				object_words_left_was = cleared_object_words_left;
-				cleared_object_words_left = object_words_left_was - 1u;
+				object_words_left_was = ram.cleared_object_words_left;
+				ram.cleared_object_words_left = object_words_left_was - 1u;
 			} while (object_words_left_was != 1u);
 			mem_write16(object_place - 7u, ((uint32_t)saved_sprites_high << 8) | saved_sprites_low);
 		}
 		else
 			object_place += 0x60u;
-		objects_left_was = cleared_objects_left;
-		cleared_objects_left = objects_left_was - 1u;
+		objects_left_was = ram.cleared_objects_left;
+		ram.cleared_objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
 	return object_place;
 }
@@ -657,8 +657,8 @@ uint16_t floor_at_scratch_offset(uint16_t object)
 	uint32_t negative = 0;
 	uint16_t cell = 0, ignored16 = 0;
 
-	floor_offset_x = floor_probe_dx;
-	floor_offset_y = floor_probe_dy;
+	ram.floor_offset_x = ram.floor_probe_dx;
+	ram.floor_offset_y = ram.floor_probe_dy;
 	floor_cell_at(object, &ignored16, &cell, &negative);
 	return cell;
 }
@@ -732,11 +732,11 @@ void unused_take_floor_height_and_priority(uint16_t object)
 	floor_cell = (uint8_t)(floor_probe >> 8);
 	if ((int8_t)floor_cell >= 0)
 	{
-		floor_priority_bits = floor_cell;
+		ram.floor_priority_bits = floor_cell;
 		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((floor_cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
-		floor_priority_bits &= 0x30u;
+		ram.floor_priority_bits &= 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | floor_priority_bits;
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.floor_priority_bits;
 	}
 }
 
@@ -746,8 +746,8 @@ void floor_cell_under(uint16_t object, uint16_t *p_u, uint16_t *p_d)
 	uint32_t no_floor = 0;
 	uint16_t d = 0, u = 0;
 
-	floor_offset_x = 0;
-	floor_offset_y = 0;
+	ram.floor_offset_x = 0;
+	ram.floor_offset_y = 0;
 	*p_u = u;
 	*p_d = d;
 	floor_cell_at(object, p_u, p_d, &no_floor);
@@ -858,8 +858,8 @@ void check_hits_with_enemies(uint16_t object)
 
 	OBJECT(object)->flags &= 0xDFu;
 	OBJECT(object)->hit = 0u;
-	object_2 = OBJECT_ADDRESS(14);
-	hit_check_enemies_left = 8u;
+	object_2 = ADDRESS(OBJECT_NUMBER(14));
+	ram.hit_check_enemies_left = 8u;
 	do
 	{
 		if ((OBJECT(object_2)->flags & 0x40u) != 0u)
@@ -869,8 +869,8 @@ void check_hits_with_enemies(uint16_t object)
 				trade_hits(object, object_2);
 		}
 		object_2 += 0x60u;
-		enemies_left_was = hit_check_enemies_left;
-		hit_check_enemies_left = enemies_left_was - 1u;
+		enemies_left_was = ram.hit_check_enemies_left;
+		ram.hit_check_enemies_left = enemies_left_was - 1u;
 	} while (enemies_left_was != 1u);
 }
 
@@ -940,9 +940,9 @@ void find_nearest_player(uint16_t object, uint16_t *p_nearest, uint16_t *p_neare
 	if (present_count != 0u)
 	{
 		players_to_check = 4u;
-		object_2 = OBJECT_ADDRESS(0);
+		object_2 = ADDRESS(OBJECT_NUMBER(0));
 		distance = 0x7FFFu;
-		nearest_player_distance = 0x7FFFu;
+		ram.nearest_player_distance = 0x7FFFu;
 		do
 		{
 			if (OBJECT(object_2)->flags != 0u)
@@ -964,9 +964,9 @@ void find_nearest_player(uint16_t object, uint16_t *p_nearest, uint16_t *p_neare
 					if ((int16_t)y_difference < 0)
 						distance = 0u - distance;
 					distance += kept_x_distance;
-					if (distance < nearest_player_distance)
+					if (distance < ram.nearest_player_distance)
 					{
-						nearest_player_distance = distance;
+						ram.nearest_player_distance = distance;
 						io_write16(nearest_player_found, object_2);
 					}
 				}
@@ -977,7 +977,7 @@ void find_nearest_player(uint16_t object, uint16_t *p_nearest, uint16_t *p_neare
 		} while (players_left_was != 1u);
 		nearest_found = io_read16(nearest_player_found);
 		nearest = nearest_found;
-		nearest_result = (distance & 0xFFu) | ((uint32_t)nearest_player_distance_high << 8);
+		nearest_result = (distance & 0xFFu) | ((uint32_t)ram.nearest_player_distance_high << 8);
 		player_found = nearest_result >> 8 < 0x7Fu;
 	}
 	else
@@ -1140,8 +1140,8 @@ void reserve_objects_for_sprites(uint16_t object, uint16_t object_count)
 
 	reserve_count = (uint8_t)(object_count >> 8);
 	objects_left = reserve_count;
-	control = board_control | 2u;
-	board_control = control;
+	control = ram.board_control | 2u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	order = 0xFFu;
 	do
@@ -1162,8 +1162,8 @@ void reserve_objects_for_sprites(uint16_t object, uint16_t object_count)
 		objects_left_was = objects_left;
 		objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
-	control = board_control & ~3u;
-	board_control = control;
+	control = ram.board_control & ~3u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 }
 
@@ -1234,8 +1234,8 @@ void boss_shade_by_vitality(uint16_t object, uint16_t step_and_row)
 
 	vitality_step = (uint8_t)(step_and_row >> 8);
 	effect_row = (uint8_t)step_and_row;
-	shade_arguments = ((uint32_t)vitality_step << 8) | effect_row;
-	shade_new_level = 0u;
+	ram.shade_arguments = ((uint32_t)vitality_step << 8) | effect_row;
+	ram.shade_new_level = 0u;
 	vitality = OBJECT(object)->vitality;
 	if (vitality == 0u)
 	{
@@ -1243,15 +1243,15 @@ void boss_shade_by_vitality(uint16_t object, uint16_t step_and_row)
 		palette_job = shade_job_2;
 		if (shade_job_2 != 0u)
 		{
-			shade_level = shade_new_level;
+			shade_level = ram.shade_new_level;
 			shade_level_2 = OBJECT(object)->boss_shade.shade_level;
 			if (shade_level < shade_level_2)
 			{
 				OBJECT(object)->boss_shade.shade_level = shade_level;
-				palette_request_kind = 8u;
-				hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)shade_effect_row << 1)) / 2];
+				ram.palette_request_kind = 8u;
+				hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2];
 				leftover_y = hurt_row;
-				normal = HURT_EFFECT_ROW(hurt_row + (int8_t)((uint32_t)shade_new_level << 1))->normal;
+				normal = HURT_EFFECT_ROW(hurt_row + (int8_t)((uint32_t)ram.shade_new_level << 1))->normal;
 				request = normal;
 				palette_request(palette_job, request);
 			}
@@ -1265,37 +1265,37 @@ void boss_shade_by_vitality(uint16_t object, uint16_t step_and_row)
 		OBJECT(object)->boss_shade.shade_level = 5u;
 		vitality_2 = OBJECT(object)->vitality;
 		OBJECT(object)->boss_shade.full_vitality = vitality_2;
-		palette_request_kind = 2u;
+		ram.palette_request_kind = 2u;
 		shade_job = hurt_effect_rows_ADDRESS;
-		normal_2 = HURT_EFFECT_ROW(hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)shade_effect_row << 1)) / 2])->normal;
+		normal_2 = HURT_EFFECT_ROW(hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2])->normal;
 		request = normal_2;
 		shade_job = palette_request(shade_job, request);
 		OBJECT(object)->boss_shade.shade_job = shade_job;
 		return;
 	}
-	shade_vitality_over = vitality_step * 5u;
+	ram.shade_vitality_over = vitality_step * 5u;
 	full_vitality = OBJECT(object)->boss_shade.full_vitality;
-	shade_vitality_over = full_vitality - shade_vitality_over;
+	ram.shade_vitality_over = full_vitality - ram.shade_vitality_over;
 	vitality_3 = OBJECT(object)->vitality;
-	shade_vitality_over = vitality_3 - shade_vitality_over;
-	threshold = shade_vitality_step;
-	shade_new_level++;
-	while (threshold < shade_vitality_over)
+	ram.shade_vitality_over = vitality_3 - ram.shade_vitality_over;
+	threshold = ram.shade_vitality_step;
+	ram.shade_new_level++;
+	while (threshold < ram.shade_vitality_over)
 	{
-		threshold += shade_vitality_step;
-		shade_new_level++;
-		if (shade_new_level == 5u)
+		threshold += ram.shade_vitality_step;
+		ram.shade_new_level++;
+		if (ram.shade_new_level == 5u)
 			return;
 	}
-	shade_level = shade_new_level;
+	shade_level = ram.shade_new_level;
 	shade_level_2 = OBJECT(object)->boss_shade.shade_level;
 	if (shade_level < shade_level_2)
 	{
 		OBJECT(object)->boss_shade.shade_level = shade_level;
-		palette_request_kind = 8u;
-		hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)shade_effect_row << 1)) / 2];
+		ram.palette_request_kind = 8u;
+		hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2];
 		leftover_y = hurt_row;
-		normal = HURT_EFFECT_ROW(hurt_row + (int8_t)((uint32_t)shade_new_level << 1))->normal;
+		normal = HURT_EFFECT_ROW(hurt_row + (int8_t)((uint32_t)ram.shade_new_level << 1))->normal;
 		request = normal;
 		palette_request(palette_job, request);
 	}

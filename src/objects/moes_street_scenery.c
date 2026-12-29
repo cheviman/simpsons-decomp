@@ -3,7 +3,7 @@
  *    Description: stage 4's kind 10 scenery: what rises at the end and what comes down
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -45,7 +45,7 @@ void moes_street_scenery_riser_wait_boss(uint16_t object)
 	uint16_t command = 0;
 	uint8_t parameter = 0, state = 0;
 
-	if (boss_beaten == 0u)
+	if (ram.boss_beaten == 0u)
 		return;
 	parameter = OBJECT(object)->parameter;
 	if (parameter != 0u)
@@ -150,7 +150,7 @@ uint16_t moes_street_scenery_dropper_start(uint16_t object)
 		OBJECT(object)->moes_street_scenery_dropper.floor_cell = floor_cell_2;
 		floor_place = floor_start;
 		floor_place_low = (uint8_t)floor_place;
-		scenery_floor_column = floor_place_low;
+		ram.scenery_floor_column = floor_place_low;
 		OBJECT(object)->moes_street_scenery_dropper.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (floor_place_low & 0xC0u);
 	}
 	OBJECT(object)->floor_z = 0u;
@@ -166,7 +166,7 @@ void moes_street_scenery_dropper_wait(uint16_t object)
 {
 	uint8_t state = 0;
 
-	if (stage_scrolls_on == 0u)
+	if (ram.stage_scrolls_on == 0u)
 	{
 		OBJECT(object)->timer = 0x20u;
 		state = OBJECT(object)->state;
@@ -238,10 +238,10 @@ uint16_t moes_street_scenery_dropper_write_floor(uint16_t object)
 	uint8_t row = 0, row_2 = 0, row_3 = 0, row_4 = 0, row_5 = 0, columns_to_write = 0;
 	uint16_t floor_start = 0, floor_row = 0;
 
-	control = board_control | 2u;
-	board_control = control;
+	control = ram.board_control | 2u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
-	floor_columns_left = 0x20u;
+	ram.floor_columns_left = 0x20u;
 	floor_start = OBJECT(object)->moes_street_scenery_dropper.floor_start;
 	start_place_low = floor_start;
 	floor_column = start_place_low;
@@ -249,7 +249,7 @@ uint16_t moes_street_scenery_dropper_write_floor(uint16_t object)
 	floor_column -= 5u;
 	do
 	{
-		if (moes_street_scenery_floor_edge_flags[(int8_t)floor_columns_left] != 0u)
+		if (moes_street_scenery_floor_edge_flags[(int8_t)ram.floor_columns_left] != 0u)
 			column = moes_street_scenery_edge_floor_cells_ADDRESS;
 		else
 			column = moes_street_scenery_floor_cells_ADDRESS;
@@ -268,11 +268,11 @@ uint16_t moes_street_scenery_dropper_write_floor(uint16_t object)
 		row_5 = FLOOR_COLUMN(column)->row_5;
 		mem_write8(floor_place + 0x140u, row_5);
 		floor_column++;
-		columns_to_write = floor_columns_left;
-		floor_columns_left = columns_to_write - 1u;
+		columns_to_write = ram.floor_columns_left;
+		ram.floor_columns_left = columns_to_write - 1u;
 	} while (columns_to_write != 1u);
-	control = board_control & ~3u;
-	board_control = control;
+	control = ram.board_control & ~3u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	leftover_y = column;
 	return floor_place;

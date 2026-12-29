@@ -3,7 +3,7 @@
  *    Description: the players' scores and the high score table
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -47,25 +47,25 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 	uint16_t high_score_address = 0;
 	uint16_t score_compared = 0;
 
-	ranked_score = score;
-	high_score_address = high_scores_ADDRESS + 0x3u;
-	high_score_place_found = 0u;
+	ram.ranked_score = score;
+	high_score_address = ADDRESS(&ram.high_scores) + 0x3u;
+	ram.high_score_place_found = 0u;
 	for (;;)
 	{
-		score_compared = ranked_score;
+		score_compared = ram.ranked_score;
 		score_low_byte = (uint8_t)score_compared;
 		if (mem_read16(high_score_address) <= (uint16_t)(((uint32_t)(score_compared >> 8) << 8) | (score_low_byte & 0xFFu)))
 		{
 			in_high_scores = 1u;
-			score = (score_low_byte & 0xFFu) | ((uint32_t)high_score_place_found << 8);
+			score = (score_low_byte & 0xFFu) | ((uint32_t)ram.high_score_place_found << 8);
 			break;
 		}
 		high_score_address += 8u;
-		high_score_place_found++;
-		if (high_score_place_found == 0xAu)
+		ram.high_score_place_found++;
+		if (ram.high_score_place_found == 0xAu)
 		{
 			in_high_scores = 0u;
-			score = (score_low_byte & 0xFFu) | ((uint32_t)high_score_place_found << 8);
+			score = (score_low_byte & 0xFFu) | ((uint32_t)ram.high_score_place_found << 8);
 			break;
 		}
 	}
@@ -81,22 +81,22 @@ uint16_t insert_high_score(uint16_t place)
 	uint8_t moved_place = 0, words_left = 0, words_left_2 = 0;
 	uint16_t moved_word = 0, word_place = 0, entry_word_place = 0, entry_word = 0, word_place_2 = 0;
 
-	new_high_score_place = place >> 8;
-	high_score_moved_place = 9u;
-	record_place = high_scores_ADDRESS + 0x48u;
+	ram.new_high_score_place = place >> 8;
+	ram.high_score_moved_place = 9u;
+	record_place = ADDRESS(&ram.high_scores) + 0x48u;
 	for (;;)
 	{
-		insert_place = new_high_score_place;
-		if (insert_place == high_score_moved_place)
+		insert_place = ram.new_high_score_place;
+		if (insert_place == ram.high_score_moved_place)
 			break;
-		moved_place = high_score_moved_place - 1u;
-		high_score_moved_place = moved_place;
+		moved_place = ram.high_score_moved_place - 1u;
+		ram.high_score_moved_place = moved_place;
 		if ((int8_t)moved_place < 0)
 		{
 			place = (place & 0xFFu) | ((uint32_t)insert_place << 8);
 			return place;
 		}
-		high_score_words_left = 4u;
+		ram.high_score_words_left = 4u;
 		do
 		{
 			moved_word = mem_read16(record_place - 8u);
@@ -104,13 +104,13 @@ uint16_t insert_high_score(uint16_t place)
 			word_place = record_place;
 			record_place = word_place + 2u;
 			mem_write16(word_place, ((uint32_t)(moved_word >> 8) << 8) | (place & 0xFFu));
-			words_left = high_score_words_left;
-			high_score_words_left = words_left - 1u;
+			words_left = ram.high_score_words_left;
+			ram.high_score_words_left = words_left - 1u;
 		} while (words_left != 1u);
 		record_place -= 0x10u;
 	}
-	high_score_words_left = 3u;
-	new_entry = new_high_score_ADDRESS;
+	ram.high_score_words_left = 3u;
+	new_entry = ADDRESS(&ram.new_high_score);
 	do
 	{
 		entry_word_place = new_entry;
@@ -121,8 +121,8 @@ uint16_t insert_high_score(uint16_t place)
 		word_place_2 = record_place;
 		record_place = word_place_2 + 2u;
 		mem_write16(word_place_2, ((uint32_t)insert_place << 8) | (place & 0xFFu));
-		words_left_2 = high_score_words_left;
-		high_score_words_left = words_left_2 - 1u;
+		words_left_2 = ram.high_score_words_left;
+		ram.high_score_words_left = words_left_2 - 1u;
 	} while (words_left_2 != 1u);
 	place = (place & 0xFFu) | ((uint32_t)insert_place << 8);
 	return place;

@@ -3,7 +3,7 @@
  *    Description: the police car that drives into stage 1 and stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -116,8 +116,8 @@ void police_car_drive_in(uint16_t object)
 {
 	uint8_t timer = 0, state = 0;
 
-	if (scene == 0u)
-		camera_x_held--;
+	if (ram.scene == 0u)
+		ram.camera_x_held--;
 	timer = OBJECT(object)->timer;
 	OBJECT(object)->timer = timer - 1u;
 	if (timer == 1u)
@@ -145,7 +145,7 @@ uint16_t police_car_stopped(uint16_t object, uint16_t hitter)
 		OBJECT(object)->state = state + 1u;
 	}
 	hitter = police_car_check_hit(object, hitter);
-	if (scene == 0u)
+	if (ram.scene == 0u)
 		return hitter;
 	check_hits_with_enemies(object);
 	return police_car_check_hit(object, hitter);
@@ -175,7 +175,7 @@ uint16_t police_car_check_hit(uint16_t object, uint16_t hitter)
 		{
 			behaviour = (uint8_t)(OBJECT(hitter)->behaviour >> 8u);
 			OBJECT(hitter)->behaviour = (OBJECT(hitter)->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
-			AT16(OBJECT(hitter)->hit_box, -1) = object;
+			ACROSS16(OBJECT(hitter)->hit_box, 1) = object;
 		}
 	}
 	OBJECT(object)->flags = 0x80u;
@@ -198,7 +198,7 @@ uint16_t police_car_wait(uint16_t object, uint16_t hitter)
 		OBJECT(object)->state = state + 1u;
 	}
 	hitter = police_car_check_hit(object, hitter);
-	if (scene == 0u)
+	if (ram.scene == 0u)
 		return hitter;
 	check_hits_with_enemies(object);
 	return police_car_check_hit(object, hitter);
@@ -225,7 +225,7 @@ uint16_t police_car_leave(uint16_t object, uint16_t u)
 uint16_t police_car_driving_off(uint16_t object, uint16_t hitter)
 {
 	hitter = police_car_check_hit(object, hitter);
-	if (scene == 0u)
+	if (ram.scene == 0u)
 		return hitter;
 	check_hits_with_enemies(object);
 	return police_car_check_hit(object, hitter);

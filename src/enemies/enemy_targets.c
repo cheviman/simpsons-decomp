@@ -3,7 +3,7 @@
  *    Description: the nearest player, the direction and distance to it, the attack ranges, the random number
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -30,8 +30,8 @@ uint16_t enemy_target_nearest_player(uint16_t object)
 		return target;
 	}
 	slots_left = 4u;
-	object_2 = OBJECT_ADDRESS(0);
-	nearest_player_distance = 0x7FFFu;
+	object_2 = ADDRESS(OBJECT_NUMBER(0));
+	ram.nearest_player_distance = 0x7FFFu;
 	do
 	{
 		if (OBJECT(object_2)->flags != 0u)
@@ -50,9 +50,9 @@ uint16_t enemy_target_nearest_player(uint16_t object)
 			if ((int16_t)dy < 0)
 				distance = 0u - distance;
 			distance += x_distance;
-			if (distance < nearest_player_distance)
+			if (distance < ram.nearest_player_distance)
 			{
-				nearest_player_distance = distance;
+				ram.nearest_player_distance = distance;
 				io_write16(nearest_player_found, object_2);
 			}
 		}
@@ -74,7 +74,7 @@ uint16_t enemy_random(uint8_t d)
 	uint8_t last_roll = 0;
 
 	last_roll = io_read8(enemy_random_number);
-	value = last_roll + random_number;
+	value = last_roll + ram.random_number;
 	io_write8(enemy_random_number, value);
 	roll = (d & 0xFFu) | ((uint32_t)value << 8);
 	return roll;
@@ -88,7 +88,7 @@ void enemy_look_at_target(uint16_t object, uint16_t target)
 	uint8_t target_direction = 0, target_direction_2 = 0, target_direction_3 = 0, attributes = 0;
 	uint16_t target_x = 0, enemy_x = 0, dx = 0, x_distance = 0, target_y = 0, enemy_y = 0, dy = 0, y_distance = 0, target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0, target_dy_3 = 0, target_dx_3 = 0;
 
-	target_left_bit = 0u;
+	ram.target_left_bit = 0u;
 	OBJECT(object)->target_direction = 0u;
 	target_x = OBJECT(target)->x;
 	enemy_x = OBJECT(object)->x;
@@ -102,7 +102,7 @@ void enemy_look_at_target(uint16_t object, uint16_t target)
 		x_distance = 0u - (((uint32_t)distance_high << 8) | (distance_low & 0xFFu));
 		OBJECT(object)->target_dx = x_distance;
 		OBJECT(object)->target_direction = 0x40u;
-		target_left_bit = 0x40u;
+		ram.target_left_bit = 0x40u;
 	}
 	target_y = OBJECT(target)->y;
 	enemy_y = OBJECT(object)->y;
@@ -138,7 +138,7 @@ void enemy_look_at_target(uint16_t object, uint16_t target)
 			target_direction_3 = OBJECT(object)->target_direction;
 			OBJECT(object)->target_direction = target_direction_3 | 0x20u;
 			attributes = OBJECT(target)->attributes;
-			if ((int8_t)((uint32_t)(target_left_bit ^ attributes) << 1) >= 0)
+			if ((int8_t)((uint32_t)(ram.target_left_bit ^ attributes) << 1) >= 0)
 			{
 				target_dy_3 = OBJECT(object)->target_dy;
 				if (target_dy_3 < 8u)
@@ -156,7 +156,7 @@ void enemy_look_at_target(uint16_t object, uint16_t target)
 		}
 	}
 	attributes = OBJECT(target)->attributes;
-	if ((int8_t)((uint32_t)(target_left_bit ^ attributes) << 1) >= 0)
+	if ((int8_t)((uint32_t)(ram.target_left_bit ^ attributes) << 1) >= 0)
 	{
 		target_dy_3 = OBJECT(object)->target_dy;
 		if (target_dy_3 < 8u)

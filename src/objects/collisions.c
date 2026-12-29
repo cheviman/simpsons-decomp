@@ -3,7 +3,7 @@
  *    Description: the hit checks: the players against the enemies, the child objects, list 1's objects and each other
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -35,7 +35,7 @@ uint16_t clear_hits(void)
 	uint16_t count_and_flags = 0, object = 0;
 	uint8_t objects_left = 0;
 
-	object = OBJECT_ADDRESS(0);
+	object = ADDRESS(OBJECT_NUMBER(0));
 	count = 0x20u;
 	do
 	{
@@ -59,15 +59,15 @@ uint16_t collide_players_with_enemies(uint16_t overlap_word)
 	uint16_t last_flags_word = 0, object = 0, object_2 = 0;
 	uint8_t enemy_checks_left = 0, players_left = 0;
 
-	object = OBJECT_ADDRESS(0);
-	hit_check_players_left = 8u;
+	object = ADDRESS(OBJECT_NUMBER(0));
+	ram.hit_check_players_left = 8u;
 	do
 	{
 		flags = OBJECT(object)->flags;
 		if ((flags & 0x40u) != 0u)
 		{
-			object_2 = OBJECT_ADDRESS(14);
-			hit_check_enemies_left = 8u;
+			object_2 = ADDRESS(OBJECT_NUMBER(14));
+			ram.hit_check_enemies_left = 8u;
 			do
 			{
 				flags = OBJECT(object_2)->flags;
@@ -82,13 +82,13 @@ uint16_t collide_players_with_enemies(uint16_t overlap_word)
 					}
 				}
 				object_2 += 0x60u;
-				enemy_checks_left = hit_check_enemies_left;
-				hit_check_enemies_left = enemy_checks_left - 1u;
+				enemy_checks_left = ram.hit_check_enemies_left;
+				ram.hit_check_enemies_left = enemy_checks_left - 1u;
 			} while (enemy_checks_left != 1u);
 		}
 		object += 0x60u;
-		players_left = hit_check_players_left;
-		hit_check_players_left = players_left - 1u;
+		players_left = ram.hit_check_players_left;
+		ram.hit_check_players_left = players_left - 1u;
 	} while (players_left != 1u);
 	last_flags_word = (overlap_word & 0xFFu) | ((uint32_t)flags << 8);
 	return last_flags_word;
@@ -103,15 +103,15 @@ uint16_t collide_players_with_child_objects(uint16_t overlap_word)
 	uint16_t last_flags_word = 0, object = 0, object_2 = 0;
 	uint8_t children_left = 0, players_left = 0;
 
-	object = OBJECT_ADDRESS(0);
-	hit_check_players_left = 4u;
+	object = ADDRESS(OBJECT_NUMBER(0));
+	ram.hit_check_players_left = 4u;
 	do
 	{
 		flags = OBJECT(object)->flags;
 		if ((flags & 0x40u) != 0u)
 		{
-			object_2 = OBJECT_ADDRESS(8);
-			hit_check_children_left = 6u;
+			object_2 = ADDRESS(OBJECT_NUMBER(8));
+			ram.hit_check_children_left = 6u;
 			do
 			{
 				flags = OBJECT(object_2)->flags;
@@ -126,13 +126,13 @@ uint16_t collide_players_with_child_objects(uint16_t overlap_word)
 					}
 				}
 				object_2 += 0x60u;
-				children_left = hit_check_children_left;
-				hit_check_children_left = children_left - 1u;
+				children_left = ram.hit_check_children_left;
+				ram.hit_check_children_left = children_left - 1u;
 			} while (children_left != 1u);
 		}
 		object += 0xC0u;
-		players_left = hit_check_players_left;
-		hit_check_players_left = players_left - 1u;
+		players_left = ram.hit_check_players_left;
+		ram.hit_check_players_left = players_left - 1u;
 	} while (players_left != 1u);
 	last_flags_word = (overlap_word & 0xFFu) | ((uint32_t)flags << 8);
 	return last_flags_word;
@@ -147,15 +147,15 @@ uint16_t collide_players_with_list_1_objects(uint16_t overlap_word)
 	uint16_t last_flags_word = 0, object = 0, object_2 = 0;
 	uint8_t list_1_left = 0, players_left = 0;
 
-	object = OBJECT_ADDRESS(0);
-	hit_check_players_left = 8u;
+	object = ADDRESS(OBJECT_NUMBER(0));
+	ram.hit_check_players_left = 8u;
 	do
 	{
 		flags = OBJECT(object)->flags;
 		if ((flags & 0x40u) != 0u)
 		{
-			object_2 = OBJECT_ADDRESS(22);
-			hit_check_list_1_left = 0xAu;
+			object_2 = ADDRESS(OBJECT_NUMBER(22));
+			ram.hit_check_list_1_left = 0xAu;
 			do
 			{
 				flags = OBJECT(object_2)->flags;
@@ -170,13 +170,13 @@ uint16_t collide_players_with_list_1_objects(uint16_t overlap_word)
 					}
 				}
 				object_2 += 0x60u;
-				list_1_left = hit_check_list_1_left;
-				hit_check_list_1_left = list_1_left - 1u;
+				list_1_left = ram.hit_check_list_1_left;
+				ram.hit_check_list_1_left = list_1_left - 1u;
 			} while (list_1_left != 1u);
 		}
 		object += 0x60u;
-		players_left = hit_check_players_left;
-		hit_check_players_left = players_left - 1u;
+		players_left = ram.hit_check_players_left;
+		ram.hit_check_players_left = players_left - 1u;
 	} while (players_left != 1u);
 	last_flags_word = (overlap_word & 0xFFu) | ((uint32_t)flags << 8);
 	return last_flags_word;
@@ -191,8 +191,8 @@ void unused_collide_with_list_1_objects(uint16_t checked)
 
 	OBJECT(checked)->flags &= 0xDFu;
 	OBJECT(checked)->hit = 0u;
-	object = OBJECT_ADDRESS(22);
-	hit_check_list_1_left = 0xAu;
+	object = ADDRESS(OBJECT_NUMBER(22));
+	ram.hit_check_list_1_left = 0xAu;
 	do
 	{
 		if ((OBJECT(object)->flags & 0x40u) != 0u)
@@ -202,8 +202,8 @@ void unused_collide_with_list_1_objects(uint16_t checked)
 				trade_hits_unless_attacking(checked, object);
 		}
 		object += 0x60u;
-		list_1_left = hit_check_list_1_left;
-		hit_check_list_1_left = list_1_left - 1u;
+		list_1_left = ram.hit_check_list_1_left;
+		ram.hit_check_list_1_left = list_1_left - 1u;
 	} while (list_1_left != 1u);
 }
 
@@ -221,12 +221,12 @@ void boxes_overlap(uint16_t object, uint16_t other, uint16_t *p_overlap_word, ui
 	object_dy = (int8_t)box_dy;
 	object_y = OBJECT(object)->y;
 	object_box_y = object_dy + object_y;
-	box_distance = object_box_y;
+	ram.box_distance = object_box_y;
 	box_dy_2 = OBJECT(other)->box_dy;
 	other_dy = (int8_t)box_dy_2;
 	other_y = OBJECT(other)->y;
 	other_box_y = other_dy + other_y;
-	difference_y = other_box_y - box_distance;
+	difference_y = other_box_y - ram.box_distance;
 	distance_high = (uint8_t)(difference_y >> 8);
 	distance_low = (uint8_t)difference_y;
 	if ((int16_t)difference_y < 0)
@@ -235,13 +235,13 @@ void boxes_overlap(uint16_t object, uint16_t other, uint16_t *p_overlap_word, ui
 		distance_high = (uint8_t)(distance_y >> 8);
 		distance_low = (uint8_t)distance_y;
 	}
-	box_distance = ((uint32_t)distance_high << 8) | distance_low;
+	ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
 	box_depth = OBJECT(object)->box_depth;
 	distance_low = box_depth;
 	box_depth_2 = OBJECT(other)->box_depth;
 	carry = (uint8_t)(distance_low + box_depth_2) < distance_low;
 	distance_low += box_depth_2;
-	if ((uint16_t)((carry << 8) | distance_low) < box_distance)
+	if ((uint16_t)((carry << 8) | distance_low) < ram.box_distance)
 	{
 		carry = 0u;
 		overlap_word = distance_low;
@@ -250,42 +250,42 @@ void boxes_overlap(uint16_t object, uint16_t other, uint16_t *p_overlap_word, ui
 	{
 		box_dx = OBJECT(object)->box_dx;
 		object_dx = (int8_t)box_dx;
-		box_x_offset = object_dx;
+		ram.box_x_offset = object_dx;
 		attributes = OBJECT(object)->attributes;
 		if ((attributes & 0x40u) == 0u)
 		{
 			object_x = OBJECT(object)->x;
-			object_box_x = object_x + box_x_offset;
+			object_box_x = object_x + ram.box_x_offset;
 			distance_high = (uint8_t)(object_box_x >> 8);
 			distance_low = (uint8_t)object_box_x;
 		}
 		else
 		{
 			turned_object_x = OBJECT(object)->x;
-			turned_object_box_x = turned_object_x - box_x_offset;
+			turned_object_box_x = turned_object_x - ram.box_x_offset;
 			distance_high = (uint8_t)(turned_object_box_x >> 8);
 			distance_low = (uint8_t)turned_object_box_x;
 		}
-		box_distance = ((uint32_t)distance_high << 8) | distance_low;
+		ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
 		box_dx_2 = OBJECT(other)->box_dx;
 		other_dx = (int8_t)box_dx_2;
-		box_x_offset = other_dx;
+		ram.box_x_offset = other_dx;
 		attributes_2 = OBJECT(other)->attributes;
 		if ((attributes_2 & 0x40u) == 0u)
 		{
 			other_x = OBJECT(other)->x;
-			other_box_x = other_x + box_x_offset;
+			other_box_x = other_x + ram.box_x_offset;
 			distance_high = (uint8_t)(other_box_x >> 8);
 			distance_low = (uint8_t)other_box_x;
 		}
 		else
 		{
 			turned_other_x = OBJECT(other)->x;
-			turned_other_box_x = turned_other_x - box_x_offset;
+			turned_other_box_x = turned_other_x - ram.box_x_offset;
 			distance_high = (uint8_t)(turned_other_box_x >> 8);
 			distance_low = (uint8_t)turned_other_box_x;
 		}
-		difference_x = (((uint32_t)distance_high << 8) | distance_low) - box_distance;
+		difference_x = (((uint32_t)distance_high << 8) | distance_low) - ram.box_distance;
 		distance_high = (uint8_t)(difference_x >> 8);
 		distance_low = (uint8_t)difference_x;
 		if ((int16_t)difference_x < 0)
@@ -294,13 +294,13 @@ void boxes_overlap(uint16_t object, uint16_t other, uint16_t *p_overlap_word, ui
 			distance_high = (uint8_t)(distance_x >> 8);
 			distance_low = (uint8_t)distance_x;
 		}
-		box_distance = ((uint32_t)distance_high << 8) | distance_low;
+		ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
 		box_width = OBJECT(object)->box_width;
 		distance_low = box_width;
 		box_width_2 = OBJECT(other)->box_width;
 		carry = (uint8_t)(distance_low + box_width_2) < distance_low;
 		distance_low += box_width_2;
-		if ((uint16_t)((carry << 8) | distance_low) < box_distance)
+		if ((uint16_t)((carry << 8) | distance_low) < ram.box_distance)
 		{
 			carry = 0u;
 			overlap_word = distance_low;
@@ -310,11 +310,11 @@ void boxes_overlap(uint16_t object, uint16_t other, uint16_t *p_overlap_word, ui
 			box_dz = OBJECT(object)->box_dz;
 			z = OBJECT(object)->z;
 			object_box_z = box_dz + z;
-			box_distance = object_box_z;
+			ram.box_distance = object_box_z;
 			box_dz_2 = OBJECT(other)->box_dz;
 			z_2 = OBJECT(other)->z;
 			other_box_z = box_dz_2 + z_2;
-			difference_z = other_box_z - box_distance;
+			difference_z = other_box_z - ram.box_distance;
 			distance_high = (uint8_t)(difference_z >> 8);
 			distance_low = (uint8_t)difference_z;
 			if ((int16_t)difference_z < 0)
@@ -323,14 +323,14 @@ void boxes_overlap(uint16_t object, uint16_t other, uint16_t *p_overlap_word, ui
 				distance_high = (uint8_t)(distance_z >> 8);
 				distance_low = (uint8_t)distance_z;
 			}
-			box_distance = ((uint32_t)distance_high << 8) | distance_low;
+			ram.box_distance = ((uint32_t)distance_high << 8) | distance_low;
 			box_height = OBJECT(object)->box_height;
 			distance_low = box_height;
 			box_height_2 = OBJECT(other)->box_height;
 			carry = (uint8_t)(distance_low + box_height_2) < distance_low;
 			distance_low += box_height_2;
 			distance_high = carry;
-			if (box_distance <= (uint16_t)(((uint32_t)distance_high << 8) | distance_low))
+			if (ram.box_distance <= (uint16_t)(((uint32_t)distance_high << 8) | distance_low))
 			{
 				carry = 1u;
 				overlap_word = ((uint32_t)(uint8_t)~distance_high << 8) | distance_low;
@@ -356,11 +356,11 @@ void collide_players_with_players(uint16_t *p_object, uint16_t *p_last_flags_wor
 	uint16_t object = 0, object_2 = 0;
 	uint8_t players_left = 0, later_players_left = 0;
 
-	object_2 = OBJECT_ADDRESS(0);
-	object = OBJECT_ADDRESS(2);
-	if ((OBJECT(OBJECT_ADDRESS(0))->flags & 0x40u) != 0u)
+	object_2 = ADDRESS(OBJECT_NUMBER(0));
+	object = ADDRESS(OBJECT_NUMBER(2));
+	if ((OBJECT_NUMBER(0)->flags & 0x40u) != 0u)
 	{
-		hit_check_players_left = 2u;
+		ram.hit_check_players_left = 2u;
 		do
 		{
 			if ((OBJECT(object)->flags & 0x40u) != 0u)
@@ -370,15 +370,15 @@ void collide_players_with_players(uint16_t *p_object, uint16_t *p_last_flags_wor
 					players_touch(object_2, object);
 			}
 			object += 0xC0u;
-			players_left = hit_check_players_left;
-			hit_check_players_left = players_left - 1u;
+			players_left = ram.hit_check_players_left;
+			ram.hit_check_players_left = players_left - 1u;
 		} while (players_left != 1u);
 	}
-	object_2 = OBJECT_ADDRESS(2);
-	object = OBJECT_ADDRESS(4);
-	if ((OBJECT(OBJECT_ADDRESS(2))->flags & 0x40u) != 0u)
+	object_2 = ADDRESS(OBJECT_NUMBER(2));
+	object = ADDRESS(OBJECT_NUMBER(4));
+	if ((OBJECT_NUMBER(2)->flags & 0x40u) != 0u)
 	{
-		hit_check_players_left = 2u;
+		ram.hit_check_players_left = 2u;
 		do
 		{
 			if ((OBJECT(object)->flags & 0x40u) != 0u)
@@ -388,21 +388,21 @@ void collide_players_with_players(uint16_t *p_object, uint16_t *p_last_flags_wor
 					players_touch(object_2, object);
 			}
 			object += 0xC0u;
-			later_players_left = hit_check_players_left;
-			hit_check_players_left = later_players_left - 1u;
+			later_players_left = ram.hit_check_players_left;
+			ram.hit_check_players_left = later_players_left - 1u;
 		} while (later_players_left != 1u);
 	}
-	object_2 = OBJECT_ADDRESS(4);
-	object = OBJECT_ADDRESS(6);
-	if ((OBJECT(OBJECT_ADDRESS(4))->flags & 0x40u) != 0u && (OBJECT(object)->flags & 0x40u) != 0u)
+	object_2 = ADDRESS(OBJECT_NUMBER(4));
+	object = ADDRESS(OBJECT_NUMBER(6));
+	if ((OBJECT_NUMBER(4)->flags & 0x40u) != 0u && (OBJECT(object)->flags & 0x40u) != 0u)
 	{
 		boxes_overlap(object_2, object, &last_flags_word, &overlapping);
 		if (overlapping)
 			players_touch(object_2, object);
 	}
-	object_2 = OBJECT_ADDRESS(6);
-	object = OBJECT_ADDRESS(0);
-	flags = OBJECT(OBJECT_ADDRESS(6))->flags;
+	object_2 = ADDRESS(OBJECT_NUMBER(6));
+	object = ADDRESS(OBJECT_NUMBER(0));
+	flags = OBJECT_NUMBER(6)->flags;
 	if ((flags & 0x40u) != 0u)
 	{
 		flags = OBJECT(object)->flags;
@@ -477,9 +477,9 @@ void give_hit(uint16_t hitter, uint16_t target)
 	hitter_damage = damage;
 	if (damage != 0u)
 	{
-		hit_damage = hitter_damage;
+		ram.hit_damage = hitter_damage;
 		vitality_2 = OBJECT(target)->vitality;
-		damage_dealt = hit_damage;
+		damage_dealt = ram.hit_damage;
 		old_vitality = vitality_2;
 		vitality = old_vitality - damage_dealt;
 		if (old_vitality < damage_dealt)

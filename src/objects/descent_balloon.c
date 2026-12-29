@@ -3,7 +3,7 @@
  *    Description: the balloon a descending fat goon lets go of
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -42,9 +42,9 @@ uint16_t descent_balloon_release(uint16_t object)
 	parent = OBJECT(object)->parent;
 	carrier = parent;
 	attributes = OBJECT(carrier)->attributes;
-	priority_bits = attributes & 0x30u;
+	ram.priority_bits = attributes & 0x30u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | priority_bits;
+	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | ram.priority_bits;
 	carrier_x = OBJECT(carrier)->x;
 	OBJECT(object)->x = carrier_x;
 	carrier_y = OBJECT(carrier)->y;

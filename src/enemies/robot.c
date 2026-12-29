@@ -3,7 +3,7 @@
  *    Description: stage 7's robot (type 30), its actions, its pieces, sparks and launched part
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -175,7 +175,7 @@ void robot_setup(uint16_t object)
 
 	setup = robot_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	if (player_count & 1u)
+	if (ram.player_count & 1u)
 		OBJECT(object)->vitality = 0x30u;
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
@@ -187,7 +187,7 @@ void robot_setup(uint16_t object)
 	OBJECT(object)->attributes = (attributes & ~0xFu) | 7u;
 	OBJECT(object)->parameter = 0u;
 	OBJECT(object)->state = 2u;
-	stage_part = 1u;
+	ram.stage_part = 1u;
 	command = 0x9B00u;
 	vector_queue_sound_unless_attract(command);
 }
@@ -715,7 +715,7 @@ void robot_put_in_pieces(uint16_t object)
 
 	command = 0x6E00u;
 	vector_queue_sound(command);
-	robot_pieces_left = 8u;
+	ram.robot_pieces_left = 8u;
 	child_record = robot_piece_children_ADDRESS;
 	do
 	{
@@ -724,8 +724,8 @@ void robot_put_in_pieces(uint16_t object)
 		if (slot_found == 0u)
 			break;
 		child_record += 8u;
-		pieces_before = robot_pieces_left;
-		robot_pieces_left = pieces_before - 1u;
+		pieces_before = ram.robot_pieces_left;
+		ram.robot_pieces_left = pieces_before - 1u;
 	} while (pieces_before != 1u);
 	leftover_y = child_record;
 }

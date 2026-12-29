@@ -3,7 +3,7 @@
  *    Description: start buttons and the coin/game options
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -27,7 +27,7 @@ void test_start_buttons_page(void)
 	setting = 0x5A62u;
 	value = 0u;
 	test_write_setting(setting, value);
-	test_premium_start = 0u;
+	ram.test_premium_start = 0u;
 }
 
 /* The 8 COIN/GAME OPTIONS page, by its step */
@@ -37,7 +37,7 @@ void test_options_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_options_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -134,7 +134,7 @@ void test_print_coinage(uint16_t tiles)
 	coinage = (uint8_t)value;
 	saved_coinage = coinage;
 	coins = coin_setting_coin_digits[1 + (int8_t)coinage] - 0x30u;
-	if (test_coinage_line == 0u)
+	if (ram.test_coinage_line == 0u)
 	{
 		setting = 0x5A62u;
 		coins_and_extra = (uint32_t)coins << 8;
@@ -173,10 +173,10 @@ void test_options_open(uint16_t *p_d, uint32_t *p_line_chosen)
 	uint16_t count = 0, ignored16 = 0, setting = 0, text = 0, text_number = 0, tile_and_colour = 0, tiles = 0, value = 0;
 
 	tiles = 0x219Fu;
-	test_coinage_line = 0u;
+	ram.test_coinage_line = 0u;
 	test_print_coinage(tiles);
 	tiles = 0x21DFu;
-	test_coinage_line++;
+	ram.test_coinage_line++;
 	test_print_coinage(tiles);
 	setting = 0x5A5Du;
 	test_read_setting(&ignored16, &setting, &value, &zero);
@@ -276,15 +276,15 @@ void test_coin_setting_page(uint16_t x)
 		next_page = 0x13u;
 	else
 	{
-		test_premium_start = 1u;
+		ram.test_premium_start = 1u;
 		d = 0x1400u | (uint8_t)(premium_coins - 2u);
 		x = test_open_page_marked(x, d);
 		next_page = 0x15u;
 	}
 	d = (d & 0xFFu) | ((uint32_t)next_page << 8);
 	test_open_coinage_page(x, d);
-	test_page_step = 0u;
-	test_page = 0x12u;
+	ram.test_page_step = 0u;
+	ram.test_page = 0x12u;
 }
 
 /* Opens page A with the coin setting's line marked */
@@ -303,7 +303,7 @@ uint16_t test_open_page_marked(uint16_t tiles, uint16_t page_and_line)
 {
 	uint16_t colour_and_line = 0;
 
-	test_page = page_and_line >> 8;
+	ram.test_page = page_and_line >> 8;
 	test_open_page(tiles, page_and_line);
 	colour_and_line = (page_and_line & 0xFFu) | 0x4000u;
 	return test_mark_line(colour_and_line);
@@ -375,7 +375,7 @@ void test_choose_setting(uint16_t setting, uint16_t *p_d, uint32_t *p_setting_ch
 	uint16_t page_steps = 0;
 
 	page_steps = test_choose_setting_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&d, &setting_chosen);
@@ -533,7 +533,7 @@ void test_factory_setting_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_factory_setting_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -643,7 +643,7 @@ void test_premium_start_page(void)
 	uint16_t clear_to = 0, count = 0, d = 0, ignored16 = 0, setting = 0;
 	uint8_t choice_or_next_page = 0;
 
-	setting = test_premium_start_ADDRESS;
+	setting = ADDRESS(&ram.test_premium_start);
 	d = 0x12u;
 	test_choose_setting(setting, &d, &setting_chosen);
 	choice = (uint8_t)d;
@@ -656,7 +656,7 @@ void test_premium_start_page(void)
 		premium_coins = (uint8_t)d;
 		if (setting_off)
 			premium_coins++;
-		test_premium_coins = premium_coins - 2u;
+		ram.test_premium_coins = premium_coins - 2u;
 		next_page = 0x14u;
 	}
 	else
@@ -682,18 +682,18 @@ void test_premium_start_page(void)
 	}
 	if (next_page != 0x14u)
 	{
-		test_page = next_page;
-		test_page_step = 0u;
-		test_cursor = 0u;
+		ram.test_page = next_page;
+		ram.test_page_step = 0u;
+		ram.test_cursor = 0u;
 		return;
 	}
 	choice_or_next_page = next_page;
 	d = (d & 0xFFu) | 0x1500u;
 	test_open_coinage_page(clear_to, d);
 	next_page = choice_or_next_page;
-	test_page = next_page;
-	test_page_step = 0u;
-	test_cursor = 0u;
+	ram.test_page = next_page;
+	ram.test_page_step = 0u;
+	ram.test_cursor = 0u;
 }
 
 /* The coin settings' page without the premium start */
@@ -714,7 +714,7 @@ void test_premium_coins_page(void)
 	uint8_t choice = 0, next_page = 0, value = 0;
 	uint16_t setting = 0, text_and_choice = 0;
 
-	setting = test_premium_coins_ADDRESS;
+	setting = ADDRESS(&ram.test_premium_coins);
 	text_and_choice = 0x14u;
 	test_choose_setting(setting, &text_and_choice, &setting_chosen);
 	choice = (uint8_t)text_and_choice;
@@ -724,9 +724,9 @@ void test_premium_coins_page(void)
 	value = (uint8_t)(choice + 2u);
 	test_write_setting(setting, value);
 	next_page = 0x15u;
-	test_page = next_page;
-	test_page_step = 0u;
-	test_cursor = 0u;
+	ram.test_page = next_page;
+	ram.test_page_step = 0u;
+	ram.test_cursor = 0u;
 }
 
 /* The coin settings' page with the premium start */
@@ -745,6 +745,6 @@ void test_premium_coinage_page(void)
 /* Goes back to the main menu */
 void test_back_to_menu(void)
 {
-	test_page_step = 0u;
-	test_page = 0u;
+	ram.test_page_step = 0u;
+	ram.test_page = 0u;
 }

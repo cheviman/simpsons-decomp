@@ -3,7 +3,7 @@
  *    Description: the moves an enemy's behaviour picks while it thinks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -266,7 +266,7 @@ uint16_t enemy_get_around_start(uint16_t object, uint16_t step_handlers)
 		enemy_restart_walk_animation(object);
 	OBJECT(object)->timer = 0x60u;
 	OBJECT(object)->enemy.count = 3u;
-	if ((int8_t)random_number >= 0)
+	if ((int8_t)ram.random_number >= 0)
 		OBJECT(object)->enemy.way_round = 0xFFu;
 	else
 		OBJECT(object)->enemy.way_round = 0u;
@@ -1863,7 +1863,7 @@ uint16_t enemy_keep_distance_close_in(uint16_t object, uint16_t step_handlers)
 	distance_low = (uint8_t)target_dx;
 	if ((uint16_t)(((uint32_t)(target_dx >> 8) << 8) | (distance_low & 0xFFu)) >= 0x70u)
 	{
-		if ((frame_count & 0xFu) == 0u)
+		if ((ram.frame_count & 0xFu) == 0u)
 		{
 			target_direction = OBJECT(object)->target_direction;
 			direction = (distance_low & 0xFFu) | ((uint32_t)target_direction << 8);
@@ -1878,7 +1878,7 @@ uint16_t enemy_keep_distance_close_in(uint16_t object, uint16_t step_handlers)
 		OBJECT(object)->action_step = 0u;
 		return step_handlers;
 	}
-	if ((frame_count & 0xFu) == 0u)
+	if ((ram.frame_count & 0xFu) == 0u)
 	{
 		target_direction = OBJECT(object)->target_direction;
 		direction = (distance_low & 0xFFu) | ((uint32_t)target_direction << 8);
@@ -2330,7 +2330,7 @@ uint16_t enemy_back_off_step(uint16_t object, uint16_t target)
 		OBJECT(object)->action_step = action_step + 1u;
 		return target;
 	}
-	if ((int8_t)(uint8_t)frame_count < 0)
+	if ((int8_t)(uint8_t)ram.frame_count < 0)
 	{
 		enemy_wait_start(object);
 		return target;
@@ -2817,7 +2817,7 @@ uint16_t enemy_circle_target_start(uint16_t object, uint16_t step_handlers)
 	else
 		enemy_restart_walk_animation(object);
 	OBJECT(object)->timer = 0xFFu;
-	if ((int8_t)random_number >= 0)
+	if ((int8_t)ram.random_number >= 0)
 		OBJECT(object)->enemy.way_round = 0xFFu;
 	else
 		OBJECT(object)->enemy.way_round = 0u;
@@ -3072,7 +3072,7 @@ uint16_t enemy_wander_start(uint16_t object, uint16_t step_handlers)
 	OBJECT(object)->timer = 7u;
 	target_direction = OBJECT(object)->target_direction;
 	OBJECT(object)->enemy_wander.wander_direction = target_direction;
-	if ((int8_t)random_number >= 0)
+	if ((int8_t)ram.random_number >= 0)
 		OBJECT(object)->enemy_wander.way_round = 0xFFu;
 	else
 		OBJECT(object)->enemy_wander.way_round = 0u;
@@ -3376,7 +3376,7 @@ void enemy_rush_step(uint16_t object)
 	if (target_dx > 0x40u)
 		return;
 	target_dy = OBJECT(object)->target_dy;
-	if (target_dy < 0x10u || (int8_t)(uint8_t)frame_count >= 0)
+	if (target_dy < 0x10u || (int8_t)(uint8_t)ram.frame_count >= 0)
 		timer = 8u;
 	else
 		timer = 0x28u;

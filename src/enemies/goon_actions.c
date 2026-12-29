@@ -3,7 +3,7 @@
  *    Description: the goons' strikes, jumps, grabs and throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -1391,7 +1391,7 @@ void unused_goon_wait_by_rank(uint16_t object)
 {
 	uint8_t action_step = 0;
 
-	OBJECT(object)->timer = unused_goon_waits_by_rank[(int8_t)rank];
+	OBJECT(object)->timer = unused_goon_waits_by_rank[(int8_t)ram.rank];
 	OBJECT(object)->animation = 0x86u;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
@@ -1713,7 +1713,7 @@ uint16_t goon_wait_for_target_on_floor(uint16_t object)
 	}
 	OBJECT(object)->animation = 0x86u;
 	strike_waits = goon_strike_waits_by_players_ADDRESS;
-	OBJECT(object)->timer = goon_strike_waits_by_players[(int8_t)player_count];
+	OBJECT(object)->timer = goon_strike_waits_by_players[(int8_t)ram.player_count];
 	action_step_2 = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step_2 + 1u;
 	face_target(object);
@@ -1872,7 +1872,7 @@ uint16_t goon_jump_or_run(uint16_t object)
 	uint16_t x_speed = 0;
 
 	jump_chances = goon_jump_attack_chances_by_rank_ADDRESS;
-	if (random_number <= goon_jump_attack_chances_by_rank[(int8_t)rank])
+	if (ram.random_number <= goon_jump_attack_chances_by_rank[(int8_t)ram.rank])
 	{
 		OBJECT(object)->animation = 0xA6u;
 		action_step = OBJECT(object)->action_step;
@@ -2228,9 +2228,9 @@ uint16_t goon_grab_try(uint16_t object)
 	player_y = OBJECT(target_player)->y;
 	OBJECT(object)->y = player_y;
 	attributes = OBJECT(target_player)->attributes;
-	grab_facing = attributes & 0x40u;
+	ram.grab_facing = attributes & 0x40u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0xBFu) | grab_facing;
+	OBJECT(object)->attributes = (attributes_2 & 0xBFu) | ram.grab_facing;
 	shadow_player = OBJECT(target_player)->shadow_player;
 	target_player_bits = shadow_player & 0x70u;
 	points = OBJECT(object)->points;
@@ -2266,7 +2266,7 @@ void goon_grab_hold(uint16_t object, uint16_t *p_target_player, uint32_t *p_left
 		OBJECT(object)->attack = 0u;
 		OBJECT(object)->flags = 0x88u;
 		OBJECT(object)->state = 4u;
-		OBJECT(object)->action = (random_number & 1u) + 2u;
+		OBJECT(object)->action = (ram.random_number & 1u) + 2u;
 		OBJECT(object)->action_step = 0u;
 		*p_target_player = u;
 		vector_enemy_react(object, p_target_player, p_left_caller);
@@ -2373,7 +2373,7 @@ uint16_t shovel_goon_wait_for_target(uint16_t object)
 	}
 	OBJECT(object)->animation = 0x80u;
 	strike_waits = shovel_goon_close_strike_waits_by_players_ADDRESS;
-	OBJECT(object)->timer = shovel_goon_close_strike_waits_by_players[(int8_t)player_count];
+	OBJECT(object)->timer = shovel_goon_close_strike_waits_by_players[(int8_t)ram.player_count];
 	action_step_2 = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step_2 + 1u;
 	face_target(object);
@@ -2418,7 +2418,7 @@ uint16_t shovel_goon_far_wait(uint16_t object)
 
 	OBJECT(object)->animation = 0x80u;
 	strike_waits = shovel_goon_far_strike_waits_by_players_ADDRESS;
-	OBJECT(object)->timer = shovel_goon_far_strike_waits_by_players[(int8_t)player_count];
+	OBJECT(object)->timer = shovel_goon_far_strike_waits_by_players[(int8_t)ram.player_count];
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	face_target(object);

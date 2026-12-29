@@ -3,7 +3,7 @@
  *    Description: the fat goons' attacks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -51,7 +51,7 @@ void fat_goon_bump_wind_up(uint16_t object)
 	uint8_t action_step = 0;
 
 	OBJECT(object)->animation = 0xB2u;
-	OBJECT(object)->timer = 0x40u + rank;
+	OBJECT(object)->timer = 0x40u + ram.rank;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	face_target(object);
@@ -174,7 +174,7 @@ uint16_t fat_goon_walk_up_to_target(uint16_t object, uint16_t steps)
 	}
 	OBJECT(object)->animation = 0xAAu;
 	target = fat_goon_strike_waits_by_players_ADDRESS;
-	OBJECT(object)->timer = fat_goon_strike_waits_by_players[(int8_t)player_count];
+	OBJECT(object)->timer = fat_goon_strike_waits_by_players[(int8_t)ram.player_count];
 	action_step_2 = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step_2 + 1u;
 	return target;
@@ -353,7 +353,7 @@ uint16_t fat_goon_strike_wind_up(uint16_t object)
 	}
 	OBJECT(object)->animation = 0xAAu;
 	waits = fat_goon_strike_waits_by_players_ADDRESS;
-	OBJECT(object)->timer = fat_goon_strike_waits_by_players[(int8_t)player_count];
+	OBJECT(object)->timer = fat_goon_strike_waits_by_players[(int8_t)ram.player_count];
 	action_step_2 = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step_2 + 1u;
 	face_target(object);
@@ -688,9 +688,9 @@ uint16_t fat_goon_grab(uint16_t object)
 	target_y = OBJECT(target)->y;
 	OBJECT(object)->y = target_y;
 	attributes = OBJECT(target)->attributes;
-	grab_facing = (attributes & 0x40u) ^ 0x40u;
+	ram.grab_facing = (attributes & 0x40u) ^ 0x40u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0xBFu) | grab_facing;
+	OBJECT(object)->attributes = (attributes_2 & 0xBFu) | ram.grab_facing;
 	shadow_player = OBJECT(target)->shadow_player;
 	target_player_bits = shadow_player & 0x70u;
 	points = OBJECT(object)->points;
@@ -735,7 +735,7 @@ uint16_t fat_goon_squeeze(uint16_t object)
 		OBJECT(object)->attack = 0u;
 		OBJECT(object)->flags = 0x88u;
 		OBJECT(object)->state = 4u;
-		OBJECT(object)->action = (random_number & 1u) + 2u;
+		OBJECT(object)->action = (ram.random_number & 1u) + 2u;
 		OBJECT(object)->action_step = 0u;
 		return target;
 	}

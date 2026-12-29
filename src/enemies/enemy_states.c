@@ -3,7 +3,7 @@
  *    Description: an enemy's states: thinking, attacking, the hit reactions, climbing
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -23,8 +23,8 @@ void unused_enemy_run_action(uint16_t object)
 	enemy_look_at_target(object, target);
 	action_2 = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
 	action = (uint8_t)(action_2 >> 8);
-	window_bank = unused_object_banks[(int8_t)action];
-	set_lines(window_bank);
+	ram.window_bank = unused_object_banks[(int8_t)action];
+	set_lines(ram.window_bank);
 	action_handlers = unused_object_handlers_ADDRESS;
 	action_offset = (uint32_t)(uint8_t)((uint32_t)action << 1) << 8;
 	unused_enemy_run_action_jump(action_handlers, action_offset);
@@ -58,7 +58,7 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 	if (retarget_time == 1u)
 	{
 		OBJECT(object)->retarget_time = 0x10u;
-		previous_target = target_player;
+		ram.previous_target = target_player;
 		attackers = OBJECT(target_player)->player.attackers;
 		attackers_left = attackers - 1u;
 		OBJECT(target_player)->player.attackers = attackers_left;
@@ -76,15 +76,15 @@ void enemy_think(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_caller)
 		}
 		old_attackers = OBJECT(target_player)->player.attackers;
 		OBJECT(target_player)->player.attackers = old_attackers + 1u;
-		if (target_player != previous_target)
+		if (target_player != ram.previous_target)
 		{
-			target = previous_target;
+			target = ram.previous_target;
 			enemy_leave_side_if_holding(object, target);
 			target_3 = OBJECT(object)->target;
 			target_player = target_3;
 		}
 	}
-	if (boss_beaten != 0u)
+	if (ram.boss_beaten != 0u)
 	{
 		OBJECT(object)->flags = 0u;
 		*p_object_2 = target_player;
@@ -474,8 +474,8 @@ void enemy_attack(uint16_t object, uint16_t *p_attack_handlers, uint32_t *p_left
 	action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
 	attack = (uint8_t)(action >> 8);
 	saved_action_step = action;
-	window_bank = action_banks[(int8_t)attack];
-	set_lines(window_bank);
+	ram.window_bank = action_banks[(int8_t)attack];
+	set_lines(ram.window_bank);
 	attack_handlers = enemy_action_handlers_ADDRESS;
 	attack = (uint32_t)attack << 1;
 	step = saved_action_step;

@@ -3,7 +3,7 @@
  *    Description: stage 6's objects of type F9 (kind B9)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -105,7 +105,7 @@ void marge_cloud_start(uint16_t object)
 	OBJECT(object)->enemy_class = -1;
 	OBJECT(object)->entrance_pending = 0xFFu;
 	OBJECT(object)->vitality = 8u;
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	camera_ahead = camera_position + 0x60u;
 	screen_x = OBJECT(object)->x;
 	wander_end = camera_ahead + screen_x;
@@ -120,8 +120,8 @@ void marge_cloud_wait_for_player(uint16_t object)
 	uint8_t new_phase = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	reach_x = 0x30;
-	reach_y = 0x10;
+	ram.reach_x = 0x30;
+	ram.reach_y = 0x10;
 	stage_boss_find_near_player(object, &ignored16, &ignored16_2, &player_near);
 	if (player_near)
 	{
@@ -141,7 +141,7 @@ void marge_cloud_wander(uint16_t object)
 	uint8_t wait = 0;
 	uint16_t camera_position = 0, screen_x = 0, world_x = 0, wander_x = 0;
 
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	screen_x = OBJECT(object)->x;
 	world_x = camera_position + screen_x;
 	wander_x = OBJECT(object)->marge_cloud.wander_x;
@@ -193,7 +193,7 @@ void marge_cloud_idle(uint16_t object)
 	uint8_t frame_phase = 0;
 	uint8_t x_low = 0, attributes = 0, actions = 0;
 
-	frame_phase = ((((uint32_t)(uint8_t)frame_count << 1) << 1) << 1) & 0x78u;
+	frame_phase = ((((uint32_t)(uint8_t)ram.frame_count << 1) << 1) << 1) & 0x78u;
 	x_low = (uint8_t)OBJECT(object)->x;
 	if (((x_low - 0x40u) & 0x78u) != frame_phase)
 	{
@@ -259,14 +259,14 @@ void marge_cloud_look(uint16_t object)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait = 0;
 
-	reach_x = 0x40;
-	reach_y = 0x10;
+	ram.reach_x = 0x40;
+	ram.reach_y = 0x10;
 	stage_boss_find_near_player(object, &ignored16, &ignored16_2, &player_near);
 	if (player_near)
 	{
 		new_phase = 7u;
 		marge_cloud_set_state(object, new_phase);
-		if ((random_number & 3u) == 0u)
+		if ((ram.random_number & 3u) == 0u)
 			OBJECT(object)->marge_cloud.wait = 1u;
 		marge_cloud_check_leave(object);
 		return;

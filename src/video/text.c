@@ -3,7 +3,7 @@
  *    Description: the text printers: the game's texts, texts at an address, hex digits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -20,30 +20,30 @@ uint16_t print_game_text(uint16_t text_number)
 	uint8_t saved_window_bank = 0, text_entry_offset = 0;
 	uint8_t text_byte = 0;
 
-	game_text_colour = text_number >> 8;
-	saved_window_bank = window_bank;
-	colour_byte = game_text_colour;
+	ram.game_text_colour = text_number >> 8;
+	saved_window_bank = ram.window_bank;
+	colour_byte = ram.game_text_colour;
 	text_byte = (uint8_t)text_number;
 	text_offset = (uint32_t)text_byte << 1;
 	if ((int8_t)text_byte < 0)
 	{
 		text_entry_offset = text_offset & 0x7Fu;
-		window_bank = 0x12u;
-		set_lines(window_bank);
+		ram.window_bank = 0x12u;
+		set_lines(ram.window_bank);
 		text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
 		text = erase_text(text);
-		window_bank = saved_window_bank;
-		set_lines(window_bank);
+		ram.window_bank = saved_window_bank;
+		set_lines(ram.window_bank);
 		return text;
 	}
 	text_entry_offset = text_offset & 0x7Fu;
-	window_bank = 0x12u;
-	set_lines(window_bank);
+	ram.window_bank = 0x12u;
+	set_lines(ram.window_bank);
 	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
 	colour = (text_number & 0xFFu) | ((uint32_t)colour_byte << 8);
 	print_text(colour, &ignored16, &text);
-	window_bank = saved_window_bank;
-	set_lines(window_bank);
+	ram.window_bank = saved_window_bank;
+	set_lines(ram.window_bank);
 	return text;
 }
 
@@ -143,9 +143,9 @@ uint16_t print_hex_word(uint16_t place, uint16_t value)
 	uint8_t kept_low_byte = 0;
 
 	kept_low_byte = (uint8_t)value;
-	value = (value & ~0xFFu) | hex_colour;
+	value = (value & ~0xFFu) | ram.hex_colour;
 	place = print_hex_byte(place, value);
-	colour = hex_colour;
+	colour = ram.hex_colour;
 	low_byte_and_colour = ((uint32_t)kept_low_byte << 8) | colour;
 	print_hex_byte(place, low_byte_and_colour);
 	low_byte = (uint8_t)(low_byte_and_colour >> 8);

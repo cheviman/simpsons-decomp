@@ -3,7 +3,7 @@
  *    Description: the four object lists' dispatchers and the share of attackers per player
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -22,8 +22,8 @@ uint32_t run_enemies(uint32_t left_caller)
 	uint8_t enemies_last_frame = 0, old_enemy_count = 0, old_entered_count = 0, old_walk_delays = 0, enemy_class = 0, enemies_so_far = 0, entrance_pending = 0, entered_so_far = 0;
 	uint16_t type = 0;
 
-	window_bank = 0x1Au;
-	set_lines(window_bank);
+	ram.window_bank = 0x1Au;
+	set_lines(ram.window_bank);
 	empty_object_handler_1a();
 	share_out_attackers();
 	enemies_last_frame = io_read8(enemies_present);
@@ -34,7 +34,7 @@ uint32_t run_enemies(uint32_t left_caller)
 	io_write8(enemies_entered, 0u);
 	old_walk_delays = io_read8(walk_delay_turn);
 	io_write8(walk_delay_turn, 0u);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	do
 	{
 		if (OBJECT(object)->flags > 1u)
@@ -42,8 +42,8 @@ uint32_t run_enemies(uint32_t left_caller)
 			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
-			window_bank = enemy_banks[(int8_t)object_type];
-			set_lines(window_bank);
+			ram.window_bank = enemy_banks[(int8_t)object_type];
+			set_lines(ram.window_bank);
 			enemy_handlers = enemy_type_handlers_ADDRESS;
 			object_type = (uint32_t)object_type << 1;
 			state = kept_state;
@@ -337,7 +337,7 @@ uint32_t run_enemies(uint32_t left_caller)
 			}
 		}
 		object += 0x60u;
-	} while (object < OBJECT_ADDRESS(22));
+	} while (object < ADDRESS(OBJECT_NUMBER(22)));
 	return left_caller;
 }
 
@@ -354,7 +354,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 
 	old_list_1_count = io_read8(list_1_objects_in_play);
 	io_write8(list_1_objects_in_play, 0u);
-	object = OBJECT_ADDRESS(22);
+	object = ADDRESS(OBJECT_NUMBER(22));
 	do
 	{
 		if (OBJECT(object)->flags > 1u)
@@ -362,8 +362,8 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
-			window_bank = object_list_1_banks[(int8_t)object_type];
-			set_lines(window_bank);
+			ram.window_bank = object_list_1_banks[(int8_t)object_type];
+			set_lines(ram.window_bank);
 			list_1_handlers = object_list_1_type_handlers_ADDRESS;
 			carry = (int8_t)object_type < 0;
 			object_type = (uint32_t)object_type << 1;
@@ -669,7 +669,7 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 			io_write8(list_1_objects_in_play, list_1_count + 1u);
 		}
 		object += 0x60u;
-	} while (object < OBJECT_ADDRESS(32));
+	} while (object < ADDRESS(OBJECT_NUMBER(32)));
 	*p_list_1_handlers = list_1_handlers;
 }
 
@@ -684,7 +684,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 
 	old_child_count = io_read8(child_objects_in_play);
 	io_write8(child_objects_in_play, 0u);
-	object = OBJECT_ADDRESS(8);
+	object = ADDRESS(OBJECT_NUMBER(8));
 	do
 	{
 		if (OBJECT(object)->flags > 1u)
@@ -692,8 +692,8 @@ uint16_t run_child_objects(uint16_t child_handlers)
 			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
-			window_bank = child_object_banks[(int8_t)object_type];
-			set_lines(window_bank);
+			ram.window_bank = child_object_banks[(int8_t)object_type];
+			set_lines(ram.window_bank);
 			child_handlers = child_object_type_handlers_ADDRESS;
 			object_type = (uint32_t)object_type << 1;
 			state = kept_state;
@@ -830,7 +830,7 @@ uint16_t run_child_objects(uint16_t child_handlers)
 			io_write8(child_objects_in_play, child_count + 1u);
 		}
 		object += 0x60u;
-	} while (object < OBJECT_ADDRESS(14));
+	} while (object < ADDRESS(OBJECT_NUMBER(14)));
 	return child_handlers;
 }
 
@@ -842,7 +842,7 @@ void run_stage_event(void)
 	uint8_t kept_state = 0;
 	uint16_t type = 0;
 
-	object = OBJECT_ADDRESS(32);
+	object = ADDRESS(OBJECT_NUMBER(32));
 	do
 	{
 		if (OBJECT(object)->flags > 1u)
@@ -850,8 +850,8 @@ void run_stage_event(void)
 			type = (((uint32_t)(uint8_t)OBJECT(object)->type << 8u) | OBJECT(object)->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
-			window_bank = stage_event_banks[(int8_t)object_type];
-			set_lines(window_bank);
+			ram.window_bank = stage_event_banks[(int8_t)object_type];
+			set_lines(ram.window_bank);
 			object_type = (uint32_t)object_type << 1;
 			state = kept_state;
 			switch ((int8_t)object_type)
@@ -880,7 +880,7 @@ void run_stage_event(void)
 /* Unused: notes the number of players in a scene variable. */
 void unused_note_player_count(void)
 {
-	io_write8(stage_player_count, player_count);
+	io_write8(stage_player_count, ram.player_count);
 }
 
 /* Finds the player in play the fewest enemies go after (its attackers' count) and keeps it for
@@ -894,7 +894,7 @@ void find_least_attacked_player(void)
 
 	players_left = 4u;
 	fewest_attackers = 0x7Fu;
-	player = OBJECT_ADDRESS(0);
+	player = ADDRESS(OBJECT_NUMBER(0));
 	do
 	{
 		if (OBJECT(player)->flags != 0u)

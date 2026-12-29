@@ -3,7 +3,7 @@
  *    Description: the top line: scores, lives, health gauges, credits, CONTINUE?, GAME OVER
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -20,7 +20,7 @@ void gauges_draw(void)
 	uint8_t player_counter = 0;
 	uint16_t credits_count = 0;
 
-	if (gauges_shown == 0u)
+	if (ram.gauges_shown == 0u)
 		return;
 	player_index = 0u;
 	do
@@ -32,13 +32,13 @@ void gauges_draw(void)
 		gauge_draw_player(player_number);
 		player_index = player_counter + 1u;
 	} while (player_index != 4u);
-	if (separate_coin_slots != 0u)
+	if (ram.separate_coin_slots != 0u)
 		return;
 	tiles = 0x2766u;
 	picture = credit_picture_ADDRESS;
 	blank = 0u;
 	gauges_put_picture(tiles, picture, blank);
-	credits_count = credits;
+	credits_count = ram.credits;
 	credits_shown = (uint8_t)credits_count;
 	if ((uint16_t)(((uint32_t)(credits_count >> 8) << 8) | credits_shown) > 0xFFu)
 		credits_shown = 0xFFu;
@@ -405,7 +405,7 @@ void continue_draw_count(void)
 	uint16_t blank = 0, picture = 0, tiles = 0;
 	uint8_t seconds_bcd = 0, tens_digit = 0;
 
-	seconds = continue_seconds;
+	seconds = ram.continue_seconds;
 	seconds_bcd = seconds;
 	seconds = (((seconds >> 1) >> 1) >> 1) >> 1;
 	tens_digit = seconds;

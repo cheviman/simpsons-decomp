@@ -3,7 +3,7 @@
  *    Description: the robot's objects: the wall it breaks out of, the part it tosses, its debris, shots, bombs and held part, Mr. Burns and Maggie at the end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -809,14 +809,14 @@ void burns_held_part_run(uint16_t part)
 		OBJECT(part)->flags = 0u;
 		return;
 	}
-	held_part_dx = 0x30;
+	ram.held_part_dx = 0x30;
 	attributes_2 = OBJECT(holder)->attributes;
 	attributes = attributes_2 & 0x40u;
 	OBJECT(part)->attributes = attributes;
 	if (attributes != 0u)
-		held_part_dx = 0u - held_part_dx;
+		ram.held_part_dx = 0u - ram.held_part_dx;
 	holder_x = OBJECT(holder)->x;
-	part_x = holder_x + held_part_dx;
+	part_x = holder_x + ram.held_part_dx;
 	OBJECT(part)->x = part_x;
 	holder_y = OBJECT(holder)->y;
 	OBJECT(part)->y = holder_y;
@@ -955,7 +955,7 @@ uint16_t burns_breakout_wait(uint16_t shape, uint16_t piece)
 	uint16_t part_code = 0;
 	uint8_t state = 0, frame_now = 0;
 
-	if (stage_cue != 0u)
+	if (ram.stage_cue != 0u)
 	{
 		list = 2u;
 		vector_find_free_slot(list, &piece, &carry);
@@ -970,7 +970,7 @@ uint16_t burns_breakout_wait(uint16_t shape, uint16_t piece)
 		OBJECT(shape)->state = state + 1u;
 		return piece;
 	}
-	frame_now = (uint8_t)frame_count;
+	frame_now = (uint8_t)ram.frame_count;
 	frame = frame_now;
 	if (frame_now == 0u)
 	{
@@ -1003,10 +1003,10 @@ uint16_t burns_breakout_break_wall(uint16_t shape)
 	raised_y = piece_y - 0x10u;
 	OBJECT(piece)->y = raised_y;
 	piece = 0x30ACu;
-	wall_rows_left = 0x10u;
+	ram.wall_rows_left = 0x10u;
 	do
 	{
-		wall_tiles_left = 0x20u;
+		ram.wall_tiles_left = 0x20u;
 		fill = 0x10u;
 		row_start = piece;
 		do
@@ -1015,12 +1015,12 @@ uint16_t burns_breakout_break_wall(uint16_t shape)
 			tile_at = piece;
 			piece = tile_at + 1u;
 			mem_write8(tile_at, fill);
-			tiles_left = wall_tiles_left;
-			wall_tiles_left = tiles_left - 1u;
+			tiles_left = ram.wall_tiles_left;
+			ram.wall_tiles_left = tiles_left - 1u;
 		} while (tiles_left != 1u);
 		piece = row_start + 0x40u;
-		rows_left = wall_rows_left;
-		wall_rows_left = rows_left - 1u;
+		rows_left = ram.wall_rows_left;
+		ram.wall_rows_left = rows_left - 1u;
 	} while (rows_left != 1u);
 	OBJECT(shape)->flags = 4u;
 	command = 0x4F00u;
@@ -1075,7 +1075,7 @@ void burns_tossed_part_fly(uint16_t part)
 		OBJECT(part)->flags = 0u;
 		return;
 	}
-	if ((frame_count & 3u) == 0u)
+	if ((ram.frame_count & 3u) == 0u)
 	{
 		zoom_x = OBJECT(part)->zoom_x;
 		OBJECT(part)->zoom_x = zoom_x - 1u;
@@ -1098,7 +1098,7 @@ void burns_debris_blink(uint16_t debris)
 		return;
 	}
 	flags = OBJECT(debris)->flags | 0x80u;
-	if ((frame_count & 1u) != 0u)
+	if ((ram.frame_count & 1u) != 0u)
 		flags &= 0x7Fu;
 	OBJECT(debris)->flags = flags;
 	burns_debris_bounce(debris);
@@ -1364,9 +1364,9 @@ void rescued_maggie_finish(uint16_t maggie, uint16_t d)
 	OBJECT(maggie)->rescued_maggie.wait_frames = wait_frames - 1u;
 	if (wait_frames == 1u)
 	{
-		step_phase++;
-		step_subphase = (uint8_t)(d >> 8u);
-		step_countdown = (uint8_t)d;
+		ram.step_phase++;
+		ram.step_subphase = (uint8_t)(d >> 8u);
+		ram.step_countdown = (uint8_t)d;
 	}
 }
 
@@ -1377,7 +1377,7 @@ uint16_t rescued_maggie_sound(uint16_t d)
 	uint16_t d_2 = 0;
 	uint8_t frame_phase = 0;
 
-	frame_phase = (uint8_t)frame_count & 0xFu;
+	frame_phase = (uint8_t)ram.frame_count & 0xFu;
 	phase_then_sound = frame_phase;
 	if (frame_phase == 0u)
 	{
@@ -1416,11 +1416,11 @@ uint16_t burns_bomb_fuse(uint16_t bomb, uint16_t palette_job)
 
 	if ((OBJECT(bomb)->flags & 0x20u) != 0u)
 	{
-		screen_shake_on = 1u;
-		screen_shake_kind = 0u;
+		ram.screen_shake_on = 1u;
+		ram.screen_shake_kind = 0u;
 		command = 0x4C00u;
 		vector_queue_sound(command);
-		palette_request_kind = 6u;
+		ram.palette_request_kind = 6u;
 		request = 0xE20u;
 		palette_job = vector_palette_request(palette_job, request);
 		OBJECT(bomb)->animation = 0x89u;
@@ -1435,11 +1435,11 @@ uint16_t burns_bomb_fuse(uint16_t bomb, uint16_t palette_job)
 		OBJECT(bomb)->burns_bomb.fuse = fuse - 1u;
 		if (fuse == 1u)
 		{
-			screen_shake_on = 1u;
-			screen_shake_kind = 0u;
+			ram.screen_shake_on = 1u;
+			ram.screen_shake_kind = 0u;
 			command = 0x4C00u;
 			vector_queue_sound(command);
-			palette_request_kind = 6u;
+			ram.palette_request_kind = 6u;
 			request = 0xE20u;
 			palette_job = vector_palette_request(palette_job, request);
 			OBJECT(bomb)->animation = 0x89u;
@@ -1591,11 +1591,11 @@ void mr_burns_beaten(uint16_t burns, uint8_t state_number)
 	if (wait_frames == 1u)
 	{
 		io_write16(stage_kept_object, burns);
-		boss_beaten = 1u;
-		step_phase++;
+		ram.boss_beaten = 1u;
+		ram.step_phase++;
 		step_subphase_halfword = 0x100u | (state_number & 0xFFu);
-		step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
-		step_countdown = (uint8_t)step_subphase_halfword;
+		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
+		ram.step_countdown = (uint8_t)step_subphase_halfword;
 		state = OBJECT(burns)->state;
 		OBJECT(burns)->state = state + 1u;
 	}
@@ -1636,8 +1636,8 @@ void mr_burns_see_maggie(uint16_t burns)
 	io_write16(reunion_spot_x, burns_x);
 	burns_y = OBJECT(burns)->y;
 	io_write16(reunion_spot_y, burns_y);
-	io_write16(reunion_camera_x, camera_x);
-	io_write16(reunion_camera_y, camera_y);
+	io_write16(reunion_camera_x, ram.camera_x);
+	io_write16(reunion_camera_y, ram.camera_y);
 	OBJECT(burns)->animation = 0x82u;
 	OBJECT(burns)->mr_burns.wait_frames = 0x40u;
 	state = OBJECT(burns)->state;

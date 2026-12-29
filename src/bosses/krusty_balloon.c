@@ -3,7 +3,7 @@
  *    Description: the krusty balloon (stage 2's boss) and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -152,7 +152,7 @@ uint16_t krusty_balloon(uint16_t object)
 	}
 	krusty_balloon_keep_in_arena_x(object);
 	krusty_balloon_keep_in_arena_y(object);
-	shade_step_and_row = ((uint32_t)krusty_balloon_gauge_piece_health_by_players[(int8_t)((uint8_t)(player_count - 1u))] << 8) | 1u;
+	shade_step_and_row = ((uint32_t)krusty_balloon_gauge_piece_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] << 8) | 1u;
 	boss_shade_by_vitality(object, shade_step_and_row);
 	return object;
 }
@@ -481,7 +481,7 @@ void krusty_balloon_wait_for_players(uint16_t object)
 	players_idle = io_read8(players_all_idle);
 	if (players_idle != 0u)
 	{
-		players_present = players_playing;
+		ram.players_present = ram.players_playing;
 		step = OBJECT(object)->krusty_balloon.step;
 		OBJECT(object)->krusty_balloon.step = step + 1u;
 	}
@@ -504,13 +504,13 @@ void krusty_balloon_fall_and_land(uint16_t object)
 	vector_queue_sound(command);
 	command = 0x6C00u;
 	vector_queue_sound(command);
-	screen_shake_on = 1u;
-	screen_shake_kind = 0u;
+	ram.screen_shake_on = 1u;
+	ram.screen_shake_kind = 0u;
 	io_write16(stage_kept_object, object);
-	boss_beaten = 1u;
-	step_phase++;
-	step_subphase = 1u;
-	step_countdown = 0u;
+	ram.boss_beaten = 1u;
+	ram.step_phase++;
+	ram.step_subphase = 1u;
+	ram.step_countdown = 0u;
 }
 
 /* Knocked up (state -2): runs its step (field 28). */
@@ -671,7 +671,7 @@ void krusty_balloon_fly_up(uint16_t object)
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->z_speed = 0;
 	vitality = OBJECT(object)->vitality;
-	if (krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(player_count - 1u))] < vitality)
+	if (krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] < vitality)
 	{
 		step = OBJECT(object)->krusty_balloon.step;
 		OBJECT(object)->krusty_balloon.step = step + 1u;
@@ -860,7 +860,7 @@ void krusty_balloon_appear(uint16_t object, uint16_t palette_job)
 	uint16_t appear_y = 0;
 
 	OBJECT(object)->entrance_pending = 1u;
-	if (stage_scrolls_on != 0u)
+	if (ram.stage_scrolls_on != 0u)
 		return;
 	OBJECT(object)->flags = 0x98u;
 	OBJECT(object)->shadow_player = 1u;
@@ -869,7 +869,7 @@ void krusty_balloon_appear(uint16_t object, uint16_t palette_job)
 	box_number = 0u;
 	krusty_balloon_set_hit_box(object, box_number);
 	OBJECT(object)->x = 0xC0u;
-	appear_y = 0x100u + camera_y;
+	appear_y = 0x100u + ram.camera_y;
 	OBJECT(object)->y = appear_y;
 	OBJECT(object)->z = 0xFFC0u;
 	OBJECT(object)->z_speed = 0x100;
@@ -881,16 +881,16 @@ void krusty_balloon_appear(uint16_t object, uint16_t palette_job)
 	OBJECT(object)->vitality = 0xA0u;
 	OBJECT(object)->krusty_balloon.last_attack_health = 0xA0u;
 	OBJECT(object)->entrance_pending = 0u;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x18u;
 	palette_job = vector_palette_request(palette_job, palette_effect_number);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x19u;
 	palette_job = vector_palette_request(palette_job, palette_effect_number);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x1Au;
 	vector_palette_request(palette_job, palette_effect_number);
-	boss_arrived++;
+	ram.boss_arrived++;
 	step = OBJECT(object)->krusty_balloon.step;
 	OBJECT(object)->krusty_balloon.step = step + 1u;
 }
@@ -933,7 +933,7 @@ void krusty_balloon_drift_away(uint16_t object)
 		OBJECT(object)->krusty_balloon.step = step + 1u;
 		return;
 	}
-	if ((frame_count & 3u) == 0u)
+	if ((ram.frame_count & 3u) == 0u)
 	{
 		zoom_x = OBJECT(object)->zoom_x;
 		zoom = zoom_x - 1u;
@@ -952,7 +952,7 @@ void krusty_balloon_drift_back(uint16_t object)
 	OBJECT(object)->krusty_balloon.balloon_timer = balloon_timer - 1u;
 	if (balloon_timer != 1u)
 	{
-		if ((frame_count & 3u) == 0u)
+		if ((ram.frame_count & 3u) == 0u)
 		{
 			zoom_x = OBJECT(object)->zoom_x;
 			zoom = zoom_x + 1u;
@@ -981,7 +981,7 @@ void krusty_balloon_land(uint16_t object)
 		return;
 	command = 0x6500u;
 	vector_queue_sound(command);
-	screen_shake_on = 1u;
+	ram.screen_shake_on = 1u;
 	OBJECT(object)->flags |= 0x48u;
 	box_number = 0x100u;
 	krusty_balloon_set_hit_box(object, box_number);
@@ -1143,7 +1143,7 @@ void krusty_balloon_chase(uint16_t object)
 	krusty_balloon_aim(object);
 	direction = OBJECT(object)->krusty_balloon.direction;
 	leftover_y = krusty_balloon_speeds_by_rank_ADDRESS;
-	heading = ((uint32_t)direction << 8) | krusty_balloon_speeds_by_rank[rank >> 1];
+	heading = ((uint32_t)direction << 8) | krusty_balloon_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 }
 
@@ -1501,7 +1501,7 @@ void krusty_balloon_volley_take_position(uint16_t object)
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
 	if ((int16_t)x_distance > 0x10)
 		OBJECT(object)->x_speed = 0;
-	volley_y = 0x100u + camera_y;
+	volley_y = 0x100u + ram.camera_y;
 	own_y = OBJECT(object)->y;
 	if ((int16_t)volley_y <= (int16_t)own_y)
 		OBJECT(object)->y_speed = 0;
@@ -1587,7 +1587,7 @@ uint16_t krusty_balloon_volley_throw(uint16_t balloon)
 	if (next_throw_side == 3u)
 		next_throw_side = 0u;
 	OBJECT(balloon)->krusty_balloon.throw_side = next_throw_side;
-	OBJECT(balloon)->krusty_balloon.balloon_timer = (random_number & 7u) + 4u;
+	OBJECT(balloon)->krusty_balloon.balloon_timer = (ram.random_number & 7u) + 4u;
 	return balloon;
 }
 
@@ -1637,7 +1637,7 @@ void krusty_balloon_volley_shrink(uint16_t object, uint16_t object_2)
 		OBJECT(object)->zoom_y = zoom;
 		return;
 	}
-	stomp_y = 0xFFu - camera_y;
+	stomp_y = 0xFFu - ram.camera_y;
 	OBJECT(object)->y = stomp_y;
 	OBJECT(object)->zoom_x = 0x40u;
 	OBJECT(object)->zoom_y = 0x40u;
@@ -1797,7 +1797,7 @@ void krusty_balloon_stomp_land(uint16_t object)
 	vector_queue_sound(command);
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
-	screen_shake_on = 1u;
+	ram.screen_shake_on = 1u;
 	OBJECT(object)->flags |= 0x48u;
 	box_number = 0x100u;
 	krusty_balloon_set_hit_box(object, box_number);
@@ -2058,7 +2058,7 @@ void krusty_balloon_check_over_target(uint16_t object, uint16_t *p_other_object,
 						animation_number = 0u;
 						krusty_balloon_set_animation(object, animation_number);
 						other_object = krusty_balloon_quick_attack_chances_by_players_ADDRESS;
-						if (random_number < krusty_balloon_quick_attack_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+						if (ram.random_number < krusty_balloon_quick_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 						{
 							vitality = OBJECT(object)->vitality;
 							OBJECT(object)->krusty_balloon.last_attack_health = vitality;
@@ -2387,11 +2387,11 @@ void krusty_balloon_throw_spread(uint16_t object, uint32_t carry)
 {
 	uint16_t signed_random = 0, x_speed = 0, spread_x_speed = 0, spread_y_speed = 0;
 
-	signed_random = (int8_t)random_number;
+	signed_random = (int8_t)ram.random_number;
 	x_speed = OBJECT(object)->x_speed;
 	spread_x_speed = (((uint32_t)(uint8_t)((uint32_t)(signed_random >> 8) << 1) << 8) | (uint8_t)(((uint32_t)(uint8_t)signed_random << 1) | carry)) + x_speed;
 	OBJECT(object)->x_speed = spread_x_speed;
-	spread_y_speed = 0u - (((uint32_t)(krusty_balloon_throw_z_speeds[random_number & 7u] >> 8) << 8) | random_number);
+	spread_y_speed = 0u - (((uint32_t)(krusty_balloon_throw_z_speeds[ram.random_number & 7u] >> 8) << 8) | ram.random_number);
 	OBJECT(object)->y_speed = spread_y_speed;
 	leftover_y = krusty_balloon_throw_z_speeds_ADDRESS;
 }
@@ -2672,7 +2672,7 @@ void krusty_balloon_hit(uint16_t object)
 	hit_by = OBJECT(object)->hit_by;
 	object_2 = hit_by;
 	OBJECT(object_2)->behaviour = (OBJECT(object_2)->behaviour & 0xFFu) | 0x100u;
-	AT16(OBJECT(object_2)->hit_box, -1) = object;
+	ACROSS16(OBJECT(object_2)->hit_box, 1) = object;
 	command = 0x6501u;
 	vector_queue_sound(command);
 	OBJECT(object)->flags &= 0xBBu;
@@ -2682,7 +2682,7 @@ void krusty_balloon_hit(uint16_t object)
 	krusty_balloon_set_hit_box(object, look_numbers);
 	palette_job = krusty_balloon_beaten_health_by_players_ADDRESS;
 	vitality = OBJECT(object)->vitality;
-	if (vitality <= krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+	if (vitality <= krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 	{
 		OBJECT(object)->z_speed = 0x300;
 		hit_by_2 = OBJECT(object)->hit_by;
@@ -2697,7 +2697,7 @@ void krusty_balloon_hit(uint16_t object)
 		OBJECT(object)->krusty_balloon.squash_step = 0u;
 		return;
 	}
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0xDu;
 	vector_palette_request(palette_job, palette_effect_number);
 	hit = OBJECT(object)->hit;
@@ -2706,7 +2706,7 @@ void krusty_balloon_hit(uint16_t object)
 		hits = OBJECT(object)->krusty_balloon.hits;
 		OBJECT(object)->krusty_balloon.hits = hits + 1u;
 		hits_2 = OBJECT(object)->krusty_balloon.hits;
-		if (hits_2 < krusty_balloon_hit_limits_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+		if (hits_2 < krusty_balloon_hit_limits_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 		{
 			OBJECT(object)->x_speed = 0;
 			OBJECT(object)->y_speed = 0;
@@ -2718,7 +2718,7 @@ void krusty_balloon_hit(uint16_t object)
 	}
 	OBJECT(object)->krusty_balloon.hits = 0u;
 	leftover_y = krusty_balloon_fly_off_chances_by_rank_ADDRESS;
-	if (random_number <= krusty_balloon_fly_off_chances_by_rank[rank >> 1])
+	if (ram.random_number <= krusty_balloon_fly_off_chances_by_rank[ram.rank >> 1])
 	{
 		krusty_balloon_set_animation(object, palette_effect_number);
 		OBJECT(object)->x_speed = 0x600;
@@ -2812,15 +2812,15 @@ void krusty_balloon_keep_in_arena_x(uint16_t object)
 	x_and_fraction = x_low_and_fraction;
 	x_speed = OBJECT(object)->x_speed;
 	carry = (uint16_t)(x_and_fraction + x_speed) < x_and_fraction;
-	area_next_x = x_and_fraction + x_speed;
+	ram.area_next_x = x_and_fraction + x_speed;
 	x_speed_2 = (uint8_t)(OBJECT(object)->x_speed >> 8u);
 	x_high = (uint8_t)(OBJECT(object)->x >> 8u);
-	area_next_x_high = (uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)x_speed_2 >> 8) + x_high + carry) << 8) >> 8;
-	next_x_and_fraction = area_next_x;
-	camera_x_low_and_fraction = (((uint32_t)(camera_x & 0xFFu) << 8u) | camera_x_fraction);
+	ram.area_next_x_high = (uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)x_speed_2 >> 8) + x_high + carry) << 8) >> 8;
+	next_x_and_fraction = ram.area_next_x;
+	camera_x_low_and_fraction = (((uint32_t)(ram.camera_x & 0xFFu) << 8u) | ram.camera_x_fraction);
 	carry = (uint16_t)(next_x_and_fraction + camera_x_low_and_fraction) < next_x_and_fraction;
-	area_next_x = next_x_and_fraction + camera_x_low_and_fraction;
-	next_stage_x = ((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(camera_x >> 8u) << 8) >> 8) + area_next_x_high + carry) << 8) | area_next_x_pixels;
+	ram.area_next_x = next_x_and_fraction + camera_x_low_and_fraction;
+	next_stage_x = ((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(ram.camera_x >> 8u) << 8) >> 8) + ram.area_next_x_high + carry) << 8) | ram.area_next_x_pixels;
 	if ((int16_t)next_stage_x <= 0x76F || (int16_t)next_stage_x >= 0x8E0)
 		OBJECT(object)->x_speed = 0;
 }
@@ -2842,18 +2842,18 @@ void krusty_balloon_keep_in_arena_y(uint16_t object)
 		old_y_low_and_fraction = y_low_and_fraction;
 		next_y_low_and_fraction = old_y_low_and_fraction + y_speed;
 		carry = (uint16_t)(old_y_low_and_fraction + y_speed) < old_y_low_and_fraction;
-		area_next_y = next_y_low_and_fraction;
+		ram.area_next_y = next_y_low_and_fraction;
 		y_speed_2 = (uint8_t)(OBJECT(object)->y_speed >> 8u);
 		y_high = (uint8_t)(OBJECT(object)->y >> 8u);
-		area_next_y_high = ((uint16_t)(int8_t)y_speed_2 >> 8) + y_high + carry;
-		stage_y_low_and_fraction = area_next_y;
-		camera_y_low_and_fraction = (((uint32_t)(camera_y & 0xFFu) << 8u) | camera_y_fraction);
+		ram.area_next_y_high = ((uint16_t)(int8_t)y_speed_2 >> 8) + y_high + carry;
+		stage_y_low_and_fraction = ram.area_next_y;
+		camera_y_low_and_fraction = (((uint32_t)(ram.camera_y & 0xFFu) << 8u) | ram.camera_y_fraction);
 		next_stage_y_low = stage_y_low_and_fraction;
 		screen_y_low_and_fraction = next_stage_y_low - camera_y_low_and_fraction;
 		carry = next_stage_y_low < camera_y_low_and_fraction;
-		area_next_y = screen_y_low_and_fraction;
-		next_y_high = area_next_y_high - (uint8_t)(camera_y >> 8u) - carry;
-		next_y_low = area_next_y_pixels;
+		ram.area_next_y = screen_y_low_and_fraction;
+		next_y_high = ram.area_next_y_high - (uint8_t)(ram.camera_y >> 8u) - carry;
+		next_y_low = ram.area_next_y_pixels;
 		if ((int16_t)(((uint32_t)next_y_high << 8) | next_y_low) <= 0x60 || (int16_t)(((uint32_t)next_y_high << 8) | next_y_low) >= 0x100)
 			OBJECT(object)->y_speed = 0;
 	}
@@ -2917,7 +2917,7 @@ void krusty_balloon_shot_drift(uint16_t object)
 
 	OBJECT(object)->x_speed = 0x80;
 	shot_address = object;
-	if (((shot_address + (uint8_t)frame_count) & 0x20u) == 0u)
+	if (((shot_address + (uint8_t)ram.frame_count) & 0x20u) == 0u)
 	{
 		x_speed = OBJECT(object)->x_speed;
 		OBJECT(object)->x_speed = 0u - x_speed;

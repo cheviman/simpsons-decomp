@@ -3,7 +3,7 @@
  *    Description: the goons: their set-ups and their entrances by type
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -3035,9 +3035,9 @@ uint16_t goon_balloon_set_up(uint16_t object)
 	parent = OBJECT(object)->parent;
 	object_2 = parent;
 	attributes = OBJECT(object_2)->attributes;
-	priority_bits = attributes & 0x30u;
+	ram.priority_bits = attributes & 0x30u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | priority_bits;
+	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | ram.priority_bits;
 	x_speed = OBJECT(object_2)->x_speed;
 	OBJECT(object)->x_speed = x_speed;
 	z_speed = OBJECT(object_2)->z_speed;
@@ -4011,7 +4011,7 @@ void goon_from_back_reach_floor(uint16_t object)
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
-	if ((frame_count & 7u) != 0u)
+	if ((ram.frame_count & 7u) != 0u)
 		return;
 	target_2 = OBJECT(object)->target;
 	target = target_2;
@@ -4030,7 +4030,7 @@ void goon_from_back_wait(uint16_t object)
 	OBJECT(object)->timer = timer - 1u;
 	if (timer != 1u)
 	{
-		if ((frame_count & 7u) != 0u)
+		if ((ram.frame_count & 7u) != 0u)
 			return;
 		target_2 = OBJECT(object)->target;
 		target = target_2;
@@ -4243,9 +4243,9 @@ void goon_walk_in_set_up(uint16_t object)
 	OBJECT(object)->enemy_class = 1;
 	parameter = OBJECT(object)->parameter;
 	goon_walk_in_start = goon_walk_in_starts_ADDRESS + (int8_t)(((uint32_t)parameter << 1) << 1);
-	priority_bits = GOON_WALK_IN_START(goon_walk_in_start)->flags & 0x30u;
+	ram.priority_bits = GOON_WALK_IN_START(goon_walk_in_start)->flags & 0x30u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | priority_bits;
+	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | ram.priority_bits;
 	flags = (((uint32_t)GOON_WALK_IN_START(goon_walk_in_start)->flags << 8u) | GOON_WALK_IN_START(goon_walk_in_start)->trigger_x);
 	OBJECT(object)->retarget_time = (flags >> 8) & 0x80u;
 	scaled_trigger_x = (flags & 0xFFu) << 4;
@@ -4409,12 +4409,12 @@ void goon_reach_floor_level(uint16_t object)
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0 && (floor_value & 0xFu) == 0u)
 	{
-		cell_seen = floor_value;
+		ram.cell_seen = floor_value;
 		OBJECT(object)->next_floor_cell = floor_value;
-		priority_bits = floor_value & 0x30u;
+		ram.priority_bits = floor_value & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
@@ -4838,11 +4838,11 @@ void goon_follow_floor(uint16_t object)
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0)
 	{
-		cell_seen = floor_value;
-		priority_bits = floor_value & 0x30u;
+		ram.cell_seen = floor_value;
+		ram.priority_bits = floor_value & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
 	}
 }
 
@@ -5146,12 +5146,12 @@ void goon_walk_up_reach_floor(uint16_t object)
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0)
 	{
-		cell_seen = floor_value;
+		ram.cell_seen = floor_value;
 		OBJECT(object)->next_floor_cell = floor_value;
-		priority_bits = floor_value & 0x30u;
+		ram.priority_bits = floor_value & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
-		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
+		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | ((((ram.cell_seen & 0xFu) << 1) << 1) << 1 & 0xFFu);
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}
@@ -5609,13 +5609,13 @@ void hat_goon_jump_in_fly(uint16_t object)
 	OBJECT(object)->y_speed = -0x200;
 	vector_floor_ahead(object, &floor_cell, &negative);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	priority_bits = floor_value;
+	ram.priority_bits = floor_value;
 	if ((int8_t)floor_value < 0)
 	{
 		goon_fall_to_floor(object);
 		return;
 	}
-	z = (((priority_bits & 0xFu) << 1) << 1) << 1;
+	z = (((ram.priority_bits & 0xFu) << 1) << 1) << 1;
 	z_2 = OBJECT(object)->z;
 	if (z_2 <= z)
 	{
@@ -5623,9 +5623,9 @@ void hat_goon_jump_in_fly(uint16_t object)
 		return;
 	}
 	OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFF00u) | (z & 0xFFu);
-	priority_bits &= 0x30u;
+	ram.priority_bits &= 0x30u;
 	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+	OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 }
@@ -5780,11 +5780,11 @@ void umbrella_goon_float_down_set_up(uint16_t object)
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	priority_bits = floor_value & 0x30u;
+	ram.priority_bits = floor_value & 0x30u;
 	floor_height = (floor_value & 0xFu) << 3;
 	OBJECT(object)->floor_z = floor_height;
 	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+	OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
 	OBJECT(object)->timer = 1u;
 	OBJECT(object)->parameter = 0u;
 	state = OBJECT(object)->state;
@@ -6169,7 +6169,7 @@ void goon_jump_in_run(uint16_t object)
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	face_movement(object);
-	ground_speed = cemetery_scroll_speed;
+	ground_speed = ram.cemetery_scroll_speed;
 	OBJECT(object)->z_speed = ground_speed;
 }
 
@@ -6239,7 +6239,7 @@ void goon_jump_in_leap(uint16_t object)
 	OBJECT(object)->floor_cell = floor_value;
 	if ((int8_t)floor_value < 0)
 	{
-		ground_speed = cemetery_scroll_speed;
+		ground_speed = ram.cemetery_scroll_speed;
 		OBJECT(object)->z_speed = ground_speed;
 		return;
 	}
@@ -6291,7 +6291,7 @@ void goon_from_below_set_up(uint16_t object)
 		attributes = OBJECT(object)->attributes;
 		OBJECT(object)->attributes = attributes | 0x40u;
 	}
-	ground_speed = cemetery_scroll_speed;
+	ground_speed = ram.cemetery_scroll_speed;
 	OBJECT(object)->z_speed = ground_speed;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
@@ -6361,7 +6361,7 @@ void goon_from_below_leap(uint16_t object)
 	z_high = (uint8_t)(z >> 8);
 	if ((int16_t)z < 0 || (uint16_t)(((uint32_t)z_high << 8) | (z_low & 0xFFu)) < 0u)
 	{
-		ground_speed = cemetery_scroll_speed;
+		ground_speed = ram.cemetery_scroll_speed;
 		OBJECT(object)->z_speed = ground_speed;
 		return;
 	}

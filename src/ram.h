@@ -3,7 +3,7 @@
  *    Description: the game's variables, tables, board registers and structures
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -12,1595 +12,6 @@
 #ifndef SIMPSONS_RAM_H
 #define SIMPSONS_RAM_H
 
-/* the game's variables in work RAM (4000-5FFF), which the board keeps the other way round */
-#define floor_map_ADDRESS 0x4000u
-#define floor_map RAM8(floor_map_ADDRESS)
-#define game_mode_ADDRESS 0x4800u
-#define game_mode RAM8(game_mode_ADDRESS)
-#define mode_step_ADDRESS 0x4801u
-#define mode_step RAM8(mode_step_ADDRESS)
-#define mode_phase_ADDRESS 0x4802u
-#define mode_phase RAM8(mode_phase_ADDRESS)
-#define game_step_ADDRESS 0x4803u
-#define game_step RAM8(game_step_ADDRESS)
-#define step_phase_ADDRESS 0x4804u
-#define step_phase RAM8(step_phase_ADDRESS)
-#define step_subphase_ADDRESS 0x4805u
-#define step_subphase RAM8(step_subphase_ADDRESS)
-#define step_countdown_ADDRESS 0x4806u
-#define step_countdown RAM8(step_countdown_ADDRESS)
-#define unused_mode_word_ADDRESS 0x4807u
-#define unused_mode_word RAM16(unused_mode_word_ADDRESS)
-#define attract_timer_ADDRESS 0x4809u
-#define attract_timer RAM8(attract_timer_ADDRESS)
-#define scene_timer_ADDRESS 0x480Au
-#define scene_timer RAM16(scene_timer_ADDRESS)
-#define step_timer_ADDRESS 0x480Bu
-#define step_timer RAM16(step_timer_ADDRESS)
-#define unused_mode_byte_ADDRESS 0x480Du
-#define unused_mode_byte RAM8(unused_mode_byte_ADDRESS)
-#define window_bank_ADDRESS 0x480Eu
-#define window_bank RAM8(window_bank_ADDRESS)
-#define board_control_ADDRESS 0x480Fu
-#define board_control RAM8(board_control_ADDRESS)
-#define board_output_ADDRESS 0x4810u
-#define board_output RAM8(board_output_ADDRESS)
-#define in_attract_ADDRESS 0x4811u
-#define in_attract RAM8(in_attract_ADDRESS)
-#define irq_busy_ADDRESS 0x4812u
-#define irq_busy RAM8(irq_busy_ADDRESS)
-#define attract_sound_ADDRESS 0x4813u
-#define attract_sound RAM8(attract_sound_ADDRESS)
-#define difficulty_setting_ADDRESS 0x4814u
-#define difficulty_setting RAM8(difficulty_setting_ADDRESS)
-#define frame_count_ADDRESS 0x4815u
-#define frame_count RAM16(frame_count_ADDRESS)
-#define slot_credits_ADDRESS 0x4817u
-#define slot_credits RAM16(slot_credits_ADDRESS)
-#define slot_1_coins_ADDRESS 0x4819u
-#define slot_1_coins RAM8(slot_1_coins_ADDRESS)
-#define slot_1_counter_pulses_ADDRESS 0x481Au
-#define slot_1_counter_pulses RAM8(slot_1_counter_pulses_ADDRESS)
-#define slot_1_counter_time_ADDRESS 0x481Bu
-#define slot_1_counter_time RAM8(slot_1_counter_time_ADDRESS)
-#define slot_1_coins_per_credit_ADDRESS 0x481Cu
-#define slot_1_coins_per_credit RAM8(slot_1_coins_per_credit_ADDRESS)
-#define slot_1_credits_per_coins_ADDRESS 0x481Du
-#define slot_1_credits_per_coins RAM8(slot_1_credits_per_coins_ADDRESS)
-#define slot_1_credit_given_ADDRESS 0x481Eu
-#define slot_1_credit_given RAM8(slot_1_credit_given_ADDRESS)
-#define slot_2_credits_ADDRESS 0x481Fu
-#define slot_2_credits RAM16(slot_2_credits_ADDRESS)
-#define slot_2_counter_pulses_ADDRESS 0x4822u
-#define slot_2_counter_pulses RAM8(slot_2_counter_pulses_ADDRESS)
-#define slot_2_counter_time_ADDRESS 0x4823u
-#define slot_2_counter_time RAM8(slot_2_counter_time_ADDRESS)
-#define slot_2_coins_per_credit_ADDRESS 0x4824u
-#define slot_2_coins_per_credit RAM8(slot_2_coins_per_credit_ADDRESS)
-#define slot_2_credits_per_coins_ADDRESS 0x4825u
-#define slot_2_credits_per_coins RAM8(slot_2_credits_per_coins_ADDRESS)
-#define slot_3_credits_ADDRESS 0x4827u
-#define slot_3_credits RAM16(slot_3_credits_ADDRESS)
-#define slot_4_credits_ADDRESS 0x482Fu
-#define slot_4_credits RAM16(slot_4_credits_ADDRESS)
-#define credits_ADDRESS 0x4837u
-#define credits RAM16(credits_ADDRESS)
-#define four_coin_slots_ADDRESS 0x4839u
-#define four_coin_slots RAM8(four_coin_slots_ADDRESS)
-#define first_credit_extra_coins_ADDRESS 0x483Au
-#define first_credit_extra_coins RAM8(first_credit_extra_coins_ADDRESS)
-#define separate_coin_slots_ADDRESS 0x483Bu
-#define separate_coin_slots RAM8(separate_coin_slots_ADDRESS)
-#define coin_inputs_ADDRESS 0x483Du
-#define coin_inputs RAM8(coin_inputs_ADDRESS)
-#define coin_inputs_last_ADDRESS 0x483Eu
-#define coin_inputs_last RAM8(coin_inputs_last_ADDRESS)
-#define coin_inputs_before_ADDRESS 0x483Fu
-#define coin_inputs_before RAM8(coin_inputs_before_ADDRESS)
-#define player_controls_ADDRESS 0x4840u
-#define player_controls(index) RAM8(player_controls_ADDRESS + (index))
-#define players_playing_ADDRESS 0x4850u
-#define players_playing RAM8(players_playing_ADDRESS)
-#define coins_inserted_ADDRESS 0x4851u
-#define coins_inserted RAM8(coins_inserted_ADDRESS)
-#define sprite_chip_control_ADDRESS 0x4855u
-#define sprite_chip_control RAM8(sprite_chip_control_ADDRESS)
-#define dma_pending_ADDRESS 0x4856u
-#define dma_pending RAM8(dma_pending_ADDRESS)
-#define player_count_ADDRESS 0x4857u
-#define player_count RAM8(player_count_ADDRESS)
-#define random_number_ADDRESS 0x4858u
-#define random_number RAM8(random_number_ADDRESS)
-#define lives_per_credit_ADDRESS 0x485Au
-#define lives_per_credit RAM8(lives_per_credit_ADDRESS)
-#define players_joined_ADDRESS 0x485Bu
-#define players_joined RAM8(players_joined_ADDRESS)
-#define layer_clear_pending_ADDRESS 0x485Du
-#define layer_clear_pending RAM8(layer_clear_pending_ADDRESS)
-#define demo_number_ADDRESS 0x485Eu
-#define demo_number RAM8(demo_number_ADDRESS)
-#define flip_screen_ADDRESS 0x485Fu
-#define flip_screen RAM8(flip_screen_ADDRESS)
-#define play_variables_ADDRESS 0x4860u
-#define play_variables RAM8(play_variables_ADDRESS)
-#define rank_ADDRESS 0x4861u
-#define rank RAM8(rank_ADDRESS)
-#define rank_time_step_ADDRESS 0x4862u
-#define rank_time_step RAM8(rank_time_step_ADDRESS)
-#define rank_frames_ADDRESS 0x4863u
-#define rank_frames RAM16(rank_frames_ADDRESS)
-#define camera_wait_frames_ADDRESS 0x4865u
-#define camera_wait_frames RAM16(camera_wait_frames_ADDRESS)
-#define scene_ADDRESS 0x4867u
-#define scene RAM8(scene_ADDRESS)
-#define gauges_shown_ADDRESS 0x486Au
-#define gauges_shown RAM8(gauges_shown_ADDRESS)
-#define difficulty_ADDRESS 0x486Bu
-#define difficulty RAM8(difficulty_ADDRESS)
-#define stage_variables_ADDRESS 0x4870u
-#define stage_variables RAM8(stage_variables_ADDRESS)
-#define text_colour_ADDRESS 0x4871u
-#define text_colour RAM8(text_colour_ADDRESS)
-#define scene_running_ADDRESS 0x4872u
-#define scene_running RAM8(scene_running_ADDRESS)
-#define spawn_next_ADDRESS 0x4873u
-#define spawn_next RAM16(spawn_next_ADDRESS)
-#define map_scene_ADDRESS 0x4875u
-#define map_scene RAM8(map_scene_ADDRESS)
-#define map_area_ADDRESS 0x4876u
-#define map_area RAM8(map_area_ADDRESS)
-#define title_card_step_ADDRESS 0x4877u
-#define title_card_step RAM8(title_card_step_ADDRESS)
-#define skip_wait_ADDRESS 0x4878u
-#define skip_wait RAM8(skip_wait_ADDRESS)
-#define objects_frozen_ADDRESS 0x4879u
-#define objects_frozen RAM8(objects_frozen_ADDRESS)
-#define bonus_seconds_ADDRESS 0x487Au
-#define bonus_seconds RAM8(bonus_seconds_ADDRESS)
-#define bonus_frames_ADDRESS 0x487Bu
-#define bonus_frames RAM8(bonus_frames_ADDRESS)
-#define boss_arrived_ADDRESS 0x487Cu
-#define boss_arrived RAM8(boss_arrived_ADDRESS)
-#define boss_beaten_ADDRESS 0x487Du
-#define boss_beaten RAM8(boss_beaten_ADDRESS)
-#define palette_request_kind_ADDRESS 0x487Eu
-#define palette_request_kind RAM8(palette_request_kind_ADDRESS)
-#define palette_jobs_left_ADDRESS 0x487Fu
-#define palette_jobs_left RAM8(palette_jobs_left_ADDRESS)
-#define stage_part_ADDRESS 0x4880u
-#define stage_part RAM8(stage_part_ADDRESS)
-#define stage_cue_ADDRESS 0x4881u
-#define stage_cue RAM8(stage_cue_ADDRESS)
-#define stage_cue_timer_ADDRESS 0x4882u
-#define stage_cue_timer RAM8(stage_cue_timer_ADDRESS)
-#define profile_typed_ADDRESS 0x4883u
-#define profile_typed RAM8(profile_typed_ADDRESS)
-#define profile_alias_typed_ADDRESS 0x4884u
-#define profile_alias_typed RAM8(profile_alias_typed_ADDRESS)
-#define players_present_ADDRESS 0x4885u
-#define players_present RAM8(players_present_ADDRESS)
-#define sprite_scroll_x_ADDRESS 0x4886u
-#define sprite_scroll_x RAM16(sprite_scroll_x_ADDRESS)
-#define sprite_scroll_x_pad_ADDRESS 0x4888u
-#define sprite_scroll_x_pad RAM8(sprite_scroll_x_pad_ADDRESS)
-#define sprite_scroll_y_ADDRESS 0x4889u
-#define sprite_scroll_y RAM16(sprite_scroll_y_ADDRESS)
-#define sprite_scroll_y_pad_ADDRESS 0x488Bu
-#define sprite_scroll_y_pad RAM8(sprite_scroll_y_pad_ADDRESS)
-#define in_cemetery_ADDRESS 0x488Du
-#define in_cemetery RAM8(in_cemetery_ADDRESS)
-#define cemetery_layer_offset_step_ADDRESS 0x488Eu
-#define cemetery_layer_offset_step RAM8(cemetery_layer_offset_step_ADDRESS)
-#define hurry_up_out_ADDRESS 0x488Fu
-#define hurry_up_out RAM8(hurry_up_out_ADDRESS)
-#define hurry_up_object_ADDRESS 0x4890u
-#define hurry_up_object RAM16(hurry_up_object_ADDRESS)
-#define stage_scrolls_on_ADDRESS 0x4892u
-#define stage_scrolls_on RAM8(stage_scrolls_on_ADDRESS)
-#define hurry_up_frames_ADDRESS 0x4893u
-#define hurry_up_frames RAM16(hurry_up_frames_ADDRESS)
-#define screen_shake_frame_ADDRESS 0x4895u
-#define screen_shake_frame RAM8(screen_shake_frame_ADDRESS)
-#define screen_shake_step_ADDRESS 0x4896u
-#define screen_shake_step RAM8(screen_shake_step_ADDRESS)
-#define screen_shake_on_ADDRESS 0x4897u
-#define screen_shake_on RAM8(screen_shake_on_ADDRESS)
-#define screen_shake_kind_ADDRESS 0x4898u
-#define screen_shake_kind RAM8(screen_shake_kind_ADDRESS)
-#define draw_all_layer_edges_ADDRESS 0x4899u
-#define draw_all_layer_edges RAM8(draw_all_layer_edges_ADDRESS)
-#define layer_columns_to_draw_ADDRESS 0x489Au
-#define layer_columns_to_draw RAM8(layer_columns_to_draw_ADDRESS)
-#define layer_rows_to_draw_ADDRESS 0x489Bu
-#define layer_rows_to_draw RAM8(layer_rows_to_draw_ADDRESS)
-#define layer_columns_on_ADDRESS 0x489Cu
-#define layer_columns_on RAM8(layer_columns_on_ADDRESS)
-#define layer_rows_on_ADDRESS 0x489Du
-#define layer_rows_on RAM8(layer_rows_on_ADDRESS)
-#define map_bank_ADDRESS 0x489Eu
-#define map_bank RAM8(map_bank_ADDRESS)
-#define entry_start_camera_y_ADDRESS 0x489Fu
-#define entry_start_camera_y RAM16(entry_start_camera_y_ADDRESS)
-#define floor_pattern_offset_ADDRESS 0x48A1u
-#define floor_pattern_offset RAM8(floor_pattern_offset_ADDRESS)
-#define floor_pattern_ADDRESS 0x48A2u
-#define floor_pattern RAM8(floor_pattern_ADDRESS)
-#define block_cells_left_ADDRESS 0x48A3u
-#define block_cells_left RAM8(block_cells_left_ADDRESS)
-#define stage_record_entry_ADDRESS 0x48A4u
-#define stage_record_entry RAM16(stage_record_entry_ADDRESS)
-#define camera_main_layer_ADDRESS 0x48A6u
-#define camera_main_layer RAM8(camera_main_layer_ADDRESS)
-#define camera_x_held_ADDRESS 0x48A7u
-#define camera_x_held RAM8(camera_x_held_ADDRESS)
-#define camera_y_held_ADDRESS 0x48A8u
-#define camera_y_held RAM8(camera_y_held_ADDRESS)
-#define layer_a_edges_on_ADDRESS 0x48A9u
-#define layer_a_edges_on RAM8(layer_a_edges_on_ADDRESS)
-#define layer_b_edges_on_ADDRESS 0x48AAu
-#define layer_b_edges_on RAM8(layer_b_edges_on_ADDRESS)
-#define stage_scroll_step_ADDRESS 0x48ABu
-#define stage_scroll_step RAM8(stage_scroll_step_ADDRESS)
-#define camera_x_ADDRESS 0x48ACu
-#define camera_x RAM16(camera_x_ADDRESS)
-#define camera_x_fraction_ADDRESS 0x48AEu
-#define camera_x_fraction RAM8(camera_x_fraction_ADDRESS)
-#define last_stage_scroll_x_ADDRESS 0x48AFu
-#define last_stage_scroll_x RAM16(last_stage_scroll_x_ADDRESS)
-#define camera_y_ADDRESS 0x48B2u
-#define camera_y RAM16(camera_y_ADDRESS)
-#define camera_y_fraction_ADDRESS 0x48B4u
-#define camera_y_fraction RAM8(camera_y_fraction_ADDRESS)
-#define last_stage_scroll_y_ADDRESS 0x48B5u
-#define last_stage_scroll_y RAM16(last_stage_scroll_y_ADDRESS)
-#define cemetery_scroll_ADDRESS 0x48B8u
-#define cemetery_scroll RAM16(cemetery_scroll_ADDRESS)
-#define cemetery_scroll_fraction_ADDRESS 0x48BAu
-#define cemetery_scroll_fraction RAM8(cemetery_scroll_fraction_ADDRESS)
-#define last_cemetery_scroll_high_ADDRESS 0x48BBu
-#define last_cemetery_scroll_high RAM8(last_cemetery_scroll_high_ADDRESS)
-#define last_cemetery_scroll_low_ADDRESS 0x48BCu
-#define last_cemetery_scroll_low RAM16(last_cemetery_scroll_low_ADDRESS)
-#define layer_a_scroll_x_ADDRESS 0x48BEu
-#define layer_a_scroll_x RAM16(layer_a_scroll_x_ADDRESS)
-#define layer_a_last_scroll_x_ADDRESS 0x48C1u
-#define layer_a_last_scroll_x RAM16(layer_a_last_scroll_x_ADDRESS)
-#define layer_a_offset_x_ADDRESS 0x48C3u
-#define layer_a_offset_x RAM16(layer_a_offset_x_ADDRESS)
-#define layer_a_scroll_y_ADDRESS 0x48C5u
-#define layer_a_scroll_y RAM16(layer_a_scroll_y_ADDRESS)
-#define layer_a_last_scroll_y_ADDRESS 0x48C8u
-#define layer_a_last_scroll_y RAM16(layer_a_last_scroll_y_ADDRESS)
-#define layer_a_offset_y_ADDRESS 0x48CAu
-#define layer_a_offset_y RAM16(layer_a_offset_y_ADDRESS)
-#define layer_a_offset_y2_ADDRESS 0x48CCu
-#define layer_a_offset_y2 RAM16(layer_a_offset_y2_ADDRESS)
-#define layer_b_scroll_x_ADDRESS 0x48CEu
-#define layer_b_scroll_x RAM16(layer_b_scroll_x_ADDRESS)
-#define layer_b_last_scroll_x_ADDRESS 0x48D1u
-#define layer_b_last_scroll_x RAM16(layer_b_last_scroll_x_ADDRESS)
-#define layer_b_offset_x_ADDRESS 0x48D3u
-#define layer_b_offset_x RAM16(layer_b_offset_x_ADDRESS)
-#define layer_b_scroll_y_ADDRESS 0x48D5u
-#define layer_b_scroll_y RAM16(layer_b_scroll_y_ADDRESS)
-#define layer_b_scroll_y_fraction_ADDRESS 0x48D7u
-#define layer_b_scroll_y_fraction RAM8(layer_b_scroll_y_fraction_ADDRESS)
-#define layer_b_last_scroll_y_ADDRESS 0x48D8u
-#define layer_b_last_scroll_y RAM16(layer_b_last_scroll_y_ADDRESS)
-#define layer_b_offset_y_ADDRESS 0x48DAu
-#define layer_b_offset_y RAM16(layer_b_offset_y_ADDRESS)
-#define camera_x_speed_ADDRESS 0x48DEu
-#define camera_x_speed RAM16S(camera_x_speed_ADDRESS)
-#define camera_y_speed_ADDRESS 0x48E0u
-#define camera_y_speed RAM16S(camera_y_speed_ADDRESS)
-#define cemetery_scroll_speed_ADDRESS 0x48E2u
-#define cemetery_scroll_speed RAM16(cemetery_scroll_speed_ADDRESS)
-#define players_push_x_ADDRESS 0x48E4u
-#define players_push_x RAM16S(players_push_x_ADDRESS)
-#define players_push_y_ADDRESS 0x48E6u
-#define players_push_y RAM16S(players_push_y_ADDRESS)
-#define sound_queue_write_ADDRESS 0x4900u
-#define sound_queue_write RAM16(sound_queue_write_ADDRESS)
-#define sound_queue_read_ADDRESS 0x4902u
-#define sound_queue_read RAM16(sound_queue_read_ADDRESS)
-#define sound_queue_ADDRESS 0x4904u
-#define sound_queue(index) RAM16(sound_queue_ADDRESS + (index) * 2u)
-#define job_queue_write_ADDRESS 0x4940u
-#define job_queue_write RAM16(job_queue_write_ADDRESS)
-#define job_queue_read_ADDRESS 0x4942u
-#define job_queue_read RAM16(job_queue_read_ADDRESS)
-#define job_queue_ADDRESS 0x4944u
-#define job_queue(index) RAM16(job_queue_ADDRESS + (index) * 2u)
-#define high_scores_ADDRESS 0x4980u
-#define high_scores(index) RAM8(high_scores_ADDRESS + (index))
-#define player_variables_ADDRESS 0x49D0u
-#define player_variables RAM8(player_variables_ADDRESS)
-#define marge_entry_status_ADDRESS 0x49D3u
-#define marge_entry_status RAM8(marge_entry_status_ADDRESS)
-#define marge_score_ADDRESS 0x49D4u
-#define marge_score RAM16(marge_score_ADDRESS)
-#define marge_grab_hints_ADDRESS 0x49D6u
-#define marge_grab_hints RAM8(marge_grab_hints_ADDRESS)
-#define marge_state_ADDRESS 0x49D7u
-#define marge_state RAM8(marge_state_ADDRESS)
-#define homer_lives_ADDRESS 0x49D8u
-#define homer_lives RAM16(homer_lives_ADDRESS)
-#define homer_entry_status_ADDRESS 0x49DBu
-#define homer_entry_status RAM8(homer_entry_status_ADDRESS)
-#define homer_score_ADDRESS 0x49DCu
-#define homer_score RAM16(homer_score_ADDRESS)
-#define homer_grab_hints_ADDRESS 0x49DEu
-#define homer_grab_hints RAM8(homer_grab_hints_ADDRESS)
-#define homer_state_ADDRESS 0x49DFu
-#define homer_state RAM8(homer_state_ADDRESS)
-#define bart_lives_ADDRESS 0x49E0u
-#define bart_lives RAM16(bart_lives_ADDRESS)
-#define bart_entry_status_ADDRESS 0x49E3u
-#define bart_entry_status RAM8(bart_entry_status_ADDRESS)
-#define bart_score_ADDRESS 0x49E4u
-#define bart_score RAM16(bart_score_ADDRESS)
-#define bart_grab_hints_ADDRESS 0x49E6u
-#define bart_grab_hints RAM8(bart_grab_hints_ADDRESS)
-#define bart_state_ADDRESS 0x49E7u
-#define bart_state RAM8(bart_state_ADDRESS)
-#define lisa_lives_ADDRESS 0x49E8u
-#define lisa_lives RAM16(lisa_lives_ADDRESS)
-#define lisa_entry_status_ADDRESS 0x49EBu
-#define lisa_entry_status RAM8(lisa_entry_status_ADDRESS)
-#define lisa_score_ADDRESS 0x49ECu
-#define lisa_score RAM16(lisa_score_ADDRESS)
-#define lisa_grab_hints_ADDRESS 0x49EEu
-#define lisa_grab_hints RAM8(lisa_grab_hints_ADDRESS)
-#define lisa_state_ADDRESS 0x49EFu
-#define lisa_state RAM8(lisa_state_ADDRESS)
-#define marge_play_status_ADDRESS 0x49F0u
-#define marge_play_status RAM8(marge_play_status_ADDRESS)
-#define homer_play_status_ADDRESS 0x49F1u
-#define homer_play_status RAM8(homer_play_status_ADDRESS)
-#define bart_play_status_ADDRESS 0x49F2u
-#define bart_play_status RAM8(bart_play_status_ADDRESS)
-#define lisa_play_status_ADDRESS 0x49F3u
-#define lisa_play_status RAM8(lisa_play_status_ADDRESS)
-#define marge_gauge_step_ADDRESS 0x4A02u
-#define marge_gauge_step RAM8(marge_gauge_step_ADDRESS)
-#define marge_gauge_delay_ADDRESS 0x4A03u
-#define marge_gauge_delay RAM8(marge_gauge_delay_ADDRESS)
-#define unused_marge_word_2_ADDRESS 0x4A04u
-#define unused_marge_word_2 RAM16(unused_marge_word_2_ADDRESS)
-#define unused_marge_byte_ADDRESS 0x4A06u
-#define unused_marge_byte RAM8(unused_marge_byte_ADDRESS)
-#define homer_gauge_step_ADDRESS 0x4A09u
-#define homer_gauge_step RAM8(homer_gauge_step_ADDRESS)
-#define homer_gauge_delay_ADDRESS 0x4A0Au
-#define homer_gauge_delay RAM8(homer_gauge_delay_ADDRESS)
-#define unused_homer_word_2_ADDRESS 0x4A0Bu
-#define unused_homer_word_2 RAM16(unused_homer_word_2_ADDRESS)
-#define unused_homer_byte_ADDRESS 0x4A0Du
-#define unused_homer_byte RAM8(unused_homer_byte_ADDRESS)
-#define bart_gauge_step_ADDRESS 0x4A10u
-#define bart_gauge_step RAM8(bart_gauge_step_ADDRESS)
-#define bart_gauge_delay_ADDRESS 0x4A11u
-#define bart_gauge_delay RAM8(bart_gauge_delay_ADDRESS)
-#define unused_bart_word_2_ADDRESS 0x4A12u
-#define unused_bart_word_2 RAM16(unused_bart_word_2_ADDRESS)
-#define unused_bart_byte_ADDRESS 0x4A14u
-#define unused_bart_byte RAM8(unused_bart_byte_ADDRESS)
-#define lisa_gauge_step_ADDRESS 0x4A17u
-#define lisa_gauge_step RAM8(lisa_gauge_step_ADDRESS)
-#define lisa_gauge_delay_ADDRESS 0x4A18u
-#define lisa_gauge_delay RAM8(lisa_gauge_delay_ADDRESS)
-#define unused_lisa_word_2_ADDRESS 0x4A19u
-#define unused_lisa_word_2 RAM16(unused_lisa_word_2_ADDRESS)
-#define unused_lisa_byte_ADDRESS 0x4A1Bu
-#define unused_lisa_byte RAM8(unused_lisa_byte_ADDRESS)
-#define continue_seconds_ADDRESS 0x4A1Cu
-#define continue_seconds RAM8(continue_seconds_ADDRESS)
-#define continue_player_ADDRESS 0x4A1Du
-#define continue_player RAM8(continue_player_ADDRESS)
-#define continue_seconds_heard_ADDRESS 0x4A21u
-#define continue_seconds_heard RAM8(continue_seconds_heard_ADDRESS)
-#define continue_frames_ADDRESS 0x4A22u
-#define continue_frames RAM8(continue_frames_ADDRESS)
-#define demo_frames_ADDRESS 0x5800u
-#define demo_frames RAM16(demo_frames_ADDRESS)
-#define marge_demo_controls_ADDRESS 0x5813u
-#define marge_demo_controls RAM8(marge_demo_controls_ADDRESS)
-#define homer_demo_controls_ADDRESS 0x5823u
-#define homer_demo_controls RAM8(homer_demo_controls_ADDRESS)
-#define bart_demo_controls_ADDRESS 0x5833u
-#define bart_demo_controls RAM8(bart_demo_controls_ADDRESS)
-#define lisa_demo_controls_ADDRESS 0x5843u
-#define lisa_demo_controls RAM8(lisa_demo_controls_ADDRESS)
-#define test_mode_variables_ADDRESS 0x5900u
-#define test_mode_variables RAM8(test_mode_variables_ADDRESS)
-#define test_page_ADDRESS 0x5908u
-#define test_page RAM8(test_page_ADDRESS)
-#define test_page_step_ADDRESS 0x5909u
-#define test_page_step RAM8(test_page_step_ADDRESS)
-#define test_menu_length_ADDRESS 0x590Au
-#define test_menu_length RAM8(test_menu_length_ADDRESS)
-#define test_menu_cursor_variable_ADDRESS 0x590Bu
-#define test_menu_cursor_variable RAM16(test_menu_cursor_variable_ADDRESS)
-#define test_menu_lines_ADDRESS 0x590Du
-#define test_menu_lines RAM16(test_menu_lines_ADDRESS)
-#define test_check_cursor_ADDRESS 0x5912u
-#define test_check_cursor RAM8(test_check_cursor_ADDRESS)
-#define test_cursor_ADDRESS 0x5913u
-#define test_cursor RAM8(test_cursor_ADDRESS)
-#define test_cursor_repeat_ADDRESS 0x5914u
-#define test_cursor_repeat RAM8(test_cursor_repeat_ADDRESS)
-#define test_music_number_ADDRESS 0x5915u
-#define test_music_number RAM8(test_music_number_ADDRESS)
-#define test_sound_number_ADDRESS 0x5916u
-#define test_sound_number RAM8(test_sound_number_ADDRESS)
-#define test_sound_timer_ADDRESS 0x5917u
-#define test_sound_timer RAM8(test_sound_timer_ADDRESS)
-#define test_print_down_ADDRESS 0x591Au
-#define test_print_down RAM8(test_print_down_ADDRESS)
-#define test_premium_start_ADDRESS 0x591Bu
-#define test_premium_start RAM8(test_premium_start_ADDRESS)
-#define test_premium_coins_ADDRESS 0x591Cu
-#define test_premium_coins RAM8(test_premium_coins_ADDRESS)
-#define coin_setting_ADDRESS 0x59F1u
-#define coin_setting RAM8(coin_setting_ADDRESS)
-#define difficulty_option_ADDRESS 0x59F4u
-#define difficulty_option RAM8(difficulty_option_ADDRESS)
-#define lives_option_ADDRESS 0x59F5u
-#define lives_option RAM8(lives_option_ADDRESS)
-#define attract_sound_option_ADDRESS 0x59F6u
-#define attract_sound_option RAM8(attract_sound_option_ADDRESS)
-#define screen_flip_option_ADDRESS 0x59F7u
-#define screen_flip_option RAM8(screen_flip_option_ADDRESS)
-#define coin_slots_setting_ADDRESS 0x59F8u
-#define coin_slots_setting RAM8(coin_slots_setting_ADDRESS)
-#define sound_output_option_ADDRESS 0x59F9u
-#define sound_output_option RAM8(sound_output_option_ADDRESS)
-#define first_credit_coins_option_ADDRESS 0x59FAu
-#define first_credit_coins_option RAM8(first_credit_coins_option_ADDRESS)
-#define eeprom_address_ADDRESS 0x5A00u
-#define eeprom_address RAM8(eeprom_address_ADDRESS)
-#define eeprom_data_ADDRESS 0x5A01u
-#define eeprom_data RAM8(eeprom_data_ADDRESS)
-#define eeprom_read_data_ADDRESS 0x5A02u
-#define eeprom_read_data RAM8(eeprom_read_data_ADDRESS)
-#define rom_check_step_ADDRESS 0x5A10u
-#define rom_check_step RAM8(rom_check_step_ADDRESS)
-#define rom_check_chip_ADDRESS 0x5A11u
-#define rom_check_chip RAM8(rom_check_chip_ADDRESS)
-#define rom_check_tile_sums_ADDRESS 0x5A12u
-#define rom_check_tile_sums(index) RAM16(rom_check_tile_sums_ADDRESS + (index) * 2u)
-#define rom_check_line_ADDRESS 0x5A1Au
-#define rom_check_line RAM8(rom_check_line_ADDRESS)
-#define rom_check_no_sound_cpu_ADDRESS 0x5A1Bu
-#define rom_check_no_sound_cpu RAM8(rom_check_no_sound_cpu_ADDRESS)
-#define ram_test_start_ADDRESS 0x5D00u
-#define ram_test_start RAM16(ram_test_start_ADDRESS)
-#define check_failed_ADDRESS 0x5D02u
-#define check_failed RAM8(check_failed_ADDRESS)
-#define check_11f_ADDRESS 0x5D03u
-#define check_11f RAM8(check_11f_ADDRESS)
-#define check_1j_ADDRESS 0x5D04u
-#define check_1j RAM8(check_1j_ADDRESS)
-#define check_16g_ADDRESS 0x5D05u
-#define check_16g RAM8(check_16g_ADDRESS)
-#define check_16f_ADDRESS 0x5D06u
-#define check_16f RAM8(check_16f_ADDRESS)
-#define check_9g_ADDRESS 0x5D07u
-#define check_9g RAM8(check_9g_ADDRESS)
-#define check_8g_ADDRESS 0x5D08u
-#define check_8g RAM8(check_8g_ADDRESS)
-#define check_12c_ADDRESS 0x5D09u
-#define check_12c RAM8(check_12c_ADDRESS)
-
-/* work RAM as one family of functions uses it */
-#define rom_sum_ADDRESS 0x48FAu
-#define rom_sum RAM16(rom_sum_ADDRESS)
-#define rom_sum_ADDRESS 0x48FAu
-#define rom_sum RAM16(rom_sum_ADDRESS)
-#define profile_letter_colour_ADDRESS 0x48F0u
-#define profile_letter_colour RAM8(profile_letter_colour_ADDRESS)
-#define profile_letter_place_ADDRESS 0x48F1u
-#define profile_letter_place RAM16(profile_letter_place_ADDRESS)
-#define profile_count_address_ADDRESS 0x48F3u
-#define profile_count_address RAM16(profile_count_address_ADDRESS)
-#define points_objects_left_ADDRESS 0x48F0u
-#define points_objects_left RAM8(points_objects_left_ADDRESS)
-#define enemy_points_ADDRESS 0x48F1u
-#define enemy_points RAM8(enemy_points_ADDRESS)
-#define boulder_bounce_speed_ADDRESS 0x48F3u
-#define boulder_bounce_speed RAM16S(boulder_bounce_speed_ADDRESS)
-#define cage_parts_left_ADDRESS 0x48F0u
-#define cage_parts_left RAM8(cage_parts_left_ADDRESS)
-#define cage_part_number_ADDRESS 0x48F1u
-#define cage_part_number RAM8(cage_part_number_ADDRESS)
-#define cage_part_offsets_ADDRESS 0x48F8u
-#define cage_part_offsets RAM16(cage_part_offsets_ADDRESS)
-#define cage_parts_left_ADDRESS 0x48F0u
-#define cage_parts_left RAM8(cage_parts_left_ADDRESS)
-#define cage_part_number_ADDRESS 0x48F1u
-#define cage_part_number RAM8(cage_part_number_ADDRESS)
-#define cage_part_offsets_ADDRESS 0x48F8u
-#define cage_part_offsets RAM16(cage_part_offsets_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define blank_width_ADDRESS 0x48E8u
-#define blank_width RAM8(blank_width_ADDRESS)
-#define blank_columns_left_ADDRESS 0x48E9u
-#define blank_columns_left RAM8(blank_columns_left_ADDRESS)
-#define blank_rows_left_ADDRESS 0x48EAu
-#define blank_rows_left RAM8(blank_rows_left_ADDRESS)
-#define blank_player_ADDRESS 0x48EBu
-#define blank_player RAM8(blank_player_ADDRESS)
-#define balloon_growing_ADDRESS 0x48F2u
-#define balloon_growing RAM8(balloon_growing_ADDRESS)
-#define blowing_player_ADDRESS 0x48F3u
-#define blowing_player RAM8(blowing_player_ADDRESS)
-#define blowing_player_number_ADDRESS 0x48F1u
-#define blowing_player_number RAM8(blowing_player_number_ADDRESS)
-#define bonus_draw_x_ADDRESS 0x48F8u
-#define bonus_draw_x RAM16(bonus_draw_x_ADDRESS)
-#define bonus_draw_y_ADDRESS 0x48FAu
-#define bonus_draw_y RAM16(bonus_draw_y_ADDRESS)
-#define portrait_animation_ADDRESS 0x48F0u
-#define portrait_animation RAM8(portrait_animation_ADDRESS)
-#define bonus_draw_x_ADDRESS 0x48F8u
-#define bonus_draw_x RAM16(bonus_draw_x_ADDRESS)
-#define bonus_draw_y_ADDRESS 0x48FAu
-#define bonus_draw_y RAM16(bonus_draw_y_ADDRESS)
-#define intro_player_number_ADDRESS 0x48F1u
-#define intro_player_number RAM8(intro_player_number_ADDRESS)
-#define intro_player_shown_ADDRESS 0x48F2u
-#define intro_player_shown RAM8(intro_player_shown_ADDRESS)
-#define balloon_player_number_ADDRESS 0x48F0u
-#define balloon_player_number RAM8(balloon_player_number_ADDRESS)
-#define balloon_part_ADDRESS 0x48F1u
-#define balloon_part RAM8(balloon_part_ADDRESS)
-#define results_places_ADDRESS 0x48F0u
-#define results_places RAM8(results_places_ADDRESS)
-#define absent_player_seen_ADDRESS 0x48F0u
-#define absent_player_seen RAM8(absent_player_seen_ADDRESS)
-#define balloon_growing_ADDRESS 0x48F2u
-#define balloon_growing RAM8(balloon_growing_ADDRESS)
-#define balloons_growing_ADDRESS 0x48F0u
-#define balloons_growing RAM8(balloons_growing_ADDRESS)
-#define bonus_2_player_number_ADDRESS 0x48F0u
-#define bonus_2_player_number RAM8(bonus_2_player_number_ADDRESS)
-#define bonus_2_player_bits_ADDRESS 0x48F1u
-#define bonus_2_player_bits RAM8(bonus_2_player_bits_ADDRESS)
-#define bonus_2_meter_offset_ADDRESS 0x48F2u
-#define bonus_2_meter_offset RAM8S(bonus_2_meter_offset_ADDRESS)
-#define bonus_draw_x_ADDRESS 0x48F8u
-#define bonus_draw_x RAM16(bonus_draw_x_ADDRESS)
-#define bonus_draw_y_ADDRESS 0x48FAu
-#define bonus_draw_y RAM16(bonus_draw_y_ADDRESS)
-#define bonus_2_move_amount_ADDRESS 0x48F8u
-#define bonus_2_move_amount RAM16(bonus_2_move_amount_ADDRESS)
-#define bonus_2_player_number_ADDRESS 0x48F0u
-#define bonus_2_player_number RAM8(bonus_2_player_number_ADDRESS)
-#define bonus_2_player_bit_ADDRESS 0x48F1u
-#define bonus_2_player_bit RAM8(bonus_2_player_bit_ADDRESS)
-#define bonus_2_meter_offset_ADDRESS 0x48F2u
-#define bonus_2_meter_offset RAM8S(bonus_2_meter_offset_ADDRESS)
-#define bonus_2_player_variables_ADDRESS 0x48F8u
-#define bonus_2_player_variables RAM16(bonus_2_player_variables_ADDRESS)
-#define portrait_animation_ADDRESS 0x48F0u
-#define portrait_animation RAM8(portrait_animation_ADDRESS)
-#define bonus_draw_x_ADDRESS 0x48F8u
-#define bonus_draw_x RAM16(bonus_draw_x_ADDRESS)
-#define bonus_draw_y_ADDRESS 0x48FAu
-#define bonus_draw_y RAM16(bonus_draw_y_ADDRESS)
-#define first_player_slots_left_ADDRESS 0x48F0u
-#define first_player_slots_left RAM8(first_player_slots_left_ADDRESS)
-#define results_number_ADDRESS 0x48F0u
-#define results_number RAM8(results_number_ADDRESS)
-#define results_typed_boxes_left_ADDRESS 0x48F1u
-#define results_typed_boxes_left RAM8(results_typed_boxes_left_ADDRESS)
-#define results_boxes_left_ADDRESS 0x48F0u
-#define results_boxes_left RAM8(results_boxes_left_ADDRESS)
-#define results_counts_done_ADDRESS 0x48F1u
-#define results_counts_done RAM8(results_counts_done_ADDRESS)
-#define results_print_place_ADDRESS 0x48F8u
-#define results_print_place RAM16(results_print_place_ADDRESS)
-#define placed_count_ADDRESS 0x48F0u
-#define placed_count RAM8(placed_count_ADDRESS)
-#define placed_result_ADDRESS 0x48F1u
-#define placed_result RAM8(placed_result_ADDRESS)
-#define placed_sign_ADDRESS 0x48F8u
-#define placed_sign RAM16(placed_sign_ADDRESS)
-#define results_print_place_ADDRESS 0x48F8u
-#define results_print_place RAM16(results_print_place_ADDRESS)
-#define results_marge_place_ADDRESS 0x48F0u
-#define results_marge_place RAM8(results_marge_place_ADDRESS)
-#define results_homer_place_ADDRESS 0x48F1u
-#define results_homer_place RAM8(results_homer_place_ADDRESS)
-#define results_bart_place_ADDRESS 0x48F2u
-#define results_bart_place RAM8(results_bart_place_ADDRESS)
-#define results_lisa_place_ADDRESS 0x48F3u
-#define results_lisa_place RAM8(results_lisa_place_ADDRESS)
-#define results_boxes_left_ADDRESS 0x48F0u
-#define results_boxes_left RAM8(results_boxes_left_ADDRESS)
-#define results_print_place_ADDRESS 0x48F8u
-#define results_print_place RAM16(results_print_place_ADDRESS)
-#define results_number_ADDRESS 0x48F0u
-#define results_number RAM8(results_number_ADDRESS)
-#define results_print_place_ADDRESS 0x48F8u
-#define results_print_place RAM16(results_print_place_ADDRESS)
-#define portrait_animation_ADDRESS 0x48F0u
-#define portrait_animation RAM8(portrait_animation_ADDRESS)
-#define bonus_portrait_player_ADDRESS 0x48F1u
-#define bonus_portrait_player RAM8(bonus_portrait_player_ADDRESS)
-#define bonus_draw_x_ADDRESS 0x48F8u
-#define bonus_draw_x RAM16(bonus_draw_x_ADDRESS)
-#define bonus_draw_y_ADDRESS 0x48FAu
-#define bonus_draw_y RAM16(bonus_draw_y_ADDRESS)
-#define bonus_draw_x_ADDRESS 0x48F8u
-#define bonus_draw_x RAM16(bonus_draw_x_ADDRESS)
-#define bonus_draw_y_ADDRESS 0x48FAu
-#define bonus_draw_y RAM16(bonus_draw_y_ADDRESS)
-#define shade_arguments_ADDRESS 0x48E8u
-#define shade_arguments RAM16(shade_arguments_ADDRESS)
-#define shade_vitality_step_ADDRESS 0x48E8u
-#define shade_vitality_step RAM8(shade_vitality_step_ADDRESS)
-#define shade_effect_row_ADDRESS 0x48E9u
-#define shade_effect_row RAM8(shade_effect_row_ADDRESS)
-#define shade_new_level_ADDRESS 0x48EAu
-#define shade_new_level RAM8(shade_new_level_ADDRESS)
-#define shade_vitality_over_ADDRESS 0x48EEu
-#define shade_vitality_over RAM8(shade_vitality_over_ADDRESS)
-#define box_x_offset_ADDRESS 0x48F4u
-#define box_x_offset RAM16S(box_x_offset_ADDRESS)
-#define box_distance_ADDRESS 0x48F6u
-#define box_distance RAM16(box_distance_ADDRESS)
-#define fade_steps_ADDRESS 0x48E8u
-#define fade_steps RAM16(fade_steps_ADDRESS)
-#define fade_steps_high_ADDRESS 0x48E8u
-#define fade_steps_high RAM8(fade_steps_high_ADDRESS)
-#define fade_steps_low_ADDRESS 0x48E9u
-#define fade_steps_low RAM8(fade_steps_low_ADDRESS)
-#define fade_colour_ADDRESS 0x48EAu
-#define fade_colour RAM16(fade_colour_ADDRESS)
-#define fade_colour_high_ADDRESS 0x48EAu
-#define fade_colour_high RAM8(fade_colour_high_ADDRESS)
-#define fade_colour_low_ADDRESS 0x48EBu
-#define fade_colour_low RAM8(fade_colour_low_ADDRESS)
-#define wall_rows_left_ADDRESS 0x48F0u
-#define wall_rows_left RAM8(wall_rows_left_ADDRESS)
-#define wall_tiles_left_ADDRESS 0x48F1u
-#define wall_tiles_left RAM8(wall_tiles_left_ADDRESS)
-#define held_part_dx_ADDRESS 0x48F0u
-#define held_part_dx RAM16S(held_part_dx_ADDRESS)
-#define chosen_attack_ADDRESS 0x48F0u
-#define chosen_attack RAM8(chosen_attack_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define shot_speed_ADDRESS 0x48F0u
-#define shot_speed RAM16S(shot_speed_ADDRESS)
-#define lob_speed_ADDRESS 0x48F2u
-#define lob_speed RAM16S(lob_speed_ADDRESS)
-#define placed_part_number_ADDRESS 0x48E8u
-#define placed_part_number RAM8(placed_part_number_ADDRESS)
-#define part_dx_ADDRESS 0x48EAu
-#define part_dx RAM16S(part_dx_ADDRESS)
-#define part_dx_low_ADDRESS 0x48EBu
-#define part_dx_low RAM8(part_dx_low_ADDRESS)
-#define wall_probe_dx_ADDRESS 0x48F0u
-#define wall_probe_dx RAM16S(wall_probe_dx_ADDRESS)
-#define floor_probe_dx_ADDRESS 0x48F8u
-#define floor_probe_dx RAM16S(floor_probe_dx_ADDRESS)
-#define floor_probe_dy_ADDRESS 0x48FAu
-#define floor_probe_dy RAM16S(floor_probe_dy_ADDRESS)
-#define chosen_attack_ADDRESS 0x48F0u
-#define chosen_attack RAM8(chosen_attack_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define stagger_speed_ADDRESS 0x48F0u
-#define stagger_speed RAM16S(stagger_speed_ADDRESS)
-#define camera_scaled_move_ADDRESS 0x48F0u
-#define camera_scaled_move RAM16S(camera_scaled_move_ADDRESS)
-#define layer_move_x_ADDRESS 0x48F2u
-#define layer_move_x RAM16S(layer_move_x_ADDRESS)
-#define layer_move_y_ADDRESS 0x48F4u
-#define layer_move_y RAM16S(layer_move_y_ADDRESS)
-#define camera_entry_advance_ADDRESS 0x48FEu
-#define camera_entry_advance RAM8(camera_entry_advance_ADDRESS)
-#define land_at_height_ADDRESS 0x48E8u
-#define land_at_height RAM16(land_at_height_ADDRESS)
-#define thrown_cell_here_ADDRESS 0x48F0u
-#define thrown_cell_here RAM8(thrown_cell_here_ADDRESS)
-#define thrown_cell_ahead_ADDRESS 0x48F1u
-#define thrown_cell_ahead RAM8(thrown_cell_ahead_ADDRESS)
-#define thrown_cell_priority_ADDRESS 0x48F2u
-#define thrown_cell_priority RAM8(thrown_cell_priority_ADDRESS)
-#define cemetery_floor_rows_left_ADDRESS 0x48F0u
-#define cemetery_floor_rows_left RAM8(cemetery_floor_rows_left_ADDRESS)
-#define cemetery_floor_cells_left_ADDRESS 0x48F1u
-#define cemetery_floor_cells_left RAM8(cemetery_floor_cells_left_ADDRESS)
-#define chain_link_dx_ADDRESS 0x48E8u
-#define chain_link_dx RAM16S(chain_link_dx_ADDRESS)
-#define chain_link_dx_high_ADDRESS 0x48E8u
-#define chain_link_dx_high RAM8(chain_link_dx_high_ADDRESS)
-#define chain_link_dx_low_ADDRESS 0x48E9u
-#define chain_link_dx_low RAM8(chain_link_dx_low_ADDRESS)
-#define chain_link_dz_ADDRESS 0x48EAu
-#define chain_link_dz RAM16S(chain_link_dz_ADDRESS)
-#define chain_link_dz_high_ADDRESS 0x48EAu
-#define chain_link_dz_high RAM8(chain_link_dz_high_ADDRESS)
-#define chain_link_dz_low_ADDRESS 0x48EBu
-#define chain_link_dz_low RAM8(chain_link_dz_low_ADDRESS)
-#define chain_direction_and_distance_ADDRESS 0x48ECu
-#define chain_direction_and_distance RAM16(chain_direction_and_distance_ADDRESS)
-#define chain_direction_ADDRESS 0x48ECu
-#define chain_direction RAM8(chain_direction_ADDRESS)
-#define chain_distance_ADDRESS 0x48EDu
-#define chain_distance RAM8(chain_distance_ADDRESS)
-#define chain_quarter_direction_ADDRESS 0x48EFu
-#define chain_quarter_direction RAM8(chain_quarter_direction_ADDRESS)
-#define scenery_floor_column_ADDRESS 0x48F0u
-#define scenery_floor_column RAM8(scenery_floor_column_ADDRESS)
-#define floor_cell_here_ADDRESS 0x48F0u
-#define floor_cell_here RAM8(floor_cell_here_ADDRESS)
-#define floor_cell_ahead_ADDRESS 0x48F1u
-#define floor_cell_ahead RAM8(floor_cell_ahead_ADDRESS)
-#define floor_cell_probe_ADDRESS 0x48F2u
-#define floor_cell_probe RAM8(floor_cell_probe_ADDRESS)
-#define hit_check_enemies_left_ADDRESS 0x48F1u
-#define hit_check_enemies_left RAM8(hit_check_enemies_left_ADDRESS)
-#define skip_player_ADDRESS 0x48F0u
-#define skip_player RAM8(skip_player_ADDRESS)
-#define cleared_objects_left_ADDRESS 0x48E8u
-#define cleared_objects_left RAM8(cleared_objects_left_ADDRESS)
-#define cleared_object_words_left_ADDRESS 0x48E9u
-#define cleared_object_words_left RAM8(cleared_object_words_left_ADDRESS)
-#define cleared_objects_left_ADDRESS 0x48E8u
-#define cleared_objects_left RAM8(cleared_objects_left_ADDRESS)
-#define cleared_object_words_left_ADDRESS 0x48E9u
-#define cleared_object_words_left RAM8(cleared_object_words_left_ADDRESS)
-#define cleared_objects_left_ADDRESS 0x48E8u
-#define cleared_objects_left RAM8(cleared_objects_left_ADDRESS)
-#define cleared_object_words_left_ADDRESS 0x48E9u
-#define cleared_object_words_left RAM8(cleared_object_words_left_ADDRESS)
-#define clear_slots_left_ADDRESS 0x48E8u
-#define clear_slots_left RAM8(clear_slots_left_ADDRESS)
-#define cleared_words_left_ADDRESS 0x48E8u
-#define cleared_words_left RAM8(cleared_words_left_ADDRESS)
-#define steer_dy_high_ADDRESS 0x48F0u
-#define steer_dy_high RAM8S(steer_dy_high_ADDRESS)
-#define hit_check_players_left_ADDRESS 0x48F0u
-#define hit_check_players_left RAM8(hit_check_players_left_ADDRESS)
-#define hit_check_children_left_ADDRESS 0x48F3u
-#define hit_check_children_left RAM8(hit_check_children_left_ADDRESS)
-#define hit_check_players_left_ADDRESS 0x48F0u
-#define hit_check_players_left RAM8(hit_check_players_left_ADDRESS)
-#define hit_check_enemies_left_ADDRESS 0x48F1u
-#define hit_check_enemies_left RAM8(hit_check_enemies_left_ADDRESS)
-#define hit_check_players_left_ADDRESS 0x48F0u
-#define hit_check_players_left RAM8(hit_check_players_left_ADDRESS)
-#define hit_check_list_1_left_ADDRESS 0x48F2u
-#define hit_check_list_1_left RAM8(hit_check_list_1_left_ADDRESS)
-#define hit_check_players_left_ADDRESS 0x48F0u
-#define hit_check_players_left RAM8(hit_check_players_left_ADDRESS)
-#define fade_steps_ADDRESS 0x48E8u
-#define fade_steps RAM16(fade_steps_ADDRESS)
-#define fade_steps_high_ADDRESS 0x48E8u
-#define fade_steps_high RAM8(fade_steps_high_ADDRESS)
-#define fade_steps_low_ADDRESS 0x48E9u
-#define fade_steps_low RAM8(fade_steps_low_ADDRESS)
-#define fade_colour_ADDRESS 0x48EAu
-#define fade_colour RAM16(fade_colour_ADDRESS)
-#define fade_colour_high_ADDRESS 0x48EAu
-#define fade_colour_high RAM8(fade_colour_high_ADDRESS)
-#define fade_colour_low_ADDRESS 0x48EBu
-#define fade_colour_low RAM8(fade_colour_low_ADDRESS)
-#define demo_player_ADDRESS 0x48F0u
-#define demo_player RAM8(demo_player_ADDRESS)
-#define demo_player_bits_ADDRESS 0x48F1u
-#define demo_player_bits RAM8(demo_player_bits_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define direction_dx_ADDRESS 0x48E8u
-#define direction_dx RAM16(direction_dx_ADDRESS)
-#define direction_dx_high_ADDRESS 0x48E8u
-#define direction_dx_high RAM8(direction_dx_high_ADDRESS)
-#define direction_dx_low_ADDRESS 0x48E9u
-#define direction_dx_low RAM8(direction_dx_low_ADDRESS)
-#define direction_dy_ADDRESS 0x48EAu
-#define direction_dy RAM16(direction_dy_ADDRESS)
-#define direction_dy_high_ADDRESS 0x48EAu
-#define direction_dy_high RAM8(direction_dy_high_ADDRESS)
-#define direction_dy_low_ADDRESS 0x48EBu
-#define direction_dy_low RAM8(direction_dy_low_ADDRESS)
-#define direction_dx_sign_ADDRESS 0x48ECu
-#define direction_dx_sign RAM8S(direction_dx_sign_ADDRESS)
-#define direction_dy_sign_ADDRESS 0x48EDu
-#define direction_dy_sign RAM8S(direction_dy_sign_ADDRESS)
-#define map_column_blocks_left_ADDRESS 0x48F0u
-#define map_column_blocks_left RAM8(map_column_blocks_left_ADDRESS)
-#define block_tile_column_ADDRESS 0x48F1u
-#define block_tile_column RAM8(block_tile_column_ADDRESS)
-#define column_map_cell_ADDRESS 0x48F2u
-#define column_map_cell RAM16(column_map_cell_ADDRESS)
-#define map_draw_scroll_ADDRESS 0x48F8u
-#define map_draw_scroll RAM16(map_draw_scroll_ADDRESS)
-#define block_tile_row_ADDRESS 0x48F0u
-#define block_tile_row RAM8(block_tile_row_ADDRESS)
-#define map_row_blocks_left_ADDRESS 0x48F1u
-#define map_row_blocks_left RAM8(map_row_blocks_left_ADDRESS)
-#define map_next_scroll_ADDRESS 0x48F4u
-#define map_next_scroll RAM16(map_next_scroll_ADDRESS)
-#define map_draw_scroll_ADDRESS 0x48F8u
-#define map_draw_scroll RAM16(map_draw_scroll_ADDRESS)
-#define map_strip_step_ADDRESS 0x48FCu
-#define map_strip_step RAM16(map_strip_step_ADDRESS)
-#define frame_marked_ADDRESS 0x48F1u
-#define frame_marked RAM8(frame_marked_ADDRESS)
-#define frame_sprites_left_ADDRESS 0x48F2u
-#define frame_sprites_left RAM8(frame_sprites_left_ADDRESS)
-#define sprite_slot_ADDRESS 0x48F3u
-#define sprite_slot RAM8(sprite_slot_ADDRESS)
-#define frame_attributes_ADDRESS 0x48F4u
-#define frame_attributes RAM8(frame_attributes_ADDRESS)
-#define drawn_animation_flags_ADDRESS 0x48F6u
-#define drawn_animation_flags RAM8(drawn_animation_flags_ADDRESS)
-#define draw_shadow_sprite_ADDRESS 0x48F7u
-#define draw_shadow_sprite RAM8(draw_shadow_sprite_ADDRESS)
-#define picture_width_ADDRESS 0x48F0u
-#define picture_width RAM8(picture_width_ADDRESS)
-#define picture_columns_left_ADDRESS 0x48F1u
-#define picture_columns_left RAM8(picture_columns_left_ADDRESS)
-#define picture_rows_left_ADDRESS 0x48F2u
-#define picture_rows_left RAM8(picture_rows_left_ADDRESS)
-#define picture_colour_ADDRESS 0x48F3u
-#define picture_colour RAM8(picture_colour_ADDRESS)
-#define picture_blank_ADDRESS 0x48F4u
-#define picture_blank RAM8(picture_blank_ADDRESS)
-#define lash_number_ADDRESS 0x48F0u
-#define lash_number RAM8(lash_number_ADDRESS)
-#define path_distance_ADDRESS 0x48F1u
-#define path_distance RAM8(path_distance_ADDRESS)
-#define chain_link_dx_ADDRESS 0x48E8u
-#define chain_link_dx RAM16S(chain_link_dx_ADDRESS)
-#define chain_link_dz_ADDRESS 0x48EAu
-#define chain_link_dz RAM16S(chain_link_dz_ADDRESS)
-#define chain_head_link_ADDRESS 0x48F2u
-#define chain_head_link RAM16(chain_head_link_ADDRESS)
-#define chain_pieces_left_ADDRESS 0x48F4u
-#define chain_pieces_left RAM8(chain_pieces_left_ADDRESS)
-#define chain_offset_biased_ADDRESS 0x48F0u
-#define chain_offset_biased RAM16(chain_offset_biased_ADDRESS)
-#define land_at_height_ADDRESS 0x48E8u
-#define land_at_height RAM16(land_at_height_ADDRESS)
-#define eeprom_total_ADDRESS 0x48F0u
-#define eeprom_total RAM16(eeprom_total_ADDRESS)
-#define eeprom_total_high_ADDRESS 0x48F0u
-#define eeprom_total_high RAM8(eeprom_total_high_ADDRESS)
-#define eeprom_total_low_ADDRESS 0x48F1u
-#define eeprom_total_low RAM8(eeprom_total_low_ADDRESS)
-#define eeprom_sum_address_ADDRESS 0x48F2u
-#define eeprom_sum_address RAM8(eeprom_sum_address_ADDRESS)
-#define eeprom_test_address_ADDRESS 0x48F0u
-#define eeprom_test_address RAM8(eeprom_test_address_ADDRESS)
-#define players_going_on_ADDRESS 0x48F0u
-#define players_going_on RAM8(players_going_on_ADDRESS)
-#define target_left_bit_ADDRESS 0x48F0u
-#define target_left_bit RAM8(target_left_bit_ADDRESS)
-#define nearest_player_distance_ADDRESS 0x48ECu
-#define nearest_player_distance RAM16(nearest_player_distance_ADDRESS)
-#define previous_target_ADDRESS 0x48F0u
-#define previous_target RAM16(previous_target_ADDRESS)
-#define grab_facing_ADDRESS 0x48F0u
-#define grab_facing RAM8(grab_facing_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define cell_seen_ADDRESS 0x48F1u
-#define cell_seen RAM8(cell_seen_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define cell_seen_ADDRESS 0x48F1u
-#define cell_seen RAM8(cell_seen_ADDRESS)
-#define map_column_blocks_left_ADDRESS 0x48F0u
-#define map_column_blocks_left RAM8(map_column_blocks_left_ADDRESS)
-#define block_tile_column_ADDRESS 0x48F1u
-#define block_tile_column RAM8(block_tile_column_ADDRESS)
-#define column_map_cell_ADDRESS 0x48F2u
-#define column_map_cell RAM16(column_map_cell_ADDRESS)
-#define map_draw_scroll_ADDRESS 0x48F8u
-#define map_draw_scroll RAM16(map_draw_scroll_ADDRESS)
-#define floor_map_place_ADDRESS 0x48FAu
-#define floor_map_place RAM16(floor_map_place_ADDRESS)
-#define block_tile_row_ADDRESS 0x48F0u
-#define block_tile_row RAM8(block_tile_row_ADDRESS)
-#define map_row_blocks_left_ADDRESS 0x48F1u
-#define map_row_blocks_left RAM8(map_row_blocks_left_ADDRESS)
-#define map_next_scroll_ADDRESS 0x48F4u
-#define map_next_scroll RAM16(map_next_scroll_ADDRESS)
-#define map_draw_scroll_ADDRESS 0x48F8u
-#define map_draw_scroll RAM16(map_draw_scroll_ADDRESS)
-#define floor_map_place_ADDRESS 0x48FAu
-#define floor_map_place RAM16(floor_map_place_ADDRESS)
-#define map_strip_step_ADDRESS 0x48FCu
-#define map_strip_step RAM16(map_strip_step_ADDRESS)
-#define free_slot_sprites_ADDRESS 0x48E8u
-#define free_slot_sprites RAM16(free_slot_sprites_ADDRESS)
-#define map_block_ADDRESS 0x48FEu
-#define map_block RAM16(map_block_ADDRESS)
-#define map_block_ADDRESS 0x48FEu
-#define map_block RAM16(map_block_ADDRESS)
-#define map_layer_ADDRESS 0x48E8u
-#define map_layer RAM8(map_layer_ADDRESS)
-#define map_place_offset_ADDRESS 0x48F0u
-#define map_place_offset RAM16(map_place_offset_ADDRESS)
-#define map_draw_scroll_ADDRESS 0x48F8u
-#define map_draw_scroll RAM16(map_draw_scroll_ADDRESS)
-#define floor_map_place_ADDRESS 0x48FAu
-#define floor_map_place RAM16(floor_map_place_ADDRESS)
-#define map_column_cell_ADDRESS 0x48FCu
-#define map_column_cell RAM16(map_column_cell_ADDRESS)
-#define map_layer_ADDRESS 0x48E8u
-#define map_layer RAM8(map_layer_ADDRESS)
-#define map_place_offset_ADDRESS 0x48F0u
-#define map_place_offset RAM16(map_place_offset_ADDRESS)
-#define map_draw_scroll_ADDRESS 0x48F8u
-#define map_draw_scroll RAM16(map_draw_scroll_ADDRESS)
-#define floor_map_place_ADDRESS 0x48FAu
-#define floor_map_place RAM16(floor_map_place_ADDRESS)
-#define map_strip_step_ADDRESS 0x48FCu
-#define map_strip_step RAM16(map_strip_step_ADDRESS)
-#define map_layer_ADDRESS 0x48E8u
-#define map_layer RAM8(map_layer_ADDRESS)
-#define map_block_ADDRESS 0x48FEu
-#define map_block RAM16(map_block_ADDRESS)
-#define nearest_player_distance_ADDRESS 0x48ECu
-#define nearest_player_distance RAM16(nearest_player_distance_ADDRESS)
-#define nearest_player_distance_high_ADDRESS 0x48ECu
-#define nearest_player_distance_high RAM8(nearest_player_distance_high_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define floor_offset_x_ADDRESS 0x48E9u
-#define floor_offset_x RAM16S(floor_offset_x_ADDRESS)
-#define floor_offset_x_pixels_ADDRESS 0x48E9u
-#define floor_offset_x_pixels RAM8S(floor_offset_x_pixels_ADDRESS)
-#define floor_offset_x_fraction_ADDRESS 0x48EAu
-#define floor_offset_x_fraction RAM8(floor_offset_x_fraction_ADDRESS)
-#define floor_offset_y_ADDRESS 0x48EDu
-#define floor_offset_y RAM16S(floor_offset_y_ADDRESS)
-#define floor_offset_y_pixels_ADDRESS 0x48EDu
-#define floor_offset_y_pixels RAM8S(floor_offset_y_pixels_ADDRESS)
-#define floor_offset_y_fraction_ADDRESS 0x48EEu
-#define floor_offset_y_fraction RAM8(floor_offset_y_fraction_ADDRESS)
-#define floor_probe_dx_ADDRESS 0x48F8u
-#define floor_probe_dx RAM16S(floor_probe_dx_ADDRESS)
-#define floor_probe_dy_ADDRESS 0x48FAu
-#define floor_probe_dy RAM16S(floor_probe_dy_ADDRESS)
-#define floor_columns_left_ADDRESS 0x48F4u
-#define floor_columns_left RAM8(floor_columns_left_ADDRESS)
-#define floor_cell_column_ADDRESS 0x48E8u
-#define floor_cell_column RAM16(floor_cell_column_ADDRESS)
-#define floor_offset_x_sign_ADDRESS 0x48E8u
-#define floor_offset_x_sign RAM8(floor_offset_x_sign_ADDRESS)
-#define floor_offset_x_ADDRESS 0x48E9u
-#define floor_offset_x RAM16S(floor_offset_x_ADDRESS)
-#define floor_cell_column_low_ADDRESS 0x48E9u
-#define floor_cell_column_low RAM8(floor_cell_column_low_ADDRESS)
-#define floor_place_y_ADDRESS 0x48ECu
-#define floor_place_y RAM16(floor_place_y_ADDRESS)
-#define floor_offset_y_sign_ADDRESS 0x48ECu
-#define floor_offset_y_sign RAM8(floor_offset_y_sign_ADDRESS)
-#define floor_offset_y_ADDRESS 0x48EDu
-#define floor_offset_y RAM16S(floor_offset_y_ADDRESS)
-#define steer_dy_high_ADDRESS 0x48F0u
-#define steer_dy_high RAM8S(steer_dy_high_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define players_share_ADDRESS 0x48F0u
-#define players_share RAM8(players_share_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define players_share_ADDRESS 0x48F0u
-#define players_share RAM8(players_share_ADDRESS)
-#define finish_scores_left_ADDRESS 0x48F0u
-#define finish_scores_left RAM8(finish_scores_left_ADDRESS)
-#define portrait_number_ADDRESS 0x48F0u
-#define portrait_number RAM8(portrait_number_ADDRESS)
-#define portrait_columns_left_ADDRESS 0x48F1u
-#define portrait_columns_left RAM8(portrait_columns_left_ADDRESS)
-#define portrait_rows_left_ADDRESS 0x48F2u
-#define portrait_rows_left RAM8(portrait_rows_left_ADDRESS)
-#define join_bit_or_slots_ADDRESS 0x48F0u
-#define join_bit_or_slots RAM8(join_bit_or_slots_ADDRESS)
-#define join_slot_bit_ADDRESS 0x48F1u
-#define join_slot_bit RAM8(join_slot_bit_ADDRESS)
-#define portrait_player_bit_ADDRESS 0x48F0u
-#define portrait_player_bit RAM8(portrait_player_bit_ADDRESS)
-#define portrait_players_left_ADDRESS 0x48F1u
-#define portrait_players_left RAM8(portrait_players_left_ADDRESS)
-#define portrait_player_bit_ADDRESS 0x48F0u
-#define portrait_player_bit RAM8(portrait_player_bit_ADDRESS)
-#define hit_damage_ADDRESS 0x48E8u
-#define hit_damage RAM8(hit_damage_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define cell_seen_ADDRESS 0x48F1u
-#define cell_seen RAM8(cell_seen_ADDRESS)
-#define grab_facing_ADDRESS 0x48F0u
-#define grab_facing RAM8(grab_facing_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define cell_seen_ADDRESS 0x48F1u
-#define cell_seen RAM8(cell_seen_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define cell_seen_ADDRESS 0x48F1u
-#define cell_seen RAM8(cell_seen_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define points_player_bits_ADDRESS 0x48F0u
-#define points_player_bits RAM8(points_player_bits_ADDRESS)
-#define ranked_score_ADDRESS 0x48E8u
-#define ranked_score RAM16(ranked_score_ADDRESS)
-#define high_score_place_found_ADDRESS 0x48EAu
-#define high_score_place_found RAM8(high_score_place_found_ADDRESS)
-#define table_place_ADDRESS 0x48F0u
-#define table_place RAM8(table_place_ADDRESS)
-#define table_entries_left_ADDRESS 0x48F1u
-#define table_entries_left RAM8(table_entries_left_ADDRESS)
-#define table_characters_left_ADDRESS 0x48F2u
-#define table_characters_left RAM8(table_characters_left_ADDRESS)
-#define table_digit_shown_ADDRESS 0x48F3u
-#define table_digit_shown RAM8(table_digit_shown_ADDRESS)
-#define sprite_text_x_ADDRESS 0x48F8u
-#define sprite_text_x RAM16(sprite_text_x_ADDRESS)
-#define sprite_text_y_ADDRESS 0x48FAu
-#define sprite_text_y RAM16(sprite_text_y_ADDRESS)
-#define wave_lines_left_ADDRESS 0x48F0u
-#define wave_lines_left RAM8(wave_lines_left_ADDRESS)
-#define table_wave_offset_ADDRESS 0x48F1u
-#define table_wave_offset RAM8(table_wave_offset_ADDRESS)
-#define new_high_score_place_ADDRESS 0x48E8u
-#define new_high_score_place RAM8(new_high_score_place_ADDRESS)
-#define high_score_moved_place_ADDRESS 0x48E9u
-#define high_score_moved_place RAM8(high_score_moved_place_ADDRESS)
-#define high_score_words_left_ADDRESS 0x48EAu
-#define high_score_words_left RAM8(high_score_words_left_ADDRESS)
-#define new_high_score_ADDRESS 0x48F0u
-#define new_high_score RAM16(new_high_score_ADDRESS)
-#define area_next_x_high_ADDRESS 0x48F0u
-#define area_next_x_high RAM8(area_next_x_high_ADDRESS)
-#define area_next_x_ADDRESS 0x48F1u
-#define area_next_x RAM16(area_next_x_ADDRESS)
-#define area_next_x_pixels_ADDRESS 0x48F1u
-#define area_next_x_pixels RAM8(area_next_x_pixels_ADDRESS)
-#define area_next_y_high_ADDRESS 0x48F0u
-#define area_next_y_high RAM8(area_next_y_high_ADDRESS)
-#define area_next_y_ADDRESS 0x48F1u
-#define area_next_y RAM16(area_next_y_ADDRESS)
-#define area_next_y_pixels_ADDRESS 0x48F1u
-#define area_next_y_pixels RAM8(area_next_y_pixels_ADDRESS)
-#define layer_move_x_ADDRESS 0x48F2u
-#define layer_move_x RAM16S(layer_move_x_ADDRESS)
-#define layer_move_x_high_ADDRESS 0x48F2u
-#define layer_move_x_high RAM8S(layer_move_x_high_ADDRESS)
-#define layer_move_y_ADDRESS 0x48F4u
-#define layer_move_y RAM16S(layer_move_y_ADDRESS)
-#define layer_move_y_high_ADDRESS 0x48F4u
-#define layer_move_y_high RAM8S(layer_move_y_high_ADDRESS)
-#define palettes_to_load_ADDRESS 0x48E8u
-#define palettes_to_load RAM8(palettes_to_load_ADDRESS)
-#define palette_colours_left_ADDRESS 0x48E9u
-#define palette_colours_left RAM8(palette_colours_left_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define scenery_floor_column_ADDRESS 0x48F0u
-#define scenery_floor_column RAM8(scenery_floor_column_ADDRESS)
-#define floor_columns_left_ADDRESS 0x48F4u
-#define floor_columns_left RAM8(floor_columns_left_ADDRESS)
-#define camera_move_x_ADDRESS 0x48F0u
-#define camera_move_x RAM16S(camera_move_x_ADDRESS)
-#define camera_move_y_ADDRESS 0x48F2u
-#define camera_move_y RAM16S(camera_move_y_ADDRESS)
-#define move_slots_left_ADDRESS 0x48F6u
-#define move_slots_left RAM8(move_slots_left_ADDRESS)
-#define sprite_move_ADDRESS 0x48FCu
-#define sprite_move RAM16S(sprite_move_ADDRESS)
-#define shadow_move_y_ADDRESS 0x48FEu
-#define shadow_move_y RAM16S(shadow_move_y_ADDRESS)
-#define initials_left_ADDRESS 0x48F1u
-#define initials_left RAM8(initials_left_ADDRESS)
-#define sprite_text_x_ADDRESS 0x48F8u
-#define sprite_text_x RAM16(sprite_text_x_ADDRESS)
-#define entry_player_record_ADDRESS 0x48FCu
-#define entry_player_record RAM16(entry_player_record_ADDRESS)
-#define rank_place_ADDRESS 0x48E8u
-#define rank_place RAM8(rank_place_ADDRESS)
-#define rank_other_place_ADDRESS 0x48E9u
-#define rank_other_place RAM8(rank_other_place_ADDRESS)
-#define rank_other_score_ADDRESS 0x48EAu
-#define rank_other_score RAM16(rank_other_score_ADDRESS)
-#define new_high_score_ADDRESS 0x48F0u
-#define new_high_score RAM16(new_high_score_ADDRESS)
-#define new_high_score_initial_1_ADDRESS 0x48F0u
-#define new_high_score_initial_1 RAM8(new_high_score_initial_1_ADDRESS)
-#define new_high_score_initial_2_ADDRESS 0x48F1u
-#define new_high_score_initial_2 RAM8(new_high_score_initial_2_ADDRESS)
-#define new_high_score_initial_3_ADDRESS 0x48F2u
-#define new_high_score_initial_3 RAM8(new_high_score_initial_3_ADDRESS)
-#define new_high_score_points_ADDRESS 0x48F3u
-#define new_high_score_points RAM16(new_high_score_points_ADDRESS)
-#define new_high_score_player_ADDRESS 0x48F5u
-#define new_high_score_player RAM8(new_high_score_player_ADDRESS)
-#define entry_player_ADDRESS 0x48F0u
-#define entry_player RAM8(entry_player_ADDRESS)
-#define entry_digit_state_ADDRESS 0x48F1u
-#define entry_digit_state RAM8(entry_digit_state_ADDRESS)
-#define maggie_x_offset_ADDRESS 0x48F2u
-#define maggie_x_offset RAM16(maggie_x_offset_ADDRESS)
-#define players_ranked_ADDRESS 0x48F4u
-#define players_ranked RAM8(players_ranked_ADDRESS)
-#define sprite_text_x_ADDRESS 0x48F8u
-#define sprite_text_x RAM16(sprite_text_x_ADDRESS)
-#define sprite_text_y_ADDRESS 0x48FAu
-#define sprite_text_y RAM16(sprite_text_y_ADDRESS)
-#define entry_player_record_ADDRESS 0x48FCu
-#define entry_player_record RAM16(entry_player_record_ADDRESS)
-#define entry_score_ADDRESS 0x48FEu
-#define entry_score RAM16(entry_score_ADDRESS)
-#define entry_player_ADDRESS 0x48F0u
-#define entry_player RAM8(entry_player_ADDRESS)
-#define sprite_text_x_ADDRESS 0x48F8u
-#define sprite_text_x RAM16(sprite_text_x_ADDRESS)
-#define sprite_text_y_ADDRESS 0x48FAu
-#define sprite_text_y RAM16(sprite_text_y_ADDRESS)
-#define floor_columns_left_ADDRESS 0x48F4u
-#define floor_columns_left RAM8(floor_columns_left_ADDRESS)
-#define floor_raise_steps_ADDRESS 0x48F5u
-#define floor_raise_steps RAM8(floor_raise_steps_ADDRESS)
-#define rebound_x_speed_high_ADDRESS 0x48F0u
-#define rebound_x_speed_high RAM8S(rebound_x_speed_high_ADDRESS)
-#define floor_columns_left_ADDRESS 0x48F4u
-#define floor_columns_left RAM8(floor_columns_left_ADDRESS)
-#define points_player_bits_ADDRESS 0x48F0u
-#define points_player_bits RAM8(points_player_bits_ADDRESS)
-#define orbit_x_offset_ADDRESS 0x48E8u
-#define orbit_x_offset RAM16S(orbit_x_offset_ADDRESS)
-#define orbit_x_offset_high_ADDRESS 0x48E8u
-#define orbit_x_offset_high RAM8(orbit_x_offset_high_ADDRESS)
-#define orbit_x_offset_low_ADDRESS 0x48E9u
-#define orbit_x_offset_low RAM8(orbit_x_offset_low_ADDRESS)
-#define orbit_y_offset_ADDRESS 0x48EAu
-#define orbit_y_offset RAM16S(orbit_y_offset_ADDRESS)
-#define orbit_y_offset_high_ADDRESS 0x48EAu
-#define orbit_y_offset_high RAM8(orbit_y_offset_high_ADDRESS)
-#define orbit_y_offset_low_ADDRESS 0x48EBu
-#define orbit_y_offset_low RAM8(orbit_y_offset_low_ADDRESS)
-#define orbit_angle_and_radius_ADDRESS 0x48ECu
-#define orbit_angle_and_radius RAM16(orbit_angle_and_radius_ADDRESS)
-#define orbit_angle_ADDRESS 0x48ECu
-#define orbit_angle RAM8(orbit_angle_ADDRESS)
-#define orbit_radius_ADDRESS 0x48EDu
-#define orbit_radius RAM8(orbit_radius_ADDRESS)
-#define orbit_quarter_angle_ADDRESS 0x48EFu
-#define orbit_quarter_angle RAM8(orbit_quarter_angle_ADDRESS)
-#define palette_effect_colours_left_ADDRESS 0x48F0u
-#define palette_effect_colours_left RAM8(palette_effect_colours_left_ADDRESS)
-#define palette_fade_brightens_ADDRESS 0x48F0u
-#define palette_fade_brightens RAM8(palette_fade_brightens_ADDRESS)
-#define palette_fade_colours_left_ADDRESS 0x48F1u
-#define palette_fade_colours_left RAM8(palette_fade_colours_left_ADDRESS)
-#define palette_clear_range_ADDRESS 0x48F0u
-#define palette_clear_range RAM8(palette_clear_range_ADDRESS)
-#define palette_clear_bits_ADDRESS 0x48F1u
-#define palette_clear_bits RAM8(palette_clear_bits_ADDRESS)
-#define palette_loads_wanted_ADDRESS 0x48F0u
-#define palette_loads_wanted RAM8(palette_loads_wanted_ADDRESS)
-#define palette_loads_left_ADDRESS 0x48F1u
-#define palette_loads_left RAM8(palette_loads_left_ADDRESS)
-#define child_dx_ADDRESS 0x48E8u
-#define child_dx RAM16S(child_dx_ADDRESS)
-#define scenery_floor_column_ADDRESS 0x48F0u
-#define scenery_floor_column RAM8(scenery_floor_column_ADDRESS)
-#define floor_columns_left_ADDRESS 0x48F4u
-#define floor_columns_left RAM8(floor_columns_left_ADDRESS)
-#define team_animation_base_ADDRESS 0x48F2u
-#define team_animation_base RAM8(team_animation_base_ADDRESS)
-#define player_floor_priority_ADDRESS 0x48F2u
-#define player_floor_priority RAM8(player_floor_priority_ADDRESS)
-#define player_x_limit_ADDRESS 0x48F8u
-#define player_x_limit RAM16(player_x_limit_ADDRESS)
-#define edge_floor_priority_ADDRESS 0x48F0u
-#define edge_floor_priority RAM8(edge_floor_priority_ADDRESS)
-#define screen_left_edge_ADDRESS 0x48F8u
-#define screen_left_edge RAM16(screen_left_edge_ADDRESS)
-#define screen_right_edge_ADDRESS 0x48FAu
-#define screen_right_edge RAM16(screen_right_edge_ADDRESS)
-#define entry_places_left_ADDRESS 0x48F2u
-#define entry_places_left RAM8(entry_places_left_ADDRESS)
-#define entry_floor_height_ADDRESS 0x48F3u
-#define entry_floor_height RAM8S(entry_floor_height_ADDRESS)
-#define player_floor_priority_ADDRESS 0x48F2u
-#define player_floor_priority RAM8(player_floor_priority_ADDRESS)
-#define new_high_score_ADDRESS 0x48F0u
-#define new_high_score RAM16(new_high_score_ADDRESS)
-#define new_high_score_initial_1_ADDRESS 0x48F0u
-#define new_high_score_initial_1 RAM8(new_high_score_initial_1_ADDRESS)
-#define new_high_score_initial_2_ADDRESS 0x48F1u
-#define new_high_score_initial_2 RAM8(new_high_score_initial_2_ADDRESS)
-#define new_high_score_initial_3_ADDRESS 0x48F2u
-#define new_high_score_initial_3 RAM8(new_high_score_initial_3_ADDRESS)
-#define new_high_score_points_ADDRESS 0x48F3u
-#define new_high_score_points RAM16(new_high_score_points_ADDRESS)
-#define new_high_score_player_ADDRESS 0x48F5u
-#define new_high_score_player RAM8(new_high_score_player_ADDRESS)
-#define z_speed_sign_ADDRESS 0x48F2u
-#define z_speed_sign RAM8S(z_speed_sign_ADDRESS)
-#define entry_tries_left_ADDRESS 0x48F1u
-#define entry_tries_left RAM8(entry_tries_left_ADDRESS)
-#define entry_floor_height_ADDRESS 0x48F3u
-#define entry_floor_height RAM8S(entry_floor_height_ADDRESS)
-#define team_animation_base_ADDRESS 0x48F2u
-#define team_animation_base RAM8(team_animation_base_ADDRESS)
-#define team_attack_pressed_ADDRESS 0x48F0u
-#define team_attack_pressed RAM8(team_attack_pressed_ADDRESS)
-#define team_animation_base_ADDRESS 0x48F2u
-#define team_animation_base RAM8(team_animation_base_ADDRESS)
-#define team_animation_base_ADDRESS 0x48F2u
-#define team_animation_base RAM8(team_animation_base_ADDRESS)
-#define walk_facing_ADDRESS 0x48F3u
-#define walk_facing RAM8(walk_facing_ADDRESS)
-#define second_sprites_left_ADDRESS 0x48F0u
-#define second_sprites_left RAM8(second_sprites_left_ADDRESS)
-#define shown_player_ADDRESS 0x48F0u
-#define shown_player RAM8(shown_player_ADDRESS)
-#define shown_player_bit_ADDRESS 0x48F1u
-#define shown_player_bit RAM8(shown_player_bit_ADDRESS)
-#define result_letters_left_ADDRESS 0x48F0u
-#define result_letters_left RAM8(result_letters_left_ADDRESS)
-#define game_text_colour_ADDRESS 0x48E8u
-#define game_text_colour RAM8(game_text_colour_ADDRESS)
-#define hex_colour_ADDRESS 0x48F0u
-#define hex_colour RAM8(hex_colour_ADDRESS)
-#define hex_colour_ADDRESS 0x48F0u
-#define hex_colour RAM8(hex_colour_ADDRESS)
-#define rom_sum_ADDRESS 0x48FAu
-#define rom_sum RAM16(rom_sum_ADDRESS)
-#define sprite_text_code_ADDRESS 0x48E8u
-#define sprite_text_code RAM16(sprite_text_code_ADDRESS)
-#define sprite_text_code_ADDRESS 0x48E8u
-#define sprite_text_code RAM16(sprite_text_code_ADDRESS)
-#define sprite_text_x_ADDRESS 0x48F8u
-#define sprite_text_x RAM16(sprite_text_x_ADDRESS)
-#define sprite_text_y_ADDRESS 0x48FAu
-#define sprite_text_y RAM16(sprite_text_y_ADDRESS)
-#define check_wait_loops_ADDRESS 0x48F2u
-#define check_wait_loops RAM8(check_wait_loops_ADDRESS)
-#define rom_sum_ADDRESS 0x48FAu
-#define rom_sum RAM16(rom_sum_ADDRESS)
-#define palette_request_word_ADDRESS 0x48E8u
-#define palette_request_word RAM16(palette_request_word_ADDRESS)
-#define palette_request_bits_ADDRESS 0x48E8u
-#define palette_request_bits RAM8(palette_request_bits_ADDRESS)
-#define palette_request_argument_ADDRESS 0x48E9u
-#define palette_request_argument RAM8(palette_request_argument_ADDRESS)
-#define palette_request_saved_bank_ADDRESS 0x48EAu
-#define palette_request_saved_bank RAM8(palette_request_saved_bank_ADDRESS)
-#define palette_request_word_ADDRESS 0x48E8u
-#define palette_request_word RAM16(palette_request_word_ADDRESS)
-#define palette_request_bits_ADDRESS 0x48E8u
-#define palette_request_bits RAM8(palette_request_bits_ADDRESS)
-#define palette_request_argument_ADDRESS 0x48E9u
-#define palette_request_argument RAM8(palette_request_argument_ADDRESS)
-#define palette_fade_ranges_ADDRESS 0x48EAu
-#define palette_fade_ranges RAM16(palette_fade_ranges_ADDRESS)
-#define palette_fade_ranges_high_ADDRESS 0x48EAu
-#define palette_fade_ranges_high RAM8(palette_fade_ranges_high_ADDRESS)
-#define palette_fade_ranges_low_ADDRESS 0x48EBu
-#define palette_fade_ranges_low RAM8(palette_fade_ranges_low_ADDRESS)
-#define palette_request_word_ADDRESS 0x48E8u
-#define palette_request_word RAM16(palette_request_word_ADDRESS)
-#define palette_request_bits_ADDRESS 0x48E8u
-#define palette_request_bits RAM8(palette_request_bits_ADDRESS)
-#define palette_request_argument_ADDRESS 0x48E9u
-#define palette_request_argument RAM8(palette_request_argument_ADDRESS)
-#define white_flash_priorities_ADDRESS 0x48EAu
-#define white_flash_priorities RAM16(white_flash_priorities_ADDRESS)
-#define white_flash_priorities_high_ADDRESS 0x48EAu
-#define white_flash_priorities_high RAM8(white_flash_priorities_high_ADDRESS)
-#define white_flash_priorities_low_ADDRESS 0x48EBu
-#define white_flash_priorities_low RAM8(white_flash_priorities_low_ADDRESS)
-#define robot_pieces_left_ADDRESS 0x48F4u
-#define robot_pieces_left RAM8(robot_pieces_left_ADDRESS)
-#define thrown_cell_here_ADDRESS 0x48F0u
-#define thrown_cell_here RAM8(thrown_cell_here_ADDRESS)
-#define thrown_cell_ahead_ADDRESS 0x48F1u
-#define thrown_cell_ahead RAM8(thrown_cell_ahead_ADDRESS)
-#define thrown_cell_priority_ADDRESS 0x48F2u
-#define thrown_cell_priority RAM8(thrown_cell_priority_ADDRESS)
-#define sine_direction_ADDRESS 0x48ECu
-#define sine_direction RAM8(sine_direction_ADDRESS)
-#define floor_columns_left_ADDRESS 0x48F4u
-#define floor_columns_left RAM8(floor_columns_left_ADDRESS)
-#define step_sprite_priority_ADDRESS 0x48FAu
-#define step_sprite_priority RAM8(step_sprite_priority_ADDRESS)
-#define object_sprite_priority_ADDRESS 0x48FBu
-#define object_sprite_priority RAM8(object_sprite_priority_ADDRESS)
-#define step_sprite_priority_ADDRESS 0x48FAu
-#define step_sprite_priority RAM8(step_sprite_priority_ADDRESS)
-#define food_state_ADDRESS 0x48F0u
-#define food_state RAM8(food_state_ADDRESS)
-#define depth_rows_left_ADDRESS 0x48F0u
-#define depth_rows_left RAM8(depth_rows_left_ADDRESS)
-#define next_sprite_number_ADDRESS 0x48F1u
-#define next_sprite_number RAM8(next_sprite_number_ADDRESS)
-#define sort_slots_left_ADDRESS 0x48F2u
-#define sort_slots_left RAM8(sort_slots_left_ADDRESS)
-#define scene_player_bit_ADDRESS 0x48F0u
-#define scene_player_bit RAM8(scene_player_bit_ADDRESS)
-#define scene_player_ADDRESS 0x48F1u
-#define scene_player RAM8(scene_player_ADDRESS)
-#define scene_player_bit_ADDRESS 0x48F0u
-#define scene_player_bit RAM8(scene_player_bit_ADDRESS)
-#define scene_player_ADDRESS 0x48F1u
-#define scene_player RAM8(scene_player_ADDRESS)
-#define turning_direction_ADDRESS 0x48F0u
-#define turning_direction RAM8(turning_direction_ADDRESS)
-#define area_next_x_high_ADDRESS 0x48F0u
-#define area_next_x_high RAM8(area_next_x_high_ADDRESS)
-#define area_next_x_ADDRESS 0x48F1u
-#define area_next_x RAM16(area_next_x_ADDRESS)
-#define area_next_x_pixels_ADDRESS 0x48F1u
-#define area_next_x_pixels RAM8(area_next_x_pixels_ADDRESS)
-#define area_next_y_high_ADDRESS 0x48F0u
-#define area_next_y_high RAM8(area_next_y_high_ADDRESS)
-#define area_next_y_ADDRESS 0x48F1u
-#define area_next_y RAM16(area_next_y_ADDRESS)
-#define area_next_y_pixels_ADDRESS 0x48F1u
-#define area_next_y_pixels RAM8(area_next_y_pixels_ADDRESS)
-#define throw_helper_ADDRESS 0x48F0u
-#define throw_helper RAM8(throw_helper_ADDRESS)
-#define helper_throws_left_ADDRESS 0x48F1u
-#define helper_throws_left RAM8(helper_throws_left_ADDRESS)
-#define boss_helper_number_ADDRESS 0x48F0u
-#define boss_helper_number RAM8(boss_helper_number_ADDRESS)
-#define scene_riders_left_ADDRESS 0x48F0u
-#define scene_riders_left RAM8(scene_riders_left_ADDRESS)
-#define rider_bits_ADDRESS 0x48F1u
-#define rider_bits RAM8(rider_bits_ADDRESS)
-#define scene_objects_left_ADDRESS 0x48F0u
-#define scene_objects_left RAM8(scene_objects_left_ADDRESS)
-#define scene_riders_left_ADDRESS 0x48F0u
-#define scene_riders_left RAM8(scene_riders_left_ADDRESS)
-#define rider_bits_ADDRESS 0x48F1u
-#define rider_bits RAM8(rider_bits_ADDRESS)
-#define scene_objects_left_ADDRESS 0x48F0u
-#define scene_objects_left RAM8(scene_objects_left_ADDRESS)
-#define lift_items_left_ADDRESS 0x48F0u
-#define lift_items_left RAM8(lift_items_left_ADDRESS)
-#define chain_links_left_ADDRESS 0x48F0u
-#define chain_links_left RAM8(chain_links_left_ADDRESS)
-#define chain_links_left_ADDRESS 0x48F0u
-#define chain_links_left RAM8(chain_links_left_ADDRESS)
-#define chain_last_link_ADDRESS 0x48FAu
-#define chain_last_link RAM16(chain_last_link_ADDRESS)
-#define scene_x_offset_ADDRESS 0x48F0u
-#define scene_x_offset RAM16S(scene_x_offset_ADDRESS)
-#define bomb_spread_ADDRESS 0x48F0u
-#define bomb_spread RAM8S(bomb_spread_ADDRESS)
-#define bomb_distance_ADDRESS 0x48F8u
-#define bomb_distance RAM16(bomb_distance_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define bombs_left_ADDRESS 0x48F0u
-#define bombs_left RAM8(bombs_left_ADDRESS)
-#define bombs_left_ADDRESS 0x48F0u
-#define bombs_left RAM8(bombs_left_ADDRESS)
-#define reunion_player_ADDRESS 0x48F0u
-#define reunion_player RAM8(reunion_player_ADDRESS)
-#define reunion_player_bits_ADDRESS 0x48F1u
-#define reunion_player_bits RAM8(reunion_player_bits_ADDRESS)
-#define reunion_standing_x_ADDRESS 0x48F8u
-#define reunion_standing_x RAM16(reunion_standing_x_ADDRESS)
-#define reunion_walker_x_ADDRESS 0x48FAu
-#define reunion_walker_x RAM16(reunion_walker_x_ADDRESS)
-#define reunion_walker_stop_offset_ADDRESS 0x48FCu
-#define reunion_walker_stop_offset RAM16(reunion_walker_stop_offset_ADDRESS)
-#define scene_objects_left_ADDRESS 0x48F0u
-#define scene_objects_left RAM8(scene_objects_left_ADDRESS)
-#define scene_riders_left_ADDRESS 0x48F0u
-#define scene_riders_left RAM8(scene_riders_left_ADDRESS)
-#define rider_bits_ADDRESS 0x48F1u
-#define rider_bits RAM8(rider_bits_ADDRESS)
-#define rider_kind_ADDRESS 0x48F2u
-#define rider_kind RAM8(rider_kind_ADDRESS)
-#define scene_objects_left_ADDRESS 0x48F0u
-#define scene_objects_left RAM8(scene_objects_left_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define reach_x_ADDRESS 0x48F8u
-#define reach_x RAM16S(reach_x_ADDRESS)
-#define reach_y_ADDRESS 0x48FAu
-#define reach_y RAM16S(reach_y_ADDRESS)
-#define turning_direction_ADDRESS 0x48F0u
-#define turning_direction RAM8(turning_direction_ADDRESS)
-#define scene_player_bit_ADDRESS 0x48F0u
-#define scene_player_bit RAM8(scene_player_bit_ADDRESS)
-#define scene_player_ADDRESS 0x48F1u
-#define scene_player RAM8(scene_player_ADDRESS)
-#define jumper_order_ADDRESS 0x48F2u
-#define jumper_order RAM8(jumper_order_ADDRESS)
-#define shown_player_ADDRESS 0x48F0u
-#define shown_player RAM8(shown_player_ADDRESS)
-#define shown_player_bit_ADDRESS 0x48F1u
-#define shown_player_bit RAM8(shown_player_bit_ADDRESS)
-#define setup_attributes_ADDRESS 0x48F0u
-#define setup_attributes RAM8(setup_attributes_ADDRESS)
-#define story_players_left_ADDRESS 0x48F0u
-#define story_players_left RAM8(story_players_left_ADDRESS)
-#define story_player_bits_ADDRESS 0x48F1u
-#define story_player_bits RAM8(story_player_bits_ADDRESS)
-#define place_players_x_ADDRESS 0x48F8u
-#define place_players_x RAM16(place_players_x_ADDRESS)
-#define place_players_y_ADDRESS 0x48FAu
-#define place_players_y RAM16(place_players_y_ADDRESS)
-#define actor_reach_ADDRESS 0x48F8u
-#define actor_reach RAM16(actor_reach_ADDRESS)
-#define actor_reach_centre_x_ADDRESS 0x48FAu
-#define actor_reach_centre_x RAM16(actor_reach_centre_x_ADDRESS)
-#define free_slot_sprites_ADDRESS 0x48E8u
-#define free_slot_sprites RAM16(free_slot_sprites_ADDRESS)
-#define orbit_x_offset_ADDRESS 0x48E8u
-#define orbit_x_offset RAM16S(orbit_x_offset_ADDRESS)
-#define orbit_y_offset_ADDRESS 0x48EAu
-#define orbit_y_offset RAM16S(orbit_y_offset_ADDRESS)
-#define ride_parts_left_ADDRESS 0x48F0u
-#define ride_parts_left RAM8(ride_parts_left_ADDRESS)
-#define ride_part_angle_ADDRESS 0x48F1u
-#define ride_part_angle RAM8(ride_part_angle_ADDRESS)
-#define colour_blocks_left_ADDRESS 0x48F0u
-#define colour_blocks_left RAM8(colour_blocks_left_ADDRESS)
-#define colour_block_rows_left_ADDRESS 0x48F1u
-#define colour_block_rows_left RAM8(colour_block_rows_left_ADDRESS)
-#define colour_block_tiles_left_ADDRESS 0x48F2u
-#define colour_block_tiles_left RAM8(colour_block_tiles_left_ADDRESS)
-#define ramp_colours_left_ADDRESS 0x48F0u
-#define ramp_colours_left RAM8(ramp_colours_left_ADDRESS)
-#define ramp_rows_left_ADDRESS 0x48F1u
-#define ramp_rows_left RAM8(ramp_rows_left_ADDRESS)
-#define test_io_unread_byte_ADDRESS 0x48F1u
-#define test_io_unread_byte RAM8(test_io_unread_byte_ADDRESS)
-#define test_coin_bits_ADDRESS 0x48F0u
-#define test_coin_bits RAM8(test_coin_bits_ADDRESS)
-#define test_coinage_line_ADDRESS 0x48F0u
-#define test_coinage_line RAM8(test_coinage_line_ADDRESS)
-#define test_coinage_line_ADDRESS 0x48F0u
-#define test_coinage_line RAM8(test_coinage_line_ADDRESS)
-#define hex_colour_ADDRESS 0x48F0u
-#define hex_colour RAM8(hex_colour_ADDRESS)
-#define sprite_rom_passes_left_ADDRESS 0x48F0u
-#define sprite_rom_passes_left RAM8(sprite_rom_passes_left_ADDRESS)
-#define sprite_rom_address_ADDRESS 0x48F4u
-#define sprite_rom_address RAM16(sprite_rom_address_ADDRESS)
-#define sprite_rom_address_bottom_ADDRESS 0x48F6u
-#define sprite_rom_address_bottom RAM8(sprite_rom_address_bottom_ADDRESS)
-#define tile_rom_address_ADDRESS 0x48F8u
-#define tile_rom_address RAM16(tile_rom_address_ADDRESS)
-#define sprite_rom_address_ADDRESS 0x48F4u
-#define sprite_rom_address RAM16(sprite_rom_address_ADDRESS)
-#define sprite_rom_address_high_ADDRESS 0x48F4u
-#define sprite_rom_address_high RAM8(sprite_rom_address_high_ADDRESS)
-#define sprite_rom_address_low_ADDRESS 0x48F5u
-#define sprite_rom_address_low RAM16(sprite_rom_address_low_ADDRESS)
-#define sprite_rom_address_middle_ADDRESS 0x48F5u
-#define sprite_rom_address_middle RAM8(sprite_rom_address_middle_ADDRESS)
-#define sprite_rom_address_bottom_ADDRESS 0x48F6u
-#define sprite_rom_address_bottom RAM8(sprite_rom_address_bottom_ADDRESS)
-#define tile_rom_pages_left_ADDRESS 0x48E8u
-#define tile_rom_pages_left RAM8(tile_rom_pages_left_ADDRESS)
-#define tile_rom_address_ADDRESS 0x48F8u
-#define tile_rom_address RAM16(tile_rom_address_ADDRESS)
-#define tile_rom_page_ADDRESS 0x48F8u
-#define tile_rom_page RAM8(tile_rom_page_ADDRESS)
-#define thrown_cell_here_ADDRESS 0x48F0u
-#define thrown_cell_here RAM8(thrown_cell_here_ADDRESS)
-#define thrown_cell_ahead_ADDRESS 0x48F1u
-#define thrown_cell_ahead RAM8(thrown_cell_ahead_ADDRESS)
-#define thrown_cell_priority_ADDRESS 0x48F2u
-#define thrown_cell_priority RAM8(thrown_cell_priority_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
-#define bonus_draw_x_ADDRESS 0x48F8u
-#define bonus_draw_x RAM16(bonus_draw_x_ADDRESS)
-#define bonus_draw_y_ADDRESS 0x48FAu
-#define bonus_draw_y RAM16(bonus_draw_y_ADDRESS)
-#define hit_check_list_1_left_ADDRESS 0x48F2u
-#define hit_check_list_1_left RAM8(hit_check_list_1_left_ADDRESS)
-#define sprite_text_code_ADDRESS 0x48E8u
-#define sprite_text_code RAM16(sprite_text_code_ADDRESS)
-#define sprite_code_index_ADDRESS 0x48EAu
-#define sprite_code_index RAM8(sprite_code_index_ADDRESS)
-#define debug_value_ADDRESS 0x48F0u
-#define debug_value RAM16(debug_value_ADDRESS)
-#define debug_value_high_ADDRESS 0x48F0u
-#define debug_value_high RAM8(debug_value_high_ADDRESS)
-#define debug_value_low_ADDRESS 0x48F1u
-#define debug_value_low RAM8(debug_value_low_ADDRESS)
-#define floor_priority_bits_ADDRESS 0x48E8u
-#define floor_priority_bits RAM8(floor_priority_bits_ADDRESS)
-#define floor_priority_bits_ADDRESS 0x48E8u
-#define floor_priority_bits RAM8(floor_priority_bits_ADDRESS)
-#define sine_direction_ADDRESS 0x48ECu
-#define sine_direction RAM8(sine_direction_ADDRESS)
-#define wave_sine_angle_ADDRESS 0x48E8u
-#define wave_sine_angle RAM8(wave_sine_angle_ADDRESS)
-#define wave_sine_size_ADDRESS 0x48E9u
-#define wave_sine_size RAM8(wave_sine_size_ADDRESS)
-#define wave_sine_quarter_ADDRESS 0x48EAu
-#define wave_sine_quarter RAM8(wave_sine_quarter_ADDRESS)
-#define wave_sine_value_ADDRESS 0x48ECu
-#define wave_sine_value RAM16S(wave_sine_value_ADDRESS)
-#define wave_sine_high_ADDRESS 0x48ECu
-#define wave_sine_high RAM8(wave_sine_high_ADDRESS)
-#define wave_sine_low_ADDRESS 0x48EDu
-#define wave_sine_low RAM8(wave_sine_low_ADDRESS)
-#define attack_roll_ADDRESS 0x48F0u
-#define attack_roll RAM8(attack_roll_ADDRESS)
-#define area_next_x_high_ADDRESS 0x48F0u
-#define area_next_x_high RAM8(area_next_x_high_ADDRESS)
-#define area_next_x_ADDRESS 0x48F1u
-#define area_next_x RAM16(area_next_x_ADDRESS)
-#define area_next_x_pixels_ADDRESS 0x48F1u
-#define area_next_x_pixels RAM8(area_next_x_pixels_ADDRESS)
-#define zoomed_object_ADDRESS 0x48E9u
-#define zoomed_object RAM16(zoomed_object_ADDRESS)
-#define zoom_offset_ADDRESS 0x48EBu
-#define zoom_offset RAM8(zoom_offset_ADDRESS)
-#define zoom_offset_negative_ADDRESS 0x48F0u
-#define zoom_offset_negative RAM8(zoom_offset_negative_ADDRESS)
-#define frame_sprites_left_ADDRESS 0x48F2u
-#define frame_sprites_left RAM8(frame_sprites_left_ADDRESS)
-#define sprite_slot_ADDRESS 0x48F3u
-#define sprite_slot RAM8(sprite_slot_ADDRESS)
-#define frame_attributes_ADDRESS 0x48F4u
-#define frame_attributes RAM8(frame_attributes_ADDRESS)
-#define sprite_flipped_ADDRESS 0x48F5u
-#define sprite_flipped RAM8(sprite_flipped_ADDRESS)
-#define draw_shadow_sprite_ADDRESS 0x48F7u
-#define draw_shadow_sprite RAM8(draw_shadow_sprite_ADDRESS)
-#define object_sprite_priority_ADDRESS 0x48FBu
-#define object_sprite_priority RAM8(object_sprite_priority_ADDRESS)
-#define zoomed_offset_ADDRESS 0x48FEu
-#define zoomed_offset RAM16(zoomed_offset_ADDRESS)
-#define object_sprite_priority_ADDRESS 0x48FBu
-#define object_sprite_priority RAM8(object_sprite_priority_ADDRESS)
-#define grab_facing_ADDRESS 0x48F0u
-#define grab_facing RAM8(grab_facing_ADDRESS)
-#define priority_bits_ADDRESS 0x48F0u
-#define priority_bits RAM8(priority_bits_ADDRESS)
 
 /* the program's data the code reads by name, which the game loads from its assets (src/table.c) */
 #define bonus_intro_sounds_ADDRESS 0x7BC4u    /* 021BC4: bank 10 */
@@ -13446,6 +11857,1551 @@ struct tile_picture
 
 struct object
 {
+#if GAME_BIG_ENDIAN
+	uint8_t flags;
+	union
+	{
+		struct
+		{
+			int8_t type;
+			uint8_t state;
+			uint8_t pad_03[0x1];
+			uint8_t kind;
+			uint8_t animation;
+			uint8_t animation_flags;
+			uint8_t frame;
+			uint8_t frame_time;
+			uint8_t attributes;
+			uint8_t zoom_x;
+			uint8_t zoom_y;
+			uint16_t x;
+			uint8_t x_fraction;
+			int16_t x_speed;
+			uint16_t y;
+			uint8_t y_fraction;
+			int16_t y_speed;
+			uint16_t z;
+			uint8_t z_fraction;
+			int16_t z_speed;
+			uint8_t vitality;
+			uint8_t damage;
+			uint8_t attack;
+			uint8_t hit;
+			uint8_t box_width;
+			uint8_t box_depth;
+			uint8_t box_height;
+			int8_t box_dx;
+			int8_t box_dy;
+			uint8_t box_dz;
+			uint16_t hit_by;
+			uint8_t points;
+			uint8_t action;
+			uint8_t action_step;
+			uint16_t behaviour;
+			uint16_t target_dx;
+			uint16_t target_dy;
+			uint8_t parameter;
+			uint8_t blocked;
+			uint8_t per_kind_32;
+			uint8_t hit_from_behind;
+			uint8_t per_kind_34;
+			uint8_t per_kind_35;
+			uint8_t target_direction;
+			uint8_t per_kind_37;
+			uint16_t target;
+			uint8_t retarget_time;
+			uint8_t timer;
+			uint8_t per_kind_3C;
+			uint8_t carried;
+			uint8_t per_kind_3E;
+			uint8_t per_kind_3F;
+			uint16_t parent;
+			int8_t enemy_class;
+			uint8_t per_kind_43;
+			uint8_t per_kind_44;
+			uint8_t per_kind_45;
+			uint8_t floor_cell;
+			uint8_t next_floor_cell;
+			uint16_t hit_box;
+			uint8_t pad_4A[0x1];
+			uint16_t per_kind_4B;
+			uint8_t per_kind_4D;
+			uint8_t per_kind_4E;
+			uint8_t per_kind_4F;
+			uint8_t per_kind_50;
+			uint8_t per_kind_51;
+			uint8_t per_kind_52;
+			uint8_t per_kind_53;
+			uint16_t per_kind_54;
+			uint8_t per_kind_56;
+			uint8_t entrance_pending;
+			uint8_t per_kind_58;
+			uint16_t sprites;
+			uint8_t shadow_player;
+			uint16_t floor_z;
+			uint16_t draw_next;
+		};
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint16_t zoom;
+		} attract_opening;
+		struct
+		{
+			uint8_t move_step;
+			uint8_t pad_02[0x26];
+			uint8_t move_frames;
+		} attract_profile;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t pose;
+		} barney_bystander;
+		struct
+		{
+			uint8_t pad_01[0x2D];
+			uint8_t phase;
+			uint8_t wait;
+			uint8_t pad_30[0x4];
+			uint16_t chase_target;
+			uint8_t charged;
+			uint8_t pad_37[0x3];
+			uint8_t charge_timer;
+			uint8_t pad_3B[0x4];
+			uint8_t bounces;
+			uint8_t pad_40[0x6];
+			uint8_t flinch_health;
+			uint8_t attack_health;
+		} bear;
+		struct
+		{
+			uint8_t pad_01[0x2D];
+			uint8_t landed;
+			uint8_t wait;
+			uint8_t pad_30[0x4];
+			uint16_t chase_target;
+			uint8_t charged;
+			uint8_t pad_37[0x3];
+			uint8_t charge_timer;
+			uint8_t pad_3B[0x4];
+			uint8_t bounces;
+			uint8_t pad_40[0x6];
+			uint8_t flinch_health;
+			uint8_t attack_health;
+		} bear_boulder;
+		struct
+		{
+			uint8_t pad_01[0x2C];
+			uint8_t number;
+			uint8_t phase;
+			uint8_t wait;
+			uint8_t pad_30[0x4];
+			uint16_t chase_target;
+			uint8_t charged;
+			uint8_t pad_37[0x3];
+			uint8_t charge_timer;
+			uint8_t pad_3B[0x4];
+			uint8_t bounces;
+			uint8_t pad_40[0x6];
+			uint8_t flinch_health;
+			uint8_t attack_health;
+			uint8_t pad_48[0x8];
+			uint16_t rest_x;
+			uint16_t rest_y;
+			uint16_t rest_height;
+		} bear_part;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t carried;
+		} bird_item;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t hits_left;
+		} bleeding_gums_murphy;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint16_t parent_x;
+		} bluebird;
+		struct
+		{
+			uint8_t pad_01[0x28];
+			uint16_t width_zoom;
+			uint16_t height_zoom;
+			int16_t growth;
+			uint8_t pad_2F[0x1];
+			uint16_t size;
+			uint8_t growing;
+			uint16_t flyer;
+			uint16_t middle_part;
+			uint16_t blower;
+			uint8_t pad_39[0x4];
+			uint8_t lift_time;
+			uint8_t in_game;
+			uint8_t too_small;
+			uint8_t lie_time;
+			uint8_t press_wait;
+			uint8_t press_rate;
+			uint8_t flight;
+			uint8_t flight_step;
+		} bonus_1;
+		struct
+		{
+			uint16_t level;
+			uint8_t pad_03[0x2D];
+			uint8_t reaction;
+			uint8_t reaction_time;
+			uint8_t pad_32[0xD];
+			uint8_t quiet_frames;
+			uint8_t pad_40[0x3];
+			uint8_t sign_kept_animation;
+			uint8_t pad_44[0x1];
+			uint8_t result_place;
+		} bonus_2;
+		struct
+		{
+			uint8_t pad_01[0x2E];
+			uint8_t look;
+			uint8_t pad_30[0x10];
+			uint16_t text_cursor;
+			uint8_t text_wait;
+			uint16_t text;
+			uint8_t place;
+			uint8_t points_shown;
+			uint8_t hop;
+			uint8_t no_points;
+		} bonus_results;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint8_t heading;
+			uint8_t turn;
+		} boss_ball;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint16_t other_half;
+			uint8_t open;
+		} boss_door;
+		struct
+		{
+			uint8_t pad_01[0x52];
+			uint8_t shade_level;
+			uint16_t shade_job;
+			uint8_t full_vitality;
+		} boss_shade;
+		struct
+		{
+			uint8_t pad_01[0x2E];
+			uint8_t frames_left;
+		} boss_speech_balloon;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t wait_count;
+		} boulder;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t owner;
+			uint8_t pad_2C[0xB];
+			uint8_t done;
+			uint8_t pad_38[0x4];
+			uint8_t bounces_left;
+			uint8_t pad_3D[0x1B];
+			uint8_t carrier_kind;
+		} bouncing_prop;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t flight_count;
+			uint8_t carried;
+			uint8_t pad_3E[0x1A];
+			uint8_t carrier_kind;
+		} bouncing_throwable;
+		struct
+		{
+			uint8_t pad_01[0x3A];
+			uint8_t fuse;
+		} burns_bomb;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint16_t piece;
+		} burns_breakout;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t blink_frames;
+		} burns_debris;
+		struct
+		{
+			uint8_t pad_01[0x28];
+			uint16_t robot;
+		} burns_held_part;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t step;
+			uint8_t wait_frames;
+			uint8_t target_frames;
+			uint16_t target_player;
+			uint8_t aim;
+			uint8_t target_heading;
+			uint8_t health_mark;
+			uint8_t form_base;
+			uint8_t walk_direction;
+			uint8_t pad_32[0x2];
+			uint8_t form_extra;
+			uint8_t attack_choice;
+			uint8_t pad_36[0x2];
+			uint16_t maggie;
+			uint8_t pad_3A[0x1];
+			uint16_t lob_frames;
+			uint8_t bombs_lobbed;
+			uint16_t volley_frames;
+			uint8_t shots_fired;
+			uint16_t part_frames;
+			uint8_t holding_part;
+			uint16_t held_part;
+			uint16_t walk_frames;
+		} burns_robot;
+		struct
+		{
+			uint8_t pad_01[0x28];
+			uint8_t arm_frames;
+		} burns_shot;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t flight_frames;
+		} burns_tossed_part;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t chases_left;
+			uint8_t speed;
+			uint8_t direction;
+			uint8_t turn;
+		} buzzing_chaser;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t animations;
+			uint8_t pad_2C[0x12];
+			uint16_t trigger_x;
+		} bystander;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t idle_number;
+			uint8_t pad_3E[0x6];
+			uint8_t idle_frames;
+		} caged_gorilla;
+		struct
+		{
+			uint8_t pad_01[0x2F];
+			uint8_t spawn_list;
+			uint8_t pad_31[0x9];
+			uint8_t spawned;
+			uint8_t timer;
+		} car_doors;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t carried;
+		} carried_obstacle;
+		struct
+		{
+			uint8_t pad_01[0x32];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x3];
+			uint16_t floor_row;
+			uint8_t pad_3A[0xA];
+			uint8_t holds_food;
+		} cemetery_obstacle;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t floor_start;
+			uint8_t pad_2C[0x7];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x2];
+			uint8_t part;
+			uint16_t floor_row;
+		} charging_scenery;
+		struct
+		{
+			uint8_t pad_01[0x2B];
+			uint16_t stay_time;
+			uint16_t heading;
+			uint8_t pad_30[0x7];
+			uint8_t bob_phase;
+			uint8_t pad_38[0x2];
+			uint8_t sweep_rate;
+			uint8_t pad_3B[0x2];
+			uint8_t sweep_way;
+			uint8_t pad_3E[0x12];
+			uint16_t kept_height;
+		} cloud_devil;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t hops_left;
+			uint8_t pad_3D[0x6];
+			uint8_t vanishes;
+			uint8_t setup_count;
+		} clown_on_ball;
+		struct
+		{
+			uint8_t pad_01[0x42];
+			uint8_t vanishes;
+		} donut;
+		struct
+		{
+			uint8_t pad_01[0x2F];
+			uint8_t spawn_list;
+			uint8_t pad_31[0x9];
+			uint8_t spawned;
+			uint8_t timer;
+			uint8_t pad_3C[0x2];
+			uint16_t open_x;
+		} door;
+		struct
+		{
+			uint8_t pad_01[0x30];
+			uint8_t phase;
+			uint8_t pad_32[0x5];
+			uint8_t side_flip;
+			uint8_t pad_38[0x4];
+			uint8_t legs_left;
+			uint8_t pad_3D[0x3];
+			uint16_t chain;
+			uint8_t pad_42[0x1];
+			uint8_t keeps_acting;
+			uint8_t leap_distance;
+			uint8_t resume_step;
+			uint8_t pad_46[0x8];
+			uint8_t change_step;
+			uint8_t hit_count;
+			uint8_t bounced_across;
+			uint8_t bounced_in_depth;
+			uint8_t routine_step;
+			uint8_t flash_time;
+		} dreamland_boss;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t chain_base;
+			uint16_t next_link;
+			uint16_t previous_link;
+			uint8_t pad_30[0x1];
+			uint8_t phase;
+			uint8_t link_index;
+			uint8_t pad_33[0x1];
+			uint8_t lead_attributes;
+			uint8_t queued_direction;
+			uint8_t pad_36[0x1];
+			uint8_t direction;
+			uint8_t pad_38[0x4];
+			uint8_t path_wait;
+			uint8_t pad_3D[0x1];
+			uint8_t next_direction;
+			uint8_t next_distance;
+			uint16_t chain_head;
+			uint8_t pad_42[0x1];
+			uint8_t keeps_acting;
+			uint8_t leap_distance;
+			uint8_t resume_step;
+			uint8_t pad_46[0x8];
+			uint8_t change_step;
+			uint8_t hit_count;
+			int16_t next_dx;
+			int16_t next_dz;
+		} dreamland_boss_chain;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t chain_base;
+			uint16_t path;
+			uint16_t previous_link;
+			uint8_t pad_30[0x1];
+			uint8_t phase;
+			uint8_t link_index;
+			uint8_t path_loops;
+			uint8_t lead_attributes;
+			uint8_t queued_direction;
+			uint8_t pad_36[0x1];
+			uint8_t direction;
+			uint8_t pad_38[0x2];
+			uint8_t lash_time;
+			uint8_t pad_3B[0x1];
+			uint8_t path_wait;
+			uint8_t pad_3D[0x1];
+			uint8_t next_direction;
+			uint8_t next_distance;
+			uint16_t chain_head;
+			uint8_t pad_42[0x1];
+			uint8_t keeps_acting;
+			uint8_t leap_distance;
+			uint8_t resume_step;
+			uint8_t pad_46[0x1];
+			uint8_t holder_attributes;
+			uint8_t pad_48[0x6];
+			uint8_t change_step;
+			uint8_t sound_time;
+			uint8_t lash_index;
+			uint8_t bounced_in_depth;
+			int16_t next_dz;
+		} dreamland_boss_chain_head;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t drop_animation;
+		} dreamland_obstacle;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t let_outs_left;
+			uint8_t child_out;
+		} drink_vendor;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x1];
+			uint8_t walk_quarter;
+			uint8_t aimed_direction;
+			uint8_t pad_36[0x1];
+			uint8_t side;
+			uint8_t pad_38[0x4];
+			uint8_t count;
+			uint8_t way_round;
+			uint8_t pad_3E[0x7];
+			uint8_t step_level;
+		} enemy;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x1];
+			uint8_t walk_quarter;
+			uint8_t aimed_direction;
+			uint8_t pad_36[0x1];
+			uint8_t side;
+			uint8_t pad_38[0x4];
+			uint8_t count;
+			uint8_t way_round;
+			uint8_t pad_3E[0x5];
+			uint8_t vanishes;
+			uint8_t pad_44[0x1];
+			uint8_t step_level;
+			uint8_t pad_46[0x1];
+			uint8_t kept_attributes;
+			uint8_t pad_48[0x4];
+			uint16_t frame_sound;
+		} enemy_hurt;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x1];
+			uint8_t walk_quarter;
+			uint8_t aimed_direction;
+			uint8_t pad_36[0x1];
+			uint8_t side;
+			uint8_t pad_38[0x4];
+			uint8_t count;
+			uint8_t way_round;
+			int16_t slow_down;
+			uint8_t pad_40[0x5];
+			uint8_t step_level;
+		} enemy_rush;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x1];
+			uint8_t walk_quarter;
+			uint8_t aimed_direction;
+			uint8_t pad_36[0x1];
+			uint8_t side;
+			uint8_t pad_38[0x4];
+			uint8_t count;
+			uint8_t way_round;
+			int16_t flight_x_speed;
+			uint8_t pad_40[0x5];
+			uint8_t step_level;
+		} enemy_sent_flying;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x1];
+			uint8_t walk_quarter;
+			uint8_t aimed_direction;
+			uint8_t pad_36[0x1];
+			uint8_t side;
+			uint8_t pad_38[0x4];
+			uint8_t count;
+			uint8_t way_round;
+			int16_t spin_x_speed;
+			uint8_t pad_40[0x5];
+			uint8_t step_level;
+		} enemy_spin;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x1];
+			uint8_t walk_quarter;
+			uint8_t aimed_direction;
+			uint8_t pad_36[0x1];
+			uint8_t side;
+			uint8_t pad_38[0x4];
+			uint8_t count;
+			uint8_t way_round;
+			uint8_t wander_direction;
+			uint8_t pad_3F[0x6];
+			uint8_t step_level;
+		} enemy_wander;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t wave;
+			uint8_t pad_29[0x1];
+			uint16_t spawns;
+			uint8_t pad_2C[0x4];
+			uint8_t next_wave_enemies;
+			uint8_t pad_31[0x1];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x1];
+			uint8_t walk_quarter;
+			uint8_t aimed_direction;
+			uint8_t pad_36[0x1];
+			uint8_t side;
+			uint8_t pad_38[0x4];
+			uint8_t count;
+			uint8_t end_enemies;
+			uint8_t pad_3E[0x7];
+			uint8_t step_level;
+		} enemy_waves;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t route_floor;
+			uint8_t direction;
+			uint8_t speed;
+			uint16_t carried_object;
+			uint8_t pad_42[0x16];
+			uint8_t squeeze_step;
+		} fat_goon;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t appear_wait;
+			uint8_t route_floor;
+			uint8_t direction;
+			uint8_t speed;
+			uint16_t carried_object;
+			uint8_t pad_42[0x16];
+			uint8_t squeeze_step;
+		} fat_goon_delayed;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t route_wait;
+			uint8_t route_floor;
+			uint8_t direction;
+			uint8_t speed;
+			uint16_t carried_object;
+			uint8_t pad_42[0x16];
+			uint8_t squeeze_step;
+		} fat_goon_drop;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t entrance_wait;
+			uint8_t route_floor;
+			uint8_t direction;
+			uint8_t speed;
+			uint16_t carried_object;
+			uint8_t pad_42[0x16];
+			uint8_t squeeze_step;
+		} fat_goon_entrance;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t carry_time;
+			uint8_t route_floor;
+			uint8_t direction;
+			uint8_t speed;
+			uint16_t carried_object;
+			uint8_t pad_42[0x3];
+			uint8_t start_cell;
+			uint8_t pad_46[0x12];
+			uint8_t squeeze_step;
+		} fat_goon_thrower;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t throws_left;
+			uint8_t pad_3D[0x1];
+			uint16_t start_x;
+			uint8_t pad_40[0x3];
+			uint8_t vanishes;
+		} fireman_goon;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t floor_start;
+			uint8_t pad_2C[0x7];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x2];
+			uint8_t part;
+			uint16_t floor_row;
+		} floor_blocker;
+		struct
+		{
+			uint8_t pad_01[0x2B];
+			uint16_t stay_time;
+			uint16_t heading;
+			uint8_t pad_30[0x7];
+			uint8_t bob_phase;
+			uint8_t pad_38[0x2];
+			uint8_t sweep_rate;
+			uint8_t pad_3B[0x1];
+			uint8_t shots_left;
+			uint8_t sweep_way;
+			uint16_t descent_slowdown;
+			uint8_t pad_40[0x10];
+			uint16_t kept_height;
+			int16_t descent_y_speed;
+		} flying_saxophone;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t bounces_left;
+			uint8_t pad_3D[0x1];
+			uint16_t bounce_speed;
+		} food_jump_out;
+		struct
+		{
+			uint8_t pad_01[0x3E];
+			uint8_t life_frames;
+		} football_line_piece;
+		struct
+		{
+			uint8_t pad_01[0x2D];
+			uint8_t phase;
+			uint8_t wait;
+			uint8_t pad_30[0x2];
+			uint8_t direction;
+			int8_t turn;
+			uint16_t chase_target;
+			uint8_t speed;
+			uint8_t wrong_way;
+			uint8_t pad_38[0x4];
+			uint8_t runs_to_rest;
+			uint8_t pad_3D[0x1];
+			uint8_t hurt_pose;
+			uint8_t charge_wait;
+			uint8_t pad_40[0x1];
+			uint8_t throw_wait;
+			uint8_t pad_42[0x3];
+			uint8_t flinch_health;
+			uint8_t attack_health;
+		} football_player;
+		struct
+		{
+			uint8_t pad_01[0x3E];
+			uint8_t flight_frames;
+		} football_thrown;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t stage_x;
+			uint8_t pad_2C[0x11];
+			uint8_t drop_unused;
+			int16_t drop_x_offset;
+		} ghost_on_rope;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t food_dropped;
+		} girl_with_food;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x9];
+			uint8_t entrance_wait;
+			uint8_t pad_3D[0x1];
+			uint16_t trigger_x;
+			uint8_t pad_40[0x18];
+			uint8_t squeeze_step;
+		} goon;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x9];
+			uint8_t entrance_wait;
+			uint8_t pad_3D[0x1];
+			uint16_t heading;
+			uint8_t pad_40[0x18];
+			uint8_t squeeze_step;
+		} goon_delayed;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x9];
+			uint8_t entrance_wait;
+			uint8_t pad_3D[0x1];
+			uint16_t trigger_x;
+			uint16_t balloon;
+			uint8_t pad_42[0x16];
+			uint8_t squeeze_step;
+		} goon_descent;
+		struct
+		{
+			uint8_t pad_01[0x30];
+			uint8_t flight;
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x9];
+			uint8_t entrance_wait;
+			uint8_t pad_3D[0x1];
+			uint16_t trigger_x;
+			uint8_t pad_40[0x18];
+			uint8_t squeeze_step;
+		} goon_hat;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint8_t not_behind_target;
+			uint8_t pad_33[0x9];
+			uint8_t wait;
+			uint8_t lift_step;
+			uint16_t trigger_x;
+			uint8_t pad_40[0x18];
+			uint8_t squeeze_step;
+		} goon_lift_part;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint16_t entrance_x;
+			uint8_t pad_40[0x3];
+			uint8_t vanishes;
+		} gorilla;
+		struct
+		{
+			uint8_t pad_01[0x57];
+			uint8_t squeeze_step;
+		} grabber;
+		struct
+		{
+			uint8_t pad_01[0x42];
+			uint8_t vanishes;
+			uint8_t pad_44[0x8];
+			uint16_t frame_sound;
+		} grabbing_zombie;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t entrance_wait;
+			uint8_t pad_3D[0x1];
+			uint16_t trigger_x;
+		} hat_goon;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t entrance_wait;
+			uint8_t pad_3D[0x1];
+			uint16_t trigger_x;
+			uint16_t hat;
+		} hat_goon_throw;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t entrance_wait;
+			uint8_t start_flags;
+			uint16_t trigger_x;
+		} hat_goon_waiting;
+		struct
+		{
+			uint8_t pad_01[0x32];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x3];
+			uint16_t floor_row;
+		} heavy_obstacle;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t tries;
+			uint16_t scroll_x;
+			uint16_t player;
+			uint8_t step;
+			uint16_t time;
+			uint8_t pad_30[0x2];
+			uint16_t player_y;
+			uint16_t player_height;
+		} hurry_up;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t food_dropped;
+		} item_carrier;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t hits_left;
+		} kent_brockman;
+		struct
+		{
+			uint8_t pad_01[0x3A];
+			uint8_t timer;
+		} kid_in_sunglasses;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint16_t entrance_slowdown;
+			uint8_t pad_40[0x3];
+			uint8_t vanishes;
+			uint8_t first_form;
+			uint8_t pad_45[0xB];
+			uint8_t fighting_kind;
+		} knight;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t step;
+			uint8_t balloon_timer;
+			uint8_t target_time;
+			uint16_t target;
+			uint8_t direction;
+			uint8_t pad_2E[0x1];
+			uint8_t last_attack_health;
+			uint8_t hits;
+			uint8_t throws;
+			uint8_t throw_side;
+			uint8_t saved_state;
+			uint8_t saved_step;
+			uint8_t squash_step;
+			uint8_t volleys;
+			uint8_t pad_37[0x1];
+			uint16_t attack_object;
+		} krusty_balloon;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t shot_timer;
+			uint8_t balloon_timer;
+			uint8_t target_time;
+			uint16_t target;
+			uint8_t direction;
+			uint8_t pad_2E[0x1];
+			uint8_t last_attack_health;
+			uint8_t hits;
+			uint8_t throws;
+			uint8_t throw_side;
+			uint8_t saved_state;
+			uint8_t saved_step;
+			uint8_t squash_step;
+			uint8_t volleys;
+			uint8_t pad_37[0x1];
+			uint16_t attack_object;
+		} krusty_balloon_shot;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t release;
+			uint8_t pad_2C[0xC];
+			uint16_t released_object;
+			uint8_t pad_3A[0x2];
+			uint8_t open_time;
+			uint8_t list_ended;
+			uint16_t trigger_x;
+		} krustyland_door;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t pause_loops;
+			uint8_t swings;
+			uint8_t pad_3E[0x5];
+			uint8_t vanishes;
+		} lumberjack;
+		struct
+		{
+			uint8_t pad_01[0x2D];
+			uint8_t phase;
+			uint8_t wait;
+			uint8_t pad_30[0x2];
+			uint8_t actions;
+			uint16_t wander_x;
+		} marge_cloud;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t stopped;
+		} moe;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t floor_start;
+			uint8_t pad_2C[0x7];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x3];
+			uint16_t floor_row;
+		} moes_street_scenery_dropper;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t rise_steps;
+		} moes_street_scenery_riser;
+		struct
+		{
+			uint8_t pad_01[0x28];
+			uint16_t maggie;
+			uint8_t wait_frames;
+			uint8_t pad_2C[0xE];
+			uint8_t maggie_landed;
+		} mr_burns;
+		struct
+		{
+			uint8_t pad_01[0x34];
+			uint8_t jump_direction;
+			uint8_t pad_36[0x6];
+			uint8_t loops;
+			uint8_t bounced;
+			uint8_t pad_3E[0x5];
+			uint8_t vanishes;
+		} ninja;
+		struct
+		{
+			uint8_t pad_01[0x30];
+			uint8_t floor_raised;
+			uint8_t pad_32[0x1];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x3];
+			uint16_t floor_row;
+			uint8_t pad_3A[0x3];
+			uint8_t carried;
+			uint8_t pad_3E[0x9];
+			uint8_t height;
+		} obstacle;
+		struct
+		{
+			uint8_t pad_01[0x42];
+			uint8_t vanishes;
+			uint8_t setup_count;
+		} one_eared_rabbit;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t floor_start;
+			uint8_t pad_2C[0x7];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x2];
+			uint8_t part;
+			uint16_t floor_row;
+			uint8_t pad_3A[0x3];
+			uint8_t held_up;
+		} platform_scenery;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint8_t blow_landed;
+			uint8_t swings;
+			uint8_t blows_taken;
+			uint8_t attack_facing;
+			uint8_t controls;
+			uint8_t controls_pressed;
+			uint8_t player_state;
+			uint8_t state_timer;
+			uint16_t partner;
+			uint8_t status;
+			uint8_t team_move_number;
+			uint8_t team_direction;
+			uint8_t team_spare;
+			uint8_t state_frames;
+			uint8_t teamed;
+			uint8_t pad_3A[0x2];
+			uint8_t attack_started;
+			uint8_t hold_presses;
+			uint8_t blink_frames;
+			uint16_t held;
+			uint8_t heavy_object_presses;
+			uint16_t move_hit;
+			uint8_t pose_animation;
+			uint8_t attackers;
+			uint8_t sides_taken;
+			uint8_t pad_47[0x2];
+			uint16_t object_hit;
+			uint16_t holder;
+			uint8_t combo_step;
+			uint8_t jump_attack;
+			uint8_t frames_since_press;
+			uint8_t quick_presses;
+			uint8_t pad_51[0x1];
+			uint8_t last_life;
+			uint16_t attack_gravity;
+			uint8_t voice_timer;
+		} player;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint8_t blow_landed;
+			uint8_t swings;
+			uint8_t blows_taken;
+			uint8_t attack_facing;
+			uint8_t controls;
+			uint8_t controls_pressed;
+			uint8_t player_state;
+			uint8_t state_timer;
+			uint16_t partner;
+			uint8_t status;
+			uint8_t team_move_number;
+			uint8_t team_direction;
+			uint8_t team_spare;
+			uint8_t state_frames;
+			uint8_t teamed;
+			uint8_t pad_3A[0x2];
+			uint8_t attack_started;
+			uint8_t prompt_frames;
+			uint8_t blink_frames;
+			uint16_t held;
+			uint8_t heavy_object_presses;
+			uint16_t move_hit;
+			uint8_t pose_animation;
+			uint8_t attackers;
+			uint8_t sides_taken;
+			uint8_t pad_47[0x2];
+			uint16_t object_hit;
+			uint16_t holder;
+			uint8_t combo_step;
+			uint8_t jump_attack;
+			uint8_t frames_since_press;
+			uint8_t quick_presses;
+			uint8_t pad_51[0x1];
+			uint8_t last_life;
+			uint16_t attack_gravity;
+			uint8_t voice_timer;
+		} player_second_sprite;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint16_t trigger_x;
+		} police_car_door;
+		struct
+		{
+			uint8_t step;
+			uint8_t pad_02[0x26];
+			uint8_t frame_wait;
+			uint8_t portrait_frame;
+			uint8_t pad_2A[0x6];
+			uint8_t wait;
+		} portrait;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint16_t leave_x;
+		} prop;
+		struct
+		{
+			uint8_t pad_01[0x28];
+			uint8_t wait_frames;
+			uint16_t burns;
+		} rescued_maggie;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint16_t trigger_x;
+		} rising_scenery;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint8_t direction;
+			uint8_t pad_3F[0x1];
+			uint16_t drift_target;
+		} rising_zombie;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t spare_count;
+			uint8_t hit_round;
+			uint8_t pad_3E[0x5];
+			uint8_t flashing;
+		} robot;
+		struct
+		{
+			uint8_t pad_01[0x30];
+			uint8_t lying;
+			uint8_t pad_32[0xA];
+			uint8_t spare_count;
+			uint8_t carried;
+			uint8_t pad_3E[0x5];
+			uint8_t flashing;
+		} robot_scrap;
+		struct
+		{
+			uint8_t pad_01[0x2B];
+			uint16_t look;
+			uint8_t pad_2E[0xE];
+			uint8_t stops_left;
+			uint8_t carried;
+			uint16_t run_speed;
+			uint8_t pad_40[0x4];
+			uint8_t quiet;
+			uint8_t pad_45[0xB];
+			uint8_t stop_frames;
+			uint8_t fast;
+		} running_animal;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t floor_start;
+			uint8_t pad_2C[0x7];
+			uint8_t floor_cell;
+			uint8_t floor_column;
+			uint8_t pad_35[0x3];
+			uint16_t floor_row;
+		} scenery;
+		struct
+		{
+			uint8_t pad_01[0x31];
+			uint16_t script;
+			uint8_t wait;
+			uint8_t pad_35[0x1];
+			int16_t acceleration_x;
+			int16_t acceleration_y;
+			int16_t acceleration_z;
+			int8_t landing_floor;
+			uint8_t zoom_flags;
+			int8_t zoom_step;
+			uint8_t pad_3F[0x3];
+			uint16_t wait_x;
+		} scripted_object;
+		struct
+		{
+			uint8_t pad_01[0x2F];
+			uint8_t enemies_left;
+		} scroll_lock;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t food_left;
+			uint8_t standing_animation;
+			uint16_t pattern;
+			uint8_t pad_40[0x7];
+			uint8_t food_flags;
+			uint8_t pad_48[0x8];
+			uint8_t shake_animation_1;
+			uint8_t shake_animation_2;
+			uint8_t shake_animation_3;
+			uint8_t shake_animation_4;
+			uint8_t kept_animation;
+		} shaking_scenery;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t entrance_wait;
+		} shovel_goon;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t food_dropped;
+		} sideshow_bob;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint8_t time;
+			uint16_t speaker;
+		} speech_balloon;
+		struct
+		{
+			uint8_t pad_01[0x2D];
+			uint8_t phase;
+			uint8_t wait;
+			uint8_t second;
+			uint8_t pad_31[0x1];
+			uint8_t direction;
+			uint8_t pad_33[0x1];
+			uint16_t chase_target;
+			uint8_t walk_time;
+			uint8_t pad_37[0x3];
+			uint8_t apart_time;
+			uint8_t pad_3B[0x5];
+			uint8_t join_wait;
+			uint16_t partner;
+			uint8_t together;
+		} stage_3_boss;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint8_t target_wait;
+			uint16_t target;
+			uint8_t side_direction;
+			uint8_t direction;
+			uint8_t last_health;
+			uint8_t hits;
+			uint8_t pad_31[0x1];
+			uint8_t charge_direction;
+			uint16_t helper_3;
+			uint16_t helper_1;
+			uint16_t helper_2;
+			uint16_t helper_4;
+			uint16_t throw_wait;
+			uint16_t walk_time;
+			uint16_t charge_time;
+		} stage_7_boss;
+		struct
+		{
+			uint8_t pad_01[0x28];
+			uint16_t distance;
+			uint16_t target;
+			uint8_t side_direction;
+			uint8_t direction;
+			uint8_t last_health;
+			uint8_t hits;
+			uint8_t pad_31[0x1];
+			uint8_t charge_direction;
+			uint16_t helper_3;
+			uint16_t helper_1;
+			uint16_t helper_2;
+			uint16_t helper_4;
+			uint16_t throw_wait;
+			uint16_t walk_time;
+			uint16_t charge_time;
+		} stage_7_boss_helper;
+		struct
+		{
+			uint8_t pad_01[0x27];
+			uint16_t pair;
+			uint16_t next_link;
+		} stage_7_link;
+		struct
+		{
+			uint8_t pad_01[0x2C];
+			uint8_t phases_left;
+			uint8_t phase;
+			uint8_t state_timer;
+			uint8_t pad_30[0x2];
+			uint8_t count_down;
+			uint8_t count;
+			uint8_t steps_left;
+			uint8_t phase_1_hits;
+			uint8_t run_speed;
+			uint8_t pad_37[0x1];
+			uint16_t random;
+			uint16_t marked_player;
+			uint8_t laugh_frames;
+			uint8_t health_mark;
+			uint8_t steps;
+		} stage_8_boss;
+		struct
+		{
+			uint8_t pad_01[0x2C];
+			uint8_t phases_left;
+			uint8_t phase;
+			uint8_t state_timer;
+			uint8_t pad_30[0x2];
+			uint8_t count_down;
+			uint8_t count;
+			uint8_t steps_left;
+			uint8_t phase_1_hits;
+			uint8_t run_speed;
+			uint8_t pad_37[0x1];
+			uint16_t random;
+			uint16_t marked_player;
+			uint8_t laugh_frames;
+			uint8_t health_mark;
+			uint8_t steps;
+			uint8_t pad_3F[0x1];
+			uint16_t thrower;
+		} stage_8_boss_bomb;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint8_t actor_wait;
+			uint16_t stop_offset;
+			uint8_t actor_player;
+		} stage_8_end;
+		struct
+		{
+			uint8_t pad_01[0x2D];
+			uint8_t phase;
+			uint8_t wait;
+		} stage_boss;
+		struct
+		{
+			uint8_t pad_01[0x30];
+			uint8_t jump_wait;
+			uint8_t jumper_player;
+			uint8_t legs_flown;
+		} stage_end_jumper;
+		struct
+		{
+			uint8_t pad_01[0x2C];
+			uint8_t wait;
+			uint16_t script;
+			uint8_t script_number;
+			int16_t acceleration_x;
+			int16_t acceleration_y;
+			int16_t acceleration_z;
+			uint16_t script_target;
+			uint8_t target_margin;
+			uint8_t walk_speed;
+			uint8_t landing_height;
+			uint16_t camera_wait;
+			uint16_t x_wait;
+			uint8_t pad_40[0x2];
+			uint8_t script_flags;
+			uint16_t child_actor_1;
+			uint16_t child_actor_2;
+			uint16_t child_actor_3;
+			uint16_t child_actor_4;
+			uint16_t child_actor_5;
+			uint16_t child_actor_6;
+			uint16_t child_actor_7;
+			uint16_t child_actor_8;
+			uint16_t child_actor_9;
+			uint16_t child_actor_10;
+			uint16_t child_actor_11;
+		} story_actor;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t hub;
+			uint8_t pad_2C[0x6];
+			uint8_t frame_offset;
+			uint8_t pad_33[0x4];
+			uint8_t approach_side;
+			uint8_t pad_38[0x5];
+			uint8_t leave_turn;
+			uint8_t angle;
+			uint8_t radius;
+		} teacup_goon;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t hub;
+			uint8_t pad_2C[0x6];
+			uint8_t frame_offset;
+			uint8_t pad_33[0x4];
+			uint8_t approach_side;
+			uint8_t pad_38[0x5];
+			uint8_t second_look;
+			uint8_t angle;
+			uint8_t radius;
+		} teacup_goon_piece;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t hub;
+			uint8_t pad_2C[0x5];
+			uint8_t riders_out;
+			uint8_t frame_offset;
+			uint8_t pad_33[0x4];
+			uint8_t approach_side;
+			uint8_t pad_38[0x2];
+			uint8_t arms;
+			uint8_t pad_3B[0x2];
+			uint8_t too_many_out;
+			uint8_t angle;
+			uint8_t radius;
+		} teacup_goon_ride;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint16_t hub;
+			uint8_t pad_2C[0x4];
+			uint8_t riders_on;
+			uint8_t riders_out;
+			uint8_t frame_offset;
+			uint8_t pad_33[0x4];
+			uint8_t approach_side;
+			uint16_t ride_hub;
+			uint8_t riders;
+			uint8_t pad_3B[0x1];
+			uint8_t turn_time;
+			uint8_t too_many_out;
+			uint8_t angle;
+			uint8_t radius;
+		} teacup_goon_ride_arm;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t carried;
+			uint8_t pad_3E[0x1A];
+			uint8_t carrier_kind;
+		} throwable;
+		struct
+		{
+			uint8_t pad_01[0x3C];
+			uint8_t carried;
+		} timed_throwable;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t wait;
+			uint8_t pad_3D[0x1];
+			uint8_t direction;
+		} wandering_zombie;
+		struct
+		{
+			uint8_t pad_01[0x3D];
+			uint16_t home_x;
+			uint16_t device;
+		} woman_in_apron;
+		struct
+		{
+			uint8_t pad_01[0x3B];
+			uint8_t strike_frames;
+			uint8_t pad_3D[0x1];
+			uint16_t home_x;
+			uint16_t keeper;
+		} woman_in_apron_device;
+		struct
+		{
+			uint8_t pad_01[0x3F];
+			uint16_t carried_goon;
+		} woman_in_green_carrier;
+		struct
+		{
+			uint8_t pad_01[0x29];
+			uint8_t target_wait;
+			uint16_t target;
+			uint8_t side_direction;
+			uint8_t direction;
+			uint8_t last_health;
+			uint8_t hits;
+			uint8_t pad_31[0x2];
+			uint16_t partner;
+		} wrestler;
+		struct
+		{
+			uint8_t pad_01[0x42];
+			uint8_t vanishes;
+		} zombie;
+		struct
+		{
+			uint8_t pad_01[0x42];
+			uint8_t vanishes;
+			uint8_t pad_44[0x14];
+			uint8_t squeeze_step;
+		} zombie_grab;
+	};
+#else
 	union
 	{
 		struct
@@ -14992,6 +14948,7 @@ struct object
 		} zombie_grab;
 	};
 	uint8_t flags;
+#endif
 };
 
 struct object_setup
@@ -15004,6 +14961,56 @@ struct object_setup
 
 struct palette_job
 {
+#if GAME_BIG_ENDIAN
+	uint8_t kind;
+	union
+	{
+		struct
+		{
+			uint8_t per_kind_01;
+			uint16_t per_kind_02;
+			uint8_t per_kind_04;
+			uint16_t per_kind_05;
+			uint8_t per_kind_07;
+		};
+		struct
+		{
+			uint16_t colour;
+		} background;
+		struct
+		{
+			uint8_t ranges;
+		} clearing;
+		struct
+		{
+			uint8_t direction;
+			uint16_t step;
+			uint8_t frames_waited;
+			uint8_t delay;
+			uint8_t extra_colours;
+			uint8_t repeats;
+		} effect;
+		struct
+		{
+			uint16_t ranges;
+			uint16_t frames_left;
+			uint16_t ranges_left;
+			uint8_t range;
+		} fade;
+		struct
+		{
+			uint8_t flash_layers;
+			uint8_t frames_left;
+			uint8_t k053251_9;
+			uint8_t k053251_10;
+		} flash;
+		struct
+		{
+			uint8_t loads;
+			uint8_t set;
+		} sets;
+	};
+#else
 	union
 	{
 		struct
@@ -15056,10 +15063,25 @@ struct palette_job
 		} sets;
 	};
 	uint8_t kind;
+#endif
 };
 
 struct sprite_entry
 {
+#if GAME_BIG_ENDIAN
+	uint8_t flags;
+	uint8_t depth;
+	uint16_t code;
+	uint16_t y;
+	uint16_t x;
+	uint8_t pad_08[0x1];
+	uint8_t zoom_y;
+	uint8_t pad_0A[0x1];
+	uint8_t zoom_x;
+	uint8_t priority;
+	uint8_t colour;
+	uint16_t borrowed_object;
+#else
 	uint16_t borrowed_object;
 	uint8_t colour;
 	uint8_t priority;
@@ -15072,10 +15094,18 @@ struct sprite_entry
 	uint16_t code;
 	uint8_t depth;
 	uint8_t flags;
+#endif
 };
 
 struct queued_job
 {
+#if GAME_BIG_ENDIAN
+	union
+	{
+		uint16_t job;
+		uint8_t kind;
+	};
+#else
 	union
 	{
 		uint16_t job;
@@ -15085,14 +15115,22 @@ struct queued_job
 			uint8_t kind;
 		};
 	};
+#endif
 };
 
 struct player_input
 {
+#if GAME_BIG_ENDIAN
+	uint8_t now;
+	uint8_t last;
+	uint8_t pressed;
+	uint8_t held;
+#else
 	uint8_t held;
 	uint8_t pressed;
 	uint8_t last;
 	uint8_t now;
+#endif
 };
 
 struct shape_column
@@ -15126,16 +15164,34 @@ struct attack_range
 
 struct player_values
 {
+#if GAME_BIG_ENDIAN
+	uint16_t lives;
+	uint8_t kept_life;
+	uint8_t entry_status;
+	uint16_t score;
+	uint8_t grab_hints;
+	uint8_t state;
+#else
 	uint8_t state;
 	uint8_t grab_hints;
 	uint16_t score;
 	uint8_t entry_status;
 	uint8_t kept_life;
 	uint16_t lives;
+#endif
 };
 
 struct coin_slot
 {
+#if GAME_BIG_ENDIAN
+	uint16_t own_credits;
+	uint8_t coins;
+	uint8_t counter_pulses;
+	uint8_t counter_time;
+	uint8_t coins_per_credit;
+	uint8_t credits_per_coins;
+	uint8_t credit_given;
+#else
 	uint8_t credit_given;
 	uint8_t credits_per_coins;
 	uint8_t coins_per_credit;
@@ -15143,24 +15199,41 @@ struct coin_slot
 	uint8_t counter_pulses;
 	uint8_t coins;
 	uint16_t own_credits;
+#endif
 };
 
 struct player_counters
 {
+#if GAME_BIG_ENDIAN
+	uint8_t seconds;
+	uint8_t frames;
+	uint8_t gauge_step;
+	uint8_t gauge_delay;
+	uint8_t pad_04[0x3];
+#else
 	uint8_t pad_00[0x3];
 	uint8_t gauge_delay;
 	uint8_t gauge_step;
 	uint8_t frames;
 	uint8_t seconds;
+#endif
 };
 
 struct demo_playback
 {
+#if GAME_BIG_ENDIAN
+	uint16_t input;
+	uint8_t frames;
+	uint8_t controls;
+	uint8_t controls_inverted;
+	uint8_t pad_05[0xB];
+#else
 	uint8_t pad_00[0xB];
 	uint8_t controls_inverted;
 	uint8_t controls;
 	uint8_t frames;
 	uint16_t input;
+#endif
 };
 
 struct attract_picture
@@ -15506,12 +15579,12 @@ _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the 
 #define HIT_ANIMATION(address) (*(const uint8_t *)data_record((address), 1))
 #define HIT_ANIMATION_16(address) (*(const uint16_t *)data_record((address), 2))
 #define HIT_ANIMATION_32(address) (*(const uint32_t *)data_record((address), 4))
-#define OBJECT(address) ((struct object *)ram((address), sizeof(struct object)))
+#define OBJECT(address) ((struct object *)ram_at((address), sizeof(struct object)))
 #define OBJECT_SETUP(address) ((const struct object_setup *)data_record((address), sizeof(struct object_setup)))
-#define PALETTE_JOB(address) ((struct palette_job *)ram((address), sizeof(struct palette_job)))
-#define SPRITE_ENTRY(address) ((struct sprite_entry *)ram((address), sizeof(struct sprite_entry)))
-#define QUEUED_JOB(address) ((struct queued_job *)ram((address), sizeof(struct queued_job)))
-#define PLAYER_INPUT(address) ((struct player_input *)ram((address), sizeof(struct player_input)))
+#define PALETTE_JOB(address) ((struct palette_job *)ram_at((address), sizeof(struct palette_job)))
+#define SPRITE_ENTRY(address) ((struct sprite_entry *)ram_at((address), sizeof(struct sprite_entry)))
+#define QUEUED_JOB(address) ((struct queued_job *)ram_at((address), sizeof(struct queued_job)))
+#define PLAYER_INPUT(address) ((struct player_input *)ram_at((address), sizeof(struct player_input)))
 #define SHAPE_COLUMN(address) ((const struct shape_column *)data_record((address), sizeof(struct shape_column)))
 #define FIGURE_POSE(address) (*(const uint8_t *)data_record((address), 1))
 #define FIGURE_POSE_16(address) (*(const uint16_t *)data_record((address), 2))
@@ -15521,10 +15594,10 @@ _Static_assert(sizeof(struct camera_check) == 0x3, "struct camera_check has the 
 #define GAUGE_HEALTH_16(address) (*(const uint16_t *)data_record((address), 2))
 #define GAUGE_HEALTH_32(address) (*(const uint32_t *)data_record((address), 4))
 #define ATTACK_RANGE(address) ((const struct attack_range *)data_record((address), sizeof(struct attack_range)))
-#define PLAYER_VALUES(address) ((struct player_values *)ram((address), sizeof(struct player_values)))
-#define COIN_SLOT(address) ((struct coin_slot *)ram((address), sizeof(struct coin_slot)))
-#define PLAYER_COUNTERS(address) ((struct player_counters *)ram((address), sizeof(struct player_counters)))
-#define DEMO_PLAYBACK(address) ((struct demo_playback *)ram((address), sizeof(struct demo_playback)))
+#define PLAYER_VALUES(address) ((struct player_values *)ram_at((address), sizeof(struct player_values)))
+#define COIN_SLOT(address) ((struct coin_slot *)ram_at((address), sizeof(struct coin_slot)))
+#define PLAYER_COUNTERS(address) ((struct player_counters *)ram_at((address), sizeof(struct player_counters)))
+#define DEMO_PLAYBACK(address) ((struct demo_playback *)ram_at((address), sizeof(struct demo_playback)))
 #define ATTRACT_PICTURE(address) ((const struct attract_picture *)data_record((address), sizeof(struct attract_picture)))
 #define STORY_OBJECT_START(address) ((const struct story_object_start *)data_record((address), sizeof(struct story_object_start)))
 #define CAMERA_ENTRY(address) ((const struct camera_entry *)data_record((address), sizeof(struct camera_entry)))
@@ -15901,5 +15974,2999 @@ extern const void *goon_behaviour_data;
 extern const void *goon_setup_data;
 #define goon_setup ((const struct object_setup *)(goon_setup_data))
 #define OBJECT_ADDRESS(n) (0x4A40u + (n) * 0x60u)    /* the 33 of them, from 0 */
+
+/* the work RAM (4000-5FFF), as the board has it: the game's variables and its objects. A host that is little
+   endian keeps it the other way round (simpsons/machine.h). Where the game gives some bytes several uses, each use
+   is a member of a union, under the routines it is of */
+#pragma pack(push, 1)
+struct work_ram
+{
+#if GAME_BIG_ENDIAN
+	uint8_t floor_map;    /* 4000 */
+	uint8_t pad_1[0x7FF];
+	uint8_t game_mode;    /* 4800 */
+	uint8_t mode_step;    /* 4801 */
+	uint8_t mode_phase;    /* 4802 */
+	uint8_t game_step;    /* 4803 */
+	uint8_t step_phase;    /* 4804 */
+	uint8_t step_subphase;    /* 4805 */
+	uint8_t step_countdown;    /* 4806 */
+	uint16_t unused_mode_word;    /* 4807 */
+	uint8_t attract_timer;    /* 4809 */
+	union
+	{
+		uint16_t scene_timer;    /* 480A */
+		struct
+		{
+			uint8_t pad_2[0x1];
+			uint16_t step_timer;    /* 480B */
+		};
+	};
+	uint8_t unused_mode_byte;    /* 480D */
+	uint8_t window_bank;    /* 480E */
+	uint8_t board_control;    /* 480F */
+	uint8_t board_output;    /* 4810 */
+	uint8_t in_attract;    /* 4811 */
+	uint8_t irq_busy;    /* 4812 */
+	uint8_t attract_sound;    /* 4813 */
+	uint8_t difficulty_setting;    /* 4814 */
+	uint16_t frame_count;    /* 4815 */
+	uint16_t slot_credits;    /* 4817 */
+	uint8_t slot_1_coins;    /* 4819 */
+	uint8_t slot_1_counter_pulses;    /* 481A */
+	uint8_t slot_1_counter_time;    /* 481B */
+	uint8_t slot_1_coins_per_credit;    /* 481C */
+	uint8_t slot_1_credits_per_coins;    /* 481D */
+	uint8_t slot_1_credit_given;    /* 481E */
+	uint16_t slot_2_credits;    /* 481F */
+	uint8_t pad_3[0x1];
+	uint8_t slot_2_counter_pulses;    /* 4822 */
+	uint8_t slot_2_counter_time;    /* 4823 */
+	uint8_t slot_2_coins_per_credit;    /* 4824 */
+	uint8_t slot_2_credits_per_coins;    /* 4825 */
+	uint8_t pad_4[0x1];
+	uint16_t slot_3_credits;    /* 4827 */
+	uint8_t pad_5[0x6];
+	uint16_t slot_4_credits;    /* 482F */
+	uint8_t pad_6[0x6];
+	uint16_t credits;    /* 4837 */
+	uint8_t four_coin_slots;    /* 4839 */
+	uint8_t first_credit_extra_coins;    /* 483A */
+	uint8_t separate_coin_slots;    /* 483B */
+	uint8_t pad_7[0x1];
+	uint8_t coin_inputs;    /* 483D */
+	uint8_t coin_inputs_last;    /* 483E */
+	uint8_t coin_inputs_before;    /* 483F */
+	uint8_t player_controls[16];    /* 4840 */
+	uint8_t players_playing;    /* 4850 */
+	uint8_t coins_inserted;    /* 4851 */
+	uint8_t pad_8[0x3];
+	uint8_t sprite_chip_control;    /* 4855 */
+	uint8_t dma_pending;    /* 4856 */
+	uint8_t player_count;    /* 4857 */
+	uint8_t random_number;    /* 4858 */
+	uint8_t pad_9[0x1];
+	uint8_t lives_per_credit;    /* 485A */
+	uint8_t players_joined;    /* 485B */
+	uint8_t pad_10[0x1];
+	uint8_t layer_clear_pending;    /* 485D */
+	uint8_t demo_number;    /* 485E */
+	uint8_t flip_screen;    /* 485F */
+	uint8_t play_variables;    /* 4860 */
+	uint8_t rank;    /* 4861 */
+	uint8_t rank_time_step;    /* 4862 */
+	uint16_t rank_frames;    /* 4863 */
+	uint16_t camera_wait_frames;    /* 4865 */
+	uint8_t scene;    /* 4867 */
+	uint8_t pad_11[0x2];
+	uint8_t gauges_shown;    /* 486A */
+	uint8_t difficulty;    /* 486B */
+	uint8_t pad_12[0x4];
+	uint8_t stage_variables;    /* 4870 */
+	uint8_t text_colour;    /* 4871 */
+	uint8_t scene_running;    /* 4872 */
+	uint16_t spawn_next;    /* 4873 */
+	uint8_t map_scene;    /* 4875 */
+	uint8_t map_area;    /* 4876 */
+	uint8_t title_card_step;    /* 4877 */
+	uint8_t skip_wait;    /* 4878 */
+	uint8_t objects_frozen;    /* 4879 */
+	uint8_t bonus_seconds;    /* 487A */
+	uint8_t bonus_frames;    /* 487B */
+	uint8_t boss_arrived;    /* 487C */
+	uint8_t boss_beaten;    /* 487D */
+	uint8_t palette_request_kind;    /* 487E */
+	uint8_t palette_jobs_left;    /* 487F */
+	uint8_t stage_part;    /* 4880 */
+	uint8_t stage_cue;    /* 4881 */
+	uint8_t stage_cue_timer;    /* 4882 */
+	uint8_t profile_typed;    /* 4883 */
+	uint8_t profile_alias_typed;    /* 4884 */
+	uint8_t players_present;    /* 4885 */
+	uint16_t sprite_scroll_x;    /* 4886 */
+	uint8_t sprite_scroll_x_pad;    /* 4888 */
+	uint16_t sprite_scroll_y;    /* 4889 */
+	uint8_t sprite_scroll_y_pad;    /* 488B */
+	uint8_t pad_13[0x1];
+	uint8_t in_cemetery;    /* 488D */
+	uint8_t cemetery_layer_offset_step;    /* 488E */
+	uint8_t hurry_up_out;    /* 488F */
+	uint16_t hurry_up_object;    /* 4890 */
+	uint8_t stage_scrolls_on;    /* 4892 */
+	uint16_t hurry_up_frames;    /* 4893 */
+	uint8_t screen_shake_frame;    /* 4895 */
+	uint8_t screen_shake_step;    /* 4896 */
+	uint8_t screen_shake_on;    /* 4897 */
+	uint8_t screen_shake_kind;    /* 4898 */
+	uint8_t draw_all_layer_edges;    /* 4899 */
+	uint8_t layer_columns_to_draw;    /* 489A */
+	uint8_t layer_rows_to_draw;    /* 489B */
+	uint8_t layer_columns_on;    /* 489C */
+	uint8_t layer_rows_on;    /* 489D */
+	uint8_t map_bank;    /* 489E */
+	uint16_t entry_start_camera_y;    /* 489F */
+	uint8_t floor_pattern_offset;    /* 48A1 */
+	uint8_t floor_pattern;    /* 48A2 */
+	uint8_t block_cells_left;    /* 48A3 */
+	uint16_t stage_record_entry;    /* 48A4 */
+	uint8_t camera_main_layer;    /* 48A6 */
+	uint8_t camera_x_held;    /* 48A7 */
+	uint8_t camera_y_held;    /* 48A8 */
+	uint8_t layer_a_edges_on;    /* 48A9 */
+	uint8_t layer_b_edges_on;    /* 48AA */
+	uint8_t stage_scroll_step;    /* 48AB */
+	uint16_t camera_x;    /* 48AC */
+	uint8_t camera_x_fraction;    /* 48AE */
+	uint16_t last_stage_scroll_x;    /* 48AF */
+	uint8_t pad_14[0x1];
+	uint16_t camera_y;    /* 48B2 */
+	uint8_t camera_y_fraction;    /* 48B4 */
+	uint16_t last_stage_scroll_y;    /* 48B5 */
+	uint8_t pad_15[0x1];
+	uint16_t cemetery_scroll;    /* 48B8 */
+	uint8_t cemetery_scroll_fraction;    /* 48BA */
+	uint8_t last_cemetery_scroll_high;    /* 48BB */
+	uint16_t last_cemetery_scroll_low;    /* 48BC */
+	uint16_t layer_a_scroll_x;    /* 48BE */
+	uint8_t pad_16[0x1];
+	uint16_t layer_a_last_scroll_x;    /* 48C1 */
+	uint16_t layer_a_offset_x;    /* 48C3 */
+	uint16_t layer_a_scroll_y;    /* 48C5 */
+	uint8_t pad_17[0x1];
+	uint16_t layer_a_last_scroll_y;    /* 48C8 */
+	uint16_t layer_a_offset_y;    /* 48CA */
+	uint16_t layer_a_offset_y2;    /* 48CC */
+	uint16_t layer_b_scroll_x;    /* 48CE */
+	uint8_t pad_18[0x1];
+	uint16_t layer_b_last_scroll_x;    /* 48D1 */
+	uint16_t layer_b_offset_x;    /* 48D3 */
+	uint16_t layer_b_scroll_y;    /* 48D5 */
+	uint8_t layer_b_scroll_y_fraction;    /* 48D7 */
+	uint16_t layer_b_last_scroll_y;    /* 48D8 */
+	uint16_t layer_b_offset_y;    /* 48DA */
+	uint8_t pad_19[0x2];
+	int16_t camera_x_speed;    /* 48DE */
+	int16_t camera_y_speed;    /* 48E0 */
+	uint16_t cemetery_scroll_speed;    /* 48E2 */
+	int16_t players_push_x;    /* 48E4 */
+	int16_t players_push_y;    /* 48E6 */
+	union
+	{
+		/* blank_absent_player */
+		struct
+		{
+			uint8_t blank_width;    /* 48E8 */
+			uint8_t blank_columns_left;    /* 48E9 */
+			uint8_t blank_rows_left;    /* 48EA */
+			uint8_t blank_player;    /* 48EB */
+		};
+		/* boss_shade_by_vitality */
+		struct
+		{
+			uint16_t shade_arguments;    /* 48E8 */
+			uint8_t shade_new_level;    /* 48EA */
+		};
+		struct
+		{
+			uint8_t shade_vitality_step;    /* 48E8 */
+			uint8_t shade_effect_row;    /* 48E9 */
+		};
+		/* brighten_colour, darken_colour */
+		struct
+		{
+			uint16_t fade_steps;    /* 48E8 */
+			uint16_t fade_colour;    /* 48EA */
+		};
+		struct
+		{
+			uint8_t fade_steps_high;    /* 48E8 */
+			uint8_t fade_steps_low;    /* 48E9 */
+			uint8_t fade_colour_high;    /* 48EA */
+			uint8_t fade_colour_low;    /* 48EB */
+		};
+		/* burns_robot_place_part */
+		struct
+		{
+			uint8_t placed_part_number;    /* 48E8 */
+			uint8_t pad_20[0x1];
+			int16_t part_dx;    /* 48EA */
+		};
+		struct
+		{
+			uint8_t pad_21[0x3];
+			uint8_t part_dx_low;    /* 48EB */
+		};
+		/* cap_fall_and_land, dreamland_boss_fall */
+		uint16_t land_at_height;    /* 48E8 */
+		/* chain_link_offset */
+		struct
+		{
+			uint8_t chain_link_dx_high;    /* 48E8 */
+			uint8_t chain_link_dx_low;    /* 48E9 */
+			uint8_t chain_link_dz_high;    /* 48EA */
+			uint8_t chain_link_dz_low;    /* 48EB */
+		};
+		/* chain_link_offset, dreamland_boss_chain_lead */
+		struct
+		{
+			int16_t chain_link_dx;    /* 48E8 */
+			int16_t chain_link_dz;    /* 48EA */
+		};
+		/* clear_child_objects, clear_enemy_objects, clear_list_1_objects */
+		struct
+		{
+			uint8_t cleared_objects_left;    /* 48E8 */
+			uint8_t cleared_object_words_left;    /* 48E9 */
+		};
+		/* clear_object_sprites */
+		uint8_t clear_slots_left;    /* 48E8 */
+		/* clear_objects */
+		uint8_t cleared_words_left;    /* 48E8 */
+		/* direction_to */
+		struct
+		{
+			uint16_t direction_dx;    /* 48E8 */
+			uint16_t direction_dy;    /* 48EA */
+		};
+		struct
+		{
+			uint8_t direction_dx_high;    /* 48E8 */
+			uint8_t direction_dx_low;    /* 48E9 */
+			uint8_t direction_dy_high;    /* 48EA */
+			uint8_t direction_dy_low;    /* 48EB */
+		};
+		/* find_free_object_from_4d40, take_free_object */
+		uint16_t free_slot_sprites;    /* 48E8 */
+		/* find_layer_column, find_layer_row, find_map_block */
+		uint8_t map_layer;    /* 48E8 */
+		/* floor */
+		struct
+		{
+			uint8_t pad_22[0x1];
+			int8_t floor_offset_x_pixels;    /* 48E9 */
+			uint8_t floor_offset_x_fraction;    /* 48EA */
+		};
+		/* floor, floor_cell_at */
+		struct
+		{
+			uint8_t pad_23[0x1];
+			int16_t floor_offset_x;    /* 48E9 */
+		};
+		/* floor_cell_at */
+		uint16_t floor_cell_column;    /* 48E8 */
+		struct
+		{
+			uint8_t floor_offset_x_sign;    /* 48E8 */
+			uint8_t floor_cell_column_low;    /* 48E9 */
+		};
+		/* give_hit */
+		uint8_t hit_damage;    /* 48E8 */
+		/* high_score_rank */
+		struct
+		{
+			uint16_t ranked_score;    /* 48E8 */
+			uint8_t high_score_place_found;    /* 48EA */
+		};
+		/* insert_high_score */
+		struct
+		{
+			uint8_t new_high_score_place;    /* 48E8 */
+			uint8_t high_score_moved_place;    /* 48E9 */
+			uint8_t high_score_words_left;    /* 48EA */
+		};
+		/* load_palettes */
+		struct
+		{
+			uint8_t palettes_to_load;    /* 48E8 */
+			uint8_t palette_colours_left;    /* 48E9 */
+		};
+		/* name_entry_rank_players */
+		struct
+		{
+			uint8_t rank_place;    /* 48E8 */
+			uint8_t rank_other_place;    /* 48E9 */
+			uint16_t rank_other_score;    /* 48EA */
+		};
+		/* orbit_offset */
+		struct
+		{
+			uint8_t orbit_x_offset_high;    /* 48E8 */
+			uint8_t orbit_x_offset_low;    /* 48E9 */
+			uint8_t orbit_y_offset_high;    /* 48EA */
+			uint8_t orbit_y_offset_low;    /* 48EB */
+		};
+		/* orbit_offset, teacup_goon */
+		struct
+		{
+			int16_t orbit_x_offset;    /* 48E8 */
+			int16_t orbit_y_offset;    /* 48EA */
+		};
+		/* place_child_object */
+		int16_t child_dx;    /* 48E8 */
+		/* print_game_text */
+		uint8_t game_text_colour;    /* 48E8 */
+		/* print_sprite_letter, put_sprite, unused_print_sprite_code */
+		uint16_t sprite_text_code;    /* 48E8 */
+		/* request */
+		struct
+		{
+			uint8_t pad_24[0x2];
+			uint8_t palette_request_saved_bank;    /* 48EA */
+		};
+		/* request, request_palette_fade, request_white_flash */
+		uint16_t palette_request_word;    /* 48E8 */
+		struct
+		{
+			uint8_t palette_request_bits;    /* 48E8 */
+			uint8_t palette_request_argument;    /* 48E9 */
+		};
+		/* request_palette_fade */
+		struct
+		{
+			uint8_t pad_25[0x2];
+			uint16_t palette_fade_ranges;    /* 48EA */
+		};
+		struct
+		{
+			uint8_t pad_26[0x2];
+			uint8_t palette_fade_ranges_high;    /* 48EA */
+			uint8_t palette_fade_ranges_low;    /* 48EB */
+		};
+		/* request_white_flash */
+		struct
+		{
+			uint8_t pad_27[0x2];
+			uint16_t white_flash_priorities;    /* 48EA */
+		};
+		struct
+		{
+			uint8_t pad_28[0x2];
+			uint8_t white_flash_priorities_high;    /* 48EA */
+			uint8_t white_flash_priorities_low;    /* 48EB */
+		};
+		/* test_sum_tile_rom */
+		uint8_t tile_rom_pages_left;    /* 48E8 */
+		/* unused_print_sprite_code */
+		struct
+		{
+			uint8_t pad_29[0x2];
+			uint8_t sprite_code_index;    /* 48EA */
+		};
+		/* unused_take_floor_height_and_priority, unused_take_floor_priority */
+		uint8_t floor_priority_bits;    /* 48E8 */
+		/* wave_sine */
+		struct
+		{
+			uint8_t wave_sine_angle;    /* 48E8 */
+			uint8_t wave_sine_size;    /* 48E9 */
+			uint8_t wave_sine_quarter;    /* 48EA */
+		};
+		/* write_object_sprites */
+		struct
+		{
+			uint8_t pad_30[0x1];
+			uint16_t zoomed_object;    /* 48E9 */
+			uint8_t zoom_offset;    /* 48EB */
+		};
+	};
+	union
+	{
+		/* boss_shade_by_vitality */
+		struct
+		{
+			uint8_t pad_31[0x2];
+			uint8_t shade_vitality_over;    /* 48EE */
+		};
+		/* chain_link_offset */
+		uint16_t chain_direction_and_distance;    /* 48EC */
+		struct
+		{
+			uint8_t chain_direction;    /* 48EC */
+			uint8_t chain_distance;    /* 48ED */
+		};
+		/* direction_to */
+		struct
+		{
+			int8_t direction_dx_sign;    /* 48EC */
+			int8_t direction_dy_sign;    /* 48ED */
+		};
+		/* enemy_target_nearest_player, find_nearest_player */
+		uint16_t nearest_player_distance;    /* 48EC */
+		/* find_nearest_player */
+		uint8_t nearest_player_distance_high;    /* 48EC */
+		/* floor */
+		struct
+		{
+			uint8_t pad_32[0x1];
+			int8_t floor_offset_y_pixels;    /* 48ED */
+			uint8_t floor_offset_y_fraction;    /* 48EE */
+		};
+		/* floor, floor_cell_at */
+		struct
+		{
+			uint8_t pad_33[0x1];
+			int16_t floor_offset_y;    /* 48ED */
+		};
+		/* floor_cell_at */
+		uint16_t floor_place_y;    /* 48EC */
+		uint8_t floor_offset_y_sign;    /* 48EC */
+		/* orbit_offset */
+		uint16_t orbit_angle_and_radius;    /* 48EC */
+		struct
+		{
+			uint8_t orbit_angle;    /* 48EC */
+			uint8_t orbit_radius;    /* 48ED */
+		};
+		/* scaled_sine_from_table, walk_sine_from_table */
+		uint8_t sine_direction;    /* 48EC */
+		/* wave_sine */
+		int16_t wave_sine_value;    /* 48EC */
+		struct
+		{
+			uint8_t wave_sine_high;    /* 48EC */
+			uint8_t wave_sine_low;    /* 48ED */
+		};
+	};
+	union
+	{
+		/* chain_link_offset */
+		uint8_t chain_quarter_direction;    /* 48EF */
+		/* orbit_offset */
+		uint8_t orbit_quarter_angle;    /* 48EF */
+	};
+	union
+	{
+		/* attract_type_profile_text */
+		struct
+		{
+			uint8_t profile_letter_colour;    /* 48F0 */
+			uint16_t profile_letter_place;    /* 48F1 */
+			uint16_t profile_count_address;    /* 48F3 */
+		};
+		/* award_enemy_points */
+		struct
+		{
+			uint8_t points_objects_left;    /* 48F0 */
+			uint8_t enemy_points;    /* 48F1 */
+		};
+		/* bear_boulder */
+		struct
+		{
+			uint8_t pad_34[0x3];
+			int16_t boulder_bounce_speed;    /* 48F3 */
+		};
+		/* bear_put_parts, bear_start */
+		struct
+		{
+			uint8_t cage_parts_left;    /* 48F0 */
+			uint8_t cage_part_number;    /* 48F1 */
+		};
+		/* bonus_1_blow */
+		struct
+		{
+			uint8_t pad_35[0x3];
+			uint8_t blowing_player;    /* 48F3 */
+		};
+		/* bonus_1_blow, bonus_1_stretch */
+		struct
+		{
+			uint8_t pad_36[0x2];
+			uint8_t balloon_growing;    /* 48F2 */
+		};
+		/* bonus_1_blow_all */
+		struct
+		{
+			uint8_t pad_37[0x1];
+			uint8_t blowing_player_number;    /* 48F1 */
+		};
+		/* bonus_1_contest, bonus_2_show_portraits, bonus_show_player_portraits */
+		uint8_t portrait_animation;    /* 48F0 */
+		/* bonus_1_intro_set_up */
+		struct
+		{
+			uint8_t pad_38[0x1];
+			uint8_t intro_player_number;    /* 48F1 */
+			uint8_t intro_player_shown;    /* 48F2 */
+		};
+		/* bonus_1_put_players */
+		struct
+		{
+			uint8_t balloon_player_number;    /* 48F0 */
+			uint8_t balloon_part;    /* 48F1 */
+		};
+		/* bonus_1_results */
+		uint8_t results_places;    /* 48F0 */
+		/* bonus_1_set_absent_rates */
+		uint8_t absent_player_seen;    /* 48F0 */
+		/* bonus_1_top_up_balloons */
+		uint8_t balloons_growing;    /* 48F0 */
+		/* bonus_2 */
+		struct
+		{
+			uint8_t pad_39[0x1];
+			uint8_t bonus_2_player_bits;    /* 48F1 */
+		};
+		/* bonus_2, bonus_2_player */
+		struct
+		{
+			uint8_t bonus_2_player_number;    /* 48F0 */
+			uint8_t pad_40[0x1];
+			int8_t bonus_2_meter_offset;    /* 48F2 */
+		};
+		/* bonus_2_player */
+		struct
+		{
+			uint8_t pad_41[0x1];
+			uint8_t bonus_2_player_bit;    /* 48F1 */
+		};
+		/* bonus_first_player_in_game */
+		uint8_t first_player_slots_left;    /* 48F0 */
+		/* bonus_results_animate */
+		struct
+		{
+			uint8_t pad_42[0x1];
+			uint8_t results_typed_boxes_left;    /* 48F1 */
+		};
+		/* bonus_results_animate, bonus_results_type_text */
+		uint8_t results_number;    /* 48F0 */
+		/* bonus_results_count_points */
+		struct
+		{
+			uint8_t pad_43[0x1];
+			uint8_t results_counts_done;    /* 48F1 */
+		};
+		/* bonus_results_count_points, bonus_results_start */
+		uint8_t results_boxes_left;    /* 48F0 */
+		/* bonus_results_place_next */
+		struct
+		{
+			uint8_t placed_count;    /* 48F0 */
+			uint8_t placed_result;    /* 48F1 */
+		};
+		/* bonus_results_read_places */
+		struct
+		{
+			uint8_t results_marge_place;    /* 48F0 */
+			uint8_t results_homer_place;    /* 48F1 */
+			uint8_t results_bart_place;    /* 48F2 */
+			uint8_t results_lisa_place;    /* 48F3 */
+		};
+		/* bonus_show_player_portraits */
+		struct
+		{
+			uint8_t pad_44[0x1];
+			uint8_t bonus_portrait_player;    /* 48F1 */
+		};
+		/* boxes_overlap */
+		struct
+		{
+			uint8_t pad_45[0x4];
+			int16_t box_x_offset;    /* 48F4 */
+			uint16_t box_distance;    /* 48F6 */
+		};
+		/* burns_breakout_break_wall */
+		struct
+		{
+			uint8_t wall_rows_left;    /* 48F0 */
+			uint8_t wall_tiles_left;    /* 48F1 */
+		};
+		/* burns_held_part_run */
+		int16_t held_part_dx;    /* 48F0 */
+		/* burns_robot_decide, burns_robot_start_attack */
+		uint8_t chosen_attack;    /* 48F0 */
+		/* burns_robot_fire_shot */
+		int16_t shot_speed;    /* 48F0 */
+		/* burns_robot_lob_throw */
+		struct
+		{
+			uint8_t pad_46[0x2];
+			int16_t lob_speed;    /* 48F2 */
+		};
+		/* burns_robot_run */
+		int16_t wall_probe_dx;    /* 48F0 */
+		/* burns_robot_walk_to_maggie */
+		int16_t stagger_speed;    /* 48F0 */
+		/* camera */
+		int16_t camera_scaled_move;    /* 48F0 */
+		/* camera, layer_scroll_move */
+		struct
+		{
+			uint8_t pad_47[0x2];
+			int16_t layer_move_x;    /* 48F2 */
+			int16_t layer_move_y;    /* 48F4 */
+		};
+		/* carried_obstacle_check_floor, robot_scrap_keep_on_floor, throwable_follow_floor */
+		struct
+		{
+			uint8_t thrown_cell_here;    /* 48F0 */
+			uint8_t thrown_cell_ahead;    /* 48F1 */
+			uint8_t thrown_cell_priority;    /* 48F2 */
+		};
+		/* cemetery_scroll_slow_down */
+		struct
+		{
+			uint8_t cemetery_floor_rows_left;    /* 48F0 */
+			uint8_t cemetery_floor_cells_left;    /* 48F1 */
+		};
+		/* charging_scenery_start, moes_street_scenery_dropper_start, platform_scenery */
+		uint8_t scenery_floor_column;    /* 48F0 */
+		/* check_floor */
+		struct
+		{
+			uint8_t floor_cell_here;    /* 48F0 */
+			uint8_t floor_cell_ahead;    /* 48F1 */
+			uint8_t floor_cell_probe;    /* 48F2 */
+		};
+		/* check_hits_with_enemies, collide_players_with_enemies */
+		struct
+		{
+			uint8_t pad_48[0x1];
+			uint8_t hit_check_enemies_left;    /* 48F1 */
+		};
+		/* check_skip */
+		uint8_t skip_player;    /* 48F0 */
+		/* cloud_devil_steer, flying_saxophone_steer */
+		int8_t steer_dy_high;    /* 48F0 */
+		/* collide_players_with_child_objects */
+		struct
+		{
+			uint8_t pad_49[0x3];
+			uint8_t hit_check_children_left;    /* 48F3 */
+		};
+		/* collide_players_with_child_objects, collide_players_with_enemies, collide_players_with_list_1_objects, collide_players_with_players */
+		uint8_t hit_check_players_left;    /* 48F0 */
+		/* collide_players_with_list_1_objects, unused_collide_with_list_1_objects */
+		struct
+		{
+			uint8_t pad_50[0x2];
+			uint8_t hit_check_list_1_left;    /* 48F2 */
+		};
+		/* demo */
+		struct
+		{
+			uint8_t demo_player;    /* 48F0 */
+			uint8_t demo_player_bits;    /* 48F1 */
+		};
+		/* descent_balloon_release, fat_goon_jump_in_jump, fat_goon_reach, fat_goon_walk_in_steps, fireman_goon, goon_balloon_set_up, goon_follow_floor, goon_hat_floor_priority, goon_reach_floor_level, goon_walk_in_set_up, goon_walk_up_reach_floor, hat_goon_jump_in_fly, stage_8_boss_move, stage_boss_follow_floor, umbrella_goon_float_down_set_up, zombie_setup */
+		uint8_t priority_bits;    /* 48F0 */
+		/* draw_map_column, fill_floor_map_column */
+		struct
+		{
+			uint8_t map_column_blocks_left;    /* 48F0 */
+			uint8_t block_tile_column;    /* 48F1 */
+			uint16_t column_map_cell;    /* 48F2 */
+		};
+		/* draw_map_row, fill_floor_map_row */
+		struct
+		{
+			uint8_t block_tile_row;    /* 48F0 */
+			uint8_t map_row_blocks_left;    /* 48F1 */
+			uint8_t pad_51[0x2];
+			uint16_t map_next_scroll;    /* 48F4 */
+		};
+		/* draw_object */
+		struct
+		{
+			uint8_t pad_52[0x1];
+			uint8_t frame_marked;    /* 48F1 */
+			uint8_t pad_53[0x4];
+			uint8_t drawn_animation_flags;    /* 48F6 */
+		};
+		/* draw_object, write_object_sprites */
+		struct
+		{
+			uint8_t pad_54[0x2];
+			uint8_t frame_sprites_left;    /* 48F2 */
+			uint8_t sprite_slot;    /* 48F3 */
+			uint8_t frame_attributes;    /* 48F4 */
+			uint8_t pad_55[0x2];
+			uint8_t draw_shadow_sprite;    /* 48F7 */
+		};
+		/* draw_tile_picture */
+		struct
+		{
+			uint8_t picture_width;    /* 48F0 */
+			uint8_t picture_columns_left;    /* 48F1 */
+			uint8_t picture_rows_left;    /* 48F2 */
+			uint8_t picture_colour;    /* 48F3 */
+			uint8_t picture_blank;    /* 48F4 */
+		};
+		/* dreamland_boss_chain_head_choose_lash */
+		uint8_t lash_number;    /* 48F0 */
+		/* dreamland_boss_chain_head_follow_path */
+		struct
+		{
+			uint8_t pad_56[0x1];
+			uint8_t path_distance;    /* 48F1 */
+		};
+		/* dreamland_boss_chain_setup */
+		struct
+		{
+			uint8_t pad_57[0x2];
+			uint16_t chain_head_link;    /* 48F2 */
+			uint8_t chain_pieces_left;    /* 48F4 */
+		};
+		/* dreamland_boss_chain_shift_offset */
+		uint16_t chain_offset_biased;    /* 48F0 */
+		/* eeprom */
+		struct
+		{
+			uint16_t eeprom_total;    /* 48F0 */
+			uint8_t eeprom_sum_address;    /* 48F2 */
+		};
+		struct
+		{
+			uint8_t eeprom_total_high;    /* 48F0 */
+			uint8_t eeprom_total_low;    /* 48F1 */
+		};
+		/* eeprom_test */
+		uint8_t eeprom_test_address;    /* 48F0 */
+		/* end_game */
+		uint8_t players_going_on;    /* 48F0 */
+		/* enemy_look_at_target */
+		uint8_t target_left_bit;    /* 48F0 */
+		/* enemy_think */
+		uint16_t previous_target;    /* 48F0 */
+		/* fat_goon_grab, goon_grab_try, zombie_grab_reach */
+		uint8_t grab_facing;    /* 48F0 */
+		/* fat_goon_reach, fat_goon_walk_in_steps, goon_follow_floor, goon_reach_floor_level, goon_walk_up_reach_floor */
+		struct
+		{
+			uint8_t pad_58[0x1];
+			uint8_t cell_seen;    /* 48F1 */
+		};
+		/* find_layer_column, find_layer_row */
+		uint16_t map_place_offset;    /* 48F0 */
+		/* floor_blocker_write_cells, moes_street_scenery_dropper_write_floor, obstacle_raise_floor, obstacle_restore_floor, platform_scenery, scenery_block_floor */
+		struct
+		{
+			uint8_t pad_59[0x4];
+			uint8_t floor_columns_left;    /* 48F4 */
+		};
+		/* football_player_run, football_player_start_charge */
+		uint8_t players_share;    /* 48F0 */
+		/* game_finish */
+		uint8_t finish_scores_left;    /* 48F0 */
+		/* game_start_draw_portraits */
+		struct
+		{
+			uint8_t portrait_number;    /* 48F0 */
+			uint8_t portrait_columns_left;    /* 48F1 */
+			uint8_t portrait_rows_left;    /* 48F2 */
+		};
+		/* game_start_join_players */
+		struct
+		{
+			uint8_t join_bit_or_slots;    /* 48F0 */
+			uint8_t join_slot_bit;    /* 48F1 */
+		};
+		/* game_start_portraits */
+		struct
+		{
+			uint8_t pad_60[0x1];
+			uint8_t portrait_players_left;    /* 48F1 */
+		};
+		/* game_start_portraits, game_start_run_portraits */
+		uint8_t portrait_player_bit;    /* 48F0 */
+		/* heavy_obstacle_update, obstacle_update */
+		uint8_t points_player_bits;    /* 48F0 */
+		/* high_scores_print_entries */
+		struct
+		{
+			uint8_t table_place;    /* 48F0 */
+			uint8_t table_entries_left;    /* 48F1 */
+			uint8_t table_characters_left;    /* 48F2 */
+			uint8_t table_digit_shown;    /* 48F3 */
+		};
+		/* high_scores_wave_out */
+		struct
+		{
+			uint8_t wave_lines_left;    /* 48F0 */
+			uint8_t table_wave_offset;    /* 48F1 */
+		};
+		/* insert_high_score, name_entry_save, player_join */
+		uint16_t new_high_score;    /* 48F0 */
+		/* krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area */
+		struct
+		{
+			uint8_t area_next_x_high;    /* 48F0 */
+			uint16_t area_next_x;    /* 48F1 */
+		};
+		struct
+		{
+			uint8_t pad_61[0x1];
+			uint8_t area_next_x_pixels;    /* 48F1 */
+		};
+		/* krusty_balloon_keep_in_arena_y, stage_7_boss_keep_in_y */
+		struct
+		{
+			uint8_t area_next_y_high;    /* 48F0 */
+			uint16_t area_next_y;    /* 48F1 */
+		};
+		struct
+		{
+			uint8_t pad_62[0x1];
+			uint8_t area_next_y_pixels;    /* 48F1 */
+		};
+		/* layer_scroll_move */
+		struct
+		{
+			uint8_t pad_63[0x2];
+			int8_t layer_move_x_high;    /* 48F2 */
+			uint8_t pad_64[0x1];
+			int8_t layer_move_y_high;    /* 48F4 */
+		};
+		/* move_objects */
+		struct
+		{
+			int16_t camera_move_x;    /* 48F0 */
+			int16_t camera_move_y;    /* 48F2 */
+			uint8_t pad_65[0x2];
+			uint8_t move_slots_left;    /* 48F6 */
+		};
+		/* name_entry_edit_initials */
+		struct
+		{
+			uint8_t pad_66[0x1];
+			uint8_t initials_left;    /* 48F1 */
+		};
+		/* name_entry_save, player_join */
+		struct
+		{
+			uint8_t new_high_score_initial_1;    /* 48F0 */
+			uint8_t new_high_score_initial_2;    /* 48F1 */
+			uint8_t new_high_score_initial_3;    /* 48F2 */
+			uint16_t new_high_score_points;    /* 48F3 */
+			uint8_t new_high_score_player;    /* 48F5 */
+		};
+		/* name_entry_set_up */
+		struct
+		{
+			uint8_t pad_67[0x1];
+			uint8_t entry_digit_state;    /* 48F1 */
+			uint16_t maggie_x_offset;    /* 48F2 */
+			uint8_t players_ranked;    /* 48F4 */
+		};
+		/* name_entry_set_up, name_entry_type_initials */
+		uint8_t entry_player;    /* 48F0 */
+		/* obstacle_raise_floor */
+		struct
+		{
+			uint8_t pad_68[0x5];
+			uint8_t floor_raise_steps;    /* 48F5 */
+		};
+		/* obstacle_rebound_fall */
+		int8_t rebound_x_speed_high;    /* 48F0 */
+		/* palette_effect */
+		uint8_t palette_effect_colours_left;    /* 48F0 */
+		/* palette_job */
+		struct
+		{
+			uint8_t palette_fade_brightens;    /* 48F0 */
+			uint8_t palette_fade_colours_left;    /* 48F1 */
+		};
+		/* palette_job_clear */
+		struct
+		{
+			uint8_t palette_clear_range;    /* 48F0 */
+			uint8_t palette_clear_bits;    /* 48F1 */
+		};
+		/* palette_job_load_sets */
+		struct
+		{
+			uint8_t palette_loads_wanted;    /* 48F0 */
+			uint8_t palette_loads_left;    /* 48F1 */
+		};
+		/* player_attack_end, player_team, player_team_move, player_walk */
+		struct
+		{
+			uint8_t pad_69[0x2];
+			uint8_t team_animation_base;    /* 48F2 */
+		};
+		/* player_check_motion, player_floor_against_height */
+		struct
+		{
+			uint8_t pad_70[0x2];
+			uint8_t player_floor_priority;    /* 48F2 */
+		};
+		/* player_check_screen_edges */
+		uint8_t edge_floor_priority;    /* 48F0 */
+		/* player_find_entry_floor */
+		struct
+		{
+			uint8_t pad_71[0x2];
+			uint8_t entry_places_left;    /* 48F2 */
+		};
+		/* player_find_entry_floor, player_run */
+		struct
+		{
+			uint8_t pad_72[0x3];
+			int8_t entry_floor_height;    /* 48F3 */
+		};
+		/* player_next_height_against_floor */
+		struct
+		{
+			uint8_t pad_73[0x2];
+			int8_t z_speed_sign;    /* 48F2 */
+		};
+		/* player_run */
+		struct
+		{
+			uint8_t pad_74[0x1];
+			uint8_t entry_tries_left;    /* 48F1 */
+		};
+		/* player_team_move */
+		uint8_t team_attack_pressed;    /* 48F0 */
+		/* player_walk */
+		struct
+		{
+			uint8_t pad_75[0x3];
+			uint8_t walk_facing;    /* 48F3 */
+		};
+		/* players_update_second_sprites */
+		uint8_t second_sprites_left;    /* 48F0 */
+		/* post_bonus_2_scene_show, stage_end_show_players */
+		struct
+		{
+			uint8_t shown_player;    /* 48F0 */
+			uint8_t shown_player_bit;    /* 48F1 */
+		};
+		/* print_check_result */
+		uint8_t result_letters_left;    /* 48F0 */
+		/* print_hex_word, print_rom_sum, test_print_rom */
+		uint8_t hex_colour;    /* 48F0 */
+		/* ram_rom_check */
+		struct
+		{
+			uint8_t pad_76[0x2];
+			uint8_t check_wait_loops;    /* 48F2 */
+		};
+		/* robot_put_in_pieces */
+		struct
+		{
+			uint8_t pad_77[0x4];
+			uint8_t robot_pieces_left;    /* 48F4 */
+		};
+		/* shaking_scenery_drop_food */
+		uint8_t food_state;    /* 48F0 */
+		/* sort_objects_by_depth */
+		struct
+		{
+			uint8_t depth_rows_left;    /* 48F0 */
+			uint8_t next_sprite_number;    /* 48F1 */
+			uint8_t sort_slots_left;    /* 48F2 */
+		};
+		/* stage_2_end_players_look_around, stage_2_end_put_players, stage_end_put_jumpers */
+		struct
+		{
+			uint8_t scene_player_bit;    /* 48F0 */
+			uint8_t scene_player;    /* 48F1 */
+		};
+		/* stage_3_boss_move, stage_boss_turn_toward */
+		uint8_t turning_direction;    /* 48F0 */
+		/* stage_7_boss_order_throws */
+		struct
+		{
+			uint8_t throw_helper;    /* 48F0 */
+			uint8_t helper_throws_left;    /* 48F1 */
+		};
+		/* stage_7_boss_put_in */
+		uint8_t boss_helper_number;    /* 48F0 */
+		/* stage_7_end_board, stage_7_end_take_off, stage_8_start_show */
+		struct
+		{
+			uint8_t scene_riders_left;    /* 48F0 */
+			uint8_t rider_bits;    /* 48F1 */
+		};
+		/* stage_7_end_move_riders, stage_7_end_zoom_riders, stage_8_start_descend, stage_8_start_stop */
+		uint8_t scene_objects_left;    /* 48F0 */
+		/* stage_7_scene_lift */
+		uint8_t lift_items_left;    /* 48F0 */
+		/* stage_7_scene_move_chain, stage_7_scene_put_chain */
+		uint8_t chain_links_left;    /* 48F0 */
+		/* stage_7_scene_set_up */
+		int16_t scene_x_offset;    /* 48F0 */
+		/* stage_8_boss_bomb_throw */
+		int8_t bomb_spread;    /* 48F0 */
+		/* stage_8_boss_run_around, stage_8_boss_throw */
+		uint8_t bombs_left;    /* 48F0 */
+		/* stage_8_end_reunion */
+		struct
+		{
+			uint8_t reunion_player;    /* 48F0 */
+			uint8_t reunion_player_bits;    /* 48F1 */
+		};
+		/* stage_8_start_show */
+		struct
+		{
+			uint8_t pad_78[0x2];
+			uint8_t rider_kind;    /* 48F2 */
+		};
+		/* stage_end_put_jumpers */
+		struct
+		{
+			uint8_t pad_79[0x2];
+			uint8_t jumper_order;    /* 48F2 */
+		};
+		/* start_object_from_setup */
+		uint8_t setup_attributes;    /* 48F0 */
+		/* story */
+		struct
+		{
+			uint8_t story_players_left;    /* 48F0 */
+			uint8_t story_player_bits;    /* 48F1 */
+		};
+		/* teacup_goon */
+		struct
+		{
+			uint8_t ride_parts_left;    /* 48F0 */
+			uint8_t ride_part_angle;    /* 48F1 */
+		};
+		/* test_color_check_draw */
+		struct
+		{
+			uint8_t colour_blocks_left;    /* 48F0 */
+			uint8_t colour_block_rows_left;    /* 48F1 */
+			uint8_t colour_block_tiles_left;    /* 48F2 */
+		};
+		/* test_color_check_draw_ramp */
+		struct
+		{
+			uint8_t ramp_colours_left;    /* 48F0 */
+			uint8_t ramp_rows_left;    /* 48F1 */
+		};
+		/* test_io_check_draw_bit */
+		struct
+		{
+			uint8_t pad_80[0x1];
+			uint8_t test_io_unread_byte;    /* 48F1 */
+		};
+		/* test_io_check_run */
+		uint8_t test_coin_bits;    /* 48F0 */
+		/* test_options_open, test_print_coinage */
+		uint8_t test_coinage_line;    /* 48F0 */
+		/* test_rom_check_sum_sprites */
+		uint8_t sprite_rom_passes_left;    /* 48F0 */
+		/* test_rom_check_sum_sprites, test_sum_sprite_rom */
+		struct
+		{
+			uint8_t pad_81[0x4];
+			uint16_t sprite_rom_address;    /* 48F4 */
+			uint8_t sprite_rom_address_bottom;    /* 48F6 */
+		};
+		/* test_sum_sprite_rom */
+		struct
+		{
+			uint8_t pad_82[0x4];
+			uint8_t sprite_rom_address_high;    /* 48F4 */
+			uint16_t sprite_rom_address_low;    /* 48F5 */
+		};
+		struct
+		{
+			uint8_t pad_83[0x5];
+			uint8_t sprite_rom_address_middle;    /* 48F5 */
+		};
+		/* unused_show_debug_values */
+		uint16_t debug_value;    /* 48F0 */
+		struct
+		{
+			uint8_t debug_value_high;    /* 48F0 */
+			uint8_t debug_value_low;    /* 48F1 */
+		};
+		/* wrestler_approach */
+		uint8_t attack_roll;    /* 48F0 */
+		/* write_object_sprites */
+		struct
+		{
+			uint8_t zoom_offset_negative;    /* 48F0 */
+			uint8_t pad_84[0x4];
+			uint8_t sprite_flipped;    /* 48F5 */
+		};
+	};
+	union
+	{
+		/* bear_put_parts, bear_start */
+		uint16_t cage_part_offsets;    /* 48F8 */
+		/* bear_walk, burns_robot_decide, burns_robot_target, football_player, football_player_run, marge_cloud, stage_8_boss_check_close_player, stage_8_boss_player_is_close, stage_boss_player_is_near */
+		int16_t reach_x;    /* 48F8 */
+		/* bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus */
+		uint16_t bonus_draw_x;    /* 48F8 */
+		/* bonus_2_move_player */
+		uint16_t bonus_2_move_amount;    /* 48F8 */
+		/* bonus_2_player */
+		uint16_t bonus_2_player_variables;    /* 48F8 */
+		/* bonus_results_count_points, bonus_results_print_number, bonus_results_start, bonus_results_type_text */
+		uint16_t results_print_place;    /* 48F8 */
+		/* bonus_results_place_next */
+		uint16_t placed_sign;    /* 48F8 */
+		/* burns_robot_run, floor */
+		int16_t floor_probe_dx;    /* 48F8 */
+		/* draw_map_column, draw_map_row, fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
+		uint16_t map_draw_scroll;    /* 48F8 */
+		/* high_scores_print_entries, name_entry_edit_initials, name_entry_set_up, name_entry_type_initials, put_sprite */
+		uint16_t sprite_text_x;    /* 48F8 */
+		/* player_check_motion */
+		uint16_t player_x_limit;    /* 48F8 */
+		/* player_check_screen_edges */
+		uint16_t screen_left_edge;    /* 48F8 */
+		/* stage_8_boss_bomb_throw */
+		uint16_t bomb_distance;    /* 48F8 */
+		/* stage_8_end_reunion */
+		uint16_t reunion_standing_x;    /* 48F8 */
+		/* story_actor_place_players */
+		uint16_t place_players_x;    /* 48F8 */
+		/* story_actor_run */
+		uint16_t actor_reach;    /* 48F8 */
+		/* test_rom_check_sum_tiles, test_sum_tile_rom */
+		uint16_t tile_rom_address;    /* 48F8 */
+		/* test_sum_tile_rom */
+		uint8_t tile_rom_page;    /* 48F8 */
+	};
+	union
+	{
+		/* add_fixed_bytes, add_rom_bytes, print_rom_sum, ram_rom_check */
+		uint16_t rom_sum;    /* 48FA */
+		/* bear_walk, burns_robot_decide, burns_robot_target, football_player, football_player_run, marge_cloud, stage_8_boss_check_close_player, stage_8_boss_player_is_close, stage_boss_player_is_near */
+		int16_t reach_y;    /* 48FA */
+		/* bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus */
+		uint16_t bonus_draw_y;    /* 48FA */
+		/* burns_robot_run, floor */
+		int16_t floor_probe_dy;    /* 48FA */
+		/* fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
+		uint16_t floor_map_place;    /* 48FA */
+		/* high_scores_print_entries, name_entry_set_up, name_entry_type_initials, put_sprite */
+		uint16_t sprite_text_y;    /* 48FA */
+		/* player_check_screen_edges */
+		uint16_t screen_right_edge;    /* 48FA */
+		/* set_object_priority, set_step_sprite_priority */
+		uint8_t step_sprite_priority;    /* 48FA */
+		/* set_object_priority, write_object_sprites, write_shadow_sprite */
+		struct
+		{
+			uint8_t pad_85[0x1];
+			uint8_t object_sprite_priority;    /* 48FB */
+		};
+		/* stage_7_scene_put_chain */
+		uint16_t chain_last_link;    /* 48FA */
+		/* stage_8_end_reunion */
+		uint16_t reunion_walker_x;    /* 48FA */
+		/* story_actor_place_players */
+		uint16_t place_players_y;    /* 48FA */
+		/* story_actor_run */
+		uint16_t actor_reach_centre_x;    /* 48FA */
+	};
+	union
+	{
+		/* draw_map_row, fill_floor_map_row, find_layer_row */
+		uint16_t map_strip_step;    /* 48FC */
+		/* find_layer_column */
+		uint16_t map_column_cell;    /* 48FC */
+		/* move_objects */
+		int16_t sprite_move;    /* 48FC */
+		/* name_entry_edit_initials, name_entry_set_up */
+		uint16_t entry_player_record;    /* 48FC */
+		/* stage_8_end_reunion */
+		uint16_t reunion_walker_stop_offset;    /* 48FC */
+	};
+	union
+	{
+		/* camera */
+		uint8_t camera_entry_advance;    /* 48FE */
+		/* find_layer_a_block, find_layer_b_block, find_map_block */
+		uint16_t map_block;    /* 48FE */
+		/* move_objects */
+		int16_t shadow_move_y;    /* 48FE */
+		/* name_entry_set_up */
+		uint16_t entry_score;    /* 48FE */
+		/* write_object_sprites */
+		uint16_t zoomed_offset;    /* 48FE */
+	};
+	uint16_t sound_queue_write;    /* 4900 */
+	uint16_t sound_queue_read;    /* 4902 */
+	uint16_t sound_queue[30];    /* 4904 */
+	uint16_t job_queue_write;    /* 4940 */
+	uint16_t job_queue_read;    /* 4942 */
+	uint16_t job_queue[30];    /* 4944 */
+	uint8_t high_scores[80];    /* 4980 */
+	uint8_t player_variables;    /* 49D0 */
+	uint8_t pad_86[0x2];
+	uint8_t marge_entry_status;    /* 49D3 */
+	uint16_t marge_score;    /* 49D4 */
+	uint8_t marge_grab_hints;    /* 49D6 */
+	uint8_t marge_state;    /* 49D7 */
+	uint16_t homer_lives;    /* 49D8 */
+	uint8_t pad_87[0x1];
+	uint8_t homer_entry_status;    /* 49DB */
+	uint16_t homer_score;    /* 49DC */
+	uint8_t homer_grab_hints;    /* 49DE */
+	uint8_t homer_state;    /* 49DF */
+	uint16_t bart_lives;    /* 49E0 */
+	uint8_t pad_88[0x1];
+	uint8_t bart_entry_status;    /* 49E3 */
+	uint16_t bart_score;    /* 49E4 */
+	uint8_t bart_grab_hints;    /* 49E6 */
+	uint8_t bart_state;    /* 49E7 */
+	uint16_t lisa_lives;    /* 49E8 */
+	uint8_t pad_89[0x1];
+	uint8_t lisa_entry_status;    /* 49EB */
+	uint16_t lisa_score;    /* 49EC */
+	uint8_t lisa_grab_hints;    /* 49EE */
+	uint8_t lisa_state;    /* 49EF */
+	uint8_t marge_play_status;    /* 49F0 */
+	uint8_t homer_play_status;    /* 49F1 */
+	uint8_t bart_play_status;    /* 49F2 */
+	uint8_t lisa_play_status;    /* 49F3 */
+	uint8_t pad_90[0xE];
+	uint8_t marge_gauge_step;    /* 4A02 */
+	uint8_t marge_gauge_delay;    /* 4A03 */
+	uint16_t unused_marge_word_2;    /* 4A04 */
+	uint8_t unused_marge_byte;    /* 4A06 */
+	uint8_t pad_91[0x2];
+	uint8_t homer_gauge_step;    /* 4A09 */
+	uint8_t homer_gauge_delay;    /* 4A0A */
+	uint16_t unused_homer_word_2;    /* 4A0B */
+	uint8_t unused_homer_byte;    /* 4A0D */
+	uint8_t pad_92[0x2];
+	uint8_t bart_gauge_step;    /* 4A10 */
+	uint8_t bart_gauge_delay;    /* 4A11 */
+	uint16_t unused_bart_word_2;    /* 4A12 */
+	uint8_t unused_bart_byte;    /* 4A14 */
+	uint8_t pad_93[0x2];
+	uint8_t lisa_gauge_step;    /* 4A17 */
+	uint8_t lisa_gauge_delay;    /* 4A18 */
+	uint16_t unused_lisa_word_2;    /* 4A19 */
+	uint8_t unused_lisa_byte;    /* 4A1B */
+	uint8_t continue_seconds;    /* 4A1C */
+	uint8_t continue_player;    /* 4A1D */
+	uint8_t pad_94[0x3];
+	uint8_t continue_seconds_heard;    /* 4A21 */
+	uint8_t continue_frames;    /* 4A22 */
+	uint8_t pad_95[0x1D];
+	struct object objects[33];    /* 4A40 */
+	uint8_t pad_96[0x160];
+	uint16_t demo_frames;    /* 5800 */
+	uint8_t pad_97[0x11];
+	uint8_t marge_demo_controls;    /* 5813 */
+	uint8_t pad_98[0xF];
+	uint8_t homer_demo_controls;    /* 5823 */
+	uint8_t pad_99[0xF];
+	uint8_t bart_demo_controls;    /* 5833 */
+	uint8_t pad_100[0xF];
+	uint8_t lisa_demo_controls;    /* 5843 */
+	uint8_t pad_101[0xBC];
+	uint8_t test_mode_variables;    /* 5900 */
+	uint8_t pad_102[0x7];
+	uint8_t test_page;    /* 5908 */
+	uint8_t test_page_step;    /* 5909 */
+	uint8_t test_menu_length;    /* 590A */
+	uint16_t test_menu_cursor_variable;    /* 590B */
+	uint16_t test_menu_lines;    /* 590D */
+	uint8_t pad_103[0x3];
+	uint8_t test_check_cursor;    /* 5912 */
+	uint8_t test_cursor;    /* 5913 */
+	uint8_t test_cursor_repeat;    /* 5914 */
+	uint8_t test_music_number;    /* 5915 */
+	uint8_t test_sound_number;    /* 5916 */
+	uint8_t test_sound_timer;    /* 5917 */
+	uint8_t pad_104[0x2];
+	uint8_t test_print_down;    /* 591A */
+	uint8_t test_premium_start;    /* 591B */
+	uint8_t test_premium_coins;    /* 591C */
+	uint8_t pad_105[0xD4];
+	uint8_t coin_setting;    /* 59F1 */
+	uint8_t pad_106[0x2];
+	uint8_t difficulty_option;    /* 59F4 */
+	uint8_t lives_option;    /* 59F5 */
+	uint8_t attract_sound_option;    /* 59F6 */
+	uint8_t screen_flip_option;    /* 59F7 */
+	uint8_t coin_slots_setting;    /* 59F8 */
+	uint8_t sound_output_option;    /* 59F9 */
+	uint8_t first_credit_coins_option;    /* 59FA */
+	uint8_t pad_107[0x5];
+	uint8_t eeprom_address;    /* 5A00 */
+	uint8_t eeprom_data;    /* 5A01 */
+	uint8_t eeprom_read_data;    /* 5A02 */
+	uint8_t pad_108[0xD];
+	uint8_t rom_check_step;    /* 5A10 */
+	uint8_t rom_check_chip;    /* 5A11 */
+	uint16_t rom_check_tile_sums[4];    /* 5A12 */
+	uint8_t rom_check_line;    /* 5A1A */
+	uint8_t rom_check_no_sound_cpu;    /* 5A1B */
+	uint8_t pad_109[0x2E4];
+	uint16_t ram_test_start;    /* 5D00 */
+	uint8_t check_failed;    /* 5D02 */
+	uint8_t check_11f;    /* 5D03 */
+	uint8_t check_1j;    /* 5D04 */
+	uint8_t check_16g;    /* 5D05 */
+	uint8_t check_16f;    /* 5D06 */
+	uint8_t check_9g;    /* 5D07 */
+	uint8_t check_8g;    /* 5D08 */
+	uint8_t check_12c;    /* 5D09 */
+	uint8_t pad_110[0x2F6];
+#else
+	uint8_t pad_1[0x2F6];
+	uint8_t check_12c;    /* 5D09 */
+	uint8_t check_8g;    /* 5D08 */
+	uint8_t check_9g;    /* 5D07 */
+	uint8_t check_16f;    /* 5D06 */
+	uint8_t check_16g;    /* 5D05 */
+	uint8_t check_1j;    /* 5D04 */
+	uint8_t check_11f;    /* 5D03 */
+	uint8_t check_failed;    /* 5D02 */
+	uint16_t ram_test_start;    /* 5D00 */
+	uint8_t pad_2[0x2E4];
+	uint8_t rom_check_no_sound_cpu;    /* 5A1B */
+	uint8_t rom_check_line;    /* 5A1A */
+	uint16_t rom_check_tile_sums[4];    /* 5A12 */
+	uint8_t rom_check_chip;    /* 5A11 */
+	uint8_t rom_check_step;    /* 5A10 */
+	uint8_t pad_3[0xD];
+	uint8_t eeprom_read_data;    /* 5A02 */
+	uint8_t eeprom_data;    /* 5A01 */
+	uint8_t eeprom_address;    /* 5A00 */
+	uint8_t pad_4[0x5];
+	uint8_t first_credit_coins_option;    /* 59FA */
+	uint8_t sound_output_option;    /* 59F9 */
+	uint8_t coin_slots_setting;    /* 59F8 */
+	uint8_t screen_flip_option;    /* 59F7 */
+	uint8_t attract_sound_option;    /* 59F6 */
+	uint8_t lives_option;    /* 59F5 */
+	uint8_t difficulty_option;    /* 59F4 */
+	uint8_t pad_5[0x2];
+	uint8_t coin_setting;    /* 59F1 */
+	uint8_t pad_6[0xD4];
+	uint8_t test_premium_coins;    /* 591C */
+	uint8_t test_premium_start;    /* 591B */
+	uint8_t test_print_down;    /* 591A */
+	uint8_t pad_7[0x2];
+	uint8_t test_sound_timer;    /* 5917 */
+	uint8_t test_sound_number;    /* 5916 */
+	uint8_t test_music_number;    /* 5915 */
+	uint8_t test_cursor_repeat;    /* 5914 */
+	uint8_t test_cursor;    /* 5913 */
+	uint8_t test_check_cursor;    /* 5912 */
+	uint8_t pad_8[0x3];
+	uint16_t test_menu_lines;    /* 590D */
+	uint16_t test_menu_cursor_variable;    /* 590B */
+	uint8_t test_menu_length;    /* 590A */
+	uint8_t test_page_step;    /* 5909 */
+	uint8_t test_page;    /* 5908 */
+	uint8_t pad_9[0x7];
+	uint8_t test_mode_variables;    /* 5900 */
+	uint8_t pad_10[0xBC];
+	uint8_t lisa_demo_controls;    /* 5843 */
+	uint8_t pad_11[0xF];
+	uint8_t bart_demo_controls;    /* 5833 */
+	uint8_t pad_12[0xF];
+	uint8_t homer_demo_controls;    /* 5823 */
+	uint8_t pad_13[0xF];
+	uint8_t marge_demo_controls;    /* 5813 */
+	uint8_t pad_14[0x11];
+	uint16_t demo_frames;    /* 5800 */
+	uint8_t pad_15[0x160];
+	struct object objects[33];    /* 4A40 */
+	uint8_t pad_16[0x1D];
+	uint8_t continue_frames;    /* 4A22 */
+	uint8_t continue_seconds_heard;    /* 4A21 */
+	uint8_t pad_17[0x3];
+	uint8_t continue_player;    /* 4A1D */
+	uint8_t continue_seconds;    /* 4A1C */
+	uint8_t unused_lisa_byte;    /* 4A1B */
+	uint16_t unused_lisa_word_2;    /* 4A19 */
+	uint8_t lisa_gauge_delay;    /* 4A18 */
+	uint8_t lisa_gauge_step;    /* 4A17 */
+	uint8_t pad_18[0x2];
+	uint8_t unused_bart_byte;    /* 4A14 */
+	uint16_t unused_bart_word_2;    /* 4A12 */
+	uint8_t bart_gauge_delay;    /* 4A11 */
+	uint8_t bart_gauge_step;    /* 4A10 */
+	uint8_t pad_19[0x2];
+	uint8_t unused_homer_byte;    /* 4A0D */
+	uint16_t unused_homer_word_2;    /* 4A0B */
+	uint8_t homer_gauge_delay;    /* 4A0A */
+	uint8_t homer_gauge_step;    /* 4A09 */
+	uint8_t pad_20[0x2];
+	uint8_t unused_marge_byte;    /* 4A06 */
+	uint16_t unused_marge_word_2;    /* 4A04 */
+	uint8_t marge_gauge_delay;    /* 4A03 */
+	uint8_t marge_gauge_step;    /* 4A02 */
+	uint8_t pad_21[0xE];
+	uint8_t lisa_play_status;    /* 49F3 */
+	uint8_t bart_play_status;    /* 49F2 */
+	uint8_t homer_play_status;    /* 49F1 */
+	uint8_t marge_play_status;    /* 49F0 */
+	uint8_t lisa_state;    /* 49EF */
+	uint8_t lisa_grab_hints;    /* 49EE */
+	uint16_t lisa_score;    /* 49EC */
+	uint8_t lisa_entry_status;    /* 49EB */
+	uint8_t pad_22[0x1];
+	uint16_t lisa_lives;    /* 49E8 */
+	uint8_t bart_state;    /* 49E7 */
+	uint8_t bart_grab_hints;    /* 49E6 */
+	uint16_t bart_score;    /* 49E4 */
+	uint8_t bart_entry_status;    /* 49E3 */
+	uint8_t pad_23[0x1];
+	uint16_t bart_lives;    /* 49E0 */
+	uint8_t homer_state;    /* 49DF */
+	uint8_t homer_grab_hints;    /* 49DE */
+	uint16_t homer_score;    /* 49DC */
+	uint8_t homer_entry_status;    /* 49DB */
+	uint8_t pad_24[0x1];
+	uint16_t homer_lives;    /* 49D8 */
+	uint8_t marge_state;    /* 49D7 */
+	uint8_t marge_grab_hints;    /* 49D6 */
+	uint16_t marge_score;    /* 49D4 */
+	uint8_t marge_entry_status;    /* 49D3 */
+	uint8_t pad_25[0x2];
+	uint8_t player_variables;    /* 49D0 */
+	uint8_t high_scores[80];    /* 4980 */
+	uint16_t job_queue[30];    /* 4944 */
+	uint16_t job_queue_read;    /* 4942 */
+	uint16_t job_queue_write;    /* 4940 */
+	uint16_t sound_queue[30];    /* 4904 */
+	uint16_t sound_queue_read;    /* 4902 */
+	uint16_t sound_queue_write;    /* 4900 */
+	union
+	{
+		/* camera */
+		struct
+		{
+			uint8_t pad_26[0x1];
+			uint8_t camera_entry_advance;    /* 48FE */
+		};
+		/* find_layer_a_block, find_layer_b_block, find_map_block */
+		uint16_t map_block;    /* 48FE */
+		/* move_objects */
+		int16_t shadow_move_y;    /* 48FE */
+		/* name_entry_set_up */
+		uint16_t entry_score;    /* 48FE */
+		/* write_object_sprites */
+		uint16_t zoomed_offset;    /* 48FE */
+	};
+	union
+	{
+		/* draw_map_row, fill_floor_map_row, find_layer_row */
+		uint16_t map_strip_step;    /* 48FC */
+		/* find_layer_column */
+		uint16_t map_column_cell;    /* 48FC */
+		/* move_objects */
+		int16_t sprite_move;    /* 48FC */
+		/* name_entry_edit_initials, name_entry_set_up */
+		uint16_t entry_player_record;    /* 48FC */
+		/* stage_8_end_reunion */
+		uint16_t reunion_walker_stop_offset;    /* 48FC */
+	};
+	union
+	{
+		/* add_fixed_bytes, add_rom_bytes, print_rom_sum, ram_rom_check */
+		uint16_t rom_sum;    /* 48FA */
+		/* bear_walk, burns_robot_decide, burns_robot_target, football_player, football_player_run, marge_cloud, stage_8_boss_check_close_player, stage_8_boss_player_is_close, stage_boss_player_is_near */
+		int16_t reach_y;    /* 48FA */
+		/* bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus */
+		uint16_t bonus_draw_y;    /* 48FA */
+		/* burns_robot_run, floor */
+		int16_t floor_probe_dy;    /* 48FA */
+		/* fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
+		uint16_t floor_map_place;    /* 48FA */
+		/* high_scores_print_entries, name_entry_set_up, name_entry_type_initials, put_sprite */
+		uint16_t sprite_text_y;    /* 48FA */
+		/* player_check_screen_edges */
+		uint16_t screen_right_edge;    /* 48FA */
+		/* set_object_priority, set_step_sprite_priority */
+		struct
+		{
+			uint8_t pad_27[0x1];
+			uint8_t step_sprite_priority;    /* 48FA */
+		};
+		/* set_object_priority, write_object_sprites, write_shadow_sprite */
+		uint8_t object_sprite_priority;    /* 48FB */
+		/* stage_7_scene_put_chain */
+		uint16_t chain_last_link;    /* 48FA */
+		/* stage_8_end_reunion */
+		uint16_t reunion_walker_x;    /* 48FA */
+		/* story_actor_place_players */
+		uint16_t place_players_y;    /* 48FA */
+		/* story_actor_run */
+		uint16_t actor_reach_centre_x;    /* 48FA */
+	};
+	union
+	{
+		/* bear_put_parts, bear_start */
+		uint16_t cage_part_offsets;    /* 48F8 */
+		/* bear_walk, burns_robot_decide, burns_robot_target, football_player, football_player_run, marge_cloud, stage_8_boss_check_close_player, stage_8_boss_player_is_close, stage_boss_player_is_near */
+		int16_t reach_x;    /* 48F8 */
+		/* bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus */
+		uint16_t bonus_draw_x;    /* 48F8 */
+		/* bonus_2_move_player */
+		uint16_t bonus_2_move_amount;    /* 48F8 */
+		/* bonus_2_player */
+		uint16_t bonus_2_player_variables;    /* 48F8 */
+		/* bonus_results_count_points, bonus_results_print_number, bonus_results_start, bonus_results_type_text */
+		uint16_t results_print_place;    /* 48F8 */
+		/* bonus_results_place_next */
+		uint16_t placed_sign;    /* 48F8 */
+		/* burns_robot_run, floor */
+		int16_t floor_probe_dx;    /* 48F8 */
+		/* draw_map_column, draw_map_row, fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row */
+		uint16_t map_draw_scroll;    /* 48F8 */
+		/* high_scores_print_entries, name_entry_edit_initials, name_entry_set_up, name_entry_type_initials, put_sprite */
+		uint16_t sprite_text_x;    /* 48F8 */
+		/* player_check_motion */
+		uint16_t player_x_limit;    /* 48F8 */
+		/* player_check_screen_edges */
+		uint16_t screen_left_edge;    /* 48F8 */
+		/* stage_8_boss_bomb_throw */
+		uint16_t bomb_distance;    /* 48F8 */
+		/* stage_8_end_reunion */
+		uint16_t reunion_standing_x;    /* 48F8 */
+		/* story_actor_place_players */
+		uint16_t place_players_x;    /* 48F8 */
+		/* story_actor_run */
+		uint16_t actor_reach;    /* 48F8 */
+		/* test_rom_check_sum_tiles, test_sum_tile_rom */
+		uint16_t tile_rom_address;    /* 48F8 */
+		/* test_sum_tile_rom */
+		struct
+		{
+			uint8_t pad_28[0x1];
+			uint8_t tile_rom_page;    /* 48F8 */
+		};
+	};
+	union
+	{
+		/* attract_type_profile_text */
+		struct
+		{
+			uint8_t pad_29[0x3];
+			uint16_t profile_count_address;    /* 48F3 */
+			uint16_t profile_letter_place;    /* 48F1 */
+			uint8_t profile_letter_colour;    /* 48F0 */
+		};
+		/* award_enemy_points */
+		struct
+		{
+			uint8_t pad_30[0x6];
+			uint8_t enemy_points;    /* 48F1 */
+			uint8_t points_objects_left;    /* 48F0 */
+		};
+		/* bear_boulder */
+		struct
+		{
+			uint8_t pad_31[0x3];
+			int16_t boulder_bounce_speed;    /* 48F3 */
+		};
+		/* bear_put_parts, bear_start */
+		struct
+		{
+			uint8_t pad_32[0x6];
+			uint8_t cage_part_number;    /* 48F1 */
+			uint8_t cage_parts_left;    /* 48F0 */
+		};
+		/* bonus_1_blow */
+		struct
+		{
+			uint8_t pad_33[0x4];
+			uint8_t blowing_player;    /* 48F3 */
+		};
+		/* bonus_1_blow, bonus_1_stretch */
+		struct
+		{
+			uint8_t pad_34[0x5];
+			uint8_t balloon_growing;    /* 48F2 */
+		};
+		/* bonus_1_blow_all */
+		struct
+		{
+			uint8_t pad_35[0x6];
+			uint8_t blowing_player_number;    /* 48F1 */
+		};
+		/* bonus_1_contest, bonus_2_show_portraits, bonus_show_player_portraits */
+		struct
+		{
+			uint8_t pad_36[0x7];
+			uint8_t portrait_animation;    /* 48F0 */
+		};
+		/* bonus_1_intro_set_up */
+		struct
+		{
+			uint8_t pad_37[0x5];
+			uint8_t intro_player_shown;    /* 48F2 */
+			uint8_t intro_player_number;    /* 48F1 */
+		};
+		/* bonus_1_put_players */
+		struct
+		{
+			uint8_t pad_38[0x6];
+			uint8_t balloon_part;    /* 48F1 */
+			uint8_t balloon_player_number;    /* 48F0 */
+		};
+		/* bonus_1_results */
+		struct
+		{
+			uint8_t pad_39[0x7];
+			uint8_t results_places;    /* 48F0 */
+		};
+		/* bonus_1_set_absent_rates */
+		struct
+		{
+			uint8_t pad_40[0x7];
+			uint8_t absent_player_seen;    /* 48F0 */
+		};
+		/* bonus_1_top_up_balloons */
+		struct
+		{
+			uint8_t pad_41[0x7];
+			uint8_t balloons_growing;    /* 48F0 */
+		};
+		/* bonus_2 */
+		struct
+		{
+			uint8_t pad_42[0x6];
+			uint8_t bonus_2_player_bits;    /* 48F1 */
+		};
+		/* bonus_2, bonus_2_player */
+		struct
+		{
+			uint8_t pad_43[0x5];
+			int8_t bonus_2_meter_offset;    /* 48F2 */
+			uint8_t pad_44[0x1];
+			uint8_t bonus_2_player_number;    /* 48F0 */
+		};
+		/* bonus_2_player */
+		struct
+		{
+			uint8_t pad_45[0x6];
+			uint8_t bonus_2_player_bit;    /* 48F1 */
+		};
+		/* bonus_first_player_in_game */
+		struct
+		{
+			uint8_t pad_46[0x7];
+			uint8_t first_player_slots_left;    /* 48F0 */
+		};
+		/* bonus_results_animate */
+		struct
+		{
+			uint8_t pad_47[0x6];
+			uint8_t results_typed_boxes_left;    /* 48F1 */
+		};
+		/* bonus_results_animate, bonus_results_type_text */
+		struct
+		{
+			uint8_t pad_48[0x7];
+			uint8_t results_number;    /* 48F0 */
+		};
+		/* bonus_results_count_points */
+		struct
+		{
+			uint8_t pad_49[0x6];
+			uint8_t results_counts_done;    /* 48F1 */
+		};
+		/* bonus_results_count_points, bonus_results_start */
+		struct
+		{
+			uint8_t pad_50[0x7];
+			uint8_t results_boxes_left;    /* 48F0 */
+		};
+		/* bonus_results_place_next */
+		struct
+		{
+			uint8_t pad_51[0x6];
+			uint8_t placed_result;    /* 48F1 */
+			uint8_t placed_count;    /* 48F0 */
+		};
+		/* bonus_results_read_places */
+		struct
+		{
+			uint8_t pad_52[0x4];
+			uint8_t results_lisa_place;    /* 48F3 */
+			uint8_t results_bart_place;    /* 48F2 */
+			uint8_t results_homer_place;    /* 48F1 */
+			uint8_t results_marge_place;    /* 48F0 */
+		};
+		/* bonus_show_player_portraits */
+		struct
+		{
+			uint8_t pad_53[0x6];
+			uint8_t bonus_portrait_player;    /* 48F1 */
+		};
+		/* boxes_overlap */
+		struct
+		{
+			uint16_t box_distance;    /* 48F6 */
+			int16_t box_x_offset;    /* 48F4 */
+		};
+		/* burns_breakout_break_wall */
+		struct
+		{
+			uint8_t pad_54[0x6];
+			uint8_t wall_tiles_left;    /* 48F1 */
+			uint8_t wall_rows_left;    /* 48F0 */
+		};
+		/* burns_held_part_run */
+		struct
+		{
+			uint8_t pad_55[0x6];
+			int16_t held_part_dx;    /* 48F0 */
+		};
+		/* burns_robot_decide, burns_robot_start_attack */
+		struct
+		{
+			uint8_t pad_56[0x7];
+			uint8_t chosen_attack;    /* 48F0 */
+		};
+		/* burns_robot_fire_shot */
+		struct
+		{
+			uint8_t pad_57[0x6];
+			int16_t shot_speed;    /* 48F0 */
+		};
+		/* burns_robot_lob_throw */
+		struct
+		{
+			uint8_t pad_58[0x4];
+			int16_t lob_speed;    /* 48F2 */
+		};
+		/* burns_robot_run */
+		struct
+		{
+			uint8_t pad_59[0x6];
+			int16_t wall_probe_dx;    /* 48F0 */
+		};
+		/* burns_robot_walk_to_maggie */
+		struct
+		{
+			uint8_t pad_60[0x6];
+			int16_t stagger_speed;    /* 48F0 */
+		};
+		/* camera */
+		struct
+		{
+			uint8_t pad_61[0x6];
+			int16_t camera_scaled_move;    /* 48F0 */
+		};
+		/* camera, layer_scroll_move */
+		struct
+		{
+			uint8_t pad_62[0x2];
+			int16_t layer_move_y;    /* 48F4 */
+			int16_t layer_move_x;    /* 48F2 */
+		};
+		/* carried_obstacle_check_floor, robot_scrap_keep_on_floor, throwable_follow_floor */
+		struct
+		{
+			uint8_t pad_63[0x5];
+			uint8_t thrown_cell_priority;    /* 48F2 */
+			uint8_t thrown_cell_ahead;    /* 48F1 */
+			uint8_t thrown_cell_here;    /* 48F0 */
+		};
+		/* cemetery_scroll_slow_down */
+		struct
+		{
+			uint8_t pad_64[0x6];
+			uint8_t cemetery_floor_cells_left;    /* 48F1 */
+			uint8_t cemetery_floor_rows_left;    /* 48F0 */
+		};
+		/* charging_scenery_start, moes_street_scenery_dropper_start, platform_scenery */
+		struct
+		{
+			uint8_t pad_65[0x7];
+			uint8_t scenery_floor_column;    /* 48F0 */
+		};
+		/* check_floor */
+		struct
+		{
+			uint8_t pad_66[0x5];
+			uint8_t floor_cell_probe;    /* 48F2 */
+			uint8_t floor_cell_ahead;    /* 48F1 */
+			uint8_t floor_cell_here;    /* 48F0 */
+		};
+		/* check_hits_with_enemies, collide_players_with_enemies */
+		struct
+		{
+			uint8_t pad_67[0x6];
+			uint8_t hit_check_enemies_left;    /* 48F1 */
+		};
+		/* check_skip */
+		struct
+		{
+			uint8_t pad_68[0x7];
+			uint8_t skip_player;    /* 48F0 */
+		};
+		/* cloud_devil_steer, flying_saxophone_steer */
+		struct
+		{
+			uint8_t pad_69[0x7];
+			int8_t steer_dy_high;    /* 48F0 */
+		};
+		/* collide_players_with_child_objects */
+		struct
+		{
+			uint8_t pad_70[0x4];
+			uint8_t hit_check_children_left;    /* 48F3 */
+		};
+		/* collide_players_with_child_objects, collide_players_with_enemies, collide_players_with_list_1_objects, collide_players_with_players */
+		struct
+		{
+			uint8_t pad_71[0x7];
+			uint8_t hit_check_players_left;    /* 48F0 */
+		};
+		/* collide_players_with_list_1_objects, unused_collide_with_list_1_objects */
+		struct
+		{
+			uint8_t pad_72[0x5];
+			uint8_t hit_check_list_1_left;    /* 48F2 */
+		};
+		/* demo */
+		struct
+		{
+			uint8_t pad_73[0x6];
+			uint8_t demo_player_bits;    /* 48F1 */
+			uint8_t demo_player;    /* 48F0 */
+		};
+		/* descent_balloon_release, fat_goon_jump_in_jump, fat_goon_reach, fat_goon_walk_in_steps, fireman_goon, goon_balloon_set_up, goon_follow_floor, goon_hat_floor_priority, goon_reach_floor_level, goon_walk_in_set_up, goon_walk_up_reach_floor, hat_goon_jump_in_fly, stage_8_boss_move, stage_boss_follow_floor, umbrella_goon_float_down_set_up, zombie_setup */
+		struct
+		{
+			uint8_t pad_74[0x7];
+			uint8_t priority_bits;    /* 48F0 */
+		};
+		/* draw_map_column, fill_floor_map_column */
+		struct
+		{
+			uint8_t pad_75[0x4];
+			uint16_t column_map_cell;    /* 48F2 */
+			uint8_t block_tile_column;    /* 48F1 */
+			uint8_t map_column_blocks_left;    /* 48F0 */
+		};
+		/* draw_map_row, fill_floor_map_row */
+		struct
+		{
+			uint8_t pad_76[0x2];
+			uint16_t map_next_scroll;    /* 48F4 */
+			uint8_t pad_77[0x2];
+			uint8_t map_row_blocks_left;    /* 48F1 */
+			uint8_t block_tile_row;    /* 48F0 */
+		};
+		/* draw_object */
+		struct
+		{
+			uint8_t pad_78[0x1];
+			uint8_t drawn_animation_flags;    /* 48F6 */
+			uint8_t pad_79[0x4];
+			uint8_t frame_marked;    /* 48F1 */
+		};
+		/* draw_object, write_object_sprites */
+		struct
+		{
+			uint8_t draw_shadow_sprite;    /* 48F7 */
+			uint8_t pad_80[0x2];
+			uint8_t frame_attributes;    /* 48F4 */
+			uint8_t sprite_slot;    /* 48F3 */
+			uint8_t frame_sprites_left;    /* 48F2 */
+		};
+		/* draw_tile_picture */
+		struct
+		{
+			uint8_t pad_81[0x3];
+			uint8_t picture_blank;    /* 48F4 */
+			uint8_t picture_colour;    /* 48F3 */
+			uint8_t picture_rows_left;    /* 48F2 */
+			uint8_t picture_columns_left;    /* 48F1 */
+			uint8_t picture_width;    /* 48F0 */
+		};
+		/* dreamland_boss_chain_head_choose_lash */
+		struct
+		{
+			uint8_t pad_82[0x7];
+			uint8_t lash_number;    /* 48F0 */
+		};
+		/* dreamland_boss_chain_head_follow_path */
+		struct
+		{
+			uint8_t pad_83[0x6];
+			uint8_t path_distance;    /* 48F1 */
+		};
+		/* dreamland_boss_chain_setup */
+		struct
+		{
+			uint8_t pad_84[0x3];
+			uint8_t chain_pieces_left;    /* 48F4 */
+			uint16_t chain_head_link;    /* 48F2 */
+		};
+		/* dreamland_boss_chain_shift_offset */
+		struct
+		{
+			uint8_t pad_85[0x6];
+			uint16_t chain_offset_biased;    /* 48F0 */
+		};
+		/* eeprom */
+		struct
+		{
+			uint8_t pad_86[0x5];
+			uint8_t eeprom_sum_address;    /* 48F2 */
+			uint16_t eeprom_total;    /* 48F0 */
+		};
+		struct
+		{
+			uint8_t pad_87[0x6];
+			uint8_t eeprom_total_low;    /* 48F1 */
+			uint8_t eeprom_total_high;    /* 48F0 */
+		};
+		/* eeprom_test */
+		struct
+		{
+			uint8_t pad_88[0x7];
+			uint8_t eeprom_test_address;    /* 48F0 */
+		};
+		/* end_game */
+		struct
+		{
+			uint8_t pad_89[0x7];
+			uint8_t players_going_on;    /* 48F0 */
+		};
+		/* enemy_look_at_target */
+		struct
+		{
+			uint8_t pad_90[0x7];
+			uint8_t target_left_bit;    /* 48F0 */
+		};
+		/* enemy_think */
+		struct
+		{
+			uint8_t pad_91[0x6];
+			uint16_t previous_target;    /* 48F0 */
+		};
+		/* fat_goon_grab, goon_grab_try, zombie_grab_reach */
+		struct
+		{
+			uint8_t pad_92[0x7];
+			uint8_t grab_facing;    /* 48F0 */
+		};
+		/* fat_goon_reach, fat_goon_walk_in_steps, goon_follow_floor, goon_reach_floor_level, goon_walk_up_reach_floor */
+		struct
+		{
+			uint8_t pad_93[0x6];
+			uint8_t cell_seen;    /* 48F1 */
+		};
+		/* find_layer_column, find_layer_row */
+		struct
+		{
+			uint8_t pad_94[0x6];
+			uint16_t map_place_offset;    /* 48F0 */
+		};
+		/* floor_blocker_write_cells, moes_street_scenery_dropper_write_floor, obstacle_raise_floor, obstacle_restore_floor, platform_scenery, scenery_block_floor */
+		struct
+		{
+			uint8_t pad_95[0x3];
+			uint8_t floor_columns_left;    /* 48F4 */
+		};
+		/* football_player_run, football_player_start_charge */
+		struct
+		{
+			uint8_t pad_96[0x7];
+			uint8_t players_share;    /* 48F0 */
+		};
+		/* game_finish */
+		struct
+		{
+			uint8_t pad_97[0x7];
+			uint8_t finish_scores_left;    /* 48F0 */
+		};
+		/* game_start_draw_portraits */
+		struct
+		{
+			uint8_t pad_98[0x5];
+			uint8_t portrait_rows_left;    /* 48F2 */
+			uint8_t portrait_columns_left;    /* 48F1 */
+			uint8_t portrait_number;    /* 48F0 */
+		};
+		/* game_start_join_players */
+		struct
+		{
+			uint8_t pad_99[0x6];
+			uint8_t join_slot_bit;    /* 48F1 */
+			uint8_t join_bit_or_slots;    /* 48F0 */
+		};
+		/* game_start_portraits */
+		struct
+		{
+			uint8_t pad_100[0x6];
+			uint8_t portrait_players_left;    /* 48F1 */
+		};
+		/* game_start_portraits, game_start_run_portraits */
+		struct
+		{
+			uint8_t pad_101[0x7];
+			uint8_t portrait_player_bit;    /* 48F0 */
+		};
+		/* heavy_obstacle_update, obstacle_update */
+		struct
+		{
+			uint8_t pad_102[0x7];
+			uint8_t points_player_bits;    /* 48F0 */
+		};
+		/* high_scores_print_entries */
+		struct
+		{
+			uint8_t pad_103[0x4];
+			uint8_t table_digit_shown;    /* 48F3 */
+			uint8_t table_characters_left;    /* 48F2 */
+			uint8_t table_entries_left;    /* 48F1 */
+			uint8_t table_place;    /* 48F0 */
+		};
+		/* high_scores_wave_out */
+		struct
+		{
+			uint8_t pad_104[0x6];
+			uint8_t table_wave_offset;    /* 48F1 */
+			uint8_t wave_lines_left;    /* 48F0 */
+		};
+		/* insert_high_score, name_entry_save, player_join */
+		struct
+		{
+			uint8_t pad_105[0x6];
+			uint16_t new_high_score;    /* 48F0 */
+		};
+		/* krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area */
+		struct
+		{
+			uint8_t pad_106[0x5];
+			uint16_t area_next_x;    /* 48F1 */
+			uint8_t area_next_x_high;    /* 48F0 */
+		};
+		struct
+		{
+			uint8_t pad_107[0x6];
+			uint8_t area_next_x_pixels;    /* 48F1 */
+		};
+		/* krusty_balloon_keep_in_arena_y, stage_7_boss_keep_in_y */
+		struct
+		{
+			uint8_t pad_108[0x5];
+			uint16_t area_next_y;    /* 48F1 */
+			uint8_t area_next_y_high;    /* 48F0 */
+		};
+		struct
+		{
+			uint8_t pad_109[0x6];
+			uint8_t area_next_y_pixels;    /* 48F1 */
+		};
+		/* layer_scroll_move */
+		struct
+		{
+			uint8_t pad_110[0x3];
+			int8_t layer_move_y_high;    /* 48F4 */
+			uint8_t pad_111[0x1];
+			int8_t layer_move_x_high;    /* 48F2 */
+		};
+		/* move_objects */
+		struct
+		{
+			uint8_t pad_112[0x1];
+			uint8_t move_slots_left;    /* 48F6 */
+			uint8_t pad_113[0x2];
+			int16_t camera_move_y;    /* 48F2 */
+			int16_t camera_move_x;    /* 48F0 */
+		};
+		/* name_entry_edit_initials */
+		struct
+		{
+			uint8_t pad_114[0x6];
+			uint8_t initials_left;    /* 48F1 */
+		};
+		/* name_entry_save, player_join */
+		struct
+		{
+			uint8_t pad_115[0x2];
+			uint8_t new_high_score_player;    /* 48F5 */
+			uint16_t new_high_score_points;    /* 48F3 */
+			uint8_t new_high_score_initial_3;    /* 48F2 */
+			uint8_t new_high_score_initial_2;    /* 48F1 */
+			uint8_t new_high_score_initial_1;    /* 48F0 */
+		};
+		/* name_entry_set_up */
+		struct
+		{
+			uint8_t pad_116[0x3];
+			uint8_t players_ranked;    /* 48F4 */
+			uint16_t maggie_x_offset;    /* 48F2 */
+			uint8_t entry_digit_state;    /* 48F1 */
+		};
+		/* name_entry_set_up, name_entry_type_initials */
+		struct
+		{
+			uint8_t pad_117[0x7];
+			uint8_t entry_player;    /* 48F0 */
+		};
+		/* obstacle_raise_floor */
+		struct
+		{
+			uint8_t pad_118[0x2];
+			uint8_t floor_raise_steps;    /* 48F5 */
+		};
+		/* obstacle_rebound_fall */
+		struct
+		{
+			uint8_t pad_119[0x7];
+			int8_t rebound_x_speed_high;    /* 48F0 */
+		};
+		/* palette_effect */
+		struct
+		{
+			uint8_t pad_120[0x7];
+			uint8_t palette_effect_colours_left;    /* 48F0 */
+		};
+		/* palette_job */
+		struct
+		{
+			uint8_t pad_121[0x6];
+			uint8_t palette_fade_colours_left;    /* 48F1 */
+			uint8_t palette_fade_brightens;    /* 48F0 */
+		};
+		/* palette_job_clear */
+		struct
+		{
+			uint8_t pad_122[0x6];
+			uint8_t palette_clear_bits;    /* 48F1 */
+			uint8_t palette_clear_range;    /* 48F0 */
+		};
+		/* palette_job_load_sets */
+		struct
+		{
+			uint8_t pad_123[0x6];
+			uint8_t palette_loads_left;    /* 48F1 */
+			uint8_t palette_loads_wanted;    /* 48F0 */
+		};
+		/* player_attack_end, player_team, player_team_move, player_walk */
+		struct
+		{
+			uint8_t pad_124[0x5];
+			uint8_t team_animation_base;    /* 48F2 */
+		};
+		/* player_check_motion, player_floor_against_height */
+		struct
+		{
+			uint8_t pad_125[0x5];
+			uint8_t player_floor_priority;    /* 48F2 */
+		};
+		/* player_check_screen_edges */
+		struct
+		{
+			uint8_t pad_126[0x7];
+			uint8_t edge_floor_priority;    /* 48F0 */
+		};
+		/* player_find_entry_floor */
+		struct
+		{
+			uint8_t pad_127[0x5];
+			uint8_t entry_places_left;    /* 48F2 */
+		};
+		/* player_find_entry_floor, player_run */
+		struct
+		{
+			uint8_t pad_128[0x4];
+			int8_t entry_floor_height;    /* 48F3 */
+		};
+		/* player_next_height_against_floor */
+		struct
+		{
+			uint8_t pad_129[0x5];
+			int8_t z_speed_sign;    /* 48F2 */
+		};
+		/* player_run */
+		struct
+		{
+			uint8_t pad_130[0x6];
+			uint8_t entry_tries_left;    /* 48F1 */
+		};
+		/* player_team_move */
+		struct
+		{
+			uint8_t pad_131[0x7];
+			uint8_t team_attack_pressed;    /* 48F0 */
+		};
+		/* player_walk */
+		struct
+		{
+			uint8_t pad_132[0x4];
+			uint8_t walk_facing;    /* 48F3 */
+		};
+		/* players_update_second_sprites */
+		struct
+		{
+			uint8_t pad_133[0x7];
+			uint8_t second_sprites_left;    /* 48F0 */
+		};
+		/* post_bonus_2_scene_show, stage_end_show_players */
+		struct
+		{
+			uint8_t pad_134[0x6];
+			uint8_t shown_player_bit;    /* 48F1 */
+			uint8_t shown_player;    /* 48F0 */
+		};
+		/* print_check_result */
+		struct
+		{
+			uint8_t pad_135[0x7];
+			uint8_t result_letters_left;    /* 48F0 */
+		};
+		/* print_hex_word, print_rom_sum, test_print_rom */
+		struct
+		{
+			uint8_t pad_136[0x7];
+			uint8_t hex_colour;    /* 48F0 */
+		};
+		/* ram_rom_check */
+		struct
+		{
+			uint8_t pad_137[0x5];
+			uint8_t check_wait_loops;    /* 48F2 */
+		};
+		/* robot_put_in_pieces */
+		struct
+		{
+			uint8_t pad_138[0x3];
+			uint8_t robot_pieces_left;    /* 48F4 */
+		};
+		/* shaking_scenery_drop_food */
+		struct
+		{
+			uint8_t pad_139[0x7];
+			uint8_t food_state;    /* 48F0 */
+		};
+		/* sort_objects_by_depth */
+		struct
+		{
+			uint8_t pad_140[0x5];
+			uint8_t sort_slots_left;    /* 48F2 */
+			uint8_t next_sprite_number;    /* 48F1 */
+			uint8_t depth_rows_left;    /* 48F0 */
+		};
+		/* stage_2_end_players_look_around, stage_2_end_put_players, stage_end_put_jumpers */
+		struct
+		{
+			uint8_t pad_141[0x6];
+			uint8_t scene_player;    /* 48F1 */
+			uint8_t scene_player_bit;    /* 48F0 */
+		};
+		/* stage_3_boss_move, stage_boss_turn_toward */
+		struct
+		{
+			uint8_t pad_142[0x7];
+			uint8_t turning_direction;    /* 48F0 */
+		};
+		/* stage_7_boss_order_throws */
+		struct
+		{
+			uint8_t pad_143[0x6];
+			uint8_t helper_throws_left;    /* 48F1 */
+			uint8_t throw_helper;    /* 48F0 */
+		};
+		/* stage_7_boss_put_in */
+		struct
+		{
+			uint8_t pad_144[0x7];
+			uint8_t boss_helper_number;    /* 48F0 */
+		};
+		/* stage_7_end_board, stage_7_end_take_off, stage_8_start_show */
+		struct
+		{
+			uint8_t pad_145[0x6];
+			uint8_t rider_bits;    /* 48F1 */
+			uint8_t scene_riders_left;    /* 48F0 */
+		};
+		/* stage_7_end_move_riders, stage_7_end_zoom_riders, stage_8_start_descend, stage_8_start_stop */
+		struct
+		{
+			uint8_t pad_146[0x7];
+			uint8_t scene_objects_left;    /* 48F0 */
+		};
+		/* stage_7_scene_lift */
+		struct
+		{
+			uint8_t pad_147[0x7];
+			uint8_t lift_items_left;    /* 48F0 */
+		};
+		/* stage_7_scene_move_chain, stage_7_scene_put_chain */
+		struct
+		{
+			uint8_t pad_148[0x7];
+			uint8_t chain_links_left;    /* 48F0 */
+		};
+		/* stage_7_scene_set_up */
+		struct
+		{
+			uint8_t pad_149[0x6];
+			int16_t scene_x_offset;    /* 48F0 */
+		};
+		/* stage_8_boss_bomb_throw */
+		struct
+		{
+			uint8_t pad_150[0x7];
+			int8_t bomb_spread;    /* 48F0 */
+		};
+		/* stage_8_boss_run_around, stage_8_boss_throw */
+		struct
+		{
+			uint8_t pad_151[0x7];
+			uint8_t bombs_left;    /* 48F0 */
+		};
+		/* stage_8_end_reunion */
+		struct
+		{
+			uint8_t pad_152[0x6];
+			uint8_t reunion_player_bits;    /* 48F1 */
+			uint8_t reunion_player;    /* 48F0 */
+		};
+		/* stage_8_start_show */
+		struct
+		{
+			uint8_t pad_153[0x5];
+			uint8_t rider_kind;    /* 48F2 */
+		};
+		/* stage_end_put_jumpers */
+		struct
+		{
+			uint8_t pad_154[0x5];
+			uint8_t jumper_order;    /* 48F2 */
+		};
+		/* start_object_from_setup */
+		struct
+		{
+			uint8_t pad_155[0x7];
+			uint8_t setup_attributes;    /* 48F0 */
+		};
+		/* story */
+		struct
+		{
+			uint8_t pad_156[0x6];
+			uint8_t story_player_bits;    /* 48F1 */
+			uint8_t story_players_left;    /* 48F0 */
+		};
+		/* teacup_goon */
+		struct
+		{
+			uint8_t pad_157[0x6];
+			uint8_t ride_part_angle;    /* 48F1 */
+			uint8_t ride_parts_left;    /* 48F0 */
+		};
+		/* test_color_check_draw */
+		struct
+		{
+			uint8_t pad_158[0x5];
+			uint8_t colour_block_tiles_left;    /* 48F2 */
+			uint8_t colour_block_rows_left;    /* 48F1 */
+			uint8_t colour_blocks_left;    /* 48F0 */
+		};
+		/* test_color_check_draw_ramp */
+		struct
+		{
+			uint8_t pad_159[0x6];
+			uint8_t ramp_rows_left;    /* 48F1 */
+			uint8_t ramp_colours_left;    /* 48F0 */
+		};
+		/* test_io_check_draw_bit */
+		struct
+		{
+			uint8_t pad_160[0x6];
+			uint8_t test_io_unread_byte;    /* 48F1 */
+		};
+		/* test_io_check_run */
+		struct
+		{
+			uint8_t pad_161[0x7];
+			uint8_t test_coin_bits;    /* 48F0 */
+		};
+		/* test_options_open, test_print_coinage */
+		struct
+		{
+			uint8_t pad_162[0x7];
+			uint8_t test_coinage_line;    /* 48F0 */
+		};
+		/* test_rom_check_sum_sprites */
+		struct
+		{
+			uint8_t pad_163[0x7];
+			uint8_t sprite_rom_passes_left;    /* 48F0 */
+		};
+		/* test_rom_check_sum_sprites, test_sum_sprite_rom */
+		struct
+		{
+			uint8_t pad_164[0x1];
+			uint8_t sprite_rom_address_bottom;    /* 48F6 */
+			uint16_t sprite_rom_address;    /* 48F4 */
+		};
+		/* test_sum_sprite_rom */
+		struct
+		{
+			uint8_t pad_165[0x1];
+			uint16_t sprite_rom_address_low;    /* 48F5 */
+			uint8_t sprite_rom_address_high;    /* 48F4 */
+		};
+		struct
+		{
+			uint8_t pad_166[0x2];
+			uint8_t sprite_rom_address_middle;    /* 48F5 */
+		};
+		/* unused_show_debug_values */
+		struct
+		{
+			uint8_t pad_167[0x6];
+			uint16_t debug_value;    /* 48F0 */
+		};
+		struct
+		{
+			uint8_t pad_168[0x6];
+			uint8_t debug_value_low;    /* 48F1 */
+			uint8_t debug_value_high;    /* 48F0 */
+		};
+		/* wrestler_approach */
+		struct
+		{
+			uint8_t pad_169[0x7];
+			uint8_t attack_roll;    /* 48F0 */
+		};
+		/* write_object_sprites */
+		struct
+		{
+			uint8_t pad_170[0x2];
+			uint8_t sprite_flipped;    /* 48F5 */
+			uint8_t pad_171[0x4];
+			uint8_t zoom_offset_negative;    /* 48F0 */
+		};
+	};
+	union
+	{
+		/* chain_link_offset */
+		uint8_t chain_quarter_direction;    /* 48EF */
+		/* orbit_offset */
+		uint8_t orbit_quarter_angle;    /* 48EF */
+	};
+	union
+	{
+		/* boss_shade_by_vitality */
+		uint8_t shade_vitality_over;    /* 48EE */
+		/* chain_link_offset */
+		struct
+		{
+			uint8_t pad_172[0x1];
+			uint16_t chain_direction_and_distance;    /* 48EC */
+		};
+		struct
+		{
+			uint8_t pad_173[0x1];
+			uint8_t chain_distance;    /* 48ED */
+			uint8_t chain_direction;    /* 48EC */
+		};
+		/* direction_to */
+		struct
+		{
+			uint8_t pad_174[0x1];
+			int8_t direction_dy_sign;    /* 48ED */
+			int8_t direction_dx_sign;    /* 48EC */
+		};
+		/* enemy_target_nearest_player, find_nearest_player */
+		struct
+		{
+			uint8_t pad_175[0x1];
+			uint16_t nearest_player_distance;    /* 48EC */
+		};
+		/* find_nearest_player */
+		struct
+		{
+			uint8_t pad_176[0x2];
+			uint8_t nearest_player_distance_high;    /* 48EC */
+		};
+		/* floor */
+		struct
+		{
+			uint8_t floor_offset_y_fraction;    /* 48EE */
+			int8_t floor_offset_y_pixels;    /* 48ED */
+		};
+		/* floor, floor_cell_at */
+		int16_t floor_offset_y;    /* 48ED */
+		/* floor_cell_at */
+		struct
+		{
+			uint8_t pad_177[0x1];
+			uint16_t floor_place_y;    /* 48EC */
+		};
+		struct
+		{
+			uint8_t pad_178[0x2];
+			uint8_t floor_offset_y_sign;    /* 48EC */
+		};
+		/* orbit_offset */
+		struct
+		{
+			uint8_t pad_179[0x1];
+			uint16_t orbit_angle_and_radius;    /* 48EC */
+		};
+		struct
+		{
+			uint8_t pad_180[0x1];
+			uint8_t orbit_radius;    /* 48ED */
+			uint8_t orbit_angle;    /* 48EC */
+		};
+		/* scaled_sine_from_table, walk_sine_from_table */
+		struct
+		{
+			uint8_t pad_181[0x2];
+			uint8_t sine_direction;    /* 48EC */
+		};
+		/* wave_sine */
+		struct
+		{
+			uint8_t pad_182[0x1];
+			int16_t wave_sine_value;    /* 48EC */
+		};
+		struct
+		{
+			uint8_t pad_183[0x1];
+			uint8_t wave_sine_low;    /* 48ED */
+			uint8_t wave_sine_high;    /* 48EC */
+		};
+	};
+	union
+	{
+		/* blank_absent_player */
+		struct
+		{
+			uint8_t blank_player;    /* 48EB */
+			uint8_t blank_rows_left;    /* 48EA */
+			uint8_t blank_columns_left;    /* 48E9 */
+			uint8_t blank_width;    /* 48E8 */
+		};
+		/* boss_shade_by_vitality */
+		struct
+		{
+			uint8_t pad_184[0x1];
+			uint8_t shade_new_level;    /* 48EA */
+			uint16_t shade_arguments;    /* 48E8 */
+		};
+		struct
+		{
+			uint8_t pad_185[0x2];
+			uint8_t shade_effect_row;    /* 48E9 */
+			uint8_t shade_vitality_step;    /* 48E8 */
+		};
+		/* brighten_colour, darken_colour */
+		struct
+		{
+			uint16_t fade_colour;    /* 48EA */
+			uint16_t fade_steps;    /* 48E8 */
+		};
+		struct
+		{
+			uint8_t fade_colour_low;    /* 48EB */
+			uint8_t fade_colour_high;    /* 48EA */
+			uint8_t fade_steps_low;    /* 48E9 */
+			uint8_t fade_steps_high;    /* 48E8 */
+		};
+		/* burns_robot_place_part */
+		struct
+		{
+			int16_t part_dx;    /* 48EA */
+			uint8_t pad_186[0x1];
+			uint8_t placed_part_number;    /* 48E8 */
+		};
+		uint8_t part_dx_low;    /* 48EB */
+		/* cap_fall_and_land, dreamland_boss_fall */
+		struct
+		{
+			uint8_t pad_187[0x2];
+			uint16_t land_at_height;    /* 48E8 */
+		};
+		/* chain_link_offset */
+		struct
+		{
+			uint8_t chain_link_dz_low;    /* 48EB */
+			uint8_t chain_link_dz_high;    /* 48EA */
+			uint8_t chain_link_dx_low;    /* 48E9 */
+			uint8_t chain_link_dx_high;    /* 48E8 */
+		};
+		/* chain_link_offset, dreamland_boss_chain_lead */
+		struct
+		{
+			int16_t chain_link_dz;    /* 48EA */
+			int16_t chain_link_dx;    /* 48E8 */
+		};
+		/* clear_child_objects, clear_enemy_objects, clear_list_1_objects */
+		struct
+		{
+			uint8_t pad_188[0x2];
+			uint8_t cleared_object_words_left;    /* 48E9 */
+			uint8_t cleared_objects_left;    /* 48E8 */
+		};
+		/* clear_object_sprites */
+		struct
+		{
+			uint8_t pad_189[0x3];
+			uint8_t clear_slots_left;    /* 48E8 */
+		};
+		/* clear_objects */
+		struct
+		{
+			uint8_t pad_190[0x3];
+			uint8_t cleared_words_left;    /* 48E8 */
+		};
+		/* direction_to */
+		struct
+		{
+			uint16_t direction_dy;    /* 48EA */
+			uint16_t direction_dx;    /* 48E8 */
+		};
+		struct
+		{
+			uint8_t direction_dy_low;    /* 48EB */
+			uint8_t direction_dy_high;    /* 48EA */
+			uint8_t direction_dx_low;    /* 48E9 */
+			uint8_t direction_dx_high;    /* 48E8 */
+		};
+		/* find_free_object_from_4d40, take_free_object */
+		struct
+		{
+			uint8_t pad_191[0x2];
+			uint16_t free_slot_sprites;    /* 48E8 */
+		};
+		/* find_layer_column, find_layer_row, find_map_block */
+		struct
+		{
+			uint8_t pad_192[0x3];
+			uint8_t map_layer;    /* 48E8 */
+		};
+		/* floor */
+		struct
+		{
+			uint8_t pad_193[0x1];
+			uint8_t floor_offset_x_fraction;    /* 48EA */
+			int8_t floor_offset_x_pixels;    /* 48E9 */
+		};
+		/* floor, floor_cell_at */
+		struct
+		{
+			uint8_t pad_194[0x1];
+			int16_t floor_offset_x;    /* 48E9 */
+		};
+		/* floor_cell_at */
+		struct
+		{
+			uint8_t pad_195[0x2];
+			uint16_t floor_cell_column;    /* 48E8 */
+		};
+		struct
+		{
+			uint8_t pad_196[0x2];
+			uint8_t floor_cell_column_low;    /* 48E9 */
+			uint8_t floor_offset_x_sign;    /* 48E8 */
+		};
+		/* give_hit */
+		struct
+		{
+			uint8_t pad_197[0x3];
+			uint8_t hit_damage;    /* 48E8 */
+		};
+		/* high_score_rank */
+		struct
+		{
+			uint8_t pad_198[0x1];
+			uint8_t high_score_place_found;    /* 48EA */
+			uint16_t ranked_score;    /* 48E8 */
+		};
+		/* insert_high_score */
+		struct
+		{
+			uint8_t pad_199[0x1];
+			uint8_t high_score_words_left;    /* 48EA */
+			uint8_t high_score_moved_place;    /* 48E9 */
+			uint8_t new_high_score_place;    /* 48E8 */
+		};
+		/* load_palettes */
+		struct
+		{
+			uint8_t pad_200[0x2];
+			uint8_t palette_colours_left;    /* 48E9 */
+			uint8_t palettes_to_load;    /* 48E8 */
+		};
+		/* name_entry_rank_players */
+		struct
+		{
+			uint16_t rank_other_score;    /* 48EA */
+			uint8_t rank_other_place;    /* 48E9 */
+			uint8_t rank_place;    /* 48E8 */
+		};
+		/* orbit_offset */
+		struct
+		{
+			uint8_t orbit_y_offset_low;    /* 48EB */
+			uint8_t orbit_y_offset_high;    /* 48EA */
+			uint8_t orbit_x_offset_low;    /* 48E9 */
+			uint8_t orbit_x_offset_high;    /* 48E8 */
+		};
+		/* orbit_offset, teacup_goon */
+		struct
+		{
+			int16_t orbit_y_offset;    /* 48EA */
+			int16_t orbit_x_offset;    /* 48E8 */
+		};
+		/* place_child_object */
+		struct
+		{
+			uint8_t pad_201[0x2];
+			int16_t child_dx;    /* 48E8 */
+		};
+		/* print_game_text */
+		struct
+		{
+			uint8_t pad_202[0x3];
+			uint8_t game_text_colour;    /* 48E8 */
+		};
+		/* print_sprite_letter, put_sprite, unused_print_sprite_code */
+		struct
+		{
+			uint8_t pad_203[0x2];
+			uint16_t sprite_text_code;    /* 48E8 */
+		};
+		/* request */
+		struct
+		{
+			uint8_t pad_204[0x1];
+			uint8_t palette_request_saved_bank;    /* 48EA */
+		};
+		/* request, request_palette_fade, request_white_flash */
+		struct
+		{
+			uint8_t pad_205[0x2];
+			uint16_t palette_request_word;    /* 48E8 */
+		};
+		struct
+		{
+			uint8_t pad_206[0x2];
+			uint8_t palette_request_argument;    /* 48E9 */
+			uint8_t palette_request_bits;    /* 48E8 */
+		};
+		/* request_palette_fade */
+		uint16_t palette_fade_ranges;    /* 48EA */
+		struct
+		{
+			uint8_t palette_fade_ranges_low;    /* 48EB */
+			uint8_t palette_fade_ranges_high;    /* 48EA */
+		};
+		/* request_white_flash */
+		uint16_t white_flash_priorities;    /* 48EA */
+		struct
+		{
+			uint8_t white_flash_priorities_low;    /* 48EB */
+			uint8_t white_flash_priorities_high;    /* 48EA */
+		};
+		/* test_sum_tile_rom */
+		struct
+		{
+			uint8_t pad_207[0x3];
+			uint8_t tile_rom_pages_left;    /* 48E8 */
+		};
+		/* unused_print_sprite_code */
+		struct
+		{
+			uint8_t pad_208[0x1];
+			uint8_t sprite_code_index;    /* 48EA */
+		};
+		/* unused_take_floor_height_and_priority, unused_take_floor_priority */
+		struct
+		{
+			uint8_t pad_209[0x3];
+			uint8_t floor_priority_bits;    /* 48E8 */
+		};
+		/* wave_sine */
+		struct
+		{
+			uint8_t pad_210[0x1];
+			uint8_t wave_sine_quarter;    /* 48EA */
+			uint8_t wave_sine_size;    /* 48E9 */
+			uint8_t wave_sine_angle;    /* 48E8 */
+		};
+		/* write_object_sprites */
+		struct
+		{
+			uint8_t zoom_offset;    /* 48EB */
+			uint16_t zoomed_object;    /* 48E9 */
+		};
+	};
+	int16_t players_push_y;    /* 48E6 */
+	int16_t players_push_x;    /* 48E4 */
+	uint16_t cemetery_scroll_speed;    /* 48E2 */
+	int16_t camera_y_speed;    /* 48E0 */
+	int16_t camera_x_speed;    /* 48DE */
+	uint8_t pad_211[0x2];
+	uint16_t layer_b_offset_y;    /* 48DA */
+	uint16_t layer_b_last_scroll_y;    /* 48D8 */
+	uint8_t layer_b_scroll_y_fraction;    /* 48D7 */
+	uint16_t layer_b_scroll_y;    /* 48D5 */
+	uint16_t layer_b_offset_x;    /* 48D3 */
+	uint16_t layer_b_last_scroll_x;    /* 48D1 */
+	uint8_t pad_212[0x1];
+	uint16_t layer_b_scroll_x;    /* 48CE */
+	uint16_t layer_a_offset_y2;    /* 48CC */
+	uint16_t layer_a_offset_y;    /* 48CA */
+	uint16_t layer_a_last_scroll_y;    /* 48C8 */
+	uint8_t pad_213[0x1];
+	uint16_t layer_a_scroll_y;    /* 48C5 */
+	uint16_t layer_a_offset_x;    /* 48C3 */
+	uint16_t layer_a_last_scroll_x;    /* 48C1 */
+	uint8_t pad_214[0x1];
+	uint16_t layer_a_scroll_x;    /* 48BE */
+	uint16_t last_cemetery_scroll_low;    /* 48BC */
+	uint8_t last_cemetery_scroll_high;    /* 48BB */
+	uint8_t cemetery_scroll_fraction;    /* 48BA */
+	uint16_t cemetery_scroll;    /* 48B8 */
+	uint8_t pad_215[0x1];
+	uint16_t last_stage_scroll_y;    /* 48B5 */
+	uint8_t camera_y_fraction;    /* 48B4 */
+	uint16_t camera_y;    /* 48B2 */
+	uint8_t pad_216[0x1];
+	uint16_t last_stage_scroll_x;    /* 48AF */
+	uint8_t camera_x_fraction;    /* 48AE */
+	uint16_t camera_x;    /* 48AC */
+	uint8_t stage_scroll_step;    /* 48AB */
+	uint8_t layer_b_edges_on;    /* 48AA */
+	uint8_t layer_a_edges_on;    /* 48A9 */
+	uint8_t camera_y_held;    /* 48A8 */
+	uint8_t camera_x_held;    /* 48A7 */
+	uint8_t camera_main_layer;    /* 48A6 */
+	uint16_t stage_record_entry;    /* 48A4 */
+	uint8_t block_cells_left;    /* 48A3 */
+	uint8_t floor_pattern;    /* 48A2 */
+	uint8_t floor_pattern_offset;    /* 48A1 */
+	uint16_t entry_start_camera_y;    /* 489F */
+	uint8_t map_bank;    /* 489E */
+	uint8_t layer_rows_on;    /* 489D */
+	uint8_t layer_columns_on;    /* 489C */
+	uint8_t layer_rows_to_draw;    /* 489B */
+	uint8_t layer_columns_to_draw;    /* 489A */
+	uint8_t draw_all_layer_edges;    /* 4899 */
+	uint8_t screen_shake_kind;    /* 4898 */
+	uint8_t screen_shake_on;    /* 4897 */
+	uint8_t screen_shake_step;    /* 4896 */
+	uint8_t screen_shake_frame;    /* 4895 */
+	uint16_t hurry_up_frames;    /* 4893 */
+	uint8_t stage_scrolls_on;    /* 4892 */
+	uint16_t hurry_up_object;    /* 4890 */
+	uint8_t hurry_up_out;    /* 488F */
+	uint8_t cemetery_layer_offset_step;    /* 488E */
+	uint8_t in_cemetery;    /* 488D */
+	uint8_t pad_217[0x1];
+	uint8_t sprite_scroll_y_pad;    /* 488B */
+	uint16_t sprite_scroll_y;    /* 4889 */
+	uint8_t sprite_scroll_x_pad;    /* 4888 */
+	uint16_t sprite_scroll_x;    /* 4886 */
+	uint8_t players_present;    /* 4885 */
+	uint8_t profile_alias_typed;    /* 4884 */
+	uint8_t profile_typed;    /* 4883 */
+	uint8_t stage_cue_timer;    /* 4882 */
+	uint8_t stage_cue;    /* 4881 */
+	uint8_t stage_part;    /* 4880 */
+	uint8_t palette_jobs_left;    /* 487F */
+	uint8_t palette_request_kind;    /* 487E */
+	uint8_t boss_beaten;    /* 487D */
+	uint8_t boss_arrived;    /* 487C */
+	uint8_t bonus_frames;    /* 487B */
+	uint8_t bonus_seconds;    /* 487A */
+	uint8_t objects_frozen;    /* 4879 */
+	uint8_t skip_wait;    /* 4878 */
+	uint8_t title_card_step;    /* 4877 */
+	uint8_t map_area;    /* 4876 */
+	uint8_t map_scene;    /* 4875 */
+	uint16_t spawn_next;    /* 4873 */
+	uint8_t scene_running;    /* 4872 */
+	uint8_t text_colour;    /* 4871 */
+	uint8_t stage_variables;    /* 4870 */
+	uint8_t pad_218[0x4];
+	uint8_t difficulty;    /* 486B */
+	uint8_t gauges_shown;    /* 486A */
+	uint8_t pad_219[0x2];
+	uint8_t scene;    /* 4867 */
+	uint16_t camera_wait_frames;    /* 4865 */
+	uint16_t rank_frames;    /* 4863 */
+	uint8_t rank_time_step;    /* 4862 */
+	uint8_t rank;    /* 4861 */
+	uint8_t play_variables;    /* 4860 */
+	uint8_t flip_screen;    /* 485F */
+	uint8_t demo_number;    /* 485E */
+	uint8_t layer_clear_pending;    /* 485D */
+	uint8_t pad_220[0x1];
+	uint8_t players_joined;    /* 485B */
+	uint8_t lives_per_credit;    /* 485A */
+	uint8_t pad_221[0x1];
+	uint8_t random_number;    /* 4858 */
+	uint8_t player_count;    /* 4857 */
+	uint8_t dma_pending;    /* 4856 */
+	uint8_t sprite_chip_control;    /* 4855 */
+	uint8_t pad_222[0x3];
+	uint8_t coins_inserted;    /* 4851 */
+	uint8_t players_playing;    /* 4850 */
+	uint8_t player_controls[16];    /* 4840 */
+	uint8_t coin_inputs_before;    /* 483F */
+	uint8_t coin_inputs_last;    /* 483E */
+	uint8_t coin_inputs;    /* 483D */
+	uint8_t pad_223[0x1];
+	uint8_t separate_coin_slots;    /* 483B */
+	uint8_t first_credit_extra_coins;    /* 483A */
+	uint8_t four_coin_slots;    /* 4839 */
+	uint16_t credits;    /* 4837 */
+	uint8_t pad_224[0x6];
+	uint16_t slot_4_credits;    /* 482F */
+	uint8_t pad_225[0x6];
+	uint16_t slot_3_credits;    /* 4827 */
+	uint8_t pad_226[0x1];
+	uint8_t slot_2_credits_per_coins;    /* 4825 */
+	uint8_t slot_2_coins_per_credit;    /* 4824 */
+	uint8_t slot_2_counter_time;    /* 4823 */
+	uint8_t slot_2_counter_pulses;    /* 4822 */
+	uint8_t pad_227[0x1];
+	uint16_t slot_2_credits;    /* 481F */
+	uint8_t slot_1_credit_given;    /* 481E */
+	uint8_t slot_1_credits_per_coins;    /* 481D */
+	uint8_t slot_1_coins_per_credit;    /* 481C */
+	uint8_t slot_1_counter_time;    /* 481B */
+	uint8_t slot_1_counter_pulses;    /* 481A */
+	uint8_t slot_1_coins;    /* 4819 */
+	uint16_t slot_credits;    /* 4817 */
+	uint16_t frame_count;    /* 4815 */
+	uint8_t difficulty_setting;    /* 4814 */
+	uint8_t attract_sound;    /* 4813 */
+	uint8_t irq_busy;    /* 4812 */
+	uint8_t in_attract;    /* 4811 */
+	uint8_t board_output;    /* 4810 */
+	uint8_t board_control;    /* 480F */
+	uint8_t window_bank;    /* 480E */
+	uint8_t unused_mode_byte;    /* 480D */
+	union
+	{
+		uint16_t step_timer;    /* 480B */
+		struct
+		{
+			uint8_t pad_228[0x1];
+			uint16_t scene_timer;    /* 480A */
+		};
+	};
+	uint8_t attract_timer;    /* 4809 */
+	uint16_t unused_mode_word;    /* 4807 */
+	uint8_t step_countdown;    /* 4806 */
+	uint8_t step_subphase;    /* 4805 */
+	uint8_t step_phase;    /* 4804 */
+	uint8_t game_step;    /* 4803 */
+	uint8_t mode_phase;    /* 4802 */
+	uint8_t mode_step;    /* 4801 */
+	uint8_t game_mode;    /* 4800 */
+	uint8_t pad_229[0x7FF];
+	uint8_t floor_map;    /* 4000 */
+#endif
+};
+#pragma pack(pop)
+
+_Static_assert(sizeof(struct work_ram) == 0x2000, "struct work_ram is the board's work RAM");
+
+#define ram (*(struct work_ram *)work_ram_bytes())
+#define OBJECT_NUMBER(n) (&ELEMENT(ram.objects, (n)))    /* one of them, from 0 */
 
 #endif

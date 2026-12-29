@@ -3,7 +3,7 @@
  *    Description: each player's second sprite (balloons, thrown things)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,19 +18,19 @@ uint16_t players_update_second_sprites(void)
 	uint8_t heavy_workers = 0, player_state = 0, players_before = 0;
 	uint16_t held = 0;
 
-	object = OBJECT_ADDRESS(0);
+	object = ADDRESS(OBJECT_NUMBER(0));
 	player_second_sprite_run(object);
-	object = OBJECT_ADDRESS(2);
+	object = ADDRESS(OBJECT_NUMBER(2));
 	player_second_sprite_run(object);
-	object = OBJECT_ADDRESS(4);
+	object = ADDRESS(OBJECT_NUMBER(4));
 	player_second_sprite_run(object);
-	player = OBJECT_ADDRESS(6);
+	player = ADDRESS(OBJECT_NUMBER(6));
 	player_second_sprite_run(player);
 	heavy_workers = io_read8(heavy_object_workers);
 	if ((int8_t)heavy_workers >= 2)
 	{
-		second_sprites_left = 4u;
-		player = OBJECT_ADDRESS(0);
+		ram.second_sprites_left = 4u;
+		player = ADDRESS(OBJECT_NUMBER(0));
 		do
 		{
 			player_state = OBJECT(player)->player.player_state;
@@ -47,17 +47,17 @@ uint16_t players_update_second_sprites(void)
 				OBJECT(player)->player.heavy_object_presses = 0u;
 			}
 			player += 0xC0u;
-			players_before = second_sprites_left;
-			second_sprites_left = players_before - 1u;
+			players_before = ram.second_sprites_left;
+			ram.second_sprites_left = players_before - 1u;
 		} while (players_before != 1u);
 	}
-	if ((uint16_t)players_push_y == 0u)
+	if ((uint16_t)ram.players_push_y == 0u)
 		return player;
-	if (players_push_y >= 0)
+	if (ram.players_push_y >= 0)
 		push_speed = 0x200u;
 	else
 		push_speed = 0xFE00u;
-	players_push_y = push_speed;
+	ram.players_push_y = push_speed;
 	return player;
 }
 
@@ -469,7 +469,7 @@ void player_second_sprite_balloon(uint16_t player)
 	partner_kind = OBJECT(team_partner)->kind;
 	kind = OBJECT(player)->kind;
 	speaker_and_stride = ((uint32_t)pair_balloon_players[(int8_t)((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)((uint32_t)((uint16_t)((uint32_t)(uint8_t)((uint32_t)((uint16_t)((uint32_t)partner_kind << 8) >> 8) << 1) << 8) >> 8) << 1) << 8) >> 8) + kind) << 8) >> 8)] << 8) | 0xC0u;
-	speaker_object = (uint32_t)(speaker_and_stride >> 8) * (uint8_t)speaker_and_stride + OBJECT_ADDRESS(0);
+	speaker_object = (uint32_t)(speaker_and_stride >> 8) * (uint8_t)speaker_and_stride + ADDRESS(OBJECT_NUMBER(0));
 	partner = speaker_object;
 	speaker_x = OBJECT(partner)->x;
 	OBJECT(player + 0x60u)->x = speaker_x;

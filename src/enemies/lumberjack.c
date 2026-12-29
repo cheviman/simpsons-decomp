@@ -3,7 +3,7 @@
  *    Description: stage 5's lumberjack (type 2F) and its axe (action 22)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -230,7 +230,7 @@ uint16_t lumberjack_axe_pause(uint16_t object, uint16_t pause_loops)
 	{
 		OBJECT(object)->animation = 0x86u;
 		pause_loops = lumberjack_pause_loops_by_players_ADDRESS;
-		OBJECT(object)->lumberjack.pause_loops = lumberjack_pause_loops_by_players[(int8_t)player_count];
+		OBJECT(object)->lumberjack.pause_loops = lumberjack_pause_loops_by_players[(int8_t)ram.player_count];
 		action_step = OBJECT(object)->action_step;
 		OBJECT(object)->action_step = action_step + 1u;
 	}

@@ -3,7 +3,7 @@
  *    Description: the ending
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -24,10 +24,10 @@ void ending(uint16_t u)
 	if (skipped)
 	{
 		vector_clear_objects(&ignored16, &ignored16_2);
-		scene_running = 0u;
+		ram.scene_running = 0u;
 		return;
 	}
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	ending_state = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)ending_state << 1))
 	{
@@ -63,10 +63,10 @@ void ending_set_up(uint16_t palette_job)
 
 	job = 0u;
 	vector_queue_job(job);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF90u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x3Au;
 	vector_palette_request(palette_job, request);
 	scroll_x = 0xFFF0u;
@@ -75,7 +75,7 @@ void ending_set_up(uint16_t palette_job)
 	vector_set_scroll_y(scroll_y);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_sprites();
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	object_count = 0x800u;
 	reserve_objects_for_sprites(object, object_count);
 	discarded_read = io_read8(staff_roll_line);
@@ -90,12 +90,12 @@ void ending_show_family(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_placement = 0, object = 0;
 	uint8_t old_scene_state = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x8Eu;
-	map_area = 0u;
+	ram.map_scene = 0x8Eu;
+	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
@@ -140,8 +140,8 @@ void ending_toss(void)
 	uint16_t tossed_y = 0, new_tossed_y = 0;
 
 	ending_staff_roll(0u);
-	OBJECT(OBJECT_ADDRESS(9))->animation_flags = 0x40u;
-	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
+	OBJECT_NUMBER(9)->animation_flags = 0x40u;
+	if ((OBJECT_NUMBER(8)->animation_flags & 2u) == 0u)
 		return;
 	command = 0x101u;
 	vector_queue_sound(command);
@@ -165,8 +165,8 @@ void ending_catch(void)
 
 	ending_staff_roll(0u);
 	ending_tossed_rise();
-	OBJECT(OBJECT_ADDRESS(9))->animation_flags = 0x40u;
-	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 1u) == 0u)
+	OBJECT_NUMBER(9)->animation_flags = 0x40u;
+	if ((OBJECT_NUMBER(8)->animation_flags & 1u) == 0u)
 		return;
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
@@ -179,18 +179,18 @@ void ending_fade_start(uint16_t u)
 	uint16_t request = 0;
 	uint8_t old_scene_state = 0;
 
-	OBJECT(OBJECT_ADDRESS(9))->animation_flags = 0x40u;
+	OBJECT_NUMBER(9)->animation_flags = 0x40u;
 	u = ending_staff_roll(u);
 	gone = ending_tossed_rise();
 	if (gone)
 	{
-		palette_request_kind = 4u;
+		ram.palette_request_kind = 4u;
 		request = 0x440u;
 		u = vector_palette_request(u, request);
-		palette_request_kind = 4u;
+		ram.palette_request_kind = 4u;
 		request = 0x840u;
 		u = vector_palette_request(u, request);
-		palette_request_kind = 4u;
+		ram.palette_request_kind = 4u;
 		request = 0x220u;
 		vector_palette_request(u, request);
 		io_write16(scene_wait, 0x180u);
@@ -207,20 +207,20 @@ void ending_fade(uint16_t palette_job)
 	uint16_t ignored16 = 0, ignored16_2 = 0, request = 0;
 	uint16_t fade_frames_left = 0, fade_frames = 0;
 
-	OBJECT(OBJECT_ADDRESS(9))->animation_flags = 0x40u;
+	OBJECT_NUMBER(9)->animation_flags = 0x40u;
 	ending_family_float();
 	fade_frames_left = io_read16(scene_wait);
 	io_write16(scene_wait, fade_frames_left - 1u);
 	if (fade_frames_left == 1u)
 	{
 		vector_clear_objects(&ignored16, &ignored16_2);
-		scene_running = 0u;
+		ram.scene_running = 0u;
 		return;
 	}
 	fade_frames = io_read16(scene_wait);
 	if (fade_frames == 0x80u)
 	{
-		palette_request_kind = 2u;
+		ram.palette_request_kind = 2u;
 		request = 0x48u;
 		vector_palette_request(palette_job, request);
 	}
@@ -244,7 +244,7 @@ uint32_t ending_scroll_up(void)
 	}
 	discarded_read = io_read8(dream_wave_line);
 	io_write8(dream_wave_line, 0u);
-	layer_a_y = layer_a_scroll_y;
+	layer_a_y = ram.layer_a_scroll_y;
 	scroll_y_low = (uint8_t)layer_a_y;
 	scroll_y_high = (uint8_t)(layer_a_y >> 8);
 	if ((uint16_t)(((uint32_t)scroll_y_high << 8) | (scroll_y_low & 0xFFu)) == 0x1Bu)
@@ -253,7 +253,7 @@ uint32_t ending_scroll_up(void)
 		return at_top;
 	}
 	new_layer_a_y = (((uint32_t)scroll_y_high << 8) | (scroll_y_low & 0xFFu)) + 1u;
-	layer_a_scroll_y = new_layer_a_y;
+	ram.layer_a_scroll_y = new_layer_a_y;
 	old_scroll_wait = io_read8(dream_wave_line);
 	io_write8(dream_wave_line, old_scroll_wait + 1u);
 	at_top = 0u;
@@ -314,7 +314,7 @@ void ending_family_animations(void)
 		io_write16(scene_second_wait, old_frames_waited + 1u);
 		return;
 	}
-	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 1u) == 0u)
+	if ((OBJECT_NUMBER(8)->animation_flags & 1u) == 0u)
 		return;
 	record_number = (wait_low & 0xFFu) | 0x200u;
 	ending_put_placement(record_number);
@@ -333,13 +333,13 @@ uint32_t ending_tossed_rise(void)
 	uint8_t zoom_x = 0, animation = 0, animation_2 = 0;
 	uint16_t z_speed = 0, new_z_speed = 0;
 
-	object = OBJECT_ADDRESS(10);
-	OBJECT(OBJECT_ADDRESS(10))->flags |= 0x10u;
-	z_speed = OBJECT(OBJECT_ADDRESS(10))->z_speed;
+	object = ADDRESS(OBJECT_NUMBER(10));
+	OBJECT_NUMBER(10)->flags |= 0x10u;
+	z_speed = OBJECT_NUMBER(10)->z_speed;
 	new_z_speed = z_speed - 4u;
-	OBJECT(OBJECT_ADDRESS(10))->z_speed = new_z_speed;
-	OBJECT(OBJECT_ADDRESS(10))->action++;
-	if (OBJECT(OBJECT_ADDRESS(10))->action != 3u)
+	OBJECT_NUMBER(10)->z_speed = new_z_speed;
+	OBJECT_NUMBER(10)->action++;
+	if (OBJECT_NUMBER(10)->action != 3u)
 	{
 		gone = 0u;
 		return gone;
@@ -376,10 +376,10 @@ void ending_family_float(void)
 	uint16_t object = 0;
 	uint8_t zoom_x = 0, zoom_y = 0;
 
-	object = OBJECT_ADDRESS(8);
-	OBJECT(OBJECT_ADDRESS(8))->flags |= 0x10u;
-	OBJECT(OBJECT_ADDRESS(8))->z_speed = 4;
-	if ((frame_count & 0xFu) == 0u)
+	object = ADDRESS(OBJECT_NUMBER(8));
+	OBJECT_NUMBER(8)->flags |= 0x10u;
+	OBJECT_NUMBER(8)->z_speed = 4;
+	if ((ram.frame_count & 0xFu) == 0u)
 	{
 		zoom_x = OBJECT(object)->zoom_x;
 		OBJECT(object)->zoom_x = zoom_x + 1u;
@@ -429,8 +429,8 @@ uint32_t step_ending(uint16_t u)
 {
 	uint32_t left_caller = 0;
 
-	gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))
+	ram.gauges_shown = 0u;
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
 	case 0:
 		left_caller = 0u;
@@ -703,7 +703,7 @@ void ending_setup(void)
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* A frame of the ending (the family, the staff roll), run by bank 11 until it clears scene_running; then
@@ -712,16 +712,16 @@ void ending_run(uint16_t u)
 {
 	uint16_t job = 0;
 
-	scene_running = 1u;
-	window_bank = 0x11u;
-	set_lines(window_bank);
+	ram.scene_running = 1u;
+	ram.window_bank = 0x11u;
+	set_lines(ram.window_bank);
 	ending(u);
-	if (scene_running != 0u)
+	if (ram.scene_running != 0u)
 		return;
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	job = 0u;
 	queue_job(job);
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* Once the layers are clear, clears the objects and ends the game as after GAME OVER: the high scores
@@ -730,8 +730,8 @@ void ending_end(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	gauges_shown = 0u;
-	if (layer_clear_pending != 0u)
+	ram.gauges_shown = 0u;
+	if (ram.layer_clear_pending != 0u)
 		return;
 	clear_objects(&ignored16, &ignored16_2);
 	game_finish();

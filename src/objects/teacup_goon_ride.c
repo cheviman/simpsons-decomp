@@ -3,7 +3,7 @@
  *    Description: Krustyland's ride: its hub, its arms, the kind 88 enemies riding it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -42,15 +42,15 @@ uint16_t teacup_goon_ride_put_in_arms(uint16_t object, uint16_t states)
 	uint16_t arm = 0, child_object = 0;
 	uint8_t enemies = 0, state = 0, arms = 0, arms_to_put = 0;
 
-	camera_x_held--;
+	ram.camera_x_held--;
 	enemies = io_read8(enemies_present);
 	if (enemies >= 2u)
 		return states;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	OBJECT(object)->teacup_goon_ride.arms = 0u;
-	ride_parts_left = 3u;
-	ride_part_angle = 0x40u;
+	ram.ride_parts_left = 3u;
+	ram.ride_part_angle = 0x40u;
 	do
 	{
 		leftover_y = teacup_goon_ride_put_in_arms_child_ADDRESS;
@@ -62,12 +62,12 @@ uint16_t teacup_goon_ride_put_in_arms(uint16_t object, uint16_t states)
 		arms = OBJECT(object)->teacup_goon_ride.arms;
 		OBJECT(object)->teacup_goon_ride.arms = arms + 1u;
 		OBJECT(arm)->teacup_goon_ride_arm.radius = 0x80u;
-		angle = ride_part_angle;
+		angle = ram.ride_part_angle;
 		OBJECT(arm)->teacup_goon_ride_arm.angle = angle;
-		ride_part_angle = angle + 0x55u;
-		OBJECT(arm)->teacup_goon_ride_arm.frame_offset = (((uint32_t)ride_parts_left << 1) << 1) << 1;
-		arms_to_put = ride_parts_left;
-		ride_parts_left = arms_to_put - 1u;
+		ram.ride_part_angle = angle + 0x55u;
+		OBJECT(arm)->teacup_goon_ride_arm.frame_offset = (((uint32_t)ram.ride_parts_left << 1) << 1) << 1;
+		arms_to_put = ram.ride_parts_left;
+		ram.ride_parts_left = arms_to_put - 1u;
 	} while (arms_to_put != 1u);
 	return arm;
 }
@@ -165,8 +165,8 @@ void teacup_goon_ride_arm_put_in_riders(uint16_t object)
 
 	OBJECT(object)->teacup_goon_ride_arm.riders = 0u;
 	OBJECT(object)->teacup_goon_ride_arm.riders_on = 0u;
-	ride_parts_left = 2u;
-	ride_part_angle = 0x40u;
+	ram.ride_parts_left = 2u;
+	ram.ride_part_angle = 0x40u;
 	do
 	{
 		leftover_y = teacup_goon_ride_arm_put_in_riders_child_ADDRESS;
@@ -178,16 +178,16 @@ void teacup_goon_ride_arm_put_in_riders(uint16_t object)
 		riders_on = OBJECT(object)->teacup_goon_ride_arm.riders_on;
 		OBJECT(object)->teacup_goon_ride_arm.riders_on = riders_on + 1u;
 		OBJECT(rider)->teacup_goon.radius = 0x40u;
-		angle = ride_part_angle;
+		angle = ram.ride_part_angle;
 		OBJECT(rider)->teacup_goon.angle = angle;
-		ride_part_angle = angle - 0x80u;
-		riders_left = ride_parts_left;
+		ram.ride_part_angle = angle - 0x80u;
+		riders_left = ram.ride_parts_left;
 		OBJECT(rider)->teacup_goon.leave_turn = riders_left;
 		frame_offset = OBJECT(object)->teacup_goon_ride_arm.frame_offset;
 		OBJECT(rider)->teacup_goon.frame_offset = riders_left + frame_offset;
 		OBJECT(rider)->timer = 1u;
-		riders_to_put = ride_parts_left;
-		ride_parts_left = riders_to_put - 1u;
+		riders_to_put = ram.ride_parts_left;
+		ram.ride_parts_left = riders_to_put - 1u;
 	} while (riders_to_put != 1u);
 }
 
@@ -303,11 +303,11 @@ uint16_t teacup_goon_ride_arm_orbit(uint16_t object)
 	orbit_offset(angle_and_radius);
 	hub_x = OBJECT(hub)->x;
 	own_x = OBJECT(object)->x;
-	OBJECT(object)->x_speed = (uint32_t)(uint8_t)(hub_x + orbit_x_offset - own_x) << 8;
-	orbit_y_offset = (int16_t)orbit_y_offset >> 1;
+	OBJECT(object)->x_speed = (uint32_t)(uint8_t)(hub_x + ram.orbit_x_offset - own_x) << 8;
+	ram.orbit_y_offset = (int16_t)ram.orbit_y_offset >> 1;
 	hub_y = OBJECT(hub)->y;
 	own_y = OBJECT(object)->y;
-	OBJECT(object)->y_speed = (uint32_t)(uint8_t)(hub_y + orbit_y_offset - own_y) << 8;
+	OBJECT(object)->y_speed = (uint32_t)(uint8_t)(hub_y + ram.orbit_y_offset - own_y) << 8;
 	return hub;
 }
 
@@ -327,7 +327,7 @@ uint16_t teacup_goon_piece_start(uint16_t object)
 	OBJECT(object)->attributes = attributes & 0x30u;
 	OBJECT(object)->flags = 0x88u;
 	OBJECT(object)->z_speed = 0x400;
-	random = random_number;
+	random = ram.random_number;
 	OBJECT(object)->x_speed = 0x100u | random;
 	if (random & 1u)
 	{
@@ -469,7 +469,7 @@ void teacup_goon_knocked(uint16_t object)
 			OBJECT(object)->x_speed = 0u - x_speed;
 		}
 	}
-	else if (random_number & 1u)
+	else if (ram.random_number & 1u)
 	{
 		x_speed_2 = OBJECT(object)->x_speed;
 		OBJECT(object)->x_speed = 0u - x_speed_2;
@@ -654,13 +654,13 @@ void teacup_goon_follow_arm(uint16_t object)
 	orbit_offset(angle_and_radius);
 	arm_x = OBJECT(arm)->x;
 	own_x = OBJECT(object)->x;
-	angle = (uint8_t)((((uint32_t)angle << 8) | (uint8_t)((((uint32_t)angle << 8) | (uint8_t)arm_x) + orbit_x_offset)) - own_x);
+	angle = (uint8_t)((((uint32_t)angle << 8) | (uint8_t)((((uint32_t)angle << 8) | (uint8_t)arm_x) + ram.orbit_x_offset)) - own_x);
 	OBJECT(object)->x_speed = (uint32_t)angle << 8;
-	orbit_y_offset = (int16_t)orbit_y_offset >> 1;
-	orbit_y_offset = (int16_t)orbit_y_offset >> 1;
+	ram.orbit_y_offset = (int16_t)ram.orbit_y_offset >> 1;
+	ram.orbit_y_offset = (int16_t)ram.orbit_y_offset >> 1;
 	arm_y = OBJECT(arm)->y;
 	own_y = OBJECT(object)->y;
-	OBJECT(object)->y_speed = (uint32_t)(uint8_t)((((uint32_t)angle << 8) | (uint8_t)((((uint32_t)angle << 8) | (uint8_t)arm_y) + orbit_y_offset)) - own_y) << 8;
+	OBJECT(object)->y_speed = (uint32_t)(uint8_t)((((uint32_t)angle << 8) | (uint8_t)((((uint32_t)angle << 8) | (uint8_t)arm_y) + ram.orbit_y_offset)) - own_y) << 8;
 }
 
 /* Rides round until its turn comes with the arm at the front, then leaps off towards the players. */
@@ -693,9 +693,9 @@ void teacup_goon_leap_off(uint16_t object)
 				OBJECT(arm)->teacup_goon_ride_arm.riders_on = riders_on - 1u;
 				riders_out = OBJECT(hub)->teacup_goon_ride.riders_out;
 				OBJECT(hub)->teacup_goon_ride.riders_out = riders_out + 1u;
-				random_x_speed = (uint32_t)random_number << 1;
+				random_x_speed = (uint32_t)ram.random_number << 1;
 				OBJECT(object)->x_speed = random_x_speed;
-				if (random_number & 1u)
+				if (ram.random_number & 1u)
 				{
 					x_speed = OBJECT(object)->x_speed;
 					OBJECT(object)->x_speed = 0u - x_speed;
@@ -813,7 +813,7 @@ void teacup_goon_keep_on_screen(uint16_t object)
 		x_speed_2 = OBJECT(object)->x_speed;
 		OBJECT(object)->x_speed = 0u - x_speed_2;
 		OBJECT(object)->blocked = 1u;
-		random = random_number;
+		random = ram.random_number;
 		OBJECT(object)->y_speed = 0xFF00u | random;
 		if ((int8_t)random >= 0)
 		{
@@ -888,7 +888,7 @@ uint32_t teacup_goon_fight_steps(uint16_t object, uint32_t left_caller)
 		one_eared_rabbit_entrance_steps(object);
 		break;
 	}
-	if ((frame_count & 0xFu) == 0u)
+	if ((ram.frame_count & 0xFu) == 0u)
 		vector_choose_nearest_player(object);
 	target_2 = OBJECT(object)->target;
 	target = target_2;

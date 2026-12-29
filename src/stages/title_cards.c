@@ -3,7 +3,7 @@
  *    Description: the stages' title cards
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -17,16 +17,16 @@ void stage_title_card(uint16_t u)
 {
 	uint16_t ignored16 = 0, object = 0;
 
-	gauges_shown = 0u;
-	if (in_attract != 0u)
+	ram.gauges_shown = 0u;
+	if (ram.in_attract != 0u)
 	{
 		start_player_colour_cycles(u);
-		step_subphase = 0u;
-		step_phase++;
+		ram.step_subphase = 0u;
+		ram.step_phase++;
 		return;
 	}
 	object = title_cards_by_scene_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)scene << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.scene << 1))
 	{
 	case 0:
 		stage_1_title_card(&ignored16, &u);
@@ -151,8 +151,8 @@ void stage_start_colour_cycles(uint16_t palette_job)
 uint16_t title_card_none(uint16_t palette_job)
 {
 	palette_job = start_player_colour_cycles(palette_job);
-	step_subphase = 0u;
-	step_phase++;
+	ram.step_subphase = 0u;
+	ram.step_phase++;
 	return palette_job;
 }
 
@@ -167,8 +167,8 @@ void stage_1_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -181,7 +181,7 @@ void stage_1_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_1_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
 			stage_1_title_sound();
@@ -361,7 +361,7 @@ void title_card_ready_screen(void)
 	vector_set_scroll_y(scroll_y);
 	job = 1u;
 	vector_queue_job(job);
-	title_card_step++;
+	ram.title_card_step++;
 }
 
 /* Stage 1's card, step 1: once the screen job is done, sets up the card's screen, prints "STAGE 1 /
@@ -372,7 +372,7 @@ void stage_1_title_show(uint16_t *p_x, uint16_t *p_text)
 	uint16_t text = (uint16_t)*p_text;
 	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
@@ -386,7 +386,7 @@ void stage_1_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	title_card_step++;
+	ram.title_card_step++;
 	*p_x = x_2;
 	*p_text = text;
 }
@@ -397,7 +397,7 @@ uint16_t stage_3_title_picture_sound(void)
 {
 	uint16_t command = 0;
 
-	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
+	if ((OBJECT_NUMBER(8)->animation_flags & 2u) == 0u)
 		return title_card_count_frames();
 	command = 0x5500u;
 	vector_queue_sound(command);
@@ -410,7 +410,7 @@ uint16_t stage_4_title_picture_sound(void)
 {
 	uint16_t command = 0;
 
-	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
+	if ((OBJECT_NUMBER(8)->animation_flags & 2u) == 0u)
 		return title_card_count_frames();
 	command = 0x2C02u;
 	vector_queue_sound(command);
@@ -423,7 +423,7 @@ uint16_t stage_2_title_picture_sound(void)
 {
 	uint16_t command = 0;
 
-	if ((OBJECT(OBJECT_ADDRESS(8))->animation_flags & 2u) == 0u)
+	if ((OBJECT_NUMBER(8)->animation_flags & 2u) == 0u)
 		return title_card_count_frames();
 	command = 0xF00u;
 	vector_queue_sound(command);
@@ -440,8 +440,8 @@ uint16_t title_card_count_frames(void)
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	object = OBJECT_ADDRESS(9);
-	action = OBJECT(OBJECT_ADDRESS(9))->action;
+	object = ADDRESS(OBJECT_NUMBER(9));
+	action = OBJECT_NUMBER(9)->action;
 	if (action <= 0x40u)
 	{
 		action_2 = OBJECT(object)->action;
@@ -475,8 +475,8 @@ void stage_2_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -489,7 +489,7 @@ void stage_2_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_2_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
 		case 12:
@@ -615,7 +615,7 @@ void stage_2_title_show(uint16_t *p_x, uint16_t *p_text)
 	uint16_t text = (uint16_t)*p_text;
 	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
@@ -628,7 +628,7 @@ void stage_2_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	title_card_step++;
+	ram.title_card_step++;
 	*p_x = x_2;
 	*p_text = text;
 }
@@ -643,8 +643,8 @@ void stage_3_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -657,7 +657,7 @@ void stage_3_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_3_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
 			stage_3_title_ready_screen();
@@ -779,7 +779,7 @@ void stage_3_title_card(uint16_t *p_x, uint16_t *p_u)
 void stage_3_title_ready_screen(void)
 {
 	title_card_ready_screen();
-	layer_a_scroll_y = 0x20u;
+	ram.layer_a_scroll_y = 0x20u;
 }
 
 /* Stage 3's card, step 1: sets up the card's screen over the forest's area 1 (scene 86) drawn on layer
@@ -791,12 +791,12 @@ void stage_3_title_show(uint16_t *p_x, uint16_t *p_text)
 	uint16_t text = (uint16_t)*p_text;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, object = 0, record_number = 0, x_2 = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
-	map_scene = 0x86u;
-	map_area = 1u;
+	ram.map_scene = 0x86u;
+	ram.map_area = 1u;
 	vector_set_layer_modes();
 	layer_then_picture = 0x2Cu;
 	vector_draw_layer_strips(layer_then_picture, &ignored16, &ignored16_2);
@@ -808,7 +808,7 @@ void stage_3_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	title_card_step++;
+	ram.title_card_step++;
 	*p_x = x_2;
 	*p_text = text;
 }
@@ -823,8 +823,8 @@ void stage_4_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -837,7 +837,7 @@ void stage_4_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_4_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case -12:
 		case 0:
@@ -963,7 +963,7 @@ void stage_4_title_show(uint16_t *p_x, uint16_t *p_text)
 	uint16_t text = (uint16_t)*p_text;
 	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
@@ -976,7 +976,7 @@ void stage_4_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	title_card_step++;
+	ram.title_card_step++;
 	*p_x = x_2;
 	*p_text = text;
 }
@@ -991,8 +991,8 @@ void stage_5_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -1005,7 +1005,7 @@ void stage_5_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_5_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
 			stage_5_title_ready_screen();
@@ -1127,7 +1127,7 @@ void stage_5_title_card(uint16_t *p_x, uint16_t *p_u)
 void stage_5_title_ready_screen(void)
 {
 	stage_5_title_sound();
-	layer_a_scroll_y = 0x28u;
+	ram.layer_a_scroll_y = 0x28u;
 }
 
 /* Stage 5's card, step 1: sets up the card's screen over the gorge (scene 89, area 2's tiles, area 4
@@ -1139,14 +1139,14 @@ void stage_5_title_show(uint16_t *p_x, uint16_t *p_text)
 	uint16_t text = (uint16_t)*p_text;
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_then_picture = 0, object = 0, record_number = 0, x_2 = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
-	map_scene = 0x89u;
-	map_area = 2u;
+	ram.map_scene = 0x89u;
+	ram.map_area = 2u;
 	vector_set_layer_modes();
-	map_area = 4u;
+	ram.map_area = 4u;
 	layer_then_picture = 0x2Cu;
 	vector_draw_layer_strips(layer_then_picture, &ignored16, &ignored16_2);
 	text = stage_5_title_text_ADDRESS;
@@ -1157,7 +1157,7 @@ void stage_5_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	title_card_step++;
+	ram.title_card_step++;
 	*p_x = x_2;
 	*p_text = text;
 }
@@ -1172,8 +1172,8 @@ void stage_6_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -1186,7 +1186,7 @@ void stage_6_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_6_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
 			stage_6_title_sound();
@@ -1312,7 +1312,7 @@ void stage_6_title_show(uint16_t *p_x, uint16_t *p_text)
 	uint16_t text = (uint16_t)*p_text;
 	uint16_t colour = 0, object = 0, record_number = 0, x_2 = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	title_card_load_palettes(text);
 	title_card_set_up_screen();
@@ -1325,7 +1325,7 @@ void stage_6_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	title_card_step++;
+	ram.title_card_step++;
 	*p_x = x_2;
 	*p_text = text;
 }
@@ -1340,8 +1340,8 @@ void stage_7_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -1354,7 +1354,7 @@ void stage_7_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_7_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
 			stage_7_title_sound();
@@ -1493,8 +1493,8 @@ void stage_7_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	step_countdown = 0x80u;
-	title_card_step++;
+	ram.step_countdown = 0x80u;
+	ram.title_card_step++;
 	*p_x = x;
 	*p_text = text;
 }
@@ -1508,11 +1508,11 @@ uint16_t stage_7_title_second_picture(void)
 	uint8_t picture_wait = 0;
 	uint16_t picture_x = 0, z = 0;
 
-	OBJECT(OBJECT_ADDRESS(9))->animation_flags |= 0x40u;
+	OBJECT_NUMBER(9)->animation_flags |= 0x40u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	object = OBJECT_ADDRESS(8);
-	picture_x = OBJECT(OBJECT_ADDRESS(8))->x;
+	object = ADDRESS(OBJECT_NUMBER(8));
+	picture_x = OBJECT_NUMBER(8)->x;
 	if (picture_x == 0xE0u)
 		OBJECT(object)->x_speed = 0;
 	z = OBJECT(object)->z;
@@ -1522,15 +1522,15 @@ uint16_t stage_7_title_second_picture(void)
 		z_low = 0u;
 		OBJECT(object)->z_speed = 0;
 	}
-	picture_wait = step_countdown;
-	step_countdown = picture_wait - 1u;
+	picture_wait = ram.step_countdown;
+	ram.step_countdown = picture_wait - 1u;
 	if (picture_wait != 1u)
 		return title_card_count_frames();
 	record_number = (z_low & 0xFFu) | 0x700u;
 	object_2 = title_card_put_picture(record_number);
 	leftover_y = object_2;
 	OBJECT(leftover_y)->y = 0x82u;
-	title_card_step++;
+	ram.title_card_step++;
 	return title_card_count_frames();
 }
 
@@ -1544,8 +1544,8 @@ void stage_8_title_card(uint16_t *p_x, uint16_t *p_u)
 
 	for (;;)
 	{
-		step_subphase++;
-		if (step_subphase == 0xC0u)
+		ram.step_subphase++;
+		if (ram.step_subphase == 0xC0u)
 		{
 			title_card_end(&x, &u);
 			break;
@@ -1558,7 +1558,7 @@ void stage_8_title_card(uint16_t *p_x, uint16_t *p_u)
 			break;
 		}
 		x = stage_8_title_card_steps_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)title_card_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
 		{
 		case 0:
 			stage_8_title_sound();
@@ -1694,7 +1694,7 @@ void stage_8_title_show(uint16_t *p_x, uint16_t *p_text)
 	object = title_card_put_picture(record_number);
 	leftover_y = object;
 	OBJECT(leftover_y)->attributes = 0u;
-	title_card_step++;
+	ram.title_card_step++;
 	*p_x = x;
 	*p_text = text;
 }
@@ -1708,14 +1708,14 @@ void title_card_end(uint16_t *p_x, uint16_t *p_u)
 
 	command = 0u;
 	vector_queue_sound(command);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x880u;
 	vector_palette_request(u, request);
 	vector_clear_text_layer(&ignored16, &ignored16_2);
 	vector_clear_layer_a();
 	vector_clear_objects(&x, &u_2);
-	step_subphase = 0u;
-	step_phase++;
+	ram.step_subphase = 0u;
+	ram.step_phase++;
 	*p_x = x;
 	*p_u = u_2;
 }
@@ -1765,8 +1765,8 @@ void title_card_set_up_screen(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, layer_and_columns = 0;
 
 	vector_clear_text_layer(&ignored16, &ignored16_2);
-	map_scene = 2u;
-	map_area = 0u;
+	ram.map_scene = 2u;
+	ram.map_area = 0u;
 	vector_set_layer_modes();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
@@ -1779,7 +1779,7 @@ void title_card_load_palettes(uint16_t palette_job)
 {
 	uint16_t request = 0;
 
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF0Cu;
 	palette_job = vector_palette_request(palette_job, request);
 	start_player_colour_cycles(palette_job);
@@ -1791,16 +1791,16 @@ uint16_t start_player_colour_cycles(uint16_t palette_job)
 {
 	uint16_t request = 0;
 
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 7u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 8u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 9u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0xAu;
 	palette_job = vector_palette_request(palette_job, request);
 	return palette_job;

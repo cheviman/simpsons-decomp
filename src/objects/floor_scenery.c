@@ -3,7 +3,7 @@
  *    Description: the scenery that writes its shape into the floor map
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -135,8 +135,8 @@ uint16_t floor_blocker_write_cells(uint16_t object)
 	uint8_t part = 0, cell_in_middle = 0, cell_at_bottom = 0, columns_left = 0;
 	uint16_t floor_start = 0, floor_row = 0;
 
-	control = board_control | 2u;
-	board_control = control;
+	control = ram.board_control | 2u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	floor_start = OBJECT(object)->floor_blocker.floor_start;
 	part = OBJECT(object)->floor_blocker.part;
@@ -144,7 +144,7 @@ uint16_t floor_blocker_write_cells(uint16_t object)
 	floor_column = part_place_low;
 	OBJECT(object)->floor_blocker.floor_column = floor_column;
 	floor_column -= 3u;
-	floor_columns_left = 4u;
+	ram.floor_columns_left = 4u;
 	do
 	{
 		floor_row = OBJECT(object)->floor_blocker.floor_row;
@@ -157,11 +157,11 @@ uint16_t floor_blocker_write_cells(uint16_t object)
 		mem_write8(place + 0x40u, cell_at_bottom);
 		floor_column++;
 		leftover_y = leftover_y + 1u;
-		columns_left = floor_columns_left;
-		floor_columns_left = columns_left - 1u;
+		columns_left = ram.floor_columns_left;
+		ram.floor_columns_left = columns_left - 1u;
 	} while (columns_left != 1u);
-	control = board_control & ~3u;
-	board_control = control;
+	control = ram.board_control & ~3u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	return place;
 }
@@ -263,8 +263,8 @@ uint16_t platform_scenery_write_cells(uint16_t object)
 	uint8_t part = 0, cell_in_middle = 0, cell_at_bottom = 0, columns_left = 0;
 	uint16_t floor_start = 0, floor_row = 0;
 
-	control = board_control | 2u;
-	board_control = control;
+	control = ram.board_control | 2u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	floor_start = OBJECT(object)->platform_scenery.floor_start;
 	part = OBJECT(object)->platform_scenery.part;
@@ -272,7 +272,7 @@ uint16_t platform_scenery_write_cells(uint16_t object)
 	floor_column = part_place_low;
 	OBJECT(object)->platform_scenery.floor_column = floor_column;
 	floor_column -= 3u;
-	floor_columns_left = 4u;
+	ram.floor_columns_left = 4u;
 	do
 	{
 		floor_row = OBJECT(object)->platform_scenery.floor_row;
@@ -285,11 +285,11 @@ uint16_t platform_scenery_write_cells(uint16_t object)
 		mem_write8(place + 0x40u, cell_at_bottom);
 		floor_column++;
 		leftover_y = leftover_y + 1u;
-		columns_left = floor_columns_left;
-		floor_columns_left = columns_left - 1u;
+		columns_left = ram.floor_columns_left;
+		ram.floor_columns_left = columns_left - 1u;
 	} while (columns_left != 1u);
-	control = board_control & ~3u;
-	board_control = control;
+	control = ram.board_control & ~3u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	return place;
 }
@@ -317,12 +317,12 @@ uint16_t platform_scenery_start(uint16_t object)
 	OBJECT(object)->platform_scenery.floor_cell = floor_cell;
 	floor_place = cell_place;
 	cell_low = (uint8_t)floor_place;
-	scenery_floor_column = cell_low;
+	ram.scenery_floor_column = cell_low;
 	OBJECT(object)->platform_scenery.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (cell_low & 0xC0u);
-	scenery_floor_column = (scenery_floor_column - 2u) & 0x3Fu;
+	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = OBJECT(object)->platform_scenery.floor_row;
 	floor_start_high = floor_row >> 8;
-	floor_start_low = floor_row | scenery_floor_column;
+	floor_start_low = floor_row | ram.scenery_floor_column;
 	floor_start = ((uint32_t)floor_start_high << 8) | floor_start_low;
 	OBJECT(object)->platform_scenery.floor_start = floor_start;
 	OBJECT(object)->platform_scenery.part = 0xFFu;
@@ -355,7 +355,7 @@ uint16_t platform_scenery_clear_floor(uint16_t object, uint16_t piece)
 	floor_column = (uint8_t)floor_place;
 	OBJECT(object)->platform_scenery.floor_column = floor_column;
 	floor_column -= 7u;
-	floor_columns_left = 0x14u;
+	ram.floor_columns_left = 0x14u;
 	floor_cell = OBJECT(object)->platform_scenery.floor_cell;
 	stood_cell = floor_cell;
 	do
@@ -367,8 +367,8 @@ uint16_t platform_scenery_clear_floor(uint16_t object, uint16_t piece)
 		mem_write8(place, stood_cell);
 		mem_write8(place + 0x40u, stood_cell);
 		floor_column++;
-		columns_left = floor_columns_left;
-		floor_columns_left = columns_left - 1u;
+		columns_left = ram.floor_columns_left;
+		ram.floor_columns_left = columns_left - 1u;
 	} while (columns_left != 1u);
 	return platform_scenery_react(object);
 }
@@ -667,12 +667,12 @@ uint16_t charging_scenery_start(uint16_t object)
 	OBJECT(object)->charging_scenery.floor_cell = floor_cell;
 	floor_place = cell_place;
 	cell_low = (uint8_t)floor_place;
-	scenery_floor_column = cell_low;
+	ram.scenery_floor_column = cell_low;
 	OBJECT(object)->charging_scenery.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (cell_low & 0xC0u);
-	scenery_floor_column = (scenery_floor_column - 2u) & 0x3Fu;
+	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = OBJECT(object)->charging_scenery.floor_row;
 	floor_start_high = floor_row >> 8;
-	floor_start_low = floor_row | scenery_floor_column;
+	floor_start_low = floor_row | ram.scenery_floor_column;
 	floor_start = ((uint32_t)floor_start_high << 8) | floor_start_low;
 	OBJECT(object)->charging_scenery.floor_start = floor_start;
 	OBJECT(object)->charging_scenery.part = 0u;
@@ -702,7 +702,7 @@ uint16_t pick_random_player(void)
 	uint8_t flags = 0, tries_before = 0;
 
 	tries = 4u;
-	slot = (uint8_t)frame_count;
+	slot = (uint8_t)ram.frame_count;
 	do
 	{
 		player = player_objects[slot & 3u];
@@ -742,7 +742,7 @@ uint16_t charging_scenery_wait_target(uint16_t object, uint16_t u)
 	charging_scenery_clear_floor(object);
 	leftover_y = charging_scenery_goon_left_ADDRESS;
 	vector_spawn_child(object, &ignored16, &u_2, &ignored16_2, &slot_found);
-	if (player_count <= 2u)
+	if (ram.player_count <= 2u)
 		return u_2;
 	leftover_y = charging_scenery_goon_right_ADDRESS;
 	vector_spawn_child(object, &ignored16, &u_2, &ignored16_2, &slot_found);
@@ -841,7 +841,7 @@ void rising_scenery_wait_camera(uint16_t object)
 	uint8_t parameter = 0, state = 0;
 	uint16_t camera_x_now = 0, trigger_x = 0;
 
-	camera_x_now = camera_x;
+	camera_x_now = ram.camera_x;
 	trigger_x = OBJECT(object)->rising_scenery.trigger_x;
 	if (camera_x_now < trigger_x)
 		return;
@@ -863,7 +863,7 @@ void rising_scenery_rise(uint16_t object)
 	uint8_t timer_left = 0;
 	uint8_t timer = 0, timer_2 = 0;
 
-	camera_x_held--;
+	ram.camera_x_held--;
 	timer = OBJECT(object)->timer;
 	OBJECT(object)->timer = timer - 1u;
 	if (timer == 1u)
@@ -914,7 +914,7 @@ void looping_scenery_wrap_until_camera(uint16_t object)
 
 	x_high = (uint8_t)(OBJECT(object)->x >> 8u);
 	OBJECT(object)->x = (OBJECT(object)->x & 0xFFu) | ((x_high & 1u & 0xFFu) << 8u);
-	camera_x_now = camera_x;
+	camera_x_now = ram.camera_x;
 	if (camera_x_now >= 0x6B0u)
 	{
 		state = OBJECT(object)->state;

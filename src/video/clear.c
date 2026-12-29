@@ -3,7 +3,7 @@
  *    Description: clearing the K052109's three tile layers and the sprite RAM
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -127,8 +127,8 @@ uint16_t clear_sprites(void)
 	uint8_t sprite_words_left = 0;
 	uint16_t cleared_place = 0, remaining_bytes = 0;
 
-	control = board_control | 2u;
-	board_control = control;
+	control = ram.board_control | 2u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	place = 0x2000u;
 	bytes_left = 0x1000u;
@@ -146,8 +146,8 @@ uint16_t clear_sprites(void)
 		remaining_bytes = bytes_left - 0x10u;
 		bytes_left = remaining_bytes;
 	} while (remaining_bytes != 0u);
-	control = board_control & ~3u;
-	board_control = control;
+	control = ram.board_control & ~3u;
+	ram.board_control = control;
 	io_write8(board_control_register, control);
 	return place;
 }

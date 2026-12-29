@@ -3,7 +3,7 @@
  *    Description: what touches a player each frame: pickups, weapons, blows by their strength, another player's team-up
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -119,7 +119,7 @@ void player_take_touches(uint16_t kind, uint16_t player)
 		vector_queue_sound(team_sound);
 		first_object_address = team_move;
 		first_object_offset = (uint32_t)TEAM_MOVE(first_object_address - 0x1u)->first_object << 2;
-		team_member = OBJECT_ADDRESS(0) + first_object_offset;
+		team_member = ADDRESS(OBJECT_NUMBER(0)) + first_object_offset;
 		first_direction_address = first_object_address + 1u;
 		team_move = first_direction_address + 1u;
 		OBJECT(team_member)->target_direction = TEAM_MOVE(first_direction_address - 0x2u)->direction;
@@ -128,7 +128,7 @@ void player_take_touches(uint16_t kind, uint16_t player)
 		OBJECT(team_member)->parameter = 0x30u;
 		saved_team_member = team_member;
 		second_object_offset = (uint32_t)TEAM_MOVE(team_move - 0x3u)->second_object << 2;
-		team_member = OBJECT_ADDRESS(0) + second_object_offset;
+		team_member = ADDRESS(OBJECT_NUMBER(0)) + second_object_offset;
 		second_direction_address = team_move - 1u;
 		facing = second_direction_address;
 		OBJECT(team_member)->target_direction = TEAM_MOVE(second_direction_address - 0x2u)->direction - 1u;
@@ -417,7 +417,7 @@ void player_eat_food(uint16_t player)
 		vitality_4 = OBJECT(partner)->vitality;
 		same_vitality = (uint8_t)(vitality - vitality_4) == 0u;
 		less_vitality = vitality < vitality_4;
-		if (vitality_4 <= vitality && ((less_vitality | same_vitality) == 0u || (int8_t)random_number < 0))
+		if (vitality_4 <= vitality && ((less_vitality | same_vitality) == 0u || (int8_t)ram.random_number < 0))
 			player = partner;
 	}
 	command = 0x3F0Cu;

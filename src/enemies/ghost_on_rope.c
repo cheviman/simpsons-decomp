@@ -3,7 +3,7 @@
  *    Description: stage 3's kind 9A object that hangs above and drops on the players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -199,7 +199,7 @@ uint16_t ghost_on_rope_setup(uint16_t object)
 	OBJECT(object)->ghost_on_rope.drop_unused = unused >> 8;
 	OBJECT(object)->parameter = unused;
 	dropper_x = OBJECT(object)->x;
-	place_in_stage = dropper_x + camera_x;
+	place_in_stage = dropper_x + ram.camera_x;
 	OBJECT(object)->ghost_on_rope.stage_x = place_in_stage;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
@@ -233,7 +233,7 @@ uint16_t ghost_on_rope_watch(uint16_t object, uint16_t u)
 	uint8_t state = 0;
 	uint16_t target_dx = 0, target_dy = 0, stage_x = 0, drop_x_offset = 0, drop_x_offset_2 = 0;
 
-	if ((((uint16_t)((uint32_t)(uint8_t)frame_count << 8) >> 8) & 3u) != 0u)
+	if ((((uint16_t)((uint32_t)(uint8_t)ram.frame_count << 8) >> 8) & 3u) != 0u)
 		return u;
 	u = vector_choose_nearest_player(object);
 	vector_measure_target(object, u);
@@ -247,7 +247,7 @@ uint16_t ghost_on_rope_watch(uint16_t object, uint16_t u)
 			OBJECT(object)->flags = 0xC8u;
 			stage_x = OBJECT(object)->ghost_on_rope.stage_x;
 			drop_x_offset = OBJECT(object)->ghost_on_rope.drop_x_offset;
-			OBJECT(object)->x = stage_x - camera_x + drop_x_offset;
+			OBJECT(object)->x = stage_x - ram.camera_x + drop_x_offset;
 			drop_x_offset_2 = OBJECT(object)->ghost_on_rope.drop_x_offset;
 			OBJECT(object)->ghost_on_rope.drop_x_offset = 0u - drop_x_offset_2;
 			OBJECT(object)->z_speed = -0x200;
@@ -273,7 +273,7 @@ uint16_t ghost_on_rope_drop(uint16_t object, uint16_t u)
 	z = OBJECT(object)->z;
 	if (z >= 0x10u)
 		return u;
-	OBJECT(object)->timer = (random_number & 0x1Fu) + 8u;
+	OBJECT(object)->timer = (ram.random_number & 0x1Fu) + 8u;
 	OBJECT(object)->z_speed = 0;
 	OBJECT(object)->animation = 0x80u;
 	leftover_y = ghost_on_rope_drop_box_ADDRESS;

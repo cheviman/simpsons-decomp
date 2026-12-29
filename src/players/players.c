@@ -3,7 +3,7 @@
  *    Description: the four players run each frame with their controls, and how a player joins the stage
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -25,37 +25,37 @@ void player_run_all(void)
 	io_write8(players_idle_count, 0u);
 	last_heavy_workers = io_read8(heavy_object_workers);
 	io_write8(heavy_object_workers, 0u);
-	players_push_y = 0;
-	buttons_now = player_controls(0);
-	pressed_buttons = player_controls(2);
+	ram.players_push_y = 0;
+	buttons_now = ELEMENT(ram.player_controls, 0);
+	pressed_buttons = ELEMENT(ram.player_controls, 2);
 	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
-	player = OBJECT_ADDRESS(0);
-	record = player_variables_ADDRESS;
-	io_write16(running_player_values, player_variables_ADDRESS);
+	player = ADDRESS(OBJECT_NUMBER(0));
+	record = ADDRESS(&ram.player_variables);
+	io_write16(running_player_values, ADDRESS(&ram.player_variables));
 	bit_and_number = 0x100u;
 	player_run(record, controls, player, bit_and_number);
-	buttons_now = player_controls(4);
-	pressed_buttons = player_controls(6);
+	buttons_now = ELEMENT(ram.player_controls, 4);
+	pressed_buttons = ELEMENT(ram.player_controls, 6);
 	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
-	player = OBJECT_ADDRESS(2);
-	record = homer_lives_ADDRESS;
-	io_write16(running_player_values, homer_lives_ADDRESS);
+	player = ADDRESS(OBJECT_NUMBER(2));
+	record = ADDRESS(&ram.homer_lives);
+	io_write16(running_player_values, ADDRESS(&ram.homer_lives));
 	bit_and_number = 0x201u;
 	player_run(record, controls, player, bit_and_number);
-	buttons_now = player_controls(8);
-	pressed_buttons = player_controls(10);
+	buttons_now = ELEMENT(ram.player_controls, 8);
+	pressed_buttons = ELEMENT(ram.player_controls, 10);
 	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
-	player = OBJECT_ADDRESS(4);
-	record = bart_lives_ADDRESS;
-	io_write16(running_player_values, bart_lives_ADDRESS);
+	player = ADDRESS(OBJECT_NUMBER(4));
+	record = ADDRESS(&ram.bart_lives);
+	io_write16(running_player_values, ADDRESS(&ram.bart_lives));
 	bit_and_number = 0x402u;
 	player_run(record, controls, player, bit_and_number);
-	buttons_now = player_controls(12);
-	pressed_buttons = player_controls(14);
+	buttons_now = ELEMENT(ram.player_controls, 12);
+	pressed_buttons = ELEMENT(ram.player_controls, 14);
 	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
-	player = OBJECT_ADDRESS(6);
-	record = lisa_lives_ADDRESS;
-	io_write16(running_player_values, lisa_lives_ADDRESS);
+	player = ADDRESS(OBJECT_NUMBER(6));
+	record = ADDRESS(&ram.lisa_lives);
+	io_write16(running_player_values, ADDRESS(&ram.lisa_lives));
 	bit_and_number = 0x803u;
 	player_run(record, controls, player, bit_and_number);
 	last_all_idle = io_read8(players_all_idle);
@@ -68,7 +68,7 @@ void player_run_all(void)
 		if (idle_players != 4u)
 			return;
 		io_write8(players_all_idle, idle_players);
-		player_2 = OBJECT_ADDRESS(0);
+		player_2 = ADDRESS(OBJECT_NUMBER(0));
 		players_left = 4u;
 		do
 		{
@@ -106,7 +106,7 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 	uint16_t player_y = 0, entry_z = 0, kind_offset = 0, entry_x = 0, tried_y = 0, drop_offset = 0, drop_x = 0, player_x = 0, moved_x = 0, first_drop_x = 0, scan_x = 0, next_scan_x = 0, partner = 0;
 
 	player_number = (uint8_t)bit_and_number;
-	if (((bit_and_number >> 8) & players_playing) == 0u)
+	if (((bit_and_number >> 8) & ram.players_playing) == 0u)
 	{
 		idle_players = io_read8(players_idle_count);
 		io_write8(players_idle_count, idle_players + 1u);
@@ -164,13 +164,13 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 		}
 		else
 		{
-			scene_number = scene;
+			scene_number = ram.scene;
 			if (scene_number == 4u || scene_number == 0xBu)
 				L_038159 = true;
 			else
 			{
 				OBJECT(player)->y = 0xB8u;
-				entry_tries_left = 4u;
+				ram.entry_tries_left = 4u;
 				wall = player_find_entry_floor(player);
 				for (;;)
 				{
@@ -178,21 +178,21 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 					{
 						player_y = OBJECT(player)->y;
 						OBJECT(player)->y = player_y - 8u;
-						tries_before = entry_tries_left;
-						entry_tries_left = tries_before - 1u;
+						tries_before = ram.entry_tries_left;
+						ram.entry_tries_left = tries_before - 1u;
 						if (tries_before != 1u)
 						{
 							wall = player_find_entry_floor(player);
 							continue;
 						}
-						entry_tries_left = 9u;
+						ram.entry_tries_left = 9u;
 						OBJECT(player)->y = 0xB8u;
 						wall = player_find_entry_floor(player);
 						for (;;)
 						{
 							if (wall == 0u)
 							{
-								entry_z = (uint8_t)entry_floor_height + 0x20u;
+								entry_z = (uint8_t)ram.entry_floor_height + 0x20u;
 								OBJECT(player)->z = entry_z;
 								OBJECT(player)->z_speed = 0x100;
 								kind = OBJECT(player)->kind;
@@ -209,8 +209,8 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 							}
 							tried_y = OBJECT(player)->y;
 							OBJECT(player)->y = tried_y + 8u;
-							second_tries_before = entry_tries_left;
-							entry_tries_left = second_tries_before - 1u;
+							second_tries_before = ram.entry_tries_left;
+							ram.entry_tries_left = second_tries_before - 1u;
 							if (second_tries_before != 1u)
 							{
 								wall = player_find_entry_floor(player);
@@ -224,7 +224,7 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 					}
 					if (L_038159)
 						break;
-					entry_z = (uint8_t)entry_floor_height + 0x20u;
+					entry_z = (uint8_t)ram.entry_floor_height + 0x20u;
 					OBJECT(player)->z = entry_z;
 					OBJECT(player)->z_speed = 0x100;
 					kind = OBJECT(player)->kind;
@@ -251,7 +251,7 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 				io_write16(player_drop_x, ((uint32_t)drop_x_high << 8) | drop_x_low);
 				OBJECT(player)->y = 0xC0u;
 				OBJECT(player)->z = 0xD0u;
-				entry_tries_left = 8u;
+				ram.entry_tries_left = 8u;
 				record = player;
 				vector_floor_ahead(record, &floor_cell, &negative);
 				floor_value = (uint8_t)(floor_cell >> 8);
@@ -268,8 +268,8 @@ void player_run(uint16_t record, uint16_t controls, uint16_t player, uint16_t bi
 					player_x = OBJECT(player)->x;
 					moved_x = player_x - 0x10u;
 					OBJECT(player)->x = moved_x;
-					drop_tries_before = entry_tries_left;
-					entry_tries_left = drop_tries_before - 1u;
+					drop_tries_before = ram.entry_tries_left;
+					ram.entry_tries_left = drop_tries_before - 1u;
 					if (drop_tries_before != 1u)
 					{
 						record = player;
@@ -525,19 +525,19 @@ uint32_t player_find_entry_floor(uint16_t player)
 	uint16_t player_x = 0;
 
 	OBJECT(player)->x = 0x40u;
-	entry_floor_height = 0;
-	entry_places_left = 8u;
+	ram.entry_floor_height = 0;
+	ram.entry_places_left = 8u;
 	do
 	{
 		player_floor_at_next_place(player, &floor_height, &wall);
 		if (wall)
 			return wall;
-		if (entry_floor_height < (int8_t)floor_height)
-			entry_floor_height = (uint8_t)floor_height;
+		if (ram.entry_floor_height < (int8_t)floor_height)
+			ram.entry_floor_height = (uint8_t)floor_height;
 		player_x = OBJECT(player)->x;
 		OBJECT(player)->x = player_x + 8u;
-		places_before = entry_places_left;
-		entry_places_left = places_before - 1u;
+		places_before = ram.entry_places_left;
+		ram.entry_places_left = places_before - 1u;
 	} while (places_before != 1u);
 	wall = 0u;
 	return wall;
@@ -585,7 +585,7 @@ void update_players(uint16_t *p_player, uint16_t *p_slot, uint16_t *p_d, uint32_
 	uint8_t player_counter = 0;
 	uint16_t state = 0;
 
-	slot = slot_credits_ADDRESS;
+	slot = ADDRESS(&ram.slot_credits);
 	player_counter = 0u;
 	do
 	{
@@ -643,7 +643,7 @@ uint16_t player_out(uint16_t player, uint16_t slot)
 
 	play_status = PLAYER(player)->play_status;
 	mem_write8(play_status, 0u);
-	if (separate_coin_slots != 0u)
+	if (ram.separate_coin_slots != 0u)
 	{
 		own_credits = COIN_SLOT(slot)->own_credits;
 		credits_low = (uint8_t)own_credits;
@@ -657,7 +657,7 @@ uint16_t player_out(uint16_t player, uint16_t slot)
 		credits_word = (credits_low & 0xFFu) | ((uint32_t)credits_high << 8);
 		return credits_word;
 	}
-	shared_credits = credits;
+	shared_credits = ram.credits;
 	credits_low = (uint8_t)shared_credits;
 	credits_high = (uint8_t)(shared_credits >> 8);
 	if (shared_credits != 0u)
@@ -685,7 +685,7 @@ uint16_t player_join(uint16_t player, uint16_t slot, uint8_t d)
 	b = (uint8_t)d;
 	play_status = PLAYER(player)->play_status;
 	mem_write8(play_status, 0u);
-	if (separate_coin_slots != 0u)
+	if (ram.separate_coin_slots != 0u)
 	{
 		start_pressed = mem_read8(PLAYER(player)->pressed) & 0xB0u;
 		a = start_pressed;
@@ -699,7 +699,7 @@ uint16_t player_join(uint16_t player, uint16_t slot, uint8_t d)
 		coins = COIN_SLOT(slot)->own_credits;
 		do
 		{
-			lives_added = lives_per_credit;
+			lives_added = ram.lives_per_credit;
 			lives_before = new_lives;
 			new_lives = lives_before + lives_added;
 			if ((uint8_t)(lives_before + lives_added) < lives_before)
@@ -714,7 +714,7 @@ uint16_t player_join(uint16_t player, uint16_t slot, uint8_t d)
 	}
 	else
 	{
-		shared_credits = credits;
+		shared_credits = ram.credits;
 		a = (uint8_t)(shared_credits >> 8);
 		b = (uint8_t)shared_credits;
 		if (shared_credits == 0u)
@@ -731,15 +731,15 @@ uint16_t player_join(uint16_t player, uint16_t slot, uint8_t d)
 			d_2 = ((uint32_t)a << 8) | b;
 			return d_2;
 		}
-		credits_before = credits;
+		credits_before = ram.credits;
 		credits_left = credits_before - 1u;
-		credits = credits_left;
+		ram.credits = credits_left;
 		lives_3 = PLAYER(player)->lives;
 		lives_4 = PLAYER(player)->lives;
-		mem_write8(lives_4, mem_read8(lives_3) + lives_per_credit);
+		mem_write8(lives_4, mem_read8(lives_3) + ram.lives_per_credit);
 	}
 	bit = PLAYER(player)->bit;
-	players_playing |= bit;
+	ram.players_playing |= bit;
 	life = PLAYER(player)->life;
 	mem_write8(life, 0x28u);
 	object_life = PLAYER(player)->object_life;
@@ -763,7 +763,7 @@ uint16_t player_join(uint16_t player, uint16_t slot, uint8_t d)
 	last_score = mem_read16(score);
 	a = (uint8_t)(last_score >> 8);
 	b = (uint8_t)last_score;
-	new_high_score_points = ((uint32_t)a << 8) | b;
+	ram.new_high_score_points = ((uint32_t)a << 8) | b;
 	score_2 = PLAYER(player)->score;
 	mem_write16(score_2, 0u);
 	d_2 = ((uint32_t)a << 8) | b;
@@ -783,11 +783,11 @@ uint16_t player_join(uint16_t player, uint16_t slot, uint8_t d)
 	high_score_place = a;
 	initial = (((uint32_t)PLAYER(player)->initial_1 << 8u) | PLAYER(player)->initial_2);
 	b = (uint8_t)initial;
-	new_high_score = ((uint32_t)(initial >> 8) << 8) | b;
+	ram.new_high_score = ((uint32_t)(initial >> 8) << 8) | b;
 	initial_3 = PLAYER(player)->initial_3;
-	new_high_score_initial_3 = initial_3;
+	ram.new_high_score_initial_3 = initial_3;
 	number = PLAYER(player)->number;
-	new_high_score_player = number;
+	ram.new_high_score_player = number;
 	d_2 = ((uint32_t)high_score_place << 8) | b;
 	d_2 = insert_high_score(d_2);
 	b = (uint8_t)d_2;
@@ -816,16 +816,16 @@ uint16_t player_playing(uint16_t player, uint16_t slot, uint8_t d)
 	if (mem_read8(lives) == 0u)
 	{
 		bit = PLAYER(player)->bit;
-		players_playing &= ~bit;
+		ram.players_playing &= ~bit;
 		number = PLAYER(player)->number;
-		continue_player = number;
+		ram.continue_player = number;
 		countdown = PLAYER(player)->countdown;
 		PLAYER_COUNTERS(countdown)->seconds = 0u;
 		PLAYER_COUNTERS(countdown)->frames = 0u;
 		countdown_2 = PLAYER(player)->countdown;
 		PLAYER_COUNTERS(countdown_2)->seconds = 0x20u;
-		continue_seconds = 0x20u;
-		continue_frames = 0u;
+		ram.continue_seconds = 0x20u;
+		ram.continue_frames = 0u;
 		play_status_2 = PLAYER(player)->play_status;
 		mem_write8(play_status_2, 1u);
 		state = PLAYER(player)->state;
@@ -833,7 +833,7 @@ uint16_t player_playing(uint16_t player, uint16_t slot, uint8_t d)
 		d_2 = 0x300u;
 		return d_2;
 	}
-	own_slots = separate_coin_slots;
+	own_slots = ram.separate_coin_slots;
 	a = own_slots;
 	if (own_slots != 0u)
 	{
@@ -850,7 +850,7 @@ uint16_t player_playing(uint16_t player, uint16_t slot, uint8_t d)
 		coins = COIN_SLOT(slot)->own_credits;
 		do
 		{
-			lives_added = lives_per_credit;
+			lives_added = ram.lives_per_credit;
 			lives_before = new_lives;
 			new_lives = lives_before + lives_added;
 			if ((uint8_t)(lives_before + lives_added) < lives_before)
@@ -881,7 +881,7 @@ uint16_t player_continue_countdown(uint16_t player, uint16_t slot)
 
 	play_status = PLAYER(player)->play_status;
 	mem_write8(play_status, 1u);
-	if (separate_coin_slots != 0u)
+	if (ram.separate_coin_slots != 0u)
 	{
 		own_credits = COIN_SLOT(slot)->own_credits;
 		d = (uint8_t)own_credits;
@@ -897,7 +897,7 @@ uint16_t player_continue_countdown(uint16_t player, uint16_t slot)
 	}
 	else
 	{
-		shared_credits = credits;
+		shared_credits = ram.credits;
 		d = (uint8_t)shared_credits;
 		if (shared_credits != 0u)
 		{
@@ -909,7 +909,7 @@ uint16_t player_continue_countdown(uint16_t player, uint16_t slot)
 			return d_2;
 		}
 	}
-	gauges_on = gauges_shown;
+	gauges_on = ram.gauges_shown;
 	seconds_left = gauges_on;
 	if (gauges_on != 0u)
 	{
@@ -976,19 +976,19 @@ void count_players_in_game(void)
 	uint8_t players_left = 0, playing_bits = 0;
 	uint8_t players_before = 0;
 
-	player_count = 0u;
-	playing_bits = players_playing;
+	ram.player_count = 0u;
+	playing_bits = ram.players_playing;
 	players_left = 4u;
 	do
 	{
 		if ((playing_bits & 1u) != 0u)
-			player_count++;
+			ram.player_count++;
 		playing_bits = playing_bits >> 1;
 		players_before = players_left;
 		players_left = players_before - 1u;
 	} while (players_before != 1u);
-	if (player_count == 0u)
-		player_count++;
+	if (ram.player_count == 0u)
+		ram.player_count++;
 }
 
 /* Outside the attract, gives the points of each beaten enemy to the player who beat it, through the
@@ -999,23 +999,23 @@ void award_enemy_points(void)
 	uint16_t job = 0, object = 0;
 	uint8_t points = 0, objects_before = 0;
 
-	if (in_attract != 0u)
+	if (ram.in_attract != 0u)
 		return;
-	object = OBJECT_ADDRESS(14);
-	points_objects_left = 8u;
+	object = ADDRESS(OBJECT_NUMBER(14));
+	ram.points_objects_left = 8u;
 	do
 	{
 		points = OBJECT(object)->points;
 		points_code = points;
 		if ((int8_t)points < 0 && (points_code & 0x40u) == 0u)
 		{
-			enemy_points = points_code;
-			job = ((uint32_t)(uint8_t)((((((enemy_points & 0x30u) >> 1) >> 1) >> 1) >> 1) + 3u) << 8) | (points_code & 0xFu);
+			ram.enemy_points = points_code;
+			job = ((uint32_t)(uint8_t)((((((ram.enemy_points & 0x30u) >> 1) >> 1) >> 1) >> 1) + 3u) << 8) | (points_code & 0xFu);
 			queue_job(job);
 			OBJECT(object)->points = 0u;
 		}
 		object += 0x60u;
-		objects_before = points_objects_left;
-		points_objects_left = objects_before - 1u;
+		objects_before = ram.points_objects_left;
+		ram.points_objects_left = objects_before - 1u;
 	} while (objects_before != 1u);
 }

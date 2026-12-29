@@ -3,7 +3,7 @@
  *    Description: the hat a goon with a hat throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -83,11 +83,11 @@ void goon_hat_floor_priority(uint16_t object)
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0)
 	{
-		priority_bits = cell;
+		ram.priority_bits = cell;
 		OBJECT(object)->floor_z = (OBJECT(object)->floor_z & 0xFFu) | (((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu) << 8u);
-		priority_bits &= 0x30u;
+		ram.priority_bits &= 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
 	}
 }
 

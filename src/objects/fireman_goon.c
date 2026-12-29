@@ -3,7 +3,7 @@
  *    Description: stage 1's kind 90 enemy that throws, and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -97,7 +97,7 @@ uint16_t fireman_goon_wait_camera(uint16_t object, uint16_t target)
 	uint8_t action_step = 0;
 	uint16_t camera_position = 0;
 
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	if (camera_position < 0x3D0u)
 		return target;
 	OBJECT(object)->flags = 0x80u;
@@ -182,7 +182,7 @@ uint16_t fireman_goon_throw(uint16_t object, uint16_t u)
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 		return u;
-	if (difficulty >= 3u)
+	if (ram.difficulty >= 3u)
 	{
 		fireman_goon_put_in_missile(object, &u, &carry);
 		if (carry == 0u)
@@ -239,9 +239,9 @@ void fireman_goon_put_in_missile(uint16_t object, uint16_t *p_object_2, uint32_t
 	parent = OBJECT(object)->parent;
 	object_3 = parent;
 	attributes = OBJECT(object_3)->attributes;
-	priority_bits = attributes & 0x30u;
+	ram.priority_bits = attributes & 0x30u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | priority_bits;
+	OBJECT(object)->attributes = (attributes_2 & 0xCFu) | ram.priority_bits;
 	*p_object_2 = object_3;
 	*p_child_placed = child_placed;
 }
@@ -259,9 +259,9 @@ uint16_t fireman_goon_missile_start(uint16_t object)
 	parent = OBJECT(object)->parent;
 	thrower = parent;
 	attributes = OBJECT(thrower)->attributes;
-	priority_bits = attributes & 0x70u;
+	ram.priority_bits = attributes & 0x70u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0x8Fu) | priority_bits;
+	OBJECT(object)->attributes = (attributes_2 & 0x8Fu) | ram.priority_bits;
 	state = OBJECT(object)->state;
 	OBJECT(object)->state = state + 1u;
 	return thrower;

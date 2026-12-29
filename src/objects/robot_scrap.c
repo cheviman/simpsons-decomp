@@ -3,7 +3,7 @@
  *    Description: what the beaten robot leaves on the floor (5280 type F5)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -205,15 +205,15 @@ uint16_t robot_scrap_keep_on_floor(uint16_t object, uint16_t states)
 		parent = OBJECT(object)->parent;
 		object_2 = parent;
 		attributes = OBJECT(object_2)->attributes;
-		thrown_cell_here = attributes & 0x30u;
+		ram.thrown_cell_here = attributes & 0x30u;
 		attributes_2 = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes_2 & 0xCFu) | thrown_cell_here;
+		OBJECT(object)->attributes = (attributes_2 & 0xCFu) | ram.thrown_cell_here;
 		return object_2;
 	}
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &negative);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	thrown_cell_here = floor_value;
+	ram.thrown_cell_here = floor_value;
 	if ((int8_t)floor_value < 0)
 	{
 		OBJECT(object)->x_speed = 0;
@@ -231,18 +231,18 @@ uint16_t robot_scrap_keep_on_floor(uint16_t object, uint16_t states)
 	OBJECT(object)->flags = flags;
 	vector_floor_ahead(object, &floor_cell, &negative);
 	value_ahead = (uint8_t)(floor_cell >> 8);
-	thrown_cell_ahead = value_ahead;
-	if (value_ahead == thrown_cell_here)
+	ram.thrown_cell_ahead = value_ahead;
+	if (value_ahead == ram.thrown_cell_here)
 		return states;
 	if ((int8_t)value_ahead >= 0)
 	{
-		height_ahead = (thrown_cell_ahead & 0xFu) << 3;
+		height_ahead = (ram.thrown_cell_ahead & 0xFu) << 3;
 		z_2 = OBJECT(object)->z;
 		if (height_ahead < z_2)
 		{
-			thrown_cell_priority = thrown_cell_ahead & 0x30u;
+			ram.thrown_cell_priority = ram.thrown_cell_ahead & 0x30u;
 			attributes_3 = OBJECT(object)->attributes;
-			OBJECT(object)->attributes = (attributes_3 & 0xCFu) | thrown_cell_priority;
+			OBJECT(object)->attributes = (attributes_3 & 0xCFu) | ram.thrown_cell_priority;
 			return states;
 		}
 	}

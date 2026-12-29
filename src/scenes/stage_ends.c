@@ -3,7 +3,7 @@
  *    Description: the bank's jump table, then the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -217,7 +217,7 @@ void stage_2_end(uint16_t u)
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
 
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	scene_steps = stage_2_end_states_ADDRESS;
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
@@ -432,7 +432,7 @@ void stage_5_end(uint16_t u)
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
 
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	scene_steps = stage_5_end_states_ADDRESS;
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
@@ -687,7 +687,7 @@ void post_bonus_2_scene(uint16_t u)
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
 
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	scene_steps = post_bonus_2_scene_states_ADDRESS;
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
@@ -1512,10 +1512,10 @@ uint16_t stage_7_end(uint16_t u)
 	if (skipped)
 	{
 		vector_clear_objects(&ignored16, &u_2);
-		scene_running = 0u;
+		ram.scene_running = 0u;
 		return u_2;
 	}
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	scene_steps = stage_7_end_states_ADDRESS;
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
@@ -1789,7 +1789,7 @@ void stage_8_end(uint16_t u)
 	uint16_t ignored16 = 0, ignored16_2 = 0, scene_steps = 0;
 	uint8_t scene_step = 0;
 
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	scene_steps = stage_8_end_states_ADDRESS;
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
@@ -2105,7 +2105,7 @@ void stage_8_start(uint16_t u)
 		stage_8_start_finish(&ignored16, &ignored16_2);
 		return;
 	}
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	scene_steps = stage_8_start_states_ADDRESS;
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
@@ -2653,7 +2653,7 @@ void stage_6_wake(uint16_t u)
 	vector_check_skip(wait, &ignored16, &skipped);
 	if (skipped)
 	{
-		scene_running = 0u;
+		ram.scene_running = 0u;
 		delay = 0x2000u;
 		do
 		{
@@ -2662,7 +2662,7 @@ void stage_6_wake(uint16_t u)
 		} while (delay_left != 0u);
 		return;
 	}
-	gauges_shown = 0u;
+	ram.gauges_shown = 0u;
 	scene_steps = stage_6_wake_states_ADDRESS;
 	scene_step = io_read8(scene_state);
 	switch ((int8_t)(uint8_t)((uint32_t)scene_step << 1))
@@ -3045,7 +3045,7 @@ uint16_t stage_1_end_car_sound(uint16_t first_part)
 	uint16_t command = 0;
 	uint16_t saved_first_part = 0, part_z = 0, police_wait = 0;
 
-	if ((frame_count & 0xFu) == 0u)
+	if ((ram.frame_count & 0xFu) == 0u)
 	{
 		saved_first_part = io_read16(scene_substate);
 		first_part = saved_first_part;
@@ -3059,7 +3059,7 @@ uint16_t stage_1_end_car_sound(uint16_t first_part)
 	police_wait = io_read16(scene_second_wait);
 	io_write16(scene_second_wait, police_wait - 1u);
 	if (police_wait == 1u)
-		scene_running = 0u;
+		ram.scene_running = 0u;
 	return first_part;
 }
 
@@ -3070,10 +3070,10 @@ void scene_clear(uint16_t *p_x, uint16_t *p_u)
 	uint16_t ignored16 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x880u;
 	u = vector_palette_request(u, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xE89u;
 	vector_palette_request(u, request);
 	job = 0u;
@@ -3098,14 +3098,14 @@ void stage_2_end_set_up(uint16_t *p_default_object, uint16_t *p_u)
 	uint16_t command = 0, jumper = 0, layer_and_columns = 0, record_number = 0, u_2 = 0;
 	uint8_t old_scene_state = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	command = 0x9E00u;
 	vector_queue_sound_unless_attract(command);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x84u;
-	map_area = 2u;
+	ram.map_scene = 0x84u;
+	ram.map_area = 2u;
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &default_object, &u_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -3375,29 +3375,29 @@ uint16_t stage_end_put_jumpers(uint16_t x)
 	uint16_t jumper = 0, record_number = 0;
 	uint8_t old_scene_substate = 0;
 
-	scene_player_bit = 1u;
-	scene_player = 0u;
-	jumper_order = 0u;
+	ram.scene_player_bit = 1u;
+	ram.scene_player = 0u;
+	ram.jumper_order = 0u;
 	do
 	{
-		if ((players_present & scene_player_bit) != 0u)
+		if ((ram.players_present & ram.scene_player_bit) != 0u)
 		{
-			record_number = (uint32_t)scene_player << 8;
+			record_number = (uint32_t)ram.scene_player << 8;
 			jumper = scene_put_placement(x, record_number);
-			OBJECT(jumper)->stage_end_jumper.jumper_player = scene_player;
+			OBJECT(jumper)->stage_end_jumper.jumper_player = ram.scene_player;
 			OBJECT(jumper)->zoom_x = 0x30u;
 			OBJECT(jumper)->zoom_y = 0x30u;
 			x = stage_end_exit_waits_ADDRESS;
-			jumper_number = jumper_order;
+			jumper_number = ram.jumper_order;
 			OBJECT(jumper)->parameter = jumper_number;
 			OBJECT(jumper)->stage_end_jumper.jump_wait = (uint8_t)(EXIT_SPEED(stage_end_exit_speeds_ADDRESS + (int8_t)jumper_number - 0x4u)->x_speed >> 8u);
-			jumper_order++;
+			ram.jumper_order++;
 		}
-		scene_player_bit = (uint32_t)scene_player_bit << 1;
-		scene_player++;
-	} while (scene_player != 4u);
+		ram.scene_player_bit = (uint32_t)ram.scene_player_bit << 1;
+		ram.scene_player++;
+	} while (ram.scene_player != 4u);
 	io_write16(scene_wait, 0xB0u);
-	if (scene == 6u)
+	if (ram.scene == 6u)
 		io_write16(scene_wait, 0x140u);
 	old_scene_substate = io_read8(scene_substate);
 	io_write8(scene_substate, old_scene_substate + 1u);
@@ -3425,7 +3425,7 @@ void stage_end_run_jumpers(uint16_t *p_object, uint16_t *p_steps)
 	}
 	else
 	{
-		object = OBJECT_ADDRESS(8);
+		object = ADDRESS(OBJECT_NUMBER(8));
 		jumpers_to_run = 5u;
 		do
 		{
@@ -3766,7 +3766,7 @@ void stage_end_jumper_fly(uint16_t object)
 		OBJECT(object)->zoom_y = 0x40u;
 		legs_flown = OBJECT(object)->stage_end_jumper.legs_flown;
 		OBJECT(object)->stage_end_jumper.legs_flown = legs_flown + 1u;
-		if (scene == 6u)
+		if (ram.scene == 6u)
 		{
 			type = OBJECT(object)->type;
 			OBJECT(object)->type = type + 1u;
@@ -3812,7 +3812,7 @@ void stage_2_end_show_area_3(uint16_t *p_x, uint16_t *p_u)
 	uint16_t layer_and_columns = 0, u = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
-	map_area = 3u;
+	ram.map_area = 3u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x26u;
@@ -3832,21 +3832,21 @@ void stage_2_end_put_players(uint16_t default_object)
 	uint8_t old_scene_state = 0;
 	uint16_t shout = 0;
 
-	scene_player_bit = 1u;
-	scene_player = 0u;
+	ram.scene_player_bit = 1u;
+	ram.scene_player = 0u;
 	do
 	{
-		if ((players_present & scene_player_bit) != 0u)
+		if ((ram.players_present & ram.scene_player_bit) != 0u)
 		{
-			record_number = (shout_command & 0xFFu) | ((uint32_t)(uint8_t)(scene_player + 4u) << 8);
+			record_number = (shout_command & 0xFFu) | ((uint32_t)(uint8_t)(ram.scene_player + 4u) << 8);
 			scene_put_placement(default_object, record_number);
-			shout = scene_player + 0x3F28u;
+			shout = ram.scene_player + 0x3F28u;
 			shout_command = shout;
 			vector_queue_sound(shout_command);
 		}
-		scene_player_bit = (uint32_t)scene_player_bit << 1;
-		scene_player++;
-	} while (scene_player != 4u);
+		ram.scene_player_bit = (uint32_t)ram.scene_player_bit << 1;
+		ram.scene_player++;
+	} while (ram.scene_player != 4u);
 	io_write16(scene_wait, 0x80u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
@@ -3869,11 +3869,11 @@ void stage_2_end_players_look_around(uint16_t *p_object, uint16_t *p_palette_job
 	{
 		old_scene_state = io_read8(scene_state);
 		io_write8(scene_state, old_scene_state + 1u);
-		if (game_step == 9u)
+		if (ram.game_step == 9u)
 			vector_clear_objects(&object, &palette_job);
 		else
 		{
-			palette_request_kind = 4u;
+			ram.palette_request_kind = 4u;
 			request = 0x1EE0u;
 			palette_job = vector_palette_request(palette_job, request);
 			io_write16(scene_wait, 0x100u);
@@ -3881,26 +3881,26 @@ void stage_2_end_players_look_around(uint16_t *p_object, uint16_t *p_palette_job
 	}
 	else
 	{
-		layer_a_y = layer_a_scroll_y;
+		layer_a_y = ram.layer_a_scroll_y;
 		new_layer_a_y = layer_a_y + 0x10u;
-		layer_a_scroll_y = new_layer_a_y;
-		object = OBJECT_ADDRESS(11);
-		scene_player_bit = 1u;
-		scene_player = 0u;
+		ram.layer_a_scroll_y = new_layer_a_y;
+		object = ADDRESS(OBJECT_NUMBER(11));
+		ram.scene_player_bit = 1u;
+		ram.scene_player = 0u;
 		do
 		{
-			if ((players_present & scene_player_bit) != 0u)
+			if ((ram.players_present & ram.scene_player_bit) != 0u)
 			{
 				object_as_number = object;
-				if (((object_as_number + (uint8_t)frame_count) & 0x40u) == 0u)
+				if (((object_as_number + (uint8_t)ram.frame_count) & 0x40u) == 0u)
 					OBJECT(object)->x_speed = -0x80;
 				else
 					OBJECT(object)->x_speed = 0x80;
 			}
 			object -= 0x60u;
-			scene_player_bit = (uint32_t)scene_player_bit << 1;
-			scene_player++;
-		} while (scene_player != 4u);
+			ram.scene_player_bit = (uint32_t)ram.scene_player_bit << 1;
+			ram.scene_player++;
+		} while (ram.scene_player != 4u);
 	}
 	*p_object = object;
 	*p_palette_job = palette_job;
@@ -3911,7 +3911,7 @@ void scene_end(uint16_t *p_x, uint16_t *p_u)
 {
 	uint16_t u = 0, x = 0;
 
-	scene_running = 0u;
+	ram.scene_running = 0u;
 	*p_x = x;
 	*p_u = u;
 	vector_clear_objects(p_x, p_u);
@@ -3926,24 +3926,24 @@ void stage_5_end_set_up(uint16_t *p_default_object, uint16_t *p_u)
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record_number = 0, request = 0, u_2 = 0;
 	uint8_t old_scene_state = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	command = 0x7E00u;
 	vector_queue_sound(command);
 	command = 0x9A00u;
 	vector_queue_sound_unless_attract(command);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x10u;
 	u = vector_palette_request(u, request);
 	io_write16(scene_palette_effect, u);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x11u;
 	u = vector_palette_request(u, request);
 	io_write16(staff_roll_line, u);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x89u;
-	map_area = 1u;
+	ram.map_scene = 0x89u;
+	ram.map_area = 1u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
@@ -3983,15 +3983,15 @@ void stage_end_show_players(uint16_t *p_default_object, uint16_t *p_u)
 	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, layer_then_player = 0, object = 0, request = 0, scroll_x = 0, scroll_y = 0, u_2 = 0;
 	uint8_t old_scene_state = 0;
 
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x12u;
 	u = vector_palette_request(u, request);
 	io_write16(scene_palette_effect, u);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x13u;
 	u = vector_palette_request(u, request);
 	io_write16(staff_roll_line, u);
-	map_area = 3u;
+	ram.map_area = 3u;
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
@@ -4002,24 +4002,24 @@ void stage_end_show_players(uint16_t *p_default_object, uint16_t *p_u)
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_then_player = 0x126u;
 	vector_draw_layer_strips(layer_then_player, &default_object, &u_2);
-	shown_player = 0u;
-	shown_player_bit = 1u;
+	ram.shown_player = 0u;
+	ram.shown_player_bit = 1u;
 	do
 	{
-		if ((players_present & shown_player_bit) != 0u)
+		if ((ram.players_present & ram.shown_player_bit) != 0u)
 		{
-			layer_then_player = (layer_then_player & 0xFFu) | ((uint32_t)(uint8_t)(shown_player + 9u) << 8);
+			layer_then_player = (layer_then_player & 0xFFu) | ((uint32_t)(uint8_t)(ram.shown_player + 9u) << 8);
 			object = scene_put_placement(default_object, layer_then_player);
 			OBJECT(object)->attributes = 0x20u;
 		}
 		else
 		{
-			layer_then_player = (uint32_t)shown_player << 8;
+			layer_then_player = (uint32_t)ram.shown_player << 8;
 			blank_absent_player(layer_then_player);
 		}
-		shown_player_bit = (uint32_t)shown_player_bit << 1;
-		shown_player++;
-	} while (shown_player != 4u);
+		ram.shown_player_bit = (uint32_t)ram.shown_player_bit << 1;
+		ram.shown_player++;
+	} while (ram.shown_player != 4u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	io_write16(scene_wait, 0x40u);
@@ -4044,7 +4044,7 @@ uint16_t stage_5_end_fade(uint16_t palette_job)
 	mem_write8(first_effect, 0u);
 	second_effect = io_read16(staff_roll_line);
 	mem_write8(second_effect, 0u);
-	palette_request_kind = 4u;
+	ram.palette_request_kind = 4u;
 	request = 0x1EE0u;
 	palette_job = vector_palette_request(palette_job, request);
 	io_write16(scene_wait, 0xE0u);
@@ -4094,7 +4094,7 @@ void stage_5_end_finish(uint16_t *p_x, uint16_t *p_wave_steps)
 	}
 	else
 	{
-		scene_running = 0u;
+		ram.scene_running = 0u;
 		vector_clear_objects(&ignored16, &wave_steps);
 		x = vector_clear_sprites();
 	}
@@ -4122,7 +4122,7 @@ uint16_t stage_6_end_effect(uint16_t u)
 	io_write8(scene_wait, effect_wait - 1u);
 	if (effect_wait != 1u)
 		return u;
-	palette_request_kind = 5u;
+	ram.palette_request_kind = 5u;
 	request = 0xEFFu;
 	u = vector_palette_request(u, request);
 	io_write16(scene_palette_effect, u);
@@ -4159,7 +4159,7 @@ void stage_6_end_finish(uint16_t *p_clear_to, uint16_t *p_count)
 		clear_to++;
 		count--;
 	}
-	scene_running = 0u;
+	ram.scene_running = 0u;
 	*p_clear_to = clear_to;
 	*p_count = count;
 }
@@ -4170,8 +4170,8 @@ void stage_6_wake_set_up(uint16_t *p_x, uint16_t *p_u)
 	uint16_t u = (uint16_t)*p_u;
 	uint16_t x = 0;
 
-	map_scene = 0x89u;
-	map_area = 1u;
+	ram.map_scene = 0x89u;
+	ram.map_area = 1u;
 	vector_set_layer_modes();
 	*p_x = x;
 	*p_u = u;
@@ -4184,7 +4184,7 @@ void stage_6_wake_show_players(uint16_t *p_x, uint16_t *p_u)
 	uint16_t x = (uint16_t)*p_x;
 	uint16_t u = (uint16_t)*p_u;
 
-	if (layer_clear_pending == 0u)
+	if (ram.layer_clear_pending == 0u)
 		stage_end_show_players(&x, &u);
 	*p_x = x;
 	*p_u = u;
@@ -4210,7 +4210,7 @@ void stage_6_wake_wave(uint16_t *p_delay, uint16_t *p_u)
 	wave_wait = io_read16(scene_wait);
 	io_write16(scene_wait, wave_wait - 1u);
 	if (wave_wait == 1u)
-		scene_running = 0u;
+		ram.scene_running = 0u;
 	delay = 0x2000u;
 	do
 	{
@@ -4228,15 +4228,15 @@ void post_bonus_2_scene_set_up(uint16_t *p_x, uint16_t *p_u)
 	uint16_t ignored16 = 0, job = 0, request = 0, u_2 = 0, x = 0;
 	uint8_t old_scene_state = 0;
 
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xE8Cu;
 	vector_palette_request(u, request);
 	job = 0u;
 	vector_queue_job(job);
-	layer_a_scroll_x = 0x10u;
-	layer_b_scroll_x = 0xFFF0u;
-	layer_a_scroll_y = 0x120u;
-	layer_b_scroll_y = 0u;
+	ram.layer_a_scroll_x = 0x10u;
+	ram.layer_b_scroll_x = 0xFFF0u;
+	ram.layer_a_scroll_y = 0x120u;
+	ram.layer_b_scroll_y = 0u;
 	vector_clear_objects(&ignored16, &u_2);
 	x = vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
@@ -4254,7 +4254,7 @@ void post_bonus_2_scene_show(uint16_t *p_x, uint16_t *p_u)
 	uint16_t command = 0, ignored16 = 0, ignored16_3 = 0, layer_and_columns = 0, player_and_blank = 0, record_number = 0, u_2 = 0, x_2 = 0;
 	uint8_t old_scene_state = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	command = 0xA000u;
 	vector_queue_sound_unless_attract(command);
@@ -4262,25 +4262,25 @@ void post_bonus_2_scene_show(uint16_t *p_x, uint16_t *p_u)
 	scene_put_placement(x, record_number);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x8Bu;
-	map_area = 2u;
+	ram.map_scene = 0x8Bu;
+	ram.map_area = 2u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_3);
 	layer_and_columns = 0x126u;
 	vector_draw_layer_strips(layer_and_columns, &x_2, &u_2);
-	shown_player = 0u;
-	shown_player_bit = 1u;
+	ram.shown_player = 0u;
+	ram.shown_player_bit = 1u;
 	do
 	{
-		if ((players_present & shown_player_bit) == 0u)
+		if ((ram.players_present & ram.shown_player_bit) == 0u)
 		{
-			player_and_blank = ((uint32_t)shown_player << 8) | 1u;
+			player_and_blank = ((uint32_t)ram.shown_player << 8) | 1u;
 			blank_absent_player(player_and_blank);
 		}
-		shown_player_bit = (uint32_t)shown_player_bit << 1;
-		shown_player++;
-	} while (shown_player != 4u);
+		ram.shown_player_bit = (uint32_t)ram.shown_player_bit << 1;
+		ram.shown_player++;
+	} while (ram.shown_player != 4u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	io_write16(scene_wait, 0x80u);
@@ -4300,10 +4300,10 @@ void post_bonus_2_scene_wait(void)
 	io_write16(scene_wait, pan_wait - 1u);
 	if (pan_wait == 1u)
 	{
-		layer_a_offset_y = 0u;
-		layer_rows_on = 1u;
-		layer_a_edges_on = 1u;
-		draw_all_layer_edges = 1u;
+		ram.layer_a_offset_y = 0u;
+		ram.layer_rows_on = 1u;
+		ram.layer_a_edges_on = 1u;
+		ram.draw_all_layer_edges = 1u;
 		old_scene_state = io_read8(scene_state);
 		io_write8(scene_state, old_scene_state + 1u);
 	}
@@ -4317,20 +4317,20 @@ void post_bonus_2_scene_pan(void)
 	uint8_t old_scene_state = 0;
 	uint32_t layer_b_scroll_y_halfword = 0;
 
-	layer_a_scroll_y_low = AT16(layer_a_scroll_y, -1);
+	layer_a_scroll_y_low = ACROSS16(ram.layer_a_scroll_y, 1);
 	carry = (uint16_t)(layer_a_scroll_y_low - 0x80u) < layer_a_scroll_y_low;
-	AT16(layer_a_scroll_y, -1) = layer_a_scroll_y_low - 0x80u;
-	layer_a_scroll_y = (layer_a_scroll_y & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)0xFFu >> 8) + (uint8_t)(layer_a_scroll_y >> 8u) + carry) << 8) >> 8 & 0xFFu) << 8u);
-	layer_b_scroll_y_low = (((uint32_t)(layer_b_scroll_y & 0xFFu) << 8u) | layer_b_scroll_y_fraction);
+	ACROSS16(ram.layer_a_scroll_y, 1) = layer_a_scroll_y_low - 0x80u;
+	ram.layer_a_scroll_y = (ram.layer_a_scroll_y & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)0xFFu >> 8) + (uint8_t)(ram.layer_a_scroll_y >> 8u) + carry) << 8) >> 8 & 0xFFu) << 8u);
+	layer_b_scroll_y_low = (((uint32_t)(ram.layer_b_scroll_y & 0xFFu) << 8u) | ram.layer_b_scroll_y_fraction);
 	carry = (uint16_t)(layer_b_scroll_y_low + 0x40u) < layer_b_scroll_y_low;
 	layer_b_scroll_y_halfword = layer_b_scroll_y_low + 0x40u;
-	layer_b_scroll_y = (layer_b_scroll_y & 0xFF00u) | ((layer_b_scroll_y_halfword >> 8u) & 0xFFu);
-	layer_b_scroll_y_fraction = (uint8_t)layer_b_scroll_y_halfword;
-	layer_b_scroll_y = (layer_b_scroll_y & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(0u + (uint8_t)(layer_b_scroll_y >> 8u) + carry) << 8) >> 8 & 0xFFu) << 8u);
-	OBJECT(OBJECT_ADDRESS(8))->y_speed = -0x80;
-	if ((int16_t)layer_b_scroll_y >= 0x20)
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFF00u) | ((layer_b_scroll_y_halfword >> 8u) & 0xFFu);
+	ram.layer_b_scroll_y_fraction = (uint8_t)layer_b_scroll_y_halfword;
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(0u + (uint8_t)(ram.layer_b_scroll_y >> 8u) + carry) << 8) >> 8 & 0xFFu) << 8u);
+	OBJECT_NUMBER(8)->y_speed = -0x80;
+	if ((int16_t)ram.layer_b_scroll_y >= 0x20)
 	{
-		OBJECT(OBJECT_ADDRESS(8))->y_speed = 0;
+		OBJECT_NUMBER(8)->y_speed = 0;
 		io_write16(scene_wait, 0x60u);
 		old_scene_state = io_read8(scene_state);
 		io_write8(scene_state, old_scene_state + 1u);
@@ -4345,5 +4345,5 @@ void post_bonus_2_scene_finish(void)
 	finish_wait = io_read16(scene_wait);
 	io_write16(scene_wait, finish_wait - 1u);
 	if (finish_wait == 1u)
-		scene_running = 0u;
+		ram.scene_running = 0u;
 }

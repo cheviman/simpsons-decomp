@@ -3,7 +3,7 @@
  *    Description: the music and sound checks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,7 +18,7 @@ void test_music_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_music_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -114,7 +114,7 @@ void test_music_choice(uint16_t *p_d, uint32_t *p_line_chosen)
 	test_menu_update(&d, &line_chosen);
 	if (line_chosen)
 	{
-		number_variable = test_music_number_ADDRESS;
+		number_variable = ADDRESS(&ram.test_music_number);
 		d = (d & 0xFFu) | 0x3000u;
 		d = test_sound_test_next(number_variable, d);
 		line_chosen = test_music_open(number_variable);
@@ -138,7 +138,7 @@ void test_music_replay(uint16_t *p_d, uint32_t *p_carry)
 	uint32_t carry = *p_carry;
 	uint16_t d = 0;
 
-	test_page_step--;
+	ram.test_page_step--;
 	*p_d = d;
 	test_music_play(p_d, &carry);
 	*p_carry = carry;
@@ -151,7 +151,7 @@ void test_music_play(uint16_t *p_d, uint32_t *p_carry)
 	uint8_t number = 0;
 	uint16_t commands = 0, sound_test_command = 0;
 
-	number = test_music_number;
+	number = ram.test_music_number;
 	commands = 0x68EFu;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
@@ -169,7 +169,7 @@ uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line)
 	last_number = (uint8_t)(last_and_line >> 8);
 	if ((uint8_t)last_and_line != 0u)
 	{
-		test_sound_timer = 0xFAu;
+		ram.test_sound_timer = 0xFAu;
 		return test_silence();
 	}
 	saved_last_number = last_number;
@@ -177,7 +177,7 @@ uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line)
 	if (saved_last_number < number)
 		number = 0u;
 	mem_write8(number_variable, number);
-	test_sound_timer = 0xFAu;
+	ram.test_sound_timer = 0xFAu;
 	return test_silence();
 }
 
@@ -194,8 +194,8 @@ void test_sound_test_first_press(uint16_t *p_d, uint32_t *p_line_chosen)
 	if (line_chosen)
 	{
 		a = 0xFAu;
-		test_sound_timer = 0xFAu;
-		test_page_step++;
+		ram.test_sound_timer = 0xFAu;
+		ram.test_page_step++;
 	}
 	d_2 = (d & 0xFFu) | ((uint32_t)a << 8);
 	*p_d = d_2;
@@ -209,7 +209,7 @@ void test_sound_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_sound_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -303,11 +303,11 @@ void test_sound_choice(uint16_t *p_d, uint32_t *p_line_chosen)
 	uint16_t number_variable = 0;
 	uint8_t timer_before = 0;
 
-	timer_before = test_sound_timer;
-	test_sound_timer = timer_before - 1u;
+	timer_before = ram.test_sound_timer;
+	ram.test_sound_timer = timer_before - 1u;
 	if (timer_before == 1u)
 	{
-		number_variable = test_sound_number_ADDRESS;
+		number_variable = ADDRESS(&ram.test_sound_number);
 		d = (d & 0xFFu) | 0xAA00u;
 		d = test_sound_test_next(number_variable, d);
 		line_chosen = test_sound_open(number_variable);
@@ -317,7 +317,7 @@ void test_sound_choice(uint16_t *p_d, uint32_t *p_line_chosen)
 		test_menu_update(&d, &line_chosen);
 		if (line_chosen)
 		{
-			number_variable = test_sound_number_ADDRESS;
+			number_variable = ADDRESS(&ram.test_sound_number);
 			d = (d & 0xFFu) | 0xAA00u;
 			d = test_sound_test_next(number_variable, d);
 			line_chosen = test_sound_open(number_variable);
@@ -342,7 +342,7 @@ void test_sound_replay(uint16_t *p_d, uint32_t *p_carry)
 	uint32_t carry = *p_carry;
 	uint16_t d = 0;
 
-	test_page_step--;
+	ram.test_page_step--;
 	*p_d = d;
 	test_sound_play(p_d, &carry);
 	*p_carry = carry;
@@ -355,7 +355,7 @@ void test_sound_play(uint16_t *p_d, uint32_t *p_carry)
 	uint8_t number = 0;
 	uint16_t commands = 0, sound_test_command = 0;
 
-	number = test_sound_number;
+	number = ram.test_sound_number;
 	commands = 0x6799u;
 	number -= 0x30u;
 	sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);

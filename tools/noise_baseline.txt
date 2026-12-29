@@ -28,7 +28,7 @@ address_names 0
 passed_registers 625
 passed_flags 254
 functions 4362
-lines 150472
+lines 151078
 casts 7927
 partial_writes 35
 mixed_partial_writes 30

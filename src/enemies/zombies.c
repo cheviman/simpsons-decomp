@@ -3,7 +3,7 @@
  *    Description: the zombies of stage 3 and their actions: kinds 91 and 97 (types 10, 14, 23, 5280 18)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -197,8 +197,8 @@ void zombie_setup(uint16_t object)
 	state = (((uint32_t)BEHAVIOUR_CHOICE(choice)->state << 8u) | BEHAVIOUR_CHOICE(choice)->flags);
 	OBJECT(object)->parameter = state >> 8;
 	attributes = OBJECT(object)->attributes;
-	priority_bits = attributes & 0x30u;
-	OBJECT(object)->attributes = state | priority_bits;
+	ram.priority_bits = attributes & 0x30u;
+	OBJECT(object)->attributes = state | ram.priority_bits;
 	behaviour = BEHAVIOUR_CHOICE(choice)->behaviour;
 	OBJECT(object)->behaviour = behaviour;
 	state_2 = OBJECT(object)->state;

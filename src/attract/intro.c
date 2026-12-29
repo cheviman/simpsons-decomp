@@ -3,7 +3,7 @@
  *    Description: the attract's opening and the family's profiles
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -20,7 +20,7 @@ void attract_opening(uint16_t u)
 	for (;;)
 	{
 		object = attract_opening_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -189,15 +189,15 @@ void attract_opening_start(uint16_t palette_job)
 	uint16_t command = 0, object = 0, picture = 0, request = 0, tile = 0;
 	uint16_t layer_a_tile = 0, layer_b_tile = 0;
 
-	palette_request_kind = 3u;
+	ram.palette_request_kind = 3u;
 	request = 0x7A53u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF02u;
 	vector_palette_request(palette_job, request);
 	attract_reset_layers();
-	layer_a_scroll_x = 0x10u;
-	layer_b_scroll_x = 0x10u;
+	ram.layer_a_scroll_x = 0x10u;
+	ram.layer_b_scroll_x = 0x10u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	tile = 0x2800u;
@@ -221,17 +221,17 @@ void attract_opening_start(uint16_t palette_job)
 	attract_draw_layers();
 	command = 0x8000u;
 	vector_queue_sound(command);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_opening_picture_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(14))->action = 0xFFu;
-	OBJECT(OBJECT_ADDRESS(14))->action_step = 0u;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_x = 0xFFu;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_y = 0xFFu;
-	OBJECT(OBJECT_ADDRESS(14))->attributes = 0x30u;
+	OBJECT_NUMBER(14)->action = 0xFFu;
+	OBJECT_NUMBER(14)->action_step = 0u;
+	OBJECT_NUMBER(14)->zoom_x = 0xFFu;
+	OBJECT_NUMBER(14)->zoom_y = 0xFFu;
+	OBJECT_NUMBER(14)->attributes = 0x30u;
 	attract_put_picture(&object, &picture);
 	OBJECT(object - 0x60u)->flags = 0x90u;
-	step_timer = (step_timer & 0xFFu) | 0xA000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0xA000u;
+	ram.step_phase++;
 }
 
 /* Shrinks the picture while the two layers slide apart, then the next step */
@@ -244,37 +244,37 @@ void attract_opening_zoom(void)
 	uint16_t action = 0, new_zoom = 0, layer_a_x_low = 0, old_layer_a_x_low = 0, new_layer_a_x_low = 0, layer_b_x_low = 0, old_layer_b_x_low = 0;
 	uint32_t action_halfword = 0;
 
-	object = OBJECT_ADDRESS(14);
-	OBJECT(OBJECT_ADDRESS(14))->flags = 0x90u;
-	action = (((uint32_t)OBJECT(OBJECT_ADDRESS(14))->action << 8u) | OBJECT(OBJECT_ADDRESS(14))->action_step);
+	object = ADDRESS(OBJECT_NUMBER(14));
+	OBJECT_NUMBER(14)->flags = 0x90u;
+	action = (((uint32_t)OBJECT_NUMBER(14)->action << 8u) | OBJECT_NUMBER(14)->action_step);
 	new_zoom = action - 0xC0u;
 	zoom = (uint8_t)(new_zoom >> 8);
 	action_halfword = ((uint32_t)zoom << 8) | (new_zoom & 0xFFu);
-	OBJECT(OBJECT_ADDRESS(14))->action = (uint8_t)(action_halfword >> 8u);
-	OBJECT(OBJECT_ADDRESS(14))->action_step = (uint8_t)action_halfword;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_x = zoom;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_y = zoom;
+	OBJECT_NUMBER(14)->action = (uint8_t)(action_halfword >> 8u);
+	OBJECT_NUMBER(14)->action_step = (uint8_t)action_halfword;
+	OBJECT_NUMBER(14)->zoom_x = zoom;
+	OBJECT_NUMBER(14)->zoom_y = zoom;
 	if (zoom <= 0x40u)
 		OBJECT(object)->attributes = 0x10u;
-	layer_a_x_low = AT16(layer_a_scroll_x, -1);
+	layer_a_x_low = ACROSS16(ram.layer_a_scroll_x, 1);
 	old_layer_a_x_low = layer_a_x_low;
 	new_layer_a_x_low = old_layer_a_x_low - 0x80u;
 	carry = old_layer_a_x_low < 0x80u;
-	AT16(layer_a_scroll_x, -1) = new_layer_a_x_low;
-	layer_a_scroll_x = (layer_a_scroll_x & 0xFFu) | (((uint8_t)(layer_a_scroll_x >> 8u) - carry & 0xFFu) << 8u);
-	layer_b_x_low = AT16(layer_b_scroll_x, -1);
+	ACROSS16(ram.layer_a_scroll_x, 1) = new_layer_a_x_low;
+	ram.layer_a_scroll_x = (ram.layer_a_scroll_x & 0xFFu) | (((uint8_t)(ram.layer_a_scroll_x >> 8u) - carry & 0xFFu) << 8u);
+	layer_b_x_low = ACROSS16(ram.layer_b_scroll_x, 1);
 	old_layer_b_x_low = layer_b_x_low;
 	carry = (uint16_t)(old_layer_b_x_low + 0x80u) < old_layer_b_x_low;
-	AT16(layer_b_scroll_x, -1) = old_layer_b_x_low + 0x80u;
-	layer_b_scroll_x = (layer_b_scroll_x & 0xFFu) | (((uint8_t)(layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
-	if ((frame_count & 1u) == 0u)
+	ACROSS16(ram.layer_b_scroll_x, 1) = old_layer_b_x_low + 0x80u;
+	ram.layer_b_scroll_x = (ram.layer_b_scroll_x & 0xFFu) | (((uint8_t)(ram.layer_b_scroll_x >> 8u) + carry & 0xFFu) << 8u);
+	if ((ram.frame_count & 1u) == 0u)
 	{
-		wait_left = (uint8_t)(step_timer >> 8u);
-		step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+		wait_left = (uint8_t)(ram.step_timer >> 8u);
+		ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 		if (wait_left == 1u)
 		{
-			game_step++;
-			step_phase = 0u;
+			ram.game_step++;
+			ram.step_phase = 0u;
 		}
 	}
 }
@@ -288,7 +288,7 @@ void attract_opening_end(uint16_t u)
 	for (;;)
 	{
 		object = attract_opening_end_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -458,25 +458,25 @@ void attract_opening_end_start(void)
 	uint16_t action = 0, new_zoom = 0;
 	uint32_t action_halfword = 0;
 
-	OBJECT(OBJECT_ADDRESS(14))->flags = 0x90u;
-	action = (((uint32_t)OBJECT(OBJECT_ADDRESS(14))->action << 8u) | OBJECT(OBJECT_ADDRESS(14))->action_step);
+	OBJECT_NUMBER(14)->flags = 0x90u;
+	action = (((uint32_t)OBJECT_NUMBER(14)->action << 8u) | OBJECT_NUMBER(14)->action_step);
 	new_zoom = action - 0xC0u;
 	zoom = (uint8_t)(new_zoom >> 8);
 	action_halfword = ((uint32_t)zoom << 8) | (new_zoom & 0xFFu);
-	OBJECT(OBJECT_ADDRESS(14))->action = (uint8_t)(action_halfword >> 8u);
-	OBJECT(OBJECT_ADDRESS(14))->action_step = (uint8_t)action_halfword;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_x = zoom;
-	OBJECT(OBJECT_ADDRESS(14))->zoom_y = zoom;
+	OBJECT_NUMBER(14)->action = (uint8_t)(action_halfword >> 8u);
+	OBJECT_NUMBER(14)->action_step = (uint8_t)action_halfword;
+	OBJECT_NUMBER(14)->zoom_x = zoom;
+	OBJECT_NUMBER(14)->zoom_y = zoom;
 	attract_reset_layers();
-	layer_a_scroll_x = 0x170u;
-	layer_b_scroll_x = 0x150u;
+	ram.layer_a_scroll_x = 0x170u;
+	ram.layer_b_scroll_x = 0x150u;
 	u = attract_draw_layers();
-	layer_b_scroll_y = 0x20u;
-	palette_request_kind = 3u;
+	ram.layer_b_scroll_y = 0x20u;
+	ram.palette_request_kind = 3u;
 	request = 0u;
 	vector_palette_request(u, request);
-	step_timer = (step_timer & 0xFFu) | 0x9000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x9000u;
+	ram.step_phase++;
 }
 
 /* The layers scroll up and down apart, the picture shrinks away */
@@ -489,8 +489,8 @@ void attract_opening_end_scroll(void)
 	uint16_t action = 0, new_zoom = 0, layer_a_y_low = 0, old_layer_a_y_low = 0, layer_b_y_low = 0, old_layer_b_y_low = 0, new_layer_b_y_low = 0;
 	uint32_t action_halfword = 0;
 
-	object = OBJECT_ADDRESS(14);
-	if (OBJECT(OBJECT_ADDRESS(14))->flags != 0u)
+	object = ADDRESS(OBJECT_NUMBER(14));
+	if (OBJECT_NUMBER(14)->flags != 0u)
 	{
 		OBJECT(object)->flags = 0x90u;
 		action = (((uint32_t)OBJECT(object)->action << 8u) | OBJECT(object)->action_step);
@@ -504,26 +504,26 @@ void attract_opening_end_scroll(void)
 		if (zoom <= 0x10u)
 			vector_clear_objects(&ignored16, &ignored16_2);
 	}
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
-		step_timer = (step_timer & 0xFFu) | 0x100u;
-		step_phase++;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0x100u;
+		ram.step_phase++;
 		return;
 	}
-	layer_a_y_low = AT16(layer_a_scroll_y, -1);
+	layer_a_y_low = ACROSS16(ram.layer_a_scroll_y, 1);
 	old_layer_a_y_low = layer_a_y_low;
 	carry = (uint16_t)(old_layer_a_y_low + 0x18u) < old_layer_a_y_low;
-	AT16(layer_a_scroll_y, -1) = old_layer_a_y_low + 0x18u;
-	layer_a_scroll_y = (layer_a_scroll_y & 0xFFu) | (((uint8_t)(layer_a_scroll_y >> 8u) + carry & 0xFFu) << 8u);
-	layer_b_y_low = (((uint32_t)(layer_b_scroll_y & 0xFFu) << 8u) | layer_b_scroll_y_fraction);
+	ACROSS16(ram.layer_a_scroll_y, 1) = old_layer_a_y_low + 0x18u;
+	ram.layer_a_scroll_y = (ram.layer_a_scroll_y & 0xFFu) | (((uint8_t)(ram.layer_a_scroll_y >> 8u) + carry & 0xFFu) << 8u);
+	layer_b_y_low = (((uint32_t)(ram.layer_b_scroll_y & 0xFFu) << 8u) | ram.layer_b_scroll_y_fraction);
 	old_layer_b_y_low = layer_b_y_low;
 	new_layer_b_y_low = old_layer_b_y_low - 0x30u;
 	carry = old_layer_b_y_low < 0x30u;
-	layer_b_scroll_y = (layer_b_scroll_y & 0xFF00u) | ((new_layer_b_y_low >> 8u) & 0xFFu);
-	layer_b_scroll_y_fraction = (uint8_t)new_layer_b_y_low;
-	layer_b_scroll_y = (layer_b_scroll_y & 0xFFu) | (((uint8_t)(layer_b_scroll_y >> 8u) - carry & 0xFFu) << 8u);
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFF00u) | ((new_layer_b_y_low >> 8u) & 0xFFu);
+	ram.layer_b_scroll_y_fraction = (uint8_t)new_layer_b_y_low;
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFFu) | (((uint8_t)(ram.layer_b_scroll_y >> 8u) - carry & 0xFFu) << 8u);
 }
 
 /* Clears the layers and goes on to Bart's part */
@@ -531,13 +531,13 @@ void attract_opening_end_wait(void)
 {
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
 	vector_clear_layer_b();
-	game_step++;
-	step_phase = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
 }
 
 /* Bart's part of the attract, by its substep */
@@ -549,7 +549,7 @@ void attract_bart(uint16_t u)
 	for (;;)
 	{
 		object = attract_bart_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -717,24 +717,24 @@ void attract_bart_scene_start(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object = 0, picture = 0;
 
 	attract_reset_layers();
-	layer_a_scroll_x = 0x4D0u;
-	layer_a_offset_x = 0xFFF0u;
-	layer_columns_on = 1u;
-	layer_a_edges_on = 1u;
-	draw_all_layer_edges = 1u;
+	ram.layer_a_scroll_x = 0x4D0u;
+	ram.layer_a_offset_x = 0xFFF0u;
+	ram.layer_columns_on = 1u;
+	ram.layer_a_edges_on = 1u;
+	ram.draw_all_layer_edges = 1u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x2Au;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_bart_scene_picture_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(14))->x_speed = -0x100;
-	OBJECT(OBJECT_ADDRESS(14))->z_speed = 0x200;
+	OBJECT_NUMBER(14)->x_speed = -0x100;
+	OBJECT_NUMBER(14)->z_speed = 0x200;
 	attract_put_picture(&object, &picture);
-	step_timer = (step_timer & 0xFFu) | 0x6000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x6000u;
+	ram.step_phase++;
 }
 
 /* Its object rises and falls while the layer races by, then speeds off */
@@ -745,22 +745,22 @@ void attract_bart_scene_move(void)
 	uint8_t wait_left = 0;
 	uint16_t z_speed = 0;
 
-	object = OBJECT_ADDRESS(14);
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	object = ADDRESS(OBJECT_NUMBER(14));
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
 		OBJECT(object)->x_speed = -0x700;
-		step_timer = (step_timer & 0xFFu) | 0x100u;
-		step_phase++;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0x100u;
+		ram.step_phase++;
 		return;
 	}
 	z_speed = OBJECT(object)->z_speed;
 	OBJECT(object)->z_speed = z_speed - 0xCu;
-	scroll_x_low = AT16(layer_a_scroll_x, -1);
+	scroll_x_low = ACROSS16(ram.layer_a_scroll_x, 1);
 	carry = scroll_x_low < 0x600u;
-	AT16(layer_a_scroll_x, -1) = scroll_x_low - 0x600u;
-	layer_a_scroll_x = (layer_a_scroll_x & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(layer_a_scroll_x >> 8u) << 8) >> 8) - carry) << 8) >> 8 & 0xFFu) << 8u);
+	ACROSS16(ram.layer_a_scroll_x, 1) = scroll_x_low - 0x600u;
+	ram.layer_a_scroll_x = (ram.layer_a_scroll_x & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(ram.layer_a_scroll_x >> 8u) << 8) >> 8) - carry) << 8) >> 8 & 0xFFu) << 8u);
 }
 
 /* Waits a frame, then Bart's profile */
@@ -768,10 +768,10 @@ void attract_bart_scene_wait(void)
 {
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
-		step_phase++;
+		ram.step_phase++;
 }
 
 /* Starts Bart's profile: its layer and his two pictures */
@@ -780,15 +780,15 @@ void attract_bart_profile_start(void)
 	uint16_t object = 0, picture = 0;
 
 	attract_reset_layers();
-	layer_a_scroll_x = 0x5F0u;
+	ram.layer_a_scroll_x = 0x5F0u;
 	attract_draw_layer_a();
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_bart_profile_pictures_ADDRESS;
 	attract_profile_place(object, picture);
-	step_timer = (step_timer & 0xFFu) | 0xE000u;
-	profile_typed = 0u;
-	profile_alias_typed = 0u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0xE000u;
+	ram.profile_typed = 0u;
+	ram.profile_alias_typed = 0u;
+	ram.step_phase++;
 }
 
 /* Types Bart's profile texts while his picture moves */
@@ -801,13 +801,13 @@ void attract_bart_profile_type(void)
 	attract_type_profile_text(text_number);
 	text_number = 0x100u;
 	attract_type_profile_text(text_number);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	move_number = 0u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
-		step_phase++;
+		ram.step_phase++;
 }
 
 /* Ends Bart's profile: palette, objects and texts cleared */
@@ -815,13 +815,13 @@ void attract_bart_profile_end(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x203u;
 	vector_palette_request(palette_job, request);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
 }
 
 /* Homer's part of the attract, by its substep */
@@ -833,7 +833,7 @@ void attract_homer(uint16_t u)
 	for (;;)
 	{
 		object = attract_homer_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -1001,20 +1001,20 @@ void attract_homer_scene_start(void)
 	uint16_t object = 0, picture = 0;
 
 	attract_reset_layers();
-	layer_a_scroll_x = 0xFFF0u;
-	layer_b_scroll_x = 0x280u;
-	map_area = 1u;
+	ram.layer_a_scroll_x = 0xFFF0u;
+	ram.layer_b_scroll_x = 0x280u;
+	ram.map_area = 1u;
 	attract_draw_layer_a();
-	map_area = 0u;
+	ram.map_area = 0u;
 	attract_draw_layer_b();
-	map_area = 1u;
-	object = OBJECT_ADDRESS(14);
+	ram.map_area = 1u;
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_homer_scene_picture_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(14))->attributes = 0x20u;
-	OBJECT(OBJECT_ADDRESS(14))->animation_flags = 0x40u;
+	OBJECT_NUMBER(14)->attributes = 0x20u;
+	OBJECT_NUMBER(14)->animation_flags = 0x40u;
 	attract_put_picture(&object, &picture);
-	step_timer = (step_timer & 0xFFu) | 0x4000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x4000u;
+	ram.step_phase++;
 }
 
 /* Holds the scene for its frames */
@@ -1022,13 +1022,13 @@ void attract_homer_scene_wait(void)
 {
 	uint8_t wait_left = 0;
 
-	OBJECT(OBJECT_ADDRESS(14))->animation_flags = 0x40u;
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	OBJECT_NUMBER(14)->animation_flags = 0x40u;
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
-		step_timer = (step_timer & 0xFFu) | 0x8000u;
-		step_phase++;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0x8000u;
+		ram.step_phase++;
 	}
 }
 
@@ -1038,13 +1038,13 @@ void attract_homer_scene_end(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_layer_b();
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* Starts Homer's profile: its layer and his two pictures */
@@ -1052,15 +1052,15 @@ void attract_homer_profile_start(void)
 {
 	uint16_t object = 0, picture = 0;
 
-	layer_a_scroll_x = 0x110u;
+	ram.layer_a_scroll_x = 0x110u;
 	attract_draw_layer_a();
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_homer_profile_pictures_ADDRESS;
 	attract_profile_place(object, picture);
-	step_timer = (step_timer & 0xFFu) | 0xE000u;
-	profile_typed = 0u;
-	profile_alias_typed = 0u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0xE000u;
+	ram.profile_typed = 0u;
+	ram.profile_alias_typed = 0u;
+	ram.step_phase++;
 }
 
 /* Types Homer's profile texts while his picture moves */
@@ -1073,13 +1073,13 @@ void attract_homer_profile_type(void)
 	attract_type_profile_text(text_number);
 	text_number = 0x300u;
 	attract_type_profile_text(text_number);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	move_number = 0x100u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
-		step_phase++;
+		ram.step_phase++;
 }
 
 /* Ends Homer's profile: objects and texts cleared */
@@ -1089,8 +1089,8 @@ void attract_homer_profile_end(void)
 
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
 }
 
 /* Lisa's part of the attract, by its substep */
@@ -1102,7 +1102,7 @@ void attract_lisa(uint16_t u)
 	for (;;)
 	{
 		object = attract_lisa_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -1270,22 +1270,22 @@ void attract_lisa_scene_start(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object = 0, picture = 0;
 
 	attract_reset_layers();
-	layer_a_scroll_x = 0x240u;
-	layer_b_scroll_x = 0x240u;
+	ram.layer_a_scroll_x = 0x240u;
+	ram.layer_b_scroll_x = 0x240u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	layer_and_columns = 0x40u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_a_scroll_x = 0x2B0u;
+	ram.layer_a_scroll_x = 0x2B0u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_lisa_scene_picture_1_ADDRESS;
 	attract_put_picture(&object, &picture);
 	picture = attract_lisa_scene_picture_2_ADDRESS;
 	attract_put_picture(&object, &picture);
-	step_timer = (step_timer & 0xFFu) | 0xF000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0xF000u;
+	ram.step_phase++;
 }
 
 /* Its two objects walk in while the layer scrolls */
@@ -1295,23 +1295,23 @@ void attract_lisa_scene_walk(void)
 	uint16_t object = 0, scroll_x_low = 0;
 	uint8_t wait_left = 0;
 
-	object = OBJECT_ADDRESS(14);
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	object = ADDRESS(OBJECT_NUMBER(14));
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
 		OBJECT(object)->x_speed = 0;
 		OBJECT(object + 0x60u)->x_speed = 0;
-		step_timer = (step_timer & 0xFFu) | 0xE000u;
-		step_phase++;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0xE000u;
+		ram.step_phase++;
 		return;
 	}
 	OBJECT(object)->x_speed = 0x80;
 	OBJECT(object + 0x60u)->x_speed = 0x80;
-	scroll_x_low = AT16(layer_a_scroll_x, -1);
+	scroll_x_low = ACROSS16(ram.layer_a_scroll_x, 1);
 	carry = scroll_x_low < 0x80u;
-	AT16(layer_a_scroll_x, -1) = scroll_x_low - 0x80u;
-	layer_a_scroll_x = (layer_a_scroll_x & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(layer_a_scroll_x >> 8u) << 8) >> 8) - carry) << 8) >> 8 & 0xFFu) << 8u);
+	ACROSS16(ram.layer_a_scroll_x, 1) = scroll_x_low - 0x80u;
+	ram.layer_a_scroll_x = (ram.layer_a_scroll_x & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(ram.layer_a_scroll_x >> 8u) << 8) >> 8) - carry) << 8) >> 8 & 0xFFu) << 8u);
 }
 
 /* Its objects change pictures at random for the scene's frames */
@@ -1321,12 +1321,12 @@ void attract_lisa_scene_play(void)
 	uint8_t wait_left = 0;
 
 	attract_lisa_scene_animate();
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* Starts Lisa's profile: its layer and her two pictures */
@@ -1334,15 +1334,15 @@ void attract_lisa_profile_start(void)
 {
 	uint16_t object = 0, picture = 0;
 
-	layer_a_scroll_x = 0x3F0u;
+	ram.layer_a_scroll_x = 0x3F0u;
 	attract_draw_layer_a();
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_lisa_profile_pictures_ADDRESS;
 	attract_profile_place(object, picture);
-	step_timer = (step_timer & 0xFFu) | 0xC000u;
-	profile_typed = 0u;
-	profile_alias_typed = 0u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0xC000u;
+	ram.profile_typed = 0u;
+	ram.profile_alias_typed = 0u;
+	ram.step_phase++;
 }
 
 /* Types Lisa's profile texts while her picture moves */
@@ -1355,13 +1355,13 @@ void attract_lisa_profile_type(void)
 	attract_type_profile_text(text_number);
 	text_number = 0x500u;
 	attract_type_profile_text(text_number);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	move_number = 0x200u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
-		step_phase++;
+		ram.step_phase++;
 }
 
 /* Ends Lisa's profile: palette, objects and texts cleared */
@@ -1369,13 +1369,13 @@ void attract_lisa_profile_end(uint16_t palette_job)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, request = 0;
 
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x204u;
 	vector_palette_request(palette_job, request);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
 }
 
 /* Every 16 frames picks the two objects' next pictures at random */
@@ -1387,8 +1387,8 @@ void attract_lisa_scene_animate(void)
 	uint8_t action = 0;
 	uint16_t random_product = 0;
 
-	object = OBJECT_ADDRESS(14);
-	if ((frame_count & 0xFu) == 0u)
+	object = ADDRESS(OBJECT_NUMBER(14));
+	if ((ram.frame_count & 0xFu) == 0u)
 	{
 		action = OBJECT(object)->action;
 		random_product = action * 0xDu;
@@ -1409,7 +1409,7 @@ void attract_marge(uint16_t u)
 	for (;;)
 	{
 		object = attract_marge_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -1577,15 +1577,15 @@ void attract_marge_scene_start(void)
 	uint16_t moving_picture = 0, object = 0, picture = 0, request = 0;
 
 	attract_reset_layers();
-	layer_a_scroll_x = 0x510u;
-	layer_b_scroll_x = 0x390u;
+	ram.layer_a_scroll_x = 0x510u;
+	ram.layer_b_scroll_x = 0x390u;
 	attract_draw_layer_a();
-	map_area = 0u;
+	ram.map_area = 0u;
 	attract_draw_layer_b();
-	map_area = 1u;
-	object = OBJECT_ADDRESS(14);
+	ram.map_area = 1u;
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_marge_scene_picture_1_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(14))->attributes = 0x10u;
+	OBJECT_NUMBER(14)->attributes = 0x10u;
 	attract_put_picture(&object, &picture);
 	picture = attract_marge_scene_picture_2_ADDRESS;
 	OBJECT(object)->animation_flags = 0x40u;
@@ -1597,18 +1597,18 @@ void attract_marge_scene_start(void)
 	picture = attract_marge_scene_picture_4_ADDRESS;
 	OBJECT(object)->z = 0x80u;
 	attract_put_picture(&object, &picture);
-	object = OBJECT_ADDRESS(18);
+	object = ADDRESS(OBJECT_NUMBER(18));
 	moving_picture = attract_marge_scene_moving_picture_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(18))->attributes = 0x30u;
-	OBJECT(OBJECT_ADDRESS(18))->x_speed = -0x600;
-	OBJECT(OBJECT_ADDRESS(18))->y_speed = 0x1C0;
+	OBJECT_NUMBER(18)->attributes = 0x30u;
+	OBJECT_NUMBER(18)->x_speed = -0x600;
+	OBJECT_NUMBER(18)->y_speed = 0x1C0;
 	attract_put_picture(&object, &moving_picture);
 	OBJECT(object - 0x60u)->kind = 0xFu;
-	palette_request_kind = 3u;
+	ram.palette_request_kind = 3u;
 	request = 0x7A53u;
 	vector_palette_request(moving_picture, request);
-	step_timer = (step_timer & 0xFFu) | 0x5000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x5000u;
+	ram.step_phase++;
 }
 
 /* Runs the scene for its frames */
@@ -1616,14 +1616,14 @@ void attract_marge_scene_wait(void)
 {
 	uint8_t wait_left = 0;
 
-	OBJECT(OBJECT_ADDRESS(15))->animation_flags = 0x40u;
+	OBJECT_NUMBER(15)->animation_flags = 0x40u;
 	attract_marge_scene_wrap();
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
-		step_timer = (step_timer & 0xFFu) | 0x1800u;
-		step_phase++;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0x1800u;
+		ram.step_phase++;
 	}
 }
 
@@ -1633,20 +1633,20 @@ void attract_marge_scene_pose(void)
 	uint8_t wait_left = 0;
 
 	attract_marge_scene_wrap();
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 	{
 		attract_marge_scene_animate();
 		return;
 	}
-	OBJECT(OBJECT_ADDRESS(14))->animation = 0xA4u;
-	OBJECT(OBJECT_ADDRESS(14))->x = 0x10Fu;
-	OBJECT(OBJECT_ADDRESS(14))->y = 0x98u;
-	OBJECT(OBJECT_ADDRESS(14))->action = 0u;
-	OBJECT(OBJECT_ADDRESS(15))->animation |= 0x80u;
-	step_timer = (step_timer & 0xFFu) | 0x5000u;
-	step_phase++;
+	OBJECT_NUMBER(14)->animation = 0xA4u;
+	OBJECT_NUMBER(14)->x = 0x10Fu;
+	OBJECT_NUMBER(14)->y = 0x98u;
+	OBJECT_NUMBER(14)->action = 0u;
+	OBJECT_NUMBER(15)->animation |= 0x80u;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x5000u;
+	ram.step_phase++;
 }
 
 /* Ends Marge's scene: layer and objects cleared */
@@ -1656,8 +1656,8 @@ void attract_marge_scene_end(void)
 	uint8_t wait_left = 0;
 
 	object = attract_marge_scene_wrap();
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 	{
 		attract_marge_scene_animate();
@@ -1666,10 +1666,10 @@ void attract_marge_scene_end(void)
 	OBJECT(object)->action = 0u;
 	vector_clear_layer_b();
 	vector_clear_objects(&ignored16, &u);
-	palette_request_kind = 3u;
+	ram.palette_request_kind = 3u;
 	request = 0u;
 	vector_palette_request(u, request);
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* Its first object's two pictures in turn, with a sound */
@@ -1678,9 +1678,9 @@ void attract_marge_scene_animate(void)
 	uint8_t action = 0;
 	uint16_t command = 0, object = 0;
 
-	object = OBJECT_ADDRESS(14);
-	OBJECT(OBJECT_ADDRESS(14))->action++;
-	action = OBJECT(OBJECT_ADDRESS(14))->action;
+	object = ADDRESS(OBJECT_NUMBER(14));
+	OBJECT_NUMBER(14)->action++;
+	action = OBJECT_NUMBER(14)->action;
 	if (action == 0xFu)
 	{
 		OBJECT(object)->animation = 0x99u;
@@ -1704,25 +1704,25 @@ void attract_marge_profile_start(uint16_t action_step)
 {
 	uint16_t object = 0, picture = 0, request = 0;
 
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 1u;
 	action_step = vector_palette_request(action_step, request);
-	OBJECT(OBJECT_ADDRESS(14))->action_step = (uint8_t)(action_step >> 8u);
-	OBJECT(OBJECT_ADDRESS(14))->behaviour = (OBJECT(OBJECT_ADDRESS(14))->behaviour & 0xFFu) | ((action_step & 0xFFu) << 8u);
+	OBJECT_NUMBER(14)->action_step = (uint8_t)(action_step >> 8u);
+	OBJECT_NUMBER(14)->behaviour = (OBJECT_NUMBER(14)->behaviour & 0xFFu) | ((action_step & 0xFFu) << 8u);
 	attract_reset_layers();
-	layer_a_scroll_x = 0xFFF0u;
-	layer_b_scroll_x = 0xFFF0u;
-	map_area = 2u;
+	ram.layer_a_scroll_x = 0xFFF0u;
+	ram.layer_b_scroll_x = 0xFFF0u;
+	ram.map_area = 2u;
 	attract_draw_layer_a();
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_marge_profile_pictures_ADDRESS;
 	object = attract_profile_place(object, picture);
 	picture = attract_maggie_profile_pictures_ADDRESS;
 	attract_profile_place(object, picture);
-	step_timer = (step_timer & 0xFFu) | 0xE000u;
-	profile_typed = 0u;
-	profile_alias_typed = 0u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0xE000u;
+	ram.profile_typed = 0u;
+	ram.profile_alias_typed = 0u;
+	ram.step_phase++;
 }
 
 /* Types Marge's and Maggie's profiles while their pictures move, with a sound */
@@ -1735,23 +1735,23 @@ void attract_marge_profile_type(void)
 	attract_type_profile_text(text_number);
 	text_number = 0x700u;
 	attract_type_profile_text(text_number);
-	if ((frame_count & 0xFu) == 0u)
+	if ((ram.frame_count & 0xFu) == 0u)
 	{
 		command = 0x4500u;
 		vector_queue_sound(command);
 	}
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	move_number = 0x300u;
 	attract_profile_move(object, move_number);
-	object = OBJECT_ADDRESS(16);
+	object = ADDRESS(OBJECT_NUMBER(16));
 	move_number = 0x400u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
-		mem_write8((((uint32_t)OBJECT(OBJECT_ADDRESS(14))->action_step << 8u) | (OBJECT(OBJECT_ADDRESS(14))->behaviour >> 8u)), 0u);
-		step_phase++;
+		mem_write8((((uint32_t)OBJECT_NUMBER(14)->action_step << 8u) | (OBJECT_NUMBER(14)->behaviour >> 8u)), 0u);
+		ram.step_phase++;
 	}
 }
 
@@ -1762,8 +1762,8 @@ void attract_marge_profile_end(void)
 
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_text_layer(&ignored16, &ignored16_3);
-	game_step++;
-	step_phase = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
 }
 
 /* Brings the moving object back in at the right when it leaves at the left */
@@ -1771,8 +1771,8 @@ uint16_t attract_marge_scene_wrap(void)
 {
 	uint16_t object = 0;
 
-	object = OBJECT_ADDRESS(18);
-	if ((int16_t)OBJECT(OBJECT_ADDRESS(18))->x <= 0)
+	object = ADDRESS(OBJECT_NUMBER(18));
+	if ((int16_t)OBJECT_NUMBER(18)->x <= 0)
 	{
 		OBJECT(object)->x = 0x1A0u;
 		OBJECT(object)->y = 0xC0u;
@@ -1789,7 +1789,7 @@ void attract_leap(uint16_t u)
 	for (;;)
 	{
 		object = attract_leap_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -1957,14 +1957,14 @@ void attract_leap_start(void)
 	uint16_t command = 0, object = 0, picture = 0;
 
 	attract_reset_layers();
-	layer_a_scroll_x = 0x110u;
-	layer_b_scroll_x = 0x110u;
+	ram.layer_a_scroll_x = 0x110u;
+	ram.layer_b_scroll_x = 0x110u;
 	attract_draw_layer_a();
 	command = 0x4400u;
 	vector_queue_sound(command);
-	object = OBJECT_ADDRESS(14);
+	object = ADDRESS(OBJECT_NUMBER(14));
 	picture = attract_leap_picture_1_ADDRESS;
-	OBJECT(OBJECT_ADDRESS(14))->z_speed = 0xC00;
+	OBJECT_NUMBER(14)->z_speed = 0xC00;
 	attract_put_picture(&object, &picture);
 	picture = attract_leap_picture_2_ADDRESS;
 	OBJECT(object)->animation_flags = 0x40u;
@@ -1972,8 +1972,8 @@ void attract_leap_start(void)
 	picture = attract_leap_picture_3_ADDRESS;
 	attract_put_picture(&object, &picture);
 	OBJECT(object - 0x60u)->flags = 0u;
-	step_timer = (step_timer & 0xFFu) | 0x1000u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x1000u;
+	ram.step_phase++;
 }
 
 /* The leap rises, then stops */
@@ -1982,15 +1982,15 @@ void attract_leap_rise(void)
 	uint16_t object = 0;
 	uint8_t wait_left = 0;
 
-	object = OBJECT_ADDRESS(14);
-	OBJECT(OBJECT_ADDRESS(15))->animation_flags = 0x40u;
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	object = ADDRESS(OBJECT_NUMBER(14));
+	OBJECT_NUMBER(15)->animation_flags = 0x40u;
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
-		step_timer = (step_timer & 0xFFu) | 0x3000u;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0x3000u;
 		OBJECT(object)->z_speed = 0;
-		step_phase++;
+		ram.step_phase++;
 		return;
 	}
 }
@@ -2001,17 +2001,17 @@ void attract_leap_fall(void)
 	uint16_t object = 0;
 	uint8_t wait_left = 0;
 
-	object = OBJECT_ADDRESS(14);
-	OBJECT(OBJECT_ADDRESS(15))->animation_flags = 0x40u;
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	object = ADDRESS(OBJECT_NUMBER(14));
+	OBJECT_NUMBER(15)->animation_flags = 0x40u;
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
 		OBJECT(object)->x = 0xD8u;
 		OBJECT(object)->y = 0x100u;
 		OBJECT(object)->z_speed = -0xC00;
-		step_timer = (step_timer & 0xFFu) | 0xC00u;
-		step_phase++;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0xC00u;
+		ram.step_phase++;
 	}
 }
 
@@ -2022,18 +2022,18 @@ void attract_leap_land(void)
 	uint8_t wait_left = 0;
 	uint16_t partner_y = 0, new_partner_y = 0;
 
-	object = OBJECT_ADDRESS(14);
-	OBJECT(OBJECT_ADDRESS(15))->animation_flags = 0x40u;
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	object = ADDRESS(OBJECT_NUMBER(14));
+	OBJECT_NUMBER(15)->animation_flags = 0x40u;
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left == 1u)
 	{
 		OBJECT(object)->flags = 0u;
 		partner_y = OBJECT(object + 0x60u)->y;
 		new_partner_y = partner_y + 4u;
 		OBJECT(object + 0x60u)->y = new_partner_y;
-		step_timer = (step_timer & 0xFFu) | 0x5000u;
-		step_phase++;
+		ram.step_timer = (ram.step_timer & 0xFFu) | 0x5000u;
+		ram.step_phase++;
 	}
 }
 
@@ -2043,14 +2043,14 @@ void attract_leap_end(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
-	OBJECT(OBJECT_ADDRESS(16))->flags = 0x80u;
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	OBJECT_NUMBER(16)->flags = 0x80u;
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);
-	step_phase = 0u;
-	game_step++;
+	ram.step_phase = 0u;
+	ram.game_step++;
 }
 
 /* The attract's last screen of this part, by its substep */
@@ -2062,7 +2062,7 @@ void attract_last_screen(uint16_t u)
 	for (;;)
 	{
 		object = attract_last_screen_phases_ADDRESS;
-		phase_offset = (uint32_t)step_phase << 1;
+		phase_offset = (uint32_t)ram.step_phase << 1;
 		switch ((int8_t)phase_offset)
 		{
 		case 0:
@@ -2230,26 +2230,26 @@ void attract_last_screen_start(uint16_t palette_job)
 	uint16_t request = 0, u = 0;
 
 	attract_reset_layers();
-	layer_a_scroll_x = 0xFFF0u;
-	layer_b_scroll_x = 0xFFF0u;
-	palette_request_kind = 1u;
+	ram.layer_a_scroll_x = 0xFFF0u;
+	ram.layer_b_scroll_x = 0xFFF0u;
+	ram.palette_request_kind = 1u;
 	request = 0xD01u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x20Cu;
 	vector_palette_request(palette_job, request);
-	map_scene = 0u;
-	map_area = 3u;
+	ram.map_scene = 0u;
+	ram.map_area = 3u;
 	attract_draw_layer_a();
-	map_scene = 2u;
-	map_area = 0u;
+	ram.map_scene = 2u;
+	ram.map_area = 0u;
 	u = attract_draw_layer_b();
-	palette_request_kind = 3u;
+	ram.palette_request_kind = 3u;
 	request = 0x7FFFu;
 	vector_palette_request(u, request);
-	step_timer = (step_timer & 0xFFu) | 0x8000u;
-	profile_typed = 0u;
-	step_phase++;
+	ram.step_timer = (ram.step_timer & 0xFFu) | 0x8000u;
+	ram.profile_typed = 0u;
+	ram.step_phase++;
 }
 
 /* Waits, fades, and hands over to the attract's next part */
@@ -2258,14 +2258,14 @@ void attract_last_screen_wait(uint16_t palette_job)
 	uint16_t request = 0;
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(step_timer >> 8u);
-	step_timer = (step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8u);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
 	if (wait_left != 1u)
 		return;
-	palette_request_kind = 3u;
+	ram.palette_request_kind = 3u;
 	request = 0u;
 	vector_palette_request(palette_job, request);
-	mode_phase++;
+	ram.mode_phase++;
 }
 
 /* Puts a profile's two pictures in, still */
@@ -2575,11 +2575,11 @@ void attract_type_profile_text(uint16_t text_number)
 	profile_text = profile_texts[(text_number >> 8) & 0x7Fu];
 	text = profile_text + 2u;
 	counter_address = mem_read16(profile_text);
-	profile_count_address = counter_address;
+	ram.profile_count_address = counter_address;
 	letter_index = 0u;
 	for (;;)
 	{
-		profile_letter_place++;
+		ram.profile_letter_place++;
 		letter_at = text;
 		text = letter_at + 1u;
 		letter = mem_read8(letter_at);
@@ -2588,20 +2588,20 @@ void attract_type_profile_text(uint16_t text_number)
 		if (letter == 0xFEu)
 		{
 			place_at = text;
-			profile_letter_place = mem_read16(place_at);
-			profile_letter_colour = 0u;
+			ram.profile_letter_place = mem_read16(place_at);
+			ram.profile_letter_colour = 0u;
 			letter_after_place_at = place_at + 2u;
 			text = letter_after_place_at + 1u;
 			letter = mem_read8(letter_after_place_at);
 		}
-		if (letter_index == mem_read8(profile_count_address))
+		if (letter_index == mem_read8(ram.profile_count_address))
 			break;
 		letter_index++;
 	}
-	place = profile_letter_place;
+	place = ram.profile_letter_place;
 	mem_write8(place, letter - 0x30u);
-	mem_write8(place - 0x2000u, profile_letter_colour);
-	counter = profile_count_address;
+	mem_write8(place - 0x2000u, ram.profile_letter_colour);
+	counter = ram.profile_count_address;
 	mem_write8(counter, mem_read8(counter) + 1u);
 }
 
@@ -2645,15 +2645,15 @@ uint16_t attract_draw_layer_b(void)
 /* Zeroes both layers' scrolls and offsets */
 void attract_reset_layers(void)
 {
-	layer_a_scroll_x = 0u;
-	layer_b_scroll_x = 0u;
-	layer_a_scroll_y = 0u;
-	layer_b_scroll_y = 0u;
-	layer_a_offset_x = 0u;
-	layer_b_offset_x = 0u;
-	layer_a_offset_y = 0u;
-	layer_b_offset_y = 0u;
-	layer_columns_on = 0u;
-	layer_a_edges_on = 0u;
-	draw_all_layer_edges = 0u;
+	ram.layer_a_scroll_x = 0u;
+	ram.layer_b_scroll_x = 0u;
+	ram.layer_a_scroll_y = 0u;
+	ram.layer_b_scroll_y = 0u;
+	ram.layer_a_offset_x = 0u;
+	ram.layer_b_offset_x = 0u;
+	ram.layer_a_offset_y = 0u;
+	ram.layer_b_offset_y = 0u;
+	ram.layer_columns_on = 0u;
+	ram.layer_a_edges_on = 0u;
+	ram.draw_all_layer_edges = 0u;
 }

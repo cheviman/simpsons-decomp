@@ -3,7 +3,7 @@
  *    Description: the coin slots, the credits and the players' controls, read at each IRQ
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -23,7 +23,7 @@ void coin_inserted(uint16_t *p_coin_bit, uint32_t *p_coin_dropped)
 	uint8_t released_coin_bits = 0;
 
 	saved_coin_bit = coin_bit >> 8;
-	released_coin_bits = ~(coin_inputs | coin_inputs_last) & coin_inputs_before & saved_coin_bit;
+	released_coin_bits = ~(ram.coin_inputs | ram.coin_inputs_last) & ram.coin_inputs_before & saved_coin_bit;
 	inserted = released_coin_bits;
 	if (released_coin_bits == 0u)
 	{
@@ -35,7 +35,7 @@ void coin_inserted(uint16_t *p_coin_bit, uint32_t *p_coin_dropped)
 		b = 2u;
 		command = 0x4002u;
 		queue_sound_always(command);
-		coins_inserted++;
+		ram.coins_inserted++;
 		coin_dropped = 1u;
 		coin_bit = ((uint32_t)saved_coin_bit << 8) | b;
 	}
@@ -57,7 +57,7 @@ uint16_t add_coin(uint16_t slot, uint8_t coin_bit)
 	b = (uint8_t)coin_bit;
 	coins_before = COIN_SLOT(slot)->coins;
 	COIN_SLOT(slot)->coins = coins_before + 1u;
-	if (separate_coin_slots == 0u)
+	if (ram.separate_coin_slots == 0u)
 	{
 		pulses_before = COIN_SLOT(slot)->counter_pulses;
 		COIN_SLOT(slot)->counter_pulses = pulses_before + 1u;
@@ -69,27 +69,27 @@ uint16_t add_coin(uint16_t slot, uint8_t coin_bit)
 			credit_price_2 = COIN_SLOT(slot)->coins_per_credit;
 			COIN_SLOT(slot)->coins = coins - credit_price_2;
 			credit_gain = COIN_SLOT(slot)->credits_per_coins;
-			new_credits = credit_gain + credits;
+			new_credits = credit_gain + ram.credits;
 			coins = (uint8_t)(new_credits >> 8);
 			b = (uint8_t)new_credits;
-			credits = ((uint32_t)coins << 8) | b;
+			ram.credits = ((uint32_t)coins << 8) | b;
 		}
 		d = ((uint32_t)coins << 8) | b;
 		return d;
 	}
-	slot_1_counter_pulses++;
-	coins_needed = slot_1_coins_per_credit;
+	ram.slot_1_counter_pulses++;
+	coins_needed = ram.slot_1_coins_per_credit;
 	given_already = COIN_SLOT(slot)->credit_given;
 	first_credit_given = given_already;
 	if (given_already == 0u)
-		coins_needed += first_credit_extra_coins;
+		coins_needed += ram.first_credit_extra_coins;
 	slot_coins_2 = COIN_SLOT(slot)->coins;
 	if (coins_needed <= slot_coins_2)
 	{
 		credit_cost = coins_needed;
 		slot_coins_3 = COIN_SLOT(slot)->coins;
 		COIN_SLOT(slot)->coins = slot_coins_3 - credit_cost;
-		new_slot_credits = slot_1_credits_per_coins + COIN_SLOT(slot)->own_credits;
+		new_slot_credits = ram.slot_1_credits_per_coins + COIN_SLOT(slot)->own_credits;
 		first_credit_given = (uint8_t)new_slot_credits;
 		COIN_SLOT(slot)->own_credits = ((uint32_t)(new_slot_credits >> 8) << 8) | first_credit_given;
 		coins_needed = 1u;
@@ -102,7 +102,7 @@ uint16_t add_coin(uint16_t slot, uint8_t coin_bit)
 /* Reads a player's controls from the port at U into its block at X, unless the attract runs. */
 void read_controls(uint16_t controls, uint16_t port)
 {
-	if (in_attract != 0u)
+	if (ram.in_attract != 0u)
 		return;
 	update_controls(controls, port);
 }

@@ -3,7 +3,7 @@
  *    Description: stage 8's opening and the scene after its last boss
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -22,17 +22,17 @@ void stage_8_start_set_up(uint16_t *p_x, uint16_t *p_u)
 	vector_queue_job(job);
 	command = 0u;
 	vector_queue_sound_always(command);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xE91u;
 	vector_palette_request(u, request);
 	scroll_x = 0xFFF0u;
 	vector_set_scroll_x(scroll_x);
 	scroll_y = 0u;
-	layer_b_scroll_x = 0u;
+	ram.layer_b_scroll_x = 0u;
 	vector_set_scroll_y(scroll_y);
-	layer_b_scroll_y = 0x100u;
-	layer_b_edges_on = 1u;
-	layer_rows_on = 1u;
+	ram.layer_b_scroll_y = 0x100u;
+	ram.layer_b_edges_on = 1u;
+	ram.layer_rows_on = 1u;
 	vector_clear_objects(&ignored16, &u_2);
 	x = vector_clear_sprites();
 	old_scene_state = io_read8(scene_state);
@@ -50,12 +50,12 @@ void stage_8_start_show(uint16_t *p_default_object, uint16_t *p_u)
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object = 0, record_number = 0, rider_record = 0, u_2 = 0;
 	uint8_t riders_left = 0, old_scene_state = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x8Du;
-	map_area = 0u;
+	ram.map_scene = 0x8Du;
+	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
@@ -76,22 +76,22 @@ void stage_8_start_show(uint16_t *p_default_object, uint16_t *p_u)
 	rider_record = 0x3226u;
 	object = scene_put_placement(default_object, rider_record);
 	OBJECT(object)->attributes = 0x10u;
-	scene_riders_left = 4u;
-	rider_bits = players_present;
-	rider_kind = 0x2Au;
+	ram.scene_riders_left = 4u;
+	ram.rider_bits = ram.players_present;
+	ram.rider_kind = 0x2Au;
 	do
 	{
-		if ((rider_bits & 1u) != 0u)
+		if ((ram.rider_bits & 1u) != 0u)
 		{
-			rider_record = (rider_record & 0xFFu) | ((uint32_t)rider_kind << 8);
+			rider_record = (rider_record & 0xFFu) | ((uint32_t)ram.rider_kind << 8);
 			object = scene_put_placement(default_object, rider_record);
 			OBJECT(object)->flags |= 8u;
-			OBJECT(object)->action = scene_riders_left * 0x10u + 0x10u;
+			OBJECT(object)->action = ram.scene_riders_left * 0x10u + 0x10u;
 		}
-		rider_bits = rider_bits >> 1;
-		rider_kind++;
-		riders_left = scene_riders_left;
-		scene_riders_left = riders_left - 1u;
+		ram.rider_bits = ram.rider_bits >> 1;
+		ram.rider_kind++;
+		riders_left = ram.scene_riders_left;
+		ram.scene_riders_left = riders_left - 1u;
 	} while (riders_left != 1u);
 	command = 0x9600u;
 	vector_queue_sound(command);
@@ -119,34 +119,34 @@ void stage_8_start_descend(uint16_t *p_object, uint16_t *p_player_states)
 	if ((int16_t)descent_speed <= 9)
 		descent_speed = 9u;
 	io_write16(scene_layer_b_speed, descent_speed);
-	scroll_y_low = (((uint32_t)(layer_b_scroll_y & 0xFFu) << 8u) | layer_b_scroll_y_fraction);
+	scroll_y_low = (((uint32_t)(ram.layer_b_scroll_y & 0xFFu) << 8u) | ram.layer_b_scroll_y_fraction);
 	descent_step = io_read16(scene_layer_b_speed);
 	carry = scroll_y_low < descent_step;
 	layer_b_scroll_y_halfword = scroll_y_low - descent_step;
-	layer_b_scroll_y = (layer_b_scroll_y & 0xFF00u) | ((layer_b_scroll_y_halfword >> 8u) & 0xFFu);
-	layer_b_scroll_y_fraction = (uint8_t)layer_b_scroll_y_halfword;
-	layer_b_scroll_y = (layer_b_scroll_y & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(layer_b_scroll_y >> 8u) << 8) >> 8) - carry) << 8) >> 8 & 0xFFu) << 8u);
-	if ((int16_t)layer_b_scroll_y <= 0x20)
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFF00u) | ((layer_b_scroll_y_halfword >> 8u) & 0xFFu);
+	ram.layer_b_scroll_y_fraction = (uint8_t)layer_b_scroll_y_halfword;
+	ram.layer_b_scroll_y = (ram.layer_b_scroll_y & 0xFFu) | (((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(ram.layer_b_scroll_y >> 8u) << 8) >> 8) - carry) << 8) >> 8 & 0xFFu) << 8u);
+	if ((int16_t)ram.layer_b_scroll_y <= 0x20)
 	{
-		OBJECT(OBJECT_ADDRESS(26))->kind = 0x9Cu;
-		OBJECT(OBJECT_ADDRESS(26))->animation = 0x83u;
-		OBJECT(OBJECT_ADDRESS(26))->x_speed = 0x300;
-		OBJECT(OBJECT_ADDRESS(26))->z_speed = 0x200;
+		OBJECT_NUMBER(26)->kind = 0x9Cu;
+		OBJECT_NUMBER(26)->animation = 0x83u;
+		OBJECT_NUMBER(26)->x_speed = 0x300;
+		OBJECT_NUMBER(26)->z_speed = 0x200;
 		io_write16(scene_wait, 0x80u);
-		layer_b_scroll_y = 0x20u;
-		layer_b_scroll_y_fraction = 0u;
+		ram.layer_b_scroll_y = 0x20u;
+		ram.layer_b_scroll_y_fraction = 0u;
 		old_scene_state = io_read8(scene_state);
 		io_write8(scene_state, old_scene_state + 1u);
 	}
-	object = OBJECT_ADDRESS(26);
-	scene_objects_left = 4u;
+	object = ADDRESS(OBJECT_NUMBER(26));
+	ram.scene_objects_left = 4u;
 	do
 	{
 		object_speed = io_read16(scene_layer_b_speed);
 		OBJECT(object)->z_speed = 0u - object_speed;
 		object += 0x60u;
-		objects_left = scene_objects_left;
-		scene_objects_left = objects_left - 1u;
+		objects_left = ram.scene_objects_left;
+		ram.scene_objects_left = objects_left - 1u;
 	} while (objects_left != 1u);
 	*p_object = object;
 	*p_player_states = player_states;
@@ -160,16 +160,16 @@ void stage_8_start_stop(uint16_t *p_object, uint16_t *p_player_states)
 	uint16_t object = 0;
 	uint8_t objects_left = 0, old_scene_state = 0;
 
-	object = OBJECT_ADDRESS(27);
-	scene_objects_left = 3u;
+	object = ADDRESS(OBJECT_NUMBER(27));
+	ram.scene_objects_left = 3u;
 	stop_speed = 0u;
 	stop_speed_high = 0u;
 	do
 	{
 		OBJECT(object)->z_speed = (uint32_t)stop_speed_high << 8;
 		object += 0x60u;
-		objects_left = scene_objects_left;
-		scene_objects_left = objects_left - 1u;
+		objects_left = ram.scene_objects_left;
+		ram.scene_objects_left = objects_left - 1u;
 	} while (objects_left != 1u);
 	stage_8_start_run_players(&object, &player_states);
 	old_scene_state = io_read8(scene_state);
@@ -186,7 +186,7 @@ uint16_t stage_8_start_landing(void)
 	uint8_t old_scene_state = 0;
 	uint16_t z = 0;
 
-	object = OBJECT_ADDRESS(26);
+	object = ADDRESS(OBJECT_NUMBER(26));
 	vector_apply_gravity(object, &ignored16, &carry);
 	z = OBJECT(object)->z;
 	if ((int16_t)z > 0x38)
@@ -195,7 +195,7 @@ uint16_t stage_8_start_landing(void)
 	OBJECT(object)->z_speed = 0;
 	command = 0x6000u;
 	vector_queue_sound(command);
-	OBJECT(OBJECT_ADDRESS(30))->flags = 0u;
+	OBJECT_NUMBER(30)->flags = 0u;
 	OBJECT(object)->animation = 0x81u;
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
@@ -210,8 +210,8 @@ void stage_8_start_run_off(uint16_t *p_object, uint16_t *p_player_states)
 	uint8_t old_scene_state = 0;
 
 	stage_8_start_run_players(&ignored16, &player_states);
-	object = OBJECT_ADDRESS(26);
-	if ((int16_t)OBJECT(OBJECT_ADDRESS(26))->x >= 0x150)
+	object = ADDRESS(OBJECT_NUMBER(26));
+	if ((int16_t)OBJECT_NUMBER(26)->x >= 0x150)
 	{
 		io_write16(scene_wait, 0x80u);
 		OBJECT(object)->flags = 0u;
@@ -259,7 +259,7 @@ void stage_8_start_finish(uint16_t *p_x, uint16_t *p_u)
 	command = 0u;
 	vector_queue_sound(command);
 	vector_clear_objects(&x, &u);
-	scene_running = 0u;
+	ram.scene_running = 0u;
 	*p_x = x;
 	*p_u = u;
 }
@@ -273,7 +273,7 @@ void stage_8_start_run_players(uint16_t *p_object, uint16_t *p_player_states)
 	uint8_t state = 0, players_left = 0;
 
 	players_to_run = 4u;
-	object = OBJECT_ADDRESS(22);
+	object = ADDRESS(OBJECT_NUMBER(22));
 	do
 	{
 		if ((int8_t)OBJECT(object)->flags < 0)
@@ -674,7 +674,7 @@ void stage_8_end_set_up(uint16_t *p_x, uint16_t *p_u)
 		clear_to++;
 		count--;
 	}
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xE8Fu;
 	vector_palette_request(count, request);
 	scroll_x = 0xFFF0u;
@@ -698,12 +698,12 @@ void stage_8_end_show(uint16_t *p_default_object, uint16_t *p_u)
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object = 0, record_number = 0, u_2 = 0;
 	uint8_t old_scene_state = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x8Du;
-	map_area = 2u;
+	ram.map_scene = 0x8Du;
+	ram.map_area = 2u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x26u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
@@ -729,7 +729,7 @@ void stage_8_end_hold(void)
 	uint8_t old_scene_state = 0;
 	uint16_t hold_wait = 0;
 
-	OBJECT(OBJECT_ADDRESS(8))->animation_flags |= 0x40u;
+	OBJECT_NUMBER(8)->animation_flags |= 0x40u;
 	hold_wait = io_read16(scene_wait);
 	io_write16(scene_wait, hold_wait - 1u);
 	if (hold_wait == 1u)
@@ -748,9 +748,9 @@ void stage_8_end_switch_view(uint16_t *p_x, uint16_t *p_u)
 
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_b_scroll_x = 0x120u;
-	layer_b_last_scroll_x = 0x120u;
-	layer_b_offset_x = 0u;
+	ram.layer_b_scroll_x = 0x120u;
+	ram.layer_b_last_scroll_x = 0x120u;
+	ram.layer_b_offset_x = 0u;
 	layer_and_columns = 0x126u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	vector_clear_objects(&ignored16, &u);
@@ -779,9 +779,9 @@ void stage_8_end_show_kind_13(uint16_t *p_default_object, uint16_t *p_u)
 		return;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_b_scroll_x = 0xFFF0u;
-	layer_b_last_scroll_x = 0xFFF0u;
-	layer_b_offset_x = 0u;
+	ram.layer_b_scroll_x = 0xFFF0u;
+	ram.layer_b_last_scroll_x = 0xFFF0u;
+	ram.layer_b_offset_x = 0u;
 	layer_and_columns = 0x126u;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	vector_clear_objects(&default_object, &u_2);
@@ -817,11 +817,11 @@ void stage_8_end_reunion(uint16_t *p_object, uint16_t *p_u)
 	if (reunion_wait != 1u)
 	{
 		blink_flags = 0u;
-		if ((frame_count & 0x20u) != 0u)
+		if ((ram.frame_count & 0x20u) != 0u)
 			blink_flags = 0x80u;
-		OBJECT(OBJECT_ADDRESS(9))->flags = blink_flags;
-		OBJECT(OBJECT_ADDRESS(9))->animation_flags = blink_flags;
-		if ((frame_count & 0x1Fu) != 0u)
+		OBJECT_NUMBER(9)->flags = blink_flags;
+		OBJECT_NUMBER(9)->animation_flags = blink_flags;
+		if ((ram.frame_count & 0x1Fu) != 0u)
 			return;
 		command = 0x4500u;
 		vector_queue_sound(command);
@@ -831,23 +831,23 @@ void stage_8_end_reunion(uint16_t *p_object, uint16_t *p_u)
 	saved_scroll_x = io_read16(reunion_camera_x);
 	scroll_x_high = (uint8_t)(saved_scroll_x >> 8);
 	scroll_x_low = (uint8_t)saved_scroll_x;
-	layer_a_scroll_x = ((uint32_t)scroll_x_high << 8) | scroll_x_low;
-	layer_b_scroll_x = ((uint32_t)scroll_x_high << 8) | scroll_x_low;
+	ram.layer_a_scroll_x = ((uint32_t)scroll_x_high << 8) | scroll_x_low;
+	ram.layer_b_scroll_x = ((uint32_t)scroll_x_high << 8) | scroll_x_low;
 	saved_scroll_y = io_read16(reunion_camera_y);
 	scroll_y_high = (uint8_t)(saved_scroll_y >> 8);
 	scroll_y_low = (uint8_t)saved_scroll_y;
-	layer_a_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
-	layer_b_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
-	palette_request_kind = 1u;
+	ram.layer_a_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
+	ram.layer_b_scroll_y = ((uint32_t)scroll_y_high << 8) | scroll_y_low;
+	ram.palette_request_kind = 1u;
 	request = 0x880u;
 	u = vector_palette_request(u, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF8Eu;
 	vector_palette_request(u, request);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	map_scene = 0x8Du;
-	map_area = 1u;
+	ram.map_scene = 0x8Du;
+	ram.map_area = 1u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &u_2);
@@ -869,47 +869,47 @@ void stage_8_end_reunion(uint16_t *p_object, uint16_t *p_u)
 	}
 	else
 	{
-		present = players_present;
-		reunion_player = 1u;
+		present = ram.players_present;
+		ram.reunion_player = 1u;
 		count = 4u;
 		do
 		{
-			if ((present & reunion_player) != 0u)
+			if ((present & ram.reunion_player) != 0u)
 				break;
-			reunion_player = (uint32_t)reunion_player << 1;
+			ram.reunion_player = (uint32_t)ram.reunion_player << 1;
 			players_left = count;
 			count = players_left - 1u;
 		} while (players_left != 1u);
-		io_write8(maggie_rescuer, present & reunion_player);
+		io_write8(maggie_rescuer, present & ram.reunion_player);
 	}
-	reunion_player = 0u;
-	reunion_player_bits = players_present;
-	reunion_standing_x = 0x60u;
-	reunion_walker_x = 0xFE80u;
-	reunion_walker_stop_offset = 0xFFE0u;
-	object = OBJECT_ADDRESS(22);
+	ram.reunion_player = 0u;
+	ram.reunion_player_bits = ram.players_present;
+	ram.reunion_standing_x = 0x60u;
+	ram.reunion_walker_x = 0xFE80u;
+	ram.reunion_walker_stop_offset = 0xFFE0u;
+	object = ADDRESS(OBJECT_NUMBER(22));
 	do
 	{
-		if ((reunion_player_bits & 1u) == 0u)
+		if ((ram.reunion_player_bits & 1u) == 0u)
 		{
 			OBJECT(object)->flags = 0x80u;
-			kind_halfword = ((uint32_t)reunion_player << 8) | 0x80u;
+			kind_halfword = ((uint32_t)ram.reunion_player << 8) | 0x80u;
 			OBJECT(object)->kind = (uint8_t)(kind_halfword >> 8u);
 			OBJECT(object)->animation = (uint8_t)kind_halfword;
 			walker_spot_x = io_read16(reunion_spot_x);
-			walker_x = walker_spot_x + reunion_walker_x;
+			walker_x = walker_spot_x + ram.reunion_walker_x;
 			OBJECT(object)->x = walker_x;
 			walker_spot_y = io_read16(reunion_spot_y);
 			walker_y = walker_spot_y - 0x10u;
 			OBJECT(object)->y = walker_y;
-			old_walker_x = reunion_walker_x;
+			old_walker_x = ram.reunion_walker_x;
 			next_walker_x = old_walker_x - 0x20u;
-			reunion_walker_x = next_walker_x;
-			old_stop_offset = reunion_walker_stop_offset;
+			ram.reunion_walker_x = next_walker_x;
+			old_stop_offset = ram.reunion_walker_stop_offset;
 			walker_stop_offset = old_stop_offset + 0x20u;
 			stop_offset_high = (uint8_t)(walker_stop_offset >> 8);
 			stop_offset_low = (uint8_t)walker_stop_offset;
-			reunion_walker_stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
+			ram.reunion_walker_stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
 			OBJECT(object)->stage_8_end.stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
 			OBJECT(object)->type = -0xC;
 			OBJECT(object)->state = 1u;
@@ -922,7 +922,7 @@ void stage_8_end_reunion(uint16_t *p_object, uint16_t *p_u)
 				discarded_read = io_read8(maggie_rescuer);
 				io_write8(maggie_rescuer, 0u);
 				OBJECT(object)->flags = 0x80u;
-				kind_halfword_2 = ((uint32_t)reunion_player << 8) | 0x80u;
+				kind_halfword_2 = ((uint32_t)ram.reunion_player << 8) | 0x80u;
 				OBJECT(object)->kind = (uint8_t)(kind_halfword_2 >> 8u);
 				OBJECT(object)->animation = (uint8_t)kind_halfword_2;
 				taker_spot_x = io_read16(reunion_spot_x);
@@ -938,64 +938,64 @@ void stage_8_end_reunion(uint16_t *p_object, uint16_t *p_u)
 			else
 			{
 				OBJECT(object)->flags = 0x80u;
-				kind_halfword_3 = ((uint32_t)reunion_player << 8) | 0x9Eu;
+				kind_halfword_3 = ((uint32_t)ram.reunion_player << 8) | 0x9Eu;
 				OBJECT(object)->kind = (uint8_t)(kind_halfword_3 >> 8u);
 				OBJECT(object)->animation = (uint8_t)kind_halfword_3;
 				stander_spot_x = io_read16(reunion_spot_x);
-				stander_x = stander_spot_x + reunion_standing_x;
+				stander_x = stander_spot_x + ram.reunion_standing_x;
 				OBJECT(object)->x = stander_x;
 				stander_spot_y = io_read16(reunion_spot_y);
 				stander_y = stander_spot_y + 0x10u;
 				OBJECT(object)->y = stander_y;
-				old_stander_x = reunion_standing_x;
+				old_stander_x = ram.reunion_standing_x;
 				next_stander_x = old_stander_x - 0x20u;
-				reunion_standing_x = next_stander_x;
+				ram.reunion_standing_x = next_stander_x;
 				OBJECT(object)->attributes = 0x40u;
 				OBJECT(object)->type = -0xC;
 				OBJECT(object)->state = 0u;
 			}
 		}
-		OBJECT(object)->stage_8_end.actor_player = reunion_player;
+		OBJECT(object)->stage_8_end.actor_player = ram.reunion_player;
 		object += 0x60u;
 		old_picked_bits = io_read8(maggie_rescuer);
 		io_write8(maggie_rescuer, old_picked_bits >> 1);
-		reunion_player_bits = reunion_player_bits >> 1;
-		reunion_player++;
-	} while (reunion_player != 4u);
-	if ((players_present & 0xFu) == 0xFu)
+		ram.reunion_player_bits = ram.reunion_player_bits >> 1;
+		ram.reunion_player++;
+	} while (ram.reunion_player != 4u);
+	if ((ram.players_present & 0xFu) == 0xFu)
 	{
-		reunion_player = 0x81u;
-		reunion_player_bits = 2u;
-		reunion_walker_stop_offset = 0u;
-		reunion_walker_x = 0xFE80u;
+		ram.reunion_player = 0x81u;
+		ram.reunion_player_bits = 2u;
+		ram.reunion_walker_stop_offset = 0u;
+		ram.reunion_walker_x = 0xFE80u;
 		do
 		{
 			OBJECT(object)->flags = 0x80u;
-			kind_halfword_4 = 0xC900u | reunion_player;
+			kind_halfword_4 = 0xC900u | ram.reunion_player;
 			OBJECT(object)->kind = (uint8_t)(kind_halfword_4 >> 8u);
 			OBJECT(object)->animation = (uint8_t)kind_halfword_4;
-			reunion_player++;
-			reunion_player++;
+			ram.reunion_player++;
+			ram.reunion_player++;
 			extra_spot_x = io_read16(reunion_spot_x);
-			extra_x = extra_spot_x + reunion_walker_x;
+			extra_x = extra_spot_x + ram.reunion_walker_x;
 			OBJECT(object)->x = extra_x;
 			extra_spot_y = io_read16(reunion_spot_y);
 			extra_y = extra_spot_y + 0x10u;
 			OBJECT(object)->y = extra_y;
-			old_extra_x = reunion_walker_x;
+			old_extra_x = ram.reunion_walker_x;
 			next_extra_x = old_extra_x - 0x20u;
-			reunion_walker_x = next_extra_x;
-			old_extra_offset = reunion_walker_stop_offset;
+			ram.reunion_walker_x = next_extra_x;
+			old_extra_offset = ram.reunion_walker_stop_offset;
 			extra_stop_offset = old_extra_offset + 0x20u;
 			stop_offset_high = (uint8_t)(extra_stop_offset >> 8);
 			stop_offset_low = (uint8_t)extra_stop_offset;
-			reunion_walker_stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
+			ram.reunion_walker_stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
 			OBJECT(object)->stage_8_end.stop_offset = ((uint32_t)stop_offset_high << 8) | stop_offset_low;
 			OBJECT(object)->type = -0xC;
 			OBJECT(object)->state = 3u;
 			object += 0x60u;
-			extras_left = reunion_player_bits;
-			reunion_player_bits = extras_left - 1u;
+			extras_left = ram.reunion_player_bits;
+			ram.reunion_player_bits = extras_left - 1u;
 		} while (extras_left != 1u);
 		OBJECT(object)->flags = 0x80u;
 		OBJECT(object)->kind = 0xCAu;
@@ -1006,33 +1006,33 @@ void stage_8_end_reunion(uint16_t *p_object, uint16_t *p_u)
 		slow_spot_y = io_read16(reunion_spot_y);
 		slow_extra_y = slow_spot_y + 0x10u;
 		OBJECT(object)->y = slow_extra_y;
-		old_slow_offset = reunion_walker_stop_offset;
+		old_slow_offset = ram.reunion_walker_stop_offset;
 		slow_stop_offset = old_slow_offset + 0x20u;
 		OBJECT(object)->stage_8_end.stop_offset = slow_stop_offset;
 		OBJECT(object)->type = -0xC;
 		OBJECT(object)->state = 4u;
 	}
-	OBJECT(OBJECT_ADDRESS(29))->flags = 0x80u;
-	OBJECT(OBJECT_ADDRESS(29))->kind = 0x11u;
-	OBJECT(OBJECT_ADDRESS(29))->animation = 0x86u;
-	OBJECT(OBJECT_ADDRESS(29))->attributes = 0x40u;
+	OBJECT_NUMBER(29)->flags = 0x80u;
+	OBJECT_NUMBER(29)->kind = 0x11u;
+	OBJECT_NUMBER(29)->animation = 0x86u;
+	OBJECT_NUMBER(29)->attributes = 0x40u;
 	maggie_spot_x = io_read16(reunion_spot_x);
 	maggie_x = maggie_spot_x + 0x60u;
-	OBJECT(OBJECT_ADDRESS(29))->x = maggie_x;
+	OBJECT_NUMBER(29)->x = maggie_x;
 	maggie_spot_y = io_read16(reunion_spot_y);
 	maggie_y = maggie_spot_y - 0x10u;
-	OBJECT(OBJECT_ADDRESS(29))->y = maggie_y;
-	OBJECT(OBJECT_ADDRESS(29))->type = -0xC;
-	object = OBJECT_ADDRESS(30);
-	OBJECT(OBJECT_ADDRESS(30))->flags = 0x80u;
-	OBJECT(OBJECT_ADDRESS(30))->kind = 0xD3u;
-	OBJECT(OBJECT_ADDRESS(30))->animation = 0x83u;
-	OBJECT(OBJECT_ADDRESS(30))->attributes = 0x40u;
+	OBJECT_NUMBER(29)->y = maggie_y;
+	OBJECT_NUMBER(29)->type = -0xC;
+	object = ADDRESS(OBJECT_NUMBER(30));
+	OBJECT_NUMBER(30)->flags = 0x80u;
+	OBJECT_NUMBER(30)->kind = 0xD3u;
+	OBJECT_NUMBER(30)->animation = 0x83u;
+	OBJECT_NUMBER(30)->attributes = 0x40u;
 	spot_x = io_read16(reunion_spot_x);
-	OBJECT(OBJECT_ADDRESS(30))->x = spot_x;
+	OBJECT_NUMBER(30)->x = spot_x;
 	spot_y = io_read16(reunion_spot_y);
-	OBJECT(OBJECT_ADDRESS(30))->y = spot_y;
-	OBJECT(OBJECT_ADDRESS(30))->type = -0xC;
+	OBJECT_NUMBER(30)->y = spot_y;
+	OBJECT_NUMBER(30)->type = -0xC;
 	io_write16(scene_wait, 0x1C0u);
 	old_scene_state = io_read8(scene_state);
 	io_write8(scene_state, old_scene_state + 1u);
@@ -1060,11 +1060,11 @@ void stage_8_end_run_family(uint16_t *p_object, uint16_t *p_steps)
 		vector_set_scroll_x(scroll_x);
 		scroll_y = 0u;
 		vector_set_scroll_y(scroll_y);
-		palette_request_kind = 1u;
+		ram.palette_request_kind = 1u;
 		request = 0xE8Fu;
 		vector_palette_request(steps, request);
-		map_scene = 0x8Du;
-		map_area = 3u;
+		ram.map_scene = 0x8Du;
+		ram.map_area = 3u;
 		vector_set_layer_modes();
 		io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 		io_write8(colour_bases_layers_a_b, 0x36u);
@@ -1076,7 +1076,7 @@ void stage_8_end_run_family(uint16_t *p_object, uint16_t *p_steps)
 		record_number = 0x2726u;
 		scene_put_placement(object, record_number);
 		io_write16(scene_wait, 0x140u);
-		palette_request_kind = 2u;
+		ram.palette_request_kind = 2u;
 		request = 0x39u;
 		steps = vector_palette_request(steps, request);
 		command = 0x8B00u;
@@ -1087,7 +1087,7 @@ void stage_8_end_run_family(uint16_t *p_object, uint16_t *p_steps)
 	}
 	else
 	{
-		object = OBJECT_ADDRESS(22);
+		object = ADDRESS(OBJECT_NUMBER(22));
 		actors_to_run = 7u;
 		do
 		{
@@ -2407,7 +2407,7 @@ void stage_8_end_take_maggie(uint16_t object)
 		action = OBJECT(object)->action;
 		OBJECT(object)->action = action + 1u;
 	}
-	if ((frame_count & 0x1Fu) == 0u)
+	if ((ram.frame_count & 0x1Fu) == 0u)
 	{
 		command = 0x4500u;
 		vector_queue_sound(command);
@@ -2424,14 +2424,14 @@ void stage_8_end_holding_maggie(uint16_t object)
 	animation_flags = OBJECT(object)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 		return;
-	if (players_present == 0xFu)
+	if (ram.players_present == 0xFu)
 	{
 		command = 0x3F09u;
 		vector_queue_sound(command);
 		command = 0x3F0Au;
 		vector_queue_sound(command);
 	}
-	OBJECT(OBJECT_ADDRESS(29))->flags = 0u;
+	OBJECT_NUMBER(29)->flags = 0u;
 	action = OBJECT(object)->action;
 	OBJECT(object)->action = action + 1u;
 }
@@ -2456,9 +2456,9 @@ void stage_8_end_finish(uint16_t *p_x, uint16_t *p_u)
 	if (finish_wait == 1u)
 	{
 		vector_clear_objects(&x, &u);
-		scene_running = 0u;
+		ram.scene_running = 0u;
 	}
-	else if ((frame_count & 0x1Fu) == 0u)
+	else if ((ram.frame_count & 0x1Fu) == 0u)
 	{
 		command = 0x4500u;
 		vector_queue_sound(command);
@@ -2472,9 +2472,9 @@ void unused_stage_8_end_blink(void)
 {
 	uint16_t command = 0;
 
-	OBJECT(OBJECT_ADDRESS(9))->flags = ((((uint8_t)frame_count & 0x10u) << 1) << 1) << 1;
-	OBJECT(OBJECT_ADDRESS(9))->animation_flags = 0x80u;
-	if ((frame_count & 0x1Fu) == 0u)
+	OBJECT_NUMBER(9)->flags = ((((uint8_t)ram.frame_count & 0x10u) << 1) << 1) << 1;
+	OBJECT_NUMBER(9)->animation_flags = 0x80u;
+	if ((ram.frame_count & 0x1Fu) == 0u)
 	{
 		command = 0x4500u;
 		vector_queue_sound(command);

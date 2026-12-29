@@ -3,7 +3,7 @@
  *    Description: the small kind A0 creature that comes in or is launched from the shaking scenery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -122,7 +122,7 @@ void bluebird_sit(uint16_t object)
 		screen_x = OBJECT(object)->x;
 		if (screen_x >= 0xE0u)
 		{
-			if ((frame_count & 0x3Fu) == 0u)
+			if ((ram.frame_count & 0x3Fu) == 0u)
 			{
 				animation = OBJECT(object)->animation;
 				OBJECT(object)->animation = (animation ^ 2u) | 0x80u;
@@ -316,7 +316,7 @@ uint16_t bluebird_sit_on_scenery(uint16_t object)
 	uint16_t parent = 0, scenery_x = 0, parent_x = 0;
 
 	parameter = OBJECT(object)->parameter;
-	if (((random_number + parameter) & 0x3Fu) == 0u)
+	if (((ram.random_number + parameter) & 0x3Fu) == 0u)
 	{
 		animation = OBJECT(object)->animation;
 		OBJECT(object)->animation = (animation ^ 2u) | 0x80u;

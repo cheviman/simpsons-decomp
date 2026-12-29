@@ -3,7 +3,7 @@
  *    Description: stage 3's zombie that takes hold of the players (type 14, action 31)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -371,9 +371,9 @@ uint16_t zombie_grab_reach(uint16_t object)
 	player_y = OBJECT(target_player)->y;
 	OBJECT(object)->y = player_y;
 	attributes = OBJECT(target_player)->attributes;
-	grab_facing = attributes & 0x40u;
+	ram.grab_facing = attributes & 0x40u;
 	attributes_2 = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes_2 & 0xBFu) | grab_facing;
+	OBJECT(object)->attributes = (attributes_2 & 0xBFu) | ram.grab_facing;
 	shadow_player = OBJECT(target_player)->shadow_player;
 	target_player_bits = shadow_player & 0x70u;
 	points = OBJECT(object)->points;
@@ -409,7 +409,7 @@ uint16_t zombie_grab_hold(uint16_t object)
 		OBJECT(object)->attack = 0u;
 		OBJECT(object)->flags = 0x88u;
 		OBJECT(object)->state = 4u;
-		OBJECT(object)->action = (random_number & 1u) + 2u;
+		OBJECT(object)->action = (ram.random_number & 1u) + 2u;
 		OBJECT(object)->action_step = 0u;
 		return held_player;
 	}

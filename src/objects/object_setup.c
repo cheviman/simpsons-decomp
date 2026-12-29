@@ -3,7 +3,7 @@
  *    Description: an object's setup and hit box, gravity and landing, the screen's edges
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -37,12 +37,12 @@ void start_object_from_setup(uint16_t object, uint16_t setup)
 	points = OBJECT_SETUP(setup)->points;
 	OBJECT(object)->points = points & 0x7Fu;
 	attributes = OBJECT(object)->attributes;
-	setup_attributes = attributes & 0xCFu;
+	ram.setup_attributes = attributes & 0xCFu;
 	floor_cell = 0u;
 	floor_at_offset(object, &floor_cell, &negative);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	OBJECT(object)->next_floor_cell = floor_value;
-	OBJECT(object)->attributes = (floor_value & 0x30u) | setup_attributes;
+	OBJECT(object)->attributes = (floor_value & 0x30u) | ram.setup_attributes;
 	leftover_y = hit_box;
 }
 
@@ -83,10 +83,10 @@ void cap_fall_and_land(uint16_t object, uint16_t *p_z_speed, uint32_t *p_landed)
 		OBJECT(object)->z_speed = (OBJECT(object)->z_speed & 0xFFu) | 0xF800u;
 	floor_z = OBJECT(object)->floor_z;
 	landing_z = floor_z + 7u;
-	land_at_height = landing_z;
+	ram.land_at_height = landing_z;
 	z = OBJECT(object)->z;
 	height = z;
-	if (land_at_height < (uint16_t)(((uint32_t)(z >> 8) << 8) | (height & 0xFFu)))
+	if (ram.land_at_height < (uint16_t)(((uint32_t)(z >> 8) << 8) | (height & 0xFFu)))
 	{
 		landed = 0u;
 		height &= 0xFFu;
@@ -176,7 +176,7 @@ uint16_t enemy_remove_off_screen(uint16_t object, uint16_t target)
 	if (X_BETWEEN(screen_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
 		return target;
 	OBJECT(object)->flags = 0u;
-	if (object >= OBJECT_ADDRESS(22))
+	if (object >= ADDRESS(OBJECT_NUMBER(22)))
 		return target;
 	vitality = OBJECT(object)->vitality;
 	if (vitality == 0u)

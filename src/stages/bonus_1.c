@@ -3,7 +3,7 @@
  *    Description: bonus stage 1
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,8 +18,8 @@ uint32_t step_bonus_1(uint16_t u)
 
 	for (;;)
 	{
-		gauges_shown = 0u;
-		switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))
+		ram.gauges_shown = 0u;
+		switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 		{
 		case 0:
 			left_caller = 0u;
@@ -384,14 +384,14 @@ void bonus_1_setup(void)
 	job = 0u;
 	queue_job(job);
 	u = reset_for_stage();
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF82u;
 	palette_request(u, request);
 	scroll_x = 0xFFF0u;
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* Once the layers are clear: the bonus start's music, map scene 83 on both layers and scene_timer set to
@@ -400,12 +400,12 @@ void bonus_1_draw(void)
 {
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	command = 0x8700u;
 	queue_sound_unless_attract(command);
-	map_scene = 0x83u;
-	map_area = 0u;
+	ram.map_scene = 0x83u;
+	ram.map_area = 0u;
 	set_area_tile_banks();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
@@ -413,9 +413,9 @@ void bonus_1_draw(void)
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x126u;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_a_scroll_y = 0xFF30u;
-	scene_timer = 0x180u;
-	step_phase++;
+	ram.layer_a_scroll_y = 0xFF30u;
+	ram.scene_timer = 0x180u;
+	ram.step_phase++;
 }
 
 /* A frame of bonus stage 1's instructions (bank 10); when scene_timer runs out or a button skips them,
@@ -434,12 +434,12 @@ void bonus_1_intro_phase(void)
 	{
 		io_write8(colour_bases_back_sprites_fixed, 0x13u);
 		io_write8(colour_bases_layers_a_b, 0x2Cu);
-		intro_wait = scene_timer;
-		scene_timer = intro_wait - 1u;
+		intro_wait = ram.scene_timer;
+		ram.scene_timer = intro_wait - 1u;
 		if (intro_wait != 1u)
 		{
-			window_bank = 0x10u;
-			set_lines(window_bank);
+			ram.window_bank = 0x10u;
+			set_lines(ram.window_bank);
 			bonus_1_intro();
 			update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 			return;
@@ -453,7 +453,7 @@ void bonus_1_intro_phase(void)
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
-	map_area = 1u;
+	ram.map_area = 1u;
 	set_area_tile_banks();
 	layer_and_columns = 0x26u;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
@@ -463,7 +463,7 @@ void bonus_1_intro_phase(void)
 	io_write8(scene_state, 0u);
 	command = 0u;
 	queue_sound_always(command);
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* A frame of bonus stage 1's game, run by bank 10 */
@@ -472,8 +472,8 @@ void bonus_1_run(void)
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
-	window_bank = 0x10u;
-	set_lines(window_bank);
+	ram.window_bank = 0x10u;
+	set_lines(ram.window_bank);
 	bonus_1_contest();
 	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 }
@@ -482,8 +482,8 @@ void bonus_1_run(void)
 void bonus_1_end_phase(void)
 {
 	clear_sprites();
-	game_step++;
-	step_phase = 0u;
-	step_subphase = 0u;
-	step_countdown = 0u;
+	ram.game_step++;
+	ram.step_phase = 0u;
+	ram.step_subphase = 0u;
+	ram.step_countdown = 0u;
 }

@@ -3,7 +3,7 @@
  *    Description: the HURRY UP that comes for idle players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -34,11 +34,11 @@ uint16_t hurry_up(uint16_t object, uint16_t child_handlers)
 		OBJECT(object)->box_height = 0x24u;
 		OBJECT(object)->box_dz = 0x24u;
 		OBJECT(object)->hurry_up.time = 0x200u;
-		player_offset = (random_number & 3u) * 0xC0u;
-		player_object = player_offset + OBJECT_ADDRESS(0);
+		player_offset = (ram.random_number & 3u) * 0xC0u;
+		player_object = player_offset + ADDRESS(OBJECT_NUMBER(0));
 		OBJECT(object)->hurry_up.player = player_object;
 		OBJECT(object)->hurry_up.tries = 0u;
-		camera_x_now = camera_x;
+		camera_x_now = ram.camera_x;
 		OBJECT(object)->hurry_up.scroll_x = camera_x_now;
 	}
 	step = OBJECT(object)->hurry_up.step;
@@ -122,7 +122,7 @@ void hurry_up_enter(uint16_t object)
 	OBJECT(object)->x = 0x148u;
 	OBJECT(object)->y = 0x80u;
 	OBJECT(object)->z = 0x80u;
-	camera_speed = camera_y_speed;
+	camera_speed = ram.camera_y_speed;
 	against_camera = 0u - camera_speed;
 	OBJECT(object)->y_speed = against_camera;
 	animation_flags = OBJECT(object)->animation_flags;
@@ -167,8 +167,8 @@ uint16_t hurry_up_next_player(uint16_t object)
 			return candidate;
 		}
 		candidate += 0xC0u;
-		if (candidate == OBJECT_ADDRESS(8))
-			candidate = OBJECT_ADDRESS(0);
+		if (candidate == ADDRESS(OBJECT_NUMBER(8)))
+			candidate = ADDRESS(OBJECT_NUMBER(0));
 	} while (OBJECT(candidate)->flags == 0u);
 	OBJECT(object)->hurry_up.player = candidate;
 	OBJECT(object)->hurry_up.time = 0xC8u;
@@ -332,7 +332,7 @@ void hurry_up_check_scroll(uint16_t object)
 	uint16_t scroll_x = 0;
 	uint16_t scroll_x_2 = 0;
 
-	scroll_x = camera_x;
+	scroll_x = ram.camera_x;
 	scroll_x_2 = OBJECT(object)->hurry_up.scroll_x;
 	if (scroll_x == scroll_x_2)
 	{
@@ -353,10 +353,10 @@ void hurry_up_vanish(uint16_t object)
 	if ((((uint16_t)((uint32_t)animation_flags << 8) >> 8) & 1u) != 0u)
 	{
 		OBJECT(object)->flags = 0u;
-		hurry_up_out = 0u;
+		ram.hurry_up_out = 0u;
 	}
-	OBJECT(object)->x_speed = camera_x_speed;
-	OBJECT(object)->y_speed = 0u - camera_y_speed;
+	OBJECT(object)->x_speed = ram.camera_x_speed;
+	OBJECT(object)->y_speed = 0u - ram.camera_y_speed;
 }
 
 /* Unused: does nothing. */

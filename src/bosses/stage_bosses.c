@@ -3,7 +3,7 @@
  *    Description: what the bosses of stages 3, 4 and 5 share: states, hit checks, the floor, targets
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -19,17 +19,17 @@ uint32_t stage_boss_any_player_down(void)
 	uint8_t playing_bits = 0;
 	uint8_t bits_from_marge = 0, bits_from_homer = 0, bits_from_bart = 0;
 
-	bits_from_marge = players_playing;
+	bits_from_marge = ram.players_playing;
 	playing_bits = bits_from_marge >> 1;
-	if ((bits_from_marge & 1u) == 0u || (int8_t)OBJECT(OBJECT_ADDRESS(0))->state >= 0)
+	if ((bits_from_marge & 1u) == 0u || (int8_t)OBJECT_NUMBER(0)->state >= 0)
 	{
 		bits_from_homer = playing_bits;
 		playing_bits = bits_from_homer >> 1;
-		if ((bits_from_homer & 1u) == 0u || (int8_t)OBJECT(OBJECT_ADDRESS(2))->state >= 0)
+		if ((bits_from_homer & 1u) == 0u || (int8_t)OBJECT_NUMBER(2)->state >= 0)
 		{
 			bits_from_bart = playing_bits;
 			playing_bits = bits_from_bart >> 1;
-			if (((bits_from_bart & 1u) == 0u || (int8_t)OBJECT(OBJECT_ADDRESS(4))->state >= 0) && ((playing_bits & 1u) == 0u || (int8_t)OBJECT(OBJECT_ADDRESS(6))->state >= 0))
+			if (((bits_from_bart & 1u) == 0u || (int8_t)OBJECT_NUMBER(4)->state >= 0) && ((playing_bits & 1u) == 0u || (int8_t)OBJECT_NUMBER(6)->state >= 0))
 			{
 				player_down = 0u;
 				return player_down;
@@ -248,9 +248,9 @@ uint32_t stage_boss_follow_floor(uint16_t object)
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0)
 	{
-		priority_bits = floor_value & 0x30u;
+		ram.priority_bits = floor_value & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
 		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
 		floor_height_high = (uint8_t)(floor_height >> 8);
 		floor_height_low = (uint8_t)floor_height;
@@ -269,9 +269,9 @@ uint32_t stage_boss_follow_floor(uint16_t object)
 	if ((int8_t)floor_value >= 0)
 	{
 		OBJECT(object)->y_speed = 0;
-		priority_bits = floor_value & 0x30u;
+		ram.priority_bits = floor_value & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
 		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
 		floor_height_high = (uint8_t)(floor_height >> 8);
 		floor_height_low = (uint8_t)floor_height;
@@ -290,9 +290,9 @@ uint32_t stage_boss_follow_floor(uint16_t object)
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0)
 	{
-		priority_bits = floor_value & 0x30u;
+		ram.priority_bits = floor_value & 0x30u;
 		attributes = OBJECT(object)->attributes;
-		OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+		OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
 		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
 		floor_height_high = (uint8_t)(floor_height >> 8);
 		floor_height_low = (uint8_t)floor_height;
@@ -312,9 +312,9 @@ uint32_t stage_boss_follow_floor(uint16_t object)
 		return stage_boss_stop_on_floor(object);
 	}
 	OBJECT(object)->y_speed = 0;
-	priority_bits = floor_value & 0x30u;
+	ram.priority_bits = floor_value & 0x30u;
 	attributes = OBJECT(object)->attributes;
-	OBJECT(object)->attributes = (attributes & 0xCFu) | priority_bits;
+	OBJECT(object)->attributes = (attributes & 0xCFu) | ram.priority_bits;
 	floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
 	floor_height_high = (uint8_t)(floor_height >> 8);
 	floor_height_low = (uint8_t)floor_height;
@@ -381,8 +381,8 @@ uint16_t stage_boss_pick_random_player(void)
 	uint8_t start_player_high = 0, start_player_low = 0;
 	uint16_t player_offset = 0, start_player = 0;
 
-	player_offset = (random_number & 3u) * 0xC0u;
-	start_player = player_offset + OBJECT_ADDRESS(0);
+	player_offset = (ram.random_number & 3u) * 0xC0u;
+	start_player = player_offset + ADDRESS(OBJECT_NUMBER(0));
 	start_player_high = start_player >> 8;
 	start_player_low = start_player;
 	player = ((uint32_t)start_player_high << 8) | start_player_low;
@@ -405,8 +405,8 @@ void stage_boss_next_player_slot(uint16_t *p_player, uint32_t *p_slot_empty)
 	uint32_t slot_empty = *p_slot_empty;
 
 	player += 0xC0u;
-	if (player == OBJECT_ADDRESS(8))
-		player = OBJECT_ADDRESS(0);
+	if (player == ADDRESS(OBJECT_NUMBER(8)))
+		player = ADDRESS(OBJECT_NUMBER(0));
 	slot_empty = OBJECT(player)->flags == 0u;
 	*p_player = player;
 	*p_slot_empty = slot_empty;
@@ -421,7 +421,7 @@ void stage_boss_turn_toward(uint16_t object, uint16_t other, uint16_t turn_step)
 
 	turn_step = vector_direction_to_offset(object, other, turn_step);
 	turn = (uint8_t)turn_step;
-	current_direction = turning_direction;
+	current_direction = ram.turning_direction;
 	wanted_direction = ((turn_step & ~0xFFu) | turn) >> 8;
 	overflow = (uint32_t)(int8_t)wanted_direction - (int8_t)current_direction != (uint32_t)(int8_t)(wanted_direction - current_direction);
 	if ((int8_t)wanted_direction < (int8_t)current_direction)
@@ -432,10 +432,10 @@ void stage_boss_turn_toward(uint16_t object, uint16_t other, uint16_t turn_step)
 	else if (overflow)
 	{
 		turn = 0u - turn;
-		turning_direction += turn;
+		ram.turning_direction += turn;
 		return;
 	}
-	turning_direction += turn;
+	ram.turning_direction += turn;
 }
 
 /* Notes in field 27 which player's attack beat the boss, for the score */
@@ -467,20 +467,20 @@ void stage_boss_find_near_player(uint16_t object, uint16_t *p_player, uint16_t *
 	uint32_t player_near = *p_player_near;
 	uint16_t player = 0, playing_bits = 0;
 
-	player = OBJECT_ADDRESS(0);
-	playing_bits = players_playing;
+	player = ADDRESS(OBJECT_NUMBER(0));
+	playing_bits = ram.players_playing;
 	stage_boss_player_is_near(object, player, &playing_bits, &player_near);
 	if (player_near == 0u)
 	{
-		player = OBJECT_ADDRESS(2);
+		player = ADDRESS(OBJECT_NUMBER(2));
 		stage_boss_player_is_near(object, player, &playing_bits, &player_near);
 		if (player_near == 0u)
 		{
-			player = OBJECT_ADDRESS(4);
+			player = ADDRESS(OBJECT_NUMBER(4));
 			stage_boss_player_is_near(object, player, &playing_bits, &player_near);
 			if (player_near == 0u)
 			{
-				player = OBJECT_ADDRESS(6);
+				player = ADDRESS(OBJECT_NUMBER(6));
 				stage_boss_player_is_near(object, player, &playing_bits, &player_near);
 			}
 		}
@@ -515,7 +515,7 @@ void stage_boss_player_is_near(uint16_t object, uint16_t object_2, uint16_t *p_p
 		distance = own_x - player_at_x;
 		x_distance = distance >> 15 ? 0u - distance : distance;
 		playing_bits_left = saved_player_bits;
-		if (reach_x <= (int16_t)x_distance)
+		if (ram.reach_x <= (int16_t)x_distance)
 		{
 			player_near = 0u;
 			playing_bits_left &= 0xFFu;
@@ -529,7 +529,7 @@ void stage_boss_player_is_near(uint16_t object, uint16_t object_2, uint16_t *p_p
 			distance = (uint16_t)(distance >> 15 ? 0u - distance : distance);
 			y_distance = distance;
 			playing_bits_left = (distance & ~0xFFu) | saved_player_bits;
-			if (reach_y <= (int16_t)y_distance)
+			if (ram.reach_y <= (int16_t)y_distance)
 			{
 				player_near = 0u;
 				playing_bits_left &= 0xFFu;
@@ -551,19 +551,19 @@ void stage_boss_any_player_off_floor(uint16_t *p_player, uint32_t *p_player_off_
 	uint32_t player_off_floor = *p_player_off_floor;
 	uint16_t player = 0;
 
-	player = OBJECT_ADDRESS(0);
+	player = ADDRESS(OBJECT_NUMBER(0));
 	stage_boss_player_off_floor(&player, &player_off_floor);
 	if (player_off_floor == 0u)
 	{
-		player = OBJECT_ADDRESS(2);
+		player = ADDRESS(OBJECT_NUMBER(2));
 		stage_boss_player_off_floor(&player, &player_off_floor);
 		if (player_off_floor == 0u)
 		{
-			player = OBJECT_ADDRESS(4);
+			player = ADDRESS(OBJECT_NUMBER(4));
 			stage_boss_player_off_floor(&player, &player_off_floor);
 			if (player_off_floor == 0u)
 			{
-				player = OBJECT_ADDRESS(6);
+				player = ADDRESS(OBJECT_NUMBER(6));
 				stage_boss_player_off_floor(&player, &player_off_floor);
 			}
 		}
@@ -641,12 +641,12 @@ void stage_boss_check_hit(uint16_t object, uint16_t health_limits, uint16_t *p_o
 			if ((int16_t)object_2 >= 0x4A40 && (int16_t)object_2 < 0x4D40)
 			{
 				OBJECT(object_2)->behaviour = (OBJECT(object_2)->behaviour & 0xFFu) | ((behaviour & 0xFFu) << 8u);
-				AT16(OBJECT(object_2)->hit_box, -1) = object;
+				ACROSS16(OBJECT(object_2)->hit_box, 1) = object;
 			}
 			OBJECT(object)->flags = 0x80u;
 			vitality = OBJECT(object)->vitality;
 			health = vitality;
-			players = player_count;
+			players = ram.player_count;
 			if (health <= BEATEN_HEALTH(health_limits + (int8_t)players))
 			{
 				vitality_2 = OBJECT(object)->vitality;
@@ -776,7 +776,7 @@ void stage_boss_walk_by_rank(uint16_t object, uint16_t speeds_by_rank, uint16_t 
 {
 	uint16_t heading = 0;
 
-	heading = (direction & ~0xFFu) | WALK_SPEED(speeds_by_rank + (rank >> 1));
+	heading = (direction & ~0xFFu) | WALK_SPEED(speeds_by_rank + (ram.rank >> 1));
 	vector_set_speed_by_direction(object, heading);
 }
 
@@ -797,6 +797,6 @@ void unused_stage_boss_is_still(uint16_t object)
 /* Shows the boss's health gauge B, a piece standing for the table's health by the players in play */
 void stage_boss_set_gauge(uint16_t object, uint16_t piece_health_by_players, uint16_t gauge_number)
 {
-	gauge_number |= (uint32_t)GAUGE_HEALTH(piece_health_by_players + (int8_t)player_count) << 8;
+	gauge_number |= (uint32_t)GAUGE_HEALTH(piece_health_by_players + (int8_t)ram.player_count) << 8;
 	boss_shade_by_vitality(object, gauge_number);
 }

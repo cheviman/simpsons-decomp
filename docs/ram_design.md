@@ -45,9 +45,9 @@ The structures are packed (`#pragma pack(1)`, as they are today), so the compile
 reads those by bytes where the processor needs it. For that to hold, the C reaches them only as fields: never through a
 `uint16_t *`, which says the address is even. `RAM16`, which made one, goes; `ACROSS16` goes through a packed structure.
 
-The cost is that a compiler for the SH-2 may read the fields at even offsets by bytes too. A port that wants them as
-words can say that a record is at an even address (`GAME_EVEN_RECORDS`); off by default, for a link the game never set
-could be odd.
+The cost is that a compiler for the SH-2 may read the fields at even offsets by bytes too. Nothing here avoids that yet:
+a port could say that a record is at an even address, but a link the game never set could be odd, so it has to be
+measured and checked there first.
 
 ## Pointers
 
@@ -58,7 +58,9 @@ conversion never loses a value, whatever the variable held.
 
 A null link is followed by the original too: it reads the K052109's RAM at 0000. Today each access makes a copy of
 those bytes. A pointer lives longer than one access, so its copy has to as well: the copies stay until the frame ends,
-follow what the bus writes under them, and the game stops if it needs more than there are.
+follow what the bus writes under them, and there is one place for each of the 65,536 addresses, so they never run out
+and two pointers to one address are the same pointer. A port of the board that answers when it is read (the inputs, the
+sound's) reads 0 through a pointer.
 
 What the registers carry from a routine to a later one (`leftover_y`) stays a 16-bit value: it is not always a record's
 address.
@@ -71,8 +73,9 @@ them), and writes the declarations, the accesses and the conversions. A game tur
 without it the C comes out as before.
 
 Being a last step, it can be undone: `tools/check_open_ram.py` puts the addresses back in the new C and compares it with
-the C written without the step. They have to be the same, token by token. It says nothing about what a compiler thinks of
-the new C, nor about the runtime's part (the copies, `ADDRESS`), which only the scenarios check.
+the C written without the step. They have to say the same, statement by statement. `tools/check_c_types.py` works out
+the type of every expression and the place of every field, in both byte orders. Neither says anything about what a
+compiler thinks of the new C, nor about the runtime's part (the copies, `ADDRESS`), which only the scenarios check.
 
 ## Parts
 

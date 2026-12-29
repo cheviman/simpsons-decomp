@@ -3,7 +3,7 @@
  *    Description: the kind 87 character of stage 1 and its device
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -32,7 +32,7 @@ uint16_t woman_in_apron_device_wait_hit(uint16_t object, uint16_t states)
 	uint8_t state = 0;
 	uint16_t keeper_2 = 0;
 
-	if ((frame_count & 0xFu) != 0u || (OBJECT(object)->flags & 0x20u) == 0u)
+	if ((ram.frame_count & 0xFu) != 0u || (OBJECT(object)->flags & 0x20u) == 0u)
 	{
 		woman_in_apron_device_idle();
 		return states;
@@ -140,7 +140,7 @@ uint16_t woman_in_apron_start(uint16_t object)
 	attributes = OBJECT(object)->attributes;
 	OBJECT(object)->attributes = (attributes & 0xCFu) | 0x20u;
 	screen_x = OBJECT(object)->x;
-	world_x = screen_x + camera_x;
+	world_x = screen_x + ram.camera_x;
 	home_place = world_x - 0x30u;
 	OBJECT(object)->woman_in_apron.home_x = home_place;
 	leftover_y = woman_in_apron_child_ADDRESS;
@@ -185,12 +185,12 @@ void woman_in_apron_wander(uint16_t object)
 	OBJECT(object)->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	OBJECT(object)->timer = (random_number & 0x3Fu) + 0x10u;
+	OBJECT(object)->timer = (ram.random_number & 0x3Fu) + 0x10u;
 	blocked = OBJECT(object)->blocked;
 	if (blocked == 0u)
 	{
 		OBJECT(object)->x_speed = -0x100;
-		if ((int8_t)random_number >= 0)
+		if ((int8_t)ram.random_number >= 0)
 		{
 			x_speed = OBJECT(object)->x_speed;
 			OBJECT(object)->x_speed = 0u - x_speed;
@@ -199,7 +199,7 @@ void woman_in_apron_wander(uint16_t object)
 	else
 	{
 		screen_x = OBJECT(object)->x;
-		world_x = screen_x + camera_x;
+		world_x = screen_x + ram.camera_x;
 		home_x = OBJECT(object)->woman_in_apron.home_x;
 		if (home_x <= world_x)
 			OBJECT(object)->x_speed = -0x100;

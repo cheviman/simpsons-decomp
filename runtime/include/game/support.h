@@ -5,16 +5,19 @@
  *                 CPU's arithmetic where the IR does not spell it out
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    07-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    license:BSD-3-Clause
- *    The work RAM is the board's (simpsons/machine.h), which keeps it the other way round (the byte at the RAM's last
- *    address first), so that a value of the big-endian 053248 at any address is a plain lvalue of the host's, which
- *    is little endian: RAM16(address) is the 16-bit variable there, and ram.h (tools/decompile.py) names them. An
- *    array of the work RAM runs the other way in the host's memory: ram.h writes its elements as NAME(index), a macro
- *    of each element's place. A part of a variable is the host's part of it (AS8, AT8). The build turns strict
- *    aliasing off for this code.
+ *    The work RAM is the board's (simpsons/machine.h). The generated ram.h declares it as one structure, struct
+ *    work_ram, whose fields the C reaches by name (ram.game_mode), and the records as pointers to structures. A
+ *    little-endian host keeps it the other way round (the byte at the RAM's last address first), so that a value of
+ *    the big-endian 053248 at any address is a plain value of the host's; a big-endian host keeps it as the board
+ *    does. The structures declare their fields in both orders (GAME_BIG_ENDIAN), and what else depends on the order
+ *    has a name, so that the C is the same for both: ELEMENT an element of an array, AFTER the record so many places
+ *    on, ADDRESS a pointer's 16-bit address (the links in the RAM stay addresses), ACROSS16 the 16 bits that go past
+ *    a variable. AS8 and AT8, a part of a variable by its place in the host, are still a little-endian host's. The
+ *    build turns strict aliasing off for this code.
  *
  *    The program's data is its assets' (game/assets.h), read through the bank the CPU has, as the program reads it: a
  *    table the C reads by name is NAME[i], a copy the loader makes of it with each element in the host's byte order
@@ -51,20 +54,81 @@ extern "C" {
 
 /* ---- the work RAM ---- */
 
-#define RAM8(address)   (*(uint8_t *)simpsons_work_ram_at((uint16_t)(address), 1u))
-#define RAM16(address)  (*(uint16_t *)simpsons_work_ram_at((uint16_t)(address), 2u))
-#define RAM8S(address)  (*(int8_t *)simpsons_work_ram_at((uint16_t)(address), 1u))
-#define RAM16S(address) (*(int16_t *)simpsons_work_ram_at((uint16_t)(address), 2u))
+#define GAME_BIG_ENDIAN SIMPSONS_BIG_ENDIAN
 
-/* A part of a variable, or a variable read with another width: 'offset' bytes from the host's start of it */
+/* The work RAM's bytes, which the generated ram.h sees as its struct work_ram */
+static inline void *work_ram_bytes(void)
+{
+	return simpsons_board.work_ram;
+}
+
+/* The structure of 'size' bytes at the 16-bit address 'address', in the work RAM or a copy of what is there on the
+   board (simpsons/machine.h): ram.h declares its fields in both byte orders */
+#define ram_at(address, size) simpsons_work_ram_at((uint16_t)(address), (size))
+
+/* The 16-bit address of the record or variable 'pointer' points at */
+#define ADDRESS(pointer) simpsons_address_of((pointer), (uint32_t)sizeof(*(pointer)))
+
+/* The record 'n' places after the one 'record' points at (n negative: before it). It goes by the address, so that it
+   may leave the work RAM */
+#define AFTER(record, n) \
+	((__typeof__(record))simpsons_work_ram_at((uint16_t)(simpsons_address_of((record), (uint32_t)sizeof(*(record))) \
+		+ (uint32_t)(n) * (uint32_t)sizeof(*(record))), (uint32_t)sizeof(*(record))))
+
+/* Element 'i' of an array field of struct work_ram, as an lvalue. 'i' is a 16-bit distance with its sign, which may
+   leave the array for its neighbours in the work RAM: the place is worked out as a number, so that the compiler
+   takes it for no element of the array. A little-endian host has the elements from the last */
+#if GAME_BIG_ENDIAN
+#define GAME_ELEMENT_AT(array, i) ((intptr_t)(int16_t)(i))
+#else
+#define GAME_ELEMENT_AT(array, i) ((intptr_t)(sizeof(array) / sizeof((array)[0])) - 1 - (intptr_t)(int16_t)(i))
+#endif
+#define GAME_ELEMENT_PLACE(array, i) \
+	((uintptr_t)&(array) + (uintptr_t)(GAME_ELEMENT_AT(array, i) * (intptr_t)sizeof((array)[0])))
+#if defined(__GNUC__)
+/* (the structure is packed: an element may be at any address, which the type says for a processor that minds) */
+#define ELEMENT(array, i) \
+	(*__extension__({ \
+		typedef __typeof__((array)[0]) game_element __attribute__((__aligned__(1))); \
+		(game_element *)GAME_ELEMENT_PLACE(array, i); \
+	}))
+#else
+#define ELEMENT(array, i) (*(__typeof__(&(array)[0]))GAME_ELEMENT_PLACE(array, i))
+#endif
+
+/* The 16 bits that start 'b' bytes into 'variable' in the board's order (b may be negative, or run past its end), as
+   an lvalue. Through a packed structure: the place may be odd */
+#pragma pack(push, 1)
+struct game_across16
+{
+	uint16_t value;
+};
+#pragma pack(pop)
+#if GAME_BIG_ENDIAN
+#define GAME_ACROSS16_AT(variable, b) ((intptr_t)(b))
+#else
+#define GAME_ACROSS16_AT(variable, b) ((intptr_t)sizeof(variable) - (intptr_t)(b) - 2)
+#endif
+#define ACROSS16(variable, b) \
+	(((struct game_across16 *)((uintptr_t)&(variable) + (uintptr_t)GAME_ACROSS16_AT(variable, b)))->value)
+
+/* Does not compile where 'field' of struct work_ram (ram.h) is not at its 16-bit address on this host */
+#if GAME_BIG_ENDIAN
+#define GAME_WORK_RAM_OFFSET(field, address) ((size_t)((address) - SIMPSONS_WORK_RAM))
+#else
+#define GAME_WORK_RAM_OFFSET(field, address) \
+	((size_t)(SIMPSONS_WORK_RAM_SIZE - ((address) - SIMPSONS_WORK_RAM)) - sizeof(((struct work_ram *)0)->field))
+#endif
+#define WORK_RAM_PLACE(field, address) \
+	_Static_assert(offsetof(struct work_ram, field) == GAME_WORK_RAM_OFFSET(field, address), \
+		#field " is not at its place in the work RAM")
+
+/* A part of a variable, or a variable read with another width: 'offset' bytes from the host's start of it. These are
+   a little-endian host's: the first byte there is the value's low one */
 #define AS8(variable)  (*(uint8_t *)&(variable))
 #define AS16(variable) (*(uint16_t *)&(variable))
 #define AT8(variable, offset)  (*(uint8_t *)((uint8_t *)&(variable) + (offset)))
 #define AT16(variable, offset) (*(uint16_t *)((uint8_t *)&(variable) + (offset)))
-
-/* A structure of the game's in work RAM at 'address', 'size' bytes: the host's place of it, where it runs the other
-   way round, so that ram.h declares its fields from its end */
-#define ram(address, size) simpsons_work_ram_at((uint16_t)(address), (size))
 
 /* ---- the program's data ---- */
 

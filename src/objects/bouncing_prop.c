@@ -3,7 +3,7 @@
  *    Description: the kind 05 prop a stage event drops in (5280 type FB)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -107,7 +107,7 @@ void bouncing_prop_fly_away(uint16_t object)
 	z = OBJECT(object)->z;
 	if (z < 0x40u)
 		return;
-	camera_x_now = camera_x;
+	camera_x_now = ram.camera_x;
 	if (camera_x_now > 0x3A2u)
 	{
 		OBJECT(object)->animation = 0x95u;
@@ -169,7 +169,7 @@ void bouncing_prop_knocked(uint16_t object)
 	uint16_t x_speed = 0;
 
 	OBJECT(object)->x_speed = 0x200;
-	if ((int8_t)random_number >= 0)
+	if ((int8_t)ram.random_number >= 0)
 	{
 		bouncing_prop_bounce_start(object);
 		return;
@@ -184,7 +184,7 @@ void bouncing_prop_bounce_start(uint16_t object)
 {
 	uint16_t camera_x_now = 0;
 
-	camera_x_now = camera_x;
+	camera_x_now = ram.camera_x;
 	if (camera_x_now > 0x3A2u)
 	{
 		OBJECT(object)->state = 0xFEu;
@@ -263,7 +263,7 @@ uint16_t bouncing_prop_follow(uint16_t object, uint16_t player)
 	carrier_kind = OBJECT(object)->bouncing_prop.carrier_kind;
 	if (carrier_kind != 0u)
 		return player;
-	if ((frame_count & 0x3Fu) == 0u)
+	if ((ram.frame_count & 0x3Fu) == 0u)
 	{
 		player = vector_choose_nearest_player(object);
 		prop_x = OBJECT(object)->x;

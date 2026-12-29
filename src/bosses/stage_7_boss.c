@@ -3,7 +3,7 @@
  *    Description: stage 7's boss (Channel 6)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -127,7 +127,7 @@ void stage_7_boss_update(uint16_t object)
 	stage_7_boss_keep_in_x(object);
 	stage_7_boss_keep_in_y(object);
 	stage_7_boss_order_throws(object);
-	step_and_row = ((uint32_t)stage_7_boss_gauge_piece_health_by_players[(int8_t)((uint8_t)(player_count - 1u))] << 8) | 4u;
+	step_and_row = ((uint32_t)stage_7_boss_gauge_piece_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] << 8) | 4u;
 	boss_shade_by_vitality(object, step_and_row);
 }
 
@@ -272,7 +272,7 @@ void stage_7_boss_blink_out(uint16_t object, uint32_t carry)
 	uint8_t rotated_once = 0, action_step = 0, action_step_2 = 0, points = 0;
 
 	OBJECT(object)->flags &= 0x7Fu;
-	frame_bit = (uint8_t)frame_count & 1u;
+	frame_bit = (uint8_t)ram.frame_count & 1u;
 	rotated_once = (frame_bit >> 1) | (carry << 7);
 	carry = frame_bit;
 	OBJECT(object)->flags |= (rotated_once >> 1) | (carry << 7);
@@ -286,10 +286,10 @@ void stage_7_boss_blink_out(uint16_t object, uint32_t carry)
 	points = OBJECT(object)->points;
 	OBJECT(object)->points = points | 0x81u;
 	OBJECT(object)->flags = 0u;
-	boss_beaten = 1u;
-	step_phase++;
-	step_subphase = 1u;
-	step_countdown = 0u;
+	ram.boss_beaten = 1u;
+	ram.step_phase++;
+	ram.step_subphase = 1u;
+	ram.step_countdown = 0u;
 }
 
 /* Stage 7's boss knocked down (state FE), by its step. */
@@ -422,7 +422,7 @@ void stage_7_boss_fall(uint16_t object)
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	vitality = OBJECT(object)->vitality;
-	if (vitality <= stage_7_boss_beaten_health_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+	if (vitality <= stage_7_boss_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 	{
 		OBJECT(object)->flags = (OBJECT(object)->flags & 0xBFu) | 4u;
 		animation_number = (landing_result & 0xFFu) | 0x800u;
@@ -743,36 +743,36 @@ void stage_7_boss_put_in(uint16_t object)
 	uint8_t action = 0;
 	uint16_t helper_start_record = 0, start_cursor = 0, start_offset_x = 0, helper_stage_x = 0, helper_screen_x = 0, helper_y = 0, boss_screen_x = 0;
 
-	boss_helper_number = 0u;
+	ram.boss_helper_number = 0u;
 	do
 	{
 		slot_list = 1u;
 		vector_find_free_slot(slot_list, &helper, &carry);
 		OBJECT(helper)->flags = 0x80u;
 		OBJECT(helper)->kind = 0x12u;
-		helper_start_record = stage_7_boss_helper_starts_ADDRESS + (int8_t)(((uint32_t)boss_helper_number << 1) << 1);
+		helper_start_record = stage_7_boss_helper_starts_ADDRESS + (int8_t)(((uint32_t)ram.boss_helper_number << 1) << 1);
 		OBJECT(helper)->animation = HELPER_START(helper_start_record)->animation;
 		OBJECT(helper)->attributes = 0x20u;
 		start_cursor = helper_start_record + 1u;
 		helper_start = start_cursor + 2u;
 		start_offset_x = HELPER_START(start_cursor - 0x1u)->x;
 		helper_stage_x = start_offset_x + 0x91Fu;
-		helper_screen_x = helper_stage_x - camera_x;
+		helper_screen_x = helper_stage_x - ram.camera_x;
 		OBJECT(helper)->x = helper_screen_x;
-		helper_y = 0xC8u + camera_y;
+		helper_y = 0xC8u + ram.camera_y;
 		OBJECT(helper)->y = helper_y;
 		OBJECT(helper)->z = 0x20u;
 		OBJECT(helper)->type = 0x37;
 		mem_write16(object + (int8_t)HELPER_START(helper_start - 0x3u)->slot, helper);
-		boss_helper_number++;
-	} while (boss_helper_number != 4u);
+		ram.boss_helper_number++;
+	} while (ram.boss_helper_number != 4u);
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->attributes = 0x20u;
 	OBJECT(object)->entrance_pending = 1u;
 	OBJECT(object)->shadow_player = 1u;
 	animation_number = 0x101u;
 	stage_7_boss_set_animation(object, animation_number);
-	boss_screen_x = 0x96Fu - camera_x;
+	boss_screen_x = 0x96Fu - ram.camera_x;
 	OBJECT(object)->x = boss_screen_x;
 	OBJECT(object)->vitality = 0xE0u;
 	OBJECT(object)->stage_7_boss.last_health = 0xE0u;
@@ -790,10 +790,10 @@ void stage_7_boss_start_entrance(uint16_t object)
 	uint8_t action = 0;
 	uint16_t helper = 0, helper_2 = 0;
 
-	if (stage_scrolls_on == 0u)
+	if (ram.stage_scrolls_on == 0u)
 	{
 		OBJECT(object)->entrance_pending = 0u;
-		boss_arrived++;
+		ram.boss_arrived++;
 		helper = OBJECT(object)->stage_7_boss.helper_1;
 		first_helper = helper;
 		OBJECT(first_helper)->state = 3u;
@@ -858,7 +858,7 @@ void stage_7_boss_arrive(uint16_t object)
 	uint16_t own_y = 0, screen_y = 0, helper = 0, helper_2 = 0, helper_3 = 0, helper_4 = 0;
 
 	own_y = OBJECT(object)->y;
-	screen_y = own_y - camera_y;
+	screen_y = own_y - ram.camera_y;
 	if ((int16_t)screen_y > 0xC8)
 		return;
 	OBJECT(object)->attributes = 0u;
@@ -930,7 +930,7 @@ void stage_7_boss_walk(uint16_t object)
 	stage_7_boss_aim(object);
 	side_direction = OBJECT(object)->stage_7_boss.side_direction;
 	leftover_y = stage_7_boss_speeds_by_rank_ADDRESS;
-	heading = ((uint32_t)side_direction << 8) | stage_7_boss_speeds_by_rank[rank >> 1];
+	heading = ((uint32_t)side_direction << 8) | stage_7_boss_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 	stage_7_boss_face_target(object);
 }
@@ -1238,7 +1238,7 @@ void stage_7_boss_charging(uint16_t object)
 
 	box_number = 0u;
 	stage_7_boss_set_hit_box(object, &target_or_box_end, &box_number);
-	if ((frame_count & 0x3Fu) == 0u)
+	if ((ram.frame_count & 0x3Fu) == 0u)
 	{
 		command = 0x7600u;
 		vector_queue_sound(command);
@@ -1596,7 +1596,7 @@ void stage_7_boss_approach(uint16_t object, uint16_t *p_object_2, uint32_t *p_ac
 	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
 	if ((int16_t)x_distance > 0x40)
 	{
-		wait = stage_7_boss_charge_waits_by_players_ADDRESS + (int8_t)((player_count - 1u) << 1);
+		wait = stage_7_boss_charge_waits_by_players_ADDRESS + (int8_t)((ram.player_count - 1u) << 1);
 		walk_time_2 = OBJECT(object)->stage_7_boss.walk_time;
 		if ((int16_t)walk_time_2 < (int16_t)CHARGE_WAIT(wait))
 		{
@@ -1661,7 +1661,7 @@ void stage_7_boss_approach(uint16_t object, uint16_t *p_object_2, uint32_t *p_ac
 	stage_7_boss_set_animation(object, animation_number);
 	stage_7_boss_face_target(object);
 	wait = stage_7_boss_quick_attack_chances_by_players_ADDRESS;
-	if (stage_7_boss_quick_attack_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))] <= random_number)
+	if (stage_7_boss_quick_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] <= ram.random_number)
 	{
 		last_health = OBJECT(object)->stage_7_boss.last_health;
 		vitality = OBJECT(object)->vitality;
@@ -1815,15 +1815,15 @@ void stage_7_boss_keep_in_x(uint16_t object)
 	x_and_fraction = x_low_and_fraction;
 	x_speed = OBJECT(object)->x_speed;
 	carry = (uint16_t)(x_and_fraction + x_speed) < x_and_fraction;
-	area_next_x = x_and_fraction + x_speed;
+	ram.area_next_x = x_and_fraction + x_speed;
 	x_speed_2 = (uint8_t)(OBJECT(object)->x_speed >> 8u);
 	x_high = (uint8_t)(OBJECT(object)->x >> 8u);
-	area_next_x_high = (uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)x_speed_2 >> 8) + x_high + carry) << 8) >> 8;
-	next_x_and_fraction = area_next_x;
-	camera_x_low_and_fraction = (((uint32_t)(camera_x & 0xFFu) << 8u) | camera_x_fraction);
+	ram.area_next_x_high = (uint16_t)((uint32_t)(uint8_t)(((uint16_t)(int8_t)x_speed_2 >> 8) + x_high + carry) << 8) >> 8;
+	next_x_and_fraction = ram.area_next_x;
+	camera_x_low_and_fraction = (((uint32_t)(ram.camera_x & 0xFFu) << 8u) | ram.camera_x_fraction);
 	carry = (uint16_t)(next_x_and_fraction + camera_x_low_and_fraction) < next_x_and_fraction;
-	area_next_x = next_x_and_fraction + camera_x_low_and_fraction;
-	next_stage_x = ((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(camera_x >> 8u) << 8) >> 8) + area_next_x_high + carry) << 8) | area_next_x_pixels;
+	ram.area_next_x = next_x_and_fraction + camera_x_low_and_fraction;
+	next_stage_x = ((uint32_t)(uint8_t)(((uint16_t)((uint32_t)(uint8_t)(ram.camera_x >> 8u) << 8) >> 8) + ram.area_next_x_high + carry) << 8) | ram.area_next_x_pixels;
 	if ((int16_t)next_stage_x <= 0x8B0 || (int16_t)next_stage_x >= 0xA0F)
 		OBJECT(object)->x_speed = 0;
 }
@@ -1844,18 +1844,18 @@ void stage_7_boss_keep_in_y(uint16_t object)
 		old_y_low_and_fraction = y_low_and_fraction;
 		next_y_low_and_fraction = old_y_low_and_fraction + y_speed;
 		carry = (uint16_t)(old_y_low_and_fraction + y_speed) < old_y_low_and_fraction;
-		area_next_y = next_y_low_and_fraction;
+		ram.area_next_y = next_y_low_and_fraction;
 		y_speed_2 = (uint8_t)(OBJECT(object)->y_speed >> 8u);
 		y_high = (uint8_t)(OBJECT(object)->y >> 8u);
-		area_next_y_high = ((uint16_t)(int8_t)y_speed_2 >> 8) + y_high + carry;
-		stage_y_low_and_fraction = area_next_y;
-		camera_y_low_and_fraction = (((uint32_t)(camera_y & 0xFFu) << 8u) | camera_y_fraction);
+		ram.area_next_y_high = ((uint16_t)(int8_t)y_speed_2 >> 8) + y_high + carry;
+		stage_y_low_and_fraction = ram.area_next_y;
+		camera_y_low_and_fraction = (((uint32_t)(ram.camera_y & 0xFFu) << 8u) | ram.camera_y_fraction);
 		next_stage_y_low = stage_y_low_and_fraction;
 		screen_y_low_and_fraction = next_stage_y_low - camera_y_low_and_fraction;
 		carry = next_stage_y_low < camera_y_low_and_fraction;
-		area_next_y = screen_y_low_and_fraction;
-		next_y_high = (uint8_t)(camera_y >> 8u) + area_next_y_high + carry;
-		next_y_low = area_next_y_pixels;
+		ram.area_next_y = screen_y_low_and_fraction;
+		next_y_high = (uint8_t)(ram.camera_y >> 8u) + ram.area_next_y_high + carry;
+		next_y_low = ram.area_next_y_pixels;
 		if ((int16_t)(((uint32_t)next_y_high << 8) | next_y_low) <= 0x78 || (int16_t)(((uint32_t)next_y_high << 8) | next_y_low) >= 0xC8)
 			OBJECT(object)->y_speed = 0;
 	}
@@ -1880,30 +1880,30 @@ void stage_7_boss_order_throws(uint16_t object)
 			throw_wait = OBJECT(object)->stage_7_boss.throw_wait;
 			new_throw_wait = throw_wait + 1u;
 			OBJECT(object)->stage_7_boss.throw_wait = new_throw_wait;
-			attack_time = stage_7_boss_helper_attack_times_by_rank[(int8_t)(rank & ~1u) / 2];
+			attack_time = stage_7_boss_helper_attack_times_by_rank[(int8_t)(ram.rank & ~1u) / 2];
 			throw_wait_2 = OBJECT(object)->stage_7_boss.throw_wait;
 			if ((int16_t)attack_time <= (int16_t)throw_wait_2)
 			{
 				OBJECT(object)->stage_7_boss.throw_wait = 0u;
-				throw_helper = random_number & 3u;
+				ram.throw_helper = ram.random_number & 3u;
 				enemies_last_frame = io_read8(enemies_present_last_frame);
 				other_enemies = enemies_last_frame - 1u;
 				other_enemy_count = other_enemies;
-				throws_allowed = ((uint8_t)(player_count - 1u) >> 1) + 1u;
+				throws_allowed = ((uint8_t)(ram.player_count - 1u) >> 1) + 1u;
 				throws_wanted = throws_allowed - other_enemy_count;
 				too_many_enemies = throws_wanted >> 7;
 				throws = throws_wanted;
 				if (throws_allowed != other_enemy_count && too_many_enemies == 0u)
 				{
-					helper_throws_left = throws;
+					ram.helper_throws_left = throws;
 					do
 					{
-						helper_number = ((throw_helper & 3u) << 8) | other_enemies;
+						helper_number = ((ram.throw_helper & 3u) << 8) | other_enemies;
 						stage_7_boss_order_throw(object, helper_number);
 						other_enemies = (uint8_t)helper_number;
-						throw_helper++;
-						throws_to_order = helper_throws_left;
-						helper_throws_left = throws_to_order - 1u;
+						ram.throw_helper++;
+						throws_to_order = ram.helper_throws_left;
+						ram.helper_throws_left = throws_to_order - 1u;
 					} while (throws_to_order != 1u);
 				}
 			}
@@ -1969,12 +1969,12 @@ void stage_7_boss_take_hit(uint16_t object)
 	hit_by = OBJECT(object)->hit_by;
 	object_2 = hit_by;
 	OBJECT(object_2)->behaviour = (OBJECT(object_2)->behaviour & 0xFFu) | 0x100u;
-	AT16(OBJECT(object_2)->hit_box, -1) = object;
+	ACROSS16(OBJECT(object_2)->hit_box, 1) = object;
 	OBJECT(object)->flags &= 0xBBu;
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
 	OBJECT(object)->z_speed = 0;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect_number = 0x28u;
 	vector_palette_request(object_2, palette_effect_number);
 	command = 0x6600u;
@@ -2017,7 +2017,7 @@ void stage_7_boss_take_hit(uint16_t object)
 		}
 	}
 	OBJECT(object)->stage_7_boss.hits = 0u;
-	if (stage_7_boss_jump_away_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))] < random_number)
+	if (stage_7_boss_jump_away_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] < ram.random_number)
 	{
 		animation_number = (d & 0xFFu) | 0x500u;
 		stage_7_boss_set_animation(object, animation_number);

@@ -3,7 +3,7 @@
  *    Description: clearing the variables of a stage, of a game, and the scores
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,9 +16,9 @@ uint16_t reset_for_stage(void)
 {
 	uint16_t clear_from = 0, clear_to = 0, count = 0;
 
-	clear_from = stage_variables_ADDRESS;
-	clear_to = text_colour_ADDRESS;
-	stage_variables = 0u;
+	clear_from = ADDRESS(&ram.stage_variables);
+	clear_to = ADDRESS(&ram.text_colour);
+	ram.stage_variables = 0u;
 	count = 0x8Fu;
 	while (count != 0u)
 	{
@@ -37,22 +37,22 @@ uint16_t reset_sprites_and_objects(void)
 {
 	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, ignored16_2 = 0;
 
-	if (flip_screen != 0u)
+	if (ram.flip_screen != 0u)
 	{
 		io_write16(sprite_chip_scroll_x, 0x255u);
-		sprite_scroll_x = 0x255u;
+		ram.sprite_scroll_x = 0x255u;
 		io_write16(sprite_chip_scroll_y, 0x71u);
-		sprite_scroll_y = 0x71u;
+		ram.sprite_scroll_y = 0x71u;
 	}
 	else
 	{
 		io_write16(sprite_chip_scroll_x, 0x15u);
-		sprite_scroll_x = 0x15u;
+		ram.sprite_scroll_x = 0x15u;
 		io_write16(sprite_chip_scroll_y, 0x261u);
-		sprite_scroll_y = 0x261u;
+		ram.sprite_scroll_y = 0x261u;
 	}
-	sprite_scroll_x_pad = 0u;
-	sprite_scroll_y_pad = 0u;
+	ram.sprite_scroll_x_pad = 0u;
+	ram.sprite_scroll_y_pad = 0u;
 	clear_objects(&ignored16, &ignored16_2);
 	clear_from = scene_state;
 	clear_to = scene_substate;
@@ -99,20 +99,20 @@ uint16_t reset_sprites_and_objects(void)
 		clear_to++;
 		count--;
 	}
-	marge_entry_status = 0u;
-	homer_entry_status = 0u;
-	bart_entry_status = 0u;
-	lisa_entry_status = 0u;
+	ram.marge_entry_status = 0u;
+	ram.homer_entry_status = 0u;
+	ram.bart_entry_status = 0u;
+	ram.lisa_entry_status = 0u;
 	return count;
 }
 
 /* Clears the four players' scores, then the game's variables. */
 uint16_t reset_for_game(void)
 {
-	marge_score = 0u;
-	homer_score = 0u;
-	bart_score = 0u;
-	lisa_score = 0u;
+	ram.marge_score = 0u;
+	ram.homer_score = 0u;
+	ram.bart_score = 0u;
+	ram.lisa_score = 0u;
 	return reset_for_play();
 }
 
@@ -122,9 +122,9 @@ uint16_t reset_for_play(void)
 {
 	uint16_t clear_from = 0, clear_to = 0, count = 0;
 
-	clear_from = play_variables_ADDRESS;
-	clear_to = rank_ADDRESS;
-	play_variables = 0u;
+	clear_from = ADDRESS(&ram.play_variables);
+	clear_to = ADDRESS(&ram.rank);
+	ram.play_variables = 0u;
 	count = 0x9Fu;
 	while (count != 0u)
 	{
@@ -144,25 +144,25 @@ uint16_t reset_for_play(void)
 		clear_to++;
 		count--;
 	}
-	marge_grab_hints = 0u;
-	homer_grab_hints = 0u;
-	bart_grab_hints = 0u;
-	lisa_grab_hints = 0u;
-	marge_gauge_step = 0u;
-	marge_gauge_delay = 0u;
-	unused_marge_word_2 = 0u;
-	unused_marge_byte = 0u;
-	homer_gauge_step = 0u;
-	homer_gauge_delay = 0u;
-	unused_homer_word_2 = 0u;
-	unused_homer_byte = 0u;
-	bart_gauge_step = 0u;
-	bart_gauge_delay = 0u;
-	unused_bart_word_2 = 0u;
-	unused_bart_byte = 0u;
-	lisa_gauge_step = 0u;
-	lisa_gauge_delay = 0u;
-	unused_lisa_word_2 = 0u;
-	unused_lisa_byte = 0u;
+	ram.marge_grab_hints = 0u;
+	ram.homer_grab_hints = 0u;
+	ram.bart_grab_hints = 0u;
+	ram.lisa_grab_hints = 0u;
+	ram.marge_gauge_step = 0u;
+	ram.marge_gauge_delay = 0u;
+	ram.unused_marge_word_2 = 0u;
+	ram.unused_marge_byte = 0u;
+	ram.homer_gauge_step = 0u;
+	ram.homer_gauge_delay = 0u;
+	ram.unused_homer_word_2 = 0u;
+	ram.unused_homer_byte = 0u;
+	ram.bart_gauge_step = 0u;
+	ram.bart_gauge_delay = 0u;
+	ram.unused_bart_word_2 = 0u;
+	ram.unused_bart_byte = 0u;
+	ram.lisa_gauge_step = 0u;
+	ram.lisa_gauge_delay = 0u;
+	ram.unused_lisa_word_2 = 0u;
+	ram.unused_lisa_byte = 0u;
 	return reset_sprites_and_objects();
 }

@@ -3,7 +3,7 @@
  *    Description: the doors that open when the stage reaches them and let out enemies (kinds 0F, 10, 12), the car whose doors let enemies out, the kind-93 passer-by
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -254,7 +254,7 @@ void kid_in_sunglasses_wait_for_scroll(uint16_t object)
 {
 	uint8_t state = 0;
 
-	if (camera_x >= 0x120u)
+	if (ram.camera_x >= 0x120u)
 	{
 		state = OBJECT(object)->state;
 		OBJECT(object)->state = state + 1u;
@@ -423,7 +423,7 @@ void car_doors_wait_for_scroll(uint16_t object)
 	uint8_t state = 0;
 	uint16_t camera_x_now = 0;
 
-	camera_x_now = camera_x;
+	camera_x_now = ram.camera_x;
 	if (camera_x_now >= 0x120u)
 	{
 		OBJECT(object)->timer = 0x2Cu;

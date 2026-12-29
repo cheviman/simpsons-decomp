@@ -3,7 +3,7 @@
  *    Description: the posing figure and the unused Homer object
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -47,7 +47,7 @@ uint16_t random_pose_figure_pose(uint16_t object, uint16_t figure_poses)
 		behaviour = OBJECT(object)->behaviour;
 		figure_poses = behaviour;
 		x_low = (uint8_t)OBJECT(object)->x;
-		OBJECT(object)->animation = FIGURE_POSE(figure_poses + ((random_number + x_low) & 3u)) | 0x80u;
+		OBJECT(object)->animation = FIGURE_POSE(figure_poses + ((ram.random_number + x_low) & 3u)) | 0x80u;
 	}
 	return figure_poses;
 }
@@ -128,7 +128,7 @@ uint16_t unused_homer_object_wait_hit(uint16_t object, uint16_t hitter)
 	}
 	hit_by = OBJECT(object)->hit_by;
 	hitter = hit_by;
-	if (hitter >= OBJECT_ADDRESS(14))
+	if (hitter >= ADDRESS(OBJECT_NUMBER(14)))
 	{
 		animation_flags = OBJECT(object)->animation_flags;
 		if (animation_flags & 1u)

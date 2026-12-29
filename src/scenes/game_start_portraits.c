@@ -3,7 +3,7 @@
  *    Description: the game start's four portraits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,10 +18,10 @@ void game_start_portraits(uint16_t u)
 	uint16_t controls = 0, subphase_steps = 0;
 	uint8_t old_skip_wait = 0, players_left = 0;
 
-	scene_running = 0u;
+	ram.scene_running = 0u;
 	game_start_join_players();
 	subphase_steps = game_start_portraits_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step_subphase << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_subphase << 1))
 	{
 	case 0:
 		game_start_draw_portraits(u);
@@ -48,38 +48,38 @@ void game_start_portraits(uint16_t u)
 		portrait_wait_animation(subphase_steps);
 		break;
 	}
-	old_skip_wait = skip_wait;
+	old_skip_wait = ram.skip_wait;
 	wait = old_skip_wait + 1u;
 	if ((uint8_t)(old_skip_wait + 1u) < old_skip_wait)
 		wait = 0xFFu;
-	skip_wait = wait;
+	ram.skip_wait = wait;
 	if (wait < 0x20u)
 		return;
-	controls = player_controls_ADDRESS + 0x2u;
-	portrait_player_bit = 1u;
-	portrait_players_left = 4u;
+	controls = ADDRESS(&ram.player_controls) + 0x2u;
+	ram.portrait_player_bit = 1u;
+	ram.portrait_players_left = 4u;
 	do
 	{
-		if ((players_joined & portrait_player_bit) != 0u)
+		if ((ram.players_joined & ram.portrait_player_bit) != 0u)
 		{
-			if (separate_coin_slots != 0u)
+			if (ram.separate_coin_slots != 0u)
 			{
 				if ((mem_read8(controls) & 0xB0u) != 0u)
 				{
-					skip_wait = 0u;
-					scene_running++;
+					ram.skip_wait = 0u;
+					ram.scene_running++;
 				}
 			}
 			else if ((mem_read8(controls) & 0xB0u) != 0u)
 			{
-				skip_wait = 0u;
-				scene_running++;
+				ram.skip_wait = 0u;
+				ram.scene_running++;
 			}
 		}
 		controls += 4u;
-		portrait_player_bit = (uint32_t)portrait_player_bit << 1;
-		players_left = portrait_players_left;
-		portrait_players_left = players_left - 1u;
+		ram.portrait_player_bit = (uint32_t)ram.portrait_player_bit << 1;
+		players_left = ram.portrait_players_left;
+		ram.portrait_players_left = players_left - 1u;
 	} while (players_left != 1u);
 }
 
@@ -90,33 +90,33 @@ void game_start_join_players(void)
 	uint16_t controls = 0, slot_credit = 0;
 	uint8_t slots_left = 0, players_left = 0;
 
-	if (separate_coin_slots != 0u)
+	if (ram.separate_coin_slots != 0u)
 	{
-		slot_credit = slot_credits_ADDRESS;
-		join_bit_or_slots = 4u;
-		join_slot_bit = 1u;
+		slot_credit = ADDRESS(&ram.slot_credits);
+		ram.join_bit_or_slots = 4u;
+		ram.join_slot_bit = 1u;
 		do
 		{
 			if (mem_read16(slot_credit) != 0u)
-				players_joined |= join_slot_bit;
+				ram.players_joined |= ram.join_slot_bit;
 			slot_credit += 8u;
-			join_slot_bit = (uint32_t)join_slot_bit << 1;
-			slots_left = join_bit_or_slots;
-			join_bit_or_slots = slots_left - 1u;
+			ram.join_slot_bit = (uint32_t)ram.join_slot_bit << 1;
+			slots_left = ram.join_bit_or_slots;
+			ram.join_bit_or_slots = slots_left - 1u;
 		} while (slots_left != 1u);
 		return;
 	}
-	if (credits == 0u)
+	if (ram.credits == 0u)
 		return;
-	controls = player_controls_ADDRESS + 0x2u;
+	controls = ADDRESS(&ram.player_controls) + 0x2u;
 	count = 4u;
-	join_bit_or_slots = 1u;
+	ram.join_bit_or_slots = 1u;
 	do
 	{
 		if ((mem_read8(controls) & 0xB0u) != 0u)
-			players_joined |= join_bit_or_slots;
+			ram.players_joined |= ram.join_bit_or_slots;
 		controls += 4u;
-		join_bit_or_slots = (uint32_t)join_bit_or_slots << 1;
+		ram.join_bit_or_slots = (uint32_t)ram.join_bit_or_slots << 1;
 		players_left = count;
 		count = players_left - 1u;
 	} while (players_left != 1u);
@@ -132,29 +132,29 @@ void game_start_draw_portraits(uint16_t palette_job)
 
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0x408u;
 	palette_job = vector_palette_request(palette_job, request);
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x1Bu;
 	vector_palette_request(palette_job, request);
-	map_scene = 0x80u;
-	map_area = 0u;
+	ram.map_scene = 0x80u;
+	ram.map_area = 0u;
 	vector_set_layer_modes();
 	layer_and_columns = 0x2Cu;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x12Cu;
 	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	portrait_number = 0u;
+	ram.portrait_number = 0u;
 	do
 	{
-		area_record = portrait_areas_ADDRESS + (int8_t)(((uint32_t)portrait_number << 1) << 1);
+		area_record = portrait_areas_ADDRESS + (int8_t)(((uint32_t)ram.portrait_number << 1) << 1);
 		portrait_area = area_record + 2u;
 		tile = PORTRAIT_AREA(area_record)->tiles;
-		portrait_rows_left = 0x14u;
+		ram.portrait_rows_left = 0x14u;
 		do
 		{
-			portrait_columns_left = 9u;
+			ram.portrait_columns_left = 9u;
 			do
 			{
 				mem_write8(tile - 0x2000u, PORTRAIT_AREA(portrait_area - 0x2u)->colour);
@@ -163,22 +163,22 @@ void game_start_draw_portraits(uint16_t palette_job)
 				tile_low = (uint8_t)tile;
 				tile_high = (tile_high & 7u) | 0x28u;
 				tile = ((uint32_t)tile_high << 8) | tile_low;
-				columns_left = portrait_columns_left;
-				portrait_columns_left = columns_left - 1u;
+				columns_left = ram.portrait_columns_left;
+				ram.portrait_columns_left = columns_left - 1u;
 			} while (columns_left != 1u);
 			tile += 0x37u;
 			tile_high = tile >> 8;
 			tile_low = (uint8_t)tile;
 			tile_high = (tile_high & 7u) | 0x28u;
 			tile = ((uint32_t)tile_high << 8) | tile_low;
-			rows_left = portrait_rows_left;
-			portrait_rows_left = rows_left - 1u;
+			rows_left = ram.portrait_rows_left;
+			ram.portrait_rows_left = rows_left - 1u;
 		} while (rows_left != 1u);
-		portrait_number++;
-	} while (portrait_number != 4u);
+		ram.portrait_number++;
+	} while (ram.portrait_number != 4u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	step_subphase++;
+	ram.step_subphase++;
 }
 
 /* Runs the four portrait objects */
@@ -187,15 +187,15 @@ void game_start_run_portraits(void)
 	uint16_t object = 0, test_player = 0;
 	uint8_t portrait_index = 0;
 
-	object = OBJECT_ADDRESS(14);
-	portrait_player_bit = 1u;
+	object = ADDRESS(OBJECT_NUMBER(14));
+	ram.portrait_player_bit = 1u;
 	portrait_index = 0u;
 	do
 	{
 		test_player = test_player_records[(int8_t)((uint8_t)((uint32_t)portrait_index << 1)) / 2];
 		portrait_run(object, test_player);
 		object += 0xC0u;
-		portrait_player_bit = (uint32_t)portrait_player_bit << 1;
+		ram.portrait_player_bit = (uint32_t)ram.portrait_player_bit << 1;
 		portrait_index = portrait_index + 1u;
 	} while (portrait_index != 4u);
 }
@@ -264,7 +264,7 @@ void portrait_wait_join(uint16_t object, uint16_t test_player)
 	uint8_t button = 0, step = 0;
 
 	button = TEST_PLAYER(test_player)->button;
-	if ((button & players_joined) != 0u)
+	if ((button & ram.players_joined) != 0u)
 	{
 		OBJECT(object)->portrait.wait = 0x20u;
 		step = OBJECT(object)->portrait.step;
@@ -315,12 +315,12 @@ void portrait_come_alive(uint16_t object, uint16_t test_player)
 	OBJECT(object + 0x60u)->flags = 0x80u;
 	saved_frame = frame;
 	saved_test_player = test_player;
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	palette_set = TEST_PLAYER(test_player)->palette_set;
 	request = 0x600u | palette_set;
 	vector_palette_request(test_player, request);
 	test_player = saved_test_player;
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	palette_effect = TEST_PLAYER(test_player)->palette_effect;
 	request = palette_effect;
 	vector_palette_request(test_player, request);
@@ -341,7 +341,7 @@ void portrait_blink_now_and_then(uint16_t object)
 	uint8_t step = 0;
 
 	object_as_number = object;
-	if (((object_as_number + random_number) & 0xF7u) == 0u)
+	if (((object_as_number + ram.random_number) & 0xF7u) == 0u)
 	{
 		OBJECT(object)->animation = 0x8Bu;
 		step = OBJECT(object)->portrait.step;

@@ -3,7 +3,7 @@
  *    Description: an enemy taking a hit, the reaction it starts, letting go of its target
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -47,7 +47,7 @@ void enemy_take_hit(uint16_t object, uint16_t *p_object_2, uint32_t *p_left_call
 					{
 						behaviour = (uint8_t)(OBJECT(object_3)->behaviour >> 8u);
 						OBJECT(object_3)->behaviour = (OBJECT(object_3)->behaviour & 0xFFu) | ((behaviour + 1u & 0xFFu) << 8u);
-						AT16(OBJECT(object_3)->hit_box, -1) = object;
+						ACROSS16(OBJECT(object_3)->hit_box, 1) = object;
 					}
 				}
 				OBJECT(object)->flags = 0x80u;

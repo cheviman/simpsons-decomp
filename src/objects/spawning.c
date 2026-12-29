@@ -3,7 +3,7 @@
  *    Description: the stage's spawns by the scroll, the free-slot search, child objects, the enemy limit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,12 +18,12 @@ uint32_t start_stage_objects(uint32_t left_caller)
 	uint16_t ignored16 = 0;
 	uint8_t old_enemy_count = 0;
 
-	io_write16(nearest_player_found, OBJECT_ADDRESS(0));
+	io_write16(nearest_player_found, ADDRESS(OBJECT_NUMBER(0)));
 	old_enemy_count = io_read8(enemies_present);
 	io_write8(enemies_present, 0u);
-	window_bank = 0x1Bu;
-	set_lines(window_bank);
-	spawn_next = mem_read16(spawn_list_places[(int8_t)((uint8_t)((uint32_t)scene << 1)) / 2]);
+	ram.window_bank = 0x1Bu;
+	set_lines(ram.window_bank);
+	ram.spawn_next = mem_read16(spawn_list_places[(int8_t)((uint8_t)((uint32_t)ram.scene << 1)) / 2]);
 	spawn_stage_objects();
 	left_caller = run_enemies(left_caller);
 	run_list_1_objects(&ignored16, &left_caller);
@@ -44,39 +44,39 @@ void spawn_stage_objects(void)
 	uint8_t flags = 0, level = 0, flags_2 = 0, kind = 0, state = 0, flags_3 = 0, height_steps = 0, depth = 0;
 	uint16_t enemies_speed = 0, camera_position = 0, spawn_edge = 0, scroll_position = 0, spawn_place = 0, compared_scroll = 0, spawn_stage_x = 0, camera_offset = 0, spawn_screen_x = 0, placed_x = 0, left_side_x = 0, signed_steps = 0, height_pixels = 0, negated_height = 0, height_on_screen = 0, spawn_y = 0;
 
-	enemy_speed = enemy_speeds_by_rank[(int8_t)rank];
+	enemy_speed = enemy_speeds_by_rank[(int8_t)ram.rank];
 	enemies_speed = (uint32_t)enemy_speed << 1;
 	carry = 0u;
 	io_write16(enemy_walk_speed, enemies_speed);
-	io_write8(stage_player_count, player_count);
-	if (in_cemetery != 0u)
+	io_write8(stage_player_count, ram.player_count);
+	if (ram.in_cemetery != 0u)
 	{
-		window_bank = 0x1Bu;
-		set_lines(window_bank);
+		ram.window_bank = 0x1Bu;
+		set_lines(ram.window_bank);
 	}
 	else
 	{
 		carry = check_enemy_limit(carry);
 		if (carry)
 			return;
-		window_bank = 0x1Bu;
-		set_lines(window_bank);
+		ram.window_bank = 0x1Bu;
+		set_lines(ram.window_bank);
 	}
 	for (;;)
 	{
-		spawn = spawn_next;
+		spawn = ram.spawn_next;
 		if ((uint8_t)(SPAWN(spawn)->x >> 8u) == 0xFFu)
 			break;
-		if (in_cemetery == 0u)
+		if (ram.in_cemetery == 0u)
 		{
-			camera_position = camera_x;
+			camera_position = ram.camera_x;
 			spawn_edge = camera_position + 0x150u;
 			if (spawn_edge < SPAWN(spawn)->x)
 				break;
 		}
 		else
 		{
-			scroll_position = cemetery_scroll;
+			scroll_position = ram.cemetery_scroll;
 			spawn_place = SPAWN(spawn)->x;
 			compared_scroll = scroll_position;
 			carry = compared_scroll < spawn_place;
@@ -88,15 +88,15 @@ void spawn_stage_objects(void)
 				carry = check_enemy_limit(carry);
 				if (carry)
 				{
-					spawn_next = spawn + 8u;
+					ram.spawn_next = spawn + 8u;
 					continue;
 				}
 			}
 		}
 		level = SPAWN(spawn)->level;
-		if (difficulty < level)
+		if (ram.difficulty < level)
 		{
-			spawn_next = spawn + 8u;
+			ram.spawn_next = spawn + 8u;
 			continue;
 		}
 		flags_2 = SPAWN(spawn)->flags;
@@ -104,16 +104,16 @@ void spawn_stage_objects(void)
 		take_free_object_for_spawn(spawn_flags, &spawned, &carry);
 		if (carry == 0u)
 		{
-			spawn_next = spawn + 8u;
+			ram.spawn_next = spawn + 8u;
 			continue;
 		}
 		kind = SPAWN(spawn)->kind;
 		OBJECT(spawned)->type = kind;
-		AT16(OBJECT(spawned)->state, -1) = 0u;
+		ACROSS16(OBJECT(spawned)->state, 0) = 0u;
 		state = SPAWN(spawn)->state;
 		OBJECT(spawned)->parameter = state;
 		spawn_stage_x = SPAWN(spawn)->x;
-		camera_offset = spawn_stage_x - camera_x;
+		camera_offset = spawn_stage_x - ram.camera_x;
 		spawn_screen_x = camera_offset + 0x40u;
 		OBJECT(spawned)->x = spawn_screen_x;
 		flags_3 = SPAWN(spawn)->flags;
@@ -128,7 +128,7 @@ void spawn_stage_objects(void)
 		signed_steps = (int8_t)height_steps;
 		height_pixels = (uint32_t)signed_steps << 3;
 		negated_height = 0u - height_pixels;
-		height_on_screen = negated_height + camera_y;
+		height_on_screen = negated_height + ram.camera_y;
 		spawn_y = height_on_screen + 0x190u;
 		OBJECT(spawned)->y = spawn_y;
 		OBJECT(spawned)->y_fraction = 0u;
@@ -139,7 +139,7 @@ void spawn_stage_objects(void)
 		OBJECT(spawned)->floor_z = spawn_height;
 		OBJECT(spawned)->carried = 0u;
 		OBJECT(spawned)->blocked = 0u;
-		spawn_next = spawn + 8u;
+		ram.spawn_next = spawn + 8u;
 	}
 }
 
@@ -185,7 +185,7 @@ void take_free_object(uint16_t *p_slot, uint16_t *p_list_number, uint32_t *p_slo
 			break;
 		}
 		kept_sprites = OBJECT(slot_object)->sprites;
-		free_slot_sprites = kept_sprites;
+		ram.free_slot_sprites = kept_sprites;
 		saved_slot_object = slot_object;
 		fill_2 = 0u;
 		fill = 0u;
@@ -199,7 +199,7 @@ void take_free_object(uint16_t *p_slot, uint16_t *p_list_number, uint32_t *p_slo
 			words_left--;
 		}
 		slot_object = saved_slot_object;
-		restored_sprites = free_slot_sprites;
+		restored_sprites = ram.free_slot_sprites;
 		sprite_place_high = (uint8_t)(restored_sprites >> 8);
 		OBJECT(slot_object)->sprites = ((uint32_t)sprite_place_high << 8) | (uint8_t)restored_sprites;
 		OBJECT(slot_object)->flags = 4u;
@@ -249,17 +249,17 @@ void place_child_object(uint16_t object, uint16_t record, uint16_t child, uint16
 	uint16_t dx = 0, offset_from_parent = 0, parent_place_x = 0, child_x = 0, dy = 0, parent_place_y = 0, child_y = 0, z = 0, child_z = 0;
 
 	OBJECT(child)->parent = object;
-	AT16(OBJECT(child)->state, -1) = 0u;
+	ACROSS16(OBJECT(child)->state, 0) = 0u;
 	dx = CHILD_OBJECT(record)->dx;
-	child_dx = dx;
+	ram.child_dx = dx;
 	attributes = OBJECT(object)->attributes;
 	if ((attributes & 0x40u) != 0u)
 	{
 		attributes_2 = OBJECT(child)->attributes;
 		OBJECT(child)->attributes = attributes_2 | 0x40u;
-		child_dx = 0u - child_dx;
+		ram.child_dx = 0u - ram.child_dx;
 	}
-	offset_from_parent = child_dx;
+	offset_from_parent = ram.child_dx;
 	parent_place_x = OBJECT(object)->x;
 	child_x = offset_from_parent + parent_place_x;
 	OBJECT(child)->x = child_x;
@@ -289,11 +289,11 @@ uint32_t check_enemy_limit(uint32_t too_many_enemies)
 	uint16_t enemy_limit = 0;
 	uint8_t hold_scrolls = 0, difficulty_limit = 0;
 
-	if (in_cemetery != 0u)
+	if (ram.in_cemetery != 0u)
 	{
-		limit = cemetery_enemy_limits_by_players[(int8_t)player_count];
+		limit = cemetery_enemy_limits_by_players[(int8_t)ram.player_count];
 		io_write8(enemies_allowed, limit);
-		switch ((int8_t)(uint8_t)((uint32_t)scene << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.scene << 1))
 		{
 		case 0:
 		case 2:
@@ -316,15 +316,15 @@ uint32_t check_enemy_limit(uint32_t too_many_enemies)
 	hold_scrolls = io_read8(hold_both_scrolls);
 	if (hold_scrolls != 0u)
 	{
-		camera_x_held = 1u;
-		camera_y_held = 1u;
+		ram.camera_x_held = 1u;
+		ram.camera_y_held = 1u;
 		return too_many_enemies;
 	}
-	io_write8(enemies_allowed, enemy_limits_by_difficulty[(int8_t)difficulty]);
+	io_write8(enemies_allowed, enemy_limits_by_difficulty[(int8_t)ram.difficulty]);
 	difficulty_limit = io_read8(enemies_allowed);
-	limit = extra_enemies_by_scene[(int8_t)scene] + difficulty_limit;
+	limit = extra_enemies_by_scene[(int8_t)ram.scene] + difficulty_limit;
 	io_write8(enemies_allowed, limit);
-	switch ((int8_t)(uint8_t)((uint32_t)scene << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.scene << 1))
 	{
 	case 0:
 	case 2:
@@ -360,7 +360,7 @@ uint32_t hold_scroll_over_enemy_limit(uint16_t enemy_limit)
 	too_many_enemies = limit_value < enemies;
 	if (limit_value < enemies)
 		held--;
-	camera_x_held = held;
+	ram.camera_x_held = held;
 	return too_many_enemies;
 }
 

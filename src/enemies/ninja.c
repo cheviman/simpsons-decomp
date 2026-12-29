@@ -3,7 +3,7 @@
  *    Description: stage 7's ninjas (types 32, 33, 3D), their way in, their actions and their star
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -839,7 +839,7 @@ uint16_t ninja_crouch(uint16_t object)
 
 	OBJECT(object)->animation = 0xA7u;
 	attack_delays = kind_a1_attack_delays_by_players_ADDRESS;
-	OBJECT(object)->timer = kind_a1_attack_delays_by_players[(int8_t)player_count];
+	OBJECT(object)->timer = kind_a1_attack_delays_by_players[(int8_t)ram.player_count];
 	action_step = OBJECT(object)->action_step;
 	OBJECT(object)->action_step = action_step + 1u;
 	return attack_delays;

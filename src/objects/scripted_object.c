@@ -3,7 +3,7 @@
  *    Description: the object that runs a script of commands (types E8, E9, 2A)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    22-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -376,7 +376,7 @@ uint16_t scripted_object_set_place(uint16_t object)
 	{
 		OBJECT(object)->x = mem_read16(leftover_y);
 		y_place = leftover_y + 2u;
-		OBJECT(object)->y = mem_read16(y_place) + camera_y;
+		OBJECT(object)->y = mem_read16(y_place) + ram.camera_y;
 		z_place = y_place + 2u;
 		script_cursor = z_place + 2u;
 		OBJECT(object)->z = mem_read16(z_place);

@@ -3,7 +3,7 @@
  *    Description: GAME OVER and the high score check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,8 +14,8 @@
 /* The game over phase, by game_step, the gauges hidden */
 uint32_t game_over_phase(uint16_t u, uint32_t left_caller)
 {
-	gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
+	ram.gauges_shown = 0u;
+	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
 	{
 	case 0:
 		game_over_start();
@@ -228,25 +228,25 @@ void game_over_start(void)
 		clear_to++;
 		count--;
 	}
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0xBu;
 	count = palette_request(count, request);
-	palette_request_kind = 4u;
+	ram.palette_request_kind = 4u;
 	request = 0x1E80u;
 	palette_request(count, request);
-	game_step++;
+	ram.game_step++;
 }
 
 /* Once the fixed layer is clear, shows GAME OVER for scene_timer's 384 frames */
 void game_over_show(void)
 {
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
-	window_bank = 0x20u;
-	set_lines(window_bank);
+	ram.window_bank = 0x20u;
+	set_lines(ram.window_bank);
 	game_over_draw();
-	scene_timer = 0x180u;
-	game_step++;
+	ram.scene_timer = 0x180u;
+	ram.game_step++;
 }
 
 /* Waits for scene_timer, then the game's end */
@@ -254,8 +254,8 @@ void game_over_wait(void)
 {
 	uint16_t timer_before = 0;
 
-	timer_before = scene_timer;
-	scene_timer = timer_before - 1u;
+	timer_before = ram.scene_timer;
+	ram.scene_timer = timer_before - 1u;
 	if (timer_before != 1u)
 		return;
 	game_finish();
@@ -273,8 +273,8 @@ void game_finish(void)
 	io_write8(tile_chip_scroll_control, 0u);
 	clear_sprites();
 	clear_tile_layers();
-	score_address = marge_score_ADDRESS;
-	finish_scores_left = 4u;
+	score_address = ADDRESS(&ram.marge_score);
+	ram.finish_scores_left = 4u;
 	do
 	{
 		score = mem_read16(score_address);
@@ -282,13 +282,13 @@ void game_finish(void)
 		if (in_high_scores)
 		{
 			reset_for_stage();
-			mode_phase = 4u;
-			game_step = 0u;
+			ram.mode_phase = 4u;
+			ram.game_step = 0u;
 			return;
 		}
 		score_address += 8u;
-		scores_left = finish_scores_left;
-		finish_scores_left = scores_left - 1u;
+		scores_left = ram.finish_scores_left;
+		ram.finish_scores_left = scores_left - 1u;
 	} while (scores_left != 1u);
 	end_game();
 }

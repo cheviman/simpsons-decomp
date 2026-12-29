@@ -1,7 +1,7 @@
 # The work RAM (4000-5FFF): inventory
 
-Written by `python tools/ram_inventory.py` from `symbols.txt` and the C in `src/`; no address here was read
-from the ROM. Offsets and addresses are hexadecimal.
+Written by `python tools/ram_inventory.py` from `symbols.txt` and the C as it was before the work RAM
+became a structure; no address here was read from the ROM. Offsets and addresses are hexadecimal.
 
 ## Totals
 

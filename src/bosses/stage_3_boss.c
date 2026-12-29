@@ -3,7 +3,7 @@
  *    Description: stage 3's two bosses (type 3E, kinds C4 and C3)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -182,10 +182,10 @@ void stage_3_boss_enter(uint16_t object)
 	uint8_t second = 0;
 	uint16_t stored_marker = 0;
 
-	if (stage_scrolls_on != 0u)
+	if (ram.stage_scrolls_on != 0u)
 		return;
 	OBJECT(object)->entrance_pending = 0u;
-	boss_arrived = 1u;
+	ram.boss_arrived = 1u;
 	OBJECT(object)->flags = 0x80u;
 	OBJECT(object)->attributes = 0x60u;
 	OBJECT(object)->x = 0x1A0u;
@@ -338,7 +338,7 @@ uint16_t stage_3_boss_together(uint16_t object, uint16_t other_object)
 		own_y = OBJECT(boss)->y;
 		target_y = OBJECT(target)->y;
 		distance = own_y - target_y;
-		if ((int16_t)(distance >> 15 ? 0u - distance : distance) < 0x12 && (((uint16_t)((uint32_t)random_number << 8) >> 8) & 0x30u) != 0u)
+		if ((int16_t)(distance >> 15 ? 0u - distance : distance) < 0x12 && (((uint16_t)((uint32_t)ram.random_number << 8) >> 8) & 0x30u) != 0u)
 			return stage_3_boss_attack_or_wait(boss, target);
 	}
 	return stage_3_boss_move(boss, target);
@@ -373,7 +373,7 @@ uint16_t stage_3_boss_walk(uint16_t object, uint16_t u)
 		if ((int16_t)(distance >> 15 ? 0u - distance : distance) < 0xA)
 		{
 			second = OBJECT(object)->stage_3_boss.second;
-			if ((((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)random_number << 8) >> 8) + second) << 8) >> 8) & 0x30u) != 0u)
+			if ((((uint16_t)((uint32_t)(uint8_t)(((uint16_t)((uint32_t)ram.random_number << 8) >> 8) + second) << 8) >> 8) & 0x30u) != 0u)
 				return stage_3_boss_attack_or_wait(object, target);
 		}
 	}
@@ -399,13 +399,13 @@ uint16_t stage_3_boss_attack_or_wait(uint16_t object, uint16_t target)
 	OBJECT(object)->attributes = attributes;
 	OBJECT(object)->x_speed = 0;
 	OBJECT(object)->y_speed = 0;
-	if (player_count != 1u)
+	if (ram.player_count != 1u)
 	{
 		z = OBJECT(target)->z;
 		if (z == 0u)
 		{
 			second = OBJECT(object)->stage_3_boss.second;
-			if (((random_number ^ second) & 0xFu) <= stage_3_boss_slow_attack_chances_by_players[(int8_t)player_count - 1])
+			if (((ram.random_number ^ second) & 0xFu) <= stage_3_boss_slow_attack_chances_by_players[(int8_t)ram.player_count - 1])
 			{
 				OBJECT(object)->stage_3_boss.phase = 6u;
 				OBJECT(object)->stage_3_boss.wait = 0xEu;
@@ -417,7 +417,7 @@ uint16_t stage_3_boss_attack_or_wait(uint16_t object, uint16_t target)
 		return stage_3_boss_update(object, target);
 	}
 	second = OBJECT(object)->stage_3_boss.second;
-	if (stage_3_boss_slow_attack_chances_by_players[(int8_t)player_count - 1] < ((random_number ^ second) & 0xFu))
+	if (stage_3_boss_slow_attack_chances_by_players[(int8_t)ram.player_count - 1] < ((ram.random_number ^ second) & 0xFu))
 	{
 		OBJECT(object)->stage_3_boss.phase = 6u;
 		OBJECT(object)->stage_3_boss.wait = 1u;
@@ -458,10 +458,10 @@ uint16_t stage_3_boss_move(uint16_t object, uint16_t target)
 		OBJECT(object)->animation_flags = animation_flags_2 | 0x80u;
 	}
 	direction_3 = OBJECT(object)->stage_3_boss.direction;
-	turning_direction = direction_3;
+	ram.turning_direction = direction_3;
 	turn_step = 5u;
 	stage_boss_turn_toward(object, target, turn_step);
-	direction = turning_direction;
+	direction = ram.turning_direction;
 	OBJECT(object)->stage_3_boss.direction = direction;
 	direction_2 = 5u | ((uint32_t)direction << 8);
 	stage_3_boss_walk_speed(object, direction_2);
@@ -580,7 +580,7 @@ uint16_t stage_3_boss_strike_frames(uint16_t object, uint16_t damage, uint16_t u
 	if (second != 1u)
 	{
 		phase = OBJECT(object)->stage_3_boss.phase;
-		if (phase != 8u && random_number <= stage_3_boss_follow_up_chances_by_players[(int8_t)player_count])
+		if (phase != 8u && ram.random_number <= stage_3_boss_follow_up_chances_by_players[(int8_t)ram.player_count])
 		{
 			box = stage_3_boss_strike_box_ADDRESS;
 			stage_boss_set_hit_box(object, box);
@@ -704,10 +704,10 @@ void stage_3_boss_defeated(uint16_t object)
 	stored_marker = io_read16(stage_kept_object);
 	other_object = stored_marker;
 	OBJECT(other_object)->behaviour = (OBJECT(other_object)->behaviour & 0xFFu) | 0x100u;
-	boss_beaten = 1u;
-	step_phase++;
-	step_subphase = 1u;
-	step_countdown = 0u;
+	ram.boss_beaten = 1u;
+	ram.step_phase++;
+	ram.step_subphase = 1u;
+	ram.step_countdown = 0u;
 	leftover_y = other_object;
 }
 
@@ -768,7 +768,7 @@ uint16_t stage_3_boss_update(uint16_t boss, uint16_t other_object)
 					if (partner_z == 0u)
 					{
 						apart_time = OBJECT(boss)->stage_3_boss.apart_time;
-						if ((uint8_t)(0x64u - rank - rank) <= apart_time)
+						if ((uint8_t)(0x64u - ram.rank - ram.rank) <= apart_time)
 						{
 							OBJECT(boss)->stage_3_boss.apart_time = 0u;
 							OBJECT(boss)->flags = 0x80u;

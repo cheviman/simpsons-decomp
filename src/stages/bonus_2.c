@@ -3,7 +3,7 @@
  *    Description: bonus stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,8 +16,8 @@ uint32_t step_bonus_2(uint16_t u)
 {
 	uint32_t left_caller = 0;
 
-	gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)step_phase << 1))
+	ram.gauges_shown = 0u;
+	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
 	{
 	case 0:
 		left_caller = 0u;
@@ -337,7 +337,7 @@ void bonus_2_setup(void)
 	job = 0u;
 	queue_job(job);
 	u = reset_for_stage();
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF82u;
 	palette_request(u, request);
 	scroll_x = 0xFFF0u;
@@ -345,7 +345,7 @@ void bonus_2_setup(void)
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
 	set_step_scene();
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* Once the layers are clear: map scene 8B on both layers and scene_timer set to 384 frames */
@@ -353,10 +353,10 @@ void bonus_2_draw(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
-	map_scene = 0x8Bu;
-	map_area = 0u;
+	ram.map_scene = 0x8Bu;
+	ram.map_area = 0u;
 	set_area_tile_banks();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
@@ -364,9 +364,9 @@ void bonus_2_draw(void)
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
 	layer_and_columns = 0x126u;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_a_scroll_y = 0xFF30u;
-	scene_timer = 0x180u;
-	step_phase++;
+	ram.layer_a_scroll_y = 0xFF30u;
+	ram.scene_timer = 0x180u;
+	ram.step_phase++;
 }
 
 /* A frame of bonus stage 2's instructions (bank 10); when scene_timer runs out or a button skips them,
@@ -384,12 +384,12 @@ void bonus_2_intro_phase(void)
 	{
 		io_write8(colour_bases_back_sprites_fixed, 0x13u);
 		io_write8(colour_bases_layers_a_b, 0x2Cu);
-		intro_wait = scene_timer;
-		scene_timer = intro_wait - 1u;
+		intro_wait = ram.scene_timer;
+		ram.scene_timer = intro_wait - 1u;
 		if (intro_wait != 1u)
 		{
-			window_bank = 0x10u;
-			set_lines(window_bank);
+			ram.window_bank = 0x10u;
+			set_lines(ram.window_bank);
 			bonus_2_intro();
 			update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 			return;
@@ -403,7 +403,7 @@ void bonus_2_intro_phase(void)
 	set_scroll_x(scroll_x);
 	scroll_y = 0u;
 	set_scroll_y(scroll_y);
-	map_area = 1u;
+	ram.map_area = 1u;
 	set_area_tile_banks();
 	layer_and_columns = 0x26u;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
@@ -411,7 +411,7 @@ void bonus_2_intro_phase(void)
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	command = 0u;
 	queue_sound_always(command);
-	step_phase++;
+	ram.step_phase++;
 }
 
 /* A frame of bonus stage 2's game, run by bank 10 */
@@ -420,8 +420,8 @@ void bonus_2_run(void)
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 
-	window_bank = 0x10u;
-	set_lines(window_bank);
+	ram.window_bank = 0x10u;
+	set_lines(ram.window_bank);
 	bonus_2_contest();
 	update_players(&ignored16, &ignored16_2, &ignored16_3, &carry);
 }
@@ -429,12 +429,12 @@ void bonus_2_run(void)
 /* Waits 64 frames after bonus stage 2's game, then notes stage_players */
 void bonus_2_wait(void)
 {
-	step_timer = (step_timer & 0xFFu) | (((uint8_t)(step_timer >> 8u) + 1u & 0xFFu) << 8u);
-	if ((uint8_t)(step_timer >> 8u) == 0x40u)
+	ram.step_timer = (ram.step_timer & 0xFFu) | (((uint8_t)(ram.step_timer >> 8u) + 1u & 0xFFu) << 8u);
+	if ((uint8_t)(ram.step_timer >> 8u) == 0x40u)
 	{
-		players_present = players_playing;
-		step_timer &= 0xFFu;
-		step_phase++;
+		ram.players_present = ram.players_playing;
+		ram.step_timer &= 0xFFu;
+		ram.step_phase++;
 	}
 }
 
@@ -449,23 +449,23 @@ void bonus_2_end_phase(uint16_t u)
 	check_skip(wait, &ignored16, &skipped);
 	if (skipped)
 	{
-		game_step++;
-		step_phase = 0u;
-		step_subphase = 0u;
-		step_countdown = 0u;
+		ram.game_step++;
+		ram.step_phase = 0u;
+		ram.step_subphase = 0u;
+		ram.step_countdown = 0u;
 	}
 	else
 	{
-		scene_running = 1u;
-		window_bank = 0x12u;
-		set_lines(window_bank);
+		ram.scene_running = 1u;
+		ram.window_bank = 0x12u;
+		set_lines(ram.window_bank);
 		post_bonus_2_scene(u);
-		if (scene_running == 0u)
+		if (ram.scene_running == 0u)
 		{
-			game_step++;
-			step_phase = 0u;
-			step_subphase = 0u;
-			step_countdown = 0u;
+			ram.game_step++;
+			ram.step_phase = 0u;
+			ram.step_subphase = 0u;
+			ram.step_countdown = 0u;
 			return;
 		}
 	}

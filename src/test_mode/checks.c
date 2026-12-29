@@ -3,7 +3,7 @@
  *    Description: ROM, screen, colour and I/O checks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,7 +18,7 @@ void test_rom_check_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_rom_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -96,7 +96,7 @@ uint32_t test_rom_check_open(uint16_t tiles)
 {
 	uint16_t text_number = 0;
 
-	rom_check_step = 0u;
+	ram.rom_check_step = 0u;
 	text_number = 0x100u;
 	return test_open_page(tiles, text_number);
 }
@@ -104,7 +104,7 @@ uint32_t test_rom_check_open(uint16_t tiles)
 /* Unused: the ROM check page's next step. */
 void unused_test_rom_check_next_step(void)
 {
-	test_page_step++;
+	ram.test_page_step++;
 }
 
 /* Runs the ROM check's next step and the page's menu */
@@ -130,7 +130,7 @@ void test_screen_check_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_screen_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -245,7 +245,7 @@ void test_color_check_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_color_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -328,29 +328,29 @@ void test_color_check_draw(uint16_t *p_d, uint32_t *p_line_chosen)
 
 	tile = 0x31u;
 	tiles = 0x2190u;
-	colour_blocks_left = 8u;
+	ram.colour_blocks_left = 8u;
 	do
 	{
-		colour_block_rows_left = 6u;
+		ram.colour_block_rows_left = 6u;
 		do
 		{
-			colour_block_tiles_left = 4u;
+			ram.colour_block_tiles_left = 4u;
 			colour = 0x80u;
 			do
 			{
 				tile_and_colour = ((uint32_t)tile << 8) | colour;
 				tiles = test_put_tile(tiles, tile_and_colour);
-				block_tiles_to_go = colour_block_tiles_left;
-				colour_block_tiles_left = block_tiles_to_go - 1u;
+				block_tiles_to_go = ram.colour_block_tiles_left;
+				ram.colour_block_tiles_left = block_tiles_to_go - 1u;
 			} while (block_tiles_to_go != 1u);
 			tiles += 0x3Cu;
-			block_rows_to_go = colour_block_rows_left;
-			colour_block_rows_left = block_rows_to_go - 1u;
+			block_rows_to_go = ram.colour_block_rows_left;
+			ram.colour_block_rows_left = block_rows_to_go - 1u;
 		} while (block_rows_to_go != 1u);
 		tile++;
 		tiles -= 0x17Cu;
-		blocks_to_go = colour_blocks_left;
-		colour_blocks_left = blocks_to_go - 1u;
+		blocks_to_go = ram.colour_blocks_left;
+		ram.colour_blocks_left = blocks_to_go - 1u;
 	} while (blocks_to_go != 1u);
 	tiles = 0x3344u;
 	tile_and_colour = 0x3000u;
@@ -383,10 +383,10 @@ void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour)
 
 	kept_colour = (uint8_t)tile_and_colour;
 	step_tile = tile_and_colour >> 8;
-	ramp_colours_left = 0x10u;
+	ram.ramp_colours_left = 0x10u;
 	do
 	{
-		ramp_rows_left = 2u;
+		ram.ramp_rows_left = 2u;
 		do
 		{
 			ramp_step = ((uint32_t)step_tile << 8) | kept_colour;
@@ -397,13 +397,13 @@ void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour)
 			tile_and_colour = ((uint32_t)ramp_tile << 8) | ramp_colour;
 			tiles = test_put_tile(tiles, tile_and_colour);
 			tiles += 0x3Eu;
-			rows_to_go = ramp_rows_left;
-			ramp_rows_left = rows_to_go - 1u;
+			rows_to_go = ram.ramp_rows_left;
+			ram.ramp_rows_left = rows_to_go - 1u;
 		} while (rows_to_go != 1u);
 		tiles -= 0x7Eu;
 		step_tile = step_tile + 1u;
-		colours_to_go = ramp_colours_left;
-		ramp_colours_left = colours_to_go - 1u;
+		colours_to_go = ram.ramp_colours_left;
+		ram.ramp_colours_left = colours_to_go - 1u;
 	} while (colours_to_go != 1u);
 	tile_and_colour = ((uint32_t)step_tile << 8) | kept_colour;
 	*p_tiles = tiles;
@@ -417,7 +417,7 @@ void test_io_check_page(uint16_t d)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_io_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &carry);
@@ -535,7 +535,7 @@ void test_io_check_run(uint16_t *p_d, uint32_t *p_line_chosen)
 	port = player_1_input_port;
 	tiles = 0x22CCu;
 	ports_left = 4u;
-	test_coin_bits = coin_inputs;
+	ram.test_coin_bits = ram.coin_inputs;
 	do
 	{
 		port_place = port;
@@ -572,8 +572,8 @@ void test_io_check_run(uint16_t *p_d, uint32_t *p_line_chosen)
 		if (setting_off || (int8_t)ports_remaining > 2)
 		{
 			bit = 0u;
-			coin_bits_before_shift = test_coin_bits;
-			test_coin_bits = coin_bits_before_shift >> 1;
+			coin_bits_before_shift = ram.test_coin_bits;
+			ram.test_coin_bits = coin_bits_before_shift >> 1;
 			if (coin_bits_before_shift & 1u)
 				bit++;
 			bit_2 = bit;
@@ -609,7 +609,7 @@ uint16_t test_io_check_draw_bit(uint16_t tiles, uint8_t bit)
 	bit_tile = (uint8_t)bit;
 	mem_write8(tiles + 0x40u, bit_tile);
 	carry = 0u;
-	test_io_unread_byte = 0u;
+	ram.test_io_unread_byte = 0u;
 	rotated_once = (bit_tile >> 1) | (carry << 7);
 	carry = bit_tile & 1u;
 	bit_tile = rotated_once;

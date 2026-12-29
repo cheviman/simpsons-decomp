@@ -3,7 +3,7 @@
  *    Description: the stage 6 (Dreamland) boss (type F8): its forms, routines, hits and death
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -111,7 +111,7 @@ void dreamland_boss_hit(uint16_t object)
 	leftover_y = hit_box;
 	vector_set_hit_box(object);
 	phase = OBJECT(object)->dreamland_boss.phase;
-	object_1a_level = OBJECT_1A_LEVEL(object_1a_level_rows[(int8_t)((uint8_t)((uint32_t)phase << 1)) / 2] + (int8_t)player_count);
+	object_1a_level = OBJECT_1A_LEVEL(object_1a_level_rows[(int8_t)((uint8_t)((uint32_t)phase << 1)) / 2] + (int8_t)ram.player_count);
 	io_write8(dreamland_boss_phase_vitality, object_1a_level);
 	vitality = OBJECT(object)->vitality;
 	if (vitality <= object_1a_level)
@@ -215,7 +215,7 @@ void dreamland_boss_appear(uint16_t object)
 	uint16_t command = 0;
 	uint8_t attributes = 0, routine_step = 0;
 
-	if (stage_scrolls_on != 0u)
+	if (ram.stage_scrolls_on != 0u)
 		return;
 	OBJECT(object)->flags = 0x98u;
 	OBJECT(object)->enemy_class = 0;
@@ -229,7 +229,7 @@ void dreamland_boss_appear(uint16_t object)
 	OBJECT(object)->attributes = attributes | 0x40u;
 	OBJECT(object)->x = 0x120u;
 	OBJECT(object)->z = 0x160u;
-	camera_x_held--;
+	ram.camera_x_held--;
 	routine_step = OBJECT(object)->dreamland_boss.routine_step;
 	OBJECT(object)->dreamland_boss.routine_step = routine_step + 1u;
 }
@@ -245,7 +245,7 @@ void dreamland_boss_drop_in(uint16_t object)
 	on_floor = dreamland_boss_fall(object);
 	if (on_floor == 0u)
 	{
-		camera_x_held--;
+		ram.camera_x_held--;
 		return;
 	}
 	OBJECT(object)->flags = 0xDCu;
@@ -256,7 +256,7 @@ void dreamland_boss_drop_in(uint16_t object)
 	vector_queue_sound(command);
 	routine_step = OBJECT(object)->dreamland_boss.routine_step;
 	OBJECT(object)->dreamland_boss.routine_step = routine_step + 1u;
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* Pulls the bouncing boss down; when it lands it takes its plain hit box and waits 64 frames. */
@@ -270,7 +270,7 @@ void dreamland_boss_bounce_in(uint16_t object)
 	if (landed == 0u)
 	{
 		OBJECT(object)->flags = 0x98u;
-		camera_x_held--;
+		ram.camera_x_held--;
 		return;
 	}
 	leftover_y = dreamland_boss_body_box_ADDRESS;
@@ -279,7 +279,7 @@ void dreamland_boss_bounce_in(uint16_t object)
 	routine_step = OBJECT(object)->dreamland_boss.routine_step;
 	OBJECT(object)->dreamland_boss.routine_step = routine_step + 1u;
 	OBJECT(object)->flags = 0x98u;
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* Counts the wait down, then waits 128 frames more. */
@@ -296,7 +296,7 @@ void dreamland_boss_settle(uint16_t object)
 		routine_step = OBJECT(object)->dreamland_boss.routine_step;
 		OBJECT(object)->dreamland_boss.routine_step = routine_step + 1u;
 	}
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* Grows the boss to its full size; after the wait makes it hittable and sets direct page 7C. */
@@ -324,11 +324,11 @@ void dreamland_boss_grow(uint16_t object)
 	{
 		OBJECT(object)->flags = 0xC8u;
 		OBJECT(object)->animation = 0x81u;
-		boss_arrived = 1u;
+		ram.boss_arrived = 1u;
 		routine_step = OBJECT(object)->dreamland_boss.routine_step;
 		OBJECT(object)->dreamland_boss.routine_step = routine_step + 1u;
 	}
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* When that animation ends, plays animation 82 for 64 frames. */
@@ -344,7 +344,7 @@ void dreamland_boss_entrance_pose(uint16_t object)
 		routine_step = OBJECT(object)->dreamland_boss.routine_step;
 		OBJECT(object)->dreamland_boss.routine_step = routine_step + 1u;
 	}
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* Counts down, then plays animation 83 for 128 frames. */
@@ -361,7 +361,7 @@ void dreamland_boss_entrance_pose_end(uint16_t object)
 		routine_step = OBJECT(object)->dreamland_boss.routine_step;
 		OBJECT(object)->dreamland_boss.routine_step = routine_step + 1u;
 	}
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* Counts down, then starts the boss's first form: it chases the players (step 3). */
@@ -867,9 +867,9 @@ uint32_t dreamland_boss_fall(uint16_t object)
 	if (z_speed >> 8 < 0xF0u)
 		OBJECT(object)->z_speed = (OBJECT(object)->z_speed & 0xFFu) | 0xF000u;
 	floor_z = OBJECT(object)->floor_z;
-	land_at_height = floor_z + 0x10u;
+	ram.land_at_height = floor_z + 0x10u;
 	z = OBJECT(object)->z;
-	if (land_at_height < z)
+	if (ram.land_at_height < z)
 	{
 		on_floor = 0u;
 		return on_floor;
@@ -2715,7 +2715,7 @@ void dreamland_boss_defeat(uint16_t object)
 		dreamland_boss_lash_end(object);
 		break;
 	}
-	camera_x_held--;
+	ram.camera_x_held--;
 }
 
 /* Pulls the chain's head back (its step 5), with a sound, and walks the boss to the middle of the
@@ -2905,11 +2905,11 @@ void dreamland_boss_defeat_vanish(uint16_t object, uint8_t step_offset)
 	if (timer_2 == 1u)
 	{
 		OBJECT(object)->flags = 0u;
-		boss_beaten = 1u;
-		step_phase++;
+		ram.boss_beaten = 1u;
+		ram.step_phase++;
 		step_subphase_halfword = 0x100u | step_offset;
-		step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
-		step_countdown = (uint8_t)step_subphase_halfword;
+		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
+		ram.step_countdown = (uint8_t)step_subphase_halfword;
 		return;
 	}
 	timer_3 = OBJECT(object)->timer;

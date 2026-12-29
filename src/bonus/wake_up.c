@@ -3,7 +3,7 @@
  *    Description: bonus 2: wake up (the step after stage 6), yelling to fill a level
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -48,12 +48,12 @@ void bonus_2_intro_set_up(void)
 		io_write8(bonus_2_state, state_number + 1u);
 		return;
 	}
-	bonus_2_player_number = player_number;
-	bonus_2_player_bits = 0xFu;
-	object = OBJECT_ADDRESS(0);
+	ram.bonus_2_player_number = player_number;
+	ram.bonus_2_player_bits = 0xFu;
+	object = ADDRESS(OBJECT_NUMBER(0));
 	bonus_2_put_player(object);
 	OBJECT(object)->parameter = 1u;
-	first_player_x = 0xA8u - OBJECT(OBJECT_ADDRESS(0))->x;
+	first_player_x = 0xA8u - OBJECT_NUMBER(0)->x;
 	walk_distance_high = first_player_x >> 8;
 	walk_distance_low = first_player_x;
 	amount = ((uint32_t)walk_distance_high << 8) | walk_distance_low;
@@ -72,13 +72,13 @@ void bonus_2_move_player(uint16_t amount, uint16_t player, uint16_t field_offset
 {
 	uint16_t meter_coordinate = 0, sign_coordinate = 0;
 
-	bonus_2_move_amount = amount;
+	ram.bonus_2_move_amount = amount;
 	player += field_offset;
-	mem_write16(player, mem_read16(player) + bonus_2_move_amount);
+	mem_write16(player, mem_read16(player) + ram.bonus_2_move_amount);
 	meter_coordinate = mem_read16(player + 0x60u);
-	mem_write16(player + 0x60u, meter_coordinate + bonus_2_move_amount);
+	mem_write16(player + 0x60u, meter_coordinate + ram.bonus_2_move_amount);
 	sign_coordinate = mem_read16(player + 0x840u);
-	mem_write16(player + 0x840u, sign_coordinate + bonus_2_move_amount);
+	mem_write16(player + 0x840u, sign_coordinate + ram.bonus_2_move_amount);
 }
 
 /* Bonus 2's introduction: the shown player reacts to the first player's presses while the hints blink. */
@@ -90,10 +90,10 @@ void bonus_2_intro_try(void)
 	bonus_blink_hints();
 	bonus_number = 0x100u;
 	bonus_title(bonus_number);
-	bonus_2_player_number = 0u;
-	player = OBJECT_ADDRESS(0);
-	player_vars = player_variables_ADDRESS;
-	controls_and_bit = (uint32_t)player_controls(2) << 8;
+	ram.bonus_2_player_number = 0u;
+	player = ADDRESS(OBJECT_NUMBER(0));
+	player_vars = ADDRESS(&ram.player_variables);
+	controls_and_bit = (uint32_t)ELEMENT(ram.player_controls, 2) << 8;
 	bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
 }
 
@@ -103,25 +103,25 @@ void bonus_2_set_up(void)
 	uint32_t carry = 0;
 	uint16_t ignored16 = 0, player_object = 0;
 
-	player_object = OBJECT_ADDRESS(0);
-	bonus_2_player_number = 0u;
-	bonus_2_player_bits = players_playing;
+	player_object = ADDRESS(OBJECT_NUMBER(0));
+	ram.bonus_2_player_number = 0u;
+	ram.bonus_2_player_bits = ram.players_playing;
 	do
 	{
 		bonus_2_put_player(player_object);
 		player_object += 0xC0u;
-		bonus_2_player_number++;
-	} while (bonus_2_player_number != 4u);
-	marge_entry_status = 0u;
-	homer_entry_status = 0u;
-	bart_entry_status = 0u;
-	lisa_entry_status = 0u;
+		ram.bonus_2_player_number++;
+	} while (ram.bonus_2_player_number != 4u);
+	ram.marge_entry_status = 0u;
+	ram.homer_entry_status = 0u;
+	ram.bart_entry_status = 0u;
+	ram.lisa_entry_status = 0u;
 	bonus_2_all_players(&ignored16, &carry);
 	io_write16(bonus_2_state, 0x464u);
 	bonus_show_ready();
-	bonus_seconds = 0x10u;
-	bonus_draw_x = 0xE0u;
-	bonus_draw_y = 0xB8u;
+	ram.bonus_seconds = 0x10u;
+	ram.bonus_draw_x = 0xE0u;
+	ram.bonus_draw_y = 0xB8u;
 	bonus_2_draw_sign();
 	bonus_draw_timer();
 	bonus_2_show_portraits();
@@ -138,7 +138,7 @@ void bonus_2_put_player(uint16_t player)
 	OBJECT(player)->flags = 0x80u;
 	OBJECT(player + 0x60u)->flags = 0x80u;
 	OBJECT(player + 0x840u)->flags = 0x80u;
-	kind = bonus_2_player_number + 0xAu;
+	kind = ram.bonus_2_player_number + 0xAu;
 	OBJECT(player)->kind = kind;
 	OBJECT(player + 0x60u)->kind = kind;
 	OBJECT(player)->animation = 0x88u;
@@ -146,15 +146,15 @@ void bonus_2_put_player(uint16_t player)
 	placed_x = bonus_2_portrait_x();
 	OBJECT(player)->x = placed_x;
 	OBJECT(player)->y = (OBJECT(player)->y & 0xFF00u) | 0xC0u;
-	bonus_2_meter_offset = 0;
+	ram.bonus_2_meter_offset = 0;
 	placed_x = bonus_2_place_meter(player);
 	OBJECT(player + 0x840u)->kind = 0xEu;
-	OBJECT(player + 0x840u)->x = placed_x + bonus_2_side_object_x_offsets[(int8_t)bonus_2_player_number];
+	OBJECT(player + 0x840u)->x = placed_x + bonus_2_side_object_x_offsets[(int8_t)ram.bonus_2_player_number];
 	OBJECT(player + 0x840u)->y = (OBJECT(player + 0x840u)->y & 0xFF00u) | 0x90u;
 	OBJECT(player + 0x840u)->z = (OBJECT(player + 0x840u)->z & 0xFF00u) | 0x30u;
 	sign_animation = 0x88u;
-	player_bits_before = bonus_2_player_bits;
-	bonus_2_player_bits = player_bits_before >> 1;
+	player_bits_before = ram.bonus_2_player_bits;
+	ram.bonus_2_player_bits = player_bits_before >> 1;
 	if ((player_bits_before & 1u) == 0u)
 		sign_animation = 0xC5u;
 	OBJECT(player + 0x840u)->animation = sign_animation;
@@ -209,8 +209,8 @@ void bonus_2_yell(void)
 		bonus_2_show_portraits();
 		return;
 	}
-	bonus_draw_x = 0xE0u;
-	bonus_draw_y = 0xB8u;
+	ram.bonus_draw_x = 0xE0u;
+	ram.bonus_draw_y = 0xB8u;
 	bonus_draw_timer();
 	bonus_2_show_portraits();
 }
@@ -234,10 +234,10 @@ void bonus_2_results(void)
 	{
 		tested_frames = io_read8(bonus_2_timer);
 		io_write16(bonus_2_state, 0x70Au);
-		OBJECT(OBJECT_ADDRESS(0))->parameter = 6u;
-		OBJECT(OBJECT_ADDRESS(2))->parameter = 6u;
-		OBJECT(OBJECT_ADDRESS(4))->parameter = 6u;
-		OBJECT(OBJECT_ADDRESS(6))->parameter = 6u;
+		OBJECT_NUMBER(0)->parameter = 6u;
+		OBJECT_NUMBER(2)->parameter = 6u;
+		OBJECT_NUMBER(4)->parameter = 6u;
+		OBJECT_NUMBER(6)->parameter = 6u;
 	}
 	bonus_2_show_portraits();
 }
@@ -258,18 +258,18 @@ void bonus_2_end(void)
 		return;
 	}
 	bonus_reward_winners(&d, &carry);
-	step_phase++;
-	step_subphase = (uint8_t)(d >> 8u);
-	step_countdown = (uint8_t)d;
+	ram.step_phase++;
+	ram.step_subphase = (uint8_t)(d >> 8u);
+	ram.step_countdown = (uint8_t)d;
 	bonus_2_show_portraits();
 }
 
 /* Bonus 2: shows the players' portraits along the bottom. */
 void bonus_2_show_portraits(void)
 {
-	bonus_draw_x = 0x78u;
-	bonus_draw_y = 0xA8u;
-	portrait_animation = 0x90u;
+	ram.bonus_draw_x = 0x78u;
+	ram.bonus_draw_y = 0xA8u;
+	ram.portrait_animation = 0x90u;
 	bonus_show_player_portraits();
 }
 
@@ -280,37 +280,37 @@ void bonus_2_all_players(uint16_t *p_d, uint32_t *p_level_full)
 	uint8_t a = 0, b = 0;
 	uint16_t controls_and_bit = 0, d = 0, player = 0, player_vars = 0;
 
-	bonus_2_player_number = 0u;
-	player = OBJECT_ADDRESS(0);
-	player_vars = player_variables_ADDRESS;
-	controls_and_bit = ((uint32_t)player_controls(2) << 8) | 1u;
+	ram.bonus_2_player_number = 0u;
+	player = ADDRESS(OBJECT_NUMBER(0));
+	player_vars = ADDRESS(&ram.player_variables);
+	controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 2) << 8) | 1u;
 	bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
 	a = (uint8_t)(controls_and_bit >> 8);
 	b = (uint8_t)controls_and_bit;
 	if (level_full == 0u)
 	{
-		bonus_2_player_number = 1u;
-		player = OBJECT_ADDRESS(2);
-		player_vars = homer_lives_ADDRESS;
-		controls_and_bit = ((uint32_t)player_controls(6) << 8) | 2u;
+		ram.bonus_2_player_number = 1u;
+		player = ADDRESS(OBJECT_NUMBER(2));
+		player_vars = ADDRESS(&ram.homer_lives);
+		controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 6) << 8) | 2u;
 		bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
 		a = (uint8_t)(controls_and_bit >> 8);
 		b = (uint8_t)controls_and_bit;
 		if (level_full == 0u)
 		{
-			bonus_2_player_number = 2u;
-			player = OBJECT_ADDRESS(4);
-			player_vars = bart_lives_ADDRESS;
-			controls_and_bit = ((uint32_t)player_controls(10) << 8) | 4u;
+			ram.bonus_2_player_number = 2u;
+			player = ADDRESS(OBJECT_NUMBER(4));
+			player_vars = ADDRESS(&ram.bart_lives);
+			controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 10) << 8) | 4u;
 			bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
 			a = (uint8_t)(controls_and_bit >> 8);
 			b = (uint8_t)controls_and_bit;
 			if (level_full == 0u)
 			{
-				bonus_2_player_number = 3u;
-				player = OBJECT_ADDRESS(6);
-				player_vars = lisa_lives_ADDRESS;
-				controls_and_bit = ((uint32_t)player_controls(14) << 8) | 8u;
+				ram.bonus_2_player_number = 3u;
+				player = ADDRESS(OBJECT_NUMBER(6));
+				player_vars = ADDRESS(&ram.lisa_lives);
+				controls_and_bit = ((uint32_t)ELEMENT(ram.player_controls, 14) << 8) | 8u;
 				bonus_2_player(player_vars, player, &controls_and_bit, &level_full);
 				a = (uint8_t)(controls_and_bit >> 8);
 				b = (uint8_t)controls_and_bit;
@@ -330,16 +330,16 @@ void bonus_2_player(uint16_t player_vars, uint16_t player, uint16_t *p_controls_
 	uint32_t level_full = *p_level_full;
 	uint8_t box_look = 0, kind = 0, animation_flags = 0, reaction = 0;
 
-	bonus_2_meter_offset = 0;
+	ram.bonus_2_meter_offset = 0;
 	OBJECT(player)->target_dy = (OBJECT(player)->target_dy & 0xFF00u) | (controls_and_bit >> 8 & 0xFFu);
-	bonus_2_player_bit = (uint8_t)controls_and_bit;
-	bonus_2_player_variables = player_vars;
+	ram.bonus_2_player_bit = (uint8_t)controls_and_bit;
+	ram.bonus_2_player_variables = player_vars;
 	box_look = (uint8_t)OBJECT(player + 0x540u)->target_dy;
 	if (box_look != 3u)
 	{
 		OBJECT(player)->target_dy &= 0xFF00u;
 		kind = OBJECT(player)->kind;
-		if ((int8_t)(((kind - 0xAu) ^ random_number) & 0xFu) < 2)
+		if ((int8_t)(((kind - 0xAu) ^ ram.random_number) & 0xFu) < 2)
 			OBJECT(player)->target_dy = (OBJECT(player)->target_dy & 0xFF00u) | 0x10u;
 	}
 	animation_flags = OBJECT(player + 0x840u)->animation_flags;
@@ -434,7 +434,7 @@ void bonus_2_full(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 	uint8_t kind = 0;
 
 	kind = OBJECT(player)->kind;
-	if ((uint8_t)(random_number + kind) != 0u)
+	if ((uint8_t)(ram.random_number + kind) != 0u)
 		bonus_2_not_full(&d, &level_full);
 	else
 	{
@@ -550,7 +550,7 @@ void bonus_2_meter_jumps(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 		{
 			reaction_time_2 = OBJECT(player)->bonus_2.reaction_time;
 			jump_step = reaction_time_2 >> 1;
-			bonus_2_meter_offset = TABLE8(bonus_2_level_object_x_moves, (uint16_t)(jump_step + (int8_t)((((uint32_t)bonus_2_player_number << 1) << 1) << 1)));
+			ram.bonus_2_meter_offset = TABLE8(bonus_2_level_object_x_moves, (uint16_t)(jump_step + (int8_t)((((uint32_t)ram.bonus_2_player_number << 1) << 1) << 1)));
 			if (jump_step != 7u)
 				bonus_2_level(player, &d, &level_full);
 			else
@@ -676,7 +676,7 @@ void bonus_2_level(uint16_t player, uint16_t *p_d, uint32_t *p_level_full)
 					b = level_low_bits;
 					if (level_low_bits == 0u)
 					{
-						a = random_number;
+						a = ram.random_number;
 						random_rolled_once = ((uint32_t)a << 1) | level_full;
 						level_full = a >> 7;
 						a = (uint8_t)random_rolled_once;
@@ -741,7 +741,7 @@ uint16_t bonus_2_portrait_x(void)
 	bonus_state = io_read8(bonus_2_state);
 	if (bonus_state != 2u)
 	{
-		table_x = bonus_2_player_x[(int8_t)((uint8_t)((uint32_t)bonus_2_player_number << 1)) / 2];
+		table_x = bonus_2_player_x[(int8_t)((uint8_t)((uint32_t)ram.bonus_2_player_number << 1)) / 2];
 		player_x_high = table_x >> 8;
 		player_x_low = table_x;
 		portrait_x = ((uint32_t)player_x_high << 8) | player_x_low;
@@ -761,7 +761,7 @@ uint16_t bonus_2_place_meter(uint16_t player)
 	kind = OBJECT(player)->kind;
 	dx = (((uint32_t)(uint8_t)bonus_2_level_object_offsets[(int8_t)((uint32_t)kind << 1) / 2].dx << 8u) | (uint8_t)bonus_2_level_object_offsets[(int8_t)((uint32_t)kind << 1) / 2].dz);
 	player_x_place = OBJECT(player)->x;
-	meter_x = player_x_place + (int8_t)(dx >> 8) + bonus_2_meter_offset;
+	meter_x = player_x_place + (int8_t)(dx >> 8) + ram.bonus_2_meter_offset;
 	OBJECT(player + 0x60u)->x = meter_x;
 	player_y_place = OBJECT(player)->y;
 	OBJECT(player + 0x60u)->y = player_y_place - 2u;
@@ -779,12 +779,12 @@ void bonus_2_draw_sign(void)
 /* Unused: would put a kind 0E sign (animation 8F) at the given place. */
 void unused_bonus_2_put_sign(void)
 {
-	OBJECT(OBJECT_ADDRESS(31))->flags = 0x80u;
-	OBJECT(OBJECT_ADDRESS(31))->x = bonus_draw_x - 0x28u;
-	OBJECT(OBJECT_ADDRESS(31))->y = 0xA0u;
-	OBJECT(OBJECT_ADDRESS(31))->z = bonus_draw_y;
-	OBJECT(OBJECT_ADDRESS(31))->kind = 0xEu;
-	OBJECT(OBJECT_ADDRESS(31))->animation = 0x8Fu;
+	OBJECT_NUMBER(31)->flags = 0x80u;
+	OBJECT_NUMBER(31)->x = ram.bonus_draw_x - 0x28u;
+	OBJECT_NUMBER(31)->y = 0xA0u;
+	OBJECT_NUMBER(31)->z = ram.bonus_draw_y;
+	OBJECT_NUMBER(31)->kind = 0xEu;
+	OBJECT_NUMBER(31)->animation = 0x8Fu;
 }
 
 /* Unused: a bare return. */
@@ -795,5 +795,5 @@ void unused_bonus_rts(void)
 /* Unreached: would take the sign of unused_bonus_2_put_sign off. */
 void unreached_bonus_clear_sign(void)
 {
-	OBJECT(OBJECT_ADDRESS(31))->flags = 0u;
+	OBJECT_NUMBER(31)->flags = 0u;
 }

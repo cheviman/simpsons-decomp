@@ -3,7 +3,7 @@
  *    Description: Mr. Burns' robot (4F80 type EC, kinds CC-D4): its entrance, its forms and attacks, how each form breaks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -214,9 +214,9 @@ void burns_robot_run(uint16_t robot)
 		look_ahead_low = (uint8_t)look_ahead_right;
 		look_ahead_high = (uint8_t)(look_ahead_right >> 8);
 	}
-	floor_probe_dx = ((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu);
-	wall_probe_dx = ((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu);
-	floor_probe_dy = 0;
+	ram.floor_probe_dx = ((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu);
+	ram.wall_probe_dx = ((uint32_t)look_ahead_high << 8) | (look_ahead_low & 0xFFu);
+	ram.floor_probe_dy = 0;
 	floor_cell = floor_at_scratch_offset(robot);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell < 0)
@@ -235,10 +235,10 @@ void burns_robot_run(uint16_t robot)
 		burns_robot_stop(robot);
 		return;
 	}
-	saved_look_ahead = wall_probe_dx;
-	floor_probe_dx = saved_look_ahead;
+	saved_look_ahead = ram.wall_probe_dx;
+	ram.floor_probe_dx = saved_look_ahead;
 	y_speed = OBJECT(robot)->y_speed;
-	floor_probe_dy = y_speed;
+	ram.floor_probe_dy = y_speed;
 	floor_cell = floor_at_scratch_offset(robot);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0)
@@ -436,9 +436,9 @@ void burns_robot_drop_maggie(uint16_t robot)
 	list = 1u;
 	vector_find_free_slot(list, &maggie_object, &carry);
 	OBJECT(maggie_object)->type = -0x19;
-	maggie_x = 0x420u - camera_x;
+	maggie_x = 0x420u - ram.camera_x;
 	OBJECT(maggie_object)->x = maggie_x;
-	maggie_y = 0xA8u + camera_y;
+	maggie_y = 0xA8u + ram.camera_y;
 	OBJECT(maggie_object)->y = maggie_y;
 	OBJECT(robot)->burns_robot.maggie = maggie_object;
 	OBJECT(robot)->burns_robot.wait_frames = 0xC0u;
@@ -495,11 +495,11 @@ void burns_robot_walk_to_maggie(uint16_t robot)
 	direction = vector_direction_to(robot, object);
 	OBJECT(robot)->burns_robot.aim = direction >> 8;
 	burns_robot_steer(robot);
-	stagger_speed = 0x300;
-	if ((((uint16_t)((uint32_t)(uint8_t)frame_count << 8) >> 8) & 1u) != 0u)
-		stagger_speed = 0u - stagger_speed;
+	ram.stagger_speed = 0x300;
+	if ((((uint16_t)((uint32_t)(uint8_t)ram.frame_count << 8) >> 8) & 1u) != 0u)
+		ram.stagger_speed = 0u - ram.stagger_speed;
 	x_speed = OBJECT(robot)->x_speed;
-	OBJECT(robot)->x_speed = x_speed + stagger_speed;
+	OBJECT(robot)->x_speed = x_speed + ram.stagger_speed;
 }
 
 /* Starts breaking down (sound 6E, its look) and stops. */
@@ -737,7 +737,7 @@ void burns_robot_shed_form_3(uint16_t robot)
 	animation_flags = OBJECT(robot)->animation_flags;
 	if ((animation_flags & 2u) == 0u)
 		return;
-	boss_arrived++;
+	ram.boss_arrived++;
 	piece_number = 0x300u;
 	burns_robot_throw_piece(robot, &piece, &piece_number);
 	OBJECT(piece)->x_speed = 0x100;
@@ -1218,7 +1218,7 @@ void burns_robot_shed_form_1(uint16_t robot)
 	if ((animation_flags & 2u) == 0u)
 	{
 		OBJECT(robot)->x_speed = 0x300;
-		if ((frame_count & 1u) != 0u)
+		if ((ram.frame_count & 1u) != 0u)
 		{
 			x_speed = OBJECT(robot)->x_speed;
 			OBJECT(robot)->x_speed = 0u - x_speed;
@@ -1452,7 +1452,7 @@ void burns_robot_broken_shake(uint16_t robot)
 	step = OBJECT(robot)->burns_robot.step;
 	OBJECT(robot)->burns_robot.step = step + 1u;
 	OBJECT(robot)->x_speed = 0x300;
-	if ((frame_count & 1u) != 0u)
+	if ((ram.frame_count & 1u) != 0u)
 	{
 		x_speed = OBJECT(robot)->x_speed;
 		OBJECT(robot)->x_speed = 0u - x_speed;
@@ -1471,7 +1471,7 @@ void burns_robot_broken_cry(uint16_t robot)
 	if (wait_frames != 1u)
 	{
 		OBJECT(robot)->x_speed = 0x300;
-		if ((frame_count & 1u) != 0u)
+		if ((ram.frame_count & 1u) != 0u)
 		{
 			x_speed = OBJECT(robot)->x_speed;
 			OBJECT(robot)->x_speed = 0u - x_speed;
@@ -1480,7 +1480,7 @@ void burns_robot_broken_cry(uint16_t robot)
 	}
 	form_base = OBJECT(robot)->burns_robot.form_base;
 	if (form_base != 1u)
-		boss_arrived++;
+		ram.boss_arrived++;
 	command = 0x6E00u;
 	vector_queue_sound(command);
 	form_base_2 = OBJECT(robot)->burns_robot.form_base;
@@ -1502,7 +1502,7 @@ void burns_robot_shed_form_0(uint16_t robot)
 	if ((animation_flags & 2u) == 0u)
 	{
 		OBJECT(robot)->x_speed = 0x300;
-		if ((frame_count & 1u) != 0u)
+		if ((ram.frame_count & 1u) != 0u)
 		{
 			x_speed = OBJECT(robot)->x_speed;
 			OBJECT(robot)->x_speed = 0u - x_speed;
@@ -1554,7 +1554,7 @@ void burns_robot_lie_broken(uint16_t robot)
 		return;
 	form_base = OBJECT(robot)->burns_robot.form_base;
 	if (form_base != 1u)
-		boss_arrived++;
+		ram.boss_arrived++;
 	form_base_2 = OBJECT(robot)->burns_robot.form_base;
 	form_extra = OBJECT(robot)->burns_robot.form_extra;
 	look = (uint32_t)(uint8_t)(0x15u + form_base_2 + form_extra) << 8;
@@ -1803,7 +1803,7 @@ void burns_robot_hurt_flash(uint16_t robot, uint16_t palette_job)
 	uint16_t look = 0, request = 0;
 	uint8_t form_base = 0, form_extra = 0, step = 0;
 
-	palette_request_kind = 2u;
+	ram.palette_request_kind = 2u;
 	request = 0x3Fu;
 	vector_palette_request(palette_job, request);
 	form_base = OBJECT(robot)->burns_robot.form_base;
@@ -2011,9 +2011,9 @@ void burns_robot_place(uint16_t robot)
 
 	io_write16(stage_kept_object_2, robot);
 	OBJECT(robot)->shadow_player = 1u;
-	robot_x = 0x420u - camera_x;
+	robot_x = 0x420u - ram.camera_x;
 	OBJECT(robot)->x = robot_x;
-	robot_y = 0xE8u + camera_y;
+	robot_y = 0xE8u + ram.camera_y;
 	OBJECT(robot)->y = robot_y;
 	OBJECT(robot)->vitality = 0xA0u;
 	OBJECT(robot)->burns_robot.health_mark = 0xA0u;
@@ -2026,7 +2026,7 @@ void burns_robot_wait_for_story(uint16_t robot)
 {
 	uint8_t step = 0;
 
-	if (stage_cue != 0u)
+	if (ram.stage_cue != 0u)
 	{
 		OBJECT(robot)->burns_robot.wait_frames = 0x20u;
 		step = OBJECT(robot)->burns_robot.step;
@@ -2145,16 +2145,16 @@ void burns_robot_start_fight(uint16_t robot)
 		return;
 	command = 0x1400u;
 	vector_queue_sound(command);
-	boss_arrived = 1u;
+	ram.boss_arrived = 1u;
 	look_word = 0x3400u;
 	look_word = burns_robot_set_look(robot, look_word);
 	look_kind = (uint8_t)(look_word >> 8);
 	step = OBJECT(robot)->burns_robot.step;
 	OBJECT(robot)->burns_robot.step = step + 1u;
-	step_phase++;
+	ram.step_phase++;
 	step_subphase_halfword = ((uint32_t)look_kind << 8) | (look_word & 0xFFu);
-	step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
-	step_countdown = (uint8_t)step_subphase_halfword;
+	ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
+	ram.step_countdown = (uint8_t)step_subphase_halfword;
 }
 
 /* When its animation ends it can be hit and starts walking (handler 01). */
@@ -2218,7 +2218,7 @@ void burns_robot_walk_form_1(uint16_t robot)
 	action_started = burns_robot_choose_target(robot, u);
 	if (action_started)
 		return;
-	if ((frame_count & 0x3Fu) == 0u)
+	if ((ram.frame_count & 0x3Fu) == 0u)
 	{
 		command = 0x1300u;
 		vector_queue_sound(command);
@@ -2737,7 +2737,7 @@ void burns_robot_fire_shot(uint16_t robot)
 	}
 	OBJECT(shot)->flags = 0x88u;
 	OBJECT(shot)->action_step = 0x10u;
-	shot_speed = 0x500;
+	ram.shot_speed = 0x500;
 	turned_part = 5u;
 	attributes = OBJECT(robot)->attributes;
 	facing = attributes & 0x40u;
@@ -2745,13 +2745,13 @@ void burns_robot_fire_shot(uint16_t robot)
 	if (facing != 0u)
 	{
 		turned_part -= 0x80u;
-		shot_speed = 0u - shot_speed;
+		ram.shot_speed = 0u - ram.shot_speed;
 	}
 	part_code = 2u | ((turned_part | 5u) << 8);
 	burns_robot_place_part(robot, shot, part_code);
 	command = 0x1D00u;
 	vector_queue_sound(command);
-	shot_x_speed = shot_speed;
+	shot_x_speed = ram.shot_speed;
 	OBJECT(shot)->x_speed = shot_x_speed;
 	saved_robot = robot;
 	self = shot;
@@ -2772,7 +2772,7 @@ void burns_robot_volley_next(uint16_t robot)
 	animation_flags = OBJECT(robot)->animation_flags;
 	if ((animation_flags & 1u) == 0u)
 		return;
-	players_index = player_count - 1u;
+	players_index = ram.player_count - 1u;
 	shots_fired = OBJECT(robot)->burns_robot.shots_fired;
 	OBJECT(robot)->burns_robot.shots_fired = shots_fired + 1u;
 	shots_fired_2 = OBJECT(robot)->burns_robot.shots_fired;
@@ -3111,7 +3111,7 @@ void burns_robot_lob_throw(uint16_t robot)
 		return;
 	}
 	OBJECT(bomb)->flags = 0xC8u;
-	lob_speed = 0x200;
+	ram.lob_speed = 0x200;
 	turned_part = 9u;
 	attributes = OBJECT(robot)->attributes;
 	facing = attributes & 0x40u;
@@ -3119,13 +3119,13 @@ void burns_robot_lob_throw(uint16_t robot)
 	if (facing != 0u)
 	{
 		turned_part -= 0x80u;
-		lob_speed = 0u - lob_speed;
+		ram.lob_speed = 0u - ram.lob_speed;
 	}
 	form_base = OBJECT(robot)->burns_robot.form_base;
 	form_extra = OBJECT(robot)->burns_robot.form_extra;
 	part_code = 2u | ((uint32_t)(uint8_t)(turned_part + form_base + form_extra) << 8);
 	burns_robot_place_part(robot, bomb, part_code);
-	lob_x_speed = lob_speed;
+	lob_x_speed = ram.lob_speed;
 	OBJECT(bomb)->x_speed = lob_x_speed;
 	leftover_y = burns_robot_shot_y_speeds_ADDRESS;
 	bombs_lobbed = OBJECT(robot)->burns_robot.bombs_lobbed;
@@ -3263,19 +3263,19 @@ void burns_robot_decide_form_0(uint16_t robot, uint16_t *p_target, uint32_t *p_c
 		carry = burns_robot_lob_due(robot);
 		if (carry == 0u)
 		{
-			reach_x = 0x58;
-			reach_y = 0x12;
+			ram.reach_x = 0x58;
+			ram.reach_y = 0x12;
 			burns_robot_target_in_reach(robot, &target, &carry);
 			if (carry == 0u)
 				carry = 0u;
-			else if (random_number < burns_robot_second_attack_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+			else if (ram.random_number < burns_robot_second_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 			{
-				chosen_attack = 1u;
+				ram.chosen_attack = 1u;
 				burns_robot_start_attack(robot, &target, &carry);
 			}
 			else
 			{
-				chosen_attack = 0u;
+				ram.chosen_attack = 0u;
 				burns_robot_start_attack(robot, &target, &carry);
 			}
 		}
@@ -3286,19 +3286,19 @@ void burns_robot_decide_form_0(uint16_t robot, uint16_t *p_target, uint32_t *p_c
 				carry = burns_robot_start_lob(robot);
 			else
 			{
-				reach_x = 0x58;
-				reach_y = 0x12;
+				ram.reach_x = 0x58;
+				ram.reach_y = 0x12;
 				burns_robot_target_in_reach(robot, &target, &carry);
 				if (carry == 0u)
 					carry = 0u;
-				else if (random_number < burns_robot_second_attack_chances_by_players[(int8_t)((uint8_t)(player_count - 1u))])
+				else if (ram.random_number < burns_robot_second_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
 				{
-					chosen_attack = 1u;
+					ram.chosen_attack = 1u;
 					burns_robot_start_attack(robot, &target, &carry);
 				}
 				else
 				{
-					chosen_attack = 0u;
+					ram.chosen_attack = 0u;
 					burns_robot_start_attack(robot, &target, &carry);
 				}
 			}
@@ -3335,7 +3335,7 @@ void burns_robot_decide_form_1(uint16_t robot, uint16_t *p_target, uint32_t *p_c
 				return;
 			}
 		}
-		reach_x = 0x58;
+		ram.reach_x = 0x58;
 		carry = burns_robot_target_across(robot, target);
 		if (carry == 0u)
 		{
@@ -3344,7 +3344,7 @@ void burns_robot_decide_form_1(uint16_t robot, uint16_t *p_target, uint32_t *p_c
 				carry = 0u;
 			else
 			{
-				reach_y = 0x22;
+				ram.reach_y = 0x22;
 				carry = burns_robot_target_in_depth(robot, target);
 				if (carry == 0u)
 					carry = 0u;
@@ -3372,11 +3372,11 @@ void burns_robot_decide_form_1(uint16_t robot, uint16_t *p_target, uint32_t *p_c
 		}
 		else
 		{
-			reach_y = 0x12;
+			ram.reach_y = 0x12;
 			burns_robot_target_in_reach(robot, &target, &carry);
 			if (carry)
 			{
-				chosen_attack = 0u;
+				ram.chosen_attack = 0u;
 				*p_target = target;
 				burns_robot_start_attack(robot, p_target, &carry);
 				*p_carry = carry;
@@ -3406,8 +3406,8 @@ void burns_robot_decide_late_forms(uint16_t robot, uint16_t *p_target, uint32_t 
 		carry = burns_robot_lob_due(robot);
 		if (carry == 0u)
 		{
-			reach_x = 0x58;
-			reach_y = 0x12;
+			ram.reach_x = 0x58;
+			ram.reach_y = 0x12;
 			burns_robot_target_in_reach(robot, &target, &carry);
 			if (carry == 0u)
 			{
@@ -3418,12 +3418,12 @@ void burns_robot_decide_late_forms(uint16_t robot, uint16_t *p_target, uint32_t 
 				{
 					leftover_y = burns_robot_held_part_times_ADDRESS;
 					form_extra_2 = OBJECT(robot)->burns_robot.form_extra;
-					held_part_time = burns_robot_held_part_times[(((((uint32_t)form_extra_2 << 1) << 1) + rank) & 0x1Eu) / 2u];
+					held_part_time = burns_robot_held_part_times[(((((uint32_t)form_extra_2 << 1) << 1) + ram.rank) & 0x1Eu) / 2u];
 					part_frames = OBJECT(robot)->burns_robot.part_frames;
 					if ((int16_t)held_part_time <= (int16_t)part_frames)
 					{
 						OBJECT(robot)->burns_robot.part_frames = 0u;
-						if (player_count >= 3u)
+						if (ram.player_count >= 3u)
 							OBJECT(robot)->flags |= 4u;
 						OBJECT(robot)->burns_robot.wait_frames = 0u;
 						OBJECT(robot)->state = 0xBu;
@@ -3436,7 +3436,7 @@ void burns_robot_decide_late_forms(uint16_t robot, uint16_t *p_target, uint32_t 
 			}
 			else
 			{
-				chosen_attack = 0u;
+				ram.chosen_attack = 0u;
 				burns_robot_start_attack(robot, &target, &carry);
 			}
 		}
@@ -3447,8 +3447,8 @@ void burns_robot_decide_late_forms(uint16_t robot, uint16_t *p_target, uint32_t 
 				carry = burns_robot_start_lob(robot);
 			else
 			{
-				reach_x = 0x58;
-				reach_y = 0x12;
+				ram.reach_x = 0x58;
+				ram.reach_y = 0x12;
 				burns_robot_target_in_reach(robot, &target, &carry);
 				if (carry == 0u)
 				{
@@ -3459,12 +3459,12 @@ void burns_robot_decide_late_forms(uint16_t robot, uint16_t *p_target, uint32_t 
 					{
 						leftover_y = burns_robot_held_part_times_ADDRESS;
 						form_extra_2 = OBJECT(robot)->burns_robot.form_extra;
-						held_part_time = burns_robot_held_part_times[(((((uint32_t)form_extra_2 << 1) << 1) + rank) & 0x1Eu) / 2u];
+						held_part_time = burns_robot_held_part_times[(((((uint32_t)form_extra_2 << 1) << 1) + ram.rank) & 0x1Eu) / 2u];
 						part_frames = OBJECT(robot)->burns_robot.part_frames;
 						if ((int16_t)held_part_time <= (int16_t)part_frames)
 						{
 							OBJECT(robot)->burns_robot.part_frames = 0u;
-							if (player_count >= 3u)
+							if (ram.player_count >= 3u)
 								OBJECT(robot)->flags |= 4u;
 							OBJECT(robot)->burns_robot.wait_frames = 0u;
 							OBJECT(robot)->state = 0xBu;
@@ -3477,7 +3477,7 @@ void burns_robot_decide_late_forms(uint16_t robot, uint16_t *p_target, uint32_t 
 				}
 				else
 				{
-					chosen_attack = 0u;
+					ram.chosen_attack = 0u;
 					burns_robot_start_attack(robot, &target, &carry);
 				}
 			}
@@ -3529,7 +3529,7 @@ void burns_robot_walk(uint16_t robot)
 	form_base = OBJECT(robot)->burns_robot.form_base;
 	form_extra = OBJECT(robot)->burns_robot.form_extra;
 	speeds = burns_robot_walk_speeds[(int8_t)((uint8_t)((uint32_t)(form_base + form_extra) << 1)) / 2];
-	heading = ((uint32_t)walk_direction << 8) | WALK_SPEED(speeds + (rank >> 1));
+	heading = ((uint32_t)walk_direction << 8) | WALK_SPEED(speeds + (ram.rank >> 1));
 	vector_set_speed_by_direction(robot, heading);
 	burns_robot_face_target(robot);
 	leftover_y = speeds;
@@ -3698,7 +3698,7 @@ uint32_t burns_robot_target_in_depth(uint16_t robot, uint16_t target)
 	robot_y = OBJECT(robot)->y;
 	difference_y = target_y - robot_y;
 	depth = difference_y;
-	if ((int16_t)difference_y < 0 || reach_y < (int16_t)depth)
+	if ((int16_t)difference_y < 0 || ram.reach_y < (int16_t)depth)
 	{
 		within_depth = 0u;
 		return within_depth;
@@ -3717,7 +3717,7 @@ uint32_t burns_robot_target_across(uint16_t robot, uint16_t target)
 	robot_x = OBJECT(robot)->x;
 	target_x = OBJECT(target)->x;
 	across = robot_x - target_x;
-	if (reach_x < (int16_t)(across >> 15 ? 0u - across : across))
+	if (ram.reach_x < (int16_t)(across >> 15 ? 0u - across : across))
 	{
 		within_across = 0u;
 		return within_across;
@@ -3774,7 +3774,7 @@ void burns_robot_take_hit(uint16_t robot)
 	hit_by = OBJECT(robot)->hit_by;
 	object = hit_by;
 	OBJECT(object)->behaviour = (OBJECT(object)->behaviour & 0xFFu) | 0x100u;
-	AT16(OBJECT(object)->hit_box, -1) = robot;
+	ACROSS16(OBJECT(object)->hit_box, 1) = robot;
 	OBJECT(robot)->flags &= 0xBBu;
 	form_base = OBJECT(robot)->burns_robot.form_base;
 	if (form_base != 2u)
@@ -3786,7 +3786,7 @@ void burns_robot_take_hit(uint16_t robot)
 	form_base_2 = OBJECT(robot)->burns_robot.form_base;
 	form_extra = OBJECT(robot)->burns_robot.form_extra;
 	vitality = OBJECT(robot)->vitality;
-	if (BEATEN_HEALTH(burns_robot_beaten_healths[(int8_t)((uint8_t)((uint32_t)(form_base_2 + form_extra) << 1)) / 2] + ((int8_t)(player_count - 1u))) < vitality)
+	if (BEATEN_HEALTH(burns_robot_beaten_healths[(int8_t)((uint8_t)((uint32_t)(form_base_2 + form_extra) << 1)) / 2] + ((int8_t)(ram.player_count - 1u))) < vitality)
 	{
 		OBJECT(robot)->state = 0xFFu;
 		OBJECT(robot)->burns_robot.step = 0u;
@@ -3811,7 +3811,7 @@ void burns_robot_start_attack(uint16_t robot, uint16_t *p_object, uint32_t *p_ac
 	uint8_t state = 0, form_base = 0, attack_choice = 0, form_base_2 = 0, form_extra = 0, form_extra_2 = 0, form_base_3 = 0, vitality = 0, health_mark = 0, vitality_2 = 0;
 	uint16_t target_player = 0;
 
-	OBJECT(robot)->burns_robot.attack_choice = chosen_attack;
+	OBJECT(robot)->burns_robot.attack_choice = ram.chosen_attack;
 	target_player = OBJECT(robot)->burns_robot.target_player;
 	target = target_player;
 	state = OBJECT(target)->state;
@@ -3831,7 +3831,7 @@ void burns_robot_start_attack(uint16_t robot, uint16_t *p_object, uint32_t *p_ac
 		form_extra_2 = OBJECT(robot)->burns_robot.form_extra;
 		form_base_3 = OBJECT(robot)->burns_robot.form_base;
 		target = burns_robot_quick_attack_chances[(int8_t)((uint8_t)((uint32_t)(form_extra_2 + form_base_3) << 1)) / 2];
-		if (random_number < QUICK_ATTACK_CHANCE(target + ((int8_t)(player_count - 1u))))
+		if (ram.random_number < QUICK_ATTACK_CHANCE(target + ((int8_t)(ram.player_count - 1u))))
 		{
 			vitality = OBJECT(robot)->vitality;
 			OBJECT(robot)->burns_robot.health_mark = vitality;
@@ -3914,15 +3914,15 @@ void burns_robot_place_part(uint16_t self, uint16_t part, uint16_t part_code)
 	uint16_t part_record = 0, record_dy = 0, dy = 0, self_y = 0, part_y = 0, record_dz = 0, dz = 0, z = 0, part_z = 0, record_type = 0, kind = 0, shift_x = 0, turned_shift_x = 0, self_x = 0, part_x = 0;
 
 	part_number = (uint8_t)(part_code >> 8);
-	part_dx &= 0xFFu;
-	placed_part_number = part_number;
+	ram.part_dx &= 0xFFu;
+	ram.placed_part_number = part_number;
 	if ((int8_t)part_number < 0)
 	{
 		OBJECT(part)->attributes = 0x40u;
 		part_number &= 0x7Fu;
 	}
 	part_record = object_1d_parts_ADDRESS + (int8_t)((((uint32_t)part_number << 1) << 1) << 1);
-	part_dx_low = PART(part_record)->dx;
+	ram.part_dx_low = PART(part_record)->dx;
 	record_dy = part_record + 1u;
 	dy = PART(record_dy - 0x1u)->dy;
 	self_y = OBJECT(self)->y;
@@ -3939,10 +3939,10 @@ void burns_robot_place_part(uint16_t self, uint16_t part, uint16_t part_code)
 	kind = (((uint32_t)PART(part_2 - 0x4u)->kind << 8u) | PART(part_2 - 0x4u)->animation);
 	OBJECT(part)->kind = (uint8_t)(kind >> 8u);
 	OBJECT(part)->animation = (uint8_t)kind;
-	shift_x = part_dx;
+	shift_x = ram.part_dx;
 	shift_x_high = (uint8_t)(shift_x >> 8);
 	shift_x_low = (uint8_t)shift_x;
-	if ((int8_t)placed_part_number < 0)
+	if ((int8_t)ram.placed_part_number < 0)
 	{
 		turned_shift_x = 0u - (((uint32_t)shift_x_high << 8) | shift_x_low);
 		shift_x_high = (uint8_t)(turned_shift_x >> 8);
@@ -3984,7 +3984,7 @@ uint32_t burns_robot_lob_due(uint16_t robot)
 	shot_times = burns_robot_shot_times_ADDRESS;
 	form_base = OBJECT(robot)->burns_robot.form_base;
 	form_extra = OBJECT(robot)->burns_robot.form_extra;
-	lob_time = burns_robot_shot_times[((rank + form_base + form_extra) & 0x1Eu) / 2u];
+	lob_time = burns_robot_shot_times[((ram.rank + form_base + form_extra) & 0x1Eu) / 2u];
 	lob_frames = OBJECT(robot)->burns_robot.lob_frames;
 	if ((int16_t)lob_time < (int16_t)lob_frames)
 	{

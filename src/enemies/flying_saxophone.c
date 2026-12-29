@@ -3,7 +3,7 @@
  *    Description: stage 6's flying kind B8 thrower (type FC) and its shots (5280 type F3)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -521,7 +521,7 @@ void flying_saxophone_steer(uint16_t object)
 
 	target = OBJECT(object)->target;
 	target_player = target;
-	if ((frame_count & 0x7F00u) == 0u)
+	if ((ram.frame_count & 0x7F00u) == 0u)
 		target_player = vector_choose_nearest_player(object);
 	flyer_x = OBJECT(object)->x;
 	player_x = OBJECT(target_player)->x;
@@ -594,13 +594,13 @@ void flying_saxophone_steer(uint16_t object)
 	player_y = OBJECT(target_player)->y;
 	dy = flyer_y - player_y;
 	dy_high = (uint8_t)(dy >> 8);
-	steer_dy_high = dy_high;
+	ram.steer_dy_high = dy_high;
 	depth_difference = ((uint32_t)dy_high << 8) | (uint8_t)dy;
 	depth_distance = depth_difference >> 15 ? 0u - depth_difference : depth_difference;
 	if (depth_distance >= 4u)
 	{
 		OBJECT(object)->y_speed = 0x100;
-		if (steer_dy_high >= 0)
+		if (ram.steer_dy_high >= 0)
 		{
 			y_speed = OBJECT(object)->y_speed;
 			OBJECT(object)->y_speed = 0u - y_speed;
@@ -730,7 +730,7 @@ uint16_t flying_saxophone_shot_setup(uint16_t object)
 	OBJECT(object)->animation = flying_saxophone_shot_animations[(int8_t)parameter];
 	OBJECT(object)->z_speed = 0x400;
 	shot_speeds = flying_saxophone_shot_speeds_ADDRESS;
-	shot_x_speed = flying_saxophone_shot_speeds[random_number & 3u];
+	shot_x_speed = flying_saxophone_shot_speeds[ram.random_number & 3u];
 	OBJECT(object)->x_speed = shot_x_speed;
 	attributes = OBJECT(object)->attributes;
 	if ((attributes & 0x40u) != 0u)

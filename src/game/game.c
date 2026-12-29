@@ -3,7 +3,7 @@
  *    Description: the game mode's frame and its first phase
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,13 +18,13 @@ void game_mode_frame(uint16_t u)
 	uint32_t left_caller = 0;
 
 	next_random();
-	gauges_shown = 1u;
-	window_bank = 0x20u;
-	set_lines(window_bank);
+	ram.gauges_shown = 1u;
+	ram.window_bank = 0x20u;
+	set_lines(ram.window_bank);
 	gauges_count_delays();
 	count_players_in_game();
 	left_caller = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)mode_phase << 1))
+	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
 	{
 	case 0:
 		left_caller = game_start_phase(u);
@@ -222,7 +222,7 @@ void game_mode_frame(uint16_t u)
 	if (left_caller != 0u)
 		return;
 	award_enemy_points();
-	in_attract = 0u;
+	ram.in_attract = 0u;
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
@@ -232,8 +232,8 @@ uint32_t game_start_phase(uint16_t u)
 
 	for (;;)
 	{
-		gauges_shown = 0u;
-		switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
+		ram.gauges_shown = 0u;
+		switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
 		{
 		case 0:
 			left_caller = 0u;
@@ -473,7 +473,7 @@ void game_start_clear(void)
 	uint16_t command = 0, job = 0;
 	uint8_t old_scroll_control = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
 	old_scroll_control = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
@@ -483,7 +483,7 @@ void game_start_clear(void)
 	reset_for_game();
 	command = 0u;
 	queue_sound_always(command);
-	game_step++;
+	ram.game_step++;
 }
 
 /* Once the layers are clear, sets the background colour and the palettes and moves the game on to its
@@ -492,19 +492,19 @@ void game_start_palettes(uint16_t palette_job)
 {
 	uint16_t request = 0;
 
-	if (layer_clear_pending != 0u)
+	if (ram.layer_clear_pending != 0u)
 		return;
-	palette_request_kind = 3u;
+	ram.palette_request_kind = 3u;
 	request = 0u;
 	palette_job = palette_request(palette_job, request);
-	palette_request_kind = 1u;
+	ram.palette_request_kind = 1u;
 	request = 0xF00u;
 	palette_request(palette_job, request);
-	mode_phase++;
-	game_step = 0u;
-	step_phase = 0u;
-	step_subphase = 0u;
-	step_countdown = 0u;
+	ram.mode_phase++;
+	ram.game_step = 0u;
+	ram.step_phase = 0u;
+	ram.step_subphase = 0u;
+	ram.step_countdown = 0u;
 }
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
@@ -515,7 +515,7 @@ uint32_t game_run_step(uint16_t u)
 
 	for (;;)
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)game_step << 1))
+		switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
 		{
 		case 0:
 			return step_portraits(u);
@@ -764,14 +764,14 @@ uint16_t end_game(void)
 	uint16_t health_address = 0, play_status = 0, request = 0, u = 0;
 	uint8_t players_to_check = 0;
 
-	mode_step = 0u;
-	mode_phase = 0u;
-	game_step = 0u;
-	step_phase = 0u;
-	step_subphase = 0u;
-	step_countdown = 0u;
-	players_going_on = 0u;
-	play_status = marge_play_status_ADDRESS;
+	ram.mode_step = 0u;
+	ram.mode_phase = 0u;
+	ram.game_step = 0u;
+	ram.step_phase = 0u;
+	ram.step_subphase = 0u;
+	ram.step_countdown = 0u;
+	ram.players_going_on = 0u;
+	play_status = ADDRESS(&ram.marge_play_status);
 	health_address = 0x49D2u;
 	players_left = 4u;
 	do
@@ -779,29 +779,29 @@ uint16_t end_game(void)
 		if (mem_read8(play_status) == 2u)
 		{
 			mem_write8(health_address, 0x28u);
-			players_going_on++;
+			ram.players_going_on++;
 		}
 		play_status++;
 		health_address += 8u;
 		players_to_check = players_left;
 		players_left = players_to_check - 1u;
 	} while (players_to_check != 1u);
-	if (players_going_on != 0u)
+	if (ram.players_going_on != 0u)
 	{
 		u = reset_for_game();
-		palette_request_kind = 1u;
+		ram.palette_request_kind = 1u;
 		request = 0xF00u;
 		u = palette_request(u, request);
-		game_mode = 2u;
-		mode_phase = 1u;
-		game_step = 1u;
+		ram.game_mode = 2u;
+		ram.mode_phase = 1u;
+		ram.game_step = 1u;
 		return u;
 	}
 	u = reset_for_play();
-	game_mode = 1u;
-	marge_state = 0u;
-	homer_state = 0u;
-	bart_state = 0u;
-	lisa_state = 0u;
+	ram.game_mode = 1u;
+	ram.marge_state = 0u;
+	ram.homer_state = 0u;
+	ram.bart_state = 0u;
+	ram.lisa_state = 0u;
 	return u;
 }

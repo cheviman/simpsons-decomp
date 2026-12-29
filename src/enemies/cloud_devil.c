@@ -3,7 +3,7 @@
  *    Description: stage 6's devil on a cloud (type F2) and its lightning bolt (4D40 type 28)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -465,7 +465,7 @@ void cloud_devil_steer(uint16_t object)
 
 	target = OBJECT(object)->target;
 	target_player = target;
-	if ((frame_count & 0x7F00u) == 0u)
+	if ((ram.frame_count & 0x7F00u) == 0u)
 		target_player = vector_choose_nearest_player(object);
 	devil_x = OBJECT(object)->x;
 	player_x = OBJECT(target_player)->x;
@@ -538,13 +538,13 @@ void cloud_devil_steer(uint16_t object)
 	player_y = OBJECT(target_player)->y;
 	dy = devil_y - player_y;
 	dy_high = (uint8_t)(dy >> 8);
-	steer_dy_high = dy_high;
+	ram.steer_dy_high = dy_high;
 	depth_difference = ((uint32_t)dy_high << 8) | (uint8_t)dy;
 	depth_distance = depth_difference >> 15 ? 0u - depth_difference : depth_difference;
 	if (depth_distance >= 4u)
 	{
 		OBJECT(object)->y_speed = 0x100;
-		if (steer_dy_high >= 0)
+		if (ram.steer_dy_high >= 0)
 		{
 			y_speed = OBJECT(object)->y_speed;
 			OBJECT(object)->y_speed = 0u - y_speed;

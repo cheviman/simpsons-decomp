@@ -3,7 +3,7 @@
  *    Description: Krustyland's bear and its kind B2 companions
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    29-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -31,7 +31,7 @@ void krustyland_bear_wait_camera(uint16_t object)
 	uint8_t state = 0;
 	uint16_t camera_position = 0;
 
-	camera_position = camera_x;
+	camera_position = ram.camera_x;
 	if (camera_position >= 0x420u)
 	{
 		OBJECT(object)->timer = 0x20u;
