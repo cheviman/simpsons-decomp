@@ -16,28 +16,28 @@ void step_stage_1(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
-	case 0:
+	case STAGE_1_SETUP:
 		stage_1_setup();
 		return;
-	case 1:
+	case STAGE_1_TITLE:
 		stage_1_title();
 		return;
-	case 2:
+	case STAGE_1_BEGIN:
 		stage_1_begin();
 		return;
-	case 3:
+	case STAGE_1_OPENING:
 		stage_1_opening();
 		return;
-	case 4:
+	case STAGE_1_PLAY:
 		stage_1_play();
 		return;
-	case 5:
+	case STAGE_1_OVER:
 		stage_1_over();
 		return;
-	case 6:
+	case STAGE_1_EXIT:
 		stage_1_exit();
 		return;
-	case 7:
+	case STAGE_1_END_PHASE:
 		stage_1_end_phase();
 		return;
 	}
@@ -51,18 +51,18 @@ void stage_1_setup(void)
 	ram.gauges_shown = 0u;
 	clear_sprites();
 	reset_for_stage();
-	queue_sound(0u);
+	queue_sound(SOUND_STOP);
 	clear_tile_layers();
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	ram.stage_record_entry = stage_slots[0].record;
 	set_step_scene();
 	ram.step_phase++;
 }
 
-/* Stage 1's title card (STAGE 1 DOWNTOWN SPRINGFIELD), run by bank 13 */
+/* Runs stage 1's title card (STAGE 1 DOWNTOWN SPRINGFIELD). */
 void stage_1_title(void)
 {
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -70,19 +70,19 @@ void stage_1_title(void)
    stage_players */
 void stage_1_begin(void)
 {
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF81u);
 	set_scroll_x(0u);
 	set_scroll_y(0x10u);
 	play_stage_music();
 	blank_screen();
-	ram.map_scene = 0x82u;
+	ram.map_scene = MAP_STAGE_1;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu);
-	draw_layer_columns_with_floor_map(0x12Cu);
+	draw_layer_columns(0u, 0x2Cu);
+	draw_layer_columns_with_floor_map(1u, 0x2Cu);
 	start_stage_objects();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
@@ -121,33 +121,33 @@ void stage_1_exit(void)
 	stage_players_exit(&players_out);
 }
 
-/* Stage 1's closing scene (bank 1F's actor script and bank 12's) until scene_running is cleared, then
-   the sound stopped, the sprites cleared and the next step */
+/* Runs stage 1's closing scene until scene_running is cleared, then stops the sound, clears the sprites
+   and moves to the next game step. */
 void stage_1_end_phase(void)
 {
 	run_list_1_objects();
 	run_child_objects();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	story_stage_1_end();
 	ram.scene_running = 1u;
-	ram.window_bank = 0x12u;
+	ram.window_bank = SCENES_DATA;
 	stage_1_end();
 	if (ram.scene_running != 0u)
 	{
 		check_collisions();
-		ram.window_bank = 0x13u;
+		ram.window_bank = STAGES_DATA;
 		stage_scroll();
 		update_players();
 		return;
 	}
-	queue_sound_always(0u);
+	queue_sound_always(SOUND_STOP);
 	clear_sprites();
 	ram.game_step++;
-	ram.step_phase = 0u;
+	ram.step_phase = BONUS_1_SETUP;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
 	check_collisions();
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }

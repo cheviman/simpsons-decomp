@@ -11,11 +11,10 @@
  */
 #include "game.h"
 
-/* Steps the random number on: five times it plus 3711. */
+/* Steps the random number on: five times its value plus a constant. */
 void next_random(void)
 {
-	uint16_t old_random = 0;
-	uint16_t saved_random = 0;
+	int16_t old_random = 0, saved_random = 0;
 
 	old_random = ram.random_state;
 	saved_random = old_random;

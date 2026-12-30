@@ -11,15 +11,15 @@
  */
 #include "game.h"
 
-/* Clears the stage's variables (4870-48FF), then the objects and the variables at 1840-18FF. */
+/* Clears the stage's variables, then places the sprites and clears the objects and their variables. */
 void reset_for_stage(void)
 {
 	fill_bytes(ADDRESS(&ram.stage_variables), 0u, 0x90u);
 	reset_sprites_and_objects();
 }
 
-/* Places the sprites for the flip setting, clears the objects, the variables at 1840-18FF and the
-   palette jobs (3C00-3DFF), and a byte of each player's record. */
+/* Places the sprites for the flip setting and clears the objects, the scene and object variables, the
+   palette jobs and each player's entry status. */
 void reset_sprites_and_objects(void)
 {
 	if (ram.flip_screen != 0u)
@@ -60,8 +60,8 @@ void reset_for_game(void)
 	reset_for_play();
 }
 
-/* Clears the game's variables (4860-48FF, 3840-386F, the players' countdowns), then the objects and the
-   variables at 1840-18FF. */
+/* Clears the game's variables, name entry, grab hints and gauges, then places the sprites and clears the
+   objects and their variables. */
 void reset_for_play(void)
 {
 	fill_bytes(ADDRESS(&ram.play_variables), 0u, 0xA0u);

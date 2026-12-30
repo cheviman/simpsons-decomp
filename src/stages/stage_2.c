@@ -16,28 +16,28 @@ void step_stage_2(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
-	case 0:
+	case STAGE_2_SETUP:
 		stage_2_setup();
 		return;
-	case 1:
+	case STAGE_2_TITLE:
 		stage_2_title();
 		return;
-	case 2:
+	case STAGE_2_BEGIN:
 		stage_2_begin();
 		return;
-	case 3:
+	case STAGE_2_OPENING:
 		stage_2_opening();
 		return;
-	case 4:
+	case STAGE_2_PLAY:
 		stage_2_play();
 		return;
-	case 5:
+	case STAGE_2_AFTER_BOSS:
 		stage_2_after_boss();
 		return;
-	case 6:
+	case STAGE_2_CLOSING_SCENE:
 		stage_2_closing_scene();
 		return;
-	case 7:
+	case STAGE_2_END_PHASE:
 		stage_2_end_phase();
 		return;
 	}
@@ -52,17 +52,17 @@ void stage_2_setup(void)
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	queue_sound_always(0u);
-	ram.window_bank = 0x13u;
+	queue_sound_always(SOUND_STOP);
+	ram.window_bank = STAGES_DATA;
 	ram.stage_record_entry = stage_slots[1].record;
 	set_step_scene();
 	ram.step_phase++;
 }
 
-/* Stage 2's title card, run by bank 13 */
+/* Runs stage 2's title card. */
 void stage_2_title(void)
 {
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -72,17 +72,17 @@ void stage_2_begin(void)
 {
 	set_scroll_x(0u);
 	set_scroll_y(0u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF83u);
 	play_stage_music();
 	blank_screen();
-	ram.map_scene = 0x84u;
+	ram.map_scene = MAP_STAGE_2;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu);
-	draw_layer_columns_with_floor_map(0x12Cu);
+	draw_layer_columns(0u, 0x2Cu);
+	draw_layer_columns_with_floor_map(1u, 0x2Cu);
 	start_stage_objects();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
@@ -112,16 +112,17 @@ void stage_2_after_boss(void)
 {
 	ram.layer_b_offset_x = 0x680u - ram.camera_x;
 	ram.map_area = 1u;
-	draw_layer_columns(0x13Cu);
-	queue_sound(0x4F00u);
+	draw_layer_columns(1u, 0x3Cu);
+	queue_sound(SOUND_WALL_BREAKS);
 	stage_over();
 }
 
-/* Stage 2's closing story script for the actor (bank 1F) until it clears scene_running */
+/* Runs stage 2's closing story script for the actor until it clears scene_running, then moves to the
+   next phase. */
 void stage_2_closing_scene(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	story_stage_2_end();
 	if (ram.scene_running == 0u)
 	{
@@ -131,16 +132,13 @@ void stage_2_closing_scene(void)
 	update_players();
 }
 
-/* Stage 2's end, the players walking off (bank 12), which a button skips after F0 frames; then the next
-   step */
+/* Stage 2's end, the players walking off, which a button can skip through check_skip with 240 frames;
+   then moves to the next game step. */
 void stage_2_end_phase(void)
 {
-	uint32_t skipped = 0;
-
-	skipped = check_skip(0xF0u);
-	if (skipped)
+	if (check_skip(0xF0u))
 	{
-		queue_sound_always(0u);
+		queue_sound_always(SOUND_STOP);
 		clear_sprites();
 		ram.game_step++;
 		ram.step_phase = 0u;
@@ -149,11 +147,11 @@ void stage_2_end_phase(void)
 		return;
 	}
 	ram.scene_running = 1u;
-	ram.window_bank = 0x12u;
+	ram.window_bank = SCENES_DATA;
 	stage_2_end();
 	if (ram.scene_running != 0u)
 		return;
-	queue_sound_always(0u);
+	queue_sound_always(SOUND_STOP);
 	clear_sprites();
 	ram.game_step++;
 	ram.step_phase = 0u;

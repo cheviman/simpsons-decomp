@@ -144,7 +144,7 @@ void eeprom_send_write(void)
 	} while (signal != 0xFFu);
 }
 
-/* Clocks out the 7 address bits of 5A00 */
+/* Clocks out the 7 bits of the EEPROM address. */
 void eeprom_send_address(void)
 {
 	uint8_t address_bits = 0, signal = 0;
@@ -168,7 +168,7 @@ void eeprom_send_address(void)
 	} while (signal != 0xFFu);
 }
 
-/* Clocks out the 8 data bits of 5A01 */
+/* Clocks out the 8 bits of the EEPROM data byte. */
 void eeprom_send_data(void)
 {
 	uint8_t data_bits = 0, signal = 0;
@@ -253,7 +253,7 @@ void eeprom_send_read(void)
 	} while (signal != 0xFFu);
 }
 
-/* Clocks in 8 data bits into 5A02 */
+/* Clocks in 8 bits from the EEPROM as the data byte read. */
 void eeprom_receive_data(void)
 {
 	uint32_t rotated_out = 0;

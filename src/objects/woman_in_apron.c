@@ -24,13 +24,13 @@ void woman_in_apron_device_wait_hit(struct object *object)
 {
 	struct object *keeper = NULL;
 
-	if ((ram.frame_count & 0xFu) != 0u || (object->flags & 0x20u) == 0u)
+	if ((ram.frame_count & 0xFu) != 0u || (object->flags & OBJECT_WAS_HIT) == 0u)
 	{
 		woman_in_apron_device_idle();
 		return;
 	}
 	keeper = OBJECT(object->woman_in_apron_device.keeper);
-	keeper->state = 3u;
+	keeper->state = WOMAN_IN_APRON_RUN_TO_DEVICE;
 	object->state++;
 	woman_in_apron_device_idle();
 }
@@ -40,22 +40,21 @@ void woman_in_apron_device_idle(void)
 {
 }
 
-/* Worked by its keeper: strikes (sound 6000), harder every other time. */
+/* Worked by its keeper: the device strikes with a sound, harder every other time. */
 void woman_in_apron_device_strike(struct object *object)
 {
 	vector_set_hit_box(object, woman_in_apron_device_strike_box);
-	object->woman_in_apron_device.strike_frames--;
-	if (object->woman_in_apron_device.strike_frames & 1u)
-		object->attack = 8u;
-	vector_queue_sound(0x6000u);
-	object->animation = 0x87u;
+	if (--object->woman_in_apron_device.strike_frames & 1u)
+		object->attack = HIT_FLING;
+	vector_queue_sound(SOUND_DOOR_OPENS);
+	object->animation = ANIMATION_RESTART | 7u;
 	object->state++;
 }
 
 /* When the strike's animation ends, takes its standing hit box back. */
 void woman_in_apron_device_strike_end(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
 	vector_set_hit_box(object, woman_in_apron_body_box);
 	object->timer = 0x20u;
@@ -65,13 +64,9 @@ void woman_in_apron_device_strike_end(struct object *object)
 /* After 32 frames, starts its reset animation. */
 void woman_in_apron_device_reset(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->animation = 0x88u;
+		object->animation = ANIMATION_RESTART | 8u;
 		object->state++;
 	}
 }
@@ -79,7 +74,7 @@ void woman_in_apron_device_reset(struct object *object)
 /* When the reset ends, waits 64 frames. */
 void woman_in_apron_device_reset_end(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->timer = 0x40u;
 		object->state++;
@@ -89,34 +84,24 @@ void woman_in_apron_device_reset_end(struct object *object)
 /* After its rest, waits for the next hit. */
 void woman_in_apron_device_rest(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
-		object->state = 1u;
+	if (--object->timer == 0u)
+		object->state = WOMAN_IN_APRON_DEVICE_WAIT_HIT;
 }
 
-/* Sets up the kind 87 character with its device, walking in from the right edge. */
+/* Sets up the woman in an apron with her device, walking in from the right edge. */
 void woman_in_apron_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	struct object *child = NULL;
-	uint16_t screen_x = 0, world_x = 0, home_x = 0, old_y = 0, new_y = 0;
 
 	vector_object_setup(object, woman_in_apron_setup);
-	object->flags = 0x80u;
-	object->attributes = (object->attributes & 0xCFu) | 0x20u;
-	screen_x = object->x;
-	world_x = screen_x + ram.camera_x;
-	home_x = world_x - 0x30u;
-	object->woman_in_apron.home_x = home_x;
+	object->flags = OBJECT_SHOWN;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
+	object->woman_in_apron.home_x = object->x + ram.camera_x - 0x30u;
 	vector_spawn_child(object, &child, &slot_found, woman_in_apron_child);
 	object->woman_in_apron.device = ADDRESS(child);
 	object->x = 0x18Eu;
-	old_y = object->y;
-	new_y = old_y - 6u;
-	object->y = new_y;
+	object->y -= 6;
 	object->x_speed = -0x100;
 	object->timer = 0x40u;
 	object->state++;
@@ -126,15 +111,11 @@ void woman_in_apron_start(struct object *object)
 /* After 64 frames stops. */
 void woman_in_apron_stop(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->timer = 0x20u;
 		object->x_speed = 0;
-		object->animation = 0x80u;
+		object->animation = ANIMATION_RESTART;
 		object->state++;
 	}
 }
@@ -142,30 +123,26 @@ void woman_in_apron_stop(struct object *object)
 /* After a random wait, walks a random way, or back towards its home. */
 void woman_in_apron_wander(struct object *object)
 {
-	uint8_t timer = 0;
-	uint16_t screen_x = 0, world_x = 0;
+	uint16_t world_x = 0;
 
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
 	object->timer = (ram.random_number & 0x3Fu) + 0x10u;
 	if (object->blocked == 0u)
 	{
 		object->x_speed = -0x100;
-		if ((int8_t)ram.random_number >= 0)
+		if ((ram.random_number & 0x80u) == 0u)
 			object->x_speed = -object->x_speed;
 	}
 	else
 	{
-		screen_x = object->x;
-		world_x = screen_x + ram.camera_x;
+		world_x = object->x + ram.camera_x;
 		if (object->woman_in_apron.home_x <= world_x)
 			object->x_speed = -0x100;
 		else
 			object->x_speed = 0x100;
 	}
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->state--;
 	face_movement(object);
 }
@@ -182,7 +159,7 @@ void woman_in_apron_run_to_device(struct object *object)
 		object->x_speed = -object->x_speed;
 		object->blocked++;
 	}
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->state++;
 	face_movement(object);
 }
@@ -191,21 +168,21 @@ void woman_in_apron_run_to_device(struct object *object)
 void woman_in_apron_reach_device(struct object *object)
 {
 	struct object *device = NULL;
-	uint16_t own_x = 0, x_difference = 0, x_distance = 0;
+	uint16_t x_distance = 0;
+	int16_t x_difference = 0;
 
 	device = OBJECT(object->woman_in_apron.device);
-	own_x = object->x;
-	x_difference = own_x - device->x;
-	x_distance = x_difference >> 15 ? 0u - x_difference : x_difference;
+	x_difference = object->x - device->x;
+	x_distance = x_difference < 0 ? -x_difference : x_difference;
 	if (x_distance < 4u)
 	{
 		object->x_speed = 0;
 		object->y_speed = -0x100;
 		object->timer = 8u;
 		device = OBJECT(object->woman_in_apron.device);
-		device->state = 3u;
-		object->animation = 0x81u;
-		object->attributes = (object->attributes & 0xCFu) | 0x10u;
+		device->state = WOMAN_IN_APRON_DEVICE_STRIKE;
+		object->animation = ANIMATION_RESTART | 1u;
+		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 		object->state++;
 	}
 }
@@ -213,15 +190,11 @@ void woman_in_apron_reach_device(struct object *object)
 /* Stands behind the device for 32 frames. */
 void woman_in_apron_behind_device(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->y_speed = 0;
 		object->timer = 0x20u;
-		object->animation = 0x80u;
+		object->animation = ANIMATION_RESTART;
 		object->state++;
 	}
 }
@@ -229,17 +202,13 @@ void woman_in_apron_behind_device(struct object *object)
 /* Steps back out from behind the device. */
 void woman_in_apron_come_back(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->attributes = (object->attributes & 0xCFu) | 0x20u;
+		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 		object->x_speed = 0;
 		object->y_speed = 0x100;
 		object->timer = 8u;
-		object->animation = 0x81u;
+		object->animation = ANIMATION_RESTART | 1u;
 		object->state++;
 	}
 }
@@ -247,14 +216,10 @@ void woman_in_apron_come_back(struct object *object)
 /* Back in front of the device: wanders again. */
 void woman_in_apron_back(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->y_speed = 0;
-		object->state = 1u;
+		object->state = WOMAN_IN_APRON_STOP;
 		object->timer = 1u;
 	}
 }

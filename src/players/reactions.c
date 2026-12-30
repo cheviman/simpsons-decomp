@@ -14,26 +14,23 @@
 /* Every state's end: counts the blinking down after joining, takes what touched the player by its
    strength (a pickup, a weapon, a blow, or another player's offer of a team move, which teams the two up
    by their characters), and moves it. */
-void player_take_touches(uint16_t kind, struct object *player)
+void player_take_touches(uint16_t effect_look, struct object *player)
 {
 	const struct team_move *move_record = NULL;
-	uint8_t box_width = 0, move = 0;
 	struct object *other = NULL, *partner = NULL, *team_member = NULL;
 	struct player_values *player_vars = NULL;
 	struct object *saved_team_member = NULL;
-	uint8_t blink_frames = 0, hit = 0;
-	uint16_t team_move_record = 0, sound = 0, second_x = 0, hit_offset = 0;
+	int8_t hit = 0;
+	int16_t second_x = 0, hit_offset = 0;
 
 	if (player->player.blink_frames != 0u)
 	{
-		blink_frames = player->player.blink_frames;
-		player->player.blink_frames = blink_frames - 1u;
-		if (blink_frames == 1u)
+		if (--player->player.blink_frames == 0u)
 		{
-			player->flags = 0xC0u;
+			player->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 			player_vars = PLAYER_VALUES(ram.running_player_values);
 			player_vars->entry_status = 2u;
-			player_start_effect(kind, player, 0xDu);
+			player_start_effect(effect_look, player, 0xDu);
 			player_check_motion(player);
 			return;
 		}
@@ -41,60 +38,56 @@ void player_take_touches(uint16_t kind, struct object *player)
 		player_check_motion(player);
 		return;
 	}
-	if ((player->flags & 0x20u) == 0u)
+	if ((player->flags & OBJECT_WAS_HIT) == 0u)
 	{
 		player_check_motion(player);
 		return;
 	}
 	hit = player->hit;
-	if (hit == 0u)
+	if ((uint8_t)hit == HIT_NONE)
 	{
 		player_check_motion(player);
 		return;
 	}
-	if ((int8_t)hit < -0x10)
+	if (hit < -0x10)
 	{
-		if ((int8_t)hit > -0x7D)
+		if (hit > -0x7D)
 		{
 			player_check_motion(player);
 			return;
 		}
 		other = OBJECT(player->hit_by);
-		if (other->player.blink_frames != 0u || (int8_t)player->player.teamed < 0 || (int8_t)other->player.teamed < 0)
+		if (other->player.blink_frames != 0u || player->player.teamed < 0 || other->player.teamed < 0)
 		{
 			player_check_motion(player);
 			return;
 		}
-		player->player.heavy_object_presses = 0u;
+		player->player.heavy_object_presses = 0;
 		if ((uint8_t)(other->hit + 0x80u) != player->kind)
 		{
 			player_check_motion(player);
 			return;
 		}
-		box_width = team_move_box_widths[(int8_t)(player->player.team_move_number)];
-		player->box_width = box_width;
-		other->box_width = box_width;
+		player->box_width = team_move_box_widths[(uint8_t)player->player.team_move_number];
+		other->box_width = player->box_width;
 		player_stop(player);
 		other->x_speed = 0;
 		other->y_speed = 0;
 		other->z_speed = 0;
 		player->damage = 0u;
-		player->attack = 0u;
+		player->attack = HIT_NONE;
 		other->damage = 0u;
-		other->attack = 0u;
+		other->attack = HIT_NONE;
 		player->player.partner = ADDRESS(other);
 		other->player.partner = ADDRESS(player);
-		team_move_record = team_moves_by_characters_ADDRESS + (uint8_t)((uint32_t)((player->kind << 2) + other->kind) << 3);
 		move_record = &team_moves[(((player->kind << 2) + other->kind) & 0x1F) - 1];
-		move = move_record->move;
-		player->player.team_move_number = move;
-		other->player.team_move_number = move;
-		player->player.teamed = 0xFFu;
-		other->player.teamed = 0xFFu;
+		player->player.team_move_number = move_record->move;
+		other->player.team_move_number = player->player.team_move_number;
+		player->player.teamed = -1;
+		other->player.teamed = -1;
 		player->player.hold_presses = 0xFFu;
 		other->player.hold_presses = 0xFFu;
-		sound = move_record->sound;
-		vector_queue_sound(sound);
+		vector_queue_sound(move_record->sound);
 		team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + (move_record->first_object << 2));
 		team_member->target_direction = move_record->direction;
 		team_member->animation = player->player.team_move_number - 0x20u;
@@ -102,25 +95,25 @@ void player_take_touches(uint16_t kind, struct object *player)
 		saved_team_member = team_member;
 		team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + (move_record->second_object << 2));
 		team_member->target_direction = move_record->direction - 1u;
-		team_member->flags = 4u;
+		team_member->flags = OBJECT_HIDDEN;
 		team_member->parameter = 0x39u;
-		player_show_balloon(team_move_record + 2u, player, 3u);
+		player_show_balloon(data_place(move_record) + 2u, player, 3u);
 		second_x = team_member->x;
-		saved_team_member->attributes = (saved_team_member->attributes & 0xBFu) | ((int16_t)second_x < (int16_t)saved_team_member->x ? move_record->facing_second_left : move_record->facing_second_right);
+		saved_team_member->attributes = (saved_team_member->attributes & ~OBJECT_FACES_LEFT) | (second_x < (int16_t)saved_team_member->x ? move_record->facing_second_left : move_record->facing_second_right);
 		partner = OBJECT(player->player.partner);
 		player_team_follow(partner, player);
 		player_check_motion(player);
 		return;
 	}
-	if ((int8_t)hit >= 0x10)
+	if (hit >= 0x10)
 	{
 		player_check_motion(player);
 		return;
 	}
-	hit_offset = (int8_t)(hit << 1);
-	switch ((int16_t)hit_offset)
+	hit_offset = (int8_t)((uint8_t)hit << 1);
+	switch (hit_offset)
 	{
-	case 0:
+	case HIT_NONE * 2:
 	case 22:
 	case 24:
 	case 30:
@@ -133,69 +126,66 @@ void player_take_touches(uint16_t kind, struct object *player)
 	case -2:
 		player_check_motion(player);
 		return;
-	case 2:
+	case HIT_BLOW * 2:
 		player_take_blow(player);
 		return;
-	case 4:
+	case HIT_HEAVY_BLOW * 2:
 		player_take_heavy_blow(player);
 		return;
-	case 6:
+	case HIT_GRAB * 2:
 		player_get_grabbed(player);
 		return;
-	case 8:
+	case HIT_STUN * 2:
 		player_take_stun_blow(player);
 		return;
-	case 10:
-		player_take_stun_blow_2(kind, player);
+	case HIT_STUN_2 * 2:
+		player_take_stun_blow_2(effect_look, player);
 		return;
-	case 12:
+	case HIT_KNOCK_AWAY * 2:
 		player_take_knockaway_blow(player);
 		return;
-	case 14:
+	case HIT_SQUASH * 2:
 		player_squash(player);
 		return;
-	case 16:
+	case HIT_FLING * 2:
 		player_take_fling_blow(player);
 		return;
-	case 18:
+	case HIT_KNOCK_DOWN * 2:
 		player_take_knockdown_blow(player);
 		return;
-	case 20:
+	case HIT_KNOCK_UP * 2:
 		player_knock_up(player);
 		return;
-	case 26:
+	case HIT_POSE * 2:
 		player_take_pose_blow(player);
 		return;
-	case 28:
+	case HIT_BOUNCE_AWAY * 2:
 		player_bounce_away(player);
 		return;
-	case -24:
-	case -22:
+	case TOUCH_ITEM * 2:
+	case TOUCH_ITEM_2 * 2:
 		player_pick_up_item(player);
 		return;
-	case -20:
-	case -18:
-	case -16:
+	case TOUCH_WEAPON * 2:
+	case TOUCH_WEAPON_2 * 2:
+	case TOUCH_WEAPON_3 * 2:
 		player_pick_up_weapon(player);
 		return;
-	case -14:
-	case -12:
-	case -10:
-	case -8:
+	case TOUCH_FOOD * 2:
+	case TOUCH_FOOD_2 * 2:
+	case TOUCH_FOOD_3 * 2:
+	case TOUCH_FOOD_4 * 2:
 		player_eat_food(player);
 		return;
 	}
 }
 
-/* A blow of strength 0C on the floor: holds the animation the hitter left in its field 44 for 32 frames
-   (state 2A). */
+/* A blow on the floor that makes the player hold the pose its hitter left for it for 32 frames. */
 void player_take_pose_blow(struct object *player)
 {
 	uint8_t pose_animation = 0;
-	uint16_t z = 0;
 
-	z = player->z;
-	if ((int16_t)player->floor_z < (int16_t)z)
+	if (player->floor_z < player->z)
 	{
 		player_check_motion(player);
 		return;
@@ -208,21 +198,21 @@ void player_take_pose_blow(struct object *player)
 	}
 	player->animation = pose_animation;
 	if (pose_animation == 0x97u)
-		player_play_voice(player, 0x3F28u);
-	player->player.player_state = 0x2Au;
-	player->player.state_timer = 0x20u;
+		player_play_voice(player, VOICE_STUNNED);
+	player->player.player_state = PLAYER_HOLD_POSE;
+	player->player.state_timer = 0x20;
 	player->x_speed = 0;
 	player->y_speed = 0;
 	player_hurt_end(player);
 }
 
-/* Attack pressed on an item of strength F4 or F5: picks it up. */
+/* Attack pressed on an item to carry: the player picks it up. */
 void player_pick_up_item(struct object *player)
 {
 	struct object *picked_up = NULL;
 	struct object *held = NULL;
 
-	if ((player->player.controls_pressed & BUTTON_ATTACK) == 0u || player->player.held != 0u || (int8_t)player->player.teamed < 0)
+	if ((player->player.controls_pressed & BUTTON_ATTACK) == 0u || player->player.held != 0u || player->player.teamed < 0)
 	{
 		player_check_motion(player);
 		return;
@@ -234,18 +224,18 @@ void player_pick_up_item(struct object *player)
 		return;
 	}
 	player->player.status &= ~1u;
-	if ((int8_t)player->player.teamed >= 0)
+	if (player->player.teamed >= 0)
 	{
-		player->flags = 0x80u;
-		player->player.player_state = 0x1Du;
-		player->animation = 0xBEu;
+		player->flags = OBJECT_SHOWN;
+		player->player.player_state = PLAYER_PICKS_UP;
+		player->animation = ANIMATION_RESTART | 0x3Eu;
 	}
 	picked_up->state = 2u;
 	picked_up->carried = 1u;
-	picked_up->flags &= 0xBFu;
+	picked_up->flags &= ~OBJECT_HITTABLE;
 	player_stop(player);
 	held = OBJECT(player->player.held);
-	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8) == 0u)
+	if (ADDRESS(held) == 0u || (player->player.held >> 8) == 0u)
 	{
 		player_check_motion(player);
 		return;
@@ -256,13 +246,13 @@ void player_pick_up_item(struct object *player)
 	player_check_motion(player);
 }
 
-/* Attack pressed on a weapon (strength F6-F8): takes it as weapon kind 6, 7 or 8 with 20 uses. */
+/* Attack pressed on a broom, hammer or slingshot: takes it as its weapon, with 20 uses. */
 void player_pick_up_weapon(struct object *player)
 {
 	struct object *picked_up = NULL;
 	struct object *held = NULL;
 
-	if ((player->player.controls_pressed & 0x10u) == 0u || player->player.held != 0u || (int8_t)player->player.teamed < 0)
+	if ((player->player.controls_pressed & BUTTON_ATTACK) == 0u || player->player.held != 0u || player->player.teamed < 0)
 	{
 		player_check_motion(player);
 		return;
@@ -276,18 +266,18 @@ void player_pick_up_weapon(struct object *player)
 	AFTER(player, 1)->player.held = (AFTER(player, 1)->player.held & 0xFFu) | 0x1400u;
 	player->player.held = (uint8_t)(player->hit + 0x10u);
 	player->player.status &= ~1u;
-	if ((int8_t)player->player.teamed >= 0)
+	if (player->player.teamed >= 0)
 	{
-		player->flags = 0x80u;
-		player->player.player_state = 0x1Du;
-		player->animation = 0xBEu;
+		player->flags = OBJECT_SHOWN;
+		player->player.player_state = PLAYER_PICKS_UP;
+		player->animation = ANIMATION_RESTART | 0x3Eu;
 	}
 	picked_up->state = 2u;
 	picked_up->carried = 1u;
-	picked_up->flags &= 0xBFu;
+	picked_up->flags &= ~OBJECT_HITTABLE;
 	player_stop(player);
 	held = OBJECT(player->player.held);
-	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8) == 0u)
+	if (ADDRESS(held) == 0u || (player->player.held >> 8) == 0u)
 	{
 		player_check_motion(player);
 		return;
@@ -298,13 +288,12 @@ void player_pick_up_weapon(struct object *player)
 	player_check_motion(player);
 }
 
-/* Food (strength F9-FC): its life goes up by pickup_vitality (at most 28), to the partner with less life
-   when teamed, with its voice and a balloon; it picks it up (state 1D). */
+/* Food: life goes up by pickup_vitality, at most to 40, for the partner with less life when teamed, with
+   voice and balloon, and it is picked up. */
 void player_eat_food(struct object *player)
 {
-	uint8_t vitality = 0, vitality_2 = 0;
+	uint8_t vitality = 0, food_kind = 0;
 	struct object *partner = NULL, *picked_up = NULL;
-	uint8_t food_kind = 0;
 	struct object *saved_player = NULL;
 	struct object *held = NULL;
 
@@ -316,35 +305,34 @@ void player_eat_food(struct object *player)
 	}
 	saved_player = player;
 	food_kind = player->hit;
-	if ((int8_t)player->player.teamed < 0)
+	if (player->player.teamed < 0)
 	{
 		partner = OBJECT(player->player.partner);
 		partner->x_speed = 0;
 		partner->y_speed = 0;
 		partner->z_speed = 0;
 		vitality = player->vitality;
-		if (partner->vitality <= vitality && (partner->vitality < vitality || (int8_t)ram.random_number < 0))
+		if (partner->vitality <= vitality && (partner->vitality < vitality || (ram.random_number & 0x80u) != 0u))
 			player = partner;
 	}
-	player_play_voice(player, 0x3F0Cu);
+	player_play_voice(player, VOICE_EATS);
 	player_show_balloon(ADDRESS(picked_up), player, 1u);
-	vitality_2 = player->vitality + pickup_vitality[(int8_t)(food_kind + 7u)];
-	if (vitality_2 > 0x28u)
-		vitality_2 = 0x28u;
-	player->vitality = vitality_2;
+	player->vitality += pickup_vitality[food_kind - 0xF9];
+	if (player->vitality > 0x28u)
+		player->vitality = 0x28u;
 	player->player.status &= ~1u;
-	if ((int8_t)player->player.teamed >= 0)
+	if (player->player.teamed >= 0)
 	{
-		player->flags = 0x80u;
-		player->player.player_state = 0x1Du;
-		player->animation = 0xBEu;
+		player->flags = OBJECT_SHOWN;
+		player->player.player_state = PLAYER_PICKS_UP;
+		player->animation = ANIMATION_RESTART | 0x3Eu;
 	}
 	picked_up->state = 2u;
 	picked_up->carried = 1u;
-	picked_up->flags &= 0xBFu;
+	picked_up->flags &= ~OBJECT_HITTABLE;
 	player_stop(player);
 	held = OBJECT(saved_player->player.held);
-	if (ADDRESS(held) == 0u || (uint8_t)(saved_player->player.held >> 8) == 0u)
+	if (ADDRESS(held) == 0u || (saved_player->player.held >> 8) == 0u)
 	{
 		player_check_motion(saved_player);
 		return;
@@ -355,23 +343,22 @@ void player_eat_food(struct object *player)
 	player_check_motion(saved_player);
 }
 
-/* A blow of strength 07: flung toward the back of the stage (state 0F, animation DB). */
+/* A blow that flings the player toward the back of the stage. */
 void player_take_fling_blow(struct object *player)
 {
 	player_set_in_air(player);
-	player_hurt(0xF40u, player, 0xDBu);
+	player_hurt(PLAYER_FLUNG_BACK, 0x40u, player, ANIMATION_RESTART | 0x5Bu);
 }
 
-/* A normal blow (strength 00): reels from the front or behind, falls at the third in a row, is squashed
-   by a third stomp from above; in the air it is knocked up, with no life left knocked down. */
+/* A normal blow: reels from front or behind, falls at the third in a row, is squashed by a third stomp;
+   knocked up in the air, knocked away with no life. */
 void player_take_blow(struct object *player)
 {
-	uint16_t player_z = 0;
+	int16_t player_z = 0, z_above = 0;
 	struct object *object = NULL;
-	uint16_t z_above = 0;
 
 	player_z = player->z;
-	if ((int16_t)player->floor_z < (int16_t)player_z)
+	if (player->floor_z < player_z)
 	{
 		player_knock_up(player);
 		return;
@@ -385,57 +372,56 @@ void player_take_blow(struct object *player)
 	object = OBJECT(player->hit_by);
 	player->player.blows_taken++;
 	z_above = player_z + 0x10u;
-	if ((int16_t)z_above < (int16_t)object->z && object->z_speed < 0)
+	if (z_above < object->z && object->z_speed < 0)
 	{
 		player->z = player->floor_z;
-		if ((int8_t)player->player.blows_taken < 3)
+		if (player->player.blows_taken < 3)
 		{
-			player_hurt_stop(0x1600u, player, 0xD5u);
+			player_hurt_stop(0x16u, player, ANIMATION_RESTART | 0x55u);
 			return;
 		}
-		player->player.blows_taken = 0u;
+		player->player.blows_taken = 0;
 		player_squash(player);
 		return;
 	}
 	if (((object->attributes ^ player->attributes) & 0x40u) != 0u)
 	{
-		if ((int8_t)player->player.blows_taken < 3)
+		if (player->player.blows_taken < 3)
 		{
-			player_hurt_stop(0x1E00u, player, 0xD1u);
+			player_hurt_stop(0x1Eu, player, ANIMATION_RESTART | 0x51u);
 			return;
 		}
-		player->player.blows_taken = 0u;
-		player_hurt_stop(0x1500u, player, 0xD4u);
+		player->player.blows_taken = 0;
+		player_hurt_stop(0x15u, player, ANIMATION_RESTART | 0x54u);
 		return;
 	}
-	if ((int8_t)player->player.blows_taken >= 3)
+	if (player->player.blows_taken >= 3)
 	{
 		player_take_knockdown_blow(player);
 		return;
 	}
 	if ((player->x & 2u) != 0u)
 	{
-		player_hurt_stop(0x1E00u, player, 0xD2u);
+		player_hurt_stop(0x1Eu, player, ANIMATION_RESTART | 0x52u);
 		return;
 	}
-	player_hurt_stop(0x1600u, player, 0xD5u);
+	player_hurt_stop(0x16u, player, ANIMATION_RESTART | 0x55u);
 }
 
-/* A blow of strength 06, or a third stomp from above: squashed flat (state 11, animation D0), with its
-   voice. */
+/* A squashing blow, or a third stomp from above: the player is squashed flat, with its voice. */
 void player_squash(struct object *player)
 {
-	player_play_voice(player, 0x3F00u);
+	player_play_voice(player, VOICE_FLUNG);
 	player->z_speed = -0x600;
-	player_hurt_stop(0x1100u, player, 0xD0u);
+	player_hurt_stop(0x11u, player, ANIMATION_RESTART | 0x50u);
 }
 
-/* Knocked up into the air the way its hitter faces, turned to it (state 18, animation D7); with no life
-   left bounced away instead. */
+/* Knocked up into the air the way its hitter faces, turned to it; with no life left it is bounced away
+   instead. */
 void player_knock_up(struct object *player)
 {
-	uint8_t attributes = 0, attributes_2 = 0;
-	uint16_t x_speed = 0;
+	uint8_t attributes = 0;
+	int16_t x_speed = 0;
 
 	if (player->vitality == 0u)
 	{
@@ -446,62 +432,62 @@ void player_knock_up(struct object *player)
 	player_set_in_air(player);
 	attributes = OBJECT(player->hit_by)->attributes;
 	player->z_speed = 0x680;
-	x_speed = 0x1C0u;
-	attributes_2 = 0x40u;
-	if ((attributes & 0x40u) != 0u)
+	x_speed = 0x1C0;
+	player->attributes = OBJECT_FACES_LEFT;
+	if ((attributes & OBJECT_FACES_LEFT) != 0u)
 	{
-		x_speed = 0xFE40u;
-		attributes_2 = 0u;
+		x_speed = -0x1C0;
+		player->attributes = 0u;
 	}
 	player->x_speed = x_speed;
-	player->attributes = attributes_2;
-	player_hurt(0x1800u, player, 0xD7u);
+	player_hurt(PLAYER_KNOCKED_UP, 0u, player, ANIMATION_RESTART | 0x57u);
 }
 
-/* A blow of strength 08: knocked flying a short way (8 frames), or far with no life left. */
+/* A knockdown blow: knocked flying a short way (8 frames), or far with no life left. */
 void player_take_knockdown_blow(struct object *player)
 {
 	if (player->vitality != 0u)
 	{
-		player->player.blows_taken = 0u;
-		player_knock_flying(0x1408u, player);
+		player->player.blows_taken = 0;
+		player_knock_flying(8u, player);
 		return;
 	}
 	player_take_knockaway_blow(player);
 }
 
-/* A blow of strength 05: knocked flying (state 14 for 32 frames). */
+/* A knockaway blow: knocked flying for 32 frames. */
 void player_take_knockaway_blow(struct object *player)
 {
-	player_knock_flying(0x1420u, player);
+	player_knock_flying(0x20u, player);
 }
 
-/* Knocks the player flying the way its hitter faces (x speed 0400), turned to it, in the state Y gives
-   (14, animation D3). */
-void player_knock_flying(uint16_t state_and_time, struct object *player)
+/* Knocks the player flying at 4 pixels a frame the way its hitter faces, turned to it, in the state and
+   for the time given. */
+void player_knock_flying(int8_t time, struct object *player)
 {
 	uint8_t attributes = 0;
-	uint16_t x_speed = 0;
+	int16_t x_speed = 0;
 
 	player->player.status |= 0x80u;
-	x_speed = 0x400u;
+	x_speed = 0x400;
 	attributes = 0u;
-	if ((OBJECT(player->hit_by)->attributes & 0x40u) != 0u)
+	if ((OBJECT(player->hit_by)->attributes & OBJECT_FACES_LEFT) != 0u)
 	{
-		x_speed = 0xFC00u;
-		attributes = 0x40u;
+		x_speed = -0x400;
+		attributes = OBJECT_FACES_LEFT;
 	}
 	player->x_speed = x_speed;
 	player->attributes = attributes;
 	player->z_fraction = 0u;
 	player->z_speed = 0;
-	player_hurt_stop_y(state_and_time, player, 0xD3u);
+	player_hurt_stop_y(0x14u, time, player, ANIMATION_RESTART | 0x53u);
 }
 
-/* A blow of strength 01: in the air knocked up; on the floor knocked flying or bounced away, by chance. */
+/* A heavy blow: in the air the player is knocked up; on the floor knocked flying or bounced away, by
+   chance. */
 void player_take_heavy_blow(struct object *player)
 {
-	if ((int16_t)player->floor_z < (int16_t)player->z)
+	if (player->floor_z < player->z)
 	{
 		player_knock_up(player);
 		return;
@@ -515,32 +501,32 @@ void player_take_heavy_blow(struct object *player)
 	player_bounce_away(player);
 }
 
-/* Bounced away up and back the way its hitter faces (state 19, animation D2), to turn round after. */
+/* Bounced away up and back the way its hitter faces, to turn round after. */
 void player_bounce_away(struct object *player)
 {
-	uint16_t speed = 0;
+	int16_t speed = 0;
 
 	player_set_in_air(player);
-	if ((OBJECT(player->hit_by)->attributes & 0x40u) != 0u)
+	if ((OBJECT(player->hit_by)->attributes & OBJECT_FACES_LEFT) != 0u)
 	{
-		player->attributes = 0x40u;
+		player->attributes = OBJECT_FACES_LEFT;
 		player->x_speed = (player->x_speed & 0xFFu) | 0xFC00u;
-		speed = 0x400u;
+		speed = 0x400;
 	}
 	else
 	{
 		player->attributes = 0u;
-		speed = 0x400u;
+		speed = 0x400;
 		player->x_speed = 0x400;
 	}
 	player->z_speed = speed;
 	player->y_speed = 0;
 	player->player.status |= 0x80u;
-	player_hurt(0x1900u, player, 0xD2u);
+	player_hurt(PLAYER_KNOCKED_UP_2, 0u, player, ANIMATION_RESTART | 0x52u);
 }
 
-/* Grabbed by an enemy (strength 02): held (state 1C, animation BF), with a blinking balloon the first 5
-   times in its record. */
+/* Grabbed by an enemy: held (60 frames when its life is at 4), with a blinking balloon the first 5 times
+   in its record. */
 void player_get_grabbed(struct object *player)
 {
 	struct object *holder = NULL;
@@ -549,81 +535,81 @@ void player_get_grabbed(struct object *player)
 	holder = OBJECT(player->player.holder);
 	holder->grabber.squeeze_step = 1u;
 	player_vars = PLAYER_VALUES(ram.running_player_values);
-	if ((int8_t)player_vars->grab_hints < 5)
+	if (player_vars->grab_hints < 5)
 	{
 		player_vars->grab_hints++;
 		player_start_effect(ADDRESS(player_vars), player, 5u);
 	}
 	if (player->vitality != 4u)
 	{
-		player_set_hurt_stopped(0x1C01u, player, 0xBFu);
+		player_set_hurt_stopped(PLAYER_HELD, 1u, player, ANIMATION_RESTART | 0x3Fu);
 		return;
 	}
-	player_set_hurt_stopped(0x1C3Cu, player, 0xBFu);
+	player_set_hurt_stopped(PLAYER_HELD, 0x3Cu, player, ANIMATION_RESTART | 0x3Fu);
 }
 
-/* A blow of strength 03: sound 5E, its voice, stunned for 60 frames (state 1B, animation D9). */
+/* A stunning blow: a sound, its voice, and stunned for 60 frames. */
 void player_take_stun_blow(struct object *player)
 {
-	vector_queue_sound(0x5E00u);
-	player_play_voice(player, 0x3F28u);
-	player_set_hurt_state(0x1B3Cu, player, 0xD9u);
+	vector_queue_sound(SOUND_PLAYER_STUNNED);
+	player_play_voice(player, VOICE_STUNNED);
+	player_set_hurt_state(0x1Bu, player, ANIMATION_RESTART | 0x59u);
 }
 
-/* A blow of strength 04: sound 5E, balloon 0, its voice, stunned for 60 frames (state 1A, animation D8). */
-void player_take_stun_blow_2(uint16_t kind, struct object *player)
+/* The other stunning blow: a sound, a speech balloon, its voice, and stunned for 60 frames. */
+void player_take_stun_blow_2(uint16_t effect_look, struct object *player)
 {
-	vector_queue_sound(0x5E00u);
-	player_show_balloon(kind, player, 0u);
-	player_play_voice(player, 0x3F04u);
-	player_set_hurt_state(0x1A3Cu, player, 0xD8u);
+	vector_queue_sound(SOUND_PLAYER_STUNNED);
+	player_show_balloon(effect_look, player, 0u);
+	player_play_voice(player, VOICE_STUNNED_HARD);
+	player_set_hurt_state(0x1Au, player, ANIMATION_RESTART | 0x58u);
 }
 
-/* Takes the player's flags back to visible and in the air only, then 03960A. */
-void player_set_hurt_state(uint16_t state_and_time, struct object *player, uint8_t animation)
+/* Keeps only the player's visible and in-air flags, then sets the reaction with it stopped. */
+void player_set_hurt_state(uint8_t state, struct object *player, uint8_t animation)
 {
-	player->flags &= 0x88u;
-	player_set_hurt_stopped(state_and_time, player, animation);
+	player->flags &= OBJECT_SHOWN | OBJECT_IN_AIR;
+	player_set_hurt_stopped(state, 0x3Cu, player, animation);
 }
 
-/* Sets the reaction's state and timer (Y) and animation (B), stopped, then flashes its palette and drops
+/* Sets the reaction's state, timer and animation, stops the player, then flashes its palette and drops
    what it holds. */
-void player_set_hurt_stopped(uint16_t state_and_time, struct object *player, uint8_t animation)
+void player_set_hurt_stopped(uint8_t state, int8_t time, struct object *player, uint8_t animation)
 {
-	player->player.player_state = (uint8_t)(state_and_time >> 8);
-	player->player.state_timer = (uint8_t)state_and_time;
+	player->player.player_state = state;
+	player->player.state_timer = time;
 	player->animation = animation;
 	player_stop(player);
 	player_hurt_flash(player);
 }
 
-/* Stops the player's x and y speeds and sets the reaction (039618). */
-void player_hurt_stop(uint16_t state_and_time, struct object *player, uint8_t animation)
+/* Stops the player's x and y speeds and sets the reaction. */
+void player_hurt_stop(uint8_t state, struct object *player, uint8_t animation)
 {
 	player->x_speed = 0;
-	player_hurt_stop_y(state_and_time, player, animation);
+	player_hurt_stop_y(state, 0u, player, animation);
 }
 
-/* Stops the player's y speed and sets the reaction (03961B). */
-void player_hurt_stop_y(uint16_t state_and_time, struct object *player, uint8_t animation)
+/* Stops the player's y speed and sets the reaction. */
+void player_hurt_stop_y(uint8_t state, int8_t time, struct object *player, uint8_t animation)
 {
 	player->y_speed = 0;
-	player_hurt(state_and_time, player, animation);
+	player_hurt(state, time, player, animation);
 }
 
-/* Sets the reaction's state and timer (Y) and animation (B), with its hurt voice and a spark, its
-   palette's flash, and drops what it holds. */
-void player_hurt(uint16_t state_and_time, struct object *player, uint8_t animation)
+/* Sets the reaction's state, timer and animation, with its hurt voice and a spark, the palette flash,
+   and drops what it holds. */
+void player_hurt(uint8_t state, int8_t time, struct object *player, uint8_t animation)
 {
-	player->flags &= 0x88u;
-	player->player.player_state = (uint8_t)(state_and_time >> 8);
-	player->player.state_timer = (uint8_t)state_and_time;
+	player->flags &= OBJECT_SHOWN | OBJECT_IN_AIR;
+	player->player.player_state = state;
+	player->player.state_timer = time;
 	player->animation = animation;
 	player_hurt_voice(player);
 	player_hurt_flash(player);
 }
 
-/* Flashes the player's palette, then 03962F. */
+/* Flashes the player's palette, then finishes the hurt: drops what it holds. */
 void player_hurt_flash(struct object *player)
 {
 	player_flash_palette(player);
@@ -636,9 +622,9 @@ void player_hurt_end(struct object *player)
 	struct object *held = NULL;
 
 	player->damage = 0u;
-	player->attack = 0u;
+	player->attack = HIT_NONE;
 	player->player.state_frames = 1u;
-	player->player.heavy_object_presses = 0u;
+	player->player.heavy_object_presses = 0;
 	held = OBJECT(player->player.held);
 	if (ADDRESS(held) == 0u)
 	{
@@ -648,11 +634,11 @@ void player_hurt_end(struct object *player)
 	player_drop_held(held, player);
 }
 
-/* Drops the object it carries (its step 06, stopped) unless it is a heavy object (strength FE), and its
-   box back to its body. */
+/* Drops the object it carries, unless it is a heavy one, and puts its box back to its body's; with
+   nothing in hand it breaks the team. */
 void player_drop_held(struct object *held, struct object *player)
 {
-	if ((uint8_t)(player->player.held >> 8) == 0u)
+	if ((player->player.held >> 8) == 0u)
 	{
 		player_break_team(player);
 		return;
@@ -673,37 +659,31 @@ void player_drop_held(struct object *held, struct object *player)
 void player_break_team(struct object *player)
 {
 	uint32_t no_crash = 0, blocked_ahead = 0;
-	uint8_t life_lost = 0, state_value = 0, teamed = 0, timer_value = 0, vitality = 0;
+	uint8_t life_lost = 0, last_life = 0, life_now = 0, vitality_2 = 0;
+	int8_t teamed = 0, timer_value = 0;
 	struct object *partner = NULL;
-	uint8_t last_life = 0, life_now = 0, vitality_2 = 0;
-	uint16_t state_and_timer = 0;
-	uint32_t player_state_halfword = 0, player_state_halfword_2 = 0;
 
 	teamed = player->player.teamed;
-	player->player.teamed = 0u;
-	if ((int8_t)teamed >= 0)
+	player->player.teamed = 0;
+	if (teamed >= 0)
 	{
 		player_check_motion(player);
 		return;
 	}
 	partner = OBJECT(player->player.partner);
 	player_team_release(partner, player);
-	state_and_timer = ((player->player.player_state << 8) | player->player.state_timer);
-	timer_value = (uint8_t)state_and_timer;
-	state_value = (uint8_t)(state_and_timer >> 8);
-	if (state_value != 0x1Cu)
+	timer_value = player->player.state_timer;
+	if (player->player.player_state != PLAYER_HELD)
 	{
-		player_state_halfword = state_and_timer;
-		partner->player.player_state = (uint8_t)(player_state_halfword >> 8);
-		partner->player.state_timer = (uint8_t)player_state_halfword;
+		partner->player.player_state = player->player.player_state;
+		partner->player.state_timer = player->player.state_timer;
 		partner->animation = player->animation;
 	}
 	else
 	{
-		partner->animation = 0x80u;
-		player_state_halfword_2 = timer_value & 0xFFu;
-		partner->player.player_state = (uint8_t)(player_state_halfword_2 >> 8);
-		partner->player.state_timer = (uint8_t)player_state_halfword_2;
+		partner->animation = ANIMATION_RESTART;
+		partner->player.player_state = 0u;
+		partner->player.state_timer = timer_value;
 	}
 	partner->flags = player->flags;
 	player_team_follow(partner, player);
@@ -717,9 +697,8 @@ void player_break_team(struct object *player)
 		return;
 	}
 	vitality_2 = partner->vitality;
-	vitality = life_lost + vitality_2;
+	partner->vitality = life_lost + vitality_2;
 	if (life_lost <= (uint8_t)(life_lost + vitality_2))
-		vitality = 0u;
-	partner->vitality = vitality;
+		partner->vitality = 0u;
 	player_check_motion(player);
 }

@@ -11,13 +11,13 @@
  */
 #include "game.h"
 
-/* Beaten: cries out (sound 6300) and runs off to the left. */
+/* Beaten: cries out and runs off to the left. */
 void rabbit_beaten(struct object *object)
 {
-	vector_queue_sound(0x6300u);
+	vector_queue_sound(SOUND_HIT);
 	object->x_speed = -0x200;
-	object->animation = 0x81u;
-	object->state = 0xFDu;
+	object->animation = ANIMATION_RESTART | 1u;
+	object->state = RABBIT_WAIT;
 	face_movement(object);
 }
 
@@ -26,10 +26,10 @@ void rabbit_hit_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case RABBIT_HIT:
 		rabbit_hit(object);
 		return;
-	case 1:
+	case RABBIT_HIT_END:
 		rabbit_hit_end(object);
 		return;
 	}
@@ -39,7 +39,7 @@ void rabbit_hit_steps(struct object *object)
 /* Shows its hit animation for 64 frames. */
 void rabbit_hit(struct object *object)
 {
-	object->animation = 0x82u;
+	object->animation = ANIMATION_RESTART | 2u;
 	object->timer = 0x40u;
 	object->action_step++;
 	rabbit_wait();
@@ -53,19 +53,15 @@ void rabbit_wait(void)
 /* After its hit animation, stands again. */
 void rabbit_hit_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->flags = 0xC0u;
-		object->state = 1u;
-		object->animation = 0x80u;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+		object->state = RABBIT_STAND;
+		object->animation = ANIMATION_RESTART;
 	}
 }
 
-/* Sets up the kind 95 character. */
+/* Sets up the rabbit and has it stand. */
 void rabbit_start(struct object *object)
 {
 	vector_object_setup(object, rabbit_setup);

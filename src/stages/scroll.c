@@ -20,35 +20,35 @@ void stage_scroll(void)
 	screen_shake();
 	switch (ram.game_step & 0x7Fu)
 	{
-	case 0:
-	case 3:
-	case 5:
-	case 0xA:
-	case 0xC:
-	case 0xE:
-	case 0x10:
+	case STEP_PORTRAITS:
+	case STEP_BONUS_1:
+	case STEP_STORY_2:
+	case STEP_STORY_3:
+	case STEP_BONUS_2:
+	case STEP_STORY_4:
+	case STEP_ENDING:
 		stage_scroll_none();
 		return;
-	case 1:
+	case STEP_STORY_1:
 		story_1_scroll();
 		return;
-	case 2:
-	case 4:
-	case 6:
-	case 8:
-	case 0xF:
+	case STEP_STAGE_1:
+	case STEP_STAGE_2:
+	case STEP_STAGE_3_FOREST:
+	case STEP_STAGE_4:
+	case STEP_STAGE_8:
 		stage_follow_camera();
 		return;
-	case 7:
+	case STEP_STAGE_3_CEMETERY:
 		cemetery_scroll_update();
 		return;
-	case 9:
+	case STEP_STAGE_5:
 		stage_5_scroll();
 		return;
-	case 0xB:
+	case STEP_STAGE_6:
 		dreamland_scroll();
 		return;
-	case 0xD:
+	case STEP_STAGE_7:
 		stage_7_scroll();
 		return;
 	}
@@ -66,45 +66,46 @@ void cemetery_scroll_update(void)
 {
 	switch (ram.stage_scroll_step & 0x7Fu)
 	{
-	case 0:
+	case CEMETERY_SCROLL_START:
 		cemetery_scroll_start();
 		return;
-	case 1:
+	case CEMETERY_SCROLL_SPEED_UP:
 		cemetery_scroll_speed_up();
 		return;
-	case 2:
+	case CEMETERY_SCROLL_CRUISE:
 		cemetery_scroll_cruise();
 		return;
-	case 3:
+	case CEMETERY_SCROLL_SLOW_DOWN:
 		cemetery_scroll_slow_down();
 		return;
-	case 4:
+	case CEMETERY_PUT_IN_BOSS:
 		cemetery_put_in_boss();
 		return;
-	case 5:
+	case CEMETERY_FOLLOW_CAMERA:
 		cemetery_follow_camera();
 		return;
 	}
 	unreachable();
 }
 
-/* The cemetery's step 0: makes layer B the camera's main layer, queues sound 5A00 and the next part's
+/* The cemetery's first step: makes layer B the camera's main layer, plays a sound and the next part's
    music, and goes on. */
 void cemetery_scroll_start(void)
 {
 	ram.layer_a_edges_on = 1u;
 	ram.layer_rows_on = 1u;
 	ram.camera_main_layer = 1u;
-	vector_queue_sound(0x5A00u);
+	vector_queue_sound(SOUND_HEAVY_MOVEMENT);
 	ram.stage_part++;
 	vector_play_scene_music();
 	ram.stage_scroll_step++;
 }
 
-/* The cemetery's step 1: scrolls up, the speed growing every other frame up to 0090. */
+/* The cemetery's second step: scrolls up, the speed growing every other frame up to 144 256ths of a
+   pixel a frame. */
 void cemetery_scroll_speed_up(void)
 {
-	uint16_t speed = 0;
+	int16_t speed = 0;
 
 	if ((ram.frame_count & 1u) != 0u)
 	{
@@ -112,9 +113,9 @@ void cemetery_scroll_speed_up(void)
 		return;
 	}
 	speed = ram.cemetery_scroll_speed + 1u;
-	if ((int16_t)speed >= 0x90)
+	if (speed >= 0x90)
 	{
-		ram.cemetery_scroll_speed = 0x90u;
+		ram.cemetery_scroll_speed = 0x90;
 		ram.stage_scroll_step++;
 		cemetery_scroll_up();
 		return;
@@ -123,7 +124,7 @@ void cemetery_scroll_speed_up(void)
 	cemetery_scroll_up();
 }
 
-/* The cemetery's step 2: scrolls up until past 04E0. */
+/* The cemetery's third step: scrolls up until near the top of the climb, where it starts slowing down. */
 void cemetery_scroll_cruise(void)
 {
 	cemetery_scroll_up();
@@ -131,44 +132,36 @@ void cemetery_scroll_cruise(void)
 		ram.stage_scroll_step++;
 }
 
-/* The cemetery's step 3: slows down; at 0500 stops there, lays 6 rows of 9 cells of floor in the floor
-   map and queues sound 5B00. */
+/* The cemetery's fourth step: slows down; at the top stops, lays 6 rows of 9 cells of floor in the floor
+   map and plays a sound. */
 void cemetery_scroll_slow_down(void)
 {
 	struct floor_map_cell *tile = NULL;
 	struct floor_map_cell *row_start = NULL;
-	uint8_t cells_left = 0, rows_left = 0;
 
 	ram.cemetery_scroll_speed--;
 	cemetery_scroll_up();
 	if ((int16_t)ram.cemetery_scroll < 0x500)
 		return;
-	ram.cemetery_scroll_speed = 0u;
+	ram.cemetery_scroll_speed = 0;
 	ram.layer_a_scroll_y = 0x500u;
 	ram.cemetery_scroll = 0x500u;
-	tile = FLOOR_MAP_CELL(ADDRESS(&ram.floor_map) + 0x460u);
-	ram.cemetery_floor_rows_left = 6u;
-	do
+	tile = FLOOR_MAP_CELL(FLOOR_AT(32, 17));
+	for (ram.cemetery_floor_rows_left = 6u; ram.cemetery_floor_rows_left != 0u; ram.cemetery_floor_rows_left--)
 	{
-		ram.cemetery_floor_cells_left = 9u;
 		row_start = tile;
-		do
+		for (ram.cemetery_floor_cells_left = 9u; ram.cemetery_floor_cells_left != 0u; ram.cemetery_floor_cells_left--)
 		{
 			tile->value = 0x10u;
 			tile = AFTER(tile, 1);
-			cells_left = ram.cemetery_floor_cells_left;
-			ram.cemetery_floor_cells_left = cells_left - 1u;
-		} while (cells_left != 1u);
+		}
 		tile = AFTER(row_start, 64);
-		rows_left = ram.cemetery_floor_rows_left;
-		ram.cemetery_floor_rows_left = rows_left - 1u;
-	} while (rows_left != 1u);
-	vector_queue_sound(0x5B00u);
+	}
+	vector_queue_sound(SOUND_SCROLL_SLOWS_DOWN);
 	ram.stage_scroll_step++;
 }
 
-/* The cemetery's step 4: once 2 enemies or fewer are left, puts in stage 3's boss (list 0 type 3E) and
-   its door (list 1 type ED). */
+/* The cemetery's fifth step: once 2 enemies or fewer are left, puts in stage 3's boss and its door. */
 void cemetery_put_in_boss(void)
 {
 	uint32_t slot_found = 0;
@@ -183,8 +176,8 @@ void cemetery_put_in_boss(void)
 	ram.stage_scroll_step++;
 }
 
-/* The cemetery's step 5: the camera follows the stage's record, with both layers' x offset at 0130 and
-   layer A's second y offset at FF00. */
+/* The cemetery's last step: the camera follows the stage's path, with both layers and layer A's second y
+   at their fixed offsets. */
 void cemetery_follow_camera(void)
 {
 	camera_update();
@@ -197,19 +190,19 @@ void cemetery_follow_camera(void)
    stage_3_part_2_layer_offsets; the players can not push the camera meanwhile. */
 void cemetery_scroll_up(void)
 {
-	uint16_t offset_y = 0;
+	int16_t offset_y = 0;
 	const struct layer_offset_step *offset_record = NULL;
 	uint32_t moved_cemetery_y = 0;
 
-	offset_record = &stage_3_part_2_layer_offsets[(int8_t)(ram.cemetery_layer_offset_step << 2) / 4];
+	offset_record = &stage_3_part_2_layer_offsets[ram.cemetery_layer_offset_step];
 	offset_y = offset_record->offset_y;
-	if ((int16_t)offset_record->until <= (int16_t)ram.layer_a_scroll_y)
+	if (offset_record->until <= (int16_t)ram.layer_a_scroll_y)
 	{
 		ram.cemetery_layer_offset_step++;
 		offset_y = offset_record[1].until;
 	}
 	ram.layer_a_offset_y = offset_y;
-	moved_cemetery_y = (((uint32_t)ram.cemetery_scroll << 8) | ram.cemetery_scroll_fraction) + ram.cemetery_scroll_speed;
+	moved_cemetery_y = ((ram.cemetery_scroll << 8) | ram.cemetery_scroll_fraction) + (uint16_t)ram.cemetery_scroll_speed;
 	ram.layer_a_scroll_y = moved_cemetery_y >> 8;
 	ram.layer_a_scroll_y_fraction = moved_cemetery_y;
 	ram.cemetery_scroll = moved_cemetery_y >> 8;
@@ -222,36 +215,32 @@ void cemetery_scroll_up(void)
    to its next part at each of 8 places. */
 void stage_5_scroll(void)
 {
-	uint8_t step_offset = 0;
 	const uint16_t *part = NULL;
 
 	camera_update();
-	step_offset = ram.stage_scroll_step << 1;
-	part = &stage_5_scroll_parts[(int8_t)(step_offset << 1) / 2];
-	switch ((int8_t)step_offset)
+	part = &stage_5_scroll_parts[ram.stage_scroll_step * 2];
+	switch (ram.stage_scroll_step)
 	{
-	case 0:
-	case 2:
-	case 4:
-	case 6:
-	case 8:
-	case 10:
-	case 12:
-	case 14:
+	case STAGE_5_NEXT_PART:
+	case STAGE_5_NEXT_PART_2:
+	case STAGE_5_NEXT_PART_3:
+	case STAGE_5_NEXT_PART_4:
+	case STAGE_5_NEXT_PART_5:
+	case STAGE_5_NEXT_PART_6:
+	case STAGE_5_NEXT_PART_7:
+	case STAGE_5_NEXT_PART_8:
 		stage_5_next_part(part);
 		return;
-	case 16:
+	case STAGE_5_SCROLL_END:
 		stage_5_scroll_end();
 		return;
 	}
 	unreachable();
 }
 
-/* When the camera's x reaches the part's place (0370, 03C5, 041A, 0470, 04B0, 0500, 0550, 05A0), moves
-   to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
+/* When the camera's x reaches the part's place, moves to the stage's next part and plays its sound. */
 void stage_5_next_part(const uint16_t *part)
 {
-	uint16_t start_camera_x = 0;
 	const uint16_t *part_x_at = NULL;
 
 	part_x_at = part;
@@ -259,8 +248,7 @@ void stage_5_next_part(const uint16_t *part)
 	{
 		ram.stage_scroll_step++;
 		ram.stage_part++;
-		start_camera_x = (int16_t)part_x_at[1];
-		vector_queue_sound(start_camera_x);
+		vector_queue_sound(part_x_at[1]);
 	}
 }
 
@@ -269,7 +257,8 @@ void stage_5_scroll_end(void)
 {
 }
 
-/* Stage 7, step 0: when the camera's x reaches 0610, moves to the stage's next part and its music. */
+/* Stage 7's first scroll step: when the camera's x reaches 1,552 pixels, moves to the stage's next part
+   and its music. */
 void stage_7_next_part(void)
 {
 	if ((int16_t)ram.camera_x >= 0x610)
@@ -295,10 +284,10 @@ void story_1_scroll(void)
 {
 	uint32_t moved_layer_a_x = 0, moved_layer_a_y = 0;
 
-	moved_layer_a_x = (((uint32_t)ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) + ram.camera_x_speed;
+	moved_layer_a_x = ((ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) + ram.camera_x_speed;
 	ram.layer_a_scroll_x = moved_layer_a_x >> 8;
 	ram.layer_a_scroll_x_fraction = moved_layer_a_x;
-	moved_layer_a_y = (((uint32_t)ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) + ram.camera_y_speed;
+	moved_layer_a_y = ((ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) + ram.camera_y_speed;
 	ram.layer_a_scroll_y = moved_layer_a_y >> 8;
 	ram.layer_a_scroll_y_fraction = moved_layer_a_y;
 }
@@ -308,10 +297,10 @@ void screen_shake(void)
 {
 	switch (ram.screen_shake_on & 0x7Fu)
 	{
-	case 0:
+	case SCREEN_SHAKE_NONE:
 		screen_shake_none();
 		return;
-	case 1:
+	case SCREEN_SHAKE_BY_KIND:
 		screen_shake_by_kind();
 		return;
 	}
@@ -340,9 +329,9 @@ void screen_shake_by_kind(void)
    other way, until the kind's length (screen_shake_lengths), then ends the shake. */
 void screen_shake_advance(void)
 {
-	uint16_t shaken_scroll_x = 0;
 	const struct shake_step *shake = NULL;
-	uint16_t pixels = 0, back_pixels = 0;
+	uint16_t back_pixels = 0;
+	int16_t pixels = 0;
 	uint32_t moved_layer_a_x = 0, moved_layer_b_x = 0;
 
 	if (ram.screen_shake_frame != 1u)
@@ -351,63 +340,56 @@ void screen_shake_advance(void)
 		return;
 	}
 	ram.screen_shake_frame = 0u;
-	shake = &screen_shake_steps[(uint8_t)((ram.screen_shake_step & 7u) << 1) / 2];
+	shake = &screen_shake_steps[ram.screen_shake_step & 7u];
 	pixels = (((uint8_t)shake->pixels << 8) | shake->fraction);
-	moved_layer_a_x = (((uint32_t)ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) + (int16_t)pixels;
+	moved_layer_a_x = ((ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) + pixels;
 	ram.layer_a_scroll_x = moved_layer_a_x >> 8;
 	ram.layer_a_scroll_x_fraction = moved_layer_a_x;
-	moved_layer_b_x = (((uint32_t)ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + (int16_t)pixels;
+	moved_layer_b_x = ((ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + pixels;
 	ram.layer_b_scroll_x = moved_layer_b_x >> 8;
 	ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 	back_pixels = (int8_t)-shake->pixels;
-	shaken_scroll_x = back_pixels + ram.sprite_scroll_x;
-	ram.sprite_scroll_x = shaken_scroll_x;
-	place_sprites_x(shaken_scroll_x);
-	ram.screen_shake_step++;
-	if (ram.screen_shake_step != screen_shake_lengths[(int8_t)ram.screen_shake_kind])
+	ram.sprite_scroll_x += back_pixels;
+	place_sprites_x(ram.sprite_scroll_x);
+	if (++ram.screen_shake_step != screen_shake_lengths[ram.screen_shake_kind])
 	{
 		ram.screen_shake_frame++;
 		return;
 	}
 	ram.screen_shake_step = 0u;
-	ram.screen_shake_on = 0u;
+	ram.screen_shake_on = SCREEN_SHAKE_NONE;
 	ram.screen_shake_kind = 0u;
 }
 
-/* Moves the camera: takes the players' push into the move (unless held), applies the stage record
-   entry's x and y limits, moves the camera and the layers, takes the entry's flags (direct page A9, AA,
-   9C, 9D, 92), moves to the next entry when a check says so, and caps the x move at 0300. */
+/* Moves the camera and layers by the players' push (unless held) within the current camera entry's
+   limits, takes the entry's layer and scroll flags, advances the entry when due and caps fast x speed at
+   3 pixels a frame. */
 void camera_update(void)
 {
 	const struct camera_check *checks = NULL;
 	const struct camera_scroll *scroll = NULL;
-	uint16_t old_x_speed = 0, pushed_x_speed = 0, old_y_speed = 0, pushed_y_speed = 0, fast_x_speed = 0;
 	uint32_t moved_camera_x = 0, moved_camera_y = 0;
 
 	if (ram.camera_x_held != 0u)
 		ram.players_push_x = 0;
 	if (ram.camera_y_held != 0u)
 		ram.players_push_y = 0;
-	if ((uint16_t)ram.players_push_x != 0u && ram.players_push_x >= 0)
+	if (ram.players_push_x != 0u && ram.players_push_x >= 0)
 		ram.camera_wait_frames = 0u;
 	ram.camera_entry_advance = 0u;
-	checks = DATA_LIST(struct camera_check, CAMERA_ENTRY(ram.stage_record_entry)->data);
-	old_x_speed = ram.camera_x_speed;
-	pushed_x_speed = old_x_speed + ram.players_push_x;
-	ram.camera_x_speed = pushed_x_speed;
-	old_y_speed = ram.camera_y_speed;
-	pushed_y_speed = old_y_speed - ram.players_push_y;
-	ram.camera_y_speed = pushed_y_speed;
+	checks = LIST_OF(STAGES_DATA, struct camera_check, DATA_OF(STAGES_DATA, struct camera_entry, ram.stage_record_entry)->data);
+	ram.camera_x_speed += ram.players_push_x;
+	ram.camera_y_speed -= ram.players_push_y;
 	camera_check_x(checks);
-	checks = DATA_LIST(struct camera_check, CAMERA_ENTRY(ram.stage_record_entry)->data);
+	checks = LIST_OF(STAGES_DATA, struct camera_check, DATA_OF(STAGES_DATA, struct camera_entry, ram.stage_record_entry)->data);
 	camera_check_y(checks + 2);
-	moved_camera_x = (((uint32_t)ram.camera_x << 8) | ram.camera_x_fraction) + ram.camera_x_speed;
+	moved_camera_x = ((ram.camera_x << 8) | ram.camera_x_fraction) + ram.camera_x_speed;
 	ram.camera_x = moved_camera_x >> 8;
 	ram.camera_x_fraction = moved_camera_x;
-	moved_camera_y = (((uint32_t)ram.camera_y << 8) | ram.camera_y_fraction) + ram.camera_y_speed;
+	moved_camera_y = ((ram.camera_y << 8) | ram.camera_y_fraction) + ram.camera_y_speed;
 	ram.camera_y = moved_camera_y >> 8;
 	ram.camera_y_fraction = moved_camera_y;
-	scroll = CAMERA_SCROLL(CAMERA_ENTRY(ram.stage_record_entry)->data + 12u);
+	scroll = DATA_OF(STAGES_DATA, struct camera_scroll, DATA_OF(STAGES_DATA, struct camera_entry, ram.stage_record_entry)->data + 12u);
 	camera_scroll_layers(scroll);
 	ram.layer_a_edges_on = scroll->layer_a_edges;
 	ram.layer_b_edges_on = scroll->layer_b_edges;
@@ -418,8 +400,7 @@ void camera_update(void)
 		ram.stage_record_entry += 4u;
 	if (ram.draw_all_layer_edges == 0u && ram.layer_columns_on != 0u)
 	{
-		fast_x_speed = ram.camera_x_speed;
-		if ((int16_t)fast_x_speed >= 0x300)
+		if (ram.camera_x_speed >= 0x300)
 			ram.camera_x_speed = 0x300;
 	}
 	ram.players_push_x = 0;
@@ -435,19 +416,19 @@ void camera_check_x(const struct camera_check *entry_data)
 		entry_data++;
 		switch (entry_data->kind & 0x7Fu)
 		{
-		case 0:
+		case CAMERA_STOP_AT_X_LEFT:
 			camera_stop_at_x_left(entry_data);
 			break;
-		case 1:
+		case CAMERA_DROP_PUSH_X:
 			camera_drop_push_x();
 			break;
-		case 2:
+		case CAMERA_X_FREE_LEFT:
 			camera_x_free_left();
 			break;
-		case 3:
+		case CAMERA_X_FOLLOWS_Y_DOWN:
 			camera_x_follows_y_down(entry_data);
 			break;
-		case 4:
+		case CAMERA_X_FOLLOWS_Y_UP:
 			camera_x_follows_y_up(entry_data);
 			break;
 		}
@@ -455,19 +436,19 @@ void camera_check_x(const struct camera_check *entry_data)
 	}
 	switch (entry_data->kind & 0x7Fu)
 	{
-	case 0:
+	case CAMERA_STOP_AT_X:
 		camera_stop_at_x(entry_data);
 		break;
-	case 1:
+	case CAMERA_DROP_PUSH_X:
 		camera_drop_push_x();
 		break;
-	case 2:
+	case CAMERA_NEXT_ENTRY_AT_X:
 		camera_next_entry_at_x();
 		break;
-	case 3:
+	case CAMERA_X_FOLLOWS_Y_DOWN:
 		camera_x_follows_y_down(entry_data);
 		break;
-	case 4:
+	case CAMERA_X_FOLLOWS_Y_UP:
 		camera_x_follows_y_up(entry_data);
 		break;
 	}
@@ -476,7 +457,7 @@ void camera_check_x(const struct camera_check *entry_data)
 /* Moving right: the move is cut so that the camera stops at the check's x. */
 void camera_stop_at_x(const struct camera_check *check)
 {
-	if ((int16_t)check->place <= (int16_t)((ram.camera_x_speed + (((uint32_t)ram.camera_x << 8) | ram.camera_x_fraction)) >> 8))
+	if (check->place <= (int16_t)((ram.camera_x_speed + ((ram.camera_x << 8) | ram.camera_x_fraction)) >> 8))
 		ram.camera_x_speed = (check->place_low << 8) - (((ram.camera_x & 0xFFu) << 8) | ram.camera_x_fraction);
 }
 
@@ -488,17 +469,14 @@ void camera_next_entry_at_x(void)
 
 	if (ram.camera_x_held == 0u)
 		ram.camera_wait_frames++;
-	moved_camera_x = ram.camera_x_speed + (((uint32_t)ram.camera_x << 8) | ram.camera_x_fraction);
-	if (CAMERA_ENTRY(ram.stage_record_entry)->x <= (((moved_camera_x >> 8) & 0xFF00u) | (uint8_t)(moved_camera_x >> 8)))
+	moved_camera_x = ram.camera_x_speed + ((ram.camera_x << 8) | ram.camera_x_fraction);
+	if (DATA_OF(STAGES_DATA, struct camera_entry, ram.stage_record_entry)->x <= (((moved_camera_x >> 8) & 0xFF00u) | (uint8_t)(moved_camera_x >> 8)))
 		camera_next_entry();
 }
 
 /* The x move follows the y move going down, scaled by the check's ratio (the players' x push dropped). */
 void camera_x_follows_y_down(const struct camera_check *check)
 {
-	uint8_t ratio = 0;
-	uint16_t x_move = 0;
-
 	camera_drop_push_x();
 	if (ram.camera_y_speed < 0)
 	{
@@ -506,17 +484,12 @@ void camera_x_follows_y_down(const struct camera_check *check)
 		return;
 	}
 	ram.camera_scaled_move = ram.camera_y_speed;
-	ratio = check->ratio;
-	x_move = camera_scale_move(ratio);
-	ram.camera_x_speed = x_move;
+	ram.camera_x_speed = camera_scale_move(check->ratio);
 }
 
 /* The x move follows the y move going up, scaled by the check's ratio (the players' x push dropped). */
 void camera_x_follows_y_up(const struct camera_check *check)
 {
-	uint8_t ratio = 0;
-	uint16_t x_move = 0;
-
 	camera_drop_push_x();
 	if (ram.camera_y_speed >= 0)
 	{
@@ -524,9 +497,7 @@ void camera_x_follows_y_up(const struct camera_check *check)
 		return;
 	}
 	ram.camera_scaled_move = -ram.camera_y_speed;
-	ratio = check->ratio;
-	x_move = camera_scale_move(ratio);
-	ram.camera_x_speed = x_move;
+	ram.camera_x_speed = camera_scale_move(check->ratio);
 }
 
 /* Moving left: no check. */
@@ -537,7 +508,7 @@ void camera_x_free_left(void)
 /* Moving left: the move is cut so that the camera stops at the check's x. */
 void camera_stop_at_x_left(const struct camera_check *check)
 {
-	if ((int16_t)((ram.camera_x_speed + (((uint32_t)ram.camera_x << 8) | ram.camera_x_fraction)) >> 8) <= (int16_t)check->place)
+	if ((int16_t)((ram.camera_x_speed + ((ram.camera_x << 8) | ram.camera_x_fraction)) >> 8) <= check->place)
 		ram.camera_x_speed = (check->place_low << 8) - (((ram.camera_x & 0xFFu) << 8) | ram.camera_x_fraction);
 }
 
@@ -555,16 +526,16 @@ void camera_check_y(const struct camera_check *entry_data)
 		entry_data++;
 		switch (entry_data->kind & 0x7Fu)
 		{
-		case 0:
+		case CAMERA_Y_FREE_UP:
 			camera_y_free_up();
 			break;
-		case 1:
+		case CAMERA_STOP_AT_Y_UP:
 			camera_stop_at_y_up(entry_data);
 			break;
-		case 2:
+		case CAMERA_DROP_PUSH_Y:
 			camera_drop_push_y();
 			break;
-		case 3:
+		case CAMERA_Y_FREE:
 			camera_y_free();
 			break;
 		}
@@ -572,16 +543,16 @@ void camera_check_y(const struct camera_check *entry_data)
 	}
 	switch (entry_data->kind & 0x7Fu)
 	{
-	case 0:
+	case CAMERA_Y_FREE_DOWN:
 		camera_y_free_down();
 		break;
-	case 1:
+	case CAMERA_STOP_AT_Y:
 		camera_stop_at_y(entry_data);
 		break;
-	case 2:
+	case CAMERA_DROP_PUSH_Y:
 		camera_drop_push_y();
 		break;
-	case 3:
+	case CAMERA_Y_FREE:
 		camera_y_free();
 		break;
 	}
@@ -600,7 +571,7 @@ void camera_y_free_up(void)
 /* Moving down: the move is cut so that the camera stops at the check's y. */
 void camera_stop_at_y(const struct camera_check *check)
 {
-	if ((int16_t)check->place <= (int16_t)((ram.camera_y_speed + (((uint32_t)ram.camera_y << 8) | ram.camera_y_fraction)) >> 8))
+	if (check->place <= (int16_t)((ram.camera_y_speed + ((ram.camera_y << 8) | ram.camera_y_fraction)) >> 8))
 		ram.camera_y_speed = (check->place_low << 8) - (((ram.camera_y & 0xFFu) << 8) | ram.camera_y_fraction);
 }
 
@@ -612,7 +583,7 @@ void camera_y_free(void)
 /* Moving up: the move is cut so that the camera stops at the check's y. */
 void camera_stop_at_y_up(const struct camera_check *check)
 {
-	if ((int16_t)((ram.camera_y_speed + (((uint32_t)ram.camera_y << 8) | ram.camera_y_fraction)) >> 8) <= (int16_t)check->place)
+	if ((int16_t)((ram.camera_y_speed + ((ram.camera_y << 8) | ram.camera_y_fraction)) >> 8) <= check->place)
 		ram.camera_y_speed = (check->place_low << 8) - (((ram.camera_y & 0xFFu) << 8) | ram.camera_y_fraction);
 }
 
@@ -626,29 +597,20 @@ void camera_drop_push_y(void)
    and sets the layers' offsets to the side the new tiles come in from. */
 void camera_scroll_layers(const struct camera_scroll *entry_data)
 {
-	uint8_t main_layer = 0, ratio = 0;
-	uint16_t layer_x_move = 0, layer_y_move = 0;
+	uint8_t ratio = 0;
 	const struct layer_scroll *scroll = NULL;
-	uint16_t main_layer_move_x = 0, main_layer_move_y = 0, x_move_to_scale = 0, y_move_to_scale = 0;
 
-	main_layer = entry_data->main_layer;
-	ram.camera_main_layer = main_layer;
-	scroll = LAYER_SCROLL(layer_scroll_records[(int8_t)(main_layer << 1) / 2]);
-	main_layer_move_x = ram.camera_x_speed;
-	ram.layer_move_x = main_layer_move_x;
-	main_layer_move_y = ram.camera_y_speed;
-	ram.layer_move_y = main_layer_move_y;
+	ram.camera_main_layer = entry_data->main_layer;
+	scroll = layer_scroll_records[ram.camera_main_layer];
+	ram.layer_move_x = ram.camera_x_speed;
+	ram.layer_move_y = ram.camera_y_speed;
 	layer_scroll_move(scroll);
-	scroll = LAYER_SCROLL(layer_scroll_records[(ram.camera_main_layer + 1u) & 1u]);
-	x_move_to_scale = ram.camera_x_speed;
-	ram.camera_scaled_move = x_move_to_scale;
+	scroll = layer_scroll_records[(ram.camera_main_layer + 1u) & 1u];
+	ram.camera_scaled_move = ram.camera_x_speed;
 	ratio = entry_data->ratio;
-	layer_x_move = camera_scale_move(ratio);
-	ram.layer_move_x = layer_x_move;
-	y_move_to_scale = ram.camera_y_speed;
-	ram.camera_scaled_move = y_move_to_scale;
-	layer_y_move = camera_scale_move(ratio);
-	ram.layer_move_y = layer_y_move;
+	ram.layer_move_x = camera_scale_move(ratio);
+	ram.camera_scaled_move = ram.camera_y_speed;
+	ram.layer_move_y = camera_scale_move(ratio);
 	layer_scroll_move(scroll);
 	ram.layer_a_offset_x = 0u;
 	ram.layer_b_offset_x = 0u;
@@ -657,28 +619,27 @@ void camera_scroll_layers(const struct camera_scroll *entry_data)
 		ram.layer_a_offset_x = 0x160u;
 		ram.layer_b_offset_x = 0x160u;
 	}
-	ram.layer_a_offset_y = 0u;
+	ram.layer_a_offset_y = 0;
 	ram.layer_b_offset_y = 0u;
 	if (ram.camera_y_speed >= 0)
 	{
-		ram.layer_a_offset_y = 0xE0u;
+		ram.layer_a_offset_y = 0xE0;
 		ram.layer_b_offset_y = 0xE0u;
 	}
 }
 
-/* Adds F2 to the layer's x scroll and F4 to its y scroll, through the addresses of its layer_scroll
-   record. */
+/* Adds the layer's x and y move to the two scroll positions its layer_scroll record points to. */
 void layer_scroll_move(const struct layer_scroll *scroll)
 {
 	struct scroll_axis *x_variable = NULL, *y_variable = NULL;
 	uint32_t moved_x = 0, moved_y = 0;
 
 	x_variable = SCROLL_AXIS(scroll->x);
-	moved_x = ram.layer_move_x + (((uint32_t)x_variable->position << 8) | x_variable->fraction);
+	moved_x = ram.layer_move_x + ((x_variable->position << 8) | x_variable->fraction);
 	x_variable->position = moved_x >> 8;
 	x_variable->fraction = moved_x;
 	y_variable = SCROLL_AXIS(scroll->y);
-	moved_y = ram.layer_move_y + (((uint32_t)y_variable->position << 8) | y_variable->fraction);
+	moved_y = ram.layer_move_y + ((y_variable->position << 8) | y_variable->fraction);
 	y_variable->position = moved_y >> 8;
 	y_variable->fraction = moved_y;
 }
@@ -690,21 +651,21 @@ void camera_next_entry(void)
 	const struct camera_entry *entry = NULL;
 
 	ram.stage_record_entry += 4u;
-	entry = DATA_LIST(struct camera_entry, ram.stage_record_entry);
-	entry_data = CAMERA_CHECK(entry->data);
+	entry = LIST_OF(STAGES_DATA, struct camera_entry, ram.stage_record_entry);
+	entry_data = DATA_OF(STAGES_DATA, struct camera_check, entry->data);
 	switch (entry_data->kind & 0x7Fu)
 	{
-	case 0:
-	case 2:
+	case CAMERA_ENTRY_START_NONE:
+	case CAMERA_ENTRY_START_NONE_2:
 		camera_entry_start_none();
 		return;
-	case 1:
+	case CAMERA_MOVE_TO_LAST_ENTRY_X:
 		camera_move_to_last_entry_x(entry);
 		return;
-	case 3:
+	case CAMERA_ENTRY_START_GOING_UP:
 		camera_entry_start_going_up(entry);
 		return;
-	case 4:
+	case CAMERA_ENTRY_START_GOING_DOWN:
 		camera_entry_start_going_down(entry);
 		return;
 	}
@@ -716,8 +677,8 @@ void camera_entry_start_none(void)
 {
 }
 
-/* An entry's start: going up, the y move dropped; keeps the camera's y in direct page 9F and sets the x
-   move onto the last entry's x. */
+/* Start of a camera entry going up: drops an upward push on y, keeps the camera's y and sets the x move
+   onto the last entry's x. */
 void camera_entry_start_going_up(const struct camera_entry *entry)
 {
 	if (ram.camera_y_speed < 0)
@@ -726,7 +687,7 @@ void camera_entry_start_going_up(const struct camera_entry *entry)
 	camera_move_to_last_entry_x(entry);
 }
 
-/* An entry's start: going down, the y move dropped; keeps the camera's y in direct page 9F and sets the
+/* Start of a camera entry going down: drops the other way's push on y, keeps the camera's y and sets the
    x move onto the last entry's x. */
 void camera_entry_start_going_down(const struct camera_entry *entry)
 {
@@ -741,86 +702,70 @@ void camera_move_to_last_entry_x(const struct camera_entry *entry)
 {
 	uint16_t to_last_x = 0;
 
-	to_last_x = ((uint8_t)(entry - 1)->x << 8) - (((ram.camera_x & 0xFFu) << 8) | ram.camera_x_fraction);
-	ram.camera_x_speed = ((uint8_t)((to_last_x >> 8) + 1u) << 8) | (uint8_t)to_last_x;
+	to_last_x = ((entry - 1)->x << 8) - (((ram.camera_x & 0xFFu) << 8) | ram.camera_x_fraction);
+	ram.camera_x_speed = (((to_last_x >> 8) + 1u) << 8) | (uint8_t)to_last_x;
 }
 
-/* Scales the move in F0 by the ratio A: -3 a quarter, -2 a half, -1 and 1 as it is, 0 none, 2 double, 3
-   four times. */
-uint16_t camera_scale_move(uint8_t ratio)
+/* Scales the camera's scaled move by ratio: -3 a quarter, -2 a half, -1 and 1 as it is, 0 none, 2
+   double, 3 four times. */
+int16_t camera_scale_move(uint8_t ratio)
 {
 	switch (ratio & 0x7Fu)
 	{
-	case 0:
+	case CAMERA_SCALE_NONE:
 		return camera_scale_none();
 	case 1:
 	case 0xFFu & 0x7Fu:
 		return camera_scale_same();
-	case 2:
+	case CAMERA_SCALE_DOUBLE:
 		return camera_scale_double();
-	case 3:
+	case CAMERA_SCALE_QUADRUPLE:
 		return camera_scale_quadruple();
-	case 0xFDu & 0x7Fu:
+	case CAMERA_SCALE_QUARTER & 0x7Fu:
 		return camera_scale_quarter();
-	case 0xFEu & 0x7Fu:
+	case CAMERA_SCALE_HALF & 0x7Fu:
 		return camera_scale_half();
 	}
 	unreachable();
 }
 
-/* The move in F0 divided by 4. */
-uint16_t camera_scale_quarter(void)
+/* Returns the camera's scaled move divided by 4. */
+int16_t camera_scale_quarter(void)
 {
-	uint16_t scaled_move = 0;
-	uint16_t unscaled_move = 0;
-
-	unscaled_move = ram.camera_scaled_move;
-	scaled_move = (int16_t)unscaled_move >> 2;
-	return scaled_move;
+	return ram.camera_scaled_move >> 2;
 }
 
-/* The move in F0 divided by 2. */
-uint16_t camera_scale_half(void)
+/* Returns the camera's scaled move divided by 2. */
+int16_t camera_scale_half(void)
 {
-	uint16_t scaled_move = 0;
-
-	scaled_move = (int16_t)ram.camera_scaled_move >> 1;
-	return scaled_move;
+	return ram.camera_scaled_move >> 1;
 }
 
-/* The move in F0 as it is. */
-uint16_t camera_scale_same(void)
+/* Returns the camera's scaled move as it is. */
+int16_t camera_scale_same(void)
 {
-	uint16_t scaled_move = 0;
-
-	scaled_move = ram.camera_scaled_move;
-	return scaled_move;
+	return ram.camera_scaled_move;
 }
 
 /* No move. */
-uint16_t camera_scale_none(void)
+int16_t camera_scale_none(void)
 {
 	return 0u;
 }
 
-/* The move in F0 times 2. */
-uint16_t camera_scale_double(void)
+/* Returns the camera's scaled move times 2. */
+int16_t camera_scale_double(void)
 {
-	uint16_t scaled_move = 0;
-
-	scaled_move = (uint32_t)ram.camera_scaled_move << 1;
-	return scaled_move;
+	return (uint32_t)ram.camera_scaled_move << 1;
 }
 
-/* The move in F0 times 4. */
-uint16_t camera_scale_quadruple(void)
+/* Returns the camera's scaled move times 4. */
+int16_t camera_scale_quadruple(void)
 {
-	uint16_t scaled_move = 0;
 	uint16_t unscaled_move = 0;
 
 	unscaled_move = ram.camera_scaled_move;
-	scaled_move = (uint32_t)unscaled_move << 2;
-	return scaled_move;
+	return unscaled_move << 2;
 }
 
 /* Stage 6, Dreamland (step 11): layer A scrolls down a line a frame without end, layer B and the sprites
@@ -828,67 +773,48 @@ uint16_t camera_scale_quadruple(void)
 void dreamland_scroll(void)
 {
 	uint8_t scroll_step = 0;
-	uint16_t layer_b_y_again = 0, layer_b_y_minus = 0, layer_b_y = 0, layer_b_y_plus = 0, sprite_y_again = 0, sprite_y_minus = 0, sprite_y = 0, sprite_y_plus = 0, sprite_x_now = 0, sprite_y_now = 0;
 	uint32_t moved_layer_a_y = 0, layer_a_scroll_y_halfword = 0;
 
-	moved_layer_a_y = (((uint32_t)ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) + 0x100u;
+	moved_layer_a_y = ((ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) + 0x100u;
 	layer_a_scroll_y_halfword = (moved_layer_a_y & 0xFF00u) | (uint8_t)moved_layer_a_y;
-	ram.layer_a_scroll_y = (ram.layer_a_scroll_y & 0xFF00u) | ((layer_a_scroll_y_halfword >> 8) & 0xFFu);
-	ram.layer_a_scroll_y_fraction = (uint8_t)layer_a_scroll_y_halfword;
-	ram.layer_a_scroll_y = (ram.layer_a_scroll_y & 0xFFu) | (((moved_layer_a_y >> 16) & 1u & 0xFFu) << 8);
+	ram.layer_a_scroll_y = (ram.layer_a_scroll_y & 0xFF00u) | (layer_a_scroll_y_halfword >> 8);
+	ram.layer_a_scroll_y_fraction = layer_a_scroll_y_halfword;
+	ram.layer_a_scroll_y = (ram.layer_a_scroll_y & 0xFFu) | (((moved_layer_a_y >> 16) & 1u) << 8);
 	scroll_step = ram.stage_scroll_step;
 	if ((scroll_step & 0x20u) != 0u)
 	{
 		if ((scroll_step & 7u) == 0u)
-		{
-			layer_b_y_again = ram.layer_b_scroll_y;
-			layer_b_y_minus = layer_b_y_again - 1u;
-			ram.layer_b_scroll_y = layer_b_y_minus;
-		}
+			ram.layer_b_scroll_y--;
 	}
 	else if ((scroll_step & 7u) == 0u)
-	{
-		layer_b_y = ram.layer_b_scroll_y;
-		layer_b_y_plus = layer_b_y + 1u;
-		ram.layer_b_scroll_y = layer_b_y_plus;
-	}
+		ram.layer_b_scroll_y++;
 	scroll_step = ram.stage_scroll_step;
 	if (ram.flip_screen != 0u)
 		scroll_step = ~scroll_step;
 	if ((scroll_step & 0x20u) != 0u)
 	{
 		if ((ram.stage_scroll_step & 7u) == 0u)
-		{
-			sprite_y_again = ram.sprite_scroll_y;
-			sprite_y_minus = sprite_y_again - 1u;
-			ram.sprite_scroll_y = sprite_y_minus;
-		}
+			ram.sprite_scroll_y--;
 	}
 	else if ((ram.stage_scroll_step & 7u) == 0u)
-	{
-		sprite_y = ram.sprite_scroll_y;
-		sprite_y_plus = sprite_y + 1u;
-		ram.sprite_scroll_y = sprite_y_plus;
-	}
+		ram.sprite_scroll_y++;
 	ram.stage_scroll_step++;
-	sprite_x_now = ram.sprite_scroll_x;
-	place_sprites_x(sprite_x_now);
-	sprite_y_now = ram.sprite_scroll_y;
-	place_sprites_y(sprite_y_now);
+	place_sprites_x(ram.sprite_scroll_x);
+	place_sprites_y(ram.sprite_scroll_y);
 	camera_update();
 }
 
-/* Stage 7 (step 13): the camera follows the stage's record and, by stage_scroll_step, the stage moves on
-   to its next part at 0610. */
+/* Stage 7's scroll: the camera follows the stage's record and, by stage_scroll_step, the stage moves on
+   to its next part or ends its scroll. */
 void stage_7_scroll(void)
 {
 	camera_update();
 	switch (ram.stage_scroll_step & 0x7Fu)
 	{
-	case 0:
+	case STAGE_7_NEXT_PART:
 		stage_7_next_part();
 		return;
-	case 1:
+	case STAGE_7_SCROLL_END:
 		stage_7_scroll_end();
 		return;
 	}

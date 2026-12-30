@@ -107,9 +107,9 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [x] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`) but one: 4,303 of the
-      4,304. The one left is the original's own: a jump through a table that holds no code, in a function nothing runs;
-      what the C still keeps of the machine's is listed under "Reading the C"
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): 4,293 of the 4,303. One
+      is the original's own, a jump through a table that holds no code, in a function nothing runs; nine put a byte of one
+      value beside a byte of another; what the C still keeps of the machine's is listed under "Reading the C"
 - [ ] Nothing of the game tries the arcade's board out: the power-on test and the test mode's checks (memories, ROMs, sound
       computer, screen, colours, switches and coin slots, sounds) are out of it, 68 functions; the credits and the options
       stay. Against the game with them, run in Python: four scripts of 1,500 to 1,800 frames, one of 1,200 and the big-endian
@@ -407,6 +407,7 @@ tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structu
 tools/check_wide_sums.py  the sums and shifts the 053248 does in two steps with a carry, as the C's one, from random states
 tools/record_rules/       the profile's rules for the functions that read their data and their records through pointers,
                           a file for each part of the game (the decompiler's records.py)
+tools/plain_rules/        what only this game can tell the last passes over the C, a file for each (the decompiler's plainer.py)
 tools/check_same_c.py     two versions of the game's C that should say the same: every function they write in two ways
                           run in both from random states (c_model.py), in either byte order, with no compiler
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
@@ -555,20 +556,22 @@ and a file's functions are in the order of their addresses. What the C uses besi
   every object has are the object's own (`object->animation`); what each kind keeps in the rest of its bytes is a view
   of the object for its family of functions (`boss->stage_3_boss.join_wait`), and a family whose name starts with
   another's reads that one's fields too.
-- **Data and banks.** The program's data are read by name from the assets: tables (`goon_hold_animations[i]`,
-  `TABLE8(name, offset)` where the code reads one at another width or past its start) and records, which the C hands on
-  as pointers (`vector_set_hit_box(object, ninja_body_box)`, `const struct hit_box *box`, `const uint8_t *text`). An
-  address the program keeps in its tables or its variables becomes one where it is read: `HIT_BOX(object->hit_box)`, or
-  `DATA_LIST(uint8_t, text)` where the code goes on from it (`tools/core/decompiler/records.py`). A picture or a text
+- **Data and banks.** The program's data are read by name from the assets: tables, by the number of their entry
+  (`goon_hold_animations[i]`), and records, which the C hands on
+  as pointers (`vector_set_hit_box(object, ninja_body_box)`, `const struct hit_box *box`, `const uint8_t *text`;
+  `tools/core/decompiler/records.py`). A table of places is a table of pointers, which the loader makes
+  (`scroll = layer_scroll_records[main_layer]`; `game_pointer_tables`, in `src/table.c`). An address the program keeps in
+  its state becomes a pointer where it is read, and the C says of which data it is, what the original told by the bank of
+  the ROM it had chosen: `DATA_OF(DREAMLAND_BOSS_DATA, struct hit_box, object->hit_box)`,
+  `LIST_OF(area->bank, ...)`, `DATA_BESIDE(setup, ...)` (`tools/core/decompiler/banks.py`). A picture or a text
   with a few bytes before its tiles or its letters is a list of bytes (`picture[2]`, `data_word(picture)`), and a
   function that goes through one and hands back where it got to takes a pointer to the pointer (`const uint8_t
   **p_text`). A story's script is a list of bytes too, read through a
   pointer; the state keeps where it goes on as the original's 16 bits, which the runtime gives for the pointer
-  (`object->story_actor.script = data_place(script + 2)`). 69 places stay addresses in the C (`NAME_ADDRESS`,
-  outside `src/sound` and `src/board`): most are what a routine happened to leave in a register, which the player's
-  second sprite keeps in its fields while it is off, so the state is the original's byte by byte.
-  A place from 6000 to 7FFF stands for several pieces of data, and the program says which it means,
-  `ram.window_bank = 0x12u;`: the runtime looks the place up among the assets of that number. The variables the program
+  (`object->story_actor.script = data_place(script + 2)`). One place stays an address in the C (`NAME_ADDRESS`,
+  outside `src/sound` and `src/board`): the test mode's palettes, which it reads from their second byte. The bank the
+  original had chosen is only written now (`ram.window_bank = STAGES_DATA;`), for the state to be the original's byte by
+  byte: nothing is read by it. The variables the program
   keeps in a part of the video's memory that draws nothing (1840-18FF) are fields of `ram` as the others are
   (`ram.bonus_2_state`).
 - **The screen and the cabinet.** The C says what it wants on the screen: `put_tile(place, tile)`,
@@ -576,6 +579,16 @@ and a file's functions are in the order of their addresses. What the C uses besi
   controls, `player_switches(player)`, and the settings, `eeprom_read(cell)`. No register, port nor chip is named
   (`tools/core/decompiler/board_calls.py` turns the original's accesses into those calls, by the profile's rules).
   The 81 functions that only served the board are kept apart, in `src/board/`, to be read.
+- **Numbers with a name.** What a number means is its name where the code that uses it shows it: the sounds, the kinds of
+  objects, an object's state, flags and animation, a mode's steps, what an attack does to whom it hits
+  (`object->state = OBJECT_HURT`, `case PLAYER_THROW_WEAPON_AWAY:`). They are the enums and defines of `src/ram.h`, from
+  `tools/plain_rules/numbers.py` and the names of the handlers the numbers lead to.
+- **The last passes.** Over the C as the machine's code gives it go eight more, each for one kind of what the CPU's ways
+  left in it (`tools/core/decompiler/plainer.py`, the profile's `PLAINER`): `places` (screen positions, settings, objects
+  and data the C had as numbers), `fields` (two fields of a byte that the original moves as one word, each by its name),
+  `halves` (a variable or parameter that carried two values, as the two of them), `indexes` (tables by the number of the
+  entry, not by it doubled), `loops` (`for`, steps and tests as they are written by hand), `banks` and `numbers`, above,
+  and `casts` (which fields and variables are signed, and no cast that changes nothing).
 - **Registers.** Everything a function keeps in registers is a parameter, a result or a local, named by
   `symbols.txt` or by what it holds (the object a handler runs on is `object`, a player's record `player`). What
   one routine leaves in Y for another it calls is a parameter of that one (`tools/core/decompiler/handed.py`, which
@@ -606,7 +619,7 @@ and a file's functions are in the order of their addresses. What the C uses besi
   handler (`switch (ram.step_phase & 0x7Fu)`), each case the call of the handler the table holds there. The mask is
   what the original does: it doubles the number in a byte for a table of words, so bit 7 never counts. The cases are
   the numbers the game writes, and a state it keeps as 0xFE, an entry before the table's start, reads
-  `case 0xFEu & 0x7Fu:`. The original does not check the index; `symbols.txt` gives each table its first and last entry, with
+  `case OBJECT_BEATEN & 0x7Fu:`. The original does not check the index; `symbols.txt` gives each table its first and last entry, with
   what shows them, and `decompile.py --checks` writes a build that stops at an index outside them. In the sound
   program, the handler a channel's record keeps is a `switch` on
   that handler, its cases named after them (`case fm_effect_02_ADDRESS:`). Where the original's jumps cross in a
@@ -639,27 +652,28 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   game, because the original does: `stage_7_boss_keep_in_y` subtracts the low part of a place and then adds the high one
   with what the first borrowed (`borrow`), and the two bosses that blink out (`wrestler_blink_out`,
   `stage_7_boss_blink_out`) put in the object's flags the carry their step's number left (`action_high_bit`).
-- 139 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
+- 121 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
   count or pointer, a value kept because the original changes the one it came from, and what a branch picks.
-- 10 partial writes of a variable, `x = (x & ~0xFFu) | y` (`partial_writes`): a byte of a value changed in place, its other
-  byte read afterwards (the 053248's A and B are the halves of D). None puts a part of one value into another, and a
-  timer that is the high byte of a word steps as the word does (`ram.step_timer -= 0x100u`).
-- 24 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
-  `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- No place reaches memory by a number and not by a name (`mem_access`: 0). In 8 the original names one of the lowest places (002F) where it means a field of the object, or a
-  number, and what it reads and writes is the colour of one of the first tiles: the C says that
-  (`tile_colour_at(0x202Fu)`, in `src/bosses/bear.c`, `football_player.c`, `src/players/states.c`,
-  `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (135 calls:
-  `put_tile`...) and the block instructions are 36 calls (`copy_bytes`...), both above. There is no access to a device
+- 138 partial writes, `x = (x & 0xFF00u) | y` (`partial_writes`): one byte of a variable or, most of them, of an object's
+  field changed in place (the 053248's A and B are the halves of D, and it writes a field's low byte alone:
+  `object->floor_z`). 11 put a part of one value into another (`mixed_partial_writes`). A timer that is the high byte of a
+  word steps as the word does (`ram.step_timer -= 0x100u`).
+- 16 places that read or write several fields at once (`ACROSS16`...): the original does (the random number, a word, read a
+  byte at a time).
+- No place reaches memory by a number and not by a name (`mem_access`: 0). In 6 the original names one of the lowest places
+  (002F) where it means a field of the object, or a number, and what it reads and writes is the colour of one of the first
+  tiles: the C says that (`tile_colour_at(TEXT_AT(47, 0))`, in `src/bosses/bear.c`, `stage_8_boss.c`,
+  `src/players/states.c`). What puts tiles and colours at a place it works out says what it puts there (136 calls:
+  `put_tile`...) and the block instructions are 35 calls (`copy_bytes`...), both above. There is no access to a device
   of the board (`board_registers`: 0).
-- 2,645 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 575 casts, 384 of them in the game's own code; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
-- 178 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
+- 179 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs): the original would jump to 0000, and the game
   stops there.
 
-With nothing of all that, 4,274 of the 4,304 functions (99.3 %) and 99.9 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,303. The 81 functions of
+With nothing of all that but the copies and the casts, 4,175 of the 4,303 functions (97.0 %) and 99.7 % of the lines of
+code; with nothing but the fields at once and the parts changed in place, 4,293. The 81 functions of
 `src/board/` are not counted.
 
 ## How the port works

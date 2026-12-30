@@ -15,23 +15,23 @@
    the blowing, the result and the flight of the balloons. */
 void bonus_1_contest(void)
 {
-	uint16_t flags_and_players_left = 0;
+	uint8_t players_left = 0;
 
 	ram.bonus_draw_x = 0x7Cu;
-	ram.bonus_draw_y = 0x98u;
+	ram.bonus_draw_y = 0x98;
 	ram.portrait_animation = 0x10u;
 	bonus_show_player_portraits();
-	flags_and_players_left = bonus_1_zoom_players();
+	players_left = bonus_1_zoom_players();
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_CONTEST_START:
 		bonus_1_contest_start();
 		return;
-	case 1:
+	case BONUS_1_CONTEST_PLAY:
 		bonus_1_contest_play();
 		return;
-	case 2:
-		bonus_1_finish((uint8_t)flags_and_players_left);
+	case BONUS_1_FINISH:
+		bonus_1_finish(players_left);
 		return;
 	}
 }
@@ -43,35 +43,35 @@ void bonus_2_contest(void)
 	uint8_t state_number = 0;
 
 	state_number = ram.bonus_2_state;
-	if ((int8_t)state_number < 3)
+	if ((int8_t)state_number < BONUS_2_SET_UP)
 	{
-		state_number = 3u;
-		ram.bonus_2_state = 3u;
+		state_number = BONUS_2_SET_UP;
+		ram.bonus_2_state = BONUS_2_SET_UP;
 	}
 	switch (state_number & 0x7Fu)
 	{
-	case 0:
+	case BONUS_2_START_MUSIC:
 		bonus_2_start_music();
 		return;
-	case 1:
+	case BONUS_2_INTRO_SET_UP:
 		bonus_2_intro_set_up();
 		return;
-	case 2:
+	case BONUS_2_INTRO_TRY:
 		bonus_2_intro_try();
 		return;
-	case 3:
+	case BONUS_2_SET_UP:
 		bonus_2_set_up();
 		return;
-	case 4:
+	case BONUS_2_COUNTDOWN:
 		bonus_2_countdown();
 		return;
-	case 5:
+	case BONUS_2_YELL:
 		bonus_2_yell();
 		return;
-	case 6:
+	case BONUS_2_RESULTS:
 		bonus_2_results();
 		return;
-	case 7:
+	case BONUS_2_END:
 		bonus_2_end();
 		return;
 	}
@@ -79,48 +79,45 @@ void bonus_2_contest(void)
 
 /* Runs stage 1's boss, the wrestler, each frame: reacts to a hit, runs its state, keeps it inside its
    fighting area and draws its health gauge. */
-void wrestler_update(struct object *object, uint16_t state)
+void wrestler_update(struct object *object, uint8_t state)
 {
-	uint16_t step_and_row = 0;
-
-	state = wrestler_check_hit(object, (uint8_t)state);
+	state = wrestler_check_hit(object, state);
 	switch (object->state & 0x7Fu)
 	{
-	case 0:
+	case WRESTLER_ENTRANCE:
 		wrestler_entrance(object);
 		break;
-	case 1:
+	case WRESTLER_WALK:
 		wrestler_walk(object);
 		break;
-	case 2:
+	case WRESTLER_PUNCH:
 		wrestler_punch(object);
 		break;
-	case 3:
+	case WRESTLER_GUARD:
 		wrestler_guard(object);
 		break;
-	case 4:
-	case 5:
+	case WRESTLER_JUMP:
+	case WRESTLER_JUMP_2:
 		wrestler_jump(object);
 		break;
-	case 6:
+	case WRESTLER_IDLE:
 		wrestler_idle(object);
 		break;
-	case 7:
+	case WRESTLER_WAIT_TARGET_UP:
 		wrestler_wait_target_up(object);
 		break;
-	case 0xFDu & 0x7Fu:
-		wrestler_beaten(object, (uint8_t)state);
+	case WRESTLER_BEATEN & 0x7Fu:
+		wrestler_beaten(object, state);
 		break;
-	case 0xFEu & 0x7Fu:
+	case WRESTLER_KNOCKED_DOWN & 0x7Fu:
 		wrestler_knocked_down(object);
 		break;
-	case 0xFFu & 0x7Fu:
+	case WRESTLER_FLINCH & 0x7Fu:
 		wrestler_flinch(object);
 		break;
 	}
 	wrestler_keep_in_area(object);
-	step_and_row = wrestler_gauge_piece_health_by_players[(int8_t)(ram.player_count - 1u)] << 8;
-	boss_shade_by_vitality(object, step_and_row);
+	boss_shade_by_vitality(object, wrestler_gauge_piece_health_by_players[ram.player_count - 1], 0u);
 }
 
 /* Runs bonus 1's introduction: the title, the camera's pan and a character showing how to blow up the
@@ -130,13 +127,13 @@ void bonus_1_intro(void)
 	bonus_title(0u);
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_INTRO_PAN:
 		bonus_1_intro_pan();
 		return;
-	case 1:
+	case BONUS_1_INTRO_SET_UP:
 		bonus_1_intro_set_up();
 		return;
-	case 2:
+	case BONUS_1_INTRO_SHOW_HOW:
 		bonus_1_intro_show_how();
 		return;
 	}
@@ -148,43 +145,43 @@ void bonus_2_intro(void)
 {
 	switch (ram.bonus_2_state & 0x7Fu)
 	{
-	case 0:
+	case BONUS_2_START_MUSIC:
 		bonus_2_start_music();
 		return;
-	case 1:
+	case BONUS_2_INTRO_SET_UP:
 		bonus_2_intro_set_up();
 		return;
-	case 2:
+	case BONUS_2_INTRO_TRY:
 		bonus_2_intro_try();
 		return;
-	case 3:
+	case BONUS_2_SET_UP:
 		bonus_2_set_up();
 		return;
-	case 4:
+	case BONUS_2_COUNTDOWN:
 		bonus_2_countdown();
 		return;
-	case 5:
+	case BONUS_2_YELL:
 		bonus_2_yell();
 		return;
-	case 6:
+	case BONUS_2_RESULTS:
 		bonus_2_results();
 		return;
-	case 7:
+	case BONUS_2_END:
 		bonus_2_end();
 		return;
 	}
 }
 
-/* Runs a speech balloon (kind B0) by its state: put beside its speaker, then carried along with it until
-   its time runs out. */
+/* Runs a speech balloon by its state: put beside its speaker, then carried along with it until its time
+   runs out. */
 void speech_balloon_update(struct object *object)
 {
 	switch (object->state & 0x7Fu)
 	{
-	case 0:
+	case SPEECH_BALLOON_START:
 		speech_balloon_start(object);
 		return;
-	case 1:
+	case SPEECH_BALLOON_FOLLOW:
 		speech_balloon_follow(object);
 		return;
 	}
@@ -194,10 +191,7 @@ void speech_balloon_update(struct object *object)
 /* Bonus 1's introduction, first state: waits for the camera's pan to end. */
 void bonus_1_intro_pan(void)
 {
-	uint32_t pan_done = 0;
-
-	pan_done = bonus_pan();
-	if (pan_done)
+	if (bonus_pan())
 		ram.scene_state++;
 }
 
@@ -211,38 +205,36 @@ void bonus_1_intro_set_up(void)
 	bonus_mark_players_in_game();
 	bonus_1_put_players();
 	balloon = OBJECT_NUMBER(0);
-	ram.intro_player_number = 0u;
 	ram.intro_player_shown = 0u;
-	do
+	for (ram.intro_player_number = 0u; ram.intro_player_number < 4u; ram.intro_player_number++)
 	{
 		if (balloon->bonus_1.in_game == 0u || ram.intro_player_shown != 0u)
 		{
-			balloon->flags = 0u;
-			OBJECT(balloon->bonus_1.flyer)->flags = 0u;
-			OBJECT(balloon->bonus_1.middle_part)->flags = 0u;
-			OBJECT(balloon->bonus_1.blower)->flags = 0u;
+			balloon->flags = OBJECT_FREE;
+			OBJECT(balloon->bonus_1.flyer)->flags = OBJECT_FREE;
+			OBJECT(balloon->bonus_1.middle_part)->flags = OBJECT_FREE;
+			OBJECT(balloon->bonus_1.blower)->flags = OBJECT_FREE;
 		}
 		else
 		{
-			balloon->attributes = 0x30u;
+			balloon->attributes = OBJECT_PRIORITY_3;
 			ram.bonus_1_intro_player = ram.intro_player_number;
 			ram.intro_player_shown++;
 			balloon->x = 0x9Cu;
-			balloon->y = 0xE8u;
-			balloon->z = 0x28u;
+			balloon->y = 0xE8;
+			balloon->z = 0x28;
 			placed_part = OBJECT(balloon->bonus_1.blower);
 			placed_part->x = 0xAEu;
-			placed_part->y = 0xE8u;
-			placed_part->z = 0u;
-			OBJECT(balloon->bonus_1.flyer)->flags = 0u;
+			placed_part->y = 0xE8;
+			placed_part->z = 0;
+			OBJECT(balloon->bonus_1.flyer)->flags = OBJECT_FREE;
 			placed_part = OBJECT(balloon->bonus_1.middle_part);
 			placed_part->x = 0xAEu;
-			placed_part->y = 0xE8u;
-			placed_part->z = 0u;
+			placed_part->y = 0xE8;
+			placed_part->z = 0;
 		}
 		balloon = AFTER(balloon, 2);
-		ram.intro_player_number++;
-	} while (ram.intro_player_number != 4u);
+	}
 	ram.scene_state++;
 }
 
@@ -250,20 +242,18 @@ void bonus_1_intro_set_up(void)
    the button hints blink. */
 void bonus_1_intro_show_how(void)
 {
-	uint8_t player_number = 0;
 	const struct bonus_player *bonus_player = NULL;
 	struct object *player_balloon = NULL;
 
 	bonus_blink_hints();
-	bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(ram.bonus_1_intro_player << 1) / 2]);
+	bonus_player = bonus_1_player_records[ram.bonus_1_intro_player];
 	player_balloon = OBJECT(bonus_player->object);
-	player_balloon->flags |= 0x10u;
+	player_balloon->flags |= OBJECT_ZOOMED;
 	BYTE_VARIABLE(bonus_player->presses)->value = 0u;
 	if ((ram.frame_count & 3u) == 0u)
 		BYTE_VARIABLE(bonus_player->presses)->value = 0x10u;
 	bonus_1_press_sound();
-	player_number = ram.bonus_1_intro_player;
-	bonus_1_blow(player_balloon, bonus_player, player_number);
+	bonus_1_blow(player_balloon, bonus_player, ram.bonus_1_intro_player);
 }
 
 /* Bonus 1's contest, first state: runs its start by the sub-state. */
@@ -272,10 +262,10 @@ void bonus_1_contest_start(void)
 	ram.portrait_animation = 0x10u;
 	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_CONTEST_SET_UP:
 		bonus_1_contest_set_up();
 		return;
-	case 1:
+	case BONUS_1_CONTEST_READY:
 		bonus_1_contest_ready();
 		return;
 	}
@@ -300,21 +290,17 @@ void bonus_1_contest_set_up(void)
 /* Bonus 1's contest: shows the READY sign for 96 frames while the balloons stay as they are. */
 void bonus_1_contest_ready(void)
 {
-	uint8_t ready_frames = 0;
-
 	bonus_show_ready();
 	bonus_1_blow_all();
 	ram.bonus_draw_x = 0xB8u;
-	ram.bonus_draw_y = 0xB8u;
+	ram.bonus_draw_y = 0xB8;
 	bonus_1_draw_sign();
 	ram.bonus_draw_x += 0x28u;
 	bonus_draw_timer();
-	ready_frames = ram.scene_countdown;
-	ram.scene_countdown = ready_frames - 1u;
-	if (ready_frames == 1u)
+	if (--ram.scene_countdown == 0u)
 	{
 		ram.scene_state++;
-		ram.scene_substate = 0u;
+		ram.scene_substate = BONUS_1_START_MUSIC;
 	}
 }
 
@@ -327,19 +313,19 @@ void bonus_1_contest_play(void)
 	bonus_1_blow_all();
 	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_START_MUSIC:
 		bonus_1_start_music();
 		return;
-	case 1:
+	case BONUS_1_BLOW_UNTIL_DONE:
 		bonus_1_blow_until_done();
 		return;
 	}
 }
 
-/* Bonus 1's contest: starts its music (sound 8900). */
+/* The first bonus's contest: starts its music. */
 void bonus_1_start_music(void)
 {
-	vector_queue_sound_unless_attract(0x8900u);
+	vector_queue_sound_unless_attract(SONG_BONUS_1);
 	ram.scene_substate++;
 }
 
@@ -347,48 +333,38 @@ void bonus_1_start_music(void)
    the balloons and keeps each player's result (from its balloon's size) for the ranking. */
 void bonus_1_blow_until_done(void)
 {
-	uint32_t contest_over = 0;
-	uint8_t animation = 0;
 	struct object *balloon = NULL, *blower = NULL, *middle_part = NULL;
 	uint8_t balloon_count = 0;
-	uint16_t sign_x = 0, timer_x = 0, size = 0, size_over_minimum = 0;
+	uint16_t size_over_minimum = 0;
 
 	bonus_show_go();
-	contest_over = bonus_1_any_balloon_full();
-	if (contest_over == 0u)
+	if (bonus_1_any_balloon_full() == 0u)
 	{
-		contest_over = bonus_timer_tick();
-		if (contest_over == 0u)
+		if (bonus_timer_tick() == 0u)
 		{
 			ram.bonus_draw_x = 0xB8u;
-			ram.bonus_draw_y = 0xB8u;
+			ram.bonus_draw_y = 0xB8;
 			bonus_1_draw_sign();
-			sign_x = ram.bonus_draw_x;
-			timer_x = sign_x + 0x28u;
-			ram.bonus_draw_x = timer_x;
+			ram.bonus_draw_x += 0x28u;
 			bonus_draw_timer();
 			return;
 		}
 	}
 	balloon = OBJECT_NUMBER(0);
-	balloon_count = 4u;
-	do
+	for (balloon_count = 0u; balloon_count < 4u; balloon_count++)
 	{
 		blower = OBJECT(balloon->bonus_1.blower);
-		animation = 0x81u;
+		blower->animation = ANIMATION_RESTART | 1u;
 		if (balloon->bonus_1.in_game == 0u)
-			animation = 0xA9u;
-		blower->animation = animation;
+			blower->animation = ANIMATION_RESTART | 0x29u;
 		middle_part = OBJECT(balloon->bonus_1.middle_part);
-		middle_part->animation = 0x81u;
-		size = balloon->bonus_1.size;
-		size_over_minimum = size - 0xA0u;
+		middle_part->animation = ANIMATION_RESTART | 1u;
+		size_over_minimum = balloon->bonus_1.size - 0xA0u;
 		balloon->type = size_over_minimum >> 2;
 		balloon = AFTER(balloon, 2);
-		balloon_count--;
-	} while (balloon_count != 0u);
+	}
 	ram.scene_state++;
-	ram.scene_substate = 0u;
+	ram.scene_substate = BONUS_1_FINISH_MUSIC;
 }
 
 /* Bonus 1's end: runs it by the sub-state: the music, the results, the small balloons topped up and the
@@ -396,34 +372,32 @@ void bonus_1_blow_until_done(void)
 void bonus_1_finish(uint8_t step_offset_and_b)
 {
 	uint8_t step_offset = 0;
-	uint16_t step_and_carried = 0;
 
 	step_offset = ram.scene_substate << 1;
-	switch ((int8_t)step_offset)
+	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_FINISH_MUSIC:
 		bonus_1_finish_music();
 		return;
-	case 2:
+	case BONUS_1_RESULTS:
 		bonus_1_results();
 		return;
-	case 4:
+	case BONUS_1_TOP_UP_BALLOONS:
 		bonus_1_top_up_balloons();
 		return;
-	case 6:
+	case BONUS_1_FLY_AWAY:
 		bonus_1_fly_away();
 		return;
-	case 8:
-		step_and_carried = (step_offset_and_b & 0xFFu) | (step_offset << 8);
-		bonus_1_end(step_and_carried);
+	case BONUS_1_END:
+		bonus_1_end(step_offset, step_offset_and_b);
 		return;
 	}
 }
 
-/* Bonus 1's end: starts the results' music (sound 8800). */
+/* The first bonus's end: starts the results' music. */
 void bonus_1_finish_music(void)
 {
-	vector_queue_sound_unless_attract(0x8800u);
+	vector_queue_sound_unless_attract(SONG_BONUS_END);
 	ram.scene_substate++;
 }
 
@@ -432,77 +406,64 @@ void bonus_1_finish_music(void)
 void bonus_1_results(void)
 {
 	struct byte_variable *result_place = NULL, *flight_wait = NULL;
-	uint32_t results_done = 0;
-	uint8_t animation = 0;
 	struct object *balloon = NULL, *blower = NULL, *middle_part_object = NULL;
 	uint8_t player_counter = 0;
-	uint16_t size = 0;
 
-	results_done = bonus_results();
-	if (results_done == 0u)
+	if (bonus_results() == 0u)
 		return;
 	balloon = OBJECT_NUMBER(0);
 	result_place = BYTE_VARIABLE(ADDRESS(&ram.results_places));
 	flight_wait = BYTE_VARIABLE(ADDRESS(&ram.bonus_1_flight_waits));
-	player_counter = 0u;
-	do
+	for (player_counter = 0u; player_counter < 4u; player_counter++)
 	{
 		balloon->bonus_1.flight = 0u;
 		balloon->bonus_1.flight_step = 0u;
 		balloon->bonus_1.too_small = 0u;
-		size = balloon->bonus_1.size;
-		if (size <= 0x160u)
+		if (balloon->bonus_1.size <= 0x160u)
 		{
 			balloon->bonus_1.too_small++;
 			blower = OBJECT(balloon->bonus_1.blower);
-			animation = 0x82u;
+			blower->animation = ANIMATION_RESTART | 2u;
 			if (balloon->bonus_1.in_game == 0u)
-				animation = 0xAAu;
-			blower->animation = animation;
+				blower->animation = ANIMATION_RESTART | 0x2Au;
 			middle_part_object = OBJECT(balloon->bonus_1.middle_part);
-			middle_part_object->animation = 0x81u;
+			middle_part_object->animation = ANIMATION_RESTART | 1u;
 		}
 		flight_wait->value = 0xFu * result_place->value;
 		result_place = AFTER(result_place, 1);
 		flight_wait = AFTER(flight_wait, 1);
 		balloon = AFTER(balloon, 2);
-		player_counter++;
-	} while (player_counter != 4u);
+	}
 	ram.scene_substate++;
 }
 
-/* Bonus 1's end: the balloons too small blow up by themselves until big enough to fly, then a sound
-   (AD00). */
+/* The first bonus's end: the balloons still too small blow up by themselves until big enough to fly,
+   then the music that follows the bonus plays. */
 void bonus_1_top_up_balloons(void)
 {
-	uint8_t animation = 0;
 	const struct bonus_player *bonus_player = NULL;
 	struct object *balloon = NULL, *blower = NULL, *middle_part = NULL;
 	uint8_t player_counter = 0;
-	uint16_t size = 0;
 
 	ram.balloons_growing = 0u;
 	balloon = OBJECT_NUMBER(0);
-	player_counter = 0u;
-	do
+	for (player_counter = 0u; player_counter < 4u; player_counter++)
 	{
 		if (balloon->bonus_1.too_small != 0u)
 		{
-			size = balloon->bonus_1.size;
-			if (size > 0x160u)
+			if (balloon->bonus_1.size > 0x160u)
 			{
 				balloon->bonus_1.too_small = 0u;
 				blower = OBJECT(balloon->bonus_1.blower);
-				animation = 0x81u;
+				blower->animation = ANIMATION_RESTART | 1u;
 				if (balloon->bonus_1.in_game == 0u)
-					animation = 0xA9u;
-				blower->animation = animation;
+					blower->animation = ANIMATION_RESTART | 0x29u;
 				middle_part = OBJECT(balloon->bonus_1.middle_part);
-				middle_part->animation = 0x81u;
+				middle_part->animation = ANIMATION_RESTART | 1u;
 			}
 			else
 			{
-				bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(player_counter << 1) / 2]);
+				bonus_player = bonus_1_player_records[player_counter];
 				BYTE_VARIABLE(bonus_player->presses)->value = 0u;
 				if ((ram.frame_count & 1u) == 0u)
 					BYTE_VARIABLE(bonus_player->presses)->value = 0x10u;
@@ -511,11 +472,10 @@ void bonus_1_top_up_balloons(void)
 		}
 		ram.balloons_growing |= balloon->bonus_1.too_small;
 		balloon = AFTER(balloon, 2);
-		player_counter++;
-	} while (player_counter != 4u);
+	}
 	if (ram.balloons_growing == 0u)
 	{
-		vector_queue_sound(0xAD00u);
+		vector_queue_sound(SONG_AFTER_BONUS_1);
 		ram.scene_substate++;
 	}
 	bonus_1_press_sound();
@@ -531,8 +491,7 @@ void bonus_1_fly_away(void)
 	ram.bonus_1_balloons_gone = 0u;
 	player_object = OBJECT_NUMBER(0);
 	wait_place = BYTE_VARIABLE(ADDRESS(&ram.bonus_1_flight_waits));
-	player_counter = 0u;
-	do
+	for (player_counter = 0u; player_counter < 4u; player_counter++)
 	{
 		if (wait_place->value != 0u)
 			wait_place->value--;
@@ -540,72 +499,65 @@ void bonus_1_fly_away(void)
 			bonus_1_flight(player_object);
 		player_object = AFTER(player_object, 2);
 		wait_place = AFTER(wait_place, 1);
-		player_counter++;
-	} while (player_counter != 4u);
+	}
 	if (ram.bonus_1_balloons_gone == 4u)
 		ram.scene_substate++;
 }
 
 /* Bonus 1's last state: gives the winner its health and goes on to the step's next part. */
-void bonus_1_end(uint16_t step_offset_and_b)
+void bonus_1_end(uint8_t step_offset, uint8_t step_countdown)
 {
 	bonus_reward_winners();
 	ram.step_phase++;
-	ram.step_subphase = (uint8_t)(step_offset_and_b >> 8);
-	ram.step_countdown = (uint8_t)step_offset_and_b;
+	ram.step_subphase = step_offset;
+	ram.step_countdown = step_countdown;
 }
 
 /* Bonus 1: blows each player's balloon by its presses. */
 void bonus_1_blow_all(void)
 {
-	uint8_t player_number = 0;
 	const struct bonus_player *record = NULL;
 	struct object *player_object = NULL;
 
 	bonus_1_press_sound();
 	player_object = OBJECT_NUMBER(0);
-	ram.blowing_player_number = 0u;
-	do
+	for (ram.blowing_player_number = 0u; ram.blowing_player_number < 4u; ram.blowing_player_number++)
 	{
-		record = BONUS_PLAYER(bonus_1_player_records[(int8_t)(ram.blowing_player_number << 1) / 2]);
-		player_number = ram.blowing_player_number;
-		bonus_1_blow(player_object, record, player_number);
+		record = bonus_1_player_records[ram.blowing_player_number];
+		bonus_1_blow(player_object, record, ram.blowing_player_number);
 		player_object = AFTER(player_object, 2);
-		ram.blowing_player_number++;
-	} while (ram.blowing_player_number != 4u);
+	}
 }
 
 /* Bonus 1: one player's balloon: a press makes it grow for 16 frames, else it shrinks; its zoom follows
    its size, and at the smallest it shows empty. */
 void bonus_1_blow(struct object *object, const struct bonus_player *record, uint8_t player_number)
 {
-	uint32_t at_limit = 0;
-	uint8_t animation = 0, negated_height = 0;
+	uint8_t negated_height = 0, negated_width = 0;
 	struct object *blower = NULL, *middle_part = NULL, *middle_part_object = NULL;
-	uint8_t negated_width = 0;
 	uint16_t scaled_box_size = 0;
 
 	ram.blowing_player = player_number;
 	if (ram.scene_state == 0u)
 	{
 		blower = OBJECT(object->bonus_1.blower);
-		blower->animation_flags |= 0x40u;
+		blower->animation_flags |= ANIMATION_HELD;
 		return;
 	}
-	object->animation_flags &= 0xBFu;
+	object->animation_flags &= ~ANIMATION_HELD;
 	object->bonus_1.growth = 0;
 	if ((BYTE_VARIABLE(record->presses)->value & 0x30u) == 0u)
 	{
 		if (object->bonus_1.growing == 0u)
 		{
 			blower = OBJECT(object->bonus_1.blower);
-			if ((blower->animation_flags & 1u) != 0u)
+			if ((blower->animation_flags & ANIMATION_ENDED) != 0u)
 				object->timer = 1u;
 			if (object->timer != 0u)
 			{
-				blower->animation_flags |= 0x40u;
+				blower->animation_flags |= ANIMATION_HELD;
 				middle_part_object = OBJECT(object->bonus_1.middle_part);
-				middle_part_object->animation = 0x81u;
+				middle_part_object->animation = ANIMATION_RESTART | 1u;
 			}
 			object->bonus_1.growth = -0x1800;
 		}
@@ -616,36 +568,32 @@ void bonus_1_blow(struct object *object, const struct bonus_player *record, uint
 	{
 		object->timer = 0u;
 		blower = OBJECT(object->bonus_1.blower);
-		animation = 2u;
+		blower->animation = 2u;
 		if (object->bonus_1.in_game == 0u)
-			animation = 0x2Au;
-		blower->animation = animation;
-		blower->animation_flags &= 0xBFu;
+			blower->animation = 0x2Au;
+		blower->animation_flags &= ~ANIMATION_HELD;
 		middle_part = OBJECT(object->bonus_1.middle_part);
 		if (2u != middle_part->animation)
-			middle_part->animation = 0x82u;
+			middle_part->animation = ANIMATION_RESTART | 2u;
 		object->bonus_1.growth = 0x1C00;
 		object->bonus_1.growing = 0x10u;
 	}
 	ram.balloon_growing = 0u;
 	if (object->bonus_1.growth >= 0)
 	{
-		if ((object->flags & 0x20u) != 0u)
+		if ((object->flags & OBJECT_WAS_HIT) != 0u)
 		{
-			at_limit = bonus_1_stretch_height(object);
-			if (at_limit)
+			if (bonus_1_stretch_height(object))
 				bonus_1_stretch_width(object);
 		}
 		else if ((ram.random_number & 3u) != 0u)
 		{
-			at_limit = bonus_1_stretch_height(object);
-			if (at_limit)
+			if (bonus_1_stretch_height(object))
 				bonus_1_stretch_width(object);
 		}
 		else
 		{
-			at_limit = bonus_1_stretch_width(object);
-			if (at_limit)
+			if (bonus_1_stretch_width(object))
 				bonus_1_stretch_height(object);
 		}
 	}
@@ -655,21 +603,19 @@ void bonus_1_blow(struct object *object, const struct bonus_player *record, uint
 		ram.balloon_growing++;
 		if ((ram.random_number & 3u) != 0u)
 		{
-			at_limit = bonus_1_stretch_height(object);
-			if (at_limit)
+			if (bonus_1_stretch_height(object))
 				bonus_1_stretch_width(object);
 		}
 		else
 		{
-			at_limit = bonus_1_stretch_width(object);
-			if (at_limit)
+			if (bonus_1_stretch_width(object))
 				bonus_1_stretch_height(object);
 		}
 	}
-	object->zoom_x = (uint8_t)(object->bonus_1.width_zoom >> 8);
-	object->zoom_y = (uint8_t)(object->bonus_1.height_zoom >> 8);
-	negated_width = -(uint8_t)(object->bonus_1.width_zoom >> 8);
-	negated_height = -(uint8_t)(object->bonus_1.height_zoom >> 8);
+	object->zoom_x = object->bonus_1.width_zoom >> 8;
+	object->zoom_y = object->bonus_1.height_zoom >> 8;
+	negated_width = -(object->bonus_1.width_zoom >> 8);
+	negated_height = -(object->bonus_1.height_zoom >> 8);
 	object->bonus_1.size = ((negated_height + negated_width) & 0xFF00u) | (uint8_t)(negated_height + negated_width);
 	scaled_box_size = konami_divx(0x4000u, object->zoom_x) * 0x20u;
 	object->box_width = scaled_box_size >> 8;
@@ -680,17 +626,18 @@ void bonus_1_blow(struct object *object, const struct bonus_player *record, uint
 	object->box_height = 1u;
 	if (object->bonus_1.in_game != 0u)
 	{
-		object->animation = 0x86u;
-		if ((uint8_t)(object->bonus_1.width_zoom >> 8) == 0xB0u && (uint8_t)(object->bonus_1.height_zoom >> 8) == 0xB0u)
+		object->animation = ANIMATION_RESTART | 6u;
+		if ((object->bonus_1.width_zoom >> 8) == 0xB0u && (object->bonus_1.height_zoom >> 8) == 0xB0u)
 		{
-			object->animation = 0x85u;
+			object->animation = ANIMATION_RESTART | 5u;
 			object->zoom_x = 0x40u;
 			object->zoom_y = 0x40u;
 		}
 	}
 }
 
-/* Bonus 1: grows or shrinks the balloon's width by its speed, between 4000 and B000 (carry: at a limit). */
+/* In the first bonus, grows or shrinks the balloon's width by its growth, held between two limits;
+   returns true at a limit. */
 uint32_t bonus_1_stretch_width(struct object *object)
 {
 	uint16_t change = 0, width_zoom = 0;
@@ -698,8 +645,7 @@ uint32_t bonus_1_stretch_width(struct object *object)
 
 	scaled_growth = object->bonus_1.growth;
 	width_zoom = object->bonus_1.width_zoom;
-	scaled_growth = ((((uint32_t)width_zoom * width_zoom) >> 16) * scaled_growth) >> 16;
-	change = scaled_growth;
+	change = ((((uint32_t)width_zoom * width_zoom) >> 16) * scaled_growth) >> 16;
 	if (ram.balloon_growing == 0u)
 		change = -change;
 	change += object->bonus_1.width_zoom;
@@ -717,8 +663,8 @@ uint32_t bonus_1_stretch_width(struct object *object)
 	return 1u;
 }
 
-/* Bonus 1: grows or shrinks the balloon's height by its speed, between 2000 and B000 (carry: at a
-   limit). */
+/* In the first bonus, grows or shrinks the balloon's height by its growth, held between two limits;
+   returns true at a limit. */
 uint32_t bonus_1_stretch_height(struct object *object)
 {
 	uint16_t change = 0, height_zoom = 0;
@@ -726,8 +672,7 @@ uint32_t bonus_1_stretch_height(struct object *object)
 
 	scaled_growth = object->bonus_1.growth;
 	height_zoom = object->bonus_1.height_zoom;
-	scaled_growth = ((((uint32_t)height_zoom * height_zoom) >> 16) * scaled_growth) >> 16;
-	change = scaled_growth;
+	change = ((((uint32_t)height_zoom * height_zoom) >> 16) * scaled_growth) >> 16;
 	if (ram.balloon_growing == 0u)
 		change = -change;
 	change += object->bonus_1.height_zoom;
@@ -745,35 +690,35 @@ uint32_t bonus_1_stretch_height(struct object *object)
 	return 1u;
 }
 
-/* Bonus 1: runs a player's balloon by its flight (field 43): flying off, or popped. */
+/* The first bonus: runs a player's balloon by its flight: flying off, or popped. */
 void bonus_1_flight(struct object *object)
 {
 	switch (object->bonus_1.flight & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_FLY:
 		bonus_1_fly(object);
 		return;
-	case 1:
+	case BONUS_1_POPPED:
 		bonus_1_popped(object);
 		return;
 	}
 }
 
-/* Bonus 1: runs a flying balloon by its step (field 44). */
+/* The first bonus: runs a flying balloon by its flight step: take off, lift off, speed up, rise. */
 void bonus_1_fly(struct object *object)
 {
 	switch (object->bonus_1.flight_step & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_TAKE_OFF:
 		bonus_1_take_off(object);
 		return;
-	case 1:
+	case BONUS_1_LIFT_OFF:
 		bonus_1_lift_off(object);
 		return;
-	case 2:
+	case BONUS_1_SPEED_UP:
 		bonus_1_speed_up(object);
 		return;
-	case 3:
+	case BONUS_1_RISE:
 		bonus_1_rise(object);
 		return;
 	}
@@ -782,20 +727,18 @@ void bonus_1_fly(struct object *object)
 /* Bonus 1: a balloon's flight starts: the player holds on to it. */
 void bonus_1_take_off(struct object *object)
 {
-	uint8_t animation = 0;
 	struct object *blower = NULL, *flyer = NULL, *middle_part_object = NULL;
 
 	flyer = OBJECT(object->bonus_1.flyer);
-	flyer->flags = 0x80u;
-	animation = 0x83u;
+	flyer->flags = OBJECT_SHOWN;
+	flyer->animation = ANIMATION_RESTART | 3u;
 	if (object->bonus_1.in_game == 0u)
-		animation = 0xABu;
-	flyer->animation = animation;
+		flyer->animation = ANIMATION_RESTART | 0x2Bu;
 	middle_part_object = OBJECT(object->bonus_1.middle_part);
-	middle_part_object->animation = 0x83u;
+	middle_part_object->animation = ANIMATION_RESTART | 3u;
 	blower = OBJECT(object->bonus_1.blower);
-	blower->kind = 0xAu;
-	blower->animation = 0x8Fu;
+	blower->kind = KIND_MARGE_PORTRAIT;
+	blower->animation = ANIMATION_RESTART | 0xFu;
 	object->bonus_1.lift_time = 0x20u;
 	object->bonus_1.flight_step++;
 }
@@ -804,12 +747,9 @@ void bonus_1_take_off(struct object *object)
 void bonus_1_lift_off(struct object *object)
 {
 	struct object *flyer = NULL;
-	uint8_t lift_time = 0;
 
 	object->z_speed = 0xA0;
-	lift_time = object->bonus_1.lift_time;
-	object->bonus_1.lift_time = lift_time - 1u;
-	if (lift_time == 1u)
+	if (--object->bonus_1.lift_time == 0u)
 	{
 		flyer = OBJECT(object->bonus_1.flyer);
 		flyer->z_speed = object->z_speed;
@@ -839,67 +779,65 @@ void bonus_1_rise(struct object *object)
 	flyer->z_speed += 8u;
 	if (object->bonus_1.in_game == 0u && object->z > 0x80u)
 	{
-		object->bonus_1.flight = 1u;
+		object->bonus_1.flight = BONUS_1_POPPED;
 		object->bonus_1.flight_step = 0u;
 	}
 	if (object->z > 0x180u)
 	{
-		object->flags = 0u;
-		OBJECT(object->bonus_1.flyer)->flags = 0u;
+		object->flags = OBJECT_FREE;
+		OBJECT(object->bonus_1.flyer)->flags = OBJECT_FREE;
 		ram.bonus_1_balloons_gone++;
 	}
 }
 
-/* Bonus 1: runs a popped balloon by its step (field 44); never seen in the scenarios. */
+/* The first bonus: runs a popped balloon by its step: pop, fall, lie, done. */
 void bonus_1_popped(struct object *object)
 {
 	switch (object->bonus_1.flight_step & 0x7Fu)
 	{
-	case 0:
+	case BONUS_1_POP:
 		bonus_1_pop(object);
 		break;
-	case 1:
+	case BONUS_1_FALL:
 		bonus_1_fall(object);
 		break;
-	case 2:
+	case BONUS_1_LIE:
 		bonus_1_lie(object);
 		break;
-	case 3:
+	case BONUS_1_FALL_DONE:
 		bonus_1_fall_done();
 		break;
 	}
-	if ((object->animation_flags & 1u) != 0u)
-		object->flags = 0u;
+	if ((object->animation_flags & ANIMATION_ENDED) != 0u)
+		object->flags = OBJECT_FREE;
 }
 
-/* Bonus 1: the balloon pops (sound 6C00) and the player falls. */
+/* The first bonus: the balloon pops with its sound and the player falls. */
 void bonus_1_pop(struct object *object)
 {
 	struct object *flyer = NULL;
 
-	vector_queue_sound(0x6C00u);
-	object->kind = 0x90u;
-	object->animation = 0x93u;
+	vector_queue_sound(SOUND_BURST);
+	object->kind = KIND_FIREMAN_GOON;
+	object->animation = ANIMATION_RESTART | 0x13u;
 	object->z_speed = 0;
 	flyer = OBJECT(object->bonus_1.flyer);
-	flyer->kind = 0x80u;
-	flyer->attributes |= 0x40u;
-	flyer->animation = 0x8Du;
+	flyer->kind = KIND_GOON;
+	flyer->attributes |= OBJECT_FACES_LEFT;
+	flyer->animation = ANIMATION_RESTART | 0xDu;
 	object->bonus_1.flight_step++;
 }
 
 /* Bonus 1: the popped balloon's player falls to the floor and lands. */
 void bonus_1_fall(struct object *object)
 {
-	uint32_t landed = 0;
 	struct object *flyer = NULL, *flyer_object = NULL;
 
 	flyer = OBJECT(object->bonus_1.flyer);
-	landed = vector_apply_gravity(flyer);
-	if (landed)
+	if (vector_apply_gravity(flyer))
 	{
 		flyer_object = OBJECT(object->bonus_1.flyer);
-		flyer_object->animation = 0x8Eu;
+		flyer_object->animation = ANIMATION_RESTART | 0xEu;
 		object->bonus_1.lie_time = 0x60u;
 		object->bonus_1.flight_step++;
 	}
@@ -908,11 +846,7 @@ void bonus_1_fall(struct object *object)
 /* Bonus 1: the fallen player lies for 96 frames. */
 void bonus_1_lie(struct object *object)
 {
-	uint8_t lie_time = 0;
-
-	lie_time = object->bonus_1.lie_time;
-	object->bonus_1.lie_time = lie_time - 1u;
-	if (lie_time == 1u)
+	if (--object->bonus_1.lie_time == 0u)
 		object->bonus_1.flight_step++;
 }
 
@@ -927,26 +861,21 @@ uint32_t bonus_1_any_balloon_full(void)
 {
 	struct object *balloon = NULL;
 	uint8_t balloon_count = 0;
-	uint16_t size = 0;
 
 	balloon = OBJECT_NUMBER(0);
-	balloon_count = 4u;
-	do
+	for (balloon_count = 0u; balloon_count < 4u; balloon_count++)
 	{
-		size = balloon->bonus_1.size;
-		if (size >= 0x1A0u)
+		if (balloon->bonus_1.size >= 0x1A0u)
 			return 1u;
 		balloon = AFTER(balloon, 2);
-		balloon_count--;
-	} while (balloon_count != 0u);
+	}
 	return 0u;
 }
 
 /* The bonuses' timer: counts a frame down (carry when the time is up). */
 uint32_t bonus_timer_tick(void)
 {
-	uint8_t frames = 0, seconds = 0;
-	uint8_t old_frames = 0;
+	uint8_t frames = 0, seconds = 0, old_frames = 0;
 
 	old_frames = ram.bonus_frames;
 	if (old_frames == 0u)
@@ -960,7 +889,7 @@ uint32_t bonus_timer_tick(void)
 			return 0u;
 		}
 		ram.bonus_draw_x = 0xE0u;
-		ram.bonus_draw_y = 0xB8u;
+		ram.bonus_draw_y = 0xB8;
 		bonus_draw_timer();
 		return 1u;
 	}
@@ -976,7 +905,7 @@ uint32_t bonus_timer_tick(void)
 			return 0u;
 		}
 		ram.bonus_draw_x = 0xE0u;
-		ram.bonus_draw_y = 0xB8u;
+		ram.bonus_draw_y = 0xB8;
 		bonus_draw_timer();
 		return 1u;
 	}
@@ -995,7 +924,7 @@ uint32_t bonus_timer_tick(void)
 		return 0u;
 	}
 	ram.bonus_draw_x = 0xE0u;
-	ram.bonus_draw_y = 0xB8u;
+	ram.bonus_draw_y = 0xB8;
 	bonus_draw_timer();
 	return 1u;
 }
@@ -1006,40 +935,29 @@ void bonus_draw_timer(void)
 {
 }
 
-/* Unused: would draw the bonus timer's 4 digits as sprites (kind 0E, animations B0-B9). */
+/* Unused: would draw the bonus timer's 4 digits, seconds and frames, as sprites. */
 void unused_bonus_draw_timer_digits(void)
 {
-	uint16_t digit_x = 0;
 	struct object *object = NULL;
-	uint8_t digit_count = 0;
-	uint8_t seconds_tens = 0;
-	uint16_t digit_z = 0, x_before_gap = 0, x_after_gap = 0;
+	uint8_t digit_count = 0, seconds_tens = 0;
 
 	object = OBJECT_NUMBER(9);
-	digit_count = 4u;
-	do
+	for (digit_count = 4u; digit_count != 0u; digit_count--)
 	{
-		object->flags = 0x80u;
-		object->kind = 0xEu;
-		digit_x = ram.bonus_draw_x;
-		object->x = digit_x;
-		ram.bonus_draw_x = digit_x + 0x10u;
-		object->y = 0xA0u;
-		digit_z = ram.bonus_draw_y;
-		object->z = digit_z;
+		object->flags = OBJECT_SHOWN;
+		object->kind = KIND_SCREEN_PIECES;
+		object->x = ram.bonus_draw_x;
+		ram.bonus_draw_x += 0x10u;
+		object->y = 0xA0;
+		object->z = ram.bonus_draw_y;
 		if (digit_count == 3u)
-		{
-			x_before_gap = ram.bonus_draw_x;
-			x_after_gap = x_before_gap + 8u;
-			ram.bonus_draw_x = x_after_gap;
-		}
+			ram.bonus_draw_x += 8u;
 		object = AFTER(object, 1);
-		digit_count--;
-	} while (digit_count != 0u);
+	}
 	object = OBJECT_NUMBER(9);
 	seconds_tens = ram.bonus_seconds >> 4;
 	if (seconds_tens == 0u)
-		object->flags = 0u;
+		object->flags = OBJECT_FREE;
 	object->animation = seconds_tens - 0x50u;
 	object = AFTER(object, 1);
 	object->animation = (ram.bonus_seconds & 0xFu) - 0x50u;
@@ -1054,99 +972,82 @@ void bonus_1_draw_sign(void)
 {
 }
 
-/* Unused: would put a kind 0E sign (animation 8F) at the given place. */
+/* Unused: would put a sign at the bonus screen's drawing position. */
 void unused_bonus_1_put_sign(void)
 {
-	uint16_t sign_x = 0, sign_z = 0;
-
-	OBJECT_NUMBER(8)->flags = 0x80u;
-	OBJECT_NUMBER(8)->kind = 0xEu;
-	OBJECT_NUMBER(8)->animation = 0x8Fu;
-	sign_x = ram.bonus_draw_x;
-	OBJECT_NUMBER(8)->x = sign_x;
-	OBJECT_NUMBER(8)->y = 0xA0u;
-	sign_z = ram.bonus_draw_y;
-	OBJECT_NUMBER(8)->z = sign_z;
+	OBJECT_NUMBER(8)->flags = OBJECT_SHOWN;
+	OBJECT_NUMBER(8)->kind = KIND_SCREEN_PIECES;
+	OBJECT_NUMBER(8)->animation = ANIMATION_RESTART | 0xFu;
+	OBJECT_NUMBER(8)->x = ram.bonus_draw_x;
+	OBJECT_NUMBER(8)->y = 0xA0;
+	OBJECT_NUMBER(8)->z = ram.bonus_draw_y;
 }
 
 /* Bonus 1: puts each player's balloon and its three parts (the character blowing, the part between and
    the one that flies with it), the absent players' in their own look. */
 void bonus_1_put_players(void)
 {
-	uint8_t player_number = 0, record_number = 0, zoom_x = 0, zoom_y = 0;
+	uint8_t player_number = 0, record_number = 0;
 	struct object *balloon = NULL, *object = NULL, *placed_part = NULL, *player_object = NULL;
 	struct object_variable *part_link = NULL;
 
 	balloon = OBJECT_NUMBER(0);
-	player_number = 0u;
-	do
+	for (player_number = 0u; player_number < 4u; player_number++)
 	{
 		object = bonus_put_placement(balloon, player_number);
 		if (balloon->bonus_1.in_game == 0u)
 			object = bonus_put_placement(balloon, 0x10u);
 		object->flags = object->flags;
 		balloon->timer = 1u;
-		zoom_x = 0x40u;
+		balloon->zoom_x = 0x40u;
 		if (balloon->bonus_1.in_game == 0u)
-			zoom_x = 0xB0u;
-		balloon->zoom_x = zoom_x;
+			balloon->zoom_x = 0xB0u;
 		balloon->bonus_1.width_zoom = (balloon->bonus_1.width_zoom & 0xFFu) | 0xB000u;
-		zoom_y = 0x40u;
+		balloon->zoom_y = 0x40u;
 		if (balloon->bonus_1.in_game == 0u)
-			zoom_y = 0xB0u;
-		balloon->zoom_y = zoom_y;
+			balloon->zoom_y = 0xB0u;
 		balloon->bonus_1.height_zoom = (balloon->bonus_1.height_zoom & 0xFFu) | 0xB000u;
 		balloon = AFTER(balloon, 2);
-		player_number++;
-	} while (player_number != 4u);
+	}
 	player_object = OBJECT_NUMBER(0);
-	ram.balloon_player_number = 0u;
-	do
+	for (ram.balloon_player_number = 0u; ram.balloon_player_number != 4u; ram.balloon_player_number++)
 	{
-		ram.balloon_part = 0u;
-		do
+		for (ram.balloon_part = 0u; ram.balloon_part != 3u; ram.balloon_part++)
 		{
 			record_number = (ram.balloon_part << 2) + ram.balloon_player_number + 4u;
 			placed_part = bonus_put_placement(player_object, record_number);
 			if (player_object->bonus_1.in_game == 0u)
-			{
-				record_number = 0x11u + ram.balloon_part;
-				placed_part = bonus_put_placement(placed_part, record_number);
-			}
-			part_link = OBJECT_VARIABLE(ADDRESS(player_object) + (int8_t)((ram.balloon_part << 1) + 0x33u));
+				placed_part = bonus_put_placement(placed_part, 0x11u + ram.balloon_part);
+			part_link = OBJECT_VARIABLE(ADDRESS(player_object) + ram.balloon_part * 2 + 0x33);
 			part_link->object = ADDRESS(placed_part);
-			ram.balloon_part++;
-		} while (ram.balloon_part != 3u);
-		OBJECT(player_object->bonus_1.flyer)->flags = 0u;
+		}
+		OBJECT(player_object->bonus_1.flyer)->flags = OBJECT_FREE;
 		player_object = AFTER(player_object, 2);
-		ram.balloon_player_number++;
-	} while (ram.balloon_player_number != 4u);
+	}
 }
 
 /* The bonuses: puts the given record of bonus_placements (its object, or the caller's where it says
    FFFF; its kind, animation, x and height, FFFF keeping the old one) and hands back the object. */
 struct object *bonus_put_placement(struct object *default_object, uint8_t record_number)
 {
-	uint16_t kind = 0, placement_x = 0, z = 0;
+	uint16_t placement_x = 0;
+	int16_t z = 0;
 	struct object *placed = NULL;
 	const struct placement *placement_record = NULL;
-	uint32_t kind_halfword = 0;
 
-	placement_record = PLACEMENT(bonus_placements[(int8_t)(record_number << 1) / 2]);
+	placement_record = bonus_placements[record_number];
 	placed = OBJECT(placement_record->object);
 	if (ADDRESS(placed) == 0xFFFFu)
 		placed = default_object;
-	placed->flags |= 0x80u;
-	kind = placement_record->kind;
-	kind_halfword = kind | 0x80u;
-	placed->kind = (uint8_t)(kind_halfword >> 8);
-	placed->animation = (uint8_t)kind_halfword;
+	placed->flags |= OBJECT_SHOWN;
+	placed->kind = placement_record->kind;
+	placed->animation = placement_record->animation | ANIMATION_RESTART;
 	placement_x = placement_record->x;
 	if (placement_x != 0xFFFFu)
 		placed->x = placement_x;
-	placed->y = 0xB0u;
+	placed->y = 0xB0;
 	z = placement_record->z;
-	if (z != 0xFFFFu)
+	if (z != -1)
 		placed->z = z;
 	return placed;
 }
@@ -1159,17 +1060,15 @@ void bonus_1_take_presses(void)
 	uint8_t player_counter = 0;
 
 	balloon = OBJECT_NUMBER(0);
-	player_counter = 0u;
-	do
+	for (player_counter = 0u; player_counter < 4u; player_counter++)
 	{
 		if (balloon->bonus_1.in_game != 0u)
 		{
-			bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(player_counter << 1) / 2]);
+			bonus_player = bonus_1_player_records[player_counter];
 			BYTE_VARIABLE(bonus_player->presses)->value = BYTE_VARIABLE(bonus_player->controls_pressed)->value;
 		}
 		balloon = AFTER(balloon, 2);
-		player_counter++;
-	} while (player_counter != 4u);
+	}
 }
 
 /* Bonus 1: gives each absent player a press rate (frames between presses) for its balloon to blow by
@@ -1180,11 +1079,10 @@ void bonus_1_set_absent_rates(void)
 	uint8_t player_counter = 0, record_index = 0;
 
 	ram.absent_player_seen = 0u;
-	player_counter = 0u;
 	record_index = ram.random_number & 3u;
-	do
+	for (player_counter = 0u; player_counter < 4u; player_counter++)
 	{
-		player_object = OBJECT(BONUS_PLAYER(bonus_1_player_records[record_index & 0x7Fu])->object);
+		player_object = OBJECT(bonus_1_player_records[record_index]->object);
 		if (player_object->bonus_1.in_game == 0u)
 		{
 			if (ram.absent_player_seen == 0u)
@@ -1197,8 +1095,7 @@ void bonus_1_set_absent_rates(void)
 		}
 		player_object->bonus_1.press_rate += 5u;
 		record_index = (record_index + 1u) & 3u;
-		player_counter = player_counter + 1u;
-	} while (player_counter != 4u);
+	}
 }
 
 /* Bonus 1: the absent players press by themselves, one press each so many frames. */
@@ -1209,12 +1106,11 @@ void bonus_1_absent_presses(void)
 	uint8_t player_counter = 0;
 
 	balloon = OBJECT_NUMBER(0);
-	player_counter = 0u;
-	do
+	for (player_counter = 0u; player_counter < 4u; player_counter++)
 	{
 		if (balloon->bonus_1.in_game == 0u)
 		{
-			bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(player_counter << 1) / 2]);
+			bonus_player = bonus_1_player_records[player_counter];
 			if (balloon->bonus_1.press_wait != 0u)
 			{
 				BYTE_VARIABLE(bonus_player->presses)->value = 0u;
@@ -1227,31 +1123,27 @@ void bonus_1_absent_presses(void)
 			}
 		}
 		balloon = AFTER(balloon, 2);
-		player_counter++;
-	} while (player_counter != 4u);
+	}
 }
 
-/* Bonus 1: plays the press sound (2900) when a player in the game presses, at most once each 32 frames. */
+/* The first bonus: plays the press sound when a player presses, at most once each 32 frames. */
 void bonus_1_press_sound(void)
 {
 	const struct bonus_player *bonus_player = NULL;
-	uint8_t presses = 0;
-	uint8_t player_counter = 0;
+	uint8_t presses = 0, player_counter = 0;
 
-	if ((int8_t)ram.bonus_1_press_sound_frames >= 0)
+	if ((ram.bonus_1_press_sound_frames & 0x80u) == 0u)
 		ram.bonus_1_press_sound_frames++;
 	presses = 0u;
-	player_counter = 0u;
-	do
+	for (player_counter = 0u; player_counter < 4u; player_counter++)
 	{
-		bonus_player = BONUS_PLAYER(bonus_1_player_records[player_counter]);
+		bonus_player = bonus_1_player_records[player_counter];
 		presses |= BYTE_VARIABLE(bonus_player->presses)->value;
-		player_counter++;
-	} while (player_counter != 4u);
+	}
 	if ((presses & 0x3Fu) != 0u && ram.bonus_1_press_sound_frames > 0x20u)
 	{
 		ram.bonus_1_press_sound_frames = 0u;
-		vector_queue_sound(0x2900u);
+		vector_queue_sound(SOUND_BONUS_1_BLOW);
 	}
 }
 
@@ -1263,36 +1155,29 @@ void bonus_mark_players_in_game(void)
 
 	balloon = OBJECT_NUMBER(0);
 	player_bit = 1u;
-	players_left = 4u;
-	do
+	for (players_left = 4u; players_left != 0u; players_left--)
 	{
 		balloon->bonus_1.in_game = 0u;
 		if ((player_bit & ram.players_playing) != 0u)
 			balloon->bonus_1.in_game++;
 		player_bit <<= 1;
 		balloon = AFTER(balloon, 2);
-		players_left--;
-	} while (players_left != 0u);
+	}
 }
 
 /* Bonus 1: has the 4 players' objects drawn zoomed (by their balloon's size). */
-uint16_t bonus_1_zoom_players(void)
+uint8_t bonus_1_zoom_players(void)
 {
-	uint8_t flags = 0, players_left = 0;
-	uint16_t flags_and_count = 0;
+	uint8_t players_left = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(0);
-	players_left = 4u;
-	do
+	for (players_left = 4u; players_left != 0u; players_left--)
 	{
-		flags = object->flags | 0x10u;
-		object->flags = flags;
+		object->flags |= OBJECT_ZOOMED;
 		object = AFTER(object, 2);
-		players_left--;
-	} while (players_left != 0u);
-	flags_and_count = (flags << 8) | players_left;
-	return flags_and_count;
+	}
+	return players_left;
 }
 
 /* The bonuses' introduction: runs the camera's pan by its step; carry when it is over. */
@@ -1300,9 +1185,9 @@ uint32_t bonus_pan(void)
 {
 	switch (ram.step_subphase & 0x7Fu)
 	{
-	case 0:
-		return bonus_pan_start(PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[3])->counters));
-	case 1:
+	case BONUS_PAN_START:
+		return bonus_pan_start(PLAYER_COUNTERS(gauge_player_records[3]->counters));
+	case BONUS_PAN_UP:
 		return bonus_pan_up();
 	}
 	unreachable();
@@ -1331,25 +1216,25 @@ uint32_t bonus_pan_up(void)
 		return 0u;
 	ram.layer_a_scroll_y = 0u;
 	OBJECT_NUMBER(8)->z_speed = 0;
-	OBJECT_NUMBER(8)->z = 0xCFu;
-	OBJECT_NUMBER(8)->animation_flags = 0x80u;
-	ram.step_subphase = 0u;
+	OBJECT_NUMBER(8)->z = 0xCF;
+	OBJECT_NUMBER(8)->animation_flags = ANIMATION_DRAW_NOW;
+	ram.step_subphase = BONUS_PAN_START;
 	return 1u;
 }
 
 /* The bonuses' introduction: shows the press hints in turn, one pair after the other with a gap between. */
 void bonus_blink_hints(void)
 {
-	switch (((uint8_t)ram.frame_count & 0x60u) >> 5)
+	switch ((ram.frame_count & 0x60u) >> 5)
 	{
-	case 0:
-	case 2:
+	case BONUS_HIDE_HINTS:
+	case BONUS_HIDE_HINTS_2:
 		bonus_hide_hints();
 		return;
-	case 1:
+	case BONUS_SHOW_HINTS_1:
 		bonus_show_hints_1();
 		return;
-	case 3:
+	case BONUS_SHOW_HINTS_2:
 		bonus_show_hints_2();
 		return;
 	}
@@ -1358,8 +1243,8 @@ void bonus_blink_hints(void)
 /* The bonuses' introduction: hides the press hints. */
 void bonus_hide_hints(void)
 {
-	OBJECT_NUMBER(9)->flags = 0u;
-	OBJECT_NUMBER(10)->flags = 0u;
+	OBJECT_NUMBER(9)->flags = OBJECT_FREE;
+	OBJECT_NUMBER(10)->flags = OBJECT_FREE;
 }
 
 /* The bonuses' introduction: shows the first pair of press hints. */
@@ -1368,10 +1253,10 @@ void bonus_show_hints_1(void)
 	struct object *object = NULL;
 
 	object = bonus_put_placement(NULL, 0x15u);
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	object = bonus_put_placement(NULL, 0x16u);
-	object->flags = 0x80u;
-	object->attributes = 0x20u;
+	object->flags = OBJECT_SHOWN;
+	object->attributes = OBJECT_PRIORITY_2;
 }
 
 /* The bonuses' introduction: shows the second pair of press hints. */
@@ -1380,22 +1265,22 @@ void bonus_show_hints_2(void)
 	struct object *object = NULL;
 
 	object = bonus_put_placement(NULL, 0x17u);
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	object = bonus_put_placement(NULL, 0x18u);
-	object->flags = 0x80u;
-	object->attributes = 0x20u;
+	object->flags = OBJECT_SHOWN;
+	object->attributes = OBJECT_PRIORITY_2;
 }
 
-/* The bonuses: puts bonus_placements' record 25 (kind 0E animation 48) back when its object is off. */
+/* The bonuses: puts the backdrop from the bonus placements back when its object is off. */
 void bonus_keep_backdrop(void)
 {
 	struct object *backdrop = NULL, *object = NULL;
 
-	backdrop = OBJECT(PLACEMENT(bonus_placements[25])->object);
-	if (backdrop->flags != 0u)
+	backdrop = OBJECT(bonus_placements[25]->object);
+	if (backdrop->flags != OBJECT_FREE)
 		return;
 	object = bonus_put_placement(backdrop, 0x19u);
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 }
 
 /* The bonuses' introduction: shows the bonus' title by its step: a wait, then the title and its sound. */
@@ -1403,13 +1288,13 @@ void bonus_title(uint8_t bonus_number)
 {
 	switch (ram.bonus_title_step & 0x7Fu)
 	{
-	case 0:
+	case BONUS_TITLE_WAIT:
 		bonus_title_wait();
 		return;
-	case 1:
+	case BONUS_TITLE_SHOW:
 		bonus_title_show(bonus_number);
 		return;
-	case 2:
+	case BONUS_TITLE_DONE:
 		bonus_title_done();
 		return;
 	}
@@ -1426,20 +1311,15 @@ void bonus_title_wait(void)
 void bonus_title_show(uint8_t bonus_number)
 {
 	struct object *title = NULL;
-	uint16_t voice = 0;
 	uint8_t bonus_index = 0;
-	uint16_t title_frames_left = 0;
 
-	title_frames_left = ram.bonus_title_frames;
-	ram.bonus_title_frames = title_frames_left - 1u;
-	if (title_frames_left != 1u)
+	if (--ram.bonus_title_frames != 0u)
 		return;
 	bonus_index = bonus_number;
 	bonus_number += 0x1Au;
 	title = bonus_put_placement(NULL, bonus_number);
-	title->flags = 0x80u;
-	voice = bonus_intro_sounds[bonus_index & 0x7Fu];
-	vector_queue_sound(voice);
+	title->flags = OBJECT_SHOWN;
+	vector_queue_sound(bonus_intro_sounds[bonus_index & 0x7Fu]);
 	ram.bonus_title_step++;
 }
 
@@ -1452,24 +1332,20 @@ void bonus_title_done(void)
 void bonus_reward_winners(void)
 {
 	struct player_values *values = NULL;
-	uint8_t health = 0;
 	struct object *box = NULL;
 	uint8_t boxes_to_check = 0;
 
 	box = OBJECT_NUMBER(14);
 	values = PLAYER_VALUES(ADDRESS(&ram.player_variables));
-	boxes_to_check = 4u;
-	do
+	for (boxes_to_check = 0u; boxes_to_check < 4u; boxes_to_check++)
 	{
 		if (box->bonus_results.look == 3u && box->bonus_results.place == 1u && box->bonus_results.no_points == 0u)
 		{
-			health = values->kept_life + 0x14u;
-			if (health > 0x28u)
-				health = 0x28u;
-			values->kept_life = health;
+			values->kept_life += 0x14u;
+			if (values->kept_life > 0x28u)
+				values->kept_life = 0x28u;
 		}
 		box = AFTER(box, 2);
 		values = AFTER(values, 1);
-		boxes_to_check--;
-	} while (boxes_to_check != 0u);
+	}
 }

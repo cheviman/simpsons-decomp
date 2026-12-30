@@ -16,13 +16,13 @@ void enemy_climb_up_front(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_CLIMB_UP_FRONT_START:
 		enemy_climb_up_front_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_FRONT_UNTIL_LANDED:
 		enemy_move_front_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}
@@ -33,13 +33,10 @@ void enemy_climb_up_front(struct object *object, uint8_t step)
    stopped. */
 void enemy_climb_up_front_start(struct object *object)
 {
-	uint8_t step_level = 0;
-
-	object->flags = 0x80u;
-	if ((uint8_t)object->enemy_class != 0u)
-		object->animation = 0x84u;
-	step_level = object->enemy.step_level;
-	set_climb_speed(object, step_level);
+	object->flags = OBJECT_SHOWN;
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 4u;
+	set_climb_speed(object, object->enemy.step_level);
 	object->x_speed = 0;
 	object->action_step++;
 }
@@ -54,14 +51,10 @@ void enemy_move_front_until_landed(struct object *object)
 /* Once its timer runs out, back in the hit checks and thinking. */
 void enemy_back_to_thinking_after_wait(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	object->flags = 0xC0u;
-	object->state = 2u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+	object->state = ENEMY_THINK;
 	object->timer = 0u;
 }
 
@@ -70,13 +63,13 @@ void enemy_climb_up_back(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_CLIMB_UP_BACK_START:
 		enemy_climb_up_back_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_BACK_UNTIL_LANDED:
 		enemy_move_back_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}
@@ -87,13 +80,10 @@ void enemy_climb_up_back(struct object *object, uint8_t step)
    x speed stopped. */
 void enemy_climb_up_back_start(struct object *object)
 {
-	uint8_t step_level = 0;
-
-	object->flags = 0x80u;
-	if ((uint8_t)object->enemy_class != 0u)
-		object->animation = 0x85u;
-	step_level = object->enemy.step_level;
-	set_climb_speed(object, step_level);
+	object->flags = OBJECT_SHOWN;
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 5u;
+	set_climb_speed(object, object->enemy.step_level);
 	object->x_speed = 0;
 	object->action_step++;
 }
@@ -110,13 +100,13 @@ void enemy_climb_up_left(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_CLIMB_UP_LEFT_START:
 		enemy_climb_up_left_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_LEFT_UNTIL_LANDED:
 		enemy_move_left_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}
@@ -127,13 +117,10 @@ void enemy_climb_up_left(struct object *object, uint8_t step)
    stopped. */
 void enemy_climb_up_left_start(struct object *object)
 {
-	uint8_t step_level = 0;
-
-	object->flags = 0x80u;
-	if ((uint8_t)object->enemy_class != 0u)
-		object->animation = 0x84u;
-	step_level = object->enemy.step_level;
-	set_climb_speed(object, step_level);
+	object->flags = OBJECT_SHOWN;
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 4u;
+	set_climb_speed(object, object->enemy.step_level);
 	object->y_speed = 0;
 	object->action_step++;
 }
@@ -150,13 +137,13 @@ void enemy_climb_up_right(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_CLIMB_UP_RIGHT_START:
 		enemy_climb_up_right_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_RIGHT_UNTIL_LANDED:
 		enemy_move_right_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}
@@ -167,13 +154,10 @@ void enemy_climb_up_right(struct object *object, uint8_t step)
    (the same as the left climb's start). */
 void enemy_climb_up_right_start(struct object *object)
 {
-	uint8_t step_level = 0;
-
-	object->flags = 0x80u;
-	if ((uint8_t)object->enemy_class != 0u)
-		object->animation = 0x84u;
-	step_level = object->enemy.step_level;
-	set_climb_speed(object, step_level);
+	object->flags = OBJECT_SHOWN;
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 4u;
+	set_climb_speed(object, object->enemy.step_level);
 	object->y_speed = 0;
 	object->action_step++;
 }
@@ -188,10 +172,7 @@ void enemy_move_right_until_landed(struct object *object)
 /* Falls with gravity; once it lands, stops and waits 4 frames. */
 void enemy_fall_until_landed(struct object *object)
 {
-	uint32_t landed = 0;
-
-	landed = apply_gravity(object);
-	if (landed)
+	if (apply_gravity(object))
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -205,13 +186,13 @@ void enemy_hop_down_front(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_HOP_START:
 		enemy_hop_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_FRONT_UNTIL_LANDED:
 		enemy_move_front_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}
@@ -221,9 +202,9 @@ void enemy_hop_down_front(struct object *object, uint8_t step)
 /* Out of the hit checks, the jump animation and a hop up. */
 void enemy_hop_start(struct object *object)
 {
-	object->flags = 0x80u;
-	if ((uint8_t)object->enemy_class != 0u)
-		object->animation = 0x84u;
+	object->flags = OBJECT_SHOWN;
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 4u;
 	object->z_speed = 0x600;
 	object->action_step++;
 }
@@ -233,13 +214,13 @@ void enemy_hop_down_back(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_HOP_BACK_START:
 		enemy_hop_back_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_BACK_UNTIL_LANDED:
 		enemy_move_back_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}
@@ -249,9 +230,9 @@ void enemy_hop_down_back(struct object *object, uint8_t step)
 /* Out of the hit checks, the jump animation facing the back and a hop up. */
 void enemy_hop_back_start(struct object *object)
 {
-	object->flags = 0x80u;
-	if ((uint8_t)object->enemy_class != 0u)
-		object->animation = 0x85u;
+	object->flags = OBJECT_SHOWN;
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 5u;
 	object->z_speed = 0x600;
 	object->action_step++;
 }
@@ -261,13 +242,13 @@ void enemy_hop_down_left(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_HOP_START:
 		enemy_hop_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_LEFT_UNTIL_LANDED:
 		enemy_move_left_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}
@@ -279,13 +260,13 @@ void enemy_hop_down_right(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_HOP_START:
 		enemy_hop_start(object);
 		return;
-	case 1:
+	case ENEMY_MOVE_RIGHT_UNTIL_LANDED:
 		enemy_move_right_until_landed(object);
 		return;
-	case 2:
+	case ENEMY_BACK_TO_THINKING_AFTER_WAIT:
 		enemy_back_to_thinking_after_wait(object);
 		return;
 	}

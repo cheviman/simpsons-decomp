@@ -13,16 +13,16 @@
 
 /* Puts the job A with its argument B in the main loop's queue (job 0, a screen clear, is counted until
    done). */
-void queue_job(uint16_t job)
+void queue_job(uint8_t job, uint8_t argument)
 {
 	uint16_t queue_place = 0;
 	struct queued_job *job_slot_place = NULL;
 
-	if (job >> 8 == 0u)
+	if (job == 0u)
 		ram.layer_clear_pending++;
 	job_slot_place = QUEUED_JOB(ram.job_queue_write);
 	queue_place = ADDRESS(job_slot_place) + 2u;
-	job_slot_place->job = job;
+	job_slot_place->job = (job << 8) | argument;
 	if (queue_place >= ADDRESS(&ram.high_scores))
 		queue_place = ADDRESS(&ram.job_queue);
 	ram.job_queue_write = queue_place;
@@ -31,7 +31,7 @@ void queue_job(uint16_t job)
 /* Queues the sound command D, unless it is FFFF or the attract runs with its sound off. */
 void queue_sound(uint16_t command)
 {
-	if (command == 0xFFFFu || (ram.in_attract != 0u && ram.attract_sound == 0u))
+	if (command == SOUND_NONE || (ram.in_attract != 0u && ram.attract_sound == 0u))
 		return;
 	queue_sound_always(command);
 }
@@ -39,7 +39,7 @@ void queue_sound(uint16_t command)
 /* Queues the sound command D, unless it is FFFF or the attract runs. */
 void queue_sound_unless_attract(uint16_t command)
 {
-	if (command == 0xFFFFu || ram.in_attract != 0u)
+	if (command == SOUND_NONE || ram.in_attract != 0u)
 		return;
 	queue_sound_always(command);
 }
@@ -50,7 +50,7 @@ void queue_sound_always(uint16_t command)
 	uint16_t queue_place = 0;
 	struct queued_sound *sound_slot_place = NULL;
 
-	if (command == 0xFFFFu)
+	if (command == SOUND_NONE)
 		return;
 	sound_slot_place = QUEUED_SOUND(ram.sound_queue_write);
 	queue_place = ADDRESS(sound_slot_place) + 2u;
@@ -66,16 +66,16 @@ void job_clear_screen(uint8_t layers_to_clear)
 {
 	switch (layers_to_clear & 0x7Fu)
 	{
-	case 0:
+	case JOB_CLEAR_ALL_LAYERS:
 		job_clear_all_layers();
 		break;
-	case 1:
+	case JOB_CLEAR_TEXT_LAYER:
 		job_clear_text_layer();
 		break;
-	case 2:
+	case JOB_CLEAR_LAYER_A:
 		job_clear_layer_a();
 		break;
-	case 3:
+	case JOB_CLEAR_LAYER_B:
 		job_clear_layer_b();
 		break;
 	}
@@ -109,10 +109,7 @@ void job_clear_layer_b(void)
 /* Job 1: prints the game's text B in the colour job 2 set. */
 void job_print_game_text(uint8_t game_text)
 {
-	uint16_t text_number = 0;
-
-	text_number = (game_text & 0xFFu) | (ram.text_colour << 8);
-	print_game_text(text_number);
+	print_game_text(ram.text_colour, game_text);
 }
 
 /* Job 2: sets the colour job 1 prints in. */

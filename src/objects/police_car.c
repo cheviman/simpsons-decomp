@@ -16,24 +16,24 @@ void police_car_hit_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case POLICE_CAR_HIT:
 		police_car_hit(object);
 		return;
-	case 1:
+	case POLICE_CAR_DRIVE_OFF:
 		police_car_drive_off(object);
 		return;
-	case 2:
+	case POLICE_CAR_HIT_WAIT:
 		police_car_hit_wait();
 		return;
 	}
 	unreachable();
 }
 
-/* Plays sound 6300 and the car's hit animation. */
+/* Plays the car's hit sound and animation. */
 void police_car_hit(struct object *object)
 {
-	vector_queue_sound(0x6300u);
-	object->animation = 0x85u;
+	vector_queue_sound(SOUND_HIT);
+	object->animation = ANIMATION_RESTART | 5u;
 	object->action_step++;
 	police_car_hit_wait();
 }
@@ -46,9 +46,9 @@ void police_car_hit_wait(void)
 /* When the hit animation ends, drives away to the right. */
 void police_car_drive_off(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->x_speed = 0x200;
 	object->action_step++;
 	face_movement(object);
@@ -58,35 +58,29 @@ void police_car_drive_off(struct object *object)
 void police_car_start(struct object *object)
 {
 	const struct police_car_arrival *police_car_arrival = NULL;
-	uint16_t x_speed = 0, frames = 0;
 
 	vector_object_setup(object, police_car_setup);
-	object->flags = 0x80u;
-	police_car_arrival = &police_car_arrivals[(int8_t)(object->parameter << 2) / 4];
-	x_speed = police_car_arrival->x_speed;
-	object->x_speed = x_speed;
-	frames = ((police_car_arrival->frames << 8) | police_car_arrival->kind);
-	object->timer = frames >> 8;
-	object->kind = frames;
+	object->flags = OBJECT_SHOWN;
+	police_car_arrival = &police_car_arrivals[object->parameter];
+	object->x_speed = police_car_arrival->x_speed;
+	object->timer = police_car_arrival->frames;
+	object->kind = police_car_arrival->kind;
 	object->state++;
 	face_movement(object);
 }
 
-/* Drives in (holding the scroll in stage 1), then stops and tells the doors and bystanders (1884). */
+/* Drives in (holding the scroll in stage 1), then stops and tells the doors and bystanders
+   (police_car_stop_signal). */
 void police_car_drive_in(struct object *object)
 {
-	uint8_t timer = 0;
-
-	if (ram.scene == 0u)
+	if (ram.scene == SCENE_STAGE_1)
 		ram.camera_x_held--;
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->flags = 0xC0u;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		ram.police_car_stop_signal = 0xC0u;
 		object->x_speed = 0;
-		object->animation = 0x89u;
+		object->animation = ANIMATION_RESTART | 9u;
 		object->state++;
 	}
 }
@@ -94,14 +88,14 @@ void police_car_drive_in(struct object *object)
 /* After stopping, waits for the animation's end, taking hits (and hurting enemies outside stage 1). */
 void police_car_stopped(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = 0x80u;
+		object->animation = ANIMATION_RESTART;
 		object->timer = 0x80u;
 		object->state++;
 	}
 	police_car_check_hit(object);
-	if (ram.scene == 0u)
+	if (ram.scene == SCENE_STAGE_1)
 		return;
 	check_hits_with_enemies(object);
 	police_car_check_hit(object);
@@ -112,20 +106,20 @@ void police_car_check_hit(struct object *object)
 {
 	struct object *hitter = NULL;
 
-	if ((object->flags & 0x20u) == 0u)
+	if ((object->flags & OBJECT_WAS_HIT) == 0u)
 		return;
-	if (object->hit < 1 || object->hit > 0x15)
+	if (object->hit < HIT_BLOW || object->hit > 0x15)
 		return;
-	if ((int8_t)object->state < 0)
+	if ((object->state & 0x80u) != 0u)
 		return;
 	hitter = OBJECT(object->hit_by);
-	if ((int8_t)object->kind < 0 && hitter->kind <= 3u)
+	if ((object->kind & 0x80u) != 0u && hitter->kind <= KIND_LISA)
 	{
 		hitter->player.blow_landed++;
 		hitter->player.object_hit = ADDRESS(object);
 	}
-	object->flags = 0x80u;
-	object->state = 0xFFu;
+	object->flags = OBJECT_SHOWN;
+	object->state = POLICE_CAR_HIT_STEPS_2;
 	object->action = 0u;
 	object->action_step = 0u;
 }
@@ -133,14 +127,10 @@ void police_car_check_hit(struct object *object)
 /* Waits 128 frames, taking hits. */
 void police_car_wait(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 		object->state++;
 	police_car_check_hit(object);
-	if (ram.scene == 0u)
+	if (ram.scene == SCENE_STAGE_1)
 		return;
 	check_hits_with_enemies(object);
 	police_car_check_hit(object);
@@ -149,13 +139,13 @@ void police_car_wait(struct object *object)
 /* When its animation ends, drives away to the right. */
 void police_car_leave(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 	{
 		police_car_driving_off(object);
 		return;
 	}
-	object->flags = 0x80u;
-	object->animation = 0x81u;
+	object->flags = OBJECT_SHOWN;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->x_speed = 0x200;
 	object->state++;
 	face_movement(object);
@@ -165,7 +155,7 @@ void police_car_leave(struct object *object)
 void police_car_driving_off(struct object *object)
 {
 	police_car_check_hit(object);
-	if (ram.scene == 0u)
+	if (ram.scene == SCENE_STAGE_1)
 		return;
 	check_hits_with_enemies(object);
 	police_car_check_hit(object);
@@ -176,22 +166,19 @@ void police_car_driving_off(struct object *object)
 void police_car_door_start(struct object *object)
 {
 	const struct police_car_door *police_car_door = NULL;
-	uint16_t trigger_at_x = 0, wait = 0;
 
 	vector_object_setup(object, police_car_door_setup);
-	object->flags = 0x80u;
-	object->attributes = (object->attributes & 0xCFu) | 0x10u;
-	police_car_door = &police_car_doors[(int8_t)(object->parameter << 2) / 4];
+	object->flags = OBJECT_SHOWN;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
+	police_car_door = &police_car_doors[object->parameter];
 	if (ram.stage_player_count < police_car_door->players)
 	{
-		object->state = 4u;
+		object->state = POLICE_CAR_DOOR_IDLE;
 		return;
 	}
-	trigger_at_x = police_car_door->trigger_x << 4;
-	object->police_car_door.trigger_x = trigger_at_x;
-	wait = ((police_car_door->wait << 8) | police_car_door->releases);
-	object->timer = wait >> 8;
-	object->parameter = wait;
+	object->police_car_door.trigger_x = police_car_door->trigger_x << 4;
+	object->timer = police_car_door->wait;
+	object->parameter = police_car_door->releases;
 	object->state++;
 	police_car_door_idle();
 }
@@ -211,36 +198,33 @@ void police_car_door_wait_car(struct object *object)
 /* After its wait, opens and lets out the goons its list holds for the players present. */
 void police_car_door_open(struct object *object)
 {
+	const uint8_t *record = NULL;
 	uint32_t slot_found = 0;
 	uint8_t player_threshold = 0;
-	uint16_t release = 0;
 	struct object *released = NULL;
-	uint8_t timer = 0;
 
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	object->animation = 0x95u;
+	object->animation = ANIMATION_RESTART | 0x15u;
 	object->state++;
-	release = police_car_door_lists[(int8_t)(object->parameter << 1) / 2];
+	record = police_car_door_lists[object->parameter];
 	for (;;)
 	{
-		player_threshold = CAR_DOOR_RELEASE(release)->players;
-		release++;
+		player_threshold = *record;
+		record++;
 		if (player_threshold == 0x7Fu)
 			break;
 		if (player_threshold < ram.stage_player_count)
-			vector_spawn_child(object, &released, &slot_found, CHILD_OBJECT(release));
-		release += 8u;
+			vector_spawn_child(object, &released, &slot_found, DATA_AT(struct child_object, record));
+		record += 8;
 	}
 }
 
-/* When the door's animation ends, takes it away with sound 2200. */
+/* When the door's animation ends, takes it away with its sound. */
 void police_car_door_vanish(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
-	object->flags = 0u;
-	vector_queue_sound(0x2200u);
+	object->flags = OBJECT_FREE;
+	vector_queue_sound(SOUND_DOOR_VANISHES);
 }

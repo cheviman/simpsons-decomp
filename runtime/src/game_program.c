@@ -15,10 +15,11 @@
  *
  *    The program's data is its assets' (game/assets.h), and the game builds no image of the ROM's regions: the assets
  *    keep the program's data as its pieces, by the place the program knows each by (its region's offset, a bank's
- *    window resolved: game_assets_program_at). The game reads them through the bank it chose, as the original does: by
- *    name, the tables and records of src/table.c's registry, with each element in the computer's byte order
- *    (load_tables); by the places the program keeps, data_at() and data_record(). A byte the assets give nothing at,
- *    which only the original's code holds, stops the program.
+ *    window resolved: game_assets_program_at). The game reads them by name, the tables and records of src/table.c's
+ *    registry, with each element in the computer's byte order (load_tables), or with a pointer to the record or the list
+ *    each says the place of (load_pointers); and by the places the program keeps, data_record() and data_list(), of which
+ *    those of the window say the bank their data is in (data_record_of): the one the original has chosen there. A byte the
+ *    assets give nothing at, which only the original's code holds, stops the program.
  */
 #include "game/support.h"
 
@@ -37,6 +38,11 @@
 #define RECORD_SLACK  4u        /* the bytes past a record a read through it may reach (data_record) */
 #define RECORD_MAX    64u
 #define RECORD_OF_LIST 0x80000000u     /* (kept_record) */
+#define NO_DATA       0xFFFFFFFFu     /* the program's place of one that says no more than 6000-7FFF (program_place) */
+/* The entries a table of places has as pointers, before its place and from it on, as far as there is data (a byte with its
+   sign, doubled, reaches 64 before it) */
+#define POINTERS_BEFORE 64u
+#define POINTERS_FROM   128u
 
 static bool g_frames_started;
 static bool g_tables_loaded;
@@ -101,27 +107,43 @@ static GAME_NORETURN void stop(const char *what, uint32_t value)
 /* ---- the program's data ---- */
 
 /* The program's place (its region's offset) of a place of the game's from MEMORY_DATA on: at 6000-7FFF, of the data of the
-   bank the game says */
-static uint32_t program_place(uint32_t place)
+   bank 'of', and NO_DATA where that is DATA_ALWAYS_THERE's */
+static uint32_t program_place(uint32_t of, uint32_t place)
 {
-	return place >= 0x8000u ? FIXED_PLACE + (place - 0x8000u) : game_data_bank() % BANKS * BANK_SIZE + (place - BANK_WINDOW);
+	if (place >= 0x8000u)
+		return FIXED_PLACE + (place - 0x8000u);
+	return of == DATA_ALWAYS_THERE ? NO_DATA : of % BANKS * BANK_SIZE + (place - BANK_WINDOW);
+}
+
+static const uint8_t *program_byte(uint32_t of, uint32_t place)
+{
+	const uint32_t at = program_place(of, place);
+
+	return at == NO_DATA ? NULL : game_assets_program_at(at);
 }
 
 const uint8_t *program_data(uint32_t place)
 {
-	return game_assets_program_at(program_place(place));
+	return program_byte(DATA_ALWAYS_THERE, place);
+}
+
+/* The byte a read starts at: the program stops where there is none */
+static const uint8_t *first_byte(uint32_t of, uint32_t place)
+{
+	const uint8_t *byte = program_byte(of, place);
+
+	if (!byte && program_place(of, place) == NO_DATA)
+		stop("the program read data of a bank without saying which, at", place);
+	if (!byte)
+		stop("the program read its code as data at", program_place(of, place));
+	return byte;
 }
 
 const uint8_t *data_at(uint32_t place)
 {
-	const uint8_t *byte;
-
 	place &= 0xFFFFu;
-	if (place < MEMORY_DATA)
-		return memory_byte(place);    /* (a pointer the program set to its variables) */
-	if ((byte = program_data(place)) == NULL)
-		stop("the program read its code as data at", program_place(place));
-	return byte;
+	/* (under MEMORY_DATA: a pointer the program set to its variables) */
+	return place < MEMORY_DATA ? memory_byte(place) : first_byte(DATA_ALWAYS_THERE, place);
 }
 
 /* Where the byte 'at' of a record of 'size' bytes is in its copy: a big-endian computer has them in the program's
@@ -270,19 +292,19 @@ static void make_room_for_records(void)
 
 /* The bytes of a record from MEMORY_DATA on, for the first time: the assets' own where they are as the computer reads
    them, else a copy */
-static const uint8_t *new_record(uint32_t place, uint32_t size)
+static const uint8_t *new_record(uint32_t of, uint32_t place, uint32_t size)
 {
 	uint8_t *copy;
 
 #if GAME_BIG_ENDIAN
 	{
-		const uint8_t *first = data_at(place);
+		const uint8_t *first = first_byte(of, place);
 		uint32_t at = 1;
 
 		/* (a word at an odd place: some processors stop at one; a longer record is a packed structure's) */
 		if (((uintptr_t)first & 3u) == 0u || size > sizeof(uint32_t))
 		{
-			while (at < size + RECORD_SLACK && place + at < 0x10000u && program_data(place + at) == first + at)
+			while (at < size + RECORD_SLACK && place + at < 0x10000u && program_byte(of, place + at) == first + at)
 				at++;
 			if (at == size + RECORD_SLACK)
 				return first;
@@ -291,25 +313,26 @@ static const uint8_t *new_record(uint32_t place, uint32_t size)
 #endif
 	copy = calloc(1u, (size + RECORD_SLACK + 3u) & ~3u);
 	if (!copy)
-		stop("no memory for the program's record at", program_place(place));
+		stop("no memory for the program's record at", program_place(of, place));
 	/* (the record's first byte must be the program's data; the ones after it, where the assets give them, else 0: a
 	   pointer the code walks to the end of a table names a record that runs into code, whose fields it does not read;
 	   stage 3 at frame 7117 copied one from the end of an enemy's behaviour, 029910-029967, into the code at 029968.
 	   And the few bytes past its end: a word the program reads across the record's last byte) */
-	copy[RECORD_BYTE(size, 0u)] = *data_at(place);
+	copy[RECORD_BYTE(size, 0u)] = *first_byte(of, place);
 	for (uint32_t at = 1; at < size + RECORD_SLACK && place + at < 0x10000u; at++)
 	{
-		const uint8_t *byte = program_data(place + at);
+		const uint8_t *byte = program_byte(of, place + at);
 
 		copy[RECORD_BYTE(size, at)] = byte ? *byte : 0u;
 	}
 	return copy + RECORD_START;
 }
 
-/* The record of a key, made the first time */
-static const kept_record *kept_record_at(uint32_t place, uint32_t key)
+/* The bytes of the record of 'size' at a place of the data 'of', or of the list ('list' RECORD_OF_LIST), kept the first
+   time */
+static const void *kept_bytes(uint32_t of, uint32_t place, uint32_t size, uint32_t list)
 {
-	const uint32_t size = key & 0x7Fu;
+	const uint32_t key = list | (program_place(of, place) & 0xFFFFFFu) << 7 | size;
 	kept_record *record;
 
 	if (g_record_count * 2u >= g_record_places)
@@ -317,24 +340,19 @@ static const kept_record *kept_record_at(uint32_t place, uint32_t key)
 	record = record_place(g_records, g_record_places, key);
 	if (!record->key)
 	{
-		if (key & RECORD_OF_LIST)
-		{
-			(void)data_at(place);      /* (it stops where there is no data) */
-			record->bytes = data_around(program_place(place), size);
-			if (!record->bytes)
-				stop("no memory for the program's list at", program_place(place));
-		}
-		else
-			record->bytes = new_record(place, size);
+		(void)first_byte(of, place);      /* (it stops where there is no data) */
+		record->bytes = list ? data_around(program_place(of, place), size) : new_record(of, place, size);
+		if (!record->bytes)
+			stop("no memory for the program's list at", program_place(of, place));
 		record->key = key;
 		g_record_count++;
 	}
-	return record;
+	return record->bytes;
 }
 
 /* A record at a place the program keeps, in the computer's order: the memory's where the program set the pointer there,
-   else the program's data, through the bank the game chose; that one's pointer lasts */
-const void *data_record(uint32_t place, uint32_t size)
+   else the program's data, of the bank 'of'; that one's pointer lasts */
+const void *data_record_of(uint32_t of, uint32_t place, uint32_t size)
 {
 	place &= 0xFFFFu;
 	if (size > RECORD_MAX)
@@ -358,25 +376,36 @@ const void *data_record(uint32_t place, uint32_t size)
 		memset(copy, 0, sizeof(copies[0]));
 		for (uint32_t at = 0; at < size + RECORD_SLACK; at++)
 		{
-			const uint8_t *byte = place + at < MEMORY_DATA ? memory_byte(place + at) : program_data(place + at);
+			const uint8_t *byte = place + at < MEMORY_DATA ? memory_byte(place + at) : program_byte(of, place + at);
 
 			copy[RECORD_BYTE(size, at)] = byte ? *byte : 0u;
 		}
 		return copy + RECORD_START;
 	}
-	return kept_record_at(place, program_place(place) << 7 | size)->bytes;
+	return kept_bytes(of, place, size, 0u);
 }
 
-const void *data_list(uint32_t place, uint32_t size)
+const void *data_list_of(uint32_t of, uint32_t place, uint32_t size)
 {
 	place &= 0xFFFFu;
 	if (size > RECORD_MAX || place < MEMORY_DATA)
 		stop("the program read a list where it has none, at", place);
-	return kept_record_at(place, RECORD_OF_LIST | program_place(place) << 7 | size)->bytes;
+	return kept_bytes(of, place, size, RECORD_OF_LIST);
 }
 
-/* The pointers of the lists are all into a stretch's copy: where one is in its stretch is its place */
-uint16_t data_place(const void *pointer)
+const void *data_record(uint32_t place, uint32_t size)
+{
+	return data_record_of(DATA_ALWAYS_THERE, place, size);
+}
+
+const void *data_list(uint32_t place, uint32_t size)
+{
+	return data_list_of(DATA_ALWAYS_THERE, place, size);
+}
+
+/* The program's place of the byte a pointer into its data is at: where it is in its stretch's copy, as the lists' and most
+   tables' are, or in its record's, or in its table's own */
+static uint32_t pointed_place(const void *pointer)
 {
 	const uintptr_t at = (uintptr_t)pointer;
 
@@ -386,13 +415,49 @@ uint16_t data_place(const void *pointer)
 		const uintptr_t bytes = (uintptr_t)kept->bytes;
 
 		if (bytes && at >= bytes && at <= bytes + (kept->end - kept->first))
-		{
-			const uint32_t place = kept->first + (uint32_t)(at - bytes);
-
-			return (uint16_t)(place >= FIXED_PLACE ? 0x8000u + (place - FIXED_PLACE) : BANK_WINDOW + place % BANK_SIZE);
-		}
+			return kept->first + (uint32_t)(at - bytes);
 	}
+	for (size_t index = 0; index < game_table_count; index++)
+	{
+		const game_table *table = &game_tables[index];
+		const uintptr_t bytes = (uintptr_t)*table->data;
+
+		if (table->length && at >= bytes && at < bytes + table->length)
+			return table->place + (uint32_t)(at - bytes);
+	}
+	for (uint32_t index = 0; index < g_record_places; index++)
+		if (g_records[index].key && g_records[index].bytes == pointer)
+			return g_records[index].key >> 7 & 0xFFFFFFu;
 	stop("the program kept a pointer that is none of its data's, after", g_stretch_count);
+}
+
+/* The place the program knows one of its places by, and the bank it is of */
+static uint16_t place_seen(uint32_t place)
+{
+	return (uint16_t)(place >= FIXED_PLACE ? 0x8000u + (place - FIXED_PLACE) : BANK_WINDOW + place % BANK_SIZE);
+}
+
+static uint32_t bank_of(uint32_t place)
+{
+	return place >= FIXED_PLACE ? DATA_ALWAYS_THERE : place / BANK_SIZE;
+}
+
+uint16_t data_place(const void *pointer)
+{
+	return place_seen(pointed_place(pointer));
+}
+
+const void *data_record_at(const void *pointer, uint32_t size)
+{
+	const uint32_t place = pointed_place(pointer);
+
+	return data_record_of(bank_of(place), place_seen(place), size);
+}
+
+const void *data_record_beside(const void *pointer, uint32_t place, uint32_t size)
+{
+	/* (one that is always there needs none) */
+	return data_record_of((place & 0xFFFFu) >= 0x8000u ? DATA_ALWAYS_THERE : bank_of(pointed_place(pointer)), place, size);
 }
 
 /* Every table of the registry: its pointer, to its place in the data around it (data_around: the program adds a byte with
@@ -423,6 +488,41 @@ static const char *load_tables(void)
 			snprintf(problem, sizeof(problem), "no memory for the program's table %s", table->name);
 			return problem;
 		}
+	}
+	return NULL;
+}
+
+/* Every table of places: a pointer to what each of its entries is the place of, for as many around its own place as an index
+   reaches, NULL where that is no data. NULL, or what failed */
+static const char *load_pointers(void)
+{
+	for (size_t index = 0; index < game_pointer_table_count; index++)
+	{
+		const game_pointer_table *table = &game_pointer_tables[index];
+		const bool always = table->place >= FIXED_PLACE;
+		const uint32_t start = always ? FIXED_PLACE : table->place / BANK_SIZE * BANK_SIZE;
+		const uint32_t end = always ? GAME_PROGRAM_SIZE : start + BANK_SIZE;
+		const void **pointers;
+
+		if (!table->name)
+			continue;
+		pointers = calloc(POINTERS_BEFORE + POINTERS_FROM, sizeof(*pointers));
+		if (!pointers)
+			return "no memory for the program's tables of places";
+		for (uint32_t entry = 0; entry < POINTERS_BEFORE + POINTERS_FROM; entry++)
+		{
+			const uint32_t at = table->place + 2u * entry - 2u * POINTERS_BEFORE;
+			const uint8_t *high, *low;
+			uint32_t place;
+
+			if (at < start || at + 1u >= end || (high = game_assets_program_at(at)) == NULL
+				|| (low = game_assets_program_at(at + 1u)) == NULL)
+				continue;
+			place = (uint32_t)*high << 8 | *low;
+			if (place >= MEMORY_DATA && program_byte(table->of, place))
+				pointers[entry] = kept_bytes(table->of, place, table->element, table->list ? RECORD_OF_LIST : 0u);
+		}
+		*table->data = pointers + POINTERS_BEFORE;
 	}
 	return NULL;
 }
@@ -471,6 +571,8 @@ const char *game_program_reset(void)
 	{
 		const char *problem = load_tables();
 
+		if (!problem)
+			problem = load_pointers();
 		if (problem)
 			return problem;
 		g_tables_loaded = true;

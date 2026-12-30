@@ -15,7 +15,7 @@
 void descent_balloon_start(struct object *object)
 {
 	vector_object_setup(object, descent_balloon_setup);
-	object->flags = 4u;
+	object->flags = OBJECT_HIDDEN;
 	object->state++;
 	descent_balloon_wait();
 }
@@ -29,19 +29,14 @@ void descent_balloon_wait(void)
 void descent_balloon_release(struct object *object)
 {
 	struct object *carrier = NULL;
-	uint16_t carrier_x = 0, carrier_y = 0, z = 0, balloon_z = 0;
 
-	object->flags = 0x88u;
+	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	carrier = OBJECT(object->parent);
-	ram.priority_bits = carrier->attributes & 0x30u;
-	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
-	carrier_x = carrier->x;
-	object->x = carrier_x;
-	carrier_y = carrier->y;
-	object->y = carrier_y;
-	z = carrier->z;
-	balloon_z = z + 0x3Cu;
-	object->z = balloon_z;
+	ram.priority_bits = carrier->attributes & OBJECT_PRIORITY;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
+	object->x = carrier->x;
+	object->y = carrier->y;
+	object->z = carrier->z + 0x3Cu;
 	object->z_speed = 0x100;
 	object->state++;
 }
@@ -51,5 +46,5 @@ void descent_balloon_fly_away(struct object *object)
 {
 	object->z_speed += 4u;
 	if (object->z >= 0xF0u)
-		object->flags = 0u;
+		object->flags = OBJECT_FREE;
 }

@@ -266,7 +266,7 @@ void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 	*p_output_and_rom_byte = (output << 8) | rom_byte;
 }
 
-/* Adds up 10000 words of a sprite ROM through the K053246, interrupts off */
+/* Adds 65,536 words of a sprite ROM, read through the sprite chip with interrupts off, to sum. */
 uint16_t test_sum_sprite_rom(uint16_t sum)
 {
 	uint8_t control = 0, output = 0;

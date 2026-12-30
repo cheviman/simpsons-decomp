@@ -11,55 +11,48 @@
  */
 #include "game.h"
 
-/* The door stage 3's boss comes out of in the cemetery (list 1 type ED): runs its state (field 02: 0 set
-   up, 1 closed, 2 open). */
+/* The door stage 3's boss comes out of in the cemetery: runs its state (set up, closed, open). */
 void boss_door(struct object *object)
 {
 	switch (object->state & 0x7Fu)
 	{
-	case 0:
+	case BOSS_DOOR_SET_UP:
 		boss_door_set_up(object);
 		return;
-	case 1:
+	case BOSS_DOOR_CLOSED:
 		boss_door_closed(object);
 		return;
-	case 2:
+	case BOSS_DOOR_OPEN:
 		boss_door_open(object);
 		return;
 	}
 	unreachable();
 }
 
-/* The same door at the start of stage 8 (list 2 type 1F, scene 0B's spawn list): runs its state and goes
-   once the camera's x reaches 0320. */
+/* The same door at the start of stage 8: runs its state and goes once the camera's x reaches 800. */
 void boss_door_stage_8(struct object *object)
 {
-	uint16_t camera_x_now = 0;
-
 	switch (object->state & 0x7Fu)
 	{
-	case 0:
+	case BOSS_DOOR_STAGE_8_SET_UP:
 		boss_door_stage_8_set_up(object);
 		break;
-	case 1:
+	case BOSS_DOOR_CLOSED:
 		boss_door_closed(object);
 		break;
-	case 2:
+	case BOSS_DOOR_OPEN:
 		boss_door_open(object);
 		break;
 	}
-	camera_x_now = ram.camera_x;
-	if ((int16_t)camera_x_now >= 0x320)
-		object->flags = 0u;
+	if ((int16_t)ram.camera_x >= 0x320)
+		object->flags = OBJECT_FREE;
 }
 
-/* Keeps itself in 1852 and puts in its other half (list 1 type F4, which has no handler) in front of it,
-   both kind 13, closed (animation 85). */
+/* Keeps itself as the stage's kept object and puts in the door's other half in front of it, both closed. */
 void boss_door_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	struct object *other_half = NULL;
-	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
 	ram.stage_kept_object = ADDRESS(object);
 	vector_find_free_slot(1u, &other_half, &slot_found);
@@ -67,84 +60,75 @@ void boss_door_set_up(struct object *object)
 	{
 		other_half->type = -0xC;
 		object->boss_door.other_half = ADDRESS(other_half);
-		object->flags = 0x80u;
-		door_x = 0x2E0u - ram.camera_x;
-		object->x = door_x;
-		other_half_x = 0x2E8u - ram.camera_x;
-		other_half->x = other_half_x;
-		door_y = 0x108u + ram.camera_y;
-		object->y = door_y;
-		other_half_y = 0xC8u + ram.camera_y;
-		other_half->y = other_half_y;
-		object->z = 0xFFE0u;
-		other_half->z = 0x20u;
-		object->kind = 0x13u;
-		other_half->kind = 0x13u;
-		object->animation = 0x85u;
-		object->attributes = 0x60u;
-		other_half->attributes = 0x60u;
+		object->flags = OBJECT_SHOWN;
+		object->x = 0x2E0u - ram.camera_x;
+		other_half->x = 0x2E8u - ram.camera_x;
+		object->y = 0x108u + ram.camera_y;
+		other_half->y = 0xC8u + ram.camera_y;
+		object->z = -0x20;
+		other_half->z = 0x20;
+		object->kind = KIND_BOSS_DOORS_AND_RUBBLE;
+		other_half->kind = KIND_BOSS_DOORS_AND_RUBBLE;
+		object->animation = ANIMATION_RESTART | 5u;
+		object->attributes = OBJECT_FACES_LEFT | OBJECT_PRIORITY_2;
+		other_half->attributes = OBJECT_FACES_LEFT | OBJECT_PRIORITY_2;
 		object->state++;
 	}
 }
 
-/* Closed (state 1): once its field 2A is set opens: animation 86 and its other half shown with animation
-   87. */
+/* Closed: once its open field is set, the door plays its opening animation and shows its other half. */
 void boss_door_closed(struct object *object)
 {
 	struct object *half = NULL;
 
 	if (object->boss_door.open != 0u)
 	{
-		object->animation = 0x86u;
+		object->animation = ANIMATION_RESTART | 6u;
 		half = OBJECT(object->boss_door.other_half);
-		half->flags = 0x80u;
-		half->animation = 0x87u;
+		half->flags = OBJECT_SHOWN;
+		half->animation = ANIMATION_RESTART | 7u;
 		object->state++;
 	}
 }
 
-/* Open (state 2): once its field 2A is clear closes: animation 85 and its other half hidden. */
+/* Open: once its open field is clear, the door closes and hides its other half. */
 void boss_door_open(struct object *object)
 {
 	struct object *half = NULL;
 
 	if (object->boss_door.open == 0u)
 	{
-		object->animation = 0x85u;
+		object->animation = ANIMATION_RESTART | 5u;
 		half = OBJECT(object->boss_door.other_half);
-		half->flags = 4u;
+		half->flags = OBJECT_HIDDEN;
 		object->state--;
 	}
 }
 
-/* Stage 8's door: keeps itself in 1852 and puts in its other half in list 2, both kind 13, closed. */
+/* Stage 8's door: keeps itself as the stage's kept object and puts in its other half, among what the
+   others put in, both closed. */
 void boss_door_stage_8_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	struct object *other_half = NULL;
-	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
 	ram.stage_kept_object = ADDRESS(object);
 	vector_find_free_slot(2u, &other_half, &slot_found);
 	if (slot_found)
 	{
 		object->boss_door.other_half = ADDRESS(other_half);
-		object->flags = 0x80u;
-		door_x = 0x330u - ram.camera_x;
-		object->x = door_x;
-		other_half_x = 0x328u - ram.camera_x;
-		other_half->x = other_half_x;
-		door_y = 0xD0u + ram.camera_y;
-		object->y = door_y;
-		other_half_y = 0x90u + ram.camera_y;
-		other_half->y = other_half_y;
-		object->z = 0xFFE0u;
-		other_half->z = 0x20u;
-		object->kind = 0x13u;
-		other_half->kind = 0x13u;
-		object->animation = 0x85u;
-		object->attributes = 0x20u;
-		other_half->attributes = 0x20u;
+		object->flags = OBJECT_SHOWN;
+		object->x = 0x330u - ram.camera_x;
+		other_half->x = 0x328u - ram.camera_x;
+		object->y = 0xD0u + ram.camera_y;
+		other_half->y = 0x90u + ram.camera_y;
+		object->z = -0x20;
+		other_half->z = 0x20;
+		object->kind = KIND_BOSS_DOORS_AND_RUBBLE;
+		other_half->kind = KIND_BOSS_DOORS_AND_RUBBLE;
+		object->animation = ANIMATION_RESTART | 5u;
+		object->attributes = OBJECT_PRIORITY_2;
+		other_half->attributes = OBJECT_PRIORITY_2;
 		object->state++;
 	}
 }

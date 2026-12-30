@@ -16,15 +16,11 @@ void dream_wave_straighten(void)
 {
 	uint16_t line = 0;
 
-	line = 0u;
-	do
-	{
+	for (line = 0u; line < 0x100u; line++)
 		set_line_scroll(line, 0x196u);
-		line++;
-	} while (line != 0x100u);
 }
 
-/* The dream's wave: straight lines, line scroll on, the wave's size 0 (no scenario reaches it). */
+/* The dream's wave: straight lines, line scroll on, the wave's size 0. */
 void dream_wave_start(void)
 {
 	dream_wave_straighten();
@@ -36,25 +32,19 @@ void dream_wave_start(void)
 	ram.dream_wave_step++;
 }
 
-/* The dream's wave: draws it growing 8 a frame up to C0 (no scenario reaches it). */
+/* Draws the dream's wave growing by 8 a frame up to 192, then moves to its next step. */
 void dream_wave_grow(void)
 {
-	uint8_t size = 0;
-
-	size = ram.dream_wave_size;
-	dream_wave_draw_lines(size);
+	dream_wave_draw_lines(ram.dream_wave_size);
 	ram.dream_wave_size += 8u;
 	if (ram.dream_wave_size >= 0xC0u)
 		ram.dream_wave_step++;
 }
 
-/* The dream's wave: draws it at its size (no scenario reaches it). */
+/* The dream's wave: draws it at its size. */
 void dream_wave_keep(void)
 {
-	uint8_t size = 0;
-
-	size = ram.dream_wave_size;
-	dream_wave_draw_lines(size);
+	dream_wave_draw_lines(ram.dream_wave_size);
 }
 
 /* The dream's wave going away, by its step: full, held, shrinking, done. */
@@ -62,16 +52,16 @@ void dream_wave_fade_out(void)
 {
 	switch (ram.dream_wave_step & 0x7Fu)
 	{
-	case 0:
+	case DREAM_WAVE_START_FULL:
 		dream_wave_start_full();
 		return;
-	case 1:
+	case DREAM_WAVE_HOLD:
 		dream_wave_hold();
 		return;
-	case 2:
+	case DREAM_WAVE_SHRINK:
 		dream_wave_shrink();
 		return;
-	case 3:
+	case DREAM_WAVE_DONE:
 		dream_wave_done();
 		return;
 	}
@@ -90,27 +80,17 @@ void dream_wave_start_full(void)
 /* The dream's wave: draws it at full size for 64 frames. */
 void dream_wave_hold(void)
 {
-	uint8_t size = 0;
-	uint8_t hold_frames_left = 0;
-
-	size = ram.dream_wave_size;
-	dream_wave_draw_lines(size);
-	hold_frames_left = ram.dream_wave_hold_frames;
-	ram.dream_wave_hold_frames = hold_frames_left - 1u;
-	if (hold_frames_left == 1u)
+	dream_wave_draw_lines(ram.dream_wave_size);
+	if (--ram.dream_wave_hold_frames == 0u)
 		ram.dream_wave_step++;
 }
 
 /* The dream's wave: draws it 2 smaller each frame; at nothing, line scroll off. */
 void dream_wave_shrink(void)
 {
-	uint8_t size = 0, size_2 = 0;
-
-	size = ram.dream_wave_size;
-	dream_wave_draw_lines(size);
-	size_2 = ram.dream_wave_size - 2u;
-	ram.dream_wave_size = size_2;
-	if (size_2 != 0u)
+	dream_wave_draw_lines(ram.dream_wave_size);
+	ram.dream_wave_size -= 2u;
+	if (ram.dream_wave_size != 0u)
 	{
 		dream_wave_done();
 		return;
@@ -130,44 +110,34 @@ void dream_wave_done(void)
 void dream_wave_draw_lines(uint8_t size)
 {
 	uint16_t line = 0, line_wave_offset = 0;
-	uint8_t lines_left_before = 0;
 
 	ram.dream_wave_line_size = size;
 	ram.dream_wave_line = 0u;
 	line = 0u;
 	do
 	{
-		line_wave_offset = ((uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | ram.dream_wave_line_size;
-		line_wave_offset = wave_sine(line_wave_offset);
+		line_wave_offset = wave_sine((ram.dream_wave_line + ram.dream_wave_phase) << 1, ram.dream_wave_line_size);
 		set_line_scroll(line, (line_wave_offset + 0x196u) & 0x1FFu);
 		line++;
-		lines_left_before = ram.dream_wave_line;
-		ram.dream_wave_line = lines_left_before - 1u;
-	} while (lines_left_before != 1u);
+	} while (--ram.dream_wave_line != 0u);
 	ram.dream_wave_phase -= 2u;
 }
 
 /* The sine of an angle (256 to a turn) times a size (wave_cosines). */
-uint16_t wave_sine(uint16_t angle_and_size)
+uint16_t wave_sine(uint8_t angle, uint8_t size)
 {
-	uint8_t angle = 0, offset = 0, wave_size = 0;
 	const uint8_t *cosines = NULL;
-	uint16_t signed_offset = 0;
 
-	angle = (uint8_t)(angle_and_size >> 8);
-	wave_size = (uint8_t)angle_and_size;
 	ram.wave_sine_angle = angle;
-	ram.wave_sine_size = wave_size;
+	ram.wave_sine_size = size;
 	ram.wave_sine_quarter = angle & 0x3Fu;
 	cosines = wave_cosines;
 	if ((ram.wave_sine_angle & 0x40u) == 0u)
-		offset = (uint8_t)((uint16_t)((uint32_t)cosines[(int8_t)(0x3Fu - ram.wave_sine_quarter)] * ram.wave_sine_size) >> 8);
+		ram.wave_sine_low = (cosines[0x3F - ram.wave_sine_quarter] * ram.wave_sine_size) >> 8;
 	else
-		offset = (uint8_t)((uint16_t)((uint32_t)cosines[(int8_t)ram.wave_sine_quarter] * wave_size) >> 8);
-	ram.wave_sine_low = offset;
+		ram.wave_sine_low = (cosines[ram.wave_sine_quarter] * size) >> 8;
 	ram.wave_sine_high = 0u;
 	if ((ram.wave_sine_angle & 0x80u) != 0u)
 		ram.wave_sine_value = -ram.wave_sine_value;
-	signed_offset = ram.wave_sine_value;
-	return signed_offset;
+	return ram.wave_sine_value;
 }

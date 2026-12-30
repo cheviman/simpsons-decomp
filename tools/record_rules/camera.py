@@ -103,12 +103,12 @@ LEFTOVERS = {
              "it is a child"),
             ("return ADDRESS(lists);", "return 0u;", "no one reads it"),
         ],
-        "door_kind_12_let_out_enemies": [
-            ("OBJECT(door_kind_12_enemy_lists_ADDRESS)", "door_kind_12_enemy_lists_ADDRESS", "a table of lists")],
-        "door_kind_10_let_out_enemies": [
-            ("OBJECT(door_kind_10_enemy_lists_ADDRESS)", "door_kind_10_enemy_lists_ADDRESS", "a table of lists")],
-        "door_kind_0f_let_out_enemies": [
-            ("OBJECT(door_kind_0f_enemy_lists_ADDRESS)", "door_kind_0f_enemy_lists_ADDRESS", "a table of lists")],
+        "door_glass_let_out_enemies": [
+            ("OBJECT(door_glass_enemy_lists_ADDRESS)", "door_glass_enemy_lists_ADDRESS", "a table of lists")],
+        "door_shop_let_out_enemies": [
+            ("OBJECT(door_shop_enemy_lists_ADDRESS)", "door_shop_enemy_lists_ADDRESS", "a table of lists")],
+        "door_street_let_out_enemies": [
+            ("OBJECT(door_street_enemy_lists_ADDRESS)", "door_street_enemy_lists_ADDRESS", "a table of lists")],
         "krustyland_door_start": [
             ("DOOR_RELEASE(door_release - 0x2u)", "DOOR_RELEASE(object->krustyland_door.release - 0x2u)",
              "the word before the list, from the state's place", 2),

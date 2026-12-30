@@ -11,54 +11,54 @@
  */
 #include "game.h"
 
-/* Runs an F9 object by its state, removing it off the screen's left */
+/* Runs Marge's cloud one phase at a time, removing it once it is off the left of the screen. */
 void marge_cloud(struct object *object)
 {
 	if ((int16_t)object->x < PAST_LEFT(0))
 	{
-		object->flags = 0u;
+		object->flags = OBJECT_FREE;
 		return;
 	}
 	switch (object->marge_cloud.phase & 0x7Fu)
 	{
-	case 0:
+	case MARGE_CLOUD_START:
 		marge_cloud_start(object);
 		return;
-	case 1:
+	case MARGE_CLOUD_WAIT_FOR_PLAYER:
 		marge_cloud_wait_for_player(object);
 		return;
-	case 2:
+	case MARGE_CLOUD_WANDER:
 		marge_cloud_wander(object);
 		return;
-	case 3:
+	case MARGE_CLOUD_APPEAR:
 		marge_cloud_appear(object);
 		return;
-	case 4:
-	case 5:
+	case MARGE_CLOUD_WAIT:
+	case MARGE_CLOUD_WAIT_2:
 		marge_cloud_wait(object);
 		return;
-	case 6:
+	case MARGE_CLOUD_LOOK:
 		marge_cloud_look(object);
 		return;
-	case 7:
+	case MARGE_CLOUD_WINDUP:
 		marge_cloud_windup(object);
 		return;
-	case 8:
+	case MARGE_CLOUD_ATTACK:
 		marge_cloud_attack(object);
 		return;
-	case 9:
+	case MARGE_CLOUD_IDLE:
 		marge_cloud_idle(object);
 		return;
-	case 0xA:
+	case MARGE_CLOUD_ACT:
 		marge_cloud_act(object);
 		return;
-	case 0xB:
+	case MARGE_CLOUD_LEAVE:
 		marge_cloud_leave(object);
 		return;
-	case 0xC:
+	case MARGE_CLOUD_FLINCH:
 		marge_cloud_flinch(object);
 		return;
-	case 0xD:
+	case MARGE_CLOUD_VANISH:
 		marge_cloud_vanish(object);
 		return;
 	}
@@ -68,44 +68,37 @@ void marge_cloud(struct object *object)
 void marge_cloud_set_state(struct object *object, uint8_t new_phase)
 {
 	const struct state_start *state_start = NULL;
-	uint16_t wait = 0;
 
 	state_start = marge_cloud_state_starts;
 	object->marge_cloud.phase = new_phase;
-	wait = ((state_start[(new_phase & 0x7Fu)].wait << 8) | state_start[(new_phase & 0x7Fu)].animation);
-	object->marge_cloud.wait = wait >> 8;
-	object->animation = wait;
+	object->marge_cloud.wait = state_start[(new_phase & 0x7Fu)].wait;
+	object->animation = state_start[(new_phase & 0x7Fu)].animation;
 }
 
 /* Sets it up: kind, health, where it wanders to */
 void marge_cloud_start(struct object *object)
 {
-	uint16_t camera_position = 0, camera_ahead = 0, wander_end = 0;
-
-	object->kind = 0xB9u;
+	object->kind = KIND_MARGE_CLOUD;
 	object->enemy_class = -1;
 	object->entrance_pending = 0xFFu;
 	object->vitality = 8u;
-	camera_position = ram.camera_x;
-	camera_ahead = camera_position + 0x60u;
-	wander_end = camera_ahead + object->x;
-	object->marge_cloud.wander_x = wander_end;
-	object->marge_cloud.phase = 1u;
+	object->marge_cloud.wander_x = ram.camera_x + 0x60u + object->x;
+	object->marge_cloud.phase = MARGE_CLOUD_WAIT_FOR_PLAYER;
 }
 
 /* Waits hidden for a player to come near, then shows itself */
 void marge_cloud_wait_for_player(struct object *object)
 {
+	uint8_t ignored8 = 0;
 	uint32_t player_near = 0;
-	uint16_t ignored16_2 = 0;
 
 	ram.reach_x = 0x30;
 	ram.reach_y = 0x10;
-	stage_boss_find_near_player(object, &ignored16_2, &player_near);
+	stage_boss_find_near_player(object, &ignored8, &player_near);
 	if (player_near)
 	{
-		object->flags = 0x80u;
-		marge_cloud_set_state(object, 2u);
+		object->flags = OBJECT_SHOWN;
+		marge_cloud_set_state(object, MARGE_CLOUD_WANDER);
 		return;
 	}
 }
@@ -115,40 +108,32 @@ void marge_cloud_wander(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t floor_value = 0;
-	uint16_t floor_cell = 0;
-	uint8_t wait = 0;
-	uint16_t camera_position = 0, world_x = 0;
 
-	camera_position = ram.camera_x;
-	world_x = camera_position + object->x;
-	if ((int16_t)object->marge_cloud.wander_x < (int16_t)world_x)
+	if (object->marge_cloud.wander_x < (int16_t)(ram.camera_x + object->x))
 		object->x_speed = 0;
-	vector_floor_ahead(object, &floor_cell, &no_floor);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((uint8_t)(floor_value + 1u) == 0u)
+	vector_floor_ahead(object, &floor_value, &no_floor);
+	if (floor_value == 0xFFu)
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
 	}
-	wait = object->marge_cloud.wait;
-	object->marge_cloud.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->marge_cloud.wait != 0u)
 		return;
-	object->flags = 0x80u;
-	vector_queue_sound(0xE00u);
+	object->flags = OBJECT_SHOWN;
+	vector_queue_sound(SOUND_MARGE_CLOUD_WANDERS);
 	object->marge_cloud.actions = 0u;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	marge_cloud_set_state(object, 3u);
+	marge_cloud_set_state(object, MARGE_CLOUD_APPEAR);
 }
 
 /* At its animation's end takes its hit box */
 void marge_cloud_appear(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
-	object->flags |= 0x40u;
-	marge_cloud_set_state(object, 4u);
+	object->flags |= OBJECT_HITTABLE;
+	marge_cloud_set_state(object, MARGE_CLOUD_WAIT);
 	stage_boss_set_hit_box(object, marge_cloud_box);
 }
 
@@ -157,15 +142,15 @@ void marge_cloud_idle(struct object *object)
 {
 	uint8_t frame_phase = 0;
 
-	frame_phase = ((uint8_t)ram.frame_count << 3) & 0x78u;
-	if ((((uint8_t)object->x - 0x40u) & 0x78u) != frame_phase)
+	frame_phase = (ram.frame_count << 3) & 0x78u;
+	if (((object->x - 0x40u) & 0x78u) != frame_phase)
 	{
 		marge_cloud_check_hit(object);
 		return;
 	}
-	object->attributes &= 0xBFu;
-	marge_cloud_set_state(object, 0xAu);
-	vector_queue_sound(0x2A01u);
+	object->attributes &= ~OBJECT_FACES_LEFT;
+	marge_cloud_set_state(object, MARGE_CLOUD_ACT);
+	vector_queue_sound(SOUND_MARGE_CLOUD_IDLE);
 	object->marge_cloud.actions++;
 	marge_cloud_check_hit(object);
 }
@@ -173,7 +158,7 @@ void marge_cloud_idle(struct object *object)
 /* Its action's animation, then it looks for a player */
 void marge_cloud_act(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		marge_cloud_start_look(object);
 		return;
@@ -184,11 +169,7 @@ void marge_cloud_act(struct object *object)
 /* Waits, then looks for a player */
 void marge_cloud_wait(struct object *object)
 {
-	uint8_t wait = 0;
-
-	wait = object->marge_cloud.wait;
-	object->marge_cloud.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->marge_cloud.wait != 0u)
 	{
 		marge_cloud_check_hit(object);
 		return;
@@ -199,8 +180,8 @@ void marge_cloud_wait(struct object *object)
 /* Takes the looking state */
 void marge_cloud_start_look(struct object *object)
 {
-	marge_cloud_set_state(object, 6u);
-	object->flags |= 0x40u;
+	marge_cloud_set_state(object, MARGE_CLOUD_LOOK);
+	object->flags |= OBJECT_HITTABLE;
 	marge_cloud_check_leave(object);
 }
 
@@ -208,23 +189,20 @@ void marge_cloud_start_look(struct object *object)
 void marge_cloud_look(struct object *object)
 {
 	uint32_t player_near = 0;
-	uint16_t ignored16_2 = 0;
-	uint8_t wait = 0;
+	uint8_t ignored8 = 0;
 
 	ram.reach_x = 0x40;
 	ram.reach_y = 0x10;
-	stage_boss_find_near_player(object, &ignored16_2, &player_near);
+	stage_boss_find_near_player(object, &ignored8, &player_near);
 	if (player_near)
 	{
-		marge_cloud_set_state(object, 7u);
+		marge_cloud_set_state(object, MARGE_CLOUD_WINDUP);
 		if ((ram.random_number & 3u) == 0u)
 			object->marge_cloud.wait = 1u;
 		marge_cloud_check_leave(object);
 		return;
 	}
-	wait = object->marge_cloud.wait;
-	object->marge_cloud.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->marge_cloud.wait != 0u)
 	{
 		marge_cloud_check_leave(object);
 		return;
@@ -235,25 +213,21 @@ void marge_cloud_look(struct object *object)
 /* Takes the idle state */
 void marge_cloud_start_idle(struct object *object)
 {
-	marge_cloud_set_state(object, 9u);
+	marge_cloud_set_state(object, MARGE_CLOUD_IDLE);
 	marge_cloud_check_hit(object);
 }
 
 /* Winds up its attack at the nearest player */
 void marge_cloud_windup(struct object *object)
 {
-	uint8_t wait = 0;
-
-	wait = object->marge_cloud.wait;
-	object->marge_cloud.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->marge_cloud.wait != 0u)
 	{
 		marge_cloud_check_hit(object);
 		return;
 	}
-	vector_queue_sound(0x1C00u);
+	vector_queue_sound(SOUND_DROP);
 	stage_boss_shield(object);
-	marge_cloud_set_state(object, 8u);
+	marge_cloud_set_state(object, MARGE_CLOUD_ATTACK);
 	stage_boss_set_hit_box(object, marge_cloud_windup_box);
 	stage_boss_face_nearest_player(object);
 	object->marge_cloud.actions++;
@@ -263,27 +237,21 @@ void marge_cloud_windup(struct object *object)
 /* Its attack's damage on the attack frames */
 void marge_cloud_attack(struct object *object)
 {
-	uint32_t animation_ended = 0;
-
-	animation_ended = stage_boss_attack_frame(object, 0x401u);
-	if (animation_ended == 0u)
+	if (stage_boss_attack_frame(object, 4u, HIT_BLOW) == 0u)
 	{
 		marge_cloud_check_hit(object);
 		return;
 	}
 	object->damage = 0u;
-	object->attack = 0u;
-	marge_cloud_set_state(object, 5u);
+	object->attack = HIT_NONE;
+	marge_cloud_set_state(object, MARGE_CLOUD_WAIT_2);
 	stage_boss_set_hit_box(object, marge_cloud_box);
 }
 
 /* Idles when a player is down; leaves after 3 actions */
 void marge_cloud_check_leave(struct object *object)
 {
-	uint32_t player_down = 0;
-
-	player_down = stage_boss_any_player_down();
-	if (player_down)
+	if (stage_boss_any_player_down())
 	{
 		marge_cloud_start_idle(object);
 		return;
@@ -293,8 +261,8 @@ void marge_cloud_check_leave(struct object *object)
 		marge_cloud_check_hit(object);
 		return;
 	}
-	vector_queue_sound(0x1900u);
-	marge_cloud_set_state(object, 0xBu);
+	vector_queue_sound(SOUND_THROW);
+	marge_cloud_set_state(object, MARGE_CLOUD_LEAVE);
 	stage_boss_shield(object);
 	marge_cloud_check_hit(object);
 }
@@ -303,24 +271,24 @@ void marge_cloud_check_leave(struct object *object)
 void marge_cloud_check_hit(struct object *object)
 {
 	uint32_t not_hit = 0, beaten = 0;
-	struct object *ignored16 = OBJECT(0u);
+	struct object *ignored16 = NULL;
 
 	stage_boss_check_hit(object, marge_cloud_beaten_vitality, &ignored16, &not_hit, &beaten);
 	if (not_hit)
 		return;
 	if (beaten == 0u)
 	{
-		marge_cloud_set_state(object, 0xCu);
+		marge_cloud_set_state(object, MARGE_CLOUD_FLINCH);
 		return;
 	}
-	vector_queue_sound(0x1000u);
-	marge_cloud_set_state(object, 0xDu);
+	vector_queue_sound(SOUND_MARGE_CLOUD_HIT);
+	marge_cloud_set_state(object, MARGE_CLOUD_VANISH);
 }
 
 /* Flinches, then looks for a player */
 void marge_cloud_flinch(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		marge_cloud_start_look(object);
 		return;
@@ -330,26 +298,21 @@ void marge_cloud_flinch(struct object *object)
 /* Beaten: gone at its animation's end, its score awarded */
 void marge_cloud_vanish(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
-	object->flags = 0u;
+	object->flags = OBJECT_FREE;
 	stage_boss_award_score(object);
 }
 
 /* Leaves toward a random player, unhurtable */
 void marge_cloud_leave(struct object *object)
 {
-	uint8_t angle = 0;
-	uint16_t direction = 0, heading = 0;
 	struct object *target_player = NULL;
 
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
 	target_player = stage_boss_pick_random_player();
-	direction = vector_direction_to(object, target_player);
-	angle = (uint8_t)(direction >> 8);
-	heading = (angle << 8) | 0x60u;
-	vector_set_speed_by_direction(object, heading);
-	object->flags = 4u;
+	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), 0x60u);
+	object->flags = OBJECT_HIDDEN;
 	marge_cloud_set_state(object, 0xEu);
 }

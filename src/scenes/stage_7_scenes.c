@@ -11,41 +11,40 @@
  */
 #include "game.h"
 
-/* Stage 7's scene: puts the four kind-A4 objects at their places in the stage. */
+/* Stage 7's scene: puts four Krusty Toys helicopter objects at their places in the stage. */
 void stage_7_scene_set_up(void)
 {
-	uint8_t record_number = 0;
+	uint8_t record_number = 0, placements_left = 0;
 	uint16_t record_and_count = 0;
 	struct object *object = NULL;
-	uint8_t placements_left = 0;
 
 	clear_child_objects();
 	ram.scene_x_offset = 0x8CFu - ram.camera_x;
 	record_and_count = 0x1404u;
 	do
 	{
-		record_number = (uint8_t)(record_and_count >> 8);
-		object = scene_put_placement(0u, record_number);
+		record_number = record_and_count >> 8;
+		object = scene_put_placement(NULL, record_number);
 		object->x += ram.scene_x_offset;
 		object->z += ram.camera_y;
-		object->y = 0xD8u;
+		object->y = 0xD8;
 		record_and_count += 0x100u;
-		placements_left = (uint8_t)record_and_count;
+		placements_left = record_and_count;
 		record_and_count = (record_and_count & ~0xFFu) | (uint8_t)(placements_left - 1u);
 	} while (placements_left != 1u);
 	ram.scene_state++;
 }
 
-/* Stage 7's scene: waits for the scroll to reach them, then a sound (7A00). */
+/* Stage 7's scene: waits for the scroll to reach them, then plays a sound. */
 void stage_7_scene_wait_scroll(void)
 {
 	if ((int16_t)ram.camera_x < 0x9B0)
 		return;
-	vector_queue_sound(0x7A00u);
+	vector_queue_sound(SOUND_LIFT);
 	ram.scene_state++;
 }
 
-/* Unused: would wait for the scroll to reach 0A4F. */
+/* Unused: would wait for the camera to scroll to a further point before the scene goes on. */
 void unused_stage_7_scene_wait_far(void)
 {
 	if ((int16_t)ram.camera_x >= 0xA4F)
@@ -66,51 +65,39 @@ void stage_7_scene_wait_signal(void)
    when the time is up, the scene's variables are cleared and it is over. */
 void stage_7_scene_lift(void)
 {
-	uint16_t tile = 0;
+	uint16_t tile = 0, row_offset = 0;
 	struct object *object = NULL;
-	uint8_t items_left = 0, columns_left = 0;
-	uint16_t lift_frames_left = 0, lift_speed = 0, new_lift_speed = 0, item_speed = 0, z = 0, row_offset = 0;
+	int16_t new_lift_speed = 0;
 	uint32_t moved_layer_b_y = 0;
 
-	lift_frames_left = ram.scene_wait;
-	ram.scene_wait = lift_frames_left - 1u;
-	if (lift_frames_left == 1u)
+	if (--ram.scene_wait == 0u)
 	{
 		fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
 		vector_clear_objects();
 		ram.scene_running = 0u;
 		return;
 	}
-	lift_speed = ram.scene_layer_b_speed;
-	new_lift_speed = lift_speed + 2u;
+	new_lift_speed = ram.scene_layer_b_speed + 2u;
 	ram.scene_layer_b_speed = new_lift_speed;
-	moved_layer_b_y = (((uint32_t)ram.layer_b_scroll_y << 8) | ram.layer_b_scroll_y_fraction) + (int16_t)new_lift_speed;
+	moved_layer_b_y = ((ram.layer_b_scroll_y << 8) | ram.layer_b_scroll_y_fraction) + new_lift_speed;
 	ram.layer_b_scroll_y = moved_layer_b_y >> 8;
 	ram.layer_b_scroll_y_fraction = moved_layer_b_y;
 	object = OBJECT_NUMBER(8);
-	ram.lift_items_left = 4u;
-	do
+	for (ram.lift_items_left = 4u; ram.lift_items_left != 0u; ram.lift_items_left--)
 	{
-		item_speed = ram.scene_layer_b_speed;
-		object->z_speed = item_speed;
+		object->z_speed = ram.scene_layer_b_speed;
 		object = AFTER(object, 1);
-		items_left = ram.lift_items_left;
-		ram.lift_items_left = items_left - 1u;
-	} while (items_left != 1u);
-	z = OBJECT_NUMBER(10)->z;
-	if ((int16_t)z >= 0x8F)
+	}
+	if (OBJECT_NUMBER(10)->z >= 0x8F)
 		OBJECT_NUMBER(10)->shadow_player = 1u;
-	row_offset = ((((uint8_t)ram.layer_b_scroll_y >> 3) + 0x1Cu) & 0x1Fu) * 0x40u;
-	tile = 0x3000u + row_offset;
-	ram.lift_items_left = 0x40u;
-	do
+	row_offset = (((ram.layer_b_scroll_y >> 3) + 0x1Cu) & 0x1Fu) * LAYER_COLUMNS;
+	tile = LAYER_B_AT(0, 0) + row_offset;
+	for (ram.lift_items_left = 0x40u; ram.lift_items_left != 0u; ram.lift_items_left--)
 	{
 		put_tile_colour(tile, 0u);
 		put_tile(tile, 0x10u);
 		tile++;
-		columns_left = ram.lift_items_left;
-		ram.lift_items_left = columns_left - 1u;
-	} while (columns_left != 1u);
+	}
 }
 
 /* Stage 7's scene, second track: waits for its signal from the stage. */
@@ -120,37 +107,33 @@ void stage_7_scene_wait_train(void)
 		ram.scene_substate++;
 }
 
-/* Stage 7's scene, second track: puts a chain of six linked pairs of objects and plays a sound (8300). */
+/* Stage 7's scene, second track: puts a ring of six linked pairs of objects and plays the tune that
+   follows stage 7. */
 void stage_7_scene_put_chain(void)
 {
-	uint16_t new_object = 0;
-	struct object *link = NULL, *link_before = NULL, *upper_link = NULL;
-	uint8_t links_left = 0;
+	struct object *link = NULL, *link_before = NULL, *upper_link = NULL, *slot = NULL;
 	struct object *first_link = NULL;
 
 	ram.chain_spacing = 0x808u;
-	new_object = stage_7_scene_new_object();
-	ram.chain_lead_link = new_object;
-	ram.chain_end_link = new_object;
-	ram.chain_last_link = new_object;
-	ram.chain_links_left = 6u;
-	do
+	slot = stage_7_scene_new_object();
+	ram.chain_lead_link = ADDRESS(slot);
+	ram.chain_end_link = ADDRESS(slot);
+	ram.chain_last_link = ADDRESS(slot);
+	for (ram.chain_links_left = 6u; ram.chain_links_left != 0u; ram.chain_links_left--)
 	{
-		link = stage_7_scene_put_link(new_object, 0x28u);
+		link = stage_7_scene_put_link(slot, 0x28u);
 		upper_link = link;
 		link_before = OBJECT(ram.chain_last_link);
 		link_before->stage_7_link.next_link = ADDRESS(link);
 		ram.chain_last_link = ADDRESS(link);
-		new_object = stage_7_scene_new_object();
-		link = stage_7_scene_put_link(new_object, 0x29u);
+		slot = stage_7_scene_new_object();
+		link = stage_7_scene_put_link(slot, 0x29u);
 		upper_link->stage_7_link.pair = ADDRESS(link);
-		new_object = stage_7_scene_new_object();
-		links_left = ram.chain_links_left;
-		ram.chain_links_left = links_left - 1u;
-	} while (links_left != 1u);
+		slot = stage_7_scene_new_object();
+	}
 	first_link = OBJECT(ram.chain_lead_link);
 	upper_link->stage_7_link.next_link = ADDRESS(first_link);
-	vector_queue_sound(0x8300u);
+	vector_queue_sound(SONG_AFTER_STAGE_7);
 	ram.scene_substate++;
 }
 
@@ -158,22 +141,18 @@ void stage_7_scene_put_chain(void)
 void stage_7_scene_move_chain(void)
 {
 	struct object *end_link = NULL, *link = NULL, *pair = NULL;
-	uint8_t links_left = 0;
 
 	end_link = OBJECT(ram.chain_end_link);
 	if ((uint16_t)(end_link->x - 0x40u + ram.camera_x) == 0x9E8u)
 	{
 		link = OBJECT(ram.chain_lead_link);
-		ram.chain_links_left = 6u;
-		do
+		for (ram.chain_links_left = 6u; ram.chain_links_left != 0u; ram.chain_links_left--)
 		{
 			link->x_speed = 0u;
 			pair = OBJECT(link->stage_7_link.pair);
 			pair->x_speed = 0u;
 			link = OBJECT(link->stage_7_link.next_link);
-			links_left = ram.chain_links_left;
-			ram.chain_links_left = links_left - 1u;
-		} while (links_left != 1u);
+		}
 		ram.scene_substate++;
 		return;
 	}
@@ -185,20 +164,16 @@ void stage_7_scene_move_chain(void)
 		pair->x_speed = 0x200;
 		return;
 	}
-	ram.chain_links_moved++;
-	if (ram.chain_links_moved == 6u)
+	if (++ram.chain_links_moved == 6u)
 	{
 		link = OBJECT(ram.chain_lead_link);
-		ram.chain_links_left = 6u;
-		do
+		for (ram.chain_links_left = 6u; ram.chain_links_left != 0u; ram.chain_links_left--)
 		{
 			link->x_speed = 0u;
 			pair = OBJECT(link->stage_7_link.pair);
 			pair->x_speed = 0u;
 			link = OBJECT(link->stage_7_link.next_link);
-			links_left = ram.chain_links_left;
-			ram.chain_links_left = links_left - 1u;
-		} while (links_left != 1u);
+		}
 		ram.scene_substate++;
 		return;
 	}
@@ -215,9 +190,9 @@ void stage_7_scene_chain_done(void)
 	ram.stage_cue_timer = 0u;
 }
 
-/* Stage 7's scene: puts the given record of object_12_placements as a link of the chain at the chain's
+/* Stage 7's scene: puts the given record of scene_placements as a link of the chain at the chain's
    start. */
-struct object *stage_7_scene_put_link(uint16_t new_object, uint8_t record_number)
+struct object *stage_7_scene_put_link(struct object *new_object, uint8_t record_number)
 {
 	struct object *link = NULL;
 
@@ -229,7 +204,7 @@ struct object *stage_7_scene_put_link(uint16_t new_object, uint8_t record_number
 }
 
 /* Stage 7's scene: takes a free object from the first list, or else the second. */
-uint16_t stage_7_scene_new_object(void)
+struct object *stage_7_scene_new_object(void)
 {
 	uint32_t slot_found = 0;
 	struct object *free_slot = NULL;
@@ -237,7 +212,7 @@ uint16_t stage_7_scene_new_object(void)
 	vector_find_free_slot(0u, &free_slot, &slot_found);
 	if (slot_found == 0u)
 		vector_find_free_slot(1u, &free_slot, &slot_found);
-	return ADDRESS(free_slot);
+	return free_slot;
 }
 
 /* Stage 7's closing scene: stops the sound, loads its colours and clears the screen. */
@@ -246,7 +221,7 @@ void stage_7_end_set_up(void)
 	vector_queue_job(0u);
 	vector_queue_sound_always(0u);
 	vector_queue_sound_always(0x7A00u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	vector_palette_request(0xC8Cu);
 	vector_set_scroll_x(0xFFF0u);
 	vector_set_scroll_y(0u);
@@ -261,65 +236,57 @@ void stage_7_end_show(void)
 	if (ram.layer_clear_pending != 0u)
 		return;
 	blank_screen();
-	ram.map_scene = 0x8Cu;
+	ram.map_scene = MAP_STAGE_7;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x126u);
+	vector_draw_layer_strips(1u, 0x26u);
 	show_screen();
-	ram.palette_request_kind = 3u;
+	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 	vector_palette_request(0x7A53u);
 	ram.scene_state++;
 }
 
-/* Stage 7's closing scene: puts the kind-A4 object moving off and the players who played aboard it. */
+/* Stage 7's closing scene: puts the Krusty Toys helicopter moving off and the players who played aboard
+   it. */
 void stage_7_end_board(void)
 {
 	uint8_t record = 0;
 	struct object *object = NULL;
-	uint8_t riders_left = 0;
 
-	object = scene_put_placement(0u, 0x18u);
+	object = scene_put_placement(NULL, 0x18u);
 	object->x_speed = 0x200;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
-	object->attributes = 0x40u;
-	ram.scene_riders_left = 4u;
+	object->attributes = OBJECT_FACES_LEFT;
 	ram.rider_bits = ram.players_present;
 	record = 0x19u;
-	do
+	for (ram.scene_riders_left = 4u; ram.scene_riders_left != 0u; ram.scene_riders_left--)
 	{
 		if ((ram.rider_bits & 1u) != 0u)
 		{
-			object = scene_put_placement(0u, record);
+			object = scene_put_placement(NULL, record);
 			object->zoom_x = 0x40u;
 			object->zoom_y = 0x40u;
-			object->attributes = 0x40u;
+			object->attributes = OBJECT_FACES_LEFT;
 		}
 		record++;
-		ram.rider_bits = ram.rider_bits >> 1;
-		riders_left = ram.scene_riders_left;
-		ram.scene_riders_left = riders_left - 1u;
-	} while (riders_left != 1u);
+		ram.rider_bits >>= 1;
+	}
 	ram.scene_wait = 0xF0u;
 	ram.scene_state++;
 }
 
-/* Stage 7's closing scene: the kind-A4 object flies up into the distance with the players aboard, then
+/* Stage 7's closing scene: the helicopter flies up into the distance with the players aboard, then
    crosses back far off, small. */
 void stage_7_end_take_off(void)
 {
 	uint8_t record = 0;
 	struct object *object = NULL, *object_2 = NULL;
-	uint8_t riders_left = 0;
-	uint16_t skater_x = 0, z_speed = 0, new_z_speed = 0, take_off_wait = 0;
 
 	object = OBJECT_NUMBER(8);
-	skater_x = OBJECT_NUMBER(8)->x;
-	if ((int16_t)skater_x >= 0xE0)
+	if ((int16_t)OBJECT_NUMBER(8)->x >= 0xE0)
 	{
-		z_speed = object->z_speed;
-		new_z_speed = z_speed + 4u;
-		object->z_speed = new_z_speed;
+		object->z_speed += 4u;
 		if ((ram.frame_count & 3u) == 0u)
 		{
 			object->zoom_x++;
@@ -327,58 +294,52 @@ void stage_7_end_take_off(void)
 		}
 	}
 	stage_7_end_zoom_riders();
-	take_off_wait = ram.scene_wait;
-	ram.scene_wait = take_off_wait - 1u;
-	if (take_off_wait != 1u)
+	if (--ram.scene_wait != 0u)
 	{
 		stage_7_end_move_riders();
 		return;
 	}
-	object_2 = scene_put_placement(0u, 0x1Du);
+	object_2 = scene_put_placement(NULL, 0x1Du);
 	object_2->x_speed = -0x80;
 	object_2->x_speed = -0x80;
 	object_2->z_speed = 0x80;
-	object_2->flags |= 0x10u;
+	object_2->flags |= OBJECT_ZOOMED;
 	object_2->attributes = 0u;
 	object_2->zoom_x = 0xC0u;
 	object_2->zoom_y = 0xC0u;
-	ram.scene_riders_left = 4u;
 	ram.rider_bits = ram.players_present;
 	record = 0x1Eu;
-	do
+	for (ram.scene_riders_left = 4u; ram.scene_riders_left != 0u; ram.scene_riders_left--)
 	{
 		if ((ram.rider_bits & 1u) != 0u)
 		{
-			object_2 = scene_put_placement(0u, record);
-			object_2->flags |= 0x10u;
+			object_2 = scene_put_placement(NULL, record);
+			object_2->flags |= OBJECT_ZOOMED;
 			object_2->attributes = 0u;
 			object_2->zoom_x = 0xC0u;
 			object_2->zoom_y = 0xC0u;
 		}
 		record++;
-		ram.rider_bits = ram.rider_bits >> 1;
-		riders_left = ram.scene_riders_left;
-		ram.scene_riders_left = riders_left - 1u;
-	} while (riders_left != 1u);
-	OBJECT_NUMBER(8)->attributes = 0x20u;
-	OBJECT_NUMBER(9)->attributes = 0x20u;
-	OBJECT_NUMBER(10)->attributes = 0x20u;
-	OBJECT_NUMBER(11)->attributes = 0x20u;
-	OBJECT_NUMBER(12)->attributes = 0x20u;
+		ram.rider_bits >>= 1;
+	}
+	OBJECT_NUMBER(8)->attributes = OBJECT_PRIORITY_2;
+	OBJECT_NUMBER(9)->attributes = OBJECT_PRIORITY_2;
+	OBJECT_NUMBER(10)->attributes = OBJECT_PRIORITY_2;
+	OBJECT_NUMBER(11)->attributes = OBJECT_PRIORITY_2;
+	OBJECT_NUMBER(12)->attributes = OBJECT_PRIORITY_2;
 	ram.scene_state++;
 	stage_7_end_zoom_riders();
 }
 
-/* Stage 7's closing scene: the kind-A4 object slows down until it is in place (no scenario reaches it). */
+/* Stage 7's closing scene: the helicopter slows down until it is in place. */
 void stage_7_end_slow_down(void)
 {
-	uint16_t z_speed = 0;
-	uint16_t z_speed_2 = 0;
+	int16_t z_speed = 0, z_speed_2 = 0;
 
 	z_speed_2 = OBJECT_NUMBER(8)->z_speed;
 	z_speed = z_speed_2 - 1u;
 	if (z_speed_2 == 0u)
-		z_speed = 0u;
+		z_speed = 0;
 	OBJECT_NUMBER(8)->z_speed = z_speed;
 	if ((int16_t)OBJECT_NUMBER(8)->x > 0x130)
 	{
@@ -393,12 +354,8 @@ void stage_7_end_slow_down(void)
 /* Stage 7's closing scene: after its time, it is over and the objects are cleared. */
 void stage_7_end_finish(void)
 {
-	uint16_t finish_wait = 0;
-
 	OBJECT_NUMBER(8)->z_speed--;
-	finish_wait = ram.scene_wait;
-	ram.scene_wait = finish_wait - 1u;
-	if (finish_wait != 1u)
+	if (--ram.scene_wait != 0u)
 	{
 		stage_7_end_zoom_riders();
 		return;
@@ -407,45 +364,32 @@ void stage_7_end_finish(void)
 	ram.scene_running = 0u;
 }
 
-/* Stage 7's closing scene: the kind-A4 object and its riders drawn zoomed, the riders moving with it. */
+/* Stage 7's closing scene: the helicopter and its riders are drawn zoomed, the riders moving with it. */
 void stage_7_end_zoom_riders(void)
 {
 	struct object *object = NULL;
-	uint8_t objects_left = 0;
 
 	object = OBJECT_NUMBER(8);
-	ram.scene_objects_left = 5u;
-	do
+	for (ram.scene_objects_left = 5u; ram.scene_objects_left != 0u; ram.scene_objects_left--)
 	{
-		object->flags |= 0x10u;
+		object->flags |= OBJECT_ZOOMED;
 		object = AFTER(object, 1);
-		objects_left = ram.scene_objects_left;
-		ram.scene_objects_left = objects_left - 1u;
-	} while (objects_left != 1u);
+	}
 	stage_7_end_move_riders();
 }
 
-/* Stage 7's closing scene: the riders take the kind-A4 object's speeds and size. */
+/* Stage 7's closing scene: the riders take the helicopter's speeds and size. */
 void stage_7_end_move_riders(void)
 {
-	uint8_t zoom_x = 0;
 	struct object *object = NULL;
-	uint8_t riders_left = 0;
-	uint16_t x_speed = 0, z_speed = 0;
 
 	object = OBJECT_NUMBER(9);
-	ram.scene_objects_left = 4u;
-	do
+	for (ram.scene_objects_left = 4u; ram.scene_objects_left != 0u; ram.scene_objects_left--)
 	{
-		x_speed = OBJECT_NUMBER(8)->x_speed;
-		object->x_speed = x_speed;
-		z_speed = OBJECT_NUMBER(8)->z_speed;
-		object->z_speed = z_speed;
-		zoom_x = OBJECT_NUMBER(8)->zoom_x;
-		object->zoom_x = zoom_x;
-		object->zoom_y = zoom_x;
+		object->x_speed = OBJECT_NUMBER(8)->x_speed;
+		object->z_speed = OBJECT_NUMBER(8)->z_speed;
+		object->zoom_x = OBJECT_NUMBER(8)->zoom_x;
+		object->zoom_y = object->zoom_x;
 		object = AFTER(object, 1);
-		riders_left = ram.scene_objects_left;
-		ram.scene_objects_left = riders_left - 1u;
-	} while (riders_left != 1u);
+	}
 }

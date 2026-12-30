@@ -4,7 +4,8 @@
 # Created:     29-12-2026
 # Modified:    30-12-2026
 # Author:      Sebastian Toyos
-"""python tools/check_same_c.py BEFORE AFTER [--runs N] [--parts N] [--big-endian] [--only NAME...]
+"""python tools/check_same_c.py BEFORE AFTER [--runs N] [--parts N] [--big-endian] [--below VARIABLE=N...]
+[--only NAME...]
 
 BEFORE and AFTER are two folders of the generated C (src/), each with its own headers: a change of the generator, or of
 the names and types it is given, that only says the same in another way. Every function whose C differs runs in both versions (tools/c_model.py: the C itself, in
@@ -17,7 +18,8 @@ reaches them by (put_byte, put_tile, fill_bytes, a structure's field, a table by
 the same too.
 
 A place one version is given as an address and the other as a pointer to a structure, or to a list of the program's data
-(const uint8_t *), is the same place, and is compared by its address. A parameter only one version has is not compared.
+(const uint8_t *), is the same place, and is compared by its address. A number one has with a sign and the other
+without is compared by its bits. A parameter only one version has is not compared.
 
 What a variable handed over to be written held before is compared too, unless the routine that gets it never reads it: the
 routine itself says so, run twice from the same place with two values there, which has to leave the same.
@@ -38,13 +40,14 @@ from pathlib import Path
 import c_model
 
 ROOT = Path(__file__).resolve().parent.parent
-FUNCTION = re.compile(r"^(?!typedef|extern|const |#)[A-Za-z][\w \t*()]*?\b(\w+)\)?\((?:[^;{}()]|\([^()]*\))*\)\n\{\n.*?^\}\n",
+FUNCTION = re.compile(r"^(?!typedef|extern|#)[A-Za-z][\w \t*()]*?\b(\w+)\)?\((?:[^;{}()]|\([^()]*\))*\)\n\{\n.*?^\}\n",
                       re.S | re.M)
 ROUNDS = 3000               # a run's loops, all together
 PAGE = 0x10000
-TABLE = 0x1000              # the bytes a table has from its place on
+TABLE = 0x1100              # the bytes a table has from its place on (16 times a byte, and a byte with its sign)
 LIST = 0x2000               # ... and a list the C finds by its address
 DATA = 0x80000              # the room for the tables and the lists one run reads
+POINTERS_BEFORE, POINTERS_FROM = 64, 128  # runtime/src/game_program.c: the entries a table of pointers has around its place
 VARIABLES, DATA_PLACES = 0x4000, 0x6000    # game/memory.h: the variables the runs' records are among
 
 
@@ -121,11 +124,15 @@ class Version:
     def __init__(self, folder, texts, big_endian, part):
         self.log, self.left, self.random, self.bus = [], 0, None, 0
         self.heads, self.spans, self.slot = heads_of(folder), [], 0
+        self.below = []             # (--below: the address of a variable, how many values it has)
         self.held = None            # (a parameter, what the variable it points at holds as a run starts)
         table = (folder / "table.c").read_text(encoding="ascii")
         self.tables = re.findall(r"^const void \*(\w+);$", table, re.M)
         rows = re.findall(r'\{ "\w+", 0x(\w+)u, &(\w+)_data, (\d+)(?:, \d+)? \}', table)
         self.elements = {name: (int(place, 16), int(size)) for place, name, size in rows}
+        # (the tables of places the C has as pointers: the bytes of what each leads to, and whether others follow)
+        self.pointers = {name: (int(place, 16), int(size), many == "true") for place, name, size, many in re.findall(
+            r'\{ "\w+", 0x(\w+)u, &(\w+)_data, \w+, (\d+), (true|false) \}', table)}
         self.words = {name: set(re.findall(r"\w+", text)) for name, text in texts.items()}
         body = ["#include \"game.h\"", "uint8_t game_memory[MEMORY_SIZE];", "struct screen game_screen;",
                 "uint16_t leftover_y;", *(f"const void *{name};" for name in self.tables), *texts.values()]
@@ -143,6 +150,11 @@ class Version:
             program.host[name] = self.answer(name, program.functions[name])
         program.host.update(memory_take_data=lambda place, size: None, screen_choose_colours=self.colours,
                             data_at=lambda address: self.place(address, 1), data_record=self.place, data_list=self.listed,
+                            # (which bank's data a read says is no matter here: there is one of everything)
+                            data_record_of=lambda data, address, size: self.place(address, size),
+                            data_list_of=lambda data, address, size: self.listed(address, size),
+                            data_record_beside=lambda pointer, address, size: self.place(address, size),
+                            data_record_at=lambda pointer, size: self.place(self.address(pointer, 1), size),
                             data_place=lambda pointer: self.address(pointer, 1),
                             program_data=lambda address: self.place(address, 1))
         program.used["tick"] = self.tick
@@ -186,11 +198,44 @@ class Version:
             if name in other.heads:
                 self.pairs[name] = in_common(own, other.heads[name])
         self.other_heads = other.heads
+        # (the tables that are places in one version and pointers in the other, and the words that hold a table's own place)
+        self.other_words, self.places = other.words, {**other.pointers, **self.pointers}
+        self.known = {name: row[0] for one in (other, self) for name, row in {**one.elements, **one.pointers}.items()}
+
+    def names_in(self, name):
+        """What a function names in either version"""
+        return self.words[name] | self.other_words.get(name, frozenset())
+
+    @staticmethod
+    def seen_at(place):
+        """The address the program has a place of its at"""
+        return place - 0x70000 if place >= 0x78000 else 0x6000 + place % 0x2000
+
+    def places_told(self, name):
+        """The tables of places have places of the data, as the program's do, and a word that is a table's own place has it:
+        what either version finds by them is something"""
+        names = self.names_in(name)
+        for table in sorted(names & self.places.keys()):
+            address = self.seen_at(self.places[table][0])
+            for at in range(address - 2 * POINTERS_BEFORE, address + 2 * POINTERS_FROM, 2):
+                if 0 <= at < PAGE - 1:
+                    place = self.memory_word(at)
+                    if not DATA_PLACES <= place <= PAGE - LIST:
+                        self.memory_word(at, DATA_PLACES + place % (PAGE - LIST - DATA_PLACES))
+        for word in sorted(names & self.known.keys()):
+            table = word.removesuffix("_address")
+            if table != word and table in self.known:
+                self.memory_word(self.seen_at(self.known[word]), self.seen_at(self.known[table]))
 
     @staticmethod
     def by_value(own, other):
         """True for a value that one version is given and the other by a pointer to its variable"""
         return (own.kind == "ptr") != (other.kind == "ptr") and to_structure(own) is None and to_structure(other) is None
+
+    def gives_data(self, name):
+        """True for a function that hands back a list of the program's data in one version and its address in the other"""
+        own, other = self.program.functions[name].ret, self.other[name].ret
+        return "void" not in (own.kind, other.kind) and self.by_value(own, other)
 
     def is_data(self, name, index, other=False):
         return (self.other_heads if other else self.heads).get(name, [("", 0)] * (index + 1))[index][1]
@@ -209,6 +254,8 @@ class Version:
             copy = bytearray(len(memory))
             for byte in range(size):
                 copy[byte::size] = memory[size - 1 - byte::size]
+        if after == TABLE:
+            copy += bytes(address + after - end)     # (past the memory's end: the same in both versions)
         slot = self.slot
         if slot + len(copy) > self.data + DATA:
             raise Astray
@@ -229,10 +276,54 @@ class Version:
     def tables_filled(self, name):
         """Gives the tables the function names what the memory has at their addresses, each element in the host's order"""
         self.spans, self.slot, self.lists = [], self.data, {}
+        self.places_told(name)
         for table, (place, size) in self.elements.items():
             if table in self.words[name]:
-                address = place - 0x70000 if place >= 0x78000 else 0x6000 + place % 0x2000
-                self.put(self.table_places[f"{table}_data"], self.copied(address, size, TABLE), 4)
+                self.put(self.table_places[f"{table}_data"], self.copied(self.seen_at(place), size, TABLE), 4)
+        for table, (place, size, many) in self.pointers.items():
+            if table in self.words[name]:
+                self.pointers_filled(table, self.seen_at(place), size, many)
+
+    def pointers_filled(self, table, address, size, many):
+        """A table of places as the loader makes it: a pointer to what each entry is the place of, none where the other
+        version would find nothing there"""
+        first = max(address - 2 * POINTERS_BEFORE, address % 2)
+        count = min(POINTERS_BEFORE + POINTERS_FROM, (PAGE - first) // 2)
+        slot, self.slot = self.slot, self.slot + 4 * count
+        if self.slot > self.data + DATA:
+            raise Astray
+        M, order = self.module.M, self.module.order
+        for number in range(count):
+            place = self.memory_word(first + 2 * number)
+            if many:
+                pointer = self.everything(size, place) if DATA_PLACES <= place <= PAGE - LIST else 0
+            else:
+                pointer = self.place(place, size) if place + size <= PAGE else 0
+            M[slot + 4 * number:slot + 4 * number + 4] = pointer.to_bytes(4, order)
+        self.put(self.table_places[f"{table}_data"], slot + 2 * (address - first), 4)
+
+    def memory_word(self, address, value=None):
+        """The word the program has at an address, its high byte first; 'value' puts one there"""
+        M, big = self.module.M, self.program.big_endian
+        high, low = ((self.memory + (address + byte if big else self.memory_size - 1 - address - byte)) for byte in (0, 1))
+        if value is not None:
+            M[high], M[low] = value >> 8, value & 0xFF
+        return M[high] << 8 | M[low]
+
+    def everything(self, size, place):
+        """Where a place is in a copy of all the program's data in elements of 'size' bytes that fall as it does"""
+        phase = place % size
+        if ("all", size, phase) not in self.lists:
+            start = DATA_PLACES + (phase - DATA_PLACES) % size
+            self.lists["all", size, phase] = self.copied(start, size, PAGE), start
+        slot, start = self.lists["all", size, phase]
+        return slot + place - start
+
+    def keep_below(self):
+        """The variables that never hold more than so much (--below) do not here either"""
+        for address, most in self.below:
+            M, place = self.module.M, self.place(address, 1)
+            M[place] %= most
 
     def sample(self):
         """A byte, of the kinds the game keeps"""
@@ -342,12 +433,20 @@ class Version:
             value = int.from_bytes(self.module.M[at:at + type_.size], self.module.order)
             self.put(at, self.said(value, type_, data), 4)
 
+    @staticmethod
+    def bits(value, own, other):
+        """A number, by its bits where one version has it with a sign and the other without"""
+        if own.kind == other.kind == "int" and own.size == other.size and own.signed != other.signed:
+            return value & (1 << 8 * own.size) - 1
+        return value
+
     def answer(self, name, type_):
         """The function a call of 'name' runs: it keeps what it was given and what it found, leaves a byte or two of the
         variables and what its pointers point at changed, and gives a number"""
         def called(*given):
             pairs = self.pairs.get(name) or [(index, index) for index in range(len(type_.params))]
-            said = tuple(self.said(given[own], type_.params[own], self.is_data(name, own))
+            said = tuple(self.bits(self.said(given[own], type_.params[own], self.is_data(name, own)), type_.params[own],
+                                   self.other[name].params[other])
                          for own, other in pairs if own is not None and other is not None)
             self.log.append((name, said, self.seen()))
             if len(self.log) > 400:
@@ -376,12 +475,16 @@ class Version:
                         self.put(each, self.sample() | self.sample() << 8 | random.next() << 16, parameter.to.size)
             for _ in range(random.next() & 3):
                 M[self.place(VARIABLES + random.next() % (DATA_PLACES - VARIABLES), 1)] = self.sample()
+            self.keep_below()
             if type_.ret.kind == "void":
                 return None
             if to_structure(type_.ret) != to_structure(self.other[name].ret):
                 size = (to_structure(type_.ret) or to_structure(self.other[name].ret)).size
                 place = self.place_in_ram(size)
                 return place if to_structure(type_.ret) else self.address(place, size)
+            if self.gives_data(name):
+                address = DATA_PLACES + random.next() % (PAGE - LIST - DATA_PLACES)
+                return self.listed(address, type_.ret.to.size) if type_.ret.kind == "ptr" else address
             return self.number(type_.ret, len(self.log))
         return called
 
@@ -393,6 +496,7 @@ class Version:
         for (place, size), image in zip(self.watched, start):
             M[place:place + size] = image
         self.random = random = Random(seed)
+        self.keep_below()
         self.tables_filled(name)
         self.log, self.left, self.bus, self.mixed = [], rounds, 0, []
         module.stack[0], type_ = len(M) - 0x40000, None
@@ -407,7 +511,9 @@ class Version:
                 index, held = self.held
                 self.put(given[index], held, self.program.functions[name].params[index].to.size)
             value, type_ = module.space[f"own_{name}"](*given), self.program.functions[name].ret
-            ended = "returned", value if value is None else self.said(value, type_) if to_structure(type_) else value
+            ended = "returned", value if value is None else self.said(value, type_) if to_structure(type_) else \
+                self.said(value, type_, 1) if self.gives_data(name) else \
+                self.bits(value, type_, self.other[name].ret)
         except Ended:
             ended = "its rounds are over",
         except Astray:
@@ -520,6 +626,7 @@ def compare_part(before, after, options, part, parts):
                 for folder, texts in ((before, old), (after, new))]
     for one, other in (versions, versions[::-1]):
         one.meet(other)
+        one.below = options.below
     kinds = pool()
     unread = Unread(after, new, options, part)
     # (which lines of the new version's functions ran)
@@ -574,8 +681,13 @@ def main():
     parser.add_argument("--parts", type=int, default=6)
     parser.add_argument("--part", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--big-endian", action="store_true")
+    parser.add_argument("--below", nargs="+", default=[], metavar="VARIABLE=N",
+                        help="variables of the work RAM (ram.VARIABLE, a byte) that never hold N or more")
     parser.add_argument("--only", nargs="+")
     options = parser.parse_args()
+    places = dict(re.findall(r"^WORK_RAM_PLACE\((\w+), 0x(\w+)u\);$",
+                             (options.after / "ram_places.c").read_text(encoding="ascii"), re.M))
+    options.below = [(int(places[name], 16), int(most)) for name, most in (each.split("=") for each in options.below)]
     sys.setrecursionlimit(20000)
     before, after = options.before.resolve(), options.after.resolve()
     if options.part is not None:

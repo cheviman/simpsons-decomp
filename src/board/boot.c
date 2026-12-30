@@ -11,7 +11,7 @@
  */
 #include "board/board.h"
 
-/* Tests the memory 4000-5CFF word by word; Z when it is good. */
+/* Tests the game's memory word by word and returns true when it is good. */
 uint32_t check_work_ram(void)
 {
 	uint32_t work_ram_good = 0;
@@ -206,8 +206,7 @@ void ram_rom_check(void)
 	clear_text_layer(&ignored16, &ignored16_3);
 }
 
-/* Sets the texts' colours for the RAM checks' screens: white (FFFF) at 0400, and red (001F) at 0420 for
-   BAD. */
+/* Sets the text colours of the memory check screens: white for the normal text and red for BAD. */
 void set_check_colours(void)
 {
 	uint16_t colour_place = 0;
@@ -233,7 +232,7 @@ void set_check_colours(void)
 	} while (colours_to_set != 0u);
 }
 
-/* Prints the sum the check added up (48FA) as four hex digits at X, in red when B is not 0. */
+/* Prints the sum the ROM check added up as four hex digits at place, in red when bad is not 0. */
 void print_rom_sum(uint16_t place, uint8_t bad)
 {
 	uint8_t colour = 0;
@@ -248,8 +247,8 @@ void print_rom_sum(uint16_t place, uint8_t bad)
 	print_hex_word(place, value);
 }
 
-/* Tests Y words of RAM from U with the patterns FFFF, AAAA, 5555 and 0000: B 3 when one does not read
-   back, else 0. */
+/* Tests count words of RAM from start with four bit patterns; the low byte of the result is 3 when one
+   does not read back, else 0. */
 uint16_t test_ram_words(uint16_t count, uint16_t start)
 {
 	uint16_t bad = 0, pattern = 0, wait_left = 0, word_place = 0, words_left = 0;
@@ -295,8 +294,8 @@ uint16_t test_ram_words(uint16_t count, uint16_t start)
 	return words_left;
 }
 
-/* Tests Y bytes of RAM from U, every other one (one chip of the palette RAM), with the patterns FF, AA,
-   55 and 00: B 3 when one does not read back. */
+/* Tests count bytes of RAM from start, every other one (one chip of the palette RAM), with four
+   patterns; the low byte of the result is 3 when one does not read back. */
 uint16_t test_ram_bytes(uint16_t count, uint16_t start)
 {
 	uint8_t pattern = 0;
@@ -343,13 +342,13 @@ uint16_t test_ram_bytes(uint16_t count, uint16_t start)
 	return bad;
 }
 
-/* Adds the bytes of the bank in the window (6000-7FFF) to the check's sum. */
+/* Adds the bytes of the ROM bank now in the window to the check's sum. */
 void add_bank_bytes(void)
 {
 	add_rom_bytes(0x6000u, 0x2000u);
 }
 
-/* Starts the check's sum and adds U bytes from X (the fixed program, 8000-FFFF). */
+/* Starts the check's sum afresh and adds count bytes from start (the fixed program). */
 void add_fixed_bytes(uint16_t start, uint16_t count)
 {
 	rom_sum = 0u;
@@ -400,8 +399,8 @@ uint16_t print_check_result(uint16_t place, uint8_t bad)
 	return tile_and_result;
 }
 
-/* Asks the sound program for its checks (command F181) and returns its answer in D, or 8F00 when it does
-   not answer. */
+/* Asks the sound program for its checks and hands back its answer, or a failure value when it does not
+   answer in time. */
 void ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 {
 	uint16_t wait_left = 0;
@@ -430,7 +429,7 @@ void ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 	*p_wait_left = wait_left;
 }
 
-/* Asks the sound program for the sum of its ROM (commands F383 and F282) and returns it in D. */
+/* Asks the sound program for the sum of its ROM, one byte at a time, and returns it. */
 uint16_t read_sound_rom_sum(void)
 {
 	uint8_t sum_high = 0, sum_low = 0;
@@ -444,8 +443,8 @@ uint16_t read_sound_rom_sum(void)
 	return sum;
 }
 
-/* Sends the sound program the command in D and waits until it echoes the command's low byte; returns its
-   answer in D. */
+/* Sends the sound program a command and waits until it echoes the command's low byte; returns its
+   answer. */
 uint16_t send_sound_command_and_wait(uint16_t command)
 {
 	uint8_t sound_irq_read = 0, echoed = 0;

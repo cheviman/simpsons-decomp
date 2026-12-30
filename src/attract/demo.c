@@ -16,10 +16,10 @@ void attract_demo(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
-	case 0:
+	case DEMO_START:
 		demo_start();
 		return;
-	case 1:
+	case DEMO_PLAY:
 		demo_play();
 		return;
 	}
@@ -34,38 +34,35 @@ void demo_start(void)
 	const uint16_t *first_inputs = NULL;
 	const struct demo *demo = NULL;
 	struct demo_playback *playback = NULL;
-	uint16_t frames = 0;
 
 	clear_tile_layers();
 	reset_for_play();
 	clear_objects();
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0x880u);
-	ram.random_state = 0u;
+	ram.random_state = 0;
 	ram.frame_count = 0u;
 	fill_bytes(ADDRESS(&ram.demo_frames), 0u, 0x100u);
-	demo = DEMO(demos[(int8_t)(ram.demo_number << 1) / 2]);
+	demo = DEMO(demos[ram.demo_number]);
 	ram.players_playing = demo->players;
-	frames = demo->frames;
-	ram.demo_frames = frames;
-	first_inputs = DATA_LIST(uint16_t, demos[(int8_t)(ram.demo_number << 1) / 2] + 4u);
+	ram.demo_frames = demo->frames;
+	first_inputs = DATA_LIST(uint16_t, demos[ram.demo_number] + 4u);
 	ram.game_step = demo->step;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
-	ram.window_bank = 0x2Cu;
+	ram.window_bank = DEMO_DATA;
 	playback = DEMO_PLAYBACK(ADDRESS(&ram.demo_frames) + 0x10u);
-	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;
-	do
+	for (ram.demo_player = 0u; ram.demo_player != 4u; ram.demo_player++)
 	{
-		player_record = PLAYER(player_records[(int8_t)(ram.demo_player << 1) / 2]);
+		player_record = player_records[ram.demo_player];
 		BYTE_VARIABLE(player_record->state)->value = 0u;
 		BYTE_VARIABLE(player_record->object_kind)->value = ram.demo_player;
 		playback->input = *first_inputs;
 		first_inputs++;
-		playback->frames = DEMO_INPUT(playback->input)->frames;
-		playback->controls = DEMO_INPUT(playback->input)->controls;
+		playback->frames = DATA_OF(DEMO_DATA, struct demo_input, playback->input)->frames;
+		playback->controls = DATA_OF(DEMO_DATA, struct demo_input, playback->input)->controls;
 		BYTE_VARIABLE(player_record->lives)->value = 0u;
 		if ((ram.demo_player_bits & 1u) != 0u)
 		{
@@ -73,9 +70,8 @@ void demo_start(void)
 			BYTE_VARIABLE(player_record->state)->value = 2u;
 		}
 		playback = AFTER(playback, 1);
-		ram.demo_player_bits = ram.demo_player_bits >> 1;
-		ram.demo_player++;
-	} while (ram.demo_player != 4u);
+		ram.demo_player_bits >>= 1;
+	}
 	ram.mode_phase++;
 }
 
@@ -84,56 +80,45 @@ void demo_start(void)
    chosen and the attract moves on */
 void demo_play(void)
 {
-	uint8_t controls = 0;
 	struct demo_playback *playback = NULL;
-	uint8_t step_frames_left = 0;
-	uint16_t demo_frames_left = 0;
 
 	if (ram.step_phase == 2u)
 	{
-		ram.window_bank = 0x20u;
+		ram.window_bank = GAUGES_DATA;
 		game_over_draw();
-		ram.palette_request_kind = 2u;
+		ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 		palette_request(0xBu);
 	}
-	demo_frames_left = ram.demo_frames;
-	ram.demo_frames = demo_frames_left - 1u;
-	if (demo_frames_left == 1u)
+	if (--ram.demo_frames == 0u)
 	{
-		ram.demo_number++;
-		if (ram.demo_number >= 3u)
+		if (++ram.demo_number >= 3u)
 			ram.demo_number = 0u;
 		reset_for_play();
 		ram.mode_step++;
-		ram.mode_phase = 0u;
+		ram.mode_phase = ATTRACT_TITLE_CLEAR;
 		ram.game_step = 0u;
 		ram.step_phase = 0u;
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
 		return;
 	}
-	ram.window_bank = 0x2Cu;
+	ram.window_bank = DEMO_DATA;
 	playback = DEMO_PLAYBACK(ADDRESS(&ram.demo_frames) + 0x10u);
-	ram.demo_player = 0u;
 	ram.demo_player_bits = ram.players_playing;
-	do
+	for (ram.demo_player = 0u; ram.demo_player != 4u; ram.demo_player++)
 	{
-		BYTE_VARIABLE(PLAYER(player_records[(int8_t)(ram.demo_player << 1) / 2])->object_kind)->value = ram.demo_player;
-		playback->controls = DEMO_INPUT(playback->input)->controls;
-		step_frames_left = playback->frames;
-		playback->frames = step_frames_left - 1u;
-		if (step_frames_left == 1u)
+		BYTE_VARIABLE(player_records[ram.demo_player]->object_kind)->value = ram.demo_player;
+		playback->controls = DATA_OF(DEMO_DATA, struct demo_input, playback->input)->controls;
+		if (--playback->frames == 0u)
 		{
 			playback->input += 2u;
-			controls = DEMO_INPUT(playback->input)->controls;
-			playback->controls = controls;
-			playback->controls_inverted = ~controls;
-			playback->frames = DEMO_INPUT(playback->input)->frames;
+			playback->controls = DATA_OF(DEMO_DATA, struct demo_input, playback->input)->controls;
+			playback->controls_inverted = ~playback->controls;
+			playback->frames = DATA_OF(DEMO_DATA, struct demo_input, playback->input)->frames;
 		}
 		playback = AFTER(playback, 1);
-		ram.demo_player_bits = ram.demo_player_bits >> 1;
-		ram.demo_player++;
-	} while (ram.demo_player != 4u);
+		ram.demo_player_bits >>= 1;
+	}
 	ram.marge_demo_controls = ~ram.marge_demo_controls;
 	update_controls(PLAYER_INPUT(ADDRESS(&ram.player_controls)), ram.marge_demo_controls);
 	ram.homer_demo_controls = ~ram.homer_demo_controls;

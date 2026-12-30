@@ -11,25 +11,25 @@
  */
 #include "game.h"
 
-/* The plain goon's handler (enemy type 0): runs its state (starting, thinking, attacking, its hit
-   reactions, climbing), then takes any hit and leaves when it walks off the screen. */
+/* The plain goon's handler: runs its state (entering, thinking, attacking, its hit reactions, climbing),
+   then takes any hit and leaves when it walks off the screen. */
 void enemy_goon_run(struct object *object, uint8_t state)
 {
 	switch (state & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_GOON_ENTER:
 		enemy_goon_enter(object);
 		break;
-	case 2:
+	case ENEMY_THINK:
 		enemy_think(object);
 		break;
-	case 3:
+	case ENEMY_ATTACK:
 		enemy_attack(object);
 		break;
-	case 4:
+	case ENEMY_REACT:
 		enemy_hit_reaction(object);
 		break;
-	case 5:
+	case ENEMY_CLIMB:
 		enemy_climb(object);
 		break;
 	}
@@ -44,11 +44,11 @@ void enemy_goon_set_up(struct object *object)
 	struct object *nearest_player = NULL;
 
 	start_object_from_setup(object, goon_setup);
-	object->attributes |= 0x40u;
-	object->enemy_class = 1;
+	object->attributes |= OBJECT_FACES_LEFT;
+	object->enemy_class = ENEMY_CLASS_GOON;
 	nearest_player = enemy_target_nearest_player(object);
 	enemy_look_at_target(object, nearest_player);
-	object->behaviour = 0xF144u;
+	object->behaviour = data_place(goon_behaviour);
 	object->retarget_time = 0x10u;
 }
 
@@ -60,11 +60,11 @@ void enemy_goon_enter(struct object *object)
 	if (object->parameter != 0u)
 		object->vitality = 1u;
 	object->parameter = 0u;
-	object->state = 2u;
+	object->state = ENEMY_THINK;
 }
 
 /* Turns the object into a plain goon: the goon's setup and behaviour, its old target's side given back,
-   run from now on as enemy type 0, thinking. */
+   run from now on as a goon, thinking. */
 void enemy_become_goon(struct object *object)
 {
 	struct object *target = NULL;
@@ -75,8 +75,8 @@ void enemy_become_goon(struct object *object)
 		target = OBJECT(object->target);
 		enemy_leave_side_if_holding(object, target);
 	}
-	object->enemy_class = 1;
-	object->behaviour = 0xF144u;
+	object->enemy_class = ENEMY_CLASS_GOON;
+	object->behaviour = data_place(goon_behaviour);
 	object->retarget_time = 0x10u;
 	object->parameter = 0u;
 	object->timer = 0u;

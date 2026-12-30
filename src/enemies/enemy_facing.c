@@ -14,14 +14,10 @@
 /* Turns the enemy to face its target, by the direction to it. */
 void enemy_face_target(struct object *object)
 {
-	uint8_t attributes = 0;
-
-	attributes = object->attributes;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		attributes |= 0x40u;
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
+		object->attributes |= OBJECT_FACES_LEFT;
 	else
-		attributes &= 0xBFu;
-	object->attributes = attributes;
+		object->attributes &= ~OBJECT_FACES_LEFT;
 }
 
 /* Sets the enemy's walk animation toward the front or the back by where its target is, faces it, and
@@ -29,7 +25,7 @@ void enemy_face_target(struct object *object)
 void enemy_restart_walk_animation(struct object *object)
 {
 	enemy_walk_animation_by_depth(object);
-	object->animation |= 0x80u;
+	object->animation |= ANIMATION_RESTART;
 }
 
 /* Picks the enemy's walk animation by where its target is: sideways when level with it in depth, toward
@@ -38,10 +34,8 @@ void enemy_restart_walk_animation(struct object *object)
 void enemy_pick_walk_animation(struct object *object)
 {
 	uint8_t walk_quarter = 0;
-	uint16_t target_dy = 0;
 
-	target_dy = object->target_dy;
-	if (target_dy < 0x10u)
+	if (object->target_dy < 0x10u)
 	{
 		object->enemy.walk_quarter = object->target_direction & 0xC0u;
 		object->animation = 1u;
@@ -65,13 +59,10 @@ void enemy_pick_walk_animation(struct object *object)
 /* Sets the enemy's walk animation toward the front or the back by where its target is, and faces it. */
 void enemy_walk_animation_by_depth(struct object *object)
 {
-	uint8_t animation = 0;
-
-	if ((int8_t)object->target_direction >= 0)
-		animation = 3u;
+	if ((object->target_direction & 0x80u) == 0u)
+		object->animation = 3u;
 	else
-		animation = 2u;
-	object->animation = animation;
+		object->animation = 2u;
 	enemy_face_target(object);
 }
 

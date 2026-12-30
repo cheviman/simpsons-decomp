@@ -643,7 +643,7 @@ LEFTOVERS = {
         "stage_7_end_take_off": [_OWN_OBJECT + (2,)],
         "stage_8_start_show": [_OWN_OBJECT + (6,)],
         "stage_8_end_show": [_OWN_OBJECT],
-        "stage_8_end_show_kind_13": [_OWN_OBJECT + (3,)],
+        "stage_8_end_show_rubble": [_OWN_OBJECT + (3,)],
         "stage_8_end_run_family": [_OWN_OBJECT],
         "stage_end_put_jumpers": [_OWN_OBJECT],
         "stage_2_end_put_players": [_OWN_OBJECT],
@@ -736,3 +736,7 @@ HANDED = {
         },
     },
 }
+
+# the passes after RECORDS (decompiler/plainer.py), in this order; what each needs of the game is in tools/plain_rules/
+PLAINER = ("places", "fields", "halves", "indexes", "loops", "banks", "numbers",
+           "casts")

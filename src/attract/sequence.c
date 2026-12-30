@@ -23,19 +23,19 @@ void attract(void)
 	if (ram.separate_coin_slots != 0u)
 	{
 		slot_1_credit_count = ram.slot_credits;
-		credits_high = (uint8_t)(slot_1_credit_count >> 8);
+		credits_high = slot_1_credit_count >> 8;
 		if (slot_1_credit_count == 0u)
 		{
 			slot_2_credit_count = ram.slot_2_credits;
-			credits_high = (uint8_t)(slot_2_credit_count >> 8);
+			credits_high = slot_2_credit_count >> 8;
 			if (slot_2_credit_count == 0u)
 			{
 				slot_3_credit_count = ram.slot_3_credits;
-				credits_high = (uint8_t)(slot_3_credit_count >> 8);
+				credits_high = slot_3_credit_count >> 8;
 				if (slot_3_credit_count == 0u)
 				{
 					slot_4_credit_count = ram.slot_4_credits;
-					credits_high = (uint8_t)(slot_4_credit_count >> 8);
+					credits_high = slot_4_credit_count >> 8;
 					if (slot_4_credit_count == 0u)
 					{
 						if (ram.coins_inserted != 0u)
@@ -46,26 +46,26 @@ void attract(void)
 							ram.step_phase = 0u;
 							ram.step_subphase = 0u;
 							ram.step_countdown = 0u;
-							ram.mode_step = 5u;
+							ram.mode_step = ATTRACT_COIN_TITLE;
 						}
 						switch (ram.mode_step & 0x7Fu)
 						{
-						case 0:
+						case ATTRACT_OPENING_SCENE:
 							attract_opening_scene();
 							break;
-						case 1:
+						case ATTRACT_DEMO:
 							attract_demo();
 							break;
-						case 2:
+						case ATTRACT_TITLE:
 							attract_title();
 							break;
-						case 3:
+						case ATTRACT_HIGH_SCORES:
 							attract_high_scores();
 							break;
-						case 4:
+						case ATTRACT_WARNING:
 							attract_warning();
 							break;
-						case 5:
+						case ATTRACT_COIN_TITLE:
 							attract_coin_title();
 							break;
 						}
@@ -78,7 +78,7 @@ void attract(void)
 	else
 	{
 		credit_count = ram.credits;
-		credits_high = (uint8_t)(credit_count >> 8);
+		credits_high = credit_count >> 8;
 		if (credit_count == 0u)
 		{
 			if (ram.coins_inserted != 0u)
@@ -89,26 +89,26 @@ void attract(void)
 				ram.step_phase = 0u;
 				ram.step_subphase = 0u;
 				ram.step_countdown = 0u;
-				ram.mode_step = 5u;
+				ram.mode_step = ATTRACT_COIN_TITLE;
 			}
 			switch (ram.mode_step & 0x7Fu)
 			{
-			case 0:
+			case ATTRACT_OPENING_SCENE:
 				attract_opening_scene();
 				break;
-			case 1:
+			case ATTRACT_DEMO:
 				attract_demo();
 				break;
-			case 2:
+			case ATTRACT_TITLE:
 				attract_title();
 				break;
-			case 3:
+			case ATTRACT_HIGH_SCORES:
 				attract_high_scores();
 				break;
-			case 4:
+			case ATTRACT_WARNING:
 				attract_warning();
 				break;
-			case 5:
+			case ATTRACT_COIN_TITLE:
 				attract_coin_title();
 				break;
 			}
@@ -134,7 +134,7 @@ void attract(void)
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
-	ram.game_mode = 2u;
+	ram.game_mode = MODE_GAME;
 	ram.unused_mode_word = 0u;
 	ram.attract_timer = 0u;
 	ram.scene_timer &= 0xFFu;
@@ -142,31 +142,31 @@ void attract(void)
 	ram.unused_mode_byte = 0u;
 }
 
-/* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
+/* The attract's first scene by its step: the screens cleared, then the opening run step by step, then
    the next scene. */
 void attract_opening_scene(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
-	case 0:
+	case ATTRACT_CLEAR_SCREEN:
 		attract_clear_screen();
 		return;
-	case 1:
+	case ATTRACT_WAIT_CLEAR:
 		attract_wait_clear();
 		return;
-	case 2:
+	case ATTRACT_OPENING_RUN:
 		attract_opening_run();
 		return;
-	case 3:
+	case ATTRACT_NEXT_SCENE:
 		attract_next_scene();
 		return;
 	}
 }
 
-/* Queues the clearing of the three layers and scrolls both layers to FFF0. */
+/* Queues the clearing of the three layers and scrolls both layers 16 pixels back. */
 void attract_clear_screen(void)
 {
-	queue_job(0u);
+	queue_job(0u, 0u);
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.mode_phase++;
@@ -177,40 +177,40 @@ void attract_wait_clear(void)
 {
 	if (ram.layer_clear_pending != 0u)
 		return;
-	ram.map_scene = 0u;
+	ram.map_scene = MAP_ATTRACT;
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	ram.mode_phase++;
 }
 
-/* Runs bank 20's opening for its step. */
+/* Runs the attract's opening for its current game step. */
 void attract_opening_run(void)
 {
-	ram.window_bank = 0x20u;
+	ram.window_bank = GAUGES_DATA;
 	switch (ram.game_step & 0x7Fu)
 	{
-	case 0:
+	case ATTRACT_OPENING:
 		attract_opening();
 		return;
-	case 1:
+	case ATTRACT_OPENING_END:
 		attract_opening_end();
 		return;
-	case 2:
+	case ATTRACT_BART:
 		attract_bart();
 		return;
-	case 3:
+	case ATTRACT_HOMER:
 		attract_homer();
 		return;
-	case 4:
+	case ATTRACT_LISA:
 		attract_lisa();
 		return;
-	case 5:
+	case ATTRACT_MARGE:
 		attract_marge();
 		return;
-	case 6:
+	case ATTRACT_LEAP:
 		attract_leap();
 		return;
-	case 7:
+	case ATTRACT_LAST_SCREEN:
 		attract_last_screen();
 		return;
 	}
@@ -221,9 +221,9 @@ void attract_next_scene(void)
 {
 	ram.layer_a_scroll_x = 0u;
 	ram.layer_b_scroll_x = 0u;
-	queue_sound(0u);
+	queue_sound(SOUND_STOP);
 	ram.mode_step++;
-	ram.mode_phase = 0u;
+	ram.mode_phase = DEMO_START;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
@@ -236,16 +236,16 @@ void attract_title(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
-	case 0:
+	case ATTRACT_TITLE_CLEAR:
 		attract_title_clear();
 		return;
-	case 1:
+	case ATTRACT_TITLE_WAIT:
 		attract_title_wait();
 		return;
-	case 2:
+	case TITLE_SHOW_NOTICES:
 		title_show_notices();
 		return;
-	case 3:
+	case TITLE_END:
 		title_end();
 		return;
 	}
@@ -254,9 +254,9 @@ void attract_title(void)
 /* Silences the sound, clears the objects and queues the clearing of the layers. */
 void attract_title_clear(void)
 {
-	queue_sound(0u);
+	queue_sound(SOUND_STOP);
 	clear_objects();
-	queue_job(0u);
+	queue_job(0u, 0u);
 	ram.mode_phase++;
 }
 
@@ -268,37 +268,37 @@ void attract_title_wait(void)
 	attract_title_draw();
 }
 
-/* Draws the title screen: both layers' picture, the title object (kind 0E), the logo's tiles, MATT
-   GROENING and the copyright, and fades the colours in. */
+/* Draws the title screen: both layers' picture, the title object, the logo's tiles, MATT GROENING and
+   the copyright, and fades the colours in. */
 void attract_title_draw(void)
 {
 	set_scroll_x(0x10u);
 	set_scroll_y(0u);
-	ram.palette_request_kind = 3u;
+	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 	palette_request(0x7A53u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF07u);
-	ram.map_scene = 0u;
+	ram.map_scene = MAP_ATTRACT;
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x26u);
-	draw_layer_columns(0x126u);
+	draw_layer_columns(0u, 0x26u);
+	draw_layer_columns(1u, 0x26u);
 	ram.layer_a_scroll_y = 0x20u;
 	ram.layer_b_scroll_y = 0x20u;
 	show_screen();
-	OBJECT_NUMBER(14)->flags = 0x80u;
-	OBJECT_NUMBER(14)->animation_flags = 0x80u;
-	OBJECT_NUMBER(14)->kind = 0xEu;
-	OBJECT_NUMBER(14)->animation = 0x9Fu;
+	OBJECT_NUMBER(14)->flags = OBJECT_SHOWN;
+	OBJECT_NUMBER(14)->animation_flags = ANIMATION_DRAW_NOW;
+	OBJECT_NUMBER(14)->kind = KIND_SCREEN_PIECES;
+	OBJECT_NUMBER(14)->animation = ANIMATION_RESTART | 0x1Fu;
 	OBJECT_NUMBER(14)->x = 0xD0u;
-	OBJECT_NUMBER(14)->y = 0x128u;
-	print_game_text(0u);
-	print_game_text(5u);
-	print_game_text(2u);
-	print_game_text(0x103u);
-	print_game_text(0x7304u);
-	ram.palette_request_kind = 4u;
+	OBJECT_NUMBER(14)->y = 0x128;
+	print_game_text(0u, 0u);
+	print_game_text(0u, 5u);
+	print_game_text(0u, 2u);
+	print_game_text(1u, 3u);
+	print_game_text(0x73u, 4u);
+	ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
 	palette_request(0x1640u);
 	ram.attract_timer = 0u;
 	ram.mode_phase++;

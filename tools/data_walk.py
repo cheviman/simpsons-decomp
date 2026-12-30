@@ -58,7 +58,7 @@ measure the walk):
                    an address (its byte 1 the times, FF for ever; 4 bytes) and goes on past it
   spawn lists      by scene (direct page 67), the objects a stage puts in as its scroll reaches them (07C954, in bank
                    1B: spawn_lists): 8-byte records (07C9B5-07CA35), up to one of FF (07C9B5 "LDA #$00,X; CMPA
-                   #$FF"); and the same lists of the objects bank 15's object puts in (object_15_spawn_lists)
+                   #$FF"); and the same lists of the objects bank 15's object puts in (enemy_wave_spawn_lists)
   named table      every other table symbols.txt gives the length of (its table lines: NAME[COUNT] TYPE, a number's
                    type or a structure's)
   tile picture     a picture of tiles drawn into a layer (07C51C, by tile_pictures: a place record, its bank, where
@@ -191,7 +191,7 @@ MAX_EFFECTS = 256
 MAX_EFFECT = 0x800
 # the spawn lists, in bank 1B (07C961 "LDB #$1B")
 # (and the ones a bank 15 object puts in by its stage: 02AD9A "LDY #$79FE", read at 02ADBB "LDA #$0000,Y; CMPA #$FF")
-SPAWN_LISTS = ("spawn_lists", "object_15_spawn_lists")
+SPAWN_LISTS = ("spawn_lists", "enemy_wave_spawn_lists")
 SPAWN = 8
 SPAWN_END = 0xFF
 MAX_SPAWNS = 512
@@ -211,10 +211,10 @@ FIXED_TEXT_TABLES = ("game_texts",)
 PROFILE_TEXTS = ("profile_texts",)
 PROFILE_LINE, PROFILE_END = 0xFE, 0xFF
 MENU_HEADER = 3
-# the paths of bank 1A's objects: the ones the code loads (0353BE "LDD ,U" from object_1a_path_starts, 03532B "LDY
+# the paths of bank 1A's objects: the ones the code loads (0353BE "LDD ,U" from dreamland_boss_lash_paths, 03532B "LDY
 # #$79F3", 035434 "LDD #$7D72")
-PATHS = ("object_1a_path", "object_1a_dive_path")
-PATH_STARTS = ("object_1a_path_starts",)
+PATHS = ("dreamland_boss_first_lash_path", "dreamland_boss_dive_path")
+PATH_STARTS = ("dreamland_boss_lash_paths",)
 PATH_END = 0xFFFF
 PATH_STEP = 2
 PATH_TAIL = 7
@@ -237,7 +237,7 @@ MAX_HANDLER = 400               # the instructions a handler is followed through
 # an enemy's behaviour, the object field it is in (the fixed program's enemy routines read it from there)
 BEHAVIOUR = 88
 BEHAVIOUR_FIELD = 0x2A
-BEHAVIOUR_TABLES = ("object_18_behaviours",)
+BEHAVIOUR_TABLES = ("zombie_behaviours",)
 STORES = {"stu": "U", "sty": "Y", "std": "D", "stx": "X"}
 # the routines that take a record in a register: (routine, register, bytes, kind, ((field, the routine whose record it
 # points at), ...)): an object's setup (07D132-07D14D: its kind and animation, its hit box, fields 1B and 27) and a hit

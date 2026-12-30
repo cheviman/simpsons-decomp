@@ -15,16 +15,12 @@
    to the Binky and Bongo notices */
 void title_show_notices(void)
 {
-	uint8_t wait_left = 0;
-
 	title_scroll_layers();
-	wait_left = ram.attract_timer;
-	ram.attract_timer = wait_left - 1u;
-	if (wait_left != 1u)
+	if (--ram.attract_timer != 0u)
 		return;
-	print_game_text(0x82u);
-	print_game_text(0x10u);
-	print_game_text(0x11u);
+	print_game_text(0u, 0x82u);
+	print_game_text(0u, 0x10u);
+	print_game_text(0u, 0x11u);
 	ram.mode_phase++;
 }
 
@@ -32,20 +28,16 @@ void title_show_notices(void)
    colour are reset and the attract moves to its next step */
 void title_end(void)
 {
-	uint8_t wait_left = 0;
-
 	title_scroll_layers();
-	wait_left = ram.attract_timer;
-	ram.attract_timer = wait_left - 1u;
-	if (wait_left != 1u)
+	if (--ram.attract_timer != 0u)
 		return;
 	ram.layer_a_scroll_y = 0u;
 	ram.layer_b_scroll_y = 0u;
 	clear_objects();
-	ram.palette_request_kind = 3u;
+	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 	palette_request(0u);
 	ram.mode_step++;
-	ram.mode_phase = 0u;
+	ram.mode_phase = HIGH_SCORES_START;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
@@ -57,10 +49,10 @@ void title_scroll_layers(void)
 {
 	uint32_t moved_layer_a_x = 0, moved_layer_b_x = 0;
 
-	moved_layer_a_x = (((uint32_t)ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) - 0x40u;
+	moved_layer_a_x = ((ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) - 0x40u;
 	ram.layer_a_scroll_x = moved_layer_a_x >> 8;
 	ram.layer_a_scroll_x_fraction = moved_layer_a_x;
-	moved_layer_b_x = (((uint32_t)ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + 0x40u;
+	moved_layer_b_x = ((ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + 0x40u;
 	ram.layer_b_scroll_x = moved_layer_b_x >> 8;
 	ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 }
@@ -70,13 +62,13 @@ void attract_coin_title(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
-	case 0:
+	case COIN_TITLE_START:
 		coin_title_start();
 		return;
-	case 1:
+	case COIN_TITLE_DRAW:
 		coin_title_draw();
 		return;
-	case 2:
+	case COIN_TITLE_BLINK:
 		coin_title_blink();
 		return;
 	}
@@ -85,7 +77,7 @@ void attract_coin_title(void)
 /* Queues the tile layers' clear for the title after a coin */
 void coin_title_start(void)
 {
-	queue_job(0u);
+	queue_job(0u, 0u);
 	ram.mode_phase++;
 }
 
@@ -97,7 +89,7 @@ void coin_title_draw(void)
 		return;
 	reset_for_game();
 	scroll_layer_a_by_lines(0u);
-	queue_sound(0u);
+	queue_sound(SOUND_STOP);
 	clear_objects();
 	attract_title_draw();
 	ram.layer_a_scroll_x = 0xFF80u;
@@ -108,11 +100,9 @@ void coin_title_draw(void)
 void coin_title_blink(void)
 {
 	uint8_t erase = 0;
-	uint16_t text_number = 0;
 
 	erase = 0u;
 	if ((ram.frame_count & 0x20u) != 0u)
 		erase = 0x80u;
-	text_number = 0x8000u | (uint8_t)(erase + 0x12u);
-	print_game_text(text_number);
+	print_game_text(0x80u, erase + 0x12u);
 }

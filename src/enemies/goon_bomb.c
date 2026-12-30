@@ -11,25 +11,25 @@
  */
 #include "game.h"
 
-/* The bomb a goon throws (list 2 type 16): runs its state; a strike breaks it. */
+/* The bomb a goon throws: runs its state; a strike breaks it. */
 void goon_bomb(struct object *object, uint8_t state)
 {
 	switch (state & 0x7Fu)
 	{
-	case 0:
+	case GOON_BOMB_SET_UP:
 		goon_bomb_set_up(object);
 		break;
-	case 1:
+	case GOON_BOMB_FLY:
 		goon_bomb_fly(object);
 		break;
-	case 2:
+	case GOON_BOMB_EXPLODE:
 		goon_bomb_explode(object);
 		break;
-	case 3:
+	case GOON_BOMB_EXPLOSION_END:
 		goon_bomb_explosion_end(object);
 		break;
-	case 0xFEu & 0x7Fu:
-	case 0xFFu & 0x7Fu:
+	case OBJECT_BEATEN & 0x7Fu:
+	case OBJECT_HURT & 0x7Fu:
 		goon_bomb_broken(object);
 		break;
 	}
@@ -42,10 +42,10 @@ void goon_bomb_broken(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case GOON_BOMB_BREAK:
 		goon_bomb_break(object);
 		return;
-	case 1:
+	case GOON_BOMB_BREAK_END:
 		goon_bomb_break_end(object);
 		return;
 	}
@@ -57,19 +57,19 @@ void goon_bomb_break(struct object *object)
 {
 	object->x_speed = 0;
 	object->z_speed = 0;
-	object->kind = 4u;
-	object->animation = 0x80u;
+	object->kind = KIND_HIT_SPARKS;
+	object->animation = ANIMATION_RESTART;
 	object->action_step++;
 }
 
 /* Gone at the sparks' end. */
 void goon_bomb_break_end(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }
 
-/* Its state 0: a bomb (the goon set's animation 34) thrown up and forward the way its thrower faces. */
+/* A new bomb, thrown up and forward the way its thrower faces. */
 void goon_bomb_set_up(struct object *object)
 {
 	struct object *thrower = NULL;
@@ -78,34 +78,30 @@ void goon_bomb_set_up(struct object *object)
 	object->z_speed = 0x200;
 	object->x_speed = 0x200;
 	thrower = OBJECT(object->parent);
-	if ((thrower->attributes & 0x40u) != 0u)
+	if ((thrower->attributes & OBJECT_FACES_LEFT) != 0u)
 		object->x_speed = -object->x_speed;
-	object->flags = 0xC8u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->state++;
 }
 
-/* Flying (state 1): falls with gravity; landing, explodes (kind 9C animation 8A) with a hit box and
-   sound 6F00. */
+/* The bomb in the air: falls with gravity and on landing explodes, with a hit box and a sound. */
 void goon_bomb_fly(struct object *object)
 {
-	uint32_t landed = 0;
-
-	landed = vector_apply_gravity(object);
-	if (landed == 0u)
+	if (vector_apply_gravity(object) == 0u)
 		return;
 	object->x_speed = 0;
-	object->kind = 0x9Cu;
-	object->animation = 0x8Au;
-	object->flags = 0xC0u;
+	object->kind = KIND_SMITHERS;
+	object->animation = ANIMATION_RESTART | 0xAu;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	vector_set_hit_box(object, goon_bomb_fly_box);
 	object->state++;
-	vector_queue_sound(0x6F00u);
+	vector_queue_sound(SOUND_EXPLOSION);
 }
 
 /* Exploding (state 2): its flags back to 80, then waits for the explosion's end. */
 void goon_bomb_explode(struct object *object)
 {
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	object->state++;
 	goon_bomb_explosion_end(object);
 }
@@ -113,6 +109,6 @@ void goon_bomb_explode(struct object *object)
 /* Gone at the explosion's end. */
 void goon_bomb_explosion_end(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }

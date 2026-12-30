@@ -590,6 +590,8 @@ class Checker:
         """A pointer to the program's data, whose records follow one another as the C has them: those of the memory, in the
         order of the board, do not (AFTER)"""
         kind = decay(kind)
+        if kind.kind == "ptr" and kind.base.kind == "ptr":
+            return self.is_data(kind.base)      # (a table of pointers to them)
         return kind.kind == "ptr" and kind.base.const and (kind.base.kind == "int" or kind.base.kind == "struct" and any(
             word in self.d.macros and "data_record" in str(self.d.macros[word].body) for word in (kind.base.name.upper(),)))
 
@@ -879,6 +881,16 @@ class Checker:
             elif arg(1)[0].kind not in ("ptr", "array"):
                 self.report(node, "DATA_AT of what is no pointer")
             return pointer(self.type_from_words(node.parts[1].value).with_const()), False
+        if name in ("DATA_OF", "LIST_OF", "DATA_BESIDE") and macro is not None:
+            if not count(3):
+                return UNKNOWN, False
+            if name == "DATA_BESIDE":
+                if not self.is_data(arg(0)[0]):
+                    self.report(node, "DATA_BESIDE what is no pointer to the program's data")
+            else:
+                self.number(arg(0)[0], node, f"{name}'s data")
+            self.number(arg(2)[0], node, f"{name}'s place")
+            return pointer(self.type_from_words(node.parts[2].value).with_const()), False
         if name in ("TABLE8", "TABLE16") and macro is not None:
             if count(2):
                 if args[0].kind != "name" or f"{args[0].value}_ADDRESS" not in self.macros:
@@ -1084,6 +1096,24 @@ def scalar(kind):
     return (kind.bits, kind.signed, count) if kind.kind == "int" else (None, None, count)
 
 
+def in_two(lines, fields, size, reverse):
+    """The lines of a structure of the program's data as the C declares it: a word symbols.txt has one line for, and the C
+    two bytes in its place (decompiler/fields.py takes it apart), is a line for each of the two"""
+    bytes_at = {leaf.offset: leaf for path, leaf in fields.items() if "." not in path and scalar(leaf.kind)[0] == 8
+                and scalar(leaf.kind)[2] is None}
+    found = {}
+    for name, places in lines.items():
+        for offset, kind, count in places:
+            two = [bytes_at.get(size - at - 1 if reverse else at) for at in (offset, offset + 1)]
+            whole = name in fields and scalar(fields[name].kind)[0] == 16
+            if kind not in ("u16", "s16") or count or whole or None in two:
+                found.setdefault(name, []).append((offset, kind, count))
+                continue
+            for at, leaf in enumerate(two):
+                found.setdefault(leaf.path, []).append((offset + at, "s8" if scalar(leaf.kind)[1] else "u8", None))
+    return found
+
+
 def load_symbols(report):
     import pathlib
 
@@ -1147,7 +1177,8 @@ def check_layout(orders, folder, report):
             report("ram.h", f"struct {struct}", leaf.path,
                    f"at 0x{leaf.offset:X}, not 0x{wanted:X} (symbols.txt: 0x{offset:X} on the board; {order})")
         bits, signed, found = scalar(leaf.kind)
-        if (bits, signed, found) != (width, kind[0] == "s", count):
+        # (one symbols.txt has as unsigned may be signed: decompiler/casts.py signs what the game only uses so)
+        if (bits, signed or kind[0] == "s", found) != (width, signed, count):
             report("ram.h", f"struct {struct}", leaf.path,
                    f"is {leaf.kind}, symbols.txt says {kind}{f'[{count}]' if count else ''} ({order})")
 
@@ -1241,7 +1272,7 @@ def check_layout(orders, folder, report):
                     offset = key[0] if isinstance(key, tuple) else key
                     families.setdefault(family, {})[name] = (offset, kind, names.scoped_arrays.get((owner, family,
                                                                                                   offset)))
-        rom = struct in names.rom_structs
+        rom, said_lines = struct in names.rom_structs, lines
         for big, declarations in orders.items():
             fields = members.get((big, struct))
             if fields is None:
@@ -1252,6 +1283,7 @@ def check_layout(orders, folder, report):
             if got != size:
                 report("ram.h", f"struct {struct}", struct, f"size 0x{got:X}, symbols.txt says 0x{size:X} ({order})")
             reverse = not big
+            lines = in_two(said_lines, fields, size, reverse) if rom else said_lines
             for path, leaf in fields.items():
                 view, _, name = path.rpartition(".")
                 if view:

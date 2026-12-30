@@ -27,10 +27,10 @@ void stage_opening(void)
 	ram.window_bank = scene_routines[ram.scene].bank;
 	switch (ram.scene)
 	{
-	case 0:
+	case SCENE_STAGE_1:
 		stage_1_events();
 		break;
-	case 1:
+	case SCENE_STAGE_2:
 		stage_2_events();
 		break;
 	case 2:
@@ -38,25 +38,25 @@ void stage_opening(void)
 	case 10:
 		scene_routine_nothing();
 		break;
-	case 3:
+	case SCENE_FOREST:
 		stage_3_forest_events();
 		break;
-	case 4:
+	case SCENE_CEMETERY:
 		stage_3_cemetery_events();
 		break;
-	case 5:
+	case SCENE_STAGE_4:
 		stage_4_events();
 		break;
-	case 6:
+	case SCENE_STAGE_5:
 		stage_5_events();
 		break;
-	case 8:
+	case SCENE_STAGE_6:
 		stage_6_events();
 		break;
-	case 9:
+	case SCENE_STAGE_7:
 		stage_7_events();
 		break;
-	case 11:
+	case SCENE_STAGE_8:
 		stage_8_events();
 		break;
 	}
@@ -75,7 +75,7 @@ void stage_opening(void)
    the players' handling and the check that someone still plays */
 void stage_play_frame(void)
 {
-	ram.window_bank = 0x20u;
+	ram.window_bank = GAUGES_DATA;
 	rank_update();
 	check_collisions();
 	spawn_stage_objects();
@@ -83,11 +83,11 @@ void stage_play_frame(void)
 	run_enemies();
 	run_child_objects();
 	run_stage_event();
-	ram.window_bank = 0x1Cu;
+	ram.window_bank = PLAYERS_DATA;
 	player_run_all();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	players_update_second_sprites();
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 	game_phase_check();
@@ -117,7 +117,7 @@ void set_scroll_y(uint16_t scroll_y)
 	ram.layer_b_last_scroll_y = scroll_y;
 	ram.camera_y = scroll_y;
 	ram.last_stage_scroll_y = scroll_y;
-	ram.layer_a_offset_y = 0u;
+	ram.layer_a_offset_y = 0;
 	ram.layer_b_offset_y = 0u;
 }
 
@@ -139,7 +139,7 @@ void stage_players_exit(uint32_t *p_players_out)
 	ram.scene_running = 1u;
 	run_list_1_objects();
 	run_child_objects();
-	ram.window_bank = 0x1Cu;
+	ram.window_bank = PLAYERS_DATA;
 	player_run_all();
 	update_players();
 	if (ram.players_all_idle == 0u)
@@ -162,7 +162,7 @@ uint32_t scene_routine_nothing(void)
 /* Sets current_scene from step_scenes by game_step */
 void set_step_scene(void)
 {
-	ram.scene = step_scenes[(int8_t)ram.game_step];
+	ram.scene = step_scenes[ram.game_step];
 }
 
 /* Plays the music of the scene's current part (stage_part) */
@@ -179,25 +179,18 @@ void resume_stage_music(void)
 
 /* Sends the sound commands of the scene's music part from the given table (two in scene 6), unless
    boss_beaten */
-void play_scene_music(const uint16_t *music_by_scene)
+void play_scene_music(const uint16_t **music_by_scene)
 {
 	uint8_t part_offset = 0;
-	uint16_t scene_music = 0;
-	uint16_t music_command = 0, second_command = 0;
 	const uint16_t *music_at = NULL;
 
 	if (ram.boss_beaten != 0u)
 		return;
-	scene_music = music_by_scene[(int8_t)(ram.scene << 1) / 2];
 	part_offset = ram.stage_part << 1;
-	if (ram.scene == 6u)
+	if (ram.scene == SCENE_STAGE_5)
 		part_offset <<= 1;
-	music_at = DATA_LIST(uint16_t, scene_music + (int8_t)part_offset);
-	music_command = *music_at;
-	queue_sound_unless_attract(music_command);
-	if (ram.scene == 6u)
-	{
-		second_command = music_at[1];
-		queue_sound_unless_attract(second_command);
-	}
+	music_at = music_by_scene[ram.scene] + part_offset / 2;
+	queue_sound_unless_attract(*music_at);
+	if (ram.scene == SCENE_STAGE_5)
+		queue_sound_unless_attract(music_at[1]);
 }

@@ -16,22 +16,22 @@ void story_1(void)
 {
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_SET_UP_STREET:
 		story_1_set_up_street();
 		break;
-	case 1:
+	case STORY_1_STREET:
 		story_1_street();
 		break;
-	case 2:
+	case STORY_1_REDRAW:
 		story_1_redraw();
 		break;
-	case 3:
+	case STORY_1_RISE:
 		story_1_rise();
 		break;
-	case 4:
+	case STORY_1_PAN:
 		story_1_pan();
 		break;
-	case 5:
+	case STORY_1_END:
 		story_1_end();
 		break;
 	}
@@ -42,24 +42,24 @@ void story_1(void)
 	ram.scene_substate = 0u;
 }
 
-/* Story 1's first part: the stage 1 street (scene 82) drawn, its palettes, sounds 9100 and 4600, and two
-   objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
+/* Story 1's first part: draws the stage 1 street, sets its palettes, plays the game start tune and a
+   sound, and puts two objects; lasts 176 frames. */
 void story_1_set_up_street(void)
 {
 	vector_set_scroll_x(0u);
 	vector_set_scroll_y(0x10u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	vector_palette_request(0xE81u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	vector_palette_request(0x805u);
-	vector_queue_sound(0x9100u);
-	vector_queue_sound(0x4600u);
+	vector_queue_sound(SONG_GAME_START);
+	vector_queue_sound(SOUND_STREET_SCENERY);
 	blank_screen();
-	ram.map_scene = 0x82u;
+	ram.map_scene = MAP_STAGE_1;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu);
-	vector_draw_layer_strips(0x12Cu);
+	vector_draw_layer_strips(0u, 0x2Cu);
+	vector_draw_layer_strips(1u, 0x2Cu);
 	show_screen();
 	story_put_object(story_1_street_object_start_1);
 	story_put_object(story_1_street_object_start_2);
@@ -67,23 +67,16 @@ void story_1_set_up_street(void)
 	ram.scene_countdown++;
 }
 
-/* Story 1's street: the family walks in from the right, Smithers runs in, stops, lets something fall and
-   runs off to the right with his two goons, and a text shows; after B0 frames (or a button) the story's
-   scene 81 is drawn with palette effect 3, sound 3F25, a text (kind 0E animation 25) and a screen shake,
-   for 50 frames. */
+/* Story 1's street: the family walks in; Smithers runs in, drops something and runs off with two goons;
+   a text shows. After 176 frames or a button: a new view with a palette effect, a text and a screen
+   shake for 80 frames. */
 void story_1_street(void)
 {
-	uint32_t skipped = 0;
-	uint16_t effect_job = 0;
 	struct object *object = NULL;
-	uint8_t street_wait = 0;
 
-	skipped = vector_check_skip(0x40u);
-	if (skipped == 0u)
+	if (vector_check_skip(0x40u) == 0u)
 	{
-		street_wait = ram.scene_short_wait;
-		ram.scene_short_wait = street_wait - 1u;
-		if (street_wait != 1u)
+		if (--ram.scene_short_wait != 0u)
 		{
 			story_1_family();
 			story_1_runners();
@@ -92,22 +85,21 @@ void story_1_street(void)
 			return;
 		}
 	}
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	vector_palette_request(0xF05u);
 	blank_screen();
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_a_scroll_y = 0u;
-	ram.map_scene = 0x81u;
+	ram.map_scene = MAP_STORY_1;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu);
+	vector_draw_layer_strips(0u, 0x2Cu);
 	vector_clear_layer_b();
 	show_screen();
 	ram.skip_wait = 0u;
-	ram.palette_request_kind = 2u;
-	effect_job = vector_palette_request(3u);
-	ram.story_1_palette_effect = effect_job;
-	vector_queue_sound(0x3F25u);
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
+	ram.story_1_palette_effect = vector_palette_request(3u);
+	vector_queue_sound(VOICE_HURT_HOMER);
 	vector_clear_objects();
 	object = story_put_object(story_1_street_text_start);
 	object->y_speed = 0x180;
@@ -121,15 +113,9 @@ void story_1_street(void)
    places and shows the text again. */
 void story_1_redraw(void)
 {
-	uint32_t skipped = 0;
-	uint8_t street_wait = 0;
-
-	skipped = vector_check_skip(0x40u);
-	if (skipped == 0u)
+	if (vector_check_skip(0x40u) == 0u)
 	{
-		street_wait = ram.scene_short_wait;
-		ram.scene_short_wait = street_wait - 1u;
-		if (street_wait != 1u)
+		if (--ram.scene_short_wait != 0u)
 			return;
 	}
 	PALETTE_JOB(ram.story_1_palette_effect)->kind = 0u;
@@ -137,25 +123,22 @@ void story_1_redraw(void)
 	ram.layer_b_scroll_y = 0u;
 	ram.map_area = 0u;
 	blank_screen();
-	vector_draw_layer_strips(0x124u);
+	vector_draw_layer_strips(1u, 0x24u);
 	ram.layer_b_scroll_x = 0xF0u;
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_a_scroll_y = 0x200u;
 	ram.map_area = 1u;
-	vector_draw_layer_strips(0x2Cu);
+	vector_draw_layer_strips(0u, 0x2Cu);
 	show_screen();
 	vector_clear_objects();
 	story_put_object(story_1_redraw_text_start);
 	ram.scene_countdown++;
 }
 
-/* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
+/* Story 1's rising part: runs its current step; a button skips to the last part. */
 void story_1_rise(void)
 {
-	uint32_t skipped = 0;
-
-	skipped = vector_check_skip(0x40u);
-	if (skipped)
+	if (vector_check_skip(0x40u))
 	{
 		ram.scene_state++;
 		story_1_last_view();
@@ -163,27 +146,28 @@ void story_1_rise(void)
 	}
 	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_RISE_START:
 		story_1_rise_start();
 		return;
-	case 1:
+	case STORY_1_RISE_SLOW_DOWN:
 		story_1_rise_slow_down();
 		return;
-	case 2:
+	case STORY_1_RISE_COAST:
 		story_1_rise_coast();
 		return;
 	}
 }
 
-/* Its step 0: layer A's y offset 0, a scroll speed of FA00, queues sound 0101. */
+/* The first step of the rise: zeroes layer A's y offset, sets a scroll speed of minus 6 pixels a frame
+   and plays a sound. */
 void story_1_rise_start(void)
 {
-	ram.layer_a_offset_y = 0u;
-	ram.scene_layer_a_speed = 0xFA00u;
+	ram.layer_a_offset_y = 0;
+	ram.scene_layer_a_speed = -0x600;
 	ram.layer_a_edges_on = 1u;
 	ram.layer_rows_on = 1u;
 	ram.draw_all_layer_edges = 1u;
-	vector_queue_sound(0x101u);
+	vector_queue_sound(SOUND_RISE);
 	ram.scene_substate++;
 }
 
@@ -192,35 +176,28 @@ void story_1_rise_start(void)
 void story_1_rise_slow_down(void)
 {
 	uint8_t speed_high = 0;
-	uint16_t rise_speed = 0, new_rise_speed = 0;
 
 	OBJECT_NUMBER(14)->z_speed = 0x70;
-	rise_speed = ram.scene_layer_a_speed;
-	new_rise_speed = rise_speed + 0xAu;
-	speed_high = (uint8_t)(new_rise_speed >> 8);
-	ram.scene_layer_a_speed = new_rise_speed;
+	ram.scene_layer_a_speed += 0xA;
+	speed_high = ram.scene_layer_a_speed >> 8;
 	if (speed_high != 0u)
 	{
 		story_1_scroll_layer_a();
 		return;
 	}
-	ram.palette_request_kind = 2u;
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	vector_palette_request(4u);
 	ram.scene_short_wait = 0x98u;
-	ram.layer_a_offset_y = 0xE0u;
+	ram.layer_a_offset_y = 0xE0;
 	ram.scene_substate++;
 }
 
 /* Its step 2: for 98 frames layer A scrolls the other way, the text sinking; then the part ends. */
 void story_1_rise_coast(void)
 {
-	uint8_t coast_wait = 0;
-
-	coast_wait = ram.scene_short_wait;
-	ram.scene_short_wait = coast_wait - 1u;
-	if (coast_wait != 1u)
+	if (--ram.scene_short_wait != 0u)
 	{
-		ram.scene_layer_a_speed += 0xAu;
+		ram.scene_layer_a_speed += 0xA;
 		OBJECT_NUMBER(14)->z_speed = -0x60;
 		story_1_scroll_layer_a();
 		return;
@@ -232,50 +209,47 @@ void story_1_rise_coast(void)
 	ram.scene_countdown++;
 }
 
-/* Moves layer A's y scroll by the story's scroll speed (18E5). */
+/* Moves layer A's y scroll by the story's scroll speed. */
 void story_1_scroll_layer_a(void)
 {
 	uint32_t moved_layer_a_y = 0;
 
-	moved_layer_a_y = (((uint32_t)ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) + (int16_t)ram.scene_layer_a_speed;
+	moved_layer_a_y = ((ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) + ram.scene_layer_a_speed;
 	ram.layer_a_scroll_y = moved_layer_a_y >> 8;
 	ram.layer_a_scroll_y_fraction = moved_layer_a_y;
 }
 
-/* Story 1's panning part: runs its step (18E1). */
+/* Story 1's panning part: runs its current step. */
 void story_1_pan(void)
 {
 	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_PAN_RIGHT:
 		story_1_pan_right();
 		return;
-	case 1:
+	case STORY_1_PAN_WAIT:
 		story_1_pan_wait();
 		return;
 	}
 }
 
-/* Its step 0: layer B scrolls 10 pixels a frame; then a text (kind 0E animation 26) with sound 4400, for
-   40 frames. */
+/* The first step of the pan: layer B scrolls 10 pixels a frame; when the wait ends, a text shows with a
+   sound, for 64 frames. */
 void story_1_pan_right(void)
 {
 	struct object *object = NULL;
-	uint8_t pan_wait = 0;
 	uint32_t moved_layer_b_x = 0;
 
-	pan_wait = ram.scene_short_wait;
-	ram.scene_short_wait = pan_wait - 1u;
-	if (pan_wait != 1u)
+	if (--ram.scene_short_wait != 0u)
 	{
-		moved_layer_b_x = (((uint32_t)ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + 0xA00u;
+		moved_layer_b_x = ((ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + 0xA00u;
 		ram.layer_b_scroll_x = moved_layer_b_x >> 8;
 		ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 		return;
 	}
 	object = story_put_object(story_1_pan_text_start);
 	object->z_speed = 0;
-	vector_queue_sound(0x4400u);
+	vector_queue_sound(SOUND_LETTER_TAKEN);
 	ram.scene_short_wait = 0x40u;
 	ram.scene_substate++;
 }
@@ -283,18 +257,14 @@ void story_1_pan_right(void)
 /* Its step 1: waits, then redraws for the last part. */
 void story_1_pan_wait(void)
 {
-	uint8_t pan_wait = 0;
-
-	pan_wait = ram.scene_short_wait;
-	ram.scene_short_wait = pan_wait - 1u;
-	if (pan_wait == 1u)
+	if (--ram.scene_short_wait == 0u)
 	{
 		story_1_last_view();
 		return;
 	}
 }
 
-/* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
+/* Draws both layers at the same new x position and shows the last text; the part ends. */
 void story_1_last_view(void)
 {
 	ram.layer_a_scroll_x = 0x110u;
@@ -303,21 +273,18 @@ void story_1_last_view(void)
 	ram.layer_b_scroll_y = 0u;
 	blank_screen();
 	ram.map_area = 0u;
-	vector_draw_layer_strips(0x2Cu);
-	vector_draw_layer_strips(0x12Cu);
+	vector_draw_layer_strips(0u, 0x2Cu);
+	vector_draw_layer_strips(1u, 0x2Cu);
 	show_screen();
 	vector_clear_objects();
 	story_put_object(story_1_last_view_text_start);
 	ram.scene_countdown++;
 }
 
-/* Story 1's last part: runs its step (18E1); a button ends the story. */
+/* Story 1's last part: runs its current step; a button ends the story. */
 void story_1_end(void)
 {
-	uint32_t skipped = 0;
-
-	skipped = vector_check_skip(0x40u);
-	if (skipped)
+	if (vector_check_skip(0x40u))
 	{
 		ram.scene_running = 0u;
 		vector_clear_objects();
@@ -326,25 +293,25 @@ void story_1_end(void)
 	}
 	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_END_START:
 		story_1_end_start();
 		return;
-	case 1:
+	case STORY_1_END_SOUNDS:
 		story_1_end_sounds();
 		return;
-	case 2:
-	case 4:
-	case 6:
-	case 8:
+	case STORY_1_HIDE_TEXT:
+	case STORY_1_HIDE_TEXT_2:
+	case STORY_1_HIDE_TEXT_3:
+	case STORY_1_HIDE_TEXT_4:
 		story_1_hide_text();
 		return;
-	case 3:
-	case 5:
-	case 7:
-	case 9:
+	case STORY_1_SHOW_TEXT:
+	case STORY_1_SHOW_TEXT_2:
+	case STORY_1_SHOW_TEXT_3:
+	case STORY_1_SHOW_TEXT_4:
 		story_1_show_text();
 		return;
-	case 0xA:
+	case STORY_1_FINISH:
 		story_1_finish();
 		return;
 	}
@@ -357,101 +324,85 @@ void story_1_end_start(void)
 	ram.scene_substate++;
 }
 
-/* Its second step: queues sounds 3F09-3F0B and waits 38 frames. */
+/* The second step of the last part: plays three sounds and waits 56 frames. */
 void story_1_end_sounds(void)
 {
 	ram.scene_short_wait = 0x38u;
-	vector_queue_sound(0x3F09u);
-	vector_queue_sound(0x3F0Au);
-	vector_queue_sound(0x3F0Bu);
+	vector_queue_sound(VOICE_MAGGIE_HOMER);
+	vector_queue_sound(VOICE_MAGGIE_BART);
+	vector_queue_sound(VOICE_MAGGIE_LISA);
 	ram.scene_substate++;
 }
 
 /* Hides the text after its wait, for 8 frames. */
 void story_1_hide_text(void)
 {
-	uint8_t caption_wait = 0;
-
-	caption_wait = ram.scene_short_wait;
-	ram.scene_short_wait = caption_wait - 1u;
-	if (caption_wait == 1u)
+	if (--ram.scene_short_wait == 0u)
 	{
-		OBJECT_NUMBER(14)->flags = 4u;
+		OBJECT_NUMBER(14)->flags = OBJECT_HIDDEN;
 		ram.scene_short_wait = 8u;
 		ram.scene_substate++;
 	}
 }
 
-/* Shows the text again with sound 4A00 after its wait, for 8 frames (80 the last time): the text blinks
+/* After its wait, shows the text again with a sound, for 8 frames (128 the last time): the text blinks
    four times. */
 void story_1_show_text(void)
 {
-	uint8_t next_wait = 0;
-	uint8_t caption_wait = 0;
-
-	caption_wait = ram.scene_short_wait;
-	ram.scene_short_wait = caption_wait - 1u;
-	if (caption_wait != 1u)
+	if (--ram.scene_short_wait != 0u)
 		return;
-	vector_queue_sound(0x4A00u);
-	OBJECT_NUMBER(14)->flags = 0x80u;
-	next_wait = 8u;
-	if (ram.scene_substate == 9u)
-		next_wait = 0x80u;
-	ram.scene_short_wait = next_wait;
+	vector_queue_sound(SOUND_CAR);
+	OBJECT_NUMBER(14)->flags = OBJECT_SHOWN;
+	ram.scene_short_wait = 8u;
+	if (ram.scene_substate == STORY_1_SHOW_TEXT_4)
+		ram.scene_short_wait = 0x80u;
 	ram.scene_substate++;
 }
 
-/* After the last wait the story ends: the objects cleared, direct page 72 cleared. */
+/* After the last wait the story ends and its objects are cleared. */
 void story_1_finish(void)
 {
-	uint8_t finish_wait = 0;
-
-	finish_wait = ram.scene_short_wait;
-	ram.scene_short_wait = finish_wait - 1u;
-	if (finish_wait != 1u)
+	if (--ram.scene_short_wait != 0u)
 		return;
 	ram.scene_running = 0u;
 	vector_clear_objects();
 	ram.scene_countdown++;
 }
 
-/* Runs the script of each of the four players' objects (their field 01 the step). */
+/* Runs the script of each of the four family members' objects, each by its own step. */
 void story_1_family(void)
 {
 	struct object *object = NULL;
 	uint8_t family_member = 0;
 
 	object = OBJECT_NUMBER(0);
-	family_member = 0u;
-	do
+	for (family_member = 0u; family_member < 4u; family_member++)
 	{
 		switch (family_member & 0x7Fu)
 		{
-		case 0:
+		case STORY_1_MARGE:
 			object = story_1_marge(object);
 			break;
-		case 1:
+		case STORY_1_HOMER:
 			object = story_1_homer(object);
 			break;
-		case 2:
+		case STORY_1_BART:
 			object = story_1_bart(object);
 			break;
-		case 3:
+		case STORY_1_LISA:
 			object = story_1_lisa(object);
 			break;
 		}
 		object = AFTER(object, 2);
-		family_member = family_member + 1u;
-	} while (family_member != 4u);
+	}
 }
 
-/* Marge's slot (4A40), shown with kind 11 (the maggie set): runs its step. */
+/* Marge's player object, shown with the Maggie set's kind: runs her current step. */
 struct object *story_1_marge(struct object *object)
 {
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_MARGE_WALKS_IN:
 		return story_1_marge_walks_in();
 	case 1:
 		story_1_character_done();
@@ -466,18 +417,18 @@ struct object *story_1_marge_walks_in(void)
 	struct object *object = NULL;
 
 	object = story_put_object(story_1_marge_start);
-	object->attributes = 0x40u;
+	object->attributes = OBJECT_FACES_LEFT;
 	object->x_speed = -0x100;
 	object->type++;
 	return object;
 }
 
-/* Homer (4B00): runs his step. */
+/* Homer's player object: runs his current step. */
 struct object *story_1_homer(struct object *object)
 {
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_HOMER_WALKS_IN:
 		return story_1_homer_walks_in();
 	case 1:
 		story_1_homer_stops(object);
@@ -489,40 +440,36 @@ struct object *story_1_homer(struct object *object)
 	unreachable();
 }
 
-/* Puts him in at the right, walking left for A8 frames. */
+/* Puts Homer in at the right, walking left for 168 frames. */
 struct object *story_1_homer_walks_in(void)
 {
 	struct object *object = NULL;
 
 	object = story_put_object(story_1_homer_start);
-	object->attributes = 0x40u;
+	object->attributes = OBJECT_FACES_LEFT;
 	object->x_speed = -0x100;
 	object->action = 0xA8u;
 	object->type++;
 	return object;
 }
 
-/* After his walk stops with animation D1. */
+/* After his walk Homer stops and changes animation. */
 void story_1_homer_stops(struct object *object)
 {
-	uint8_t action = 0;
-
-	action = object->action;
-	object->action = action - 1u;
-	if (action == 1u)
+	if (--object->action == 0u)
 	{
-		object->animation = 0xD1u;
+		object->animation = ANIMATION_RESTART | 0x51u;
 		object->x_speed = 0;
 		object->type++;
 	}
 }
 
-/* Bart (4BC0): runs his step. */
+/* Bart's player object: runs his current step. */
 struct object *story_1_bart(struct object *object)
 {
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_BART_WALKS_IN:
 		return story_1_bart_walks_in();
 	case 1:
 		story_1_character_done();
@@ -537,18 +484,18 @@ struct object *story_1_bart_walks_in(void)
 	struct object *object = NULL;
 
 	object = story_put_object(story_1_bart_start);
-	object->attributes = 0x40u;
+	object->attributes = OBJECT_FACES_LEFT;
 	object->x_speed = -0x100;
 	object->type++;
 	return object;
 }
 
-/* Lisa (4C80): runs her step. */
+/* Lisa's player object: runs her current step. */
 struct object *story_1_lisa(struct object *object)
 {
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_LISA_WALKS_IN:
 		return story_1_lisa_walks_in();
 	case 1:
 		story_1_character_done();
@@ -563,7 +510,7 @@ struct object *story_1_lisa_walks_in(void)
 	struct object *object = NULL;
 
 	object = story_put_object(story_1_lisa_start);
-	object->attributes = 0x40u;
+	object->attributes = OBJECT_FACES_LEFT;
 	object->x_speed = -0x100;
 	object->type++;
 	return object;
@@ -574,44 +521,40 @@ void story_1_character_done(void)
 {
 }
 
-/* Runs Smithers' and his two goons' scripts (4FE0, 5040, 50A0), each facing the way it moves. */
+/* Runs the scripts of Smithers and his two goons, each facing the way it moves. */
 void story_1_runners(void)
 {
-	uint8_t attributes = 0;
 	struct object *object = NULL;
 	uint8_t runner_number = 0;
 
 	object = OBJECT_NUMBER(15);
-	runner_number = 0u;
-	do
+	for (runner_number = 0u; runner_number < 3u; runner_number++)
 	{
 		switch (runner_number & 0x7Fu)
 		{
-		case 0:
+		case STORY_1_SMITHERS:
 			object = story_1_smithers(object);
 			break;
-		case 1:
+		case STORY_1_FIRST_GOON:
 			object = story_1_first_goon(object);
 			break;
-		case 2:
+		case STORY_1_SECOND_GOON:
 			object = story_1_second_goon(object);
 			break;
 		}
-		attributes = object->attributes & 0xBFu;
-		if ((int8_t)(object->x_speed >> 8) < 0)
-			attributes |= 0x40u;
-		object->attributes = attributes;
+		object->attributes &= ~OBJECT_FACES_LEFT;
+		if (object->x_speed < 0)
+			object->attributes |= OBJECT_FACES_LEFT;
 		object = AFTER(object, 1);
-		runner_number = runner_number + 1u;
-	} while (runner_number != 3u);
+	}
 }
 
-/* Smithers (kind 9C): runs his step. */
+/* Smithers in the story: runs his current step. */
 struct object *story_1_smithers(struct object *object)
 {
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_SMITHERS_RUNS_IN:
 		return story_1_smithers_runs_in();
 	case 1:
 		story_1_smithers_collide(object);
@@ -637,45 +580,42 @@ struct object *story_1_smithers_runs_in(void)
 	object = story_put_object(story_1_smithers_start);
 	object->x_speed = -0x200;
 	object->action_step = 0xA0u;
-	object->attributes = 0x60u;
+	object->attributes = OBJECT_FACES_LEFT | OBJECT_PRIORITY_2;
 	object->type++;
 	return object;
 }
 
-/* At x A0 stops with animation 8D, a little further back. */
+/* When Smithers reaches x 160, he stops a little further back and changes animation. */
 void story_1_smithers_collide(struct object *object)
 {
 	if ((int16_t)object->x <= 0xA0)
 	{
-		object->animation = 0x8Du;
-		object->attributes = 0x88u;
+		object->animation = ANIMATION_RESTART | 0xDu;
+		object->attributes = OBJECT_OWN_COLOUR | 8u;
 		object->x_speed = 0;
-		object->y -= 8u;
+		object->y -= 8;
 		object->type++;
 	}
 }
 
-/* At the animation's end lets go of an object (kind 9C animation 09) and shows animation 80. */
+/* When his animation ends, Smithers lets go of an object and changes animation. */
 void story_1_smithers_drop(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
 	object->attributes = 0u;
 	story_put_object(story_1_smithers_drop_start);
-	object->animation = 0x80u;
+	object->animation = ANIMATION_RESTART;
 	object->type++;
 }
 
-/* Runs off along a curve (his direction, field 29, turning by 2 a frame), then straight right. */
+/* Smithers runs off along a curve, his heading turning a little each frame, then straight right. */
 void story_1_smithers_run_off(struct object *object)
 {
-	uint8_t action_step = 0;
-	uint16_t heading = 0;
 	uint8_t old_heading = 0;
 
 	old_heading = object->action_step;
-	action_step = old_heading + 2u;
-	object->action_step = action_step;
+	object->action_step = old_heading + 2u;
 	if ((uint8_t)(old_heading + 2u) < old_heading)
 	{
 		object->x_speed = 0x200;
@@ -683,8 +623,7 @@ void story_1_smithers_run_off(struct object *object)
 		object->type++;
 		return;
 	}
-	heading = (action_step << 8) | 0x40u;
-	vector_set_speed_by_direction(object, heading);
+	vector_set_speed_by_direction(object, object->action_step, 0x40u);
 }
 
 /* Smithers' script has ended: nothing more. */
@@ -692,12 +631,12 @@ void story_1_smithers_gone(void)
 {
 }
 
-/* The first of Smithers' goons (5040): runs its step. */
+/* The first of Smithers' goons: runs its current step. */
 struct object *story_1_first_goon(struct object *object)
 {
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_FIRST_GOON_APPEARS:
 		return story_1_first_goon_appears();
 	case 1:
 		story_1_goon_start_running(object);
@@ -712,7 +651,7 @@ struct object *story_1_first_goon(struct object *object)
 	unreachable();
 }
 
-/* Puts it in standing, to wait 60 frames and set off to the direction A0. */
+/* Puts the first goon in standing, to wait 96 frames and then set off in its direction. */
 struct object *story_1_first_goon_appears(void)
 {
 	struct object *object = NULL;
@@ -724,12 +663,12 @@ struct object *story_1_first_goon_appears(void)
 	return object;
 }
 
-/* The second of Smithers' goons (50A0): runs its step. */
+/* The second of Smithers' goons: runs its current step. */
 struct object *story_1_second_goon(struct object *object)
 {
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_SECOND_GOON_APPEARS:
 		return story_1_second_goon_appears();
 	case 1:
 		story_1_goon_start_running(object);
@@ -756,16 +695,12 @@ struct object *story_1_second_goon_appears(void)
 	return object;
 }
 
-/* After its wait starts running (animation 90). */
+/* After its wait the goon starts running. */
 void story_1_goon_start_running(struct object *object)
 {
-	uint8_t action = 0;
-
-	action = object->action;
-	object->action = action - 1u;
-	if (action == 1u)
+	if (--object->action == 0u)
 	{
-		object->animation = 0x90u;
+		object->animation = ANIMATION_RESTART | 0x10u;
 		object->type++;
 	}
 }
@@ -773,13 +708,10 @@ void story_1_goon_start_running(struct object *object)
 /* Runs off along a curve (its direction turning by 2 a frame), then straight right. */
 void story_1_goon_run_off(struct object *object)
 {
-	uint8_t action_step = 0;
-	uint16_t heading = 0;
 	uint8_t old_heading = 0;
 
 	old_heading = object->action_step;
-	action_step = old_heading + 2u;
-	object->action_step = action_step;
+	object->action_step = old_heading + 2u;
 	if ((uint8_t)(old_heading + 2u) < old_heading)
 	{
 		object->x_speed = 0x200;
@@ -787,8 +719,7 @@ void story_1_goon_run_off(struct object *object)
 		object->type++;
 		return;
 	}
-	heading = (action_step << 8) | 0x20u;
-	vector_set_speed_by_direction(object, heading);
+	vector_set_speed_by_direction(object, object->action_step, 0x20u);
 }
 
 /* A goon's script has ended: nothing more. */
@@ -796,27 +727,27 @@ void story_1_goon_gone(void)
 {
 }
 
-/* The story's text (4F80): runs its step. */
+/* The story's text: runs its current step. */
 void story_1_text(void)
 {
 	switch (OBJECT_NUMBER(14)->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_TEXT_APPEARS:
 		story_1_text_appears();
 		return;
-	case 1:
+	case STORY_1_TEXT_SOUND:
 		story_1_text_sound(OBJECT_NUMBER(14));
 		return;
-	case 2:
+	case STORY_1_TEXT_GOES:
 		story_1_text_goes(OBJECT_NUMBER(14));
 		return;
-	case 3:
+	case STORY_1_TEXT_GONE:
 		story_1_text_gone();
 		return;
 	}
 }
 
-/* Puts in a text (kind 0E animation 28) for 20 frames. */
+/* Puts in a text for 32 frames. */
 void story_1_text_appears(void)
 {
 	struct object *object = NULL;
@@ -826,26 +757,22 @@ void story_1_text_appears(void)
 	object->type++;
 }
 
-/* Sets its field 06 bit 6; after 20 frames queues sound 5900. */
+/* Holds the text's animation and, after its 32 frames, plays a sound. */
 void story_1_text_sound(struct object *object)
 {
-	uint8_t action = 0;
-
-	object->animation_flags |= 0x40u;
-	action = object->action;
-	object->action = action - 1u;
-	if (action != 1u)
+	object->animation_flags |= ANIMATION_HELD;
+	if (--object->action != 0u)
 		return;
-	vector_queue_sound(0x5900u);
+	vector_queue_sound(SOUND_STORY_TEXT);
 	object->type++;
 }
 
 /* The text is gone at its animation's end. */
 void story_1_text_goes(struct object *object)
 {
-	if ((object->animation_flags & 1u) != 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) != 0u)
 	{
-		object->flags = 0u;
+		object->flags = OBJECT_FREE;
 		object->type++;
 	}
 }
@@ -855,61 +782,55 @@ void story_1_text_gone(void)
 {
 }
 
-/* What Smithers lets go of (4D40), while it is there: runs its step. */
+/* What Smithers lets go of, while it is there: runs its current step. */
 void story_1_dropped_object(void)
 {
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(8);
-	if (OBJECT_NUMBER(8)->flags == 0u)
+	if (OBJECT_NUMBER(8)->flags == OBJECT_FREE)
 		return;
 	switch (object->type & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_DROPPED_OBJECT_FALL:
 		story_1_dropped_object_fall(object);
 		return;
-	case 1:
+	case STORY_1_DROPPED_OBJECT_GONE:
 		story_1_dropped_object_gone(object);
 		return;
 	}
 }
 
-/* Falls with gravity; landing, crashes (animation 8A, sound 6F00). */
+/* The dropped object falls with gravity; on landing it crashes, with a sound. */
 void story_1_dropped_object_fall(struct object *object)
 {
-	uint32_t landed = 0;
-
-	landed = vector_apply_gravity(object);
-	if (landed == 0u)
+	if (vector_apply_gravity(object) == 0u)
 		return;
-	vector_queue_sound(0x6F00u);
-	object->animation = 0x8Au;
+	vector_queue_sound(SOUND_EXPLOSION);
+	object->animation = ANIMATION_RESTART | 0xAu;
 	object->type++;
 }
 
 /* Gone at its animation's end. */
 void story_1_dropped_object_gone(struct object *object)
 {
-	if ((object->animation_flags & 1u) != 0u)
-		object->flags = 0u;
+	if ((object->animation_flags & ANIMATION_ENDED) != 0u)
+		object->flags = OBJECT_FREE;
 }
 
-/* Puts in an object from a story record at U: its address, kind, animation, x, y and z; leaves it in X. */
+/* Puts in an object from a story record (which object, its kind, animation and x, y and z) and returns
+   it. */
 struct object *story_put_object(const struct story_object_start *record)
 {
 	struct object *object = NULL;
-	uint16_t placed_x = 0, placed_y = 0, placed_z = 0;
 
 	object = OBJECT(record->object);
-	object->animation_flags = 0x80u;
-	object->flags = 0x80u;
+	object->animation_flags = ANIMATION_DRAW_NOW;
+	object->flags = OBJECT_SHOWN;
 	object->kind = record->kind;
-	object->animation = record->animation | 0x80u;
-	placed_x = record->x;
-	object->x = placed_x;
-	placed_y = record->y;
-	object->y = placed_y;
-	placed_z = record->z;
-	object->z = placed_z;
+	object->animation = record->animation | ANIMATION_RESTART;
+	object->x = record->x;
+	object->y = record->y;
+	object->z = record->z;
 	return object;
 }

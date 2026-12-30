@@ -22,15 +22,15 @@ void grabbing_zombie_setup(struct object *object)
 	vector_measure_target(object, nearest_player);
 	object->grabbing_zombie.frame_sound = 0x5100u;
 	object->grabbing_zombie.vanishes = 1u;
-	object->behaviour = 0x7A88u;
+	object->behaviour = data_place(grabbing_zombie_behaviour);
 	object->retarget_time = 0x10u;
 	if (object->parameter == 0u)
 	{
 		object->parameter = 0u;
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		return;
 	}
-	object->flags = 4u;
+	object->flags = OBJECT_HIDDEN;
 	object->state++;
 }
 
@@ -39,13 +39,13 @@ void grabbing_zombie_come_out(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case GRABBING_ZOMBIE_PLACE:
 		grabbing_zombie_place(object);
 		return;
-	case 1:
+	case GRABBING_ZOMBIE_RISE:
 		grabbing_zombie_rise(object);
 		return;
-	case 2:
+	case GRABBING_ZOMBIE_JOIN_FIGHT:
 		grabbing_zombie_join_fight(object);
 		return;
 	}
@@ -54,37 +54,29 @@ void grabbing_zombie_come_out(struct object *object)
 /* Shows the zombie's hand coming out at its place from grabbing_zombie_entrances, for its wait. */
 void grabbing_zombie_place(struct object *object)
 {
-	uint16_t wait = 0, start_x = 0;
-
-	object->flags = 0x80u;
-	wait = ((grabbing_zombie_entrances[(int8_t)(object->parameter << 1) / 2].wait << 8) | grabbing_zombie_entrances[(int8_t)(object->parameter << 1) / 2].x);
-	object->timer = wait >> 8;
-	start_x = (wait & 0xFFu) << 4;
-	object->x = start_x;
-	object->animation = 0x90u;
+	object->flags = OBJECT_SHOWN;
+	object->timer = grabbing_zombie_entrances[object->parameter].wait;
+	object->x = grabbing_zombie_entrances[object->parameter].x << 4;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	object->action_step++;
 }
 
 /* Counts the wait down, then plays the zombie climbing out, with a sound. */
 void grabbing_zombie_rise(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	object->animation = 0x91u;
+	object->animation = ANIMATION_RESTART | 0x11u;
 	object->action_step++;
-	vector_queue_sound(0x4800u);
+	vector_queue_sound(SOUND_SHAKE);
 }
 
 /* When the climbing-out animation ends, makes the zombie hittable and lets it join the fight. */
 void grabbing_zombie_join_fight(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->flags = 0xC0u;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->parameter = 0u;
 		object->state++;
 	}
@@ -94,23 +86,18 @@ void grabbing_zombie_join_fight(struct object *object)
    ends the action. */
 void zombie_grab_start(struct object *object)
 {
-	uint8_t angle = 0;
-	uint16_t direction = 0, heading = 0;
 	struct object *target_player = NULL;
 
 	target_player = OBJECT(object->target);
-	if ((int8_t)target_player->state < 0 || target_player->player.hold_presses != 0u)
+	if ((target_player->state & 0x80u) != 0u || target_player->player.hold_presses != 0u)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
 	face_target(object);
 	object->timer = 0x40u;
-	direction = vector_direction_to(object, target_player);
-	angle = (uint8_t)(direction >> 8);
-	heading = (angle << 8) | 0x30u;
-	vector_set_speed_by_direction(object, heading);
+	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), 0x30u);
 	object->action_step++;
 	enemy_restart_walk_animation(object);
 }
@@ -120,21 +107,15 @@ void zombie_grab_start(struct object *object)
    its time. */
 void zombie_grab_reach(struct object *object)
 {
-	uint8_t angle = 0;
-	uint16_t direction = 0, floor = 0, heading = 0;
+	int16_t floor = 0;
 	struct object *target_player = NULL;
-	uint8_t target_player_bits = 0;
-	uint8_t timer = 0;
-	uint16_t target_dx = 0, target_dy = 0, player_x = 0, player_y = 0;
 
 	target_player = OBJECT(object->target);
-	if ((object->flags & 0x20u) != 0u && target_player->player.blink_frames == 0u && target_player->player.hold_presses == 0u && ADDRESS(target_player) == object->hit_by)
+	if ((object->flags & OBJECT_WAS_HIT) != 0u && target_player->player.blink_frames == 0u && target_player->player.hold_presses == 0u && ADDRESS(target_player) == object->hit_by)
 	{
-		target_dx = object->target_dx;
-		if (target_dx < 8u)
+		if (object->target_dx < 8u)
 		{
-			target_dy = object->target_dy;
-			if (target_dy < 4u)
+			if (object->target_dy < 4u)
 			{
 				floor = target_player->floor_z;
 				if (floor == target_player->z && floor == object->floor_z)
@@ -142,43 +123,35 @@ void zombie_grab_reach(struct object *object)
 					vector_enemy_leave_side(object, target_player);
 					target_player->player.holder = ADDRESS(object);
 					target_player->player.hold_presses = 0xCu;
-					target_player->flags |= 0x20u;
-					target_player->hit = 3u;
+					target_player->flags |= OBJECT_WAS_HIT;
+					target_player->hit = HIT_GRAB;
 					object->x_speed = 0;
 					object->y_speed = 0;
-					player_x = target_player->x;
-					object->x = player_x;
-					player_y = target_player->y;
-					object->y = player_y;
-					ram.grab_facing = target_player->attributes & 0x40u;
-					object->attributes = (object->attributes & 0xBFu) | ram.grab_facing;
-					target_player_bits = target_player->shadow_player & 0x70u;
-					object->points = (object->points & 0x8Fu) | target_player_bits;
-					object->animation = grabbing_zombie_hold_animations[target_player->shadow_player >> 4] | 0x80u;
+					object->x = target_player->x;
+					object->y = target_player->y;
+					ram.grab_facing = target_player->attributes & OBJECT_FACES_LEFT;
+					object->attributes = (object->attributes & ~OBJECT_FACES_LEFT) | ram.grab_facing;
+					object->points = (object->points & ~(POINTS_FOR_NO_ONE | POINTS_PLAYER)) | (target_player->shadow_player & (POINTS_FOR_NO_ONE | POINTS_PLAYER));
+					object->animation = grabbing_zombie_hold_animations[target_player->shadow_player >> 4] | ANIMATION_RESTART;
 					object->action_step++;
 					return;
 				}
 			}
 		}
 	}
-	if ((int8_t)target_player->state < 0)
+	if ((target_player->state & 0x80u) != 0u)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
-	direction = vector_direction_to(object, target_player);
-	angle = (uint8_t)(direction >> 8);
-	heading = (angle << 8) | 0x30u;
-	vector_set_speed_by_direction(object, heading);
+	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), 0x30u);
 	vector_choose_walk_animation(object);
 }
 
@@ -186,19 +159,17 @@ void zombie_grab_reach(struct object *object)
    into the hit reaction; if the player is beaten, it ends the action. */
 void zombie_grab_hold(struct object *object)
 {
-	uint8_t vitality = 0;
 	struct object *held_player = NULL;
 
-	object->attack = 0u;
+	object->attack = HIT_NONE;
 	held_player = OBJECT(object->target);
 	if (held_player->player.hold_presses == 0u)
 	{
-		vitality = object->vitality - 3u;
-		object->vitality = vitality;
-		if ((int8_t)vitality < 0)
+		object->vitality -= 3u;
+		if ((object->vitality & 0x80u) != 0u)
 			object->vitality = 0u;
-		object->attack = 0u;
-		object->flags = 0x88u;
+		object->attack = HIT_NONE;
+		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 		object->state = 4u;
 		object->action = (ram.random_number & 1u) + 2u;
 		object->action_step = 0u;
@@ -206,22 +177,22 @@ void zombie_grab_hold(struct object *object)
 	}
 	if (held_player->vitality == 0u)
 	{
-		object->attack = 0u;
-		object->state = 2u;
+		object->attack = HIT_NONE;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
 	if (object->zombie_grab.squeeze_step == 2u)
 	{
 		object->zombie_grab.squeeze_step++;
-		object->action_step = 3u;
+		object->action_step = ZOMBIE_GRAB_HOLD_LOOP;
 	}
 }
 
 /* Plays the hold again when it ends, then goes on holding. */
 void zombie_grab_hold_loop(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->zombie_grab.squeeze_step = 1u;
 		object->action_step--;

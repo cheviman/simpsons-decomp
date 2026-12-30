@@ -15,16 +15,13 @@
 void random_pose_figure_start(struct object *object)
 {
 	const struct random_pose_figure *random_pose_figure = NULL;
-	uint16_t kind = 0, poses = 0;
 
 	vector_object_setup(object, random_pose_figure_setup);
-	object->flags = 0x80u;
-	random_pose_figure = &random_pose_figures[(int8_t)(object->parameter << 2) / 4];
-	kind = ((random_pose_figure->kind << 8) | random_pose_figure->attributes);
-	object->kind = kind >> 8;
-	object->attributes = kind;
-	poses = random_pose_figure->poses;
-	object->random_pose_figure.poses = poses;
+	object->flags = OBJECT_SHOWN;
+	random_pose_figure = &random_pose_figures[object->parameter];
+	object->kind = random_pose_figure->kind;
+	object->attributes = random_pose_figure->attributes;
+	object->random_pose_figure.poses = random_pose_figure->poses;
 	object->timer = 1u;
 	object->state++;
 	random_pose_figure_pose(object);
@@ -34,22 +31,19 @@ void random_pose_figure_start(struct object *object)
 void random_pose_figure_pose(struct object *object)
 {
 	const uint8_t *figure_poses = NULL;
-	uint8_t timer = 0;
 
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		figure_poses = DATA_LIST(uint8_t, object->random_pose_figure.poses);
-		object->animation = figure_poses[(ram.random_number + (uint8_t)object->x) & 3u] | 0x80u;
+		figure_poses = LIST_OF(ITEMS_DATA, uint8_t, object->random_pose_figure.poses);
+		object->animation = figure_poses[(ram.random_number + object->x) & 3u] | ANIMATION_RESTART;
 	}
 }
 
 /* Unused: lets go and stays. */
 void unused_homer_object_let_go(struct object *object)
 {
-	object->animation = 0x81u;
-	object->state = 0xFEu;
+	object->animation = ANIMATION_RESTART | 1u;
+	object->state = OBJECT_BEATEN;
 	unused_homer_object_idle();
 }
 
@@ -70,24 +64,20 @@ void unused_homer_object_start(struct object *object)
 void unused_homer_object_wait_near(struct object *object)
 {
 	struct object *target = NULL;
-	uint8_t timer = 0;
-	uint16_t target_dy = 0, target_distance = 0;
+	uint16_t target_distance = 0;
 
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->timer = 0x10u;
 		vector_choose_nearest_player(object);
 	}
 	target = OBJECT(object->target);
 	vector_measure_target(object, target);
-	target_dy = object->target_dy;
-	target_distance = target_dy + object->target_dx;
+	target_distance = object->target_dy + object->target_dx;
 	if (target_distance < 0x40u)
 	{
-		object->flags = 0xC0u;
-		object->animation = 0xAFu;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+		object->animation = ANIMATION_RESTART | 0x2Fu;
 		object->state++;
 	}
 }
@@ -97,11 +87,11 @@ void unused_homer_object_wait_hit(struct object *object)
 {
 	struct object *hitter = NULL;
 
-	if ((object->flags & 0x20u) == 0u)
+	if ((object->flags & OBJECT_WAS_HIT) == 0u)
 	{
-		if (object->animation_flags & 1u)
+		if (object->animation_flags & ANIMATION_ENDED)
 		{
-			object->animation = 0xAFu;
+			object->animation = ANIMATION_RESTART | 0x2Fu;
 			object->state++;
 		}
 		return;
@@ -109,18 +99,18 @@ void unused_homer_object_wait_hit(struct object *object)
 	hitter = OBJECT(object->hit_by);
 	if (ADDRESS(hitter) >= ADDRESS(OBJECT_NUMBER(14)))
 	{
-		if (object->animation_flags & 1u)
+		if (object->animation_flags & ANIMATION_ENDED)
 		{
-			object->animation = 0xAFu;
+			object->animation = ANIMATION_RESTART | 0x2Fu;
 			object->state++;
 		}
 		return;
 	}
 	object->target = ADDRESS(hitter);
-	object->animation = 0xB8u;
-	hitter->player.state_timer = 0x10u;
+	object->animation = ANIMATION_RESTART | 0x38u;
+	hitter->player.state_timer = 0x10;
 	hitter->player.hold_presses = 6u;
-	object->state = 5u;
+	object->state = UNUSED_HOMER_OBJECT_HOLD;
 }
 
 /* Unused: holds the player until it breaks free or is beaten. */
@@ -131,17 +121,17 @@ void unused_homer_object_hold(struct object *object)
 	held = OBJECT(object->target);
 	if (held->vitality == 0u || held->player.hold_presses == 0u)
 	{
-		object->animation = 0xAFu;
-		object->state = 3u;
+		object->animation = ANIMATION_RESTART | 0x2Fu;
+		object->state = UNUSED_HOMER_OBJECT_RELEASE;
 	}
 }
 
 /* Unused: when its animation ends, stands for 64 frames. */
 void unused_homer_object_release(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = 0x80u;
+		object->animation = ANIMATION_RESTART;
 		object->timer = 0x40u;
 		object->state++;
 	}
@@ -150,10 +140,6 @@ void unused_homer_object_release(struct object *object)
 /* Unused: after its rest, waits for a player again. */
 void unused_homer_object_rest(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
-		object->state = 1u;
+	if (--object->timer == 0u)
+		object->state = UNUSED_HOMER_OBJECT_WAIT_NEAR;
 }

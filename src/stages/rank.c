@@ -11,7 +11,7 @@
  */
 #include "game.h"
 
-/* Works out the game's rank (at most 1F) from its terms, each frame of play */
+/* Works out the game's rank (at most 31) from its terms, each frame of play. */
 void rank_update(void)
 {
 	ram.rank = 0u;
@@ -44,28 +44,24 @@ void rank_add_base(void)
 		setting = 1u;
 	else
 		setting = ram.difficulty_setting;
-	ram.rank += amounts[(int8_t)setting];
+	ram.rank += amounts[setting];
 }
 
 /* Adds the term for the players in the game */
 void rank_add_players(void)
 {
-	ram.rank += rank_by_players[(int8_t)(ram.player_count - 1u)];
+	ram.rank += rank_by_players[ram.player_count - 1];
 }
 
 /* Raises the time step (up to 5) each time the scene's time passes, and adds it */
 void rank_add_time_step(void)
 {
-	uint16_t scene_frames = 0;
-
-	scene_frames = ram.rank_frames;
-	if (scene_frames < rank_step_times[(int8_t)(ram.scene << 1) / 2])
+	if (ram.rank_frames < rank_step_times[ram.scene])
 	{
 		ram.rank += ram.rank_time_step;
 		return;
 	}
-	ram.rank_time_step++;
-	if (ram.rank_time_step > 5u)
+	if (++ram.rank_time_step > 5u)
 		ram.rank_time_step = 5u;
 	ram.rank_frames = 0u;
 	ram.rank += ram.rank_time_step;
@@ -74,7 +70,7 @@ void rank_add_time_step(void)
 /* Adds the scene's term */
 void rank_add_scene(void)
 {
-	ram.rank += rank_by_scene[(int8_t)ram.scene];
+	ram.rank += rank_by_scene[ram.scene];
 }
 
 /* Compares a count with the scene's limit; the result is not used */
@@ -87,11 +83,8 @@ void hurry_up_timer(void)
 {
 	uint32_t slot_found = 0;
 	struct object *hurry_object = NULL;
-	uint16_t old_hurry_frames = 0, new_hurry_frames = 0, hurry_frames = 0;
 
-	old_hurry_frames = ram.hurry_up_frames;
-	new_hurry_frames = old_hurry_frames + 1u;
-	ram.hurry_up_frames = new_hurry_frames;
+	ram.hurry_up_frames++;
 	if (ram.hurry_up_out != 0u)
 		ram.hurry_up_frames = 0u;
 	if (ram.enemies_entered != 0u)
@@ -102,10 +95,9 @@ void hurry_up_timer(void)
 		ram.hurry_up_frames = 0u;
 	if (ram.camera_y_held != 0u)
 		ram.hurry_up_frames = 0u;
-	if ((uint16_t)ram.camera_x_speed != 0u)
+	if (ram.camera_x_speed != 0u)
 		ram.hurry_up_frames = 0u;
-	hurry_frames = ram.hurry_up_frames;
-	if (hurry_frames < 0x100u)
+	if (ram.hurry_up_frames < 0x100u)
 		return;
 	vector_find_free_slot(2u, &hurry_object, &slot_found);
 	ram.hurry_up_object = ADDRESS(hurry_object);
@@ -118,12 +110,9 @@ void hurry_up_timer(void)
    attract) */
 void set_spawn_level(void)
 {
-	uint8_t level = 0;
-
-	level = (ram.player_count - 1u) & 3u;
+	ram.difficulty = (ram.player_count - 1u) & 3u;
 	if (ram.in_attract != 0u)
-		level++;
+		ram.difficulty++;
 	else
-		level += ram.difficulty_setting;
-	ram.difficulty = level;
+		ram.difficulty += ram.difficulty_setting;
 }

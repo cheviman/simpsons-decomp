@@ -18,36 +18,30 @@
    unfinished only does the first part. */
 void run_frame(void)
 {
-	uint32_t coin_dropped = 0;
-	uint8_t output = 0;
 	uint16_t queue_place = 0;
-	uint16_t sound_command = 0, kept_layer_a_x = 0, kept_layer_a_y = 0, kept_layer_b_x = 0, kept_layer_b_y = 0, camera_x_low = 0, camera_y_low = 0, cemetery_scroll_low = 0;
 
 	ram.coins_inserted = 0u;
 	ram.coin_inputs_before = ram.coin_inputs_last;
 	ram.coin_inputs_last = ram.coin_inputs;
 	ram.coin_inputs = ~coin_switches();
-	if (ram.game_mode != 0u)
+	if (ram.game_mode != MODE_TEST)
 	{
 		if (ram.slot_1_counter_time == 0u)
 		{
 			if (ram.slot_1_counter_pulses != 0u)
 			{
 				ram.slot_1_counter_pulses--;
-				output = ram.cabinet_outputs | 1u;
-				ram.cabinet_outputs = output;
-				set_cabinet_outputs(output);
+				ram.cabinet_outputs |= 1u;
+				set_cabinet_outputs(ram.cabinet_outputs);
 				ram.slot_1_counter_time = 8u;
 			}
 		}
 		else
 		{
-			ram.slot_1_counter_time--;
-			if (ram.slot_1_counter_time != 4u)
+			if (--ram.slot_1_counter_time != 4u)
 			{
-				output = ram.cabinet_outputs & ~1u;
-				ram.cabinet_outputs = output;
-				set_cabinet_outputs(output);
+				ram.cabinet_outputs &= ~1u;
+				set_cabinet_outputs(ram.cabinet_outputs);
 			}
 		}
 		if (ram.four_coin_slots == 0u)
@@ -57,44 +51,37 @@ void run_frame(void)
 				if (ram.slot_2_counter_pulses != 0u)
 				{
 					ram.slot_2_counter_pulses--;
-					output = ram.cabinet_outputs | 2u;
-					ram.cabinet_outputs = output;
-					set_cabinet_outputs(output);
+					ram.cabinet_outputs |= 2u;
+					set_cabinet_outputs(ram.cabinet_outputs);
 					ram.slot_2_counter_time = 8u;
 				}
 			}
 			else
 			{
-				ram.slot_2_counter_time--;
-				if (ram.slot_2_counter_time != 4u)
+				if (--ram.slot_2_counter_time != 4u)
 				{
-					output = ram.cabinet_outputs & ~2u;
-					ram.cabinet_outputs = output;
-					set_cabinet_outputs(output);
+					ram.cabinet_outputs &= ~2u;
+					set_cabinet_outputs(ram.cabinet_outputs);
 				}
 			}
 		}
-		coin_dropped = coin_inserted(1u);
-		if (coin_dropped)
+		if (coin_inserted(1u))
 			add_coin(COIN_SLOT(ADDRESS(&ram.slot_credits)));
-		coin_dropped = coin_inserted(2u);
-		if (coin_dropped)
+		if (coin_inserted(2u))
 			add_coin(COIN_SLOT(ADDRESS(&ram.slot_2_credits)));
 		if (ram.four_coin_slots != 0u)
 		{
-			coin_dropped = coin_inserted(4u);
-			if (coin_dropped)
+			if (coin_inserted(4u))
 				add_coin(COIN_SLOT(ADDRESS(&ram.slot_3_credits)));
-			coin_dropped = coin_inserted(8u);
-			if (coin_dropped)
+			if (coin_inserted(8u))
 				add_coin(COIN_SLOT(ADDRESS(&ram.slot_4_credits)));
 		}
 		if (test_switch_held())
 		{
-			ram.palette_request_kind = 3u;
+			ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 			palette_request(0u);
 			ram.in_attract = 0u;
-			ram.game_mode = 0u;
+			ram.game_mode = MODE_TEST;
 			ram.mode_step = 0u;
 			ram.mode_phase = 0u;
 			ram.game_step = 0u;
@@ -103,9 +90,8 @@ void run_frame(void)
 	queue_place = ram.sound_queue_read;
 	if (queue_place != ram.sound_queue_write)
 	{
-		sound_command = QUEUED_SOUND(ram.sound_queue_read)->command;
 		queue_place += 2u;
-		send_sound_command(sound_command);
+		send_sound_command(QUEUED_SOUND(ram.sound_queue_read)->command);
 		if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
 			queue_place = ADDRESS(&ram.sound_queue);
 		ram.sound_queue_read = queue_place;
@@ -121,58 +107,51 @@ void run_frame(void)
 	read_controls(3u);
 	scroll_layer_a((ram.layer_a_scroll_x - 0x5Au) & 0x1FFu, (ram.layer_a_scroll_y - 0x10u) & 0xFFu);
 	scroll_layer_b((ram.layer_b_scroll_x - 0x5Au) & 0x1FFu, (ram.layer_b_scroll_y - 0x10u) & 0xFFu);
-	kept_layer_a_x = ram.layer_a_scroll_x;
-	ram.layer_a_last_scroll_x = kept_layer_a_x;
-	kept_layer_a_y = ram.layer_a_scroll_y;
-	ram.layer_a_last_scroll_y = kept_layer_a_y;
-	kept_layer_b_x = ram.layer_b_scroll_x;
-	ram.layer_b_last_scroll_x = kept_layer_b_x;
-	kept_layer_b_y = ram.layer_b_scroll_y;
-	ram.layer_b_last_scroll_y = kept_layer_b_y;
-	ram.last_stage_scroll_x = (ram.last_stage_scroll_x & 0xFFu) | (((uint8_t)(ram.camera_x >> 8) & 0xFFu) << 8);
-	camera_x_low = (((ram.camera_x & 0xFFu) << 8) | ram.camera_x_fraction);
-	ACROSS16(ram.last_stage_scroll_x, 1) = camera_x_low;
-	ram.last_stage_scroll_y = (ram.last_stage_scroll_y & 0xFFu) | (((uint8_t)(ram.camera_y >> 8) & 0xFFu) << 8);
-	camera_y_low = (((ram.camera_y & 0xFFu) << 8) | ram.camera_y_fraction);
-	ACROSS16(ram.last_stage_scroll_y, 1) = camera_y_low;
-	ram.last_cemetery_scroll_high = (uint8_t)(ram.cemetery_scroll >> 8);
-	cemetery_scroll_low = (((ram.cemetery_scroll & 0xFFu) << 8) | ram.cemetery_scroll_fraction);
-	ram.last_cemetery_scroll_low = cemetery_scroll_low;
+	ram.layer_a_last_scroll_x = ram.layer_a_scroll_x;
+	ram.layer_a_last_scroll_y = ram.layer_a_scroll_y;
+	ram.layer_b_last_scroll_x = ram.layer_b_scroll_x;
+	ram.layer_b_last_scroll_y = ram.layer_b_scroll_y;
+	ram.last_stage_scroll_x = (ram.last_stage_scroll_x & 0xFFu) | ((ram.camera_x >> 8) << 8);
+	ACROSS16(ram.last_stage_scroll_x, 1) = ((ram.camera_x & 0xFFu) << 8) | ram.camera_x_fraction;
+	ram.last_stage_scroll_y = (ram.last_stage_scroll_y & 0xFFu) | ((ram.camera_y >> 8) << 8);
+	ACROSS16(ram.last_stage_scroll_y, 1) = ((ram.camera_y & 0xFFu) << 8) | ram.camera_y_fraction;
+	ram.last_cemetery_scroll_high = ram.cemetery_scroll >> 8;
+	ram.last_cemetery_scroll_low = (((ram.cemetery_scroll & 0xFFu) << 8) | ram.cemetery_scroll_fraction);
 	ram.sprites_pending = 1u;
 	switch (ram.game_mode & 0x7Fu)
 	{
-	case 0:
+	case MODE_TEST:
 		test_mode();
 		break;
-	case 1:
+	case MODE_ATTRACT:
 		attract();
 		break;
-	case 2:
+	case MODE_GAME:
 		game_mode_frame();
 		break;
 	}
 	draw_scrolled_layer_edges();
 	update_sprites();
-	ram.window_bank = 0x20u;
+	ram.window_bank = GAUGES_DATA;
 	ram.frame_busy = 0u;
 }
 
-/* The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode. */
+/* The test mode's routine at each frame: starts it first, then runs it, by mode_step. */
 void test_mode(void)
 {
 	switch (ram.mode_step & 0x7Fu)
 	{
-	case 0:
+	case TEST_MODE_START:
 		test_mode_start();
 		return;
-	case 1:
+	case TEST_MODE_RUN:
 		test_mode_run();
 		return;
 	}
 }
 
-/* Starts the test mode: clears the tile layers, the scores and the game's variables, and the test mode's
-   variables at 5900-59EF. */
+/* Starts the test mode: clears the tile layers, the scores, the game's variables and the test mode's
+   own. */
 void test_mode_start(void)
 {
 	clear_tile_layers();
@@ -182,10 +161,10 @@ void test_mode_start(void)
 	ram.mode_step++;
 }
 
-/* Runs a frame of bank 2F's test mode. */
+/* Runs a frame of the test mode's current page. */
 void test_mode_run(void)
 {
-	ram.window_bank = 0x2Fu;
+	ram.window_bank = TEST_MODE_DATA;
 	test_run_page();
 }
 

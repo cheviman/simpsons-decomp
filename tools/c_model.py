@@ -1170,10 +1170,13 @@ class File:
         if kind == 'do':
             self.take('while')
             self.take('(')
+            # (what the test works out first, the place a "--" steps, is done in the loop, before it)
+            kept, self.out, depth, self.depth = self.out, [], self.depth, 0
             condition = self.truth(self.expression())
+            steps, self.out, self.depth = self.out, kept, depth
             self.take(')')
             self.take(';')
-            steps = [f'if not ({condition}):', '\tbreak']
+            steps += [f'if not ({condition}):', '\tbreak']
         if not ended:
             self.out += [inside + line for line in steps]
         marker = f'CONTINUE#{label}'

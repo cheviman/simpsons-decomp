@@ -16,50 +16,50 @@ void test_run_page(void)
 {
 	switch (ram.test_page & 0x7Fu)
 	{
-	case 0:
+	case TEST_EXIT:
 		test_exit();
 		break;
-	case 8:
+	case TEST_OPTIONS_PAGE:
 		test_options_page();
 		break;
-	case 9:
+	case TEST_EXIT_2:
 		test_exit();
 		break;
-	case 0xA:
+	case TEST_COIN_SETTING_PAGE:
 		test_coin_setting_page();
 		break;
-	case 0xB:
-	case 0xC:
+	case TEST_PLAYERS_PAGE:
+	case TEST_PLAYERS_PAGE_2:
 		test_players_page();
 		break;
-	case 0xD:
+	case TEST_DIFFICULTY_PAGE:
 		test_difficulty_page();
 		break;
-	case 0xE:
+	case TEST_ATTRACT_SOUND_PAGE:
 		test_attract_sound_page();
 		break;
-	case 0xF:
+	case TEST_SCREEN_FLIP_PAGE:
 		test_screen_flip_page();
 		break;
-	case 0x10:
+	case TEST_SOUND_OUTPUT_PAGE:
 		test_sound_output_page();
 		break;
-	case 0x11:
+	case TEST_FACTORY_SETTING_PAGE:
 		test_factory_setting_page();
 		break;
-	case 0x12:
+	case TEST_PREMIUM_START_PAGE:
 		test_premium_start_page();
 		break;
-	case 0x13:
+	case TEST_COINAGE_PAGE:
 		test_coinage_page();
 		break;
-	case 0x14:
+	case TEST_PREMIUM_COINS_PAGE:
 		test_premium_coins_page();
 		break;
-	case 0x15:
+	case TEST_PREMIUM_COINAGE_PAGE:
 		test_premium_coinage_page();
 		break;
-	case 0x16:
+	case TEST_MENU_OPEN:
 		test_menu_open();
 		break;
 	}
@@ -75,28 +75,26 @@ void test_menu_open(void)
 	{
 		colour_place = test_mode_palettes[palette].destination;
 		for (colour = 0u; colour < 16u; colour++)
-			set_palette_colour(colour_place + 2u * colour, TABLE16(test_mode_palettes, palette * 0x22u + 2u + 2u * colour));
+			set_palette_colour(colour_place + 2u * colour, LIST_OF(TEST_MODE_DATA, uint16_t, test_mode_palettes_ADDRESS)[palette * 0x11u + 1u + colour]);
 	}
 	test_silence();
 	vector_clear_text_layer();
-	ram.test_page = 8u;
+	ram.test_page = TEST_OPTIONS_PAGE;
 	ram.test_page_step = 0u;
 }
 
 /* Moves the cursor with the 1P joystick, and on SHOOT1 goes to the line's page or hands back its line */
-void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
+void test_menu_update(uint8_t menu_line, uint8_t *p_menu_line, uint32_t *p_line_chosen)
 {
-	uint8_t menu_line = (uint8_t)*p_menu_line;
+	uint8_t colour_byte = 0, kept_line_2 = 0, menu_line_kept = 0, kept_line = 0, old_cursor = 0, page = 0, up_down_bits = 0;
 	uint32_t line_chosen = 0;
-	uint8_t cursor = 0, kept_line = 0, old_cursor = 0, page = 0;
-	uint16_t colour = 0, cursor_place = 0, menu_line_kept = 0;
+	int8_t cursor = 0;
+	uint16_t cursor_place = 0, cursor_2 = 0;
 	const uint8_t *line_bytes = NULL;
 	const struct test_menu_line *line_record = NULL;
 	struct word_variable *menu_lines = NULL;
-	uint16_t chosen_line = 0, cursor_2 = 0;
-	uint8_t up_down_bits = 0;
 
-	kept_line = (uint8_t)menu_line;
+	kept_line = menu_line;
 	menu_lines = WORD_VARIABLE(ADDRESS(&ram.test_menu_lines));
 	up_down_bits = player_switches(0u) & 0xCu;
 	if (up_down_bits == 0u)
@@ -107,26 +105,25 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	{
 		old_cursor = BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
 		cursor = test_menu_cursor_steps[up_down_bits >> 2] + BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
-		if ((int8_t)cursor < 0)
+		if (cursor < 0)
 			cursor = ram.test_menu_length - 3u;
-		if ((int8_t)ram.test_menu_length <= (int8_t)cursor)
-			cursor = 0u;
+		if (ram.test_menu_length <= cursor)
+			cursor = 0;
 		BYTE_VARIABLE(ram.test_menu_cursor_variable)->value = cursor;
-		line_record = TEST_MENU_LINE(menu_lines->value + old_cursor);
+		line_record = DATA_OF(TEST_MODE_DATA, struct test_menu_line, menu_lines->value + old_cursor);
 		cursor_place = line_record->cursor;
 		put_tile(cursor_place, 0x10u);
-		colour = 0x10u;
-		test_unmark_row(cursor_place, colour);
-		kept_line = (uint8_t)colour;
+		colour_byte = 0u;
+		kept_line_2 = 0x10u;
+		test_unmark_row(cursor_place, colour_byte);
+		kept_line = kept_line_2;
 		ram.test_cursor_repeat = 7u;
 		ram.test_cursor_repeat = 7u;
 	}
-	line_record = TEST_MENU_LINE(menu_lines->value + (int8_t)BYTE_VARIABLE(ram.test_menu_cursor_variable)->value);
+	line_record = DATA_OF(TEST_MODE_DATA, struct test_menu_line, menu_lines->value + BYTE_VARIABLE(ram.test_menu_cursor_variable)->value);
 	cursor_place = line_record->cursor;
 	put_tile(cursor_place, 0xA0u);
-	colour = 0x4000u | kept_line;
-	test_colour_row(cursor_place, colour);
-	kept_line = (uint8_t)colour;
+	test_colour_row(cursor_place, 0x40u);
 	if ((ELEMENT(ram.player_controls, 2) & 0x10u) == 0u)
 	{
 		line_chosen = 0u;
@@ -135,14 +132,13 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	else
 	{
 		put_tile(cursor_place, 0x10u);
-		line_bytes = DATA_LIST(uint8_t, menu_lines->value);
-		page = line_bytes[(int8_t)(BYTE_VARIABLE(ram.test_menu_cursor_variable)->value + 2u)];
+		line_bytes = LIST_OF(TEST_MODE_DATA, uint8_t, menu_lines->value);
+		page = line_bytes[BYTE_VARIABLE(ram.test_menu_cursor_variable)->value + 2];
 		if (page == 0x20u)
 		{
 			cursor_2 = (int8_t)BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
-			chosen_line = konami_divx(cursor_2, 3u);
 			line_chosen = 1u;
-			menu_line_kept = ((uint8_t)~(chosen_line >> 8) << 8) | (uint8_t)chosen_line;
+			menu_line_kept = (uint8_t)konami_divx(cursor_2, 3u);
 		}
 		else
 		{
@@ -163,51 +159,45 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 }
 
 /* Colours menu line B's row with A */
-void test_mark_line(uint16_t colour_and_line)
+void test_mark_line(uint8_t colour, uint8_t line)
 {
 	uint8_t line_offset = 0;
-	uint16_t colour = 0, row = 0;
-	uint8_t saved_colour = 0;
 
-	saved_colour = colour_and_line >> 8;
-	line_offset = 3u * (colour_and_line + 1u);
-	row = TEST_MENU_LINE(ram.test_menu_lines + (int8_t)line_offset)->cursor;
-	colour = saved_colour << 8;
-	test_colour_row(row, colour);
+	line_offset = 3u * (line + 1u);
+	test_colour_row(DATA_OF(TEST_MODE_DATA, struct test_menu_line, ram.test_menu_lines + line_offset)->cursor, colour);
 }
 
-/* Clears the colour of the row at X */
-void test_unmark_row(uint16_t row, uint16_t colour)
+/* Takes the mark off a row of the test screen by colouring it with the colour given. */
+void test_unmark_row(uint16_t row, uint8_t colour)
 {
 	test_colour_row(row, colour);
 }
 
-/* Colours the row at X with A */
-void test_colour_row(uint16_t row, uint16_t colour)
+/* Colours a row of the test screen, narrower on the later pages. */
+void test_colour_row(uint16_t row, uint8_t colour)
 {
-	uint8_t colour_byte = 0, page = 0;
-	uint16_t colour_place = 0, count = 0;
-	uint16_t row_colours = 0;
+	uint8_t page = 0;
+	uint16_t colour_place = 0, count = 0, row_colours = 0;
 
-	row_colours = row - 0x2000u;
-	colour_place = (row_colours & ~0xFFu) | (uint8_t)((row_colours & 0xC0u) + 0xFu);
+	row_colours = row - TILE_TO_COLOUR;
+	colour_place = (row_colours & ~0xFFu) | ((row_colours & 0xC0u) + 0xFu);
 	page = ram.test_page;
-	if (page == 0x15u)
+	if (page == TEST_PREMIUM_COINAGE_PAGE)
 		colour_place += 0x11u;
-	colour_byte = (uint8_t)(colour >> 8);
 	count = 0x24u;
-	if ((int8_t)page >= 0x14)
+	if ((int8_t)page >= TEST_PREMIUM_COINS_PAGE)
 		count = 0x12u;
-	fill_bytes(colour_place, colour_byte, count);
+	fill_bytes(colour_place, colour, count);
 }
 
-/* Writes setting Y (5A58-5A67 stand for EEPROM 68-77) and the EEPROM's sum; else the variable */
+/* Writes a test mode setting: one kept in the EEPROM, with its sum, else one of the premium coins or
+   premium start variables. */
 void test_write_setting(uint16_t setting, uint8_t value)
 {
 	uint16_t cell = 0;
 	uint8_t eeprom_cell = 0;
 
-	if ((int16_t)setting < 0x5A58 || setting > 0x5A67u)
+	if (setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL)
 	{
 		if (setting == ADDRESS(&ram.test_premium_coins))
 			ram.test_premium_coins = value;
@@ -215,39 +205,31 @@ void test_write_setting(uint16_t setting, uint8_t value)
 			ram.test_premium_start = value;
 		return;
 	}
-	eeprom_cell = setting - 0x59F0u;
-	cell = (value & 0xFFu) | (eeprom_cell << 8);
+	eeprom_cell = setting - SETTING_CELLS;
+	cell = value | (eeprom_cell << 8);
 	eeprom_write(cell);
 	eeprom_write_sum();
 }
 
-/* Reads setting Y from the EEPROM (5A58-5A67), else the variable, into B */
-void test_read_setting(uint16_t setting_2, uint16_t *p_value, uint32_t *p_setting_off)
+/* Reads a test mode setting, from the EEPROM or else from the premium variables, and says whether it is
+   off. */
+void test_read_setting(uint16_t setting, uint8_t *p_value_byte, uint32_t *p_setting_off)
 {
-	uint16_t setting = (uint16_t)setting_2;
-	uint16_t value = (uint16_t)*p_value;
 	uint32_t setting_off = 0;
-	uint8_t value_byte = 0, value_high = 0;
-	uint16_t eeprom_word = 0;
-	uint8_t eeprom_cell = 0;
-	uint8_t setting_byte = 0;
+	uint8_t eeprom_cell = 0, setting_byte = 0;
 
-	value_high = (uint8_t)(value >> 8);
-	if ((int16_t)setting < 0x5A58 || setting > 0x5A67u)
+	if (setting < FIRST_SETTING_CELL || setting > LAST_SETTING_CELL)
 	{
 		setting_byte = setting == ADDRESS(&ram.test_premium_coins) ? ram.test_premium_coins : ram.test_premium_start;
 		setting_off = setting_byte == 0u;
-		value = (value_high << 8) | setting_byte;
 	}
 	else
 	{
-		eeprom_cell = setting - 0x59F0u;
-		eeprom_word = eeprom_read(eeprom_cell);
-		value_byte = (uint8_t)eeprom_word;
-		setting_off = value_byte == 0u;
-		value = (value_high << 8) | value_byte;
+		eeprom_cell = setting - SETTING_CELLS;
+		setting_byte = eeprom_read(eeprom_cell);
+		setting_off = setting_byte == 0u;
 	}
-	*p_value = value;
+	*p_value_byte = setting_byte;
 	*p_setting_off = setting_off;
 }
 
@@ -257,8 +239,8 @@ void test_open_page(uint8_t text_number)
 	uint16_t place = 0, menu = 0;
 	const uint8_t *text = NULL, *text_start = NULL;
 
-	menu = test_mode_texts[(int8_t)(text_number << 1) / 2];
-	text_start = DATA_LIST(uint8_t, menu);
+	menu = test_mode_texts[text_number];
+	text_start = LIST_OF(TEST_MODE_DATA, uint8_t, menu);
 	text = text_start;
 	place = 0u;
 	test_print(0u, &place, &text);
@@ -270,17 +252,16 @@ void test_open_page(uint8_t text_number)
 	ram.test_page_step++;
 }
 
-/* The test mode's printer: letters, places, new lines, hex bytes and words, up to C0 */
-void test_print(uint16_t colour, uint16_t *p_tiles, const uint8_t **p_text)
+/* The test mode's printer: handles letters, screen places, new lines, words from its list and hex bytes,
+   until the text ends. */
+void test_print(uint8_t colour_byte, uint16_t *p_tiles, const uint8_t **p_text)
 {
-	uint16_t tiles = (uint16_t)*p_tiles;
+	uint16_t tiles = *p_tiles;
 	const uint8_t *text = *p_text, *saved_text = NULL;
-	uint8_t character = 0, colour_byte = 0, command = 0, tile = 0;
+	uint8_t character = 0, command = 0, tile = 0;
 	struct byte_variable *shown_variable = NULL;
-	uint16_t line_start = 0;
-	uint16_t place_row_offset = 0;
+	uint16_t line_start = 0, place_row_offset = 0;
 
-	colour_byte = (uint8_t)colour;
 	line_start = tiles;
 	ram.test_print_down = 0u;
 	for (;;)
@@ -293,27 +274,24 @@ void test_print(uint16_t colour, uint16_t *p_tiles, const uint8_t **p_text)
 			if (character < 0x30u)
 			{
 				place_row_offset = (uint8_t)(tile + 0x30u) << 6;
-				tiles = ((place_row_offset & ~0xFFu) | (uint8_t)(place_row_offset + *text)) + 0x208Cu;
+				tiles = ((place_row_offset & ~0xFFu) | (uint8_t)(place_row_offset + *text)) + TEXT_AT(12, 2);
 				text++;
-				colour_byte = (uint8_t)colour;
 				line_start = tiles;
 				ram.test_print_down = 0u;
 				continue;
 			}
-			colour = (tile << 8) | colour_byte;
-			tiles = test_put_tile(tiles, colour);
+			tiles = test_put_tile(tiles, tile, colour_byte);
 			if (ram.test_print_down == 0u)
 				continue;
-			tiles += 0x3Fu;
+			tiles += LAYER_COLUMNS - 1u;
 			continue;
 		}
 		command = character + 0x39u;
 		if (character >= 0xC7u)
 		{
 			saved_text = text;
-			text = DATA_LIST(uint8_t, test_mode_words[(int8_t)(command << 1) / 2]);
-			colour = colour_byte;
-			test_print(colour, &tiles, &text);
+			text = test_mode_words[command];
+			test_print(colour_byte, &tiles, &text);
 			text = saved_text;
 			if (command == 0u)
 				break;
@@ -325,14 +303,12 @@ void test_print(uint16_t colour, uint16_t *p_tiles, const uint8_t **p_text)
 		case 0:
 			break;
 		case 1:
-			tiles = line_start + 0x40u;
-			colour_byte = (uint8_t)colour;
+			tiles = line_start + LAYER_COLUMNS;
 			line_start = tiles;
 			ram.test_print_down = 0u;
 			continue;
 		case 2:
-			tiles = line_start + 0x80u;
-			colour_byte = (uint8_t)colour;
+			tiles = line_start + 2 * LAYER_COLUMNS;
 			line_start = tiles;
 			ram.test_print_down = 0u;
 			continue;
@@ -341,13 +317,11 @@ void test_print(uint16_t colour, uint16_t *p_tiles, const uint8_t **p_text)
 			if (ram.test_print_down != 0u)
 			{
 				tiles += 3u;
-				colour_byte = (uint8_t)colour;
 				line_start = tiles;
 				ram.test_print_down = 0u;
 				continue;
 			}
-			tiles += 0xC0u;
-			colour_byte = (uint8_t)colour;
+			tiles += 3 * LAYER_COLUMNS;
 			line_start = tiles;
 			ram.test_print_down = 0u;
 			continue;
@@ -356,22 +330,18 @@ void test_print(uint16_t colour, uint16_t *p_tiles, const uint8_t **p_text)
 			if (ram.test_print_down != 0u)
 			{
 				tiles += 4u;
-				colour_byte = (uint8_t)colour;
 				line_start = tiles;
 				ram.test_print_down = 0u;
 				continue;
 			}
-			tiles += 0x100u;
-			colour_byte = (uint8_t)colour;
+			tiles += 4 * LAYER_COLUMNS;
 			line_start = tiles;
 			ram.test_print_down = 0u;
 			continue;
 		case 5:
 			shown_variable = BYTE_VARIABLE(data_word(text));
 			text += 2;
-			colour = (shown_variable->value << 8) | colour_byte;
-			test_print_hex(&tiles, colour);
-			colour_byte = (uint8_t)colour;
+			test_print_hex(&tiles, shown_variable->value);
 			continue;
 		case 6:
 			ram.test_print_down++;
@@ -383,23 +353,20 @@ void test_print(uint16_t colour, uint16_t *p_tiles, const uint8_t **p_text)
 	*p_text = text;
 }
 
-/* Puts tile A with colour B at X and steps X */
-uint16_t test_put_tile(uint16_t tiles, uint16_t tile_and_colour)
+/* Puts a tile in its colour at the place and returns the next place. */
+uint16_t test_put_tile(uint16_t tiles, uint8_t tile, uint8_t colour)
 {
-	put_tile_colour(tiles, (uint8_t)tile_and_colour);
-	put_tile(tiles, tile_and_colour >> 8);
+	put_tile_colour(tiles, colour);
+	put_tile(tiles, tile);
 	tiles++;
 	return tiles;
 }
 
-/* Prints A as two hex digits at X */
-void test_print_hex(uint16_t *p_tiles, uint16_t value_2)
+/* Prints a byte as two hex digits at the place and moves the place on. */
+void test_print_hex(uint16_t *p_tiles, uint8_t printed_byte)
 {
-	uint16_t value = (uint16_t)value_2;
-	uint8_t printed_byte = 0;
 	uint16_t high_digit_place = 0, low_digit_place = 0;
 
-	printed_byte = (uint8_t)(value >> 8);
 	high_digit_place = *p_tiles;
 	put_tile(high_digit_place, test_mode_hex_digit_tiles[printed_byte >> 4]);
 	low_digit_place = high_digit_place + 1u;
@@ -407,8 +374,8 @@ void test_print_hex(uint16_t *p_tiles, uint16_t value_2)
 	put_tile(low_digit_place, test_mode_hex_digit_tiles[printed_byte & 0xFu]);
 }
 
-/* Queues sound command 0000 (all sounds off) */
+/* Queues the command that turns all sounds off. */
 void test_silence(void)
 {
-	vector_queue_sound(0u);
+	vector_queue_sound(SOUND_STOP);
 }

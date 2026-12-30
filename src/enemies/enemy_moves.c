@@ -15,7 +15,7 @@
    walk animation. */
 void enemy_face_noting_direction(struct object *object)
 {
-	if ((uint8_t)object->enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
 	{
 		enemy_pick_walk_animation_noting_direction(object);
 		return;
@@ -26,7 +26,7 @@ void enemy_face_noting_direction(struct object *object)
 /* Faces the target; an enemy with walk animations by direction also picks its walk animation. */
 void enemy_face_with_animation(struct object *object)
 {
-	if ((uint8_t)object->enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
 	{
 		enemy_pick_walk_animation(object);
 		return;
@@ -38,16 +38,14 @@ void enemy_face_with_animation(struct object *object)
 void unused_enemy_move_aside(struct object *object)
 {
 	uint8_t angle = 0;
-	uint16_t heading = 0;
 
 	angle = object->target_direction;
 	if (object->enemy.way_round != 0u)
 		angle += 0x60u;
 	else
 		angle -= 0x20u;
-	heading = (angle << 8) | 0x30u;
-	set_speeds_from_direction(object, heading);
-	object->y_speed = (int16_t)object->y_speed >> 1;
+	set_speeds_from_direction(object, angle, 0x30u);
+	object->y_speed = object->y_speed >> 1;
 }
 
 /* Move 13, taken before ground it cannot walk on: walks at an angle to its target, the other way round
@@ -56,17 +54,17 @@ void enemy_get_around(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_GET_AROUND_START:
 		enemy_get_around_start(object);
 		break;
-	case 1:
+	case ENEMY_GET_AROUND_STEP:
 		enemy_get_around_step(object);
 		break;
-	case 2:
+	case ENEMY_GO_STRAIGHT:
 		enemy_go_straight(object);
 		break;
 	}
-	if (object->action_step != 0u)
+	if (object->action_step != ENEMY_GET_AROUND_START)
 	{
 		enemy_face_noting_direction(object);
 		return;
@@ -76,13 +74,13 @@ void enemy_get_around(struct object *object, uint8_t step)
 /* Walks for 96 frames, 3 tries, at an angle to its target to a random side. */
 void enemy_get_around_start(struct object *object)
 {
-	if ((uint8_t)object->enemy_class == 0u)
-		object->animation = 0x81u;
+	if ((uint8_t)object->enemy_class == ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 1u;
 	else
 		enemy_restart_walk_animation(object);
 	object->timer = 0x60u;
 	object->enemy.count = 3u;
-	if ((int8_t)ram.random_number >= 0)
+	if ((ram.random_number & 0x80u) == 0u)
 		object->enemy.way_round = 0xFFu;
 	else
 		object->enemy.way_round = 0u;
@@ -95,17 +93,14 @@ void enemy_get_around_start(struct object *object)
 void enemy_get_around_step(struct object *object)
 {
 	struct object *target = NULL;
-	uint8_t timer = 0, count = 0;
 
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		target = OBJECT(object->target);
 		enemy_leave_side_if_holding(object, target);
 		return;
 	}
-	if ((int8_t)object->blocked >= 0)
+	if ((object->blocked & 0x80u) == 0u)
 	{
 		if (object->target_direction != object->enemy.aimed_direction)
 		{
@@ -114,9 +109,7 @@ void enemy_get_around_step(struct object *object)
 		}
 		return;
 	}
-	count = object->enemy.count;
-	object->enemy.count = count - 1u;
-	if (count != 1u)
+	if (--object->enemy.count != 0u)
 	{
 		object->enemy.way_round = ~object->enemy.way_round;
 		enemy_aim_beside_target(object);
@@ -147,10 +140,10 @@ void enemy_walk_to_target_side(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_WALK_START_IN_TURN:
 		enemy_walk_start_in_turn(object);
 		return;
-	case 1:
+	case ENEMY_WALK_TO_TARGET_SIDE_STEP:
 		enemy_walk_to_target_side_step(object);
 		return;
 	}
@@ -162,68 +155,53 @@ void enemy_walk_to_target_side(struct object *object, uint8_t step)
 void enemy_walk_to_target_side_step(struct object *object)
 {
 	struct object *target = NULL;
-	uint8_t angle = 0, heading = 0, side_offset = 0;
-	uint16_t direction = 0;
-	uint8_t timer = 0, timer_2 = 0;
-	uint16_t floor_z = 0, target_dy = 0;
+	int8_t side_offset = 0;
 
 	enemy_face_with_animation(object);
 	target = OBJECT(object->target);
-	floor_z = object->floor_z;
-	if (floor_z == target->floor_z)
+	if (object->floor_z == target->floor_z)
 	{
-		target_dy = object->target_dy;
-		if (target_dy >= 8u)
+		if (object->target_dy >= 8u)
 		{
-			timer = object->timer;
-			object->timer = timer - 1u;
-			if (timer != 1u)
+			if (--object->timer != 0u)
 			{
-				if ((object->blocked & 8u) != 0u)
+				if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 				{
-					object->action = 0xDu;
+					object->action = ENEMY_GET_AROUND;
 					object->action_step = 0u;
 				}
 				return;
 			}
 			object->timer = 8u;
-			side_offset = 0x50u;
-			if ((int8_t)(object->target_direction - 0x40u) < 0)
+			side_offset = 0x50;
+			if (object->target_direction < 0x40u || object->target_direction >= 0xC0u)
 				side_offset = -side_offset;
-			direction = side_offset;
-			direction = direction_to_beside(object, target, (uint8_t)direction);
-			angle = (uint8_t)(direction >> 8);
-			set_walk_speeds_from_direction(object, angle);
-			if ((object->blocked & 8u) != 0u)
+			set_walk_speeds_from_direction(object, direction_to_beside(object, target, side_offset));
+			if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 			{
-				object->action = 0xDu;
+				object->action = ENEMY_GET_AROUND;
 				object->action_step = 0u;
 			}
 			return;
 		}
-		timer_2 = object->timer;
-		object->timer = timer_2 - 1u;
-		if (timer_2 != 1u)
+		if (--object->timer != 0u)
 		{
-			if ((object->blocked & 8u) != 0u)
+			if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 			{
-				object->action = 0xDu;
+				object->action = ENEMY_GET_AROUND;
 				object->action_step = 0u;
 			}
 			return;
 		}
 		object->timer = 8u;
-		direction = direction_to(object, target);
-		heading = (uint8_t)(direction >> 8);
-		set_walk_speeds_from_direction(object, heading);
+		set_walk_speeds_from_direction(object, direction_to(object, target));
 		return;
 	}
-	object->blocked |= 0x10u;
-	angle = object->target_direction;
-	set_walk_speeds_from_direction(object, angle);
-	if ((object->blocked & 8u) != 0u)
+	object->blocked |= BLOCKED_BEFORE;
+	set_walk_speeds_from_direction(object, object->target_direction);
+	if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 	{
-		object->action = 0xDu;
+		object->action = ENEMY_GET_AROUND;
 		object->action_step = 0u;
 	}
 }
@@ -234,13 +212,13 @@ void enemy_line_up_near_target(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_LINE_UP_NEAR_START:
 		enemy_line_up_near_start(object);
 		return;
-	case 1:
+	case ENEMY_LINE_UP_NEAR_IN_DEPTH:
 		enemy_line_up_near_in_depth(object);
 		return;
-	case 2:
+	case ENEMY_LINE_UP_NEAR_IN_X:
 		enemy_line_up_near_in_x(object);
 		return;
 	}
@@ -259,7 +237,7 @@ void enemy_line_up_near_start(struct object *object)
    once within 3. */
 void enemy_line_up_near_in_depth(struct object *object)
 {
-	uint16_t target_dx = 0, target_dy = 0;
+	uint16_t target_dx = 0;
 
 	enemy_face_with_animation(object);
 	object->timer--;
@@ -268,22 +246,21 @@ void enemy_line_up_near_in_depth(struct object *object)
 	{
 		object->y_speed = 0;
 		object->x_speed = 0x100;
-		if ((int8_t)object->enemy.side < 0)
+		if ((object->enemy.side & 0x80u) != 0u)
 			object->x_speed = -object->x_speed;
 	}
 	else
 	{
 		object->x_speed = 0;
 		object->y_speed = 0x100;
-		if ((int8_t)object->target_direction < 0)
+		if ((object->target_direction & 0x80u) != 0u)
 			object->y_speed = -object->y_speed;
 	}
-	target_dy = object->target_dy;
-	if (target_dy < 3u)
+	if (object->target_dy < 3u)
 		object->action_step++;
-	if ((object->blocked & 8u) != 0u)
+	if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 	{
-		object->action = 0xDu;
+		object->action = ENEMY_GET_AROUND;
 		object->action_step = 0u;
 	}
 }
@@ -300,7 +277,7 @@ void enemy_line_up_near_in_x(struct object *object)
 	{
 		object->y_speed = 0;
 		object->x_speed = 0x100;
-		if ((int8_t)(object->target_direction - 0x40u) >= 0)
+		if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 			object->x_speed = -object->x_speed;
 	}
 	else
@@ -315,7 +292,7 @@ void enemy_line_up_near_in_x(struct object *object)
 		object_2 = OBJECT(object->target);
 		if (object->floor_z != object_2->floor_z)
 		{
-			object->action = 0u;
+			object->action = ENEMY_WALK_TO_TARGET;
 			object->action_step = 0u;
 		}
 	}
@@ -327,44 +304,44 @@ void enemy_walk_to_target(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_WALK_START_IN_TURN:
 		enemy_walk_start_in_turn(object);
 		return;
-	case 1:
+	case ENEMY_WALK_TO_TARGET_STEP:
 		enemy_walk_to_target_step(object);
 		return;
-	case 2:
+	case ENEMY_WALK_TO_TARGET_LINE_UP_START:
 		enemy_line_up_start(object);
 		return;
-	case 3:
+	case ENEMY_WALK_TO_TARGET_LINE_UP_IN_DEPTH:
 		enemy_line_up_in_depth(object);
 		return;
-	case 4:
+	case ENEMY_WALK_TO_TARGET_LINE_UP_IN_X:
 		enemy_line_up_in_x(object);
 		return;
-	case 5:
+	case ENEMY_WALK_TO_TARGET_KEEP_DISTANCE_START:
 		enemy_keep_distance_start(object);
 		return;
-	case 6:
+	case ENEMY_WALK_TO_TARGET_KEEP_DISTANCE_STEP:
 		enemy_keep_distance_step(object);
 		return;
-	case 7:
+	case ENEMY_WALK_TO_TARGET_KEEP_DISTANCE_BACK_OFF:
 		enemy_keep_distance_back_off(object);
 		return;
-	case 8:
+	case ENEMY_WALK_TO_TARGET_KEEP_DISTANCE_CLOSE_IN:
 		enemy_keep_distance_close_in(object);
 		return;
-	case 9:
+	case ENEMY_WALK_TO_TARGET_WAIT_START:
 		enemy_wait_start(object);
 		return;
-	case 0xA:
-	case 0xD:
+	case ENEMY_WALK_TO_TARGET_WAIT_FOR_TARGET_TO_STAND:
+	case ENEMY_WALK_TO_TARGET_WAIT_FOR_TARGET_TO_STAND_2:
 		enemy_wait_for_target_to_stand(object);
 		return;
-	case 0xB:
+	case ENEMY_WALK_TO_TARGET_BACK_OFF_START:
 		enemy_back_off_start(object);
 		return;
-	case 0xC:
+	case ENEMY_WALK_TO_TARGET_BACK_OFF_STEP:
 		enemy_back_off_step(object);
 		return;
 	}
@@ -376,14 +353,14 @@ void enemy_walk_start_in_turn(struct object *object)
 {
 	ram.walk_delay_turn++;
 	object->timer = ram.walk_delay_turn;
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->action_step++;
-	if ((uint8_t)object->enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
 	{
 		enemy_restart_walk_animation(object);
 		return;
 	}
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 }
 
 /* Every 8 frames aims at its target and walks that way, stopping within 32 pixels of it; on another
@@ -391,51 +368,42 @@ void enemy_walk_start_in_turn(struct object *object)
 void enemy_walk_to_target_step(struct object *object)
 {
 	uint8_t angle = 0;
-	uint16_t direction = 0;
 	struct object *target_player = NULL;
-	uint8_t timer = 0;
-	uint16_t floor_z = 0, target_dx = 0, target_dy = 0;
 
 	enemy_face_with_animation(object);
 	target_player = OBJECT(object->target);
-	floor_z = object->floor_z;
-	if (floor_z == target_player->floor_z)
+	if (object->floor_z == target_player->floor_z)
 	{
-		target_dx = object->target_dx;
-		if (target_dx < 0x20u)
+		if (object->target_dx < 0x20u)
 		{
-			target_dy = object->target_dy;
-			if (target_dy < 0x20u)
+			if (object->target_dy < 0x20u)
 			{
 				object->x_speed = 0;
 				object->y_speed = 0;
 				return;
 			}
 		}
-		timer = object->timer;
-		object->timer = timer - 1u;
-		if (timer != 1u)
+		if (--object->timer != 0u)
 		{
-			if ((object->blocked & 8u) != 0u)
+			if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 			{
-				object->action = 0xDu;
+				object->action = ENEMY_GET_AROUND;
 				object->action_step = 0u;
 			}
 			return;
 		}
 		object->timer = 8u;
-		direction = direction_to(object, target_player);
-		angle = (uint8_t)(direction >> 8);
+		angle = direction_to(object, target_player);
 	}
 	else
 	{
-		object->blocked |= 0x10u;
+		object->blocked |= BLOCKED_BEFORE;
 		angle = object->target_direction;
 	}
 	set_walk_speeds_from_direction(object, angle);
-	if ((object->blocked & 8u) != 0u)
+	if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 	{
-		object->action = 0xDu;
+		object->action = ENEMY_GET_AROUND;
 		object->action_step = 0u;
 	}
 }
@@ -446,13 +414,13 @@ void enemy_line_up_with_target(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_LINE_UP_START:
 		enemy_line_up_start(object);
 		return;
-	case 1:
+	case ENEMY_LINE_UP_IN_DEPTH:
 		enemy_line_up_in_depth(object);
 		return;
-	case 2:
+	case ENEMY_LINE_UP_WITH_TARGET_IN_X:
 		enemy_line_up_in_x(object);
 		return;
 	}
@@ -471,7 +439,7 @@ void enemy_line_up_start(struct object *object)
    step once within 3. */
 void enemy_line_up_in_depth(struct object *object)
 {
-	uint16_t target_dx = 0, walk_speed_now = 0, depth_walk_speed = 0, target_dy = 0;
+	uint16_t target_dx = 0;
 
 	enemy_face_with_animation(object);
 	object->timer--;
@@ -479,25 +447,22 @@ void enemy_line_up_in_depth(struct object *object)
 	if (target_dx < 0x20u || (int8_t)(object->target_direction - 0x40u - object->enemy.side) < 0)
 	{
 		object->y_speed = 0;
-		walk_speed_now = ram.enemy_walk_speed;
-		object->x_speed = walk_speed_now;
-		if ((int8_t)object->enemy.side < 0)
+		object->x_speed = ram.enemy_walk_speed;
+		if ((object->enemy.side & 0x80u) != 0u)
 			object->x_speed = -object->x_speed;
 	}
 	else
 	{
 		object->x_speed = 0;
-		depth_walk_speed = ram.enemy_walk_speed;
-		object->y_speed = depth_walk_speed;
-		if ((int8_t)object->target_direction < 0)
+		object->y_speed = ram.enemy_walk_speed;
+		if ((object->target_direction & 0x80u) != 0u)
 			object->y_speed = -object->y_speed;
 	}
-	target_dy = object->target_dy;
-	if (target_dy < 3u)
+	if (object->target_dy < 3u)
 		object->action_step++;
-	if ((object->blocked & 8u) != 0u)
+	if ((object->blocked & BLOCKED_EVERYWHERE) != 0u)
 	{
-		object->action = 0xDu;
+		object->action = ENEMY_GET_AROUND;
 		object->action_step = 0u;
 	}
 }
@@ -512,7 +477,7 @@ void enemy_line_up_in_x(struct object *object)
 	{
 		object->y_speed = 0;
 		object->x_speed = ram.enemy_walk_speed;
-		if ((int8_t)(object->target_direction - 0x40u) >= 0)
+		if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 			object->x_speed = -object->x_speed;
 	}
 	else
@@ -526,7 +491,7 @@ void enemy_line_up_in_x(struct object *object)
 	{
 		if (object->floor_z != OBJECT(object->target)->floor_z)
 		{
-			object->action = 0u;
+			object->action = ENEMY_WALK_TO_TARGET;
 			object->action_step = 0u;
 		}
 	}
@@ -538,16 +503,16 @@ void enemy_keep_distance(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_KEEP_DISTANCE_START:
 		enemy_keep_distance_start(object);
 		return;
-	case 1:
+	case ENEMY_KEEP_DISTANCE_STEP:
 		enemy_keep_distance_step(object);
 		return;
-	case 2:
+	case ENEMY_KEEP_DISTANCE_BACK_OFF:
 		enemy_keep_distance_back_off(object);
 		return;
-	case 3:
+	case ENEMY_KEEP_DISTANCE_CLOSE_IN:
 		enemy_keep_distance_close_in(object);
 		return;
 	}
@@ -559,66 +524,55 @@ void enemy_keep_distance_start(struct object *object)
 {
 	object->timer = 0xFFu;
 	object->action_step++;
-	if ((uint8_t)object->enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
 	{
 		enemy_restart_walk_animation(object);
 		return;
 	}
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 }
 
 /* Within 80 pixels in x and 32 in depth of its target, walks away from it; beyond 112 in x or 64 in
    depth, walks at it; in between, stands facing it. */
 void enemy_keep_distance_step(struct object *object)
 {
-	uint8_t angle = 0, animation = 0;
-	uint16_t target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0;
-
 	enemy_face_with_animation(object);
 	object->timer--;
-	target_dx = object->target_dx;
-	if (target_dx < 0x50u)
+	if (object->target_dx < 0x50u)
 	{
-		target_dy = object->target_dy;
-		if (target_dy < 0x20u)
+		if (object->target_dy < 0x20u)
 		{
-			angle = object->target_direction - 0x80u;
-			set_walk_speeds_from_direction(object, angle);
-			object->animation = 0x81u;
+			set_walk_speeds_from_direction(object, object->target_direction - 0x80u);
+			object->animation = ANIMATION_RESTART | 1u;
 			object->action_step++;
 			return;
 		}
 	}
-	target_dx_2 = object->target_dx;
-	if (target_dx_2 >= 0x70u)
+	if (object->target_dx >= 0x70u)
 	{
 		object->action_step++;
-		angle = object->target_direction;
-		set_walk_speeds_from_direction(object, angle);
-		object->animation = 0x81u;
+		set_walk_speeds_from_direction(object, object->target_direction);
+		object->animation = ANIMATION_RESTART | 1u;
 		object->action_step++;
 		return;
 	}
-	target_dy_2 = object->target_dy;
-	if (target_dy_2 >= 0x40u)
+	if (object->target_dy >= 0x40u)
 	{
 		object->action_step++;
-		angle = object->target_direction;
-		set_walk_speeds_from_direction(object, angle);
-		object->animation = 0x81u;
+		set_walk_speeds_from_direction(object, object->target_direction);
+		object->animation = ANIMATION_RESTART | 1u;
 		object->action_step++;
 		return;
 	}
-	if ((uint8_t)object->enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
 	{
-		if ((int8_t)object->target_direction >= 0)
-			animation = 0x94u;
+		if ((object->target_direction & 0x80u) == 0u)
+			object->animation = ANIMATION_RESTART | 0x14u;
 		else
-			animation = 0x86u;
+			object->animation = ANIMATION_RESTART | 6u;
 	}
 	else
-		animation = 0x87u;
-	object->animation = animation;
+		object->animation = ANIMATION_RESTART | 7u;
 	object->x_speed = 0;
 	object->y_speed = 0;
 }
@@ -634,31 +588,20 @@ void enemy_keep_distance_back_off(struct object *object)
 /* Walks at its target, aiming again every 16 frames, until it is no longer far, then looks again. */
 void enemy_keep_distance_close_in(struct object *object)
 {
-	uint8_t target_direction = 0;
-	uint16_t target_dx = 0, target_dy = 0;
-
 	enemy_face_with_animation(object);
-	target_dx = object->target_dx;
-	if (target_dx >= 0x70u)
+	if (object->target_dx >= 0x70u)
 	{
 		if ((ram.frame_count & 0xFu) == 0u)
-		{
-			target_direction = object->target_direction;
-			set_walk_speeds_from_direction(object, target_direction);
-		}
+			set_walk_speeds_from_direction(object, object->target_direction);
 		return;
 	}
-	target_dy = object->target_dy;
-	if (target_dy < 0x40u)
+	if (object->target_dy < 0x40u)
 	{
 		object->action_step = 0u;
 		return;
 	}
 	if ((ram.frame_count & 0xFu) == 0u)
-	{
-		target_direction = object->target_direction;
-		set_walk_speeds_from_direction(object, target_direction);
-	}
+		set_walk_speeds_from_direction(object, object->target_direction);
 }
 
 /* Move 9: stands still while its target is down, stopped when off the screen. */
@@ -666,10 +609,10 @@ void enemy_wait_while_target_down(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_WAIT_WHILE_TARGET_DOWN_START:
 		enemy_wait_start(object);
 		break;
-	case 1:
+	case ENEMY_WAIT_WHILE_TARGET_DOWN_FOR_TARGET_TO_STAND:
 		enemy_wait_for_target_to_stand(object);
 		break;
 	}
@@ -686,13 +629,13 @@ void enemy_back_off(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_BACK_OFF_START:
 		enemy_back_off_start(object);
 		break;
-	case 1:
+	case ENEMY_BACK_OFF_STEP:
 		enemy_back_off_step(object);
 		break;
-	case 2:
+	case ENEMY_BACK_OFF_WAIT_FOR_TARGET_TO_STAND:
 		enemy_wait_for_target_to_stand(object);
 		break;
 	}
@@ -706,42 +649,35 @@ void enemy_back_off(struct object *object, uint8_t step)
 /* Walks away from its target at 1 pixel a frame for 32 frames, with the walk animation. */
 void enemy_back_off_start(struct object *object)
 {
-	uint16_t heading = 0;
-
 	object->timer = 0x20u;
-	heading = ((uint8_t)(object->target_direction - 0x80u) << 8) | 0x20u;
-	set_speeds_from_direction(object, heading);
+	set_speeds_from_direction(object, object->target_direction - 0x80u, 0x20u);
 	object->action_step++;
-	if ((uint8_t)object->enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
 	{
 		enemy_restart_walk_animation(object);
 		return;
 	}
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 }
 
 /* When the 32 frames are up: stops and stands for 64 frames, in a pose by whether its target has life
    left. */
 void enemy_back_off_step(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
 	if (OBJECT(object->target)->vitality != 0u)
 	{
-		object->animation = 0x80u;
+		object->animation = ANIMATION_RESTART;
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->timer = 0x40u;
 		object->action_step++;
 		return;
 	}
-	if ((uint8_t)object->enemy_class == 0u)
+	if ((uint8_t)object->enemy_class == ENEMY_CLASS_NONE)
 	{
-		object->animation = 0x87u;
+		object->animation = ANIMATION_RESTART | 7u;
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->timer = 0x40u;
@@ -753,7 +689,7 @@ void enemy_back_off_step(struct object *object)
 		enemy_wait_start(object);
 		return;
 	}
-	object->animation = 0x93u;
+	object->animation = ANIMATION_RESTART | 0x13u;
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->timer = 0x40u;
@@ -763,7 +699,7 @@ void enemy_back_off_step(struct object *object)
 /* Stops and stands for 64 frames. */
 void enemy_wait_start(struct object *object)
 {
-	object->animation = 0x87u;
+	object->animation = ANIMATION_RESTART | 7u;
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->timer = 0x40u;
@@ -776,7 +712,7 @@ void enemy_wait_for_target_to_stand(struct object *object)
 	struct object *target = NULL;
 
 	target = OBJECT(object->target);
-	if ((int8_t)target->state >= 0)
+	if ((target->state & 0x80u) == 0u)
 	{
 		object->parameter = 0u;
 		object->timer = 0u;
@@ -793,10 +729,10 @@ void enemy_step_toward_target(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_STEP_TOWARD_TARGET_START:
 		enemy_step_toward_target_start(object);
 		return;
-	case 1:
+	case ENEMY_STEP_TOWARD_TARGET_STEP:
 		enemy_step_toward_target_step(object);
 		return;
 	}
@@ -806,29 +742,25 @@ void enemy_step_toward_target(struct object *object, uint8_t step)
 /* Walks toward its target in x at 3/4 of a pixel a frame for 64 frames, with the walk animation. */
 void enemy_step_toward_target_start(struct object *object)
 {
-	object->animation = 0x87u;
+	object->animation = ANIMATION_RESTART | 7u;
 	object->timer = 0x40u;
 	object->x_speed = 0xC0;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 		object->x_speed = -object->x_speed;
 	object->y_speed = 0;
 	object->action_step++;
-	if ((uint8_t)object->enemy_class != 0u)
+	if ((uint8_t)object->enemy_class != ENEMY_CLASS_NONE)
 	{
 		enemy_restart_walk_animation(object);
 		return;
 	}
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 }
 
 /* Stops when the 64 frames are up. */
 void enemy_step_toward_target_step(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 		object->x_speed = 0;
 }
 
@@ -838,14 +770,14 @@ void enemy_circle_target(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_CIRCLE_TARGET_START:
 		enemy_circle_target_start(object);
 		break;
-	case 1:
+	case ENEMY_CIRCLE_TARGET_STEP:
 		enemy_circle_target_step(object);
 		break;
 	}
-	if (object->action_step != 0u)
+	if (object->action_step != ENEMY_CIRCLE_TARGET_START)
 	{
 		enemy_face_noting_direction(object);
 		return;
@@ -855,12 +787,12 @@ void enemy_circle_target(struct object *object, uint8_t step)
 /* A long timer, a random side, the walk animation, and the walk at an angle to its target. */
 void enemy_circle_target_start(struct object *object)
 {
-	if ((uint8_t)object->enemy_class == 0u)
-		object->animation = 0x81u;
+	if ((uint8_t)object->enemy_class == ENEMY_CLASS_NONE)
+		object->animation = ANIMATION_RESTART | 1u;
 	else
 		enemy_restart_walk_animation(object);
 	object->timer = 0xFFu;
-	if ((int8_t)ram.random_number >= 0)
+	if ((ram.random_number & 0x80u) == 0u)
 		object->enemy.way_round = 0xFFu;
 	else
 		object->enemy.way_round = 0u;
@@ -879,14 +811,14 @@ void enemy_aim_beside_target(struct object *object)
 	else
 		angle -= 0x30u;
 	set_walk_speeds_from_direction(object, angle);
-	object->y_speed = (int16_t)object->y_speed >> 1;
+	object->y_speed = object->y_speed >> 1;
 }
 
 /* Aims again when the direction to its target changes, the other way round when stopped. */
 void enemy_circle_target_step(struct object *object)
 {
 	object->timer--;
-	if ((int8_t)object->blocked < 0)
+	if ((object->blocked & 0x80u) != 0u)
 	{
 		object->enemy.way_round = ~object->enemy.way_round;
 		enemy_aim_beside_target(object);
@@ -904,13 +836,13 @@ void enemy_wander(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_WANDER_START:
 		enemy_wander_start(object);
 		return;
-	case 1:
+	case ENEMY_WANDER_WALK:
 		enemy_wander_walk(object);
 		return;
-	case 2:
+	case ENEMY_WANDER_REST:
 		enemy_wander_rest(object);
 		return;
 	}
@@ -922,7 +854,7 @@ void enemy_wander_start(struct object *object)
 {
 	object->timer = 7u;
 	object->enemy_wander.wander_direction = object->target_direction;
-	if ((int8_t)ram.random_number >= 0)
+	if ((ram.random_number & 0x80u) == 0u)
 		object->enemy_wander.way_round = 0xFFu;
 	else
 		object->enemy_wander.way_round = 0u;
@@ -933,36 +865,28 @@ void enemy_wander_start(struct object *object)
 /* Turns its heading one way or the other and walks that way. */
 void enemy_wander_turn(struct object *object)
 {
-	uint8_t angle = 0;
-
-	object->animation = 0x81u;
-	angle = object->enemy_wander.wander_direction;
+	object->animation = ANIMATION_RESTART | 1u;
 	if (object->enemy_wander.way_round != 0u)
-		angle += 0x50u;
+		object->enemy_wander.wander_direction += 0x50u;
 	else
-		angle -= 0x30u;
-	object->enemy_wander.wander_direction = angle;
+		object->enemy_wander.wander_direction -= 0x30u;
 }
 
 /* Walks its stretch (turning the other way when stopped), then stands for 72 frames. */
 void enemy_wander_walk(struct object *object)
 {
-	uint8_t timer = 0;
-
-	if ((int8_t)object->blocked < 0)
+	if ((object->blocked & 0x80u) != 0u)
 	{
 		object->enemy_wander.way_round = ~object->enemy_wander.way_round;
 		enemy_wander_turn(object);
 		return;
 	}
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->timer = 0x48u;
 		object->x_speed = 0;
 		object->y_speed = 0;
-		object->animation = 0x86u;
+		object->animation = ANIMATION_RESTART | 6u;
 		object->action_step++;
 	}
 }
@@ -970,11 +894,7 @@ void enemy_wander_walk(struct object *object)
 /* Stands until its timer runs out, then turns and walks again. */
 void enemy_wander_rest(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
 	object->timer = 7u;
 	object->action_step--;
@@ -986,13 +906,13 @@ void enemy_rush_at_target(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_RUSH_START:
 		enemy_rush_start(object);
 		return;
-	case 1:
+	case ENEMY_RUSH_STEP:
 		enemy_rush_step(object);
 		return;
-	case 2:
+	case ENEMY_RUSH_SLOW_DOWN:
 		enemy_rush_slow_down(object);
 		return;
 	}
@@ -1003,12 +923,12 @@ void enemy_rush_at_target(struct object *object, uint8_t step)
    facing it. */
 void enemy_rush_start(struct object *object)
 {
-	object->animation = 0x90u;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	object->timer = 0x40u;
 	object->y_speed = 0;
 	object->x_speed = 0x200;
 	object->enemy_rush.slow_down = -0x20;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 	{
 		object->x_speed = -object->x_speed;
 		object->enemy_rush.slow_down = -object->enemy_rush.slow_down;
@@ -1021,27 +941,20 @@ void enemy_rush_start(struct object *object)
    depth). */
 void enemy_rush_step(struct object *object)
 {
-	uint8_t timer = 0;
-	uint16_t target_dx = 0, target_dy = 0;
-
 	object->timer--;
-	target_dx = object->target_dx;
-	if (target_dx > 0x40u)
+	if (object->target_dx > 0x40u)
 		return;
-	target_dy = object->target_dy;
-	if (target_dy < 0x10u || (int8_t)ram.frame_count >= 0)
-		timer = 8u;
+	if (object->target_dy < 0x10u || (int8_t)ram.frame_count >= 0)
+		object->timer = 8u;
 	else
-		timer = 0x28u;
-	object->timer = timer;
+		object->timer = 0x28u;
 	object->action_step++;
 }
 
 /* Slows down in its last 8 frames. */
 void enemy_rush_slow_down(struct object *object)
 {
-	object->timer--;
-	if (object->timer < 8u)
+	if (--object->timer < 8u)
 		object->x_speed += object->enemy_rush.slow_down;
 }
 
@@ -1050,19 +963,19 @@ void enemy_line_up_and_pace(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
-	case 0:
+	case ENEMY_LINE_UP_START:
 		enemy_line_up_start(object);
 		return;
-	case 1:
+	case ENEMY_LINE_UP_IN_DEPTH:
 		enemy_line_up_in_depth(object);
 		return;
-	case 2:
+	case ENEMY_PACE_START:
 		enemy_pace_start(object);
 		return;
-	case 3:
+	case ENEMY_PACE_STEP:
 		enemy_pace_step(object);
 		return;
-	case 4:
+	case ENEMY_PACE_END:
 		enemy_pace_end(object);
 		return;
 	}
@@ -1077,7 +990,7 @@ void enemy_pace_start(struct object *object)
 	object->enemy.count = 4u;
 	object->y_speed = 0;
 	object->x_speed = 0x100;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
@@ -1085,18 +998,12 @@ void enemy_pace_start(struct object *object)
 /* Turns round every 32 frames, 4 times. */
 void enemy_pace_step(struct object *object)
 {
-	uint8_t timer = 0, count = 0;
-
 	enemy_face_with_animation(object);
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->timer = 0x20u;
 		object->x_speed = -object->x_speed;
-		count = object->enemy.count;
-		object->enemy.count = count - 1u;
-		if (count == 1u)
+		if (--object->enemy.count == 0u)
 			object->action_step++;
 	}
 }

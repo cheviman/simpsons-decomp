@@ -11,15 +11,15 @@
  */
 #include "game.h"
 
-/* The kind 9A object's hit (step FF) by its action_step: it shakes, then falls. */
+/* The hit on the ghost on a rope, by its action_step: it shakes, then falls. */
 void ghost_on_rope_hurt(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case GHOST_ON_ROPE_HURT_START:
 		ghost_on_rope_hurt_start(object);
 		return;
-	case 1:
+	case GHOST_ON_ROPE_HURT_FLASH:
 		ghost_on_rope_hurt_flash(object);
 		return;
 	}
@@ -30,77 +30,66 @@ void ghost_on_rope_hurt(struct object *object)
 void ghost_on_rope_hurt_start(struct object *object)
 {
 	object->z_speed = 0;
-	object->flags = 0x88u;
+	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->timer = 8u;
 	object->action_step++;
-	vector_queue_sound(0x6300u);
+	vector_queue_sound(SOUND_HIT);
 }
 
 /* Flashes the hit object for 8 frames, then lets it fall (step FE). */
 void ghost_on_rope_hurt_flash(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 	{
-		object->attributes ^= 0x80u;
-		object->animation_flags = 0x80u;
+		object->attributes ^= OBJECT_OWN_COLOUR;
+		object->animation_flags = ANIMATION_DRAW_NOW;
 		return;
 	}
-	object->state = 0xFEu;
+	object->state = OBJECT_BEATEN;
 	object->timer = 1u;
-	object->attributes &= 0x7Fu;
-	object->animation_flags = 0x80u;
+	object->attributes &= ~OBJECT_OWN_COLOUR;
+	object->animation_flags = ANIMATION_DRAW_NOW;
 }
 
 /* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
    and the knocked-down animation), left one vitality point. */
 void ghost_on_rope_fall(struct object *object)
 {
-	uint32_t landed = 0;
 	struct object *nearest_player = NULL;
 
-	landed = vector_apply_gravity(object);
-	if (landed == 0u)
+	if (vector_apply_gravity(object) == 0u)
 		return;
 	object->entrance_pending = 0u;
 	object->x_speed = 0;
 	object->z_speed = 0;
 	object->shadow_player = 0u;
-	object->enemy_class = 0;
+	object->enemy_class = ENEMY_CLASS_NONE;
 	nearest_player = vector_choose_nearest_player(object);
-	vector_queue_sound(0x6C00u);
+	vector_queue_sound(SOUND_BURST);
 	vector_measure_target(object, nearest_player);
-	spawn_kind_90_effect(object);
+	spawn_fireman_goon_effect(object);
 	vector_enemy_hurt_become_goon(object);
 	object->vitality = 1u;
 }
 
-/* Sets the kind 9A object up out of the enemy count, with its x offset and its mode from
+/* Sets the ghost on a rope up out of the enemy count, with its x offset and its mode from
    ghost_on_rope_drop_starts, keeping its place along the stage in stage_x. */
 void ghost_on_rope_setup(struct object *object)
 {
 	const struct drop_start *start = NULL;
-	uint16_t x_offset = 0, unused = 0, dropper_x = 0, place_in_stage = 0;
 
 	vector_object_setup(object, ghost_on_rope_object_setup);
-	object->flags = 0xC8u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->box_depth = 0x10u;
 	object->shadow_player = 1u;
-	object->floor_z = 0u;
+	object->floor_z = 0;
 	object->entrance_pending = 1u;
 	object->enemy_class--;
-	start = &ghost_on_rope_drop_starts[(int8_t)(object->parameter << 2) / 4];
-	x_offset = start->x_offset;
-	object->ghost_on_rope.drop_x_offset = x_offset;
-	unused = ((start->unused << 8) | start->mode);
-	object->ghost_on_rope.drop_unused = unused >> 8;
-	object->parameter = unused;
-	dropper_x = object->x;
-	place_in_stage = dropper_x + ram.camera_x;
-	object->ghost_on_rope.stage_x = place_in_stage;
+	start = &ghost_on_rope_drop_starts[object->parameter];
+	object->ghost_on_rope.drop_x_offset = start->x_offset;
+	object->ghost_on_rope.drop_unused = start->unused;
+	object->parameter = start->mode;
+	object->ghost_on_rope.stage_x = object->x + ram.camera_x;
 	object->state++;
 }
 
@@ -108,16 +97,13 @@ void ghost_on_rope_setup(struct object *object)
    screen's left part. */
 void ghost_on_rope_wait_mode(struct object *object)
 {
-	uint16_t dropper_x = 0;
-
 	if (object->parameter == 0u)
 	{
 		object->state++;
 		return;
 	}
-	dropper_x = object->x;
-	if (dropper_x < 0x100u)
-		object->state = 0xFEu;
+	if (object->x < 0x100u)
+		object->state = OBJECT_BEATEN;
 }
 
 /* Every 4 frames looks for the nearest player; within 64 pixels across and in depth, drops toward him
@@ -132,12 +118,12 @@ void ghost_on_rope_watch(struct object *object)
 	vector_measure_target(object, nearest_player);
 	if (object->target_dx >= 0x40u || object->target_dy >= 0x40u)
 		return;
-	object->animation_flags = 0x80u;
-	object->flags = 0xC8u;
+	object->animation_flags = ANIMATION_DRAW_NOW;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->x = object->ghost_on_rope.stage_x - ram.camera_x + object->ghost_on_rope.drop_x_offset;
 	object->ghost_on_rope.drop_x_offset = -object->ghost_on_rope.drop_x_offset;
 	object->z_speed = -0x200;
-	vector_queue_sound(0x5000u);
+	vector_queue_sound(SOUND_GHOST_DROPS);
 	object->state++;
 	vector_face_direction(object);
 }
@@ -147,14 +133,12 @@ void ghost_on_rope_watch(struct object *object)
 void ghost_on_rope_drop(struct object *object)
 {
 	struct object *nearest_player = NULL;
-	uint16_t z = 0;
 
-	z = object->z;
-	if (z >= 0x10u)
+	if (object->z >= 0x10u)
 		return;
 	object->timer = (ram.random_number & 0x1Fu) + 8u;
 	object->z_speed = 0;
-	object->animation = 0x80u;
+	object->animation = ANIMATION_RESTART;
 	vector_set_hit_box(object, ghost_on_rope_drop_box);
 	object->state++;
 	nearest_player = vector_choose_nearest_player(object);
@@ -165,14 +149,10 @@ void ghost_on_rope_drop(struct object *object)
 /* Counts its time down at the bottom, then sends it climbing back up with its plain hit box. */
 void ghost_on_rope_hang(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
 	vector_set_hit_box(object, ghost_on_rope_body_box);
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->x_speed = 0;
 	object->z_speed = 0x200;
 	object->state++;
@@ -181,12 +161,9 @@ void ghost_on_rope_hang(struct object *object)
 /* Stops it at the top and makes it watch for players again. */
 void ghost_on_rope_climb(struct object *object)
 {
-	uint16_t z = 0;
-
-	z = object->z;
-	if (z >= 0x80u)
+	if (object->z >= 0x80u)
 	{
 		object->z_speed = 0;
-		object->state = 2u;
+		object->state = GHOST_ON_ROPE_WATCH;
 	}
 }

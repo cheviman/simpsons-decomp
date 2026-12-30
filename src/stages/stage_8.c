@@ -16,49 +16,49 @@ void step_stage_8(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
-	case 0:
+	case STAGE_8_SETUP:
 		stage_8_setup();
 		return;
-	case 1:
+	case STAGE_8_TITLE:
 		stage_8_title();
 		return;
-	case 2:
+	case STAGE_8_ENTRANCE:
 		stage_8_entrance();
 		return;
-	case 3:
+	case STAGE_8_BEGIN:
 		stage_8_begin();
 		return;
-	case 4:
+	case STAGE_8_OPENING:
 		stage_8_opening();
 		return;
-	case 5:
+	case STAGE_8_PLAY:
 		stage_8_play();
 		return;
-	case 6:
+	case STAGE_8_FIRST_PART_EXIT:
 		stage_8_first_part_exit();
 		return;
-	case 7:
+	case STAGE_8_STORY:
 		stage_8_story();
 		return;
-	case 8:
+	case STAGE_8_ROBOT_ENTRANCE:
 		stage_8_robot_entrance();
 		return;
-	case 9:
+	case STAGE_8_FINAL_FIGHT:
 		stage_8_final_fight();
 		return;
-	case 0xA:
+	case STAGE_8_OVER:
 		stage_8_over();
 		return;
-	case 0xB:
+	case STAGE_8_EXIT:
 		stage_8_exit();
 		return;
-	case 0xC:
+	case STAGE_8_CLOSING_SCENE:
 		stage_8_closing_scene();
 		return;
-	case 0xD:
+	case STAGE_8_OBJECTS_WAIT:
 		stage_8_objects_wait();
 		return;
-	case 0xE:
+	case STAGE_8_END_PHASE:
 		stage_8_end_phase();
 		return;
 	}
@@ -73,56 +73,56 @@ void stage_8_setup(void)
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	queue_sound_always(0u);
-	ram.window_bank = 0x13u;
+	queue_sound_always(SOUND_STOP);
+	ram.window_bank = STAGES_DATA;
 	ram.stage_record_entry = stage_slots[8].record;
 	set_step_scene();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
 }
 
-/* Stage 8's title card, run by bank 13 */
+/* Runs stage 8's title card. */
 void stage_8_title(void)
 {
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
-/* Stage 8's first scene (bank 12) until it clears scene_running */
+/* Runs stage 8's first scene until it clears scene_running, then moves to the next phase. */
 void stage_8_entrance(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x12u;
+	ram.window_bank = SCENES_DATA;
 	stage_8_start();
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 }
 
-/* Stage 8's start: its palettes and palette effects, scroll and music, map scene 8D's area 1 on both
-   layers, its spawns and objects */
+/* Starts stage 8: its scroll, palettes, palette effects and music, its map on both layers, and its
+   spawns and objects. */
 void stage_8_begin(void)
 {
 	set_scroll_x(0u);
 	set_scroll_y(0u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0x880u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF8Eu);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0x892u);
-	ram.palette_request_kind = 2u;
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	palette_request(0x3Du);
-	ram.palette_request_kind = 2u;
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	palette_request(0x3Eu);
 	play_stage_music();
 	blank_screen();
-	ram.map_scene = 0x8Du;
+	ram.map_scene = MAP_STAGE_8;
 	ram.map_area = 1u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu);
-	draw_layer_columns_with_floor_map(0x12Cu);
+	draw_layer_columns(0u, 0x2Cu);
+	draw_layer_columns_with_floor_map(1u, 0x2Cu);
 	start_stage_objects();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	scene_load_story_settings();
 	show_screen();
 	ram.step_phase++;
@@ -136,7 +136,7 @@ void stage_8_opening(void)
 	stage_opening();
 	if (ram.scene_running != 0u)
 	{
-		ram.window_bank = 0x13u;
+		ram.window_bank = STAGES_DATA;
 		stage_scroll();
 		update_players();
 		return;
@@ -145,11 +145,11 @@ void stage_8_opening(void)
 	play_stage_music();
 	ram.layer_a_offset_x = 0u;
 	ram.layer_b_offset_x = 0u;
-	ram.layer_a_offset_y = 0u;
+	ram.layer_a_offset_y = 0;
 	ram.layer_b_offset_y = 0u;
-	draw_layer_columns(0x40u);
-	draw_layer_columns_with_floor_map(0x140u);
-	ram.window_bank = 0x13u;
+	draw_layer_columns(0u, 0x40u);
+	draw_layer_columns_with_floor_map(1u, 0x40u);
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -175,13 +175,13 @@ void stage_8_first_part_exit(void)
 	stage_players_exit(&players_out);
 }
 
-/* Stage 8's story after its first boss (bank 1F's actor script) until it clears scene_running; then
-   stage_cue lets Mr. Burns' robot come in */
+/* Stage 8's story after its first boss, run by the actor's script until it clears scene_running; then
+   stage_cue lets Mr. Burns' robot come in. */
 void stage_8_story(void)
 {
 	ram.boss_beaten = 0u;
 	ram.scene_running = 1u;
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	story_burns_robot_entrance();
 	if (ram.scene_running == 0u)
 	{
@@ -190,7 +190,7 @@ void stage_8_story(void)
 	}
 	run_list_1_objects();
 	run_child_objects();
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -237,17 +237,18 @@ void stage_8_exit(void)
 	stage_players_exit(&players_out);
 }
 
-/* Stage 8's closing story script for the actor (bank 1F) until it clears scene_running */
+/* Runs stage 8's closing story script for the actor until it clears scene_running, then moves to the
+   next phase. */
 void stage_8_closing_scene(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	story_stage_8_end();
 	run_list_1_objects();
 	run_child_objects();
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -259,18 +260,18 @@ void stage_8_objects_wait(void)
 	run_child_objects();
 }
 
-/* Stage 8's end (bank 12) until it clears scene_running; then the next step, the ending */
+/* Runs stage 8's end until it clears scene_running, then moves to the next game step, the ending. */
 void stage_8_end_phase(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x12u;
+	ram.window_bank = SCENES_DATA;
 	stage_8_end();
 	run_list_1_objects();
 	run_child_objects();
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;
-		ram.step_phase = 0u;
+		ram.step_phase = ENDING_SETUP;
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
 	}

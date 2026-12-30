@@ -11,15 +11,15 @@
  */
 #include "game.h"
 
-/* Runs the ball's burst by field 28. */
+/* Runs the step the ball's burst is in: the burst, then its end. */
 void clown_ball_burst_steps(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
-	case 0:
+	case CLOWN_BALL_BURST:
 		clown_ball_burst(object);
 		return;
-	case 1:
+	case CLOWN_BALL_BURST_END:
 		clown_ball_burst_end(object);
 		return;
 	}
@@ -29,16 +29,16 @@ void clown_ball_burst_steps(struct object *object)
 /* Turns the ball into a burst. */
 void clown_ball_burst(struct object *object)
 {
-	object->kind = 4u;
-	object->animation = 0x80u;
+	object->kind = KIND_HIT_SPARKS;
+	object->animation = ANIMATION_RESTART;
 	object->action++;
 }
 
 /* Takes the burst away when its animation ends. */
 void clown_ball_burst_end(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }
 
 /* Sends the ball flying up the screen. */
@@ -47,25 +47,22 @@ void clown_ball_start(struct object *object)
 	vector_object_setup(object, clown_ball_setup);
 	if ((object->parameter & 1u) == 0u)
 	{
-		object->kind = 0xC0u;
-		object->animation = 0x91u;
+		object->kind = KIND_KNIGHT_5;
+		object->animation = ANIMATION_RESTART | 0x11u;
 	}
 	object->y_speed = -0x40;
 	object->z_speed = 0x400;
-	object->state = 2u;
-	object->flags = 0x88u;
+	object->state = CLOWN_BALL_FALL_2;
+	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 }
 
 /* Falls and bursts on landing. */
 void clown_ball_fall(struct object *object)
 {
-	uint32_t landed = 0;
-
-	landed = vector_apply_gravity(object);
-	if (landed)
+	if (vector_apply_gravity(object))
 	{
-		object->kind = 4u;
-		object->animation = 0x80u;
+		object->kind = KIND_HIT_SPARKS;
+		object->animation = ANIMATION_RESTART;
 		object->state++;
 	}
 }
@@ -73,8 +70,8 @@ void clown_ball_fall(struct object *object)
 /* Takes the burst away when its animation ends. */
 void clown_ball_vanish(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }
 
 /* Sets up the clown on a ball: fighting at once, or posing out of play by its spawn's state. */
@@ -86,31 +83,31 @@ void clown_on_ball_start(struct object *object)
 	vector_object_setup(object, clown_on_ball_setup);
 	object->clown_on_ball.vanishes = 1u;
 	object->clown_on_ball.setup_count++;
-	object->behaviour = 0x7D3Eu;
+	object->behaviour = data_place(clown_on_ball_start_enemy_behaviour);
 	object->retarget_time = 0x10u;
 	clown_pose = clown_on_ball_poses;
 	parameter = object->parameter;
-	if ((int8_t)parameter >= 0)
+	if ((parameter & 0x80u) == 0u)
 	{
 		object->parameter = 0u;
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		return;
 	}
-	clown_pose += (int8_t)(parameter << 1) / 2;
+	clown_pose += parameter & 0x7Fu;
 	object->animation = clown_pose->animation;
-	object->attributes = (object->attributes & 0xCFu) | clown_pose->attributes;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | clown_pose->attributes;
 	object->parameter = 0u;
 	object->entrance_pending = 0xFFu;
 	object->enemy_class = -1;
 	object->state++;
 }
 
-/* Poses until it comes left of x 00E0, then fights. */
+/* Poses until it comes left of x 224, then fights. */
 void clown_on_ball_pose(struct object *object)
 {
 	if (object->x < 0xE0u)
 	{
-		object->enemy_class = 0;
+		object->enemy_class = ENEMY_CLASS_NONE;
 		object->entrance_pending = 0u;
 		object->state++;
 	}
@@ -119,16 +116,16 @@ void clown_on_ball_pose(struct object *object)
 /* Starts its strike. */
 void clown_on_ball_strike_swing(struct object *object)
 {
-	object->animation = 0x90u;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	object->action_step++;
 }
 
 /* Puts out the strike's hit box at its mark and goes back to the fight when the animation ends. */
 void clown_on_ball_strike(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 	{
-		if ((object->animation_flags & 2u) == 0u)
+		if ((object->animation_flags & ANIMATION_MARK) == 0u)
 		{
 			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
@@ -137,23 +134,20 @@ void clown_on_ball_strike(struct object *object)
 		return;
 	}
 	vector_set_hit_box(object, clown_on_ball_body_box);
-	object->state = 2u;
+	object->state = ENEMY_THINK;
 	object->timer = 0u;
 }
 
 /* Jumps: straight up when near its target, towards it when far. */
 void clown_on_ball_jump(struct object *object)
 {
-	uint16_t target_dx = 0;
-
-	object->animation = 0x90u;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	object->z_speed = 0x600;
-	target_dx = object->target_dx;
-	if (target_dx >= 0x20u)
+	if (object->target_dx >= 0x20u)
 	{
 		object->z_speed = 0x400;
 		object->x_speed = 0x180;
-		if ((int8_t)(object->target_direction - 0x40u) >= 0)
+		if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 			object->x_speed = -object->x_speed;
 	}
 	object->action_step++;
@@ -162,16 +156,10 @@ void clown_on_ball_jump(struct object *object)
 /* Falls with its hit box and goes back to the fight on landing. */
 void clown_on_ball_jump_fall(struct object *object)
 {
-	uint32_t landed = 0;
-	uint16_t z_speed = 0, next_z_speed = 0;
-
-	z_speed = object->z_speed;
-	next_z_speed = z_speed - 0x20u;
-	object->z_speed = next_z_speed;
-	landed = vector_check_landing(object);
-	if (landed == 0u)
+	object->z_speed -= 0x20u;
+	if (vector_check_landing(object) == 0u)
 	{
-		if ((object->animation_flags & 2u) == 0u)
+		if ((object->animation_flags & ANIMATION_MARK) == 0u)
 		{
 			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
@@ -180,17 +168,17 @@ void clown_on_ball_jump_fall(struct object *object)
 		return;
 	}
 	vector_set_hit_box(object, clown_on_ball_body_box);
-	object->state = 2u;
+	object->state = ENEMY_THINK;
 	object->timer = 0u;
 }
 
 /* Winds up for 32 frames. */
 void clown_on_ball_charge_wind_up(struct object *object)
 {
-	object->animation = 0x90u;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	object->timer = 0x20u;
 	object->action_step++;
-	if ((object->animation_flags & 2u) == 0u)
+	if ((object->animation_flags & ANIMATION_MARK) == 0u)
 	{
 		vector_set_hit_box(object, clown_on_ball_body_box);
 		return;
@@ -201,13 +189,9 @@ void clown_on_ball_charge_wind_up(struct object *object)
 /* Rolls at its target for 32 frames. */
 void clown_on_ball_charge(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 	{
-		if ((object->animation_flags & 2u) == 0u)
+		if ((object->animation_flags & ANIMATION_MARK) == 0u)
 		{
 			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
@@ -217,10 +201,10 @@ void clown_on_ball_charge(struct object *object)
 	}
 	object->timer = 0x20u;
 	object->x_speed = 0x200;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
-	if ((object->animation_flags & 2u) == 0u)
+	if ((object->animation_flags & ANIMATION_MARK) == 0u)
 	{
 		vector_set_hit_box(object, clown_on_ball_body_box);
 		return;
@@ -231,13 +215,9 @@ void clown_on_ball_charge(struct object *object)
 /* Turns round half the time and rolls on for 40 frames. */
 void clown_on_ball_charge_turn(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 	{
-		if ((object->animation_flags & 2u) == 0u)
+		if ((object->animation_flags & ANIMATION_MARK) == 0u)
 		{
 			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
@@ -249,7 +229,7 @@ void clown_on_ball_charge_turn(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->timer = 0x28u;
 	object->action_step++;
-	if ((object->animation_flags & 2u) == 0u)
+	if ((object->animation_flags & ANIMATION_MARK) == 0u)
 	{
 		vector_set_hit_box(object, clown_on_ball_body_box);
 		return;
@@ -260,24 +240,20 @@ void clown_on_ball_charge_turn(struct object *object)
 /* Stops and goes back to the fight. */
 void clown_on_ball_charge_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
 	object->x_speed = 0;
 	vector_set_hit_box(object, clown_on_ball_body_box);
-	object->state = 2u;
+	object->state = ENEMY_THINK;
 	object->timer = 0u;
 }
 
 /* Pauses (one of two animations) for a time by the game's rank. */
 void clown_on_ball_pause(struct object *object)
 {
-	object->animation = 0x86u;
+	object->animation = ANIMATION_RESTART | 6u;
 	if (ram.random_number & 1u)
-		object->animation = (object->animation + 1u) | 0x80u;
+		object->animation = (object->animation + 1u) | ANIMATION_RESTART;
 	object->timer = clown_on_ball_pause_waits_by_rank[ram.rank >> 3];
 	object->action_step++;
 }
@@ -285,13 +261,9 @@ void clown_on_ball_pause(struct object *object)
 /* Goes back to the fight. */
 void clown_on_ball_pause_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
@@ -300,11 +272,11 @@ void clown_on_ball_pause_end(struct object *object)
 /* Starts hopping away from its target, four hops. */
 void clown_on_ball_hop_away(struct object *object)
 {
-	object->animation = 0x90u;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	object->clown_on_ball.hops_left = 4u;
 	object->z_speed = 0x600;
 	object->x_speed = -0x80;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
@@ -312,21 +284,15 @@ void clown_on_ball_hop_away(struct object *object)
 /* Hops on until the fourth landing, staying within the screen, then goes back to the fight. */
 void clown_on_ball_hop(struct object *object)
 {
-	uint32_t landed = 0;
-	uint8_t hops_left = 0;
-
-	landed = vector_apply_gravity(object);
-	if (landed == 0u)
+	if (vector_apply_gravity(object) == 0u)
 	{
 		if (!X_BETWEEN(object->x, PAST_LEFT(0), PAST_RIGHT(0)))
 			object->x_speed = 0;
 		return;
 	}
-	hops_left = object->clown_on_ball.hops_left;
-	object->clown_on_ball.hops_left = hops_left - 1u;
-	if (hops_left == 1u)
+	if (--object->clown_on_ball.hops_left == 0u)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
@@ -335,20 +301,16 @@ void clown_on_ball_hop(struct object *object)
 		object->x_speed = 0;
 }
 
-/* Works out the x and y offsets (48E8-48E9, 48EA-48EB) of a point at angle A and radius B round a
-   centre. */
-void orbit_offset(uint16_t angle_and_radius)
+/* Works out the x and y offsets of a point at a given angle and radius round a centre. */
+void orbit_offset(uint8_t angle_2, uint8_t radius)
 {
-	uint8_t angle = 0, radius = 0, swap = 0;
-	uint8_t quadrant_bits = 0;
+	uint8_t swap = 0, quadrant_bits = 0;
 
-	angle = (uint8_t)(angle_and_radius >> 8);
-	radius = (uint8_t)angle_and_radius;
-	ram.orbit_angle_and_radius = angle_and_radius;
-	angle &= 0x3Fu;
-	ram.orbit_quarter_angle = angle;
-	ram.orbit_x_offset_low = (uint16_t)((uint32_t)orbit_cosines[angle] * radius) >> 8;
-	ram.orbit_y_offset_low = (uint16_t)((uint32_t)orbit_cosines[(int8_t)(0x3Fu - ram.orbit_quarter_angle)] * ram.orbit_radius) >> 8;
+	ram.orbit_quarter_angle = angle_2;
+	ram.orbit_angle_and_radius = (angle_2 << 8) | radius;
+	ram.orbit_quarter_angle &= 0x3Fu;
+	ram.orbit_x_offset_low = (orbit_cosines[ram.orbit_quarter_angle] * radius) >> 8;
+	ram.orbit_y_offset_low = (orbit_cosines[0x3F - ram.orbit_quarter_angle] * ram.orbit_radius) >> 8;
 	ram.orbit_x_offset_high = 0u;
 	ram.orbit_y_offset_high = 0u;
 	if ((ram.orbit_angle & 0x40u) != 0u)
@@ -357,7 +319,7 @@ void orbit_offset(uint16_t angle_and_radius)
 		ram.orbit_y_offset_low = ram.orbit_x_offset_low;
 		ram.orbit_x_offset_low = swap;
 	}
-	if ((int8_t)ram.orbit_angle < 0)
+	if ((ram.orbit_angle & 0x80u) != 0u)
 		ram.orbit_y_offset = -ram.orbit_y_offset;
 	quadrant_bits = ram.orbit_angle & 0xC0u;
 	if (quadrant_bits != 0u && quadrant_bits != 0xC0u)

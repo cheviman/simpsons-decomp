@@ -17,13 +17,13 @@ void game_over_phase(void)
 	ram.gauges_shown = 0u;
 	switch (ram.game_step & 0x7Fu)
 	{
-	case 0:
+	case GAME_OVER_START:
 		game_over_start();
 		return;
-	case 1:
+	case GAME_OVER_SHOW:
 		game_over_show();
 		return;
-	case 2:
+	case GAME_OVER_WAIT:
 		game_over_wait();
 		return;
 	}
@@ -33,11 +33,11 @@ void game_over_phase(void)
    screen darkened */
 void game_over_start(void)
 {
-	queue_job(1u);
+	queue_job(0u, 1u);
 	fill_bytes(palette_jobs, 0u, 0x200u);
-	ram.palette_request_kind = 2u;
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	palette_request(0xBu);
-	ram.palette_request_kind = 4u;
+	ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
 	palette_request(0x1E80u);
 	ram.game_step++;
 }
@@ -47,7 +47,7 @@ void game_over_show(void)
 {
 	if (ram.layer_clear_pending != 0u)
 		return;
-	ram.window_bank = 0x20u;
+	ram.window_bank = GAUGES_DATA;
 	game_over_draw();
 	ram.scene_timer = 0x180u;
 	ram.game_step++;
@@ -56,11 +56,7 @@ void game_over_show(void)
 /* Waits for scene_timer, then the game's end */
 void game_over_wait(void)
 {
-	uint16_t timer_before = 0;
-
-	timer_before = ram.scene_timer;
-	ram.scene_timer = timer_before - 1u;
-	if (timer_before != 1u)
+	if (--ram.scene_timer != 0u)
 		return;
 	game_finish();
 }
@@ -72,27 +68,23 @@ void game_finish(void)
 	uint32_t in_high_scores = 0;
 	uint16_t score = 0;
 	struct word_variable *score_address = NULL;
-	uint8_t scores_left = 0;
 
 	scroll_layer_a_by_lines(0u);
 	clear_sprites();
 	clear_tile_layers();
 	score_address = WORD_VARIABLE(ADDRESS(&ram.marge_score));
-	ram.finish_scores_left = 4u;
-	do
+	for (ram.finish_scores_left = 4u; ram.finish_scores_left != 0u; ram.finish_scores_left--)
 	{
 		score = score_address->value;
 		high_score_rank(&score, &in_high_scores);
 		if (in_high_scores)
 		{
 			reset_for_stage();
-			ram.mode_phase = 4u;
+			ram.mode_phase = NAME_ENTRY_PHASE;
 			ram.game_step = 0u;
 			return;
 		}
 		score_address = AFTER(score_address, 4);
-		scores_left = ram.finish_scores_left;
-		ram.finish_scores_left = scores_left - 1u;
-	} while (scores_left != 1u);
+	}
 	end_game();
 }

@@ -23,7 +23,7 @@ void vector_ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 	ask_sound_cpu_check(p_wait_left, p_answer);
 }
 
-/* Asks the sound program to check the sample ROMs (command FE88), without waiting. */
+/* Asks the sound program to check the sample ROMs, without waiting. */
 uint16_t start_sample_rom_check(void)
 {
 	uint8_t ignored_irq_read = 0;
@@ -33,7 +33,7 @@ uint16_t start_sample_rom_check(void)
 	return 0xFE88u;
 }
 
-/* Asks the sound program for the check of the sample ROM 1F (commands F585 and F484), waiting for each
+/* Asks the sound program for its check of the sample ROM this function is named for, waiting for each
    answer. */
 void check_sample_rom_1f(void)
 {
@@ -41,7 +41,7 @@ void check_sample_rom_1f(void)
 	send_sound_command_and_wait(0xF484u);
 }
 
-/* Asks the sound program for the check of the sample ROM 1D (commands F787 and F686), waiting for each
+/* Asks the sound program for its check of the sample ROM this function is named for, waiting for each
    answer. */
 void check_sample_rom_1d(void)
 {

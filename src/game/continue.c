@@ -25,15 +25,15 @@ void game_phase_check(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
-	case 0:
-	case 3:
-	case 4:
+	case GAME_START_PHASE:
+	case GAME_OVER_PHASE:
+	case NAME_ENTRY_PHASE:
 		game_phase_check_none();
 		return;
-	case 1:
+	case GAME_RUN_STEP:
 		check_players_out();
 		return;
-	case 2:
+	case GAME_CONTINUE_PHASE:
 		continue_screen();
 		return;
 	}
@@ -49,18 +49,18 @@ void game_phase_check_none(void)
    and the game's continue phase */
 void check_players_out(void)
 {
-	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
+	if (ram.marge_play_status == PLAY_STATUS_PLAYING || ram.homer_play_status == PLAY_STATUS_PLAYING || ram.bart_play_status == PLAY_STATUS_PLAYING || ram.lisa_play_status == PLAY_STATUS_PLAYING)
 		return;
-	queue_sound_always(0u);
-	queue_sound_always(0xA100u);
+	queue_sound_always(SOUND_STOP);
+	queue_sound_always(SONG_CONTINUE);
 	if (ram.hurry_up_out != 0u)
 	{
 		ram.hurry_up_out = 0u;
-		OBJECT(ram.hurry_up_object)->flags = 0u;
+		OBJECT(ram.hurry_up_object)->flags = OBJECT_FREE;
 	}
 	ram.hurry_up_frames = 0u;
 	ram.objects_frozen = 1u;
-	ram.mode_phase = 2u;
+	ram.mode_phase = GAME_CONTINUE_PHASE;
 }
 
 /* A frame of the continue screen: CONTINUE and its count, a second each 60 frames or each press; a
@@ -73,47 +73,44 @@ void continue_screen(void)
 	uint8_t player_number = 0, seconds = 0;
 	struct player_values *player_vars = NULL;
 
-	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
+	if (ram.marge_play_status == PLAY_STATUS_PLAYING || ram.homer_play_status == PLAY_STATUS_PLAYING || ram.bart_play_status == PLAY_STATUS_PLAYING || ram.lisa_play_status == PLAY_STATUS_PLAYING)
 	{
-		ram.window_bank = 0x20u;
+		ram.window_bank = GAUGES_DATA;
 		continue_end();
 		resume_stage_music();
-		ram.mode_phase = 1u;
+		ram.mode_phase = GAME_RUN_STEP;
 		ram.objects_frozen = 0u;
 		clear_text_layer();
 		return;
 	}
-	ram.window_bank = 0x20u;
+	ram.window_bank = GAUGES_DATA;
 	continue_draw();
-	player_record = PLAYER(player_records[(int8_t)(ram.continue_player << 1) / 2]);
-	ram.continue_frames++;
-	if (ram.continue_frames == 0x3Cu)
+	player_record = player_records[ram.continue_player];
+	if (++ram.continue_frames == 0x3Cu)
 	{
 		seconds = bcd_add8(0x99u, ram.continue_seconds);
 		if (seconds == 0x99u)
 		{
 			player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
-			player_number = 0u;
-			do
+			for (player_number = 0u; player_number < 4u; player_number++)
 			{
-				if (player_vars->state == 3u)
+				if (player_vars->state == PLAYER_CONTINUE_COUNTDOWN)
 				{
-					player_record = PLAYER(player_records[(int8_t)(player_number << 1) / 2]);
+					player_record = player_records[player_number];
 					countdown_address = PLAYER_COUNTERS(player_record->countdown);
 					countdown_address->seconds = 0u;
 					countdown_address->frames = 0u;
 					BYTE_VARIABLE(player_record->credit_given)->value = 0u;
-					player_vars->state = 4u;
+					player_vars->state = PLAYER_GAME_OVER;
 				}
 				player_vars = AFTER(player_vars, 1);
-				player_number++;
-			} while (player_number != 4u);
-			queue_sound_always(0u);
-			queue_sound_always(0x7F00u);
-			queue_sound_always(0x9200u);
+			}
+			queue_sound_always(SOUND_STOP);
+			queue_sound_always(SOUND_CONTINUE_OVER);
+			queue_sound_always(SONG_GAME_OVER);
 			ram.continue_seconds = 0u;
 			ram.continue_player = 0u;
-			ram.mode_phase = 3u;
+			ram.mode_phase = GAME_OVER_PHASE;
 			ram.game_step = 0u;
 			return;
 		}
@@ -123,7 +120,7 @@ void continue_screen(void)
 	if (((ELEMENT(ram.player_controls, 2) | ELEMENT(ram.player_controls, 6) | ELEMENT(ram.player_controls, 10) | ELEMENT(ram.player_controls, 14)) & BUTTON_ATTACK) == 0u)
 	{
 		if (ram.continue_seconds != ram.continue_seconds_heard)
-			queue_sound_always(0x501u);
+			queue_sound_always(SOUND_CONTINUE_COUNT);
 		ram.continue_seconds_heard = ram.continue_seconds;
 		return;
 	}
@@ -132,27 +129,25 @@ void continue_screen(void)
 	if (seconds == 0x99u)
 	{
 		player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
-		player_number = 0u;
-		do
+		for (player_number = 0u; player_number < 4u; player_number++)
 		{
-			if (player_vars->state == 3u)
+			if (player_vars->state == PLAYER_CONTINUE_COUNTDOWN)
 			{
-				player_record = PLAYER(player_records[(int8_t)(player_number << 1) / 2]);
+				player_record = player_records[player_number];
 				countdown_address = PLAYER_COUNTERS(player_record->countdown);
 				countdown_address->seconds = 0u;
 				countdown_address->frames = 0u;
 				BYTE_VARIABLE(player_record->credit_given)->value = 0u;
-				player_vars->state = 4u;
+				player_vars->state = PLAYER_GAME_OVER;
 			}
 			player_vars = AFTER(player_vars, 1);
-			player_number++;
-		} while (player_number != 4u);
-		queue_sound_always(0u);
-		queue_sound_always(0x7F00u);
-		queue_sound_always(0x9200u);
+		}
+		queue_sound_always(SOUND_STOP);
+		queue_sound_always(SOUND_CONTINUE_OVER);
+		queue_sound_always(SONG_GAME_OVER);
 		ram.continue_seconds = 0u;
 		ram.continue_player = 0u;
-		ram.mode_phase = 3u;
+		ram.mode_phase = GAME_OVER_PHASE;
 		ram.game_step = 0u;
 		return;
 	}
@@ -160,12 +155,11 @@ void continue_screen(void)
 	ram.continue_seconds = seconds;
 	countdown_address->seconds = seconds;
 	player_vars = PLAYER_VALUES(ADDRESS(&ram.player_variables));
-	player_number = 0u;
-	do
+	for (player_number = 0u; player_number < 4u; player_number++)
 	{
-		if (player_vars->state == 3u)
+		if (player_vars->state == PLAYER_CONTINUE_COUNTDOWN)
 		{
-			countdown_address = PLAYER_COUNTERS(PLAYER(player_records[(int8_t)(player_number << 1) / 2])->countdown);
+			countdown_address = PLAYER_COUNTERS(player_records[player_number]->countdown);
 			seconds = ram.continue_seconds;
 			if (seconds <= countdown_address->seconds)
 			{
@@ -174,9 +168,8 @@ void continue_screen(void)
 			}
 		}
 		player_vars = AFTER(player_vars, 1);
-		player_number++;
-	} while (player_number != 4u);
+	}
 	if (ram.continue_seconds != ram.continue_seconds_heard)
-		queue_sound_always(0x501u);
+		queue_sound_always(SOUND_CONTINUE_COUNT);
 	ram.continue_seconds_heard = ram.continue_seconds;
 }

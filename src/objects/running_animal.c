@@ -16,16 +16,16 @@ void running_animal_hit_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case RUNNING_ANIMAL_KNOCKED:
 		running_animal_knocked(object);
 		return;
-	case 1:
+	case RUNNING_ANIMAL_KNOCKED_AWAY:
 		running_animal_knocked_away(object);
 		return;
-	case 2:
+	case RUNNING_ANIMAL_KNOCKED_BACK:
 		running_animal_knocked_back(object);
 		return;
-	case 3:
+	case RUNNING_ANIMAL_GONE:
 		running_animal_gone();
 		return;
 	}
@@ -35,9 +35,9 @@ void running_animal_hit_steps(struct object *object)
 /* Knocked away: shows its knocked look and flies up the screen. */
 void running_animal_knocked(struct object *object)
 {
-	object->kind = 4u;
-	object->animation = (uint8_t)object->running_animal.look + 1u;
-	object->flags = 0x88u;
+	object->kind = KIND_HIT_SPARKS;
+	object->animation = object->running_animal.look + 1u;
+	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->y_speed = -0x300;
 	object->z_speed = 0x80;
 	object->zoom_x = 0x40u;
@@ -50,28 +50,20 @@ void running_animal_knocked(struct object *object)
 void running_animal_knocked_away(struct object *object)
 {
 	uint32_t no_floor = 0;
-	uint8_t floor_value = 0, value_ahead = 0;
-	uint16_t floor_cell = 0;
-	uint16_t zoom_x = 0, smaller_zoom = 0;
-	uint32_t zoom_x_halfword = 0;
+	uint8_t floor_value = 0, value_ahead = 0, smaller_zoom = 0;
 
-	object->flags = 0x98u;
-	zoom_x = ((object->zoom_x << 8) | object->zoom_y);
-	smaller_zoom = zoom_x - 0x101u;
-	if (smaller_zoom >= 0x2020u)
+	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
+	smaller_zoom = object->zoom_x - 1u;
+	if (smaller_zoom >= 0x20u)
 	{
-		zoom_x_halfword = smaller_zoom;
-		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
-		object->zoom_y = (uint8_t)zoom_x_halfword;
+		object->zoom_x = smaller_zoom;
+		object->zoom_y = smaller_zoom;
 	}
-	vector_floor_ahead_y(object, &floor_cell, &no_floor);
-	value_ahead = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)value_ahead >= 0)
+	vector_floor_ahead_y(object, &value_ahead, &no_floor);
+	if ((value_ahead & 0x80u) == 0u)
 		return;
-	floor_cell = 0u;
-	vector_floor_at_offset(object, &floor_cell, &no_floor);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
+	vector_floor_at_offset(object, 0u, &floor_value, &no_floor);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3);
 	object->y_speed = 0;
 	object->z_speed = -0x80;
 	object->action_step++;
@@ -80,29 +72,27 @@ void running_animal_knocked_away(struct object *object)
 /* Grows back and, on landing at full size, runs off again. */
 void running_animal_knocked_back(struct object *object)
 {
-	uint32_t landed = 0;
-	uint16_t bigger_zoom = 0;
+	uint8_t bigger_zoom = 0;
 
-	object->flags = 0x98u;
-	bigger_zoom = ((object->zoom_x << 8) | object->zoom_y) + 0x101u;
-	if (bigger_zoom <= 0x4040u)
+	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
+	bigger_zoom = object->zoom_x + 1u;
+	if (bigger_zoom <= 0x40u)
 	{
-		object->zoom_x = (uint8_t)(bigger_zoom >> 8);
-		object->zoom_y = (uint8_t)bigger_zoom;
+		object->zoom_x = bigger_zoom;
+		object->zoom_y = bigger_zoom;
 	}
 	object->z_speed -= 0x10u;
-	landed = vector_check_landing(object);
-	if (landed == 0u || ((object->zoom_x << 8) | object->zoom_y) < 0x4040u)
+	if (vector_check_landing(object) == 0u || object->zoom_x < 0x40u)
 	{
 		running_animal_gone();
 		return;
 	}
-	object->kind = (uint8_t)(object->running_animal.look >> 8);
-	object->animation = 0x80u;
+	object->kind = object->running_animal.look >> 8;
+	object->animation = ANIMATION_RESTART;
 	object->x_speed = 0x200;
 	if (object->x < 0xE0u)
 		object->x_speed = -object->x_speed;
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	object->action_step++;
 	face_movement(object);
 }
@@ -115,49 +105,37 @@ void running_animal_gone(void)
 /* Sets an animal up by its spawn's state: its kind, look, timings, and runs it in from its side. */
 void running_animal_start(struct object *object)
 {
-	uint8_t kind = 0;
 	const struct running_animal *running_animal = NULL;
-	uint16_t kind_2 = 0, attributes = 0, wait = 0, screen_x = 0, x_speed = 0;
 
 	vector_object_setup(object, running_animal_setup);
-	running_animal = &running_animals[(int8_t)(object->parameter << 2) / 4];
-	kind_2 = ((running_animal->kind << 8) | running_animal->animation);
-	kind = (uint8_t)(kind_2 >> 8);
-	object->running_animal.look = kind_2;
-	object->kind = kind;
-	attributes = ((running_animal->attributes << 8) | running_animal->quiet);
-	object->attributes = attributes >> 8;
-	object->running_animal.quiet = attributes;
-	wait = ((running_animal_timings[(int8_t)(object->parameter << 1) / 2].wait << 8) | running_animal_timings[(int8_t)(object->parameter << 1) / 2].fast);
-	object->running_animal.stop_frames = (uint8_t)(wait >> 8);
-	object->running_animal.fast = (uint8_t)wait;
-	object->flags = 0x80u;
+	running_animal = &running_animals[object->parameter];
+	object->kind = running_animal->kind;
+	object->running_animal.look = (object->kind << 8) | running_animal->animation;
+	object->attributes = running_animal->attributes;
+	object->running_animal.quiet = running_animal->quiet;
+	object->running_animal.stop_frames = running_animal_timings[object->parameter].wait;
+	object->running_animal.fast = running_animal_timings[object->parameter].fast;
+	object->flags = OBJECT_SHOWN;
 	object->carried = 0u;
 	object->timer = 0x40u;
 	object->running_animal.stops_left = 2u;
 	object->x_speed = 0x100;
-	screen_x = object->x;
-	if (screen_x >= 0xE0u)
+	if (object->x >= 0xE0u)
 		object->x_speed = -object->x_speed;
-	x_speed = object->x_speed;
-	object->running_animal.run_speed = x_speed;
+	object->running_animal.run_speed = object->x_speed;
 	object->state++;
 }
 
 /* Runs for 64 frames, then stops for its stop time. */
 void running_animal_run(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->timer = object->running_animal.stop_frames;
-		object->flags = 0xC0u;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->attack = 0xFFu;
 		object->x_speed = 0;
-		object->animation = 0x81u;
+		object->animation = ANIMATION_RESTART | 1u;
 		object->state++;
 	}
 }
@@ -165,37 +143,29 @@ void running_animal_run(struct object *object)
 /* After its stop, runs again; after its second run it runs off for good. */
 void running_animal_stop(struct object *object)
 {
-	uint8_t timer = 0, stops_left = 0;
-	uint16_t run_speed = 0;
-
 	if (object->carried != 0u)
 	{
 		running_animal_idle();
 		return;
 	}
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 	{
 		running_animal_idle();
 		return;
 	}
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	object->timer = 0x40u;
-	object->attack = 0u;
-	object->kind = (uint8_t)(object->running_animal.look >> 8);
-	object->animation = 0x80u;
-	run_speed = object->running_animal.run_speed;
-	object->x_speed = run_speed;
-	stops_left = object->running_animal.stops_left;
-	object->running_animal.stops_left = stops_left - 1u;
-	if (stops_left != 1u)
+	object->attack = HIT_NONE;
+	object->kind = object->running_animal.look >> 8;
+	object->animation = ANIMATION_RESTART;
+	object->x_speed = object->running_animal.run_speed;
+	if (--object->running_animal.stops_left != 0u)
 	{
 		object->state--;
 		running_animal_idle();
 		return;
 	}
-	object->state = 7u;
+	object->state = RUNNING_ANIMAL_IDLE;
 }
 
 /* Does nothing. */
@@ -207,22 +177,22 @@ void running_animal_idle(void)
 void running_animal_picked_up(struct object *object)
 {
 	object->carried = 1u;
-	object->flags = 0x80u;
-	object->kind = 4u;
-	object->animation = (uint8_t)object->running_animal.look;
+	object->flags = OBJECT_SHOWN;
+	object->kind = KIND_HIT_SPARKS;
+	object->animation = object->running_animal.look;
 	object->state--;
 }
 
-/* Thrown: yelps (sound 5F00) unless quiet, at half speed unless fast, with its hit box. */
+/* Thrown: yelps unless quiet, at half speed unless fast, with its hit box, hurting enemies. */
 void running_animal_thrown(struct object *object)
 {
 	if (object->running_animal.quiet == 0u)
-		vector_queue_sound(0x5F00u);
+		vector_queue_sound(SOUND_ANIMAL_THROWN);
 	if (object->running_animal.fast == 0u)
-		object->x_speed = (int16_t)object->x_speed >> 1;
-	object->flags = 0x88u;
+		object->x_speed = object->x_speed >> 1;
+	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->carried = 0u;
-	object->animation = (uint8_t)object->running_animal.look + 1u;
+	object->animation = object->running_animal.look + 1u;
 	vector_set_hit_box(object, running_animal_thrown_box);
 	object->state++;
 	running_animal_hurt_enemies(object);
@@ -237,13 +207,9 @@ void running_animal_hurt_enemies(struct object *object)
 /* Lands from the throw back in its own look, and is knocked away. */
 void running_animal_land(struct object *object)
 {
-	uint16_t old_y = 0, new_y = 0;
-
-	object->kind = (uint8_t)(object->running_animal.look >> 8);
-	object->animation = 0x80u;
-	object->state = 0xFEu;
-	old_y = object->y;
-	new_y = old_y + 2u;
-	object->y = new_y;
-	object->animation_flags = 0x80u;
+	object->kind = object->running_animal.look >> 8;
+	object->animation = ANIMATION_RESTART;
+	object->state = RUNNING_ANIMAL_HIT_STEPS;
+	object->y += 2;
+	object->animation_flags = ANIMATION_DRAW_NOW;
 }

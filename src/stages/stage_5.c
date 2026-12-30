@@ -16,31 +16,31 @@ void step_stage_5(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
-	case 0:
+	case STAGE_5_SETUP:
 		stage_5_setup();
 		return;
-	case 1:
+	case STAGE_5_TITLE:
 		stage_5_title();
 		return;
-	case 2:
+	case STAGE_5_BEGIN:
 		stage_5_begin();
 		return;
-	case 3:
+	case STAGE_5_OPENING:
 		stage_5_opening();
 		return;
-	case 4:
+	case STAGE_5_PLAY:
 		stage_5_play();
 		return;
-	case 5:
+	case STAGE_5_OVER:
 		stage_5_over();
 		return;
-	case 6:
+	case STAGE_5_EXIT:
 		stage_5_exit();
 		return;
-	case 7:
+	case STAGE_5_CLOSING_SCENE:
 		stage_5_closing_scene();
 		return;
-	case 8:
+	case STAGE_5_END_PHASE:
 		stage_5_end_phase();
 		return;
 	}
@@ -55,17 +55,17 @@ void stage_5_setup(void)
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	queue_sound_always(0u);
-	ram.window_bank = 0x13u;
+	queue_sound_always(SOUND_STOP);
+	ram.window_bank = STAGES_DATA;
 	ram.stage_record_entry = stage_slots[6].record;
 	set_step_scene();
 	ram.step_phase++;
 }
 
-/* Stage 5's title card, run by bank 13 */
+/* Runs stage 5's title card. */
 void stage_5_title(void)
 {
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -75,19 +75,19 @@ void stage_5_begin(void)
 {
 	set_scroll_x(0u);
 	set_scroll_y(0u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF88u);
-	ram.palette_request_kind = 2u;
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	palette_request(0xFu);
 	play_stage_music();
 	blank_screen();
-	ram.map_scene = 0x89u;
+	ram.map_scene = MAP_STAGE_5;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns_with_floor_map(0x2Cu);
-	draw_layer_columns(0x12Cu);
+	draw_layer_columns_with_floor_map(0u, 0x2Cu);
+	draw_layer_columns(1u, 0x2Cu);
 	start_stage_objects();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
@@ -129,32 +129,30 @@ void stage_5_exit(void)
 	update_players();
 }
 
-/* Stage 5's closing story script for the actor (bank 1F) until it clears scene_running */
+/* Runs stage 5's closing story script for the actor until it clears scene_running, then moves to the
+   next phase. */
 void stage_5_closing_scene(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	story_stage_5_end();
 	if (ram.scene_running == 0u)
 	{
 		ram.scene_running = 1u;
 		ram.step_phase++;
 	}
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
 
-/* Stage 5's end, the players walking off (bank 12), which a button skips after F0 frames; then the next
-   step */
+/* Stage 5's end, the players walking off, which a button can skip through check_skip with 240 frames;
+   then moves to the next game step. */
 void stage_5_end_phase(void)
 {
-	uint32_t skipped = 0;
-
-	skipped = check_skip(0xF0u);
-	if (skipped)
+	if (check_skip(0xF0u))
 	{
-		queue_sound_always(0u);
+		queue_sound_always(SOUND_STOP);
 		ram.game_step++;
 		ram.step_phase = 0u;
 		ram.step_subphase = 0u;
@@ -162,11 +160,11 @@ void stage_5_end_phase(void)
 		return;
 	}
 	ram.scene_running = 1u;
-	ram.window_bank = 0x12u;
+	ram.window_bank = SCENES_DATA;
 	stage_5_end();
 	if (ram.scene_running != 0u)
 		return;
-	queue_sound_always(0u);
+	queue_sound_always(SOUND_STOP);
 	ram.game_step++;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;

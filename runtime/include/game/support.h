@@ -18,11 +18,11 @@
  *    variable. The program's data, below, is in the computer's order too (data_record and the loader of the tables,
  *    game_program.c). The build turns strict aliasing off for this code.
  *
- *    The program's data is its assets' (game/assets.h), read through the bank the game chose, as the program reads it: a
- *    table the C reads by name is NAME[i], a copy the loader makes of it with each element in the computer's byte order
- *    (src/table.c's registry gives its place and the width of its elements); a place the program keeps in its
- *    variables (a pointer into its data) is one data_at() finds through the bank, and DATA16(place) reads the data
- *    there as the program has it, the high byte first.
+ *    The program's data is its assets' (game/assets.h). A table the C reads by name is NAME[i], a copy the loader makes of
+ *    it with each element in the computer's byte order, or with a pointer to what each says the place of (src/table.c's
+ *    registries give their places and what their elements are). What the program keeps the place of in its variables, or in
+ *    another record, is read by that place, and the C says whose data it is of where that takes more than the place:
+ *    LIST_OF(TEXT_DATA, uint8_t, place). No read depends on which bank the game's variables say is chosen.
  *
  *    The screen is game/screen.h's: the game puts a tile, a colour, a scroll on it by the numbers it knows them by.
  */
@@ -118,11 +118,12 @@ struct game_across16
 
 /* ---- the program's data ---- */
 
-/* The data at a place the program holds, through the bank the game chose: the assets' byte there, or the memory's where
-   the place is one of the memory's. Where the assets have none (the program's code), the program stops */
+/* The data at a place the program holds: the assets' byte there, or the memory's where the place is one of the memory's.
+   The places of 6000-7FFF are of many data, those of each of the program's banks: a read of them says whose (DATA_OF,
+   LIST_OF), and what reads one without saying it stops the program, as where the assets have none (the program's code) */
 const uint8_t *data_at(uint32_t place);
 
-/* The same for a place from MEMORY_DATA on, NULL where the assets have none */
+/* The same for a place from MEMORY_DATA on, NULL where the assets have none and at 6000-7FFF */
 const uint8_t *program_data(uint32_t place);
 
 static inline uint32_t data8(uint32_t place)
@@ -135,20 +136,34 @@ static inline uint32_t data16(uint32_t place)
 	return (uint32_t)*data_at(place) << 8 | *data_at((place + 1u) & 0xFFFFu);
 }
 
-/* A record of the program's data at a place the program holds: its 'size' bytes in the computer's order, as the
-   memory's structures. The pointer lasts, but to a word of the memory's */
+/* A record of the program's data that is always there (8000-FFFF), at a place the program holds: its 'size' bytes in the
+   computer's order, as the memory's structures. The pointer lasts, but to a word of the memory's */
 const void *data_record(uint32_t place, uint32_t size);
 
 /* The same where the C goes on from it to the ones after it, or before it: the program's data only */
 const void *data_list(uint32_t place, uint32_t size);
 #define DATA_LIST(type, place) ((const type *)data_list((place), (uint32_t)sizeof(type)))
 
+/* The same of a place that can be one of 6000-7FFF: 'data' says which of the program's data that has there, by its number
+   (ram.h names them), DATA_ALWAYS_THERE that it is of 8000-FFFF */
+#define DATA_ALWAYS_THERE 0xFFFFFFFFu
+const void *data_record_of(uint32_t data, uint32_t place, uint32_t size);
+const void *data_list_of(uint32_t data, uint32_t place, uint32_t size);
+#define DATA_OF(data, type, place) ((const type *)data_record_of((data), (place), (uint32_t)sizeof(type)))
+#define LIST_OF(data, type, place) ((const type *)data_list_of((data), (place), (uint32_t)sizeof(type)))
+
+/* ... of the same data a pointer the C has is into: a record that holds the place of another */
+const void *data_record_beside(const void *pointer, uint32_t place, uint32_t size);
+#define DATA_BESIDE(pointer, type, place) \
+	((const type *)data_record_beside((pointer), (place), (uint32_t)sizeof(type)))
+
 /* The place the program holds for the byte of its data a pointer is at, one data_list gave or one gone on from it: what
    the game's state keeps of where it is in the data, as a story's script */
 uint16_t data_place(const void *pointer);
 
 /* A record where such a pointer is: a child's record in a story's script */
-#define DATA_AT(type, pointer) ((const type *)data_record(data_place(pointer), (uint32_t)sizeof(type)))
+const void *data_record_at(const void *pointer, uint32_t size);
+#define DATA_AT(type, pointer) ((const type *)data_record_at((pointer), (uint32_t)sizeof(type)))
 
 /* A word of the program's data in a list of bytes: its high byte is the first */
 static inline uint32_t data_word(const uint8_t *bytes)
@@ -176,12 +191,28 @@ typedef struct
 extern const game_table game_tables[];
 extern const size_t game_table_count;
 
+/* A table of the program's whose entries are places of its data, which the C has as pointers: its name, its place, the
+   pointer the loader sets to them, which data those of 6000-7FFF are of, the bytes of what each is at, and whether others
+   follow it there (data_list) */
+typedef struct
+{
+	const char *name;
+	uint32_t place;
+	const void **data;
+	uint32_t of;
+	uint32_t element;
+	bool list;
+} game_pointer_table;
+
+extern const game_pointer_table game_pointer_tables[];
+extern const size_t game_pointer_table_count;
+
 /* A table read with another width than its elements': 'offset' bytes into it, as the program has it */
 #define TABLE8(table, offset)  DATA8(table##_ADDRESS + (offset))
 #define TABLE16(table, offset) DATA16(table##_ADDRESS + (offset))
 
-/* The start of the banks' window (6000-7FFF), whatever bank the game chose: where it reads data each bank holds at the
-   same place (an animation bank's set index), in the bank it chose by a table */
+/* The start of the banks' window (6000-7FFF): where it reads data each bank holds at the same place (an animation bank's
+   set index), of the bank a table gives */
 #define BANK_WINDOW 0x6000u
 
 /* A place in the 256-byte page 'base' points into, 'low' bytes from its start */
@@ -483,7 +514,6 @@ void stop_frames(void);
 void game_entry(void);              /* the start: it does not come back */
 void game_frame_routine(void);      /* each frame's, from start_frames to stop_frames */
 void game_sprites_taken(void);      /* each time the screen has taken the sprites */
-uint32_t game_data_bank(void);      /* the bank whose data the program sees at 6000-7FFF */
 
 /* ---- what the runtime does in the game's place (runtime/replaced.txt, runtime/src/native_calls.c) ---- */
 

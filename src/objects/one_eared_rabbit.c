@@ -11,43 +11,44 @@
  */
 #include "game.h"
 
-/* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
+/* Sets up the one-eared rabbit: with a zero parameter it fights at once, otherwise it walks out of a
+   door first. */
 void one_eared_rabbit_start(struct object *object)
 {
 	vector_object_setup(object, one_eared_rabbit_setup);
 	object->one_eared_rabbit.vanishes = 1u;
 	object->one_eared_rabbit.setup_count++;
-	object->behaviour = 0x7CE6u;
+	object->behaviour = data_place(one_eared_rabbit_behaviour);
 	object->retarget_time = 0x10u;
 	if (object->parameter == 0u)
 	{
 		object->parameter = 0u;
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		return;
 	}
-	object->flags = 0x80u;
-	object->attributes = 0x20u;
+	object->flags = OBJECT_SHOWN;
+	object->attributes = OBJECT_PRIORITY_2;
 	object->state++;
 }
 
-/* Runs the kind 98 enemy's walk out of the door by its substep. */
+/* Runs the one-eared rabbit's walk out of the door, one step at a time. */
 void one_eared_rabbit_entrance_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case ONE_EARED_RABBIT_ENTRANCE_SHOW:
 		one_eared_rabbit_entrance_show(object);
 		return;
-	case 1:
+	case ONE_EARED_RABBIT_ENTRANCE_NEXT:
 		one_eared_rabbit_entrance_next(object);
 		return;
-	case 2:
+	case ONE_EARED_RABBIT_ENTRANCE_WAIT:
 		one_eared_rabbit_entrance_wait(object);
 		return;
-	case 3:
+	case ONE_EARED_RABBIT_ENTRANCE_WALK:
 		one_eared_rabbit_entrance_walk(object);
 		return;
-	case 4:
+	case ONE_EARED_RABBIT_ENTRANCE_REACH_FLOOR:
 		one_eared_rabbit_entrance_reach_floor(object);
 		return;
 	}
@@ -57,9 +58,9 @@ void one_eared_rabbit_entrance_steps(struct object *object)
 void one_eared_rabbit_entrance_show(struct object *object)
 {
 	object->timer = 0x40u;
-	object->z = 4u;
-	object->animation = 0x86u;
-	object->floor_z = 0u;
+	object->z = 4;
+	object->animation = ANIMATION_RESTART | 6u;
+	object->floor_z = 0;
 	object->parameter = 0u;
 	object->action_step++;
 }
@@ -73,11 +74,7 @@ void one_eared_rabbit_entrance_next(struct object *object)
 /* Waits 64 frames in the doorway. */
 void one_eared_rabbit_entrance_wait(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->timer = 0x20u;
 		object->action_step++;
@@ -87,14 +84,10 @@ void one_eared_rabbit_entrance_wait(struct object *object)
 /* After 32 frames more, walks out. */
 void one_eared_rabbit_entrance_walk(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->y_speed = -0x100;
-		object->animation = 0x81u;
+		object->animation = ANIMATION_RESTART | 1u;
 		object->action_step++;
 	}
 }
@@ -104,26 +97,23 @@ void one_eared_rabbit_entrance_reach_floor(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t floor_value = 0;
-	uint16_t floor_cell = 0;
 
-	floor_cell = 0u;
-	vector_floor_at_offset(object, &floor_cell, &no_floor);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)floor_value >= 0)
+	vector_floor_at_offset(object, 0u, &floor_value, &no_floor);
+	if ((floor_value & 0x80u) == 0u)
 	{
-		object->flags = 0xC0u;
-		object->state = 2u;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+		object->state = ENEMY_THINK;
 	}
 }
 
 /* Steps back from its target for 32 frames. */
 void one_eared_rabbit_step_back(struct object *object)
 {
-	object->animation = 0x87u;
+	object->animation = ANIMATION_RESTART | 7u;
 	face_target(object);
 	object->timer = 0x20u;
 	object->x_speed = 0x80;
-	if ((object->attributes & 0x40u) != 0u)
+	if ((object->attributes & OBJECT_FACES_LEFT) != 0u)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
@@ -131,20 +121,16 @@ void one_eared_rabbit_step_back(struct object *object)
 /* Goes back to the fight. */
 void one_eared_rabbit_step_back_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	object->state = 2u;
+	object->state = ENEMY_THINK;
 	object->timer = 0u;
 }
 
 /* Starts its strike facing the target. */
 void one_eared_rabbit_strike_swing(struct object *object)
 {
-	object->animation = 0x90u;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	face_target(object);
 	object->action_step++;
 }
@@ -152,7 +138,7 @@ void one_eared_rabbit_strike_swing(struct object *object)
 /* At the strike's mark, puts out its hit box. */
 void one_eared_rabbit_strike_hit(struct object *object)
 {
-	if ((object->animation_flags & 2u) == 0u)
+	if ((object->animation_flags & ANIMATION_MARK) == 0u)
 		return;
 	vector_set_hit_box(object, one_eared_rabbit_strike_hit_box);
 	object->action_step++;
@@ -169,9 +155,9 @@ void one_eared_rabbit_strike_recover(struct object *object)
 /* When the animation ends, goes back to the fight. */
 void one_eared_rabbit_strike_end(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}

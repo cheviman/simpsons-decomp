@@ -17,24 +17,24 @@ void game_mode_frame(void)
 {
 	next_random();
 	ram.gauges_shown = 1u;
-	ram.window_bank = 0x20u;
+	ram.window_bank = GAUGES_DATA;
 	gauges_count_delays();
 	count_players_in_game();
 	switch (ram.mode_phase & 0x7Fu)
 	{
-	case 0:
+	case GAME_START_PHASE:
 		game_start_phase();
 		break;
-	case 1:
+	case GAME_RUN_STEP:
 		game_run_step();
 		break;
-	case 2:
+	case GAME_CONTINUE_PHASE:
 		game_continue_phase();
 		break;
-	case 3:
+	case GAME_OVER_PHASE:
 		game_over_phase();
 		break;
-	case 4:
+	case NAME_ENTRY_PHASE:
 		name_entry_phase();
 		break;
 	}
@@ -48,10 +48,10 @@ void game_start_phase(void)
 	ram.gauges_shown = 0u;
 	switch (ram.game_step & 0x7Fu)
 	{
-	case 0:
+	case GAME_START_CLEAR:
 		game_start_clear();
 		return;
-	case 1:
+	case GAME_START_PALETTES:
 		game_start_palettes();
 		return;
 	}
@@ -63,10 +63,10 @@ void game_start_clear(void)
 	if (ram.layer_clear_pending != 0u)
 		return;
 	scroll_layer_a_by_lines(0u);
-	queue_job(0u);
+	queue_job(0u, 0u);
 	clear_sprites();
 	reset_for_game();
-	queue_sound_always(0u);
+	queue_sound_always(SOUND_STOP);
 	ram.game_step++;
 }
 
@@ -76,12 +76,12 @@ void game_start_palettes(void)
 {
 	if (ram.layer_clear_pending != 0u)
 		return;
-	ram.palette_request_kind = 3u;
+	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 	palette_request(0u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF00u);
 	ram.mode_phase++;
-	ram.game_step = 0u;
+	ram.game_step = STEP_PORTRAITS;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
@@ -93,55 +93,55 @@ void game_run_step(void)
 {
 	switch (ram.game_step & 0x7Fu)
 	{
-	case 0:
+	case STEP_PORTRAITS:
 		step_portraits();
 		return;
-	case 1:
+	case STEP_STORY_1:
 		step_story_1();
 		return;
-	case 2:
+	case STEP_STAGE_1:
 		step_stage_1();
 		return;
-	case 3:
+	case STEP_BONUS_1:
 		step_bonus_1();
 		return;
-	case 4:
+	case STEP_STAGE_2:
 		step_stage_2();
 		return;
-	case 5:
+	case STEP_STORY_2:
 		step_story_2();
 		return;
-	case 6:
+	case STEP_STAGE_3_FOREST:
 		step_stage_3_forest();
 		return;
-	case 7:
+	case STEP_STAGE_3_CEMETERY:
 		step_stage_3_cemetery();
 		return;
-	case 8:
+	case STEP_STAGE_4:
 		step_stage_4();
 		return;
-	case 9:
+	case STEP_STAGE_5:
 		step_stage_5();
 		return;
-	case 0xA:
+	case STEP_STORY_3:
 		step_story_3();
 		return;
-	case 0xB:
+	case STEP_STAGE_6:
 		step_stage_6();
 		return;
-	case 0xC:
+	case STEP_BONUS_2:
 		step_bonus_2();
 		return;
-	case 0xD:
+	case STEP_STAGE_7:
 		step_stage_7();
 		return;
-	case 0xE:
+	case STEP_STORY_4:
 		step_story_4();
 		return;
-	case 0xF:
+	case STEP_STAGE_8:
 		step_stage_8();
 		return;
-	case 0x10:
+	case STEP_ENDING:
 		step_ending();
 		return;
 	}
@@ -156,7 +156,7 @@ void end_game(void)
 	uint8_t players_left = 0;
 	struct byte_variable *status = NULL;
 
-	ram.mode_step = 0u;
+	ram.mode_step = ATTRACT_OPENING_SCENE;
 	ram.mode_phase = 0u;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
@@ -165,30 +165,28 @@ void end_game(void)
 	ram.players_going_on = 0u;
 	status = BYTE_VARIABLE(ADDRESS(&ram.marge_play_status));
 	values = PLAYER_VALUES(ADDRESS(&ram.player_variables));
-	players_left = 4u;
-	do
+	for (players_left = 4u; players_left != 0u; players_left--)
 	{
-		if (status->value == 2u)
+		if (status->value == PLAY_STATUS_PLAYING)
 		{
 			values->kept_life = 0x28u;
 			ram.players_going_on++;
 		}
 		status = AFTER(status, 1);
 		values = AFTER(values, 1);
-		players_left--;
-	} while (players_left != 0u);
+	}
 	if (ram.players_going_on != 0u)
 	{
 		reset_for_game();
-		ram.palette_request_kind = 1u;
+		ram.palette_request_kind = PALETTE_REQUEST_SETS;
 		palette_request(0xF00u);
-		ram.game_mode = 2u;
-		ram.mode_phase = 1u;
+		ram.game_mode = MODE_GAME;
+		ram.mode_phase = GAME_RUN_STEP;
 		ram.game_step = 1u;
 		return;
 	}
 	reset_for_play();
-	ram.game_mode = 1u;
+	ram.game_mode = MODE_ATTRACT;
 	ram.marge_state = 0u;
 	ram.homer_state = 0u;
 	ram.bart_state = 0u;

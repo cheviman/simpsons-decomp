@@ -11,11 +11,11 @@
  */
 #include "game.h"
 
-/* Sets up the kind B3 object, good for six hits. */
+/* Sets up Kent Brockman, good for six hits. */
 void kent_brockman_start(struct object *object)
 {
 	vector_object_setup(object, kent_brockman_setup);
-	object->attributes = (object->attributes & 0xCFu) | 0x20u;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	object->kent_brockman.hits_left = 6u;
 	object->state++;
 }
@@ -23,20 +23,16 @@ void kent_brockman_start(struct object *object)
 /* Takes a hit, showing the animation of the hits left; the sixth breaks it for good. */
 void kent_brockman_wait_hit(struct object *object)
 {
-	uint8_t hits_left = 0;
-
-	if ((object->flags & 0x20u) == 0u)
+	if ((object->flags & OBJECT_WAS_HIT) == 0u)
 		return;
-	hits_left = object->kent_brockman.hits_left;
-	object->kent_brockman.hits_left = hits_left - 1u;
-	if (hits_left == 1u)
+	if (--object->kent_brockman.hits_left == 0u)
 	{
-		object->animation = 0x83u;
-		object->state = 4u;
+		object->animation = ANIMATION_RESTART | 3u;
+		object->state = KENT_BROCKMAN_BROKEN;
 		return;
 	}
-	object->animation = kent_brockman_damage_animations[(int8_t)(object->kent_brockman.hits_left)];
-	object->flags = 0x80u;
+	object->animation = kent_brockman_damage_animations[object->kent_brockman.hits_left];
+	object->flags = OBJECT_SHOWN;
 	object->timer = 0x20u;
 	object->state++;
 }
@@ -44,13 +40,9 @@ void kent_brockman_wait_hit(struct object *object)
 /* After 32 frames goes back to its standing animation. */
 void kent_brockman_hit_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->animation = 0x80u;
+		object->animation = ANIMATION_RESTART;
 		object->timer = 0x40u;
 		object->state++;
 	}
@@ -59,17 +51,13 @@ void kent_brockman_hit_end(struct object *object)
 /* After 64 frames waits for the next hit. */
 void kent_brockman_rest(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 	{
 		kent_brockman_broken();
 		return;
 	}
-	object->flags = 0xC0u;
-	object->state = 1u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+	object->state = KENT_BROCKMAN_WAIT_HIT;
 	kent_brockman_broken();
 }
 

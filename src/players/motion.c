@@ -16,81 +16,73 @@
    its life in its record. */
 void player_check_motion(struct object *player)
 {
-	uint32_t floor_at_height = 0, floor_below_height = 0, floor_compare_overflow = 0;
-	uint8_t floor_value = 0, next_x_high = 0, next_x_low = 0;
-	uint16_t floor_cell = 0, right_limit = 0;
+	int16_t next_x = 0, floor_cell = 0;
+	uint32_t floor_at_height = 0, floor_below_height = 0, floor_compare_overflow = 0, moved_y = 0, moved_x = 0;
+	uint8_t floor_value = 0;
 	struct object *mover = NULL;
 	struct player_values *player_vars = NULL;
-	uint16_t x_speed = 0;
-	uint32_t moved_y = 0, moved_x = 0;
 
-	if ((int8_t)player->player.teamed >= 0)
+	if (player->player.teamed >= 0)
 		mover = player;
 	else
 		mover = OBJECT(player->player.partner);
-	moved_y = (((uint32_t)player->y << 8) | player->y_fraction) + player->y_speed;
+	moved_y = (((uint16_t)player->y << 8) | player->y_fraction) + player->y_speed;
 	if ((int16_t)(((moved_y >> 8) & 0xFF00u) | (uint8_t)(moved_y >> 8)) < 0x98)
 	{
 		player->y_speed = 0;
 		mover->y_speed = 0;
 	}
-	moved_x = (((uint32_t)player->x << 8) | player->x_fraction) + player->x_speed;
-	next_x_high = (uint8_t)((uint16_t)(moved_x >> 8) >> 8);
-	next_x_low = (uint8_t)(moved_x >> 8);
+	moved_x = ((player->x << 8) | player->x_fraction) + player->x_speed;
+	next_x = moved_x >> 8;
 	if (player->vitality == 0u)
 	{
-		if ((int16_t)((next_x_high << 8) | next_x_low) >= 0x5A)
+		if (next_x >= 0x5A)
 		{
-			right_limit = 0x140u;
+			ram.player_x_limit = 0x140;
 			if (player->vitality != 0u)
 			{
-				if (ram.scene == 4u)
-					right_limit = 0x150u;
+				if (ram.scene == SCENE_CEMETERY)
+					ram.player_x_limit = 0x150;
 			}
 			else
-				right_limit += 0x26u;
-			ram.player_x_limit = right_limit;
-			if ((int16_t)ram.player_x_limit < (int16_t)((next_x_high << 8) | next_x_low))
+				ram.player_x_limit += 0x26;
+			if (ram.player_x_limit < next_x)
 				player->x_speed = 0;
 		}
 		else
 			player->x_speed = 0;
 	}
-	else if ((int16_t)((next_x_high << 8) | next_x_low) >= 0x70)
+	else if (next_x >= 0x70)
 	{
-		right_limit = 0x140u;
+		ram.player_x_limit = 0x140;
 		if (player->vitality != 0u)
 		{
-			if (ram.scene == 4u)
-				right_limit = 0x150u;
+			if (ram.scene == SCENE_CEMETERY)
+				ram.player_x_limit = 0x150;
 		}
 		else
-			right_limit += 0x26u;
-		ram.player_x_limit = right_limit;
-		if ((int16_t)ram.player_x_limit < (int16_t)((next_x_high << 8) | next_x_low))
+			ram.player_x_limit += 0x26;
+		if (ram.player_x_limit < next_x)
 			player->x_speed = 0;
 	}
 	else
 		player->x_speed = 0;
-	vector_floor_ahead(player, &floor_cell, &floor_below_height);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)floor_value >= 0)
+	vector_floor_ahead(player, &floor_value, &floor_below_height);
+	if ((floor_value & 0x80u) == 0u)
 	{
 		player_floor_against_height(player, floor_value, &floor_cell, &floor_at_height, &floor_below_height, &floor_compare_overflow);
 		if ((floor_below_height ^ floor_compare_overflow) | floor_at_height)
 		{
 			player->floor_z = floor_cell;
-			player->attributes = (player->attributes & 0xCFu) | ram.player_floor_priority;
-			x_speed = player->x_speed;
-			mover->x_speed = x_speed;
+			player->attributes = (player->attributes & ~OBJECT_PRIORITY) | ram.player_floor_priority;
+			mover->x_speed = player->x_speed;
 			player_vars = PLAYER_VALUES(ram.running_player_values);
 			player_vars->kept_life = player->vitality;
 			return;
 		}
 	}
-	vector_floor_ahead_x(player, &floor_cell, &floor_below_height);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)floor_value >= 0)
+	vector_floor_ahead_x(player, &floor_value, &floor_below_height);
+	if ((floor_value & 0x80u) == 0u)
 	{
 		player_floor_against_height(player, floor_value, &floor_cell, &floor_at_height, &floor_below_height, &floor_compare_overflow);
 		if ((floor_below_height ^ floor_compare_overflow) | floor_at_height)
@@ -98,23 +90,20 @@ void player_check_motion(struct object *player)
 			player->y_speed = 0;
 			mover->y_speed = 0;
 			player->floor_z = floor_cell;
-			player->attributes = (player->attributes & 0xCFu) | ram.player_floor_priority;
-			x_speed = player->x_speed;
-			mover->x_speed = x_speed;
+			player->attributes = (player->attributes & ~OBJECT_PRIORITY) | ram.player_floor_priority;
+			mover->x_speed = player->x_speed;
 			player_vars = PLAYER_VALUES(ram.running_player_values);
 			player_vars->kept_life = player->vitality;
 			return;
 		}
 	}
 	player->x_speed = 0;
-	vector_floor_ahead_y(player, &floor_cell, &floor_below_height);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)floor_value < 0)
+	vector_floor_ahead_y(player, &floor_value, &floor_below_height);
+	if ((floor_value & 0x80u) != 0u)
 	{
 		player->y_speed = 0;
 		mover->y_speed = 0;
-		x_speed = player->x_speed;
-		mover->x_speed = x_speed;
+		mover->x_speed = player->x_speed;
 		player_vars = PLAYER_VALUES(ram.running_player_values);
 		player_vars->kept_life = player->vitality;
 		return;
@@ -123,45 +112,37 @@ void player_check_motion(struct object *player)
 	if ((floor_below_height ^ floor_compare_overflow) | floor_at_height)
 	{
 		player->floor_z = floor_cell;
-		player->attributes = (player->attributes & 0xCFu) | ram.player_floor_priority;
-		x_speed = player->x_speed;
-		mover->x_speed = x_speed;
+		player->attributes = (player->attributes & ~OBJECT_PRIORITY) | ram.player_floor_priority;
+		mover->x_speed = player->x_speed;
 		player_vars = PLAYER_VALUES(ram.running_player_values);
 		player_vars->kept_life = player->vitality;
 		return;
 	}
 	player->y_speed = 0;
 	mover->y_speed = 0;
-	x_speed = player->x_speed;
-	mover->x_speed = x_speed;
+	mover->x_speed = player->x_speed;
 	player_vars = PLAYER_VALUES(ram.running_player_values);
 	player_vars->kept_life = player->vitality;
 }
 
-/* The floor height (8 a step) of the block flags in A against the player's height; their priority bits
-   in F2. */
-void player_floor_against_height(struct object *player, uint8_t floor_cell, uint16_t *p_floor_cell, uint32_t *p_floor_at_height, uint32_t *p_floor_below_height, uint32_t *p_floor_compare_overflow)
+/* Compares the floor height under the player, 8 pixels a step, with the player's height, and keeps the
+   floor's priority. */
+void player_floor_against_height(struct object *player, uint8_t floor_cell, int16_t *p_floor_cell, uint32_t *p_floor_at_height, uint32_t *p_floor_below_height, uint32_t *p_floor_compare_overflow)
 {
-	uint32_t floor_at_height = 0;
-	uint32_t floor_below_height = 0;
-	uint32_t floor_compare_overflow = 0;
-	uint16_t height = 0;
-	uint16_t z = 0, height_difference = 0;
+	int16_t height = 0, z = 0;
+	uint16_t height_difference = 0;
 
 	ram.player_floor_priority = floor_cell & 0x30u;
-	height = (uint8_t)((floor_cell & 0xFu) << 3);
+	height = (floor_cell & 0xFu) << 3;
 	z = player->z;
 	height_difference = height - z;
-	floor_below_height = height_difference >> 15;
-	floor_at_height = height_difference == 0u;
-	floor_compare_overflow = (uint32_t)height - (int16_t)z != (uint32_t)(int16_t)(height - z);
 	*p_floor_cell = height;
-	*p_floor_at_height = floor_at_height;
-	*p_floor_below_height = floor_below_height;
-	*p_floor_compare_overflow = floor_compare_overflow;
+	*p_floor_at_height = height_difference == 0u;
+	*p_floor_below_height = height_difference >> 15;
+	*p_floor_compare_overflow = (uint32_t)height - z != (uint32_t)(int16_t)(height - z);
 }
 
-/* Keeps the player's life in its record (the state of states 01, 2E, 39 and 3F, which do nothing else). */
+/* Saves the player's life in its record; the player states that do nothing else run just this. */
 void player_keep_life(struct object *player)
 {
 	struct player_values *player_vars = NULL;
@@ -171,25 +152,22 @@ void player_keep_life(struct object *player)
 }
 
 /* The floor's height at the player's next place (carry when it is a wall). */
-void player_floor_at_next_place(struct object *player, uint16_t *p_floor_cell, uint32_t *p_wall)
+void player_floor_at_next_place(struct object *player, int8_t *p_floor_cell, uint32_t *p_wall)
 {
-	uint32_t wall = 0;
-	uint32_t no_floor = 0;
-	uint8_t floor_low = 0, floor_value = 0;
-	uint16_t floor_cell = 0;
+	uint32_t wall = 0, no_floor = 0;
+	uint8_t floor_value = 0;
+	int8_t floor_cell = 0;
 
-	vector_floor_ahead(player, &floor_cell, &no_floor);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	floor_low = (uint8_t)floor_cell;
+	vector_floor_ahead(player, &floor_value, &no_floor);
 	if (floor_value == 0xFFu)
 	{
 		wall = 1u;
-		floor_cell = ((uint8_t)~floor_value << 8) | floor_low;
+		floor_cell = 0;
 	}
 	else
 	{
 		wall = 0u;
-		floor_cell = (uint8_t)((floor_value & 0xFu) << 3);
+		floor_cell = (floor_value & 0xFu) << 3;
 	}
 	*p_floor_cell = floor_cell;
 	*p_wall = wall;
@@ -203,50 +181,49 @@ void player_stop(struct object *player)
 	player->z_speed = 0;
 }
 
-/* Steers the player by the joystick in A: its x speed and facing from player_walk_velocities, then its y
-   speed and the scroll. */
+/* Steers the player by the joystick: its x speed and facing from player_walk_velocities, then its y
+   speed and the screen's scroll. */
 uint16_t player_steer(struct object *player, uint8_t joystick)
 {
+	const struct velocity *steered = NULL;
 	uint8_t x_speed_high = 0;
-	uint16_t velocity = 0, x_speed = 0;
-	uint8_t facing_left_bit = 0;
+	int16_t x_speed = 0;
 
-	velocity = player_walk_velocities_ADDRESS + ((joystick & JOYSTICK) << 2) + 2u;
-	x_speed = player_walk_velocities[(joystick & JOYSTICK)].x_speed;
-	x_speed_high = (uint8_t)(x_speed >> 8);
+	steered = &player_walk_velocities[joystick & JOYSTICK];
+	x_speed = steered->x_speed;
+	x_speed_high = x_speed >> 8;
 	if (x_speed == 0u)
 	{
-		player_request_scroll(&player_walk_velocities[(joystick & JOYSTICK)], player);
-		return velocity;
+		player_request_scroll(steered, player);
+		return data_place(steered) + 2u;
 	}
 	player->x_speed = x_speed;
-	facing_left_bit = x_speed_high & 0x40u;
-	player->attributes = (player->attributes & 0xBFu) | facing_left_bit;
-	player_request_scroll(&player_walk_velocities[(joystick & JOYSTICK)], player);
-	return velocity;
+	player->attributes = (player->attributes & ~OBJECT_FACES_LEFT) | (x_speed_high & OBJECT_FACES_LEFT);
+	player_request_scroll(steered, player);
+	return data_place(steered) + 2u;
 }
 
-/* Sets the player's y speed from Y and asks the screen to scroll with it: x when it walks past the
-   scroll line with no player behind, y likewise past 1840/1842. */
+/* Sets the player's y speed and asks the screen to scroll with it: sideways or up and down when it walks
+   past the scroll line with no player left too far behind. */
 void player_request_scroll(const struct velocity *velocity, struct object *player)
 {
-	uint16_t others_line_y = 0, place_x = 0, place_y = 0, scroll_line_x = 0, y_speed = 0;
-	uint16_t y_speed_2 = 0, push_sum = 0;
+	uint16_t scroll_line_x = 0;
+	int16_t others_line_y = 0, place_x = 0, place_y = 0, y_speed = 0;
 
 	place_x = player->x;
-	if ((player->attributes & 0x40u) != 0u)
+	if ((player->attributes & OBJECT_FACES_LEFT) != 0u)
 	{
-		if ((int16_t)place_x < 0xC0)
+		if (place_x < 0xC0)
 		{
 			scroll_line_x = 0x118u;
-			if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)OBJECT_NUMBER(0)->x < (int16_t)scroll_line_x) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)OBJECT_NUMBER(2)->x < (int16_t)scroll_line_x) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)OBJECT_NUMBER(4)->x < (int16_t)scroll_line_x) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)OBJECT_NUMBER(6)->x < (int16_t)scroll_line_x))
+			if ((OBJECT_NUMBER(0)->flags == OBJECT_FREE || (int16_t)OBJECT_NUMBER(0)->x < scroll_line_x) && (OBJECT_NUMBER(2)->flags == OBJECT_FREE || (int16_t)OBJECT_NUMBER(2)->x < scroll_line_x) && (OBJECT_NUMBER(4)->flags == OBJECT_FREE || (int16_t)OBJECT_NUMBER(4)->x < scroll_line_x) && (OBJECT_NUMBER(6)->flags == OBJECT_FREE || (int16_t)OBJECT_NUMBER(6)->x < scroll_line_x))
 				ram.players_push_x = player->x_speed;
 		}
 	}
-	else if ((int16_t)place_x > 0x100)
+	else if (place_x > 0x100)
 	{
 		scroll_line_x = 0x98u;
-		if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(0)->x) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(2)->x) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(4)->x) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)scroll_line_x < (int16_t)OBJECT_NUMBER(6)->x))
+		if ((OBJECT_NUMBER(0)->flags == OBJECT_FREE || scroll_line_x < (int16_t)OBJECT_NUMBER(0)->x) && (OBJECT_NUMBER(2)->flags == OBJECT_FREE || scroll_line_x < (int16_t)OBJECT_NUMBER(2)->x) && (OBJECT_NUMBER(4)->flags == OBJECT_FREE || scroll_line_x < (int16_t)OBJECT_NUMBER(4)->x) && (OBJECT_NUMBER(6)->flags == OBJECT_FREE || scroll_line_x < (int16_t)OBJECT_NUMBER(6)->x))
 		{
 			ram.players_push_x = player->x_speed;
 			place_y = player->y;
@@ -254,27 +231,21 @@ void player_request_scroll(const struct velocity *velocity, struct object *playe
 			player->y_speed = y_speed;
 			if (y_speed == 0u)
 				return;
-			if ((int16_t)y_speed < 0)
+			if (y_speed < 0)
 			{
-				if ((int16_t)place_y < (int16_t)ram.upper_scroll_line_y)
+				if (place_y < ram.upper_scroll_line_y)
 				{
 					others_line_y = ram.upper_others_line_y;
-					if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)OBJECT_NUMBER(0)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)OBJECT_NUMBER(2)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)OBJECT_NUMBER(4)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)OBJECT_NUMBER(6)->y < (int16_t)others_line_y))
-					{
-						y_speed_2 = player->y_speed;
-						push_sum = y_speed_2 + ram.players_push_y;
-						ram.players_push_y = push_sum;
-					}
+					if ((OBJECT_NUMBER(0)->flags == OBJECT_FREE || OBJECT_NUMBER(0)->y < others_line_y) && (OBJECT_NUMBER(2)->flags == OBJECT_FREE || OBJECT_NUMBER(2)->y < others_line_y) && (OBJECT_NUMBER(4)->flags == OBJECT_FREE || OBJECT_NUMBER(4)->y < others_line_y) && (OBJECT_NUMBER(6)->flags == OBJECT_FREE || OBJECT_NUMBER(6)->y < others_line_y))
+						ram.players_push_y += player->y_speed;
 				}
 			}
-			else if ((int16_t)ram.lower_scroll_line_y < (int16_t)place_y)
+			else if (ram.lower_scroll_line_y < place_y)
 			{
 				others_line_y = ram.lower_others_line_y;
-				if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(0)->y) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(2)->y) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(4)->y) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(6)->y))
+				if ((OBJECT_NUMBER(0)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(0)->y) && (OBJECT_NUMBER(2)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(2)->y) && (OBJECT_NUMBER(4)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(4)->y) && (OBJECT_NUMBER(6)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(6)->y))
 				{
-					y_speed_2 = player->y_speed;
-					push_sum = y_speed_2 + ram.players_push_y;
-					ram.players_push_y = push_sum;
+					ram.players_push_y += player->y_speed;
 					return;
 				}
 			}
@@ -286,81 +257,62 @@ void player_request_scroll(const struct velocity *velocity, struct object *playe
 	player->y_speed = y_speed;
 	if (y_speed == 0u)
 		return;
-	if ((int16_t)y_speed < 0)
+	if (y_speed < 0)
 	{
-		if ((int16_t)place_y < (int16_t)ram.upper_scroll_line_y)
+		if (place_y < ram.upper_scroll_line_y)
 		{
 			others_line_y = ram.upper_others_line_y;
-			if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)OBJECT_NUMBER(0)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)OBJECT_NUMBER(2)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)OBJECT_NUMBER(4)->y < (int16_t)others_line_y) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)OBJECT_NUMBER(6)->y < (int16_t)others_line_y))
-			{
-				y_speed_2 = player->y_speed;
-				push_sum = y_speed_2 + ram.players_push_y;
-				ram.players_push_y = push_sum;
-			}
+			if ((OBJECT_NUMBER(0)->flags == OBJECT_FREE || OBJECT_NUMBER(0)->y < others_line_y) && (OBJECT_NUMBER(2)->flags == OBJECT_FREE || OBJECT_NUMBER(2)->y < others_line_y) && (OBJECT_NUMBER(4)->flags == OBJECT_FREE || OBJECT_NUMBER(4)->y < others_line_y) && (OBJECT_NUMBER(6)->flags == OBJECT_FREE || OBJECT_NUMBER(6)->y < others_line_y))
+				ram.players_push_y += player->y_speed;
 		}
 	}
-	else if ((int16_t)ram.lower_scroll_line_y < (int16_t)place_y)
+	else if (ram.lower_scroll_line_y < place_y)
 	{
 		others_line_y = ram.lower_others_line_y;
-		if ((OBJECT_NUMBER(0)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(0)->y) && (OBJECT_NUMBER(2)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(2)->y) && (OBJECT_NUMBER(4)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(4)->y) && (OBJECT_NUMBER(6)->flags == 0u || (int16_t)others_line_y < (int16_t)OBJECT_NUMBER(6)->y))
+		if ((OBJECT_NUMBER(0)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(0)->y) && (OBJECT_NUMBER(2)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(2)->y) && (OBJECT_NUMBER(4)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(4)->y) && (OBJECT_NUMBER(6)->flags == OBJECT_FREE || others_line_y < OBJECT_NUMBER(6)->y))
 		{
-			y_speed_2 = player->y_speed;
-			push_sum = y_speed_2 + ram.players_push_y;
-			ram.players_push_y = push_sum;
+			ram.players_push_y += player->y_speed;
 			return;
 		}
 	}
 }
 
-/* Places the object in X at the offsets Y gives for the player's character (x turned by its facing, then
-   its height). */
-uint16_t player_place_carried(struct object *carried, uint16_t offsets, struct object *player)
+/* Places a carried object at the offsets for the player's character, x turned by the way it faces, then
+   its height. */
+uint16_t player_place_carried(struct object *carried, const struct carried_offset *offsets, struct object *player)
 {
 	const struct carried_offset *offset = NULL;
-	uint8_t height = 0, x_offset = 0;
-	uint16_t kind_offsets = 0, x_offset_word = 0, carried_x = 0;
+	int8_t x_offset = 0;
 
-	kind_offsets = offsets + (int8_t)(player->kind << 1);
-	offset = CARRIED_OFFSET(kind_offsets);
+	offset = &offsets[player->kind];
 	x_offset = offset->x;
-	if ((player->attributes & 0x40u) != 0u)
+	if ((player->attributes & OBJECT_FACES_LEFT) != 0u)
 		x_offset = -x_offset;
-	x_offset_word = (int8_t)x_offset;
-	carried_x = x_offset_word + player->x;
-	carried->x = carried_x;
-	height = offset->height;
-	player_place_carried_above(carried, player, height);
-	return kind_offsets + 1u;
+	carried->x = x_offset + player->x;
+	player_place_carried_above(carried, player, offset->height);
+	return data_place(offset) + 1u;
 }
 
 /* Puts the carried object B above the player's height, just in front of it, with the player's speeds. */
-void player_place_carried_above(struct object *carried, struct object *player, uint8_t height)
+void player_place_carried_above(struct object *carried, struct object *player, int8_t height)
 {
-	uint16_t height_word = 0, carried_z = 0, player_y = 0, carried_y = 0, y_speed = 0, z_speed = 0;
-
-	height_word = (int8_t)height;
-	carried_z = height_word + player->z;
-	carried->z = carried_z;
-	player_y = player->y;
-	carried_y = player_y - 2u;
-	carried->y = carried_y;
+	carried->z = height + player->z;
+	carried->y = player->y - 2u;
 	carried->x_fraction = player->x_fraction;
 	carried->y_fraction = player->y_fraction;
 	carried->z_fraction = player->z_fraction;
-	y_speed = player->y_speed;
-	carried->y_speed = y_speed;
-	z_speed = player->z_speed;
-	carried->z_speed = z_speed;
-	carried->animation_flags |= 0x80u;
+	carried->y_speed = player->y_speed;
+	carried->z_speed = player->z_speed;
+	carried->animation_flags |= ANIMATION_DRAW_NOW;
 }
 
-/* Undoes a team-up: both players standing (state 00, animation 80). */
+/* Undoes a team-up: both players stand again. */
 void player_team_split(struct object *partner, struct object *player)
 {
-	player->player.player_state = 0u;
+	player->player.player_state = PLAYER_STAND;
 	partner->player.player_state = 0u;
-	player->animation = 0x80u;
-	partner->animation = 0x80u;
+	player->animation = ANIMATION_RESTART;
+	partner->animation = ANIMATION_RESTART;
 	player_team_release(partner, player);
 }
 
@@ -368,24 +320,21 @@ void player_team_split(struct object *partner, struct object *player)
    with its own shadow. */
 void player_team_release(struct object *partner, struct object *player)
 {
-	uint16_t floor_z = 0;
-
-	player->flags |= 0x80u;
-	partner->flags |= 0x80u;
+	player->flags |= OBJECT_SHOWN;
+	partner->flags |= OBJECT_SHOWN;
 	player->timer = 0u;
 	player->player.attack_started = 0u;
 	partner->timer = 0u;
 	partner->player.attack_started = 0u;
 	player->player.state_frames = 1u;
-	player->player.teamed = 0u;
+	player->player.teamed = 0;
 	partner->player.state_frames = 1u;
-	partner->player.teamed = 0u;
+	partner->player.teamed = 0;
 	player->player.hold_presses = 0u;
 	partner->player.hold_presses = 0u;
 	player->player.team_spare = 0u;
 	partner->player.team_spare = 0u;
-	floor_z = player->floor_z;
-	partner->floor_z = floor_z;
+	partner->floor_z = player->floor_z;
 	player->shadow_player = player->kind << 4;
 	partner->shadow_player = partner->kind << 4;
 }
@@ -405,24 +354,19 @@ void player_team_follow(struct object *partner, struct object *player)
    it can not go, else takes that floor. */
 void player_check_screen_edges(struct object *player, uint32_t *p_no_crash, uint32_t *p_blocked_ahead)
 {
-	uint32_t no_crash = 0;
-	uint32_t blocked_ahead = 0;
-	uint32_t no_floor = 0;
+	uint32_t no_crash = 0, blocked_ahead = 0, no_floor = 0;
 	uint8_t floor_value = 0, stopped_flag = 0;
-	uint16_t floor_cell = 0, height = 0, left_limit = 0, next_x = 0, right_limit = 0;
+	int16_t height = 0, next_x = 0;
 
-	left_limit = 0x70u;
-	right_limit = 0x140u;
+	ram.screen_left_edge = 0x70;
+	ram.screen_right_edge = 0x140;
 	if (player->vitality == 0u && player->z != 0u)
 	{
-		left_limit -= 0x16u;
-		right_limit += 0x26u;
+		ram.screen_left_edge -= 0x16;
+		ram.screen_right_edge += 0x26;
 	}
-	ram.screen_left_edge = left_limit;
-	ram.screen_right_edge = right_limit;
-	vector_floor_ahead_x(player, &floor_cell, &no_floor);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)floor_value < 0)
+	vector_floor_ahead_x(player, &floor_value, &no_floor);
+	if ((floor_value & 0x80u) != 0u)
 	{
 		player->x_speed = 0;
 		player->y_speed = 0;
@@ -436,9 +380,9 @@ void player_check_screen_edges(struct object *player, uint32_t *p_no_crash, uint
 	else
 	{
 		ram.edge_floor_priority = floor_value & 0x30u;
-		player->attributes = (player->attributes & 0xCFu) | ram.edge_floor_priority;
-		height = (uint8_t)((floor_value & 0xFu) << 3);
-		if ((int16_t)player->z < (int16_t)height)
+		player->attributes = (player->attributes & ~OBJECT_PRIORITY) | ram.edge_floor_priority;
+		height = (floor_value & 0xFu) << 3;
+		if (player->z < height)
 		{
 			player->x_speed = 0;
 			player->y_speed = 0;
@@ -451,8 +395,8 @@ void player_check_screen_edges(struct object *player, uint32_t *p_no_crash, uint
 		}
 		else
 		{
-			next_x = (uint16_t)((player->x_speed + (((uint32_t)player->x << 8) | player->x_fraction)) >> 8);
-			if ((int16_t)ram.screen_left_edge <= (int16_t)next_x && (int16_t)next_x <= (int16_t)ram.screen_right_edge)
+			next_x = (player->x_speed + ((player->x << 8) | player->x_fraction)) >> 8;
+			if (ram.screen_left_edge <= next_x && next_x <= ram.screen_right_edge)
 			{
 				player->floor_z = height;
 				no_crash = 1u;

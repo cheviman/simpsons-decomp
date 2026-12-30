@@ -16,31 +16,31 @@ void step_stage_7(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
-	case 0:
+	case STAGE_7_SETUP:
 		stage_7_setup();
 		return;
-	case 1:
+	case STAGE_7_TITLE:
 		stage_7_title();
 		return;
-	case 2:
+	case STAGE_7_BEGIN:
 		stage_7_begin();
 		return;
-	case 3:
+	case STAGE_7_OPENING:
 		stage_7_opening();
 		return;
-	case 4:
+	case STAGE_7_PLAY:
 		stage_7_play();
 		return;
-	case 5:
+	case STAGE_7_OVER:
 		stage_7_over();
 		return;
-	case 6:
+	case STAGE_7_EXIT:
 		stage_7_exit();
 		return;
-	case 7:
+	case STAGE_7_CLOSING_SCENE:
 		stage_7_closing_scene();
 		return;
-	case 8:
+	case STAGE_7_END_PHASE:
 		stage_7_end_phase();
 		return;
 	}
@@ -55,17 +55,17 @@ void stage_7_setup(void)
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	queue_sound_always(0u);
-	ram.window_bank = 0x13u;
+	queue_sound_always(SOUND_STOP);
+	ram.window_bank = STAGES_DATA;
 	ram.stage_record_entry = stage_slots[7].record;
 	set_step_scene();
 	ram.step_phase++;
 }
 
-/* Stage 7's title card, run by bank 13 */
+/* Runs stage 7's title card. */
 void stage_7_title(void)
 {
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -77,23 +77,23 @@ void stage_7_begin(void)
 	stage_7_begin_scene();
 }
 
-/* The rest of stage 7's start: its palettes and palette effect, music, map scene 8C on both layers, its
-   spawns and objects, stage_players */
+/* The rest of stage 7's start: its palettes and palette effect, music, map on both layers, spawns and
+   objects and the players present. */
 void stage_7_begin_scene(void)
 {
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF8Du);
-	ram.palette_request_kind = 2u;
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	palette_request(0x29u);
 	play_stage_music();
 	blank_screen();
-	ram.map_scene = 0x8Cu;
+	ram.map_scene = MAP_STAGE_7;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu);
-	draw_layer_columns_with_floor_map(0x12Cu);
+	draw_layer_columns(0u, 0x2Cu);
+	draw_layer_columns_with_floor_map(1u, 0x2Cu);
 	start_stage_objects();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
@@ -134,14 +134,14 @@ void stage_7_exit(void)
 		ram.stage_record_entry += 4u;
 }
 
-/* Stage 7's closing scene (bank 12 and the actor's story script) until it clears scene_running; then
-   18E0-18FF cleared */
+/* Runs stage 7's closing scene and the actor's story script until scene_running is cleared, then clears
+   the scene's state and moves to the next phase. */
 void stage_7_closing_scene(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x12u;
+	ram.window_bank = SCENES_DATA;
 	stage_7_scene();
-	ram.window_bank = 0x1Fu;
+	ram.window_bank = STORIES_DATA;
 	story_stage_7_end();
 	run_list_1_objects();
 	run_child_objects();
@@ -150,17 +150,17 @@ void stage_7_closing_scene(void)
 		fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
 		ram.step_phase++;
 	}
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
 
-/* Stage 7's end (bank 12) until it clears scene_running; then the next step and the background colour
-   reset */
+/* Runs stage 7's end until it clears scene_running, then moves to the next game step and resets the
+   background colour. */
 void stage_7_end_phase(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x12u;
+	ram.window_bank = SCENES_DATA;
 	stage_7_end();
 	run_list_1_objects();
 	run_child_objects();
@@ -170,7 +170,7 @@ void stage_7_end_phase(void)
 		ram.step_phase = 0u;
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
-		ram.palette_request_kind = 3u;
+		ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 		palette_request(0u);
 	}
 }

@@ -11,32 +11,32 @@
  */
 #include "game.h"
 
-/* The object that shows kind 90's animation 11 once, by its state. */
+/* The object that shows an effect animation of the firefighter goon once, by its state. */
 void fireman_goon_effect(struct object *object, uint8_t state)
 {
 	switch (state & 0x7Fu)
 	{
-	case 0:
+	case FIREMAN_GOON_EFFECT_START:
 		fireman_goon_effect_start(object);
 		return;
-	case 1:
+	case FIREMAN_GOON_EFFECT_WAIT:
 		fireman_goon_effect_wait(object);
 		return;
 	}
 	unreachable();
 }
 
-/* Sets it up (kind 90, animation 11) and shows it. */
+/* Sets up the firefighter goon's effect and shows it. */
 void fireman_goon_effect_start(struct object *object)
 {
 	start_object_from_setup(object, fireman_goon_effect_setup);
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	object->state++;
 }
 
 /* Removes it once its animation has run to its end. */
 void fireman_goon_effect_wait(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }

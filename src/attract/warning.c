@@ -16,16 +16,16 @@ void attract_warning(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
-	case 0:
+	case WARNING_SKIP:
 		warning_skip();
 		return;
-	case 1:
+	case WARNING_FIRST_PAGE:
 		warning_first_page();
 		return;
-	case 2:
+	case WARNING_SECOND_PAGE:
 		warning_second_page();
 		return;
-	case 3:
+	case WARNING_END:
 		warning_end();
 		return;
 	}
@@ -40,9 +40,9 @@ void warning_skip(void)
 /* Unused: would start the export warning, with its palettes and the tile layers' clear */
 void warning_start(void)
 {
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	palette_request(0xF07u);
-	queue_job(0u);
+	queue_job(0u, 0u);
 	ram.mode_phase++;
 }
 
@@ -51,10 +51,10 @@ void warning_first_page(void)
 {
 	if (ram.layer_clear_pending != 0u)
 		return;
-	print_game_text(0u);
-	print_game_text(0x800Du);
-	print_game_text(0xEu);
-	ram.palette_request_kind = 3u;
+	print_game_text(0u, 0u);
+	print_game_text(0x80u, 0xDu);
+	print_game_text(0u, 0xEu);
+	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 	palette_request(0x6D6Bu);
 	ram.attract_timer = 0u;
 	ram.mode_phase++;
@@ -63,25 +63,17 @@ void warning_first_page(void)
 /* Never reached: after attract_timer's frames, the export warning's second page in place of the first */
 void warning_second_page(void)
 {
-	uint8_t wait_left = 0;
-
-	wait_left = ram.attract_timer;
-	ram.attract_timer = wait_left - 1u;
-	if (wait_left != 1u)
+	if (--ram.attract_timer != 0u)
 		return;
-	print_game_text(0x8Eu);
-	print_game_text(0xFu);
+	print_game_text(0u, 0x8Eu);
+	print_game_text(0u, 0xFu);
 	ram.mode_phase++;
 }
 
 /* Never reached: after attract_timer's frames, the warning ends and the attract starts over */
 void warning_end(void)
 {
-	uint8_t wait_left = 0;
-
-	wait_left = ram.attract_timer;
-	ram.attract_timer = wait_left - 1u;
-	if (wait_left != 1u)
+	if (--ram.attract_timer != 0u)
 		return;
 	attract_restart();
 }
@@ -89,13 +81,13 @@ void warning_end(void)
 /* Starts the attract over from its first step, the characters' profiles */
 void attract_restart(void)
 {
-	ram.palette_request_kind = 3u;
+	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
 	palette_request(0u);
 	ram.mode_step++;
-	ram.mode_phase = 0u;
-	ram.game_step = 0u;
+	ram.mode_phase = ATTRACT_CLEAR_SCREEN;
+	ram.game_step = ATTRACT_OPENING;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
-	ram.mode_step = 0u;
+	ram.mode_step = ATTRACT_OPENING_SCENE;
 }

@@ -17,13 +17,13 @@ void step_story_1(void)
 	ram.gauges_shown = 0u;
 	switch (ram.step_phase & 0x7Fu)
 	{
-	case 0:
+	case STORY_1_START:
 		story_1_start();
 		return;
-	case 1:
+	case STORY_1_WAIT_LAYERS:
 		story_1_wait_layers();
 		return;
-	case 2:
+	case STORY_1_RUN:
 		story_1_run();
 		return;
 	}
@@ -34,7 +34,7 @@ void story_1_start(void)
 {
 	clear_sprites();
 	reset_for_stage();
-	queue_job(0u);
+	queue_job(0u, 0u);
 	ram.step_phase++;
 }
 
@@ -45,19 +45,19 @@ void story_1_wait_layers(void)
 		ram.step_phase++;
 }
 
-/* A frame of the first story, run by bank 13 until it clears scene_running; then the game's next step
-   (stage 1) */
+/* Runs a frame of the first story until it clears scene_running, then moves to the game's next step,
+   stage 1. */
 void story_1_run(void)
 {
 	ram.scene_running = 1u;
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_scroll();
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	story_1();
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;
-		ram.step_phase = 0u;
+		ram.step_phase = STAGE_1_SETUP;
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
 	}

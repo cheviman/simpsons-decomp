@@ -134,7 +134,7 @@ void test_music_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 	*p_sound_given = sound_given;
 }
 
-/* Plays music number 5915 from the music list */
+/* Plays the music picked in the sound test, taken from the music list. */
 void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 {
 	uint32_t sound_given = *p_sound_given;
@@ -149,7 +149,8 @@ void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 	*p_sound_given = sound_given;
 }
 
-/* On the first line steps the number at X (wrapping past A); stops the sound and restarts the timer */
+/* On the first line steps the number in number_variable (back to 0 past the last one); stops the sound
+   and restarts the timer. */
 uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line)
 {
 	uint8_t last_number = 0, number = 0;
@@ -323,7 +324,7 @@ void test_sound_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 	*p_sound_given = sound_given;
 }
 
-/* Plays sound number 5916 from the effects' list */
+/* Plays the sound picked in the sound test, taken from the effects' list. */
 void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 {
 	uint32_t sound_given = *p_sound_given;

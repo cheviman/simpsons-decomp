@@ -11,38 +11,33 @@
  */
 #include "game.h"
 
-/* Clears the 33 objects, giving each the place of its 8 sprites (2000 + 80 each). */
+/* Clears all 33 objects, giving each its own place for its 8 sprites. */
 void clear_objects(void)
 {
 	struct object *object = NULL;
 	uint16_t sprite_place = 0;
 
-	object = OBJECT_NUMBER(0);
-	sprite_place = 0x2000u;
-	do
+	sprite_place = MEMORY_SPRITES;
+	for (object = OBJECT_NUMBER(0); object != OBJECT_NUMBER(33); object = AFTER(object, 1))
 	{
 		ram.cleared_words_left = 0x30u;
 		fill_words(ADDRESS(object), 0u, 0x30u);
 		ram.cleared_words_left = 0u;
 		object->sprites = sprite_place;
-		object = AFTER(object, 1);
-		sprite_place += 0x80u;
-	} while (object != OBJECT_NUMBER(33));
+		sprite_place += OBJECT_SPRITES;
+	}
 }
 
-/* Clears the 8 objects of list 0, the enemies (4F80), all but the ones lending their sprites, keeping
-   their sprite slots. */
+/* Clears the 8 enemy objects, all but the ones lending their sprites, keeping their sprite slots. */
 void clear_enemy_objects(void)
 {
 	struct object *object_place = NULL;
 	struct sprite_entry *saved_sprites = NULL;
-	uint8_t objects_left = 0;
 
 	object_place = OBJECT_NUMBER(14);
-	ram.cleared_objects_left = 8u;
-	do
+	for (ram.cleared_objects_left = 8u; ram.cleared_objects_left != 0u; ram.cleared_objects_left--)
 	{
-		if (object_place->flags != 1u)
+		if (object_place->flags != OBJECT_LENDS_SPRITES)
 		{
 			ram.cleared_object_words_left = 0x30u;
 			saved_sprites = SPRITE_ENTRY(object_place->sprites);
@@ -53,24 +48,20 @@ void clear_enemy_objects(void)
 		}
 		else
 			object_place = AFTER(object_place, 1);
-		objects_left = ram.cleared_objects_left;
-		ram.cleared_objects_left = objects_left - 1u;
-	} while (objects_left != 1u);
+	}
 }
 
-/* Clears the 10 objects of list 1 (5280), all but the ones lending their sprites, keeping their sprite
-   slots. */
+/* Clears the 10 scenery, thing and animal objects, all but the ones lending their sprites, keeping their
+   sprite slots. */
 void clear_list_1_objects(void)
 {
 	struct object *object_place = NULL;
 	struct sprite_entry *saved_sprites = NULL;
-	uint8_t objects_left = 0;
 
 	object_place = OBJECT_NUMBER(22);
-	ram.cleared_objects_left = 0xAu;
-	do
+	for (ram.cleared_objects_left = 0xAu; ram.cleared_objects_left != 0u; ram.cleared_objects_left--)
 	{
-		if (object_place->flags != 1u)
+		if (object_place->flags != OBJECT_LENDS_SPRITES)
 		{
 			ram.cleared_object_words_left = 0x30u;
 			saved_sprites = SPRITE_ENTRY(object_place->sprites);
@@ -81,7 +72,5 @@ void clear_list_1_objects(void)
 		}
 		else
 			object_place = AFTER(object_place, 1);
-		objects_left = ram.cleared_objects_left;
-		ram.cleared_objects_left = objects_left - 1u;
-	} while (objects_left != 1u);
+	}
 }

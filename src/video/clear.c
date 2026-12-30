@@ -24,12 +24,12 @@ void clear_layer_a(void)
 {
 	uint16_t place = 0, words_left = 0;
 
-	place = 0x800u;
-	words_left = 0x400u;
+	place = LAYER_A_AT(0, 0);
+	words_left = LAYER_TILES / 2u;
 	do
 	{
-		put_two_tiles(place + 0x2000u, 0x1010u);
-		put_two_tile_colours(place + 0x2000u, 0u);
+		put_two_tiles(place, 0x1010u);
+		put_two_tile_colours(place, 0u);
 		place += 2u;
 		words_left--;
 	} while (words_left != 0u);
@@ -40,71 +40,63 @@ void clear_layer_b(void)
 {
 	uint16_t place = 0, words_left = 0;
 
-	place = 0x1000u;
-	words_left = 0x400u;
+	place = LAYER_B_AT(0, 0);
+	words_left = LAYER_TILES / 2u;
 	do
 	{
-		put_two_tiles(place + 0x2000u, 0x1010u);
-		put_two_tile_colours(place + 0x2000u, 0u);
+		put_two_tiles(place, 0x1010u);
+		put_two_tile_colours(place, 0u);
 		place += 2u;
 		words_left--;
 	} while (words_left != 0u);
 }
 
-/* Clears the text layer's 36 visible columns of its 32 rows and puts tile 3F in the two columns at each
-   side of them. */
+/* Clears the text layer's 36 visible columns of its 32 rows and fills the two columns at each side with
+   a border tile. */
 void clear_text_layer(void)
 {
 	uint16_t place = 0;
 	uint8_t rows_to_go = 0, row_words_to_go = 0;
 	uint16_t row_place = 0;
 
-	place = 0x200Eu;
-	rows_to_go = 0x20u;
-	do
+	place = TEXT_AT(14, 0);
+	for (rows_to_go = 0x20u; rows_to_go != 0u; rows_to_go--)
 	{
 		row_place = place;
-		row_words_to_go = 0x12u;
-		do
+		for (row_words_to_go = 0x12u; row_words_to_go != 0u; row_words_to_go--)
 		{
 			put_two_tile_colours(place, 0u);
 			put_two_tiles(place, 0x1010u);
 			place += 2u;
-			row_words_to_go--;
-		} while (row_words_to_go != 0u);
-		place = row_place + 0x40u;
-		rows_to_go--;
-	} while (rows_to_go != 0u);
-	place = 0x200Cu;
-	rows_to_go = 0x20u;
-	do
+		}
+		place = row_place + LAYER_COLUMNS;
+	}
+	place = TEXT_AT(12, 0);
+	for (rows_to_go = 0x20u; rows_to_go != 0u; rows_to_go--)
 	{
 		put_two_tiles(place, 0x3F3Fu);
 		put_two_tiles(place + 0x26u, 0x3F3Fu);
 		put_two_tile_colours(place, 0u);
 		put_two_tile_colours(place + 0x26u, 0u);
-		place += 0x40u;
-		rows_to_go--;
-	} while (rows_to_go != 0u);
+		place += LAYER_COLUMNS;
+	}
 }
 
-/* Clears the sprites (2000-2FFF). */
+/* Clears all the sprites. */
 void clear_sprites(void)
 {
 	uint8_t words_left = 0;
 	uint16_t bytes_left = 0, place = 0;
 
-	place = 0x2000u;
-	bytes_left = 0x1000u;
+	place = MEMORY_SPRITES;
+	bytes_left = MEMORY_SPRITES_SIZE;
 	do
 	{
-		words_left = 8u;
-		do
+		for (words_left = 8u; words_left != 0u; words_left--)
 		{
 			put_sprite_word(place, 0u);
 			place += 2u;
-			words_left--;
-		} while (words_left != 0u);
+		}
 		bytes_left -= 0x10u;
 	} while (bytes_left != 0u);
 }

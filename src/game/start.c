@@ -16,13 +16,13 @@ void step_portraits(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
-	case 0:
+	case PORTRAITS_START:
 		portraits_start();
 		return;
-	case 1:
+	case PORTRAITS_RUN:
 		portraits_run();
 		return;
-	case 2:
+	case PORTRAITS_WAIT:
 		portraits_wait();
 		return;
 	}
@@ -33,10 +33,10 @@ void step_portraits(void)
 void portraits_start(void)
 {
 	clear_sprites();
-	queue_job(0u);
-	ram.palette_request_kind = 7u;
+	queue_job(0u, 0u);
+	ram.palette_request_kind = PALETTE_REQUEST_CLEAR;
 	palette_request(0x200u);
-	ram.window_bank = 0x13u;
+	ram.window_bank = STAGES_DATA;
 	stage_start_colour_cycles();
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
@@ -48,13 +48,9 @@ void portraits_start(void)
    separate coin slots), and when step_timer runs out everyone with a credit is made to join */
 void portraits_run(void)
 {
-	uint16_t timer_before = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
-	timer_before = ram.step_timer;
-	ram.step_timer = timer_before - 1u;
-	if (timer_before == 1u)
+	if (--ram.step_timer == 0u)
 	{
 		ELEMENT(ram.player_controls, 2) = BUTTONS_START_JUMP;
 		ELEMENT(ram.player_controls, 6) = BUTTONS_START_JUMP;
@@ -65,7 +61,7 @@ void portraits_run(void)
 		return;
 	}
 	ram.scene_running = 0u;
-	ram.window_bank = 0x2Fu;
+	ram.window_bank = TEST_MODE_DATA;
 	game_start_portraits();
 	if (ram.scene_running == 0u)
 	{
@@ -87,9 +83,9 @@ void portraits_wait(void)
 {
 	uint8_t wait_before = 0;
 
-	ram.window_bank = 0x2Fu;
+	ram.window_bank = TEST_MODE_DATA;
 	game_start_portraits();
-	wait_before = (uint8_t)(ram.step_timer >> 8);
+	wait_before = ram.step_timer >> 8;
 	ram.step_timer -= 0x100u;
 	if (wait_before != 1u)
 	{
@@ -104,7 +100,7 @@ void portraits_end(void)
 {
 	ram.step_timer = 0u;
 	ram.game_step++;
-	ram.step_phase = 0u;
+	ram.step_phase = STORY_1_START;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
 	update_players();

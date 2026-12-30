@@ -11,96 +11,94 @@
  */
 #include "game.h"
 
-/* Runs each player's second sprite; in the last story moves the players in state 2C on */
+/* Runs each player's second sprite; with two or more players at the heavy object, moves them on to
+   lifting it, and evens their up or down push. */
 void players_update_second_sprites(void)
 {
-	uint16_t push_speed = 0;
+	int16_t push_speed = 0;
 	struct object *held_object = NULL, *player = NULL;
-	uint8_t players_before = 0;
 
 	player_second_sprite_run(OBJECT_NUMBER(0));
 	player_second_sprite_run(OBJECT_NUMBER(2));
 	player_second_sprite_run(OBJECT_NUMBER(4));
 	player_second_sprite_run(OBJECT_NUMBER(6));
-	if ((int8_t)ram.heavy_object_workers >= 2)
+	if (ram.heavy_object_workers >= 2)
 	{
-		ram.second_sprites_left = 4u;
 		player = OBJECT_NUMBER(0);
-		do
+		for (ram.second_sprites_left = 4u; ram.second_sprites_left != 0u; ram.second_sprites_left--)
 		{
 			if (player->player.player_state == 0x2Cu)
 			{
 				player->player.player_state = 0x2Du;
-				player->player.state_timer = 0xFu;
+				player->player.state_timer = 0xF;
 				held_object = OBJECT(player->player.held);
 				held_object->state = 3u;
-				held_object->z = 0x20u;
-				player->animation = 0xCBu;
-				player->flags = 0x80u;
-				player->player.heavy_object_presses = 0u;
+				held_object->z = 0x20;
+				player->animation = ANIMATION_RESTART | 0x4Bu;
+				player->flags = OBJECT_SHOWN;
+				player->player.heavy_object_presses = 0;
 			}
 			player = AFTER(player, 2);
-			players_before = ram.second_sprites_left;
-			ram.second_sprites_left = players_before - 1u;
-		} while (players_before != 1u);
+		}
 	}
-	if ((uint16_t)ram.players_push_y == 0u)
+	if (ram.players_push_y == 0u)
 		return;
 	if (ram.players_push_y >= 0)
-		push_speed = 0x200u;
+		push_speed = 0x200;
 	else
-		push_speed = 0xFE00u;
+		push_speed = -0x200;
 	ram.players_push_y = push_speed;
 }
 
-/* Runs the second sprite of the player in U by its state */
+/* Runs a player's second sprite by its parameter (balloon, prompt, throw, fall and so on); when it is
+   off or idle, only updates the player's class. */
 void player_second_sprite_run(struct object *object)
 {
-	if (AFTER(object, 1)->flags == 0u)
+	if (AFTER(object, 1)->flags == OBJECT_FREE)
 	{
 		player_update_class(object);
 		return;
 	}
 	switch (AFTER(object, 1)->parameter & 0x7Fu)
 	{
-	case 0:
-	case 0xB:
+	case PLAYER_UPDATE_CLASS:
+	case PLAYER_UPDATE_CLASS_2:
 		player_update_class(object);
 		return;
-	case 1:
+	case PLAYER_SECOND_SPRITE_BALLOON:
 		player_second_sprite_balloon(object);
 		return;
-	case 2:
+	case PLAYER_SECOND_SPRITE_START_BALLOON:
 		player_second_sprite_start_balloon(object);
 		return;
-	case 3:
+	case PLAYER_SECOND_SPRITE_BLINK:
 		player_second_sprite_blink(object);
 		return;
-	case 4:
+	case PLAYER_SECOND_SPRITE_PROMPT:
 		player_second_sprite_prompt(object);
 		return;
-	case 5:
+	case PLAYER_SECOND_SPRITE_START_PROMPT:
 		player_second_sprite_start_prompt(object);
 		return;
-	case 6:
+	case PLAYER_SECOND_SPRITE_WAIT_ANIMATION:
 		player_second_sprite_wait_animation(object);
 		return;
-	case 7:
+	case PLAYER_SECOND_SPRITE_FLY:
 		player_second_sprite_fly(object);
 		return;
-	case 8:
+	case PLAYER_SECOND_SPRITE_THROW_FAST:
 		player_second_sprite_throw_fast(object);
 		return;
-	case 9:
+	case PLAYER_SECOND_SPRITE_FALL:
 		player_second_sprite_fall(object);
 		return;
-	case 0xA:
+	case PLAYER_SECOND_SPRITE_THROW_SLOW:
 		player_second_sprite_throw_slow(object);
 		return;
-	case 0xC:
+	case PLAYER_SECOND_SPRITE_OVERHEAD:
 		player_second_sprite_overhead(object);
 		return;
-	case 0xD:
+	case PLAYER_SECOND_SPRITE_OFF:
 		player_second_sprite_off(object);
 		return;
 	}
@@ -127,54 +125,47 @@ void player_second_sprite_overhead(struct object *object)
 {
 	AFTER(object, 1)->x = object->x;
 	AFTER(object, 1)->y = object->y - 0x7Fu;
-	AFTER(object, 1)->z = object->z + (int8_t)player_overhead_heights[(int8_t)(object->kind)] + 0x7Fu;
+	AFTER(object, 1)->z = object->z + player_overhead_heights[object->kind] + 0x7Fu;
 	player_second_sprite_match_speeds(object);
 	player_update_class(object);
 }
 
-/* Throws the second sprite fast (x speed 0A00) */
+/* Throws the second sprite fast, at 10 pixels a frame. */
 void player_second_sprite_throw_fast(struct object *object)
 {
-	AFTER(object, 1)->flags = 0xC0u;
-	player_second_sprite_throw(0xA00u, object, 0x411u);
+	AFTER(object, 1)->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+	player_second_sprite_throw(0xAu, object, 4u);
 }
 
-/* Throws the second sprite slowly (x speed 0300) */
+/* Throws the second sprite slowly, at 3 pixels a frame. */
 void player_second_sprite_throw_slow(struct object *object)
 {
-	AFTER(object, 1)->flags = 0xC8u;
-	player_second_sprite_throw(0x300u, object, 0x811u);
+	AFTER(object, 1)->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
+	player_second_sprite_throw(3u, object, 8u);
 }
 
 /* Starts the thrown thing from the player's side at its character's height */
-void player_second_sprite_throw(uint16_t x_speed, struct object *object, uint16_t damage)
+void player_second_sprite_throw(uint8_t x_speed_high_2, struct object *object, uint8_t damage)
 {
-	uint8_t dx = 0;
-	uint8_t x_speed_low = 0, x_speed_high = 0;
+	int8_t dx = 0;
 	uint8_t facing_left = 0;
-	uint16_t dx_word = 0, thrown_x = 0;
 
-	AFTER(object, 1)->damage = (uint8_t)(damage >> 8);
-	AFTER(object, 1)->attack = (uint8_t)damage;
-	dx = 4u;
-	facing_left = object->attributes & 0x40u;
+	AFTER(object, 1)->damage = damage;
+	AFTER(object, 1)->attack = HIT_FLINCH;
+	dx = 4;
+	facing_left = object->attributes & OBJECT_FACES_LEFT;
 	if (facing_left != 0u)
 	{
-		x_speed_high = x_speed >> 8;
-		x_speed_low = (uint8_t)x_speed;
-		x_speed_high = -x_speed_high;
-		x_speed = (x_speed_high << 8) | x_speed_low;
+		x_speed_high_2 = -x_speed_high_2;
 		dx = -dx;
 	}
-	AFTER(object, 1)->attributes = (AFTER(object, 1)->attributes & 0xBFu) | facing_left;
-	AFTER(object, 1)->x_speed = x_speed;
+	AFTER(object, 1)->attributes = (AFTER(object, 1)->attributes & ~OBJECT_FACES_LEFT) | facing_left;
+	AFTER(object, 1)->x_speed = x_speed_high_2 << 8;
 	AFTER(object, 1)->y_speed = 0;
 	AFTER(object, 1)->z_speed = 0;
-	dx_word = (int8_t)dx;
-	thrown_x = dx_word + object->x;
-	AFTER(object, 1)->x = thrown_x;
+	AFTER(object, 1)->x = dx + object->x;
 	AFTER(object, 1)->y = object->y;
-	AFTER(object, 1)->z = object->z + (int8_t)player_throw_heights[(int8_t)(object->kind)];
+	AFTER(object, 1)->z = object->z + player_throw_heights[object->kind];
 	AFTER(object, 1)->box_width = 4u;
 	AFTER(object, 1)->box_depth = 4u;
 	AFTER(object, 1)->box_height = 4u;
@@ -185,7 +176,7 @@ void player_second_sprite_throw(uint16_t x_speed, struct object *object, uint16_
 /* The thrown thing flies until it hits something */
 void player_second_sprite_fly(struct object *object)
 {
-	if ((AFTER(object, 1)->flags & 0x20u) == 0u)
+	if ((AFTER(object, 1)->flags & OBJECT_WAS_HIT) == 0u)
 	{
 		player_second_sprite_fall(object);
 		return;
@@ -193,14 +184,14 @@ void player_second_sprite_fly(struct object *object)
 	player_second_sprite_land(object);
 }
 
-/* The thrown thing lands (kind 0E animation BF) and waits for its animation */
+/* The thrown thing lands, turns into a spark and waits for that animation to end. */
 void player_second_sprite_land(struct object *object)
 {
 	AFTER(object, 1)->parameter = 6u;
-	AFTER(object, 1)->kind = 0xEu;
-	AFTER(object, 1)->animation = 0xBFu;
-	AFTER(object, 1)->y -= 0x10u;
-	AFTER(object, 1)->z += 0x10u;
+	AFTER(object, 1)->kind = KIND_SCREEN_PIECES;
+	AFTER(object, 1)->animation = ANIMATION_RESTART | 0x3Fu;
+	AFTER(object, 1)->y -= 0x10;
+	AFTER(object, 1)->z += 0x10;
 	AFTER(object, 1)->x_speed = 0;
 	AFTER(object, 1)->y_speed = 0;
 	AFTER(object, 1)->z_speed = 0;
@@ -212,26 +203,25 @@ void player_second_sprite_fall(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t floor_value = 0;
-	uint16_t floor_cell = 0, sprite_x = 0;
+	int16_t sprite_x = 0;
 	struct object *object_2 = NULL;
 	uint16_t floor_height = 0;
 
 	sprite_x = AFTER(object, 1)->x;
-	if ((int16_t)sprite_x <= PAST_LEFT(-4) || (int16_t)sprite_x >= PAST_RIGHT(-4))
+	if (sprite_x <= PAST_LEFT(-4) || sprite_x >= PAST_RIGHT(-4))
 	{
 		player_second_sprite_off(object);
 		return;
 	}
 	object_2 = AFTER(object, 1);
-	vector_floor_ahead_x(object_2, &floor_cell, &no_floor);
-	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((int8_t)floor_value < 0)
+	vector_floor_ahead_x(object_2, &floor_value, &no_floor);
+	if ((floor_value & 0x80u) != 0u)
 	{
 		player_second_sprite_land(object);
 		return;
 	}
-	floor_height = (uint8_t)((floor_value & 0xFu) << 3);
-	if ((int16_t)floor_height <= (int16_t)AFTER(object, 1)->z)
+	floor_height = (floor_value & 0xFu) << 3;
+	if (floor_height <= AFTER(object, 1)->z)
 	{
 		player_update_class(object);
 		return;
@@ -242,7 +232,7 @@ void player_second_sprite_fall(struct object *object)
 /* Off when its animation ends */
 void player_second_sprite_wait_animation(struct object *object)
 {
-	if ((AFTER(object, 1)->animation_flags & 1u) == 0u)
+	if ((AFTER(object, 1)->animation_flags & ANIMATION_ENDED) == 0u)
 	{
 		player_update_class(object);
 		return;
@@ -265,19 +255,13 @@ void player_second_sprite_start_prompt(struct object *player)
 /* Alternates the balloon's first two pictures over the player every 30 frames */
 void player_second_sprite_prompt(struct object *player)
 {
-	uint8_t prompt_time = 0;
-	uint32_t kind_halfword = 0, kind_halfword_2 = 0;
-
 	AFTER(player, 1)->attributes = 0u;
-	prompt_time = AFTER(player, 1)->player_second_sprite.prompt_frames;
-	AFTER(player, 1)->player_second_sprite.prompt_frames = prompt_time - 1u;
-	if (prompt_time == 1u)
+	if (--AFTER(player, 1)->player_second_sprite.prompt_frames == 0u)
 	{
 		AFTER(player, 1)->player_second_sprite.prompt_frames = 0x3Cu;
-		kind_halfword = 0xB180u;
-		AFTER(player, 1)->kind = (uint8_t)(kind_halfword >> 8);
-		AFTER(player, 1)->animation = (uint8_t)kind_halfword;
-		player->animation_flags &= ~2u;
+		AFTER(player, 1)->kind = KIND_SPEECH_BALLOONS_2;
+		AFTER(player, 1)->animation = ANIMATION_RESTART;
+		player->animation_flags &= ~ANIMATION_MARK;
 		player_update_class(player);
 		return;
 	}
@@ -286,23 +270,20 @@ void player_second_sprite_prompt(struct object *player)
 		player_update_class(player);
 		return;
 	}
-	kind_halfword_2 = 0xB181u;
-	AFTER(player, 1)->kind = (uint8_t)(kind_halfword_2 >> 8);
-	AFTER(player, 1)->animation = (uint8_t)kind_halfword_2;
-	player->animation_flags &= ~2u;
+	AFTER(player, 1)->kind = KIND_SPEECH_BALLOONS_2;
+	AFTER(player, 1)->animation = ANIMATION_RESTART | 1u;
+	player->animation_flags &= ~ANIMATION_MARK;
 	player_update_class(player);
 }
 
 /* Follows the player blinking until its time runs out */
 void player_second_sprite_blink(struct object *player)
 {
-	uint8_t blink_time_before = 0, blink_phase = 0;
+	uint8_t blink_phase = 0;
 
 	player_second_sprite_follow(player);
 	player_second_sprite_match_speeds(player);
-	blink_time_before = AFTER(player, 1)->player_second_sprite.blink_frames;
-	AFTER(player, 1)->player_second_sprite.blink_frames = blink_time_before - 1u;
-	if (blink_time_before == 1u)
+	if (--AFTER(player, 1)->player_second_sprite.blink_frames == 0u)
 	{
 		player_second_sprite_off(player);
 		return;
@@ -310,7 +291,7 @@ void player_second_sprite_blink(struct object *player)
 	blink_phase = AFTER(player, 1)->player_second_sprite.blink_frames & 0x3Fu;
 	if (blink_phase == 0u)
 	{
-		AFTER(player, 1)->flags = 0x80u;
+		AFTER(player, 1)->flags = OBJECT_SHOWN;
 		player_update_class(player);
 		return;
 	}
@@ -319,38 +300,35 @@ void player_second_sprite_blink(struct object *player)
 		player_update_class(player);
 		return;
 	}
-	AFTER(player, 1)->flags = 4u;
+	AFTER(player, 1)->flags = OBJECT_HIDDEN;
 	player_update_class(player);
 }
 
 /* Shows a speech balloon over the player (or over the pair's speaker) */
 void player_second_sprite_start_balloon(struct object *player)
 {
-	uint8_t balloon = 0, balloon_animation = 0;
+	uint8_t balloon = 0;
 	struct object *partner = NULL;
-	uint32_t kind_halfword = 0;
 
 	if (ram.player_balloons_off != 0u)
 	{
 		player_second_sprite_off(player);
 		return;
 	}
-	balloon = (uint8_t)AFTER(player, 1)->player.held;
-	balloon_animation = player_balloon_animations[(int8_t)balloon];
+	balloon = AFTER(player, 1)->player.held;
+	AFTER(player, 1)->animation = player_balloon_animations[balloon];
 	if (balloon != 3u)
-		balloon_animation += player->kind;
+		AFTER(player, 1)->animation += player->kind;
 	else
 	{
 		partner = OBJECT(player->player.partner);
-		AFTER(partner, 1)->flags = 0u;
+		AFTER(partner, 1)->flags = OBJECT_FREE;
 		AFTER(partner, 1)->parameter = 0u;
-		balloon_animation += pair_balloon_players[(int8_t)((partner->kind << 2) + player->kind)];
+		AFTER(player, 1)->animation += pair_balloon_players[partner->kind * 4 + player->kind];
 	}
-	kind_halfword = 0xB100u | balloon_animation;
-	AFTER(player, 1)->kind = (uint8_t)(kind_halfword >> 8);
-	AFTER(player, 1)->animation = (uint8_t)kind_halfword;
+	AFTER(player, 1)->kind = KIND_SPEECH_BALLOONS_2;
 	AFTER(player, 1)->player.player_state = 1u;
-	AFTER(player, 1)->player.heavy_object_presses = 0x50u;
+	AFTER(player, 1)->player.heavy_object_presses = 0x50;
 	player_second_sprite_follow(player);
 	AFTER(player, 1)->attributes = 0u;
 	player_update_class(player);
@@ -361,16 +339,13 @@ void player_second_sprite_balloon(struct object *player)
 {
 	struct object *team_partner = NULL;
 	struct object *speaker_object = NULL;
-	uint8_t heavy_object_presses = 0;
 
-	heavy_object_presses = AFTER(player, 1)->player.heavy_object_presses;
-	AFTER(player, 1)->player.heavy_object_presses = heavy_object_presses - 1u;
-	if (heavy_object_presses == 1u)
+	if (--AFTER(player, 1)->player.heavy_object_presses == 0u)
 	{
 		player_second_sprite_off(player);
 		return;
 	}
-	if ((int8_t)player->player.teamed >= 0 || player->player.team_direction != 0u)
+	if (player->player.teamed >= 0 || player->player.team_direction != 0u)
 	{
 		player_second_sprite_follow(player);
 		player_second_sprite_match_speeds(player);
@@ -378,7 +353,7 @@ void player_second_sprite_balloon(struct object *player)
 		return;
 	}
 	team_partner = OBJECT(player->player.partner);
-	speaker_object = OBJECT_NUMBER(2 * pair_balloon_players[(int8_t)((team_partner->kind << 2) + player->kind)]);
+	speaker_object = OBJECT_NUMBER(2 * pair_balloon_players[team_partner->kind * 4 + player->kind]);
 	AFTER(player, 1)->x = speaker_object->x;
 	AFTER(player, 1)->y = speaker_object->y - 0x40u;
 	AFTER(player, 1)->z = speaker_object->z + 0x80u;
@@ -391,15 +366,15 @@ void player_second_sprite_balloon(struct object *player)
 /* Turns the second sprite off */
 void player_second_sprite_off(struct object *object)
 {
-	AFTER(object, 1)->flags = 0u;
+	AFTER(object, 1)->flags = OBJECT_FREE;
 	AFTER(object, 1)->parameter = 0u;
 	player_update_class(object);
 }
 
-/* Each frame: the player's class by its state (player_state_classes) into its field 02 */
+/* Each frame: sets the player's state field to the class of its player state, from player_state_classes. */
 void player_update_class(struct object *player)
 {
-	AFTER(player, 1)->shadow_player = player->shadow_player & 0x30u;
+	AFTER(player, 1)->shadow_player = player->shadow_player & OF_PLAYER;
 	player->player.last_life = player->vitality;
-	player->state = player_state_classes[(int8_t)(player->player.player_state)];
+	player->state = player_state_classes[player->player.player_state];
 }

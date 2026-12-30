@@ -11,52 +11,46 @@
  */
 #include "game.h"
 
-/* Unused: sets the kind B7 object moving left; state 0 only slides. */
-void unused_kind_b7_start(struct object *object)
+/* Unused: sets the walking donut moving left; with parameter 0 it only slides. */
+void unused_walking_donut_start(struct object *object)
 {
-	vector_object_setup(object, unused_kind_b7_setup);
-	object->flags = 0xC8u;
-	object->floor_z = 0u;
+	vector_object_setup(object, unused_walking_donut_setup);
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
+	object->floor_z = 0;
 	object->x_speed = -0x200;
 	if (object->parameter != 0u)
 	{
 		object->state++;
 		return;
 	}
-	object->state = 3u;
+	object->state = UNUSED_WALKING_DONUT_SPEED_UP;
 }
 
-/* Unused: falls and bounces high with sound 2000. */
-void unused_kind_b7_bounce(struct object *object)
+/* Unused: falls and bounces high with a sound. */
+void unused_walking_donut_bounce(struct object *object)
 {
-	uint32_t landed = 0;
-
 	object->z_speed -= 0x40u;
-	landed = vector_check_landing(object);
-	if (landed == 0u)
+	if (vector_check_landing(object) == 0u)
 		return;
-	object->flags = 0xC8u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->z_speed = 0x600;
-	vector_queue_sound(0x2000u);
+	vector_queue_sound(SOUND_THUD);
 	object->state++;
 }
 
-/* Unused: falls and lands with sound 2000. */
-void unused_kind_b7_land(struct object *object)
+/* Unused: falls and lands with a sound. */
+void unused_walking_donut_land(struct object *object)
 {
-	uint32_t landed = 0;
-
 	object->z_speed -= 0x40u;
-	landed = vector_check_landing(object);
-	if (landed == 0u)
+	if (vector_check_landing(object) == 0u)
 		return;
-	vector_queue_sound(0x2000u);
+	vector_queue_sound(SOUND_THUD);
 	object->state++;
-	unused_kind_b7_speed_up(object);
+	unused_walking_donut_speed_up(object);
 }
 
 /* Unused: speeds the object up to the left. */
-void unused_kind_b7_speed_up(struct object *object)
+void unused_walking_donut_speed_up(struct object *object)
 {
 	object->x_speed -= 0x10u;
 }
@@ -66,14 +60,14 @@ void unused_obstacle_update(struct object *object, uint8_t state)
 {
 	switch (state & 0x7Fu)
 	{
-	case 0:
+	case UNUSED_OBSTACLE_START:
 		unused_obstacle_start(object);
 		break;
-	case 1:
+	case UNUSED_OBSTACLE_IDLE:
 		unused_obstacle_idle();
 		break;
-	case 0xFEu & 0x7Fu:
-	case 0xFFu & 0x7Fu:
+	case UNUSED_OBSTACLE_BREAK_STEPS & 0x7Fu:
+	case UNUSED_OBSTACLE_BREAK_STEPS_2 & 0x7Fu:
 		unused_obstacle_break_steps(object);
 		break;
 	}
@@ -85,37 +79,37 @@ void unused_obstacle_break_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
-	case 0:
+	case UNUSED_OBSTACLE_BREAK:
 		unused_obstacle_break(object);
 		return;
-	case 1:
+	case UNUSED_OBSTACLE_BREAK_END:
 		unused_obstacle_break_end(object);
 		return;
 	}
 }
 
-/* Unused: breaks the obstacle with sound 6C00. */
+/* Unused: breaks the obstacle with a sound. */
 void unused_obstacle_break(struct object *object)
 {
-	object->animation = 0x80u;
-	vector_queue_sound(0x6C00u);
+	object->animation = ANIMATION_RESTART;
+	vector_queue_sound(SOUND_BURST);
 	object->action_step++;
 }
 
 /* Unused: takes the obstacle away when its breaking animation ends. */
 void unused_obstacle_break_end(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }
 
-/* Unused: sets up an obstacle at x 0200 with sound 6700. */
+/* Unused: sets up an obstacle at x 512 with a sound. */
 void unused_obstacle_start(struct object *object)
 {
 	vector_object_setup(object, unused_obstacle_setup);
 	object->x = 0x200u;
-	object->attributes = 0x10u;
-	vector_queue_sound(0x6700u);
+	object->attributes = OBJECT_PRIORITY_1;
+	vector_queue_sound(SOUND_BOSS_CRIES);
 	object->state++;
 }
 

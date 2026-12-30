@@ -16,300 +16,296 @@
    entrance still to come), the count that holds off the HURRY UP. */
 void run_enemies(void)
 {
-	uint8_t object_type = 0, state = 0;
+	uint8_t state = 0;
+	int8_t object_type = 0;
 	struct object *object = NULL;
-	uint16_t type = 0;
 
-	ram.window_bank = 0x1Au;
+	ram.window_bank = DREAMLAND_BOSS_DATA;
 	empty_object_handler_1a();
 	share_out_attackers();
 	ram.enemies_present_last_frame = ram.enemies_present;
 	ram.enemies_present = 0u;
 	ram.enemies_entered = 0u;
 	ram.walk_delay_turn = 0u;
-	object = OBJECT_NUMBER(14);
-	do
-	{
-		if (object->flags > 1u)
+	for (object = OBJECT_NUMBER(14); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(22)); object = AFTER(object, 1))
+		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			type = (((uint8_t)object->type << 8) | object->state);
-			object_type = (uint8_t)(type >> 8);
-			state = type;
-			ram.window_bank = enemy_banks[(int8_t)object_type];
-			object_type <<= 1;
-			switch ((int8_t)object_type)
+			object_type = object->type;
+			state = object->state;
+			ram.window_bank = enemy_banks[object_type];
+			switch (object_type & 0x7Fu)
 			{
-			case 0:
+			case ENEMY_TYPE_GOON:
 				enemy_goon_run(object, state);
 				break;
-			case 2:
+			case ENEMY_TYPE_HAT_GOON:
 				hat_goon(object, state);
 				break;
-			case 4:
+			case ENEMY_TYPE_FIREMAN_GOON:
 				fireman_goon_update(object, state);
 				break;
-			case 6:
+			case ENEMY_TYPE_GOON_CLOSE_GRABBER:
 				goon_close_grabber(object, state);
 				break;
-			case 8:
+			case ENEMY_TYPE_NOTHING:
 				object_does_nothing();
 				break;
-			case 10:
+			case ENEMY_TYPE_KRUSTY_BALLOON:
 				krusty_balloon(object);
 				break;
-			case 12:
+			case ENEMY_TYPE_HAT_GOON_WAITING:
 				hat_goon_waiting(object, state);
 				break;
-			case 14:
+			case ENEMY_TYPE_ONE_EARED_RABBIT:
 				one_eared_rabbit_update(object, state);
 				break;
-			case 16:
+			case ENEMY_TYPE_UMBRELLA_GOON_FLOAT_DOWN:
 				umbrella_goon_float_down(object, state);
 				break;
-			case 18:
+			case ENEMY_TYPE_CLOWN_ON_BALL:
 				clown_on_ball_update(object, state);
 				break;
-			case 20:
+			case ENEMY_TYPE_UMBRELLA_GOON:
 				umbrella_goon(object, state);
 				break;
-			case 22:
+			case ENEMY_TYPE_BEAR_PART:
 				bear_part(object);
 				break;
-			case 24:
+			case ENEMY_TYPE_GOON_STRIKER:
 				goon_striker(object, state);
 				break;
-			case 26:
+			case ENEMY_TYPE_SHOVEL_GOON:
 				shovel_goon(object, state);
 				break;
-			case 28:
+			case ENEMY_TYPE_FAT_GOON:
 				fat_goon_update(object, state);
 				break;
-			case 30:
-				kind_85_update(object, state);
+			case ENEMY_TYPE_MALLET_GOON:
+				mallet_goon_update(object, state);
 				break;
-			case 32:
+			case ENEMY_TYPE_ZOMBIE:
 				zombie_update(object, state);
 				break;
-			case 34:
+			case ENEMY_TYPE_GHOST_ON_ROPE:
 				ghost_on_rope_update(object, state);
 				break;
-			case 36:
+			case ENEMY_TYPE_FAT_GOON_THROWER:
 				fat_goon_thrower_update(object, state);
 				break;
-			case 38:
+			case ENEMY_TYPE_FAT_GOON_DROP:
 				fat_goon_drop_update(object, state);
 				break;
-			case 40:
+			case ENEMY_TYPE_GRABBING_ZOMBIE:
 				grabbing_zombie_update(object, state);
 				break;
-			case 42:
+			case ENEMY_TYPE_GOON_WALK_IN:
 				goon_walk_in(object, state);
 				break;
-			case 44:
+			case ENEMY_TYPE_GOON_STEP_OUT:
 				goon_step_out(object, state);
 				break;
-			case 46:
+			case ENEMY_TYPE_GOON_RUN_IN:
 				goon_run_in(object, state);
 				break;
-			case 48:
+			case ENEMY_TYPE_HAT_GOON_JUMP_IN:
 				hat_goon_jump_in(object, state);
 				break;
-			case 50:
+			case ENEMY_TYPE_FOOTBALL_PLAYER:
 				football_player(object);
 				break;
-			case 52:
+			case ENEMY_TYPE_TEACUP_GOON:
 				teacup_goon_update(object, state);
 				break;
-			case 54:
+			case ENEMY_TYPE_SHOVEL_GOON_STEP_OUT:
 				shovel_goon_step_out(object, state);
 				break;
-			case 56:
+			case ENEMY_TYPE_GOON_FROM_TIMED_LIST:
 				goon_from_timed_list(object, state);
 				break;
-			case 58:
+			case ENEMY_TYPE_GOON_DELAYED:
 				goon_delayed(object, state);
 				break;
-			case 60:
+			case ENEMY_TYPE_GOON_DROP:
 				goon_drop(object, state);
 				break;
-			case 62:
+			case ENEMY_TYPE_WRESTLER:
 				wrestler_update(object, state);
 				break;
-			case 64:
+			case ENEMY_TYPE_BEAR:
 				bear(object);
 				break;
-			case 66:
+			case ENEMY_TYPE_WOMAN_IN_GREEN_CARRIER:
 				woman_in_green_carrier_update(object, state);
 				break;
-			case 68:
+			case ENEMY_TYPE_BARNEY_BYSTANDER:
 				barney_bystander_update(object, state);
 				break;
-			case 70:
+			case ENEMY_TYPE_WANDERING_ZOMBIE:
 				wandering_zombie_update(object, state);
 				break;
-			case 72:
+			case ENEMY_TYPE_BELLY_DANCER_THROWER:
 				belly_dancer_thrower_update(object, state);
 				break;
-			case 74:
+			case ENEMY_TYPE_GOON_RUSH_IN:
 				goon_rush_in(object, state);
 				break;
-			case 76:
+			case ENEMY_TYPE_GOON_FROM_BACK:
 				goon_from_back(object, state);
 				break;
-			case 78:
+			case ENEMY_TYPE_HAT_GOON_RUN_ACROSS:
 				hat_goon_run_across(object, state);
 				break;
-			case 80:
+			case ENEMY_TYPE_FAT_GOON_WALK_IN:
 				fat_goon_walk_in_update(object, state);
 				break;
-			case 82:
+			case ENEMY_TYPE_SHOVEL_GOON_RUSH_IN:
 				shovel_goon_rush_in(object, state);
 				break;
-			case 84:
+			case ENEMY_TYPE_UMBRELLA_GOON_RUSH_IN:
 				umbrella_goon_rush_in(object, state);
 				break;
-			case 86:
+			case ENEMY_TYPE_GOON_DESCENT:
 				goon_descent(object, state);
 				break;
-			case 88:
+			case ENEMY_TYPE_FAT_GOON_DELAYED:
 				fat_goon_delayed_update(object, state);
 				break;
-			case 90:
+			case ENEMY_TYPE_FAT_GOON_FROM_BACK:
 				fat_goon_from_back_update(object, state);
 				break;
-			case 92:
+			case ENEMY_TYPE_GOON_BOMB_RUN_IN:
 				goon_bomb_run_in(object, state);
 				break;
-			case 94:
+			case ENEMY_TYPE_LUMBERJACK:
 				lumberjack_update(object, state);
 				break;
-			case 96:
+			case ENEMY_TYPE_ROBOT:
 				robot_update(object, state);
 				break;
-			case 98:
+			case ENEMY_TYPE_GORILLA:
 				gorilla_update(object, state);
 				break;
-			case 100:
+			case ENEMY_TYPE_NINJA:
 				ninja_update(object, state);
 				break;
-			case 102:
+			case ENEMY_TYPE_NINJA_FIGHTER:
 				ninja_fighter_update(object, state);
 				break;
-			case 104:
+			case ENEMY_TYPE_GOON_STRIKER_RUSH_IN:
 				goon_striker_rush_in(object, state);
 				break;
-			case 106:
+			case ENEMY_TYPE_FAT_GOON_DESCENT:
 				fat_goon_descent_update(object, state);
 				break;
-			case 108:
+			case ENEMY_TYPE_FAT_GOON_ENTRANCE:
 				fat_goon_entrance_update(object, state);
 				break;
-			case 110:
+			case ENEMY_TYPE_STAGE_7_BOSS:
 				stage_7_boss_update(object);
 				break;
-			case 112:
+			case ENEMY_TYPE_FAT_GOON_ENTRANCE_TO_FLOOR:
 				fat_goon_entrance_to_floor_update(object, state);
 				break;
-			case 114:
+			case ENEMY_TYPE_GOON_WALK_UP:
 				goon_walk_up(object, state);
 				break;
-			case 116:
+			case ENEMY_TYPE_FAT_GOON_WAITING:
 				fat_goon_waiting_update(object, state);
 				break;
-			case 118:
+			case ENEMY_TYPE_BOMB_GOON:
 				bomb_goon(object, state);
 				break;
-			case 120:
+			case ENEMY_TYPE_HAT_GOON_STEP_OUT:
 				hat_goon_step_out(object, state);
 				break;
-			case 122:
+			case ENEMY_TYPE_NINJA_THROWER:
 				ninja_thrower_update(object, state);
 				break;
-			case 124:
+			case ENEMY_TYPE_STAGE_3_BOSS:
 				stage_3_boss(object);
 				break;
-			case 126:
+			case ENEMY_TYPE_GOON_FROM_SIDE:
 				goon_from_side(object, state);
 				break;
-			case -54:
-				unused_kind_b7_update(object, state);
+			case ENEMY_TYPE_UNUSED_WALKING_DONUT:
+				unused_walking_donut_update(object, state);
 				break;
-			case -52:
+			case ENEMY_TYPE_FAT_GOON_JUMPER:
 				fat_goon_jumper_update(object, state);
 				break;
-			case -50:
+			case ENEMY_TYPE_HAT_GOON_BRAWLER:
 				hat_goon_brawler(object, state);
 				break;
-			case -48:
+			case ENEMY_TYPE_SCRIPTED_OBJECT:
 				scripted_object(object);
 				break;
-			case -46:
+			case ENEMY_TYPE_POLICE_CAR:
 				police_car_update(object, state);
 				break;
-			case -44:
+			case ENEMY_TYPE_BURNS_HELD_PART:
 				burns_held_part_run(object);
 				break;
-			case -42:
+			case ENEMY_TYPE_GOON_KEEPS_AWAY:
 				goon_keeps_away(object, state);
 				break;
-			case -40:
+			case ENEMY_TYPE_BURNS_ROBOT:
 				burns_robot_run(object);
 				break;
-			case -38:
+			case ENEMY_TYPE_CEMETERY_UMBRELLA_GOON:
 				cemetery_umbrella_goon(object, state);
 				break;
-			case -36:
+			case ENEMY_TYPE_GOON_STRIKER_JUMP_IN:
 				goon_striker_jump_in(object, state);
 				break;
-			case -34:
+			case ENEMY_TYPE_FAT_GOON_JUMP_IN:
 				fat_goon_jump_in_update(object, state);
 				break;
-			case -32:
+			case ENEMY_TYPE_FAT_GOON_FROM_BELOW:
 				fat_goon_from_below_update(object, state);
 				break;
-			case -30:
+			case ENEMY_TYPE_GOON_FROM_BELOW:
 				goon_from_below(object, state);
 				break;
-			case -28:
+			case ENEMY_TYPE_CLOUD_DEVIL:
 				cloud_devil_update(object, state);
 				break;
-			case -26:
+			case ENEMY_TYPE_GOON_JUMP_IN:
 				goon_jump_in(object, state);
 				break;
-			case -24:
+			case ENEMY_TYPE_GOON_STRIKER_FROM_SIDE:
 				goon_striker_from_side(object, state);
 				break;
-			case -22:
+			case ENEMY_TYPE_KNIGHT:
 				knight_update(object, state);
 				break;
-			case -20:
+			case ENEMY_TYPE_STAGE_8_BOSS:
 				stage_8_boss_run(object);
 				break;
-			case -18:
+			case ENEMY_TYPE_CHAIN_HOLDER:
 				chain_holder_update(object, state);
 				break;
-			case -16:
+			case ENEMY_TYPE_DREAMLAND_BOSS:
 				dreamland_boss_update(object, state);
 				break;
-			case -14:
+			case ENEMY_TYPE_MARGE_CLOUD:
 				marge_cloud(object);
 				break;
-			case -12:
+			case ENEMY_TYPE_FAT_GOON_PUNCHER:
 				fat_goon_puncher_update(object, state);
 				break;
-			case -10:
+			case ENEMY_TYPE_FAT_GOON_GRABBER:
 				fat_goon_grabber_update(object, state);
 				break;
-			case -8:
+			case ENEMY_TYPE_FLYING_SAXOPHONE:
 				flying_saxophone_update(object, state);
 				break;
-			case -6:
+			case ENEMY_TYPE_DONUT:
 				donut_update(object, state);
 				break;
-			case -4:
+			case ENEMY_TYPE_DREAMLAND_BOSS_CHAIN_HEAD:
 				dreamland_boss_chain_head_update(object, state);
 				break;
-			case -2:
+			case ENEMY_TYPE_DREAMLAND_BOSS_CHAIN:
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
@@ -318,484 +314,470 @@ void run_enemies(void)
 			if (object->entrance_pending == 0u)
 				ram.enemies_entered++;
 		}
-		object = AFTER(object, 1);
-	} while (ADDRESS(object) < ADDRESS(OBJECT_NUMBER(22)));
 }
 
 /* Runs list 1's objects by type through object_list_1_banks and their handlers, counting them. */
 void run_list_1_objects(void)
 {
 	uint32_t type_high_bit = 0;
-	uint8_t object_type = 0, state = 0;
+	uint8_t state = 0;
+	int8_t object_type = 0;
 	struct object *object = NULL;
-	uint16_t type = 0;
 
 	ram.list_1_objects_in_play = 0u;
-	object = OBJECT_NUMBER(22);
-	do
-	{
-		if (object->flags > 1u)
+	for (object = OBJECT_NUMBER(22); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(32)); object = AFTER(object, 1))
+		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			type = (((uint8_t)object->type << 8) | object->state);
-			object_type = (uint8_t)(type >> 8);
-			state = type;
-			ram.window_bank = object_list_1_banks[(int8_t)object_type];
-			type_high_bit = (int8_t)object_type < 0;
-			object_type <<= 1;
-			switch ((int8_t)object_type)
+			object_type = object->type;
+			state = object->state;
+			ram.window_bank = object_list_1_banks[object_type];
+			type_high_bit = object_type < 0;
+			switch (object_type & 0x7Fu)
 			{
-			case 0:
+			case OBJECT_TYPE_OBSTACLE:
 				obstacle_update(object, type_high_bit);
 				break;
-			case 2:
+			case OBJECT_TYPE_THROWABLE:
 				throwable_update(object, type_high_bit);
 				break;
-			case 4:
+			case OBJECT_TYPE_UNUSED_HOMER_OBJECT:
 				unused_homer_object_update(object, state);
 				break;
-			case 6:
+			case OBJECT_TYPE_RUNNING_ANIMAL:
 				running_animal_update(object, state);
 				break;
-			case 8:
+			case OBJECT_TYPE_FIREMAN_GOON_EFFECT:
 				fireman_goon_effect(object, state);
 				break;
-			case 10:
+			case OBJECT_TYPE_PLATFORM_SCENERY:
 				platform_scenery_update(object, state);
 				break;
-			case 12:
+			case OBJECT_TYPE_SHAKING_SCENERY:
 				shaking_scenery_update(object, state);
 				break;
-			case 14:
+			case OBJECT_TYPE_FLOOR_BLOCKER:
 				floor_blocker_update(object, state);
 				break;
-			case 16:
+			case OBJECT_TYPE_WOMAN_IN_APRON:
 				woman_in_apron_update(object, state);
 				break;
-			case 18:
+			case OBJECT_TYPE_RABBIT:
 				rabbit_update(object, state);
 				break;
-			case 20:
+			case OBJECT_TYPE_NOTHING:
 				empty_object_type_0a_handler();
 				break;
-			case 22:
-				door_kind_10_run(object, state);
+			case OBJECT_TYPE_SHOP_DOOR:
+				door_shop_run(object, state);
 				break;
-			case 24:
-				door_kind_0f_run(object, state);
+			case OBJECT_TYPE_STREET_DOOR:
+				door_street_run(object, state);
 				break;
-			case 26:
+			case OBJECT_TYPE_GOON_BALLOON:
 				goon_balloon(object, state);
 				break;
-			case 28:
+			case OBJECT_TYPE_BEAR_PART:
 				bear_part(object);
 				break;
-			case 30:
+			case OBJECT_TYPE_TEACUP_GOON_RIDE:
 				teacup_goon_ride_update(object, state);
 				break;
-			case 34:
+			case OBJECT_TYPE_SOLID_SCENERY:
 				solid_scenery_update(object, state);
 				break;
-			case 36:
+			case OBJECT_TYPE_CAR_DOORS:
 				car_doors_run(object, state);
 				break;
-			case 38:
+			case OBJECT_TYPE_NOTHING_2:
 				empty_object_type_13_handler();
 				break;
-			case 40:
+			case OBJECT_TYPE_NOTHING_3:
 				empty_object_type_14_handler();
 				break;
-			case 42:
+			case OBJECT_TYPE_RANDOM_POSE_FIGURE:
 				random_pose_figure_update(object, state);
 				break;
-			case 44:
+			case OBJECT_TYPE_RISING_SCENERY:
 				rising_scenery_update(object, state);
 				break;
-			case 46:
+			case OBJECT_TYPE_TOSSED_OBSTACLE:
 				tossed_obstacle_update(object, state);
 				break;
-			case 48:
+			case OBJECT_TYPE_RISING_ZOMBIE:
 				rising_zombie_update(object, state);
 				break;
-			case 50:
+			case OBJECT_TYPE_NOTHING_4:
 				empty_object_type_19();
 				break;
-			case 52:
+			case OBJECT_TYPE_POLICE_CAR_DOOR:
 				police_car_door_update(object, state);
 				break;
-			case 54:
+			case OBJECT_TYPE_CHARGING_SCENERY:
 				charging_scenery_update(object, state);
 				break;
-			case 56:
+			case OBJECT_TYPE_BLUEBIRD:
 				bluebird_update(object, state);
 				break;
-			case 58:
-				walking_kind_87_update(object, state);
+			case OBJECT_TYPE_WALKING_WOMAN_IN_APRON:
+				walking_woman_in_apron_update(object, state);
 				break;
-			case 60:
+			case OBJECT_TYPE_STORY_MARKER:
 				story_marker();
 				break;
-			case 62:
+			case OBJECT_TYPE_MOES_STREET_SCENERY_DROPPER:
 				moes_street_scenery_dropper_update(object, state);
 				break;
-			case 64:
+			case OBJECT_TYPE_BELLY_DANCER_WATCHER:
 				belly_dancer_watcher_update(object, state);
 				break;
-			case 66:
+			case OBJECT_TYPE_MOES_STREET_SCENERY_RISER:
 				moes_street_scenery_riser_update(object, state);
 				break;
-			case 68:
+			case OBJECT_TYPE_MOE:
 				moe_update(object, state);
 				break;
-			case 70:
+			case OBJECT_TYPE_SHAKEN_BIT:
 				shaken_bit_update(object, state);
 				break;
-			case 72:
+			case OBJECT_TYPE_NOTHING_5:
 				empty_object_type_24_handler();
 				break;
-			case 74:
+			case OBJECT_TYPE_LOOPING_SCENERY:
 				looping_scenery_update(object, state);
 				break;
-			case 76:
+			case OBJECT_TYPE_WOMAN_IN_APRON_DEVICE:
 				woman_in_apron_device_update(object, state);
 				break;
-			case 78:
+			case OBJECT_TYPE_FOOD:
 				food_update(object, state);
 				break;
-			case 80:
+			case OBJECT_TYPE_CARRIED_OBSTACLE:
 				carried_obstacle_update(object, state);
 				break;
-			case 82:
+			case OBJECT_TYPE_BYSTANDER:
 				bystander_update(object, state);
 				break;
-			case 84:
+			case OBJECT_TYPE_KID_IN_SUNGLASSES:
 				kid_in_sunglasses_run(object, state);
 				break;
-			case 86:
+			case OBJECT_TYPE_GORGE_ROCK:
 				gorge_rock_update(object, state);
 				break;
-			case 88:
+			case OBJECT_TYPE_BOULDER:
 				boulder_update(object, state);
 				break;
-			case 90:
+			case OBJECT_TYPE_BOUNCING_THROWABLE:
 				bouncing_throwable_update(object, state);
 				break;
-			case 92:
+			case OBJECT_TYPE_BIRD_ITEM:
 				bird_item_update(object, state);
 				break;
-			case 94:
+			case OBJECT_TYPE_SHAKEN_OBJECT:
 				shaken_object_update(object, state);
 				break;
-			case 96:
+			case OBJECT_TYPE_GIRL_WITH_FOOD:
 				girl_with_food_update(object, state);
 				break;
-			case 98:
+			case OBJECT_TYPE_KRUSTY_BALLOON_SHOT:
 				krusty_balloon_shot(object);
 				break;
-			case 100:
+			case OBJECT_TYPE_KENT_BROCKMAN:
 				kent_brockman_update(object, state);
 				break;
-			case 102:
+			case OBJECT_TYPE_ROBOT_PIECE:
 				robot_piece_update(object, state);
 				break;
-			case 104:
+			case OBJECT_TYPE_DESCENT_BALLOON:
 				descent_balloon_update(object, state);
 				break;
-			case 106:
+			case OBJECT_TYPE_BEAR_BOULDER:
 				bear_boulder(object);
 				break;
-			case 108:
+			case OBJECT_TYPE_BEAR_CHANGE_EFFECT:
 				bear_change_effect(object);
 				break;
-			case 110:
+			case OBJECT_TYPE_STAGE_7_BOSS_HELPER:
 				stage_7_boss_helper_update(object);
 				break;
-			case 112:
-				door_kind_12_run(object, state);
+			case OBJECT_TYPE_GLASS_DOOR:
+				door_glass_run(object, state);
 				break;
-			case 114:
+			case OBJECT_TYPE_GOON_LIFT:
 				goon_lift_update(object, state);
 				break;
-			case 116:
+			case OBJECT_TYPE_GOON_LIFT_PART:
 				goon_lift_part_update(object, state);
 				break;
-			case 118:
+			case OBJECT_TYPE_UNUSED_GOON:
 				unused_goon_update(object, state);
 				break;
-			case 120:
+			case OBJECT_TYPE_CAGED_GORILLA:
 				caged_gorilla_update(object, state);
 				break;
-			case 122:
+			case OBJECT_TYPE_PROP:
 				prop_update(object, state);
 				break;
-			case 124:
+			case OBJECT_TYPE_CAGED_GORILLA_LEAPER:
 				caged_gorilla_leaper_update(object, state);
 				break;
-			case 126:
+			case OBJECT_TYPE_KRUSTYLAND_BEAR:
 				krustyland_bear_update(object, state);
 				break;
-			case -70:
+			case OBJECT_TYPE_MOE_SPAWNER:
 				moe_spawner_update(object, state);
 				break;
-			case -68:
+			case OBJECT_TYPE_DONUT_SHOT:
 				donut_shot_update(object, state);
 				break;
-			case -66:
+			case OBJECT_TYPE_CEMETERY_OBSTACLE:
 				cemetery_obstacle_update(object, state);
 				break;
-			case -64:
+			case OBJECT_TYPE_HEAVY_OBSTACLE:
 				heavy_obstacle_update(object, type_high_bit);
 				break;
-			case -62:
+			case OBJECT_TYPE_TIMED_THROWABLE:
 				timed_throwable_update(object, state);
 				break;
-			case -60:
+			case OBJECT_TYPE_MR_BURNS:
 				mr_burns_run(object, state);
 				break;
-			case -58:
+			case OBJECT_TYPE_DREAMLAND_BOSS_SHADOW:
 				dreamland_boss_shadow_update(object, state);
 				break;
-			case -56:
+			case OBJECT_TYPE_BURNS_TOSSED_PART:
 				burns_tossed_part_run(object);
 				break;
-			case -54:
+			case OBJECT_TYPE_BURNS_DEBRIS:
 				burns_debris_run(object);
 				break;
-			case -52:
-				burns_debris_run_e6(object);
+			case OBJECT_TYPE_BURNS_DEBRIS_2:
+				burns_debris_run_other(object);
 				break;
-			case -50:
+			case OBJECT_TYPE_RESCUED_MAGGIE:
 				rescued_maggie_run(object, state);
 				break;
-			case -48:
+			case OBJECT_TYPE_LOOPING_SCENERY_LEAVING:
 				looping_scenery_leaving_update(object, state);
 				break;
-			case -46:
+			case OBJECT_TYPE_SCRIPTED_OBJECT:
 				scripted_object(object);
 				break;
-			case -44:
+			case OBJECT_TYPE_BOSS_BALL_TRAIL:
 				boss_ball_trail_update(object, state);
 				break;
-			case -42:
+			case OBJECT_TYPE_BLEEDING_GUMS_MURPHY:
 				bleeding_gums_murphy_update(object, state);
 				break;
-			case -40:
+			case OBJECT_TYPE_POLICE_CAR:
 				police_car_update(object, state);
 				break;
-			case -38:
+			case OBJECT_TYPE_BOSS_DOOR:
 				boss_door(object);
 				break;
-			case -36:
+			case OBJECT_TYPE_POSTER_PAIR:
 				poster_pair_update(object, state);
 				break;
-			case -34:
+			case OBJECT_TYPE_POSTER:
 				poster_update(object, state);
 				break;
-			case -32:
+			case OBJECT_TYPE_CEMETERY_PIECE:
 				cemetery_piece_update(object, state);
 				break;
-			case -30:
+			case OBJECT_TYPE_STAGE_8_BOSS_BOMB:
 				stage_8_boss_bomb_run(object);
 				break;
-			case -28:
+			case OBJECT_TYPE_DREAMLAND_OBSTACLE:
 				dreamland_obstacle_update(object, state);
 				break;
-			case -26:
+			case OBJECT_TYPE_FLYING_SAXOPHONE_SHOT:
 				flying_saxophone_shot_update(object, state);
 				break;
-			case -24:
+			case OBJECT_TYPE_NOTHING_6:
 				object_does_nothing();
 				break;
-			case -22:
+			case OBJECT_TYPE_ROBOT_SCRAP:
 				robot_scrap_update(object, state);
 				break;
-			case -20:
+			case OBJECT_TYPE_ROBOT_SPARK:
 				robot_spark_update(object, state);
 				break;
-			case -18:
+			case OBJECT_TYPE_BURGER_EATER:
 				burger_eater_update(object, state);
 				break;
-			case -16:
+			case OBJECT_TYPE_DRINK_VENDOR:
 				drink_vendor_update(object, state);
 				break;
-			case -14:
+			case OBJECT_TYPE_ITEM_CARRIER:
 				item_carrier_update(object, state);
 				break;
-			case -12:
+			case OBJECT_TYPE_SIDESHOW_BOB:
 				sideshow_bob_update(object, state);
 				break;
-			case -10:
+			case OBJECT_TYPE_BOUNCING_PROP:
 				bouncing_prop_update(object, state);
 				break;
-			case -8:
+			case OBJECT_TYPE_ITEM:
 				item_update(object, state);
 				break;
-			case -6:
+			case OBJECT_TYPE_KRUSTYLAND_DOOR:
 				krustyland_door_update(object, state);
 				break;
-			case -4:
+			case OBJECT_TYPE_DREAMLAND_BOSS_CHAIN_HEAD:
 				dreamland_boss_chain_head_update(object, state);
 				break;
-			case -2:
+			case OBJECT_TYPE_DREAMLAND_BOSS_CHAIN:
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
 			ram.list_1_objects_in_play++;
 		}
-		object = AFTER(object, 1);
-	} while (ADDRESS(object) < ADDRESS(OBJECT_NUMBER(32)));
 }
 
 /* Runs the child objects' list by type through child_object_banks and their handlers, counting them. */
 void run_child_objects(void)
 {
-	uint8_t object_type = 0, state = 0;
+	uint8_t state = 0;
+	int8_t object_type = 0;
 	struct object *object = NULL;
-	uint16_t type = 0;
 
 	ram.child_objects_in_play = 0u;
-	object = OBJECT_NUMBER(8);
-	do
-	{
-		if (object->flags > 1u)
+	for (object = OBJECT_NUMBER(8); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(14)); object = AFTER(object, 1))
+		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			type = (((uint8_t)object->type << 8) | object->state);
-			object_type = (uint8_t)(type >> 8);
-			state = type;
-			ram.window_bank = child_object_banks[(int8_t)object_type];
-			object_type <<= 1;
-			switch ((int8_t)object_type)
+			object_type = object->type;
+			state = object->state;
+			ram.window_bank = child_object_banks[object_type];
+			switch (object_type & 0x7Fu)
 			{
-			case 0:
-			case 68:
-			case 70:
-			case 72:
+			case CHILD_TYPE_NOTHING:
+			case CHILD_TYPE_NOTHING_2:
+			case CHILD_TYPE_NOTHING_3:
+			case CHILD_TYPE_NOTHING_4:
 				object_does_nothing();
 				break;
-			case 2:
+			case CHILD_TYPE_BEAR_PART:
 				bear_part(object);
 				break;
-			case 4:
+			case CHILD_TYPE_GOON_HAT:
 				goon_hat_update(object, state);
 				break;
-			case 6:
+			case CHILD_TYPE_NOTHING_5:
 				empty_child_type_03_handler();
 				break;
-			case 8:
+			case CHILD_TYPE_NOTHING_6:
 				empty_child_type_04_handler();
 				break;
-			case 10:
+			case CHILD_TYPE_FOOTBALL_THROWN:
 				football_thrown(object);
 				break;
-			case 12:
+			case CHILD_TYPE_FOOTBALL_LINE_PIECE:
 				football_line_piece(object);
 				break;
-			case 14:
+			case CHILD_TYPE_STORY_EXTRA_ACTOR:
 				story_extra_actor(object);
 				break;
-			case 16:
+			case CHILD_TYPE_HURRY_UP:
 				hurry_up(object);
 				break;
-			case 18:
+			case CHILD_TYPE_CLOWN_BALL:
 				clown_ball_update(object, state);
 				break;
-			case 20:
+			case CHILD_TYPE_FIREMAN_GOON_MISSILE:
 				fireman_goon_missile_update(object, state);
 				break;
-			case 22:
+			case CHILD_TYPE_TEACUP_GOON_PIECE:
 				teacup_goon_piece_update(object, state);
 				break;
-			case 24:
+			case CHILD_TYPE_STORY_NOTED_ACTOR:
 				story_noted_actor(object);
 				break;
-			case 26:
+			case CHILD_TYPE_SCENERY_DEBRIS:
 				scenery_debris_update(object, state);
 				break;
-			case 28:
+			case CHILD_TYPE_FOOD_JUMP_OUT:
 				food_jump_out_update(object, state);
 				break;
-			case 30:
+			case CHILD_TYPE_STORY_FOLLOWER:
 				story_follower(object);
 				break;
-			case 32:
+			case CHILD_TYPE_KRUSTY_BALLOON_SHOT:
 				krusty_balloon_shot(object);
 				break;
-			case 34:
+			case CHILD_TYPE_SPARK_SHOT:
 				spark_shot_update(object, state);
 				break;
-			case 36:
+			case CHILD_TYPE_DROPPED_FOOD:
 				dropped_food_update(object, state);
 				break;
-			case 38:
+			case CHILD_TYPE_FIREMAN_GOON_EFFECT:
 				fireman_goon_effect(object, state);
 				break;
-			case 40:
+			case CHILD_TYPE_STORY_EXTRA_ACTOR_2:
 				story_extra_actor_2(object);
 				break;
-			case 42:
+			case CHILD_TYPE_STORY_EXTRA_ACTOR_3:
 				story_extra_actor_3(object);
 				break;
-			case 44:
+			case CHILD_TYPE_GOON_BOMB:
 				goon_bomb(object, state);
 				break;
-			case 46:
+			case CHILD_TYPE_ROBOT_PART:
 				robot_part_update(object, state);
 				break;
-			case 48:
+			case CHILD_TYPE_BUZZING_CHASER:
 				buzzing_chaser_update(object, state);
 				break;
-			case 50:
+			case CHILD_TYPE_NINJA_STAR:
 				ninja_star_update(object, state);
 				break;
-			case 52:
+			case CHILD_TYPE_CARRIED_ITEM:
 				carried_item_update(object, state);
 				break;
-			case 56:
+			case CHILD_TYPE_BOSS_SPEECH_BALLOON:
 				boss_speech_balloon_run(object);
 				break;
-			case 58:
+			case CHILD_TYPE_STAGE_8_BOSS_BOMB:
 				stage_8_boss_bomb_run(object);
 				break;
-			case 60:
+			case CHILD_TYPE_TEACUP_GOON_RIDE_ARM:
 				teacup_goon_ride_arm_update(object, state);
 				break;
-			case 62:
+			case CHILD_TYPE_BOSS_DOOR_STAGE_8:
 				boss_door_stage_8(object);
 				break;
-			case 64:
+			case CHILD_TYPE_BOSS_BALL:
 				boss_ball_update(object, state);
 				break;
-			case 66:
+			case CHILD_TYPE_BURNS_BREAKOUT:
 				burns_breakout_run(object);
 				break;
-			case 74:
+			case CHILD_TYPE_BURNS_SHOT:
 				burns_shot_run(object);
 				break;
-			case 76:
+			case CHILD_TYPE_BURNS_BOMB:
 				burns_bomb_run(object);
 				break;
-			case 78:
+			case CHILD_TYPE_DREAM_BALL_FLING:
 				dream_ball_fling_update(object, state);
 				break;
-			case 80:
+			case CHILD_TYPE_LIGHTNING_BOLT:
 				lightning_bolt_update(object, state);
 				break;
-			case 82:
+			case CHILD_TYPE_SPEECH_BALLOON:
 				speech_balloon_update(object);
 				break;
-			case 84:
+			case CHILD_TYPE_SCRIPTED_OBJECT:
 				scripted_object(object);
 				break;
-			case -4:
+			case CHILD_TYPE_DREAMLAND_BOSS_CHAIN_HEAD:
 				dreamland_boss_chain_head_update(object, state);
 				break;
-			case -2:
+			case CHILD_TYPE_DREAMLAND_BOSS_CHAIN:
 				dreamland_boss_chain_update(object, state);
 				break;
 			}
 			ram.child_objects_in_play++;
 		}
-		object = AFTER(object, 1);
-	} while (ADDRESS(object) < ADDRESS(OBJECT_NUMBER(14)));
 }
 
 /* Runs the stage's event object by type through stage_event_banks and its handlers. */
@@ -803,39 +785,32 @@ void run_stage_event(void)
 {
 	uint8_t object_type = 0, state = 0;
 	struct object *object = NULL;
-	uint16_t type = 0;
 
-	object = OBJECT_NUMBER(32);
-	do
-	{
-		if (object->flags > 1u)
+	for (object = OBJECT_NUMBER(32); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(33)); object = AFTER(object, 1))
+		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			type = (((uint8_t)object->type << 8) | object->state);
-			object_type = (uint8_t)(type >> 8);
-			state = type;
-			ram.window_bank = stage_event_banks[(int8_t)object_type];
-			object_type <<= 1;
-			switch ((int8_t)object_type)
+			object_type = object->type;
+			state = object->state;
+			ram.window_bank = stage_event_banks[object_type];
+			switch (object_type)
 			{
-			case 0:
+			case STAGE_EVENT_SCROLL_LOCK:
 				scroll_lock_update(object, state);
 				break;
-			case 2:
+			case STAGE_EVENT_ENEMY_WAVES:
 				enemy_waves_update(object, state);
 				break;
-			case 4:
+			case STAGE_EVENT_NOTHING:
 				empty_stage_event_02();
 				break;
-			case 6:
+			case STAGE_EVENT_ACTOR:
 				stage_event_actor(object);
 				break;
-			case 8:
+			case STAGE_EVENT_CLEARED_WAVE:
 				cleared_wave_update(object, state);
 				break;
 			}
 		}
-		object = AFTER(object, 1);
-	} while (ADDRESS(object) < 0x56A0u);
 }
 
 /* Unused: notes the number of players in a scene variable. */
@@ -848,16 +823,14 @@ void unused_note_player_count(void)
    enemy_think. */
 void find_least_attacked_player(void)
 {
-	uint8_t attackers = 0, players_left = 0;
+	uint8_t attackers = 0, players_left = 0, fewest_attackers = 0;
 	struct object *player = NULL;
-	uint8_t fewest_attackers = 0;
 
-	players_left = 4u;
 	fewest_attackers = 0x7Fu;
 	player = OBJECT_NUMBER(0);
-	do
+	for (players_left = 4u; players_left != 0u; players_left--)
 	{
-		if (player->flags != 0u)
+		if (player->flags != OBJECT_FREE)
 		{
 			attackers = player->player.attackers;
 			if (attackers < fewest_attackers)
@@ -867,8 +840,7 @@ void find_least_attacked_player(void)
 			}
 		}
 		player = AFTER(player, 2);
-		players_left--;
-	} while (players_left != 0u);
+	}
 }
 
 /* Works out how many enemies may go after one player: by the enemies in play shared out between the
@@ -890,7 +862,7 @@ void share_out_attackers(void)
 	other_players = players_now - 1u;
 	if (players_now != 1u)
 	{
-		ram.attackers_per_player_limit = TABLE8(attackers_per_player, (uint16_t)((int8_t)((other_players - 1u) << 4) + (int8_t)enemies));
+		ram.attackers_per_player_limit = attackers_per_player[other_players * 0x10 + enemies - 0x10];
 		return;
 	}
 	ram.attackers_per_player_limit = enemies;

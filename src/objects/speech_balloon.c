@@ -16,7 +16,7 @@ void speech_balloon_start(struct object *object)
 {
 	struct object *speaker = NULL;
 
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	speaker = OBJECT(object->speech_balloon.speaker);
 	object->x = speaker->x - 0x20u;
 	object->y = speaker->y - 2u;
@@ -26,20 +26,17 @@ void speech_balloon_start(struct object *object)
 	object->y_speed = speaker->y_speed;
 }
 
-/* A speech balloon: moves with its speaker until its time (field 28) runs out. */
+/* A speech balloon: moves with its speaker until its time runs out, then disappears. */
 void speech_balloon_follow(struct object *object)
 {
 	struct object *speaker = NULL;
-	uint8_t time = 0;
 
 	speaker = OBJECT(object->speech_balloon.speaker);
-	time = object->speech_balloon.time;
-	object->speech_balloon.time = time - 1u;
-	if (time != 1u)
+	if (--object->speech_balloon.time != 0u)
 	{
 		object->x_speed = speaker->x_speed;
 		object->y_speed = speaker->y_speed;
 		return;
 	}
-	object->flags = 0u;
+	object->flags = OBJECT_FREE;
 }

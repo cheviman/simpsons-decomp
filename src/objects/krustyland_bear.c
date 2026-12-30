@@ -15,70 +15,55 @@
 void krustyland_bear_start(struct object *object)
 {
 	vector_object_setup(object, krustyland_bear_setup);
-	object->attributes = 0xADu;
+	object->attributes = OBJECT_OWN_COLOUR | OBJECT_PRIORITY_2 | 0xDu;
 	object->state++;
 }
 
-/* Waits for the camera to reach 0420. */
+/* Waits for the camera to reach 1,056. */
 void krustyland_bear_wait_camera(struct object *object)
 {
-	uint16_t camera_position = 0;
-
-	camera_position = ram.camera_x;
-	if (camera_position >= 0x420u)
+	if (ram.camera_x >= 0x420u)
 	{
 		object->timer = 0x20u;
 		object->state++;
 	}
 }
 
-/* After 32 frames wakes with sound 7400. */
+/* After 32 frames wakes with its sound. */
 void krustyland_bear_wake(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	vector_queue_sound(0x7400u);
-	object->animation = 0x81u;
+	vector_queue_sound(SOUND_BEAR_ROARS);
+	object->animation = ANIMATION_RESTART | 1u;
 	object->timer = 0x40u;
 	object->state++;
 }
 
-/* After 64 frames starts off up the screen with sound 7300 (its kind B2 companion leaps off now). */
+/* After 64 frames starts off up the screen with its sound (its companion leaps off now). */
 void krustyland_bear_start_off(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	vector_queue_sound(0x7300u);
+	vector_queue_sound(SOUND_BEAR_STARTS_OFF);
 	object->y_speed = -0x100;
 	object->timer = 0x20u;
-	object->animation = 0x80u;
-	object->attributes = 0x9Du;
+	object->animation = ANIMATION_RESTART;
+	object->attributes = OBJECT_OWN_COLOUR | OBJECT_PRIORITY_1 | 0xDu;
 	object->state++;
 }
 
 /* After 32 frames rides across the stage. */
 void krustyland_bear_ride(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->x_speed = 0x200;
 		object->y_speed = 0;
-		object->z = 0u;
-		object->animation = 0x8Du;
+		object->z = 0;
+		object->animation = ANIMATION_RESTART | 0xDu;
 		object->shadow_player = 1u;
-		object->flags = 0xC8u;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 		object->state++;
 	}
 }
@@ -88,44 +73,39 @@ void krustyland_bear_idle(void)
 {
 }
 
-/* Sets up the kind B2 object. */
+/* Sets up the caged gorilla. */
 void caged_gorilla_start(struct object *object)
 {
 	vector_object_setup(object, caged_gorilla_setup);
-	object->attributes = 0x10u;
+	object->attributes = OBJECT_PRIORITY_1;
 	object->caged_gorilla.idle_frames = 0x10u;
 	object->state++;
 }
 
-/* Calls out (sound 6800) once on screen, switches between its two idle animations, until hit. */
+/* Calls out once on screen and switches between its two idle animations, until hit. */
 void caged_gorilla_idle(struct object *object)
 {
-	uint16_t screen_x = 0, own_y = 0;
-
 	if (object->caged_gorilla.idle_frames != 0u)
 	{
-		screen_x = object->x;
-		if (screen_x < 0x130u)
+		if (object->x < 0x130u)
 		{
-			own_y = object->y;
-			if (own_y < 0x120u)
+			if (object->y < 0x120u)
 			{
 				object->caged_gorilla.idle_frames = 0u;
-				vector_queue_sound(0x6800u);
+				vector_queue_sound(SOUND_BOSS_IDLE);
 			}
 		}
 	}
-	if ((object->flags & 0x20u) != 0u)
+	if ((object->flags & OBJECT_WAS_HIT) != 0u)
 	{
-		object->animation = 0x85u;
+		object->animation = ANIMATION_RESTART | 5u;
 		object->caged_gorilla.idle_frames = 0u;
 		object->state++;
 		return;
 	}
 	if (object->caged_gorilla.idle_frames == 0u)
 	{
-		object->timer--;
-		if ((object->timer & 0x7Fu) == 0u)
+		if ((--object->timer & 0x7Fu) == 0u)
 		{
 			object->caged_gorilla.idle_number++;
 			object->animation = caged_gorilla_idle_animations[object->caged_gorilla.idle_number & 1u];
@@ -148,17 +128,13 @@ void caged_gorilla_hit_wait(struct object *object)
 	object->state++;
 }
 
-/* Calls out again (sound 6800) and gets up. */
+/* Calls out again and gets up. */
 void caged_gorilla_recover(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	vector_queue_sound(0x6800u);
-	object->animation = 0x81u;
+	vector_queue_sound(SOUND_BOSS_IDLE);
+	object->animation = ANIMATION_RESTART | 1u;
 	object->timer = 0x60u;
 	object->state++;
 }
@@ -166,13 +142,9 @@ void caged_gorilla_recover(struct object *object)
 /* After 96 frames goes back to idling. */
 void caged_gorilla_recover_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
-		object->state = 1u;
+		object->state = CAGED_GORILLA_IDLE;
 		object->timer = 1u;
 		object->caged_gorilla.idle_number = 1u;
 	}

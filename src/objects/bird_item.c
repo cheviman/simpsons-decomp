@@ -15,20 +15,20 @@
 void bird_item_start(struct object *object)
 {
 	vector_object_setup(object, bird_item_setup);
-	object->z = 0xFF80u;
-	object->flags = 0x80u;
-	object->attributes = 0x20u;
+	object->z = -0x80;
+	object->flags = OBJECT_SHOWN;
+	object->attributes = OBJECT_PRIORITY_2;
 	object->z_speed = 0xC0;
 	object->state++;
 }
 
-/* Rises until 0070 over the floor. */
+/* Rises until 112 pixels over the floor, then starts down at 1 pixel a frame for 48 frames. */
 void bird_item_rise(struct object *object)
 {
-	uint16_t z = 0;
+	int16_t z = 0;
 
 	z = object->z;
-	if ((int16_t)z >= 0 && z >= 0x70u)
+	if (z >= 0 && z >= 0x70u)
 	{
 		object->z_speed = -0x100;
 		object->timer = 0x30u;
@@ -39,36 +39,29 @@ void bird_item_rise(struct object *object)
 /* Flutters in place for 48 frames, then flies up the screen. */
 void bird_item_flutter(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 	{
 		object->z_speed = -object->z_speed;
 		return;
 	}
-	object->attributes = 0x10u;
+	object->attributes = OBJECT_PRIORITY_1;
 	object->y_speed = -0x100;
 	object->z_speed = 0x200;
-	object->floor_z = 0x50u;
-	object->animation = 0x81u;
+	object->floor_z = 0x50;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->state++;
 }
 
-/* Comes down as a kind 05 object (animation 8C) lying as a throwable (list 1 type 01). */
+/* On landing it becomes an obstacle object lying there as something to pick up and throw. */
 void bird_item_land(struct object *object)
 {
-	uint32_t landed = 0;
-
-	landed = vector_apply_gravity(object);
-	if (landed)
+	if (vector_apply_gravity(object))
 	{
-		object->flags = 0xC0u;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->y_speed = 0;
-		object->kind = 5u;
-		object->animation = 0x8Cu;
-		object->type = 1;
+		object->kind = KIND_OBSTACLES;
+		object->animation = ANIMATION_RESTART | 0xCu;
+		object->type = OBJECT_TYPE_THROWABLE;
 		object->state = 2u;
 		object->blocked = 1u;
 		object->carried = 0u;

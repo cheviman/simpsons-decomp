@@ -11,7 +11,7 @@
  */
 #include "board/board.h"
 
-/* Prints D as four hex digits at the tile X in the colour at 48F0. */
+/* Prints value as four hex digits at the tile place, in the hex colour. */
 uint16_t print_hex_word(uint16_t place, uint16_t value)
 {
 	uint8_t colour = 0, low_byte = 0;

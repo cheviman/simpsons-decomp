@@ -16,10 +16,10 @@ void wandering_zombie_hit(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
-	case 0:
+	case WANDERING_ZOMBIE_START_SINKING:
 		wandering_zombie_start_sinking(object);
 		return;
-	case 1:
+	case WANDERING_ZOMBIE_REMOVE_WHEN_SUNK:
 		wandering_zombie_remove_when_sunk(object);
 		return;
 	}
@@ -28,36 +28,31 @@ void wandering_zombie_hit(struct object *object)
 /* Starts the wandering zombie's sinking animation (its base animation in its parameter, plus 2). */
 void wandering_zombie_start_sinking(struct object *object)
 {
-	object->animation = (object->parameter + 2u) | 0x80u;
+	object->animation = (object->parameter + 2u) | ANIMATION_RESTART;
 	object->action++;
 }
 
 /* Frees the wandering zombie's slot when its sinking animation ends. */
 void wandering_zombie_remove_when_sunk(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }
 
 /* Sets the wandering zombie up, hidden, with its wait, how long it walks, its direction and its
    animation from wandering_zombie_moves by its parameter. */
 void wandering_zombie_setup(struct object *object)
 {
-	uint8_t start_animation = 0;
 	const struct timed_move *move = NULL;
-	uint16_t delay = 0, direction = 0;
 
 	vector_object_setup(object, wandering_zombie_object_setup);
-	object->flags = 4u;
-	move = &wandering_zombie_moves[(int8_t)(object->parameter << 2) / 4];
-	delay = ((move->delay << 8) | move->travel);
-	object->wandering_zombie.wait = delay >> 8;
-	object->timer = delay;
-	direction = ((move->direction << 8) | move->animation);
-	start_animation = (uint8_t)direction;
-	object->wandering_zombie.direction = direction >> 8;
-	object->parameter = start_animation;
-	object->animation = start_animation;
+	object->flags = OBJECT_HIDDEN;
+	move = &wandering_zombie_moves[object->parameter];
+	object->wandering_zombie.wait = move->delay;
+	object->timer = move->travel;
+	object->parameter = move->animation;
+	object->wandering_zombie.direction = move->direction;
+	object->animation = object->parameter;
 	object->state++;
 }
 
@@ -65,16 +60,13 @@ void wandering_zombie_setup(struct object *object)
 void wandering_zombie_wait(struct object *object)
 {
 	struct object *nearest_player = NULL;
-	uint8_t wait = 0;
 
-	wait = object->wandering_zombie.wait;
-	object->wandering_zombie.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->wandering_zombie.wait != 0u)
 		return;
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
-	object->flags = 0x80u;
-	object->animation |= 0x80u;
+	object->flags = OBJECT_SHOWN;
+	object->animation |= ANIMATION_RESTART;
 	object->state++;
 	vector_face_direction(object);
 }
@@ -83,14 +75,11 @@ void wandering_zombie_wait(struct object *object)
    (wandering_zombie.direction), facing the way it goes. */
 void wandering_zombie_set_off(struct object *object)
 {
-	uint8_t direction = 0;
-
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
-	object->flags = 0xC0u;
-	direction = object->wandering_zombie.direction;
-	vector_set_walk_speed_by_direction(object, direction);
-	object->animation = (object->parameter + 1u) | 0x80u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+	vector_set_walk_speed_by_direction(object, object->wandering_zombie.direction);
+	object->animation = (object->parameter + 1u) | ANIMATION_RESTART;
 	object->state++;
 	face_movement(object);
 }
@@ -98,18 +87,12 @@ void wandering_zombie_set_off(struct object *object)
 /* Counts the wandering zombie's walk down, then stops it and starts it sinking. */
 void wandering_zombie_walk(struct object *object)
 {
-	uint8_t walk_animation = 0;
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	if (--object->timer == 0u)
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
-		walk_animation = (object->parameter + 2u) | 0x80u;
-		object->animation = walk_animation;
-		object->flags = walk_animation;
+		object->animation = (object->parameter + 2u) | ANIMATION_RESTART;
+		object->flags = object->animation;
 		object->state++;
 	}
 }
@@ -117,96 +100,91 @@ void wandering_zombie_walk(struct object *object)
 /* Frees the wandering zombie's slot when its sinking animation ends. */
 void wandering_zombie_remove_when_gone(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }
 
 /* Sets a zombie up: with its parameter's bit 7 it comes in at once with the behaviour zombie_behaviour,
    turned to its player; otherwise it stays hidden and takes its parameter, sprite attributes and
-   behaviour from object_18_behaviours by its parameter. */
+   behaviour from zombie_behaviours by its parameter. */
 void zombie_setup(struct object *object)
 {
 	const struct behaviour_choice *choice = NULL;
 	struct object *nearest_player = NULL;
-	uint16_t state = 0, behaviour = 0;
 
 	vector_object_setup(object, zombie_object_setup);
 	object->zombie.vanishes = 1u;
-	if ((int8_t)object->parameter < 0)
+	if ((object->parameter & 0x80u) != 0u)
 	{
-		object->behaviour = 0x78C0u;
+		object->behaviour = data_place(zombie_behaviour);
 		nearest_player = vector_choose_nearest_player(object);
 		vector_measure_target(object, nearest_player);
 		object->parameter = 0u;
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		return;
 	}
-	object->flags = 4u;
-	choice = &object_18_behaviours[(int8_t)(object->parameter << 2) / 4];
-	state = ((choice->state << 8) | choice->flags);
-	object->parameter = state >> 8;
-	ram.priority_bits = object->attributes & 0x30u;
-	object->attributes = state | ram.priority_bits;
-	behaviour = choice->behaviour;
-	object->behaviour = behaviour;
+	object->flags = OBJECT_HIDDEN;
+	choice = &zombie_behaviours[object->parameter & 0x7Fu];
+	object->parameter = choice->state;
+	ram.priority_bits = object->attributes & OBJECT_PRIORITY;
+	object->attributes = choice->flags | ram.priority_bits;
+	object->behaviour = choice->behaviour;
 	object->state++;
 }
 
-/* The zombie's way in, by its action: rising out of the ground (or walking in as kind 97) until it joins
-   the fight. */
+/* The zombie's way in, by its action: rising out of the ground, or walking in as a grabbing zombie,
+   until it joins the fight. */
 void zombie_come_out(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
-	case 0:
+	case ZOMBIE_START_COMING_OUT:
 		zombie_start_coming_out(object);
 		return;
-	case 1:
+	case ZOMBIE_FINISH_RISING:
 		zombie_finish_rising(object);
 		return;
-	case 2:
+	case ZOMBIE_FINISH_CLIMBING:
 		zombie_finish_climbing(object);
 		return;
-	case 3:
+	case ZOMBIE_REMOVE_WHEN_SUNK:
 		zombie_remove_when_sunk(object);
 		return;
-	case 4:
+	case ZOMBIE_WALK_IN:
 		zombie_walk_in(object);
 		return;
 	}
 }
 
-/* Starts the zombie's way in: either walking in from the side's edge with kind 97's walk, or rising out
+/* Starts the zombie's way in: either walking in from the side's edge as a grabbing zombie, or rising out
    of the ground with its sound. */
 void zombie_start_coming_out(struct object *object)
 {
 	struct object *nearest_player = NULL;
 	uint8_t parameter = 0;
-	uint16_t zombie_x = 0;
 
 	if ((object->parameter & 3u) == 3u)
 		object->vitality = 8u;
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	parameter = object->parameter;
-	if ((int8_t)parameter < 0)
+	if ((parameter & 0x80u) != 0u)
 	{
-		object->flags = 0x80u;
-		object->kind = 0x97u;
-		object->animation = 0x90u;
+		object->flags = OBJECT_SHOWN;
+		object->kind = KIND_GRABBING_ZOMBIE;
+		object->animation = ANIMATION_RESTART | 0x10u;
 		object->x_speed = 0x100;
-		zombie_x = object->x;
-		if (zombie_x >= 0xE0u)
+		if (object->x >= 0xE0u)
 			object->x_speed = -object->x_speed;
 		object->timer = 0x80u;
-		object->action = 4u;
+		object->action = ZOMBIE_WALK_IN;
 		return;
 	}
 	object->parameter = parameter & 0x7Fu;
-	object->flags = 0x80u;
-	object->animation = 0x92u;
+	object->flags = OBJECT_SHOWN;
+	object->animation = ANIMATION_RESTART | 0x12u;
 	object->action++;
-	vector_queue_sound(0x7B00u);
+	vector_queue_sound(SOUND_ZOMBIE_RISES);
 }
 
 /* Unused: does nothing. */
@@ -218,9 +196,9 @@ void unused_zombie_no_op(void)
    climbing-out animation; others join the fight at once. */
 void zombie_finish_rising(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
-	object->flags = 0xC0u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	if (object->parameter >= 2u)
 	{
 		object->retarget_time = 0x10u;
@@ -228,20 +206,20 @@ void zombie_finish_rising(struct object *object)
 		object->state++;
 		return;
 	}
-	object->animation = 0x87u;
+	object->animation = ANIMATION_RESTART | 7u;
 	object->action++;
 }
 
-/* When the climbing-out animation ends, a zombie of parameter 1 joins the fight (step 2); one of
-   parameter 0 sinks back into the ground (animation 93), out of reach. */
+/* When the climbing-out animation ends, a zombie with parameter 1 joins the fight; one with parameter 0
+   sinks back into the ground, out of reach. */
 void zombie_finish_climbing(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
 	if (object->parameter == 0u)
 	{
-		object->flags = 0x80u;
-		object->animation = 0x93u;
+		object->flags = OBJECT_SHOWN;
+		object->animation = ANIMATION_RESTART | 0x13u;
 		object->action++;
 		return;
 	}
@@ -253,31 +231,27 @@ void zombie_finish_climbing(struct object *object)
 /* Frees the zombie's slot when its sinking animation ends. */
 void zombie_remove_when_sunk(struct object *object)
 {
-	if (object->animation_flags & 1u)
-		object->flags = 0u;
+	if (object->animation_flags & ANIMATION_ENDED)
+		object->flags = OBJECT_FREE;
 }
 
-/* Walks the zombie in for a while (its timer), then turns it back into kind 91 rising out of the ground,
-   with its sound. */
+/* Walks the zombie in for the time of its timer, then turns it back into a zombie rising out of the
+   ground, with its sound. */
 void zombie_walk_in(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
 	object->x_speed = 0;
-	object->kind = 0x91u;
-	object->animation = 0x92u;
-	object->action = 1u;
-	vector_queue_sound(0x7B00u);
+	object->kind = KIND_ZOMBIE;
+	object->animation = ANIMATION_RESTART | 0x12u;
+	object->action = ZOMBIE_FINISH_RISING;
+	vector_queue_sound(SOUND_ZOMBIE_RISES);
 }
 
-/* Starts the zombie sinking into the ground (animation 93). */
+/* Starts the zombie sinking into the ground. */
 void zombie_burrow_start(struct object *object)
 {
-	object->animation = 0x93u;
+	object->animation = ANIMATION_RESTART | 0x13u;
 	object->action_step++;
 }
 
@@ -286,25 +260,23 @@ void zombie_burrow_start(struct object *object)
 void zombie_burrow_move(struct object *object)
 {
 	uint8_t frame_flags = 0;
-	uint16_t target_dx = 0;
 
 	frame_flags = object->animation_flags;
-	if ((frame_flags & 2u) != 0u)
-		object->flags = 0x80u;
-	if ((frame_flags & 1u) == 0u)
+	if ((frame_flags & ANIMATION_MARK) != 0u)
+		object->flags = OBJECT_SHOWN;
+	if ((frame_flags & ANIMATION_ENDED) == 0u)
 		return;
-	target_dx = object->target_dx;
-	if (target_dx < 0x40u)
+	if (object->target_dx < 0x40u)
 	{
 		object->timer = 0x20u;
 		object->y_speed = 0x80;
-		if ((int8_t)object->target_direction < 0)
+		if ((object->target_direction & 0x80u) != 0u)
 			object->y_speed = -object->y_speed;
 		object->action_step++;
 		return;
 	}
 	object->x_speed = 0x180;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 		object->x_speed = -object->x_speed;
 	object->timer = 0x50u;
 	object->action_step++;
@@ -314,18 +286,14 @@ void zombie_burrow_move(struct object *object)
    facing its player. */
 void zombie_burrow_surface(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
-	object->flags = 0x80u;
+	object->flags = OBJECT_SHOWN;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	object->animation = 0x92u;
+	object->animation = ANIMATION_RESTART | 0x12u;
 	object->action_step++;
-	vector_queue_sound(0x7B00u);
+	vector_queue_sound(SOUND_ZOMBIE_RISES);
 	vector_face_direction(object);
 }
 
@@ -335,11 +303,11 @@ void zombie_burrow_end(struct object *object)
 	uint8_t frame_flags = 0;
 
 	frame_flags = object->animation_flags;
-	if ((frame_flags & 2u) != 0u)
-		object->flags = 0xC0u;
-	if (frame_flags & 1u)
+	if ((frame_flags & ANIMATION_MARK) != 0u)
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+	if (frame_flags & ANIMATION_ENDED)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
@@ -349,22 +317,22 @@ void zombie_burrow_end(struct object *object)
 void zombie_leap_start(struct object *object)
 {
 	face_target(object);
-	object->animation = 0x91u;
+	object->animation = ANIMATION_RESTART | 0x11u;
 	object->action_step++;
 }
 
 /* On the crouch's marked frame, sends the zombie leaping toward its player with a sound. */
 void zombie_leap_take_off(struct object *object)
 {
-	if ((object->animation_flags & 2u) == 0u)
+	if ((object->animation_flags & ANIMATION_MARK) == 0u)
 		return;
-	vector_queue_sound(0x301u);
+	vector_queue_sound(SOUND_FALL);
 	object->x_speed = 0x100;
 	object->z_speed = 0x400;
-	if ((int8_t)(object->target_direction - 0x40u) >= 0)
+	if (object->target_direction >= 0x40u && object->target_direction < 0xC0u)
 		object->x_speed = -object->x_speed;
-	object->flags = 0xC8u;
-	object->animation_flags = 0x80u;
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
+	object->animation_flags = ANIMATION_DRAW_NOW;
 	object->action_step++;
 }
 
@@ -393,14 +361,11 @@ void zombie_leap_fall(struct object *object)
    a wait. */
 void zombie_leap_land(struct object *object)
 {
-	uint32_t landed = 0;
-
-	landed = vector_check_landing(object);
-	if (landed == 0u)
+	if (vector_check_landing(object) == 0u)
 		return;
 	vector_set_hit_box(object, zombie_body_box);
 	object->x_speed = 0;
-	vector_queue_sound(0x2000u);
+	vector_queue_sound(SOUND_THUD);
 	object->timer = 0x20u;
 	object->action_step++;
 }
@@ -408,30 +373,22 @@ void zombie_leap_land(struct object *object)
 /* Holds the zombie still after landing, then turns it round. */
 void zombie_leap_turn(struct object *object)
 {
-	uint8_t timer = 0;
-
-	object->animation = 0x90u;
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	object->animation = ANIMATION_RESTART | 0x10u;
+	if (--object->timer == 0u)
 	{
 		object->timer = 0x20u;
 		object->action_step++;
-		object->attributes ^= 0x40u;
+		object->attributes ^= OBJECT_FACES_LEFT;
 	}
 }
 
 /* Holds the zombie still a moment more and ends the action. */
 void zombie_leap_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	object->animation = 0x90u;
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer == 1u)
+	object->animation = ANIMATION_RESTART | 0x10u;
+	if (--object->timer == 0u)
 	{
-		object->state = 2u;
+		object->state = ENEMY_THINK;
 		object->timer = 0u;
 		return;
 	}
@@ -440,7 +397,7 @@ void zombie_leap_end(struct object *object)
 /* Starts the zombie's swipe, turned to its player. */
 void zombie_swipe_start(struct object *object)
 {
-	object->animation = 0x90u;
+	object->animation = ANIMATION_RESTART | 0x10u;
 	object->action_step++;
 	face_target(object);
 }
@@ -448,7 +405,7 @@ void zombie_swipe_start(struct object *object)
 /* On the swipe's marked frame, gives the zombie its attacking hit box. */
 void zombie_swipe_hit(struct object *object)
 {
-	if ((object->animation_flags & 2u) == 0u)
+	if ((object->animation_flags & ANIMATION_MARK) == 0u)
 		return;
 	object->action_step++;
 	vector_set_hit_box(object, zombie_swipe_hit_box);
@@ -465,11 +422,11 @@ void zombie_swipe_recover(struct object *object)
 /* When the swipe ends, walks the zombie backwards for 32 frames. */
 void zombie_swipe_step_back(struct object *object)
 {
-	if ((object->animation_flags & 1u) == 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
 		return;
-	object->animation = 0x81u;
+	object->animation = ANIMATION_RESTART | 1u;
 	object->x_speed = -0x100;
-	if ((object->attributes & 0x40u) != 0u)
+	if ((object->attributes & OBJECT_FACES_LEFT) != 0u)
 		object->x_speed = -object->x_speed;
 	object->timer = 0x20u;
 	object->action_step++;
@@ -478,21 +435,17 @@ void zombie_swipe_step_back(struct object *object)
 /* Stops the zombie's step back when its time is up and ends the action. */
 void zombie_swipe_end(struct object *object)
 {
-	uint8_t timer = 0;
-
-	timer = object->timer;
-	object->timer = timer - 1u;
-	if (timer != 1u)
+	if (--object->timer != 0u)
 		return;
 	object->x_speed = 0;
-	object->state = 2u;
+	object->state = ENEMY_THINK;
 	object->timer = 0u;
 }
 
 /* Unused: when its animation ends, its timer at 1 and back to state 1. */
 void unused_zombie_restart_at_animation_end(struct object *object)
 {
-	if (object->animation_flags & 1u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->timer = 1u;
 		object->state = 1u;

@@ -5,6 +5,9 @@
 # The records of a tile layer, of a scene's area, of a tile picture's place and of a palette load are in the program that is
 # always there (07ECA1, 07ECD1-07EF54, 07EFB7, 07E9E7): the pointer to one reads the same whatever bank is chosen.
 
+# (a map's block is read a byte at a time by all that draw it: its colour, its floor pattern, its 16 tiles)
+BYTES = ("layer_block",)
+
 
 def layer_map(assignment, times):
     """The layer's record, read by pointer"""

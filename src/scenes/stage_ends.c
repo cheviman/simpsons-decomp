@@ -16,51 +16,51 @@ void stage_1_end(void)
 {
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STAGE_1_END_START:
 		stage_1_end_start();
 		return;
-	case 1:
+	case STAGE_1_END_PUT_POLICE_CAR:
 		stage_1_end_put_police_car();
 		return;
-	case 2:
+	case STAGE_1_END_MOVE_POLICE_CAR:
 		stage_1_end_move_police_car();
 		return;
-	case 3:
+	case STAGE_1_END_WAIT:
 		stage_1_end_wait();
 		return;
-	case 4:
+	case STAGE_1_END_CAR_SOUND:
 		stage_1_end_car_sound();
 		return;
 	}
 }
 
-/* Runs stage 2's closing scene by its state: the players jump off after the kind-9C character (who runs
-   off at the stages' ends and is stage 8's first boss), then Krustyland's area 3. */
+/* Runs stage 2's closing scene by its state: the players jump off after Smithers (who runs off at the
+   stages' ends and is stage 8's first boss), then Krustyland's fourth area. */
 void stage_2_end(void)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case SCENE_CLEAR:
 		scene_clear();
 		return;
-	case 1:
+	case STAGE_2_END_SET_UP:
 		stage_2_end_set_up();
 		return;
-	case 2:
+	case STAGE_END_JUMP_AWAY:
 		stage_end_jump_away();
 		return;
-	case 3:
+	case STAGE_2_END_SHOW_AREA_3:
 		stage_2_end_show_area_3();
 		return;
-	case 4:
+	case STAGE_2_END_PUT_PLAYERS:
 		stage_2_end_put_players();
 		return;
-	case 5:
-	case 6:
+	case STAGE_2_END_PLAYERS_LOOK_AROUND:
+	case STAGE_2_END_PLAYERS_LOOK_AROUND_2:
 		stage_2_end_players_look_around();
 		return;
-	case 7:
+	case SCENE_END:
 		scene_end();
 		return;
 	}
@@ -72,22 +72,22 @@ void stage_5_end(void)
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case SCENE_CLEAR:
 		scene_clear();
 		return;
-	case 1:
+	case STAGE_5_END_SET_UP:
 		stage_5_end_set_up();
 		return;
-	case 2:
+	case STAGE_END_JUMP_AWAY:
 		stage_end_jump_away();
 		return;
-	case 3:
+	case STAGE_5_END_SHOW_PLAYERS:
 		stage_5_end_show_players();
 		return;
-	case 4:
+	case STAGE_5_END_FADE:
 		stage_5_end_fade();
 		return;
-	case 5:
+	case STAGE_5_END_FINISH:
 		stage_5_end_finish();
 		return;
 	}
@@ -99,19 +99,19 @@ void post_bonus_2_scene(void)
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case POST_BONUS_2_SCENE_SET_UP:
 		post_bonus_2_scene_set_up();
 		return;
-	case 1:
+	case POST_BONUS_2_SCENE_SHOW:
 		post_bonus_2_scene_show();
 		return;
-	case 2:
+	case POST_BONUS_2_SCENE_WAIT:
 		post_bonus_2_scene_wait();
 		return;
-	case 3:
+	case POST_BONUS_2_SCENE_PAN:
 		post_bonus_2_scene_pan();
 		return;
-	case 4:
+	case POST_BONUS_2_SCENE_FINISH:
 		post_bonus_2_scene_finish();
 		return;
 	}
@@ -122,44 +122,41 @@ void stage_7_scene(void)
 {
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STAGE_7_SCENE_SET_UP:
 		stage_7_scene_set_up();
 		break;
-	case 1:
+	case STAGE_7_SCENE_WAIT_SCROLL:
 		stage_7_scene_wait_scroll();
 		break;
-	case 2:
+	case STAGE_7_SCENE_WAIT_SIGNAL:
 		stage_7_scene_wait_signal();
 		break;
-	case 3:
+	case STAGE_7_SCENE_LIFT:
 		stage_7_scene_lift();
 		break;
 	}
 	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case STAGE_7_SCENE_WAIT_TRAIN:
 		stage_7_scene_wait_train();
 		return;
-	case 1:
+	case STAGE_7_SCENE_PUT_CHAIN:
 		stage_7_scene_put_chain();
 		return;
-	case 2:
+	case STAGE_7_SCENE_MOVE_CHAIN:
 		stage_7_scene_move_chain();
 		return;
-	case 3:
+	case STAGE_7_SCENE_CHAIN_DONE:
 		stage_7_scene_chain_done();
 		return;
 	}
 }
 
-/* Runs stage 7's closing scene by its state: the family leaves Channel 6 aboard the kind-A4 object;
-   after 128 frames a player's button skips it. */
+/* Runs stage 7's closing scene by its state: the family leaves Channel 6 aboard the Krusty Toys
+   helicopter; after 128 frames a player's button skips it. */
 void stage_7_end(void)
 {
-	uint32_t skipped = 0;
-
-	skipped = vector_check_skip(0x80u);
-	if (skipped)
+	if (vector_check_skip(0x80u))
 	{
 		vector_clear_objects();
 		ram.scene_running = 0u;
@@ -168,22 +165,22 @@ void stage_7_end(void)
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STAGE_7_END_SET_UP:
 		stage_7_end_set_up();
 		return;
-	case 1:
+	case STAGE_7_END_SHOW:
 		stage_7_end_show();
 		return;
-	case 2:
+	case STAGE_7_END_BOARD:
 		stage_7_end_board();
 		return;
-	case 3:
+	case STAGE_7_END_TAKE_OFF:
 		stage_7_end_take_off();
 		return;
-	case 4:
+	case STAGE_7_END_SLOW_DOWN:
 		stage_7_end_slow_down();
 		return;
-	case 5:
+	case STAGE_7_END_FINISH:
 		stage_7_end_finish();
 		return;
 	}
@@ -196,28 +193,28 @@ void stage_8_end(void)
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STAGE_8_END_SET_UP:
 		stage_8_end_set_up();
 		return;
-	case 1:
+	case STAGE_8_END_SHOW:
 		stage_8_end_show();
 		return;
-	case 2:
+	case STAGE_8_END_HOLD:
 		stage_8_end_hold();
 		return;
-	case 3:
+	case STAGE_8_END_SWITCH_VIEW:
 		stage_8_end_switch_view();
 		return;
-	case 4:
-		stage_8_end_show_kind_13();
+	case STAGE_8_END_SHOW_RUBBLE:
+		stage_8_end_show_rubble();
 		return;
-	case 5:
+	case STAGE_8_END_REUNION:
 		stage_8_end_reunion();
 		return;
-	case 6:
+	case STAGE_8_END_RUN_FAMILY:
 		stage_8_end_run_family();
 		return;
-	case 7:
+	case STAGE_8_END_FINISH:
 		stage_8_end_finish();
 		return;
 	}
@@ -227,29 +224,22 @@ void stage_8_end(void)
 void dream_wave_draw(void)
 {
 	uint16_t line = 0, wave_value = 0;
-	uint8_t rows_left = 0;
 
 	ram.dream_wave_line = 0u;
 	line = 0u;
 	do
 	{
-		wave_value = ((uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | 0x40u;
-		wave_value = wave_sine(wave_value);
+		wave_value = wave_sine((ram.dream_wave_line + ram.dream_wave_phase) << 1, 0x40u);
 		set_line_scroll(line, (wave_value + 0x196u) & 0x1FFu);
 		line++;
-		rows_left = ram.dream_wave_line;
-		ram.dream_wave_line = rows_left - 1u;
-	} while (rows_left != 1u);
+	} while (--ram.dream_wave_line != 0u);
 }
 
 /* Runs stage 8's opening scene by its state: the family comes down into the power plant; after 128
    frames a player's button skips it. */
 void stage_8_start(void)
 {
-	uint32_t skipped = 0;
-
-	skipped = vector_check_skip(0x80u);
-	if (skipped)
+	if (vector_check_skip(0x80u))
 	{
 		stage_8_start_finish();
 		return;
@@ -257,25 +247,25 @@ void stage_8_start(void)
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STAGE_8_START_SET_UP:
 		stage_8_start_set_up();
 		return;
-	case 1:
+	case STAGE_8_START_SHOW:
 		stage_8_start_show();
 		return;
-	case 2:
+	case STAGE_8_START_DESCEND:
 		stage_8_start_descend();
 		return;
-	case 3:
+	case STAGE_8_START_STOP:
 		stage_8_start_stop();
 		return;
-	case 4:
+	case STAGE_8_START_LANDING:
 		stage_8_start_landing();
 		return;
-	case 5:
+	case STAGE_8_START_RUN_OFF:
 		stage_8_start_run_off();
 		return;
-	case 6:
+	case STAGE_8_START_WAIT_END:
 		stage_8_start_wait_end();
 		return;
 	}
@@ -286,13 +276,13 @@ void stage_6_end(void)
 {
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STAGE_6_END_START:
 		stage_6_end_start();
 		return;
-	case 1:
+	case STAGE_6_END_EFFECT:
 		stage_6_end_effect();
 		return;
-	case 2:
+	case STAGE_6_END_FINISH:
 		stage_6_end_finish();
 		return;
 	}
@@ -302,10 +292,7 @@ void stage_6_end(void)
    fades away; after 96 frames a player's button skips it. */
 void stage_6_wake(void)
 {
-	uint32_t skipped = 0;
-
-	skipped = vector_check_skip(0x60u);
-	if (skipped)
+	if (vector_check_skip(0x60u))
 	{
 		ram.scene_running = 0u;
 		return;
@@ -313,16 +300,16 @@ void stage_6_wake(void)
 	ram.gauges_shown = 0u;
 	switch (ram.scene_state & 0x7Fu)
 	{
-	case 0:
+	case STAGE_6_WAKE_SET_UP:
 		stage_6_wake_set_up();
 		return;
-	case 1:
+	case STAGE_6_WAKE_SHOW_PLAYERS:
 		stage_6_wake_show_players();
 		return;
-	case 2:
+	case STAGE_6_WAKE_START:
 		stage_6_wake_start();
 		return;
-	case 3:
+	case STAGE_6_WAKE_WAVE:
 		stage_6_wake_wave();
 		return;
 	}
@@ -335,65 +322,60 @@ void stage_1_end_start(void)
 	ram.scene_state++;
 }
 
-/* Stage 1's closing scene: after the wait, the music (9600) and the police car with its two doors. */
+/* Stage 1's closing scene: after the wait, the area clear tune and the police car with its two doors. */
 void stage_1_end_put_police_car(void)
 {
 	uint32_t slot_found = 0;
 	uint8_t list_number = 0;
 	struct object *car = NULL, *car_part = NULL;
-	uint16_t police_wait = 0;
 
-	police_wait = ram.scene_second_wait;
-	ram.scene_second_wait = police_wait - 1u;
-	if (police_wait != 1u)
+	if (--ram.scene_second_wait != 0u)
 		return;
-	vector_queue_sound_unless_attract(0x9600u);
+	vector_queue_sound_unless_attract(SONG_AREA_CLEAR);
 	list_number = 2u;
 	vector_find_free_slot(list_number, &car, &slot_found);
 	ram.police_car_part_1 = ADDRESS(car);
-	car->flags = 0x80u;
+	car->flags = OBJECT_SHOWN;
 	car->type = 0;
-	car->kind = 0xFu;
-	car->animation = 0x93u;
-	car->attributes = 0x20u;
+	car->kind = KIND_POLICE_CAR_AND_DOORS;
+	car->animation = ANIMATION_RESTART | 0x13u;
+	car->attributes = OBJECT_PRIORITY_2;
 	car->x = 0xE0u;
-	car->y = 0x100u;
-	car->z = 0xFF10u;
+	car->y = 0x100;
+	car->z = -0xF0;
 	vector_find_free_slot(list_number, &car, &slot_found);
 	ram.police_car_part_2 = ADDRESS(car);
-	car->flags = 0x80u;
+	car->flags = OBJECT_SHOWN;
 	car->type = 0;
-	car->kind = 0xFu;
-	car->animation = 0x92u;
-	car->attributes = 0x20u;
+	car->kind = KIND_POLICE_CAR_AND_DOORS;
+	car->animation = ANIMATION_RESTART | 0x12u;
+	car->attributes = OBJECT_PRIORITY_2;
 	car->x = 0xE0u;
-	car->y = 0x100u;
-	car->z = 0xFF70u;
+	car->y = 0x100;
+	car->z = -0x90;
 	vector_find_free_slot(list_number, &car_part, &slot_found);
 	ram.police_car_part_3 = ADDRESS(car_part);
-	car_part->flags = 0x80u;
+	car_part->flags = OBJECT_SHOWN;
 	car_part->type = 0;
-	car_part->kind = 0xFu;
-	car_part->animation = 0xA1u;
-	car_part->attributes = 0x20u;
+	car_part->kind = KIND_POLICE_CAR_AND_DOORS;
+	car_part->animation = ANIMATION_RESTART | 0x21u;
+	car_part->attributes = OBJECT_PRIORITY_2;
 	car_part->x = 0xE0u;
-	car_part->y = 0xFEu;
-	car_part->z = 0xFF10u;
+	car_part->y = 0xFE;
+	car_part->z = -0xF0;
 	ram.scene_second_wait = 0xE0u;
 	ram.scene_state++;
 }
 
-/* Stage 1's closing scene: a sound (9500), and the police car and its doors start moving up the screen. */
+/* Stage 1's closing scene: after the wait, a tune, and the police car and its doors start moving up the
+   screen. */
 void stage_1_end_move_police_car(void)
 {
 	struct object *first_part = NULL, *second_part = NULL, *third_part = NULL;
-	uint16_t police_wait = 0;
 
-	police_wait = ram.scene_second_wait;
-	ram.scene_second_wait = police_wait - 1u;
-	if (police_wait != 1u)
+	if (--ram.scene_second_wait != 0u)
 		return;
-	vector_queue_sound_unless_attract(0x9500u);
+	vector_queue_sound_unless_attract(SONG_AFTER_STAGES_1_AND_5);
 	first_part = OBJECT(ram.police_car_part_1);
 	first_part->z_speed = 0x100;
 	second_part = OBJECT(ram.police_car_part_2);
@@ -407,43 +389,35 @@ void stage_1_end_move_police_car(void)
 /* Stage 1's closing scene: waits 192 frames. */
 void stage_1_end_wait(void)
 {
-	uint16_t police_wait = 0;
-
-	police_wait = ram.scene_second_wait;
-	ram.scene_second_wait = police_wait - 1u;
-	if (police_wait == 1u)
+	if (--ram.scene_second_wait == 0u)
 	{
 		ram.scene_second_wait = 0xC0u;
 		ram.scene_state++;
 	}
 }
 
-/* Stage 1's closing scene: the car's sound (4A00) every 16 frames while it is low on the screen; when
-   the time is up the scene is over. */
+/* Stage 1's closing scene: the car's sound every 16 frames while it is low on the screen; when the time
+   is up the scene is over. */
 void stage_1_end_car_sound(void)
 {
 	struct object *first_part = NULL;
-	uint16_t part_z = 0, police_wait = 0;
 
 	if ((ram.frame_count & 0xFu) == 0u)
 	{
 		first_part = OBJECT(ram.police_car_part_1);
-		part_z = first_part->z;
-		if ((int16_t)part_z <= 0xB0)
-			vector_queue_sound(0x4A00u);
+		if (first_part->z <= 0xB0)
+			vector_queue_sound(SOUND_CAR);
 	}
-	police_wait = ram.scene_second_wait;
-	ram.scene_second_wait = police_wait - 1u;
-	if (police_wait == 1u)
+	if (--ram.scene_second_wait == 0u)
 		ram.scene_running = 0u;
 }
 
 /* A scripted scene: loads its colours and clears the screen, the objects and the sprites. */
 void scene_clear(void)
 {
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	vector_palette_request(0x880u);
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	vector_palette_request(0xE89u);
 	vector_queue_job(0u);
 	vector_set_scroll_x(0xFFF0u);
@@ -453,20 +427,20 @@ void scene_clear(void)
 	ram.scene_state++;
 }
 
-/* Stage 2's closing scene: the music (9E00), Krustyland's area 2 and the kind-9C character close up. */
+/* Stage 2's closing scene: its music, Krustyland's third area and Smithers close up. */
 void stage_2_end_set_up(void)
 {
 	struct object *jumper = NULL;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
-	vector_queue_sound_unless_attract(0x9E00u);
+	vector_queue_sound_unless_attract(SONG_AFTER_STAGE_2);
 	blank_screen();
-	ram.map_scene = 0x84u;
+	ram.map_scene = MAP_STAGE_2;
 	ram.map_area = 2u;
-	vector_draw_layer_strips(0x26u);
+	vector_draw_layer_strips(0u, 0x26u);
 	show_screen();
-	jumper = scene_put_placement(0u, 0xDu);
+	jumper = scene_put_placement(NULL, 0xDu);
 	jumper->zoom_x = 0x30u;
 	jumper->zoom_y = 0x30u;
 	jumper->parameter = 4u;
@@ -475,15 +449,15 @@ void stage_2_end_set_up(void)
 	ram.scene_state++;
 }
 
-/* A stage's closing scene: the players jump off after the kind-9C character, by the sub-state. */
+/* A stage's closing scene: the players jump off after Smithers, by the sub-state. */
 void stage_end_jump_away(void)
 {
 	switch (ram.scene_substate & 0x7Fu)
 	{
-	case 0:
+	case STAGE_END_PUT_JUMPERS:
 		stage_end_put_jumpers();
 		return;
-	case 1:
+	case STAGE_END_RUN_JUMPERS:
 		stage_end_run_jumpers();
 		return;
 	}
@@ -493,31 +467,26 @@ void stage_end_jump_away(void)
    order. */
 void stage_end_put_jumpers(void)
 {
-	uint8_t jumper_number = 0, record_number = 0;
 	struct object *jumper = NULL;
 
 	ram.scene_player_bit = 1u;
-	ram.scene_player = 0u;
 	ram.jumper_order = 0u;
-	do
+	for (ram.scene_player = 0u; ram.scene_player < 4u; ram.scene_player++)
 	{
 		if ((ram.players_present & ram.scene_player_bit) != 0u)
 		{
-			record_number = ram.scene_player;
-			jumper = scene_put_placement(0u, record_number);
+			jumper = scene_put_placement(NULL, ram.scene_player);
 			jumper->stage_end_jumper.jumper_player = ram.scene_player;
 			jumper->zoom_x = 0x30u;
 			jumper->zoom_y = 0x30u;
-			jumper_number = ram.jumper_order;
-			jumper->parameter = jumper_number;
-			jumper->stage_end_jumper.jump_wait = stage_end_exit_waits[(int8_t)jumper_number];
+			jumper->parameter = ram.jumper_order;
+			jumper->stage_end_jumper.jump_wait = stage_end_exit_waits[jumper->parameter];
 			ram.jumper_order++;
 		}
-		ram.scene_player_bit = ram.scene_player_bit << 1;
-		ram.scene_player++;
-	} while (ram.scene_player != 4u);
+		ram.scene_player_bit <<= 1;
+	}
 	ram.scene_wait = 0xB0u;
-	if (ram.scene == 6u)
+	if (ram.scene == SCENE_STAGE_5)
 		ram.scene_wait = 0x140u;
 	ram.scene_substate++;
 }
@@ -527,11 +496,8 @@ void stage_end_run_jumpers(void)
 {
 	struct object *object = NULL;
 	uint8_t jumpers_to_run = 0;
-	uint16_t jumpers_wait = 0;
 
-	jumpers_wait = ram.scene_wait;
-	ram.scene_wait = jumpers_wait - 1u;
-	if (jumpers_wait == 1u)
+	if (--ram.scene_wait == 0u)
 	{
 		vector_clear_layer_b();
 		vector_clear_objects();
@@ -540,38 +506,35 @@ void stage_end_run_jumpers(void)
 		return;
 	}
 	object = OBJECT_NUMBER(8);
-	jumpers_to_run = 5u;
-	do
+	for (jumpers_to_run = 0u; jumpers_to_run < 5u; jumpers_to_run++)
 	{
-		if (object->flags != 0u)
+		if (object->flags != OBJECT_FREE)
 		{
 			switch (object->type)
 			{
-			case 0:
+			case STAGE_END_JUMPER_WAIT:
 				stage_end_jumper_wait(object);
 				break;
-			case 1:
+			case STAGE_END_JUMPER_FLY:
 				stage_end_jumper_fly(object);
 				break;
-			case 2:
+			case STAGE_END_JUMPER_LAST_LEG:
 				stage_end_jumper_last_leg(object);
 				break;
-			case 3:
+			case STAGE_END_JUMPER_VANISH:
 				stage_end_jumper_vanish(object);
 				break;
 			}
 		}
 		object = AFTER(object, 1);
-		jumpers_to_run--;
-	} while (jumpers_to_run != 0u);
+	}
 }
 
 /* A stage's closing scene: a jumper waits its turn, then jumps with a shout. */
 void stage_end_jumper_wait(struct object *object)
 {
-	uint8_t player = 0;
-	uint8_t jump_wait = 0;
-	uint16_t jump_shout = 0, x_speed = 0, y_speed = 0;
+	uint8_t player = 0, jump_wait = 0;
+	uint16_t jump_shout = 0;
 	const struct exit_speed *exit_speed_record = NULL;
 
 	jump_wait = object->stage_end_jumper.jump_wait;
@@ -586,16 +549,14 @@ void stage_end_jumper_wait(struct object *object)
 		jump_shout = ((jump_wait << 8) | player) + 0x3F28u;
 		vector_queue_sound(jump_shout);
 	}
-	exit_speed_record = &stage_end_exit_speeds[(int8_t)(object->parameter << 2) / 4];
-	x_speed = exit_speed_record->x_speed;
-	object->x_speed = x_speed;
-	y_speed = exit_speed_record->y_speed;
-	object->z_speed = y_speed;
+	exit_speed_record = &stage_end_exit_speeds[object->parameter];
+	object->x_speed = exit_speed_record->x_speed;
+	object->z_speed = exit_speed_record->y_speed;
 	object->type++;
 }
 
-/* A stage's closing scene (stage 5's): on its second leg, once small enough, a jumper plays a sound
-   (4E00) and its last animation. */
+/* A stage's closing scene (stage 5's): on its second leg, once small enough, a jumper plays a sound and
+   its last animation. */
 void stage_end_jumper_last_leg(struct object *object)
 {
 	if (object->stage_end_jumper.legs_flown == 0u || object->zoom_x < 0x80u)
@@ -603,8 +564,8 @@ void stage_end_jumper_last_leg(struct object *object)
 		stage_end_jumper_fly(object);
 		return;
 	}
-	vector_queue_sound(0x4E00u);
-	object->animation = 0x9Cu;
+	vector_queue_sound(SOUND_PLAYERS_LEAP_AWAY);
+	object->animation = ANIMATION_RESTART | 0x1Cu;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
 	object->type++;
@@ -614,45 +575,41 @@ void stage_end_jumper_last_leg(struct object *object)
    again at normal size with its next animation. */
 void stage_end_jumper_fly(struct object *object)
 {
-	uint8_t animation = 0, zoom = 0;
-	uint16_t speed = 0;
+	int16_t speed = 0;
 	uint8_t old_zoom = 0;
-	uint16_t x_speed = 0, z_speed = 0;
+	uint16_t x_speed = 0;
 
 	old_zoom = object->zoom_x;
-	zoom = old_zoom + 2u;
-	object->zoom_x = zoom;
-	object->zoom_y = zoom;
+	object->zoom_x = old_zoom + 2u;
+	object->zoom_y = object->zoom_x;
 	if ((uint8_t)(old_zoom + 2u) < old_zoom)
 	{
-		animation = 0x98u + object->stage_end_jumper.jumper_player;
+		object->animation = 0x98u + object->stage_end_jumper.jumper_player;
 		if (object->stage_end_jumper.jumper_player == 4u)
-			animation = 0x8Eu;
-		object->animation = animation;
+			object->animation = ANIMATION_RESTART | 0xEu;
 		object->zoom_x = 0x40u;
 		object->zoom_y = 0x40u;
 		object->stage_end_jumper.legs_flown++;
-		if (ram.scene == 6u)
+		if (ram.scene == SCENE_STAGE_5)
 			object->type++;
 	}
-	object->flags |= 0x10u;
+	object->flags |= OBJECT_ZOOMED;
 	x_speed = object->x_speed;
 	speed = x_speed - 8u;
 	if (x_speed < 8u)
-		speed = 0u;
+		speed = 0;
 	object->x_speed = speed;
-	z_speed = object->z_speed;
-	speed = z_speed + 0x16u;
-	if ((int16_t)speed >= -0x10)
-		speed = 0xFFF0u;
+	speed = object->z_speed + 0x16u;
+	if (speed >= -0x10)
+		speed = -0x10;
 	object->z_speed = speed;
 }
 
 /* A stage's closing scene: a jumper is gone when its animation ends. */
 void stage_end_jumper_vanish(struct object *object)
 {
-	if ((object->animation_flags & 1u) != 0u)
-		object->flags = 0u;
+	if ((object->animation_flags & ANIMATION_ENDED) != 0u)
+		object->flags = OBJECT_FREE;
 }
 
 /* Stage 2's closing scene: draws Krustyland's area 3. */
@@ -660,7 +617,7 @@ void stage_2_end_show_area_3(void)
 {
 	ram.map_area = 3u;
 	blank_screen();
-	vector_draw_layer_strips(0x26u);
+	vector_draw_layer_strips(0u, 0x26u);
 	show_screen();
 	ram.scene_state++;
 }
@@ -668,23 +625,16 @@ void stage_2_end_show_area_3(void)
 /* Stage 2's closing scene: puts the players, each with its voice. */
 void stage_2_end_put_players(void)
 {
-	uint8_t record_number = 0;
-	uint16_t shout = 0;
-
 	ram.scene_player_bit = 1u;
-	ram.scene_player = 0u;
-	do
+	for (ram.scene_player = 0u; ram.scene_player != 4u; ram.scene_player++)
 	{
 		if ((ram.players_present & ram.scene_player_bit) != 0u)
 		{
-			record_number = ram.scene_player + 4u;
-			scene_put_placement(0u, record_number);
-			shout = ram.scene_player + 0x3F28u;
-			vector_queue_sound(shout);
+			scene_put_placement(NULL, ram.scene_player + 4u);
+			vector_queue_sound(ram.scene_player + 0x3F28u);
 		}
-		ram.scene_player_bit = ram.scene_player_bit << 1;
-		ram.scene_player++;
-	} while (ram.scene_player != 4u);
+		ram.scene_player_bit <<= 1;
+	}
 	ram.scene_wait = 0x80u;
 	ram.scene_state++;
 }
@@ -694,42 +644,35 @@ void stage_2_end_put_players(void)
 void stage_2_end_players_look_around(void)
 {
 	struct object *object = NULL;
-	uint16_t look_wait = 0, layer_a_y = 0, new_layer_a_y = 0;
 
-	look_wait = ram.scene_wait;
-	ram.scene_wait = look_wait - 1u;
-	if (look_wait == 1u)
+	if (--ram.scene_wait == 0u)
 	{
 		ram.scene_state++;
-		if (ram.game_step == 9u)
+		if (ram.game_step == STEP_STAGE_5)
 		{
 			vector_clear_objects();
 			return;
 		}
-		ram.palette_request_kind = 4u;
+		ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
 		vector_palette_request(0x1EE0u);
 		ram.scene_wait = 0x100u;
 		return;
 	}
-	layer_a_y = ram.layer_a_scroll_y;
-	new_layer_a_y = layer_a_y + 0x10u;
-	ram.layer_a_scroll_y = new_layer_a_y;
+	ram.layer_a_scroll_y += 0x10u;
 	object = OBJECT_NUMBER(11);
 	ram.scene_player_bit = 1u;
-	ram.scene_player = 0u;
-	do
+	for (ram.scene_player = 0u; ram.scene_player < 4u; ram.scene_player++)
 	{
 		if ((ram.players_present & ram.scene_player_bit) != 0u)
 		{
-			if (((ADDRESS(object) + (uint8_t)ram.frame_count) & 0x40u) == 0u)
+			if (((ADDRESS(object) + ram.frame_count) & 0x40u) == 0u)
 				object->x_speed = -0x80;
 			else
 				object->x_speed = 0x80;
 		}
 		object = AFTER(object, -1);
-		ram.scene_player_bit = ram.scene_player_bit << 1;
-		ram.scene_player++;
-	} while (ram.scene_player != 4u);
+		ram.scene_player_bit <<= 1;
+	}
 }
 
 /* A scripted scene: is over, and the objects are cleared. */
@@ -739,34 +682,30 @@ void scene_end(void)
 	vector_clear_objects();
 }
 
-/* Stage 5's closing scene: its sounds (7E00, 9A00), two palette effects, the gorge's area 1 and a
-   kind-10 object (object_12_placements 8). */
+/* Stage 5's closing scene: a sound and its music, two palette effects, the gorge's second area and an
+   object of the Moe's and gorge scenery. */
 void stage_5_end_set_up(void)
 {
-	uint16_t controls_source = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
-	vector_queue_sound(0x7E00u);
-	vector_queue_sound_unless_attract(0x9A00u);
-	ram.palette_request_kind = 2u;
-	controls_source = vector_palette_request(0x10u);
-	ram.scene_palette_effect = controls_source;
-	ram.palette_request_kind = 2u;
-	controls_source = vector_palette_request(0x11u);
-	ram.scene_second_palette_effect = controls_source;
+	vector_queue_sound(SOUND_STAGE_5_END);
+	vector_queue_sound_unless_attract(SONG_AFTER_STAGE_5);
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
+	ram.scene_palette_effect = vector_palette_request(0x10u);
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
+	ram.scene_second_palette_effect = vector_palette_request(0x11u);
 	blank_screen();
-	ram.map_scene = 0x89u;
+	ram.map_scene = MAP_STAGE_5;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x26u);
-	vector_draw_layer_strips(0x126u);
+	vector_draw_layer_strips(0u, 0x26u);
+	vector_draw_layer_strips(1u, 0x26u);
 	show_screen();
-	scene_put_placement(0u, 8u);
+	scene_put_placement(NULL, 8u);
 	ram.scene_state++;
 }
 
-/* Stage 5's closing scene: stops its palette effects and shows the players (no scenario reaches it). */
+/* Stage 5's closing scene: stops its palette effects and shows the players. */
 void stage_5_end_show_players(void)
 {
 	PALETTE_JOB(ram.scene_palette_effect)->kind = 0u;
@@ -778,40 +717,30 @@ void stage_5_end_show_players(void)
    absent players' places blanked. */
 void stage_end_show_players(void)
 {
-	uint8_t record_number = 0;
-	uint16_t layer_then_player = 0, controls_source = 0;
 	struct object *object = NULL;
 
-	ram.palette_request_kind = 2u;
-	controls_source = vector_palette_request(0x12u);
-	ram.scene_palette_effect = controls_source;
-	ram.palette_request_kind = 2u;
-	controls_source = vector_palette_request(0x13u);
-	ram.scene_second_palette_effect = controls_source;
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
+	ram.scene_palette_effect = vector_palette_request(0x12u);
+	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
+	ram.scene_second_palette_effect = vector_palette_request(0x13u);
 	ram.map_area = 3u;
 	vector_set_scroll_x(0xFFF0u);
 	vector_set_scroll_y(0u);
 	blank_screen();
-	vector_draw_layer_strips(0x40u);
-	vector_draw_layer_strips(0x126u);
-	ram.shown_player = 0u;
+	vector_draw_layer_strips(0u, 0x40u);
+	vector_draw_layer_strips(1u, 0x26u);
 	ram.shown_player_bit = 1u;
-	do
+	for (ram.shown_player = 0u; ram.shown_player != 4u; ram.shown_player++)
 	{
 		if ((ram.players_present & ram.shown_player_bit) != 0u)
 		{
-			record_number = ram.shown_player + 9u;
-			object = scene_put_placement(0u, record_number);
-			object->attributes = 0x20u;
+			object = scene_put_placement(NULL, ram.shown_player + 9u);
+			object->attributes = OBJECT_PRIORITY_2;
 		}
 		else
-		{
-			layer_then_player = ram.shown_player << 8;
-			blank_absent_player(layer_then_player);
-		}
-		ram.shown_player_bit = ram.shown_player_bit << 1;
-		ram.shown_player++;
-	} while (ram.shown_player != 4u);
+			blank_absent_player(ram.shown_player, 0u);
+		ram.shown_player_bit <<= 1;
+	}
 	show_screen();
 	ram.scene_wait = 0x40u;
 	ram.scene_state++;
@@ -820,15 +749,11 @@ void stage_end_show_players(void)
 /* Stage 5's closing scene: stops the palette effects and fades the colours. */
 void stage_5_end_fade(void)
 {
-	uint16_t fade_wait = 0;
-
-	fade_wait = ram.scene_wait;
-	ram.scene_wait = fade_wait - 1u;
-	if (fade_wait != 1u)
+	if (--ram.scene_wait != 0u)
 		return;
 	PALETTE_JOB(ram.scene_palette_effect)->kind = 0u;
 	PALETTE_JOB(ram.scene_second_palette_effect)->kind = 0u;
-	ram.palette_request_kind = 4u;
+	ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
 	vector_palette_request(0x1EE0u);
 	ram.scene_wait = 0xE0u;
 	ram.scene_state++;
@@ -837,11 +762,7 @@ void stage_5_end_fade(void)
 /* Stage 5's closing scene: after the fade, it is over and the objects and sprites are cleared. */
 void stage_5_end_finish(void)
 {
-	uint16_t finish_wait = 0;
-
-	finish_wait = ram.scene_wait;
-	ram.scene_wait = finish_wait - 1u;
-	if (finish_wait == 1u)
+	if (--ram.scene_wait == 0u)
 	{
 		ram.scene_running = 0u;
 		vector_clear_objects();
@@ -850,13 +771,13 @@ void stage_5_end_finish(void)
 	}
 	switch (ram.dream_wave_step & 0x7Fu)
 	{
-	case 0:
+	case DREAM_WAVE_START:
 		dream_wave_start();
 		return;
-	case 1:
+	case DREAM_WAVE_GROW:
 		dream_wave_grow();
 		return;
-	case 2:
+	case DREAM_WAVE_KEEP:
 		dream_wave_keep();
 		return;
 	}
@@ -869,20 +790,15 @@ void stage_6_end_start(void)
 	ram.scene_state++;
 }
 
-/* Stage 6's closing scene: after the wait, a palette effect and a sound (AB00) for 512 frames. */
+/* Stage 6's closing scene: after the wait, a palette effect and the music that follows the stage, for
+   512 frames. */
 void stage_6_end_effect(void)
 {
-	uint16_t controls_source = 0;
-	uint8_t effect_wait = 0;
-
-	effect_wait = ram.scene_countdown;
-	ram.scene_countdown = effect_wait - 1u;
-	if (effect_wait != 1u)
+	if (--ram.scene_countdown != 0u)
 		return;
-	ram.palette_request_kind = 5u;
-	controls_source = vector_palette_request(0xEFFu);
-	ram.scene_palette_effect = controls_source;
-	vector_queue_sound(0xAB00u);
+	ram.palette_request_kind = PALETTE_REQUEST_BRIGHTEN;
+	ram.scene_palette_effect = vector_palette_request(0xEFFu);
+	vector_queue_sound(SONG_AFTER_STAGE_6);
 	ram.scene_wait = 0x200u;
 	ram.scene_state++;
 }
@@ -890,11 +806,7 @@ void stage_6_end_effect(void)
 /* Stage 6's closing scene, first part: stops the effect and is over. */
 void stage_6_end_finish(void)
 {
-	uint16_t finish_wait = 0;
-
-	finish_wait = ram.scene_wait;
-	ram.scene_wait = finish_wait - 1u;
-	if (finish_wait == 1u)
+	if (--ram.scene_wait == 0u)
 	{
 		PALETTE_JOB(ram.scene_palette_effect)->kind = 0u;
 		fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
@@ -905,7 +817,7 @@ void stage_6_end_finish(void)
 /* Stage 6's closing scene, second part: back to the gorge's area 1, the screen cleared. */
 void stage_6_wake_set_up(void)
 {
-	ram.map_scene = 0x89u;
+	ram.map_scene = MAP_STAGE_5;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
 	scene_clear();
@@ -931,25 +843,15 @@ void stage_6_wake_start(void)
 /* Stage 6's closing scene: runs the dream's wave for 192 frames, then it is over. */
 void stage_6_wake_wave(void)
 {
-	uint16_t delay = 0;
-	uint16_t wave_wait = 0;
-
 	dream_wave_fade_out();
-	wave_wait = ram.scene_wait;
-	ram.scene_wait = wave_wait - 1u;
-	if (wave_wait == 1u)
+	if (--ram.scene_wait == 0u)
 		ram.scene_running = 0u;
-	delay = 0x2000u;
-	do
-	{
-		delay--;
-	} while (delay != 0u);
 }
 
 /* The scene after bonus 2: its colours and the layers' places, the screen cleared. */
 void post_bonus_2_scene_set_up(void)
 {
-	ram.palette_request_kind = 1u;
+	ram.palette_request_kind = PALETTE_REQUEST_SETS;
 	vector_palette_request(0xE8Cu);
 	vector_queue_job(0u);
 	ram.layer_a_scroll_x = 0x10u;
@@ -961,34 +863,27 @@ void post_bonus_2_scene_set_up(void)
 	ram.scene_state++;
 }
 
-/* The scene after bonus 2: the music (A000), bonus 2's area 2 with the kind-A4 object, the absent
-   players' places blanked. */
+/* The scene after bonus 2: its music and bonus 2's third area with the Krusty Toys helicopter, the
+   absent players' places blanked. */
 void post_bonus_2_scene_show(void)
 {
-	uint16_t player_and_blank = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
-	vector_queue_sound_unless_attract(0xA000u);
-	scene_put_placement(0u, 0x13u);
+	vector_queue_sound_unless_attract(SONG_AFTER_BONUS_2);
+	scene_put_placement(NULL, 0x13u);
 	blank_screen();
-	ram.map_scene = 0x8Bu;
+	ram.map_scene = MAP_BONUS_2;
 	ram.map_area = 2u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x26u);
-	vector_draw_layer_strips(0x126u);
-	ram.shown_player = 0u;
+	vector_draw_layer_strips(0u, 0x26u);
+	vector_draw_layer_strips(1u, 0x26u);
 	ram.shown_player_bit = 1u;
-	do
+	for (ram.shown_player = 0u; ram.shown_player != 4u; ram.shown_player++)
 	{
 		if ((ram.players_present & ram.shown_player_bit) == 0u)
-		{
-			player_and_blank = (ram.shown_player << 8) | 1u;
-			blank_absent_player(player_and_blank);
-		}
-		ram.shown_player_bit = ram.shown_player_bit << 1;
-		ram.shown_player++;
-	} while (ram.shown_player != 4u);
+			blank_absent_player(ram.shown_player, 1u);
+		ram.shown_player_bit <<= 1;
+	}
 	show_screen();
 	ram.scene_wait = 0x80u;
 	ram.scene_state++;
@@ -997,13 +892,9 @@ void post_bonus_2_scene_show(void)
 /* The scene after bonus 2: waits 128 frames and lets the layers move. */
 void post_bonus_2_scene_wait(void)
 {
-	uint16_t pan_wait = 0;
-
-	pan_wait = ram.scene_wait;
-	ram.scene_wait = pan_wait - 1u;
-	if (pan_wait == 1u)
+	if (--ram.scene_wait == 0u)
 	{
-		ram.layer_a_offset_y = 0u;
+		ram.layer_a_offset_y = 0;
 		ram.layer_rows_on = 1u;
 		ram.layer_a_edges_on = 1u;
 		ram.draw_all_layer_edges = 1u;
@@ -1011,15 +902,15 @@ void post_bonus_2_scene_wait(void)
 	}
 }
 
-/* The scene after bonus 2: the two layers part as the view moves, the kind-A4 object going with it. */
+/* The scene after bonus 2: the two layers part as the view moves, the helicopter going with it. */
 void post_bonus_2_scene_pan(void)
 {
 	uint32_t moved_layer_a_y = 0, moved_layer_b_y = 0;
 
-	moved_layer_a_y = (((uint32_t)ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) - 0x80u;
+	moved_layer_a_y = ((ram.layer_a_scroll_y << 8) | ram.layer_a_scroll_y_fraction) - 0x80u;
 	ram.layer_a_scroll_y = moved_layer_a_y >> 8;
 	ram.layer_a_scroll_y_fraction = moved_layer_a_y;
-	moved_layer_b_y = (((uint32_t)ram.layer_b_scroll_y << 8) | ram.layer_b_scroll_y_fraction) + 0x40u;
+	moved_layer_b_y = ((ram.layer_b_scroll_y << 8) | ram.layer_b_scroll_y_fraction) + 0x40u;
 	ram.layer_b_scroll_y = moved_layer_b_y >> 8;
 	ram.layer_b_scroll_y_fraction = moved_layer_b_y;
 	OBJECT_NUMBER(8)->y_speed = -0x80;
@@ -1034,10 +925,6 @@ void post_bonus_2_scene_pan(void)
 /* The scene after bonus 2: after 96 frames, it is over. */
 void post_bonus_2_scene_finish(void)
 {
-	uint16_t finish_wait = 0;
-
-	finish_wait = ram.scene_wait;
-	ram.scene_wait = finish_wait - 1u;
-	if (finish_wait == 1u)
+	if (--ram.scene_wait == 0u)
 		ram.scene_running = 0u;
 }

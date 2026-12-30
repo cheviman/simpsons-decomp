@@ -17,7 +17,8 @@
 
 GAME_ALIGN4 uint8_t game_memory[MEMORY_SIZE];
 
-/* What the assets do not give (the program's code) is 0: a pointer may be made to it, and only handed on. After the
+/* What the assets do not give (the program's code) is 0, and so is what 6000-7FFF has, which is of many data and the place
+   does not say whose (support.h: DATA_OF): a pointer may be made to it, and only handed on. After the
    last place comes the first one again, whose bytes a record that goes on there finds */
 void memory_take_data(uint32_t place, uint32_t size)
 {

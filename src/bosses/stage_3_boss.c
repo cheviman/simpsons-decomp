@@ -15,71 +15,71 @@
 void stage_3_boss(struct object *object)
 {
 	object->damage = 0u;
-	object->attack = 0u;
+	object->attack = HIT_NONE;
 	switch (object->stage_3_boss.phase & 0x7Fu)
 	{
-	case 0:
+	case STAGE_3_BOSS_START:
 		stage_3_boss_start(object);
 		return;
-	case 1:
+	case STAGE_3_BOSS_ENTER:
 		stage_3_boss_enter(object);
 		return;
-	case 2:
+	case STAGE_3_BOSS_ARRIVE:
 		stage_3_boss_arrive(object);
 		return;
-	case 3:
+	case STAGE_3_BOSS_WAIT:
 		stage_3_boss_wait(object);
 		return;
-	case 4:
+	case STAGE_3_BOSS_WALK:
 		stage_3_boss_walk(object);
 		return;
-	case 5:
+	case STAGE_3_BOSS_LEAP:
 		stage_3_boss_leap(object);
 		return;
-	case 6:
+	case STAGE_3_BOSS_ATTACK:
 		stage_3_boss_attack(object);
 		return;
-	case 7:
-	case 0xE:
+	case STAGE_3_BOSS_STRIKE:
+	case STAGE_3_BOSS_STRIKE_2:
 		stage_3_boss_strike(object);
 		return;
-	case 8:
+	case STAGE_3_BOSS_FOLLOW_UP:
 		stage_3_boss_follow_up(object);
 		return;
-	case 9:
+	case STAGE_3_BOSS_REACH_PARTNER:
 		stage_3_boss_reach_partner(object);
 		return;
-	case 0xA:
+	case STAGE_3_BOSS_FOLLOW_PARTNER:
 		stage_3_boss_follow_partner(object);
 		return;
-	case 0xB:
+	case STAGE_3_BOSS_JOIN:
 		stage_3_boss_join(object);
 		return;
-	case 0xC:
+	case STAGE_3_BOSS_JUMP_ON:
 		stage_3_boss_jump_on(object);
 		return;
-	case 0xD:
+	case STAGE_3_BOSS_TOGETHER:
 		stage_3_boss_together(object);
 		return;
-	case 0xF:
+	case STAGE_3_BOSS_PARTNER_READY:
 		stage_3_boss_partner_ready(object);
 		return;
-	case 0x10:
+	case STAGE_3_BOSS_PAUSE:
 		stage_3_boss_pause(object);
 		return;
-	case 0x11:
+	case STAGE_3_BOSS_FLINCH:
 		stage_3_boss_flinch(object);
 		return;
-	case 0x12:
+	case STAGE_3_BOSS_KNOCKED:
 		stage_3_boss_knocked(object);
 		return;
-	case 0x13:
+	case STAGE_3_BOSS_DOWN:
 		stage_3_boss_down(object);
 		return;
-	case 0x14:
+	case STAGE_3_BOSS_DEFEATED:
 		stage_3_boss_defeated(object);
 		return;
-	case 0x15:
+	case STAGE_3_BOSS_PUSH:
 		stage_3_boss_push(object);
 		return;
 	}
@@ -89,39 +89,34 @@ void stage_3_boss(struct object *object)
 void stage_3_boss_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint8_t kind = 0, vitality = 0;
 	struct object *object_2 = NULL;
 
 	if (object->stage_3_boss.second != 0u)
 	{
-		vitality = 0x80u;
-		kind = 0xC4u;
+		object->vitality = 0x80u;
+		object->kind = KIND_GANGSTER_2;
 		if (object->stage_3_boss.second != 0u)
 		{
-			vitality = 0xC0u;
-			kind = 0xC3u;
+			object->vitality = 0xC0u;
+			object->kind = KIND_GANGSTER;
 		}
-		object->kind = kind;
-		object->vitality = vitality;
-		object->attributes = 0x40u;
+		object->attributes = OBJECT_FACES_LEFT;
 		object->stage_3_boss.phase++;
 		object->entrance_pending = 1u;
 		return;
 	}
 	vector_spawn_child(object, &object_2, &slot_found, stage_3_boss_child);
 	object->stage_3_boss.partner = ADDRESS(object_2);
-	object_2->parent = (object_2->parent & 0xFF00u) | ((ADDRESS(object) >> 8) & 0xFFu);
-	object_2->enemy_class = (uint8_t)ADDRESS(object);
-	vitality = 0x80u;
-	kind = 0xC4u;
+	object_2->parent = (object_2->parent & 0xFF00u) | (ADDRESS(object) >> 8);
+	object_2->enemy_class = ADDRESS(object);
+	object->vitality = 0x80u;
+	object->kind = KIND_GANGSTER_2;
 	if (object->stage_3_boss.second != 0u)
 	{
-		vitality = 0xC0u;
-		kind = 0xC3u;
+		object->vitality = 0xC0u;
+		object->kind = KIND_GANGSTER;
 	}
-	object->kind = kind;
-	object->vitality = vitality;
-	object->attributes = 0x40u;
+	object->attributes = OBJECT_FACES_LEFT;
 	object->stage_3_boss.phase++;
 	object->entrance_pending = 1u;
 }
@@ -129,26 +124,26 @@ void stage_3_boss_start(struct object *object)
 /* When the stage lets it, comes in from the right and tells the story's object */
 void stage_3_boss_enter(struct object *object)
 {
-	uint16_t x_speed = 0;
+	int16_t x_speed = 0;
 	struct object *marker = NULL;
 
 	if (ram.stage_scrolls_on != 0u)
 		return;
 	object->entrance_pending = 0u;
 	ram.boss_arrived = 1u;
-	object->flags = 0x80u;
-	object->attributes = 0x60u;
+	object->flags = OBJECT_SHOWN;
+	object->attributes = OBJECT_FACES_LEFT | OBJECT_PRIORITY_2;
 	object->x = 0x1A0u;
-	object->y = 0xE8u;
-	stage_boss_set_state(object, 0x2E0u, 0x81u);
-	x_speed = 0xFF40u;
+	object->y = 0xE8;
+	stage_boss_set_state(object, 0x2E0u, ANIMATION_RESTART | 1u);
+	x_speed = -0xC0;
 	if (object->stage_3_boss.second != 0u)
-		x_speed = 0xFEE0u;
+		x_speed = -0x120;
 	object->x_speed = x_speed;
 	object->y_speed = -0x20;
 	marker = OBJECT(ram.stage_kept_object);
 	marker->behaviour = (marker->behaviour & 0xFFu) | 0x100u;
-	vector_queue_sound(0x6000u);
+	vector_queue_sound(SOUND_DOOR_OPENS);
 }
 
 /* Arrives, with its cry, and waits */
@@ -156,34 +151,27 @@ void stage_3_boss_arrive(struct object *object)
 {
 	uint32_t child_placed = 0;
 	struct object *child = NULL, *marker = NULL;
-	uint8_t wait = 0;
 
-	wait = object->stage_3_boss.wait;
-	object->stage_3_boss.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->stage_3_boss.wait != 0u)
 	{
 		if (object->stage_3_boss.wait != 0x14u)
 			return;
 		marker = OBJECT(ram.stage_kept_object);
 		marker->behaviour &= 0xFFu;
-		vector_queue_sound(0x6000u);
+		vector_queue_sound(SOUND_DOOR_OPENS);
 		return;
 	}
-	stage_boss_set_state(object, 0x3C0u, 0x89u);
+	stage_boss_set_state(object, 0x3C0u, ANIMATION_RESTART | 9u);
 	if (object->stage_3_boss.second != 0u)
 		return;
-	vector_queue_sound(0x3F35u);
+	vector_queue_sound(VOICE_BOSS_ARRIVES);
 	spawn_list_2_child(object, stage_3_boss_arrive_child, &child, &child_placed);
 }
 
 /* Waits, then walks */
 void stage_3_boss_wait(struct object *object)
 {
-	uint8_t wait = 0;
-
-	wait = object->stage_3_boss.wait;
-	object->stage_3_boss.wait = wait - 1u;
-	if (wait == 1u)
+	if (--object->stage_3_boss.wait == 0u)
 	{
 		stage_3_boss_start_walk(object);
 		return;
@@ -193,42 +181,38 @@ void stage_3_boss_wait(struct object *object)
 /* Takes the carrying state (13) and picks a target */
 void stage_3_boss_start_together(struct object *object)
 {
-	stage_boss_set_state(object, 0xD00u, 0x87u);
+	stage_boss_set_state(object, 0xD00u, ANIMATION_RESTART | 7u);
 	stage_3_boss_pick_target(object);
 }
 
 /* Starts walking and picks a target */
 void stage_3_boss_start_walk(struct object *object)
 {
-	object->attributes &= 0xCFu;
-	stage_boss_set_state(object, 0x400u, 0x81u);
+	object->attributes &= ~OBJECT_PRIORITY;
+	stage_boss_set_state(object, 0x400u, ANIMATION_RESTART | 1u);
 	stage_3_boss_pick_target(object);
 }
 
 /* Its hit box, then its target: the nearest player for the first, a random one for the second */
 void stage_3_boss_pick_target(struct object *object)
 {
-	uint8_t direction_2 = 0;
-	uint16_t direction = 0;
 	struct object *chase_target = NULL;
 
 	stage_3_boss_set_hit_box(object, stage_3_boss_box);
-	object->flags = (object->flags | 0xC0u) & ~4u;
+	object->flags = (object->flags | OBJECT_SHOWN | OBJECT_HITTABLE) & ~OBJECT_INVULNERABLE;
 	if (object->stage_3_boss.second != 0u)
 		chase_target = stage_boss_pick_random_player();
 	else
 		chase_target = vector_choose_nearest_player(object);
 	object->stage_3_boss.chase_target = ADDRESS(chase_target);
-	direction = vector_direction_to(object, chase_target);
-	direction_2 = (uint8_t)(direction >> 8);
-	object->stage_3_boss.direction = direction_2;
+	object->stage_3_boss.direction = vector_direction_to(object, chase_target);
 	stage_3_boss_taunt(object);
 }
 
 /* Walks carrying its partner, and attacks a player in reach at random */
 void stage_3_boss_together(struct object *object)
 {
-	uint16_t distance = 0;
+	int16_t distance = 0;
 	struct object *target = NULL;
 
 	if (object->stage_3_boss.second != 0u)
@@ -239,10 +223,10 @@ void stage_3_boss_together(struct object *object)
 	copy_bytes(object->stage_3_boss.partner + 0xCu, ADDRESS(object) + 0xCu, 0xFu);
 	target = OBJECT(object->stage_3_boss.chase_target);
 	distance = object->x - target->x;
-	if ((int16_t)(distance >> 15 ? 0u - distance : distance) < 0x4A)
+	if ((int16_t)(distance < 0 ? -distance : distance) < 0x4A)
 	{
 		distance = object->y - target->y;
-		if ((int16_t)(distance >> 15 ? 0u - distance : distance) < 0x12 && (ram.random_number & 0x30u) != 0u)
+		if ((int16_t)(distance < 0 ? -distance : distance) < 0x12 && (ram.random_number & 0x30u) != 0u)
 		{
 			stage_3_boss_attack_or_wait(object, target);
 			return;
@@ -254,20 +238,17 @@ void stage_3_boss_together(struct object *object)
 /* Walks at its target, stopping after a while, and attacks it in reach */
 void stage_3_boss_walk(struct object *object)
 {
-	uint16_t distance = 0;
+	int16_t distance = 0;
 	struct object *target = NULL;
-	uint8_t walk_time = 0;
 
-	walk_time = object->stage_3_boss.walk_time;
-	object->stage_3_boss.walk_time = walk_time - 1u;
-	if (walk_time != 1u)
+	if (--object->stage_3_boss.walk_time != 0u)
 	{
 		target = OBJECT(object->stage_3_boss.chase_target);
 		distance = object->x - target->x;
-		if ((int16_t)(distance >> 15 ? 0u - distance : distance) < 0x3A)
+		if ((int16_t)(distance < 0 ? -distance : distance) < 0x3A)
 		{
 			distance = object->y - target->y;
-			if ((int16_t)(distance >> 15 ? 0u - distance : distance) < 0xA && ((ram.random_number + object->stage_3_boss.second) & 0x30u) != 0u)
+			if ((int16_t)(distance < 0 ? -distance : distance) < 0xA && ((ram.random_number + object->stage_3_boss.second) & 0x30u) != 0u)
 			{
 				stage_3_boss_attack_or_wait(object, target);
 				return;
@@ -276,30 +257,27 @@ void stage_3_boss_walk(struct object *object)
 		stage_3_boss_move(object, target);
 		return;
 	}
-	stage_boss_set_state(object, 0x1500u, 0x83u);
+	stage_boss_set_state(object, 0x1500u, ANIMATION_RESTART | 3u);
 	stage_3_boss_push(object);
 }
 
 /* Faces its target and attacks now or after a pause */
 void stage_3_boss_attack_or_wait(struct object *object, struct object *target)
 {
-	uint8_t attributes = 0;
-
 	stage_3_boss_set_hit_box(object, stage_3_boss_attack_box);
-	attributes = object->attributes | 0x40u;
+	object->attributes |= OBJECT_FACES_LEFT;
 	if ((int16_t)object->x < (int16_t)target->x)
-		attributes &= 0xBFu;
-	object->attributes = attributes;
+		object->attributes &= ~OBJECT_FACES_LEFT;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	if ((ram.player_count == 1u || target->z == 0u) && ((ram.random_number ^ object->stage_3_boss.second) & 0xFu) <= stage_3_boss_slow_attack_chances_by_players[(int8_t)ram.player_count - 1])
+	if ((ram.player_count == 1u || target->z == 0u) && ((ram.random_number ^ object->stage_3_boss.second) & 0xFu) <= stage_3_boss_slow_attack_chances_by_players[ram.player_count - 1])
 	{
-		object->stage_3_boss.phase = 6u;
+		object->stage_3_boss.phase = STAGE_3_BOSS_ATTACK;
 		object->stage_3_boss.wait = 0xEu;
 		stage_3_boss_update(object);
 		return;
 	}
-	object->stage_3_boss.phase = 6u;
+	object->stage_3_boss.phase = STAGE_3_BOSS_ATTACK;
 	object->stage_3_boss.wait = 1u;
 	stage_3_boss_update(object);
 }
@@ -307,31 +285,27 @@ void stage_3_boss_attack_or_wait(struct object *object, struct object *target)
 /* Turns toward its target and moves on */
 void stage_3_boss_move(struct object *object, struct object *target)
 {
-	uint8_t direction = 0, facing = 0;
-	uint16_t x_speed = 0, doubled_x_speed = 0;
+	uint8_t facing = 0;
 
-	facing = object->attributes & 0x40u;
+	facing = object->attributes & OBJECT_FACES_LEFT;
 	if ((int16_t)target->x <= (int16_t)object->x)
 	{
 		if (facing == 0u)
 		{
-			object->attributes |= 0x40u;
-			object->animation_flags |= 0x80u;
+			object->attributes |= OBJECT_FACES_LEFT;
+			object->animation_flags |= ANIMATION_DRAW_NOW;
 		}
 	}
 	else if (facing != 0u)
 	{
-		object->attributes &= 0xBFu;
-		object->animation_flags |= 0x80u;
+		object->attributes &= ~OBJECT_FACES_LEFT;
+		object->animation_flags |= ANIMATION_DRAW_NOW;
 	}
 	ram.turning_direction = object->stage_3_boss.direction;
-	stage_boss_turn_toward(object, target, 5u);
-	direction = ram.turning_direction;
-	object->stage_3_boss.direction = direction;
-	stage_3_boss_walk_speed(object, direction);
-	x_speed = object->x_speed;
-	doubled_x_speed = x_speed + object->x_speed;
-	object->x_speed = doubled_x_speed;
+	stage_boss_turn_toward(object, target);
+	object->stage_3_boss.direction = ram.turning_direction;
+	stage_3_boss_walk_speed(object, object->stage_3_boss.direction);
+	object->x_speed = object->x_speed + object->x_speed;
 	stage_boss_move_on_screen(object);
 	stage_3_boss_taunt(object);
 }
@@ -340,11 +314,8 @@ void stage_3_boss_move(struct object *object, struct object *target)
 void stage_3_boss_attack(struct object *object)
 {
 	struct object *other_object = NULL;
-	uint8_t wait = 0;
 
-	wait = object->stage_3_boss.wait;
-	object->stage_3_boss.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->stage_3_boss.wait != 0u)
 	{
 		stage_3_boss_update(object);
 		return;
@@ -352,7 +323,7 @@ void stage_3_boss_attack(struct object *object)
 	stage_boss_shield(object);
 	if (object->stage_3_boss.together != 0u)
 	{
-		stage_boss_set_state(object, 0xE00u, 0x88u);
+		stage_boss_set_state(object, 0xE00u, ANIMATION_RESTART | 8u);
 		other_object = OBJECT(object->stage_3_boss.partner);
 		other_object->x_speed = 0;
 		other_object->y_speed = 0;
@@ -364,20 +335,20 @@ void stage_3_boss_attack(struct object *object)
 	if (other_object->state != 1u)
 	{
 		stage_boss_face_nearest_player(object);
-		stage_boss_set_state(object, 0x700u, 0x83u);
+		stage_boss_set_state(object, 0x700u, ANIMATION_RESTART | 3u);
 		stage_3_boss_strike(object);
 		return;
 	}
 	if (object->stage_3_boss.second != 1u)
 	{
 		stage_boss_set_hit_box(object, stage_3_boss_strike_box);
-		stage_boss_set_state(object, 0x800u, 0x84u);
+		stage_boss_set_state(object, 0x800u, ANIMATION_RESTART | 4u);
 		return;
 	}
-	stage_boss_set_state(object, 0x500u, 0x82u);
+	stage_boss_set_state(object, 0x500u, ANIMATION_RESTART | 2u);
 	stage_boss_set_airborne(object);
-	object->flags = 0x80u;
-	object->z = (object->z & 0xFF00u) | ((uint8_t)object->z + 1u & 0xFFu);
+	object->flags = OBJECT_SHOWN;
+	object->z = (object->z & 0xFF00u) | (object->z + 1u & 0xFFu);
 	stage_boss_knock_away(object, 0x580u, 0x400u);
 	stage_boss_move_on_screen(object);
 }
@@ -385,56 +356,49 @@ void stage_3_boss_attack(struct object *object)
 /* A strike that pushes without damage */
 void stage_3_boss_push(struct object *object)
 {
-	stage_3_boss_strike_frames(object, 0x11u);
+	stage_3_boss_strike_frames(object, 0u, HIT_FLINCH);
 }
 
 /* Its follow-up strike (damage 4) */
 void stage_3_boss_follow_up(struct object *object)
 {
-	stage_3_boss_strike_frames(object, 0x401u);
+	stage_3_boss_strike_frames(object, 4u, HIT_BLOW);
 }
 
 /* Its strike (damage 8) */
 void stage_3_boss_strike(struct object *object)
 {
-	stage_3_boss_strike_frames(object, 0x801u);
+	stage_3_boss_strike_frames(object, 8u, HIT_BLOW);
 }
 
 /* A strike's damage on its attack frames, then walking or a follow-up */
-void stage_3_boss_strike_frames(struct object *object, uint16_t damage)
+void stage_3_boss_strike_frames(struct object *object, uint8_t damage, uint8_t attack)
 {
-	uint32_t animation_ended = 0;
-
-	animation_ended = stage_boss_attack_frame(object, damage);
-	if (animation_ended == 0u)
+	if (stage_boss_attack_frame(object, damage, attack) == 0u)
 	{
 		stage_3_boss_update(object);
 		return;
 	}
 	object->damage = 0u;
-	object->attack = 0u;
+	object->attack = HIT_NONE;
 	if (object->stage_3_boss.together != 0u)
 	{
 		stage_3_boss_start_together(object);
 		return;
 	}
-	if (object->stage_3_boss.second == 1u || object->stage_3_boss.phase == 8u || stage_3_boss_follow_up_chances_by_players[(int8_t)ram.player_count] < ram.random_number)
+	if (object->stage_3_boss.second == 1u || object->stage_3_boss.phase == STAGE_3_BOSS_FOLLOW_UP || stage_3_boss_follow_up_chances_by_players[ram.player_count] < ram.random_number)
 	{
 		stage_3_boss_start_walk(object);
 		return;
 	}
 	stage_boss_set_hit_box(object, stage_3_boss_strike_box);
-	stage_boss_set_state(object, 0x800u, 0x84u);
+	stage_boss_set_state(object, 0x800u, ANIMATION_RESTART | 4u);
 }
 
 /* Waits, then walks (or carries) */
 void stage_3_boss_pause(struct object *object)
 {
-	uint8_t wait = 0;
-
-	wait = object->stage_3_boss.wait;
-	object->stage_3_boss.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->stage_3_boss.wait != 0u)
 	{
 		stage_3_boss_update(object);
 		return;
@@ -450,10 +414,7 @@ void stage_3_boss_pause(struct object *object)
 /* In the air on its leap; walks on landing */
 void stage_3_boss_leap(struct object *object)
 {
-	uint32_t landed = 0;
-
-	landed = stage_boss_move_on_screen(object);
-	if (landed)
+	if (stage_boss_move_on_screen(object))
 	{
 		stage_3_boss_start_walk(object);
 		return;
@@ -463,7 +424,7 @@ void stage_3_boss_leap(struct object *object)
 /* Flinches until its animation ends */
 void stage_3_boss_flinch(struct object *object)
 {
-	if ((object->animation_flags & 1u) != 0u)
+	if ((object->animation_flags & ANIMATION_ENDED) != 0u)
 	{
 		stage_3_boss_start_walk(object);
 		return;
@@ -473,11 +434,9 @@ void stage_3_boss_flinch(struct object *object)
 /* Knocked away; walks on landing, or lies beaten */
 void stage_3_boss_knocked(struct object *object)
 {
-	uint32_t landed = 0;
 	struct object *partner_boss = NULL;
 
-	landed = stage_boss_move_on_screen(object);
-	if (landed == 0u)
+	if (stage_boss_move_on_screen(object) == 0u)
 		return;
 	if (object->vitality != 0u)
 	{
@@ -487,25 +446,21 @@ void stage_3_boss_knocked(struct object *object)
 	partner_boss = OBJECT(object->stage_3_boss.partner);
 	if ((int8_t)partner_boss->stage_3_boss.phase >= 0x13)
 	{
-		vector_queue_sound(0u);
-		vector_queue_sound_unless_attract(0x9800u);
+		vector_queue_sound(SOUND_STOP);
+		vector_queue_sound_unless_attract(SONG_BOSS_DEFEATED);
 	}
-	stage_boss_set_state(object, 0x133Cu, 0x86u);
-	object->flags = 0x80u;
+	stage_boss_set_state(object, 0x133Cu, ANIMATION_RESTART | 6u);
+	object->flags = OBJECT_SHOWN;
 	object->damage = 0u;
-	object->attack = 0u;
+	object->attack = HIT_NONE;
 }
 
 /* Lies beaten, then blinks out */
 void stage_3_boss_down(struct object *object)
 {
-	uint8_t wait = 0;
-
-	wait = object->stage_3_boss.wait;
-	object->stage_3_boss.wait = wait - 1u;
-	if (wait == 1u)
+	if (--object->stage_3_boss.wait == 0u)
 	{
-		object->stage_3_boss.phase = 0x14u;
+		object->stage_3_boss.phase = STAGE_3_BOSS_DEFEATED;
 		object->stage_3_boss.wait = 0x3Cu;
 		return;
 	}
@@ -514,17 +469,15 @@ void stage_3_boss_down(struct object *object)
 /* Blinks out; the last of the two marks the bosses beaten and moves the stage on */
 void stage_3_boss_defeated(struct object *object)
 {
-	uint32_t gone = 0;
 	struct object *other_object = NULL;
 
-	gone = stage_boss_blink_out(object);
-	if (gone == 0u)
+	if (stage_boss_blink_out(object) == 0u)
 		return;
-	object->flags = 0u;
+	object->flags = OBJECT_FREE;
 	other_object = OBJECT(object->stage_3_boss.partner);
-	if (other_object->flags != 0u)
+	if (other_object->flags != OBJECT_FREE)
 		return;
-	vector_queue_sound(0x6000u);
+	vector_queue_sound(SOUND_DOOR_OPENS);
 	other_object = OBJECT(ram.stage_kept_object);
 	other_object->behaviour = (other_object->behaviour & 0xFFu) | 0x100u;
 	ram.boss_beaten = 1u;
@@ -536,50 +489,42 @@ void stage_3_boss_defeated(struct object *object)
 /* Taunts when a player is down */
 void stage_3_boss_taunt(struct object *object)
 {
-	uint32_t player_down = 0;
-
-	player_down = stage_boss_any_player_down();
-	if (player_down == 0u)
+	if (stage_boss_any_player_down() == 0u)
 	{
 		stage_3_boss_update(object);
 		return;
 	}
 	if (object->stage_3_boss.together != 0u)
 	{
-		stage_boss_set_state(object, 0x1028u, 0x8Bu);
+		stage_boss_set_state(object, 0x1028u, ANIMATION_RESTART | 0xBu);
 		stage_3_boss_update(object);
 		return;
 	}
-	stage_boss_set_state(object, 0x1028u, 0x80u);
+	stage_boss_set_state(object, 0x1028u, ANIMATION_RESTART);
 	stage_3_boss_update(object);
 }
 
 /* Each frame: its floor, joining its partner again, and its hits */
 void stage_3_boss_update(struct object *boss)
 {
-	uint32_t not_hit = 0, beaten = 0, partner_ready = 0;
-	uint16_t boss_x = 0, boss_y = 0;
-	struct object *ignored16 = OBJECT(0u), *other_object = NULL, *partner = NULL;
-	uint8_t join_wait = 0;
+	uint32_t not_hit = 0, beaten = 0;
+	struct object *ignored16 = NULL, *other_object = NULL, *partner = NULL;
 
 	stage_boss_follow_floor(boss);
-	join_wait = boss->stage_3_boss.join_wait;
-	boss->stage_3_boss.join_wait = join_wait - 1u;
-	if (join_wait == 1u && boss->stage_3_boss.together == 0u && boss->stage_3_boss.second == 0u)
+	if (--boss->stage_3_boss.join_wait == 0u && boss->stage_3_boss.together == 0u && boss->stage_3_boss.second == 0u)
 	{
-		partner_ready = stage_3_boss_partner_ready(boss);
-		if (partner_ready)
+		if (stage_3_boss_partner_ready(boss))
 		{
 			other_object = OBJECT(boss->stage_3_boss.partner);
 			if (other_object->z == 0u && (uint8_t)(0x64u - ram.rank - ram.rank) <= boss->stage_3_boss.apart_time)
 			{
 				boss->stage_3_boss.apart_time = 0u;
-				boss->flags = 0x80u;
-				stage_boss_set_state(boss, 0x900u, 0x81u);
+				boss->flags = OBJECT_SHOWN;
+				stage_boss_set_state(boss, 0x900u, ANIMATION_RESTART | 1u);
 				partner = OBJECT(boss->stage_3_boss.partner);
-				partner->flags = 0x80u;
+				partner->flags = OBJECT_SHOWN;
 				partner->z_speed = 0;
-				stage_boss_set_state(partner, 0xA00u, 0x81u);
+				stage_boss_set_state(partner, 0xA00u, ANIMATION_RESTART | 1u);
 			}
 		}
 	}
@@ -591,33 +536,31 @@ void stage_3_boss_update(struct object *boss)
 	boss->stage_3_boss.join_wait = 0x10u;
 	if (boss->stage_3_boss.together != 0u)
 	{
-		boss_x = boss->x;
-		boss_y = boss->y;
 		partner = OBJECT(boss->stage_3_boss.partner);
-		partner->x = boss_x;
-		partner->y = boss_y;
-		partner->z = 0x24u;
-		partner->flags = 0x80u;
-		stage_boss_set_state(partner, 0x1200u, 0x85u);
+		partner->x = boss->x;
+		partner->y = boss->y;
+		partner->z = 0x24;
+		partner->flags = OBJECT_SHOWN;
+		stage_boss_set_state(partner, 0x1200u, ANIMATION_RESTART | 5u);
 		stage_boss_knock_away(partner, 0x700u, 0x200u);
 		stage_boss_move_on_screen(partner);
 		partner->stage_3_boss.together = 0u;
 		boss->stage_3_boss.together = 0u;
-		stage_boss_set_state(boss, 0x1200u, 0x85u);
+		stage_boss_set_state(boss, 0x1200u, ANIMATION_RESTART | 5u);
 		stage_boss_knock_away(boss, 0x500u, 0x380u);
 		boss->z = (boss->z & 0xFF00u) | 0x1u;
 		stage_boss_move_on_screen(boss);
 		return;
 	}
-	if (boss->vitality == 0u || boss->hit >= 0x12u)
+	if (boss->vitality == 0u || boss->hit >= HIT_FLINCH_HARD)
 	{
-		stage_boss_set_state(boss, 0x1200u, 0x85u);
+		stage_boss_set_state(boss, 0x1200u, ANIMATION_RESTART | 5u);
 		stage_boss_knock_away(boss, 0x500u, 0x380u);
 		boss->z = (boss->z & 0xFF00u) | 0x1u;
 		stage_boss_move_on_screen(boss);
 		return;
 	}
-	stage_boss_set_state(boss, 0x1100u, 0x85u);
+	stage_boss_set_state(boss, 0x1100u, ANIMATION_RESTART | 5u);
 }
 
 /* Walks to its partner */
@@ -629,42 +572,35 @@ void stage_3_boss_follow_partner(struct object *object)
 /* Walks to its partner; reaching it, the partner jumps onto it */
 void stage_3_boss_reach_partner(struct object *object)
 {
-	uint16_t low_x = 0, low_y = 0;
+	int16_t low_x = 0, low_y = 0;
 	struct object *partner = NULL, *partner_2 = NULL;
 
 	stage_3_boss_head_to_partner(object);
 	partner = OBJECT(object->stage_3_boss.partner);
 	low_x = object->x - 0xAu;
-	if ((int16_t)partner->x <= (int16_t)low_x || (int16_t)(low_x + 0x14u) <= (int16_t)partner->x)
+	if ((int16_t)partner->x <= low_x || (int16_t)(low_x + 0x14u) <= (int16_t)partner->x)
 		return;
 	low_y = object->y - 0xAu;
-	if ((int16_t)partner->y <= (int16_t)low_y || (int16_t)(low_y + 0x14u) < (int16_t)partner->y)
+	if (partner->y <= low_y || (int16_t)(low_y + 0x14u) < partner->y)
 		return;
-	stage_boss_set_state(object, 0xB1Cu, 0x80u);
+	stage_boss_set_state(object, 0xB1Cu, ANIMATION_RESTART);
 	partner_2 = OBJECT(object->stage_3_boss.partner);
 	partner_2->z_speed = 0x700;
 	partner_2->z = (partner_2->z & 0xFF00u) | 0x7u;
 	partner_2->z_fraction = 0u;
-	stage_boss_set_state(partner_2, 0xC00u, 0x82u);
+	stage_boss_set_state(partner_2, 0xC00u, ANIMATION_RESTART | 2u);
 }
 
 /* Turns and moves toward its partner */
 void stage_3_boss_head_to_partner(struct object *object)
 {
-	uint8_t attributes = 0, heading = 0;
-	uint16_t direction = 0;
 	struct object *partner = NULL;
-	uint16_t x_speed = 0;
 
 	partner = OBJECT(object->stage_3_boss.partner);
-	direction = vector_direction_to(object, partner);
-	heading = (uint8_t)(direction >> 8);
-	stage_3_boss_walk_speed(object, heading);
-	attributes = object->attributes & 0xBFu;
-	x_speed = object->x_speed;
-	if ((int16_t)x_speed < 0)
-		attributes |= 0x40u;
-	object->attributes = attributes;
+	stage_3_boss_walk_speed(object, vector_direction_to(object, partner));
+	object->attributes &= ~OBJECT_FACES_LEFT;
+	if (object->x_speed < 0)
+		object->attributes |= OBJECT_FACES_LEFT;
 }
 
 /* In the air jumping onto its partner */
@@ -677,20 +613,17 @@ void stage_3_boss_jump_on(struct object *object)
 void stage_3_boss_join(struct object *object)
 {
 	struct object *partner = NULL;
-	uint8_t wait = 0;
 
-	wait = object->stage_3_boss.wait;
-	object->stage_3_boss.wait = wait - 1u;
-	if (wait != 1u)
+	if (--object->stage_3_boss.wait != 0u)
 		return;
 	partner = OBJECT(object->stage_3_boss.partner);
 	partner->stage_3_boss.phase = 0xDu;
 	partner->stage_3_boss.wait = 0u;
-	partner->animation = 0x87u;
+	partner->animation = ANIMATION_RESTART | 7u;
 	partner->x_speed = 0;
 	partner->y_speed = 0;
 	partner->z_speed = 0;
-	partner->flags = 0xC0u;
+	partner->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->stage_3_boss.together = 1u;
 	partner->stage_3_boss.together = 1u;
 	stage_boss_set_hit_box(object, stage_3_bosses_joined_box);
@@ -703,12 +636,13 @@ uint32_t stage_3_boss_partner_ready(struct object *object)
 	struct object *partner = NULL;
 
 	partner = OBJECT(object->stage_3_boss.partner);
-	if ((uint8_t)partner->type != 0x3Eu || partner->flags == 0u || (int8_t)partner->stage_3_boss.phase >= 0x13)
+	if (partner->type != 0x3Eu || partner->flags == OBJECT_FREE || (int8_t)partner->stage_3_boss.phase >= 0x13)
 		return 0u;
 	return 1u;
 }
 
-/* Its hit box from the record in Y, the next ones for the first and the carrying one */
+/* Gives its hit box from boxes, taking the next record for the first boss and one more when they are
+   together. */
 void stage_3_boss_set_hit_box(struct object *object, const struct boss_box *boxes)
 {
 	if (object->stage_3_boss.second == 0u)
