@@ -20,14 +20,12 @@ void unused_vector_eeprom_write_sum(void)
 /* Copies the settings kept in the EEPROM into the game's setting variables. */
 void eeprom_load_settings(void)
 {
-	uint8_t address = 0;
-	uint16_t cell = 0;
-	struct byte_variable *setting_place = NULL;
+	struct byte_variable *setting_place = BYTE_VARIABLE(ADDRESS(&ram.coin_setting) - 1);
 
-	setting_place = BYTE_VARIABLE(ADDRESS(&ram.coin_setting) - 1u);
-	for (address = 0x68u; address < 0x7Eu; address++)
+	for (uint8_t address = 0x68; address < 0x7E; address++)
 	{
-		cell = eeprom_read(address);
+		uint16_t cell = eeprom_read(address);
+
 		address = cell >> 8;
 		setting_place->value = cell;
 		setting_place = AFTER(setting_place, 1);
@@ -43,20 +41,17 @@ uint8_t eeprom_read_byte(uint8_t cell)
 /* Writes the factory settings from 68 on, then the sum */
 void eeprom_write_defaults(void)
 {
-	uint8_t address = 0, data = 0;
-	uint16_t cell = 0;
-	const uint8_t *defaults = NULL;
+	const uint8_t *defaults = eeprom_factory_settings;
+	uint8_t address = 0x68;
 
-	defaults = eeprom_factory_settings;
-	address = 0x68u;
 	for (;;)
 	{
-		data = *defaults;
+		uint8_t data = *defaults;
+
 		defaults++;
-		if (data == 0xFFu)
+		if (data == 0xFF)
 			break;
-		cell = (address << 8) | data;
-		eeprom_write(cell);
+		eeprom_write((address << 8) | data);
 		address++;
 	}
 	eeprom_write_sum();
@@ -65,23 +60,19 @@ void eeprom_write_defaults(void)
 /* Adds up the EEPROM and writes the sum in its last two cells. */
 void eeprom_write_sum(void)
 {
-	uint16_t cell = 0;
-
 	eeprom_sum();
-	eeprom_write(0x7E00u | ram.eeprom_total_high);
-	cell = ((0x7Eu + 1u) << 8) | ram.eeprom_total_low;
-	eeprom_write(cell);
+	eeprom_write(0x7E00 | ram.eeprom_total_high);
+	eeprom_write((0x7F << 8) | ram.eeprom_total_low);
 }
 
 /* Adds up the EEPROM's first 126 cells into eeprom_total. */
 void eeprom_sum(void)
 {
-	uint16_t cell_2 = 0;
-
-	ram.eeprom_total = 0u;
-	for (ram.eeprom_sum_address = 0u; ram.eeprom_sum_address < 0x7Eu; ram.eeprom_sum_address++)
+	ram.eeprom_total = 0;
+	for (ram.eeprom_sum_address = 0; ram.eeprom_sum_address < 0x7E; ram.eeprom_sum_address++)
 	{
-		cell_2 = eeprom_read(ram.eeprom_sum_address);
-		ram.eeprom_total += cell_2 & 0xFFu;
+		uint16_t cell = eeprom_read(ram.eeprom_sum_address);
+
+		ram.eeprom_total += cell & 0xFF;
 	}
 }

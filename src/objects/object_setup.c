@@ -16,67 +16,58 @@
    stands. */
 void start_object_from_setup(struct object *object, const struct object_setup *setup)
 {
-	uint32_t no_floor = 0;
-	uint8_t floor_value = 0;
-
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->kind = setup->kind;
 	object->animation = setup->animation | ANIMATION_RESTART;
 	object->hit_box = setup->box;
 	set_hit_box(object, DATA_BESIDE(setup, struct hit_box, object->hit_box));
 	object->vitality = setup->life;
-	object->points = setup->points & 0x7Fu;
+	object->points = setup->points & 0x7F;
 	ram.setup_attributes = object->attributes & ~OBJECT_PRIORITY;
-	floor_at_offset(object, 0u, &floor_value, &no_floor);
-	object->next_floor_cell = floor_value;
-	object->attributes = (floor_value & OBJECT_PRIORITY) | ram.setup_attributes;
+	object->next_floor_cell = floor_at_offset(object, 0);
+	object->attributes = (object->next_floor_cell & OBJECT_PRIORITY) | ram.setup_attributes;
 }
 
 /* Pulls the object's height speed down by gravity and, once it falls, caps its fall and lands it on its
-   floor (carry set when it lands). */
-uint32_t apply_gravity(struct object *object)
+   floor (true when it lands). */
+bool apply_gravity(struct object *object)
 {
-	uint8_t z_speed_2 = 0;
-	int16_t z_speed = 0;
+	int16_t z_speed = object->z_speed - PIXELS(3) / 8;
 
-	z_speed = object->z_speed - 0x60u;
 	object->z_speed = z_speed;
 	if (z_speed >= 0)
-		return 0u;
-	z_speed_2 = z_speed >> 8;
-	return cap_fall_and_land(object, z_speed_2);
+		return false;
+	return cap_fall_and_land(object, z_speed >> 8);
 }
 
 /* Caps the object's fall at 8 pixels a frame and, once it is within 7 pixels of its floor, lands it
-   there (carry set): its height speed stopped, no longer in the air. */
-uint32_t cap_fall_and_land(struct object *object, uint8_t z_speed)
+   there (true): its height speed stopped, no longer in the air. */
+bool cap_fall_and_land(struct object *object, uint8_t z_speed)
 {
-	if (z_speed < 0xF8u)
-		object->z_speed = (object->z_speed & 0xFFu) | 0xF800u;
-	ram.land_at_height = object->floor_z + 7u;
+	if (z_speed < 248)
+		HIGH_BYTE(object->z_speed) = 0xF8;
+	ram.land_at_height = object->floor_z + 7;
 	if (ram.land_at_height < (uint16_t)object->z)
-		return 0u;
+		return false;
 	object->z_speed = 0;
 	object->z = object->floor_z;
 	object->flags &= ~OBJECT_IN_AIR;
 	object->animation_flags |= ANIMATION_DRAW_NOW;
-	return 1u;
+	return true;
 }
 
-/* While the object falls (its height speed below 0), caps its fall and lands it on its floor (carry set
-   when it lands). */
-uint32_t land_if_falling(struct object *object)
+/* While the object falls (its height speed below 0), caps its fall and lands it on its floor (true when it lands). */
+bool land_if_falling(struct object *object)
 {
-	int8_t z_speed = 0;
+	int8_t z_speed = object->z_speed >> 8;
 
-	z_speed = object->z_speed >> 8;
 	if (z_speed >= 0)
-		return 0u;
+		return false;
 	return cap_fall_and_land(object, z_speed);
 }
 
-/* Copies a hit box record into the object: its power and kind of hit, its half sizes and its offsets. */
-void set_hit_box(struct object *object, const struct hit_box *box)
+/* Gives the object a hit box record's power, kind of hit, half sizes and first offset. */
+void take_hit_box(struct object *object, const struct hit_box *box)
 {
 	object->damage = box->damage;
 	object->attack = box->attack;
@@ -88,11 +79,17 @@ void set_hit_box(struct object *object, const struct hit_box *box)
 	object->box_dz = box->box_dz;
 }
 
+/* Copies a hit box record into the object: its power and kind of hit, its half sizes and its offsets. */
+void set_hit_box(struct object *object, const struct hit_box *box)
+{
+	take_hit_box(object, box);
+}
+
 /* Stops the object's x speed when it is more than 48 pixels off either side of the screen (objects' x
    runs 40-17F across it). */
 void stop_beyond_screen_edge(struct object *object)
 {
-	if (object->flags != OBJECT_FREE && !X_BETWEEN(object->x, PAST_LEFT(0x30), PAST_RIGHT(0x30)))
+	if (object->flags != OBJECT_FREE && !X_BETWEEN(object->x, PAST_LEFT(48), PAST_RIGHT(48)))
 		object->x_speed = 0;
 }
 
@@ -102,12 +99,12 @@ void enemy_remove_off_screen(struct object *object)
 {
 	if (object->flags == OBJECT_FREE)
 		return;
-	if (X_BETWEEN(object->x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
+	if (X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
 		return;
 	object->flags = OBJECT_FREE;
-	if (ADDRESS(object) >= ADDRESS(OBJECT_NUMBER(22)))
+	if (object_number(object) >= 22)
 		return;
-	if (object->vitality == 0u)
+	if (object->vitality == 0)
 	{
 		enemy_mark_defeated(object);
 		return;
@@ -115,8 +112,8 @@ void enemy_remove_off_screen(struct object *object)
 	enemy_release_target(object);
 }
 
-/* Whether the enemy is on the screen, 16 pixels in from its edges (carry set). */
-uint32_t enemy_on_screen(struct object *object)
+/* Whether the enemy is on the screen, 16 pixels in from its edges. */
+bool enemy_on_screen(struct object *object)
 {
-	return X_BETWEEN(object->x, PAST_LEFT(-0x10), PAST_RIGHT(-0x10));
+	return X_BETWEEN(object->x, PAST_LEFT(-16), PAST_RIGHT(-16));
 }

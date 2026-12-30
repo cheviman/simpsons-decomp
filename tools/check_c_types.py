@@ -129,7 +129,7 @@ class Preprocessor:
     def include(self, name):
         path = next((path for path in (self.folder / name, INCLUDE / name) if path.is_file()), None)
         if path is None:
-            if name not in ("stdbool.h", "stddef.h", "stdint.h"):
+            if name not in ("stdbool.h", "stddef.h", "stdint.h", "string.h"):
                 self.report(name, "", "#include " + name, "no such header")
             return
         if path in self.seen:
@@ -612,6 +612,8 @@ class Checker:
         if kind == "number":
             return (ZERO if node.value.rstrip("uUlL") in ("0", "0x0") else
                     UINT if "u" in node.value.lower() else INT), False
+        if kind == "text" and node.value.startswith("'"):    # (a letter)
+            return INT, False
         if kind == "text":
             return pointer(NAMED_TYPES["char"].with_const()), False
         if kind == "paren":
@@ -900,6 +902,26 @@ class Checker:
         if name == "unreachable":
             count(0)
             return VOID, False
+        if name == "sizeof":
+            if count(1):
+                arg(0)
+            return UINT, False
+        if name == "memset" and name not in self.d.functions:
+            if count(3):
+                self.cleared(node, args, arg, scope)
+            return VOID, False
+        if name in ("CLEAR_FIELDS", "COPY_FIELDS") and macro is not None:
+            if count(len(macro.params)):
+                records = [arg(at)[0] for at in range(len(args) - 2)]
+                for at, found in enumerate(records):
+                    if found.kind != "ptr" or found.base.kind != "struct" or str(found.base) != str(records[0].base):
+                        self.report(node, f"{name} of {found}, no pointer to a record, or to one of another kind")
+                    elif at == 0 and found.base.const:
+                        self.report(node, f"{name} writes a const record")
+                    else:
+                        for field in args[-2:]:
+                            self.field_of(node, found.base, field)
+            return VOID, False
         if macro is not None and macro.params is not None:
             if not count(len(macro.params)) or macro.name in self.expanding:
                 return UNKNOWN, False
@@ -926,6 +948,30 @@ class Checker:
             for number, (wanted, value) in enumerate(zip(found.params, given), 1):
                 self.convert(wanted, value, node, f"argument {number} of {name}")
         return found.base, False
+
+    def cleared(self, node, args, arg, scope):
+        """memset(what, a byte, sizeof what): the size is of what is cleared, all of it"""
+        place = arg(0)[0]
+        self.number(arg(1)[0], node, "memset's byte")
+        self.number(arg(2)[0], node, "memset's size")
+        whole = place if place.kind == "array" else place.base if place.kind == "ptr" else None
+        if whole is None or whole.const:
+            self.report(node, f"memset of {place}")
+        elif args[2].kind == "call" and args[2].parts[0].value == "sizeof":
+            kind = self.expression(args[2].parts[1], scope, False)[0]
+            if str(kind) != str(whole):
+                self.report(node, f"memset of {whole} with the size of {kind}")
+
+    def field_of(self, node, record, field):
+        """The type of a record's field, said as a.b"""
+        if field.kind == "member" and field.value.startswith("."):
+            record, name = self.field_of(node, record, field.parts[0]), field.value[1:]
+        else:
+            name = field.value
+        found = self.fields(record.name).get(name) if record.kind == "struct" else None
+        if found is None and record.kind != "unknown":
+            self.report(node, f"{record} has no member {name}")
+        return found or UNKNOWN
 
     # ---- statements ----
 
@@ -1125,6 +1171,15 @@ def load_symbols(report):
     return names, getattr(game_profile, "STRUCT_ARRAYS", {})
 
 
+def named_stretches():
+    """{name: (address, kind, count)}: the fields of struct work_ram that the plain C's rules add"""
+    try:
+        from plain_rules import board
+    except ImportError:
+        return {}
+    return getattr(board, "VARIABLES", {})
+
+
 def check_layout(orders, folder, report):
     """'orders': {big_endian: Declarations}"""
     names, arrays = load_symbols(report)
@@ -1208,6 +1263,8 @@ def check_layout(orders, folder, report):
     if (1, "work_ram") in members or (0, "work_ram") in members:
         for struct, (first, count) in arrays.items():
             wanted[f"{struct}s"] = (first, ("struct", struct), count)
+        # (the stretches of variables the game clears together: tools/plain_rules/board.py names them, not symbols.txt)
+        wanted.update(named_stretches())
         for big in orders:
             fields = members.get((big, "work_ram"), {})
             order = "big endian" if big else "little endian"

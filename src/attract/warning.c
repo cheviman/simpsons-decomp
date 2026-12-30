@@ -14,7 +14,7 @@
 /* The attract's export warning step, by mode_phase */
 void attract_warning(void)
 {
-	switch (ram.mode_phase & 0x7Fu)
+	switch (ram.mode_phase & 0x7F)
 	{
 	case WARNING_SKIP:
 		warning_skip();
@@ -41,39 +41,39 @@ void warning_skip(void)
 void warning_start(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF07u);
-	queue_job(0u, 0u);
+	palette_request((0xF << 8) | 7);
+	queue_job(0, 0);
 	ram.mode_phase++;
 }
 
 /* Never reached: prints WARNING and the first page of the export warning once the layers are clear */
 void warning_first_page(void)
 {
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
-	print_game_text(0u, 0u);
-	print_game_text(0x80u, 0xDu);
-	print_game_text(0u, 0xEu);
+	print_game_text(0, 0);
+	print_game_text(0x80, 13);
+	print_game_text(0, 14);
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0x6D6Bu);
-	ram.attract_timer = 0u;
+	palette_request(0x6D6B);
+	ram.attract_timer = 0;
 	ram.mode_phase++;
 }
 
 /* Never reached: after attract_timer's frames, the export warning's second page in place of the first */
 void warning_second_page(void)
 {
-	if (--ram.attract_timer != 0u)
+	if (--ram.attract_timer != 0)
 		return;
-	print_game_text(0u, 0x8Eu);
-	print_game_text(0u, 0xFu);
+	print_game_text(0, 0x8E);
+	print_game_text(0, 15);
 	ram.mode_phase++;
 }
 
 /* Never reached: after attract_timer's frames, the warning ends and the attract starts over */
 void warning_end(void)
 {
-	if (--ram.attract_timer != 0u)
+	if (--ram.attract_timer != 0)
 		return;
 	attract_restart();
 }
@@ -82,12 +82,12 @@ void warning_end(void)
 void attract_restart(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0u);
+	palette_request(0);
 	ram.mode_step++;
 	ram.mode_phase = ATTRACT_CLEAR_SCREEN;
 	ram.game_step = ATTRACT_OPENING;
-	ram.step_phase = 0u;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.step_phase = 0;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 	ram.mode_step = ATTRACT_OPENING_SCENE;
 }

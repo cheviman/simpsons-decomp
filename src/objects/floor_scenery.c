@@ -14,20 +14,17 @@
 /* Sets up the floor blocker scenery at x 384 and takes the floor map's row and column under it. */
 void floor_blocker_start(struct object *object)
 {
-	uint8_t cell_value = 0;
-	uint16_t cell_address = 0;
-
 	vector_object_setup(object, floor_blocker_setup);
 	object->flags = OBJECT_SHOWN;
-	object->x = 0x180u;
+	object->x = 384;
 	object->y -= 2;
 	object->blocked++;
-	floor_cell_under(object, &cell_address, &cell_value);
-	object->floor_blocker.floor_cell = cell_value;
+	uint16_t cell_address = floor_cell_under(object);
+	object->floor_blocker.floor_cell = FLOOR_CELL(cell_address)->value;
 	object->floor_blocker.floor_start = cell_address;
-	object->floor_blocker.floor_row = cell_address & ~0x3Fu;
-	object->floor_blocker.part = 0u;
-	object->blocked = 0u;
+	object->floor_blocker.floor_row = cell_address & ~0x3F;
+	object->floor_blocker.part = 0;
+	object->blocked = 0;
 	object->state++;
 	floor_blocker_wait();
 }
@@ -40,7 +37,7 @@ void floor_blocker_wait(void)
 /* Writes the next part of its floor shape as the scroll brings it in. */
 void floor_blocker_steps(struct object *object)
 {
-	switch (object->floor_blocker.part & 0x7Fu)
+	switch (object->floor_blocker.part & 0x7F)
 	{
 	case FLOOR_BLOCKER_FIRST_PART:
 		floor_blocker_first_part(object);
@@ -61,7 +58,7 @@ void floor_blocker_steps(struct object *object)
 /* Writes the first part of its shape into the floor map once the scroll brings it left of x 384. */
 void floor_blocker_first_part(struct object *object)
 {
-	if (object->x >= 0x180u)
+	if (object->x >= 384)
 		return;
 	floor_blocker_write_cells(object, floor_blocker_shape_1);
 	object->floor_blocker.part++;
@@ -70,7 +67,7 @@ void floor_blocker_first_part(struct object *object)
 /* Writes the second part once left of x 352. */
 void floor_blocker_second_part(struct object *object)
 {
-	if (object->x >= 0x160u)
+	if (object->x >= 352)
 		return;
 	floor_blocker_write_cells(object, floor_blocker_shape_2);
 	object->floor_blocker.part++;
@@ -79,13 +76,11 @@ void floor_blocker_second_part(struct object *object)
 /* Writes the last part once left of x 320. */
 void floor_blocker_last_part(struct object *object)
 {
-	if (object->x >= 0x140u)
+	if (object->x < 320)
 	{
-		floor_blocker_part_wait();
-		return;
+		floor_blocker_write_cells(object, floor_blocker_shape_3);
+		object->state++;
 	}
-	floor_blocker_write_cells(object, floor_blocker_shape_3);
-	object->state++;
 	floor_blocker_part_wait();
 }
 
@@ -97,16 +92,14 @@ void floor_blocker_part_wait(void)
 /* Writes 4 columns of 3 floor cells from the given shape into the floor map at the object's column. */
 void floor_blocker_write_cells(struct object *object, const uint8_t *cells)
 {
-	uint8_t floor_column = 0;
-	struct floor_cell *place = NULL;
+	uint8_t floor_column = object->floor_blocker.floor_start + object->floor_blocker.part * 4;
 
-	floor_column = object->floor_blocker.floor_start + object->floor_blocker.part * 4;
 	object->floor_blocker.floor_column = floor_column;
-	floor_column -= 3u;
-	for (ram.floor_columns_left = 4u; ram.floor_columns_left != 0u; ram.floor_columns_left--)
+	floor_column -= 3;
+	for (ram.floor_columns_left = 4; ram.floor_columns_left != 0; ram.floor_columns_left--)
 	{
-		floor_column &= 0x3Fu;
-		place = FLOOR_CELL(object->floor_blocker.floor_row + floor_column);
+		floor_column &= 0x3F;
+		struct floor_cell *place = FLOOR_CELL(object->floor_blocker.floor_row + floor_column);
 		AFTER(place, -64)->value = *cells;
 		place->value = cells[4];
 		AFTER(place, 64)->value = cells[8];
@@ -125,7 +118,7 @@ void platform_scenery_first_part(struct object *object)
 /* Writes the second part once the scroll brings it left of x 432. */
 void platform_scenery_second_part(struct object *object)
 {
-	if (object->x >= 0x1B0u)
+	if (object->x >= 432)
 		return;
 	platform_scenery_write_cells(object, platform_scenery_shape_2);
 	object->platform_scenery.part++;
@@ -134,7 +127,7 @@ void platform_scenery_second_part(struct object *object)
 /* Writes the third part once left of x 400. */
 void platform_scenery_third_part(struct object *object)
 {
-	if (object->x >= 0x190u)
+	if (object->x >= 400)
 		return;
 	platform_scenery_write_cells(object, platform_scenery_shape_3);
 	object->platform_scenery.part++;
@@ -143,7 +136,7 @@ void platform_scenery_third_part(struct object *object)
 /* Writes the fourth part once left of x 368. */
 void platform_scenery_fourth_part(struct object *object)
 {
-	if (object->x >= 0x170u)
+	if (object->x >= 368)
 		return;
 	platform_scenery_write_cells(object, platform_scenery_shape_4);
 	object->platform_scenery.part++;
@@ -152,14 +145,12 @@ void platform_scenery_fourth_part(struct object *object)
 /* Writes the last part once left of x 336, and settles. */
 void platform_scenery_last_part(struct object *object)
 {
-	if (object->x >= 0x150u)
+	if (object->x < 336)
 	{
-		platform_scenery_part_wait();
-		return;
+		platform_scenery_write_cells(object, platform_scenery_shape_5);
+		object->platform_scenery.part++;
+		object->state = PLATFORM_SCENERY_REACT;
 	}
-	platform_scenery_write_cells(object, platform_scenery_shape_5);
-	object->platform_scenery.part++;
-	object->state = PLATFORM_SCENERY_REACT;
 	platform_scenery_part_wait();
 }
 
@@ -171,16 +162,14 @@ void platform_scenery_part_wait(void)
 /* Writes 4 columns of 3 floor cells from the given shape into the floor map at the object's column. */
 void platform_scenery_write_cells(struct object *object, const uint8_t *cells)
 {
-	uint8_t floor_column = 0;
-	struct floor_cell *place = NULL;
+	uint8_t floor_column = object->platform_scenery.floor_start + (object->platform_scenery.part << 2);
 
-	floor_column = object->platform_scenery.floor_start + (object->platform_scenery.part << 2);
 	object->platform_scenery.floor_column = floor_column;
-	floor_column -= 3u;
-	for (ram.floor_columns_left = 4u; ram.floor_columns_left != 0u; ram.floor_columns_left--)
+	floor_column -= 3;
+	for (ram.floor_columns_left = 4; ram.floor_columns_left != 0; ram.floor_columns_left--)
 	{
-		floor_column &= 0x3Fu;
-		place = FLOOR_CELL(object->platform_scenery.floor_row + floor_column);
+		floor_column &= 0x3F;
+		struct floor_cell *place = FLOOR_CELL(object->platform_scenery.floor_row + floor_column);
 		AFTER(place, -64)->value = *cells;
 		place->value = cells[4];
 		AFTER(place, 64)->value = cells[8];
@@ -192,19 +181,16 @@ void platform_scenery_write_cells(struct object *object, const uint8_t *cells)
 /* Sets up the platform scenery at the screen's right edge, taking the floor map's row and column there. */
 void platform_scenery_start(struct object *object)
 {
-	uint8_t floor_cell = 0;
-	uint16_t cell_place = 0;
-
 	vector_object_setup(object, platform_scenery_setup);
 	object->shadow_player = OF_NO_PLAYER;
-	object->platform_scenery.held_up = 0x40u;
-	object->x = 0x1BFu;
+	object->platform_scenery.held_up = 0x40;
+	object->x = 447;
 	object->y -= 2;
-	floor_cell_under(object, &cell_place, &floor_cell);
-	object->platform_scenery.floor_cell = floor_cell;
+	uint16_t cell_place = floor_cell_under(object);
+	object->platform_scenery.floor_cell = FLOOR_CELL(cell_place)->value;
 	ram.scenery_floor_column = cell_place;
-	object->platform_scenery.floor_row = cell_place & 0xFFC0u;
-	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
+	object->platform_scenery.floor_row = cell_place & 0xFFC0;
+	ram.scenery_floor_column = (ram.scenery_floor_column - 2) & 0x3F;
 	object->platform_scenery.floor_start = object->platform_scenery.floor_row | ram.scenery_floor_column;
 	object->platform_scenery.part = PLATFORM_SCENERY_FIRST_PART;
 	object->state++;
@@ -213,26 +199,23 @@ void platform_scenery_start(struct object *object)
 /* Gives its 20 columns of floor back to the cell it stood on (or, not held, crashes down). */
 void platform_scenery_clear_floor(struct object *object)
 {
-	uint8_t floor_column = 0, stood_cell = 0;
-	struct floor_cell *place = NULL;
-
-	if (object->platform_scenery.held_up == 0u)
+	if (!object->platform_scenery.held_up)
 	{
 		object->state = PLATFORM_SCENERY_CRASH;
 		platform_scenery_crash(object);
 		return;
 	}
 	object->state--;
-	object->action = 0u;
+	object->action = 0;
 	object->attack = HIT_NONE;
-	floor_column = object->platform_scenery.floor_start;
+	uint8_t floor_column = object->platform_scenery.floor_start;
 	object->platform_scenery.floor_column = floor_column;
-	floor_column -= 7u;
-	stood_cell = object->platform_scenery.floor_cell;
-	for (ram.floor_columns_left = 0x14u; ram.floor_columns_left != 0u; ram.floor_columns_left--)
+	floor_column -= 7;
+	uint8_t stood_cell = object->platform_scenery.floor_cell;
+	for (ram.floor_columns_left = 20; ram.floor_columns_left != 0; ram.floor_columns_left--)
 	{
-		floor_column &= 0x3Fu;
-		place = FLOOR_CELL(object->platform_scenery.floor_row + floor_column);
+		floor_column &= 0x3F;
+		struct floor_cell *place = FLOOR_CELL(object->platform_scenery.floor_row + floor_column);
 		AFTER(place, -64)->value = stood_cell;
 		place->value = stood_cell;
 		AFTER(place, 64)->value = stood_cell;
@@ -250,7 +233,7 @@ void platform_scenery_react(struct object *object)
 /* Leaves the platform idle, settles it or presses it down, by its action. */
 void platform_scenery_react_steps(struct object *object)
 {
-	switch (object->action & 0x7Fu)
+	switch (object->action & 0x7F)
 	{
 	case PLATFORM_SCENERY_REACT_IDLE:
 		platform_scenery_idle();
@@ -289,9 +272,9 @@ void platform_scenery_press(struct object *object)
 /* Sends the platform flying with its hit box. */
 void platform_scenery_launch(struct object *object)
 {
-	object->platform_scenery.held_up = 0u;
-	object->x_speed = 0x400;
-	object->z_speed = 0x400;
+	object->platform_scenery.held_up = 0;
+	object->x_speed = PIXELS(4);
+	object->z_speed = PIXELS(4);
 	object->flags = OBJECT_SHOWN;
 	vector_set_hit_box(object, platform_scenery_launch_box);
 	object->state++;
@@ -300,32 +283,26 @@ void platform_scenery_launch(struct object *object)
 /* Falls, hurting the enemies it touches, and lands with a crash that throws off two pieces. */
 void platform_scenery_crash(struct object *object)
 {
-	uint32_t landed = 0;
-	struct object *ignored16 = NULL, *piece = NULL;
-
-	landed = vector_apply_gravity(object);
-	if (landed == 0u)
+	if (vector_apply_gravity(object))
 	{
-		check_hits_with_enemies(object);
-		return;
+		vector_queue_sound(SOUND_BREAKS_IN_PIECES);
+		object->animation = ANIMATION_RESTART | 1;
+		object->timer = 4;
+		spawn_list_2_child(object, platform_scenery_crash_debris_1);
+		spawn_list_2_child(object, platform_scenery_crash_debris_2);
+		object->state++;
 	}
-	vector_queue_sound(SOUND_BREAKS_IN_PIECES);
-	object->animation = ANIMATION_RESTART | 1u;
-	object->timer = 4u;
-	spawn_list_2_child(object, platform_scenery_crash_debris_1, &ignored16, &landed);
-	spawn_list_2_child(object, platform_scenery_crash_debris_2, &piece, &landed);
-	object->state++;
 	check_hits_with_enemies(object);
 }
 
 /* Waits 4 frames after the crash, then stops. */
 void platform_scenery_crash_wait(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_INVULNERABLE;
 		object->x_speed = 0;
-		object->timer = 0x10u;
+		object->timer = 16;
 		object->state++;
 	}
 	check_hits_with_enemies(object);
@@ -335,7 +312,7 @@ void platform_scenery_crash_wait(struct object *object)
 void platform_scenery_vanish(struct object *object)
 {
 	object->flags ^= OBJECT_SHOWN | OBJECT_INVULNERABLE;
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 		object->flags = OBJECT_FREE;
 }
 
@@ -344,8 +321,8 @@ void scenery_debris_start(struct object *object)
 {
 	vector_object_setup(object, scenery_debris_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	object->x_speed = -0x200;
-	object->z_speed = 0x400;
+	object->x_speed = -PIXELS(2);
+	object->z_speed = PIXELS(4);
 	object->state++;
 }
 
@@ -354,7 +331,7 @@ void scenery_debris_bounce(struct object *object)
 {
 	if (vector_apply_gravity(object))
 	{
-		object->z_speed = 0x200;
+		object->z_speed = PIXELS(2);
 		object->state++;
 	}
 }
@@ -362,12 +339,8 @@ void scenery_debris_bounce(struct object *object)
 /* Lands the piece for good. */
 void scenery_debris_land(struct object *object)
 {
-	if (vector_apply_gravity(object) == 0u)
-	{
-		scenery_debris_idle();
-		return;
-	}
-	object->state++;
+	if (vector_apply_gravity(object))
+		object->state++;
 	scenery_debris_idle();
 }
 
@@ -398,7 +371,7 @@ void charging_scenery_first_part(struct object *object)
 /* Writes the second part once the scroll brings it left of x 384. */
 void charging_scenery_second_part(struct object *object)
 {
-	if (object->x >= 0x180u)
+	if (object->x >= 384)
 		return;
 	platform_scenery_write_cells(object, charging_scenery_shape_2);
 	object->charging_scenery.part++;
@@ -407,13 +380,11 @@ void charging_scenery_second_part(struct object *object)
 /* Writes the last part once left of x 416. */
 void charging_scenery_last_part(struct object *object)
 {
-	if (object->x >= 0x1A0u)
+	if (object->x < 416)
 	{
-		charging_scenery_part_wait();
-		return;
+		platform_scenery_write_cells(object, charging_scenery_shape_3);
+		object->charging_scenery.part++;
 	}
-	platform_scenery_write_cells(object, charging_scenery_shape_3);
-	object->charging_scenery.part++;
 	charging_scenery_part_wait();
 }
 
@@ -425,19 +396,16 @@ void charging_scenery_part_wait(void)
 /* Sets up the charging scenery behind the players, taking the floor map's row and column under it. */
 void charging_scenery_start(struct object *object)
 {
-	uint8_t floor_cell = 0;
-	uint16_t cell_place = 0;
-
 	vector_object_setup(object, charging_scenery_setup);
 	object->flags = OBJECT_SHOWN;
 	object->shadow_player = OF_NO_PLAYER;
 	object->y -= 2;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	floor_cell_under(object, &cell_place, &floor_cell);
-	object->charging_scenery.floor_cell = floor_cell;
+	uint16_t cell_place = floor_cell_under(object);
+	object->charging_scenery.floor_cell = FLOOR_CELL(cell_place)->value;
 	ram.scenery_floor_column = cell_place;
-	object->charging_scenery.floor_row = cell_place & 0xFFC0u;
-	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
+	object->charging_scenery.floor_row = cell_place & 0xFFC0;
+	ram.scenery_floor_column = (ram.scenery_floor_column - 2) & 0x3F;
 	object->charging_scenery.floor_start = object->charging_scenery.floor_row | ram.scenery_floor_column;
 	object->charging_scenery.part = CHARGING_SCENERY_FIRST_PART;
 	object->state++;
@@ -453,15 +421,14 @@ void charging_scenery_wait_shape(struct object *object)
 /* Picks a player object in play, starting from a random one (the frame count's low byte). */
 struct object *pick_random_player(void)
 {
-	uint8_t slot = 0, tries = 0;
+	uint8_t slot = ram.frame_count;
 	struct object *player = NULL;
 
-	slot = ram.frame_count;
-	for (tries = 0u; tries < 4u; tries++)
+	for (uint8_t tries = 0; tries < 4; tries++)
 	{
-		player = OBJECT(player_objects[slot & 3u]);
+		player = OBJECT(player_objects[slot & 3]);
 		slot = player->flags;
-		if (slot != 0u)
+		if (slot != 0)
 			break;
 		slot++;
 	}
@@ -472,37 +439,32 @@ struct object *pick_random_player(void)
    with hats. */
 void charging_scenery_wait_target(struct object *object)
 {
-	struct object *ignored_object_2 = NULL;
-	uint32_t slot_found = 0;
-	struct object *target = NULL;
-
-	if (object->x >= 0x128u)
+	if (object->x >= 296)
 		return;
-	target = pick_random_player();
-	vector_measure_target(object, target);
-	if (object->target_direction != 0xA0u)
+	vector_measure_target(object, pick_random_player());
+	if (object->target_direction != (TURN * 5) / 8)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	object->x_speed = -0x200;
-	object->y_speed = -0x400;
+	object->x_speed = -PIXELS(2);
+	object->y_speed = -PIXELS(4);
 	object->state++;
 	charging_scenery_clear_floor(object);
-	vector_spawn_child(object, &ignored_object_2, &slot_found, charging_scenery_goon_left);
-	if (ram.player_count <= 2u)
+	vector_spawn_child(object, charging_scenery_goon_left);
+	if (ram.player_count <= 2)
 		return;
-	vector_spawn_child(object, &ignored_object_2, &slot_found, charging_scenery_goon_right);
+	vector_spawn_child(object, charging_scenery_goon_right);
 }
 
 /* Charges, hurting the players and the enemies in turn, until it leaves at the top. */
 void charging_scenery_charge(struct object *object)
 {
-	if (object->y < 0x40u)
+	if (object->y < 64u)
 	{
 		object->flags = OBJECT_FREE;
 		return;
 	}
 	object->flags ^= OBJECT_HITTABLE;
-	if ((object->flags & OBJECT_HITTABLE) != 0u)
+	if (object->flags & OBJECT_HITTABLE)
 	{
 		object->attack = HIT_HEAVY_BLOW;
 		return;
@@ -517,7 +479,7 @@ void solid_scenery_start(struct object *object)
 	vector_object_setup(object, solid_scenery_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	object->z += 0x4C;
+	object->z += 76;
 	scenery_block_floor(object);
 	object->state++;
 	solid_scenery_idle();
@@ -535,12 +497,12 @@ void rising_scenery_start(struct object *object)
 	vector_object_setup(object, rising_scenery_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
-	if (object->parameter != 0u)
+	if (object->parameter != 0)
 	{
-		ram.rising_scenery_cue = 0u;
+		ram.rising_scenery_cue = 0;
 		object->kind = KIND_MOES_AND_GORGE_SCENERY;
-		object->animation = 7u;
-		object->x += 8u;
+		object->animation = 7;
+		object->x += 8;
 		object->y -= 2;
 	}
 	object->rising_scenery.trigger_x = rising_scenery_camera_xs[object->parameter];
@@ -552,35 +514,31 @@ void rising_scenery_wait_camera(struct object *object)
 {
 	if (ram.camera_x < object->rising_scenery.trigger_x)
 		return;
-	if (object->parameter == 0u)
+	if (object->parameter == 0)
 		vector_queue_sound(SOUND_STREET_SCENERY);
-	object->z_speed = 0x200;
-	object->timer = 0x40u;
+	object->z_speed = PIXELS(2);
+	object->timer = 64;
 	object->state++;
 }
 
 /* Rises out of the stage for 64 frames holding the scroll, then goes away. */
 void rising_scenery_rise(struct object *object)
 {
-	uint8_t timer_left = 0;
-
 	ram.camera_x_held--;
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 		object->flags = OBJECT_FREE;
-	timer_left = object->timer;
-	if (timer_left == 0x20u)
+	uint8_t timer_left = object->timer;
+	if (timer_left == 32)
 		ram.rising_scenery_cue = timer_left;
 }
 
 /* Sets the scenery up at x 416 with the speed, animation and attributes its parameter picks. */
 void looping_scenery_start(struct object *object)
 {
-	const struct looping_scenery_move *looping_scenery_move = NULL;
-
 	vector_object_setup(object, looping_scenery_setup);
 	object->flags = OBJECT_SHOWN;
-	object->x = 0x1A0u;
-	looping_scenery_move = &looping_scenery_moves[object->parameter];
+	object->x = 416;
+	const struct looping_scenery_move *looping_scenery_move = &looping_scenery_moves[object->parameter];
 	object->x_speed = looping_scenery_move->x_speed;
 	object->animation = looping_scenery_move->animation | ANIMATION_RESTART;
 	object->attributes = looping_scenery_move->attributes;
@@ -590,21 +548,21 @@ void looping_scenery_start(struct object *object)
 /* Keeps the scenery's x within 0 to 511 so it comes round again. */
 void looping_scenery_wrap(struct object *object)
 {
-	object->x &= 0x1FFu;
+	object->x &= 0x1FF;
 }
 
 /* Keeps the scenery coming round until the camera passes 1,712. */
 void looping_scenery_wrap_until_camera(struct object *object)
 {
-	object->x &= 0x1FFu;
-	if (ram.camera_x >= 0x6B0u)
+	object->x &= 0x1FF;
+	if (ram.camera_x >= 1712)
 		object->state++;
 }
 
 /* Lets the scenery move off, gone past x 448. */
 void looping_scenery_leave(struct object *object)
 {
-	object->x &= 0x1FFu;
-	if (!X_BETWEEN(object->x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
+	object->x &= 0x1FF;
+	if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
 		object->flags = OBJECT_FREE;
 }

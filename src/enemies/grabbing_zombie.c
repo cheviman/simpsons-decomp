@@ -11,25 +11,30 @@
  */
 #include "game.h"
 
+/* An enemy without a way of coming in of its own is ready to fight from the start. True if it is so. */
+bool enemy_start_fighting(struct object *object)
+{
+	object->retarget_time = 16;
+	if (object->parameter == 0)
+	{
+		object->parameter = 0;
+		object->state = ENEMY_THINK;
+		return true;
+	}
+	return false;
+}
+
 /* Sets the grabbing zombie up with its behaviour grabbing_zombie_behaviour, turned to its player: state
    0 joins the fight at once, the others stay hidden for their way out. */
 void grabbing_zombie_setup(struct object *object)
 {
-	struct object *nearest_player = NULL;
-
 	vector_object_setup(object, grabbing_zombie_object_setup);
-	nearest_player = vector_choose_nearest_player(object);
-	vector_measure_target(object, nearest_player);
-	object->grabbing_zombie.frame_sound = 0x5100u;
-	object->grabbing_zombie.vanishes = 1u;
+	vector_measure_target(object, vector_choose_nearest_player(object));
+	object->grabbing_zombie.frame_sound = 0x5100;
+	object->grabbing_zombie.vanishes = 1;
 	object->behaviour = data_place(grabbing_zombie_behaviour);
-	object->retarget_time = 0x10u;
-	if (object->parameter == 0u)
-	{
-		object->parameter = 0u;
-		object->state = ENEMY_THINK;
+	if (enemy_start_fighting(object))
 		return;
-	}
 	object->flags = OBJECT_HIDDEN;
 	object->state++;
 }
@@ -37,7 +42,7 @@ void grabbing_zombie_setup(struct object *object)
 /* The grabbing zombie's way out of the ground, by its action_step. */
 void grabbing_zombie_come_out(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case GRABBING_ZOMBIE_PLACE:
 		grabbing_zombie_place(object);
@@ -57,16 +62,16 @@ void grabbing_zombie_place(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->timer = grabbing_zombie_entrances[object->parameter].wait;
 	object->x = grabbing_zombie_entrances[object->parameter].x << 4;
-	object->animation = ANIMATION_RESTART | 0x10u;
+	object->animation = ANIMATION_RESTART | 16;
 	object->action_step++;
 }
 
 /* Counts the wait down, then plays the zombie climbing out, with a sound. */
 void grabbing_zombie_rise(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	object->animation = ANIMATION_RESTART | 0x11u;
+	object->animation = ANIMATION_RESTART | 17;
 	object->action_step++;
 	vector_queue_sound(SOUND_SHAKE);
 }
@@ -77,29 +82,35 @@ void grabbing_zombie_join_fight(struct object *object)
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-		object->parameter = 0u;
+		object->parameter = 0;
 		object->state++;
 	}
+}
+
+/* Heads for its target for up to 64 frames to grab it; with the target down or already held it goes back to
+   choosing. */
+void enemy_start_grab(struct object *object)
+{
+	struct object *target_player = target_of(object);
+
+	if ((target_player->state & 0x80) || target_player->player.hold_presses != 0)
+	{
+		object->state = ENEMY_THINK;
+		object->timer = 0;
+		return;
+	}
+	face_target(object);
+	object->timer = 64;
+	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), WALK_PIXELS(3));
+	object->action_step++;
+	enemy_restart_walk_animation(object);
 }
 
 /* Starts the grab when its player is free (not hurt, not held): walks at him for 64 frames; otherwise
    ends the action. */
 void zombie_grab_start(struct object *object)
 {
-	struct object *target_player = NULL;
-
-	target_player = OBJECT(object->target);
-	if ((target_player->state & 0x80u) != 0u || target_player->player.hold_presses != 0u)
-	{
-		object->state = ENEMY_THINK;
-		object->timer = 0u;
-		return;
-	}
-	face_target(object);
-	object->timer = 0x40u;
-	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), 0x30u);
-	object->action_step++;
-	enemy_restart_walk_animation(object);
+	enemy_start_grab(object);
 }
 
 /* Walks the zombie at its player; when it touches him on the ground, takes hold of him (the player's
@@ -107,28 +118,19 @@ void zombie_grab_start(struct object *object)
    its time. */
 void zombie_grab_reach(struct object *object)
 {
-	int16_t floor = 0;
-	struct object *target_player = NULL;
+	struct object *target_player = target_of(object);
 
-	target_player = OBJECT(object->target);
-	if ((object->flags & OBJECT_WAS_HIT) != 0u && target_player->player.blink_frames == 0u && target_player->player.hold_presses == 0u && ADDRESS(target_player) == object->hit_by)
+	if ((object->flags & OBJECT_WAS_HIT) && target_player->player.blink_frames == 0 && target_player->player.hold_presses == 0 && target_player == hitter_of(object))
 	{
-		if (object->target_dx < 8u)
+		if (object->target_dx < 8)
 		{
-			if (object->target_dy < 4u)
+			if (object->target_dy < 4)
 			{
-				floor = target_player->floor_z;
+				int16_t floor = target_player->floor_z;
+
 				if (floor == target_player->z && floor == object->floor_z)
 				{
-					vector_enemy_leave_side(object, target_player);
-					target_player->player.holder = ADDRESS(object);
-					target_player->player.hold_presses = 0xCu;
-					target_player->flags |= OBJECT_WAS_HIT;
-					target_player->hit = HIT_GRAB;
-					object->x_speed = 0;
-					object->y_speed = 0;
-					object->x = target_player->x;
-					object->y = target_player->y;
+					enemy_hold_player(object, target_player);
 					ram.grab_facing = target_player->attributes & OBJECT_FACES_LEFT;
 					object->attributes = (object->attributes & ~OBJECT_FACES_LEFT) | ram.grab_facing;
 					object->points = (object->points & ~(POINTS_FOR_NO_ONE | POINTS_PLAYER)) | (target_player->shadow_player & (POINTS_FOR_NO_ONE | POINTS_PLAYER));
@@ -139,50 +141,38 @@ void zombie_grab_reach(struct object *object)
 			}
 		}
 	}
-	if ((target_player->state & 0x80u) != 0u)
+	enemy_walk_to_grab(object, target_player, WALK_PIXELS(3));
+}
+
+/* Sees to the player an enemy holds: one who breaks free costs the enemy 3 of its life and throws it off;
+   when the player is beaten the enemy goes back to choosing. True if it holds the player no more. */
+bool enemy_check_held_player(struct object *object)
+{
+	object->attack = HIT_NONE;
+	struct object *held_player = target_of(object);
+	if (held_player->player.hold_presses == 0)
 	{
-		object->state = ENEMY_THINK;
-		object->timer = 0u;
-		return;
+		object->vitality -= 3;
+		enemy_hurt_by_break_free(object);
+		return true;
 	}
-	if (--object->timer == 0u)
+	if (held_player->vitality == 0)
 	{
+		object->attack = HIT_NONE;
 		object->state = ENEMY_THINK;
-		object->timer = 0u;
-		return;
+		object->timer = 0;
+		return true;
 	}
-	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), 0x30u);
-	vector_choose_walk_animation(object);
+	return false;
 }
 
 /* Holds the player while he is held; when he breaks free the zombie loses 3 vitality and is thrown off
    into the hit reaction; if the player is beaten, it ends the action. */
 void zombie_grab_hold(struct object *object)
 {
-	struct object *held_player = NULL;
-
-	object->attack = HIT_NONE;
-	held_player = OBJECT(object->target);
-	if (held_player->player.hold_presses == 0u)
-	{
-		object->vitality -= 3u;
-		if ((object->vitality & 0x80u) != 0u)
-			object->vitality = 0u;
-		object->attack = HIT_NONE;
-		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-		object->state = 4u;
-		object->action = (ram.random_number & 1u) + 2u;
-		object->action_step = 0u;
+	if (enemy_check_held_player(object))
 		return;
-	}
-	if (held_player->vitality == 0u)
-	{
-		object->attack = HIT_NONE;
-		object->state = ENEMY_THINK;
-		object->timer = 0u;
-		return;
-	}
-	if (object->zombie_grab.squeeze_step == 2u)
+	if (object->zombie_grab.squeeze_step == 2)
 	{
 		object->zombie_grab.squeeze_step++;
 		object->action_step = ZOMBIE_GRAB_HOLD_LOOP;
@@ -194,7 +184,7 @@ void zombie_grab_hold_loop(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->zombie_grab.squeeze_step = 1u;
+		object->zombie_grab.squeeze_step = 1;
 		object->action_step--;
 	}
 	zombie_grab_hold(object);

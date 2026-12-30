@@ -181,7 +181,7 @@ FUNCTIONS = {
     "story_actor_start_absent_players": [
         ("absent_script = OBJECT(story_scripts[$n]);",
          "uint16_t absent_place = 0; absent_place = story_scripts[$n];", ""),
-        ("player->target_dy = ADDRESS(absent_script);", "player->target_dy = absent_place;", "")],
+        ("player->story_actor.script = ADDRESS(absent_script);", "player->story_actor.script = absent_place;", "")],
     # the offsets of the four players' places are a list of pairs
     "story_actor_place_players": [
         ("place_y_at = script + 2u; script = place_y_at + 2u; "

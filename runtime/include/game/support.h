@@ -37,6 +37,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -103,6 +104,15 @@ struct game_across16
 #endif
 #define ACROSS16(variable, b) \
 	(((struct game_across16 *)((uintptr_t)&(variable) + (uintptr_t)GAME_ACROSS16_AT(variable, b)))->value)
+
+/* The high and the low byte of a 16-bit variable, as an lvalue */
+#if GAME_BIG_ENDIAN
+#define HIGH_BYTE(variable) (((uint8_t *)&(variable))[0])
+#define LOW_BYTE(variable) (((uint8_t *)&(variable))[1])
+#else
+#define HIGH_BYTE(variable) (((uint8_t *)&(variable))[1])
+#define LOW_BYTE(variable) (((uint8_t *)&(variable))[0])
+#endif
 
 /* Does not compile where 'field' of struct work_ram (ram.h: the memory from MEMORY_RAM_START to 5FFF, in the order of
    the places) is not at its place on this computer */
@@ -267,6 +277,36 @@ static inline void fill_words(uint32_t place, uint32_t value, uint32_t count)
 		put_word(place, value);
 }
 
+/* The bytes from one field to another, both of them included, wherever the computer has the first one */
+static inline void clear_between(void *first, size_t first_size, void *last, size_t last_size)
+{
+	uint8_t *one = (uint8_t *)first, *other = (uint8_t *)last;
+
+	if (one < other)
+		memset(one, 0, (size_t)(other - one) + last_size);
+	else
+		memset(other, 0, (size_t)(one - other) + first_size);
+}
+
+/* A record's fields cleared, from one to another in the order of their places */
+#define CLEAR_FIELDS(record, first, last) \
+	clear_between(&(record)->first, sizeof((record)->first), &(record)->last, sizeof((record)->last))
+
+/* The same fields of a record, given to another of its kind */
+static inline void copy_between(void *to_first, void *to_last, const void *first, size_t first_size, const void *last,
+	size_t last_size)
+{
+	const uint8_t *one = (const uint8_t *)first, *other = (const uint8_t *)last;
+
+	if (one < other)
+		memmove(to_first, one, (size_t)(other - one) + last_size);
+	else
+		memmove(to_last, other, (size_t)(one - other) + first_size);
+}
+
+#define COPY_FIELDS(to, from, first, last) \
+	copy_between(&(to)->first, &(to)->last, &(from)->first, sizeof((from)->first), &(from)->last, sizeof((from)->last))
+
 /* a word of the sprites' list, by its place (MEMORY_SPRITES on) */
 static inline void put_sprite_word(uint32_t place, uint32_t word)
 {
@@ -357,6 +397,39 @@ static inline void put_two_tile_colours(uint32_t place, uint32_t colours)
 	put_word(place - TILE_TO_COLOUR, colours);
 }
 
+/* the tile of a cell with nothing in it */
+#define BLANK_TILE 0x10u
+
+/* a cell of the screen: its tile and the colour it has */
+static inline void draw_tile(uint32_t place, uint32_t tile, uint32_t colour)
+{
+	put_tile_colour(place, colour);
+	put_tile(place, tile);
+}
+
+static inline void erase_tile(uint32_t place)
+{
+	draw_tile(place, BLANK_TILE, 0u);
+}
+
+/* so many cells, from one on to its right: the same in all of them, nothing, or another colour */
+static inline void repeat_tile(uint32_t place, uint32_t tile, uint32_t colour, uint32_t count)
+{
+	for (; count != 0u; count--)
+		draw_tile(place++, tile, colour);
+}
+
+static inline void erase_tiles(uint32_t place, uint32_t count)
+{
+	repeat_tile(place, BLANK_TILE, 0u, count);
+}
+
+static inline void colour_tiles(uint32_t place, uint32_t colour, uint32_t count)
+{
+	for (; count != 0u; count--)
+		put_tile_colour(place++, colour);
+}
+
 /* The palette: a colour each two places, 0000-0FFF (past them, the memory: the tiles' colours) */
 #define PALETTE_PLACES (2u * SCREEN_COLOURS)
 
@@ -404,6 +477,13 @@ static inline void clear_palette(uint32_t place, uint32_t count)
 {
 	for (; count != 0u; count--)
 		set_palette_byte(place++, 0u);
+}
+
+/* so many colours, from one on, all the same */
+static inline void fill_palette(uint32_t place, uint32_t colour, uint32_t count)
+{
+	for (; count != 0u; count--, place += 2u)
+		set_palette_colour(place, colour);
 }
 
 /* The scrolls: 9 bits of an x, 8 of a y. Layer A's x is its first line's when it does not scroll by lines */
@@ -517,7 +597,7 @@ void game_sprites_taken(void);      /* each time the screen has taken the sprite
 
 /* ---- what the runtime does in the game's place (runtime/replaced.txt, runtime/src/native_calls.c) ---- */
 
-uint16_t eeprom_write(uint16_t cell);
+void eeprom_write(uint16_t cell);
 uint16_t eeprom_read(uint8_t cell);
 
 /* ---- decimal sums: two digits a byte (0x99 is 99, and adding it takes one away), as the game's scores, clocks and

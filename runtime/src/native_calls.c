@@ -17,22 +17,14 @@
 /* The time the original takes to send a cell and wait until it is kept, and to ask for one (game/cabinet.h) */
 #define SETTING_WRITE_TIME  6944u
 #define SETTING_READ_TIME   896u
-/* The signals that ended a write, a byte each up to FF (eeprom_lock_bits, in the test mode's bank) */
-#define LOCK_SIGNALS        0x7CCCu
-#define SIGNALS_END         0xFFu
 
-/* Keeps the low byte in the cell the high one says. What it hands on is the place after the last signal */
-uint16_t eeprom_write(uint16_t cell)
+/* Keeps the low byte in the cell the high one says */
+void eeprom_write(uint16_t cell)
 {
-	uint32_t signals = LOCK_SIGNALS;
-
 	ram.eeprom_address = (uint8_t)(cell >> 8);
 	ram.eeprom_data = (uint8_t)cell;
 	game_settings[cell >> 8 & (CABINET_SETTINGS - 1u)] = (uint8_t)cell;
 	cabinet_spend(SETTING_WRITE_TIME);
-	while (DATA8(signals++) != SIGNALS_END)
-		;
-	return (uint16_t)signals;
 }
 
 /* What the cell holds, under its number */

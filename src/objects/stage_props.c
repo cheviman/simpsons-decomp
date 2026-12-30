@@ -29,12 +29,9 @@ void moe_spawner_wait(void)
 /* Once the camera reaches 400 pixels, puts in its object beside it. */
 void moe_spawner_put_in_object(struct object *object)
 {
-	struct object *child = NULL;
-	uint32_t slot_found = 0;
-
-	if (ram.camera_x < 0x190u)
+	if (ram.camera_x < 400)
 		return;
-	vector_spawn_child(object, &child, &slot_found, moe_spawner_object_child);
+	vector_spawn_child(object, moe_spawner_object_child);
 	object->state++;
 }
 
@@ -54,18 +51,12 @@ void burger_eater_wait(void)
 /* Drops a piece of food and shows its next animation. */
 void burger_eater_drop_food(struct object *object)
 {
-	uint32_t slot_found = 0;
-	struct object *food = NULL;
-
 	object->flags = OBJECT_SHOWN;
-	vector_spawn_child(object, &food, &slot_found, burger_eater_drop_food_child);
-	if (slot_found == 0u)
+	if (vector_spawn_child(object, burger_eater_drop_food_child) != NULL)
 	{
-		burger_eater_done();
-		return;
+		object->animation = ANIMATION_RESTART | 2;
+		object->state++;
 	}
-	object->animation = ANIMATION_RESTART | 2u;
-	object->state++;
 	burger_eater_done();
 }
 
@@ -79,17 +70,17 @@ void drink_vendor_start(struct object *object)
 {
 	vector_object_setup(object, drink_vendor_setup);
 	object->attributes = OBJECT_PRIORITY_1;
-	object->drink_vendor.let_outs_left = 3u;
+	object->drink_vendor.let_outs_left = 3;
 	object->state++;
 }
 
 /* Waits until a player hits it, then shows its hit animation. */
 void drink_vendor_wait_hit(struct object *object)
 {
-	if ((object->flags & OBJECT_WAS_HIT) != 0u)
+	if (object->flags & OBJECT_WAS_HIT)
 	{
 		object->flags = OBJECT_SHOWN;
-		object->animation = ANIMATION_RESTART | 2u;
+		object->animation = ANIMATION_RESTART | 2;
 		object->state++;
 	}
 }
@@ -97,21 +88,18 @@ void drink_vendor_wait_hit(struct object *object)
 /* When the hit animation ends, lets out an object; after the third one the vendor stays still. */
 void drink_vendor_let_out(struct object *object)
 {
-	struct object *child = NULL;
-	uint32_t slot_found = 0;
-
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	object->drink_vendor.child_out = 0u;
-	vector_spawn_child(object, &child, &slot_found, drink_vendor_let_out_child);
-	if (slot_found)
+	object->drink_vendor.child_out = 0;
+	struct object *child = vector_spawn_child(object, drink_vendor_let_out_child);
+	if (child != NULL)
 	{
-		object->parent = ADDRESS(child);
+		set_parent(object, child);
 		object->drink_vendor.child_out++;
 	}
-	object->timer = 0x40u;
-	object->animation = ANIMATION_RESTART | 1u;
-	if (--object->drink_vendor.let_outs_left != 0u)
+	object->timer = 64;
+	object->animation = ANIMATION_RESTART | 1;
+	if (--object->drink_vendor.let_outs_left != 0)
 	{
 		object->state++;
 		return;
@@ -123,31 +111,26 @@ void drink_vendor_let_out(struct object *object)
 /* Waits until the object it let out reaches its second step. */
 void drink_vendor_wait_child(struct object *object)
 {
-	struct object *child = NULL;
-
-	if (object->drink_vendor.child_out == 0u)
+	if (!object->drink_vendor.child_out)
 	{
 		object->state++;
 		return;
 	}
-	child = OBJECT(object->parent);
-	if (child->state == 2u)
+	if (parent_of(object)->state == 2)
 	{
 		object->state++;
-		object->drink_vendor.child_out = 0u;
+		object->drink_vendor.child_out = 0;
 	}
 }
 
 /* Rests 64 frames, then waits for the next hit. */
 void drink_vendor_rest(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer == 0)
 	{
-		drink_vendor_done();
-		return;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+		object->state = DRINK_VENDOR_WAIT_HIT;
 	}
-	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	object->state = DRINK_VENDOR_WAIT_HIT;
 	drink_vendor_done();
 }
 
@@ -159,24 +142,22 @@ void drink_vendor_done(void)
 /* Sets up a Krustyland door: its wait, its list of releases and the object it lets out. */
 void krustyland_door_start(struct object *object)
 {
-	const struct krustyland_door *krustyland_door = NULL;
-
 	vector_object_setup(object, krustyland_door_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_2;
-	krustyland_door = &krustyland_doors[object->parameter];
+	const struct krustyland_door *krustyland_door = &krustyland_doors[object->parameter];
 	object->timer = krustyland_door->wait;
 	object->krustyland_door.trigger_x = krustyland_door->trigger_x << 4;
 	object->krustyland_door.release = krustyland_door->releases;
-	object->krustyland_door.released_object = ((DATA_OF(FAT_GOONS_DATA, struct door_release, object->krustyland_door.release - 0x2u)->players << 8) | DATA_OF(FAT_GOONS_DATA, struct door_release, object->krustyland_door.release - 0x2u)->wait);
-	object->krustyland_door.list_ended = 0u;
+	object->krustyland_door.released_object = (DATA_OF(FAT_GOONS_DATA, struct door_release, object->krustyland_door.release - 2)->players << 8) | DATA_OF(FAT_GOONS_DATA, struct door_release, object->krustyland_door.release - 2)->wait;
+	object->krustyland_door.list_ended = 0;
 	object->state++;
 }
 
 /* Waits until the camera reaches 1,248 pixels. */
 void krustyland_door_wait_camera(struct object *object)
 {
-	if (ram.camera_x >= 0x4E0u)
+	if (ram.camera_x >= 1248)
 		object->state++;
 }
 
@@ -184,30 +165,26 @@ void krustyland_door_wait_camera(struct object *object)
    players play. */
 void krustyland_door_open(struct object *object)
 {
-	struct object *released_child = NULL;
-	uint32_t slot_found = 0;
-	uint8_t players_needed = 0;
-
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	if (ram.enemies_present > 4u)
+	if (ram.enemies_present > 4)
 	{
-		object->timer = 1u;
+		object->timer = 1;
 		return;
 	}
 	vector_queue_sound(SOUND_BIG_DOOR);
-	object->animation = ANIMATION_RESTART | 0x23u;
-	players_needed = DATA_OF(FAT_GOONS_DATA, struct door_release, object->krustyland_door.release)->players;
-	if ((players_needed & 0x80u) != 0u)
+	object->animation = ANIMATION_RESTART | 35;
+	uint8_t players_needed = DATA_OF(FAT_GOONS_DATA, struct door_release, object->krustyland_door.release)->players;
+	if (players_needed & 0x80)
 	{
 		object->krustyland_door.list_ended++;
 		object->state++;
 		return;
 	}
 	object->timer = DATA_OF(FAT_GOONS_DATA, struct door_release, object->krustyland_door.release)->wait;
-	object->krustyland_door.release += 2u;
+	object->krustyland_door.release += 2;
 	if (players_needed < ram.player_count)
-		vector_spawn_child(object, &released_child, &slot_found, DATA_OF(FAT_GOONS_DATA, struct child_object, object->krustyland_door.released_object));
+		vector_spawn_child(object, DATA_OF(FAT_GOONS_DATA, struct child_object, object->krustyland_door.released_object));
 	object->state++;
 }
 
@@ -217,8 +194,8 @@ void krustyland_door_opened(struct object *object)
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->state++;
-		object->krustyland_door.open_time = 0x60u;
-		if (object->krustyland_door.list_ended != 0u)
+		object->krustyland_door.open_time = 96;
+		if (object->krustyland_door.list_ended)
 			object->flags = OBJECT_FREE;
 	}
 }
@@ -226,9 +203,9 @@ void krustyland_door_opened(struct object *object)
 /* After the wait, closes the door. */
 void krustyland_door_close(struct object *object)
 {
-	if (--object->krustyland_door.open_time == 0u)
+	if (--object->krustyland_door.open_time == 0)
 	{
-		object->animation = ANIMATION_RESTART | 0x24u;
+		object->animation = ANIMATION_RESTART | 36;
 		object->state++;
 	}
 }
@@ -243,21 +220,18 @@ void krustyland_door_closed(struct object *object)
 /* Sets up the caged gorilla with its bear beside it; with no free slot for the bear it just stays idle. */
 void caged_gorilla_leaper_start(struct object *object)
 {
-	uint32_t slot_found = 0;
-	struct object *parent = NULL;
-
 	vector_object_setup(object, caged_gorilla_leaper_setup);
 	object->flags = OBJECT_SHOWN;
 	object->shadow_player = OF_NO_PLAYER;
 	object->attributes = OBJECT_PRIORITY_1;
-	vector_spawn_child(object, &parent, &slot_found, caged_gorilla_leaper_child);
-	if (slot_found == 0u)
+	struct object *parent = vector_spawn_child(object, caged_gorilla_leaper_child);
+	if (parent == NULL)
 	{
 		object->state = CAGED_GORILLA_LEAPER_IDLE;
 		caged_gorilla_leaper_idle();
 		return;
 	}
-	object->parent = ADDRESS(parent);
+	set_parent(object, parent);
 	object->state++;
 }
 
@@ -269,34 +243,31 @@ void caged_gorilla_leaper_idle(void)
 /* When its bear starts off, leaps away with a sound. */
 void caged_gorilla_leaper_jump(struct object *object)
 {
-	struct object *partner_bear = NULL;
-
-	partner_bear = OBJECT(object->parent);
-	if (partner_bear->state != 3u)
+	if (parent_of(object)->state != 3)
 		return;
 	vector_queue_sound(SOUND_GORILLA_LEAPS);
 	object->floor_z = 0;
-	object->x_speed = 0x80;
-	object->y_speed = -0x100;
-	object->z_speed = 0x600;
-	object->timer = 0x10u;
+	object->x_speed = PIXELS(1) / 2;
+	object->y_speed = -PIXELS(1);
+	object->z_speed = PIXELS(6);
+	object->timer = 16;
 	object->state++;
 }
 
 /* Falls; on landing plays a sound and stops. */
 void caged_gorilla_leaper_fall(struct object *object)
 {
-	if (vector_apply_gravity(object) == 0u)
+	if (!vector_apply_gravity(object))
 	{
-		if (--object->timer == 0u)
-			object->animation = ANIMATION_RESTART | 4u;
+		if (--object->timer == 0)
+			object->animation = ANIMATION_RESTART | 4;
 		return;
 	}
 	vector_queue_sound(SOUND_GORILLA_LANDS);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	object->timer = 0x20u;
+	object->timer = 32;
 	object->state++;
 }
 
@@ -312,9 +283,9 @@ void caged_gorilla_leaper_crash(struct object *object)
 /* Waits 32 frames after landing. */
 void caged_gorilla_leaper_wait(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->timer = 0x10u;
+		object->timer = 16;
 		object->state++;
 	}
 }
@@ -323,18 +294,16 @@ void caged_gorilla_leaper_wait(struct object *object)
 void caged_gorilla_leaper_vanish(struct object *object)
 {
 	object->flags ^= OBJECT_SHOWN | OBJECT_INVULNERABLE;
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 		object->flags = OBJECT_FREE;
 }
 
 /* Sets a prop up by its spawn's state: its kind, animation, attributes and the x it goes away at. */
 void prop_start(struct object *object)
 {
-	const struct prop *prop = NULL;
-
 	vector_object_setup(object, prop_setup);
 	object->flags = OBJECT_SHOWN;
-	prop = &props[object->parameter];
+	const struct prop *prop = &props[object->parameter];
 	object->kind = prop->kind;
 	object->animation = prop->animation;
 	object->attributes = prop->attributes;
@@ -367,27 +336,24 @@ void poster_idle(void)
 /* Sets up a poster of stage 7; the first one puts in its pair ahead of it. */
 void poster_pair_start(struct object *object)
 {
-	uint32_t slot_found = 0;
-	struct object *pair = NULL;
-
 	vector_object_setup(object, poster_pair_setup);
 	object->flags = OBJECT_SHOWN;
 	object->state++;
-	if (object->parameter != 0u)
+	if (object->parameter != 0)
 	{
 		object->attributes = OBJECT_PRIORITY_1;
-		object->animation = ANIMATION_RESTART | 4u;
+		object->animation = ANIMATION_RESTART | 4;
 		object->z = 0;
 		return;
 	}
 	object->attributes = OBJECT_PRIORITY_2;
-	vector_spawn_child(object, &pair, &slot_found, poster_pair_child);
+	vector_spawn_child(object, poster_pair_child);
 }
 
 /* Takes the object away near the screen's left edge. */
 void poster_pair_leave(struct object *object)
 {
-	if (X_BETWEEN(object->x, PAST_LEFT(0x40), PAST_LEFT(0x20)))
+	if (X_BETWEEN(object->x, PAST_LEFT(64), PAST_LEFT(32)))
 		object->flags = OBJECT_FREE;
 }
 
@@ -396,7 +362,7 @@ void bleeding_gums_murphy_start(struct object *object)
 {
 	vector_object_setup(object, bleeding_gums_murphy_setup);
 	object->attributes = OBJECT_FACES_LEFT | OBJECT_PRIORITY_2;
-	object->bleeding_gums_murphy.hits_left = 3u;
+	object->bleeding_gums_murphy.hits_left = 3;
 	object->state++;
 	bleeding_gums_murphy_done();
 }
@@ -409,10 +375,10 @@ void bleeding_gums_murphy_done(void)
 /* Waits until a player hits it, then shows its hit animation. */
 void bleeding_gums_murphy_wait_hit(struct object *object)
 {
-	if ((object->flags & OBJECT_WAS_HIT) != 0u)
+	if (object->flags & OBJECT_WAS_HIT)
 	{
 		object->flags = OBJECT_SHOWN;
-		object->animation = ANIMATION_RESTART | 1u;
+		object->animation = ANIMATION_RESTART | 1;
 		object->state++;
 	}
 }
@@ -420,11 +386,11 @@ void bleeding_gums_murphy_wait_hit(struct object *object)
 /* When the hit animation ends, rests; after the third hit it stays as it is. */
 void bleeding_gums_murphy_hit_end(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	object->timer = 0x80u;
+	object->timer = 128;
 	object->animation = ANIMATION_RESTART;
-	if (--object->bleeding_gums_murphy.hits_left != 0u)
+	if (--object->bleeding_gums_murphy.hits_left != 0)
 	{
 		object->state++;
 		return;
@@ -435,7 +401,7 @@ void bleeding_gums_murphy_hit_end(struct object *object)
 /* Rests 128 frames, then waits for the next hit. */
 void bleeding_gums_murphy_rest(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state = BLEEDING_GUMS_MURPHY_WAIT_HIT;
@@ -445,33 +411,29 @@ void bleeding_gums_murphy_rest(struct object *object)
 /* Sets up a flung piece of the dreamland boss's balls, its x and height speeds picked by its parameter. */
 void dream_ball_fling_start(struct object *object)
 {
-	const struct dream_ball_fling *dream_ball_fling = NULL;
-
 	vector_object_setup(object, dream_ball_fling_setup);
 	object->attributes = OBJECT_PRIORITY_1;
-	object->zoom_x = 0x60u;
-	object->zoom_y = 0x60u;
+	object->zoom_x = (NORMAL_SIZE * 3) / 2;
+	object->zoom_y = (NORMAL_SIZE * 3) / 2;
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
-	dream_ball_fling = &dream_ball_flings[object->parameter & 3u];
+	const struct dream_ball_fling *dream_ball_fling = &dream_ball_flings[object->parameter & 3];
 	object->x_speed = dream_ball_fling->x_speed;
 	object->z_speed = dream_ball_fling->z_speed;
-	object->timer = 0x40u;
+	object->timer = 64;
 	object->state++;
 }
 
 /* Shrinks the piece as it flies; after 64 frames it vanishes with a sound. */
 void dream_ball_fling_shrink(struct object *object)
 {
-	uint8_t zoom = 0;
-
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
-	zoom = object->zoom_x - 1u;
-	if (zoom >= 0x10u)
+	uint8_t zoom = object->zoom_x - 1;
+	if (zoom >= NORMAL_SIZE / 4)
 	{
 		object->zoom_x = zoom;
 		object->zoom_y = zoom;
 	}
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
 	vector_queue_sound(SOUND_THUD);
 	object->flags = OBJECT_FREE;
@@ -480,11 +442,9 @@ void dream_ball_fling_shrink(struct object *object)
 /* Sets a cemetery piece up at x 154, with the height and animation its parameter picks. */
 void cemetery_piece_start(struct object *object)
 {
-	const struct cemetery_piece *cemetery_piece = NULL;
-
 	vector_object_setup(object, cemetery_piece_setup);
-	object->x = 0x9Au;
-	cemetery_piece = &cemetery_pieces[object->parameter];
+	object->x = 154;
+	const struct cemetery_piece *cemetery_piece = &cemetery_pieces[object->parameter];
 	object->z = cemetery_piece->z;
 	object->animation = cemetery_piece->animation;
 	object->attributes = OBJECT_PRIORITY_2;

@@ -16,34 +16,34 @@ void kent_brockman_start(struct object *object)
 {
 	vector_object_setup(object, kent_brockman_setup);
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
-	object->kent_brockman.hits_left = 6u;
+	object->kent_brockman.hits_left = 6;
 	object->state++;
 }
 
 /* Takes a hit, showing the animation of the hits left; the sixth breaks it for good. */
 void kent_brockman_wait_hit(struct object *object)
 {
-	if ((object->flags & OBJECT_WAS_HIT) == 0u)
+	if (!(object->flags & OBJECT_WAS_HIT))
 		return;
-	if (--object->kent_brockman.hits_left == 0u)
+	if (--object->kent_brockman.hits_left == 0)
 	{
-		object->animation = ANIMATION_RESTART | 3u;
+		object->animation = ANIMATION_RESTART | 3;
 		object->state = KENT_BROCKMAN_BROKEN;
 		return;
 	}
 	object->animation = kent_brockman_damage_animations[object->kent_brockman.hits_left];
 	object->flags = OBJECT_SHOWN;
-	object->timer = 0x20u;
+	object->timer = 32;
 	object->state++;
 }
 
 /* After 32 frames goes back to its standing animation. */
 void kent_brockman_hit_end(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->animation = ANIMATION_RESTART;
-		object->timer = 0x40u;
+		object->timer = 64;
 		object->state++;
 	}
 }
@@ -51,13 +51,11 @@ void kent_brockman_hit_end(struct object *object)
 /* After 64 frames waits for the next hit. */
 void kent_brockman_rest(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer == 0)
 	{
-		kent_brockman_broken();
-		return;
+		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+		object->state = KENT_BROCKMAN_WAIT_HIT;
 	}
-	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	object->state = KENT_BROCKMAN_WAIT_HIT;
 	kent_brockman_broken();
 }
 

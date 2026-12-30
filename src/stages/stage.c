@@ -15,16 +15,15 @@
    runs until it clears scene_running, then the stage plays; in the attract's demo it is skipped at once */
 void stage_opening(void)
 {
-	if (ram.in_attract != 0u)
+	if (ram.in_attract)
 	{
 		ram.step_phase++;
 		check_collisions();
 		update_players();
 		return;
 	}
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	run_child_objects();
-	ram.window_bank = scene_routines[ram.scene].bank;
 	switch (ram.scene)
 	{
 	case SCENE_STAGE_1:
@@ -60,13 +59,8 @@ void stage_opening(void)
 		stage_8_events();
 		break;
 	}
-	if (ram.scene_running != 0u)
-	{
-		check_collisions();
-		update_players();
-		return;
-	}
-	ram.step_phase++;
+	if (!ram.scene_running)
+		ram.step_phase++;
 	check_collisions();
 	update_players();
 }
@@ -75,7 +69,6 @@ void stage_opening(void)
    the players' handling and the check that someone still plays */
 void stage_play_frame(void)
 {
-	ram.window_bank = GAUGES_DATA;
 	rank_update();
 	check_collisions();
 	spawn_stage_objects();
@@ -83,11 +76,8 @@ void stage_play_frame(void)
 	run_enemies();
 	run_child_objects();
 	run_stage_event();
-	ram.window_bank = PLAYERS_DATA;
 	player_run_all();
-	ram.window_bank = STORIES_DATA;
 	players_update_second_sprites();
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 	game_phase_check();
@@ -103,8 +93,8 @@ void set_scroll_x(uint16_t scroll_x)
 	ram.layer_b_last_scroll_x = scroll_x;
 	ram.camera_x = scroll_x;
 	ram.last_stage_scroll_x = scroll_x;
-	ram.layer_a_offset_x = 0u;
-	ram.layer_b_offset_x = 0u;
+	ram.layer_a_offset_x = 0;
+	ram.layer_b_offset_x = 0;
 }
 
 /* Sets the stage's and both tile layers' scroll y (and their last frame's copies) and clears the layers'
@@ -118,45 +108,38 @@ void set_scroll_y(uint16_t scroll_y)
 	ram.camera_y = scroll_y;
 	ram.last_stage_scroll_y = scroll_y;
 	ram.layer_a_offset_y = 0;
-	ram.layer_b_offset_y = 0u;
+	ram.layer_b_offset_y = 0;
 }
 
 /* Marks the stage over for the players' objects, clears the enemies and moves to the next phase */
 void stage_over(void)
 {
-	ram.players_stop_request = 1u;
+	ram.players_stop_request = 1;
 	clear_enemy_objects();
 	ram.step_phase++;
 	update_players();
 }
 
-/* A frame of the players leaving the stage: when they are all out the stage's players are noted again,
-   the next phase starts and it returns done (carry) */
-void stage_players_exit(uint32_t *p_players_out)
+/* A frame of the players leaving the stage. True when they are all out: the stage's players are noted
+   again and the next phase starts. */
+bool stage_players_exit(void)
 {
-	uint32_t players_out = 0;
-
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	run_list_1_objects();
 	run_child_objects();
-	ram.window_bank = PLAYERS_DATA;
 	player_run_all();
 	update_players();
-	if (ram.players_all_idle == 0u)
-		players_out = scene_routine_nothing();
-	else
-	{
-		ram.players_present = ram.players_playing;
-		ram.step_phase++;
-		players_out = 1u;
-	}
-	*p_players_out = players_out;
+	if (!ram.players_all_idle)
+		return scene_routine_nothing();
+	ram.players_present = ram.players_playing;
+	ram.step_phase++;
+	return true;
 }
 
 /* Does nothing and returns not done: the story scenes' routine, and the players not all out yet */
-uint32_t scene_routine_nothing(void)
+bool scene_routine_nothing(void)
 {
-	return 0u;
+	return false;
 }
 
 /* Sets current_scene from step_scenes by game_step */
@@ -181,15 +164,12 @@ void resume_stage_music(void)
    boss_beaten */
 void play_scene_music(const uint16_t **music_by_scene)
 {
-	uint8_t part_offset = 0;
-	const uint16_t *music_at = NULL;
-
-	if (ram.boss_beaten != 0u)
+	if (ram.boss_beaten)
 		return;
-	part_offset = ram.stage_part << 1;
+	uint8_t part_offset = ram.stage_part << 1;
 	if (ram.scene == SCENE_STAGE_5)
 		part_offset <<= 1;
-	music_at = music_by_scene[ram.scene] + part_offset / 2;
+	const uint16_t *music_at = music_by_scene[ram.scene] + part_offset / 2;
 	queue_sound_unless_attract(*music_at);
 	if (ram.scene == SCENE_STAGE_5)
 		queue_sound_unless_attract(music_at[1]);

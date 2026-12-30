@@ -779,7 +779,6 @@ const void *object_list_1_banks_data;
 const void *child_object_banks_data;
 const void *stage_event_banks_data;
 const void *action_banks_data;
-const void *unused_object_banks_data;
 const void *block_tile_flags_data;
 
 /* the tables the game loads from its assets: their names, places, pointers and the bytes of their
@@ -1490,11 +1489,10 @@ const game_table game_tables[] =
 	{ "child_object_banks", 0x07F54Cu, &child_object_banks_data, 1, 0 },
 	{ "stage_event_banks", 0x07F581u, &stage_event_banks_data, 1, 0 },
 	{ "action_banks", 0x07F620u, &action_banks_data, 1, 0 },
-	{ "unused_object_banks", 0x07F661u, &unused_object_banks_data, 1, 0 },
 	{ "block_tile_flags", 0x07F67Cu, &block_tile_flags_data, 1, 0 },
 };
 
-const size_t game_table_count = 705;
+const size_t game_table_count = 704;
 
 /* the tables whose entries are places of the data, which the loader makes pointers of: their names, places and
    pointers, which data what is at 6000-7FFF is of, the bytes of each thing they lead to and whether others follow it */

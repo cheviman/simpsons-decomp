@@ -14,11 +14,10 @@
 /* Steps the random number on: five times its value plus a constant. */
 void next_random(void)
 {
-	int16_t old_random = 0, saved_random = 0;
+	int16_t old_random = ram.random_state;
+	int16_t saved_random = old_random;
 
-	old_random = ram.random_state;
-	saved_random = old_random;
 	old_random += ram.random_state;
 	ram.random_state = old_random;
-	ram.random_state = old_random + ram.random_state + saved_random + 0x3711u;
+	ram.random_state = old_random + ram.random_state + saved_random + 0x3711;
 }

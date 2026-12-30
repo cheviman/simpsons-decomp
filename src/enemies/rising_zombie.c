@@ -15,12 +15,10 @@
    rising_zombie_appearances, and the object kept in stage_kept_object_2 to drift toward. */
 void rising_zombie_setup(struct object *object)
 {
-	const struct appearance *start = NULL;
-
 	vector_object_setup(object, rising_zombie_object_setup);
 	object->flags = OBJECT_HIDDEN;
-	object->rising_zombie.drift_target = ram.stage_kept_object_2;
-	start = &rising_zombie_appearances[object->parameter];
+	set_drift_target(object, stage_kept_object_2());
+	const struct appearance *start = &rising_zombie_appearances[object->parameter];
 	object->timer = start->wait;
 	object->attributes = start->flags;
 	object->state = start->step;
@@ -29,10 +27,10 @@ void rising_zombie_setup(struct object *object)
 /* Counts the zombie's wait down, then shows it rising out of the ground with its sound. */
 void rising_zombie_wait(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
 	object->flags = OBJECT_SHOWN;
-	object->animation = ANIMATION_RESTART | 0x12u;
+	object->animation = ANIMATION_RESTART | 18;
 	object->state++;
 	vector_queue_sound(SOUND_ZOMBIE_RISES);
 }
@@ -42,7 +40,7 @@ void rising_zombie_climb_out(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = ANIMATION_RESTART | 7u;
+		object->animation = ANIMATION_RESTART | 7;
 		object->state++;
 	}
 }
@@ -51,20 +49,20 @@ void rising_zombie_climb_out(struct object *object)
    (drift_target) and waits 64 frames. */
 void rising_zombie_aim(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	object->rising_zombie.direction = vector_direction_to(object, OBJECT(object->rising_zombie.drift_target));
-	object->timer = 0x40u;
+	object->rising_zombie.direction = vector_direction_to(object, drift_target_of(object));
+	object->timer = 64;
 	object->state++;
 }
 
 /* Counts the wait down, then plays the zombie's standing animation and goes on for another 128 frames. */
 void rising_zombie_stand(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->timer = 0x80u;
-		object->animation = ANIMATION_RESTART | 0x14u;
+		object->timer = 128;
+		object->animation = ANIMATION_RESTART | 20;
 		object->state++;
 	}
 }
@@ -74,7 +72,7 @@ void rising_zombie_rise_up(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = ANIMATION_RESTART | 0x19u;
+		object->animation = ANIMATION_RESTART | 25;
 		object->state++;
 	}
 }
@@ -82,18 +80,18 @@ void rising_zombie_rise_up(struct object *object)
 /* Counts down, then sets the zombie drifting slowly in its direction for 128 frames. */
 void rising_zombie_set_off(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	vector_set_speed_by_direction(object, object->rising_zombie.direction, 0xCu);
-	object->animation = ANIMATION_RESTART | 0x1Au;
-	object->timer = 0x80u;
+	vector_set_speed_by_direction(object, object->rising_zombie.direction, WALK_PIXELS(3) / 4);
+	object->animation = ANIMATION_RESTART | 26;
+	object->timer = 128;
 	object->state++;
 }
 
 /* Counts the drift down, then stops its move in depth. */
 void rising_zombie_drift(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->y_speed = 0;
 		object->state++;
@@ -103,7 +101,7 @@ void rising_zombie_drift(struct object *object)
 /* Counts its timer down, then goes on to the next step. */
 void rising_zombie_count_down(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 		object->state++;
 }
 
@@ -118,7 +116,7 @@ void rising_zombie_climb_out_again(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = ANIMATION_RESTART | 7u;
+		object->animation = ANIMATION_RESTART | 7;
 		object->state++;
 	}
 }
@@ -128,7 +126,7 @@ void rising_zombie_stand_again(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = ANIMATION_RESTART | 0x14u;
+		object->animation = ANIMATION_RESTART | 20;
 		object->state++;
 	}
 }
@@ -136,10 +134,10 @@ void rising_zombie_stand_again(struct object *object)
 /* Counts down, then sets the zombie walking slowly right and goes on to the step that slows it down. */
 void rising_zombie_walk_off(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->x_speed = 0x80;
-		object->animation = ANIMATION_RESTART | 0x1Au;
+		object->x_speed = PIXELS(1) / 2;
+		object->animation = ANIMATION_RESTART | 26;
 		object->state = RISING_ZOMBIE_SLOW_DOWN;
 	}
 }

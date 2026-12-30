@@ -138,7 +138,7 @@ def main():
     # what is moved from one record to the next
     forms = Counter()
     for struct in (row[0].strip("`") for row in rows):
-        for argument in re.findall(rf"\b{struct.upper()}\((\w+ [-+] 0x[0-9A-F]+u)\)", code):
+        for argument in re.findall(rf"\b{struct.upper()}\((\w+ [-+] 0x[0-9A-F]+u?)\)", code):
             forms[(struct, argument.split(" ", 1)[1])] += 1
     lines += ["Accesses a constant distance from the address a variable holds:", ""]
     lines += table(("Record", "Distance", "Uses", "Whole records"), [

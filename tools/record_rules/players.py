@@ -111,15 +111,15 @@ FUNCTIONS = {
         ("first_object_offset = TEAM_MOVE(team_move - 0x1u)->first_object << 2; "
          "team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + first_object_offset); "
          "first_direction_address = team_move + 1u; team_move = first_direction_address + 1u; "
-         "team_member->target_direction = TEAM_MOVE(first_direction_address - 0x2u)->direction;",
+         "team_member->player.team_direction = TEAM_MOVE(first_direction_address - 0x2u)->direction;",
          "team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + (move_record->first_object << 2)); "
-         "team_member->target_direction = move_record->direction;",
+         "team_member->player.team_direction = move_record->direction;",
          "the first of the two"),
         ("second_object_offset = TEAM_MOVE(team_move - 0x3u)->second_object << 2; "
          "team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + second_object_offset); facing = team_move - 1u; "
-         "team_member->target_direction = TEAM_MOVE(facing - 0x2u)->direction - 1u;",
+         "team_member->player.team_direction = TEAM_MOVE(facing - 0x2u)->direction - 1u;",
          "team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + (move_record->second_object << 2)); "
-         "team_member->target_direction = move_record->direction - 1u;",
+         "team_member->player.team_direction = move_record->direction - 1u;",
          "the second of the two"),
         ("player_show_balloon(facing, player, 3u); second_x = team_member->x; facing += 4u; "
          "if ((int16_t)second_x < (int16_t)saved_team_member->x) facing++; "

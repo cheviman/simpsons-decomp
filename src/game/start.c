@@ -14,7 +14,7 @@
 /* Step 0, the game's start on the four portraits, by step_phase */
 void step_portraits(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case PORTRAITS_START:
 		portraits_start();
@@ -33,14 +33,13 @@ void step_portraits(void)
 void portraits_start(void)
 {
 	clear_sprites();
-	queue_job(0u, 0u);
+	queue_job(0, 0);
 	ram.palette_request_kind = PALETTE_REQUEST_CLEAR;
-	palette_request(0x200u);
-	ram.window_bank = STAGES_DATA;
+	palette_request(0x200);
 	stage_start_colour_cycles();
-	set_scroll_x(0xFFF0u);
-	set_scroll_y(0u);
-	ram.step_timer = 0x780u;
+	set_scroll_x(-16);
+	set_scroll_y(0);
+	ram.step_timer = 1920;
 	ram.step_phase++;
 }
 
@@ -48,9 +47,9 @@ void portraits_start(void)
    separate coin slots), and when step_timer runs out everyone with a credit is made to join */
 void portraits_run(void)
 {
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
-	if (--ram.step_timer == 0u)
+	if (--ram.step_timer == 0)
 	{
 		ELEMENT(ram.player_controls, 2) = BUTTONS_START_JUMP;
 		ELEMENT(ram.player_controls, 6) = BUTTONS_START_JUMP;
@@ -60,34 +59,26 @@ void portraits_run(void)
 		portraits_end();
 		return;
 	}
-	ram.scene_running = 0u;
-	ram.window_bank = TEST_MODE_DATA;
+	ram.scene_running = 0;
 	game_start_portraits();
-	if (ram.scene_running == 0u)
+	if (ram.scene_running)
 	{
-		update_players();
-		return;
+		if (ram.separate_coin_slots)
+		{
+			portraits_end();
+			return;
+		}
+		ram.step_wait = 64;
+		ram.step_phase++;
 	}
-	if (ram.separate_coin_slots != 0u)
-	{
-		portraits_end();
-		return;
-	}
-	ram.step_timer = (ram.step_timer & 0xFFu) | 0x4000u;
-	ram.step_phase++;
 	update_players();
 }
 
 /* The portraits' last 64 frames after a player has pressed */
 void portraits_wait(void)
 {
-	uint8_t wait_before = 0;
-
-	ram.window_bank = TEST_MODE_DATA;
 	game_start_portraits();
-	wait_before = ram.step_timer >> 8;
-	ram.step_timer -= 0x100u;
-	if (wait_before != 1u)
+	if (--ram.step_wait != 0)
 	{
 		update_players();
 		return;
@@ -98,10 +89,10 @@ void portraits_wait(void)
 /* Ends the portraits: step_timer cleared and the game's next step (story 1), with the players' handling */
 void portraits_end(void)
 {
-	ram.step_timer = 0u;
+	ram.step_timer = 0;
 	ram.game_step++;
 	ram.step_phase = STORY_1_START;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 	update_players();
 }

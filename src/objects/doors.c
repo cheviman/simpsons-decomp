@@ -14,9 +14,7 @@
 /* The street door of stages 1 and 4: runs its step and leaves the screen with it. */
 void door_street_run(struct object *object, uint8_t state)
 {
-	uint32_t on_screen = 0;
-
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case STREET_DOOR_START:
 		door_street_start(object);
@@ -40,15 +38,13 @@ void door_street_run(struct object *object, uint8_t state)
 		door_idle();
 		break;
 	}
-	remove_off_screen(object, on_screen);
+	remove_off_screen(object, false);
 }
 
 /* The door of stage 4's shop fronts: runs its step and leaves the screen with it. */
 void door_shop_run(struct object *object, uint8_t state)
 {
-	uint32_t on_screen = 0;
-
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case SHOP_DOOR_START:
 		door_shop_start(object);
@@ -69,15 +65,13 @@ void door_shop_run(struct object *object, uint8_t state)
 		door_idle();
 		break;
 	}
-	remove_off_screen(object, on_screen);
+	remove_off_screen(object, false);
 }
 
 /* A glass door of stage 7: runs its step and is gone once it leaves the screen. */
 void door_glass_run(struct object *object, uint8_t state)
 {
-	uint16_t screen_offset = 0;
-
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case GLASS_DOOR_START:
 		door_glass_start(object);
@@ -103,8 +97,9 @@ void door_glass_run(struct object *object, uint8_t state)
 	}
 	if (object->flags != OBJECT_FREE)
 	{
-		screen_offset = object->x - PAST_LEFT(0x10);
-		if (screen_offset >= SCREEN_SPAN(0x10, 0x40))
+		uint16_t screen_offset = object->x - PAST_LEFT(16);
+
+		if (screen_offset >= SCREEN_SPAN(16, 64))
 			object->flags = OBJECT_FREE;
 	}
 }
@@ -112,9 +107,7 @@ void door_glass_run(struct object *object, uint8_t state)
 /* The kid in sunglasses who passes by in stage 1: runs its step and leaves the screen with it. */
 void kid_in_sunglasses_run(struct object *object, uint8_t state)
 {
-	uint32_t on_screen = 0;
-
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case KID_IN_SUNGLASSES_START:
 		kid_in_sunglasses_start(object);
@@ -151,14 +144,14 @@ void kid_in_sunglasses_run(struct object *object, uint8_t state)
 		kid_in_sunglasses_idle();
 		break;
 	}
-	remove_off_screen(object, on_screen);
+	remove_off_screen(object, false);
 }
 
 /* The car of stage 1 whose doors open and let enemies out: runs its step and is gone once it is off the
    left of the screen. */
 void car_doors_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case CAR_DOORS_START:
 		car_doors_start(object);
@@ -195,7 +188,7 @@ void car_doors_run(struct object *object, uint8_t state)
 		car_doors_idle();
 		break;
 	}
-	if (X_BETWEEN(object->x, PAST_LEFT(0x40), PAST_LEFT(0x10)))
+	if (X_BETWEEN(object->x, PAST_LEFT(64), PAST_LEFT(16)))
 		object->flags = OBJECT_FREE;
 }
 
@@ -211,38 +204,42 @@ void kid_in_sunglasses_start(struct object *object)
 /* Waits until the stage has scrolled to 120. */
 void kid_in_sunglasses_wait_for_scroll(struct object *object)
 {
-	if (ram.camera_x >= 0x120u)
+	if (ram.camera_x >= 288)
 		object->state++;
+}
+
+/* Goes right at so much for so many frames. */
+static void kid_in_sunglasses_go(struct object *object, int16_t speed, uint8_t frames)
+{
+	object->x_speed = speed;
+	object->animation = ANIMATION_RESTART | 2;
+	object->timer = frames;
+	object->state++;
+	face_movement(object);
 }
 
 /* Runs right at 2 pixels a frame, with its running animation, for 44 frames. */
 void kid_in_sunglasses_run_in(struct object *object)
 {
-	object->x_speed = 0x200;
-	object->animation = ANIMATION_RESTART | 2u;
-	object->timer = 0x2Cu;
-	object->state++;
-	face_movement(object);
+	kid_in_sunglasses_go(object, PIXELS(2), 44);
 }
 
 /* When its frames run out, heads off in a new direction with its next animation. */
 void kid_in_sunglasses_turn_away(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	vector_set_speed_by_direction(object, 0xE8u, 0x30u);
-	object->animation = ANIMATION_RESTART | 1u;
+	vector_set_speed_by_direction(object, (TURN * 29) / 32, WALK_PIXELS(3));
+	object->animation = ANIMATION_RESTART | 1;
 	object->state++;
 }
 
 /* Waits until it stands on a floor of height 0, then takes the second priority. */
 void kid_in_sunglasses_wait_for_floor(struct object *object)
 {
-	uint32_t no_floor = 0;
-	uint8_t cell = 0;
+	uint8_t cell = vector_floor_at_offset(object, 0);
 
-	vector_floor_at_offset(object, 0u, &cell, &no_floor);
-	if ((cell & 0x80u) != 0u || (cell & 0xFu) != 0u)
+	if ((cell & 0x80) || (cell & 0xF))
 		return;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->state++;
@@ -251,24 +248,20 @@ void kid_in_sunglasses_wait_for_floor(struct object *object)
 /* Walks right and down (1.25 pixels across and half a pixel down a frame) for 12 frames. */
 void kid_in_sunglasses_walk_down(struct object *object)
 {
-	object->y_speed = 0x80;
-	object->x_speed = 0x140;
-	object->animation = ANIMATION_RESTART | 2u;
-	object->timer = 0xCu;
-	object->state++;
-	face_movement(object);
+	object->y_speed = PIXELS(1) / 2;
+	kid_in_sunglasses_go(object, PIXELS(5) / 4, 12);
 }
 
 /* When its frames run out, stops facing left for 64 frames. */
 void kid_in_sunglasses_stop(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
-		object->animation = ANIMATION_RESTART | 3u;
+		object->animation = ANIMATION_RESTART | 3;
 		object->attributes |= OBJECT_FACES_LEFT;
-		object->timer = 0x40u;
+		object->timer = 64;
 		object->state++;
 	}
 }
@@ -276,11 +269,11 @@ void kid_in_sunglasses_stop(struct object *object)
 /* When its frames run out, stops for 64 frames, after its dash. */
 void kid_in_sunglasses_stand(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->animation = ANIMATION_RESTART | 3u;
+		object->animation = ANIMATION_RESTART | 3;
 		object->x_speed = 0;
-		object->timer = 0x40u;
+		object->timer = 64;
 		object->state++;
 	}
 }
@@ -288,14 +281,14 @@ void kid_in_sunglasses_stand(struct object *object)
 /* When its frames run out, walks left at 2 pixels a frame for 16 frames (after each stop). */
 void kid_in_sunglasses_walk_left(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 	{
 		kid_in_sunglasses_idle();
 		return;
 	}
-	object->animation = ANIMATION_RESTART | 2u;
-	object->x_speed = -0x200;
-	object->timer = 0x10u;
+	object->animation = ANIMATION_RESTART | 2;
+	object->x_speed = -PIXELS(2);
+	object->timer = 16;
 	object->state++;
 	face_movement(object);
 }
@@ -308,11 +301,11 @@ void kid_in_sunglasses_idle(void)
 /* When its frames run out, dashes left at 5 pixels a frame for 24 frames. */
 void kid_in_sunglasses_dash_left(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->animation = ANIMATION_RESTART | 4u;
-		object->timer = 0x18u;
-		object->x_speed = -0x500;
+		object->animation = ANIMATION_RESTART | 4;
+		object->timer = 24;
+		object->x_speed = -PIXELS(5);
 		object->state++;
 	}
 }
@@ -328,9 +321,9 @@ void car_doors_start(struct object *object)
 /* Waits until the stage has scrolled to 120, then 44 frames more. */
 void car_doors_wait_for_scroll(struct object *object)
 {
-	if (ram.camera_x >= 0x120u)
+	if (ram.camera_x >= 288)
 	{
-		object->timer = 0x2Cu;
+		object->timer = 44;
 		object->state++;
 	}
 }
@@ -338,7 +331,7 @@ void car_doors_wait_for_scroll(struct object *object)
 /* Counts its frames down. */
 void car_doors_wait(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 		object->state++;
 }
 
@@ -347,18 +340,18 @@ void car_doors_open(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	vector_queue_sound(SOUND_DOOR_OPENS);
-	object->animation = ANIMATION_RESTART | 0xAu;
-	object->timer = 0x10u;
+	object->animation = ANIMATION_RESTART | 10;
+	object->timer = 16;
 	object->state++;
 }
 
 /* When its frames run out, holds its doors open. */
 void car_doors_hold_open(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_SHOWN;
-		object->animation = ANIMATION_RESTART | 0xBu;
+		object->animation = ANIMATION_RESTART | 11;
 		object->state++;
 	}
 }
@@ -368,7 +361,7 @@ void car_doors_wait_for_animation(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->timer = 0x20u;
+		object->timer = 32;
 		object->state++;
 	}
 }
@@ -376,16 +369,15 @@ void car_doors_wait_for_animation(struct object *object)
 /* Shakes up and down for 8 frames, then lets its enemies out and waits 54 frames. */
 void car_doors_shake_and_unload(struct object *object)
 {
-	uint8_t timer_now = 0;
+	uint8_t timer_now = object->timer;
 
-	timer_now = object->timer;
-	if (timer_now >= 0x18u)
-		object->z = (object->z & 0xFF00u) | ((timer_now & 1u) ^ (uint8_t)object->z);
-	if (--object->timer != 0u)
+	if (timer_now >= 24)
+		LOW_BYTE(object->z) ^= timer_now & 1;
+	if (--object->timer != 0)
 		return;
 	car_doors_let_out_enemies(object);
-	object->timer = 0x36u;
-	object->z &= 0xFF00u;
+	object->timer = 54;
+	object->z &= 0xFF00;
 	object->state++;
 }
 
@@ -393,23 +385,19 @@ void car_doors_shake_and_unload(struct object *object)
    counting them in spawned (then 16 frames each). */
 void car_doors_let_out_enemies(struct object *object)
 {
-	const uint8_t *record = NULL;
-	uint32_t slot_found = 0;
-	uint8_t fewest_players = 0;
-	struct object *child = NULL;
-
-	object->car_doors.spawned = 0u;
-	record = door_spawn_lists[object->car_doors.spawn_list];
+	object->car_doors.spawned = 0;
+	const uint8_t *record = door_spawn_lists[object->car_doors.spawn_list];
 	for (;;)
 	{
-		fewest_players = *record;
+		uint8_t fewest_players = *record;
+
 		record++;
-		if (fewest_players == 0x7Fu)
+		if (fewest_players == 0x7F)
 			break;
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->car_doors.spawned++;
-			vector_spawn_child(object, &child, &slot_found, DATA_AT(struct child_object, record));
+			vector_spawn_child(object, DATA_AT(struct child_object, record));
 		}
 		record += 8;
 	}
@@ -420,21 +408,21 @@ void car_doors_let_out_enemies(struct object *object)
    out. */
 void car_doors_close(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->timer = object->car_doors.spawned;
 	vector_queue_sound(SOUND_DOOR_OPENS);
-	object->animation = ANIMATION_RESTART | 0xCu;
+	object->animation = ANIMATION_RESTART | 12;
 	object->state++;
 }
 
 /* When its frames run out, shows its doors closed; it can not be hit. */
 void car_doors_closed(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->animation = ANIMATION_RESTART | 0xDu;
+		object->animation = ANIMATION_RESTART | 13;
 		object->state++;
 	}
 	object->flags = OBJECT_SHOWN;
@@ -443,18 +431,15 @@ void car_doors_closed(struct object *object)
 /* Shakes up and down for 8 frames. */
 void car_doors_shake(struct object *object)
 {
-	uint8_t timer_now = 0;
+	uint8_t timer_now = object->timer;
 
-	timer_now = object->timer;
-	if (timer_now >= 0x18u)
-		object->z = (object->z & 0xFF00u) | ((timer_now & 1u) ^ (uint8_t)object->z);
-	if (--object->timer != 0u)
+	if (timer_now >= 24)
+		LOW_BYTE(object->z) ^= timer_now & 1;
+	if (--object->timer == 0)
 	{
-		car_doors_idle();
-		return;
+		object->z &= 0xFF00;
+		object->state++;
 	}
-	object->z &= 0xFF00u;
-	object->state++;
 	car_doors_idle();
 }
 
@@ -467,14 +452,12 @@ void car_doors_idle(void)
    which list it lets out. */
 void door_glass_start(struct object *object)
 {
-	const struct door_opening *opening = NULL;
-
 	vector_object_setup(object, door_glass_setup);
 	object->flags = OBJECT_SHOWN;
-	opening = &door_glass_openings[object->door.spawn_list];
+	const struct door_opening *opening = &door_glass_openings[object->door.spawn_list];
 	object->door.open_x = opening->x;
 	object->door.spawn_list = opening->list;
-	object->attributes = 0u;
+	object->attributes = 0;
 	object->state++;
 }
 
@@ -484,23 +467,23 @@ void door_glass_open(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->attack = HIT_FLING;
 	vector_queue_sound(SOUND_DOOR_OPENS);
-	object->animation = ANIMATION_RESTART | 0xAu;
+	object->animation = ANIMATION_RESTART | 10;
 	object->state++;
 }
 
 /* Lets out the glass door's list of enemies. */
 void door_glass_let_out_enemies(struct object *object)
 {
-	object->door.spawned = 0u;
+	object->door.spawned = 0;
 	door_let_out_list(object, door_glass_enemy_lists);
 }
 
 /* When its frames run out, closes. */
 void door_glass_close(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->animation = ANIMATION_RESTART | 0xBu;
+		object->animation = ANIMATION_RESTART | 11;
 		object->state++;
 	}
 }
@@ -509,29 +492,27 @@ void door_glass_close(struct object *object)
    list it lets out. */
 void door_shop_start(struct object *object)
 {
-	const struct door_opening *opening = NULL;
-
 	vector_object_setup(object, door_shop_setup);
 	object->flags = OBJECT_SHOWN;
-	opening = &door_shop_openings[object->door.spawn_list];
+	const struct door_opening *opening = &door_shop_openings[object->door.spawn_list];
 	object->door.open_x = opening->x;
 	object->timer = opening->wait;
 	object->door.spawn_list = opening->list;
-	object->attributes = 0u;
+	object->attributes = 0;
 	object->state++;
 }
 
 /* When its wait runs out, opens with its sound, hitting what it touches. */
 void door_shop_open(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->attack = HIT_FLING;
 	vector_queue_sound(SOUND_DOOR_OPENS);
 	object->kind = KIND_POLICE_CAR_AND_DOORS;
-	object->animation = ANIMATION_RESTART | 0x15u;
-	object->attributes = (object->attributes & OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | 3u;
+	object->animation = ANIMATION_RESTART | 21;
+	object->attributes = (object->attributes & OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | 3;
 	object->state++;
 }
 
@@ -545,7 +526,7 @@ void door_shop_finish(struct object *object)
 /* Lets out the shop door's list of enemies. */
 void door_shop_let_out_enemies(struct object *object)
 {
-	object->door.spawned = 0u;
+	object->door.spawned = 0;
 	door_let_out_list(object, door_shop_enemy_lists);
 }
 
@@ -553,14 +534,12 @@ void door_shop_let_out_enemies(struct object *object)
    out. */
 void door_street_start(struct object *object)
 {
-	const struct door_opening *opening = NULL;
-
 	vector_object_setup(object, door_street_setup);
 	object->flags = OBJECT_SHOWN;
-	opening = &door_street_openings[object->door.spawn_list];
+	const struct door_opening *opening = &door_street_openings[object->door.spawn_list];
 	object->door.open_x = opening->x;
 	object->door.spawn_list = opening->list;
-	object->attributes = 0u;
+	object->attributes = 0;
 	object->state++;
 }
 
@@ -577,7 +556,7 @@ void door_street_open(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->attack = HIT_FLING;
 	vector_queue_sound(SOUND_DOOR_OPENS);
-	object->animation = ANIMATION_RESTART | 0xFu;
+	object->animation = ANIMATION_RESTART | 15;
 	object->state++;
 }
 
@@ -592,7 +571,7 @@ void door_wait_for_animation(struct object *object)
 /* Lets out the street door's list of enemies. */
 void door_street_let_out_enemies(struct object *object)
 {
-	object->door.spawned = 0u;
+	object->door.spawned = 0;
 	door_let_out_list(object, door_street_enemy_lists);
 }
 
@@ -600,17 +579,13 @@ void door_street_let_out_enemies(struct object *object)
    waits 16 frames for each (24 if none). */
 void door_let_out_list(struct object *object, const uint8_t **lists)
 {
-	const uint8_t *record = NULL;
-	struct object *child = NULL;
-	uint32_t slot_found = 0;
-	uint8_t fewest_players = 0;
+	const uint8_t *record = lists[object->door.spawn_list];
+	uint8_t fewest_players = *record;
 
-	record = lists[object->door.spawn_list];
-	fewest_players = *record;
 	record++;
-	if (fewest_players == 0x7Fu)
+	if (fewest_players == 0x7F)
 	{
-		object->timer = 0x18u;
+		object->timer = 24;
 		object->state++;
 		return;
 	}
@@ -619,12 +594,12 @@ void door_let_out_list(struct object *object, const uint8_t **lists)
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->door.spawned++;
-			vector_spawn_child(object, &child, &slot_found, DATA_AT(struct child_object, record));
+			vector_spawn_child(object, DATA_AT(struct child_object, record));
 		}
 		record += 8;
 		fewest_players = *record;
 		record++;
-	} while (fewest_players != 0x7Fu);
+	} while (fewest_players != 0x7F);
 	object->timer = object->door.spawned << 4;
 	object->state++;
 }
@@ -632,13 +607,11 @@ void door_let_out_list(struct object *object, const uint8_t **lists)
 /* When its frames run out, closes. */
 void door_street_close(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer == 0)
 	{
-		door_idle();
-		return;
+		object->animation = ANIMATION_RESTART | 16;
+		object->state++;
 	}
-	object->animation = ANIMATION_RESTART | 0x10u;
-	object->state++;
 	door_idle();
 }
 

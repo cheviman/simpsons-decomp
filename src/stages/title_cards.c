@@ -15,15 +15,16 @@
    the cemetery and the attract's demo. */
 void stage_title_card(void)
 {
-	ram.gauges_shown = 0u;
-	if (ram.in_attract != 0u)
+	ram.window_bank = STAGES_DATA;
+	ram.gauges_shown = false;
+	if (ram.in_attract)
 	{
 		start_player_colour_cycles();
-		ram.step_subphase = 0u;
+		ram.step_subphase = 0;
 		ram.step_phase++;
 		return;
 	}
-	switch (ram.scene & 0x7Fu)
+	switch (ram.scene & 0x7F)
 	{
 	case SCENE_STAGE_1:
 		stage_1_title_card();
@@ -34,7 +35,7 @@ void stage_title_card(void)
 	case 2:
 	case SCENE_CEMETERY:
 	case 7:
-	case 0xA:
+	case 10:
 		title_card_none();
 		return;
 	case SCENE_FOREST:
@@ -61,6 +62,7 @@ void stage_title_card(void)
 /* The bank's entry for the steps without a title card: starts the players' colour cycles. */
 void stage_start_colour_cycles(void)
 {
+	ram.window_bank = STAGES_DATA;
 	start_player_colour_cycles();
 }
 
@@ -68,7 +70,7 @@ void stage_start_colour_cycles(void)
 void title_card_none(void)
 {
 	start_player_colour_cycles();
-	ram.step_subphase = 0u;
+	ram.step_subphase = 0;
 	ram.step_phase++;
 }
 
@@ -76,17 +78,12 @@ void title_card_none(void)
    step given by title_card_step. */
 void stage_1_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case STAGE_1_TITLE_SOUND:
 		stage_1_title_sound();
@@ -139,9 +136,9 @@ void stage_6_title_sound(void)
    moves to the next title card step. */
 void title_card_ready_screen(void)
 {
-	vector_set_scroll_x(0xFFF0u);
-	vector_set_scroll_y(0u);
-	vector_queue_job(1u);
+	vector_set_scroll_x(-16);
+	vector_set_scroll_y(0);
+	vector_queue_job(1);
 	ram.title_card_step++;
 }
 
@@ -149,17 +146,15 @@ void title_card_ready_screen(void)
    in its picture, sliding left, and the card's own object. */
 void stage_1_title_show(void)
 {
-	struct object *object = NULL;
-
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_1_title_text, 0u);
-	object = title_card_put_picture(0u);
-	object->x_speed = -0x200;
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
+	vector_print_text(stage_1_title_text, 0);
+	struct object *object = title_card_put_picture(0);
+	object->x_speed = -PIXELS(2);
+	object = title_card_put_picture(9);
+	object->attributes = 0;
 	ram.title_card_step++;
 }
 
@@ -167,12 +162,8 @@ void stage_1_title_show(void)
    (title_card_count_frames). */
 void stage_3_title_picture_sound(void)
 {
-	if ((OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK) == 0u)
-	{
-		title_card_count_frames();
-		return;
-	}
-	vector_queue_sound(SOUND_STAGE_3_CARD);
+	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
+		vector_queue_sound(SOUND_STAGE_3_CARD);
 	title_card_count_frames();
 }
 
@@ -180,12 +171,8 @@ void stage_3_title_picture_sound(void)
    (title_card_count_frames). */
 void stage_4_title_picture_sound(void)
 {
-	if ((OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK) == 0u)
-	{
-		title_card_count_frames();
-		return;
-	}
-	vector_queue_sound(SOUND_STAGE_4_CARD);
+	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
+		vector_queue_sound(SOUND_STAGE_4_CARD);
 	title_card_count_frames();
 }
 
@@ -193,12 +180,8 @@ void stage_4_title_picture_sound(void)
    (title_card_count_frames). */
 void stage_2_title_picture_sound(void)
 {
-	if ((OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK) == 0u)
-	{
-		title_card_count_frames();
-		return;
-	}
-	vector_queue_sound(SOUND_SAXOPHONE_VOLLEY);
+	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
+		vector_queue_sound(SOUND_SAXOPHONE_VOLLEY);
 	title_card_count_frames();
 }
 
@@ -206,24 +189,21 @@ void stage_2_title_picture_sound(void)
    its animation, and at 160 queues a sound. */
 void title_card_count_frames(void)
 {
-	uint8_t action = 0;
-	struct object *object = NULL;
-
 	show_screen();
-	object = OBJECT_NUMBER(9);
-	action = OBJECT_NUMBER(9)->action;
-	if (action <= 0x40u)
+	struct object *object = OBJECT_NUMBER(9);
+	uint8_t action = OBJECT_NUMBER(9)->action;
+	if (action <= 64)
 	{
 		object->action++;
 		return;
 	}
-	if (action == 0xA0u)
+	if (action == 160)
 	{
 		object->action++;
 		vector_queue_sound(SOUND_WAVE_OUT);
 		return;
 	}
-	if (action >= 0xA0u)
+	if (action >= 160)
 		return;
 	object->action++;
 	object->animation_flags |= ANIMATION_HELD;
@@ -233,17 +213,12 @@ void title_card_count_frames(void)
    current step. */
 void stage_2_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case TITLE_CARD_READY_SCREEN:
 		title_card_ready_screen();
@@ -261,16 +236,14 @@ void stage_2_title_card(void)
    picture and the card's own object. */
 void stage_2_title_show(void)
 {
-	struct object *object = NULL;
-
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_2_title_text, 0u);
-	title_card_put_picture(1u);
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
+	vector_print_text(stage_2_title_text, 0);
+	title_card_put_picture(1);
+	struct object *object = title_card_put_picture(9);
+	object->attributes = 0;
 	ram.title_card_step++;
 }
 
@@ -278,17 +251,12 @@ void stage_2_title_show(void)
    current step. */
 void stage_3_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case STAGE_3_TITLE_READY_SCREEN:
 		stage_3_title_ready_screen();
@@ -306,27 +274,25 @@ void stage_3_title_card(void)
 void stage_3_title_ready_screen(void)
 {
 	title_card_ready_screen();
-	ram.layer_a_scroll_y = 0x20u;
+	ram.layer_a_scroll_y = 32;
 }
 
 /* Sets up stage 3's card over the forest drawn on layer A, prints "STAGE 3 / SPRINGFIELD / DISCOUNT
    CEMETERY" and puts in its picture and the card's own object. */
 void stage_3_title_show(void)
 {
-	struct object *object = NULL;
-
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
 	ram.map_scene = MAP_FOREST;
-	ram.map_area = 1u;
+	ram.map_area = 1;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0u, 0x2Cu);
-	vector_print_text(stage_3_title_text, 0u);
-	title_card_put_picture(2u);
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
+	vector_draw_layer_strips(0, 44);
+	vector_print_text(stage_3_title_text, 0);
+	title_card_put_picture(2);
+	struct object *object = title_card_put_picture(9);
+	object->attributes = 0;
 	ram.title_card_step++;
 }
 
@@ -334,17 +300,12 @@ void stage_3_title_show(void)
    current step. */
 void stage_4_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case TITLE_CARD_READY_SCREEN:
 		title_card_ready_screen();
@@ -362,16 +323,14 @@ void stage_4_title_card(void)
    picture and the card's own object. */
 void stage_4_title_show(void)
 {
-	struct object *object = NULL;
-
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_4_title_text, 0u);
-	title_card_put_picture(3u);
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
+	vector_print_text(stage_4_title_text, 0);
+	title_card_put_picture(3);
+	struct object *object = title_card_put_picture(9);
+	object->attributes = 0;
 	ram.title_card_step++;
 }
 
@@ -379,17 +338,12 @@ void stage_4_title_show(void)
    current step. */
 void stage_5_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case STAGE_5_TITLE_READY_SCREEN:
 		stage_5_title_ready_screen();
@@ -407,28 +361,26 @@ void stage_5_title_card(void)
 void stage_5_title_ready_screen(void)
 {
 	stage_5_title_sound();
-	ram.layer_a_scroll_y = 0x28u;
+	ram.layer_a_scroll_y = 40;
 }
 
 /* Sets up stage 5's card over the gorge drawn on layer A, prints "STAGE 5 / SPRINGFIELD BUTTE" and puts
    in its picture and the card's own object. */
 void stage_5_title_show(void)
 {
-	struct object *object = NULL;
-
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
 	ram.map_scene = MAP_STAGE_5;
-	ram.map_area = 2u;
+	ram.map_area = 2;
 	vector_set_layer_modes();
-	ram.map_area = 4u;
-	vector_draw_layer_strips(0u, 0x2Cu);
-	vector_print_text(stage_5_title_text, 0u);
-	title_card_put_picture(4u);
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
+	ram.map_area = 4;
+	vector_draw_layer_strips(0, 44);
+	vector_print_text(stage_5_title_text, 0);
+	title_card_put_picture(4);
+	struct object *object = title_card_put_picture(9);
+	object->attributes = 0;
 	ram.title_card_step++;
 }
 
@@ -436,17 +388,12 @@ void stage_5_title_show(void)
    current step. */
 void stage_6_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case STAGE_6_TITLE_SOUND:
 		stage_6_title_sound();
@@ -464,16 +411,14 @@ void stage_6_title_card(void)
    picture and the card's own object. */
 void stage_6_title_show(void)
 {
-	struct object *object = NULL;
-
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_6_title_text, 0u);
-	title_card_put_picture(5u);
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
+	vector_print_text(stage_6_title_text, 0);
+	title_card_put_picture(5);
+	struct object *object = title_card_put_picture(9);
+	object->attributes = 0;
 	ram.title_card_step++;
 }
 
@@ -481,17 +426,12 @@ void stage_6_title_show(void)
    current step. */
 void stage_7_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case STAGE_7_TITLE_SOUND:
 		stage_7_title_sound();
@@ -512,18 +452,16 @@ void stage_7_title_card(void)
    and the card's own object, and starts a 128-frame wait. */
 void stage_7_title_show(void)
 {
-	struct object *object = NULL;
-
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_7_title_text, 0u);
-	object = title_card_put_picture(6u);
-	object->y = 0x82;
-	object->x_speed = -0x100;
-	object->z_speed = 0x100;
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
-	ram.step_countdown = 0x80u;
+	vector_print_text(stage_7_title_text, 0);
+	struct object *object = title_card_put_picture(6);
+	object->y = 130;
+	object->x_speed = -PIXELS(1);
+	object->z_speed = PIXELS(1);
+	object = title_card_put_picture(9);
+	object->attributes = 0;
+	ram.step_countdown = 128;
 	ram.title_card_step++;
 }
 
@@ -531,23 +469,20 @@ void stage_7_title_show(void)
    the second picture. */
 void stage_7_title_second_picture(void)
 {
-	struct object *object = NULL, *object_2 = NULL;
-
 	OBJECT_NUMBER(9)->animation_flags |= ANIMATION_HELD;
 	show_screen();
-	object = OBJECT_NUMBER(8);
-	if (OBJECT_NUMBER(8)->x == 0xE0u)
+	struct object *object = OBJECT_NUMBER(8);
+	if (OBJECT_NUMBER(8)->x == 224)
 		object->x_speed = 0;
-	if (object->z == 0x46u)
+	if (object->z == 70)
 		object->z_speed = 0;
-	if (--ram.step_countdown != 0u)
+	if (--ram.step_countdown == 0)
 	{
-		title_card_count_frames();
-		return;
+		struct object *picture = title_card_put_picture(7);
+
+		picture->y = 130;
+		ram.title_card_step++;
 	}
-	object_2 = title_card_put_picture(7u);
-	object_2->y = 0x82;
-	ram.title_card_step++;
 	title_card_count_frames();
 }
 
@@ -555,17 +490,12 @@ void stage_7_title_second_picture(void)
    current step. */
 void stage_8_title_card(void)
 {
-	if (++ram.step_subphase == 0xC0u)
+	if (++ram.step_subphase == 192 || vector_check_skip(64))
 	{
 		title_card_end();
 		return;
 	}
-	if (vector_check_skip(0x40u))
-	{
-		title_card_end();
-		return;
-	}
-	switch (ram.title_card_step & 0x7Fu)
+	switch (ram.title_card_step & 0x7F)
 	{
 	case STAGE_8_TITLE_SOUND:
 		stage_8_title_sound();
@@ -583,14 +513,12 @@ void stage_8_title_card(void)
    and the card's own object. */
 void stage_8_title_show(void)
 {
-	struct object *object = NULL;
-
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_8_title_text, 0u);
-	title_card_put_picture(8u);
-	object = title_card_put_picture(9u);
-	object->attributes = 0u;
+	vector_print_text(stage_8_title_text, 0);
+	title_card_put_picture(8);
+	struct object *object = title_card_put_picture(9);
+	object->attributes = 0;
 	ram.title_card_step++;
 }
 
@@ -600,11 +528,11 @@ void title_card_end(void)
 {
 	vector_queue_sound(SOUND_STOP);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0x880u);
+	vector_palette_request((8 << 8) | 128);
 	vector_clear_text_layer();
 	vector_clear_layer_a();
 	vector_clear_objects();
-	ram.step_subphase = 0u;
+	ram.step_subphase = 0;
 	ram.step_phase++;
 }
 
@@ -612,17 +540,8 @@ void title_card_end(void)
    object) and returns the object. */
 struct object *title_card_put_picture(uint8_t record_number)
 {
-	struct object *object = NULL;
-	const struct placement *placement_record = NULL;
+	struct object *object = show_placement(&stage_title_placements[record_number]);
 
-	placement_record = &stage_title_placements[record_number];
-	object = OBJECT(placement_record->object);
-	object->flags = OBJECT_SHOWN;
-	object->kind = placement_record->kind;
-	object->animation = placement_record->animation | ANIMATION_RESTART;
-	object->x = placement_record->x;
-	object->y = 0x80;
-	object->z = placement_record->z;
 	object->attributes = OBJECT_PRIORITY_2;
 	return object;
 }
@@ -633,17 +552,17 @@ void title_card_set_up_screen(void)
 {
 	vector_clear_text_layer();
 	ram.map_scene = MAP_HIGH_SCORES;
-	ram.map_area = 0u;
+	ram.map_area = 0;
 	vector_set_layer_modes();
 	blank_screen();
-	vector_draw_layer_strips(1u, 0x2Cu);
+	vector_draw_layer_strips(1, 44);
 }
 
 /* Loads the title card's palettes and starts the players' colour cycles. */
 void title_card_load_palettes(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0xF0Cu);
+	vector_palette_request((0xF << 8) | 12);
 	start_player_colour_cycles();
 }
 
@@ -652,11 +571,11 @@ void title_card_load_palettes(void)
 void start_player_colour_cycles(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(7u);
+	vector_palette_request(7);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(8u);
+	vector_palette_request(8);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(9u);
+	vector_palette_request(9);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(0xAu);
+	vector_palette_request(10);
 }

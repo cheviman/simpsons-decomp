@@ -17,8 +17,8 @@ void unused_walking_donut_start(struct object *object)
 	vector_object_setup(object, unused_walking_donut_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->floor_z = 0;
-	object->x_speed = -0x200;
-	if (object->parameter != 0u)
+	object->x_speed = -PIXELS(2);
+	if (object->parameter != 0)
 	{
 		object->state++;
 		return;
@@ -29,11 +29,11 @@ void unused_walking_donut_start(struct object *object)
 /* Unused: falls and bounces high with a sound. */
 void unused_walking_donut_bounce(struct object *object)
 {
-	object->z_speed -= 0x40u;
-	if (vector_check_landing(object) == 0u)
+	object->z_speed -= PIXELS(1) / 4;
+	if (!vector_check_landing(object))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	object->z_speed = 0x600;
+	object->z_speed = PIXELS(6);
 	vector_queue_sound(SOUND_THUD);
 	object->state++;
 }
@@ -41,8 +41,8 @@ void unused_walking_donut_bounce(struct object *object)
 /* Unused: falls and lands with a sound. */
 void unused_walking_donut_land(struct object *object)
 {
-	object->z_speed -= 0x40u;
-	if (vector_check_landing(object) == 0u)
+	object->z_speed -= PIXELS(1) / 4;
+	if (!vector_check_landing(object))
 		return;
 	vector_queue_sound(SOUND_THUD);
 	object->state++;
@@ -52,13 +52,13 @@ void unused_walking_donut_land(struct object *object)
 /* Unused: speeds the object up to the left. */
 void unused_walking_donut_speed_up(struct object *object)
 {
-	object->x_speed -= 0x10u;
+	object->x_speed -= PIXELS(1) / 16;
 }
 
 /* Unused: runs the unused obstacle by its state, then takes a special hit. */
 void unused_obstacle_update(struct object *object, uint8_t state)
 {
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case UNUSED_OBSTACLE_START:
 		unused_obstacle_start(object);
@@ -66,8 +66,8 @@ void unused_obstacle_update(struct object *object, uint8_t state)
 	case UNUSED_OBSTACLE_IDLE:
 		unused_obstacle_idle();
 		break;
-	case UNUSED_OBSTACLE_BREAK_STEPS & 0x7Fu:
-	case UNUSED_OBSTACLE_BREAK_STEPS_2 & 0x7Fu:
+	case UNUSED_OBSTACLE_BREAK_STEPS & 0x7F:
+	case UNUSED_OBSTACLE_BREAK_STEPS_2 & 0x7F:
 		unused_obstacle_break_steps(object);
 		break;
 	}
@@ -77,7 +77,7 @@ void unused_obstacle_update(struct object *object, uint8_t state)
 /* Unused: runs the obstacle's breaking by its substep. */
 void unused_obstacle_break_steps(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case UNUSED_OBSTACLE_BREAK:
 		unused_obstacle_break(object);
@@ -107,7 +107,7 @@ void unused_obstacle_break_end(struct object *object)
 void unused_obstacle_start(struct object *object)
 {
 	vector_object_setup(object, unused_obstacle_setup);
-	object->x = 0x200u;
+	object->x = 512;
 	object->attributes = OBJECT_PRIORITY_1;
 	vector_queue_sound(SOUND_BOSS_CRIES);
 	object->state++;

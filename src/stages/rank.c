@@ -14,7 +14,7 @@
 /* Works out the game's rank (at most 31) from its terms, each frame of play. */
 void rank_update(void)
 {
-	ram.rank = 0u;
+	ram.rank = 0;
 	rank_count_frame();
 	rank_add_base();
 	rank_add_players();
@@ -23,8 +23,8 @@ void rank_update(void)
 	rank_check_frame_limit();
 	set_spawn_level();
 	hurry_up_timer();
-	if (ram.rank > 0x1Fu)
-		ram.rank = 0x1Fu;
+	if (ram.rank > 31)
+		ram.rank = 31;
 }
 
 /* Counts the frames toward the rank's next time step */
@@ -36,15 +36,13 @@ void rank_count_frame(void)
 /* Adds the difficulty's base (the attract's is 1) */
 void rank_add_base(void)
 {
-	uint8_t setting = 0;
-	const uint8_t *amounts = NULL;
+	uint8_t setting;
 
-	amounts = rank_base;
-	if (ram.in_attract != 0u)
-		setting = 1u;
+	if (ram.in_attract)
+		setting = 1;
 	else
 		setting = ram.difficulty_setting;
-	ram.rank += amounts[setting];
+	ram.rank += rank_base[setting];
 }
 
 /* Adds the term for the players in the game */
@@ -56,14 +54,12 @@ void rank_add_players(void)
 /* Raises the time step (up to 5) each time the scene's time passes, and adds it */
 void rank_add_time_step(void)
 {
-	if (ram.rank_frames < rank_step_times[ram.scene])
+	if (ram.rank_frames >= rank_step_times[ram.scene])
 	{
-		ram.rank += ram.rank_time_step;
-		return;
+		if (++ram.rank_time_step > 5)
+			ram.rank_time_step = 5;
+		ram.rank_frames = 0;
 	}
-	if (++ram.rank_time_step > 5u)
-		ram.rank_time_step = 5u;
-	ram.rank_frames = 0u;
 	ram.rank += ram.rank_time_step;
 }
 
@@ -81,37 +77,35 @@ void rank_check_frame_limit(void)
 /* Counts idle frames; after 256 puts in the HURRY UP */
 void hurry_up_timer(void)
 {
-	uint32_t slot_found = 0;
-	struct object *hurry_object = NULL;
-
 	ram.hurry_up_frames++;
-	if (ram.hurry_up_out != 0u)
-		ram.hurry_up_frames = 0u;
-	if (ram.enemies_entered != 0u)
-		ram.hurry_up_frames = 0u;
-	if (ram.stage_scrolls_on == 0u)
-		ram.hurry_up_frames = 0u;
-	if (ram.camera_x_held != 0u)
-		ram.hurry_up_frames = 0u;
-	if (ram.camera_y_held != 0u)
-		ram.hurry_up_frames = 0u;
-	if (ram.camera_x_speed != 0u)
-		ram.hurry_up_frames = 0u;
-	if (ram.hurry_up_frames < 0x100u)
+	if (ram.hurry_up_out)
+		ram.hurry_up_frames = 0;
+	if (ram.enemies_entered != 0)
+		ram.hurry_up_frames = 0;
+	if (!ram.stage_scrolls_on)
+		ram.hurry_up_frames = 0;
+	if (ram.camera_x_held)
+		ram.hurry_up_frames = 0;
+	if (ram.camera_y_held)
+		ram.hurry_up_frames = 0;
+	if (ram.camera_x_speed != 0)
+		ram.hurry_up_frames = 0;
+	if (ram.hurry_up_frames < 256)
 		return;
-	vector_find_free_slot(2u, &hurry_object, &slot_found);
-	ram.hurry_up_object = ADDRESS(hurry_object);
-	ram.hurry_up_out = 1u;
+	struct object *hurry_object;
+	vector_find_free_slot(2, &hurry_object);
+	set_hurry_up_object(hurry_object);
+	ram.hurry_up_out = true;
 	hurry_object->type = 8;
-	ram.hurry_up_frames = 0u;
+	ram.hurry_up_frames = 0;
 }
 
 /* The level of the spawns the stage puts in: the players less one, plus the difficulty (1 in the
    attract) */
 void set_spawn_level(void)
 {
-	ram.difficulty = (ram.player_count - 1u) & 3u;
-	if (ram.in_attract != 0u)
+	ram.difficulty = (ram.player_count - 1) & 3;
+	if (ram.in_attract)
 		ram.difficulty++;
 	else
 		ram.difficulty += ram.difficulty_setting;

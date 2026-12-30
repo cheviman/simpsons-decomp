@@ -14,7 +14,7 @@
 /* The bomb a goon throws: runs its state; a strike breaks it. */
 void goon_bomb(struct object *object, uint8_t state)
 {
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case GOON_BOMB_SET_UP:
 		goon_bomb_set_up(object);
@@ -28,8 +28,8 @@ void goon_bomb(struct object *object, uint8_t state)
 	case GOON_BOMB_EXPLOSION_END:
 		goon_bomb_explosion_end(object);
 		break;
-	case OBJECT_BEATEN & 0x7Fu:
-	case OBJECT_HURT & 0x7Fu:
+	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_HURT & 0x7F:
 		goon_bomb_broken(object);
 		break;
 	}
@@ -40,7 +40,7 @@ void goon_bomb(struct object *object, uint8_t state)
 /* Struck (state -1): runs its step. */
 void goon_bomb_broken(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case GOON_BOMB_BREAK:
 		goon_bomb_break(object);
@@ -72,13 +72,10 @@ void goon_bomb_break_end(struct object *object)
 /* A new bomb, thrown up and forward the way its thrower faces. */
 void goon_bomb_set_up(struct object *object)
 {
-	struct object *thrower = NULL;
-
 	vector_object_setup(object, goon_bomb_setup);
-	object->z_speed = 0x200;
-	object->x_speed = 0x200;
-	thrower = OBJECT(object->parent);
-	if ((thrower->attributes & OBJECT_FACES_LEFT) != 0u)
+	object->z_speed = PIXELS(2);
+	object->x_speed = PIXELS(2);
+	if (parent_of(object)->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->state++;
@@ -87,11 +84,11 @@ void goon_bomb_set_up(struct object *object)
 /* The bomb in the air: falls with gravity and on landing explodes, with a hit box and a sound. */
 void goon_bomb_fly(struct object *object)
 {
-	if (vector_apply_gravity(object) == 0u)
+	if (!vector_apply_gravity(object))
 		return;
 	object->x_speed = 0;
 	object->kind = KIND_SMITHERS;
-	object->animation = ANIMATION_RESTART | 0xAu;
+	object->animation = ANIMATION_RESTART | 10;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	vector_set_hit_box(object, goon_bomb_fly_box);
 	object->state++;

@@ -15,40 +15,37 @@
    players, the last one found. */
 struct object *enemy_target_nearest_player(struct object *object)
 {
-	int16_t distance = 0, x_distance = 0;
-	struct object *object_2 = NULL, *target = NULL;
-	uint8_t slots_left = 0;
-
-	if (ram.stage_player_count == 0u)
+	if (ram.stage_player_count == 0)
 	{
-		target = OBJECT(ram.nearest_player_found);
-		object->target = ADDRESS(target);
+		struct object *target = nearest_player_found();
+
+		set_target(object, target);
 		return target;
 	}
-	object_2 = OBJECT_NUMBER(0);
-	ram.nearest_player_distance = 0x7FFFu;
-	for (slots_left = 4u; slots_left != 0u; slots_left--)
+	struct object *player = OBJECT_NUMBER(0);
+	ram.nearest_player_distance = 0x7FFF;
+	for (uint8_t slots_left = 4; slots_left != 0; slots_left--)
 	{
-		if (object_2->flags != OBJECT_FREE)
+		if (player->flags != OBJECT_FREE)
 		{
-			distance = object->x - object_2->x;
-			if (distance < 0)
-				distance = -distance;
-			x_distance = distance;
-			distance = object->y - object_2->y;
+			int16_t x_distance = object->x - player->x;
+
+			if (x_distance < 0)
+				x_distance = -x_distance;
+			int16_t distance = object->y - player->y;
 			if (distance < 0)
 				distance = -distance;
 			distance += x_distance;
 			if ((uint16_t)distance < ram.nearest_player_distance)
 			{
 				ram.nearest_player_distance = distance;
-				ram.nearest_player_found = ADDRESS(object_2);
+				set_nearest_player_found(player);
 			}
 		}
-		object_2 = AFTER(object_2, 2);
+		player = AFTER(player, 2);
 	}
-	target = OBJECT(ram.nearest_player_found);
-	object->target = ADDRESS(target);
+	struct object *target = nearest_player_found();
+	set_target(object, target);
 	return target;
 }
 
@@ -63,117 +60,68 @@ uint8_t enemy_random(void)
    turn, and whether it stands close behind a target that faces away. */
 void enemy_look_at_target(struct object *object, struct object *target)
 {
-	int16_t dx = 0, dy = 0;
-
-	ram.target_left_bit = 0u;
-	object->target_direction = 0u;
-	dx = target->x - object->x;
+	ram.target_left_bit = 0;
+	object->target_direction = 0;
+	int16_t dx = target->x - object->x;
 	if (dx >= 0)
 		object->target_dx = dx;
 	else
 	{
 		object->target_dx = -dx;
-		object->target_direction = 0x40u;
-		ram.target_left_bit = 0x40u;
+		object->target_direction = TURN / 4;
+		ram.target_left_bit = 0x40;
 	}
-	dy = target->y - object->y;
+	int16_t dy = target->y - object->y;
 	if (dy >= 0)
 		object->target_dy = dy;
 	else
 	{
 		object->target_dy = -dy;
-		object->target_direction ^= 0xC0u;
+		object->target_direction ^= 0xC0;
 	}
-	if ((object->target_direction & 0x40u) != 0u)
+	if (object->target_direction & 0x40)
 	{
 		if (object->target_dy <= object->target_dx)
-			object->target_direction |= 0x20u;
+			object->target_direction |= 0x20;
 	}
-	else
-	{
-		if (object->target_dx < object->target_dy)
-		{
-			object->target_direction |= 0x20u;
-			if ((int8_t)((ram.target_left_bit ^ target->attributes) << 1) >= 0)
-			{
-				if (object->target_dy < 8u)
-				{
-					if (object->target_dx < 0x40u)
-					{
-						object->enemy.not_behind_target = 0u;
-						return;
-					}
-				}
-			}
-			object->enemy.not_behind_target = 0x80u;
-			return;
-		}
-	}
+	else if (object->target_dx < object->target_dy)
+		object->target_direction |= 0x20;
 	if ((int8_t)((ram.target_left_bit ^ target->attributes) << 1) >= 0)
 	{
-		if (object->target_dy < 8u)
+		if (object->target_dy < 8)
 		{
-			if (object->target_dx < 0x40u)
+			if (object->target_dx < 64)
 			{
-				object->enemy.not_behind_target = 0u;
+				object->enemy.not_behind_target = 0;
 				return;
 			}
 		}
 	}
-	object->enemy.not_behind_target = 0x80u;
+	object->enemy.not_behind_target = 0x80;
 }
 
-/* Finds the first of its behaviour's 4 attack ranges its target is in (within the range's depth and
-   between its least and most x distance): carry set, with the range's chance to attack. */
-void enemy_find_attack_range(struct object *object, const struct attack_range **p_range, uint8_t *p_distance_high, uint32_t *p_in_range)
+/* Gives the first of its behaviour's 4 attack ranges its target is in (within the range's depth and
+   between its least and most x distance), or NULL. */
+const struct attack_range *enemy_find_attack_range(struct object *object, const struct attack_range *range)
 {
-	const struct attack_range *range = *p_range;
-	uint32_t in_range = 0;
-	uint8_t distance_high = 0, x_distance = 0, distance_high_2 = 0, target_dx = 0, target_dy = 0;
-
-	target_dx = object->target_dx >> 8;
-	if (target_dx >= 1u)
+	if ((object->target_dx >> 8) >= 1)
+		return NULL;
+	if ((object->target_dy >> 8) >= 1)
+		return NULL;
+	uint8_t distance_high = 4;
+	for (;;)
 	{
-		in_range = 0u;
-		distance_high_2 = target_dx;
-	}
-	else
-	{
-		target_dy = object->target_dy >> 8;
-		if (target_dy >= 1u)
+		if (range->most_dy < (uint8_t)object->target_dy)
+			return NULL;
+		uint8_t x_distance = object->target_dx;
+		if (x_distance < range->least_dx || range->most_dx < x_distance)
 		{
-			in_range = 0u;
-			distance_high_2 = target_dy;
+			range++;
+			distance_high--;
+			if (distance_high != 0)
+				continue;
+			return NULL;
 		}
-		else
-		{
-			distance_high = 4u;
-			for (;;)
-			{
-				if (range->most_dy < (uint8_t)object->target_dy)
-				{
-					in_range = 0u;
-					distance_high_2 = distance_high;
-					break;
-				}
-				x_distance = object->target_dx;
-				if (x_distance < range->least_dx || range->most_dx < x_distance)
-				{
-					range++;
-					distance_high--;
-					if (distance_high != 0u)
-						continue;
-					in_range = 0u;
-					distance_high_2 = distance_high;
-					break;
-				}
-				in_range = 1u;
-				distance_high_2 = range->chance;
-				break;
-			}
-		}
+		return range;
 	}
-	*p_range = range;
-	*p_distance_high = distance_high_2;
-	*p_in_range = in_range;
 }

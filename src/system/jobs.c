@@ -15,23 +15,20 @@
    done). */
 void queue_job(uint8_t job, uint8_t argument)
 {
-	uint16_t queue_place = 0;
-	struct queued_job *job_slot_place = NULL;
-
-	if (job == 0u)
+	if (job == 0)
 		ram.layer_clear_pending++;
-	job_slot_place = QUEUED_JOB(ram.job_queue_write);
-	queue_place = ADDRESS(job_slot_place) + 2u;
+	struct queued_job *job_slot_place = job_queue_write();
+	struct queued_job *queue_place = AFTER(job_slot_place, 1);
 	job_slot_place->job = (job << 8) | argument;
-	if (queue_place >= ADDRESS(&ram.high_scores))
-		queue_place = ADDRESS(&ram.job_queue);
-	ram.job_queue_write = queue_place;
+	if (queued_job_number(queue_place) >= 30)
+		queue_place = QUEUED_JOB_NUMBER(0);
+	set_job_queue_write(queue_place);
 }
 
 /* Queues the sound command D, unless it is FFFF or the attract runs with its sound off. */
 void queue_sound(uint16_t command)
 {
-	if (command == SOUND_NONE || (ram.in_attract != 0u && ram.attract_sound == 0u))
+	if (command == SOUND_NONE || (ram.in_attract && !ram.attract_sound))
 		return;
 	queue_sound_always(command);
 }
@@ -39,7 +36,7 @@ void queue_sound(uint16_t command)
 /* Queues the sound command D, unless it is FFFF or the attract runs. */
 void queue_sound_unless_attract(uint16_t command)
 {
-	if (command == SOUND_NONE || ram.in_attract != 0u)
+	if (command == SOUND_NONE || ram.in_attract)
 		return;
 	queue_sound_always(command);
 }
@@ -47,24 +44,21 @@ void queue_sound_unless_attract(uint16_t command)
 /* Queues the sound command D unless it is FFFF. */
 void queue_sound_always(uint16_t command)
 {
-	uint16_t queue_place = 0;
-	struct queued_sound *sound_slot_place = NULL;
-
 	if (command == SOUND_NONE)
 		return;
-	sound_slot_place = QUEUED_SOUND(ram.sound_queue_write);
-	queue_place = ADDRESS(sound_slot_place) + 2u;
+	struct queued_sound *sound_slot_place = sound_queue_write();
+	struct queued_sound *queue_place = AFTER(sound_slot_place, 1);
 	sound_slot_place->command = command;
-	if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
-		queue_place = ADDRESS(&ram.sound_queue);
-	ram.sound_queue_write = queue_place;
+	if (queued_sound_number(queue_place) >= 30)
+		queue_place = QUEUED_SOUND_NUMBER(0);
+	set_sound_queue_write(queue_place);
 }
 
 /* Job 0: clears the tile layers B names (0 all, 1 the text layer, 2 layer A, 3 layer B) and marks the
    clears done. */
 void job_clear_screen(uint8_t layers_to_clear)
 {
-	switch (layers_to_clear & 0x7Fu)
+	switch (layers_to_clear & 0x7F)
 	{
 	case JOB_CLEAR_ALL_LAYERS:
 		job_clear_all_layers();
@@ -79,7 +73,7 @@ void job_clear_screen(uint8_t layers_to_clear)
 		job_clear_layer_b();
 		break;
 	}
-	ram.layer_clear_pending = 0u;
+	ram.layer_clear_pending = 0;
 }
 
 /* Clears the three tile layers (job 0 with B 0). */

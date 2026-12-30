@@ -14,7 +14,7 @@
 /* Runs one of stage 7's boss' four helpers by its state: waits, moves as the boss says, or throws. */
 void stage_7_boss_helper_update(struct object *object)
 {
-	switch (object->state & 0x7Fu)
+	switch (object->state & 0x7F)
 	{
 	case STAGE_7_BOSS_HELPER_IDLE:
 		stage_7_boss_helper_idle();
@@ -42,7 +42,7 @@ void stage_7_boss_helper_idle(void)
 /* Stage 7's boss' helper moving (states 1 to 6), by its step. */
 void stage_7_boss_helper_move(struct object *object)
 {
-	switch (object->action & 0x7Fu)
+	switch (object->action & 0x7F)
 	{
 	case STAGE_7_BOSS_HELPER_START_MOVE:
 		stage_7_boss_helper_start_move(object);
@@ -58,37 +58,33 @@ void stage_7_boss_helper_move(struct object *object)
 void stage_7_boss_helper_start_move(struct object *object)
 {
 	object->x_speed = stage_7_boss_helper_speeds[object->state - 1];
-	object->stage_7_boss_helper.distance = 0u;
-	object->stage_7_boss_helper.target &= 0xFFu;
+	object->stage_7_boss_helper.distance = 0;
+	object->stage_7_boss_helper.distance_fraction = 0;
 	object->action++;
 }
 
 /* Stage 7's boss' helper: moves until it has gone the state's distance, then waits. */
 void stage_7_boss_helper_moving(struct object *object)
 {
-	const uint16_t *distance = NULL;
-	uint16_t distance_gone = 0;
-	int16_t signed_distance = 0;
-	uint32_t moved_distance = 0;
+	const uint16_t *distance = &stage_7_boss_helper_distances[object->state - 1];
+	uint32_t moved_distance = ((object->stage_7_boss_helper.distance << 8) | object->stage_7_boss_helper.distance_fraction) + object->x_speed;
 
-	distance = &stage_7_boss_helper_distances[object->state - 1];
-	moved_distance = ((object->stage_7_boss_helper.distance << 8) | (object->stage_7_boss_helper.target >> 8)) + object->x_speed;
 	object->stage_7_boss_helper.distance = moved_distance >> 8;
-	object->stage_7_boss_helper.target = (object->stage_7_boss_helper.target & 0xFFu) | ((moved_distance & 0xFFu) << 8);
-	signed_distance = ((moved_distance >> 8) & 0xFF00u) | (uint8_t)(moved_distance >> 8);
-	distance_gone = signed_distance < 0 ? -signed_distance : signed_distance;
+	object->stage_7_boss_helper.distance_fraction = moved_distance;
+	int16_t signed_distance = moved_distance >> 8;
+	uint16_t distance_gone = signed_distance < 0 ? -signed_distance : signed_distance;
 	if (distance_gone == *distance)
 	{
 		object->x_speed = 0;
 		object->state = STAGE_7_BOSS_HELPER_IDLE;
-		object->action = 0u;
+		object->action = 0;
 	}
 }
 
 /* Stage 7's boss' helper throwing (state 7), by its step. */
 void stage_7_boss_helper_attack(struct object *object)
 {
-	switch (object->action & 0x7Fu)
+	switch (object->action & 0x7F)
 	{
 	case STAGE_7_BOSS_HELPER_THROW_START:
 		stage_7_boss_helper_throw_start(object);
@@ -104,17 +100,17 @@ void stage_7_boss_helper_attack(struct object *object)
 void stage_7_boss_helper_throw_start(struct object *object)
 {
 	vector_queue_sound(SOUND_DOOR_OPENS);
-	object->animation = (object->animation - 3u) | ANIMATION_RESTART;
+	object->animation = (object->animation - 3) | ANIMATION_RESTART;
 	object->action++;
 }
 
 /* Stage 7's boss' helper: when the throw's animation ends, goes back to waiting. */
 void stage_7_boss_helper_throw_end(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_ENDED) != 0u)
+	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation -= 0x7Du;
+		object->animation -= 125;
 		object->state = STAGE_7_BOSS_HELPER_IDLE;
-		object->action = 0u;
+		object->action = 0;
 	}
 }

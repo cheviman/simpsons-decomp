@@ -14,8 +14,8 @@
 /* Step 12, bonus stage 2, by step_phase, the gauges hidden */
 void step_bonus_2(void)
 {
-	ram.gauges_shown = 0u;
-	switch (ram.step_phase & 0x7Fu)
+	ram.gauges_shown = false;
+	switch (ram.step_phase & 0x7F)
 	{
 	case BONUS_2_SETUP:
 		bonus_2_setup();
@@ -42,14 +42,8 @@ void step_bonus_2(void)
    scene, the tile layers' clear queued */
 void bonus_2_setup(void)
 {
-	scroll_layer_a_by_lines(0u);
-	clear_sprites();
-	queue_job(0u, 0u);
-	reset_for_stage();
-	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF82u);
-	set_scroll_x(0xFFF0u);
-	set_scroll_y(0u);
+	scroll_layer_a_by_lines(false);
+	bonus_clear_for_setup();
 	set_step_scene();
 	ram.step_phase++;
 }
@@ -58,16 +52,12 @@ void bonus_2_setup(void)
    frames. */
 void bonus_2_draw(void)
 {
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	ram.map_scene = MAP_BONUS_2;
-	ram.map_area = 0u;
-	set_area_tile_banks();
-	blank_screen();
-	draw_layer_columns(0u, 0x26u);
-	draw_layer_columns(1u, 0x26u);
-	ram.layer_a_scroll_y = 0xFF30u;
-	ram.scene_timer = 0x180u;
+	draw_map_screen();
+	ram.layer_a_scroll_y = -208;
+	ram.scene_timer = 384;
 	ram.step_phase++;
 }
 
@@ -75,26 +65,17 @@ void bonus_2_draw(void)
    are cleared and the bonus stage's playing area is drawn. */
 void bonus_2_intro_phase(void)
 {
-	if (check_skip(0xD0u) == 0u)
+	if (!check_skip(208))
 	{
 		show_screen();
-		if (--ram.scene_timer != 0u)
+		if (--ram.scene_timer != 0)
 		{
-			ram.window_bank = BONUS_DATA;
 			bonus_2_intro();
 			update_players();
 			return;
 		}
 	}
-	clear_objects();
-	blank_screen();
-	clear_layer_b();
-	set_scroll_x(0xFFF0u);
-	set_scroll_y(0u);
-	ram.map_area = 1u;
-	set_area_tile_banks();
-	draw_layer_columns(0u, 0x26u);
-	show_screen();
+	bonus_draw_playing_area();
 	queue_sound_always(SOUND_STOP);
 	ram.step_phase++;
 }
@@ -102,7 +83,6 @@ void bonus_2_intro_phase(void)
 /* A frame of bonus stage 2's game. */
 void bonus_2_run(void)
 {
-	ram.window_bank = BONUS_DATA;
 	bonus_2_contest();
 	update_players();
 }
@@ -110,11 +90,10 @@ void bonus_2_run(void)
 /* Waits 64 frames after bonus stage 2's game, then notes stage_players */
 void bonus_2_wait(void)
 {
-	ram.step_timer += 0x100u;
-	if ((ram.step_timer >> 8) == 0x40u)
+	if (++ram.step_wait == 64)
 	{
 		ram.players_present = ram.players_playing;
-		ram.step_timer &= 0xFFu;
+		ram.step_wait = 0;
 		ram.step_phase++;
 	}
 }
@@ -122,25 +101,24 @@ void bonus_2_wait(void)
 /* Bonus stage 2's end scene, which a button skips after 192 frames; then goes to the next game step. */
 void bonus_2_end_phase(void)
 {
-	if (check_skip(0xC0u))
+	if (check_skip(192))
 	{
 		ram.game_step++;
 		ram.step_phase = STAGE_7_SETUP;
-		ram.step_subphase = 0u;
-		ram.step_countdown = 0u;
+		ram.step_subphase = 0;
+		ram.step_countdown = 0;
 	}
 	else
 	{
-		ram.scene_running = 1u;
+		ram.scene_running = 1;
 		ram.window_bank = SCENES_DATA;
 		post_bonus_2_scene();
-		if (ram.scene_running == 0u)
+		if (!ram.scene_running)
 		{
 			ram.game_step++;
 			ram.step_phase = STAGE_7_SETUP;
-			ram.step_subphase = 0u;
-			ram.step_countdown = 0u;
-			return;
+			ram.step_subphase = 0;
+			ram.step_countdown = 0;
 		}
 	}
 }

@@ -14,8 +14,8 @@
 /* The game over phase, by game_step, the gauges hidden */
 void game_over_phase(void)
 {
-	ram.gauges_shown = 0u;
-	switch (ram.game_step & 0x7Fu)
+	ram.gauges_shown = false;
+	switch (ram.game_step & 0x7F)
 	{
 	case GAME_OVER_START:
 		game_over_start();
@@ -33,30 +33,29 @@ void game_over_phase(void)
    screen darkened */
 void game_over_start(void)
 {
-	queue_job(0u, 1u);
-	fill_bytes(palette_jobs, 0u, 0x200u);
+	queue_job(0, 1);
+	memset(ram.palette_job_slots, 0, sizeof(ram.palette_job_slots));
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0xBu);
+	palette_request(11);
 	ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-	palette_request(0x1E80u);
+	palette_request((0x1E << 8) | 128);
 	ram.game_step++;
 }
 
 /* Once the fixed layer is clear, shows GAME OVER for scene_timer's 384 frames */
 void game_over_show(void)
 {
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
-	ram.window_bank = GAUGES_DATA;
 	game_over_draw();
-	ram.scene_timer = 0x180u;
+	ram.scene_timer = 384;
 	ram.game_step++;
 }
 
 /* Waits for scene_timer, then the game's end */
 void game_over_wait(void)
 {
-	if (--ram.scene_timer != 0u)
+	if (--ram.scene_timer != 0)
 		return;
 	game_finish();
 }
@@ -65,23 +64,17 @@ void game_over_wait(void)
    in, else the game's end */
 void game_finish(void)
 {
-	uint32_t in_high_scores = 0;
-	uint16_t score = 0;
-	struct word_variable *score_address = NULL;
-
-	scroll_layer_a_by_lines(0u);
+	scroll_layer_a_by_lines(false);
 	clear_sprites();
 	clear_tile_layers();
-	score_address = WORD_VARIABLE(ADDRESS(&ram.marge_score));
-	for (ram.finish_scores_left = 4u; ram.finish_scores_left != 0u; ram.finish_scores_left--)
+	struct word_variable *score_address = WORD_VARIABLE(ADDRESS(&ram.marge_score));
+	for (ram.finish_scores_left = 4; ram.finish_scores_left != 0; ram.finish_scores_left--)
 	{
-		score = score_address->value;
-		high_score_rank(&score, &in_high_scores);
-		if (in_high_scores)
+		if (high_score_rank(score_address->value))
 		{
 			reset_for_stage();
 			ram.mode_phase = NAME_ENTRY_PHASE;
-			ram.game_step = 0u;
+			ram.game_step = 0;
 			return;
 		}
 		score_address = AFTER(score_address, 4);

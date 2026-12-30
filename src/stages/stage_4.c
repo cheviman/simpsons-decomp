@@ -14,7 +14,7 @@
 /* Step 8, stage 4 (Moe's Tavern), by step_phase */
 void step_stage_4(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_4_SETUP:
 		stage_4_setup();
@@ -48,12 +48,11 @@ void step_stage_4(void)
    its stage entry and the step's scene */
 void stage_4_setup(void)
 {
-	ram.gauges_shown = 0u;
+	ram.gauges_shown = false;
 	clear_tile_layers();
 	clear_sprites();
 	reset_for_stage();
 	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
 	ram.stage_record_entry = stage_slots[5].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -62,7 +61,6 @@ void stage_4_setup(void)
 /* Runs stage 4's title card. */
 void stage_4_title(void)
 {
-	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -70,25 +68,13 @@ void stage_4_title(void)
    spawns and objects, stage_players */
 void stage_4_begin(void)
 {
-	set_scroll_x(0u);
-	set_scroll_y(0u);
+	set_scroll_x(0);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xE87u);
+	palette_request(0xE87);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0x3Cu);
-	play_stage_music();
-	blank_screen();
-	ram.map_scene = MAP_STAGE_4;
-	ram.map_area = 0u;
-	set_area_tile_banks();
-	draw_layer_columns(0u, 0x2Cu);
-	draw_layer_columns_with_floor_map(1u, 0x2Cu);
-	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
-	scene_load_story_settings();
-	show_screen();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
+	palette_request(60);
+	stage_draw_and_start(MAP_STAGE_4);
 }
 
 /* Stage 4's opening, its scene's routine */
@@ -100,13 +86,7 @@ void stage_4_opening(void)
 /* A frame of stage 4's play; when boss_arrived is set the music moves to the stage's next part */
 void stage_4_play(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* Stage 4 over: the enemies cleared */
@@ -118,24 +98,20 @@ void stage_4_over(void)
 /* Stage 4's players leaving */
 void stage_4_exit(void)
 {
-	uint32_t players_out = 0;
-
-	stage_players_exit(&players_out);
+	stage_players_exit();
 }
 
 /* Runs stage 4's closing story script for the actor until it clears scene_running, then stops the sound,
    clears the sprites and moves to the next game step. */
 void stage_4_end_phase(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	run_list_1_objects();
 	run_child_objects();
-	ram.window_bank = STORIES_DATA;
 	story_stage_4_end();
 	check_collisions();
-	if (ram.scene_running != 0u)
+	if (ram.scene_running)
 	{
-		ram.window_bank = STAGES_DATA;
 		stage_scroll();
 		update_players();
 		return;
@@ -144,6 +120,6 @@ void stage_4_end_phase(void)
 	clear_sprites();
 	ram.game_step++;
 	ram.step_phase = STAGE_5_SETUP;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 }

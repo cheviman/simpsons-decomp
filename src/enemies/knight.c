@@ -14,7 +14,7 @@
 /* The knight beaten in its first form, by its action_step: it falls and comes back as its fighting kind. */
 void knight_lose_first_form(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case KNIGHT_FALL:
 		knight_fall(object);
@@ -29,20 +29,14 @@ void knight_lose_first_form(struct object *object)
    and sends it off to a side. */
 void knight_fall(struct object *object)
 {
-	struct object *ignored_object_2 = NULL;
-	uint32_t landed = 0;
-	struct object *target_player = NULL;
-
 	object->x_speed = 0;
 	object->y_speed = 0;
-	landed = vector_apply_gravity(object);
-	if (landed == 0u)
+	if (!vector_apply_gravity(object))
 		return;
-	vector_spawn_child(object, &ignored_object_2, &landed, knight_fall_child);
-	object->animation = ANIMATION_RESTART | 8u;
+	vector_spawn_child(object, knight_fall_child);
+	object->animation = ANIMATION_RESTART | 8;
 	object->action_step++;
-	target_player = OBJECT(object->target);
-	vector_enemy_leave_side(object, target_player);
+	vector_enemy_leave_side(object, target_of(object));
 }
 
 /* When that animation ends, the knight takes its fighting kind (fighting_kind) with one vitality point
@@ -55,11 +49,11 @@ void knight_get_up(struct object *object)
 		object->animation = ANIMATION_RESTART;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state = ENEMY_THINK;
-		object->vitality = 1u;
-		object->action = 0u;
-		object->action_step = 0u;
-		object->parameter = 0u;
-		object->knight.first_form = 0u;
+		object->vitality = 1;
+		object->action = 0;
+		object->action_step = 0;
+		object->parameter = 0;
+		object->knight.first_form = 0;
 	}
 }
 
@@ -68,27 +62,24 @@ void knight_get_up(struct object *object)
    once. */
 void knight_setup(struct object *object)
 {
-	const struct knight_entrance *entrance = NULL;
-	uint8_t parameter = 0;
-
 	vector_object_setup(object, knight_object_setup);
-	object->knight.vanishes = 1u;
+	object->knight.vanishes = 1;
 	object->knight.first_form++;
 	object->behaviour = data_place(knight_behaviour);
-	object->retarget_time = 0x10u;
+	object->retarget_time = 16;
 	object->floor_z = 0;
-	entrance = knight_entrances;
-	parameter = object->parameter;
-	if ((parameter & 0x80u) == 0u)
+	const struct knight_entrance *entrance = knight_entrances;
+	uint8_t parameter = object->parameter;
+	if (!(parameter & 0x80))
 	{
 		entrance += parameter;
 		object->knight.fighting_kind = entrance->kind;
-		object->parameter = 0u;
+		object->parameter = 0;
 		object->state = ENEMY_THINK;
 		return;
 	}
 	object->flags = OBJECT_HIDDEN;
-	entrance += object->parameter & 0x7Fu;
+	entrance += object->parameter & 0x7F;
 	object->timer = entrance->wait;
 	object->kind = entrance->entrance_kind;
 	object->knight.fighting_kind = entrance->kind;
@@ -99,7 +90,7 @@ void knight_setup(struct object *object)
 /* The knight's way in, by its action_step (knight_entrance_styles gives where it starts). */
 void knight_come_in(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case KNIGHT_CHOOSE_ENTRANCE:
 		knight_choose_entrance(object);
@@ -142,23 +133,32 @@ void knight_come_in(struct object *object)
 /* Takes the step the knight's way in starts at and its slowdown from knight_entrance_styles. */
 void knight_choose_entrance(struct object *object)
 {
-	object->action_step = knight_entrance_styles[object->parameter & 0x7Fu].step;
-	object->knight.entrance_slowdown = knight_entrance_styles[object->parameter & 0x7Fu].slowdown;
-	object->parameter = 0u;
+	object->action_step = knight_entrance_styles[object->parameter & 0x7F].step;
+	object->knight.entrance_slowdown = knight_entrance_styles[object->parameter & 0x7F].slowdown;
+	object->parameter = 0;
+}
+
+/* Counts the knight's wait down; when it is over the knight appears in front, big, with a sound. True while
+   it waits. */
+static bool knight_waits_to_jump_in(struct object *object)
+{
+	if (--object->timer != 0)
+		return true;
+	vector_queue_sound(SOUND_FALL);
+	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
+	object->zoom_x = NORMAL_SIZE * 2;
+	object->zoom_y = NORMAL_SIZE * 2;
+	object->attributes = OBJECT_PRIORITY_2;
+	return false;
 }
 
 /* After its wait, the knight jumps in from the front, drawn big, with a sound. */
 void knight_jump_in(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (knight_waits_to_jump_in(object))
 		return;
-	vector_queue_sound(SOUND_FALL);
-	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	object->zoom_x = 0x80u;
-	object->zoom_y = 0x80u;
-	object->attributes = OBJECT_PRIORITY_2;
-	object->x_speed = 0x80;
-	object->z_speed = 0x300;
+	object->x_speed = PIXELS(1) / 2;
+	object->z_speed = PIXELS(3);
 	object->action_step++;
 }
 
@@ -166,13 +166,29 @@ void knight_jump_in(struct object *object)
 void knight_jump_rise(struct object *object)
 {
 	knight_shrink(object);
-	object->z_speed -= 0x10u;
+	object->z_speed -= PIXELS(1) / 16;
 	if (object->z_speed < 0)
 	{
-		object->y_speed = -0x80;
+		object->y_speed = -PIXELS(1) / 2;
 		object->attributes = OBJECT_PRIORITY_1;
 		object->action_step++;
 	}
+}
+
+/* Pulls the knight down until it lands with a sound, then lets it be hit and fight. */
+static void knight_fall_to_fight(struct object *object)
+{
+	object->z_speed -= PIXELS(1) / 8;
+	if (!vector_check_landing(object))
+		return;
+	vector_queue_sound(SOUND_THUD);
+	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
+	object->x_speed = 0;
+	object->y_speed = 0;
+	object->z_speed = 0;
+	object->action = 0;
+	object->action_step = 0;
+	object->state++;
 }
 
 /* Shrinks the knight and pulls it down until it lands with a sound, then makes it hittable and lets it
@@ -180,26 +196,13 @@ void knight_jump_rise(struct object *object)
 void knight_jump_land(struct object *object)
 {
 	knight_shrink(object);
-	object->z_speed -= 0x20u;
-	if (vector_check_landing(object) == 0u)
-		return;
-	vector_queue_sound(SOUND_THUD);
-	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	object->x_speed = 0;
-	object->y_speed = 0;
-	object->z_speed = 0;
-	object->action = 0u;
-	object->action_step = 0u;
-	object->state++;
+	knight_fall_to_fight(object);
 }
 
-/* Shrinks the jumping knight by a step each frame until it is back to its normal size. */
-void knight_shrink(struct object *object)
+/* Shows an enemy that comes down from the front at its zoom, or plain once it is back to its size. */
+void show_coming_down(struct object *object, uint8_t zoom)
 {
-	uint8_t zoom = 0;
-
-	zoom = object->zoom_x - 1u;
-	if (zoom < 0x40u)
+	if (zoom < NORMAL_SIZE)
 		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	else
 	{
@@ -207,6 +210,12 @@ void knight_shrink(struct object *object)
 		object->zoom_y = zoom;
 		object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
 	}
+}
+
+/* Shrinks the jumping knight by a step each frame until it is back to its normal size. */
+void knight_shrink(struct object *object)
+{
+	show_coming_down(object, object->zoom_x - 1);
 }
 
 /* Shows the knight that walks in from the right. */
@@ -220,12 +229,12 @@ void knight_walk_in_start(struct object *object)
 /* When the scroll brings the knight on, walks it in from the right toward the front for 32 frames. */
 void knight_walk_in(struct object *object)
 {
-	if (object->x < 0x160u)
+	if (object->x < 352)
 	{
-		object->x_speed = -0x40;
-		object->y_speed = -0x80;
-		object->animation = ANIMATION_RESTART | 1u;
-		object->timer = 0x20u;
+		object->x_speed = -PIXELS(1) / 4;
+		object->y_speed = -PIXELS(1) / 2;
+		object->animation = ANIMATION_RESTART | 1;
+		object->timer = 32;
 		object->action_step++;
 	}
 }
@@ -233,7 +242,7 @@ void knight_walk_in(struct object *object)
 /* Counts the walk down, then makes the knight hittable and lets it fight. */
 void knight_walk_in_end(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state = ENEMY_THINK;
@@ -243,29 +252,19 @@ void knight_walk_in_end(struct object *object)
 /* After its wait, the knight jumps in from the front straight up, big, with a sound. */
 void knight_jump_in_straight(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (knight_waits_to_jump_in(object))
 		return;
-	vector_queue_sound(SOUND_FALL);
-	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	object->zoom_x = 0x80u;
-	object->zoom_y = 0x80u;
-	object->attributes = OBJECT_PRIORITY_2;
-	object->z_speed = 0x300;
+	object->z_speed = PIXELS(3);
 	object->action_step++;
 }
 
 /* After its wait, the knight leaps in from the front fast across, big, with a sound. */
 void knight_leap_in(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (knight_waits_to_jump_in(object))
 		return;
-	vector_queue_sound(SOUND_FALL);
-	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	object->zoom_x = 0x80u;
-	object->zoom_y = 0x80u;
-	object->attributes = OBJECT_PRIORITY_2;
-	object->x_speed = 0x400;
-	object->z_speed = 0x200;
+	object->x_speed = PIXELS(4);
+	object->z_speed = PIXELS(2);
 	object->action_step++;
 }
 
@@ -273,12 +272,12 @@ void knight_leap_in(struct object *object)
 void knight_leap_rise(struct object *object)
 {
 	knight_shrink(object);
-	object->x_speed -= 0x10u;
-	object->z_speed -= 0x10u;
+	object->x_speed -= PIXELS(1) / 16;
+	object->z_speed -= PIXELS(1) / 16;
 	if (object->z_speed >= 0)
 		return;
 	vector_queue_sound(SOUND_THUD);
-	object->y_speed = -0x80;
+	object->y_speed = -PIXELS(1) / 2;
 	object->attributes = OBJECT_PRIORITY_1;
 	object->action_step++;
 }
@@ -289,23 +288,13 @@ void knight_leap_land(struct object *object)
 {
 	knight_shrink(object);
 	object->x_speed -= object->knight.entrance_slowdown;
-	object->z_speed -= 0x20u;
-	if (vector_check_landing(object) == 0u)
-		return;
-	vector_queue_sound(SOUND_THUD);
-	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	object->x_speed = 0;
-	object->y_speed = 0;
-	object->z_speed = 0;
-	object->action = 0u;
-	object->action_step = 0u;
-	object->state++;
+	knight_fall_to_fight(object);
 }
 
 /* Starts the knight's blow, turned to its player. */
 void knight_strike_start(struct object *object)
 {
-	object->animation = ANIMATION_RESTART | 0x10u;
+	object->animation = ANIMATION_RESTART | 16;
 	object->action_step++;
 	face_target(object);
 }
@@ -313,7 +302,7 @@ void knight_strike_start(struct object *object)
 /* On the blow's marked frame, gives the knight its attacking hit box. */
 void knight_strike_hit(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_MARK) == 0u)
+	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	vector_set_hit_box(object, knight_strike_hit_box);
 	object->action_step++;
@@ -323,9 +312,9 @@ void knight_strike_hit(struct object *object)
 /* When the blow ends, gives the knight back its plain hit box and ends the action. */
 void knight_strike_end(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	vector_set_hit_box(object, knight_body_box);
 	object->state = ENEMY_THINK;
-	object->timer = 0u;
+	object->timer = 0;
 }

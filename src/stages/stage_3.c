@@ -14,7 +14,7 @@
 /* Step 6, stage 3's first part (the forest, map scene 86), by step_phase */
 void step_stage_3_forest(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_3_FOREST_SETUP:
 		stage_3_forest_setup();
@@ -51,12 +51,7 @@ void step_stage_3_forest(void)
    stopped, its stage entry and the step's scene */
 void stage_3_forest_setup(void)
 {
-	ram.gauges_shown = 0u;
-	clear_sprites();
-	clear_tile_layers();
-	reset_for_stage();
-	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
+	stage_clear_for_setup();
 	ram.stage_record_entry = stage_slots[3].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -65,7 +60,6 @@ void stage_3_forest_setup(void)
 /* Runs the title card of stage 3's forest. */
 void stage_3_forest_title(void)
 {
-	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -73,25 +67,13 @@ void stage_3_forest_title(void)
    its spawns and objects, stage_players */
 void stage_3_forest_begin(void)
 {
-	set_scroll_x(0u);
-	set_scroll_y(0u);
+	set_scroll_x(0);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF85u);
+	palette_request(0xF85);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0u);
-	play_stage_music();
-	blank_screen();
-	ram.map_scene = MAP_FOREST;
-	ram.map_area = 0u;
-	set_area_tile_banks();
-	draw_layer_columns(0u, 0x2Cu);
-	draw_layer_columns_with_floor_map(1u, 0x2Cu);
-	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
-	scene_load_story_settings();
-	show_screen();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
+	palette_request(0);
+	stage_draw_and_start(MAP_FOREST);
 }
 
 /* The forest's opening, its scene's routine */
@@ -105,12 +87,12 @@ void stage_3_forest_opening(void)
 void stage_3_forest_play(void)
 {
 	stage_play_frame();
-	if (ram.stage_cue == 0u)
+	if (!ram.stage_cue)
 		return;
-	ram.stage_cue_timer = 8u;
+	ram.stage_cue_timer = 8;
 	ram.palette_request_kind = PALETTE_REQUEST_WHITE_FLASH;
-	palette_request(0xE08u);
-	draw_tile_picture(0u);
+	palette_request((0xE << 8) | 8);
+	draw_tile_picture(0);
 	clear_list_1_objects();
 	ram.step_phase++;
 }
@@ -120,24 +102,24 @@ void stage_3_forest_play(void)
 void stage_3_forest_cleared(void)
 {
 	stage_play_frame();
-	if (ram.stage_cue != 0u)
+	if (ram.stage_cue)
 	{
-		if (--ram.stage_cue_timer != 0u)
+		if (--ram.stage_cue_timer != 0)
 		{
-			if (ram.boss_beaten != 0u)
+			if (ram.boss_beaten)
 			{
-				ram.players_stop_request = 1u;
+				ram.players_stop_request = 1;
 				ram.step_phase++;
 			}
 			update_players();
 			return;
 		}
-		draw_tile_picture(0x80u);
-		ram.stage_cue = 0u;
+		draw_tile_picture(0x80);
+		ram.stage_cue = false;
 	}
-	if (ram.boss_beaten != 0u)
+	if (ram.boss_beaten)
 	{
-		ram.players_stop_request = 1u;
+		ram.players_stop_request = 1;
 		ram.step_phase++;
 	}
 	update_players();
@@ -155,9 +137,7 @@ void stage_3_forest_over(void)
 /* The forest's players leaving, with the hits */
 void stage_3_forest_exit(void)
 {
-	uint32_t players_out = 0;
-
-	stage_players_exit(&players_out);
+	stage_players_exit();
 	check_collisions();
 	update_players();
 }
@@ -166,11 +146,11 @@ void stage_3_forest_exit(void)
    sound stopped, the sprites cleared and the next step (the cemetery) */
 void stage_3_forest_end_phase(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	run_list_1_objects();
 	run_child_objects();
 	run_stage_event();
-	if (ram.scene_running != 0u)
+	if (ram.scene_running)
 	{
 		check_collisions();
 		update_players();
@@ -186,8 +166,8 @@ void stage_3_forest_end_phase(void)
 /* The end of stage_3_forest_end_phase: step_subphase cleared, the hits and the players' handling */
 void stage_3_forest_end_phase_tail(void)
 {
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 	check_collisions();
 	update_players();
 }
@@ -195,7 +175,7 @@ void stage_3_forest_end_phase_tail(void)
 /* Step 7, stage 3's second part (the Springfield Discount Cemetery, map scene 87), by step_phase */
 void step_stage_3_cemetery(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_3_CEMETERY_SETUP:
 		stage_3_cemetery_setup();
@@ -230,7 +210,6 @@ void stage_3_cemetery_setup(void)
 	clear_tile_layers();
 	reset_for_stage();
 	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
 	ram.stage_record_entry = stage_slots[4].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -240,34 +219,27 @@ void stage_3_cemetery_setup(void)
    both layers, in_cemetery set, its spawns and objects and the players present. */
 void stage_3_cemetery_begin(void)
 {
-	set_scroll_x(0x10u);
-	set_scroll_y(0u);
+	set_scroll_x(16);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0x880u);
+	palette_request(0x880);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF86u);
+	palette_request(0xF86);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0x15u);
+	palette_request(21);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0x3Bu);
-	ram.window_bank = STAGES_DATA;
+	palette_request(59);
 	stage_start_colour_cycles();
 	play_stage_music();
-	ram.floor_map = 0xFFu;
-	copy_bytes(ADDRESS(&ram.floor_map) + 1u, ADDRESS(&ram.floor_map), LAYER_TILES - 1u);
+	memset(ram.floor_map, 0xFF, sizeof(ram.floor_map));
 	blank_screen();
 	ram.map_scene = MAP_CEMETERY;
-	ram.map_area = 0u;
+	ram.map_area = 0;
 	set_area_tile_banks();
-	draw_layer_columns(0u, 0x26u);
-	draw_layer_columns_with_floor_map(1u, 0x26u);
-	ram.in_cemetery = 1u;
-	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
-	scene_load_story_settings();
-	show_screen();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
+	draw_layer_columns(0, 38);
+	draw_layer_columns_with_floor_map(1, 38);
+	ram.in_cemetery = true;
+	stage_start_play();
 }
 
 /* The cemetery's opening, its scene's routine */
@@ -279,13 +251,7 @@ void stage_3_cemetery_opening(void)
 /* A frame of the cemetery's play; when boss_arrived is set the music moves to the stage's next part */
 void stage_3_cemetery_play(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* The cemetery over: the enemies cleared */
@@ -297,33 +263,25 @@ void stage_3_cemetery_over(void)
 /* The cemetery's players leaving */
 void stage_3_cemetery_exit(void)
 {
-	uint32_t players_out = 0;
-
-	stage_players_exit(&players_out);
+	stage_players_exit();
 }
 
 /* Runs stage 3's closing story script for the actor until it clears scene_running, then stops the sound
    and moves to the next game step. */
 void stage_3_cemetery_end_phase(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	run_list_1_objects();
 	run_child_objects();
-	ram.window_bank = STORIES_DATA;
 	story_stage_3_end();
-	if (ram.scene_running != 0u)
+	if (!ram.scene_running)
 	{
-		ram.window_bank = STAGES_DATA;
-		stage_scroll();
-		update_players();
-		return;
+		queue_sound_always(SOUND_STOP);
+		ram.game_step++;
+		ram.step_phase = STAGE_4_SETUP;
+		ram.step_subphase = 0;
+		ram.step_countdown = 0;
 	}
-	queue_sound_always(SOUND_STOP);
-	ram.game_step++;
-	ram.step_phase = STAGE_4_SETUP;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }

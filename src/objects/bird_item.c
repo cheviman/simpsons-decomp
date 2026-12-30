@@ -15,23 +15,20 @@
 void bird_item_start(struct object *object)
 {
 	vector_object_setup(object, bird_item_setup);
-	object->z = -0x80;
+	object->z = -128;
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_2;
-	object->z_speed = 0xC0;
+	object->z_speed = PIXELS(3) / 4;
 	object->state++;
 }
 
 /* Rises until 112 pixels over the floor, then starts down at 1 pixel a frame for 48 frames. */
 void bird_item_rise(struct object *object)
 {
-	int16_t z = 0;
-
-	z = object->z;
-	if (z >= 0 && z >= 0x70u)
+	if (object->z >= 0x70)
 	{
-		object->z_speed = -0x100;
-		object->timer = 0x30u;
+		object->z_speed = -PIXELS(1);
+		object->timer = 48;
 		object->state++;
 	}
 }
@@ -39,16 +36,16 @@ void bird_item_rise(struct object *object)
 /* Flutters in place for 48 frames, then flies up the screen. */
 void bird_item_flutter(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 	{
 		object->z_speed = -object->z_speed;
 		return;
 	}
 	object->attributes = OBJECT_PRIORITY_1;
-	object->y_speed = -0x100;
-	object->z_speed = 0x200;
-	object->floor_z = 0x50;
-	object->animation = ANIMATION_RESTART | 1u;
+	object->y_speed = -PIXELS(1);
+	object->z_speed = PIXELS(2);
+	object->floor_z = 80;
+	object->animation = ANIMATION_RESTART | 1;
 	object->state++;
 }
 
@@ -60,10 +57,10 @@ void bird_item_land(struct object *object)
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->y_speed = 0;
 		object->kind = KIND_OBSTACLES;
-		object->animation = ANIMATION_RESTART | 0xCu;
+		object->animation = ANIMATION_RESTART | 12;
 		object->type = OBJECT_TYPE_THROWABLE;
-		object->state = 2u;
-		object->blocked = 1u;
-		object->carried = 0u;
+		object->state = 2;
+		object->blocked = 1;
+		object->carried = false;
 	}
 }

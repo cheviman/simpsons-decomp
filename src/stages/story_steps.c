@@ -14,8 +14,8 @@
 /* Step 1, the first story (Smithers takes the diamond and Maggie), by step_phase, the gauges hidden */
 void step_story_1(void)
 {
-	ram.gauges_shown = 0u;
-	switch (ram.step_phase & 0x7Fu)
+	ram.gauges_shown = false;
+	switch (ram.step_phase & 0x7F)
 	{
 	case STORY_1_START:
 		story_1_start();
@@ -34,14 +34,14 @@ void story_1_start(void)
 {
 	clear_sprites();
 	reset_for_stage();
-	queue_job(0u, 0u);
+	queue_job(0, 0);
 	ram.step_phase++;
 }
 
 /* Waits for the tile layers' clear */
 void story_1_wait_layers(void)
 {
-	if (ram.layer_clear_pending == 0u)
+	if (!ram.layer_clear_pending)
 		ram.step_phase++;
 }
 
@@ -49,17 +49,16 @@ void story_1_wait_layers(void)
    stage 1. */
 void story_1_run(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	ram.window_bank = STAGES_DATA;
 	stage_scroll();
-	ram.window_bank = STAGES_DATA;
 	story_1();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
 		ram.game_step++;
 		ram.step_phase = STAGE_1_SETUP;
-		ram.step_subphase = 0u;
-		ram.step_countdown = 0u;
+		ram.step_subphase = 0;
+		ram.step_countdown = 0;
 	}
 	update_players();
 }
@@ -68,7 +67,7 @@ void story_1_run(void)
    opening */
 void step_story_2(void)
 {
-	ram.gauges_shown = 0u;
+	ram.gauges_shown = false;
 	set_step_scene();
 	ram.game_step++;
 }
@@ -76,8 +75,8 @@ void step_story_2(void)
 /* Step 10, the third story: only sets the step's scene and moves on */
 void step_story_3(void)
 {
-	scroll_layer_a_by_lines(0u);
-	ram.gauges_shown = 0u;
+	scroll_layer_a_by_lines(false);
+	ram.gauges_shown = false;
 	set_step_scene();
 	ram.game_step++;
 }
@@ -85,7 +84,7 @@ void step_story_3(void)
 /* Step 14, the fourth story: only sets the step's scene and moves on */
 void step_story_4(void)
 {
-	ram.gauges_shown = 0u;
+	ram.gauges_shown = false;
 	set_step_scene();
 	ram.game_step++;
 }

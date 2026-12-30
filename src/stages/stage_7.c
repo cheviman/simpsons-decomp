@@ -14,7 +14,7 @@
 /* Step 13, stage 7 (Channel 6), by step_phase */
 void step_stage_7(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_7_SETUP:
 		stage_7_setup();
@@ -51,12 +51,7 @@ void step_stage_7(void)
    its stage entry and the step's scene */
 void stage_7_setup(void)
 {
-	ram.gauges_shown = 0u;
-	clear_sprites();
-	clear_tile_layers();
-	reset_for_stage();
-	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
+	stage_clear_for_setup();
 	ram.stage_record_entry = stage_slots[7].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -65,15 +60,14 @@ void stage_7_setup(void)
 /* Runs stage 7's title card. */
 void stage_7_title(void)
 {
-	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
 void stage_7_begin(void)
 {
-	set_scroll_x(0u);
-	set_scroll_y(0u);
+	set_scroll_x(0);
+	set_scroll_y(0);
 	stage_7_begin_scene();
 }
 
@@ -82,22 +76,10 @@ void stage_7_begin(void)
 void stage_7_begin_scene(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF8Du);
+	palette_request(0xF8D);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0x29u);
-	play_stage_music();
-	blank_screen();
-	ram.map_scene = MAP_STAGE_7;
-	ram.map_area = 0u;
-	set_area_tile_banks();
-	draw_layer_columns(0u, 0x2Cu);
-	draw_layer_columns_with_floor_map(1u, 0x2Cu);
-	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
-	scene_load_story_settings();
-	show_screen();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
+	palette_request(41);
+	stage_draw_and_start(MAP_STAGE_7);
 }
 
 /* Stage 7's opening, its scene's routine */
@@ -109,13 +91,7 @@ void stage_7_opening(void)
 /* A frame of stage 7's play; when boss_arrived is set the music moves to the stage's next part */
 void stage_7_play(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* Stage 7 over: the enemies cleared */
@@ -127,30 +103,24 @@ void stage_7_over(void)
 /* Stage 7's players leaving; when they are out, stage_record_entry moves to its next entry */
 void stage_7_exit(void)
 {
-	uint32_t players_out = 0;
-
-	stage_players_exit(&players_out);
-	if (players_out)
-		ram.stage_record_entry += 4u;
+	if (stage_players_exit())
+		ram.stage_record_entry += 4;
 }
 
 /* Runs stage 7's closing scene and the actor's story script until scene_running is cleared, then clears
    the scene's state and moves to the next phase. */
 void stage_7_closing_scene(void)
 {
-	ram.scene_running = 1u;
-	ram.window_bank = SCENES_DATA;
+	ram.scene_running = 1;
 	stage_7_scene();
-	ram.window_bank = STORIES_DATA;
 	story_stage_7_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
-		fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
+		memset(ram.scene_variables, 0, sizeof(ram.scene_variables));
 		ram.step_phase++;
 	}
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -159,18 +129,18 @@ void stage_7_closing_scene(void)
    background colour. */
 void stage_7_end_phase(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	ram.window_bank = SCENES_DATA;
 	stage_7_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
 		ram.game_step++;
-		ram.step_phase = 0u;
-		ram.step_subphase = 0u;
-		ram.step_countdown = 0u;
+		ram.step_phase = 0;
+		ram.step_subphase = 0;
+		ram.step_countdown = 0;
 		ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-		palette_request(0u);
+		palette_request(0);
 	}
 }

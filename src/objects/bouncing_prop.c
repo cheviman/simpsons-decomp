@@ -14,12 +14,9 @@
 /* Marks the prop done once the object that owns it has gone. */
 void bouncing_prop_check_owner(struct object *object)
 {
-	struct object *owner = NULL;
-
-	if (object->bouncing_prop.done == 0u)
+	if (!object->bouncing_prop.done)
 	{
-		owner = OBJECT(object->bouncing_prop.owner);
-		if (owner->flags == OBJECT_FREE)
+		if (owner_of(object)->flags == OBJECT_FREE)
 			object->bouncing_prop.done++;
 	}
 }
@@ -27,7 +24,7 @@ void bouncing_prop_check_owner(struct object *object)
 /* The prop leaving, one stage of the action step at a time: among them, flying off into the distance. */
 void bouncing_prop_leave(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case BOUNCING_PROP_LEAVE_START:
 		bouncing_prop_leave_start(object);
@@ -48,11 +45,11 @@ void bouncing_prop_leave(struct object *object)
 /* Stops the prop at its plain size and throws it up. */
 void bouncing_prop_leave_start(struct object *object)
 {
-	object->zoom_x = 0x40u;
-	object->zoom_y = 0x40u;
+	object->zoom_x = NORMAL_SIZE;
+	object->zoom_y = NORMAL_SIZE;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	object->z_speed = 0x200;
+	object->z_speed = PIXELS(2);
 	object->action_step++;
 	bouncing_prop_fly_away(object);
 }
@@ -61,27 +58,27 @@ void bouncing_prop_leave_start(struct object *object)
    rises out of the screen. */
 void bouncing_prop_fly_away(struct object *object)
 {
-	if (object->z < 0x40u)
+	if (object->z < 64u)
 		return;
-	if (ram.camera_x > 0x3A2u)
+	if (ram.camera_x > 930)
 	{
-		object->animation = ANIMATION_RESTART | 0x15u;
+		object->animation = ANIMATION_RESTART | 21;
 		object->action_step = BOUNCING_PROP_RISE_OUT;
 		return;
 	}
-	object->animation = ANIMATION_RESTART | 0x14u;
-	object->y_speed = 0x100;
-	object->timer = 0x40u;
+	object->animation = ANIMATION_RESTART | 20;
+	object->y_speed = PIXELS(1);
+	object->timer = 64;
 	object->action_step++;
 }
 
 /* Slows the prop's rise and grows its zoom as it goes away, then frees its slot. */
 void bouncing_prop_shrink_away(struct object *object)
 {
-	object->z_speed -= 0x10u;
-	if (--object->timer != 0u)
+	object->z_speed -= PIXELS(1) / 16;
+	if (--object->timer != 0)
 	{
-		object->zoom_x += 3u;
+		object->zoom_x += 3;
 		object->zoom_y = object->zoom_x;
 		object->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
 		return;
@@ -92,7 +89,7 @@ void bouncing_prop_shrink_away(struct object *object)
 /* Frees the prop's slot once it has risen out of the screen. */
 void bouncing_prop_rise_out(struct object *object)
 {
-	if (object->z >= 0xF0u)
+	if (object->z >= 240u)
 		object->flags = OBJECT_FREE;
 }
 
@@ -108,48 +105,44 @@ void bouncing_prop_stop(struct object *object)
 /* Sends the hit prop off one way at random. */
 void bouncing_prop_knocked(struct object *object)
 {
-	object->x_speed = 0x200;
-	if ((ram.random_number & 0x80u) == 0u)
-	{
-		bouncing_prop_bounce_start(object);
-		return;
-	}
-	object->x_speed = -object->x_speed;
+	object->x_speed = PIXELS(2);
+	if (ram.random_number & 0x80)
+		object->x_speed = -object->x_speed;
 	bouncing_prop_bounce_start(object);
 }
 
 /* Starts the prop's bounce with its bouncing hit box; with the camera past 930 it leaves instead. */
 void bouncing_prop_bounce_start(struct object *object)
 {
-	if (ram.camera_x > 0x3A2u)
+	if (ram.camera_x > 930)
 	{
 		object->state = BOUNCING_PROP_LEAVE;
-		object->action = 0u;
+		object->action = 0;
 		object->action_step = BOUNCING_PROP_BOUNCE_OFF_EDGE;
 		return;
 	}
 	object->flags = OBJECT_SHOWN;
-	object->animation = ANIMATION_RESTART | 0x13u;
+	object->animation = ANIMATION_RESTART | 19;
 	vector_set_hit_box(object, bouncing_prop_bounce_start_box);
 	face_movement(object);
-	object->z_speed = -0x100;
+	object->z_speed = -PIXELS(1);
 	object->state = BOUNCING_PROP_BOUNCE;
-	object->action = 0u;
-	object->action_step = 0u;
+	object->action = 0;
+	object->action_step = 0;
 }
 
 /* Sets the prop up with three bounces, thrown up big from the back, falling in (step FF). */
 void bouncing_prop_setup(struct object *object)
 {
 	vector_object_setup(object, bouncing_prop_object_setup);
-	object->bouncing_prop.bounces_left = 3u;
+	object->bouncing_prop.bounces_left = 3;
 	object->floor_z = 0;
 	object->attributes = OBJECT_PRIORITY_1;
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
-	object->y_speed = -0x80;
-	object->z_speed = 0x200;
-	object->zoom_x = 0xFFu;
-	object->zoom_y = 0xFFu;
+	object->y_speed = -PIXELS(1) / 2;
+	object->z_speed = PIXELS(2);
+	object->zoom_x = 255;
+	object->zoom_y = 255;
 	object->state = BOUNCING_PROP_FALL_IN;
 }
 
@@ -157,9 +150,7 @@ void bouncing_prop_setup(struct object *object)
    the players. */
 void bouncing_prop_fall_in(struct object *object)
 {
-	uint8_t zoom = 0;
-
-	object->z_speed -= 0x10u;
+	object->z_speed -= PIXELS(1) / 16;
 	if (vector_check_landing(object))
 	{
 		object->y_speed = 0;
@@ -167,8 +158,8 @@ void bouncing_prop_fall_in(struct object *object)
 		object->state = BOUNCING_PROP_FOLLOW;
 		return;
 	}
-	zoom = object->zoom_x - 8u;
-	if (zoom >= 0x40u)
+	uint8_t zoom = object->zoom_x - 8;
+	if (zoom >= NORMAL_SIZE)
 	{
 		object->zoom_x = zoom;
 		object->zoom_y = zoom;
@@ -176,81 +167,65 @@ void bouncing_prop_fall_in(struct object *object)
 	}
 }
 
+/* Sends the prop away once it is done. */
+static void bouncing_prop_check_done(struct object *object)
+{
+	if (object->bouncing_prop.done)
+	{
+		object->flags = OBJECT_SHOWN;
+		object->state = BOUNCING_PROP_LEAVE;
+		object->action = 0;
+		object->action_step = BOUNCING_PROP_LEAVE_START;
+	}
+}
+
 /* Every 64 frames sets the prop moving slowly at the nearest player unless it is close; stops it at the
    floor's edge; once done it leaves. */
 void bouncing_prop_follow(struct object *object)
 {
-	struct object *player = NULL;
-	uint32_t no_floor = 0;
-	uint8_t cell = 0;
-	uint16_t distance_x = 0, distance_y = 0;
-	int16_t difference_x = 0, difference_y = 0;
-
-	if (object->bouncing_prop.carrier_kind != 0u)
+	if (object->bouncing_prop.carrier_kind != 0)
 		return;
-	if ((ram.frame_count & 0x3Fu) == 0u)
+	if (!(ram.frame_count & 0x3F))
 	{
-		player = vector_choose_nearest_player(object);
-		difference_x = object->x - player->x;
-		distance_x = difference_x < 0 ? -difference_x : difference_x;
-		if (distance_x < 0x40u)
+		struct object *player = vector_choose_nearest_player(object);
+		int16_t difference_x = object->x - player->x;
+		uint16_t distance_x = difference_x < 0 ? -difference_x : difference_x;
+
+		if (distance_x < 64)
 		{
-			difference_y = object->y - player->y;
-			distance_y = difference_y < 0 ? -difference_y : difference_y;
-			if (distance_y < 0x40u)
+			int16_t difference_y = object->y - player->y;
+			uint16_t distance_y = difference_y < 0 ? -difference_y : difference_y;
+
+			if (distance_y < 64)
 			{
 				object->x_speed = 0;
 				object->y_speed = 0;
-				if (object->bouncing_prop.done != 0u)
-				{
-					object->flags = OBJECT_SHOWN;
-					object->state = BOUNCING_PROP_LEAVE;
-					object->action = 0u;
-					object->action_step = BOUNCING_PROP_LEAVE_START;
-				}
+				bouncing_prop_check_done(object);
 				return;
 			}
 		}
-		vector_set_speed_by_direction(object, vector_direction_to_offset(object, player, object->parameter), 0x10u);
+		vector_set_speed_by_direction(object, vector_direction_to_offset(object, player, object->parameter), WALK_PIXELS(1));
 	}
-	if (object->x_speed == 0u || object->y_speed == 0u)
+	if (object->x_speed == 0 || object->y_speed == 0 || !(vector_floor_ahead(object) & 0x80))
 	{
-		if (object->bouncing_prop.done != 0u)
-		{
-			object->flags = OBJECT_SHOWN;
-			object->state = BOUNCING_PROP_LEAVE;
-			object->action = 0u;
-			object->action_step = BOUNCING_PROP_LEAVE_START;
-		}
-		return;
-	}
-	vector_floor_ahead(object, &cell, &no_floor);
-	if ((cell & 0x80u) == 0u)
-	{
-		if (object->bouncing_prop.done != 0u)
-		{
-			object->flags = OBJECT_SHOWN;
-			object->state = BOUNCING_PROP_LEAVE;
-			object->action = 0u;
-			object->action_step = BOUNCING_PROP_LEAVE_START;
-		}
+		bouncing_prop_check_done(object);
 		return;
 	}
 	object->x_speed = 0;
 	object->y_speed = 0;
-	if (object->bouncing_prop.done != 0u)
+	if (object->bouncing_prop.done)
 	{
 		object->flags = OBJECT_SHOWN;
 		object->state = BOUNCING_PROP_LEAVE;
-		object->action = 0u;
-		object->action_step = 0u;
+		object->action = 0;
+		object->action_step = 0;
 	}
 }
 
 /* Runs the prop's bounce: off the edge first, then the landing. */
 void bouncing_prop_bounce(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case BOUNCING_PROP_BOUNCE_OFF_EDGE:
 		bouncing_prop_bounce_off_edge(object);
@@ -265,17 +240,17 @@ void bouncing_prop_bounce(struct object *object)
 /* Moves the knocked prop; at the screen's edge it bounces back up with its hit box. */
 void bouncing_prop_bounce_off_edge(struct object *object)
 {
-	if (object->x >= 0x60 && object->x <= 0x15F)
+	if (object->x >= 96 && object->x <= 351)
 	{
-		object->z_speed += 0x18u;
+		object->z_speed += PIXELS(3) / 32;
 		check_hits_with_enemies(object);
 		return;
 	}
 	object->x_speed = -object->x_speed;
-	object->z_speed = 0x180;
+	object->z_speed = PIXELS(3) / 2;
 	object->action_step++;
-	object->animation = ANIMATION_RESTART | 0x15u;
-	object->bouncing_prop.carrier_kind = 0u;
+	object->animation = ANIMATION_RESTART | 21;
+	object->bouncing_prop.carrier_kind = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	vector_set_hit_box(object, bouncing_prop_bounce_off_edge_box);
 }
@@ -284,13 +259,13 @@ void bouncing_prop_bounce_off_edge(struct object *object)
    hit again and moves at the players. */
 void bouncing_prop_land(struct object *object)
 {
-	if (vector_apply_gravity(object) == 0u)
+	if (!vector_apply_gravity(object))
 		return;
 	object->x_speed = 0;
-	if (--object->bouncing_prop.bounces_left != 0u)
+	if (--object->bouncing_prop.bounces_left != 0)
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	else
-		object->bouncing_prop.done = 1u;
-	object->animation = ANIMATION_RESTART | 0x12u;
+		object->bouncing_prop.done = 1;
+	object->animation = ANIMATION_RESTART | 18;
 	object->state = BOUNCING_PROP_FOLLOW_2;
 }

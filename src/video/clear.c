@@ -22,81 +22,36 @@ void clear_tile_layers(void)
 /* Clears layer A: its tiles blank (10) and its colours 0. */
 void clear_layer_a(void)
 {
-	uint16_t place = 0, words_left = 0;
-
-	place = LAYER_A_AT(0, 0);
-	words_left = LAYER_TILES / 2u;
-	do
-	{
-		put_two_tiles(place, 0x1010u);
-		put_two_tile_colours(place, 0u);
-		place += 2u;
-		words_left--;
-	} while (words_left != 0u);
+	erase_tiles(LAYER_A_AT(0, 0), LAYER_TILES);
 }
 
 /* Clears layer B: its tiles blank (10) and its colours 0. */
 void clear_layer_b(void)
 {
-	uint16_t place = 0, words_left = 0;
-
-	place = LAYER_B_AT(0, 0);
-	words_left = LAYER_TILES / 2u;
-	do
-	{
-		put_two_tiles(place, 0x1010u);
-		put_two_tile_colours(place, 0u);
-		place += 2u;
-		words_left--;
-	} while (words_left != 0u);
+	erase_tiles(LAYER_B_AT(0, 0), LAYER_TILES);
 }
 
 /* Clears the text layer's 36 visible columns of its 32 rows and fills the two columns at each side with
    a border tile. */
 void clear_text_layer(void)
 {
-	uint16_t place = 0;
-	uint8_t rows_to_go = 0, row_words_to_go = 0;
-	uint16_t row_place = 0;
-
-	place = TEXT_AT(14, 0);
-	for (rows_to_go = 0x20u; rows_to_go != 0u; rows_to_go--)
+	for (uint8_t row = 0; row < LAYER_ROWS; row++)
+		erase_tiles(TEXT_AT(14, row), 36);
+	for (uint8_t row = 0; row < LAYER_ROWS; row++)
 	{
-		row_place = place;
-		for (row_words_to_go = 0x12u; row_words_to_go != 0u; row_words_to_go--)
-		{
-			put_two_tile_colours(place, 0u);
-			put_two_tiles(place, 0x1010u);
-			place += 2u;
-		}
-		place = row_place + LAYER_COLUMNS;
-	}
-	place = TEXT_AT(12, 0);
-	for (rows_to_go = 0x20u; rows_to_go != 0u; rows_to_go--)
-	{
-		put_two_tiles(place, 0x3F3Fu);
-		put_two_tiles(place + 0x26u, 0x3F3Fu);
-		put_two_tile_colours(place, 0u);
-		put_two_tile_colours(place + 0x26u, 0u);
-		place += LAYER_COLUMNS;
+		repeat_tile(TEXT_AT(12, row), 0x3F, 0, 2);
+		repeat_tile(TEXT_AT(50, row), 0x3F, 0, 2);
 	}
 }
 
 /* Clears all the sprites. */
 void clear_sprites(void)
 {
-	uint8_t words_left = 0;
-	uint16_t bytes_left = 0, place = 0;
+	struct sprite_entry *sprite = SPRITE_ENTRY(MEMORY_SPRITES);
 
-	place = MEMORY_SPRITES;
-	bytes_left = MEMORY_SPRITES_SIZE;
-	do
+	for (uint16_t sprites_left = MEMORY_SPRITES_SIZE / sizeof(*sprite); sprites_left != 0; sprites_left--)
 	{
-		for (words_left = 8u; words_left != 0u; words_left--)
-		{
-			put_sprite_word(place, 0u);
-			place += 2u;
-		}
-		bytes_left -= 0x10u;
-	} while (bytes_left != 0u);
+		memset(sprite, 0, sizeof(*sprite));
+		sprite = AFTER(sprite, 1);
+	}
 }

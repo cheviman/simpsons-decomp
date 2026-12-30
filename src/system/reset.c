@@ -14,7 +14,7 @@
 /* Clears the stage's variables, then places the sprites and clears the objects and their variables. */
 void reset_for_stage(void)
 {
-	fill_bytes(ADDRESS(&ram.stage_variables), 0u, 0x90u);
+	memset(ram.stage_variables, 0, sizeof(ram.stage_variables));
 	reset_sprites_and_objects();
 }
 
@@ -22,41 +22,41 @@ void reset_for_stage(void)
    palette jobs and each player's entry status. */
 void reset_sprites_and_objects(void)
 {
-	if (ram.flip_screen != 0u)
+	if (ram.flip_screen)
 	{
-		place_sprites_x(0x255u);
-		ram.sprite_scroll_x = 0x255u;
-		place_sprites_y(0x71u);
-		ram.sprite_scroll_y = 0x71u;
+		place_sprites_x(0x255);
+		ram.sprite_scroll_x = 0x255;
+		place_sprites_y(0x71);
+		ram.sprite_scroll_y = 0x71;
 	}
 	else
 	{
-		place_sprites_x(0x15u);
-		ram.sprite_scroll_x = 0x15u;
-		place_sprites_y(0x261u);
-		ram.sprite_scroll_y = 0x261u;
+		place_sprites_x(0x15);
+		ram.sprite_scroll_x = 0x15;
+		place_sprites_y(0x261);
+		ram.sprite_scroll_y = 0x261;
 	}
-	ram.sprite_scroll_x_pad = 0u;
-	ram.sprite_scroll_y_pad = 0u;
+	ram.sprite_scroll_x_pad = 0;
+	ram.sprite_scroll_y_pad = 0;
 	clear_objects();
-	fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
-	fill_bytes(ADDRESS(&ram.object_run_variables), 0u, 0x80u);
-	fill_bytes(ADDRESS(&ram.bonus_2_state_and_timer), 0u, 0x20u);
+	memset(ram.scene_variables, 0, sizeof(ram.scene_variables));
+	memset(ram.object_run_variables, 0, sizeof(ram.object_run_variables));
+	memset(ram.stage_run_variables, 0, sizeof(ram.stage_run_variables));
 	clear_objects();
-	fill_bytes(palette_jobs, 0u, 0x200u);
-	ram.marge_entry_status = 0u;
-	ram.homer_entry_status = 0u;
-	ram.bart_entry_status = 0u;
-	ram.lisa_entry_status = 0u;
+	memset(ram.palette_job_slots, 0, sizeof(ram.palette_job_slots));
+	ram.marge_entry_status = 0;
+	ram.homer_entry_status = 0;
+	ram.bart_entry_status = 0;
+	ram.lisa_entry_status = 0;
 }
 
 /* Clears the four players' scores, then the game's variables. */
 void reset_for_game(void)
 {
-	ram.marge_score = 0u;
-	ram.homer_score = 0u;
-	ram.bart_score = 0u;
-	ram.lisa_score = 0u;
+	ram.marge_score = 0;
+	ram.homer_score = 0;
+	ram.bart_score = 0;
+	ram.lisa_score = 0;
 	reset_for_play();
 }
 
@@ -64,27 +64,27 @@ void reset_for_game(void)
    objects and their variables. */
 void reset_for_play(void)
 {
-	fill_bytes(ADDRESS(&ram.play_variables), 0u, 0xA0u);
-	fill_bytes(ADDRESS(&ram.name_entry_state), 0u, 0x30u);
-	ram.marge_grab_hints = 0u;
-	ram.homer_grab_hints = 0u;
-	ram.bart_grab_hints = 0u;
-	ram.lisa_grab_hints = 0u;
-	ram.marge_gauge_step = 0u;
-	ram.marge_gauge_delay = 0u;
-	ram.unused_marge_word_2 = 0u;
-	ram.unused_marge_byte = 0u;
-	ram.homer_gauge_step = 0u;
-	ram.homer_gauge_delay = 0u;
-	ram.unused_homer_word_2 = 0u;
-	ram.unused_homer_byte = 0u;
-	ram.bart_gauge_step = 0u;
-	ram.bart_gauge_delay = 0u;
-	ram.unused_bart_word_2 = 0u;
-	ram.unused_bart_byte = 0u;
-	ram.lisa_gauge_step = 0u;
-	ram.lisa_gauge_delay = 0u;
-	ram.unused_lisa_word_2 = 0u;
-	ram.unused_lisa_byte = 0u;
+	memset(ram.play_variables, 0, sizeof(ram.play_variables));
+	memset(ram.name_entry_variables, 0, sizeof(ram.name_entry_variables));
+	ram.marge_grab_hints = 0;
+	ram.homer_grab_hints = 0;
+	ram.bart_grab_hints = 0;
+	ram.lisa_grab_hints = 0;
+	ram.marge_gauge_step = 0;
+	ram.marge_gauge_delay = 0;
+	ram.unused_marge_word_2 = 0;
+	ram.unused_marge_byte = 0;
+	ram.homer_gauge_step = 0;
+	ram.homer_gauge_delay = 0;
+	ram.unused_homer_word_2 = 0;
+	ram.unused_homer_byte = 0;
+	ram.bart_gauge_step = 0;
+	ram.bart_gauge_delay = 0;
+	ram.unused_bart_word_2 = 0;
+	ram.unused_bart_byte = 0;
+	ram.lisa_gauge_step = 0;
+	ram.lisa_gauge_delay = 0;
+	ram.unused_lisa_word_2 = 0;
+	ram.unused_lisa_byte = 0;
 	reset_sprites_and_objects();
 }

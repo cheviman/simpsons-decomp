@@ -11,89 +11,42 @@
  */
 #include "game.h"
 
-/* The start: sets up the screen, clears memory, loads palettes, resets the queues, high scores and
-   settings, starts the frames and runs the main loop: the gauges' drawing and the queued jobs, one at a
-   time. */
-void boot(void)
+/* Empties the queues of the jobs and of the sound commands. */
+static void empty_queues(void)
 {
-	uint8_t job_argument = 0, job_kind = 0, palette_count = 0, entry = 0;
-	struct queued_job *job_place = NULL;
-	uint16_t job_word = 0;
+	set_job_queue_write(QUEUED_JOB_NUMBER(0));
+	set_job_queue_read(QUEUED_JOB_NUMBER(0));
+	for (uint8_t entry = 0; entry < 30; entry++)
+		ELEMENT(ram.job_queue, entry) = 0xFFFF;
+	set_sound_queue_write(QUEUED_SOUND_NUMBER(0));
+	set_sound_queue_read(QUEUED_SOUND_NUMBER(0));
+	for (uint8_t entry = 0; entry < 30; entry++)
+		ELEMENT(ram.sound_queue, entry) = 0xFFFF;
+}
 
-	stop_frames();
-	set_cabinet_outputs(0x30u);
-	set_tile_pages(0x10u, 0x32u);
-	scroll_layer_a_by_lines(0u);
-	send_sound_command(0u);
-	flip_layers(0u);
-	place_sprites_x(0u);
-	place_sprites_y(0u);
-	set_layer_depths(4u, 0x28u, 0x18u);
-	show_screen();
-	fill_bytes(MEMORY_VARIABLES, 0u, MEMORY_DATA - MEMORY_VARIABLES);
-	fill_bytes(ADDRESS(&ram.bonus_2_state_and_timer), 0u, 0x1C0u);
-	fill_bytes(ADDRESS(&ram.name_entry_state), 0u, 0x1C0u);
-	fill_bytes(palette_jobs, 0u, 0x400u);
-	fill_bytes(MEMORY_SPRITES, 0u, MEMORY_VARIABLES - MEMORY_SPRITES);
-	clear_palette(PALETTE_AT(0), PALETTE_PLACES);
-	flip_sprites(0u);
-	ram.sprites_pending = 1u;
-	while (ram.sprites_pending != 0u)
-		next_frame();
-	ram.window_bank = TEST_MODE_DATA;
-	if (eeprom_read_byte(0x6Fu) != 0u)
-		flip_layers(1u);
-	else
-		flip_layers(0u);
-	scroll_layer_a(0u, 0u);
-	scroll_layer_b(0u, 0u);
-	load_palettes(PALETTE_AT(0), palette_sets_0_3, 0xFu);
-	palette_count = 3u;
-	load_palettes(PALETTE_AT(32), palette_sets_0_0, palette_count);
-	load_palettes(PALETTE_AT(64), palette_sets_0_1, palette_count);
-	load_palettes(PALETTE_AT(80), palette_sets_0_2, palette_count);
-	clear_tile_layers();
-	clear_tile_layers();
-	ram.sprites_pending = 1u;
-	draw_boot_pattern();
-	ram.job_queue_write = ADDRESS(&ram.job_queue);
-	ram.job_queue_read = ADDRESS(&ram.job_queue);
-	for (entry = 0u; entry < 30u; entry++)
-		ELEMENT(ram.job_queue, entry) = 0xFFFFu;
-	ram.sound_queue_write = ADDRESS(&ram.sound_queue);
-	ram.sound_queue_read = ADDRESS(&ram.sound_queue);
-	for (entry = 0u; entry < 30u; entry++)
-		ELEMENT(ram.sound_queue, entry) = 0xFFFFu;
-	for (entry = 0u; entry < 80u; entry++)
-		ELEMENT(ram.high_scores, entry) = default_high_scores[entry];
-	clear_objects();
-	ram.window_bank = TEST_MODE_DATA;
-	eeprom_load_settings();
-	apply_settings();
-	ram.game_mode = MODE_ATTRACT;
-	set_cabinet_outputs(ram.cabinet_outputs);
-	ram.frame_busy = 0u;
-	ram.sprites_pending = 1u;
-	start_frames();
+/* The main loop: draws the gauges and runs the jobs the queue holds, one at a time; with none left it waits
+   for the next frame. */
+static void run_jobs(void)
+{
 	for (;;)
 	{
 		ram.window_bank = GAUGES_DATA;
 		gauges_draw();
-		job_place = QUEUED_JOB(ram.job_queue_read);
-		job_word = job_place->job;
-		job_kind = job_word >> 8;
-		job_argument = job_word;
-		if ((job_word & 0x8000u) != 0u)
+		struct queued_job *job_place = job_queue_read();
+		uint16_t job_word = job_place->job;
+		uint8_t job_kind = job_word >> 8;
+		uint8_t job_argument = job_word;
+		if (job_word & 0x8000)
 		{
 			next_frame();
 			continue;
 		}
-		job_place->job = 0xFFFFu;
+		job_place->job = 0xFFFF;
 		job_place = AFTER(job_place, 1);
-		if (ADDRESS(job_place) >= ADDRESS(&ram.job_queue) + 0x3Bu)
-			job_place = QUEUED_JOB(ADDRESS(&ram.job_queue));
-		ram.job_queue_read = ADDRESS(job_place);
-		switch (job_kind & 0x7Fu)
+		if (queued_job_number(job_place) >= 30)
+			job_place = QUEUED_JOB_NUMBER(0);
+		set_job_queue_read(job_place);
+		switch (job_kind & 0x7F)
 		{
 		case JOB_CLEAR_SCREEN:
 			job_clear_screen(job_argument);
@@ -131,6 +84,56 @@ void boot(void)
 	}
 }
 
+/* The start: sets up the screen, clears memory, loads palettes, resets the queues, high scores and
+   settings, starts the frames and runs the main loop: the gauges' drawing and the queued jobs, one at a
+   time. */
+void boot(void)
+{
+	stop_frames();
+	set_cabinet_outputs(0x30);
+	set_tile_pages(0x10, 0x32);
+	scroll_layer_a_by_lines(false);
+	send_sound_command(0);
+	flip_layers(false);
+	place_sprites_x(0);
+	place_sprites_y(0);
+	set_layer_depths(4, 0x28, 0x18);
+	show_screen();
+	memset(&ram, 0, sizeof(ram));
+	clear_palette(PALETTE_AT(0), PALETTE_PLACES);
+	flip_sprites(false);
+	ram.sprites_pending = true;
+	while (ram.sprites_pending)
+		next_frame();
+	if (eeprom_read_byte(0x6F) != 0)
+		flip_layers(true);
+	else
+		flip_layers(false);
+	scroll_layer_a(0, 0);
+	scroll_layer_b(0, 0);
+	load_palettes(PALETTE_AT(0), palette_sets_0_3, 15);
+	uint8_t palette_count = 3;
+	load_palettes(PALETTE_AT(32), palette_sets_0_0, palette_count);
+	load_palettes(PALETTE_AT(64), palette_sets_0_1, palette_count);
+	load_palettes(PALETTE_AT(80), palette_sets_0_2, palette_count);
+	clear_tile_layers();
+	clear_tile_layers();
+	ram.sprites_pending = true;
+	draw_boot_pattern();
+	empty_queues();
+	for (uint8_t entry = 0; entry < 80; entry++)
+		ELEMENT(ram.high_scores, entry) = default_high_scores[entry];
+	clear_objects();
+	eeprom_load_settings();
+	apply_settings();
+	ram.game_mode = MODE_ATTRACT;
+	set_cabinet_outputs(ram.cabinet_outputs);
+	ram.frame_busy = false;
+	ram.sprites_pending = true;
+	start_frames();
+	run_jobs();
+}
+
 /* Unused: the SWI and NMI vectors' routine; it returns at once and nothing raises them. */
 void ignore_interrupt(void)
 {
@@ -140,81 +143,77 @@ void ignore_interrupt(void)
    flip (layers and sprites), the sound output bit and the first credit's extra coins. */
 void apply_settings(void)
 {
-	uint8_t coinage_byte = 0;
-
 	ram.slot_1_credits_per_coins = coinages[ram.coin_setting];
-	coinage_byte = ram.slot_1_credits_per_coins;
-	ram.slot_1_credits_per_coins &= 0xFu;
+	uint8_t coinage_byte = ram.slot_1_credits_per_coins;
+	ram.slot_1_credits_per_coins &= 0xF;
 	ram.slot_2_credits_per_coins = ram.slot_1_credits_per_coins;
 	ram.slot_1_coins_per_credit = coinage_byte >> 4;
 	ram.slot_2_coins_per_credit = ram.slot_1_coins_per_credit;
-	if (ram.coin_slots_setting == 0u)
+	if (ram.coin_slots_setting == 0)
 	{
-		ram.separate_coin_slots = 1u;
-		ram.four_coin_slots = 1u;
+		ram.separate_coin_slots = true;
+		ram.four_coin_slots = true;
 	}
 	else
 	{
-		ram.separate_coin_slots = 0u;
-		ram.four_coin_slots = 0u;
+		ram.separate_coin_slots = false;
+		ram.four_coin_slots = false;
 	}
-	ram.lives_per_credit = ram.lives_option + 1u;
+	ram.lives_per_credit = ram.lives_option + 1;
 	ram.difficulty_setting = ram.difficulty_option;
 	ram.attract_sound = ram.attract_sound_option;
-	if (ram.screen_flip_option != 0u)
+	if (ram.screen_flip_option)
 	{
-		flip_layers(1u);
-		flip_sprites(1u);
-		ram.flip_screen = 1u;
-		place_sprites_x(0x255u);
-		ram.sprite_scroll_x = 0x255u;
-		place_sprites_y(0x71u);
-		ram.sprite_scroll_y = 0x71u;
+		flip_layers(true);
+		flip_sprites(true);
+		ram.flip_screen = true;
+		place_sprites_x(0x255);
+		ram.sprite_scroll_x = 0x255;
+		place_sprites_y(0x71);
+		ram.sprite_scroll_y = 0x71;
 	}
 	else
 	{
-		flip_layers(0u);
-		flip_sprites(0u);
-		ram.flip_screen = 0u;
-		place_sprites_x(0x15u);
-		ram.sprite_scroll_x = 0x15u;
-		place_sprites_y(0x261u);
-		ram.sprite_scroll_y = 0x261u;
+		flip_layers(false);
+		flip_sprites(false);
+		ram.flip_screen = false;
+		place_sprites_x(0x15);
+		ram.sprite_scroll_x = 0x15;
+		place_sprites_y(0x261);
+		ram.sprite_scroll_y = 0x261;
 	}
-	ram.sprite_scroll_x_pad = 0u;
-	ram.sprite_scroll_y_pad = 0u;
-	ram.cabinet_outputs = 0x30u;
-	if (ram.sound_output_option != 0u)
-		ram.cabinet_outputs |= 4u;
+	ram.sprite_scroll_x_pad = 0;
+	ram.sprite_scroll_y_pad = 0;
+	ram.cabinet_outputs = 0x30;
+	if (ram.sound_output_option != 0)
+		ram.cabinet_outputs |= 4;
 	ram.first_credit_extra_coins = ram.first_credit_coins_option;
 }
 
 /* Fills the middle of the text layer, 36 tiles by 32 rows, with a repeating pattern of four tiles. */
 void draw_boot_pattern(void)
 {
-	uint8_t pairs_left = 0, rows_left = 0;
-	uint16_t place = 0;
+	uint16_t place = TEXT_AT(14, 0);
 
-	place = TEXT_AT(14, 0);
-	for (rows_left = 0x10u; rows_left != 0u; rows_left--)
+	for (uint8_t rows_left = 16; rows_left != 0; rows_left--)
 	{
-		for (pairs_left = 0x12u; pairs_left != 0u; pairs_left--)
+		for (uint8_t pairs_left = 18; pairs_left != 0; pairs_left--)
 		{
-			put_two_tiles(place, 0x2F2Eu);
-			place += 2u;
+			put_two_tiles(place, 0x2F2E);
+			place += 2;
 		}
-		place += LAYER_COLUMNS - 36u;
-		for (pairs_left = 0x12u; pairs_left != 0u; pairs_left--)
+		place += LAYER_COLUMNS - 36;
+		for (uint8_t pairs_left = 18; pairs_left != 0; pairs_left--)
 		{
-			put_two_tiles(place, 0x2D2Cu);
-			place += 2u;
+			put_two_tiles(place, 0x2D2C);
+			place += 2;
 		}
-		place += LAYER_COLUMNS - 36u;
+		place += LAYER_COLUMNS - 36;
 	}
 }
 
 /* Sends the sound program its reset command, without waiting. */
 void reset_sound(void)
 {
-	send_sound_command(0xFF00u);
+	send_sound_command(0xFF00);
 }

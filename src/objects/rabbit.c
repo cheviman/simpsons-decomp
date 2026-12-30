@@ -15,8 +15,8 @@
 void rabbit_beaten(struct object *object)
 {
 	vector_queue_sound(SOUND_HIT);
-	object->x_speed = -0x200;
-	object->animation = ANIMATION_RESTART | 1u;
+	object->x_speed = -PIXELS(2);
+	object->animation = ANIMATION_RESTART | 1;
 	object->state = RABBIT_WAIT;
 	face_movement(object);
 }
@@ -24,7 +24,7 @@ void rabbit_beaten(struct object *object)
 /* Runs its reaction to a hit by its substep. */
 void rabbit_hit_steps(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case RABBIT_HIT:
 		rabbit_hit(object);
@@ -39,8 +39,8 @@ void rabbit_hit_steps(struct object *object)
 /* Shows its hit animation for 64 frames. */
 void rabbit_hit(struct object *object)
 {
-	object->animation = ANIMATION_RESTART | 2u;
-	object->timer = 0x40u;
+	object->animation = ANIMATION_RESTART | 2;
+	object->timer = 64;
 	object->action_step++;
 	rabbit_wait();
 }
@@ -53,7 +53,7 @@ void rabbit_wait(void)
 /* After its hit animation, stands again. */
 void rabbit_hit_end(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state = RABBIT_STAND;

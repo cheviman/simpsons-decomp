@@ -19,7 +19,15 @@ the same too.
 
 A place one version is given as an address and the other as a pointer to a structure, or to a list of the program's data
 (const uint8_t *), is the same place, and is compared by its address. A number one has with a sign and the other
-without is compared by its bits. A parameter only one version has is not compared.
+without is compared by its bits. What is a bool in one version and a number in the other is given as 0 or 1 to both, by an argument,
+an answer or a variable. A parameter only one version has is not compared.
+
+A call that only one version has inside a function is no call to compare: the function that has it runs for real there, with
+what that one calls that the other version's does not (a stretch several functions had, now a function of its own; a function
+that now calls another whose body it had). A function only AFTER has is checked so, by the ones that call it.
+
+A run in which the first version comes to a place it says is never reached (unreachable(): a number a switch has no case
+for) is compared up to there.
 
 What a variable handed over to be written held before is compared too, unless the routine that gets it never reads it: the
 routine itself says so, run twice from the same place with two values there, which has to leave the same.
@@ -29,6 +37,7 @@ much of the changed functions' code ran is said at the end: it is a check of wha
 same time, each its share of the functions.
 """
 import argparse
+import functools
 import os
 import re
 import subprocess
@@ -49,6 +58,9 @@ LIST = 0x2000               # ... and a list the C finds by its address
 DATA = 0x80000              # the room for the tables and the lists one run reads
 POINTERS_BEFORE, POINTERS_FROM = 64, 128  # runtime/src/game_program.c: the entries a table of pointers has around its place
 VARIABLES, DATA_PLACES = 0x4000, 0x6000    # game/memory.h: the variables the runs' records are among
+
+
+UNREACHED = "a place the program says it does not reach"      # (what c_model.py stops an unreachable() with)
 
 
 class Astray(Exception):
@@ -81,10 +93,10 @@ def functions_of(folder):
 
 def heads_of(folder):
     """{name: its parameters, each (its name, 1 if it points at the program's data, 2 at a pointer to it)} of a folder's
-    prototypes"""
+    prototypes, and of the functions only a file has"""
     found = {}
-    for name, given in re.findall(r"^(?!typedef|#|static)\w[\w \t*]*?\b(\w+)\(([^()]*)\);", (folder / "game.h").read_text(
-            encoding="ascii"), re.M):
+    for name, given in re.findall(r"^(?!typedef|#|static)\w[\w \t*]*?\b(\w+)\(([^()]*)\);", "\n".join([
+            (folder / "game.h").read_text(encoding="ascii"), *(line.removeprefix("static ") for line in statics(folder).values())]), re.M):
         stars = [re.fullmatch(r"\s*const [\w ]+ (\*+)\w+", each) for each in given.split(",")]
         found[name] = [(re.search(r"(\w+)\W*$", each)[1], len(star[1]) if star else 0)
                        for each, star in zip(given.split(","), stars) if each.strip() != "void"]
@@ -118,11 +130,19 @@ def to_structure(type_):
     return type_ if type_.kind == "struct" else None
 
 
+@functools.lru_cache(None)
+def statics(folder):
+    """{a function only its file has: its prototype}, which game.h does not have"""
+    return {found[2]: found[1] + ";" for path in sorted(folder.rglob("*.c"))
+            for found in re.finditer(r"^static (\w[\w \t*]*?\b(\w+)\([^;{]*\))\n\{", path.read_text(encoding="ascii"), re.M)}
+
+
 class Version:
     """One version's functions, each apart from the others: what it calls is the check's"""
 
-    def __init__(self, folder, texts, big_endian, part):
+    def __init__(self, folder, texts, big_endian, part, real=None):
         self.log, self.left, self.random, self.bus = [], 0, None, 0
+        self.real, self.inside = real or {}, frozenset()    # (name: the functions that run for real while it does)
         self.heads, self.spans, self.slot = heads_of(folder), [], 0
         self.below = []             # (--below: the address of a variable, how many values it has)
         self.held = None            # (a parameter, what the variable it points at holds as a run starts)
@@ -133,9 +153,14 @@ class Version:
         # (the tables of places the C has as pointers: the bytes of what each leads to, and whether others follow)
         self.pointers = {name: (int(place, 16), int(size), many == "true") for place, name, size, many in re.findall(
             r'\{ "\w+", 0x(\w+)u, &(\w+)_data, \w+, (\d+), (true|false) \}', table)}
-        self.words = {name: set(re.findall(r"\w+", text)) for name, text in texts.items()}
+        self.words = {name: set(re.findall(r"\w+", text)).union(*(re.findall(r"\w+", texts[one]) for one in
+                                                                 self.real.get(name, ()))) for name, text in texts.items()}
         body = ["#include \"game.h\"", "uint8_t game_memory[MEMORY_SIZE];", "struct screen game_screen;",
-                "uint16_t leftover_y;", *(f"const void *{name};" for name in self.tables), *texts.values()]
+                "uint16_t leftover_y;", *(f"const void *{name};" for name in self.tables),
+                *(re.match(r"static (.*)\n", text)[1] + ";" for text in texts.values() if text.startswith("static ")),
+                *(line for name, line in statics(folder).items() if name not in texts and any(
+                    re.search(rf"\b{name}\(", text) for text in texts.values())),
+                *(text.removeprefix("static ") for text in texts.values())]
         path = ROOT / "build" / f"check_same_{part}_{zlib.crc32(str(folder).encode()):08X}_{os.getpid()}.c"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(body), encoding="ascii")
@@ -231,6 +256,15 @@ class Version:
     def by_value(own, other):
         """True for a value that one version is given and the other by a pointer to its variable"""
         return (own.kind == "ptr") != (other.kind == "ptr") and to_structure(own) is None and to_structure(other) is None
+
+    @staticmethod
+    def yes_or_no(own, other):
+        """True for what either version has as a bool, or points at one: the other's number only ever is 0 or 1"""
+        while own.kind == "ptr":
+            own = own.to
+        while other.kind == "ptr":
+            other = other.to
+        return "bool" in (own.kind, other.kind)
 
     def gives_data(self, name):
         """True for a function that hands back a list of the program's data in one version and its address in the other"""
@@ -401,15 +435,22 @@ class Version:
             # (the program's data: what one version has by its address and the other by a pointer that goes on)
             address = DATA_PLACES + self.random.next() % (PAGE - LIST - DATA_PLACES)
             return self.listed(address, own.to.size) if own.kind == "ptr" else address
+        flag = self.yes_or_no(own, self.other[name].params[other])
         if self.by_value(own, self.other[name].params[other]):
             value = self.number(own if own.kind != "ptr" else own.to, slot)
+            value = value & 1 if flag else value
             if own.kind != "ptr":
                 return value
             self.put(self.scratch + 0x10 * slot, value, own.to.size)
             return self.scratch + 0x10 * slot
         if to_structure(own) == to_structure(self.other[name].params[other]):
             value = self.number(own, slot)
-            return value & 1 if own.kind != "ptr" and own.size == 4 else value
+            if flag and own.kind == "ptr":
+                bit = int.from_bytes(self.module.M[value:value + 4], self.module.order) & 1
+                self.put(value, 0, 4)
+                self.put(value, bit, own.to.size)
+                self.mixed.append((value, own.to, 0))
+            return value & 1 if own.kind != "ptr" and (own.size == 4 or flag) else value
         size = (to_structure(own) or to_structure(self.other[name].params[other])).size
         place = self.place_in_ram(size)
         address = self.address(place, size)
@@ -444,6 +485,8 @@ class Version:
         """The function a call of 'name' runs: it keeps what it was given and what it found, leaves a byte or two of the
         variables and what its pointers point at changed, and gives a number"""
         def called(*given):
+            if name in self.inside:
+                return self.module.space[f"own_{name}"](*given)
             pairs = self.pairs.get(name) or [(index, index) for index in range(len(type_.params))]
             said = tuple(self.bits(self.said(given[own], type_.params[own], self.is_data(name, own)), type_.params[own],
                                    self.other[name].params[other])
@@ -472,7 +515,8 @@ class Version:
                     elif parameter.to.kind == "ptr":
                         self.put(each, self.number(parameter.to, len(self.log) + 0x40), 4)
                     elif parameter.to.kind != "void":
-                        self.put(each, self.sample() | self.sample() << 8 | random.next() << 16, parameter.to.size)
+                        left = self.sample() | self.sample() << 8 | random.next() << 16
+                        self.put(each, left & 1 if self.yes_or_no(parameter, other) else left, parameter.to.size)
             for _ in range(random.next() & 3):
                 M[self.place(VARIABLES + random.next() % (DATA_PLACES - VARIABLES), 1)] = self.sample()
             self.keep_below()
@@ -485,7 +529,8 @@ class Version:
             if self.gives_data(name):
                 address = DATA_PLACES + random.next() % (PAGE - LIST - DATA_PLACES)
                 return self.listed(address, type_.ret.to.size) if type_.ret.kind == "ptr" else address
-            return self.number(type_.ret, len(self.log))
+            value = self.number(type_.ret, len(self.log))
+            return value & 1 if self.yes_or_no(type_.ret, self.other[name].ret) and type_.ret.kind != "ptr" else value
         return called
 
     # ---- a run ----
@@ -493,6 +538,7 @@ class Version:
     def run(self, name, seed, start, rounds=ROUNDS):
         """What a run of a function leaves: (its calls, how it ended, the memory)"""
         module, M = self.module, self.module.M
+        self.inside = self.real.get(name, frozenset())
         for (place, size), image in zip(self.watched, start):
             M[place:place + size] = image
         self.random = random = Random(seed)
@@ -582,15 +628,20 @@ class Unread:
     def find(self, name, index):
         version = Version(self.folder, {name: self.texts[name]}, self.options.big_endian, f"{self.part}u")
         version.meet(version)
+        version.below = self.options.below
         to = version.program.functions[name].params[index].to
-        kinds, ran = pool(), 0
-        for number in range(max(self.options.runs, 60)):
+        kinds, ran, wanted = pool(), 0, max(self.options.runs, 60)
+        # (some routines seldom get to their end from any place at all: more runs of those)
+        for number in range(20 * wanted):
+            if ran >= wanted // 4 and number >= wanted:
+                break
             seed = zlib.crc32(name.encode()) + number * 7919
             start, results = images(version, kinds, seed), []
             for held in (0, 0xA5A5A5A5):
-                version.held = (index, held & (1 << 8 * to.size) - 1)
+                version.held = (index, held & (1 if to.kind == "bool" else (1 << 8 * to.size) - 1))
                 results.append(version.run(name, seed, start))
-            if None in results:
+            if None in results or all(result[1][0] == "stopped" for result in results):
+                # (one that goes out of the memory never gets to what sets it)
                 continue
             ran += 1
             if not self.same(results, version):
@@ -608,10 +659,28 @@ class Unread:
             for index, (a, b) in enumerate(zip(given, taken)):
                 if a != b:
                     type_ = version.program.functions[name].params[index]
-                    if type_.kind != "ptr" or type_.to.kind in ("struct", "void", "func", "ptr") \
+                    if type_.kind != "ptr" or type_.to.kind in ("struct", "void", "func") \
                             or not self(name, index):
                         return False
         return True
+
+
+def calls_of(text):
+    """The functions a function calls"""
+    return set(re.findall(r"\b\w+(?=\()", text.split("\n", 1)[1]))
+
+
+def run_inside(name, own, known):
+    """(the functions that run for real while 'name' does in one version, those that are answered): real are those that
+    'known', what the other version's calls, does not have"""
+    real, answered, pending = set(), set(), [name]
+    while pending:
+        calls = calls_of(own[pending.pop()])
+        answered |= calls - (own.keys() - known)
+        more = (calls & own.keys()) - known - real
+        real |= more
+        pending += more
+    return frozenset(real), answered
 
 
 def compare_part(before, after, options, part, parts):
@@ -622,8 +691,12 @@ def compare_part(before, after, options, part, parts):
     mine = changed[part::parts]
     if not mine:
         return 0
-    versions = [Version(folder, {name: texts[name] for name in mine}, options.big_endian, part)
-                for folder, texts in ((before, old), (after, new))]
+    versions = []
+    inside = {name: run_inside(name, new, calls_of(old[name])) for name in mine}
+    for folder, texts, real in ((before, old, {name: run_inside(name, old, inside[name][1])[0] for name in mine}),
+                                (after, new, {name: inside[name][0] for name in mine})):
+        needed = [*mine, *sorted(set().union(*real.values()) - set(mine))]
+        versions.append(Version(folder, {name: texts[name] for name in needed}, options.big_endian, part, real))
     for one, other in (versions, versions[::-1]):
         one.meet(other)
         one.below = options.below
@@ -652,7 +725,12 @@ def compare_part(before, after, options, part, parts):
             if None in results:
                 astray += 1
                 continue
-            if results[0] != results[1] and all(result[1][0] == "its rounds are over" for result in results):
+            if results[0] != results[1] and results[0][1] == ("stopped", UNREACHED):
+                # (the first says the game never comes there: the second has to have done the same until then)
+                astray += 1
+                shared = len(results[0][0])
+                results = [(result[0][:shared], None, None) for result in results]
+            if results[0] != results[1] and all(result[1] and result[1][0] == "its rounds are over" for result in results):
                 shared = min(len(result[0]) for result in results)
                 endless += 1
                 results = [(result[0][:shared], result[1], None) for result in results]
@@ -694,8 +772,8 @@ def main():
         return 1 if compare_part(before, after, options, options.part, options.parts) else 0
     started = time.time()
     old, new = functions_of(before), functions_of(after)
-    if set(old) != set(new):
-        sys.exit(f"functions in one of them only: {', '.join(sorted(set(old) ^ set(new))[:20])}")
+    if set(old) - set(new):
+        sys.exit(f"functions in the first of them only: {', '.join(sorted(set(old) - set(new))[:20])}")
     runs = [subprocess.Popen([sys.executable, __file__, *sys.argv[1:], "--part", str(part)], stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, text=True) for part in range(options.parts)]
     failed, stopped, ran, lines, differ, astray, endless = False, 0, 0, 0, 0, 0, 0
@@ -710,7 +788,7 @@ def main():
             failed = True
             stopped += not match
             print(said.rstrip())
-    changed = sum(old[name] != new[name] for name in new)
+    changed = sum(old[name] != new[name] for name in old)
     if stopped:
         sys.exit(f"check_same_c: {stopped} of the {options.parts} parts did not finish ({differ} differ in the others)")
     print(f"check_same_c: {changed} functions of {len(new)} are written in two ways; {options.runs} runs of each: "

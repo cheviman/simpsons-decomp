@@ -14,13 +14,11 @@
 /* A speech balloon: puts it above its speaker and goes along with it. */
 void speech_balloon_start(struct object *object)
 {
-	struct object *speaker = NULL;
-
 	object->flags = OBJECT_SHOWN;
-	speaker = OBJECT(object->speech_balloon.speaker);
-	object->x = speaker->x - 0x20u;
-	object->y = speaker->y - 2u;
-	object->z = speaker->z + 0x6Cu;
+	struct object *speaker = speaker_of(object);
+	object->x = speaker->x - 32;
+	object->y = speaker->y - 2;
+	object->z = speaker->z + 108;
 	object->state++;
 	object->x_speed = speaker->x_speed;
 	object->y_speed = speaker->y_speed;
@@ -29,10 +27,9 @@ void speech_balloon_start(struct object *object)
 /* A speech balloon: moves with its speaker until its time runs out, then disappears. */
 void speech_balloon_follow(struct object *object)
 {
-	struct object *speaker = NULL;
+	struct object *speaker = speaker_of(object);
 
-	speaker = OBJECT(object->speech_balloon.speaker);
-	if (--object->speech_balloon.time != 0u)
+	if (--object->speech_balloon.time != 0)
 	{
 		object->x_speed = speaker->x_speed;
 		object->y_speed = speaker->y_speed;

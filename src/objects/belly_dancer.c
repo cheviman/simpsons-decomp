@@ -14,7 +14,7 @@
 /* The shot that has hit stops, bursts and goes, by its action step. */
 void spark_shot_burst(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case SPARK_SHOT_BURST_START:
 		spark_shot_burst_start(object);
@@ -48,7 +48,7 @@ void spark_shot_setup(struct object *object)
 	object->attack = HIT_BLOW;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	object->x_speed = -0x300;
+	object->x_speed = -PIXELS(3);
 	object->state++;
 	spark_shot_fly();
 }
@@ -61,14 +61,14 @@ void spark_shot_fly(void)
 /* Sends the thrower into its hit step (FF) when it is hit. */
 void belly_dancer_thrower_check_hit(struct object *object)
 {
-	if ((object->state & 0x80u) == 0u && (object->flags & OBJECT_WAS_HIT) != 0u)
+	if (!(object->state & 0x80) && (object->flags & OBJECT_WAS_HIT))
 		object->state = BELLY_DANCER_THROWER_HURT;
 }
 
 /* The belly dancer who throws shots, when hit, runs off. */
 void belly_dancer_thrower_hurt(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case BELLY_DANCER_THROWER_RUN_OFF:
 		belly_dancer_thrower_run_off(object);
@@ -83,8 +83,8 @@ void belly_dancer_thrower_hurt(struct object *object)
 void belly_dancer_thrower_run_off(struct object *object)
 {
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	object->x_speed = 0x100;
-	object->animation = ANIMATION_RESTART | 2u;
+	object->x_speed = PIXELS(1);
+	object->animation = ANIMATION_RESTART | 2;
 	object->action_step++;
 	face_movement(object);
 }
@@ -97,7 +97,7 @@ void belly_dancer_thrower_running(void)
 /* Unused: runs the belly dancer thrower by its action step: staggering, then recovering. */
 void unused_belly_dancer_thrower_run_step(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case BELLY_DANCER_THROWER_STAGGER:
 		belly_dancer_thrower_stagger(object);
@@ -111,7 +111,7 @@ void unused_belly_dancer_thrower_run_step(struct object *object)
 /* Plays the thrower's staggering animation and goes to the next step. */
 void belly_dancer_thrower_stagger(struct object *object)
 {
-	object->animation = ANIMATION_RESTART | 4u;
+	object->animation = ANIMATION_RESTART | 4;
 	object->action_step++;
 }
 
@@ -121,7 +121,7 @@ void belly_dancer_thrower_recover(struct object *object)
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-		object->state = 2u;
+		object->state = 2;
 	}
 }
 
@@ -136,26 +136,23 @@ void belly_dancer_thrower_setup(struct object *object)
 /* Waits for the scroll to bring the thrower on the screen. */
 void belly_dancer_thrower_wait(struct object *object)
 {
-	if (object->x < 0x150u)
+	if (object->x < 336)
 		object->state++;
 }
 
 /* Starts the thrower's throw. */
 void belly_dancer_thrower_wind_up(struct object *object)
 {
-	object->animation = ANIMATION_RESTART | 3u;
+	object->animation = ANIMATION_RESTART | 3;
 	object->state++;
 }
 
 /* On the throw's marked frame, puts in the shot. */
 void belly_dancer_thrower_throw(struct object *object)
 {
-	uint32_t child_placed = 0;
-	struct object *ignored16 = NULL;
-
-	if ((object->animation_flags & ANIMATION_MARK) == 0u)
+	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	spawn_list_2_child(object, belly_dancer_thrower_throw_child, &ignored16, &child_placed);
+	spawn_list_2_child(object, belly_dancer_thrower_throw_child);
 	object->state++;
 	belly_dancer_thrower_follow_through(object);
 }
@@ -165,7 +162,7 @@ void belly_dancer_thrower_follow_through(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = ANIMATION_RESTART | 1u;
+		object->animation = ANIMATION_RESTART | 1;
 		object->state++;
 	}
 }

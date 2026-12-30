@@ -16,24 +16,20 @@
    entrance still to come), the count that holds off the HURRY UP. */
 void run_enemies(void)
 {
-	uint8_t state = 0;
-	int8_t object_type = 0;
-	struct object *object = NULL;
-
-	ram.window_bank = DREAMLAND_BOSS_DATA;
 	empty_object_handler_1a();
 	share_out_attackers();
 	ram.enemies_present_last_frame = ram.enemies_present;
-	ram.enemies_present = 0u;
-	ram.enemies_entered = 0u;
-	ram.walk_delay_turn = 0u;
-	for (object = OBJECT_NUMBER(14); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(22)); object = AFTER(object, 1))
+	ram.enemies_present = 0;
+	ram.enemies_entered = 0;
+	ram.walk_delay_turn = 0;
+	for (struct object *object = OBJECT_NUMBER(14); object != OBJECT_NUMBER(22); object = AFTER(object, 1))
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			object_type = object->type;
-			state = object->state;
+			int8_t object_type = object->type;
+			uint8_t state = object->state;
+
 			ram.window_bank = enemy_banks[object_type];
-			switch (object_type & 0x7Fu)
+			switch (object_type & 0x7F)
 			{
 			case ENEMY_TYPE_GOON:
 				enemy_goon_run(object, state);
@@ -311,7 +307,7 @@ void run_enemies(void)
 			}
 			if (object->enemy_class >= 0)
 				ram.enemies_present++;
-			if (object->entrance_pending == 0u)
+			if (!object->entrance_pending)
 				ram.enemies_entered++;
 		}
 }
@@ -319,20 +315,15 @@ void run_enemies(void)
 /* Runs list 1's objects by type through object_list_1_banks and their handlers, counting them. */
 void run_list_1_objects(void)
 {
-	uint32_t type_high_bit = 0;
-	uint8_t state = 0;
-	int8_t object_type = 0;
-	struct object *object = NULL;
-
-	ram.list_1_objects_in_play = 0u;
-	for (object = OBJECT_NUMBER(22); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(32)); object = AFTER(object, 1))
+	ram.list_1_objects_in_play = 0;
+	for (struct object *object = OBJECT_NUMBER(22); object != OBJECT_NUMBER(32); object = AFTER(object, 1))
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			object_type = object->type;
-			state = object->state;
-			ram.window_bank = object_list_1_banks[object_type];
-			type_high_bit = object_type < 0;
-			switch (object_type & 0x7Fu)
+			int8_t object_type = object->type;
+			uint8_t state = object->state;
+			bool type_high_bit = object_type < 0;
+
+			switch (object_type & 0x7F)
 			{
 			case OBJECT_TYPE_OBSTACLE:
 				obstacle_update(object, type_high_bit);
@@ -636,18 +627,13 @@ void run_list_1_objects(void)
 /* Runs the child objects' list by type through child_object_banks and their handlers, counting them. */
 void run_child_objects(void)
 {
-	uint8_t state = 0;
-	int8_t object_type = 0;
-	struct object *object = NULL;
-
-	ram.child_objects_in_play = 0u;
-	for (object = OBJECT_NUMBER(8); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(14)); object = AFTER(object, 1))
+	ram.child_objects_in_play = 0;
+	for (struct object *object = OBJECT_NUMBER(8); object != OBJECT_NUMBER(14); object = AFTER(object, 1))
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			object_type = object->type;
-			state = object->state;
-			ram.window_bank = child_object_banks[object_type];
-			switch (object_type & 0x7Fu)
+			uint8_t state = object->state;
+
+			switch (object->type & 0x7F)
 			{
 			case CHILD_TYPE_NOTHING:
 			case CHILD_TYPE_NOTHING_2:
@@ -783,15 +769,12 @@ void run_child_objects(void)
 /* Runs the stage's event object by type through stage_event_banks and its handlers. */
 void run_stage_event(void)
 {
-	uint8_t object_type = 0, state = 0;
-	struct object *object = NULL;
-
-	for (object = OBJECT_NUMBER(32); ADDRESS(object) < ADDRESS(OBJECT_NUMBER(33)); object = AFTER(object, 1))
+	for (struct object *object = OBJECT_NUMBER(32); object != OBJECT_NUMBER(33); object = AFTER(object, 1))
 		if (object->flags > OBJECT_LENDS_SPRITES)
 		{
-			object_type = object->type;
-			state = object->state;
-			ram.window_bank = stage_event_banks[object_type];
+			uint8_t object_type = object->type;
+			uint8_t state = object->state;
+
 			switch (object_type)
 			{
 			case STAGE_EVENT_SCROLL_LOCK:
@@ -823,20 +806,19 @@ void unused_note_player_count(void)
    enemy_think. */
 void find_least_attacked_player(void)
 {
-	uint8_t attackers = 0, players_left = 0, fewest_attackers = 0;
-	struct object *player = NULL;
+	uint8_t fewest_attackers = 0x7F;
+	struct object *player = OBJECT_NUMBER(0);
 
-	fewest_attackers = 0x7Fu;
-	player = OBJECT_NUMBER(0);
-	for (players_left = 4u; players_left != 0u; players_left--)
+	for (uint8_t players_left = 4; players_left != 0; players_left--)
 	{
 		if (player->flags != OBJECT_FREE)
 		{
-			attackers = player->player.attackers;
+			uint8_t attackers = player->player.attackers;
+
 			if (attackers < fewest_attackers)
 			{
 				fewest_attackers = attackers;
-				ram.least_attacked_player = ADDRESS(player);
+				set_least_attacked_player(player);
 			}
 		}
 		player = AFTER(player, 2);
@@ -847,22 +829,19 @@ void find_least_attacked_player(void)
    players in the game (attackers_per_player), all of them with one player, 4 from 16 enemies. */
 void share_out_attackers(void)
 {
-	uint8_t enemies = 0, other_players = 0;
-	uint8_t players_now = 0;
-
-	if (ram.enemies_present >= 0x10u)
+	if (ram.enemies_present >= 0x10)
 	{
-		ram.attackers_per_player_limit = 4u;
+		ram.attackers_per_player_limit = 4;
 		return;
 	}
-	enemies = ram.enemies_present;
-	players_now = ram.stage_player_count;
-	if (players_now == 0u)
+	uint8_t enemies = ram.enemies_present;
+	uint8_t players_now = ram.stage_player_count;
+	if (players_now == 0)
 		return;
-	other_players = players_now - 1u;
-	if (players_now != 1u)
+	uint8_t other_players = players_now - 1;
+	if (players_now != 1)
 	{
-		ram.attackers_per_player_limit = attackers_per_player[other_players * 0x10 + enemies - 0x10];
+		ram.attackers_per_player_limit = attackers_per_player[other_players * 16 + enemies - 16];
 		return;
 	}
 	ram.attackers_per_player_limit = enemies;

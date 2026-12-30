@@ -16,11 +16,11 @@
 void title_show_notices(void)
 {
 	title_scroll_layers();
-	if (--ram.attract_timer != 0u)
+	if (--ram.attract_timer != 0)
 		return;
-	print_game_text(0u, 0x82u);
-	print_game_text(0u, 0x10u);
-	print_game_text(0u, 0x11u);
+	print_game_text(0, 0x82);
+	print_game_text(0, 16);
+	print_game_text(0, 17);
 	ram.mode_phase++;
 }
 
@@ -29,38 +29,43 @@ void title_show_notices(void)
 void title_end(void)
 {
 	title_scroll_layers();
-	if (--ram.attract_timer != 0u)
+	if (--ram.attract_timer != 0)
 		return;
-	ram.layer_a_scroll_y = 0u;
-	ram.layer_b_scroll_y = 0u;
+	ram.layer_a_scroll_y = 0;
+	ram.layer_b_scroll_y = 0;
 	clear_objects();
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0u);
+	palette_request(0);
 	ram.mode_step++;
 	ram.mode_phase = HIGH_SCORES_START;
-	ram.game_step = 0u;
-	ram.step_phase = 0u;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.game_step = 0;
+	ram.step_phase = 0;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
+}
+
+/* Slides the two tile layers so much of a pixel (of 256) a frame, layer A one way and layer B the other. */
+void scroll_layers_apart(uint32_t step)
+{
+	uint32_t moved_layer_a_x = ((ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) - step;
+
+	ram.layer_a_scroll_x = moved_layer_a_x >> 8;
+	ram.layer_a_scroll_x_fraction = moved_layer_a_x;
+	uint32_t moved_layer_b_x = ((ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + step;
+	ram.layer_b_scroll_x = moved_layer_b_x >> 8;
+	ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 }
 
 /* Slides the title's two tile layers a quarter of a pixel a frame, layer A one way and layer B the other */
 void title_scroll_layers(void)
 {
-	uint32_t moved_layer_a_x = 0, moved_layer_b_x = 0;
-
-	moved_layer_a_x = ((ram.layer_a_scroll_x << 8) | ram.layer_a_scroll_x_fraction) - 0x40u;
-	ram.layer_a_scroll_x = moved_layer_a_x >> 8;
-	ram.layer_a_scroll_x_fraction = moved_layer_a_x;
-	moved_layer_b_x = ((ram.layer_b_scroll_x << 8) | ram.layer_b_scroll_x_fraction) + 0x40u;
-	ram.layer_b_scroll_x = moved_layer_b_x >> 8;
-	ram.layer_b_scroll_x_fraction = moved_layer_b_x;
+	scroll_layers_apart(PIXELS(1) / 4);
 }
 
 /* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
 void attract_coin_title(void)
 {
-	switch (ram.mode_phase & 0x7Fu)
+	switch (ram.mode_phase & 0x7F)
 	{
 	case COIN_TITLE_START:
 		coin_title_start();
@@ -77,7 +82,7 @@ void attract_coin_title(void)
 /* Queues the tile layers' clear for the title after a coin */
 void coin_title_start(void)
 {
-	queue_job(0u, 0u);
+	queue_job(0, 0);
 	ram.mode_phase++;
 }
 
@@ -85,15 +90,15 @@ void coin_title_start(void)
    two halves apart */
 void coin_title_draw(void)
 {
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	reset_for_game();
-	scroll_layer_a_by_lines(0u);
+	scroll_layer_a_by_lines(false);
 	queue_sound(SOUND_STOP);
 	clear_objects();
 	attract_title_draw();
-	ram.layer_a_scroll_x = 0xFF80u;
-	ram.layer_b_scroll_x = 0x80u;
+	ram.layer_a_scroll_x = -128;
+	ram.layer_b_scroll_x = 128;
 }
 
 /* Makes INSERT COIN blink: printed or erased every 32 frames by frame_count */
@@ -101,8 +106,7 @@ void coin_title_blink(void)
 {
 	uint8_t erase = 0;
 
-	erase = 0u;
-	if ((ram.frame_count & 0x20u) != 0u)
-		erase = 0x80u;
-	print_game_text(0x80u, erase + 0x12u);
+	if (ram.frame_count & 0x20)
+		erase = 0x80;
+	print_game_text(0x80, erase + 18);
 }

@@ -14,7 +14,7 @@
 /* The object that shows an effect animation of the firefighter goon once, by its state. */
 void fireman_goon_effect(struct object *object, uint8_t state)
 {
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case FIREMAN_GOON_EFFECT_START:
 		fireman_goon_effect_start(object);

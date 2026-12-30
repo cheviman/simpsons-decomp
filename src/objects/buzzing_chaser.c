@@ -17,11 +17,11 @@ void buzzing_chaser_start(struct object *object)
 	vector_object_setup(object, buzzing_chaser_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	object->z_speed = 0x40;
-	object->timer = 0x20u;
-	object->buzzing_chaser.turn = 1u;
-	object->buzzing_chaser.speed = 0x40u;
-	object->buzzing_chaser.chases_left = 4u;
+	object->z_speed = PIXELS(1) / 4;
+	object->timer = 32;
+	object->buzzing_chaser.turn = 1;
+	object->buzzing_chaser.speed = WALK_PIXELS(4);
+	object->buzzing_chaser.chases_left = 4;
 	vector_queue_sound(SOUND_BUZZING);
 	object->state++;
 }
@@ -29,22 +29,20 @@ void buzzing_chaser_start(struct object *object)
 /* Rises for 32 frames while spiralling, then flies level. */
 void buzzing_chaser_rise(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer == 0)
 	{
-		buzzing_chaser_spiral(object);
-		return;
+		object->z_speed = 0;
+		object->animation = ANIMATION_RESTART | 30;
+		object->timer = 32;
+		object->state++;
 	}
-	object->z_speed = 0;
-	object->animation = ANIMATION_RESTART | 0x1Eu;
-	object->timer = 0x20u;
-	object->state++;
 	buzzing_chaser_spiral(object);
 }
 
 /* Moves along a widening spiral: its direction turning faster, its speed falling. */
 void buzzing_chaser_spiral(struct object *object)
 {
-	if ((object->timer & 1u) == 0u)
+	if (!(object->timer & 1))
 		return;
 	object->buzzing_chaser.turn++;
 	object->buzzing_chaser.speed--;
@@ -55,12 +53,12 @@ void buzzing_chaser_spiral(struct object *object)
 /* After 32 frames more of spiralling, starts hitting and chasing. */
 void buzzing_chaser_spiral_end(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 	{
 		buzzing_chaser_spiral(object);
 		return;
 	}
-	object->timer = 1u;
+	object->timer = 1;
 	object->state++;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 }
@@ -69,53 +67,48 @@ void buzzing_chaser_spiral_end(struct object *object)
    four times. */
 void buzzing_chaser_chase(struct object *object)
 {
-	int16_t z_speed = 0;
-	struct object *target = NULL;
-	uint16_t target_height = 0;
+	struct object *target = target_of(object);
 
-	target = OBJECT(object->target);
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 	{
-		if ((target->state & 0x80u) != 0u)
+		if (!(target->state & 0x80))
 		{
-			object->buzzing_chaser.direction += 0x10u;
-			vector_set_speed_by_direction(object, object->buzzing_chaser.direction, 0x40u);
-			buzzing_chaser_idle();
-			return;
+			if (!(object->timer & 0xF))
+			{
+				uint16_t target_height = target->z + 48;
+				int16_t z_speed;
+
+				if ((uint16_t)object->z <= target_height)
+					z_speed = PIXELS(1) / 4;
+				else
+					z_speed = -PIXELS(1) / 4;
+				object->z_speed = z_speed;
+			}
+			if (object->timer >= 15)
+			{
+				object->buzzing_chaser.direction = vector_direction_to(object, target);
+				vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+				return;
+			}
 		}
-		if ((object->timer & 0xFu) == 0u)
-		{
-			target_height = target->z + 0x30u;
-			if ((uint16_t)object->z <= target_height)
-				z_speed = 0x40;
-			else
-				z_speed = -0x40;
-			object->z_speed = z_speed;
-		}
-		if (object->timer >= 0xFu)
-		{
-			object->buzzing_chaser.direction = vector_direction_to(object, target);
-			vector_set_speed_by_direction(object, object->buzzing_chaser.direction, 0x40u);
-			return;
-		}
-		object->buzzing_chaser.direction += 0x10u;
-		vector_set_speed_by_direction(object, object->buzzing_chaser.direction, 0x40u);
+		object->buzzing_chaser.direction += TURN / 16;
+		vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
 		buzzing_chaser_idle();
 		return;
 	}
 	vector_queue_sound(SOUND_BUZZING);
-	object->timer = 0x40u;
+	object->timer = 64;
 	target = vector_choose_nearest_player(object);
-	if (--object->buzzing_chaser.chases_left == 0u)
+	if (--object->buzzing_chaser.chases_left == 0)
 	{
 		object->flags = OBJECT_SHOWN;
 		object->z_speed = 0;
-		object->timer = 0x20u;
+		object->timer = 32;
 		object->state++;
 		return;
 	}
 	object->buzzing_chaser.direction = vector_direction_to(object, target);
-	vector_set_speed_by_direction(object, object->buzzing_chaser.direction, 0x40u);
+	vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
 }
 
 /* Does nothing. */
@@ -126,14 +119,14 @@ void buzzing_chaser_idle(void)
 /* Circles for 32 frames more, then flies off to the left. */
 void buzzing_chaser_fly_off(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->x_speed = -0x400;
+		object->x_speed = -PIXELS(4);
 		object->y_speed = 0;
 		object->state++;
 		return;
 	}
-	object->buzzing_chaser.direction += 0x10u;
-	vector_set_speed_by_direction(object, object->buzzing_chaser.direction, 0x40u);
+	object->buzzing_chaser.direction += TURN / 16;
+	vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
 	buzzing_chaser_idle();
 }

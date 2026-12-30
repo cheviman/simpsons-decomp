@@ -11,28 +11,26 @@
  */
 #include "game.h"
 
-/* After waiting A frames, whether a player in the game newly presses attack or jump (carry), which skips
+/* After waiting A frames, whether a player in the game newly presses attack or jump, which skips
    a story. */
-uint32_t check_skip(uint8_t wait)
+bool check_skip(uint8_t wait)
 {
-	uint8_t player_bits = 0;
-
 	if (ram.skip_wait <= wait)
 	{
 		ram.skip_wait++;
-		return 0u;
+		return false;
 	}
-	ram.skip_player = 0u;
-	player_bits = ram.players_playing;
+	ram.skip_player = 0;
+	uint8_t player_bits = ram.players_playing;
 	for (;;)
 	{
-		if (ram.skip_player == 4u)
-			return 0u;
-		if ((player_bits & 1u) != 0u && (BYTE_VARIABLE(player_presses[ram.skip_player])->value & 0x30u) != 0u)
+		if (ram.skip_player == 4)
+			return false;
+		if ((player_bits & 1) && (BYTE_VARIABLE(player_presses[ram.skip_player])->value & 0x30))
 			break;
 		player_bits >>= 1;
 		ram.skip_player++;
 	}
-	ram.skip_wait = 0u;
-	return 1u;
+	ram.skip_wait = 0;
+	return true;
 }

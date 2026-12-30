@@ -28,23 +28,21 @@ void descent_balloon_wait(void)
 /* Shows the balloon over the fat goon's place and starts it rising. */
 void descent_balloon_release(struct object *object)
 {
-	struct object *carrier = NULL;
-
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	carrier = OBJECT(object->parent);
+	struct object *carrier = parent_of(object);
 	ram.priority_bits = carrier->attributes & OBJECT_PRIORITY;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
 	object->x = carrier->x;
 	object->y = carrier->y;
-	object->z = carrier->z + 0x3Cu;
-	object->z_speed = 0x100;
+	object->z = carrier->z + 60;
+	object->z_speed = PIXELS(1);
 	object->state++;
 }
 
 /* Rises ever faster, gone once high enough. */
 void descent_balloon_fly_away(struct object *object)
 {
-	object->z_speed += 4u;
-	if (object->z >= 0xF0u)
+	object->z_speed += PIXELS(1) / 64;
+	if (object->z >= 240u)
 		object->flags = OBJECT_FREE;
 }

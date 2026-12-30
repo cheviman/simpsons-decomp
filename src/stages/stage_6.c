@@ -14,7 +14,7 @@
 /* Step 11, stage 6 (Dreamland), by step_phase */
 void step_stage_6(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_6_SETUP:
 		stage_6_setup();
@@ -51,22 +51,16 @@ void step_stage_6(void)
    its stage entry and the step's scene */
 void stage_6_setup(void)
 {
-	ram.gauges_shown = 0u;
-	clear_sprites();
-	clear_tile_layers();
-	reset_for_stage();
-	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
+	stage_clear_for_setup();
 	ram.stage_record_entry = stage_slots[9].record;
 	set_step_scene();
-	scroll_layer_a_by_lines(0u);
+	scroll_layer_a_by_lines(false);
 	ram.step_phase++;
 }
 
 /* Runs stage 6's title card. */
 void stage_6_title(void)
 {
-	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -74,22 +68,20 @@ void stage_6_title(void)
    the dream wave, its spawns and objects and the players present. */
 void stage_6_begin(void)
 {
-	set_scroll_x(0u);
-	set_scroll_y(0u);
+	set_scroll_x(0);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF8Bu);
+	palette_request((0xF << 8) | 139);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = MAP_STAGE_6;
-	ram.map_area = 0u;
+	ram.map_area = 0;
 	set_area_tile_banks();
-	draw_layer_columns(0u, 0x40u);
-	draw_layer_columns_with_floor_map(1u, 0x2Cu);
+	draw_layer_columns(0, 64);
+	draw_layer_columns_with_floor_map(1, 44);
 	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
 	scene_load_story_settings();
-	scroll_layer_a_by_lines(1u);
-	ram.window_bank = SCENES_DATA;
+	scroll_layer_a_by_lines(true);
 	dream_wave_draw();
 	show_screen();
 	ram.players_present = ram.players_playing;
@@ -100,53 +92,40 @@ void stage_6_begin(void)
 void stage_6_opening(void)
 {
 	stage_opening();
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 }
 
 /* A frame of stage 6's play; when boss_arrived is set the music moves to the stage's next part */
 void stage_6_play(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* Stage 6 over: the enemies cleared */
 void stage_6_over(void)
 {
 	stage_over();
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 }
 
 /* Stage 6's players leaving */
 void stage_6_exit(void)
 {
-	uint32_t players_out = 0;
-
-	stage_players_exit(&players_out);
-	ram.window_bank = STAGES_DATA;
+	stage_players_exit();
 	stage_scroll();
 }
 
 /* Runs stage 6's closing scene until it clears scene_running, then moves to the next phase. */
 void stage_6_closing_scene(void)
 {
-	ram.scene_running = 1u;
-	ram.window_bank = SCENES_DATA;
+	ram.scene_running = 1;
 	stage_6_end();
 	update_players();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
 		ram.step_phase++;
 		return;
 	}
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 }
 
@@ -154,15 +133,15 @@ void stage_6_closing_scene(void)
    stops the sound and moves to the next game step. */
 void stage_6_end_phase(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	ram.window_bank = SCENES_DATA;
 	stage_6_wake();
-	if (ram.scene_running != 0u)
+	if (ram.scene_running)
 		return;
-	scroll_layer_a_by_lines(0u);
+	scroll_layer_a_by_lines(false);
 	queue_sound_always(SOUND_STOP);
 	ram.game_step++;
 	ram.step_phase = BONUS_2_SETUP;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 }

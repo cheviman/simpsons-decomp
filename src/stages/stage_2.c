@@ -14,7 +14,7 @@
 /* Step 4, stage 2 (Krustyland), by step_phase */
 void step_stage_2(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_2_SETUP:
 		stage_2_setup();
@@ -44,16 +44,22 @@ void step_stage_2(void)
 	unreachable();
 }
 
-/* Stage 2's setup: the gauges hidden, the screen and the scene's variables cleared, the sound stopped,
-   its stage entry and the step's scene */
-void stage_2_setup(void)
+/* What a stage's setup begins with: the gauges hidden, the screen and the scene's variables cleared, the
+   sound stopped. */
+void stage_clear_for_setup(void)
 {
-	ram.gauges_shown = 0u;
+	ram.gauges_shown = false;
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
 	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
+}
+
+/* Stage 2's setup: the gauges hidden, the screen and the scene's variables cleared, the sound stopped,
+   its stage entry and the step's scene */
+void stage_2_setup(void)
+{
+	stage_clear_for_setup();
 	ram.stage_record_entry = stage_slots[1].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -62,7 +68,6 @@ void stage_2_setup(void)
 /* Runs stage 2's title card. */
 void stage_2_title(void)
 {
-	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -70,23 +75,11 @@ void stage_2_title(void)
    stage_players */
 void stage_2_begin(void)
 {
-	set_scroll_x(0u);
-	set_scroll_y(0u);
+	set_scroll_x(0);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF83u);
-	play_stage_music();
-	blank_screen();
-	ram.map_scene = MAP_STAGE_2;
-	ram.map_area = 0u;
-	set_area_tile_banks();
-	draw_layer_columns(0u, 0x2Cu);
-	draw_layer_columns_with_floor_map(1u, 0x2Cu);
-	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
-	scene_load_story_settings();
-	show_screen();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
+	palette_request(0xF83);
+	stage_draw_and_start(MAP_STAGE_2);
 }
 
 /* Stage 2's opening, its scene's routine */
@@ -98,21 +91,15 @@ void stage_2_opening(void)
 /* A frame of stage 2's play; when boss_arrived is set the music moves to the stage's next part */
 void stage_2_play(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* Stage 2 after its boss: the background's area 1 drawn on the second layer, a sound, and the stage over */
 void stage_2_after_boss(void)
 {
-	ram.layer_b_offset_x = 0x680u - ram.camera_x;
-	ram.map_area = 1u;
-	draw_layer_columns(1u, 0x3Cu);
+	ram.layer_b_offset_x = 1664 - ram.camera_x;
+	ram.map_area = 1;
+	draw_layer_columns(1, 60);
 	queue_sound(SOUND_WALL_BREAKS);
 	stage_over();
 }
@@ -121,12 +108,11 @@ void stage_2_after_boss(void)
    next phase. */
 void stage_2_closing_scene(void)
 {
-	ram.scene_running = 1u;
-	ram.window_bank = STORIES_DATA;
+	ram.scene_running = 1;
 	story_stage_2_end();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
-		ram.scene_running = 1u;
+		ram.scene_running = 1;
 		ram.step_phase++;
 	}
 	update_players();
@@ -136,25 +122,18 @@ void stage_2_closing_scene(void)
    then moves to the next game step. */
 void stage_2_end_phase(void)
 {
-	if (check_skip(0xF0u))
+	if (!check_skip(240))
 	{
-		queue_sound_always(SOUND_STOP);
-		clear_sprites();
-		ram.game_step++;
-		ram.step_phase = 0u;
-		ram.step_subphase = 0u;
-		ram.step_countdown = 0u;
-		return;
+		ram.scene_running = 1;
+		ram.window_bank = SCENES_DATA;
+		stage_2_end();
+		if (ram.scene_running)
+			return;
 	}
-	ram.scene_running = 1u;
-	ram.window_bank = SCENES_DATA;
-	stage_2_end();
-	if (ram.scene_running != 0u)
-		return;
 	queue_sound_always(SOUND_STOP);
 	clear_sprites();
 	ram.game_step++;
-	ram.step_phase = 0u;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.step_phase = 0;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 }

@@ -16,16 +16,16 @@ void walking_woman_in_apron_setup(struct object *object)
 {
 	vector_object_setup(object, walking_woman_in_apron_object_setup);
 	object->flags = OBJECT_SHOWN;
-	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | OBJECT_PRIORITY_2 | 9u;
+	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | OBJECT_PRIORITY_2 | 9;
 	object->state++;
 }
 
 /* Waits for the scroll to bring the figure on, then waits 32 frames more. */
 void walking_woman_in_apron_wait(struct object *object)
 {
-	if (object->x < 0x120u)
+	if (object->x < 288)
 	{
-		object->timer = 0x20u;
+		object->timer = 32;
 		object->state++;
 	}
 }
@@ -33,10 +33,10 @@ void walking_woman_in_apron_wait(struct object *object)
 /* Counts down, then moves the figure toward the front for 16 frames. */
 void walking_woman_in_apron_step_out(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
-		object->y_speed = -0x100;
-		object->timer = 0x10u;
+		object->y_speed = -PIXELS(1);
+		object->timer = 16;
 		object->state++;
 	}
 }
@@ -44,11 +44,11 @@ void walking_woman_in_apron_step_out(struct object *object)
 /* Counts down, then stops the woman in an apron and plays her next animation. */
 void walking_woman_in_apron_stop(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 		object->y_speed = 0;
-		object->animation = ANIMATION_RESTART | 1u;
+		object->animation = ANIMATION_RESTART | 1;
 		object->state++;
 	}
 }
@@ -58,9 +58,9 @@ void walking_woman_in_apron_walk_off(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->x_speed = 0x100;
-		object->y_speed = -0x100;
-		object->timer = 0x40u;
+		object->x_speed = PIXELS(1);
+		object->y_speed = -PIXELS(1);
+		object->timer = 64;
 		object->animation = ANIMATION_RESTART;
 		object->state++;
 	}
@@ -69,14 +69,12 @@ void walking_woman_in_apron_walk_off(struct object *object)
 /* Counts down, then sends the figure right at a run. */
 void walking_woman_in_apron_run_off(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer == 0)
 	{
-		walking_woman_in_apron_running();
-		return;
+		object->x_speed = PIXELS(2);
+		object->y_speed = 0;
+		object->state++;
 	}
-	object->x_speed = 0x200;
-	object->y_speed = 0;
-	object->state++;
 	walking_woman_in_apron_running();
 }
 
@@ -90,10 +88,10 @@ void moe_setup(struct object *object)
 {
 	vector_object_setup(object, moe_object_setup);
 	object->flags = OBJECT_SHOWN;
-	object->z = 0x10;
+	object->z = 16;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	object->x_speed = -0x100;
-	object->timer = 0x48u;
+	object->x_speed = -PIXELS(1);
+	object->timer = 72;
 	object->state++;
 	face_movement(object);
 }
@@ -101,16 +99,14 @@ void moe_setup(struct object *object)
 /* Counts Moe's walk down, then stops him, hides his parent object and plays his next animation. */
 void moe_stop(struct object *object)
 {
-	struct object *parent = NULL;
-
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->x_speed = 0;
-		object->moe.stopped = 1u;
-		parent = OBJECT(object->parent);
+		object->moe.stopped = 1;
+		struct object *parent = parent_of(object);
 		parent->flags = OBJECT_HIDDEN;
 		parent->animation_flags = ANIMATION_DRAW_NOW;
-		object->animation = ANIMATION_RESTART | 2u;
+		object->animation = ANIMATION_RESTART | 2;
 		object->state++;
 	}
 }
@@ -120,7 +116,7 @@ void moe_wait_pose(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = ANIMATION_RESTART | 3u;
+		object->animation = ANIMATION_RESTART | 3;
 		object->state++;
 	}
 }
@@ -128,9 +124,9 @@ void moe_wait_pose(struct object *object)
 /* Waits for the scroll to reach 568 pixels, then plays Moe's next animation. */
 void moe_wait_for_scroll(struct object *object)
 {
-	if (ram.camera_x >= 0x238u)
+	if (ram.camera_x >= 568)
 	{
-		object->animation = ANIMATION_RESTART | 4u;
+		object->animation = ANIMATION_RESTART | 4;
 		object->state++;
 	}
 }
@@ -138,15 +134,13 @@ void moe_wait_for_scroll(struct object *object)
 /* When that animation ends, shows its parent again and walks the figure right. */
 void moe_show_parent(struct object *object)
 {
-	struct object *parent = NULL;
-
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	parent = OBJECT(object->parent);
+	struct object *parent = parent_of(object);
 	parent->flags = OBJECT_SHOWN;
 	parent->animation_flags = ANIMATION_DRAW_NOW;
-	object->animation = ANIMATION_RESTART | 1u;
-	object->x_speed = 0x100;
+	object->animation = ANIMATION_RESTART | 1;
+	object->x_speed = PIXELS(1);
 	object->state++;
 	face_movement(object);
 }
@@ -155,17 +149,17 @@ void moe_show_parent(struct object *object)
    leave. */
 void moe_walk_right(struct object *object)
 {
-	if (object->x >= 0x100u)
+	if (object->x >= 256)
 	{
 		object->x_speed = 0;
 		object->animation = ANIMATION_RESTART;
 		object->state++;
 	}
-	if (ram.camera_x >= 0x340u)
+	if (ram.camera_x >= 832)
 	{
 		object->x_speed = 0;
 		object->animation = ANIMATION_RESTART;
-		object->timer = 0x80u;
+		object->timer = 128;
 		object->state = MOE_LEAVE;
 	}
 }
@@ -173,12 +167,12 @@ void moe_walk_right(struct object *object)
 /* When its animation ends, walks the figure one way at random for 32 frames. */
 void moe_wander(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	object->animation = ANIMATION_RESTART | 1u;
-	object->timer = 0x20u;
-	object->x_speed = 0x100;
-	if ((ram.random_number & 0x80u) != 0u)
+	object->animation = ANIMATION_RESTART | 1;
+	object->timer = 32;
+	object->x_speed = PIXELS(1);
+	if (ram.random_number & 0x80)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
@@ -188,40 +182,38 @@ void moe_wander(struct object *object)
    wait. */
 void moe_pace(struct object *object)
 {
-	uint16_t moe_x = 0;
-
-	if (ram.camera_x >= 0x340u)
+	if (ram.camera_x >= 832)
 	{
 		object->x_speed = 0;
 		object->animation = ANIMATION_RESTART;
-		object->timer = 0x80u;
+		object->timer = 128;
 		object->state++;
 		return;
 	}
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->x_speed = 0;
 		object->animation = ANIMATION_RESTART;
 		object->state--;
 		return;
 	}
-	moe_x = object->x;
-	if (moe_x < 0xE0u)
+	uint16_t moe_x = object->x;
+	if (moe_x < 224)
 	{
-		object->x_speed = 0x100;
+		object->x_speed = PIXELS(1);
 		return;
 	}
-	if (moe_x >= 0x100u)
-		object->x_speed = -0x100;
+	if (moe_x >= 256)
+		object->x_speed = -PIXELS(1);
 }
 
 /* Counts the wait down, then walks the figure off to the left. */
 void moe_leave(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	object->animation = ANIMATION_RESTART | 1u;
-	object->x_speed = -0x100;
+	object->animation = ANIMATION_RESTART | 1;
+	object->x_speed = -PIXELS(1);
 	object->state++;
 	face_movement(object);
 }
@@ -229,7 +221,7 @@ void moe_leave(struct object *object)
 /* Frees the figure's slot when it reaches the screen's left edge. */
 void moe_remove_at_edge(struct object *object)
 {
-	if (X_BETWEEN(object->x, PAST_LEFT(0x40), PAST_LEFT(0x10)))
+	if (X_BETWEEN(object->x, PAST_LEFT(64), PAST_LEFT(16)))
 		object->flags = OBJECT_FREE;
 }
 
@@ -237,14 +229,12 @@ void moe_remove_at_edge(struct object *object)
    for the cue, the others just stand. */
 void belly_dancer_watcher_setup(struct object *object)
 {
-	const struct pose *look = NULL;
-
 	vector_object_setup(object, belly_dancer_watcher_object_setup);
 	object->flags = OBJECT_SHOWN;
-	look = &belly_dancer_poses[object->parameter];
+	const struct pose *look = &belly_dancer_poses[object->parameter];
 	object->attributes = look->flags;
 	object->animation = look->animation;
-	if (object->parameter != 0u)
+	if (object->parameter != 0)
 	{
 		object->state++;
 		belly_dancer_watcher_stand();
@@ -262,12 +252,12 @@ void belly_dancer_watcher_stand(void)
    dancer hittable. */
 void belly_dancer_watcher_wait_signal(struct object *object)
 {
-	if (ram.rising_scenery_cue != 0u)
+	if (ram.rising_scenery_cue != 0)
 	{
-		OBJECT_NUMBER(0)->player.pose_animation = 0x9Fu;
-		OBJECT_NUMBER(2)->player.pose_animation = 0x9Fu;
-		OBJECT_NUMBER(4)->player.pose_animation = 0x9Fu;
-		OBJECT_NUMBER(6)->player.pose_animation = 0x9Fu;
+		OBJECT_NUMBER(0)->player.pose_animation = ANIMATION_RESTART | 31;
+		OBJECT_NUMBER(2)->player.pose_animation = ANIMATION_RESTART | 31;
+		OBJECT_NUMBER(4)->player.pose_animation = ANIMATION_RESTART | 31;
+		OBJECT_NUMBER(6)->player.pose_animation = ANIMATION_RESTART | 31;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state++;
 	}
@@ -276,7 +266,7 @@ void belly_dancer_watcher_wait_signal(struct object *object)
 /* When the figure is hit, makes it unhittable and leaves it standing. */
 void belly_dancer_watcher_wait_hit(struct object *object)
 {
-	if ((object->flags & OBJECT_WAS_HIT) != 0u)
+	if (object->flags & OBJECT_WAS_HIT)
 	{
 		object->flags = OBJECT_SHOWN;
 		object->state = BELLY_DANCER_WATCHER_STAND;
@@ -291,7 +281,7 @@ void unused_belly_dancer_watcher_no_op(void)
 /* Runs the step of Barney leaving as a bystander: turning away, walking off, then walking. */
 void barney_bystander_leave(struct object *object)
 {
-	switch (object->action & 0x7Fu)
+	switch (object->action & 0x7F)
 	{
 	case BARNEY_BYSTANDER_TURN_AWAY:
 		barney_bystander_turn_away(object);
@@ -310,14 +300,14 @@ void barney_bystander_turn_away(struct object *object)
 {
 	object->x_speed = 0;
 	object->y_speed = 0;
-	object->animation = ANIMATION_RESTART | 0x10u;
+	object->animation = ANIMATION_RESTART | 16;
 	object->action++;
 }
 
 /* Runs the step of bystander Barney when hit: he reels and walks off. */
 void barney_bystander_hurt(struct object *object)
 {
-	switch (object->action & 0x7Fu)
+	switch (object->action & 0x7F)
 	{
 	case BARNEY_BYSTANDER_REEL:
 		barney_bystander_reel(object);
@@ -337,17 +327,17 @@ void barney_bystander_reel(struct object *object)
 	vector_queue_sound(SOUND_HIT);
 	object->x_speed = 0;
 	object->y_speed = 0;
-	object->animation = ANIMATION_RESTART | 9u;
+	object->animation = ANIMATION_RESTART | 9;
 	object->action++;
 }
 
 /* When its animation ends, walks the bystander off to the left. */
 void barney_bystander_walk_off(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	object->x_speed = -0x180;
-	object->animation = ANIMATION_RESTART | 1u;
+	object->x_speed = -PIXELS(3) / 2;
+	object->animation = ANIMATION_RESTART | 1;
 	object->action++;
 	face_movement(object);
 }
@@ -363,7 +353,7 @@ void barney_bystander_setup(struct object *object)
 	vector_object_setup(object, barney_bystander_object_setup);
 	object->attributes = OBJECT_FACES_LEFT;
 	object->enemy_class = -1;
-	object->entrance_pending = 0xFFu;
+	object->entrance_pending = 0xFF;
 	object->state++;
 }
 
@@ -371,23 +361,23 @@ void barney_bystander_setup(struct object *object)
    he leaves. */
 void barney_bystander_pose(struct object *object)
 {
-	if ((ram.frame_count & 0x7Fu) == 0u)
+	if (!(ram.frame_count & 0x7F))
 	{
 		object->barney_bystander.pose++;
-		object->animation = barney_animations[object->barney_bystander.pose & 3u];
+		object->animation = barney_animations[object->barney_bystander.pose & 3];
 	}
-	if (ram.camera_x >= 0x270u)
+	if (ram.camera_x >= 624)
 	{
 		object->flags = OBJECT_SHOWN;
 		object->state = BARNEY_BYSTANDER_LEAVE;
-		object->action = 0u;
+		object->action = 0;
 	}
 }
 
 /* Runs the step of the woman in green carrier when hit or once her goon is set down: she runs off. */
 void woman_in_green_carrier_hurt(struct object *object)
 {
-	switch (object->action & 0x7Fu)
+	switch (object->action & 0x7F)
 	{
 	case WOMAN_IN_GREEN_CARRIER_RUN_OFF:
 		woman_in_green_carrier_run_off(object);
@@ -401,8 +391,8 @@ void woman_in_green_carrier_hurt(struct object *object)
 /* Sends the carrier running off to the right. */
 void woman_in_green_carrier_run_off(struct object *object)
 {
-	object->animation = ANIMATION_RESTART | 2u;
-	object->x_speed = 0x200;
+	object->animation = ANIMATION_RESTART | 2;
+	object->x_speed = PIXELS(2);
 	object->action++;
 	face_movement(object);
 }
@@ -417,28 +407,26 @@ void woman_in_green_carrier_setup(struct object *object)
 {
 	vector_object_setup(object, woman_in_green_carrier_object_setup);
 	object->enemy_class--;
-	object->x_speed = -0x200;
+	object->x_speed = -PIXELS(2);
 	object->state++;
 }
 
 /* Puts in the goon she carries and walks in with it; with no free slot she runs off. */
 void woman_in_green_carrier_pick_up(struct object *object)
 {
-	uint32_t slot_found = 0;
-	struct object *child = NULL;
+	struct object *child = vector_spawn_child(object, woman_in_green_carrier_pick_up_child);
 
-	vector_spawn_child(object, &child, &slot_found, woman_in_green_carrier_pick_up_child);
-	if (slot_found == 0u)
+	if (child == NULL)
 	{
 		object->state = OBJECT_BEATEN;
-		object->action = 0u;
+		object->action = 0;
 		return;
 	}
-	object->woman_in_green_carrier.carried_goon = ADDRESS(child);
-	object->timer = 0x40u;
+	set_carried_goon(object, child);
+	object->timer = 64;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	object->x_speed = -0x100;
-	object->animation = ANIMATION_RESTART | 1u;
+	object->x_speed = -PIXELS(1);
+	object->animation = ANIMATION_RESTART | 1;
 	object->state++;
 	face_movement(object);
 }
@@ -447,22 +435,19 @@ void woman_in_green_carrier_pick_up(struct object *object)
    hit the carrier lets it go. */
 void woman_in_green_carrier_carry(struct object *object)
 {
-	struct object *carried_goon = NULL;
-
-	carried_goon = OBJECT(object->woman_in_green_carrier.carried_goon);
-	if ((carried_goon->state & 0x80u) != 0u)
+	if (carried_goon_of(object)->state & 0x80)
 	{
 		object->state = WOMAN_IN_GREEN_CARRIER_DONE;
 		return;
 	}
-	carried_goon = OBJECT(object->woman_in_green_carrier.carried_goon);
+	struct object *carried_goon = carried_goon_of(object);
 	carried_goon->animation_flags |= ANIMATION_DRAW_NOW;
 	carried_goon->x = object->x;
-	carried_goon->y = object->y - 4u;
-	carried_goon->z = object->z + 0x40u;
-	if (--object->timer == 0u)
+	carried_goon->y = object->y - 4;
+	carried_goon->z = object->z + 64;
+	if (--object->timer == 0)
 	{
-		object->timer = 0x10u;
+		object->timer = 16;
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->state++;
@@ -472,11 +457,8 @@ void woman_in_green_carrier_carry(struct object *object)
 /* Plays the carrier setting the goon down and lets the goon fight (its step 2). */
 void woman_in_green_carrier_set_down(struct object *object)
 {
-	struct object *carried_goon = NULL;
-
-	object->animation = ANIMATION_RESTART | 4u;
-	carried_goon = OBJECT(object->woman_in_green_carrier.carried_goon);
-	carried_goon->state = 2u;
+	object->animation = ANIMATION_RESTART | 4;
+	carried_goon_of(object)->state = 2;
 	object->state++;
 }
 
@@ -485,7 +467,7 @@ void woman_in_green_carrier_straighten(struct object *object)
 {
 	if (object->animation_flags & ANIMATION_ENDED)
 	{
-		object->animation = ANIMATION_RESTART | 3u;
+		object->animation = ANIMATION_RESTART | 3;
 		object->state++;
 	}
 }
@@ -493,9 +475,9 @@ void woman_in_green_carrier_straighten(struct object *object)
 /* When that animation ends, sends the carrier off (step FE). */
 void woman_in_green_carrier_done(struct object *object)
 {
-	if ((object->animation_flags & ANIMATION_ENDED) == 0u)
+	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	object->flags = OBJECT_SHOWN;
 	object->state = OBJECT_BEATEN;
-	object->action = 0u;
+	object->action = 0;
 }

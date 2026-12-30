@@ -14,22 +14,16 @@
 /* Puts in one helper object, or two from difficulty 3, then waits for the wave of enemies to be cleared. */
 void cleared_wave_start(struct object *object)
 {
-	uint32_t slot_found = 0;
-	struct object *child = NULL;
-
-	object->x = 0xE0u;
-	vector_spawn_child(object, &child, &slot_found, cleared_wave_child_1);
-	if (slot_found)
+	object->x = 224;
+	struct object *child = vector_spawn_child(object, cleared_wave_child_1);
+	if (child != NULL)
 		child->behaviour = ADDRESS(object);
-	if (ram.difficulty < 3u)
+	if (ram.difficulty >= 3)
 	{
-		object->state++;
-		cleared_wave_wait(object);
-		return;
+		child = vector_spawn_child(object, cleared_wave_child_2);
+		if (child != NULL)
+			child->behaviour = ADDRESS(object);
 	}
-	vector_spawn_child(object, &child, &slot_found, cleared_wave_child_2);
-	if (slot_found)
-		child->behaviour = ADDRESS(object);
 	object->state++;
 	cleared_wave_wait(object);
 }
@@ -38,19 +32,16 @@ void cleared_wave_start(struct object *object)
    and puts in two goons. */
 void cleared_wave_wait(struct object *object)
 {
-	struct object *ignored_object_2 = NULL;
-	uint32_t slot_found = 0;
-
-	if (ram.enemies_present != 0u)
+	if (ram.enemies_present != 0)
 	{
 		ram.camera_x_held--;
 		return;
 	}
-	ram.stage_part = 2u;
+	ram.stage_part = 2;
 	vector_queue_sound(SONG_STAGE_7);
 	object->flags = OBJECT_FREE;
-	vector_spawn_child(object, &ignored_object_2, &slot_found, cleared_wave_child_3);
-	vector_spawn_child(object, &ignored_object_2, &slot_found, cleared_wave_child_4);
+	vector_spawn_child(object, cleared_wave_child_3);
+	vector_spawn_child(object, cleared_wave_child_4);
 }
 
 /* Starts holding the scroll. */
@@ -75,25 +66,20 @@ void scroll_lock(struct object *object)
    players) and for its end. */
 void enemy_waves_start(struct object *object)
 {
-	uint8_t wave = 0;
+	uint8_t wave = object->enemy_waves.next_wave_enemies;
 
-	wave = object->enemy_waves.next_wave_enemies;
 	object->enemy_waves.end_enemies = enemy_waves_end_enemies[wave];
 	object->enemy_waves.spawns = enemy_wave_spawn_lists[wave];
-	object->enemy_waves.next_wave_enemies = enemy_waves_next_wave_enemies[wave * 4 + ((ram.player_count - 1u) & 3u)];
+	object->enemy_waves.next_wave_enemies = enemy_waves_next_wave_enemies[wave * 4 + ((ram.player_count - 1) & 3)];
 	object->state++;
 }
 
 /* Puts in the spawns of the current wave for which enough players are present. */
 void enemy_waves_spawn(struct object *object)
 {
-	uint32_t slot_found = 0;
-	uint8_t enemy_z = 0;
-	const struct timed_spawn *spawn = NULL;
-	struct object *enemy = NULL;
+	const struct timed_spawn *spawn = LIST_OF(FAT_GOONS_DATA, struct timed_spawn, object->enemy_waves.spawns);
 
-	spawn = LIST_OF(FAT_GOONS_DATA, struct timed_spawn, object->enemy_waves.spawns);
-	if (spawn->time == 0xFFu)
+	if (spawn->time == 0xFF)
 	{
 		object->state = ENEMY_WAVES_END;
 		return;
@@ -102,20 +88,21 @@ void enemy_waves_spawn(struct object *object)
 	{
 		if (spawn->players < ram.stage_player_count)
 		{
-			vector_find_free_slot_by_flags(spawn->flags, &enemy, &slot_found);
-			if (slot_found)
+			struct object *enemy = vector_find_free_slot_by_flags(spawn->flags);
+
+			if (enemy != NULL)
 			{
 				enemy->parameter = spawn->state;
 				enemy->type = spawn->type;
 				enemy->x = spawn->x << 3;
 				enemy->y = (spawn->y << 3) + ram.camera_y;
-				enemy_z = spawn->z;
+				uint8_t enemy_z = spawn->z;
 				enemy->z = enemy_z;
 				enemy->floor_z = enemy_z;
 			}
 		}
 		spawn++;
-		object->enemy_waves.spawns += 8u;
+		object->enemy_waves.spawns += 8;
 	}
 	object->state++;
 }

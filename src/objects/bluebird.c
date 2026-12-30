@@ -14,17 +14,14 @@
 /* Sets the creature up by its spawn's state: coming in, sitting still, or hidden on the shaking scenery. */
 void bluebird_start(struct object *object)
 {
-	const struct bluebird_entry *bluebird_entry = NULL;
-	uint8_t parameter = 0, masked_parameter = 0;
-
 	vector_object_setup(object, bluebird_setup);
-	object->shadow_player = 2u;
+	object->shadow_player = 2;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
-	parameter = object->parameter;
-	if ((parameter & 0x80u) == 0u)
+	uint8_t parameter = object->parameter;
+	if (!(parameter & 0x80))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-		bluebird_entry = &bluebird_entries[object->parameter & 0x7Fu];
+		const struct bluebird_entry *bluebird_entry = &bluebird_entries[object->parameter & 0x7F];
 		object->z_speed = bluebird_entry->z_speed;
 		object->x_speed = bluebird_entry->x_speed;
 		object->x = bluebird_entry->x;
@@ -34,52 +31,48 @@ void bluebird_start(struct object *object)
 		face_movement(object);
 		return;
 	}
-	masked_parameter = parameter & 0x7Fu;
-	if (masked_parameter == 0u)
+	uint8_t masked_parameter = parameter & 0x7F;
+	if (masked_parameter == 0)
 	{
-		object->animation = ANIMATION_RESTART | 3u;
+		object->animation = ANIMATION_RESTART | 3;
 		object->state = BLUEBIRD_SIT;
 		return;
 	}
-	object->parameter = masked_parameter - 1u;
+	object->parameter = masked_parameter - 1;
 	object->flags = OBJECT_HIDDEN;
-	object->animation = ANIMATION_RESTART | 2u;
+	object->animation = ANIMATION_RESTART | 2;
 	object->state = BLUEBIRD_WAIT_LAUNCH;
 }
 
 /* Moves in for its frames, then stops moving across. */
 void bluebird_enter(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer == 0)
 	{
-		bluebird_take_floor(object);
-		return;
+		object->x_speed = 0;
+		object->state++;
 	}
-	object->x_speed = 0;
-	object->state++;
 	bluebird_take_floor(object);
 }
 
 /* Takes the height of the floor under it. */
 void bluebird_take_floor(struct object *object)
 {
-	uint32_t no_floor = 0;
-	uint8_t floor_value = 0;
+	uint8_t floor_value = vector_floor_at_offset(object, 0);
 
-	vector_floor_at_offset(object, 0u, &floor_value, &no_floor);
-	if (no_floor == 0u)
-		object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3);
+	if (!(floor_value & 0x80))
+		LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
 }
 
 /* Falls and, on landing, sits. */
 void bluebird_land(struct object *object)
 {
-	object->z_speed -= 0x20u;
+	object->z_speed -= PIXELS(1) / 8;
 	if (vector_check_landing(object))
 	{
-		object->animation = ANIMATION_RESTART | 1u;
+		object->animation = ANIMATION_RESTART | 1;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-		object->timer = 0x80u;
+		object->timer = 128;
 		object->state = BLUEBIRD_SIT_FOR_TIME;
 	}
 }
@@ -87,13 +80,13 @@ void bluebird_land(struct object *object)
 /* Sits, looking round, until it is hit; then jumps. */
 void bluebird_sit(struct object *object)
 {
-	if ((object->flags & OBJECT_WAS_HIT) == 0u)
+	if (!(object->flags & OBJECT_WAS_HIT))
 	{
-		if (object->x >= 0xE0u)
+		if (object->x >= 224)
 		{
-			if ((ram.frame_count & 0x3Fu) == 0u)
+			if (!(ram.frame_count & 0x3F))
 			{
-				object->animation = (object->animation ^ 2u) | ANIMATION_RESTART;
+				object->animation = (object->animation ^ 2) | ANIMATION_RESTART;
 				object->attributes ^= OBJECT_FACES_LEFT;
 			}
 			return;
@@ -101,41 +94,41 @@ void bluebird_sit(struct object *object)
 	}
 	object->floor_z = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	object->animation = ANIMATION_RESTART | 2u;
-	object->z_speed = 0x200;
-	object->timer = 0x10u;
+	object->animation = ANIMATION_RESTART | 2;
+	object->z_speed = PIXELS(2);
+	object->timer = 16;
 	object->state = BLUEBIRD_JUMP;
+}
+
+/* Starts the bluebird's jump. */
+static void bluebird_start_jump(struct object *object)
+{
+	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
+	object->animation = ANIMATION_RESTART | 2;
+	object->z_speed = PIXELS(2);
+	object->timer = 16;
+	object->state++;
 }
 
 /* Sits for its time, or until hit, then jumps. */
 void bluebird_sit_for_time(struct object *object)
 {
-	if ((object->flags & OBJECT_WAS_HIT) == 0u)
+	if (!(object->flags & OBJECT_WAS_HIT))
 	{
-		if (--object->timer == 0u)
-		{
-			object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-			object->animation = ANIMATION_RESTART | 2u;
-			object->z_speed = 0x200;
-			object->timer = 0x10u;
-			object->state++;
-		}
+		if (--object->timer == 0)
+			bluebird_start_jump(object);
 		return;
 	}
-	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	object->animation = ANIMATION_RESTART | 2u;
-	object->z_speed = 0x200;
-	object->timer = 0x10u;
-	object->state++;
+	bluebird_start_jump(object);
 }
 
 /* After its jump's 16 frames, levels off. */
 void bluebird_jump(struct object *object)
 {
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->z_speed = 0;
-		object->timer = 0x20u;
+		object->timer = 32;
 		object->state++;
 	}
 }
@@ -143,10 +136,10 @@ void bluebird_jump(struct object *object)
 /* After 32 frames runs off to the right with a hop. */
 void bluebird_run_off(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	object->x_speed = 0x100;
-	object->z_speed = 0x80;
+	object->x_speed = PIXELS(1);
+	object->z_speed = PIXELS(1) / 2;
 	object->state++;
 	face_movement(object);
 }
@@ -154,15 +147,10 @@ void bluebird_run_off(struct object *object)
 /* The bluebird runs faster each frame, up to 2 pixels a frame, keeping to the floor. */
 void bluebird_speed_up(struct object *object)
 {
-	uint16_t x_speed = 0;
+	uint16_t x_speed = object->x_speed + PIXELS(1) / 32;
 
-	x_speed = object->x_speed + 8u;
-	if (x_speed >= 0x200u)
-	{
-		bluebird_take_floor(object);
-		return;
-	}
-	object->x_speed = x_speed;
+	if (x_speed < PIXELS(2))
+		object->x_speed = x_speed;
 	bluebird_take_floor(object);
 }
 
@@ -170,25 +158,21 @@ void bluebird_speed_up(struct object *object)
    bluebird_launches gives for its parameter. */
 void bluebird_wait_launch(struct object *object)
 {
-	const struct bluebird_launch *bluebird_launch = NULL;
-	struct object *scenery = NULL;
-
-	scenery = OBJECT(object->parent);
-	if (scenery->x >= 0x160u)
+	if (parent_of(object)->x >= 352)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	bluebird_launch = &bluebird_launches[object->parameter];
+	const struct bluebird_launch *bluebird_launch = &bluebird_launches[object->parameter];
 	object->x_speed = bluebird_launch->x_speed;
 	object->y_speed = bluebird_launch->y_speed;
 	object->z_speed = bluebird_launch->z_speed;
 	object->bluebird.parent_x = bluebird_launch->parent_x;
-	if (object->parameter == 2u)
+	if (object->parameter == 2)
 	{
-		object->animation = ANIMATION_RESTART | 4u;
-		object->zoom_x = 0x10u;
-		object->zoom_y = 0x10u;
+		object->animation = ANIMATION_RESTART | 4;
+		object->zoom_x = NORMAL_SIZE / 4;
+		object->zoom_y = NORMAL_SIZE / 4;
 	}
-	object->timer = 0x40u;
+	object->timer = 64;
 	object->state++;
 	face_movement(object);
 }
@@ -197,73 +181,58 @@ void bluebird_wait_launch(struct object *object)
    from above. */
 void bluebird_launch_fly(struct object *object)
 {
-	uint8_t parameter_or_timer = 0;
-	struct object *scenery = NULL;
-
-	if (--object->timer == 0u)
+	if (--object->timer == 0)
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->z_speed = 0;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-		scenery = OBJECT(object->parent);
-		scenery->state = 0xFDu;
-		if (object->parameter != 0u)
-			object->animation = ANIMATION_RESTART | 3u;
+		parent_of(object)->state = 0xFD;
+		if (object->parameter != 0)
+			object->animation = ANIMATION_RESTART | 3;
 		else
-			object->animation = ANIMATION_RESTART | 1u;
+			object->animation = ANIMATION_RESTART | 1;
 		object->state++;
 		return;
 	}
-	parameter_or_timer = object->parameter;
-	if (parameter_or_timer != 2u)
+	uint8_t parameter_or_timer = object->parameter;
+	if (parameter_or_timer == 2)
 	{
-		if (parameter_or_timer == 8u)
-			object->animation = ANIMATION_RESTART | 2u;
-		return;
+		object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
+		parameter_or_timer = object->timer;
+		if (parameter_or_timer >= 48)
+		{
+			object->zoom_x += 3;
+			object->zoom_y = object->zoom_x;
+			return;
+		}
 	}
-	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
-	parameter_or_timer = object->timer;
-	if (parameter_or_timer >= 0x30u)
-	{
-		object->zoom_x += 3u;
-		object->zoom_y = object->zoom_x;
-		return;
-	}
-	if (parameter_or_timer == 8u)
-		object->animation = ANIMATION_RESTART | 2u;
+	if (parameter_or_timer == 8)
+		object->animation = ANIMATION_RESTART | 2;
 }
 
 /* Sits on the scenery, looking round, until it stops shaking, is hit, or comes left of its x; then jumps
    off. */
 void bluebird_sit_on_scenery(struct object *object)
 {
-	struct object *scenery = NULL;
-
-	if (((ram.random_number + object->parameter) & 0x3Fu) == 0u)
+	if (!((ram.random_number + object->parameter) & 0x3F))
 	{
-		object->animation = (object->animation ^ 2u) | ANIMATION_RESTART;
+		object->animation = (object->animation ^ 2) | ANIMATION_RESTART;
 		object->attributes ^= OBJECT_FACES_LEFT;
 	}
-	scenery = OBJECT(object->parent);
-	if ((scenery->flags & OBJECT_HITTABLE) == 0u)
+	struct object *scenery = parent_of(object);
+	if (scenery->flags & OBJECT_HITTABLE)
 	{
-		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-		object->animation = ANIMATION_RESTART | 2u;
-		object->z_speed = 0x200;
-		object->timer = 1u;
-		object->state = BLUEBIRD_RUN_OFF;
-		return;
+		if (!(object->flags & OBJECT_WAS_HIT))
+		{
+			if (object->bluebird.parent_x <= scenery->x)
+				return;
+		}
+		scenery->state = 0xFD;
 	}
-	if ((object->flags & OBJECT_WAS_HIT) == 0u)
-	{
-		if (object->bluebird.parent_x <= scenery->x)
-			return;
-	}
-	scenery->state = 0xFDu;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	object->animation = ANIMATION_RESTART | 2u;
-	object->z_speed = 0x200;
-	object->timer = 1u;
+	object->animation = ANIMATION_RESTART | 2;
+	object->z_speed = PIXELS(2);
+	object->timer = 1;
 	object->state = BLUEBIRD_RUN_OFF;
 }

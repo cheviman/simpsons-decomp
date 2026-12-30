@@ -14,7 +14,7 @@
 /* Step 15, stage 8 (the Springfield Nuclear Power Plant), by step_phase */
 void step_stage_8(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_8_SETUP:
 		stage_8_setup();
@@ -69,12 +69,7 @@ void step_stage_8(void)
    its stage entry, the step's scene and stage_players */
 void stage_8_setup(void)
 {
-	ram.gauges_shown = 0u;
-	clear_sprites();
-	clear_tile_layers();
-	reset_for_stage();
-	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
+	stage_clear_for_setup();
 	ram.stage_record_entry = stage_slots[8].record;
 	set_step_scene();
 	ram.players_present = ram.players_playing;
@@ -84,17 +79,16 @@ void stage_8_setup(void)
 /* Runs stage 8's title card. */
 void stage_8_title(void)
 {
-	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
 /* Runs stage 8's first scene until it clears scene_running, then moves to the next phase. */
 void stage_8_entrance(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	ram.window_bank = SCENES_DATA;
 	stage_8_start();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 		ram.step_phase++;
 }
 
@@ -102,27 +96,26 @@ void stage_8_entrance(void)
    spawns and objects. */
 void stage_8_begin(void)
 {
-	set_scroll_x(0u);
-	set_scroll_y(0u);
+	set_scroll_x(0);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0x880u);
+	palette_request((8 << 8) | 128);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF8Eu);
+	palette_request((0xF << 8) | 142);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0x892u);
+	palette_request((8 << 8) | 146);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0x3Du);
+	palette_request(61);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0x3Eu);
+	palette_request(62);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = MAP_STAGE_8;
-	ram.map_area = 1u;
+	ram.map_area = 1;
 	set_area_tile_banks();
-	draw_layer_columns(0u, 0x2Cu);
-	draw_layer_columns_with_floor_map(1u, 0x2Cu);
+	draw_layer_columns(0, 44);
+	draw_layer_columns_with_floor_map(1, 44);
 	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
 	scene_load_story_settings();
 	show_screen();
 	ram.step_phase++;
@@ -134,22 +127,17 @@ void stage_8_opening(void)
 {
 	spawn_stage_objects();
 	stage_opening();
-	if (ram.scene_running != 0u)
+	if (!ram.scene_running)
 	{
-		ram.window_bank = STAGES_DATA;
-		stage_scroll();
-		update_players();
-		return;
+		ram.stage_part++;
+		play_stage_music();
+		ram.layer_a_offset_x = 0;
+		ram.layer_b_offset_x = 0;
+		ram.layer_a_offset_y = 0;
+		ram.layer_b_offset_y = 0;
+		draw_layer_columns(0, 64);
+		draw_layer_columns_with_floor_map(1, 64);
 	}
-	ram.stage_part++;
-	play_stage_music();
-	ram.layer_a_offset_x = 0u;
-	ram.layer_b_offset_x = 0u;
-	ram.layer_a_offset_y = 0;
-	ram.layer_b_offset_y = 0u;
-	draw_layer_columns(0u, 0x40u);
-	draw_layer_columns_with_floor_map(1u, 0x40u);
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -157,40 +145,30 @@ void stage_8_opening(void)
 /* A frame of stage 8's first part; when boss_arrived is set the music moves to the stage's next part */
 void stage_8_play(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* Marks the first part over for the players' objects and runs their leaving */
 void stage_8_first_part_exit(void)
 {
-	uint32_t players_out = 0;
-
-	ram.players_stop_request = 1u;
-	stage_players_exit(&players_out);
+	ram.players_stop_request = 1;
+	stage_players_exit();
 }
 
 /* Stage 8's story after its first boss, run by the actor's script until it clears scene_running; then
    stage_cue lets Mr. Burns' robot come in. */
 void stage_8_story(void)
 {
-	ram.boss_beaten = 0u;
-	ram.scene_running = 1u;
-	ram.window_bank = STORIES_DATA;
+	ram.boss_beaten = false;
+	ram.scene_running = 1;
 	story_burns_robot_entrance();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
-		ram.stage_cue = 1u;
+		ram.stage_cue = true;
 		ram.step_phase++;
 	}
 	run_list_1_objects();
 	run_child_objects();
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -199,9 +177,9 @@ void stage_8_story(void)
    until it moves the phase on */
 void stage_8_robot_entrance(void)
 {
-	if (ram.boss_arrived != 0u)
+	if (ram.boss_arrived)
 	{
-		ram.boss_arrived = 0u;
+		ram.boss_arrived = 0;
 		ram.stage_part++;
 		play_stage_music();
 	}
@@ -214,13 +192,7 @@ void stage_8_robot_entrance(void)
 /* A frame of stage 8's fight with Mr. Burns' robot; boss_arrived moves the music to the next part */
 void stage_8_final_fight(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* Stage 8 over: the enemies cleared */
@@ -232,23 +204,19 @@ void stage_8_over(void)
 /* Stage 8's players leaving */
 void stage_8_exit(void)
 {
-	uint32_t players_out = 0;
-
-	stage_players_exit(&players_out);
+	stage_players_exit();
 }
 
 /* Runs stage 8's closing story script for the actor until it clears scene_running, then moves to the
    next phase. */
 void stage_8_closing_scene(void)
 {
-	ram.scene_running = 1u;
-	ram.window_bank = STORIES_DATA;
+	ram.scene_running = 1;
 	story_stage_8_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 		ram.step_phase++;
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -263,16 +231,16 @@ void stage_8_objects_wait(void)
 /* Runs stage 8's end until it clears scene_running, then moves to the next game step, the ending. */
 void stage_8_end_phase(void)
 {
-	ram.scene_running = 1u;
+	ram.scene_running = 1;
 	ram.window_bank = SCENES_DATA;
 	stage_8_end();
 	run_list_1_objects();
 	run_child_objects();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
 		ram.game_step++;
 		ram.step_phase = ENDING_SETUP;
-		ram.step_subphase = 0u;
-		ram.step_countdown = 0u;
+		ram.step_subphase = 0;
+		ram.step_countdown = 0;
 	}
 }

@@ -15,9 +15,8 @@
    runs the four object lists once. */
 void start_stage_objects(void)
 {
-	ram.nearest_player_found = ADDRESS(OBJECT_NUMBER(0));
-	ram.enemies_present = 0u;
-	ram.window_bank = SPAWNS_DATA;
+	set_nearest_player_found(OBJECT_NUMBER(0));
+	ram.enemies_present = 0;
 	ram.spawn_next = *spawn_list_places[ram.scene];
 	spawn_stage_objects();
 	run_enemies();
@@ -26,36 +25,51 @@ void start_stage_objects(void)
 	run_stage_event();
 }
 
+/* Sets a spawn's object up: its type, starting state, place (just off the right edge, or the left with bit
+   7 of the spawn's flags), height and floor. */
+static void spawn_set_up_object(struct object *spawned, const struct spawn *record)
+{
+	spawned->type = record->kind;
+	spawned->state = 0;
+	spawned->parameter = record->state;
+	spawned->x = record->x - ram.camera_x + 64;
+	if (record->flags & 0x80)
+		spawned->x -= 352;
+	spawned->x_fraction = 0;
+	uint16_t height_on_screen = -(record->y << 3) + ram.camera_y;
+	spawned->y = height_on_screen + 400;
+	spawned->y_fraction = 0;
+	uint8_t spawn_height = record->depth;
+	spawned->z = spawn_height;
+	spawned->z_fraction = 0;
+	spawned->floor_z = spawn_height;
+	spawned->carried = false;
+	spawned->blocked = 0;
+}
+
 /* Puts in every spawn of the scene's list the camera has reached (its x within 336 pixels past the
    camera's, in the cemetery by the climb), unless the stage holds too many enemies: each in a free slot
    of its list, with its type, starting state, place (just off the right edge, or the left with bit 7 of
    its flags), height and floor; spawns above the stage's difficulty are skipped. */
 void spawn_stage_objects(void)
 {
-	const struct spawn *record = NULL;
-	uint32_t slot_found = 0;
-	uint8_t spawn_height = 0;
-	struct object *spawned = NULL;
-	uint16_t spawn_edge = 0, signed_steps = 0, height_pixels = 0, height_on_screen = 0;
-
 	ram.enemy_walk_speed = enemy_speeds_by_rank[ram.rank] << 1;
 	ram.stage_player_count = ram.player_count;
-	if (ram.in_cemetery != 0u)
-		ram.window_bank = SPAWNS_DATA;
-	else
+	if (!ram.in_cemetery)
 	{
-		if (check_enemy_limit(0u))
+		if (check_enemy_limit())
 			return;
-		ram.window_bank = SPAWNS_DATA;
 	}
 	for (;;)
 	{
-		record = DATA_OF(SPAWNS_DATA, struct spawn, ram.spawn_next);
-		if ((record->x >> 8) == 0xFFu)
+		const struct spawn *record = DATA_OF(SPAWNS_DATA, struct spawn, ram.spawn_next);
+
+		if ((record->x >> 8) == 0xFF)
 			break;
-		if (ram.in_cemetery == 0u)
+		if (!ram.in_cemetery)
 		{
-			spawn_edge = ram.camera_x + 0x150u;
+			uint16_t spawn_edge = ram.camera_x + 336;
+
 			if (spawn_edge < record->x)
 				break;
 		}
@@ -63,116 +77,88 @@ void spawn_stage_objects(void)
 		{
 			if (ram.cemetery_scroll < record->x)
 				break;
-			if ((record->flags & 0xCu) == 0u)
+			if (!(record->flags & 0xC))
 			{
-				if (check_enemy_limit(0u))
+				if (check_enemy_limit())
 				{
-					ram.spawn_next += 8u;
+					ram.spawn_next += 8;
 					continue;
 				}
 			}
 		}
-		if (ram.difficulty < record->level)
+		if (ram.difficulty >= record->level)
 		{
-			ram.spawn_next += 8u;
-			continue;
+			struct object *spawned = take_free_object_for_spawn(record->flags);
+
+			if (spawned != NULL)
+				spawn_set_up_object(spawned, record);
 		}
-		take_free_object_for_spawn(record->flags, &spawned, &slot_found);
-		if (slot_found == 0u)
-		{
-			ram.spawn_next += 8u;
-			continue;
-		}
-		spawned->type = record->kind;
-		ACROSS16(spawned->state, 0) = 0u;
-		spawned->parameter = record->state;
-		spawned->x = record->x - ram.camera_x + 0x40u;
-		if ((record->flags & 0x80u) != 0u)
-			spawned->x -= 0x160u;
-		spawned->x_fraction = 0u;
-		signed_steps = record->y;
-		height_pixels = signed_steps << 3;
-		height_on_screen = -height_pixels + ram.camera_y;
-		spawned->y = height_on_screen + 0x190u;
-		spawned->y_fraction = 0u;
-		spawn_height = record->depth;
-		spawned->z = spawn_height;
-		spawned->z_fraction = 0u;
-		spawned->floor_z = spawn_height;
-		spawned->carried = 0u;
-		spawned->blocked = 0u;
-		ram.spawn_next += 8u;
+		ram.spawn_next += 8;
 	}
 }
 
 /* Takes a free object in the list a spawn's flags name (bits 2-3). */
-void take_free_object_for_spawn(uint8_t spawn_flags, struct object **p_slot, uint32_t *p_slot_found)
+struct object *take_free_object_for_spawn(uint8_t spawn_flags)
 {
-	uint32_t slot_found = 0;
+	struct object *slot;
 
-	take_free_object(p_slot, (spawn_flags & 0xCu) >> 2, &slot_found);
-	*p_slot_found = slot_found;
+	if (!take_free_object(&slot, (spawn_flags & 0xC) >> 2))
+		return NULL;
+	return slot;
 }
 
-/* Finds the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event),
-   clears it but for its sprites' place and marks it taken (carry set); carry clear when the list is
-   full. */
-void take_free_object(struct object **p_slot, uint8_t list_number, uint32_t *p_slot_found)
+/* Takes the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event),
+   cleared but for its sprites' place and hidden. False when the list is full. */
+bool take_free_object(struct object **p_slot, uint8_t list_number)
 {
-	uint32_t slot_found = 0;
-	uint8_t slots_left = 0;
-	struct object *slot_object = NULL;
+	uint8_t slots_left = object_list_sizes[list_number];
+	struct object *slot_object = OBJECT(object_lists[list_number]);
+	bool slot_found;
 
-	slots_left = object_list_sizes[list_number];
-	slot_object = OBJECT(object_lists[list_number]);
 	for (;;)
 	{
 		if (slot_object->flags != OBJECT_FREE)
 		{
 			slot_object = AFTER(slot_object, 1);
 			slots_left--;
-			if (slots_left != 0u)
+			if (slots_left != 0)
 				continue;
-			slot_found = 0u;
+			slot_found = false;
 			break;
 		}
-		ram.free_slot_sprites = slot_object->sprites;
-		fill_words(ADDRESS(slot_object), 0u, 0x30u);
-		slot_object->sprites = ram.free_slot_sprites;
+		set_free_slot_sprites(sprites_of(slot_object));
+		clear_object(slot_object);
+		set_sprites(slot_object, free_slot_sprites());
 		slot_object->flags = OBJECT_HIDDEN;
-		slot_found = 1u;
+		slot_found = true;
 		break;
 	}
 	*p_slot = slot_object;
-	*p_slot_found = slot_found;
+	return slot_found;
 }
 
 /* Puts in a child object a record describes (child_object: its list, state and type) at an offset from
    the object. */
-void spawn_child_object(struct object *object, const struct child_object *record, struct object **p_child, uint32_t *p_slot_found)
+struct object *spawn_child_object(struct object *object, const struct child_object *record)
 {
-	uint32_t slot_found = 0;
-	struct object *child = NULL;
+	struct object *child;
 
-	take_free_object(&child, record->list, &slot_found);
-	if (slot_found)
-	{
-		child->parameter = record->state;
-		child->type = record->type;
-		place_child_object(object, record, child, &slot_found);
-	}
-	*p_child = child;
-	*p_slot_found = slot_found;
+	if (!take_free_object(&child, record->list))
+		return NULL;
+	child->parameter = record->state;
+	child->type = record->type;
+	place_child_object(object, record, child);
+	return child;
 }
 
 /* Places a new child object at the record's offset from its parent (the x offset mirrored, and the child
    turned, when the parent faces left), keeping the parent in it. */
-void place_child_object(struct object *object, const struct child_object *record, struct object *child, uint32_t *p_slot_found)
+void place_child_object(struct object *object, const struct child_object *record, struct object *child)
 {
-	child->parent = ADDRESS(object);
-	ACROSS16(child->state, 0) = 0u;
+	set_parent(child, object);
+	child->state = 0;
 	ram.child_dx = record->dx;
-	if ((object->attributes & OBJECT_FACES_LEFT) != 0u)
+	if (object->attributes & OBJECT_FACES_LEFT)
 	{
 		child->attributes |= OBJECT_FACES_LEFT;
 		ram.child_dx = -ram.child_dx;
@@ -180,19 +166,18 @@ void place_child_object(struct object *object, const struct child_object *record
 	child->x = ram.child_dx + object->x;
 	child->y = record->dy + object->y;
 	child->z = record->dz + object->z;
-	child->carried = 0u;
-	*p_slot_found = 1u;
+	child->carried = false;
 }
 
 /* Works out how many enemies the stage holds at most (by the difficulty and the scene, in the cemetery
-   by the players) and whether there are more (carry set); in most scenes holding the camera's x scroll
+   by the players) and whether there are more; in most scenes holding the camera's x scroll
    while there are; with a hold flag set (one nothing writes), holds both scrolls instead. */
-uint32_t check_enemy_limit(uint32_t too_many_enemies)
+bool check_enemy_limit(void)
 {
-	if (ram.in_cemetery != 0u)
+	if (ram.in_cemetery)
 	{
 		ram.enemies_allowed = cemetery_enemy_limits_by_players[ram.player_count];
-		switch (ram.scene & 0x7Fu)
+		switch (ram.scene & 0x7F)
 		{
 		case SCENE_STAGE_1:
 		case SCENE_STAGE_2:
@@ -206,19 +191,19 @@ uint32_t check_enemy_limit(uint32_t too_many_enemies)
 		case 2:
 		case SCENE_CEMETERY:
 		case 7:
-		case 0xA:
+		case 10:
 			return compare_enemy_limit(ram.enemies_allowed);
 		}
 	}
-	if (ram.hold_both_scrolls != 0u)
+	if (ram.hold_both_scrolls)
 	{
-		ram.camera_x_held = 1u;
-		ram.camera_y_held = 1u;
-		return too_many_enemies;
+		ram.camera_x_held = 1;
+		ram.camera_y_held = true;
+		return false;
 	}
 	ram.enemies_allowed = enemy_limits_by_difficulty[ram.difficulty];
 	ram.enemies_allowed += extra_enemies_by_scene[ram.scene];
-	switch (ram.scene & 0x7Fu)
+	switch (ram.scene & 0x7F)
 	{
 	case SCENE_STAGE_1:
 	case SCENE_STAGE_2:
@@ -232,27 +217,25 @@ uint32_t check_enemy_limit(uint32_t too_many_enemies)
 	case 2:
 	case SCENE_CEMETERY:
 	case 7:
-	case 0xA:
+	case 10:
 		return compare_enemy_limit(ram.enemies_allowed);
 	}
 	unreachable();
 }
 
-/* Holds the camera's x scroll while there are more enemies than the limit (carry set), lets it go
+/* Holds the camera's x scroll while there are more enemies than the limit (true), lets it go
    otherwise. */
-uint32_t hold_scroll_over_enemy_limit(uint8_t enemy_limit)
+bool hold_scroll_over_enemy_limit(uint8_t enemy_limit)
 {
-	uint8_t enemies = 0;
-
-	ram.camera_x_held = 0u;
-	enemies = ram.enemies_present;
+	ram.camera_x_held = 0;
+	uint8_t enemies = ram.enemies_present;
 	if (enemy_limit < enemies)
 		ram.camera_x_held--;
 	return enemy_limit < enemies;
 }
 
-/* Whether there are more enemies than the limit (carry set), without touching the scroll. */
-uint32_t compare_enemy_limit(uint8_t enemy_limit)
+/* Whether there are more enemies than the limit, without touching the scroll. */
+bool compare_enemy_limit(uint8_t enemy_limit)
 {
 	return enemy_limit < ram.enemies_present;
 }

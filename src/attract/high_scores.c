@@ -18,17 +18,28 @@ void high_scores_set_up(void)
 	OBJECT_NUMBER(14)->flags = OBJECT_SHOWN;
 	OBJECT_NUMBER(14)->animation_flags = ANIMATION_HELD;
 	OBJECT_NUMBER(14)->kind = KIND_POLICE_CAR_AND_DOORS;
-	OBJECT_NUMBER(14)->animation = ANIMATION_RESTART | 0x1Fu;
-	OBJECT_NUMBER(14)->x = 0x138u;
-	OBJECT_NUMBER(14)->y = 0x98;
+	OBJECT_NUMBER(14)->animation = ANIMATION_RESTART | 31;
+	OBJECT_NUMBER(14)->x = 312;
+	OBJECT_NUMBER(14)->y = 152;
 	high_scores_clear_sprites();
 }
 
 /* The attract's high score table: clears the objects' sprites and sets the page's time (192 frames). */
 void high_scores_clear_sprites(void)
 {
-	reserve_objects_for_sprites(OBJECT_NUMBER(0), 8u);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0xC000u;
+	reserve_objects_for_sprites(OBJECT_NUMBER(0), 8);
+	ram.page_wait = 192;
+	ram.game_step++;
+}
+
+/* When the table's time is up, starts its wavy exit with its sound. */
+static void high_scores_start_wave(void)
+{
+	if (--ram.page_wait != 0)
+		return;
+	scroll_layer_a_by_lines(true);
+	ram.page_wait = 128;
+	vector_queue_sound(SOUND_WAVE_OUT);
 	ram.game_step++;
 }
 
@@ -36,55 +47,41 @@ void high_scores_clear_sprites(void)
    its sound. */
 void high_scores_show_first(void)
 {
-	uint8_t wait_left = 0;
-
 	OBJECT_NUMBER(14)->animation_flags = ANIMATION_HELD;
-	high_scores_print_entries(1u);
-	wait_left = ram.scene_timer >> 8;
-	ram.scene_timer -= 0x100u;
-	if (wait_left != 1u)
-		return;
-	scroll_layer_a_by_lines(1u);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0x8000u;
-	vector_queue_sound(SOUND_WAVE_OUT);
-	ram.game_step++;
+	high_scores_print_entries(1);
+	high_scores_start_wave();
 }
 
 /* The attract's high score table: waves the page line by line and wobbles its sprites' height, then
    clears them. */
 void high_scores_wave_out(void)
 {
-	struct sprite_entry *sprite = NULL;
-	uint8_t wait_left = 0;
-	uint16_t row_scroll = 0, row = 0;
-
-	wait_left = ram.scene_timer >> 8;
-	ram.scene_timer -= 0x100u;
-	if (wait_left == 1u)
+	if (--ram.page_wait == 0)
 	{
 		vector_queue_sound(SOUND_STOP);
-		scroll_layer_a_by_lines(0u);
+		scroll_layer_a_by_lines(false);
 		vector_clear_sprites();
 		ram.game_step++;
 		return;
 	}
-	row = 0u;
-	ram.wave_lines_left = 0u;
-	ram.table_wave_offset = 0xDu * ram.frame_count;
+	uint16_t row = 0;
+	ram.wave_lines_left = 0;
+	ram.table_wave_offset = 13 * ram.frame_count;
 	do
 	{
-		row_scroll = 0xDu * ram.table_wave_offset - 0x7001u;
-		set_line_scroll(row, ((row_scroll & 1u) << 8) | (row_scroll >> 8));
+		uint16_t row_scroll = 13 * ram.table_wave_offset - 0x7001;
+
+		set_line_scroll(row, ((row_scroll & 1) << 8) | (row_scroll >> 8));
 		row++;
 		ram.table_wave_offset = row_scroll;
-	} while (--ram.wave_lines_left != 0u);
-	ram.table_wave_offset = 0xDu * ram.frame_count;
-	sprite = SPRITE_ENTRY(MEMORY_SPRITES);
-	while (sprite->flags != 0u)
+	} while (--ram.wave_lines_left != 0);
+	ram.table_wave_offset = 13 * ram.frame_count;
+	struct sprite_entry *sprite = SPRITE_ENTRY_NUMBER(0);
+	while (sprite->flags != 0)
 	{
-		sprite->zoom_x = 0xDu * ram.table_wave_offset;
-		if (sprite->zoom_x < 0x30u)
-			sprite->zoom_x = 0x30u;
+		sprite->zoom_x = 13 * ram.table_wave_offset;
+		if (sprite->zoom_x < (NORMAL_SIZE * 3) / 4)
+			sprite->zoom_x = (NORMAL_SIZE * 3) / 4;
 		sprite = AFTER(sprite, 1);
 	}
 }
@@ -92,27 +89,18 @@ void high_scores_wave_out(void)
 /* The attract's high score table: shows places 6 to 10; when its time is up, starts the wavy exit. */
 void high_scores_show_second(void)
 {
-	uint8_t wait_left = 0;
-
 	OBJECT_NUMBER(14)->animation_flags = ANIMATION_HELD;
-	high_scores_print_entries(6u);
-	wait_left = ram.scene_timer >> 8;
-	ram.scene_timer -= 0x100u;
-	if (wait_left != 1u)
-		return;
-	scroll_layer_a_by_lines(1u);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0x8000u;
-	vector_queue_sound(SOUND_WAVE_OUT);
-	ram.game_step++;
+	high_scores_print_entries(6);
+	high_scores_start_wave();
 }
 
 /* The attract's high score table: fades the colours out. */
 void high_scores_fade_out(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0u);
+	vector_palette_request(0);
 	vector_clear_layer_a();
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0x4000u;
+	ram.page_wait = 64;
 	ram.game_step++;
 }
 
@@ -120,77 +108,67 @@ void high_scores_fade_out(void)
    part. */
 void high_scores_end(void)
 {
-	uint8_t wait_left = 0;
-
 	OBJECT_NUMBER(14)->animation_flags = ANIMATION_HELD;
-	wait_left = ram.scene_timer >> 8;
-	ram.scene_timer -= 0x100u;
-	if (wait_left != 1u)
+	if (--ram.page_wait != 0)
 		return;
 	vector_clear_objects();
 	ram.mode_phase++;
-	ram.game_step = 0u;
-	ram.step_phase = 0u;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.game_step = 0;
+	ram.step_phase = 0;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 }
 
 /* The high score table: prints five entries, numbered from the given place: place, initials, score and
    the player's little animated face. */
 void high_scores_print_entries(uint8_t first_place)
 {
-	struct high_score_record *score_record = NULL;
-	uint8_t icon_frame = 0, letter = 0, colour = 0, place_tens = 0;
-	const uint8_t *icons = NULL;
-	struct byte_variable *initial_at = NULL;
-	struct sprite_entry *sprite = NULL;
-	uint16_t digits_shifted = 0;
+	struct sprite_entry *sprite = SPRITE_ENTRY_NUMBER(0);
+	struct high_score_record *score_record = HIGH_SCORE_RECORD_NUMBER((uint8_t)(first_place - 1));
 
-	sprite = SPRITE_ENTRY(MEMORY_SPRITES);
-	score_record = AFTER(HIGH_SCORE_RECORD(ADDRESS(&ram.high_scores)), (uint8_t)(first_place - 1u));
 	ram.table_place = first_place;
-	ram.sprite_text_x = 0x88u;
-	ram.sprite_text_y = 0x130u;
-	for (ram.table_entries_left = 5u; ram.table_entries_left != 0u; ram.table_entries_left--)
+	ram.sprite_text_x = 136;
+	ram.sprite_text_y = 304;
+	for (ram.table_entries_left = 5; ram.table_entries_left != 0; ram.table_entries_left--)
 	{
-		place_tens = ram.table_place >> 4;
-		if (place_tens != 0u)
-			sprite = print_sprite_letter(sprite, place_tens + 0x30u, 0u);
-		ram.sprite_text_x += 0x10u;
-		sprite = print_sprite_letter(sprite, (ram.table_place & 0xFu) + 0x30u, 0u);
-		ram.sprite_text_x = 0xB8u;
-		initial_at = BYTE_VARIABLE(ADDRESS(&score_record->initial_1));
-		for (ram.table_characters_left = 3u; ram.table_characters_left != 0u; ram.table_characters_left--)
+		uint8_t place_tens = ram.table_place >> 4;
+
+		if (place_tens != 0)
+			sprite = print_sprite_letter(sprite, place_tens + '0', 0);
+		ram.sprite_text_x += 16;
+		sprite = print_sprite_letter(sprite, (ram.table_place & 0xFu) + '0', 0);
+		ram.sprite_text_x = 184;
+		struct byte_variable *initial_at = BYTE_VARIABLE(ADDRESS(&score_record->initial_1));
+		for (ram.table_characters_left = 3; ram.table_characters_left != 0; ram.table_characters_left--)
 		{
-			letter = initial_at->value;
-			colour = 0u;
+			uint8_t letter = initial_at->value;
+
 			initial_at = AFTER(initial_at, 1);
-			sprite = print_sprite_letter(sprite, letter, colour);
-			ram.sprite_text_x += 0x10u;
+			sprite = print_sprite_letter(sprite, letter, 0);
+			ram.sprite_text_x += 16;
 		}
-		ram.sprite_text_x = 0xE0u;
-		ram.table_characters_left = 4u;
-		digits_shifted = score_record->score;
-		ram.table_digit_shown = 0u;
+		ram.sprite_text_x = 224;
+		ram.table_characters_left = 4;
+		uint16_t digits_shifted = score_record->score;
+		ram.table_digit_shown = 0;
 		do
 		{
-			if (ram.table_digit_shown != 0u || ram.table_characters_left == 1u || (((digits_shifted & ~0xFFu) >> 8) & ~0xFu) != 0u)
+			if (ram.table_digit_shown || ram.table_characters_left == 1 || (((digits_shifted & ~0xFF) >> 8) & ~0xF))
 			{
-				sprite = print_sprite_letter(sprite, (digits_shifted >> 12) + 0x30u, 0u);
+				sprite = print_sprite_letter(sprite, (digits_shifted >> 12) + '0', 0);
 				ram.table_digit_shown++;
 			}
-			digits_shifted = digits_shifted << 4;
-			ram.sprite_text_x += 0x10u;
-		} while (--ram.table_characters_left != 0u);
-		ram.sprite_text_x = 0x128u;
-		icons = high_score_icons;
-		icon_frame = (uint8_t)((ADDRESS(sprite) >> 3) + ram.frame_count) >> 4;
-		if ((icon_frame & 4u) == 0u)
-			icon_frame = 0u;
-		sprite = print_sprite_letter(sprite, (icon_frame & 3u) + icons[score_record->icon], 0u);
-		ram.sprite_text_x = 0x88u;
-		ram.sprite_text_y -= 0x18u;
-		ram.table_place = bcd_add8(ram.table_place, 1u);
+			digits_shifted <<= 4;
+			ram.sprite_text_x += 16;
+		} while (--ram.table_characters_left != 0);
+		ram.sprite_text_x = 296;
+		uint8_t icon_frame = (uint8_t)((ADDRESS(sprite) >> 3) + ram.frame_count) >> 4;
+		if (!(icon_frame & 4))
+			icon_frame = 0;
+		sprite = print_sprite_letter(sprite, (icon_frame & 3) + high_score_icons[score_record->icon], 0);
+		ram.sprite_text_x = 136;
+		ram.sprite_text_y -= 24;
+		ram.table_place = bcd_add8(ram.table_place, 1);
 		score_record = AFTER(score_record, 1);
 	}
 }
@@ -198,37 +176,35 @@ void high_scores_print_entries(uint8_t first_place)
 /* Puts a letter as a sprite of the given colour at the current place, into the next free sprite. */
 struct sprite_entry *print_sprite_letter(struct sprite_entry *sprite, uint8_t letter, uint8_t colour_2)
 {
-	ram.sprite_text_code = (sprite_font_code_high[0] << 8) | sprite_font_codes[letter - 0x30];
-	sprite = put_sprite(sprite, colour_2);
-	return sprite;
+	ram.sprite_text_code = (sprite_font_code_high[0] << 8) | sprite_font_codes[letter - '0'];
+	return put_sprite(sprite, colour_2);
 }
 
 /* Unused: would put a sprite code taken from a table, colour 15, into the next sprite. */
 void unused_print_sprite_code(const uint16_t *sprite_codes, struct sprite_entry *sprite)
 {
 	ram.sprite_text_code = sprite_codes[ram.sprite_code_index];
-	put_sprite(sprite, 0xFu);
+	put_sprite(sprite, 0xF);
 }
 
 /* Writes a sprite straight into the sprites: the code, the current place, the given colour, at normal
    size; then moves on to the next sprite. */
 struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour)
 {
-	sprite->flags = (colour >> 8) | 0x80u;
-	sprite->priority_and_colour = colour | 0x20u;
+	sprite->flags = (colour >> 8) | 0x80;
+	sprite->priority_and_colour = colour | 0x20;
 	sprite->code = ram.sprite_text_code;
 	sprite->x = ram.sprite_text_x;
 	sprite->y = ram.sprite_text_y;
-	sprite->zoom_y_word = 0x40u;
-	sprite->zoom_x_word = 0x40u;
-	sprite = AFTER(sprite, 1);
-	return sprite;
+	sprite->zoom_y_word = NORMAL_SIZE;
+	sprite->zoom_x_word = NORMAL_SIZE;
+	return AFTER(sprite, 1);
 }
 
 /* The attract's high score step, by mode_phase */
 void attract_high_scores(void)
 {
-	switch (ram.mode_phase & 0x7Fu)
+	switch (ram.mode_phase & 0x7F)
 	{
 	case HIGH_SCORES_START:
 		high_scores_start();
@@ -249,39 +225,34 @@ void attract_high_scores(void)
    and the palettes */
 void high_scores_start(void)
 {
-	queue_job(0u, 0u);
+	queue_job(0, 0);
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0u);
-	ram.layer_a_scroll_x = 0xFFF0u;
-	ram.layer_b_scroll_x = 0xFFF0u;
+	palette_request(0);
+	ram.layer_a_scroll_x = -16;
+	ram.layer_b_scroll_x = -16;
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF01u);
-	ram.attract_timer = 0x40u;
+	palette_request((0xF << 8) | 1);
+	ram.attract_timer = 64;
 	ram.mode_phase++;
 }
 
 /* Once the layers are clear, draws the high score screen's background map on both tile layers. */
 void high_scores_draw_background(void)
 {
-	if (ram.layer_clear_pending != 0u)
+	if (ram.layer_clear_pending)
 		return;
 	ram.map_scene = MAP_HIGH_SCORES;
-	ram.map_area = 0u;
-	set_area_tile_banks();
-	blank_screen();
-	draw_layer_columns(0u, 0x26u);
-	draw_layer_columns(1u, 0x26u);
+	draw_map_screen();
 	show_screen();
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0x7A53u);
+	palette_request(0x7A53);
 	ram.mode_phase++;
 }
 
 /* Runs the high score table for the frame, by its current game step. */
 void high_scores_show(void)
 {
-	ram.window_bank = ENDING_DATA;
-	switch (ram.game_step & 0x7Fu)
+	switch (ram.game_step & 0x7F)
 	{
 	case HIGH_SCORES_SET_UP:
 		high_scores_set_up();
@@ -313,16 +284,16 @@ void high_scores_show(void)
 void high_scores_close(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	palette_request(0u);
+	palette_request(0);
 	clear_sprites();
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF00u);
-	ram.layer_a_scroll_x = 0u;
-	ram.layer_b_scroll_x = 0u;
+	palette_request(0xF << 8);
+	ram.layer_a_scroll_x = 0;
+	ram.layer_b_scroll_x = 0;
 	ram.mode_step++;
 	ram.mode_phase = WARNING_SKIP;
-	ram.game_step = 0u;
-	ram.step_phase = 0u;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.game_step = 0;
+	ram.step_phase = 0;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 }

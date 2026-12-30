@@ -21,7 +21,7 @@ void goon_hat_burst_end(struct object *object)
 /* Runs the hat's burst after a hit, by its substep. */
 void goon_hat_burst_steps(struct object *object)
 {
-	switch (object->action_step & 0x7Fu)
+	switch (object->action_step & 0x7F)
 	{
 	case GOON_HAT_BURST:
 		goon_hat_burst(object);
@@ -45,14 +45,12 @@ void goon_hat_burst(struct object *object)
 /* Gives the hat the priority of the floor under it. */
 void goon_hat_floor_priority(struct object *object)
 {
-	uint32_t no_floor = 0;
-	uint8_t cell = 0;
+	uint8_t cell = vector_floor_at_offset(object, 0);
 
-	vector_floor_at_offset(object, 0u, &cell, &no_floor);
-	if ((cell & 0x80u) == 0u)
+	if (!(cell & 0x80))
 	{
 		ram.priority_bits = cell;
-		object->floor_z = (object->floor_z & 0xFFu) | (((cell & 0xFu) << 3) << 8);
+		HIGH_BYTE(object->floor_z) = (cell & 0xF) << 3;
 		ram.priority_bits &= OBJECT_PRIORITY;
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.priority_bits;
 	}
@@ -61,16 +59,14 @@ void goon_hat_floor_priority(struct object *object)
 /* Sets the hat flying fast the way its thrower faces, at the thrower's floor. */
 void goon_hat_throw_start(struct object *object)
 {
-	struct object *thrower = NULL;
-
 	vector_object_setup(object, goon_hat_throw_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	object->timer = 0x20u;
-	object->goon_hat.flight = 0x20u;
-	thrower = OBJECT(object->parent);
+	object->timer = 32;
+	object->goon_hat.flight = 32;
+	struct object *thrower = parent_of(object);
 	object->floor_z = thrower->floor_z;
-	object->x_speed = 0x480;
-	if ((thrower->attributes & OBJECT_FACES_LEFT) != 0u)
+	object->x_speed = PIXELS(9) / 2;
+	if (thrower->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
@@ -84,10 +80,10 @@ void goon_hat_done(void)
 /* After 32 frames turns the hat back towards its thrower. */
 void goon_hat_turn_back(struct object *object)
 {
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	object->timer = 0x20u;
-	if (object->goon_hat.flight == 0u)
+	object->timer = 32;
+	if (object->goon_hat.flight == 0)
 	{
 		object->state = GOON_HAT_DONE;
 		return;
@@ -100,17 +96,14 @@ void goon_hat_turn_back(struct object *object)
 /* Flies back; when its time runs out it goes away unless its thrower still throws. */
 void goon_hat_return(struct object *object)
 {
-	struct object *thrower = NULL;
-
-	if (object->goon_hat.flight == 0u)
+	if (object->goon_hat.flight == 0)
 	{
 		object->state = GOON_HAT_DONE;
 		return;
 	}
-	if (--object->timer != 0u)
+	if (--object->timer != 0)
 		return;
-	thrower = OBJECT(object->parent);
-	if (thrower->state != ENEMY_REACT)
+	if (parent_of(object)->state != ENEMY_REACT)
 	{
 		object->flags = OBJECT_FREE;
 		return;
@@ -121,12 +114,9 @@ void goon_hat_return(struct object *object)
 /* Ends the hat's flight once its thrower is back at its throwing step. */
 void goon_hat_check_thrower(struct object *object)
 {
-	struct object *thrower = NULL;
-
-	if (object->goon_hat.flight != 0u)
+	if (object->goon_hat.flight != 0)
 	{
-		thrower = OBJECT(object->parent);
-		if (thrower->state == ENEMY_REACT)
-			object->goon_hat.flight = 0u;
+		if (parent_of(object)->state == ENEMY_REACT)
+			object->goon_hat.flight = 0;
 	}
 }

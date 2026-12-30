@@ -14,7 +14,7 @@
 /* Step 9, stage 5 (Springfield Butte), by step_phase */
 void step_stage_5(void)
 {
-	switch (ram.step_phase & 0x7Fu)
+	switch (ram.step_phase & 0x7F)
 	{
 	case STAGE_5_SETUP:
 		stage_5_setup();
@@ -51,12 +51,7 @@ void step_stage_5(void)
    its stage entry and the step's scene */
 void stage_5_setup(void)
 {
-	ram.gauges_shown = 0u;
-	clear_sprites();
-	clear_tile_layers();
-	reset_for_stage();
-	queue_sound_always(SOUND_STOP);
-	ram.window_bank = STAGES_DATA;
+	stage_clear_for_setup();
 	ram.stage_record_entry = stage_slots[6].record;
 	set_step_scene();
 	ram.step_phase++;
@@ -65,7 +60,6 @@ void stage_5_setup(void)
 /* Runs stage 5's title card. */
 void stage_5_title(void)
 {
-	ram.window_bank = STAGES_DATA;
 	stage_title_card();
 }
 
@@ -73,25 +67,20 @@ void stage_5_title(void)
    spawns and objects, stage_players */
 void stage_5_begin(void)
 {
-	set_scroll_x(0u);
-	set_scroll_y(0u);
+	set_scroll_x(0);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	palette_request(0xF88u);
+	palette_request(0xF88);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	palette_request(0xFu);
+	palette_request(15);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = MAP_STAGE_5;
-	ram.map_area = 0u;
+	ram.map_area = 0;
 	set_area_tile_banks();
-	draw_layer_columns_with_floor_map(0u, 0x2Cu);
-	draw_layer_columns(1u, 0x2Cu);
-	start_stage_objects();
-	ram.window_bank = STORIES_DATA;
-	scene_load_story_settings();
-	show_screen();
-	ram.players_present = ram.players_playing;
-	ram.step_phase++;
+	draw_layer_columns_with_floor_map(0, 44);
+	draw_layer_columns(1, 44);
+	stage_start_play();
 }
 
 /* Stage 5's opening, its scene's routine */
@@ -103,13 +92,7 @@ void stage_5_opening(void)
 /* A frame of stage 5's play; when boss_arrived is set the music moves to the stage's next part */
 void stage_5_play(void)
 {
-	stage_play_frame();
-	if (ram.boss_arrived != 0u)
-	{
-		ram.boss_arrived = 0u;
-		ram.stage_part++;
-		play_stage_music();
-	}
+	stage_run();
 }
 
 /* Stage 5 over: the enemies cleared */
@@ -121,11 +104,8 @@ void stage_5_over(void)
 /* Stage 5's players leaving; when they are out, stage_record_entry moves to its next entry */
 void stage_5_exit(void)
 {
-	uint32_t players_out = 0;
-
-	stage_players_exit(&players_out);
-	if (players_out)
-		ram.stage_record_entry += 4u;
+	if (stage_players_exit())
+		ram.stage_record_entry += 4;
 	update_players();
 }
 
@@ -133,15 +113,13 @@ void stage_5_exit(void)
    next phase. */
 void stage_5_closing_scene(void)
 {
-	ram.scene_running = 1u;
-	ram.window_bank = STORIES_DATA;
+	ram.scene_running = 1;
 	story_stage_5_end();
-	if (ram.scene_running == 0u)
+	if (!ram.scene_running)
 	{
-		ram.scene_running = 1u;
+		ram.scene_running = 1;
 		ram.step_phase++;
 	}
-	ram.window_bank = STAGES_DATA;
 	stage_scroll();
 	update_players();
 }
@@ -150,23 +128,17 @@ void stage_5_closing_scene(void)
    then moves to the next game step. */
 void stage_5_end_phase(void)
 {
-	if (check_skip(0xF0u))
+	if (!check_skip(240))
 	{
-		queue_sound_always(SOUND_STOP);
-		ram.game_step++;
-		ram.step_phase = 0u;
-		ram.step_subphase = 0u;
-		ram.step_countdown = 0u;
-		return;
+		ram.scene_running = 1;
+		ram.window_bank = SCENES_DATA;
+		stage_5_end();
+		if (ram.scene_running)
+			return;
 	}
-	ram.scene_running = 1u;
-	ram.window_bank = SCENES_DATA;
-	stage_5_end();
-	if (ram.scene_running != 0u)
-		return;
 	queue_sound_always(SOUND_STOP);
 	ram.game_step++;
-	ram.step_phase = 0u;
-	ram.step_subphase = 0u;
-	ram.step_countdown = 0u;
+	ram.step_phase = 0;
+	ram.step_subphase = 0;
+	ram.step_countdown = 0;
 }

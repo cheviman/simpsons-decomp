@@ -3129,7 +3129,7 @@ comment vector_measure_target Calls enemy_look_at_target, which measures the dis
 comment vector_spawn_child Calls spawn_child_object, which puts in a child object by its record, at an offset from the object.
 # 07CA9E, folded here: 07CA9E "LDB #$02; LBSR $CA54" (list 2), 07CAA5 "LDA #$05,Y; STA #$01,U" (its type), then 07CAAB
 07862F  func  spawn_list_2_child
-comment spawn_list_2_child Puts an object of list 2 in a free slot, with the type and offset from the object that the record gives, and reports whether there was one.
+comment spawn_list_2_child Puts an object of list 2 in a free slot, with the type and offset from the object that the record gives; NULL when there is no room.
 # 0794A7, folded here: "LDD <$F8; STD <$E9", "LDD <$FA; STD <$ED", then 0794EB (called by bank 1D's 03A009)
 078632  func  floor_at_scratch_offset
 comment floor_at_scratch_offset Returns the floor map's cell at the object's place moved by floor_probe_dx across and floor_probe_dy on the floor.
@@ -3151,7 +3151,7 @@ comment blink Toggles whether the object is shown, with one more of its flags: c
 # 07948C, folded here: the offsets cleared, then 0794EB: U the cell's address (bank 16's obstacles raise the floor in
 # the cells under them)
 078650  func  floor_cell_under
-comment floor_cell_under Gives the floor map's cell under the object: its address and its value.
+comment floor_cell_under Gives the place of the floor map's cell under the object.
 # 079784 (in this file)
 078653  func  vector_check_skip
 comment vector_check_skip Jumps to check_skip.
@@ -3183,7 +3183,7 @@ comment check_hits_with_enemies Checks the object's hit box against the 8 enemie
 comment vector_palette_request Calls palette_request, which starts the palette job that palette_request_kind asks for.
 # 07CA54
 07867D  func  vector_find_free_slot
-comment vector_find_free_slot Calls take_free_object, which finds and clears a free object of the given list and reports whether it found one.
+comment vector_find_free_slot Calls take_free_object, which takes a free object of the given list and tells whether there was one.
 # 0797D3 (in this file)
 078680  func  vector_queue_sound
 comment vector_queue_sound Jumps to queue_sound.
@@ -3193,7 +3193,7 @@ comment remove_off_screen Removes a live object whose x is outside 64 to 447 and
 # 07D2AB, folded here: "TST $1874" (no players: nothing), then the 4 players (4A40, C0 apart, on, state not negative)
 # by |dx| + |dy|, the nearest kept in 1872
 078686  func  find_nearest_player
-comment find_nearest_player Finds the nearest player in play to the object (U, and A the distance's high byte; carry when one was found).
+comment find_nearest_player Finds the nearest player in play to the object (nearest_player_found, nearest_player_distance). True when there is one.
 # 0797E3 (in this file)
 078689  func  vector_queue_sound_unless_attract
 comment vector_queue_sound_unless_attract Jumps to queue_sound_unless_attract.
@@ -3439,7 +3439,7 @@ comment floor_ahead The floor map's cell where the object's x and y speeds take 
 # 0794EB: x plus the offset (8.8, "ADDD #$0D,X") plus the camera's x less 40, by 8; y plus its offset, from 70 under
 # it, plus the camera's y, by 8, times 40 (a row); 4000 + that ("LDU #$4000"); A the cell
 0794EB  func  floor_cell_at
-comment floor_cell_at Finds the floor map's cell (64 cells of 8 pixels a row) at the object's place moved by floor_offset_x and floor_offset_y: gives its address and value, and flags where there is no floor.
+comment floor_cell_at Gives the place of the floor map's cell (64 cells of 8 pixels a row) at the object's place moved by floor_offset_x and floor_offset_y.
 
 # ======== the random number (system/random) ========
 # 079548 "LDD <$58; PUSHS D; ADDD <$58; STD <$58; ADDD <$58; ADDD ,S++; ADDD #$3711; STD <$58" (x 5 + 3711), called by
@@ -3482,7 +3482,7 @@ comment reset_for_play Clears the game's variables, name entry, grab hints and g
 comment add_score Adds an entry of score_additions, picked by addition, to a player's score in decimal digits.
 # 07971A "STD <$E8", 07971D "LDX #$4983" (the high score table's scores), 079726 "CMPD ,X", 8 apart, 10 of them
 079718  func  high_score_rank
-comment high_score_rank Finds the place of the score D in the high score table (A, 0-9; carry when it gets in).
+comment high_score_rank Finds the place of a score in the high score table (high_score_place_found, 0 to 9). True when it gets in.
 # 079743 "STA <$E8" (the place), 07974D "LDX #$49C8" the records below it moved down (8 bytes each), then 07976C "LDU
 # #$48F0" its initials and score copied in (3 words)
 079743  func  insert_high_score
@@ -3582,7 +3582,7 @@ comment draw_object Steps the object's animation and writes its frame's sprites 
 comment write_object_sprites Writes the frame's listed sprites into the object's slots (code, colour, attributes and place, zoomed if flagged), then its shadow, and clears the slots left over.
 # 079CBD "LDX #$55E0", down to 4D40: the first free (flags 0) taken with flags 1
 079CBD  func  borrow_object_for_sprites
-comment borrow_object_for_sprites Takes the last free object, from the end of the object table down, to lend its sprites, and reports whether there was one.
+comment borrow_object_for_sprites Takes the last free object, from the end of the object table down, to lend its sprites; NULL when there is none.
 # 079DE2 "LDA #$09,X; ANDA #$30; BEQ", "LSRA; LSRA; STA <$FB" ...; else "LDA <$FA; STA <$FB"
 079DE2  func  set_object_priority
 comment set_object_priority Sets the priority the object's sprites get against the layers: its attributes' bits 4-5, or the step's default.
@@ -4207,7 +4207,7 @@ comment stage_over Marks the stage over for the players' objects, clears the ene
 # "LDA $184E; BEQ $B6A4" (set by the players' code, 038088 "STA $184E"), 07B699 "LDA <$50; STA <$85; INC <$04;
 # COMA" (carry set)
 07B676  func  stage_players_exit
-comment stage_players_exit A frame of the players leaving the stage: when they are all out the stage's players are noted again, the next phase starts and it returns done (carry)
+comment stage_players_exit A frame of the players leaving the stage. True when they are all out: the stage's players are noted again and the next phase starts.
 # 07B6A4 "CLRA; RTS": the end of stage_players_exit while the players are still in, and the routine of scenes 2, 7 and
 # 0A in scene_routines (the stories' scenes, which no stage runs)
 07B6A4  func  scene_routine_nothing
@@ -4759,7 +4759,7 @@ comment palette_job_clear Palette job 7: clears the palette ranges whose bits th
 # 07BF39 "LDU #$3C00; LDA #$40; STA <$7F", 07BF41 "LDA ,U; BEQ $BF4F" (CLRA: found), 07BF45 "LEAU #$08,U; DEC <$7F;
 # BNE", 07BF4D "COMA" (none)
 07BF39  func  find_free_palette_job
-comment find_free_palette_job Finds a free palette job among the 64; carry when there is none
+comment find_free_palette_job Gives the first free palette job of the 64, or what is after the last when there is none.
 # 07BF51 palette RAM on, bank 2D, 07BF6D "STA <$E8", 07BF70 "LDB #$10", 07BF75 "LDD ,U++; STD ,X++" (16 colours a
 # palette), "DEC <$E8"
 07BF51  func  load_palettes
@@ -4800,9 +4800,13 @@ local palette_job_load_sets 07BCCE,07BCD6 x set_table palette_set
 # frames of a screen: the bonus stages' instructions (07A6C2 "LDD #$0180; STD <$0A", 07A6E3 "DECW <$0A"), GAME OVER's
 # (07B4B5, 07B4BF "DECW <$0A")
 480A  var  scene_timer  u16
+# its high byte alone, counted down: the high score table's pages and its wavy ways in and out ("DEC <$0A")
+480A  var  page_wait  u8
 # frames of a step: the portraits' 1920 (07A456 "LDD #$0780; STD <$0B", 07A465 "DECW <$0B") then 64 counted in its
 # high byte (07A499 "STA <$0B", 07A4B4 "DEC <$0B"); bonus stage 2's wait (07B022 "INC <$0B; CMPA #$40")
 480B  var  step_timer  u16
+# its high byte alone (above): the attract's steps, the portraits' last 64 frames, bonus stage 2's wait
+480B  var  step_wait  u8
 # how many players are in the game, at least 1 (07BA34-07BA4C), by which the enemies' tables are read
 4857  var  player_count  u8
 # the demo the attract plays next, 0-2 (07A0A4 "LDX #$E6A1; LDA <$5E", 07A1E7 "INC <$5E; CMPA #$03; ... CLR <$5E")
@@ -4848,7 +4852,9 @@ local palette_job_load_sets 07BCCE,07BCD6 x set_table palette_set
 # "LDX <$A4"), moved an entry on as the players leave some stages (07AD4E "LDX <$A4; LEAX #$04,X; STX <$A4")
 48A4  var  stage_record_entry  u16
 48AF  var  last_stage_scroll_x  u16
+48B1  var  last_stage_scroll_x_fraction  u8
 48B5  var  last_stage_scroll_y  u16
+48B7  var  last_stage_scroll_y_fraction  u8
 48C3  var  layer_a_offset_x  u16
 48CA  var  layer_a_offset_y  u16
 48D3  var  layer_b_offset_x  u16
@@ -5112,7 +5118,7 @@ comment take_free_object_for_spawn Takes a free object in the list a spawn's fla
 # 07CA64-07CA78 the object cleared (0x30 words, "BSETW D,X,U") but its sprite RAM place (59-5A), 07CA7B "LDB #$04; STB
 # #$00,U; COMB"; 07CA88 "CLRB" none free; also the vectors 07867D and 07862F
 07CA54  func  take_free_object
-comment take_free_object Finds the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event), clears it but for its sprites' place and marks it taken (carry set); carry clear when the list is full.
+comment take_free_object Takes the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event), cleared but for its sprites' place and hidden. False when the list is full.
 param take_free_object u slot object
 # from the vector 07862C (70 callers in the banks) and 07E1CD: 07CA8A "LDB #$05,Y; LBSR $CA54; BCC", 07CA92 "LDD #$06,Y;
 # STA #$30,U; STB #$01,U" (child_object's list, state, type)
@@ -5353,7 +5359,7 @@ param enemy_look_at_target u target object
 # #$0100; BCC", 07D3DF the same in depth, 4 records of 12: 07D3E9 "LDB #$2F,X; CMPB ,U; BHI", 07D3F0 "LDB #$2D,X; CMPB
 # #$01,U; BCS; CMPB #$02,U; BLS $D405", 07D3FD "LEAU #$0C,U", 07D405 "COMB; LDA #$03,U"
 07D3D7  func  enemy_find_attack_range
-comment enemy_find_attack_range Finds the first of its behaviour's 4 attack ranges its target is in (within the range's depth and between its least and most x distance): carry set, with the range's chance to attack.
+comment enemy_find_attack_range Gives the first of its behaviour's 4 attack ranges its target is in (within the range's depth and between its least and most x distance), or NULL.
 
 # ======== the goon ========
 
@@ -6138,7 +6144,7 @@ comment bonus_2_end Bonus 2's last state: after a wait, gives the winner its hea
 comment bonus_2_show_portraits Bonus 2: shows the players' portraits along the bottom.
 # 020C3F: 020C8E for the 4 players with their presses (<$42>, <$46>, <$4A>, <$4E>), bits, records (49D0 + 8n)
 020C3F  func  bonus_2_all_players
-comment bonus_2_all_players Bonus 2: runs each player's reactions with its presses (carry: one has filled its level).
+comment bonus_2_all_players Bonus 2: runs each player's reactions with its presses, until one has filled its level (true).
 # 020C8E: field 2F the presses (an absent player's at random: "EORA <$58; ANDA #$0F; CMPA #$02"), +840's marked frame
 # "LDD #$4900", "LDA #$30,U; LDX #$7D2C; JMP [A,X]"
 020C8E  func  bonus_2_player
@@ -6168,7 +6174,7 @@ comment bonus_2_bounce Bonus 2: a reaction to yelling: the player bounces up and
 # 0180 and sometimes a reaction ("LDA <$58; ROLA x3; ANDA #$03; ADDA #$08; LDB #$10; STD #$30,U"); 15 frames without a
 # press take B0 off
 020DCB  func  bonus_2_level
-comment bonus_2_level Bonus 2: a player's level: shows it on the meter; it falls each frame, a press raises it and sometimes starts a reaction, and a long silence drops it; carry when full.
+comment bonus_2_level Bonus 2: a player's level: shows it on the meter; it falls each frame, a press raises it and sometimes starts a reaction, and a long silence drops it. True when it is full.
 # 020E64 "CLRA; RTS"
 020E64  func  bonus_2_not_full
 comment bonus_2_not_full Bonus 2: a player's state that only says its level is not full.
@@ -6835,6 +6841,8 @@ scoped object stage_7_boss 3F charge_time u16
 # its helpers': 023192 "CLRD; STD #$29,X; STA #$2B,X", 0231A6-0231B9 "LDD #$2A,X; ADDD #$0F,X; STD #$2A,X ... LDD
 # #$29,X; ABSD; CMPD ,Y" (the distance gone, 16.8: 29-2B)
 scoped object stage_7_boss_helper 29 distance u16
+# (its third byte, the fraction: 023195 "STA #$2B,X")
+scoped object stage_7_boss_helper 2B distance_fraction u8
 
 # ============================================================================================== bank 12
 
@@ -7883,7 +7891,7 @@ comment stage_7_scroll Stage 7's scroll: the camera follows the stage's record a
 # player's button after 40 frames skips (0272CA "LDA #$40; LBSR $8653; BCS"); the story ends clearing direct page 72
 # (0275A0), which step 1 (07A517 "LDA <$72; BNE") waits for.
 02602D  func  story_1
-comment story_1 Story 1, the opening: runs its part; carry set when a part has ended and the next one starts.
+comment story_1 Story 1, the opening: runs its part; when a part has ended the next one starts.
 # 02724D "LDD #$0000; LBSR $86C2", 027253 "LDD #$0010; LBSR $86C5", 027259-02726C palette sets 0E81 and 0805, 02726F
 # "LDD
 # #$9100", 027275 "LDD #$4600", 02728B "LDA #$82; STA <$75; CLR <$76; LBSR $86B0", 027296-0272A0 both layers drawn,
@@ -8117,6 +8125,8 @@ scoped object krusty_balloon 2A target_time u8
 scoped object krusty_balloon 2B target u16 object
 # the direction it flies (0269AF "STA #$2D,X", 026741 "LDA #$2D,X; ... LBSR $8617")
 scoped object krusty_balloon 2D direction u8
+# the way to its target, as krusty_balloon_aim leaves it
+scoped object krusty_balloon 2E target_heading u8
 # its health at its last quick attack (026664 "STA #$2F,X", 026C63 "LDA #$2F,X; SUBA #$1B,X; CMPA #$0C", 026C74)
 scoped object krusty_balloon 2F last_attack_health u8
 # the hits it has taken since its last reaction (026BBB "INC #$30,X", 026BC7 "CMPA #$30,X", 026BDF "CLR #$30,X")
@@ -8135,8 +8145,10 @@ scoped object krusty_balloon 36 volleys u8
 scoped object krusty_balloon 38 attack_object u16 object
 # the shot's drift time (026DCB "LDA #$20; STA #$28,X", 026DED "DEC #$28,X")
 scoped object krusty_balloon_shot 28 shot_timer u8
+# who threw it (026A10 "STX #$29,U")
+scoped object krusty_balloon_shot 29 thrower u16 object
 # the shot and the attack object it puts in (0269E4/0269EB "LBSR $867D", 026C24 "LBSR $867D": U)
-local krusty_balloon_throw 0269E4,0269EB u shot object
+local krusty_balloon_throw 0269E4,0269EB u shot object.krusty_balloon_shot
 local krusty_balloon_attack_hit 026772 u attack object
 local boss_door_set_up 02780B u other_half object
 local boss_door_stage_8_set_up 0278AE u other_half object
@@ -13637,7 +13649,7 @@ comment dreamland_boss_chain_head_retract Puts the head on the path that pulls i
 # 035442 "LDU #$4D40; LDA #$18", "LDB #$00,U; BNE", "LDU #$0030; BSETW D,X,U" (cleared, field 59 kept), "LDB #$04; STB
 # #$00,U", "LEAU #$60,U"
 035442  func  find_free_object_from_4d40
-comment find_free_object_from_4d40 Finds a free object among 24 starting at the ninth, clears it but for its sprites and marks it hidden; p_found tells whether there was one and p_object gives it.
+comment find_free_object_from_4d40 Takes the first free object of 24 from the ninth on, cleared but for its sprites and hidden; NULL when there is none.
 # 035472 dreamland_boss_sines: "ANDA #$3F", "LDA A,U; MUL", "LDA #$3F; SUBA <$EF", the quadrant by bits 6 and 7, into <$E8 / <$EA
 035472  func  chain_link_offset
 comment chain_link_offset Works out the x and height offsets of a chain's link from its direction and distance, by dreamland_boss_sines.
@@ -13856,15 +13868,15 @@ local dreamland_boss_first_form_hit_start 034529 u target_player object
 # 034689 "LDU #$38,X": the player it leaps at (field 38)
 local dreamland_boss_leap_take_off 034689 u target_player object
 # 034C54 "LDU #$40,X": its chain's base (field 40, 034BCB "STU #$40,X")
-local dreamland_boss_lash_start 034C54 u chain object
+local dreamland_boss_lash_start 034C54 u chain object.dreamland_boss_chain
 # 034C57 "LDU #$40,U": the chain's head (the base's field 40)
 local dreamland_boss_lash_start 034C57 u chain_head object
 # 034C95 "LDU #$40,X": its chain's base (field 40)
-local dreamland_boss_defeat_start 034C95 u chain object
+local dreamland_boss_defeat_start 034C95 u chain object.dreamland_boss_chain
 # 034C98 "LDU #$40,U": the chain's head (the base's field 40)
 local dreamland_boss_defeat_start 034C98 u chain_head object
 # 034CE2 "LDU #$40,X": its chain's base (field 40)
-local dreamland_boss_defeat_pop_chain 034CE2 u chain object
+local dreamland_boss_defeat_pop_chain 034CE2 u chain object.dreamland_boss_chain
 # 034CE5 "LDU #$40,U": the chain's head (the base's field 40)
 local dreamland_boss_defeat_pop_chain 034CE5 u chain_head object
 # 034E90 "LDU #$38,X": the player it homes in on (field 38)
@@ -14796,7 +14808,7 @@ comment player_check_motion Stops the player's (and its partner's) x or y speed 
 param player_check_motion u player object.player
 # 039794 "ANDA #$30; STA <$F2", "ANDB #$0F; ASLB x3; SEX; CMPD #$16,U"
 039794  func  player_floor_against_height
-comment player_floor_against_height Compares the floor height under the player, 8 pixels a step, with the player's height, and keeps the floor's priority.
+comment player_floor_against_height The height of a floor cell, 8 pixels a step; keeps the floor's priority.
 param player_floor_against_height u player object.player
 # 039861 "NOP; LDB #$1B,U; LDX $1848; STB #$02,X" (49D2 + 8n: its record's life); states 01, 25, 2E, 39, 3F
 039861  func  player_keep_life
@@ -14804,7 +14816,7 @@ comment player_keep_life Saves the player's life in its record; the player state
 param player_keep_life u player object.player
 # 03986D "TFR U,X; LBSR $863B; CMPA #$FF" (a wall: carry), "ANDA #$0F; ... ASLB x3"
 03986D  func  player_floor_at_next_place
-comment player_floor_at_next_place The floor's height at the player's next place (carry when it is a wall).
+comment player_floor_at_next_place The floor's height at the player's next place. True when it is a wall.
 param player_floor_at_next_place u player object.player
 # 039881 "CLRW #$0F,U; CLRW #$14,U; CLRW #$19,U"
 039881  func  player_stop
@@ -14853,7 +14865,7 @@ param player_team_follow x partner object.player
 # ORA <$F0" (priority), "CMPD #$16,U; BGT" (too high), the next x "CMPD <$F8 ... <$FA", "STX #$5C,U", else "CLRW #$0F,U;
 # CLRW #$14,U" with carry
 039A93  func  player_check_screen_edges
-comment player_check_screen_edges Checks the player's next x against the screen's edges and the floor ahead: stops it with carry where it can not go, else takes that floor.
+comment player_check_screen_edges Checks the player's next x against the screen's edges and the floor ahead: stops it where it can not go (true), else takes that floor.
 param player_check_screen_edges u player object.player
 
 # ---- blinking, sparks, balloons, voices ----
@@ -15076,7 +15088,7 @@ comment stage_8_boss_move Stops the object's x or y speed at walls, takes the fl
 param stage_8_boss_move x boss
 # 03A0E7 "LDA <$58; ANDA #$03; LDB #$C0; MUL; ADDD #$4A40" (a random player), "LBSR $6109" up to 4 times
 03A0E7  func  stage_8_boss_pick_player
-comment stage_8_boss_pick_player Gives a random player that is in play, and its slot.
+comment stage_8_boss_pick_player Gives a random player that is in play.
 # 03A109 "LEAU #$00C0,U; CMPU #$4D40; LDU #$4A40; TST #$00,U"
 03A109  func  stage_8_boss_next_player
 comment stage_8_boss_next_player The next player's object after U (from the first after the fourth); Z when it is not in play.
@@ -15320,6 +15332,8 @@ param stage_8_boss_vanish x boss
 03A7DC  func  stage_8_boss_bomb_throw
 comment stage_8_boss_bomb_throw Throws the bomb at a random player, spread and sped by the bombs' random number, high enough for the distance; a bomb dropped while the boss walks just bounces about.
 param stage_8_boss_bomb_throw x bomb
+# 03A823 "LDY #$40,X; LDA #$2E,Y": the boss that threw it, its phase
+local stage_8_boss_bomb_throw 03A823 y thrower object.stage_8_boss
 # its state 03: 03A871 "DEC #$2F,X; LBEQ $68E2" (the time runs out: blast), then 03A877
 03A871  func  stage_8_boss_bomb_bounce
 comment stage_8_boss_bomb_bounce A dropped bomb bouncing until its timer runs out, then it blows up.
@@ -15331,6 +15345,8 @@ param stage_8_boss_bomb_bounce x bomb
 03A877  func  stage_8_boss_bomb_fly
 comment stage_8_boss_bomb_fly A flying bomb: falls, stopped by walls; on the floor it blows up (at once when a player is down or the boss beaten), or bounces on when the boss is bombing on the run, and by chance in its second phase.
 param stage_8_boss_bomb_fly x bomb
+# 03A897 "LDY #$40,X; TST #$1B,Y; LDA #$2E,Y; LDA #$2D,Y"
+local stage_8_boss_bomb_fly 03A897 y thrower object.stage_8_boss
 # 03A8E2 "CLRW ...", "LDA #$C0; STA #$00,X", "LDD #$6F00; LBSR $8680", "LDY #$0200; LDA #$8A; LBSR $6058"
 # (stage_8_boss_bomb_set_state: state 02),
 # "LDD #$0405; STD #$1C,X", "LDY #$7ADE; LBRA $620E"
@@ -15579,7 +15595,7 @@ param burns_robot_volley x robot
 # LBSR $72FF" (the shot's box)
 03AF50  func  burns_robot_fire_shot
 comment burns_robot_fire_shot At its frame fires a shot at 5 pixels a frame the way it faces, with its sound.
-param burns_robot_fire_shot x robot
+param burns_robot_fire_shot x robot object.burns_robot
 # 03AFA0 "ANDA #$01", "LDU #$7B5A; LDA <$57; DECA; INC #$40,X; LDB #$40,X; CMPB A,U" (burns_robot_volleys_by_players),
 # "LDA #$8E; DEC #$28,X" (another) / "LDA #$8C; INC #$28,X"
 03AFA0  func  burns_robot_volley_next
@@ -15663,7 +15679,7 @@ param burns_robot_check_hit x robot
 # "LDD #$0058; STD <$F8; LDD #$0012; STD <$FA; LBSR $7371" (in reach), "LDU #$7BA3 ... CMPA <$58" (burns_robot_second_
 # attack_chances_by_players) "STA <$F0; LBRA $7443"
 03B176  func  burns_robot_decide_form_0
-comment burns_robot_decide_form_0 Form 0: facing its target, lobs bombs when they are due and it is in the middle, else attacks a target in reach (its second attack by chance); carry when it does.
+comment burns_robot_decide_form_0 Form 0: facing its target, lobs bombs when they are due and it is in the middle, else attacks a target in reach (its second attack by chance). True when it does.
 param burns_robot_decide_form_0 x robot
 # 03B1B5 likewise, and "LDD #$3E,X; CMPD #$0080", "LDD #$0022; STD <$FA; LBSR $737B", "LBSR $7566; LBCS $749D" (the
 # volley)
@@ -15711,7 +15727,7 @@ comment burns_robot_target_in_reach Sets p_in_reach when its target is within 24
 param burns_robot_target_in_reach x robot
 # 03B37B "LDD #$11,U; SUBD #$11,X; BMI; CMPD <$FA"
 03B37B  func  burns_robot_target_in_depth
-comment burns_robot_target_in_depth Carry when U is up to FA further down the screen than it.
+comment burns_robot_target_in_depth True when the target is up to reach_y further down the screen than the robot.
 param burns_robot_target_in_depth x robot
 # 03B38A "SUBD #$0C,U; ABSD; CMPD <$F8"
 03B38A  func  burns_robot_target_across
@@ -15925,6 +15941,8 @@ comment mr_burns_done His last state: nothing.
 # #$2E,X ... STA #$2F,X"
 scoped object stage_8_boss 2E phase u8
 scoped object stage_8_boss 2F state_timer u8
+# (both at once: 03A061 "STY #$2E,X")
+scoped object stage_8_boss 2E phase_and_timer u16
 # 03A2C8 "LDA #$02; STA #$2D,X", 03A283 "DEC #$2D,X", 03A376 "LDA #$2D,X; ASLA; LDY #$7A9C"
 scoped object stage_8_boss 2D phases_left u8
 # 03A3F9 "LDA #$56; STA #$32,X", 03A384 "DEC #$32,X"; 03A5A4 "INC #$32,X" (in a jump)
@@ -16190,6 +16208,8 @@ comment stage_boss_set_gauge Shows the boss's health gauge B, a piece standing f
 # (03C7C3, 03C62C)
 scoped object football_player 2E phase u8
 scoped object football_player 2F wait u8
+# (both at once, "STD #$2E,X")
+scoped object football_player 2E phase_and_wait u16
 scoped object football_player 32 direction u8
 scoped object football_player 33 turn s8
 scoped object football_player 34 chase_target u16 object
@@ -17042,7 +17062,7 @@ comment gauge_print_score Prints a player's score in its quarter
 comment gauge_draw_player Draws a player's quarter by its status: playing, continue count, game over or waiting
 # 0409CF "LDU #$777A; LDA #$08", "BITB #$01; ADDA ,U; DAA"
 0409CF  func  gauges_byte_to_bcd
-comment gauges_byte_to_bcd Turns a byte into two decimal digits, flagging when it is past 99.
+comment gauges_byte_to_bcd Turns a byte into two decimal digits, 99 at most.
 # 0409F2 "LDA #$1F; LDB [#$0C,X]; MUL; LDB #$28; DIV X,B" toward the shown step, gauge_step_tiles
 0409F2  func  gauge_draw_health
 comment gauge_draw_health Moves the health gauge one step toward the player's health and draws its four tiles
@@ -17408,7 +17428,7 @@ comment test_coin_setting_page The 8-1 COIN SETTING page: plain, or with the pre
 comment test_open_coinage_page Opens page A with the coin setting's line marked
 # 05E3EF "STA $5908; LBSR $662A; LDA #$40; LBRA $65A7"
 05E3EF  func  test_open_page_marked
-comment test_open_page_marked Makes page A the current one, prints it and marks line B
+comment test_open_page_marked Makes a page the current one, prints it and marks one of its lines
 # pages 11-12 (05E3FB "LDY #$5A5D; LDB #$0C")
 05E3FB  func  test_players_page
 comment test_players_page The 8-2 NUMBER OF PLAYERS page
@@ -17432,7 +17452,7 @@ comment test_choose_setting A test mode page that chooses a setting among its li
 comment test_choose_setting_open Prints the setting's page and marks its value's line
 # 05E43C "LBSR $6506", "LBSR $65E8"
 05E43C  func  test_choose_setting_run
-comment test_choose_setting_run Runs the menu; a chosen line becomes the setting (carry set)
+comment test_choose_setting_run Runs the menu. True when a line is chosen: it becomes the setting.
 # 05E461 "LBSR $660A; LBRA $65A7"
 05E461  func  test_mark_setting
 comment test_mark_setting Colours the line of the setting's current value.
@@ -20079,8 +20099,8 @@ comment unused_enemy_hit_sound Unused: plays the sound of an enemy being hit.
 # the cemetery's scroll as it was last frame, a 16.8 value the IRQ keeps as it keeps the camera's (last_stage_scroll_x):
 # its high byte (079124 "LDA <$B8; STA <$BB"), then its low byte and fraction (07912A "LDD <$B9; STD <$BC"), as the IRQ
 # writes them
-48BB  var  last_cemetery_scroll_high  u8
-48BC  var  last_cemetery_scroll_low  u16
+48BB  var  last_cemetery_scroll  u16
+48BD  var  last_cemetery_scroll_fraction  u8
 # layer B's y scroll's fraction, under layer_b_scroll_y (48D5): the scenes that scroll layer B by 8.8 steps (024C46
 # "LDD <$D6; SUBD $18EB; STD <$D6", 024C50 "LDA <$D5; SBCA #$00"; 0246F1, 0247BB, 040184 "LDD <$D6"), stage 8's
 # opening starting it at 0 (024C80 "LDD #$0020; STD <$D5; CLR <$D7")
@@ -21446,6 +21466,8 @@ local dreamland_boss_chain_head_follow_path 035395 u chain_base object.dreamland
 # - 1u") and a piece of the line the charge leaves behind, its frames (football_line_piece C "= 0x13u", decremented)
 scoped object football_thrown 3F flight_frames u8
 scoped object football_line_piece 3F life_frames u8
+# 03C05F.. its own steps, up to 5: at 4 it puts in the next piece (football_line_piece)
+scoped object football_line_piece 2F steps s8
 # the player the second sprite routines get in U (03EC.. "player_second_sprite_..." called with the player's object):
 # its last_life (player_update_class C "OBJECT(object)->unk_52 = vitality") and partner (the balloons' C "t2 =
 # ((uint32_t)OBJECT(object)->unk_32 << 8u) | OBJECT(object)->hit_from_behind": LDD #$32)
@@ -21645,7 +21667,7 @@ local burns_robot_place_part 03B51E,03B52B a part_number
 local burns_robot_walk_to_maggie 03AA1F,03AA2B d distance
 local burns_robot_walk_to_maggie 03AA41 d direction
 # Mr. Burns' speech balloon (03ADB0 "LBSR $867D": U; "LDA #$29; STA #$01,U", "LDD #$B083; STD #$04,U", "STX #$29,U")
-local burns_robot_speak 03ADB0 u balloon object
+local burns_robot_speak 03ADB0 u balloon object.speech_balloon
 # the part it tosses away (03ADE0 "LBSR $867D": U; "LBSR $751E" places it as part 8)
 local burns_robot_toss_part 03ADE0 u part object
 # the step it turns its walking direction by toward its aim: 1 (03AE9D "LDA #$01") or 3 (03AED3 "LDA #$03"), the other
@@ -23609,8 +23631,10 @@ local hold_scroll_over_enemy_limit 07CB2B,07CB32 b held
 local stage_3_boss 03D1BA y states
 # 03D1C5 "LDY #$7F08; LBSR $862C": the child object record of its partner (put in by the first)
 local stage_3_boss_start 03D1C5 y child_record
+# 03D1CB "STU #$41,X", 03D1CE "STX #$41,U": each the other's partner
+local stage_3_boss_start 03D1C8 u partner object.stage_3_boss
 # 03D230 "LDY $1852; LDA #$01; STA #$2A,Y": the story's object kept in 1852, told the boss arrived
-local stage_3_boss_enter 03D230 y marker object
+local stage_3_boss_enter 03D230 y marker object.boss_door
 # 03D26E "LDY #$7F10; LBSR $862F" (spawn_list_2_child) hands back the child in U
 local stage_3_boss_arrive 03D271 u child object
 # 03D295 "LDY #$7F16; LBSR $76C9": the first of its hit box records (stage_3_boss_set_hit_box picks one on from it)
@@ -24973,7 +24997,7 @@ local player_run_state 038295 y state_handlers
 # 03820E "LBSR player_floor_at_next_place": the floor's height there, the highest kept in 48F3
 local player_find_entry_floor 03820E d floor_height
 # player_next_state_at_animation_end / player_land_at_animation_end: U is an object (06 animation flags, 30 parameter, 00 flags)
-param player_next_state_at_animation_end u object object
+param player_next_state_at_animation_end u object object.player
 param player_land_at_animation_end u object object
 # 07B71B "LDY #$E803; ... JSR [A,Y]": the handlers of a player slot's status (out, join, playing, continue, game
 # over)
@@ -24995,7 +25019,7 @@ local award_enemy_points 07BA5D a points_code
 local player_take_touches 03931E b hit_kind
 # 039735 / 039753 "LEAX D,X" (OBJECT_ADDRESS(0) plus the team move's first and second objects), 03976D "PULLS X":
 # the two players of the team move, set going
-local player_take_touches 039735,039753,03976D x team_member object
+local player_take_touches 039735,039753,03976D x team_member object.player
 # "LDD #$3F28 / #$3F00; LBSR $7C50" (player_play_voice): the voice played
 local player_take_pose_blow 03934B d command
 local player_squash 0394DC d command
@@ -25473,7 +25497,7 @@ local story_actor_set_players_animation 03E4C8,03E4DD x player object
 local story_actor_set_players_animation 03E4E2 x object object
 local story_actor_place_players 03E56B,03E57E x player object
 local story_actor_place_players 03E583 x object object
-local story_actor_start_absent_players 03E5AE,03E5BC x player object
+local story_actor_start_absent_players 03E5AE,03E5BC x player object.story_actor
 local story_actor_start_absent_players 03E5C1 x object object
 local story_actor_put_in 03E30A,03E32B x player object
 # story_random_player (03E7C5 "MUL; ADDD #$4A40; PUSHS D; PULLS X"): a player's object
@@ -25520,7 +25544,7 @@ local story_actor_run 03E087,03E08A u count
 # 03E0BF "LDU #$37,X; LBEQ" (script_target), 03E0DD "CMPD #$0C,U" (its x)
 local story_actor_run 03E0BF u target object
 # 03E18E "LDY #$2A,X; BEQ; LDA #$2D,Y; CMPA #$01": an actor this one waits for, until its wait is 1
-local story_actor_run 03E18E y awaited object
+local story_actor_run 03E18E y awaited object.story_actor
 # 03E148 "LDA #$09,X; ANDA #$BF; LDU #$0F,X; BPL; ORA #$40; STA #$09,X": facing the way its x_speed goes
 local story_actor_run 03E14B,03E152 a attributes
 local story_actor_run 03E14D u x_speed
@@ -30331,7 +30355,9 @@ local stage_3_boss_attack 03D437 t3 z_low
 local stage_3_boss_knocked 03D4B3 y partner_boss object.stage_3_boss
 local stage_3_boss_knocked 03D4B6 t3 partner_phase
 # 03D4F0 "LDY #$41,X; TST #$00,Y" (the partner) and 03D500 "LDY $1852; STA #$2A,Y" (the marker): objects
-local stage_3_boss_defeated 03D4F0,03D500 y other_object object
+# 03D4F0 "LDY #$41,X" (its partner), 03D500 "LDY $1852; STA #$2A,Y" (the door it opens)
+local stage_3_boss_defeated 03D4F0 y partner object
+local stage_3_boss_defeated 03D500 y door object.boss_door
 local stage_3_boss_defeated 03D500 t3 stored_marker
 # 03D54F "LDU #$41,X; LDD #$16,U; BNE": the partner (its height); the web also takes speeds for stage_boss_knock_away
 # (03D5FD "LDU #$0500") and what the calls hand back
@@ -33012,7 +33038,8 @@ local story_stage_4_end 03E943 t3 noted_actor
 # 03E9C6 "LDX #$5640", 03E9CB "STA #$30,X" (the story actor's script number), 03E9CE "LDA $1854; LBEQ" (a wait for
 # the noted actor), 03E9D5 "LDY $1852; DECA; STA #$2A,Y", 03E9DD "CLR $1854" (the read a CLR makes first, unused)
 local stage_8_events 03E9CE t1 noted_wait
-local stage_8_events 03E9D5 t3 noted_actor object.stage_8_end
+# (the object at 1852 is stage 8's door, boss_door_stage_8_set_up: its 2A the frames until it opens)
+local stage_8_events 03E9D5 y door object.boss_door
 local stage_8_events 03E9DD t1 discarded_read
 # 03E9EA "LDY $1852", 03E9EE "LDD #$0C,Y; CMPD #$00AF" (the noted actor's x, to walk the camera towards); for each
 # player (story_first_player, story_next_player): its kind x 32 (signed) from the noted actor's x and 10 below it,
@@ -34786,7 +34813,7 @@ param fireman_goon_effect d state
 flag stage_3_boss_partner_ready cy partner_ready
 # stage_3_boss_arrive: 03D24D "LDY $1852; CLR #$2A,Y": the object kept in stage_kept_object (the story's marker
 # stage_3_boss_enter tells: "local stage_3_boss_enter 03D230 y marker object"), its byte 2A cleared
-local stage_3_boss_arrive 03D24D y marker object
+local stage_3_boss_arrive 03D24D y marker object.boss_door
 # stage_3_boss_together: 03D2C6 "TFR X,Y; LEAY #$0C,Y; LDX #$41,X; LEAX #$0C,X; LDU #$000F; BMOVE Y,X,U": Y walks its
 # own place (x, y, z: 15 bytes from field 0C) copied to its partner's (partner_place)
 local stage_3_boss_together 03D2C8,03D2D4 y own_place
@@ -36605,6 +36632,8 @@ param player_start_jump_attack x z
 # 03C055 "STY #$2E,X" (the state and its wait), stage_boss_blink_out counts the blinks down in 2F
 scoped object stage_boss 2E phase u8
 scoped object stage_boss 2F wait u8
+# (both at once: 03C055 "STY #$2E,X")
+scoped object stage_boss 2E phase_and_wait u16
 
 # burns_robot_aim_at_target: X is the target (03B2B9 "TFR U,X"), then the robot again (03B2C6 "PULLS B,X"), whose
 # aim (2D) and heading (2E) it sets

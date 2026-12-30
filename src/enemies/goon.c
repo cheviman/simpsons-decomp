@@ -15,7 +15,7 @@
    then takes any hit and leaves when it walks off the screen. */
 void enemy_goon_run(struct object *object, uint8_t state)
 {
-	switch (state & 0x7Fu)
+	switch (state & 0x7F)
 	{
 	case ENEMY_GOON_ENTER:
 		enemy_goon_enter(object);
@@ -41,15 +41,12 @@ void enemy_goon_run(struct object *object, uint8_t state)
    player as its target, the goon's behaviour, and a new target looked for every 16 frames. */
 void enemy_goon_set_up(struct object *object)
 {
-	struct object *nearest_player = NULL;
-
 	start_object_from_setup(object, goon_setup);
 	object->attributes |= OBJECT_FACES_LEFT;
 	object->enemy_class = ENEMY_CLASS_GOON;
-	nearest_player = enemy_target_nearest_player(object);
-	enemy_look_at_target(object, nearest_player);
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->behaviour = data_place(goon_behaviour);
-	object->retarget_time = 0x10u;
+	object->retarget_time = 16;
 }
 
 /* A goon's first frame: sets it up (with 1 life when its spawn gave it a starting state) and starts it
@@ -57,29 +54,30 @@ void enemy_goon_set_up(struct object *object)
 void enemy_goon_enter(struct object *object)
 {
 	enemy_goon_set_up(object);
-	if (object->parameter != 0u)
-		object->vitality = 1u;
-	object->parameter = 0u;
+	if (object->parameter != 0)
+		object->vitality = 1;
+	object->parameter = 0;
 	object->state = ENEMY_THINK;
+}
+
+/* Starts an enemy again as one of a class, with its behaviour and its type, thinking. */
+void enemy_start_as_type(struct object *object, int8_t enemy_class, uint16_t behaviour, int8_t type)
+{
+	object->enemy_class = enemy_class;
+	object->behaviour = behaviour;
+	object->retarget_time = 16;
+	object->parameter = 0;
+	object->timer = 0;
+	object->type = type;
+	object->state = 2;
 }
 
 /* Turns the object into a plain goon: the goon's setup and behaviour, its old target's side given back,
    run from now on as a goon, thinking. */
 void enemy_become_goon(struct object *object)
 {
-	struct object *target = NULL;
-
 	start_object_from_setup(object, goon_setup);
 	if (object->enemy_class >= 0)
-	{
-		target = OBJECT(object->target);
-		enemy_leave_side_if_holding(object, target);
-	}
-	object->enemy_class = ENEMY_CLASS_GOON;
-	object->behaviour = data_place(goon_behaviour);
-	object->retarget_time = 0x10u;
-	object->parameter = 0u;
-	object->timer = 0u;
-	object->type = 0;
-	object->state = 2u;
+		enemy_leave_side_if_holding(object, target_of(object));
+	enemy_start_as_type(object, ENEMY_CLASS_GOON, data_place(goon_behaviour), 0);
 }
