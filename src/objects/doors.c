@@ -469,13 +469,11 @@ uint16_t car_doors_let_out_enemies(struct object *object)
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->car_doors.spawned++;
-			leftover_y = spawn;
-			vector_spawn_child(object, &spawn, &lists, &ignored16, &slot_found);
+			vector_spawn_child(object, &spawn, &lists, &ignored16, &slot_found, spawn);
 		}
 		spawn += 8u;
 	}
 	object->car_doors.spawned = object->car_doors.spawned << 4;
-	leftover_y = spawn;
 	return ADDRESS(lists);
 }
 
@@ -705,7 +703,6 @@ uint16_t door_let_out_list(struct object *object, struct object *lists)
 	{
 		object->timer = 0x18u;
 		object->state++;
-		leftover_y = spawn;
 		return ADDRESS(lists);
 	}
 	do
@@ -713,8 +710,7 @@ uint16_t door_let_out_list(struct object *object, struct object *lists)
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->door.spawned++;
-			leftover_y = spawn;
-			vector_spawn_child(object, &spawn, &lists, &ignored16, &slot_found);
+			vector_spawn_child(object, &spawn, &lists, &ignored16, &slot_found, spawn);
 		}
 		spawn += 8u;
 		fewest_players = DOOR_SPAWN(spawn)->players;
@@ -722,7 +718,6 @@ uint16_t door_let_out_list(struct object *object, struct object *lists)
 	} while (fewest_players != 0x7Fu);
 	object->timer = object->door.spawned << 4;
 	object->state++;
-	leftover_y = spawn;
 	return ADDRESS(lists);
 }
 

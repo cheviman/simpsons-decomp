@@ -63,8 +63,8 @@ board's place, are items of their own, and have not been compiled yet:
       after a register or an address
 - [x] The 053248's work RAM named throughout (the direct page's scratch bytes by the routine that uses them), its data
       and unused code named by what they are, and most of its parameters and locals named by what they hold
-- [x] What the 053248's routines leave in Y for later ones, which no call links to them, kept as a global
-      (`leftover_y`, as TMNT's carried registers), not passed through hundreds of handlers; its temporaries named,
+- [x] What the 053248's routines leave in Y for the ones they call is a parameter of them, and the global that kept it
+      for later ones (`leftover_y`, as TMNT's carried registers) is gone; its temporaries named,
       and its work RAM's records (palette jobs, sprite entries, coin slots, the players' records) as structures
 - [x] The variables the 053248 keeps in the K052109's RAM (scene waits, counts, signals): the ones at 1840-18FF are
       fields of the game's state with the rest, the few at 3840-38FF are read and written by name
@@ -474,7 +474,7 @@ pens can change. A note a loop or a part plays more than once has to be the same
 The 053248 program's C lives in `src/`, in files by subject:
 
 ```
-game.h  ram.h  table.c   the prototypes and leftover_y; the work RAM as a structure and the objects' and records',
+game.h  ram.h  table.c   the prototypes; the work RAM as a structure and the objects' and records',
                          the data's tables and records; what the runtime calls (the start, the frame's routine and
                          what follows the sprites' copy) and the registry of the tables the game loads by name
 ram_places.c             no code: it does not compile if a variable of the work RAM is not at its place
@@ -567,10 +567,8 @@ and a file's functions are in the order of their addresses. What the C uses besi
   The 81 functions that only served the board are kept apart, in `src/board/`, to be read.
 - **Registers.** Everything a function keeps in registers is a parameter, a result or a local, named by
   `symbols.txt` or by what it holds (the object a handler runs on is `object`, a player's record `player`). What
-  one routine leaves in Y and another reads before setting it, all through the frame (the object lists' runners
-  hand each handler what the one before left there), is the game's state, and the C keeps it in one global
-  variable, `leftover_y` (`src/game.h`); the runtime puts it back after the frame's own routine, which the
-  original runs in an interrupt.
+  one routine leaves in Y for another it calls is a parameter of that one (`tools/core/decompiler/handed.py`, which
+  follows the value through the whole program): no global variable holds a register.
 - **Results and flags.** A function hands back one value as its return value and more through pointers
   (`uint16_t *p_text`); a caller's variable goes in and comes out. A 6809 routine often answers in a flag, the
   carry mostly: in the C that is a result named by what it says, where the routine works it out (`landed`,
@@ -622,7 +620,6 @@ and a file's functions are in the order of their addresses. What the C uses besi
 
 What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
 
-- One global variable, `leftover_y`, for what the routines carry in Y from one to a later one (above).
 - No variable is a flag of the CPU (`flag_variables`, `passed_flags`: 0): what a routine answers in one has the name of what
   it says, and the carries between the two bytes of a sum or a shift are gone. Two say more of the machine than of the
   game, because the original does: `stage_7_boss_keep_in_y` subtracts the low part of a place and then adds the high one

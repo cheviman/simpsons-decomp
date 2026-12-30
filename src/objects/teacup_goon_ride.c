@@ -45,7 +45,6 @@ uint16_t teacup_goon_ride_put_in_arms(struct object *object, uint16_t states)
 	ram.ride_part_angle = 0x40u;
 	do
 	{
-		leftover_y = teacup_goon_ride_put_in_arms_child_ADDRESS;
 		spawn_list_2_child(object, teacup_goon_ride_put_in_arms_child_ADDRESS, &arm, &child_placed);
 		if (child_placed == 0u)
 			break;
@@ -100,8 +99,7 @@ uint16_t teacup_goon_ride_end(struct object *object, uint16_t states)
 	if (object->teacup_goon_ride.arms != 0u || object->teacup_goon_ride.riders_out != 0u)
 		return states;
 	object->flags = 0u;
-	leftover_y = teacup_goon_ride_end_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &last_goon, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &last_goon, &ignored16_2, &slot_found, teacup_goon_ride_end_child_ADDRESS);
 	return ADDRESS(last_goon);
 }
 
@@ -135,8 +133,7 @@ void teacup_goon_ride_arm_put_in_riders(struct object *object)
 	ram.ride_part_angle = 0x40u;
 	do
 	{
-		leftover_y = teacup_goon_ride_arm_put_in_riders_child_ADDRESS;
-		vector_spawn_child(object, &ignored16, &rider, &ignored16_2, &slot_found);
+		vector_spawn_child(object, &ignored16, &rider, &ignored16_2, &slot_found, teacup_goon_ride_arm_put_in_riders_child_ADDRESS);
 		if (slot_found == 0u)
 			break;
 		object->teacup_goon_ride_arm.riders++;
@@ -528,7 +525,6 @@ void teacup_goon_leap_off(struct object *object)
 	if (arm->teacup_goon_ride_arm.riders <= object->teacup_goon.leave_turn)
 	{
 		hub = OBJECT(object->teacup_goon.hub);
-		leftover_y = ADDRESS(hub);
 		if (hub->teacup_goon_ride.too_many_out != 0u || (uint8_t)(arm->teacup_goon_ride_arm.angle + 0x60u) >= 0x40u || (object->teacup_goon.angle & 0x7Fu) < 8u)
 			return;
 		arm->teacup_goon_ride_arm.riders_on--;
@@ -543,8 +539,7 @@ void teacup_goon_leap_off(struct object *object)
 		object->entrance_pending = 0u;
 		object->attributes = (object->attributes & 0xCFu) | 0x10u;
 		object->state++;
-		leftover_y = teacup_goon_leap_off_box_ADDRESS;
-		vector_set_hit_box(object);
+		vector_set_hit_box(object, teacup_goon_leap_off_box_ADDRESS);
 		object->box_dz = 0x30u;
 	}
 }
@@ -578,8 +573,7 @@ void teacup_goon_leap_land(struct object *object)
 /* Takes its standing hit box. */
 void teacup_goon_ready(struct object *object)
 {
-	leftover_y = teacup_goon_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, teacup_goon_body_box_ADDRESS);
 	object->state++;
 	teacup_goon_ready_wait(object);
 }
@@ -637,8 +631,7 @@ void teacup_goon_keep_on_screen(struct object *object)
 		object->z_speed = 0x200;
 		object->flags = 0x88u;
 		object->state = 9u;
-		leftover_y = teacup_goon_body_box_ADDRESS;
-		vector_set_hit_box(object);
+		vector_set_hit_box(object, teacup_goon_body_box_ADDRESS);
 		object->animation = 0x81u;
 	}
 	vector_floor_ahead_y(object, &floor_cell, &no_floor);
@@ -745,12 +738,10 @@ void teacup_goon_charge_hit(struct object *object)
 	object->timer--;
 	if ((object->timer & 7u) != 0u)
 	{
-		leftover_y = teacup_goon_body_box_ADDRESS;
-		vector_set_hit_box(object);
+		vector_set_hit_box(object, teacup_goon_body_box_ADDRESS);
 		return;
 	}
-	leftover_y = teacup_goon_leap_off_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, teacup_goon_leap_off_box_ADDRESS);
 }
 
 /* Lands from its hop with sound 6B00. */

@@ -22,19 +22,15 @@ void marge_cloud(struct object *object)
 	switch (object->marge_cloud.phase & 0x7Fu)
 	{
 	case 0:
-		leftover_y = bank_1e_states_ADDRESS;
 		marge_cloud_start(object);
 		return;
 	case 1:
-		leftover_y = bank_1e_states_ADDRESS;
 		marge_cloud_wait_for_player(object);
 		return;
 	case 2:
-		leftover_y = bank_1e_states_ADDRESS;
 		marge_cloud_wander(object);
 		return;
 	case 3:
-		leftover_y = bank_1e_states_ADDRESS;
 		marge_cloud_appear(object);
 		return;
 	case 4:
@@ -57,15 +53,12 @@ void marge_cloud(struct object *object)
 		marge_cloud_act(object);
 		return;
 	case 0xB:
-		leftover_y = bank_1e_states_ADDRESS;
 		marge_cloud_leave(object);
 		return;
 	case 0xC:
-		leftover_y = bank_1e_states_ADDRESS;
 		marge_cloud_flinch(object);
 		return;
 	case 0xD:
-		leftover_y = bank_1e_states_ADDRESS;
 		marge_cloud_vanish(object);
 		return;
 	}
@@ -82,7 +75,6 @@ void marge_cloud_set_state(struct object *object, uint8_t new_phase)
 	wait = ((STATE_START(state_start + (new_phase & 0x7Fu) * 0x2u)->wait << 8) | STATE_START(state_start + (new_phase & 0x7Fu) * 0x2u)->animation);
 	object->marge_cloud.wait = wait >> 8;
 	object->animation = wait;
-	leftover_y = state_start;
 }
 
 /* Sets it up: kind, health, where it wanders to */
@@ -315,7 +307,6 @@ void marge_cloud_check_hit(struct object *object)
 	uint32_t not_hit = 0, beaten = 0;
 	struct object *ignored16 = OBJECT(0u);
 
-	leftover_y = marge_cloud_beaten_vitality_ADDRESS;
 	stage_boss_check_hit(object, marge_cloud_beaten_vitality_ADDRESS, &ignored16, &not_hit, &beaten);
 	if (not_hit)
 		return;

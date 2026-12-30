@@ -231,10 +231,7 @@ uint16_t girl_with_food_start(struct object *object)
 	object->girl_with_food.food_dropped = 0u;
 	parameter = object->parameter;
 	if ((int8_t)parameter >= 0 && ram.stage_player_count > 2u)
-	{
-		leftover_y = girl_with_food_partners[parameter & 3u];
-		vector_spawn_child(object, &ignored16, &partner_or_hit_kinds, &ignored16_2, &slot_found);
-	}
+		vector_spawn_child(object, &ignored16, &partner_or_hit_kinds, &ignored16_2, &slot_found, girl_with_food_partners[parameter & 3u]);
 	object->animation = (object->parameter << 1) | 0x80u;
 	object->timer = 0x40u;
 	object->x_speed = -0x100;
@@ -275,8 +272,7 @@ uint16_t girl_with_food_drop_food(struct object *object, uint16_t states)
 		return states;
 	}
 	ram.girl_with_food_drop_count++;
-	leftover_y = girl_with_food_food_drops[(int8_t)(object->parameter << 1) / 2];
-	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found, girl_with_food_food_drops[(int8_t)(object->parameter << 1) / 2]);
 	object->flags = 0x80u;
 	object->animation = 0x8Au;
 	object->state++;
@@ -386,8 +382,7 @@ struct object *sideshow_bob_drop_food(struct object *object, struct object *food
 	object->x_speed = 0;
 	if (object->sideshow_bob.food_dropped == 0u)
 		return food;
-	leftover_y = sideshow_bob_drop_food_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found, sideshow_bob_drop_food_child_ADDRESS);
 	object->flags = 0x80u;
 	object->animation = 0x82u;
 	object->state++;
@@ -476,8 +471,7 @@ struct object *item_carrier_put_down(struct object *object)
 	struct object *item = OBJECT(0u);
 
 	object->x_speed = 0;
-	leftover_y = item_carrier_items[(int8_t)(object->parameter << 1) / 2];
-	vector_spawn_child(object, &ignored16, &item, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &item, &ignored16_2, &slot_found, item_carrier_items[(int8_t)(object->parameter << 1) / 2]);
 	if (slot_found == 0u)
 	{
 		object->target = 0xFFFFu;

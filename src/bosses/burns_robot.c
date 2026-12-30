@@ -229,7 +229,6 @@ void burns_robot_let_burns_out(struct object *robot)
 	burns_robot_place_part(robot, burns_object, 7u);
 	burns_object->flags = 0x80u;
 	maggie_object = OBJECT(robot->burns_robot.maggie);
-	leftover_y = ADDRESS(maggie_object);
 	maggie_object->rescued_maggie.burns = ADDRESS(burns_object);
 	burns_object->mr_burns.maggie = ADDRESS(maggie_object);
 	robot->kind = 0xD4u;
@@ -1278,7 +1277,6 @@ void burns_robot_lob_throw(struct object *robot)
 	burns_robot_place_part(robot, bomb, turned_part);
 	lob_x_speed = ram.lob_speed;
 	bomb->x_speed = lob_x_speed;
-	leftover_y = burns_robot_shot_y_speeds_ADDRESS;
 	lob_y_speed = burns_robot_shot_y_speeds[(int8_t)(robot->burns_robot.bombs_lobbed << 1) / 2];
 	bomb->y_speed = lob_y_speed;
 	robot->burns_robot.step++;
@@ -1512,7 +1510,6 @@ void burns_robot_decide_late_forms(struct object *robot, struct object **p_targe
 			{
 				if (robot->burns_robot.form_extra != 2u)
 				{
-					leftover_y = burns_robot_held_part_times_ADDRESS;
 					held_part_time = burns_robot_held_part_times[(((robot->burns_robot.form_extra << 2) + ram.rank) & 0x1Eu) / 2u];
 					if ((int16_t)held_part_time <= (int16_t)robot->burns_robot.part_frames)
 					{
@@ -1545,7 +1542,6 @@ void burns_robot_decide_late_forms(struct object *robot, struct object **p_targe
 				{
 					if (robot->burns_robot.form_extra != 2u)
 					{
-						leftover_y = burns_robot_held_part_times_ADDRESS;
 						held_part_time = burns_robot_held_part_times[(((robot->burns_robot.form_extra << 2) + ram.rank) & 0x1Eu) / 2u];
 						if ((int16_t)held_part_time <= (int16_t)robot->burns_robot.part_frames)
 						{
@@ -1600,7 +1596,6 @@ void burns_robot_walk(struct object *robot)
 	heading = (robot->burns_robot.walk_direction << 8) | WALK_SPEED(speeds + (ram.rank >> 1));
 	vector_set_speed_by_direction(robot, heading);
 	burns_robot_face_target(robot);
-	leftover_y = speeds;
 }
 
 /* Keeps its target for 64 frames, taking the player 07D2AB finds when the target is gone or down; with
@@ -1619,11 +1614,9 @@ uint32_t burns_robot_choose_target(struct object *robot, struct object *target_p
 	{
 		robot->burns_robot.target_frames = 0x40u;
 		robot->burns_robot.target_player = ADDRESS(target_player);
-		leftover_y = ADDRESS(current_target);
 		return 0u;
 	}
 	robot->burns_robot.target_frames--;
-	leftover_y = ADDRESS(current_target);
 	return 0u;
 }
 
@@ -1902,7 +1895,6 @@ void burns_robot_place_part(struct object *self, struct object *part, uint8_t pa
 		shift_x = -shift_x;
 	part_x = shift_x + self->x;
 	part->x = part_x;
-	leftover_y = part_2;
 }
 
 /* Carry when its x is within 40-180. */
@@ -1923,11 +1915,7 @@ uint32_t burns_robot_lob_due(struct object *robot)
 
 	lob_time = burns_robot_shot_times[((ram.rank + robot->burns_robot.form_base + robot->burns_robot.form_extra) & 0x1Eu) / 2u];
 	if ((int16_t)lob_time < (int16_t)robot->burns_robot.lob_frames)
-	{
-		leftover_y = burns_robot_shot_times_ADDRESS;
 		return 1u;
-	}
-	leftover_y = burns_robot_shot_times_ADDRESS;
 	return 0u;
 }
 

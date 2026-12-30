@@ -15,32 +15,15 @@
 void test_options_page(uint16_t scroll_fraction_left)
 {
 	uint32_t line_chosen = 0;
-	uint16_t ignored16 = 0, setting = 0;
+	uint16_t ignored16 = 0;
 
-	switch ((uint16_t)(test_options_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch (ram.test_page_step)
 	{
-	case 0x6049u:
-	case 0x60CBu:
-	case 0x60F4u:
-	case 0x62CBu:
-		test_menu_update(&ignored16, &line_chosen);
-		return;
-	case test_options_page_steps_ADDRESS:
+	case 0:
 		test_options_open(&ignored16, &line_chosen);
 		return;
-	case test_choose_setting_steps_ADDRESS:
-		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(test_options_page_steps_ADDRESS, setting, &scroll_fraction_left, &line_chosen);
-		return;
-	case 0x642Du:
-		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
-		return;
-	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(test_options_page_steps_ADDRESS, &ignored16, &line_chosen);
-		return;
-	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+	case 1:
+		test_menu_update(&ignored16, &line_chosen);
 		return;
 	}
 }
@@ -284,28 +267,13 @@ void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t
 {
 	uint32_t setting_chosen = *p_setting_chosen;
 
-	switch ((uint16_t)(test_choose_setting_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch (ram.test_page_step)
 	{
-	case 0x6049u:
-	case 0x60CBu:
-	case 0x60F4u:
-	case 0x62CBu:
-		test_menu_update(p_text_and_choice, &setting_chosen);
-		break;
-	case test_options_page_steps_ADDRESS:
-		test_options_open(p_text_and_choice, &setting_chosen);
-		break;
-	case test_choose_setting_steps_ADDRESS:
+	case 0:
 		test_choose_setting_open(test_choose_setting_steps_ADDRESS, setting, p_text_and_choice, &setting_chosen);
 		break;
-	case 0x642Du:
+	case 1:
 		test_choose_setting_run(setting, p_text_and_choice, &setting_chosen);
-		break;
-	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(test_choose_setting_steps_ADDRESS, p_text_and_choice, &setting_chosen);
-		break;
-	case 0x646Fu:
-		test_factory_setting_wait(p_text_and_choice, &setting_chosen);
 		break;
 	}
 	*p_setting_chosen = setting_chosen;
@@ -378,31 +346,14 @@ void test_mark_setting(uint16_t *p_setting, uint16_t *p_colour_and_line)
 void test_factory_setting_page(uint16_t scroll_fraction_left)
 {
 	uint32_t line_chosen = 0;
-	uint16_t ignored16 = 0, setting = 0;
+	uint16_t ignored16 = 0;
 
-	switch ((uint16_t)(test_factory_setting_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
+	switch (ram.test_page_step)
 	{
-	case 0x6049u:
-	case 0x60CBu:
-	case 0x60F4u:
-	case 0x62CBu:
-		test_menu_update(&ignored16, &line_chosen);
-		return;
-	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &line_chosen);
-		return;
-	case test_choose_setting_steps_ADDRESS:
-		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(test_factory_setting_page_steps_ADDRESS, setting, &scroll_fraction_left, &line_chosen);
-		return;
-	case 0x642Du:
-		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
-		return;
-	case test_factory_setting_page_steps_ADDRESS:
+	case 0:
 		test_factory_setting_apply(test_factory_setting_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
-	case 0x646Fu:
+	case 1:
 		test_factory_setting_wait(&ignored16, &line_chosen);
 		return;
 	}

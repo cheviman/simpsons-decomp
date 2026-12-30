@@ -241,8 +241,7 @@ void donut_roll_go(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->timer = 0x20u;
 	object->action_step++;
-	leftover_y = donut_roll_go_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, donut_roll_go_box_ADDRESS);
 }
 
 /* Counts the roll down, then stops the donut with its plain hit box and ends the action. */
@@ -255,8 +254,7 @@ void donut_roll_end(struct object *object)
 	if (timer != 1u)
 		return;
 	object->x_speed = 0;
-	leftover_y = donut_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, donut_body_box_ADDRESS);
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -282,8 +280,7 @@ uint16_t donut_throw_release(struct object *object, uint16_t steps)
 		return steps;
 	}
 	object->action_step++;
-	leftover_y = donut_throw_release_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &small_donut, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &small_donut, &ignored16_2, &slot_found, donut_throw_release_child_ADDRESS);
 	return ADDRESS(small_donut);
 }
 

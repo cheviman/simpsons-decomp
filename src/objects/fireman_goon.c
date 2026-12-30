@@ -183,7 +183,6 @@ void fireman_goon_put_in_missile(struct object *object, struct object **p_object
 	uint32_t child_placed = *p_child_placed;
 	struct object *ignored16 = OBJECT(0u);
 
-	leftover_y = fireman_goon_put_in_missile_child_ADDRESS;
 	spawn_list_2_child(object, fireman_goon_put_in_missile_child_ADDRESS, &ignored16, &child_placed);
 	*p_object_2 = OBJECT(object->parent);
 	ram.priority_bits = (*p_object_2)->attributes & 0x30u;

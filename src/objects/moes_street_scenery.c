@@ -213,6 +213,5 @@ uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 		columns_to_write = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_write - 1u;
 	} while (columns_to_write != 1u);
-	leftover_y = column;
 	return ADDRESS(floor_place);
 }

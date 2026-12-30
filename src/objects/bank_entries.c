@@ -3827,8 +3827,7 @@ uint32_t knight_update(struct object *object, uint8_t state, uint32_t left_calle
 		vector_remove_past_right_edge(object, ignored16);
 		return left_caller_2;
 	}
-	leftover_y = knight_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, knight_body_box_ADDRESS);
 	vector_queue_sound(0x6300u);
 	object->flags = 0x80u;
 	object->state = 0xFFu;

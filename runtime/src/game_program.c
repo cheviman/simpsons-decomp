@@ -11,8 +11,7 @@
  *    Nothing the game does takes time: a frame comes where the game finds nothing to do until the next one, and says so
  *    (next_frame). The runtime makes the frame there (runtime/src/game.c) and runs the game's two routines of it: the
  *    one that follows the sprites' taking, and, once the game has asked for it (start_frames), the frame's. They
- *    interrupt nothing, but the game keeps a few values from one routine for another (game_context), which each of the
- *    two finds and leaves as they were.
+ *    interrupt nothing.
  *
  *    The program's data is its assets' (game/assets.h), and the game builds no image of the ROM's regions: the assets
  *    keep the program's data as its pieces, by the place the program knows each by (its region's offset, a bank's
@@ -256,29 +255,13 @@ void illegal_opcode(uint32_t opcode)
 
 /* ---- the run ---- */
 
-/* One of the frame's two routines, with what the game keeps from one routine for a later one put back after it */
-#define MAX_CONTEXT 8
-
-static void run_routine(void (*routine)(void))
-{
-	uint16_t kept[MAX_CONTEXT];
-
-	if (game_context_count > MAX_CONTEXT)
-		stop("the program keeps more values than the runtime does:", (uint32_t)game_context_count);
-	for (size_t index = 0; index < game_context_count; index++)
-		kept[index] = *game_context[index];
-	routine();
-	for (size_t index = 0; index < game_context_count; index++)
-		*game_context[index] = kept[index];
-}
-
 void next_frame(void)
 {
 	game_make_frame();
-	run_routine(game_sprites_taken);
+	game_sprites_taken();
 	cabinet_spend(CABINET_LOOK_TIME);
 	if (g_frames_started)
-		run_routine(game_frame_routine);
+		game_frame_routine();
 }
 
 void start_frames(void)

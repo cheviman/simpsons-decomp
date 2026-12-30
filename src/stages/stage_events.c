@@ -19,8 +19,7 @@ void cleared_wave_start(struct object *object)
 	struct object *child = OBJECT(0u);
 
 	object->x = 0xE0u;
-	leftover_y = cleared_wave_child_1_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, cleared_wave_child_1_ADDRESS);
 	if (slot_found)
 		child->behaviour = ADDRESS(object);
 	if (ram.difficulty < 3u)
@@ -29,8 +28,7 @@ void cleared_wave_start(struct object *object)
 		cleared_wave_wait(object);
 		return;
 	}
-	leftover_y = cleared_wave_child_2_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, cleared_wave_child_2_ADDRESS);
 	if (slot_found)
 		child->behaviour = ADDRESS(object);
 	object->state++;
@@ -43,7 +41,7 @@ void cleared_wave_wait(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 
 	if (ram.enemies_present != 0u)
 	{
@@ -53,10 +51,8 @@ void cleared_wave_wait(struct object *object)
 	ram.stage_part = 2u;
 	vector_queue_sound(0x9300u);
 	object->flags = 0u;
-	leftover_y = cleared_wave_child_3_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
-	leftover_y = cleared_wave_child_4_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, cleared_wave_child_3_ADDRESS);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, cleared_wave_child_4_ADDRESS);
 }
 
 /* Starts holding the scroll. */

@@ -332,8 +332,7 @@ void story_actor_next_operation(uint16_t script, struct object **p_object, struc
 		story_actor_walk_to(script, p_object, p_operations);
 		return;
 	case 6:
-		leftover_y = script;
-		story_actor_put_in(p_object, p_operations);
+		story_actor_put_in(p_object, p_operations, script);
 		return;
 	case 7:
 		*p_operations = story_actor_wait(*p_object, script, *p_operations);
@@ -381,8 +380,7 @@ void story_actor_next_operation(uint16_t script, struct object **p_object, struc
 		*p_operations = story_actor_wait_for_height(*p_object, script, *p_operations);
 		return;
 	case 0x16:
-		leftover_y = script;
-		story_actor_put_in_child(p_object, p_operations);
+		story_actor_put_in_child(p_object, p_operations, script);
 		return;
 	case 0x17:
 		*p_operations = story_actor_wait_for_camera(*p_object, script, *p_operations);
@@ -545,23 +543,22 @@ void story_actor_set_target(uint16_t script, struct object *target, struct objec
 }
 
 /* Operation 06: puts in the players, their partners, or a child actor it keeps */
-void story_actor_put_in(struct object **p_actor, struct object **p_object)
+void story_actor_put_in(struct object **p_actor, struct object **p_object, uint16_t script)
 {
 	uint32_t none_left = 0, slot_found = 0;
 	uint8_t put_kind = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, script = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *player = NULL;
 	struct object *saved_actor_or_script = NULL;
 	uint8_t slots_left = 0, partners_left = 0, present_bits = 0;
 	uint16_t offset_dx = 0, child_x = 0, dy_at = 0, offset_dy = 0, child_y = 0, dz_at = 0, child_z = 0, state_at = 0;
 
-	script = leftover_y;
 	put_kind = CHILD_OBJECT(script)->list;
 	if (put_kind != 4u)
 	{
 		if (put_kind != 5u)
 		{
-			vector_spawn_child(*p_actor, &ignored16, p_object, &ignored16_2, &slot_found);
+			vector_spawn_child(*p_actor, &ignored16, p_object, &ignored16_2, &slot_found, script);
 			script += 8u;
 			if (slot_found == 0u)
 			{
@@ -888,15 +885,13 @@ struct object *story_actor_wait_for_height(struct object *object, uint16_t scrip
 }
 
 /* Operation 16: puts in a child actor it does not keep */
-void story_actor_put_in_child(struct object **p_object, struct object **p_operations)
+void story_actor_put_in_child(struct object **p_object, struct object **p_operations, uint16_t script)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, script = 0;
-	uint16_t saved_leftover_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	saved_leftover_y = leftover_y;
-	vector_spawn_child(*p_object, &ignored16, p_operations, &ignored16_2, &slot_found);
-	script = saved_leftover_y + 8u;
+	vector_spawn_child(*p_object, &ignored16, p_operations, &ignored16_2, &slot_found, script);
+	script += 8u;
 	story_actor_continue(script, p_object, p_operations);
 }
 

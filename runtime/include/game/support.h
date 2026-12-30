@@ -462,11 +462,6 @@ void game_entry(void);              /* the start: it does not come back */
 void game_frame_routine(void);      /* each frame's, from start_frames to stop_frames */
 void game_sprites_taken(void);      /* each time the screen has taken the sprites */
 
-/* What a routine leaves for a later one, which the C keeps as globals (src/game.h, src/table.c): the runtime puts back,
-   after each of the frame's two routines, what it found there */
-extern uint16_t *const game_context[];
-extern const size_t game_context_count;
-
 /* ---- what the runtime does in the game's place (runtime/replaced.txt, runtime/src/native_calls.c) ---- */
 
 uint16_t eeprom_write(uint16_t cell);

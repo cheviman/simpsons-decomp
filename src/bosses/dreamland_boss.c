@@ -89,8 +89,7 @@ void dreamland_boss_run_step(struct object *object, uint8_t step)
    its phase). */
 void dreamland_boss_beaten(struct object *object)
 {
-	leftover_y = object->hit_box;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, object->hit_box);
 	object->state = object_1a_next_states[(int8_t)(object->dreamland_boss.phase)];
 }
 
@@ -100,8 +99,7 @@ void dreamland_boss_hit(struct object *object)
 {
 	uint8_t object_1a_level = 0;
 
-	leftover_y = object->hit_box;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, object->hit_box);
 	object_1a_level = OBJECT_1A_LEVEL(object_1a_level_rows[(int8_t)(object->dreamland_boss.phase << 1) / 2] + (int8_t)ram.player_count);
 	ram.dreamland_boss_phase_vitality = object_1a_level;
 	if (object->vitality <= object_1a_level)
@@ -198,8 +196,7 @@ void dreamland_boss_drop_in(struct object *object)
 		return;
 	}
 	object->flags = 0xDCu;
-	leftover_y = dreamland_boss_attack_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_attack_box_ADDRESS);
 	object->z_speed = 0x200;
 	vector_queue_sound(0x6400u);
 	object->dreamland_boss.routine_step++;
@@ -218,8 +215,7 @@ void dreamland_boss_bounce_in(struct object *object)
 		ram.camera_x_held--;
 		return;
 	}
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	object->timer = 0x40u;
 	object->dreamland_boss.routine_step++;
 	object->flags = 0x98u;
@@ -375,8 +371,7 @@ void dreamland_boss_flinch_end(struct object *object)
 	if (flash_time != 1u)
 		return;
 	object->flags = 0xC8u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	dreamland_boss_flash_off(object);
 	object->state = object->dreamland_boss.resume_step;
 }
@@ -569,8 +564,7 @@ void dreamland_boss_charge_dash(struct object *object)
 	target_player = OBJECT(object->target);
 	if (target_player->x < object->x)
 		object->x_speed = -object->x_speed;
-	leftover_y = dreamland_boss_attack_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_attack_box_ADDRESS);
 	object->timer = 0x30u;
 	object->dreamland_boss.routine_step++;
 }
@@ -584,8 +578,7 @@ void dreamland_boss_charge_end(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	object->state = 3u;
 	object->dreamland_boss.resume_step = 3u;
 	object->dreamland_boss.routine_step = 0u;
@@ -693,7 +686,7 @@ void dreamland_boss_second_change_flash(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0;
 
 	dreamland_boss_flash_toggle(object);
@@ -704,8 +697,7 @@ void dreamland_boss_second_change_flash(struct object *object)
 	vector_queue_sound(0x2000u);
 	object->kind = 0xBBu;
 	object->animation = 0x84u;
-	leftover_y = dreamland_boss_second_change_flash_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, dreamland_boss_second_change_flash_child_ADDRESS);
 	object->flags = 0x80u;
 	object->timer = 0x40u;
 	object->dreamland_boss.change_step++;
@@ -725,8 +717,7 @@ void dreamland_boss_second_form_start(struct object *object)
 	object->dreamland_boss.phase = 2u;
 	object->vitality = 0xFFu;
 	object->flags = 0xC0u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	object->state = 7u;
 	object->dreamland_boss.resume_step = 7u;
 	object->dreamland_boss.routine_step = 0u;
@@ -858,8 +849,7 @@ void dreamland_boss_knocked_rise(struct object *object)
 	{
 		object->action_step++;
 		object->flags = 0xCCu;
-		leftover_y = dreamland_boss_attack_box_ADDRESS;
-		vector_set_hit_box(object);
+		vector_set_hit_box(object, dreamland_boss_attack_box_ADDRESS);
 		return;
 	}
 	landed = vector_apply_gravity(object);
@@ -892,8 +882,7 @@ void dreamland_boss_knocked_bounce(struct object *object)
 	object->z_speed = 0x400;
 	vector_queue_sound(0x6400u);
 	object->action_step = 4u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 }
 
 /* Pulls the boss down hard; when it lands, a thud and a 32 frames' wait. */
@@ -952,8 +941,7 @@ void dreamland_boss_next_pose(struct object *object)
 	uint8_t pose_time = 0;
 
 	object->flags = 0xC0u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	dreamland_boss_flash_off(object);
 	object->dreamland_boss.keeps_acting = 0u;
 	object->dreamland_boss.hit_count--;
@@ -994,8 +982,7 @@ void dreamland_boss_end_poses(struct object *object)
 	object->dreamland_boss.resume_step = 8u;
 	dreamland_boss_flash_off(object);
 	object->flags = 0xC0u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	vector_face_direction(object);
 }
 
@@ -1033,8 +1020,7 @@ void dreamland_boss_leap_crouch(struct object *object)
 
 	object->flags = 0xC0u;
 	dreamland_boss_flash_off(object);
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	object->dreamland_boss.keeps_acting = 1u;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -1101,8 +1087,7 @@ void dreamland_boss_leap_fall(struct object *object)
 void dreamland_boss_leap_bounce(struct object *object)
 {
 	object->flags = 0xC4u;
-	leftover_y = dreamland_boss_attack_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_attack_box_ADDRESS);
 	vector_queue_sound(0x6400u);
 	object->animation = 0x84u;
 	object->z_speed = 0x400;
@@ -1132,8 +1117,7 @@ void dreamland_boss_leap_land(struct object *object)
 	object->dreamland_boss.routine_step = 0u;
 	dreamland_boss_flash_off(object);
 	object->flags = 0xC0u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 }
 
 /* The second form's hit reaction, by field 29; while it only flashes it goes on with its routine (field
@@ -1173,8 +1157,7 @@ void dreamland_boss_second_form_flash_end(struct object *object)
 	if (flash_time != 1u)
 		return;
 	object->flags = 0xC0u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	dreamland_boss_flash_off(object);
 	object->state = object->dreamland_boss.resume_step;
 }
@@ -1211,8 +1194,7 @@ void dreamland_boss_second_form_recover(struct object *object)
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->flags = 0xC0u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	object->state = 7u;
 	object->dreamland_boss.resume_step = 7u;
 	object->action_step = 0u;
@@ -1319,8 +1301,7 @@ void dreamland_boss_third_form_start(struct object *object)
 	object->dreamland_boss.phase = 3u;
 	object->vitality = 0xFFu;
 	object->flags = 0xC8u;
-	leftover_y = dreamland_boss_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_body_box_ADDRESS);
 	object->state = 0xBu;
 	object->dreamland_boss.resume_step = 0xBu;
 	object->dreamland_boss.routine_step = 0u;
@@ -1479,7 +1460,6 @@ void dreamland_boss_spit_ball(struct object *object)
 		return;
 	}
 	object->dreamland_boss.routine_step++;
-	leftover_y = dreamland_boss_spit_ball_child_ADDRESS;
 	spawn_list_2_child(object, dreamland_boss_spit_ball_child_ADDRESS, &ignored16, &child_placed);
 }
 
@@ -1863,8 +1843,7 @@ void dreamland_boss_put_out_chain(struct object *object)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *object_2 = OBJECT(0u);
 
-	leftover_y = dreamland_boss_put_out_chain_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found, dreamland_boss_put_out_chain_child_ADDRESS);
 	if (slot_found)
 	{
 		object_2->target = ADDRESS(object);
@@ -2095,8 +2074,7 @@ void dreamland_boss_defeat_burst(struct object *object)
 	object->z = 0x40u;
 	object->kind = 0xD1u;
 	object->animation = 0x88u;
-	leftover_y = dreamland_boss_defeat_burst_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, dreamland_boss_defeat_burst_box_ADDRESS);
 	object->flags = 0xC4u;
 	object->timer = 0x80u;
 	object->action_step++;
@@ -2109,7 +2087,7 @@ void dreamland_boss_defeat_release(struct object *object)
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
 	uint8_t time_left = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0;
 
 	object->flags = 0x80u;
@@ -2117,8 +2095,7 @@ void dreamland_boss_defeat_release(struct object *object)
 	if (time_left >= 0x40u && (time_left & 0x1Fu) == 0u)
 	{
 		object->dreamland_boss.legs_left--;
-		leftover_y = object_1a_released_objects[object->dreamland_boss.legs_left & 3u];
-		vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+		vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, object_1a_released_objects[object->dreamland_boss.legs_left & 3u]);
 	}
 	timer = object->timer;
 	object->timer = timer - 1u;

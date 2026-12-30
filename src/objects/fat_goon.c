@@ -704,8 +704,7 @@ void fat_goon_thrower_pick_up(struct object *object)
 	else
 		x_speed_high = 0xFFu;
 	object->x_speed = x_speed_high << 8;
-	leftover_y = fat_goon_thrower_pick_up_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &carried, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &carried, &ignored16_2, &slot_found, fat_goon_thrower_pick_up_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		object->state = 2u;
@@ -927,8 +926,7 @@ void fat_goon_descent_start(struct object *object)
 	uint16_t first_x = 0, x_speed = 0;
 
 	fat_goon_setup(object);
-	leftover_y = fat_goon_descent_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, fat_goon_descent_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		object->timer = 0u;

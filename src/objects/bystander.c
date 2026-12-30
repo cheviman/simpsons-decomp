@@ -36,7 +36,6 @@ uint16_t bystander_start(struct object *object)
 	object->animation = BYSTANDER_ANIMATION_SET(bystander_animation_set)->waiting;
 	object->timer = 0x40u;
 	object->state++;
-	leftover_y = bystander_animation_set;
 	return bystander;
 }
 

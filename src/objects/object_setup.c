@@ -38,7 +38,6 @@ void start_object_from_setup(struct object *object, uint16_t setup)
 	floor_value = (uint8_t)(floor_cell >> 8);
 	object->next_floor_cell = floor_value;
 	object->attributes = (floor_value & 0x30u) | ram.setup_attributes;
-	leftover_y = box;
 }
 
 /* Pulls the object's height speed down by gravity and, once it falls, caps its fall and lands it on its

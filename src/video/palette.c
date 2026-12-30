@@ -213,7 +213,6 @@ struct palette_job *request_white_flash(uint16_t request)
 		set_palette_colour(colour_place, 0xFFFFu);
 		colour_place += 2u;
 		words_left--;
-		leftover_y = words_left;
 	} while (words_left != 0u);
 	ram.white_flash_priorities = 0u;
 	priority = 0x10u;
@@ -338,7 +337,6 @@ void palette_job_load_sets(struct palette_job *palette_job)
 		loads_left_was = ram.palette_loads_left;
 		ram.palette_loads_left = loads_left_was - 1u;
 	} while (loads_left_was != 1u);
-	leftover_y = palette_load;
 }
 
 /* Palette job 2: after the effect's delay runs its next step, forward or backward, or the command the
@@ -409,7 +407,6 @@ void palette_effect_forward(uint16_t step, struct palette_job *palette_job)
 		ram.palette_effect_colours_left--;
 	}
 	palette_job->effect.step = step;
-	leftover_y = colour_place;
 }
 
 /* Sets the colours of the effect's step and moves to the one before; at its first step the effect runs
@@ -439,7 +436,6 @@ void palette_effect_backward(uint16_t step, struct palette_job *palette_job)
 		step += 4u;
 	}
 	palette_job->effect.step = step;
-	leftover_y = colour_place;
 }
 
 /* Runs the command of an effect's step: stop, reverse or repeat */
@@ -450,15 +446,12 @@ void palette_effect_command(struct palette_job *palette_job, uint8_t step_mark, 
 	switch (step_mark & 0x7Fu)
 	{
 	case 0:
-		leftover_y = palette_effect_commands_ADDRESS;
 		effect_ended = palette_effect_stop(palette_job);
 		break;
 	case 1:
-		leftover_y = palette_effect_commands_ADDRESS;
 		palette_effect_reverse(palette_job, p_step, &effect_ended);
 		break;
 	case 2:
-		leftover_y = palette_effect_commands_ADDRESS;
 		palette_effect_repeat(palette_job, p_step, &effect_ended);
 		break;
 	}
@@ -565,7 +558,6 @@ void palette_job_fade(struct palette_job *palette_job)
 		colour_place = FADE_RANGE(range_record)->address;
 		do
 		{
-			leftover_y = palette_fade_directions_ADDRESS;
 			switch (ram.palette_fade_brightens & 0x7Fu)
 			{
 			case 0:
@@ -608,7 +600,6 @@ void palette_job_white_flash(struct palette_job *palette_job)
 		set_palette_colour(colour_place, 0u);
 		colour_place += 2u;
 		words_left--;
-		leftover_y = words_left;
 	} while (words_left != 0u);
 	palette_job->kind = 0u;
 	show_screen();
@@ -631,7 +622,6 @@ void palette_job_clear(struct palette_job *palette_job)
 			count = PALETTE_CLEAR(clear_record)->extra_bytes;
 			fill_source = PALETTE_CLEAR(clear_record)->address;
 			clear_palette(fill_source, count + 1u);
-			leftover_y = fill_source + count;
 		}
 		ram.palette_clear_bits = ram.palette_clear_bits >> 1;
 		ram.palette_clear_range++;

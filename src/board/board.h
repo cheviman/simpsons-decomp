@@ -108,6 +108,12 @@ void take_interrupts(void);
 #define check_8g (*memory_byte(0x5D08u))
 #define check_12c (*memory_byte(0x5D09u))
 
+/* what the code leaves in its registers for later code to read, kept as the game's state (the parts of
+   them no routine sets before it reads: decompiler/carried.py) */
+/* What a routine left in Y that a later one reads before it sets it: the game's state the code carries
+   in the register. */
+extern uint16_t leftover_y;
+
 uint32_t check_work_ram(void);
 void ram_rom_check(void);
 void set_check_colours(void);

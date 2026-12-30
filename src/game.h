@@ -15,12 +15,6 @@
 #include "game/support.h"
 #include "ram.h"
 
-/* what the code leaves in its registers for later code to read, kept as the game's state (the parts of
-   them no routine sets before it reads: decompiler/carried.py) */
-/* What a routine left in Y that a later one reads before it sets it: the game's state the code carries
-   in the register. */
-extern uint16_t leftover_y;
-
 /* attract/demo.c: the attract's demo: the recorded inputs played through the game */
 void attract_demo(uint16_t controls_source);
 void demo_start(void);
@@ -259,7 +253,7 @@ void bear_part(struct object *object);
 uint16_t bear_boulder(struct object *object, uint16_t damage);
 void bear_change_effect(struct object *object);
 void bear_start(struct object *object);
-void bear_put_parts(struct object *object);
+void bear_put_parts(struct object *object, uint16_t child_record);
 void bear_wait_entrance(struct object *object);
 void bear_stir(struct object *object);
 struct object *bear_break_out(struct object *object);
@@ -852,7 +846,7 @@ uint32_t stage_boss_any_player_down(void);
 void stage_boss_set_state(struct object *object, uint16_t state_wait, uint8_t animation_number);
 void stage_boss_set_airborne(struct object *object);
 void stage_boss_clear_airborne(struct object *object);
-void stage_boss_knock_away(struct object *object, uint16_t z_speed);
+void stage_boss_knock_away(struct object *object, uint16_t z_speed, uint16_t knock_speed);
 void unused_stage_boss_mark_kind_5_hitter(struct object *object);
 uint16_t stage_boss_offset_ahead_of(struct object *other);
 uint32_t stage_boss_move_on_screen(struct object *object);
@@ -2262,14 +2256,14 @@ uint16_t floor_blocker_first_part(struct object *object, uint16_t steps);
 uint16_t floor_blocker_second_part(struct object *object, uint16_t steps);
 uint16_t floor_blocker_last_part(struct object *object, uint16_t steps);
 void floor_blocker_part_wait(void);
-uint16_t floor_blocker_write_cells(struct object *object);
+uint16_t floor_blocker_write_cells(struct object *object, uint16_t cells);
 uint16_t platform_scenery_first_part(struct object *object);
 uint16_t platform_scenery_second_part(struct object *object, uint16_t parts);
 uint16_t platform_scenery_third_part(struct object *object, uint16_t parts);
 uint16_t platform_scenery_fourth_part(struct object *object, uint16_t parts);
 uint16_t platform_scenery_last_part(struct object *object, uint16_t parts);
 void platform_scenery_part_wait(void);
-uint16_t platform_scenery_write_cells(struct object *object);
+uint16_t platform_scenery_write_cells(struct object *object, uint16_t cells);
 void platform_scenery_start(struct object *object);
 void platform_scenery_clear_floor(struct object *object);
 void platform_scenery_react(struct object *object);
@@ -2623,21 +2617,21 @@ void running_animal_land(struct object *object);
 /* objects/scripted_object.c: the object that runs a script of commands (types E8, E9, 2A) */
 uint16_t scripted_object(struct object *object, uint16_t left_in_u);
 uint16_t scripted_object_run_script(struct object *object);
-uint16_t scripted_object_set_attributes(struct object *object);
+uint16_t scripted_object_set_attributes(struct object *object, uint16_t script);
 void scripted_object_wait(struct object *object, uint16_t script_cursor);
 void scripted_object_end(struct object *object);
-uint16_t scripted_object_set_kind(struct object *object);
-uint16_t scripted_object_set_animation(struct object *object);
-uint16_t scripted_object_set_place(struct object *object);
-uint16_t scripted_object_set_speeds(struct object *object);
-uint16_t scripted_object_set_accelerations(struct object *object);
-uint16_t scripted_object_toggle_airborne(struct object *object);
-uint16_t scripted_object_set_shadow(struct object *object);
+uint16_t scripted_object_set_kind(struct object *object, uint16_t script);
+uint16_t scripted_object_set_animation(struct object *object, uint16_t script);
+uint16_t scripted_object_set_place(struct object *object, uint16_t script);
+uint16_t scripted_object_set_speeds(struct object *object, uint16_t script);
+uint16_t scripted_object_set_accelerations(struct object *object, uint16_t script);
+uint16_t scripted_object_toggle_airborne(struct object *object, uint16_t script);
+uint16_t scripted_object_set_shadow(struct object *object, uint16_t script);
 void scripted_object_wait_landing(struct object *object, uint16_t script_cursor);
-uint16_t scripted_object_play_sound(struct object *object);
-uint16_t scripted_object_set_zoom(struct object *object);
-uint16_t scripted_object_set_zoom_step(struct object *object);
-uint16_t scripted_object_stop(struct object *object);
+uint16_t scripted_object_play_sound(struct object *object, uint16_t script);
+uint16_t scripted_object_set_zoom(struct object *object, uint16_t script);
+uint16_t scripted_object_set_zoom_step(struct object *object, uint16_t script);
+uint16_t scripted_object_stop(struct object *object, uint16_t script);
 void scripted_object_wait_x(struct object *object, uint16_t script_cursor);
 
 /* objects/shaking_scenery.c: the scenery that shakes when hit, and what falls off it */
@@ -3268,7 +3262,7 @@ void story_actor_walk_to_partner(uint16_t script, struct object **p_object, stru
 void story_actor_walk_to(uint16_t script, struct object **p_object, struct object **p_operations);
 void story_actor_walk_to_object_in(uint16_t script, struct object **p_object, struct object **p_target_address);
 void story_actor_set_target(uint16_t script, struct object *target, struct object **p_object, struct object **p_operations);
-void story_actor_put_in(struct object **p_actor, struct object **p_object);
+void story_actor_put_in(struct object **p_actor, struct object **p_object, uint16_t script);
 struct object *story_actor_wait(struct object *object, uint16_t script, struct object *operations);
 void story_actor_set_accelerations_xy(uint16_t script, struct object **p_object, struct object **p_operations);
 void story_actor_line_up_players(uint16_t script, struct object **p_object, struct object **p_line_offsets);
@@ -3285,7 +3279,7 @@ void story_actor_random_player_faces(uint16_t script, struct object **p_object, 
 void story_actor_set_players_animation(uint16_t script, struct object **p_object, struct object **p_operations);
 void story_actor_face_object(uint16_t script, struct object **p_object, struct object **p_target_x);
 struct object *story_actor_wait_for_height(struct object *object, uint16_t script, struct object *operations);
-void story_actor_put_in_child(struct object **p_object, struct object **p_operations);
+void story_actor_put_in_child(struct object **p_object, struct object **p_operations, uint16_t script);
 struct object *story_actor_wait_for_camera(struct object *object, uint16_t script, struct object *operations);
 void story_actor_set_variable(uint16_t script, struct object **p_object, struct object **p_variable);
 void story_actor_drop_players_held(uint16_t script, struct object **p_object, struct object **p_operations);
@@ -3658,7 +3652,7 @@ void unused_vector_print_hex_byte(uint16_t place, uint16_t value);
 void vector_object_setup(struct object *object, uint16_t setup);
 void unused_vector_no_op_1(void);
 uint32_t vector_apply_gravity(struct object *object);
-void vector_set_hit_box(struct object *object);
+void vector_set_hit_box(struct object *object, uint16_t box);
 uint16_t vector_remove_past_right_edge(struct object *object, uint16_t target);
 void vector_stop_at_screen_edges(struct object *object);
 void unused_vector_enemy_on_screen(void);
@@ -3689,7 +3683,7 @@ struct object *vector_choose_nearest_player(struct object *object);
 uint16_t vector_next_random_byte(uint16_t kept_b);
 void vector_measure_target(struct object *object, struct object *target);
 void unused_vector_enemy_find_attack_range(struct object *object, uint16_t range);
-void vector_spawn_child(struct object *object, uint16_t *p_record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found);
+void vector_spawn_child(struct object *object, uint16_t *p_record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found, uint16_t record);
 void spawn_list_2_child(struct object *object, uint16_t child_object, struct object **p_child, uint32_t *p_child_placed);
 uint16_t floor_at_scratch_offset(struct object *object);
 void vector_floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t *p_no_floor);
@@ -3813,8 +3807,8 @@ uint16_t draw_block_column(uint16_t block, uint16_t tile_place, uint8_t block_co
 uint16_t draw_block_row(uint16_t block, uint16_t tile_place, uint8_t block_row);
 uint16_t copy_block_floor_column(uint16_t block, struct floor_map_cell *floor_place, uint8_t block_column);
 uint16_t copy_block_floor_row(uint16_t block, struct floor_map_cell *floor_place);
-uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column);
-void fill_floor_map_column(uint8_t block_column);
+uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column, uint16_t map_cell);
+void fill_floor_map_column(uint8_t block_column, uint16_t map_cell);
 void draw_map_row(uint16_t map_cell, uint16_t tile_place, uint8_t block_row);
 void fill_floor_map_row(uint16_t map_cell, uint8_t block_row);
 uint16_t find_map_block(uint16_t block_number);

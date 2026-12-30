@@ -142,8 +142,7 @@ void bouncing_prop_bounce_start(struct object *object)
 	}
 	object->flags = 0x80u;
 	object->animation = 0x93u;
-	leftover_y = bouncing_prop_bounce_start_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, bouncing_prop_bounce_start_box_ADDRESS);
 	face_movement(object);
 	object->z_speed = -0x100;
 	object->state = 5u;
@@ -300,8 +299,7 @@ void bouncing_prop_bounce_off_edge(struct object *object)
 	object->animation = 0x95u;
 	object->bouncing_prop.carrier_kind = 0u;
 	object->flags = 0x88u;
-	leftover_y = bouncing_prop_bounce_off_edge_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, bouncing_prop_bounce_off_edge_box_ADDRESS);
 }
 
 /* Pulls the prop down; when it lands, counts a bounce: after the third it is done, otherwise it can be

@@ -33,11 +33,9 @@ void stage_8_boss_run(struct object *boss, struct object *enemy_handlers)
 	switch (boss->stage_8_boss.phase & 0x7Fu)
 	{
 	case 0:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_start(boss);
 		return;
 	case 1:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_wait_to_enter(boss);
 		return;
 	case 2:
@@ -45,7 +43,6 @@ void stage_8_boss_run(struct object *boss, struct object *enemy_handlers)
 	case 8:
 	case 0x17:
 	case 0x18:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_timed_state(boss);
 		return;
 	case 3:
@@ -53,18 +50,15 @@ void stage_8_boss_run(struct object *boss, struct object *enemy_handlers)
 		stage_8_boss_speak(boss);
 		return;
 	case 5:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_start_music(boss);
 		return;
 	case 7:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_opening_throw(boss);
 		return;
 	case 9:
 		stage_8_boss_fight(boss, enemy_handlers);
 		return;
 	case 0xA:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_idle();
 		return;
 	case 0xB:
@@ -96,24 +90,19 @@ void stage_8_boss_run(struct object *boss, struct object *enemy_handlers)
 		stage_8_boss_dash(boss, enemy_handlers);
 		return;
 	case 0x15:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_reel(boss, enemy_handlers);
 		return;
 	case 0x16:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_fall_down(boss);
 		return;
 	case 0x19:
 	case 0x1A:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_defeat_blast(boss);
 		return;
 	case 0x1B:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_defeat_wait(boss);
 		return;
 	case 0x1C:
-		leftover_y = bank_1d_states_ADDRESS;
 		stage_8_boss_vanish(boss, random_or_vitality);
 		return;
 	case 0x1D:
@@ -163,14 +152,11 @@ uint16_t stage_8_boss_bomb_run(struct object *bomb, uint16_t type_handlers)
 	case 0:
 		return ADDRESS(stage_8_boss_bomb_throw(bomb));
 	case 1:
-		leftover_y = stage_8_boss_bomb_states_ADDRESS;
 		return stage_8_boss_bomb_fly(bomb);
 	case 2:
-		leftover_y = stage_8_boss_bomb_states_ADDRESS;
 		stage_8_boss_bomb_blast(bomb);
 		return type_handlers;
 	case 3:
-		leftover_y = stage_8_boss_bomb_states_ADDRESS;
 		return stage_8_boss_bomb_bounce(bomb, type_handlers);
 	}
 	unreachable();
@@ -300,7 +286,6 @@ uint32_t stage_8_boss_move(struct object *boss)
 					}
 					boss->z = floor_height;
 					z_speed_2 = boss->z_speed;
-					leftover_y = z_speed_2;
 					if (z_speed_2 != 0u)
 					{
 						boss->z_speed = 0;
@@ -332,7 +317,6 @@ uint32_t stage_8_boss_move(struct object *boss)
 	}
 	boss->z = floor_height;
 	z_speed_2 = boss->z_speed;
-	leftover_y = z_speed_2;
 	if (z_speed_2 != 0u)
 	{
 		boss->z_speed = 0;
@@ -576,7 +560,6 @@ void stage_8_boss_set_box(struct object *self, uint16_t box)
 	self->box_height = (uint8_t)(height >> 8);
 	self->box_dx = (uint8_t)height;
 	self->box_dz = height >> 8;
-	leftover_y = box_rest;
 }
 
 /* Faces the way it moves, starting its animation again when it turns. */
@@ -653,7 +636,6 @@ void stage_8_boss_start_state(struct object *boss, uint8_t new_phase)
 	wait = ((STATE_START(state_start_table + (int8_t)(new_phase << 1))->wait << 8) | STATE_START(state_start_table + (int8_t)(new_phase << 1))->animation);
 	boss->stage_8_boss.state_timer = wait >> 8;
 	boss->animation = wait;
-	leftover_y = state_start_table;
 }
 
 /* Unused: writes 1234 into its target field and marks it on the floor. */
@@ -1317,7 +1299,6 @@ void stage_8_boss_take_hits(struct object *boss, struct object *hitter)
 	uint32_t not_hit = 0, beaten = 0;
 	uint16_t z_speed = 0;
 
-	leftover_y = stage_8_boss_beaten_healths_by_players_ADDRESS;
 	stage_8_boss_take_hit(boss, stage_8_boss_beaten_healths_by_players_ADDRESS, &hitter, &not_hit, &beaten);
 	if (not_hit)
 		return;
@@ -1379,7 +1360,6 @@ void stage_8_boss_reel(struct object *boss, struct object *hitter)
 		return;
 	}
 	boss->stage_8_boss.count = 0u;
-	leftover_y = stage_8_boss_invulnerable_times_by_players_ADDRESS;
 	boss->stage_8_boss.count_down = stage_8_boss_invulnerable_times_by_players[(int8_t)players];
 	flags_clear = stage_8_boss_make_invulnerable(boss);
 	if (flags_clear == 0u)
@@ -1492,7 +1472,6 @@ struct object *stage_8_boss_bomb_throw(struct object *bomb)
 	{
 		bomb->stage_8_boss_bomb.phase = 3u;
 		bomb->stage_8_boss_bomb.state_timer = 0xA0u;
-		leftover_y = ADDRESS(object);
 		return target_player;
 	}
 	bomb_x = bomb->x;
@@ -1513,13 +1492,11 @@ struct object *stage_8_boss_bomb_throw(struct object *bomb)
 		if (z > 0x40u)
 			vector_queue_sound(0x301u);
 		bomb->stage_8_boss_bomb.phase++;
-		leftover_y = ADDRESS(&ram.stage_8_boss_bomb_random);
 		stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(&ram.stage_8_boss_bomb_random)));
 		return target_player;
 	}
 	vector_queue_sound(0x301u);
 	bomb->stage_8_boss_bomb.phase++;
-	leftover_y = ADDRESS(&ram.stage_8_boss_bomb_random);
 	stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(&ram.stage_8_boss_bomb_random)));
 	return target_player;
 }
@@ -1579,7 +1556,6 @@ uint16_t stage_8_boss_bomb_fly(struct object *bomb)
 		bomb->y_speed = (int16_t)(bomb->y_speed * 2u + bomb->y_speed) >> 2;
 		bomb->z_speed = -((int16_t)bomb->z_speed >> 1);
 		bomb->z = 0u;
-		leftover_y = ADDRESS(object);
 		return z;
 	}
 	if ((uint8_t)object->target_dx != 1u)
@@ -1597,7 +1573,6 @@ uint16_t stage_8_boss_bomb_fly(struct object *bomb)
 	bomb->y_speed = (int16_t)(bomb->y_speed * 2u + bomb->y_speed) >> 2;
 	bomb->z_speed = -((int16_t)bomb->z_speed >> 1);
 	bomb->z = 0u;
-	leftover_y = ADDRESS(&ram.stage_8_boss_bomb_random);
 	return z;
 }
 
@@ -1645,12 +1620,10 @@ struct object *stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 	ram.bombs_left = bomb_count;
 	do
 	{
-		leftover_y = stage_8_boss_throw_child_1_ADDRESS;
 		spawn_list_2_child(boss, stage_8_boss_throw_child_1_ADDRESS, &child, &child_placed);
 		if (child_placed == 0u)
 		{
-			leftover_y = stage_8_boss_throw_child_2_ADDRESS;
-			vector_spawn_child(boss, &ignored16, &child, &ignored16_2, &child_placed);
+			vector_spawn_child(boss, &ignored16, &child, &ignored16_2, &child_placed, stage_8_boss_throw_child_2_ADDRESS);
 			return child;
 		}
 		bombs_to_throw = ram.bombs_left;
@@ -1660,10 +1633,7 @@ struct object *stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 	{
 		x_place = boss->x;
 		if ((int16_t)x_place > 0x30 && (int16_t)x_place < 0x1A0 && (int16_t)boss->y > 0x90)
-		{
-			leftover_y = stage_8_boss_throw_child_3_ADDRESS;
-			vector_spawn_child(boss, &ignored16, &child, &ignored16_2, &child_placed);
-		}
+			vector_spawn_child(boss, &ignored16, &child, &ignored16_2, &child_placed, stage_8_boss_throw_child_3_ADDRESS);
 	}
 	return child;
 }

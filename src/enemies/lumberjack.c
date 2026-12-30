@@ -121,8 +121,7 @@ void lumberjack_axe_swing(struct object *object)
 		return;
 	object->action_step++;
 	vector_queue_sound(0x6A00u);
-	leftover_y = lumberjack_axe_swing_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, lumberjack_axe_swing_box_ADDRESS);
 	object->lumberjack.swings--;
 	if (object->lumberjack.swings & 1u)
 		object->action_step = 4u;
@@ -131,8 +130,7 @@ void lumberjack_axe_swing(struct object *object)
 /* Gives the lumberjack back its plain hit box and ends the action when the swing ends. */
 void lumberjack_axe_recover(struct object *object)
 {
-	leftover_y = lumberjack_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, lumberjack_body_box_ADDRESS);
 	object->action_step++;
 	enemy_end_action_with_animation(object);
 }
@@ -150,8 +148,7 @@ void enemy_end_action_with_animation(struct object *object)
 /* Gives the lumberjack back its plain hit box and goes on to its pause. */
 uint16_t lumberjack_axe_rest(struct object *object, uint16_t step_handlers)
 {
-	leftover_y = lumberjack_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, lumberjack_body_box_ADDRESS);
 	object->action_step++;
 	return lumberjack_axe_pause(object, step_handlers);
 }

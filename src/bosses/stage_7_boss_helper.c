@@ -83,7 +83,6 @@ void stage_7_boss_helper_moving(struct object *object)
 		object->state = 0u;
 		object->action = 0u;
 	}
-	leftover_y = distance;
 }
 
 /* Stage 7's boss' helper throwing (state 7), by its step. */

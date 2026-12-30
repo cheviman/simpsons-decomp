@@ -37,7 +37,6 @@ void boot(void)
 	fill_bytes(palette_jobs, 0u, 0x400u);
 	fill_bytes(0x2000u, 0u, 0x2000u);
 	clear_palette(0u, 0x1000u);
-	leftover_y = 0xFFFu;
 	flip_sprites(0u);
 	ram.sprites_pending = 1u;
 	while (ram.sprites_pending != 0u)

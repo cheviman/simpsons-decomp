@@ -176,15 +176,14 @@ void cloud_devil_drop_bolt(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	leftover_y = cloud_devil_drop_bolt_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, cloud_devil_drop_bolt_child_ADDRESS);
 	object->timer = 0x20u;
 	object->state++;
 }

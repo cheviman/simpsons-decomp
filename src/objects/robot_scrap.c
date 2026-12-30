@@ -83,8 +83,7 @@ void robot_scrap_throw(struct object *object)
 	object->flags = 0x80u;
 	object->carried = 0u;
 	object->animation = (object->animation + 1u) | 0x80u;
-	leftover_y = robot_scrap_throw_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, robot_scrap_throw_box_ADDRESS);
 	object->state++;
 	face_movement(object);
 	robot_scrap_fly(object);

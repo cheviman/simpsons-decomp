@@ -31,7 +31,7 @@ void knight_fall(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *target_player = NULL;
 
 	object->x_speed = 0;
@@ -39,8 +39,7 @@ void knight_fall(struct object *object)
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
-	leftover_y = knight_fall_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &landed);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &landed, knight_fall_child_ADDRESS);
 	object->animation = 0x88u;
 	object->action_step++;
 	target_player = OBJECT(object->target);
@@ -356,8 +355,7 @@ void knight_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	leftover_y = knight_strike_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, knight_strike_hit_box_ADDRESS);
 	object->action_step++;
 	knight_strike_end(object);
 }
@@ -367,8 +365,7 @@ void knight_strike_end(struct object *object)
 {
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	leftover_y = knight_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, knight_body_box_ADDRESS);
 	object->state = 2u;
 	object->timer = 0u;
 }

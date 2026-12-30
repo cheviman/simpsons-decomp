@@ -499,6 +499,17 @@ BOARD_CALLS = {
     },
 }
 
+# the pages of the test mode's options, by their step, as the C has them: every page's jump goes through the four tables
+_OPTIONS_SWITCH = (
+    "switch ((uint16_t)({page}_ADDRESS + (int8_t)(ram.test_page_step << 1))) {{ "
+    "case 0x6049u: case 0x60CBu: case 0x60F4u: case 0x62CBu: test_menu_update({texts}, {chosen}); {back} "
+    "case test_options_page_steps_ADDRESS: test_options_open({texts}, {chosen}); {back} "
+    "case test_choose_setting_steps_ADDRESS: {setting} test_choose_setting_open({page}_ADDRESS, setting, "
+    "&scroll_fraction_left, &line_chosen); {back} "
+    "case 0x642Du: {setting} test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen); {back} "
+    "case test_factory_setting_page_steps_ADDRESS: test_factory_setting_apply({page}_ADDRESS, {texts}, {chosen}); {back} "
+    "case 0x646Fu: test_factory_setting_wait({texts}, {chosen}); {back} }}")
+
 # ---- what is left of the registers' halves and pointers (decompiler/leftovers.py), after the board's step ----
 LEFTOVERS = {
     # a word of which the callers read the low byte alone (the step looks at each of them): the other half is what D's
@@ -517,5 +528,57 @@ LEFTOVERS = {
             ("$offset = vector_direction_to_offset(object, $target, $near); $heading = ($offset & ~0xFFu) | $speed;",
              "uint8_t direction = 0; $offset = vector_direction_to_offset(object, $target, $near); "
              "direction = (uint8_t)($offset >> 8); $heading = (direction << 8) | $speed;", "", 2)],
+        # a page's step is 0, and 1 once it is drawn (test_open_page, which the page's first step alone calls; leaving the
+        # page clears it): the other cases are the tables that follow the page's own in the program, which no step reaches
+        # (two of them would read a setting's record no routine of these pages gives)
+        "test_options_page": [
+            (_OPTIONS_SWITCH.format(page="test_options_page_steps", back="return;", texts="&ignored16", chosen="&line_chosen",
+                                    setting="setting = (uint16_t)leftover_y;"),
+             "switch (ram.test_page_step) { case 0: test_options_open(&ignored16, &line_chosen); return; "
+             "case 1: test_menu_update(&ignored16, &line_chosen); return; }", "")],
+        "test_factory_setting_page": [
+            (_OPTIONS_SWITCH.format(page="test_factory_setting_page_steps", back="return;", texts="&ignored16",
+                                    chosen="&line_chosen", setting="setting = (uint16_t)leftover_y;"),
+             "switch (ram.test_page_step) { case 0: test_factory_setting_apply(test_factory_setting_page_steps_ADDRESS, "
+             "&ignored16, &line_chosen); return; case 1: test_factory_setting_wait(&ignored16, &line_chosen); return; }",
+             "")],
+        "test_choose_setting": [
+            (_OPTIONS_SWITCH.format(page="test_choose_setting_steps", back="break;", texts="p_text_and_choice",
+                                    chosen="&setting_chosen", setting="").replace("&scroll_fraction_left", "p_text_and_choice")
+             .replace("&line_chosen", "&setting_chosen"),
+             "switch (ram.test_page_step) { case 0: test_choose_setting_open(test_choose_setting_steps_ADDRESS, setting, "
+             "p_text_and_choice, &setting_chosen); break; "
+             "case 1: test_choose_setting_run(setting, p_text_and_choice, &setting_chosen); break; }", "")],
+        # the pan starts in the bonus' first frame, with what gauges_count_delays, run before in every frame, left: the
+        # last player's counters (the bonus' title, which would leave its object there, shows in the bonus' frame C0)
+        "bonus_pan": [
+            ("player_counters = (uint16_t)leftover_y; return bonus_pan_start(PLAYER_COUNTERS(player_counters));",
+             "return bonus_pan_start(PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[3])->counters));", "")],
+        # nothing puts these two bosses in the state in which they wait for their target to get up (the original reads the
+        # boss there by Y, where the last routine's value is, and not by X, where the boss is)
+        "wrestler_wait_target_up": [
+            ("boss = OBJECT(leftover_y); target_player = OBJECT(boss->wrestler.target);",
+             "target_player = OBJECT(object->wrestler.target);", "")],
+        "stage_7_boss_wait_target_up": [
+            ("boss = OBJECT(leftover_y); target_player = OBJECT(boss->stage_7_boss.target);",
+             "target_player = OBJECT(object->stage_7_boss.target);", "")],
+    },
+}
+
+# What a routine leaves in Y for one it calls (decompiler/handed.py): a parameter of it. "names": how the value is called
+# where the routine has no better name
+HANDED = {
+    "leftover_y": {
+        "names": {
+            **dict.fromkeys(("scripted_object_run_script", "scripted_object_set_attributes", "scripted_object_set_kind",
+                             "scripted_object_set_animation", "scripted_object_set_place", "scripted_object_set_speeds",
+                             "scripted_object_set_accelerations", "scripted_object_toggle_airborne",
+                             "scripted_object_set_shadow", "scripted_object_play_sound", "scripted_object_set_zoom",
+                             "scripted_object_set_zoom_step", "scripted_object_stop", "story_actor_put_in",
+                             "story_actor_put_in_child"), "script"),
+            "stage_boss_knock_away": "knock_speed",
+            "bear_put_parts": "child_record", "bear_walk": "boulder_record", "bear_check_hit": "state_wait",
+            "vector_set_hit_box": "box", "vector_spawn_child": "record",
+        },
     },
 }

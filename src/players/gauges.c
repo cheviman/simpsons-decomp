@@ -85,7 +85,6 @@ void gauges_count_delays(void)
 		player_counter++;
 		player_index = player_counter;
 	} while (player_index != 4u);
-	leftover_y = ADDRESS(gauge_counters);
 }
 
 /* Prints a player's score in its quarter */

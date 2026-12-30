@@ -35,8 +35,7 @@ struct object *moe_spawner_put_in_object(struct object *object, struct object *c
 
 	if (ram.camera_x < 0x190u)
 		return child;
-	leftover_y = moe_spawner_object_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, moe_spawner_object_child_ADDRESS);
 	object->state++;
 	return child;
 }
@@ -63,8 +62,7 @@ struct object *burger_eater_drop_food(struct object *object)
 	struct object *food = OBJECT(0u);
 
 	object->flags = 0x80u;
-	leftover_y = burger_eater_drop_food_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found, burger_eater_drop_food_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		burger_eater_done();
@@ -112,8 +110,7 @@ struct object *drink_vendor_let_out(struct object *object, struct object *child)
 	if ((object->animation_flags & 1u) == 0u)
 		return child;
 	object->drink_vendor.child_out = 0u;
-	leftover_y = drink_vendor_let_out_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, drink_vendor_let_out_child_ADDRESS);
 	if (slot_found)
 	{
 		object->parent = ADDRESS(child);
@@ -194,7 +191,6 @@ uint16_t krustyland_door_start(struct object *object)
 	object->krustyland_door.released_object = players;
 	object->krustyland_door.list_ended = 0u;
 	object->state++;
-	leftover_y = door_release;
 	return krustyland_door;
 }
 
@@ -227,7 +223,6 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 	vector_queue_sound(0x1400u);
 	object->animation = 0xA3u;
 	release = object->krustyland_door.release;
-	leftover_y = release;
 	players = ((DOOR_RELEASE(release)->players << 8) | DOOR_RELEASE(release)->wait);
 	timer = (uint8_t)players;
 	players_needed = (uint8_t)(players >> 8);
@@ -241,12 +236,8 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 	release += 2u;
 	object->krustyland_door.release = release;
 	if (players_needed < ram.player_count)
-	{
-		leftover_y = object->krustyland_door.released_object;
-		vector_spawn_child(object, &release, &released_child, &ignored16, &slot_found);
-	}
+		vector_spawn_child(object, &release, &released_child, &ignored16, &slot_found, object->krustyland_door.released_object);
 	object->state++;
-	leftover_y = release;
 	return released_child;
 }
 
@@ -294,8 +285,7 @@ struct object *caged_gorilla_leaper_start(struct object *object)
 	object->flags = 0x80u;
 	object->shadow_player = 0x40u;
 	object->attributes = 0x10u;
-	leftover_y = caged_gorilla_leaper_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &parent, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &parent, &ignored16_2, &slot_found, caged_gorilla_leaper_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		object->state = 6u;
@@ -450,8 +440,7 @@ struct object *poster_pair_start(struct object *object)
 		return pair;
 	}
 	object->attributes = 0x20u;
-	leftover_y = poster_pair_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &pair, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &pair, &ignored16_2, &slot_found, poster_pair_child_ADDRESS);
 	return pair;
 }
 

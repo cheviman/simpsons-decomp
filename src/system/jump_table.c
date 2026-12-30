@@ -115,11 +115,8 @@ uint32_t vector_apply_gravity(struct object *object)
 }
 
 /* Jumps to the routine that copies the hit box record at Y into the object's attack and box fields. */
-void vector_set_hit_box(struct object *object)
+void vector_set_hit_box(struct object *object, uint16_t box)
 {
-	uint16_t box = 0;
-
-	box = (uint16_t)leftover_y;
 	set_hit_box(object, box);
 }
 
@@ -245,9 +242,8 @@ void spawn_kind_90_effect(struct object *object)
 {
 	struct object *ignored_object = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
 
-	leftover_y = fireman_goon_effect_child_ADDRESS;
 	spawn_child_object(object, fireman_goon_effect_child_ADDRESS, &ignored_object, &ignored16_2, &slot_found);
 }
 
@@ -491,11 +487,11 @@ void unused_vector_enemy_find_attack_range(struct object *object, uint16_t range
 
 /* Jumps to the routine that puts in a child object by the record at Y, at an offset from the object at
    X. */
-void vector_spawn_child(struct object *object, uint16_t *p_record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found)
+void vector_spawn_child(struct object *object, uint16_t *p_record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found, uint16_t record)
 {
 	uint32_t slot_found = *p_slot_found;
 
-	*p_record = (uint16_t)leftover_y;
+	*p_record = record;
 	spawn_child_object(object, *p_record, p_child, p_list_number, &slot_found);
 	*p_slot_found = slot_found;
 }
@@ -1020,7 +1016,6 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 				object->boss_shade.shade_level = shade_level;
 				ram.palette_request_kind = 8u;
 				hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
-				leftover_y = hurt_row;
 				normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
 				palette_request(shade_job_2, normal);
 			}
@@ -1056,7 +1051,6 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 		object->boss_shade.shade_level = shade_level;
 		ram.palette_request_kind = 8u;
 		hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
-		leftover_y = hurt_row;
 		normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
 		palette_request(palette_job, normal);
 	}

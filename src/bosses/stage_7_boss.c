@@ -286,7 +286,6 @@ void stage_7_boss_put_in(struct object *object)
 	object->stage_7_boss.last_health = 0xE0u;
 	object->floor_z = 0x20u;
 	object->action++;
-	leftover_y = helper_start;
 }
 
 /* Stage 7's boss' entrance: once the camera's flag from the stage record clears, says a boss is in and
@@ -402,7 +401,6 @@ void stage_7_boss_walk(struct object *object)
 	if (object->animation != 0u)
 		stage_7_boss_set_animation(object, 1u);
 	stage_7_boss_aim(object);
-	leftover_y = stage_7_boss_speeds_by_rank_ADDRESS;
 	heading = (object->stage_7_boss.side_direction << 8) | stage_7_boss_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 	stage_7_boss_face_target(object);
@@ -644,17 +642,14 @@ void stage_7_boss_idle(struct object *object, struct object *nearest)
 /* Stage 7's boss waits while its target is down, then stands (no scenario reaches it). */
 void stage_7_boss_wait_target_up(struct object *object)
 {
-	struct object *boss = NULL, *target_player = NULL;
+	struct object *target_player = NULL;
 
-	boss = OBJECT(leftover_y);
-	target_player = OBJECT(boss->stage_7_boss.target);
+	target_player = OBJECT(object->stage_7_boss.target);
 	if ((int8_t)target_player->state >= 0)
 	{
-		leftover_y = ADDRESS(target_player);
 		stage_7_boss_stand(object);
 		return;
 	}
-	leftover_y = ADDRESS(target_player);
 }
 
 /* Stage 7's boss: when hit, takes the hit. */
@@ -762,11 +757,9 @@ void stage_7_boss_pick_target(struct object *object, struct object *nearest)
 	{
 		object->stage_7_boss.target_wait = 0x40u;
 		object->stage_7_boss.target = ADDRESS(nearest);
-		leftover_y = ADDRESS(target_player);
 		return;
 	}
 	object->stage_7_boss.target_wait--;
-	leftover_y = ADDRESS(target_player);
 }
 
 /* Stage 7's boss: the direction to the side of its target (field 2D) and to the target itself (2E). */
@@ -927,7 +920,7 @@ void stage_7_boss_order_throw(uint16_t object, uint8_t helper_number)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *helper = NULL;
 	struct object_variable *helper_link = NULL;
 
@@ -935,8 +928,7 @@ void stage_7_boss_order_throw(uint16_t object, uint8_t helper_number)
 	helper = OBJECT(helper_link->object);
 	if (helper->state != 0u)
 		return;
-	leftover_y = stage_7_boss_order_throw_child_ADDRESS;
-	vector_spawn_child(helper, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(helper, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, stage_7_boss_order_throw_child_ADDRESS);
 	if (slot_found)
 		helper->state = 7u;
 }

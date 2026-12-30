@@ -48,8 +48,7 @@ void enemy_back_to_thinking_after_animation(struct object *object)
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->flags = 0xC0u;
-	leftover_y = object->hit_box;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, object->hit_box);
 	object->state = 2u;
 	object->timer = 0u;
 }

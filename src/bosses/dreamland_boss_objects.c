@@ -57,7 +57,7 @@ struct object *boss_ball_fly_out(struct object *object, struct object *target_pl
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
 	uint8_t angle = 0, timer = 0;
-	uint16_t direction = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t direction = 0, ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer_2 = 0;
 	uint16_t player_x = 0, dx = 0, distance = 0, z_speed = 0, raised_z_speed = 0;
 
@@ -80,8 +80,7 @@ struct object *boss_ball_fly_out(struct object *object, struct object *target_pl
 	}
 	if ((object->timer & 1u) != 0u)
 		return target_player;
-	leftover_y = boss_ball_fly_out_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, boss_ball_fly_out_child_ADDRESS);
 	target_player = OBJECT(object->target);
 	player_x = target_player->x;
 	dx = player_x - object->x;
@@ -118,10 +117,7 @@ struct object *boss_ball_home_in(struct object *object, struct object *child)
 		return boss_ball_land(object, target_player);
 	}
 	if ((object->timer & 1u) == 0u)
-	{
-		leftover_y = boss_ball_fly_out_child_ADDRESS;
-		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &landed);
-	}
+		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &landed, boss_ball_fly_out_child_ADDRESS);
 	z_speed = object->z_speed;
 	lowered_z_speed = z_speed - 0x80u;
 	object->z_speed = lowered_z_speed;
@@ -168,14 +164,10 @@ struct object *boss_ball_land(struct object *object, struct object *states)
 	if (timer != 1u)
 	{
 		if ((object->timer & 1u) == 0u)
-		{
-			leftover_y = boss_ball_fly_out_child_ADDRESS;
-			vector_spawn_child(object, &ignored16, &states, &ignored16_2, &landed);
-		}
+			vector_spawn_child(object, &ignored16, &states, &ignored16_2, &landed, boss_ball_fly_out_child_ADDRESS);
 		return states;
 	}
-	leftover_y = boss_ball_land_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, boss_ball_land_box_ADDRESS);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->z_speed = 0;
@@ -266,8 +258,7 @@ void chain_holder_put_out_chain(struct object *object)
 	if (timer != 1u)
 		return;
 	ram.boss_arrived = 1u;
-	leftover_y = chain_holder_put_out_chain_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &chain, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &chain, &ignored16_2, &slot_found, chain_holder_put_out_chain_child_ADDRESS);
 	if (slot_found)
 		chain->target = ADDRESS(object);
 	object->state++;
@@ -355,7 +346,6 @@ void dreamland_boss_chain_pop_next(struct object *object)
 	if (timer == 1u)
 	{
 		link = OBJECT(object->dreamland_boss_chain.previous_link);
-		leftover_y = ADDRESS(link);
 		link->state = 0xFEu;
 		object->timer = 4u;
 		object->action_step++;
@@ -405,7 +395,6 @@ void dreamland_boss_chain_setup(struct object *object)
 	if (slot_found == 0u)
 	{
 		object->flags = 0u;
-		leftover_y = ADDRESS(holder);
 		return;
 	}
 	ram.chain_head_link = ADDRESS(piece);
@@ -489,7 +478,6 @@ void dreamland_boss_chain_setup(struct object *object)
 	last_head_link = ram.chain_head_link;
 	previous_piece->dreamland_boss_chain.chain_head = last_head_link;
 	previous_piece->parameter = piece->flags;
-	leftover_y = ADDRESS(previous_piece);
 }
 
 /* Unused: does nothing. */
@@ -518,7 +506,6 @@ void dreamland_boss_chain_lead(struct object *object)
 	object->dreamland_boss_chain.direction = object->dreamland_boss_chain.next_direction;
 	object->dreamland_boss_chain.next_direction = object->dreamland_boss_chain.queued_direction;
 	dreamland_boss_chain_stay_at_holder(object);
-	leftover_y = ADDRESS(next_link);
 }
 
 /* Moves the chain's x offset from its holder (work RAM 1888, from -16 to 15) a step toward the side the
@@ -610,7 +597,6 @@ void dreamland_boss_chain_link_follow(struct object *object)
 		if ((int8_t)flags < 0)
 			object->flags = flags;
 	}
-	leftover_y = ADDRESS(next_link);
 }
 
 /* Sets the chain's head up on its idle path (object_1a_path), out of the enemy count. */
@@ -629,7 +615,6 @@ void dreamland_boss_chain_head_setup(struct object *object)
 	holder = OBJECT(object->target);
 	object->dreamland_boss_chain_head.holder_attributes = holder->attributes;
 	object->state++;
-	leftover_y = object_1a_path_ADDRESS;
 }
 
 /* Moves the head along its path: each record a direction and a distance (mirrored as its holder faces)
@@ -654,7 +639,6 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 	}
 	step_address = object->dreamland_boss_chain_head.path;
 	path_step = step_address + 2u;
-	leftover_y = path_step;
 	step_word = (((uint8_t)PATH_STEP(step_address)->direction << 8) | PATH_STEP(step_address)->speed);
 	direction = (uint8_t)(step_word >> 8);
 	distance = (uint8_t)step_word;
@@ -683,7 +667,6 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 		loop_path = (((uint8_t)PATH_STEP(path_step + 0x2u)->direction << 8) | PATH_STEP(path_step + 0x2u)->speed);
 	}
 	path_step = loop_path + 2u;
-	leftover_y = path_step;
 	loop_step_word = (((uint8_t)PATH_STEP(loop_path)->direction << 8) | PATH_STEP(loop_path)->speed);
 	direction = (uint8_t)(loop_step_word >> 8);
 	distance = (uint8_t)loop_step_word;

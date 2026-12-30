@@ -231,13 +231,9 @@ uint16_t police_car_door_open(struct object *object, uint16_t states)
 		if (player_threshold == 0x7Fu)
 			break;
 		if (player_threshold < ram.stage_player_count)
-		{
-			leftover_y = release;
-			vector_spawn_child(object, &release, &released, &ignored16, &slot_found);
-		}
+			vector_spawn_child(object, &release, &released, &ignored16, &slot_found, release);
 		release += 8u;
 	}
-	leftover_y = release;
 	return ADDRESS(released);
 }
 

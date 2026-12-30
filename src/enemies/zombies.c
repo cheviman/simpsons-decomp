@@ -377,8 +377,7 @@ void zombie_leap_rise(struct object *object)
 		zombie_leap_land(object);
 		return;
 	}
-	leftover_y = zombie_leap_rise_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, zombie_leap_rise_box_ADDRESS);
 	object->action_step++;
 	zombie_leap_fall(object);
 }
@@ -399,8 +398,7 @@ void zombie_leap_land(struct object *object)
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	leftover_y = zombie_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, zombie_body_box_ADDRESS);
 	object->x_speed = 0;
 	vector_queue_sound(0x2000u);
 	object->timer = 0x20u;
@@ -453,15 +451,13 @@ void zombie_swipe_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	leftover_y = zombie_swipe_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, zombie_swipe_hit_box_ADDRESS);
 }
 
 /* Gives the zombie back its plain hit box and goes on to its step back. */
 void zombie_swipe_recover(struct object *object)
 {
-	leftover_y = zombie_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, zombie_body_box_ADDRESS);
 	object->action_step++;
 	zombie_swipe_step_back(object);
 }

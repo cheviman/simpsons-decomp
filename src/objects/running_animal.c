@@ -224,8 +224,7 @@ void running_animal_thrown(struct object *object)
 	object->flags = 0x88u;
 	object->carried = 0u;
 	object->animation = (uint8_t)object->running_animal.look + 1u;
-	leftover_y = running_animal_thrown_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, running_animal_thrown_box_ADDRESS);
 	object->state++;
 	running_animal_hurt_enemies(object);
 }

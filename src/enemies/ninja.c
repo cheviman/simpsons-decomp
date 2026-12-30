@@ -405,12 +405,11 @@ void ninja_split(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	leftover_y = ninja_split_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, ninja_split_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		object->flags = 0xC0u;
@@ -572,8 +571,7 @@ void ninja_hop_strike_hit(struct object *object)
 	object->x_speed = 0x200;
 	if ((object->attributes & 0x40u) == 0u)
 		object->x_speed = -object->x_speed;
-	leftover_y = ninja_hop_strike_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ninja_hop_strike_hit_box_ADDRESS);
 }
 
 /* Starts the ninja's throw, turned to its player. */
@@ -593,7 +591,6 @@ uint16_t ninja_throw_release(struct object *object, uint16_t steps)
 	if ((object->animation_flags & 2u) == 0u)
 		return steps;
 	object->action_step++;
-	leftover_y = ninja_throw_release_child_ADDRESS;
 	spawn_list_2_child(object, ninja_throw_release_child_ADDRESS, &star, &child_placed);
 	return ADDRESS(star);
 }
@@ -634,8 +631,7 @@ void ninja_slash_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	leftover_y = ninja_hop_strike_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ninja_hop_strike_hit_box_ADDRESS);
 }
 
 /* Shows the ninja crouching for the wait ninja_attack_delays_by_players gives. */
@@ -667,15 +663,13 @@ void ninja_crouch_strike_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	leftover_y = ninja_crouch_strike_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ninja_crouch_strike_hit_box_ADDRESS);
 }
 
 /* Gives the ninja back its plain hit box and ends the action when the attack ends. */
 void ninja_attack_recover(struct object *object)
 {
-	leftover_y = ninja_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ninja_body_box_ADDRESS);
 	object->action_step++;
 	ninja_attack_end(object);
 }
@@ -745,16 +739,12 @@ void ninja_jump_attack_dive(struct object *object)
 	if ((uint16_t)(object->z - object->floor_z) >= 4u)
 	{
 		if ((object->animation_flags & 2u) != 0u)
-		{
-			leftover_y = ninja_jump_attack_dive_box_ADDRESS;
-			vector_set_hit_box(object);
-		}
+			vector_set_hit_box(object, ninja_jump_attack_dive_box_ADDRESS);
 	}
 	else
 	{
 		object->animation = 0x9Du;
-		leftover_y = ninja_body_box_ADDRESS;
-		vector_set_hit_box(object);
+		vector_set_hit_box(object, ninja_body_box_ADDRESS);
 		object->action_step++;
 	}
 	z_speed = object->z_speed - 0x20u;
@@ -779,8 +769,7 @@ void ninja_jump_attack_land(struct object *object, uint16_t z_speed)
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	leftover_y = ninja_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ninja_body_box_ADDRESS);
 	object->animation = 0x9Du;
 	object->state = 2u;
 	object->timer = 0u;
@@ -850,8 +839,7 @@ void ninja_rush_leap(struct object *object)
 		object->x_speed = 0;
 		object->action = 0x2Bu;
 		object->action_step = 0u;
-		leftover_y = ninja_body_box_ADDRESS;
-		vector_set_hit_box(object);
+		vector_set_hit_box(object, ninja_body_box_ADDRESS);
 		return;
 	}
 	if (object->ninja.bounced != 0u || X_BETWEEN(object->x, PAST_LEFT(-8), PAST_RIGHT(-8)))
@@ -859,8 +847,7 @@ void ninja_rush_leap(struct object *object)
 	object->x_speed = -object->x_speed;
 	object->z_speed = 0x200;
 	object->animation = 0x84u;
-	leftover_y = ninja_jump_attack_dive_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ninja_jump_attack_dive_box_ADDRESS);
 	object->ninja.bounced++;
 	face_movement(object);
 }

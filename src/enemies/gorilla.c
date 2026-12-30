@@ -222,15 +222,13 @@ void gorilla_punch_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	leftover_y = gorilla_punch_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, gorilla_punch_hit_box_ADDRESS);
 }
 
 /* Gives the gorilla back its plain hit box and ends the action when the blow ends. */
 void gorilla_punch_end(struct object *object)
 {
-	leftover_y = gorilla_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, gorilla_body_box_ADDRESS);
 	object->action_step++;
 	if ((object->animation_flags & 1u) == 0u)
 		return;
@@ -274,8 +272,7 @@ void gorilla_leap_rise(struct object *object)
 	if (timer != 1u)
 		return;
 	object->action_step++;
-	leftover_y = gorilla_leap_rise_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, gorilla_leap_rise_box_ADDRESS);
 }
 
 /* Pulls the gorilla down until it lands. */
@@ -294,8 +291,7 @@ void gorilla_leap_fall(struct object *object)
 void gorilla_leap_land(struct object *object)
 {
 	object->x_speed = 0;
-	leftover_y = gorilla_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, gorilla_body_box_ADDRESS);
 	object->state = 2u;
 	object->timer = 0u;
 }

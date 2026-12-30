@@ -156,8 +156,7 @@ void ghost_on_rope_drop(struct object *object)
 	object->timer = (ram.random_number & 0x1Fu) + 8u;
 	object->z_speed = 0;
 	object->animation = 0x80u;
-	leftover_y = ghost_on_rope_drop_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ghost_on_rope_drop_box_ADDRESS);
 	object->state++;
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
@@ -173,8 +172,7 @@ void ghost_on_rope_hang(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	leftover_y = ghost_on_rope_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, ghost_on_rope_body_box_ADDRESS);
 	object->animation = 0x81u;
 	object->x_speed = 0;
 	object->z_speed = 0x200;

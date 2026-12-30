@@ -45,8 +45,7 @@ void woman_in_apron_device_idle(void)
 /* Worked by its keeper: strikes (sound 6000), harder every other time. */
 void woman_in_apron_device_strike(struct object *object)
 {
-	leftover_y = woman_in_apron_device_strike_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, woman_in_apron_device_strike_box_ADDRESS);
 	object->woman_in_apron_device.strike_frames--;
 	if (object->woman_in_apron_device.strike_frames & 1u)
 		object->attack = 8u;
@@ -60,8 +59,7 @@ void woman_in_apron_device_strike_end(struct object *object)
 {
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	leftover_y = woman_in_apron_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, woman_in_apron_body_box_ADDRESS);
 	object->timer = 0x20u;
 	object->state++;
 }
@@ -116,8 +114,7 @@ uint16_t woman_in_apron_start(struct object *object)
 	world_x = screen_x + ram.camera_x;
 	home_x = world_x - 0x30u;
 	object->woman_in_apron.home_x = home_x;
-	leftover_y = woman_in_apron_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, woman_in_apron_child_ADDRESS);
 	object->woman_in_apron.device = ADDRESS(child);
 	object->x = 0x18Eu;
 	old_y = object->y;

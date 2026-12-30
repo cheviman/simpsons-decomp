@@ -60,8 +60,7 @@ uint16_t floor_blocker_first_part(struct object *object, uint16_t steps)
 {
 	if (object->x >= 0x180u)
 		return steps;
-	leftover_y = floor_blocker_shape_1_ADDRESS;
-	steps = floor_blocker_write_cells(object);
+	steps = floor_blocker_write_cells(object, floor_blocker_shape_1_ADDRESS);
 	object->floor_blocker.part++;
 	return steps;
 }
@@ -71,8 +70,7 @@ uint16_t floor_blocker_second_part(struct object *object, uint16_t steps)
 {
 	if (object->x >= 0x160u)
 		return steps;
-	leftover_y = floor_blocker_shape_2_ADDRESS;
-	steps = floor_blocker_write_cells(object);
+	steps = floor_blocker_write_cells(object, floor_blocker_shape_2_ADDRESS);
 	object->floor_blocker.part++;
 	return steps;
 }
@@ -87,8 +85,7 @@ uint16_t floor_blocker_last_part(struct object *object, uint16_t steps)
 		floor_blocker_part_wait();
 		return steps;
 	}
-	leftover_y = floor_blocker_shape_3_ADDRESS;
-	last_cell = floor_blocker_write_cells(object);
+	last_cell = floor_blocker_write_cells(object, floor_blocker_shape_3_ADDRESS);
 	object->state++;
 	floor_blocker_part_wait();
 	return last_cell;
@@ -100,14 +97,12 @@ void floor_blocker_part_wait(void)
 }
 
 /* Writes 4 columns of 3 floor cells from the table in Y into the floor map at the object's column. */
-uint16_t floor_blocker_write_cells(struct object *object)
+uint16_t floor_blocker_write_cells(struct object *object, uint16_t cells)
 {
 	uint8_t floor_column = 0;
-	uint16_t cells = 0;
 	struct floor_cell *place = NULL;
 	uint8_t columns_left = 0;
 
-	cells = leftover_y;
 	floor_column = object->floor_blocker.floor_start + (int8_t)(object->floor_blocker.part << 2);
 	object->floor_blocker.floor_column = floor_column;
 	floor_column -= 3u;
@@ -121,7 +116,6 @@ uint16_t floor_blocker_write_cells(struct object *object)
 		AFTER(place, 64)->value = SHAPE_COLUMN(cells)->bottom_cell;
 		floor_column++;
 		cells++;
-		leftover_y = cells;
 		columns_left = ram.floor_columns_left;
 		ram.floor_columns_left = columns_left - 1u;
 	} while (columns_left != 1u);
@@ -133,8 +127,7 @@ uint16_t platform_scenery_first_part(struct object *object)
 {
 	uint16_t last_cell = 0;
 
-	leftover_y = platform_scenery_shape_1_ADDRESS;
-	last_cell = platform_scenery_write_cells(object);
+	last_cell = platform_scenery_write_cells(object, platform_scenery_shape_1_ADDRESS);
 	object->platform_scenery.part++;
 	return last_cell;
 }
@@ -144,8 +137,7 @@ uint16_t platform_scenery_second_part(struct object *object, uint16_t parts)
 {
 	if (object->x >= 0x1B0u)
 		return parts;
-	leftover_y = platform_scenery_shape_2_ADDRESS;
-	parts = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object, platform_scenery_shape_2_ADDRESS);
 	object->platform_scenery.part++;
 	return parts;
 }
@@ -155,8 +147,7 @@ uint16_t platform_scenery_third_part(struct object *object, uint16_t parts)
 {
 	if (object->x >= 0x190u)
 		return parts;
-	leftover_y = platform_scenery_shape_3_ADDRESS;
-	parts = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object, platform_scenery_shape_3_ADDRESS);
 	object->platform_scenery.part++;
 	return parts;
 }
@@ -166,8 +157,7 @@ uint16_t platform_scenery_fourth_part(struct object *object, uint16_t parts)
 {
 	if (object->x >= 0x170u)
 		return parts;
-	leftover_y = platform_scenery_shape_4_ADDRESS;
-	parts = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object, platform_scenery_shape_4_ADDRESS);
 	object->platform_scenery.part++;
 	return parts;
 }
@@ -184,8 +174,7 @@ uint16_t platform_scenery_last_part(struct object *object, uint16_t parts)
 		platform_scenery_part_wait();
 		return parts;
 	}
-	leftover_y = platform_scenery_shape_5_ADDRESS;
-	last_cell = platform_scenery_write_cells(object);
+	last_cell = platform_scenery_write_cells(object, platform_scenery_shape_5_ADDRESS);
 	object->platform_scenery.part++;
 	object->state = 2u;
 	platform_scenery_part_wait();
@@ -198,14 +187,12 @@ void platform_scenery_part_wait(void)
 }
 
 /* Writes 4 columns of 3 floor cells from the table in Y into the floor map at the object's column. */
-uint16_t platform_scenery_write_cells(struct object *object)
+uint16_t platform_scenery_write_cells(struct object *object, uint16_t cells)
 {
 	uint8_t floor_column = 0;
-	uint16_t cells = 0;
 	struct floor_cell *place = NULL;
 	uint8_t columns_left = 0;
 
-	cells = leftover_y;
 	floor_column = object->platform_scenery.floor_start + (int8_t)(object->platform_scenery.part << 2);
 	object->platform_scenery.floor_column = floor_column;
 	floor_column -= 3u;
@@ -219,7 +206,6 @@ uint16_t platform_scenery_write_cells(struct object *object)
 		AFTER(place, 64)->value = SHAPE_COLUMN(cells)->bottom_cell;
 		floor_column++;
 		cells++;
-		leftover_y = cells;
 		columns_left = ram.floor_columns_left;
 		ram.floor_columns_left = columns_left - 1u;
 	} while (columns_left != 1u);
@@ -350,8 +336,7 @@ void platform_scenery_launch(struct object *object)
 	object->x_speed = 0x400;
 	object->z_speed = 0x400;
 	object->flags = 0x80u;
-	leftover_y = platform_scenery_launch_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, platform_scenery_launch_box_ADDRESS);
 	object->state++;
 }
 
@@ -371,7 +356,6 @@ void platform_scenery_crash(struct object *object)
 	object->animation = 0x81u;
 	object->timer = 4u;
 	spawn_list_2_child(object, platform_scenery_crash_debris_1_ADDRESS, &ignored16, &landed);
-	leftover_y = platform_scenery_crash_debris_2_ADDRESS;
 	spawn_list_2_child(object, platform_scenery_crash_debris_2_ADDRESS, &piece, &landed);
 	object->state++;
 	check_hits_with_enemies(object);
@@ -454,14 +438,11 @@ void scenery_debris_idle(void)
 void charging_scenery_clear_floor(struct object *object)
 {
 	object->charging_scenery.part = 0u;
-	leftover_y = plain_floor_shape_ADDRESS;
-	platform_scenery_write_cells(object);
+	platform_scenery_write_cells(object, plain_floor_shape_ADDRESS);
 	object->charging_scenery.part++;
-	leftover_y = plain_floor_shape_ADDRESS;
-	platform_scenery_write_cells(object);
+	platform_scenery_write_cells(object, plain_floor_shape_ADDRESS);
 	object->charging_scenery.part++;
-	leftover_y = plain_floor_shape_ADDRESS;
-	platform_scenery_write_cells(object);
+	platform_scenery_write_cells(object, plain_floor_shape_ADDRESS);
 	object->charging_scenery.part++;
 }
 
@@ -470,8 +451,7 @@ uint16_t charging_scenery_first_part(struct object *object)
 {
 	uint16_t last_cell = 0;
 
-	leftover_y = charging_scenery_shape_1_ADDRESS;
-	last_cell = platform_scenery_write_cells(object);
+	last_cell = platform_scenery_write_cells(object, charging_scenery_shape_1_ADDRESS);
 	object->charging_scenery.part++;
 	return last_cell;
 }
@@ -481,8 +461,7 @@ uint16_t charging_scenery_second_part(struct object *object, uint16_t parts)
 {
 	if (object->x >= 0x180u)
 		return parts;
-	leftover_y = charging_scenery_shape_2_ADDRESS;
-	parts = platform_scenery_write_cells(object);
+	parts = platform_scenery_write_cells(object, charging_scenery_shape_2_ADDRESS);
 	object->charging_scenery.part++;
 	return parts;
 }
@@ -497,8 +476,7 @@ uint16_t charging_scenery_last_part(struct object *object, uint16_t parts)
 		charging_scenery_part_wait();
 		return parts;
 	}
-	leftover_y = charging_scenery_shape_3_ADDRESS;
-	last_cell = platform_scenery_write_cells(object);
+	last_cell = platform_scenery_write_cells(object, charging_scenery_shape_3_ADDRESS);
 	object->charging_scenery.part++;
 	charging_scenery_part_wait();
 	return last_cell;
@@ -571,7 +549,7 @@ void charging_scenery_wait_target(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *target = NULL;
 	uint16_t scenery_x = 0;
 
@@ -587,12 +565,10 @@ void charging_scenery_wait_target(struct object *object)
 	object->y_speed = -0x400;
 	object->state++;
 	charging_scenery_clear_floor(object);
-	leftover_y = charging_scenery_goon_left_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, charging_scenery_goon_left_ADDRESS);
 	if (ram.player_count <= 2u)
 		return;
-	leftover_y = charging_scenery_goon_right_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, charging_scenery_goon_right_ADDRESS);
 }
 
 /* Charges, hurting the players and the enemies in turn, until it leaves at the top. */

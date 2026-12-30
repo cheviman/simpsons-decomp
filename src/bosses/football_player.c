@@ -21,7 +21,6 @@ void football_player(struct object *object, struct object *enemy_handlers)
 		football_player_start(object);
 		return;
 	case 1:
-		leftover_y = football_player_states_ADDRESS;
 		football_player_wait_cue(object);
 		return;
 	case 2:
@@ -35,11 +34,9 @@ void football_player(struct object *object, struct object *enemy_handlers)
 		football_player_wander(object, enemy_handlers);
 		return;
 	case 5:
-		leftover_y = football_player_states_ADDRESS;
 		football_player_appear(object);
 		return;
 	case 6:
-		leftover_y = football_player_states_ADDRESS;
 		football_player_ready(object);
 		return;
 	case 7:
@@ -67,19 +64,15 @@ void football_player(struct object *object, struct object *enemy_handlers)
 		football_player_hurt_pose_wait(object, enemy_handlers);
 		return;
 	case 0xF:
-		leftover_y = football_player_states_ADDRESS;
 		football_player_flinch(object);
 		return;
 	case 0x10:
-		leftover_y = football_player_states_ADDRESS;
 		football_player_knocked_back(object);
 		return;
 	case 0x11:
-		leftover_y = football_player_states_ADDRESS;
 		football_player_knocked_out(object);
 		return;
 	case 0x12:
-		leftover_y = football_player_states_ADDRESS;
 		football_player_defeated(object);
 		return;
 	case 0x14:
@@ -201,8 +194,7 @@ void football_player_start(struct object *object)
 	object->football_player.hurt_pose = 0x14u;
 	object->entrance_pending = 0x14u;
 	ram.object_group_count = 0u;
-	leftover_y = football_player_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &marker, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &marker, &ignored16_2, &slot_found, football_player_child_ADDRESS);
 	ram.stage_kept_object = ADDRESS(marker);
 }
 
@@ -217,7 +209,6 @@ void football_player_wait_cue(struct object *object)
 	object->z = 0u;
 	object->attributes = 0u;
 	object->entrance_pending = 0u;
-	leftover_y = 0x514u;
 }
 
 /* After its wait, marks the boss entering and starts its entrance animation */
@@ -231,7 +222,6 @@ void football_player_appear(struct object *object)
 		return;
 	ram.boss_arrived = 1u;
 	object->football_player.charge_wait = 0x86u - ram.rank - ram.rank;
-	leftover_y = 0x600u;
 	stage_boss_set_state(object, 0x600u, 0x83u);
 }
 
@@ -822,7 +812,6 @@ void football_player_hurt_pose_wait(struct object *object, struct object *hitter
 	if (wait == 1u)
 	{
 		object->football_player.charge_wait = 0x86u - ram.rank - ram.rank;
-		leftover_y = 0x600u;
 		stage_boss_set_state(object, 0x600u, 0x83u);
 		return;
 	}
@@ -876,7 +865,6 @@ void football_player_knocked_back(struct object *object)
 	landed = stage_boss_move_on_screen(object);
 	if (landed == 0u)
 		return;
-	leftover_y = 0x600u;
 	stage_boss_set_state(object, 0x600u, 0x83u);
 }
 
@@ -896,7 +884,6 @@ void football_player_knocked_out(struct object *object)
 			object->football_player.phase = 0x12u;
 			object->football_player.wait = 0x78u;
 			vector_queue_sound(0x3F3Au);
-			leftover_y = 0x1278u;
 			return;
 		}
 	}
@@ -923,7 +910,6 @@ void football_player_check_hit(struct object *object, struct object *hitter)
 {
 	uint32_t not_hit = 0, beaten = 0;
 
-	leftover_y = football_player_beaten_vitality_ADDRESS;
 	stage_boss_check_hit(object, football_player_beaten_vitality_ADDRESS, &hitter, &not_hit, &beaten);
 	if (not_hit)
 		return;
@@ -932,22 +918,19 @@ void football_player_check_hit(struct object *object, struct object *hitter)
 		vector_queue_sound(0u);
 		vector_queue_sound_unless_attract(0x9800u);
 		stage_boss_set_state(object, 0x1178u, 0x8Fu);
-		leftover_y = 0x400u;
-		stage_boss_knock_away(object, 0x600u);
+		stage_boss_knock_away(object, 0x600u, 0x400u);
 		return;
 	}
 	ram.palette_request_kind = 2u;
 	vector_palette_request(ADDRESS(hitter), 0xEu);
 	if ((uint8_t)(object->football_player.flinch_health - object->vitality) <= 8u)
 	{
-		leftover_y = 0xF06u;
 		stage_boss_set_state(object, 0xF06u, 0x8Du);
 		return;
 	}
 	object->football_player.flinch_health = object->vitality;
 	stage_boss_set_state(object, 0x1006u, 0x8Eu);
-	leftover_y = 0x400u;
-	stage_boss_knock_away(object, 0x600u);
+	stage_boss_knock_away(object, 0x600u, 0x400u);
 	object->z = (object->z & 0xFF00u) | ((uint8_t)object->z + 1u & 0xFFu);
 	football_player_knocked_back(object);
 }

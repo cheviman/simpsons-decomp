@@ -385,7 +385,6 @@ void wrestler_walk(struct object *object)
 	if (object->animation != 0u)
 		wrestler_set_animation(object, 1u, &ignored16, &action_started);
 	wrestler_aim(object);
-	leftover_y = wrestler_speeds_by_rank_ADDRESS;
 	heading = (object->wrestler.side_direction << 8) | wrestler_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 	wrestler_face_target(object);
@@ -626,17 +625,14 @@ void wrestler_idle_end(struct object *object, uint16_t nearest)
 /* The wrestler waits while its target is down, then stands (no scenario reaches it). */
 void wrestler_wait_target_up(struct object *object)
 {
-	struct object *boss = NULL, *target_player = NULL;
+	struct object *target_player = NULL;
 
-	boss = OBJECT(leftover_y);
-	target_player = OBJECT(boss->wrestler.target);
+	target_player = OBJECT(object->wrestler.target);
 	if ((int8_t)target_player->state >= 0)
 	{
-		leftover_y = ADDRESS(target_player);
 		wrestler_stand(object);
 		return;
 	}
-	leftover_y = ADDRESS(target_player);
 }
 
 /* The wrestler: when hit, takes the hit. */
@@ -754,11 +750,9 @@ void wrestler_pick_target(struct object *object, struct object *nearest)
 	{
 		object->wrestler.target_wait = 0x40u;
 		object->wrestler.target = ADDRESS(nearest);
-		leftover_y = ADDRESS(target_player);
 		return;
 	}
 	object->wrestler.target_wait--;
-	leftover_y = ADDRESS(target_player);
 }
 
 /* The wrestler: the direction to the side of its target (field 2D) and to the target itself (2E). */

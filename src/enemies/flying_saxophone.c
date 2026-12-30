@@ -221,7 +221,7 @@ void flying_saxophone_volley(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0, shots_left = 0;
 
 	flying_saxophone_bob(object);
@@ -245,8 +245,7 @@ void flying_saxophone_volley(struct object *object)
 		return;
 	}
 	object->animation = 0x95u;
-	leftover_y = flying_saxophone_volley_shots[object->flying_saxophone.shots_left & 3u];
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, flying_saxophone_volley_shots[object->flying_saxophone.shots_left & 3u]);
 	flying_saxophone_next_throw_wait(object);
 }
 
@@ -262,7 +261,7 @@ void flying_saxophone_single_throw(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0, shots_left = 0;
 
 	flying_saxophone_bob(object);
@@ -284,8 +283,7 @@ void flying_saxophone_single_throw(struct object *object)
 		return;
 	}
 	object->animation = 0x90u;
-	leftover_y = flying_saxophone_single_shots[object->flying_saxophone.shots_left & 1u];
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, flying_saxophone_single_shots[object->flying_saxophone.shots_left & 1u]);
 	flying_saxophone_next_throw_wait(object);
 }
 

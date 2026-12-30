@@ -471,8 +471,7 @@ void woman_in_green_carrier_pick_up(struct object *object)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *child = OBJECT(0u);
 
-	leftover_y = woman_in_green_carrier_pick_up_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, woman_in_green_carrier_pick_up_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		object->state = 0xFEu;

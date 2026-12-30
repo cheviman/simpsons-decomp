@@ -74,8 +74,8 @@ follow what the bus writes under them, and there is one place for each of the 65
 and two pointers to one address are the same pointer. A port of the board that answers when it is read (the inputs, the
 sound's) reads 0 through a pointer.
 
-What the registers carry from a routine to a later one (`leftover_y`) stays a 16-bit value: it is not always a record's
-address.
+What a routine leaves in a register for one it calls is a parameter of that one, a 16-bit value where it is not always a
+record's address.
 
 ## Where the change is made
 

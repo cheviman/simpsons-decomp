@@ -222,15 +222,13 @@ void robot_punch_first_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	leftover_y = robot_punch_first_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, robot_punch_first_hit_box_ADDRESS);
 }
 
 /* Gives the robot back its plain hit box. */
 void robot_punch_recover(struct object *object)
 {
-	leftover_y = robot_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, robot_body_box_ADDRESS);
 	object->action_step++;
 	robot_punch_second_hit(object);
 }
@@ -241,15 +239,13 @@ void robot_punch_second_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	leftover_y = robot_punch_second_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, robot_punch_second_hit_box_ADDRESS);
 }
 
 /* Gives the robot back its plain hit box again. */
 void robot_punch_recover_again(struct object *object)
 {
-	leftover_y = robot_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, robot_body_box_ADDRESS);
 	object->action_step++;
 	robot_attack_end_with_animation(object);
 }
@@ -311,14 +307,13 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 	if (animation_frame == 6u || animation_frame == 0xEu)
 		vector_queue_sound(0x2300u);
 	spark_record = robot_sparks_by_frame_9d[(int8_t)(object->frame << 1) / 2];
-	leftover_y = spark_record;
 	if ((int16_t)spark_record < 0)
 	{
 		if (object->animation_flags & 1u)
 			object->action_step++;
 		return child;
 	}
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, spark_record);
 	if (object->animation_flags & 1u)
 		object->action_step++;
 	return child;
@@ -354,14 +349,13 @@ struct object *robot_shock_92_sparks(struct object *object, struct object *child
 	if (object->frame == 6u)
 		vector_queue_sound(0x2300u);
 	spark_record = robot_sparks_by_frame_92[(int8_t)(object->frame << 1) / 2];
-	leftover_y = spark_record;
 	if ((int16_t)spark_record < 0)
 	{
 		if (object->animation_flags & 1u)
 			object->action_step++;
 		return child;
 	}
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, spark_record);
 	if (object->animation_flags & 1u)
 		object->action_step++;
 	return child;
@@ -397,9 +391,8 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 	if (object->frame == 6u)
 		vector_queue_sound(0x2300u);
 	spark_record = robot_sparks_by_frame_91[(int8_t)(object->frame << 1) / 2];
-	leftover_y = spark_record;
 	if ((int16_t)spark_record >= 0)
-		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
+		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, spark_record);
 	if (object->animation_flags & 1u)
 		object->action_step++;
 	return ADDRESS(child);
@@ -443,8 +436,7 @@ void robot_hit_land(struct object *object)
 	uint32_t landed = 0;
 
 	robot_flash(object);
-	leftover_y = object->hit_box;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, object->hit_box);
 	vector_queue_sound(0x6300u);
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
@@ -486,8 +478,7 @@ void robot_hit_choose_action(struct object *object)
 {
 	uint8_t hit_index = 0;
 
-	leftover_y = object->hit_box;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, object->hit_box);
 	if (object->animation_flags & 1u)
 	{
 		object->flags = 0xC4u;
@@ -536,7 +527,7 @@ void robot_put_in_pieces(struct object *object)
 {
 	struct object *ignored_object = NULL;
 	uint32_t slot_found = 0;
-	uint16_t child_record = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t child_record = 0, ignored16_2 = 0;
 	uint8_t pieces_before = 0;
 
 	vector_queue_sound(0x6E00u);
@@ -544,15 +535,13 @@ void robot_put_in_pieces(struct object *object)
 	child_record = robot_piece_children_ADDRESS;
 	do
 	{
-		leftover_y = child_record;
-		vector_spawn_child(object, &child_record, &ignored_object, &ignored16_2, &slot_found);
+		vector_spawn_child(object, &child_record, &ignored_object, &ignored16_2, &slot_found, child_record);
 		if (slot_found == 0u)
 			break;
 		child_record += 8u;
 		pieces_before = ram.robot_pieces_left;
 		ram.robot_pieces_left = pieces_before - 1u;
 	} while (pieces_before != 1u);
-	leftover_y = child_record;
 }
 
 /* Starts the robot's launch with a sound. */
@@ -575,7 +564,6 @@ uint16_t robot_launch_part_release(struct object *object, uint16_t steps)
 	object->flags = 0xC0u;
 	object->action_step++;
 	object->timer = 0x80u;
-	leftover_y = robot_launch_part_release_child_ADDRESS;
 	spawn_list_2_child(object, robot_launch_part_release_child_ADDRESS, &part, &child_placed);
 	return ADDRESS(part);
 }

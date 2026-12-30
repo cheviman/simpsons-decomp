@@ -79,14 +79,10 @@ uint16_t enemy_hurt_start(struct object *object, uint16_t hurt_step_table)
 /* Once the hit animation has run, gives the enemy its hit box back and sends it back to its state 2. */
 void enemy_hurt_recover(struct object *object)
 {
-	uint16_t box = 0;
-
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->flags = 0xC0u;
-	leftover_y = object->hit_box;
-	box = (uint16_t)leftover_y;
-	set_hit_box(object, box);
+	set_hit_box(object, object->hit_box);
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -177,16 +173,13 @@ void enemy_hurt_fall(struct object *object)
 /* After its time down, the knocked enemy gets up (animation 8F) with its hit box back. */
 void enemy_hurt_get_up(struct object *object)
 {
-	uint16_t box = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	leftover_y = object->hit_box;
-	box = (uint16_t)leftover_y;
-	set_hit_box(object, box);
+	set_hit_box(object, object->hit_box);
 	object->flags = 0xC0u;
 	object->animation = 0x8Fu;
 	object->action_step = 1u;

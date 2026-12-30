@@ -426,7 +426,6 @@ void krusty_balloon_chase(struct object *object)
 	if (object->animation != 1u)
 		krusty_balloon_set_animation(object, 1u);
 	krusty_balloon_aim(object);
-	leftover_y = krusty_balloon_speeds_by_rank_ADDRESS;
 	heading = (object->krusty_balloon.direction << 8) | krusty_balloon_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 }
@@ -871,11 +870,9 @@ void krusty_balloon_keep_target(struct object *object, struct object *target)
 	{
 		object->krusty_balloon.target_time = 0x40u;
 		object->krusty_balloon.target = ADDRESS(target);
-		leftover_y = ADDRESS(target_player);
 		return;
 	}
 	object->krusty_balloon.target_time--;
-	leftover_y = ADDRESS(target_player);
 }
 
 /* Throws a shot (list 1 type 31, or list 2 type 10 when list 1 is full) from its place, rising, with
@@ -955,7 +952,6 @@ void krusty_balloon_throw_spread(struct object *object, uint32_t side_high_bit)
 	object->x_speed = spread_x_speed;
 	spread_y_speed = 0u - (krusty_balloon_throw_z_speeds[ram.random_number & 7u] + ram.random_number);
 	object->y_speed = spread_y_speed;
-	leftover_y = krusty_balloon_throw_z_speeds_ADDRESS;
 }
 
 /* Runs its squash step (field 35); carry set once the four steps are done. */
@@ -1117,7 +1113,6 @@ void krusty_balloon_hit(struct object *object)
 		}
 	}
 	object->krusty_balloon.hits = 0u;
-	leftover_y = krusty_balloon_fly_off_chances_by_rank_ADDRESS;
 	if (ram.random_number <= krusty_balloon_fly_off_chances_by_rank[ram.rank >> 1])
 	{
 		krusty_balloon_set_animation(object, 0u);

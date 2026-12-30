@@ -11,13 +11,6 @@
  */
 #include "game.h"
 
-/* what the code carries in its registers (game.h) */
-uint16_t leftover_y = 0u;
-
-/* the same, for the runtime to put back what it found there after each of the frame's two routines */
-uint16_t *const game_context[] = { &leftover_y };
-const size_t game_context_count = 1;
-
 /* the start: it does not come back */
 void game_entry(void)
 {

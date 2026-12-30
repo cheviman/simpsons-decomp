@@ -94,7 +94,6 @@ uint16_t shaken_object_land(struct object *object, uint16_t states)
 	{
 		object->type = 1;
 		object->state = 0u;
-		leftover_y = shaken_object_land_child_ADDRESS;
 		spawn_list_2_child(object, shaken_object_land_child_ADDRESS, &chaser, &landed);
 		return ADDRESS(chaser);
 	}
@@ -137,7 +136,7 @@ uint16_t shaking_scenery_start(struct object *object)
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
 	uint8_t start_animation = 0, variant = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, object_16_animation_run = 0, pattern_start = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0, object_16_animation_run = 0, pattern_start = 0;
 	uint8_t masked_parameter = 0;
 	uint16_t pattern = 0, kind = 0, first = 0, third = 0, old_y = 0, new_y = 0;
 
@@ -155,18 +154,14 @@ uint16_t shaking_scenery_start(struct object *object)
 		object->parameter = masked_parameter;
 		if (masked_parameter != 1u)
 		{
-			leftover_y = shaking_scenery_child_4_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, shaking_scenery_child_4_ADDRESS);
 			variant = 2u;
 		}
 		else
 		{
-			leftover_y = shaking_scenery_child_1_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
-			leftover_y = shaking_scenery_child_2_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
-			leftover_y = shaking_scenery_child_3_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, shaking_scenery_child_1_ADDRESS);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, shaking_scenery_child_2_ADDRESS);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, shaking_scenery_child_3_ADDRESS);
 			variant = 0u;
 		}
 	}
@@ -329,12 +324,10 @@ struct object *shaking_scenery_drop_bit(struct object *object)
 	object->action++;
 	if (object->kind != 0xFu)
 	{
-		leftover_y = shaking_scenery_bit_2_ADDRESS;
-		vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found);
+		vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found, shaking_scenery_bit_2_ADDRESS);
 		return dropped_bit;
 	}
-	leftover_y = shaking_scenery_bit_1_ADDRESS;
-	vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found, shaking_scenery_bit_1_ADDRESS);
 	return dropped_bit;
 }
 
@@ -362,15 +355,13 @@ struct object *shaking_scenery_drop_food(struct object *object)
 	uint8_t food_left = 0;
 	struct object *hit_by = NULL;
 
-	leftover_y = shaking_scenery_drop_food_child_ADDRESS;
-	vector_spawn_child(object, &food_data, &food, &ignored16, &slot_found);
+	vector_spawn_child(object, &food_data, &food, &ignored16, &slot_found, shaking_scenery_drop_food_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		vector_queue_sound(0x1C00u);
 		object->animation = object->shaking_scenery.standing_animation + 1u;
 		object->timer = 0x20u;
 		object->action++;
-		leftover_y = food_data;
 		return food;
 	}
 	food_data = object->shaking_scenery.pattern;
@@ -391,7 +382,6 @@ struct object *shaking_scenery_drop_food(struct object *object)
 	object->animation = object->shaking_scenery.standing_animation + 1u;
 	object->timer = 0x20u;
 	object->action++;
-	leftover_y = food_data;
 	return food;
 }
 

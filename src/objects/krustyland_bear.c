@@ -140,16 +140,14 @@ uint16_t caged_gorilla_idle(struct object *object, uint16_t states)
 /* Hit: takes its hit hit box. */
 void caged_gorilla_hit(struct object *object)
 {
-	leftover_y = caged_gorilla_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, caged_gorilla_hit_box_ADDRESS);
 	object->state++;
 }
 
 /* Takes its standing hit box back and waits 128 frames. */
 void caged_gorilla_hit_wait(struct object *object)
 {
-	leftover_y = caged_gorilla_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, caged_gorilla_body_box_ADDRESS);
 	object->timer = 0x80u;
 	object->state++;
 }

@@ -154,16 +154,14 @@ void one_eared_rabbit_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	leftover_y = one_eared_rabbit_strike_hit_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, one_eared_rabbit_strike_hit_box_ADDRESS);
 	object->action_step++;
 }
 
 /* Takes its body's hit box back and waits for the animation's end. */
 void one_eared_rabbit_strike_recover(struct object *object)
 {
-	leftover_y = one_eared_rabbit_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, one_eared_rabbit_body_box_ADDRESS);
 	object->action_step++;
 	one_eared_rabbit_strike_end(object);
 }

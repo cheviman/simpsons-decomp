@@ -57,11 +57,10 @@ void stage_boss_clear_airborne(struct object *object)
 }
 
 /* Throws the boss up and away from its attacker or the screen's edge, and marks it in the air */
-void stage_boss_knock_away(struct object *object, uint16_t z_speed)
+void stage_boss_knock_away(struct object *object, uint16_t z_speed, uint16_t knock_speed)
 {
 	uint32_t no_floor = 0;
 	uint16_t floor_cell = 0, x_place = 0;
-	uint16_t knock_speed = 0;
 
 	object->z_speed = z_speed;
 	vector_floor_ahead_x(object, &floor_cell, &no_floor);
@@ -74,28 +73,24 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 		{
 			if ((int16_t)x_place > 0xE0)
 			{
-				knock_speed = leftover_y;
 				knock_speed = -knock_speed;
-				leftover_y = knock_speed;
-				object->x_speed = leftover_y;
+				object->x_speed = knock_speed;
 				stage_boss_set_airborne(object);
 				return;
 			}
 			x_place = object->x;
 			if ((int16_t)x_place < 0x78)
 			{
-				if ((int16_t)leftover_y >= 0)
+				if ((int16_t)knock_speed >= 0)
 				{
-					object->x_speed = leftover_y;
+					object->x_speed = knock_speed;
 					stage_boss_set_airborne(object);
 					return;
 				}
-				if ((int16_t)leftover_y < 0)
+				if ((int16_t)knock_speed < 0)
 				{
-					knock_speed = leftover_y;
 					knock_speed = -knock_speed;
-					leftover_y = knock_speed;
-					object->x_speed = leftover_y;
+					object->x_speed = knock_speed;
 					stage_boss_set_airborne(object);
 					return;
 				}
@@ -104,57 +99,47 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 			{
 				if ((OBJECT(object->hit_by)->attributes & 0x40u) == 0u)
 				{
-					object->x_speed = leftover_y;
+					object->x_speed = knock_speed;
 					stage_boss_set_airborne(object);
 					return;
 				}
-				knock_speed = leftover_y;
 				knock_speed = -knock_speed;
-				leftover_y = knock_speed;
-				object->x_speed = leftover_y;
+				object->x_speed = knock_speed;
 				stage_boss_set_airborne(object);
 				return;
 			}
-			if ((int16_t)leftover_y >= 0)
+			if ((int16_t)knock_speed >= 0)
 			{
-				knock_speed = leftover_y;
 				knock_speed = -knock_speed;
-				leftover_y = knock_speed;
-				object->x_speed = leftover_y;
+				object->x_speed = knock_speed;
 				stage_boss_set_airborne(object);
 				return;
 			}
-			if ((int16_t)leftover_y < 0)
+			if ((int16_t)knock_speed < 0)
 			{
-				object->x_speed = leftover_y;
+				object->x_speed = knock_speed;
 				stage_boss_set_airborne(object);
 				return;
 			}
 			if ((OBJECT(object->hit_by)->attributes & 0x40u) != 0u)
-			{
-				knock_speed = leftover_y;
 				knock_speed = -knock_speed;
-				leftover_y = knock_speed;
-			}
-			object->x_speed = leftover_y;
+			object->x_speed = knock_speed;
 			stage_boss_set_airborne(object);
 			return;
 		}
 	}
 	if ((int16_t)x_place < 0x78)
 	{
-		if ((int16_t)leftover_y >= 0)
+		if ((int16_t)knock_speed >= 0)
 		{
-			object->x_speed = leftover_y;
+			object->x_speed = knock_speed;
 			stage_boss_set_airborne(object);
 			return;
 		}
-		if ((int16_t)leftover_y < 0)
+		if ((int16_t)knock_speed < 0)
 		{
-			knock_speed = leftover_y;
 			knock_speed = -knock_speed;
-			leftover_y = knock_speed;
-			object->x_speed = leftover_y;
+			object->x_speed = knock_speed;
 			stage_boss_set_airborne(object);
 			return;
 		}
@@ -163,39 +148,31 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 	{
 		if ((OBJECT(object->hit_by)->attributes & 0x40u) == 0u)
 		{
-			object->x_speed = leftover_y;
+			object->x_speed = knock_speed;
 			stage_boss_set_airborne(object);
 			return;
 		}
-		knock_speed = leftover_y;
 		knock_speed = -knock_speed;
-		leftover_y = knock_speed;
-		object->x_speed = leftover_y;
+		object->x_speed = knock_speed;
 		stage_boss_set_airborne(object);
 		return;
 	}
-	if ((int16_t)leftover_y >= 0)
+	if ((int16_t)knock_speed >= 0)
 	{
-		knock_speed = leftover_y;
 		knock_speed = -knock_speed;
-		leftover_y = knock_speed;
-		object->x_speed = leftover_y;
+		object->x_speed = knock_speed;
 		stage_boss_set_airborne(object);
 		return;
 	}
-	if ((int16_t)leftover_y < 0)
+	if ((int16_t)knock_speed < 0)
 	{
-		object->x_speed = leftover_y;
+		object->x_speed = knock_speed;
 		stage_boss_set_airborne(object);
 		return;
 	}
 	if ((OBJECT(object->hit_by)->attributes & 0x40u) != 0u)
-	{
-		knock_speed = leftover_y;
 		knock_speed = -knock_speed;
-		leftover_y = knock_speed;
-	}
-	object->x_speed = leftover_y;
+	object->x_speed = knock_speed;
 	stage_boss_set_airborne(object);
 }
 
@@ -344,7 +321,6 @@ uint32_t stage_boss_settle(struct object *object, uint16_t z)
 	}
 	object->z = z;
 	z_speed = object->z_speed;
-	leftover_y = z_speed;
 	if (z_speed != 0u)
 	{
 		object->z_speed = 0;
@@ -642,7 +618,6 @@ void stage_boss_set_hit_box(struct object *object, uint16_t box)
 	object->box_height = (uint8_t)(height >> 8);
 	object->box_dx = (uint8_t)height;
 	object->box_dz = height >> 8;
-	leftover_y = box_rest;
 }
 
 /* Unused: faces the way it moves in x, restarting its animation when it turns. */

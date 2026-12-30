@@ -157,7 +157,6 @@ struct object *zombie_grab_reach(struct object *object)
 					object->points = (object->points & 0x8Fu) | target_player_bits;
 					object->animation = grabbing_zombie_hold_animations[target_player->shadow_player >> 4] | 0x80u;
 					object->action_step++;
-					leftover_y = grabbing_zombie_hold_animations_ADDRESS;
 					return target_player;
 				}
 			}

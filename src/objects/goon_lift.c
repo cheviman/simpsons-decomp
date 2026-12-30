@@ -16,17 +16,15 @@ uint16_t goon_lift_setup(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *part = OBJECT(0u);
 
 	vector_object_setup(object, goon_lift_object_setup_ADDRESS);
 	object->flags = 4u;
 	object->attributes = 0x20u;
 	object->state++;
-	leftover_y = goon_lift_part_child_1_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
-	leftover_y = goon_lift_part_child_2_ADDRESS;
-	vector_spawn_child(object, &ignored16, &part, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, goon_lift_part_child_1_ADDRESS);
+	vector_spawn_child(object, &ignored16, &part, &ignored16_3, &slot_found, goon_lift_part_child_2_ADDRESS);
 	return ADDRESS(part);
 }
 
@@ -35,7 +33,7 @@ uint16_t goon_lift_arrive(struct object *object, uint16_t states)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
+	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *goon = OBJECT(0u);
 	uint16_t lift_x = 0;
 
@@ -46,10 +44,8 @@ uint16_t goon_lift_arrive(struct object *object, uint16_t states)
 	object->z_speed = -0x100;
 	object->timer = 0x60u;
 	object->state++;
-	leftover_y = goon_lift_goon_1_ADDRESS;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
-	leftover_y = goon_lift_goon_2_ADDRESS;
-	vector_spawn_child(object, &ignored16, &goon, &ignored16_3, &slot_found);
+	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, goon_lift_goon_1_ADDRESS);
+	vector_spawn_child(object, &ignored16, &goon, &ignored16_3, &slot_found, goon_lift_goon_2_ADDRESS);
 	return ADDRESS(goon);
 }
 

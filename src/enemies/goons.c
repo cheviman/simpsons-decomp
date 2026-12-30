@@ -1274,8 +1274,7 @@ void goon_descent_set_up(struct object *object)
 	uint16_t start_x = 0, x_speed = 0;
 
 	vector_goon_setup(object);
-	leftover_y = goon_descent_child_ADDRESS;
-	vector_spawn_child(object, &ignored16, &balloon, &ignored16_2, &slot_found);
+	vector_spawn_child(object, &ignored16, &balloon, &ignored16_2, &slot_found, goon_descent_child_ADDRESS);
 	if (slot_found == 0u)
 	{
 		object->timer = 0u;
@@ -1362,8 +1361,7 @@ void hat_goon_run_across_set_up(struct object *object)
 	hat_goon_set_up(object);
 	object->parameter = 0u;
 	object->state++;
-	leftover_y = hat_goon_entrance_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, hat_goon_entrance_box_ADDRESS);
 }
 
 /* Its entrance (state 1): runs its step and takes the floor's priority and height under it. */
@@ -1480,16 +1478,13 @@ void shovel_goon_rush_in_swing(struct object *object)
 	{
 		if ((object->timer & 3u) != 0u)
 		{
-			leftover_y = goon_entrance_body_box_ADDRESS;
-			vector_set_hit_box(object);
+			vector_set_hit_box(object, goon_entrance_body_box_ADDRESS);
 			return;
 		}
-		leftover_y = shovel_goon_rush_in_swing_box_ADDRESS;
-		vector_set_hit_box(object);
+		vector_set_hit_box(object, shovel_goon_rush_in_swing_box_ADDRESS);
 		return;
 	}
-	leftover_y = goon_entrance_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, goon_entrance_body_box_ADDRESS);
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -1704,8 +1699,7 @@ void hat_goon_waiting_show(struct object *object)
 		object->action_step++;
 		return;
 	}
-	leftover_y = hat_goon_entrance_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, hat_goon_entrance_box_ADDRESS);
 	object->animation = 0xA2u;
 	object->action_step++;
 }
@@ -1734,8 +1728,7 @@ void hat_goon_waiting_step_forward(struct object *object)
 {
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	leftover_y = goon_entrance_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, goon_entrance_body_box_ADDRESS);
 	object->animation = 0x91u;
 	object->x_speed = 0x100;
 	object->y_speed = -0x100;
@@ -2771,7 +2764,6 @@ void goon_bomb_run_in_throw(struct object *object)
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	leftover_y = goon_bomb_run_in_throw_child_ADDRESS;
 	spawn_list_2_child(object, goon_bomb_run_in_throw_child_ADDRESS, &ignored16, &child_placed);
 	object->action_step++;
 }
@@ -2893,8 +2885,7 @@ void goon_from_below_set_up(struct object *object)
 	object->parameter = 0u;
 	object->z = 0xFF80u;
 	vector_goon_setup(object);
-	leftover_y = goon_from_below_entrance_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, goon_from_below_entrance_box_ADDRESS);
 	object->attributes = 0x20u;
 	object->animation = 0x86u;
 	object->floor_z = 0u;
@@ -2953,8 +2944,7 @@ void goon_from_below_land(struct object *object)
 	if (landed == 0u)
 		return;
 	object->flags = 0xC0u;
-	leftover_y = goon_from_below_body_box_ADDRESS;
-	vector_set_hit_box(object);
+	vector_set_hit_box(object, goon_from_below_body_box_ADDRESS);
 	vector_choose_nearest_player(object);
 	object->state = 2u;
 }

@@ -157,7 +157,6 @@ void belly_dancer_thrower_throw(struct object *object)
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	leftover_y = belly_dancer_thrower_throw_child_ADDRESS;
 	spawn_list_2_child(object, belly_dancer_thrower_throw_child_ADDRESS, &ignored16, &child_placed);
 	object->state++;
 	belly_dancer_thrower_follow_through(object);

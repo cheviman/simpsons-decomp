@@ -1303,13 +1303,10 @@ uint16_t bonus_1_zoom_players(void)
 /* The bonuses' introduction: runs the camera's pan by its step; carry when it is over. */
 uint32_t bonus_pan(void)
 {
-	uint16_t player_counters = 0;
-
 	switch (ram.step_subphase & 0x7Fu)
 	{
 	case 0:
-		player_counters = (uint16_t)leftover_y;
-		return bonus_pan_start(PLAYER_COUNTERS(player_counters));
+		return bonus_pan_start(PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[3])->counters));
 	case 1:
 		return bonus_pan_up();
 	}
@@ -1444,8 +1441,7 @@ void bonus_title_show(uint16_t default_object, uint8_t bonus_number)
 	bonus_index = bonus_number;
 	bonus_number += 0x1Au;
 	title_object = ADDRESS(bonus_put_placement(OBJECT(default_object), bonus_number));
-	leftover_y = title_object;
-	OBJECT(leftover_y)->flags = 0x80u;
+	OBJECT(title_object)->flags = 0x80u;
 	voice = bonus_intro_sounds[bonus_index & 0x7Fu];
 	vector_queue_sound(voice);
 	ram.bonus_title_step++;
