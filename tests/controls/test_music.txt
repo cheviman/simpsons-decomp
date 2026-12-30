@@ -1,11 +1,11 @@
 # The test mode's music check: the attack button plays the next music, 48 of them,
 # 240 frames each
 700 press service 10
-900 press down1 6
-960 press down1 6
-1020 press down1 6
-1080 press down1 6
-1140 press attack1 6
+900 press down1 8
+960 press down1 8
+1020 press down1 8
+1080 press down1 8
+1140 press attack1 8
 1200 press attack1 4    # the next music
 1440 press attack1 4    # the next music
 1680 press attack1 4    # the next music

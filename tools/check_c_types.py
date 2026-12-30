@@ -1130,7 +1130,10 @@ def check_layout(orders, folder, report):
                    f"is {leaf.kind}, symbols.txt says {kind}{f'[{count}]' if count else ''} ({order})")
 
     # the work RAM's variables (but the ones only the functions of board/ read: the profile's BOARD_CALLS)
-    gone = getattr(game_profile, "BOARD_CALLS", {}).get("gone", ())
+    # (the variables only the functions apart have: board/board.h names them)
+    board = Path(folder) / "board" / "board.h"
+    gone = set(re.findall(r"^#define (\w+) \(.*\bmemory_(?:byte|at)\(", board.read_text(encoding="ascii"), re.M)
+               if board.exists() else ())
     wanted = {}    # name -> (address, kind, count)
     def variable(name, address, kind, count=None):
         if ram_offset(address) is not None:

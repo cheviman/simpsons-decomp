@@ -24,9 +24,13 @@ void game_sound_reset(uint32_t rate, uint64_t time);
 /* An order and its argument, given at 'time' (one that still waits to be taken gives way to it) */
 void game_sound_command(uint8_t command, uint8_t argument, uint64_t time);
 
-/* What there is at 'time' of the last order that is answered: its answer, and the argument it came with */
-uint8_t game_sound_answer(uint64_t time);
-uint8_t game_sound_echo(uint64_t time);
+/* The engine at 'time', the command that waits taken on the way */
+void game_sound_catch_up(uint64_t time);
+
+/* Who wants to know of the orders (F0 up) as they are taken, NULL for no one. What it gives is the time from which the
+   next command is taken, 0 for the usual. The translation scaffold's (runtime/src/scaffold_sound.h) */
+typedef uint64_t (*game_sound_listener)(uint8_t command, uint8_t argument, uint64_t time);
+extern game_sound_listener game_sound_order_taken;
 
 /* The sound up to 'time': the samples since the last call (left, right interleaved), good until the next one */
 const int16_t *game_sound_end_frame(uint64_t time, size_t *count);

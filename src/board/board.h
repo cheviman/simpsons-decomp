@@ -66,13 +66,64 @@ void take_interrupts(void);
 #define tile_chip_layer_b_y 0x380Cu
 #define tile_chip_layer_b_x 0x3A00u
 
-/* the game's copies of what it wrote to two of them, which only these functions read */
+/* variables of the work RAM only these functions have */
 #define board_control (*memory_byte(0x480Fu))
 #define sprite_chip_control (*memory_byte(0x4855u))
+#define tile_rom_pages_left (*memory_byte(0x48E8u))
+#define colour_blocks_left (*memory_byte(0x48F0u))
+#define eeprom_test_address (*memory_byte(0x48F0u))
+#define hex_colour (*memory_byte(0x48F0u))
+#define ramp_colours_left (*memory_byte(0x48F0u))
+#define result_letters_left (*memory_byte(0x48F0u))
+#define sprite_rom_passes_left (*memory_byte(0x48F0u))
+#define test_coin_bits (*memory_byte(0x48F0u))
+#define colour_block_rows_left (*memory_byte(0x48F1u))
+#define ramp_rows_left (*memory_byte(0x48F1u))
+#define test_io_unread_byte (*memory_byte(0x48F1u))
+#define check_wait_loops (*memory_byte(0x48F2u))
+#define colour_block_tiles_left (*memory_byte(0x48F2u))
+#define sprite_rom_address (*(uint16_t *)memory_at(0x48F4u, 2u))
+#define sprite_rom_address_high (*memory_byte(0x48F4u))
+#define sprite_rom_address_low (*(uint16_t *)memory_at(0x48F5u, 2u))
+#define sprite_rom_address_middle (*memory_byte(0x48F5u))
+#define sprite_rom_address_bottom (*memory_byte(0x48F6u))
+#define tile_rom_address (*(uint16_t *)memory_at(0x48F8u, 2u))
+#define tile_rom_page (*memory_byte(0x48F8u))
+#define rom_sum (*(uint16_t *)memory_at(0x48FAu, 2u))
+#define test_music_number (*memory_byte(0x5915u))
+#define test_sound_number (*memory_byte(0x5916u))
+#define test_sound_timer (*memory_byte(0x5917u))
+#define rom_check_step (*memory_byte(0x5A10u))
+#define rom_check_chip (*memory_byte(0x5A11u))
+#define rom_check_tile_sums ((uint16_t *)memory_at(0x5A12u, 8u))
+#define rom_check_line (*memory_byte(0x5A1Au))
+#define rom_check_no_sound_cpu (*memory_byte(0x5A1Bu))
+#define ram_test_start (*(uint16_t *)memory_at(0x5D00u, 2u))
+#define check_failed (*memory_byte(0x5D02u))
+#define check_11f (*memory_byte(0x5D03u))
+#define check_1j (*memory_byte(0x5D04u))
+#define check_16g (*memory_byte(0x5D05u))
+#define check_16f (*memory_byte(0x5D06u))
+#define check_9g (*memory_byte(0x5D07u))
+#define check_8g (*memory_byte(0x5D08u))
+#define check_12c (*memory_byte(0x5D09u))
 
+uint32_t check_work_ram(void);
+void ram_rom_check(void);
+void set_check_colours(void);
+void print_rom_sum(uint16_t place, uint8_t bad);
 uint16_t test_ram_words(uint16_t count, uint16_t start);
 uint16_t test_ram_bytes(uint16_t count, uint16_t start);
+void add_bank_bytes(void);
+void add_fixed_bytes(uint16_t start, uint16_t count);
 void add_rom_bytes(uint16_t start, uint16_t count);
+uint16_t print_check_result(uint16_t place, uint8_t bad);
+void ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer);
+uint16_t read_sound_rom_sum(void);
+uint16_t send_sound_command_and_wait(uint16_t command);
+uint16_t eeprom_test(void);
+void eeprom_reset_settings(void);
+uint16_t eeprom_verify(void);
 uint16_t eeprom_write(uint16_t cell);
 uint16_t eeprom_read(uint8_t cell);
 void eeprom_send_unlock(void);
@@ -86,7 +137,57 @@ void eeprom_send_read(void);
 void eeprom_receive_data(void);
 void unused_eeprom_send_ones(void);
 void eeprom_delay(void);
+void vector_print_game_text(uint16_t text_number);
+void vector_ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer);
+uint16_t start_sample_rom_check(void);
+void check_sample_rom_1f(void);
+void check_sample_rom_1d(void);
+void sample_rom_check_answered(uint16_t *p_sample_check_command, uint32_t *p_answered);
+uint16_t vector_print_hex_word(uint16_t place, uint16_t value);
+void test_rom_check_page(uint16_t scroll_fraction_left);
+uint32_t test_rom_check_open(uint16_t tiles);
+void unused_test_rom_check_next_step(void);
+void test_rom_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen);
+void test_screen_check_page(uint16_t scroll_fraction_left);
+void test_screen_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen);
+void test_color_check_page(uint16_t scroll_fraction_left);
+void test_color_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen);
+void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour);
+void test_io_check_page(uint16_t scroll_fraction_left);
+void test_io_check_open(uint16_t tiles, uint16_t *p_text_number, uint32_t *p_line_chosen);
+void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen);
+uint16_t test_io_check_draw_bit(uint16_t tiles, uint8_t bit);
+void test_menu_page(uint16_t scroll_fraction_left);
+void unused_test_print_hex_word(uint16_t tiles, uint16_t printed_word);
+void test_start_buttons_page(void);
+void test_back_to_menu(void);
+uint16_t test_rom_check_step(uint16_t menu_line);
+uint16_t test_rom_check_start(void);
+uint16_t test_rom_check_sum_tiles(void);
+uint16_t test_rom_check_tiles_result(void);
+uint16_t test_rom_check_sum_sprites(void);
+uint16_t test_rom_check_6g(uint16_t menu_line);
+uint16_t test_rom_check_7g(uint16_t menu_line);
+void test_rom_check_done(void);
 void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte);
 uint16_t test_sum_sprite_rom(uint16_t sum);
+uint16_t test_check_rom_sum(uint16_t sum);
+uint16_t test_print_rom_ok(uint16_t sum, uint16_t place);
+uint16_t test_print_rom_bad(uint16_t sum, uint16_t place);
+void test_music_page(uint16_t scroll_fraction_left);
+void test_music_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_chosen);
+void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen);
+uint32_t test_music_open(uint16_t tiles);
+void test_music_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
+void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
+uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line);
+void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen);
+void test_sound_page(uint16_t scroll_fraction_left);
+void test_sound_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_chosen);
+void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen);
+uint32_t test_sound_open(uint16_t tiles);
+void test_sound_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
+void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
+uint16_t print_hex_word(uint16_t place, uint16_t value);
 
 #endif

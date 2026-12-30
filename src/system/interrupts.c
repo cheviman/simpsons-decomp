@@ -195,6 +195,7 @@ void test_mode_start(void)
 	clear_tile_layers();
 	reset_for_game();
 	fill_bytes(ADDRESS(&ram.test_mode_variables), 0u, 0xF0u);
+	ram.test_page = 0x16u;
 	ram.mode_step++;
 }
 

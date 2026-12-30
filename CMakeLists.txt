@@ -170,7 +170,7 @@ if(SIMPSONS_GENERATED)
 		${SIMPSONS_GENERATED})
 	target_include_directories(simpsons_program PUBLIC runtime/include PRIVATE ${CMAKE_SOURCE_DIR}/build/generated)
 	target_link_libraries(simpsons_program PUBLIC simpsons_board_model)
-	add_library(simpsons_game STATIC runtime/src/scaffold_game.c)
+	add_library(simpsons_game STATIC runtime/src/scaffold_game.c runtime/src/scaffold_sound.c)
 	target_link_libraries(simpsons_game PUBLIC simpsons_program simpsons_board_model simpsons_native_sound
 		simpsons_assets)
 	add_executable(simpsons_headless ports/headless/main.c)

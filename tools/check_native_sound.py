@@ -786,11 +786,11 @@ POLL, FRAME, BOARD_CLOCK = 1024, 50688, 3000000
 
 
 def ports():
-    """What the program does with its ports, on game_sound.c: asks, waits for the argument to come back, reads the answer"""
+    """What the program does with its ports, on game_sound.c and scaffold_sound.c: asks, waits for the argument to come back, reads the answer"""
     name = "the program's sound ports"
-    engine = Engine(STATE["assets"], more=(ROOT / "runtime/src/game_sound.c",))
+    engine = Engine(STATE["assets"], more=(ROOT / "runtime/src/game_sound.c", ROOT / "runtime/src/scaffold_sound.c"))
     module = engine.module
-    module.call("game_sound_reset", 48000, 0)
+    module.call("scaffold_sound_reset", 48000, 0)
     now = 100000
 
     def order(command, argument):
@@ -801,10 +801,10 @@ def ports():
         order(command, argument)
         for poll in range(1, 0x8000 * 3):
             now += POLL
-            if module.call("game_sound_echo", now) == argument:
+            if module.call("scaffold_sound_echo", now) == argument:
                 break
         waits.append(poll)
-        answers.append(module.call("game_sound_answer", now))
+        answers.append(module.call("scaffold_sound_answer", now))
     if tuple(answers) != GOOD_CHIPS:
         return name, 0, f"answers {bytes(answers).hex()}"
     # the power-on test gives up at 2000 (hex) polls
@@ -831,7 +831,7 @@ def ports():
         return name, total, f"{total} samples in 60 frames, the loudest {loudest}"
     order(0xFF, 0)
     now += FRAME
-    module.call("game_sound_answer", now)
+    module.call("game_sound_catch_up", now)
     if module.call("native_sound_song"):
         return name, total, "the order to reset leaves the song"
     return f"{name} (the first answer after {waits[0]} polls)", total, None

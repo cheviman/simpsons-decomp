@@ -11,10 +11,8 @@
  *    runs. The game's C reaches all this through game/support.h.
  *
  *    The game's time is counted in cycles of 3 MHz, those of the arcade's processor. Nothing the game does takes any:
- *    a frame's time comes when the game waits for it. But the game counts the looks it takes at the sound's answer
- *    while it waits for one, and gives up after so many: so a look takes time (CABINET_SOUND_LOOK_TIME), and the sound's
- *    answers come as the arcade's did. What little the rest took is counted where the runtime is who does it, so
- *    that a sound is asked for at the very cycle the reference asks for it.
+ *    a frame's time comes when the game waits for it. What little some of it took on the arcade is counted where the
+ *    runtime is who does it.
  */
 #ifndef GAME_CABINET_H
 #define GAME_CABINET_H
@@ -49,7 +47,6 @@ uint32_t game_coins_counted(int counter);
 #define CABINET_FRAME_TIME      50688u      /* 264 lines of 64 us: 59.19 frames a second */
 #define CABINET_FIRST_FRAME     46080u      /* the first one comes when the picture's 240 lines are over */
 #define CABINET_LOOK_TIME       16u         /* a look at the test switch, and a frame's sprites taken */
-#define CABINET_SOUND_LOOK_TIME 1024u       /* a look at one of the two bytes the sound answers with */
 
 /* The controls let go (the test switch on if 'service'), the settings from the assets, no frame and no time yet */
 void cabinet_reset(bool service);

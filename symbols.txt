@@ -397,7 +397,7 @@ field part_offset 02 dz s8
 # where the C of the 053248's functions goes (tools/decompile.py: src/PATH.c): a file line takes the functions from
 # its place up to the next file line. Provisional, but for the boot and the interrupts: a file a bank, and the fixed
 # program a file each 2000 bytes, until the functions are sorted by subject
-0786CE  file  system/boot    # the start: the screen set up, the RAM and ROM checks, the main loop that runs the jobs
+0786CE  file  system/boot    # the start: the screen set up, the memory cleared, the main loop that runs the jobs
 078F43  file  system/interrupts    # the game's own code of each frame (the inputs, the coin counters, the scrolls, the jobs) and what follows the screen's taking the sprites
 
 # ======== functions the board puts its own in place of ========
@@ -3283,7 +3283,7 @@ comment erase_big_text Blanks a text that print_big_text printed, 2 x 2 tiles a 
 # main loop: 0789BC-0789C8 bank 20's 6003 each turn, 0789CB "LDX $4942; LDD ,X; BMI" a job waiting, 0789E4 "LDX #$E3FB;
 # ASLA; JSR [A,X]" runs it by its number with B
 0786CE  func  boot
-comment boot The start: sets the screen up, tests and clears the memory, runs the EEPROM test when the test switch is held, then the RAM ROM CHECK, loads the first palettes, sets the queues, the high score table and the settings, starts the frames and runs the main loop: bank 20's background work and the jobs the queue holds, one at a time.
+comment boot The start: sets the screen up, clears the memory, loads the first palettes, sets the queues, the high score table and the settings, starts the frames and runs the main loop: bank 20's background work and the jobs the queue holds, one at a time.
 # the SWI and NMI vectors (FFFA, FFFC: 89EC), an "RTI": nothing raises them
 0789EC  func  ignore_interrupt
 comment ignore_interrupt Unused: the SWI and NMI vectors' routine; it returns at once and nothing raises them.
@@ -17287,7 +17287,7 @@ comment eeprom_test Writes every EEPROM address with its own number and reads it
 comment eeprom_reset_settings Writes the factory settings into the EEPROM
 # 05E009 "ORCC #$10", "LDA #$FB; STA $1D00", "LDX #$7580; LDA $5908; ASLA; JSR [A,X]" (0791A2)
 05E009  func  test_run_page
-comment test_run_page Runs the test mode's page
+comment test_run_page Runs the test mode's page: the options, each option's own, or the exit
 # 05E00C "LBRA $6A68": the sum (6A91) against EEPROM 7E-7F (078B1C)
 05E00C  func  eeprom_verify
 comment eeprom_verify Checks the settings' sum against the one stored: B 0 good, 3 bad
@@ -17307,7 +17307,7 @@ comment game_start_portraits Runs the game start's portraits screen and counts t
 comment test_menu_page The MANUAL TEST MENU page, by its step
 # 05E04B: test_mode_palettes (8 x BMOVE of 32 bytes), sounds off, page 0, WITH/WITHOUT START BUTTONS at 255B
 05E04B  func  test_menu_open
-comment test_menu_open Loads the test mode's palettes and prints the main menu and the start buttons' setting
+comment test_menu_open Loads the test mode's palettes, silences the sound and goes to the options' page
 # page 1 (05E09B "LDX #$60A1")
 05E09B  func  test_rom_check_page
 comment test_rom_check_page The 1 ROM CHECK page, by its step

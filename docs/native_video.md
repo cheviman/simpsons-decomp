@@ -21,7 +21,7 @@ The generated C (`src/`) calls functions by what they do (`runtime/include/game/
 | `ram.x`, `ram_at`, `byte_at`, `fill_bytes`... | its memory |
 | `coin_switches`, `player_switches`, `test_switch_held` | the controls |
 | `eeprom_read`, `eeprom_write` | the 128 bytes of settings |
-| `next_frame`, `start_frames` | the end of what there was to do in a frame |
+| `next_frame`, `start_frames`, `stop_frames` | the end of what there was to do in a frame |
 
 A port (`ports/`) sees `game/game.h` and three plain structures: the picture (`game/screen.h`), the controls
 (`game/controls.h`) and the state (`game/state.h`).
@@ -99,7 +99,7 @@ interrupt: 4 and 5 are two calls, and what the interrupted code carried from one
 - The controls are bits, 0 while pressed, as the cabinet's switches are wired: the port fills a `struct controls`.
 - The settings are 128 bytes. `eeprom_read` and `eeprom_write` read and write them at once: the signals the original sends to
   its memory chip, and its waits for it, are gone.
-- The checks of the power-on test and of the test mode answer what a board with good chips does.
+- The power-on test and the test mode's checks are not in the game: there is no board to try out.
 
 ## What stays of the board, and for whom
 

@@ -11,22 +11,6 @@
  */
 #include "game.h"
 
-/* The 7 START BUTTON page: with or without start buttons (which turns the premium start off) */
-void test_start_buttons_page(void)
-{
-	uint32_t setting_chosen = 0;
-	uint8_t choice = 0;
-	uint16_t text_and_choice = 0;
-
-	text_and_choice = 7u;
-	test_choose_setting(0x5A60u, &text_and_choice, &setting_chosen);
-	choice = (uint8_t)text_and_choice;
-	if (setting_chosen == 0u || choice == 0u)
-		return;
-	test_write_setting(0x5A62u, 0u);
-	ram.test_premium_start = 0u;
-}
-
 /* The 8 COIN/GAME OPTIONS page, by its step */
 void test_options_page(uint16_t scroll_fraction_left)
 {
@@ -35,56 +19,11 @@ void test_options_page(uint16_t scroll_fraction_left)
 
 	switch ((uint16_t)(test_options_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
 	{
-	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &line_chosen);
-		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
 		test_menu_update(&ignored16, &line_chosen);
-		return;
-	case test_rom_check_page_steps_ADDRESS:
-		test_rom_check_open(test_options_page_steps_ADDRESS);
-		return;
-	case 0x60A3u:
-		test_rom_check_run(&ignored16, &line_chosen);
-		return;
-	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(&ignored16, &line_chosen);
-		return;
-	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(&ignored16, &line_chosen);
-		return;
-	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(test_options_page_steps_ADDRESS, &ignored16, &line_chosen);
-		return;
-	case 0x617Fu:
-		test_io_check_run(&ignored16, &line_chosen);
-		return;
-	case test_music_page_steps_ADDRESS:
-		test_music_open(test_options_page_steps_ADDRESS);
-		return;
-	case 0x621Du:
-		test_music_first_choice(&ignored16, &line_chosen);
-		return;
-	case 0x621Fu:
-		test_music_choice(&scroll_fraction_left, &line_chosen);
-		return;
-	case 0x6221u:
-		test_music_replay(&ignored16, &line_chosen);
-		return;
-	case test_sound_page_steps_ADDRESS:
-		test_sound_open(test_options_page_steps_ADDRESS);
-		return;
-	case 0x6279u:
-		test_sound_first_choice(&ignored16, &line_chosen);
-		return;
-	case 0x627Bu:
-		test_sound_choice(&scroll_fraction_left, &line_chosen);
-		return;
-	case 0x627Du:
-		test_sound_replay(&ignored16, &line_chosen);
 		return;
 	case test_options_page_steps_ADDRESS:
 		test_options_open(&ignored16, &line_chosen);
@@ -347,56 +286,11 @@ void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t
 
 	switch ((uint16_t)(test_choose_setting_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
 	{
-	case test_menu_page_steps_ADDRESS:
-		test_menu_open(p_text_and_choice, &setting_chosen);
-		break;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
 		test_menu_update(p_text_and_choice, &setting_chosen);
-		break;
-	case test_rom_check_page_steps_ADDRESS:
-		setting_chosen = test_rom_check_open(test_choose_setting_steps_ADDRESS);
-		break;
-	case 0x60A3u:
-		test_rom_check_run(p_text_and_choice, &setting_chosen);
-		break;
-	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(p_text_and_choice, &setting_chosen);
-		break;
-	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(p_text_and_choice, &setting_chosen);
-		break;
-	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(test_choose_setting_steps_ADDRESS, p_text_and_choice, &setting_chosen);
-		break;
-	case 0x617Fu:
-		test_io_check_run(p_text_and_choice, &setting_chosen);
-		break;
-	case test_music_page_steps_ADDRESS:
-		setting_chosen = test_music_open(test_choose_setting_steps_ADDRESS);
-		break;
-	case 0x621Du:
-		test_music_first_choice(p_text_and_choice, &setting_chosen);
-		break;
-	case 0x621Fu:
-		test_music_choice(p_text_and_choice, &setting_chosen);
-		break;
-	case 0x6221u:
-		test_music_replay(p_text_and_choice, &setting_chosen);
-		break;
-	case test_sound_page_steps_ADDRESS:
-		setting_chosen = test_sound_open(test_choose_setting_steps_ADDRESS);
-		break;
-	case 0x6279u:
-		test_sound_first_choice(p_text_and_choice, &setting_chosen);
-		break;
-	case 0x627Bu:
-		test_sound_choice(p_text_and_choice, &setting_chosen);
-		break;
-	case 0x627Du:
-		test_sound_replay(p_text_and_choice, &setting_chosen);
 		break;
 	case test_options_page_steps_ADDRESS:
 		test_options_open(p_text_and_choice, &setting_chosen);
@@ -488,56 +382,11 @@ void test_factory_setting_page(uint16_t scroll_fraction_left)
 
 	switch ((uint16_t)(test_factory_setting_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
 	{
-	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &line_chosen);
-		return;
 	case 0x6049u:
 	case 0x60CBu:
 	case 0x60F4u:
 	case 0x62CBu:
 		test_menu_update(&ignored16, &line_chosen);
-		return;
-	case test_rom_check_page_steps_ADDRESS:
-		test_rom_check_open(test_factory_setting_page_steps_ADDRESS);
-		return;
-	case 0x60A3u:
-		test_rom_check_run(&ignored16, &line_chosen);
-		return;
-	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(&ignored16, &line_chosen);
-		return;
-	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(&ignored16, &line_chosen);
-		return;
-	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(test_factory_setting_page_steps_ADDRESS, &ignored16, &line_chosen);
-		return;
-	case 0x617Fu:
-		test_io_check_run(&ignored16, &line_chosen);
-		return;
-	case test_music_page_steps_ADDRESS:
-		test_music_open(test_factory_setting_page_steps_ADDRESS);
-		return;
-	case 0x621Du:
-		test_music_first_choice(&ignored16, &line_chosen);
-		return;
-	case 0x621Fu:
-		test_music_choice(&scroll_fraction_left, &line_chosen);
-		return;
-	case 0x6221u:
-		test_music_replay(&ignored16, &line_chosen);
-		return;
-	case test_sound_page_steps_ADDRESS:
-		test_sound_open(test_factory_setting_page_steps_ADDRESS);
-		return;
-	case 0x6279u:
-		test_sound_first_choice(&ignored16, &line_chosen);
-		return;
-	case 0x627Bu:
-		test_sound_choice(&scroll_fraction_left, &line_chosen);
-		return;
-	case 0x627Du:
-		test_sound_replay(&ignored16, &line_chosen);
 		return;
 	case test_options_page_steps_ADDRESS:
 		test_options_open(&ignored16, &line_chosen);
@@ -664,11 +513,4 @@ void test_premium_coinage_page(void)
 
 	text_and_choice = 0x15u;
 	test_choose_setting(0x5A59u, &text_and_choice, &setting_chosen);
-}
-
-/* Goes back to the main menu */
-void test_back_to_menu(void)
-{
-	ram.test_page_step = 0u;
-	ram.test_page = 0u;
 }

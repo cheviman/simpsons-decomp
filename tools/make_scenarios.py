@@ -65,6 +65,7 @@ CONTINUE_AT = 4600              # and the continue countdown runs until about 57
 BUY_IN_AT = 3000                # a coin while she plays: a life more
 SERVICE_AT = 700                # the test mode's menu opens with the test switch pressed in the attract mode
 MENU_STEP = 60                  # the frames between two moves of the menu's cursor
+MENU_PRESS = 8                  # how long each press lasts: the menu looks at the stick once every 8 frames
 
 # the game's steps (4803) and what they are
 STEPS = {
@@ -122,9 +123,9 @@ def test_page(lines, item):
     lines.append(f"{SERVICE_AT} press service 10")
     frame = SERVICE_AT + 200
     for _ in range(item - 1):
-        lines.append(f"{frame} press down1 6")
+        lines.append(f"{frame} press down1 {MENU_PRESS}")
         frame += MENU_STEP
-    lines.append(f"{frame} press attack1 6")
+    lines.append(f"{frame} press attack1 {MENU_PRESS}")
     return frame + MENU_STEP
 
 
@@ -153,7 +154,7 @@ def main():
         lines = []
         frame = test_page(lines, item)
         for press in range(8):
-            lines.append(f"{frame + 120 * press} press attack1 6    # the next one, or the page's exit")
+            lines.append(f"{frame + 120 * press} press attack1 {MENU_PRESS}    # the next one, or the page's exit")
         lines.append(f"{frame + 120 * 8 + 300} end")
         write(f"test_{name}", [f"The test mode's {name} check: {pages}, the attack button pressed in turn"], lines)
 
@@ -167,7 +168,7 @@ def main():
     for control in ("coin1", "coin2", "coin3", "coin4"):
         lines.append(f"{frame} press {control} 8")
         frame += 15
-    lines += [f"{frame + 60} press attack1 6    # the page's exit", f"{frame + 400} end"]
+    lines += [f"{frame + 60} press attack1 {MENU_PRESS}    # the page's exit", f"{frame + 400} end"]
     write("test_io", ["The test mode's I/O check: every input of the four players and the four coin slots pressed in",
                       "turn, then its exit"], lines)
 
@@ -182,8 +183,8 @@ def main():
 
     lines = []
     frame = test_page(lines, 7)
-    lines += [f"{frame} press down1 6    # with start buttons", f"{frame + MENU_STEP} press attack1 6",
-              f"{frame + 3 * MENU_STEP} press down1 6", f"{frame + 4 * MENU_STEP} press attack1 6    # the page's exit",
+    lines += [f"{frame} press down1 {MENU_PRESS}    # with start buttons", f"{frame + MENU_STEP} press attack1 {MENU_PRESS}",
+              f"{frame + 3 * MENU_STEP} press down1 {MENU_PRESS}", f"{frame + 4 * MENU_STEP} press attack1 {MENU_PRESS}    # the page's exit",
               f"{frame + 600} end"]
     write("test_start", ["The test mode's start button page: games with start buttons chosen, then its exit"], lines)
 
@@ -191,11 +192,11 @@ def main():
     frame = test_page(lines, 8)
     for _ in range(7):
         for _ in range(3):
-            lines.append(f"{frame} press right1 6    # the setting changed")
+            lines.append(f"{frame} press right1 {MENU_PRESS}    # the setting changed")
             frame += MENU_STEP
-        lines.append(f"{frame} press down1 6    # the next setting")
+        lines.append(f"{frame} press down1 {MENU_PRESS}    # the next setting")
         frame += MENU_STEP
-    lines += [f"{frame} press attack1 6    # the factory setting", f"{frame + 600} end"]
+    lines += [f"{frame} press attack1 {MENU_PRESS}    # the factory setting", f"{frame + 600} end"]
     write("test_options", ["The test mode's coin and game options: each setting changed three times, then the factory",
                            "setting chosen (the EEPROM written)"], lines)
 

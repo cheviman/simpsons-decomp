@@ -11,34 +11,13 @@
  */
 #include "game.h"
 
-/* Runs the test mode's page */
+/* Runs the test mode's page: the options, each option's own, or the exit */
 void test_run_page(uint8_t scroll_fraction_left)
 {
 	switch (ram.test_page & 0x7Fu)
 	{
 	case 0:
-		test_menu_page(scroll_fraction_left);
-		break;
-	case 1:
-		test_rom_check_page(scroll_fraction_left);
-		break;
-	case 2:
-		test_screen_check_page(scroll_fraction_left);
-		break;
-	case 3:
-		test_color_check_page(scroll_fraction_left);
-		break;
-	case 4:
-		test_io_check_page(scroll_fraction_left);
-		break;
-	case 5:
-		test_music_page(scroll_fraction_left);
-		break;
-	case 6:
-		test_sound_page(scroll_fraction_left);
-		break;
-	case 7:
-		test_start_buttons_page();
+		test_exit();
 		break;
 	case 8:
 		test_options_page(scroll_fraction_left);
@@ -81,97 +60,16 @@ void test_run_page(uint8_t scroll_fraction_left)
 		test_premium_coinage_page();
 		break;
 	case 0x16:
-		test_back_to_menu();
+		test_menu_open();
 		break;
 	}
 }
 
-/* The MANUAL TEST MENU page, by its step */
-void test_menu_page(uint16_t scroll_fraction_left)
+/* Loads the test mode's palettes, silences the sound and goes to the options' page */
+void test_menu_open(void)
 {
-	uint32_t line_chosen = 0;
-	uint16_t ignored16 = 0, setting = 0;
-
-	switch ((uint16_t)(test_menu_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
-	{
-	case test_menu_page_steps_ADDRESS:
-		test_menu_open(&ignored16, &line_chosen);
-		return;
-	case 0x6049u:
-	case 0x60CBu:
-	case 0x60F4u:
-	case 0x62CBu:
-		test_menu_update(&ignored16, &line_chosen);
-		return;
-	case test_rom_check_page_steps_ADDRESS:
-		test_rom_check_open(test_menu_page_steps_ADDRESS);
-		return;
-	case 0x60A3u:
-		test_rom_check_run(&ignored16, &line_chosen);
-		return;
-	case test_screen_check_page_steps_ADDRESS:
-		test_screen_check_draw(&ignored16, &line_chosen);
-		return;
-	case test_color_check_page_steps_ADDRESS:
-		test_color_check_draw(&ignored16, &line_chosen);
-		return;
-	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(test_menu_page_steps_ADDRESS, &ignored16, &line_chosen);
-		return;
-	case 0x617Fu:
-		test_io_check_run(&ignored16, &line_chosen);
-		return;
-	case test_music_page_steps_ADDRESS:
-		test_music_open(test_menu_page_steps_ADDRESS);
-		return;
-	case 0x621Du:
-		test_music_first_choice(&ignored16, &line_chosen);
-		return;
-	case 0x621Fu:
-		test_music_choice(&scroll_fraction_left, &line_chosen);
-		return;
-	case 0x6221u:
-		test_music_replay(&ignored16, &line_chosen);
-		return;
-	case test_sound_page_steps_ADDRESS:
-		test_sound_open(test_menu_page_steps_ADDRESS);
-		return;
-	case 0x6279u:
-		test_sound_first_choice(&ignored16, &line_chosen);
-		return;
-	case 0x627Bu:
-		test_sound_choice(&scroll_fraction_left, &line_chosen);
-		return;
-	case 0x627Du:
-		test_sound_replay(&ignored16, &line_chosen);
-		return;
-	case test_options_page_steps_ADDRESS:
-		test_options_open(&ignored16, &line_chosen);
-		return;
-	case test_choose_setting_steps_ADDRESS:
-		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(test_menu_page_steps_ADDRESS, setting, &scroll_fraction_left, &line_chosen);
-		return;
-	case 0x642Du:
-		setting = (uint16_t)leftover_y;
-		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
-		return;
-	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(test_menu_page_steps_ADDRESS, &ignored16, &line_chosen);
-		return;
-	case 0x646Fu:
-		test_factory_setting_wait(&ignored16, &line_chosen);
-		return;
-	}
-}
-
-/* Loads the test mode's palettes and prints the main menu and the start buttons' setting */
-void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
-{
-	uint32_t line_chosen = *p_line_chosen;
-	uint32_t setting_off = 0;
-	uint8_t menu_text_number = 0, palettes_left = 0, start_buttons = 0;
-	uint16_t after_text_layer = 0, ignored16 = 0, ignored16_2 = 0, palette_data = 0, setting = 0, start_buttons_word = 0, text = 0, tiles = 0;
+	uint8_t palettes_left = 0;
+	uint16_t after_text_layer = 0, ignored16 = 0, palette_data = 0;
 	uint16_t palette_record = 0;
 
 	palettes_left = 8u;
@@ -186,19 +84,8 @@ void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
 	} while (palettes_left != 0u);
 	test_silence();
 	vector_clear_text_layer(&after_text_layer, &ignored16);
-	test_open_page(after_text_layer, 0u);
-	setting = 0x5A60u;
-	start_buttons_word = 0u;
-	test_read_setting(&ignored16_2, &setting, &start_buttons_word, &setting_off);
-	menu_text_number = (uint8_t)(start_buttons_word >> 8);
-	start_buttons = (uint8_t)start_buttons_word;
-	tiles = 0x255Bu;
-	text = test_text_without_ADDRESS;
-	if (start_buttons != 0u)
-		text = test_text_with_ADDRESS;
-	test_print(0u, &tiles, &text, &line_chosen);
-	*p_text_number = menu_text_number << 8;
-	*p_line_chosen = line_chosen;
+	ram.test_page = 8u;
+	ram.test_page_step = 0u;
 }
 
 /* Moves the cursor with the 1P joystick, and on SHOOT1 goes to the line's page or hands back its line */
@@ -520,20 +407,6 @@ uint16_t test_put_tile(uint16_t tiles, uint16_t tile_and_colour)
 	put_tile(tiles, tile_and_colour >> 8);
 	tiles++;
 	return tiles;
-}
-
-/* Unused: prints a word as four hex digits. */
-void unused_test_print_hex_word(uint16_t tiles, uint16_t printed_word)
-{
-	uint16_t value = 0;
-	uint8_t word_low_byte = 0, word_high_byte = 0;
-
-	word_high_byte = printed_word >> 8;
-	word_low_byte = (uint8_t)printed_word;
-	value = word_high_byte << 8;
-	test_print_hex(&tiles, &value);
-	value = word_low_byte << 8;
-	test_print_hex(&tiles, &value);
 }
 
 /* Prints A as two hex digits at X */

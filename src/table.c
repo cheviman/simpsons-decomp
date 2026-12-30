@@ -280,16 +280,9 @@ const void *coin_setting_credit_digits_data;
 const void *eeprom_address_signals_data;
 const void *eeprom_data_signals_data;
 const void *eeprom_wait_signal_data;
-const void *graphics_rom_sums_data;
-const void *graphics_rom_result_places_data;
-const void *sprite_rom_read_banks_data;
 const void *test_player_records_data;
 const void *palette_request_handlers_data;
 const void *coinages_data;
-const void *rom_13c_sum_data;
-const void *rom_15c_sum_data;
-const void *rom_16c_sum_data;
-const void *rom_17c_sum_data;
 const void *hex_digit_tiles_data;
 const void *score_additions_data;
 const void *player_presses_data;
@@ -575,16 +568,9 @@ const game_table game_tables[] =
 	{ "eeprom_address_signals", 0x05FCA7u, &eeprom_address_signals_data, 1 },
 	{ "eeprom_data_signals", 0x05FCB6u, &eeprom_data_signals_data, 1 },
 	{ "eeprom_wait_signal", 0x05FCCBu, &eeprom_wait_signal_data, 1 },
-	{ "graphics_rom_sums", 0x05FD5Cu, &graphics_rom_sums_data, 2 },
-	{ "graphics_rom_result_places", 0x05FD68u, &graphics_rom_result_places_data, 2 },
-	{ "sprite_rom_read_banks", 0x05FD74u, &sprite_rom_read_banks_data, 1 },
 	{ "test_player_records", 0x05FD88u, &test_player_records_data, 2 },
 	{ "palette_request_handlers", 0x07BADAu, &palette_request_handlers_data, 2 },
 	{ "coinages", 0x07E3EBu, &coinages_data, 1 },
-	{ "rom_13c_sum", 0x07E423u, &rom_13c_sum_data, 2 },
-	{ "rom_15c_sum", 0x07E425u, &rom_15c_sum_data, 2 },
-	{ "rom_16c_sum", 0x07E427u, &rom_16c_sum_data, 2 },
-	{ "rom_17c_sum", 0x07E429u, &rom_17c_sum_data, 2 },
 	{ "hex_digit_tiles", 0x07E435u, &hex_digit_tiles_data, 1 },
 	{ "score_additions", 0x07E445u, &score_additions_data, 2 },
 	{ "player_presses", 0x07E449u, &player_presses_data, 2 },
@@ -623,4 +609,4 @@ const game_table game_tables[] =
 	{ "reset_vector", 0x07FFFEu, &reset_vector_data, 2 },
 };
 
-const size_t game_table_count = 290;
+const size_t game_table_count = 283;

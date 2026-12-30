@@ -11,78 +11,12 @@
  */
 #include "game.h"
 
-/* Writes every EEPROM address with its own number and reads it back: 0 good, 1 bad */
-uint16_t eeprom_test(void)
-{
-	uint8_t address = 0, data = 0;
-	uint16_t bad = 0, cell = 0;
-	uint16_t next_cell = 0;
-
-	address = 0u;
-	data = 0u;
-	do
-	{
-		cell = (address << 8) | data;
-		eeprom_write(cell);
-		next_cell = ((address << 8) | data) + 0x101u;
-		address = (uint8_t)(next_cell >> 8);
-		data = (uint8_t)next_cell;
-	} while (address < 0x80u);
-	ram.eeprom_test_address = 0u;
-	address = 0u;
-	do
-	{
-		cell = eeprom_read(address);
-		address = (uint8_t)(cell >> 8);
-		data = (uint8_t)cell;
-		if (data != ram.eeprom_test_address)
-		{
-			bad = 0x100u | data;
-			return bad;
-		}
-		address++;
-		ram.eeprom_test_address++;
-	} while (address < 0x80u);
-	bad = data;
-	return bad;
-}
-
 /* Unused: a slot of the test mode's bank that jumps to eeprom_write_sum. */
 void unused_vector_eeprom_write_sum(void)
 {
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	eeprom_write_sum(&ignored16, &ignored16_2);
-}
-
-/* Writes the factory settings into the EEPROM */
-void eeprom_reset_settings(void)
-{
-	uint16_t ignored16 = 0, ignored16_2 = 0;
-
-	eeprom_write_defaults(&ignored16, &ignored16_2);
-}
-
-/* Checks the settings' sum against the one stored: B 0 good, 3 bad */
-uint16_t eeprom_verify(void)
-{
-	uint8_t address = 0, stored_high = 0, stored_low = 0;
-	uint16_t bad = 0, cell_2 = 0;
-
-	eeprom_sum();
-	cell_2 = eeprom_read(0x7Eu);
-	address = (uint8_t)(cell_2 >> 8);
-	stored_high = (uint8_t)cell_2;
-	address++;
-	cell_2 = eeprom_read(address);
-	stored_low = (uint8_t)cell_2;
-	if (((stored_high << 8) | stored_low) == ram.eeprom_total)
-	{
-		bad = stored_high << 8;
-		return bad;
-	}
-	bad = (stored_high << 8) | 3u;
-	return bad;
 }
 
 /* Copies the EEPROM's settings (68-7D) into the work RAM at 59F0 */

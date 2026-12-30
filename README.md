@@ -107,9 +107,14 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [x] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`) but one: 4,365 of the
-      4,366. The one left is the original's own: a jump through a table that holds no code, in a function nothing runs;
+- [x] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`) but one: 4,302 of the
+      4,303. The one left is the original's own: a jump through a table that holds no code, in a function nothing runs;
       what the C still keeps of the machine's is listed under "Reading the C"
+- [ ] Nothing of the game tries the arcade's board out: the power-on test and the test mode's checks (memories, ROMs, sound
+      computer, screen, colours, switches and coin slots, sounds) are out of it, 68 functions; the credits and the options
+      stay. Against the game with them, run in Python: four scripts of 1,500 to 1,800 frames, one of 1,200 and the big-endian
+      computer's 700 the same but for the test's own scratch (three bytes, up to frame 4) and the sound reset taken a frame
+      sooner (127 for 128), and every option's page the same in what it shows and keeps; not compiled yet
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
       one structure whose fields the code reaches by name (`ram.game_mode`), and the objects and records are C pointers
@@ -212,7 +217,7 @@ jump button of a player in the game skips a story.
 | Attack, jump | Z or left Ctrl; X or left Alt |
 | Coins 1-4 | 5, 6, 7, 8 |
 | Start 1-4 | 1, 2, 3, 4 |
-| Test switch | F2 |
+| The game's options | F2 (the arcade's test switch) |
 | Full screen | F11 or Alt+Enter |
 | Smooth or sharp pixels | F3 |
 | Quit | Escape |
@@ -221,16 +226,16 @@ Game controllers are players 1 to 4 in the order they are plugged in: the pad or
 attacks, B jumps, Back puts a coin in, Start is the start button.
 
 The game keeps 128 bytes of settings, and starts with the factory's every time (`assets/eeprom.txt`):
-what the test mode changes lasts until the game is closed. The test switch pressed during the attract mode opens
-the test mode's menu, which the first player's stick and attack button go through (ROM, screen, colour and I/O
-checks, music and sound tests, the start buttons and the coin and game options); held from the start
-(`--service`), it resets the settings.
+what the options change lasts until the game is closed. The test switch pressed during the attract mode opens
+the options (coins, players, lives, difficulty, the sound of the attract mode, the screen's flip, the factory settings), which
+the first player's stick and attack button go through; their exit starts the game again. What else the arcade's
+test mode had, and its power-on test, tried the board out, and is not in the game.
 
 Options of `simpsons` and `simpsons_game_headless`: `--script FILE` plays a control script instead of the
 controls (`simpsons --fast` runs it without waiting for each frame's time); `--hashes`, `--video-hashes` and
 `--sound-hashes FILE` write a hash of every frame's state, picture and sound: the first two as the reference
 does, the sound's only to compare one build of the game with another; `--service` holds the test switch from the
-start; `--assets FOLDER` says where the assets are. `simpsons_game_headless` also takes `--frames N` (600, or
+start (the options); `--assets FOLDER` says where the assets are. `simpsons_game_headless` also takes `--frames N` (600, or
 the script's `end`, by default), `--sound-wav FILE` (the sound the ports play, 16-bit stereo) and `--dump FRAME
 ... --dump-dir DIR` (the game's memory, settings,
 tiles and colours at the end of those frames, as `kref --dump` writes them).
@@ -270,6 +275,10 @@ name, without `.txt`, run alone):
 ```bash
 python tools/check_scenarios.py --video --jobs 6
 ```
+
+The nine scripts of the power-on settings' reset and the test mode's pages (`eeprom_reset`, `test_*`) are the reference's and
+the translation scaffold's: the game has no such pages. The state is compared from frame 5 on: until then the original's
+memory keeps three bytes its power-on test worked with.
 
 The game's sound engine against the decompiled sound program, every song and every effect, tick by tick, with no
 compiler (it runs the C of both in Python; some minutes, `--only 81` or `--only effects` for a part):
@@ -366,9 +375,9 @@ runtime/                  what the game runs on: its screen (screen.c), its memo
                           in C (machine.c, and board_video.c, its video in the screen's terms), the arcade's sound board
                           emulated (sound_board.c, sound_cpu.c, ym2151.c, k053260.c, and sound.c, the board as the
                           reference's Z80 sees it), the ROM set's reader (rom_set.c, inflate.c), the scripts (script.c)
-                          and the translation scaffold's runtime (scaffold_game.c, konami_cpu.c, konami_ops.c,
+                          and the translation scaffold's runtime (scaffold_game.c, scaffold_sound.c, konami_cpu.c, konami_ops.c,
                           board_code.c)
-runtime/replaced.txt      the functions the runtime has its own for (the power-on test's, the settings'), and
+runtime/replaced.txt      the functions the runtime has its own for (the settings'), and
 runtime/sound_replaced.txt  the sound program's (its reset and its ROM test)
 ports/headless/           the game with no screen or sound, for the checks (simpsons_game_headless; with the
                           translation scaffold, simpsons_headless)
@@ -469,11 +478,11 @@ game.h  ram.h  table.c   the prototypes and leftover_y; the work RAM as a struct
                          the data's tables and records; what the runtime calls (the start, the frame's routine and
                          what follows the sprites' copy) and the registry of the tables the game loads by name
 ram_places.c             no code: it does not compile if a variable of the work RAM is not at its place
-system/   boot.c         the start: the screen set up, the power-on checks, the main loop that runs the jobs
+system/   boot.c         the start: the screen set up, the memory cleared, the main loop that runs the jobs
           interrupts.c   the frame's routine (run_frame: the controls, the coin counters, the jobs) and what
                          follows the sprites' copy (sprites_taken)
           inputs.c  jobs.c  eeprom.c  random.c  reset.c   the coin slots, the credits and the controls; the queues
-                         of jobs and of sound commands; the settings' test and reset; the random number;
+                         of jobs and of sound commands; the settings kept; the random number;
                          clearing a stage's, a game's and the scores' variables
           jump_table.c   the fixed program's entry points for the banks, an LBRA each
 attract/  sequence.c  intro.c  title.c  warning.c  demo.c  high_scores.c   the attract mode: its scenes until a
@@ -510,9 +519,10 @@ engine/   objects.c  floor.c  directions.c   the objects' slots, the floor map, 
 video/    sprites.c      the sprite engine: the objects' animations, their moves, the depth sort and their sprites
           background_maps.c  palette.c  text.c  clear.c  dream_wave.c   the tile layers' maps, the palette jobs,
                          the text printers, clearing the layers, stage 6's wave
-test_mode/  menu.c  checks.c  rom_check.c  sound_test.c  options.c   the test mode's pages
-board/    boot.c  eeprom.c  rom_check.c   what only served the arcade's board: the memories' tests, the ROMs' sums and the
-                         settings' chip, signal by signal; to be read, not built
+test_mode/  menu.c  options.c   the game's options, which the test switch opens
+board/    boot.c  eeprom.c  checks.c  rom_check.c  sound_test.c  ...   what only served the arcade's board: the power-on
+                         test, the test mode's pages that try the parts out, and the settings' chip, signal by signal;
+                         to be read, not built
 sound/    sound.h  main.c  music.c  chips.c  fm_effects.c  pcm_effects.c  drums.c  unused_effects.c  tables.c
                          the Z80's: the reset, the commands and the main loop; the music; the chips; the effects;
                          the drums; the tables it reads by name
@@ -554,7 +564,7 @@ and a file's functions are in the order of their addresses. What the C uses besi
   `scroll_layer_a(x, y)`, `set_palette_colour`, `set_layer_depths`, `blank_screen`; and asks for the
   controls, `player_switches(player)`, and the settings, `eeprom_read(cell)`. No register, port nor chip is named
   (`tools/core/decompiler/board_calls.py` turns the original's accesses into those calls, by the profile's rules).
-  The 18 functions that only served the board are kept apart, in `src/board/`, to be read.
+  The 81 functions that only served the board are kept apart, in `src/board/`, to be read.
 - **Registers.** Everything a function keeps in registers is a parameter, a result or a local, named by
   `symbols.txt` or by what it holds (the object a handler runs on is `object`, a player's record `player`). What
   one routine leaves in Y and another reads before setting it, all through the frame (the object lists' runners
@@ -596,8 +606,10 @@ and a file's functions are in the order of their addresses. What the C uses besi
 - **The frame.** There is no interrupt. `next_frame()` is where the program has nothing left to do in a frame (the main
   loop with no job, and three waits of the start); the runtime shows the screen, hands the frame to the port and calls
   `run_frame`, what the original does at each VBLANK, and `sprites_taken`, what it does once the sprites are copied.
-  The power-on test's sums and memory checks, and the settings' reads and writes, are the runtime's own
-  (`runtime/replaced.txt`): the game has no chips to test. The sound program's are in `runtime/sound_replaced.txt`.
+  The settings' reads and writes are the runtime's own (`runtime/replaced.txt`), and what tried the board out (the
+  power-on test of its memories, ROMs and sound computer, and the test mode's pages for them, the switches, the coin
+  slots, the screen, the colours and the sounds) is not in the game: 68 functions, kept in `src/board/` to be read
+  (`BOARD_TESTS`, in `tools/game_profile.py`). The credits are the game's, and stay. The sound program's are in `runtime/sound_replaced.txt`.
 - **The sound program.** The game does not run it (its sound is its own engine, below): it is what the arcade does, for
   the reference tools. `src/sound/` is the Z80 program the same way: its 12 channel records as `struct channel`,
   by the chip's channel each drives (`CHANNEL(FM_0)` to `CHANNEL(FM_7)` for the YM2151's, `CHANNEL(PCM_0)` to
@@ -616,28 +628,27 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   game, because the original does: `stage_7_boss_keep_in_y` subtracts the low part of a place and then adds the high one
   with what the first borrowed (`borrow`), and the two bosses that blink out (`wrestler_blink_out`,
   `stage_7_boss_blink_out`) put in the object's flags the carry their step's number left (`action_high_bit`).
-- 297 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
+- 278 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
   count or pointer, a value kept because the original changes the one it came from, and what a branch picks.
-- 11 partial writes of a variable, `x = (x & ~0xFFu) | y` (`partial_writes`): a byte of a value changed in place, its other
+- 10 partial writes of a variable, `x = (x & ~0xFFu) | y` (`partial_writes`): a byte of a value changed in place, its other
   byte read afterwards (the 053248's A and B are the halves of D). None puts a part of one value into another, and a
   timer that is the high byte of a word steps as the word does (`ram.step_timer -= 0x100u`).
-- 26 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
+- 24 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- 3 places that reach memory by a number and not by a name (`byte_at`, `put_byte`): the power-on test's, which goes over
-  the memory. In 8 more the original names one of the lowest places (002F) where it means a field of the object, or a
+- No place reaches memory by a number and not by a name (`mem_access`: 0). In 8 the original names one of the lowest places (002F) where it means a field of the object, or a
   number, and what it reads and writes is the colour of one of the first tiles: the C says that
   (`tile_colour_at(0x202Fu)`, in `src/bosses/bear.c`, `football_player.c`, `src/players/states.c`,
-  `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (161 calls:
-  `put_tile`...) and the block instructions are 34 calls (`copy_bytes`...), both above. There is no access to a device
+  `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (133 calls:
+  `put_tile`...) and the block instructions are 33 calls (`copy_bytes`...), both above. There is no access to a device
   of the board (`board_registers`: 0).
-- 2,816 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 2,708 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
-- 179 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
+- 178 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs): the original would jump to 0000, and the game
   stops there.
 
-With nothing of all that, 4,333 of the 4,366 functions (99.2 %) and 99.9 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,365. The 18 functions of
+With nothing of all that, 4,273 of the 4,303 functions (99.3 %) and 99.9 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,302. The 81 functions of
 `src/board/` are not counted.
 
 ## How the port works

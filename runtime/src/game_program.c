@@ -286,6 +286,11 @@ void start_frames(void)
 	g_frames_started = true;
 }
 
+void stop_frames(void)
+{
+	g_frames_started = false;
+}
+
 const char *game_program_reset(void)
 {
 	if (!g_tables_loaded)

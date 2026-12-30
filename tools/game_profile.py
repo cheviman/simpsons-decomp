@@ -282,12 +282,40 @@ SOUND_NAMES_PAST_STORES = True
 # its memories (1FC2), the interrupts' masks and marks, the registers the program reads for nothing. What is left on
 # purpose is said by each rule. $name is any expression, $S_name; any statement
 BOARD_FUNCTIONS = (
-    # the RAM's and the ROMs' tests, by what the chips answer
-    "test_ram_words", "test_ram_bytes", "add_rom_bytes", "test_sum_tile_rom", "test_sum_sprite_rom",
     # the EEPROM's signals, a bit at a time through 1FC2 and 1F81
     "eeprom_write", "eeprom_read", "eeprom_send_unlock", "eeprom_send_write", "eeprom_send_address",
     "eeprom_send_data", "eeprom_deselect", "eeprom_wait_ready", "eeprom_send_lock", "eeprom_send_read",
     "eeprom_receive_data", "eeprom_delay", "unused_eeprom_send_ones")
+# What tries the arcade's board out, which the game does not need: the power-on test and the pages of the test mode that
+# look at the parts. What they leave is the game's options: the test switch opens them, and their exit starts the game
+# again. They are apart with the board's, to be read (src/board/)
+BOARD_TESTS = (
+    # the power-on test: the memories, the program's chips, the sound computer's
+    "ask_sound_cpu_check", "check_work_ram", "send_sound_command_and_wait", "add_bank_bytes", "add_fixed_bytes",
+    "print_rom_sum", "set_check_colours", "print_check_result", "ram_rom_check", "read_sound_rom_sum",
+    "print_hex_word", "test_ram_words", "test_ram_bytes", "add_rom_bytes",
+    # the settings' chip
+    "eeprom_verify", "eeprom_test", "eeprom_reset_settings",
+    # their ways in from the test mode's bank, and the samples' chips
+    "sample_rom_check_answered", "check_sample_rom_1d", "vector_print_game_text", "vector_print_hex_word",
+    "start_sample_rom_check", "vector_ask_sound_cpu_check", "check_sample_rom_1f",
+    # the test mode's pages: the ROM check
+    "test_rom_check_page", "test_rom_check_open", "test_rom_check_run", "unused_test_rom_check_next_step",
+    "test_rom_check_step", "test_rom_check_start", "test_rom_check_sum_tiles", "test_rom_check_tiles_result",
+    "test_rom_check_sum_sprites", "test_rom_check_6g", "test_rom_check_7g", "test_rom_check_done",
+    "test_check_rom_sum", "test_print_rom_ok", "test_print_rom_bad", "test_sum_tile_rom", "test_sum_sprite_rom",
+    # the screen's and the colours'
+    "test_screen_check_page", "test_screen_check_draw", "test_color_check_page", "test_color_check_draw",
+    "test_color_check_draw_ramp",
+    # the switches' and the coin slots'
+    "test_io_check_page", "test_io_check_open", "test_io_check_run", "test_io_check_draw_bit",
+    # the sounds, one by one
+    "test_music_page", "test_music_open", "test_music_first_choice", "test_music_choice", "test_music_replay",
+    "test_music_play", "test_sound_page", "test_sound_open", "test_sound_first_choice", "test_sound_choice",
+    "test_sound_replay", "test_sound_play", "test_sound_test_next", "test_sound_test_first_press",
+    # the start buttons', and the menu that led to all of them
+    "test_menu_page", "test_start_buttons_page", "test_back_to_menu", "unused_test_print_hex_word",
+)
 _COLOURS = "io_write8(colour_bases_back_sprites_fixed, {}); io_write8(colour_bases_layers_a_b, {});"
 _SPRITE_CONTROL = ("$c = ram.sprite_chip_control {}; ram.sprite_chip_control = $c; "
                    "io_write8(sprite_chip_control_register, $c);")
@@ -297,8 +325,15 @@ _LAYER = ("$x = $layer_x; $chip_x = $x - 0x5Au; $swapped = (($chip_x >> 8) & 1u)
 _TEST_SWITCH = "$t = io_read8(test_eeprom_port); if (($t & 1u) == 0u) $S_held;"
 # a line's scroll as the chip has it: the low 8 bits first, then the ninth
 _WAVE = "set_line_scroll($at, ((uint8_t)($wave + 0x196u) << 8) | (((uint16_t)($wave + 0x196u) >> 8) & 1u)); $at += 2u;"
+# The control scripts (tests/controls) of what the game does not have, the test mode's menu and its pages: they are the
+# reference's and the translation scaffold's (tools/check_scenarios.py). And the frames of the others whose memory is not
+# compared: up to the fifth, the scratch of the power-on test is still there in the original (48F1, 48FA-48FB)
+SCENARIOS_WITHOUT = ("eeprom_reset", "test_color", "test_io", "test_music", "test_options", "test_rom", "test_screen",
+                     "test_sound", "test_start")
+SCENARIOS_FROM = 5
 BOARD_CALLS = {
     "apart": BOARD_FUNCTIONS,
+    "tests": BOARD_TESTS,
     # the variables only the functions apart read (board/board.h has them at their places)
     "gone": {"board_control": 0x480F, "sprite_chip_control": 0x4855},
     # what the functions apart reach the board with (board/board.h)
@@ -365,11 +400,7 @@ BOARD_CALLS = {
         ("io_write16(sprite_chip_scroll_x, $x)", "place_sprites_x($x)", ""),
         ("io_write16(sprite_chip_scroll_y, $y)", "place_sprites_y($y)", ""),
         ("io_write8(board_output_register, $bits)", "set_cabinet_outputs($bits)", ""),
-        ("io_read8(sound_echo_port)", "sound_echo()", ""),
-        ("io_read16(sound_command_port)", "sound_answer()", ""),
         ("io_write16(0xC00u, $colour)", "set_palette_colour(0xC00u, $colour)", "the background's"),
-        ("io_write8(0x26DDu, $tile)", "put_tile(0x26DDu, $tile)", ""),
-        ("io_write16(0x24E2u, $tiles)", "put_two_tiles(0x24E2u, $tiles)", ""),
         ("io_write8($at - 0x2000u, $colour)", "put_tile_colour($at, $colour)", "test_put_tile"),
         ("fill_bytes(0x22CCu, 0x10u, 0x600u)", "fill_tiles(0x22CCu, 0x10u, 0x600u)", "the coinage pages' lines blank"),
         ("fill_bytes(0u, 0u, 0x1000u)", "clear_palette(0u, 0x1000u)", "the reset"),
@@ -384,7 +415,6 @@ BOARD_CALLS = {
         # the objects by depth, a row for every two lines
         ("io_read16(0x3000u + $row)", "DEPTH_ROW(0x3000u + $row)->first", ""),
         ("io_write16(0x3000u + $row, $v)", "DEPTH_ROW(0x3000u + $row)->first = $v", ""),
-        ("mem_read8($at)", "byte_at($at)", ""), ("mem_write8($at, $v)", "put_byte($at, $v)", ""),
     ],
     "signatures": {
         # the switches themselves, where the original has the place to read them at: a port, or the demo's own
@@ -392,17 +422,24 @@ BOARD_CALLS = {
                           "void read_controls(uint16_t controls, uint8_t player)"),
         "update_controls": ("void update_controls(struct player_input *controls, uint16_t port)",
                             "void update_controls(struct player_input *controls, uint8_t switches)"),
+        "test_menu_open": ("void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)",
+                           "void test_menu_open(void)"),
     },
     "functions": {
         "boot": [
+            ("io_write8(tile_chip_irq_control, 0xFBu);", "stop_frames();",
+             "until the game is ready: the options' exit starts it again from a frame"),
             ("do { $d = ram.sprites_pending; leftover_y = 0xFFFu; frame_wait(SIMPSONS_BOOT_WAIT); leftover_y = 0xFFFu; "
              "take_interrupts(); } while ($d != 0u);", "while (ram.sprites_pending != 0u) next_frame();",
              "the wait for the sprites to be taken"),
-            ("do { $t = io_read8(test_eeprom_port); frame_wait(SIMPSONS_SWITCH_WAIT); take_interrupts(); } "
-             "while (($t & 1u) == 0u);", "while (test_switch_held()) next_frame();", "the wait for the switch"),
             ("frame_wait(SIMPSONS_FRAME_WAIT); take_interrupts(); if ((int16_t)$job < 0) continue;",
              "if ((int16_t)$job < 0) { next_frame(); continue; }", "no job: the game has nothing to do"),
-            ("for (;;) { }", "for (;;) next_frame();", "the EEPROM is bad: it stays there"),
+            # the power-on test: the first memory with patterns and the rest of it, cleared below anyway, and the
+            # settings' chip written over while the test switch is held
+            ("$p = 0u; do $S_passes; while ($p != 0x54u);", "", "patterns written and read back"),
+            ("$at = ADDRESS(&ram.ram_test_start); $n = 0x300u; do $S_clear; while ($n != 0u);", "", "cleared after them"),
+            ("$good = check_work_ram(); if ($good == 0u) $S_stop;", "", ""),
+            ("$t = io_read8(test_eeprom_port); if (($t & 1u) == 0u) $S_check;", "", ""),
             ("enable_irq(); take_interrupts(); io_write8(tile_chip_irq_control, 0xFFu);", "start_frames();",
              "each frame runs the game's routine from here on"),
         ],
@@ -427,7 +464,23 @@ BOARD_CALLS = {
                               "")],
         "test_io_check_run": [("$p = player_1_input_port;", "$p = 0u;", "the first player"),
                               ("$b = read_inputs($p);", "$b = player_switches($p);", "")],
-        "test_menu_open": [("copy_bytes($to, $from, 0x20u);", "copy_palette($to, $from, 0x20u);", "")],
+        # the test mode is its options' page: the menu's step that loaded the palettes goes there at once
+        "test_menu_open": [
+            ("copy_bytes($to, $from, 0x20u);", "copy_palette($to, $from, 0x20u);", ""),
+            ("test_open_page($at, 0u); $setting = 0x5A60u; $word = 0u; test_read_setting(&$a, &$setting, &$word, &$off); "
+             "$number = (uint8_t)($word >> 8); $buttons = (uint8_t)$word; $tiles = 0x255Bu; "
+             "$text = test_text_without_ADDRESS; if ($buttons != 0u) $S_with; test_print(0u, &$tiles, &$text, &$chosen); "
+             "*p_text_number = $number << 8; *p_line_chosen = $chosen;",
+             "ram.test_page = 8u; ram.test_page_step = 0u;", "the options")],
+        # (page 0 was the menu: where the options' exit goes, which is now the test mode's own; it starts by what was the
+        # way back to the menu, 16)
+        "test_run_page": [("test_menu_page(scroll_fraction_left);", "test_exit();", "the options' exit"),
+                          ("test_back_to_menu();", "test_menu_open();", "")],
+        "test_mode_start": [("ram.mode_step++;", "ram.test_page = 0x16u; ram.mode_step++;", "")],
+        # (the step of the menu's page among theirs: their own step never gets there)
+        "test_options_page": [("test_menu_open($a, $b);", "test_menu_page(0u);", "")],
+        "test_choose_setting": [("test_menu_open($a, &$b);", "$b = test_menu_page(0u);", "")],
+        "test_factory_setting_page": [("test_menu_open($a, $b);", "test_menu_page(0u);", "")],
         "test_put_tile": [("io_write8(tiles, $tile);", "put_tile(tiles, $tile);", "")],
         "palette_job_clear": [("fill_bytes($at, 0u, $n);", "clear_palette($at, $n);", "")],
         "bonus_results_draw_box": [("copy_bytes($to, $from, 8u);", "copy_tiles($to, $from, 8u);", "")],

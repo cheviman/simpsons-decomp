@@ -1,12 +1,12 @@
 # The test mode's sound check: the attack button plays the next sound, 160 of them,
 # 40 frames each
 700 press service 10
-900 press down1 6
-960 press down1 6
-1020 press down1 6
-1080 press down1 6
-1140 press down1 6
-1200 press attack1 6
+900 press down1 8
+960 press down1 8
+1020 press down1 8
+1080 press down1 8
+1140 press down1 8
+1200 press attack1 8
 1260 press attack1 4    # the next sound
 1300 press attack1 4    # the next sound
 1340 press attack1 4    # the next sound

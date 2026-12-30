@@ -12,7 +12,8 @@
  *    The frame as kref makes it with frame timing (simpsons/frame.h): when the program waits for its next frame, the
  *    board's VBLANK ends (the frame is drawn) and begins (the board's events: the IRQ, the sprite DMA and its FIRQ), then
  *    the port's game_frame_done. The assets are in place of the ROM, the picture is the game's own screen's
- *    (simpsons/video.h), and the sound the game's own engine, which game_sound.c joins here to the board's sound ports.
+ *    (simpsons/video.h), and the sound the game's own engine, which game_sound.c and scaffold_sound.c join here to the board's
+ *    sound ports.
  */
 #include "game/game.h"
 
@@ -20,6 +21,7 @@
 #include "game/data.h"
 #include "game/native_sound.h"
 #include "game_sound.h"
+#include "scaffold_sound.h"
 #include "simpsons/frame.h"
 #include "simpsons/machine.h"
 #include "simpsons/program.h"
@@ -44,8 +46,8 @@ void (*game_frame_done)(void);
 /* The two ports the sound answers in, brought up to the board's present */
 static void sound_sync(void)
 {
-	simpsons_board.sound_ports[2] = game_sound_answer(simpsons_board.cycles);
-	simpsons_board.sound_ports[3] = game_sound_echo(simpsons_board.cycles);
+	simpsons_board.sound_ports[2] = scaffold_sound_answer(simpsons_board.cycles);
+	simpsons_board.sound_ports[3] = scaffold_sound_echo(simpsons_board.cycles);
 }
 
 /* The program says a command is in the other two */
@@ -88,7 +90,7 @@ const char *game_reset(bool service, bool draw)
 		simpsons_board.controls.test &= (uint8_t)~CONTROL_TEST;
 	memcpy(&game_controls, &simpsons_board.controls, sizeof(game_controls));
 	memcpy(game_settings, simpsons_board.eeprom.data, sizeof(game_settings));
-	game_sound_reset(GAME_AUDIO_RATE, simpsons_board.cycles);
+	scaffold_sound_reset(GAME_AUDIO_RATE, simpsons_board.cycles);
 	simpsons_board.sound_sync = sound_sync;
 	simpsons_board.sound_irq = sound_irq;
 	g_audio_count = 0;

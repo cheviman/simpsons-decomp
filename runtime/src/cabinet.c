@@ -107,17 +107,3 @@ void send_sound_command(uint32_t command)
 	game_sound_command((uint8_t)(command >> 8), (uint8_t)command, g_time);
 }
 
-uint32_t sound_echo(void)
-{
-	cabinet_spend(CABINET_SOUND_LOOK_TIME);
-	return game_sound_echo(g_time);
-}
-
-uint32_t sound_answer(void)
-{
-	uint32_t answer;
-
-	cabinet_spend(CABINET_SOUND_LOOK_TIME);
-	answer = game_sound_answer(g_time);
-	return answer << 8 | sound_echo();
-}

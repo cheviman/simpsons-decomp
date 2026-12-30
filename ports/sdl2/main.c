@@ -23,14 +23,14 @@
  *    --fast runs it without waiting for the frames' time. --hashes and --video-hashes write for each frame the hashes
  *    kref writes, so a run in the window compares with the reference frame by frame; --sound-hashes the sound engine's
  *    own, which compare with the headless game's.
- *    --service holds the test switch all along (from the start: the game then resets its settings).
+ *    --service holds the test switch all along (the game's options open).
  *
  *    Controls (the cabinet has four players, each with a coin slot and a start button, which the factory settings
  *    leave unused: a coin and the attack button bring a player in; player 1 is Marge, 2 Homer, 3 Bart, 4 Lisa):
  *      arrows                         move (player 1)
  *      Z or left Ctrl                 attack         X or left Alt     jump
  *      5, 6, 7, 8                     coins 1-4      1, 2, 3, 4        start 1-4
- *      F2                             the test switch (held: the test mode's menu)
+ *      F2                             the test switch (the game's options)
  *      Escape                         quit           F11 or Alt+Enter  full screen
  *      F3                             smooth or sharp pixels
  *    Game controllers, players 1 to 4 in the order they are plugged: the pad or the left stick moves, A attacks,

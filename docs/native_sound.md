@@ -34,10 +34,11 @@ Sounds: `00` stops everything (but the effects of priority C0 or more), `01`-`38
 the 48 songs, `C0`-`EF` the same songs once the one that plays has faded. For any sound but `3F` and `7F` the argument
 is how many of the numbers after it start as well.
 
-`runtime/src/game_sound.c` joins it to the decompiled program, which still speaks through its two ports: a request goes
-to the engine, and the orders of the power-on test and the test mode (`F0`-`FF`) are answered as a board with good chips
-does, after the time it took to (2.1 s for a reset, 21.6 s to add the samples up). That time is there because the
-program counts how long it waits: without it, its frames would not be the reference's.
+`runtime/src/game_sound.c` joins it to the decompiled program: a request goes to the engine, and the two orders the game
+gives, to fade a song out (`FD`) and to start again (`FF`), are carried out, a request being taken when the original's
+would be (2.1 s after a reset at the soonest). The other orders from `F0` up are questions of the arcade's power-on test and
+test mode, which the game does not have; the translation scaffold, which runs the original program, gets the answers of a
+board with good chips, when they came (`runtime/src/scaffold_sound.c`).
 
 ## The parts
 
@@ -114,7 +115,6 @@ arcade's own proportions, and its wiring, which leaves the synthesizer's right o
 
 - A tick is a fixed time. The original's pass also stretches when there is much to do in it.
 - The voices of a tick start together, on a block; the original's a few tens of microseconds apart.
-- While the test mode adds the samples up the original's music stands still; the engine's goes on.
 - The drums of the synthesizer's second kit, which no song uses, are left out.
 - The samples are not the chips' bit for bit, and are not meant to be: no hash of them compares with the reference's.
 
@@ -138,7 +138,7 @@ by voice, the key, the instrument, the pitch, the volume, the pan and the vibrat
 | pairs | 12 scenes of requests over others (priorities, the same one again, the next song, stops, fades) and 16 runs of 60 requests at random | the same |
 | assets | the bank on a big-endian computer, one second of a song and three effects, sample for sample; the 46 tempos by the game's own C | the same |
 | requests | the 212 sounds the program and its sound test name | each has its song or effect; the 21 places that work theirs out are listed, not run |
-| ports | the power-on test's nine questions through `game_sound.c`; a song asked for; the samples of 60 frames | good chips' answers; `F0` and `F1` also asked of the original |
+| ports | the original's power-on test's nine questions through `scaffold_sound.c` (the game does not ask them); a song asked for; the samples of 60 frames | good chips' answers; `F0` and `F1` also asked of the original |
 | rate | ticks a second and samples at 22050, 44100 and 48000 Hz | right |
 | synth | a note of each of the 108 instruments beside the YM2151 model of `ym2151.c` | below |
 

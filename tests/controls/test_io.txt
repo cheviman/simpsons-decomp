@@ -1,10 +1,10 @@
 # The test mode's I/O check: every input of the four players and the four coin slots pressed in
 # turn, then its exit
 700 press service 10
-900 press down1 6
-960 press down1 6
-1020 press down1 6
-1080 press attack1 6
+900 press down1 8
+960 press down1 8
+1020 press down1 8
+1080 press attack1 8
 1140 press left1 8
 1155 press right1 8
 1170 press up1 8
@@ -36,5 +36,5 @@
 1560 press coin2 8
 1575 press coin3 8
 1590 press coin4 8
-1665 press attack1 6    # the page's exit
+1665 press attack1 8    # the page's exit
 2005 end

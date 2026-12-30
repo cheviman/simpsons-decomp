@@ -3600,28 +3600,15 @@ void title_card_set_up_screen(void);
 void title_card_load_palettes(uint16_t palette_job);
 void start_player_colour_cycles(uint16_t palette_job);
 
-/* system/boot.c: the start: the screen set up, the RAM and ROM checks, the main loop that runs the jobs */
+/* system/boot.c: the start: the screen set up, the memory cleared, the main loop that runs the jobs */
 void boot(void);
 void ignore_interrupt(void);
 void apply_settings(void);
 void draw_boot_pattern(void);
-uint32_t check_work_ram(void);
-void ram_rom_check(void);
-void set_check_colours(void);
-void print_rom_sum(uint16_t place, uint8_t bad);
-void add_bank_bytes(void);
-void add_fixed_bytes(uint16_t start, uint16_t count);
-uint16_t print_check_result(uint16_t place, uint8_t bad);
-void ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer);
-uint16_t read_sound_rom_sum(void);
 void reset_sound(void);
-uint16_t send_sound_command_and_wait(uint16_t command);
 
 /* system/eeprom.c: the EEPROM's test and reset */
-uint16_t eeprom_test(void);
 void unused_vector_eeprom_write_sum(void);
-void eeprom_reset_settings(void);
-uint16_t eeprom_verify(void);
 void eeprom_load_settings(void);
 uint16_t eeprom_read_byte(uint8_t cell);
 void eeprom_write_defaults(uint16_t *p_signals, uint16_t *p_cell);
@@ -3675,7 +3662,6 @@ void vector_set_hit_box(struct object *object);
 uint16_t vector_remove_past_right_edge(struct object *object, uint16_t target);
 void vector_stop_at_screen_edges(struct object *object);
 void unused_vector_enemy_on_screen(void);
-void vector_print_game_text(uint16_t text_number);
 void vector_clear_list_1_objects(void);
 void face_movement(struct object *object);
 void vector_face_direction(struct object *object);
@@ -3695,11 +3681,6 @@ void vector_goon_setup(struct object *object);
 void enemy_react_with_pits(struct object *object);
 uint16_t clear_child_objects(void);
 void enemy_react_with_walls(struct object *object);
-void vector_ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer);
-uint16_t start_sample_rom_check(void);
-void check_sample_rom_1f(void);
-void check_sample_rom_1d(void);
-void sample_rom_check_answered(uint16_t *p_sample_check_command, uint32_t *p_answered);
 void unused_vector_no_op_2(void);
 void vector_set_speed_by_direction(struct object *object, uint16_t heading);
 void unused_vector_scaled_sine(uint16_t heading);
@@ -3738,7 +3719,6 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 void vector_queue_sound_unless_attract(uint16_t command);
 void vector_clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place);
 void vector_clear_sprites(void);
-uint16_t vector_print_hex_word(uint16_t place, uint16_t value);
 void vector_clear_layer_a(void);
 void vector_clear_layer_b(void);
 void vector_clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours);
@@ -3769,24 +3749,10 @@ uint16_t reset_for_game(void);
 uint16_t reset_for_play(void);
 
 /* test_mode/checks.c: ROM, screen, colour and I/O checks */
-void test_rom_check_page(uint16_t scroll_fraction_left);
-uint32_t test_rom_check_open(uint16_t tiles);
-void unused_test_rom_check_next_step(void);
-void test_rom_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen);
-void test_screen_check_page(uint16_t scroll_fraction_left);
-void test_screen_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen);
-void test_color_check_page(uint16_t scroll_fraction_left);
-void test_color_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen);
-void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour);
-void test_io_check_page(uint16_t scroll_fraction_left);
-void test_io_check_open(uint16_t tiles, uint16_t *p_text_number, uint32_t *p_line_chosen);
-void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen);
-uint16_t test_io_check_draw_bit(uint16_t tiles, uint8_t bit);
 
 /* test_mode/menu.c: the test mode's page runner */
 void test_run_page(uint8_t scroll_fraction_left);
-void test_menu_page(uint16_t scroll_fraction_left);
-void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen);
+void test_menu_open(void);
 void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen);
 uint16_t test_mark_line(uint16_t colour_and_line);
 void test_unmark_row(uint16_t row, struct word_variable **p_menu_lines, uint16_t *p_colour);
@@ -3796,12 +3762,10 @@ void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value
 uint32_t test_open_page(uint16_t tiles, uint8_t text_number);
 void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *p_line_chosen);
 uint16_t test_put_tile(uint16_t tiles, uint16_t tile_and_colour);
-void unused_test_print_hex_word(uint16_t tiles, uint16_t printed_word);
 void test_print_hex(uint16_t *p_tiles, uint16_t *p_value);
 uint16_t test_silence(void);
 
 /* test_mode/options.c: start buttons and the coin/game options */
-void test_start_buttons_page(void);
 void test_options_page(uint16_t scroll_fraction_left);
 uint16_t test_print_plural(uint16_t tiles, uint16_t count);
 void test_print_coinage(uint16_t tiles);
@@ -3827,36 +3791,10 @@ void test_premium_start_page(void);
 void test_coinage_page(void);
 void test_premium_coins_page(void);
 void test_premium_coinage_page(void);
-void test_back_to_menu(void);
 
 /* test_mode/rom_check.c: the ROM check page */
-uint16_t test_rom_check_step(uint16_t menu_line);
-uint16_t test_rom_check_start(void);
-uint16_t test_rom_check_sum_tiles(void);
-uint16_t test_rom_check_tiles_result(void);
-uint16_t test_rom_check_sum_sprites(void);
-uint16_t test_rom_check_6g(uint16_t menu_line);
-uint16_t test_rom_check_7g(uint16_t menu_line);
-void test_rom_check_done(void);
-uint16_t test_check_rom_sum(uint16_t sum);
-uint16_t test_print_rom_ok(uint16_t sum, uint16_t place);
-uint16_t test_print_rom_bad(uint16_t sum, uint16_t place);
 
 /* test_mode/sound_test.c: the music and sound checks */
-void test_music_page(uint16_t scroll_fraction_left);
-void test_music_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_chosen);
-void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen);
-uint32_t test_music_open(uint16_t tiles);
-void test_music_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
-void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
-uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line);
-void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen);
-void test_sound_page(uint16_t scroll_fraction_left);
-void test_sound_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_chosen);
-void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen);
-uint32_t test_sound_open(uint16_t tiles);
-void test_sound_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
-void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
 
 /* video/background_maps.c: the tile layers' maps: the edges drawn as they scroll, whole layers, the floor map, tile pictures, the tile banks */
 void draw_scrolled_layer_edges(void);
@@ -3953,6 +3891,5 @@ uint16_t print_game_text(uint16_t text_number);
 uint16_t print_text(uint16_t text, uint8_t colour);
 uint16_t erase_text(uint16_t text);
 uint16_t print_hex_byte(uint16_t place, uint16_t value);
-uint16_t print_hex_word(uint16_t place, uint16_t value);
 
 #endif

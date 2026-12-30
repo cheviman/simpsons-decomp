@@ -115,21 +115,3 @@ uint16_t print_hex_byte(uint16_t place, uint16_t value)
 	place++;
 	return place;
 }
-
-/* Prints D as four hex digits at the tile X in the colour at 48F0. */
-uint16_t print_hex_word(uint16_t place, uint16_t value)
-{
-	uint8_t colour = 0, low_byte = 0;
-	uint16_t low_byte_and_colour = 0;
-	uint8_t kept_low_byte = 0;
-
-	kept_low_byte = (uint8_t)value;
-	value = (value & ~0xFFu) | ram.hex_colour;
-	place = print_hex_byte(place, value);
-	colour = ram.hex_colour;
-	low_byte_and_colour = (kept_low_byte << 8) | colour;
-	print_hex_byte(place, low_byte_and_colour);
-	low_byte = (uint8_t)(low_byte_and_colour >> 8);
-	value = (low_byte << 8) | colour;
-	return value;
-}

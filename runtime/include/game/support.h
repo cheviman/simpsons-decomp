@@ -444,11 +444,8 @@ void set_cabinet_outputs(uint32_t outputs);
 
 /* ---- the sound ---- */
 
-/* A sound asked for, or an order: its number in the high byte, its argument in the low one. An order's answer comes
-   later: sound_echo gives the argument of the last one answered, and sound_answer the answer over that argument */
+/* A sound asked for, or an order: its number in the high byte, its argument in the low one */
 void send_sound_command(uint32_t command);
-uint32_t sound_echo(void);
-uint32_t sound_answer(void);
 
 /* ---- the frames ---- */
 
@@ -456,12 +453,13 @@ uint32_t sound_answer(void);
    its part, and the game's own code of each frame runs; then it comes back */
 void next_frame(void);
 
-/* From here on each frame runs the game's frame routine */
+/* From here on each frame runs the game's frame routine, or does not */
 void start_frames(void);
+void stop_frames(void);
 
 /* What the runtime calls (src/table.c) */
 void game_entry(void);              /* the start: it does not come back */
-void game_frame_routine(void);      /* each frame's, after start_frames */
+void game_frame_routine(void);      /* each frame's, from start_frames to stop_frames */
 void game_sprites_taken(void);      /* each time the screen has taken the sprites */
 
 /* What a routine leaves for a later one, which the C keeps as globals (src/game.h, src/table.c): the runtime puts back,
@@ -471,11 +469,6 @@ extern const size_t game_context_count;
 
 /* ---- what the runtime does in the game's place (runtime/replaced.txt, runtime/src/native_calls.c) ---- */
 
-uint16_t test_ram_words(uint16_t count, uint16_t start);
-uint16_t test_ram_bytes(uint16_t count, uint16_t start);
-void add_rom_bytes(uint16_t start, uint16_t count);
-void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte);
-uint16_t test_sum_sprite_rom(uint16_t sum);
 uint16_t eeprom_write(uint16_t cell);
 uint16_t eeprom_read(uint8_t cell);
 

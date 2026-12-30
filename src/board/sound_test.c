@@ -1,6 +1,6 @@
 /**
- *    Name:        test_mode/sound_test.c
- *    Description: the music and sound checks
+ *    Name:        board/sound_test.c
+ *    Description: the music and sound checks: what only the arcade's board needs, not built
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -9,7 +9,7 @@
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
  *    tools/decompile.py, with the names of symbols.txt.
  */
-#include "game.h"
+#include "board/board.h"
 
 /* The 5 MUSIC CHECK page, by its step */
 void test_music_page(uint16_t scroll_fraction_left)
@@ -111,8 +111,8 @@ void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	if (line_chosen)
 	{
 		menu_line = (menu_line & 0xFFu) | 0x3000u;
-		menu_line = test_sound_test_next(ADDRESS(&ram.test_music_number), menu_line);
-		line_chosen = test_music_open(ADDRESS(&ram.test_music_number));
+		menu_line = test_sound_test_next(ADDRESS(&test_music_number), menu_line);
+		line_chosen = test_music_open(ADDRESS(&test_music_number));
 	}
 	*p_menu_line = menu_line;
 	*p_line_chosen = line_chosen;
@@ -141,7 +141,7 @@ void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 	uint8_t number = 0;
 	uint16_t commands = 0;
 
-	number = ram.test_music_number;
+	number = test_music_number;
 	commands = 0x68EFu;
 	number -= 0x30u;
 	*p_sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
@@ -157,14 +157,14 @@ uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line)
 	last_number = (uint8_t)(last_and_line >> 8);
 	if ((uint8_t)last_and_line != 0u)
 	{
-		ram.test_sound_timer = 0xFAu;
+		test_sound_timer = 0xFAu;
 		return test_silence();
 	}
 	number = BYTE_VARIABLE(number_variable)->value + 1u;
 	if (last_number < number)
 		number = 0u;
 	BYTE_VARIABLE(number_variable)->value = number;
-	ram.test_sound_timer = 0xFAu;
+	test_sound_timer = 0xFAu;
 	return test_silence();
 }
 
@@ -180,7 +180,7 @@ void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	if (line_chosen)
 	{
 		menu_line_high = 0xFAu;
-		ram.test_sound_timer = 0xFAu;
+		test_sound_timer = 0xFAu;
 		ram.test_page_step++;
 	}
 	menu_line = (menu_line & 0xFFu) | (menu_line_high << 8);
@@ -285,13 +285,13 @@ void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint32_t line_chosen = *p_line_chosen;
 	uint8_t timer_before = 0;
 
-	timer_before = ram.test_sound_timer;
-	ram.test_sound_timer = timer_before - 1u;
+	timer_before = test_sound_timer;
+	test_sound_timer = timer_before - 1u;
 	if (timer_before == 1u)
 	{
 		menu_line = (menu_line & 0xFFu) | 0xAA00u;
-		menu_line = test_sound_test_next(ADDRESS(&ram.test_sound_number), menu_line);
-		line_chosen = test_sound_open(ADDRESS(&ram.test_sound_number));
+		menu_line = test_sound_test_next(ADDRESS(&test_sound_number), menu_line);
+		line_chosen = test_sound_open(ADDRESS(&test_sound_number));
 	}
 	else
 	{
@@ -299,8 +299,8 @@ void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		if (line_chosen)
 		{
 			menu_line = (menu_line & 0xFFu) | 0xAA00u;
-			menu_line = test_sound_test_next(ADDRESS(&ram.test_sound_number), menu_line);
-			line_chosen = test_sound_open(ADDRESS(&ram.test_sound_number));
+			menu_line = test_sound_test_next(ADDRESS(&test_sound_number), menu_line);
+			line_chosen = test_sound_open(ADDRESS(&test_sound_number));
 		}
 	}
 	*p_menu_line = menu_line;
@@ -330,7 +330,7 @@ void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 	uint8_t number = 0;
 	uint16_t commands = 0;
 
-	number = ram.test_sound_number;
+	number = test_sound_number;
 	commands = 0x6799u;
 	number -= 0x30u;
 	*p_sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);

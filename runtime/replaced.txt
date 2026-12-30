@@ -1,9 +1,4 @@
 # The game's functions the runtime has its own for (runtime/src/native_calls.c; game/support.h declares them): what they
 # looked after is the arcade's. tools/decompile.py keeps the originals, for reading, in src/board/.
-test_ram_words          # the power-on test writes patterns in the memories and reads them back: here they are cleared
-test_ram_bytes          # the same, the palette
-add_rom_bytes           # the power-on test adds up the program's chips, which the game does not have: the good sums
-test_sum_tile_rom       # the test mode adds up the tiles through the chip that draws them: here, the assets' tiles
-test_sum_sprite_rom     # the same, the sprites' cells
 eeprom_write            # a setting sent bit by bit to the part that keeps them: here, game_settings
 eeprom_read             # the same, asked for
