@@ -554,9 +554,13 @@ and a file's functions are in the order of their addresses. What the C uses besi
   of the object for its family of functions (`boss->stage_3_boss.join_wait`), and a family whose name starts with
   another's reads that one's fields too.
 - **Data and banks.** The program's data are read by name from the assets: tables (`goon_hold_animations[i]`,
-  `TABLE8(name, offset)` where the code reads one at another width or past its start), records reached through an
-  address the program keeps (`PLAYER(player)->state`, `SPAWN(spawn)->...`), single values a pointer walks
-  (`GAME_TEXT_ENTRY(p)`). A place from 6000 to 7FFF stands for several pieces of data, and the program says which it
+  `TABLE8(name, offset)` where the code reads one at another width or past its start) and records, which the C hands on
+  as pointers (`vector_set_hit_box(object, ninja_body_box)`, `const struct hit_box *box`, `const uint8_t *text`). An
+  address the program keeps in its tables or its variables becomes one where it is read: `HIT_BOX(object->hit_box)`, or
+  `DATA_LIST(uint8_t, text)` where the code goes on from it (`tools/core/decompiler/records.py`). A few stay addresses
+  in the C: a script whose operands have as many forms as operations (`STORY_WAIT_OPERANDS(script)`), a picture whose
+  tiles follow its size, and what a routine reads through more than one bank. A place from 6000 to 7FFF stands for
+  several pieces of data, and the program says which it
   means, `ram.window_bank = 0x12u; select_data_bank(ram.window_bank);` (the original's SETLN): the runtime looks the
   place up among the assets of that number. The variables the program keeps in a part of the video's memory that draws
   nothing (1840-18FF) are fields of `ram` as the others are (`ram.bonus_2_state`).
@@ -628,7 +632,7 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   game, because the original does: `stage_7_boss_keep_in_y` subtracts the low part of a place and then adds the high one
   with what the first borrowed (`borrow`), and the two bosses that blink out (`wrestler_blink_out`,
   `stage_7_boss_blink_out`) put in the object's flags the carry their step's number left (`action_high_bit`).
-- 278 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
+- 177 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
   count or pointer, a value kept because the original changes the one it came from, and what a branch picks.
 - 10 partial writes of a variable, `x = (x & ~0xFFu) | y` (`partial_writes`): a byte of a value changed in place, its other
   byte read afterwards (the 053248's A and B are the halves of D). None puts a part of one value into another, and a
@@ -641,7 +645,7 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (133 calls:
   `put_tile`...) and the block instructions are 33 calls (`copy_bytes`...), both above. There is no access to a device
   of the board (`board_registers`: 0).
-- 2,708 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 2,673 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 178 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs): the original would jump to 0000, and the game

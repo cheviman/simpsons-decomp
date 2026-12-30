@@ -44,7 +44,7 @@ void clown_ball_burst_end(struct object *object)
 /* Sends the ball flying up the screen. */
 void clown_ball_start(struct object *object)
 {
-	vector_object_setup(object, clown_ball_setup_ADDRESS);
+	vector_object_setup(object, clown_ball_setup);
 	if ((object->parameter & 1u) == 0u)
 	{
 		object->kind = 0xC0u;
@@ -80,15 +80,15 @@ void clown_ball_vanish(struct object *object)
 /* Sets up the clown on a ball: fighting at once, or posing out of play by its spawn's state. */
 void clown_on_ball_start(struct object *object)
 {
-	uint16_t clown_pose = 0;
+	const struct clown_pose *clown_pose = NULL;
 	uint8_t parameter = 0;
 
-	vector_object_setup(object, clown_on_ball_setup_ADDRESS);
+	vector_object_setup(object, clown_on_ball_setup);
 	object->clown_on_ball.vanishes = 1u;
 	object->clown_on_ball.setup_count++;
 	object->behaviour = 0x7D3Eu;
 	object->retarget_time = 0x10u;
-	clown_pose = clown_on_ball_poses_ADDRESS;
+	clown_pose = clown_on_ball_poses;
 	parameter = object->parameter;
 	if ((int8_t)parameter >= 0)
 	{
@@ -96,9 +96,9 @@ void clown_on_ball_start(struct object *object)
 		object->state = 2u;
 		return;
 	}
-	clown_pose += (int8_t)(parameter << 1);
-	object->animation = CLOWN_POSE(clown_pose)->animation;
-	object->attributes = (object->attributes & 0xCFu) | CLOWN_POSE(clown_pose)->attributes;
+	clown_pose += (int8_t)(parameter << 1) / 2;
+	object->animation = clown_pose->animation;
+	object->attributes = (object->attributes & 0xCFu) | clown_pose->attributes;
 	object->parameter = 0u;
 	object->entrance_pending = 0xFFu;
 	object->enemy_class = -1;
@@ -130,13 +130,13 @@ void clown_on_ball_strike(struct object *object)
 	{
 		if ((object->animation_flags & 2u) == 0u)
 		{
-			vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
 		}
-		vector_set_hit_box(object, clown_on_ball_strike_box_ADDRESS);
+		vector_set_hit_box(object, clown_on_ball_strike_box);
 		return;
 	}
-	vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+	vector_set_hit_box(object, clown_on_ball_body_box);
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -173,13 +173,13 @@ void clown_on_ball_jump_fall(struct object *object)
 	{
 		if ((object->animation_flags & 2u) == 0u)
 		{
-			vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
 		}
-		vector_set_hit_box(object, clown_on_ball_strike_box_ADDRESS);
+		vector_set_hit_box(object, clown_on_ball_strike_box);
 		return;
 	}
-	vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+	vector_set_hit_box(object, clown_on_ball_body_box);
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -192,10 +192,10 @@ void clown_on_ball_charge_wind_up(struct object *object)
 	object->action_step++;
 	if ((object->animation_flags & 2u) == 0u)
 	{
-		vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+		vector_set_hit_box(object, clown_on_ball_body_box);
 		return;
 	}
-	vector_set_hit_box(object, clown_on_ball_strike_box_ADDRESS);
+	vector_set_hit_box(object, clown_on_ball_strike_box);
 }
 
 /* Rolls at its target for 32 frames. */
@@ -209,10 +209,10 @@ void clown_on_ball_charge(struct object *object)
 	{
 		if ((object->animation_flags & 2u) == 0u)
 		{
-			vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
 		}
-		vector_set_hit_box(object, clown_on_ball_strike_box_ADDRESS);
+		vector_set_hit_box(object, clown_on_ball_strike_box);
 		return;
 	}
 	object->timer = 0x20u;
@@ -222,10 +222,10 @@ void clown_on_ball_charge(struct object *object)
 	object->action_step++;
 	if ((object->animation_flags & 2u) == 0u)
 	{
-		vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+		vector_set_hit_box(object, clown_on_ball_body_box);
 		return;
 	}
-	vector_set_hit_box(object, clown_on_ball_strike_box_ADDRESS);
+	vector_set_hit_box(object, clown_on_ball_strike_box);
 }
 
 /* Turns round half the time and rolls on for 40 frames. */
@@ -239,10 +239,10 @@ void clown_on_ball_charge_turn(struct object *object)
 	{
 		if ((object->animation_flags & 2u) == 0u)
 		{
-			vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+			vector_set_hit_box(object, clown_on_ball_body_box);
 			return;
 		}
-		vector_set_hit_box(object, clown_on_ball_strike_box_ADDRESS);
+		vector_set_hit_box(object, clown_on_ball_strike_box);
 		return;
 	}
 	if (ram.random_number & 1u)
@@ -251,10 +251,10 @@ void clown_on_ball_charge_turn(struct object *object)
 	object->action_step++;
 	if ((object->animation_flags & 2u) == 0u)
 	{
-		vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+		vector_set_hit_box(object, clown_on_ball_body_box);
 		return;
 	}
-	vector_set_hit_box(object, clown_on_ball_strike_box_ADDRESS);
+	vector_set_hit_box(object, clown_on_ball_strike_box);
 }
 
 /* Stops and goes back to the fight. */
@@ -267,7 +267,7 @@ void clown_on_ball_charge_end(struct object *object)
 	if (timer != 1u)
 		return;
 	object->x_speed = 0;
-	vector_set_hit_box(object, clown_on_ball_body_box_ADDRESS);
+	vector_set_hit_box(object, clown_on_ball_body_box);
 	object->state = 2u;
 	object->timer = 0u;
 }

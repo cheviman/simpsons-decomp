@@ -385,15 +385,14 @@ void palette_job_effect(struct palette_job *palette_job)
 void palette_effect_forward(uint16_t step, struct palette_job *palette_job)
 {
 	uint16_t colour_place = 0;
-	uint16_t colour_at = 0, colour = 0;
+	uint16_t colour = 0;
 
 	ram.palette_effect_colours_left = palette_job->effect.extra_colours;
 	for (;;)
 	{
 		colour_place = PALETTE_EFFECT_STEP(step)->address;
-		colour_at = step + 2u;
-		step = colour_at + 2u;
-		colour = PALETTE_EFFECT_STEP(colour_at - 0x2u)->colour;
+		colour = PALETTE_EFFECT_STEP(step)->colour;
+		step += 4u;
 		set_palette_colour(colour_place, colour);
 		if (ram.palette_effect_colours_left == 0u)
 			break;
@@ -407,15 +406,14 @@ void palette_effect_forward(uint16_t step, struct palette_job *palette_job)
 void palette_effect_backward(uint16_t step, struct palette_job *palette_job)
 {
 	uint16_t colour_place = 0;
-	uint16_t colour_at = 0, colour = 0;
+	uint16_t colour = 0;
 
 	ram.palette_effect_colours_left = palette_job->effect.extra_colours;
 	for (;;)
 	{
 		colour_place = PALETTE_EFFECT_STEP(step)->address;
-		colour_at = step + 2u;
-		step = colour_at + 2u;
-		colour = PALETTE_EFFECT_STEP(colour_at - 0x2u)->colour;
+		colour = PALETTE_EFFECT_STEP(step)->colour;
+		step += 4u;
 		set_palette_colour(colour_place, colour);
 		if (ram.palette_effect_colours_left == 0u)
 			break;
@@ -535,7 +533,8 @@ void palette_job_fade(struct palette_job *palette_job)
 {
 	uint16_t colour_place = 0;
 	uint8_t colours_left_was = 0;
-	uint16_t all_ranges = 0, range_record = 0;
+	uint16_t all_ranges = 0;
+	const struct fade_range *range_record = NULL;
 
 	palette_job->fade.frames_left--;
 	if (palette_job->fade.range == 0x10u)
@@ -546,9 +545,9 @@ void palette_job_fade(struct palette_job *palette_job)
 	}
 	if ((palette_job->fade.ranges_left & 1u) != 0u)
 	{
-		range_record = fade_ranges_ADDRESS + (int8_t)(palette_job->fade.range << 2);
-		ram.palette_fade_colours_left = FADE_RANGE(range_record)->colours;
-		colour_place = FADE_RANGE(range_record)->address;
+		range_record = &fade_ranges[(int8_t)(palette_job->fade.range << 2) / 4];
+		ram.palette_fade_colours_left = range_record->colours;
+		colour_place = range_record->address;
 		do
 		{
 			switch (ram.palette_fade_brightens & 0x7Fu)
@@ -602,7 +601,7 @@ void palette_job_white_flash(struct palette_job *palette_job)
 void palette_job_clear(struct palette_job *palette_job)
 {
 	uint16_t count = 0, fill_source = 0;
-	uint16_t clear_record = 0;
+	const struct palette_clear *clear_record = NULL;
 
 	palette_job->kind = 0u;
 	ram.palette_clear_range = 0u;
@@ -611,9 +610,9 @@ void palette_job_clear(struct palette_job *palette_job)
 	{
 		if ((ram.palette_clear_bits & 1u) != 0u)
 		{
-			clear_record = palette_clears_ADDRESS + (int8_t)(ram.palette_clear_range << 2);
-			count = PALETTE_CLEAR(clear_record)->extra_bytes;
-			fill_source = PALETTE_CLEAR(clear_record)->address;
+			clear_record = &palette_clears[(int8_t)(ram.palette_clear_range << 2) / 4];
+			count = clear_record->extra_bytes;
+			fill_source = clear_record->address;
 			clear_palette(fill_source, count + 1u);
 		}
 		ram.palette_clear_bits = ram.palette_clear_bits >> 1;

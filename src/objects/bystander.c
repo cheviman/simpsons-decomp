@@ -15,13 +15,14 @@
 void bystander_start(struct object *object)
 {
 	uint8_t place = 0;
-	uint16_t bystander = 0, bystander_animation_set = 0;
+	uint16_t bystander_animation_set = 0;
+	const struct bystander *bystander = NULL;
 	uint16_t kind = 0, trigger_place = 0;
 
-	vector_object_setup(object, bystander_setup_ADDRESS);
+	vector_object_setup(object, bystander_setup);
 	object->flags = 0x80u;
-	bystander = bystanders_ADDRESS + (int8_t)(object->parameter << 2);
-	kind = ((BYSTANDER(bystander)->kind << 8) | BYSTANDER(bystander)->place);
+	bystander = &bystanders[(int8_t)(object->parameter << 2) / 4];
+	kind = ((bystander->kind << 8) | bystander->place);
 	place = (uint8_t)kind;
 	object->kind = kind >> 8;
 	if ((int8_t)place < 0)
@@ -31,7 +32,7 @@ void bystander_start(struct object *object)
 	}
 	trigger_place = place << 4;
 	object->bystander.trigger_x = trigger_place;
-	bystander_animation_set = BYSTANDER(bystander)->animations;
+	bystander_animation_set = bystander->animations;
 	object->bystander.animations = bystander_animation_set;
 	object->animation = BYSTANDER_ANIMATION_SET(bystander_animation_set)->waiting;
 	object->timer = 0x40u;
@@ -41,12 +42,12 @@ void bystander_start(struct object *object)
 /* Waits until the police car stops, then is startled. */
 void bystander_wait_car(struct object *object)
 {
-	uint16_t animations = 0;
+	const struct bystander_animation_set *animations = NULL;
 
 	if (ram.police_car_stop_signal != 0u)
 	{
-		animations = object->bystander.animations;
-		object->animation = BYSTANDER_ANIMATION_SET(animations)->startled;
+		animations = BYSTANDER_ANIMATION_SET(object->bystander.animations);
+		object->animation = animations->startled;
 		object->state++;
 	}
 }
@@ -54,7 +55,7 @@ void bystander_wait_car(struct object *object)
 /* When the startled animation ends, runs off to the left. */
 void bystander_flee(struct object *object)
 {
-	uint16_t animations = 0;
+	const struct bystander_animation_set *animations = NULL;
 
 	if ((object->animation_flags & 1u) == 0u)
 	{
@@ -62,8 +63,8 @@ void bystander_flee(struct object *object)
 		return;
 	}
 	object->x_speed = -0x200;
-	animations = object->bystander.animations;
-	object->animation = BYSTANDER_ANIMATION_SET(animations)->fleeing;
+	animations = BYSTANDER_ANIMATION_SET(object->bystander.animations);
+	object->animation = animations->fleeing;
 	object->state++;
 	face_movement(object);
 }

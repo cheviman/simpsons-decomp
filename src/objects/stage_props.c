@@ -14,7 +14,7 @@
 /* Sets up the kind 9E object. */
 void moe_spawner_start(struct object *object)
 {
-	vector_object_setup(object, moe_spawner_setup_ADDRESS);
+	vector_object_setup(object, moe_spawner_setup);
 	object->flags = 0x80u;
 	object->attributes = 0x50u;
 	object->state++;
@@ -31,18 +31,17 @@ void moe_spawner_put_in_object(struct object *object)
 {
 	struct object *child = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	if (ram.camera_x < 0x190u)
 		return;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, moe_spawner_object_child_ADDRESS);
+	vector_spawn_child(object, &child, &slot_found, moe_spawner_object_child);
 	object->state++;
 }
 
 /* Sets up the kind AC object. */
 void burger_eater_start(struct object *object)
 {
-	vector_object_setup(object, burger_eater_setup_ADDRESS);
+	vector_object_setup(object, burger_eater_setup);
 	object->attributes = 0x10u;
 	object->state++;
 }
@@ -56,11 +55,10 @@ void burger_eater_wait(void)
 void burger_eater_drop_food(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *food = OBJECT(0u);
 
 	object->flags = 0x80u;
-	vector_spawn_child(object, &ignored16, &food, &ignored16_2, &slot_found, burger_eater_drop_food_child_ADDRESS);
+	vector_spawn_child(object, &food, &slot_found, burger_eater_drop_food_child);
 	if (slot_found == 0u)
 	{
 		burger_eater_done();
@@ -79,7 +77,7 @@ void burger_eater_done(void)
 /* Sets up the kind AB object, good for three hits. */
 void drink_vendor_start(struct object *object)
 {
-	vector_object_setup(object, drink_vendor_setup_ADDRESS);
+	vector_object_setup(object, drink_vendor_setup);
 	object->attributes = 0x10u;
 	object->drink_vendor.let_outs_left = 3u;
 	object->state++;
@@ -101,13 +99,12 @@ void drink_vendor_let_out(struct object *object)
 {
 	struct object *child = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t let_outs_left = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->drink_vendor.child_out = 0u;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, drink_vendor_let_out_child_ADDRESS);
+	vector_spawn_child(object, &child, &slot_found, drink_vendor_let_out_child);
 	if (slot_found)
 	{
 		object->parent = ADDRESS(child);
@@ -169,18 +166,19 @@ void drink_vendor_done(void)
 /* Sets up a Krustyland door: its wait, its list of releases and the object it lets out. */
 void krustyland_door_start(struct object *object)
 {
-	uint16_t door_release = 0, krustyland_door = 0;
+	uint16_t door_release = 0;
+	const struct krustyland_door *krustyland_door = NULL;
 	uint16_t wait = 0, trigger_at_x = 0, players = 0;
 
-	vector_object_setup(object, krustyland_door_setup_ADDRESS);
+	vector_object_setup(object, krustyland_door_setup);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
-	krustyland_door = krustyland_doors_ADDRESS + (int8_t)(object->parameter << 2);
-	wait = ((KRUSTYLAND_DOOR(krustyland_door)->wait << 8) | KRUSTYLAND_DOOR(krustyland_door)->trigger_x);
+	krustyland_door = &krustyland_doors[(int8_t)(object->parameter << 2) / 4];
+	wait = ((krustyland_door->wait << 8) | krustyland_door->trigger_x);
 	object->timer = wait >> 8;
 	trigger_at_x = (wait & 0xFFu) << 4;
 	object->krustyland_door.trigger_x = trigger_at_x;
-	door_release = KRUSTYLAND_DOOR(krustyland_door)->releases;
+	door_release = krustyland_door->releases;
 	object->krustyland_door.release = door_release;
 	players = ((DOOR_RELEASE(door_release - 0x2u)->players << 8) | DOOR_RELEASE(door_release - 0x2u)->wait);
 	object->krustyland_door.released_object = players;
@@ -202,7 +200,7 @@ void krustyland_door_open(struct object *object)
 	struct object *released_child = NULL;
 	uint32_t slot_found = 0;
 	uint8_t players_needed = 0, timer = 0;
-	uint16_t ignored16 = 0, release = 0;
+	uint16_t release = 0;
 	uint8_t timer_2 = 0;
 	uint16_t players = 0;
 
@@ -231,7 +229,7 @@ void krustyland_door_open(struct object *object)
 	release += 2u;
 	object->krustyland_door.release = release;
 	if (players_needed < ram.player_count)
-		vector_spawn_child(object, &release, &released_child, &ignored16, &slot_found, object->krustyland_door.released_object);
+		vector_spawn_child(object, &released_child, &slot_found, CHILD_OBJECT(object->krustyland_door.released_object));
 	object->state++;
 }
 
@@ -272,14 +270,13 @@ void krustyland_door_closed(struct object *object)
 void caged_gorilla_leaper_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *parent = OBJECT(0u);
 
-	vector_object_setup(object, caged_gorilla_leaper_setup_ADDRESS);
+	vector_object_setup(object, caged_gorilla_leaper_setup);
 	object->flags = 0x80u;
 	object->shadow_player = 0x40u;
 	object->attributes = 0x10u;
-	vector_spawn_child(object, &ignored16, &parent, &ignored16_2, &slot_found, caged_gorilla_leaper_child_ADDRESS);
+	vector_spawn_child(object, &parent, &slot_found, caged_gorilla_leaper_child);
 	if (slot_found == 0u)
 	{
 		object->state = 6u;
@@ -373,16 +370,16 @@ void caged_gorilla_leaper_vanish(struct object *object)
 /* Sets a prop up by its spawn's state: its kind, animation, attributes and the x it goes away at. */
 void prop_start(struct object *object)
 {
-	uint16_t prop = 0;
+	const struct prop *prop = NULL;
 	uint16_t kind = 0, attributes = 0, leave_at_x = 0;
 
-	vector_object_setup(object, prop_setup_ADDRESS);
+	vector_object_setup(object, prop_setup);
 	object->flags = 0x80u;
-	prop = props_ADDRESS + (int8_t)(object->parameter << 2);
-	kind = ((PROP(prop)->kind << 8) | PROP(prop)->animation);
+	prop = &props[(int8_t)(object->parameter << 2) / 4];
+	kind = ((prop->kind << 8) | prop->animation);
 	object->kind = (uint8_t)(kind >> 8);
 	object->animation = (uint8_t)kind;
-	attributes = ((PROP(prop)->attributes << 8) | PROP(prop)->leave_x);
+	attributes = ((prop->attributes << 8) | prop->leave_x);
 	object->attributes = attributes >> 8;
 	leave_at_x = (attributes & 0xFFu) << 4;
 	object->prop.leave_x = leave_at_x;
@@ -399,7 +396,7 @@ void prop_leave(struct object *object)
 /* Sets up the kind AA object of stage 8. */
 void poster_start(struct object *object)
 {
-	vector_object_setup(object, poster_setup_ADDRESS);
+	vector_object_setup(object, poster_setup);
 	object->flags = 0x80u;
 	object->attributes = 0x10u;
 	object->state++;
@@ -415,11 +412,10 @@ void poster_idle(void)
 void poster_pair_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *pair = NULL;
 
 	pair = OBJECT(poster_pair_setup_ADDRESS);
-	vector_object_setup(object, ADDRESS(pair));
+	vector_object_setup(object, OBJECT_SETUP(ADDRESS(pair)));
 	object->flags = 0x80u;
 	object->state++;
 	if (object->parameter != 0u)
@@ -430,7 +426,7 @@ void poster_pair_start(struct object *object)
 		return;
 	}
 	object->attributes = 0x20u;
-	vector_spawn_child(object, &ignored16, &pair, &ignored16_2, &slot_found, poster_pair_child_ADDRESS);
+	vector_spawn_child(object, &pair, &slot_found, poster_pair_child);
 }
 
 /* Takes the object away near the screen's left edge. */
@@ -443,7 +439,7 @@ void poster_pair_leave(struct object *object)
 /* Sets up the kind CB object, good for three hits. */
 void bleeding_gums_murphy_start(struct object *object)
 {
-	vector_object_setup(object, bleeding_gums_murphy_setup_ADDRESS);
+	vector_object_setup(object, bleeding_gums_murphy_setup);
 	object->attributes = 0x60u;
 	object->bleeding_gums_murphy.hits_left = 3u;
 	object->state++;
@@ -502,18 +498,18 @@ void bleeding_gums_murphy_rest(struct object *object)
 /* Sets up the flung kind D1 piece: its x and height speeds by its spawn's state. */
 void dream_ball_fling_start(struct object *object)
 {
-	uint16_t dream_ball_fling = 0;
+	const struct dream_ball_fling *dream_ball_fling = NULL;
 	uint16_t x_speed = 0, z_speed = 0;
 
-	vector_object_setup(object, dream_ball_fling_setup_ADDRESS);
+	vector_object_setup(object, dream_ball_fling_setup);
 	object->attributes = 0x10u;
 	object->zoom_x = 0x60u;
 	object->zoom_y = 0x60u;
 	object->flags = 0x90u;
-	dream_ball_fling = dream_ball_flings_ADDRESS + (uint8_t)((object->parameter & 3u) << 2);
-	x_speed = DREAM_BALL_FLING(dream_ball_fling)->x_speed;
+	dream_ball_fling = &dream_ball_flings[(uint8_t)((object->parameter & 3u) << 2) / 4];
+	x_speed = dream_ball_fling->x_speed;
 	object->x_speed = x_speed;
-	z_speed = DREAM_BALL_FLING(dream_ball_fling)->z_speed;
+	z_speed = dream_ball_fling->z_speed;
 	object->z_speed = z_speed;
 	object->timer = 0x40u;
 	object->state++;
@@ -543,15 +539,15 @@ void dream_ball_fling_shrink(struct object *object)
 /* Sets a cemetery piece up at x 009A, with the height and animation its spawn's state picks. */
 void cemetery_piece_start(struct object *object)
 {
-	uint16_t cemetery_piece = 0;
+	const struct cemetery_piece *cemetery_piece = NULL;
 	uint16_t z = 0;
 
-	vector_object_setup(object, cemetery_piece_setup_ADDRESS);
+	vector_object_setup(object, cemetery_piece_setup);
 	object->x = 0x9Au;
-	cemetery_piece = cemetery_pieces_ADDRESS + (int8_t)(object->parameter << 2);
-	z = CEMETERY_PIECE(cemetery_piece)->z;
+	cemetery_piece = &cemetery_pieces[(int8_t)(object->parameter << 2) / 4];
+	z = cemetery_piece->z;
 	object->z = z;
-	object->animation = CEMETERY_PIECE(cemetery_piece)->animation;
+	object->animation = cemetery_piece->animation;
 	object->attributes = 0x20u;
 	object->state++;
 	cemetery_piece_bob(object);

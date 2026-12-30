@@ -131,19 +131,18 @@ void take_free_object_for_spawn(uint16_t spawn_flags, struct object **p_slot, ui
 	uint32_t slot_found = 0;
 
 	spawn_flags = (spawn_flags & 0xCu) >> 2;
-	take_free_object(p_slot, &spawn_flags, &slot_found);
+	take_free_object(p_slot, spawn_flags, &slot_found);
 	*p_slot_found = slot_found;
 }
 
 /* Finds the first free object of an object list (0 enemies, 1, 2 child objects, 3 the stage's event),
    clears it but for its sprites' place and marks it taken (carry set); carry clear when the list is
    full. */
-void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t *p_slot_found)
+void take_free_object(struct object **p_slot, uint16_t list_number_2, uint32_t *p_slot_found)
 {
-	uint8_t list_number = (uint8_t)*p_list_number;
+	uint8_t list_number = (uint8_t)list_number_2;
 	uint32_t slot_found = 0;
-	uint8_t slots_left = 0, sprite_place_high = 0;
-	uint16_t no_slot_word = 0;
+	uint8_t slots_left = 0;
 	struct object *slot_object = NULL;
 	uint16_t kept_sprites = 0, restored_sprites = 0;
 
@@ -158,41 +157,37 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 			if (slots_left != 0u)
 				continue;
 			slot_found = 0u;
-			no_slot_word = slots_left << 8;
 			break;
 		}
 		kept_sprites = slot_object->sprites;
 		ram.free_slot_sprites = kept_sprites;
 		fill_words(ADDRESS(slot_object), 0u, 0x30u);
 		restored_sprites = ram.free_slot_sprites;
-		sprite_place_high = (uint8_t)(restored_sprites >> 8);
 		slot_object->sprites = restored_sprites;
 		slot_object->flags = 4u;
 		slot_found = 1u;
-		no_slot_word = (sprite_place_high << 8) | 0xFBu;
 		break;
 	}
 	*p_slot = slot_object;
-	*p_list_number = no_slot_word;
 	*p_slot_found = slot_found;
 }
 
 /* Puts in a child object a record describes (child_object: its list, state and type) at an offset from
    the object. */
-void spawn_child_object(struct object *object, uint16_t record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found)
+void spawn_child_object(struct object *object, const struct child_object *record, struct object **p_child, uint32_t *p_slot_found)
 {
 	uint32_t slot_found = 0;
 	struct object *child = NULL;
-	uint16_t state = 0;
+	uint16_t state = 0, list_number = 0;
 
-	*p_list_number = CHILD_OBJECT(record)->list;
-	take_free_object(&child, p_list_number, &slot_found);
+	list_number = record->list;
+	take_free_object(&child, list_number, &slot_found);
 	if (slot_found)
 	{
-		state = ((CHILD_OBJECT(record)->state << 8) | CHILD_OBJECT(record)->type);
+		state = ((record->state << 8) | record->type);
 		child->parameter = state >> 8;
 		child->type = state;
-		place_child_object(object, record, child, p_list_number, &slot_found);
+		place_child_object(object, record, child, &slot_found);
 	}
 	*p_child = child;
 	*p_slot_found = slot_found;
@@ -200,14 +195,14 @@ void spawn_child_object(struct object *object, uint16_t record, struct object **
 
 /* Places a new child object at the record's offset from its parent (the x offset mirrored, and the child
    turned, when the parent faces left), keeping the parent in it. */
-void place_child_object(struct object *object, uint16_t record, struct object *child, uint16_t *p_child_z_complemented, uint32_t *p_slot_found)
+void place_child_object(struct object *object, const struct child_object *record, struct object *child, uint32_t *p_slot_found)
 {
 	uint16_t child_z = 0;
 	uint16_t dx = 0, offset_from_parent = 0, child_x = 0, dy = 0, child_y = 0;
 
 	child->parent = ADDRESS(object);
 	ACROSS16(child->state, 0) = 0u;
-	dx = CHILD_OBJECT(record)->dx;
+	dx = record->dx;
 	ram.child_dx = dx;
 	if ((object->attributes & 0x40u) != 0u)
 	{
@@ -217,14 +212,12 @@ void place_child_object(struct object *object, uint16_t record, struct object *c
 	offset_from_parent = ram.child_dx;
 	child_x = offset_from_parent + object->x;
 	child->x = child_x;
-	dy = CHILD_OBJECT(record)->dy;
+	dy = record->dy;
 	child_y = dy + object->y;
 	child->y = child_y;
-	child_z = CHILD_OBJECT(record)->dz + object->z;
+	child_z = record->dz + object->z;
 	child->z = child_z;
 	child->carried = 0u;
-	child_z = ((uint8_t)~(child_z >> 8) << 8) | (uint8_t)child_z;
-	*p_child_z_complemented = child_z;
 	*p_slot_found = 1u;
 }
 

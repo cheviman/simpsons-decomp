@@ -327,7 +327,7 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 	uint16_t animations = 0, frame_record = 0, list = 0;
 	struct object *lender = NULL;
 	uint8_t kind = 0, frame_head = 0;
-	uint16_t set_offset = 0, high_set_record = 0, high_set_offset = 0, set_record = 0, frame_list_offset = 0, frame_at = 0, new_frame_time_at = 0;
+	uint16_t set_offset = 0, high_set_record = 0, high_set_offset = 0, set_record = 0, frame_list_offset = 0, frame_at = 0;
 
 	ram.draw_shadow_sprite = 0u;
 	ram.sprite_slot = 0u;
@@ -388,9 +388,8 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 		frame_flags = ANIMATION_FRAME(frame_record)->sprites;
 		ram.frame_marked = frame_flags & 0x10u;
 		ram.frame_sprites_left = frame_flags & 0xFu;
-		new_frame_time_at = frame_record + 1u;
-		frame_record = new_frame_time_at + 1u;
-		object->frame_time = ANIMATION_FRAME(new_frame_time_at - 0x1u)->time;
+		object->frame_time = ANIMATION_FRAME(frame_record)->time;
+		frame_record += 2u;
 	}
 	else
 	{
@@ -661,20 +660,19 @@ void set_object_priority(struct object *object)
    on the floor under it. */
 struct sprite_entry *write_shadow_sprite(struct object *object, struct sprite_entry *sprite)
 {
-	uint16_t shadow_sprite = 0;
-	uint16_t floor_z = 0, shadow_y = 0, shadow_x = 0, shadow_record = 0, code = 0;
+	uint16_t floor_z = 0, shadow_y = 0, shadow_x = 0, code = 0;
+	const struct shadow_sprite *shadow_record = NULL;
 
 	floor_z = object->floor_z;
 	shadow_y = floor_z + object->y;
 	sprite->y = shadow_y;
 	shadow_x = object->x;
 	sprite->x = shadow_x;
-	shadow_record = shadow_sprites_ADDRESS + (uint8_t)((object->shadow_player & 0xFu) << 2);
-	shadow_sprite = shadow_record + 1u;
-	sprite->flags = SHADOW_SPRITE(shadow_record)->attributes;
+	shadow_record = &shadow_sprites[(uint8_t)((object->shadow_player & 0xFu) << 2) / 4];
+	sprite->flags = shadow_record->attributes;
 	set_object_priority(object);
 	sprite->priority_and_colour = (ram.object_sprite_priority | 0x80u) << 8;
-	code = SHADOW_SPRITE(shadow_sprite - 0x1u)->code;
+	code = shadow_record->code;
 	sprite->code = code;
 	sprite->zoom_y = 0x40u;
 	sprite = AFTER(sprite, 1);

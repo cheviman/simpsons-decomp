@@ -14,7 +14,7 @@
 /* Sets the bird up under the floor, rising. */
 void bird_item_start(struct object *object)
 {
-	vector_object_setup(object, bird_item_setup_ADDRESS);
+	vector_object_setup(object, bird_item_setup);
 	object->z = 0xFF80u;
 	object->flags = 0x80u;
 	object->attributes = 0x20u;

@@ -15,17 +15,17 @@
    rising_zombie_appearances, and the object kept in stage_kept_object_2 to drift toward. */
 void rising_zombie_setup(struct object *object)
 {
-	uint16_t start = 0;
+	const struct appearance *start = NULL;
 	uint16_t wait = 0;
 
-	vector_object_setup(object, rising_zombie_object_setup_ADDRESS);
+	vector_object_setup(object, rising_zombie_object_setup);
 	object->flags = 4u;
 	object->rising_zombie.drift_target = ram.stage_kept_object_2;
-	start = rising_zombie_appearances_ADDRESS + (int8_t)(object->parameter << 2);
-	wait = ((APPEARANCE(start)->wait << 8) | APPEARANCE(start)->flags);
+	start = &rising_zombie_appearances[(int8_t)(object->parameter << 2) / 4];
+	wait = ((start->wait << 8) | start->flags);
 	object->timer = wait >> 8;
 	object->attributes = wait;
-	object->state = ((APPEARANCE(start)->step << 8) | APPEARANCE(start)->unused) >> 8;
+	object->state = ((start->step << 8) | start->unused) >> 8;
 }
 
 /* Counts the zombie's wait down, then shows it rising out of the ground with its sound. */

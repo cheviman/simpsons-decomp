@@ -16,7 +16,7 @@ void floor_blocker_start(struct object *object)
 {
 	uint16_t cell_address = 0, cell_value = 0;
 
-	vector_object_setup(object, floor_blocker_setup_ADDRESS);
+	vector_object_setup(object, floor_blocker_setup);
 	object->flags = 0x80u;
 	object->x = 0x180u;
 	object->y -= 2u;
@@ -207,7 +207,7 @@ void platform_scenery_start(struct object *object)
 	uint16_t floor_start = 0;
 	uint16_t scenery_y = 0, raised_y = 0, floor_row = 0;
 
-	vector_object_setup(object, platform_scenery_setup_ADDRESS);
+	vector_object_setup(object, platform_scenery_setup);
 	object->shadow_player = 0x40u;
 	object->platform_scenery.held_up = 0x40u;
 	object->x = 0x1BFu;
@@ -323,7 +323,7 @@ void platform_scenery_launch(struct object *object)
 	object->x_speed = 0x400;
 	object->z_speed = 0x400;
 	object->flags = 0x80u;
-	vector_set_hit_box(object, platform_scenery_launch_box_ADDRESS);
+	vector_set_hit_box(object, platform_scenery_launch_box);
 	object->state++;
 }
 
@@ -342,8 +342,8 @@ void platform_scenery_crash(struct object *object)
 	vector_queue_sound(0x6E00u);
 	object->animation = 0x81u;
 	object->timer = 4u;
-	spawn_list_2_child(object, platform_scenery_crash_debris_1_ADDRESS, &ignored16, &landed);
-	spawn_list_2_child(object, platform_scenery_crash_debris_2_ADDRESS, &piece, &landed);
+	spawn_list_2_child(object, platform_scenery_crash_debris_1, &ignored16, &landed);
+	spawn_list_2_child(object, platform_scenery_crash_debris_2, &piece, &landed);
 	object->state++;
 	check_hits_with_enemies(object);
 }
@@ -380,7 +380,7 @@ void platform_scenery_vanish(struct object *object)
 /* Sends a piece of the crashed platform flying. */
 void scenery_debris_start(struct object *object)
 {
-	vector_object_setup(object, scenery_debris_setup_ADDRESS);
+	vector_object_setup(object, scenery_debris_setup);
 	object->flags = 0x88u;
 	object->x_speed = -0x200;
 	object->z_speed = 0x400;
@@ -474,7 +474,7 @@ void charging_scenery_start(struct object *object)
 	uint16_t floor_start = 0;
 	uint16_t scenery_y = 0, raised_y = 0, floor_row = 0;
 
-	vector_object_setup(object, charging_scenery_setup_ADDRESS);
+	vector_object_setup(object, charging_scenery_setup);
 	object->flags = 0x80u;
 	object->shadow_player = 0x40u;
 	scenery_y = object->y;
@@ -528,7 +528,6 @@ void charging_scenery_wait_target(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *target = NULL;
 	uint16_t scenery_x = 0;
 
@@ -544,10 +543,10 @@ void charging_scenery_wait_target(struct object *object)
 	object->y_speed = -0x400;
 	object->state++;
 	charging_scenery_clear_floor(object);
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, charging_scenery_goon_left_ADDRESS);
+	vector_spawn_child(object, &ignored_object_2, &slot_found, charging_scenery_goon_left);
 	if (ram.player_count <= 2u)
 		return;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, charging_scenery_goon_right_ADDRESS);
+	vector_spawn_child(object, &ignored_object_2, &slot_found, charging_scenery_goon_right);
 }
 
 /* Charges, hurting the players and the enemies in turn, until it leaves at the top. */
@@ -578,7 +577,7 @@ void solid_scenery_start(struct object *object)
 {
 	uint16_t z = 0, raised_z = 0;
 
-	vector_object_setup(object, solid_scenery_setup_ADDRESS);
+	vector_object_setup(object, solid_scenery_setup);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	z = object->z;
@@ -599,7 +598,7 @@ void rising_scenery_start(struct object *object)
 {
 	uint16_t scenery_x = 0, moved_x = 0, scenery_y = 0, raised_y = 0, camera_trigger = 0;
 
-	vector_object_setup(object, rising_scenery_setup_ADDRESS);
+	vector_object_setup(object, rising_scenery_setup);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	if (object->parameter != 0u)
@@ -653,16 +652,16 @@ void rising_scenery_rise(struct object *object)
 /* Sets the scenery up at x 01A0 with the speed, animation and attributes its spawn's state picks. */
 void looping_scenery_start(struct object *object)
 {
-	uint16_t looping_scenery_move = 0;
+	const struct looping_scenery_move *looping_scenery_move = NULL;
 	uint16_t x_speed = 0, animation = 0;
 
-	vector_object_setup(object, looping_scenery_setup_ADDRESS);
+	vector_object_setup(object, looping_scenery_setup);
 	object->flags = 0x80u;
 	object->x = 0x1A0u;
-	looping_scenery_move = looping_scenery_moves_ADDRESS + (int8_t)(object->parameter << 2);
-	x_speed = LOOPING_SCENERY_MOVE(looping_scenery_move)->x_speed;
+	looping_scenery_move = &looping_scenery_moves[(int8_t)(object->parameter << 2) / 4];
+	x_speed = looping_scenery_move->x_speed;
 	object->x_speed = x_speed;
-	animation = ((LOOPING_SCENERY_MOVE(looping_scenery_move)->animation << 8) | LOOPING_SCENERY_MOVE(looping_scenery_move)->attributes);
+	animation = ((looping_scenery_move->animation << 8) | looping_scenery_move->attributes);
 	object->animation = (animation >> 8) | 0x80u;
 	object->attributes = animation;
 	object->state++;

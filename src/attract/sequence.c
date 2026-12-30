@@ -255,10 +255,8 @@ void attract_title(void)
 /* Silences the sound, clears the objects and queues the clearing of the layers. */
 void attract_title_clear(void)
 {
-	uint16_t ignored16 = 0;
-
 	queue_sound(0u);
-	clear_objects(&ignored16);
+	clear_objects();
 	queue_job(0u);
 	ram.mode_phase++;
 }
@@ -275,8 +273,6 @@ void attract_title_wait(void)
    GROENING and the copyright, and fades the colours in. */
 void attract_title_draw(void)
 {
-	uint16_t ignored16 = 0;
-
 	set_scroll_x(0x10u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 3u;
@@ -287,8 +283,8 @@ void attract_title_draw(void)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x26u, &ignored16);
-	draw_layer_columns(0x126u, &ignored16);
+	draw_layer_columns(0x26u);
+	draw_layer_columns(0x126u);
 	ram.layer_a_scroll_y = 0x20u;
 	ram.layer_b_scroll_y = 0x20u;
 	show_screen();

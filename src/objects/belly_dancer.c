@@ -44,7 +44,7 @@ void spark_shot_remove(struct object *object)
 /* Sets the shot up flying left fast, able to hurt. */
 void spark_shot_setup(struct object *object)
 {
-	vector_object_setup(object, spark_shot_object_setup_ADDRESS);
+	vector_object_setup(object, spark_shot_object_setup);
 	object->attack = 1u;
 	object->flags = 0xC8u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
@@ -129,7 +129,7 @@ void belly_dancer_thrower_recover(struct object *object)
 /* Sets the thrower up facing left. */
 void belly_dancer_thrower_setup(struct object *object)
 {
-	vector_object_setup(object, belly_dancer_thrower_object_setup_ADDRESS);
+	vector_object_setup(object, belly_dancer_thrower_object_setup);
 	object->attributes |= 0x40u;
 	object->state++;
 }
@@ -156,7 +156,7 @@ void belly_dancer_thrower_throw(struct object *object)
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	spawn_list_2_child(object, belly_dancer_thrower_throw_child_ADDRESS, &ignored16, &child_placed);
+	spawn_list_2_child(object, belly_dancer_thrower_throw_child, &ignored16, &child_placed);
 	object->state++;
 	belly_dancer_thrower_follow_through(object);
 }

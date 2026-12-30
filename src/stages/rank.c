@@ -37,14 +37,14 @@ void rank_count_frame(void)
 void rank_add_base(void)
 {
 	uint8_t setting = 0;
-	uint16_t amounts = 0;
+	const uint8_t *amounts = NULL;
 
-	amounts = rank_base_ADDRESS;
+	amounts = rank_base;
 	if (ram.in_attract != 0u)
 		setting = 1u;
 	else
 		setting = ram.difficulty_setting;
-	ram.rank += RANK_AMOUNT(amounts + (int8_t)setting);
+	ram.rank += amounts[(int8_t)setting];
 }
 
 /* Adds the term for the players in the game */

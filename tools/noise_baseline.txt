@@ -28,11 +28,11 @@ address_names 0
 passed_registers 0
 passed_flags 0
 functions 4303
-lines 92365
-casts 2678
+lines 92812
+casts 2673
 offset_switches 1
 shift_chains 14
-copies 201
+copies 177
 partial_writes 10
 mixed_partial_writes 0
 board_places 133

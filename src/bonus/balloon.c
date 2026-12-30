@@ -251,16 +251,16 @@ void bonus_1_intro_set_up(void)
 void bonus_1_intro_show_how(void)
 {
 	uint8_t player_number = 0;
-	uint16_t bonus_player = 0;
+	const struct bonus_player *bonus_player = NULL;
 	struct object *player_balloon = NULL;
 
 	bonus_blink_hints();
-	bonus_player = bonus_1_player_records[(int8_t)(ram.bonus_1_intro_player << 1) / 2];
-	player_balloon = OBJECT(BONUS_PLAYER(bonus_player)->object);
+	bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(ram.bonus_1_intro_player << 1) / 2]);
+	player_balloon = OBJECT(bonus_player->object);
 	player_balloon->flags |= 0x10u;
-	BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0u;
+	BYTE_VARIABLE(bonus_player->presses)->value = 0u;
 	if ((ram.frame_count & 3u) == 0u)
-		BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0x10u;
+		BYTE_VARIABLE(bonus_player->presses)->value = 0x10u;
 	bonus_1_press_sound();
 	player_number = ram.bonus_1_intro_player;
 	bonus_1_blow(player_balloon, bonus_player, player_number);
@@ -476,7 +476,7 @@ void bonus_1_results(void)
 void bonus_1_top_up_balloons(void)
 {
 	uint8_t animation = 0;
-	uint16_t bonus_player = 0;
+	const struct bonus_player *bonus_player = NULL;
 	struct object *balloon = NULL, *blower = NULL, *middle_part = NULL;
 	uint8_t player_counter = 0;
 	uint16_t size = 0;
@@ -502,10 +502,10 @@ void bonus_1_top_up_balloons(void)
 			}
 			else
 			{
-				bonus_player = bonus_1_player_records[(int8_t)(player_counter << 1) / 2];
-				BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0u;
+				bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(player_counter << 1) / 2]);
+				BYTE_VARIABLE(bonus_player->presses)->value = 0u;
 				if ((ram.frame_count & 1u) == 0u)
-					BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0x10u;
+					BYTE_VARIABLE(bonus_player->presses)->value = 0x10u;
 				bonus_1_blow(balloon, bonus_player, player_counter);
 			}
 		}
@@ -559,7 +559,7 @@ void bonus_1_end(uint16_t step_offset_and_b)
 void bonus_1_blow_all(void)
 {
 	uint8_t player_number = 0;
-	uint16_t record = 0;
+	const struct bonus_player *record = NULL;
 	struct object *player_object = NULL;
 
 	bonus_1_press_sound();
@@ -567,7 +567,7 @@ void bonus_1_blow_all(void)
 	ram.blowing_player_number = 0u;
 	do
 	{
-		record = bonus_1_player_records[(int8_t)(ram.blowing_player_number << 1) / 2];
+		record = BONUS_PLAYER(bonus_1_player_records[(int8_t)(ram.blowing_player_number << 1) / 2]);
 		player_number = ram.blowing_player_number;
 		bonus_1_blow(player_object, record, player_number);
 		player_object = AFTER(player_object, 2);
@@ -577,7 +577,7 @@ void bonus_1_blow_all(void)
 
 /* Bonus 1: one player's balloon: a press makes it grow for 16 frames, else it shrinks; its zoom follows
    its size, and at the smallest it shows empty. */
-void bonus_1_blow(struct object *object, uint16_t record, uint8_t player_number)
+void bonus_1_blow(struct object *object, const struct bonus_player *record, uint8_t player_number)
 {
 	uint32_t at_limit = 0;
 	uint8_t animation = 0, negated_height = 0;
@@ -594,7 +594,7 @@ void bonus_1_blow(struct object *object, uint16_t record, uint8_t player_number)
 	}
 	object->animation_flags &= 0xBFu;
 	object->bonus_1.growth = 0;
-	if ((BYTE_VARIABLE(BONUS_PLAYER(record)->presses)->value & 0x30u) == 0u)
+	if ((BYTE_VARIABLE(record->presses)->value & 0x30u) == 0u)
 	{
 		if (object->bonus_1.growing == 0u)
 		{
@@ -1127,28 +1127,25 @@ void bonus_1_put_players(void)
    FFFF; its kind, animation, x and height, FFFF keeping the old one) and hands back the object. */
 struct object *bonus_put_placement(struct object *default_object, uint8_t record_number)
 {
-	uint16_t kind = 0, placement = 0, placement_x = 0, record_cursor = 0, z = 0;
+	uint16_t kind = 0, placement_x = 0, z = 0;
 	struct object *placed = NULL;
-	uint16_t placement_record = 0, x_cursor = 0;
+	const struct placement *placement_record = NULL;
 	uint32_t kind_halfword = 0;
 
-	placement_record = bonus_placements[(int8_t)(record_number << 1) / 2];
-	record_cursor = placement_record + 2u;
-	placed = OBJECT(PLACEMENT(placement_record)->object);
+	placement_record = PLACEMENT(bonus_placements[(int8_t)(record_number << 1) / 2]);
+	placed = OBJECT(placement_record->object);
 	if (ADDRESS(placed) == 0xFFFFu)
 		placed = default_object;
 	placed->flags |= 0x80u;
-	kind = PLACEMENT(record_cursor - 0x2u)->kind;
+	kind = placement_record->kind;
 	kind_halfword = kind | 0x80u;
 	placed->kind = (uint8_t)(kind_halfword >> 8);
 	placed->animation = (uint8_t)kind_halfword;
-	x_cursor = record_cursor + 2u;
-	placement = x_cursor + 2u;
-	placement_x = PLACEMENT(x_cursor - 0x4u)->x;
+	placement_x = placement_record->x;
 	if (placement_x != 0xFFFFu)
 		placed->x = placement_x;
 	placed->y = 0xB0u;
-	z = PLACEMENT(placement - 0x6u)->z;
+	z = placement_record->z;
 	if (z != 0xFFFFu)
 		placed->z = z;
 	return placed;
@@ -1157,7 +1154,7 @@ struct object *bonus_put_placement(struct object *default_object, uint8_t record
 /* Bonus 1: copies each player in the game's newly pressed controls into its bonus record. */
 void bonus_1_take_presses(void)
 {
-	uint16_t bonus_player = 0;
+	const struct bonus_player *bonus_player = NULL;
 	struct object *balloon = NULL;
 	uint8_t player_counter = 0;
 
@@ -1167,11 +1164,11 @@ void bonus_1_take_presses(void)
 	{
 		if (balloon->bonus_1.in_game != 0u)
 		{
-			bonus_player = bonus_1_player_records[(int8_t)(player_counter << 1) / 2];
-			BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->controls_pressed)->value;
+			bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(player_counter << 1) / 2]);
+			BYTE_VARIABLE(bonus_player->presses)->value = BYTE_VARIABLE(bonus_player->controls_pressed)->value;
 		}
 		balloon = AFTER(balloon, 2);
-		player_counter = player_counter + 1u;
+		player_counter++;
 	} while (player_counter != 4u);
 }
 
@@ -1207,7 +1204,7 @@ void bonus_1_set_absent_rates(void)
 /* Bonus 1: the absent players press by themselves, one press each so many frames. */
 void bonus_1_absent_presses(void)
 {
-	uint16_t bonus_player = 0;
+	const struct bonus_player *bonus_player = NULL;
 	struct object *balloon = NULL;
 	uint8_t player_counter = 0;
 
@@ -1217,20 +1214,20 @@ void bonus_1_absent_presses(void)
 	{
 		if (balloon->bonus_1.in_game == 0u)
 		{
-			bonus_player = bonus_1_player_records[(int8_t)(player_counter << 1) / 2];
+			bonus_player = BONUS_PLAYER(bonus_1_player_records[(int8_t)(player_counter << 1) / 2]);
 			if (balloon->bonus_1.press_wait != 0u)
 			{
-				BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0u;
+				BYTE_VARIABLE(bonus_player->presses)->value = 0u;
 				balloon->bonus_1.press_wait--;
 			}
 			else
 			{
-				BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0x10u;
+				BYTE_VARIABLE(bonus_player->presses)->value = 0x10u;
 				balloon->bonus_1.press_wait = balloon->bonus_1.press_rate;
 			}
 		}
 		balloon = AFTER(balloon, 2);
-		player_counter = player_counter + 1u;
+		player_counter++;
 	} while (player_counter != 4u);
 }
 
@@ -1238,7 +1235,8 @@ void bonus_1_absent_presses(void)
 void bonus_1_press_sound(void)
 {
 	uint8_t presses = 0;
-	uint16_t player_records_place = 0, record = 0;
+	uint16_t player_records_place = 0;
+	const struct bonus_player *record = NULL;
 	uint8_t player_counter = 0;
 
 	if ((int8_t)ram.bonus_1_press_sound_frames >= 0)
@@ -1248,9 +1246,9 @@ void bonus_1_press_sound(void)
 	player_records_place = bonus_1_player_records_ADDRESS;
 	do
 	{
-		record = BONUS_PLAYER_RECORD(player_records_place);
+		record = BONUS_PLAYER(BONUS_PLAYER_RECORD(player_records_place));
 		if (BONUS_PLAYER_RECORD_8(player_records_place + 0x3Eu) != 0u)
-			presses |= BYTE_VARIABLE(BONUS_PLAYER(record)->presses)->value;
+			presses |= BYTE_VARIABLE(record->presses)->value;
 		player_records_place += 2u;
 		player_counter++;
 	} while (player_counter != 4u);

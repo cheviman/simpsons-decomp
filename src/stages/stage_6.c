@@ -76,8 +76,6 @@ void stage_6_title(void)
    lines, bank 12's start, its spawns and objects, stage_players */
 void stage_6_begin(void)
 {
-	uint16_t ignored16 = 0;
-
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
@@ -87,7 +85,7 @@ void stage_6_begin(void)
 	ram.map_scene = 0x8Au;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x40u, &ignored16);
+	draw_layer_columns(0x40u);
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;

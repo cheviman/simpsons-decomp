@@ -53,8 +53,6 @@ void bonus_1_setup(void)
    384 frames */
 void bonus_1_draw(void)
 {
-	uint16_t ignored16 = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
 	queue_sound_unless_attract(0x8700u);
@@ -62,8 +60,8 @@ void bonus_1_draw(void)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x26u, &ignored16);
-	draw_layer_columns(0x126u, &ignored16);
+	draw_layer_columns(0x26u);
+	draw_layer_columns(0x126u);
 	ram.layer_a_scroll_y = 0xFF30u;
 	ram.scene_timer = 0x180u;
 	ram.step_phase++;
@@ -74,7 +72,6 @@ void bonus_1_draw(void)
 void bonus_1_intro_phase(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0;
 	uint16_t intro_wait = 0;
 
 	skipped = check_skip(0xD0u);
@@ -92,14 +89,14 @@ void bonus_1_intro_phase(void)
 			return;
 		}
 	}
-	clear_objects(&ignored16);
+	clear_objects();
 	blank_screen();
 	clear_layer_b();
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
 	ram.map_area = 1u;
 	set_area_tile_banks();
-	draw_layer_columns(0x26u, &ignored16);
+	draw_layer_columns(0x26u);
 	show_screen();
 	ram.scene_state = 0u;
 	queue_sound_always(0u);

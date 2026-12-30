@@ -14,16 +14,16 @@
 /* Sets a figure up by its spawn's state: its kind, attributes and four poses. */
 void random_pose_figure_start(struct object *object)
 {
-	uint16_t random_pose_figure = 0;
+	const struct random_pose_figure *random_pose_figure = NULL;
 	uint16_t kind = 0, poses = 0;
 
-	vector_object_setup(object, random_pose_figure_setup_ADDRESS);
+	vector_object_setup(object, random_pose_figure_setup);
 	object->flags = 0x80u;
-	random_pose_figure = random_pose_figures_ADDRESS + (int8_t)(object->parameter << 2);
-	kind = ((RANDOM_POSE_FIGURE(random_pose_figure)->kind << 8) | RANDOM_POSE_FIGURE(random_pose_figure)->attributes);
+	random_pose_figure = &random_pose_figures[(int8_t)(object->parameter << 2) / 4];
+	kind = ((random_pose_figure->kind << 8) | random_pose_figure->attributes);
 	object->kind = kind >> 8;
 	object->attributes = kind;
-	poses = RANDOM_POSE_FIGURE(random_pose_figure)->poses;
+	poses = random_pose_figure->poses;
 	object->random_pose_figure.poses = poses;
 	object->timer = 1u;
 	object->state++;
@@ -33,15 +33,15 @@ void random_pose_figure_start(struct object *object)
 /* Strikes one of its four poses at random. */
 void random_pose_figure_pose(struct object *object)
 {
-	uint16_t figure_poses = 0;
+	const uint8_t *figure_poses = NULL;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer == 1u)
 	{
-		figure_poses = object->random_pose_figure.poses;
-		object->animation = FIGURE_POSE(figure_poses + ((ram.random_number + (uint8_t)object->x) & 3u)) | 0x80u;
+		figure_poses = DATA_LIST(uint8_t, object->random_pose_figure.poses);
+		object->animation = figure_poses[(ram.random_number + (uint8_t)object->x) & 3u] | 0x80u;
 	}
 }
 
@@ -61,7 +61,7 @@ void unused_homer_object_idle(void)
 /* Unused: sets up the object with Homer's sprites. */
 void unused_homer_object_start(struct object *object)
 {
-	vector_object_setup(object, unused_homer_object_setup_ADDRESS);
+	vector_object_setup(object, unused_homer_object_setup);
 	object->timer = 1u;
 	object->state++;
 }

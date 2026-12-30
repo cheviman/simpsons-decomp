@@ -43,7 +43,7 @@ void enemy_goon_set_up(struct object *object)
 {
 	struct object *nearest_player = NULL;
 
-	start_object_from_setup(object, goon_setup_ADDRESS);
+	start_object_from_setup(object, goon_setup);
 	object->attributes |= 0x40u;
 	object->enemy_class = 1;
 	nearest_player = enemy_target_nearest_player(object);
@@ -69,7 +69,7 @@ void enemy_become_goon(struct object *object)
 {
 	struct object *target = NULL;
 
-	start_object_from_setup(object, goon_setup_ADDRESS);
+	start_object_from_setup(object, goon_setup);
 	if (object->enemy_class >= 0)
 	{
 		target = OBJECT(object->target);

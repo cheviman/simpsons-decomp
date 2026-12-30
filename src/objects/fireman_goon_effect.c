@@ -29,7 +29,7 @@ void fireman_goon_effect(struct object *object, uint8_t state)
 /* Sets it up (kind 90, animation 11) and shows it. */
 void fireman_goon_effect_start(struct object *object)
 {
-	start_object_from_setup(object, fireman_goon_effect_setup_ADDRESS);
+	start_object_from_setup(object, fireman_goon_effect_setup);
 	object->flags = 0x80u;
 	object->state++;
 }

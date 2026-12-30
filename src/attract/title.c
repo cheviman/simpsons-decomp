@@ -32,7 +32,6 @@ void title_show_notices(void)
    colour are reset and the attract moves to its next step */
 void title_end(void)
 {
-	uint16_t ignored16 = 0;
 	uint8_t wait_left = 0;
 
 	title_scroll_layers();
@@ -42,7 +41,7 @@ void title_end(void)
 		return;
 	ram.layer_a_scroll_y = 0u;
 	ram.layer_b_scroll_y = 0u;
-	clear_objects(&ignored16);
+	clear_objects();
 	ram.palette_request_kind = 3u;
 	palette_request(0u);
 	ram.mode_step++;
@@ -94,14 +93,12 @@ void coin_title_start(void)
    two halves apart */
 void coin_title_draw(void)
 {
-	uint16_t ignored16 = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
 	reset_for_game();
 	scroll_layer_a_by_lines(0u);
 	queue_sound(0u);
-	clear_objects(&ignored16);
+	clear_objects();
 	attract_title_draw();
 	ram.layer_a_scroll_x = 0xFF80u;
 	ram.layer_b_scroll_x = 0x80u;

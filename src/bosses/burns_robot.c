@@ -264,22 +264,20 @@ void burns_robot_form_3_broken(struct object *robot)
    that form's health, walking at a target. */
 void burns_robot_shed_form_3(struct object *robot)
 {
-	uint8_t health = 0, piece_word_high = 0;
-	uint16_t ignored16 = 0, piece_word = 0;
+	uint8_t health = 0;
 	struct object *piece = NULL;
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
 	ram.boss_arrived++;
-	burns_robot_throw_piece(robot, 3u, &piece, &ignored16);
+	burns_robot_throw_piece(robot, 3u, &piece);
 	piece->x_speed = 0x100;
-	burns_robot_throw_piece(robot, 0x83u, &piece, &ignored16);
+	burns_robot_throw_piece(robot, 0x83u, &piece);
 	piece->x_speed = -0x100;
-	burns_robot_throw_piece(robot, 4u, &piece, &piece_word);
-	piece_word_high = (uint8_t)(piece_word >> 8);
-	piece->x = piece_word_high << 8;
+	burns_robot_throw_piece(robot, 4u, &piece);
+	piece->x = 0u;
 	piece->x_speed = 0x100;
-	burns_robot_throw_piece(robot, 0x84u, &piece, &ignored16);
+	burns_robot_throw_piece(robot, 0x84u, &piece);
 	piece->x_speed = -0x100;
 	robot->burns_robot.form_extra++;
 	health = burns_robot_healths[(int8_t)(robot->burns_robot.form_base + robot->burns_robot.form_extra)];
@@ -291,7 +289,7 @@ void burns_robot_shed_form_3(struct object *robot)
 }
 
 /* Throws off piece A of object_1d_parts (in the 5280 list), up at 0500. */
-void burns_robot_throw_piece(struct object *robot, uint8_t piece_number, struct object **p_piece, uint16_t *p_piece_number)
+void burns_robot_throw_piece(struct object *robot, uint8_t piece_number, struct object **p_piece)
 {
 	uint32_t slot_found = 0;
 	struct object *piece = OBJECT(0u);
@@ -301,7 +299,6 @@ void burns_robot_throw_piece(struct object *robot, uint8_t piece_number, struct 
 	piece->flags = 0x88u;
 	piece->z_speed = 0x500;
 	*p_piece = piece;
-	*p_piece_number = 0u;
 }
 
 /* Form 2 broken: slows, sheds its pieces and goes on as form 3. */
@@ -1580,10 +1577,11 @@ void burns_robot_facing_target(struct object *robot, uint32_t *p_facing)
 /* Walks in its walking direction at its form's speed for the rank, facing it. */
 void burns_robot_walk(struct object *robot)
 {
-	uint16_t heading = 0, speeds = 0;
+	uint16_t heading = 0;
+	const uint8_t *speeds = NULL;
 
-	speeds = burns_robot_walk_speeds[(int8_t)((uint32_t)(robot->burns_robot.form_base + robot->burns_robot.form_extra) << 1) / 2];
-	heading = (robot->burns_robot.walk_direction << 8) | WALK_SPEED(speeds + (ram.rank >> 1));
+	speeds = DATA_LIST(uint8_t, burns_robot_walk_speeds[(int8_t)((uint32_t)(robot->burns_robot.form_base + robot->burns_robot.form_extra) << 1) / 2]);
+	heading = (robot->burns_robot.walk_direction << 8) | speeds[ram.rank >> 1];
 	vector_set_speed_by_direction(robot, heading);
 	burns_robot_face_target(robot);
 }
@@ -1675,23 +1673,20 @@ uint16_t burns_robot_set_look(struct object *robot, uint8_t look)
 void burns_robot_set_box(struct object *self, uint8_t box_number)
 {
 	uint16_t damage_attack = 0;
-	uint16_t box_record = 0, box_sizes = 0, box_heights = 0, box_offsets = 0;
+	const struct hit_box *box_record = NULL;
 	uint32_t box_width_halfword = 0, box_height_halfword = 0, box_dy_halfword = 0;
 
-	box_record = burns_robot_hit_boxes[(int8_t)(box_number << 1) / 2];
-	damage_attack = HIT_BOX(box_record)->damage_attack;
+	box_record = HIT_BOX(burns_robot_hit_boxes[(int8_t)(box_number << 1) / 2]);
+	damage_attack = box_record->damage_attack;
 	self->damage = (uint8_t)(damage_attack >> 8);
 	self->attack = (uint8_t)damage_attack;
-	box_sizes = box_record + 2u;
-	box_width_halfword = HIT_BOX(box_sizes - 0x2u)->width_depth;
+	box_width_halfword = box_record->width_depth;
 	self->box_width = (uint8_t)(box_width_halfword >> 8);
 	self->box_depth = (uint8_t)box_width_halfword;
-	box_heights = box_sizes + 2u;
-	box_height_halfword = HIT_BOX(box_heights - 0x4u)->height_dx;
+	box_height_halfword = box_record->height_dx;
 	self->box_height = (uint8_t)(box_height_halfword >> 8);
 	self->box_dx = (uint8_t)box_height_halfword;
-	box_offsets = box_heights + 2u;
-	box_dy_halfword = HIT_BOX(box_offsets - 0x6u)->dy_dz;
+	box_dy_halfword = box_record->dy_dz;
 	self->box_dy = (uint8_t)(box_dy_halfword >> 8);
 	self->box_dz = (uint8_t)box_dy_halfword;
 }
@@ -1850,8 +1845,9 @@ void burns_robot_slow_down(struct object *robot)
    bit 7): its offsets, type, kind and animation. */
 void burns_robot_place_part(struct object *self, struct object *part, uint8_t part_code)
 {
-	uint16_t part_2 = 0, shift_x = 0;
-	uint16_t part_record = 0, dy = 0, part_y = 0, record_dz = 0, dz = 0, part_z = 0, kind = 0, part_x = 0;
+	uint16_t shift_x = 0;
+	uint16_t dy = 0, part_y = 0, dz = 0, part_z = 0, kind = 0, part_x = 0;
+	const struct part *part_record = NULL;
 
 	ram.part_dx &= 0xFFu;
 	ram.placed_part_number = part_code;
@@ -1860,18 +1856,16 @@ void burns_robot_place_part(struct object *self, struct object *part, uint8_t pa
 		part->attributes = 0x40u;
 		part_code &= 0x7Fu;
 	}
-	part_record = object_1d_parts_ADDRESS + (int8_t)(part_code << 3);
-	ram.part_dx_low = PART(part_record)->dx;
-	dy = PART(part_record)->dy;
+	part_record = &object_1d_parts[(int8_t)(part_code << 3) / 8];
+	ram.part_dx_low = part_record->dx;
+	dy = part_record->dy;
 	part_y = dy + self->y;
 	part->y = part_y;
-	record_dz = part_record + 2u;
-	dz = PART(record_dz - 0x2u)->dz;
+	dz = part_record->dz;
 	part_z = dz + self->z;
 	part->z = part_z;
-	part_2 = record_dz + 2u;
-	part->type = PART(record_dz - 0x2u)->type;
-	kind = ((PART(part_2 - 0x4u)->kind << 8) | PART(part_2 - 0x4u)->animation);
+	part->type = part_record->type;
+	kind = ((part_record->kind << 8) | part_record->animation);
 	part->kind = (uint8_t)(kind >> 8);
 	part->animation = (uint8_t)kind;
 	shift_x = ram.part_dx;

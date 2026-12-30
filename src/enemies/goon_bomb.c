@@ -74,7 +74,7 @@ void goon_bomb_set_up(struct object *object)
 {
 	struct object *thrower = NULL;
 
-	vector_object_setup(object, goon_bomb_setup_ADDRESS);
+	vector_object_setup(object, goon_bomb_setup);
 	object->z_speed = 0x200;
 	object->x_speed = 0x200;
 	thrower = OBJECT(object->parent);
@@ -97,7 +97,7 @@ void goon_bomb_fly(struct object *object)
 	object->kind = 0x9Cu;
 	object->animation = 0x8Au;
 	object->flags = 0xC0u;
-	vector_set_hit_box(object, goon_bomb_fly_box_ADDRESS);
+	vector_set_hit_box(object, goon_bomb_fly_box);
 	object->state++;
 	vector_queue_sound(0x6F00u);
 }

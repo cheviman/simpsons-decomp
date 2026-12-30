@@ -36,7 +36,7 @@ void flying_saxophone_setup(struct object *object)
 	uint8_t variant = 0;
 	uint16_t descent_slowdown_value = 0, descent_speed = 0;
 
-	vector_object_setup(object, flying_saxophone_object_setup_ADDRESS);
+	vector_object_setup(object, flying_saxophone_object_setup);
 	object->zoom_x = 0x80u;
 	object->zoom_y = 0x80u;
 	object->flags = 0x98u;
@@ -221,7 +221,6 @@ void flying_saxophone_volley(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0, shots_left = 0;
 
 	flying_saxophone_bob(object);
@@ -245,7 +244,7 @@ void flying_saxophone_volley(struct object *object)
 		return;
 	}
 	object->animation = 0x95u;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, flying_saxophone_volley_shots[object->flying_saxophone.shots_left & 3u]);
+	vector_spawn_child(object, &ignored_object_2, &slot_found, CHILD_OBJECT(flying_saxophone_volley_shots[object->flying_saxophone.shots_left & 3u]));
 	flying_saxophone_next_throw_wait(object);
 }
 
@@ -261,7 +260,6 @@ void flying_saxophone_single_throw(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0, shots_left = 0;
 
 	flying_saxophone_bob(object);
@@ -283,7 +281,7 @@ void flying_saxophone_single_throw(struct object *object)
 		return;
 	}
 	object->animation = 0x90u;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, flying_saxophone_single_shots[object->flying_saxophone.shots_left & 1u]);
+	vector_spawn_child(object, &ignored_object_2, &slot_found, CHILD_OBJECT(flying_saxophone_single_shots[object->flying_saxophone.shots_left & 1u]));
 	flying_saxophone_next_throw_wait(object);
 }
 
@@ -506,27 +504,27 @@ void flying_saxophone_bob_in(struct object *object)
 void flying_saxophone_bob(struct object *object)
 {
 	uint8_t phase = 0;
-	uint16_t heights = 0;
+	const int8_t *heights = NULL;
 
 	phase = object->flying_saxophone.bob_phase;
 	if ((phase & 0xE0u) != 0u)
-		heights = flying_saxophone_bob_up_ADDRESS;
+		heights = DATA_LIST(int8_t, flying_saxophone_bob_up_ADDRESS);
 	else
-		heights = flying_saxophone_bob_down_ADDRESS;
-	object->z_speed = (uint8_t)((uint8_t)((uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu)) + 0x40u) - object->z) << 8;
+		heights = flying_saxophone_bob_down;
+	object->z_speed = (uint8_t)((uint8_t)((uint8_t)heights[phase & 0x1Fu] + 0x40u) - object->z) << 8;
 	object->flying_saxophone.bob_phase++;
 }
 
 /* Sets the flyer's x and y speeds by its heading from flying_saxophone_velocities. */
 void flying_saxophone_set_speeds(struct object *object)
 {
-	uint16_t speeds = 0;
+	const struct velocity *speeds = NULL;
 	uint16_t x_speed = 0, y_speed = 0;
 
-	speeds = flying_saxophone_velocities_ADDRESS + (int8_t)((uint8_t)(object->flying_saxophone.heading >> 8) << 2);
-	x_speed = VELOCITY(speeds)->x_speed;
+	speeds = &flying_saxophone_velocities[(int8_t)((uint8_t)(object->flying_saxophone.heading >> 8) << 2) / 4];
+	x_speed = speeds->x_speed;
 	object->x_speed = x_speed;
-	y_speed = VELOCITY(speeds)->y_speed;
+	y_speed = speeds->y_speed;
 	object->y_speed = y_speed;
 }
 
@@ -546,7 +544,7 @@ void flying_saxophone_shot_setup(struct object *object)
 {
 	uint16_t shot_x_speed = 0;
 
-	vector_object_setup(object, flying_saxophone_shot_object_setup_ADDRESS);
+	vector_object_setup(object, flying_saxophone_shot_object_setup);
 	object->flags = 0x80u;
 	object->animation = flying_saxophone_shot_animations[(int8_t)(object->parameter)];
 	object->z_speed = 0x400;

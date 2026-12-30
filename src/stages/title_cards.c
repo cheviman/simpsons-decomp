@@ -159,7 +159,7 @@ void stage_1_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_1_title_text_ADDRESS, 0u);
+	vector_print_text(stage_1_title_text, 0u);
 	object = title_card_put_picture(0u);
 	object->x_speed = -0x200;
 	object = title_card_put_picture(9u);
@@ -274,7 +274,7 @@ void stage_2_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_2_title_text_ADDRESS, 0u);
+	vector_print_text(stage_2_title_text, 0u);
 	title_card_put_picture(1u);
 	object = title_card_put_picture(9u);
 	object->attributes = 0u;
@@ -324,7 +324,6 @@ void stage_3_title_ready_screen(void)
    kind 0F (4DA0). */
 void stage_3_title_show(void)
 {
-	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -334,8 +333,8 @@ void stage_3_title_show(void)
 	ram.map_scene = 0x86u;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu, &ignored16);
-	vector_print_text(stage_3_title_text_ADDRESS, 0u);
+	vector_draw_layer_strips(0x2Cu);
+	vector_print_text(stage_3_title_text, 0u);
 	title_card_put_picture(2u);
 	object = title_card_put_picture(9u);
 	object->attributes = 0u;
@@ -383,7 +382,7 @@ void stage_4_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_4_title_text_ADDRESS, 0u);
+	vector_print_text(stage_4_title_text, 0u);
 	title_card_put_picture(3u);
 	object = title_card_put_picture(9u);
 	object->attributes = 0u;
@@ -433,7 +432,6 @@ void stage_5_title_ready_screen(void)
    of kind 0F (4DA0). */
 void stage_5_title_show(void)
 {
-	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -444,8 +442,8 @@ void stage_5_title_show(void)
 	ram.map_area = 2u;
 	vector_set_layer_modes();
 	ram.map_area = 4u;
-	vector_draw_layer_strips(0x2Cu, &ignored16);
-	vector_print_text(stage_5_title_text_ADDRESS, 0u);
+	vector_draw_layer_strips(0x2Cu);
+	vector_print_text(stage_5_title_text, 0u);
 	title_card_put_picture(4u);
 	object = title_card_put_picture(9u);
 	object->attributes = 0u;
@@ -493,7 +491,7 @@ void stage_6_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_6_title_text_ADDRESS, 0u);
+	vector_print_text(stage_6_title_text, 0u);
 	title_card_put_picture(5u);
 	object = title_card_put_picture(9u);
 	object->attributes = 0u;
@@ -542,7 +540,7 @@ void stage_7_title_show(void)
 
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_7_title_text_ADDRESS, 0u);
+	vector_print_text(stage_7_title_text, 0u);
 	object = title_card_put_picture(6u);
 	object->y = 0x82u;
 	object->x_speed = -0x100;
@@ -622,7 +620,7 @@ void stage_8_title_show(void)
 
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_8_title_text_ADDRESS, 0u);
+	vector_print_text(stage_8_title_text, 0u);
 	title_card_put_picture(8u);
 	object = title_card_put_picture(9u);
 	object->attributes = 0u;
@@ -633,14 +631,12 @@ void stage_8_title_show(void)
    objects, and ends the substep. */
 void title_card_end(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
-
 	vector_queue_sound(0u);
 	ram.palette_request_kind = 1u;
 	vector_palette_request(0x880u);
-	vector_clear_text_layer(&ignored16_2);
+	vector_clear_text_layer();
 	vector_clear_layer_a();
-	vector_clear_objects(&ignored16);
+	vector_clear_objects();
 	ram.step_subphase = 0u;
 	ram.step_phase++;
 }
@@ -650,23 +646,22 @@ void title_card_end(void)
 struct object *title_card_put_picture(uint8_t record_number)
 {
 	struct object *object = NULL;
-	uint16_t placement_offset = 0, placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, z = 0;
+	uint16_t placement_offset = 0, kind = 0, placement_x = 0, z = 0;
+	const struct placement *placement_record = NULL;
 	uint32_t kind_halfword = 0;
 
 	placement_offset = record_number << 3;
-	placement_record = stage_title_placements_ADDRESS + placement_offset;
-	object = OBJECT(PLACEMENT(placement_record)->object);
+	placement_record = &stage_title_placements[placement_offset / 8];
+	object = OBJECT(placement_record->object);
 	object->flags = 0x80u;
-	kind_at = placement_record + 2u;
-	kind = PLACEMENT(kind_at - 0x2u)->kind;
+	kind = placement_record->kind;
 	kind_halfword = kind | 0x80u;
 	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
-	x_at = kind_at + 2u;
-	placement_x = PLACEMENT(x_at - 0x4u)->x;
+	placement_x = placement_record->x;
 	object->x = placement_x;
 	object->y = 0x80u;
-	z = PLACEMENT(x_at - 0x4u)->z;
+	z = placement_record->z;
 	object->z = z;
 	object->attributes = 0x20u;
 	return object;
@@ -676,14 +671,12 @@ struct object *title_card_put_picture(uint8_t record_number)
    card's layer priorities. */
 void title_card_set_up_screen(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
-
-	vector_clear_text_layer(&ignored16_2);
+	vector_clear_text_layer();
 	ram.map_scene = 2u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
 	blank_screen();
-	vector_draw_layer_strips(0x12Cu, &ignored16);
+	vector_draw_layer_strips(0x12Cu);
 }
 
 /* Loads palette sets 0F0C and starts the players' colour cycles. */

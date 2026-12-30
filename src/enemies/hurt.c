@@ -29,7 +29,7 @@ void enemy_hurt_become_goon(struct object *object)
 void enemy_hurt_start(struct object *object)
 {
 	uint8_t reaction = 0;
-	uint16_t animations = 0;
+	const uint8_t *animations = NULL;
 	struct object *hitter = NULL;
 	uint16_t hitter_x = 0;
 
@@ -40,17 +40,17 @@ void enemy_hurt_start(struct object *object)
 		enemy_hurt_fall_defeated(object);
 		return;
 	}
-	animations = hit_animations_ADDRESS;
+	animations = hit_animations;
 	reaction = object->action;
 	if (reaction < 2u)
 	{
 		object->action_step++;
-		object->animation = HIT_ANIMATION(animations + (int8_t)reaction) | 0x80u;
+		object->animation = animations[(int8_t)reaction] | 0x80u;
 		object->x_speed = 0;
 		object->y_speed = 0;
 		return;
 	}
-	object->animation = HIT_ANIMATION(animations + (int8_t)reaction) | 0x80u;
+	object->animation = animations[(int8_t)reaction] | 0x80u;
 	object->y_speed = 0;
 	object->z_speed = 0x400;
 	object->x_speed = -0x200;
@@ -78,7 +78,7 @@ void enemy_hurt_recover(struct object *object)
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->flags = 0xC0u;
-	set_hit_box(object, object->hit_box);
+	set_hit_box(object, HIT_BOX(object->hit_box));
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -175,7 +175,7 @@ void enemy_hurt_get_up(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	set_hit_box(object, object->hit_box);
+	set_hit_box(object, HIT_BOX(object->hit_box));
 	object->flags = 0xC0u;
 	object->animation = 0x8Fu;
 	object->action_step = 1u;

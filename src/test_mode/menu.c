@@ -69,7 +69,7 @@ void test_run_page(void)
 void test_menu_open(void)
 {
 	uint8_t palettes_left = 0;
-	uint16_t ignored16 = 0, palette_data = 0;
+	uint16_t palette_data = 0;
 	uint16_t palette_record = 0;
 
 	palettes_left = 8u;
@@ -83,7 +83,7 @@ void test_menu_open(void)
 		palettes_left--;
 	} while (palettes_left != 0u);
 	test_silence();
-	vector_clear_text_layer(&ignored16);
+	vector_clear_text_layer();
 	ram.test_page = 8u;
 	ram.test_page_step = 0u;
 }
@@ -94,7 +94,9 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint8_t menu_line = (uint8_t)*p_menu_line;
 	uint32_t line_chosen = 0;
 	uint8_t cursor = 0, kept_line = 0, old_cursor = 0, page = 0;
-	uint16_t colour = 0, cursor_place = 0, last_edge_colours = 0, line_bytes = 0, line_record = 0, menu_line_kept = 0;
+	uint16_t colour = 0, cursor_place = 0, menu_line_kept = 0;
+	const uint8_t *line_bytes = NULL;
+	const struct test_menu_line *line_record = NULL;
 	struct word_variable *menu_lines = NULL;
 	uint16_t chosen_line = 0, cursor_2 = 0;
 	uint8_t up_down_bits = 0;
@@ -115,8 +117,8 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		if ((int8_t)ram.test_menu_length <= (int8_t)cursor)
 			cursor = 0u;
 		BYTE_VARIABLE(ram.test_menu_cursor_variable)->value = cursor;
-		line_record = menu_lines->value + old_cursor;
-		cursor_place = TEST_MENU_LINE(line_record)->cursor;
+		line_record = TEST_MENU_LINE(menu_lines->value + old_cursor);
+		cursor_place = line_record->cursor;
 		put_tile(cursor_place, 0x10u);
 		colour = 0x10u;
 		test_unmark_row(cursor_place, colour);
@@ -124,8 +126,8 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		ram.test_cursor_repeat = 7u;
 		ram.test_cursor_repeat = 7u;
 	}
-	line_record = menu_lines->value + (int8_t)BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
-	cursor_place = TEST_MENU_LINE(line_record)->cursor;
+	line_record = TEST_MENU_LINE(menu_lines->value + (int8_t)BYTE_VARIABLE(ram.test_menu_cursor_variable)->value);
+	cursor_place = line_record->cursor;
 	put_tile(cursor_place, 0xA0u);
 	colour = 0x4000u | kept_line;
 	test_colour_row(cursor_place, colour);
@@ -138,8 +140,8 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	else
 	{
 		put_tile(cursor_place, 0x10u);
-		line_bytes = menu_lines->value;
-		page = TEST_MENU_LINE_BYTE(line_bytes + ((int8_t)(BYTE_VARIABLE(ram.test_menu_cursor_variable)->value + 2u)));
+		line_bytes = DATA_LIST(uint8_t, menu_lines->value);
+		page = line_bytes[(int8_t)(BYTE_VARIABLE(ram.test_menu_cursor_variable)->value + 2u)];
 		if (page == 0x20u)
 		{
 			cursor_2 = (int8_t)BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
@@ -154,8 +156,8 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 			test_silence();
 			vector_clear_layer_a();
 			vector_clear_layer_b();
-			vector_clear_text_layer(&last_edge_colours);
-			kept_line = (uint8_t)last_edge_colours;
+			vector_clear_text_layer();
+			kept_line = 0u;
 			ram.test_cursor = 0u;
 			line_chosen = 0u;
 			menu_line_kept = kept_line;

@@ -14,7 +14,7 @@
 /* Sets up the bear. */
 void krustyland_bear_start(struct object *object)
 {
-	vector_object_setup(object, krustyland_bear_setup_ADDRESS);
+	vector_object_setup(object, krustyland_bear_setup);
 	object->attributes = 0xADu;
 	object->state++;
 }
@@ -91,7 +91,7 @@ void krustyland_bear_idle(void)
 /* Sets up the kind B2 object. */
 void caged_gorilla_start(struct object *object)
 {
-	vector_object_setup(object, caged_gorilla_setup_ADDRESS);
+	vector_object_setup(object, caged_gorilla_setup);
 	object->attributes = 0x10u;
 	object->caged_gorilla.idle_frames = 0x10u;
 	object->state++;
@@ -136,14 +136,14 @@ void caged_gorilla_idle(struct object *object)
 /* Hit: takes its hit hit box. */
 void caged_gorilla_hit(struct object *object)
 {
-	vector_set_hit_box(object, caged_gorilla_hit_box_ADDRESS);
+	vector_set_hit_box(object, caged_gorilla_hit_box);
 	object->state++;
 }
 
 /* Takes its standing hit box back and waits 128 frames. */
 void caged_gorilla_hit_wait(struct object *object)
 {
-	vector_set_hit_box(object, caged_gorilla_body_box_ADDRESS);
+	vector_set_hit_box(object, caged_gorilla_body_box);
 	object->timer = 0x80u;
 	object->state++;
 }

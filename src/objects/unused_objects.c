@@ -14,7 +14,7 @@
 /* Unused: sets the kind B7 object moving left; state 0 only slides. */
 void unused_kind_b7_start(struct object *object)
 {
-	vector_object_setup(object, unused_kind_b7_setup_ADDRESS);
+	vector_object_setup(object, unused_kind_b7_setup);
 	object->flags = 0xC8u;
 	object->floor_z = 0u;
 	object->x_speed = -0x200;
@@ -112,7 +112,7 @@ void unused_obstacle_break_end(struct object *object)
 /* Unused: sets up an obstacle at x 0200 with sound 6700. */
 void unused_obstacle_start(struct object *object)
 {
-	vector_object_setup(object, unused_obstacle_setup_ADDRESS);
+	vector_object_setup(object, unused_obstacle_setup);
 	object->x = 0x200u;
 	object->attributes = 0x10u;
 	vector_queue_sound(0x6700u);

@@ -515,7 +515,7 @@ void goon_approach_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, goon_approach_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, goon_approach_strike_hit_box);
 	object->action_step++;
 }
 
@@ -621,7 +621,7 @@ void goon_dash_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, goon_dash_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, goon_dash_strike_hit_box);
 	object->action_step++;
 }
 
@@ -770,14 +770,14 @@ void goon_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, goon_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, goon_strike_hit_box);
 	object->action_step++;
 }
 
 /* A strike's end: back to its body's hit box (7BF6), done at the animation's end. */
 void goon_strike_recover(struct object *object)
 {
-	vector_set_hit_box(object, goon_action_body_box_ADDRESS);
+	vector_set_hit_box(object, goon_action_body_box);
 	object->action_step++;
 	goon_action_end(object);
 }
@@ -827,7 +827,7 @@ void goon_quick_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, goon_quick_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, goon_quick_strike_hit_box);
 	object->action_step++;
 }
 
@@ -844,7 +844,7 @@ void goon_quick_strike_2_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, goon_quick_strike_2_hit_box_ADDRESS);
+	vector_set_hit_box(object, goon_quick_strike_2_hit_box);
 	object->action_step++;
 }
 
@@ -903,12 +903,12 @@ void goon_jump_attack_fall(struct object *object)
 	if ((uint16_t)(object->z - object->floor_z) >= 4u)
 	{
 		if ((object->animation_flags & 2u) != 0u)
-			vector_set_hit_box(object, goon_jump_attack_fall_box_ADDRESS);
+			vector_set_hit_box(object, goon_jump_attack_fall_box);
 	}
 	else
 	{
 		object->animation = 0xA8u;
-		vector_set_hit_box(object, goon_action_body_box_ADDRESS);
+		vector_set_hit_box(object, goon_action_body_box);
 		object->action_step++;
 	}
 	z_speed = object->z_speed - 0x40u;
@@ -1123,7 +1123,7 @@ void bomb_goon_throw_release(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	spawn_list_2_child(object, bomb_goon_throw_release_child_ADDRESS, &bomb, &child_placed);
+	spawn_list_2_child(object, bomb_goon_throw_release_child, &bomb, &child_placed);
 	if (child_placed)
 	{
 		bomb->x_speed = 0x300;
@@ -1173,7 +1173,7 @@ void shovel_goon_close_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, shovel_goon_close_hit_box_ADDRESS);
+	vector_set_hit_box(object, shovel_goon_close_hit_box);
 	object->action_step++;
 }
 
@@ -1206,14 +1206,14 @@ void shovel_goon_far_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, shovel_goon_far_hit_box_ADDRESS);
+	vector_set_hit_box(object, shovel_goon_far_hit_box);
 	object->action_step++;
 }
 
 /* An armed goon's strike's end: back to its body's hit box (7E87), done at the animation's end. */
 void armed_goon_strike_recover(struct object *object)
 {
-	vector_set_hit_box(object, armed_goon_body_box_ADDRESS);
+	vector_set_hit_box(object, armed_goon_body_box);
 	object->action_step++;
 	armed_goon_action_end(object);
 }
@@ -1246,7 +1246,7 @@ void shovel_goon_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, shovel_goon_hit_box_ADDRESS);
+	vector_set_hit_box(object, shovel_goon_hit_box);
 	object->action_step++;
 }
 
@@ -1263,7 +1263,7 @@ void umbrella_goon_quick_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, umbrella_goon_quick_hit_box_ADDRESS);
+	vector_set_hit_box(object, umbrella_goon_quick_hit_box);
 	object->action_step++;
 }
 
@@ -1280,7 +1280,7 @@ void umbrella_goon_long_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, umbrella_goon_long_hit_box_ADDRESS);
+	vector_set_hit_box(object, umbrella_goon_long_hit_box);
 	object->timer = 0x10u;
 	object->action_step++;
 }
@@ -1294,7 +1294,7 @@ void umbrella_goon_long_recover(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	vector_set_hit_box(object, armed_goon_body_box_ADDRESS);
+	vector_set_hit_box(object, armed_goon_body_box);
 	object->animation = 0xA5u;
 	object->action_step++;
 }
@@ -1319,7 +1319,7 @@ void umbrella_goon_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, umbrella_goon_hit_box_ADDRESS);
+	vector_set_hit_box(object, umbrella_goon_hit_box);
 	object->action_step++;
 }
 
@@ -1341,7 +1341,7 @@ void umbrella_goon_charge_hit(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	vector_set_hit_box(object, umbrella_goon_charge_hit_box_ADDRESS);
+	vector_set_hit_box(object, umbrella_goon_charge_hit_box);
 	goon_run_through(object);
 }
 
@@ -1365,7 +1365,7 @@ void goon_run_through_end(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	vector_set_hit_box(object, armed_goon_body_box_ADDRESS);
+	vector_set_hit_box(object, armed_goon_body_box);
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -1388,7 +1388,7 @@ void goon_strike_and_run_hit(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	vector_set_hit_box(object, goon_strike_and_run_hit_box_ADDRESS);
+	vector_set_hit_box(object, goon_strike_and_run_hit_box);
 	goon_run_through(object);
 }
 
@@ -1409,7 +1409,7 @@ void hat_goon_throw_release(struct object *object)
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	spawn_list_2_child(object, hat_goon_throw_release_child_ADDRESS, &hat, &child_placed);
+	spawn_list_2_child(object, hat_goon_throw_release_child, &hat, &child_placed);
 	if (child_placed == 0u)
 	{
 		object->state = 2u;

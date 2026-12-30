@@ -36,7 +36,7 @@ void cemetery_obstacle_break(struct object *object)
 	uint8_t parameter = 0;
 	struct object *ignored16 = OBJECT(0u);
 
-	spawn_list_2_child(object, cemetery_obstacle_break_child_ADDRESS, &ignored16, &child_placed);
+	spawn_list_2_child(object, cemetery_obstacle_break_child, &ignored16, &child_placed);
 	vector_queue_sound(0x6C00u);
 	obstacle_restore_floor(object);
 	if (object->cemetery_obstacle.holds_food == 0u)
@@ -83,7 +83,7 @@ void cemetery_obstacle_start(struct object *object)
 {
 	uint16_t old_y = 0, new_y = 0, entry_x = 0;
 
-	vector_object_setup(object, cemetery_obstacle_setup_ADDRESS);
+	vector_object_setup(object, cemetery_obstacle_setup);
 	old_y = object->y;
 	new_y = old_y - 2u;
 	object->y = new_y;
@@ -135,7 +135,7 @@ void heavy_obstacle_start(struct object *object)
 	uint8_t animation = 0;
 	uint16_t old_y = 0, moved_y = 0;
 
-	vector_object_setup(object, heavy_obstacle_setup_ADDRESS);
+	vector_object_setup(object, heavy_obstacle_setup);
 	object->attack = 0u;
 	animation = object->parameter | 0x80u;
 	object->animation = animation;
@@ -178,7 +178,7 @@ void obstacle_smash(struct object *object)
 	vector_queue_sound(0x6C00u);
 	object->flags = 0x80u;
 	object->x_speed = 0;
-	vector_set_hit_box(object, obstacle_smash_box_ADDRESS);
+	vector_set_hit_box(object, obstacle_smash_box);
 	object->kind = 0x9Cu;
 	object->animation = 0xA2u;
 	object->action++;
@@ -219,7 +219,7 @@ void timed_throwable_throw(struct object *object)
 	object->flags = 0x80u;
 	object->carried = 0u;
 	object->animation = (object->animation + 1u) | 0x80u;
-	vector_set_hit_box(object, timed_throwable_throw_box_ADDRESS);
+	vector_set_hit_box(object, timed_throwable_throw_box);
 	object->state++;
 	check_hits_with_enemies(object);
 }
@@ -235,7 +235,7 @@ void timed_throwable_fall(struct object *object)
 	vector_queue_sound(0x6C00u);
 	object->x_speed = 0;
 	object->flags = 0xC0u;
-	vector_set_hit_box(object, obstacle_smash_box_ADDRESS);
+	vector_set_hit_box(object, obstacle_smash_box);
 	object->kind = 0x9Cu;
 	object->animation = 0x8Au;
 	object->state++;
@@ -337,7 +337,7 @@ void carried_obstacle_start(struct object *object)
 	uint8_t animation = 0;
 	struct object *carrier = NULL;
 
-	vector_object_setup(object, carried_obstacle_setup_ADDRESS);
+	vector_object_setup(object, carried_obstacle_setup);
 	object->flags = 0x80u;
 	animation = object->parameter | 0x80u;
 	object->animation = animation;
@@ -446,7 +446,7 @@ void tossed_obstacle_toss(struct object *object)
 /* Puts out the flying obstacle's hit box (stronger with 3 or more players) and its flying animation. */
 void carried_obstacle_fly(struct object *object)
 {
-	vector_set_hit_box(object, carried_obstacle_fly_box_ADDRESS);
+	vector_set_hit_box(object, carried_obstacle_fly_box);
 	if (ram.player_count >= 3u)
 		object->damage = 0x10u;
 	object->animation = object->parameter | 0x80u;
@@ -544,7 +544,7 @@ void throwable_stop_end(struct object *object)
 /* Sets up a throwable with the animation its spawn's state gives. */
 void throwable_start(struct object *object)
 {
-	vector_object_setup(object, throwable_setup_ADDRESS);
+	vector_object_setup(object, throwable_setup);
 	object->shadow_player = 2u;
 	object->animation = object->parameter | 0x80u;
 	object->blocked++;
@@ -571,7 +571,7 @@ void throwable_throw(struct object *object)
 	object->flags = 0x80u;
 	object->carried = 0u;
 	object->animation = (object->animation + 1u) | 0x80u;
-	vector_set_hit_box(object, throwable_throw_box_ADDRESS);
+	vector_set_hit_box(object, throwable_throw_box);
 	object->state++;
 	face_movement(object);
 	throwable_hurt_enemies(object);
@@ -592,7 +592,7 @@ void throwable_rebound(struct object *object)
 	struct object *thrower = NULL;
 
 	object->flags = 0x88u;
-	vector_set_hit_box(object, throwable_rebound_box_ADDRESS);
+	vector_set_hit_box(object, throwable_rebound_box);
 	object->z_speed = 0x600;
 	object->x_speed = 0x100;
 	thrower = OBJECT(object->parent);
@@ -704,7 +704,7 @@ void obstacle_start(struct object *object)
 	}
 	else
 	{
-		vector_object_setup(object, heavy_obstacle_setup_ADDRESS);
+		vector_object_setup(object, heavy_obstacle_setup);
 		object->obstacle.height = obstacle_heights[object->parameter >> 1];
 		animation = object->parameter | 0x80u;
 		object->animation = animation;
@@ -778,7 +778,7 @@ void obstacle_knocked(struct object *object)
 	if (object->obstacle.floor_raised != 0u)
 		obstacle_restore_floor(object);
 	object->flags = 0x80u;
-	vector_set_hit_box(object, obstacle_knocked_box_ADDRESS);
+	vector_set_hit_box(object, obstacle_knocked_box);
 	object->animation = object->parameter | 0x80u;
 	object->x_speed = 0x400;
 	hitter = OBJECT(object->hit_by);
@@ -885,7 +885,7 @@ void obstacle_settle(struct object *object)
 
 	if (object->carried != 0u || object->action != 0u)
 	{
-		vector_set_hit_box(object, obstacle_settle_box_ADDRESS);
+		vector_set_hit_box(object, obstacle_settle_box);
 		object->state++;
 		obstacle_lie();
 		return;
@@ -893,7 +893,7 @@ void obstacle_settle(struct object *object)
 	obstacle_raise_floor(object, 4u, &left_caller);
 	if (left_caller == 0u)
 	{
-		vector_set_hit_box(object, obstacle_settle_box_ADDRESS);
+		vector_set_hit_box(object, obstacle_settle_box);
 		object->state++;
 		obstacle_lie();
 		return;
@@ -930,7 +930,7 @@ void obstacle_throw(struct object *object)
 		object->state = 0xFEu;
 		return;
 	}
-	vector_set_hit_box(object, obstacle_knocked_box_ADDRESS);
+	vector_set_hit_box(object, obstacle_knocked_box);
 	object->carried = 0u;
 	object->state++;
 	check_hits_with_enemies(object);
@@ -973,7 +973,7 @@ void obstacle_rebound_rise(struct object *object)
 	vector_apply_gravity(object);
 	if (object->z_speed >= 0)
 		return;
-	vector_set_hit_box(object, obstacle_knocked_box_ADDRESS);
+	vector_set_hit_box(object, obstacle_knocked_box);
 	object->state++;
 	check_hits_with_enemies(object);
 }
@@ -1038,7 +1038,7 @@ void unused_obstacle_vanish_at_animation_end(struct object *object)
 /* Sets up the throwable that bounces once. */
 void bouncing_throwable_start(struct object *object)
 {
-	vector_object_setup(object, bouncing_throwable_setup_ADDRESS);
+	vector_object_setup(object, bouncing_throwable_setup);
 	object->bouncing_throwable.flight_count = 1u;
 	object->blocked++;
 	object->state++;
@@ -1067,7 +1067,7 @@ void bouncing_throwable_throw(struct object *object)
 	object->flags = 0x80u;
 	object->carried = 0u;
 	object->animation = (object->animation + 1u) | 0x80u;
-	vector_set_hit_box(object, bouncing_throwable_throw_box_ADDRESS);
+	vector_set_hit_box(object, bouncing_throwable_throw_box);
 	object->state++;
 	face_movement(object);
 	check_hits_with_enemies(object);
@@ -1092,21 +1092,21 @@ void bouncing_throwable_fly(struct object *object)
 void dreamland_obstacle_start(struct object *object)
 {
 	uint8_t drop_animation = 0;
-	uint16_t obstacle_drop = 0;
+	const struct obstacle_drop *obstacle_drop = NULL;
 	uint16_t animation = 0, entry_x = 0;
 
-	vector_object_setup(object, dreamland_obstacle_setup_ADDRESS);
+	vector_object_setup(object, dreamland_obstacle_setup);
 	object->flags = 4u;
 	object->floor_z = 0u;
 	object->attributes = 0x10u;
-	obstacle_drop = dreamland_obstacle_drops_ADDRESS + (int8_t)(object->parameter << 2);
-	animation = ((OBSTACLE_DROP(obstacle_drop)->animation << 8) | OBSTACLE_DROP(obstacle_drop)->wait);
+	obstacle_drop = &dreamland_obstacle_drops[(int8_t)(object->parameter << 2) / 4];
+	animation = ((obstacle_drop->animation << 8) | obstacle_drop->wait);
 	drop_animation = (uint8_t)(animation >> 8);
 	object->animation = drop_animation;
 	object->dreamland_obstacle.drop_animation = drop_animation;
 	object->parameter = drop_animation;
 	object->timer = animation;
-	entry_x = OBSTACLE_DROP(obstacle_drop)->x;
+	entry_x = obstacle_drop->x;
 	object->x = entry_x;
 	object->blocked++;
 	object->state++;
@@ -1174,7 +1174,7 @@ void dreamland_obstacle_settle(struct object *object)
 		return;
 	object->animation = object->dreamland_obstacle.drop_animation + 2u;
 	object->flags = 0xC0u;
-	vector_set_hit_box(object, obstacle_settle_box_ADDRESS);
+	vector_set_hit_box(object, obstacle_settle_box);
 	object->action = 0u;
 	object->action_step = 0u;
 	object->state = 2u;

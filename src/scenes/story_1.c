@@ -46,8 +46,6 @@ void story_1(void)
    objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
 void story_1_set_up_street(void)
 {
-	uint16_t ignored16 = 0;
-
 	vector_set_scroll_x(0u);
 	vector_set_scroll_y(0x10u);
 	ram.palette_request_kind = 1u;
@@ -60,11 +58,11 @@ void story_1_set_up_street(void)
 	ram.map_scene = 0x82u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu, &ignored16);
-	vector_draw_layer_strips(0x12Cu, &ignored16);
+	vector_draw_layer_strips(0x2Cu);
+	vector_draw_layer_strips(0x12Cu);
 	show_screen();
-	story_put_object(story_1_street_object_start_1_ADDRESS);
-	story_put_object(story_1_street_object_start_2_ADDRESS);
+	story_put_object(story_1_street_object_start_1);
+	story_put_object(story_1_street_object_start_2);
 	ram.scene_short_wait = 0xB0u;
 	ram.scene_countdown++;
 }
@@ -76,7 +74,7 @@ void story_1_set_up_street(void)
 void story_1_street(void)
 {
 	uint32_t skipped = 0;
-	uint16_t effect_job = 0, ignored16 = 0;
+	uint16_t effect_job = 0;
 	struct object *object = NULL;
 	uint8_t street_wait = 0;
 
@@ -102,7 +100,7 @@ void story_1_street(void)
 	ram.map_scene = 0x81u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu, &ignored16);
+	vector_draw_layer_strips(0x2Cu);
 	vector_clear_layer_b();
 	show_screen();
 	ram.skip_wait = 0u;
@@ -110,8 +108,8 @@ void story_1_street(void)
 	effect_job = vector_palette_request(3u);
 	ram.story_1_palette_effect = effect_job;
 	vector_queue_sound(0x3F25u);
-	vector_clear_objects(&ignored16);
-	object = story_put_object(story_1_street_text_start_ADDRESS);
+	vector_clear_objects();
+	object = story_put_object(story_1_street_text_start);
 	object->y_speed = 0x180;
 	ram.screen_shake_on = 1u;
 	ram.screen_shake_kind = 1u;
@@ -124,7 +122,6 @@ void story_1_street(void)
 void story_1_redraw(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0;
 	uint8_t street_wait = 0;
 
 	skipped = vector_check_skip(0x40u);
@@ -140,15 +137,15 @@ void story_1_redraw(void)
 	ram.layer_b_scroll_y = 0u;
 	ram.map_area = 0u;
 	blank_screen();
-	vector_draw_layer_strips(0x124u, &ignored16);
+	vector_draw_layer_strips(0x124u);
 	ram.layer_b_scroll_x = 0xF0u;
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_a_scroll_y = 0x200u;
 	ram.map_area = 1u;
-	vector_draw_layer_strips(0x2Cu, &ignored16);
+	vector_draw_layer_strips(0x2Cu);
 	show_screen();
-	vector_clear_objects(&ignored16);
-	story_put_object(story_1_redraw_text_start_ADDRESS);
+	vector_clear_objects();
+	story_put_object(story_1_redraw_text_start);
 	ram.scene_countdown++;
 }
 
@@ -276,7 +273,7 @@ void story_1_pan_right(void)
 		ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 		return;
 	}
-	object = story_put_object(story_1_pan_text_start_ADDRESS);
+	object = story_put_object(story_1_pan_text_start);
 	object->z_speed = 0;
 	vector_queue_sound(0x4400u);
 	ram.scene_short_wait = 0x40u;
@@ -300,19 +297,17 @@ void story_1_pan_wait(void)
 /* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
 void story_1_last_view(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.layer_a_scroll_x = 0x110u;
 	ram.layer_a_scroll_y = 0u;
 	ram.layer_b_scroll_x = 0x110u;
 	ram.layer_b_scroll_y = 0u;
 	blank_screen();
 	ram.map_area = 0u;
-	vector_draw_layer_strips(0x2Cu, &ignored16);
-	vector_draw_layer_strips(0x12Cu, &ignored16);
+	vector_draw_layer_strips(0x2Cu);
+	vector_draw_layer_strips(0x12Cu);
 	show_screen();
-	vector_clear_objects(&ignored16);
-	story_put_object(story_1_last_view_text_start_ADDRESS);
+	vector_clear_objects();
+	story_put_object(story_1_last_view_text_start);
 	ram.scene_countdown++;
 }
 
@@ -320,13 +315,12 @@ void story_1_last_view(void)
 void story_1_end(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0;
 
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
 		ram.scene_running = 0u;
-		vector_clear_objects(&ignored16);
+		vector_clear_objects();
 		ram.scene_countdown++;
 		return;
 	}
@@ -411,7 +405,6 @@ void story_1_show_text(void)
 /* After the last wait the story ends: the objects cleared, direct page 72 cleared. */
 void story_1_finish(void)
 {
-	uint16_t ignored16 = 0;
 	uint8_t finish_wait = 0;
 
 	finish_wait = ram.scene_short_wait;
@@ -419,7 +412,7 @@ void story_1_finish(void)
 	if (finish_wait != 1u)
 		return;
 	ram.scene_running = 0u;
-	vector_clear_objects(&ignored16);
+	vector_clear_objects();
 	ram.scene_countdown++;
 }
 
@@ -472,7 +465,7 @@ struct object *story_1_marge_walks_in(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_marge_start_ADDRESS);
+	object = story_put_object(story_1_marge_start);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->type++;
@@ -501,7 +494,7 @@ struct object *story_1_homer_walks_in(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_homer_start_ADDRESS);
+	object = story_put_object(story_1_homer_start);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->action = 0xA8u;
@@ -543,7 +536,7 @@ struct object *story_1_bart_walks_in(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_bart_start_ADDRESS);
+	object = story_put_object(story_1_bart_start);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->type++;
@@ -569,7 +562,7 @@ struct object *story_1_lisa_walks_in(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_lisa_start_ADDRESS);
+	object = story_put_object(story_1_lisa_start);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->type++;
@@ -641,7 +634,7 @@ struct object *story_1_smithers_runs_in(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_smithers_start_ADDRESS);
+	object = story_put_object(story_1_smithers_start);
 	object->x_speed = -0x200;
 	object->action_step = 0xA0u;
 	object->attributes = 0x60u;
@@ -668,7 +661,7 @@ void story_1_smithers_drop(struct object *object)
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->attributes = 0u;
-	story_put_object(story_1_smithers_drop_start_ADDRESS);
+	story_put_object(story_1_smithers_drop_start);
 	object->animation = 0x80u;
 	object->type++;
 }
@@ -724,7 +717,7 @@ struct object *story_1_first_goon_appears(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_first_goon_start_ADDRESS);
+	object = story_put_object(story_1_first_goon_start);
 	object->action = 0x60u;
 	object->action_step = 0xA0u;
 	object->type++;
@@ -756,7 +749,7 @@ struct object *story_1_second_goon_appears(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_second_goon_start_ADDRESS);
+	object = story_put_object(story_1_second_goon_start);
 	object->action = 0x60u;
 	object->action_step = 0x80u;
 	object->type++;
@@ -828,7 +821,7 @@ void story_1_text_appears(void)
 {
 	struct object *object = NULL;
 
-	object = story_put_object(story_1_text_start_ADDRESS);
+	object = story_put_object(story_1_text_start);
 	object->action = 0x20u;
 	object->type++;
 }
@@ -902,25 +895,21 @@ void story_1_dropped_object_gone(struct object *object)
 }
 
 /* Puts in an object from a story record at U: its address, kind, animation, x, y and z; leaves it in X. */
-struct object *story_put_object(uint16_t record)
+struct object *story_put_object(const struct story_object_start *record)
 {
 	struct object *object = NULL;
-	uint16_t kind_at = 0, animation_at = 0, x_at = 0, placed_x = 0, y_at = 0, placed_y = 0, placed_z = 0;
+	uint16_t placed_x = 0, placed_y = 0, placed_z = 0;
 
-	object = OBJECT(STORY_OBJECT_START(record)->object);
+	object = OBJECT(record->object);
 	object->animation_flags = 0x80u;
 	object->flags = 0x80u;
-	kind_at = record + 2u;
-	object->kind = STORY_OBJECT_START(kind_at - 0x2u)->kind;
-	animation_at = kind_at + 1u;
-	object->animation = STORY_OBJECT_START(animation_at - 0x3u)->animation | 0x80u;
-	x_at = animation_at + 1u;
-	placed_x = STORY_OBJECT_START(x_at - 0x4u)->x;
+	object->kind = record->kind;
+	object->animation = record->animation | 0x80u;
+	placed_x = record->x;
 	object->x = placed_x;
-	y_at = x_at + 2u;
-	placed_y = STORY_OBJECT_START(y_at - 0x6u)->y;
+	placed_y = record->y;
 	object->y = placed_y;
-	placed_z = STORY_OBJECT_START(y_at - 0x6u)->z;
+	placed_z = record->z;
 	object->z = placed_z;
 	return object;
 }

@@ -140,8 +140,18 @@ static inline uint32_t data16(uint32_t place)
 }
 
 /* A record of the program's data at a place the program holds: its 'size' bytes in the computer's order, as the
-   memory's structures */
+   memory's structures. The pointer lasts, but to a word of the memory's */
 const void *data_record(uint32_t place, uint32_t size);
+
+/* The same where the C goes on from it to the ones after it, or before it: the program's data only */
+const void *data_list(uint32_t place, uint32_t size);
+#define DATA_LIST(type, place) ((const type *)data_list((place), (uint32_t)sizeof(type)))
+
+/* A word of the program's data in a list of bytes: its high byte is the first */
+static inline uint32_t data_word(const uint8_t *bytes)
+{
+	return (uint32_t)bytes[0] << 8 | bytes[1];
+}
 
 #define DATA8(place)   data8(place)
 #define DATA16(place)  data16(place)
@@ -149,13 +159,15 @@ const void *data_record(uint32_t place, uint32_t size);
 #define DATA16S(place) ((int16_t)data16(place))
 
 /* A table the C reads by name (the registry, src/table.c): its name, its place in the program (the assets'), the
-   pointer the loader sets to its copy, and the bytes of its elements, which the copy has in the computer's order */
+   pointer the loader sets to its data, the bytes of its elements, which that has in the computer's order, and how many
+   bytes the C reads of it (0: it goes by an index, or on from it, to where the data ends) */
 typedef struct
 {
 	const char *name;
 	uint32_t place;
 	const void **data;
 	uint32_t element;
+	uint32_t length;
 } game_table;
 
 extern const game_table game_tables[];

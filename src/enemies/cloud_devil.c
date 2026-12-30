@@ -16,7 +16,7 @@ void lightning_bolt_setup(struct object *object)
 {
 	uint16_t z = 0, bolt_z = 0;
 
-	vector_object_setup(object, lightning_bolt_object_setup_ADDRESS);
+	vector_object_setup(object, lightning_bolt_object_setup);
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	z = object->z;
 	bolt_z = z - 0x30u;
@@ -39,7 +39,7 @@ void cloud_devil_setup(struct object *object)
 	uint8_t variant = 0;
 	uint16_t start_x = 0;
 
-	vector_object_setup(object, cloud_devil_object_setup_ADDRESS);
+	vector_object_setup(object, cloud_devil_object_setup);
 	object->flags = 4u;
 	variant = object->parameter;
 	object->cloud_devil.sweep_way = cloud_devil_sweep_ways[(int8_t)variant];
@@ -175,14 +175,13 @@ void cloud_devil_drop_bolt(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_3 = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, cloud_devil_drop_bolt_child_ADDRESS);
+	vector_spawn_child(object, &ignored_object_2, &slot_found, cloud_devil_drop_bolt_child);
 	object->timer = 0x20u;
 	object->state++;
 }
@@ -416,31 +415,31 @@ void cloud_devil_bob_in(struct object *object)
 void cloud_devil_bob(struct object *object)
 {
 	uint8_t phase = 0;
-	uint16_t heights = 0;
+	const int8_t *heights = NULL;
 
 	phase = object->cloud_devil.bob_phase;
 	if ((phase & 0xE0u) != 0u)
-		heights = cloud_devil_bob_up_ADDRESS;
+		heights = DATA_LIST(int8_t, cloud_devil_bob_up_ADDRESS);
 	else
-		heights = cloud_devil_bob_down_ADDRESS;
-	object->z_speed = (uint8_t)((uint8_t)((uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu)) + 0x40u) - object->z) << 8;
+		heights = cloud_devil_bob_down;
+	object->z_speed = (uint8_t)((uint8_t)((uint8_t)heights[phase & 0x1Fu] + 0x40u) - object->z) << 8;
 	object->cloud_devil.bob_phase++;
 }
 
 /* Sets the devil's x and y speeds by its heading, slow while it circles its player, fast otherwise. */
 void cloud_devil_set_speeds(struct object *object)
 {
-	uint16_t speeds = 0;
+	const struct velocity *speeds = NULL;
 	uint16_t x_speed = 0, y_speed = 0;
 
 	if (object->state != 2u)
-		speeds = cloud_devil_fast_velocities_ADDRESS;
+		speeds = cloud_devil_fast_velocities;
 	else
-		speeds = cloud_devil_slow_velocities_ADDRESS;
-	speeds += (int8_t)((uint8_t)(object->cloud_devil.heading >> 8) << 2);
-	x_speed = VELOCITY(speeds)->x_speed;
+		speeds = cloud_devil_slow_velocities;
+	speeds += (int8_t)((uint8_t)(object->cloud_devil.heading >> 8) << 2) / 4;
+	x_speed = speeds->x_speed;
 	object->x_speed = x_speed;
-	y_speed = VELOCITY(speeds)->y_speed;
+	y_speed = speeds->y_speed;
 	object->y_speed = y_speed;
 }
 

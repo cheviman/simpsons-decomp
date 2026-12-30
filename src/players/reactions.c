@@ -17,12 +17,12 @@
 void player_take_touches(uint16_t kind, struct object *player)
 {
 	uint8_t box_width = 0, move = 0;
-	uint16_t facing = 0, team_move = 0;
+	uint16_t facing = 0;
 	struct object *other = NULL, *partner = NULL, *team_member = NULL;
 	struct player_values *player_vars = NULL;
 	struct object *saved_team_member = NULL;
 	uint8_t blink_frames = 0, hit = 0;
-	uint16_t team_move_record = 0, sound = 0, first_object_offset = 0, first_direction_address = 0, second_object_offset = 0, second_x = 0, hit_offset = 0;
+	uint16_t team_move_record = 0, sound = 0, first_object_offset = 0, second_object_offset = 0, second_x = 0, hit_offset = 0;
 
 	if (player->player.blink_frames != 0u)
 	{
@@ -85,7 +85,6 @@ void player_take_touches(uint16_t kind, struct object *player)
 		player->player.partner = ADDRESS(other);
 		other->player.partner = ADDRESS(player);
 		team_move_record = team_moves_by_characters_ADDRESS + (uint8_t)((uint32_t)((player->kind << 2) + other->kind) << 3);
-		team_move = team_move_record + 1u;
 		move = TEAM_MOVE(team_move_record)->move;
 		player->player.team_move_number = move;
 		other->player.team_move_number = move;
@@ -93,19 +92,17 @@ void player_take_touches(uint16_t kind, struct object *player)
 		other->player.teamed = 0xFFu;
 		player->player.hold_presses = 0xFFu;
 		other->player.hold_presses = 0xFFu;
-		sound = TEAM_MOVE(team_move - 0x1u)->sound;
+		sound = TEAM_MOVE(team_move_record)->sound;
 		vector_queue_sound(sound);
-		first_object_offset = TEAM_MOVE(team_move - 0x1u)->first_object << 2;
+		first_object_offset = TEAM_MOVE(team_move_record)->first_object << 2;
 		team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + first_object_offset);
-		first_direction_address = team_move + 1u;
-		team_move = first_direction_address + 1u;
-		team_member->target_direction = TEAM_MOVE(first_direction_address - 0x2u)->direction;
+		team_member->target_direction = TEAM_MOVE(team_move_record)->direction;
 		team_member->animation = player->player.team_move_number - 0x20u;
 		team_member->parameter = 0x30u;
 		saved_team_member = team_member;
-		second_object_offset = TEAM_MOVE(team_move - 0x3u)->second_object << 2;
+		second_object_offset = TEAM_MOVE(team_move_record)->second_object << 2;
 		team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + second_object_offset);
-		facing = team_move - 1u;
+		facing = team_move_record + 2u;
 		team_member->target_direction = TEAM_MOVE(facing - 0x2u)->direction - 1u;
 		team_member->flags = 4u;
 		team_member->parameter = 0x39u;

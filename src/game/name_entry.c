@@ -32,13 +32,14 @@ uint32_t name_entry(void)
 uint32_t name_entry_set_up(void)
 {
 	uint8_t digit = 0, place = 0, place_number = 0, player_offset = 0;
-	uint16_t column_and_picture = 0, high_score_place = 0, initials = 0, letter_and_colour = 0, name_entry_player = 0, place_suffix = 0;
+	uint16_t column_and_picture = 0, high_score_place = 0, initials = 0, letter_and_colour = 0, name_entry_player = 0;
 	struct name_entry_rank *ranked = NULL;
 	struct name_entry_slot *entry = NULL;
 	struct object *object = NULL;
 	struct sprite_entry *sprite = NULL;
 	uint8_t place_tens = 0, leading_check = 0, leading_check_2 = 0, leading_check_3 = 0, players_left = 0, maggies_left = 0;
-	uint16_t player_score = 0, sprites = 0, sprites_2 = 0, entry_player_score = 0, place_x = 0, place_y = 0, tens_x = 0, x_after_tens = 0, units_x = 0, x_after_units = 0, suffix = 0, suffix_x = 0, x_after_suffix = 0, score_x = 0, score_y = 0, digit_1_x = 0, x_after_digit = 0, digit_2_x = 0, x_after_digit_2 = 0, digit_3_x = 0, x_after_digit_3 = 0, maggie_x = 0, maggie_offset = 0, next_maggie_offset = 0;
+	uint16_t player_score = 0, sprites = 0, sprites_2 = 0, entry_player_score = 0, place_x = 0, place_y = 0, tens_x = 0, x_after_tens = 0, units_x = 0, x_after_units = 0, suffix_x = 0, x_after_suffix = 0, score_x = 0, score_y = 0, digit_1_x = 0, x_after_digit = 0, digit_2_x = 0, x_after_digit_2 = 0, digit_3_x = 0, x_after_digit_3 = 0, maggie_x = 0, maggie_offset = 0, next_maggie_offset = 0;
+	const struct place_suffix *suffix = NULL;
 	struct name_entry_slot *no_place_entry = NULL;
 	struct word_variable *other_initials_at = NULL;
 
@@ -109,14 +110,13 @@ uint32_t name_entry_set_up(void)
 			units_x = ram.sprite_text_x;
 			x_after_units = units_x + 0x10u;
 			ram.sprite_text_x = x_after_units;
-			suffix = place_suffixes_ADDRESS + (int8_t)(entry->place << 1);
-			place_suffix = suffix + 1u;
-			letter_and_colour = (PLACE_SUFFIX(suffix)->first << 8) | (uint8_t)(0xAu + ram.entry_player);
+			suffix = &place_suffixes[(int8_t)(entry->place << 1) / 2];
+			letter_and_colour = (suffix->first << 8) | (uint8_t)(0xAu + ram.entry_player);
 			sprite = print_sprite_letter(sprite, letter_and_colour);
 			suffix_x = ram.sprite_text_x;
 			x_after_suffix = suffix_x + 0x10u;
 			ram.sprite_text_x = x_after_suffix;
-			letter_and_colour = (PLACE_SUFFIX(place_suffix - 0x1u)->second << 8) | (uint8_t)(0xAu + ram.entry_player);
+			letter_and_colour = (suffix->second << 8) | (uint8_t)(0xAu + ram.entry_player);
 			sprite = print_sprite_letter(sprite, letter_and_colour);
 			ram.entry_digit_state = 0u;
 			name_entry_player = ram.entry_player_record;
@@ -291,7 +291,7 @@ uint32_t name_entry_linger(void)
 uint32_t name_entry_save(void)
 {
 	uint8_t place = 0, player = 0;
-	uint16_t name_entry_player = 0;
+	const struct name_entry_player *name_entry_player = NULL;
 	struct name_entry_rank *ranked = NULL;
 	uint8_t entries_to_save = 0;
 	uint16_t first_initials = 0, player_score = 0;
@@ -305,12 +305,12 @@ uint32_t name_entry_save(void)
 		{
 			player = ranked->player;
 			ram.new_high_score_player = player;
-			name_entry_player = name_entry_player_records[(int8_t)(player << 1) / 2];
-			initials_at = NAME_INITIALS(NAME_ENTRY_PLAYER(name_entry_player)->initials);
+			name_entry_player = NAME_ENTRY_PLAYER(name_entry_player_records[(int8_t)(player << 1) / 2]);
+			initials_at = NAME_INITIALS(name_entry_player->initials);
 			first_initials = ((initials_at->initial_1 << 8) | initials_at->initial_2);
 			ram.new_high_score = first_initials;
 			ram.new_high_score_initial_3 = initials_at->initial_3;
-			player_score = WORD_VARIABLE(NAME_ENTRY_PLAYER(name_entry_player)->score)->value;
+			player_score = WORD_VARIABLE(name_entry_player->score)->value;
 			ram.new_high_score_points = player_score;
 			place = ranked->place;
 			vector_insert_high_score(place);
@@ -325,7 +325,7 @@ uint32_t name_entry_save(void)
 void name_entry_rank_players(void)
 {
 	uint8_t next_place = 0, player = 0;
-	uint16_t score_addresses = 0;
+	const uint16_t *score_addresses = NULL;
 	struct name_entry_rank *other = NULL, *ranked = NULL;
 	uint16_t other_score = 0, ranked_player_score = 0;
 
@@ -334,7 +334,7 @@ void name_entry_rank_players(void)
 	ELEMENT(ram.name_entry_ranking, 2) = 1u;
 	ELEMENT(ram.name_entry_ranking, 4) = 2u;
 	ELEMENT(ram.name_entry_ranking, 6) = 3u;
-	score_addresses = player_score_addresses_ADDRESS;
+	score_addresses = player_score_addresses;
 	ram.rank_place = 0u;
 	do
 	{
@@ -345,9 +345,9 @@ void name_entry_rank_players(void)
 			ram.rank_other_place = next_place;
 			do
 			{
-				other_score = WORD_VARIABLE(SCORE_ADDRESS(score_addresses + (int8_t)(other->player << 1)))->value;
+				other_score = WORD_VARIABLE(score_addresses[(int8_t)(other->player << 1) / 2])->value;
 				ram.rank_other_score = other_score;
-				ranked_player_score = WORD_VARIABLE(SCORE_ADDRESS(score_addresses + (int8_t)(ranked->player << 1)))->value;
+				ranked_player_score = WORD_VARIABLE(score_addresses[(int8_t)(ranked->player << 1) / 2])->value;
 				if (ranked_player_score <= ram.rank_other_score)
 				{
 					player = ranked->player;
@@ -368,7 +368,8 @@ void name_entry_rank_players(void)
 void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry_player)
 {
 	uint8_t initial = 0, letter = 0, letter_colour = 0;
-	uint16_t entry_record = 0, initials = 0, letter_and_colour = 0;
+	uint16_t initials = 0, letter_and_colour = 0;
+	const struct name_entry_player *entry_record = NULL;
 	struct sprite_entry *sprite = NULL;
 	uint8_t letters_left = 0;
 	uint16_t letter_x = 0, next_letter_x = 0;
@@ -425,8 +426,8 @@ void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry
 	ram.initials_left = entry->initial + 1u;
 	do
 	{
-		entry_record = ram.entry_player_record;
-		letter_colour = NAME_ENTRY_PLAYER(entry_record)->colour + 0xAu;
+		entry_record = NAME_ENTRY_PLAYER(ram.entry_player_record);
+		letter_colour = entry_record->colour + 0xAu;
 		letter_and_colour = (BYTE_VARIABLE(initials)->value << 8) | letter_colour;
 		initials++;
 		sprite = print_sprite_letter(sprite, letter_and_colour);
@@ -455,7 +456,7 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 	uint8_t colour = 0, column = 0;
 	uint16_t block_cursor = 0, tile = 0, tile_cursor = 0;
 	uint8_t picture_number = 0, column_number = 0, column_tiles = 0, columns_to_draw = 0, column_palette = 0, rows_to_draw = 0, block_width = 0;
-	uint16_t column_2 = 0, width_at = 0, height_at = 0, colour_at = 0;
+	uint16_t column_2 = 0;
 
 	column = (uint8_t)(column_and_picture >> 8);
 	column_number = column & 0x7Fu;
@@ -467,13 +468,10 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 	do
 	{
 		tile = NAME_ENTRY_BLOCK(block_cursor)->tiles + (int8_t)column_tiles;
-		width_at = block_cursor + 2u;
-		block_width = NAME_ENTRY_BLOCK(width_at - 0x2u)->width;
-		height_at = width_at + 1u;
-		rows_to_draw = NAME_ENTRY_BLOCK(height_at - 0x3u)->height;
-		colour_at = height_at + 1u;
-		tile_cursor = colour_at + 1u;
-		colour = NAME_ENTRY_BLOCK(colour_at - 0x4u)->colour | column_palette;
+		block_width = NAME_ENTRY_BLOCK(block_cursor)->width;
+		rows_to_draw = NAME_ENTRY_BLOCK(block_cursor)->height;
+		tile_cursor = block_cursor + 5u;
+		colour = NAME_ENTRY_BLOCK(block_cursor)->colour | column_palette;
 		if ((int8_t)column < 0)
 			colour = 0u;
 		do
@@ -516,8 +514,6 @@ void name_entry_phase(void)
    drawn */
 void name_entry_start(void)
 {
-	uint16_t ignored16 = 0;
-
 	queue_sound_always(0x9000u);
 	ram.objects_frozen = 0u;
 	set_scroll_x(0xFFF0u);
@@ -534,7 +530,7 @@ void name_entry_start(void)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x2Cu, &ignored16);
+	draw_layer_columns(0x2Cu);
 	show_screen();
 	ram.game_step++;
 }

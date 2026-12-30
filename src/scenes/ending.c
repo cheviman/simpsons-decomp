@@ -16,12 +16,11 @@
 void ending(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0;
 
 	skipped = vector_check_skip(0xC0u);
 	if (skipped)
 	{
-		vector_clear_objects(&ignored16);
+		vector_clear_objects();
 		ram.scene_running = 0u;
 		return;
 	}
@@ -55,8 +54,6 @@ void ending(void)
 /* The ending: clears the screen and loads its colours. */
 void ending_set_up(void)
 {
-	uint16_t ignored16 = 0;
-
 	vector_queue_job(0u);
 	ram.palette_request_kind = 1u;
 	vector_palette_request(0xF90u);
@@ -64,7 +61,7 @@ void ending_set_up(void)
 	vector_palette_request(0x3Au);
 	vector_set_scroll_x(0xFFF0u);
 	vector_set_scroll_y(0u);
-	vector_clear_objects(&ignored16);
+	vector_clear_objects();
 	vector_clear_sprites();
 	reserve_objects_for_sprites(OBJECT_NUMBER(14), 8u);
 	ram.staff_roll_line = 0u;
@@ -74,7 +71,6 @@ void ending_set_up(void)
 /* The ending: draws its background and puts the family. */
 void ending_show_family(void)
 {
-	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -83,8 +79,8 @@ void ending_show_family(void)
 	ram.map_scene = 0x8Eu;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x26u, &ignored16);
-	vector_draw_layer_strips(0x126u, &ignored16);
+	vector_draw_layer_strips(0x26u);
+	vector_draw_layer_strips(0x126u);
 	show_screen();
 	ending_put_placement(0u);
 	object = ending_put_placement(1u);
@@ -167,7 +163,6 @@ void ending_fade_start(void)
 /* The ending: the family floats away while the colours fade; then the ending is over. */
 void ending_fade(void)
 {
-	uint16_t ignored16 = 0;
 	uint16_t fade_frames_left = 0, fade_frames = 0;
 
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
@@ -176,7 +171,7 @@ void ending_fade(void)
 	ram.scene_wait = fade_frames_left - 1u;
 	if (fade_frames_left == 1u)
 	{
-		vector_clear_objects(&ignored16);
+		vector_clear_objects();
 		ram.scene_running = 0u;
 		return;
 	}
@@ -210,21 +205,21 @@ uint32_t ending_scroll_up(void)
 /* The ending: every 160 frames, replaces the staff roll's title and name with the next ones. */
 void ending_staff_roll(void)
 {
-	uint16_t text = 0, title = 0;
+	const uint8_t *text = NULL, *title = NULL;
 
 	if (ram.staff_roll_wait != 0u)
 	{
 		ram.staff_roll_wait--;
 		return;
 	}
-	text = staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2];
+	text = DATA_LIST(uint8_t, staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2]);
 	erase_big_text(text);
-	text = staff_roll_titles[(int8_t)(ram.staff_roll_line << 1) / 2];
+	text = DATA_LIST(uint8_t, staff_roll_titles[(int8_t)(ram.staff_roll_line << 1) / 2]);
 	vector_erase_text(text);
 	ram.staff_roll_line++;
-	text = staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2];
+	text = DATA_LIST(uint8_t, staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2]);
 	print_big_text(text, 0x40u);
-	title = staff_roll_titles[(int8_t)(ram.staff_roll_line << 1) / 2];
+	title = DATA_LIST(uint8_t, staff_roll_titles[(int8_t)(ram.staff_roll_line << 1) / 2]);
 	vector_print_text(title, 0u);
 	ram.staff_roll_wait = 0xA0u;
 }
@@ -303,23 +298,22 @@ void ending_family_float(void)
 struct object *ending_put_placement(uint8_t record_number)
 {
 	struct object *object = NULL;
-	uint16_t placement_offset = 0, placement_record = 0, kind_at = 0, kind = 0, x_at = 0, placement_x = 0, z = 0;
+	uint16_t placement_offset = 0, kind = 0, placement_x = 0, z = 0;
+	const struct placement *placement_record = NULL;
 	uint32_t kind_halfword = 0;
 
 	placement_offset = record_number << 3;
-	placement_record = ending_placements_ADDRESS + placement_offset;
-	object = OBJECT(PLACEMENT(placement_record)->object);
+	placement_record = &ending_placements[placement_offset / 8];
+	object = OBJECT(placement_record->object);
 	object->flags = 0x80u;
-	kind_at = placement_record + 2u;
-	kind = PLACEMENT(kind_at - 0x2u)->kind;
+	kind = placement_record->kind;
 	kind_halfword = kind | 0x80u;
 	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
-	x_at = kind_at + 2u;
-	placement_x = PLACEMENT(x_at - 0x4u)->x;
+	placement_x = placement_record->x;
 	object->x = placement_x;
 	object->y = 0x80u;
-	z = PLACEMENT(x_at - 0x4u)->z;
+	z = placement_record->z;
 	object->z = z;
 	return object;
 }
@@ -370,11 +364,9 @@ void ending_run(void)
    checked */
 void ending_end(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.gauges_shown = 0u;
 	if (ram.layer_clear_pending != 0u)
 		return;
-	clear_objects(&ignored16);
+	clear_objects();
 	game_finish();
 }

@@ -17,7 +17,7 @@ void donut_setup(struct object *object)
 {
 	struct object *nearest_player = NULL;
 
-	vector_object_setup(object, donut_object_setup_ADDRESS);
+	vector_object_setup(object, donut_object_setup);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	object->donut.vanishes = 1u;
@@ -241,7 +241,7 @@ void donut_roll_go(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->timer = 0x20u;
 	object->action_step++;
-	vector_set_hit_box(object, donut_roll_go_box_ADDRESS);
+	vector_set_hit_box(object, donut_roll_go_box);
 }
 
 /* Counts the roll down, then stops the donut with its plain hit box and ends the action. */
@@ -254,7 +254,7 @@ void donut_roll_end(struct object *object)
 	if (timer != 1u)
 		return;
 	object->x_speed = 0;
-	vector_set_hit_box(object, donut_body_box_ADDRESS);
+	vector_set_hit_box(object, donut_body_box);
 	object->state = 2u;
 	object->timer = 0u;
 }
@@ -271,7 +271,6 @@ void donut_throw_start(struct object *object)
 void donut_throw_release(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *small_donut = OBJECT(0u);
 
 	if ((object->animation_flags & 2u) == 0u)
@@ -280,7 +279,7 @@ void donut_throw_release(struct object *object)
 		return;
 	}
 	object->action_step++;
-	vector_spawn_child(object, &ignored16, &small_donut, &ignored16_2, &slot_found, donut_throw_release_child_ADDRESS);
+	vector_spawn_child(object, &small_donut, &slot_found, donut_throw_release_child);
 }
 
 /* Ends the action when the throw ends. */
@@ -295,7 +294,7 @@ void donut_throw_end(struct object *object)
 /* Sets the thrown small donut up flying fast the way it faces, with a sound. */
 void donut_shot_setup(struct object *object)
 {
-	vector_object_setup(object, donut_shot_object_setup_ADDRESS);
+	vector_object_setup(object, donut_shot_object_setup);
 	object->flags = 0xC8u;
 	object->x_speed = 0x400;
 	if ((object->attributes & 0x40u) != 0u)

@@ -44,16 +44,16 @@ void wandering_zombie_remove_when_sunk(struct object *object)
 void wandering_zombie_setup(struct object *object)
 {
 	uint8_t start_animation = 0;
-	uint16_t move = 0;
+	const struct timed_move *move = NULL;
 	uint16_t delay = 0, direction = 0;
 
-	vector_object_setup(object, wandering_zombie_object_setup_ADDRESS);
+	vector_object_setup(object, wandering_zombie_object_setup);
 	object->flags = 4u;
-	move = wandering_zombie_moves_ADDRESS + (int8_t)(object->parameter << 2);
-	delay = ((TIMED_MOVE(move)->delay << 8) | TIMED_MOVE(move)->travel);
+	move = &wandering_zombie_moves[(int8_t)(object->parameter << 2) / 4];
+	delay = ((move->delay << 8) | move->travel);
 	object->wandering_zombie.wait = delay >> 8;
 	object->timer = delay;
-	direction = ((TIMED_MOVE(move)->direction << 8) | TIMED_MOVE(move)->animation);
+	direction = ((move->direction << 8) | move->animation);
 	start_animation = (uint8_t)direction;
 	object->wandering_zombie.direction = direction >> 8;
 	object->parameter = start_animation;
@@ -126,11 +126,11 @@ void wandering_zombie_remove_when_gone(struct object *object)
    behaviour from object_18_behaviours by its parameter. */
 void zombie_setup(struct object *object)
 {
-	uint16_t choice = 0;
+	const struct behaviour_choice *choice = NULL;
 	struct object *nearest_player = NULL;
 	uint16_t state = 0, behaviour = 0;
 
-	vector_object_setup(object, zombie_object_setup_ADDRESS);
+	vector_object_setup(object, zombie_object_setup);
 	object->zombie.vanishes = 1u;
 	if ((int8_t)object->parameter < 0)
 	{
@@ -142,12 +142,12 @@ void zombie_setup(struct object *object)
 		return;
 	}
 	object->flags = 4u;
-	choice = object_18_behaviours_ADDRESS + (int8_t)(object->parameter << 2);
-	state = ((BEHAVIOUR_CHOICE(choice)->state << 8) | BEHAVIOUR_CHOICE(choice)->flags);
+	choice = &object_18_behaviours[(int8_t)(object->parameter << 2) / 4];
+	state = ((choice->state << 8) | choice->flags);
 	object->parameter = state >> 8;
 	ram.priority_bits = object->attributes & 0x30u;
 	object->attributes = state | ram.priority_bits;
-	behaviour = BEHAVIOUR_CHOICE(choice)->behaviour;
+	behaviour = choice->behaviour;
 	object->behaviour = behaviour;
 	object->state++;
 }
@@ -377,7 +377,7 @@ void zombie_leap_rise(struct object *object)
 		zombie_leap_land(object);
 		return;
 	}
-	vector_set_hit_box(object, zombie_leap_rise_box_ADDRESS);
+	vector_set_hit_box(object, zombie_leap_rise_box);
 	object->action_step++;
 	zombie_leap_fall(object);
 }
@@ -398,7 +398,7 @@ void zombie_leap_land(struct object *object)
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	vector_set_hit_box(object, zombie_body_box_ADDRESS);
+	vector_set_hit_box(object, zombie_body_box);
 	object->x_speed = 0;
 	vector_queue_sound(0x2000u);
 	object->timer = 0x20u;
@@ -451,13 +451,13 @@ void zombie_swipe_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, zombie_swipe_hit_box_ADDRESS);
+	vector_set_hit_box(object, zombie_swipe_hit_box);
 }
 
 /* Gives the zombie back its plain hit box and goes on to its step back. */
 void zombie_swipe_recover(struct object *object)
 {
-	vector_set_hit_box(object, zombie_body_box_ADDRESS);
+	vector_set_hit_box(object, zombie_body_box);
 	object->action_step++;
 	zombie_swipe_step_back(object);
 }

@@ -14,7 +14,7 @@
 /* Sets the chaser rising out with sound 7200, ready to spiral out four times. */
 void buzzing_chaser_start(struct object *object)
 {
-	vector_object_setup(object, buzzing_chaser_setup_ADDRESS);
+	vector_object_setup(object, buzzing_chaser_setup);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->z_speed = 0x40;

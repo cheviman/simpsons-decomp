@@ -16,10 +16,11 @@
 void fireman_goon_setup(struct object *object)
 {
 	uint8_t attributes = 0;
-	uint16_t fireman_goon_start = 0, start_x = 0;
+	uint16_t start_x = 0;
+	const struct fireman_goon_start *fireman_goon_start = NULL;
 	uint16_t old_y = 0, new_y = 0, wait = 0;
 
-	vector_object_setup(object, fireman_goon_object_setup_ADDRESS);
+	vector_object_setup(object, fireman_goon_object_setup);
 	old_y = object->y;
 	new_y = old_y + 2u;
 	object->y = new_y;
@@ -31,15 +32,15 @@ void fireman_goon_setup(struct object *object)
 	object->fireman_goon.vanishes = 1u;
 	object->behaviour = 0x7BEFu;
 	object->retarget_time = 0x10u;
-	fireman_goon_start = fireman_goon_starts_ADDRESS + (int8_t)(object->parameter << 2);
-	start_x = FIREMAN_GOON_START(fireman_goon_start)->x;
+	fireman_goon_start = &fireman_goon_starts[(int8_t)(object->parameter << 2) / 4];
+	start_x = fireman_goon_start->x;
 	object->fireman_goon.start_x = start_x;
 	if (start_x >= 0x100u)
 		attributes = object->attributes | 0x40u;
 	else
 		attributes = object->attributes & 0xBFu;
 	object->attributes = attributes;
-	wait = ((FIREMAN_GOON_START(fireman_goon_start)->wait << 8) | FIREMAN_GOON_START(fireman_goon_start)->throws);
+	wait = ((fireman_goon_start->wait << 8) | fireman_goon_start->throws);
 	object->timer = (uint8_t)(wait >> 8);
 	object->fireman_goon.throws_left = (uint8_t)wait;
 	object->parameter = 0u;
@@ -182,7 +183,7 @@ void fireman_goon_put_in_missile(struct object *object, uint32_t *p_child_placed
 	uint32_t child_placed = 0;
 	struct object *ignored16 = OBJECT(0u), *object_2 = NULL;
 
-	spawn_list_2_child(object, fireman_goon_put_in_missile_child_ADDRESS, &ignored16, &child_placed);
+	spawn_list_2_child(object, fireman_goon_put_in_missile_child, &ignored16, &child_placed);
 	object_2 = OBJECT(object->parent);
 	ram.priority_bits = object_2->attributes & 0x30u;
 	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
@@ -194,7 +195,7 @@ void fireman_goon_missile_start(struct object *object)
 {
 	struct object *thrower = NULL;
 
-	vector_object_setup(object, fireman_goon_missile_setup_ADDRESS);
+	vector_object_setup(object, fireman_goon_missile_setup);
 	object->flags = 0x80u;
 	thrower = OBJECT(object->parent);
 	ram.priority_bits = thrower->attributes & 0x70u;

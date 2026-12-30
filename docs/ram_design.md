@@ -92,7 +92,7 @@ compiler thinks of the new C, nor about the runtime's part (the copies, `ADDRESS
 ## What a big-endian host still lacks
 
 The game's C and the program's data have nothing left to do: the loader and `data_record` (`runtime/src/game_program.c`)
-leave the bytes as they are there, and `ram.h` declares the data's structures in both orders, as the work RAM's.
+leave the bytes as they are there (a record or a list whose bytes lie together is not even copied), and `ram.h` declares the data's structures in both orders, as the work RAM's.
 `tools/check_same_c.py --big-endian` runs the C that way. The C of the sound program (`src/sound`) still reads parts of
 its variables as a little-endian host's (`AS8`, `AT8`); the game does not run it, its own sound engine plays.
 

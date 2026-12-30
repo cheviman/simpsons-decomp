@@ -16,7 +16,7 @@ void moes_street_scenery_riser_start(struct object *object)
 {
 	uint16_t old_x = 0, new_x = 0;
 
-	vector_object_setup(object, moes_street_scenery_riser_setup_ADDRESS);
+	vector_object_setup(object, moes_street_scenery_riser_setup);
 	old_x = object->x;
 	new_x = old_x + 0x10u;
 	object->x = new_x;
@@ -100,7 +100,7 @@ void moes_street_scenery_dropper_start(struct object *object)
 	uint16_t old_x = 0, new_x = 0;
 
 	floor_start = moes_street_scenery_dropper_setup_ADDRESS;
-	vector_object_setup(object, floor_start);
+	vector_object_setup(object, OBJECT_SETUP(floor_start));
 	object->flags = 0x80u;
 	old_x = object->x;
 	new_x = old_x + 0x10u;
@@ -184,7 +184,7 @@ void moes_street_scenery_dropper_idle(void)
 void moes_street_scenery_dropper_write_floor(struct object *object)
 {
 	uint8_t floor_column = 0;
-	uint16_t column = 0;
+	const struct floor_column *column = NULL;
 	struct floor_cell *floor_place = NULL;
 	uint8_t columns_to_write = 0;
 
@@ -195,17 +195,17 @@ void moes_street_scenery_dropper_write_floor(struct object *object)
 	do
 	{
 		if (moes_street_scenery_floor_edge_flags[(int8_t)ram.floor_columns_left] != 0u)
-			column = moes_street_scenery_edge_floor_cells_ADDRESS;
+			column = moes_street_scenery_edge_floor_cells;
 		else
-			column = moes_street_scenery_floor_cells_ADDRESS;
+			column = moes_street_scenery_floor_cells;
 		floor_column &= 0x3Fu;
 		floor_place = FLOOR_CELL(object->moes_street_scenery_dropper.floor_row + floor_column);
-		floor_place->value = FLOOR_COLUMN(column)->row_0;
-		AFTER(floor_place, 64)->value = FLOOR_COLUMN(column)->row_1;
-		AFTER(floor_place, 128)->value = FLOOR_COLUMN(column)->row_2;
-		AFTER(floor_place, 192)->value = FLOOR_COLUMN(column)->row_3;
-		AFTER(floor_place, 256)->value = FLOOR_COLUMN(column)->row_4;
-		AFTER(floor_place, 320)->value = FLOOR_COLUMN(column)->row_5;
+		floor_place->value = column->row_0;
+		AFTER(floor_place, 64)->value = column->row_1;
+		AFTER(floor_place, 128)->value = column->row_2;
+		AFTER(floor_place, 192)->value = column->row_3;
+		AFTER(floor_place, 256)->value = column->row_4;
+		AFTER(floor_place, 320)->value = column->row_5;
 		floor_column++;
 		columns_to_write = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_write - 1u;

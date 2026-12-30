@@ -16,15 +16,14 @@ void goon_lift_setup(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *part = OBJECT(0u);
 
-	vector_object_setup(object, goon_lift_object_setup_ADDRESS);
+	vector_object_setup(object, goon_lift_object_setup);
 	object->flags = 4u;
 	object->attributes = 0x20u;
 	object->state++;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, goon_lift_part_child_1_ADDRESS);
-	vector_spawn_child(object, &ignored16, &part, &ignored16_3, &slot_found, goon_lift_part_child_2_ADDRESS);
+	vector_spawn_child(object, &ignored_object_2, &slot_found, goon_lift_part_child_1);
+	vector_spawn_child(object, &part, &slot_found, goon_lift_part_child_2);
 }
 
 /* When the scroll brings it on, shows the lift coming down with its two goons (4F80 type 13). */
@@ -32,7 +31,6 @@ void goon_lift_arrive(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *goon = OBJECT(0u);
 	uint16_t lift_x = 0;
 
@@ -43,8 +41,8 @@ void goon_lift_arrive(struct object *object)
 	object->z_speed = -0x100;
 	object->timer = 0x60u;
 	object->state++;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, goon_lift_goon_1_ADDRESS);
-	vector_spawn_child(object, &ignored16, &goon, &ignored16_3, &slot_found, goon_lift_goon_2_ADDRESS);
+	vector_spawn_child(object, &ignored_object_2, &slot_found, goon_lift_goon_1);
+	vector_spawn_child(object, &goon, &slot_found, goon_lift_goon_2);
 }
 
 /* Counts the descent down, then stops the lift for 128 frames. */
@@ -136,17 +134,17 @@ void goon_lift_remove(struct object *object)
    channel_6_scenery_parts. */
 void goon_lift_part_setup(struct object *object)
 {
-	uint16_t part = 0;
+	const struct channel_6_scenery_part *part = NULL;
 	uint16_t parent_step = 0;
 
-	vector_object_setup(object, goon_lift_part_object_setup_ADDRESS);
+	vector_object_setup(object, goon_lift_part_object_setup);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
-	part = channel_6_scenery_parts_ADDRESS + (int8_t)(object->parameter << 2);
-	parent_step = ((CHANNEL_6_SCENERY_PART(part)->parent_step << 8) | CHANNEL_6_SCENERY_PART(part)->wait);
+	part = &channel_6_scenery_parts[(int8_t)(object->parameter << 2) / 4];
+	parent_step = ((part->parent_step << 8) | part->wait);
 	object->goon_lift_part.lift_step = parent_step >> 8;
 	object->goon_lift_part.wait = parent_step;
-	object->z = CHANNEL_6_SCENERY_PART(part)->height;
+	object->z = part->height;
 	object->state++;
 }
 

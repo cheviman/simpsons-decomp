@@ -151,7 +151,7 @@ void dream_wave_draw_lines(uint8_t size)
 uint16_t wave_sine(uint16_t angle_and_size)
 {
 	uint8_t angle = 0, offset = 0, wave_size = 0;
-	uint16_t cosines = 0;
+	const uint8_t *cosines = NULL;
 	uint16_t signed_offset = 0;
 
 	angle = (uint8_t)(angle_and_size >> 8);
@@ -159,11 +159,11 @@ uint16_t wave_sine(uint16_t angle_and_size)
 	ram.wave_sine_angle = angle;
 	ram.wave_sine_size = wave_size;
 	ram.wave_sine_quarter = angle & 0x3Fu;
-	cosines = wave_cosines_ADDRESS;
+	cosines = wave_cosines;
 	if ((ram.wave_sine_angle & 0x40u) == 0u)
-		offset = (uint8_t)((uint16_t)((uint32_t)WAVE_COSINE(cosines + ((int8_t)(0x3Fu - ram.wave_sine_quarter))) * ram.wave_sine_size) >> 8);
+		offset = (uint8_t)((uint16_t)((uint32_t)cosines[(int8_t)(0x3Fu - ram.wave_sine_quarter)] * ram.wave_sine_size) >> 8);
 	else
-		offset = (uint8_t)((uint16_t)((uint32_t)WAVE_COSINE(cosines + (int8_t)ram.wave_sine_quarter) * wave_size) >> 8);
+		offset = (uint8_t)((uint16_t)((uint32_t)cosines[(int8_t)ram.wave_sine_quarter] * wave_size) >> 8);
 	ram.wave_sine_low = offset;
 	ram.wave_sine_high = 0u;
 	if ((ram.wave_sine_angle & 0x80u) != 0u)

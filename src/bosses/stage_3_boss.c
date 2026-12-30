@@ -90,7 +90,6 @@ void stage_3_boss_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t kind = 0, vitality = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *object_2 = OBJECT(0u);
 
 	if (object->stage_3_boss.second != 0u)
@@ -109,7 +108,7 @@ void stage_3_boss_start(struct object *object)
 		object->entrance_pending = 1u;
 		return;
 	}
-	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found, stage_3_boss_child_ADDRESS);
+	vector_spawn_child(object, &object_2, &slot_found, stage_3_boss_child);
 	object->stage_3_boss.partner = ADDRESS(object_2);
 	object_2->parent = (object_2->parent & 0xFF00u) | ((ADDRESS(object) >> 8) & 0xFFu);
 	object_2->enemy_class = (uint8_t)ADDRESS(object);
@@ -174,7 +173,7 @@ void stage_3_boss_arrive(struct object *object)
 	if (object->stage_3_boss.second != 0u)
 		return;
 	vector_queue_sound(0x3F35u);
-	spawn_list_2_child(object, stage_3_boss_arrive_child_ADDRESS, &child, &child_placed);
+	spawn_list_2_child(object, stage_3_boss_arrive_child, &child, &child_placed);
 }
 
 /* Waits, then walks */
@@ -213,7 +212,7 @@ void stage_3_boss_pick_target(struct object *object)
 	uint16_t direction = 0;
 	struct object *chase_target = NULL;
 
-	stage_3_boss_set_hit_box(object, stage_3_boss_box_ADDRESS);
+	stage_3_boss_set_hit_box(object, stage_3_boss_box);
 	object->flags = (object->flags | 0xC0u) & ~4u;
 	if (object->stage_3_boss.second != 0u)
 		chase_target = stage_boss_pick_random_player();
@@ -286,7 +285,7 @@ void stage_3_boss_attack_or_wait(struct object *object, struct object *target)
 {
 	uint8_t attributes = 0;
 
-	stage_3_boss_set_hit_box(object, stage_3_boss_attack_box_ADDRESS);
+	stage_3_boss_set_hit_box(object, stage_3_boss_attack_box);
 	attributes = object->attributes | 0x40u;
 	if ((int16_t)object->x < (int16_t)target->x)
 		attributes &= 0xBFu;
@@ -371,7 +370,7 @@ void stage_3_boss_attack(struct object *object)
 	}
 	if (object->stage_3_boss.second != 1u)
 	{
-		stage_boss_set_hit_box(object, stage_3_boss_strike_box_ADDRESS);
+		stage_boss_set_hit_box(object, stage_3_boss_strike_box);
 		stage_boss_set_state(object, 0x800u, 0x84u);
 		return;
 	}
@@ -424,7 +423,7 @@ void stage_3_boss_strike_frames(struct object *object, uint16_t damage)
 		stage_3_boss_start_walk(object);
 		return;
 	}
-	stage_boss_set_hit_box(object, stage_3_boss_strike_box_ADDRESS);
+	stage_boss_set_hit_box(object, stage_3_boss_strike_box);
 	stage_boss_set_state(object, 0x800u, 0x84u);
 }
 
@@ -586,7 +585,7 @@ void stage_3_boss_update(struct object *boss)
 	}
 	if (boss->stage_3_boss.apart_time != 0xFFu)
 		boss->stage_3_boss.apart_time++;
-	stage_boss_check_hit(boss, stage_3_boss_beaten_vitality_ADDRESS, &ignored16, &not_hit, &beaten);
+	stage_boss_check_hit(boss, stage_3_boss_beaten_vitality, &ignored16, &not_hit, &beaten);
 	if (not_hit)
 		return;
 	boss->stage_3_boss.join_wait = 0x10u;
@@ -694,7 +693,7 @@ void stage_3_boss_join(struct object *object)
 	partner->flags = 0xC0u;
 	object->stage_3_boss.together = 1u;
 	partner->stage_3_boss.together = 1u;
-	stage_boss_set_hit_box(object, stage_3_bosses_joined_box_ADDRESS);
+	stage_boss_set_hit_box(object, stage_3_bosses_joined_box);
 	stage_3_boss_start_together(object);
 }
 
@@ -710,13 +709,13 @@ uint32_t stage_3_boss_partner_ready(struct object *object)
 }
 
 /* Its hit box from the record in Y, the next ones for the first and the carrying one */
-void stage_3_boss_set_hit_box(struct object *object, uint16_t boxes)
+void stage_3_boss_set_hit_box(struct object *object, const struct boss_box *boxes)
 {
 	if (object->stage_3_boss.second == 0u)
 	{
-		boxes += 4u;
+		boxes++;
 		if (object->stage_3_boss.together != 0u)
-			boxes += 4u;
+			boxes++;
 	}
 	stage_boss_set_hit_box(object, boxes);
 }
@@ -726,8 +725,8 @@ void stage_3_boss_walk_speed(struct object *object, uint8_t direction)
 {
 	if (object->stage_3_boss.second == 0u)
 	{
-		stage_boss_walk_by_rank(object, stage_3_boss_walk_speeds_1_ADDRESS, direction);
+		stage_boss_walk_by_rank(object, stage_3_boss_walk_speeds_1, direction);
 		return;
 	}
-	stage_boss_walk_by_rank(object, stage_3_boss_walk_speeds_2_ADDRESS, direction);
+	stage_boss_walk_by_rank(object, stage_3_boss_walk_speeds_2, direction);
 }

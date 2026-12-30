@@ -30,13 +30,13 @@ void attract_demo(void)
    inputs */
 void demo_start(void)
 {
-	uint16_t demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0;
+	uint16_t demo_cursor = 0, inputs = 0, player = 0;
 	struct demo_playback *playback = NULL;
-	uint16_t demo_record = 0, frames = 0, step_at = 0;
+	uint16_t demo_record = 0, frames = 0;
 
 	clear_tile_layers();
 	reset_for_play();
-	clear_objects(&ignored16);
+	clear_objects();
 	ram.palette_request_kind = 1u;
 	palette_request(0x880u);
 	ram.random_state = 0u;
@@ -46,9 +46,8 @@ void demo_start(void)
 	ram.players_playing = DEMO(demo_record)->players;
 	frames = DEMO(demo_record)->frames;
 	ram.demo_frames = frames;
-	step_at = demo_record + 3u;
-	demo_cursor = step_at + 1u;
-	ram.game_step = DEMO(step_at - 0x3u)->step;
+	demo_cursor = demo_record + 4u;
+	ram.game_step = DEMO(demo_record)->step;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;

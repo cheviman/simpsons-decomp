@@ -22,8 +22,6 @@ void reset_for_stage(void)
    palette jobs (3C00-3DFF), and a byte of each player's record. */
 void reset_sprites_and_objects(void)
 {
-	uint16_t ignored16 = 0;
-
 	if (ram.flip_screen != 0u)
 	{
 		place_sprites_x(0x255u);
@@ -40,11 +38,11 @@ void reset_sprites_and_objects(void)
 	}
 	ram.sprite_scroll_x_pad = 0u;
 	ram.sprite_scroll_y_pad = 0u;
-	clear_objects(&ignored16);
+	clear_objects();
 	fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
 	fill_bytes(ADDRESS(&ram.object_run_variables), 0u, 0x80u);
 	fill_bytes(ADDRESS(&ram.bonus_2_state_and_timer), 0u, 0x20u);
-	clear_objects(&ignored16);
+	clear_objects();
 	fill_bytes(palette_jobs, 0u, 0x200u);
 	ram.marge_entry_status = 0u;
 	ram.homer_entry_status = 0u;

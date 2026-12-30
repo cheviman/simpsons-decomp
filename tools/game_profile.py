@@ -511,6 +511,8 @@ _OPTIONS_SWITCH = (
     "case 0x646Fu: test_factory_setting_wait({texts}, {chosen}); {back} }}")
 
 # ---- what is left of the registers' halves and pointers (decompiler/leftovers.py), after the board's step ----
+_OWN_OBJECT = ("scene_put_placement($left, $record)", "scene_put_placement(0u, $record)", "")
+
 LEFTOVERS = {
     # a word of which the callers read the low byte alone (the step looks at each of them): the other half is what D's
     # high byte still held
@@ -587,6 +589,37 @@ LEFTOVERS = {
         # 07AA03 "PULLS D" takes what 07A9FA "PUSHS D" kept, in the routine this one is the end of: no return address, so
         # it does not return past its caller, and the frame goes on to the points (07A3B9)
         "stage_3_forest_end_phase_tail": [("return 1u;", "return 0u;", "")],
+        # a scene's placement goes in its record's own object: the two that take the one they are given (0257BA: hex 28 and 29,
+        # their object FFFF) are the links of stage 7's chain (stage_7_scene_put_link). The others were given what the
+        # routine before had left in X
+        "stage_7_scene_set_up": [_OWN_OBJECT],
+        "stage_7_end_board": [_OWN_OBJECT + (2,)],
+        "stage_7_end_take_off": [_OWN_OBJECT + (2,)],
+        "stage_8_start_show": [_OWN_OBJECT + (6,)],
+        "stage_8_end_show": [_OWN_OBJECT],
+        "stage_8_end_show_kind_13": [_OWN_OBJECT + (3,)],
+        "stage_8_end_run_family": [_OWN_OBJECT],
+        "stage_end_put_jumpers": [_OWN_OBJECT],
+        "stage_2_end_put_players": [_OWN_OBJECT],
+        "stage_end_show_players": [_OWN_OBJECT],
+        "stage_2_end_set_up": [_OWN_OBJECT],
+        "stage_5_end_set_up": [_OWN_OBJECT],
+        "post_bonus_2_scene_show": [_OWN_OBJECT],
+        # a child's record comes back as it was given
+        "vector_spawn_child": [
+            ("*p_record = (uint16_t)leftover_y; spawn_child_object(object, *p_record, $child, $list, &$found);",
+             "*p_record = (uint16_t)leftover_y; spawn_child_object(object, (uint16_t)leftover_y, $child, $list, &$found);", "")],
+        # what it leaves in A: the child's height, upside down, or 0 where there was no free object
+        "bear_change": [
+            ("vector_spawn_child(object, &$record, &$child, &$height, &$found); $wait = (uint8_t)($height >> 8);",
+             "struct object *new_child = NULL; vector_spawn_child(object, &$record, &new_child, &$height, &$found); "
+             "$wait = $found ? (uint8_t)~(new_child->z >> 8) : 0u;", "")],
+        # ... the animation it has just set
+        "wrestler_take_hit": [("($number & 0xFFu) | 0xFF00u", "0xFF00u | object->animation", "")],
+        # ... the last colours the layer was cleared with, 0
+        "test_menu_update": [("$line = (uint8_t)last_edge_colours;", "$line = 0u;", "")],
+        # ... and the 0 of the piece's last speed
+        "burns_robot_shed_form_3": [("$high = (uint8_t)(piece_word >> 8); $piece->x = $high << 8;", "$piece->x = 0u;", "")],
         # the start of the program is where the reset vector says
         "test_exit": [("switch (reset_vector[0]) { case 0x86CEu: break; }", "", "")],
         # nothing puts these two bosses in the state in which they wait for their target to get up (the original reads the
@@ -603,6 +636,10 @@ LEFTOVERS = {
 # The results, the parameters and the pointers no one reads: what a routine happened to leave in a register, handed on through
 # the program (decompiler/demand.py)
 DEMAND = True
+
+# ... and then the addresses of the records of its data are pointers to them, and those records what the game loads by name
+# (tools/core/decompiler/records.py)
+RECORDS = True
 
 # What a routine leaves in Y for one it calls (decompiler/handed.py): a parameter of it. "names": how the value is called
 # where the routine has no better name

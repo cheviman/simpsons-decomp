@@ -515,7 +515,7 @@ void stage_boss_unshield(struct object *object)
 
 /* Whether the boss was hit this frame: 0 no, 1 hurt, FF beaten (its health at or below its limit for the
    players) */
-void stage_boss_check_hit(struct object *object, uint16_t health_limits, struct object **p_striker, uint32_t *p_not_hit, uint32_t *p_beaten)
+void stage_boss_check_hit(struct object *object, const uint8_t *health_limits, struct object **p_striker, uint32_t *p_not_hit, uint32_t *p_beaten)
 {
 	struct object *striker = *p_striker;
 	uint32_t not_hit = 0;
@@ -548,9 +548,9 @@ void stage_boss_check_hit(struct object *object, uint16_t health_limits, struct 
 			object->flags = 0x80u;
 			health = object->vitality;
 			players = ram.player_count;
-			if (health <= BEATEN_HEALTH(health_limits + (int8_t)players))
+			if (health <= health_limits[(int8_t)players])
 				health = object->vitality;
-			if (health <= BEATEN_HEALTH(health_limits + (int8_t)players))
+			if (health <= health_limits[(int8_t)players])
 			{
 				object->vitality = 0u;
 				striker = stage_boss_note_beater(object);
@@ -603,14 +603,13 @@ uint32_t stage_boss_attack_frame(struct object *object, uint16_t damage)
 }
 
 /* Copies a hit box record into the boss's fields 1F-24 */
-void stage_boss_set_hit_box(struct object *object, uint16_t box)
+void stage_boss_set_hit_box(struct object *object, const struct boss_box *box)
 {
-	uint16_t box_rest = 0, height = 0;
+	uint16_t height = 0;
 
-	box_rest = box + 2u;
-	object->box_width = BOSS_BOX(box)->width;
-	object->box_depth = BOSS_BOX(box)->depth;
-	height = ((BOSS_BOX(box_rest - 0x2u)->height << 8) | (uint8_t)BOSS_BOX(box_rest - 0x2u)->dx);
+	object->box_width = box->width;
+	object->box_depth = box->depth;
+	height = ((box->height << 8) | (uint8_t)box->dx);
 	object->box_height = (uint8_t)(height >> 8);
 	object->box_dx = (uint8_t)height;
 	object->box_dz = height >> 8;
@@ -645,11 +644,11 @@ void stage_boss_face_nearest_player(struct object *object)
 }
 
 /* Sets the boss's speeds in direction A at the speed the table in Y gives for the rank */
-void stage_boss_walk_by_rank(struct object *object, uint16_t speeds_by_rank, uint8_t direction)
+void stage_boss_walk_by_rank(struct object *object, const uint8_t *speeds_by_rank, uint8_t direction)
 {
 	uint16_t heading = 0;
 
-	heading = (direction << 8) | WALK_SPEED(speeds_by_rank + (ram.rank >> 1));
+	heading = (direction << 8) | speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 }
 

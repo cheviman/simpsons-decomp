@@ -586,6 +586,13 @@ class Checker:
         else:
             self.report(node, f"{what}: nothing can be given to a {wanted}")
 
+    def is_data(self, kind):
+        """A pointer to the program's data, whose records follow one another as the C has them: those of the memory, in the
+        order of the board, do not (AFTER)"""
+        kind = decay(kind)
+        return kind.kind == "ptr" and kind.base.const and (kind.base.kind == "int" or kind.base.kind == "struct" and any(
+            word in self.d.macros and "data_record" in str(self.d.macros[word].body) for word in (kind.base.name.upper(),)))
+
     def number(self, kind, node, what):
         kind = decay(kind)
         if kind.kind not in ("int", "unknown"):
@@ -635,7 +642,7 @@ class Checker:
             base, _ = self.expression(node.parts[0], scope, macro)
             self.number(self.expression(node.parts[1], scope, macro)[0], node, "an index")
             if base.kind == "ptr" and base.base.kind == "struct" and node.parts[0].kind == "name" \
-                    and scope.find(node.parts[0].value) is not None:
+                    and scope.find(node.parts[0].value) is not None and not self.is_data(base):
                 self.report(node, "arithmetic ([]) on a record's pointer")
             base = decay(base)
             if base.kind != "ptr":
@@ -657,14 +664,16 @@ class Checker:
                     return UNKNOWN, True
                 return operand.base, True
             if node.value in ("++", "--"):
-                self.number(operand, node, node.value)
+                if not self.is_data(operand):
+                    self.number(operand, node, node.value)
                 self.assignable(operand, lvalue, node)
                 return operand, False
             self.number(operand, node, f"'{node.value}'")
             return INT, False
         if kind == "postfix":
             operand, lvalue = self.expression(node.parts[0], scope, macro)
-            self.number(operand, node, node.value)
+            if not self.is_data(operand):
+                self.number(operand, node, node.value)
             self.assignable(operand, lvalue, node)
             return operand, False
         if kind == "cast":
@@ -698,6 +707,8 @@ class Checker:
                         self.number(one, node, node.value)
                         self.number(other, node, node.value)
                 return INT, False
+            if node.value in ("+", "-") and self.is_data(one) and decay(other).kind == "int":
+                return decay(one), False
             self.number(one, node, f"'{node.value}'")
             self.number(other, node, f"'{node.value}'")
             if node.value in ("<", ">", "<=", ">=", "&&", "||"):
@@ -727,7 +738,8 @@ class Checker:
             if node.value == "=":
                 self.convert(left, right, node, "assignment")
             else:
-                self.number(left, node, node.value)
+                if not (node.value in ("+=", "-=") and self.is_data(left)):
+                    self.number(left, node, node.value)
                 self.number(right, node, node.value)
             return left, False
         self.report(node, f"an expression not known: {kind}")
@@ -857,6 +869,11 @@ class Checker:
                 self.number(arg(0)[0], node, "ram()'s address")
                 self.number(arg(1)[0], node, "ram()'s size")
             return pointer(VOID), False
+        if name == "DATA_LIST" and macro is not None:
+            if not count(2):
+                return UNKNOWN, False
+            self.number(arg(1)[0], node, "DATA_LIST's address")
+            return pointer(self.type_from_words(node.parts[1].value).with_const()), False
         if name in ("TABLE8", "TABLE16") and macro is not None:
             if count(2):
                 if args[0].kind != "name" or f"{args[0].value}_ADDRESS" not in self.macros:

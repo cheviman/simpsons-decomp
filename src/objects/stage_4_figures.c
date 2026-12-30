@@ -14,7 +14,7 @@
 /* Sets the kind 87 figure up, shown. */
 void walking_kind_87_setup(struct object *object)
 {
-	vector_object_setup(object, walking_kind_87_object_setup_ADDRESS);
+	vector_object_setup(object, walking_kind_87_object_setup);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0xA9u;
 	object->state++;
@@ -103,7 +103,7 @@ void walking_kind_87_running(void)
 /* Sets the kind 9E figure up a little above the ground, walking left for 72 frames. */
 void moe_setup(struct object *object)
 {
-	vector_object_setup(object, moe_object_setup_ADDRESS);
+	vector_object_setup(object, moe_object_setup);
 	object->flags = 0x80u;
 	object->z = 0x10u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
@@ -271,13 +271,13 @@ void moe_remove_at_edge(struct object *object)
    others just stand. */
 void belly_dancer_watcher_setup(struct object *object)
 {
-	uint16_t look = 0;
+	const struct pose *look = NULL;
 	uint16_t flags = 0;
 
-	vector_object_setup(object, belly_dancer_watcher_object_setup_ADDRESS);
+	vector_object_setup(object, belly_dancer_watcher_object_setup);
 	object->flags = 0x80u;
-	look = belly_dancer_poses_ADDRESS + (int8_t)(object->parameter << 1);
-	flags = ((POSE(look)->flags << 8) | POSE(look)->animation);
+	look = &belly_dancer_poses[(int8_t)(object->parameter << 1) / 2];
+	flags = ((look->flags << 8) | look->animation);
 	object->attributes = flags >> 8;
 	object->animation = flags;
 	if (object->parameter != 0u)
@@ -396,7 +396,7 @@ void barney_bystander_walking(void)
 /* Sets the bystander up facing left, out of the enemy count. */
 void barney_bystander_setup(struct object *object)
 {
-	vector_object_setup(object, barney_bystander_object_setup_ADDRESS);
+	vector_object_setup(object, barney_bystander_object_setup);
 	object->attributes = 0x40u;
 	object->enemy_class = -1;
 	object->entrance_pending = 0xFFu;
@@ -454,7 +454,7 @@ void woman_in_green_carrier_running(void)
 /* Sets the carrier up out of the enemy count, coming in from the right. */
 void woman_in_green_carrier_setup(struct object *object)
 {
-	vector_object_setup(object, woman_in_green_carrier_object_setup_ADDRESS);
+	vector_object_setup(object, woman_in_green_carrier_object_setup);
 	object->enemy_class--;
 	object->x_speed = -0x200;
 	object->state++;
@@ -464,10 +464,9 @@ void woman_in_green_carrier_setup(struct object *object)
 void woman_in_green_carrier_pick_up(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *child = OBJECT(0u);
 
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, woman_in_green_carrier_pick_up_child_ADDRESS);
+	vector_spawn_child(object, &child, &slot_found, woman_in_green_carrier_pick_up_child);
 	if (slot_found == 0u)
 	{
 		object->state = 0xFEu;

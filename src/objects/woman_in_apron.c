@@ -14,7 +14,7 @@
 /* Sets up the device. */
 void woman_in_apron_device_start(struct object *object)
 {
-	vector_object_setup(object, woman_in_apron_device_setup_ADDRESS);
+	vector_object_setup(object, woman_in_apron_device_setup);
 	object->attributes = 0u;
 	object->state++;
 }
@@ -43,7 +43,7 @@ void woman_in_apron_device_idle(void)
 /* Worked by its keeper: strikes (sound 6000), harder every other time. */
 void woman_in_apron_device_strike(struct object *object)
 {
-	vector_set_hit_box(object, woman_in_apron_device_strike_box_ADDRESS);
+	vector_set_hit_box(object, woman_in_apron_device_strike_box);
 	object->woman_in_apron_device.strike_frames--;
 	if (object->woman_in_apron_device.strike_frames & 1u)
 		object->attack = 8u;
@@ -57,7 +57,7 @@ void woman_in_apron_device_strike_end(struct object *object)
 {
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	vector_set_hit_box(object, woman_in_apron_body_box_ADDRESS);
+	vector_set_hit_box(object, woman_in_apron_body_box);
 	object->timer = 0x20u;
 	object->state++;
 }
@@ -101,18 +101,17 @@ void woman_in_apron_device_rest(struct object *object)
 void woman_in_apron_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *child = OBJECT(0u);
 	uint16_t screen_x = 0, world_x = 0, home_x = 0, old_y = 0, new_y = 0;
 
-	vector_object_setup(object, woman_in_apron_setup_ADDRESS);
+	vector_object_setup(object, woman_in_apron_setup);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	screen_x = object->x;
 	world_x = screen_x + ram.camera_x;
 	home_x = world_x - 0x30u;
 	object->woman_in_apron.home_x = home_x;
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, woman_in_apron_child_ADDRESS);
+	vector_spawn_child(object, &child, &slot_found, woman_in_apron_child);
 	object->woman_in_apron.device = ADDRESS(child);
 	object->x = 0x18Eu;
 	old_y = object->y;

@@ -106,7 +106,7 @@ void game_start_join_players(void)
 /* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
 void game_start_draw_portraits(void)
 {
-	uint16_t ignored16 = 0, portrait_area = 0, tile = 0;
+	uint16_t tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
 	uint8_t columns_left = 0, rows_left = 0;
 	uint16_t area_record = 0;
@@ -119,13 +119,12 @@ void game_start_draw_portraits(void)
 	ram.map_scene = 0x80u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu, &ignored16);
-	vector_draw_layer_strips(0x12Cu, &ignored16);
+	vector_draw_layer_strips(0x2Cu);
+	vector_draw_layer_strips(0x12Cu);
 	ram.portrait_number = 0u;
 	do
 	{
 		area_record = portrait_areas_ADDRESS + (int8_t)(ram.portrait_number << 2);
-		portrait_area = area_record + 2u;
 		tile = PORTRAIT_AREA(area_record)->tiles;
 		ram.portrait_rows_left = 0x14u;
 		do
@@ -133,7 +132,7 @@ void game_start_draw_portraits(void)
 			ram.portrait_columns_left = 9u;
 			do
 			{
-				put_tile_colour(tile, PORTRAIT_AREA(portrait_area - 0x2u)->colour);
+				put_tile_colour(tile, PORTRAIT_AREA(area_record)->colour);
 				tile++;
 				tile_high = tile >> 8;
 				tile_low = (uint8_t)tile;
@@ -182,10 +181,10 @@ void portrait_run(struct object *object, uint16_t test_player)
 	switch (object->portrait.step & 0x7Fu)
 	{
 	case 0:
-		portrait_start(object, test_player);
+		portrait_start(object, TEST_PLAYER(test_player));
 		return;
 	case 1:
-		portrait_wait_join(object, test_player);
+		portrait_wait_join(object, TEST_PLAYER(test_player));
 		return;
 	case 2:
 		portrait_wait(object);
@@ -203,30 +202,30 @@ void portrait_run(struct object *object, uint16_t test_player)
 }
 
 /* Sets the portrait and its shadow up from its record */
-void portrait_start(struct object *object, uint16_t test_player)
+void portrait_start(struct object *object, const struct test_player *test_player)
 {
 	uint16_t kind_and_animation = 0, shadow_kind = 0;
 
 	object->flags = 0x80u;
-	kind_and_animation = ((TEST_PLAYER(test_player)->kind << 8) | TEST_PLAYER(test_player)->animation);
+	kind_and_animation = ((test_player->kind << 8) | test_player->animation);
 	object->kind = kind_and_animation >> 8;
 	object->animation = kind_and_animation | 0x80u;
-	object->x = TEST_PLAYER(test_player)->x;
+	object->x = test_player->x;
 	object->y = 0x80u;
-	object->z = TEST_PLAYER(test_player)->z;
-	shadow_kind = TEST_PLAYER(test_player)->shadow_kind;
+	object->z = test_player->z;
+	shadow_kind = test_player->shadow_kind;
 	AFTER(object, 1)->kind = (uint8_t)(shadow_kind >> 8);
 	AFTER(object, 1)->animation = (uint8_t)shadow_kind;
-	AFTER(object, 1)->x = TEST_PLAYER(test_player)->shadow_x;
+	AFTER(object, 1)->x = test_player->shadow_x;
 	AFTER(object, 1)->y = 0x80u;
 	AFTER(object, 1)->z = 0x58u;
 	object->portrait.step++;
 }
 
 /* Waits for its player to join */
-void portrait_wait_join(struct object *object, uint16_t test_player)
+void portrait_wait_join(struct object *object, const struct test_player *test_player)
 {
-	if ((TEST_PLAYER(test_player)->button & ram.players_joined) != 0u)
+	if ((test_player->button & ram.players_joined) != 0u)
 	{
 		object->portrait.wait = 0x20u;
 		object->portrait.step++;

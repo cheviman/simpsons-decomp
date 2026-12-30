@@ -116,16 +116,16 @@ void running_animal_gone(void)
 void running_animal_start(struct object *object)
 {
 	uint8_t kind = 0;
-	uint16_t running_animal = 0;
+	const struct running_animal *running_animal = NULL;
 	uint16_t kind_2 = 0, attributes = 0, wait = 0, screen_x = 0, x_speed = 0;
 
-	vector_object_setup(object, running_animal_setup_ADDRESS);
-	running_animal = running_animals_ADDRESS + (int8_t)(object->parameter << 2);
-	kind_2 = ((RUNNING_ANIMAL(running_animal)->kind << 8) | RUNNING_ANIMAL(running_animal)->animation);
+	vector_object_setup(object, running_animal_setup);
+	running_animal = &running_animals[(int8_t)(object->parameter << 2) / 4];
+	kind_2 = ((running_animal->kind << 8) | running_animal->animation);
 	kind = (uint8_t)(kind_2 >> 8);
 	object->running_animal.look = kind_2;
 	object->kind = kind;
-	attributes = ((RUNNING_ANIMAL(running_animal)->attributes << 8) | RUNNING_ANIMAL(running_animal)->quiet);
+	attributes = ((running_animal->attributes << 8) | running_animal->quiet);
 	object->attributes = attributes >> 8;
 	object->running_animal.quiet = attributes;
 	wait = ((running_animal_timings[(int8_t)(object->parameter << 1) / 2].wait << 8) | running_animal_timings[(int8_t)(object->parameter << 1) / 2].fast);
@@ -223,7 +223,7 @@ void running_animal_thrown(struct object *object)
 	object->flags = 0x88u;
 	object->carried = 0u;
 	object->animation = (uint8_t)object->running_animal.look + 1u;
-	vector_set_hit_box(object, running_animal_thrown_box_ADDRESS);
+	vector_set_hit_box(object, running_animal_thrown_box);
 	object->state++;
 	running_animal_hurt_enemies(object);
 }

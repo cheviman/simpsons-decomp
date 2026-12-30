@@ -84,7 +84,7 @@ void unused_vector_enemy_leave_side(struct object *object, struct object *target
 }
 
 /* Jumps to print_text. */
-void vector_print_text(uint16_t text, uint8_t colour)
+void vector_print_text(const uint8_t *text, uint8_t colour)
 {
 	print_text(text, colour);
 }
@@ -97,7 +97,7 @@ void unused_vector_print_hex_byte(uint16_t place, uint16_t value)
 
 /* Jumps to the object setup: kind and animation, hit box, vitality and points from the record at U, and
    its priority from the floor under it. */
-void vector_object_setup(struct object *object, uint16_t setup)
+void vector_object_setup(struct object *object, const struct object_setup *setup)
 {
 	start_object_from_setup(object, setup);
 }
@@ -115,7 +115,7 @@ uint32_t vector_apply_gravity(struct object *object)
 }
 
 /* Jumps to the routine that copies the hit box record at Y into the object's attack and box fields. */
-void vector_set_hit_box(struct object *object, uint16_t box)
+void vector_set_hit_box(struct object *object, const struct hit_box *box)
 {
 	set_hit_box(object, box);
 }
@@ -242,9 +242,8 @@ void spawn_kind_90_effect(struct object *object)
 {
 	struct object *ignored_object = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16_2 = 0;
 
-	spawn_child_object(object, fireman_goon_effect_child_ADDRESS, &ignored_object, &ignored16_2, &slot_found);
+	spawn_child_object(object, fireman_goon_effect_child, &ignored_object, &slot_found);
 }
 
 /* Jumps to enemy_hurt_become_goon. */
@@ -337,7 +336,7 @@ void enemy_react_with_pits(struct object *object)
 
 /* Clears the 6 objects of list 2 (4D40), all but the ones lending their sprites (flags 1), keeping their
    sprite slots. */
-uint16_t clear_child_objects(void)
+void clear_child_objects(void)
 {
 	struct object *object_place = NULL;
 	struct sprite_entry *saved_sprites = NULL;
@@ -365,7 +364,6 @@ uint16_t clear_child_objects(void)
 		objects_left_was = ram.cleared_objects_left;
 		ram.cleared_objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
-	return ADDRESS(object_place);
 }
 
 /* Runs the enemy's shared hit reaction by field action; then, for the actions under 0A, stops it at the
@@ -486,28 +484,25 @@ void unused_vector_enemy_find_attack_range(struct object *object, uint16_t range
 
 /* Jumps to the routine that puts in a child object by the record at Y, at an offset from the object at
    X. */
-void vector_spawn_child(struct object *object, uint16_t *p_record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found, uint16_t record)
+void vector_spawn_child(struct object *object, struct object **p_child, uint32_t *p_slot_found, const struct child_object *record)
 {
 	uint32_t slot_found = 0;
 
-	*p_record = record;
-	spawn_child_object(object, *p_record, p_child, p_list_number, &slot_found);
+	spawn_child_object(object, record, p_child, &slot_found);
 	*p_slot_found = slot_found;
 }
 
 /* Puts in an object of list 2 (4D40) with the type of the record at Y (its byte 5), at the record's
    offset from the object at X; carry when there was a free slot. */
-void spawn_list_2_child(struct object *object, uint16_t child_object, struct object **p_child, uint32_t *p_child_placed)
+void spawn_list_2_child(struct object *object, const struct child_object *child_object, struct object **p_child, uint32_t *p_child_placed)
 {
 	uint32_t child_placed = 0;
-	uint16_t ignored16 = 0, list_number = 0;
 
-	list_number = 2u;
-	take_free_object(p_child, &list_number, &child_placed);
+	take_free_object(p_child, 2u, &child_placed);
 	if (child_placed)
 	{
-		(*p_child)->type = CHILD_OBJECT(child_object)->list;
-		place_child_object(object, child_object, *p_child, &ignored16, &child_placed);
+		(*p_child)->type = child_object->list;
+		place_child_object(object, child_object, *p_child, &child_placed);
 	}
 	*p_child_placed = child_placed;
 }
@@ -730,7 +725,7 @@ void vector_find_free_slot(uint16_t list_number, struct object **p_slot, uint32_
 {
 	uint32_t slot_found = 0;
 
-	take_free_object(p_slot, &list_number, &slot_found);
+	take_free_object(p_slot, list_number, &slot_found);
 	*p_slot_found = slot_found;
 }
 
@@ -814,9 +809,9 @@ void vector_queue_sound_unless_attract(uint16_t command)
 }
 
 /* Jumps to clear_objects. */
-void vector_clear_objects(uint16_t *p_object_place)
+void vector_clear_objects(void)
 {
-	clear_objects(p_object_place);
+	clear_objects();
 }
 
 /* Jumps to clear_sprites. */
@@ -838,9 +833,9 @@ void vector_clear_layer_b(void)
 }
 
 /* Jumps to clear_text_layer. */
-void vector_clear_text_layer(uint16_t *p_last_edge_colours)
+void vector_clear_text_layer(void)
 {
-	clear_text_layer(p_last_edge_colours);
+	clear_text_layer();
 }
 
 /* Jumps to queue_sound_always. */
@@ -903,9 +898,9 @@ void vector_find_free_slot_by_flags(uint8_t spawn_flags, struct object **p_slot,
 }
 
 /* Jumps to the routine that draws B strips of 8 pixels of the layer A names, from its scroll on. */
-void vector_draw_layer_strips(uint16_t layer_and_columns, uint16_t *p_layer_map)
+void vector_draw_layer_strips(uint16_t layer_and_columns)
 {
-	draw_layer_columns(layer_and_columns, p_layer_map);
+	draw_layer_columns(layer_and_columns);
 }
 
 /* Jumps to the routine that sets the layers' tile pages by the map's scene and area. */
@@ -942,7 +937,7 @@ void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 }
 
 /* Jumps to erase_text. */
-void vector_erase_text(uint16_t text)
+void vector_erase_text(const uint8_t *text)
 {
 	erase_text(text);
 }
@@ -1065,7 +1060,7 @@ void vector_set_scroll_y(uint16_t scroll_y)
 
 /* Prints the text at U (an address, its characters, '/' a new address, a hash the end) in characters of
    2 x 2 tiles, in colour A + 2. */
-void print_big_text(uint16_t text, uint8_t colour)
+void print_big_text(const uint8_t *text, uint8_t colour)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
@@ -1073,11 +1068,11 @@ void print_big_text(uint16_t text, uint8_t colour)
 	colour += 2u;
 	for (;;)
 	{
-		place = BIG_TEXT_BYTE_16(text);
-		text += 2u;
+		place = data_word(text);
+		text += 2;
 		for (;;)
 		{
-			character = BIG_TEXT_BYTE(text);
+			character = *text;
 			text++;
 			if (character == 0x23u)
 				return;
@@ -1100,18 +1095,18 @@ void print_big_text(uint16_t text, uint8_t colour)
 }
 
 /* Blanks a text that print_big_text printed, 2 x 2 tiles a character. */
-void erase_big_text(uint16_t text)
+void erase_big_text(const uint8_t *text)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
 
 	for (;;)
 	{
-		place = BIG_TEXT_BYTE_16(text);
-		text += 2u;
+		place = data_word(text);
+		text += 2;
 		for (;;)
 		{
-			character = BIG_TEXT_BYTE(text);
+			character = *text;
 			text++;
 			if (character == 0x23u)
 				return;

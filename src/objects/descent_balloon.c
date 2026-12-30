@@ -14,7 +14,7 @@
 /* Sets up the balloon, hidden until the fat goon lets it go. */
 void descent_balloon_start(struct object *object)
 {
-	vector_object_setup(object, descent_balloon_setup_ADDRESS);
+	vector_object_setup(object, descent_balloon_setup);
 	object->flags = 4u;
 	object->state++;
 	descent_balloon_wait();

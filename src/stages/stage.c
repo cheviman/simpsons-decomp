@@ -177,36 +177,36 @@ void set_step_scene(void)
 /* Plays the music of the scene's current part (stage_part) */
 void play_stage_music(void)
 {
-	play_scene_music(stage_music_lists_ADDRESS);
+	play_scene_music(stage_music_lists);
 }
 
 /* Plays the scene's music again after a continue, from its own table */
 void resume_stage_music(void)
 {
-	play_scene_music(resumed_stage_music_lists_ADDRESS);
+	play_scene_music(resumed_stage_music_lists);
 }
 
 /* Sends the sound commands of the scene's music part from the given table (two in scene 6), unless
    boss_beaten */
-void play_scene_music(uint16_t music_by_scene)
+void play_scene_music(const uint16_t *music_by_scene)
 {
 	uint8_t part_offset = 0;
 	uint16_t scene_music = 0;
-	uint16_t music_at = 0, music_command = 0, second_command = 0;
+	uint16_t music_command = 0, second_command = 0;
+	const uint16_t *music_at = NULL;
 
 	if (ram.boss_beaten != 0u)
 		return;
-	scene_music = SCENE_MUSIC_ADDRESS(music_by_scene + (int8_t)(ram.scene << 1));
+	scene_music = music_by_scene[(int8_t)(ram.scene << 1) / 2];
 	part_offset = ram.stage_part << 1;
 	if (ram.scene == 6u)
 		part_offset <<= 1;
-	music_at = scene_music + (int8_t)part_offset;
-	scene_music = music_at + 2u;
-	music_command = SCENE_MUSIC_COMMAND(music_at);
+	music_at = DATA_LIST(uint16_t, scene_music + (int8_t)part_offset);
+	music_command = *music_at;
 	queue_sound_unless_attract(music_command);
 	if (ram.scene == 6u)
 	{
-		second_command = SCENE_MUSIC_COMMAND(scene_music);
+		second_command = music_at[1];
 		queue_sound_unless_attract(second_command);
 	}
 }

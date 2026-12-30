@@ -82,20 +82,20 @@ void ghost_on_rope_fall(struct object *object)
    ghost_on_rope_drop_starts, keeping its place along the stage in stage_x. */
 void ghost_on_rope_setup(struct object *object)
 {
-	uint16_t start = 0;
+	const struct drop_start *start = NULL;
 	uint16_t x_offset = 0, unused = 0, dropper_x = 0, place_in_stage = 0;
 
-	vector_object_setup(object, ghost_on_rope_object_setup_ADDRESS);
+	vector_object_setup(object, ghost_on_rope_object_setup);
 	object->flags = 0xC8u;
 	object->box_depth = 0x10u;
 	object->shadow_player = 1u;
 	object->floor_z = 0u;
 	object->entrance_pending = 1u;
 	object->enemy_class--;
-	start = ghost_on_rope_drop_starts_ADDRESS + (int8_t)(object->parameter << 2);
-	x_offset = DROP_START(start)->x_offset;
+	start = &ghost_on_rope_drop_starts[(int8_t)(object->parameter << 2) / 4];
+	x_offset = start->x_offset;
 	object->ghost_on_rope.drop_x_offset = x_offset;
-	unused = ((DROP_START(start)->unused << 8) | DROP_START(start)->mode);
+	unused = ((start->unused << 8) | start->mode);
 	object->ghost_on_rope.drop_unused = unused >> 8;
 	object->parameter = unused;
 	dropper_x = object->x;
@@ -155,7 +155,7 @@ void ghost_on_rope_drop(struct object *object)
 	object->timer = (ram.random_number & 0x1Fu) + 8u;
 	object->z_speed = 0;
 	object->animation = 0x80u;
-	vector_set_hit_box(object, ghost_on_rope_drop_box_ADDRESS);
+	vector_set_hit_box(object, ghost_on_rope_drop_box);
 	object->state++;
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
@@ -171,7 +171,7 @@ void ghost_on_rope_hang(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	vector_set_hit_box(object, ghost_on_rope_body_box_ADDRESS);
+	vector_set_hit_box(object, ghost_on_rope_body_box);
 	object->animation = 0x81u;
 	object->x_speed = 0;
 	object->z_speed = 0x200;

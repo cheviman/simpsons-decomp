@@ -17,7 +17,7 @@ void grabbing_zombie_setup(struct object *object)
 {
 	struct object *nearest_player = NULL;
 
-	vector_object_setup(object, grabbing_zombie_object_setup_ADDRESS);
+	vector_object_setup(object, grabbing_zombie_object_setup);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	object->grabbing_zombie.frame_sound = 0x5100u;

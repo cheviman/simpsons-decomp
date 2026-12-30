@@ -92,7 +92,6 @@ void wrestler_knocked_down(struct object *object)
 void wrestler_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 	struct object *partner_object = NULL;
 
 	landed = vector_apply_gravity(object);
@@ -106,7 +105,7 @@ void wrestler_fall(struct object *object)
 		object->flags = (object->flags & 0xBFu) | 4u;
 		partner_object = OBJECT(object->wrestler.partner);
 		partner_object->z_speed = 0x100;
-		wrestler_set_animation(object, 6u, &ignored16, &landed);
+		wrestler_set_animation(object, 6u, &landed);
 		object->points = OBJECT(object->hit_by)->shadow_player & ~0xFu;
 		object->action_step = 0x40u;
 		object->vitality = 0u;
@@ -114,7 +113,7 @@ void wrestler_fall(struct object *object)
 		object->action = 0u;
 		return;
 	}
-	wrestler_set_animation(object, 0xDu, &ignored16, &landed);
+	wrestler_set_animation(object, 0xDu, &landed);
 	object->action_step = 0x40u;
 	object->action++;
 }
@@ -123,14 +122,13 @@ void wrestler_fall(struct object *object)
 void wrestler_lie(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
 	object->action_step = action_step - 1u;
 	if (action_step != 1u)
 		return;
-	wrestler_set_animation(object, 5u, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 5u, &animation_high_bit);
 	object->action++;
 }
 
@@ -213,7 +211,6 @@ void wrestler_entrance(struct object *object)
 void wrestler_put_in(struct object *object)
 {
 	uint32_t animation_high_bit = 0, slot_found = 0;
-	uint16_t look_numbers = 0;
 	struct object *partner_object = OBJECT(0u);
 	uint16_t entrance_z = 0, partner_z = 0;
 
@@ -222,7 +219,7 @@ void wrestler_put_in(struct object *object)
 		return;
 	object->flags = 0x88u;
 	object->shadow_player = 1u;
-	wrestler_set_animation(object, 0xEu, &look_numbers, &animation_high_bit);
+	wrestler_set_animation(object, 0xEu, &animation_high_bit);
 	wrestler_set_hit_box(object, 0u);
 	object->x = 0xE0u;
 	object->y = 0x82u;
@@ -272,7 +269,6 @@ void wrestler_entrance_drop(struct object *object)
 void wrestler_entrance_pose(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
@@ -282,7 +278,7 @@ void wrestler_entrance_pose(struct object *object)
 	ram.palette_request_kind = 2u;
 	vector_palette_request(0xCu);
 	vector_queue_sound(0x6700u);
-	wrestler_set_animation(object, 0xFu, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 0xFu, &animation_high_bit);
 	object->action_step = 0x40u;
 	object->action++;
 }
@@ -291,14 +287,13 @@ void wrestler_entrance_pose(struct object *object)
 void wrestler_entrance_step_out(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
 	object->action_step = action_step - 1u;
 	if (action_step != 1u)
 		return;
-	wrestler_set_animation(object, 4u, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 4u, &animation_high_bit);
 	object->y_speed = 0x100;
 	object->action++;
 }
@@ -307,7 +302,6 @@ void wrestler_entrance_step_out(struct object *object)
 void wrestler_entrance_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
@@ -319,7 +313,7 @@ void wrestler_entrance_land(struct object *object)
 	ram.screen_shake_on = 1u;
 	vector_queue_sound(0x6400u);
 	object->y_speed = 0;
-	wrestler_set_animation(object, 0xBu, &ignored16, &landed);
+	wrestler_set_animation(object, 0xBu, &landed);
 	object->action_step = 0x40u;
 	object->action++;
 }
@@ -328,14 +322,13 @@ void wrestler_entrance_land(struct object *object)
 void wrestler_entrance_stand(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
 	object->action_step = action_step - 1u;
 	if (action_step != 1u)
 		return;
-	wrestler_set_animation(object, 5u, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 5u, &animation_high_bit);
 	object->action++;
 }
 
@@ -343,13 +336,12 @@ void wrestler_entrance_stand(struct object *object)
 void wrestler_entrance_shout(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	vector_queue_sound(0x3F2Du);
 	object->flags = 0xC0u;
-	wrestler_set_animation(object, 0xAu, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 0xAu, &animation_high_bit);
 	object->action_step = 0x40u;
 	object->action++;
 }
@@ -372,14 +364,14 @@ void wrestler_entrance_end(struct object *object)
 void wrestler_walk(struct object *object)
 {
 	uint32_t action_started = 0;
-	uint16_t heading = 0, ignored16 = 0;
+	uint16_t heading = 0;
 
 	action_started = wrestler_approach(object);
 	if (action_started)
 		return;
 	wrestler_pick_target(object);
 	if (object->animation != 0u)
-		wrestler_set_animation(object, 1u, &ignored16, &action_started);
+		wrestler_set_animation(object, 1u, &action_started);
 	wrestler_aim(object);
 	heading = (object->wrestler.side_direction << 8) | wrestler_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
@@ -407,14 +399,13 @@ void wrestler_punch(struct object *object)
 void wrestler_punch_wind_up(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 
 	if (object->action_step != 0u)
 	{
 		object->action_step--;
 		return;
 	}
-	wrestler_set_animation(object, 2u, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 2u, &animation_high_bit);
 	object->flags |= 4u;
 	object->action++;
 }
@@ -424,7 +415,6 @@ void wrestler_punch_strike(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
 	uint8_t own_box = 0;
-	uint16_t look_numbers = 0;
 
 	own_box = 0u;
 	if ((object->animation_flags & 2u) != 0u)
@@ -432,7 +422,7 @@ void wrestler_punch_strike(struct object *object)
 	wrestler_set_hit_box(object, own_box);
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	wrestler_set_animation(object, 0u, &look_numbers, &animation_high_bit);
+	wrestler_set_animation(object, 0u, &animation_high_bit);
 	wrestler_set_hit_box(object, 0u);
 	object->action_step = 0x10u;
 	object->action++;
@@ -506,12 +496,11 @@ void wrestler_jump(struct object *object)
 void wrestler_jump_rise(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 
 	vector_apply_gravity(object);
 	if ((uint8_t)(object->z_speed >> 8) != 0u)
 		return;
-	wrestler_set_animation(object, 9u, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 9u, &animation_high_bit);
 	object->action++;
 }
 
@@ -537,7 +526,6 @@ void wrestler_jump_recover(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
 	uint8_t flags = 0;
-	uint16_t ignored16 = 0;
 
 	wrestler_set_hit_box(object, 0u);
 	object->action_step = 0x30u;
@@ -545,11 +533,11 @@ void wrestler_jump_recover(struct object *object)
 	object->flags = flags;
 	if ((flags & 0x20u) == 0u)
 	{
-		wrestler_set_animation(object, 0xBu, &ignored16, &animation_high_bit);
+		wrestler_set_animation(object, 0xBu, &animation_high_bit);
 		object->action++;
 		return;
 	}
-	wrestler_set_animation(object, 0xCu, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 0xCu, &animation_high_bit);
 	object->action++;
 }
 
@@ -588,7 +576,7 @@ void wrestler_idle_look(struct object *object)
 {
 	struct object *ignored_object = NULL;
 	uint32_t player_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
 
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -597,7 +585,7 @@ void wrestler_idle_look(struct object *object)
 		return;
 	object->flags |= 0x40u;
 	object->action_step = 0x60u;
-	wrestler_set_animation(object, 0xAu, &ignored16_2, &player_found);
+	wrestler_set_animation(object, 0xAu, &player_found);
 	object->action++;
 }
 
@@ -657,7 +645,7 @@ uint32_t wrestler_approach(struct object *object)
 	struct object *object_2 = NULL;
 	uint32_t attacking = 0;
 	uint8_t jump_chance = 0;
-	uint16_t ignored16 = 0, leap_speed = 0;
+	uint16_t leap_speed = 0;
 	uint16_t own_x = 0;
 
 	object_2 = OBJECT(object->wrestler.target);
@@ -696,7 +684,7 @@ uint32_t wrestler_approach(struct object *object)
 			object->action_step = 0x40u;
 			object->state = 3u;
 			object->action = 0u;
-			wrestler_set_animation(object, 8u, &ignored16, &attacking);
+			wrestler_set_animation(object, 8u, &attacking);
 			wrestler_face_target(object);
 			return 1u;
 		}
@@ -711,7 +699,7 @@ uint32_t wrestler_approach(struct object *object)
 	}
 	object->state = 4u;
 	object->action = 0u;
-	wrestler_set_animation(object, 7u, &ignored16, &attacking);
+	wrestler_set_animation(object, 7u, &attacking);
 	wrestler_face_target(object);
 	if ((object->attributes & 0x40u) == 0u)
 		leap_speed = 0x180u;
@@ -780,7 +768,7 @@ void wrestler_face_target(struct object *object)
 }
 
 /* The wrestler: sets the given animation (wrestler_animations). */
-void wrestler_set_animation(struct object *object, uint8_t animation_number, uint16_t *p_animation_number, uint32_t *p_animation_high_bit)
+void wrestler_set_animation(struct object *object, uint8_t animation_number, uint32_t *p_animation_high_bit)
 {
 	uint32_t animation_high_bit = 0;
 	uint8_t new_animation = 0, new_kind = 0;
@@ -794,29 +782,26 @@ void wrestler_set_animation(struct object *object, uint8_t animation_number, uin
 	kind_halfword = (new_kind << 8) | new_animation;
 	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
-	*p_animation_number = (new_kind << 8) | new_animation;
 	*p_animation_high_bit = animation_high_bit;
 }
 
 /* The wrestler: sets the given hit box (wrestler_hit_boxes). */
 void wrestler_set_hit_box(struct object *object, uint8_t box_number)
 {
-	uint16_t box_record = 0, damage_attack = 0, box_cursor = 0, width_depth = 0, box_cursor_2 = 0, height_dx = 0, box_cursor_3 = 0, dy_dz = 0;
+	uint16_t damage_attack = 0, width_depth = 0, height_dx = 0, dy_dz = 0;
+	const struct hit_box *box_record = NULL;
 
-	box_record = wrestler_hit_boxes_ADDRESS + (uint8_t)(box_number << 3);
-	damage_attack = HIT_BOX(box_record)->damage_attack;
+	box_record = &wrestler_hit_boxes[(uint8_t)(box_number << 3) / 8];
+	damage_attack = box_record->damage_attack;
 	object->damage = (uint8_t)(damage_attack >> 8);
 	object->attack = (uint8_t)damage_attack;
-	box_cursor = box_record + 2u;
-	width_depth = HIT_BOX(box_cursor - 0x2u)->width_depth;
+	width_depth = box_record->width_depth;
 	object->box_width = (uint8_t)(width_depth >> 8);
 	object->box_depth = (uint8_t)width_depth;
-	box_cursor_2 = box_cursor + 2u;
-	height_dx = HIT_BOX(box_cursor_2 - 0x4u)->height_dx;
+	height_dx = box_record->height_dx;
 	object->box_height = (uint8_t)(height_dx >> 8);
 	object->box_dx = (uint8_t)height_dx;
-	box_cursor_3 = box_cursor_2 + 2u;
-	dy_dz = HIT_BOX(box_cursor_3 - 0x6u)->dy_dz;
+	dy_dz = box_record->dy_dz;
 	object->box_dy = (uint8_t)(dy_dz >> 8);
 	object->box_dz = (uint8_t)dy_dz;
 }
@@ -883,9 +868,8 @@ uint32_t wrestler_surrounded(struct object *object)
 void wrestler_stand(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t look_numbers = 0;
 
-	wrestler_set_animation(object, 1u, &look_numbers, &animation_high_bit);
+	wrestler_set_animation(object, 1u, &animation_high_bit);
 	object->flags = (object->flags | 0x40u) & ~4u;
 	wrestler_set_hit_box(object, 0u);
 	object->state = 1u;
@@ -897,12 +881,11 @@ void wrestler_stand(struct object *object)
 uint32_t wrestler_go_idle(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t ignored16 = 0;
 
 	vector_queue_sound(0x6800u);
 	object->state = 6u;
 	object->action = 0u;
-	wrestler_set_animation(object, 1u, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 1u, &animation_high_bit);
 	object->flags &= 0xBFu;
 	return animation_high_bit;
 }
@@ -912,7 +895,7 @@ uint32_t wrestler_go_idle(struct object *object)
 uint16_t wrestler_take_hit(struct object *object)
 {
 	uint32_t animation_high_bit = 0;
-	uint16_t animation_number = 0, ignored16 = 0, state_and_animation = 0;
+	uint16_t state_and_animation = 0;
 	struct object *striker = NULL;
 
 	striker = OBJECT(object->hit_by);
@@ -933,16 +916,16 @@ uint16_t wrestler_take_hit(struct object *object)
 		if (object->hit != 0x13u && object->wrestler.hits != 4u)
 		{
 			object->wrestler.hits++;
-			wrestler_set_animation(object, 3u, &animation_number, &animation_high_bit);
+			wrestler_set_animation(object, 3u, &animation_high_bit);
 			object->state = 0xFFu;
 			object->action = 0u;
-			state_and_animation = (animation_number & 0xFFu) | 0xFF00u;
+			state_and_animation = 0xFF00u | object->animation;
 			return state_and_animation;
 		}
 		vector_queue_sound(0x6900u);
 	}
 	object->wrestler.hits = 0u;
-	wrestler_set_animation(object, 4u, &ignored16, &animation_high_bit);
+	wrestler_set_animation(object, 4u, &animation_high_bit);
 	object->state = 0xFEu;
 	object->action = 0u;
 	object->y_speed = 0;

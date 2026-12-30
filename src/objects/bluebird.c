@@ -14,25 +14,25 @@
 /* Sets the creature up by its spawn's state: coming in, sitting still, or hidden on the shaking scenery. */
 void bluebird_start(struct object *object)
 {
-	uint16_t bluebird_entry = 0;
+	const struct bluebird_entry *bluebird_entry = NULL;
 	uint8_t parameter = 0, masked_parameter = 0;
 	uint16_t z_speed = 0, x_speed = 0, entry_x = 0;
 
-	vector_object_setup(object, bluebird_setup_ADDRESS);
+	vector_object_setup(object, bluebird_setup);
 	object->shadow_player = 2u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	parameter = object->parameter;
 	if ((int8_t)parameter >= 0)
 	{
 		object->flags = 0x88u;
-		bluebird_entry = bluebird_entries_ADDRESS + (int8_t)(object->parameter << 3);
-		z_speed = BLUEBIRD_ENTRY(bluebird_entry)->z_speed;
+		bluebird_entry = &bluebird_entries[(int8_t)(object->parameter << 3) / 8];
+		z_speed = bluebird_entry->z_speed;
 		object->z_speed = z_speed;
-		x_speed = BLUEBIRD_ENTRY(bluebird_entry)->x_speed;
+		x_speed = bluebird_entry->x_speed;
 		object->x_speed = x_speed;
-		entry_x = BLUEBIRD_ENTRY(bluebird_entry)->x;
+		entry_x = bluebird_entry->x;
 		object->x = entry_x;
-		object->timer = BLUEBIRD_ENTRY(bluebird_entry)->frames;
+		object->timer = bluebird_entry->frames;
 		bluebird_take_floor(object);
 		object->state++;
 		face_movement(object);
@@ -201,7 +201,7 @@ void bluebird_speed_up(struct object *object)
 /* Waits hidden until the shaking scenery comes left of x 0160, then is launched by its state. */
 void bluebird_wait_launch(struct object *object)
 {
-	uint16_t bluebird_launch = 0;
+	const struct bluebird_launch *bluebird_launch = NULL;
 	struct object *scenery = NULL;
 	uint16_t scenery_x = 0, x_speed = 0, y_speed = 0, z_speed = 0, parent_x = 0;
 
@@ -210,14 +210,14 @@ void bluebird_wait_launch(struct object *object)
 	if (scenery_x >= 0x160u)
 		return;
 	object->flags = 0x88u;
-	bluebird_launch = bluebird_launches_ADDRESS + (int8_t)(object->parameter << 3);
-	x_speed = BLUEBIRD_LAUNCH(bluebird_launch)->x_speed;
+	bluebird_launch = &bluebird_launches[(int8_t)(object->parameter << 3) / 8];
+	x_speed = bluebird_launch->x_speed;
 	object->x_speed = x_speed;
-	y_speed = BLUEBIRD_LAUNCH(bluebird_launch)->y_speed;
+	y_speed = bluebird_launch->y_speed;
 	object->y_speed = y_speed;
-	z_speed = BLUEBIRD_LAUNCH(bluebird_launch)->z_speed;
+	z_speed = bluebird_launch->z_speed;
 	object->z_speed = z_speed;
-	parent_x = BLUEBIRD_LAUNCH(bluebird_launch)->parent_x;
+	parent_x = bluebird_launch->parent_x;
 	object->bluebird.parent_x = parent_x;
 	if (object->parameter == 2u)
 	{

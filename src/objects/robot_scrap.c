@@ -56,7 +56,7 @@ void robot_scrap_remove(struct object *object)
 /* Sets the scrap up with its animation from its state, held where it lies (field 31). */
 void robot_scrap_setup(struct object *object)
 {
-	vector_object_setup(object, robot_piece_object_setup_ADDRESS);
+	vector_object_setup(object, robot_piece_object_setup);
 	object->animation = object->parameter | 0x80u;
 	object->robot_scrap.lying++;
 	object->state++;
@@ -82,7 +82,7 @@ void robot_scrap_throw(struct object *object)
 	object->flags = 0x80u;
 	object->carried = 0u;
 	object->animation = (object->animation + 1u) | 0x80u;
-	vector_set_hit_box(object, robot_scrap_throw_box_ADDRESS);
+	vector_set_hit_box(object, robot_scrap_throw_box);
 	object->state++;
 	face_movement(object);
 	robot_scrap_fly(object);

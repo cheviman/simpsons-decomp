@@ -67,7 +67,7 @@ void goon_hat_throw_start(struct object *object)
 	struct object *thrower = NULL;
 	uint16_t floor_z = 0;
 
-	vector_object_setup(object, goon_hat_throw_setup_ADDRESS);
+	vector_object_setup(object, goon_hat_throw_setup);
 	object->flags = 0xC8u;
 	object->timer = 0x20u;
 	object->goon_hat.flight = 0x20u;

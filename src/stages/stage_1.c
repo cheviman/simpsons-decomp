@@ -72,8 +72,6 @@ void stage_1_title(void)
    stage_players */
 void stage_1_begin(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.palette_request_kind = 1u;
 	palette_request(0xF81u);
 	set_scroll_x(0u);
@@ -83,7 +81,7 @@ void stage_1_begin(void)
 	ram.map_scene = 0x82u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16);
+	draw_layer_columns(0x2Cu);
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;

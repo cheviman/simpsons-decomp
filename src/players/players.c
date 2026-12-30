@@ -495,15 +495,16 @@ void player_land_at_animation_end(uint16_t kind, struct object *object)
 /* Runs each player's state: out, joining, playing, the continue's countdown, game over */
 void update_players(void)
 {
-	uint16_t player = 0, slot = 0;
+	uint16_t slot = 0;
+	const struct player *player = NULL;
 	uint8_t player_counter = 0;
 
 	slot = ADDRESS(&ram.slot_credits);
 	player_counter = 0u;
 	do
 	{
-		player = player_records[(int8_t)(player_counter << 1) / 2];
-		switch (BYTE_VARIABLE(PLAYER(player)->state)->value & 0x7Fu)
+		player = PLAYER(player_records[(int8_t)(player_counter << 1) / 2]);
+		switch (BYTE_VARIABLE(player->state)->value & 0x7Fu)
 		{
 		case 0:
 			player_out(player, COIN_SLOT(slot));
@@ -528,23 +529,23 @@ void update_players(void)
 }
 
 /* A player out of the game: not playing; a credit (its slot's own with separate coin slots) lets it join */
-void player_out(uint16_t player, struct coin_slot *slot)
+void player_out(const struct player *player, struct coin_slot *slot)
 {
-	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
+	BYTE_VARIABLE(player->play_status)->value = 0u;
 	if (ram.separate_coin_slots != 0u)
 	{
 		if (slot->own_credits != 0u)
-			BYTE_VARIABLE(PLAYER(player)->state)->value = 1u;
+			BYTE_VARIABLE(player->state)->value = 1u;
 		return;
 	}
 	if (ram.credits != 0u)
-		BYTE_VARIABLE(PLAYER(player)->state)->value = 1u;
+		BYTE_VARIABLE(player->state)->value = 1u;
 }
 
 /* A player who may join: start or a button with a credit gives it its lives, its place in
    players_in_game and a full life; a new player's last score goes into the high scores first; then it
    plays */
-void player_join(uint16_t player, struct coin_slot *slot)
+void player_join(const struct player *player, struct coin_slot *slot)
 {
 	uint32_t in_high_scores = 0;
 	uint8_t new_lives = 0, rank_taken = 0;
@@ -552,12 +553,12 @@ void player_join(uint16_t player, struct coin_slot *slot)
 	uint8_t lives_added = 0, lives_before = 0;
 	uint16_t credits_before = 0, credits_left = 0, initial = 0;
 
-	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
+	BYTE_VARIABLE(player->play_status)->value = 0u;
 	if (ram.separate_coin_slots != 0u)
 	{
-		if ((BYTE_VARIABLE(PLAYER(player)->pressed)->value & BUTTONS_START_ATTACK_JUMP) == 0u)
+		if ((BYTE_VARIABLE(player->pressed)->value & BUTTONS_START_ATTACK_JUMP) == 0u)
 			return;
-		new_lives = BYTE_VARIABLE(PLAYER(player)->lives)->value;
+		new_lives = BYTE_VARIABLE(player->lives)->value;
 		coins = slot->own_credits;
 		do
 		{
@@ -568,79 +569,79 @@ void player_join(uint16_t player, struct coin_slot *slot)
 				new_lives = 0xFFu;
 			coins--;
 		} while (coins != 0u);
-		BYTE_VARIABLE(PLAYER(player)->lives)->value = new_lives;
+		BYTE_VARIABLE(player->lives)->value = new_lives;
 		slot->own_credits = 0u;
 	}
 	else
 	{
 		if (ram.credits == 0u)
 		{
-			BYTE_VARIABLE(PLAYER(player)->state)->value = 0u;
+			BYTE_VARIABLE(player->state)->value = 0u;
 			return;
 		}
-		if ((BYTE_VARIABLE(PLAYER(player)->pressed)->value & BUTTONS_START_ATTACK_JUMP) == 0u)
+		if ((BYTE_VARIABLE(player->pressed)->value & BUTTONS_START_ATTACK_JUMP) == 0u)
 			return;
 		credits_before = ram.credits;
 		credits_left = credits_before - 1u;
 		ram.credits = credits_left;
-		BYTE_VARIABLE(PLAYER(player)->lives)->value += ram.lives_per_credit;
+		BYTE_VARIABLE(player->lives)->value += ram.lives_per_credit;
 	}
-	ram.players_playing |= PLAYER(player)->bit;
-	BYTE_VARIABLE(PLAYER(player)->life)->value = 0x28u;
-	BYTE_VARIABLE(PLAYER(player)->object_life)->value = 0x28u;
-	PLAYER_COUNTERS(PLAYER(player)->countdown)->seconds = 0u;
-	PLAYER_COUNTERS(PLAYER(player)->countdown)->frames = 0u;
-	if (BYTE_VARIABLE(PLAYER(player)->state)->value == 5u)
+	ram.players_playing |= player->bit;
+	BYTE_VARIABLE(player->life)->value = 0x28u;
+	BYTE_VARIABLE(player->object_life)->value = 0x28u;
+	PLAYER_COUNTERS(player->countdown)->seconds = 0u;
+	PLAYER_COUNTERS(player->countdown)->frames = 0u;
+	if (BYTE_VARIABLE(player->state)->value == 5u)
 	{
-		BYTE_VARIABLE(PLAYER(player)->play_status)->value = 2u;
-		BYTE_VARIABLE(PLAYER(player)->state)->value = 2u;
+		BYTE_VARIABLE(player->play_status)->value = 2u;
+		BYTE_VARIABLE(player->state)->value = 2u;
 		return;
 	}
-	last_score = WORD_VARIABLE(PLAYER(player)->score)->value;
+	last_score = WORD_VARIABLE(player->score)->value;
 	ram.new_high_score_points = last_score;
-	WORD_VARIABLE(PLAYER(player)->score)->value = 0u;
+	WORD_VARIABLE(player->score)->value = 0u;
 	high_score_rank(&last_score, &in_high_scores);
 	rank_taken = (uint8_t)(last_score >> 8);
 	if (in_high_scores == 0u)
 	{
-		BYTE_VARIABLE(PLAYER(player)->play_status)->value = 2u;
-		BYTE_VARIABLE(PLAYER(player)->state)->value = 2u;
+		BYTE_VARIABLE(player->play_status)->value = 2u;
+		BYTE_VARIABLE(player->state)->value = 2u;
 		return;
 	}
-	initial = ((PLAYER(player)->initial_1 << 8) | PLAYER(player)->initial_2);
+	initial = ((player->initial_1 << 8) | player->initial_2);
 	ram.new_high_score = initial;
-	ram.new_high_score_initial_3 = PLAYER(player)->initial_3;
-	ram.new_high_score_player = PLAYER(player)->number;
+	ram.new_high_score_initial_3 = player->initial_3;
+	ram.new_high_score_player = player->number;
 	insert_high_score(rank_taken);
-	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 2u;
-	BYTE_VARIABLE(PLAYER(player)->state)->value = 2u;
+	BYTE_VARIABLE(player->play_status)->value = 2u;
+	BYTE_VARIABLE(player->state)->value = 2u;
 }
 
 /* A player playing: when its lives run out it leaves players_in_game and its continue's countdown starts
    at 20 seconds, which the continue screen shows; with separate coin slots its slot's coins add lives */
-void player_playing(uint16_t player, struct coin_slot *slot)
+void player_playing(const struct player *player, struct coin_slot *slot)
 {
 	uint8_t new_lives = 0;
 	uint16_t coins = 0;
 	uint8_t lives_added = 0, lives_before = 0;
 
-	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 2u;
-	if (BYTE_VARIABLE(PLAYER(player)->lives)->value == 0u)
+	BYTE_VARIABLE(player->play_status)->value = 2u;
+	if (BYTE_VARIABLE(player->lives)->value == 0u)
 	{
-		ram.players_playing &= ~PLAYER(player)->bit;
-		ram.continue_player = PLAYER(player)->number;
-		PLAYER_COUNTERS(PLAYER(player)->countdown)->seconds = 0u;
-		PLAYER_COUNTERS(PLAYER(player)->countdown)->frames = 0u;
-		PLAYER_COUNTERS(PLAYER(player)->countdown)->seconds = 0x20u;
+		ram.players_playing &= ~player->bit;
+		ram.continue_player = player->number;
+		PLAYER_COUNTERS(player->countdown)->seconds = 0u;
+		PLAYER_COUNTERS(player->countdown)->frames = 0u;
+		PLAYER_COUNTERS(player->countdown)->seconds = 0x20u;
 		ram.continue_seconds = 0x20u;
 		ram.continue_frames = 0u;
-		BYTE_VARIABLE(PLAYER(player)->play_status)->value = 1u;
-		BYTE_VARIABLE(PLAYER(player)->state)->value = 3u;
+		BYTE_VARIABLE(player->play_status)->value = 1u;
+		BYTE_VARIABLE(player->state)->value = 3u;
 		return;
 	}
 	if (ram.separate_coin_slots == 0u || slot->own_credits == 0u)
 		return;
-	new_lives = BYTE_VARIABLE(PLAYER(player)->lives)->value;
+	new_lives = BYTE_VARIABLE(player->lives)->value;
 	coins = slot->own_credits;
 	do
 	{
@@ -651,36 +652,36 @@ void player_playing(uint16_t player, struct coin_slot *slot)
 			new_lives = 0xFFu;
 		coins--;
 	} while (coins != 0u);
-	BYTE_VARIABLE(PLAYER(player)->lives)->value = new_lives;
+	BYTE_VARIABLE(player->lives)->value = new_lives;
 	slot->own_credits = 0u;
 }
 
 /* A player whose lives ran out: a credit lets it join again; else its countdown loses a second each 60
    frames while the gauges are shown, and at 0 it is game over */
-void player_continue_countdown(uint16_t player, struct coin_slot *slot)
+void player_continue_countdown(const struct player *player, struct coin_slot *slot)
 {
 	uint8_t seconds_left = 0;
 	struct player_counters *countdown_digits = NULL;
 
-	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 1u;
+	BYTE_VARIABLE(player->play_status)->value = 1u;
 	if (ram.separate_coin_slots != 0u)
 	{
 		if (slot->own_credits != 0u)
 		{
-			BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
-			BYTE_VARIABLE(PLAYER(player)->state)->value = 5u;
+			BYTE_VARIABLE(player->play_status)->value = 0u;
+			BYTE_VARIABLE(player->state)->value = 5u;
 			return;
 		}
 	}
 	else if (ram.credits != 0u)
 	{
-		BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
-		BYTE_VARIABLE(PLAYER(player)->state)->value = 5u;
+		BYTE_VARIABLE(player->play_status)->value = 0u;
+		BYTE_VARIABLE(player->state)->value = 5u;
 		return;
 	}
 	if (ram.gauges_shown != 0u)
 	{
-		countdown_digits = PLAYER_COUNTERS(PLAYER(player)->countdown);
+		countdown_digits = PLAYER_COUNTERS(player->countdown);
 		countdown_digits->frames++;
 		if (countdown_digits->frames == 0x3Cu)
 		{
@@ -691,31 +692,31 @@ void player_continue_countdown(uint16_t player, struct coin_slot *slot)
 			{
 				countdown_digits->seconds = 0u;
 				countdown_digits->frames = 0u;
-				BYTE_VARIABLE(PLAYER(player)->credit_given)->value = 0u;
-				BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
-				BYTE_VARIABLE(PLAYER(player)->state)->value = 4u;
+				BYTE_VARIABLE(player->credit_given)->value = 0u;
+				BYTE_VARIABLE(player->play_status)->value = 0u;
+				BYTE_VARIABLE(player->state)->value = 4u;
 			}
 		}
 	}
 }
 
 /* A player's game over: C0 frames during which a credit still lets it in, then out of the game */
-void player_game_over(uint16_t player, struct coin_slot *slot)
+void player_game_over(const struct player *player, struct coin_slot *slot)
 {
 	struct player_counters *countdown = NULL;
 
-	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
+	BYTE_VARIABLE(player->play_status)->value = 0u;
 	slot->credit_given = 0u;
-	countdown = PLAYER_COUNTERS(PLAYER(player)->countdown);
+	countdown = PLAYER_COUNTERS(player->countdown);
 	countdown->seconds++;
-	if (PLAYER_COUNTERS(PLAYER(player)->countdown)->seconds < 0xC0u)
+	if (PLAYER_COUNTERS(player->countdown)->seconds < 0xC0u)
 	{
 		player_out(player, slot);
 		return;
 	}
-	PLAYER_COUNTERS(PLAYER(player)->countdown)->seconds = 0u;
-	PLAYER_COUNTERS(PLAYER(player)->countdown)->frames = 0u;
-	BYTE_VARIABLE(PLAYER(player)->state)->value = 0u;
+	PLAYER_COUNTERS(player->countdown)->seconds = 0u;
+	PLAYER_COUNTERS(player->countdown)->frames = 0u;
+	BYTE_VARIABLE(player->state)->value = 0u;
 }
 
 /* Counts the players in players_in_game into player_count, at least 1 */

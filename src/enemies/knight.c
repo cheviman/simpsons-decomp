@@ -31,7 +31,6 @@ void knight_fall(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0, ignored16_3 = 0;
 	struct object *target_player = NULL;
 
 	object->x_speed = 0;
@@ -39,7 +38,7 @@ void knight_fall(struct object *object)
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
-	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &landed, knight_fall_child_ADDRESS);
+	vector_spawn_child(object, &ignored_object_2, &landed, knight_fall_child);
 	object->animation = 0x88u;
 	object->action_step++;
 	target_player = OBJECT(object->target);
@@ -69,32 +68,32 @@ void knight_get_up(struct object *object)
    once. */
 void knight_setup(struct object *object)
 {
-	uint16_t entrance = 0;
+	const struct knight_entrance *entrance = NULL;
 	uint8_t parameter = 0;
 	uint16_t wait = 0, kind = 0, start_x = 0;
 
-	vector_object_setup(object, knight_object_setup_ADDRESS);
+	vector_object_setup(object, knight_object_setup);
 	object->knight.vanishes = 1u;
 	object->knight.first_form++;
 	object->behaviour = 0x7C7Fu;
 	object->retarget_time = 0x10u;
 	object->floor_z = 0u;
-	entrance = knight_entrances_ADDRESS;
+	entrance = knight_entrances;
 	parameter = object->parameter;
 	if ((int8_t)parameter >= 0)
 	{
-		entrance += (int8_t)(parameter << 2);
-		object->knight.fighting_kind = KNIGHT_ENTRANCE(entrance)->kind;
+		entrance += (int8_t)(parameter << 2) / 4;
+		object->knight.fighting_kind = entrance->kind;
 		object->parameter = 0u;
 		object->state = 2u;
 		return;
 	}
 	object->flags = 4u;
-	entrance += (int8_t)(object->parameter << 2);
-	wait = ((KNIGHT_ENTRANCE(entrance)->wait << 8) | KNIGHT_ENTRANCE(entrance)->entrance_kind);
+	entrance += (int8_t)(object->parameter << 2) / 4;
+	wait = ((entrance->wait << 8) | entrance->entrance_kind);
 	object->timer = wait >> 8;
 	object->kind = wait;
-	kind = ((KNIGHT_ENTRANCE(entrance)->kind << 8) | KNIGHT_ENTRANCE(entrance)->x);
+	kind = ((entrance->kind << 8) | entrance->x);
 	object->knight.fighting_kind = kind >> 8;
 	start_x = (kind & 0xFFu) << 4;
 	object->x = start_x;
@@ -355,7 +354,7 @@ void knight_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, knight_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, knight_strike_hit_box);
 	object->action_step++;
 	knight_strike_end(object);
 }
@@ -365,7 +364,7 @@ void knight_strike_end(struct object *object)
 {
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	vector_set_hit_box(object, knight_body_box_ADDRESS);
+	vector_set_hit_box(object, knight_body_box);
 	object->state = 2u;
 	object->timer = 0u;
 }

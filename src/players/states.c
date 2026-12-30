@@ -902,26 +902,25 @@ void player_start_move(uint16_t move_hit, struct object *player, uint16_t move_a
    the player's shout. */
 uint16_t player_start_jump_attack(uint16_t z, struct object *player)
 {
-	uint16_t cursor = 0, move_hit = 0;
-	uint16_t height_above_floor = 0, gravity_address = 0, gravity = 0, rise_address = 0, rise_speed = 0;
+	uint16_t move_hit = 0;
+	const uint16_t *cursor = NULL;
+	uint16_t height_above_floor = 0, gravity = 0, rise_speed = 0;
 
 	player_play_voice(player, 0x3F20u);
 	height_above_floor = z - player->floor_z;
-	cursor = player_jump_attack_settings_ADDRESS;
+	cursor = player_jump_attack_settings;
 	if ((int16_t)height_above_floor < 0x40)
-		cursor += 0xAu;
-	move_hit = JUMP_ATTACK_SETTING(cursor);
-	gravity_address = cursor + 2u;
-	gravity = JUMP_ATTACK_SETTING(gravity_address);
+		cursor += 5;
+	move_hit = *cursor;
+	gravity = cursor[1];
 	player->player.attack_gravity = gravity;
 	player->flags |= 2u;
-	rise_address = gravity_address + 2u;
-	cursor = rise_address + 2u;
-	rise_speed = JUMP_ATTACK_SETTING(rise_address);
+	rise_speed = cursor[2];
+	cursor += 3;
 	player->z_speed = rise_speed;
 	if ((player->attributes & 0x40u) != 0u)
-		cursor += 2u;
-	player->x_speed = JUMP_ATTACK_SETTING(cursor);
+		cursor++;
+	player->x_speed = *cursor;
 	player->box_width = 8u;
 	player->box_depth = 4u;
 	player->box_dx = 8;

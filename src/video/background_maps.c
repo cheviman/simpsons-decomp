@@ -167,7 +167,7 @@ void draw_layer_b_row(void)
 
 /* Draws a number of columns of a tile layer (0 A, 1 B) from its scroll x on, 8 pixels apart (38 for the
    whole screen), then puts its x offset back to 0 and the bank as it was. */
-void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map)
+void draw_layer_columns(uint16_t layer_and_columns)
 {
 	uint8_t layer = 0;
 	uint16_t layer_and_block_column = 0, layer_map = 0, map_cell = 0, tile_place = 0;
@@ -190,7 +190,6 @@ void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map)
 	MAP_OFFSET(LAYER_MAP(layer_map)->offset_x)->value = 0u;
 	ram.window_bank = saved_window_bank;
 	select_data_bank(ram.window_bank);
-	*p_layer_map = layer_map;
 }
 
 /* Draws a number of columns of a tile layer from its scroll x on and fills the floor map's same columns
@@ -228,7 +227,7 @@ void draw_tile_picture(uint8_t picture_number)
 	uint8_t colour = 0, tile = 0;
 	uint16_t place = 0, places = 0, tile_bytes = 0;
 	uint8_t columns_left_before = 0, rows_left_before = 0;
-	uint16_t tile_picture_entry = 0, place_at = 0, width_at = 0, height_at = 0, colour_at = 0;
+	uint16_t tile_picture_entry = 0, width_at = 0;
 
 	places = tile_pictures_ADDRESS;
 	if ((int8_t)picture_number < 0)
@@ -239,15 +238,12 @@ void draw_tile_picture(uint8_t picture_number)
 	tile_picture_entry = TILE_PICTURE_ENTRY(places + (picture_number & 0x7Fu) * 0x2u);
 	ram.window_bank = TILE_PICTURE_PLACE(tile_picture_entry)->bank;
 	select_data_bank(ram.window_bank);
-	place_at = tile_picture_entry + 1u;
-	place = TILE_PICTURE_PLACE(place_at - 0x1u)->tiles;
-	width_at = TILE_PICTURE_PLACE(place_at - 0x1u)->picture;
+	place = TILE_PICTURE_PLACE(tile_picture_entry)->tiles;
+	width_at = TILE_PICTURE_PLACE(tile_picture_entry)->picture;
 	ram.picture_width = TILE_PICTURE(width_at)->width;
-	height_at = width_at + 1u;
-	ram.picture_rows_left = TILE_PICTURE(height_at - 0x1u)->height;
-	colour_at = height_at + 1u;
-	tile_bytes = colour_at + 1u;
-	ram.picture_colour = TILE_PICTURE(colour_at - 0x2u)->colour;
+	ram.picture_rows_left = TILE_PICTURE(width_at)->height;
+	tile_bytes = width_at + 3u;
+	ram.picture_colour = TILE_PICTURE(width_at)->colour;
 	do
 	{
 		ram.picture_columns_left = ram.picture_width;
@@ -381,18 +377,18 @@ void find_layer_row(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place,
 uint16_t draw_block_column(uint16_t block, uint16_t tile_place, uint8_t block_column)
 {
 	uint8_t colour = 0, tile = 0;
-	uint16_t tile_cell = 0;
+	const uint8_t *tile_cell = NULL;
 	uint8_t cells_left_before = 0;
 
 	ram.block_cells_left = 4u;
 	colour = LAYER_BLOCK(block)->colour;
-	tile_cell = block + 2u + (int8_t)block_column;
+	tile_cell = DATA_LIST(uint8_t, block + 2u + (int8_t)block_column);
 	do
 	{
-		tile = BLOCK_TILE(tile_cell);
+		tile = *tile_cell;
 		put_tile_colour(tile_place, colour);
 		put_tile(tile_place, tile);
-		tile_cell += 4u;
+		tile_cell += 4;
 		tile_place += 0x40u;
 		cells_left_before = ram.block_cells_left;
 		ram.block_cells_left = cells_left_before - 1u;
@@ -404,15 +400,15 @@ uint16_t draw_block_column(uint16_t block, uint16_t tile_place, uint8_t block_co
 uint16_t draw_block_row(uint16_t block, uint16_t tile_place, uint8_t block_row)
 {
 	uint8_t colour = 0, tile = 0;
-	uint16_t tile_cell = 0;
+	const uint8_t *tile_cell = NULL;
 	uint8_t cells_left_before = 0;
 
 	ram.block_cells_left = 4u;
 	colour = LAYER_BLOCK(block)->colour;
-	tile_cell = block + 2u + (int8_t)block_row;
+	tile_cell = DATA_LIST(uint8_t, block + 2u + (int8_t)block_row);
 	do
 	{
-		tile = BLOCK_TILE(tile_cell);
+		tile = *tile_cell;
 		tile_cell++;
 		put_tile_colour(tile_place, colour);
 		put_tile(tile_place, tile);
@@ -425,21 +421,21 @@ uint16_t draw_block_row(uint16_t block, uint16_t tile_place, uint8_t block_row)
 
 /* Copies a column of a map block's floor pattern (block_tile_flags) down the floor map, keeping the
    column in floor_pattern_offset. */
-uint16_t copy_block_floor_column(uint16_t block, struct floor_map_cell *floor_place, uint8_t block_column)
+uint16_t copy_block_floor_column(const struct layer_block *block, struct floor_map_cell *floor_place, uint8_t block_column)
 {
-	uint16_t pattern_cell = 0;
+	const uint8_t *pattern_cell = NULL;
 	uint8_t cells_left_before = 0;
 	uint16_t pattern_offset = 0;
 
 	ram.floor_pattern_offset = block_column;
-	ram.floor_pattern = LAYER_BLOCK(block)->pattern;
+	ram.floor_pattern = block->pattern;
 	pattern_offset = ram.floor_pattern * 0x10u;
-	pattern_cell = block_tile_flags_ADDRESS + pattern_offset + (int8_t)ram.floor_pattern_offset;
+	pattern_cell = block_tile_flags + pattern_offset + (int8_t)ram.floor_pattern_offset;
 	ram.block_cells_left = 4u;
 	do
 	{
-		floor_place->value = BLOCK_TILE_FLAG(pattern_cell);
-		pattern_cell += 4u;
+		floor_place->value = *pattern_cell;
+		pattern_cell += 4;
 		floor_place = AFTER(floor_place, 64);
 		cells_left_before = ram.block_cells_left;
 		ram.block_cells_left = cells_left_before - 1u;
@@ -449,19 +445,19 @@ uint16_t copy_block_floor_column(uint16_t block, struct floor_map_cell *floor_pl
 
 /* Copies 4 cells of a map block's floor pattern across the floor map, from the offset the last column
    copy left in floor_pattern_offset (not the row its caller asks for). */
-uint16_t copy_block_floor_row(uint16_t block, struct floor_map_cell *floor_place)
+uint16_t copy_block_floor_row(const struct layer_block *block, struct floor_map_cell *floor_place)
 {
-	uint16_t pattern_cell = 0;
+	const uint8_t *pattern_cell = NULL;
 	uint8_t cells_left_before = 0;
 	uint16_t pattern_offset = 0;
 
-	ram.floor_pattern = LAYER_BLOCK(block)->pattern;
+	ram.floor_pattern = block->pattern;
 	pattern_offset = ram.floor_pattern * 0x10u;
-	pattern_cell = block_tile_flags_ADDRESS + pattern_offset + (int8_t)ram.floor_pattern_offset;
+	pattern_cell = block_tile_flags + pattern_offset + (int8_t)ram.floor_pattern_offset;
 	ram.block_cells_left = 4u;
 	do
 	{
-		floor_place->value = BLOCK_TILE_FLAG(pattern_cell);
+		floor_place->value = *pattern_cell;
 		floor_place = FLOOR_MAP_CELL(ADDRESS(floor_place) + 1u);
 		pattern_cell++;
 		cells_left_before = ram.block_cells_left;
@@ -524,7 +520,7 @@ void fill_floor_map_column(uint8_t block_column, uint16_t map_cell)
 		block = find_map_block(map_word);
 		floor_place = ram.floor_map_place;
 		block_column_2 = ram.block_tile_column;
-		floor_place = copy_block_floor_column(block, FLOOR_MAP_CELL(floor_place), block_column_2);
+		floor_place = copy_block_floor_column(LAYER_BLOCK(block), FLOOR_MAP_CELL(floor_place), block_column_2);
 		drawn_scroll = ram.map_draw_scroll;
 		next_scroll = drawn_scroll + 0x20u;
 		next_scroll_low = (uint8_t)next_scroll;
@@ -598,7 +594,7 @@ void fill_floor_map_row(uint16_t map_cell, uint8_t block_row)
 		map_cell += 2u;
 		block = find_map_block(map_word);
 		floor_place = ram.floor_map_place;
-		floor_place = copy_block_floor_row(block, FLOOR_MAP_CELL(floor_place));
+		floor_place = copy_block_floor_row(LAYER_BLOCK(block), FLOOR_MAP_CELL(floor_place));
 		drawn_scroll = ram.map_draw_scroll;
 		next_scroll = drawn_scroll + 0x20u;
 		wrapped = (uint8_t)(next_scroll >> 8);
@@ -694,16 +690,16 @@ uint16_t find_layer_b_block(void)
 void set_area_tile_banks(void)
 {
 	uint8_t scene_number = 0;
-	uint16_t mode_lists = 0;
-	uint16_t area_mode = 0;
+	const uint16_t *mode_lists = NULL;
+	const struct layer_mode *area_mode = NULL;
 
-	mode_lists = layer_modes_ADDRESS;
+	mode_lists = layer_modes;
 	scene_number = ram.map_scene;
 	if ((int8_t)scene_number < 0)
 	{
-		mode_lists = layer_modes_high_ADDRESS;
+		mode_lists = layer_modes_high;
 		scene_number &= 0x7Fu;
 	}
-	area_mode = LAYER_MODE_LIST(mode_lists + (int8_t)(scene_number << 1)) + (int8_t)(ram.map_area << 1);
-	set_tile_pages(LAYER_MODE(area_mode)->tile_banks_01, LAYER_MODE(area_mode)->tile_banks_23);
+	area_mode = LAYER_MODE(mode_lists[(int8_t)(scene_number << 1) / 2] + (int8_t)(ram.map_area << 1));
+	set_tile_pages(area_mode->tile_banks_01, area_mode->tile_banks_23);
 }

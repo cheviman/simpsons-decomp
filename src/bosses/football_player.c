@@ -97,7 +97,7 @@ void football_thrown(struct object *object)
 	stage_boss_activate(object);
 	object->kind = 0x92u;
 	object->animation = 0x88u;
-	stage_boss_set_hit_box(object, football_box_ADDRESS);
+	stage_boss_set_hit_box(object, football_box);
 	object->box_dz = 0u;
 	object->damage = 8u;
 	object->attack = 0xAu;
@@ -112,7 +112,8 @@ void football_line_piece(struct object *object)
 	uint32_t child_placed = 0;
 	uint8_t dx = 0, step = 0;
 	uint8_t life_frames = 0, line_piece_number = 0;
-	uint16_t piece_record = 0, shift_x = 0, moved_x = 0;
+	uint16_t shift_x = 0, moved_x = 0;
+	const struct line_piece *piece_record = NULL;
 	uint32_t kind_halfword = 0, kind_halfword_2 = 0;
 
 	if ((object->flags & 4u) == 0u)
@@ -124,7 +125,7 @@ void football_line_piece(struct object *object)
 			if ((int8_t)ram.object_group_count < 7)
 			{
 				ram.object_group_count++;
-				spawn_list_2_child(object, football_line_piece_child_ADDRESS, &child, &child_placed);
+				spawn_list_2_child(object, football_line_piece_child, &child, &child_placed);
 			}
 		}
 		else if ((int8_t)step <= 4)
@@ -139,11 +140,11 @@ void football_line_piece(struct object *object)
 	if (line_piece_number != 0u && line_piece_number != 3u && line_piece_number != 6u)
 	{
 		object->flags = 0x80u;
-		piece_record = football_player_line_pieces_ADDRESS + (int8_t)(ram.object_group_count << 1);
-		kind_halfword = 0x9200u | LINE_PIECE(piece_record)->animation;
+		piece_record = &football_player_line_pieces[(int8_t)(ram.object_group_count << 1) / 2];
+		kind_halfword = 0x9200u | piece_record->animation;
 		object->kind = (uint8_t)(kind_halfword >> 8);
 		object->animation = (uint8_t)kind_halfword;
-		dx = LINE_PIECE(piece_record)->dx;
+		dx = piece_record->dx;
 		if ((object->attributes & 0x40u) != 0u)
 			dx = -dx;
 		shift_x = (int8_t)dx;
@@ -152,16 +153,16 @@ void football_line_piece(struct object *object)
 		object->football_line_piece.life_frames = 0x13u;
 		return;
 	}
-	stage_boss_set_hit_box(object, football_line_piece_box_ADDRESS);
+	stage_boss_set_hit_box(object, football_line_piece_box);
 	object->box_dz = 1u;
 	object->damage = 0xCu;
 	object->attack = 5u;
 	object->flags = 0xC0u;
-	piece_record = football_player_line_pieces_ADDRESS + (int8_t)(ram.object_group_count << 1);
-	kind_halfword_2 = 0x9200u | LINE_PIECE(piece_record)->animation;
+	piece_record = &football_player_line_pieces[(int8_t)(ram.object_group_count << 1) / 2];
+	kind_halfword_2 = 0x9200u | piece_record->animation;
 	object->kind = (uint8_t)(kind_halfword_2 >> 8);
 	object->animation = (uint8_t)kind_halfword_2;
-	dx = LINE_PIECE(piece_record)->dx;
+	dx = piece_record->dx;
 	if ((object->attributes & 0x40u) != 0u)
 		dx = -dx;
 	shift_x = (int8_t)dx;
@@ -174,7 +175,6 @@ void football_line_piece(struct object *object)
 void football_player_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *marker = OBJECT(0u);
 	uint16_t football_y = 0, lowered_y = 0, z = 0, dropped_z = 0;
 
@@ -194,7 +194,7 @@ void football_player_start(struct object *object)
 	object->football_player.hurt_pose = 0x14u;
 	object->entrance_pending = 0x14u;
 	ram.object_group_count = 0u;
-	vector_spawn_child(object, &ignored16, &marker, &ignored16_2, &slot_found, football_player_child_ADDRESS);
+	vector_spawn_child(object, &marker, &slot_found, football_player_child);
 	ram.stage_kept_object = ADDRESS(marker);
 }
 
@@ -236,7 +236,7 @@ void football_player_ready(struct object *object)
 		return;
 	ram.boss_arrived = 0u;
 	stage_boss_set_state(object, 0x214u, 0x80u);
-	stage_boss_set_hit_box(object, football_player_box_ADDRESS);
+	stage_boss_set_hit_box(object, football_player_box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
 	ram.reach_x = 0x3Cu;
 	ram.reach_y = 0xC;
@@ -589,7 +589,7 @@ void football_player_tackle(struct object *object)
 		return;
 	}
 	stage_boss_set_state(object, 0x214u, 0x80u);
-	stage_boss_set_hit_box(object, football_player_box_ADDRESS);
+	stage_boss_set_hit_box(object, football_player_box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
 	ram.reach_x = 0x3Cu;
 	ram.reach_y = 0xC;
@@ -642,7 +642,7 @@ void football_player_throw(struct object *object)
 		return;
 	}
 	stage_boss_set_state(object, 0xA00u, 0x87u);
-	spawn_list_2_child(object, football_player_throw_child_ADDRESS, &ball, &child_placed);
+	spawn_list_2_child(object, football_player_throw_child, &ball, &child_placed);
 	vector_queue_sound(0x6D00u);
 	football_player_check_hit(object);
 }
@@ -683,7 +683,7 @@ void football_player_throwing(struct object *object)
 		return;
 	}
 	stage_boss_set_state(object, 0x214u, 0x80u);
-	stage_boss_set_hit_box(object, football_player_box_ADDRESS);
+	stage_boss_set_hit_box(object, football_player_box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
 	ram.reach_x = 0x3Cu;
 	ram.reach_y = 0xC;
@@ -740,7 +740,7 @@ void football_player_charge(struct object *object)
 	if ((frame & 1u) != 0u)
 	{
 		stage_boss_set_state(object, 0x214u, 0x80u);
-		stage_boss_set_hit_box(object, football_player_box_ADDRESS);
+		stage_boss_set_hit_box(object, football_player_box);
 		object->flags = (object->flags & ~4u) | 0xC0u;
 		ram.reach_x = 0x3Cu;
 		ram.reach_y = 0xC;
@@ -772,7 +772,7 @@ void football_player_charge(struct object *object)
 		football_player_check_hit(object);
 		return;
 	}
-	spawn_list_2_child(object, football_player_charge_child_ADDRESS, &piece, &player_near);
+	spawn_list_2_child(object, football_player_charge_child, &piece, &player_near);
 	ram.object_group_count = 0u;
 	vector_queue_sound(0x6200u);
 	football_player_check_hit(object);
@@ -816,7 +816,7 @@ void football_player_flinch(struct object *object)
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	stage_boss_set_state(object, 0x206u, 0x80u);
-	stage_boss_set_hit_box(object, football_player_box_ADDRESS);
+	stage_boss_set_hit_box(object, football_player_box);
 	object->flags = (object->flags & ~4u) | 0xC0u;
 	ram.reach_x = 0x3Cu;
 	ram.reach_y = 0xC;
@@ -897,7 +897,7 @@ void football_player_check_hit(struct object *object)
 	struct object *hitter = NULL;
 	uint32_t not_hit = 0, beaten = 0;
 
-	stage_boss_check_hit(object, football_player_beaten_vitality_ADDRESS, &hitter, &not_hit, &beaten);
+	stage_boss_check_hit(object, football_player_beaten_vitality, &hitter, &not_hit, &beaten);
 	if (not_hit)
 		return;
 	if (beaten)

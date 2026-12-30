@@ -31,7 +31,7 @@ void print_game_text(uint16_t text_number)
 		ram.window_bank = 0x12u;
 		select_data_bank(ram.window_bank);
 		text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
-		erase_text(text);
+		erase_text(DATA_LIST(uint8_t, text));
 		ram.window_bank = saved_window_bank;
 		select_data_bank(ram.window_bank);
 		return;
@@ -40,25 +40,25 @@ void print_game_text(uint16_t text_number)
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
 	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
-	print_text(text, colour_byte);
+	print_text(DATA_LIST(uint8_t, text), colour_byte);
 	ram.window_bank = saved_window_bank;
 	select_data_bank(ram.window_bank);
 }
 
 /* Prints the text at U in colour A: a tile's place, the characters (each a tile, the character less 30),
    '/' and another address, a hash the end. */
-void print_text(uint16_t text, uint8_t colour)
+void print_text(const uint8_t *text, uint8_t colour)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
 
 	for (;;)
 	{
-		place = PRINTED_TEXT_BYTE_16(text);
-		text += 2u;
+		place = data_word(text);
+		text += 2;
 		for (;;)
 		{
-			character = PRINTED_TEXT_BYTE(text);
+			character = *text;
 			text++;
 			if (character == 0x23u)
 				return;
@@ -73,18 +73,18 @@ void print_text(uint16_t text, uint8_t colour)
 }
 
 /* Blanks the text at U where print_text put it. */
-void erase_text(uint16_t text)
+void erase_text(const uint8_t *text)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
 
 	for (;;)
 	{
-		place = PRINTED_TEXT_BYTE_16(text);
-		text += 2u;
+		place = data_word(text);
+		text += 2;
 		for (;;)
 		{
-			character = PRINTED_TEXT_BYTE(text);
+			character = *text;
 			text++;
 			if (character == 0x23u)
 				return;

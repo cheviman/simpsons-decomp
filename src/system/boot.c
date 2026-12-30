@@ -17,7 +17,7 @@
 void boot(void)
 {
 	uint8_t job_argument = 0, job_kind = 0, palette_count = 0, screen_flip = 0, table_bytes_left = 0;
-	uint16_t cell_2 = 0, default_entries = 0, high_score_place = 0, ignored16_2 = 0, queue_place = 0;
+	uint16_t cell_2 = 0, default_entries = 0, high_score_place = 0, queue_place = 0;
 	struct queued_job *job_place = NULL;
 	uint16_t job_word = 0;
 
@@ -86,7 +86,7 @@ void boot(void)
 		default_entries++;
 		table_bytes_left--;
 	} while (table_bytes_left != 0u);
-	clear_objects(&ignored16_2);
+	clear_objects();
 	ram.window_bank = 0x2Fu;
 	select_data_bank(ram.window_bank);
 	eeprom_load_settings();

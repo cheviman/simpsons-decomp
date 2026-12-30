@@ -69,17 +69,17 @@ void stage_7_boss_helper_start_move(struct object *object)
 /* Stage 7's boss' helper: moves until it has gone the state's distance, then waits. */
 void stage_7_boss_helper_moving(struct object *object)
 {
-	uint16_t distance = 0;
+	const uint16_t *distance = NULL;
 	uint16_t signed_distance = 0, distance_gone = 0;
 	uint32_t moved_distance = 0;
 
-	distance = stage_7_boss_helper_distances_ADDRESS + (int8_t)((object->state - 1u) << 1);
+	distance = &stage_7_boss_helper_distances[(int8_t)((object->state - 1u) << 1) / 2];
 	moved_distance = (((uint32_t)object->stage_7_boss_helper.distance << 8) | (uint8_t)(object->stage_7_boss_helper.target >> 8)) + object->x_speed;
 	object->stage_7_boss_helper.distance = moved_distance >> 8;
 	object->stage_7_boss_helper.target = (object->stage_7_boss_helper.target & 0xFFu) | ((moved_distance & 0xFFu) << 8);
 	signed_distance = ((moved_distance >> 8) & 0xFF00u) | (uint8_t)(moved_distance >> 8);
 	distance_gone = signed_distance >> 15 ? 0u - signed_distance : signed_distance;
-	if (distance_gone == HELPER_DISTANCE(distance))
+	if (distance_gone == *distance)
 	{
 		object->x_speed = 0;
 		object->state = 0u;

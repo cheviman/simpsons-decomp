@@ -58,7 +58,7 @@ void fat_goon_bump_move(struct object *object)
 	face_movement(object);
 	object->attributes ^= 0x40u;
 	vector_queue_sound(0x7600u);
-	vector_set_hit_box(object, fat_goon_bump_move_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_bump_move_box);
 }
 
 /* When the bump's time runs out, stops and turns the fat goon round. */
@@ -75,7 +75,7 @@ void fat_goon_bump_stop(struct object *object)
 	object->animation = 0x93u;
 	object->action_step++;
 	object->timer = 0x20u;
-	vector_set_hit_box(object, fat_goon_body_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_body_box);
 }
 
 /* After 32 frames goes back to the fight. */
@@ -159,13 +159,13 @@ void fat_goon_walk_up_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, fat_goon_walk_up_hit_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_walk_up_hit_box);
 }
 
 /* Takes the strike's hit box back to the body's, then waits for the animation's end. */
 void fat_goon_strike_recover(struct object *object)
 {
-	vector_set_hit_box(object, fat_goon_body_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_body_box);
 	object->action_step++;
 	fat_goon_strike_end(object);
 }
@@ -216,11 +216,11 @@ void fat_goon_body_slam_fall(struct object *object)
 		object->timer = timer - 1u;
 		if (timer != 1u)
 			return;
-		vector_set_hit_box(object, fat_goon_body_slam_fall_box_ADDRESS);
+		vector_set_hit_box(object, fat_goon_body_slam_fall_box);
 		return;
 	}
 	object->x_speed = 0;
-	vector_set_hit_box(object, fat_goon_body_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_body_box);
 	object->timer = 4u;
 	object->action_step++;
 }
@@ -294,7 +294,7 @@ void fat_goon_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, fat_goon_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_strike_hit_box);
 	object->action_step++;
 }
 
@@ -317,7 +317,7 @@ void fat_goon_reach_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, fat_goon_reach_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_reach_strike_hit_box);
 	object->action_step++;
 }
 
@@ -339,7 +339,7 @@ void fat_goon_heavy_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, fat_goon_heavy_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, fat_goon_heavy_strike_hit_box);
 	object->action_step++;
 	vector_queue_sound(0x2000u);
 }

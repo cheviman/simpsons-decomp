@@ -17,19 +17,20 @@ void boulder_start(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t cell = 0, drop_number = 0;
-	uint16_t boulder_drop = 0, floor_cell = 0;
+	uint16_t floor_cell = 0;
+	const struct boulder_drop *boulder_drop = NULL;
 	uint16_t bounces = 0;
 
-	vector_object_setup(object, boulder_setup_ADDRESS);
+	vector_object_setup(object, boulder_setup);
 	object->flags = 4u;
 	object->shadow_player = 0x40u;
 	drop_number = object->parameter;
 	object->boulder.wait_count = drop_number;
-	boulder_drop = boulder_drops_ADDRESS + (int8_t)(drop_number << 2);
-	bounces = ((BOULDER_DROP(boulder_drop)->bounces << 8) | BOULDER_DROP(boulder_drop)->floor);
+	boulder_drop = &boulder_drops[(int8_t)(drop_number << 2) / 4];
+	bounces = ((boulder_drop->bounces << 8) | boulder_drop->floor);
 	object->parameter = bounces >> 8;
 	object->floor_z = (object->floor_z & 0xFF00u) | (bounces & 0xFFu);
-	object->timer = BOULDER_DROP(boulder_drop)->wait;
+	object->timer = boulder_drop->wait;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
 	floor_cell = 0u;
@@ -212,7 +213,7 @@ void boulder_fall_in_front(struct object *object)
 /* Sets a rock up; the first also sets the four players' field 44 to 97. */
 void gorge_rock_start(struct object *object)
 {
-	vector_object_setup(object, gorge_rock_setup_ADDRESS);
+	vector_object_setup(object, gorge_rock_setup);
 	if (object->parameter == 0u)
 	{
 		OBJECT_NUMBER(0)->player.pose_animation = 0x97u;

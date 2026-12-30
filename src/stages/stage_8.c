@@ -105,8 +105,6 @@ void stage_8_entrance(void)
    layers, its spawns and objects */
 void stage_8_begin(void)
 {
-	uint16_t ignored16 = 0;
-
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
@@ -124,7 +122,7 @@ void stage_8_begin(void)
 	ram.map_scene = 0x8Du;
 	ram.map_area = 1u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16);
+	draw_layer_columns(0x2Cu);
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;
@@ -138,8 +136,6 @@ void stage_8_begin(void)
    and both layers drawn again without their offsets */
 void stage_8_opening(void)
 {
-	uint16_t ignored16 = 0;
-
 	spawn_stage_objects();
 	stage_opening();
 	if (ram.scene_running != 0u)
@@ -156,7 +152,7 @@ void stage_8_opening(void)
 	ram.layer_b_offset_x = 0u;
 	ram.layer_a_offset_y = 0u;
 	ram.layer_b_offset_y = 0u;
-	draw_layer_columns(0x40u, &ignored16);
+	draw_layer_columns(0x40u);
 	draw_layer_columns_with_floor_map(0x140u);
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);

@@ -68,7 +68,7 @@ void rabbit_hit_end(struct object *object)
 /* Sets up the kind 95 character. */
 void rabbit_start(struct object *object)
 {
-	vector_object_setup(object, rabbit_setup_ADDRESS);
+	vector_object_setup(object, rabbit_setup);
 	object->state++;
 	rabbit_stand();
 }

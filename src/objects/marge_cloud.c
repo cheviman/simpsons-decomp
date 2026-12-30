@@ -67,12 +67,12 @@ void marge_cloud(struct object *object)
 /* Its state B with that state's wait and animation */
 void marge_cloud_set_state(struct object *object, uint8_t new_phase)
 {
-	uint16_t state_start = 0;
+	const struct state_start *state_start = NULL;
 	uint16_t wait = 0;
 
-	state_start = marge_cloud_state_starts_ADDRESS;
+	state_start = marge_cloud_state_starts;
 	object->marge_cloud.phase = new_phase;
-	wait = ((STATE_START(state_start + (new_phase & 0x7Fu) * 0x2u)->wait << 8) | STATE_START(state_start + (new_phase & 0x7Fu) * 0x2u)->animation);
+	wait = ((state_start[(new_phase & 0x7Fu)].wait << 8) | state_start[(new_phase & 0x7Fu)].animation);
 	object->marge_cloud.wait = wait >> 8;
 	object->animation = wait;
 }
@@ -149,7 +149,7 @@ void marge_cloud_appear(struct object *object)
 		return;
 	object->flags |= 0x40u;
 	marge_cloud_set_state(object, 4u);
-	stage_boss_set_hit_box(object, marge_cloud_box_ADDRESS);
+	stage_boss_set_hit_box(object, marge_cloud_box);
 }
 
 /* Waits for its turn (by its x and the frame count), then acts with a sound */
@@ -254,7 +254,7 @@ void marge_cloud_windup(struct object *object)
 	vector_queue_sound(0x1C00u);
 	stage_boss_shield(object);
 	marge_cloud_set_state(object, 8u);
-	stage_boss_set_hit_box(object, marge_cloud_windup_box_ADDRESS);
+	stage_boss_set_hit_box(object, marge_cloud_windup_box);
 	stage_boss_face_nearest_player(object);
 	object->marge_cloud.actions++;
 	marge_cloud_check_hit(object);
@@ -274,7 +274,7 @@ void marge_cloud_attack(struct object *object)
 	object->damage = 0u;
 	object->attack = 0u;
 	marge_cloud_set_state(object, 5u);
-	stage_boss_set_hit_box(object, marge_cloud_box_ADDRESS);
+	stage_boss_set_hit_box(object, marge_cloud_box);
 }
 
 /* Idles when a player is down; leaves after 3 actions */
@@ -305,7 +305,7 @@ void marge_cloud_check_hit(struct object *object)
 	uint32_t not_hit = 0, beaten = 0;
 	struct object *ignored16 = OBJECT(0u);
 
-	stage_boss_check_hit(object, marge_cloud_beaten_vitality_ADDRESS, &ignored16, &not_hit, &beaten);
+	stage_boss_check_hit(object, marge_cloud_beaten_vitality, &ignored16, &not_hit, &beaten);
 	if (not_hit)
 		return;
 	if (beaten == 0u)

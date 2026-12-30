@@ -17,7 +17,7 @@ void fat_goon_setup(struct object *object)
 {
 	struct object *player = NULL;
 
-	vector_object_setup(object, fat_goon_object_setup_ADDRESS);
+	vector_object_setup(object, fat_goon_object_setup);
 	object->attributes |= 0x40u;
 	object->enemy_class = 2;
 	player = vector_choose_nearest_player(object);
@@ -42,7 +42,7 @@ void unused_become_fat_goon(struct object *enemy)
 {
 	struct object *target = NULL;
 
-	vector_object_setup(enemy, fat_goon_object_setup_ADDRESS);
+	vector_object_setup(enemy, fat_goon_object_setup);
 	if (enemy->enemy_class >= 0)
 	{
 		target = OBJECT(enemy->target);
@@ -96,7 +96,7 @@ void fat_goon_base_setup(struct object *object)
 {
 	struct object *player = NULL;
 
-	vector_object_setup(object, fat_goon_base_object_setup_ADDRESS);
+	vector_object_setup(object, fat_goon_base_object_setup);
 	object->retarget_time = 0x10u;
 	object->attributes |= 0x40u;
 	object->enemy_class = 2;
@@ -232,7 +232,7 @@ void fat_goon_drop_fall(struct object *object)
 void fat_goon_drop_take_route(struct object *object)
 {
 	uint8_t floor = 0;
-	uint16_t fat_goon_drop_route = 0;
+	const struct fat_goon_drop_route *fat_goon_drop_route = NULL;
 	uint8_t timer = 0;
 	uint16_t next_step = 0;
 
@@ -241,13 +241,13 @@ void fat_goon_drop_take_route(struct object *object)
 	if (timer == 1u)
 	{
 		object->z_speed = 0;
-		fat_goon_drop_route = fat_goon_drop_routes_ADDRESS + (int8_t)(object->parameter << 2);
-		next_step = ((FAT_GOON_DROP_ROUTE(fat_goon_drop_route)->next_step << 8) | FAT_GOON_DROP_ROUTE(fat_goon_drop_route)->floor);
+		fat_goon_drop_route = &fat_goon_drop_routes[(int8_t)(object->parameter << 2) / 4];
+		next_step = ((fat_goon_drop_route->next_step << 8) | fat_goon_drop_route->floor);
 		floor = (uint8_t)next_step;
 		object->action_step = next_step >> 8;
 		object->fat_goon_drop.route_floor = floor;
 		object->floor_z = (object->floor_z & 0xFF00u) | (floor & 0xFFu);
-		object->fat_goon_drop.route_wait = FAT_GOON_DROP_ROUTE(fat_goon_drop_route)->wait;
+		object->fat_goon_drop.route_wait = fat_goon_drop_route->wait;
 	}
 }
 
@@ -695,7 +695,6 @@ void fat_goon_thrower_pick_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t x_speed_high = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *carried = OBJECT(0u);
 
 	object->timer = 0x40u;
@@ -704,7 +703,7 @@ void fat_goon_thrower_pick_up(struct object *object)
 	else
 		x_speed_high = 0xFFu;
 	object->x_speed = x_speed_high << 8;
-	vector_spawn_child(object, &ignored16, &carried, &ignored16_2, &slot_found, fat_goon_thrower_pick_up_child_ADDRESS);
+	vector_spawn_child(object, &carried, &slot_found, fat_goon_thrower_pick_up_child);
 	if (slot_found == 0u)
 	{
 		object->state = 2u;
@@ -866,7 +865,7 @@ void fat_goon_entrance_end(struct object *object)
 /* Sets up the hidden fat goon: its wait, its floor wait and the direction and speed it comes in by. */
 void fat_goon_delayed_start(struct object *object)
 {
-	uint16_t delayed_start = 0;
+	const struct delayed_start *delayed_start = NULL;
 	uint16_t wait = 0, direction = 0;
 
 	fat_goon_puncher_setup(object);
@@ -874,11 +873,11 @@ void fat_goon_delayed_start(struct object *object)
 	object->animation = 0x82u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->flags = 8u;
-	delayed_start = delayed_fat_goon_starts_ADDRESS + (int8_t)(object->parameter << 2);
-	wait = ((DELAYED_START(delayed_start)->wait << 8) | DELAYED_START(delayed_start)->floor_wait);
+	delayed_start = &delayed_fat_goon_starts[(int8_t)(object->parameter << 2) / 4];
+	wait = ((delayed_start->wait << 8) | delayed_start->floor_wait);
 	object->fat_goon_delayed.appear_wait = wait >> 8;
 	object->timer = wait;
-	direction = ((DELAYED_START(delayed_start)->direction << 8) | DELAYED_START(delayed_start)->speed);
+	direction = ((delayed_start->direction << 8) | delayed_start->speed);
 	object->fat_goon_delayed.direction = (uint8_t)(direction >> 8);
 	object->fat_goon_delayed.speed = (uint8_t)direction;
 	object->parameter = 0u;
@@ -921,12 +920,12 @@ void fat_goon_delayed_appear(struct object *object)
 void fat_goon_descent_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t descent_start = 0, ignored16 = 0, ignored16_2 = 0;
+	const struct descent_start *descent_start = NULL;
 	struct object *child = OBJECT(0u);
 	uint16_t first_x = 0, x_speed = 0;
 
 	fat_goon_setup(object);
-	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, fat_goon_descent_child_ADDRESS);
+	vector_spawn_child(object, &child, &slot_found, fat_goon_descent_child);
 	if (slot_found == 0u)
 	{
 		object->timer = 0u;
@@ -937,12 +936,12 @@ void fat_goon_descent_start(struct object *object)
 	object->fat_goon.carried_object = ADDRESS(child);
 	object->animation = 0xAFu;
 	object->timer = 0x68u;
-	descent_start = fat_goon_descent_starts_ADDRESS + (int8_t)(object->parameter << 2);
-	first_x = DESCENT_START(descent_start)->x;
+	descent_start = &fat_goon_descent_starts[(int8_t)(object->parameter << 2) / 4];
+	first_x = descent_start->x;
 	object->x = first_x;
 	object->y = 0x60u;
 	object->z = 0xE0u;
-	x_speed = DESCENT_START(descent_start)->x_speed;
+	x_speed = descent_start->x_speed;
 	object->x_speed = x_speed;
 	object->y_speed = 0x100;
 	object->z_speed = -0x200;

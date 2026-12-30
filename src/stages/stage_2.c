@@ -72,8 +72,6 @@ void stage_2_title(void)
    stage_players */
 void stage_2_begin(void)
 {
-	uint16_t ignored16 = 0;
-
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
@@ -83,7 +81,7 @@ void stage_2_begin(void)
 	ram.map_scene = 0x84u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16);
+	draw_layer_columns(0x2Cu);
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;
@@ -115,11 +113,9 @@ void stage_2_play(void)
 /* Stage 2 after its boss: the background's area 1 drawn on the second layer, a sound, and the stage over */
 void stage_2_after_boss(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.layer_b_offset_x = 0x680u - ram.camera_x;
 	ram.map_area = 1u;
-	draw_layer_columns(0x13Cu, &ignored16);
+	draw_layer_columns(0x13Cu);
 	queue_sound(0x4F00u);
 	stage_over();
 }

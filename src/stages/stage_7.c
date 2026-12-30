@@ -83,8 +83,6 @@ void stage_7_begin(void)
    spawns and objects, stage_players */
 void stage_7_begin_scene(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.palette_request_kind = 1u;
 	palette_request(0xF8Du);
 	ram.palette_request_kind = 2u;
@@ -94,7 +92,7 @@ void stage_7_begin_scene(void)
 	ram.map_scene = 0x8Cu;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16);
+	draw_layer_columns(0x2Cu);
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;

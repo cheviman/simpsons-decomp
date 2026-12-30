@@ -14,7 +14,7 @@
 /* Sets up the kind B3 object, good for six hits. */
 void kent_brockman_start(struct object *object)
 {
-	vector_object_setup(object, kent_brockman_setup_ADDRESS);
+	vector_object_setup(object, kent_brockman_setup);
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->kent_brockman.hits_left = 6u;
 	object->state++;

@@ -48,13 +48,14 @@ uint16_t eeprom_read_byte(uint8_t cell)
 void eeprom_write_defaults(uint16_t *p_signals)
 {
 	uint8_t address = 0, data = 0;
-	uint16_t cell = 0, defaults = 0;
+	uint16_t cell = 0;
+	const uint8_t *defaults = NULL;
 
-	defaults = eeprom_factory_settings_ADDRESS;
+	defaults = eeprom_factory_settings;
 	address = 0x68u;
 	for (;;)
 	{
-		data = FACTORY_SETTING_BYTE(defaults);
+		data = *defaults;
 		defaults++;
 		if (data == 0xFFu)
 			break;

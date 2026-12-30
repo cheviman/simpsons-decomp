@@ -143,7 +143,7 @@ void bouncing_prop_bounce_start(struct object *object)
 	}
 	object->flags = 0x80u;
 	object->animation = 0x93u;
-	vector_set_hit_box(object, bouncing_prop_bounce_start_box_ADDRESS);
+	vector_set_hit_box(object, bouncing_prop_bounce_start_box);
 	face_movement(object);
 	object->z_speed = -0x100;
 	object->state = 5u;
@@ -154,7 +154,7 @@ void bouncing_prop_bounce_start(struct object *object)
 /* Sets the prop up with three bounces, thrown up big from the back, falling in (step FF). */
 void bouncing_prop_setup(struct object *object)
 {
-	vector_object_setup(object, bouncing_prop_object_setup_ADDRESS);
+	vector_object_setup(object, bouncing_prop_object_setup);
 	object->bouncing_prop.bounces_left = 3u;
 	object->floor_z = 0u;
 	object->attributes = 0x10u;
@@ -299,7 +299,7 @@ void bouncing_prop_bounce_off_edge(struct object *object)
 	object->animation = 0x95u;
 	object->bouncing_prop.carrier_kind = 0u;
 	object->flags = 0x88u;
-	vector_set_hit_box(object, bouncing_prop_bounce_off_edge_box_ADDRESS);
+	vector_set_hit_box(object, bouncing_prop_bounce_off_edge_box);
 }
 
 /* Pulls the prop down; when it lands, counts a bounce: after the third it is done, otherwise it can be

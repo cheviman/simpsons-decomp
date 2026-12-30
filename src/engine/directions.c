@@ -22,7 +22,7 @@ void set_speeds_from_direction(struct object *object, uint16_t heading)
 	scaled_sine(&quarter_wave, &heading);
 	object->y_speed = heading;
 	x_speed = saved_heading + 0x4000u;
-	x_speed = scaled_sine_from_table(quarter_wave, x_speed);
+	x_speed = scaled_sine_from_table(DATA_LIST(uint8_t, quarter_wave), x_speed);
 	object->x_speed = x_speed;
 }
 
@@ -30,11 +30,11 @@ void set_speeds_from_direction(struct object *object, uint16_t heading)
 void scaled_sine(uint16_t *p_quarter_wave, uint16_t *p_heading)
 {
 	*p_quarter_wave = sines_ADDRESS;
-	*p_heading = scaled_sine_from_table(*p_quarter_wave, *p_heading);
+	*p_heading = scaled_sine_from_table(DATA_LIST(uint8_t, *p_quarter_wave), *p_heading);
 }
 
 /* The sine of a direction times a factor, over 16, signed, from the quarter-wave table given. */
-uint16_t scaled_sine_from_table(uint16_t quarter_wave, uint16_t heading)
+uint16_t scaled_sine_from_table(const uint8_t *quarter_wave, uint16_t heading)
 {
 	uint8_t direction = 0, sine = 0;
 	uint16_t sine_product = 0;
@@ -44,7 +44,7 @@ uint16_t scaled_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 	direction &= 0x7Fu;
 	if ((direction & 0x40u) != 0u)
 		direction = 0x40u - (direction & 0x3Fu);
-	sine = SINE(quarter_wave + (int8_t)direction);
+	sine = quarter_wave[(int8_t)direction];
 	if ((uint8_t)heading != 0u)
 	{
 		sine_product = (uint32_t)sine * (uint8_t)heading;
@@ -61,11 +61,11 @@ uint16_t scaled_sine_from_table(uint16_t quarter_wave, uint16_t heading)
 void walk_sine(uint8_t sine, uint16_t *p_quarter_wave, uint16_t *p_sine)
 {
 	*p_quarter_wave = sines_20_ADDRESS;
-	*p_sine = walk_sine_from_table(*p_quarter_wave, sine);
+	*p_sine = walk_sine_from_table(DATA_LIST(uint8_t, *p_quarter_wave), sine);
 }
 
 /* The sine of a direction from the quarter-wave table given, times 16, signed. */
-uint16_t walk_sine_from_table(uint16_t quarter_wave, uint8_t heading)
+uint16_t walk_sine_from_table(const uint8_t *quarter_wave, uint8_t heading)
 {
 	uint16_t speed = 0;
 
@@ -73,7 +73,7 @@ uint16_t walk_sine_from_table(uint16_t quarter_wave, uint8_t heading)
 	heading &= 0x7Fu;
 	if ((heading & 0x40u) != 0u)
 		heading = 0x40u - (heading & 0x3Fu);
-	speed = SINE(quarter_wave + (int8_t)heading) << 4;
+	speed = quarter_wave[(int8_t)heading] << 4;
 	if ((int8_t)ram.sine_direction < 0)
 		speed = -speed;
 	return speed;
@@ -87,7 +87,7 @@ void set_walk_speeds_from_direction(struct object *object, uint8_t heading)
 	walk_sine(heading, &quarter_wave, &speed);
 	object->y_speed = speed;
 	heading += 0x40u;
-	across_heading = walk_sine_from_table(quarter_wave, heading);
+	across_heading = walk_sine_from_table(DATA_LIST(uint8_t, quarter_wave), heading);
 	object->x_speed = across_heading;
 }
 

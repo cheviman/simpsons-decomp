@@ -14,7 +14,7 @@
 /* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
 void one_eared_rabbit_start(struct object *object)
 {
-	vector_object_setup(object, one_eared_rabbit_setup_ADDRESS);
+	vector_object_setup(object, one_eared_rabbit_setup);
 	object->one_eared_rabbit.vanishes = 1u;
 	object->one_eared_rabbit.setup_count++;
 	object->behaviour = 0x7CE6u;
@@ -154,14 +154,14 @@ void one_eared_rabbit_strike_hit(struct object *object)
 {
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	vector_set_hit_box(object, one_eared_rabbit_strike_hit_box_ADDRESS);
+	vector_set_hit_box(object, one_eared_rabbit_strike_hit_box);
 	object->action_step++;
 }
 
 /* Takes its body's hit box back and waits for the animation's end. */
 void one_eared_rabbit_strike_recover(struct object *object)
 {
-	vector_set_hit_box(object, one_eared_rabbit_body_box_ADDRESS);
+	vector_set_hit_box(object, one_eared_rabbit_body_box);
 	object->action_step++;
 	one_eared_rabbit_strike_end(object);
 }

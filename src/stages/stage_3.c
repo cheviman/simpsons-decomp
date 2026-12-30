@@ -75,8 +75,6 @@ void stage_3_forest_title(void)
    its spawns and objects, stage_players */
 void stage_3_forest_begin(void)
 {
-	uint16_t ignored16 = 0;
-
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
@@ -88,7 +86,7 @@ void stage_3_forest_begin(void)
 	ram.map_scene = 0x86u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16);
+	draw_layer_columns(0x2Cu);
 	draw_layer_columns_with_floor_map(0x12Cu);
 	start_stage_objects();
 	ram.window_bank = 0x1Fu;
@@ -250,8 +248,6 @@ void stage_3_cemetery_setup(void)
    87 on both layers, in_cemetery set, its spawns and objects, stage_players */
 void stage_3_cemetery_begin(void)
 {
-	uint16_t ignored16 = 0;
-
 	set_scroll_x(0x10u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
@@ -272,7 +268,7 @@ void stage_3_cemetery_begin(void)
 	ram.map_scene = 0x87u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x26u, &ignored16);
+	draw_layer_columns(0x26u);
 	draw_layer_columns_with_floor_map(0x126u);
 	ram.in_cemetery = 1u;
 	start_stage_objects();

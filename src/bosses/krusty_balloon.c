@@ -808,21 +808,20 @@ void krusty_balloon_set_animation(struct object *object, uint8_t animation_numbe
 /* Gives X's object hit box A of krusty_balloon_hit_boxes. */
 void krusty_balloon_set_hit_box(struct object *object, uint8_t box_number)
 {
-	uint16_t box_record = 0, damage_attack = 0, box_cursor = 0, width_depth = 0, box_cursor_2 = 0, height_dx = 0, dy_dz = 0;
+	uint16_t damage_attack = 0, width_depth = 0, height_dx = 0, dy_dz = 0;
+	const struct hit_box *box_record = NULL;
 
-	box_record = krusty_balloon_hit_boxes_ADDRESS + (uint8_t)(box_number << 3);
-	damage_attack = HIT_BOX(box_record)->damage_attack;
+	box_record = &krusty_balloon_hit_boxes[(uint8_t)(box_number << 3) / 8];
+	damage_attack = box_record->damage_attack;
 	object->damage = (uint8_t)(damage_attack >> 8);
 	object->attack = (uint8_t)damage_attack;
-	box_cursor = box_record + 2u;
-	width_depth = HIT_BOX(box_cursor - 0x2u)->width_depth;
+	width_depth = box_record->width_depth;
 	object->box_width = (uint8_t)(width_depth >> 8);
 	object->box_depth = (uint8_t)width_depth;
-	box_cursor_2 = box_cursor + 2u;
-	height_dx = HIT_BOX(box_cursor_2 - 0x4u)->height_dx;
+	height_dx = box_record->height_dx;
 	object->box_height = (uint8_t)(height_dx >> 8);
 	object->box_dx = (uint8_t)height_dx;
-	dy_dz = HIT_BOX(box_cursor_2 - 0x4u)->dy_dz;
+	dy_dz = box_record->dy_dz;
 	object->box_dy = (uint8_t)(dy_dz >> 8);
 	object->box_dz = (uint8_t)dy_dz;
 }

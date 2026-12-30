@@ -57,16 +57,14 @@ void bonus_2_setup(void)
 /* Once the layers are clear: map scene 8B on both layers and scene_timer set to 384 frames */
 void bonus_2_draw(void)
 {
-	uint16_t ignored16 = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
 	ram.map_scene = 0x8Bu;
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x26u, &ignored16);
-	draw_layer_columns(0x126u, &ignored16);
+	draw_layer_columns(0x26u);
+	draw_layer_columns(0x126u);
 	ram.layer_a_scroll_y = 0xFF30u;
 	ram.scene_timer = 0x180u;
 	ram.step_phase++;
@@ -77,7 +75,6 @@ void bonus_2_draw(void)
 void bonus_2_intro_phase(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0;
 	uint16_t intro_wait = 0;
 
 	skipped = check_skip(0xD0u);
@@ -95,14 +92,14 @@ void bonus_2_intro_phase(void)
 			return;
 		}
 	}
-	clear_objects(&ignored16);
+	clear_objects();
 	blank_screen();
 	clear_layer_b();
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
 	ram.map_area = 1u;
 	set_area_tile_banks();
-	draw_layer_columns(0x26u, &ignored16);
+	draw_layer_columns(0x26u);
 	show_screen();
 	queue_sound_always(0u);
 	ram.step_phase++;

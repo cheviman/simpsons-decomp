@@ -70,7 +70,7 @@ void continue_screen(void)
 {
 	struct player_counters *countdown_address = NULL;
 	uint8_t player_number = 0, seconds = 0;
-	uint16_t ignored16_2 = 0, player = 0;
+	uint16_t player = 0;
 	struct player_values *player_vars = NULL;
 
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
@@ -81,7 +81,7 @@ void continue_screen(void)
 		resume_stage_music();
 		ram.mode_phase = 1u;
 		ram.objects_frozen = 0u;
-		clear_text_layer(&ignored16_2);
+		clear_text_layer();
 		return;
 	}
 	ram.window_bank = 0x20u;

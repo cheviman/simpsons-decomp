@@ -91,9 +91,7 @@ void job_clear_all_layers(void)
 /* Clears the text layer (job 0 with B 1). */
 void job_clear_text_layer(void)
 {
-	uint16_t ignored16_2 = 0;
-
-	clear_text_layer(&ignored16_2);
+	clear_text_layer();
 }
 
 /* Clears layer A (job 0 with B 2). */

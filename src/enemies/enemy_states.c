@@ -269,17 +269,18 @@ void enemy_go_on_moving(struct object *object)
 void enemy_pick_move(struct object *object)
 {
 	uint8_t choice = 0, roll = 0;
-	uint16_t roll_word = 0, state_record = 0;
+	uint16_t roll_word = 0;
+	const uint8_t *state_record = NULL;
 	uint8_t action_chance = 0, roll_before = 0;
 
-	state_record = object->behaviour + (int8_t)(object->parameter << 3);
+	state_record = DATA_LIST(uint8_t, object->behaviour + (int8_t)(object->parameter << 3));
 	roll_word = enemy_random(0u);
 	roll = (uint8_t)(roll_word >> 8);
 	choice = 4u;
-	state_record += 3u;
+	state_record += 3;
 	for (;;)
 	{
-		action_chance = BEHAVIOUR_CHANCE(state_record + (int8_t)choice);
+		action_chance = state_record[(int8_t)choice];
 		roll_before = roll;
 		roll = roll_before - action_chance;
 		if (roll_before < action_chance)
@@ -287,16 +288,16 @@ void enemy_pick_move(struct object *object)
 		choice--;
 		if (choice == 0u)
 		{
-			state_record -= 3u;
-			object->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
+			state_record -= 3;
+			object->action = state_record[(int8_t)choice];
 			object->action_step = 0u;
 			enemy_do_move(object);
 			return;
 		}
 	}
 	choice--;
-	state_record -= 3u;
-	object->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
+	state_record -= 3;
+	object->action = state_record[(int8_t)choice];
 	object->action_step = 0u;
 	enemy_do_move(object);
 }

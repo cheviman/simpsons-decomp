@@ -373,16 +373,13 @@ void scripted_object_set_animation(struct object *object, uint16_t script)
 void scripted_object_set_place(struct object *object, uint16_t script)
 {
 	uint16_t script_cursor = 0;
-	uint16_t y_place = 0, z_place = 0;
 
 	for (;;)
 	{
 		object->x = SCRIPT_COMMAND_16(script);
-		y_place = script + 2u;
-		object->y = SCRIPT_COMMAND_16(y_place) + ram.camera_y;
-		z_place = y_place + 2u;
-		script_cursor = z_place + 2u;
-		object->z = SCRIPT_COMMAND_16(z_place);
+		object->y = SCRIPT_COMMAND_16(script + 2u) + ram.camera_y;
+		script_cursor = script + 6u;
+		object->z = SCRIPT_COMMAND_16(script + 4u);
 		script = script_cursor + 1u;
 		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
 		{
@@ -442,16 +439,13 @@ void scripted_object_set_place(struct object *object, uint16_t script)
 void scripted_object_set_speeds(struct object *object, uint16_t script)
 {
 	uint16_t script_cursor = 0;
-	uint16_t y_speed_place = 0, z_speed_place = 0;
 
 	for (;;)
 	{
 		object->x_speed = SCRIPT_COMMAND_16(script);
-		y_speed_place = script + 2u;
-		object->y_speed = SCRIPT_COMMAND_16(y_speed_place);
-		z_speed_place = y_speed_place + 2u;
-		script_cursor = z_speed_place + 2u;
-		object->z_speed = SCRIPT_COMMAND_16(z_speed_place);
+		object->y_speed = SCRIPT_COMMAND_16(script + 2u);
+		script_cursor = script + 6u;
+		object->z_speed = SCRIPT_COMMAND_16(script + 4u);
 		script = script_cursor + 1u;
 		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
 		{
@@ -511,16 +505,13 @@ void scripted_object_set_speeds(struct object *object, uint16_t script)
 void scripted_object_set_accelerations(struct object *object, uint16_t script)
 {
 	uint16_t script_cursor = 0;
-	uint16_t y_acceleration_place = 0, z_acceleration_place = 0;
 
 	for (;;)
 	{
 		object->scripted_object.acceleration_x = SCRIPT_COMMAND_16(script);
-		y_acceleration_place = script + 2u;
-		object->scripted_object.acceleration_y = SCRIPT_COMMAND_16(y_acceleration_place);
-		z_acceleration_place = y_acceleration_place + 2u;
-		script_cursor = z_acceleration_place + 2u;
-		object->scripted_object.acceleration_z = SCRIPT_COMMAND_16(z_acceleration_place);
+		object->scripted_object.acceleration_y = SCRIPT_COMMAND_16(script + 2u);
+		script_cursor = script + 6u;
+		object->scripted_object.acceleration_z = SCRIPT_COMMAND_16(script + 4u);
 		script = script_cursor + 1u;
 		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
 		{

@@ -57,15 +57,15 @@ void police_car_drive_off(struct object *object)
 /* Sets the police car up by its spawn's state: its speed, the frames it drives and its kind. */
 void police_car_start(struct object *object)
 {
-	uint16_t police_car_arrival = 0;
+	const struct police_car_arrival *police_car_arrival = NULL;
 	uint16_t x_speed = 0, frames = 0;
 
-	vector_object_setup(object, police_car_setup_ADDRESS);
+	vector_object_setup(object, police_car_setup);
 	object->flags = 0x80u;
-	police_car_arrival = police_car_arrivals_ADDRESS + (int8_t)(object->parameter << 2);
-	x_speed = POLICE_CAR_ARRIVAL(police_car_arrival)->x_speed;
+	police_car_arrival = &police_car_arrivals[(int8_t)(object->parameter << 2) / 4];
+	x_speed = police_car_arrival->x_speed;
 	object->x_speed = x_speed;
-	frames = ((POLICE_CAR_ARRIVAL(police_car_arrival)->frames << 8) | POLICE_CAR_ARRIVAL(police_car_arrival)->kind);
+	frames = ((police_car_arrival->frames << 8) | police_car_arrival->kind);
 	object->timer = frames >> 8;
 	object->kind = frames;
 	object->state++;
@@ -175,21 +175,21 @@ void police_car_driving_off(struct object *object)
    present. */
 void police_car_door_start(struct object *object)
 {
-	uint16_t police_car_door = 0;
+	const struct police_car_door *police_car_door = NULL;
 	uint16_t trigger_at_x = 0, wait = 0;
 
-	vector_object_setup(object, police_car_door_setup_ADDRESS);
+	vector_object_setup(object, police_car_door_setup);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
-	police_car_door = police_car_doors_ADDRESS + (int8_t)(object->parameter << 2);
-	if (ram.stage_player_count < POLICE_CAR_DOOR(police_car_door)->players)
+	police_car_door = &police_car_doors[(int8_t)(object->parameter << 2) / 4];
+	if (ram.stage_player_count < police_car_door->players)
 	{
 		object->state = 4u;
 		return;
 	}
-	trigger_at_x = POLICE_CAR_DOOR(police_car_door)->trigger_x << 4;
+	trigger_at_x = police_car_door->trigger_x << 4;
 	object->police_car_door.trigger_x = trigger_at_x;
-	wait = ((POLICE_CAR_DOOR(police_car_door)->wait << 8) | POLICE_CAR_DOOR(police_car_door)->releases);
+	wait = ((police_car_door->wait << 8) | police_car_door->releases);
 	object->timer = wait >> 8;
 	object->parameter = wait;
 	object->state++;
@@ -213,7 +213,7 @@ void police_car_door_open(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t player_threshold = 0;
-	uint16_t ignored16 = 0, release = 0;
+	uint16_t release = 0;
 	struct object *released = NULL;
 	uint8_t timer = 0;
 
@@ -231,7 +231,7 @@ void police_car_door_open(struct object *object)
 		if (player_threshold == 0x7Fu)
 			break;
 		if (player_threshold < ram.stage_player_count)
-			vector_spawn_child(object, &release, &released, &ignored16, &slot_found, release);
+			vector_spawn_child(object, &released, &slot_found, CHILD_OBJECT(release));
 		release += 8u;
 	}
 }

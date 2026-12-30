@@ -17,7 +17,7 @@ void gorilla_setup(struct object *object)
 {
 	struct object *nearest_player = NULL;
 
-	vector_object_setup(object, gorilla_object_setup_ADDRESS);
+	vector_object_setup(object, gorilla_object_setup);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	object->gorilla.vanishes = 1u;
@@ -74,24 +74,24 @@ void gorilla_come_in(struct object *object)
 void gorilla_entrance_setup(struct object *object)
 {
 	uint8_t action_step = 0;
-	uint16_t entrance = 0;
+	const struct gorilla_entrance *entrance = NULL;
 	uint16_t flags = 0, scaled_entrance_x = 0;
 
 	object->flags = 0x80u;
 	object->entrance_pending = 0x80u;
-	entrance = gorilla_entrances_ADDRESS + (int8_t)(object->parameter << 2);
-	flags = ((GORILLA_ENTRANCE(entrance)->flags << 8) | GORILLA_ENTRANCE(entrance)->x);
+	entrance = &gorilla_entrances[(int8_t)(object->parameter << 2) / 4];
+	flags = ((entrance->flags << 8) | entrance->x);
 	object->attributes = flags >> 8;
 	scaled_entrance_x = (uint8_t)flags << 4;
 	object->gorilla.entrance_x = scaled_entrance_x;
-	action_step = GORILLA_ENTRANCE(entrance)->step;
+	action_step = entrance->step;
 	if ((int8_t)action_step < 0)
 	{
 		action_step &= 0x7Fu;
 		object->flags = 4u;
 	}
 	object->action_step = action_step;
-	object->animation = GORILLA_ENTRANCE(entrance)->animation;
+	object->animation = entrance->animation;
 }
 
 /* Waits for the scroll to bring the gorilla to its x, then plays animation 93 for 16 frames. */
@@ -222,13 +222,13 @@ void gorilla_punch_hit(struct object *object)
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, gorilla_punch_hit_box_ADDRESS);
+	vector_set_hit_box(object, gorilla_punch_hit_box);
 }
 
 /* Gives the gorilla back its plain hit box and ends the action when the blow ends. */
 void gorilla_punch_end(struct object *object)
 {
-	vector_set_hit_box(object, gorilla_body_box_ADDRESS);
+	vector_set_hit_box(object, gorilla_body_box);
 	object->action_step++;
 	if ((object->animation_flags & 1u) == 0u)
 		return;
@@ -271,7 +271,7 @@ void gorilla_leap_rise(struct object *object)
 	if (timer != 1u)
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, gorilla_leap_rise_box_ADDRESS);
+	vector_set_hit_box(object, gorilla_leap_rise_box);
 }
 
 /* Pulls the gorilla down until it lands. */
@@ -290,7 +290,7 @@ void gorilla_leap_fall(struct object *object)
 void gorilla_leap_land(struct object *object)
 {
 	object->x_speed = 0;
-	vector_set_hit_box(object, gorilla_body_box_ADDRESS);
+	vector_set_hit_box(object, gorilla_body_box);
 	object->state = 2u;
 	object->timer = 0u;
 }
