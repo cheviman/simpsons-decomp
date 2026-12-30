@@ -71,16 +71,16 @@ void unused_kind_b7_speed_up(struct object *object)
 /* Unused: runs the unused obstacle by its state, then takes a special hit. */
 void unused_obstacle_update(struct object *object, uint8_t state)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	switch (state & 0x7Fu)
 	{
 	case 0:
 		unused_obstacle_start(object);
 		break;
-	case 2:
+	case 1:
 		unused_obstacle_idle();
 		break;
-	case -4:
-	case -2:
+	case 0xFEu & 0x7Fu:
+	case 0xFFu & 0x7Fu:
 		unused_obstacle_break_steps(object);
 		break;
 	}
@@ -90,12 +90,12 @@ void unused_obstacle_update(struct object *object, uint8_t state)
 /* Unused: runs the obstacle's breaking by its substep. */
 void unused_obstacle_break_steps(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		unused_obstacle_break(object);
 		return;
-	case 2:
+	case 1:
 		unused_obstacle_break_end(object);
 		return;
 	}

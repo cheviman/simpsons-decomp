@@ -20,39 +20,39 @@ void krusty_balloon(struct object *object)
 
 	object->flags |= 0x10u;
 	krusty_balloon_check_hit(object);
-	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_come_in(object);
 		break;
-	case 2:
+	case 1:
 		krusty_balloon_chase(object);
 		break;
-	case 4:
+	case 2:
 		krusty_balloon_attack(object);
 		break;
-	case 6:
+	case 3:
 		krusty_balloon_volley(object);
 		break;
-	case 8:
+	case 4:
 		krusty_balloon_stomping(object);
 		break;
-	case 10:
+	case 5:
 		krusty_balloon_wait_for_target(object);
 		break;
-	case -6:
+	case 0xFDu & 0x7Fu:
 		krusty_balloon_beaten(object);
 		break;
-	case -4:
+	case 0xFEu & 0x7Fu:
 		krusty_balloon_knocked_up(object);
 		break;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		krusty_balloon_flinch(object);
 		break;
 	}
 	krusty_balloon_keep_in_arena_x(object);
 	krusty_balloon_keep_in_arena_y(object);
-	shade_step_and_row = ((uint32_t)krusty_balloon_gauge_piece_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] << 8) | 1u;
+	shade_step_and_row = (krusty_balloon_gauge_piece_health_by_players[(int8_t)(ram.player_count - 1u)] << 8) | 1u;
 	boss_shade_by_vitality(object, shade_step_and_row);
 }
 
@@ -70,21 +70,21 @@ uint16_t krusty_balloon_shot(struct object *object)
 		krusty_balloon_shot_burst(object);
 	}
 	state_handlers = krusty_balloon_shot_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_shot_fly(object);
 		return state_handlers;
-	case 2:
+	case 1:
 		krusty_balloon_shot_drift(object);
 		return state_handlers;
-	case 4:
+	case 2:
 		krusty_balloon_shot_open(object);
 		return state_handlers;
-	case 6:
+	case 3:
 		krusty_balloon_shot_fall(object);
 		return state_handlers;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		krusty_balloon_shot_vanish(object);
 		return state_handlers;
 	}
@@ -97,25 +97,25 @@ void krusty_balloon_beaten(struct object *object)
 {
 	uint16_t screen_x = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.step << 1))
+	switch (object->krusty_balloon.step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_deflate(object);
 		break;
-	case 2:
+	case 1:
 		krusty_balloon_beaten_wait(object);
 		break;
-	case 4:
+	case 2:
 		krusty_balloon_wait_for_players(object);
 		break;
-	case 6:
+	case 3:
 		krusty_balloon_fall_and_land(object);
 		break;
 	}
 	object->x_speed = 0x400;
 	screen_x = object->x;
 	if ((int16_t)screen_x > 0xD0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 }
 
 /* Beaten, step 0: shrinks a step a frame (its zoom, fields 0A-0B) down to 20, then waits 20 frames. */
@@ -186,12 +186,12 @@ void krusty_balloon_knocked_up(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = krusty_balloon_knocked_up_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.step << 1))
+	switch (object->krusty_balloon.step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_fly_up(object);
 		return;
-	case 2:
+	case 1:
 		krusty_balloon_knocked_up_stomp(object, step_handlers);
 		return;
 	}
@@ -211,7 +211,7 @@ void krusty_balloon_fly_up(struct object *object)
 		if ((int16_t)balloon_x < 0x40 || (int16_t)balloon_x > 0x17F)
 		{
 			x_speed = object->x_speed;
-			reversed_x_speed = 0u - x_speed;
+			reversed_x_speed = -x_speed;
 			object->x_speed = reversed_x_speed;
 			return;
 		}
@@ -219,14 +219,14 @@ void krusty_balloon_fly_up(struct object *object)
 	}
 	object->x_speed = 0;
 	object->z_speed = 0;
-	if (krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] < object->vitality)
+	if (krusty_balloon_beaten_health_by_players[(int8_t)(ram.player_count - 1u)] < object->vitality)
 	{
 		object->krusty_balloon.step++;
 		balloon_x = object->x;
 		if ((int16_t)balloon_x < 0x40 || (int16_t)balloon_x > 0x17F)
 		{
 			x_speed = object->x_speed;
-			reversed_x_speed = 0u - x_speed;
+			reversed_x_speed = -x_speed;
 			object->x_speed = reversed_x_speed;
 			return;
 		}
@@ -267,24 +267,24 @@ void krusty_balloon_come_in(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = krusty_balloon_come_in_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.step << 1))
+	switch (object->krusty_balloon.step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_appear(object, step_handlers);
 		return;
-	case 2:
+	case 1:
 		krusty_balloon_rise(object);
 		return;
-	case 4:
+	case 2:
 		krusty_balloon_drift_away(object);
 		return;
-	case 6:
+	case 3:
 		krusty_balloon_drift_back(object);
 		return;
-	case 8:
+	case 4:
 		krusty_balloon_land(object);
 		return;
-	case 10:
+	case 5:
 		krusty_balloon_bounce_up(object);
 		return;
 	}
@@ -428,12 +428,12 @@ void krusty_balloon_bounce_up(struct object *object)
 
 	object->flags &= 0xBFu;
 	squash_handlers = krusty_balloon_rebound_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.squash_step << 1))
+	switch (object->krusty_balloon.squash_step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_rebound(object);
 		return;
-	case 2:
+	case 1:
 		krusty_balloon_rebound_end(object, squash_handlers);
 		return;
 	}
@@ -459,7 +459,7 @@ void krusty_balloon_chase(struct object *object)
 	}
 	krusty_balloon_aim(object);
 	leftover_y = krusty_balloon_speeds_by_rank_ADDRESS;
-	heading = ((uint32_t)object->krusty_balloon.direction << 8) | krusty_balloon_speeds_by_rank[ram.rank >> 1];
+	heading = (object->krusty_balloon.direction << 8) | krusty_balloon_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 }
 
@@ -469,15 +469,15 @@ void krusty_balloon_attack(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = krusty_balloon_attack_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.step << 1))
+	switch (object->krusty_balloon.step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_attack_start(object);
 		return;
-	case 2:
+	case 1:
 		krusty_balloon_attack_hit(object);
 		return;
-	case 4:
+	case 2:
 		krusty_balloon_attack_end(object, step_handlers);
 		return;
 	}
@@ -550,21 +550,21 @@ void krusty_balloon_volley(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = krusty_balloon_volley_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.step << 1))
+	switch (object->krusty_balloon.step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_volley_take_position(object);
 		return;
-	case 2:
+	case 1:
 		krusty_balloon_volley_throw(object);
 		return;
-	case 4:
+	case 2:
 		krusty_balloon_volley_pause(object);
 		return;
-	case 6:
+	case 3:
 		krusty_balloon_volley_wait(object);
 		return;
-	case 8:
+	case 4:
 		krusty_balloon_volley_shrink(object, step_handlers);
 		return;
 	}
@@ -698,12 +698,12 @@ void krusty_balloon_volley_shrink(struct object *object, uint16_t step_handlers)
 /* Stomping (state 4): runs its step (field 28). */
 void krusty_balloon_stomping(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.step << 1))
+	switch (object->krusty_balloon.step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_stomp_land(object);
 		return;
-	case 2:
+	case 1:
 		krusty_balloon_stomp_bounce(object);
 		return;
 	}
@@ -746,12 +746,12 @@ void krusty_balloon_stomp_bounce(struct object *object)
 	uint16_t squash_handlers = 0;
 
 	squash_handlers = krusty_balloon_rebound_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->krusty_balloon.squash_step << 1))
+	switch (object->krusty_balloon.squash_step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_rebound(object);
 		return;
-	case 2:
+	case 1:
 		krusty_balloon_rebound_end(object, squash_handlers);
 		return;
 	}
@@ -843,7 +843,7 @@ void krusty_balloon_check_over_target(struct object *object, struct object **p_o
 					animation_number = 0u;
 					krusty_balloon_set_animation(object, animation_number);
 					other_object = OBJECT(krusty_balloon_quick_attack_chances_by_players_ADDRESS);
-					if (ram.random_number < krusty_balloon_quick_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] || (uint8_t)(object->krusty_balloon.last_attack_health - object->vitality) >= 0xCu)
+					if (ram.random_number < krusty_balloon_quick_attack_chances_by_players[(int8_t)(ram.player_count - 1u)] || (uint8_t)(object->krusty_balloon.last_attack_health - object->vitality) >= 0xCu)
 					{
 						object->krusty_balloon.last_attack_health = object->vitality;
 						chase_ended = 1u;
@@ -867,9 +867,9 @@ void krusty_balloon_set_animation(struct object *object, uint8_t animation_numbe
 	uint16_t kind_with_animation = 0;
 	uint32_t kind_halfword = 0;
 
-	kind_with_animation = krusty_balloon_animations[(int8_t)((uint8_t)((uint32_t)animation_number << 1)) / 2];
-	kind_halfword = ((uint32_t)(kind_with_animation >> 8) << 8) | (uint8_t)(kind_with_animation | 0x80u);
-	object->kind = (uint8_t)(kind_halfword >> 8u);
+	kind_with_animation = krusty_balloon_animations[(int8_t)(animation_number << 1) / 2];
+	kind_halfword = kind_with_animation | 0x80u;
+	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
 }
 
@@ -878,20 +878,20 @@ void krusty_balloon_set_hit_box(struct object *object, uint8_t box_number)
 {
 	uint16_t box_record = 0, damage_attack = 0, box_cursor = 0, width_depth = 0, box_cursor_2 = 0, height_dx = 0, dy_dz = 0;
 
-	box_record = krusty_balloon_hit_boxes_ADDRESS + (uint8_t)((((uint32_t)box_number << 1) << 1) << 1);
+	box_record = krusty_balloon_hit_boxes_ADDRESS + (uint8_t)(box_number << 3);
 	damage_attack = HIT_BOX(box_record)->damage_attack;
-	object->damage = (uint8_t)(damage_attack >> 8u);
+	object->damage = (uint8_t)(damage_attack >> 8);
 	object->attack = (uint8_t)damage_attack;
 	box_cursor = box_record + 2u;
 	width_depth = HIT_BOX(box_cursor - 0x2u)->width_depth;
-	object->box_width = (uint8_t)(width_depth >> 8u);
+	object->box_width = (uint8_t)(width_depth >> 8);
 	object->box_depth = (uint8_t)width_depth;
 	box_cursor_2 = box_cursor + 2u;
 	height_dx = HIT_BOX(box_cursor_2 - 0x4u)->height_dx;
-	object->box_height = (uint8_t)(height_dx >> 8u);
+	object->box_height = (uint8_t)(height_dx >> 8);
 	object->box_dx = (uint8_t)height_dx;
 	dy_dz = HIT_BOX(box_cursor_2 - 0x4u)->dy_dz;
-	object->box_dy = (uint8_t)(dy_dz >> 8u);
+	object->box_dy = (uint8_t)(dy_dz >> 8);
 	object->box_dz = (uint8_t)dy_dz;
 }
 
@@ -913,7 +913,7 @@ void krusty_balloon_aim(struct object *object)
 	aim_direction = vector_direction_to_offset(object, target_player, aim_direction);
 	object->krusty_balloon.direction = aim_direction >> 8;
 	direction = vector_direction_to(object, target_player);
-	object->target_dy = (object->target_dy & 0xFFu) | ((direction >> 8 & 0xFFu) << 8u);
+	object->target_dy = (object->target_dy & 0xFFu) | ((direction >> 8 & 0xFFu) << 8);
 }
 
 /* Keeps its target (field 2B) for 40 frames, then takes the one the search gives; without one in play
@@ -979,8 +979,8 @@ uint32_t krusty_balloon_throw(struct object *object, uint8_t side)
 	shot->y = balloon_y;
 	z = object->z;
 	shot->z = z;
-	shot->action_step = (uint8_t)(ADDRESS(object) >> 8u);
-	shot->behaviour = (shot->behaviour & 0xFFu) | ((ADDRESS(object) & 0xFFu) << 8u);
+	shot->action_step = (uint8_t)(ADDRESS(object) >> 8);
+	shot->behaviour = (shot->behaviour & 0xFFu) | ((ADDRESS(object) & 0xFFu) << 8);
 	shot->shadow_player = 2u;
 	saved_shot = shot;
 	object = shot;
@@ -993,15 +993,15 @@ uint32_t krusty_balloon_throw(struct object *object, uint8_t side)
 	object_2->z_speed = 0x280;
 	side_index = saved_side;
 	carry = (int8_t)side_index < 0;
-	switch ((int8_t)(uint8_t)((uint32_t)side_index << 1))
+	switch (side_index & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_throw_right(object_2, carry);
 		break;
-	case 2:
+	case 1:
 		krusty_balloon_throw_spread(object_2, carry);
 		break;
-	case 4:
+	case 2:
 		krusty_balloon_throw_left(object_2, carry);
 		break;
 	}
@@ -1032,9 +1032,9 @@ void krusty_balloon_throw_spread(struct object *object, uint32_t side_high_bit)
 	uint16_t signed_random = 0, spread_x_speed = 0, spread_y_speed = 0;
 
 	signed_random = (int8_t)ram.random_number;
-	spread_x_speed = (((uint32_t)(uint8_t)((uint32_t)(signed_random >> 8) << 1) << 8) | (uint8_t)(((uint32_t)(uint8_t)signed_random << 1) | side_high_bit)) + object->x_speed;
+	spread_x_speed = (((uint8_t)((signed_random >> 8) << 1) << 8) | (uint8_t)(((uint8_t)signed_random << 1) | side_high_bit)) + object->x_speed;
 	object->x_speed = spread_x_speed;
-	spread_y_speed = 0u - (((uint32_t)(krusty_balloon_throw_z_speeds[ram.random_number & 7u] >> 8) << 8) | ram.random_number);
+	spread_y_speed = 0u - ((krusty_balloon_throw_z_speeds[ram.random_number & 7u] & ~0xFFu) | ram.random_number);
 	object->y_speed = spread_y_speed;
 	leftover_y = krusty_balloon_throw_z_speeds_ADDRESS;
 }
@@ -1044,18 +1044,18 @@ uint32_t krusty_balloon_wobble(struct object *balloon)
 {
 	uint32_t squash_done = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)balloon->krusty_balloon.squash_step << 1))
+	switch (balloon->krusty_balloon.squash_step & 0x7Fu)
 	{
 	case 0:
 		krusty_balloon_wobble_widen(balloon);
 		break;
-	case 2:
+	case 1:
 		krusty_balloon_wobble_narrow(balloon);
 		break;
-	case 4:
+	case 2:
 		krusty_balloon_wobble_stretch(balloon);
 		break;
-	case 6:
+	case 3:
 		krusty_balloon_wobble_restore(balloon);
 		break;
 	}
@@ -1182,7 +1182,7 @@ void krusty_balloon_hit(struct object *object)
 	box_number = 0u;
 	krusty_balloon_set_hit_box(object, box_number);
 	palette_job = krusty_balloon_beaten_health_by_players_ADDRESS;
-	if (object->vitality <= krusty_balloon_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
+	if (object->vitality <= krusty_balloon_beaten_health_by_players[(int8_t)(ram.player_count - 1u)])
 	{
 		object->z_speed = 0x300;
 		own_x = object->x;
@@ -1201,7 +1201,7 @@ void krusty_balloon_hit(struct object *object)
 	if (object->hit != 0x13u)
 	{
 		object->krusty_balloon.hits++;
-		if (object->krusty_balloon.hits < krusty_balloon_hit_limits_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
+		if (object->krusty_balloon.hits < krusty_balloon_hit_limits_by_players[(int8_t)(ram.player_count - 1u)])
 		{
 			object->x_speed = 0;
 			object->y_speed = 0;
@@ -1220,7 +1220,7 @@ void krusty_balloon_hit(struct object *object)
 		object->x_speed = 0x600;
 		screen_x = object->x;
 		if ((int16_t)screen_x > 0xE0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 		object->y_speed = 0x600;
 		object->z_speed = 0x600;
 		object->state = 3u;
@@ -1253,7 +1253,7 @@ void krusty_balloon_stomp(struct object *object, struct object *target)
 	find_nearest_player(object, &target, &ignored16, &player_found);
 	direction = vector_direction_to(object, target);
 	angle = (uint8_t)(direction >> 8);
-	direction_and_speed = ((uint32_t)angle << 8) | 0xC0u;
+	direction_and_speed = (angle << 8) | 0xC0u;
 	vector_set_speed_by_direction(object, direction_and_speed);
 	object->z_speed = -0x400;
 	object->state = 4u;
@@ -1309,7 +1309,7 @@ void krusty_balloon_keep_in_arena_y(struct object *object)
 	uint32_t moved_y = 0, moved_screen_y = 0;
 
 	state = object->state;
-	state_word = (uint32_t)state << 8;
+	state_word = state << 8;
 	if (state != 0u && state_word >> 8 != 3u)
 	{
 		moved_y = (((uint32_t)object->y << 8) | object->y_fraction) + object->y_speed;
@@ -1372,7 +1372,7 @@ void krusty_balloon_shot_drift(struct object *object)
 	object->x_speed = 0x80;
 	shot_address = ADDRESS(object);
 	if (((shot_address + (uint8_t)ram.frame_count) & 0x20u) == 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->z_speed = -0x40;
 	shot_timer = object->krusty_balloon_shot.shot_timer;
 	object->krusty_balloon_shot.shot_timer = shot_timer - 1u;

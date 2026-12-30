@@ -41,12 +41,12 @@ struct object *boss_ball_setup(struct object *object)
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
 	start = object_1a_launches_ADDRESS + (uint8_t)((ram.random_number & 3u) << 1);
-	object->x_speed = (uint32_t)LAUNCH(start)->speed << 8;
+	object->x_speed = LAUNCH(start)->speed << 8;
 	object->timer = LAUNCH(start)->time;
 	object->boss_ball.heading = 0u;
 	if ((object->attributes & 0x40u) != 0u)
 	{
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 		object->boss_ball.heading = 0x80u;
 	}
 	command = 0x1D00u;
@@ -118,7 +118,7 @@ struct object *boss_ball_home_in(struct object *object, struct object *child)
 	{
 		object->timer = 0x40u;
 		target_player = OBJECT(object->target);
-		heading = ((uint32_t)object->target_direction << 8) | 0x80u;
+		heading = (object->target_direction << 8) | 0x80u;
 		vector_set_speed_by_direction(object, heading);
 		object->state++;
 		return boss_ball_land(object, target_player);
@@ -139,7 +139,7 @@ struct object *boss_ball_home_in(struct object *object, struct object *child)
 	}
 	heading_2 = object->boss_ball.heading + object->boss_ball.turn;
 	object->boss_ball.heading = heading_2;
-	heading = ((uint32_t)heading_2 << 8) | 0x40u;
+	heading = (heading_2 << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
 	return child;
 }
@@ -250,8 +250,8 @@ struct object *dreamland_boss_shadow_follow(struct object *object)
 	boss = OBJECT(object->dreamland_boss.chain);
 	if (boss->state != 0xAu)
 	{
-		object->x_speed = (uint32_t)(uint8_t)(boss->x - object->x) << 8;
-		object->y_speed = (uint32_t)(uint8_t)(boss->y - object->y) << 8;
+		object->x_speed = (uint8_t)(boss->x - object->x) << 8;
+		object->y_speed = (uint8_t)(boss->y - object->y) << 8;
 		return boss;
 	}
 	object->flags = 0u;
@@ -333,15 +333,15 @@ struct object *dreamland_boss_chain_follow_facing(struct object *object)
 /* The chain's piece bursting, by field 29. */
 void dreamland_boss_chain_pop(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_chain_pop_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_chain_pop_next(object);
 		break;
-	case 4:
+	case 2:
 		dreamland_boss_chain_pop_end(object);
 		break;
 	}
@@ -441,8 +441,8 @@ void dreamland_boss_chain_setup(struct object *object)
 			piece = OBJECT(ram.chain_head_link);
 			piece_type = 0xFEu;
 			piece_state = 0u;
-			type_halfword = ((uint32_t)piece_type << 8) | piece_state;
-			piece->type = (uint8_t)(type_halfword >> 8u);
+			type_halfword = (piece_type << 8) | piece_state;
+			piece->type = (uint8_t)(type_halfword >> 8);
 			piece->state = (uint8_t)type_halfword;
 			object->dreamland_boss_chain.lead_attributes = 0u;
 			previous_x = previous_piece->x;
@@ -474,8 +474,8 @@ void dreamland_boss_chain_setup(struct object *object)
 			{
 				piece_type = 0xFFu;
 				piece_state = 2u;
-				type_halfword_2 = ((uint32_t)piece_type << 8) | piece_state;
-				piece->type = (uint8_t)(type_halfword_2 >> 8u);
+				type_halfword_2 = (piece_type << 8) | piece_state;
+				piece->type = (uint8_t)(type_halfword_2 >> 8);
 				piece->state = (uint8_t)type_halfword_2;
 				object->dreamland_boss_chain.lead_attributes = 0u;
 				previous_x = previous_piece->x;
@@ -535,15 +535,15 @@ void dreamland_boss_chain_lead(struct object *object)
 
 	object->dreamland_boss_chain.lead_attributes = object->attributes;
 	next_link = OBJECT(object->dreamland_boss_chain.next_link);
-	direction_and_distance = (((uint32_t)object->dreamland_boss_chain.next_direction << 8u) | object->dreamland_boss_chain.next_distance);
+	direction_and_distance = ((object->dreamland_boss_chain.next_direction << 8) | object->dreamland_boss_chain.next_distance);
 	next_link->dreamland_boss_chain.queued_direction = direction_and_distance >> 8;
-	direction_and_distance = (direction_and_distance & 0xFFu) | ((uint32_t)object->dreamland_boss_chain.direction << 8);
+	direction_and_distance = (direction_and_distance & 0xFFu) | (object->dreamland_boss_chain.direction << 8);
 	chain_link_offset(direction_and_distance);
 	object->dreamland_boss_chain.next_dx = ram.chain_link_dx;
 	object->dreamland_boss_chain.next_dz = ram.chain_link_dz;
-	next_link->x_speed = (uint32_t)(uint8_t)(object->x + ram.chain_link_dx - next_link->x) << 8;
-	next_link->y_speed = (uint32_t)(uint8_t)(object->y - 2u - next_link->y) << 8;
-	next_link->z_speed = (uint32_t)(uint8_t)(object->z + ram.chain_link_dz - next_link->z) << 8;
+	next_link->x_speed = (uint8_t)(object->x + ram.chain_link_dx - next_link->x) << 8;
+	next_link->y_speed = (uint8_t)(object->y - 2u - next_link->y) << 8;
+	next_link->z_speed = (uint8_t)(object->z + ram.chain_link_dz - next_link->z) << 8;
 	object->dreamland_boss_chain.direction = object->dreamland_boss_chain.next_direction;
 	object->dreamland_boss_chain.next_direction = object->dreamland_boss_chain.queued_direction;
 	dreamland_boss_chain_stay_at_holder(object);
@@ -580,9 +580,9 @@ void dreamland_boss_chain_stay_at_holder(struct object *object)
 
 	holder = OBJECT(object->target);
 	dreamland_boss_chain_shift_offset(holder);
-	object->x_speed = (uint32_t)(uint8_t)(holder->x + ram.dreamland_chain_x_offset - object->x) << 8;
-	object->y_speed = (uint32_t)(uint8_t)(holder->y - 2u - object->y) << 8;
-	object->z_speed = (uint32_t)(uint8_t)(holder->z + 0x30u - object->z) << 8;
+	object->x_speed = (uint8_t)(holder->x + ram.dreamland_chain_x_offset - object->x) << 8;
+	object->y_speed = (uint8_t)(holder->y - 2u - object->y) << 8;
+	object->z_speed = (uint8_t)(holder->z + 0x30u - object->z) << 8;
 }
 
 /* Sets a link of the chain up with its animation and its hit box's height from object_1a_chain_links. */
@@ -596,7 +596,7 @@ void dreamland_boss_chain_link_setup(struct object *object)
 	object->flags = 0x80u;
 	object->enemy_class = -1;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
-	animation = (((uint32_t)object_1a_chain_links[(int8_t)((uint32_t)object->parameter << 1) / 2].animation << 8u) | (uint8_t)object_1a_chain_links[(int8_t)((uint32_t)object->parameter << 1) / 2].box_y_offset);
+	animation = ((object_1a_chain_links[(int8_t)(object->parameter << 1) / 2].animation << 8) | (uint8_t)object_1a_chain_links[(int8_t)(object->parameter << 1) / 2].box_y_offset);
 	object->animation = animation >> 8;
 	object->box_dy = animation;
 	object->state++;
@@ -622,17 +622,17 @@ void dreamland_boss_chain_link_follow(struct object *object)
 
 	previous_link = OBJECT(object->dreamland_boss_chain.previous_link);
 	next_link = OBJECT(object->dreamland_boss_chain.next_link);
-	next_link->x_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)object->x + object->dreamland_boss_chain.next_dx) - next_link->x) << 8;
+	next_link->x_speed = (uint8_t)((uint8_t)((uint8_t)object->x + object->dreamland_boss_chain.next_dx) - next_link->x) << 8;
 	next_dx = previous_link->dreamland_boss_chain.next_dx;
 	object->dreamland_boss_chain.next_dx = next_dx;
-	next_link->y_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)object->y - 2u) - next_link->y) << 8;
-	next_link->z_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)object->z + object->dreamland_boss_chain.next_dz) - next_link->z) << 8;
+	next_link->y_speed = (uint8_t)((uint8_t)((uint8_t)object->y - 2u) - next_link->y) << 8;
+	next_link->z_speed = (uint8_t)((uint8_t)((uint8_t)object->z + object->dreamland_boss_chain.next_dz) - next_link->z) << 8;
 	next_dz = previous_link->dreamland_boss_chain.next_dz;
 	object->dreamland_boss_chain.next_dz = next_dz;
 	previous_link = OBJECT(object->dreamland_boss_chain.previous_link);
 	direction = object->dreamland_boss_chain.next_direction;
 	if ((previous_link->attributes & object->attributes) == 0u)
-		direction = 0u - direction;
+		direction = -direction;
 	object->dreamland_boss_chain.direction = direction;
 	object->attributes = previous_link->dreamland_boss_chain.lead_attributes;
 	object->dreamland_boss_chain.next_direction = object->dreamland_boss_chain.queued_direction;
@@ -660,7 +660,7 @@ void dreamland_boss_chain_head_setup(struct object *object)
 	object->enemy_class = -1;
 	object->dreamland_boss_chain_head.path_loops = 2u;
 	object->dreamland_boss_chain_head.path = 0x79F3u;
-	object->box_dy = object_1a_chain_links[(int8_t)((uint32_t)object->parameter << 1) / 2].box_y_offset;
+	object->box_dy = object_1a_chain_links[(int8_t)(object->parameter << 1) / 2].box_y_offset;
 	object->dreamland_boss_chain_head.path_wait = 4u;
 	holder = OBJECT(object->target);
 	object->dreamland_boss_chain_head.holder_attributes = holder->attributes;
@@ -691,19 +691,19 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 	step_address = object->dreamland_boss_chain_head.path;
 	path_step = step_address + 2u;
 	leftover_y = path_step;
-	step_word = (((uint32_t)(uint8_t)PATH_STEP(step_address)->direction << 8u) | PATH_STEP(step_address)->speed);
+	step_word = (((uint8_t)PATH_STEP(step_address)->direction << 8) | PATH_STEP(step_address)->speed);
 	direction = (uint8_t)(step_word >> 8);
 	distance = (uint8_t)step_word;
-	if ((uint16_t)(((uint32_t)direction << 8) | distance) != 0xFFFFu)
+	if (((direction << 8) | distance) != 0xFFFFu)
 	{
 		ram.path_distance = distance;
 		holder = OBJECT(object->target);
 		if ((holder->attributes & 0x40u) == 0u)
-			direction = 0u - direction;
+			direction = -direction;
 		direction += 0x40u;
 		chain_base = OBJECT(object->dreamland_boss_chain_head.chain_base);
-		next_direction_halfword = ((uint32_t)direction << 8) | ram.path_distance;
-		chain_base->dreamland_boss_chain.next_direction = (uint8_t)(next_direction_halfword >> 8u);
+		next_direction_halfword = (direction << 8) | ram.path_distance;
+		chain_base->dreamland_boss_chain.next_direction = (uint8_t)(next_direction_halfword >> 8);
 		chain_base->dreamland_boss_chain.next_distance = (uint8_t)next_direction_halfword;
 		chain_base->dreamland_boss_chain.queued_direction = direction;
 		object->dreamland_boss_chain_head.path = path_step;
@@ -712,26 +712,26 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 	path_loops = object->dreamland_boss_chain_head.path_loops;
 	object->dreamland_boss_chain_head.path_loops = path_loops - 1u;
 	if (path_loops != 1u)
-		loop_path = (((uint32_t)(uint8_t)PATH_STEP(path_step)->direction << 8u) | PATH_STEP(path_step)->speed);
+		loop_path = (((uint8_t)PATH_STEP(path_step)->direction << 8) | PATH_STEP(path_step)->speed);
 	else
 	{
 		object->dreamland_boss_chain_head.path_loops = PATH_STEP(path_step + 0x4u)->direction;
-		loop_path = (((uint32_t)(uint8_t)PATH_STEP(path_step + 0x2u)->direction << 8u) | PATH_STEP(path_step + 0x2u)->speed);
+		loop_path = (((uint8_t)PATH_STEP(path_step + 0x2u)->direction << 8) | PATH_STEP(path_step + 0x2u)->speed);
 	}
 	loop_step_address = loop_path;
 	path_step = loop_step_address + 2u;
 	leftover_y = path_step;
-	loop_step_word = (((uint32_t)(uint8_t)PATH_STEP(loop_step_address)->direction << 8u) | PATH_STEP(loop_step_address)->speed);
+	loop_step_word = (((uint8_t)PATH_STEP(loop_step_address)->direction << 8) | PATH_STEP(loop_step_address)->speed);
 	direction = (uint8_t)(loop_step_word >> 8);
 	distance = (uint8_t)loop_step_word;
 	ram.path_distance = distance;
 	holder = OBJECT(object->target);
 	if ((holder->attributes & 0x40u) == 0u)
-		direction = 0u - direction;
+		direction = -direction;
 	direction += 0x40u;
 	chain_base = OBJECT(object->dreamland_boss_chain_head.chain_base);
-	next_direction_halfword_2 = ((uint32_t)direction << 8) | ram.path_distance;
-	chain_base->dreamland_boss_chain.next_direction = (uint8_t)(next_direction_halfword_2 >> 8u);
+	next_direction_halfword_2 = (direction << 8) | ram.path_distance;
+	chain_base->dreamland_boss_chain.next_direction = (uint8_t)(next_direction_halfword_2 >> 8);
 	chain_base->dreamland_boss_chain.next_distance = (uint8_t)next_direction_halfword_2;
 	chain_base->dreamland_boss_chain.queued_direction = direction;
 	object->dreamland_boss_chain_head.path = path_step;
@@ -749,10 +749,10 @@ void dreamland_boss_chain_head_choose_lash(struct object *object)
 	object->dreamland_boss_chain_head.lash_index--;
 	path_choice = object_1a_path_choices[object->dreamland_boss_chain_head.lash_index & 7u];
 	ram.lash_number = path_choice;
-	start = object_1a_path_starts_ADDRESS + (int8_t)(((uint32_t)path_choice << 1) << 1);
+	start = object_1a_path_starts_ADDRESS + (int8_t)(path_choice << 2);
 	path = PATH_START(start)->path;
 	object->dreamland_boss_chain_head.path = path;
-	count_3b = (((uint32_t)PATH_START(start)->count_3b << 8u) | PATH_START(start)->count_3a);
+	count_3b = ((PATH_START(start)->count_3b << 8) | PATH_START(start)->count_3a);
 	object->timer = count_3b >> 8;
 	object->dreamland_boss_chain_head.lash_time = count_3b;
 	object->dreamland_boss_chain_head.sound_time = object_1a_path_times[(int8_t)ram.lash_number];
@@ -877,11 +877,11 @@ void chain_link_offset(uint16_t direction_and_distance)
 
 	direction = (uint8_t)(direction_and_distance >> 8);
 	distance = (uint8_t)direction_and_distance;
-	ram.chain_direction_and_distance = ((uint32_t)direction << 8) | distance;
+	ram.chain_direction_and_distance = (direction << 8) | distance;
 	direction &= 0x3Fu;
 	ram.chain_quarter_direction = direction;
 	ram.chain_link_dx_low = (uint16_t)((uint32_t)object_1a_sines[direction] * distance) >> 8;
-	ram.chain_link_dz_low = (uint16_t)((uint32_t)object_1a_sines[(int8_t)((uint8_t)(0x3Fu - ram.chain_quarter_direction))] * ram.chain_distance) >> 8;
+	ram.chain_link_dz_low = (uint16_t)((uint32_t)object_1a_sines[(int8_t)(0x3Fu - ram.chain_quarter_direction)] * ram.chain_distance) >> 8;
 	ram.chain_link_dx_high = 0u;
 	ram.chain_link_dz_high = 0u;
 	if ((ram.chain_direction & 0x40u) != 0u)
@@ -891,9 +891,9 @@ void chain_link_offset(uint16_t direction_and_distance)
 		ram.chain_link_dx_low = distance;
 	}
 	if ((int8_t)ram.chain_direction < 0)
-		ram.chain_link_dz = 0u - ram.chain_link_dz;
+		ram.chain_link_dz = -ram.chain_link_dz;
 	quarter = ram.chain_direction & 0xC0u;
 	direction = quarter;
 	if (quarter != 0u && direction != 0xC0u)
-		ram.chain_link_dx = 0u - ram.chain_link_dx;
+		ram.chain_link_dx = -ram.chain_link_dx;
 }

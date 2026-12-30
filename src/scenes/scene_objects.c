@@ -23,21 +23,21 @@ struct object *scene_put_placement(uint16_t default_object, uint8_t record_numbe
 
 	value_low = record_number;
 	shifted_bit = (int8_t)value_low < 0;
-	value_low = (uint32_t)value_low << 1;
+	value_low <<= 1;
 	value_high = shifted_bit;
 	shifted_bit = (int8_t)value_low < 0;
-	value_low = (uint32_t)value_low << 1;
-	value_high = (uint8_t)(((uint32_t)value_high << 1) | shifted_bit);
+	value_low <<= 1;
+	value_high = (uint8_t)((value_high << 1) | shifted_bit);
 	shifted_bit = (int8_t)value_low < 0;
-	placement_record = object_12_placements_ADDRESS + (((((uint32_t)value_high << 1) | shifted_bit) << 8) | (uint8_t)((uint32_t)value_low << 1));
+	placement_record = object_12_placements_ADDRESS + ((((value_high << 1) | shifted_bit) << 8) | (uint8_t)(value_low << 1));
 	place = placement_record + 2u;
 	object = OBJECT(PLACEMENT(placement_record)->object);
 	if (ADDRESS(object) == 0xFFFFu)
 		object = OBJECT(default_object);
 	object->flags = 0x80u;
 	kind = PLACEMENT(place - 0x2u)->kind;
-	kind_halfword = ((uint32_t)(kind >> 8) << 8) | (uint8_t)(kind | 0x80u);
-	object->kind = (uint8_t)(kind_halfword >> 8u);
+	kind_halfword = kind | 0x80u;
+	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
 	x_at = place + 2u;
 	placement = x_at + 2u;
@@ -69,7 +69,7 @@ void blank_absent_player(uint16_t player_and_blank)
 	colour_at = tile_at + 1u;
 	colour = PLAYER_BLANK(colour_at - 0x3u)->colour;
 	saved_tile_or_colour = PLAYER_BLANK(tile_at - 0x2u)->tile;
-	place = PLAYER_BLANK(colour_at + (int8_t)((uint32_t)ram.blank_player << 1) - 0x3u)->marge_place;
+	place = PLAYER_BLANK(colour_at + (int8_t)(ram.blank_player << 1) - 0x3u)->marge_place;
 	tile = saved_tile_or_colour;
 	do
 	{

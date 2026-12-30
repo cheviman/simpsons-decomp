@@ -49,8 +49,8 @@ void high_scores_show_first(void)
 	entry = ADDRESS(&ram.high_scores);
 	first_place = 1u;
 	high_scores_print_entries(entry, first_place);
-	wait_left = (uint8_t)(ram.scene_timer >> 8u);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.scene_timer >> 8);
+	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	io_write8(tile_chip_scroll_control, 3u);
@@ -72,8 +72,8 @@ void high_scores_wave_out(void)
 	uint16_t wave_product = 0, row_scroll = 0;
 	struct word_variable *row_scroll_at = NULL;
 
-	wait_left = (uint8_t)(ram.scene_timer >> 8u);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.scene_timer >> 8);
+	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		command = 0u;
@@ -94,7 +94,7 @@ void high_scores_wave_out(void)
 		wave = (uint8_t)row_scroll;
 		row_scroll_at = line_scroll;
 		line_scroll = AFTER(row_scroll_at, 1);
-		row_scroll_at->value = ((uint32_t)(row_scroll >> 8) << 8) | wave;
+		row_scroll_at->value = (row_scroll & ~0xFFu) | wave;
 		ram.table_wave_offset = wave;
 		rows_left = ram.wave_lines_left;
 		ram.wave_lines_left = rows_left - 1u;
@@ -128,8 +128,8 @@ void high_scores_show_second(void)
 	entry = ADDRESS(&ram.high_scores) + 0x28u;
 	first_place = 6u;
 	high_scores_print_entries(entry, first_place);
-	wait_left = (uint8_t)(ram.scene_timer >> 8u);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.scene_timer >> 8);
+	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	io_write8(tile_chip_scroll_control, 3u);
@@ -160,8 +160,8 @@ void high_scores_end(void)
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
-	wait_left = (uint8_t)(ram.scene_timer >> 8u);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.scene_timer >> 8);
+	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);
@@ -192,17 +192,17 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 	do
 	{
 		saved_entry = entry;
-		place_tens = (((ram.table_place >> 1) >> 1) >> 1) >> 1;
+		place_tens = ram.table_place >> 4;
 		tens = place_tens;
 		if (place_tens != 0u)
 		{
-			letter_and_colour = (uint32_t)(uint8_t)(tens + 0x30u) << 8;
+			letter_and_colour = (uint8_t)(tens + 0x30u) << 8;
 			sprite = print_sprite_letter(sprite, letter_and_colour);
 		}
 		place_tens_x = ram.sprite_text_x;
 		x_after_tens = place_tens_x + 0x10u;
 		ram.sprite_text_x = x_after_tens;
-		letter_and_colour = (uint32_t)(uint8_t)((ram.table_place & 0xFu) + 0x30u) << 8;
+		letter_and_colour = (uint8_t)((ram.table_place & 0xFu) + 0x30u) << 8;
 		sprite = print_sprite_letter(sprite, letter_and_colour);
 		ram.table_characters_left = 3u;
 		ram.sprite_text_x = 0xB8u;
@@ -210,7 +210,7 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		{
 			initial_at = entry;
 			entry = initial_at + 1u;
-			letter_and_colour = (uint32_t)mem_read8(initial_at) << 8;
+			letter_and_colour = mem_read8(initial_at) << 8;
 			sprite = print_sprite_letter(sprite, letter_and_colour);
 			initial_x = ram.sprite_text_x;
 			x_after_initial = initial_x + 0x10u;
@@ -226,9 +226,9 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		ram.table_digit_shown = 0u;
 		do
 		{
-			if (ram.table_digit_shown != 0u || ram.table_characters_left == 1u || (((uint16_t)((uint32_t)(kept_digits >> 8) << 8) >> 8) & ~0xFu) != 0u)
+			if (ram.table_digit_shown != 0u || ram.table_characters_left == 1u || (((kept_digits & ~0xFFu) >> 8) & ~0xFu) != 0u)
 			{
-				letter_and_colour = (uint32_t)(uint8_t)((((((kept_digits >> 8) >> 1) >> 1) >> 1) >> 1) + 0x30u) << 8;
+				letter_and_colour = (uint8_t)((kept_digits >> 12) + 0x30u) << 8;
 				sprite = print_sprite_letter(sprite, letter_and_colour);
 				ram.table_digit_shown++;
 			}
@@ -244,10 +244,10 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		kept_icon = mem_read8(entry_icon);
 		icons = high_score_icons_ADDRESS;
 		saved_sprite = ADDRESS(sprite);
-		icon_frame = ((((uint8_t)((saved_sprite >> 3) + (uint8_t)ram.frame_count) >> 1) >> 1) >> 1) >> 1;
+		icon_frame = (uint8_t)((saved_sprite >> 3) + (uint8_t)ram.frame_count) >> 4;
 		if ((icon_frame & 4u) == 0u)
 			icon_frame = 0u;
-		letter_and_colour = (uint32_t)(uint8_t)((icon_frame & 3u) + HIGH_SCORE_ICON(icons + (int8_t)kept_icon)) << 8;
+		letter_and_colour = (uint8_t)((icon_frame & 3u) + HIGH_SCORE_ICON(icons + (int8_t)kept_icon)) << 8;
 		sprite = print_sprite_letter(sprite, letter_and_colour);
 		ram.sprite_text_x = 0x88u;
 		entry_y = ram.sprite_text_y;
@@ -268,7 +268,7 @@ struct sprite_entry *print_sprite_letter(struct sprite_entry *sprite, uint16_t l
 	uint8_t saved_colour = 0;
 
 	saved_colour = (uint8_t)letter_and_colour;
-	ram.sprite_text_code = ((uint32_t)sprite_font_code_high[0] << 8) | sprite_font_codes[(int8_t)((uint8_t)((letter_and_colour >> 8) - 0x30u))];
+	ram.sprite_text_code = (sprite_font_code_high[0] << 8) | sprite_font_codes[(int8_t)((letter_and_colour >> 8) - 0x30u)];
 	colour = saved_colour;
 	sprite = put_sprite(sprite, colour);
 	return sprite;
@@ -280,7 +280,7 @@ void unused_print_sprite_code(uint16_t sprite_codes, struct sprite_entry *sprite
 	uint16_t colour = 0;
 	uint16_t sprite_code = 0;
 
-	sprite_code = SPRITE_CODE(sprite_codes + (int8_t)((uint32_t)ram.sprite_code_index << 1));
+	sprite_code = SPRITE_CODE(sprite_codes + (int8_t)(ram.sprite_code_index << 1));
 	ram.sprite_text_code = sprite_code;
 	colour = 0xFu;
 	put_sprite(sprite, colour);
@@ -318,18 +318,18 @@ struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour)
 /* The attract's high score step, by mode_phase */
 void attract_high_scores(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
 		high_scores_start(controls_port);
 		return;
-	case 2:
+	case 1:
 		high_scores_draw_background();
 		return;
-	case 4:
+	case 2:
 		high_scores_show(controls_port);
 		return;
-	case 6:
+	case 3:
 		high_scores_close(controls_port);
 		return;
 	}
@@ -385,28 +385,28 @@ void high_scores_show(uint16_t palette_job)
 {
 	ram.window_bank = 0x11u;
 	set_lines(ram.window_bank);
-	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
+	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
 		high_scores_set_up();
 		return;
-	case 2:
+	case 1:
 		high_scores_show_first();
 		return;
-	case 4:
-	case 10:
+	case 2:
+	case 5:
 		high_scores_wave_out();
 		return;
-	case 6:
+	case 3:
 		high_scores_clear_sprites();
 		return;
-	case 8:
+	case 4:
 		high_scores_show_second();
 		return;
-	case 12:
+	case 6:
 		high_scores_fade_out(palette_job);
 		return;
-	case 14:
+	case 7:
 		high_scores_end();
 		return;
 	}

@@ -45,11 +45,11 @@ void flying_saxophone_setup(struct object *object)
 	object->floor_z = 0u;
 	variant = object->parameter;
 	object->flying_saxophone.sweep_way = flying_saxophone_sweep_ways[(int8_t)variant];
-	object->flying_saxophone.heading = (object->flying_saxophone.heading & 0xFFu) | ((flying_saxophone_headings[(int8_t)variant] & 0xFFu) << 8u);
+	object->flying_saxophone.heading = (object->flying_saxophone.heading & 0xFFu) | ((flying_saxophone_headings[(int8_t)variant] & 0xFFu) << 8);
 	object->flying_saxophone.sweep_rate = flying_saxophone_sweep_rates[(int8_t)variant];
-	descent_slowdown_value = flying_saxophone_descent_slowdowns[(int8_t)((uint8_t)((uint32_t)variant << 1)) / 2];
+	descent_slowdown_value = flying_saxophone_descent_slowdowns[(int8_t)(variant << 1) / 2];
 	object->flying_saxophone.descent_slowdown = descent_slowdown_value;
-	descent_speed = flying_saxophone_descent_y_speeds[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+	descent_speed = flying_saxophone_descent_y_speeds[(int8_t)(object->parameter << 1) / 2];
 	object->flying_saxophone.descent_y_speed = descent_speed;
 	object->attributes = 0x20u;
 	object->x = 0xE0u;
@@ -66,21 +66,21 @@ void flying_saxophone_setup(struct object *object)
 /* The flyer's way in, by its action_step. */
 void flying_saxophone_come_in(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		flying_saxophone_leap_in(object);
 		return;
-	case 2:
+	case 1:
 		flying_saxophone_descend(object);
 		return;
-	case 4:
+	case 2:
 		flying_saxophone_hover(object);
 		return;
-	case 6:
+	case 3:
 		flying_saxophone_rise(object);
 		return;
-	case 8:
+	case 4:
 		flying_saxophone_take_off(object);
 		return;
 	}
@@ -94,8 +94,8 @@ void flying_saxophone_leap_in(struct object *object)
 	uint32_t zoom_x_halfword = 0;
 
 	object->flags = 0x98u;
-	zoom_x_halfword = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) - 0x101u;
-	object->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+	zoom_x_halfword = ((object->zoom_x << 8) | object->zoom_y) - 0x101u;
+	object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 	object->zoom_y = (uint8_t)zoom_x_halfword;
 	object->x_speed -= 0x10u;
 	z_speed = object->z_speed - 0x10u;
@@ -114,12 +114,12 @@ void flying_saxophone_descend(struct object *object)
 {
 	uint16_t new_flags = 0, zoom_x = 0;
 
-	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) - 0x202u;
+	zoom_x = ((object->zoom_x << 8) | object->zoom_y) - 0x202u;
 	if (zoom_x < 0x4040u)
 		new_flags = 0x8800u;
 	else
 	{
-		object->zoom_x = (uint8_t)(zoom_x >> 8u);
+		object->zoom_x = (uint8_t)(zoom_x >> 8);
 		object->zoom_y = (uint8_t)zoom_x;
 		new_flags = 0x9800u;
 	}
@@ -298,12 +298,12 @@ void flying_saxophone_single_throw(struct object *object)
 /* The flyer's hit (step FF), by its action_step. */
 void flying_saxophone_hurt(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		flying_saxophone_hurt_start(object);
 		return;
-	case 2:
+	case 1:
 		flying_saxophone_hurt_shake(object);
 		return;
 	}
@@ -358,15 +358,15 @@ void flying_saxophone_hurt_shake(struct object *object)
 /* The beaten flyer (step FE), by its action_step. */
 void flying_saxophone_die(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		flying_saxophone_die_start(object);
 		return;
-	case 2:
+	case 1:
 		flying_saxophone_die_fall(object);
 		return;
-	case 4:
+	case 2:
 		flying_saxophone_die_end(object);
 		return;
 	}
@@ -418,7 +418,7 @@ void flying_saxophone_die_end(struct object *object)
    flying_saxophone_hurt_shakes. */
 void flying_saxophone_shake_height(struct object *object)
 {
-	object->z_speed = (uint32_t)(uint8_t)((uint8_t)(flying_saxophone_hurt_shakes[object->timer & 3u] + object->flying_saxophone.kept_height) - object->z) << 8;
+	object->z_speed = (uint8_t)((uint8_t)(flying_saxophone_hurt_shakes[object->timer & 3u] + object->flying_saxophone.kept_height) - object->z) << 8;
 }
 
 /* Steers the flyer around its player: sweeps its heading back and forth on its side of him, follows his
@@ -438,10 +438,10 @@ void flying_saxophone_steer(struct object *object)
 	{
 		if (object->flying_saxophone.sweep_way != 0u)
 		{
-			turn = 0u - object->flying_saxophone.sweep_rate;
+			turn = -object->flying_saxophone.sweep_rate;
 			new_heading = turn + object->flying_saxophone.heading;
 			heading_whole = (new_heading >> 8) & 0xFu;
-			object->flying_saxophone.heading = ((uint32_t)heading_whole << 8) | (uint8_t)new_heading;
+			object->flying_saxophone.heading = (heading_whole << 8) | (uint8_t)new_heading;
 			if (heading_whole == 0xCu)
 				object->flying_saxophone.sweep_way = ~object->flying_saxophone.sweep_way;
 		}
@@ -449,17 +449,17 @@ void flying_saxophone_steer(struct object *object)
 		{
 			right_heading_up = object->flying_saxophone.sweep_rate + object->flying_saxophone.heading;
 			heading_whole = (right_heading_up >> 8) & 0xFu;
-			object->flying_saxophone.heading = ((uint32_t)heading_whole << 8) | (uint8_t)right_heading_up;
+			object->flying_saxophone.heading = (heading_whole << 8) | (uint8_t)right_heading_up;
 			if (heading_whole == 4u)
 				object->flying_saxophone.sweep_way = ~object->flying_saxophone.sweep_way;
 		}
 	}
 	else if (object->flying_saxophone.sweep_way != 0u)
 	{
-		left_minus_rate = 0u - object->flying_saxophone.sweep_rate;
+		left_minus_rate = -object->flying_saxophone.sweep_rate;
 		left_heading_down = left_minus_rate + object->flying_saxophone.heading;
 		heading_whole = (left_heading_down >> 8) & 0xFu;
-		object->flying_saxophone.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_down;
+		object->flying_saxophone.heading = (heading_whole << 8) | (uint8_t)left_heading_down;
 		if (heading_whole == 4u)
 			object->flying_saxophone.sweep_way = ~object->flying_saxophone.sweep_way;
 	}
@@ -467,7 +467,7 @@ void flying_saxophone_steer(struct object *object)
 	{
 		left_heading_up = object->flying_saxophone.sweep_rate + object->flying_saxophone.heading;
 		heading_whole = (left_heading_up >> 8) & 0xFu;
-		object->flying_saxophone.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_up;
+		object->flying_saxophone.heading = (heading_whole << 8) | (uint8_t)left_heading_up;
 		if (heading_whole == 0xCu)
 			object->flying_saxophone.sweep_way = ~object->flying_saxophone.sweep_way;
 	}
@@ -477,56 +477,56 @@ void flying_saxophone_steer(struct object *object)
 	dy = flyer_y - target_player->y;
 	dy_high = (uint8_t)(dy >> 8);
 	ram.steer_dy_high = dy_high;
-	depth_difference = ((uint32_t)dy_high << 8) | (uint8_t)dy;
+	depth_difference = (dy_high << 8) | (uint8_t)dy;
 	depth_distance = depth_difference >> 15 ? 0u - depth_difference : depth_difference;
 	if (depth_distance >= 4u)
 	{
 		object->y_speed = 0x100;
 		if (ram.steer_dy_high >= 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 	}
 	goal_x = object->x;
 	if (goal_x < 0x40u)
 	{
 		goal_x_low = 0x40u;
-		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
+		object->x_speed = (uint8_t)(goal_x_low - object->x) << 8;
 		goal_y = object->y;
 		if (goal_y < 0x90u)
 		{
 			goal_y_low = 0x90u;
-			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+			object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 			return;
 		}
 		if (goal_y >= 0x100u)
 		{
 			goal_y_low = 0xFFu;
-			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+			object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 		}
 		return;
 	}
 	if (goal_x >= 0x180u)
 	{
 		goal_x_low = 0x7Fu;
-		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
+		object->x_speed = (uint8_t)(goal_x_low - object->x) << 8;
 	}
 	goal_y = object->y;
 	if (goal_y < 0x90u)
 	{
 		goal_y_low = 0x90u;
-		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+		object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 		return;
 	}
 	if (goal_y >= 0x100u)
 	{
 		goal_y_low = 0xFFu;
-		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+		object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 	}
 }
 
 /* Bobs the arriving flyer's height by flying_saxophone_bob_up. */
 void flying_saxophone_bob_in(struct object *object)
 {
-	object->z_speed = (uint32_t)(uint8_t)((uint8_t)(flying_saxophone_bob_up[(int8_t)(object->flying_saxophone.bob_phase)] + 0x40u) - object->z) << 8;
+	object->z_speed = (uint8_t)((uint8_t)(flying_saxophone_bob_up[(int8_t)(object->flying_saxophone.bob_phase)] + 0x40u) - object->z) << 8;
 	object->flying_saxophone.bob_phase = (object->flying_saxophone.bob_phase + 1u) & 0x1Fu;
 }
 
@@ -541,7 +541,7 @@ void flying_saxophone_bob(struct object *object)
 		heights = flying_saxophone_bob_up_ADDRESS;
 	else
 		heights = flying_saxophone_bob_down_ADDRESS;
-	object->z_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu)) + 0x40u) - object->z) << 8;
+	object->z_speed = (uint8_t)((uint8_t)((uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu)) + 0x40u) - object->z) << 8;
 	object->flying_saxophone.bob_phase++;
 }
 
@@ -551,7 +551,7 @@ void flying_saxophone_set_speeds(struct object *object)
 	uint16_t speeds = 0;
 	uint16_t x_speed = 0, y_speed = 0;
 
-	speeds = flying_saxophone_velocities_ADDRESS + (int8_t)(((uint32_t)(uint8_t)(object->flying_saxophone.heading >> 8u) << 1) << 1);
+	speeds = flying_saxophone_velocities_ADDRESS + (int8_t)((uint8_t)(object->flying_saxophone.heading >> 8) << 2);
 	x_speed = VELOCITY(speeds)->x_speed;
 	object->x_speed = x_speed;
 	y_speed = VELOCITY(speeds)->y_speed;
@@ -566,7 +566,7 @@ void flying_saxophone_choose_throw_wait(struct object *object)
 
 	roll = vector_next_random_byte(0u);
 	random_byte = (uint8_t)(roll >> 8);
-	object->timer = (uint8_t)(VELOCITY(flying_saxophone_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8u);
+	object->timer = (uint8_t)(VELOCITY(flying_saxophone_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8);
 }
 
 /* Sets the shot up with its animation by its state, thrown up with one of four x speeds at random. */
@@ -584,7 +584,7 @@ uint16_t flying_saxophone_shot_setup(struct object *object)
 	shot_x_speed = flying_saxophone_shot_speeds[ram.random_number & 3u];
 	object->x_speed = shot_x_speed;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->attributes = (object->attributes & 0x8Fu) | 0x50u;
 	object->floor_z = 0u;
 	object->state++;

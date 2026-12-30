@@ -168,7 +168,7 @@ void woman_in_apron_wander(struct object *object)
 	{
 		object->x_speed = -0x100;
 		if ((int8_t)ram.random_number >= 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 	{
@@ -193,7 +193,7 @@ uint16_t woman_in_apron_run_to_device(struct object *object)
 	device = OBJECT(object->woman_in_apron.device);
 	if (device->x <= object->x)
 	{
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 		object->blocked++;
 	}
 	object->animation = 0x81u;

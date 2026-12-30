@@ -14,21 +14,21 @@
 /* Runs stage 1's closing scene by its state: the police car comes in (Downtown). */
 void stage_1_end(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		stage_1_end_start();
 		return;
-	case 2:
+	case 1:
 		stage_1_end_put_police_car();
 		return;
-	case 4:
+	case 2:
 		stage_1_end_move_police_car();
 		return;
-	case 6:
+	case 3:
 		stage_1_end_wait();
 		return;
-	case 8:
+	case 4:
 		stage_1_end_car_sound();
 		return;
 	}
@@ -42,28 +42,28 @@ void stage_2_end(uint16_t controls_port)
 
 	ram.gauges_shown = 0u;
 	scene_steps = stage_2_end_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		scene_clear(controls_port);
 		return;
-	case 2:
+	case 1:
 		stage_2_end_set_up();
 		return;
-	case 4:
+	case 2:
 		stage_end_jump_away();
 		return;
-	case 6:
+	case 3:
 		stage_2_end_show_area_3();
 		return;
-	case 8:
+	case 4:
 		stage_2_end_put_players(scene_steps);
 		return;
-	case 10:
-	case 12:
+	case 5:
+	case 6:
 		stage_2_end_players_look_around(controls_port);
 		return;
-	case 14:
+	case 7:
 		scene_end();
 		return;
 	}
@@ -73,24 +73,24 @@ void stage_2_end(uint16_t controls_port)
 void stage_5_end(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		scene_clear(controls_port);
 		return;
-	case 2:
+	case 1:
 		stage_5_end_set_up(controls_port);
 		return;
-	case 4:
+	case 2:
 		stage_end_jump_away();
 		return;
-	case 6:
+	case 3:
 		stage_5_end_show_players(controls_port);
 		return;
-	case 8:
+	case 4:
 		stage_5_end_fade(controls_port);
 		return;
-	case 10:
+	case 5:
 		stage_5_end_finish();
 		return;
 	}
@@ -103,21 +103,21 @@ void post_bonus_2_scene(uint16_t controls_port)
 
 	ram.gauges_shown = 0u;
 	scene_steps = post_bonus_2_scene_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		post_bonus_2_scene_set_up(controls_port);
 		return;
-	case 2:
+	case 1:
 		post_bonus_2_scene_show(scene_steps);
 		return;
-	case 4:
+	case 2:
 		post_bonus_2_scene_wait();
 		return;
-	case 6:
+	case 3:
 		post_bonus_2_scene_pan();
 		return;
-	case 8:
+	case 4:
 		post_bonus_2_scene_finish();
 		return;
 	}
@@ -126,33 +126,33 @@ void post_bonus_2_scene(uint16_t controls_port)
 /* Runs stage 7's scripted scene: two tracks at once, by the scene's state and sub-state. */
 void stage_7_scene(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		stage_7_scene_set_up();
 		break;
-	case 2:
+	case 1:
 		stage_7_scene_wait_scroll();
 		break;
-	case 4:
+	case 2:
 		stage_7_scene_wait_signal();
 		break;
-	case 6:
+	case 3:
 		stage_7_scene_lift();
 		break;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_substate << 1))
+	switch (ram.scene_substate & 0x7Fu)
 	{
 	case 0:
 		stage_7_scene_wait_train();
 		return;
-	case 2:
+	case 1:
 		stage_7_scene_put_chain();
 		return;
-	case 4:
+	case 2:
 		stage_7_scene_move_chain();
 		return;
-	case 6:
+	case 3:
 		stage_7_scene_chain_done();
 		return;
 	}
@@ -176,21 +176,21 @@ uint16_t stage_7_end(uint16_t controls_port)
 	}
 	ram.gauges_shown = 0u;
 	scene_steps = stage_7_end_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		return stage_7_end_set_up(controls_port);
-	case 2:
+	case 1:
 		return stage_7_end_show(controls_port);
-	case 4:
+	case 2:
 		stage_7_end_board(scene_steps);
 		return controls_port;
-	case 6:
+	case 3:
 		stage_7_end_take_off();
 		return controls_port;
-	case 8:
+	case 4:
 		return stage_7_end_slow_down(controls_port);
-	case 10:
+	case 5:
 		return stage_7_end_finish(controls_port);
 	}
 	unreachable();
@@ -200,30 +200,30 @@ uint16_t stage_7_end(uint16_t controls_port)
 void stage_8_end(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		stage_8_end_set_up();
 		return;
-	case 2:
+	case 1:
 		stage_8_end_show();
 		return;
-	case 4:
+	case 2:
 		stage_8_end_hold();
 		return;
-	case 6:
+	case 3:
 		stage_8_end_switch_view();
 		return;
-	case 8:
+	case 4:
 		stage_8_end_show_kind_13();
 		return;
-	case 10:
+	case 5:
 		stage_8_end_reunion(controls_port);
 		return;
-	case 12:
+	case 6:
 		stage_8_end_run_family(controls_port);
 		return;
-	case 14:
+	case 7:
 		stage_8_end_finish();
 		return;
 	}
@@ -240,11 +240,11 @@ void dream_wave_draw(void)
 	line_scroll = tile_chip_layer_a_x;
 	do
 	{
-		wave_value = ((uint32_t)(uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | 0x40u;
+		wave_value = ((uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | 0x40u;
 		wave_value = wave_sine(wave_value);
 		row_scroll_at = line_scroll;
 		line_scroll = row_scroll_at + 2u;
-		mem_write16(row_scroll_at, ((uint32_t)(uint8_t)(wave_value + 0x196u) << 8) | (((uint16_t)(wave_value + 0x196u) >> 8) & 1u));
+		mem_write16(row_scroll_at, ((uint8_t)(wave_value + 0x196u) << 8) | (((uint16_t)(wave_value + 0x196u) >> 8) & 1u));
 		rows_left = ram.dream_wave_line;
 		ram.dream_wave_line = rows_left - 1u;
 	} while (rows_left != 1u);
@@ -265,27 +265,27 @@ void stage_8_start(uint16_t controls_port)
 		return;
 	}
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		stage_8_start_set_up(controls_port);
 		return;
-	case 2:
+	case 1:
 		stage_8_start_show();
 		return;
-	case 4:
+	case 2:
 		stage_8_start_descend();
 		return;
-	case 6:
+	case 3:
 		stage_8_start_stop();
 		return;
-	case 8:
+	case 4:
 		stage_8_start_landing();
 		return;
-	case 10:
+	case 5:
 		stage_8_start_run_off();
 		return;
-	case 12:
+	case 6:
 		stage_8_start_wait_end();
 		return;
 	}
@@ -294,15 +294,15 @@ void stage_8_start(uint16_t controls_port)
 /* Runs the first part of stage 6's closing scene by its state: a long palette effect. */
 void stage_6_end(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		stage_6_end_start();
 		return;
-	case 2:
+	case 1:
 		stage_6_end_effect(controls_port);
 		return;
-	case 4:
+	case 2:
 		stage_6_end_finish();
 		return;
 	}
@@ -331,18 +331,18 @@ void stage_6_wake(uint16_t controls_port)
 		return;
 	}
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		stage_6_wake_set_up(controls_port);
 		return;
-	case 2:
+	case 1:
 		stage_6_wake_show_players(controls_port);
 		return;
-	case 4:
+	case 2:
 		stage_6_wake_start();
 		return;
-	case 6:
+	case 3:
 		stage_6_wake_wave();
 		return;
 	}
@@ -525,12 +525,12 @@ void stage_end_jump_away(void)
 	uint16_t jump_steps = 0;
 
 	jump_steps = stage_end_jump_away_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_substate << 1))
+	switch (ram.scene_substate & 0x7Fu)
 	{
 	case 0:
 		stage_end_put_jumpers(jump_steps);
 		return;
-	case 2:
+	case 1:
 		stage_end_run_jumpers();
 		return;
 	}
@@ -558,10 +558,10 @@ void stage_end_put_jumpers(uint16_t default_object)
 			default_object = stage_end_exit_waits_ADDRESS;
 			jumper_number = ram.jumper_order;
 			jumper->parameter = jumper_number;
-			jumper->stage_end_jumper.jump_wait = (uint8_t)(EXIT_SPEED(stage_end_exit_speeds_ADDRESS + (int8_t)jumper_number - 0x4u)->x_speed >> 8u);
+			jumper->stage_end_jumper.jump_wait = (uint8_t)(EXIT_SPEED(stage_end_exit_speeds_ADDRESS + (int8_t)jumper_number - 0x4u)->x_speed >> 8);
 			ram.jumper_order++;
 		}
-		ram.scene_player_bit = (uint32_t)ram.scene_player_bit << 1;
+		ram.scene_player_bit = ram.scene_player_bit << 1;
 		ram.scene_player++;
 	} while (ram.scene_player != 4u);
 	ram.scene_wait = 0xB0u;
@@ -636,11 +636,11 @@ void stage_end_jumper_wait(struct object *object)
 	player = object->stage_end_jumper.jumper_player;
 	if (player != 4u)
 	{
-		jump_shout = (((uint32_t)wait_left << 8) | player) + 0x3F28u;
+		jump_shout = ((wait_left << 8) | player) + 0x3F28u;
 		command = jump_shout;
 		vector_queue_sound(command);
 	}
-	exit_speed_record = stage_end_exit_speeds_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
+	exit_speed_record = stage_end_exit_speeds_ADDRESS + (int8_t)(object->parameter << 2);
 	x_speed = EXIT_SPEED(exit_speed_record)->x_speed;
 	object->x_speed = x_speed;
 	y_speed = EXIT_SPEED(exit_speed_record)->y_speed;
@@ -747,7 +747,7 @@ void stage_2_end_put_players(uint16_t default_object)
 			shout_command = shout;
 			vector_queue_sound(shout_command);
 		}
-		ram.scene_player_bit = (uint32_t)ram.scene_player_bit << 1;
+		ram.scene_player_bit = ram.scene_player_bit << 1;
 		ram.scene_player++;
 	} while (ram.scene_player != 4u);
 	ram.scene_wait = 0x80u;
@@ -796,7 +796,7 @@ void stage_2_end_players_look_around(uint16_t palette_job)
 				object->x_speed = 0x80;
 		}
 		object = AFTER(object, -1);
-		ram.scene_player_bit = (uint32_t)ram.scene_player_bit << 1;
+		ram.scene_player_bit = ram.scene_player_bit << 1;
 		ram.scene_player++;
 	} while (ram.scene_player != 4u);
 }
@@ -894,10 +894,10 @@ void stage_end_show_players(uint16_t controls_port)
 		}
 		else
 		{
-			layer_then_player = (uint32_t)ram.shown_player << 8;
+			layer_then_player = ram.shown_player << 8;
 			blank_absent_player(layer_then_player);
 		}
-		ram.shown_player_bit = (uint32_t)ram.shown_player_bit << 1;
+		ram.shown_player_bit = ram.shown_player_bit << 1;
 		ram.shown_player++;
 	} while (ram.shown_player != 4u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -940,15 +940,15 @@ void stage_5_end_finish(void)
 		vector_clear_sprites();
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.dream_wave_step << 1))
+	switch (ram.dream_wave_step & 0x7Fu)
 	{
 	case 0:
 		dream_wave_start();
 		return;
-	case 2:
+	case 1:
 		dream_wave_grow();
 		return;
-	case 4:
+	case 2:
 		dream_wave_keep();
 		return;
 	}
@@ -1098,10 +1098,10 @@ void post_bonus_2_scene_show(uint16_t scene_steps)
 	{
 		if ((ram.players_present & ram.shown_player_bit) == 0u)
 		{
-			player_and_blank = ((uint32_t)ram.shown_player << 8) | 1u;
+			player_and_blank = (ram.shown_player << 8) | 1u;
 			blank_absent_player(player_and_blank);
 		}
-		ram.shown_player_bit = (uint32_t)ram.shown_player_bit << 1;
+		ram.shown_player_bit = ram.shown_player_bit << 1;
 		ram.shown_player++;
 	} while (ram.shown_player != 4u);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);

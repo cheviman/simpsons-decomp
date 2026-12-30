@@ -38,33 +38,33 @@ void donut_setup(struct object *object)
 /* The donut's way in, by its action_step (kind_b7_entrances gives where it starts). */
 void donut_come_in(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		donut_choose_entrance(object);
 		return;
-	case 2:
+	case 1:
 		donut_fall_in_start(object);
 		return;
-	case 4:
+	case 2:
 		donut_fly_across(object);
 		return;
-	case 6:
+	case 3:
 		donut_fly_into_distance(object);
 		return;
-	case 8:
+	case 4:
 		donut_drop_down(object);
 		return;
-	case 10:
+	case 5:
 		donut_drop_slow(object);
 		return;
-	case 12:
+	case 6:
 		donut_land(object);
 		return;
-	case 14:
+	case 7:
 		donut_walk_in(object);
 		return;
-	case 16:
+	case 8:
 		donut_walk_in_end(object);
 		return;
 	}
@@ -75,7 +75,7 @@ void donut_choose_entrance(struct object *object)
 {
 	uint16_t wait = 0;
 
-	wait = (((uint32_t)kind_b7_entrances[(int8_t)((uint32_t)object->parameter << 1) / 2].wait << 8u) | kind_b7_entrances[(int8_t)((uint32_t)object->parameter << 1) / 2].step);
+	wait = ((kind_b7_entrances[(int8_t)(object->parameter << 1) / 2].wait << 8) | kind_b7_entrances[(int8_t)(object->parameter << 1) / 2].step);
 	object->timer = wait >> 8;
 	object->action_step = wait;
 	object->parameter = 0u;
@@ -117,10 +117,10 @@ void donut_fly_into_distance(struct object *object)
 	uint8_t timer = 0;
 
 	object->z_speed += 0x20u;
-	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) - 0x101u;
+	zoom_x = ((object->zoom_x << 8) | object->zoom_y) - 0x101u;
 	if (zoom_x >= 0x1010u)
 	{
-		object->zoom_x = (uint8_t)(zoom_x >> 8u);
+		object->zoom_x = (uint8_t)(zoom_x >> 8);
 		object->zoom_y = (uint8_t)zoom_x;
 	}
 	object->flags = 0x90u;
@@ -155,7 +155,7 @@ void donut_drop_down(struct object *object)
 	object->x_speed = 0x180;
 	donut_x = object->x;
 	if (donut_x >= 0xE0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x40u;
 	object->action_step++;
 	face_movement(object);
@@ -209,7 +209,7 @@ void donut_walk_in(struct object *object)
 	object->x_speed = 0x180;
 	donut_x = object->x;
 	if (donut_x >= 0xE0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x40u;
 	object->action_step++;
 	face_movement(object);
@@ -242,7 +242,7 @@ void donut_roll_go(struct object *object)
 	object->animation = 0x94u;
 	object->x_speed = 0x300;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x20u;
 	object->action_step++;
 	leftover_y = donut_roll_go_box_ADDRESS;
@@ -310,7 +310,7 @@ uint16_t donut_shot_setup(struct object *object)
 	object->flags = 0xC8u;
 	object->x_speed = 0x400;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	command = 0x2600u;
 	vector_queue_sound(command);
 	object->state++;

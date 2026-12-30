@@ -14,15 +14,15 @@
 /* Step 0, the game's start on the four portraits, by step_phase */
 void step_portraits(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		portraits_start(controls_port);
 		return;
-	case 2:
+	case 1:
 		portraits_run(controls_port);
 		return;
-	case 4:
+	case 2:
 		portraits_wait(controls_port);
 		return;
 	}
@@ -98,8 +98,8 @@ void portraits_wait(uint16_t controls_port)
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);
 	game_start_portraits(controls_port);
-	wait_before = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8u);
+	wait_before = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8);
 	if (wait_before != 1u)
 	{
 		update_players();

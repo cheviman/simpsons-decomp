@@ -46,15 +46,15 @@ uint16_t floor_blocker_steps(struct object *object)
 	uint16_t steps = 0;
 
 	steps = floor_blocker_parts_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->floor_blocker.part << 1))
+	switch (object->floor_blocker.part & 0x7Fu)
 	{
 	case 0:
 		return floor_blocker_first_part(object, steps);
-	case 2:
+	case 1:
 		return floor_blocker_second_part(object, steps);
-	case 4:
+	case 2:
 		return floor_blocker_last_part(object, steps);
-	case 6:
+	case 3:
 		floor_blocker_part_wait();
 		return steps;
 	}
@@ -118,7 +118,7 @@ uint16_t floor_blocker_write_cells(struct object *object)
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	part_place_low = object->floor_blocker.floor_start + (int8_t)(((uint32_t)object->floor_blocker.part << 1) << 1);
+	part_place_low = object->floor_blocker.floor_start + (int8_t)(object->floor_blocker.part << 2);
 	floor_column = part_place_low;
 	object->floor_blocker.floor_column = floor_column;
 	floor_column -= 3u;
@@ -224,7 +224,7 @@ uint16_t platform_scenery_write_cells(struct object *object)
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	part_place_low = object->platform_scenery.floor_start + (int8_t)(((uint32_t)object->platform_scenery.part << 1) << 1);
+	part_place_low = object->platform_scenery.floor_start + (int8_t)(object->platform_scenery.part << 2);
 	floor_column = part_place_low;
 	object->platform_scenery.floor_column = floor_column;
 	floor_column -= 3u;
@@ -270,10 +270,10 @@ void platform_scenery_start(struct object *object)
 	floor_place = cell_place;
 	cell_low = (uint8_t)floor_place;
 	ram.scenery_floor_column = cell_low;
-	object->platform_scenery.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (cell_low & 0xC0u);
+	object->platform_scenery.floor_row = (floor_place & ~0xFFu) | (cell_low & 0xC0u);
 	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = object->platform_scenery.floor_row;
-	floor_start = ((uint32_t)(floor_row >> 8) << 8) | (uint8_t)(floor_row | ram.scenery_floor_column);
+	floor_start = floor_row | ram.scenery_floor_column;
 	object->platform_scenery.floor_start = floor_start;
 	object->platform_scenery.part = 0xFFu;
 	object->state++;
@@ -325,15 +325,15 @@ void platform_scenery_react(struct object *object)
 /* Settles the platform or presses it down by field 28. */
 void platform_scenery_react_steps(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		platform_scenery_idle();
 		return;
-	case 2:
+	case 1:
 		platform_scenery_settle(object);
 		return;
-	case 4:
+	case 2:
 		platform_scenery_press(object);
 		return;
 	}
@@ -361,7 +361,7 @@ void platform_scenery_press(struct object *object)
 {
 	uint16_t pressed_z = 0;
 
-	pressed_z = (uint8_t)((uint32_t)ram.stage_player_count << 1) + object->z;
+	pressed_z = (uint8_t)(ram.stage_player_count << 1) + object->z;
 	object->z = pressed_z;
 	object->animation_flags = 0x80u;
 	object->action--;
@@ -562,10 +562,10 @@ void charging_scenery_start(struct object *object)
 	floor_place = cell_place;
 	cell_low = (uint8_t)floor_place;
 	ram.scenery_floor_column = cell_low;
-	object->charging_scenery.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (cell_low & 0xC0u);
+	object->charging_scenery.floor_row = (floor_place & ~0xFFu) | (cell_low & 0xC0u);
 	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = object->charging_scenery.floor_row;
-	floor_start = ((uint32_t)(floor_row >> 8) << 8) | (uint8_t)(floor_row | ram.scenery_floor_column);
+	floor_start = floor_row | ram.scenery_floor_column;
 	object->charging_scenery.floor_start = floor_start;
 	object->charging_scenery.part = 0u;
 	object->state++;
@@ -701,7 +701,7 @@ uint16_t rising_scenery_start(struct object *object)
 		object->y = raised_y;
 	}
 	camera_xs = rising_scenery_camera_xs_ADDRESS;
-	camera_trigger = rising_scenery_camera_xs[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+	camera_trigger = rising_scenery_camera_xs[(int8_t)(object->parameter << 1) / 2];
 	object->rising_scenery.trigger_x = camera_trigger;
 	object->state++;
 	return camera_xs;
@@ -752,10 +752,10 @@ uint16_t looping_scenery_start(struct object *object)
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
 	object->x = 0x1A0u;
-	looping_scenery_move = looping_scenery_moves_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
+	looping_scenery_move = looping_scenery_moves_ADDRESS + (int8_t)(object->parameter << 2);
 	x_speed = LOOPING_SCENERY_MOVE(looping_scenery_move)->x_speed;
 	object->x_speed = x_speed;
-	animation = (((uint32_t)LOOPING_SCENERY_MOVE(looping_scenery_move)->animation << 8u) | LOOPING_SCENERY_MOVE(looping_scenery_move)->attributes);
+	animation = ((LOOPING_SCENERY_MOVE(looping_scenery_move)->animation << 8) | LOOPING_SCENERY_MOVE(looping_scenery_move)->attributes);
 	object->animation = (animation >> 8) | 0x80u;
 	object->attributes = animation;
 	object->state++;

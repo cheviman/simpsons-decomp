@@ -45,7 +45,7 @@ void unused_enemy_move_aside(struct object *object)
 		angle += 0x60u;
 	else
 		angle -= 0x20u;
-	heading = ((uint32_t)angle << 8) | 0x30u;
+	heading = (angle << 8) | 0x30u;
 	set_speeds_from_direction(object, heading);
 	object->y_speed = (int16_t)object->y_speed >> 1;
 }
@@ -57,15 +57,15 @@ uint16_t enemy_get_around(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_get_around_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		step_handlers = enemy_get_around_start(object, step_handlers);
 		break;
-	case 2:
+	case 1:
 		step_handlers = enemy_get_around_step(object, step_handlers);
 		break;
-	case 4:
+	case 2:
 		enemy_go_straight(object);
 		break;
 	}
@@ -149,12 +149,12 @@ uint16_t enemy_walk_to_target_side(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_walk_to_target_side_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_walk_start_in_turn(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		return enemy_walk_to_target_side_step(object);
 	}
 	unreachable();
@@ -191,7 +191,7 @@ uint16_t enemy_walk_to_target_side_step(struct object *object)
 			object->timer = 8u;
 			side_offset = 0x50u;
 			if ((int8_t)(object->target_direction - 0x40u) < 0)
-				side_offset = 0u - side_offset;
+				side_offset = -side_offset;
 			direction = side_offset;
 			direction = direction_to_beside(object, OBJECT(target_address), (uint8_t)direction);
 			angle = (uint8_t)(direction >> 8);
@@ -237,15 +237,15 @@ uint16_t enemy_line_up_near_target(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_line_up_near_target_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_line_up_near_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_line_up_near_in_depth(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		return ADDRESS(enemy_line_up_near_in_x(object, OBJECT(step_handlers)));
 	}
 	unreachable();
@@ -273,14 +273,14 @@ void enemy_line_up_near_in_depth(struct object *object)
 		object->y_speed = 0;
 		object->x_speed = 0x100;
 		if ((int8_t)object->enemy.side < 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 	{
 		object->x_speed = 0;
 		object->y_speed = 0x100;
 		if ((int8_t)object->target_direction < 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 	}
 	target_dy = object->target_dy;
 	if (target_dy < 3u)
@@ -303,7 +303,7 @@ struct object *enemy_line_up_near_in_x(struct object *object, struct object *obj
 		object->y_speed = 0;
 		object->x_speed = 0x100;
 		if ((int8_t)(object->target_direction - 0x40u) >= 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 		object->x_speed = 0;
@@ -331,41 +331,41 @@ uint16_t enemy_walk_to_target(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_walk_to_target_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_walk_start_in_turn(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		return ADDRESS(enemy_walk_to_target_step(object));
-	case 4:
+	case 2:
 		enemy_line_up_start(object);
 		return step_handlers;
-	case 6:
+	case 3:
 		enemy_line_up_in_depth(object);
 		return step_handlers;
-	case 8:
+	case 4:
 		return enemy_line_up_in_x(object, OBJECT(step_handlers));
-	case 10:
+	case 5:
 		enemy_keep_distance_start(object);
 		return step_handlers;
-	case 12:
+	case 6:
 		return enemy_keep_distance_step(object, step_handlers);
-	case 14:
+	case 7:
 		enemy_keep_distance_back_off(object);
 		return step_handlers;
-	case 16:
+	case 8:
 		return enemy_keep_distance_close_in(object, step_handlers);
-	case 18:
+	case 9:
 		enemy_wait_start(object);
 		return step_handlers;
-	case 20:
-	case 26:
+	case 0xA:
+	case 0xD:
 		return enemy_wait_for_target_to_stand(object);
-	case 22:
+	case 0xB:
 		enemy_back_off_start(object);
 		return step_handlers;
-	case 24:
+	case 0xC:
 		return ADDRESS(enemy_back_off_step(object, OBJECT(step_handlers)));
 	}
 	unreachable();
@@ -448,15 +448,15 @@ uint16_t enemy_line_up_with_target(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_line_up_with_target_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_line_up_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_line_up_in_depth(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		return enemy_line_up_in_x(object, OBJECT(step_handlers));
 	}
 	unreachable();
@@ -485,7 +485,7 @@ void enemy_line_up_in_depth(struct object *object)
 		walk_speed_now = ram.enemy_walk_speed;
 		object->x_speed = walk_speed_now;
 		if ((int8_t)object->enemy.side < 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 	{
@@ -493,7 +493,7 @@ void enemy_line_up_in_depth(struct object *object)
 		depth_walk_speed = ram.enemy_walk_speed;
 		object->y_speed = depth_walk_speed;
 		if ((int8_t)object->target_direction < 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 	}
 	target_dy = object->target_dy;
 	if (target_dy < 3u)
@@ -516,7 +516,7 @@ uint16_t enemy_line_up_in_x(struct object *object, struct object *object_2)
 		object->y_speed = 0;
 		object->x_speed = ram.enemy_walk_speed;
 		if ((int8_t)(object->target_direction - 0x40u) >= 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 		object->x_speed = 0;
@@ -544,17 +544,17 @@ uint16_t enemy_keep_distance(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_keep_distance_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_keep_distance_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		return enemy_keep_distance_step(object, step_handlers);
-	case 4:
+	case 2:
 		enemy_keep_distance_back_off(object);
 		return step_handlers;
-	case 6:
+	case 3:
 		return enemy_keep_distance_close_in(object, step_handlers);
 	}
 	unreachable();
@@ -675,12 +675,12 @@ uint16_t enemy_wait_while_target_down(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_wait_while_target_down_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_wait_start(object);
 		break;
-	case 2:
+	case 1:
 		step_handlers = enemy_wait_for_target_to_stand(object);
 		break;
 	}
@@ -699,15 +699,15 @@ uint16_t enemy_back_off(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_back_off_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_back_off_start(object);
 		break;
-	case 2:
+	case 1:
 		step_handlers = ADDRESS(enemy_back_off_step(object, OBJECT(step_handlers)));
 		break;
-	case 4:
+	case 2:
 		step_handlers = enemy_wait_for_target_to_stand(object);
 		break;
 	}
@@ -725,7 +725,7 @@ void enemy_back_off_start(struct object *object)
 	uint16_t heading = 0;
 
 	object->timer = 0x20u;
-	heading = ((uint32_t)(uint8_t)(object->target_direction - 0x80u) << 8) | 0x20u;
+	heading = ((uint8_t)(object->target_direction - 0x80u) << 8) | 0x20u;
 	set_speeds_from_direction(object, heading);
 	object->action_step++;
 	if ((uint8_t)object->enemy_class != 0u)
@@ -765,7 +765,7 @@ struct object *enemy_back_off_step(struct object *object, struct object *target)
 		object->action_step++;
 		return target;
 	}
-	if ((int8_t)(uint8_t)ram.frame_count < 0)
+	if ((int8_t)ram.frame_count < 0)
 	{
 		enemy_wait_start(object);
 		return target;
@@ -813,12 +813,12 @@ uint16_t enemy_step_toward_target(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_step_toward_target_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_step_toward_target_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_step_toward_target_step(object);
 		return step_handlers;
 	}
@@ -832,7 +832,7 @@ void enemy_step_toward_target_start(struct object *object)
 	object->timer = 0x40u;
 	object->x_speed = 0xC0;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->y_speed = 0;
 	object->action_step++;
 	if ((uint8_t)object->enemy_class != 0u)
@@ -861,12 +861,12 @@ uint16_t enemy_circle_target(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_circle_target_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		step_handlers = enemy_circle_target_start(object, step_handlers);
 		break;
-	case 2:
+	case 1:
 		step_handlers = enemy_circle_target_step(object, step_handlers);
 		break;
 	}
@@ -929,13 +929,13 @@ uint16_t enemy_wander(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_wander_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		return enemy_wander_start(object, step_handlers);
-	case 2:
+	case 1:
 		return enemy_wander_walk(object, step_handlers);
-	case 4:
+	case 2:
 		return enemy_wander_rest(object, step_handlers);
 	}
 	unreachable();
@@ -1012,15 +1012,15 @@ uint16_t enemy_rush_at_target(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_rush_at_target_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_rush_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_rush_step(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		enemy_rush_slow_down(object);
 		return step_handlers;
 	}
@@ -1038,8 +1038,8 @@ void enemy_rush_start(struct object *object)
 	object->enemy_rush.slow_down = -0x20;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
 	{
-		object->x_speed = 0u - object->x_speed;
-		object->enemy_rush.slow_down = 0u - object->enemy_rush.slow_down;
+		object->x_speed = -object->x_speed;
+		object->enemy_rush.slow_down = -object->enemy_rush.slow_down;
 	}
 	enemy_face_target(object);
 	object->action_step++;
@@ -1057,7 +1057,7 @@ void enemy_rush_step(struct object *object)
 	if (target_dx > 0x40u)
 		return;
 	target_dy = object->target_dy;
-	if (target_dy < 0x10u || (int8_t)(uint8_t)ram.frame_count >= 0)
+	if (target_dy < 0x10u || (int8_t)ram.frame_count >= 0)
 		timer = 8u;
 	else
 		timer = 0x28u;
@@ -1079,21 +1079,21 @@ uint16_t enemy_line_up_and_pace(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_line_up_and_pace_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_line_up_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_line_up_in_depth(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		enemy_pace_start(object);
 		return step_handlers;
-	case 6:
+	case 3:
 		enemy_pace_step(object);
 		return step_handlers;
-	case 8:
+	case 4:
 		enemy_pace_end(object);
 		return step_handlers;
 	}
@@ -1109,7 +1109,7 @@ void enemy_pace_start(struct object *object)
 	object->y_speed = 0;
 	object->x_speed = 0x100;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 
@@ -1124,7 +1124,7 @@ void enemy_pace_step(struct object *object)
 	if (timer == 1u)
 	{
 		object->timer = 0x20u;
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 		count = object->enemy.count;
 		object->enemy.count = count - 1u;
 		if (count == 1u)

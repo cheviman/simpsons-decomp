@@ -16,8 +16,8 @@ void add_score(struct bcd_word *score, uint8_t addition)
 {
 	uint32_t high_halfword = 0;
 
-	high_halfword = bcd_add16((((uint32_t)score_additions[(int8_t)((uint32_t)addition << 1) / 2].high << 8u) | score_additions[(int8_t)((uint32_t)addition << 1) / 2].low), (((uint32_t)score->high << 8u) | score->low));
-	score->high = (uint8_t)(high_halfword >> 8u);
+	high_halfword = bcd_add16(((score_additions[(int8_t)((uint32_t)addition << 1) / 2].high << 8) | score_additions[(int8_t)((uint32_t)addition << 1) / 2].low), ((score->high << 8) | score->low));
+	score->high = (uint8_t)(high_halfword >> 8);
 	score->low = (uint8_t)high_halfword;
 }
 
@@ -37,10 +37,10 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 	{
 		score_compared = ram.ranked_score;
 		score_low_byte = (uint8_t)score_compared;
-		if (high_score_address->value <= (uint16_t)(((uint32_t)(score_compared >> 8) << 8) | (score_low_byte & 0xFFu)))
+		if (high_score_address->value <= ((score_compared & ~0xFFu) | (score_low_byte & 0xFFu)))
 		{
 			in_high_scores = 1u;
-			score = (score_low_byte & 0xFFu) | ((uint32_t)ram.high_score_place_found << 8);
+			score = (score_low_byte & 0xFFu) | (ram.high_score_place_found << 8);
 			break;
 		}
 		high_score_address = AFTER(high_score_address, 4);
@@ -48,7 +48,7 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 		if (ram.high_score_place_found == 0xAu)
 		{
 			in_high_scores = 0u;
-			score = (score_low_byte & 0xFFu) | ((uint32_t)ram.high_score_place_found << 8);
+			score = (score_low_byte & 0xFFu) | (ram.high_score_place_found << 8);
 			break;
 		}
 	}

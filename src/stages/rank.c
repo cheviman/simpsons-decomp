@@ -53,7 +53,7 @@ void rank_add_base(void)
 /* Adds the term for the players in the game */
 void rank_add_players(void)
 {
-	ram.rank += rank_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))];
+	ram.rank += rank_by_players[(int8_t)(ram.player_count - 1u)];
 }
 
 /* Raises the time step (up to 5) each time the scene's time passes, and adds it */
@@ -63,7 +63,7 @@ void rank_add_time_step(void)
 	uint16_t scene_frames = 0;
 
 	scene_frames = ram.rank_frames;
-	if (scene_frames < rank_step_times[(int8_t)((uint8_t)((uint32_t)ram.scene << 1)) / 2])
+	if (scene_frames < rank_step_times[(int8_t)(ram.scene << 1) / 2])
 	{
 		ram.rank += ram.rank_time_step;
 		return;

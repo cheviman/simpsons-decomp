@@ -49,9 +49,9 @@ void cloud_devil_setup(struct object *object)
 	object->flags = 4u;
 	variant = object->parameter;
 	object->cloud_devil.sweep_way = cloud_devil_sweep_ways[(int8_t)variant];
-	object->cloud_devil.heading = (object->cloud_devil.heading & 0xFFu) | ((cloud_devil_headings[(int8_t)variant] & 0xFFu) << 8u);
+	object->cloud_devil.heading = (object->cloud_devil.heading & 0xFFu) | ((cloud_devil_headings[(int8_t)variant] & 0xFFu) << 8);
 	object->cloud_devil.sweep_rate = cloud_devil_sweep_rates[(int8_t)variant];
-	start_x = cloud_devil_start_x[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+	start_x = cloud_devil_start_x[(int8_t)(object->parameter << 1) / 2];
 	object->x = start_x;
 	object->z = 0x40u;
 	object->timer = 0x80u;
@@ -63,15 +63,15 @@ void cloud_devil_setup(struct object *object)
 /* The devil's way in, by its action_step. */
 void cloud_devil_come_in(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		cloud_devil_appear(object);
 		return;
-	case 2:
+	case 1:
 		cloud_devil_start_flying(object);
 		return;
-	case 4:
+	case 2:
 		cloud_devil_wait_to_fly(object);
 		return;
 	}
@@ -220,12 +220,12 @@ void cloud_devil_resume(struct object *object)
 /* The devil's hit (step FF), by its action_step. */
 void cloud_devil_hurt(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		cloud_devil_hurt_start(object);
 		return;
-	case 2:
+	case 1:
 		cloud_devil_hurt_shake(object);
 		return;
 	}
@@ -280,15 +280,15 @@ void cloud_devil_hurt_shake(struct object *object)
 /* The beaten devil (step FE), by its action_step. */
 void cloud_devil_die(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		cloud_devil_die_start(object);
 		return;
-	case 2:
+	case 1:
 		cloud_devil_die_fall(object);
 		return;
-	case 4:
+	case 2:
 		cloud_devil_die_end(object);
 		return;
 	}
@@ -335,7 +335,7 @@ void cloud_devil_die_end(struct object *object)
 /* Sets the hit devil's height speed toward its kept height plus a shake from cloud_devil_hurt_shakes. */
 void cloud_devil_shake_height(struct object *object)
 {
-	object->z_speed = (uint32_t)(uint8_t)((uint8_t)(cloud_devil_hurt_shakes[object->timer & 3u] + object->cloud_devil.kept_height) - object->z) << 8;
+	object->z_speed = (uint8_t)((uint8_t)(cloud_devil_hurt_shakes[object->timer & 3u] + object->cloud_devil.kept_height) - object->z) << 8;
 }
 
 /* Steers the devil around its player: sweeps its heading back and forth on its side of him, follows his
@@ -355,10 +355,10 @@ void cloud_devil_steer(struct object *object)
 	{
 		if (object->cloud_devil.sweep_way != 0u)
 		{
-			turn = 0u - object->cloud_devil.sweep_rate;
+			turn = -object->cloud_devil.sweep_rate;
 			new_heading = turn + object->cloud_devil.heading;
 			heading_whole = (new_heading >> 8) & 0xFu;
-			object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)new_heading;
+			object->cloud_devil.heading = (heading_whole << 8) | (uint8_t)new_heading;
 			if (heading_whole == 0xCu)
 				object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 		}
@@ -366,17 +366,17 @@ void cloud_devil_steer(struct object *object)
 		{
 			right_heading_up = object->cloud_devil.sweep_rate + object->cloud_devil.heading;
 			heading_whole = (right_heading_up >> 8) & 0xFu;
-			object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)right_heading_up;
+			object->cloud_devil.heading = (heading_whole << 8) | (uint8_t)right_heading_up;
 			if (heading_whole == 4u)
 				object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 		}
 	}
 	else if (object->cloud_devil.sweep_way != 0u)
 	{
-		left_minus_rate = 0u - object->cloud_devil.sweep_rate;
+		left_minus_rate = -object->cloud_devil.sweep_rate;
 		left_heading_down = left_minus_rate + object->cloud_devil.heading;
 		heading_whole = (left_heading_down >> 8) & 0xFu;
-		object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_down;
+		object->cloud_devil.heading = (heading_whole << 8) | (uint8_t)left_heading_down;
 		if (heading_whole == 4u)
 			object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 	}
@@ -384,7 +384,7 @@ void cloud_devil_steer(struct object *object)
 	{
 		left_heading_up = object->cloud_devil.sweep_rate + object->cloud_devil.heading;
 		heading_whole = (left_heading_up >> 8) & 0xFu;
-		object->cloud_devil.heading = ((uint32_t)heading_whole << 8) | (uint8_t)left_heading_up;
+		object->cloud_devil.heading = (heading_whole << 8) | (uint8_t)left_heading_up;
 		if (heading_whole == 0xCu)
 			object->cloud_devil.sweep_way = ~object->cloud_devil.sweep_way;
 	}
@@ -394,56 +394,56 @@ void cloud_devil_steer(struct object *object)
 	dy = devil_y - target_player->y;
 	dy_high = (uint8_t)(dy >> 8);
 	ram.steer_dy_high = dy_high;
-	depth_difference = ((uint32_t)dy_high << 8) | (uint8_t)dy;
+	depth_difference = (dy_high << 8) | (uint8_t)dy;
 	depth_distance = depth_difference >> 15 ? 0u - depth_difference : depth_difference;
 	if (depth_distance >= 4u)
 	{
 		object->y_speed = 0x100;
 		if (ram.steer_dy_high >= 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 	}
 	goal_x = object->x;
 	if (goal_x < 0x60u)
 	{
 		goal_x_low = 0x60u;
-		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
+		object->x_speed = (uint8_t)(goal_x_low - object->x) << 8;
 		goal_y = object->y;
 		if (goal_y < 0x90u)
 		{
 			goal_y_low = 0x90u;
-			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+			object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 			return;
 		}
 		if (goal_y >= 0x100u)
 		{
 			goal_y_low = 0xFFu;
-			object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+			object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 		}
 		return;
 	}
 	if (goal_x >= 0x160u)
 	{
 		goal_x_low = 0x5Fu;
-		object->x_speed = (uint32_t)(uint8_t)(goal_x_low - object->x) << 8;
+		object->x_speed = (uint8_t)(goal_x_low - object->x) << 8;
 	}
 	goal_y = object->y;
 	if (goal_y < 0x90u)
 	{
 		goal_y_low = 0x90u;
-		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+		object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 		return;
 	}
 	if (goal_y >= 0x100u)
 	{
 		goal_y_low = 0xFFu;
-		object->y_speed = (uint32_t)(uint8_t)(goal_y_low - object->y) << 8;
+		object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
 	}
 }
 
 /* Bobs the appearing devil's height by cloud_devil_bob_up. */
 void cloud_devil_bob_in(struct object *object)
 {
-	object->z_speed = (uint32_t)(uint8_t)((uint8_t)(cloud_devil_bob_up[(int8_t)(object->cloud_devil.bob_phase)] + 0x40u) - object->z) << 8;
+	object->z_speed = (uint8_t)((uint8_t)(cloud_devil_bob_up[(int8_t)(object->cloud_devil.bob_phase)] + 0x40u) - object->z) << 8;
 	object->cloud_devil.bob_phase = (object->cloud_devil.bob_phase + 1u) & 0x1Fu;
 }
 
@@ -458,7 +458,7 @@ void cloud_devil_bob(struct object *object)
 		heights = cloud_devil_bob_up_ADDRESS;
 	else
 		heights = cloud_devil_bob_down_ADDRESS;
-	object->z_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu)) + 0x40u) - object->z) << 8;
+	object->z_speed = (uint8_t)((uint8_t)((uint8_t)BOB_HEIGHT(heights + (phase & 0x1Fu)) + 0x40u) - object->z) << 8;
 	object->cloud_devil.bob_phase++;
 }
 
@@ -472,7 +472,7 @@ void cloud_devil_set_speeds(struct object *object)
 		speeds = cloud_devil_fast_velocities_ADDRESS;
 	else
 		speeds = cloud_devil_slow_velocities_ADDRESS;
-	speeds += (int8_t)(((uint32_t)(uint8_t)(object->cloud_devil.heading >> 8u) << 1) << 1);
+	speeds += (int8_t)((uint8_t)(object->cloud_devil.heading >> 8) << 2);
 	x_speed = VELOCITY(speeds)->x_speed;
 	object->x_speed = x_speed;
 	y_speed = VELOCITY(speeds)->y_speed;
@@ -487,5 +487,5 @@ void cloud_devil_choose_shot_wait(struct object *object)
 
 	roll = vector_next_random_byte(0u);
 	random_byte = (uint8_t)(roll >> 8);
-	object->timer = (uint8_t)(VELOCITY(cloud_devil_slow_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8u);
+	object->timer = (uint8_t)(VELOCITY(cloud_devil_slow_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8);
 }

@@ -21,8 +21,8 @@ uint16_t bystander_start(struct object *object)
 	setup = bystander_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
-	bystander = bystanders_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	kind = (((uint32_t)BYSTANDER(bystander)->kind << 8u) | BYSTANDER(bystander)->place);
+	bystander = bystanders_ADDRESS + (int8_t)(object->parameter << 2);
+	kind = ((BYSTANDER(bystander)->kind << 8) | BYSTANDER(bystander)->place);
 	place = (uint8_t)kind;
 	object->kind = kind >> 8;
 	if ((int8_t)place < 0)
@@ -30,7 +30,7 @@ uint16_t bystander_start(struct object *object)
 		object->attributes = 0x40u;
 		place &= 0x7Fu;
 	}
-	trigger_place = (uint32_t)place << 4;
+	trigger_place = place << 4;
 	object->bystander.trigger_x = trigger_place;
 	bystander_animation_set = BYSTANDER(bystander)->animations;
 	object->bystander.animations = bystander_animation_set;

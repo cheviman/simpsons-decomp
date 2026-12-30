@@ -23,36 +23,36 @@ void stage_title_card(uint16_t controls_port)
 		ram.step_phase++;
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene << 1))
+	switch (ram.scene & 0x7Fu)
 	{
 	case 0:
 		stage_1_title_card(controls_port);
 		return;
-	case 2:
+	case 1:
 		stage_2_title_card(controls_port);
 		return;
+	case 2:
 	case 4:
-	case 8:
-	case 14:
-	case 20:
+	case 7:
+	case 0xA:
 		title_card_none(controls_port);
 		return;
-	case 6:
+	case 3:
 		stage_3_title_card(controls_port);
 		return;
-	case 10:
+	case 5:
 		stage_4_title_card(controls_port);
 		return;
-	case 12:
+	case 6:
 		stage_5_title_card(controls_port);
 		return;
-	case 16:
+	case 8:
 		stage_6_title_card(controls_port);
 		return;
-	case 18:
+	case 9:
 		stage_7_title_card(controls_port);
 		return;
-	case 22:
+	case 0xB:
 		stage_8_title_card(controls_port);
 		return;
 	}
@@ -92,15 +92,15 @@ void stage_1_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		stage_1_title_sound();
 		return;
-	case 2:
+	case 1:
 		stage_1_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		title_card_count_frames();
 		return;
 	}
@@ -292,15 +292,15 @@ void stage_2_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		title_card_ready_screen();
 		return;
-	case 2:
+	case 1:
 		stage_2_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		stage_2_title_picture_sound();
 		return;
 	}
@@ -348,15 +348,15 @@ void stage_3_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		stage_3_title_ready_screen();
 		return;
-	case 2:
+	case 1:
 		stage_3_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		stage_3_title_picture_sound();
 		return;
 	}
@@ -417,15 +417,15 @@ void stage_4_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		title_card_ready_screen();
 		return;
-	case 2:
+	case 1:
 		stage_4_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		stage_4_title_picture_sound();
 		return;
 	}
@@ -473,15 +473,15 @@ void stage_5_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		stage_5_title_ready_screen();
 		return;
-	case 2:
+	case 1:
 		stage_5_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		title_card_count_frames();
 		return;
 	}
@@ -543,15 +543,15 @@ void stage_6_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		stage_6_title_sound();
 		return;
-	case 2:
+	case 1:
 		stage_6_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		title_card_count_frames();
 		return;
 	}
@@ -599,18 +599,18 @@ void stage_7_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		stage_7_title_sound();
 		return;
-	case 2:
+	case 1:
 		stage_7_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		stage_7_title_second_picture();
 		return;
-	case 6:
+	case 3:
 		title_card_count_frames();
 		return;
 	}
@@ -693,15 +693,15 @@ void stage_8_title_card(uint16_t controls_port)
 		title_card_end(controls_port);
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.title_card_step << 1))
+	switch (ram.title_card_step & 0x7Fu)
 	{
 	case 0:
 		stage_8_title_sound();
 		return;
-	case 2:
+	case 1:
 		stage_8_title_show(controls_port);
 		return;
-	case 4:
+	case 2:
 		title_card_count_frames();
 		return;
 	}
@@ -758,19 +758,19 @@ struct object *title_card_put_picture(uint8_t record_number)
 
 	offset_low = record_number;
 	shifted_bit = (int8_t)offset_low < 0;
-	offset_low = (uint32_t)offset_low << 1;
+	offset_low <<= 1;
 	offset_high = shifted_bit;
 	shifted_bit = (int8_t)offset_low < 0;
-	offset_low = (uint32_t)offset_low << 1;
-	offset_high = (uint8_t)(((uint32_t)offset_high << 1) | shifted_bit);
+	offset_low <<= 1;
+	offset_high = (uint8_t)((offset_high << 1) | shifted_bit);
 	shifted_bit = (int8_t)offset_low < 0;
-	placement_record = stage_title_placements_ADDRESS + (((((uint32_t)offset_high << 1) | shifted_bit) << 8) | (uint8_t)((uint32_t)offset_low << 1));
+	placement_record = stage_title_placements_ADDRESS + ((((offset_high << 1) | shifted_bit) << 8) | (uint8_t)(offset_low << 1));
 	object = OBJECT(PLACEMENT(placement_record)->object);
 	object->flags = 0x80u;
 	kind_at = placement_record + 2u;
 	kind = PLACEMENT(kind_at - 0x2u)->kind;
-	kind_halfword = ((uint32_t)(kind >> 8) << 8) | (uint8_t)(kind | 0x80u);
-	object->kind = (uint8_t)(kind_halfword >> 8u);
+	kind_halfword = kind | 0x80u;
+	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
 	x_at = kind_at + 2u;
 	placement_x = PLACEMENT(x_at - 0x4u)->x;

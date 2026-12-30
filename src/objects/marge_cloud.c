@@ -22,52 +22,52 @@ void marge_cloud(struct object *object)
 		return;
 	}
 	states = bank_1e_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->marge_cloud.phase << 1))
+	switch (object->marge_cloud.phase & 0x7Fu)
 	{
 	case 0:
 		leftover_y = states;
 		marge_cloud_start(object);
 		return;
-	case 2:
+	case 1:
 		leftover_y = states;
 		marge_cloud_wait_for_player(object);
 		return;
-	case 4:
+	case 2:
 		leftover_y = states;
 		marge_cloud_wander(object);
 		return;
-	case 6:
+	case 3:
 		leftover_y = states;
 		marge_cloud_appear(object);
 		return;
-	case 8:
-	case 10:
+	case 4:
+	case 5:
 		marge_cloud_wait(object);
 		return;
-	case 12:
+	case 6:
 		marge_cloud_look(object);
 		return;
-	case 14:
+	case 7:
 		marge_cloud_windup(object);
 		return;
-	case 16:
+	case 8:
 		marge_cloud_attack(object);
 		return;
-	case 18:
+	case 9:
 		marge_cloud_idle(object);
 		return;
-	case 20:
+	case 0xA:
 		marge_cloud_act(object);
 		return;
-	case 22:
+	case 0xB:
 		leftover_y = states;
 		marge_cloud_leave(object);
 		return;
-	case 24:
+	case 0xC:
 		leftover_y = states;
 		marge_cloud_flinch(object);
 		return;
-	case 26:
+	case 0xD:
 		leftover_y = states;
 		marge_cloud_vanish(object);
 		return;
@@ -77,14 +77,12 @@ void marge_cloud(struct object *object)
 /* Its state B with that state's wait and animation */
 void marge_cloud_set_state(struct object *object, uint8_t new_phase)
 {
-	uint8_t phase = 0;
 	uint16_t state_start = 0;
 	uint16_t wait = 0;
 
-	phase = (uint8_t)new_phase;
 	state_start = marge_cloud_state_starts_ADDRESS;
-	object->marge_cloud.phase = phase;
-	wait = (((uint32_t)STATE_START(state_start + (phase & 0x7Fu) * 0x2u)->wait << 8u) | STATE_START(state_start + (phase & 0x7Fu) * 0x2u)->animation);
+	object->marge_cloud.phase = new_phase;
+	wait = ((STATE_START(state_start + (new_phase & 0x7Fu) * 0x2u)->wait << 8) | STATE_START(state_start + (new_phase & 0x7Fu) * 0x2u)->animation);
 	object->marge_cloud.wait = wait >> 8;
 	object->animation = wait;
 	leftover_y = state_start;
@@ -182,7 +180,7 @@ void marge_cloud_idle(struct object *object)
 	uint16_t command = 0;
 	uint8_t frame_phase = 0;
 
-	frame_phase = ((((uint32_t)(uint8_t)ram.frame_count << 1) << 1) << 1) & 0x78u;
+	frame_phase = ((uint8_t)ram.frame_count << 3) & 0x78u;
 	if ((((uint8_t)object->x - 0x40u) & 0x78u) != frame_phase)
 	{
 		marge_cloud_check_hit(object);
@@ -406,7 +404,7 @@ void marge_cloud_leave(struct object *object)
 	target_player = stage_boss_pick_random_player();
 	direction = vector_direction_to(object, target_player);
 	angle = (uint8_t)(direction >> 8);
-	heading = ((uint32_t)angle << 8) | 0x60u;
+	heading = (angle << 8) | 0x60u;
 	vector_set_speed_by_direction(object, heading);
 	object->flags = 4u;
 	new_phase = 0xEu;

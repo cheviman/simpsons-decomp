@@ -14,42 +14,42 @@
 /* Step 15, stage 8 (the Springfield Nuclear Power Plant), by step_phase */
 uint32_t step_stage_8(uint16_t controls_port, uint32_t left_caller)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_8_setup();
 		return left_caller;
-	case 2:
+	case 1:
 		stage_8_title(controls_port);
 		return left_caller;
-	case 4:
+	case 2:
 		stage_8_entrance(controls_port);
 		return left_caller;
-	case 6:
+	case 3:
 		return stage_8_begin(controls_port, left_caller);
-	case 8:
+	case 4:
 		stage_8_opening();
 		return left_caller;
-	case 10:
+	case 5:
 		return stage_8_play(left_caller);
-	case 12:
+	case 6:
 		return stage_8_first_part_exit(left_caller);
-	case 14:
+	case 7:
 		return stage_8_story(left_caller);
-	case 16:
+	case 8:
 		return stage_8_robot_entrance(left_caller);
-	case 18:
+	case 9:
 		return stage_8_final_fight(left_caller);
-	case 20:
+	case 0xA:
 		stage_8_over();
 		return left_caller;
-	case 22:
+	case 0xB:
 		return stage_8_exit(left_caller);
-	case 24:
+	case 0xC:
 		return stage_8_closing_scene(left_caller);
-	case 26:
+	case 0xD:
 		return stage_8_objects_wait(left_caller);
-	case 28:
+	case 0xE:
 		return stage_8_end_phase(controls_port, left_caller);
 	}
 	unreachable();

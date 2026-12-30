@@ -14,24 +14,24 @@
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
 void story_1(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		story_1_set_up_street(controls_port);
 		break;
-	case 2:
+	case 1:
 		story_1_street(controls_port);
 		break;
-	case 4:
+	case 2:
 		story_1_redraw();
 		break;
-	case 6:
+	case 3:
 		story_1_rise(controls_port);
 		break;
-	case 8:
+	case 4:
 		story_1_pan();
 		break;
-	case 10:
+	case 5:
 		story_1_end();
 		break;
 	}
@@ -194,15 +194,15 @@ void story_1_rise(uint16_t controls_port)
 		story_1_last_view();
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_substate << 1))
+	switch (ram.scene_substate & 0x7Fu)
 	{
 	case 0:
 		story_1_rise_start();
 		return;
-	case 2:
+	case 1:
 		story_1_rise_slow_down(controls_port);
 		return;
-	case 4:
+	case 2:
 		story_1_rise_coast();
 		return;
 	}
@@ -235,7 +235,7 @@ void story_1_rise_slow_down(uint16_t palette_job)
 	rise_speed = ram.scene_layer_a_speed;
 	new_rise_speed = rise_speed + 0xAu;
 	speed_high = (uint8_t)(new_rise_speed >> 8);
-	ram.scene_layer_a_speed = ((uint32_t)speed_high << 8) | (new_rise_speed & 0xFFu);
+	ram.scene_layer_a_speed = (speed_high << 8) | (new_rise_speed & 0xFFu);
 	if (speed_high != 0u)
 	{
 		story_1_scroll_layer_a();
@@ -283,12 +283,12 @@ void story_1_scroll_layer_a(void)
 /* Story 1's panning part: runs its step (18E1). */
 void story_1_pan(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_substate << 1))
+	switch (ram.scene_substate & 0x7Fu)
 	{
 	case 0:
 		story_1_pan_right();
 		return;
-	case 2:
+	case 1:
 		story_1_pan_wait();
 		return;
 	}
@@ -375,27 +375,27 @@ void story_1_end(void)
 		ram.scene_countdown++;
 		return;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_substate << 1))
+	switch (ram.scene_substate & 0x7Fu)
 	{
 	case 0:
 		story_1_end_start();
 		return;
-	case 2:
+	case 1:
 		story_1_end_sounds();
 		return;
+	case 2:
 	case 4:
+	case 6:
 	case 8:
-	case 12:
-	case 16:
 		story_1_hide_text();
 		return;
-	case 6:
-	case 10:
-	case 14:
-	case 18:
+	case 3:
+	case 5:
+	case 7:
+	case 9:
 		story_1_show_text();
 		return;
-	case 20:
+	case 0xA:
 		story_1_finish();
 		return;
 	}
@@ -485,18 +485,18 @@ void story_1_family(void)
 	family_member = 0u;
 	do
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)family_member << 1))
+		switch (family_member & 0x7Fu)
 		{
 		case 0:
 			object = story_1_marge(object);
 			break;
-		case 2:
+		case 1:
 			object = story_1_homer(object);
 			break;
-		case 4:
+		case 2:
 			object = story_1_bart(object);
 			break;
-		case 6:
+		case 3:
 			object = story_1_lisa(object);
 			break;
 		}
@@ -508,11 +508,11 @@ void story_1_family(void)
 /* Marge's slot (4A40), shown with kind 11 (the maggie set): runs its step. */
 struct object *story_1_marge(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		return story_1_marge_walks_in();
-	case 2:
+	case 1:
 		story_1_character_done();
 		return object;
 	}
@@ -536,14 +536,14 @@ struct object *story_1_marge_walks_in(void)
 /* Homer (4B00): runs his step. */
 struct object *story_1_homer(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		return story_1_homer_walks_in();
-	case 2:
+	case 1:
 		story_1_homer_stops(object);
 		return object;
-	case 4:
+	case 2:
 		story_1_character_done();
 		return object;
 	}
@@ -583,11 +583,11 @@ void story_1_homer_stops(struct object *object)
 /* Bart (4BC0): runs his step. */
 struct object *story_1_bart(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		return story_1_bart_walks_in();
-	case 2:
+	case 1:
 		story_1_character_done();
 		return object;
 	}
@@ -611,11 +611,11 @@ struct object *story_1_bart_walks_in(void)
 /* Lisa (4C80): runs her step. */
 struct object *story_1_lisa(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		return story_1_lisa_walks_in();
-	case 2:
+	case 1:
 		story_1_character_done();
 		return object;
 	}
@@ -652,20 +652,20 @@ void story_1_runners(void)
 	runner_number = 0u;
 	do
 	{
-		switch ((int8_t)(uint8_t)((uint32_t)runner_number << 1))
+		switch (runner_number & 0x7Fu)
 		{
 		case 0:
 			object = story_1_smithers(object);
 			break;
-		case 2:
+		case 1:
 			object = story_1_first_goon(object);
 			break;
-		case 4:
+		case 2:
 			object = story_1_second_goon(object);
 			break;
 		}
 		attributes = object->attributes & 0xBFu;
-		if ((int8_t)(uint8_t)(object->x_speed >> 8u) < 0)
+		if ((int8_t)(object->x_speed >> 8) < 0)
 			attributes |= 0x40u;
 		object->attributes = attributes;
 		object = AFTER(object, 1);
@@ -676,20 +676,20 @@ void story_1_runners(void)
 /* Smithers (kind 9C): runs his step. */
 struct object *story_1_smithers(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		return story_1_smithers_runs_in();
-	case 2:
+	case 1:
 		story_1_smithers_collide(object);
 		return object;
-	case 4:
+	case 2:
 		story_1_smithers_drop(object);
 		return object;
-	case 6:
+	case 3:
 		story_1_smithers_run_off(object);
 		return object;
-	case 8:
+	case 4:
 		story_1_smithers_gone();
 		return object;
 	}
@@ -758,7 +758,7 @@ void story_1_smithers_run_off(struct object *object)
 		object->type++;
 		return;
 	}
-	heading = ((uint32_t)action_step << 8) | 0x40u;
+	heading = (action_step << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
 }
 
@@ -770,17 +770,17 @@ void story_1_smithers_gone(void)
 /* The first of Smithers' goons (5040): runs its step. */
 struct object *story_1_first_goon(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		return story_1_first_goon_appears();
-	case 2:
+	case 1:
 		story_1_goon_start_running(object);
 		return object;
-	case 4:
+	case 2:
 		story_1_goon_run_off(object);
 		return object;
-	case 6:
+	case 3:
 		story_1_goon_gone();
 		return object;
 	}
@@ -804,17 +804,17 @@ struct object *story_1_first_goon_appears(void)
 /* The second of Smithers' goons (50A0): runs its step. */
 struct object *story_1_second_goon(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		return story_1_second_goon_appears();
-	case 2:
+	case 1:
 		story_1_goon_start_running(object);
 		return object;
-	case 4:
+	case 2:
 		story_1_goon_run_off(object);
 		return object;
-	case 6:
+	case 3:
 		story_1_goon_gone();
 		return object;
 	}
@@ -866,7 +866,7 @@ void story_1_goon_run_off(struct object *object)
 		object->type++;
 		return;
 	}
-	heading = ((uint32_t)action_step << 8) | 0x20u;
+	heading = (action_step << 8) | 0x20u;
 	vector_set_speed_by_direction(object, heading);
 }
 
@@ -881,18 +881,18 @@ void story_1_text(void)
 	struct object *text_object = NULL;
 
 	text_object = OBJECT_NUMBER(14);
-	switch ((int8_t)(uint8_t)((uint32_t)OBJECT_NUMBER(14)->type << 1))
+	switch (OBJECT_NUMBER(14)->type & 0x7Fu)
 	{
 	case 0:
 		story_1_text_appears();
 		return;
-	case 2:
+	case 1:
 		story_1_text_sound(text_object);
 		return;
-	case 4:
+	case 2:
 		story_1_text_goes(text_object);
 		return;
-	case 6:
+	case 3:
 		story_1_text_gone();
 		return;
 	}
@@ -949,12 +949,12 @@ void story_1_dropped_object(void)
 	object = OBJECT_NUMBER(8);
 	if (OBJECT_NUMBER(8)->flags == 0u)
 		return;
-	switch ((int8_t)(uint8_t)((uint32_t)object->type << 1))
+	switch (object->type & 0x7Fu)
 	{
 	case 0:
 		story_1_dropped_object_fall(object);
 		return;
-	case 2:
+	case 1:
 		story_1_dropped_object_gone(object);
 		return;
 	}

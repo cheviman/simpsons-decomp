@@ -28,7 +28,7 @@ uint16_t bluebird_start(struct object *object)
 	if ((int8_t)parameter >= 0)
 	{
 		object->flags = 0x88u;
-		bluebird_entry = bluebird_entries_ADDRESS + (int8_t)((((uint32_t)object->parameter << 1) << 1) << 1);
+		bluebird_entry = bluebird_entries_ADDRESS + (int8_t)(object->parameter << 3);
 		z_speed = BLUEBIRD_ENTRY(bluebird_entry)->z_speed;
 		object->z_speed = z_speed;
 		x_speed = BLUEBIRD_ENTRY(bluebird_entry)->x_speed;
@@ -84,7 +84,7 @@ void bluebird_take_floor(struct object *object)
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if (no_floor == 0u)
-		object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_value & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 }
 
 /* Falls and, on landing, sits. */
@@ -215,7 +215,7 @@ uint16_t bluebird_wait_launch(struct object *object)
 	if (scenery_x >= 0x160u)
 		return ADDRESS(scenery);
 	object->flags = 0x88u;
-	bluebird_launch = bluebird_launches_ADDRESS + (int8_t)((((uint32_t)object->parameter << 1) << 1) << 1);
+	bluebird_launch = bluebird_launches_ADDRESS + (int8_t)(object->parameter << 3);
 	x_speed = BLUEBIRD_LAUNCH(bluebird_launch)->x_speed;
 	object->x_speed = x_speed;
 	y_speed = BLUEBIRD_LAUNCH(bluebird_launch)->y_speed;
@@ -273,9 +273,9 @@ uint16_t bluebird_launch_fly(struct object *object, uint16_t states)
 	parameter_or_timer = object->timer;
 	if (parameter_or_timer >= 0x30u)
 	{
-		zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y);
+		zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 		new_zoom = zoom_x + 0x303u;
-		object->zoom_x = (uint8_t)(new_zoom >> 8u);
+		object->zoom_x = (uint8_t)(new_zoom >> 8);
 		object->zoom_y = (uint8_t)new_zoom;
 		return states;
 	}

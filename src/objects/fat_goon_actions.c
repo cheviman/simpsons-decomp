@@ -18,7 +18,7 @@ void fat_goon_back_off(struct object *object)
 	object->animation = 0x86u;
 	object->x_speed = 0x100;
 	if ((int8_t)(object->target_direction - 0x40u) < 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x20u;
 	object->action_step++;
 	vector_face_direction(object);
@@ -55,7 +55,7 @@ void fat_goon_bump_move(struct object *object)
 		return;
 	object->x_speed = 0x80;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 	face_movement(object);
 	object->attributes ^= 0x40u;
@@ -106,7 +106,7 @@ void fat_goon_walk_up(struct object *object)
 	object->x_speed = 0x180;
 	object->y_speed = 0;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x40u;
 	object->action_step++;
 }
@@ -203,8 +203,8 @@ void fat_goon_body_slam_jump(struct object *object)
 		return;
 	object->x_speed = 0x200;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
-	object->fat_goon.direction = (uint8_t)(object->x_speed >> 8u);
+		object->x_speed = -object->x_speed;
+	object->fat_goon.direction = (uint8_t)(object->x_speed >> 8);
 	object->z_speed = 0x600;
 	object->animation = 0xA8u;
 	object->timer = 0x20u;
@@ -247,7 +247,7 @@ void fat_goon_body_slam_bounce(struct object *object)
 		return;
 	object->animation = 0xA9u;
 	if ((int8_t)object->fat_goon.direction >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 8u;
 	object->action_step++;
 }
@@ -382,7 +382,7 @@ struct object *fat_goon_grab_approach(struct object *object)
 	object->timer = 0x40u;
 	direction_word = vector_direction_to(object, target);
 	direction = (uint8_t)(direction_word >> 8);
-	heading = ((uint32_t)direction << 8) | 0x30u;
+	heading = (direction << 8) | 0x30u;
 	vector_set_speed_by_direction(object, heading);
 	object->action_step++;
 	enemy_restart_walk_animation(object);
@@ -419,7 +419,7 @@ struct object *fat_goon_grab(struct object *object)
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
-		heading = ((uint32_t)direction << 8) | 0x20u;
+		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
 		return target;
@@ -427,7 +427,7 @@ struct object *fat_goon_grab(struct object *object)
 	if (target->player.blink_frames != 0u)
 	{
 		action_or_floor = 0xB00u;
-		object->action = (uint8_t)(action_or_floor >> 8u);
+		object->action = (uint8_t)(action_or_floor >> 8);
 		object->action_step = (uint8_t)action_or_floor;
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -436,7 +436,7 @@ struct object *fat_goon_grab(struct object *object)
 	if (target->player.hold_presses != 0u)
 	{
 		action_or_floor = 0xC00u;
-		object->action = (uint8_t)(action_or_floor >> 8u);
+		object->action = (uint8_t)(action_or_floor >> 8);
 		object->action_step = (uint8_t)action_or_floor;
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -460,7 +460,7 @@ struct object *fat_goon_grab(struct object *object)
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
-		heading = ((uint32_t)direction << 8) | 0x20u;
+		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
 		return target;
@@ -484,7 +484,7 @@ struct object *fat_goon_grab(struct object *object)
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
-		heading = ((uint32_t)direction << 8) | 0x20u;
+		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
 		return target;
@@ -508,7 +508,7 @@ struct object *fat_goon_grab(struct object *object)
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
-		heading = ((uint32_t)direction << 8) | 0x20u;
+		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
 		return target;
@@ -532,7 +532,7 @@ struct object *fat_goon_grab(struct object *object)
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
-		heading = ((uint32_t)direction << 8) | 0x20u;
+		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
 		return target;
@@ -552,7 +552,7 @@ struct object *fat_goon_grab(struct object *object)
 	object->attributes = (object->attributes & 0xBFu) | ram.grab_facing;
 	target_player_bits = target->shadow_player & 0x70u;
 	object->points = (object->points & 0x8Fu) | target_player_bits;
-	object->animation = fat_goon_hold_animations[(((target->shadow_player >> 1) >> 1) >> 1) >> 1] | 0x80u;
+	object->animation = fat_goon_hold_animations[target->shadow_player >> 4] | 0x80u;
 	object->timer = 6u;
 	object->action_step++;
 	leftover_y = fat_goon_hold_animations_ADDRESS;

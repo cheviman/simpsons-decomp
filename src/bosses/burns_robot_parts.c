@@ -17,16 +17,16 @@ struct object *burns_breakout_run(struct object *shape)
 	uint16_t states = 0;
 
 	states = burns_breakout_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)shape->state << 1))
+	switch (shape->state & 0x7Fu)
 	{
 	case 0:
 		burns_breakout_start(shape);
 		return OBJECT(states);
-	case 2:
+	case 1:
 		return burns_breakout_wait(shape, OBJECT(states));
-	case 4:
+	case 2:
 		return burns_breakout_break_wall(shape);
-	case 6:
+	case 3:
 		return burns_breakout_end(shape);
 	}
 	unreachable();
@@ -39,12 +39,12 @@ uint16_t burns_tossed_part_run(struct object *part)
 
 	part->flags |= 0x10u;
 	states = burns_tossed_part_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)part->state << 1))
+	switch (part->state & 0x7Fu)
 	{
 	case 0:
 		burns_tossed_part_launch(part);
 		return states;
-	case 2:
+	case 1:
 		burns_tossed_part_fly(part);
 		return states;
 	}
@@ -57,14 +57,14 @@ uint16_t burns_debris_run(struct object *debris)
 	uint16_t states = 0;
 
 	states = burns_debris_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)debris->state << 1))
+	switch (debris->state & 0x7Fu)
 	{
 	case 0:
+	case 1:
 	case 2:
-	case 4:
 		burns_debris_bounce(debris);
 		return states;
-	case 6:
+	case 3:
 		burns_debris_blink(debris);
 		return states;
 	}
@@ -77,14 +77,14 @@ uint16_t burns_debris_run_e6(struct object *debris)
 	uint16_t states = 0;
 
 	states = burns_debris_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)debris->state << 1))
+	switch (debris->state & 0x7Fu)
 	{
 	case 0:
+	case 1:
 	case 2:
-	case 4:
 		burns_debris_bounce(debris);
 		return states;
-	case 6:
+	case 3:
 		burns_debris_blink(debris);
 		return states;
 	}
@@ -97,42 +97,42 @@ uint16_t rescued_maggie_run(struct object *maggie, uint8_t state)
 	uint16_t states = 0;
 
 	states = rescued_maggie_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)maggie->state << 1))
+	switch (maggie->state & 0x7Fu)
 	{
 	case 0:
 		rescued_maggie_wait();
 		return states;
-	case 2:
+	case 1:
 		return rescued_maggie_drop(maggie);
-	case 4:
+	case 2:
 		return rescued_maggie_fall(maggie, OBJECT(states));
+	case 3:
+	case 4:
+	case 5:
 	case 6:
-	case 8:
-	case 10:
-	case 12:
 		rescued_maggie_bounce(maggie);
 		return states;
-	case 14:
+	case 7:
 		rescued_maggie_stop(maggie);
 		return states;
-	case 16:
-	case 24:
+	case 8:
+	case 0xC:
 		rescued_maggie_pose(maggie);
 		return states;
-	case 18:
-	case 26:
+	case 9:
+	case 0xD:
 		rescued_maggie_pose_2(maggie);
 		return states;
-	case 20:
-	case 28:
+	case 0xA:
+	case 0xE:
 		rescued_maggie_crawl(maggie);
 		return states;
-	case 22:
+	case 0xB:
 		rescued_maggie_sound_then_stop(maggie);
 		return states;
-	case 30:
+	case 0xF:
 		return rescued_maggie_crawl_to_burns(maggie);
-	case 32:
+	case 0x10:
 		rescued_maggie_finish(maggie, state);
 		return states;
 	}
@@ -149,22 +149,22 @@ uint16_t burns_bomb_run(struct object *bomb)
 	vector_floor_ahead_x(bomb, &floor_cell, &no_floor);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell < 0)
-		bomb->x_speed = 0u - bomb->x_speed;
+		bomb->x_speed = -bomb->x_speed;
 	vector_floor_ahead_y(bomb, &floor_cell, &no_floor);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell < 0)
-		bomb->y_speed = 0u - bomb->y_speed;
+		bomb->y_speed = -bomb->y_speed;
 	states = burns_bomb_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)bomb->state << 1))
+	switch (bomb->state & 0x7Fu)
 	{
 	case 0:
 		burns_bomb_fall(bomb);
 		return states;
-	case 2:
+	case 1:
 		return burns_bomb_fuse(bomb, states);
-	case 4:
+	case 2:
 		return burns_bomb_blast(bomb);
-	case 6:
+	case 3:
 		burns_part_vanish(bomb);
 		return states;
 	}
@@ -179,15 +179,15 @@ uint16_t burns_shot_run(struct object *shot)
 	uint16_t floor_cell = 0, states = 0;
 
 	states = burns_shot_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)shot->state << 1))
+	switch (shot->state & 0x7Fu)
 	{
 	case 0:
 		burns_shot_arm(shot);
 		break;
-	case 2:
+	case 1:
 		burns_shot_fly(shot);
 		break;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		burns_part_vanish(shot);
 		break;
 	}
@@ -219,7 +219,7 @@ void burns_held_part_run(struct object *part)
 	attributes = holder->attributes & 0x40u;
 	part->attributes = attributes;
 	if (attributes != 0u)
-		ram.held_part_dx = 0u - ram.held_part_dx;
+		ram.held_part_dx = -ram.held_part_dx;
 	holder_x = holder->x;
 	part_x = holder_x + ram.held_part_dx;
 	part->x = part_x;
@@ -238,21 +238,21 @@ uint16_t mr_burns_run(struct object *burns, uint8_t state_number)
 	uint16_t states = 0;
 
 	states = mr_burns_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)burns->state << 1))
+	switch (burns->state & 0x7Fu)
 	{
 	case 0:
 		return mr_burns_appear(burns);
-	case 2:
+	case 1:
 		return ADDRESS(mr_burns_wait_for_blow(burns, OBJECT(states)));
-	case 4:
+	case 2:
 		mr_burns_beaten(burns, state_number);
 		return states;
-	case 6:
+	case 3:
 		return mr_burns_release_maggie(burns, OBJECT(states));
-	case 8:
+	case 4:
 		mr_burns_see_maggie(burns);
 		return states;
-	case 10:
+	case 5:
 		mr_burns_done();
 		return states;
 	}
@@ -421,11 +421,11 @@ void burns_debris_bounce(struct object *debris)
 
 	vector_floor_ahead(debris, &ignored16, &no_floor);
 	if (no_floor)
-		debris->x_speed = (debris->x_speed & 0xFFu) | ((0u - (uint8_t)(debris->x_speed >> 8u) & 0xFFu) << 8u);
+		debris->x_speed = (debris->x_speed & 0xFFu) | ((-(uint8_t)(debris->x_speed >> 8) & 0xFFu) << 8);
 	landed = burns_part_fall(debris);
 	if (landed)
 	{
-		debris->z_speed = (debris->z_speed & 0xFFu) | (((int8_t)(0u - (uint8_t)(debris->z_speed >> 8u)) >> 1 & 0xFFu) << 8u);
+		debris->z_speed = (debris->z_speed & 0xFFu) | (((int8_t)-(uint8_t)(debris->z_speed >> 8) >> 1 & 0xFFu) << 8);
 		if (debris->state != 3u)
 		{
 			debris->state++;
@@ -492,10 +492,10 @@ uint16_t rescued_maggie_fall(struct object *maggie, struct object *mr_burns)
 	{
 		mr_burns = OBJECT(maggie->rescued_maggie.burns);
 		mr_burns->mr_burns.maggie_landed++;
-		bounce_speed = 0u - maggie->z_speed;
+		bounce_speed = -maggie->z_speed;
 		bounce_high = bounce_speed >> 8;
 		carry = bounce_high & 1u;
-		bounce_speed = (bounce_speed & 0xFFu) | ((uint32_t)(uint8_t)((int8_t)bounce_high >> 1) << 8);
+		bounce_speed = (bounce_speed & 0xFFu) | ((uint8_t)((int8_t)bounce_high >> 1) << 8);
 		maggie->z_speed = (bounce_speed & ~0xFFu) | (uint8_t)(((uint8_t)bounce_speed >> 1) | (carry << 7));
 		maggie->x_speed = 0x300;
 		maggie->y_speed = -0x80;
@@ -514,10 +514,10 @@ void rescued_maggie_bounce(struct object *maggie)
 	carry = burns_part_fall(maggie);
 	if (carry)
 	{
-		bounce_speed = 0u - maggie->z_speed;
+		bounce_speed = -maggie->z_speed;
 		bounce_high = bounce_speed >> 8;
 		carry = bounce_high & 1u;
-		bounce_speed = (bounce_speed & 0xFFu) | ((uint32_t)(uint8_t)((int8_t)bounce_high >> 1) << 8);
+		bounce_speed = (bounce_speed & 0xFFu) | ((uint8_t)((int8_t)bounce_high >> 1) << 8);
 		maggie->z_speed = (bounce_speed & ~0xFFu) | (uint8_t)(((uint8_t)bounce_speed >> 1) | (carry << 7));
 		maggie->state++;
 	}
@@ -630,7 +630,7 @@ void rescued_maggie_finish(struct object *maggie, uint16_t state)
 	if (wait_frames == 1u)
 	{
 		ram.step_phase++;
-		ram.step_subphase = (uint8_t)(state >> 8u);
+		ram.step_subphase = (uint8_t)(state >> 8);
 		ram.step_countdown = (uint8_t)state;
 	}
 }
@@ -649,7 +649,7 @@ uint16_t rescued_maggie_sound(uint16_t state)
 		phase_then_sound = 0x45u;
 		vector_queue_sound(state);
 	}
-	state = (state & 0xFFu) | ((uint32_t)phase_then_sound << 8);
+	state = (state & 0xFFu) | (phase_then_sound << 8);
 	return state;
 }
 
@@ -836,7 +836,7 @@ void mr_burns_beaten(struct object *burns, uint8_t state_number)
 		ram.boss_beaten = 1u;
 		ram.step_phase++;
 		step_subphase_halfword = 0x100u | (state_number & 0xFFu);
-		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
+		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8);
 		ram.step_countdown = (uint8_t)step_subphase_halfword;
 		burns->state++;
 	}

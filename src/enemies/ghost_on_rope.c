@@ -17,12 +17,12 @@ uint16_t ghost_on_rope_hurt(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = ghost_on_rope_hurt_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		ghost_on_rope_hurt_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		ghost_on_rope_hurt_flash(object);
 		return step_handlers;
 	}
@@ -102,10 +102,10 @@ void ghost_on_rope_setup(struct object *object)
 	object->floor_z = 0u;
 	object->entrance_pending = 1u;
 	object->enemy_class--;
-	start = ghost_on_rope_drop_starts_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
+	start = ghost_on_rope_drop_starts_ADDRESS + (int8_t)(object->parameter << 2);
 	x_offset = DROP_START(start)->x_offset;
 	object->ghost_on_rope.drop_x_offset = x_offset;
-	unused = (((uint32_t)DROP_START(start)->unused << 8u) | DROP_START(start)->mode);
+	unused = ((DROP_START(start)->unused << 8) | DROP_START(start)->mode);
 	object->ghost_on_rope.drop_unused = unused >> 8;
 	object->parameter = unused;
 	dropper_x = object->x;
@@ -146,7 +146,7 @@ void ghost_on_rope_watch(struct object *object)
 	object->animation_flags = 0x80u;
 	object->flags = 0xC8u;
 	object->x = object->ghost_on_rope.stage_x - ram.camera_x + object->ghost_on_rope.drop_x_offset;
-	object->ghost_on_rope.drop_x_offset = 0u - object->ghost_on_rope.drop_x_offset;
+	object->ghost_on_rope.drop_x_offset = -object->ghost_on_rope.drop_x_offset;
 	object->z_speed = -0x200;
 	command = 0x5000u;
 	vector_queue_sound(command);

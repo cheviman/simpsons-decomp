@@ -33,9 +33,9 @@ uint32_t check_skip(uint8_t wait)
 			skipped = 0u;
 			return skipped;
 		}
-		if ((player_bits & 1u) != 0u && (BYTE_VARIABLE(player_presses[(int8_t)((uint8_t)((uint32_t)ram.skip_player << 1)) / 2])->value & 0x30u) != 0u)
+		if ((player_bits & 1u) != 0u && (BYTE_VARIABLE(player_presses[(int8_t)(ram.skip_player << 1) / 2])->value & 0x30u) != 0u)
 			break;
-		player_bits = player_bits >> 1;
+		player_bits >>= 1;
 		ram.skip_player++;
 	}
 	ram.skip_wait = 0u;

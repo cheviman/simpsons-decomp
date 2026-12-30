@@ -18,13 +18,13 @@ struct object *boss_door(struct object *object)
 	uint16_t states = 0;
 
 	states = boss_door_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		return boss_door_set_up(object);
-	case 2:
+	case 1:
 		return boss_door_closed(object, OBJECT(states));
-	case 4:
+	case 2:
 		return boss_door_open(object, OBJECT(states));
 	}
 	unreachable();
@@ -38,15 +38,15 @@ struct object *boss_door_stage_8(struct object *object)
 	uint16_t camera_x_now = 0;
 
 	states = OBJECT(boss_door_stage_8_states_ADDRESS);
-	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		states = boss_door_stage_8_set_up(object);
 		break;
-	case 2:
+	case 1:
 		states = boss_door_closed(object, states);
 		break;
-	case 4:
+	case 2:
 		states = boss_door_open(object, states);
 		break;
 	}

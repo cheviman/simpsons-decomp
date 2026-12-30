@@ -37,7 +37,7 @@ void test_options_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_options_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -137,7 +137,7 @@ void test_print_coinage(uint16_t tiles)
 	if (ram.test_coinage_line == 0u)
 	{
 		setting = 0x5A62u;
-		coins_and_extra = (uint32_t)coins << 8;
+		coins_and_extra = coins << 8;
 		test_read_setting(&tiles, &setting, &coins_and_extra, &setting_off);
 		coins = (uint8_t)(coins_and_extra >> 8);
 		extra_coins = (uint8_t)coins_and_extra;
@@ -145,22 +145,22 @@ void test_print_coinage(uint16_t tiles)
 		coins += added_extra_coins;
 	}
 	colour_2 = 0u;
-	tile_and_colour = (uint32_t)coins << 8;
+	tile_and_colour = coins << 8;
 	tiles = test_put_tile(tiles, tile_and_colour);
 	tiles++;
 	text = test_text_coin_ADDRESS;
 	colour = colour_2;
 	test_print(colour, &tiles, &text, &line_chosen);
-	count = ((uint32_t)coins << 8) | colour_2;
+	count = (coins << 8) | colour_2;
 	tiles = test_print_plural(tiles, count);
 	tiles++;
 	credits_digit = coin_setting_credit_digits[1 + (int8_t)saved_coinage] - 0x30u;
-	tile_and_colour = ((uint32_t)credits_digit << 8) | colour_2;
+	tile_and_colour = (credits_digit << 8) | colour_2;
 	tiles = test_put_tile(tiles, tile_and_colour);
 	text = test_text_credit_ADDRESS;
 	colour = colour_2;
 	test_print(colour, &tiles, &text, &line_chosen);
-	count = ((uint32_t)credits_digit << 8) | colour_2;
+	count = (credits_digit << 8) | colour_2;
 	test_print_plural(tiles, count);
 }
 
@@ -184,18 +184,18 @@ void test_options_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
 	tiles = 0x229Fu;
 	players_digit = setting_byte + 1u;
 	print_colour = 0u;
-	tile_and_colour = (uint32_t)players_digit << 8;
+	tile_and_colour = players_digit << 8;
 	tiles = test_put_tile(tiles, tile_and_colour);
 	text = test_text_player_ADDRESS;
 	colour = print_colour;
 	test_print(colour, &tiles, &text, &line_chosen);
-	count = ((uint32_t)players_digit << 8) | print_colour;
+	count = (players_digit << 8) | print_colour;
 	test_print_plural(tiles, count);
 	setting = 0x5A5Cu;
 	test_read_setting(&ignored16, &setting, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	tiles = 0x235Fu;
-	text = test_mode_words[31 + (int8_t)((uint8_t)((uint32_t)setting_byte << 1)) / 2];
+	text = test_mode_words[31 + (int8_t)(setting_byte << 1) / 2];
 	colour = 0u;
 	test_print(colour, &tiles, &text, &line_chosen);
 	setting = 0x5A5Eu;
@@ -292,7 +292,7 @@ void test_open_coinage_page(uint16_t tiles, uint8_t page_and_line)
 	uint32_t setting_off = 0;
 	uint16_t page_word = 0, setting = 0;
 
-	page_word = (uint32_t)page_and_line << 8;
+	page_word = page_and_line << 8;
 	setting = 0x5A59u;
 	test_read_setting(&tiles, &setting, &page_word, &setting_off);
 	test_open_page_marked(tiles, page_word);
@@ -376,7 +376,7 @@ void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t
 	uint16_t page_steps = 0;
 
 	page_steps = test_choose_setting_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(p_text_and_choice, &setting_chosen);
@@ -504,7 +504,7 @@ void test_choose_setting_run(uint16_t setting, uint16_t *p_text_and_choice, uint
 		colour_high = (uint8_t)(marked_colour >> 8);
 		colour_low = (uint8_t)marked_colour;
 		setting_chosen = 1u;
-		text_and_choice = ((uint32_t)(uint8_t)~colour_high << 8) | colour_low;
+		text_and_choice = ((uint8_t)~colour_high << 8) | colour_low;
 	}
 	*p_text_and_choice = text_and_choice;
 	*p_setting_chosen = setting_chosen;
@@ -527,7 +527,7 @@ void test_factory_setting_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_factory_setting_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);

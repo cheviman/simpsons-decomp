@@ -17,18 +17,18 @@ uint16_t running_animal_hit_steps(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = running_animal_hit_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		running_animal_knocked(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		running_animal_knocked_away(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		running_animal_knocked_back(object);
 		return step_handlers;
-	case 6:
+	case 3:
 		running_animal_gone();
 		return step_handlers;
 	}
@@ -59,14 +59,14 @@ void running_animal_knocked_away(struct object *object)
 	uint32_t zoom_x_halfword = 0;
 
 	object->flags = 0x98u;
-	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y);
+	zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 	smaller_zoom = zoom_x - 0x101u;
 	smaller_zoom_y = (uint8_t)smaller_zoom;
 	smaller_zoom_x = (uint8_t)(smaller_zoom >> 8);
-	if ((uint16_t)(((uint32_t)smaller_zoom_x << 8) | (smaller_zoom_y & 0xFFu)) >= 0x2020u)
+	if (((smaller_zoom_x << 8) | (smaller_zoom_y & 0xFFu)) >= 0x2020u)
 	{
-		zoom_x_halfword = ((uint32_t)smaller_zoom_x << 8) | (smaller_zoom_y & 0xFFu);
-		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+		zoom_x_halfword = (smaller_zoom_x << 8) | (smaller_zoom_y & 0xFFu);
+		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 		object->zoom_y = (uint8_t)zoom_x_halfword;
 	}
 	vector_floor_ahead_y(object, &floor_cell, &no_floor);
@@ -76,7 +76,7 @@ void running_animal_knocked_away(struct object *object)
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_value & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 	object->y_speed = 0;
 	object->z_speed = -0x80;
 	object->action_step++;
@@ -89,24 +89,24 @@ void running_animal_knocked_back(struct object *object)
 	uint16_t bigger_zoom = 0;
 
 	object->flags = 0x98u;
-	bigger_zoom = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) + 0x101u;
+	bigger_zoom = ((object->zoom_x << 8) | object->zoom_y) + 0x101u;
 	if (bigger_zoom <= 0x4040u)
 	{
-		object->zoom_x = (uint8_t)(bigger_zoom >> 8u);
+		object->zoom_x = (uint8_t)(bigger_zoom >> 8);
 		object->zoom_y = (uint8_t)bigger_zoom;
 	}
 	object->z_speed -= 0x10u;
 	landed = vector_check_landing(object);
-	if (landed == 0u || (((uint32_t)object->zoom_x << 8u) | object->zoom_y) < 0x4040u)
+	if (landed == 0u || ((object->zoom_x << 8) | object->zoom_y) < 0x4040u)
 	{
 		running_animal_gone();
 		return;
 	}
-	object->kind = (uint8_t)(object->running_animal.look >> 8u);
+	object->kind = (uint8_t)(object->running_animal.look >> 8);
 	object->animation = 0x80u;
 	object->x_speed = 0x200;
 	if (object->x < 0xE0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->flags = 0x80u;
 	object->action_step++;
 	face_movement(object);
@@ -126,17 +126,17 @@ uint16_t running_animal_start(struct object *object)
 
 	setup = running_animal_setup_ADDRESS;
 	vector_object_setup(object, setup);
-	running_animal = running_animals_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	kind_2 = (((uint32_t)RUNNING_ANIMAL(running_animal)->kind << 8u) | RUNNING_ANIMAL(running_animal)->animation);
+	running_animal = running_animals_ADDRESS + (int8_t)(object->parameter << 2);
+	kind_2 = ((RUNNING_ANIMAL(running_animal)->kind << 8) | RUNNING_ANIMAL(running_animal)->animation);
 	kind = (uint8_t)(kind_2 >> 8);
-	object->running_animal.look = ((uint32_t)kind << 8) | (kind_2 & 0xFFu);
+	object->running_animal.look = (kind << 8) | (kind_2 & 0xFFu);
 	object->kind = kind;
-	attributes = (((uint32_t)RUNNING_ANIMAL(running_animal)->attributes << 8u) | RUNNING_ANIMAL(running_animal)->quiet);
+	attributes = ((RUNNING_ANIMAL(running_animal)->attributes << 8) | RUNNING_ANIMAL(running_animal)->quiet);
 	object->attributes = attributes >> 8;
 	object->running_animal.quiet = attributes;
 	timing_table = running_animal_timings_ADDRESS;
-	wait = (((uint32_t)running_animal_timings[(int8_t)((uint32_t)object->parameter << 1) / 2].wait << 8u) | running_animal_timings[(int8_t)((uint32_t)object->parameter << 1) / 2].fast);
-	object->running_animal.stop_frames = (uint8_t)(wait >> 8u);
+	wait = ((running_animal_timings[(int8_t)(object->parameter << 1) / 2].wait << 8) | running_animal_timings[(int8_t)(object->parameter << 1) / 2].fast);
+	object->running_animal.stop_frames = (uint8_t)(wait >> 8);
 	object->running_animal.fast = (uint8_t)wait;
 	object->flags = 0x80u;
 	object->carried = 0u;
@@ -145,7 +145,7 @@ uint16_t running_animal_start(struct object *object)
 	object->x_speed = 0x100;
 	screen_x = object->x;
 	if (screen_x >= 0xE0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	x_speed = object->x_speed;
 	object->running_animal.run_speed = x_speed;
 	object->state++;
@@ -191,7 +191,7 @@ void running_animal_stop(struct object *object)
 	object->flags = 0x80u;
 	object->timer = 0x40u;
 	object->attack = 0u;
-	object->kind = (uint8_t)(object->running_animal.look >> 8u);
+	object->kind = (uint8_t)(object->running_animal.look >> 8);
 	object->animation = 0x80u;
 	run_speed = object->running_animal.run_speed;
 	object->x_speed = run_speed;
@@ -253,7 +253,7 @@ void running_animal_land(struct object *object)
 {
 	uint16_t old_y = 0, new_y = 0;
 
-	object->kind = (uint8_t)(object->running_animal.look >> 8u);
+	object->kind = (uint8_t)(object->running_animal.look >> 8);
 	object->animation = 0x80u;
 	object->state = 0xFEu;
 	old_y = object->y;

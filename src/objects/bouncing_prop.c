@@ -29,18 +29,18 @@ uint16_t bouncing_prop_leave(struct object *object)
 	uint16_t steps = 0;
 
 	steps = bouncing_prop_leave_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		bouncing_prop_leave_start(object);
 		return steps;
-	case 2:
+	case 1:
 		bouncing_prop_fly_away(object);
 		return steps;
-	case 4:
+	case 2:
 		bouncing_prop_shrink_away(object);
 		return steps;
-	case 6:
+	case 3:
 		bouncing_prop_rise_out(object);
 		return steps;
 	}
@@ -92,8 +92,8 @@ void bouncing_prop_shrink_away(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 	{
-		zoom_x_halfword = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) + 0x303u;
-		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+		zoom_x_halfword = ((object->zoom_x << 8) | object->zoom_y) + 0x303u;
+		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 		object->zoom_y = (uint8_t)zoom_x_halfword;
 		object->flags = 0x90u;
 		return;
@@ -126,7 +126,7 @@ void bouncing_prop_knocked(struct object *object)
 		bouncing_prop_bounce_start(object);
 		return;
 	}
-	object->x_speed = 0u - object->x_speed;
+	object->x_speed = -object->x_speed;
 	bouncing_prop_bounce_start(object);
 }
 
@@ -189,10 +189,10 @@ void bouncing_prop_fall_in(struct object *object)
 		object->state = 1u;
 		return;
 	}
-	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) - 0x808u;
+	zoom_x = ((object->zoom_x << 8) | object->zoom_y) - 0x808u;
 	if (zoom_x >= 0x4040u)
 	{
-		object->zoom_x = (uint8_t)(zoom_x >> 8u);
+		object->zoom_x = (uint8_t)(zoom_x >> 8);
 		object->zoom_y = (uint8_t)zoom_x;
 		object->flags = 0x90u;
 	}
@@ -239,7 +239,7 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 		direction_offset = object->parameter;
 		direction_offset = vector_direction_to_offset(object, player, direction_offset);
 		direction = (uint8_t)(direction_offset >> 8);
-		heading = ((uint32_t)direction << 8) | 0x10u;
+		heading = (direction << 8) | 0x10u;
 		vector_set_speed_by_direction(object, heading);
 	}
 	if ((uint16_t)object->x_speed == 0u || (uint16_t)object->y_speed == 0u)
@@ -284,12 +284,12 @@ uint16_t bouncing_prop_bounce(struct object *object)
 	uint16_t steps = 0;
 
 	steps = bouncing_prop_bounce_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		bouncing_prop_bounce_off_edge(object);
 		return steps;
-	case 2:
+	case 1:
 		bouncing_prop_land(object);
 		return steps;
 	}
@@ -305,7 +305,7 @@ void bouncing_prop_bounce_off_edge(struct object *object)
 		check_hits_with_enemies(object);
 		return;
 	}
-	object->x_speed = 0u - object->x_speed;
+	object->x_speed = -object->x_speed;
 	object->z_speed = 0x180;
 	object->action_step++;
 	object->animation = 0x95u;

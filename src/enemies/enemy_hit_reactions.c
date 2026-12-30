@@ -26,12 +26,12 @@ uint16_t enemy_flinch_from_behind(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_flinch_from_behind_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_from_behind_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_back_to_thinking_after_animation(object);
 		return step_handlers;
 	}
@@ -69,12 +69,12 @@ uint16_t enemy_flinch_kind_12(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_flinch_kind_12_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_kind_12_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_back_to_thinking_after_animation(object);
 		return step_handlers;
 	}
@@ -100,12 +100,12 @@ uint16_t enemy_flinch_kind_11(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_flinch_kind_11_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_kind_11_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_back_to_thinking_after_animation(object);
 		return step_handlers;
 	}
@@ -131,12 +131,12 @@ uint16_t enemy_knocked_forward(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_knocked_forward_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_knocked_forward_start(object);
 		break;
-	case 2:
+	case 1:
 		enemy_knocked_fall(object);
 		break;
 	}
@@ -161,7 +161,7 @@ void enemy_knocked_forward_start(struct object *object)
 	if (height_above_floor < 0x20u)
 		object->z_speed = 0x200;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 
@@ -212,15 +212,15 @@ uint16_t enemy_knocked_back(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_knocked_back_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_knocked_back_start(object);
 		break;
-	case 2:
+	case 1:
 		enemy_knocked_back_fall(object);
 		break;
-	case 4:
+	case 2:
 		enemy_lie_then_get_up(object);
 		break;
 	}
@@ -244,7 +244,7 @@ void enemy_knocked_back_start(struct object *object)
 	if (height_above_floor < 0x20u)
 		object->z_speed = 0x200;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 
@@ -305,12 +305,12 @@ uint16_t enemy_get_up(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_get_up_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_get_up_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		enemy_back_to_thinking_after_animation(object);
 		return step_handlers;
 	}
@@ -335,13 +335,13 @@ void enemy_get_up_start(struct object *object)
 void enemy_die(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	*p_step_handlers = enemy_die_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		*p_left_caller = 0u;
 		enemy_die_start(object);
 		return;
-	case 2:
+	case 1:
 		enemy_die_blink(object, p_step_handlers, p_left_caller);
 		return;
 	}
@@ -383,7 +383,7 @@ uint16_t enemy_drop(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_drop_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		break;
@@ -413,15 +413,15 @@ uint16_t enemy_sent_flying(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_sent_flying_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_sent_flying_start(object);
 		break;
-	case 2:
+	case 1:
 		enemy_sent_flying_step(object);
 		break;
-	case 4:
+	case 2:
 		enemy_spin_land(object);
 		break;
 	}
@@ -442,7 +442,7 @@ void enemy_sent_flying_start(struct object *object)
 	object->x_speed = 0x200;
 	object->y_speed = 0;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	x_speed = object->x_speed;
 	object->enemy_sent_flying.flight_x_speed = x_speed;
 	object->action_step++;
@@ -460,7 +460,7 @@ void enemy_sent_flying_step(struct object *object)
 		object->action_step++;
 	object->z_speed -= 0x20u;
 	vector_check_landing(object);
-	blocked_flags = (uint32_t)object->blocked << 8;
+	blocked_flags = object->blocked << 8;
 	if (((blocked_flags >> 8) & 0x80u) != 0u && ((blocked_flags >> 8) & 8u) == 0u)
 	{
 		object->z = (object->z & 0xFF00u) | ((uint8_t)object->z + 1u & 0xFFu);

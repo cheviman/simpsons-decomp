@@ -97,7 +97,7 @@ S16, U16 = integer('int16_t', 2, True), integer('uint16_t', 2, False)
 S32, U32 = integer('int32_t', 4, True), integer('uint32_t', 4, False)
 S64, U64 = integer('int64_t', 8, True), integer('uint64_t', 8, False)
 TYPES = {'int8_t': S8, 'uint8_t': U8, 'int16_t': S16, 'uint16_t': U16, 'int32_t': S32, 'uint32_t': U32,
-         'int64_t': S64, 'uint64_t': U64, 'size_t': U32, 'bool': BOOL, '_Bool': BOOL, 'uintptr_t': U32,
+         'int64_t': S64, 'uint64_t': U64, 'size_t': U32, 'bool': BOOL, '_Bool': BOOL, 'uintptr_t': U32, 'intptr_t': S32,
          'ptrdiff_t': S32, 'FILE': VOID, 'va_list': U32}
 INTEGERS = ('int', 'bool')
 
@@ -484,7 +484,7 @@ class File:
             return False
         if token.text == '_Static_assert':
             return True
-        if token.text in self.QUALIFIERS or token.text in self.WORDS:
+        if token.text in self.QUALIFIERS or token.text in self.WORDS or token.text == '__typeof__':
             return True
         found = self.look_up(token.text)
         return found is None and token.text in self.program.typedefs
@@ -504,6 +504,11 @@ class File:
                 self.take('(')
                 while not self.accept(')'):
                     self.take()
+            elif text == '__typeof__':
+                self.take()
+                self.take('(')
+                found = self.type_name() if self.starts_type() else self.expression().type
+                self.take(')')
             elif text in self.QUALIFIERS:
                 storage.add(self.take().text)
             elif text in self.WORDS:
@@ -1792,6 +1797,7 @@ class File:
         'vsnprintf': 'int(char *, size_t, const char *, va_list)', 'va_end': 'void(va_list)',
         'qsort': 'void(void *, size_t, size_t, int (*)(const void *, const void *))',
         'bsearch': 'void *(const void *, const void *, size_t, size_t, int (*)(const void *, const void *))',
+        '__builtin_unreachable': 'void(void)',
         'fprintf': 'int(FILE *, const char *, ...)', 'exit': 'void(int)',
         'fopen': 'FILE *(const char *, const char *)', 'fclose': 'int(FILE *)',
         'fread': 'size_t(void *, size_t, size_t, FILE *)', 'fseek': 'int(FILE *, long, int)', 'ftell': 'long(FILE *)',
@@ -1850,7 +1856,7 @@ class Module:
             'ck_store': self.checked_store, 'ck_fits': checked_fits, 'ck_index': checked_index,
             'ck_shift': checked_shift, **program.used}
         for name in File.LIBRARY:
-            space[f'f_{name}'] = getattr(self, name)
+            space[f'f_{name}'] = getattr(self, name.replace('__builtin_', ''))
         for name, function in program.host.items():
             space[f'f_{name}'] = function
         self.source = self.resolve('\n'.join(program.lines))
@@ -2095,6 +2101,9 @@ class Module:
         self.snprintf(place, 1024, form, *arguments)
         print(self.text(place), file=sys.stderr, end='')
         return 0
+
+    def unreachable(self):
+        raise CError('a place the program says it does not reach')
 
     def exit(self, status):
         raise CError(f'the program ends: {status}')

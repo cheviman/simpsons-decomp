@@ -41,7 +41,7 @@ void bonus_show_go(void)
 	uint32_t type_halfword = 0;
 
 	object = OBJECT_NUMBER(30);
-	type = (((uint32_t)(uint8_t)OBJECT_NUMBER(30)->type << 8u) | OBJECT_NUMBER(30)->state);
+	type = (((uint8_t)OBJECT_NUMBER(30)->type << 8) | OBJECT_NUMBER(30)->state);
 	go_frames = type;
 	if (type == 0u)
 		return;
@@ -50,9 +50,9 @@ void bonus_show_go(void)
 		command = 0x3F33u;
 		vector_queue_sound(command);
 	}
-	type_2 = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
+	type_2 = (((uint8_t)object->type << 8) | object->state);
 	type_halfword = type_2 - 1u;
-	object->type = (uint8_t)(type_halfword >> 8u);
+	object->type = (uint8_t)(type_halfword >> 8);
 	object->state = (uint8_t)type_halfword;
 	if (type_2 != 1u)
 	{
@@ -71,23 +71,23 @@ void bonus_show_go(void)
    when done. */
 uint32_t bonus_results(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.bonus_results_state << 1))
+	switch (ram.bonus_results_state & 0x7Fu)
 	{
 	case 0:
 		return bonus_results_start();
-	case 2:
+	case 1:
 		return bonus_results_first();
-	case 4:
+	case 2:
 		return bonus_results_second();
-	case 6:
+	case 3:
 		return bonus_results_third();
-	case 8:
+	case 4:
 		return bonus_results_fourth();
-	case 10:
+	case 5:
 		return bonus_results_wait();
-	case 12:
+	case 6:
 		return bonus_results_wait_count();
-	case 14:
+	case 7:
 		return bonus_results_count_points();
 	}
 	unreachable();
@@ -233,8 +233,8 @@ uint32_t bonus_results_animate(void)
 		{
 			box->bonus_results.hop--;
 			z_speed = bonus_results_hop_speeds[(int8_t)hop];
-			box->z_speed = (box->z_speed & 0xFFu) | ((z_speed & 0xFFu) << 8u);
-			AFTER(box, 1)->z_speed = (AFTER(box, 1)->z_speed & 0xFFu) | ((z_speed & 0xFFu) << 8u);
+			box->z_speed = (box->z_speed & 0xFFu) | ((z_speed & 0xFFu) << 8);
+			AFTER(box, 1)->z_speed = (AFTER(box, 1)->z_speed & 0xFFu) | ((z_speed & 0xFFu) << 8);
 		}
 		box = AFTER(box, 2);
 		boxes_left_before = ram.results_typed_boxes_left;
@@ -273,11 +273,11 @@ uint32_t bonus_results_count_points(void)
 		if (points_and_kept_b == (uint8_t)AFTER(box, -14)->type)
 		{
 			ram.results_counts_done++;
-			if ((uint8_t)(box->target_dy >> 8u) == 0u)
+			if ((uint8_t)(box->target_dy >> 8) == 0u)
 			{
 				command = 0xA01u;
 				vector_queue_sound(command);
-				box->target_dy = (box->target_dy & 0xFFu) | (((uint8_t)(box->target_dy >> 8u) + 1u & 0xFFu) << 8u);
+				box->target_dy = (box->target_dy & 0xFFu) | (((uint8_t)(box->target_dy >> 8) + 1u & 0xFFu) << 8);
 			}
 		}
 		else
@@ -362,10 +362,10 @@ void bonus_results_place_next(uint16_t sign_kind)
 			box->z = 0xD0u;
 			AFTER(box, 1)->z = 0xD0u;
 			kind = ram.placed_sign;
-			box->kind = (uint8_t)(kind >> 8u);
+			box->kind = (uint8_t)(kind >> 8);
 			box->animation = (uint8_t)kind;
 			kind_halfword = kind + 5u;
-			AFTER(box, 1)->kind = (uint8_t)(kind_halfword >> 8u);
+			AFTER(box, 1)->kind = (uint8_t)(kind_halfword >> 8);
 			AFTER(box, 1)->animation = (uint8_t)kind_halfword;
 			box->bonus_results.hop = 0x1Fu;
 			box->blocked = 0xAu;
@@ -399,7 +399,7 @@ void bonus_results_place_next(uint16_t sign_kind)
 		placed = 5u;
 	else
 		placed++;
-	ram.bonus_results_state_and_timer = ((uint32_t)placed << 8) | 0xEu;
+	ram.bonus_results_state_and_timer = (placed << 8) | 0xEu;
 	ram.results_place++;
 }
 
@@ -443,7 +443,7 @@ void bonus_show_player_portraits(void)
 					kind = 0xEC2u;
 					look = 1u;
 					portrait->bonus_results.look = look;
-					portrait->kind = (uint8_t)(kind >> 8u);
+					portrait->kind = (uint8_t)(kind >> 8);
 					portrait->animation = (uint8_t)kind;
 					portrait->flags = 0x80u;
 					portrait_offset = ram.bonus_portrait_player * 0x48u;
@@ -460,10 +460,10 @@ void bonus_show_player_portraits(void)
 			portrait->state = 0xFFu;
 			portrait_kind = ram.bonus_portrait_player + 0xAu;
 			saved_portrait_animation = ram.portrait_animation;
-			kind = ((uint32_t)portrait_kind << 8) | saved_portrait_animation;
+			kind = (portrait_kind << 8) | saved_portrait_animation;
 			look = 3u;
 			portrait->bonus_results.look = look;
-			portrait->kind = (uint8_t)(kind >> 8u);
+			portrait->kind = (uint8_t)(kind >> 8);
 			portrait->animation = (uint8_t)kind;
 			portrait->flags = 0x80u;
 			portrait_offset = ram.bonus_portrait_player * 0x48u;
@@ -478,7 +478,7 @@ void bonus_show_player_portraits(void)
 			kind = 0xEAEu;
 			look = 2u;
 			portrait->bonus_results.look = look;
-			portrait->kind = (uint8_t)(kind >> 8u);
+			portrait->kind = (uint8_t)(kind >> 8);
 			portrait->animation = (uint8_t)kind;
 			portrait->flags = 0x80u;
 			portrait_offset = ram.bonus_portrait_player * 0x48u;
@@ -614,7 +614,7 @@ void bonus_first_player_in_game(uint16_t *p_first_player, uint32_t *p_no_player)
 	} while (slots_left_before != 1u);
 	first_player_number = 4u - ram.first_player_slots_left;
 	no_player = first_player_number >> 7;
-	*p_first_player = ((uint32_t)first_player_number << 8) | player_bits;
+	*p_first_player = (first_player_number << 8) | player_bits;
 	*p_no_player = no_player;
 }
 

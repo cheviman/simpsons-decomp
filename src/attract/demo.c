@@ -14,12 +14,12 @@
 /* The attract's demo step: its start, then its frames, by mode_phase */
 void attract_demo(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
 		demo_start();
 		return;
-	case 2:
+	case 1:
 		demo_play(controls_port);
 		return;
 	}
@@ -54,7 +54,7 @@ void demo_start(void)
 		clear_to++;
 		count--;
 	}
-	demo_record = demos[(int8_t)((uint8_t)((uint32_t)ram.demo_number << 1)) / 2];
+	demo_record = demos[(int8_t)(ram.demo_number << 1) / 2];
 	ram.players_playing = DEMO(demo_record)->players;
 	frames = DEMO(demo_record)->frames;
 	ram.demo_frames = frames;
@@ -71,7 +71,7 @@ void demo_start(void)
 	ram.demo_player_bits = ram.players_playing;
 	do
 	{
-		player = player_records[(int8_t)((uint8_t)((uint32_t)ram.demo_player << 1)) / 2];
+		player = player_records[(int8_t)(ram.demo_player << 1) / 2];
 		BYTE_VARIABLE(PLAYER(player)->state)->value = 0u;
 		saved_player = player;
 		BYTE_VARIABLE(PLAYER(player)->object_kind)->value = ram.demo_player;
@@ -138,7 +138,7 @@ void demo_play(uint16_t palette_job)
 	ram.demo_player_bits = ram.players_playing;
 	do
 	{
-		BYTE_VARIABLE(PLAYER(player_records[(int8_t)((uint8_t)((uint32_t)ram.demo_player << 1)) / 2])->object_kind)->value = ram.demo_player;
+		BYTE_VARIABLE(PLAYER(player_records[(int8_t)(ram.demo_player << 1) / 2])->object_kind)->value = ram.demo_player;
 		input_step = playback->input;
 		playback->controls = DEMO_INPUT(input_step)->controls;
 		step_frames_left = playback->frames;

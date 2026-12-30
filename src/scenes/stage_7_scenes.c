@@ -31,7 +31,7 @@ void stage_7_scene_set_up(void)
 		object->x += ram.scene_x_offset;
 		object->z += ram.camera_y;
 		object->y = 0xD8u;
-		record_and_count = (saved_record_and_count & 0xFFu) | ((uint32_t)(uint8_t)((saved_record_and_count >> 8) + 1u) << 8);
+		record_and_count = (saved_record_and_count & 0xFFu) | ((uint8_t)((saved_record_and_count >> 8) + 1u) << 8);
 		placements_left = (uint8_t)record_and_count;
 		record_and_count = (record_and_count & ~0xFFu) | (uint8_t)(placements_left - 1u);
 	} while (placements_left != 1u);
@@ -116,7 +116,7 @@ void stage_7_scene_lift(void)
 	z = OBJECT_NUMBER(10)->z;
 	if ((int16_t)z >= 0x8F)
 		OBJECT_NUMBER(10)->shadow_player = 1u;
-	row_offset = ((((((uint8_t)ram.layer_b_scroll_y >> 1) >> 1) >> 1) + 0x1Cu) & 0x1Fu) * 0x40u;
+	row_offset = ((((uint8_t)ram.layer_b_scroll_y >> 3) + 0x1Cu) & 0x1Fu) * 0x40u;
 	tile = 0x3000u + row_offset;
 	ram.lift_items_left = 0x40u;
 	tile_code = 0x10u;

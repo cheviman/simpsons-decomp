@@ -14,27 +14,27 @@
 /* Step 8, stage 4 (Moe's Tavern), by step_phase */
 uint32_t step_stage_4(uint16_t controls_port, uint32_t left_caller)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_4_setup();
 		return left_caller;
-	case 2:
+	case 1:
 		stage_4_title(controls_port);
 		return left_caller;
-	case 4:
+	case 2:
 		return stage_4_begin(controls_port, left_caller);
-	case 6:
+	case 3:
 		stage_4_opening();
 		return left_caller;
-	case 8:
+	case 4:
 		return stage_4_play(left_caller);
-	case 10:
+	case 5:
 		stage_4_over();
 		return left_caller;
-	case 12:
+	case 6:
 		return stage_4_exit(left_caller);
-	case 14:
+	case 7:
 		return stage_4_end_phase(left_caller);
 	}
 	unreachable();

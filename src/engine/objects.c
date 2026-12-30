@@ -30,7 +30,7 @@ void clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 		{
 			cleared_word = object_place;
 			object_place = cleared_word + 2u;
-			mem_write16(cleared_word, (uint32_t)blank_high << 8);
+			mem_write16(cleared_word, blank_high << 8);
 			words_left = ram.cleared_words_left;
 			ram.cleared_words_left = words_left - 1u;
 		} while (words_left != 1u);
@@ -65,7 +65,7 @@ void clear_enemy_objects(void)
 			{
 				cleared_word = object_place;
 				object_place = cleared_word + 2u;
-				mem_write16(cleared_word, (uint32_t)blank_high << 8);
+				mem_write16(cleared_word, blank_high << 8);
 				words_left = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = words_left - 1u;
 			} while (words_left != 1u);
@@ -102,7 +102,7 @@ void clear_list_1_objects(void)
 			{
 				cleared_word = object_place;
 				object_place = cleared_word + 2u;
-				mem_write16(cleared_word, (uint32_t)blank_high << 8);
+				mem_write16(cleared_word, blank_high << 8);
 				words_left = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = words_left - 1u;
 			} while (words_left != 1u);

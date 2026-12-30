@@ -25,17 +25,17 @@ void game_continue_phase(void)
    continue screen */
 uint16_t game_phase_check(uint16_t slot)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
-	case 6:
-	case 8:
+	case 3:
+	case 4:
 		game_phase_check_none();
 		return slot;
-	case 2:
+	case 1:
 		check_players_out();
 		return slot;
-	case 4:
+	case 2:
 		return ADDRESS(continue_screen(PLAYER_COUNTERS(slot)));
 	}
 	unreachable();
@@ -92,7 +92,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	ram.window_bank = 0x20u;
 	set_lines(ram.window_bank);
 	continue_draw();
-	player = player_records[(int8_t)((uint8_t)((uint32_t)ram.continue_player << 1)) / 2];
+	player = player_records[(int8_t)(ram.continue_player << 1) / 2];
 	ram.continue_frames++;
 	if (ram.continue_frames == 0x3Cu)
 	{
@@ -106,7 +106,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 				if (player_vars->state == 3u)
 				{
 					saved_player_number = player_number;
-					player = player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
+					player = player_records[(int8_t)(player_number << 1) / 2];
 					countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
 					countdown_address->seconds = 0u;
 					countdown_address->frames = 0u;
@@ -153,7 +153,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 			if (player_vars->state == 3u)
 			{
 				saved_player_number = player_number;
-				player = player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
+				player = player_records[(int8_t)(player_number << 1) / 2];
 				countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
 				countdown_address->seconds = 0u;
 				countdown_address->frames = 0u;
@@ -186,7 +186,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		if (player_vars->state == 3u)
 		{
 			saved_player_number = player_number;
-			countdown_address = PLAYER_COUNTERS(PLAYER(player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2])->countdown);
+			countdown_address = PLAYER_COUNTERS(PLAYER(player_records[(int8_t)(player_number << 1) / 2])->countdown);
 			seconds = ram.continue_seconds;
 			if (seconds <= countdown_address->seconds)
 			{

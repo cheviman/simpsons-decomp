@@ -68,11 +68,11 @@ uint16_t enemy_hurt_start(struct object *object, uint16_t hurt_step_table)
 	{
 		hitter_x = hitter->x;
 		if (hitter_x < object->x)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 		object->action_step = 5u;
 		return ADDRESS(hitter);
 	}
-	object->x_speed = 0u - object->x_speed;
+	object->x_speed = -object->x_speed;
 	object->action_step = 5u;
 	return ADDRESS(hitter);
 }

@@ -278,7 +278,7 @@ void stage_8_events(void)
 		story_actor_run(&object, &ignored16);
 		return;
 	}
-	OBJECT(ram.stage_kept_object)->behaviour = (OBJECT(ram.stage_kept_object)->behaviour & 0xFFu) | ((wait - 1u & 0xFFu) << 8u);
+	OBJECT(ram.stage_kept_object)->behaviour = (OBJECT(ram.stage_kept_object)->behaviour & 0xFFu) | ((wait - 1u & 0xFFu) << 8);
 	ram.stage_8_events_wait = 0u;
 	story_actor_run(&object, &ignored16);
 }
@@ -319,7 +319,7 @@ void story_stage_8_end(void)
 		if (flags_2 != 0u)
 		{
 			player->flags = flags | 0x40u;
-			kind_offset = (int8_t)((((((uint32_t)player->kind << 1) << 1) << 1) << 1) << 1);
+			kind_offset = (int8_t)(player->kind << 5);
 			noted_actor = OBJECT(ram.stage_kept_object);
 			partner_x = kind_offset + noted_actor->x;
 			AFTER(player, 1)->x = partner_x;
@@ -369,7 +369,7 @@ void story_burns_robot_entrance(void)
 		if (flags_2 != 0u)
 		{
 			player->flags = flags | 0x40u;
-			kind_offset = (int8_t)((((((uint32_t)player->kind << 1) << 1) << 1) << 1) << 1);
+			kind_offset = (int8_t)(player->kind << 5);
 			offset_place_x = kind_offset + 0x3EDu;
 			partner_x = offset_place_x - ram.camera_x;
 			AFTER(player, 1)->x = partner_x;
@@ -388,7 +388,7 @@ void scene_load_story_settings(void)
 {
 	uint16_t copy_to = 0, count = 0, settings = 0;
 
-	settings = story_scene_settings_ADDRESS + (int8_t)((((uint32_t)ram.scene << 1) << 1) << 1);
+	settings = story_scene_settings_ADDRESS + (int8_t)(ram.scene << 3);
 	copy_to = ADDRESS(&ram.bonus_2_state_and_timer);
 	count = 8u;
 	while (count != 0u)

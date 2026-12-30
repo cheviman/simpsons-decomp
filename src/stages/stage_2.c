@@ -14,28 +14,28 @@
 /* Step 4, stage 2 (Krustyland), by step_phase */
 uint32_t step_stage_2(uint16_t controls_port, uint32_t left_caller)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_2_setup();
 		return left_caller;
-	case 2:
+	case 1:
 		stage_2_title(controls_port);
 		return left_caller;
-	case 4:
+	case 2:
 		return stage_2_begin(controls_port, left_caller);
-	case 6:
+	case 3:
 		stage_2_opening();
 		return left_caller;
-	case 8:
+	case 4:
 		return stage_2_play(left_caller);
-	case 10:
+	case 5:
 		stage_2_after_boss();
 		return left_caller;
-	case 12:
+	case 6:
 		stage_2_closing_scene();
 		return left_caller;
-	case 14:
+	case 7:
 		stage_2_end_phase(controls_port);
 		return left_caller;
 	}
@@ -129,7 +129,7 @@ void stage_2_after_boss(void)
 {
 	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
 
-	ram.layer_b_offset_x = 0u - (ram.camera_x - 0x680u);
+	ram.layer_b_offset_x = 0x680u - ram.camera_x;
 	ram.map_area = 1u;
 	layer_and_columns = 0x13Cu;
 	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);

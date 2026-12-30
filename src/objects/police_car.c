@@ -17,15 +17,15 @@ uint16_t police_car_hit_steps(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = police_car_hit_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		police_car_hit(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		police_car_drive_off(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		police_car_hit_wait();
 		return step_handlers;
 	}
@@ -69,10 +69,10 @@ uint16_t police_car_start(struct object *object)
 	setup = police_car_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
-	police_car_arrival = police_car_arrivals_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
+	police_car_arrival = police_car_arrivals_ADDRESS + (int8_t)(object->parameter << 2);
 	x_speed = POLICE_CAR_ARRIVAL(police_car_arrival)->x_speed;
 	object->x_speed = x_speed;
-	frames = (((uint32_t)POLICE_CAR_ARRIVAL(police_car_arrival)->frames << 8u) | POLICE_CAR_ARRIVAL(police_car_arrival)->kind);
+	frames = ((POLICE_CAR_ARRIVAL(police_car_arrival)->frames << 8) | POLICE_CAR_ARRIVAL(police_car_arrival)->kind);
 	object->timer = frames >> 8;
 	object->kind = frames;
 	object->state++;
@@ -187,15 +187,15 @@ uint16_t police_car_door_start(struct object *object)
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
-	police_car_door = police_car_doors_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
+	police_car_door = police_car_doors_ADDRESS + (int8_t)(object->parameter << 2);
 	if (ram.stage_player_count < POLICE_CAR_DOOR(police_car_door)->players)
 	{
 		object->state = 4u;
 		return police_car_door;
 	}
-	trigger_at_x = (uint32_t)POLICE_CAR_DOOR(police_car_door)->trigger_x << 4;
+	trigger_at_x = POLICE_CAR_DOOR(police_car_door)->trigger_x << 4;
 	object->police_car_door.trigger_x = trigger_at_x;
-	wait = (((uint32_t)POLICE_CAR_DOOR(police_car_door)->wait << 8u) | POLICE_CAR_DOOR(police_car_door)->releases);
+	wait = ((POLICE_CAR_DOOR(police_car_door)->wait << 8) | POLICE_CAR_DOOR(police_car_door)->releases);
 	object->timer = wait >> 8;
 	object->parameter = wait;
 	object->state++;
@@ -232,7 +232,7 @@ uint16_t police_car_door_open(struct object *object, uint16_t states)
 	object->animation = 0x95u;
 	object->state++;
 	released = OBJECT(police_car_door_lists_ADDRESS);
-	release = police_car_door_lists[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+	release = police_car_door_lists[(int8_t)(object->parameter << 1) / 2];
 	for (;;)
 	{
 		release_record = release;

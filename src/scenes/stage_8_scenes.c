@@ -126,7 +126,7 @@ void stage_8_start_descend(void)
 	ram.scene_objects_left = 4u;
 	do
 	{
-		object->z_speed = 0u - ram.scene_layer_b_speed;
+		object->z_speed = -ram.scene_layer_b_speed;
 		object = AFTER(object, 1);
 		objects_left = ram.scene_objects_left;
 		ram.scene_objects_left = objects_left - 1u;
@@ -146,7 +146,7 @@ void stage_8_start_stop(void)
 	stop_speed_high = 0u;
 	do
 	{
-		object->z_speed = (uint32_t)stop_speed_high << 8;
+		object->z_speed = stop_speed_high << 8;
 		object = AFTER(object, 1);
 		objects_left = ram.scene_objects_left;
 		ram.scene_objects_left = objects_left - 1u;
@@ -242,24 +242,24 @@ void stage_8_start_run_players(void)
 	{
 		if ((int8_t)object->flags < 0)
 		{
-			switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+			switch (object->state & 0x7Fu)
 			{
 			case 0:
 				stage_8_start_player_ride(object);
 				break;
-			case 2:
+			case 1:
 				stage_8_start_player_drop(object);
 				break;
-			case 4:
+			case 2:
 				stage_8_start_player_look(object);
 				break;
-			case 6:
+			case 3:
 				stage_8_start_player_turn(object);
 				break;
-			case 8:
+			case 4:
 				stage_8_start_player_run(object);
 				break;
-			case 10:
+			case 5:
 				stage_8_start_player_gone(object);
 				break;
 			}
@@ -275,7 +275,7 @@ void stage_8_start_player_ride(struct object *object)
 {
 	if ((int16_t)object->z > 0xBF)
 	{
-		object->z_speed = 0u - ram.scene_layer_b_speed;
+		object->z_speed = -ram.scene_layer_b_speed;
 		return;
 	}
 	object->animation = 0x97u;
@@ -524,14 +524,14 @@ void stage_8_end_reunion(uint16_t controls_port)
 	vector_clear_layer_b();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	picked_number = (((ram.maggie_rescuer >> 1) >> 1) >> 1) >> 1;
+	picked_number = ram.maggie_rescuer >> 4;
 	shifts = picked_number;
 	if (picked_number != 0u)
 	{
 		bit = 1u;
 		while (shifts != 0u)
 		{
-			bit = (uint32_t)bit << 1;
+			bit <<= 1;
 			shifts--;
 		}
 		ram.maggie_rescuer = bit;
@@ -545,7 +545,7 @@ void stage_8_end_reunion(uint16_t controls_port)
 		{
 			if ((present & ram.reunion_player) != 0u)
 				break;
-			ram.reunion_player = (uint32_t)ram.reunion_player << 1;
+			ram.reunion_player = ram.reunion_player << 1;
 			players_left = count;
 			count = players_left - 1u;
 		} while (players_left != 1u);
@@ -562,8 +562,8 @@ void stage_8_end_reunion(uint16_t controls_port)
 		if ((ram.reunion_player_bits & 1u) == 0u)
 		{
 			object->flags = 0x80u;
-			kind_halfword = ((uint32_t)ram.reunion_player << 8) | 0x80u;
-			object->kind = (uint8_t)(kind_halfword >> 8u);
+			kind_halfword = (ram.reunion_player << 8) | 0x80u;
+			object->kind = (uint8_t)(kind_halfword >> 8);
 			object->animation = (uint8_t)kind_halfword;
 			walker_spot_x = ram.reunion_spot_x;
 			walker_x = walker_spot_x + ram.reunion_walker_x;
@@ -585,8 +585,8 @@ void stage_8_end_reunion(uint16_t controls_port)
 		{
 			ram.maggie_rescuer = 0u;
 			object->flags = 0x80u;
-			kind_halfword_2 = ((uint32_t)ram.reunion_player << 8) | 0x80u;
-			object->kind = (uint8_t)(kind_halfword_2 >> 8u);
+			kind_halfword_2 = (ram.reunion_player << 8) | 0x80u;
+			object->kind = (uint8_t)(kind_halfword_2 >> 8);
 			object->animation = (uint8_t)kind_halfword_2;
 			taker_spot_x = ram.reunion_spot_x;
 			taker_x = taker_spot_x + 0x70u;
@@ -601,8 +601,8 @@ void stage_8_end_reunion(uint16_t controls_port)
 		else
 		{
 			object->flags = 0x80u;
-			kind_halfword_3 = ((uint32_t)ram.reunion_player << 8) | 0x9Eu;
-			object->kind = (uint8_t)(kind_halfword_3 >> 8u);
+			kind_halfword_3 = (ram.reunion_player << 8) | 0x9Eu;
+			object->kind = (uint8_t)(kind_halfword_3 >> 8);
 			object->animation = (uint8_t)kind_halfword_3;
 			stander_spot_x = ram.reunion_spot_x;
 			stander_x = stander_spot_x + ram.reunion_standing_x;
@@ -633,7 +633,7 @@ void stage_8_end_reunion(uint16_t controls_port)
 		{
 			object->flags = 0x80u;
 			kind_halfword_4 = 0xC900u | ram.reunion_player;
-			object->kind = (uint8_t)(kind_halfword_4 >> 8u);
+			object->kind = (uint8_t)(kind_halfword_4 >> 8);
 			object->animation = (uint8_t)kind_halfword_4;
 			ram.reunion_player++;
 			ram.reunion_player++;
@@ -714,21 +714,21 @@ void stage_8_end_run_family(uint16_t palette_job)
 		actors_to_run = 7u;
 		do
 		{
-			switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+			switch (object->state & 0x7Fu)
 			{
 			case 0:
 				stage_8_end_actor_rest();
 				break;
-			case 2:
+			case 1:
 				stage_8_end_walker(object);
 				break;
-			case 4:
+			case 2:
 				stage_8_end_maggie_taker(object);
 				break;
-			case 6:
+			case 3:
 				stage_8_end_extra(object);
 				break;
-			case 8:
+			case 4:
 				stage_8_end_slow_extra(object);
 				break;
 			}
@@ -777,18 +777,18 @@ void stage_8_end_actor_rest(void)
 /* The scene after stage 8's last boss: a player walking in, by its step. */
 void stage_8_end_walker(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_8_end_actor_start(object);
 		return;
-	case 2:
+	case 1:
 		stage_8_end_walker_go(object);
 		return;
-	case 4:
+	case 2:
 		stage_8_end_walker_arrive(object);
 		return;
-	case 6:
+	case 3:
 		stage_8_end_actor_done();
 		return;
 	}
@@ -841,18 +841,18 @@ void stage_8_end_actor_done(void)
 /* The scene after stage 8's last boss: an extra character walking in, by its step. */
 void stage_8_end_extra(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_8_end_actor_start(object);
 		return;
-	case 2:
+	case 1:
 		stage_8_end_extra_go(object);
 		return;
-	case 4:
+	case 2:
 		stage_8_end_extra_arrive(object);
 		return;
-	case 6:
+	case 3:
 		stage_8_end_actor_done();
 		return;
 	}
@@ -891,18 +891,18 @@ void stage_8_end_extra_arrive(struct object *object)
 /* The scene after stage 8's last boss: the slow extra walking in, by its step. */
 void stage_8_end_slow_extra(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_8_end_actor_start(object);
 		return;
-	case 2:
+	case 1:
 		stage_8_end_slow_extra_go(object);
 		return;
-	case 4:
+	case 2:
 		stage_8_end_extra_arrive(object);
 		return;
-	case 6:
+	case 3:
 		stage_8_end_actor_done();
 		return;
 	}
@@ -925,18 +925,18 @@ void stage_8_end_slow_extra_go(struct object *object)
 /* The scene after stage 8's last boss: the player picked to get Maggie, by its step. */
 void stage_8_end_maggie_taker(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_8_end_taker_wait(object);
 		return;
-	case 2:
+	case 1:
 		stage_8_end_take_maggie(object);
 		return;
-	case 4:
+	case 2:
 		stage_8_end_holding_maggie(object);
 		return;
-	case 6:
+	case 3:
 		stage_8_end_taker_done();
 		return;
 	}
@@ -1021,7 +1021,7 @@ void unused_stage_8_end_blink(void)
 {
 	uint16_t command = 0;
 
-	OBJECT_NUMBER(9)->flags = ((((uint8_t)ram.frame_count & 0x10u) << 1) << 1) << 1;
+	OBJECT_NUMBER(9)->flags = ((uint8_t)ram.frame_count & 0x10u) << 3;
 	OBJECT_NUMBER(9)->animation_flags = 0x80u;
 	if ((ram.frame_count & 0x1Fu) == 0u)
 	{

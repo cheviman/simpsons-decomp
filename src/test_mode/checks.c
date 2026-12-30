@@ -18,7 +18,7 @@ void test_rom_check_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_rom_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -128,7 +128,7 @@ void test_screen_check_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_screen_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -243,7 +243,7 @@ void test_color_check_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_color_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -336,7 +336,7 @@ void test_color_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen)
 			colour = 0x80u;
 			do
 			{
-				tile_and_colour = ((uint32_t)tile << 8) | colour;
+				tile_and_colour = (tile << 8) | colour;
 				tiles = test_put_tile(tiles, tile_and_colour);
 				block_tiles_to_go = ram.colour_block_tiles_left;
 				ram.colour_block_tiles_left = block_tiles_to_go - 1u;
@@ -385,7 +385,7 @@ void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour)
 		ram.ramp_rows_left = 2u;
 		do
 		{
-			tile_and_colour = ((uint32_t)step_tile << 8) | kept_colour;
+			tile_and_colour = (step_tile << 8) | kept_colour;
 			tiles = test_put_tile(tiles, tile_and_colour);
 			tiles = test_put_tile(tiles, tile_and_colour);
 			tiles += 0x3Eu;
@@ -397,7 +397,7 @@ void test_color_check_draw_ramp(uint16_t *p_tiles, uint16_t *p_tile_and_colour)
 		colours_to_go = ram.ramp_colours_left;
 		ram.ramp_colours_left = colours_to_go - 1u;
 	} while (colours_to_go != 1u);
-	tile_and_colour = ((uint32_t)step_tile << 8) | kept_colour;
+	tile_and_colour = (step_tile << 8) | kept_colour;
 	*p_tiles = tiles;
 	*p_tile_and_colour = tile_and_colour;
 }
@@ -409,7 +409,7 @@ void test_io_check_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_io_check_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -554,7 +554,7 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		tiles += 0x40u;
 		saved_port = port;
 		setting = 0x5A60u;
-		value = (uint32_t)port_bits << 8;
+		value = port_bits << 8;
 		test_read_setting(&tiles, &setting, &value, &setting_off);
 		port_bits_left = (uint8_t)(value >> 8);
 		start_buttons_setting = (uint8_t)value;
@@ -595,12 +595,11 @@ uint16_t test_io_check_draw_bit(uint16_t tiles, uint8_t bit)
 	uint8_t bit_tile = 0;
 	uint8_t rotated_once = 0, rotated_twice = 0;
 
-	bit_tile = (uint8_t)bit;
-	mem_write8(tiles + 0x40u, bit_tile);
+	mem_write8(tiles + 0x40u, bit);
 	carry = 0u;
 	ram.test_io_unread_byte = 0u;
-	rotated_once = (bit_tile >> 1) | (carry << 7);
-	carry = bit_tile & 1u;
+	rotated_once = (bit >> 1) | (carry << 7);
+	carry = bit & 1u;
 	bit_tile = rotated_once;
 	rotated_twice = (bit_tile >> 1) | (carry << 7);
 	carry = bit_tile & 1u;

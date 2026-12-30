@@ -20,11 +20,11 @@ void unused_enemy_run_action(struct object *object)
 
 	target = OBJECT(object->target);
 	enemy_look_at_target(object, target);
-	action = (uint8_t)((((uint32_t)object->action << 8u) | object->action_step) >> 8);
+	action = (uint8_t)(((object->action << 8) | object->action_step) >> 8);
 	ram.window_bank = unused_object_banks[(int8_t)action];
 	set_lines(ram.window_bank);
 	action_handlers = unused_object_handlers_ADDRESS;
-	action = (uint32_t)action << 1;
+	action <<= 1;
 	unused_enemy_run_action_jump(action_handlers, action);
 }
 
@@ -216,9 +216,9 @@ uint16_t enemy_think(struct object *object)
 			}
 			if (object->timer != 0u)
 			{
-				action = (((uint32_t)object->action << 8u) | object->action_step);
+				action = ((object->action << 8) | object->action_step);
 				action_handlers = enemy_think_actions_ADDRESS;
-				action_offset = (uint32_t)(action >> 8) << 1;
+				action_offset = (action >> 8) << 1;
 				step = (uint8_t)action;
 				switch ((int8_t)action_offset)
 				{
@@ -278,9 +278,9 @@ uint16_t enemy_think(struct object *object)
 		object->timer = 0u;
 		if (object->timer != 0u)
 		{
-			action = (((uint32_t)object->action << 8u) | object->action_step);
+			action = ((object->action << 8) | object->action_step);
 			action_handlers = enemy_think_actions_ADDRESS;
-			action_offset = (uint32_t)(action >> 8) << 1;
+			action_offset = (action >> 8) << 1;
 			step = (uint8_t)action;
 			switch ((int8_t)action_offset)
 			{
@@ -332,7 +332,7 @@ uint16_t enemy_think(struct object *object)
 			return action_handlers;
 		}
 	}
-	state_record = object->behaviour + (int8_t)((((uint32_t)object->parameter << 1) << 1) << 1);
+	state_record = object->behaviour + (int8_t)(object->parameter << 3);
 	roll_word = enemy_random((uint8_t)roll_word);
 	roll = (uint8_t)(roll_word >> 8);
 	choice = 4u;
@@ -353,9 +353,9 @@ uint16_t enemy_think(struct object *object)
 	state_record -= 3u;
 	object->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
 	object->action_step = 0u;
-	action = (((uint32_t)object->action << 8u) | object->action_step);
+	action = ((object->action << 8) | object->action_step);
 	action_handlers = enemy_think_actions_ADDRESS;
-	action_offset = (uint32_t)(action >> 8) << 1;
+	action_offset = (action >> 8) << 1;
 	step = (uint8_t)action;
 	switch ((int8_t)action_offset)
 	{
@@ -422,13 +422,13 @@ void enemy_attack(struct object *object, uint16_t *p_attack_handlers, uint32_t *
 		land_if_falling(object);
 	target = OBJECT(object->target);
 	enemy_look_at_target(object, target);
-	action = (((uint32_t)object->action << 8u) | object->action_step);
+	action = ((object->action << 8) | object->action_step);
 	attack = (uint8_t)(action >> 8);
 	saved_action_step = action;
 	ram.window_bank = action_banks[(int8_t)attack];
 	set_lines(ram.window_bank);
 	attack_handlers = enemy_action_handlers_ADDRESS;
-	attack = (uint32_t)attack << 1;
+	attack <<= 1;
 	step = saved_action_step;
 	switch ((int8_t)attack)
 	{
@@ -635,48 +635,48 @@ void enemy_hit_reaction(struct object *object, uint16_t *p_step_handlers, uint32
 	uint32_t left_caller = 0;
 	uint16_t action = 0;
 
-	action = (((uint32_t)object->action << 8u) | object->action_step);
+	action = ((object->action << 8) | object->action_step);
 	step = (uint8_t)action;
 	left_caller = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
+	switch ((action >> 8) & 0x7Fu)
 	{
 	case 0:
 		step_handlers = enemy_flinch_from_behind(object, step);
 		break;
-	case 2:
+	case 1:
 		step_handlers = enemy_flinch_kind_12(object, step);
 		break;
-	case 4:
+	case 2:
 		step_handlers = enemy_knocked_forward(object, step);
 		break;
-	case 6:
+	case 3:
 		step_handlers = enemy_knocked_back(object, step);
 		break;
-	case 8:
+	case 4:
 		step_handlers = enemy_get_up(object, step);
 		break;
-	case 10:
+	case 5:
 		enemy_die(object, step, &step_handlers, &left_caller);
 		break;
-	case 12:
+	case 6:
 		step_handlers = enemy_drop(object, step);
 		break;
-	case 14:
+	case 7:
 		step_handlers = enemy_sent_flying(object, step);
 		break;
-	case 16:
+	case 8:
 		step_handlers = enemy_spin_backward(object, step);
 		break;
-	case 18:
+	case 9:
 		step_handlers = enemy_flinch_kind_11(object, step);
 		break;
-	case 20:
+	case 0xA:
 		enemy_defeated_forward(object, step, &step_handlers, &left_caller);
 		break;
-	case 22:
+	case 0xB:
 		enemy_defeated_backward(object, step, &step_handlers, &left_caller);
 		break;
-	case 24:
+	case 0xC:
 		enemy_pit(object, step, &step_handlers, &left_caller);
 		break;
 	}
@@ -696,32 +696,32 @@ uint16_t enemy_climb(struct object *object)
 	uint16_t step_handlers = 0;
 	uint16_t action = 0;
 
-	action = (((uint32_t)object->action << 8u) | object->action_step);
+	action = ((object->action << 8) | object->action_step);
 	step = (uint8_t)action;
-	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
+	switch ((action >> 8) & 0x7Fu)
 	{
 	case 0:
 		step_handlers = enemy_climb_up_front(object, step);
 		break;
-	case 2:
+	case 1:
 		step_handlers = enemy_climb_up_back(object, step);
 		break;
-	case 4:
+	case 2:
 		step_handlers = enemy_climb_up_left(object, step);
 		break;
-	case 6:
+	case 3:
 		step_handlers = enemy_climb_up_right(object, step);
 		break;
-	case 8:
+	case 4:
 		step_handlers = enemy_hop_down_front(object, step);
 		break;
-	case 10:
+	case 5:
 		step_handlers = enemy_hop_down_back(object, step);
 		break;
-	case 12:
+	case 6:
 		step_handlers = enemy_hop_down_left(object, step);
 		break;
-	case 14:
+	case 7:
 		step_handlers = enemy_hop_down_right(object, step);
 		break;
 	}

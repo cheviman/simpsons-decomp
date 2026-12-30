@@ -14,27 +14,25 @@
 /* The bomb a goon throws (list 2 type 16): runs its state; a strike breaks it. */
 uint16_t goon_bomb(struct object *object, uint8_t state)
 {
-	uint8_t state_2 = 0;
 	uint16_t state_handlers = 0;
 
-	state_2 = (uint8_t)state;
 	state_handlers = goon_bomb_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)state_2 << 1))
+	switch (state & 0x7Fu)
 	{
 	case 0:
 		state_handlers = goon_bomb_set_up(object);
 		break;
-	case 2:
+	case 1:
 		goon_bomb_fly(object);
 		break;
-	case 4:
+	case 2:
 		goon_bomb_explode(object);
 		break;
-	case 6:
+	case 3:
 		goon_bomb_explosion_end(object);
 		break;
-	case -4:
-	case -2:
+	case 0xFEu & 0x7Fu:
+	case 0xFFu & 0x7Fu:
 		state_handlers = goon_bomb_broken(object);
 		break;
 	}
@@ -48,12 +46,12 @@ uint16_t goon_bomb_broken(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = goon_bomb_broken_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		goon_bomb_break(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		goon_bomb_break_end(object);
 		return step_handlers;
 	}
@@ -89,7 +87,7 @@ uint16_t goon_bomb_set_up(struct object *object)
 	object->x_speed = 0x200;
 	thrower = OBJECT(object->parent);
 	if ((thrower->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->flags = 0xC8u;
 	object->state++;
 	return ADDRESS(thrower);

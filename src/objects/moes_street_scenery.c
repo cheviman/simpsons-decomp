@@ -130,7 +130,7 @@ uint16_t moes_street_scenery_dropper_start(struct object *object)
 	floor_place = floor_start;
 	floor_place_low = (uint8_t)floor_place;
 	ram.scenery_floor_column = floor_place_low;
-	object->moes_street_scenery_dropper.floor_row = ((uint32_t)(floor_place >> 8) << 8) | (floor_place_low & 0xC0u);
+	object->moes_street_scenery_dropper.floor_row = (floor_place & ~0xFFu) | (floor_place_low & 0xC0u);
 	object->floor_z = 0u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->state++;

@@ -14,18 +14,18 @@
 /* The attract's export warning step, by mode_phase */
 void attract_warning(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
 		warning_skip(controls_port);
 		return;
-	case 2:
+	case 1:
 		warning_first_page();
 		return;
-	case 4:
+	case 2:
 		warning_second_page();
 		return;
-	case 6:
+	case 3:
 		warning_end(controls_port);
 		return;
 	}

@@ -161,7 +161,7 @@ void face_movement(struct object *object)
 	if ((uint16_t)object->x_speed == 0u)
 		return;
 	attributes = object->attributes;
-	if ((int8_t)(uint8_t)(object->x_speed >> 8u) >= 0)
+	if ((int8_t)(object->x_speed >> 8) >= 0)
 		attributes &= 0xBFu;
 	else
 		attributes |= 0x40u;
@@ -234,7 +234,7 @@ void print_bcd_byte(uint16_t place, uint16_t value)
 
 	bcd_byte = (uint8_t)(value >> 8);
 	saved_bcd_byte = bcd_byte;
-	high_nibble = (((bcd_byte >> 1) >> 1) >> 1) >> 1;
+	high_nibble = bcd_byte >> 4;
 	high_digit = high_nibble;
 	if (high_nibble == 0u)
 		high_digit = 0x10u;
@@ -287,48 +287,48 @@ void enemy_react_with_pits(struct object *object)
 	uint32_t left_caller = 0;
 	uint16_t action = 0, cemetery_position = 0;
 
-	action = (((uint32_t)object->action << 8u) | object->action_step);
+	action = ((object->action << 8) | object->action_step);
 	action_step = (uint8_t)action;
 	left_caller = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
+	switch ((action >> 8) & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_from_behind(object, action_step);
 		break;
-	case 2:
+	case 1:
 		enemy_flinch_kind_12(object, action_step);
 		break;
-	case 4:
+	case 2:
 		enemy_knocked_forward(object, action_step);
 		break;
-	case 6:
+	case 3:
 		enemy_knocked_back(object, action_step);
 		break;
-	case 8:
+	case 4:
 		enemy_get_up(object, action_step);
 		break;
-	case 10:
+	case 5:
 		enemy_die(object, action_step, &ignored16, &left_caller);
 		break;
-	case 12:
+	case 6:
 		enemy_drop(object, action_step);
 		break;
-	case 14:
+	case 7:
 		enemy_sent_flying(object, action_step);
 		break;
-	case 16:
+	case 8:
 		enemy_spin_backward(object, action_step);
 		break;
-	case 18:
+	case 9:
 		enemy_flinch_kind_11(object, action_step);
 		break;
-	case 20:
+	case 0xA:
 		enemy_defeated_forward(object, action_step, &ignored16, &left_caller);
 		break;
-	case 22:
+	case 0xB:
 		enemy_defeated_backward(object, action_step, &ignored16, &left_caller);
 		break;
-	case 24:
+	case 0xC:
 		enemy_pit(object, action_step, &ignored16, &left_caller);
 		break;
 	}
@@ -376,7 +376,7 @@ uint16_t clear_child_objects(void)
 			{
 				cleared_word_place = object_place;
 				object_place = cleared_word_place + 2u;
-				mem_write16(cleared_word_place, (uint32_t)clear_value_high << 8);
+				mem_write16(cleared_word_place, clear_value_high << 8);
 				object_words_left_was = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = object_words_left_was - 1u;
 			} while (object_words_left_was != 1u);
@@ -399,48 +399,48 @@ void enemy_react_with_walls(struct object *object)
 	uint32_t left_caller = 0;
 	uint16_t action = 0;
 
-	action = (((uint32_t)object->action << 8u) | object->action_step);
+	action = ((object->action << 8) | object->action_step);
 	action_step = (uint8_t)action;
 	left_caller = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)(action >> 8) << 1))
+	switch ((action >> 8) & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_from_behind(object, action_step);
 		break;
-	case 2:
+	case 1:
 		enemy_flinch_kind_12(object, action_step);
 		break;
-	case 4:
+	case 2:
 		enemy_knocked_forward(object, action_step);
 		break;
-	case 6:
+	case 3:
 		enemy_knocked_back(object, action_step);
 		break;
-	case 8:
+	case 4:
 		enemy_get_up(object, action_step);
 		break;
-	case 10:
+	case 5:
 		enemy_die(object, action_step, &ignored16, &left_caller);
 		break;
-	case 12:
+	case 6:
 		enemy_drop(object, action_step);
 		break;
-	case 14:
+	case 7:
 		enemy_sent_flying(object, action_step);
 		break;
-	case 16:
+	case 8:
 		enemy_spin_backward(object, action_step);
 		break;
-	case 18:
+	case 9:
 		enemy_flinch_kind_11(object, action_step);
 		break;
-	case 20:
+	case 0xA:
 		enemy_defeated_forward(object, action_step, &ignored16, &left_caller);
 		break;
-	case 22:
+	case 0xB:
 		enemy_defeated_backward(object, action_step, &ignored16, &left_caller);
 		break;
-	case 24:
+	case 0xC:
 		enemy_pit(object, action_step, &ignored16, &left_caller);
 		break;
 	}
@@ -663,7 +663,7 @@ void unused_take_floor_height_and_priority(struct object *object)
 	if ((int8_t)floor_cell >= 0)
 	{
 		ram.floor_priority_bits = floor_cell;
-		object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		object->floor_z = (object->floor_z & 0xFF00u) | ((floor_cell & 0xFu) << 3 & 0xFFu);
 		ram.floor_priority_bits &= 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.floor_priority_bits;
 	}
@@ -705,27 +705,27 @@ uint16_t enemy_hurt(struct object *object)
 	uint16_t hurt_step_table = 0;
 
 	hurt_step_table = enemy_hurt_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		hurt_step_table = enemy_hurt_start(object, hurt_step_table);
 		break;
-	case 2:
+	case 1:
 		enemy_hurt_recover(object);
 		break;
-	case 4:
+	case 2:
 		enemy_hurt_fall_defeated(object);
 		break;
-	case 6:
+	case 3:
 		hurt_step_table = enemy_hurt_lie_defeated(object, hurt_step_table);
 		break;
-	case 8:
+	case 4:
 		hurt_step_table = enemy_hurt_vanish(object, hurt_step_table);
 		break;
-	case 10:
+	case 5:
 		enemy_hurt_fall(object);
 		break;
-	case 12:
+	case 6:
 		enemy_hurt_get_up(object);
 		break;
 	}
@@ -864,12 +864,12 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 				x_difference = object->x - object_2->x;
 				x_distance = x_difference;
 				if ((int16_t)x_difference < 0)
-					x_distance = 0u - x_distance;
+					x_distance = -x_distance;
 				kept_x_distance = x_distance;
 				y_difference = object->y - object_2->y;
 				distance = y_difference;
 				if ((int16_t)y_difference < 0)
-					distance = 0u - distance;
+					distance = -distance;
 				distance += kept_x_distance;
 				if (distance < ram.nearest_player_distance)
 				{
@@ -882,7 +882,7 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 			players_to_check = players_left_was - 1u;
 		} while (players_left_was != 1u);
 		*p_nearest = OBJECT(ram.nearest_player_found);
-		nearest_result = (distance & 0xFFu) | ((uint32_t)ram.nearest_player_distance_high << 8);
+		nearest_result = (distance & 0xFFu) | (ram.nearest_player_distance_high << 8);
 		player_found = nearest_result >> 8 < 0x7Fu;
 	}
 	else
@@ -967,7 +967,7 @@ void print_bcd_word(uint16_t place, uint16_t value)
 
 	high_byte = (uint8_t)(value >> 8);
 	high_digits = high_byte;
-	nibble = (((high_byte >> 1) >> 1) >> 1) >> 1;
+	nibble = high_byte >> 4;
 	digit = nibble;
 	if (nibble == 0u)
 		digit = 0x10u;
@@ -985,7 +985,7 @@ void print_bcd_word(uint16_t place, uint16_t value)
 	mem_write8(tile_place_2, digit_2);
 	low_byte = (uint8_t)(value & 0xFFu);
 	low_digits = low_byte;
-	nibble_3 = (((low_byte >> 1) >> 1) >> 1) >> 1;
+	nibble_3 = low_byte >> 4;
 	digit_3 = nibble_3;
 	if (nibble_3 == 0u && high_digits == 0u)
 		digit_3 = 0x10u;
@@ -1084,16 +1084,16 @@ uint32_t enemy_take_special_hit_or_fall(struct object *object)
 		object->action_step = 0u;
 		return left_caller;
 	}
-	switch ((int8_t)(uint8_t)((object->hit - 0x11u) << 1))
+	switch (object->hit & 0x7Fu)
 	{
-	case 0:
-	case 2:
+	case 0x11:
+	case 0x12:
 		enemy_react_to_hit(object);
 		return left_caller;
-	case 4:
+	case 0x13:
 		enemy_react_sent_flying(object);
 		return left_caller;
-	case 6:
+	case 0x14:
 		enemy_react_knocked_down(object);
 		return left_caller;
 	}
@@ -1116,7 +1116,7 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 
 	vitality_step = (uint8_t)(step_and_row >> 8);
 	effect_row = (uint8_t)step_and_row;
-	ram.shade_arguments = ((uint32_t)vitality_step << 8) | effect_row;
+	ram.shade_arguments = (vitality_step << 8) | effect_row;
 	ram.shade_new_level = 0u;
 	if (object->vitality == 0u)
 	{
@@ -1129,9 +1129,9 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 			{
 				object->boss_shade.shade_level = shade_level;
 				ram.palette_request_kind = 8u;
-				hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2];
+				hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
 				leftover_y = hurt_row;
-				normal = HURT_EFFECT_ROW(hurt_row + (int8_t)((uint32_t)ram.shade_new_level << 1))->normal;
+				normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
 				request = normal;
 				palette_request(palette_job, request);
 			}
@@ -1146,7 +1146,7 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 		object->boss_shade.full_vitality = object->vitality;
 		ram.palette_request_kind = 2u;
 		shade_job = hurt_effect_rows_ADDRESS;
-		normal_2 = HURT_EFFECT_ROW(hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2])->normal;
+		normal_2 = HURT_EFFECT_ROW(hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2])->normal;
 		request = normal_2;
 		shade_job = palette_request(shade_job, request);
 		object->boss_shade.shade_job = shade_job;
@@ -1169,9 +1169,9 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 	{
 		object->boss_shade.shade_level = shade_level;
 		ram.palette_request_kind = 8u;
-		hurt_row = hurt_effect_rows[(int8_t)((uint8_t)((uint32_t)ram.shade_effect_row << 1)) / 2];
+		hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
 		leftover_y = hurt_row;
-		normal = HURT_EFFECT_ROW(hurt_row + (int8_t)((uint32_t)ram.shade_new_level << 1))->normal;
+		normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
 		request = normal;
 		palette_request(palette_job, request);
 	}
@@ -1211,7 +1211,7 @@ void print_big_text(uint16_t text, uint8_t colour)
 				return;
 			if (character == 0x2Fu)
 				break;
-			character = ((character - 0x30u) << 1) << 1;
+			character = (character - 0x30u) << 2;
 			mem_write8(place - 0x2000u, colour);
 			mem_write8(place, character);
 			character++;

@@ -20,12 +20,12 @@ void game_start_portraits(uint16_t palette_job)
 
 	ram.scene_running = 0u;
 	game_start_join_players();
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_subphase << 1))
+	switch (ram.step_subphase & 0x7Fu)
 	{
 	case 0:
 		game_start_draw_portraits(palette_job);
 		break;
-	case 2:
+	case 1:
 		game_start_run_portraits();
 		break;
 	}
@@ -58,7 +58,7 @@ void game_start_portraits(uint16_t palette_job)
 			}
 		}
 		controls = AFTER(controls, 1);
-		ram.portrait_player_bit = (uint32_t)ram.portrait_player_bit << 1;
+		ram.portrait_player_bit = ram.portrait_player_bit << 1;
 		players_left = ram.portrait_players_left;
 		ram.portrait_players_left = players_left - 1u;
 	} while (players_left != 1u);
@@ -82,7 +82,7 @@ void game_start_join_players(void)
 			if (slot_credit->own_credits != 0u)
 				ram.players_joined |= ram.join_slot_bit;
 			slot_credit = AFTER(slot_credit, 1);
-			ram.join_slot_bit = (uint32_t)ram.join_slot_bit << 1;
+			ram.join_slot_bit = ram.join_slot_bit << 1;
 			slots_left = ram.join_bit_or_slots;
 			ram.join_bit_or_slots = slots_left - 1u;
 		} while (slots_left != 1u);
@@ -98,7 +98,7 @@ void game_start_join_players(void)
 		if ((controls->now & 0xB0u) != 0u)
 			ram.players_joined |= ram.join_bit_or_slots;
 		controls = AFTER(controls, 1);
-		ram.join_bit_or_slots = (uint32_t)ram.join_bit_or_slots << 1;
+		ram.join_bit_or_slots = ram.join_bit_or_slots << 1;
 		players_left = count;
 		count = players_left - 1u;
 	} while (players_left != 1u);
@@ -130,7 +130,7 @@ void game_start_draw_portraits(uint16_t palette_job)
 	ram.portrait_number = 0u;
 	do
 	{
-		area_record = portrait_areas_ADDRESS + (int8_t)(((uint32_t)ram.portrait_number << 1) << 1);
+		area_record = portrait_areas_ADDRESS + (int8_t)(ram.portrait_number << 2);
 		portrait_area = area_record + 2u;
 		tile = PORTRAIT_AREA(area_record)->tiles;
 		ram.portrait_rows_left = 0x14u;
@@ -144,7 +144,7 @@ void game_start_draw_portraits(uint16_t palette_job)
 				tile_high = tile >> 8;
 				tile_low = (uint8_t)tile;
 				tile_high = (tile_high & 7u) | 0x28u;
-				tile = ((uint32_t)tile_high << 8) | tile_low;
+				tile = (tile_high << 8) | tile_low;
 				columns_left = ram.portrait_columns_left;
 				ram.portrait_columns_left = columns_left - 1u;
 			} while (columns_left != 1u);
@@ -152,7 +152,7 @@ void game_start_draw_portraits(uint16_t palette_job)
 			tile_high = tile >> 8;
 			tile_low = (uint8_t)tile;
 			tile_high = (tile_high & 7u) | 0x28u;
-			tile = ((uint32_t)tile_high << 8) | tile_low;
+			tile = (tile_high << 8) | tile_low;
 			rows_left = ram.portrait_rows_left;
 			ram.portrait_rows_left = rows_left - 1u;
 		} while (rows_left != 1u);
@@ -175,10 +175,10 @@ void game_start_run_portraits(void)
 	portrait_index = 0u;
 	do
 	{
-		test_player = test_player_records[(int8_t)((uint8_t)((uint32_t)portrait_index << 1)) / 2];
+		test_player = test_player_records[(int8_t)(portrait_index << 1) / 2];
 		portrait_run(object, test_player);
 		object = AFTER(object, 2);
-		ram.portrait_player_bit = (uint32_t)ram.portrait_player_bit << 1;
+		ram.portrait_player_bit = ram.portrait_player_bit << 1;
 		portrait_index = portrait_index + 1u;
 	} while (portrait_index != 4u);
 }
@@ -186,24 +186,24 @@ void game_start_run_portraits(void)
 /* Runs a portrait by its step */
 void portrait_run(struct object *object, uint16_t test_player)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->portrait.step << 1))
+	switch (object->portrait.step & 0x7Fu)
 	{
 	case 0:
 		portrait_start(object, test_player);
 		return;
-	case 2:
+	case 1:
 		portrait_wait_join(object, test_player);
 		return;
-	case 4:
+	case 2:
 		portrait_wait(object);
 		return;
-	case 6:
+	case 3:
 		portrait_come_alive(object, test_player);
 		return;
-	case 8:
+	case 4:
 		portrait_blink_now_and_then(object);
 		return;
-	case 10:
+	case 5:
 		portrait_wait_animation(object);
 		return;
 	}
@@ -215,14 +215,14 @@ void portrait_start(struct object *object, uint16_t test_player)
 	uint16_t kind_and_animation = 0, shadow_kind = 0;
 
 	object->flags = 0x80u;
-	kind_and_animation = (((uint32_t)TEST_PLAYER(test_player)->kind << 8u) | TEST_PLAYER(test_player)->animation);
+	kind_and_animation = ((TEST_PLAYER(test_player)->kind << 8) | TEST_PLAYER(test_player)->animation);
 	object->kind = kind_and_animation >> 8;
 	object->animation = kind_and_animation | 0x80u;
 	object->x = TEST_PLAYER(test_player)->x;
 	object->y = 0x80u;
 	object->z = TEST_PLAYER(test_player)->z;
 	shadow_kind = TEST_PLAYER(test_player)->shadow_kind;
-	AFTER(object, 1)->kind = (uint8_t)(shadow_kind >> 8u);
+	AFTER(object, 1)->kind = (uint8_t)(shadow_kind >> 8);
 	AFTER(object, 1)->animation = (uint8_t)shadow_kind;
 	AFTER(object, 1)->x = TEST_PLAYER(test_player)->shadow_x;
 	AFTER(object, 1)->y = 0x80u;

@@ -30,12 +30,12 @@ uint16_t rabbit_hit_steps(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = rabbit_hit_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		rabbit_hit(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		rabbit_hit_end(object);
 		return step_handlers;
 	}

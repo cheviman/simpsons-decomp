@@ -38,12 +38,12 @@ struct object *enemy_target_nearest_player(struct object *object)
 			dx = object->x - object_2->x;
 			distance = dx;
 			if ((int16_t)dx < 0)
-				distance = 0u - distance;
+				distance = -distance;
 			x_distance = distance;
 			dy = object->y - object_2->y;
 			distance = dy;
 			if ((int16_t)dy < 0)
-				distance = 0u - distance;
+				distance = -distance;
 			distance += x_distance;
 			if (distance < ram.nearest_player_distance)
 			{
@@ -68,7 +68,7 @@ uint16_t enemy_random(uint8_t kept_b)
 
 	value = ram.enemy_random_number + ram.random_number;
 	ram.enemy_random_number = value;
-	roll = (kept_b & 0xFFu) | ((uint32_t)value << 8);
+	roll = (kept_b & 0xFFu) | (value << 8);
 	return roll;
 }
 
@@ -88,7 +88,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 		object->target_dx = distance;
 	else
 	{
-		x_distance = 0u - distance;
+		x_distance = -distance;
 		object->target_dx = x_distance;
 		object->target_direction = 0x40u;
 		ram.target_left_bit = 0x40u;
@@ -100,7 +100,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 		object->target_dy = distance;
 	else
 	{
-		y_distance = 0u - distance;
+		y_distance = -distance;
 		object->target_dy = y_distance;
 		object->target_direction ^= 0xC0u;
 	}
@@ -116,7 +116,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 		if (target_dx_2 < object->target_dy)
 		{
 			object->target_direction |= 0x20u;
-			if ((int8_t)((uint32_t)(ram.target_left_bit ^ target->attributes) << 1) >= 0)
+			if ((int8_t)((ram.target_left_bit ^ target->attributes) << 1) >= 0)
 			{
 				target_dy = object->target_dy;
 				if (target_dy < 8u)
@@ -133,7 +133,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 			return;
 		}
 	}
-	if ((int8_t)((uint32_t)(ram.target_left_bit ^ target->attributes) << 1) >= 0)
+	if ((int8_t)((ram.target_left_bit ^ target->attributes) << 1) >= 0)
 	{
 		target_dy = object->target_dy;
 		if (target_dy < 8u)
@@ -162,19 +162,19 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 
 	target_dx = object->target_dx;
 	distance_high = (uint8_t)(target_dx >> 8);
-	if ((uint16_t)(((uint32_t)distance_high << 8) | (uint8_t)target_dx) >= 0x100u)
+	if (((distance_high << 8) | (uint8_t)target_dx) >= 0x100u)
 	{
 		in_range = 0u;
-		chance = (uint32_t)distance_high << 8;
+		chance = distance_high << 8;
 	}
 	else
 	{
 		target_dy = object->target_dy;
 		distance_high = (uint8_t)(target_dy >> 8);
-		if ((uint16_t)(((uint32_t)distance_high << 8) | (uint8_t)target_dy) >= 0x100u)
+		if (((distance_high << 8) | (uint8_t)target_dy) >= 0x100u)
 		{
 			in_range = 0u;
-			chance = (uint32_t)distance_high << 8;
+			chance = distance_high << 8;
 		}
 		else
 		{
@@ -184,7 +184,7 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 				if (ATTACK_RANGE(range)->most_dy < (uint8_t)object->target_dy)
 				{
 					in_range = 0u;
-					chance = (uint32_t)distance_high << 8;
+					chance = distance_high << 8;
 					break;
 				}
 				x_distance = (uint8_t)object->target_dx;
@@ -196,11 +196,11 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 					if (ranges_before != 1u)
 						continue;
 					in_range = 0u;
-					chance = (uint32_t)distance_high << 8;
+					chance = distance_high << 8;
 					break;
 				}
 				in_range = 1u;
-				chance = ((uint32_t)ATTACK_RANGE(range)->chance << 8) | (uint8_t)~x_distance;
+				chance = (ATTACK_RANGE(range)->chance << 8) | (uint8_t)~x_distance;
 				break;
 			}
 		}

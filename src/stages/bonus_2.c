@@ -15,24 +15,24 @@
 void step_bonus_2(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		bonus_2_setup();
 		return;
-	case 2:
+	case 1:
 		bonus_2_draw();
 		return;
-	case 4:
+	case 2:
 		bonus_2_intro_phase();
 		return;
-	case 6:
+	case 3:
 		bonus_2_run();
 		return;
-	case 8:
+	case 4:
 		bonus_2_wait();
 		return;
-	case 10:
+	case 5:
 		bonus_2_end_phase(controls_port);
 		return;
 	}
@@ -140,8 +140,8 @@ void bonus_2_run(void)
 /* Waits 64 frames after bonus stage 2's game, then notes stage_players */
 void bonus_2_wait(void)
 {
-	ram.step_timer = (ram.step_timer & 0xFFu) | (((uint8_t)(ram.step_timer >> 8u) + 1u & 0xFFu) << 8u);
-	if ((uint8_t)(ram.step_timer >> 8u) == 0x40u)
+	ram.step_timer = (ram.step_timer & 0xFFu) | (((uint8_t)(ram.step_timer >> 8) + 1u & 0xFFu) << 8);
+	if ((uint8_t)(ram.step_timer >> 8) == 0x40u)
 	{
 		ram.players_present = ram.players_playing;
 		ram.step_timer &= 0xFFu;

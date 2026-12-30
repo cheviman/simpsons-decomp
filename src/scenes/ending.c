@@ -28,27 +28,27 @@ void ending(uint16_t controls_port)
 		return;
 	}
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.scene_state << 1))
+	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
 		ending_set_up(controls_port);
 		return;
-	case 2:
+	case 1:
 		ending_show_family();
 		return;
-	case 4:
+	case 2:
 		ending_roll_credits();
 		return;
-	case 6:
+	case 3:
 		ending_toss();
 		return;
-	case 8:
+	case 4:
 		ending_catch();
 		return;
-	case 10:
+	case 5:
 		ending_fade_start(controls_port);
 		return;
-	case 12:
+	case 6:
 		ending_fade(controls_port);
 		return;
 	}
@@ -253,15 +253,15 @@ uint16_t ending_staff_roll(uint16_t controls_port)
 		ram.staff_roll_wait--;
 		return controls_port;
 	}
-	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
+	text = staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2];
 	erase_big_text(text);
-	text = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
+	text = staff_roll_titles[(int8_t)(ram.staff_roll_line << 1) / 2];
 	vector_erase_text(text);
 	ram.staff_roll_line++;
-	text = staff_roll_names[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
+	text = staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2];
 	colour = 0x40u;
 	print_big_text(text, colour);
-	title = staff_roll_titles[(int8_t)((uint8_t)((uint32_t)ram.staff_roll_line << 1)) / 2];
+	title = staff_roll_titles[(int8_t)(ram.staff_roll_line << 1) / 2];
 	colour = 0u;
 	title = vector_print_text(title, colour);
 	ram.staff_roll_wait = 0xA0u;
@@ -274,7 +274,7 @@ void ending_family_animations(void)
 	uint8_t record_number = 0;
 	uint16_t wait = 0;
 
-	wait = ending_family_waits[(int8_t)((uint8_t)((uint32_t)ram.ending_family_step << 1)) / 2];
+	wait = ending_family_waits[(int8_t)(ram.ending_family_step << 1) / 2];
 	if (wait == 0xFFFFu)
 		return;
 	if (ram.ending_family_frames < wait)
@@ -359,19 +359,19 @@ struct object *ending_put_placement(uint8_t record_number)
 
 	offset_low = record_number;
 	shifted_bit = (int8_t)offset_low < 0;
-	offset_low = (uint32_t)offset_low << 1;
+	offset_low <<= 1;
 	offset_high = shifted_bit;
 	shifted_bit = (int8_t)offset_low < 0;
-	offset_low = (uint32_t)offset_low << 1;
-	offset_high = (uint8_t)(((uint32_t)offset_high << 1) | shifted_bit);
+	offset_low <<= 1;
+	offset_high = (uint8_t)((offset_high << 1) | shifted_bit);
 	shifted_bit = (int8_t)offset_low < 0;
-	placement_record = ending_placements_ADDRESS + (((((uint32_t)offset_high << 1) | shifted_bit) << 8) | (uint8_t)((uint32_t)offset_low << 1));
+	placement_record = ending_placements_ADDRESS + ((((offset_high << 1) | shifted_bit) << 8) | (uint8_t)(offset_low << 1));
 	object = OBJECT(PLACEMENT(placement_record)->object);
 	object->flags = 0x80u;
 	kind_at = placement_record + 2u;
 	kind = PLACEMENT(kind_at - 0x2u)->kind;
-	kind_halfword = ((uint32_t)(kind >> 8) << 8) | (uint8_t)(kind | 0x80u);
-	object->kind = (uint8_t)(kind_halfword >> 8u);
+	kind_halfword = kind | 0x80u;
+	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
 	x_at = kind_at + 2u;
 	placement_x = PLACEMENT(x_at - 0x4u)->x;
@@ -386,15 +386,15 @@ struct object *ending_put_placement(uint8_t record_number)
 void step_ending(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		ending_setup();
 		return;
-	case 2:
+	case 1:
 		ending_run(controls_port);
 		return;
-	case 4:
+	case 2:
 		ending_end();
 		return;
 	}

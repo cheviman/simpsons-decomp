@@ -34,10 +34,10 @@ void player_next_height_against_floor(struct object *player, uint32_t *p_at_floo
 	uint16_t floor_z = 0, next_z = 0, next_height_above_floor = 0;
 	uint32_t moved_z = 0;
 
-	ram.z_speed_sign = (uint16_t)(int8_t)(uint8_t)(player->z_speed >> 8u) >> 8;
+	ram.z_speed_sign = (uint16_t)(int8_t)(player->z_speed >> 8) >> 8;
 	moved_z = (((uint32_t)player->z << 8) | player->z_fraction) + player->z_speed;
 	floor_z = player->floor_z;
-	next_z = ((uint32_t)((uint16_t)(moved_z >> 8) >> 8) << 8) | (uint8_t)(moved_z >> 8);
+	next_z = ((moved_z >> 8) & 0xFF00u) | (uint8_t)(moved_z >> 8);
 	next_height_above_floor = next_z - floor_z;
 	below_floor = next_height_above_floor >> 15;
 	at_floor = next_height_above_floor == 0u;
@@ -199,7 +199,7 @@ uint32_t player_start_effect(uint16_t kind, struct object *player, uint8_t effec
 		return effect_busy;
 	}
 	AFTER(player, 1)->player.player_state = effect_state;
-	AFTER(player, 1)->kind = (uint8_t)(kind >> 8u);
+	AFTER(player, 1)->kind = (uint8_t)(kind >> 8);
 	AFTER(player, 1)->animation = (uint8_t)kind;
 	AFTER(player, 1)->flags = 0x80u;
 	AFTER(player, 1)->animation_flags = 0u;
@@ -220,6 +220,6 @@ void player_play_voice(struct object *player, uint16_t command)
 /* Unused: queues a sound command plus the player's character. */
 void unused_player_play_character_sound(struct object *object, uint16_t command)
 {
-	command = (command & 0xFFu) | ((uint32_t)(uint8_t)((command >> 8) + object->kind) << 8);
+	command = (command & 0xFFu) | ((uint8_t)((command >> 8) + object->kind) << 8);
 	vector_queue_sound(command);
 }

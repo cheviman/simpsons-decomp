@@ -14,12 +14,12 @@
 /* When a wandering zombie is hit: by its action it starts sinking, then goes when that ends. */
 void wandering_zombie_hit(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		wandering_zombie_start_sinking(object);
 		return;
-	case 2:
+	case 1:
 		wandering_zombie_remove_when_sunk(object);
 		return;
 	}
@@ -50,11 +50,11 @@ void wandering_zombie_setup(struct object *object)
 	setup = wandering_zombie_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 4u;
-	move = wandering_zombie_moves_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	delay = (((uint32_t)TIMED_MOVE(move)->delay << 8u) | TIMED_MOVE(move)->travel);
+	move = wandering_zombie_moves_ADDRESS + (int8_t)(object->parameter << 2);
+	delay = ((TIMED_MOVE(move)->delay << 8) | TIMED_MOVE(move)->travel);
 	object->wandering_zombie.wait = delay >> 8;
 	object->timer = delay;
-	direction = (((uint32_t)TIMED_MOVE(move)->direction << 8u) | TIMED_MOVE(move)->animation);
+	direction = ((TIMED_MOVE(move)->direction << 8) | TIMED_MOVE(move)->animation);
 	start_animation = (uint8_t)direction;
 	object->wandering_zombie.direction = direction >> 8;
 	object->parameter = start_animation;
@@ -144,8 +144,8 @@ void zombie_setup(struct object *object)
 		return;
 	}
 	object->flags = 4u;
-	choice = object_18_behaviours_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	state = (((uint32_t)BEHAVIOUR_CHOICE(choice)->state << 8u) | BEHAVIOUR_CHOICE(choice)->flags);
+	choice = object_18_behaviours_ADDRESS + (int8_t)(object->parameter << 2);
+	state = ((BEHAVIOUR_CHOICE(choice)->state << 8) | BEHAVIOUR_CHOICE(choice)->flags);
 	object->parameter = state >> 8;
 	ram.priority_bits = object->attributes & 0x30u;
 	object->attributes = state | ram.priority_bits;
@@ -158,21 +158,21 @@ void zombie_setup(struct object *object)
    the fight. */
 void zombie_come_out(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		zombie_start_coming_out(object);
 		return;
-	case 2:
+	case 1:
 		zombie_finish_rising(object);
 		return;
-	case 4:
+	case 2:
 		zombie_finish_climbing(object);
 		return;
-	case 6:
+	case 3:
 		zombie_remove_when_sunk(object);
 		return;
-	case 8:
+	case 4:
 		zombie_walk_in(object);
 		return;
 	}
@@ -202,7 +202,7 @@ void zombie_start_coming_out(struct object *object)
 		object->x_speed = 0x100;
 		zombie_x = object->x;
 		if (zombie_x >= 0xE0u)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 		object->timer = 0x80u;
 		object->action = 4u;
 		return;
@@ -307,13 +307,13 @@ void zombie_burrow_move(struct object *object)
 		object->timer = 0x20u;
 		object->y_speed = 0x80;
 		if ((int8_t)object->target_direction < 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 		object->action_step++;
 		return;
 	}
 	object->x_speed = 0x180;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x50u;
 	object->action_step++;
 }
@@ -375,7 +375,7 @@ void zombie_leap_take_off(struct object *object)
 	object->x_speed = 0x100;
 	object->z_speed = 0x400;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->flags = 0xC8u;
 	object->animation_flags = 0x80u;
 	object->action_step++;
@@ -489,7 +489,7 @@ void zombie_swipe_step_back(struct object *object)
 	object->animation = 0x81u;
 	object->x_speed = -0x100;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x20u;
 	object->action_step++;
 }

@@ -17,12 +17,12 @@ uint16_t spark_shot_burst(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = spark_shot_burst_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		spark_shot_burst_start(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		spark_shot_remove(object);
 		return step_handlers;
 	}
@@ -75,12 +75,12 @@ void belly_dancer_thrower_check_hit(struct object *object)
 /* The thrower when hit (step FF), by field 29: it runs off. */
 void belly_dancer_thrower_hurt(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		belly_dancer_thrower_run_off(object);
 		return;
-	case 2:
+	case 1:
 		belly_dancer_thrower_running();
 		return;
 	}
@@ -105,12 +105,12 @@ void belly_dancer_thrower_running(void)
    handlers. */
 void unused_kind_8e_thrower_run_step(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		belly_dancer_thrower_stagger(object);
 		return;
-	case 2:
+	case 1:
 		belly_dancer_thrower_recover(object);
 		return;
 	}

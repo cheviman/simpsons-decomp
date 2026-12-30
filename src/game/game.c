@@ -24,21 +24,21 @@ void game_mode_frame(uint16_t controls_port)
 	gauges_count_delays();
 	count_players_in_game();
 	left_caller = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
 		game_start_phase(controls_port);
 		break;
-	case 2:
+	case 1:
 		left_caller = game_run_step(controls_port);
 		break;
-	case 4:
+	case 2:
 		game_continue_phase();
 		break;
-	case 6:
+	case 3:
 		game_over_phase();
 		break;
-	case 8:
+	case 4:
 		name_entry_phase(controls_port);
 		break;
 	}
@@ -52,12 +52,12 @@ void game_mode_frame(uint16_t controls_port)
 void game_start_phase(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
+	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
 		game_start_clear();
 		return;
-	case 2:
+	case 1:
 		game_start_palettes(controls_port);
 		return;
 	}
@@ -109,63 +109,63 @@ uint32_t game_run_step(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
+	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
 		left_caller = 0u;
 		step_portraits(controls_port);
 		return left_caller;
-	case 2:
+	case 1:
 		left_caller = 0u;
 		step_story_1(controls_port);
 		return left_caller;
-	case 4:
+	case 2:
 		left_caller = 0u;
 		return step_stage_1(controls_port, left_caller);
-	case 6:
+	case 3:
 		left_caller = 0u;
 		step_bonus_1();
 		return left_caller;
-	case 8:
+	case 4:
 		left_caller = 0u;
 		return step_stage_2(controls_port, left_caller);
-	case 10:
+	case 5:
 		left_caller = 0u;
 		step_story_2();
 		return left_caller;
-	case 12:
+	case 6:
 		return step_stage_3_forest(controls_port);
-	case 14:
+	case 7:
 		left_caller = 0u;
 		return step_stage_3_cemetery(controls_port, left_caller);
-	case 16:
+	case 8:
 		left_caller = 0u;
 		return step_stage_4(controls_port, left_caller);
-	case 18:
+	case 9:
 		left_caller = 0u;
 		return step_stage_5(controls_port, left_caller);
-	case 20:
+	case 0xA:
 		left_caller = 0u;
 		step_story_3();
 		return left_caller;
-	case 22:
+	case 0xB:
 		left_caller = 0u;
 		return step_stage_6(controls_port, left_caller);
-	case 24:
+	case 0xC:
 		left_caller = 0u;
 		step_bonus_2(controls_port);
 		return left_caller;
-	case 26:
+	case 0xD:
 		left_caller = 0u;
 		return step_stage_7(controls_port, left_caller);
-	case 28:
+	case 0xE:
 		left_caller = 0u;
 		step_story_4();
 		return left_caller;
-	case 30:
+	case 0xF:
 		left_caller = 0u;
 		return step_stage_8(controls_port, left_caller);
-	case 32:
+	case 0x10:
 		left_caller = 0u;
 		step_ending(controls_port);
 		return left_caller;

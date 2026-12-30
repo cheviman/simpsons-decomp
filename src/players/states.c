@@ -60,7 +60,7 @@ void player_team_move(struct object *player)
 									L_0391EB = false;
 									ram.team_animation_base = animation_base;
 									walk_velocities = team_move_animation_offsets_ADDRESS;
-									animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+									animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 									animation_offset = animation_entry;
 								}
 							}
@@ -82,10 +82,10 @@ void player_team_move(struct object *player)
 											if (L_039216 || !L_0386E1)
 											{
 												L_039216 = false;
-												player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-												action = (((uint32_t)player->action << 8u) | player->action_step);
+												player->shadow_player = owner_kind << 4;
+												action = ((player->action << 8) | player->action_step);
 												action_halfword = action - 1u;
-												player->action = (uint8_t)(action_halfword >> 8u);
+												player->action = (uint8_t)(action_halfword >> 8);
 												player->action_step = (uint8_t)action_halfword;
 												if (action != 1u)
 												{
@@ -218,7 +218,7 @@ void player_team_move(struct object *player)
 											if (L_038311)
 											{
 												L_038311 = false;
-												voice_command = ((uint32_t)voice_high << 8) | voice_low;
+												voice_command = (voice_high << 8) | voice_low;
 												vector_queue_sound(voice_command);
 											}
 										}
@@ -359,7 +359,7 @@ void player_stand(uint16_t state_handlers, struct object *player)
 			player_set_move_stopped(state_handlers, player, animation);
 			return;
 		}
-		if ((uint8_t)(player->player.held >> 8u) != 0u)
+		if ((uint8_t)(player->player.held >> 8) != 0u)
 		{
 			player_set_in_air(player);
 			player->player.state_frames = 1u;
@@ -374,7 +374,7 @@ void player_stand(uint16_t state_handlers, struct object *player)
 		}
 		effect_low_or_shadow_bits = 0x80u;
 		weapon_effect_kind = (uint8_t)player->player.held;
-		weapon_effect = ((uint32_t)weapon_effect_kind << 8) | effect_low_or_shadow_bits;
+		weapon_effect = (weapon_effect_kind << 8) | effect_low_or_shadow_bits;
 		effect_state = 0xAu;
 		effect_busy = player_start_effect(weapon_effect, player, effect_state);
 		if (effect_busy == 0u)
@@ -532,11 +532,11 @@ void player_walk(uint16_t velocities, struct object *player, uint8_t joystick)
 	uint16_t velocity_record = 0, x_speed = 0, walk_x_speed = 0, action = 0;
 	uint32_t action_halfword = 0;
 
-	velocity_record = velocities + (uint8_t)(((uint32_t)joystick << 1) << 1);
+	velocity_record = velocities + (uint8_t)(joystick << 2);
 	velocity = velocity_record + 2u;
 	x_speed = VELOCITY(velocity_record)->x_speed;
 	x_speed_high = (uint8_t)(x_speed >> 8);
-	walk_x_speed = ((uint32_t)x_speed_high << 8) | (uint8_t)x_speed;
+	walk_x_speed = (x_speed_high << 8) | (uint8_t)x_speed;
 	player->x_speed = walk_x_speed;
 	if (walk_x_speed != 0u)
 	{
@@ -614,10 +614,10 @@ void player_walk(uint16_t velocities, struct object *player, uint8_t joystick)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword = action - 1u;
-		player->action = (uint8_t)(action_halfword >> 8u);
+		player->action = (uint8_t)(action_halfword >> 8);
 		player->action_step = (uint8_t)action_halfword;
 		if (action != 1u)
 		{
@@ -645,7 +645,7 @@ void player_walk(uint16_t velocities, struct object *player, uint8_t joystick)
 		player->player.player_state = attack_state;
 		ram.team_animation_base = animation_base;
 		velocity = team_move_animation_offsets_ADDRESS;
-		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+		animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry < 0)
 			continue;
@@ -691,10 +691,10 @@ void player_team_jump(struct object *player)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword = action - 1u;
-		player->action = (uint8_t)(action_halfword >> 8u);
+		player->action = (uint8_t)(action_halfword >> 8);
 		player->action_step = (uint8_t)action_halfword;
 		if (action != 1u)
 		{
@@ -734,7 +734,7 @@ void player_team_jump(struct object *player)
 		player->player.player_state = attack_state;
 		ram.team_animation_base = animation_base;
 		velocity = team_move_animation_offsets_ADDRESS;
-		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+		animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
 			player->animation = animation_offset + ram.team_animation_base;
@@ -743,10 +743,10 @@ void player_team_jump(struct object *player)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword_2 = action - 1u;
-		player->action = (uint8_t)(action_halfword_2 >> 8u);
+		player->action = (uint8_t)(action_halfword_2 >> 8);
 		player->action_step = (uint8_t)action_halfword_2;
 		if (action != 1u)
 		{
@@ -779,7 +779,7 @@ void player_team_start_fall(struct object *player)
 	{
 		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
-		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+		animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
 			player->animation = animation_offset + ram.team_animation_base;
@@ -788,10 +788,10 @@ void player_team_start_fall(struct object *player)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword = action - 1u;
-		player->action = (uint8_t)(action_halfword >> 8u);
+		player->action = (uint8_t)(action_halfword >> 8);
 		player->action_step = (uint8_t)action_halfword;
 		if (action != 1u)
 		{
@@ -863,10 +863,10 @@ void player_team_fall(struct object *player)
 					player_team_resume(player);
 					return;
 				}
-				bounce_up_speed = 0u - z_speed;
+				bounce_up_speed = -z_speed;
 				z_speed_high = (uint8_t)(bounce_up_speed >> 8);
-				player->z_speed = ((uint32_t)z_speed_high << 8) | (uint8_t)bounce_up_speed;
-				player->z = floor_z + (int8_t)(0u - z_speed_high);
+				player->z_speed = (z_speed_high << 8) | (uint8_t)bounce_up_speed;
+				player->z = floor_z + (int8_t)-z_speed_high;
 				player_team_start_fall(player);
 				return;
 			}
@@ -885,10 +885,10 @@ void player_team_fall(struct object *player)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword = action - 1u;
-		player->action = (uint8_t)(action_halfword >> 8u);
+		player->action = (uint8_t)(action_halfword >> 8);
 		player->action_step = (uint8_t)action_halfword;
 		if (action != 1u)
 		{
@@ -928,7 +928,7 @@ void player_team_fall(struct object *player)
 		player->player.player_state = attack_state;
 		ram.team_animation_base = animation_base;
 		velocity = team_move_animation_offsets_ADDRESS;
-		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+		animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
 			player->animation = animation_offset + ram.team_animation_base;
@@ -937,10 +937,10 @@ void player_team_fall(struct object *player)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword_2 = action - 1u;
-		player->action = (uint8_t)(action_halfword_2 >> 8u);
+		player->action = (uint8_t)(action_halfword_2 >> 8);
 		player->action_step = (uint8_t)action_halfword_2;
 		if (action != 1u)
 		{
@@ -1114,30 +1114,30 @@ void player_use_held(struct object *held, struct object *player)
 
 	player->player.attack_gravity = 0x40u;
 	held_kind = (uint8_t)player->player.held;
-	if ((uint8_t)(player->player.held >> 8u) != 0u)
+	if ((uint8_t)(player->player.held >> 8) != 0u)
 		held_kind = held->kind;
 	held_kind -= 4u;
 	use_index = held_kind;
 	use_handlers = player_use_held_by_kind_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)held_kind << 1))
+	switch (held_kind & 0x7Fu)
 	{
 	case 0:
 		use_index_2 = use_index;
 		player_start_throw_kind_4(held, use_handlers, player, use_index_2);
 		return;
-	case 2:
+	case 1:
 		use_index_2 = use_index;
 		player_start_throw(use_handlers, player, use_index_2);
 		return;
-	case 4:
+	case 2:
 		use_index_2 = use_index;
 		player_start_swing_6(player, use_index_2);
 		return;
-	case 6:
+	case 3:
 		use_index_2 = use_index;
 		player_start_swing(player, use_index_2);
 		return;
-	case 8:
+	case 4:
 		player_start_throw_weapon_8(use_handlers, player);
 		return;
 	}
@@ -1156,8 +1156,8 @@ void player_start_throw_kind_4(struct object *held, uint16_t use_handlers, struc
 	if (player->kind == 1u)
 	{
 		saved_use_index = use_index;
-		held_look = (((uint32_t)held->kind << 8u) | held->animation);
-		masked_look = ((uint32_t)(held_look >> 8) << 8) | (held_look & 0x7Eu);
+		held_look = ((held->kind << 8) | held->animation);
+		masked_look = held_look & ~0x81u;
 		use_index = saved_use_index;
 		if (masked_look == 0x41Au)
 		{
@@ -1176,7 +1176,7 @@ void player_start_throw_kind_4(struct object *held, uint16_t use_handlers, struc
 void player_start_throw(uint16_t use_handlers, struct object *player, uint16_t use_index)
 {
 	player->player.state_timer = 0u;
-	use_index = ((uint32_t)(uint8_t)(use_index + 4u) << 8) | (uint8_t)(use_index - 0x50u);
+	use_index = ((uint8_t)(use_index + 4u) << 8) | (uint8_t)(use_index - 0x50u);
 	player_set_move_on_floor(use_handlers, player, use_index);
 }
 
@@ -1201,7 +1201,7 @@ void player_start_swing(struct object *player, uint16_t use_index)
 
 	player->player.state_timer = 0x3Cu;
 	move_hit = 0x813u;
-	use_index = ((uint32_t)(uint8_t)(use_index + 4u) << 8) | (uint8_t)(use_index - 0x50u);
+	use_index = ((uint8_t)(use_index + 4u) << 8) | (uint8_t)(use_index - 0x50u);
 	player_set_move_with_hit(move_hit, player, use_index);
 }
 
@@ -1292,8 +1292,8 @@ void player_choose_attack(struct object *player)
 		combo_index = 0u;
 	}
 	player->player.combo_step = combo_index + 1u;
-	move_record = object_1c_moves_ADDRESS + (int8_t)(((uint32_t)move_number << 1) << 1);
-	state = (((uint32_t)PLAYER_MOVE(move_record)->state << 8u) | PLAYER_MOVE(move_record)->animation);
+	move_record = object_1c_moves_ADDRESS + (int8_t)(move_number << 2);
+	state = ((PLAYER_MOVE(move_record)->state << 8) | PLAYER_MOVE(move_record)->animation);
 	hit = PLAYER_MOVE(move_record)->hit;
 	move_and_animation = state;
 	player_start_move(hit, player, move_and_animation);
@@ -1412,7 +1412,7 @@ void player_set_move(uint16_t animation_offsets, struct object *player, uint16_t
 
 	player->animation = (uint8_t)animation;
 	player_state_halfword = animation & ~0xFFu;
-	player->player.player_state = (uint8_t)(player_state_halfword >> 8u);
+	player->player.player_state = (uint8_t)(player_state_halfword >> 8);
 	player->player.state_timer = (uint8_t)player_state_halfword;
 	player->player.teamed = 0u;
 	player->player.state_frames = 1u;
@@ -1453,8 +1453,8 @@ void player_team_thrown(uint16_t state_handlers, struct object *player)
 	attributes = player->attributes ^ 0x40u;
 	player->attributes = attributes;
 	if ((attributes & 0x40u) != 0u)
-		x_speed = 0u - x_speed;
-	player->x_speed = (player->x_speed & 0xFFu) | ((x_speed & 0xFFu) << 8u);
+		x_speed = -x_speed;
+	player->x_speed = (player->x_speed & 0xFFu) | ((x_speed & 0xFFu) << 8);
 	player_take_touches(state_handlers, player);
 }
 
@@ -1623,8 +1623,8 @@ void player_throw_weapon_8(uint16_t animation_offsets, struct object *player)
 	}
 	if (frame_flags & 1u)
 	{
-		weapon_uses = (uint8_t)(AFTER(player, 1)->player.held >> 8u);
-		AFTER(player, 1)->player.held = (AFTER(player, 1)->player.held & 0xFFu) | ((weapon_uses - 1u & 0xFFu) << 8u);
+		weapon_uses = (uint8_t)(AFTER(player, 1)->player.held >> 8);
+		AFTER(player, 1)->player.held = (AFTER(player, 1)->player.held & 0xFFu) | ((weapon_uses - 1u & 0xFFu) << 8);
 		if (weapon_uses == 1u)
 		{
 			player->player.held = 0u;
@@ -1785,7 +1785,7 @@ void player_jump_attack(uint16_t spark_height, struct object *player)
 			return;
 		}
 		damage_halfword = player->player.move_hit;
-		player->damage = (uint8_t)(damage_halfword >> 8u);
+		player->damage = (uint8_t)(damage_halfword >> 8);
 		player->attack = (uint8_t)damage_halfword;
 		z_speed = player->z_speed;
 		new_z_speed = z_speed - player->player.attack_gravity;
@@ -1840,7 +1840,7 @@ void player_ground_attack(uint16_t spark_height, struct object *player)
 		return;
 	}
 	damage_halfword = player->player.move_hit;
-	player->damage = (uint8_t)(damage_halfword >> 8u);
+	player->damage = (uint8_t)(damage_halfword >> 8);
 	player->attack = (uint8_t)damage_halfword;
 	state_value = player->player.player_state;
 	if (state_value == 0x38u)
@@ -1850,7 +1850,7 @@ void player_ground_attack(uint16_t spark_height, struct object *player)
 		player_attack_fall(spark_height, player);
 		return;
 	}
-	width = (((uint32_t)player_attack_boxes[(int8_t)(((((state_value - 6u) << 1) << 1) + player->kind) << 1) / 2].width << 8u) | (uint8_t)player_attack_boxes[(int8_t)(((((state_value - 6u) << 1) << 1) + player->kind) << 1) / 2].x_offset);
+	width = ((player_attack_boxes[(int8_t)((((state_value - 6u) << 2) + player->kind) << 1) / 2].width << 8) | (uint8_t)player_attack_boxes[(int8_t)((((state_value - 6u) << 2) + player->kind) << 1) / 2].x_offset);
 	player->box_width = width >> 8;
 	player->box_dx = width;
 	flags = player->flags | 2u;
@@ -1914,10 +1914,10 @@ void player_attack_end(uint16_t animation_offsets, struct object *player)
 			owner_kind = teammate->kind;
 			if ((int8_t)ram.random_number < 0)
 				owner_kind = player->kind;
-			player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-			action = (((uint32_t)player->action << 8u) | player->action_step);
+			player->shadow_player = owner_kind << 4;
+			action = ((player->action << 8) | player->action_step);
 			action_halfword = action - 1u;
-			player->action = (uint8_t)(action_halfword >> 8u);
+			player->action = (uint8_t)(action_halfword >> 8);
 			player->action_step = (uint8_t)action_halfword;
 			if (action != 1u)
 			{
@@ -1945,7 +1945,7 @@ void player_attack_end(uint16_t animation_offsets, struct object *player)
 			player->player.player_state = attack_state;
 			ram.team_animation_base = animation_base;
 			animation_offsets = team_move_animation_offsets_ADDRESS;
-			animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+			animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 			animation_offset = animation_entry;
 			if ((int8_t)animation_entry < 0)
 				continue;
@@ -2459,7 +2459,7 @@ void player_knocked_up(uint16_t kind, struct object *player)
 	player->z_fraction = 0u;
 	player_set_on_floor(player);
 	player->z_speed = 0;
-	x_speed_high = (uint8_t)(player->x_speed >> 8u);
+	x_speed_high = (uint8_t)(player->x_speed >> 8);
 	player->x_speed = 0;
 	state_value = player->player.player_state;
 	if (state_value == 0x18u)
@@ -2537,7 +2537,7 @@ void player_set_floor_state(uint16_t state_and_time, struct object *player, uint
 void player_set_state(uint16_t state_and_time, struct object *player, uint8_t animation)
 {
 	player->animation = animation;
-	player->player.player_state = (uint8_t)(state_and_time >> 8u);
+	player->player.player_state = (uint8_t)(state_and_time >> 8);
 	player->player.state_timer = (uint8_t)state_and_time;
 	player->z_speed = 0;
 	player->player.state_frames = 1u;
@@ -2572,7 +2572,7 @@ void player_die(struct object *player)
 
 	held = OBJECT(player->player.held);
 	held_object = held;
-	if (ADDRESS(held) != 0u && (uint8_t)(player->player.held >> 8u) != 0u)
+	if (ADDRESS(held) != 0u && (uint8_t)(player->player.held >> 8) != 0u)
 	{
 		player->player.held = 0u;
 		if (held_object->attack != 0xFEu)
@@ -2660,7 +2660,7 @@ void player_game_over_start(struct object *player)
 	if (AFTER(player, 1)->animation_flags & 1u)
 	{
 		kind = 0x2E4u;
-		AFTER(player, 1)->kind = (uint8_t)(kind >> 8u);
+		AFTER(player, 1)->kind = (uint8_t)(kind >> 8);
 		AFTER(player, 1)->animation = (uint8_t)kind;
 		player->player.player_state++;
 	}
@@ -2912,7 +2912,7 @@ void player_team_ready(uint16_t animation_offsets, struct object *player)
 	{
 		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
-		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+		animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
 			player->animation = animation_offset + ram.team_animation_base;
@@ -2921,10 +2921,10 @@ void player_team_ready(uint16_t animation_offsets, struct object *player)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword = action - 1u;
-		player->action = (uint8_t)(action_halfword >> 8u);
+		player->action = (uint8_t)(action_halfword >> 8);
 		player->action_step = (uint8_t)action_halfword;
 		if (action != 1u)
 		{
@@ -3002,7 +3002,7 @@ void player_team_together(struct object *player)
 		animation_base = 0xECu;
 		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
-		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+		animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry >= 0)
 			player->animation = animation_offset + ram.team_animation_base;
@@ -3014,10 +3014,10 @@ void player_team_together(struct object *player)
 		owner_kind = teammate->kind;
 		if ((int8_t)ram.random_number < 0)
 			owner_kind = player->kind;
-		player->shadow_player = ((((uint32_t)owner_kind << 1) << 1) << 1) << 1;
-		action = (((uint32_t)player->action << 8u) | player->action_step);
+		player->shadow_player = owner_kind << 4;
+		action = ((player->action << 8) | player->action_step);
 		action_halfword = action - 1u;
-		player->action = (uint8_t)(action_halfword >> 8u);
+		player->action = (uint8_t)(action_halfword >> 8);
 		player->action_step = (uint8_t)action_halfword;
 		if (action != 1u)
 		{
@@ -3045,7 +3045,7 @@ void player_team_together(struct object *player)
 		player->player.player_state = attack_state;
 		ram.team_animation_base = animation_base;
 		animation_offsets = team_move_animation_offsets_ADDRESS;
-		animation_entry = team_move_animation_offsets[(int8_t)((uint8_t)((((uint32_t)player->player.team_move_number << 1) << 1) + player->kind))];
+		animation_entry = team_move_animation_offsets[(int8_t)((player->player.team_move_number << 2) + player->kind)];
 		animation_offset = animation_entry;
 		if ((int8_t)animation_entry < 0)
 			continue;
@@ -3081,9 +3081,9 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 		player_take_touches(carry_offsets, player);
 		return;
 	}
-	if ((uint8_t)(player->player.held >> 8u) == 0u)
+	if ((uint8_t)(player->player.held >> 8) == 0u)
 	{
-		offset_or_facing = ((((uint8_t)player->player.held - 3u) << 1) << 1) << 1;
+		offset_or_facing = ((uint8_t)player->player.held - 3u) << 3;
 		player->animation = animation + offset_or_facing;
 		if (ram.players_stop_request != 0u)
 		{
@@ -3096,8 +3096,8 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 	if (player->kind == 1u)
 	{
 		offset_or_facing = animation;
-		kind = (((uint32_t)held_object->kind << 8u) | held_object->animation);
-		held_look = ((uint32_t)(kind >> 8) << 8) | (kind & 0x7Eu);
+		kind = ((held_object->kind << 8) | held_object->animation);
+		held_look = kind & ~0x81u;
 		animation = offset_or_facing;
 		if (held_look == 0x41Au)
 		{
@@ -3112,7 +3112,7 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 			return;
 		}
 	}
-	animation_offset = (((held_object->kind - 3u) << 1) << 1) << 1;
+	animation_offset = (held_object->kind - 3u) << 3;
 	offset_or_facing = animation_offset;
 	player->animation = animation + offset_or_facing;
 	if (ram.players_stop_request == 0u)
@@ -3123,7 +3123,7 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 		facing_left_bit = player->attributes & 0x40u;
 		facing_left = facing_left_bit;
 		if (facing_left_bit != 0u)
-			dx = 0u - dx;
+			dx = -dx;
 		offset_or_facing = facing_left;
 		held_object->attributes = (held_object->attributes & 0xBFu) | offset_or_facing;
 		dx_word = (int8_t)dx;
@@ -3138,7 +3138,7 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 	}
 	held_2 = OBJECT(player->player.held);
 	dropped_object = held_2;
-	if (ADDRESS(held_2) != 0u && (uint8_t)(player->player.held >> 8u) != 0u)
+	if (ADDRESS(held_2) != 0u && (uint8_t)(player->player.held >> 8) != 0u)
 	{
 		dropped_object->flags = 0u;
 		player->player.held = 0u;

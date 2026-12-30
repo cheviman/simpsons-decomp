@@ -18,21 +18,21 @@ uint32_t enemy_goon_run(struct object *object, uint8_t state)
 	uint16_t ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	switch (state & 0x7Fu)
 	{
 	case 0:
 		enemy_goon_enter(object);
 		break;
-	case 4:
+	case 2:
 		enemy_think(object);
 		break;
-	case 6:
+	case 3:
 		enemy_attack(object, &ignored16, &ignored);
 		break;
-	case 8:
+	case 4:
 		enemy_hit_reaction(object, &ignored16, &ignored);
 		break;
-	case 10:
+	case 5:
 		enemy_climb(object);
 		break;
 	}

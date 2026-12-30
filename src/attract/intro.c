@@ -14,12 +14,12 @@
 /* The attract's opening, by its substep */
 void attract_opening(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_opening_start(controls_port);
 		return;
-	case 2:
+	case 1:
 		attract_opening_zoom();
 		return;
 	}
@@ -89,11 +89,11 @@ void attract_opening_zoom(void)
 
 	object = OBJECT_NUMBER(14);
 	OBJECT_NUMBER(14)->flags = 0x90u;
-	action = (((uint32_t)OBJECT_NUMBER(14)->action << 8u) | OBJECT_NUMBER(14)->action_step);
+	action = ((OBJECT_NUMBER(14)->action << 8) | OBJECT_NUMBER(14)->action_step);
 	new_zoom = action - 0xC0u;
 	zoom = (uint8_t)(new_zoom >> 8);
-	action_halfword = ((uint32_t)zoom << 8) | (new_zoom & 0xFFu);
-	OBJECT_NUMBER(14)->action = (uint8_t)(action_halfword >> 8u);
+	action_halfword = (zoom << 8) | (new_zoom & 0xFFu);
+	OBJECT_NUMBER(14)->action = (uint8_t)(action_halfword >> 8);
 	OBJECT_NUMBER(14)->action_step = (uint8_t)action_halfword;
 	OBJECT_NUMBER(14)->zoom_x = zoom;
 	OBJECT_NUMBER(14)->zoom_y = zoom;
@@ -107,8 +107,8 @@ void attract_opening_zoom(void)
 	ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 	if ((ram.frame_count & 1u) == 0u)
 	{
-		wait_left = (uint8_t)(ram.step_timer >> 8u);
-		ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+		wait_left = (uint8_t)(ram.step_timer >> 8);
+		ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 		if (wait_left == 1u)
 		{
 			ram.game_step++;
@@ -120,15 +120,15 @@ void attract_opening_zoom(void)
 /* The opening's second part, by its substep */
 void attract_opening_end(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_opening_end_start();
 		return;
-	case 2:
+	case 1:
 		attract_opening_end_scroll();
 		return;
-	case 4:
+	case 2:
 		attract_opening_end_wait();
 		return;
 	}
@@ -143,11 +143,11 @@ void attract_opening_end_start(void)
 	uint32_t action_halfword = 0;
 
 	OBJECT_NUMBER(14)->flags = 0x90u;
-	action = (((uint32_t)OBJECT_NUMBER(14)->action << 8u) | OBJECT_NUMBER(14)->action_step);
+	action = ((OBJECT_NUMBER(14)->action << 8) | OBJECT_NUMBER(14)->action_step);
 	new_zoom = action - 0xC0u;
 	zoom = (uint8_t)(new_zoom >> 8);
-	action_halfword = ((uint32_t)zoom << 8) | (new_zoom & 0xFFu);
-	OBJECT_NUMBER(14)->action = (uint8_t)(action_halfword >> 8u);
+	action_halfword = (zoom << 8) | (new_zoom & 0xFFu);
+	OBJECT_NUMBER(14)->action = (uint8_t)(action_halfword >> 8);
 	OBJECT_NUMBER(14)->action_step = (uint8_t)action_halfword;
 	OBJECT_NUMBER(14)->zoom_x = zoom;
 	OBJECT_NUMBER(14)->zoom_y = zoom;
@@ -177,19 +177,19 @@ void attract_opening_end_scroll(void)
 	if (OBJECT_NUMBER(14)->flags != 0u)
 	{
 		object->flags = 0x90u;
-		action = (((uint32_t)object->action << 8u) | object->action_step);
+		action = ((object->action << 8) | object->action_step);
 		new_zoom = action - 0xC0u;
 		zoom = (uint8_t)(new_zoom >> 8);
-		action_halfword = ((uint32_t)zoom << 8) | (new_zoom & 0xFFu);
-		object->action = (uint8_t)(action_halfword >> 8u);
+		action_halfword = (zoom << 8) | (new_zoom & 0xFFu);
+		object->action = (uint8_t)(action_halfword >> 8);
 		object->action_step = (uint8_t)action_halfword;
 		object->zoom_x = zoom;
 		object->zoom_y = zoom;
 		if (zoom <= 0x10u)
 			vector_clear_objects(&ignored16, &ignored16_2);
 	}
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		ram.step_timer = (ram.step_timer & 0xFFu) | 0x100u;
@@ -209,8 +209,8 @@ void attract_opening_end_wait(void)
 {
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	vector_clear_layer_b();
@@ -221,24 +221,24 @@ void attract_opening_end_wait(void)
 /* Bart's part of the attract, by its substep */
 void attract_bart(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_bart_scene_start();
 		return;
-	case 2:
+	case 1:
 		attract_bart_scene_move();
 		return;
-	case 4:
+	case 2:
 		attract_bart_scene_wait();
 		return;
-	case 6:
+	case 3:
 		attract_bart_profile_start();
 		return;
-	case 8:
+	case 4:
 		attract_bart_profile_type();
 		return;
-	case 10:
+	case 5:
 		attract_bart_profile_end(controls_port);
 		return;
 	}
@@ -279,8 +279,8 @@ void attract_bart_scene_move(void)
 	uint32_t moved_layer_a_x = 0;
 
 	object = OBJECT_NUMBER(14);
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		object->x_speed = -0x700;
@@ -299,8 +299,8 @@ void attract_bart_scene_wait(void)
 {
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 		ram.step_phase++;
 }
@@ -337,8 +337,8 @@ void attract_bart_profile_type(void)
 	object = OBJECT_NUMBER(14);
 	move_number = 0u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 		ram.step_phase++;
 }
@@ -360,24 +360,24 @@ void attract_bart_profile_end(uint16_t palette_job)
 /* Homer's part of the attract, by its substep */
 void attract_homer(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_homer_scene_start();
 		return;
-	case 2:
+	case 1:
 		attract_homer_scene_wait();
 		return;
-	case 4:
+	case 2:
 		attract_homer_scene_end();
 		return;
-	case 6:
+	case 3:
 		attract_homer_profile_start();
 		return;
-	case 8:
+	case 4:
 		attract_homer_profile_type();
 		return;
-	case 10:
+	case 5:
 		attract_homer_profile_end();
 		return;
 	}
@@ -412,8 +412,8 @@ void attract_homer_scene_wait(void)
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		ram.step_timer = (ram.step_timer & 0xFFu) | 0x8000u;
@@ -427,8 +427,8 @@ void attract_homer_scene_end(void)
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);
@@ -467,8 +467,8 @@ void attract_homer_profile_type(void)
 	object = OBJECT_NUMBER(14);
 	move_number = 1u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 		ram.step_phase++;
 }
@@ -487,24 +487,24 @@ void attract_homer_profile_end(void)
 /* Lisa's part of the attract, by its substep */
 void attract_lisa(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_lisa_scene_start();
 		return;
-	case 2:
+	case 1:
 		attract_lisa_scene_walk();
 		return;
-	case 4:
+	case 2:
 		attract_lisa_scene_play();
 		return;
-	case 6:
+	case 3:
 		attract_lisa_profile_start();
 		return;
-	case 8:
+	case 4:
 		attract_lisa_profile_type();
 		return;
-	case 10:
+	case 5:
 		attract_lisa_profile_end(controls_port);
 		return;
 	}
@@ -543,8 +543,8 @@ void attract_lisa_scene_walk(void)
 	uint32_t moved_layer_a_x = 0;
 
 	object = OBJECT_NUMBER(14);
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		object->x_speed = 0;
@@ -567,8 +567,8 @@ void attract_lisa_scene_play(void)
 	uint8_t wait_left = 0;
 
 	attract_lisa_scene_animate();
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);
@@ -606,8 +606,8 @@ void attract_lisa_profile_type(void)
 	object = OBJECT_NUMBER(14);
 	move_number = 2u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 		ram.step_phase++;
 }
@@ -649,27 +649,27 @@ void attract_lisa_scene_animate(void)
 /* Marge and Maggie's part of the attract, by its substep */
 void attract_marge(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_marge_scene_start();
 		return;
-	case 2:
+	case 1:
 		attract_marge_scene_wait();
 		return;
-	case 4:
+	case 2:
 		attract_marge_scene_pose();
 		return;
-	case 6:
+	case 3:
 		attract_marge_scene_end();
 		return;
-	case 8:
+	case 4:
 		attract_marge_profile_start(controls_port);
 		return;
-	case 10:
+	case 5:
 		attract_marge_profile_type();
 		return;
-	case 12:
+	case 6:
 		attract_marge_profile_end();
 		return;
 	}
@@ -723,8 +723,8 @@ void attract_marge_scene_wait(void)
 
 	OBJECT_NUMBER(15)->animation_flags = 0x40u;
 	attract_marge_scene_wrap();
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		ram.step_timer = (ram.step_timer & 0xFFu) | 0x1800u;
@@ -738,8 +738,8 @@ void attract_marge_scene_pose(void)
 	uint8_t wait_left = 0;
 
 	attract_marge_scene_wrap();
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 	{
 		attract_marge_scene_animate();
@@ -762,8 +762,8 @@ void attract_marge_scene_end(void)
 	uint8_t wait_left = 0;
 
 	object = attract_marge_scene_wrap();
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 	{
 		attract_marge_scene_animate();
@@ -815,8 +815,8 @@ void attract_marge_profile_start(uint16_t action_step)
 	ram.palette_request_kind = 2u;
 	request = 1u;
 	action_step = vector_palette_request(action_step, request);
-	OBJECT_NUMBER(14)->action_step = (uint8_t)(action_step >> 8u);
-	OBJECT_NUMBER(14)->behaviour = (OBJECT_NUMBER(14)->behaviour & 0xFFu) | ((action_step & 0xFFu) << 8u);
+	OBJECT_NUMBER(14)->action_step = (uint8_t)(action_step >> 8);
+	OBJECT_NUMBER(14)->behaviour = (OBJECT_NUMBER(14)->behaviour & 0xFFu) | ((action_step & 0xFFu) << 8);
 	attract_reset_layers();
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_b_scroll_x = 0xFFF0u;
@@ -856,11 +856,11 @@ void attract_marge_profile_type(void)
 	object = OBJECT_NUMBER(16);
 	move_number = 4u;
 	attract_profile_move(object, move_number);
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
-		mem_write8((((uint32_t)OBJECT_NUMBER(14)->action_step << 8u) | (OBJECT_NUMBER(14)->behaviour >> 8u)), 0u);
+		mem_write8(((OBJECT_NUMBER(14)->action_step << 8) | (OBJECT_NUMBER(14)->behaviour >> 8)), 0u);
 		ram.step_phase++;
 	}
 }
@@ -893,21 +893,21 @@ struct object *attract_marge_scene_wrap(void)
 /* The attract's leap scene, by its substep */
 void attract_leap(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_leap_start();
 		return;
-	case 2:
+	case 1:
 		attract_leap_rise();
 		return;
-	case 4:
+	case 2:
 		attract_leap_fall();
 		return;
-	case 6:
+	case 3:
 		attract_leap_land();
 		return;
-	case 8:
+	case 4:
 		attract_leap_end();
 		return;
 	}
@@ -947,8 +947,8 @@ void attract_leap_rise(void)
 
 	object = OBJECT_NUMBER(14);
 	OBJECT_NUMBER(15)->animation_flags = 0x40u;
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		ram.step_timer = (ram.step_timer & 0xFFu) | 0x3000u;
@@ -966,8 +966,8 @@ void attract_leap_fall(void)
 
 	object = OBJECT_NUMBER(14);
 	OBJECT_NUMBER(15)->animation_flags = 0x40u;
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		object->x = 0xD8u;
@@ -987,8 +987,8 @@ void attract_leap_land(void)
 
 	object = OBJECT_NUMBER(14);
 	OBJECT_NUMBER(15)->animation_flags = 0x40u;
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
 		object->flags = 0u;
@@ -1007,8 +1007,8 @@ void attract_leap_end(void)
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(16)->flags = 0x80u;
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);
@@ -1019,12 +1019,12 @@ void attract_leap_end(void)
 /* The attract's last screen of this part, by its substep */
 void attract_last_screen(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		attract_last_screen_start(controls_port);
 		return;
-	case 2:
+	case 1:
 		attract_last_screen_wait(controls_port);
 		return;
 	}
@@ -1064,8 +1064,8 @@ void attract_last_screen_wait(uint16_t palette_job)
 	uint16_t request = 0;
 	uint8_t wait_left = 0;
 
-	wait_left = (uint8_t)(ram.step_timer >> 8u);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8u);
+	wait_left = (uint8_t)(ram.step_timer >> 8);
+	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left != 1u)
 		return;
 	ram.palette_request_kind = 3u;
@@ -1095,22 +1095,22 @@ void attract_profile_move(struct object *object, uint8_t move_number)
 	uint16_t move = 0;
 
 	move = profile_moves[move_number & 0x7Fu];
-	switch ((int8_t)(uint8_t)((uint32_t)object->attract_profile.move_step << 1))
+	switch (object->attract_profile.move_step & 0x7Fu)
 	{
 	case 0:
 		attract_profile_move_out(object, move, move_number);
 		return;
-	case 2:
-	case 8:
+	case 1:
+	case 4:
 		attract_profile_move_stop(object);
 		return;
-	case 4:
+	case 2:
 		attract_profile_move_pause(object, move_number);
 		return;
-	case 6:
+	case 3:
 		attract_profile_move_back(object, move);
 		return;
-	case 10:
+	case 5:
 		attract_profile_move_done();
 		return;
 	}
@@ -1183,11 +1183,11 @@ void attract_profile_move_back(struct object *object, uint16_t move)
 	if (move_frames == 1u)
 	{
 		speed_x_at = move;
-		x_speed = 0u - PROFILE_MOVE(speed_x_at)->speed_x;
+		x_speed = -PROFILE_MOVE(speed_x_at)->speed_x;
 		object->x_speed = x_speed;
 		AFTER(object, 1)->x_speed = x_speed;
 		speed_y_at = speed_x_at + 2u;
-		y_speed = 0u - PROFILE_MOVE(speed_y_at - 0x2u)->speed_y;
+		y_speed = -PROFILE_MOVE(speed_y_at - 0x2u)->speed_y;
 		object->y_speed = y_speed;
 		AFTER(object, 1)->y_speed = y_speed;
 		object->attract_profile.move_frames = PROFILE_MOVE(speed_y_at - 0x2u)->frames;

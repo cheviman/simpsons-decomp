@@ -20,8 +20,8 @@ uint16_t random_pose_figure_start(struct object *object)
 	setup = random_pose_figure_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
-	random_pose_figure = random_pose_figures_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	kind = (((uint32_t)RANDOM_POSE_FIGURE(random_pose_figure)->kind << 8u) | RANDOM_POSE_FIGURE(random_pose_figure)->attributes);
+	random_pose_figure = random_pose_figures_ADDRESS + (int8_t)(object->parameter << 2);
+	kind = ((RANDOM_POSE_FIGURE(random_pose_figure)->kind << 8) | RANDOM_POSE_FIGURE(random_pose_figure)->attributes);
 	object->kind = kind >> 8;
 	object->attributes = kind;
 	poses = RANDOM_POSE_FIGURE(random_pose_figure)->poses;

@@ -17,11 +17,11 @@ uint16_t fireman_goon_effect(struct object *object, uint8_t state)
 	uint16_t state_handlers = 0;
 
 	state_handlers = fireman_goon_effect_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)state << 1))
+	switch (state & 0x7Fu)
 	{
 	case 0:
 		return fireman_goon_effect_start(object);
-	case 2:
+	case 1:
 		fireman_goon_effect_wait(object);
 		return state_handlers;
 	}

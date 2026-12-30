@@ -15,15 +15,15 @@
 void step_story_1(uint16_t controls_port)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		story_1_start();
 		return;
-	case 2:
+	case 1:
 		story_1_wait_layers();
 		return;
-	case 4:
+	case 2:
 		story_1_run(controls_port);
 		return;
 	}

@@ -193,14 +193,14 @@ uint16_t krustyland_door_start(struct object *object)
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
-	krustyland_door = krustyland_doors_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	wait = (((uint32_t)KRUSTYLAND_DOOR(krustyland_door)->wait << 8u) | KRUSTYLAND_DOOR(krustyland_door)->trigger_x);
+	krustyland_door = krustyland_doors_ADDRESS + (int8_t)(object->parameter << 2);
+	wait = ((KRUSTYLAND_DOOR(krustyland_door)->wait << 8) | KRUSTYLAND_DOOR(krustyland_door)->trigger_x);
 	object->timer = wait >> 8;
 	trigger_at_x = (wait & 0xFFu) << 4;
 	object->krustyland_door.trigger_x = trigger_at_x;
 	door_release = KRUSTYLAND_DOOR(krustyland_door)->releases;
 	object->krustyland_door.release = door_release;
-	players = (((uint32_t)DOOR_RELEASE(door_release - 0x2u)->players << 8u) | DOOR_RELEASE(door_release - 0x2u)->wait);
+	players = ((DOOR_RELEASE(door_release - 0x2u)->players << 8) | DOOR_RELEASE(door_release - 0x2u)->wait);
 	object->krustyland_door.released_object = players;
 	object->krustyland_door.list_ended = 0u;
 	object->state++;
@@ -239,7 +239,7 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 	object->animation = 0xA3u;
 	release = object->krustyland_door.release;
 	leftover_y = release;
-	players = (((uint32_t)DOOR_RELEASE(release)->players << 8u) | DOOR_RELEASE(release)->wait);
+	players = ((DOOR_RELEASE(release)->players << 8) | DOOR_RELEASE(release)->wait);
 	timer = (uint8_t)players;
 	players_needed = (uint8_t)(players >> 8);
 	if ((int16_t)players < 0)
@@ -413,11 +413,11 @@ uint16_t prop_start(struct object *object)
 	setup = prop_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
-	prop = props_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	kind = (((uint32_t)PROP(prop)->kind << 8u) | PROP(prop)->animation);
-	object->kind = (uint8_t)(kind >> 8u);
+	prop = props_ADDRESS + (int8_t)(object->parameter << 2);
+	kind = ((PROP(prop)->kind << 8) | PROP(prop)->animation);
+	object->kind = (uint8_t)(kind >> 8);
 	object->animation = (uint8_t)kind;
-	attributes = (((uint32_t)PROP(prop)->attributes << 8u) | PROP(prop)->leave_x);
+	attributes = ((PROP(prop)->attributes << 8) | PROP(prop)->leave_x);
 	object->attributes = attributes >> 8;
 	leave_at_x = (attributes & 0xFFu) << 4;
 	object->prop.leave_x = leave_at_x;
@@ -557,7 +557,7 @@ uint16_t dream_ball_fling_start(struct object *object)
 	object->zoom_x = 0x60u;
 	object->zoom_y = 0x60u;
 	object->flags = 0x90u;
-	dream_ball_fling = dream_ball_flings_ADDRESS + (uint8_t)(((object->parameter & 3u) << 1) << 1);
+	dream_ball_fling = dream_ball_flings_ADDRESS + (uint8_t)((object->parameter & 3u) << 2);
 	x_speed = DREAM_BALL_FLING(dream_ball_fling)->x_speed;
 	object->x_speed = x_speed;
 	z_speed = DREAM_BALL_FLING(dream_ball_fling)->z_speed;
@@ -574,10 +574,10 @@ void dream_ball_fling_shrink(struct object *object)
 	uint8_t timer = 0;
 
 	object->flags = 0x90u;
-	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) - 0x101u;
+	zoom_x = ((object->zoom_x << 8) | object->zoom_y) - 0x101u;
 	if (zoom_x >= 0x1010u)
 	{
-		object->zoom_x = (uint8_t)(zoom_x >> 8u);
+		object->zoom_x = (uint8_t)(zoom_x >> 8);
 		object->zoom_y = (uint8_t)zoom_x;
 	}
 	timer = object->timer;
@@ -598,7 +598,7 @@ uint16_t cemetery_piece_start(struct object *object)
 	setup = cemetery_piece_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->x = 0x9Au;
-	cemetery_piece = cemetery_pieces_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
+	cemetery_piece = cemetery_pieces_ADDRESS + (int8_t)(object->parameter << 2);
 	z = CEMETERY_PIECE(cemetery_piece)->z;
 	object->z = z;
 	object->animation = CEMETERY_PIECE(cemetery_piece)->animation;

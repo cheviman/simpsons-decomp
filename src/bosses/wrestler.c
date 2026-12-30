@@ -21,12 +21,12 @@ void wrestler_beaten(struct object *object, uint8_t state)
 	action_handlers = wrestler_beaten_actions_ADDRESS;
 	action_index = object->action;
 	action_high_bit = (int8_t)action_index < 0;
-	switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
+	switch (action_index & 0x7Fu)
 	{
 	case 0:
 		wrestler_beaten_wait(object, action_handlers);
 		return;
-	case 2:
+	case 1:
 		wrestler_blink_out(object, state, action_high_bit);
 		return;
 	}
@@ -74,7 +74,7 @@ void wrestler_blink_out(struct object *object, uint8_t state, uint32_t carry)
 		ram.boss_beaten = 1u;
 		ram.step_phase++;
 		step_subphase_halfword = 0x100u | (state & 0xFFu);
-		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
+		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8);
 		ram.step_countdown = (uint8_t)step_subphase_halfword;
 	}
 }
@@ -82,15 +82,15 @@ void wrestler_blink_out(struct object *object, uint8_t state, uint32_t carry)
 /* The wrestler knocked down (state FE), by its step: falls, lies, gets up. */
 void wrestler_knocked_down(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		wrestler_fall(object);
 		return;
-	case 2:
+	case 1:
 		wrestler_lie(object);
 		return;
-	case 4:
+	case 2:
 		wrestler_get_up(object);
 		return;
 	}
@@ -109,7 +109,7 @@ void wrestler_fall(struct object *object)
 		return;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	if (object->vitality <= wrestler_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
+	if (object->vitality <= wrestler_beaten_health_by_players[(int8_t)(ram.player_count - 1u)])
 	{
 		command = 0x9800u;
 		vector_queue_sound_unless_attract(command);
@@ -162,12 +162,12 @@ void wrestler_get_up(struct object *object)
 /* The wrestler hit (state FF), by its step. */
 void wrestler_flinch(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		wrestler_flinch_wait(object);
 		return;
-	case 2:
+	case 1:
 		wrestler_flinch_land(object);
 		return;
 	}
@@ -199,30 +199,30 @@ void wrestler_entrance(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = wrestler_entrance_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		wrestler_put_in(object);
 		return;
-	case 2:
+	case 1:
 		wrestler_entrance_drop(object);
 		return;
-	case 4:
+	case 2:
 		wrestler_entrance_pose(object, action_handlers);
 		return;
-	case 6:
+	case 3:
 		wrestler_entrance_step_out(object);
 		return;
-	case 8:
+	case 4:
 		wrestler_entrance_land(object, action_handlers);
 		return;
-	case 10:
+	case 5:
 		wrestler_entrance_stand(object);
 		return;
-	case 12:
+	case 6:
 		wrestler_entrance_shout(object);
 		return;
-	case 14:
+	case 7:
 		wrestler_entrance_end(object);
 		return;
 	}
@@ -429,7 +429,7 @@ void wrestler_walk(struct object *object)
 	}
 	wrestler_aim(object);
 	leftover_y = wrestler_speeds_by_rank_ADDRESS;
-	heading = ((uint32_t)object->wrestler.side_direction << 8) | wrestler_speeds_by_rank[ram.rank >> 1];
+	heading = (object->wrestler.side_direction << 8) | wrestler_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 	wrestler_face_target(object);
 }
@@ -437,15 +437,15 @@ void wrestler_walk(struct object *object)
 /* The wrestler punches (state 2), by its step. */
 void wrestler_punch(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		wrestler_punch_wind_up(object);
 		return;
-	case 2:
+	case 1:
 		wrestler_punch_strike(object);
 		return;
-	case 4:
+	case 2:
 		wrestler_punch_recover(object);
 		return;
 	}
@@ -507,7 +507,7 @@ void wrestler_punch_recover(struct object *object)
 /* The wrestler guards (state 3). */
 void wrestler_guard(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		break;
@@ -542,18 +542,18 @@ void wrestler_jump(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = wrestler_jump_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		wrestler_jump_rise(object);
 		return;
-	case 2:
+	case 1:
 		wrestler_jump_land(object);
 		return;
-	case 4:
+	case 2:
 		wrestler_jump_recover(object);
 		return;
-	case 6:
+	case 3:
 		wrestler_jump_end(object, action_handlers);
 		return;
 	}
@@ -567,7 +567,7 @@ void wrestler_jump_rise(struct object *object)
 	uint16_t ignored16 = 0;
 
 	vector_apply_gravity(object);
-	if ((uint8_t)(object->z_speed >> 8u) != 0u)
+	if ((uint8_t)(object->z_speed >> 8) != 0u)
 		return;
 	animation_number = 9u;
 	wrestler_set_animation(object, animation_number, &ignored16, &animation_high_bit);
@@ -641,12 +641,12 @@ void wrestler_idle(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = wrestler_idle_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		wrestler_idle_look(object);
 		return;
-	case 2:
+	case 1:
 		wrestler_idle_end(object, action_handlers);
 		return;
 	}
@@ -723,7 +723,7 @@ uint16_t wrestler_check_hit(struct object *object, uint8_t state)
 			state_or_hit = (uint8_t)state_taken;
 		}
 	}
-	flags_and_state = ((uint32_t)flags << 8) | state_or_hit;
+	flags_and_state = (flags << 8) | state_or_hit;
 	return flags_and_state;
 }
 
@@ -771,7 +771,7 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 	wrestler_face_target(object);
 	object->action_step = 0u;
 	*p_object_2 = OBJECT(wrestler_quick_attack_chances_by_players_ADDRESS);
-	if (wrestler_quick_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] <= ram.random_number && (uint8_t)(object->wrestler.last_health - object->vitality) < 0xCu)
+	if (wrestler_quick_attack_chances_by_players[(int8_t)(ram.player_count - 1u)] <= ram.random_number && (uint8_t)(object->wrestler.last_health - object->vitality) < 0xCu)
 	{
 		object->state = 2u;
 		object->action = 0u;
@@ -785,7 +785,7 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 	if (carry)
 	{
 		*p_object_2 = OBJECT(wrestler_guard_chances_by_players_ADDRESS);
-		if (ram.random_number < wrestler_guard_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
+		if (ram.random_number < wrestler_guard_chances_by_players[(int8_t)(ram.player_count - 1u)])
 		{
 			object->flags |= 4u;
 			object->action_step = 0x40u;
@@ -896,10 +896,10 @@ void wrestler_set_animation(struct object *object, uint8_t animation_number, uin
 	kind_with_animation = wrestler_animations[animation_number & 0x7Fu];
 	new_kind = (uint8_t)(kind_with_animation >> 8);
 	new_animation = kind_with_animation | 0x80u;
-	kind_halfword = ((uint32_t)new_kind << 8) | new_animation;
-	object->kind = (uint8_t)(kind_halfword >> 8u);
+	kind_halfword = (new_kind << 8) | new_animation;
+	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
-	*p_animation_number = ((uint32_t)new_kind << 8) | new_animation;
+	*p_animation_number = (new_kind << 8) | new_animation;
 	*p_animation_high_bit = animation_high_bit;
 }
 
@@ -909,22 +909,22 @@ uint16_t wrestler_set_hit_box(struct object *object, uint8_t box_number)
 	uint16_t box_end = 0;
 	uint16_t box_record = 0, damage_attack = 0, box_cursor = 0, width_depth = 0, box_cursor_2 = 0, height_dx = 0, box_cursor_3 = 0, dy_dz = 0;
 
-	box_record = wrestler_hit_boxes_ADDRESS + (uint8_t)((((uint32_t)box_number << 1) << 1) << 1);
+	box_record = wrestler_hit_boxes_ADDRESS + (uint8_t)(box_number << 3);
 	damage_attack = HIT_BOX(box_record)->damage_attack;
-	object->damage = (uint8_t)(damage_attack >> 8u);
+	object->damage = (uint8_t)(damage_attack >> 8);
 	object->attack = (uint8_t)damage_attack;
 	box_cursor = box_record + 2u;
 	width_depth = HIT_BOX(box_cursor - 0x2u)->width_depth;
-	object->box_width = (uint8_t)(width_depth >> 8u);
+	object->box_width = (uint8_t)(width_depth >> 8);
 	object->box_depth = (uint8_t)width_depth;
 	box_cursor_2 = box_cursor + 2u;
 	height_dx = HIT_BOX(box_cursor_2 - 0x4u)->height_dx;
-	object->box_height = (uint8_t)(height_dx >> 8u);
+	object->box_height = (uint8_t)(height_dx >> 8);
 	object->box_dx = (uint8_t)height_dx;
 	box_cursor_3 = box_cursor_2 + 2u;
 	box_end = box_cursor_3 + 2u;
 	dy_dz = HIT_BOX(box_cursor_3 - 0x6u)->dy_dz;
-	object->box_dy = (uint8_t)(dy_dz >> 8u);
+	object->box_dy = (uint8_t)(dy_dz >> 8);
 	object->box_dz = (uint8_t)dy_dz;
 	return box_end;
 }

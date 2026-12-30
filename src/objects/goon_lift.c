@@ -150,8 +150,8 @@ uint16_t goon_lift_part_setup(struct object *object)
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
-	part = channel_6_scenery_parts_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	parent_step = (((uint32_t)CHANNEL_6_SCENERY_PART(part)->parent_step << 8u) | CHANNEL_6_SCENERY_PART(part)->wait);
+	part = channel_6_scenery_parts_ADDRESS + (int8_t)(object->parameter << 2);
+	parent_step = ((CHANNEL_6_SCENERY_PART(part)->parent_step << 8) | CHANNEL_6_SCENERY_PART(part)->wait);
 	object->goon_lift_part.lift_step = parent_step >> 8;
 	object->goon_lift_part.wait = parent_step;
 	object->z = CHANNEL_6_SCENERY_PART(part)->height;

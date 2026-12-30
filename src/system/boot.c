@@ -417,7 +417,7 @@ void boot(void)
 		if (job_place >= ADDRESS(&ram.job_queue) + 0x3Bu)
 			job_place = ADDRESS(&ram.job_queue);
 		ram.job_queue_read = job_place;
-		job_kind = (uint32_t)job_kind << 1;
+		job_kind <<= 1;
 		job_argument_2 = job_argument;
 		switch ((int8_t)job_kind)
 		{
@@ -477,7 +477,7 @@ void apply_settings(void)
 	coinage &= 0xFu;
 	ram.slot_1_credits_per_coins = coinage;
 	ram.slot_2_credits_per_coins = coinage;
-	coinage_coins = (((coinage_byte >> 1) >> 1) >> 1) >> 1;
+	coinage_coins = coinage_byte >> 4;
 	ram.slot_1_coins_per_credit = coinage_coins;
 	ram.slot_2_coins_per_credit = coinage_coins;
 	if (ram.coin_slots_setting == 0u)
@@ -826,7 +826,7 @@ void set_check_colours(void)
 	{
 		written_colour_place = colour_place;
 		colour_place = written_colour_place + 2u;
-		mem_write16(written_colour_place, ((uint32_t)colour_high << 8) | (colour_low & 0xFFu));
+		mem_write16(written_colour_place, (colour_high << 8) | (colour_low & 0xFFu));
 		colours_left_was = colours_to_set;
 		colours_to_set = colours_left_was - 1u;
 	} while (colours_left_was != 1u);
@@ -839,7 +839,7 @@ void set_check_colours(void)
 	{
 		written_colour_place_2 = colour_place;
 		colour_place = written_colour_place_2 + 2u;
-		mem_write16(written_colour_place_2, ((uint32_t)colour_high << 8) | colour_low);
+		mem_write16(written_colour_place_2, (colour_high << 8) | colour_low);
 		colours_left_was_2 = colours_to_set;
 		colours_to_set = colours_left_was_2 - 1u;
 	} while (colours_left_was_2 != 1u);
@@ -954,7 +954,7 @@ uint16_t test_ram_bytes(uint16_t count, uint16_t start)
 			byte_place = checked_byte_place + 2u;
 			if (pattern != mem_read8(checked_byte_place))
 			{
-				bad = ((uint32_t)pattern << 8) | 3u;
+				bad = (pattern << 8) | 3u;
 				return bad;
 			}
 			bytes_still_left_2 = bytes_left - 1u;
@@ -962,7 +962,7 @@ uint16_t test_ram_bytes(uint16_t count, uint16_t start)
 		} while (bytes_still_left_2 != 0u);
 		pattern -= 0x55u;
 	} while (pattern != 0xABu);
-	bad = (uint32_t)pattern << 8;
+	bad = pattern << 8;
 	return bad;
 }
 
@@ -998,7 +998,7 @@ void BOARD_ORIGINAL(add_rom_bytes)(uint16_t start, uint16_t count)
 		start = byte_place + 1u;
 		rom_byte = mem_read8(byte_place);
 		carry = (uint8_t)(sum_low + rom_byte) < sum_low;
-		ram.rom_sum = ((uint32_t)(uint8_t)((sum_before >> 8) + carry) << 8) | (uint8_t)(sum_low + rom_byte);
+		ram.rom_sum = ((uint8_t)((sum_before >> 8) + carry) << 8) | (uint8_t)(sum_low + rom_byte);
 		count--;
 	} while (count != 0u);
 	watchdog_read = io_read8(watchdog_port);
@@ -1007,15 +1007,14 @@ void BOARD_ORIGINAL(add_rom_bytes)(uint16_t start, uint16_t count)
 /* Prints OK, or BAD in red when B is not 0 (and marks the check as failed), at the tile RAM's U. */
 uint16_t print_check_result(uint16_t place, uint8_t bad)
 {
-	uint8_t colour = 0, result_code = 0, tile = 0;
+	uint8_t colour = 0, tile = 0;
 	uint16_t letters = 0, tile_and_result = 0;
 	uint8_t saved_result = 0;
 	uint8_t letters_left_was = 0;
 	uint16_t letter_place = 0, tile_place = 0;
 
-	result_code = (uint8_t)bad;
-	saved_result = result_code;
-	ram.check_failed |= result_code;
+	saved_result = bad;
+	ram.check_failed |= bad;
 	colour = saved_result;
 	io_write8(board_control_register, 4u);
 	letters = check_result_texts_ADDRESS;
@@ -1037,7 +1036,7 @@ uint16_t print_check_result(uint16_t place, uint8_t bad)
 		letters_left_was = ram.result_letters_left;
 		ram.result_letters_left = letters_left_was - 1u;
 	} while (letters_left_was != 1u);
-	tile_and_result = ((uint32_t)tile << 8) | saved_result;
+	tile_and_result = (tile << 8) | saved_result;
 	return tile_and_result;
 }
 
@@ -1088,7 +1087,7 @@ uint16_t read_sound_rom_sum(void)
 	sound_exchange = 0xF282u;
 	sound_exchange = send_sound_command_and_wait(sound_exchange);
 	sum_low = (uint8_t)(sound_exchange >> 8);
-	sum = ((uint32_t)saved_sum_high << 8) | sum_low;
+	sum = (saved_sum_high << 8) | sum_low;
 	return sum;
 }
 

@@ -213,7 +213,7 @@ void moe_wander(struct object *object)
 	object->timer = 0x20u;
 	object->x_speed = 0x100;
 	if ((int8_t)ram.random_number < 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
 }
@@ -286,8 +286,8 @@ uint16_t belly_dancer_watcher_setup(struct object *object)
 	setup = belly_dancer_watcher_object_setup_ADDRESS;
 	vector_object_setup(object, setup);
 	object->flags = 0x80u;
-	look = belly_dancer_poses_ADDRESS + (int8_t)((uint32_t)object->parameter << 1);
-	flags = (((uint32_t)POSE(look)->flags << 8u) | POSE(look)->animation);
+	look = belly_dancer_poses_ADDRESS + (int8_t)(object->parameter << 1);
+	flags = ((POSE(look)->flags << 8) | POSE(look)->animation);
 	object->attributes = flags >> 8;
 	object->animation = flags;
 	if (object->parameter != 0u)
@@ -338,15 +338,15 @@ void unused_kind_8e_watcher_no_op(void)
 /* The bystander leaving (step FD), by field 28. */
 void barney_bystander_leave(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		barney_bystander_turn_away(object);
 		return;
-	case 2:
+	case 1:
 		barney_bystander_walk_off(object);
 		return;
-	case 4:
+	case 2:
 		barney_bystander_walking();
 		return;
 	}
@@ -364,15 +364,15 @@ void barney_bystander_turn_away(struct object *object)
 /* The bystander when hit (steps FE, FF), by field 28: it reels and walks off. */
 void barney_bystander_hurt(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		barney_bystander_reel(object);
 		return;
-	case 2:
+	case 1:
 		barney_bystander_walk_off(object);
 		return;
-	case 4:
+	case 2:
 		barney_bystander_walking();
 		return;
 	}
@@ -443,12 +443,12 @@ void barney_bystander_pose(struct object *object)
 /* The carrier when hit or when it has set its goon down (steps FE, FF), by field 28: it runs off. */
 void woman_in_green_carrier_hurt(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		woman_in_green_carrier_run_off(object);
 		return;
-	case 2:
+	case 1:
 		woman_in_green_carrier_running();
 		return;
 	}

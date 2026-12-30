@@ -79,16 +79,16 @@ void enemy_check_hit(struct object *object, uint16_t *p_reaction_handlers, uint3
 	if (*p_left_caller == 0u)
 	{
 		*p_reaction_handlers = enemy_hit_kind_reactions_ADDRESS;
-		switch ((int8_t)(uint8_t)((object->hit - 0x11u) << 1))
+		switch (object->hit & 0x7Fu)
 		{
-		case 0:
-		case 2:
+		case 0x11:
+		case 0x12:
 			enemy_react_to_hit(object);
 			return;
-		case 4:
+		case 0x13:
 			enemy_react_sent_flying(object);
 			return;
-		case 6:
+		case 0x14:
 			enemy_react_knocked_down(object);
 			return;
 		}

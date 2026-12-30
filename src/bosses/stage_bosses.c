@@ -80,7 +80,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 			if ((int16_t)x_place > 0xE0)
 			{
 				knock_speed = leftover_y;
-				knock_speed = 0u - knock_speed;
+				knock_speed = -knock_speed;
 				leftover_y = knock_speed;
 				object->x_speed = leftover_y;
 				stage_boss_set_airborne(object);
@@ -98,7 +98,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 				if ((int16_t)leftover_y < 0)
 				{
 					knock_speed = leftover_y;
-					knock_speed = 0u - knock_speed;
+					knock_speed = -knock_speed;
 					leftover_y = knock_speed;
 					object->x_speed = leftover_y;
 					stage_boss_set_airborne(object);
@@ -114,7 +114,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 					return;
 				}
 				knock_speed = leftover_y;
-				knock_speed = 0u - knock_speed;
+				knock_speed = -knock_speed;
 				leftover_y = knock_speed;
 				object->x_speed = leftover_y;
 				stage_boss_set_airborne(object);
@@ -123,7 +123,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 			if ((int16_t)leftover_y >= 0)
 			{
 				knock_speed = leftover_y;
-				knock_speed = 0u - knock_speed;
+				knock_speed = -knock_speed;
 				leftover_y = knock_speed;
 				object->x_speed = leftover_y;
 				stage_boss_set_airborne(object);
@@ -138,7 +138,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 			if ((OBJECT(object->hit_by)->attributes & 0x40u) != 0u)
 			{
 				knock_speed = leftover_y;
-				knock_speed = 0u - knock_speed;
+				knock_speed = -knock_speed;
 				leftover_y = knock_speed;
 			}
 			object->x_speed = leftover_y;
@@ -157,7 +157,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 		if ((int16_t)leftover_y < 0)
 		{
 			knock_speed = leftover_y;
-			knock_speed = 0u - knock_speed;
+			knock_speed = -knock_speed;
 			leftover_y = knock_speed;
 			object->x_speed = leftover_y;
 			stage_boss_set_airborne(object);
@@ -173,7 +173,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 			return;
 		}
 		knock_speed = leftover_y;
-		knock_speed = 0u - knock_speed;
+		knock_speed = -knock_speed;
 		leftover_y = knock_speed;
 		object->x_speed = leftover_y;
 		stage_boss_set_airborne(object);
@@ -182,7 +182,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 	if ((int16_t)leftover_y >= 0)
 	{
 		knock_speed = leftover_y;
-		knock_speed = 0u - knock_speed;
+		knock_speed = -knock_speed;
 		leftover_y = knock_speed;
 		object->x_speed = leftover_y;
 		stage_boss_set_airborne(object);
@@ -197,7 +197,7 @@ void stage_boss_knock_away(struct object *object, uint16_t z_speed)
 	if ((OBJECT(object->hit_by)->attributes & 0x40u) != 0u)
 	{
 		knock_speed = leftover_y;
-		knock_speed = 0u - knock_speed;
+		knock_speed = -knock_speed;
 		leftover_y = knock_speed;
 	}
 	object->x_speed = leftover_y;
@@ -233,8 +233,8 @@ uint16_t stage_boss_offset_ahead_of(struct object *other)
 	other_attributes = other->attributes;
 	offset = 0x18u;
 	if ((other_attributes & 0x40u) != 0u)
-		offset = 0u - offset;
-	offset_ahead = ((uint32_t)other_attributes << 8) | offset;
+		offset = -offset;
+	offset_ahead = (other_attributes << 8) | offset;
 	return offset_ahead;
 }
 
@@ -268,7 +268,7 @@ uint32_t stage_boss_follow_floor(struct object *object)
 	{
 		ram.priority_bits = floor_value & 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
-		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
+		floor_height = (uint8_t)((floor_value & 0xFu) << 3);
 		if ((int16_t)object->z < (int16_t)floor_height)
 		{
 			object->y_speed = 0;
@@ -284,7 +284,7 @@ uint32_t stage_boss_follow_floor(struct object *object)
 		object->y_speed = 0;
 		ram.priority_bits = floor_value & 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
-		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
+		floor_height = (uint8_t)((floor_value & 0xFu) << 3);
 		if ((int16_t)object->z < (int16_t)floor_height)
 		{
 			object->y_speed = 0;
@@ -300,7 +300,7 @@ uint32_t stage_boss_follow_floor(struct object *object)
 	{
 		ram.priority_bits = floor_value & 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
-		floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
+		floor_height = (uint8_t)((floor_value & 0xFu) << 3);
 		if ((int16_t)object->z < (int16_t)floor_height)
 		{
 			object->y_speed = 0;
@@ -317,7 +317,7 @@ uint32_t stage_boss_follow_floor(struct object *object)
 	object->y_speed = 0;
 	ram.priority_bits = floor_value & 0x30u;
 	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
-	floor_height = (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1);
+	floor_height = (uint8_t)((floor_value & 0xFu) << 3);
 	if ((int16_t)object->z < (int16_t)floor_height)
 	{
 		object->y_speed = 0;
@@ -419,11 +419,11 @@ void stage_boss_turn_toward(struct object *object, struct object *other, uint16_
 	if ((int8_t)wanted_direction < (int8_t)current_direction)
 	{
 		if (overflow == 0u)
-			turn = 0u - turn;
+			turn = -turn;
 	}
 	else if (overflow)
 	{
-		turn = 0u - turn;
+		turn = -turn;
 		ram.turning_direction += turn;
 		return;
 	}
@@ -517,7 +517,7 @@ void stage_boss_player_is_near(struct object *object, struct object *object_2, u
 			else
 			{
 				player_near = 1u;
-				playing_bits_left = (playing_bits_left & 0xFFu) | ((uint32_t)(uint8_t)~(playing_bits_left >> 8) << 8);
+				playing_bits_left = (playing_bits_left & 0xFFu) | ((uint8_t)~(playing_bits_left >> 8) << 8);
 			}
 		}
 	}
@@ -677,7 +677,7 @@ uint32_t stage_boss_attack_frame(struct object *object, uint16_t damage)
 		stage_boss_unshield(object);
 	else
 		damage = 0u;
-	object->damage = (uint8_t)(damage >> 8u);
+	object->damage = (uint8_t)(damage >> 8);
 	object->attack = (uint8_t)damage;
 	animation_ended = object->animation_flags & 1u;
 	return animation_ended;
@@ -693,8 +693,8 @@ void stage_boss_set_hit_box(struct object *object, uint16_t box)
 	box_rest = box_record + 2u;
 	object->box_width = BOSS_BOX(box_record)->width;
 	object->box_depth = BOSS_BOX(box_record)->depth;
-	height = (((uint32_t)BOSS_BOX(box_rest - 0x2u)->height << 8u) | (uint8_t)BOSS_BOX(box_rest - 0x2u)->dx);
-	object->box_height = (uint8_t)(height >> 8u);
+	height = ((BOSS_BOX(box_rest - 0x2u)->height << 8) | (uint8_t)BOSS_BOX(box_rest - 0x2u)->dx);
+	object->box_height = (uint8_t)(height >> 8);
 	object->box_dx = (uint8_t)height;
 	object->box_dz = height >> 8;
 	leftover_y = box_rest;
@@ -734,7 +734,7 @@ void stage_boss_walk_by_rank(struct object *object, uint16_t speeds_by_rank, uin
 {
 	uint16_t heading = 0;
 
-	heading = ((uint32_t)direction << 8) | WALK_SPEED(speeds_by_rank + (ram.rank >> 1));
+	heading = (direction << 8) | WALK_SPEED(speeds_by_rank + (ram.rank >> 1));
 	vector_set_speed_by_direction(object, heading);
 }
 
@@ -748,6 +748,6 @@ void unused_stage_boss_is_still(struct object *object)
 /* Shows the boss's health gauge B, a piece standing for the table's health by the players in play */
 void stage_boss_set_gauge(struct object *object, uint16_t piece_health_by_players, uint16_t gauge_number)
 {
-	gauge_number |= (uint32_t)GAUGE_HEALTH(piece_health_by_players + (int8_t)ram.player_count) << 8;
+	gauge_number |= GAUGE_HEALTH(piece_health_by_players + (int8_t)ram.player_count) << 8;
 	boss_shade_by_vitality(object, gauge_number);
 }

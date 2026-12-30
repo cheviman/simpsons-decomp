@@ -39,15 +39,15 @@ void grabbing_zombie_setup(struct object *object)
 /* The grabbing zombie's way out of the ground, by its action_step. */
 void grabbing_zombie_come_out(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		grabbing_zombie_place(object);
 		return;
-	case 2:
+	case 1:
 		grabbing_zombie_rise(object);
 		return;
-	case 4:
+	case 2:
 		grabbing_zombie_join_fight(object);
 		return;
 	}
@@ -59,7 +59,7 @@ void grabbing_zombie_place(struct object *object)
 	uint16_t wait = 0, start_x = 0;
 
 	object->flags = 0x80u;
-	wait = (((uint32_t)grabbing_zombie_entrances[(int8_t)((uint32_t)object->parameter << 1) / 2].wait << 8u) | grabbing_zombie_entrances[(int8_t)((uint32_t)object->parameter << 1) / 2].x);
+	wait = ((grabbing_zombie_entrances[(int8_t)(object->parameter << 1) / 2].wait << 8) | grabbing_zombie_entrances[(int8_t)(object->parameter << 1) / 2].x);
 	object->timer = wait >> 8;
 	start_x = (wait & 0xFFu) << 4;
 	object->x = start_x;
@@ -113,7 +113,7 @@ struct object *zombie_grab_start(struct object *object)
 	object->timer = 0x40u;
 	direction = vector_direction_to(object, target_player);
 	angle = (uint8_t)(direction >> 8);
-	heading = ((uint32_t)angle << 8) | 0x30u;
+	heading = (angle << 8) | 0x30u;
 	vector_set_speed_by_direction(object, heading);
 	object->action_step++;
 	enemy_restart_walk_animation(object);
@@ -159,7 +159,7 @@ struct object *zombie_grab_reach(struct object *object)
 					object->attributes = (object->attributes & 0xBFu) | ram.grab_facing;
 					target_player_bits = target_player->shadow_player & 0x70u;
 					object->points = (object->points & 0x8Fu) | target_player_bits;
-					object->animation = grabbing_zombie_hold_animations[(((target_player->shadow_player >> 1) >> 1) >> 1) >> 1] | 0x80u;
+					object->animation = grabbing_zombie_hold_animations[target_player->shadow_player >> 4] | 0x80u;
 					object->action_step++;
 					leftover_y = grabbing_zombie_hold_animations_ADDRESS;
 					return target_player;
@@ -183,7 +183,7 @@ struct object *zombie_grab_reach(struct object *object)
 	}
 	direction = vector_direction_to(object, target_player);
 	angle = (uint8_t)(direction >> 8);
-	heading = ((uint32_t)angle << 8) | 0x30u;
+	heading = (angle << 8) | 0x30u;
 	vector_set_speed_by_direction(object, heading);
 	vector_choose_walk_animation(object);
 	return target_player;

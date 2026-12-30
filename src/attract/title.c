@@ -74,15 +74,15 @@ void title_scroll_layers(void)
 /* The attract's step after a coin that gave no credit yet: the title with INSERT COIN, by mode_phase */
 void attract_coin_title(void)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
 		coin_title_start();
 		return;
-	case 2:
+	case 1:
 		coin_title_draw();
 		return;
-	case 4:
+	case 2:
 		coin_title_blink();
 		return;
 	}

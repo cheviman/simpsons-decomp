@@ -32,7 +32,7 @@ void fireman_goon_setup(struct object *object)
 	object->fireman_goon.vanishes = 1u;
 	object->behaviour = 0x7BEFu;
 	object->retarget_time = 0x10u;
-	fireman_goon_start = fireman_goon_starts_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
+	fireman_goon_start = fireman_goon_starts_ADDRESS + (int8_t)(object->parameter << 2);
 	start_x = FIREMAN_GOON_START(fireman_goon_start)->x;
 	object->fireman_goon.start_x = start_x;
 	if (start_x >= 0x100u)
@@ -40,8 +40,8 @@ void fireman_goon_setup(struct object *object)
 	else
 		attributes = object->attributes & 0xBFu;
 	object->attributes = attributes;
-	wait = (((uint32_t)FIREMAN_GOON_START(fireman_goon_start)->wait << 8u) | FIREMAN_GOON_START(fireman_goon_start)->throws);
-	object->timer = (uint8_t)(wait >> 8u);
+	wait = ((FIREMAN_GOON_START(fireman_goon_start)->wait << 8) | FIREMAN_GOON_START(fireman_goon_start)->throws);
+	object->timer = (uint8_t)(wait >> 8);
 	object->fireman_goon.throws_left = (uint8_t)wait;
 	object->parameter = 0u;
 	object->state++;
@@ -50,18 +50,18 @@ void fireman_goon_setup(struct object *object)
 /* Runs the kind 90 enemy's entrance by its substep. */
 void fireman_goon_entrance_steps(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		fireman_goon_wait_camera(object);
 		return;
-	case 2:
+	case 1:
 		fireman_goon_walk_out(object);
 		return;
-	case 4:
+	case 2:
 		fireman_goon_find_floor(object);
 		return;
-	case 6:
+	case 3:
 		fireman_goon_land(object);
 		return;
 	}

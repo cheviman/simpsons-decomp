@@ -38,34 +38,34 @@ void gorilla_setup(struct object *object)
 /* The gorilla's way in, by its action_step: the steps its entrance (gorilla_entrances) starts it at. */
 void gorilla_come_in(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		gorilla_entrance_setup(object);
 		return;
-	case 2:
+	case 1:
 		gorilla_wait_for_place(object);
 		return;
-	case 4:
+	case 2:
 		gorilla_step_forward(object);
 		return;
-	case 6:
-	case 14:
-	case 22:
+	case 3:
+	case 7:
+	case 0xB:
 		gorilla_reach_floor(object);
 		return;
-	case 8:
+	case 4:
 		gorilla_walk_right_in(object);
 		return;
-	case 10:
-	case 18:
+	case 5:
+	case 9:
 		gorilla_stop(object);
 		return;
-	case 12:
-	case 20:
+	case 6:
+	case 0xA:
 		gorilla_turn_to_front(object);
 		return;
-	case 16:
+	case 8:
 		gorilla_walk_left_in(object);
 		return;
 	}
@@ -82,10 +82,10 @@ void gorilla_entrance_setup(struct object *object)
 
 	object->flags = 0x80u;
 	object->entrance_pending = 0x80u;
-	entrance = gorilla_entrances_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	flags = (((uint32_t)GORILLA_ENTRANCE(entrance)->flags << 8u) | GORILLA_ENTRANCE(entrance)->x);
+	entrance = gorilla_entrances_ADDRESS + (int8_t)(object->parameter << 2);
+	flags = ((GORILLA_ENTRANCE(entrance)->flags << 8) | GORILLA_ENTRANCE(entrance)->x);
 	object->attributes = flags >> 8;
-	scaled_entrance_x = (uint32_t)(uint8_t)flags << 4;
+	scaled_entrance_x = (uint8_t)flags << 4;
 	object->gorilla.entrance_x = scaled_entrance_x;
 	step = GORILLA_ENTRANCE(entrance)->step;
 	action_step = step;
@@ -139,7 +139,7 @@ void gorilla_reach_floor(struct object *object)
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1) == (uint8_t)object->floor_z)
+	if ((uint8_t)((floor_value & 0xFu) << 3) == (uint8_t)object->floor_z)
 	{
 		object->parameter = 0u;
 		object->flags = 0xC0u;
@@ -253,11 +253,11 @@ uint16_t gorilla_leap_take_off(struct object *object)
 	object->timer = 8u;
 	object->x_speed = 0x200;
 	leap_speeds = gorilla_leap_speeds_ADDRESS;
-	leap_speed = gorilla_leap_speeds[(int8_t)((uint8_t)((uint32_t)ram.difficulty << 1)) / 2];
+	leap_speed = gorilla_leap_speeds[(int8_t)(ram.difficulty << 1) / 2];
 	object->z_speed = leap_speed;
 	face_target(object);
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 	return leap_speeds;
 }
@@ -314,7 +314,7 @@ void gorilla_back_off_start(struct object *object)
 	object->x_speed = -0x180;
 	face_target(object);
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 

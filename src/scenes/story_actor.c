@@ -100,7 +100,7 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if (ADDRESS(walk_target) != 0u)
 		{
 			ram.actor_reach = object->box_width;
-			negative_margin = (int8_t)(0u - object->story_actor.target_margin);
+			negative_margin = (int8_t)-object->story_actor.target_margin;
 			reach_centre = negative_margin + object->x;
 			ram.actor_reach_centre_x = reach_centre;
 			centre_x = ram.actor_reach_centre_x;
@@ -144,7 +144,7 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 			direction_offset = margin;
 			direction_offset = vector_direction_to_offset(object, *p_operations, direction_offset);
 			direction = (uint8_t)(direction_offset >> 8);
-			heading = ((uint32_t)direction << 8) | object->story_actor.walk_speed;
+			heading = (direction << 8) | object->story_actor.walk_speed;
 			vector_set_speed_by_direction(object, heading);
 			if ((object->story_actor.script_flags & 1u) == 0u)
 			{
@@ -288,7 +288,7 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 			*p_object = object;
 			return;
 		}
-		object->z = ((uint32_t)height_high << 8) | (uint8_t)(z - 1u);
+		object->z = (height_high << 8) | (uint8_t)(z - 1u);
 		object->z_fraction = 0u;
 		object->story_actor.landing_height = 0u;
 		object->story_actor.script_target = 0u;
@@ -381,122 +381,122 @@ void story_actor_next_operation(uint16_t script, struct object **p_object, struc
 		return;
 	}
 	*p_operations = OBJECT(story_actor_operations_ADDRESS);
-	switch ((int8_t)(uint8_t)((uint32_t)operation << 1))
+	switch (operation & 0x7Fu)
 	{
 	case 0:
 		story_actor_set_kind(script, p_object, p_operations);
 		return;
-	case 2:
+	case 1:
 		story_actor_set_animation(script, p_object, p_operations);
 		return;
-	case 4:
+	case 2:
 		story_actor_set_place(script, p_object, p_operations);
 		return;
-	case 6:
+	case 3:
 		story_actor_set_speeds(script, p_object, p_operations);
 		return;
-	case 8:
+	case 4:
 		story_actor_set_accelerations(script, p_object, p_operations);
 		return;
-	case 10:
+	case 5:
 		story_actor_walk_to(script, p_object, p_operations);
 		return;
-	case 12:
+	case 6:
 		leftover_y = script;
 		story_actor_put_in(p_object, p_operations);
 		return;
-	case 14:
+	case 7:
 		*p_operations = story_actor_wait(*p_object, script, *p_operations);
 		return;
-	case 16:
+	case 8:
 		story_actor_set_accelerations_xy(script, p_object, p_operations);
 		return;
-	case 18:
+	case 9:
 		story_actor_line_up_players(script, p_object, p_operations);
 		return;
-	case 20:
+	case 0xA:
 		story_actor_set_hit_box(script, p_object, p_operations);
 		return;
-	case 22:
+	case 0xB:
 		story_actor_play_sound(script, p_object, p_operations);
 		return;
-	case 24:
+	case 0xC:
 		*p_operations = story_actor_halt(*p_object, script, *p_operations);
 		return;
-	case 26:
+	case 0xD:
 		story_actor_set_attributes(script, p_object, p_operations);
 		return;
-	case 28:
+	case 0xE:
 		story_actor_toggle_airborne(script, p_object, p_operations);
 		return;
-	case 30:
+	case 0xF:
 		story_actor_walk_to_partner(script, p_object, p_operations);
 		return;
-	case 32:
+	case 0x10:
 		*p_operations = story_actor_wait_for_object(*p_object, script);
 		return;
-	case 34:
+	case 0x11:
 		story_actor_wait_for_players(script, p_object, p_operations);
 		return;
-	case 36:
+	case 0x12:
 		story_actor_random_player_faces(script, p_object, p_operations);
 		return;
-	case 38:
+	case 0x13:
 		story_actor_set_players_animation(script, p_object, p_operations);
 		return;
-	case 40:
+	case 0x14:
 		story_actor_face_object(script, p_object, p_operations);
 		return;
-	case 42:
+	case 0x15:
 		*p_operations = story_actor_wait_for_height(*p_object, script, *p_operations);
 		return;
-	case 44:
+	case 0x16:
 		leftover_y = script;
 		story_actor_put_in_child(p_object, p_operations);
 		return;
-	case 46:
+	case 0x17:
 		*p_operations = story_actor_wait_for_camera(*p_object, script, *p_operations);
 		return;
-	case 48:
+	case 0x18:
 		story_actor_set_variable(script, p_object, p_operations);
 		return;
-	case 50:
+	case 0x19:
 		story_actor_drop_players_held(script, p_object, p_operations);
 		return;
-	case 52:
+	case 0x1A:
 		story_actor_walk_to_without_turning(script, p_object, p_operations);
 		return;
-	case 54:
+	case 0x1B:
 		*p_operations = story_actor_wait_for_x(*p_object, script, *p_operations);
 		return;
-	case 56:
+	case 0x1C:
 		story_actor_place_players(script, p_object, p_operations);
 		return;
-	case 58:
+	case 0x1D:
 		story_actor_start_absent_players(script, p_object, p_operations);
 		return;
-	case 60:
+	case 0x1E:
 		story_actor_play_kind_sound(script, p_object, p_operations);
 		return;
-	case 62:
+	case 0x1F:
 		*p_operations = story_actor_wait_for_floor(*p_object, script, *p_operations);
 		return;
-	case 64:
+	case 0x20:
 		story_actor_play_sound_if_player(script, p_object, p_operations);
 		return;
-	case 66:
+	case 0x21:
 		story_actor_player_speaks(script, p_object, p_operations);
 		return;
-	case 68:
+	case 0x22:
 		story_actor_toggle_repeat_sound(script, p_object, p_operations);
 		return;
-	case 70:
+	case 0x23:
 		story_actor_toggle_flag_08(script, p_object, p_operations);
 		return;
-	case 72:
+	case 0x24:
 		*p_operations = story_actor_wait_or_presses(*p_object, script, *p_operations);
 		return;
-	case 74:
+	case 0x25:
 		story_actor_stop(script, p_object, p_operations);
 		return;
 	}
@@ -624,8 +624,8 @@ void story_actor_set_target(uint16_t script, struct object *target, struct objec
 	object->story_actor.script_target = ADDRESS(target);
 	margin_at = script;
 	script = margin_at + 2u;
-	margin_and_speed = (((uint32_t)STORY_TARGET_OPERANDS(margin_at)->margin << 8u) | STORY_TARGET_OPERANDS(margin_at)->walk_speed);
-	object->story_actor.target_margin = (uint8_t)(margin_and_speed >> 8u);
+	margin_and_speed = ((STORY_TARGET_OPERANDS(margin_at)->margin << 8) | STORY_TARGET_OPERANDS(margin_at)->walk_speed);
+	object->story_actor.target_margin = (uint8_t)(margin_and_speed >> 8);
 	object->story_actor.walk_speed = (uint8_t)margin_and_speed;
 	*p_object = object;
 	story_actor_continue(script, p_object, p_operations);
@@ -778,8 +778,8 @@ void story_actor_line_up_players(uint16_t script, struct object **p_object, stru
 		offset_high = x_step;
 		if ((int8_t)x_step < 0)
 		{
-			back_product = (uint32_t)(uint8_t)(0u - offset_high) * offset_low;
-			offset = 0u - back_product;
+			back_product = (uint32_t)(uint8_t)-offset_high * offset_low;
+			offset = -back_product;
 		}
 		else
 			offset = (uint32_t)offset_high * offset_low;
@@ -808,8 +808,8 @@ void story_actor_set_hit_box(uint16_t script, struct object **p_object, struct o
 
 	object->flags |= 0x40u;
 	box_at = script;
-	width_and_depth = (((uint32_t)STORY_HIT_BOX_OPERANDS(box_at)->width << 8u) | STORY_HIT_BOX_OPERANDS(box_at)->depth);
-	object->box_width = (uint8_t)(width_and_depth >> 8u);
+	width_and_depth = ((STORY_HIT_BOX_OPERANDS(box_at)->width << 8) | STORY_HIT_BOX_OPERANDS(box_at)->depth);
+	object->box_width = (uint8_t)(width_and_depth >> 8);
 	object->box_depth = (uint8_t)width_and_depth;
 	height_at = box_at + 2u;
 	script = height_at + 1u;
@@ -1087,7 +1087,7 @@ void story_actor_place_players(uint16_t script, struct object **p_object, struct
 	*p_object = saved_actor;
 	run_in_at = script;
 	script = run_in_at + 1u;
-	if ((uint8_t)(STORY_PLACE_PLAYERS_OPERANDS(run_in_at)->x >> 8u) == 0u)
+	if ((uint8_t)(STORY_PLACE_PLAYERS_OPERANDS(run_in_at)->x >> 8) == 0u)
 	{
 		story_actor_continue(script, p_object, p_places);
 		return;
@@ -1152,7 +1152,7 @@ void story_actor_player_speaks(uint16_t script, struct object **p_object, struct
 
 	saved_actor = *p_object;
 	player = story_random_player();
-	voice = PLAYER_VOICE(script + (int8_t)((uint32_t)player->kind << 1));
+	voice = PLAYER_VOICE(script + (int8_t)(player->kind << 1));
 	if (voice >= 0x3F08u && voice <= 0x3F0Bu)
 	{
 		saved_voice = voice;
@@ -1184,7 +1184,7 @@ void story_actor_player_speaks(uint16_t script, struct object **p_object, struct
 	}
 	saved_voice = voice;
 	kind_halfword = 0xB100u | (uint8_t)(player->kind - 0x6Cu);
-	AFTER(player, 1)->kind = (uint8_t)(kind_halfword >> 8u);
+	AFTER(player, 1)->kind = (uint8_t)(kind_halfword >> 8);
 	AFTER(player, 1)->animation = (uint8_t)kind_halfword;
 	parameter = 0x13u;
 	AFTER(player, 1)->parameter = parameter;
@@ -1225,8 +1225,8 @@ struct object *story_actor_wait_or_presses(struct object *object, uint16_t scrip
 
 	object->story_actor.script_flags |= 0x10u;
 	wait_at = script;
-	wait_and_step = (((uint32_t)STORY_WAIT_OR_PRESSES_OPERANDS(wait_at)->frames << 8u) | STORY_WAIT_OR_PRESSES_OPERANDS(wait_at)->step);
-	object->damage = (uint8_t)(wait_and_step >> 8u);
+	wait_and_step = ((STORY_WAIT_OR_PRESSES_OPERANDS(wait_at)->frames << 8) | STORY_WAIT_OR_PRESSES_OPERANDS(wait_at)->step);
+	object->damage = (uint8_t)(wait_and_step >> 8);
 	object->attack = (uint8_t)wait_and_step;
 	object->story_actor.script = wait_at + 2u;
 	return story_actor_finish_frame(object, operations);
@@ -1426,14 +1426,14 @@ void story_actor_remove_children(struct object **p_parent, uint16_t *p_outer_slo
 		if (ADDRESS(slot_child) != 0u)
 		{
 			child->flags = 0u;
-			slots_left = (uint32_t)count << 8;
+			slots_left = count << 8;
 			story_actor_remove_children(&child, &slots_left);
 			count = (uint8_t)(slots_left >> 8);
 		}
 		children_left = count;
 		count = children_left - 1u;
 	} while (children_left != 1u);
-	outer_slots_left = (uint32_t)callers_count << 8;
+	outer_slots_left = callers_count << 8;
 	*p_parent = child;
 	*p_outer_slots_left = (*p_outer_slots_left & 0xFFu) | outer_slots_left;
 }

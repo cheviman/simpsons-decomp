@@ -48,24 +48,24 @@ void attract(uint16_t controls_port)
 							ram.step_countdown = 0u;
 							ram.mode_step = 5u;
 						}
-						switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
+						switch (ram.mode_step & 0x7Fu)
 						{
 						case 0:
 							attract_opening_scene(controls_port);
 							break;
-						case 2:
+						case 1:
 							attract_demo(controls_port);
 							break;
-						case 4:
+						case 2:
 							attract_title(controls_port);
 							break;
-						case 6:
+						case 3:
 							attract_high_scores(controls_port);
 							break;
-						case 8:
+						case 4:
 							attract_warning(controls_port);
 							break;
-						case 10:
+						case 5:
 							attract_coin_title();
 							break;
 						}
@@ -91,24 +91,24 @@ void attract(uint16_t controls_port)
 				ram.step_countdown = 0u;
 				ram.mode_step = 5u;
 			}
-			switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
+			switch (ram.mode_step & 0x7Fu)
 			{
 			case 0:
 				attract_opening_scene(controls_port);
 				break;
-			case 2:
+			case 1:
 				attract_demo(controls_port);
 				break;
-			case 4:
+			case 2:
 				attract_title(controls_port);
 				break;
-			case 6:
+			case 3:
 				attract_high_scores(controls_port);
 				break;
-			case 8:
+			case 4:
 				attract_warning(controls_port);
 				break;
-			case 10:
+			case 5:
 				attract_coin_title();
 				break;
 			}
@@ -146,18 +146,18 @@ void attract(uint16_t controls_port)
    the next scene. */
 void attract_opening_scene(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
 		attract_clear_screen();
 		return;
-	case 2:
+	case 1:
 		attract_wait_clear();
 		return;
-	case 4:
+	case 2:
 		attract_opening_run(controls_port);
 		return;
-	case 6:
+	case 3:
 		attract_next_scene();
 		return;
 	}
@@ -191,30 +191,30 @@ void attract_opening_run(uint16_t controls_port)
 {
 	ram.window_bank = 0x20u;
 	set_lines(ram.window_bank);
-	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
+	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
 		attract_opening(controls_port);
 		return;
-	case 2:
+	case 1:
 		attract_opening_end();
 		return;
-	case 4:
+	case 2:
 		attract_bart(controls_port);
 		return;
-	case 6:
+	case 3:
 		attract_homer();
 		return;
-	case 8:
+	case 4:
 		attract_lisa(controls_port);
 		return;
-	case 10:
+	case 5:
 		attract_marge(controls_port);
 		return;
-	case 12:
+	case 6:
 		attract_leap();
 		return;
-	case 14:
+	case 7:
 		attract_last_screen(controls_port);
 		return;
 	}
@@ -241,18 +241,18 @@ void attract_next_scene(void)
    characters' credits. */
 void attract_title(uint16_t controls_port)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_phase << 1))
+	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
 		attract_title_clear();
 		return;
-	case 2:
+	case 1:
 		attract_title_wait(controls_port);
 		return;
-	case 4:
+	case 2:
 		title_show_notices();
 		return;
-	case 6:
+	case 3:
 		title_end();
 		return;
 	}

@@ -15,15 +15,15 @@
 void game_over_phase(void)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.game_step << 1))
+	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
 		game_over_start();
 		return;
-	case 2:
+	case 1:
 		game_over_show();
 		return;
-	case 4:
+	case 2:
 		game_over_wait();
 		return;
 	}

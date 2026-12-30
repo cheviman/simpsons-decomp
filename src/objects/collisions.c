@@ -191,7 +191,7 @@ uint32_t boxes_overlap(struct object *object, struct object *other)
 	difference_y = other_box_y - ram.box_distance;
 	distance = difference_y;
 	if ((int16_t)difference_y < 0)
-		distance = 0u - distance;
+		distance = -distance;
 	ram.box_distance = distance;
 	distance_low = object->box_depth;
 	box_depth = other->box_depth;
@@ -229,7 +229,7 @@ uint32_t boxes_overlap(struct object *object, struct object *other)
 	difference_x = distance - ram.box_distance;
 	distance = difference_x;
 	if ((int16_t)difference_x < 0)
-		distance = 0u - distance;
+		distance = -distance;
 	ram.box_distance = distance;
 	distance_low = object->box_width;
 	box_width = other->box_width;
@@ -245,7 +245,7 @@ uint32_t boxes_overlap(struct object *object, struct object *other)
 	difference_z = other_box_z - ram.box_distance;
 	distance = difference_z;
 	if ((int16_t)difference_z < 0)
-		distance = 0u - distance;
+		distance = -distance;
 	ram.box_distance = distance;
 	distance_low = object->box_height;
 	box_height = other->box_height;

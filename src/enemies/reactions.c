@@ -32,15 +32,15 @@ uint16_t enemy_spin_backward(struct object *object, uint8_t step)
 	uint16_t step_handlers = 0;
 
 	step_handlers = enemy_spin_backward_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_spin_backward_start(object);
 		break;
-	case 2:
+	case 1:
 		enemy_sent_flying_step(object);
 		break;
-	case 4:
+	case 2:
 		enemy_spin_land(object);
 		break;
 	}
@@ -62,7 +62,7 @@ void enemy_spin_backward_start(struct object *object)
 	object->x_speed = -0x200;
 	object->y_speed = 0;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	x_speed = object->x_speed;
 	object->enemy_spin.spin_x_speed = x_speed;
 	object->action_step++;
@@ -72,17 +72,17 @@ void enemy_spin_backward_start(struct object *object)
 void enemy_defeated_forward(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	*p_step_handlers = enemy_defeated_forward_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		*p_left_caller = 0u;
 		enemy_defeated_forward_start(object);
 		return;
-	case 2:
+	case 1:
 		*p_left_caller = 0u;
 		enemy_defeated_fly(object);
 		return;
-	case 4:
+	case 2:
 		enemy_defeated_shrink(object, p_step_handlers, p_left_caller);
 		return;
 	}
@@ -115,10 +115,10 @@ void enemy_defeated_launch(struct object *object)
 	if (screen_y < 0xA0u)
 	{
 		object->timer = 0x48u;
-		object->y_speed = 0u - object->y_speed;
+		object->y_speed = -object->y_speed;
 	}
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 
@@ -149,7 +149,7 @@ void enemy_defeated_fly(struct object *object)
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0)
 		return;
-	if ((int8_t)(uint8_t)(object->y_speed >> 8u) >= 0)
+	if ((int8_t)(object->y_speed >> 8) >= 0)
 		object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->flags = 0x80u;
 	object->zoom_x = 0x40u;
@@ -178,8 +178,8 @@ void enemy_defeated_shrink(struct object *object, uint16_t *p_step_handlers, uin
 		{
 			object->y_speed = 0;
 			object->flags = 0x90u;
-			zoom_x_halfword = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) + 0x101u;
-			object->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+			zoom_x_halfword = ((object->zoom_x << 8) | object->zoom_y) + 0x101u;
+			object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 			object->zoom_y = (uint8_t)zoom_x_halfword;
 		}
 		if (object->timer == 0x40u)
@@ -203,17 +203,17 @@ void enemy_defeated_shrink(struct object *object, uint16_t *p_step_handlers, uin
 void enemy_defeated_backward(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	*p_step_handlers = enemy_defeated_backward_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		*p_left_caller = 0u;
 		enemy_defeated_backward_start(object);
 		return;
-	case 2:
+	case 1:
 		*p_left_caller = 0u;
 		enemy_defeated_fly(object);
 		return;
-	case 4:
+	case 2:
 		enemy_defeated_shrink(object, p_step_handlers, p_left_caller);
 		return;
 	}
@@ -231,13 +231,13 @@ void enemy_defeated_backward_start(struct object *object)
 void enemy_pit(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
 	*p_step_handlers = enemy_pit_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		*p_left_caller = 0u;
 		enemy_pit_start(object);
 		return;
-	case 2:
+	case 1:
 		enemy_pit_fall(object, p_step_handlers, p_left_caller);
 		return;
 	}

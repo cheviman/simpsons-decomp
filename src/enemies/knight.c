@@ -14,12 +14,12 @@
 /* The knight beaten in its first form, by its action_step: it falls and comes back as its fighting kind. */
 void knight_lose_first_form(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		knight_fall(object);
 		return;
-	case 2:
+	case 1:
 		knight_get_up(object);
 		return;
 	}
@@ -87,18 +87,18 @@ void knight_setup(struct object *object)
 	variant = parameter;
 	if ((int8_t)parameter >= 0)
 	{
-		entrance += (int8_t)(((uint32_t)variant << 1) << 1);
+		entrance += (int8_t)(variant << 2);
 		object->knight.fighting_kind = KNIGHT_ENTRANCE(entrance)->kind;
 		object->parameter = 0u;
 		object->state = 2u;
 		return;
 	}
 	object->flags = 4u;
-	entrance += (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	wait = (((uint32_t)KNIGHT_ENTRANCE(entrance)->wait << 8u) | KNIGHT_ENTRANCE(entrance)->entrance_kind);
+	entrance += (int8_t)(object->parameter << 2);
+	wait = ((KNIGHT_ENTRANCE(entrance)->wait << 8) | KNIGHT_ENTRANCE(entrance)->entrance_kind);
 	object->timer = wait >> 8;
 	object->kind = wait;
-	kind = (((uint32_t)KNIGHT_ENTRANCE(entrance)->kind << 8u) | KNIGHT_ENTRANCE(entrance)->x);
+	kind = ((KNIGHT_ENTRANCE(entrance)->kind << 8) | KNIGHT_ENTRANCE(entrance)->x);
 	object->knight.fighting_kind = kind >> 8;
 	start_x = (kind & 0xFFu) << 4;
 	object->x = start_x;
@@ -108,41 +108,41 @@ void knight_setup(struct object *object)
 /* The knight's way in, by its action_step (knight_entrance_styles gives where it starts). */
 void knight_come_in(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		knight_choose_entrance(object);
 		return;
-	case 2:
+	case 1:
 		knight_jump_in(object);
 		return;
-	case 4:
-	case 16:
+	case 2:
+	case 8:
 		knight_jump_rise(object);
 		return;
-	case 6:
-	case 18:
+	case 3:
+	case 9:
 		knight_jump_land(object);
 		return;
-	case 8:
+	case 4:
 		knight_walk_in_start(object);
 		return;
-	case 10:
+	case 5:
 		knight_walk_in(object);
 		return;
-	case 12:
+	case 6:
 		knight_walk_in_end(object);
 		return;
-	case 14:
+	case 7:
 		knight_jump_in_straight(object);
 		return;
-	case 20:
+	case 0xA:
 		knight_leap_in(object);
 		return;
-	case 22:
+	case 0xB:
 		knight_leap_rise(object);
 		return;
-	case 24:
+	case 0xC:
 		knight_leap_land(object);
 		return;
 	}
@@ -153,7 +153,7 @@ void knight_choose_entrance(struct object *object)
 {
 	uint16_t step = 0;
 
-	step = (((uint32_t)knight_entrance_styles[(int8_t)((uint32_t)object->parameter << 1) / 2].step << 8u) | knight_entrance_styles[(int8_t)((uint32_t)object->parameter << 1) / 2].slowdown);
+	step = ((knight_entrance_styles[(int8_t)(object->parameter << 1) / 2].step << 8) | knight_entrance_styles[(int8_t)(object->parameter << 1) / 2].slowdown);
 	object->action_step = step >> 8;
 	object->knight.entrance_slowdown = step & 0xFFu;
 	object->parameter = 0u;
@@ -224,12 +224,12 @@ void knight_shrink(struct object *object)
 {
 	uint16_t new_flags = 0, zoom_x = 0;
 
-	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) - 0x101u;
+	zoom_x = ((object->zoom_x << 8) | object->zoom_y) - 0x101u;
 	if (zoom_x < 0x4040u)
 		new_flags = 0x8800u;
 	else
 	{
-		object->zoom_x = (uint8_t)(zoom_x >> 8u);
+		object->zoom_x = (uint8_t)(zoom_x >> 8);
 		object->zoom_y = (uint8_t)zoom_x;
 		new_flags = 0x9800u;
 	}

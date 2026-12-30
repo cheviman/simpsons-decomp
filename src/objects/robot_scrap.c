@@ -27,12 +27,12 @@ uint16_t robot_scrap_burst(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = robot_scrap_burst_steps_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		robot_scrap_burst_start(object);
 		return action_handlers;
-	case 2:
+	case 1:
 		robot_scrap_remove(object);
 		return action_handlers;
 	}
@@ -114,7 +114,7 @@ void robot_scrap_drop(struct object *object)
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_value & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 	object->animation = (object->animation + 1u) | 0x80u;
 	object->state++;
 }
@@ -162,7 +162,7 @@ uint16_t robot_scrap_keep_on_floor(struct object *object, uint16_t states)
 		object->state = 0xFEu;
 		return states;
 	}
-	object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_value & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 	z = object->z;
 	if (z != object->floor_z)
 		flags = object->flags | 8u;

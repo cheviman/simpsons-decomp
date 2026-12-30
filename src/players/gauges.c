@@ -26,7 +26,7 @@ void gauges_draw(void)
 	do
 	{
 		player_counter = player_index;
-		gauge_player = gauge_player_records[(int8_t)((uint8_t)((uint32_t)player_index << 1)) / 2];
+		gauge_player = gauge_player_records[(int8_t)(player_index << 1) / 2];
 		gauge_print_score(gauge_player);
 		player_number = player_counter;
 		gauge_draw_player(player_number);
@@ -40,7 +40,7 @@ void gauges_draw(void)
 	gauges_put_picture(tiles, picture, blank);
 	credits_count = ram.credits;
 	credits_shown = (uint8_t)credits_count;
-	if ((uint16_t)(((uint32_t)(credits_count >> 8) << 8) | credits_shown) > 0xFFu)
+	if (((credits_count & ~0xFFu) | credits_shown) > 0xFFu)
 		credits_shown = 0xFFu;
 	bcd_value = credits_shown;
 	gauges_byte_to_bcd(&ignored16, &bcd_value, &past_99);
@@ -48,7 +48,7 @@ void gauges_draw(void)
 	if (past_99)
 		credits_bcd = 0x99u;
 	place = 0x276Du;
-	value = (uint32_t)credits_bcd << 8;
+	value = credits_bcd << 8;
 	print_bcd_byte(place, value);
 }
 
@@ -106,7 +106,7 @@ void gauges_count_delays(void)
 	player_counter = 0u;
 	do
 	{
-		gauge_counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[(int8_t)((uint8_t)((uint32_t)player_index << 1)) / 2])->counters);
+		gauge_counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[(int8_t)(player_index << 1) / 2])->counters);
 		old_delay = gauge_counters->gauge_delay;
 		delay = old_delay;
 		if (old_delay != 0u)
@@ -136,13 +136,13 @@ void gauge_draw_player(uint8_t player_number)
 	uint16_t bcd_value = 0, gauge_player = 0, quarter_and_picture = 0, tiles = 0;
 	uint16_t lives_count = 0;
 
-	gauge_player = gauge_player_records[(int8_t)((uint8_t)((uint32_t)player_number << 1)) / 2];
+	gauge_player = gauge_player_records[(int8_t)(player_number << 1) / 2];
 	if (BYTE_VARIABLE(GAUGE_PLAYER(gauge_player)->status)->value == 2u)
 	{
 		tiles = GAUGE_PLAYER(gauge_player)->lives_tiles;
 		lives_count = PLAYER_VALUES(GAUGE_PLAYER(gauge_player)->lives)->lives;
 		lives_shown = (uint8_t)lives_count;
-		if ((uint16_t)(((uint32_t)(lives_count >> 8) << 8) | lives_shown) > 0xFFu)
+		if (((lives_count & ~0xFFu) | lives_shown) > 0xFFu)
 			lives_shown = 0xFFu;
 		bcd_value = (uint8_t)(lives_shown - 1u);
 		gauges_byte_to_bcd(&tiles, &bcd_value, &past_99);
@@ -152,13 +152,13 @@ void gauge_draw_player(uint8_t player_number)
 		gauge_print_count(gauge_player, tiles, lives_bcd);
 		gauge_draw_player_picture(gauge_player);
 		gauge_player = gauge_draw_health(gauge_player);
-		quarter_and_picture = (uint32_t)GAUGE_PLAYER(gauge_player)->number << 8;
+		quarter_and_picture = GAUGE_PLAYER(gauge_player)->number << 8;
 		gauge_draw_picture(quarter_and_picture);
 		return;
 	}
-	quarter_and_picture = ((uint32_t)GAUGE_PLAYER(gauge_player)->number << 8) | 0xAu;
+	quarter_and_picture = (GAUGE_PLAYER(gauge_player)->number << 8) | 0xAu;
 	gauge_draw_picture(quarter_and_picture);
-	quarter_and_picture = ((uint32_t)GAUGE_PLAYER(gauge_player)->number << 8) | 1u;
+	quarter_and_picture = (GAUGE_PLAYER(gauge_player)->number << 8) | 1u;
 	gauge_draw_picture(quarter_and_picture);
 	player_status = BYTE_VARIABLE(GAUGE_PLAYER(gauge_player)->status)->value;
 	if (player_status == 3u)
@@ -166,23 +166,23 @@ void gauge_draw_player(uint8_t player_number)
 		tiles = GAUGE_PLAYER(gauge_player)->continue_tiles;
 		seconds = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player)->counters)->seconds;
 		gauge_print_count(gauge_player, tiles, seconds);
-		quarter_and_picture = ((uint32_t)GAUGE_PLAYER(gauge_player)->number << 8) | 2u;
+		quarter_and_picture = (GAUGE_PLAYER(gauge_player)->number << 8) | 2u;
 		gauge_draw_picture(quarter_and_picture);
 		return;
 	}
 	if (player_status == 4u)
 	{
-		quarter_and_picture = ((uint32_t)GAUGE_PLAYER(gauge_player)->number << 8) | 4u;
+		quarter_and_picture = (GAUGE_PLAYER(gauge_player)->number << 8) | 4u;
 		gauge_draw_picture(quarter_and_picture);
 		return;
 	}
 	if (player_status == 1u || player_status == 5u)
 	{
-		quarter_and_picture = ((uint32_t)GAUGE_PLAYER(gauge_player)->number << 8) | 5u;
+		quarter_and_picture = (GAUGE_PLAYER(gauge_player)->number << 8) | 5u;
 		gauge_draw_picture(quarter_and_picture);
 		return;
 	}
-	quarter_and_picture = ((uint32_t)GAUGE_PLAYER(gauge_player)->number << 8) | 3u;
+	quarter_and_picture = (GAUGE_PLAYER(gauge_player)->number << 8) | 3u;
 	gauge_draw_picture(quarter_and_picture);
 }
 
@@ -215,13 +215,13 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 		if (past_99)
 			break;
 		bcd_powers++;
-		bits = bits >> 1;
+		bits >>= 1;
 		past_99 = 0u;
 		bits_before = bit_count;
 		bit_count = bits_before - 1u;
 	} while (bits_before != 1u);
 	bcd_powers = saved_tiles;
-	bcd_word = ((uint32_t)bcd << 8) | bits;
+	bcd_word = (bcd << 8) | bits;
 	*p_bcd_powers = bcd_powers;
 	*p_value = bcd_word;
 	*p_past_99 = past_99;
@@ -295,7 +295,7 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 			else
 			{
 				steps_left = gauge_steps;
-				step_record = gauge_step_tiles_ADDRESS + (int8_t)((uint32_t)gauge_steps << 1);
+				step_record = gauge_step_tiles_ADDRESS + (int8_t)(gauge_steps << 1);
 				mem_write8(gauge_tile, GAUGE_STEP(step_record)->top);
 				mem_write8(gauge_tile - 0x2000u, 0xC0u);
 				mem_write8(gauge_tile + 0x40u, GAUGE_STEP(step_record)->bottom);
@@ -324,13 +324,13 @@ void gauge_print_count(uint16_t gauge_player, uint16_t tiles, uint8_t count)
 	uint16_t tens_record = 0, tens_cursor = 0, units_record = 0, units_cursor = 0;
 
 	bcd_count = count;
-	player_colour = gauge_player_columns[(int8_t)((uint32_t)GAUGE_PLAYER(gauge_player)->number << 1) / 2].colour;
+	player_colour = gauge_player_columns[(int8_t)(GAUGE_PLAYER(gauge_player)->number << 1) / 2].colour;
 	digits = big_digits_ADDRESS;
 	tens_nibble = bcd_count & ~0xFu;
 	tens_index = tens_nibble;
 	if (tens_nibble == 0u)
 		tens_index = 0xA0u;
-	tens_record = digits + ((tens_index >> 1) >> 1);
+	tens_record = digits + (tens_index >> 2);
 	digit_attribute = BIG_DIGIT(tens_record)->attribute | player_colour;
 	mem_write8(tiles - 0x2000u, digit_attribute);
 	mem_write8(tiles - 0x1FC0u, digit_attribute);
@@ -338,7 +338,7 @@ void gauge_print_count(uint16_t gauge_player, uint16_t tiles, uint8_t count)
 	mem_write8(tiles, BIG_DIGIT(tens_cursor - 0x1u)->top);
 	mem_write8(tiles + 0x40u, BIG_DIGIT(tens_cursor - 0x1u)->bottom);
 	tiles++;
-	units_record = big_digits_ADDRESS + (uint8_t)(((bcd_count & 0xFu) << 1) << 1);
+	units_record = big_digits_ADDRESS + (uint8_t)((bcd_count & 0xFu) << 2);
 	digit_attribute = BIG_DIGIT(units_record)->attribute | player_colour;
 	mem_write8(tiles - 0x2000u, digit_attribute);
 	mem_write8(tiles - 0x1FC0u, digit_attribute);
@@ -354,7 +354,7 @@ void gauge_draw_player_picture(uint16_t gauge_player)
 	uint16_t quarter_and_picture = 0;
 
 	number = GAUGE_PLAYER(gauge_player)->number;
-	quarter_and_picture = ((uint32_t)number << 8) | (uint8_t)(number + 6u);
+	quarter_and_picture = (number << 8) | (uint8_t)(number + 6u);
 	gauge_draw_picture(quarter_and_picture);
 }
 
@@ -367,7 +367,7 @@ void continue_draw_count(void)
 
 	seconds = ram.continue_seconds;
 	seconds_bcd = seconds;
-	seconds = (((seconds >> 1) >> 1) >> 1) >> 1;
+	seconds >>= 4;
 	tens_digit = seconds;
 	picture = continue_digit_pictures[seconds & 0x7Fu];
 	tiles = 0x2418u;
@@ -465,10 +465,10 @@ void gauge_draw_picture(uint16_t quarter_and_picture)
 	quarter_and_blank = quarter_byte;
 	quarter_number = quarter_byte & 0x7Fu;
 	picture_number = (uint8_t)quarter_and_picture;
-	column = (((uint32_t)gauge_player_columns[(int8_t)((uint32_t)quarter_number << 1) / 2].column << 8u) | gauge_player_columns[(int8_t)((uint32_t)quarter_number << 1) / 2].colour);
+	column = ((gauge_player_columns[(int8_t)(quarter_number << 1) / 2].column << 8) | gauge_player_columns[(int8_t)(quarter_number << 1) / 2].colour);
 	quarter_column = column >> 8;
 	quarter_colour = column;
-	part_cursor = gauge_pictures[(int8_t)((uint8_t)((uint32_t)picture_number << 1)) / 2];
+	part_cursor = gauge_pictures[(int8_t)(picture_number << 1) / 2];
 	do
 	{
 		part = part_cursor;

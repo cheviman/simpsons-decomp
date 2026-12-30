@@ -19,73 +19,73 @@ void test_run_page(uint8_t scroll_fraction_left)
 	disable_irq();
 	io_write8(tile_chip_irq_control, 0xFBu);
 	pages = test_pages_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.test_page << 1))
+	switch (ram.test_page & 0x7Fu)
 	{
 	case 0:
 		test_menu_page(scroll_fraction_left);
 		break;
-	case 2:
+	case 1:
 		test_rom_check_page(scroll_fraction_left);
 		break;
-	case 4:
+	case 2:
 		test_screen_check_page(scroll_fraction_left);
 		break;
-	case 6:
+	case 3:
 		test_color_check_page(scroll_fraction_left);
 		break;
-	case 8:
+	case 4:
 		test_io_check_page(scroll_fraction_left);
 		break;
-	case 10:
+	case 5:
 		test_music_page(scroll_fraction_left);
 		break;
-	case 12:
+	case 6:
 		test_sound_page(scroll_fraction_left);
 		break;
-	case 14:
+	case 7:
 		test_start_buttons_page();
 		break;
-	case 16:
+	case 8:
 		test_options_page(scroll_fraction_left);
 		break;
-	case 18:
+	case 9:
 		test_exit();
 		break;
-	case 20:
+	case 0xA:
 		test_coin_setting_page(pages);
 		break;
-	case 22:
-	case 24:
+	case 0xB:
+	case 0xC:
 		test_players_page();
 		break;
-	case 26:
+	case 0xD:
 		test_difficulty_page();
 		break;
-	case 28:
+	case 0xE:
 		test_attract_sound_page();
 		break;
-	case 30:
+	case 0xF:
 		test_screen_flip_page();
 		break;
-	case 32:
+	case 0x10:
 		test_sound_output_page();
 		break;
-	case 34:
+	case 0x11:
 		test_factory_setting_page(scroll_fraction_left);
 		break;
-	case 36:
+	case 0x12:
 		test_premium_start_page();
 		break;
-	case 38:
+	case 0x13:
 		test_coinage_page();
 		break;
-	case 40:
+	case 0x14:
 		test_premium_coins_page();
 		break;
-	case 42:
+	case 0x15:
 		test_premium_coinage_page();
 		break;
-	case 44:
+	case 0x16:
 		test_back_to_menu();
 		break;
 	}
@@ -101,7 +101,7 @@ void test_menu_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_menu_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -213,7 +213,7 @@ void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
 	menu_text_number = 0u;
 	test_open_page(after_text_layer, menu_text_number);
 	setting = 0x5A60u;
-	start_buttons_word = (uint32_t)menu_text_number << 8;
+	start_buttons_word = menu_text_number << 8;
 	test_read_setting(&ignored16_2, &setting, &start_buttons_word, &setting_off);
 	menu_text_number = (uint8_t)(start_buttons_word >> 8);
 	start_buttons = (uint8_t)start_buttons_word;
@@ -224,7 +224,7 @@ void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
 	print_colour = 0u;
 	colour = 0u;
 	test_print(colour, &tiles, &text, &line_chosen);
-	*p_text_number = ((uint32_t)menu_text_number << 8) | print_colour;
+	*p_text_number = (menu_text_number << 8) | print_colour;
 	*p_line_chosen = line_chosen;
 }
 
@@ -254,7 +254,7 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	else
 	{
 		old_cursor = mem_read8(ram.test_menu_cursor_variable);
-		moved_cursor = test_menu_cursor_steps[(joystick >> 1) >> 1] + mem_read8(ram.test_menu_cursor_variable);
+		moved_cursor = test_menu_cursor_steps[joystick >> 2] + mem_read8(ram.test_menu_cursor_variable);
 		cursor = moved_cursor;
 		if ((int8_t)moved_cursor < 0)
 			cursor = ram.test_menu_length - 3u;
@@ -289,7 +289,7 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 			cursor_2 = (int8_t)mem_read8(ram.test_menu_cursor_variable);
 			chosen_line = konami_divx(cursor_2, 3u);
 			line_chosen = 1u;
-			menu_line_kept = ((uint32_t)(uint8_t)~(chosen_line >> 8) << 8) | (uint8_t)chosen_line;
+			menu_line_kept = ((uint8_t)~(chosen_line >> 8) << 8) | (uint8_t)chosen_line;
 		}
 		else
 		{
@@ -319,7 +319,7 @@ uint16_t test_mark_line(uint16_t colour_and_line)
 	saved_colour = colour_and_line >> 8;
 	line_offset = 3u * (colour_and_line + 1u);
 	row = TEST_MENU_LINE(ram.test_menu_lines + (int8_t)line_offset)->cursor;
-	colour = (uint32_t)saved_colour << 8;
+	colour = saved_colour << 8;
 	test_colour_row(&row, &ignored16, &colour);
 	return row;
 }
@@ -342,7 +342,7 @@ void test_colour_row(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour
 	row_2 = *p_row;
 	saved_colour = *p_colour;
 	row_colours = row_2 - 0x2000u;
-	colour_place_2 = ((uint32_t)(row_colours >> 8) << 8) | (uint8_t)((row_colours & 0xC0u) + 0xFu);
+	colour_place_2 = (row_colours & ~0xFFu) | (uint8_t)((row_colours & 0xC0u) + 0xFu);
 	colour_place = colour_place_2;
 	page = ram.test_page;
 	if (page == 0x15u)
@@ -376,7 +376,7 @@ uint16_t test_write_setting(uint16_t setting, uint8_t value)
 	}
 	saved_setting = setting;
 	eeprom_cell = setting - 0x59F0u;
-	cell = (value & 0xFFu) | ((uint32_t)eeprom_cell << 8);
+	cell = (value & 0xFFu) | (eeprom_cell << 8);
 	eeprom_write(cell);
 	eeprom_write_sum(&ignored16, &ignored16_2);
 	setting = saved_setting;
@@ -400,7 +400,7 @@ void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value
 	{
 		setting_byte = mem_read8(setting);
 		setting_off = setting_byte == 0u;
-		value = ((uint32_t)value_high << 8) | setting_byte;
+		value = (value_high << 8) | setting_byte;
 	}
 	else
 	{
@@ -414,7 +414,7 @@ void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value
 		setting_off = value_byte == 0u;
 		*p_tiles = saved_tiles;
 		setting = saved_setting;
-		value = ((uint32_t)saved_value_high << 8) | value_byte;
+		value = (saved_value_high << 8) | value_byte;
 	}
 	*p_setting = setting;
 	*p_value = value;
@@ -429,13 +429,13 @@ uint32_t test_open_page(uint16_t tiles, uint8_t text_number)
 	uint16_t text = 0;
 	uint16_t page_menu = 0, cursor_variable_place = 0, cursor_variable_address = 0;
 
-	text = test_mode_texts[(int8_t)((uint8_t)((uint32_t)text_number << 1)) / 2];
+	text = test_mode_texts[(int8_t)(text_number << 1) / 2];
 	colour = 0u;
 	test_print(colour, &tiles, &text, &line_chosen);
 	page_menu = text;
 	ram.test_menu_length = TEST_PAGE_MENU(page_menu)->length;
 	cursor_variable_place = page_menu + 1u;
-	cursor_variable_address = (((uint32_t)TEST_PAGE_MENU(cursor_variable_place)->length << 8u) | (TEST_PAGE_MENU(cursor_variable_place)->cursor_variable >> 8u));
+	cursor_variable_address = ((TEST_PAGE_MENU(cursor_variable_place)->length << 8) | (TEST_PAGE_MENU(cursor_variable_place)->cursor_variable >> 8));
 	ram.test_menu_cursor_variable = cursor_variable_address;
 	line_chosen = 0u;
 	ram.test_check_cursor = 0u;
@@ -473,7 +473,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 				tile = printed_character - 0x30u;
 				if (printed_character < 0x30u)
 					break;
-				colour = ((uint32_t)tile << 8) | colour_byte;
+				colour = (tile << 8) | colour_byte;
 				tiles = test_put_tile(tiles, colour);
 				if (ram.test_print_down == 0u)
 					continue;
@@ -486,33 +486,33 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 			{
 				command += 7u;
 				line_chosen = (int8_t)command < 0;
-				switch ((int8_t)(uint8_t)((uint32_t)command << 1))
+				switch (command & 0x7Fu)
 				{
 				case 0:
 					*p_tiles = tiles;
 					*p_text = text;
 					*p_line_chosen = line_chosen;
 					return;
-				case 2:
+				case 1:
 					L_05E69F = true;
 					break;
-				case 4:
+				case 2:
 					L_05E6A6 = true;
 					break;
-				case 6:
+				case 3:
 					L_05E6AE = true;
 					break;
-				case 8:
+				case 4:
 					L_05E6C1 = true;
 					break;
-				case 10:
+				case 5:
 					variable_address_place = text;
 					text = variable_address_place + 2u;
-					colour = ((uint32_t)mem_read8(TEST_TEXT_BYTE_16(variable_address_place)) << 8) | colour_byte;
+					colour = (mem_read8(TEST_TEXT_BYTE_16(variable_address_place)) << 8) | colour_byte;
 					test_print_hex(&tiles, &colour);
 					colour_byte = (uint8_t)colour;
 					continue;
-				case 12:
+				case 6:
 					ram.test_print_down++;
 					continue;
 				}
@@ -528,7 +528,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 			saved_text = text;
 			saved_word_number = command;
 			saved_colour = colour_byte;
-			text = test_mode_words[(int8_t)((uint8_t)((uint32_t)command << 1)) / 2];
+			text = test_mode_words[(int8_t)(command << 1) / 2];
 			colour = colour_byte;
 			test_print(colour, &tiles, &text, &line_chosen);
 			colour_byte = saved_colour;
@@ -549,10 +549,10 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 				{
 					if (!L_05E69F)
 					{
-						place_row_offset = (uint32_t)(uint8_t)(tile + 0x30u) << 6;
+						place_row_offset = (uint8_t)(tile + 0x30u) << 6;
 						column_place = text;
 						text = column_place + 1u;
-						new_place = (((uint32_t)(place_row_offset >> 8) << 8) | (uint8_t)(place_row_offset + TEST_TEXT_BYTE(column_place))) + 0x208Cu;
+						new_place = ((place_row_offset & ~0xFFu) | (uint8_t)(place_row_offset + TEST_TEXT_BYTE(column_place))) + 0x208Cu;
 						tiles = new_place;
 						continue;
 					}
@@ -605,9 +605,9 @@ void unused_test_print_hex_word(uint16_t tiles, uint16_t printed_word)
 
 	word_high_byte = printed_word >> 8;
 	word_low_byte = (uint8_t)printed_word;
-	value = (uint32_t)word_high_byte << 8;
+	value = word_high_byte << 8;
 	test_print_hex(&tiles, &value);
-	value = (uint32_t)word_low_byte << 8;
+	value = word_low_byte << 8;
 	test_print_hex(&tiles, &value);
 }
 
@@ -623,11 +623,11 @@ void test_print_hex(uint16_t *p_tiles, uint16_t *p_value)
 	saved_colour = (uint8_t)value;
 	kept_printed_byte = printed_byte;
 	high_digit_place = *p_tiles;
-	mem_write8(high_digit_place, test_mode_hex_digit_tiles[(((printed_byte >> 1) >> 1) >> 1) >> 1]);
+	mem_write8(high_digit_place, test_mode_hex_digit_tiles[printed_byte >> 4]);
 	low_digit_place = high_digit_place + 1u;
 	*p_tiles = low_digit_place + 1u;
 	mem_write8(low_digit_place, test_mode_hex_digit_tiles[kept_printed_byte & 0xFu]);
-	value = ((uint32_t)kept_printed_byte << 8) | saved_colour;
+	value = (kept_printed_byte << 8) | saved_colour;
 	*p_value = value;
 }
 

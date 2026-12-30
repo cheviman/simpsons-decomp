@@ -181,21 +181,21 @@ uint16_t shaking_scenery_start(struct object *object)
 		}
 	}
 	object->shaking_scenery.food_flags = object_16_flags[(int8_t)variant];
-	pattern_start = object_16_kinds_ADDRESS + (int8_t)(((uint32_t)variant << 1) << 1);
+	pattern_start = object_16_kinds_ADDRESS + (int8_t)(variant << 2);
 	pattern = PATTERN_START(pattern_start)->pattern;
 	object->shaking_scenery.pattern = pattern;
-	kind = (((uint32_t)PATTERN_START(pattern_start)->kind << 8u) | PATTERN_START(pattern_start)->animation);
+	kind = ((PATTERN_START(pattern_start)->kind << 8) | PATTERN_START(pattern_start)->animation);
 	start_animation = (uint8_t)kind;
 	object->kind = kind >> 8;
 	object->animation = start_animation;
 	object->shaking_scenery.kept_animation = start_animation;
 	object->shaking_scenery.standing_animation = start_animation;
-	object_16_animation_run = object_16_animation_runs_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	first = (((uint32_t)OBJECT_16_ANIMATION_RUN(object_16_animation_run)->first << 8u) | OBJECT_16_ANIMATION_RUN(object_16_animation_run)->second);
-	object->shaking_scenery.shake_animation_1 = (uint8_t)(first >> 8u);
+	object_16_animation_run = object_16_animation_runs_ADDRESS + (int8_t)(object->parameter << 2);
+	first = ((OBJECT_16_ANIMATION_RUN(object_16_animation_run)->first << 8) | OBJECT_16_ANIMATION_RUN(object_16_animation_run)->second);
+	object->shaking_scenery.shake_animation_1 = (uint8_t)(first >> 8);
 	object->shaking_scenery.shake_animation_2 = (uint8_t)first;
-	third = (((uint32_t)OBJECT_16_ANIMATION_RUN(object_16_animation_run)->third << 8u) | OBJECT_16_ANIMATION_RUN(object_16_animation_run)->fourth);
-	object->shaking_scenery.shake_animation_3 = (uint8_t)(third >> 8u);
+	third = ((OBJECT_16_ANIMATION_RUN(object_16_animation_run)->third << 8) | OBJECT_16_ANIMATION_RUN(object_16_animation_run)->fourth);
+	object->shaking_scenery.shake_animation_3 = (uint8_t)(third >> 8);
 	object->shaking_scenery.shake_animation_4 = (uint8_t)third;
 	object->shaking_scenery.food_left = 5u;
 	object->state++;
@@ -227,7 +227,7 @@ uint16_t scenery_block_floor(struct object *object)
 	cell_or_column = (uint8_t)cell_address;
 	floor_column = cell_or_column;
 	object->scenery.floor_column = floor_column;
-	object->scenery.floor_row = ((uint32_t)floor_row_high << 8) | (floor_column & 0xC0u);
+	object->scenery.floor_row = (floor_row_high << 8) | (floor_column & 0xC0u);
 	ram.floor_columns_left = 3u;
 	column = object->scenery.floor_column - 2u;
 	no_floor = 0xFFu;
@@ -252,21 +252,21 @@ uint16_t shaking_scenery_shake_steps(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = shaking_scenery_shake_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		shaking_scenery_shake(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		shaking_scenery_shake_second(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		shaking_scenery_shake_third(object);
 		return step_handlers;
-	case 6:
+	case 3:
 		shaking_scenery_shake_fourth(object);
 		return step_handlers;
-	case 8:
+	case 4:
 		shaking_scenery_shake_end(object);
 		return step_handlers;
 	}
@@ -338,11 +338,11 @@ uint16_t shaking_scenery_hit_from_above_steps(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = shaking_scenery_hit_from_above_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		return ADDRESS(shaking_scenery_drop_bit(object));
-	case 2:
+	case 1:
 		shaking_scenery_recover(object);
 		return action_handlers;
 	}
@@ -376,11 +376,11 @@ uint16_t shaking_scenery_hit_steps(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = shaking_scenery_hit_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		return ADDRESS(shaking_scenery_drop_food(object));
-	case 2:
+	case 1:
 		shaking_scenery_recover(object);
 		return action_handlers;
 	}
@@ -416,7 +416,7 @@ struct object *shaking_scenery_drop_food(struct object *object)
 		object->vitality = 0u;
 	pattern_byte = FOOD_PATTERN(food_data + (object->shaking_scenery.food_left & 0xFu));
 	ram.food_state = pattern_byte;
-	if (ram.player_count <= (pattern_byte >> 1) >> 1)
+	if (ram.player_count <= pattern_byte >> 2)
 		food_parameter = object->shaking_scenery.food_flags;
 	else
 		food_parameter = ram.food_state;

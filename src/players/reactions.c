@@ -86,7 +86,7 @@ void player_take_touches(uint16_t kind, struct object *player)
 		other->attack = 0u;
 		player->player.partner = ADDRESS(other);
 		other->player.partner = ADDRESS(player);
-		team_move_record = team_moves_by_characters_ADDRESS + (uint8_t)(((((((uint32_t)player->kind << 1) << 1) + other->kind) << 1) << 1) << 1);
+		team_move_record = team_moves_by_characters_ADDRESS + (uint8_t)((uint32_t)((player->kind << 2) + other->kind) << 3);
 		team_move = team_move_record + 1u;
 		move = TEAM_MOVE(team_move_record)->move;
 		player->player.team_move_number = move;
@@ -99,7 +99,7 @@ void player_take_touches(uint16_t kind, struct object *player)
 		team_sound = sound;
 		vector_queue_sound(team_sound);
 		first_object_address = team_move;
-		first_object_offset = (uint32_t)TEAM_MOVE(first_object_address - 0x1u)->first_object << 2;
+		first_object_offset = TEAM_MOVE(first_object_address - 0x1u)->first_object << 2;
 		team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + first_object_offset);
 		first_direction_address = first_object_address + 1u;
 		team_move = first_direction_address + 1u;
@@ -107,7 +107,7 @@ void player_take_touches(uint16_t kind, struct object *player)
 		team_member->animation = player->player.team_move_number - 0x20u;
 		team_member->parameter = 0x30u;
 		saved_team_member = team_member;
-		second_object_offset = (uint32_t)TEAM_MOVE(team_move - 0x3u)->second_object << 2;
+		second_object_offset = TEAM_MOVE(team_move - 0x3u)->second_object << 2;
 		team_member = OBJECT(ADDRESS(OBJECT_NUMBER(0)) + second_object_offset);
 		second_direction_address = team_move - 1u;
 		facing = second_direction_address;
@@ -132,7 +132,7 @@ void player_take_touches(uint16_t kind, struct object *player)
 		player_check_motion(player);
 		return;
 	}
-	hit_offset = (int8_t)((uint32_t)hit_kind << 1);
+	hit_offset = (int8_t)(hit_kind << 1);
 	switch ((int16_t)hit_offset)
 	{
 	case 0:
@@ -270,7 +270,7 @@ void player_pick_up_item(struct object *player)
 	player = saved_player;
 	held = OBJECT(player->player.held);
 	held_object = held;
-	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8u) == 0u)
+	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8) == 0u)
 	{
 		player_check_motion(player);
 		return;
@@ -316,7 +316,7 @@ void player_pick_up_weapon(struct object *player)
 	player = saved_player;
 	held = OBJECT(player->player.held);
 	held_object = held;
-	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8u) == 0u)
+	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8) == 0u)
 	{
 		player_check_motion(player);
 		return;
@@ -360,7 +360,7 @@ void player_eat_food(struct object *player)
 	player_play_voice(player, command);
 	balloon_kind = 1u;
 	player_show_balloon(ADDRESS(picked_up), player, balloon_kind);
-	vitality_2 = player->vitality + pickup_vitality[(int8_t)((uint8_t)(food_kind + 7u))];
+	vitality_2 = player->vitality + pickup_vitality[(int8_t)(food_kind + 7u)];
 	if (vitality_2 > 0x28u)
 		vitality_2 = 0x28u;
 	player->vitality = vitality_2;
@@ -378,7 +378,7 @@ void player_eat_food(struct object *player)
 	player = saved_player;
 	held = OBJECT(player->player.held);
 	held_object = held;
-	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8u) == 0u)
+	if (ADDRESS(held) == 0u || (uint8_t)(player->player.held >> 8) == 0u)
 	{
 		player_check_motion(player);
 		return;
@@ -683,7 +683,7 @@ void player_set_hurt_state(uint16_t state_and_time, struct object *player, uint8
    what it holds. */
 void player_set_hurt_stopped(uint16_t state_and_time, struct object *player, uint8_t animation)
 {
-	player->player.player_state = (uint8_t)(state_and_time >> 8u);
+	player->player.player_state = (uint8_t)(state_and_time >> 8);
 	player->player.state_timer = (uint8_t)state_and_time;
 	player->animation = animation;
 	player_stop(player);
@@ -709,7 +709,7 @@ void player_hurt_stop_y(uint16_t state_and_time, struct object *player, uint8_t 
 void player_hurt(uint16_t state_and_time, struct object *player, uint8_t animation)
 {
 	player->flags &= 0x88u;
-	player->player.player_state = (uint8_t)(state_and_time >> 8u);
+	player->player.player_state = (uint8_t)(state_and_time >> 8);
 	player->player.state_timer = (uint8_t)state_and_time;
 	player->animation = animation;
 	player_hurt_voice(player);
@@ -747,7 +747,7 @@ void player_hurt_end(struct object *player)
    box back to its body. */
 void player_drop_held(struct object *held, struct object *player)
 {
-	if ((uint8_t)(player->player.held >> 8u) == 0u)
+	if ((uint8_t)(player->player.held >> 8) == 0u)
 	{
 		player_break_team(player);
 		return;
@@ -784,13 +784,13 @@ void player_break_team(struct object *player)
 	}
 	partner = OBJECT(player->player.partner);
 	player_team_release(partner, player);
-	state_and_timer = (((uint32_t)player->player.player_state << 8u) | player->player.state_timer);
+	state_and_timer = ((player->player.player_state << 8) | player->player.state_timer);
 	timer_value = (uint8_t)state_and_timer;
 	state_value = (uint8_t)(state_and_timer >> 8);
 	if (state_value != 0x1Cu)
 	{
-		player_state_halfword = ((uint32_t)state_value << 8) | (timer_value & 0xFFu);
-		partner->player.player_state = (uint8_t)(player_state_halfword >> 8u);
+		player_state_halfword = (state_value << 8) | (timer_value & 0xFFu);
+		partner->player.player_state = (uint8_t)(player_state_halfword >> 8);
 		partner->player.state_timer = (uint8_t)player_state_halfword;
 		partner->animation = player->animation;
 	}
@@ -798,7 +798,7 @@ void player_break_team(struct object *player)
 	{
 		partner->animation = 0x80u;
 		player_state_halfword_2 = timer_value & 0xFFu;
-		partner->player.player_state = (uint8_t)(player_state_halfword_2 >> 8u);
+		partner->player.player_state = (uint8_t)(player_state_halfword_2 >> 8);
 		partner->player.state_timer = (uint8_t)player_state_halfword_2;
 	}
 	partner->flags = player->flags;

@@ -21,12 +21,12 @@ uint16_t robot_piece_setup(struct object *object)
 	vector_object_setup(object, setup);
 	object->flags = 4u;
 	object->kind = 0x8Fu;
-	piece = robot_pieces_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	rise = (((uint32_t)ROBOT_PIECE(piece)->rise << 8u) | ROBOT_PIECE(piece)->wait);
-	object->z_speed = (object->z_speed & 0xFFu) | ((rise >> 8 & 0xFFu) << 8u);
+	piece = robot_pieces_ADDRESS + (int8_t)(object->parameter << 2);
+	rise = ((ROBOT_PIECE(piece)->rise << 8) | ROBOT_PIECE(piece)->wait);
+	object->z_speed = (object->z_speed & 0xFFu) | ((rise >> 8 & 0xFFu) << 8);
 	object->timer = rise;
 	object->animation = ROBOT_PIECE(piece)->animation | 0x80u;
-	heading = ((uint32_t)ROBOT_PIECE(piece)->direction << 8) | 0x20u;
+	heading = (ROBOT_PIECE(piece)->direction << 8) | 0x20u;
 	vector_set_speed_by_direction(object, heading);
 	object->state++;
 	return piece;
@@ -92,10 +92,10 @@ void robot_piece_bounce_off_walls(struct object *object)
 
 	vector_floor_ahead_x(object, &floor_cell, &no_floor);
 	if ((int8_t)(floor_cell >> 8) < 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	vector_floor_ahead_y(object, &floor_cell, &no_floor);
 	if ((int8_t)(floor_cell >> 8) < 0)
-		object->y_speed = 0u - object->y_speed;
+		object->y_speed = -object->y_speed;
 }
 
 /* When the sparks end, frees the piece's slot; piece 0 becomes the scrap the robot leaves (type F5). */
@@ -302,7 +302,7 @@ void robot_advance_shock_start(struct object *object)
 	object->animation = 0x9Du;
 	object->x_speed = 0x80;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 
@@ -327,7 +327,7 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 		command = 0x2300u;
 		vector_queue_sound(command);
 	}
-	spark_record = robot_sparks_by_frame_9d[(int8_t)((uint8_t)((uint32_t)object->frame << 1)) / 2];
+	spark_record = robot_sparks_by_frame_9d[(int8_t)(object->frame << 1) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record < 0)
 	{
@@ -373,7 +373,7 @@ struct object *robot_shock_92_sparks(struct object *object, struct object *child
 		command = 0x2300u;
 		vector_queue_sound(command);
 	}
-	spark_record = robot_sparks_by_frame_92[(int8_t)((uint8_t)((uint32_t)object->frame << 1)) / 2];
+	spark_record = robot_sparks_by_frame_92[(int8_t)(object->frame << 1) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record < 0)
 	{
@@ -419,7 +419,7 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 		command = 0x2300u;
 		vector_queue_sound(command);
 	}
-	spark_record = robot_sparks_by_frame_91[(int8_t)((uint8_t)((uint32_t)object->frame << 1)) / 2];
+	spark_record = robot_sparks_by_frame_91[(int8_t)(object->frame << 1) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record >= 0)
 		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found);
@@ -431,27 +431,27 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 /* The robot's own hit reaction (step 4), by its action_step. */
 void robot_hit_reaction(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		robot_hit_land(object);
 		break;
-	case 2:
+	case 1:
 		robot_hit_strike_back(object);
 		break;
-	case 4:
+	case 2:
 		robot_hit_strike_back_recover(object);
 		break;
-	case 6:
+	case 3:
 		robot_hit_strike_back_second(object);
 		break;
-	case 8:
+	case 4:
 		robot_hit_choose_action(object);
 		break;
-	case 10:
+	case 5:
 		robot_break_down(object);
 		break;
-	case 12:
+	case 6:
 		robot_explode(object);
 		break;
 	}
@@ -523,7 +523,7 @@ void robot_hit_choose_action(struct object *object)
 		hit_index = object->robot.hit_round & 7u;
 		object->action = robot_actions_after_hit[hit_index];
 		object->action_step = 0u;
-		object->flags = (uint8_t)(CHILD_OBJECT(robot_piece_children_ADDRESS + hit_index - 0x8u)->dx >> 8u);
+		object->flags = (uint8_t)(CHILD_OBJECT(robot_piece_children_ADDRESS + hit_index - 0x8u)->dx >> 8);
 		object->state = 3u;
 	}
 }

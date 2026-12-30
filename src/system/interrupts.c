@@ -168,7 +168,7 @@ void irq_handler(void)
 	layer_a_x = ram.layer_a_scroll_x;
 	layer_a_chip_x = layer_a_x - 0x5Au;
 	layer_a_x_swapped = ((layer_a_chip_x >> 8) & 1u) | 0x1000u;
-	io_write16(tile_chip_layer_a_x, ((uint32_t)(uint8_t)layer_a_chip_x << 8) | (uint8_t)layer_a_x_swapped);
+	io_write16(tile_chip_layer_a_x, ((uint8_t)layer_a_chip_x << 8) | (uint8_t)layer_a_x_swapped);
 	io_write8(tile_chip_layer_a_y, (uint8_t)ram.layer_a_scroll_y - 0x10u);
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
@@ -176,7 +176,7 @@ void irq_handler(void)
 	layer_b_x = ram.layer_b_scroll_x;
 	layer_b_chip_x = layer_b_x - 0x5Au;
 	layer_b_x_swapped = ((layer_b_chip_x >> 8) & 1u) | 0x1000u;
-	io_write16(tile_chip_layer_b_x, ((uint32_t)(uint8_t)layer_b_chip_x << 8) | (uint8_t)layer_b_x_swapped);
+	io_write16(tile_chip_layer_b_x, ((uint8_t)layer_b_chip_x << 8) | (uint8_t)layer_b_x_swapped);
 	io_write8(tile_chip_layer_b_y, (uint8_t)ram.layer_b_scroll_y - 0x10u);
 	kept_layer_a_x = ram.layer_a_scroll_x;
 	ram.layer_a_last_scroll_x = kept_layer_a_x;
@@ -186,30 +186,30 @@ void irq_handler(void)
 	ram.layer_b_last_scroll_x = kept_layer_b_x;
 	kept_layer_b_y = ram.layer_b_scroll_y;
 	ram.layer_b_last_scroll_y = kept_layer_b_y;
-	ram.last_stage_scroll_x = (ram.last_stage_scroll_x & 0xFFu) | (((uint8_t)(ram.camera_x >> 8u) & 0xFFu) << 8u);
-	camera_x_low = (((uint32_t)(ram.camera_x & 0xFFu) << 8u) | ram.camera_x_fraction);
+	ram.last_stage_scroll_x = (ram.last_stage_scroll_x & 0xFFu) | (((uint8_t)(ram.camera_x >> 8) & 0xFFu) << 8);
+	camera_x_low = (((ram.camera_x & 0xFFu) << 8) | ram.camera_x_fraction);
 	ACROSS16(ram.last_stage_scroll_x, 1) = camera_x_low;
-	ram.last_stage_scroll_y = (ram.last_stage_scroll_y & 0xFFu) | (((uint8_t)(ram.camera_y >> 8u) & 0xFFu) << 8u);
-	camera_y_low = (((uint32_t)(ram.camera_y & 0xFFu) << 8u) | ram.camera_y_fraction);
+	ram.last_stage_scroll_y = (ram.last_stage_scroll_y & 0xFFu) | (((uint8_t)(ram.camera_y >> 8) & 0xFFu) << 8);
+	camera_y_low = (((ram.camera_y & 0xFFu) << 8) | ram.camera_y_fraction);
 	ACROSS16(ram.last_stage_scroll_y, 1) = camera_y_low;
-	ram.last_cemetery_scroll_high = (uint8_t)(ram.cemetery_scroll >> 8u);
-	cemetery_scroll_low = (((uint32_t)(ram.cemetery_scroll & 0xFFu) << 8u) | ram.cemetery_scroll_fraction);
+	ram.last_cemetery_scroll_high = (uint8_t)(ram.cemetery_scroll >> 8);
+	cemetery_scroll_low = (((ram.cemetery_scroll & 0xFFu) << 8) | ram.cemetery_scroll_fraction);
 	scroll_fraction_left = (uint8_t)cemetery_scroll_low;
-	ram.last_cemetery_scroll_low = ((uint32_t)(cemetery_scroll_low >> 8) << 8) | scroll_fraction_left;
+	ram.last_cemetery_scroll_low = (cemetery_scroll_low & ~0xFFu) | scroll_fraction_left;
 	do
 	{
 	} while (ram.dma_pending != 0u);
 	ram.dma_pending = 1u;
 	scroll_fraction_kept = scroll_fraction_left;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.game_mode << 1))
+	switch (ram.game_mode & 0x7Fu)
 	{
 	case 0:
 		test_mode(scroll_fraction_kept);
 		break;
-	case 2:
+	case 1:
 		attract(controls_port);
 		break;
-	case 4:
+	case 2:
 		game_mode_frame(controls_port);
 		break;
 	}
@@ -234,12 +234,12 @@ void irq_handler(void)
 /* The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode. */
 void test_mode(uint8_t scroll_fraction_left)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.mode_step << 1))
+	switch (ram.mode_step & 0x7Fu)
 	{
 	case 0:
 		test_mode_start();
 		return;
-	case 2:
+	case 1:
 		test_mode_run(scroll_fraction_left);
 		return;
 	}

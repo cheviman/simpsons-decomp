@@ -99,8 +99,8 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,252 of the
-      4,360 functions (97.5 %) and 99.6 % of the lines of code; what the others still keep is listed under "Reading
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,239 of the
+      4,360 functions (97.2 %) and 99.5 % of the lines of code; what the others still keep is listed under "Reading
       the C"
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
@@ -385,6 +385,8 @@ tools/check_native_sound.py, c_model.py   the sound engine against the original'
 tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structure against the C from before that step,
                           and its types and the places of its fields, with no compiler
 tools/check_wide_sums.py  the sums the 053248 does in two steps with a carry, as the C's one sum, from random states
+tools/check_same_c.py     two versions of the game's C that should say the same: every function they write in two ways
+                          run in both from random states (c_model.py), with no compiler
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
 tools/noise_report.py     what the C still has of the CPU, against tools/noise_baseline.txt
 ```
@@ -554,9 +556,11 @@ and a file's functions are in the order of their addresses. What the C uses besi
   and `sound_symbols.txt`); code nothing runs starts with "Unused:". The rest of `symbols.txt`'s comments keep the
   evidence: the instructions of the listing that show each name.
 - **Control flow.** Loops, `if`, `switch` and `return` come from the original's branches; there is no `goto`. A
-  jump through a table of handlers (a mode's steps, an object's states) is a `switch` on the offset the table is
-  read with (`switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))`), each case the call of the handler the table
-  holds there. The original does not check the index; `symbols.txt` gives each table its first and last entry, with
+  jump through a table of handlers (a mode's steps, an object's states) is a `switch` on the number that picks the
+  handler (`switch (ram.step_phase & 0x7Fu)`), each case the call of the handler the table holds there. The mask is
+  what the original does: it doubles the number in a byte for a table of words, so bit 7 never counts. The cases are
+  the numbers the game writes, and a state it keeps as 0xFE, an entry before the table's start, reads
+  `case 0xFEu & 0x7Fu:`. The original does not check the index; `symbols.txt` gives each table its first and last entry, with
   what shows them, and `decompile.py --checks` writes a build that stops at an index outside them. In the sound
   program, the handler a channel's record keeps is a `switch` on
   that handler, its cases named after them (`case fm_effect_02_ADDRESS:`). Where the original's jumps cross in a
@@ -594,8 +598,8 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
 - 38 flags' variables the code uses, nearly all of the 053248's: the carries of shifts, and of the three sums the original does by parts that are not one sum in
   the C: the two axes of `layer_scroll_move`, which read the high byte of the move from a variable of its own after the
   low part is stored, and `stage_7_boss_keep_in_y`, which subtracts the low part and then adds the high one.
-- 23 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
-  afterwards (the 053248's A and B are the halves of D); 14 of them put a part of one value into another.
+- 41 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
+  afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
 - 26 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
 - 345 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
@@ -603,15 +607,15 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   with its reason), the printers and the map drawers, the scripts, and the players' records whose variables'
   addresses the data gives; and 471 reads and writes of the board's devices through the bus (`io_write8`), with the
   21 of the variables at 3840-386F and 3C00 of the K052109's RAM among them.
-- 6,118 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 3,050 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 179 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); and 7 functions with a control variable
   (above).
 
-With nothing of all that, 4,200 of the 4,360 functions (96.3 %) and 99.4 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,252 (97.5 %) and
-99.6 %.
+With nothing of all that, 4,189 of the 4,360 functions (96.1 %) and 99.4 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,239 (97.2 %) and
+99.5 %.
 
 ## How the port works
 

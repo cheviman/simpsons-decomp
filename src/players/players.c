@@ -27,7 +27,7 @@ void player_run_all(void)
 	ram.players_push_y = 0;
 	buttons_now = ELEMENT(ram.player_controls, 0);
 	pressed_buttons = ELEMENT(ram.player_controls, 2);
-	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
+	controls = (buttons_now << 8) | pressed_buttons;
 	player = OBJECT_NUMBER(0);
 	record = ADDRESS(&ram.player_variables);
 	ram.running_player_values = ADDRESS(&ram.player_variables);
@@ -35,7 +35,7 @@ void player_run_all(void)
 	player_run(record, controls, player, bit_and_number);
 	buttons_now = ELEMENT(ram.player_controls, 4);
 	pressed_buttons = ELEMENT(ram.player_controls, 6);
-	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
+	controls = (buttons_now << 8) | pressed_buttons;
 	player = OBJECT_NUMBER(2);
 	record = ADDRESS(&ram.homer_lives);
 	ram.running_player_values = ADDRESS(&ram.homer_lives);
@@ -43,7 +43,7 @@ void player_run_all(void)
 	player_run(record, controls, player, bit_and_number);
 	buttons_now = ELEMENT(ram.player_controls, 8);
 	pressed_buttons = ELEMENT(ram.player_controls, 10);
-	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
+	controls = (buttons_now << 8) | pressed_buttons;
 	player = OBJECT_NUMBER(4);
 	record = ADDRESS(&ram.bart_lives);
 	ram.running_player_values = ADDRESS(&ram.bart_lives);
@@ -51,7 +51,7 @@ void player_run_all(void)
 	player_run(record, controls, player, bit_and_number);
 	buttons_now = ELEMENT(ram.player_controls, 12);
 	pressed_buttons = ELEMENT(ram.player_controls, 14);
-	controls = ((uint32_t)buttons_now << 8) | pressed_buttons;
+	controls = (buttons_now << 8) | pressed_buttons;
 	player = OBJECT_NUMBER(6);
 	record = ADDRESS(&ram.lisa_lives);
 	ram.running_player_values = ADDRESS(&ram.lisa_lives);
@@ -72,7 +72,7 @@ void player_run_all(void)
 			{
 				held = OBJECT(player_2->player.held);
 				held_object = held;
-				if (ADDRESS(held) != 0u && (uint8_t)(player_2->player.held >> 8u) != 0u)
+				if (ADDRESS(held) != 0u && (uint8_t)(player_2->player.held >> 8) != 0u)
 					held_object->flags = 0u;
 			}
 			player_2 = AFTER(player_2, 2);
@@ -135,7 +135,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 			PLAYER_VALUES(record)->kept_life = 0x28u;
 		}
 		record = saved_record;
-		shadow_player = (((((uint32_t)saved_player_number << 1) << 1) << 1) << 1) | player->shadow_player;
+		shadow_player = (saved_player_number << 4) | player->shadow_player;
 		player->shadow_player = shadow_player;
 		AFTER(player, 1)->shadow_player = shadow_player;
 		player->vitality = PLAYER_VALUES(record)->kept_life;
@@ -179,7 +179,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 								entry_z = (uint8_t)ram.entry_floor_height + 0x20u;
 								player->z = entry_z;
 								player->z_speed = 0x100;
-								kind_offset = (int8_t)((((((uint32_t)player->kind << 1) << 1) << 1) << 1) << 1);
+								kind_offset = (int8_t)(player->kind << 5);
 								entry_x = kind_offset - 0x10u;
 								player->x = entry_x;
 								record = 0xE00u;
@@ -209,7 +209,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 					entry_z = (uint8_t)ram.entry_floor_height + 0x20u;
 					player->z = entry_z;
 					player->z_speed = 0x100;
-					kind_offset = (int8_t)((((((uint32_t)player->kind << 1) << 1) << 1) << 1) << 1);
+					kind_offset = (int8_t)(player->kind << 5);
 					entry_x = kind_offset - 0x10u;
 					player->x = entry_x;
 					record = 0xE00u;
@@ -223,7 +223,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 			}
 			if (L_038159)
 			{
-				drop_offset = (int8_t)((((((uint32_t)player->kind << 1) << 1) << 1) << 1) << 1);
+				drop_offset = (int8_t)(player->kind << 5);
 				drop_x = drop_offset + 0xD0u;
 				player->x = drop_x;
 				ram.player_drop_x = drop_x;
@@ -308,7 +308,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 	if (player->player.frames_since_press < 0xEu)
 		player->player.frames_since_press++;
 	state_handlers = player_state_handlers_ADDRESS;
-	switch ((int16_t)(uint8_t)((uint32_t)player->player.player_state << 1))
+	switch ((int16_t)(uint8_t)(player->player.player_state << 1))
 	{
 	case 0:
 		player_stand(state_handlers, player);
@@ -544,23 +544,23 @@ uint16_t update_players(void)
 	player_counter = 0u;
 	do
 	{
-		player = player_records[(int8_t)((uint8_t)((uint32_t)player_counter << 1)) / 2];
-		switch ((int8_t)(uint8_t)((uint32_t)BYTE_VARIABLE(PLAYER(player)->state)->value << 1))
+		player = player_records[(int8_t)(player_counter << 1) / 2];
+		switch (BYTE_VARIABLE(PLAYER(player)->state)->value & 0x7Fu)
 		{
 		case 0:
 			player_out(player, COIN_SLOT(slot));
 			break;
-		case 2:
-		case 10:
+		case 1:
+		case 5:
 			player_join(player, COIN_SLOT(slot));
 			break;
-		case 4:
+		case 2:
 			player_playing(player, COIN_SLOT(slot));
 			break;
-		case 6:
+		case 3:
 			player_continue_countdown(player, COIN_SLOT(slot));
 			break;
-		case 8:
+		case 4:
 			player_game_over(player, COIN_SLOT(slot));
 			break;
 		}
@@ -653,7 +653,7 @@ void player_join(uint16_t player, struct coin_slot *slot)
 		return;
 	}
 	high_score_place = rank_taken;
-	initial = (((uint32_t)PLAYER(player)->initial_1 << 8u) | PLAYER(player)->initial_2);
+	initial = ((PLAYER(player)->initial_1 << 8) | PLAYER(player)->initial_2);
 	ram.new_high_score = initial;
 	ram.new_high_score_initial_3 = PLAYER(player)->initial_3;
 	ram.new_high_score_player = PLAYER(player)->number;
@@ -780,7 +780,7 @@ void count_players_in_game(void)
 	{
 		if ((playing_bits & 1u) != 0u)
 			ram.player_count++;
-		playing_bits = playing_bits >> 1;
+		playing_bits >>= 1;
 		players_before = players_left;
 		players_left = players_before - 1u;
 	} while (players_before != 1u);
@@ -808,7 +808,7 @@ void award_enemy_points(void)
 		if ((int8_t)points < 0 && (points_code & 0x40u) == 0u)
 		{
 			ram.enemy_points = points_code;
-			job = ((uint32_t)(uint8_t)((((((ram.enemy_points & 0x30u) >> 1) >> 1) >> 1) >> 1) + 3u) << 8) | (points_code & 0xFu);
+			job = ((uint8_t)(((ram.enemy_points & 0x30u) >> 4) + 3u) << 8) | (points_code & 0xFu);
 			queue_job(job);
 			object->points = 0u;
 		}

@@ -38,22 +38,22 @@ struct object *hurry_up(struct object *object, struct object *child_handlers)
 		camera_x_now = ram.camera_x;
 		object->hurry_up.scroll_x = camera_x_now;
 	}
-	switch ((int8_t)(uint8_t)((uint32_t)object->hurry_up.step << 1))
+	switch (object->hurry_up.step & 0x7Fu)
 	{
 	case 0:
+	case 1:
 	case 2:
-	case 4:
 		hurry_up_enter(object);
 		return child_handlers;
-	case 6:
-	case 8:
+	case 3:
+	case 4:
 		return hurry_up_next_player(object);
-	case 10:
+	case 5:
 		return hurry_up_go_to_player(object);
-	case 12:
+	case 6:
 		hurry_up_hit(object);
 		return child_handlers;
-	case 14:
+	case 7:
 		hurry_up_vanish(object);
 		return child_handlers;
 	}
@@ -70,7 +70,7 @@ void hurry_up_enter(struct object *object)
 	object->y = 0x80u;
 	object->z = 0x80u;
 	camera_speed = ram.camera_y_speed;
-	against_camera = 0u - camera_speed;
+	against_camera = -camera_speed;
 	object->y_speed = against_camera;
 	if (object->animation_flags == 2u)
 	{
@@ -234,7 +234,7 @@ void hurry_up_vanish(struct object *object)
 		ram.hurry_up_out = 0u;
 	}
 	object->x_speed = ram.camera_x_speed;
-	object->y_speed = 0u - ram.camera_y_speed;
+	object->y_speed = -ram.camera_y_speed;
 }
 
 /* Unused: does nothing. */

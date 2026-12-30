@@ -15,21 +15,21 @@
 void step_bonus_1(void)
 {
 	ram.gauges_shown = 0u;
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		bonus_1_setup();
 		return;
-	case 2:
+	case 1:
 		bonus_1_draw();
 		return;
-	case 4:
+	case 2:
 		bonus_1_intro_phase();
 		return;
-	case 6:
+	case 3:
 		bonus_1_run();
 		return;
-	case 8:
+	case 4:
 		bonus_1_end_phase();
 		return;
 	}

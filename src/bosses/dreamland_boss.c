@@ -14,70 +14,70 @@
 /* Runs the step routine given, then checks the boss's hits and turns it back at the stage's edges. */
 void dreamland_boss_run_step(struct object *object, uint8_t step)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)step << 1))
+	switch (step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_setup(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_entrance(object);
 		break;
-	case 4:
-	case 36:
+	case 2:
+	case 0x12:
 		dreamland_boss_flinch(object);
 		break;
-	case 6:
+	case 3:
 		dreamland_boss_chase(object);
 		break;
-	case 8:
+	case 4:
 		dreamland_boss_charge(object);
 		break;
-	case 10:
+	case 5:
 		dreamland_boss_first_form_hit(object);
 		break;
-	case 12:
+	case 6:
 		dreamland_boss_change_to_second_form(object);
 		break;
-	case 14:
+	case 7:
 		dreamland_boss_pose_round(object);
 		break;
-	case 16:
+	case 8:
 		dreamland_boss_leap(object);
 		break;
-	case 18:
+	case 9:
 		dreamland_boss_second_form_hit(object);
 		break;
-	case 20:
+	case 0xA:
 		dreamland_boss_change_to_third_form(object);
 		break;
-	case 22:
+	case 0xB:
 		dreamland_boss_third_form_walk(object);
 		break;
-	case 24:
+	case 0xC:
 		dreamland_boss_spit(object);
 		break;
-	case 26:
+	case 0xD:
 		dreamland_boss_third_form_hit(object);
 		break;
-	case 28:
+	case 0xE:
 		dreamland_boss_change_to_last_form(object);
 		break;
-	case 30:
+	case 0xF:
 		dreamland_boss_wobble(object);
 		break;
-	case 32:
+	case 0x10:
 		dreamland_boss_creep(object);
 		break;
-	case 34:
+	case 0x11:
 		dreamland_boss_lash(object);
 		break;
-	case 38:
+	case 0x13:
 		dreamland_boss_defeat(object);
 		break;
-	case -4:
+	case 0xFEu & 0x7Fu:
 		dreamland_boss_beaten(object);
 		break;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		dreamland_boss_hit(object);
 		break;
 	}
@@ -102,7 +102,7 @@ void dreamland_boss_hit(struct object *object)
 
 	leftover_y = object->hit_box;
 	vector_set_hit_box(object);
-	object_1a_level = OBJECT_1A_LEVEL(object_1a_level_rows[(int8_t)((uint8_t)((uint32_t)object->dreamland_boss.phase << 1)) / 2] + (int8_t)ram.player_count);
+	object_1a_level = OBJECT_1A_LEVEL(object_1a_level_rows[(int8_t)(object->dreamland_boss.phase << 1) / 2] + (int8_t)ram.player_count);
 	ram.dreamland_boss_phase_vitality = object_1a_level;
 	if (object->vitality <= object_1a_level)
 	{
@@ -141,30 +141,30 @@ void dreamland_boss_setup(struct object *object)
 /* The boss's entrance, by field 52. */
 void dreamland_boss_entrance(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_appear(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_drop_in(object);
 		return;
-	case 4:
+	case 2:
 		dreamland_boss_bounce_in(object);
 		return;
-	case 6:
+	case 3:
 		dreamland_boss_settle(object);
 		return;
-	case 8:
+	case 4:
 		dreamland_boss_grow(object);
 		return;
-	case 10:
+	case 5:
 		dreamland_boss_entrance_pose(object);
 		return;
-	case 12:
+	case 6:
 		dreamland_boss_entrance_pose_end(object);
 		return;
-	case 14:
+	case 7:
 		dreamland_boss_start_fight(object);
 		return;
 	}
@@ -259,14 +259,14 @@ void dreamland_boss_grow(struct object *object)
 	uint16_t zoom_x = 0, grown_zoom = 0;
 	uint32_t zoom_x_halfword = 0;
 
-	zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y);
+	zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 	grown_zoom = zoom_x + 0x101u;
 	grown_zoom_y = (uint8_t)grown_zoom;
 	grown_zoom_x = (uint8_t)(grown_zoom >> 8);
-	if ((uint16_t)(((uint32_t)grown_zoom_x << 8) | (grown_zoom_y & 0xFFu)) < 0x4040u)
+	if (((grown_zoom_x << 8) | (grown_zoom_y & 0xFFu)) < 0x4040u)
 	{
-		zoom_x_halfword = ((uint32_t)grown_zoom_x << 8) | (grown_zoom_y & 0xFFu);
-		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+		zoom_x_halfword = (grown_zoom_x << 8) | (grown_zoom_y & 0xFFu);
+		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 		object->zoom_y = (uint8_t)zoom_x_halfword;
 		object->flags = 0x98u;
 	}
@@ -354,12 +354,12 @@ void dreamland_boss_flinch(struct object *object)
 {
 	uint8_t step = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_flinch_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_flinch_end(object);
 		break;
 	}
@@ -400,24 +400,24 @@ void dreamland_boss_flinch_end(struct object *object)
    player. */
 void dreamland_boss_chase(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_chase_start(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_chase_leg(object);
 		return;
-	case 4:
+	case 2:
 		dreamland_boss_chase_run(object);
 		return;
-	case 6:
+	case 3:
 		dreamland_boss_chase_next_leg(object);
 		return;
-	case 8:
+	case 4:
 		dreamland_boss_chase_rest(object);
 		return;
-	case 10:
+	case 5:
 		dreamland_boss_chase_rest_end(object);
 		return;
 	}
@@ -466,7 +466,7 @@ void dreamland_boss_chase_leg(struct object *object)
 	}
 	direction = vector_direction_to(object, nearest_player);
 	angle = (uint8_t)(direction >> 8);
-	heading = ((uint32_t)angle << 8) | 0x30u;
+	heading = (angle << 8) | 0x30u;
 	vector_set_speed_by_direction(object, heading);
 	legs_left = object->dreamland_boss.legs_left;
 	object->dreamland_boss.legs_left = legs_left - 1u;
@@ -546,15 +546,15 @@ void dreamland_boss_check_in_line(struct object *object)
 /* The first form's charge across the screen, by field 52. */
 void dreamland_boss_charge(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_charge_wind_up(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_charge_dash(object);
 		return;
-	case 4:
+	case 2:
 		dreamland_boss_charge_end(object);
 		return;
 	}
@@ -584,7 +584,7 @@ void dreamland_boss_charge_dash(struct object *object)
 	object->x_speed = 0x800;
 	target_player = OBJECT(object->target);
 	if (target_player->x < object->x)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	leftover_y = dreamland_boss_attack_box_ADDRESS;
 	vector_set_hit_box(object);
 	object->timer = 0x30u;
@@ -631,7 +631,7 @@ void dreamland_boss_bounce_off_edges(struct object *object)
 		{
 			object->dreamland_boss.side_flip ^= 0x80u;
 			object->dreamland_boss.bounced_in_depth++;
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 		}
 	}
 	if (object->dreamland_boss.bounced_across != 0u)
@@ -642,13 +642,13 @@ void dreamland_boss_bounce_off_edges(struct object *object)
 	{
 		object->dreamland_boss.side_flip ^= 0x80u;
 		object->dreamland_boss.bounced_across++;
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 		return;
 	}
 	if (object->dreamland_boss.bounced_in_depth == 0u)
 	{
-		object->x_speed = 0u - object->x_speed;
-		object->y_speed = 0u - object->y_speed;
+		object->x_speed = -object->x_speed;
+		object->y_speed = -object->y_speed;
 	}
 }
 
@@ -683,15 +683,15 @@ uint32_t dreamland_boss_fall(struct object *object)
 /* The end of the first form (step 6), by field 4E: it changes into its second form. */
 void dreamland_boss_change_to_second_form(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.change_step << 1))
+	switch (object->dreamland_boss.change_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_second_change_start(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_second_change_flash(object);
 		return;
-	case 4:
+	case 2:
 		dreamland_boss_second_form_start(object);
 		return;
 	}
@@ -765,30 +765,30 @@ void dreamland_boss_first_form_hit(struct object *object)
 {
 	uint8_t step = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_first_form_hit_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_knocked_up(object);
 		break;
-	case 4:
+	case 2:
 		dreamland_boss_knocked_rise(object);
 		break;
-	case 6:
+	case 3:
 		dreamland_boss_knocked_fall(object);
 		break;
-	case 8:
+	case 4:
 		dreamland_boss_knocked_land(object);
 		break;
-	case 10:
+	case 5:
 		dreamland_boss_knocked_get_up(object);
 		break;
-	case -4:
+	case 0xFEu & 0x7Fu:
 		dreamland_boss_first_form_flash_end(object);
 		break;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		dreamland_boss_first_form_flash_end_charge(object);
 		break;
 	}
@@ -853,7 +853,7 @@ void dreamland_boss_first_form_hit_start(struct object *object)
 		target_player = OBJECT(object->target);
 		player_x = target_player->x;
 		if (player_x < object->x)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 		object->timer = 0x20u;
 		object->action_step++;
 		return;
@@ -964,12 +964,12 @@ void dreamland_boss_pose_round(struct object *object)
 {
 	struct object *target = NULL;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_next_pose(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_hold_pose(object);
 		break;
 	}
@@ -1036,24 +1036,24 @@ void dreamland_boss_end_poses(struct object *object)
 /* The second form's leap at its player, by field 52. */
 void dreamland_boss_leap(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_leap_crouch(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_leap_take_off(object);
 		break;
-	case 4:
+	case 2:
 		dreamland_boss_leap_rise(object);
 		break;
-	case 6:
+	case 3:
 		dreamland_boss_leap_fall(object);
 		break;
-	case 8:
+	case 4:
 		dreamland_boss_leap_rebound(object);
 		break;
-	case 10:
+	case 5:
 		dreamland_boss_leap_land(object);
 		break;
 	}
@@ -1097,9 +1097,9 @@ void dreamland_boss_leap_take_off(struct object *object)
 	target_player = OBJECT(object->target);
 	direction = vector_direction_to(object, target_player);
 	angle = (uint8_t)(direction >> 8);
-	heading = ((uint32_t)angle << 8) | object_1a_leap_speeds[(int8_t)(object->dreamland_boss.leap_distance)];
+	heading = (angle << 8) | object_1a_leap_speeds[(int8_t)(object->dreamland_boss.leap_distance)];
 	vector_set_speed_by_direction(object, heading);
-	object->z_speed = (uint32_t)object_1a_leap_heights[(int8_t)(object->dreamland_boss.leap_distance)] << 8;
+	object->z_speed = object_1a_leap_heights[(int8_t)(object->dreamland_boss.leap_distance)] << 8;
 	object->flags = 0x80u;
 	object->dreamland_boss.routine_step++;
 	vector_face_direction(object);
@@ -1180,18 +1180,18 @@ void dreamland_boss_second_form_hit(struct object *object)
 {
 	uint8_t step = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_second_form_hit_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_second_form_reel(object);
 		break;
-	case 4:
+	case 2:
 		dreamland_boss_second_form_recover(object);
 		break;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		dreamland_boss_second_form_flash_end(object);
 		break;
 	}
@@ -1263,21 +1263,21 @@ void dreamland_boss_second_form_recover(struct object *object)
 /* The end of the second form (step 0A), by field 4E: it falls and changes into its third form. */
 void dreamland_boss_change_to_third_form(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.change_step << 1))
+	switch (object->dreamland_boss.change_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_third_change_start(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_third_change_land(object);
 		return;
-	case 4:
+	case 2:
 		dreamland_boss_third_change_flash(object);
 		return;
-	case 6:
+	case 3:
 		dreamland_boss_third_change_kind(object);
 		return;
-	case 8:
+	case 4:
 		dreamland_boss_third_form_start(object);
 		return;
 	}
@@ -1388,15 +1388,15 @@ void dreamland_boss_third_form_walk(struct object *object)
 {
 	struct object *target = NULL;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_third_form_walk_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_third_form_approach(object);
 		break;
-	case 4:
+	case 2:
 		dreamland_boss_third_form_close_in(object);
 		break;
 	}
@@ -1431,14 +1431,14 @@ void dreamland_boss_third_form_approach(struct object *object)
 		object->y_speed = 0;
 		object->x_speed = 0x100;
 		if ((int8_t)object->dreamland_boss.side_flip < 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 	{
 		object->x_speed = 0;
 		object->y_speed = 0x100;
 		if ((int8_t)object->target_direction < 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 	}
 	target_dy = object->target_dy;
 	if (target_dy < 3u)
@@ -1463,7 +1463,7 @@ void dreamland_boss_third_form_close_in(struct object *object)
 		object->y_speed = 0;
 		object->x_speed = 0x100;
 		if ((int8_t)(object->target_direction - 0x40u) >= 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 		object->x_speed = 0;
@@ -1479,15 +1479,15 @@ void dreamland_boss_third_form_close_in(struct object *object)
 /* The third form's spit, by field 52. */
 void dreamland_boss_spit(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_spit_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_spit_ball(object);
 		break;
-	case 4:
+	case 2:
 		dreamland_boss_spit_end(object);
 		break;
 	}
@@ -1549,27 +1549,27 @@ void dreamland_boss_third_form_hit(struct object *object)
 {
 	uint8_t step = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_third_form_hit_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_third_form_reel(object);
 		break;
-	case 4:
+	case 2:
 		dreamland_boss_third_form_reel_on(object);
 		break;
-	case 6:
+	case 3:
 		dreamland_boss_third_form_reel_more(object);
 		break;
-	case 8:
+	case 4:
 		dreamland_boss_third_form_recover(object);
 		break;
-	case -4:
+	case 0xFEu & 0x7Fu:
 		dreamland_boss_third_form_flash_end(object);
 		break;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		dreamland_boss_third_form_flash_end_spit(object);
 		break;
 	}
@@ -1686,18 +1686,18 @@ void dreamland_boss_third_form_recover(struct object *object)
 /* The end of the third form (step 0E), by field 4E: it changes into its last form. */
 void dreamland_boss_change_to_last_form(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.change_step << 1))
+	switch (object->dreamland_boss.change_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_last_change_start(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_last_change_pose(object);
 		return;
-	case 4:
+	case 2:
 		dreamland_boss_last_change_kind(object);
 		return;
-	case 6:
+	case 3:
 		dreamland_boss_last_form_start(object);
 		return;
 	}
@@ -1774,30 +1774,30 @@ void dreamland_boss_last_form_start(struct object *object)
 /* The boss's wobble before it puts out its chain, by field 52. */
 void dreamland_boss_wobble(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_wobble_start(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_stretch_tall(object);
 		return;
-	case 4:
+	case 2:
 		dreamland_boss_squash_short(object);
 		return;
-	case 6:
+	case 3:
 		dreamland_boss_stretch_wide(object);
 		return;
-	case 8:
+	case 4:
 		dreamland_boss_squash_narrow(object);
 		return;
-	case 10:
+	case 5:
 		dreamland_boss_wobble_wait(object);
 		return;
-	case 12:
+	case 6:
 		dreamland_boss_put_out_chain(object);
 		return;
-	case 14:
+	case 7:
 		dreamland_boss_last_form_fight(object);
 		return;
 	}
@@ -1944,12 +1944,12 @@ void dreamland_boss_last_form_fight(struct object *object)
 /* The last form's creep at the players, by field 52. */
 void dreamland_boss_creep(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_creep_start(object);
 		break;
-	case 2:
+	case 1:
 		dreamland_boss_creep_end(object);
 		break;
 	}
@@ -1967,7 +1967,7 @@ void dreamland_boss_creep_start(struct object *object)
 	nearest_player = vector_choose_nearest_player(object);
 	direction = vector_direction_to(object, nearest_player);
 	angle = (uint8_t)(direction >> 8);
-	heading = ((uint32_t)angle << 8) | 0x20u;
+	heading = (angle << 8) | 0x20u;
 	vector_set_speed_by_direction(object, heading);
 	object->dreamland_boss.hit_count--;
 	object->timer = object_1a_approach_times[object->dreamland_boss.hit_count & 0xFu];
@@ -1996,12 +1996,12 @@ void dreamland_boss_creep_end(struct object *object)
 /* The last form's lash, by field 52. */
 void dreamland_boss_lash(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->dreamland_boss.routine_step << 1))
+	switch (object->dreamland_boss.routine_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_boss_lash_start(object);
 		return;
-	case 2:
+	case 1:
 		dreamland_boss_lash_end(object);
 		return;
 	}
@@ -2044,7 +2044,7 @@ void dreamland_boss_defeat(struct object *object)
 {
 	uint8_t step_offset = 0, step_offset_2 = 0;
 
-	step_offset = (uint32_t)object->action_step << 1;
+	step_offset = object->action_step << 1;
 	step_offset_2 = step_offset;
 	switch ((int8_t)step_offset)
 	{
@@ -2094,7 +2094,7 @@ void dreamland_boss_defeat_start(struct object *object)
 	object->x_speed = 0x100;
 	boss_x = object->x;
 	if (boss_x >= 0xE0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 
@@ -2242,7 +2242,7 @@ void dreamland_boss_defeat_vanish(struct object *object, uint8_t step_offset)
 		ram.boss_beaten = 1u;
 		ram.step_phase++;
 		step_subphase_halfword = 0x100u | step_offset;
-		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8u);
+		ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8);
 		ram.step_countdown = (uint8_t)step_subphase_halfword;
 		return;
 	}

@@ -26,8 +26,8 @@ uint16_t boulder_start(struct object *object)
 	object->shadow_player = 0x40u;
 	drop_number = object->parameter;
 	object->boulder.wait_count = drop_number;
-	boulder_drop = boulder_drops_ADDRESS + (int8_t)(((uint32_t)drop_number << 1) << 1);
-	bounces = (((uint32_t)BOULDER_DROP(boulder_drop)->bounces << 8u) | BOULDER_DROP(boulder_drop)->floor);
+	boulder_drop = boulder_drops_ADDRESS + (int8_t)(drop_number << 2);
+	bounces = ((BOULDER_DROP(boulder_drop)->bounces << 8) | BOULDER_DROP(boulder_drop)->floor);
 	object->parameter = bounces >> 8;
 	object->floor_z = (object->floor_z & 0xFF00u) | (bounces & 0xFFu);
 	object->timer = BOULDER_DROP(boulder_drop)->wait;
@@ -37,7 +37,7 @@ uint16_t boulder_start(struct object *object)
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	cell = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)cell >= 0)
-		object->floor_z = (object->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+		object->floor_z = (object->floor_z & 0xFF00u) | ((cell & 0xFu) << 3 & 0xFFu);
 	object->state++;
 	return boulder_drop;
 }
@@ -129,14 +129,14 @@ void boulder_bounce(struct object *object)
 	if (object->parameter != 0u)
 	{
 		object->flags = 0x10u;
-		zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y);
+		zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 		smaller_zoom = zoom_x - 0x101u;
 		new_zoom_y = (uint8_t)smaller_zoom;
 		new_zoom_x = (uint8_t)(smaller_zoom >> 8);
-		if ((uint16_t)(((uint32_t)new_zoom_x << 8) | (new_zoom_y & 0xFFu)) >= 0x2020u)
+		if (((new_zoom_x << 8) | (new_zoom_y & 0xFFu)) >= 0x2020u)
 		{
-			zoom_x_halfword = ((uint32_t)new_zoom_x << 8) | (new_zoom_y & 0xFFu);
-			object->zoom_x = (uint8_t)(zoom_x_halfword >> 8u);
+			zoom_x_halfword = (new_zoom_x << 8) | (new_zoom_y & 0xFFu);
+			object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 			object->zoom_y = (uint8_t)zoom_x_halfword;
 		}
 	}
@@ -157,7 +157,7 @@ void boulder_bounce(struct object *object)
 			z_speed = object->z_speed;
 			dropping_z_speed = z_speed - 0x20u;
 			z_speed_high = (uint8_t)(dropping_z_speed >> 8);
-			kept_z_speed = ((uint32_t)z_speed_high << 8) | (dropping_z_speed & 0xFFu);
+			kept_z_speed = (z_speed_high << 8) | (dropping_z_speed & 0xFFu);
 			object->z_speed = kept_z_speed;
 			if ((int16_t)kept_z_speed >= 0 || z_speed_high >= 0xFCu)
 				return;
@@ -169,7 +169,7 @@ void boulder_bounce(struct object *object)
 		object->flags = 0u;
 		return;
 	}
-	object->floor_z = (object->floor_z & 0xFF00u) | ((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((cell & 0xFu) << 3 & 0xFFu);
 	object->flags |= 0xC8u;
 	z_speed_2 = object->z_speed;
 	next_z_speed = z_speed_2 - 0x20u;
@@ -206,10 +206,10 @@ void boulder_fall_in_front(struct object *object)
 	if (object->timer < 0x20u)
 	{
 		object->flags = 0x90u;
-		zoom_x = (((uint32_t)object->zoom_x << 8u) | object->zoom_y) + 0x202u;
+		zoom_x = ((object->zoom_x << 8) | object->zoom_y) + 0x202u;
 		if (zoom_x < 0x8080u)
 		{
-			object->zoom_x = (uint8_t)(zoom_x >> 8u);
+			object->zoom_x = (uint8_t)(zoom_x >> 8);
 			object->zoom_y = (uint8_t)zoom_x;
 		}
 	}

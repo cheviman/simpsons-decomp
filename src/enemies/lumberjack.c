@@ -39,15 +39,15 @@ void lumberjack_setup(struct object *object)
 /* The lumberjack's way in, by its action_step: a walk, then a jump down into the stage. */
 void lumberjack_jump_in(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		lumberjack_walk_in(object);
 		return;
-	case 2:
+	case 1:
 		lumberjack_jump_down(object);
 		return;
-	case 4:
+	case 2:
 		lumberjack_land(object);
 		return;
 	}
@@ -61,7 +61,7 @@ void lumberjack_walk_in(struct object *object)
 	object->action_step++;
 	face_target(object);
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 }
 
 /* When the walk is over, jumps the lumberjack down toward the front. */

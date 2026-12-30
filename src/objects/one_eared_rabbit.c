@@ -36,21 +36,21 @@ void one_eared_rabbit_start(struct object *object)
 /* Runs the kind 98 enemy's walk out of the door by its substep. */
 void one_eared_rabbit_entrance_steps(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		one_eared_rabbit_entrance_show(object);
 		return;
-	case 2:
+	case 1:
 		one_eared_rabbit_entrance_next(object);
 		return;
-	case 4:
+	case 2:
 		one_eared_rabbit_entrance_wait(object);
 		return;
-	case 6:
+	case 3:
 		one_eared_rabbit_entrance_walk(object);
 		return;
-	case 8:
+	case 4:
 		one_eared_rabbit_entrance_reach_floor(object);
 		return;
 	}
@@ -127,7 +127,7 @@ void one_eared_rabbit_step_back(struct object *object)
 	object->timer = 0x20u;
 	object->x_speed = 0x80;
 	if ((object->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 

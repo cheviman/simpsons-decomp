@@ -24,8 +24,8 @@ void start_object_from_setup(struct object *object, uint16_t setup)
 
 	object->flags = 0xC0u;
 	kind_and_animation = OBJECT_SETUP(setup)->kind_and_animation;
-	kind_halfword = ((uint32_t)(kind_and_animation >> 8) << 8) | (uint8_t)(kind_and_animation | 0x80u);
-	object->kind = (uint8_t)(kind_halfword >> 8u);
+	kind_halfword = kind_and_animation | 0x80u;
+	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
 	box = OBJECT_SETUP(setup)->box;
 	object->hit_box = box;
@@ -95,7 +95,7 @@ uint32_t land_if_falling(struct object *object)
 	uint8_t z_speed_high = 0;
 	uint8_t z_speed = 0;
 
-	z_speed = (uint8_t)(object->z_speed >> 8u);
+	z_speed = (uint8_t)(object->z_speed >> 8);
 	z_speed_high = z_speed;
 	if ((int8_t)z_speed >= 0)
 	{
@@ -111,16 +111,16 @@ void set_hit_box(struct object *object, uint16_t box)
 	uint32_t damage_halfword = 0, box_width_halfword = 0, box_height_halfword = 0, box_dy_halfword = 0;
 
 	damage_halfword = HIT_BOX(box)->damage_attack;
-	object->damage = (uint8_t)(damage_halfword >> 8u);
+	object->damage = (uint8_t)(damage_halfword >> 8);
 	object->attack = (uint8_t)damage_halfword;
 	box_width_halfword = HIT_BOX(box)->width_depth;
-	object->box_width = (uint8_t)(box_width_halfword >> 8u);
+	object->box_width = (uint8_t)(box_width_halfword >> 8);
 	object->box_depth = (uint8_t)box_width_halfword;
 	box_height_halfword = HIT_BOX(box)->height_dx;
-	object->box_height = (uint8_t)(box_height_halfword >> 8u);
+	object->box_height = (uint8_t)(box_height_halfword >> 8);
 	object->box_dx = (uint8_t)box_height_halfword;
 	box_dy_halfword = HIT_BOX(box)->dy_dz;
-	object->box_dy = (uint8_t)(box_dy_halfword >> 8u);
+	object->box_dy = (uint8_t)(box_dy_halfword >> 8);
 	object->box_dz = (uint8_t)box_dy_halfword;
 }
 

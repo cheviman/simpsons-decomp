@@ -71,18 +71,18 @@ uint32_t queue_sound_always(uint16_t command)
    clears done. */
 void job_clear_screen(uint8_t layers_to_clear)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)layers_to_clear << 1))
+	switch (layers_to_clear & 0x7Fu)
 	{
 	case 0:
 		job_clear_all_layers();
 		break;
-	case 2:
+	case 1:
 		job_clear_text_layer();
 		break;
-	case 4:
+	case 2:
 		job_clear_layer_a();
 		break;
-	case 6:
+	case 3:
 		job_clear_layer_b();
 		break;
 	}
@@ -120,7 +120,7 @@ void job_print_game_text(uint8_t game_text)
 {
 	uint16_t text_number = 0;
 
-	text_number = (game_text & 0xFFu) | ((uint32_t)ram.text_colour << 8);
+	text_number = (game_text & 0xFFu) | (ram.text_colour << 8);
 	print_game_text(text_number);
 }
 

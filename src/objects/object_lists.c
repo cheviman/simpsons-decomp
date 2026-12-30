@@ -35,13 +35,13 @@ uint32_t run_enemies(uint32_t left_caller)
 	{
 		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
+			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = enemy_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
 			enemy_handlers = enemy_type_handlers_ADDRESS;
-			object_type = (uint32_t)object_type << 1;
+			object_type <<= 1;
 			state = kept_state;
 			switch ((int8_t)object_type)
 			{
@@ -345,14 +345,14 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 	{
 		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
+			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = object_list_1_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
 			list_1_handlers = object_list_1_type_handlers_ADDRESS;
 			type_high_bit = (int8_t)object_type < 0;
-			object_type = (uint32_t)object_type << 1;
+			object_type <<= 1;
 			state = kept_state;
 			switch ((int8_t)object_type)
 			{
@@ -672,13 +672,13 @@ uint16_t run_child_objects(struct object *child_handlers)
 	{
 		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
+			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = child_object_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
 			child_handlers = OBJECT(child_object_type_handlers_ADDRESS);
-			object_type = (uint32_t)object_type << 1;
+			object_type <<= 1;
 			state = kept_state;
 			switch ((int8_t)object_type)
 			{
@@ -829,12 +829,12 @@ void run_stage_event(void)
 	{
 		if (object->flags > 1u)
 		{
-			type = (((uint32_t)(uint8_t)object->type << 8u) | object->state);
+			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
 			kept_state = type;
 			ram.window_bank = stage_event_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
-			object_type = (uint32_t)object_type << 1;
+			object_type <<= 1;
 			state = kept_state;
 			switch ((int8_t)object_type)
 			{
@@ -915,7 +915,7 @@ void share_out_attackers(void)
 	other_players = players_counted - 1u;
 	if (players_counted != 1u)
 	{
-		ram.attackers_per_player_limit = TABLE8(attackers_per_player, (uint16_t)((int8_t)(((((other_players - 1u) << 1) << 1) << 1) << 1) + (int8_t)enemies));
+		ram.attackers_per_player_limit = TABLE8(attackers_per_player, (uint16_t)((int8_t)((other_players - 1u) << 4) + (int8_t)enemies));
 		return;
 	}
 	ram.attackers_per_player_limit = enemies;

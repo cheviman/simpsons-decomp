@@ -24,12 +24,12 @@ uint16_t goon_hat_burst_steps(struct object *object)
 	uint16_t steps = 0;
 
 	steps = goon_hat_burst_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		goon_hat_burst(object);
 		return steps;
-	case 2:
+	case 1:
 		goon_hat_burst_end(object);
 		return steps;
 	}
@@ -58,7 +58,7 @@ void goon_hat_floor_priority(struct object *object)
 	if ((int8_t)cell >= 0)
 	{
 		ram.priority_bits = cell;
-		object->floor_z = (object->floor_z & 0xFFu) | (((((cell & 0xFu) << 1) << 1) << 1 & 0xFFu) << 8u);
+		object->floor_z = (object->floor_z & 0xFFu) | (((cell & 0xFu) << 3 & 0xFFu) << 8);
 		ram.priority_bits &= 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 	}
@@ -81,7 +81,7 @@ uint16_t goon_hat_throw_start(struct object *object)
 	object->floor_z = floor_z;
 	object->x_speed = 0x480;
 	if ((thrower->attributes & 0x40u) != 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
 	return ADDRESS(thrower);
@@ -107,7 +107,7 @@ void goon_hat_turn_back(struct object *object)
 		object->state = 3u;
 		return;
 	}
-	object->x_speed = 0u - object->x_speed;
+	object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
 }

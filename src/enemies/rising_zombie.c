@@ -22,11 +22,11 @@ uint16_t rising_zombie_setup(struct object *object)
 	vector_object_setup(object, setup);
 	object->flags = 4u;
 	object->rising_zombie.drift_target = ram.stage_kept_object_2;
-	start = rising_zombie_appearances_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	wait = (((uint32_t)APPEARANCE(start)->wait << 8u) | APPEARANCE(start)->flags);
+	start = rising_zombie_appearances_ADDRESS + (int8_t)(object->parameter << 2);
+	wait = ((APPEARANCE(start)->wait << 8) | APPEARANCE(start)->flags);
 	object->timer = wait >> 8;
 	object->attributes = wait;
-	object->state = (((uint32_t)APPEARANCE(start)->step << 8u) | APPEARANCE(start)->unused) >> 8;
+	object->state = ((APPEARANCE(start)->step << 8) | APPEARANCE(start)->unused) >> 8;
 	return start;
 }
 
@@ -110,7 +110,7 @@ void rising_zombie_set_off(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	heading = ((uint32_t)object->rising_zombie.direction << 8) | 0xCu;
+	heading = (object->rising_zombie.direction << 8) | 0xCu;
 	vector_set_speed_by_direction(object, heading);
 	object->animation = 0x9Au;
 	object->timer = 0x80u;

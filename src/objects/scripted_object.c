@@ -29,7 +29,7 @@ uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 	}
 	if (object->kind == 0u)
 	{
-		object->scripted_object.script = scripted_object_scripts[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+		object->scripted_object.script = scripted_object_scripts[(int8_t)(object->parameter << 1) / 2];
 		object->flags = 0x80u;
 		object->scripted_object.landing_floor = -1;
 		L_03DC18 = true;
@@ -58,7 +58,7 @@ uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 		floor_value = (uint8_t)(floor_cell >> 8);
 		floor_height = 0u;
 		if ((int8_t)floor_value >= 0)
-			floor_height = (((floor_value & 0xFu) << 1) << 1) << 1;
+			floor_height = (floor_value & 0xFu) << 3;
 		new_floor_z = floor_height;
 		object->floor_z = new_floor_z;
 		wait_x_2 = object->scripted_object.wait_x;
@@ -104,44 +104,44 @@ uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 	command_place = object->scripted_object.script;
 	leftover_y = command_place + 1u;
 	command_handlers = scripted_object_commands_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+	switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 	{
 	case 0:
 		return scripted_object_set_attributes(object);
-	case 2:
+	case 1:
 		script_cursor = (uint16_t)leftover_y;
 		scripted_object_wait(object, script_cursor);
 		return command_handlers;
-	case 4:
+	case 2:
 		scripted_object_end(object);
 		return command_handlers;
-	case 6:
+	case 3:
 		return scripted_object_set_kind(object);
-	case 8:
+	case 4:
 		return scripted_object_set_animation(object);
-	case 10:
+	case 5:
 		return scripted_object_set_place(object);
-	case 12:
+	case 6:
 		return scripted_object_set_speeds(object);
-	case 14:
+	case 7:
 		return scripted_object_set_accelerations(object);
-	case 16:
+	case 8:
 		return scripted_object_toggle_airborne(object);
-	case 18:
+	case 9:
 		return scripted_object_set_shadow(object);
-	case 20:
+	case 0xA:
 		script_cursor = (uint16_t)leftover_y;
 		scripted_object_wait_landing(object, script_cursor);
 		return command_handlers;
-	case 22:
+	case 0xB:
 		return scripted_object_play_sound(object);
-	case 24:
+	case 0xC:
 		return scripted_object_set_zoom(object);
-	case 26:
+	case 0xD:
 		return scripted_object_set_zoom_step(object);
-	case 28:
+	case 0xE:
 		return scripted_object_stop(object);
-	case 30:
+	case 0xF:
 		script_cursor = (uint16_t)leftover_y;
 		scripted_object_wait_x(object, script_cursor);
 		return command_handlers;
@@ -164,42 +164,42 @@ uint16_t scripted_object_set_attributes(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			continue;
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -238,48 +238,48 @@ uint16_t scripted_object_set_kind(struct object *object)
 		operand_place = leftover_y;
 		script_cursor = operand_place + 2u;
 		kind_with_animation = SCRIPT_COMMAND_16(operand_place);
-		object->kind = (uint8_t)(kind_with_animation >> 8u);
+		object->kind = (uint8_t)(kind_with_animation >> 8);
 		object->animation = (uint8_t)kind_with_animation;
 		command_place = script_cursor;
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			continue;
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -303,42 +303,42 @@ uint16_t scripted_object_set_animation(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			continue;
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -366,42 +366,42 @@ uint16_t scripted_object_set_place(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			continue;
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -429,42 +429,42 @@ uint16_t scripted_object_set_speeds(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			continue;
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -492,42 +492,42 @@ uint16_t scripted_object_set_accelerations(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			continue;
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -550,42 +550,42 @@ uint16_t scripted_object_toggle_airborne(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			continue;
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -609,42 +609,42 @@ uint16_t scripted_object_set_shadow(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			continue;
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -684,7 +684,7 @@ uint16_t scripted_object_play_sound(struct object *object)
 		if ((int8_t)object->parameter >= 0)
 		{
 			saved_script_cursor = script_cursor;
-			command = (sound_argument & 0xFFu) | ((uint32_t)sound << 8);
+			command = (sound_argument & 0xFFu) | (sound << 8);
 			vector_queue_sound(command);
 			script_cursor = saved_script_cursor;
 		}
@@ -692,42 +692,42 @@ uint16_t scripted_object_play_sound(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			continue;
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -755,42 +755,42 @@ uint16_t scripted_object_set_zoom(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			continue;
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -814,42 +814,42 @@ uint16_t scripted_object_set_zoom_step(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			continue;
-		case 28:
+		case 0xE:
 			return scripted_object_stop(object);
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;
@@ -877,42 +877,42 @@ uint16_t scripted_object_stop(struct object *object)
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;
 		command_handlers = scripted_object_commands_ADDRESS;
-		switch ((int8_t)(uint8_t)((uint32_t)SCRIPT_COMMAND(command_place) << 1))
+		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
 		{
 		case 0:
 			return scripted_object_set_attributes(object);
-		case 2:
+		case 1:
 			scripted_object_wait(object, script_cursor);
 			return command_handlers;
-		case 4:
+		case 2:
 			scripted_object_end(object);
 			return command_handlers;
-		case 6:
+		case 3:
 			return scripted_object_set_kind(object);
-		case 8:
+		case 4:
 			return scripted_object_set_animation(object);
-		case 10:
+		case 5:
 			return scripted_object_set_place(object);
-		case 12:
+		case 6:
 			return scripted_object_set_speeds(object);
-		case 14:
+		case 7:
 			return scripted_object_set_accelerations(object);
-		case 16:
+		case 8:
 			return scripted_object_toggle_airborne(object);
-		case 18:
+		case 9:
 			return scripted_object_set_shadow(object);
-		case 20:
+		case 0xA:
 			scripted_object_wait_landing(object, script_cursor);
 			return command_handlers;
-		case 22:
+		case 0xB:
 			return scripted_object_play_sound(object);
-		case 24:
+		case 0xC:
 			return scripted_object_set_zoom(object);
-		case 26:
+		case 0xD:
 			return scripted_object_set_zoom_step(object);
-		case 28:
+		case 0xE:
 			continue;
-		case 30:
+		case 0xF:
 			break;
 		}
 		break;

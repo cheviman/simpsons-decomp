@@ -62,7 +62,7 @@ void buzzing_chaser_spiral(struct object *object)
 	object->buzzing_chaser.speed--;
 	direction = object->buzzing_chaser.direction + object->buzzing_chaser.turn;
 	object->buzzing_chaser.direction = direction;
-	heading = ((uint32_t)direction << 8) | object->buzzing_chaser.speed;
+	heading = (direction << 8) | object->buzzing_chaser.speed;
 	vector_set_speed_by_direction(object, heading);
 }
 
@@ -102,7 +102,7 @@ struct object *buzzing_chaser_chase(struct object *object)
 		{
 			direction = object->buzzing_chaser.direction + 0x10u;
 			object->buzzing_chaser.direction = direction;
-			heading = ((uint32_t)direction << 8) | 0x40u;
+			heading = (direction << 8) | 0x40u;
 			vector_set_speed_by_direction(object, heading);
 			buzzing_chaser_idle();
 			return target;
@@ -122,13 +122,13 @@ struct object *buzzing_chaser_chase(struct object *object)
 			direction_to_target = vector_direction_to(object, target);
 			direction = (uint8_t)(direction_to_target >> 8);
 			object->buzzing_chaser.direction = direction;
-			heading = ((uint32_t)direction << 8) | 0x40u;
+			heading = (direction << 8) | 0x40u;
 			vector_set_speed_by_direction(object, heading);
 			return target;
 		}
 		direction = object->buzzing_chaser.direction + 0x10u;
 		object->buzzing_chaser.direction = direction;
-		heading = ((uint32_t)direction << 8) | 0x40u;
+		heading = (direction << 8) | 0x40u;
 		vector_set_speed_by_direction(object, heading);
 		buzzing_chaser_idle();
 		return target;
@@ -150,7 +150,7 @@ struct object *buzzing_chaser_chase(struct object *object)
 	direction_to_target = vector_direction_to(object, target);
 	direction = (uint8_t)(direction_to_target >> 8);
 	object->buzzing_chaser.direction = direction;
-	heading = ((uint32_t)direction << 8) | 0x40u;
+	heading = (direction << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
 	return target;
 }
@@ -178,7 +178,7 @@ void buzzing_chaser_fly_off(struct object *object)
 	}
 	direction = object->buzzing_chaser.direction + 0x10u;
 	object->buzzing_chaser.direction = direction;
-	heading = ((uint32_t)direction << 8) | 0x40u;
+	heading = (direction << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
 	buzzing_chaser_idle();
 }

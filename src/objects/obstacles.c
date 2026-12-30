@@ -17,14 +17,14 @@ uint16_t cemetery_obstacle_broken_steps(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = cemetery_obstacle_broken_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		return cemetery_obstacle_break(object);
-	case 2:
+	case 1:
 		cemetery_obstacle_vanish(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		cemetery_obstacle_food_fall(object);
 		return step_handlers;
 	}
@@ -97,9 +97,9 @@ uint16_t cemetery_obstacle_start(struct object *object)
 	new_y = old_y - 2u;
 	object->y = new_y;
 	object->attributes = 0x10u;
-	object->cemetery_obstacle.holds_food = TABLE8(cemetery_obstacle_food, (uint16_t)((uint8_t)((((((uint8_t)ram.marge_score + (uint8_t)ram.homer_score + (uint8_t)ram.bart_score + (uint8_t)ram.lisa_score) & 7u) << 1) << 1) << 1) + (int8_t)object->parameter));
+	object->cemetery_obstacle.holds_food = TABLE8(cemetery_obstacle_food, (uint16_t)((uint8_t)((((uint8_t)ram.marge_score + (uint8_t)ram.homer_score + (uint8_t)ram.bart_score + (uint8_t)ram.lisa_score) & 7u) << 3) + (int8_t)object->parameter));
 	x_table = cemetery_obstacle_xs_ADDRESS;
-	entry_x = cemetery_obstacle_xs[(int8_t)((uint8_t)((uint32_t)object->parameter << 1)) / 2];
+	entry_x = cemetery_obstacle_xs[(int8_t)(object->parameter << 1) / 2];
 	object->x = entry_x;
 	object->state++;
 	return x_table;
@@ -183,12 +183,12 @@ uint16_t heavy_obstacle_hit_steps(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = heavy_obstacle_hit_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		obstacle_smash(object);
 		return action_handlers;
-	case 2:
+	case 1:
 		obstacle_smash_end(object);
 		return action_handlers;
 	}
@@ -327,7 +327,7 @@ void carried_obstacle_check_floor(struct object *object)
 		vector_queue_sound(command);
 		return;
 	}
-	object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_value & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 	z = object->z;
 	if (z != object->floor_z)
 		flags = object->flags | 8u;
@@ -393,12 +393,12 @@ uint16_t carried_obstacle_break_steps(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = carried_obstacle_break_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		obstacle_break(object);
 		return action_handlers;
-	case 2:
+	case 1:
 		obstacle_break_end(object);
 		return action_handlers;
 	}
@@ -427,19 +427,19 @@ uint16_t carried_obstacle_drop_steps(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = carried_obstacle_drop_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		obstacle_fall_and_break(object);
 		return action_handlers;
-	case 2:
+	case 1:
 		obstacle_break(object);
 		return action_handlers;
-	case 4:
+	case 2:
 		obstacle_break_end(object);
 		return action_handlers;
-	case 6:
-	case 8:
+	case 3:
+	case 4:
 		return throwable_stop_steps(object);
 	}
 	unreachable();
@@ -566,12 +566,12 @@ uint16_t throwable_stop_steps(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = throwable_stop_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		throwable_stop(object);
 		return action_handlers;
-	case 2:
+	case 1:
 		throwable_stop_end(object);
 		return action_handlers;
 	}
@@ -657,11 +657,11 @@ uint16_t throwable_rebound(struct object *object)
 	object->x_speed = 0x100;
 	thrower = OBJECT(object->parent);
 	if ((thrower->attributes & 0x40u) == 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_value & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 	object->animation = (object->animation + 1u) | 0x80u;
 	object->state++;
 	return ADDRESS(thrower);
@@ -715,7 +715,7 @@ uint16_t throwable_follow_floor(struct object *object, uint16_t states)
 		object->state = 0xFEu;
 		return states;
 	}
-	object->floor_z = (object->floor_z & 0xFF00u) | ((((floor_value & 0xFu) << 1) << 1) << 1 & 0xFFu);
+	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 	z = object->z;
 	if (z != object->floor_z)
 		flags = object->flags | 8u;
@@ -791,11 +791,11 @@ uint16_t obstacle_smashed_steps(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = obstacle_smashed_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		return obstacle_smashed(object, step_handlers);
-	case 2:
+	case 1:
 		obstacle_smashed_end(object);
 		return step_handlers;
 	}
@@ -832,12 +832,12 @@ uint16_t obstacle_knocked_steps(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = obstacle_knocked_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		action_handlers = obstacle_knocked(object);
 		break;
-	case 2:
+	case 1:
 		obstacle_knocked_fall(object);
 		break;
 	}
@@ -861,7 +861,7 @@ uint16_t obstacle_knocked(struct object *object)
 	hitter = OBJECT(object->hit_by);
 	hitter_x = hitter->x;
 	if (object->x <= hitter_x)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step = 0u;
 	object->action++;
 	return ADDRESS(hitter);
@@ -898,7 +898,7 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *
 	cell_or_column = (uint8_t)floor_place;
 	floor_column = cell_or_column;
 	object->obstacle.floor_column = floor_column;
-	object->obstacle.floor_row = ((uint32_t)floor_row_high << 8) | (floor_column & 0xC0u);
+	object->obstacle.floor_row = (floor_row_high << 8) | (floor_column & 0xC0u);
 	ram.floor_columns_left = 3u;
 	column = object->obstacle.floor_column - 1u;
 	ram.floor_raise_steps = column;
@@ -1034,7 +1034,7 @@ void obstacle_throw(struct object *object)
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
-	if ((uint8_t)object->z <= (uint8_t)((((floor_value & 0xFu) << 1) << 1) << 1))
+	if ((uint8_t)object->z <= (uint8_t)((floor_value & 0xFu) << 3))
 	{
 		object->x_speed = 0;
 		object->state = 0xFEu;
@@ -1074,7 +1074,7 @@ uint16_t obstacle_rebound(struct object *object)
 	object->x_speed = 0x100;
 	thrower = OBJECT(object->parent);
 	if ((thrower->attributes & 0x40u) == 0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->state++;
 	return ADDRESS(thrower);
 }
@@ -1102,10 +1102,10 @@ void obstacle_rebound_fall(struct object *object)
 		check_hits_with_enemies(object);
 		return;
 	}
-	ram.rebound_x_speed_high = (uint8_t)(object->x_speed >> 8u);
+	ram.rebound_x_speed_high = (uint8_t)(object->x_speed >> 8);
 	object->x_speed = 0x400;
 	if (ram.rebound_x_speed_high < 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->z_speed = 0x400;
 	object->animation = object->parameter | 0x80u;
 	object->state = 0xFFu;
@@ -1218,8 +1218,8 @@ uint16_t dreamland_obstacle_start(struct object *object)
 	object->flags = 4u;
 	object->floor_z = 0u;
 	object->attributes = 0x10u;
-	obstacle_drop = dreamland_obstacle_drops_ADDRESS + (int8_t)(((uint32_t)object->parameter << 1) << 1);
-	animation = (((uint32_t)OBSTACLE_DROP(obstacle_drop)->animation << 8u) | OBSTACLE_DROP(obstacle_drop)->wait);
+	obstacle_drop = dreamland_obstacle_drops_ADDRESS + (int8_t)(object->parameter << 2);
+	animation = ((OBSTACLE_DROP(obstacle_drop)->animation << 8) | OBSTACLE_DROP(obstacle_drop)->wait);
 	drop_animation = (uint8_t)(animation >> 8);
 	object->animation = drop_animation;
 	object->dreamland_obstacle.drop_animation = drop_animation;
@@ -1244,15 +1244,15 @@ uint16_t dreamland_obstacle_drop_steps(struct object *object)
 	uint16_t step_handlers = 0;
 
 	step_handlers = dreamland_obstacle_drop_step_handlers_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		dreamland_obstacle_throw_in(object);
 		return step_handlers;
-	case 2:
+	case 1:
 		dreamland_obstacle_land(object);
 		return step_handlers;
-	case 4:
+	case 2:
 		dreamland_obstacle_settle(object);
 		return step_handlers;
 	}

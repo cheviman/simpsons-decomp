@@ -18,7 +18,7 @@ void test_music_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_music_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -191,7 +191,7 @@ void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		ram.test_sound_timer = 0xFAu;
 		ram.test_page_step++;
 	}
-	menu_line = (menu_line & 0xFFu) | ((uint32_t)menu_line_high << 8);
+	menu_line = (menu_line & 0xFFu) | (menu_line_high << 8);
 	*p_menu_line = menu_line;
 	*p_line_chosen = line_chosen;
 }
@@ -203,7 +203,7 @@ void test_sound_page(uint16_t scroll_fraction_left)
 	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
 
 	page_steps = test_sound_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)((uint32_t)ram.test_page_step << 1)))
+	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);

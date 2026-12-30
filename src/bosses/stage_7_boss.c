@@ -19,43 +19,43 @@ void stage_7_boss_update(struct object *object)
 
 	stage_7_boss_check_hit(object);
 	boss_states = stage_7_boss_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_entrance(object);
 		break;
-	case 2:
+	case 1:
 		stage_7_boss_walk(object);
 		break;
-	case 4:
+	case 2:
 		stage_7_boss_attack(object);
 		break;
-	case 6:
+	case 3:
 		stage_7_boss_charge(object);
 		break;
-	case 8:
+	case 4:
 		stage_7_boss_jump_away(object);
 		break;
-	case 10:
+	case 5:
 		stage_7_boss_idle(object, OBJECT(boss_states));
 		break;
-	case 12:
+	case 6:
 		stage_7_boss_wait_target_up(object);
 		break;
-	case -6:
+	case 0xFDu & 0x7Fu:
 		stage_7_boss_beaten(object);
 		break;
-	case -4:
+	case 0xFEu & 0x7Fu:
 		stage_7_boss_knocked_down(object);
 		break;
-	case -2:
+	case 0xFFu & 0x7Fu:
 		stage_7_boss_flinch(object);
 		break;
 	}
 	stage_7_boss_keep_in_x(object);
 	stage_7_boss_keep_in_y(object);
 	stage_7_boss_order_throws(object);
-	step_and_row = ((uint32_t)stage_7_boss_gauge_piece_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] << 8) | 4u;
+	step_and_row = (stage_7_boss_gauge_piece_health_by_players[(int8_t)(ram.player_count - 1u)] << 8) | 4u;
 	boss_shade_by_vitality(object, step_and_row);
 }
 
@@ -67,12 +67,12 @@ void stage_7_boss_beaten(struct object *object)
 
 	action_index = object->action;
 	action_high_bit = (int8_t)action_index < 0;
-	switch ((int8_t)(uint8_t)((uint32_t)action_index << 1))
+	switch (action_index & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_beaten_wait(object);
 		return;
-	case 2:
+	case 1:
 		stage_7_boss_blink_out(object, action_high_bit);
 		return;
 	}
@@ -122,15 +122,15 @@ void stage_7_boss_blink_out(struct object *object, uint32_t carry)
 /* Stage 7's boss knocked down (state FE), by its step. */
 void stage_7_boss_knocked_down(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_fall(object);
 		return;
-	case 2:
+	case 1:
 		stage_7_boss_lie(object);
 		return;
-	case 4:
+	case 2:
 		stage_7_boss_get_up(object);
 		return;
 	}
@@ -148,7 +148,7 @@ void stage_7_boss_fall(struct object *object)
 		return;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	if (object->vitality <= stage_7_boss_beaten_health_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))])
+	if (object->vitality <= stage_7_boss_beaten_health_by_players[(int8_t)(ram.player_count - 1u)])
 	{
 		object->flags = (object->flags & 0xBFu) | 4u;
 		animation_number = 8u;
@@ -198,12 +198,12 @@ void stage_7_boss_get_up(struct object *object)
 /* Stage 7's boss hit (state FF), by its step. */
 void stage_7_boss_flinch(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_flinch_wait(object);
 		return;
-	case 2:
+	case 1:
 		stage_7_boss_flinch_land(object);
 		return;
 	}
@@ -232,27 +232,27 @@ void stage_7_boss_flinch_land(struct object *object)
 /* Stage 7's boss' entrance (state 0), by its step. */
 void stage_7_boss_entrance(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_put_in(object);
 		return;
-	case 2:
+	case 1:
 		stage_7_boss_start_entrance(object);
 		return;
-	case 4:
+	case 2:
 		stage_7_boss_move_helpers(object);
 		return;
-	case 6:
+	case 3:
 		stage_7_boss_step_forward(object);
 		return;
-	case 8:
+	case 4:
 		stage_7_boss_arrive(object);
 		return;
-	case 10:
+	case 5:
 		stage_7_boss_entrance_pose(object);
 		return;
-	case 12:
+	case 6:
 		stage_7_boss_entrance_end(object);
 		return;
 	}
@@ -274,7 +274,7 @@ void stage_7_boss_put_in(struct object *object)
 		vector_find_free_slot(slot_list, &helper, &slot_found);
 		helper->flags = 0x80u;
 		helper->kind = 0x12u;
-		helper_start_record = stage_7_boss_helper_starts_ADDRESS + (int8_t)(((uint32_t)ram.boss_helper_number << 1) << 1);
+		helper_start_record = stage_7_boss_helper_starts_ADDRESS + (int8_t)(ram.boss_helper_number << 2);
 		helper->animation = HELPER_START(helper_start_record)->animation;
 		helper->attributes = 0x20u;
 		start_cursor = helper_start_record + 1u;
@@ -425,7 +425,7 @@ void stage_7_boss_walk(struct object *object)
 	}
 	stage_7_boss_aim(object);
 	leftover_y = stage_7_boss_speeds_by_rank_ADDRESS;
-	heading = ((uint32_t)object->stage_7_boss.side_direction << 8) | stage_7_boss_speeds_by_rank[ram.rank >> 1];
+	heading = (object->stage_7_boss.side_direction << 8) | stage_7_boss_speeds_by_rank[ram.rank >> 1];
 	vector_set_speed_by_direction(object, heading);
 	stage_7_boss_face_target(object);
 }
@@ -433,15 +433,15 @@ void stage_7_boss_walk(struct object *object)
 /* Stage 7's boss attacks (state 2), by its step. */
 void stage_7_boss_attack(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_wind_up(object);
 		return;
-	case 2:
+	case 1:
 		stage_7_boss_strike(object);
 		return;
-	case 4:
+	case 2:
 		stage_7_boss_recover(object);
 		return;
 	}
@@ -502,12 +502,12 @@ void stage_7_boss_recover(struct object *object)
 /* Stage 7's boss charges (state 3), by its step. */
 void stage_7_boss_charge(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_charging(object);
 		return;
-	case 2:
+	case 1:
 		stage_7_boss_charge_end(object);
 		return;
 	}
@@ -566,7 +566,7 @@ void stage_7_boss_charging(struct object *object)
 	target_below = (uint8_t)(charge_direction - charge_direction_2) >> 7;
 	if (charge_direction == charge_direction_2)
 	{
-		heading = ((uint32_t)object->stage_7_boss.charge_direction << 8) | 0x40u;
+		heading = (object->stage_7_boss.charge_direction << 8) | 0x40u;
 		vector_set_speed_by_direction(object, heading);
 		attributes = object->attributes & 0xBFu;
 		if ((int8_t)(object->stage_7_boss.charge_direction + 0x40u) < 0)
@@ -577,7 +577,7 @@ void stage_7_boss_charging(struct object *object)
 	if (target_below == 0u)
 	{
 		object->stage_7_boss.charge_direction++;
-		heading = ((uint32_t)object->stage_7_boss.charge_direction << 8) | 0x40u;
+		heading = (object->stage_7_boss.charge_direction << 8) | 0x40u;
 		vector_set_speed_by_direction(object, heading);
 		attributes = object->attributes & 0xBFu;
 		if ((int8_t)(object->stage_7_boss.charge_direction + 0x40u) < 0)
@@ -586,7 +586,7 @@ void stage_7_boss_charging(struct object *object)
 		return;
 	}
 	object->stage_7_boss.charge_direction--;
-	heading = ((uint32_t)object->stage_7_boss.charge_direction << 8) | 0x40u;
+	heading = (object->stage_7_boss.charge_direction << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
 	attributes = object->attributes & 0xBFu;
 	if ((int8_t)(object->stage_7_boss.charge_direction + 0x40u) < 0)
@@ -611,15 +611,15 @@ void stage_7_boss_charge_end(struct object *object)
 /* Stage 7's boss jumps away (state 4), by its step. */
 void stage_7_boss_jump_away(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_jump_rise(object);
 		return;
-	case 2:
+	case 1:
 		stage_7_boss_jump_land(object);
 		return;
-	case 4:
+	case 2:
 		stage_7_boss_jump_end(object);
 		return;
 	}
@@ -761,7 +761,7 @@ void stage_7_boss_approach(struct object *object, struct object **p_object_2, ui
 		direction = vector_direction_to_offset(object, *p_object_2, direction);
 		charge_direction = (uint8_t)(direction >> 8);
 		object->stage_7_boss.charge_direction = charge_direction;
-		heading = ((uint32_t)charge_direction << 8) | 0x40u;
+		heading = (charge_direction << 8) | 0x40u;
 		vector_set_speed_by_direction(object, heading);
 		object->stage_7_boss.charge_time = 0xA0u;
 		action_started = 1u;
@@ -795,7 +795,7 @@ void stage_7_boss_approach(struct object *object, struct object **p_object_2, ui
 	stage_7_boss_set_animation(object, animation_number);
 	stage_7_boss_face_target(object);
 	*p_object_2 = OBJECT(stage_7_boss_quick_attack_chances_by_players_ADDRESS);
-	if (ram.random_number < stage_7_boss_quick_attack_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] || (uint8_t)(object->stage_7_boss.last_health - object->vitality) >= 0x14u)
+	if (ram.random_number < stage_7_boss_quick_attack_chances_by_players[(int8_t)(ram.player_count - 1u)] || (uint8_t)(object->stage_7_boss.last_health - object->vitality) >= 0x14u)
 	{
 		object->stage_7_boss.last_health = object->vitality;
 		action_started = 1u;
@@ -873,8 +873,8 @@ uint32_t stage_7_boss_set_animation(struct object *object, uint8_t animation_num
 
 	animation_high_bit = (int8_t)animation_number < 0;
 	kind_with_animation = stage_7_boss_animations[animation_number & 0x7Fu];
-	kind_halfword = ((uint32_t)(kind_with_animation >> 8) << 8) | (uint8_t)(kind_with_animation | 0x80u);
-	object->kind = (uint8_t)(kind_halfword >> 8u);
+	kind_halfword = kind_with_animation | 0x80u;
+	object->kind = (uint8_t)(kind_halfword >> 8);
 	object->animation = (uint8_t)kind_halfword;
 	return animation_high_bit;
 }
@@ -885,24 +885,24 @@ void stage_7_boss_set_hit_box(struct object *object, uint8_t box_number, struct 
 	uint16_t box_record = 0, damage_attack = 0, box_cursor = 0, width_depth = 0, box_cursor_2 = 0, height_dx = 0, box_cursor_3 = 0, dy_dz = 0;
 	uint32_t box_dy_halfword = 0;
 
-	box_record = stage_7_boss_hit_boxes_ADDRESS + (uint8_t)((((uint32_t)box_number << 1) << 1) << 1);
+	box_record = stage_7_boss_hit_boxes_ADDRESS + (uint8_t)(box_number << 3);
 	damage_attack = HIT_BOX(box_record)->damage_attack;
-	object->damage = (uint8_t)(damage_attack >> 8u);
+	object->damage = (uint8_t)(damage_attack >> 8);
 	object->attack = (uint8_t)damage_attack;
 	box_cursor = box_record + 2u;
 	width_depth = HIT_BOX(box_cursor - 0x2u)->width_depth;
-	object->box_width = (uint8_t)(width_depth >> 8u);
+	object->box_width = (uint8_t)(width_depth >> 8);
 	object->box_depth = (uint8_t)width_depth;
 	box_cursor_2 = box_cursor + 2u;
 	height_dx = HIT_BOX(box_cursor_2 - 0x4u)->height_dx;
-	object->box_height = (uint8_t)(height_dx >> 8u);
+	object->box_height = (uint8_t)(height_dx >> 8);
 	object->box_dx = (uint8_t)height_dx;
 	box_cursor_3 = box_cursor_2 + 2u;
 	*p_box_end = OBJECT(box_cursor_3 + 2u);
 	dy_dz = HIT_BOX(box_cursor_3 - 0x6u)->dy_dz;
 	box_number = (uint8_t)dy_dz;
-	box_dy_halfword = ((uint32_t)(dy_dz >> 8) << 8) | (box_number & 0xFFu);
-	object->box_dy = (uint8_t)(box_dy_halfword >> 8u);
+	box_dy_halfword = (dy_dz & ~0xFFu) | (box_number & 0xFFu);
+	object->box_dy = (uint8_t)(box_dy_halfword >> 8);
 	object->box_dz = (uint8_t)box_dy_halfword;
 	*p_box_number = box_number;
 }
@@ -937,10 +937,10 @@ void stage_7_boss_keep_in_y(struct object *object)
 		ram.area_next_y_low = moved_y;
 		ram.area_next_y_high = moved_y >> 16;
 		y_low_and_fraction = (uint16_t)moved_y;
-		camera_y_low_and_fraction = (((uint32_t)(ram.camera_y & 0xFFu) << 8u) | ram.camera_y_fraction);
+		camera_y_low_and_fraction = (((ram.camera_y & 0xFFu) << 8) | ram.camera_y_fraction);
 		carry = y_low_and_fraction < camera_y_low_and_fraction;
 		ram.area_next_y_low = y_low_and_fraction - camera_y_low_and_fraction;
-		screen_y = ((uint32_t)(uint8_t)((uint8_t)(ram.camera_y >> 8u) + (moved_y >> 16) + carry) << 8) | ram.area_next_y_pixels;
+		screen_y = ((uint8_t)((uint8_t)(ram.camera_y >> 8) + (moved_y >> 16) + carry) << 8) | ram.area_next_y_pixels;
 		if ((int16_t)screen_y <= 0x78 || (int16_t)screen_y >= 0xC8)
 			object->y_speed = 0;
 	}
@@ -994,7 +994,7 @@ void stage_7_boss_order_throw(uint16_t object, uint8_t helper_number)
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	struct object *helper = NULL;
 
-	helper = OBJECT(mem_read16(object + (uint8_t)(((uint32_t)helper_number << 1) + 0x33u)));
+	helper = OBJECT(mem_read16(object + (uint8_t)((helper_number << 1) + 0x33u)));
 	if (helper->state != 0u)
 		return;
 	leftover_y = stage_7_boss_order_throw_child_ADDRESS;
@@ -1087,7 +1087,7 @@ void stage_7_boss_take_hit(struct object *object)
 		return;
 	}
 	object->stage_7_boss.hits = 0u;
-	if (stage_7_boss_jump_away_chances_by_players[(int8_t)((uint8_t)(ram.player_count - 1u))] < ram.random_number)
+	if (stage_7_boss_jump_away_chances_by_players[(int8_t)(ram.player_count - 1u)] < ram.random_number)
 	{
 		animation_number = 5u;
 		stage_7_boss_set_animation(object, animation_number);

@@ -26,7 +26,7 @@ void stage_opening(void)
 	}
 	ram.scene_running = 1u;
 	run_child_objects(OBJECT(0u));
-	routine_record = scene_routines_ADDRESS + (int8_t)(((uint32_t)ram.scene << 1) << 1);
+	routine_record = scene_routines_ADDRESS + (int8_t)(ram.scene << 2);
 	ram.window_bank = SCENE_ROUTINE(routine_record)->bank;
 	set_lines(ram.window_bank);
 	switch ((uint16_t)(routine_record + 1u))
@@ -209,10 +209,10 @@ void play_scene_music(uint16_t music_by_scene)
 
 	if (ram.boss_beaten != 0u)
 		return;
-	scene_music = SCENE_MUSIC_ADDRESS(music_by_scene + (int8_t)((uint32_t)ram.scene << 1));
-	part_offset = (uint32_t)ram.stage_part << 1;
+	scene_music = SCENE_MUSIC_ADDRESS(music_by_scene + (int8_t)(ram.scene << 1));
+	part_offset = ram.stage_part << 1;
 	if (ram.scene == 6u)
-		part_offset = (uint32_t)part_offset << 1;
+		part_offset <<= 1;
 	music_at = scene_music + (int8_t)part_offset;
 	scene_music = music_at + 2u;
 	music_command = SCENE_MUSIC_COMMAND(music_at);

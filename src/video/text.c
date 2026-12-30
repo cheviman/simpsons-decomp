@@ -24,7 +24,7 @@ uint16_t print_game_text(uint16_t text_number)
 	saved_window_bank = ram.window_bank;
 	colour_byte = ram.game_text_colour;
 	text_byte = (uint8_t)text_number;
-	text_offset = (uint32_t)text_byte << 1;
+	text_offset = text_byte << 1;
 	if ((int8_t)text_byte < 0)
 	{
 		text_entry_offset = text_offset & 0x7Fu;
@@ -116,7 +116,7 @@ uint16_t print_hex_byte(uint16_t place, uint16_t value)
 
 	printed_byte = (uint8_t)(value >> 8);
 	saved_printed_byte = printed_byte;
-	digit_tile = hex_digit_tiles[((((printed_byte & ~0xFu) >> 1) >> 1) >> 1) >> 1];
+	digit_tile = hex_digit_tiles[(printed_byte & ~0xFu) >> 4];
 	io_write8(place - 0x2000u, (uint8_t)value);
 	high_digit_place = place;
 	place = high_digit_place + 1u;
@@ -140,9 +140,9 @@ uint16_t print_hex_word(uint16_t place, uint16_t value)
 	value = (value & ~0xFFu) | ram.hex_colour;
 	place = print_hex_byte(place, value);
 	colour = ram.hex_colour;
-	low_byte_and_colour = ((uint32_t)kept_low_byte << 8) | colour;
+	low_byte_and_colour = (kept_low_byte << 8) | colour;
 	print_hex_byte(place, low_byte_and_colour);
 	low_byte = (uint8_t)(low_byte_and_colour >> 8);
-	value = ((uint32_t)low_byte << 8) | colour;
+	value = (low_byte << 8) | colour;
 	return value;
 }

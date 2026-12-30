@@ -51,7 +51,7 @@ void bird_item_flutter(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 	{
-		object->z_speed = 0u - object->z_speed;
+		object->z_speed = -object->z_speed;
 		return;
 	}
 	object->attributes = 0x10u;

@@ -17,19 +17,19 @@ uint16_t stage_7_boss_helper_update(struct object *object)
 	uint16_t helper_states = 0;
 
 	helper_states = stage_7_boss_helper_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->state << 1))
+	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_helper_idle();
 		return helper_states;
+	case 1:
 	case 2:
+	case 3:
 	case 4:
+	case 5:
 	case 6:
-	case 8:
-	case 10:
-	case 12:
 		return stage_7_boss_helper_move(object);
-	case 14:
+	case 7:
 		return stage_7_boss_helper_attack(object);
 	}
 	unreachable();
@@ -46,11 +46,11 @@ uint16_t stage_7_boss_helper_move(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = stage_7_boss_helper_move_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		return stage_7_boss_helper_start_move(object);
-	case 2:
+	case 1:
 		stage_7_boss_helper_moving(object);
 		return action_handlers;
 	}
@@ -64,7 +64,7 @@ uint16_t stage_7_boss_helper_start_move(struct object *object)
 	uint16_t move_speed = 0;
 
 	speed_table = stage_7_boss_helper_speeds_ADDRESS;
-	move_speed = stage_7_boss_helper_speeds[(int8_t)((uint8_t)((object->state - 1u) << 1)) / 2];
+	move_speed = stage_7_boss_helper_speeds[(int8_t)((object->state - 1u) << 1) / 2];
 	object->x_speed = move_speed;
 	object->stage_7_boss_helper.distance = 0u;
 	object->stage_7_boss_helper.target &= 0xFFu;
@@ -80,10 +80,10 @@ void stage_7_boss_helper_moving(struct object *object)
 	uint32_t moved_distance = 0;
 
 	distance = stage_7_boss_helper_distances_ADDRESS + (int8_t)((object->state - 1u) << 1);
-	moved_distance = (((uint32_t)object->stage_7_boss_helper.distance << 8) | (uint8_t)(object->stage_7_boss_helper.target >> 8u)) + object->x_speed;
+	moved_distance = (((uint32_t)object->stage_7_boss_helper.distance << 8) | (uint8_t)(object->stage_7_boss_helper.target >> 8)) + object->x_speed;
 	object->stage_7_boss_helper.distance = moved_distance >> 8;
-	object->stage_7_boss_helper.target = (object->stage_7_boss_helper.target & 0xFFu) | ((moved_distance & 0xFFu) << 8u);
-	signed_distance = ((uint32_t)((uint16_t)(moved_distance >> 8) >> 8) << 8) | (uint8_t)(moved_distance >> 8);
+	object->stage_7_boss_helper.target = (object->stage_7_boss_helper.target & 0xFFu) | ((moved_distance & 0xFFu) << 8);
+	signed_distance = ((moved_distance >> 8) & 0xFF00u) | (uint8_t)(moved_distance >> 8);
 	distance_gone = signed_distance >> 15 ? 0u - signed_distance : signed_distance;
 	if (distance_gone == HELPER_DISTANCE(distance))
 	{
@@ -100,12 +100,12 @@ uint16_t stage_7_boss_helper_attack(struct object *object)
 	uint16_t action_handlers = 0;
 
 	action_handlers = stage_7_boss_helper_attack_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_helper_throw_start(object);
 		return action_handlers;
-	case 2:
+	case 1:
 		stage_7_boss_helper_throw_end(object);
 		return action_handlers;
 	}

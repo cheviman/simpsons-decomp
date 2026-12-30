@@ -59,7 +59,7 @@ uint16_t teacup_goon_ride_put_in_arms(struct object *object, uint16_t states)
 		angle = ram.ride_part_angle;
 		arm->teacup_goon_ride_arm.angle = angle;
 		ram.ride_part_angle = angle + 0x55u;
-		arm->teacup_goon_ride_arm.frame_offset = (((uint32_t)ram.ride_parts_left << 1) << 1) << 1;
+		arm->teacup_goon_ride_arm.frame_offset = ram.ride_parts_left << 3;
 		arms_to_put = ram.ride_parts_left;
 		ram.ride_parts_left = arms_to_put - 1u;
 	} while (arms_to_put != 1u);
@@ -248,13 +248,13 @@ struct object *teacup_goon_ride_arm_orbit(struct object *object)
 	struct object *hub = NULL;
 
 	hub = OBJECT(object->teacup_goon_ride_arm.ride_hub);
-	angle_and_radius = (((uint32_t)object->teacup_goon_ride_arm.angle << 8u) | object->teacup_goon_ride_arm.radius);
-	angle_and_radius = (angle_and_radius & 0xFFu) | ((uint32_t)(uint8_t)((angle_and_radius >> 8) - 1u) << 8);
+	angle_and_radius = ((object->teacup_goon_ride_arm.angle << 8) | object->teacup_goon_ride_arm.radius);
+	angle_and_radius = (angle_and_radius & 0xFFu) | ((uint8_t)((angle_and_radius >> 8) - 1u) << 8);
 	object->teacup_goon_ride_arm.angle = angle_and_radius >> 8;
 	orbit_offset(angle_and_radius);
-	object->x_speed = (uint32_t)(uint8_t)(hub->x + ram.orbit_x_offset - object->x) << 8;
+	object->x_speed = (uint8_t)(hub->x + ram.orbit_x_offset - object->x) << 8;
 	ram.orbit_y_offset = (int16_t)ram.orbit_y_offset >> 1;
-	object->y_speed = (uint32_t)(uint8_t)(hub->y + ram.orbit_y_offset - object->y) << 8;
+	object->y_speed = (uint8_t)(hub->y + ram.orbit_y_offset - object->y) << 8;
 	return hub;
 }
 
@@ -281,7 +281,7 @@ uint16_t teacup_goon_piece_start(struct object *object)
 	}
 	screen_x = object->x;
 	if (screen_x >= 0xE0u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
 	return ADDRESS(rider);
@@ -343,15 +343,15 @@ void teacup_goon_beaten(struct object *object)
 /* Runs the enemy's knock-back by its substep, keeping it on screen. */
 void teacup_goon_hit_steps(struct object *object)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		teacup_goon_knocked(object);
 		break;
-	case 2:
+	case 1:
 		teacup_goon_knocked_fall(object);
 		break;
-	case 4:
+	case 2:
 		teacup_goon_knocked_wait();
 		break;
 	}
@@ -387,10 +387,10 @@ void teacup_goon_knocked(struct object *object)
 	{
 		screen_x = object->x;
 		if (screen_x >= 0xE0u)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else if (ram.random_number & 1u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->z_speed = 0x200;
 	object->action_step++;
 	command = 0x6300u;
@@ -526,12 +526,12 @@ void teacup_goon_follow_arm(struct object *object)
 	object->teacup_goon.angle = angle;
 	radius = object->teacup_goon.radius;
 	object->teacup_goon.angle = angle;
-	angle_and_radius = ((uint32_t)angle << 8) | radius;
+	angle_and_radius = (angle << 8) | radius;
 	orbit_offset(angle_and_radius);
-	object->x_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)arm->x + ram.orbit_x_offset) - object->x) << 8;
+	object->x_speed = (uint8_t)((uint8_t)((uint8_t)arm->x + ram.orbit_x_offset) - object->x) << 8;
 	ram.orbit_y_offset = (int16_t)ram.orbit_y_offset >> 1;
 	ram.orbit_y_offset = (int16_t)ram.orbit_y_offset >> 1;
-	object->y_speed = (uint32_t)(uint8_t)((uint8_t)((uint8_t)arm->y + ram.orbit_y_offset) - object->y) << 8;
+	object->y_speed = (uint8_t)((uint8_t)((uint8_t)arm->y + ram.orbit_y_offset) - object->y) << 8;
 }
 
 /* Rides round until its turn comes with the arm at the front, then leaps off towards the players. */
@@ -550,10 +550,10 @@ void teacup_goon_leap_off(struct object *object)
 			return;
 		arm->teacup_goon_ride_arm.riders_on--;
 		hub->teacup_goon_ride.riders_out++;
-		random_x_speed = (uint32_t)ram.random_number << 1;
+		random_x_speed = ram.random_number << 1;
 		object->x_speed = random_x_speed;
 		if (ram.random_number & 1u)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 		object->y_speed = -0x200;
 		object->z_speed = 0x400;
 		object->flags = 0xCCu;
@@ -643,16 +643,16 @@ void teacup_goon_keep_on_screen(struct object *object)
 			vector_floor_ahead_y(object, &floor_cell, &no_floor);
 			floor_value = (uint8_t)(floor_cell >> 8);
 			if ((int8_t)floor_value < 0)
-				object->y_speed = 0u - object->y_speed;
+				object->y_speed = -object->y_speed;
 			return;
 		}
 		object->x_speed = (int16_t)object->x_speed >> 1;
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 		object->blocked = 1u;
 		random = ram.random_number;
 		object->y_speed = 0xFF00u | random;
 		if ((int8_t)random >= 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 		object->z_speed = 0x200;
 		object->flags = 0x88u;
 		object->state = 9u;
@@ -663,7 +663,7 @@ void teacup_goon_keep_on_screen(struct object *object)
 	vector_floor_ahead_y(object, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value < 0)
-		object->y_speed = 0u - object->y_speed;
+		object->y_speed = -object->y_speed;
 }
 
 /* Runs the kind 88 enemy's fight by its substep, keeping track of the nearest player. */
@@ -671,18 +671,18 @@ void teacup_goon_fight_steps(struct object *object)
 {
 	struct object *target = NULL;
 
-	switch ((int8_t)(uint8_t)((uint32_t)object->action_step << 1))
+	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		teacup_goon_switch_side(object);
 		break;
-	case 2:
+	case 1:
 		teacup_goon_approach(object);
 		break;
-	case 4:
+	case 2:
 		teacup_goon_charge(object);
 		break;
-	case 6:
+	case 3:
 		teacup_goon_charge_hit(object);
 		break;
 	}
@@ -711,14 +711,14 @@ void teacup_goon_approach(struct object *object)
 		object->y_speed = 0;
 		object->x_speed = 0x100;
 		if ((int8_t)object->teacup_goon.approach_side < 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	else
 	{
 		object->x_speed = 0;
 		object->y_speed = 0x100;
 		if ((int8_t)object->target_direction < 0)
-			object->y_speed = 0u - object->y_speed;
+			object->y_speed = -object->y_speed;
 	}
 	target_dy = object->target_dy;
 	if (target_dy < 3u)
@@ -747,12 +747,12 @@ void teacup_goon_charge(struct object *object)
 	{
 		screen_x = object->x;
 		if (screen_x >= 0xE0u)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 		object->action_step++;
 		return;
 	}
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	face_movement(object);
 	object->attributes ^= 0x40u;
 	object->action_step++;

@@ -16,37 +16,37 @@ uint32_t step_stage_3_forest(uint16_t controls_port)
 {
 	uint32_t left_caller = 0;
 
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		left_caller = 0u;
 		stage_3_forest_setup();
 		return left_caller;
-	case 2:
+	case 1:
 		left_caller = 0u;
 		stage_3_forest_title(controls_port);
 		return left_caller;
-	case 4:
+	case 2:
 		left_caller = 0u;
 		return stage_3_forest_begin(controls_port, left_caller);
-	case 6:
+	case 3:
 		left_caller = 0u;
 		stage_3_forest_opening();
 		return left_caller;
-	case 8:
+	case 4:
 		left_caller = 0u;
 		return stage_3_forest_play(left_caller);
-	case 10:
+	case 5:
 		left_caller = 0u;
 		return stage_3_forest_cleared(left_caller);
-	case 12:
+	case 6:
 		left_caller = 0u;
 		stage_3_forest_over();
 		return left_caller;
-	case 14:
+	case 7:
 		left_caller = 0u;
 		return stage_3_forest_exit(left_caller);
-	case 16:
+	case 8:
 		return stage_3_forest_end_phase();
 	}
 	unreachable();
@@ -234,7 +234,7 @@ uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
 {
 	uint32_t left_caller = 0;
 
-	ram.step_subphase = (uint8_t)(subphase_and_countdown >> 8u);
+	ram.step_subphase = (uint8_t)(subphase_and_countdown >> 8);
 	ram.step_countdown = (uint8_t)subphase_and_countdown;
 	check_collisions();
 	update_players();
@@ -245,24 +245,24 @@ uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
 /* Step 7, stage 3's second part (the Springfield Discount Cemetery, map scene 87), by step_phase */
 uint32_t step_stage_3_cemetery(uint16_t controls_port, uint32_t left_caller)
 {
-	switch ((int8_t)(uint8_t)((uint32_t)ram.step_phase << 1))
+	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_3_cemetery_setup();
 		return left_caller;
-	case 2:
+	case 1:
 		return stage_3_cemetery_begin(controls_port, left_caller);
-	case 4:
+	case 2:
 		stage_3_cemetery_opening();
 		return left_caller;
-	case 6:
+	case 3:
 		return stage_3_cemetery_play(left_caller);
-	case 8:
+	case 4:
 		stage_3_cemetery_over();
 		return left_caller;
-	case 10:
+	case 5:
 		return stage_3_cemetery_exit(left_caller);
-	case 12:
+	case 6:
 		return stage_3_cemetery_end_phase(left_caller);
 	}
 	unreachable();

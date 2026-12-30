@@ -17,12 +17,12 @@ uint16_t clown_ball_burst_steps(struct object *object)
 	uint16_t steps = 0;
 
 	steps = clown_ball_burst_actions_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->action << 1))
+	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		clown_ball_burst(object);
 		return steps;
-	case 2:
+	case 1:
 		clown_ball_burst_end(object);
 		return steps;
 	}
@@ -106,7 +106,7 @@ void clown_on_ball_start(struct object *object)
 		object->state = 2u;
 		return;
 	}
-	clown_pose += (int8_t)((uint32_t)pose_number << 1);
+	clown_pose += (int8_t)(pose_number << 1);
 	object->animation = CLOWN_POSE(clown_pose)->animation;
 	object->attributes = (object->attributes & 0xCFu) | CLOWN_POSE(clown_pose)->attributes;
 	object->parameter = 0u;
@@ -167,7 +167,7 @@ void clown_on_ball_jump(struct object *object)
 		object->z_speed = 0x400;
 		object->x_speed = 0x180;
 		if ((int8_t)(object->target_direction - 0x40u) >= 0)
-			object->x_speed = 0u - object->x_speed;
+			object->x_speed = -object->x_speed;
 	}
 	object->action_step++;
 }
@@ -238,7 +238,7 @@ void clown_on_ball_charge(struct object *object)
 	object->timer = 0x20u;
 	object->x_speed = 0x200;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 	if ((object->animation_flags & 2u) == 0u)
 	{
@@ -270,7 +270,7 @@ void clown_on_ball_charge_turn(struct object *object)
 		return;
 	}
 	if (ram.random_number & 1u)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->timer = 0x28u;
 	object->action_step++;
 	if ((object->animation_flags & 2u) == 0u)
@@ -308,7 +308,7 @@ uint16_t clown_on_ball_pause(struct object *object)
 	if (ram.random_number & 1u)
 		object->animation = (object->animation + 1u) | 0x80u;
 	waits = clown_on_ball_pause_waits_by_rank_ADDRESS;
-	object->timer = clown_on_ball_pause_waits_by_rank[((ram.rank >> 1) >> 1) >> 1];
+	object->timer = clown_on_ball_pause_waits_by_rank[ram.rank >> 3];
 	object->action_step++;
 	return waits;
 }
@@ -336,7 +336,7 @@ void clown_on_ball_hop_away(struct object *object)
 	object->z_speed = 0x600;
 	object->x_speed = -0x80;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
-		object->x_speed = 0u - object->x_speed;
+		object->x_speed = -object->x_speed;
 	object->action_step++;
 }
 
@@ -375,11 +375,11 @@ void orbit_offset(uint16_t angle_and_radius)
 
 	angle = (uint8_t)(angle_and_radius >> 8);
 	radius = (uint8_t)angle_and_radius;
-	ram.orbit_angle_and_radius = ((uint32_t)angle << 8) | radius;
+	ram.orbit_angle_and_radius = (angle << 8) | radius;
 	angle &= 0x3Fu;
 	ram.orbit_quarter_angle = angle;
 	ram.orbit_x_offset_low = (uint16_t)((uint32_t)orbit_cosines[angle] * radius) >> 8;
-	ram.orbit_y_offset_low = (uint16_t)((uint32_t)orbit_cosines[(int8_t)((uint8_t)(0x3Fu - ram.orbit_quarter_angle))] * ram.orbit_radius) >> 8;
+	ram.orbit_y_offset_low = (uint16_t)((uint32_t)orbit_cosines[(int8_t)(0x3Fu - ram.orbit_quarter_angle)] * ram.orbit_radius) >> 8;
 	ram.orbit_x_offset_high = 0u;
 	ram.orbit_y_offset_high = 0u;
 	if ((ram.orbit_angle & 0x40u) != 0u)
@@ -389,9 +389,9 @@ void orbit_offset(uint16_t angle_and_radius)
 		ram.orbit_x_offset_low = swap;
 	}
 	if ((int8_t)ram.orbit_angle < 0)
-		ram.orbit_y_offset = 0u - ram.orbit_y_offset;
+		ram.orbit_y_offset = -ram.orbit_y_offset;
 	quadrant_bits = ram.orbit_angle & 0xC0u;
 	quarter = quadrant_bits;
 	if (quadrant_bits != 0u && quarter != 0xC0u)
-		ram.orbit_x_offset = 0u - ram.orbit_x_offset;
+		ram.orbit_x_offset = -ram.orbit_x_offset;
 }

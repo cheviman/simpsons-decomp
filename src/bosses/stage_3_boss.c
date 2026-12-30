@@ -19,82 +19,82 @@ void stage_3_boss(struct object *object)
 	object->damage = 0u;
 	object->attack = 0u;
 	states = stage_3_boss_states_ADDRESS;
-	switch ((int8_t)(uint8_t)((uint32_t)object->stage_3_boss.phase << 1))
+	switch (object->stage_3_boss.phase & 0x7Fu)
 	{
 	case 0:
 		leftover_y = states;
 		stage_3_boss_start(object);
 		return;
-	case 2:
+	case 1:
 		leftover_y = states;
 		stage_3_boss_enter(object);
 		return;
-	case 4:
+	case 2:
 		leftover_y = states;
 		stage_3_boss_arrive(object);
 		return;
-	case 6:
+	case 3:
 		leftover_y = states;
 		stage_3_boss_wait(object);
 		return;
-	case 8:
+	case 4:
 		stage_3_boss_walk(object);
 		return;
-	case 10:
+	case 5:
 		leftover_y = states;
 		stage_3_boss_leap(object);
 		return;
-	case 12:
+	case 6:
 		stage_3_boss_attack(object);
 		return;
-	case 14:
-	case 28:
+	case 7:
+	case 0xE:
 		stage_3_boss_strike(object);
 		return;
-	case 16:
+	case 8:
 		stage_3_boss_follow_up(object);
 		return;
-	case 18:
+	case 9:
 		stage_3_boss_reach_partner(object);
 		return;
-	case 20:
+	case 0xA:
 		stage_3_boss_follow_partner(object);
 		return;
-	case 22:
+	case 0xB:
 		leftover_y = states;
 		stage_3_boss_join(object);
 		return;
-	case 24:
+	case 0xC:
 		leftover_y = states;
 		stage_3_boss_jump_on(object);
 		return;
-	case 26:
+	case 0xD:
 		stage_3_boss_together(object);
 		return;
-	case 30:
+	case 0xF:
 		leftover_y = states;
 		stage_3_boss_partner_ready(object);
 		return;
-	case 32:
+	case 0x10:
 		stage_3_boss_pause(object);
 		return;
-	case 34:
+	case 0x11:
 		leftover_y = states;
 		stage_3_boss_flinch(object);
 		return;
-	case 36:
+	case 0x12:
 		leftover_y = states;
 		stage_3_boss_knocked(object);
 		return;
-	case 38:
+	case 0x13:
 		leftover_y = states;
 		stage_3_boss_down(object);
 		return;
-	case 40:
+	case 0x14:
 		leftover_y = states;
 		stage_3_boss_defeated(object);
 		return;
-	case 42:
+	case 0x15:
 		stage_3_boss_push(object);
 		return;
 	}
@@ -127,7 +127,7 @@ void stage_3_boss_start(struct object *object)
 	leftover_y = stage_3_boss_child_ADDRESS;
 	vector_spawn_child(object, &ignored16, &object_2, &ignored16_2, &slot_found);
 	object->stage_3_boss.partner = ADDRESS(object_2);
-	object_2->parent = (object_2->parent & 0xFF00u) | ((ADDRESS(object) >> 8u) & 0xFFu);
+	object_2->parent = (object_2->parent & 0xFF00u) | ((ADDRESS(object) >> 8) & 0xFFu);
 	object_2->enemy_class = (uint8_t)ADDRESS(object);
 	vitality = 0x80u;
 	kind = 0xC4u;
