@@ -11,12 +11,71 @@
  */
 #include "game.h"
 
+/* Runs a lumberjack (stage 5) by its step: its setup, its jump in, then the shared enemy steps; checks
+   its hits and removes it off screen. */
+void lumberjack_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case LUMBERJACK_SETUP:
+		lumberjack_setup(object);
+		break;
+	case LUMBERJACK_JUMP_IN:
+		lumberjack_jump_in(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The lumberjack's attack (action 22) by its step: swings of the axe, then a pause. */
+void lumberjack_axe_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case LUMBERJACK_AXE_START:
+		lumberjack_axe_start(object);
+		return;
+	case LUMBERJACK_AXE_SWING:
+		lumberjack_axe_swing(object);
+		return;
+	case LUMBERJACK_AXE_RECOVER:
+		lumberjack_axe_recover(object);
+		return;
+	case ENEMY_END_ACTION_WITH_ANIMATION:
+		enemy_end_action_with_animation(object);
+		return;
+	case LUMBERJACK_AXE_REST:
+		lumberjack_axe_rest(object);
+		return;
+	case LUMBERJACK_AXE_PAUSE:
+		lumberjack_axe_pause(object);
+		return;
+	case LUMBERJACK_AXE_WAIT:
+		lumberjack_axe_wait(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets the lumberjack up with its behaviour lumberjack_behaviour, turned to its player: state 0 joins
    the fight at once, the others jump in first. */
 void lumberjack_setup(struct object *object)
 {
-	vector_object_setup(object, lumberjack_object_setup);
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	start_object_from_setup(object, lumberjack_object_setup);
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->lumberjack.vanishes = 1;
 	object->behaviour = data_place(lumberjack_behaviour);
 	if (enemy_start_fighting(object))
@@ -71,7 +130,7 @@ void lumberjack_jump_down(struct object *object)
 void lumberjack_land(struct object *object)
 {
 	object->z_speed -= PIXELS(3) / 16;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 	{
 		if (--object->timer == 0)
 			object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
@@ -88,7 +147,7 @@ void lumberjack_axe_start(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 16;
 	object->action_step++;
-	vector_queue_sound(SOUND_SWING);
+	queue_sound(SOUND_SWING);
 	face_target(object);
 }
 
@@ -99,8 +158,8 @@ void lumberjack_axe_swing(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	vector_queue_sound(SOUND_SWING);
-	vector_set_hit_box(object, lumberjack_axe_swing_box);
+	queue_sound(SOUND_SWING);
+	set_hit_box(object, lumberjack_axe_swing_box);
 	if (--object->lumberjack.swings & 1)
 		object->action_step = LUMBERJACK_AXE_REST;
 }
@@ -108,7 +167,7 @@ void lumberjack_axe_swing(struct object *object)
 /* Gives the lumberjack back its plain hit box and ends the action when the swing ends. */
 void lumberjack_axe_recover(struct object *object)
 {
-	vector_set_hit_box(object, lumberjack_body_box);
+	set_hit_box(object, lumberjack_body_box);
 	object->action_step++;
 	enemy_end_action_with_animation(object);
 }
@@ -126,7 +185,7 @@ void enemy_end_action_with_animation(struct object *object)
 /* Gives the lumberjack back its plain hit box and goes on to its pause. */
 void lumberjack_axe_rest(struct object *object)
 {
-	vector_set_hit_box(object, lumberjack_body_box);
+	set_hit_box(object, lumberjack_body_box);
 	object->action_step++;
 	lumberjack_axe_pause(object);
 }

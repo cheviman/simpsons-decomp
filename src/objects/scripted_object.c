@@ -50,7 +50,7 @@ void scripted_object(struct object *object)
 		object->zoom_x += object->scripted_object.zoom_step;
 		object->zoom_y = object->zoom_x;
 	}
-	uint8_t floor_value = vector_floor_ahead(object);
+	uint8_t floor_value = floor_ahead(object);
 	int8_t floor_height = 0;
 	if (!(floor_value & 0x80))
 		floor_height = (floor_value & 0xF) << 3;
@@ -256,7 +256,7 @@ void scripted_object_play_sound(struct object *object, const uint8_t *script)
 
 	script += 2;
 	if (!(object->parameter & 0x80))
-		vector_queue_sound(sound_word);
+		queue_sound(sound_word);
 	uint8_t command = *script;
 	script++;
 	scripted_object_do_command(object, script, command);

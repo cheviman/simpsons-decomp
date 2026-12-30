@@ -739,4 +739,5 @@ HANDED = {
 
 # the passes after RECORDS (decompiler/plainer.py), in this order; what each needs of the game is in tools/plain_rules/
 PLAINER = ("places", "fields", "halves", "indexes", "loops", "banks", "numbers",
-           "casts", "bytes", "results", "flags", "links", "board", "units", "repeated", "literals", "declared")
+           "casts", "bytes", "results", "flags", "links", "board", "units", "direct", "repeated", "literals",
+           "declared")

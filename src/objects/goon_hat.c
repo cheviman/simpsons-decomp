@@ -11,6 +11,45 @@
  */
 #include "game.h"
 
+/* Runs the hat a goon with a hat throws: it flies out and back, hurting what it touches. */
+void goon_hat_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case GOON_HAT_THROW_START:
+		goon_hat_throw_start(object);
+		break;
+	case GOON_HAT_TURN_BACK:
+		goon_hat_turn_back(object);
+		break;
+	case GOON_HAT_RETURN:
+		goon_hat_return(object);
+		break;
+	case GOON_HAT_DONE:
+		goon_hat_done();
+		break;
+	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_HURT & 0x7F:
+		goon_hat_burst_steps(object);
+		break;
+	}
+	goon_hat_check_thrower(object);
+	goon_hat_floor_priority(object);
+	object_take_special_hit(object);
+	if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
+		object->flags = OBJECT_FREE;
+	if (object->state & 0x80)
+		return;
+	if (object->timer & 3)
+	{
+		object->damage = 0;
+		object->attack = HIT_NONE;
+		return;
+	}
+	object->damage = 2;
+	object->attack = HIT_BLOW;
+}
+
 /* When the burst's animation ends, the hat goes away. */
 void goon_hat_burst_end(struct object *object)
 {
@@ -45,7 +84,7 @@ void goon_hat_burst(struct object *object)
 /* Gives the hat the priority of the floor under it. */
 void goon_hat_floor_priority(struct object *object)
 {
-	uint8_t cell = vector_floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
 	if (!(cell & 0x80))
 	{
@@ -59,7 +98,7 @@ void goon_hat_floor_priority(struct object *object)
 /* Sets the hat flying fast the way its thrower faces, at the thrower's floor. */
 void goon_hat_throw_start(struct object *object)
 {
-	vector_object_setup(object, goon_hat_throw_setup);
+	start_object_from_setup(object, goon_hat_throw_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->timer = 32;
 	object->goon_hat.flight = 32;

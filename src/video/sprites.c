@@ -11,6 +11,29 @@
  */
 #include "game.h"
 
+/* Takes A objects from X out of the game (flags 1) and gives their sprites fixed orders from FF down, so
+   a screen can draw with them. */
+void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
+{
+	uint8_t objects_left = object_count;
+	uint8_t order = 0xFF;
+
+	do
+	{
+		struct sprite_entry *sprite_place = sprites_of(object);
+
+		for (uint8_t sprites_left = 8; sprites_left != 0; sprites_left--)
+		{
+			object->flags = OBJECT_LENDS_SPRITES;
+			sprite_place->depth = order;
+			sprite_place = AFTER(sprite_place, 1);
+			order--;
+		}
+		object = AFTER(object, 1);
+		objects_left--;
+	} while (objects_left != 0);
+}
+
 /* At each frame, unless the sprites are frozen: sets the step's sprite priority, then animates every
    object, moves them and their sprites and orders their sprites by depth. */
 void update_sprites(void)

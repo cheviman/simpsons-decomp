@@ -11,11 +11,62 @@
  */
 #include "game.h"
 
+/* Runs a rising zombie by its step: it waits, rises out of the ground and drifts toward its drift
+   target. */
+void rising_zombie_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case RISING_ZOMBIE_SETUP:
+		rising_zombie_setup(object);
+		return;
+	case RISING_ZOMBIE_WAIT:
+	case RISING_ZOMBIE_WAIT_2:
+		rising_zombie_wait(object);
+		return;
+	case RISING_ZOMBIE_CLIMB_OUT:
+	case RISING_ZOMBIE_CLIMB_OUT_2:
+		rising_zombie_climb_out(object);
+		return;
+	case RISING_ZOMBIE_AIM:
+		rising_zombie_aim(object);
+		return;
+	case RISING_ZOMBIE_STAND:
+		rising_zombie_stand(object);
+		return;
+	case RISING_ZOMBIE_RISE_UP:
+		rising_zombie_rise_up(object);
+		return;
+	case RISING_ZOMBIE_SET_OFF:
+		rising_zombie_set_off(object);
+		return;
+	case RISING_ZOMBIE_DRIFT:
+		rising_zombie_drift(object);
+		return;
+	case RISING_ZOMBIE_COUNT_DOWN:
+		rising_zombie_count_down(object);
+		return;
+	case RISING_ZOMBIE_SLOW_DOWN:
+		rising_zombie_slow_down(object);
+		return;
+	case RISING_ZOMBIE_CLIMB_OUT_AGAIN:
+		rising_zombie_climb_out_again(object);
+		return;
+	case RISING_ZOMBIE_STAND_AGAIN:
+		rising_zombie_stand_again(object);
+		return;
+	case RISING_ZOMBIE_WALK_OFF:
+		rising_zombie_walk_off(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets the rising zombie up, hidden, with its wait, flags and the step it starts at from
    rising_zombie_appearances, and the object kept in stage_kept_object_2 to drift toward. */
 void rising_zombie_setup(struct object *object)
 {
-	vector_object_setup(object, rising_zombie_object_setup);
+	start_object_from_setup(object, rising_zombie_object_setup);
 	object->flags = OBJECT_HIDDEN;
 	set_drift_target(object, stage_kept_object_2());
 	const struct appearance *start = &rising_zombie_appearances[object->parameter];
@@ -32,7 +83,7 @@ void rising_zombie_wait(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 18;
 	object->state++;
-	vector_queue_sound(SOUND_ZOMBIE_RISES);
+	queue_sound(SOUND_ZOMBIE_RISES);
 }
 
 /* When the rising animation ends, plays the climbing-out one. */
@@ -51,7 +102,7 @@ void rising_zombie_aim(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	object->rising_zombie.direction = vector_direction_to(object, drift_target_of(object));
+	object->rising_zombie.direction = direction_to(object, drift_target_of(object));
 	object->timer = 64;
 	object->state++;
 }
@@ -82,7 +133,7 @@ void rising_zombie_set_off(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	vector_set_speed_by_direction(object, object->rising_zombie.direction, WALK_PIXELS(3) / 4);
+	set_speeds_from_direction(object, object->rising_zombie.direction, WALK_PIXELS(3) / 4);
 	object->animation = ANIMATION_RESTART | 26;
 	object->timer = 128;
 	object->state++;

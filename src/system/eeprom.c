@@ -11,12 +11,6 @@
  */
 #include "game.h"
 
-/* Unused: a slot of the test mode's bank that jumps to eeprom_write_sum. */
-void unused_vector_eeprom_write_sum(void)
-{
-	eeprom_write_sum();
-}
-
 /* Copies the settings kept in the EEPROM into the game's setting variables. */
 void eeprom_load_settings(void)
 {

@@ -11,6 +11,37 @@
  */
 #include "game.h"
 
+/* Returns the floor map's cell at the object's place moved by floor_probe_dx across and floor_probe_dy
+   on the floor. */
+int8_t floor_at_scratch_offset(struct object *object)
+{
+	ram.floor_offset_x = ram.floor_probe_dx;
+	ram.floor_offset_y = ram.floor_probe_dy;
+	return FLOOR_CELL(floor_cell_at(object))->value;
+}
+
+/* Unused: on a floor, takes the floor cell's height and sprite priority under the object. */
+void unused_take_floor_height_and_priority(struct object *object)
+{
+	uint8_t floor_cell = floor_at_offset(object, 0);
+
+	if (!(floor_cell & 0x80))
+	{
+		ram.floor_priority_bits = floor_cell;
+		LOW_BYTE(object->floor_z) = (floor_cell & 0xF) << 3;
+		ram.floor_priority_bits &= 0x30;
+		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | ram.floor_priority_bits;
+	}
+}
+
+/* Gives the place of the floor map's cell under the object. */
+uint16_t floor_cell_under(struct object *object)
+{
+	ram.floor_offset_x = 0;
+	ram.floor_offset_y = 0;
+	return floor_cell_at(object);
+}
+
 /* The floor map's cell at the object's place moved A pixels across and B on the floor: bits 0-3 the
    floor's height in steps of 8, bits 4-5 the sprites' priority there, bit 7 no floor. */
 uint8_t floor_at_offset(struct object *object, uint8_t x_offset)

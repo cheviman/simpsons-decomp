@@ -11,10 +11,146 @@
  */
 #include "game.h"
 
+/* Runs the fat goon in a teacup of Krustyland: riding round, leaping off, then fighting; if its arm of
+   the ride goes while it is still riding, it is hit. */
+void teacup_goon_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case TEACUP_GOON_START:
+		teacup_goon_start(object);
+		break;
+	case TEACUP_GOON_WAIT_RIDE:
+		teacup_goon_wait_ride(object);
+		break;
+	case TEACUP_GOON_SHOWN_ON_RIDE:
+		teacup_goon_shown_on_ride(object);
+		break;
+	case TEACUP_GOON_RIDING:
+		teacup_goon_riding(object);
+		break;
+	case TEACUP_GOON_LEAP_OFF:
+		teacup_goon_leap_off(object);
+		break;
+	case TEACUP_GOON_LEAP_LAND:
+		teacup_goon_leap_land(object);
+		break;
+	case TEACUP_GOON_READY:
+		teacup_goon_ready(object);
+		break;
+	case TEACUP_GOON_READY_WAIT:
+		teacup_goon_ready_wait(object);
+		break;
+	case TEACUP_GOON_FIGHT_STEPS:
+		teacup_goon_fight_steps(object);
+		break;
+	case TEACUP_GOON_HOP_LAND:
+		teacup_goon_hop_land(object);
+		break;
+	case TEACUP_GOON_HOP_WAIT:
+		teacup_goon_hop_wait(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+		teacup_goon_beaten(object);
+		break;
+	case OBJECT_HURT & 0x7F:
+		teacup_goon_hit_steps(object);
+		break;
+	}
+	object_take_special_hit(object);
+	if (object->state < TEACUP_GOON_RIDING)
+	{
+		if (parent_of(object)->flags == OBJECT_FREE)
+		{
+			object->x_speed = 0;
+			object->y_speed = 0;
+			object->state = OBJECT_HURT;
+		}
+	}
+}
+
+/* Runs the unseen hub of the Krustyland ride whose arms carry goons in teacups, holding the camera back
+   and limiting the riders let out by the players in the stage. */
+void teacup_goon_ride_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case TEACUP_GOON_RIDE_START:
+		teacup_goon_ride_start(object);
+		break;
+	case TEACUP_GOON_RIDE_PUT_IN_ARMS:
+		teacup_goon_ride_put_in_arms(object);
+		break;
+	case TEACUP_GOON_RIDE_WAIT_SIGNAL:
+		teacup_goon_ride_wait_signal(object);
+		break;
+	case TEACUP_GOON_RIDE_WAIT:
+		teacup_goon_ride_wait(object);
+		break;
+	case TEACUP_GOON_RIDE_WAIT_ENEMIES:
+		teacup_goon_ride_wait_enemies(object);
+		break;
+	case TEACUP_GOON_RIDE_END:
+		teacup_goon_ride_end(object);
+		break;
+	}
+	if (object->flags == OBJECT_FREE)
+		return;
+	if (object->x < 224)
+		ram.camera_x_held--;
+	object->teacup_goon_ride.too_many_out = 0;
+	if (krustyland_child_limits_by_players[ram.stage_player_count] < object->teacup_goon_ride.riders_out)
+		object->teacup_goon_ride.too_many_out++;
+	if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(96)))
+		object->flags = OBJECT_FREE;
+}
+
+/* Runs an arm of the ride, turning round the hub with two goons in teacups. */
+void teacup_goon_ride_arm_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case TEACUP_GOON_RIDE_ARM_START:
+		teacup_goon_ride_arm_start(object);
+		return;
+	case TEACUP_GOON_RIDE_ARM_WAIT_START:
+		teacup_goon_ride_arm_wait_start(object);
+		return;
+	case TEACUP_GOON_RIDE_ARM_TURN:
+		teacup_goon_ride_arm_turn(object);
+		return;
+	case TEACUP_GOON_RIDE_ARM_TURN_FOR_TIME:
+		teacup_goon_ride_arm_turn_for_time(object);
+		return;
+	case TEACUP_GOON_RIDE_ARM_TURN_UNTIL_EMPTY:
+		teacup_goon_ride_arm_turn_until_empty(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs the piece a beaten goon in a teacup sheds, which bounces and blinks away. */
+void teacup_goon_piece_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case TEACUP_GOON_PIECE_START:
+		teacup_goon_piece_start(object);
+		return;
+	case TEACUP_GOON_PIECE_FALL:
+		teacup_goon_piece_fall(object);
+		return;
+	case TEACUP_GOON_PIECE_BLINK:
+		teacup_goon_piece_blink(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets up the ride's hub, unseen. */
 void teacup_goon_ride_start(struct object *object)
 {
-	vector_object_setup(object, teacup_goon_ride_setup);
+	start_object_from_setup(object, teacup_goon_ride_setup);
 	object->flags = OBJECT_HIDDEN;
 	ram.unread_teacup_byte = 0;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
@@ -77,13 +213,13 @@ void teacup_goon_ride_end(struct object *object)
 	if (object->teacup_goon_ride.arms != 0 || object->teacup_goon_ride.riders_out != 0)
 		return;
 	object->flags = OBJECT_FREE;
-	vector_spawn_child(object, teacup_goon_ride_end_child);
+	spawn_child_object(object, teacup_goon_ride_end_child);
 }
 
 /* Sets up an arm of the ride, unseen, at its place round the hub. */
 void teacup_goon_ride_arm_start(struct object *object)
 {
-	vector_object_setup(object, teacup_goon_ride_setup);
+	start_object_from_setup(object, teacup_goon_ride_setup);
 	object->flags = OBJECT_HIDDEN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->timer = 1;
@@ -100,7 +236,7 @@ void teacup_goon_ride_arm_put_in_riders(struct object *object)
 	ram.ride_part_angle = TURN / 4;
 	for (ram.ride_parts_left = 2; ram.ride_parts_left != 0; ram.ride_parts_left--)
 	{
-		struct object *rider = vector_spawn_child(object, teacup_goon_ride_arm_put_in_riders_child);
+		struct object *rider = spawn_child_object(object, teacup_goon_ride_arm_put_in_riders_child);
 
 		if (rider == NULL)
 			break;
@@ -187,7 +323,7 @@ void teacup_goon_ride_arm_orbit(struct object *object)
 /* Sends the piece flying up and away at a random speed, with one of two looks. */
 void teacup_goon_piece_start(struct object *object)
 {
-	vector_object_setup(object, teacup_goon_piece_setup);
+	start_object_from_setup(object, teacup_goon_piece_setup);
 	object->attributes = parent_of(object)->attributes & OBJECT_PRIORITY;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->z_speed = PIXELS(4);
@@ -208,7 +344,7 @@ void teacup_goon_piece_start(struct object *object)
 void teacup_goon_piece_fall(struct object *object)
 {
 	object->z_speed -= PIXELS(3) / 32;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
 	if (!object->teacup_goon_piece.second_look)
 		object->animation = ANIMATION_RESTART | 59;
@@ -230,7 +366,7 @@ void teacup_goon_piece_blink(struct object *object)
 /* Beaten: the goon goes away with a sound, is counted off the hub and sheds its piece. */
 void teacup_goon_beaten(struct object *object)
 {
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 	struct object *hub = hub_of(object);
 	if ((int8_t)--hub->teacup_goon_ride.riders_out < 0)
 		hub->teacup_goon_ride.riders_out = 0;
@@ -283,7 +419,7 @@ void teacup_goon_knocked(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->z_speed = PIXELS(2);
 	object->action_step++;
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 }
 
 /* Falls back, blinking at the end, and lands with a sound. */
@@ -297,12 +433,12 @@ void teacup_goon_knocked_fall(struct object *object)
 		object->animation_flags |= ANIMATION_DRAW_NOW;
 	}
 	object->z_speed -= PIXELS(1) / 8;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 	{
 		teacup_goon_knocked_wait();
 		return;
 	}
-	vector_queue_sound(SOUND_TEACUP_LANDS);
+	queue_sound(SOUND_TEACUP_LANDS);
 	object->animation = ANIMATION_RESTART | 3;
 	object->action_step++;
 	teacup_goon_colour_by_health(object);
@@ -316,7 +452,7 @@ void teacup_goon_knocked_wait(void)
 /* Sets up a fat goon in a teacup, hidden, riding on its arm. */
 void teacup_goon_start(struct object *object)
 {
-	vector_object_setup(object, teacup_goon_setup);
+	start_object_from_setup(object, teacup_goon_setup);
 	set_hub(object, ride_hub_of(parent_of(object)));
 	object->shadow_player = 1;
 	object->entrance_pending++;
@@ -412,7 +548,7 @@ void teacup_goon_leap_off(struct object *object)
 		object->entrance_pending = 0;
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 		object->state++;
-		vector_set_hit_box(object, teacup_goon_leap_off_box);
+		set_hit_box(object, teacup_goon_leap_off_box);
 		object->box_dz = 48;
 	}
 }
@@ -421,9 +557,9 @@ void teacup_goon_leap_off(struct object *object)
 void teacup_goon_leap_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
-	vector_queue_sound(SOUND_TEACUP_LANDS);
+	queue_sound(SOUND_TEACUP_LANDS);
 	parent_of(object)->teacup_goon_ride_arm.riders--;
 	object->animation = ANIMATION_RESTART;
 	object->enemy_class = ENEMY_CLASS_NONE;
@@ -438,7 +574,7 @@ void teacup_goon_leap_land(struct object *object)
 /* Takes its standing hit box. */
 void teacup_goon_ready(struct object *object)
 {
-	vector_set_hit_box(object, teacup_goon_body_box);
+	set_hit_box(object, teacup_goon_body_box);
 	object->state++;
 	teacup_goon_ready_wait(object);
 }
@@ -449,7 +585,7 @@ void teacup_goon_ready_wait(struct object *object)
 	if (--object->timer == 0)
 	{
 		object->animation = ANIMATION_RESTART | 1;
-		vector_measure_target(object, vector_choose_nearest_player(object));
+		enemy_look_at_target(object, enemy_target_nearest_player(object));
 		object->state++;
 		object->action_step = 0;
 	}
@@ -467,7 +603,7 @@ void teacup_goon_keep_on_screen(struct object *object)
 	{
 		if (object->blocked != 0)
 		{
-			if (vector_floor_ahead_y(object) & 0x80)
+			if (floor_ahead_y(object) & 0x80)
 				object->y_speed = -object->y_speed;
 			return;
 		}
@@ -481,10 +617,10 @@ void teacup_goon_keep_on_screen(struct object *object)
 		object->z_speed = PIXELS(2);
 		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 		object->state = TEACUP_GOON_HOP_LAND;
-		vector_set_hit_box(object, teacup_goon_body_box);
+		set_hit_box(object, teacup_goon_body_box);
 		object->animation = ANIMATION_RESTART | 1;
 	}
-	if (vector_floor_ahead_y(object) & 0x80)
+	if (floor_ahead_y(object) & 0x80)
 		object->y_speed = -object->y_speed;
 }
 
@@ -507,8 +643,8 @@ void teacup_goon_fight_steps(struct object *object)
 		break;
 	}
 	if (!(ram.frame_count & 0xF))
-		vector_choose_nearest_player(object);
-	vector_measure_target(object, target_of(object));
+		enemy_target_nearest_player(object);
+	enemy_look_at_target(object, target_of(object));
 	teacup_goon_keep_on_screen(object);
 }
 
@@ -574,19 +710,19 @@ void teacup_goon_charge_hit(struct object *object)
 {
 	if (--object->timer & 7)
 	{
-		vector_set_hit_box(object, teacup_goon_body_box);
+		set_hit_box(object, teacup_goon_body_box);
 		return;
 	}
-	vector_set_hit_box(object, teacup_goon_leap_off_box);
+	set_hit_box(object, teacup_goon_leap_off_box);
 }
 
 /* Lands from its hop with a sound. */
 void teacup_goon_hop_land(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
 		teacup_goon_colour_by_health(object);
-		vector_queue_sound(SOUND_TEACUP_LANDS);
+		queue_sound(SOUND_TEACUP_LANDS);
 		object->timer = 64;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state++;

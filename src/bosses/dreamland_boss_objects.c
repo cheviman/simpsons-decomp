@@ -11,13 +11,159 @@
  */
 #include "game.h"
 
+/* Runs the Dreamland boss's shadow by its step. */
+void dreamland_boss_shadow_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case DREAMLAND_BOSS_SHADOW_SETUP:
+		dreamland_boss_shadow_setup(object);
+		return;
+	case DREAMLAND_BOSS_SHADOW_FOLLOW:
+		dreamland_boss_shadow_follow(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs a piece of the boss's chain of balls by its step (the base, a link), then keeps it facing as its
+   holder does. */
+void dreamland_boss_chain_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case DREAMLAND_BOSS_CHAIN_SETUP:
+		dreamland_boss_chain_setup(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_LEAD:
+		dreamland_boss_chain_lead(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_LINK_SETUP:
+		dreamland_boss_chain_link_setup(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_LINK_ORDER:
+		dreamland_boss_chain_link_order(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_LINK_FOLLOW:
+		dreamland_boss_chain_link_follow(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_POP & 0x7F:
+	case DREAMLAND_BOSS_CHAIN_POP_2 & 0x7F:
+		dreamland_boss_chain_pop(object);
+		break;
+	}
+	dreamland_boss_chain_follow_facing(object);
+}
+
+/* Runs the head of the boss's chain by its step: it follows its paths and lashes out. */
+void dreamland_boss_chain_head_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case DREAMLAND_BOSS_CHAIN_HEAD_SETUP:
+		dreamland_boss_chain_head_setup(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_HEAD_FOLLOW_PATH:
+		dreamland_boss_chain_head_follow_path(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_HEAD_CHOOSE_LASH:
+		dreamland_boss_chain_head_choose_lash(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_HEAD_LASH:
+		dreamland_boss_chain_head_lash(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_HEAD_WITHDRAW:
+		dreamland_boss_chain_head_withdraw(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_HEAD_RETRACT:
+		dreamland_boss_chain_head_retract(object);
+		break;
+	case DREAMLAND_BOSS_CHAIN_POP & 0x7F:
+	case DREAMLAND_BOSS_CHAIN_POP_2 & 0x7F:
+		dreamland_boss_chain_pop(object);
+		break;
+	}
+	dreamland_boss_chain_follow_facing(object);
+}
+
+/* Runs an object that puts out a chain of balls and keeps facing the nearest player, by its step. */
+void chain_holder_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case CHAIN_HOLDER_SETUP:
+		chain_holder_setup(object);
+		return;
+	case CHAIN_HOLDER_PUT_OUT_CHAIN:
+		chain_holder_put_out_chain(object);
+		return;
+	case CHAIN_HOLDER_WATCH:
+		chain_holder_watch(object);
+		return;
+	}
+}
+
+/* Runs a ball the Dreamland boss spits by its step; it bursts when it hits something, and stretches with
+   its speed in depth. */
+void boss_ball_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BOSS_BALL_SETUP:
+		boss_ball_setup(object);
+		break;
+	case BOSS_BALL_FLY_OUT:
+		boss_ball_fly_out(object);
+		break;
+	case BOSS_BALL_HOME_IN:
+		boss_ball_home_in(object);
+		break;
+	case BOSS_BALL_LAND:
+		boss_ball_land(object);
+		break;
+	case BOSS_BALL_BURST_OUT:
+	case BOSS_BALL_BURST_OUT_2:
+		boss_ball_burst_out(object);
+		break;
+	case BOSS_BALL_REMOVE:
+	case BOSS_BALL_REMOVE_2:
+		boss_ball_remove(object);
+		break;
+	case BOSS_BALL_BURST:
+		boss_ball_burst(object);
+		break;
+	}
+	if (object->flags & OBJECT_WAS_HIT)
+		object->state = BOSS_BALL_BURST;
+	int16_t y_speed = object->y_speed;
+	uint16_t y_speed_size = y_speed < 0 ? -y_speed : y_speed;
+	object->zoom_x = (y_speed_size >> 3) + PIXELS(1) / 4;
+	object->flags |= OBJECT_ZOOMED;
+	face_movement(object);
+}
+
+/* Runs a puff of the trail the boss's balls leave, by its step. */
+void boss_ball_trail_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BOSS_BALL_TRAIL_SETUP:
+		boss_ball_trail_setup(object);
+		return;
+	case BOSS_BALL_TRAIL_FADE:
+		boss_ball_trail_fade(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Stops the ball and turns it into sparks with a sound. */
 static void boss_ball_blow_up(struct object *object)
 {
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->z_speed = 0;
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 	object->kind = KIND_HIT_SPARKS;
 	object->animation = ANIMATION_RESTART;
 	object->state++;
@@ -34,7 +180,7 @@ void boss_ball_burst(struct object *object)
    with a sound, aimed at the nearest player. */
 void boss_ball_setup(struct object *object)
 {
-	vector_object_setup(object, boss_ball_object_setup);
+	start_object_from_setup(object, boss_ball_object_setup);
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->zoom_x = NORMAL_SIZE;
@@ -48,8 +194,8 @@ void boss_ball_setup(struct object *object)
 		object->x_speed = -object->x_speed;
 		object->boss_ball.heading = TURN / 2;
 	}
-	vector_queue_sound(SOUND_SHOT);
-	vector_choose_nearest_player(object);
+	queue_sound(SOUND_SHOT);
+	enemy_target_nearest_player(object);
 	object->state++;
 }
 
@@ -58,7 +204,7 @@ void boss_ball_fly_out(struct object *object)
 {
 	if (--object->timer == 0)
 	{
-		object->target_direction = vector_direction_to(object, target_of(object));
+		object->target_direction = direction_to(object, target_of(object));
 		object->boss_ball.turn = (int8_t)(object->target_direction - object->boss_ball.heading) >> 3;
 		if (object->boss_ball.turn >= 2)
 			object->timer = 10;
@@ -68,7 +214,7 @@ void boss_ball_fly_out(struct object *object)
 	}
 	if (object->timer & 1)
 		return;
-	vector_spawn_child(object, boss_ball_fly_out_child);
+	spawn_child_object(object, boss_ball_fly_out_child);
 	int16_t dx = target_of(object)->x - object->x;
 	uint16_t distance = dx < 0 ? -dx : dx;
 	if (distance >= 32)
@@ -82,30 +228,30 @@ void boss_ball_home_in(struct object *object)
 	if (--object->timer == 0)
 	{
 		object->timer = 64;
-		vector_set_speed_by_direction(object, object->target_direction, WALK_PIXELS(8));
+		set_speeds_from_direction(object, object->target_direction, WALK_PIXELS(8));
 		object->state++;
 		boss_ball_land(object);
 		return;
 	}
 	if (!(object->timer & 1))
-		vector_spawn_child(object, boss_ball_fly_out_child);
+		spawn_child_object(object, boss_ball_fly_out_child);
 	object->z_speed -= PIXELS(1) / 2;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->timer = 32;
 		object->state++;
 	}
 	object->boss_ball.heading += object->boss_ball.turn;
-	vector_set_speed_by_direction(object, object->boss_ball.heading, WALK_PIXELS(4));
+	set_speeds_from_direction(object, object->boss_ball.heading, WALK_PIXELS(4));
 }
 
 /* Pulls the ball down; where it lands, or when its time is up, it bursts with its hit box and a sound. */
 void boss_ball_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
-		if (vector_floor_at_offset(object, 0) & 0x80)
+		if (floor_at_offset(object, 0) & 0x80)
 		{
 			boss_ball_blow_up(object);
 			return;
@@ -114,10 +260,10 @@ void boss_ball_land(struct object *object)
 	if (--object->timer != 0)
 	{
 		if (!(object->timer & 1))
-			vector_spawn_child(object, boss_ball_fly_out_child);
+			spawn_child_object(object, boss_ball_fly_out_child);
 		return;
 	}
-	vector_set_hit_box(object, boss_ball_land_box);
+	set_hit_box(object, boss_ball_land_box);
 	boss_ball_blow_up(object);
 }
 
@@ -139,7 +285,7 @@ void boss_ball_remove(struct object *object)
 /* Sets the trail's puff up. */
 void boss_ball_trail_setup(struct object *object)
 {
-	vector_object_setup(object, boss_ball_trail_object_setup);
+	start_object_from_setup(object, boss_ball_trail_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_1;
 	object->state++;
@@ -155,7 +301,7 @@ void boss_ball_trail_fade(struct object *object)
 /* Sets the boss's shadow up. */
 void dreamland_boss_shadow_setup(struct object *object)
 {
-	vector_object_setup(object, dreamland_boss_shadow_object_setup);
+	start_object_from_setup(object, dreamland_boss_shadow_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_1;
 	object->state++;
@@ -178,7 +324,7 @@ void dreamland_boss_shadow_follow(struct object *object)
 /* Sets the chain holder up with a wait of 128 frames. */
 void chain_holder_setup(struct object *object)
 {
-	vector_object_setup(object, chain_holder_object_setup);
+	start_object_from_setup(object, chain_holder_object_setup);
 	object->timer = 128;
 	object->state++;
 }
@@ -189,7 +335,7 @@ void chain_holder_put_out_chain(struct object *object)
 	if (--object->timer != 0)
 		return;
 	ram.boss_arrived = 1;
-	struct object *chain = vector_spawn_child(object, chain_holder_put_out_chain_child);
+	struct object *chain = spawn_child_object(object, chain_holder_put_out_chain_child);
 	if (chain != NULL)
 		set_target(chain, object);
 	object->state++;
@@ -201,7 +347,7 @@ void chain_holder_watch(struct object *object)
 	if ((uint8_t)ram.frame_count != 0)
 		return;
 	object->animation |= ANIMATION_RESTART;
-	struct object *nearest_player = vector_choose_nearest_player(object);
+	struct object *nearest_player = enemy_target_nearest_player(object);
 	if (nearest_player->x <= object->x)
 		object->attributes = OBJECT_FACES_LEFT;
 	else
@@ -246,7 +392,7 @@ void dreamland_boss_chain_pop(struct object *object)
 /* Bursts the piece with a sound. */
 void dreamland_boss_chain_pop_start(struct object *object)
 {
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 	object->flags = OBJECT_SHOWN;
 	object->kind = KIND_DREAMLAND_BOSS_BALLS;
 	object->animation = ANIMATION_RESTART | 5;
@@ -346,7 +492,7 @@ static void dreamland_boss_chain_set_links(struct object *object)
    one before, held by the base's holder; with no room for the head the chain is not made. */
 void dreamland_boss_chain_setup(struct object *object)
 {
-	vector_object_setup(object, dreamland_boss_chain_object_setup);
+	start_object_from_setup(object, dreamland_boss_chain_object_setup);
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->flags = OBJECT_HIDDEN;
 	object->enemy_class = -1;
@@ -362,7 +508,7 @@ void dreamland_boss_chain_setup(struct object *object)
 	set_previous_link(object, target_of(object));
 	set_chain_base(object, object);
 	struct object *piece;
-	if (!vector_find_free_slot(2, &piece))
+	if (!take_free_object(&piece, 2))
 	{
 		object->flags = OBJECT_FREE;
 		return;
@@ -430,7 +576,7 @@ void dreamland_boss_chain_stay_at_holder(struct object *object)
    dreamland_boss_chain_links. */
 void dreamland_boss_chain_link_setup(struct object *object)
 {
-	vector_object_setup(object, dreamland_boss_chain_object_setup);
+	start_object_from_setup(object, dreamland_boss_chain_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->enemy_class = -1;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
@@ -478,7 +624,7 @@ void dreamland_boss_chain_link_follow(struct object *object)
 /* Sets the chain's head up on its idle path (dreamland_boss_first_lash_path), out of the enemy count. */
 void dreamland_boss_chain_head_setup(struct object *object)
 {
-	vector_object_setup(object, dreamland_boss_chain_head_object_setup);
+	start_object_from_setup(object, dreamland_boss_chain_head_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->enemy_class = -1;
@@ -559,7 +705,7 @@ void dreamland_boss_chain_head_lash(struct object *object)
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->attributes |= OBJECT_OWN_COLOUR | 3;
 		object->animation_flags = ANIMATION_DRAW_NOW;
-		vector_queue_sound(SOUND_BOSS_CRIES);
+		queue_sound(SOUND_BOSS_CRIES);
 		object->state++;
 	}
 	dreamland_boss_chain_head_follow_path(object);
@@ -570,7 +716,7 @@ void dreamland_boss_chain_head_lash(struct object *object)
 void dreamland_boss_chain_head_withdraw(struct object *object)
 {
 	if (object->dreamland_boss_chain_head.lash_time == object->dreamland_boss_chain_head.sound_time)
-		vector_queue_sound(SOUND_SWING);
+		queue_sound(SOUND_SWING);
 	if (--object->dreamland_boss_chain_head.lash_time == 0)
 	{
 		object->flags = OBJECT_SHOWN;

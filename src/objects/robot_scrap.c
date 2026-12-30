@@ -11,6 +11,48 @@
  */
 #include "game.h"
 
+/* Runs the scrap the beaten robot leaves on the floor by its step: it lies there, can be carried, thrown
+   or dropped, and bursts when it hits something or lands; removed off screen. */
+void robot_scrap_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case ROBOT_SCRAP_SETUP:
+		robot_scrap_setup(object);
+		break;
+	case ROBOT_SCRAP_LIE:
+	case ROBOT_SCRAP_LIE_2:
+		robot_scrap_lie();
+		break;
+	case ROBOT_SCRAP_PICK_UP:
+		robot_scrap_pick_up(object);
+		break;
+	case ROBOT_SCRAP_THROW:
+		robot_scrap_throw(object);
+		break;
+	case ROBOT_SCRAP_FLY:
+		robot_scrap_fly(object);
+		break;
+	case ROBOT_SCRAP_DROP:
+		robot_scrap_drop(object);
+		break;
+	case ROBOT_SCRAP_DROP_LAND:
+		robot_scrap_drop_land(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_HURT & 0x7F:
+		robot_scrap_burst(object);
+		break;
+	}
+	if (!(object->state & 0x80) && object->state > ROBOT_SCRAP_LIE_2)
+	{
+		object_take_special_hit(object);
+		robot_scrap_check_hit(object);
+	}
+	robot_scrap_keep_on_floor(object);
+	remove_off_screen(object, false);
+}
+
 /* While the scrap flies (step 5), sends it into its burst (step FF) when it hits something. */
 void robot_scrap_check_hit(struct object *object)
 {
@@ -52,7 +94,7 @@ void robot_scrap_remove(struct object *object)
 /* Sets the scrap up with the animation its parameter picks, lying where it is. */
 void robot_scrap_setup(struct object *object)
 {
-	vector_object_setup(object, robot_piece_object_setup);
+	start_object_from_setup(object, robot_piece_object_setup);
 	object->animation = object->parameter | ANIMATION_RESTART;
 	object->robot_scrap.lying++;
 	object->state++;
@@ -78,7 +120,7 @@ void robot_scrap_throw(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->carried = false;
 	object->animation = (object->animation + 1) | ANIMATION_RESTART;
-	vector_set_hit_box(object, robot_scrap_throw_box);
+	set_hit_box(object, robot_scrap_throw_box);
 	object->state++;
 	face_movement(object);
 	robot_scrap_fly(object);
@@ -95,7 +137,7 @@ void robot_scrap_drop(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->z_speed = PIXELS(8);
-	uint8_t floor_value = vector_floor_at_offset(object, 0);
+	uint8_t floor_value = floor_at_offset(object, 0);
 	LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
 	object->animation = (object->animation + 1) | ANIMATION_RESTART;
 	object->state++;
@@ -104,7 +146,7 @@ void robot_scrap_drop(struct object *object)
 /* Pulls the dropped scrap down; it bursts when it lands. */
 void robot_scrap_drop_land(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
 		object->state = OBJECT_HURT;
 		object->action = 0;

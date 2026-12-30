@@ -195,7 +195,7 @@ void car_doors_run(struct object *object, uint8_t state)
 /* Sets the kid in sunglasses up, shown, at its first priority, and goes on to wait for the scroll. */
 void kid_in_sunglasses_start(struct object *object)
 {
-	vector_object_setup(object, kid_in_sunglasses_setup);
+	start_object_from_setup(object, kid_in_sunglasses_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	object->state++;
@@ -229,7 +229,7 @@ void kid_in_sunglasses_turn_away(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	vector_set_speed_by_direction(object, (TURN * 29) / 32, WALK_PIXELS(3));
+	set_speeds_from_direction(object, (TURN * 29) / 32, WALK_PIXELS(3));
 	object->animation = ANIMATION_RESTART | 1;
 	object->state++;
 }
@@ -237,7 +237,7 @@ void kid_in_sunglasses_turn_away(struct object *object)
 /* Waits until it stands on a floor of height 0, then takes the second priority. */
 void kid_in_sunglasses_wait_for_floor(struct object *object)
 {
-	uint8_t cell = vector_floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 
 	if ((cell & 0x80) || (cell & 0xF))
 		return;
@@ -313,7 +313,7 @@ void kid_in_sunglasses_dash_left(struct object *object)
 /* Sets the car up from its setup record and shows it. */
 void car_doors_start(struct object *object)
 {
-	vector_object_setup(object, car_doors_setup);
+	start_object_from_setup(object, car_doors_setup);
 	object->flags = OBJECT_SHOWN;
 	object->state++;
 }
@@ -339,7 +339,7 @@ void car_doors_wait(struct object *object)
 void car_doors_open(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	object->animation = ANIMATION_RESTART | 10;
 	object->timer = 16;
 	object->state++;
@@ -397,7 +397,7 @@ void car_doors_let_out_enemies(struct object *object)
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->car_doors.spawned++;
-			vector_spawn_child(object, DATA_AT(struct child_object, record));
+			spawn_child_object(object, DATA_AT(struct child_object, record));
 		}
 		record += 8;
 	}
@@ -412,7 +412,7 @@ void car_doors_close(struct object *object)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->timer = object->car_doors.spawned;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	object->animation = ANIMATION_RESTART | 12;
 	object->state++;
 }
@@ -452,7 +452,7 @@ void car_doors_idle(void)
    which list it lets out. */
 void door_glass_start(struct object *object)
 {
-	vector_object_setup(object, door_glass_setup);
+	start_object_from_setup(object, door_glass_setup);
 	object->flags = OBJECT_SHOWN;
 	const struct door_opening *opening = &door_glass_openings[object->door.spawn_list];
 	object->door.open_x = opening->x;
@@ -466,7 +466,7 @@ void door_glass_open(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->attack = HIT_FLING;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	object->animation = ANIMATION_RESTART | 10;
 	object->state++;
 }
@@ -492,7 +492,7 @@ void door_glass_close(struct object *object)
    list it lets out. */
 void door_shop_start(struct object *object)
 {
-	vector_object_setup(object, door_shop_setup);
+	start_object_from_setup(object, door_shop_setup);
 	object->flags = OBJECT_SHOWN;
 	const struct door_opening *opening = &door_shop_openings[object->door.spawn_list];
 	object->door.open_x = opening->x;
@@ -509,7 +509,7 @@ void door_shop_open(struct object *object)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->attack = HIT_FLING;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	object->kind = KIND_POLICE_CAR_AND_DOORS;
 	object->animation = ANIMATION_RESTART | 21;
 	object->attributes = (object->attributes & OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | 3;
@@ -534,7 +534,7 @@ void door_shop_let_out_enemies(struct object *object)
    out. */
 void door_street_start(struct object *object)
 {
-	vector_object_setup(object, door_street_setup);
+	start_object_from_setup(object, door_street_setup);
 	object->flags = OBJECT_SHOWN;
 	const struct door_opening *opening = &door_street_openings[object->door.spawn_list];
 	object->door.open_x = opening->x;
@@ -555,7 +555,7 @@ void door_street_open(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->attack = HIT_FLING;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	object->animation = ANIMATION_RESTART | 15;
 	object->state++;
 }
@@ -594,7 +594,7 @@ void door_let_out_list(struct object *object, const uint8_t **lists)
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->door.spawned++;
-			vector_spawn_child(object, DATA_AT(struct child_object, record));
+			spawn_child_object(object, DATA_AT(struct child_object, record));
 		}
 		record += 8;
 		fewest_players = *record;

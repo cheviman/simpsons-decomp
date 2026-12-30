@@ -11,10 +11,57 @@
  */
 #include "game.h"
 
+/* Runs the bluebird, a small creature that comes in or is launched from the shaking scenery and runs
+   off. */
+void bluebird_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BLUEBIRD_START:
+		bluebird_start(object);
+		break;
+	case BLUEBIRD_ENTER:
+		bluebird_enter(object);
+		break;
+	case BLUEBIRD_LAND:
+		bluebird_land(object);
+		break;
+	case BLUEBIRD_SIT:
+		bluebird_sit(object);
+		break;
+	case BLUEBIRD_SIT_FOR_TIME:
+		bluebird_sit_for_time(object);
+		break;
+	case BLUEBIRD_JUMP:
+		bluebird_jump(object);
+		break;
+	case BLUEBIRD_RUN_OFF:
+		bluebird_run_off(object);
+		break;
+	case BLUEBIRD_SPEED_UP:
+		bluebird_speed_up(object);
+		break;
+	case BLUEBIRD_WAIT_LAUNCH:
+		bluebird_wait_launch(object);
+		break;
+	case BLUEBIRD_LAUNCH_FLY:
+		bluebird_launch_fly(object);
+		break;
+	case BLUEBIRD_SIT_ON_SCENERY:
+		bluebird_sit_on_scenery(object);
+		break;
+	}
+	if (object->state == BLUEBIRD_SPEED_UP && object->flags != OBJECT_FREE)
+	{
+		if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
+			object->flags = OBJECT_FREE;
+	}
+}
+
 /* Sets the creature up by its spawn's state: coming in, sitting still, or hidden on the shaking scenery. */
 void bluebird_start(struct object *object)
 {
-	vector_object_setup(object, bluebird_setup);
+	start_object_from_setup(object, bluebird_setup);
 	object->shadow_player = 2;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	uint8_t parameter = object->parameter;
@@ -58,7 +105,7 @@ void bluebird_enter(struct object *object)
 /* Takes the height of the floor under it. */
 void bluebird_take_floor(struct object *object)
 {
-	uint8_t floor_value = vector_floor_at_offset(object, 0);
+	uint8_t floor_value = floor_at_offset(object, 0);
 
 	if (!(floor_value & 0x80))
 		LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
@@ -68,7 +115,7 @@ void bluebird_take_floor(struct object *object)
 void bluebird_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->animation = ANIMATION_RESTART | 1;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;

@@ -93,7 +93,7 @@ void hurry_up_timer(void)
 	if (ram.hurry_up_frames < 256)
 		return;
 	struct object *hurry_object;
-	vector_find_free_slot(2, &hurry_object);
+	take_free_object(&hurry_object, 2);
 	set_hurry_up_object(hurry_object);
 	ram.hurry_up_out = true;
 	hurry_object->type = 8;

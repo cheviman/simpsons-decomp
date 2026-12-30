@@ -11,12 +11,96 @@
  */
 #include "game.h"
 
+/* Runs a gorilla (stage 5) by its step: its setup, its way in, then the shared enemy steps; checks its
+   hits and removes it off screen. */
+void gorilla_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case GORILLA_SETUP:
+		gorilla_setup(object);
+		break;
+	case GORILLA_COME_IN:
+		gorilla_come_in(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The gorilla's close attack (action 26) by its step: a blow on the animation's marked frame. */
+void gorilla_punch_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case GORILLA_PUNCH_START:
+		gorilla_punch_start(object);
+		return;
+	case GORILLA_PUNCH_HIT:
+		gorilla_punch_hit(object);
+		return;
+	case GORILLA_PUNCH_END:
+		gorilla_punch_end(object);
+		return;
+	case ENEMY_END_ACTION_WITH_ANIMATION:
+		enemy_end_action_with_animation(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The gorilla leaps at the player, step by step, at a speed from gorilla_leap_speeds by the stage's
+   difficulty. */
+void gorilla_leap_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case GORILLA_LEAP_TAKE_OFF:
+		gorilla_leap_take_off(object);
+		return;
+	case GORILLA_LEAP_RISE:
+		gorilla_leap_rise(object);
+		return;
+	case GORILLA_LEAP_FALL:
+		gorilla_leap_fall(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The gorilla's action 35 by its step: it backs away from the player for 32 frames. */
+void gorilla_back_off_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case GORILLA_BACK_OFF_START:
+		gorilla_back_off_start(object);
+		return;
+	case GORILLA_BACK_OFF_END:
+		gorilla_back_off_end(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets the gorilla up with its behaviour gorilla_behaviour, turned to its player: state 0 joins the
    fight at once, the others come in first, out of the enemy count. */
 void gorilla_setup(struct object *object)
 {
-	vector_object_setup(object, gorilla_object_setup);
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	start_object_from_setup(object, gorilla_object_setup);
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->gorilla.vanishes = 1;
 	object->behaviour = data_place(gorilla_behaviour);
 	if (enemy_start_fighting(object))
@@ -106,7 +190,7 @@ void gorilla_step_forward(struct object *object)
    counts it as an enemy and lets it fight. */
 void gorilla_reach_floor(struct object *object)
 {
-	if (((vector_floor_at_offset(object, 0) & 0xF) << 3) == (uint8_t)object->floor_z)
+	if (((floor_at_offset(object, 0) & 0xF) << 3) == (uint8_t)object->floor_z)
 	{
 		object->parameter = 0;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -181,13 +265,13 @@ void gorilla_punch_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, gorilla_punch_hit_box);
+	set_hit_box(object, gorilla_punch_hit_box);
 }
 
 /* Gives the gorilla back its plain hit box and ends the action when the blow ends. */
 void gorilla_punch_end(struct object *object)
 {
-	vector_set_hit_box(object, gorilla_body_box);
+	set_hit_box(object, gorilla_body_box);
 	object->action_step++;
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
@@ -213,7 +297,7 @@ void gorilla_leap_take_off(struct object *object)
 void gorilla_leap_rise(struct object *object)
 {
 	object->z_speed -= PIXELS(3) / 16;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		gorilla_leap_land(object);
 		return;
@@ -221,14 +305,14 @@ void gorilla_leap_rise(struct object *object)
 	if (--object->timer != 0)
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, gorilla_leap_rise_box);
+	set_hit_box(object, gorilla_leap_rise_box);
 }
 
 /* Pulls the gorilla down until it lands. */
 void gorilla_leap_fall(struct object *object)
 {
 	object->z_speed -= PIXELS(3) / 16;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
 	gorilla_leap_land(object);
 }
@@ -237,7 +321,7 @@ void gorilla_leap_fall(struct object *object)
 void gorilla_leap_land(struct object *object)
 {
 	object->x_speed = 0;
-	vector_set_hit_box(object, gorilla_body_box);
+	set_hit_box(object, gorilla_body_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }

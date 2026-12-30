@@ -1,6 +1,6 @@
 /**
  *    Name:        bonus/balloon.c
- *    Description: the bank's jump table, then bonus 1: blow up the balloon (the step after stage 1)
+ *    Description: bonus 1: blow up the balloon (the step after stage 1)
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -323,7 +323,7 @@ void bonus_1_contest_play(void)
 /* The first bonus's contest: starts its music. */
 void bonus_1_start_music(void)
 {
-	vector_queue_sound_unless_attract(SONG_BONUS_1);
+	queue_sound_unless_attract(SONG_BONUS_1);
 	ram.scene_substate++;
 }
 
@@ -390,7 +390,7 @@ void bonus_1_finish(uint8_t step_offset_and_b)
 /* The first bonus's end: starts the results' music. */
 void bonus_1_finish_music(void)
 {
-	vector_queue_sound_unless_attract(SONG_BONUS_END);
+	queue_sound_unless_attract(SONG_BONUS_END);
 	ram.scene_substate++;
 }
 
@@ -455,7 +455,7 @@ void bonus_1_top_up_balloons(void)
 	}
 	if (!ram.balloons_growing)
 	{
-		vector_queue_sound(SONG_AFTER_BONUS_1);
+		queue_sound(SONG_AFTER_BONUS_1);
 		ram.scene_substate++;
 	}
 	bonus_1_press_sound();
@@ -769,7 +769,7 @@ void bonus_1_popped(struct object *object)
 /* The first bonus: the balloon pops with its sound and the player falls. */
 void bonus_1_pop(struct object *object)
 {
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 	object->kind = KIND_FIREMAN_GOON;
 	object->animation = ANIMATION_RESTART | 19;
 	object->z_speed = 0;
@@ -783,7 +783,7 @@ void bonus_1_pop(struct object *object)
 /* Bonus 1: the popped balloon's player falls to the floor and lands. */
 void bonus_1_fall(struct object *object)
 {
-	if (vector_apply_gravity(flyer_of(object)))
+	if (apply_gravity(flyer_of(object)))
 	{
 		flyer_of(object)->animation = ANIMATION_RESTART | 14;
 		object->bonus_1.lie_time = 96;
@@ -1054,7 +1054,7 @@ void bonus_1_press_sound(void)
 	if ((presses & 0x3F) && ram.bonus_1_press_sound_frames > 32)
 	{
 		ram.bonus_1_press_sound_frames = 0;
-		vector_queue_sound(SOUND_BONUS_1_BLOW);
+		queue_sound(SOUND_BONUS_1_BLOW);
 	}
 }
 
@@ -1220,7 +1220,7 @@ void bonus_title_show(uint8_t bonus_number)
 	bonus_number += 26;
 	struct object *title = bonus_put_placement(NULL, bonus_number);
 	title->flags = OBJECT_SHOWN;
-	vector_queue_sound(bonus_intro_sounds[bonus_index & 0x7F]);
+	queue_sound(bonus_intro_sounds[bonus_index & 0x7F]);
 	ram.bonus_title_step++;
 }
 

@@ -11,6 +11,66 @@
  */
 #include "game.h"
 
+/* Runs a knight of stage 6: its setup, its way in and the shared enemy steps; beaten while in its first
+   form, it falls instead of dying. */
+void knight_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case KNIGHT_SETUP:
+		knight_setup(object);
+		break;
+	case KNIGHT_COME_IN:
+		knight_come_in(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	case KNIGHT_LOSE_FIRST_FORM & 0x7F:
+		knight_lose_first_form(object);
+		break;
+	}
+	if (!object->knight.first_form || object->vitality != 0 || (object->state & 0x80))
+	{
+		enemy_check_hit(object);
+		enemy_remove_off_screen(object);
+		return;
+	}
+	set_hit_box(object, knight_body_box);
+	queue_sound(SOUND_HIT);
+	object->flags = OBJECT_SHOWN;
+	object->state = KNIGHT_LOSE_FIRST_FORM;
+	object->action_step = 0;
+	enemy_remove_off_screen(object);
+}
+
+/* The knight's attack by its step: a blow on the animation's marked frame. */
+void knight_strike_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case KNIGHT_STRIKE_START:
+		knight_strike_start(object);
+		return;
+	case KNIGHT_STRIKE_HIT:
+		knight_strike_hit(object);
+		return;
+	case KNIGHT_STRIKE_END:
+		knight_strike_end(object);
+		return;
+	}
+	unreachable();
+}
+
 /* The knight beaten in its first form, by its action_step: it falls and comes back as its fighting kind. */
 void knight_lose_first_form(struct object *object)
 {
@@ -31,12 +91,12 @@ void knight_fall(struct object *object)
 {
 	object->x_speed = 0;
 	object->y_speed = 0;
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
-	vector_spawn_child(object, knight_fall_child);
+	spawn_child_object(object, knight_fall_child);
 	object->animation = ANIMATION_RESTART | 8;
 	object->action_step++;
-	vector_enemy_leave_side(object, target_of(object));
+	enemy_leave_side_if_holding(object, target_of(object));
 }
 
 /* When that animation ends, the knight takes its fighting kind (fighting_kind) with one vitality point
@@ -62,7 +122,7 @@ void knight_get_up(struct object *object)
    once. */
 void knight_setup(struct object *object)
 {
-	vector_object_setup(object, knight_object_setup);
+	start_object_from_setup(object, knight_object_setup);
 	object->knight.vanishes = 1;
 	object->knight.first_form++;
 	object->behaviour = data_place(knight_behaviour);
@@ -144,7 +204,7 @@ static bool knight_waits_to_jump_in(struct object *object)
 {
 	if (--object->timer != 0)
 		return true;
-	vector_queue_sound(SOUND_FALL);
+	queue_sound(SOUND_FALL);
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
 	object->zoom_x = NORMAL_SIZE * 2;
 	object->zoom_y = NORMAL_SIZE * 2;
@@ -179,9 +239,9 @@ void knight_jump_rise(struct object *object)
 static void knight_fall_to_fight(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
-	vector_queue_sound(SOUND_THUD);
+	queue_sound(SOUND_THUD);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -276,7 +336,7 @@ void knight_leap_rise(struct object *object)
 	object->z_speed -= PIXELS(1) / 16;
 	if (object->z_speed >= 0)
 		return;
-	vector_queue_sound(SOUND_THUD);
+	queue_sound(SOUND_THUD);
 	object->y_speed = -PIXELS(1) / 2;
 	object->attributes = OBJECT_PRIORITY_1;
 	object->action_step++;
@@ -304,7 +364,7 @@ void knight_strike_hit(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	vector_set_hit_box(object, knight_strike_hit_box);
+	set_hit_box(object, knight_strike_hit_box);
 	object->action_step++;
 	knight_strike_end(object);
 }
@@ -314,7 +374,7 @@ void knight_strike_end(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	vector_set_hit_box(object, knight_body_box);
+	set_hit_box(object, knight_body_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }

@@ -50,8 +50,9 @@ static void name_entry_find_places(void)
 	{
 		const struct name_entry_player *player_record = DATA_OF(ENDING_DATA, struct name_entry_player, name_entry_player_records[ranked->player]);
 		struct name_entry_slot *no_place_entry = NAME_ENTRY_SLOT_NUMBER(ranked->player);
-		uint8_t place = vector_high_score_rank(name_entry_player_score_of(player_record)->value);
 
+		high_score_rank(name_entry_player_score_of(player_record)->value);
+		uint8_t place = ram.high_score_place_found;
 		place += ram.players_ranked;
 		if (place > 9)
 		{
@@ -168,7 +169,7 @@ bool name_entry_type_initials(void)
 	if (timer == 1792)
 		return name_entry_save();
 	if (timer == 1728)
-		vector_queue_sound_always(0xFD00);
+		queue_sound_always(0xFD00);
 	if (timer <= 1408)
 	{
 		struct object *object = OBJECT_NUMBER(8);
@@ -214,7 +215,7 @@ bool name_entry_linger(void)
 	if (++ram.name_entry_time == 256)
 		return name_entry_save();
 	if (ram.name_entry_time == 192)
-		vector_queue_sound_always(0xFD00);
+		queue_sound_always(0xFD00);
 	return false;
 }
 
@@ -233,7 +234,7 @@ bool name_entry_save(void)
 			ram.new_high_score = (initials_at->initial_1 << 8) | initials_at->initial_2;
 			ram.new_high_score_initial_3 = initials_at->initial_3;
 			ram.new_high_score_points = name_entry_player_score_of(name_entry_player)->value;
-			vector_insert_high_score(ranked->place);
+			insert_high_score(ranked->place);
 		}
 		ranked = AFTER(ranked, 1);
 	}
@@ -286,7 +287,7 @@ void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry
 	if ((name_entry_player_controls_pressed_of(player_record)->value & 2) || (name_entry_player_repeat_wait_of(player_record)->value == 0 && (name_entry_player_controls_held_of(player_record)->value & 2)))
 	{
 		name_entry_player_repeat_wait_of(player_record)->value = 15;
-		vector_queue_sound_always(0x4500);
+		queue_sound_always(0x4500);
 		struct byte_variable *letter_at = AFTER(BYTE_VARIABLE(player_record->initials), entry->initial);
 		if (++letter_at->value > 0x62)
 			letter_at->value = 0x40;
@@ -294,14 +295,14 @@ void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry
 	if ((name_entry_player_controls_pressed_of(player_record)->value & 1) || (name_entry_player_repeat_wait_of(player_record)->value == 0 && (name_entry_player_controls_held_of(player_record)->value & 1)))
 	{
 		name_entry_player_repeat_wait_of(player_record)->value = 15;
-		vector_queue_sound_always(0x4500);
+		queue_sound_always(0x4500);
 		struct byte_variable *letter_at = AFTER(BYTE_VARIABLE(player_record->initials), entry->initial);
 		if (--letter_at->value < 0x40)
 			letter_at->value = 0x62;
 	}
 	if (name_entry_player_controls_pressed_of(player_record)->value & BUTTONS_ATTACK_JUMP)
 	{
-		vector_queue_sound_always(0x4400);
+		queue_sound_always(0x4400);
 		int8_t initial = entry->initial;
 		if (initial == 2)
 			entry->place = 0xFF;

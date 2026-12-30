@@ -11,6 +11,50 @@
  */
 #include "game.h"
 
+/* On a new special attack, credits the player who hit an enemy, gives them its points and sends the
+   object to its hit state, or its defeated state with no vitality left, safe from more hits. */
+void object_take_special_hit(struct object *object)
+{
+	if (!(object->flags & OBJECT_WAS_HIT))
+		return;
+	if (object->hit < HIT_FLINCH || object->hit > 0x15)
+		return;
+	if (object->state & 0x80)
+		return;
+	struct object *attacker = hitter_of(object);
+	if ((object->kind & 0x80) && attacker->kind <= KIND_LISA)
+	{
+		attacker->player.blow_landed++;
+		set_object_hit(attacker, object);
+	}
+	object->points = (object->points & ~(POINTS_FOR_NO_ONE | POINTS_PLAYER)) | (attacker->shadow_player & (POINTS_FOR_NO_ONE | POINTS_PLAYER));
+	object->flags = OBJECT_SHOWN;
+	if (object->vitality != 0)
+		object->state = OBJECT_HURT;
+	else
+		object->state = OBJECT_BEATEN;
+	object->action = 0;
+	object->action_step = 0;
+}
+
+/* Checks the object's hit box against the 8 enemies' (list 0) that can be hit; each pair that touches
+   takes the other's damage and attack. */
+void check_hits_with_enemies(struct object *object)
+{
+	object->flags &= ~OBJECT_WAS_HIT;
+	object->hit = HIT_NONE;
+	struct object *other = OBJECT_NUMBER(14);
+	for (ram.hit_check_enemies_left = 8; ram.hit_check_enemies_left != 0; ram.hit_check_enemies_left--)
+	{
+		if (other->flags & OBJECT_HITTABLE)
+		{
+			if (boxes_overlap(object, other))
+				trade_hits(object, other);
+		}
+		other = AFTER(other, 1);
+	}
+}
+
 /* Each frame of play: clears last frame's hits, then checks the players and their partners against the
    enemies, the players against the child objects, the players and partners against list 1's objects, and
    the players against each other. */

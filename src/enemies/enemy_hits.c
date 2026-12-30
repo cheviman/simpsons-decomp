@@ -11,6 +11,46 @@
  */
 #include "game.h"
 
+/* Starts the reaction a hit of kind 11 to 14 calls for: a flinch or a fall, sent flying, or knocked down.
+   True for one of these hits. */
+static bool enemy_react_to_heavy_hit(struct object *object)
+{
+	switch (object->hit & 0x7F)
+	{
+	case HIT_FLINCH:
+	case HIT_FLINCH_HARD:
+		enemy_react_to_hit(object);
+		return true;
+	case HIT_SEND_FLYING:
+		enemy_react_sent_flying(object);
+		return true;
+	case HIT_KNOCK_BACK:
+		enemy_react_knocked_down(object);
+		return true;
+	}
+	return false;
+}
+
+/* The enemies' hit check: a special attack starts the reaction it calls for, or the defeat when the
+   enemy's vitality is gone. */
+void enemy_take_special_hit_or_fall(struct object *object)
+{
+	if (enemy_take_hit(object))
+		return;
+	if (object->vitality == 0)
+	{
+		if (!object->hit_from_behind)
+			object->action = ENEMY_DEFEATED_BACKWARD;
+		else
+			object->action = ENEMY_DEFEATED_FORWARD;
+		object->action_step = 0;
+		return;
+	}
+	if (enemy_react_to_heavy_hit(object))
+		return;
+	unreachable();
+}
+
 /* When a player's attack hits an enemy not going down: credits the player, takes it out of the hit
    checks into its hit reactions, and notes which way it is pushed and who scores; else the caller
    returns at once. */
@@ -48,26 +88,6 @@ void enemy_set_knock_direction(struct object *object, struct object *hitter, boo
 			object->hit_from_behind ^= 0x40;
 	}
 	object->points = (object->points & ~(POINTS_FOR_NO_ONE | POINTS_PLAYER)) | (hitter->shadow_player & (POINTS_FOR_NO_ONE | POINTS_PLAYER));
-}
-
-/* Starts the reaction a hit of kind 11 to 14 calls for: a flinch or a fall, sent flying, or knocked down.
-   True for one of these hits. */
-bool enemy_react_to_heavy_hit(struct object *object)
-{
-	switch (object->hit & 0x7F)
-	{
-	case HIT_FLINCH:
-	case HIT_FLINCH_HARD:
-		enemy_react_to_hit(object);
-		return true;
-	case HIT_SEND_FLYING:
-		enemy_react_sent_flying(object);
-		return true;
-	case HIT_KNOCK_BACK:
-		enemy_react_knocked_down(object);
-		return true;
-	}
-	return false;
 }
 
 /* When the enemy was hit by an attack: takes the hit and, by the kind of hit, makes it flinch or fall,

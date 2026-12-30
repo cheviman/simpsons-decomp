@@ -16,7 +16,7 @@
 void enemy_spin_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -39,7 +39,7 @@ void enemy_spin_backward(struct object *object, uint8_t step)
 		enemy_spin_land(object);
 		break;
 	}
-	vector_stop_at_screen_edges(object);
+	stop_beyond_screen_edge(object);
 }
 
 /* Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start
@@ -47,7 +47,7 @@ void enemy_spin_backward(struct object *object, uint8_t step)
 void enemy_spin_backward_start(struct object *object)
 {
 	object->timer = 32;
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->animation = ANIMATION_RESTART | 23;
 	object->x_speed = -PIXELS(2);
 	object->y_speed = 0;
@@ -87,7 +87,7 @@ void enemy_defeated_forward_start(struct object *object)
 void enemy_defeated_launch(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->z_speed = PIXELS(2);
 	object->y_speed = PIXELS(1);
 	object->timer = 104;
@@ -108,7 +108,7 @@ void enemy_defeated_launch(struct object *object)
 void enemy_defeated_fly(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -116,7 +116,7 @@ void enemy_defeated_fly(struct object *object)
 		object->action_step = 0;
 		return;
 	}
-	if (!(vector_floor_at_offset(object, 0) & 0x80))
+	if (!(floor_at_offset(object, 0) & 0x80))
 		return;
 	if (object->y_speed >= 0)
 		object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
@@ -137,7 +137,7 @@ bool enemy_defeated_shrink(struct object *object)
 	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_FREE;
-		vector_enemy_score_and_release(object);
+		enemy_mark_defeated(object);
 		return true;
 	}
 	if (object->timer < 24)
@@ -148,7 +148,7 @@ bool enemy_defeated_shrink(struct object *object)
 		object->zoom_y = object->zoom_x;
 	}
 	if (object->timer == 64)
-		vector_queue_sound(SOUND_FALL);
+		queue_sound(SOUND_FALL);
 	return false;
 }
 
@@ -206,11 +206,11 @@ bool enemy_pit_fall(struct object *object)
 	if (--object->timer == 0)
 	{
 		object->flags = OBJECT_FREE;
-		vector_enemy_score_and_release(object);
+		enemy_mark_defeated(object);
 		return true;
 	}
 	if (object->timer == 56)
-		vector_queue_sound(SOUND_FALL);
+		queue_sound(SOUND_FALL);
 	int16_t falling_z_speed = object->z_speed - PIXELS(1) / 4;
 	if (falling_z_speed >= 0 || (uint16_t)falling_z_speed >= 0xFC00)
 		object->z_speed = falling_z_speed;

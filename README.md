@@ -14,8 +14,9 @@ you build your own executable, which runs from the assets and opens no ROM.
 ## Status
 
 As of 30-12-2026. The comparisons with the reference below (the 25 scenarios, the runtime's checks) are of the game as it
-was on the arcade's emulated board, video and sound. Its own sound engine, screen, memory and controls, which take that
-board's place, are items of their own, and have not been compiled yet:
+was on the arcade's emulated board, video and sound. Since then its own sound engine, screen, memory and controls took that
+board's place, and the C was written anew by the last passes ("Reading the C"): none of it has been compiled, nor compared
+with the reference, yet. It has been compared with the C before it, function by function and in eleven plays, run in Python:
 
 - [x] ROM set verification (MAME set `simpsons`, 4 Players World, set 1), by CRC32 and SHA-1 of every file
 - [x] A reference: the original programs on MAME's 053248 and Z80 cores, with MAME's K053260 and ymfm's YM2151,
@@ -107,7 +108,7 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): 4,489 of the 4,500. One
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): 4,415 of the 4,426. One
       is the original's own, a jump through a table that holds no code, in a function nothing runs; eight have more than
       one answer, and leave the others at a place they are given; what the C still keeps of the machine's is listed under "Reading the C"
 - [ ] Nothing of the game tries the arcade's board out: the power-on test and the test mode's checks (memories, ROMs, sound
@@ -487,7 +488,6 @@ system/   boot.c         the start: the screen set up, the memory cleared, the m
           inputs.c  jobs.c  eeprom.c  random.c  reset.c   the coin slots, the credits and the controls; the queues
                          of jobs and of sound commands; the settings kept; the random number;
                          clearing a stage's, a game's and the scores' variables
-          jump_table.c   the fixed program's entry points for the banks, an LBRA each
 attract/  sequence.c  intro.c  title.c  warning.c  demo.c  high_scores.c   the attract mode: its scenes until a
                          credit, the opening and the family's profiles, the title, the export warning, the demo, the
                          high score table
@@ -512,9 +512,8 @@ bosses/   wrestler.c  krusty_balloon.c  stage_3_boss.c  football_player.c  bear.
           dreamland_boss_objects.c  stage_7_boss.c  stage_7_boss_helper.c  stage_8_boss.c  burns_robot.c
           burns_robot_parts.c  stage_bosses.c   each stage's boss (1 to 8, then Mr. Burns' robot), its objects, and
                          what the bosses of stages 3, 4 and 5 share
-objects/  object_lists.c  object_setup.c  spawning.c  collisions.c  bank_entries.c   the four object lists'
-                         dispatchers, an object's setup, gravity and landing, the stage's spawns and the free slots,
-                         the hit checks, each object bank's table of handlers
+objects/  object_lists.c  object_setup.c  spawning.c  collisions.c   the four object lists' dispatchers, an object's
+                         setup, gravity and landing, the stage's spawns and the free slots, the hit checks
           items.c  police_car.c  doors.c  obstacles.c  teacup_goon_ride.c  belly_dancer.c  marge_cloud.c  ...
                          the other objects, one a file, named by what they show
 bonus/    balloon.c  wake_up.c  results.c   the two bonus games and their results
@@ -561,7 +560,7 @@ and a file's functions are in the order of their addresses. What the C uses besi
   another's reads that one's fields too.
 - **Data and banks.** The program's data are read by name from the assets: tables, by the number of their entry
   (`goon_hold_animations[i]`), and records, which the C hands on
-  as pointers (`vector_set_hit_box(object, ninja_body_box)`, `const struct hit_box *box`, `const uint8_t *text`;
+  as pointers (`set_hit_box(object, ninja_body_box)`, `const struct hit_box *box`, `const uint8_t *text`;
   `tools/core/decompiler/records.py`). A table of places is a table of pointers, which the loader makes
   (`scroll = layer_scroll_records[main_layer]`; `game_pointer_tables`, in `src/table.c`). An address the program keeps in
   its state becomes a pointer where it is read, and the C says of which data it is, what the original told by the bank of
@@ -581,12 +580,12 @@ and a file's functions are in the order of their addresses. What the C uses besi
   `scroll_layer_a(x, y)`, `set_palette_colour`, `set_layer_depths`, `blank_screen`; and asks for the
   controls, `player_switches(player)`, and the settings, `eeprom_read(cell)`. No register, port nor chip is named
   (`tools/core/decompiler/board_calls.py` turns the original's accesses into those calls, by the profile's rules).
-  The 81 functions that only served the board are kept apart, in `src/board/`, to be read.
+  The 78 functions that only served the board are kept apart, in `src/board/`, to be read.
 - **Numbers with a name.** What a number means is its name where the code that uses it shows it: the sounds, the kinds of
   objects, an object's state, flags and animation, a mode's steps, what an attack does to whom it hits
   (`object->state = OBJECT_HURT`, `case PLAYER_THROW_WEAPON_AWAY:`). They are the enums and defines of `src/ram.h`, from
   `tools/plain_rules/numbers.py` and the names of the handlers the numbers lead to.
-- **The last passes.** Over the C as the machine's code gives it go seventeen more, each for one kind of what the CPU's ways
+- **The last passes.** Over the C as the machine's code gives it go eighteen more, each for one kind of what the CPU's ways
   left in it (`tools/core/decompiler/plainer.py`, the profile's `PLAINER`): `places` (screen positions, settings, objects
   and data the C had as numbers), `fields` (two fields of a byte that the original moves as one word, each by its name),
   `halves` (a variable or parameter that carried two values, as the two of them), `indexes` (tables by the number of the
@@ -595,8 +594,9 @@ and a file's functions are in the order of their addresses. What the C uses besi
   alone, `LOW_BYTE(object->floor_z) = height;`), `results` (what a function hands back is its result, not a place it is
   given to write), `flags` (what is only true or false is a `bool`), `links` (a record that leads to another one, above),
   `board` (a cell drawn and not its two halves, `draw_tile(place, tile, colour)`; records cleared and copied by their
-  fields), `units` (a number in what it counts: 60 frames, `PIXELS(3) / 2`, a heading), `repeated` (the same code written
-  several times, once, and the long functions in their parts), `literals` (`0`, not `0u`, where C gives the same value) and
+  fields), `units` (a number in what it counts: 60 frames, `PIXELS(3) / 2`, a heading), `direct` (a call goes to the function
+  itself, where the original went through a table of jumps to get to another bank), `repeated` (the same code written several
+  times, once, and the long functions in their parts), `literals` (`0`, not `0u`, where C gives the same value) and
   `declared` (each variable where it is first set, and none for a value used once).
 - **Registers.** Everything a function keeps in registers is a parameter, a result or a local, named by
   `symbols.txt` or by what it holds (the object a handler runs on is `object`, a player's record `player`). What
@@ -680,12 +680,14 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   of the board (`board_registers`: 0).
 - 490 casts, 299 of them in the game's own code; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
+- 107 functions that only call another one with their own arguments (`only_calls`), most of them the steps of a table where the original
+  goes straight to a routine others share (`stage_1_opening`, which is `stage_opening`), each with the name of its step.
 - 178 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs): the original would jump to 0000, and the game
   stops there.
 
-With nothing of all that but the copies and the casts, 4,425 of the 4,500 functions (98.3 %) and 99.8 % of the lines of
-code; with nothing but the fields at once and the parts changed in place, 4,489. The 81 functions of
+With nothing of all that but the copies and the casts, 4,351 of the 4,426 functions (98.3 %) and 99.8 % of the lines of
+code; with nothing but the fields at once and the parts changed in place, 4,415. The 78 functions of
 `src/board/` are not counted.
 
 ## How the port works

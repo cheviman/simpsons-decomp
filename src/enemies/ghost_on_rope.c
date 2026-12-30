@@ -11,6 +11,41 @@
  */
 #include "game.h"
 
+/* Runs the ghost on a rope of stage 3: it hangs out of sight, drops on a player who comes near and
+   climbs back up; when hit it falls. */
+void ghost_on_rope_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case GHOST_ON_ROPE_SETUP:
+		ghost_on_rope_setup(object);
+		break;
+	case GHOST_ON_ROPE_WAIT_MODE:
+		ghost_on_rope_wait_mode(object);
+		break;
+	case GHOST_ON_ROPE_WATCH:
+		ghost_on_rope_watch(object);
+		break;
+	case GHOST_ON_ROPE_DROP:
+		ghost_on_rope_drop(object);
+		break;
+	case GHOST_ON_ROPE_HANG:
+		ghost_on_rope_hang(object);
+		break;
+	case GHOST_ON_ROPE_CLIMB:
+		ghost_on_rope_climb(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+		ghost_on_rope_fall(object);
+		break;
+	case OBJECT_HURT & 0x7F:
+		ghost_on_rope_hurt(object);
+		break;
+	}
+	object_take_special_hit(object);
+	enemy_remove_off_screen(object);
+}
+
 /* The hit on the ghost on a rope, by its action_step: it shakes, then falls. */
 void ghost_on_rope_hurt(struct object *object)
 {
@@ -33,7 +68,7 @@ void ghost_on_rope_hurt_start(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->timer = 8;
 	object->action_step++;
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 }
 
 /* Flashes the hit object for 8 frames, then lets it fall (step FE). */
@@ -54,18 +89,18 @@ void ghost_on_rope_hurt_flash(struct object *object)
    and the knocked-down animation), left one vitality point. */
 void ghost_on_rope_fall(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->entrance_pending = 0;
 	object->x_speed = 0;
 	object->z_speed = 0;
 	object->shadow_player = 0;
 	object->enemy_class = ENEMY_CLASS_NONE;
-	struct object *nearest_player = vector_choose_nearest_player(object);
-	vector_queue_sound(SOUND_BURST);
-	vector_measure_target(object, nearest_player);
+	struct object *nearest_player = enemy_target_nearest_player(object);
+	queue_sound(SOUND_BURST);
+	enemy_look_at_target(object, nearest_player);
 	spawn_fireman_goon_effect(object);
-	vector_enemy_hurt_become_goon(object);
+	enemy_hurt_become_goon(object);
 	object->vitality = 1;
 }
 
@@ -73,7 +108,7 @@ void ghost_on_rope_fall(struct object *object)
    ghost_on_rope_drop_starts, keeping its place along the stage in stage_x. */
 void ghost_on_rope_setup(struct object *object)
 {
-	vector_object_setup(object, ghost_on_rope_object_setup);
+	start_object_from_setup(object, ghost_on_rope_object_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->box_depth = 16;
 	object->shadow_player = 1;
@@ -107,7 +142,7 @@ void ghost_on_rope_watch(struct object *object)
 {
 	if (ram.frame_count & 3)
 		return;
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	if (object->target_dx >= 64 || object->target_dy >= 64)
 		return;
 	object->animation_flags = ANIMATION_DRAW_NOW;
@@ -115,9 +150,9 @@ void ghost_on_rope_watch(struct object *object)
 	object->x = object->ghost_on_rope.stage_x - ram.camera_x + object->ghost_on_rope.drop_x_offset;
 	object->ghost_on_rope.drop_x_offset = -object->ghost_on_rope.drop_x_offset;
 	object->z_speed = -PIXELS(2);
-	vector_queue_sound(SOUND_GHOST_DROPS);
+	queue_sound(SOUND_GHOST_DROPS);
 	object->state++;
-	vector_face_direction(object);
+	enemy_face_target(object);
 }
 
 /* When it has dropped near the ground, stops it there for a random 8 to 39 frames with its attacking hit
@@ -129,10 +164,10 @@ void ghost_on_rope_drop(struct object *object)
 	object->timer = (ram.random_number & 0x1F) + 8;
 	object->z_speed = 0;
 	object->animation = ANIMATION_RESTART;
-	vector_set_hit_box(object, ghost_on_rope_drop_box);
+	set_hit_box(object, ghost_on_rope_drop_box);
 	object->state++;
-	vector_measure_target(object, vector_choose_nearest_player(object));
-	vector_face_direction(object);
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
+	enemy_face_target(object);
 }
 
 /* Counts its time down at the bottom, then sends it climbing back up with its plain hit box. */
@@ -140,7 +175,7 @@ void ghost_on_rope_hang(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	vector_set_hit_box(object, ghost_on_rope_body_box);
+	set_hit_box(object, ghost_on_rope_body_box);
 	object->animation = ANIMATION_RESTART | 1;
 	object->x_speed = 0;
 	object->z_speed = PIXELS(2);

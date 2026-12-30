@@ -2977,9 +2977,47 @@ scoped object boss_shade 56 full_vitality u8
 
 # ======== files ========
 # Replace the provisional lines 078000 unsorted/fixed_3C, 0791D8 unsorted/fixed_3C and 07E000 unsorted/fixed_3F
-# (0786CE system/boot and 078F43 system/interrupts stay). The jump table's entries come first in the fixed program,
-# each a routine or a jump to one: they stay together, as the original's table of entry points for the banks.
-078000  file  system/jump_table    # the fixed program's entry points for the banks (an LBRA each) and the routines the decompiler folded into them
+# (0786CE system/boot and 078F43 system/interrupts stay). Each bank starts with a table of jumps, the way
+# in from the other banks: a routine the decompiler folded into its entry goes to the file of what it does, and an entry that is
+# only a jump is no function of the C (tools/plain_rules/direct.py: its callers call where it goes).
+078000  file  objects/collisions    # the hit checks: the players against the enemies, the child objects, list 1's objects and each other
+078596  file  system/jump_table    # the fixed program's entry points for the banks that only the board's own checks use
+07859C  file  engine/directions    # speeds from a direction, the sine tables, the direction from one object to another
+07859F  file  system/jump_table
+0785C6  file  engine/directions
+0785C9  file  system/jump_table
+0785EA  file  video/text    # the text printers: the game's texts, texts at an address, hex digits
+0785ED  file  system/jump_table
+0785F0  file  objects/fireman_goon_effect    # an object that shows kind 90's animation 11 once
+0785F3  file  system/jump_table
+0785FC  file  enemies/enemy_states
+0785FF  file  engine/objects    # clearing the objects' slots, all of them or a list's
+078602  file  enemies/enemy_states
+078605  file  system/jump_table
+078608  file  test_mode/rom_check    # the ROM check page
+078614  file  system/jump_table
+07862F  file  objects/spawning    # the stage's spawns by the scroll, the free-slot search, child objects, the enemy limit
+078632  file  engine/floor    # the floor map (work RAM 4000): the cell under an object or where its speeds take it
+078638  file  system/jump_table
+07864A  file  objects/object_setup    # an object's setup and hit box, gravity and landing, the screen's edges
+07864D  file  engine/floor
+078653  file  system/jump_table
+07865C  file  enemies/hurt    # the hit reaction of the enemies with their own hit animations, and the plain goon they turn into
+078662  file  system/jump_table
+078674  file  objects/collisions
+078677  file  system/jump_table
+078683  file  objects/object_setup
+078686  file  engine/directions
+078689  file  system/jump_table
+0786A7  file  video/text
+0786AA  file  system/jump_table
+0786B3  file  video/sprites    # the sprite engine: the objects' animations, their moves, the depth sort and their sprites
+0786B6  file  system/jump_table
+0786B9  file  enemies/enemy_hits    # an enemy taking a hit, the reaction it starts, letting go of its target
+0786BC  file  system/jump_table
+0786BF  file  bosses/stage_bosses
+0786C2  file  system/jump_table
+0786C8  file  video/text
 0791D8  file  system/inputs    # the coin slots, the credits and the players' controls, read at each frame
 079269  file  video/clear    # clearing the three tile layers and the sprites
 079311  file  video/text    # the text printers: the game's texts, texts at an address, hex digits
@@ -5894,7 +5932,7 @@ scoped object enemy 3D way_round u8
 # balloon (type 29 of the 4D40 list: F54C/F4F4 entry 29 -> 02000F); then bonus 1 (the balloon bonus: each player's
 # balloon grows with its presses, 02034A, zoom fields 29/2B into 0A/0B; kind_0E.png's "Blow up your balloon and go
 # after Maggie!")
-020000  file  bonus/balloon    # the bank's jump table, then bonus 1: blow up the balloon (the step after stage 1)
+020000  file  bonus/balloon    # bonus 1: blow up the balloon (the step after stage 1)
 
 # 07A748 (bonus 1's step, after 020009) "LBSR $6000"; 0200E6: the players' portraits row (021189 with F8 7C, FA 98),
 # the players drawn zoomed (020904), then "LDX #$7B86; LDA $18E0; JMP [A,X]": the contest's states
@@ -6852,7 +6890,7 @@ scoped object stage_7_boss_helper 2B distance_fraction u8
 # (024006, 07AD8F), after bonus 2 (024009, 07B039), stage 7's two (02400C, 07B14C; 02400F, 07B19B), stage 8's end
 # (024012, 07B3DC), stage 6's dream wave (024015, 07AE1A), stage 8's start (024018, 07B228), stage 6's end (02401B,
 # 07AEBE; 02401E, 07AEEE)
-024000  file  scenes/stage_ends    # the bank's jump table, then the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2
+024000  file  scenes/stage_ends    # the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2
 # 024000 -> 024024 "LDX #$7700; LDA $18E0; JMP [A,X]" (stage1 only)
 024000  func  stage_1_end
 comment stage_1_end Runs stage 1's closing scene by its state: the police car comes in (Downtown).
@@ -7563,7 +7601,7 @@ comment krusty_balloon_shot_fall Falling (state 3): falls with gravity and burst
 comment stage_title_card A stage step's first substep: the title card of the scene's stage, or none for the stories' scenes, the cemetery and the attract's demo.
 # 02602A "LBRA $7200", from steps 1's and 7's starts (07A427, 07AA3E), which have no title card
 02602A  func  stage_start_colour_cycles
-comment stage_start_colour_cycles The bank's entry for the steps without a title card: starts the players' colour cycles.
+comment stage_start_colour_cycles For the steps without a title card: starts the players' colour cycles.
 # 026E2F "LBRA $7190": 027190 "LBSR $7200; CLR <$05; INC <$04"
 026E2F  func  title_card_none
 comment title_card_none No title card: starts the players' colour cycles and ends the substep.
@@ -9122,7 +9160,28 @@ comment goon_bomb_explosion_end Gone at the explosion's end.
 # ======== bank 15 ========
 
 # the jump vectors at the bank's start, each a type's handler: one file for the bank's dispatch entries
-02A000  file  objects/bank_entries    # each object bank's jump table: the handlers the object lists' dispatchers and the enemies' actions reach
+02A000  file  objects/fat_goon    # the fat goons (kind 81): their setups, entrances and starts
+02A006  file  objects/police_car    # the police car that drives into stage 1 and stage 2
+02A009  file  objects/fat_goon_actions    # the fat goons' attacks
+02A015  file  objects/fat_goon
+02A01B  file  objects/descent_balloon    # the balloon a descending fat goon lets go of
+02A01E  file  objects/fat_goon
+02A027  file  objects/fat_goon_actions
+02A030  file  objects/fat_goon
+02A036  file  objects/stage_props    # Krustyland's doors and booths, props, the cemetery's pieces
+02A03F  file  objects/fat_goon
+02A042  file  objects/stage_props
+02A048  file  objects/fat_goon
+02A04B  file  objects/fat_goon_actions
+02A04E  file  objects/fat_goon
+02A05A  file  stages/stage_events    # the stage events: holding the scroll, the waves of enemies
+02A063  file  objects/stage_props
+02A072  file  objects/floor_scenery    # the scenery that writes its shape into the floor map
+02A075  file  objects/goon_hat    # the hat a goon with a hat throws
+02A078  file  objects/object_lists    # the four object lists' dispatchers and the share of attackers per player
+02A07E  file  objects/fat_goon
+02A081  file  objects/fat_goon_actions
+02A084  file  objects/stage_props
 
 # ---- the fat goons' handlers (list 0, kind 81 fat_goon; behaviours by their enemy_behaviour's actions) ----
 # list 0 type FB (s5, s6): step 0 sub_02A110 (behaviour 02B65A: close range actions 38 38 0C 38, the grab), 2-5 the
@@ -9842,7 +9901,28 @@ comment police_car_driving_off Drives away, taking hits.
 
 # ======== bank 16 ========
 
-02C000  file  objects/bank_entries    # (bank 16's entries)
+02C000  file  objects/floor_scenery
+02C003  file  objects/police_car
+02C006  file  objects/obstacles    # the obstacles: raising the floor, picked up, thrown and broken
+02C009  file  objects/floor_scenery
+02C00F  file  objects/obstacles
+02C015  file  objects/floor_scenery
+02C018  file  objects/shaking_scenery    # the scenery that shakes when hit, and what falls off it
+02C01E  file  objects/obstacles
+02C021  file  objects/woman_in_apron    # the kind 87 character of stage 1 and its device
+02C024  file  objects/rabbit    # the kind 95 character of stage 2
+02C027  file  objects/woman_in_apron
+02C02A  file  objects/obstacles
+02C036  file  objects/object_lists
+02C03C  file  objects/bird_item    # the bird that rises, flutters and turns into an object to pick up
+02C03F  file  objects/floor_scenery
+02C042  file  objects/obstacles
+02C045  file  objects/moes_street_scenery    # stage 4's kind 10 scenery: what rises at the end and what comes down
+02C04B  file  objects/running_animal    # the dogs and squirrels running across the stages
+02C04E  file  objects/boulder    # stage 5's gorge: the falling boulders and the rocks
+02C054  file  objects/obstacles
+02C05A  file  objects/shaking_scenery
+02C05D  file  objects/obstacles
 # list 1 type 11 (s0 at x 00E8, 01C8, 0538, 0670): steps sub_02CE41, sub_02CE65; "if (t1 >= 0x1F0u) @flags = 0u"
 02C000  func  solid_scenery_update
 comment solid_scenery_update Runs a piece of stage 1's scenery that no one can walk into, gone once off screen.
@@ -10598,7 +10678,32 @@ comment rabbit_stand Does nothing while it stands.
 
 # ======== bank 17 ========
 
-02E000  file  objects/bank_entries    # (bank 17's entries)
+02E000  file  objects/floor_scenery
+02E003  file  objects/items    # the items and the food lying in the stages, and who brings them
+02E009  file  objects/fireman_goon    # stage 1's kind 90 enemy that throws, and what it throws
+02E012  file  objects/object_lists
+02E015  file  objects/one_eared_rabbit    # Krustyland's kind 98 enemy, let out by the doors
+02E018  file  objects/bystander    # stage 1's bystanders
+02E01B  file  enemies/goons
+02E01E  file  objects/one_eared_rabbit
+02E021  file  objects/clown_on_ball    # Krustyland's clown on a ball, its attacks, and its ball
+02E02A  file  objects/posing_figure    # the posing figure and the unused Homer object
+02E02D  file  objects/clown_on_ball
+02E030  file  objects/posing_figure
+02E033  file  objects/object_lists
+02E036  file  objects/teacup_goon_ride    # Krustyland's ride: its hub, its arms, the kind 88 enemies riding it
+02E03F  file  objects/clown_on_ball
+02E045  file  objects/teacup_goon_ride
+02E048  file  objects/bluebird    # the small kind A0 creature that comes in or is launched from the shaking scenery
+02E04B  file  objects/buzzing_chaser    # the buzzing thing let out by the object falling off the shaking scenery
+02E04E  file  objects/items
+02E054  file  objects/krustyland_bear    # Krustyland's bear and its kind B2 companions
+02E05A  file  objects/items
+02E066  file  objects/clown_on_ball
+02E069  file  objects/one_eared_rabbit
+02E06C  file  objects/floor_scenery
+02E06F  file  objects/unused_objects    # objects nothing puts in
+02E072  file  objects/kent_brockman    # stage 7's kind B3 object that takes six hits
 # list 1 type 25 (s0): steps sub_02E07B, sub_02E0AA (looping_scenery_moves)
 02E000  func  looping_scenery_update
 comment looping_scenery_update Runs stage 1's scenery that moves across the screen and comes round again.
@@ -11620,7 +11725,24 @@ local unused_homer_object_wait_near 02F7D2 u target object
 
 # the bank's jump table (030000-030053, "LBRA" each): the handlers by type and by action; each type's handler is the
 # step switch itself (the LBRA's target runs into it)
-030000  file  objects/bank_entries    # (bank 18's entries)
+030000  file  objects/stage_4_figures    # the figures of stages 4 and 5: kinds 87, 9E, 8E (5280 types 1D, 22, 20), 8C, 8A (4F80 22, 21)
+030003  file  enemies/enemy_states    # an enemy's states: thinking, attacking, the hit reactions, climbing
+030006  file  objects/stage_4_figures
+030009  file  enemies/zombies    # the zombies of stage 3 and their actions: kinds 91 and 97 (types 10, 14, 23, 5280 18)
+03000C  file  enemies/ghost_on_rope    # stage 3's kind 9A object that hangs above and drops on the players
+03000F  file  enemies/rising_zombie    # the zombie of the list at 5280 (type 18) that rises and drifts toward an object
+030012  file  objects/object_lists
+030015  file  enemies/zombies
+030018  file  objects/stage_4_figures
+030021  file  enemies/zombies
+030027  file  objects/belly_dancer    # the kind 8E figures (types 24, 5280 20) and the shot type 24 throws (4D40 type 11)
+03002D  file  enemies/zombies
+030030  file  enemies/lumberjack    # stage 5's lumberjack (type 2F) and its axe (action 22)
+030036  file  enemies/gorilla    # stage 5's gorilla (type 31) and its actions 26, 2C, 35
+03003C  file  enemies/grabbing_zombie    # stage 3's zombie that takes hold of the players (type 14, action 31)
+030042  file  enemies/gorilla
+030048  file  enemies/knight    # stage 6's knight (type F5) and its action 3C
+03004E  file  enemies/cloud_devil    # stage 6's devil on a cloud (type F2) and its lightning bolt (4D40 type 28)
 
 # 4F80 type 22 (F387/F2EC: bank 18, 6000 -> 7541): setup 7F74 = 8C00 (kind 8C), spawned only in scene 5 (stage 4,
 # 4F80:22 state 00); table 7F64: 759C setup, 75B3 pose; FD/FE/FF by field 28
@@ -12381,7 +12503,23 @@ comment woman_in_green_carrier_done When that animation ends, sends the carrier 
 
 # ======== bank 19 ========
 
-032000  file  objects/bank_entries    # (bank 19's entries)
+032000  file  enemies/robot    # stage 7's robot (type 30), its actions, its pieces, sparks and launched part
+032012  file  enemies/ninja    # stage 7's ninjas (types 32, 33, 3D), their way in, their actions and their star
+032018  file  enemies/robot
+03201B  file  enemies/ninja
+032027  file  enemies/robot
+03202A  file  enemies/ninja
+032036  file  objects/goon_lift    # stage 7's lift that brings goons down (5280 types 39 and 3A)
+03203C  file  enemies/ninja
+03203F  file  objects/bouncing_prop    # the kind 05 prop a stage event drops in (5280 type FB)
+032042  file  enemies/robot
+032045  file  objects/robot_scrap    # what the beaten robot leaves on the floor (5280 type F5)
+032048  file  enemies/ninja
+03204B  file  enemies/donut    # stage 6's walking donut (type FD), its actions 3A and 3B and what it throws
+03204E  file  enemies/flying_saxophone    # stage 6's flying kind B8 thrower (type FC) and its shots (5280 type F3)
+032051  file  enemies/robot
+032054  file  enemies/donut
+03205D  file  enemies/flying_saxophone
 # 4F80 type 30 (F387/F2EC: bank 19, 6000 -> 6B1A "LDU #$7BD6"): setup 7BE2 = 8F00 (robot), scene 9 (stage 7,
 # 4F80:30); its behaviour 033B70 (actions 25, 23, 28, 24, 39); after the step, 032B26-032B48: in step 2, state 3,
 # animations 87 and 80 "LDD #$2700; LBRA $8680"
@@ -13150,7 +13288,11 @@ comment flying_saxophone_shot_remove Frees the shot's slot when its burst ends.
 # 6242 6C83); its death ends the stage (034DD4 "LDA #$01; STA <$7D; INC <$04"). Its other objects: a chain of kind D1
 # balls (types FE/FF) it puts out (034BC0 "LDY #$78BC; LBSR $862C": 4F80 type FF), the balls it spits (4D40 type 20:
 # 03495B "LDY #$788C; LBRA $862F"), their trail (5280 EA), its shadow (5280 E3: 03444F "LDY #$7812")
-034000  file  objects/bank_entries    # (bank 1A's entries)
+034000  file  objects/object_lists
+03400C  file  bosses/dreamland_boss_objects    # the Dreamland boss's balls, their trail, its shadow, its chain and the kind BB chain holder
+03400F  file  bosses/dreamland_boss    # the stage 6 (Dreamland) boss (type F8): its forms, routines, hits and death
+034012  file  bosses/dreamland_boss_objects
+034023  file  bosses/dreamland_boss
 # 5640 type 02 (F581/F577: bank 1A, 6006 -> 6021 "RTS")
 034006  func  empty_stage_event_02
 comment empty_stage_event_02 A stage event's handler that does nothing.

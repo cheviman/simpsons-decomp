@@ -85,14 +85,14 @@ void game_start_draw_portraits(void)
 {
 	blank_screen();
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((4 << 8) | 8);
+	palette_request((4 << 8) | 8);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(27);
+	palette_request(27);
 	ram.map_scene = MAP_PORTRAITS;
 	ram.map_area = 0;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(0, 44);
-	vector_draw_layer_strips(1, 44);
+	set_area_tile_banks();
+	draw_layer_columns(0, 44);
+	draw_layer_columns(1, 44);
 	for (ram.portrait_number = 0; ram.portrait_number != 4; ram.portrait_number++)
 	{
 		const struct portrait_area *area_record = &portrait_areas[ram.portrait_number];
@@ -207,10 +207,10 @@ void portrait_come_alive(struct object *object, const struct test_player *test_p
 	}
 	AFTER(object, 1)->flags = OBJECT_SHOWN;
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((6 << 8) | test_player->palette_set);
+	palette_request((6 << 8) | test_player->palette_set);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(test_player->palette_effect);
-	vector_queue_sound_always(test_player->sound);
+	palette_request(test_player->palette_effect);
+	queue_sound_always(test_player->sound);
 	object->portrait.step++;
 	object->animation = frame | ANIMATION_RESTART;
 }

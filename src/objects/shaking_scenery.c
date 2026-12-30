@@ -11,10 +11,72 @@
  */
 #include "game.h"
 
+/* Runs a small piece that falls off the shaking scenery when it is hit from above. */
+void shaken_bit_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case SHAKEN_BIT_START:
+		shaken_bit_start(object);
+		return;
+	case SHAKEN_BIT_FALL:
+		shaken_bit_fall(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs the scenery that shakes when a player hits it, dropping food five times. */
+void shaking_scenery_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case SHAKING_SCENERY_START:
+		shaking_scenery_start(object);
+		break;
+	case SHAKING_SCENERY_IDLE:
+		shaking_scenery_idle();
+		break;
+	case SHAKING_SCENERY_HIT_FROM_ABOVE_STEPS & 0x7F:
+		shaking_scenery_hit_from_above_steps(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+		shaking_scenery_shake_steps(object);
+		break;
+	case OBJECT_HURT & 0x7F:
+		shaking_scenery_hit_steps(object);
+		break;
+	}
+	object_take_special_hit(object);
+	shaking_scenery_check_hit_from_above(object);
+	remove_off_screen(object, false);
+}
+
+/* Runs the object on the shaking scenery that falls off it when shaken and lets out a chaser. */
+void shaken_object_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case SHAKEN_OBJECT_START:
+		shaken_object_start(object);
+		break;
+	case SHAKEN_OBJECT_WAIT:
+		shaken_object_wait(object);
+		break;
+	case SHAKEN_OBJECT_FALL:
+		shaken_object_fall(object);
+		break;
+	case SHAKEN_OBJECT_LAND:
+		shaken_object_land(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets up a small piece falling off the shaking scenery. */
 void shaken_bit_start(struct object *object)
 {
-	vector_object_setup(object, shaken_bit_setup);
+	start_object_from_setup(object, shaken_bit_setup);
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->flags = OBJECT_SHOWN;
 	object->timer = 32;
@@ -35,7 +97,7 @@ void shaken_bit_fall(struct object *object)
 /* Sets up the object sitting on the shaking scenery. */
 void shaken_object_start(struct object *object)
 {
-	vector_object_setup(object, shaken_object_setup);
+	start_object_from_setup(object, shaken_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->parameter = 28;
@@ -55,7 +117,7 @@ void shaken_object_wait(struct object *object)
 /* Falls and bounces off the floor. */
 void shaken_object_fall(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 		object->x_speed = PIXELS(2);
@@ -68,10 +130,10 @@ void shaken_object_fall(struct object *object)
    under it does not allow it. */
 void shaken_object_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->x_speed = 0;
-	if (!(vector_floor_at_offset(object, 0) & 0x80))
+	if (!(floor_at_offset(object, 0) & 0x80))
 	{
 		object->type = OBJECT_TYPE_THROWABLE;
 		object->state = 0;
@@ -108,7 +170,7 @@ void shaking_scenery_idle(void)
    in it. */
 void shaking_scenery_start(struct object *object)
 {
-	vector_object_setup(object, shaking_scenery_setup);
+	start_object_from_setup(object, shaking_scenery_setup);
 	uint8_t variant = object->parameter;
 	if (variant & 0x80)
 	{
@@ -123,14 +185,14 @@ void shaking_scenery_start(struct object *object)
 		object->parameter = masked_parameter;
 		if (masked_parameter != 1)
 		{
-			vector_spawn_child(object, shaking_scenery_child_4);
+			spawn_child_object(object, shaking_scenery_child_4);
 			variant = 2;
 		}
 		else
 		{
-			vector_spawn_child(object, shaking_scenery_child_1);
-			vector_spawn_child(object, shaking_scenery_child_2);
-			vector_spawn_child(object, shaking_scenery_child_3);
+			spawn_child_object(object, shaking_scenery_child_1);
+			spawn_child_object(object, shaking_scenery_child_2);
+			spawn_child_object(object, shaking_scenery_child_3);
 			variant = 0;
 		}
 	}
@@ -197,7 +259,7 @@ void shaking_scenery_shake_steps(struct object *object)
 /* Plays its shaking sound and the shake's first animation. */
 void shaking_scenery_shake(struct object *object)
 {
-	vector_queue_sound(SOUND_SHAKE);
+	queue_sound(SOUND_SHAKE);
 	object->animation = object->shaking_scenery.shake_animation_1;
 	object->action_step++;
 }
@@ -213,7 +275,7 @@ void shaking_scenery_shake_second(struct object *object)
 	}
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	vector_queue_sound(SOUND_SCENERY_SHAKES);
+	queue_sound(SOUND_SCENERY_SHAKES);
 }
 
 /* After the second animation, the third. */
@@ -270,10 +332,10 @@ void shaking_scenery_drop_bit(struct object *object)
 	object->action++;
 	if (object->kind != KIND_POLICE_CAR_AND_DOORS)
 	{
-		vector_spawn_child(object, shaking_scenery_bit_2);
+		spawn_child_object(object, shaking_scenery_bit_2);
 		return;
 	}
-	vector_spawn_child(object, shaking_scenery_bit_1);
+	spawn_child_object(object, shaking_scenery_bit_1);
 }
 
 /* Runs the step of the reaction to a hit: the drop of food, then the recovery. */
@@ -295,7 +357,7 @@ void shaking_scenery_hit_steps(struct object *object)
    fifth it can take no more. */
 void shaking_scenery_drop_food(struct object *object)
 {
-	struct object *food = vector_spawn_child(object, shaking_scenery_drop_food_child);
+	struct object *food = spawn_child_object(object, shaking_scenery_drop_food_child);
 
 	if (food != NULL)
 	{
@@ -310,7 +372,7 @@ void shaking_scenery_drop_food(struct object *object)
 			food->parameter = ram.food_state;
 		set_source(food, hitter_of(object));
 	}
-	vector_queue_sound(SOUND_DROP);
+	queue_sound(SOUND_DROP);
 	object->animation = object->shaking_scenery.standing_animation + 1;
 	object->timer = 32;
 	object->action++;

@@ -53,8 +53,8 @@ uint16_t test_rom_check_start(void)
 	uint16_t ignored16 = 0, sound_cpu_answer = 0, sound_cpu_result = 0;
 
 	fill_bytes(ADDRESS(&rom_check_step), 0u, 0x10u);
-	vector_print_game_text(0xCu);
-	vector_ask_sound_cpu_check(&ignored16, &sound_cpu_answer);
+	print_game_text(0xCu);
+	ask_sound_cpu_check(&ignored16, &sound_cpu_answer);
 	sound_cpu_answer_high = (uint8_t)(sound_cpu_answer >> 8);
 	sound_cpu_answer_low = (uint8_t)sound_cpu_answer;
 	sound_cpu_answer_high &= 0x80u;
@@ -166,7 +166,7 @@ uint16_t test_rom_check_6g(uint16_t menu_line)
 		return menu_line;
 	}
 	check_sample_rom_1f();
-	vector_ask_sound_cpu_check(&sample_sum, &answer);
+	ask_sound_cpu_check(&sample_sum, &answer);
 	answer_bits = (uint8_t)(answer >> 8);
 	if ((answer_bits & 4u) != 0u)
 	{
@@ -196,7 +196,7 @@ uint16_t test_rom_check_7g(uint16_t menu_line)
 		return menu_line;
 	}
 	check_sample_rom_1d();
-	vector_ask_sound_cpu_check(&sample_sum, &answer);
+	ask_sound_cpu_check(&sample_sum, &answer);
 	answer_bits = (uint8_t)(answer >> 8);
 	if ((answer_bits & 8u) != 0u)
 	{
@@ -341,7 +341,7 @@ uint16_t test_print_rom_ok(uint16_t sum, uint16_t place)
 	hex_colour = 0u;
 	place += 2u;
 	place_2 = place + 2u;
-	handed_value = vector_print_hex_word(place_2, sum);
+	handed_value = print_hex_word(place_2, sum);
 	rom_check_line++;
 	return handed_value;
 }
@@ -361,7 +361,45 @@ uint16_t test_print_rom_bad(uint16_t sum, uint16_t place)
 	put_tile(place, 0x14u);
 	hex_colour = 0x40u;
 	place_2 = place + 3u;
-	handed_value = vector_print_hex_word(place_2, sum);
+	handed_value = print_hex_word(place_2, sum);
 	rom_check_line++;
 	return handed_value;
+}
+
+/* Asks the sound program to check the sample ROMs, without waiting. */
+uint16_t start_sample_rom_check(void)
+{
+	uint8_t ignored_irq_read = 0;
+
+	io_write16(sound_command_port, 0xFE88u);
+	ignored_irq_read = io_read8(sound_irq_port);
+	return 0xFE88u;
+}
+
+/* Asks the sound program for its check of the sample ROM this function is named for, waiting for each
+   answer. */
+void check_sample_rom_1f(void)
+{
+	send_sound_command_and_wait(0xF585u);
+	send_sound_command_and_wait(0xF484u);
+}
+
+/* Asks the sound program for its check of the sample ROM this function is named for, waiting for each
+   answer. */
+void check_sample_rom_1d(void)
+{
+	send_sound_command_and_wait(0xF787u);
+	send_sound_command_and_wait(0xF686u);
+}
+
+/* Sets Z when the sound program has answered start_sample_rom_check (its echo is 88). */
+void sample_rom_check_answered(uint16_t *p_sample_check_command, uint32_t *p_answered)
+{
+	uint32_t answered = *p_answered;
+	uint8_t echoed = 0;
+
+	echoed = io_read8(sound_echo_port);
+	answered = (uint8_t)(0x88u - echoed) == 0u;
+	*p_sample_check_command = (*p_sample_check_command & 0xFF00u) | 0x88u;
+	*p_answered = answered;
 }

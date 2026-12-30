@@ -952,26 +952,39 @@ def answered(command):
 
 
 def requests():
-    """Every constant the program hands to its sound queue, and the sound test's lists"""
-    asked, others = {}, []
+    """Every constant the program hands to its sound queue, by its number or its name (ram.h), and the sound test's lists"""
+    text = (ROOT / "src" / "ram.h").read_text(encoding="utf-8")
+    names = {name: int(value, 0) for name, value in re.findall(r"^\t([A-Z][A-Z0-9_]+) = (0x[0-9A-Fa-f]+|\d+)u?,?", text, re.M)}
+
+    def number(written):
+        found = re.fullmatch(r"(0x[0-9A-Fa-f]+|\d+)u?", written)
+        return int(found.group(1), 0) if found else names.get(written)
+    asked, others, places = {}, [], 0
     for path in sorted((ROOT / "src").rglob("*.c")):
-        if path.parent.name == "sound":
+        if path.parent.name in ("sound", "board"):
             continue
         for function in FUNCTION.finditer(path.read_text(encoding="utf-8")):
             body = function.group(2)
-            for call in re.finditer(r"\b(?:vector_)?queue_sound\((\w+)\)", body):
-                values = re.findall(rf"\b{call.group(1)} = ([^;]+);", body[:call.start()])
-                value = re.fullmatch(r"(0x[0-9A-Fa-f]+|\d+)u?", values[-1]) if values else None
-                if value:
-                    asked.setdefault(int(value.group(1), 0), f"{path.name}: {function.group(1)}")
-                else:
+            for call in re.finditer(r"\b(queue_sound(?:_always|_unless_attract)?|player_play_voice)\((?:player, )?([^;]+)\);", body):
+                written = [call.group(2)]
+                if re.fullmatch(r"[a-z]\w*", written[0]):         # (a variable: every value the function gives it by then)
+                    written = re.findall(rf"\b{written[0]} = ([^;]+);", body[:call.start()])
+                values = [number(one) for one in written]
+                if not values or None in values:
                     others.append(function.group(1))
+                    continue
+                places += 1
+                for value in values:
+                    for player in range(4 if call.group(1) == "player_play_voice" else 1):    # (each player's own, one after another)
+                        asked.setdefault(value + player, f"{path.name}: {function.group(1)}")
+    if places < 300:                  # (the C writes them in a way this does not read: nothing would be checked)
+        return "the game's requests", places, f"only {places} places of the C have a constant this can read"
     program = simpsons_rom.build_program(simpsons_rom.load_set(STATE["rom"]))
     for name, (place, count) in TEST_TABLES.items():
         for index in range(count):
             asked.setdefault(program[place + 2 * index] << 8 | program[place + 2 * index + 1], name)
     lost = [f"{command:04X} ({where})" for command, where in sorted(asked.items()) if not answered(command)]
-    return f"the game's requests ({len(asked)} of them; {len(others)} more places work theirs out as they run)", \
+    return f"the game's requests ({len(asked)} of them, {places} places; {len(others)} more work theirs out as they run)", \
         len(asked), "no sound for " + ", ".join(lost) if lost else None
 
 

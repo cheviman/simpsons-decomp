@@ -74,7 +74,7 @@ void test_menu_open(void)
 			set_palette_colour(colour_place + 2 * colour, LIST_OF(TEST_MODE_DATA, uint16_t, test_mode_palettes_ADDRESS)[palette * 17 + 1 + colour]);
 	}
 	test_silence();
-	vector_clear_text_layer();
+	clear_text_layer();
 	ram.test_page = TEST_OPTIONS_PAGE;
 	ram.test_page_step = 0;
 }
@@ -118,9 +118,9 @@ bool test_menu_update(void)
 	ram.test_page = page;
 	ram.test_page_step = 0;
 	test_silence();
-	vector_clear_layer_a();
-	vector_clear_layer_b();
-	vector_clear_text_layer();
+	clear_layer_a();
+	clear_layer_b();
+	clear_text_layer();
 	ram.test_cursor = 0;
 	return false;
 }
@@ -304,5 +304,5 @@ uint16_t test_print_hex(uint16_t tiles, uint8_t printed_byte)
 /* Queues the command that turns all sounds off. */
 void test_silence(void)
 {
-	vector_queue_sound(SOUND_STOP);
+	queue_sound(SOUND_STOP);
 }

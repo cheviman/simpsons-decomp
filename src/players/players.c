@@ -159,7 +159,7 @@ void player_start_drop_in(struct object *player)
 	player->z = 208;
 	for (ram.entry_tries_left = 8; ram.entry_tries_left != 0; ram.entry_tries_left--)
 	{
-		if (vector_floor_ahead(player) != 0xFF)
+		if (floor_ahead(player) != 0xFF)
 		{
 			player_drop_in_here(player, player);
 			return;
@@ -171,7 +171,7 @@ void player_start_drop_in(struct object *player)
 	do
 	{
 		player->x += 16;
-		floor_value = vector_floor_ahead(player);
+		floor_value = floor_ahead(player);
 	} while (floor_value == 0xFF);
 	player_drop_in_here(player, player);
 }
@@ -183,7 +183,7 @@ void player_drop_in_here(struct object *left_in_x, struct object *player)
 	player->attributes = OBJECT_FACES_LEFT;
 	player->player.player_state = PLAYER_DROP_IN;
 	player->animation = ANIMATION_RESTART | 59;
-	vector_queue_sound(SOUND_PLAYER_COMES_IN);
+	queue_sound(SOUND_PLAYER_COMES_IN);
 	player_entered(ADDRESS(left_in_x), player);
 }
 
@@ -218,7 +218,7 @@ void player_start_jump_in(struct object *player)
 	player->x_speed = PIXELS(14);
 	player->player.player_state = PLAYER_JUMP_IN;
 	player->animation = ANIMATION_RESTART | 58;
-	vector_queue_sound(SOUND_PLAYER_COMES_IN);
+	queue_sound(SOUND_PLAYER_COMES_IN);
 	player_entered(0xE00, player);
 }
 

@@ -14,7 +14,7 @@
 /* The second bonus's introduction: starts its music. */
 void bonus_2_start_music(void)
 {
-	vector_queue_sound(SONG_BONUS_START);
+	queue_sound(SONG_BONUS_START);
 	ram.bonus_2_state++;
 }
 
@@ -127,7 +127,7 @@ void bonus_2_countdown(void)
 	bonus_2_all_players(&ignored_last_controls, &ignored_bit);
 	if (--ram.bonus_2_timer == 0)
 	{
-		vector_queue_sound(SONG_BONUS_2);
+		queue_sound(SONG_BONUS_2);
 		ram.bonus_2_state = BONUS_2_YELL;
 	}
 	bonus_2_show_portraits();
@@ -141,7 +141,7 @@ void bonus_2_yell(void)
 	uint8_t ignored_last_controls, ignored_bit;
 	if (bonus_2_all_players(&ignored_last_controls, &ignored_bit) || bonus_timer_tick())
 	{
-		vector_queue_sound(SONG_BONUS_END);
+		queue_sound(SONG_BONUS_END);
 		ram.bonus_2_state = BONUS_2_RESULTS;
 		ram.bonus_2_timer = 40;
 	}
@@ -252,7 +252,7 @@ bool bonus_2_player(struct player_values *player_vars, struct object *player, ui
 	{
 		controls = 0x49;
 		bit = 0;
-		vector_queue_sound(SOUND_BONUS_2_SHAKE);
+		queue_sound(SOUND_BONUS_2_SHAKE);
 	}
 	bool level_full = false;
 	switch (player->bonus_2.reaction & 0x7F)

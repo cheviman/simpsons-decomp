@@ -65,7 +65,7 @@ void hurry_up_enter(struct object *object)
 	object->z = 128;
 	object->y_speed = -ram.camera_y_speed;
 	if (object->animation_flags == ANIMATION_MARK)
-		vector_queue_sound(SOUND_HURRY_UP);
+		queue_sound(SOUND_HURRY_UP);
 	if (--object->hurry_up.time == 0)
 	{
 		object->hurry_up.step++;
@@ -103,7 +103,7 @@ static void hurry_up_fly_to_player(struct object *object)
 {
 	struct object *target = player_of(object);
 
-	vector_set_speed_by_direction(object, vector_direction_to_offset(object, target, -10), WALK_PIXELS(8));
+	set_speeds_from_direction(object, direction_to_beside(object, target, -10), WALK_PIXELS(8));
 	target->y = target->y - target->z + 128;
 	target->animation_flags = ANIMATION_DRAW_NOW;
 	hurry_up_check_scroll(object);

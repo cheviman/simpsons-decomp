@@ -11,10 +11,160 @@
  */
 #include "game.h"
 
+/* Runs Barney standing by in stage 4: he changes poses and walks off when the scroll gets far enough or
+   he is hit; he can be hit and is removed off screen. */
+void barney_bystander_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BARNEY_BYSTANDER_SETUP:
+		barney_bystander_setup(object);
+		break;
+	case BARNEY_BYSTANDER_POSE:
+		barney_bystander_pose(object);
+		break;
+	case BARNEY_BYSTANDER_LEAVE & 0x7F:
+		barney_bystander_leave(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_HURT & 0x7F:
+		barney_bystander_hurt(object);
+		break;
+	}
+	object_take_special_hit(object);
+	remove_off_screen(object, false);
+}
+
+/* Runs the woman in green of stage 4: she brings in a goon on her back, sets it down and runs off; she
+   can be hit and is removed off screen. */
+void woman_in_green_carrier_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case WOMAN_IN_GREEN_CARRIER_SETUP:
+		woman_in_green_carrier_setup(object);
+		break;
+	case WOMAN_IN_GREEN_CARRIER_PICK_UP:
+		woman_in_green_carrier_pick_up(object);
+		break;
+	case WOMAN_IN_GREEN_CARRIER_CARRY:
+		woman_in_green_carrier_carry(object);
+		break;
+	case WOMAN_IN_GREEN_CARRIER_SET_DOWN:
+		woman_in_green_carrier_set_down(object);
+		break;
+	case WOMAN_IN_GREEN_CARRIER_STRAIGHTEN:
+		woman_in_green_carrier_straighten(object);
+		break;
+	case WOMAN_IN_GREEN_CARRIER_DONE:
+		woman_in_green_carrier_done(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_HURT & 0x7F:
+		woman_in_green_carrier_hurt(object);
+		break;
+	}
+	object_take_special_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* Runs a woman in an apron of stage 4: she waits for the scroll, walks up into the street, turns and
+   walks off; removed off screen. */
+void walking_woman_in_apron_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case WALKING_WOMAN_IN_APRON_SETUP:
+		walking_woman_in_apron_setup(object);
+		break;
+	case WALKING_WOMAN_IN_APRON_WAIT:
+		walking_woman_in_apron_wait(object);
+		break;
+	case WALKING_WOMAN_IN_APRON_STEP_OUT:
+		walking_woman_in_apron_step_out(object);
+		break;
+	case WALKING_WOMAN_IN_APRON_STOP:
+		walking_woman_in_apron_stop(object);
+		break;
+	case WALKING_WOMAN_IN_APRON_WALK_OFF:
+		walking_woman_in_apron_walk_off(object);
+		break;
+	case WALKING_WOMAN_IN_APRON_RUN_OFF:
+		walking_woman_in_apron_run_off(object);
+		break;
+	case WALKING_WOMAN_IN_APRON_RUNNING:
+		walking_woman_in_apron_running();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
+/* Runs a belly dancer of stages 4 and 5 standing in a pose; the one with parameter 0 waits for the
+   rising scenery's cue and can then be hit; removed off screen. */
+void belly_dancer_watcher_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BELLY_DANCER_WATCHER_SETUP:
+		belly_dancer_watcher_setup(object);
+		break;
+	case BELLY_DANCER_WATCHER_STAND:
+		belly_dancer_watcher_stand();
+		break;
+	case BELLY_DANCER_WATCHER_WAIT_SIGNAL:
+		belly_dancer_watcher_wait_signal(object);
+		break;
+	case BELLY_DANCER_WATCHER_WAIT_HIT:
+		belly_dancer_watcher_wait_hit(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
+/* Runs Moe in stage 4: he walks in, hides the object that let him out while he stands, shows it again,
+   paces until the scroll moves on and leaves. */
+void moe_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case MOE_SETUP:
+		moe_setup(object);
+		break;
+	case MOE_STOP:
+		moe_stop(object);
+		break;
+	case MOE_WAIT_POSE:
+		moe_wait_pose(object);
+		break;
+	case MOE_WAIT_FOR_SCROLL:
+		moe_wait_for_scroll(object);
+		break;
+	case MOE_SHOW_PARENT:
+		moe_show_parent(object);
+		break;
+	case MOE_WALK_RIGHT:
+		moe_walk_right(object);
+		break;
+	case MOE_WANDER:
+		moe_wander(object);
+		break;
+	case MOE_PACE:
+		moe_pace(object);
+		break;
+	case MOE_LEAVE:
+		moe_leave(object);
+		break;
+	case MOE_REMOVE_AT_EDGE:
+		moe_remove_at_edge(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets the woman in an apron up, shown. */
 void walking_woman_in_apron_setup(struct object *object)
 {
-	vector_object_setup(object, walking_woman_in_apron_object_setup);
+	start_object_from_setup(object, walking_woman_in_apron_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | OBJECT_PRIORITY_2 | 9;
 	object->state++;
@@ -86,7 +236,7 @@ void walking_woman_in_apron_running(void)
 /* Sets Moe up a little above the ground, walking left for 72 frames. */
 void moe_setup(struct object *object)
 {
-	vector_object_setup(object, moe_object_setup);
+	start_object_from_setup(object, moe_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->z = 16;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
@@ -229,7 +379,7 @@ void moe_remove_at_edge(struct object *object)
    for the cue, the others just stand. */
 void belly_dancer_watcher_setup(struct object *object)
 {
-	vector_object_setup(object, belly_dancer_watcher_object_setup);
+	start_object_from_setup(object, belly_dancer_watcher_object_setup);
 	object->flags = OBJECT_SHOWN;
 	const struct pose *look = &belly_dancer_poses[object->parameter];
 	object->attributes = look->flags;
@@ -324,7 +474,7 @@ void barney_bystander_hurt(struct object *object)
 /* Stops the hit bystander with the hit sound and its hurt animation. */
 void barney_bystander_reel(struct object *object)
 {
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = ANIMATION_RESTART | 9;
@@ -350,7 +500,7 @@ void barney_bystander_walking(void)
 /* Sets the bystander up facing left, out of the enemy count. */
 void barney_bystander_setup(struct object *object)
 {
-	vector_object_setup(object, barney_bystander_object_setup);
+	start_object_from_setup(object, barney_bystander_object_setup);
 	object->attributes = OBJECT_FACES_LEFT;
 	object->enemy_class = -1;
 	object->entrance_pending = 0xFF;
@@ -405,7 +555,7 @@ void woman_in_green_carrier_running(void)
 /* Sets the carrier up out of the enemy count, coming in from the right. */
 void woman_in_green_carrier_setup(struct object *object)
 {
-	vector_object_setup(object, woman_in_green_carrier_object_setup);
+	start_object_from_setup(object, woman_in_green_carrier_object_setup);
 	object->enemy_class--;
 	object->x_speed = -PIXELS(2);
 	object->state++;
@@ -414,7 +564,7 @@ void woman_in_green_carrier_setup(struct object *object)
 /* Puts in the goon she carries and walks in with it; with no free slot she runs off. */
 void woman_in_green_carrier_pick_up(struct object *object)
 {
-	struct object *child = vector_spawn_child(object, woman_in_green_carrier_pick_up_child);
+	struct object *child = spawn_child_object(object, woman_in_green_carrier_pick_up_child);
 
 	if (child == NULL)
 	{

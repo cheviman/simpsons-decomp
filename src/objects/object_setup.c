@@ -11,6 +11,26 @@
  */
 #include "game.h"
 
+/* Toggles whether the object is shown, with one more of its flags: called each frame, it blinks. */
+void blink(struct object *object)
+{
+	object->flags ^= OBJECT_SHOWN | OBJECT_INVULNERABLE;
+}
+
+/* Removes a live object whose x is outside 64 to 447 and returns whether it is still inside. */
+bool remove_off_screen(struct object *object, bool on_screen)
+{
+	if (object->flags != OBJECT_FREE)
+	{
+		uint16_t window_x = object->x - PAST_LEFT(0);
+
+		on_screen = window_x < SCREEN_SPAN(0, 64);
+		if (!on_screen)
+			object->flags = OBJECT_FREE;
+	}
+	return on_screen;
+}
+
 /* Starts the object from a setup record: on and in the hit checks, its kind and animation (started
    again), its hit box, its life and its points, and its sprites' priority from the floor map where it
    stands. */

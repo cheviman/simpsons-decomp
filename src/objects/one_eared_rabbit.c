@@ -11,11 +11,75 @@
  */
 #include "game.h"
 
+/* Runs the one-eared rabbit enemy of Krustyland: its walk out of a door, then the enemies' shared fight. */
+void one_eared_rabbit_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case ONE_EARED_RABBIT_START:
+		one_eared_rabbit_start(object);
+		break;
+	case ONE_EARED_RABBIT_ENTRANCE_STEPS:
+		one_eared_rabbit_entrance_steps(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The one-eared rabbit strikes, by the step of this action. */
+void one_eared_rabbit_strike_update(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case ONE_EARED_RABBIT_STRIKE_SWING:
+		one_eared_rabbit_strike_swing(object);
+		return;
+	case ONE_EARED_RABBIT_STRIKE_HIT:
+		one_eared_rabbit_strike_hit(object);
+		return;
+	case ONE_EARED_RABBIT_STRIKE_RECOVER:
+		one_eared_rabbit_strike_recover(object);
+		return;
+	case ONE_EARED_RABBIT_STRIKE_END:
+		one_eared_rabbit_strike_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The one-eared rabbit steps back from its target, by the step of this action. */
+void one_eared_rabbit_step_back_update(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case ONE_EARED_RABBIT_STEP_BACK:
+		one_eared_rabbit_step_back(object);
+		return;
+	case ONE_EARED_RABBIT_STEP_BACK_END:
+		one_eared_rabbit_step_back_end(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets up the one-eared rabbit: with a zero parameter it fights at once, otherwise it walks out of a
    door first. */
 void one_eared_rabbit_start(struct object *object)
 {
-	vector_object_setup(object, one_eared_rabbit_setup);
+	start_object_from_setup(object, one_eared_rabbit_setup);
 	object->one_eared_rabbit.vanishes = 1;
 	object->one_eared_rabbit.setup_count++;
 	object->behaviour = data_place(one_eared_rabbit_behaviour);
@@ -90,7 +154,7 @@ void one_eared_rabbit_entrance_walk(struct object *object)
 /* Walks until there is floor under it, then fights. */
 void one_eared_rabbit_entrance_reach_floor(struct object *object)
 {
-	if (!(vector_floor_at_offset(object, 0) & 0x80))
+	if (!(floor_at_offset(object, 0) & 0x80))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state = ENEMY_THINK;
@@ -128,14 +192,14 @@ void one_eared_rabbit_strike_hit(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	vector_set_hit_box(object, one_eared_rabbit_strike_hit_box);
+	set_hit_box(object, one_eared_rabbit_strike_hit_box);
 	object->action_step++;
 }
 
 /* Takes its body's hit box back and waits for the animation's end. */
 void one_eared_rabbit_strike_recover(struct object *object)
 {
-	vector_set_hit_box(object, one_eared_rabbit_body_box);
+	set_hit_box(object, one_eared_rabbit_body_box);
 	object->action_step++;
 	one_eared_rabbit_strike_end(object);
 }

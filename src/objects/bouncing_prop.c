@@ -11,6 +11,42 @@
  */
 #include "game.h"
 
+/* Runs an obstacle a stage event drops in: it moves at the players, bounces away when hit and goes after
+   its third landing; removed off screen. */
+void bouncing_prop_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BOUNCING_PROP_SETUP:
+		bouncing_prop_setup(object);
+		break;
+	case BOUNCING_PROP_FOLLOW:
+	case BOUNCING_PROP_FOLLOW_2:
+		bouncing_prop_follow(object);
+		break;
+	case BOUNCING_PROP_STOP:
+		bouncing_prop_stop(object);
+		break;
+	case BOUNCING_PROP_BOUNCE_START:
+		bouncing_prop_bounce_start(object);
+		break;
+	case BOUNCING_PROP_BOUNCE:
+		bouncing_prop_bounce(object);
+		break;
+	case BOUNCING_PROP_KNOCKED:
+		bouncing_prop_knocked(object);
+		break;
+	case BOUNCING_PROP_LEAVE & 0x7F:
+		bouncing_prop_leave(object);
+		break;
+	case BOUNCING_PROP_FALL_IN & 0x7F:
+		bouncing_prop_fall_in(object);
+		break;
+	}
+	bouncing_prop_check_owner(object);
+	remove_off_screen(object, false);
+}
+
 /* Marks the prop done once the object that owns it has gone. */
 void bouncing_prop_check_owner(struct object *object)
 {
@@ -123,7 +159,7 @@ void bouncing_prop_bounce_start(struct object *object)
 	}
 	object->flags = OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 19;
-	vector_set_hit_box(object, bouncing_prop_bounce_start_box);
+	set_hit_box(object, bouncing_prop_bounce_start_box);
 	face_movement(object);
 	object->z_speed = -PIXELS(1);
 	object->state = BOUNCING_PROP_BOUNCE;
@@ -134,7 +170,7 @@ void bouncing_prop_bounce_start(struct object *object)
 /* Sets the prop up with three bounces, thrown up big from the back, falling in (step FF). */
 void bouncing_prop_setup(struct object *object)
 {
-	vector_object_setup(object, bouncing_prop_object_setup);
+	start_object_from_setup(object, bouncing_prop_object_setup);
 	object->bouncing_prop.bounces_left = 3;
 	object->floor_z = 0;
 	object->attributes = OBJECT_PRIORITY_1;
@@ -151,7 +187,7 @@ void bouncing_prop_setup(struct object *object)
 void bouncing_prop_fall_in(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 16;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->y_speed = 0;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -187,7 +223,7 @@ void bouncing_prop_follow(struct object *object)
 		return;
 	if (!(ram.frame_count & 0x3F))
 	{
-		struct object *player = vector_choose_nearest_player(object);
+		struct object *player = enemy_target_nearest_player(object);
 		int16_t difference_x = object->x - player->x;
 		uint16_t distance_x = difference_x < 0 ? -difference_x : difference_x;
 
@@ -204,9 +240,9 @@ void bouncing_prop_follow(struct object *object)
 				return;
 			}
 		}
-		vector_set_speed_by_direction(object, vector_direction_to_offset(object, player, object->parameter), WALK_PIXELS(1));
+		set_speeds_from_direction(object, direction_to_beside(object, player, object->parameter), WALK_PIXELS(1));
 	}
-	if (object->x_speed == 0 || object->y_speed == 0 || !(vector_floor_ahead(object) & 0x80))
+	if (object->x_speed == 0 || object->y_speed == 0 || !(floor_ahead(object) & 0x80))
 	{
 		bouncing_prop_check_done(object);
 		return;
@@ -252,14 +288,14 @@ void bouncing_prop_bounce_off_edge(struct object *object)
 	object->animation = ANIMATION_RESTART | 21;
 	object->bouncing_prop.carrier_kind = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	vector_set_hit_box(object, bouncing_prop_bounce_off_edge_box);
+	set_hit_box(object, bouncing_prop_bounce_off_edge_box);
 }
 
 /* Pulls the prop down; when it lands, counts a bounce: after the third it is done, otherwise it can be
    hit again and moves at the players. */
 void bouncing_prop_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->x_speed = 0;
 	if (--object->bouncing_prop.bounces_left != 0)

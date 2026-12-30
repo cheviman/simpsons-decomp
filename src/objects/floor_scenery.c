@@ -11,10 +11,29 @@
  */
 #include "game.h"
 
+/* Runs a scenery object that writes its shape into the floor map as the scroll brings it in; nothing
+   puts one in. */
+void floor_blocker_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case FLOOR_BLOCKER_START:
+		floor_blocker_start(object);
+		break;
+	case FLOOR_BLOCKER_STEPS:
+		floor_blocker_steps(object);
+		break;
+	case FLOOR_BLOCKER_WAIT:
+		floor_blocker_wait();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets up the floor blocker scenery at x 384 and takes the floor map's row and column under it. */
 void floor_blocker_start(struct object *object)
 {
-	vector_object_setup(object, floor_blocker_setup);
+	start_object_from_setup(object, floor_blocker_setup);
 	object->flags = OBJECT_SHOWN;
 	object->x = 384;
 	object->y -= 2;
@@ -108,6 +127,153 @@ void floor_blocker_write_cells(struct object *object, const uint8_t *cells)
 	}
 }
 
+/* Runs a piece of stage 1's scenery that no one can walk into, gone once off screen. */
+void solid_scenery_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case SOLID_SCENERY_START:
+		solid_scenery_start(object);
+		break;
+	case SOLID_SCENERY_IDLE:
+		solid_scenery_idle();
+		break;
+	}
+	if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(112)))
+		object->flags = OBJECT_FREE;
+}
+
+/* Runs the scenery of stage 2 that sets its shape in the floor, then charges with two goons; each of its
+   parts has its own steps. */
+void charging_scenery_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case CHARGING_SCENERY_START:
+		charging_scenery_start(object);
+		break;
+	case CHARGING_SCENERY_WAIT_SHAPE:
+		charging_scenery_wait_shape(object);
+		break;
+	case CHARGING_SCENERY_WAIT_TARGET:
+		charging_scenery_wait_target(object);
+		break;
+	case CHARGING_SCENERY_CHARGE:
+		charging_scenery_charge(object);
+		break;
+	}
+	switch (object->charging_scenery.part & 0x7F)
+	{
+	case CHARGING_SCENERY_FIRST_PART:
+		charging_scenery_first_part(object);
+		return;
+	case CHARGING_SCENERY_SECOND_PART:
+		charging_scenery_second_part(object);
+		return;
+	case CHARGING_SCENERY_LAST_PART:
+		charging_scenery_last_part(object);
+		return;
+	case CHARGING_SCENERY_PART_WAIT:
+		charging_scenery_part_wait();
+		return;
+	}
+	unreachable();
+}
+
+/* Runs a piece flying off the platform scenery when it crashes. */
+void scenery_debris_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case SCENERY_DEBRIS_START:
+		scenery_debris_start(object);
+		break;
+	case SCENERY_DEBRIS_BOUNCE:
+		scenery_debris_bounce(object);
+		break;
+	case SCENERY_DEBRIS_LAND:
+		scenery_debris_land(object);
+		break;
+	case SCENERY_DEBRIS_IDLE:
+		scenery_debris_idle();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
+/* Runs the scenery of stage 1 that sets its shape in the floor as it scrolls in; each of its parts has
+   its own steps. */
+void platform_scenery_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case PLATFORM_SCENERY_START:
+		platform_scenery_start(object);
+		break;
+	case PLATFORM_SCENERY_IDLE:
+		platform_scenery_idle();
+		break;
+	case PLATFORM_SCENERY_REACT:
+		platform_scenery_react(object);
+		break;
+	case PLATFORM_SCENERY_CLEAR_FLOOR:
+		platform_scenery_clear_floor(object);
+		break;
+	case PLATFORM_SCENERY_LAUNCH:
+		platform_scenery_launch(object);
+		break;
+	case PLATFORM_SCENERY_CRASH:
+		platform_scenery_crash(object);
+		break;
+	case PLATFORM_SCENERY_CRASH_WAIT:
+		platform_scenery_crash_wait(object);
+		break;
+	case PLATFORM_SCENERY_VANISH:
+		platform_scenery_vanish(object);
+		break;
+	}
+	switch (object->platform_scenery.part & 0x7F)
+	{
+	case PLATFORM_SCENERY_SECOND_PART:
+		platform_scenery_second_part(object);
+		return;
+	case PLATFORM_SCENERY_THIRD_PART:
+		platform_scenery_third_part(object);
+		return;
+	case PLATFORM_SCENERY_FOURTH_PART:
+		platform_scenery_fourth_part(object);
+		return;
+	case PLATFORM_SCENERY_LAST_PART:
+		platform_scenery_last_part(object);
+		return;
+	case PLATFORM_SCENERY_PART_WAIT:
+		platform_scenery_part_wait();
+		return;
+	case PLATFORM_SCENERY_FIRST_PART & 0x7F:
+		platform_scenery_first_part(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs the scenery that rises out of the stage once the camera reaches it. */
+void rising_scenery_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case RISING_SCENERY_START:
+		rising_scenery_start(object);
+		break;
+	case RISING_SCENERY_WAIT_CAMERA:
+		rising_scenery_wait_camera(object);
+		break;
+	case RISING_SCENERY_RISE:
+		rising_scenery_rise(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Writes the first part of its shape into the floor map. */
 void platform_scenery_first_part(struct object *object)
 {
@@ -181,7 +347,7 @@ void platform_scenery_write_cells(struct object *object, const uint8_t *cells)
 /* Sets up the platform scenery at the screen's right edge, taking the floor map's row and column there. */
 void platform_scenery_start(struct object *object)
 {
-	vector_object_setup(object, platform_scenery_setup);
+	start_object_from_setup(object, platform_scenery_setup);
 	object->shadow_player = OF_NO_PLAYER;
 	object->platform_scenery.held_up = 0x40;
 	object->x = 447;
@@ -276,16 +442,16 @@ void platform_scenery_launch(struct object *object)
 	object->x_speed = PIXELS(4);
 	object->z_speed = PIXELS(4);
 	object->flags = OBJECT_SHOWN;
-	vector_set_hit_box(object, platform_scenery_launch_box);
+	set_hit_box(object, platform_scenery_launch_box);
 	object->state++;
 }
 
 /* Falls, hurting the enemies it touches, and lands with a crash that throws off two pieces. */
 void platform_scenery_crash(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
-		vector_queue_sound(SOUND_BREAKS_IN_PIECES);
+		queue_sound(SOUND_BREAKS_IN_PIECES);
 		object->animation = ANIMATION_RESTART | 1;
 		object->timer = 4;
 		spawn_list_2_child(object, platform_scenery_crash_debris_1);
@@ -319,7 +485,7 @@ void platform_scenery_vanish(struct object *object)
 /* Sends a piece of the crashed platform flying. */
 void scenery_debris_start(struct object *object)
 {
-	vector_object_setup(object, scenery_debris_setup);
+	start_object_from_setup(object, scenery_debris_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->x_speed = -PIXELS(2);
 	object->z_speed = PIXELS(4);
@@ -329,7 +495,7 @@ void scenery_debris_start(struct object *object)
 /* Bounces the piece once on landing. */
 void scenery_debris_bounce(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
 		object->z_speed = PIXELS(2);
 		object->state++;
@@ -339,7 +505,7 @@ void scenery_debris_bounce(struct object *object)
 /* Lands the piece for good. */
 void scenery_debris_land(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 		object->state++;
 	scenery_debris_idle();
 }
@@ -396,7 +562,7 @@ void charging_scenery_part_wait(void)
 /* Sets up the charging scenery behind the players, taking the floor map's row and column under it. */
 void charging_scenery_start(struct object *object)
 {
-	vector_object_setup(object, charging_scenery_setup);
+	start_object_from_setup(object, charging_scenery_setup);
 	object->flags = OBJECT_SHOWN;
 	object->shadow_player = OF_NO_PLAYER;
 	object->y -= 2;
@@ -441,7 +607,7 @@ void charging_scenery_wait_target(struct object *object)
 {
 	if (object->x >= 296)
 		return;
-	vector_measure_target(object, pick_random_player());
+	enemy_look_at_target(object, pick_random_player());
 	if (object->target_direction != (TURN * 5) / 8)
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -449,10 +615,10 @@ void charging_scenery_wait_target(struct object *object)
 	object->y_speed = -PIXELS(4);
 	object->state++;
 	charging_scenery_clear_floor(object);
-	vector_spawn_child(object, charging_scenery_goon_left);
+	spawn_child_object(object, charging_scenery_goon_left);
 	if (ram.player_count <= 2)
 		return;
-	vector_spawn_child(object, charging_scenery_goon_right);
+	spawn_child_object(object, charging_scenery_goon_right);
 }
 
 /* Charges, hurting the players and the enemies in turn, until it leaves at the top. */
@@ -476,7 +642,7 @@ void charging_scenery_charge(struct object *object)
 /* Sets up the solid scenery raised off the floor and blocks the floor cells under it. */
 void solid_scenery_start(struct object *object)
 {
-	vector_object_setup(object, solid_scenery_setup);
+	start_object_from_setup(object, solid_scenery_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->z += 76;
@@ -494,7 +660,7 @@ void solid_scenery_idle(void)
    waits for. */
 void rising_scenery_start(struct object *object)
 {
-	vector_object_setup(object, rising_scenery_setup);
+	start_object_from_setup(object, rising_scenery_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	if (object->parameter != 0)
@@ -515,7 +681,7 @@ void rising_scenery_wait_camera(struct object *object)
 	if (ram.camera_x < object->rising_scenery.trigger_x)
 		return;
 	if (object->parameter == 0)
-		vector_queue_sound(SOUND_STREET_SCENERY);
+		queue_sound(SOUND_STREET_SCENERY);
 	object->z_speed = PIXELS(2);
 	object->timer = 64;
 	object->state++;
@@ -532,10 +698,44 @@ void rising_scenery_rise(struct object *object)
 		ram.rising_scenery_cue = timer_left;
 }
 
+/* Runs stage 1's scenery that moves across the screen and comes round again. */
+void looping_scenery_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case LOOPING_SCENERY_START:
+		looping_scenery_start(object);
+		return;
+	case LOOPING_SCENERY_WRAP:
+		looping_scenery_wrap(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs the forest's looping scenery, which wraps round until the camera passes 1,712 pixels and then
+   leaves. */
+void looping_scenery_leaving_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case LOOPING_SCENERY_START:
+		looping_scenery_start(object);
+		return;
+	case LOOPING_SCENERY_WRAP_UNTIL_CAMERA:
+		looping_scenery_wrap_until_camera(object);
+		return;
+	case LOOPING_SCENERY_LEAVE:
+		looping_scenery_leave(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets the scenery up at x 416 with the speed, animation and attributes its parameter picks. */
 void looping_scenery_start(struct object *object)
 {
-	vector_object_setup(object, looping_scenery_setup);
+	start_object_from_setup(object, looping_scenery_setup);
 	object->flags = OBJECT_SHOWN;
 	object->x = 416;
 	const struct looping_scenery_move *looping_scenery_move = &looping_scenery_moves[object->parameter];

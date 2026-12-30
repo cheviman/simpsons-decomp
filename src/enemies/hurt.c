@@ -11,6 +11,41 @@
  */
 #include "game.h"
 
+/* The hit reaction of the enemies with their own hit animations, by its step: a flinch or a knock-down
+   by field action and getting up, or when defeated lying down and then becoming a plain goon or blinking
+   out; it keeps them inside the screen and stops them at the walls. */
+void enemy_hurt(struct object *object)
+{
+	switch (object->action_step & 0x7F)
+	{
+	case ENEMY_HURT_START:
+		enemy_hurt_start(object);
+		break;
+	case ENEMY_HURT_RECOVER:
+		enemy_hurt_recover(object);
+		break;
+	case ENEMY_HURT_FALL_DEFEATED:
+		enemy_hurt_fall_defeated(object);
+		break;
+	case ENEMY_HURT_LIE_DEFEATED:
+		enemy_hurt_lie_defeated(object);
+		break;
+	case ENEMY_HURT_VANISH:
+		enemy_hurt_vanish(object);
+		break;
+	case ENEMY_HURT_FALL:
+		enemy_hurt_fall(object);
+		break;
+	case ENEMY_HURT_GET_UP:
+		enemy_hurt_get_up(object);
+		break;
+	}
+	if (object->flags == OBJECT_FREE)
+		return;
+	stop_beyond_screen_edge(object);
+	check_floor(object);
+}
+
 /* Turns the knocked enemy into a plain goon lying on the ground, which then gets up and fights on. */
 void enemy_hurt_become_goon(struct object *object)
 {
@@ -65,12 +100,7 @@ void enemy_hurt_start(struct object *object)
 /* Once the hit animation has run, gives the enemy its hit box back and sends it back to its state 2. */
 void enemy_hurt_recover(struct object *object)
 {
-	if (!(object->animation_flags & ANIMATION_ENDED))
-		return;
-	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	set_hit_box(object, DATA_OF(ENEMY_DATA(object), struct hit_box, object->hit_box));
-	object->state = ENEMY_THINK;
-	object->timer = 0;
+	enemy_back_to_thinking_after_animation(object);
 }
 
 /* Lets the defeated enemy fall; once it lands it lies down. */

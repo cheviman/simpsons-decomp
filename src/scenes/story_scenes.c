@@ -61,16 +61,6 @@ void story_stage_2_end(void)
 	story_actor_run(OBJECT_NUMBER(32));
 }
 
-/* Unused: a slot of the stories' bank that does nothing. */
-void unused_story_vector_no_op_1(void)
-{
-}
-
-/* Unused: a slot of the stories' bank that does nothing. */
-void unused_story_vector_no_op_2(void)
-{
-}
-
 /* Stage 3's forest events: runs the story actor on its script. */
 void stage_3_forest_events(void)
 {

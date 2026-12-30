@@ -32,7 +32,7 @@ void stage_7_scene_wait_scroll(void)
 {
 	if ((int16_t)ram.camera_x < 2480)
 		return;
-	vector_queue_sound(SOUND_LIFT);
+	queue_sound(SOUND_LIFT);
 	ram.scene_state++;
 }
 
@@ -60,7 +60,7 @@ void stage_7_scene_lift(void)
 	if (--ram.scene_wait == 0)
 	{
 		memset(ram.scene_variables, 0, sizeof(ram.scene_variables));
-		vector_clear_objects();
+		clear_objects();
 		ram.scene_running = 0;
 		return;
 	}
@@ -111,7 +111,7 @@ void stage_7_scene_put_chain(void)
 		slot = stage_7_scene_new_object();
 	}
 	set_stage_7_link_next_link(upper_link, chain_lead_link());
-	vector_queue_sound(SONG_AFTER_STAGE_7);
+	queue_sound(SONG_AFTER_STAGE_7);
 	ram.scene_substate++;
 }
 
@@ -175,19 +175,19 @@ struct object *stage_7_scene_new_object(void)
 {
 	struct object *free_slot;
 
-	if (!vector_find_free_slot(0, &free_slot))
-		vector_find_free_slot(1, &free_slot);
+	if (!take_free_object(&free_slot, 0))
+		take_free_object(&free_slot, 1);
 	return free_slot;
 }
 
 /* Stage 7's closing scene: stops the sound, loads its colours and clears the screen. */
 void stage_7_end_set_up(void)
 {
-	vector_queue_job(0);
-	vector_queue_sound_always(0);
-	vector_queue_sound_always(0x7A00);
+	queue_job(0, 0);
+	queue_sound_always(0);
+	queue_sound_always(0x7A00);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0xC8C);
+	palette_request(0xC8C);
 	scene_empty_screen();
 }
 
@@ -199,11 +199,11 @@ void stage_7_end_show(void)
 	blank_screen();
 	ram.map_scene = MAP_STAGE_7;
 	ram.map_area = 1;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(1, 38);
+	set_area_tile_banks();
+	draw_layer_columns(1, 38);
 	show_screen();
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0x7A53);
+	palette_request(0x7A53);
 	ram.scene_state++;
 }
 
@@ -316,7 +316,7 @@ void stage_7_end_finish(void)
 		stage_7_end_zoom_riders();
 		return;
 	}
-	vector_clear_objects();
+	clear_objects();
 	ram.scene_running = 0;
 }
 

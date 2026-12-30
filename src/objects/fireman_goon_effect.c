@@ -11,6 +11,12 @@
  */
 #include "game.h"
 
+/* Puts in a fireman_goon_effect object at the object's place. */
+void spawn_fireman_goon_effect(struct object *object)
+{
+	spawn_child_object(object, fireman_goon_effect_child);
+}
+
 /* The object that shows an effect animation of the firefighter goon once, by its state. */
 void fireman_goon_effect(struct object *object, uint8_t state)
 {

@@ -11,6 +11,25 @@
  */
 #include "game.h"
 
+/* Clears the 6 objects of list 2, keeping their sprite slots, except those lending their sprites. */
+void clear_child_objects(void)
+{
+	struct object *object_place = OBJECT_NUMBER(8);
+
+	for (ram.cleared_objects_left = 6; ram.cleared_objects_left != 0; ram.cleared_objects_left--)
+	{
+		if (object_place->flags != OBJECT_LENDS_SPRITES)
+		{
+			struct sprite_entry *saved_sprites = sprites_of(object_place);
+
+			clear_object(object_place);
+			ram.cleared_object_words_left = 0;
+			set_sprites(object_place, saved_sprites);
+		}
+		object_place = AFTER(object_place, 1);
+	}
+}
+
 /* Clears all 33 objects, giving each its own place for its 8 sprites. */
 void clear_objects(void)
 {

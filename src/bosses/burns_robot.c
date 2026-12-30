@@ -91,7 +91,7 @@ void burns_robot_run(struct object *robot)
 		burns_robot_stop(robot);
 		return;
 	}
-	if (vector_floor_ahead_y(robot) & 0x80)
+	if (floor_ahead_y(robot) & 0x80)
 	{
 		robot->burns_robot.walk_direction = -robot->burns_robot.walk_direction;
 		burns_robot_stop(robot);
@@ -134,7 +134,7 @@ void burns_robot_drop_maggie(struct object *robot)
 {
 	robot->animation = ANIMATION_RESTART | 4;
 	struct object *maggie_object;
-	vector_find_free_slot(1, &maggie_object);
+	take_free_object(&maggie_object, 1);
 	maggie_object->type = -25;
 	maggie_object->x = 1056 - ram.camera_x;
 	maggie_object->y = 168 + ram.camera_y;
@@ -156,7 +156,7 @@ void burns_robot_walk_to_maggie(struct object *robot)
 	{
 		if (--robot->burns_robot.walk_frames == 0)
 		{
-			vector_queue_sound(SOUND_BREAKS_IN_PIECES);
+			queue_sound(SOUND_BREAKS_IN_PIECES);
 			robot->burns_robot.step++;
 			return;
 		}
@@ -166,13 +166,13 @@ void burns_robot_walk_to_maggie(struct object *robot)
 			distance = robot->y - object->y;
 			if ((int16_t)(distance < 0 ? -distance : distance) <= 32)
 			{
-				vector_queue_sound(SOUND_BREAKS_IN_PIECES);
+				queue_sound(SOUND_BREAKS_IN_PIECES);
 				robot->burns_robot.step++;
 				return;
 			}
 		}
 	}
-	robot->burns_robot.aim = vector_direction_to(robot, object);
+	robot->burns_robot.aim = direction_to(robot, object);
 	burns_robot_steer(robot);
 	ram.stagger_speed = PIXELS(3);
 	if (ram.frame_count & 1)
@@ -194,7 +194,7 @@ void burns_robot_let_burns_out(struct object *robot)
 	if (!(robot->animation_flags & ANIMATION_ENDED))
 		return;
 	struct object *burns_object;
-	vector_find_free_slot(1, &burns_object);
+	take_free_object(&burns_object, 1);
 	burns_robot_place_part(robot, burns_object, 7);
 	burns_object->flags = OBJECT_SHOWN;
 	struct object *maggie_object = burns_robot_maggie_of(robot);
@@ -264,7 +264,7 @@ struct object *burns_robot_throw_piece(struct object *robot, uint8_t piece_numbe
 {
 	struct object *piece;
 
-	vector_find_free_slot(1, &piece);
+	take_free_object(&piece, 1);
 	burns_robot_place_part(robot, piece, piece_number);
 	piece->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	piece->z_speed = PIXELS(5);
@@ -289,7 +289,7 @@ void burns_robot_form_2_broken(struct object *robot)
 void burns_robot_start_breaking(struct object *robot)
 {
 	burns_robot_set_look(robot, 10 + robot->burns_robot.form_base + robot->burns_robot.form_extra);
-	vector_queue_sound(SOUND_BREAKS_IN_PIECES);
+	queue_sound(SOUND_BREAKS_IN_PIECES);
 	burns_robot_slow_down(robot);
 	robot->burns_robot.step++;
 }
@@ -386,7 +386,7 @@ struct object *burns_robot_throw_piece_3(struct object *robot, uint8_t piece_num
 {
 	struct object *piece;
 
-	vector_find_free_slot(1, &piece);
+	take_free_object(&piece, 1);
 	burns_robot_place_part(robot, piece, piece_number);
 	piece->flags = OBJECT_SHOWN;
 	return piece;
@@ -444,7 +444,7 @@ void burns_robot_broken_cry(struct object *robot)
 	}
 	if (robot->burns_robot.form_base != 1)
 		ram.boss_arrived++;
-	vector_queue_sound(SOUND_BREAKS_IN_PIECES);
+	queue_sound(SOUND_BREAKS_IN_PIECES);
 	burns_robot_set_look(robot, 10 + robot->burns_robot.form_base + robot->burns_robot.form_extra);
 	robot->burns_robot.step++;
 }
@@ -465,7 +465,7 @@ void burns_robot_shed_form_0(struct object *robot)
 /* Falls to the floor, then lies 128 frames. */
 void burns_robot_fall_down(struct object *robot)
 {
-	if (vector_apply_gravity(robot))
+	if (apply_gravity(robot))
 	{
 		robot->burns_robot.wait_frames = 128;
 		robot->burns_robot.step++;
@@ -490,7 +490,7 @@ void burns_robot_rise_as_next_form(struct object *robot)
 		return;
 	robot->burns_robot.form_base++;
 	burns_robot_set_look(robot, robot->burns_robot.form_base);
-	vector_queue_sound(VOICE_BOSS_ARRIVES);
+	queue_sound(VOICE_BOSS_ARRIVES);
 	robot->burns_robot.wait_frames = 64;
 	robot->burns_robot.step++;
 }
@@ -527,7 +527,7 @@ void burns_robot_hurt(struct object *robot)
 void burns_robot_hurt_flash(struct object *robot)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(63);
+	palette_request(63);
 	burns_robot_set_look(robot, 23 + robot->burns_robot.form_base + robot->burns_robot.form_extra);
 	robot->burns_robot.wait_frames = 16;
 	robot->burns_robot.step++;
@@ -624,7 +624,7 @@ void burns_robot_speak(struct object *robot)
 	if (--robot->burns_robot.wait_frames != 0)
 		return;
 	struct object *balloon;
-	if (vector_find_free_slot(2, &balloon))
+	if (take_free_object(&balloon, 2))
 	{
 		balloon->type = 41;
 		balloon->kind = KIND_SPEECH_BALLOONS;
@@ -632,7 +632,7 @@ void burns_robot_speak(struct object *robot)
 		balloon->speech_balloon.time = 128;
 		set_speaker(balloon, robot);
 	}
-	vector_queue_sound(VOICE_BURNS_SPEAKS);
+	queue_sound(VOICE_BURNS_SPEAKS);
 	burns_robot_set_look(robot, 51);
 	robot->burns_robot.step++;
 }
@@ -643,14 +643,14 @@ void burns_robot_toss_part(struct object *robot)
 	if (!(robot->animation_flags & ANIMATION_MARK))
 		return;
 	struct object *part;
-	if (vector_find_free_slot(1, &part))
+	if (take_free_object(&part, 1))
 	{
 		burns_robot_place_part(robot, part, 8);
 		part->flags = OBJECT_SHOWN;
 		part->zoom_x = NORMAL_SIZE;
 		part->zoom_y = NORMAL_SIZE;
 		robot->burns_robot.wait_frames = 64;
-		vector_queue_sound(SOUND_FALL);
+		queue_sound(SOUND_FALL);
 	}
 	robot->burns_robot.step++;
 }
@@ -661,7 +661,7 @@ void burns_robot_start_fight(struct object *robot)
 {
 	if (--robot->burns_robot.wait_frames != 0)
 		return;
-	vector_queue_sound(SOUND_BIG_DOOR);
+	queue_sound(SOUND_BIG_DOOR);
 	ram.boss_arrived = 1;
 	uint16_t look_word = burns_robot_set_look(robot, 52);
 	robot->burns_robot.step++;
@@ -694,7 +694,7 @@ void burns_robot_walk_form_0(struct object *robot)
 	robot->burns_robot.walk_direction = robot->burns_robot.aim;
 	burns_robot_walk(robot);
 	if (robot->animation_flags & ANIMATION_MARK)
-		vector_queue_sound(SOUND_HEAVY_MOVEMENT);
+		queue_sound(SOUND_HEAVY_MOVEMENT);
 }
 
 /* Turns the robot's walking direction toward its aim by so much, and walks that way. */
@@ -722,7 +722,7 @@ void burns_robot_walk_form_1(struct object *robot)
 	if (burns_robot_choose_target(robot))
 		return;
 	if (!(ram.frame_count & 0x3F))
-		vector_queue_sound(SOUND_MACHINE_MOVES);
+		queue_sound(SOUND_MACHINE_MOVES);
 	if (robot->animation != 0)
 		burns_robot_set_look(robot, 5 + robot->burns_robot.form_base);
 	burns_robot_aim_at_target(robot);
@@ -781,7 +781,7 @@ void burns_robot_wind_up(struct object *robot)
 		robot->burns_robot.wait_frames--;
 		return;
 	}
-	vector_queue_sound(SOUND_BURNS_ROBOT_WINDS_UP);
+	queue_sound(SOUND_BURNS_ROBOT_WINDS_UP);
 	robot->flags |= OBJECT_INVULNERABLE;
 	uint8_t look = ((robot->burns_robot.form_base + robot->burns_robot.form_extra) << 1) + 38 + robot->burns_robot.attack_choice;
 	burns_robot_set_look(robot, look);
@@ -836,7 +836,7 @@ void burns_robot_fire_shot(struct object *robot)
 	if (!(robot->animation_flags & ANIMATION_MARK))
 		return;
 	struct object *shot;
-	if (!vector_find_free_slot(2, &shot))
+	if (!take_free_object(&shot, 2))
 	{
 		burns_robot_start_walking(robot);
 		return;
@@ -853,7 +853,7 @@ void burns_robot_fire_shot(struct object *robot)
 	}
 	turned_part |= 5;
 	burns_robot_place_part(robot, shot, turned_part);
-	vector_queue_sound(SOUND_SHOT);
+	queue_sound(SOUND_SHOT);
 	shot->x_speed = ram.shot_speed;
 	burns_robot_set_box(shot, 15);
 	robot->burns_robot.step++;
@@ -948,7 +948,7 @@ void burns_robot_part_attack_raise(struct object *robot)
 {
 	if (!(robot->animation_flags & ANIMATION_ENDED))
 		return;
-	vector_queue_sound(SOUND_BURNS_ROBOT_RAISES_PART);
+	queue_sound(SOUND_BURNS_ROBOT_RAISES_PART);
 	burns_robot_set_look(robot, 48 + robot->burns_robot.form_extra);
 	robot->burns_robot.step++;
 }
@@ -960,7 +960,7 @@ void burns_robot_part_attack_hold(struct object *robot)
 		return;
 	robot->flags &= ~OBJECT_INVULNERABLE;
 	struct object *held_object;
-	if (vector_find_free_slot(0, &held_object))
+	if (take_free_object(&held_object, 0))
 	{
 		uint8_t turned_part = 14;
 
@@ -1032,7 +1032,7 @@ void burns_robot_lob_throw(struct object *robot)
 	if (!(robot->animation_flags & ANIMATION_MARK))
 		return;
 	struct object *bomb;
-	if (!vector_find_free_slot(2, &bomb))
+	if (!take_free_object(&bomb, 2))
 	{
 		robot->burns_robot.step++;
 		return;
@@ -1277,7 +1277,7 @@ void burns_robot_walk(struct object *robot)
 {
 	const uint8_t *speeds = burns_robot_walk_speeds[robot->burns_robot.form_base + robot->burns_robot.form_extra];
 
-	vector_set_speed_by_direction(robot, robot->burns_robot.walk_direction, speeds[ram.rank >> 1]);
+	set_speeds_from_direction(robot, robot->burns_robot.walk_direction, speeds[ram.rank >> 1]);
 	burns_robot_face_target(robot);
 }
 
@@ -1313,10 +1313,10 @@ void burns_robot_aim_at_target(struct object *robot)
 	else
 		side = -64;
 	uint8_t aim_offset = side;
-	if (vector_floor_at_offset(target, side) & 0x80)
+	if (floor_at_offset(target, side) & 0x80)
 		aim_offset = -aim_offset;
-	robot->burns_robot.aim = vector_direction_to_offset(robot, target, aim_offset);
-	robot->burns_robot.target_heading = vector_direction_to(robot, target);
+	robot->burns_robot.aim = direction_to_beside(robot, target, aim_offset);
+	robot->burns_robot.target_heading = direction_to(robot, target);
 }
 
 /* Faces left or right by the direction to its target. */
@@ -1385,7 +1385,7 @@ void burns_robot_start_walking(struct object *robot)
 /* Mr. Burns gloats, with his voice and gloating look; the robot can not be hit meanwhile. */
 bool burns_robot_start_gloating(struct object *robot)
 {
-	vector_queue_sound(VOICE_BURNS_GLOATS);
+	queue_sound(VOICE_BURNS_GLOATS);
 	robot->state = BURNS_ROBOT_GLOAT;
 	robot->burns_robot.step = 0;
 	burns_robot_set_look(robot, 15 + robot->burns_robot.form_base + robot->burns_robot.form_extra);
@@ -1404,7 +1404,7 @@ void burns_robot_take_hit(struct object *robot)
 	robot->flags &= ~(OBJECT_HITTABLE | OBJECT_INVULNERABLE);
 	if (robot->burns_robot.form_base != 2)
 		burns_robot_stop(robot);
-	vector_queue_sound(SOUND_BOSS_HIT);
+	queue_sound(SOUND_BOSS_HIT);
 	burns_robot_set_box(robot, 0);
 	if (robot->vitality <= *DATA_OF(STAGE_8_BOSSES_DATA, uint8_t, burns_robot_beaten_healths[robot->burns_robot.form_base + robot->burns_robot.form_extra] + ram.player_count - 1))
 	{

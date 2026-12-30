@@ -26,7 +26,7 @@ void bonus_show_ready(void)
 		object->state = 0xA0;
 		object->kind = KIND_SCREEN_PIECES;
 		object->animation = ANIMATION_RESTART | 6;
-		vector_queue_sound(VOICE_READY);
+		queue_sound(VOICE_READY);
 	}
 }
 
@@ -40,7 +40,7 @@ void bonus_show_go(void)
 	if (type == 0)
 		return;
 	if (type == 160)
-		vector_queue_sound(VOICE_GO);
+		queue_sound(VOICE_GO);
 	uint16_t type_and_state = ((uint8_t)object->type << 8) | object->state;
 	uint32_t type_halfword = type_and_state - 1;
 	object->type = type_halfword >> 8;
@@ -208,7 +208,7 @@ bool bonus_results_count_points(void)
 			ram.results_counts_done++;
 			if ((box->target_dy >> 8) == 0)
 			{
-				vector_queue_sound(SOUND_RESULTS_COUNTED);
+				queue_sound(SOUND_RESULTS_COUNTED);
 				box->target_dy += 256;
 			}
 		}
@@ -220,7 +220,7 @@ bool bonus_results_count_points(void)
 		ram.results_print_place += 9;
 		box = AFTER(box, 2);
 	}
-	vector_queue_sound(SOUND_RESULTS_COUNT);
+	queue_sound(SOUND_RESULTS_COUNT);
 	uint8_t players_done = ram.results_counts_done;
 	bonus_results_read_places();
 	if (players_done == 4)

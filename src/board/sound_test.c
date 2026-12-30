@@ -145,7 +145,7 @@ void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 	commands = 0x68EFu;
 	number -= 0x30u;
 	*p_sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
-	sound_given = vector_queue_sound(*p_sound_test_command);
+	sound_given = queue_sound(*p_sound_test_command);
 	*p_sound_given = sound_given;
 }
 
@@ -335,6 +335,6 @@ void test_sound_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 	commands = 0x6799u;
 	number -= 0x30u;
 	*p_sound_test_command = SOUND_TEST_COMMAND(commands + (int8_t)number * 0x2u);
-	sound_given = vector_queue_sound(*p_sound_test_command);
+	sound_given = queue_sound(*p_sound_test_command);
 	*p_sound_given = sound_given;
 }

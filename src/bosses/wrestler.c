@@ -33,8 +33,8 @@ static bool wrestler_wait_to_cry(struct object *object, uint16_t palette_effect)
 	if (--object->action_step != 0)
 		return true;
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(palette_effect);
-	vector_queue_sound(SOUND_BOSS_CRIES);
+	palette_request(palette_effect);
+	queue_sound(SOUND_BOSS_CRIES);
 	return false;
 }
 
@@ -85,13 +85,13 @@ void wrestler_knocked_down(struct object *object)
 /* The wrestler knocked down: falls; landing with too little health it is beaten, else it lies. */
 void wrestler_fall(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->x_speed = 0;
 	object->y_speed = 0;
 	if (object->vitality <= wrestler_beaten_health_by_players[ram.player_count - 1])
 	{
-		vector_queue_sound_unless_attract(SONG_BOSS_DEFEATED);
+		queue_sound_unless_attract(SONG_BOSS_DEFEATED);
 		object->flags = (object->flags & ~OBJECT_HITTABLE) | OBJECT_INVULNERABLE;
 		wrestler_partner_of(object)->z_speed = PIXELS(1);
 		wrestler_set_animation(object, 6);
@@ -149,7 +149,7 @@ void wrestler_flinch_wait(struct object *object)
 /* The wrestler hit: once back on the floor, stands and picks its target again. */
 void wrestler_flinch_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	wrestler_stand(object);
 	wrestler_pick_target(object);
@@ -206,7 +206,7 @@ void wrestler_put_in(struct object *object)
 	object->wrestler.last_health = 192;
 	ram.boss_arrived++;
 	struct object *partner_object;
-	vector_find_free_slot(2, &partner_object);
+	take_free_object(&partner_object, 2);
 	partner_object->flags = OBJECT_SHOWN;
 	partner_object->animation_flags = ANIMATION_DRAW_NOW;
 	partner_object->type = 0;
@@ -219,9 +219,9 @@ void wrestler_put_in(struct object *object)
 	set_wrestler_partner(object, partner_object);
 	object->entrance_pending = 0;
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(22);
+	palette_request(22);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(23);
+	palette_request(23);
 	object->action++;
 }
 
@@ -263,14 +263,14 @@ void wrestler_entrance_step_out(struct object *object)
 /* The wrestler's entrance: lands with a thud, shaking the screen. */
 void wrestler_entrance_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(33);
+	palette_request(33);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(38);
+	palette_request(38);
 	ram.screen_shake_on = 1;
-	vector_queue_sound(SOUND_HEAVY_THUD);
+	queue_sound(SOUND_HEAVY_THUD);
 	object->y_speed = 0;
 	wrestler_set_animation(object, 11);
 	object->action_step = 64;
@@ -291,7 +291,7 @@ void wrestler_entrance_shout(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	vector_queue_sound(VOICE_WRESTLER_SHOUTS);
+	queue_sound(VOICE_WRESTLER_SHOUTS);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	wrestler_set_animation(object, 10);
 	object->action_step = 64;
@@ -317,7 +317,7 @@ void wrestler_walk(struct object *object)
 	if (object->animation != 0)
 		wrestler_set_animation(object, 1);
 	wrestler_aim(object);
-	vector_set_speed_by_direction(object, object->wrestler.side_direction, wrestler_speeds_by_rank[ram.rank >> 1]);
+	set_speeds_from_direction(object, object->wrestler.side_direction, wrestler_speeds_by_rank[ram.rank >> 1]);
 	wrestler_face_target(object);
 }
 
@@ -425,7 +425,7 @@ void wrestler_jump(struct object *object)
 /* The wrestler jumps: rises; at the top, turns to come down. */
 void wrestler_jump_rise(struct object *object)
 {
-	vector_apply_gravity(object);
+	apply_gravity(object);
 	if ((object->z_speed >> 8) != 0)
 		return;
 	wrestler_set_animation(object, 9);
@@ -435,11 +435,11 @@ void wrestler_jump_rise(struct object *object)
 /* The wrestler's jump ends: lands with a thud, shaking the screen and hitting around it. */
 void wrestler_jump_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->flags |= OBJECT_HITTABLE;
 	ram.screen_shake_on = 1;
-	vector_queue_sound(SOUND_HEAVY_THUD);
+	queue_sound(SOUND_HEAVY_THUD);
 	object->flags |= OBJECT_HITTABLE;
 	wrestler_set_hit_box(object, 3);
 	object->x_speed = 0;
@@ -632,8 +632,8 @@ void wrestler_aim(struct object *object)
 		side_offset = 32;
 	else
 		side_offset = -32;
-	object->wrestler.side_direction = vector_direction_to_offset(object, target_player, side_offset);
-	object->wrestler.direction = vector_direction_to(object, target_player);
+	object->wrestler.side_direction = direction_to_beside(object, target_player, side_offset);
+	object->wrestler.direction = direction_to(object, target_player);
 }
 
 /* The wrestler: turns to face its target. */
@@ -732,7 +732,7 @@ void wrestler_stand(struct object *object)
 /* The wrestler has no target left: laughs and waits. */
 bool wrestler_go_idle(struct object *object)
 {
-	vector_queue_sound(SOUND_BOSS_IDLE);
+	queue_sound(SOUND_BOSS_IDLE);
 	object->state = WRESTLER_IDLE;
 	object->action = 0;
 	wrestler_set_animation(object, 1);
@@ -759,11 +759,11 @@ uint8_t wrestler_take_hit(struct object *object)
 {
 	stage_boss_stop_struck(object);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(2);
-	vector_queue_sound(SOUND_BOSS_HIT);
+	palette_request(2);
+	queue_sound(SOUND_BOSS_HIT);
 	wrestler_set_hit_box(object, 0);
 	if (object->vitality == 0)
-		vector_queue_sound_unless_attract(SOUND_BOSS_HIT);
+		queue_sound_unless_attract(SOUND_BOSS_HIT);
 	else
 	{
 		if (object->hit != HIT_SEND_FLYING && object->wrestler.hits != 4)
@@ -774,7 +774,7 @@ uint8_t wrestler_take_hit(struct object *object)
 			object->action = WRESTLER_FALL;
 			return object->animation;
 		}
-		vector_queue_sound(SOUND_WRESTLER_HURT);
+		queue_sound(SOUND_WRESTLER_HURT);
 	}
 	object->wrestler.hits = 0;
 	wrestler_set_animation(object, 4);

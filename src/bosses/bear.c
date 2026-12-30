@@ -167,7 +167,7 @@ void bear_boulder(struct object *object)
 	{
 		if (word < -PIXELS(17) / 16)
 		{
-			vector_queue_sound(SOUND_CRASH);
+			queue_sound(SOUND_CRASH);
 			object->y_speed = -PIXELS(3) / 2;
 		}
 		object->z = 0;
@@ -209,7 +209,7 @@ void bear_change_effect(struct object *object)
 		object->flags = OBJECT_SHOWN;
 		object->kind = KIND_FIREMAN_GOON;
 		object->animation = ANIMATION_RESTART | 17;
-		vector_queue_sound(SOUND_BURST);
+		queue_sound(SOUND_BURST);
 		return;
 	}
 	if (object->animation_flags & ANIMATION_ENDED)
@@ -247,7 +247,7 @@ void bear_put_parts(struct object *object, const struct child_object *child_reco
 	{
 		if (ram.cage_part_number >= 11)
 			break;
-		struct object *part = vector_spawn_child(object, child_record);
+		struct object *part = spawn_child_object(object, child_record);
 		if (part != NULL)
 		{
 			const struct cage_part_offset *offset = DATA_OF(STAGE_BOSSES_DATA, struct cage_part_offset, ram.cage_part_offsets);
@@ -272,7 +272,7 @@ void bear_wait_entrance(struct object *object)
 {
 	if (ram.stage_scrolls_on)
 		return;
-	vector_queue_sound(SOUND_FADE_OUT);
+	queue_sound(SOUND_FADE_OUT);
 	object->enemy_class = ENEMY_CLASS_NONE;
 	object->entrance_pending = 0;
 	stage_boss_set_state(object, (BEAR_STIR << 8) | 60, ANIMATION_RESTART | 10);
@@ -316,7 +316,7 @@ void bear_break_out(struct object *object)
 	fill_bytes(row_start, 0, 256);
 	object->flags = OBJECT_SHOWN;
 	object->y += 16;
-	vector_queue_sound(SOUND_BEAR_BREAKS_OUT);
+	queue_sound(SOUND_BEAR_BREAKS_OUT);
 	ram.object_group_count = 2;
 }
 
@@ -325,11 +325,11 @@ void bear_step_out(struct object *object)
 {
 	ram.boss_arrived = 0;
 	if (object->bear.wait == 38)
-		vector_queue_sound(VOICE_BEAR_STEPS_OUT);
+		queue_sound(VOICE_BEAR_STEPS_OUT);
 	if (--object->bear.wait != 0)
 		return;
 	stage_boss_set_hit_box(object, bear_box);
-	vector_queue_sound(SOUND_BEAR_ROARS);
+	queue_sound(SOUND_BEAR_ROARS);
 	stage_boss_set_state(object, (BEAR_ROAR << 8) | 60, ANIMATION_RESTART | 9);
 }
 
@@ -356,7 +356,7 @@ void bear_face_player(struct object *object, uint16_t state_wait)
 {
 	stage_boss_set_hit_box(object, bear_box);
 	stage_boss_set_state(object, state_wait, ANIMATION_RESTART | 9);
-	set_bear_chase_target(object, vector_choose_nearest_player(object));
+	set_bear_chase_target(object, enemy_target_nearest_player(object));
 	stage_boss_unshield(object);
 	if (object->bear.charged)
 	{
@@ -369,7 +369,7 @@ void bear_face_player(struct object *object, uint16_t state_wait)
 		return;
 	}
 	object->bear.charged++;
-	vector_queue_sound(SOUND_BEAR_ROARS);
+	queue_sound(SOUND_BEAR_ROARS);
 	stage_boss_set_state(object, (BEAR_ROAR << 8) | 60, ANIMATION_RESTART | 10);
 	bear_check_hit(object);
 }
@@ -388,10 +388,10 @@ void bear_choose_target(struct object *object)
 	{
 		chosen_target = OBJECT_NUMBER((roll & 3) * 2);
 		if (chosen_target->flags == OBJECT_FREE)
-			chosen_target = vector_choose_nearest_player(object);
+			chosen_target = enemy_target_nearest_player(object);
 	}
 	else
-		chosen_target = vector_choose_nearest_player(object);
+		chosen_target = enemy_target_nearest_player(object);
 	set_bear_chase_target(object, chosen_target);
 	stage_boss_set_state(object, BEAR_WALK << 8, ANIMATION_RESTART);
 	bear_move(object);
@@ -403,7 +403,7 @@ static void bear_stomp(struct object *object)
 {
 	ram.screen_shake_on = 1;
 	ram.screen_shake_kind = 2;
-	vector_queue_sound(SOUND_BEAR_WALKS);
+	queue_sound(SOUND_BEAR_WALKS);
 	uint16_t boulder_roll = (uint8_t)(ram.rank << 3) * ram.random_number;
 	if (boulder_roll >= 0x3000)
 	{
@@ -411,7 +411,7 @@ static void bear_stomp(struct object *object)
 
 		if ((int8_t)object->vitality < 32 && !(ram.random_number & 3))
 			boulder_record = bear_boulder_child_2;
-		vector_spawn_child(object, boulder_record);
+		spawn_child_object(object, boulder_record);
 	}
 }
 
@@ -422,7 +422,7 @@ static void bear_walk_to_target(struct object *object)
 
 	if (ram.frame_count & 7)
 	{
-		uint8_t direction = vector_direction_to_offset(object, target, ram.players_playing >> 4);
+		uint8_t direction = direction_to_beside(object, target, ram.players_playing >> 4);
 
 		stage_boss_walk_by_rank(object, bear_walk_speeds, direction);
 		bear_move(object);
@@ -436,7 +436,7 @@ static void bear_walk_to_target(struct object *object)
 			object->attributes |= OBJECT_FACES_LEFT;
 			object->animation_flags |= ANIMATION_DRAW_NOW;
 		}
-		stage_boss_walk_by_rank(object, bear_walk_speeds, vector_direction_to_offset(object, target, -38));
+		stage_boss_walk_by_rank(object, bear_walk_speeds, direction_to_beside(object, target, -38));
 		bear_move(object);
 		return;
 	}
@@ -445,7 +445,7 @@ static void bear_walk_to_target(struct object *object)
 		object->attributes &= ~OBJECT_FACES_LEFT;
 		object->animation_flags |= ANIMATION_DRAW_NOW;
 	}
-	stage_boss_walk_by_rank(object, bear_walk_speeds, vector_direction_to_offset(object, target, 38));
+	stage_boss_walk_by_rank(object, bear_walk_speeds, direction_to_beside(object, target, 38));
 	bear_move(object);
 }
 
@@ -461,7 +461,7 @@ void bear_walk(struct object *object)
 		bear_walk_to_target(object);
 		return;
 	}
-	vector_queue_sound(SOUND_SWING);
+	queue_sound(SOUND_SWING);
 	object->box_width = 40;
 	object->box_dx = -6;
 	stage_boss_face_nearest_player(object);
@@ -525,7 +525,7 @@ void bear_charge_check_hit(struct object *object)
 			return;
 		}
 		ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-		vector_palette_request(39);
+		palette_request(39);
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_INVULNERABLE;
 	}
 	stage_boss_move_on_screen(object);
@@ -606,9 +606,9 @@ void bear_knocked_down(struct object *object)
 		ram.screen_shake_kind = 1;
 		if ((int8_t)ram.rank > 12)
 		{
-			vector_spawn_child(object, bear_boulder_child_1);
+			spawn_child_object(object, bear_boulder_child_1);
 			if ((int8_t)ram.rank > 20)
-				vector_spawn_child(object, bear_boulder_child_1);
+				spawn_child_object(object, bear_boulder_child_1);
 		}
 		if (!(ram.random_number & 0x80))
 		{
@@ -622,9 +622,9 @@ void bear_knocked_down(struct object *object)
 	ram.screen_shake_kind = 1;
 	if ((int8_t)ram.rank <= 8)
 		return;
-	vector_spawn_child(object, bear_boulder_child_1);
+	spawn_child_object(object, bear_boulder_child_1);
 	if ((int8_t)ram.rank > 15)
-		vector_spawn_child(object, bear_boulder_child_1);
+		spawn_child_object(object, bear_boulder_child_1);
 }
 
 /* Unused: lands the bear, stopping its x speed when it is outside the area it keeps to. */
@@ -690,7 +690,7 @@ void bear_change(struct object *object)
 	uint8_t wait = tile_colour_at(TEXT_AT(47, 0));
 	if (wait == 17)
 	{
-		struct object *new_child = vector_spawn_child(object, bear_change_child);
+		struct object *new_child = spawn_child_object(object, bear_change_child);
 
 		wait = new_child != NULL ? ~(new_child->z >> 8) : 0;
 	}
@@ -717,7 +717,7 @@ void bear_defeated(struct object *object)
 {
 	if (!stage_boss_blink_out(object))
 		return;
-	vector_queue_sound_unless_attract(SONG_AREA_CLEAR);
+	queue_sound_unless_attract(SONG_AREA_CLEAR);
 	stage_boss_is_beaten();
 }
 
@@ -747,7 +747,7 @@ void bear_think(struct object *object)
 			return;
 		}
 	}
-	vector_queue_sound(SOUND_BEAR_ROARS);
+	queue_sound(SOUND_BEAR_ROARS);
 	int16_t bear_x = object->x;
 	if (bear_x >= 88)
 	{
@@ -775,7 +775,7 @@ void bear_check_hit(struct object *object)
 		flinch_animation = ANIMATION_RESTART | 2;
 	stage_boss_set_state(object, BEAR_RECOVER << 8, flinch_animation);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(39);
+	palette_request(39);
 	if (object->vitality == 0)
 	{
 		bear_beaten(object);
@@ -788,8 +788,8 @@ void bear_check_hit(struct object *object)
 /* Stops the sounds, plays boss_defeated and knocks it away */
 void bear_beaten(struct object *object)
 {
-	vector_queue_sound(SOUND_STOP);
-	vector_queue_sound_unless_attract(SONG_BOSS_DEFEATED);
+	queue_sound(SOUND_STOP);
+	queue_sound_unless_attract(SONG_BOSS_DEFEATED);
 	bear_knocked_away(object);
 }
 

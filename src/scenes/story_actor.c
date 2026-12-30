@@ -117,7 +117,7 @@ static bool story_actor_waits(struct object *object)
 			return true;
 		return false;
 	}
-	if ((vector_floor_ahead(object) & 0xF) != object->zoom_y)
+	if ((floor_ahead(object) & 0xF) != object->zoom_y)
 		return true;
 	object->zoom_x = 0;
 	object->zoom_y = 0;
@@ -156,8 +156,7 @@ static bool story_actor_walk_to_target(struct object *object, struct object *tar
 	uint8_t kind = object->kind;
 	if (kind <= KIND_LISA)
 		margin = kind * margin - object->story_actor.target_margin - (object->story_actor.target_margin >> 1);
-	uint8_t direction = vector_direction_to_offset(object, target, margin);
-	vector_set_speed_by_direction(object, direction, object->story_actor.walk_speed);
+	set_speeds_from_direction(object, direction_to_beside(object, target, margin), object->story_actor.walk_speed);
 	if (!(object->story_actor.script_flags & 1))
 	{
 		object->attributes &= ~OBJECT_FACES_LEFT;
@@ -203,7 +202,7 @@ void story_actor_run(struct object *object)
 		ram.players_push_y = object->story_actor.acceleration_y;
 	}
 	if ((object->story_actor.script_flags & 2) && !(ram.frame_count & 0xF))
-		vector_queue_sound(SOUND_CAR);
+		queue_sound(SOUND_CAR);
 	if (story_actor_waits(object))
 	{
 		story_actor_finish_frame(object);
@@ -463,7 +462,7 @@ void story_actor_put_in(struct object *actor, const uint8_t *script)
 	{
 		if (put_kind != 5)
 		{
-			struct object *object = vector_spawn_child(actor, child_record);
+			struct object *object = spawn_child_object(actor, child_record);
 
 			script += 8;
 			if (object != NULL && child_record->list != 2)
@@ -579,7 +578,7 @@ void story_actor_play_sound_if_player(const uint8_t *script, struct object *obje
 
 	script += 3;
 	if (player_object->flags != OBJECT_FREE)
-		vector_queue_sound(sound_command);
+		queue_sound(sound_command);
 	story_actor_continue(script, object);
 }
 
@@ -589,7 +588,7 @@ void story_actor_play_kind_sound(const uint8_t *script, struct object *object)
 	uint16_t kind_command = object->kind + data_word(script);
 
 	script += 2;
-	vector_queue_sound(kind_command);
+	queue_sound(kind_command);
 	story_actor_continue(script, object);
 }
 
@@ -599,7 +598,7 @@ void story_actor_play_sound(const uint8_t *script, struct object *object)
 	uint16_t command = data_word(script);
 
 	script += 2;
-	vector_queue_sound(command);
+	queue_sound(command);
 	story_actor_continue(script, object);
 }
 
@@ -705,7 +704,7 @@ void story_actor_wait_for_height(struct object *object, const uint8_t *script)
 /* Operation 16: puts in a child actor it does not keep */
 void story_actor_put_in_child(struct object *object, const uint8_t *script)
 {
-	vector_spawn_child(object, DATA_AT(struct child_object, script));
+	spawn_child_object(object, DATA_AT(struct child_object, script));
 	script += 8;
 	story_actor_continue(script, object);
 }
@@ -826,7 +825,7 @@ void story_actor_player_speaks(const uint8_t *script, struct object *object)
 		AFTER(player, 1)->kind = KIND_SPEECH_BALLOONS_2;
 		story_put_balloon(player, 19);
 	}
-	vector_queue_sound(voice);
+	queue_sound(voice);
 	script += 8;
 	story_actor_continue(script, object);
 }

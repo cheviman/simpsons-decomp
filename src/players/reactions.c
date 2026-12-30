@@ -56,7 +56,7 @@ static void player_take_team_offer(struct object *player, int8_t hit)
 	other->player.teamed = -1;
 	player->player.hold_presses = 255;
 	other->player.hold_presses = 255;
-	vector_queue_sound(move_record->sound);
+	queue_sound(move_record->sound);
 	team_member = OBJECT_NUMBER(move_record->first_object / 24);
 	team_member->player.team_direction = move_record->direction;
 	team_member->animation = player->player.team_move_number - 0x20;
@@ -501,7 +501,7 @@ void player_get_grabbed(struct object *player)
 /* A stunning blow: a sound, its voice, and stunned for 60 frames. */
 void player_take_stun_blow(struct object *player)
 {
-	vector_queue_sound(SOUND_PLAYER_STUNNED);
+	queue_sound(SOUND_PLAYER_STUNNED);
 	player_play_voice(player, VOICE_STUNNED);
 	player_set_hurt_state(PLAYER_STUNNED_2, player, ANIMATION_RESTART | 89);
 }
@@ -509,7 +509,7 @@ void player_take_stun_blow(struct object *player)
 /* The other stunning blow: a sound, a speech balloon, its voice, and stunned for 60 frames. */
 void player_take_stun_blow_2(uint16_t effect_look, struct object *player)
 {
-	vector_queue_sound(SOUND_PLAYER_STUNNED);
+	queue_sound(SOUND_PLAYER_STUNNED);
 	player_show_balloon(effect_look, player, 0);
 	player_play_voice(player, VOICE_STUNNED_HARD);
 	player_set_hurt_state(PLAYER_STUNNED, player, ANIMATION_RESTART | 88);

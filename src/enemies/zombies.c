@@ -11,6 +11,144 @@
  */
 #include "game.h"
 
+/* Runs a zombie (stage 3) by its step: its setup, its way out of the ground, then the shared enemy steps
+   (choosing and running an action, the hit reaction); checks its hits and removes it off screen. */
+void zombie_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case ZOMBIE_SETUP:
+		zombie_setup(object);
+		break;
+	case ZOMBIE_COME_OUT:
+		zombie_come_out(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The zombies' close attack by its step: a swipe at the player, then a step back. */
+void zombie_swipe_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case ZOMBIE_SWIPE_START:
+		zombie_swipe_start(object);
+		return;
+	case ZOMBIE_SWIPE_HIT:
+		zombie_swipe_hit(object);
+		return;
+	case ZOMBIE_SWIPE_RECOVER:
+		zombie_swipe_recover(object);
+		return;
+	case ZOMBIE_SWIPE_STEP_BACK:
+		zombie_swipe_step_back(object);
+		return;
+	case ZOMBIE_SWIPE_END:
+		zombie_swipe_end(object);
+		return;
+	case GHOST_ON_ROPE_FALL:
+		ghost_on_rope_fall(object);
+		return;
+	case GHOST_ON_ROPE_HURT:
+		ghost_on_rope_hurt(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs a grabbing zombie that rises after a wait, walks one way for a while and sinks back; when hit it
+   sinks at once. */
+void wandering_zombie_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case WANDERING_ZOMBIE_SETUP:
+		wandering_zombie_setup(object);
+		break;
+	case WANDERING_ZOMBIE_WAIT:
+		wandering_zombie_wait(object);
+		break;
+	case WANDERING_ZOMBIE_SET_OFF:
+		wandering_zombie_set_off(object);
+		break;
+	case WANDERING_ZOMBIE_WALK:
+		wandering_zombie_walk(object);
+		break;
+	case WANDERING_ZOMBIE_REMOVE_WHEN_GONE:
+		wandering_zombie_remove_when_gone(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+	case OBJECT_HURT & 0x7F:
+		wandering_zombie_hit(object);
+		break;
+	}
+	object_take_special_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The zombies' burrowing attack by its step: it sinks into the ground, moves under it and comes up again
+   elsewhere. */
+void zombie_burrow_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case ZOMBIE_BURROW_START:
+		zombie_burrow_start(object);
+		return;
+	case ZOMBIE_BURROW_MOVE:
+		zombie_burrow_move(object);
+		return;
+	case ZOMBIE_BURROW_SURFACE:
+		zombie_burrow_surface(object);
+		return;
+	case ZOMBIE_BURROW_END:
+		zombie_burrow_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The zombies' far attack (action 21) by its step: a leap at the player. */
+void zombie_leap_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case ZOMBIE_LEAP_START:
+		zombie_leap_start(object);
+		return;
+	case ZOMBIE_LEAP_TAKE_OFF:
+		zombie_leap_take_off(object);
+		return;
+	case ZOMBIE_LEAP_RISE:
+		zombie_leap_rise(object);
+		return;
+	case ZOMBIE_LEAP_FALL:
+		zombie_leap_fall(object);
+		return;
+	case ZOMBIE_LEAP_TURN:
+		zombie_leap_turn(object);
+		return;
+	case ZOMBIE_LEAP_END:
+		zombie_leap_end(object);
+		return;
+	}
+	unreachable();
+}
+
 /* When a wandering zombie is hit: by its action it starts sinking, then goes when that ends. */
 void wandering_zombie_hit(struct object *object)
 {
@@ -43,7 +181,7 @@ void wandering_zombie_remove_when_sunk(struct object *object)
    animation from wandering_zombie_moves by its parameter. */
 void wandering_zombie_setup(struct object *object)
 {
-	vector_object_setup(object, wandering_zombie_object_setup);
+	start_object_from_setup(object, wandering_zombie_object_setup);
 	object->flags = OBJECT_HIDDEN;
 	const struct timed_move *move = &wandering_zombie_moves[object->parameter];
 	object->wandering_zombie.wait = move->delay;
@@ -59,11 +197,11 @@ void wandering_zombie_wait(struct object *object)
 {
 	if (--object->wandering_zombie.wait != 0)
 		return;
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->flags = OBJECT_SHOWN;
 	object->animation |= ANIMATION_RESTART;
 	object->state++;
-	vector_face_direction(object);
+	enemy_face_target(object);
 }
 
 /* When the rising animation ends, sets the wandering zombie walking in its direction
@@ -73,7 +211,7 @@ void wandering_zombie_set_off(struct object *object)
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	vector_set_walk_speed_by_direction(object, object->wandering_zombie.direction);
+	set_walk_speeds_from_direction(object, object->wandering_zombie.direction);
 	object->animation = (object->parameter + 1) | ANIMATION_RESTART;
 	object->state++;
 	face_movement(object);
@@ -104,12 +242,12 @@ void wandering_zombie_remove_when_gone(struct object *object)
    behaviour from zombie_behaviours by its parameter. */
 void zombie_setup(struct object *object)
 {
-	vector_object_setup(object, zombie_object_setup);
+	start_object_from_setup(object, zombie_object_setup);
 	object->zombie.vanishes = 1;
 	if (object->parameter & 0x80)
 	{
 		object->behaviour = data_place(zombie_behaviour);
-		vector_measure_target(object, vector_choose_nearest_player(object));
+		enemy_look_at_target(object, enemy_target_nearest_player(object));
 		object->parameter = 0;
 		object->state = ENEMY_THINK;
 		return;
@@ -153,7 +291,7 @@ void zombie_start_coming_out(struct object *object)
 {
 	if ((object->parameter & 3) == 3)
 		object->vitality = 8;
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	uint8_t parameter = object->parameter;
 	if (parameter & 0x80)
 	{
@@ -171,7 +309,7 @@ void zombie_start_coming_out(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 18;
 	object->action++;
-	vector_queue_sound(SOUND_ZOMBIE_RISES);
+	queue_sound(SOUND_ZOMBIE_RISES);
 }
 
 /* Unused: does nothing. */
@@ -232,7 +370,7 @@ void zombie_walk_in(struct object *object)
 	object->kind = KIND_ZOMBIE;
 	object->animation = ANIMATION_RESTART | 18;
 	object->action = ZOMBIE_FINISH_RISING;
-	vector_queue_sound(SOUND_ZOMBIE_RISES);
+	queue_sound(SOUND_ZOMBIE_RISES);
 }
 
 /* Starts the zombie sinking into the ground. */
@@ -275,8 +413,8 @@ void zombie_burrow_surface(struct object *object)
 	object->y_speed = 0;
 	object->animation = ANIMATION_RESTART | 18;
 	object->action_step++;
-	vector_queue_sound(SOUND_ZOMBIE_RISES);
-	vector_face_direction(object);
+	queue_sound(SOUND_ZOMBIE_RISES);
+	enemy_face_target(object);
 }
 
 /* Makes the zombie hittable on the rising animation's marked frame and ends the action when it ends. */
@@ -306,7 +444,7 @@ void zombie_leap_take_off(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
-	vector_queue_sound(SOUND_FALL);
+	queue_sound(SOUND_FALL);
 	object->x_speed = PIXELS(1);
 	object->z_speed = PIXELS(4);
 	if (object->target_direction >= TURN / 4 && object->target_direction < (TURN * 3) / 4)
@@ -325,7 +463,7 @@ void zombie_leap_rise(struct object *object)
 		zombie_leap_land(object);
 		return;
 	}
-	vector_set_hit_box(object, zombie_leap_rise_box);
+	set_hit_box(object, zombie_leap_rise_box);
 	object->action_step++;
 	zombie_leap_fall(object);
 }
@@ -341,11 +479,11 @@ void zombie_leap_fall(struct object *object)
    a wait. */
 void zombie_leap_land(struct object *object)
 {
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
-	vector_set_hit_box(object, zombie_body_box);
+	set_hit_box(object, zombie_body_box);
 	object->x_speed = 0;
-	vector_queue_sound(SOUND_THUD);
+	queue_sound(SOUND_THUD);
 	object->timer = 32;
 	object->action_step++;
 }
@@ -387,13 +525,13 @@ void zombie_swipe_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, zombie_swipe_hit_box);
+	set_hit_box(object, zombie_swipe_hit_box);
 }
 
 /* Gives the zombie back its plain hit box and goes on to its step back. */
 void zombie_swipe_recover(struct object *object)
 {
-	vector_set_hit_box(object, zombie_body_box);
+	set_hit_box(object, zombie_body_box);
 	object->action_step++;
 	zombie_swipe_step_back(object);
 }

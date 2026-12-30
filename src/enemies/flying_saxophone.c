@@ -11,6 +11,57 @@
  */
 #include "game.h"
 
+/* Runs the flying saxophone of stage 6, which throws things, by its step, and checks its hits. */
+void flying_saxophone_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case FLYING_SAXOPHONE_SETUP:
+		flying_saxophone_setup(object);
+		break;
+	case FLYING_SAXOPHONE_COME_IN:
+		flying_saxophone_come_in(object);
+		break;
+	case FLYING_SAXOPHONE_FLY:
+		flying_saxophone_fly(object);
+		break;
+	case FLYING_SAXOPHONE_VOLLEY:
+		flying_saxophone_volley(object);
+		break;
+	case FLYING_SAXOPHONE_SINGLE_THROW:
+		flying_saxophone_single_throw(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+		flying_saxophone_die(object);
+		break;
+	case OBJECT_HURT & 0x7F:
+		flying_saxophone_hurt(object);
+		break;
+	}
+	object_take_special_hit(object);
+}
+
+/* Runs what the flying saxophone throws: thrown up, it falls and bursts where it lands. */
+void flying_saxophone_shot_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case FLYING_SAXOPHONE_SHOT_SETUP:
+		flying_saxophone_shot_setup(object);
+		return;
+	case FLYING_SAXOPHONE_SHOT_FALL:
+		flying_saxophone_shot_fall(object);
+		return;
+	case FLYING_SAXOPHONE_SHOT_BURST:
+		flying_saxophone_shot_burst(object);
+		return;
+	case FLYING_SAXOPHONE_SHOT_REMOVE:
+		flying_saxophone_shot_remove(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Turns the flyer toward its player by which side of him it is. */
 void flying_saxophone_face_player(struct object *object)
 {
@@ -26,7 +77,7 @@ void flying_saxophone_face_player(struct object *object)
    the flying_saxophone tables and about 20 seconds to stay. */
 void flying_saxophone_setup(struct object *object)
 {
-	vector_object_setup(object, flying_saxophone_object_setup);
+	start_object_from_setup(object, flying_saxophone_object_setup);
 	object->zoom_x = NORMAL_SIZE * 2;
 	object->zoom_y = NORMAL_SIZE * 2;
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED | OBJECT_IN_AIR;
@@ -39,12 +90,12 @@ void flying_saxophone_setup(struct object *object)
 	object->flying_saxophone.descent_y_speed = flying_saxophone_descent_y_speeds[object->parameter];
 	object->attributes = OBJECT_PRIORITY_2;
 	object->x = 224;
-	vector_queue_sound(SOUND_FALL);
+	queue_sound(SOUND_FALL);
 	object->x_speed = PIXELS(3);
 	object->y_speed = -PIXELS(1) / 2;
 	object->z_speed = PIXELS(2);
 	object->flying_saxophone.stay_time = 1200;
-	vector_choose_nearest_player(object);
+	enemy_target_nearest_player(object);
 	object->state++;
 }
 
@@ -137,7 +188,7 @@ void flying_saxophone_rise(struct object *object)
 void flying_saxophone_take_off(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	vector_choose_nearest_player(object);
+	enemy_target_nearest_player(object);
 	flying_saxophone_choose_throw_wait(object);
 	object->state++;
 	object->action = 0;
@@ -202,11 +253,11 @@ void flying_saxophone_volley(struct object *object)
 	if (flying_saxophone_wait_to_throw(object))
 		return;
 	if (object->flying_saxophone.shots_left == 4)
-		vector_queue_sound(SOUND_SAXOPHONE_VOLLEY);
+		queue_sound(SOUND_SAXOPHONE_VOLLEY);
 	if (flying_saxophone_count_shot(object))
 		return;
 	object->animation = ANIMATION_RESTART | 21;
-	vector_spawn_child(object, flying_saxophone_volley_shots[object->flying_saxophone.shots_left & 3]);
+	spawn_child_object(object, flying_saxophone_volley_shots[object->flying_saxophone.shots_left & 3]);
 	flying_saxophone_next_throw_wait(object);
 }
 
@@ -225,7 +276,7 @@ void flying_saxophone_single_throw(struct object *object)
 	if (flying_saxophone_count_shot(object))
 		return;
 	object->animation = ANIMATION_RESTART | 16;
-	vector_spawn_child(object, flying_saxophone_single_shots[object->flying_saxophone.shots_left & 1]);
+	spawn_child_object(object, flying_saxophone_single_shots[object->flying_saxophone.shots_left & 1]);
 	flying_saxophone_next_throw_wait(object);
 }
 
@@ -252,7 +303,7 @@ void flying_saxophone_hurt_start(struct object *object)
 	object->z_speed = 0;
 	object->flying_saxophone.kept_height = object->z;
 	object->timer = 30;
-	vector_queue_sound(SOUND_SAXOPHONE_HURT);
+	queue_sound(SOUND_SAXOPHONE_HURT);
 	object->animation = ANIMATION_RESTART | 9;
 	object->action_step++;
 }
@@ -290,7 +341,7 @@ void flying_saxophone_die(struct object *object)
 /* Stops the beaten flyer with its sound and its falling animation. */
 void flying_saxophone_die_start(struct object *object)
 {
-	vector_queue_sound(SOUND_SAXOPHONE_HURT);
+	queue_sound(SOUND_SAXOPHONE_HURT);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
@@ -301,9 +352,9 @@ void flying_saxophone_die_start(struct object *object)
 /* Pulls the beaten flyer down; when it lands, plays a sound. */
 void flying_saxophone_die_fall(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
-		vector_queue_sound(SOUND_SAXOPHONE_FALLS);
+		queue_sound(SOUND_SAXOPHONE_FALLS);
 		object->action_step++;
 	}
 	flying_saxophone_die_end(object);
@@ -356,7 +407,7 @@ void flying_saxophone_steer(struct object *object)
 	struct object *target_player = target_of(object);
 
 	if (!(ram.frame_count & 0x7F00))
-		target_player = vector_choose_nearest_player(object);
+		target_player = enemy_target_nearest_player(object);
 	if (object->x < target_player->x)
 		flying_saxophone_sweep(object, 0xC, 4);
 	else
@@ -404,13 +455,13 @@ void flying_saxophone_set_speeds(struct object *object)
 /* Picks the frames before the flyer's next throw at random from flying_saxophone_shot_waits. */
 void flying_saxophone_choose_throw_wait(struct object *object)
 {
-	object->timer = flying_saxophone_shot_waits[vector_next_random_byte() & 3];
+	object->timer = flying_saxophone_shot_waits[enemy_random() & 3];
 }
 
 /* Sets the shot up with its animation by its state, thrown up with one of four x speeds at random. */
 void flying_saxophone_shot_setup(struct object *object)
 {
-	vector_object_setup(object, flying_saxophone_shot_object_setup);
+	start_object_from_setup(object, flying_saxophone_shot_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->animation = flying_saxophone_shot_animations[object->parameter];
 	object->z_speed = PIXELS(4);
@@ -425,7 +476,7 @@ void flying_saxophone_shot_setup(struct object *object)
 /* Pulls the shot down; where it lands it bursts (hit sparks), able to hurt for 2 frames. */
 void flying_saxophone_shot_fall(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
 		object->x_speed = 0;
 		object->z_speed = PIXELS(1);

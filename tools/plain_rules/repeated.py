@@ -366,7 +366,7 @@ NEW = {
         "comment": "Shows an actor, still and not zoomed, its record cleared but for its parent and its script's number, at the "
                    "start of that script."},
     "thrown_object_stays_on_floor": {
-        "in": ("throwable_follow_floor", "robot_scrap_keep_on_floor"), "with": "vector_floor_at_offset",
+        "in": ("throwable_follow_floor", "robot_scrap_keep_on_floor"), "with": "floor_at_offset",
         "comment": "Keeps a thrown object on the floor under it, or with who carries it. False when it goes off its floor, where "
                    "it stops."},
     "sprite_zoom_offset": {
@@ -450,8 +450,8 @@ NEW = {
         "in": ("goon_jump_or_run", "ninja_rush_start"), "takes": ["speed", "frames"],
         "comment": "Turns to its target and runs the way it faces at so much for so many frames."},
     "enemy_start_as_type": {
-        "in": ("enemy_become_goon", "unused_become_fat_goon"), "takes": ["enemy_class", "behaviour", "type"],
-        "comment": "Starts an enemy again as one of a class, with its behaviour and its type, thinking."},
+        "in": ("enemy_become_goon", "unused_become_fat_goon"), "takes": ["setup", "enemy_class", "behaviour", "type"],
+        "comment": "Sets an enemy up again as one of a class, with its behaviour and its type, thinking."},
     "dreamland_boss_stand": {
         "in": ("dreamland_boss_chase_rest", "dreamland_boss_charge_wind_up"), "takes": ["animation"],
         "comment": "Stops the boss with an animation for 64 frames."},
@@ -712,7 +712,7 @@ PARTS = {
                                        "while (sprite->flags != 0u)\n{\n\tsprite_step", "while"),
         "comment": "Moves all of an object's sprites up or down, the borrowed ones too; its shadow only with the floor."},
     "football_player_turn_at_edges": {
-        "in": "football_player_run", "part": ("if ((vector_floor_ahead(object) & 0xFu) != 0u)", "if ((vector_floor_ahead(object) & 0xFu) != 0u)"),
+        "in": "football_player_run", "part": ("if ((floor_ahead(object) & 0xFu) != 0u)", "if ((floor_ahead(object) & 0xFu) != 0u)"),
         "comment": "Turns the football player back at a step of the floor and at the edges of its ground."},
 }
 

@@ -14,7 +14,7 @@
 /* Unused: plays the sound of an enemy being hit. */
 void unused_enemy_hit_sound(void)
 {
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 }
 
 /* Reaction 0, a hit from behind: a hit sound and its flinch, then back to thinking. */
@@ -35,7 +35,7 @@ void enemy_flinch_from_behind(struct object *object, uint8_t step)
 /* Stops a hit enemy with the hit's sound and a flinch's animation. */
 static void enemy_flinch_start(struct object *object, uint8_t animation)
 {
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = animation;
@@ -54,7 +54,7 @@ void enemy_back_to_thinking_after_animation(struct object *object)
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	vector_set_hit_box(object, DATA_OF(ENEMY_DATA(object), struct hit_box, object->hit_box));
+	set_hit_box(object, DATA_OF(ENEMY_DATA(object), struct hit_box, object->hit_box));
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }
@@ -115,7 +115,7 @@ void enemy_knocked_forward(struct object *object, uint8_t step)
 		enemy_knocked_fall(object);
 		break;
 	}
-	vector_stop_at_screen_edges(object);
+	stop_beyond_screen_edge(object);
 }
 
 /* The hit throws the enemy along the way it faces, and up when it is near its floor. */
@@ -134,7 +134,7 @@ static void enemy_thrown_by_hit(struct object *object)
    floor. */
 void enemy_knocked_forward_start(struct object *object)
 {
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->animation = ANIMATION_RESTART | 14;
 	object->x_speed = PIXELS(2);
 	enemy_thrown_by_hit(object);
@@ -158,7 +158,7 @@ static void enemy_drop_when_stopped(struct object *object, uint8_t animation, ui
 void enemy_knocked_fall(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -197,13 +197,13 @@ void enemy_knocked_back(struct object *object, uint8_t step)
 		enemy_lie_then_get_up(object);
 		break;
 	}
-	vector_stop_at_screen_edges(object);
+	stop_beyond_screen_edge(object);
 }
 
 /* The hit sound, the knocked-back animation, 2 pixels a frame backward, thrown up when near its floor. */
 void enemy_knocked_back_start(struct object *object)
 {
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->animation = ANIMATION_RESTART | 12;
 	object->x_speed = -PIXELS(2);
 	enemy_thrown_by_hit(object);
@@ -214,7 +214,7 @@ void enemy_knocked_back_start(struct object *object)
 void enemy_knocked_back_fall(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -301,7 +301,7 @@ bool enemy_die_blink(struct object *object)
 	if (--object->timer != 0)
 		return false;
 	object->flags = OBJECT_FREE;
-	vector_enemy_score_and_release(object);
+	enemy_mark_defeated(object);
 	return true;
 }
 
@@ -321,7 +321,7 @@ void enemy_drop(struct object *object, uint8_t step)
 void enemy_drop_fall(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 16;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 		enemy_die_or_get_up(object);
 }
 
@@ -340,14 +340,14 @@ void enemy_sent_flying(struct object *object, uint8_t step)
 		enemy_spin_land(object);
 		break;
 	}
-	vector_stop_at_screen_edges(object);
+	stop_beyond_screen_edge(object);
 }
 
 /* The hit sound, the flying animation, 2 pixels a frame the way it faces for 32 frames, its speed kept. */
 void enemy_sent_flying_start(struct object *object)
 {
 	object->timer = 32;
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->animation = ANIMATION_RESTART | 24;
 	object->x_speed = PIXELS(2);
 	object->y_speed = 0;
@@ -363,7 +363,7 @@ void enemy_sent_flying_step(struct object *object)
 	if (--object->timer == 0)
 		object->action_step++;
 	object->z_speed -= PIXELS(1) / 8;
-	vector_check_landing(object);
+	land_if_falling(object);
 	if ((object->blocked & BLOCKED_BY_WALL) && !(object->blocked & BLOCKED_EVERYWHERE))
 	{
 		LOW_BYTE(object->z)++;

@@ -11,6 +11,19 @@
  */
 #include "game.h"
 
+/* Puts an object of list 2 in a free slot, with the type and offset from the object that the record
+   gives; NULL when there is no room. */
+struct object *spawn_list_2_child(struct object *object, const struct child_object *child_object)
+{
+	struct object *child;
+
+	if (!take_free_object(&child, 2))
+		return NULL;
+	child->type = child_object->list;
+	place_child_object(object, child_object, child);
+	return child;
+}
+
 /* At a stage's start: points the spawns at the scene's spawn list, puts in the spawns already due, and
    runs the four object lists once. */
 void start_stage_objects(void)

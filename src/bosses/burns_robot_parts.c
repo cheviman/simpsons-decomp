@@ -122,9 +122,9 @@ void rescued_maggie_run(struct object *maggie, uint8_t state)
 /* A bomb the robot throws: turned back by walls, runs its step. */
 void burns_bomb_run(struct object *bomb)
 {
-	if (vector_floor_ahead_x(bomb) & 0x80)
+	if (floor_ahead_x(bomb) & 0x80)
 		bomb->x_speed = -bomb->x_speed;
-	if (vector_floor_ahead_y(bomb) & 0x80)
+	if (floor_ahead_y(bomb) & 0x80)
 		bomb->y_speed = -bomb->y_speed;
 	switch (bomb->state & 0x7F)
 	{
@@ -159,7 +159,7 @@ void burns_shot_run(struct object *shot)
 		burns_part_vanish(shot);
 		break;
 	}
-	if (vector_floor_ahead(shot) & 0x80)
+	if (floor_ahead(shot) & 0x80)
 		burns_shot_burst(shot);
 }
 
@@ -229,7 +229,7 @@ void burns_breakout_wait(struct object *shape)
 	{
 		struct object *piece;
 
-		vector_find_free_slot(2, &piece);
+		take_free_object(&piece, 2);
 		burns_robot_place_part(shape, piece, 6);
 		piece->flags = OBJECT_SHOWN;
 		piece->flags = OBJECT_SHOWN;
@@ -271,7 +271,7 @@ void burns_breakout_break_wall(struct object *shape)
 		tile = row_start_tile + LAYER_COLUMNS;
 	}
 	shape->flags = OBJECT_HIDDEN;
-	vector_queue_sound(SOUND_WALL_BREAKS);
+	queue_sound(SOUND_WALL_BREAKS);
 	shape->state++;
 }
 
@@ -331,7 +331,7 @@ void burns_debris_blink(struct object *debris)
    starts blinking. */
 void burns_debris_bounce(struct object *debris)
 {
-	if (vector_floor_ahead(debris) & 0x80)
+	if (floor_ahead(debris) & 0x80)
 		HIGH_BYTE(debris->x_speed) = -(debris->x_speed >> 8);
 	if (burns_part_fall(debris))
 	{
@@ -419,7 +419,7 @@ void rescued_maggie_stop(struct object *maggie)
 		maggie->rescued_maggie.wait_frames--;
 		return;
 	}
-	vector_queue_sound(SOUND_SHAKE);
+	queue_sound(SOUND_SHAKE);
 	maggie->x_speed = 0;
 	maggie->y_speed = 0;
 	maggie->z_speed = 0;
@@ -499,7 +499,7 @@ uint16_t rescued_maggie_sound(uint16_t state)
 	{
 		state = 0x4500;
 		phase_then_sound = 0x45;
-		vector_queue_sound(state);
+		queue_sound(state);
 	}
 	return (state & 0xFF) | (phase_then_sound << 8);
 }
@@ -507,9 +507,9 @@ uint16_t rescued_maggie_sound(uint16_t state)
 /* A lobbed bomb falls; on landing, a sound and a fuse of 32 frames. */
 void burns_bomb_fall(struct object *bomb)
 {
-	if (!vector_apply_gravity(bomb))
+	if (!apply_gravity(bomb))
 		return;
-	vector_queue_sound(SOUND_BOMB_LANDS);
+	queue_sound(SOUND_BOMB_LANDS);
 	bomb->animation = ANIMATION_RESTART | 7;
 	bomb->burns_bomb.fuse = 32;
 	bomb->state++;
@@ -522,9 +522,9 @@ void burns_bomb_fuse(struct object *bomb)
 	{
 		ram.screen_shake_on = 1;
 		ram.screen_shake_kind = 0;
-		vector_queue_sound(SOUND_LIGHTNING);
+		queue_sound(SOUND_LIGHTNING);
 		ram.palette_request_kind = PALETTE_REQUEST_WHITE_FLASH;
-		vector_palette_request((0xE << 8) | 32);
+		palette_request((0xE << 8) | 32);
 		bomb->animation = ANIMATION_RESTART | 9;
 		bomb->x_speed = 0;
 		bomb->y_speed = 0;
@@ -597,10 +597,10 @@ void mr_burns_wait_for_blow(struct object *burns)
 		if (!(burns->flags & OBJECT_WAS_HIT) || burns->hit == HIT_NONE)
 			return;
 		ram.maggie_rescuer = hitter_of(burns)->shadow_player & ~SHADOW;
-		vector_queue_sound(SOUND_HIT);
+		queue_sound(SOUND_HIT);
 	}
-	vector_queue_sound(SONG_BOSS_DEFEATED);
-	vector_queue_sound(VOICE_BURNS_HIT);
+	queue_sound(SONG_BOSS_DEFEATED);
+	queue_sound(VOICE_BURNS_HIT);
 	burns->attributes = OBJECT_FACES_LEFT;
 	burns->animation = ANIMATION_RESTART | 1;
 	burns->mr_burns.wait_frames = 32;
@@ -636,7 +636,7 @@ void mr_burns_see_maggie(struct object *burns)
 {
 	if (!burns->mr_burns.maggie_landed)
 		return;
-	vector_queue_sound(VOICE_BURNS_SEES_MAGGIE);
+	queue_sound(VOICE_BURNS_SEES_MAGGIE);
 	ram.reunion_spot_x = burns->x;
 	ram.reunion_spot_y = burns->y;
 	ram.reunion_camera_x = ram.camera_x;

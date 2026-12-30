@@ -59,7 +59,7 @@ void stage_boss_knock_away(struct object *object, int16_t z_speed, int16_t knock
 {
 	object->z_speed = z_speed;
 	int16_t x_place;
-	if (vector_floor_ahead_x(object) == 0)
+	if (floor_ahead_x(object) == 0)
 		x_place = object->x;
 	else
 	{
@@ -160,18 +160,18 @@ static bool stage_boss_take_floor(struct object *object, uint8_t floor_value)
 /* Stops the boss where there is no floor, takes the floor's priority and height, and falls to it */
 bool stage_boss_follow_floor(struct object *object)
 {
-	uint8_t floor_value = vector_floor_ahead(object);
+	uint8_t floor_value = floor_ahead(object);
 
 	if (!(floor_value & 0x80))
 		return stage_boss_take_floor(object, floor_value);
-	floor_value = vector_floor_ahead_x(object);
+	floor_value = floor_ahead_x(object);
 	if (!(floor_value & 0x80))
 	{
 		object->y_speed = 0;
 		return stage_boss_take_floor(object, floor_value);
 	}
 	object->x_speed = 0;
-	floor_value = vector_floor_ahead_y(object);
+	floor_value = floor_ahead_y(object);
 	if (!(floor_value & 0x80))
 		return stage_boss_take_floor(object, floor_value);
 	object->y_speed = 0;
@@ -236,7 +236,7 @@ struct object *stage_boss_next_player_slot(struct object *player)
 /* Turns ram.turning_direction by turn_step toward the other object. */
 void stage_boss_turn_toward(struct object *object, struct object *other)
 {
-	uint8_t side_direction = vector_direction_to_offset(object, other, 5);
+	uint8_t side_direction = direction_to_beside(object, other, 5);
 	uint8_t turn = 5;
 
 	if ((int8_t)(side_direction - ram.turning_direction) < 0)
@@ -364,7 +364,7 @@ bool stage_boss_check_hit(struct object *object, const uint8_t *health_limits)
 		object->vitality = 0;
 		stage_boss_note_beater(object);
 	}
-	vector_queue_sound(SOUND_BOSS_HIT);
+	queue_sound(SOUND_BOSS_HIT);
 	return true;
 }
 
@@ -414,7 +414,7 @@ void unused_stage_boss_face_motion(struct object *object)
 /* Turns the boss toward the nearest player. */
 void stage_boss_face_nearest_player(struct object *object)
 {
-	struct object *target_player = vector_choose_nearest_player(object);
+	struct object *target_player = enemy_target_nearest_player(object);
 
 	object->attributes &= ~OBJECT_FACES_LEFT;
 	if ((int16_t)target_player->x < (int16_t)object->x)
@@ -424,7 +424,7 @@ void stage_boss_face_nearest_player(struct object *object)
 /* Sets the boss's speeds toward direction, at the speed the table gives for the rank. */
 void stage_boss_walk_by_rank(struct object *object, const uint8_t *speeds_by_rank, uint8_t direction)
 {
-	vector_set_speed_by_direction(object, direction, speeds_by_rank[ram.rank >> 1]);
+	set_speeds_from_direction(object, direction, speeds_by_rank[ram.rank >> 1]);
 }
 
 /* Unused: tests whether the boss stands still (both speeds zero). */
@@ -438,4 +438,52 @@ void unused_stage_boss_is_still(struct object *object)
 void stage_boss_set_gauge(struct object *object, const uint8_t *piece_health_by_players, uint8_t gauge_number)
 {
 	boss_shade_by_vitality(object, piece_health_by_players[ram.player_count], gauge_number);
+}
+
+/* Turns the boss's colours to the new level if it is lower than the one they have. */
+static void boss_shade_lower(struct object *object)
+{
+	uint8_t shade_level = ram.shade_new_level;
+
+	if (shade_level < object->boss_shade.shade_level)
+	{
+		object->boss_shade.shade_level = shade_level;
+		ram.palette_request_kind = PALETTE_REQUEST_SHADE;
+		uint16_t normal = hurt_effect_rows[ram.shade_effect_row][ram.shade_new_level];
+		request_palette_effect_in_slot(shade_job_of(object), normal);
+	}
+}
+
+/* Turns the boss's colours by how much of its vitality is left, in 5 steps of A, with the palette
+   effects of row B of hurt_effect_rows; the first call starts the row's normal effect and keeps its job. */
+void boss_shade_by_vitality(struct object *object, uint8_t step, uint8_t row)
+{
+	ram.shade_arguments = (step << 8) | row;
+	ram.shade_new_level = 0;
+	if (object->vitality == 0)
+	{
+		if (shade_job_of(object) != NO_PALETTE_JOB)
+			boss_shade_lower(object);
+		return;
+	}
+	if (shade_job_of(object) == NO_PALETTE_JOB)
+	{
+		object->boss_shade.shade_level = 5;
+		object->boss_shade.full_vitality = object->vitality;
+		ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
+		set_shade_job(object, palette_request(hurt_effect_rows[ram.shade_effect_row][0]));
+		return;
+	}
+	ram.shade_vitality_over = step * 5;
+	ram.shade_vitality_over = object->boss_shade.full_vitality - ram.shade_vitality_over;
+	ram.shade_vitality_over = object->vitality - ram.shade_vitality_over;
+	uint8_t threshold = ram.shade_vitality_step;
+	ram.shade_new_level++;
+	while (threshold < ram.shade_vitality_over)
+	{
+		threshold += ram.shade_vitality_step;
+		if (++ram.shade_new_level == 5)
+			return;
+	}
+	boss_shade_lower(object);
 }

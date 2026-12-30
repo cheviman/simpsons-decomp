@@ -11,10 +11,92 @@
  */
 #include "game.h"
 
+/* Runs the woman in an apron, who wanders near her device and runs to it when it is hit; she turns back
+   when she strays too far from home. */
+void woman_in_apron_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case WOMAN_IN_APRON_START:
+		woman_in_apron_start(object);
+		break;
+	case WOMAN_IN_APRON_STOP:
+		woman_in_apron_stop(object);
+		break;
+	case WOMAN_IN_APRON_WANDER:
+		woman_in_apron_wander(object);
+		break;
+	case WOMAN_IN_APRON_RUN_TO_DEVICE:
+		woman_in_apron_run_to_device(object);
+		break;
+	case WOMAN_IN_APRON_REACH_DEVICE:
+		woman_in_apron_reach_device(object);
+		break;
+	case WOMAN_IN_APRON_BEHIND_DEVICE:
+		woman_in_apron_behind_device(object);
+		break;
+	case WOMAN_IN_APRON_COME_BACK:
+		woman_in_apron_come_back(object);
+		break;
+	case WOMAN_IN_APRON_BACK:
+		woman_in_apron_back(object);
+		break;
+	}
+	if (!X_BETWEEN(object->x, PAST_LEFT(64), PAST_RIGHT(64)))
+	{
+		object->flags = OBJECT_FREE;
+		return;
+	}
+	int16_t home_distance = object->x + ram.camera_x - object->woman_in_apron.home_x;
+	if ((uint16_t)(home_distance < 0 ? -home_distance : home_distance) < 52)
+	{
+		object->blocked = 0;
+		return;
+	}
+	if (object->blocked != 0)
+		return;
+	object->blocked++;
+	object->x_speed = -object->x_speed;
+	face_movement(object);
+}
+
+/* Runs the device of the woman in an apron, which strikes when she works it. */
+void woman_in_apron_device_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case WOMAN_IN_APRON_DEVICE_START:
+		woman_in_apron_device_start(object);
+		break;
+	case WOMAN_IN_APRON_DEVICE_WAIT_HIT:
+		woman_in_apron_device_wait_hit(object);
+		break;
+	case WOMAN_IN_APRON_DEVICE_IDLE:
+		woman_in_apron_device_idle();
+		break;
+	case WOMAN_IN_APRON_DEVICE_STRIKE:
+		woman_in_apron_device_strike(object);
+		break;
+	case WOMAN_IN_APRON_DEVICE_STRIKE_END:
+		woman_in_apron_device_strike_end(object);
+		break;
+	case WOMAN_IN_APRON_DEVICE_RESET:
+		woman_in_apron_device_reset(object);
+		break;
+	case WOMAN_IN_APRON_DEVICE_RESET_END:
+		woman_in_apron_device_reset_end(object);
+		break;
+	case WOMAN_IN_APRON_DEVICE_REST:
+		woman_in_apron_device_rest(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets up the device. */
 void woman_in_apron_device_start(struct object *object)
 {
-	vector_object_setup(object, woman_in_apron_device_setup);
+	start_object_from_setup(object, woman_in_apron_device_setup);
 	object->attributes = 0;
 	object->state++;
 }
@@ -38,10 +120,10 @@ void woman_in_apron_device_idle(void)
 /* Worked by its keeper: the device strikes with a sound, harder every other time. */
 void woman_in_apron_device_strike(struct object *object)
 {
-	vector_set_hit_box(object, woman_in_apron_device_strike_box);
+	set_hit_box(object, woman_in_apron_device_strike_box);
 	if (--object->woman_in_apron_device.strike_frames & 1)
 		object->attack = HIT_FLING;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	object->animation = ANIMATION_RESTART | 7;
 	object->state++;
 }
@@ -51,7 +133,7 @@ void woman_in_apron_device_strike_end(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	vector_set_hit_box(object, woman_in_apron_body_box);
+	set_hit_box(object, woman_in_apron_body_box);
 	object->timer = 32;
 	object->state++;
 }
@@ -86,11 +168,11 @@ void woman_in_apron_device_rest(struct object *object)
 /* Sets up the woman in an apron with her device, walking in from the right edge. */
 void woman_in_apron_start(struct object *object)
 {
-	vector_object_setup(object, woman_in_apron_setup);
+	start_object_from_setup(object, woman_in_apron_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	object->woman_in_apron.home_x = object->x + ram.camera_x - 48;
-	struct object *child = vector_spawn_child(object, woman_in_apron_child);
+	struct object *child = spawn_child_object(object, woman_in_apron_child);
 	if (child == NULL)
 		child = AFTER(OBJECT(object_lists[woman_in_apron_child->list]), object_list_sizes[woman_in_apron_child->list]);
 	set_device(object, child);

@@ -11,11 +11,53 @@
  */
 #include "game.h"
 
+/* Runs a rock of stage 5's gorge that breaks when hit. */
+void gorge_rock_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case GORGE_ROCK_START:
+		gorge_rock_start(object);
+		break;
+	case GORGE_ROCK_WAIT_HIT:
+		gorge_rock_wait_hit(object);
+		break;
+	case GORGE_ROCK_BREAK_END:
+		gorge_rock_break_end(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
+/* Runs a boulder of stage 5's gorge that falls and bounces through the stage. */
+void boulder_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BOULDER_START:
+		boulder_start(object);
+		break;
+	case BOULDER_WAIT:
+		boulder_wait(object);
+		break;
+	case BOULDER_FALL:
+		boulder_fall(object);
+		break;
+	case BOULDER_BOUNCE:
+		boulder_bounce(object);
+		break;
+	case BOULDER_FALL_IN_FRONT:
+		boulder_fall_in_front(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets a boulder up, hidden: whether it bounces away, its floor height and its wait, by its spawn's
    state. */
 void boulder_start(struct object *object)
 {
-	vector_object_setup(object, boulder_setup);
+	start_object_from_setup(object, boulder_setup);
 	object->flags = OBJECT_HIDDEN;
 	object->shadow_player = OF_NO_PLAYER;
 	object->boulder.wait_count = object->parameter;
@@ -25,7 +67,7 @@ void boulder_start(struct object *object)
 	object->timer = boulder_drop->wait;
 	object->zoom_x = NORMAL_SIZE;
 	object->zoom_y = NORMAL_SIZE;
-	uint8_t cell = vector_floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 	if (!(cell & 0x80))
 		LOW_BYTE(object->floor_z) = (cell & 0xF) << 3;
 	object->state++;
@@ -61,13 +103,13 @@ void boulder_wait(struct object *object)
 void boulder_fall(struct object *object)
 {
 	object->z_speed -= PIXELS(3) / 16;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 	{
 		boulder_hurt(object);
 		return;
 	}
 	object->state++;
-	vector_queue_sound(SOUND_CRASH);
+	queue_sound(SOUND_CRASH);
 	if (object->parameter == 0)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -111,7 +153,7 @@ void boulder_bounce(struct object *object)
 			object->zoom_y = smaller_zoom;
 		}
 	}
-	uint8_t cell = vector_floor_at_offset(object, 0);
+	uint8_t cell = floor_at_offset(object, 0);
 	if (cell & 0x80)
 	{
 		if (object->y < 64u)
@@ -129,16 +171,16 @@ void boulder_bounce(struct object *object)
 			HIGH_BYTE(object->z_speed) = 0xFC;
 			return;
 		}
-		vector_queue_sound(SOUND_CRASH);
+		queue_sound(SOUND_CRASH);
 		object->flags = OBJECT_FREE;
 		return;
 	}
 	LOW_BYTE(object->floor_z) = (cell & 0xF) << 3;
 	object->flags |= OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
-		vector_queue_sound(SOUND_CRASH);
+		queue_sound(SOUND_CRASH);
 		object->y_speed = -PIXELS(1);
 		object->z_speed = PIXELS(2);
 	}
@@ -152,7 +194,7 @@ void boulder_fall_in_front(struct object *object)
 
 	if (z < 0 && (uint16_t)z < 0xFF80)
 	{
-		vector_queue_sound(SOUND_CRASH);
+		queue_sound(SOUND_CRASH);
 		object->flags = OBJECT_FREE;
 		return;
 	}
@@ -176,7 +218,7 @@ void boulder_fall_in_front(struct object *object)
 /* Sets a rock up; the first rock also gives each of the four players a new pose animation. */
 void gorge_rock_start(struct object *object)
 {
-	vector_object_setup(object, gorge_rock_setup);
+	start_object_from_setup(object, gorge_rock_setup);
 	if (object->parameter == 0)
 	{
 		OBJECT_NUMBER(0)->player.pose_animation = ANIMATION_RESTART | 23;

@@ -15,8 +15,8 @@ compared, and what only a build and a pair of ears can tell, is in the last two 
 - On each channel, a song's track or an effect. An effect takes the channel of the lowest priority, if its own is not
   lower; the track goes on in silence under it, and its next note takes the channel back once the effect is over.
 - An effect or a drum is a routine that writes its instrument, pitch, volume and key a pass at a time.
-- The game asks with two bytes, a sound and an argument, one request a frame; 212 requests with their number written in
-  the program, and 21 places that work it out.
+- The game asks with two bytes, a sound and an argument, one request a frame; 213 requests written in
+  the program, and 20 places that work theirs out.
 
 ## What the game sees
 
@@ -137,7 +137,7 @@ by voice, the key, the instrument, the pitch, the volume, the pan and the vibrat
 | effects | the 187 (`01`-`38`, `3F` with `00`-`3B`, `40`-`7E`, `7F` at its 8 places), each until it ends, or 8000 ticks | the same |
 | pairs | 12 scenes of requests over others (priorities, the same one again, the next song, stops, fades) and 16 runs of 60 requests at random | the same |
 | assets | the bank on a big-endian computer, one second of a song and three effects, sample for sample; the 46 tempos by the game's own C | the same |
-| requests | the 212 sounds the program and its sound test name | each has its song or effect; the 21 places that work theirs out are listed, not run |
+| requests | the 213 sounds the program asks for, by name or number in 366 places, and its sound test lists | each has its song or effect; the 20 places that work theirs out are counted, not run |
 | ports | the original's power-on test's nine questions through `scaffold_sound.c` (the game does not ask them); a song asked for; the samples of 60 frames | good chips' answers; `F0` and `F1` also asked of the original |
 | rate | ticks a second and samples at 22050, 44100 and 48000 Hz | right |
 | synth | a note of each of the 108 instruments beside the YM2151 model of `ym2151.c` | below |

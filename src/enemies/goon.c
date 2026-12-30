@@ -60,9 +60,12 @@ void enemy_goon_enter(struct object *object)
 	object->state = ENEMY_THINK;
 }
 
-/* Starts an enemy again as one of a class, with its behaviour and its type, thinking. */
-void enemy_start_as_type(struct object *object, int8_t enemy_class, uint16_t behaviour, int8_t type)
+/* Sets an enemy up again as one of a class, with its behaviour and its type, thinking. */
+void enemy_start_as_type(struct object *object, const struct object_setup *setup, int8_t enemy_class, uint16_t behaviour, int8_t type)
 {
+	start_object_from_setup(object, setup);
+	if (object->enemy_class >= 0)
+		enemy_leave_side_if_holding(object, target_of(object));
 	object->enemy_class = enemy_class;
 	object->behaviour = behaviour;
 	object->retarget_time = 16;
@@ -76,8 +79,5 @@ void enemy_start_as_type(struct object *object, int8_t enemy_class, uint16_t beh
    run from now on as a goon, thinking. */
 void enemy_become_goon(struct object *object)
 {
-	start_object_from_setup(object, goon_setup);
-	if (object->enemy_class >= 0)
-		enemy_leave_side_if_holding(object, target_of(object));
-	enemy_start_as_type(object, ENEMY_CLASS_GOON, data_place(goon_behaviour), 0);
+	enemy_start_as_type(object, goon_setup, ENEMY_CLASS_GOON, data_place(goon_behaviour), 0);
 }

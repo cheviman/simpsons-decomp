@@ -11,10 +11,59 @@
  */
 #include "game.h"
 
+/* Unused: runs an object with Homer's sprites that holds the player who hits it; nothing puts one in. */
+void unused_homer_object_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case UNUSED_HOMER_OBJECT_START:
+		unused_homer_object_start(object);
+		break;
+	case UNUSED_HOMER_OBJECT_WAIT_NEAR:
+		unused_homer_object_wait_near(object);
+		break;
+	case UNUSED_HOMER_OBJECT_WAIT_HIT:
+		unused_homer_object_wait_hit(object);
+		break;
+	case UNUSED_HOMER_OBJECT_RELEASE:
+		unused_homer_object_release(object);
+		break;
+	case UNUSED_HOMER_OBJECT_REST:
+		unused_homer_object_rest(object);
+		break;
+	case UNUSED_HOMER_OBJECT_HOLD:
+		unused_homer_object_hold(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+		unused_homer_object_idle();
+		break;
+	case OBJECT_HURT & 0x7F:
+		unused_homer_object_let_go(object);
+		break;
+	}
+	object_take_special_hit(object);
+	remove_off_screen(object, false);
+}
+
+/* Runs a figure of stage 1 that strikes a pose picked at random. */
+void random_pose_figure_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case RANDOM_POSE_FIGURE_START:
+		random_pose_figure_start(object);
+		break;
+	case RANDOM_POSE_FIGURE_POSE:
+		random_pose_figure_pose(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets a figure up by its spawn's state: its kind, attributes and four poses. */
 void random_pose_figure_start(struct object *object)
 {
-	vector_object_setup(object, random_pose_figure_setup);
+	start_object_from_setup(object, random_pose_figure_setup);
 	object->flags = OBJECT_SHOWN;
 	const struct random_pose_figure *random_pose_figure = &random_pose_figures[object->parameter];
 	object->kind = random_pose_figure->kind;
@@ -52,7 +101,7 @@ void unused_homer_object_idle(void)
 /* Unused: sets up the object with Homer's sprites. */
 void unused_homer_object_start(struct object *object)
 {
-	vector_object_setup(object, unused_homer_object_setup);
+	start_object_from_setup(object, unused_homer_object_setup);
 	object->timer = 1;
 	object->state++;
 }
@@ -63,9 +112,9 @@ void unused_homer_object_wait_near(struct object *object)
 	if (--object->timer == 0)
 	{
 		object->timer = 16;
-		vector_choose_nearest_player(object);
+		enemy_target_nearest_player(object);
 	}
-	vector_measure_target(object, target_of(object));
+	enemy_look_at_target(object, target_of(object));
 	uint16_t target_distance = object->target_dy + object->target_dx;
 	if (target_distance < 64)
 	{

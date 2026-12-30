@@ -11,11 +11,78 @@
  */
 #include "game.h"
 
+/* Runs the fireman goon of stage 1, who throws things: his entrance, then the enemies' shared fight. */
+void fireman_goon_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case FIREMAN_GOON_SETUP:
+		fireman_goon_setup(object);
+		break;
+	case FIREMAN_GOON_ENTRANCE_STEPS:
+		fireman_goon_entrance_steps(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The fireman goon throws at his target, by the step of this action. */
+void fireman_goon_throw_update(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case FIREMAN_GOON_THROW_WIND_UP:
+		fireman_goon_throw_wind_up(object);
+		return;
+	case FIREMAN_GOON_THROW:
+		fireman_goon_throw(object);
+		return;
+	case FIREMAN_GOON_THROW_END:
+		fireman_goon_throw_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs what the fireman goon throws, gone when its animation ends. */
+void fireman_goon_missile_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case FIREMAN_GOON_MISSILE_START:
+		fireman_goon_missile_start(object);
+		return;
+	case FIREMAN_GOON_MISSILE_FLY:
+		fireman_goon_missile_fly(object);
+		return;
+	case FIREMAN_GOON_MISSILE_SPENT:
+		fireman_goon_missile_spent(object);
+		return;
+	case FIREMAN_GOON_MISSILE_END:
+		fireman_goon_missile_end(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets up the hidden firefighter goon, out of play: its x and facing, its wait and its throws by its
    parameter. */
 void fireman_goon_setup(struct object *object)
 {
-	vector_object_setup(object, fireman_goon_object_setup);
+	start_object_from_setup(object, fireman_goon_object_setup);
 	object->y += 2;
 	object->floor_z = 0;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
@@ -64,7 +131,7 @@ void fireman_goon_wait_camera(struct object *object)
 		return;
 	object->flags = OBJECT_SHOWN;
 	object->entrance_pending = 0;
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->animation = ANIMATION_RESTART | 6;
 	object->action_step++;
 }
@@ -75,7 +142,7 @@ void fireman_goon_walk_out(struct object *object)
 	if (--object->timer != 0)
 		return;
 	object->enemy_class = ENEMY_CLASS_NONE;
-	vector_set_speed_by_direction(object, (TURN * 7) / 8, WALK_PIXELS(4));
+	set_speeds_from_direction(object, (TURN * 7) / 8, WALK_PIXELS(4));
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->animation = ANIMATION_RESTART | 2;
 	object->action_step++;
@@ -84,14 +151,14 @@ void fireman_goon_walk_out(struct object *object)
 /* Walks until there is floor under it. */
 void fireman_goon_find_floor(struct object *object)
 {
-	if (!(vector_floor_at_offset(object, 0) & 0x80))
+	if (!(floor_at_offset(object, 0) & 0x80))
 		object->action_step++;
 }
 
 /* Lands on the floor and starts fighting. */
 void fireman_goon_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 	object->x_speed = 0;
@@ -127,7 +194,7 @@ void fireman_goon_throw(struct object *object)
 		return;
 	}
 	object->action_step++;
-	vector_queue_sound(SOUND_FIRE_THROWN);
+	queue_sound(SOUND_FIRE_THROWN);
 }
 
 /* Ends the throw and goes back to the fight. */
@@ -151,7 +218,7 @@ bool fireman_goon_put_in_missile(struct object *object)
 /* Sets up the thrown thing at its thrower's priority. */
 void fireman_goon_missile_start(struct object *object)
 {
-	vector_object_setup(object, fireman_goon_missile_setup);
+	start_object_from_setup(object, fireman_goon_missile_setup);
 	object->flags = OBJECT_SHOWN;
 	ram.priority_bits = parent_of(object)->attributes & (OBJECT_PRIORITY | 0x40);
 	object->attributes = (object->attributes & ~(OBJECT_FACES_LEFT | OBJECT_PRIORITY)) | ram.priority_bits;

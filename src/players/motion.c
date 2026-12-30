@@ -74,7 +74,7 @@ void player_check_motion(struct object *player)
 	else
 		mover = player_partner_of(player);
 	player_stop_at_edges(player, mover);
-	uint8_t floor_value = vector_floor_ahead(player);
+	uint8_t floor_value = floor_ahead(player);
 	if (!(floor_value & 0x80))
 	{
 		int16_t floor_cell = player_floor_against_height(floor_value);
@@ -85,7 +85,7 @@ void player_check_motion(struct object *player)
 			return;
 		}
 	}
-	floor_value = vector_floor_ahead_x(player);
+	floor_value = floor_ahead_x(player);
 	if (!(floor_value & 0x80))
 	{
 		int16_t floor_cell = player_floor_against_height(floor_value);
@@ -99,7 +99,7 @@ void player_check_motion(struct object *player)
 		}
 	}
 	player->x_speed = 0;
-	floor_value = vector_floor_ahead_y(player);
+	floor_value = floor_ahead_y(player);
 	if (floor_value & 0x80)
 	{
 		player->y_speed = 0;
@@ -140,7 +140,7 @@ void player_keep_life(struct object *player)
 /* The floor's height at the player's next place. True when it is a wall. */
 bool player_floor_at_next_place(struct object *player, int8_t *p_floor_cell)
 {
-	uint8_t floor_value = vector_floor_ahead(player);
+	uint8_t floor_value = floor_ahead(player);
 	bool wall;
 	int8_t floor_cell;
 
@@ -312,7 +312,7 @@ bool player_check_screen_edges(struct object *player)
 		ram.screen_left_edge -= 22;
 		ram.screen_right_edge += 38;
 	}
-	uint8_t floor_value = vector_floor_ahead_x(player);
+	uint8_t floor_value = floor_ahead_x(player);
 	if (!(floor_value & 0x80))
 	{
 		ram.edge_floor_priority = floor_value & 0x30;

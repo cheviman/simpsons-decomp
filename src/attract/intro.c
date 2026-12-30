@@ -29,9 +29,9 @@ void attract_opening(void)
 void attract_opening_start(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0x7A53);
+	palette_request(0x7A53);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xF << 8) | 2);
+	palette_request((0xF << 8) | 2);
 	attract_reset_layers();
 	ram.layer_a_scroll_x = 16;
 	ram.layer_b_scroll_x = 16;
@@ -39,7 +39,7 @@ void attract_opening_start(void)
 	erase_tiles(LAYER_A_AT(0, 0), LAYER_TILES);
 	erase_tiles(LAYER_B_AT(0, 0), LAYER_TILES);
 	attract_draw_layers();
-	vector_queue_sound(SONG_ATTRACT);
+	queue_sound(SONG_ATTRACT);
 	struct object *object = OBJECT_NUMBER(14);
 	OBJECT_NUMBER(14)->action = 255;
 	OBJECT_NUMBER(14)->action_step = 0;
@@ -108,7 +108,7 @@ void attract_opening_end_start(void)
 	attract_draw_layers();
 	ram.layer_b_scroll_y = 32;
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0);
+	palette_request(0);
 	ram.step_wait = 144;
 	ram.step_phase++;
 }
@@ -127,7 +127,7 @@ void attract_opening_end_scroll(void)
 		object->action = object->zoom_y;
 		object->zoom_x = object->zoom_y;
 		if (object->zoom_y <= NORMAL_SIZE / 4)
-			vector_clear_objects();
+			clear_objects();
 	}
 	if (--ram.step_wait == 0)
 	{
@@ -148,7 +148,7 @@ void attract_opening_end_wait(void)
 {
 	if (--ram.step_wait != 0)
 		return;
-	vector_clear_layer_b();
+	clear_layer_b();
 	ram.game_step++;
 	ram.step_phase = ATTRACT_BART_SCENE_START;
 }
@@ -189,7 +189,7 @@ void attract_bart_scene_start(void)
 	ram.layer_a_edges_on = 1;
 	ram.draw_all_layer_edges = true;
 	blank_screen();
-	vector_draw_layer_strips(0, 42);
+	draw_layer_columns(0, 42);
 	show_screen();
 	OBJECT_NUMBER(14)->x_speed = -PIXELS(1);
 	OBJECT_NUMBER(14)->z_speed = PIXELS(2);
@@ -256,9 +256,9 @@ void attract_bart_profile_type(void)
 static void attract_clear_profile(uint16_t palettes, uint8_t next_phase)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(palettes);
-	vector_clear_objects();
-	vector_clear_text_layer();
+	palette_request(palettes);
+	clear_objects();
+	clear_text_layer();
 	ram.game_step++;
 	ram.step_phase = next_phase;
 }
@@ -335,8 +335,8 @@ void attract_homer_scene_end(void)
 {
 	if (--ram.step_wait != 0)
 		return;
-	vector_clear_objects();
-	vector_clear_layer_b();
+	clear_objects();
+	clear_layer_b();
 	ram.step_phase++;
 }
 
@@ -361,8 +361,8 @@ void attract_homer_profile_type(void)
 /* Ends Homer's profile: objects and texts cleared */
 void attract_homer_profile_end(void)
 {
-	vector_clear_objects();
-	vector_clear_text_layer();
+	clear_objects();
+	clear_text_layer();
 	ram.game_step++;
 	ram.step_phase = ATTRACT_LISA_SCENE_START;
 }
@@ -400,7 +400,7 @@ void attract_lisa_scene_start(void)
 	ram.layer_a_scroll_x = 576;
 	ram.layer_b_scroll_x = 576;
 	blank_screen();
-	vector_draw_layer_strips(0, 64);
+	draw_layer_columns(0, 64);
 	ram.layer_a_scroll_x = 688;
 	show_screen();
 	struct object *object = attract_put_picture(OBJECT_NUMBER(14), attract_lisa_scene_picture_1);
@@ -435,7 +435,7 @@ void attract_lisa_scene_play(void)
 	attract_lisa_scene_animate();
 	if (--ram.step_wait != 0)
 		return;
-	vector_clear_objects();
+	clear_objects();
 	ram.step_phase++;
 }
 
@@ -530,7 +530,7 @@ void attract_marge_scene_start(void)
 	object = attract_put_picture(OBJECT_NUMBER(18), attract_marge_scene_moving_picture);
 	AFTER(object, -1)->kind = KIND_POLICE_CAR_AND_DOORS;
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0x7A53);
+	palette_request(0x7A53);
 	ram.step_wait = 80;
 	ram.step_phase++;
 }
@@ -576,10 +576,10 @@ void attract_marge_scene_end(void)
 		return;
 	}
 	object->action = 0;
-	vector_clear_layer_b();
-	vector_clear_objects();
+	clear_layer_b();
+	clear_objects();
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0);
+	palette_request(0);
 	ram.step_phase++;
 }
 
@@ -595,7 +595,7 @@ void attract_marge_scene_animate(void)
 		object->animation = ANIMATION_RESTART | 25;
 		object->x = 304;
 		object->y = 150;
-		vector_queue_sound(SOUND_MARGE_SCENE);
+		queue_sound(SOUND_MARGE_SCENE);
 		return;
 	}
 	if (action == 30)
@@ -610,7 +610,7 @@ void attract_marge_scene_animate(void)
 void attract_marge_profile_start(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	set_palette_effect_job(OBJECT_NUMBER(14), vector_palette_request(1));
+	set_palette_effect_job(OBJECT_NUMBER(14), palette_request(1));
 	attract_reset_layers();
 	ram.layer_a_scroll_x = -16;
 	ram.layer_b_scroll_x = -16;
@@ -630,7 +630,7 @@ void attract_marge_profile_type(void)
 	attract_type_profile_text(6);
 	attract_type_profile_text(7);
 	if (!(ram.frame_count & 0xF))
-		vector_queue_sound(SOUND_MAGGIE);
+		queue_sound(SOUND_MAGGIE);
 	attract_profile_move(OBJECT_NUMBER(14), 3);
 	attract_profile_move(OBJECT_NUMBER(16), 4);
 	if (--ram.step_wait == 0)
@@ -643,8 +643,8 @@ void attract_marge_profile_type(void)
 /* Ends their profiles: objects and texts cleared */
 void attract_marge_profile_end(void)
 {
-	vector_clear_objects();
-	vector_clear_text_layer();
+	clear_objects();
+	clear_text_layer();
 	ram.game_step++;
 	ram.step_phase = ATTRACT_LEAP_START;
 }
@@ -692,7 +692,7 @@ void attract_leap_start(void)
 	ram.layer_a_scroll_x = 272;
 	ram.layer_b_scroll_x = 272;
 	attract_draw_layer_a();
-	vector_queue_sound(SOUND_LETTER_TAKEN);
+	queue_sound(SOUND_LETTER_TAKEN);
 	OBJECT_NUMBER(14)->z_speed = PIXELS(12);
 	struct object *object = attract_put_picture(OBJECT_NUMBER(14), attract_leap_picture_1);
 	object->animation_flags = ANIMATION_HELD;
@@ -751,7 +751,7 @@ void attract_leap_end(void)
 	OBJECT_NUMBER(16)->flags = OBJECT_SHOWN;
 	if (--ram.step_wait != 0)
 		return;
-	vector_clear_objects();
+	clear_objects();
 	ram.step_phase = ATTRACT_LAST_SCREEN_START;
 	ram.game_step++;
 }
@@ -777,9 +777,9 @@ void attract_last_screen_start(void)
 	ram.layer_a_scroll_x = -16;
 	ram.layer_b_scroll_x = -16;
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xD << 8) | 1);
+	palette_request((0xD << 8) | 1);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((2 << 8) | 12);
+	palette_request((2 << 8) | 12);
 	ram.map_scene = MAP_ATTRACT;
 	ram.map_area = 3;
 	attract_draw_layer_a();
@@ -787,7 +787,7 @@ void attract_last_screen_start(void)
 	ram.map_area = 0;
 	attract_draw_layer_b();
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0x7FFF);
+	palette_request(0x7FFF);
 	ram.step_wait = 128;
 	ram.profile_typed = 0;
 	ram.step_phase++;
@@ -799,7 +799,7 @@ void attract_last_screen_wait(void)
 	if (--ram.step_wait != 0)
 		return;
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0);
+	palette_request(0);
 	ram.mode_phase++;
 }
 
@@ -954,7 +954,7 @@ void attract_draw_layers(void)
 void attract_draw_layer_a(void)
 {
 	blank_screen();
-	vector_draw_layer_strips(0, 38);
+	draw_layer_columns(0, 38);
 	show_screen();
 }
 
@@ -962,7 +962,7 @@ void attract_draw_layer_a(void)
 void attract_draw_layer_b(void)
 {
 	blank_screen();
-	vector_draw_layer_strips(1, 38);
+	draw_layer_columns(1, 38);
 	show_screen();
 }
 

@@ -59,7 +59,7 @@ void stage_title_card(void)
 	}
 }
 
-/* The bank's entry for the steps without a title card: starts the players' colour cycles. */
+/* For the steps without a title card: starts the players' colour cycles. */
 void stage_start_colour_cycles(void)
 {
 	ram.window_bank = STAGES_DATA;
@@ -78,7 +78,7 @@ void title_card_none(void)
    step given by title_card_step. */
 void stage_1_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -100,35 +100,35 @@ void stage_1_title_card(void)
 /* First step of stage 1's title card: queues its sound and readies the screen. */
 void stage_1_title_sound(void)
 {
-	vector_queue_sound(SOUND_STAGE_1_CARD);
+	queue_sound(SOUND_STAGE_1_CARD);
 	title_card_ready_screen();
 }
 
 /* First step of stage 8's title card: queues its sound and readies the screen. */
 void stage_8_title_sound(void)
 {
-	vector_queue_sound(SOUND_STAGE_8_CARD);
+	queue_sound(SOUND_STAGE_8_CARD);
 	title_card_ready_screen();
 }
 
 /* First step of stage 7's title card: queues its sound and readies the screen. */
 void stage_7_title_sound(void)
 {
-	vector_queue_sound(SOUND_STAGE_7_CARD);
+	queue_sound(SOUND_STAGE_7_CARD);
 	title_card_ready_screen();
 }
 
 /* Queues stage 5's title card sound and readies the screen. */
 void stage_5_title_sound(void)
 {
-	vector_queue_sound(SOUND_STAGE_5_CARD);
+	queue_sound(SOUND_STAGE_5_CARD);
 	title_card_ready_screen();
 }
 
 /* First step of stage 6's title card: queues its sound and readies the screen. */
 void stage_6_title_sound(void)
 {
-	vector_queue_sound(SOUND_STAGE_6_CARD);
+	queue_sound(SOUND_STAGE_6_CARD);
 	title_card_ready_screen();
 }
 
@@ -136,9 +136,9 @@ void stage_6_title_sound(void)
    moves to the next title card step. */
 void title_card_ready_screen(void)
 {
-	vector_set_scroll_x(-16);
-	vector_set_scroll_y(0);
-	vector_queue_job(1);
+	set_scroll_x(-16);
+	set_scroll_y(0);
+	queue_job(0, 1);
 	ram.title_card_step++;
 }
 
@@ -150,7 +150,7 @@ void stage_1_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_1_title_text, 0);
+	print_text(stage_1_title_text, 0);
 	struct object *object = title_card_put_picture(0);
 	object->x_speed = -PIXELS(2);
 	object = title_card_put_picture(9);
@@ -163,7 +163,7 @@ void stage_1_title_show(void)
 void stage_3_title_picture_sound(void)
 {
 	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
-		vector_queue_sound(SOUND_STAGE_3_CARD);
+		queue_sound(SOUND_STAGE_3_CARD);
 	title_card_count_frames();
 }
 
@@ -172,7 +172,7 @@ void stage_3_title_picture_sound(void)
 void stage_4_title_picture_sound(void)
 {
 	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
-		vector_queue_sound(SOUND_STAGE_4_CARD);
+		queue_sound(SOUND_STAGE_4_CARD);
 	title_card_count_frames();
 }
 
@@ -181,7 +181,7 @@ void stage_4_title_picture_sound(void)
 void stage_2_title_picture_sound(void)
 {
 	if (OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK)
-		vector_queue_sound(SOUND_SAXOPHONE_VOLLEY);
+		queue_sound(SOUND_SAXOPHONE_VOLLEY);
 	title_card_count_frames();
 }
 
@@ -200,7 +200,7 @@ void title_card_count_frames(void)
 	if (action == 160)
 	{
 		object->action++;
-		vector_queue_sound(SOUND_WAVE_OUT);
+		queue_sound(SOUND_WAVE_OUT);
 		return;
 	}
 	if (action >= 160)
@@ -213,7 +213,7 @@ void title_card_count_frames(void)
    current step. */
 void stage_2_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -240,7 +240,7 @@ void stage_2_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_2_title_text, 0);
+	print_text(stage_2_title_text, 0);
 	title_card_put_picture(1);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
@@ -251,7 +251,7 @@ void stage_2_title_show(void)
    current step. */
 void stage_3_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -287,9 +287,9 @@ void stage_3_title_show(void)
 	title_card_set_up_screen();
 	ram.map_scene = MAP_FOREST;
 	ram.map_area = 1;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(0, 44);
-	vector_print_text(stage_3_title_text, 0);
+	set_area_tile_banks();
+	draw_layer_columns(0, 44);
+	print_text(stage_3_title_text, 0);
 	title_card_put_picture(2);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
@@ -300,7 +300,7 @@ void stage_3_title_show(void)
    current step. */
 void stage_4_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -327,7 +327,7 @@ void stage_4_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_4_title_text, 0);
+	print_text(stage_4_title_text, 0);
 	title_card_put_picture(3);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
@@ -338,7 +338,7 @@ void stage_4_title_show(void)
    current step. */
 void stage_5_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -374,10 +374,10 @@ void stage_5_title_show(void)
 	title_card_set_up_screen();
 	ram.map_scene = MAP_STAGE_5;
 	ram.map_area = 2;
-	vector_set_layer_modes();
+	set_area_tile_banks();
 	ram.map_area = 4;
-	vector_draw_layer_strips(0, 44);
-	vector_print_text(stage_5_title_text, 0);
+	draw_layer_columns(0, 44);
+	print_text(stage_5_title_text, 0);
 	title_card_put_picture(4);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
@@ -388,7 +388,7 @@ void stage_5_title_show(void)
    current step. */
 void stage_6_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -415,7 +415,7 @@ void stage_6_title_show(void)
 		return;
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_6_title_text, 0);
+	print_text(stage_6_title_text, 0);
 	title_card_put_picture(5);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
@@ -426,7 +426,7 @@ void stage_6_title_show(void)
    current step. */
 void stage_7_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -454,7 +454,7 @@ void stage_7_title_show(void)
 {
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_7_title_text, 0);
+	print_text(stage_7_title_text, 0);
 	struct object *object = title_card_put_picture(6);
 	object->y = 130;
 	object->x_speed = -PIXELS(1);
@@ -490,7 +490,7 @@ void stage_7_title_second_picture(void)
    current step. */
 void stage_8_title_card(void)
 {
-	if (++ram.step_subphase == 192 || vector_check_skip(64))
+	if (++ram.step_subphase == 192 || check_skip(64))
 	{
 		title_card_end();
 		return;
@@ -515,7 +515,7 @@ void stage_8_title_show(void)
 {
 	title_card_load_palettes();
 	title_card_set_up_screen();
-	vector_print_text(stage_8_title_text, 0);
+	print_text(stage_8_title_text, 0);
 	title_card_put_picture(8);
 	struct object *object = title_card_put_picture(9);
 	object->attributes = 0;
@@ -526,12 +526,12 @@ void stage_8_title_show(void)
    the objects, and moves to the next phase. */
 void title_card_end(void)
 {
-	vector_queue_sound(SOUND_STOP);
+	queue_sound(SOUND_STOP);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((8 << 8) | 128);
-	vector_clear_text_layer();
-	vector_clear_layer_a();
-	vector_clear_objects();
+	palette_request((8 << 8) | 128);
+	clear_text_layer();
+	clear_layer_a();
+	clear_objects();
 	ram.step_subphase = 0;
 	ram.step_phase++;
 }
@@ -550,19 +550,19 @@ struct object *title_card_put_picture(uint8_t record_number)
    card's layer priorities. */
 void title_card_set_up_screen(void)
 {
-	vector_clear_text_layer();
+	clear_text_layer();
 	ram.map_scene = MAP_HIGH_SCORES;
 	ram.map_area = 0;
-	vector_set_layer_modes();
+	set_area_tile_banks();
 	blank_screen();
-	vector_draw_layer_strips(1, 44);
+	draw_layer_columns(1, 44);
 }
 
 /* Loads the title card's palettes and starts the players' colour cycles. */
 void title_card_load_palettes(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xF << 8) | 12);
+	palette_request((0xF << 8) | 12);
 	start_player_colour_cycles();
 }
 
@@ -571,11 +571,11 @@ void title_card_load_palettes(void)
 void start_player_colour_cycles(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(7);
+	palette_request(7);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(8);
+	palette_request(8);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(9);
+	palette_request(9);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(10);
+	palette_request(10);
 }

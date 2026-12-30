@@ -204,7 +204,7 @@ void player_second_sprite_fall(struct object *object)
 		player_second_sprite_off(object);
 		return;
 	}
-	uint8_t floor_value = vector_floor_ahead_x(AFTER(object, 1));
+	uint8_t floor_value = floor_ahead_x(AFTER(object, 1));
 	if (!(floor_value & 0x80))
 	{
 		uint16_t floor_height = (floor_value & 0xF) << 3;

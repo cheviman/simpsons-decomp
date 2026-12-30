@@ -34,7 +34,7 @@ void goon_bomb(struct object *object, uint8_t state)
 		break;
 	}
 	object_take_special_hit(object);
-	vector_remove_past_right_edge(object);
+	enemy_remove_off_screen(object);
 }
 
 /* Struck (state -1): runs its step. */
@@ -72,7 +72,7 @@ void goon_bomb_break_end(struct object *object)
 /* A new bomb, thrown up and forward the way its thrower faces. */
 void goon_bomb_set_up(struct object *object)
 {
-	vector_object_setup(object, goon_bomb_setup);
+	start_object_from_setup(object, goon_bomb_setup);
 	object->z_speed = PIXELS(2);
 	object->x_speed = PIXELS(2);
 	if (parent_of(object)->attributes & OBJECT_FACES_LEFT)
@@ -84,15 +84,15 @@ void goon_bomb_set_up(struct object *object)
 /* The bomb in the air: falls with gravity and on landing explodes, with a hit box and a sound. */
 void goon_bomb_fly(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->x_speed = 0;
 	object->kind = KIND_SMITHERS;
 	object->animation = ANIMATION_RESTART | 10;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	vector_set_hit_box(object, goon_bomb_fly_box);
+	set_hit_box(object, goon_bomb_fly_box);
 	object->state++;
-	vector_queue_sound(SOUND_EXPLOSION);
+	queue_sound(SOUND_EXPLOSION);
 }
 
 /* Exploding (state 2): its flags back to 80, then waits for the explosion's end. */

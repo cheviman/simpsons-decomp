@@ -99,7 +99,7 @@ void stage_7_boss_helper_attack(struct object *object)
 /* The helper of stage 7's boss starts to throw, with a sound. */
 void stage_7_boss_helper_throw_start(struct object *object)
 {
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	object->animation = (object->animation - 3) | ANIMATION_RESTART;
 	object->action++;
 }

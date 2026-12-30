@@ -95,9 +95,9 @@ void cemetery_scroll_start(void)
 	ram.layer_a_edges_on = 1;
 	ram.layer_rows_on = 1;
 	ram.camera_main_layer = 1;
-	vector_queue_sound(SOUND_HEAVY_MOVEMENT);
+	queue_sound(SOUND_HEAVY_MOVEMENT);
 	ram.stage_part++;
-	vector_play_scene_music();
+	play_stage_music();
 	ram.stage_scroll_step++;
 }
 
@@ -151,7 +151,7 @@ void cemetery_scroll_slow_down(void)
 		}
 		tile = AFTER(row_start, 64);
 	}
-	vector_queue_sound(SOUND_SCROLL_SLOWS_DOWN);
+	queue_sound(SOUND_SCROLL_SLOWS_DOWN);
 	ram.stage_scroll_step++;
 }
 
@@ -161,10 +161,10 @@ void cemetery_put_in_boss(void)
 	if (ram.enemies_present > 2)
 		return;
 	struct object *new_object;
-	vector_find_free_slot(0, &new_object);
+	take_free_object(&new_object, 0);
 	new_object->type = 62;
 	struct object *object;
-	vector_find_free_slot(1, &object);
+	take_free_object(&object, 1);
 	object->type = -19;
 	ram.stage_scroll_step++;
 }
@@ -233,7 +233,7 @@ void stage_5_next_part(const uint16_t *part)
 	{
 		ram.stage_scroll_step++;
 		ram.stage_part++;
-		vector_queue_sound(part[1]);
+		queue_sound(part[1]);
 	}
 }
 
@@ -250,7 +250,7 @@ void stage_7_next_part(void)
 	{
 		ram.stage_scroll_step++;
 		ram.stage_part++;
-		vector_play_scene_music();
+		play_stage_music();
 	}
 }
 

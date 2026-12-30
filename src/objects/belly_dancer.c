@@ -11,6 +11,63 @@
  */
 #include "game.h"
 
+/* Runs a belly dancer that waits for the screen, throws a shot again and again and runs off when hit;
+   removed off screen. */
+void belly_dancer_thrower_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BELLY_DANCER_THROWER_SETUP:
+		belly_dancer_thrower_setup(object);
+		break;
+	case BELLY_DANCER_THROWER_WAIT:
+		belly_dancer_thrower_wait(object);
+		break;
+	case BELLY_DANCER_THROWER_WIND_UP:
+		belly_dancer_thrower_wind_up(object);
+		break;
+	case BELLY_DANCER_THROWER_THROW:
+		belly_dancer_thrower_throw(object);
+		break;
+	case BELLY_DANCER_THROWER_FOLLOW_THROUGH:
+		belly_dancer_thrower_follow_through(object);
+		break;
+	case BELLY_DANCER_THROWER_REPEAT:
+		belly_dancer_thrower_repeat(object);
+		break;
+	case BELLY_DANCER_THROWER_HURT & 0x7F:
+		belly_dancer_thrower_hurt(object);
+		break;
+	}
+	belly_dancer_thrower_check_hit(object);
+	remove_off_screen(object, false);
+}
+
+/* Runs the shot a belly dancer throws: it flies left, bursts when it hits something and goes; removed
+   off screen. */
+void spark_shot_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case SPARK_SHOT_SETUP:
+		spark_shot_setup(object);
+		break;
+	case SPARK_SHOT_FLY:
+		spark_shot_fly();
+		break;
+	case SPARK_SHOT_BURST & 0x7F:
+	case SPARK_SHOT_BURST_2 & 0x7F:
+		spark_shot_burst(object);
+		break;
+	}
+	if (object->flags & OBJECT_WAS_HIT)
+	{
+		object->flags = OBJECT_SHOWN;
+		object->state = SPARK_SHOT_BURST_2;
+	}
+	remove_off_screen(object, false);
+}
+
 /* The shot that has hit stops, bursts and goes, by its action step. */
 void spark_shot_burst(struct object *object)
 {
@@ -44,7 +101,7 @@ void spark_shot_remove(struct object *object)
 /* Sets the shot up flying left fast, able to hurt. */
 void spark_shot_setup(struct object *object)
 {
-	vector_object_setup(object, spark_shot_object_setup);
+	start_object_from_setup(object, spark_shot_object_setup);
 	object->attack = HIT_BLOW;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
@@ -128,7 +185,7 @@ void belly_dancer_thrower_recover(struct object *object)
 /* Sets the thrower up facing left. */
 void belly_dancer_thrower_setup(struct object *object)
 {
-	vector_object_setup(object, belly_dancer_thrower_object_setup);
+	start_object_from_setup(object, belly_dancer_thrower_object_setup);
 	object->attributes |= OBJECT_FACES_LEFT;
 	object->state++;
 }

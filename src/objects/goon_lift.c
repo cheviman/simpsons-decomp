@@ -11,15 +11,70 @@
  */
 #include "game.h"
 
+/* Runs stage 7's lift that brings two goons down by its step; removed off screen. */
+void goon_lift_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case GOON_LIFT_SETUP:
+		goon_lift_setup(object);
+		break;
+	case GOON_LIFT_ARRIVE:
+		goon_lift_arrive(object);
+		break;
+	case GOON_LIFT_STOP:
+		goon_lift_stop(object);
+		break;
+	case GOON_LIFT_DESCEND:
+		goon_lift_descend(object);
+		break;
+	case GOON_LIFT_SETTLE:
+		goon_lift_settle(object);
+		break;
+	case GOON_LIFT_OPEN:
+		goon_lift_open(object);
+		break;
+	case GOON_LIFT_RISE:
+		goon_lift_rise(object);
+		break;
+	case GOON_LIFT_REMOVE:
+		goon_lift_remove(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
+/* Runs a part of stage 7's lift by its step: it changes its look at the lift's steps; removed off
+   screen. */
+void goon_lift_part_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case GOON_LIFT_PART_SETUP:
+		goon_lift_part_setup(object);
+		break;
+	case GOON_LIFT_PART_WAIT_FOR_LIFT:
+		goon_lift_part_wait_for_lift(object);
+		break;
+	case GOON_LIFT_PART_CHANGE:
+		goon_lift_part_change(object);
+		break;
+	case GOON_LIFT_PART_IDLE:
+		goon_lift_part_idle();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets the lift up hidden and puts in its two parts. */
 void goon_lift_setup(struct object *object)
 {
-	vector_object_setup(object, goon_lift_object_setup);
+	start_object_from_setup(object, goon_lift_object_setup);
 	object->flags = OBJECT_HIDDEN;
 	object->attributes = OBJECT_PRIORITY_2;
 	object->state++;
-	vector_spawn_child(object, goon_lift_part_child_1);
-	vector_spawn_child(object, goon_lift_part_child_2);
+	spawn_child_object(object, goon_lift_part_child_1);
+	spawn_child_object(object, goon_lift_part_child_2);
 }
 
 /* When the scroll brings it on, shows the lift coming down with its two goons. */
@@ -31,8 +86,8 @@ void goon_lift_arrive(struct object *object)
 	object->z_speed = -PIXELS(1);
 	object->timer = 96;
 	object->state++;
-	vector_spawn_child(object, goon_lift_goon_1);
-	vector_spawn_child(object, goon_lift_goon_2);
+	spawn_child_object(object, goon_lift_goon_1);
+	spawn_child_object(object, goon_lift_goon_2);
 }
 
 /* Counts the descent down, then stops the lift for 128 frames. */
@@ -100,7 +155,7 @@ void goon_lift_remove(struct object *object)
    channel_6_scenery_parts. */
 void goon_lift_part_setup(struct object *object)
 {
-	vector_object_setup(object, goon_lift_part_object_setup);
+	start_object_from_setup(object, goon_lift_part_object_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_2;
 	const struct channel_6_scenery_part *part = &channel_6_scenery_parts[object->parameter];

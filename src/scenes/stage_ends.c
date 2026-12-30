@@ -1,6 +1,6 @@
 /**
  *    Name:        scenes/stage_ends.c
- *    Description: the bank's jump table, then the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2
+ *    Description: the scripted scenes at the ends of stages 1, 2, 5 and 6 and after bonus 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    30-12-2026
@@ -156,9 +156,9 @@ void stage_7_scene(void)
    helicopter; after 128 frames a player's button skips it. */
 void stage_7_end(void)
 {
-	if (vector_check_skip(128))
+	if (check_skip(128))
 	{
-		vector_clear_objects();
+		clear_objects();
 		ram.scene_running = 0;
 		return;
 	}
@@ -238,7 +238,7 @@ void dream_wave_draw(void)
    frames a player's button skips it. */
 void stage_8_start(void)
 {
-	if (vector_check_skip(128))
+	if (check_skip(128))
 	{
 		stage_8_start_finish();
 		return;
@@ -291,7 +291,7 @@ void stage_6_end(void)
    fades away; after 96 frames a player's button skips it. */
 void stage_6_wake(void)
 {
-	if (vector_check_skip(96))
+	if (check_skip(96))
 	{
 		ram.scene_running = 0;
 		return;
@@ -339,17 +339,17 @@ void stage_1_end_put_police_car(void)
 {
 	if (--ram.scene_second_wait != 0)
 		return;
-	vector_queue_sound_unless_attract(SONG_AREA_CLEAR);
+	queue_sound_unless_attract(SONG_AREA_CLEAR);
 	uint8_t list_number = 2;
 	struct object *car;
-	vector_find_free_slot(list_number, &car);
+	take_free_object(&car, list_number);
 	set_police_car_part_1(car);
 	police_car_place_part(car, ANIMATION_RESTART | 19, 256, -240);
-	vector_find_free_slot(list_number, &car);
+	take_free_object(&car, list_number);
 	set_police_car_part_2(car);
 	police_car_place_part(car, ANIMATION_RESTART | 18, 256, -144);
 	struct object *car_part;
-	vector_find_free_slot(list_number, &car_part);
+	take_free_object(&car_part, list_number);
 	set_police_car_part_3(car_part);
 	police_car_place_part(car_part, ANIMATION_RESTART | 33, 254, -240);
 	ram.scene_second_wait = 224;
@@ -362,7 +362,7 @@ void stage_1_end_move_police_car(void)
 {
 	if (--ram.scene_second_wait != 0)
 		return;
-	vector_queue_sound_unless_attract(SONG_AFTER_STAGES_1_AND_5);
+	queue_sound_unless_attract(SONG_AFTER_STAGES_1_AND_5);
 	police_car_part_1()->z_speed = PIXELS(1);
 	police_car_part_2()->z_speed = PIXELS(1);
 	police_car_part_3()->z_speed = PIXELS(1);
@@ -387,7 +387,7 @@ void stage_1_end_car_sound(void)
 	if (!(ram.frame_count & 0xF))
 	{
 		if (police_car_part_1()->z <= 176)
-			vector_queue_sound(SOUND_CAR);
+			queue_sound(SOUND_CAR);
 	}
 	if (--ram.scene_second_wait == 0)
 		ram.scene_running = 0;
@@ -396,10 +396,10 @@ void stage_1_end_car_sound(void)
 /* The end of a scene's setup: the scroll at its start, no objects and no sprites. */
 void scene_empty_screen(void)
 {
-	vector_set_scroll_x(-16);
-	vector_set_scroll_y(0);
-	vector_clear_objects();
-	vector_clear_sprites();
+	set_scroll_x(-16);
+	set_scroll_y(0);
+	clear_objects();
+	clear_sprites();
 	ram.scene_state++;
 }
 
@@ -407,10 +407,10 @@ void scene_empty_screen(void)
 void scene_clear(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0x880);
+	palette_request(0x880);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0xE89);
-	vector_queue_job(0);
+	palette_request(0xE89);
+	queue_job(0, 0);
 	scene_empty_screen();
 }
 
@@ -419,11 +419,11 @@ void stage_2_end_set_up(void)
 {
 	if (ram.layer_clear_pending)
 		return;
-	vector_queue_sound_unless_attract(SONG_AFTER_STAGE_2);
+	queue_sound_unless_attract(SONG_AFTER_STAGE_2);
 	blank_screen();
 	ram.map_scene = MAP_STAGE_2;
 	ram.map_area = 2;
-	vector_draw_layer_strips(0, 38);
+	draw_layer_columns(0, 38);
 	show_screen();
 	struct object *jumper = scene_put_placement(NULL, 13);
 	jumper->zoom_x = (NORMAL_SIZE * 3) / 4;
@@ -480,8 +480,8 @@ void stage_end_run_jumpers(void)
 {
 	if (--ram.scene_wait == 0)
 	{
-		vector_clear_layer_b();
-		vector_clear_objects();
+		clear_layer_b();
+		clear_objects();
 		ram.scene_state++;
 		ram.scene_substate = 0;
 		return;
@@ -523,7 +523,7 @@ void stage_end_jumper_wait(struct object *object)
 	}
 	uint8_t player = object->stage_end_jumper.jumper_player;
 	if (player != 4)
-		vector_queue_sound(((jump_wait << 8) | player) + 0x3F28);
+		queue_sound(((jump_wait << 8) | player) + 0x3F28);
 	const struct exit_speed *exit_speed_record = &stage_end_exit_speeds[object->parameter];
 	object->x_speed = exit_speed_record->x_speed;
 	object->z_speed = exit_speed_record->y_speed;
@@ -539,7 +539,7 @@ void stage_end_jumper_last_leg(struct object *object)
 		stage_end_jumper_fly(object);
 		return;
 	}
-	vector_queue_sound(SOUND_PLAYERS_LEAP_AWAY);
+	queue_sound(SOUND_PLAYERS_LEAP_AWAY);
 	object->animation = ANIMATION_RESTART | 28;
 	object->zoom_x = NORMAL_SIZE;
 	object->zoom_y = NORMAL_SIZE;
@@ -589,7 +589,7 @@ void stage_2_end_show_area_3(void)
 {
 	ram.map_area = 3;
 	blank_screen();
-	vector_draw_layer_strips(0, 38);
+	draw_layer_columns(0, 38);
 	show_screen();
 	ram.scene_state++;
 }
@@ -603,7 +603,7 @@ void stage_2_end_put_players(void)
 		if (ram.players_present & ram.scene_player_bit)
 		{
 			scene_put_placement(NULL, ram.scene_player + 4);
-			vector_queue_sound(ram.scene_player + 0x3F28);
+			queue_sound(ram.scene_player + 0x3F28);
 		}
 		ram.scene_player_bit <<= 1;
 	}
@@ -620,11 +620,11 @@ void stage_2_end_players_look_around(void)
 		ram.scene_state++;
 		if (ram.game_step == STEP_STAGE_5)
 		{
-			vector_clear_objects();
+			clear_objects();
 			return;
 		}
 		ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-		vector_palette_request((0x1E << 8) | 224);
+		palette_request((0x1E << 8) | 224);
 		ram.scene_wait = 256;
 		return;
 	}
@@ -649,7 +649,7 @@ void stage_2_end_players_look_around(void)
 void scene_end(void)
 {
 	ram.scene_running = 0;
-	vector_clear_objects();
+	clear_objects();
 }
 
 /* Stage 5's closing scene: a sound and its music, two palette effects, the gorge's second area and an
@@ -658,12 +658,12 @@ void stage_5_end_set_up(void)
 {
 	if (ram.layer_clear_pending)
 		return;
-	vector_queue_sound(SOUND_STAGE_5_END);
-	vector_queue_sound_unless_attract(SONG_AFTER_STAGE_5);
+	queue_sound(SOUND_STAGE_5_END);
+	queue_sound_unless_attract(SONG_AFTER_STAGE_5);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	set_scene_palette_effect(vector_palette_request(16));
+	set_scene_palette_effect(palette_request(16));
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	set_scene_second_palette_effect(vector_palette_request(17));
+	set_scene_second_palette_effect(palette_request(17));
 	show_map_screen(MAP_STAGE_5, 1, 38);
 	scene_put_placement(NULL, 8);
 	ram.scene_state++;
@@ -682,15 +682,15 @@ void stage_5_end_show_players(void)
 void stage_end_show_players(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	set_scene_palette_effect(vector_palette_request(18));
+	set_scene_palette_effect(palette_request(18));
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	set_scene_second_palette_effect(vector_palette_request(19));
+	set_scene_second_palette_effect(palette_request(19));
 	ram.map_area = 3;
-	vector_set_scroll_x(-16);
-	vector_set_scroll_y(0);
+	set_scroll_x(-16);
+	set_scroll_y(0);
 	blank_screen();
-	vector_draw_layer_strips(0, 64);
-	vector_draw_layer_strips(1, 38);
+	draw_layer_columns(0, 64);
+	draw_layer_columns(1, 38);
 	ram.shown_player_bit = 1;
 	for (ram.shown_player = 0; ram.shown_player != 4; ram.shown_player++)
 	{
@@ -717,7 +717,7 @@ void stage_5_end_fade(void)
 	scene_palette_effect()->kind = 0;
 	scene_second_palette_effect()->kind = 0;
 	ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-	vector_palette_request((0x1E << 8) | 224);
+	palette_request((0x1E << 8) | 224);
 	ram.scene_wait = 224;
 	ram.scene_state++;
 }
@@ -728,8 +728,8 @@ void stage_5_end_finish(void)
 	if (--ram.scene_wait == 0)
 	{
 		ram.scene_running = 0;
-		vector_clear_objects();
-		vector_clear_sprites();
+		clear_objects();
+		clear_sprites();
 		return;
 	}
 	switch (ram.dream_wave_step & 0x7F)
@@ -760,8 +760,8 @@ void stage_6_end_effect(void)
 	if (--ram.scene_countdown != 0)
 		return;
 	ram.palette_request_kind = PALETTE_REQUEST_BRIGHTEN;
-	set_scene_palette_effect(vector_palette_request((0xE << 8) | 255));
-	vector_queue_sound(SONG_AFTER_STAGE_6);
+	set_scene_palette_effect(palette_request((0xE << 8) | 255));
+	queue_sound(SONG_AFTER_STAGE_6);
 	ram.scene_wait = 512;
 	ram.scene_state++;
 }
@@ -782,7 +782,7 @@ void stage_6_wake_set_up(void)
 {
 	ram.map_scene = MAP_STAGE_5;
 	ram.map_area = 1;
-	vector_set_layer_modes();
+	set_area_tile_banks();
 	scene_clear();
 }
 
@@ -812,14 +812,14 @@ void stage_6_wake_wave(void)
 void post_bonus_2_scene_set_up(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xE << 8) | 140);
-	vector_queue_job(0);
+	palette_request((0xE << 8) | 140);
+	queue_job(0, 0);
 	ram.layer_a_scroll_x = 16;
 	ram.layer_b_scroll_x = -16;
 	ram.layer_a_scroll_y = 288;
 	ram.layer_b_scroll_y = 0;
-	vector_clear_objects();
-	vector_clear_sprites();
+	clear_objects();
+	clear_sprites();
 	ram.scene_state++;
 }
 
@@ -829,14 +829,14 @@ void post_bonus_2_scene_show(void)
 {
 	if (ram.layer_clear_pending)
 		return;
-	vector_queue_sound_unless_attract(SONG_AFTER_BONUS_2);
+	queue_sound_unless_attract(SONG_AFTER_BONUS_2);
 	scene_put_placement(NULL, 19);
 	blank_screen();
 	ram.map_scene = MAP_BONUS_2;
 	ram.map_area = 2;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(0, 38);
-	vector_draw_layer_strips(1, 38);
+	set_area_tile_banks();
+	draw_layer_columns(0, 38);
+	draw_layer_columns(1, 38);
 	ram.shown_player_bit = 1;
 	for (ram.shown_player = 0; ram.shown_player != 4; ram.shown_player++)
 	{

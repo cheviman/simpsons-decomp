@@ -46,14 +46,14 @@ void story_1(void)
    sound, and puts two objects; lasts 176 frames. */
 void story_1_set_up_street(void)
 {
-	vector_set_scroll_x(0);
-	vector_set_scroll_y(16);
+	set_scroll_x(0);
+	set_scroll_y(16);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0xE81);
+	palette_request(0xE81);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0x805);
-	vector_queue_sound(SONG_GAME_START);
-	vector_queue_sound(SOUND_STREET_SCENERY);
+	palette_request(0x805);
+	queue_sound(SONG_GAME_START);
+	queue_sound(SOUND_STREET_SCENERY);
 	show_map_screen(MAP_STAGE_1, 0, 44);
 	story_put_object(story_1_street_object_start_1);
 	story_put_object(story_1_street_object_start_2);
@@ -66,7 +66,7 @@ void story_1_set_up_street(void)
    shake for 80 frames. */
 void story_1_street(void)
 {
-	if (!vector_check_skip(64))
+	if (!check_skip(64))
 	{
 		if (--ram.scene_short_wait != 0)
 		{
@@ -78,21 +78,21 @@ void story_1_street(void)
 		}
 	}
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xF << 8) | 5);
+	palette_request((0xF << 8) | 5);
 	blank_screen();
 	ram.layer_a_scroll_x = -16;
 	ram.layer_a_scroll_y = 0;
 	ram.map_scene = MAP_STORY_1;
 	ram.map_area = 0;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(0, 44);
-	vector_clear_layer_b();
+	set_area_tile_banks();
+	draw_layer_columns(0, 44);
+	clear_layer_b();
 	show_screen();
 	ram.skip_wait = 0;
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	set_story_1_palette_effect(vector_palette_request(3));
-	vector_queue_sound(VOICE_HURT_HOMER);
-	vector_clear_objects();
+	set_story_1_palette_effect(palette_request(3));
+	queue_sound(VOICE_HURT_HOMER);
+	clear_objects();
 	struct object *object = story_put_object(story_1_street_text_start);
 	object->y_speed = PIXELS(3) / 2;
 	ram.screen_shake_on = 1;
@@ -105,7 +105,7 @@ void story_1_street(void)
    places and shows the text again. */
 void story_1_redraw(void)
 {
-	if (!vector_check_skip(64))
+	if (!check_skip(64))
 	{
 		if (--ram.scene_short_wait != 0)
 			return;
@@ -115,14 +115,14 @@ void story_1_redraw(void)
 	ram.layer_b_scroll_y = 0;
 	ram.map_area = 0;
 	blank_screen();
-	vector_draw_layer_strips(1, 36);
+	draw_layer_columns(1, 36);
 	ram.layer_b_scroll_x = 240;
 	ram.layer_a_scroll_x = 16;
 	ram.layer_a_scroll_y = 512;
 	ram.map_area = 1;
-	vector_draw_layer_strips(0, 44);
+	draw_layer_columns(0, 44);
 	show_screen();
-	vector_clear_objects();
+	clear_objects();
 	story_put_object(story_1_redraw_text_start);
 	ram.scene_countdown++;
 }
@@ -130,7 +130,7 @@ void story_1_redraw(void)
 /* Story 1's rising part: runs its current step; a button skips to the last part. */
 void story_1_rise(void)
 {
-	if (vector_check_skip(64))
+	if (check_skip(64))
 	{
 		ram.scene_state++;
 		story_1_last_view();
@@ -159,7 +159,7 @@ void story_1_rise_start(void)
 	ram.layer_a_edges_on = 1;
 	ram.layer_rows_on = 1;
 	ram.draw_all_layer_edges = true;
-	vector_queue_sound(SOUND_RISE);
+	queue_sound(SOUND_RISE);
 	ram.scene_substate++;
 }
 
@@ -176,7 +176,7 @@ void story_1_rise_slow_down(void)
 		return;
 	}
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(4);
+	palette_request(4);
 	ram.scene_short_wait = 152;
 	ram.layer_a_offset_y = 224;
 	ram.scene_substate++;
@@ -236,7 +236,7 @@ void story_1_pan_right(void)
 	}
 	struct object *object = story_put_object(story_1_pan_text_start);
 	object->z_speed = 0;
-	vector_queue_sound(SOUND_LETTER_TAKEN);
+	queue_sound(SOUND_LETTER_TAKEN);
 	ram.scene_short_wait = 64;
 	ram.scene_substate++;
 }
@@ -257,10 +257,10 @@ void story_1_last_view(void)
 	ram.layer_b_scroll_y = 0;
 	blank_screen();
 	ram.map_area = 0;
-	vector_draw_layer_strips(0, 44);
-	vector_draw_layer_strips(1, 44);
+	draw_layer_columns(0, 44);
+	draw_layer_columns(1, 44);
 	show_screen();
-	vector_clear_objects();
+	clear_objects();
 	story_put_object(story_1_last_view_text_start);
 	ram.scene_countdown++;
 }
@@ -268,10 +268,10 @@ void story_1_last_view(void)
 /* Story 1's last part: runs its current step; a button ends the story. */
 void story_1_end(void)
 {
-	if (vector_check_skip(64))
+	if (check_skip(64))
 	{
 		ram.scene_running = 0;
-		vector_clear_objects();
+		clear_objects();
 		ram.scene_countdown++;
 		return;
 	}
@@ -312,9 +312,9 @@ void story_1_end_start(void)
 void story_1_end_sounds(void)
 {
 	ram.scene_short_wait = 56;
-	vector_queue_sound(VOICE_MAGGIE_HOMER);
-	vector_queue_sound(VOICE_MAGGIE_BART);
-	vector_queue_sound(VOICE_MAGGIE_LISA);
+	queue_sound(VOICE_MAGGIE_HOMER);
+	queue_sound(VOICE_MAGGIE_BART);
+	queue_sound(VOICE_MAGGIE_LISA);
 	ram.scene_substate++;
 }
 
@@ -335,7 +335,7 @@ void story_1_show_text(void)
 {
 	if (--ram.scene_short_wait != 0)
 		return;
-	vector_queue_sound(SOUND_CAR);
+	queue_sound(SOUND_CAR);
 	OBJECT_NUMBER(14)->flags = OBJECT_SHOWN;
 	ram.scene_short_wait = 8;
 	if (ram.scene_substate == STORY_1_SHOW_TEXT_4)
@@ -349,7 +349,7 @@ void story_1_finish(void)
 	if (--ram.scene_short_wait != 0)
 		return;
 	ram.scene_running = 0;
-	vector_clear_objects();
+	clear_objects();
 	ram.scene_countdown++;
 }
 
@@ -605,7 +605,7 @@ void story_1_smithers_run_off(struct object *object)
 {
 	if (story_1_run_off(object))
 		return;
-	vector_set_speed_by_direction(object, object->action_step, WALK_PIXELS(4));
+	set_speeds_from_direction(object, object->action_step, WALK_PIXELS(4));
 }
 
 /* Smithers' script has ended: nothing more. */
@@ -690,7 +690,7 @@ void story_1_goon_run_off(struct object *object)
 {
 	if (story_1_run_off(object))
 		return;
-	vector_set_speed_by_direction(object, object->action_step, WALK_PIXELS(2));
+	set_speeds_from_direction(object, object->action_step, WALK_PIXELS(2));
 }
 
 /* A goon's script has ended: nothing more. */
@@ -733,7 +733,7 @@ void story_1_text_sound(struct object *object)
 	object->animation_flags |= ANIMATION_HELD;
 	if (--object->action != 0)
 		return;
-	vector_queue_sound(SOUND_STORY_TEXT);
+	queue_sound(SOUND_STORY_TEXT);
 	object->type++;
 }
 
@@ -773,9 +773,9 @@ void story_1_dropped_object(void)
 /* The dropped object falls with gravity; on landing it crashes, with a sound. */
 void story_1_dropped_object_fall(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
-	vector_queue_sound(SOUND_EXPLOSION);
+	queue_sound(SOUND_EXPLOSION);
 	object->animation = ANIMATION_RESTART | 10;
 	object->type++;
 }

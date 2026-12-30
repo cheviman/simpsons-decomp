@@ -70,9 +70,9 @@ void player_team_move(struct object *player)
 		}
 		player->player.voice_timer = 3;
 		if (player->player.controls_pressed & BUTTON_ATTACK)
-			vector_queue_sound(VOICE_TEAM_MOVE);
+			queue_sound(VOICE_TEAM_MOVE);
 		else if (teammate->player.controls_pressed & BUTTON_ATTACK)
-			vector_queue_sound(VOICE_TEAM_MOVE_2);
+			queue_sound(VOICE_TEAM_MOVE_2);
 	}
 	player_team_run(teammate, player);
 }
@@ -215,7 +215,7 @@ static void player_stand_attack(struct object *player)
 	}
 	else
 		player->player.held = kind;
-	vector_queue_sound(SOUND_PLAYER_JUMPS);
+	queue_sound(SOUND_PLAYER_JUMPS);
 	HIGH_BYTE(AFTER(player, 1)->player.held) = 0x14;
 	player->y_speed = 0;
 	picked_up->carried = true;
@@ -505,7 +505,7 @@ void player_throw_weapon_away(struct object *player)
 		player_end_state(LOOK_LEFT_BY_STATE, player);
 		return;
 	}
-	vector_queue_sound(SOUND_THROW);
+	queue_sound(SOUND_THROW);
 	player_take_touches(LOOK_LEFT_BY_STATE, player);
 }
 
@@ -687,7 +687,7 @@ void player_start_throw(struct object *player, uint8_t use_index)
 /* Starts swinging the broom, with its sound. */
 void player_start_broom_swing(struct object *player, uint8_t use_index_2)
 {
-	vector_queue_sound(SOUND_SWING);
+	queue_sound(SOUND_SWING);
 	player_start_swing(player, use_index_2);
 }
 
@@ -994,7 +994,7 @@ void player_throw_obstacle(struct object *player)
    player then holds nothing. */
 void player_release_throw(struct object *held, struct object *player)
 {
-	vector_queue_sound(SOUND_THROW);
+	queue_sound(SOUND_THROW);
 	player_place_carried(held, throw_release_offsets, player);
 	held->y = player->y;
 	held->y_fraction = 0;
@@ -1017,7 +1017,7 @@ void player_slingshot_shot(struct object *player)
 
 	if (frame_flags & ANIMATION_MARK)
 	{
-		vector_queue_sound(SOUND_THROW);
+		queue_sound(SOUND_THROW);
 		player_start_effect((KIND_SLINGSHOT << 8) | ANIMATION_RESTART | 2, player, 8);
 		player_attack_fall((KIND_SLINGSHOT << 8) | ANIMATION_RESTART | 2, player);
 		return;
@@ -1043,7 +1043,7 @@ void player_broom_swing(struct object *player)
 void player_hammer_swing(struct object *player)
 {
 	if (player->animation_flags & ANIMATION_MARK)
-		vector_queue_sound(SOUND_PLAYER_SWINGS);
+		queue_sound(SOUND_PLAYER_SWINGS);
 	player_attack_move(player);
 }
 
@@ -1324,7 +1324,7 @@ void player_flung_back(struct object *player)
 		return;
 	}
 	player_play_voice(player, VOICE_FLUNG);
-	vector_queue_sound(SOUND_PLAYER_CRASHES);
+	queue_sound(SOUND_PLAYER_CRASHES);
 	player_stop(player);
 	player->y = 152;
 	player->player.player_state = PLAYER_STUCK_ON_BACK;
@@ -1667,7 +1667,7 @@ void player_knocked_up(struct object *player)
 /* The player crashes into the screen's edge, with its sound and crash animation. */
 void player_crash_into_edge(struct object *player)
 {
-	vector_queue_sound(SOUND_PLAYER_CRASHES);
+	queue_sound(SOUND_PLAYER_CRASHES);
 	player->animation = ANIMATION_RESTART | 86;
 	player->player.player_state = PLAYER_CRASHED;
 	player->player.state_timer = 32;
@@ -1720,7 +1720,7 @@ void player_die(struct object *player)
 	if (holds_object(player))
 		player_let_go(held_object_of(player), player);
 	player_stop(player);
-	vector_queue_sound(SOUND_PLAYER_DIES);
+	queue_sound(SOUND_PLAYER_DIES);
 	ram.rank_time_step = 0;
 	if (running_player_values()->lives != 1)
 	{
@@ -1862,7 +1862,7 @@ void player_entry_crash(struct object *player)
 	player->z_speed = 0;
 	player->damage = 0;
 	player->attack = HIT_NONE;
-	vector_queue_sound(SOUND_PLAYER_CRASHES);
+	queue_sound(SOUND_PLAYER_CRASHES);
 	player_set_state(PLAYER_DROP_AFTER_CRASH_2, 32, player, ANIMATION_RESTART | 86);
 }
 

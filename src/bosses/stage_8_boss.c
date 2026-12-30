@@ -197,17 +197,17 @@ static bool stage_8_boss_settle(struct object *boss, int16_t floor_height)
    on the floor. */
 bool stage_8_boss_move(struct object *boss)
 {
-	uint8_t floor_value = vector_floor_ahead(boss);
+	uint8_t floor_value = floor_ahead(boss);
 
 	if (floor_value & 0x80)
 	{
-		floor_value = vector_floor_ahead_x(boss);
+		floor_value = floor_ahead_x(boss);
 		if (!(floor_value & 0x80))
 			boss->y_speed = 0;
 		else
 		{
 			boss->x_speed = 0;
-			floor_value = vector_floor_ahead_y(boss);
+			floor_value = floor_ahead_y(boss);
 			bool no_floor = (floor_value & 0x80) != 0;
 			if (no_floor)
 			{
@@ -333,7 +333,7 @@ bool stage_8_boss_take_hit(struct object *boss, const uint8_t *limits)
 		boss->vitality = 0;
 		stage_8_boss_credit_hitter(boss);
 	}
-	vector_queue_sound(SOUND_BOSS_HIT);
+	queue_sound(SOUND_BOSS_HIT);
 	return true;
 }
 
@@ -390,7 +390,7 @@ void stage_8_boss_face_motion(struct object *boss)
 /* Faces the nearest player. */
 void stage_8_boss_face_nearest_player(struct object *boss)
 {
-	struct object *target_player = vector_choose_nearest_player(boss);
+	struct object *target_player = enemy_target_nearest_player(boss);
 
 	boss->attributes &= ~OBJECT_FACES_LEFT;
 	if ((int16_t)target_player->x < (int16_t)boss->x)
@@ -400,7 +400,7 @@ void stage_8_boss_face_nearest_player(struct object *boss)
 /* Unused: sets its speeds from a direction and the speed a table gives for the rank. */
 void unused_stage_8_boss_set_speed_by_rank(struct object *object, const uint8_t *speeds_by_rank, uint8_t direction)
 {
-	vector_set_speed_by_direction(object, direction, speeds_by_rank[ram.rank >> 1]);
+	set_speeds_from_direction(object, direction, speeds_by_rank[ram.rank >> 1]);
 }
 
 /* True when it has no x or y speed. */
@@ -481,7 +481,7 @@ void stage_8_boss_timed_state(struct object *boss)
 void stage_8_boss_next_state(struct object *boss)
 {
 	if (boss->stage_8_boss.phase == STAGE_8_BOSS_TIMED_STATE_4)
-		vector_queue_sound(SOUND_STAGE_8_BOSS_MOVES);
+		queue_sound(SOUND_STAGE_8_BOSS_MOVES);
 	stage_8_boss_stop_and_start_state(boss, boss->stage_8_boss.phase + 1);
 }
 
@@ -501,7 +501,7 @@ void stage_8_boss_speak(struct object *boss)
 	if (--boss->stage_8_boss.state_timer != 0 || boss->stage_8_boss.phase == STAGE_8_BOSS_SPEAK_2)
 	{
 		spawn_list_2_child(boss, stage_8_boss_speak_child);
-		vector_queue_sound(VOICE_STAGE_8_BOSS_SPEAKS);
+		queue_sound(VOICE_STAGE_8_BOSS_SPEAKS);
 	}
 	stage_8_boss_next_state(boss);
 }
@@ -577,8 +577,8 @@ void stage_8_boss_choose_way(struct object *boss)
 	if (!(angle & 1))
 		angle &= ~3;
 	else
-		angle = vector_direction_to(boss, vector_choose_nearest_player(boss));
-	vector_set_speed_by_direction(boss, angle, stage_8_boss_walk_speeds_by_players[ram.player_count]);
+		angle = direction_to(boss, enemy_target_nearest_player(boss));
+	set_speeds_from_direction(boss, angle, stage_8_boss_walk_speeds_by_players[ram.player_count]);
 	stage_8_boss_turn_to_motion(boss);
 	boss->x_speed = boss->x_speed + boss->x_speed;
 	stage_8_boss_walk_on(boss);
@@ -589,7 +589,7 @@ void stage_8_boss_walk_on(struct object *boss)
 {
 	if (--boss->stage_8_boss.state_timer == 0)
 	{
-		vector_queue_sound(SOUND_BOSS_LAUGHS);
+		queue_sound(SOUND_BOSS_LAUGHS);
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_LAUGH);
 		boss->stage_8_boss.phase_1_hits++;
 		stage_8_boss_move_and_take_hits(boss);
@@ -600,7 +600,7 @@ void stage_8_boss_walk_on(struct object *boss)
 		boss->stage_8_boss.laugh_frames = 0;
 		if (stage_8_boss_player_down())
 		{
-			vector_queue_sound(SOUND_BOSS_LAUGHS);
+			queue_sound(SOUND_BOSS_LAUGHS);
 			stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_LAUGH);
 			boss->stage_8_boss.phase_1_hits++;
 		}
@@ -686,7 +686,7 @@ void stage_8_boss_run_around(struct object *boss)
 {
 	if (boss->stage_8_boss.count_down == 0 || --boss->stage_8_boss.count_down == 0)
 		stage_8_boss_make_vulnerable(boss);
-	if (vector_floor_ahead(boss) & 0x80)
+	if (floor_ahead(boss) & 0x80)
 	{
 		boss->stage_8_boss.run_speed = -boss->stage_8_boss.run_speed;
 		boss->x_speed = boss->stage_8_boss.run_speed << 8;
@@ -711,8 +711,8 @@ void stage_8_boss_run_around(struct object *boss)
 		return;
 	}
 	struct object *target_player = stage_8_boss_pick_player();
-	uint8_t angle = vector_direction_to_offset(boss, target_player, ADDRESS(OBJECT_NUMBER((ram.random_number & 3) * 2)));
-	vector_set_speed_by_direction(boss, angle, stage_8_boss_walk_speeds_by_players[ram.player_count]);
+	uint8_t angle = direction_to_beside(boss, target_player, ADDRESS(OBJECT_NUMBER((ram.random_number & 3) * 2)));
+	set_speeds_from_direction(boss, angle, stage_8_boss_walk_speeds_by_players[ram.player_count]);
 	stage_8_boss_start_state(boss, STAGE_8_BOSS_WALK_AND_BOMB);
 	stage_8_boss_face_motion(boss);
 	stage_8_boss_take_hits(boss);
@@ -751,9 +751,9 @@ void stage_8_boss_keep_away(struct object *boss)
 	{
 		if (--boss->stage_8_boss.steps_left == 0)
 		{
-			uint8_t angle = vector_direction_to_offset(boss, stage_8_boss_pick_player(), 20);
+			uint8_t angle = direction_to_beside(boss, stage_8_boss_pick_player(), 20);
 
-			vector_set_speed_by_direction(boss, angle, stage_8_boss_dash_speeds_by_players[ram.player_count]);
+			set_speeds_from_direction(boss, angle, stage_8_boss_dash_speeds_by_players[ram.player_count]);
 			stage_8_boss_face_motion(boss);
 			stage_8_boss_start_state(boss, STAGE_8_BOSS_DASH);
 			boss->stage_8_boss.steps_left = 3;
@@ -767,8 +767,8 @@ void stage_8_boss_keep_away(struct object *boss)
 		stage_8_boss_start_state(boss, STAGE_8_BOSS_JUMP);
 		boss->z_speed = PIXELS(9);
 		LOW_BYTE(boss->z)++;
-		uint8_t angle = vector_direction_to(boss, stage_8_boss_pick_player());
-		vector_set_speed_by_direction(boss, angle, stage_8_boss_jump_speeds_by_players[ram.player_count]);
+		uint8_t angle = direction_to(boss, stage_8_boss_pick_player());
+		set_speeds_from_direction(boss, angle, stage_8_boss_jump_speeds_by_players[ram.player_count]);
 		stage_8_boss_set_in_air(boss);
 		stage_8_boss_face_motion(boss);
 		boss->stage_8_boss.count_down = 0;
@@ -776,8 +776,8 @@ void stage_8_boss_keep_away(struct object *boss)
 		stage_8_boss_move_and_take_hits(boss);
 		return;
 	}
-	uint8_t angle = vector_direction_to(boss, marked_player_of(boss));
-	vector_set_speed_by_direction(boss, angle - TURN / 2, stage_8_boss_retreat_speeds_by_players[ram.player_count]);
+	uint8_t angle = direction_to(boss, marked_player_of(boss));
+	set_speeds_from_direction(boss, angle - TURN / 2, stage_8_boss_retreat_speeds_by_players[ram.player_count]);
 	stage_8_boss_face_motion(boss);
 	stage_8_boss_move_and_take_hits(boss);
 }
@@ -913,15 +913,15 @@ void stage_8_boss_take_hits(struct object *boss)
 		return;
 	if (boss->vitality == 0)
 	{
-		vector_queue_sound(SOUND_BOSS_LAUGHS);
+		queue_sound(SOUND_BOSS_LAUGHS);
 		stage_8_boss_stop_and_start_state(boss, STAGE_8_BOSS_TIMED_STATE_4);
 		return;
 	}
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
 	if (boss->stage_8_boss.phases_left == STAGE_8_BOSS_PHASE_3)
-		vector_palette_request(65);
+		palette_request(65);
 	else
-		vector_palette_request(64);
+		palette_request(64);
 	if (!((hitter_of(boss)->attributes ^ boss->attributes) & 0x40))
 		boss->attributes ^= OBJECT_FACES_LEFT;
 	if ((int8_t)boss->hit >= HIT_SEND_FLYING)
@@ -991,7 +991,7 @@ void stage_8_boss_defeat_blast(struct object *boss)
 	}
 	if (!(animation_bits & ANIMATION_MARK))
 		return;
-	vector_queue_sound(SOUND_EXPLOSION);
+	queue_sound(SOUND_EXPLOSION);
 	boss->damage = 0;
 	boss->attack = HIT_STUN_2;
 	boss->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -1005,7 +1005,7 @@ void stage_8_boss_defeat_wait(struct object *boss)
 	stage_8_boss_move(boss);
 	if (--boss->stage_8_boss.state_timer != 0)
 		return;
-	vector_queue_sound(SOUND_FADE_OUT);
+	queue_sound(SOUND_FADE_OUT);
 	stage_8_boss_next_state(boss);
 }
 
@@ -1037,10 +1037,10 @@ void stage_8_boss_bomb_throw(struct object *bomb)
 	struct object *target_player = stage_8_boss_pick_player();
 	uint8_t angle;
 	if (!(target_player->state & 0x80))
-		angle = vector_direction_to(bomb, target_player);
+		angle = direction_to(bomb, target_player);
 	else
 		angle = ram.random_number;
-	vector_set_speed_by_direction(bomb, angle + ram.bomb_spread, (((ram.stage_8_boss_bomb_random >> 8) & 0x78) >> 2) + WALK_PIXELS(13) / 8);
+	set_speeds_from_direction(bomb, angle + ram.bomb_spread, (((ram.stage_8_boss_bomb_random >> 8) & 0x78) >> 2) + WALK_PIXELS(13) / 8);
 	bomb->x_speed = bomb->x_speed + bomb->x_speed;
 	if (stage_8_boss_bomb_thrower_of(bomb)->stage_8_boss.phase == 0xE)
 	{
@@ -1058,10 +1058,10 @@ void stage_8_boss_bomb_throw(struct object *bomb)
 	if (reach < 0x2C0)
 	{
 		if (bomb->z > 64u)
-			vector_queue_sound(SOUND_FALL);
+			queue_sound(SOUND_FALL);
 	}
 	else
-		vector_queue_sound(SOUND_FALL);
+		queue_sound(SOUND_FALL);
 	bomb->stage_8_boss_bomb.phase++;
 	stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(&ram.stage_8_boss_bomb_random)));
 }
@@ -1084,7 +1084,7 @@ void stage_8_boss_bomb_fly(struct object *bomb)
 	if (bomb->z >= 0)
 	{
 		bomb->z_speed -= PIXELS(3) / 32;
-		if (vector_floor_ahead(bomb) == 0xFF)
+		if (floor_ahead(bomb) == 0xFF)
 		{
 			bomb->x_speed = 0;
 			bomb->y_speed = 0;
@@ -1131,7 +1131,7 @@ void stage_8_boss_bomb_explode(struct object *bomb)
 	bomb->z_speed = 0;
 	bomb->z = 0;
 	bomb->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
-	vector_queue_sound(SOUND_EXPLOSION);
+	queue_sound(SOUND_EXPLOSION);
 	stage_8_boss_set_on_floor(bomb);
 	stage_8_boss_bomb_set_state(bomb, STAGE_8_BOSS_BOMB_BLAST << 8, ANIMATION_RESTART | 10);
 	bomb->damage = 4;
@@ -1159,7 +1159,7 @@ void stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 	{
 		if (spawn_list_2_child(boss, stage_8_boss_throw_child_1) == NULL)
 		{
-			vector_spawn_child(boss, stage_8_boss_throw_child_2);
+			spawn_child_object(boss, stage_8_boss_throw_child_2);
 			return;
 		}
 	} while (--ram.bombs_left != 0);
@@ -1168,7 +1168,7 @@ void stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 		int16_t x_place = boss->x;
 
 		if (x_place > 48 && x_place < 416 && boss->y > 144)
-			vector_spawn_child(boss, stage_8_boss_throw_child_3);
+			spawn_child_object(boss, stage_8_boss_throw_child_3);
 	}
 }
 

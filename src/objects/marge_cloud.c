@@ -102,7 +102,7 @@ void marge_cloud_wander(struct object *object)
 {
 	if (object->marge_cloud.wander_x < (int16_t)(ram.camera_x + object->x))
 		object->x_speed = 0;
-	if (vector_floor_ahead(object) == 0xFF)
+	if (floor_ahead(object) == 0xFF)
 	{
 		object->x_speed = 0;
 		object->y_speed = 0;
@@ -110,7 +110,7 @@ void marge_cloud_wander(struct object *object)
 	if (--object->marge_cloud.wait != 0)
 		return;
 	object->flags = OBJECT_SHOWN;
-	vector_queue_sound(SOUND_MARGE_CLOUD_WANDERS);
+	queue_sound(SOUND_MARGE_CLOUD_WANDERS);
 	object->marge_cloud.actions = 0;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -136,7 +136,7 @@ void marge_cloud_idle(struct object *object)
 	{
 		object->attributes &= ~OBJECT_FACES_LEFT;
 		marge_cloud_set_state(object, MARGE_CLOUD_ACT);
-		vector_queue_sound(SOUND_MARGE_CLOUD_IDLE);
+		queue_sound(SOUND_MARGE_CLOUD_IDLE);
 		object->marge_cloud.actions++;
 	}
 	marge_cloud_check_hit(object);
@@ -205,7 +205,7 @@ void marge_cloud_windup(struct object *object)
 {
 	if (--object->marge_cloud.wait == 0)
 	{
-		vector_queue_sound(SOUND_DROP);
+		queue_sound(SOUND_DROP);
 		stage_boss_shield(object);
 		marge_cloud_set_state(object, MARGE_CLOUD_ATTACK);
 		stage_boss_set_hit_box(object, marge_cloud_windup_box);
@@ -239,7 +239,7 @@ void marge_cloud_check_leave(struct object *object)
 	}
 	if (object->marge_cloud.actions > 3)
 	{
-		vector_queue_sound(SOUND_THROW);
+		queue_sound(SOUND_THROW);
 		marge_cloud_set_state(object, MARGE_CLOUD_LEAVE);
 		stage_boss_shield(object);
 	}
@@ -256,7 +256,7 @@ void marge_cloud_check_hit(struct object *object)
 		marge_cloud_set_state(object, MARGE_CLOUD_FLINCH);
 		return;
 	}
-	vector_queue_sound(SOUND_MARGE_CLOUD_HIT);
+	queue_sound(SOUND_MARGE_CLOUD_HIT);
 	marge_cloud_set_state(object, MARGE_CLOUD_VANISH);
 }
 
@@ -281,8 +281,7 @@ void marge_cloud_leave(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	struct object *target_player = stage_boss_pick_random_player();
-	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), WALK_PIXELS(6));
+	set_speeds_from_direction(object, direction_to(object, stage_boss_pick_random_player()), WALK_PIXELS(6));
 	object->flags = OBJECT_HIDDEN;
 	marge_cloud_set_state(object, 14);
 }

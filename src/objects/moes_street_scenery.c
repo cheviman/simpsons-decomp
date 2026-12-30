@@ -11,10 +11,61 @@
  */
 #include "game.h"
 
+/* Runs the scenery of stage 4 that comes down and rewrites the floor under it. */
+void moes_street_scenery_dropper_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case MOES_STREET_SCENERY_DROPPER_START:
+		moes_street_scenery_dropper_start(object);
+		return;
+	case MOES_STREET_SCENERY_DROPPER_WAIT:
+		moes_street_scenery_dropper_wait(object);
+		return;
+	case MOES_STREET_SCENERY_DROPPER_COME_DOWN:
+		moes_street_scenery_dropper_come_down(object);
+		return;
+	case MOES_STREET_SCENERY_DROPPER_LAND:
+		moes_street_scenery_dropper_land(object);
+		return;
+	case MOES_STREET_SCENERY_DROPPER_IDLE:
+		moes_street_scenery_dropper_idle();
+		return;
+	}
+	unreachable();
+}
+
+/* Runs the scenery of stage 4 that rises away once the boss is beaten. */
+void moes_street_scenery_riser_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case MOES_STREET_SCENERY_RISER_START:
+		moes_street_scenery_riser_start(object);
+		return;
+	case MOES_STREET_SCENERY_RISER_WAIT_BOSS:
+		moes_street_scenery_riser_wait_boss(object);
+		return;
+	case MOES_STREET_SCENERY_RISER_RISE_SLOWLY:
+		moes_street_scenery_riser_rise_slowly(object);
+		return;
+	case MOES_STREET_SCENERY_RISER_RISE_FASTER:
+		moes_street_scenery_riser_rise_faster(object);
+		return;
+	case MOES_STREET_SCENERY_RISER_STOP:
+		moes_street_scenery_riser_stop(object);
+		return;
+	case MOES_STREET_SCENERY_RISER_IDLE:
+		moes_street_scenery_riser_idle();
+		return;
+	}
+	unreachable();
+}
+
 /* Sets up the scenery that will rise, behind the players. */
 void moes_street_scenery_riser_start(struct object *object)
 {
-	vector_object_setup(object, moes_street_scenery_riser_setup);
+	start_object_from_setup(object, moes_street_scenery_riser_setup);
 	object->x += 16;
 	object->animation_flags |= ANIMATION_DRAW_NOW;
 	if (object->parameter != 0)
@@ -30,7 +81,7 @@ void moes_street_scenery_riser_wait_boss(struct object *object)
 	if (!ram.boss_beaten)
 		return;
 	if (object->parameter != 0)
-		vector_queue_sound(SOUND_SCENERY_RISES);
+		queue_sound(SOUND_SCENERY_RISES);
 	object->z_speed = PIXELS(1) / 4;
 	object->timer = 4;
 	object->moes_street_scenery_riser.rise_steps = 8;
@@ -79,7 +130,7 @@ void moes_street_scenery_riser_idle(void)
 /* Sets up the scenery that comes down, taking the floor map's row and column under it. */
 void moes_street_scenery_dropper_start(struct object *object)
 {
-	vector_object_setup(object, moes_street_scenery_dropper_setup);
+	start_object_from_setup(object, moes_street_scenery_dropper_setup);
 	object->flags = OBJECT_SHOWN;
 	object->x += 16;
 	object->animation_flags |= ANIMATION_DRAW_NOW;
@@ -114,7 +165,7 @@ void moes_street_scenery_dropper_come_down(struct object *object)
 	if (--object->timer != 0)
 		return;
 	if (object->parameter == 0)
-		vector_queue_sound(SOUND_MACHINE_MOVES);
+		queue_sound(SOUND_MACHINE_MOVES);
 	object->timer = 64;
 	object->z_speed = -PIXELS(1) / 2;
 	object->state++;

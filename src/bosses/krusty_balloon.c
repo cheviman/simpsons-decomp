@@ -144,11 +144,11 @@ void krusty_balloon_wait_for_players(struct object *object)
    for the stage and marks the boss beaten, so the stage step goes on. */
 void krusty_balloon_fall_and_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->points |= POINTS_DUE | 1;
-	vector_queue_sound(SOUND_STOP);
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_STOP);
+	queue_sound(SOUND_BURST);
 	ram.screen_shake_on = 1;
 	ram.screen_shake_kind = 0;
 	set_stage_kept_object(object);
@@ -264,11 +264,11 @@ void krusty_balloon_appear(struct object *object)
 	object->krusty_balloon.last_attack_health = 160;
 	object->entrance_pending = 0;
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(24);
+	palette_request(24);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(25);
+	palette_request(25);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(26);
+	palette_request(26);
 	ram.boss_arrived++;
 	object->krusty_balloon.step++;
 }
@@ -279,7 +279,7 @@ void krusty_balloon_rise(struct object *object)
 {
 	if (--object->krusty_balloon.balloon_timer != 0)
 		return;
-	vector_queue_sound_unless_attract(SOUND_BOSS_LAUGHS);
+	queue_sound_unless_attract(SOUND_BOSS_LAUGHS);
 	object->y_speed = -PIXELS(1) / 2;
 	object->krusty_balloon.balloon_timer = 192;
 	object->attributes = 0;
@@ -327,9 +327,9 @@ void krusty_balloon_drift_back(struct object *object)
    body's hit box. */
 void krusty_balloon_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
-	vector_queue_sound(SOUND_CRASH);
+	queue_sound(SOUND_CRASH);
 	ram.screen_shake_on = 1;
 	object->flags |= OBJECT_HITTABLE | OBJECT_IN_AIR;
 	krusty_balloon_set_hit_box(object, 1);
@@ -367,7 +367,7 @@ void krusty_balloon_chase(struct object *object)
 	if (object->animation != 1)
 		krusty_balloon_set_animation(object, 1);
 	krusty_balloon_aim(object);
-	vector_set_speed_by_direction(object, object->krusty_balloon.direction, krusty_balloon_speeds_by_rank[ram.rank >> 1]);
+	set_speeds_from_direction(object, object->krusty_balloon.direction, krusty_balloon_speeds_by_rank[ram.rank >> 1]);
 }
 
 /* Attacking: runs its step. */
@@ -478,7 +478,7 @@ void krusty_balloon_volley_take_position(struct object *object)
 	}
 	if (object->x_speed != 0 || object->y_speed != 0 || object->z_speed != 0 || object->zoom_x <= (NORMAL_SIZE * 3) / 2)
 		return;
-	vector_queue_sound(SOUND_BOSS_LAUGHS);
+	queue_sound(SOUND_BOSS_LAUGHS);
 	object->flags &= ~OBJECT_IN_AIR;
 	object->krusty_balloon.throws = 0;
 	object->krusty_balloon.balloon_timer = 4;
@@ -558,9 +558,9 @@ void krusty_balloon_stomping(struct object *object)
    and takes its body's hit box. */
 void krusty_balloon_stomp_land(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
-		vector_queue_sound(SOUND_CRASH);
+		queue_sound(SOUND_CRASH);
 		object->x_speed = 0;
 		object->y_speed = 0;
 		ram.screen_shake_on = 1;
@@ -627,7 +627,7 @@ bool krusty_balloon_check_over_target(struct object *object)
 		return false;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	if (!vector_find_free_slot(0, &other_object))
+	if (!take_free_object(&other_object, 0))
 		return false;
 	other_object->type = 4;
 	other_object->x = object->x;
@@ -671,8 +671,8 @@ void krusty_balloon_aim(struct object *object)
 		side_offset = 64;
 	else
 		side_offset = -64;
-	object->krusty_balloon.direction = vector_direction_to_offset(object, target_player, side_offset);
-	object->krusty_balloon.target_heading = vector_direction_to(object, target_player);
+	object->krusty_balloon.direction = direction_to_beside(object, target_player, side_offset);
+	object->krusty_balloon.target_heading = direction_to(object, target_player);
 }
 
 /* Keeps its target for 64 frames, or until it is gone or down, then takes the nearest player; with no
@@ -704,11 +704,11 @@ bool krusty_balloon_throw(struct object *object, uint8_t side)
 	struct object *shot;
 	int8_t type;
 
-	if (vector_find_free_slot(1, &shot))
+	if (take_free_object(&shot, 1))
 		type = 49;
 	else
 	{
-		if (!vector_find_free_slot(2, &shot))
+		if (!take_free_object(&shot, 2))
 			return true;
 		type = 16;
 	}
@@ -736,7 +736,7 @@ bool krusty_balloon_throw(struct object *object, uint8_t side)
 		krusty_balloon_throw_left(shot, side_high_bit);
 		break;
 	}
-	vector_queue_sound_unless_attract(SOUND_DONUT_THROWN);
+	queue_sound_unless_attract(SOUND_DONUT_THROWN);
 	return false;
 }
 
@@ -895,7 +895,7 @@ void krusty_balloon_hit(struct object *object)
 
 	striker->player.blow_landed = 1;
 	set_object_hit(striker, object);
-	vector_queue_sound(SOUND_KRUSTY_BALLOON_HIT);
+	queue_sound(SOUND_KRUSTY_BALLOON_HIT);
 	object->flags &= ~(OBJECT_HITTABLE | OBJECT_INVULNERABLE);
 	krusty_balloon_set_animation(object, 7);
 	krusty_balloon_set_hit_box(object, 0);
@@ -907,7 +907,7 @@ void krusty_balloon_hit(struct object *object)
 		return;
 	}
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(13);
+	palette_request(13);
 	if (object->hit != HIT_SEND_FLYING)
 	{
 		if (++object->krusty_balloon.hits < krusty_balloon_hit_limits_by_players[ram.player_count - 1])
@@ -949,7 +949,7 @@ void krusty_balloon_stomp(struct object *object, struct object *target)
 	find_nearest_player(object, &ignored_distance_low);
 	if (ram.stage_player_count != 0)
 		target = nearest_player_found();
-	vector_set_speed_by_direction(object, vector_direction_to(object, target), WALK_PIXELS(12));
+	set_speeds_from_direction(object, direction_to(object, target), WALK_PIXELS(12));
 	object->z_speed = -PIXELS(4);
 	object->state = KRUSTY_BALLOON_STOMPING;
 	object->krusty_balloon.step = 0;
@@ -1005,7 +1005,7 @@ void krusty_balloon_keep_in_arena_y(struct object *object)
    vanishing. */
 void krusty_balloon_shot_burst(struct object *object)
 {
-	vector_queue_sound(SOUND_EXPLOSION);
+	queue_sound(SOUND_EXPLOSION);
 	uint8_t burst_animation = 11;
 	if (object->state >= KRUSTY_BALLOON_SHOT_FALL)
 		burst_animation++;
@@ -1062,6 +1062,6 @@ void krusty_balloon_shot_open(struct object *object)
 /* Falling (state 3): falls with gravity and bursts on landing. */
 void krusty_balloon_shot_fall(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 		krusty_balloon_shot_burst(object);
 }

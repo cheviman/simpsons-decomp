@@ -14,18 +14,18 @@
 /* Stage 8's opening: stops the sound, loads its colours and clears the screen. */
 void stage_8_start_set_up(void)
 {
-	vector_queue_job(0);
-	vector_queue_sound_always(0);
+	queue_job(0, 0);
+	queue_sound_always(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xE << 8) | 145);
-	vector_set_scroll_x(-16);
+	palette_request((0xE << 8) | 145);
+	set_scroll_x(-16);
 	ram.layer_b_scroll_x = 0;
-	vector_set_scroll_y(0);
+	set_scroll_y(0);
 	ram.layer_b_scroll_y = 256;
 	ram.layer_b_edges_on = 1;
 	ram.layer_rows_on = 1;
-	vector_clear_objects();
-	vector_clear_sprites();
+	clear_objects();
+	clear_sprites();
 	ram.scene_state++;
 }
 
@@ -57,7 +57,7 @@ void stage_8_start_show(void)
 		ram.rider_bits >>= 1;
 		ram.rider_kind++;
 	}
-	vector_queue_sound(SONG_AREA_CLEAR);
+	queue_sound(SONG_AREA_CLEAR);
 	ram.scene_layer_b_speed = PIXELS(4);
 	ram.scene_state++;
 }
@@ -110,7 +110,7 @@ void stage_8_start_stop(void)
 /* Falls to the street and stops there with an animation. True while it falls. */
 static bool stage_8_start_fall_to_floor(struct object *object, uint8_t animation)
 {
-	vector_apply_gravity(object);
+	apply_gravity(object);
 	if (object->z > 56)
 		return true;
 	object->animation = animation;
@@ -125,7 +125,7 @@ void stage_8_start_landing(void)
 
 	if (stage_8_start_fall_to_floor(object, ANIMATION_RESTART | 1))
 		return;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	OBJECT_NUMBER(30)->flags = OBJECT_FREE;
 	object->animation = ANIMATION_RESTART | 1;
 	ram.scene_state++;
@@ -158,8 +158,8 @@ void stage_8_start_wait_end(void)
 void stage_8_start_finish(void)
 {
 	memset(ram.scene_variables, 0, sizeof(ram.scene_variables));
-	vector_queue_sound(SOUND_STOP);
-	vector_clear_objects();
+	queue_sound(SOUND_STOP);
+	clear_objects();
 	ram.scene_running = 0;
 }
 
@@ -216,7 +216,7 @@ void stage_8_start_player_drop(struct object *object)
 {
 	if (stage_8_start_fall_to_floor(object, ANIMATION_RESTART | 84))
 		return;
-	vector_queue_sound(object->kind + 0x3F24);
+	queue_sound(object->kind + 0x3F24);
 	object->state++;
 }
 
@@ -264,11 +264,11 @@ void stage_8_start_player_gone(struct object *object)
    the screen. */
 void stage_8_end_set_up(void)
 {
-	vector_queue_job(0);
-	vector_queue_sound_always(0);
+	queue_job(0, 0);
+	queue_sound_always(0);
 	memset(ram.palette_job_slots, 0, sizeof(ram.palette_job_slots));
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0xE8F);
+	palette_request(0xE8F);
 	scene_empty_screen();
 }
 
@@ -281,13 +281,13 @@ void stage_8_end_show(void)
 	blank_screen();
 	ram.map_scene = MAP_STAGE_8;
 	ram.map_area = 2;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(0, 38);
-	vector_draw_layer_strips(1, 38);
+	set_area_tile_banks();
+	draw_layer_columns(0, 38);
+	draw_layer_columns(1, 38);
 	struct object *object = scene_put_placement(NULL, 35);
 	object->attributes = OBJECT_PRIORITY_1;
 	show_screen();
-	vector_queue_sound(SONG_AREA_CLEAR);
+	queue_sound(SONG_AREA_CLEAR);
 	ram.scene_wait = 48;
 	ram.scene_state++;
 }
@@ -310,8 +310,8 @@ static void stage_8_end_draw_layer_b(uint16_t scroll_x)
 	ram.layer_b_scroll_x = scroll_x;
 	ram.layer_b_last_scroll_x = scroll_x;
 	ram.layer_b_offset_x = 0;
-	vector_draw_layer_strips(1, 38);
-	vector_clear_objects();
+	draw_layer_columns(1, 38);
+	clear_objects();
 }
 
 /* The scene after stage 8's last boss: moves layer B and clears the objects. */
@@ -486,7 +486,7 @@ void stage_8_end_reunion(void)
 			OBJECT_NUMBER(9)->flags = OBJECT_SHOWN;
 		OBJECT_NUMBER(9)->animation_flags = OBJECT_NUMBER(9)->flags;
 		if (!(ram.frame_count & 0x1F))
-			vector_queue_sound(SOUND_MAGGIE);
+			queue_sound(SOUND_MAGGIE);
 		return;
 	}
 	clear_child_objects();
@@ -495,15 +495,15 @@ void stage_8_end_reunion(void)
 	ram.layer_a_scroll_y = ram.reunion_camera_y;
 	ram.layer_b_scroll_y = ram.layer_a_scroll_y;
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0x880);
+	palette_request(0x880);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request(0xF8E);
+	palette_request(0xF8E);
 	blank_screen();
 	ram.map_scene = MAP_STAGE_8;
 	ram.map_area = 1;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(0, 44);
-	vector_clear_layer_b();
+	set_area_tile_banks();
+	draw_layer_columns(0, 44);
+	clear_layer_b();
 	show_screen();
 	reunion_choose_rescuer();
 	struct object *object = reunion_place_players();
@@ -547,23 +547,23 @@ void stage_8_end_run_family(void)
 		return;
 	}
 	ram.scene_wait = 192;
-	vector_clear_list_1_objects();
-	vector_set_scroll_x(-16);
-	vector_set_scroll_y(0);
+	clear_list_1_objects();
+	set_scroll_x(-16);
+	set_scroll_y(0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xE << 8) | 143);
+	palette_request((0xE << 8) | 143);
 	ram.map_scene = MAP_STAGE_8;
 	ram.map_area = 3;
-	vector_set_layer_modes();
+	set_area_tile_banks();
 	blank_screen();
-	vector_draw_layer_strips(0, 38);
-	vector_draw_layer_strips(1, 38);
-	vector_clear_objects();
+	draw_layer_columns(0, 38);
+	draw_layer_columns(1, 38);
+	clear_objects();
 	scene_put_placement(NULL, 39);
 	ram.scene_wait = 320;
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(57);
-	vector_queue_sound(SONG_ENDING);
+	palette_request(57);
+	queue_sound(SONG_ENDING);
 	ram.scene_wait = 320;
 	ram.scene_state++;
 }
@@ -618,7 +618,7 @@ void stage_8_end_walker_arrive(struct object *object)
 
 	if (past_spot < 0x20)
 		return;
-	vector_queue_sound(object->stage_8_end.actor_player + 0x3F08);
+	queue_sound(object->stage_8_end.actor_player + 0x3F08);
 	object->x_speed = 0;
 	object->animation = ANIMATION_RESTART | 30;
 	object->action++;
@@ -738,7 +738,7 @@ void stage_8_end_take_maggie(struct object *object)
 		object->action++;
 	}
 	if (!(ram.frame_count & 0x1F))
-		vector_queue_sound(SOUND_MAGGIE);
+		queue_sound(SOUND_MAGGIE);
 }
 
 /* The scene after stage 8's last boss: Maggie is in the player's arms (with two voices when all four
@@ -749,8 +749,8 @@ void stage_8_end_holding_maggie(struct object *object)
 		return;
 	if (ram.players_present == 0xF)
 	{
-		vector_queue_sound(VOICE_MAGGIE_HOMER);
-		vector_queue_sound(VOICE_MAGGIE_BART);
+		queue_sound(VOICE_MAGGIE_HOMER);
+		queue_sound(VOICE_MAGGIE_BART);
 	}
 	OBJECT_NUMBER(29)->flags = OBJECT_FREE;
 	object->action++;
@@ -767,12 +767,12 @@ void stage_8_end_finish(void)
 	show_screen();
 	if (--ram.scene_wait == 0)
 	{
-		vector_clear_objects();
+		clear_objects();
 		ram.scene_running = 0;
 		return;
 	}
 	if (!(ram.frame_count & 0x1F))
-		vector_queue_sound(SOUND_MAGGIE);
+		queue_sound(SOUND_MAGGIE);
 }
 
 /* Unused: would blink an object by the frame count and play a sound every 32 frames. */
@@ -781,5 +781,5 @@ void unused_stage_8_end_blink(void)
 	OBJECT_NUMBER(9)->flags = (ram.frame_count & 0x10) << 3;
 	OBJECT_NUMBER(9)->animation_flags = ANIMATION_DRAW_NOW;
 	if (!(ram.frame_count & 0x1F))
-		vector_queue_sound(SOUND_MAGGIE);
+		queue_sound(SOUND_MAGGIE);
 }

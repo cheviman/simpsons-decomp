@@ -11,10 +11,31 @@
  */
 #include "game.h"
 
+/* Runs a bystander of stage 1 who flees when the police car stops. */
+void bystander_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BYSTANDER_START:
+		bystander_start(object);
+		break;
+	case BYSTANDER_WAIT_CAR:
+		bystander_wait_car(object);
+		break;
+	case BYSTANDER_FLEE:
+		bystander_flee(object);
+		break;
+	case BYSTANDER_GONE:
+		bystander_gone();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets a bystander up by its spawn's state: its kind, facing, place and animations, waiting. */
 void bystander_start(struct object *object)
 {
-	vector_object_setup(object, bystander_setup);
+	start_object_from_setup(object, bystander_setup);
 	object->flags = OBJECT_SHOWN;
 	const struct bystander *bystander = &bystanders[object->parameter];
 	uint8_t place = bystander->place;

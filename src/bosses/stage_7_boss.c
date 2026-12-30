@@ -76,7 +76,7 @@ void stage_7_boss_beaten_wait(struct object *object)
 {
 	if (--object->action_step != 0)
 		return;
-	vector_queue_sound(VOICE_STAGE_7_BOSS_BEATEN);
+	queue_sound(VOICE_STAGE_7_BOSS_BEATEN);
 	object->action++;
 }
 
@@ -89,7 +89,7 @@ void stage_7_boss_blink_out(struct object *object, bool action_high_bit)
 	object->flags |= (frame_bit >> 2) | (frame_bit << 7) | (action_high_bit << 6);
 	if (++object->action_step != 192)
 		return;
-	vector_queue_sound(SONG_AREA_CLEAR);
+	queue_sound(SONG_AREA_CLEAR);
 	object->points |= POINTS_DUE | 1;
 	object->flags = OBJECT_FREE;
 	stage_boss_is_beaten();
@@ -115,7 +115,7 @@ void stage_7_boss_knocked_down(struct object *object)
 /* Stage 7's boss knocked down: falls; landing with too little health it is beaten, else it lies. */
 void stage_7_boss_fall(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -124,7 +124,7 @@ void stage_7_boss_fall(struct object *object)
 		object->flags = (object->flags & ~OBJECT_HITTABLE) | OBJECT_INVULNERABLE;
 		stage_7_boss_set_animation(object, 8);
 		ram.ninjas_dismissed++;
-		vector_queue_sound(SONG_BOSS_DEFEATED);
+		queue_sound(SONG_BOSS_DEFEATED);
 		object->points = hitter_of(object)->shadow_player & ~SHADOW;
 		object->action_step = 192;
 		object->vitality = 0;
@@ -179,7 +179,7 @@ void stage_7_boss_flinch_wait(struct object *object)
 /* Stage 7's boss hit: once back on the floor, stands and picks its target again. */
 void stage_7_boss_flinch_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	stage_7_boss_stand(object);
 	stage_7_boss_pick_target(object);
@@ -221,7 +221,7 @@ void stage_7_boss_put_in(struct object *object)
 	{
 		struct object *helper;
 
-		vector_find_free_slot(1, &helper);
+		take_free_object(&helper, 1);
 		helper->flags = OBJECT_SHOWN;
 		helper->kind = KIND_CHANNEL_6_SCENERY;
 		const struct helper_start *helper_start_record = &stage_7_boss_helper_starts[ram.boss_helper_number];
@@ -329,7 +329,7 @@ void stage_7_boss_walk(struct object *object)
 	if (object->animation != 0)
 		stage_7_boss_set_animation(object, 1);
 	stage_7_boss_aim(object);
-	vector_set_speed_by_direction(object, object->stage_7_boss.side_direction, stage_7_boss_speeds_by_rank[ram.rank >> 1]);
+	set_speeds_from_direction(object, object->stage_7_boss.side_direction, stage_7_boss_speeds_by_rank[ram.rank >> 1]);
 	stage_7_boss_face_target(object);
 }
 
@@ -358,7 +358,7 @@ void stage_7_boss_wind_up(struct object *object)
 		object->action_step--;
 		return;
 	}
-	vector_queue_sound(SOUND_SWING);
+	queue_sound(SOUND_SWING);
 	stage_7_boss_set_animation(object, 2);
 	object->flags |= OBJECT_INVULNERABLE;
 	object->action++;
@@ -410,7 +410,7 @@ void stage_7_boss_charging(struct object *object)
 
 	stage_7_boss_set_hit_box(object, box_number);
 	if (!(ram.frame_count & 0x3F))
-		vector_queue_sound(SOUND_CHARGE);
+		queue_sound(SOUND_CHARGE);
 	uint8_t ignored_distance_low = 0;
 	if (--object->stage_7_boss.charge_time == 0 || !find_nearest_player(object, &ignored_distance_low))
 	{
@@ -427,7 +427,7 @@ void stage_7_boss_charging(struct object *object)
 		stage_7_boss_set_hit_box(object, 2);
 		target_or_box_end = OBJECT(data_place(&stage_7_boss_hit_boxes[2] + 1));
 	}
-	uint8_t direction = vector_direction_to(object, target_or_box_end);
+	uint8_t direction = direction_to(object, target_or_box_end);
 	uint8_t charge_direction = object->stage_7_boss.charge_direction;
 	bool target_below = ((direction - charge_direction) & 0x80) != 0;
 	if (direction != charge_direction)
@@ -437,7 +437,7 @@ void stage_7_boss_charging(struct object *object)
 		else
 			object->stage_7_boss.charge_direction--;
 	}
-	vector_set_speed_by_direction(object, object->stage_7_boss.charge_direction, WALK_PIXELS(4));
+	set_speeds_from_direction(object, object->stage_7_boss.charge_direction, WALK_PIXELS(4));
 	object->attributes &= ~OBJECT_FACES_LEFT;
 	if (object->stage_7_boss.charge_direction >= TURN / 4 && object->stage_7_boss.charge_direction < (TURN * 3) / 4)
 		object->attributes |= OBJECT_FACES_LEFT;
@@ -469,7 +469,7 @@ void stage_7_boss_jump_away(struct object *object)
 /* Stage 7's boss jumps away: in the air until its animation ends. */
 void stage_7_boss_jump_rise(struct object *object)
 {
-	vector_apply_gravity(object);
+	apply_gravity(object);
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
 	stage_7_boss_set_animation(object, 12);
@@ -479,7 +479,7 @@ void stage_7_boss_jump_rise(struct object *object)
 /* Stage 7's boss jumps away: lands. */
 void stage_7_boss_jump_land(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->x_speed = 0;
 	object->flags &= ~OBJECT_IN_AIR;
@@ -538,8 +538,8 @@ static bool stage_7_boss_start_charge(struct object *object)
 	find_nearest_player(object, &x_offset);
 	if (ram.stage_player_count != 0)
 		other = nearest_player_found();
-	object->stage_7_boss.charge_direction = vector_direction_to_offset(object, other, x_offset);
-	vector_set_speed_by_direction(object, object->stage_7_boss.charge_direction, WALK_PIXELS(4));
+	object->stage_7_boss.charge_direction = direction_to_beside(object, other, x_offset);
+	set_speeds_from_direction(object, object->stage_7_boss.charge_direction, WALK_PIXELS(4));
 	object->stage_7_boss.charge_time = 160;
 	return true;
 }
@@ -630,8 +630,8 @@ void stage_7_boss_aim(struct object *object)
 		side_offset = 32;
 	else
 		side_offset = -32;
-	object->stage_7_boss.side_direction = vector_direction_to_offset(object, target_player, side_offset);
-	object->stage_7_boss.direction = vector_direction_to(object, target_player);
+	object->stage_7_boss.side_direction = direction_to_beside(object, target_player, side_offset);
+	object->stage_7_boss.direction = direction_to(object, target_player);
 }
 
 /* Stage 7's boss: turns to face its target. */
@@ -720,7 +720,7 @@ void stage_7_boss_order_throw(struct object *object, uint8_t helper_number)
 
 	if (helper->state != STAGE_7_BOSS_HELPER_IDLE)
 		return;
-	if (vector_spawn_child(helper, stage_7_boss_order_throw_child) != NULL)
+	if (spawn_child_object(helper, stage_7_boss_order_throw_child) != NULL)
 		helper->state = STAGE_7_BOSS_HELPER_ATTACK;
 }
 
@@ -767,12 +767,12 @@ void stage_7_boss_take_hit(struct object *object)
 {
 	stage_boss_stop_struck(object);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(40);
-	vector_queue_sound(SOUND_BOSS_HIT);
+	palette_request(40);
+	queue_sound(SOUND_BOSS_HIT);
 	stage_7_boss_set_hit_box(object, 0);
 	if (object->vitality == 0)
 	{
-		vector_queue_sound_unless_attract(SOUND_BOSS_HIT);
+		queue_sound_unless_attract(SOUND_BOSS_HIT);
 		stage_7_boss_throw_down(object);
 		return;
 	}

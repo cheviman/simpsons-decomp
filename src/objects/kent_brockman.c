@@ -11,10 +11,34 @@
  */
 #include "game.h"
 
+/* Runs the Kent Brockman object of stage 7, which takes six hits. */
+void kent_brockman_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case KENT_BROCKMAN_START:
+		kent_brockman_start(object);
+		break;
+	case KENT_BROCKMAN_WAIT_HIT:
+		kent_brockman_wait_hit(object);
+		break;
+	case KENT_BROCKMAN_HIT_END:
+		kent_brockman_hit_end(object);
+		break;
+	case KENT_BROCKMAN_REST:
+		kent_brockman_rest(object);
+		break;
+	case KENT_BROCKMAN_BROKEN:
+		kent_brockman_broken();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets up Kent Brockman, good for six hits. */
 void kent_brockman_start(struct object *object)
 {
-	vector_object_setup(object, kent_brockman_setup);
+	start_object_from_setup(object, kent_brockman_setup);
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_2;
 	object->kent_brockman.hits_left = 6;
 	object->state++;

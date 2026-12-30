@@ -11,10 +11,295 @@
  */
 #include "game.h"
 
+/* Runs a ninja of stage 7: setup, way in and shared enemy steps, checking its hits and the right edge;
+   once the ninjas are dismissed it leaves in smoke. */
+void ninja_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case NINJA_SETUP:
+		ninja_setup(object);
+		break;
+	case NINJA_COME_IN:
+		ninja_come_in(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	case NINJA_LEAVE:
+		ninja_leave(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+	if (ram.ninjas_dismissed && object->flags != OBJECT_FREE && object->state != NINJA_LEAVE)
+	{
+		object->state = NINJA_LEAVE;
+		object->action = 0;
+		object->action_step = 0;
+		object->x_speed = 0;
+		object->y_speed = 0;
+		object->z_speed = 0;
+		object->flags = OBJECT_SHOWN;
+	}
+}
+
+/* The ninjas' action 37 by its step: it crouches for a wait (ninja_attack_delays_by_players), then
+   strikes. */
+void ninja_crouch_strike_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case NINJA_CROUCH:
+		ninja_crouch(object);
+		return;
+	case NINJA_CROUCH_STRIKE_START:
+		ninja_crouch_strike_start(object);
+		return;
+	case NINJA_CROUCH_STRIKE_HIT:
+		ninja_crouch_strike_hit(object);
+		return;
+	case NINJA_CROUCH_STRIKE_ATTACK_RECOVER:
+		ninja_attack_recover(object);
+		return;
+	case NINJA_CROUCH_STRIKE_ATTACK_END:
+		ninja_attack_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The ninjas' slash by its step, striking on the animation's marked frame. */
+void ninja_slash_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case NINJA_SLASH_START:
+		ninja_slash_start(object);
+		return;
+	case NINJA_SLASH_HIT:
+		ninja_slash_hit(object);
+		return;
+	case NINJA_ATTACK_RECOVER:
+		ninja_attack_recover(object);
+		return;
+	case NINJA_ATTACK_END:
+		ninja_attack_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The ninjas throw a star on the animation's marked frame, by the step of this action. */
+void ninja_throw_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case NINJA_THROW_START:
+		ninja_throw_start(object);
+		return;
+	case NINJA_THROW_RELEASE:
+		ninja_throw_release(object);
+		return;
+	case NINJA_THROW_ATTACK_END:
+		ninja_attack_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs a ninja's thrown star by its step; it goes when it hits something, leaves its floor or the
+   screen. */
+void ninja_star_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case NINJA_STAR_SETUP:
+		ninja_star_setup(object);
+		break;
+	case NINJA_STAR_FLY:
+		ninja_star_fly();
+		break;
+	}
+	remove_off_screen(object, false);
+	uint8_t flags = object->flags;
+	if (flags == OBJECT_FREE)
+		return;
+	if (flags & OBJECT_WAS_HIT)
+		object->flags = OBJECT_FREE;
+	else
+	{
+		uint8_t cell = floor_at_offset(object, 0);
+
+		if ((cell & 0x80) || (uint8_t)object->floor_z < ((cell & 0xF) << 3))
+			object->flags = OBJECT_FREE;
+	}
+}
+
+/* The ninjas' high jump at the player, striking on the way down, by its step. */
+void ninja_jump_attack_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case NINJA_JUMP_ATTACK_START:
+		ninja_jump_attack_start(object);
+		return;
+	case NINJA_JUMP_ATTACK_TAKE_OFF:
+		ninja_jump_attack_take_off(object);
+		return;
+	case NINJA_JUMP_ATTACK_SPIN:
+		ninja_jump_attack_spin(object);
+		return;
+	case NINJA_JUMP_ATTACK_DIVE:
+		ninja_jump_attack_dive(object);
+		return;
+	case NINJA_JUMP_ATTACK_FALL:
+		ninja_jump_attack_fall(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The ninja runs at the player and leaps into a slash, bouncing off the screen's edge, by its step. */
+void ninja_rush_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case NINJA_RUSH_START:
+		ninja_rush_start(object);
+		return;
+	case NINJA_RUSH_RUN:
+		ninja_rush_run(object);
+		return;
+	case NINJA_RUSH_LEAP:
+		ninja_rush_leap(object);
+		return;
+	case NINJA_RUSH_END:
+		ninja_rush_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The ninjas' action 30 by its step: a strike while it hops back. */
+void ninja_hop_strike_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case NINJA_HOP_STRIKE_START:
+		ninja_hop_strike_start(object);
+		return;
+	case NINJA_HOP_STRIKE_HIT:
+		ninja_hop_strike_hit(object);
+		return;
+	case NINJA_ATTACK_RECOVER:
+		ninja_attack_recover(object);
+		return;
+	case NINJA_ATTACK_END:
+		ninja_attack_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs a ninja that only fights hand to hand (stage 7) by its step; checks its hits and removes it off
+   screen. */
+void ninja_fighter_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case NINJA_FIGHTER_SETUP:
+		ninja_fighter_setup(object);
+		break;
+	case NINJA_COME_IN:
+		ninja_come_in(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The ninjas' action 32 by its step: it vanishes in a puff of smoke, moves hidden toward the player and
+   appears again. */
+void ninja_vanish_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case NINJA_VANISH_START:
+		ninja_vanish_start(object);
+		return;
+	case NINJA_VANISH_PUFF:
+		ninja_vanish_puff(object);
+		return;
+	case NINJA_VANISH_MOVE:
+		ninja_vanish_move(object);
+		return;
+	case NINJA_VANISH_REAPPEAR:
+		ninja_vanish_reappear(object);
+		return;
+	case NINJA_VANISH_SOLID:
+		ninja_vanish_solid(object);
+		return;
+	case NINJA_VANISH_END:
+		ninja_vanish_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs a ninja that throws stars (stage 7) by its step; checks its hits and removes it off screen. */
+void ninja_thrower_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case NINJA_THROWER_SETUP:
+		ninja_thrower_setup(object);
+		break;
+	case NINJA_COME_IN:
+		ninja_come_in(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
 /* Sets a star-throwing ninja up with its behaviour ninja_thrower_behaviour. */
 void ninja_thrower_setup(struct object *object)
 {
-	vector_object_setup(object, ninja_object_setup);
+	start_object_from_setup(object, ninja_object_setup);
 	object->behaviour = data_place(ninja_thrower_behaviour);
 	object->attributes = (object->attributes & OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | 6;
 	ninja_setup_common(object);
@@ -23,7 +308,7 @@ void ninja_thrower_setup(struct object *object)
 /* Sets a hand-to-hand ninja up with its behaviour ninja_fighter_behaviour. */
 void ninja_fighter_setup(struct object *object)
 {
-	vector_object_setup(object, ninja_object_setup);
+	start_object_from_setup(object, ninja_object_setup);
 	object->behaviour = data_place(ninja_fighter_behaviour);
 	object->attributes = (object->attributes & OBJECT_PRIORITY) | OBJECT_OWN_COLOUR | 6;
 	ninja_setup_common(object);
@@ -60,7 +345,7 @@ void ninja_leave_end(struct object *object)
 /* Sets a ninja up with its behaviour and what all the ninjas share. */
 void ninja_setup(struct object *object)
 {
-	vector_object_setup(object, ninja_object_setup);
+	start_object_from_setup(object, ninja_object_setup);
 	object->behaviour = data_place(ninja_behaviour);
 	ninja_setup_common(object);
 }
@@ -70,7 +355,7 @@ void ninja_setup(struct object *object)
 void ninja_setup_common(struct object *object)
 {
 	object->enemy_class = ENEMY_CLASS_GOON;
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->ninja.vanishes = 1;
 	if (enemy_start_fighting(object))
 		return;
@@ -206,7 +491,7 @@ void ninja_appear(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 22;
 	object->action_step++;
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 }
 
 /* When the smoke ends, makes the ninja hittable and lets it fight. */
@@ -247,7 +532,7 @@ void ninja_drop_forward(struct object *object)
 void ninja_drop_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->y_speed = 0;
@@ -256,7 +541,7 @@ void ninja_drop_land(struct object *object)
 	}
 	if (object->y_speed == 0)
 		return;
-	uint8_t floor_value = vector_floor_at_offset(object, 0);
+	uint8_t floor_value = floor_at_offset(object, 0);
 	if (!(floor_value & 0x80))
 	{
 		LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
@@ -284,7 +569,7 @@ void ninja_leap_forward(struct object *object)
 /* Takes the floor under the leaping ninja once it is below its height. */
 void ninja_leap_find_floor(struct object *object)
 {
-	uint8_t floor_value = vector_floor_at_offset(object, 0);
+	uint8_t floor_value = floor_at_offset(object, 0);
 
 	if (floor_value & 0x80)
 	{
@@ -314,7 +599,7 @@ void ninja_leap_stop_forward(struct object *object)
 void ninja_leap_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->animation = ANIMATION_RESTART | 30;
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
@@ -362,7 +647,7 @@ void ninja_split(struct object *object)
 {
 	if (!(object->animation_flags & ANIMATION_ENDED))
 		return;
-	if (vector_spawn_child(object, ninja_split_child) == NULL)
+	if (spawn_child_object(object, ninja_split_child) == NULL)
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state++;
@@ -374,7 +659,7 @@ void ninja_split(struct object *object)
 /* Moves the ninja right for 64 frames with a sound. */
 void ninja_split_move(struct object *object)
 {
-	vector_queue_sound(SOUND_NINJA_SPLITS);
+	queue_sound(SOUND_NINJA_SPLITS);
 	object->timer = 64;
 	object->x_speed = PIXELS(1);
 	object->action_step++;
@@ -423,7 +708,7 @@ void ninja_step_out(struct object *object)
 /* Once the ninja is on a floor, makes it hittable and lets it fight. */
 void ninja_step_out_end(struct object *object)
 {
-	if (!(vector_floor_at_offset(object, 0) & 0x80))
+	if (!(floor_at_offset(object, 0) & 0x80))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state++;
@@ -456,18 +741,18 @@ void ninja_fall_in(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->animation = ANIMATION_RESTART | 4;
-	vector_measure_target(object, vector_choose_nearest_player(object));
-	uint8_t floor_value = vector_floor_at_offset(object, 0);
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
+	uint8_t floor_value = floor_at_offset(object, 0);
 	LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
 	object->action_step++;
-	vector_face_direction(object);
+	enemy_face_target(object);
 }
 
 /* Pulls the ninja down until it lands, then lets it fight. */
 void ninja_fall_in_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 		object->state++;
 }
 
@@ -488,7 +773,7 @@ void ninja_hop_strike_hit(struct object *object)
 	object->x_speed = PIXELS(2);
 	if (!(object->attributes & OBJECT_FACES_LEFT))
 		object->x_speed = -object->x_speed;
-	vector_set_hit_box(object, ninja_hop_strike_hit_box);
+	set_hit_box(object, ninja_hop_strike_hit_box);
 }
 
 /* Starts the ninja's throw, turned to its player. */
@@ -511,7 +796,7 @@ void ninja_throw_release(struct object *object)
 /* Sets the star up on its thrower's floor, flying fast the way it faces. */
 void ninja_star_setup(struct object *object)
 {
-	vector_object_setup(object, ninja_star_object_setup);
+	start_object_from_setup(object, ninja_star_object_setup);
 	uint8_t next_floor_cell = object->next_floor_cell;
 	if (!(next_floor_cell & 0x80))
 		LOW_BYTE(object->floor_z) = (next_floor_cell & 0xF) << 3;
@@ -541,7 +826,7 @@ void ninja_slash_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, ninja_hop_strike_hit_box);
+	set_hit_box(object, ninja_hop_strike_hit_box);
 }
 
 /* Shows the ninja crouching for the wait ninja_attack_delays_by_players gives. */
@@ -564,13 +849,13 @@ void ninja_crouch_strike_hit(struct object *object)
 	if (!(object->animation_flags & ANIMATION_MARK))
 		return;
 	object->action_step++;
-	vector_set_hit_box(object, ninja_crouch_strike_hit_box);
+	set_hit_box(object, ninja_crouch_strike_hit_box);
 }
 
 /* Gives the ninja back its plain hit box and ends the action when the attack ends. */
 void ninja_attack_recover(struct object *object)
 {
-	vector_set_hit_box(object, ninja_body_box);
+	set_hit_box(object, ninja_body_box);
 	object->action_step++;
 	ninja_attack_end(object);
 }
@@ -586,7 +871,7 @@ void ninja_jump_attack_start(struct object *object)
 {
 	object->animation = ANIMATION_RESTART | 26;
 	face_target(object);
-	vector_measure_target(object, target_of(object));
+	enemy_look_at_target(object, target_of(object));
 	object->ninja.jump_direction = object->target_direction;
 	object->ninja.loops = 2;
 	object->action_step++;
@@ -625,12 +910,12 @@ void ninja_jump_attack_dive(struct object *object)
 	if ((uint16_t)(object->z - object->floor_z) >= 4)
 	{
 		if (object->animation_flags & ANIMATION_MARK)
-			vector_set_hit_box(object, ninja_jump_attack_dive_box);
+			set_hit_box(object, ninja_jump_attack_dive_box);
 	}
 	else
 	{
 		object->animation = ANIMATION_RESTART | 29;
-		vector_set_hit_box(object, ninja_body_box);
+		set_hit_box(object, ninja_body_box);
 		object->action_step++;
 	}
 	ninja_jump_attack_land(object, object->z_speed - PIXELS(1) / 8);
@@ -646,9 +931,9 @@ void ninja_jump_attack_fall(struct object *object)
 void ninja_jump_attack_land(struct object *object, int16_t z_speed)
 {
 	object->z_speed = z_speed;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
-	vector_set_hit_box(object, ninja_body_box);
+	set_hit_box(object, ninja_body_box);
 	object->animation = ANIMATION_RESTART | 29;
 	object->state = ENEMY_THINK;
 	object->timer = 0;
@@ -696,12 +981,12 @@ void ninja_rush_run(struct object *object)
 void ninja_rush_leap(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 8;
-	if (vector_check_landing(object))
+	if (land_if_falling(object))
 	{
 		object->x_speed = 0;
 		object->action = ATTACK_NINJA_SLASH;
 		object->action_step = 0;
-		vector_set_hit_box(object, ninja_body_box);
+		set_hit_box(object, ninja_body_box);
 		return;
 	}
 	if (object->ninja.bounced || X_BETWEEN(object->x, PAST_LEFT(-8), PAST_RIGHT(-8)))
@@ -709,7 +994,7 @@ void ninja_rush_leap(struct object *object)
 	object->x_speed = -object->x_speed;
 	object->z_speed = PIXELS(2);
 	object->animation = ANIMATION_RESTART | 4;
-	vector_set_hit_box(object, ninja_jump_attack_dive_box);
+	set_hit_box(object, ninja_jump_attack_dive_box);
 	object->ninja.bounced++;
 	face_movement(object);
 }
@@ -734,7 +1019,7 @@ void ninja_vanish_puff(struct object *object)
 		return;
 	object->flags = OBJECT_SHOWN;
 	object->action_step++;
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 }
 
 /* When the smoke ends, hides the ninja and moves it toward its player for 64 frames. */
@@ -755,7 +1040,7 @@ void ninja_vanish_reappear(struct object *object)
 	object->flags = OBJECT_SHOWN;
 	object->animation = ANIMATION_RESTART | 22;
 	object->action_step++;
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 }
 
 /* On the marked frame, makes the ninja hittable again. */

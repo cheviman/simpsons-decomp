@@ -11,12 +11,92 @@
  */
 #include "game.h"
 
+/* Runs a walking donut (stage 6) by its step: its setup, its way in, the shared enemy steps; checks its
+   hits and removes it off screen. */
+void donut_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case DONUT_SETUP:
+		donut_setup(object);
+		break;
+	case DONUT_COME_IN:
+		donut_come_in(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The walking donut rolls fast at the player for 32 frames, by the step of this action. */
+void donut_roll_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case DONUT_ROLL_START:
+		donut_roll_start(object);
+		return;
+	case DONUT_ROLL_GO:
+		donut_roll_go(object);
+		return;
+	case DONUT_ROLL_END:
+		donut_roll_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* The walking donut throws a small donut on the animation's marked frame, by the step of this action. */
+void donut_throw_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case DONUT_THROW_START:
+		donut_throw_start(object);
+		return;
+	case DONUT_THROW_RELEASE:
+		donut_throw_release(object);
+		return;
+	case DONUT_THROW_END:
+		donut_throw_end(object);
+		return;
+	}
+	unreachable();
+}
+
+/* Runs what the donut throws by its step: it flies straight, fast; removed off screen. */
+void donut_shot_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case DONUT_SHOT_SETUP:
+		donut_shot_setup(object);
+		break;
+	case DONUT_SHOT_FLY:
+		donut_shot_fly();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets the donut up with its behaviour donut_behaviour, turned to its player: with state bit 7 it stays
    hidden for its way in, otherwise it fights at once. */
 void donut_setup(struct object *object)
 {
-	vector_object_setup(object, donut_object_setup);
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	start_object_from_setup(object, donut_object_setup);
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->donut.vanishes = 1;
 	object->behaviour = data_place(donut_behaviour);
 	object->retarget_time = 16;
@@ -92,7 +172,7 @@ void donut_fly_across(struct object *object)
 	object->flags = OBJECT_SHOWN | OBJECT_ZOOMED;
 	object->x_speed = PIXELS(4);
 	object->timer = 48;
-	vector_queue_sound(SOUND_DONUT_THROWN);
+	queue_sound(SOUND_DONUT_THROWN);
 	object->action_step++;
 }
 
@@ -157,7 +237,7 @@ void donut_drop_slow(struct object *object)
 /* Pulls the donut down until it lands, then lets it fight. */
 void donut_land(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->state = ENEMY_THINK;
@@ -200,7 +280,7 @@ void donut_roll_go(struct object *object)
 		return;
 	object->timer = 32;
 	object->action_step++;
-	vector_set_hit_box(object, donut_roll_go_box);
+	set_hit_box(object, donut_roll_go_box);
 }
 
 /* Counts the roll down, then stops the donut with its plain hit box and ends the action. */
@@ -209,7 +289,7 @@ void donut_roll_end(struct object *object)
 	if (--object->timer != 0)
 		return;
 	object->x_speed = 0;
-	vector_set_hit_box(object, donut_body_box);
+	set_hit_box(object, donut_body_box);
 	object->state = ENEMY_THINK;
 	object->timer = 0;
 }
@@ -231,7 +311,7 @@ void donut_throw_release(struct object *object)
 		return;
 	}
 	object->action_step++;
-	vector_spawn_child(object, donut_throw_release_child);
+	spawn_child_object(object, donut_throw_release_child);
 }
 
 /* Ends the action when the throw ends. */
@@ -243,12 +323,12 @@ void donut_throw_end(struct object *object)
 /* Sets the thrown small donut up flying fast the way it faces, with a sound. */
 void donut_shot_setup(struct object *object)
 {
-	vector_object_setup(object, donut_shot_object_setup);
+	start_object_from_setup(object, donut_shot_object_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->x_speed = PIXELS(4);
 	if (object->attributes & OBJECT_FACES_LEFT)
 		object->x_speed = -object->x_speed;
-	vector_queue_sound(SOUND_DONUT_THROWN);
+	queue_sound(SOUND_DONUT_THROWN);
 	object->state++;
 	donut_shot_fly();
 }

@@ -11,6 +11,67 @@
  */
 #include "game.h"
 
+/* Turns the object to face the way field target_direction points (left when it is 40 to BF). */
+void face_target(struct object *object)
+{
+	object->attributes &= ~OBJECT_FACES_LEFT;
+	if (object->target_direction >= TURN / 4 && object->target_direction < (TURN * 3) / 4)
+		object->attributes |= OBJECT_FACES_LEFT;
+}
+
+/* Turns the object to face the way it moves across, when it moves. */
+void face_movement(struct object *object)
+{
+	if (object->x_speed == 0)
+		return;
+	if (object->x_speed >= 0)
+		object->attributes &= ~OBJECT_FACES_LEFT;
+	else
+		object->attributes |= OBJECT_FACES_LEFT;
+}
+
+/* Finds the nearest player in play to the object (nearest_player_found, nearest_player_distance). True
+   when there is one. */
+bool find_nearest_player(struct object *object, uint8_t *p_distance_low)
+{
+	uint8_t distance_low = *p_distance_low;
+	bool player_found;
+
+	if (ram.stage_player_count != 0)
+	{
+		struct object *player = OBJECT_NUMBER(0);
+		uint16_t distance = 0x7FFF;
+
+		ram.nearest_player_distance = 0x7FFF;
+		for (uint8_t players_to_check = 0; players_to_check < 4; players_to_check++)
+		{
+			if (player->flags != OBJECT_FREE && !(player->state & 0x80))
+			{
+				int16_t x_distance = object->x - player->x;
+
+				if (x_distance < 0)
+					x_distance = -x_distance;
+				distance = object->y - player->y;
+				if (distance & 0x8000)
+					distance = -distance;
+				distance += x_distance;
+				if (distance < ram.nearest_player_distance)
+				{
+					ram.nearest_player_distance = distance;
+					set_nearest_player_found(player);
+				}
+			}
+			player = AFTER(player, 2);
+		}
+		distance_low = distance;
+		player_found = ram.nearest_player_distance_high < 0x7F;
+	}
+	else
+		player_found = false;
+	*p_distance_low = distance_low;
+	return player_found;
+}
+
 /* Sets the object's y and x speeds from a direction (in 256ths of a turn, 40 a quarter: 0 is +x, 40 +y)
    and a speed: the speed times the sine and the cosine, over 16. */
 void set_speeds_from_direction(struct object *object, uint8_t walk_direction, uint8_t walk_speed)
@@ -157,9 +218,7 @@ static uint8_t direction_by_x_distance(struct object *object, struct object *oth
    in x. */
 uint8_t direction_to_beside(struct object *object, struct object *other, int8_t x_offset)
 {
-	uint16_t beside_x = x_offset + other->x;
-
-	return direction_by_x_distance(object, other, beside_x - object->x);
+	return direction_by_x_distance(object, other, x_offset + other->x - object->x);
 }
 
 /* The direction from the object to the other one, in 256ths of a turn (0 is +x, 40 +y), from the

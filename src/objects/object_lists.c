@@ -11,6 +11,56 @@
  */
 #include "game.h"
 
+/* Unused: a handler that does nothing, for one of the objects the others put in; no such object is ever
+   put in. */
+void empty_child_type_03_handler(void)
+{
+}
+
+/* Unused: another handler that does nothing, for one of the objects the others put in; no such object is
+   ever put in. */
+void empty_child_type_04_handler(void)
+{
+}
+
+/* Unused: a handler of the scenery and things that does nothing; no object that would use it is put in. */
+void empty_object_type_13_handler(void)
+{
+}
+
+/* Unused: another handler of the scenery and things that does nothing; no object that would use it is
+   put in. */
+void empty_object_type_14_handler(void)
+{
+}
+
+/* Unused: one more handler of the scenery and things that does nothing; no object that would use it is
+   put in. */
+void empty_object_type_24_handler(void)
+{
+}
+
+/* Unused: a further handler of the scenery and things that does nothing; no object that would use it is
+   put in. */
+void empty_object_type_0a_handler(void)
+{
+}
+
+/* A handler of the scenery and things that does nothing. */
+void empty_object_type_19(void)
+{
+}
+
+/* A stage event's handler that does nothing. */
+void empty_stage_event_02(void)
+{
+}
+
+/* An object handler that does nothing. */
+void empty_object_handler_1a(void)
+{
+}
+
 /* Runs the enemies' list by type through enemy_banks and their handlers, after sharing out the attackers
    per player, counting the enemies again (last frame's count kept) and those of them in play (no
    entrance still to come), the count that holds off the HURRY UP. */

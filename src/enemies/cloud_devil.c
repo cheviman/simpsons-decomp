@@ -11,13 +11,63 @@
  */
 #include "game.h"
 
+/* Runs the devil on a cloud (stage 6) by its step: it comes down, circles a player, stops to drop
+   lightning and flies off when its time is up; checks its hits. */
+void cloud_devil_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case CLOUD_DEVIL_SETUP:
+		cloud_devil_setup(object);
+		break;
+	case CLOUD_DEVIL_COME_IN:
+		cloud_devil_come_in(object);
+		break;
+	case CLOUD_DEVIL_FLY:
+		cloud_devil_fly(object);
+		break;
+	case CLOUD_DEVIL_STOP_TO_SHOOT:
+		cloud_devil_stop_to_shoot(object);
+		break;
+	case CLOUD_DEVIL_DROP_BOLT:
+		cloud_devil_drop_bolt(object);
+		break;
+	case CLOUD_DEVIL_RESUME:
+		cloud_devil_resume(object);
+		break;
+	case OBJECT_BEATEN & 0x7F:
+		cloud_devil_die(object);
+		break;
+	case OBJECT_HURT & 0x7F:
+		cloud_devil_hurt(object);
+		break;
+	}
+	object_take_special_hit(object);
+}
+
+/* Runs the devil's lightning bolt by its step: it strikes below the cloud with a sound and goes when its
+   animation ends. */
+void lightning_bolt_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case LIGHTNING_BOLT_SETUP:
+		lightning_bolt_setup(object);
+		return;
+	case LIGHTNING_BOLT_END:
+		lightning_bolt_end(object);
+		return;
+	}
+	unreachable();
+}
+
 /* Sets the lightning bolt up below the cloud with its sound. */
 void lightning_bolt_setup(struct object *object)
 {
-	vector_object_setup(object, lightning_bolt_object_setup);
+	start_object_from_setup(object, lightning_bolt_object_setup);
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->z -= 48;
-	vector_queue_sound(SOUND_LIGHTNING);
+	queue_sound(SOUND_LIGHTNING);
 	object->state++;
 }
 
@@ -32,7 +82,7 @@ void lightning_bolt_end(struct object *object)
    its parameter and 600 frames to stay. */
 void cloud_devil_setup(struct object *object)
 {
-	vector_object_setup(object, cloud_devil_object_setup);
+	start_object_from_setup(object, cloud_devil_object_setup);
 	object->flags = OBJECT_HIDDEN;
 	uint8_t variant = object->parameter;
 	object->cloud_devil.sweep_way = cloud_devil_sweep_ways[variant];
@@ -42,7 +92,7 @@ void cloud_devil_setup(struct object *object)
 	object->z = 64;
 	object->timer = 128;
 	object->cloud_devil.stay_time = 600;
-	vector_choose_nearest_player(object);
+	enemy_target_nearest_player(object);
 	object->state++;
 }
 
@@ -68,7 +118,7 @@ void cloud_devil_appear(struct object *object)
 {
 	cloud_devil_bob_in(object);
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 	object->animation = ANIMATION_RESTART | 4;
 	object->action_step++;
 }
@@ -82,7 +132,7 @@ void cloud_devil_start_flying(struct object *object)
 	if (object->parameter != 3)
 	{
 		if (object->parameter == 2)
-			vector_queue_sound(SOUND_CLOUD_DEVIL_FLIES);
+			queue_sound(SOUND_CLOUD_DEVIL_FLIES);
 		cloud_devil_take_off(object);
 		return;
 	}
@@ -103,7 +153,7 @@ void cloud_devil_wait_to_fly(struct object *object)
 void cloud_devil_take_off(struct object *object)
 {
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
-	vector_choose_nearest_player(object);
+	enemy_target_nearest_player(object);
 	cloud_devil_choose_shot_wait(object);
 	cloud_devil_set_speeds(object);
 	object->state++;
@@ -154,7 +204,7 @@ void cloud_devil_drop_bolt(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	vector_spawn_child(object, cloud_devil_drop_bolt_child);
+	spawn_child_object(object, cloud_devil_drop_bolt_child);
 	object->timer = 32;
 	object->state++;
 }
@@ -193,7 +243,7 @@ void cloud_devil_hurt_start(struct object *object)
 	object->z_speed = 0;
 	object->cloud_devil.kept_height = object->z;
 	object->timer = 30;
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->animation = ANIMATION_RESTART | 5;
 	object->action_step++;
 }
@@ -251,7 +301,7 @@ void cloud_devil_die_start(struct object *object)
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->z_speed = 0;
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->animation = ANIMATION_RESTART | 6;
 	object->action_step++;
 }
@@ -259,10 +309,10 @@ void cloud_devil_die_start(struct object *object)
 /* Pulls the beaten devil down; when it lands, with a sound, plays its last animation. */
 void cloud_devil_die_fall(struct object *object)
 {
-	if (!vector_apply_gravity(object))
+	if (!apply_gravity(object))
 		return;
 	object->points |= POINTS_DUE;
-	vector_queue_sound(SOUND_SHAKE);
+	queue_sound(SOUND_SHAKE);
 	object->animation = ANIMATION_RESTART | 8;
 	object->action_step++;
 }
@@ -339,7 +389,7 @@ void cloud_devil_steer(struct object *object)
 	struct object *target_player = target_of(object);
 
 	if (!(ram.frame_count & 0x7F00))
-		target_player = vector_choose_nearest_player(object);
+		target_player = enemy_target_nearest_player(object);
 	if (object->x < target_player->x)
 		cloud_devil_sweep(object, 0xC, 4);
 	else
@@ -392,5 +442,5 @@ void cloud_devil_set_speeds(struct object *object)
 /* Picks the frames before the devil's next bolt at random from cloud_devil_shot_waits. */
 void cloud_devil_choose_shot_wait(struct object *object)
 {
-	object->timer = cloud_devil_shot_waits[vector_next_random_byte() & 3];
+	object->timer = cloud_devil_shot_waits[enemy_random() & 3];
 }

@@ -39,7 +39,7 @@ static void high_scores_start_wave(void)
 		return;
 	scroll_layer_a_by_lines(true);
 	ram.page_wait = 128;
-	vector_queue_sound(SOUND_WAVE_OUT);
+	queue_sound(SOUND_WAVE_OUT);
 	ram.game_step++;
 }
 
@@ -58,9 +58,9 @@ void high_scores_wave_out(void)
 {
 	if (--ram.page_wait == 0)
 	{
-		vector_queue_sound(SOUND_STOP);
+		queue_sound(SOUND_STOP);
 		scroll_layer_a_by_lines(false);
-		vector_clear_sprites();
+		clear_sprites();
 		ram.game_step++;
 		return;
 	}
@@ -98,8 +98,8 @@ void high_scores_show_second(void)
 void high_scores_fade_out(void)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_BACKGROUND_COLOUR;
-	vector_palette_request(0);
-	vector_clear_layer_a();
+	palette_request(0);
+	clear_layer_a();
 	ram.page_wait = 64;
 	ram.game_step++;
 }
@@ -111,7 +111,7 @@ void high_scores_end(void)
 	OBJECT_NUMBER(14)->animation_flags = ANIMATION_HELD;
 	if (--ram.page_wait != 0)
 		return;
-	vector_clear_objects();
+	clear_objects();
 	ram.mode_phase++;
 	ram.game_step = 0;
 	ram.step_phase = 0;

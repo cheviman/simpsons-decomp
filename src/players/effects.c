@@ -68,7 +68,7 @@ void player_hurt_voice(struct object *player)
 void player_flash_palette(struct object *player)
 {
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request((uint8_t)(0x22 + player->kind));
+	palette_request((uint8_t)(0x22 + player->kind));
 }
 
 /* Marks the player in the air. */
@@ -155,12 +155,12 @@ bool player_start_effect(uint16_t kind, struct object *player, int8_t effect_sta
 /* Plays the version of a sound that belongs to the player's character. */
 void player_play_voice(struct object *player, uint16_t command)
 {
-	vector_queue_sound(command + player->kind);
+	queue_sound(command + player->kind);
 }
 
 /* Unused: queues a sound command plus the player's character. */
 void unused_player_play_character_sound(struct object *object, uint16_t command)
 {
 	command += object->kind << 8;
-	vector_queue_sound(command);
+	queue_sound(command);
 }

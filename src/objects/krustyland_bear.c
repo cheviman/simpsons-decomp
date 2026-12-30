@@ -11,10 +11,65 @@
  */
 #include "game.h"
 
+/* Runs the caged gorilla of Krustyland, which idles, makes a sound when someone is near and reacts to
+   hits. */
+void caged_gorilla_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case CAGED_GORILLA_START:
+		caged_gorilla_start(object);
+		break;
+	case CAGED_GORILLA_IDLE:
+		caged_gorilla_idle(object);
+		break;
+	case CAGED_GORILLA_HIT:
+		caged_gorilla_hit(object);
+		break;
+	case CAGED_GORILLA_HIT_WAIT:
+		caged_gorilla_hit_wait(object);
+		break;
+	case CAGED_GORILLA_RECOVER:
+		caged_gorilla_recover(object);
+		break;
+	case CAGED_GORILLA_RECOVER_END:
+		caged_gorilla_recover_end(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
+/* Runs the bear that wakes when the camera comes and rides across the stage. */
+void krustyland_bear_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case KRUSTYLAND_BEAR_START:
+		krustyland_bear_start(object);
+		break;
+	case KRUSTYLAND_BEAR_WAIT_CAMERA:
+		krustyland_bear_wait_camera(object);
+		break;
+	case KRUSTYLAND_BEAR_WAKE:
+		krustyland_bear_wake(object);
+		break;
+	case KRUSTYLAND_BEAR_START_OFF:
+		krustyland_bear_start_off(object);
+		break;
+	case KRUSTYLAND_BEAR_RIDE:
+		krustyland_bear_ride(object);
+		break;
+	case KRUSTYLAND_BEAR_IDLE:
+		krustyland_bear_idle();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets up the bear. */
 void krustyland_bear_start(struct object *object)
 {
-	vector_object_setup(object, krustyland_bear_setup);
+	start_object_from_setup(object, krustyland_bear_setup);
 	object->attributes = OBJECT_OWN_COLOUR | OBJECT_PRIORITY_2 | 0xD;
 	object->state++;
 }
@@ -34,7 +89,7 @@ void krustyland_bear_wake(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	vector_queue_sound(SOUND_BEAR_ROARS);
+	queue_sound(SOUND_BEAR_ROARS);
 	object->animation = ANIMATION_RESTART | 1;
 	object->timer = 64;
 	object->state++;
@@ -45,7 +100,7 @@ void krustyland_bear_start_off(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	vector_queue_sound(SOUND_BEAR_STARTS_OFF);
+	queue_sound(SOUND_BEAR_STARTS_OFF);
 	object->y_speed = -PIXELS(1);
 	object->timer = 32;
 	object->animation = ANIMATION_RESTART;
@@ -76,7 +131,7 @@ void krustyland_bear_idle(void)
 /* Sets up the caged gorilla. */
 void caged_gorilla_start(struct object *object)
 {
-	vector_object_setup(object, caged_gorilla_setup);
+	start_object_from_setup(object, caged_gorilla_setup);
 	object->attributes = OBJECT_PRIORITY_1;
 	object->caged_gorilla.idle_frames = 16;
 	object->state++;
@@ -92,7 +147,7 @@ void caged_gorilla_idle(struct object *object)
 			if (object->y < 288u)
 			{
 				object->caged_gorilla.idle_frames = 0;
-				vector_queue_sound(SOUND_BOSS_IDLE);
+				queue_sound(SOUND_BOSS_IDLE);
 			}
 		}
 	}
@@ -116,14 +171,14 @@ void caged_gorilla_idle(struct object *object)
 /* Hit: takes its hit hit box. */
 void caged_gorilla_hit(struct object *object)
 {
-	vector_set_hit_box(object, caged_gorilla_hit_box);
+	set_hit_box(object, caged_gorilla_hit_box);
 	object->state++;
 }
 
 /* Takes its standing hit box back and waits 128 frames. */
 void caged_gorilla_hit_wait(struct object *object)
 {
-	vector_set_hit_box(object, caged_gorilla_body_box);
+	set_hit_box(object, caged_gorilla_body_box);
 	object->timer = 128;
 	object->state++;
 }
@@ -133,7 +188,7 @@ void caged_gorilla_recover(struct object *object)
 {
 	if (--object->timer != 0)
 		return;
-	vector_queue_sound(SOUND_BOSS_IDLE);
+	queue_sound(SOUND_BOSS_IDLE);
 	object->animation = ANIMATION_RESTART | 1;
 	object->timer = 96;
 	object->state++;

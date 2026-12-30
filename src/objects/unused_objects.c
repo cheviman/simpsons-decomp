@@ -11,10 +11,31 @@
  */
 #include "game.h"
 
+/* Unused: runs a walking donut that bounces in from the right; nothing puts one in. */
+void unused_walking_donut_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case UNUSED_WALKING_DONUT_START:
+		unused_walking_donut_start(object);
+		break;
+	case UNUSED_WALKING_DONUT_BOUNCE:
+		unused_walking_donut_bounce(object);
+		break;
+	case UNUSED_WALKING_DONUT_LAND:
+		unused_walking_donut_land(object);
+		break;
+	case UNUSED_WALKING_DONUT_SPEED_UP:
+		unused_walking_donut_speed_up(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Unused: sets the walking donut moving left; with parameter 0 it only slides. */
 void unused_walking_donut_start(struct object *object)
 {
-	vector_object_setup(object, unused_walking_donut_setup);
+	start_object_from_setup(object, unused_walking_donut_setup);
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->floor_z = 0;
 	object->x_speed = -PIXELS(2);
@@ -30,11 +51,11 @@ void unused_walking_donut_start(struct object *object)
 void unused_walking_donut_bounce(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 4;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
 	object->flags = OBJECT_SHOWN | OBJECT_HITTABLE | OBJECT_IN_AIR;
 	object->z_speed = PIXELS(6);
-	vector_queue_sound(SOUND_THUD);
+	queue_sound(SOUND_THUD);
 	object->state++;
 }
 
@@ -42,9 +63,9 @@ void unused_walking_donut_bounce(struct object *object)
 void unused_walking_donut_land(struct object *object)
 {
 	object->z_speed -= PIXELS(1) / 4;
-	if (!vector_check_landing(object))
+	if (!land_if_falling(object))
 		return;
-	vector_queue_sound(SOUND_THUD);
+	queue_sound(SOUND_THUD);
 	object->state++;
 	unused_walking_donut_speed_up(object);
 }
@@ -92,7 +113,7 @@ void unused_obstacle_break_steps(struct object *object)
 void unused_obstacle_break(struct object *object)
 {
 	object->animation = ANIMATION_RESTART;
-	vector_queue_sound(SOUND_BURST);
+	queue_sound(SOUND_BURST);
 	object->action_step++;
 }
 
@@ -106,10 +127,10 @@ void unused_obstacle_break_end(struct object *object)
 /* Unused: sets up an obstacle at x 512 with a sound. */
 void unused_obstacle_start(struct object *object)
 {
-	vector_object_setup(object, unused_obstacle_setup);
+	start_object_from_setup(object, unused_obstacle_setup);
 	object->x = 512;
 	object->attributes = OBJECT_PRIORITY_1;
-	vector_queue_sound(SOUND_BOSS_CRIES);
+	queue_sound(SOUND_BOSS_CRIES);
 	object->state++;
 }
 

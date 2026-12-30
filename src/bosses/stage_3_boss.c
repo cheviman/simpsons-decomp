@@ -90,7 +90,7 @@ void stage_3_boss_start(struct object *object)
 {
 	if (object->stage_3_boss.second == 0)
 	{
-		struct object *partner = vector_spawn_child(object, stage_3_boss_child);
+		struct object *partner = spawn_child_object(object, stage_3_boss_child);
 
 		if (partner == NULL)
 			partner = AFTER(OBJECT(object_lists[stage_3_boss_child->list]), object_list_sizes[stage_3_boss_child->list]);
@@ -127,7 +127,7 @@ void stage_3_boss_enter(struct object *object)
 	object->x_speed = x_speed;
 	object->y_speed = -PIXELS(1) / 8;
 	stage_kept_object()->boss_door.open = 1;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 }
 
 /* Arrives, with its cry, and waits */
@@ -138,13 +138,13 @@ void stage_3_boss_arrive(struct object *object)
 		if (object->stage_3_boss.wait != 20)
 			return;
 		stage_kept_object()->boss_door.open = 0;
-		vector_queue_sound(SOUND_DOOR_OPENS);
+		queue_sound(SOUND_DOOR_OPENS);
 		return;
 	}
 	stage_boss_set_state(object, (STAGE_3_BOSS_WAIT << 8) | 192, ANIMATION_RESTART | 9);
 	if (object->stage_3_boss.second != 0)
 		return;
-	vector_queue_sound(VOICE_BOSS_ARRIVES);
+	queue_sound(VOICE_BOSS_ARRIVES);
 	spawn_list_2_child(object, stage_3_boss_arrive_child);
 }
 
@@ -179,9 +179,9 @@ void stage_3_boss_pick_target(struct object *object)
 	if (object->stage_3_boss.second != 0)
 		chase_target = stage_boss_pick_random_player();
 	else
-		chase_target = vector_choose_nearest_player(object);
+		chase_target = enemy_target_nearest_player(object);
 	set_stage_3_boss_chase_target(object, chase_target);
-	object->stage_3_boss.direction = vector_direction_to(object, chase_target);
+	object->stage_3_boss.direction = direction_to(object, chase_target);
 	stage_3_boss_taunt(object);
 }
 
@@ -400,8 +400,8 @@ void stage_3_boss_knocked(struct object *object)
 	}
 	if ((int8_t)stage_3_boss_partner_of(object)->stage_3_boss.phase >= STAGE_3_BOSS_DOWN)
 	{
-		vector_queue_sound(SOUND_STOP);
-		vector_queue_sound_unless_attract(SONG_BOSS_DEFEATED);
+		queue_sound(SOUND_STOP);
+		queue_sound_unless_attract(SONG_BOSS_DEFEATED);
 	}
 	stage_boss_set_state(object, (STAGE_3_BOSS_DOWN << 8) | 60, ANIMATION_RESTART | 6);
 	object->flags = OBJECT_SHOWN;
@@ -436,7 +436,7 @@ void stage_3_boss_defeated(struct object *object)
 	object->flags = OBJECT_FREE;
 	if (stage_3_boss_partner_of(object)->flags != OBJECT_FREE)
 		return;
-	vector_queue_sound(SOUND_DOOR_OPENS);
+	queue_sound(SOUND_DOOR_OPENS);
 	stage_kept_object()->boss_door.open = 1;
 	stage_boss_is_beaten();
 }
@@ -542,7 +542,7 @@ void stage_3_boss_reach_partner(struct object *object)
 /* Turns and moves toward its partner */
 void stage_3_boss_head_to_partner(struct object *object)
 {
-	stage_3_boss_walk_speed(object, vector_direction_to(object, stage_3_boss_partner_of(object)));
+	stage_3_boss_walk_speed(object, direction_to(object, stage_3_boss_partner_of(object)));
 	object->attributes &= ~OBJECT_FACES_LEFT;
 	if (object->x_speed < 0)
 		object->attributes |= OBJECT_FACES_LEFT;

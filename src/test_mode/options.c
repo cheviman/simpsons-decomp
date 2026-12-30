@@ -102,7 +102,7 @@ void test_print_off_on(uint16_t tiles, uint8_t value)
 /* Leaves the test mode: resets the sound, then starts the game again */
 void test_exit(void)
 {
-	vector_reset_sound();
+	reset_sound();
 	boot();
 }
 

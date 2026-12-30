@@ -11,10 +11,37 @@
  */
 #include "game.h"
 
+/* Runs the buzzing thing that spirals out and chases a player for a while. */
+void buzzing_chaser_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BUZZING_CHASER_START:
+		buzzing_chaser_start(object);
+		break;
+	case BUZZING_CHASER_RISE:
+		buzzing_chaser_rise(object);
+		break;
+	case BUZZING_CHASER_SPIRAL_END:
+		buzzing_chaser_spiral_end(object);
+		break;
+	case BUZZING_CHASER_CHASE:
+		buzzing_chaser_chase(object);
+		break;
+	case BUZZING_CHASER_FLY_OFF:
+		buzzing_chaser_fly_off(object);
+		break;
+	case BUZZING_CHASER_IDLE:
+		buzzing_chaser_idle();
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets the chaser rising out with its sound, ready to spiral out four times. */
 void buzzing_chaser_start(struct object *object)
 {
-	vector_object_setup(object, buzzing_chaser_setup);
+	start_object_from_setup(object, buzzing_chaser_setup);
 	object->flags = OBJECT_SHOWN;
 	object->attributes = (object->attributes & ~OBJECT_PRIORITY) | OBJECT_PRIORITY_1;
 	object->z_speed = PIXELS(1) / 4;
@@ -22,7 +49,7 @@ void buzzing_chaser_start(struct object *object)
 	object->buzzing_chaser.turn = 1;
 	object->buzzing_chaser.speed = WALK_PIXELS(4);
 	object->buzzing_chaser.chases_left = 4;
-	vector_queue_sound(SOUND_BUZZING);
+	queue_sound(SOUND_BUZZING);
 	object->state++;
 }
 
@@ -47,7 +74,7 @@ void buzzing_chaser_spiral(struct object *object)
 	object->buzzing_chaser.turn++;
 	object->buzzing_chaser.speed--;
 	object->buzzing_chaser.direction += object->buzzing_chaser.turn;
-	vector_set_speed_by_direction(object, object->buzzing_chaser.direction, object->buzzing_chaser.speed);
+	set_speeds_from_direction(object, object->buzzing_chaser.direction, object->buzzing_chaser.speed);
 }
 
 /* After 32 frames more of spiralling, starts hitting and chasing. */
@@ -86,19 +113,19 @@ void buzzing_chaser_chase(struct object *object)
 			}
 			if (object->timer >= 15)
 			{
-				object->buzzing_chaser.direction = vector_direction_to(object, target);
-				vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+				object->buzzing_chaser.direction = direction_to(object, target);
+				set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
 				return;
 			}
 		}
 		object->buzzing_chaser.direction += TURN / 16;
-		vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+		set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
 		buzzing_chaser_idle();
 		return;
 	}
-	vector_queue_sound(SOUND_BUZZING);
+	queue_sound(SOUND_BUZZING);
 	object->timer = 64;
-	target = vector_choose_nearest_player(object);
+	target = enemy_target_nearest_player(object);
 	if (--object->buzzing_chaser.chases_left == 0)
 	{
 		object->flags = OBJECT_SHOWN;
@@ -107,8 +134,8 @@ void buzzing_chaser_chase(struct object *object)
 		object->state++;
 		return;
 	}
-	object->buzzing_chaser.direction = vector_direction_to(object, target);
-	vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+	object->buzzing_chaser.direction = direction_to(object, target);
+	set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
 }
 
 /* Does nothing. */
@@ -127,6 +154,6 @@ void buzzing_chaser_fly_off(struct object *object)
 		return;
 	}
 	object->buzzing_chaser.direction += TURN / 16;
-	vector_set_speed_by_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
+	set_speeds_from_direction(object, object->buzzing_chaser.direction, WALK_PIXELS(4));
 	buzzing_chaser_idle();
 }

@@ -11,6 +11,48 @@
  */
 #include "game.h"
 
+/* Runs an animal that runs across the stage, which a player can pick up and throw. */
+void running_animal_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case RUNNING_ANIMAL_START:
+		running_animal_start(object);
+		break;
+	case RUNNING_ANIMAL_RUN:
+		running_animal_run(object);
+		break;
+	case RUNNING_ANIMAL_STOP:
+		running_animal_stop(object);
+		break;
+	case RUNNING_ANIMAL_PICKED_UP:
+		running_animal_picked_up(object);
+		break;
+	case RUNNING_ANIMAL_THROWN:
+		running_animal_thrown(object);
+		break;
+	case RUNNING_ANIMAL_HURT_ENEMIES:
+		running_animal_hurt_enemies(object);
+		break;
+	case RUNNING_ANIMAL_LAND:
+		running_animal_land(object);
+		break;
+	case RUNNING_ANIMAL_IDLE:
+		running_animal_idle();
+		break;
+	case RUNNING_ANIMAL_HIT_STEPS & 0x7F:
+	case RUNNING_ANIMAL_HIT_STEPS_2 & 0x7F:
+		running_animal_hit_steps(object);
+		break;
+	}
+	if (!(object->state & 0x80))
+	{
+		face_movement(object);
+		throwable_follow_floor(object);
+	}
+	remove_off_screen(object, false);
+}
+
 /* Runs the animal's knock-away by its substep. */
 void running_animal_hit_steps(struct object *object)
 {
@@ -56,9 +98,9 @@ void running_animal_knocked_away(struct object *object)
 		object->zoom_x = smaller_zoom;
 		object->zoom_y = smaller_zoom;
 	}
-	if (!(vector_floor_ahead_y(object) & 0x80))
+	if (!(floor_ahead_y(object) & 0x80))
 		return;
-	uint8_t floor_value = vector_floor_at_offset(object, 0);
+	uint8_t floor_value = floor_at_offset(object, 0);
 	LOW_BYTE(object->floor_z) = (floor_value & 0xF) << 3;
 	object->y_speed = 0;
 	object->z_speed = -PIXELS(1) / 2;
@@ -76,7 +118,7 @@ void running_animal_knocked_back(struct object *object)
 		object->zoom_y = bigger_zoom;
 	}
 	object->z_speed -= PIXELS(1) / 16;
-	if (!vector_check_landing(object) || object->zoom_x < NORMAL_SIZE)
+	if (!land_if_falling(object) || object->zoom_x < NORMAL_SIZE)
 	{
 		running_animal_gone();
 		return;
@@ -99,7 +141,7 @@ void running_animal_gone(void)
 /* Sets an animal up by its spawn's state: its kind, look, timings, and runs it in from its side. */
 void running_animal_start(struct object *object)
 {
-	vector_object_setup(object, running_animal_setup);
+	start_object_from_setup(object, running_animal_setup);
 	const struct running_animal *running_animal = &running_animals[object->parameter];
 	object->kind = running_animal->kind;
 	object->running_animal.look = (object->kind << 8) | running_animal->animation;
@@ -174,13 +216,13 @@ void running_animal_picked_up(struct object *object)
 void running_animal_thrown(struct object *object)
 {
 	if (!object->running_animal.quiet)
-		vector_queue_sound(SOUND_ANIMAL_THROWN);
+		queue_sound(SOUND_ANIMAL_THROWN);
 	if (!object->running_animal.fast)
 		object->x_speed = object->x_speed >> 1;
 	object->flags = OBJECT_SHOWN | OBJECT_IN_AIR;
 	object->carried = false;
 	object->animation = object->running_animal.look + 1;
-	vector_set_hit_box(object, running_animal_thrown_box);
+	set_hit_box(object, running_animal_thrown_box);
 	object->state++;
 	running_animal_hurt_enemies(object);
 }

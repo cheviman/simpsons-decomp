@@ -11,6 +11,93 @@
  */
 #include "game.h"
 
+/* Action 19 of the enemies: does nothing. */
+void empty_action_19(void)
+{
+}
+
+/* Runs the reaction to a hit an enemy is in (flinching, knocked down, getting up, dying...). Not zero if
+   the enemy is gone and there is nothing left to do with it. */
+static bool enemy_run_reaction(struct object *object)
+{
+	uint8_t step = object->action_step;
+	bool left_caller = false;
+
+	switch (object->action & 0x7F)
+	{
+	case ENEMY_FLINCH_FROM_BEHIND:
+		enemy_flinch_from_behind(object, step);
+		break;
+	case ENEMY_FLINCH_HARD:
+		enemy_flinch_from_third_move(object, step);
+		break;
+	case ENEMY_KNOCKED_FORWARD:
+		enemy_knocked_forward(object, step);
+		break;
+	case ENEMY_KNOCKED_BACK:
+		enemy_knocked_back(object, step);
+		break;
+	case ENEMY_GET_UP:
+		enemy_get_up(object, step);
+		break;
+	case ENEMY_DIE:
+		left_caller = enemy_die(object, step);
+		break;
+	case ENEMY_DROP:
+		enemy_drop(object, step);
+		break;
+	case ENEMY_SENT_FLYING:
+		enemy_sent_flying(object, step);
+		break;
+	case ENEMY_SPIN_BACKWARD:
+		enemy_spin_backward(object, step);
+		break;
+	case ENEMY_FLINCH:
+		enemy_flinch_from_first_move(object, step);
+		break;
+	case ENEMY_DEFEATED_FORWARD:
+		left_caller = enemy_defeated_forward(object, step);
+		break;
+	case ENEMY_DEFEATED_BACKWARD:
+		left_caller = enemy_defeated_backward(object, step);
+		break;
+	case ENEMY_PIT:
+		left_caller = enemy_pit(object, step);
+		break;
+	}
+	return left_caller;
+}
+
+/* Runs the enemy's shared hit reaction by action; then, while cemetery_scroll is under 1,280, drops it
+   into the pit reaction where there is no floor, else stops it at the walls. */
+void enemy_react_with_pits(struct object *object)
+{
+	if (enemy_run_reaction(object))
+		return;
+	if (ram.cemetery_scroll >= 1280)
+	{
+		check_floor(object);
+		return;
+	}
+	if (object->action == ENEMY_PIT)
+		return;
+	if (floor_at_offset(object, 0) & 0x80)
+	{
+		object->action = ENEMY_PIT;
+		object->action_step = 0;
+	}
+}
+
+/* Runs the enemy's shared hit reaction by action; then stops it at the walls, unless it is in a defeat
+   or pit action. */
+void enemy_react_with_walls(struct object *object)
+{
+	if (enemy_run_reaction(object))
+		return;
+	if (object->action < ENEMY_DEFEATED_FORWARD)
+		check_floor(object);
+}
+
 /* Unused: an enemy's action run through tables that hold no code. */
 void unused_enemy_run_action(struct object *object)
 {
@@ -515,58 +602,6 @@ void enemy_attack(struct object *object)
 		break;
 	}
 	check_floor(object);
-}
-
-/* Runs the reaction to a hit an enemy is in (flinching, knocked down, getting up, dying...). Not zero if
-   the enemy is gone and there is nothing left to do with it. */
-bool enemy_run_reaction(struct object *object)
-{
-	uint8_t step = object->action_step;
-	bool left_caller = false;
-
-	switch (object->action & 0x7F)
-	{
-	case ENEMY_FLINCH_FROM_BEHIND:
-		enemy_flinch_from_behind(object, step);
-		break;
-	case ENEMY_FLINCH_HARD:
-		enemy_flinch_from_third_move(object, step);
-		break;
-	case ENEMY_KNOCKED_FORWARD:
-		enemy_knocked_forward(object, step);
-		break;
-	case ENEMY_KNOCKED_BACK:
-		enemy_knocked_back(object, step);
-		break;
-	case ENEMY_GET_UP:
-		enemy_get_up(object, step);
-		break;
-	case ENEMY_DIE:
-		left_caller = enemy_die(object, step);
-		break;
-	case ENEMY_DROP:
-		enemy_drop(object, step);
-		break;
-	case ENEMY_SENT_FLYING:
-		enemy_sent_flying(object, step);
-		break;
-	case ENEMY_SPIN_BACKWARD:
-		enemy_spin_backward(object, step);
-		break;
-	case ENEMY_FLINCH:
-		enemy_flinch_from_first_move(object, step);
-		break;
-	case ENEMY_DEFEATED_FORWARD:
-		left_caller = enemy_defeated_forward(object, step);
-		break;
-	case ENEMY_DEFEATED_BACKWARD:
-		left_caller = enemy_defeated_backward(object, step);
-		break;
-	case ENEMY_PIT:
-		left_caller = enemy_pit(object, step);
-		break;
-	}
-	return left_caller;
 }
 
 /* An enemy's hit reaction state: runs the reaction it is in (flinching, knocked down, getting up,

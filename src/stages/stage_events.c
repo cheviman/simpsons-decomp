@@ -11,16 +11,65 @@
  */
 #include "game.h"
 
+/* Runs the stage event that holds the scroll while there are more enemies than its count. */
+void scroll_lock_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case SCROLL_LOCK_START:
+		scroll_lock_start(object);
+		return;
+	case SCROLL_LOCK:
+		scroll_lock(object);
+		return;
+	}
+}
+
+/* Runs the stage event that holds the scroll and puts in waves of enemies, by its step. */
+void enemy_waves_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case ENEMY_WAVES_START:
+		enemy_waves_start(object);
+		break;
+	case ENEMY_WAVES_SPAWN:
+		enemy_waves_spawn(object);
+		break;
+	case ENEMY_WAVES_NEXT:
+		enemy_waves_next(object);
+		break;
+	case ENEMY_WAVES_END:
+		enemy_waves_end(object);
+		break;
+	}
+	ram.camera_x_held--;
+}
+
+/* Runs the stage event that puts in objects and, once no enemy is left, two more goons. */
+void cleared_wave_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case CLEARED_WAVE_START:
+		cleared_wave_start(object);
+		return;
+	case CLEARED_WAVE_WAIT:
+		cleared_wave_wait(object);
+		return;
+	}
+}
+
 /* Puts in one helper object, or two from difficulty 3, then waits for the wave of enemies to be cleared. */
 void cleared_wave_start(struct object *object)
 {
 	object->x = 224;
-	struct object *child = vector_spawn_child(object, cleared_wave_child_1);
+	struct object *child = spawn_child_object(object, cleared_wave_child_1);
 	if (child != NULL)
 		child->behaviour = ADDRESS(object);
 	if (ram.difficulty >= 3)
 	{
-		child = vector_spawn_child(object, cleared_wave_child_2);
+		child = spawn_child_object(object, cleared_wave_child_2);
 		if (child != NULL)
 			child->behaviour = ADDRESS(object);
 	}
@@ -38,10 +87,10 @@ void cleared_wave_wait(struct object *object)
 		return;
 	}
 	ram.stage_part = 2;
-	vector_queue_sound(SONG_STAGE_7);
+	queue_sound(SONG_STAGE_7);
 	object->flags = OBJECT_FREE;
-	vector_spawn_child(object, cleared_wave_child_3);
-	vector_spawn_child(object, cleared_wave_child_4);
+	spawn_child_object(object, cleared_wave_child_3);
+	spawn_child_object(object, cleared_wave_child_4);
 }
 
 /* Starts holding the scroll. */
@@ -88,7 +137,7 @@ void enemy_waves_spawn(struct object *object)
 	{
 		if (spawn->players < ram.stage_player_count)
 		{
-			struct object *enemy = vector_find_free_slot_by_flags(spawn->flags);
+			struct object *enemy = take_free_object_for_spawn(spawn->flags);
 
 			if (enemy != NULL)
 			{

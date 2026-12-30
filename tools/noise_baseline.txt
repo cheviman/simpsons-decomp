@@ -27,8 +27,8 @@ board_replaced 2
 address_names 0
 passed_registers 0
 passed_flags 0
-functions 4500
-lines 80179
+functions 4426
+lines 79687
 casts 490
 offset_switches 0
 shift_chains 1
@@ -40,6 +40,7 @@ block_operations 1
 board_registers 0
 address_uses 1237
 addresses_taken 49
+only_calls 107
 clean_functions 983
 clean_lines 997
 faithful_functions 997

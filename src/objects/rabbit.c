@@ -11,10 +11,35 @@
  */
 #include "game.h"
 
+/* Runs the rabbit of stage 2, which flinches when hit and runs off when beaten. */
+void rabbit_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case RABBIT_START:
+		rabbit_start(object);
+		break;
+	case RABBIT_STAND:
+		rabbit_stand();
+		break;
+	case RABBIT_WAIT & 0x7F:
+		rabbit_wait();
+		break;
+	case OBJECT_BEATEN & 0x7F:
+		rabbit_beaten(object);
+		break;
+	case OBJECT_HURT & 0x7F:
+		rabbit_hit_steps(object);
+		break;
+	}
+	object_take_special_hit(object);
+	remove_off_screen(object, false);
+}
+
 /* Beaten: cries out and runs off to the left. */
 void rabbit_beaten(struct object *object)
 {
-	vector_queue_sound(SOUND_HIT);
+	queue_sound(SOUND_HIT);
 	object->x_speed = -PIXELS(2);
 	object->animation = ANIMATION_RESTART | 1;
 	object->state = RABBIT_WAIT;
@@ -64,7 +89,7 @@ void rabbit_hit_end(struct object *object)
 /* Sets up the rabbit and has it stand. */
 void rabbit_start(struct object *object)
 {
-	vector_object_setup(object, rabbit_setup);
+	start_object_from_setup(object, rabbit_setup);
 	object->state++;
 	rabbit_stand();
 }

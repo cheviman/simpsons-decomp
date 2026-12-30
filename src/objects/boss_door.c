@@ -63,7 +63,7 @@ void boss_door_set_up(struct object *object)
 {
 	set_stage_kept_object(object);
 	struct object *other_half;
-	if (vector_find_free_slot(1, &other_half))
+	if (take_free_object(&other_half, 1))
 	{
 		other_half->type = -12;
 		set_other_half(object, other_half);
@@ -109,7 +109,7 @@ void boss_door_stage_8_set_up(struct object *object)
 {
 	set_stage_kept_object(object);
 	struct object *other_half;
-	if (vector_find_free_slot(2, &other_half))
+	if (take_free_object(&other_half, 2))
 	{
 		set_other_half(object, other_half);
 		object->flags = OBJECT_SHOWN;

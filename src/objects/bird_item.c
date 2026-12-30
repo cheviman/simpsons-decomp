@@ -11,10 +11,31 @@
  */
 #include "game.h"
 
+/* Runs the bird that rises, flutters and comes down as an object to pick up. */
+void bird_item_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case BIRD_ITEM_START:
+		bird_item_start(object);
+		break;
+	case BIRD_ITEM_RISE:
+		bird_item_rise(object);
+		break;
+	case BIRD_ITEM_FLUTTER:
+		bird_item_flutter(object);
+		break;
+	case BIRD_ITEM_LAND:
+		bird_item_land(object);
+		break;
+	}
+	remove_off_screen(object, false);
+}
+
 /* Sets the bird up under the floor, rising. */
 void bird_item_start(struct object *object)
 {
-	vector_object_setup(object, bird_item_setup);
+	start_object_from_setup(object, bird_item_setup);
 	object->z = -128;
 	object->flags = OBJECT_SHOWN;
 	object->attributes = OBJECT_PRIORITY_2;
@@ -52,7 +73,7 @@ void bird_item_flutter(struct object *object)
 /* On landing it becomes an obstacle object lying there as something to pick up and throw. */
 void bird_item_land(struct object *object)
 {
-	if (vector_apply_gravity(object))
+	if (apply_gravity(object))
 	{
 		object->flags = OBJECT_SHOWN | OBJECT_HITTABLE;
 		object->y_speed = 0;

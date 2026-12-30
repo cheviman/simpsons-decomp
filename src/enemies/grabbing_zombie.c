@@ -11,6 +11,57 @@
  */
 #include "game.h"
 
+/* Runs a zombie that comes out of the ground and takes hold of the players (stage 3) by its step; checks
+   its hits and removes it off screen. */
+void grabbing_zombie_update(struct object *object, uint8_t state)
+{
+	switch (state & 0x7F)
+	{
+	case GRABBING_ZOMBIE_SETUP:
+		grabbing_zombie_setup(object);
+		break;
+	case GRABBING_ZOMBIE_COME_OUT:
+		grabbing_zombie_come_out(object);
+		break;
+	case ENEMY_THINK:
+		enemy_think(object);
+		break;
+	case ENEMY_ACT:
+		enemy_attack(object);
+		break;
+	case ENEMY_HURT:
+		enemy_hurt(object);
+		break;
+	case ENEMY_CLIMB:
+		enemy_climb(object);
+		break;
+	}
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
+}
+
+/* The grabbing zombie's action 31 by its step: it walks at its player, takes hold of him and holds on
+   until he shakes it off. */
+void zombie_grab_action(struct object *object, uint8_t step)
+{
+	switch (step & 0x7F)
+	{
+	case ZOMBIE_GRAB_START:
+		zombie_grab_start(object);
+		return;
+	case ZOMBIE_GRAB_REACH:
+		zombie_grab_reach(object);
+		return;
+	case ZOMBIE_GRAB_HOLD:
+		zombie_grab_hold(object);
+		return;
+	case ZOMBIE_GRAB_HOLD_LOOP:
+		zombie_grab_hold_loop(object);
+		return;
+	}
+	unreachable();
+}
+
 /* An enemy without a way of coming in of its own is ready to fight from the start. True if it is so. */
 bool enemy_start_fighting(struct object *object)
 {
@@ -28,8 +79,8 @@ bool enemy_start_fighting(struct object *object)
    0 joins the fight at once, the others stay hidden for their way out. */
 void grabbing_zombie_setup(struct object *object)
 {
-	vector_object_setup(object, grabbing_zombie_object_setup);
-	vector_measure_target(object, vector_choose_nearest_player(object));
+	start_object_from_setup(object, grabbing_zombie_object_setup);
+	enemy_look_at_target(object, enemy_target_nearest_player(object));
 	object->grabbing_zombie.frame_sound = 0x5100;
 	object->grabbing_zombie.vanishes = 1;
 	object->behaviour = data_place(grabbing_zombie_behaviour);
@@ -73,7 +124,7 @@ void grabbing_zombie_rise(struct object *object)
 		return;
 	object->animation = ANIMATION_RESTART | 17;
 	object->action_step++;
-	vector_queue_sound(SOUND_SHAKE);
+	queue_sound(SOUND_SHAKE);
 }
 
 /* When the climbing-out animation ends, makes the zombie hittable and lets it join the fight. */
@@ -101,7 +152,7 @@ void enemy_start_grab(struct object *object)
 	}
 	face_target(object);
 	object->timer = 64;
-	vector_set_speed_by_direction(object, vector_direction_to(object, target_player), WALK_PIXELS(3));
+	set_speeds_from_direction(object, direction_to(object, target_player), WALK_PIXELS(3));
 	object->action_step++;
 	enemy_restart_walk_animation(object);
 }

@@ -15,9 +15,9 @@
    player's button skips it. */
 void ending(void)
 {
-	if (vector_check_skip(192))
+	if (check_skip(192))
 	{
-		vector_clear_objects();
+		clear_objects();
 		ram.scene_running = 0;
 		return;
 	}
@@ -51,15 +51,15 @@ void ending(void)
 /* The ending: clears the screen and loads its colours. */
 void ending_set_up(void)
 {
-	vector_queue_job(0);
+	queue_job(0, 0);
 	ram.palette_request_kind = PALETTE_REQUEST_SETS;
-	vector_palette_request((0xF << 8) | 144);
+	palette_request((0xF << 8) | 144);
 	ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-	vector_palette_request(58);
-	vector_set_scroll_x(-16);
-	vector_set_scroll_y(0);
-	vector_clear_objects();
-	vector_clear_sprites();
+	palette_request(58);
+	set_scroll_x(-16);
+	set_scroll_y(0);
+	clear_objects();
+	clear_sprites();
 	reserve_objects_for_sprites(OBJECT_NUMBER(14), 8);
 	ram.staff_roll_line = 0;
 	ram.scene_state++;
@@ -71,9 +71,9 @@ void show_map_screen(uint8_t map_scene, uint8_t area, uint8_t columns)
 	blank_screen();
 	ram.map_scene = map_scene;
 	ram.map_area = area;
-	vector_set_layer_modes();
-	vector_draw_layer_strips(0, columns);
-	vector_draw_layer_strips(1, columns);
+	set_area_tile_banks();
+	draw_layer_columns(0, columns);
+	draw_layer_columns(1, columns);
 	show_screen();
 }
 
@@ -109,7 +109,7 @@ void ending_toss(void)
 	OBJECT_NUMBER(9)->animation_flags = ANIMATION_HELD;
 	if (!(OBJECT_NUMBER(8)->animation_flags & ANIMATION_MARK))
 		return;
-	vector_queue_sound(SOUND_RISE);
+	queue_sound(SOUND_RISE);
 	struct object *object = ending_put_placement(5);
 	object->y -= 2;
 	object->x_speed = -PIXELS(1) / 16;
@@ -138,11 +138,11 @@ void ending_fade_start(void)
 	if (ending_tossed_rise())
 	{
 		ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-		vector_palette_request((4 << 8) | 64);
+		palette_request((4 << 8) | 64);
 		ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-		vector_palette_request((8 << 8) | 64);
+		palette_request((8 << 8) | 64);
 		ram.palette_request_kind = PALETTE_REQUEST_DARKEN;
-		vector_palette_request((2 << 8) | 32);
+		palette_request((2 << 8) | 32);
 		ram.scene_wait = 384;
 		ram.scene_state++;
 		return;
@@ -157,14 +157,14 @@ void ending_fade(void)
 	ending_family_float();
 	if (--ram.scene_wait == 0)
 	{
-		vector_clear_objects();
+		clear_objects();
 		ram.scene_running = 0;
 		return;
 	}
 	if (ram.scene_wait == 128)
 	{
 		ram.palette_request_kind = PALETTE_REQUEST_EFFECT;
-		vector_palette_request(72);
+		palette_request(72);
 	}
 }
 
@@ -191,10 +191,10 @@ void ending_staff_roll(void)
 		return;
 	}
 	erase_big_text(staff_roll_names[ram.staff_roll_line]);
-	vector_erase_text(staff_roll_titles[ram.staff_roll_line]);
+	erase_text(staff_roll_titles[ram.staff_roll_line]);
 	ram.staff_roll_line++;
 	print_big_text(staff_roll_names[ram.staff_roll_line], 0x40);
-	vector_print_text(staff_roll_titles[ram.staff_roll_line], 0);
+	print_text(staff_roll_titles[ram.staff_roll_line], 0);
 	ram.staff_roll_wait = 160;
 }
 
