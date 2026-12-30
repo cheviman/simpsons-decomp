@@ -640,34 +640,6 @@ extern const void *music_pcm_transpositions_data;
 #define music_pitch_envelope_3_ADDRESS 0x43E4u
 #define music_pitch_envelope_4_ADDRESS 0x4421u
 #define music_note_tick_ADDRESS 0x4458u
-#define track_set_drum_kit_ADDRESS 0x46A6u
-#define track_set_tempo_ADDRESS 0x46D2u
-#define track_set_instrument_ADDRESS 0x46DBu
-#define track_set_volume_ADDRESS 0x471Eu
-#define track_set_gate_ADDRESS 0x472Eu
-#define track_held_note_ADDRESS 0x4737u
-#define track_set_detune_ADDRESS 0x4767u
-#define track_set_pitch_envelope_ADDRESS 0x4770u
-#define track_reset_e8_ADDRESS 0x47A9u
-#define track_reset_e9_ADDRESS 0x47ACu
-#define track_reset_ea_ADDRESS 0x47AFu
-#define track_reset_eb_ADDRESS 0x47B2u
-#define track_reset_ec_ADDRESS 0x47B5u
-#define track_set_lfo_ADDRESS 0x47B8u
-#define track_set_lfo_ramp_ADDRESS 0x47D3u
-#define track_set_pan_ADDRESS 0x47DCu
-#define track_jump_ADDRESS 0x47ECu
-#define track_jump_counted_ADDRESS 0x47FCu
-#define track_loop_start_ADDRESS 0x4818u
-#define track_loop_end_ADDRESS 0x482Du
-#define track_loop_2_start_ADDRESS 0x4842u
-#define track_loop_2_end_ADDRESS 0x4857u
-#define track_call_part_ADDRESS 0x486Cu
-#define track_part_return_ADDRESS 0x488Eu
-#define track_reset_f8_ADDRESS 0x48B0u
-#define track_reset_fd_ADDRESS 0x48B3u
-#define track_set_priority_ADDRESS 0x48B6u
-#define track_end_ADDRESS 0x48C9u
 #define fm_drum_1_1_ADDRESS 0x49C5u
 #define fm_drum_1_1_slide_ADDRESS 0x49E4u
 #define fm_drum_1_2_ADDRESS 0x4A18u
@@ -864,6 +836,36 @@ extern const void *music_pcm_transpositions_data;
 #define pcm_drum_b_d_ADDRESS 0x5D79u
 #define pcm_drum_b_e_ADDRESS 0x5D8Du
 #define pcm_drum_b_f_ADDRESS 0x5DA1u
+
+/* the numbers of the tables' entries the code switches on, by the code each sends to */
+#define TRACK_SET_DRUM_KIT 0xE0u
+#define TRACK_SET_TEMPO 0xE1u
+#define TRACK_SET_INSTRUMENT 0xE2u
+#define TRACK_SET_VOLUME 0xE3u
+#define TRACK_SET_GATE 0xE4u
+#define TRACK_HELD_NOTE 0xE5u
+#define TRACK_SET_DETUNE 0xE6u
+#define TRACK_SET_PITCH_ENVELOPE 0xE7u
+#define TRACK_RESET_E8 0xE8u
+#define TRACK_RESET_E9 0xE9u
+#define TRACK_RESET_EA 0xEAu
+#define TRACK_RESET_EB 0xEBu
+#define TRACK_RESET_EC 0xECu
+#define TRACK_SET_LFO 0xEDu
+#define TRACK_SET_LFO_RAMP 0xEEu
+#define TRACK_SET_PAN 0xEFu
+#define TRACK_JUMP 0xF0u
+#define TRACK_JUMP_COUNTED 0xF1u
+#define TRACK_LOOP_START 0xF2u
+#define TRACK_LOOP_END 0xF3u
+#define TRACK_LOOP_2_START 0xF4u
+#define TRACK_LOOP_2_END 0xF5u
+#define TRACK_CALL_PART 0xF6u
+#define TRACK_PART_RETURN 0xF7u
+#define TRACK_RESET_F8 0xF8u
+#define TRACK_RESET_FD 0xFDu
+#define TRACK_SET_PRIORITY 0xFEu
+#define TRACK_END 0xFFu
 
 /* numbers the code uses, by name (sound_symbols.txt's constant lines) */
 #define RANDOM_BYTES 0x200u
@@ -1333,7 +1335,6 @@ _Static_assert(sizeof(struct channel) == 0x50, "struct channel has the size of t
 #define CHANNEL(address) ((struct channel *)sound_ram_at(address))
 #define PATCH_ADDRESS(address) ((const uint16_t *)sound_rom_at(address))
 #define PITCH(address) ((const uint16_t *)sound_rom_at(address))
-#define MUSIC_COMMAND_HANDLER(address) ((const uint16_t *)sound_rom_at(address))
 #define SONG_HEADER_ADDRESS(address) ((const uint16_t *)sound_rom_at(address))
 
 /* the program ROM's tables of records, by name: name[i].field */
@@ -1701,7 +1702,7 @@ void load_patch(uint16_t patch, uint16_t channel);
 void pcm_load_patch(uint16_t patch, uint16_t channel);
 void set_volume(uint16_t channel, uint8_t volume);
 void update_volume(uint16_t channel);
-uint16_t write_operator_level(uint16_t fm_write, uint16_t carriers, uint16_t channel, uint8_t level);
+uint8_t write_operator_level(uint16_t fm_write, uint8_t carriers, uint16_t channel, uint8_t level);
 void pcm_update_volume(uint16_t channel);
 void set_pitch(uint16_t pitch, uint16_t channel);
 void pcm_set_pitch(uint16_t pitch, uint16_t channel);
@@ -2144,6 +2145,7 @@ void start_music_track(uint16_t track, uint16_t channel, uint8_t song);
 void stop_music_channel(uint16_t channel);
 uint32_t music_channel_song(uint16_t channel);
 uint16_t music_tick(uint16_t channel);
+void music_play_note(uint8_t note, uint16_t channel);
 void music_pitch_envelope_1(uint16_t channel);
 void music_pitch_envelope_2(uint16_t channel);
 void music_pitch_envelope_3(uint16_t channel);

@@ -974,7 +974,7 @@ void fat_goon_descent_steps(struct object *object)
 void fat_goon_descent_fall(struct object *object)
 {
 	uint32_t no_floor = 0;
-	uint8_t cell = 0, new_zoom_x = 0, new_zoom_y = 0;
+	uint8_t cell = 0;
 	uint16_t floor_cell = 0;
 	struct object *balloon = NULL;
 	uint8_t timer = 0;
@@ -988,11 +988,9 @@ void fat_goon_descent_fall(struct object *object)
 		object->floor_z = (object->floor_z & 0xFF00u) | ((cell & 0xFu) << 3 & 0xFFu);
 	zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 	bigger_zoom = zoom_x + 0x101u;
-	new_zoom_y = (uint8_t)bigger_zoom;
-	new_zoom_x = (uint8_t)(bigger_zoom >> 8);
-	if (((new_zoom_x << 8) | (new_zoom_y & 0xFFu)) <= 0x4040u)
+	if (bigger_zoom <= 0x4040u)
 	{
-		zoom_x_halfword = (new_zoom_x << 8) | (new_zoom_y & 0xFFu);
+		zoom_x_halfword = bigger_zoom;
 		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 		object->zoom_y = (uint8_t)zoom_x_halfword;
 		object->flags = 0x98u;

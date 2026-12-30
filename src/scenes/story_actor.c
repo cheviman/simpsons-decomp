@@ -101,7 +101,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 							object->animation_flags |= 0x40u;
 							object->story_actor.script_target = 0u;
 							script = object->story_actor.script;
-							*p_object = object;
 							story_actor_next_operation(script, p_object, p_operations);
 							return;
 						}
@@ -153,7 +152,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 	if ((object->story_actor.script_flags & 4u) != 0u)
 	{
 		*p_operations = story_actor_finish_frame(object, *p_operations);
-		*p_object = object;
 		return;
 	}
 	awaited_actor = OBJECT(object->behaviour);
@@ -162,13 +160,11 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if ((uint8_t)awaited_actor->target_dx != 1u)
 		{
 			*p_operations = story_actor_finish_frame(object, *p_operations);
-			*p_object = object;
 			return;
 		}
 		object->behaviour = 0u;
 		object->story_actor.script_target = 0u;
 		script = object->story_actor.script;
-		*p_object = object;
 		story_actor_next_operation(script, p_object, p_operations);
 		return;
 	}
@@ -177,7 +173,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if (ram.players_all_idle == 0u)
 		{
 			*p_operations = story_actor_finish_frame(object, *p_operations);
-			*p_object = object;
 			return;
 		}
 		object->action_step = 0u;
@@ -187,7 +182,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		*p_operations = OBJECT(story_clear_player(0x4CA8u));
 		object->story_actor.script_target = 0u;
 		script = object->story_actor.script;
-		*p_object = object;
 		story_actor_next_operation(script, p_object, p_operations);
 		return;
 	}
@@ -197,13 +191,11 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if ((int16_t)ram.camera_x <= (int16_t)awaited_camera_x)
 		{
 			*p_operations = story_actor_finish_frame(object, *p_operations);
-			*p_object = object;
 			return;
 		}
 		object->story_actor.camera_wait = 0u;
 		object->story_actor.script_target = 0u;
 		script = object->story_actor.script;
-		*p_object = object;
 		story_actor_next_operation(script, p_object, p_operations);
 		return;
 	}
@@ -229,13 +221,11 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if (press_wait_left != 1u)
 		{
 			*p_operations = story_actor_finish_frame(object, *p_operations);
-			*p_object = object;
 			return;
 		}
 		object->story_actor.script_flags &= 0xEFu;
 		object->story_actor.script_target = 0u;
 		script = object->story_actor.script;
-		*p_object = object;
 		story_actor_next_operation(script, p_object, p_operations);
 		return;
 	}
@@ -245,7 +235,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if ((int16_t)awaited_height < (int16_t)object->z)
 		{
 			*p_operations = story_actor_finish_frame(object, *p_operations);
-			*p_object = object;
 			return;
 		}
 		object->z = (uint8_t)(awaited_height - 1u);
@@ -253,7 +242,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		object->story_actor.landing_height = 0u;
 		object->story_actor.script_target = 0u;
 		script = object->story_actor.script;
-		*p_object = object;
 		story_actor_next_operation(script, p_object, p_operations);
 		return;
 	}
@@ -264,7 +252,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if ((int16_t)object->x < (int16_t)x_wait)
 		{
 			*p_operations = story_actor_finish_frame(object, *p_operations);
-			*p_object = object;
 			return;
 		}
 		stop_x = x_wait - 1u;
@@ -273,7 +260,6 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		object->story_actor.x_wait = 0u;
 		object->story_actor.script_target = 0u;
 		script = object->story_actor.script;
-		*p_object = object;
 		story_actor_next_operation(script, p_object, p_operations);
 		return;
 	}
@@ -284,12 +270,10 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		if (wait_left != 1u)
 		{
 			*p_operations = story_actor_finish_frame(object, *p_operations);
-			*p_object = object;
 			return;
 		}
 		object->story_actor.script_target = 0u;
 		script = object->story_actor.script;
-		*p_object = object;
 		story_actor_next_operation(script, p_object, p_operations);
 		return;
 	}
@@ -298,14 +282,12 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 	if ((cell_value & 0xFu) != object->zoom_y)
 	{
 		*p_operations = story_actor_finish_frame(object, *p_operations);
-		*p_object = object;
 		return;
 	}
 	object->zoom_x = 0u;
 	object->zoom_y = 0u;
 	object->story_actor.script_target = 0u;
 	script = object->story_actor.script;
-	*p_object = object;
 	story_actor_next_operation(script, p_object, p_operations);
 }
 
@@ -479,7 +461,6 @@ void story_actor_set_place(uint16_t script, struct object **p_object, struct obj
 	z_at = y_at + 2u;
 	script = z_at + 2u;
 	object->z = STORY_PLACE_OPERANDS(z_at - 0x4u)->z;
-	*p_object = object;
 	story_actor_continue(script, p_object, p_operations);
 }
 
@@ -495,7 +476,6 @@ void story_actor_set_speeds(uint16_t script, struct object **p_object, struct ob
 	z_speed_at = y_speed_at + 2u;
 	script = z_speed_at + 2u;
 	object->z_speed = STORY_SPEED_OPERANDS(z_speed_at - 0x4u)->z_speed;
-	*p_object = object;
 	story_actor_continue(script, p_object, p_operations);
 }
 
@@ -511,7 +491,6 @@ void story_actor_set_accelerations(uint16_t script, struct object **p_object, st
 	acceleration_z_at = acceleration_y_at + 2u;
 	script = acceleration_z_at + 2u;
 	object->story_actor.acceleration_z = STORY_ACCELERATION_OPERANDS(acceleration_z_at - 0x4u)->acceleration_z;
-	*p_object = object;
 	story_actor_continue(script, p_object, p_operations);
 }
 
@@ -562,7 +541,6 @@ void story_actor_set_target(uint16_t script, struct object *target, struct objec
 	script += 2u;
 	object->story_actor.target_margin = (uint8_t)(margin_and_speed >> 8);
 	object->story_actor.walk_speed = (uint8_t)margin_and_speed;
-	*p_object = object;
 	story_actor_continue(script, p_object, p_operations);
 }
 
@@ -740,7 +718,6 @@ void story_actor_set_hit_box(uint16_t script, struct object **p_object, struct o
 	height_at = script + 2u;
 	script = height_at + 1u;
 	object->box_height = STORY_HIT_BOX_OPERANDS(height_at - 0x2u)->height;
-	*p_object = object;
 	story_actor_continue(script, p_object, p_operations);
 }
 
@@ -895,7 +872,6 @@ void story_actor_face_object(uint16_t script, struct object **p_object, struct o
 		attributes |= 0x40u;
 	object->attributes = attributes;
 	object->animation_flags |= 0x80u;
-	*p_object = object;
 	story_actor_continue(script, p_object, p_target_x);
 }
 
@@ -1133,7 +1109,6 @@ void story_actor_stop(uint16_t script, struct object **p_object, struct object *
 	object->story_actor.acceleration_x = 0;
 	object->story_actor.acceleration_y = 0;
 	object->story_actor.acceleration_z = 0;
-	*p_object = object;
 	story_actor_continue(script, p_object, p_operations);
 }
 

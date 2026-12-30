@@ -1055,13 +1055,12 @@ void vector_play_scene_music(void)
    effects of row B of hurt_effect_rows; the first call starts the row's normal effect and keeps its job. */
 void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 {
-	uint8_t effect_row = 0, shade_level = 0, threshold = 0, vitality_step = 0;
+	uint8_t shade_level = 0, threshold = 0, vitality_step = 0;
 	uint16_t hurt_row = 0, palette_job = 0, shade_job = 0;
 	uint16_t shade_job_2 = 0, normal = 0, normal_2 = 0;
 
 	vitality_step = (uint8_t)(step_and_row >> 8);
-	effect_row = (uint8_t)step_and_row;
-	ram.shade_arguments = (vitality_step << 8) | effect_row;
+	ram.shade_arguments = step_and_row;
 	ram.shade_new_level = 0u;
 	if (object->vitality == 0u)
 	{

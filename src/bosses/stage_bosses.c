@@ -453,45 +453,29 @@ void stage_boss_find_near_player(struct object *object, struct object **p_player
 /* Whether the player in U is in play and within the ranges in the scratch words */
 void stage_boss_player_is_near(struct object *object, struct object *object_2, uint16_t *p_playing_bits, uint32_t *p_player_near)
 {
+	uint8_t playing_bits_left = 0;
 	uint8_t playing_bits = (uint8_t)*p_playing_bits;
 	uint32_t player_near = *p_player_near;
-	uint16_t distance = 0, playing_bits_left = 0;
-	uint8_t saved_player_bits = 0;
+	uint16_t distance = 0;
 	uint16_t x_distance = 0;
 
 	playing_bits_left = playing_bits >> 1;
 	if ((playing_bits & 1u) == 0u)
-	{
 		player_near = 0u;
-		playing_bits_left &= 0xFFu;
-	}
 	else
 	{
-		saved_player_bits = (uint8_t)playing_bits_left;
 		distance = object->x - object_2->x;
 		x_distance = distance >> 15 ? 0u - distance : distance;
-		playing_bits_left = saved_player_bits;
 		if (ram.reach_x <= (int16_t)x_distance)
-		{
 			player_near = 0u;
-			playing_bits_left &= 0xFFu;
-		}
 		else
 		{
-			saved_player_bits = (uint8_t)playing_bits_left;
 			distance = object->y - object_2->y;
 			distance = (uint16_t)(distance >> 15 ? 0u - distance : distance);
-			playing_bits_left = (distance & ~0xFFu) | saved_player_bits;
 			if (ram.reach_y <= (int16_t)distance)
-			{
 				player_near = 0u;
-				playing_bits_left &= 0xFFu;
-			}
 			else
-			{
 				player_near = 1u;
-				playing_bits_left = (playing_bits_left & 0xFFu) | ((uint8_t)~(playing_bits_left >> 8) << 8);
-			}
 		}
 	}
 	*p_playing_bits = playing_bits_left;

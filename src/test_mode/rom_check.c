@@ -138,7 +138,7 @@ uint16_t test_rom_check_sum_sprites(void)
 uint16_t test_rom_check_6g(uint16_t menu_line)
 {
 	uint32_t answered = 0;
-	uint8_t answer_bits = 0, no_sound_cpu = 0;
+	uint8_t answer_bits = 0;
 	uint16_t answer = 0, handed_line = 0, sample_sum = 0;
 	uint8_t sound_cpu_missing = 0;
 
@@ -161,9 +161,7 @@ uint16_t test_rom_check_6g(uint16_t menu_line)
 	if ((answer_bits & 4u) != 0u)
 	{
 		menu_line = test_print_rom_bad(sample_sum, 0x251Fu);
-		no_sound_cpu = (uint8_t)(menu_line >> 8);
 		ram.rom_check_step++;
-		menu_line = (menu_line & 0xFFu) | (no_sound_cpu << 8);
 		return menu_line;
 	}
 	handed_line = test_print_rom_ok(sample_sum, 0x251Fu);
@@ -174,7 +172,7 @@ uint16_t test_rom_check_6g(uint16_t menu_line)
 /* Prints the result of the sound ROM at 7G and the sum the sound program reports */
 uint16_t test_rom_check_7g(uint16_t menu_line)
 {
-	uint8_t answer_bits = 0, no_sound_cpu = 0;
+	uint8_t answer_bits = 0;
 	uint16_t answer = 0, handed_line = 0, sample_sum = 0;
 	uint8_t sound_cpu_missing = 0;
 
@@ -191,9 +189,7 @@ uint16_t test_rom_check_7g(uint16_t menu_line)
 	if ((answer_bits & 8u) != 0u)
 	{
 		menu_line = test_print_rom_bad(sample_sum, 0x259Fu);
-		no_sound_cpu = (uint8_t)(menu_line >> 8);
 		ram.rom_check_step++;
-		menu_line = (menu_line & 0xFFu) | (no_sound_cpu << 8);
 		return menu_line;
 	}
 	handed_line = test_print_rom_ok(sample_sum, 0x259Fu);

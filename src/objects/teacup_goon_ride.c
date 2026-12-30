@@ -243,7 +243,7 @@ struct object *teacup_goon_ride_arm_orbit(struct object *object)
 
 	hub = OBJECT(object->teacup_goon_ride_arm.ride_hub);
 	angle_and_radius = ((object->teacup_goon_ride_arm.angle << 8) | object->teacup_goon_ride_arm.radius);
-	angle_and_radius = (angle_and_radius & 0xFFu) | ((uint8_t)((angle_and_radius >> 8) - 1u) << 8);
+	angle_and_radius -= 0x100u;
 	object->teacup_goon_ride_arm.angle = angle_and_radius >> 8;
 	orbit_offset(angle_and_radius);
 	object->x_speed = (uint8_t)(hub->x + ram.orbit_x_offset - object->x) << 8;

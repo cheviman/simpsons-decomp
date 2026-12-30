@@ -68,7 +68,7 @@ uint16_t BOARD_ORIGINAL(sound_reset)(void)
    commands after it as the argument says. */
 void sound_command(void)
 {
-	uint8_t command = 0, failures = 0, priority = 0;
+	uint8_t argument = 0, command = 0, failures = 0, priority = 0;
 	uint16_t bytes_left = 0, channel = 0, count = 0, handler = 0, program_sum = 0, sample_1_sum = 0, sample_2_sum = 0, sound = 0, sum = 0;
 	uint16_t f4_program_sum_back = 0, f5_program_sum_back = 0, f6_program_sum_back = 0, f7_program_sum_back = 0, sample_2_sum_aside = 0, sample_2_sum_low_byte = 0, new_sample_2_sum = 0;
 
@@ -85,10 +85,11 @@ void sound_command(void)
 	if (command >= 0xF0u)
 	{
 		z80_block(17);
+		argument = (uint8_t)(sound >> 8);
 		if (command == 0xF0u)
 		{
 			z80_block(57);
-			z80_write16(PCM_FC02, IN_PAGE(sound, 0x30u));
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | 0x30u);
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -104,7 +105,7 @@ void sound_command(void)
 		{
 			z80_block(62);
 			failures = self_test_failures;
-			z80_write16(PCM_FC02, IN_PAGE(sound, failures));
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | failures);
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
 			{
@@ -120,7 +121,7 @@ void sound_command(void)
 			z80_block(66);
 			program_sum = program_rom_sum;
 			program_rom_sum = program_sum;
-			z80_write16(PCM_FC02, (sound & ~0xFFu) | (uint8_t)program_sum);
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | (uint8_t)program_sum);
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -137,7 +138,7 @@ void sound_command(void)
 			z80_block(66);
 			program_sum = program_rom_sum;
 			program_rom_sum = program_sum;
-			z80_write16(PCM_FC02, (sound & ~0xFFu) | (program_sum >> 8));
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | (program_sum >> 8));
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -156,7 +157,7 @@ void sound_command(void)
 			f4_program_sum_back = program_rom_sum;
 			program_rom_sum = f4_program_sum_back;
 			sample_rom_1_sum = sample_1_sum;
-			z80_write16(PCM_FC02, (sound & ~0xFFu) | (uint8_t)sample_1_sum);
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | (uint8_t)sample_1_sum);
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -175,7 +176,7 @@ void sound_command(void)
 			f5_program_sum_back = program_rom_sum;
 			program_rom_sum = f5_program_sum_back;
 			sample_rom_1_sum = sample_1_sum;
-			z80_write16(PCM_FC02, (sound & ~0xFFu) | (sample_1_sum >> 8));
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | (sample_1_sum >> 8));
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -194,7 +195,7 @@ void sound_command(void)
 			f6_program_sum_back = program_rom_sum;
 			program_rom_sum = f6_program_sum_back;
 			sample_rom_2_sum = sample_2_sum;
-			z80_write16(PCM_FC02, (sound & ~0xFFu) | (uint8_t)sample_2_sum);
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | (uint8_t)sample_2_sum);
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -213,7 +214,7 @@ void sound_command(void)
 			f7_program_sum_back = program_rom_sum;
 			program_rom_sum = f7_program_sum_back;
 			sample_rom_2_sum = sample_2_sum;
-			z80_write16(PCM_FC02, (sound & ~0xFFu) | (sample_2_sum >> 8));
+			z80_write16(PCM_FC02, ((uint32_t)argument << 8) | (sample_2_sum >> 8));
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -1551,13 +1552,10 @@ void run_pcm_channel(uint16_t channel)
 /* A record's pass: its music (music_tick), then its handler. */
 void run_channel(uint16_t channel)
 {
-	uint32_t jump_target = 0;
-
 	z80_block(17);
 	channel = music_tick(channel);
 	z80_block(42);
-	jump_target = CHANNEL(channel)->handler;
-	switch (jump_target)
+	switch (CHANNEL(channel)->handler)
 	{
 	case channel_idle_ADDRESS:
 		channel_idle();

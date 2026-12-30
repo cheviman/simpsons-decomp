@@ -153,7 +153,7 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 
 	target_dx = object->target_dx;
 	distance_high = (uint8_t)(target_dx >> 8);
-	if (((distance_high << 8) | (uint8_t)target_dx) >= 0x100u)
+	if (target_dx >= 0x100u)
 	{
 		in_range = 0u;
 		chance = distance_high << 8;
@@ -162,7 +162,7 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 	{
 		target_dy = object->target_dy;
 		distance_high = (uint8_t)(target_dy >> 8);
-		if (((distance_high << 8) | (uint8_t)target_dy) >= 0x100u)
+		if (target_dy >= 0x100u)
 		{
 			in_range = 0u;
 			chance = distance_high << 8;

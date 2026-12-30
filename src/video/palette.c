@@ -22,7 +22,6 @@ uint16_t palette_request(uint16_t palette_job, uint16_t request)
 	uint8_t request_high = 0;
 
 	request_high = request >> 8;
-	request = (request & 0xFFu) | (request_high << 8);
 	switch (palette_request_handlers[(int8_t)(ram.palette_request_kind << 1) / 2])
 	{
 	case request_palette_sets_as_code_read_as_tiles_ADDRESS:
@@ -79,7 +78,7 @@ uint16_t request_palette_effect_in_slot(struct palette_job *palette_job, uint16_
 	uint16_t effect_number = 0, effect_offset = 0, extra_colours_at = 0, delay_at = 0;
 
 	effect_low = (uint8_t)request;
-	ram.palette_request_word = (request & ~0xFFu) | effect_low;
+	ram.palette_request_word = request;
 	job_kind = palette_job->kind;
 	if (job_kind != 2u)
 	{
@@ -703,7 +702,7 @@ void darken_colour(uint16_t colour_place)
 	ram.fade_steps = 0u;
 	old_colour = palette_colour_at(colour_place);
 	colour_high = (uint8_t)(old_colour >> 8);
-	ram.fade_colour = (colour_high << 8) | (old_colour & 0xFFu);
+	ram.fade_colour = old_colour;
 	if ((colour_high & ~7u) != 0u)
 		ram.fade_steps_high = 8u;
 	if ((ram.fade_colour_high & 3u) != 0u || (ram.fade_colour_low & 0xC0u) != 0u)
@@ -724,7 +723,7 @@ void brighten_colour(uint16_t colour_place)
 	ram.fade_steps = 0u;
 	old_colour = palette_colour_at(colour_place);
 	colour_high = (uint8_t)(old_colour >> 8);
-	ram.fade_colour = (colour_high << 8) | (old_colour & 0xFFu);
+	ram.fade_colour = old_colour;
 	if ((colour_high & 0x78u) != 0x78u)
 		ram.fade_steps_high = 4u;
 	if ((ram.fade_colour_high & 3u) != 3u || (ram.fade_colour_low & 0xC0u) != 0xC0u)

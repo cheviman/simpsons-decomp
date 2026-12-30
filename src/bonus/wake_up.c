@@ -554,7 +554,7 @@ void bonus_2_level(struct object *player, uint16_t *p_controls_and_bit, uint32_t
 				level_3 = player->bonus_2.level;
 				raised_level = level_3 + 0x180u;
 				level_quarter = (uint8_t)raised_level;
-				player->bonus_2.level = (raised_level & ~0xFFu) | level_quarter;
+				player->bonus_2.level = raised_level;
 				player->bonus_2.quiet_frames = 0u;
 				reaction = player->bonus_2.reaction;
 				level_full = reaction < 3u;

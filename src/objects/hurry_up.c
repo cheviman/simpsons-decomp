@@ -113,6 +113,7 @@ struct object *hurry_up_next_player(struct object *object)
 /* Flies to its player and hits it on reaching it */
 struct object *hurry_up_go_to_player(struct object *object)
 {
+	uint8_t direction = 0;
 	uint16_t edge_or_direction = 0, heading = 0, player_y = 0, x_offset = 0, z = 0;
 	struct object *target = NULL;
 	uint16_t time = 0;
@@ -136,7 +137,8 @@ struct object *hurry_up_go_to_player(struct object *object)
 	{
 		target = OBJECT(object->hurry_up.player);
 		x_offset = vector_direction_to_offset(object, target, 0xF6u);
-		heading = (x_offset & ~0xFFu) | 0x80u;
+		direction = (uint8_t)(x_offset >> 8);
+		heading = (direction << 8) | 0x80u;
 		vector_set_speed_by_direction(object, heading);
 		target->y = target->y - target->z + 0x80u;
 		target->animation_flags = 0x80u;
@@ -148,7 +150,8 @@ struct object *hurry_up_go_to_player(struct object *object)
 	{
 		target = OBJECT(object->hurry_up.player);
 		x_offset = vector_direction_to_offset(object, target, 0xF6u);
-		heading = (x_offset & ~0xFFu) | 0x80u;
+		direction = (uint8_t)(x_offset >> 8);
+		heading = (direction << 8) | 0x80u;
 		vector_set_speed_by_direction(object, heading);
 		target->y = target->y - target->z + 0x80u;
 		target->animation_flags = 0x80u;

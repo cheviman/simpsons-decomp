@@ -37,7 +37,7 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 	{
 		score_compared = ram.ranked_score;
 		score_low_byte = (uint8_t)score_compared;
-		if (high_score_address->value <= ((score_compared & ~0xFFu) | (score_low_byte & 0xFFu)))
+		if (high_score_address->value <= score_compared)
 		{
 			in_high_scores = 1u;
 			score = (score_low_byte & 0xFFu) | (ram.high_score_place_found << 8);

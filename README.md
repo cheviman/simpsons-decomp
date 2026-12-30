@@ -104,9 +104,9 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,301 of the
-      4,342 functions (99.1 %) and 99.9 % of the lines of code; what the others still keep is listed under "Reading
-      the C"
+- [x] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`) but one: 4,365 of the
+      4,366. The one left is the original's own: a jump through a table that holds no code, in a function nothing runs;
+      what the C still keeps of the machine's is listed under "Reading the C"
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
       one structure whose fields the code reaches by name (`ram.game_mode`), and the objects and records are C pointers
@@ -586,9 +586,8 @@ and a file's functions are in the order of their addresses. What the C uses besi
   what shows them, and `decompile.py --checks` writes a build that stops at an index outside them. In the sound
   program, the handler a channel's record keeps is a `switch` on
   that handler, its cases named after them (`case fm_effect_02_ADDRESS:`). Where the original's jumps cross in a
-  way blocks cannot, a `bool` named after the place the jump goes to carries it: 10 functions (`enemy_think`,
-  `player_run`, `player_team_move`, `player_team_jump`, `player_team_fall`, `scripted_object`,
-  `stage_8_boss_phase_1`, `name_entry_edit_initials`, `test_print`, and the sound program's `music_tick`). A
+  way blocks cannot, the place they meet at is a function of its own, with its name (`enemy_pick_action`,
+  `player_team_go_on`, `music_play_note`): no variable is there only to say which way the code came. A
   function whose every path returns from a switch ends with `unreachable()`. A routine that drops its own return
   address and returns to its caller's caller hands back `left_caller` set, and its caller returns at once.
 - **The frame.** There is no interrupt. `next_frame()` is where the program has nothing left to do in a frame (the main
@@ -609,39 +608,34 @@ and a file's functions are in the order of their addresses. What the C uses besi
 What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
 
 - One global variable, `leftover_y`, for what the routines carry in Y from one to a later one (above).
-- 1 parameter named after a register (`d`) that only passes a value along (`passed_registers`): what the register held
-  between routines. The steps of a mode and the objects' states run through tables of handlers, and a handler that does
-  not use D or U hands it on as it found it; the C hands it on as the original does.
-- 31 results written back before an early return (`*p_d = d;`): a dispatcher hands back what the handler it ran
-  left.
 - No variable is a flag of the CPU (`flag_variables`, `passed_flags`: 0): what a routine answers in one has the name of what
   it says, and the carries between the two bytes of a sum or a shift are gone. Two say more of the machine than of the
   game, because the original does: `stage_7_boss_keep_in_y` subtracts the low part of a place and then adds the high one
   with what the first borrowed (`borrow`), and the two bosses that blink out (`wrestler_blink_out`,
   `stage_7_boss_blink_out`) put in the object's flags the carry their step's number left (`action_high_bit`).
-- 290 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
+- 297 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
   count or pointer, a value kept because the original changes the one it came from, and what a branch picks.
-- 37 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
-  afterwards (the 053248's A and B are the halves of D); 26 of them put a part of one value into another.
+- 11 partial writes of a variable, `x = (x & ~0xFFu) | y` (`partial_writes`): a byte of a value changed in place, its other
+  byte read afterwards (the 053248's A and B are the halves of D). None puts a part of one value into another, and a
+  timer that is the high byte of a word steps as the word does (`ram.step_timer -= 0x100u`).
 - 26 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- 14 places that reach memory by a number and not by a name (`byte_at`, `put_byte`, `word_at`, `put_word`): the
-  power-on test's bits, a clearing of the memory, the links of the objects' order by depth, and 8 at the lowest places
-  (`byte_at(0x2F)`): there the original names a place where it means a field of the object, or a number, and what it
-  reads and writes is the first tiles' colours (`src/bosses/bear.c`, `football_player.c`, `src/players/states.c`,
-  `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (152 calls:
+- 3 places that reach memory by a number and not by a name (`byte_at`, `put_byte`): the power-on test's, which goes over
+  the memory. In 8 more the original names one of the lowest places (002F) where it means a field of the object, or a
+  number, and what it reads and writes is the colour of one of the first tiles: the C says that
+  (`tile_colour_at(0x202Fu)`, in `src/bosses/bear.c`, `football_player.c`, `src/players/states.c`,
+  `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (161 calls:
   `put_tile`...) and the block instructions are 34 calls (`copy_bytes`...), both above. There is no access to a device
   of the board (`board_registers`: 0).
-- 2,913 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 2,816 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
-- 179 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
-  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); and 7 functions with a control variable
-  (above).
+- 179 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
+  (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs): the original would jump to 0000, and the game
+  stops there.
 
-With nothing of all that, 4,274 of the 4,342 functions (98.4 %) and 99.8 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,301 (99.1 %) and
-99.9 %. The 18 functions of `src/board/` are not counted: with them went as many clean ones, which is all the fall from
-4,295 and 4,324.
+With nothing of all that, 4,333 of the 4,366 functions (99.2 %) and 99.9 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,365. The 18 functions of
+`src/board/` are not counted.
 
 ## How the port works
 

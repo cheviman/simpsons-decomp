@@ -246,7 +246,7 @@ void platform_scenery_start(struct object *object)
 	object->platform_scenery.floor_cell = floor_cell;
 	cell_low = (uint8_t)cell_place;
 	ram.scenery_floor_column = cell_low;
-	object->platform_scenery.floor_row = (cell_place & ~0xFFu) | (cell_low & 0xC0u);
+	object->platform_scenery.floor_row = cell_place & 0xFFC0u;
 	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = object->platform_scenery.floor_row;
 	floor_start = floor_row | ram.scenery_floor_column;
@@ -529,7 +529,7 @@ void charging_scenery_start(struct object *object)
 	object->charging_scenery.floor_cell = floor_cell;
 	cell_low = (uint8_t)cell_place;
 	ram.scenery_floor_column = cell_low;
-	object->charging_scenery.floor_row = (cell_place & ~0xFFu) | (cell_low & 0xC0u);
+	object->charging_scenery.floor_row = cell_place & 0xFFC0u;
 	ram.scenery_floor_column = (ram.scenery_floor_column - 2u) & 0x3Fu;
 	floor_row = object->charging_scenery.floor_row;
 	floor_start = floor_row | ram.scenery_floor_column;

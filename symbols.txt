@@ -5386,6 +5386,34 @@ comment enemy_become_goon Turns the object into a plain goon: the goon's setup a
 # a move by the approach's 4 weights, 07D62C "LDD #$28,X; LDU #$F586; ASLA; JSR [A,U]", 07D635 "LBSR $CDE9; LBRA $CF5F"
 07D49C  func  enemy_think
 comment enemy_think An enemy's thinking state: looks at its target (every 16 frames the nearest player again, or the one the fewest go after when the nearest has its share), takes or gives back a side of it, and, on the screen with the target in one of its behaviour's ranges, may start an attack by the range's chance; otherwise runs a move its behaviour picks by chance, then checks the floor and any step to climb.
+# 07D527 (the enemy at the target's left, 07D520 "LDA #$36,X; CMPA #$40; BLS $D53B"): "LDA #$46,U; BMI $D53B" (bit 80 of
+# the target's sides_taken: this side has its enemy, so the other one), "ORA #$80; STA #$46,U", 07D534 "ANDA #$7F" (its
+# own field 37: which side it holds). It and enemy_take_right_side send the enemy to each other, once at most:
+# enemy_think only comes here with a side free (07D4FA "CMPA #$C0; BCS")
+07D527  func  enemy_take_left_side
+comment enemy_take_left_side Takes the side of its target that sets bit 80 of sides_taken, or the other one when another enemy has it.
+param enemy_take_left_side u target_player object.player
+# 07D53B: "LDA #$46,U; BITA #$40; BNE $D527" (this side has its enemy), "ORA #$40", 07D54A "ORA #$80" (its own field 37)
+07D53B  func  enemy_take_right_side
+comment enemy_take_right_side Takes the side of its target that sets bit 40 of sides_taken, or the other one when another enemy has it.
+param enemy_take_right_side u target_player object.player
+# 07D581, after the sides: "LDA #$02,U; BPL" (the target is up), 07D58D "LBSR $D115" (it is down: its side given back),
+# 07D59B "LDA #$3B,X" (the action's timer), 07D5A1-07D5D4 (on the screen, on its floor, in range, by chance), 07D5E5 the
+# attack (state 3)
+07D581  func  enemy_pick_action
+comment enemy_pick_action An enemy's action: when its target is down it gives the side back; an attack of its behaviour's, by the range's chance, when the target is in reach on the same floor; else the action it had, until its timer runs out, then one its behaviour picks.
+param enemy_pick_action u target_player object.player
+flag enemy_pick_action cy may_attack
+# 07D5FF "LDA #$3B,X; BNE $D62C" (the timer the actions set)
+07D5FF  func  enemy_go_on_moving
+comment enemy_go_on_moving No attack this time: the move it had while its timer runs, else another one.
+# 07D604 "LDU #$2A,X; LDA #$30,X; ASLA x3; LEAU A,U" (its behaviour's record by its field 30), 07D617 "SUBA B,U" (the
+# chances, from the last), 07D624 "LDA B,U; STA #$28,X" (the action)
+07D604  func  enemy_pick_move
+comment enemy_pick_move Picks a move by its behaviour's chances, then does it.
+# 07D62C "LDD #$28,X; LDU #$F586; ASLA; JSR [A,U]", "LBSR $CDE9" (the floor), "LBRA $CF5F" (a step to climb)
+07D62C  func  enemy_do_move
+comment enemy_do_move Runs the enemy's move by its step, then checks the floor and any step to climb.
 # the goon's state 3 and the vector 0785DE (95 callers): 07D63B "LDD #$16,X; CMPD #$5C,X; BEQ; LBSR $D1B0", 07D646 "LDU
 # #$38,X; LBSR $D35B", 07D64C "LDU #$F620; LDD #$28,X" (action_banks), 07D65E "LDU #$F5A2; ASLA; JSR [A,U]", 07D664
 # "LBRA $CDE9"
@@ -14105,11 +14133,40 @@ comment player_run Runs one player: when its record says it has not entered yet,
 param player_run y controls
 param player_run u player object.player
 param player_run d bit_and_number
+# 038159 (x D0 and 20 more by character), 038178 "LDA #$08; STA <$F1" (8 places to the left with a floor under them, then
+# to the right until there is one), 0381B6 (state 27, animation BB), 0381C0 "LBRA $625A"
+038159  func  player_start_drop_in
+comment player_start_drop_in Has the player come in falling from above, over the first place with a floor.
+param player_start_drop_in u player object.player
+flag player_start_drop_in s no_floor
+scoped global player_start_drop_in 48F1 entry_tries_left u8
 # 038200 "LDX #$0040; STX #$0C,U; CLR <$F3; LDA #$08", "LBSR $786D; BCS" (a wall), "CMPB <$F3; BLE; STB <$F3" (the
 # highest floor), "LEAX #$08,X", "CLRA": the place it jumps in at (0381C3-0381FD try depths B8, B0 ... then C0 on)
 038200  func  player_find_entry_floor
 comment player_find_entry_floor Checks the 8 places 8 pixels apart from x 40 at the player's depth for a way in: carry when one is a wall; the highest floor met in F3.
 param player_find_entry_floor u player object.player
+# 0381AB "LDY #$FC00; STY #$19,U; LDA #$40; STA #$09,U; LDA #$27; STA #$30,U; LDA #$BB; STA #$05,U"
+0381AB  func  player_drop_in_here
+comment player_drop_in_here Has the player fall in over the place it is at (state 27).
+param player_drop_in_here u player object.player
+param player_drop_in_here x left_in_x
+# 03822B "CLRA; LDB <$F3" (the highest floor player_find_entry_floor met), "LDX #$0E00; STX #$0F,U", state 26, animation BA
+03822B  func  player_start_jump_in
+comment player_start_jump_in Has the player come in jumping from the left.
+param player_start_jump_in u player object.player
+scoped global player_start_jump_in 48F3 entry_floor_height s8
+# 038265 "LDA #$C4; STA #$00,U; LDA #$34,U; ANDA #$FD; STA #$34,U", "LBSR $7BAD", 038280 "LDD #$0013; STD #$1C,U"
+038265  func  player_entered
+comment player_entered The player is in: its box and flags, then its state.
+param player_entered u player object.player
+param player_entered x left_in_x
+# 038286 "INC #$4F,U" (up to 0E), 038290 the state table. X is what the way here left in it: the partner the pair has
+# just been split from, at a stage's end, for the state of Homer's and a kid's attack (038B1A), which reads it then; its
+# record otherwise
+038286  func  player_run_state
+comment player_run_state Runs the player's state.
+param player_run_state u player object.player
+param player_run_state x left_in_x
 
 # ---- standing, walking, jumping ----
 # state 32 (039D51 entry 32): 0382B9 "LDX #$32,U" (the partner), "LDA #$2F,U; ORA #$2F,X; BITA #$20" (either's jump:
@@ -14119,6 +14176,18 @@ param player_find_entry_floor u player object.player
 0382B9  func  player_team_move
 comment player_team_move Two players teamed up, moving together: either one's jump starts the team jump, attack the team attack (moves 2 and 3) or a faster run that hits (moves 0 and 1); otherwise they walk by their joysticks, hitting what they touch every 16 frames.
 param player_team_move u player object.player
+# 038314 "LDD #$0413; STD #$1C,U; LDY #$7F5D": moves 0 and 1 with attack held
+038314  func  player_team_run
+comment player_team_run The team runs, hitting what it touches.
+param player_team_run x teammate object.player
+param player_team_run u player object.player
+# 038326 "LDA <$16; BITA #$0F" (a hit every 16 frames), 038342 "TST #$36,U; BPL" (whose joystick leads: both, the
+# leader's, the partner's), 03836A "ANDA #$1F; LBEQ $64D1" (nothing held: it stands)
+038326  func  player_team_walk
+comment player_team_walk The team walks, at the velocities given, by the joystick of the one that leads or of both, with a light hit every 16 frames.
+param player_team_walk x teammate object.player
+param player_team_walk y walk_velocities
+param player_team_walk u player object.player
 # state 00: 03839C "LDD #$16,U; CMPD #$5C,U; BGT" (in the air: state 03), "LDB #$2F,U; BITB #$20" (jump: 0385D5),
 # "BITB #$10" (attack: 038715), "BITB #$0F" (a new direction: 4F/50 count the quick presses), 0383C9 "LDA #$2E,U;
 # ANDA #$0F" (walk: 0383D4), 038471 standing ("INC $184C"; 38 counts the idle frames: at A0 voice 3F10, balloon 2,
@@ -14138,6 +14207,15 @@ param player_stand u player object.player
 comment player_walk Walks the player by its joystick: its x and y speeds from the velocities Y points at, its facing (and its partner's), the scroll request, and the walking animation, or the team's when teamed up.
 param player_walk u player object.player
 param player_walk y velocities velocity
+# 0384D1 "CLRW #$0F,U; CLRW #$14,U", 0384DF "TST #$35,U" (move 0: the animation goes on, 0384EC "ORA #$40"), "LDB #$E8"
+0384D1  func  player_team_stand
+comment player_team_stand The team stands: no direction held.
+param player_team_stand u player object.player
+param player_team_stand y left_in_y
+# 0384F4 "LDD #$0780; STD #$19,U", "LDD #$3300; STD #$30,U" (state 33), "LDB #$F0" (animation)
+0384F4  func  player_team_start_jump
+comment player_team_start_jump The team jumps, both together (state 33).
+param player_team_start_jump u player object.player
 # state 33: 038510 "LDA #$2E,U; ORA #$2E,X; LBSR $788B" (both joysticks), "TST #$3C,U" / "CMPA #$02" (team attack in
 # the air for moves 2-3: 0386E1), "INC #$31,U; SUBD #$0040" (gravity), "BITA #$20" (jump held) "CMPA #$03" (3 frames)
 038510  func  player_team_jump
@@ -14181,6 +14259,11 @@ param player_land u player object.player
 0386CA  func  player_set_standing
 comment player_set_standing Stops the player's y speed and sets it standing (state 00, animation 80 by what it holds).
 param player_set_standing u player object.player
+# 0386E1 "LDA #$35,U; LDX #$7DD5; LDA A,X; STA #$3C,U" (the state by the move), "LDY #$0C13; STY #$1C,U" (its blow),
+# 0386F8 "CMPX #$5C,U; BGT" (in the air: 03893B)
+0386E1  func  player_team_start_attack
+comment player_team_start_attack The team's attack, by its move: on the floor, or falling on them from a jump.
+param player_team_start_attack u player object.player
 
 # ---- attacks ----
 # 0387C4 "LDA #$09,U; ANDA #$40; STA #$2D,U" (the facing it attacks with), "LDX #$3F,U; LBEQ $686D" (nothing held: an
@@ -14258,10 +14341,12 @@ param player_set_air_move u player object.player
 03899A  func  player_set_move_stopped
 comment player_set_move_stopped Stops the player's y speed and sets the move.
 param player_set_move_stopped u player object.player
+param player_set_move_stopped y left_in_y
 # 03899D "STB #$05,U; CLRB; STD #$30,U; STB #$39,U; LDB #$01; STB #$38,U; CLR #$06,U; LBRA $6BF9"
 03899D  func  player_set_move
 comment player_set_move Sets the player's state and animation (A, B), its timer and team flag cleared, and runs the move's first frame.
 param player_set_move u player object.player
+param player_set_move y left_in_y
 # state 37 (the thrown kid, 038CA2 "LDD #$3703; STD #$30,U"): 0389B2 "LBSR $7B9B" (in the air), "TST #$2A,U" (spark),
 # "LDD #$0F,U; LBNE" (still flying), "DEC #$31,U", "EORB #$40; STB #$09,U" (turns), "STA #$0F,U" (8 either way),
 # 0389E0 "CLR #$30,U; LDA #$80; STA #$05,U"
@@ -14285,10 +14370,12 @@ param player_heave_heavy_object u player object.player
 038A69  func  player_throw_carried_4
 comment player_throw_carried_4 Throwing a carried kind-4 object: holds it by character, lets it fly at the animation's throw frame.
 param player_throw_carried_4 u player object.player
+param player_throw_carried_4 y state_handlers
 # state 05: 038A86, the same code as 038A69
 038A86  func  player_throw_carried_5
 comment player_throw_carried_5 Throwing a carried kind-5 object: the same as for kind 4.
 param player_throw_carried_5 u player object.player
+param player_throw_carried_5 y state_handlers
 # 038AA1 "LDD #$1900; LBSR $8680", "LBSR $79CA", "LDD #$11,U; STD #$11,X", "LDA #$04; STA #$02,X" (its step 04),
 # "CLRW #$3F,U", "LDY #$0400 / #$FC00; STY #$0F,X"
 038AA1  func  player_release_throw
@@ -14301,6 +14388,7 @@ param player_release_throw x held
 038ADA  func  player_throw_weapon_8
 comment player_throw_weapon_8 Throwing weapon 8: at the throw frame sound 19 and the weapon flies as the second sprite; at the end one use less, and none left drops it.
 param player_throw_weapon_8 u player object.player
+param player_throw_weapon_8 y state_handlers
 # state 06: 038B03 "LDY #$7E3B; BRA $6B53"
 038B03  func  player_swing_6
 comment player_swing_6 Swinging weapon 6.
@@ -14352,14 +14440,17 @@ param player_ground_attack u player object.player
 038BF9  func  player_attack_fall
 comment player_attack_fall Lets an attacking player fall to the floor, then ends the move when its animation does.
 param player_attack_fall u player object.player
+param player_attack_fall y left_in_y
 # 038C0B "LBSR $7BA4; LDD #$5C,U; STD #$16,U; CLR #$18,U; LBSR $7881; CLR #$3B,U"
 038C0B  func  player_attack_land
 comment player_attack_land Puts an attacking player on the floor at a stop.
 param player_attack_land u player object.player
+param player_attack_land y left_in_y
 # 038C1D "TST #$39,U; BMI $6C68" (teamed: 038C68), else 038C22
 038C1D  func  player_attack_end
 comment player_attack_end Ends an attack move when its animation does, a team's its own way.
 param player_attack_end u player object.player
+param player_attack_end y left_in_y
 # state 2F (lifting, 0387A8 "LDD #$2FBD"): 038C22 "LDA #$06,U; LSRA; LBCC" (animation end), "ORA #$2D,U" (the attack's
 # facing), then 038C3C
 038C22  func  player_end_on_animation
@@ -14545,6 +14636,19 @@ param player_team_resume u player object.player
 0391D0  func  player_team_together
 comment player_team_together Moving together (state 32) on the floor: the partner follows; when the 480 frames run out the pair splits (a Marge-and-kid pair attacks first).
 param player_team_together u player object.player
+# 0391EB "STB <$F2" (B: the first of the states' animations), 0391FB "LDA A,Y; BMI" (by the move and the character: below
+# 0 it stays as it is), then player_team_go_on
+0391EB  func  player_team_set_animation
+comment player_team_set_animation The team's animation, from the first of its state's, the move and the character; then player_team_go_on.
+param player_team_set_animation u player object.player
+param player_team_set_animation d animation_base
+# 039205 "LBSR $7A6E" (the partner follows), 03920E "TST <$58" (the shadow of one or the other), 03921D "DECW #$28,U"
+# (the team's 480 frames), 039226 "CMPA #$02; LBEQ $66E1". That attack comes back here through player_team_set_animation
+# once only: the count, 0 then, is FFFF the second time, and it returns
+039205  func  player_team_go_on
+comment player_team_go_on The end of a team's frame: the partner follows, the shadow is one of the two's by chance; when the 480 frames run out the pair splits, but for move 2, which attacks first.
+param player_team_go_on u player object.player
+param player_team_go_on y left_in_y
 # 039242 (B: the animation) "LDX #$3F,U; BNE" (holding nothing: as it is), "LDA #$40,U; SUBA #$03; ASLA x3; ADDB" (a
 # weapon's animations), 03926B Homer with the kind-04 object (B + 61), 039292 "LDA #$04,X; SUBA #$03" (a carried
 # object's), 0392BA "LEAY A,Y; LDB ,Y+" (where it holds it, by character), "EORB #$34,U" (it bobs), "LBSR $79E3"
@@ -15083,6 +15187,29 @@ param stage_8_boss_fight x boss
 03A37F  func  stage_8_boss_phase_1
 comment stage_8_boss_phase_1 Its first phase: walks toward the nearest player or a random way, laughs now and then or when a player is down, and stops to throw bombs, again and again by chance.
 param stage_8_boss_phase_1 x boss
+# 03A3A4 "LDA #$38,X; BITA #$01" (to the nearest player, or a random way), 03A3BD (the speed by the players), 03A3C4
+# "LBSR $696E" (it faces the way it goes), 03A3CA (twice as fast across)
+03A3A4  func  stage_8_boss_choose_way
+comment stage_8_boss_choose_way Walks a new way, to the nearest player or at random, faster with more players.
+param stage_8_boss_choose_way x boss
+param stage_8_boss_choose_way u target_player object
+# 03A3D0 "DEC #$2F,X; LBEQ $6672; LBRA $6660"
+03A3D0  func  stage_8_boss_walk_on
+comment stage_8_boss_walk_on Goes on walking: laughs when its time is up, or, every 120 frames, when a player is down.
+param stage_8_boss_walk_on x boss
+param stage_8_boss_walk_on u target_player object
+# 03A3D9 "LDA <$58; CMPA #$C0; BHI $63EF", 03A3E0 "LBSR $6991; CMPD #$00C0; BLE $63EF": 03A3E8 "LDB #$0C" (running),
+# 03A3EF "LDB #$0B" (standing, toward the nearest player)
+03A3D9  func  stage_8_boss_choose_throw
+comment stage_8_boss_choose_throw Throws its bombs: running when it goes fast, 3 times in 4, else standing, turned to the nearest player.
+param stage_8_boss_choose_throw x boss
+param stage_8_boss_choose_throw u target_player object
+# 03A3F7 "LDA #$56; STA #$32,X", 03A402 "CMPA <$58; LBGE $6626" (enough), 03A40A "INC #$33,X; ... CMPA #$03" (four
+# throws one after the other at most), 03A414 "LDA #$01; STA #$32,X" (the next frame's DEC throws again)
+03A3F7  func  stage_8_boss_wait_to_throw
+comment stage_8_boss_wait_to_throw After a throw is started: 86 frames until the next one, or it throws again at once by chance, four in a row at most.
+param stage_8_boss_wait_to_throw x boss
+param stage_8_boss_wait_to_throw u target_player object
 # states 0B, 0C: 03A422 "BITA #$02; ... LDY #$7AA9; LDA A,Y; STA <$F0; LBSR $6925" (stage_8_boss_bombs_by_players),
 # "LSRA; LBCC $6626" (animation end: 03A5D1)
 03A422  func  stage_8_boss_throw
@@ -15935,7 +16062,7 @@ local burns_robot_place_part 03B533 y setup part
 03D033  file  objects/hurry_up    # the HURRY UP's states
 03D1C0  file  bosses/stage_3_boss    # stage 3's bosses' states
 03D702  file  objects/marge_cloud    # the F9 objects' states
-03DC23  file  objects/scripted_object    # the scripted object's commands
+03DC18  file  objects/scripted_object    # the scripted object's script and its commands
 03E000  file  scenes/story_scenes    # the stages' story scenes and events, the story actors' types
 03E03F  file  players/second_sprite    # each player's second sprite (balloons, thrown things)
 03E042  file  scenes/story_scenes    # (the story scenes)
@@ -16344,6 +16471,10 @@ scoped object scripted_object 42 wait_x u16
 # accelerations, zoom and floor each frame; 03DC1B "LDA ,Y+; ASLA; LDU #$7FAA; JMP [A,U]"
 03C015  func  scripted_object
 comment scripted_object Runs a scripted object: moves it, then runs its script's commands until one waits
+# 03DC18 "LDY #$32,X", then 03DC1B "LDA ,Y+; ASLA; LDU #$7FAA; JMP [A,U]", where the commands that wait for nothing come
+# back
+03DC18  func  scripted_object_run_script
+comment scripted_object_run_script Runs the object's script from where it was, command by command until one waits.
 # command 00 (03DC23 "STA #$09,X")
 03DC23  func  scripted_object_set_attributes
 comment scripted_object_set_attributes Command 00: its sprite attributes (field 09)
@@ -20585,12 +20716,9 @@ scoped global player_find_entry_floor 48F3 entry_floor_height s8
 # #$05,U"; the routine every team state runs); the team's attack, either player's attack press (038352 "ORA #$2F,X; ANDA
 # #$10; STA <$F0", 038367 "ORA <$F0")
 scoped global player_team 48F2 team_animation_base u8
-scoped global player_team_move 48F2 team_animation_base u8
-scoped global player_team_move 48F0 team_attack_pressed u8
-scoped global player_attack_end 48F2 team_animation_base u8
+scoped global player_team_walk 48F0 team_attack_pressed u8
 # the player's facing from its velocity (0383E0 "ANDA #$40; STA <$F3", 0383EA "ORA <$F3; STA #$09,U", its partner's
-# 0383FD), and the team's animation
-scoped global player_walk 48F2 team_animation_base u8
+# 0383FD)
 scoped global player_walk 48F3 walk_facing u8
 # the priority bits of the floor the player is checked against (player_floor_against_height 039798 "ANDA #$30; STA
 # <$F2"), which player_check_motion puts in its attributes (039853 "ORA <$F2; STA #$09,U"); the farthest x the player
@@ -23335,8 +23463,8 @@ local scripted_object 03DBF0 a landing_z_high
 local scripted_object 03DBF0 b landing_z_low
 # 03DC18 "LDY #$32,X", 03DC1B "LDA ,Y+; ASLA; LDU #$7FAA; JMP [A,U]": the script's cursor, the next command's byte,
 # and the commands' handlers (each command ends in the same three instructions, 03DC28 "LBRA $7C1B")
-local scripted_object 03DC1B,03DC21 y script_cursor
-local scripted_object 03DC1E,03DC21 u command_handlers
+local scripted_object_run_script 03DC1B,03DC21 y script_cursor
+local scripted_object_run_script 03DC1E,03DC21 u command_handlers
 # the commands: each reads its operands at the cursor ("LDA ,Y+", "LDD ,Y++") and runs the next command
 local scripted_object_set_attributes 03DC1B,03DC21,03DC23 y script_cursor
 local scripted_object_set_attributes 03DC1E,03DC21 u command_handlers
@@ -23814,15 +23942,19 @@ param stage_8_boss_throw_bombs d bomb_count
 # 03A362 "LDY #$7A94; LBSR $620E": its hit box record
 local stage_8_boss_opening_throw 03A362 y box
 # 03A3AB "LBSR $8620" / 03A3F4 "LBSR $623C": the nearest player, which it walks at or faces
-local stage_8_boss_phase_1 03A3AB,03A3F4 u target_player object
+local stage_8_boss_choose_way 03A3AB u target_player object
+local stage_8_boss_choose_throw 03A3F4 u target_player object
 # 03A395 / 03A3E0 "LBSR $6991; CMPD #$00C0": its speed (stage_8_boss_speed)
-local stage_8_boss_phase_1 03A395,03A3E0 d speed
-local stage_8_boss_phase_1 03A395,03A3E0 a speed_high
-local stage_8_boss_phase_1 03A395,03A3E0 b speed_low
+local stage_8_boss_phase_1 03A395 d speed
+local stage_8_boss_choose_throw 03A3E0 d speed
+local stage_8_boss_phase_1 03A395 a speed_high
+local stage_8_boss_choose_throw 03A3E0 a speed_high
+local stage_8_boss_phase_1 03A395 b speed_low
+local stage_8_boss_choose_throw 03A3E0 b speed_low
 # 03A3A4 "LDA #$38,X" (its random byte), 03A3AE "LBSR $861D" (the direction to the nearest player), 03A3B3 "ANDA #$FC";
 # 03A3B5 "PUSHS A" ... 03A3C1 "LBSR $8617": the direction it walks in
-local stage_8_boss_phase_1 03A3A4,03A3AE,03A3B3 a angle
-local stage_8_boss_phase_1 03A3AE d direction
+local stage_8_boss_choose_way 03A3A4,03A3AE,03A3B3 a angle
+local stage_8_boss_choose_way 03A3AE d direction
 # 03A422 "LDA #$06,X; BITA #$02; ... LSRA": its animation flags (bit 1 the throw frame, bit 0 its end)
 local stage_8_boss_throw 03A422 a animation_bits
 # 03A429-03A431 "LDA <$57; LDY #$7AA9; LDA A,Y; STA <$F0": the bombs it throws, by the players
@@ -24043,9 +24175,11 @@ local unused_enemy_run_action 07D487 a action
 local unused_enemy_run_action 07D496 u action_handlers
 local unused_enemy_run_action 07D499 d action_offset
 # 07D5D7/07D612 "LDB #$04 ... DECB": the behaviour's choice (4 down to 0) the random number falls on
-local enemy_think 07D5D7,07D5E0,07D612,07D61B,07D620 b choice
+local enemy_pick_action 07D5D7,07D5E0 b choice
+local enemy_pick_move 07D612,07D61B,07D620 b choice
 # 07D62B "LDD #$28,X; LDU #$F586; ASLA; JSR [A,U]": B, the move's step (field 29), handed to the move
-local enemy_think 07D633 d step
+local enemy_do_move 07D633 d step
+local enemy_do_move 07D62C d step
 # 07D64F "LDD #$28,X": the attack (field 28) by which action_banks gives the bank and 07D661 "ASLA" the handler's
 # offset; B its step (field 29) handed to the attack; 07D65E "LDU #$F5A2" the attacks' handlers
 local enemy_attack 07D64F,07D661 a attack
@@ -24833,9 +24967,9 @@ local player_run_all 038096 u held_object object
 local player_run 03810C,038113 x cursor
 local player_run 03810F,038113 u bytes_left
 # 03817F / 0381A5 "LBSR $863B" (vector_floor_ahead): the floor cell where the player's speeds take it
-local player_run 03817F,0381A5 d floor_cell
+local player_start_drop_in 03817F,0381A5 d floor_cell
 # 038295 "LDY #$7D51; ... JSR [A,Y]": the player states' handlers, by its state (field 30 of the second sprite)
-local player_run 038295 y state_handlers
+local player_run_state 038295 y state_handlers
 # 03820E "LBSR player_floor_at_next_place": the floor's height there, the highest kept in 48F3
 local player_find_entry_floor 03820E d floor_height
 # player_next_state_at_animation_end / player_land_at_animation_end: U is an object (06 animation flags, 30 parameter, 00 flags)
@@ -26268,6 +26402,7 @@ param set_speeds_from_direction d heading
 param set_walk_speeds_from_direction d heading
 local scaled_sine 07CCA0 u quarter_wave
 local walk_sine 07CCC0 u quarter_wave
+local walk_sine entry d sine
 local scaled_sine_from_table 07CCA3 a direction
 local scaled_sine_from_table 07CCA6,07CCB0 a quarter_angle
 local scaled_sine_from_table 07CCB1 a sine
@@ -28580,8 +28715,8 @@ local find_layer_column 07C607 t6 cell_offset
 local find_layer_column 07C60C t8 column_scroll_x
 local find_layer_column 07C60F t10 column_edge_x
 # A the edge's y's high byte (07C5FA "LDD [#$04,X]", 07C600 "ADDD [#$0E,X]", 07C603 "ASRA")
-# what it hands back: A the edge's x's high byte (the map's strip), B the tile column in the block (07C60C-07C615)
-local find_layer_column 07C617 d strip_and_block_column
+# what it hands back: B the tile column in the block (07C60C-07C615); nothing reads A, the edge's x's high byte
+local find_layer_column 07C617 d block_column
 # find_layer_row: the layer's x scroll (07C623 "LDD [#$02,X]"), the row's place in the tile RAM (07C63C "LDA #$40;
 # MUL") plus the column (07C63F "ADDD <$F0"), the scene (07C64F "LDA <$75"), the x scroll for the strip (07C678 "LDD
 # [#$02,X]; ASLA"), the next strip's address (07C685 "LDD A,Y" with 07C683 "ADDA #$02"), less this one's (07C687 "SUBD
@@ -28603,8 +28738,9 @@ local find_layer_row 07C6AB t6 cell_offset
 local find_layer_row 07C6B0 t8 row_scroll_y
 local find_layer_row 07C6B3 t10 row_view_y
 local find_layer_row 07C6B6 t10 row_edge_y
-# what it hands back: A the edge's y's high byte, B the tile row in the block x 4 (07C6B9 "LSRB; ANDB #$0C")
-local find_layer_row 07C6BC d strip_and_block_row
+# what it hands back: B the tile row in the block x 4 (07C6B9 "LSRB; ANDB #$0C"); nothing reads A, the edge's y's high
+# byte
+local find_layer_row 07C6BC d block_row
 # draw_block_column / draw_block_row: X the block (07C6C2 / 07C6DF "LDB ,X++": its colour), its tile cells (07C6E3
 # "LDA ,X+"), U the tile RAM place written (07C6E9 "STA ,U+"), the cells left before the decrement (07C6D4 / 07C6EB
 # "DEC <$A3")
@@ -30031,7 +30167,7 @@ local scripted_object 03DBD9 t5 current_x
 # 03DBE3 "LDB #$3C,X; BMI", 03DBF0 "SEX; CMPD #$16,X; BLT; STD #$16,X": the floor it lands on, as a height
 local scripted_object 03DBF0 t1 landing_z
 # 03DC18 "LDY #$32,X", 03DC1B "LDA ,Y+; ASLA; LDU #$7FAA; JMP [A,U]": the script's next command byte
-local scripted_object 03DC1B t1 command_place
+local scripted_object_run_script 03DC1B t1 command_place
 # 03DC23 "LDA ,Y+; STA #$09,X; LBRA $7C1B": the operand, then the next command (03DC1B "LDA ,Y+")
 local scripted_object_set_attributes 03DC23 t1 operand_place
 local scripted_object_set_attributes 03DC1B t1 command_place script_command
@@ -30428,9 +30564,9 @@ param unused_stage_8_boss_shade_by_players y piece_health_by_players gauge_healt
 # 03A2C1 "LDD <$58; STD $1852": the random number and the byte after it, the bombs' shared random seed
 local stage_8_boss_start 03A2C1 t4 random_word
 # 03A3A4 "LDA #$38,X; BITA #$01": the high byte of its own random seed (field 38)
-local stage_8_boss_phase_1 03A3A4 t3 random_high
+local stage_8_boss_choose_way 03A3A4 t3 random_high
 # 03A3C7 "LDD #$0F,X; ADDD #$0F,X; STD #$0F,X": the x speed doubled
-local stage_8_boss_phase_1 03A3CA t7 doubled_x_speed
+local stage_8_boss_choose_way 03A3CA t7 doubled_x_speed
 # 03A45A "LBSR $863B" (vector_floor_ahead: the cell's value in A), 03A45D "TSTA; PULLS A; BPL": a wall ahead turns it
 local stage_8_boss_phase_2 03A45A a cell_ahead
 local stage_8_boss_phase_2 03A45D t1 tested_cell
@@ -30865,36 +31001,38 @@ local enemy_think 07D4CD t3 old_attackers
 # 07D542 "ORA #$40": the side the enemy takes (C "a = t8; ... mem_write8(target_player + 0x46u, a | 0x40u)")
 local enemy_think 07D4F7 t3 taken_sides
 local enemy_think 07D574 t3 taken_sides
-local enemy_think 07D527 t3 taken_sides
-local enemy_think 07D53B t3 taken_sides
-local enemy_think 07D527,07D53B a sides
+local enemy_take_left_side 07D527 t3 taken_sides
+local enemy_take_right_side 07D53B t3 taken_sides
+local enemy_take_left_side 07D527 a sides
+local enemy_take_right_side 07D53B a sides
 # 07D581 / 07D5A7 "LDA #$02,U; BPL" (the target's state: negative when it is hit or down)
-local enemy_think 07D581 t3 target_state
-local enemy_think 07D5A7 t3 target_state
+local enemy_pick_action 07D581 t3 target_state
+local enemy_pick_action 07D5A7 t3 target_state
 # 07D5AC "LDD #$5C,U", 07D5AF "SUBD #$5C,X", 07D5B2 "ABSD; CMPD #$0020": the target's floor not more than 20 from the
 # enemy's
-local enemy_think 07D5AC t5 target_floor
-local enemy_think 07D5AF t7 floor_difference
-local enemy_think 07D5B2 t1 floor_difference
-local enemy_think 07D5B2 t3 floor_distance
+local enemy_pick_action 07D5AC t5 target_floor
+local enemy_pick_action 07D5AF t7 floor_difference
+local enemy_pick_action 07D5B2 t1 floor_difference
+local enemy_pick_action 07D5B2 t3 floor_distance
 # 07D5C0 "LDU #$2A,X; LEAU #$28,U": its behaviour's attack ranges; 07D5C6 "LBSR $D3D7" (enemy_find_attack_range: the
 # range found, with its chance in A: 07D406 "LDA #$03,U"); 07D5D9 "LEAU #$07,U" (its chances), 07D5E5 "LEAU
 # #$-04,U" (its actions, 07D5E8 "LDA B,U; STA #$28,X")
-local enemy_think 07D5C6 a attack_chance
+local enemy_pick_action 07D5C6 a attack_chance
 # 07D5CD / 07D5D4 / 07D60F "LBSR $D34F" (enemy_random), 07D5DC / 07D617 "SUBA B,U" each choice's chance off it until
 # it goes below 0 (C "t17 = a; a = t17 - t16; if (t17 < t16)"); 07D5E0 / 07D61B "DECB; BNE" the choices left
-local enemy_think 07D5CD,07D5D4,07D5DC,07D60F,07D617 a roll
-local enemy_think 07D5DC t2 action_chance
-local enemy_think 07D5DC t3 remaining_roll
-local enemy_think 07D5E0 t1 choices_left
-local enemy_think 07D617 t2 action_chance
-local enemy_think 07D617 t3 remaining_roll
-local enemy_think 07D61B t1 choices_left
+local enemy_pick_action 07D5CD,07D5D4,07D5DC a roll
+local enemy_pick_move 07D60F,07D617 a roll
+local enemy_pick_action 07D5DC t2 action_chance
+local enemy_pick_action 07D5DC t3 remaining_roll
+local enemy_pick_action 07D5E0 t1 choices_left
+local enemy_pick_move 07D617 t2 action_chance
+local enemy_pick_move 07D617 t3 remaining_roll
+local enemy_pick_move 07D61B t1 choices_left
 # 07D604 "LDU #$2A,X", 07D607 "LDA #$30,X; ASLA x3", 07D60D "LEAU A,U": its behaviour's record for its state (8
 # bytes: chances from 4, actions from 1), 07D614 "LEAU #$03,U"
 # 07D62C "LDD #$28,X", 07D62F "LDU #$F586" (enemy_think_actions), "ASLA; JSR [A,U]": the action's handlers
-local enemy_think 07D62F u action_handlers
-local enemy_think 07D632 a action_offset
+local enemy_do_move 07D62F u action_handlers
+local enemy_do_move 07D632 a action_offset
 # 07D66E "JSR [A,U]" (what the reaction's step leaves in U), 07D675 "LBRA $CDE9" (check_floor)
 local enemy_hit_reaction 07D66E,07D675 u step_handlers
 # done: enemies/enemy_states.c
@@ -31373,8 +31511,8 @@ local player_continue_countdown 07B86E y countdown_digits player_counters
 param player_run x record player_values
 local player_run 03812B x record player_values
 local player_run 0380E2 x partner_object object.player
-local player_run 03817D,0381A3 x entering_player object
-local player_run 03824A x entry_speed
+local player_start_drop_in 03817D,0381A3 x entering_player object
+local player_start_jump_in 03824A x entry_speed
 # 038003 "CLR $184C", 038007 "CLR $184D", 038076 "CLR $184E" (a clear reads first: the counts of the last frame,
 # unused), 03807A "TST $184B" (the stage over), 038080 "LDA $184C" then "CMPA #$04" (the players standing idle)
 local player_run_all 038003 t1 last_idle_players
@@ -31402,21 +31540,21 @@ local player_run 038112 a clear_value
 # 03814E "LDA <$67" then "CMPA #$04" (the scene: 4 and 0B drop the player in from above)
 local player_run 03814E a scene_number
 # 038159 "LDB #$04,U", "ASLB" x5, 038161 "SEX", 038162 "ADDD #$00D0": its kind times 32 plus D0, the x it drops in at (kept in 1858)
-local player_run 038161 t1 kind_offset
-local player_run 038162 t2 drop_x
-local player_run 038162 a drop_x_high
-local player_run 038162 b drop_x_low
+local player_start_drop_in 038161 t1 kind_offset
+local player_start_drop_in 038162 t2 drop_x
+local player_start_drop_in 038162 a drop_x_high
+local player_start_drop_in 038162 b drop_x_low
 # 03817F / 0381A5 "LBSR $863B" (vector_floor_ahead), 038182 "INCA": the floor ahead, FF none
-local player_run 03817F,0381A5 a floor_value
+local player_start_drop_in 03817F,0381A5 a floor_value
 # 038185 / 03819A "LDD #$0C,U", 038188 "SUBD #$0010" / 03819D "ADDD #$0010": 16 pixels on, 038193 "LDX $1858" the
 # first x tried
-local player_run 038185 t5 player_x
-local player_run 038188 t2 moved_x
-local player_run 03819A t5 player_x
-local player_run 03819D t2 moved_x
-local player_run 038193 t3 first_drop_x
+local player_start_drop_in 038185 t5 player_x
+local player_start_drop_in 038188 t2 moved_x
+local player_start_drop_in 03819A t5 player_x
+local player_start_drop_in 03819D t2 moved_x
+local player_start_drop_in 038193 t3 first_drop_x
 # 03818E / 0381DB / 0381F8 "DEC <$F1" then "BNE": the tries left
-local player_run 03818E t2 tries_before
+local player_start_drop_in 03818E t2 tries_before
 local player_run 0381DB t2 tries_before
 local player_run 0381F8 t2 tries_before
 # 0381D2 / 0381EF "LDY #$11,U", 8 nearer or farther each try
@@ -31424,9 +31562,9 @@ local player_run 0381D2 t5 player_y
 local player_run 0381EF t5 player_y
 # 03822F "ADDD #$0020; STD #$16,U": 20 above the highest floor met; 03823B-038244 its kind times 32 less 10, the x it
 # jumps in from
-local player_run 03822F t2 entry_z
-local player_run 038243 t1 kind_offset
-local player_run 038244 t2 entry_x
+local player_start_jump_in 03822F t2 entry_z
+local player_start_jump_in 038243 t1 kind_offset
+local player_start_jump_in 038244 t2 entry_x
 # 03821B "LDX #$0C,U; LEAX #$08,X": 8 pixels on each place; "DEC <$F2" the places left
 local player_find_entry_floor 03821B t5 player_x
 local player_find_entry_floor 038224 t2 places_before
@@ -31764,14 +31902,13 @@ local player_second_sprite_balloon 03ECDB t5 speaker_y
 # controls (2E) and newly pressed controls (2F), which 0382D3 "ORA #$2F,X", 038347 "LDA #$2E,U" / 03834A "ORA
 # #$2E,X", 03852B / 03857B "ORB #$2F,X", 039181 "ORA #$2F,X" read (the C reads them as target_dy). Replaces the
 # lines typed "object" above
-local player_team_move 0382B9,039205 x teammate object.player
-local player_walk 0383F5,03844C,039205 x teammate object.player
-local player_team_jump 038510,039205 x teammate object.player
-local player_team_start_fall 039205 x teammate object.player
-local player_team_fall 038560,039205 x teammate object.player
-local player_attack_end 038C9F,039205 x teammate object.player
-local player_team_ready 03916D,039205 x teammate object.player
-local player_team_together 039205 x teammate object.player
+local player_team_move 0382B9 x teammate object.player
+local player_team_go_on 039205 x teammate object.player
+local player_walk 0383F5,03844C x teammate object.player
+local player_team_jump 038510 x teammate object.player
+local player_team_fall 038560 x teammate object.player
+local player_attack_end 038C9F x teammate object.player
+local player_team_ready 03916D x teammate object.player
 # 0391C1 "LDX #$32,U", 0391CA "STY #$28,X": the partner's action word too (C "mem_write16(partner + 0x28u, 0x1E0u)")
 local player_team_start 0391C1 x teammate object.player
 # the end the team states share: 0386E7 "LDX #$7DD5", 0386EA "LDA A,X" (team_move_attack_states, into field 3C),
@@ -31779,51 +31916,24 @@ local player_team_start 0391C1 x teammate object.player
 # 0391EE "LDY #$7E3D" (team_move_animation_offsets), 0391FB "LDA A,Y" (the animation's offset by the move and the
 # character, negative none), 03920B "LDA #$04,X" / 039213 "LDA #$04,U" (the kind whose player number goes into
 # field 5B: 039216 "ASLA" x4, 03921A "STA #$5B,U")
-local player_team_move 038703,03870A b animation_base
-local player_walk 038703,03870A b animation_base
-local player_team_jump 038703,03870A b animation_base
-local player_team_start_fall 038703,03870A b animation_base
-local player_team_fall 038703,03870A b animation_base
-local player_attack_end 038703,03870A b animation_base
-local player_team_ready 038703,03870A b animation_base
-local player_team_together 038703,03870A b animation_base
-local player_team_move 0391EE y animation_offsets
-local player_walk 0391EE y animation_offsets
-local player_team_jump 0391EE y animation_offsets
-local player_team_start_fall 0391EE y animation_offsets
-local player_team_fall 0391EE y animation_offsets
-local player_attack_end 0391EE y animation_offsets
-local player_team_ready 0391EE y animation_offsets
-local player_team_together 0391EE y animation_offsets
-local player_team_move 0391FB a animation_offset
-local player_walk 0391FB a animation_offset
-local player_team_jump 0391FB a animation_offset
-local player_team_start_fall 0391FB a animation_offset
-local player_team_fall 0391FB a animation_offset
-local player_attack_end 0391FB a animation_offset
-local player_team_ready 0391FB a animation_offset
-local player_team_together 0391FB a animation_offset
-local player_team_move 0391FB t2 animation_offset
-local player_walk 0391FB t2 animation_offset
-local player_team_jump 0391FB t2 animation_offset
-local player_team_start_fall 0391FB t2 animation_offset
-local player_team_fall 0391FB t2 animation_offset
-local player_attack_end 0391FB t2 animation_offset
-local player_team_ready 0391FB t2 animation_offset
-local player_team_together 0391FB t2 animation_offset
-local player_team_move 03920B,039213 a owner_kind
-local player_walk 03920B,039213 a owner_kind
-local player_team_jump 03920B,039213 a owner_kind
-local player_team_start_fall 03920B,039213 a owner_kind
-local player_team_fall 03920B,039213 a owner_kind
-local player_attack_end 03920B,039213 a owner_kind
-local player_team_ready 03920B,039213 a owner_kind
-local player_team_together 03920B,039213 a owner_kind
+local player_team_start_attack 038703,03870A b animation_base
+local player_team_start_attack 038703,03870A,03870C d animation_base
+local player_team_set_animation 0391EE y animation_offsets
+local player_team_set_animation 0391FB a animation_offset
+local player_team_set_animation 0391FB t2 animation_offset
+local player_team_go_on 03920B,039213 a owner_kind
 # the other animation bases: 03855B "LDB #$F4", 0391BD "LDB #$E4", 0391E9 "LDB #$EC", 0384E4 / 03850B (E8, F0)
 local player_team_start_fall 03855B b animation_base
+local player_team_start_fall 03855B d animation_base
 local player_team_ready 0391BD b animation_base
+local player_team_ready 0391BD d animation_base
+param player_team_ready y state_handlers
 local player_team_together 0391E9 b animation_base
-local player_team_move 0384E4,03850B b animation_base
+local player_team_together 0391E9 d animation_base
+local player_team_stand 0384E4 b animation_base
+local player_team_start_jump 03850B b animation_base
+local player_team_stand 0384E4 d animation_base
+local player_team_start_jump 03850B d animation_base
 # player_team_move: 0382BC "LDD #$16,U" (z, against the floor), 0382D0 "LDA #$2F,U", 0382D3 "ORA #$2F,X" (either's
 # newly pressed controls), 038302 "LDA #$2F,X" / 038352 "ORA #$2F,X" (the partner's), 0382E5 "LDA #$35,U" (the team move),
 # 03830E "LDD #$3F2A" / 038309 "LDD #$3F2B", 038311 "LBSR $8680" (the voice), 038314 "LDD #$0413" / 03832D "LDD
@@ -31832,19 +31942,23 @@ local player_team_move 0384E4,03850B b animation_base
 local player_team_move 0382BC b z_low
 local player_team_move 0382D3 t3 partner_pressed
 local player_team_move 038302 t3 partner_pressed
-local player_team_move 038352 t3 partner_pressed
+local player_team_walk 038352 t3 partner_pressed
 local player_team_move 0382D3 a pressed_either
 local player_team_move 0382E5 a move_number
 local player_team_move 038309,03830E a voice_high
 local player_team_move 038309,03830E b voice_low
+local player_team_move 038309,03830E d voice_low
 local player_team_move 038311 d voice_command
-local player_team_move 038314,03832D b attack_kind
-local player_team_move 0382DE,03831A,038340 y walk_velocities
-local player_team_move 03833A y spark_height
+local player_team_run 038314 b attack_kind
+local player_team_walk 03832D b attack_kind
+local player_team_move 0382DE y walk_velocities
+local player_team_run 03831A y walk_velocities
+local player_team_walk 038340 y walk_velocities
+local player_team_walk 03833A y spark_height
 # 038347-038367 the controls (either's, 03834A "ORA #$2E,X"), 03836A "ANDA #$1F" (a direction or attack), 038374 /
 # 03837C the partner's and the player's joystick (038377 / 03837F "ANDA #$0F")
-local player_team_move 03834A,03835A,038362,038367,03836A a walk_controls
-local player_team_move 03836A t2 walk_controls
+local player_team_walk 03834A,03835A,038362,038367,03836A a walk_controls
+local player_team_walk 03836A t2 walk_controls
 local player_team_move 038377,03837F a joystick_bits
 local player_team_move 038377 t2 partner_joystick
 local player_team_move 03837F t2 own_joystick
@@ -34220,15 +34334,15 @@ param player_struggle x holder object.grabber
 elements behaviour_chance u8
 elements behaviour_action u8
 # replaces: local enemy_think 07D5C3,07D5C6,07D5D9,07D5E5 u range
-local enemy_think 07D5C3,07D5C6 u range
+local enemy_pick_action 07D5C3,07D5C6 u range
 # (with the line above)
-local enemy_think 07D5D9 u range_chances behaviour_chance
-local enemy_think 07D5E5 u range_actions behaviour_action
+local enemy_pick_action 07D5D9 u range_chances behaviour_chance
+local enemy_pick_action 07D5E5 u range_actions behaviour_action
 # replaces: local enemy_think 07D60D,07D614 u state_record
-local enemy_think 07D60D u state_record
+local enemy_pick_move 07D60D u state_record
 # (with the line above)
-local enemy_think 07D614 u state_chances behaviour_chance
-local enemy_think 07D621 u state_actions behaviour_action
+local enemy_pick_move 07D614 u state_chances behaviour_chance
+local enemy_pick_move 07D621 u state_actions behaviour_action
 
 # ======== corrections ========
 
@@ -34299,21 +34413,14 @@ field object 59 sprites u16 sprite_entry
 # replaces: 039DD5  table  team_move_attack_lengths[4]  u8
 039DD5  table  team_move_attack_states[4]  u8
 # replaces: local player_team_move 0386EA a attack_length
-local player_team_move 0386EA a attack_state
+local player_team_start_attack 0386EA a attack_state
 # replaces: local player_walk 0386EA a attack_length
-local player_walk 0386EA a attack_state
 # replaces: local player_team_jump 0386EA a attack_length
-local player_team_jump 0386EA a attack_state
 # replaces: local player_team_start_fall 0386EA a attack_length
-local player_team_start_fall 0386EA a attack_state
 # replaces: local player_team_fall 0386EA a attack_length
-local player_team_fall 0386EA a attack_state
 # replaces: local player_attack_end 0386EA a attack_length
-local player_attack_end 0386EA a attack_state
 # replaces: local player_team_ready 0386EA a attack_length
-local player_team_ready 0386EA a attack_state
 # replaces: local player_team_together 0386EA a attack_length
-local player_team_together 0386EA a attack_state
 
 # ---- stage 8's reunion: where each walker stops ----
 # stage_8_end_reunion 024FDC "STD <$FC" (FFE0), 025052-025058 / 0250CF, 025144 (20 more each) into the walker's 2B
@@ -35838,11 +35945,11 @@ local enemy_line_up_in_depth 07DA35 t3 depth_walk_speed
 
 # ---- src/enemies/enemy_states.c ----
 # 07D5AC "LDD #$5C,U; SUBD #$5C,X", 07D5B2 "ABSD; CMPD #$0020": the target's floor minus the enemy's
-local enemy_think 07D5B2 t1 floor_gap
+local enemy_pick_action 07D5B2 t1 floor_gap
 # 07D617 "SUBA B,U; BCS": the roll before this choice's chance comes off it (the state's choice of an action)
-local enemy_think 07D617 t3 roll_before
+local enemy_pick_move 07D617 t3 roll_before
 # 07D61B "DECB; BNE": the choice before it counts down
-local enemy_think 07D61B t1 choice_before
+local enemy_pick_move 07D61B t1 choice_before
 # done: src/enemies/enemy_states.c
 
 # ---- src/enemies/enemy_targets.c ----
@@ -36033,13 +36140,13 @@ local player_run 0381EF t5 tried_y
 # 0381F8 "DEC <$F1; BNE" (entry_tries_left): the tries before this one (the second search, 9 rows)
 local player_run 0381F8 t2 second_tries_before
 # 038159 "LDB #$04,U; ASLB" x5, 038161 "SEX; ADDD #$00D0": the kind times 20 (signed), the drop's x offset
-local player_run 038161 t1 drop_offset
+local player_start_drop_in 038161 t1 drop_offset
 # 03818E "DEC <$F1; BNE": the tries before this one (the drop's search, 8 columns)
-local player_run 03818E t2 drop_tries_before
+local player_start_drop_in 03818E t2 drop_tries_before
 # 03819A "LDD #$0C,U": the x being scanned for a floor
-local player_run 03819A t5 scan_x
+local player_start_drop_in 03819A t5 scan_x
 # 03819D "ADDD #$0010; STD #$0C,U": the next x to scan
-local player_run 03819D t2 next_scan_x
+local player_start_drop_in 03819D t2 next_scan_x
 # 07B75C "LDA [,X]" (the player's pressed buttons), 07B75E "ANDA #$B0; LBEQ": the start buttons pressed
 local player_join 07B75E t2 start_buttons
 # 07B763 "LDD <$37; SUBD #$0001; STD <$37" (credits)
@@ -36070,16 +36177,9 @@ local player_second_sprite_fall 03EBBB t5 second_sprite_x
 # ---- src/players/states.c ----
 # 0391EE "LDY #$7E3D" (team_move_animation_offsets), 0391FB "LDA A,Y; BMI" (by the move and the character): the
 # table's entry, negative for none (the same shared end in each team state)
-local player_team_move 0391FB t2 animation_entry
-local player_walk 0391FB t2 animation_entry
-local player_team_jump 0391FB t2 animation_entry
-local player_team_start_fall 0391FB t2 animation_entry
-local player_team_fall 0391FB t2 animation_entry
-local player_attack_end 0391FB t2 animation_entry
-local player_team_ready 0391FB t2 animation_entry
-local player_team_together 0391FB t2 animation_entry
+local player_team_set_animation 0391FB t2 animation_entry
 # 038365 "ANDA #$EF; ORA <$F0" (the joystick and the attack bit), 03836A "ANDA #$1F; LBEQ"
-local player_team_move 03836A t2 active_controls
+local player_team_walk 03836A t2 active_controls
 # 0385EA "LDA #$40,U" (the weapon held), 0385ED "LDB #$80", 0385EF "PUSHS D; PULLS Y", 0385F5 "LBSR $7C2F"
 # (player_start_effect): the weapon's effect (high byte)
 local player_stand 0385EF s2 weapon_effect_kind
@@ -36199,7 +36299,7 @@ local enemy_set_knock_direction 07D049 s1 hitter_player_bits
 # ---- src/enemies/enemy_states.c ----
 # 07D5C6 "LBSR $D3D7" (enemy_find_attack_range: A the attack chance), 07D5CB "PUSHS A", 07D5CD "LBSR $D34F"
 # (enemy_random), 07D5D0 "CMPA ,S+; BCC"
-local enemy_think 07D5CB s1 attack_odds
+local enemy_pick_action 07D5CB s1 attack_odds
 # 07D64F "LDD #$28,X" (action, action_step), 07D652 "PUSHS B,CC", 07D659 "SETLN <$0E", 07D65C "PULLS CC,B": the step kept
 # across the bank switch
 local enemy_attack 07D652 s1 saved_action_step
@@ -36370,7 +36470,7 @@ local stage_8_boss_pick_player 03A0F2 s10001 start_player_high
 local stage_8_boss_player_is_close 03A153,03A163 s1 saved_player_bits
 # 03A3B5 "PUSHS A" (the angle to walk), 03A3BD "LDB A,Y" (stage_8_boss_walk_speeds_by_players), 03A3BF "PULLS A",
 # 03A3C1 "LBSR $8617" (vector_set_speed_by_direction)
-local stage_8_boss_phase_1 03A3B5 s1 saved_angle
+local stage_8_boss_choose_way 03A3B5 s1 saved_angle
 # 03A458 "PUSHS A" (the run speed), 03A45A "LBSR $863B" (vector_floor_ahead), 03A45E "PULLS A; BPL; NEGA"
 local stage_8_boss_phase_2 03A458 s1 saved_run_speed
 # 03A68D "PUSHS X" (the boss, around the palette request), later "PULLS X"
@@ -36473,7 +36573,7 @@ local player_second_sprite_balloon 03ECD1 s2 speaker_object
 # ---- src/players/states.c ----
 # 038338 "PUSHS Y", 03833A "LDY #$7E3B", 03833D "LBSR $7BF9" (player_show_hit_spark), 038340 "PULLS Y": the walk
 # velocities kept
-local player_team_move 038338 s2 saved_walk_velocities
+local player_team_walk 038338 s2 saved_walk_velocities
 # 0385ED "LDB #$80", 0385EF "PUSHS D; PULLS Y" (the weapon effect's low byte); 03876E "LDA #$5B,U; ANDA #$30", 038773
 # "PUSHS A", 03877A "ORA ,S+; STA #$5B,X" (the player's bits into the picked-up object's)
 local player_stand 0385EF,038773 s1 effect_low_or_shadow_bits
@@ -36495,13 +36595,7 @@ local player_set_animation 03925A,039272,03929A,0392CC s1 offset_or_facing
 # the object's own z, compared with its floor: 0386F5 "LDX #$16,U; CMPX #$5C,U" (the code the players' standing, walking
 # and team states share), 03892F (player_start_move) and 03945F (player_take_blow) the same; the C had named it floor_z
 # after the field it is compared with
-local player_walk 0386F5 x player_z
-local player_team_jump 0386F5 x player_z
-local player_team_start_fall 0386F5 x player_z
-local player_attack_end 0386F5 x player_z
-local player_team_together 0386F5 x player_z
-local player_team_move 0386F5 x player_z
-local player_team_fall 0386F5 x player_z
+local player_team_start_attack 0386F5 x player_z
 local player_start_move 03892F x player_z
 local player_take_blow 03945F x player_z
 # player_start_jump_attack gets that z in X (its callers' player_z), which it keeps in its stack slot player_z
@@ -37837,11 +37931,11 @@ flag goon_bomb_run_in_throw cy child_placed
 flag goon_bomb_fly cy landed
 # 07D5A1 "LBSR $D216; LBCC $D5FF" (enemy_on_screen) and 07D5C6 "LBSR $D3D7; BCC $D5FF" (enemy_find_attack_range):
 # both carries say the enemy may go on to attack
-flag enemy_think cy may_attack
 
 # ---- registers that are a variable ----
 # 07D5C6 "LBSR $D3D7" hands D back (A the chance), 07D5CD, 07D5D4, 07D60F "LBSR $D34F" the random number in A
-local enemy_think 07D5C6,07D5CD,07D5D4,07D60F d roll_word
+local enemy_pick_action 07D5C6,07D5CD,07D5D4 d roll_word
+local enemy_pick_move 07D60F d roll_word
 # 0304C2 "LBSR $8620" (vector_choose_nearest_player: U is the player), 0304C5 "LBSR $8626" measures to it
 local ghost_on_rope_watch 0304C2 u nearest_player object.player
 # 07D6B9 "JSR [A,U]": each climb and hop hands U back as check_floor's step handlers, 07D6BB "LBRA $CDE9"
@@ -37937,14 +38031,16 @@ constant player_steer F JOYSTICK
 constant player_join B0 BUTTONS_START_ATTACK_JUMP
 # 039363 "BITA #$10"
 constant player_pick_up_item 10 BUTTON_ATTACK
-# 0382E1, 0382FE, 038305 "BITA #$10", 038355 "ANDA #$10"
+# 0382E1, 0382FE, 038305 "BITA #$10"
 constant player_team_move 10 BUTTON_ATTACK
+# 038355 "ANDA #$10"
+constant player_team_walk 10 BUTTON_ATTACK
 # 0382D6 "BITA #$20"
 constant player_team_move 20 BUTTON_JUMP
 # 03836A "ANDA #$1F"
-constant player_team_move 1F JOYSTICK_AND_ATTACK
+constant player_team_walk 1F JOYSTICK_AND_ATTACK
 # 038365 "ANDA #$EF" (clears the attack button before the team's attack is put back)
-constant player_team_move EF ALL_BUT_ATTACK
+constant player_team_walk EF ALL_BUT_ATTACK
 # 0383B1 "BITB #$0F", 0383CC "ANDA #$0F"
 constant player_stand F JOYSTICK
 # 038459 "ANDA #$1F"
@@ -37991,7 +38087,6 @@ flag check_floor s no_floor
 flag check_floor_ahead s no_floor
 flag player_floor_at_next_place s no_floor
 flag player_check_screen_edges s no_floor
-flag player_run s no_floor
 flag player_second_sprite_fall s no_floor
 # player_check_screen_edges (039A93) hands back carry when it stopped the player (player_knocked_flying and
 # player_entry_crash already call it blocked_ahead) and Z as no_crash [A]

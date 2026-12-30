@@ -658,7 +658,7 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 	step_word = (((uint8_t)PATH_STEP(step_address)->direction << 8) | PATH_STEP(step_address)->speed);
 	direction = (uint8_t)(step_word >> 8);
 	distance = (uint8_t)step_word;
-	if (((direction << 8) | distance) != 0xFFFFu)
+	if (step_word != 0xFFFFu)
 	{
 		ram.path_distance = distance;
 		holder = OBJECT(object->target);
@@ -818,7 +818,7 @@ void chain_link_offset(uint16_t direction_and_distance)
 
 	direction = (uint8_t)(direction_and_distance >> 8);
 	distance = (uint8_t)direction_and_distance;
-	ram.chain_direction_and_distance = (direction << 8) | distance;
+	ram.chain_direction_and_distance = direction_and_distance;
 	direction &= 0x3Fu;
 	ram.chain_quarter_direction = direction;
 	ram.chain_link_dx_low = (uint16_t)((uint32_t)object_1a_sines[direction] * distance) >> 8;

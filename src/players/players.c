@@ -28,22 +28,22 @@ void player_run_all(void)
 	pressed_buttons = ELEMENT(ram.player_controls, 2);
 	controls = (buttons_now << 8) | pressed_buttons;
 	ram.running_player_values = ADDRESS(&ram.player_variables);
-	player_run(ADDRESS(&ram.player_variables), controls, OBJECT_NUMBER(0), 0x100u);
+	player_run(PLAYER_VALUES(ADDRESS(&ram.player_variables)), controls, OBJECT_NUMBER(0), 0x100u);
 	buttons_now = ELEMENT(ram.player_controls, 4);
 	pressed_buttons = ELEMENT(ram.player_controls, 6);
 	controls = (buttons_now << 8) | pressed_buttons;
 	ram.running_player_values = ADDRESS(&ram.homer_lives);
-	player_run(ADDRESS(&ram.homer_lives), controls, OBJECT_NUMBER(2), 0x201u);
+	player_run(PLAYER_VALUES(ADDRESS(&ram.homer_lives)), controls, OBJECT_NUMBER(2), 0x201u);
 	buttons_now = ELEMENT(ram.player_controls, 8);
 	pressed_buttons = ELEMENT(ram.player_controls, 10);
 	controls = (buttons_now << 8) | pressed_buttons;
 	ram.running_player_values = ADDRESS(&ram.bart_lives);
-	player_run(ADDRESS(&ram.bart_lives), controls, OBJECT_NUMBER(4), 0x402u);
+	player_run(PLAYER_VALUES(ADDRESS(&ram.bart_lives)), controls, OBJECT_NUMBER(4), 0x402u);
 	buttons_now = ELEMENT(ram.player_controls, 12);
 	pressed_buttons = ELEMENT(ram.player_controls, 14);
 	controls = (buttons_now << 8) | pressed_buttons;
 	ram.running_player_values = ADDRESS(&ram.lisa_lives);
-	player_run(ADDRESS(&ram.lisa_lives), controls, OBJECT_NUMBER(6), 0x803u);
+	player_run(PLAYER_VALUES(ADDRESS(&ram.lisa_lives)), controls, OBJECT_NUMBER(6), 0x803u);
 	ram.players_all_idle = 0u;
 	if (ram.players_stop_request != 0u)
 	{
@@ -71,14 +71,12 @@ void player_run_all(void)
    rejoins) and brings it in, jumping in from the left or dropping from above in scenes 4 and 0B, or
    blinking in place when it rejoins; then takes its controls (none at a stage's end, where its team-up
    is undone) and runs its state. */
-void player_run(uint16_t record, uint16_t controls, struct object *player, uint16_t bit_and_number)
+void player_run(struct player_values *record, uint16_t controls, struct object *player, uint16_t bit_and_number)
 {
-	bool L_038159 = false;
-	uint32_t no_floor = 0, wall = 0;
-	uint8_t floor_value = 0, player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
-	uint16_t drop_x = 0, floor_cell = 0;
-	uint8_t tries_before = 0, second_tries_before = 0, drop_tries_before = 0;
-	uint16_t entry_z = 0, kind_offset = 0, entry_x = 0, drop_offset = 0, player_x = 0, moved_x = 0, scan_x = 0, next_scan_x = 0;
+	uint32_t wall = 0;
+	uint8_t player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
+	struct object *partner_object = NULL;
+	uint8_t tries_before = 0, second_tries_before = 0;
 
 	player_number = (uint8_t)bit_and_number;
 	if (((bit_and_number >> 8) & ram.players_playing) == 0u)
@@ -86,7 +84,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		ram.players_idle_count++;
 		return;
 	}
-	if (PLAYER_VALUES(record)->entry_status == 0u)
+	if (record->entry_status == 0u)
 	{
 		if (ram.players_all_idle != 0u)
 		{
@@ -101,175 +99,197 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		{
 			player->attributes = 0u;
 			player->vitality = 0x28u;
-			PLAYER_VALUES(record)->kept_life = 0x28u;
+			record->kept_life = 0x28u;
 		}
 		shadow_player = (player_number << 4) | player->shadow_player;
 		player->shadow_player = shadow_player;
 		AFTER(player, 1)->shadow_player = shadow_player;
-		player->vitality = PLAYER_VALUES(record)->kept_life;
-		PLAYER_VALUES(record)->entry_status = 1u;
+		player->vitality = record->kept_life;
+		record->entry_status = 1u;
 		if ((player->player.status & 2u) != 0u)
 		{
 			player_start_blinking(player);
-			player->flags = 0xC4u;
-			player->player.status &= ~2u;
-			player_reset_box(player);
+			player_entered(ADDRESS(record), player);
+			return;
 		}
-		else
+		scene_number = ram.scene;
+		if (scene_number == 4u || scene_number == 0xBu)
 		{
-			scene_number = ram.scene;
-			if (scene_number == 4u || scene_number == 0xBu)
-				L_038159 = true;
-			else
-			{
-				player->y = 0xB8u;
-				ram.entry_tries_left = 4u;
-				wall = player_find_entry_floor(player);
-				for (;;)
-				{
-					if (wall)
-					{
-						player->y -= 8u;
-						tries_before = ram.entry_tries_left;
-						ram.entry_tries_left = tries_before - 1u;
-						if (tries_before != 1u)
-						{
-							wall = player_find_entry_floor(player);
-							continue;
-						}
-						ram.entry_tries_left = 9u;
-						player->y = 0xB8u;
-						wall = player_find_entry_floor(player);
-						for (;;)
-						{
-							if (wall == 0u)
-							{
-								entry_z = (uint8_t)ram.entry_floor_height + 0x20u;
-								player->z = entry_z;
-								player->z_speed = 0x100;
-								kind_offset = (int8_t)(player->kind << 5);
-								entry_x = kind_offset - 0x10u;
-								player->x = entry_x;
-								record = 0xE00u;
-								player->x_speed = 0xE00;
-								player->player.player_state = 0x26u;
-								player->animation = 0xBAu;
-								vector_queue_sound(0x1601u);
-								break;
-							}
-							player->y += 8u;
-							second_tries_before = ram.entry_tries_left;
-							ram.entry_tries_left = second_tries_before - 1u;
-							if (second_tries_before != 1u)
-							{
-								wall = player_find_entry_floor(player);
-								continue;
-							}
-							L_038159 = true;
-							break;
-						}
-						if (!L_038159)
-							break;
-					}
-					if (L_038159)
-						break;
-					entry_z = (uint8_t)ram.entry_floor_height + 0x20u;
-					player->z = entry_z;
-					player->z_speed = 0x100;
-					kind_offset = (int8_t)(player->kind << 5);
-					entry_x = kind_offset - 0x10u;
-					player->x = entry_x;
-					record = 0xE00u;
-					player->x_speed = 0xE00;
-					player->player.player_state = 0x26u;
-					player->animation = 0xBAu;
-					vector_queue_sound(0x1601u);
-					break;
-				}
-			}
-			if (L_038159)
-			{
-				drop_offset = (int8_t)(player->kind << 5);
-				drop_x = drop_offset + 0xD0u;
-				player->x = drop_x;
-				ram.player_drop_x = drop_x;
-				player->y = 0xC0u;
-				player->z = 0xD0u;
-				ram.entry_tries_left = 8u;
-				record = ADDRESS(player);
-				vector_floor_ahead(OBJECT(record), &floor_cell, &no_floor);
-				floor_value = (uint8_t)(floor_cell >> 8);
-				for (;;)
-				{
-					if ((uint8_t)(floor_value + 1u) != 0u)
-					{
-						player->z_speed = -0x400;
-						player->attributes = 0x40u;
-						player->player.player_state = 0x27u;
-						player->animation = 0xBBu;
-						break;
-					}
-					player_x = player->x;
-					moved_x = player_x - 0x10u;
-					player->x = moved_x;
-					drop_tries_before = ram.entry_tries_left;
-					ram.entry_tries_left = drop_tries_before - 1u;
-					if (drop_tries_before != 1u)
-					{
-						record = ADDRESS(player);
-						vector_floor_ahead(OBJECT(record), &floor_cell, &no_floor);
-						floor_value = (uint8_t)(floor_cell >> 8);
-						continue;
-					}
-					player->x = ram.player_drop_x;
-					do
-					{
-						scan_x = player->x;
-						next_scan_x = scan_x + 0x10u;
-						player->x = next_scan_x;
-						record = ADDRESS(player);
-						vector_floor_ahead(OBJECT(record), &floor_cell, &no_floor);
-						floor_value = (uint8_t)(floor_cell >> 8);
-					} while ((uint8_t)(floor_value + 1u) == 0u);
-					player->z_speed = -0x400;
-					player->attributes = 0x40u;
-					player->player.player_state = 0x27u;
-					player->animation = 0xBBu;
-					break;
-				}
-				vector_queue_sound(0x1601u);
-			}
-			player->flags = 0xC4u;
-			player->player.status &= ~2u;
-			player_reset_box(player);
+			player_start_drop_in(player);
+			return;
 		}
-		player->box_height = 0x18u;
-		player->box_dz = 0x18u;
-		player->player.state_frames++;
-		player->damage = 0u;
-		player->attack = 0x13u;
+		player->y = 0xB8u;
+		ram.entry_tries_left = 4u;
+		do
+		{
+			wall = player_find_entry_floor(player);
+			if (wall == 0u)
+			{
+				player_start_jump_in(player);
+				return;
+			}
+			player->y -= 8u;
+			tries_before = ram.entry_tries_left;
+			ram.entry_tries_left = tries_before - 1u;
+		} while (tries_before != 1u);
+		ram.entry_tries_left = 9u;
+		player->y = 0xB8u;
+		do
+		{
+			wall = player_find_entry_floor(player);
+			if (wall == 0u)
+			{
+				player_start_jump_in(player);
+				return;
+			}
+			player->y += 8u;
+			second_tries_before = ram.entry_tries_left;
+			ram.entry_tries_left = second_tries_before - 1u;
+		} while (second_tries_before != 1u);
+		player_start_drop_in(player);
+		return;
 	}
-	else if (ram.players_stop_request == 0u)
-		player->target_dy = controls;
-	else
+	if (ram.players_stop_request == 0u)
 	{
-		if (player->player.blink_frames != 0u)
-		{
-			player->player.blink_frames = 0u;
-			player->flags = 0x80u;
-		}
-		AFTER(player, 1)->flags = 0u;
-		AFTER(player, 1)->animation_flags |= 1u;
-		player->player.controls = 0u;
-		player->player.controls_pressed = 0u;
-		if ((int8_t)player->player.teamed < 0)
-		{
-			record = player->player.partner;
-			player_team_split(OBJECT(record), player);
-			player->player.state_frames = 0u;
-			OBJECT(record)->player.state_frames = 0u;
-		}
+		player->target_dy = controls;
+		player_run_state(ADDRESS(record), player);
+		return;
 	}
+	if (player->player.blink_frames != 0u)
+	{
+		player->player.blink_frames = 0u;
+		player->flags = 0x80u;
+	}
+	AFTER(player, 1)->flags = 0u;
+	AFTER(player, 1)->animation_flags |= 1u;
+	player->player.controls = 0u;
+	player->player.controls_pressed = 0u;
+	if ((int8_t)player->player.teamed >= 0)
+	{
+		player_run_state(ADDRESS(record), player);
+		return;
+	}
+	partner_object = OBJECT(player->player.partner);
+	player_team_split(partner_object, player);
+	player->player.state_frames = 0u;
+	partner_object->player.state_frames = 0u;
+	player_run_state(ADDRESS(partner_object), player);
+}
+
+/* Has the player come in falling from above, over the first place with a floor. */
+void player_start_drop_in(struct object *player)
+{
+	uint32_t no_floor = 0;
+	uint8_t floor_value = 0;
+	uint16_t drop_x = 0, floor_cell = 0;
+	uint8_t drop_tries_before = 0;
+	uint16_t drop_offset = 0, player_x = 0, moved_x = 0, scan_x = 0, next_scan_x = 0;
+
+	drop_offset = (int8_t)(player->kind << 5);
+	drop_x = drop_offset + 0xD0u;
+	player->x = drop_x;
+	ram.player_drop_x = drop_x;
+	player->y = 0xC0u;
+	player->z = 0xD0u;
+	ram.entry_tries_left = 8u;
+	do
+	{
+		vector_floor_ahead(player, &floor_cell, &no_floor);
+		floor_value = (uint8_t)(floor_cell >> 8);
+		if ((uint8_t)(floor_value + 1u) != 0u)
+		{
+			player_drop_in_here(player, player);
+			return;
+		}
+		player_x = player->x;
+		moved_x = player_x - 0x10u;
+		player->x = moved_x;
+		drop_tries_before = ram.entry_tries_left;
+		ram.entry_tries_left = drop_tries_before - 1u;
+	} while (drop_tries_before != 1u);
+	player->x = ram.player_drop_x;
+	do
+	{
+		scan_x = player->x;
+		next_scan_x = scan_x + 0x10u;
+		player->x = next_scan_x;
+		vector_floor_ahead(player, &floor_cell, &no_floor);
+		floor_value = (uint8_t)(floor_cell >> 8);
+	} while ((uint8_t)(floor_value + 1u) == 0u);
+	player_drop_in_here(player, player);
+}
+
+/* Has the player fall in over the place it is at (state 27). */
+void player_drop_in_here(struct object *left_in_x, struct object *player)
+{
+	player->z_speed = -0x400;
+	player->attributes = 0x40u;
+	player->player.player_state = 0x27u;
+	player->animation = 0xBBu;
+	vector_queue_sound(0x1601u);
+	player_entered(ADDRESS(left_in_x), player);
+}
+
+/* Checks the 8 places 8 pixels apart from x 40 at the player's depth for a way in: carry when one is a
+   wall; the highest floor met in F3. */
+uint32_t player_find_entry_floor(struct object *player)
+{
+	uint32_t wall = 0;
+	uint16_t floor_height = 0;
+	uint8_t places_before = 0;
+
+	player->x = 0x40u;
+	ram.entry_floor_height = 0;
+	ram.entry_places_left = 8u;
+	do
+	{
+		player_floor_at_next_place(player, &floor_height, &wall);
+		if (wall)
+			return wall;
+		if (ram.entry_floor_height < (int8_t)floor_height)
+			ram.entry_floor_height = (uint8_t)floor_height;
+		player->x += 8u;
+		places_before = ram.entry_places_left;
+		ram.entry_places_left = places_before - 1u;
+	} while (places_before != 1u);
+	return wall;
+}
+
+/* Has the player come in jumping from the left. */
+void player_start_jump_in(struct object *player)
+{
+	uint16_t entry_z = 0, kind_offset = 0, entry_x = 0;
+
+	entry_z = (uint8_t)ram.entry_floor_height + 0x20u;
+	player->z = entry_z;
+	player->z_speed = 0x100;
+	kind_offset = (int8_t)(player->kind << 5);
+	entry_x = kind_offset - 0x10u;
+	player->x = entry_x;
+	player->x_speed = 0xE00;
+	player->player.player_state = 0x26u;
+	player->animation = 0xBAu;
+	vector_queue_sound(0x1601u);
+	player_entered(0xE00u, player);
+}
+
+/* The player is in: its box and flags, then its state. */
+void player_entered(uint16_t left_in_x, struct object *player)
+{
+	player->flags = 0xC4u;
+	player->player.status &= ~2u;
+	player_reset_box(player);
+	player->box_height = 0x18u;
+	player->box_dz = 0x18u;
+	player->player.state_frames++;
+	player->damage = 0u;
+	player->attack = 0x13u;
+	player_run_state(left_in_x, player);
+}
+
+/* Runs the player's state. */
+void player_run_state(uint16_t left_in_x, struct object *player)
+{
 	if (player->player.frames_since_press < 0xEu)
 		player->player.frames_since_press++;
 	switch ((int16_t)(uint8_t)(player->player.player_state << 1))
@@ -421,7 +441,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		player_team_thrown(player_state_handlers_ADDRESS, player);
 		return;
 	case 112:
-		player_team_attack_homer(OBJECT(record), player_state_handlers_ADDRESS, player);
+		player_team_attack_homer(OBJECT(left_in_x), player_state_handlers_ADDRESS, player);
 		return;
 	case 116:
 		player_grabbed_and_hit(player_state_handlers_ADDRESS, player);
@@ -445,31 +465,6 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		player_land_at_animation_end(player_state_handlers_ADDRESS, player);
 		return;
 	}
-}
-
-/* Checks the 8 places 8 pixels apart from x 40 at the player's depth for a way in: carry when one is a
-   wall; the highest floor met in F3. */
-uint32_t player_find_entry_floor(struct object *player)
-{
-	uint32_t wall = 0;
-	uint16_t floor_height = 0;
-	uint8_t places_before = 0;
-
-	player->x = 0x40u;
-	ram.entry_floor_height = 0;
-	ram.entry_places_left = 8u;
-	do
-	{
-		player_floor_at_next_place(player, &floor_height, &wall);
-		if (wall)
-			return wall;
-		if (ram.entry_floor_height < (int8_t)floor_height)
-			ram.entry_floor_height = (uint8_t)floor_height;
-		player->x += 8u;
-		places_before = ram.entry_places_left;
-		ram.entry_places_left = places_before - 1u;
-	} while (places_before != 1u);
-	return wall;
 }
 
 /* Player state 40: when its animation ends, the next state with bit 2 of its flags off; then takes its

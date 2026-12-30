@@ -41,7 +41,7 @@ void high_scores_show_first(void)
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
 	high_scores_print_entries(ADDRESS(&ram.high_scores), 1u);
 	wait_left = (uint8_t)(ram.scene_timer >> 8);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
+	ram.scene_timer -= 0x100u;
 	if (wait_left != 1u)
 		return;
 	scroll_layer_a_by_lines(1u);
@@ -60,7 +60,7 @@ void high_scores_wave_out(void)
 	uint16_t wave_product = 0, row_scroll = 0, row = 0;
 
 	wait_left = (uint8_t)(ram.scene_timer >> 8);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
+	ram.scene_timer -= 0x100u;
 	if (wait_left == 1u)
 	{
 		vector_queue_sound(0u);
@@ -105,7 +105,7 @@ void high_scores_show_second(void)
 	entry = ADDRESS(&ram.high_scores) + 0x28u;
 	high_scores_print_entries(entry, 6u);
 	wait_left = (uint8_t)(ram.scene_timer >> 8);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
+	ram.scene_timer -= 0x100u;
 	if (wait_left != 1u)
 		return;
 	scroll_layer_a_by_lines(1u);
@@ -133,7 +133,7 @@ void high_scores_end(void)
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
 	wait_left = (uint8_t)(ram.scene_timer >> 8);
-	ram.scene_timer = (ram.scene_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
+	ram.scene_timer -= 0x100u;
 	if (wait_left != 1u)
 		return;
 	vector_clear_objects(&ignored16, &ignored16_2);

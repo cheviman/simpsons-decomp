@@ -91,7 +91,7 @@ void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_
 	row_offset = 0x40u * ((uint8_t)((uint8_t)(0x70u - (cell_y >> 8)) + ram.camera_y) >> 3);
 	cell_offset = row_offset + ram.floor_cell_column;
 	offset_low = (uint8_t)cell_offset;
-	*p_cell_address = ADDRESS(&ram.floor_map) + ((cell_offset & ~0xFFu) | offset_low);
+	*p_cell_address = ADDRESS(&ram.floor_map) + cell_offset;
 	cell_byte = FLOOR_CELL(*p_cell_address)->value;
 	no_floor = cell_byte >> 7;
 	*p_cell = (cell_byte << 8) | offset_low;

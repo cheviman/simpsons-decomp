@@ -88,7 +88,7 @@ MEMORY_ROUTINES = {
 BOARD_PLACES = {
     "tile": {("read", 8): "tile_at", ("write", 8): "put_tile", ("write", 16): "put_two_tiles"},
     "tile_colour": {("read", 8): "tile_colour_at", ("write", 8): "put_tile_colour",
-                    ("write", 16): "put_two_tile_colours"},
+                    ("write", 16): "put_two_tile_colours", ("read", 16): "two_tile_colours_at"},
     "palette_colour": {("read", 16): "palette_colour_at", ("write", 16): "set_palette_colour",
                        ("write", 8): "set_palette_byte", ("read", 8): "palette_byte_at"},
     "line_scroll": {("write", 16): "set_line_scroll"},
@@ -223,6 +223,18 @@ SOUND_CODE_VALUES = True
 # hl,$0C39" runs into it): a function's address loaded for something else is a number (self_test_failed 0B28 "ld
 # bc,$1000", a delay; fm_effect_33_retrigger "ld hl,$1208", a pitch)
 SOUND_HANDLER_SETTERS = (0x0C33,)
+# music_tick's commands E0-FF (4659-4665 "ld l,c; ld h,$00; add hl,hl; ld de,$44A6; add hl,de ... jp (hl)"): a switch on
+# the command, its cases the commands' numbers by the names of their code (TRACK_SET_TEMPO); run_channel's is on the
+# record's handler itself
+SOUND_SWITCH_ON_INDEX = True
+SOUND_SWITCH_ON_VALUE = True
+# write_operator_level (0DA7 "sla l; jp nc,...") hands back the carriers' mask in L: a byte, H nobody's
+SOUND_RESULT_WIDTHS = True
+# sound_command answers with two bytes, FC02 the answer and FC03 the command's argument back (04D1 "ld c,a; ld
+# ($FC02),bc", B the argument)
+SOUND_NAMED_KEPT_BYTES = True
+# music_play_note saves BC and then AF at the same place of the stack (42DA "push bc", 42FA "push af"): two variables
+SOUND_SEPARATE_SLOTS = {"music_play_note"}
 # a pitch is a number, whatever data of the program ROM is at that address (fm_effect_0e "ld hl,$1400; ... call $0DE8"
 # would read as a place in a patch): what set_pitch and pcm_set_pitch take in HL
 SOUND_NUMBER_ARGUMENTS = {"set_pitch": ("hl",), "pcm_set_pitch": ("hl",)}
@@ -295,7 +307,7 @@ BOARD_CALLS = {
             "void mem_write8(uint32_t place, uint32_t value);", "void mem_write16(uint32_t place, uint32_t value);",
             "void disable_irq(void);", "void enable_irq(void);", "void disable_firq(void);", "void enable_firq(void);",
             "void take_interrupts(void);"),
-    "left": r"\b(?:io_\w+|mem_\w+|put_sprite_word|read_inputs|\w*_register\w*|\w*_port|\w*tile_chip\w*|"
+    "left": r"\b(?:io_\w+|mem_\w+|read_inputs|\w*_register\w*|\w*_port|\w*tile_chip\w*|"
             r"\w*sprite_chip\w*|\w*board_\w*|\w*irq\w*|\w*firq\w*|\w*watchdog\w*|frame_wait(?=\()|take_interrupts|"
             r"set_lines|SIMPSONS_\w+|colour_bases\w*|(?:background|fixed_layer|layer_[ab])_priority|VIDEO_\w+|"
             r"\w*k05\w*)\b",
@@ -361,15 +373,18 @@ BOARD_CALLS = {
         ("io_write8($at - 0x2000u, $colour)", "put_tile_colour($at, $colour)", "test_put_tile"),
         ("fill_bytes(0x22CCu, 0x10u, 0x600u)", "fill_tiles(0x22CCu, 0x10u, 0x600u)", "the coinage pages' lines blank"),
         ("fill_bytes(0u, 0u, 0x1000u)", "clear_palette(0u, 0x1000u)", "the reset"),
-        # the original's mistakes, a place of the memory where an object's field was meant (symbols.txt)
-        ("io_read8(0x2Fu)", "byte_at(0x2Fu)", ""), ("io_write8(0x2Fu, $v)", "put_byte(0x2Fu, $v)", ""),
-        ("io_read8(0x31u)", "byte_at(0x31u)", ""), ("io_write8(0x3Cu, $v)", "put_byte(0x3Cu, $v)", ""),
-        ("io_read16(0xA0u)", "word_at(0xA0u)", ""), ("io_read8(0xC0u)", "byte_at(0xC0u)", ""),
-        # the objects by depth, a word for every two lines
-        ("io_read16(0x3000u + $row)", "word_at(0x3000u + $row)", ""),
-        ("io_write16(0x3000u + $row, $v)", "put_word(0x3000u + $row, $v)", ""),
+        # the original's mistakes, a place of the memory where an object's field or a number was meant (symbols.txt):
+        # what is there is the colours of the text layer's first tiles, said by the tile's place, 2000 further
+        ("io_read8(0x2Fu)", "tile_colour_at(0x202Fu)", ""),
+        ("io_write8(0x2Fu, $v)", "put_tile_colour(0x202Fu, $v)", ""),
+        ("io_read8(0x31u)", "tile_colour_at(0x2031u)", ""),
+        ("io_write8(0x3Cu, $v)", "put_tile_colour(0x203Cu, $v)", ""),
+        ("io_read16(0xA0u)", "two_tile_colours_at(0x20A0u)", ""),
+        ("io_read8(0xC0u)", "tile_colour_at(0x20C0u)", ""),
+        # the objects by depth, a row for every two lines
+        ("io_read16(0x3000u + $row)", "DEPTH_ROW(0x3000u + $row)->first", ""),
+        ("io_write16(0x3000u + $row, $v)", "DEPTH_ROW(0x3000u + $row)->first = $v", ""),
         ("mem_read8($at)", "byte_at($at)", ""), ("mem_write8($at, $v)", "put_byte($at, $v)", ""),
-        ("put_sprite_word($at, $v)", "put_word($at, $v)", ""),
     ],
     "signatures": {
         # the switches themselves, where the original has the place to read them at: a port, or the demo's own
@@ -428,5 +443,26 @@ BOARD_CALLS = {
             ("$at = WORD_VARIABLE(tile_chip_layer_a_x);", "uint16_t row = 0; row = 0u;", ""),
             ("$at->value = ($scroll & ~0xFFu) | $low; $at = AFTER($at, 1);",
              "set_line_scroll(row, (($scroll & 1u) << 8) | ($scroll >> 8)); row++;", "")],
+    },
+}
+
+# ---- what is left of the registers' halves and pointers (decompiler/leftovers.py), after the board's step ----
+LEFTOVERS = {
+    # a word of which the callers read the low byte alone (the step looks at each of them): the other half is what D's
+    # high byte still held
+    "low bytes": {"find_layer_column": "p_block_column", "find_layer_row": "p_block_row",
+                  "stage_8_boss_player_is_close": "p_playing_bits", "stage_boss_player_is_near": "p_playing_bits",
+                  "stage_boss_find_near_player": "p_playing_bits"},
+    "functions": {
+        # every speed of the table is a whole number of pixels (027D28: 0000, 0100, 0200, 0300, twice): the random byte
+        # that takes its low half's place is its fraction
+        "krusty_balloon_throw_spread": [
+            ("(krusty_balloon_throw_z_speeds[$n] & ~0xFFu) | $random", "krusty_balloon_throw_z_speeds[$n] + $random",
+             "")],
+        # a direction and a speed, a byte each, are what the routine takes; the offset's low byte is not read
+        "hurry_up_go_to_player": [
+            ("$offset = vector_direction_to_offset(object, $target, $near); $heading = ($offset & ~0xFFu) | $speed;",
+             "uint8_t direction = 0; $offset = vector_direction_to_offset(object, $target, $near); "
+             "direction = (uint8_t)($offset >> 8); $heading = (direction << 8) | $speed;", "", 2)],
     },
 }

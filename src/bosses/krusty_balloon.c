@@ -953,7 +953,7 @@ void krusty_balloon_throw_spread(struct object *object, uint32_t side_high_bit)
 	signed_random = (int8_t)ram.random_number;
 	spread_x_speed = (((uint8_t)((signed_random >> 8) << 1) << 8) | (uint8_t)(((uint8_t)signed_random << 1) | side_high_bit)) + object->x_speed;
 	object->x_speed = spread_x_speed;
-	spread_y_speed = 0u - ((krusty_balloon_throw_z_speeds[ram.random_number & 7u] & ~0xFFu) | ram.random_number);
+	spread_y_speed = 0u - (krusty_balloon_throw_z_speeds[ram.random_number & 7u] + ram.random_number);
 	object->y_speed = spread_y_speed;
 	leftover_y = krusty_balloon_throw_z_speeds_ADDRESS;
 }

@@ -122,7 +122,7 @@ void bonus_2_run(void)
 /* Waits 64 frames after bonus stage 2's game, then notes stage_players */
 void bonus_2_wait(void)
 {
-	ram.step_timer = (ram.step_timer & 0xFFu) | (((uint8_t)(ram.step_timer >> 8) + 1u & 0xFFu) << 8);
+	ram.step_timer += 0x100u;
 	if ((uint8_t)(ram.step_timer >> 8) == 0x40u)
 	{
 		ram.players_present = ram.players_playing;

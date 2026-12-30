@@ -252,7 +252,7 @@ uint32_t bonus_results_count_points(void)
 			if ((uint8_t)(box->target_dy >> 8) == 0u)
 			{
 				vector_queue_sound(0xA01u);
-				box->target_dy = (box->target_dy & 0xFFu) | (((uint8_t)(box->target_dy >> 8) + 1u & 0xFFu) << 8);
+				box->target_dy += 0x100u;
 			}
 		}
 		else
@@ -586,7 +586,7 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 	colour = 0xB2u;
 	if (look != 3u)
 		colour = 0xF2u;
-	screen_x = box_x - word_at(0xA0u);
+	screen_x = box_x - two_tile_colours_at(0x20A0u);
 	tile_column = screen_x >> 3;
 	tiles = tile_column + 0x22C0u;
 	rows = 7u;

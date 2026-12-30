@@ -701,7 +701,7 @@ void player_break_team(struct object *player)
 	state_value = (uint8_t)(state_and_timer >> 8);
 	if (state_value != 0x1Cu)
 	{
-		player_state_halfword = (state_value << 8) | (timer_value & 0xFFu);
+		player_state_halfword = state_and_timer;
 		partner->player.player_state = (uint8_t)(player_state_halfword >> 8);
 		partner->player.state_timer = (uint8_t)player_state_halfword;
 		partner->animation = player->animation;

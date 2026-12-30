@@ -257,25 +257,24 @@ void update_volume(uint16_t channel)
 	z80_block(108);
 	carriers = carrier_masks[CHANNEL(channel)->connection & 7u];
 	m1_total_level = CHANNEL(channel)->m1_total_level;
-	carriers = write_operator_level(0x6000u, carriers, channel, m1_total_level);
+	carriers = write_operator_level(0x6000u, (uint8_t)carriers, channel, m1_total_level);
 	z80_block(43);
 	m2_total_level = CHANNEL(channel)->m2_total_level;
-	carriers = write_operator_level(0x6800u, carriers, channel, m2_total_level);
+	carriers = write_operator_level(0x6800u, (uint8_t)carriers, channel, m2_total_level);
 	z80_block(43);
 	c1_total_level = CHANNEL(channel)->c1_total_level;
-	carriers = write_operator_level(0x7000u, carriers, channel, c1_total_level);
+	carriers = write_operator_level(0x7000u, (uint8_t)carriers, channel, c1_total_level);
 	z80_block(26);
 	c2_total_level = CHANNEL(channel)->c2_total_level;
-	write_operator_level(0x7800u, carriers, channel, c2_total_level);
+	write_operator_level(0x7800u, (uint8_t)carriers, channel, c2_total_level);
 }
 
 /* One operator's total level: the volume added (at most 7F) when the carriers' mask says it is a
    carrier; hands the mask back shifted for the next operator. */
-uint16_t write_operator_level(uint16_t fm_write, uint16_t carriers, uint16_t channel, uint8_t level)
+uint8_t write_operator_level(uint16_t fm_write, uint8_t carriers, uint16_t channel, uint8_t level)
 {
 	uint32_t carrier = 0;
 	uint8_t mask = 0;
-	uint16_t next_carriers = 0;
 	uint8_t attenuated_level = 0;
 
 	mask = (uint8_t)carriers;
@@ -295,9 +294,8 @@ uint16_t write_operator_level(uint16_t fm_write, uint16_t carriers, uint16_t cha
 	}
 	z80_block(14);
 	fm_write = (fm_write & ~0xFFu) | level;
-	next_carriers = (carriers & ~0xFFu) | mask;
 	write_fm_channel_register(fm_write, channel);
-	return next_carriers;
+	return mask;
 }
 
 /* A K053260 voice's volume register: 7F less the volume, the patch's level and the decay (each sum at

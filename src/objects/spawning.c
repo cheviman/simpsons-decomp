@@ -169,7 +169,7 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 		fill_words(ADDRESS(slot_object), 0u, 0x30u);
 		restored_sprites = ram.free_slot_sprites;
 		sprite_place_high = (uint8_t)(restored_sprites >> 8);
-		slot_object->sprites = (sprite_place_high << 8) | (uint8_t)restored_sprites;
+		slot_object->sprites = restored_sprites;
 		slot_object->flags = 4u;
 		slot_found = 1u;
 		no_slot_word = (sprite_place_high << 8) | 0xFBu;

@@ -116,10 +116,10 @@ void boulder_hurt(struct object *object)
 void boulder_bounce(struct object *object)
 {
 	uint32_t no_floor = 0, landed = 0;
-	uint8_t cell = 0, new_zoom_x = 0, new_zoom_y = 0, z_speed_high = 0;
+	uint8_t cell = 0, z_speed_high = 0;
 	uint16_t floor_cell = 0;
 	uint8_t timer = 0;
-	uint16_t zoom_x = 0, smaller_zoom = 0, boulder_y = 0, z_speed = 0, dropping_z_speed = 0, kept_z_speed = 0, z_speed_2 = 0, next_z_speed = 0;
+	uint16_t zoom_x = 0, smaller_zoom = 0, boulder_y = 0, z_speed = 0, dropping_z_speed = 0, z_speed_2 = 0, next_z_speed = 0;
 	uint32_t zoom_x_halfword = 0;
 
 	object->flags = 0u;
@@ -128,11 +128,9 @@ void boulder_bounce(struct object *object)
 		object->flags = 0x10u;
 		zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 		smaller_zoom = zoom_x - 0x101u;
-		new_zoom_y = (uint8_t)smaller_zoom;
-		new_zoom_x = (uint8_t)(smaller_zoom >> 8);
-		if (((new_zoom_x << 8) | (new_zoom_y & 0xFFu)) >= 0x2020u)
+		if (smaller_zoom >= 0x2020u)
 		{
-			zoom_x_halfword = (new_zoom_x << 8) | (new_zoom_y & 0xFFu);
+			zoom_x_halfword = smaller_zoom;
 			object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 			object->zoom_y = (uint8_t)zoom_x_halfword;
 		}
@@ -154,9 +152,8 @@ void boulder_bounce(struct object *object)
 			z_speed = object->z_speed;
 			dropping_z_speed = z_speed - 0x20u;
 			z_speed_high = (uint8_t)(dropping_z_speed >> 8);
-			kept_z_speed = (z_speed_high << 8) | (dropping_z_speed & 0xFFu);
-			object->z_speed = kept_z_speed;
-			if ((int16_t)kept_z_speed >= 0 || z_speed_high >= 0xFCu)
+			object->z_speed = dropping_z_speed;
+			if ((int16_t)dropping_z_speed >= 0 || z_speed_high >= 0xFCu)
 				return;
 			object->z_speed = (object->z_speed & 0xFFu) | 0xFC00u;
 			return;

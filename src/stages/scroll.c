@@ -636,7 +636,7 @@ void camera_drop_push_y(void)
    and sets the layers' offsets to the side the new tiles come in from. */
 uint16_t camera_scroll_layers(uint16_t entry_data)
 {
-	uint8_t main_layer = 0, move_high = 0, ratio = 0, y_move_high = 0;
+	uint8_t main_layer = 0, ratio = 0;
 	uint16_t layer_x_move = 0, layer_y_move = 0, scroll = 0;
 	uint16_t main_layer_move_x = 0, main_layer_move_y = 0, x_move_to_scale = 0, y_move_to_scale = 0;
 
@@ -655,13 +655,11 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 	ratio = CAMERA_SCROLL(entry_data)->main_layer;
 	entry_data++;
 	layer_x_move = camera_scale_move(ratio);
-	move_high = (uint8_t)(layer_x_move >> 8);
-	ram.layer_move_x = (move_high << 8) | (layer_x_move & 0xFFu);
+	ram.layer_move_x = layer_x_move;
 	y_move_to_scale = ram.camera_y_speed;
 	ram.camera_scaled_move = y_move_to_scale;
 	layer_y_move = camera_scale_move(ratio);
-	y_move_high = (uint8_t)(layer_y_move >> 8);
-	ram.layer_move_y = (y_move_high << 8) | (layer_y_move & 0xFFu);
+	ram.layer_move_y = layer_y_move;
 	layer_scroll_move(scroll);
 	ram.layer_a_offset_x = 0u;
 	ram.layer_b_offset_x = 0u;

@@ -831,17 +831,16 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint16_t *
 	uint8_t column = 0, old_cell = 0, raised_cell = 0;
 	uint16_t floor_cell = 0, floor_place = 0;
 	uint32_t left_caller = 0;
-	uint8_t cell_or_column = 0, floor_row_high = 0;
+	uint8_t cell_or_column = 0;
 	uint8_t columns_to_check = 0, columns_to_raise = 0;
 
 	ram.floor_raise_height = raise_steps;
 	floor_cell_under(object, &floor_place, &floor_cell);
 	old_cell = (uint8_t)(floor_cell >> 8);
 	object->obstacle.floor_cell = old_cell;
-	floor_row_high = floor_place >> 8;
 	cell_or_column = (uint8_t)floor_place;
 	object->obstacle.floor_column = cell_or_column;
-	object->obstacle.floor_row = (floor_row_high << 8) | (cell_or_column & 0xC0u);
+	object->obstacle.floor_row = floor_place & 0xFFC0u;
 	ram.floor_columns_left = 3u;
 	column = object->obstacle.floor_column - 1u;
 	ram.floor_raise_steps = column;

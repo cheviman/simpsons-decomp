@@ -50,7 +50,7 @@ void running_animal_knocked(struct object *object)
 void running_animal_knocked_away(struct object *object)
 {
 	uint32_t no_floor = 0;
-	uint8_t floor_value = 0, smaller_zoom_x = 0, smaller_zoom_y = 0, value_ahead = 0;
+	uint8_t floor_value = 0, value_ahead = 0;
 	uint16_t floor_cell = 0;
 	uint16_t zoom_x = 0, smaller_zoom = 0;
 	uint32_t zoom_x_halfword = 0;
@@ -58,11 +58,9 @@ void running_animal_knocked_away(struct object *object)
 	object->flags = 0x98u;
 	zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 	smaller_zoom = zoom_x - 0x101u;
-	smaller_zoom_y = (uint8_t)smaller_zoom;
-	smaller_zoom_x = (uint8_t)(smaller_zoom >> 8);
-	if (((smaller_zoom_x << 8) | (smaller_zoom_y & 0xFFu)) >= 0x2020u)
+	if (smaller_zoom >= 0x2020u)
 	{
-		zoom_x_halfword = (smaller_zoom_x << 8) | (smaller_zoom_y & 0xFFu);
+		zoom_x_halfword = smaller_zoom;
 		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 		object->zoom_y = (uint8_t)zoom_x_halfword;
 	}
@@ -125,7 +123,7 @@ uint16_t running_animal_start(struct object *object)
 	running_animal = running_animals_ADDRESS + (int8_t)(object->parameter << 2);
 	kind_2 = ((RUNNING_ANIMAL(running_animal)->kind << 8) | RUNNING_ANIMAL(running_animal)->animation);
 	kind = (uint8_t)(kind_2 >> 8);
-	object->running_animal.look = (kind << 8) | (kind_2 & 0xFFu);
+	object->running_animal.look = kind_2;
 	object->kind = kind;
 	attributes = ((RUNNING_ANIMAL(running_animal)->attributes << 8) | RUNNING_ANIMAL(running_animal)->quiet);
 	object->attributes = attributes >> 8;

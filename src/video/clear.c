@@ -106,7 +106,7 @@ void clear_sprites(void)
 		words_left = 8u;
 		do
 		{
-			put_word(place, 0u);
+			put_sprite_word(place, 0u);
 			place += 2u;
 			words_left--;
 		} while (words_left != 0u);

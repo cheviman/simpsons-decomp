@@ -245,18 +245,15 @@ void dreamland_boss_settle(struct object *object)
 /* Grows the boss to its full size; after the wait makes it hittable and sets direct page 7C. */
 void dreamland_boss_grow(struct object *object)
 {
-	uint8_t grown_zoom_x = 0, grown_zoom_y = 0;
 	uint8_t timer = 0;
 	uint16_t zoom_x = 0, grown_zoom = 0;
 	uint32_t zoom_x_halfword = 0;
 
 	zoom_x = ((object->zoom_x << 8) | object->zoom_y);
 	grown_zoom = zoom_x + 0x101u;
-	grown_zoom_y = (uint8_t)grown_zoom;
-	grown_zoom_x = (uint8_t)(grown_zoom >> 8);
-	if (((grown_zoom_x << 8) | (grown_zoom_y & 0xFFu)) < 0x4040u)
+	if (grown_zoom < 0x4040u)
 	{
-		zoom_x_halfword = (grown_zoom_x << 8) | (grown_zoom_y & 0xFFu);
+		zoom_x_halfword = grown_zoom;
 		object->zoom_x = (uint8_t)(zoom_x_halfword >> 8);
 		object->zoom_y = (uint8_t)zoom_x_halfword;
 		object->flags = 0x98u;

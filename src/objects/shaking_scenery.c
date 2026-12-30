@@ -201,7 +201,7 @@ uint16_t scenery_block_floor(struct object *object)
 	uint8_t column = 0, old_cell = 0;
 	uint16_t cell_address = 0, floor_cell = 0;
 	struct floor_cell *floor_place = NULL;
-	uint8_t cell_or_column = 0, floor_row_high = 0;
+	uint8_t cell_or_column = 0;
 	uint8_t columns_to_block = 0;
 
 	object->blocked++;
@@ -209,10 +209,9 @@ uint16_t scenery_block_floor(struct object *object)
 	old_cell = (uint8_t)(floor_cell >> 8);
 	object->scenery.floor_cell = old_cell;
 	object->scenery.floor_start = cell_address;
-	floor_row_high = cell_address >> 8;
 	cell_or_column = (uint8_t)cell_address;
 	object->scenery.floor_column = cell_or_column;
-	object->scenery.floor_row = (floor_row_high << 8) | (cell_or_column & 0xC0u);
+	object->scenery.floor_row = cell_address & 0xFFC0u;
 	ram.floor_columns_left = 3u;
 	column = object->scenery.floor_column - 2u;
 	do

@@ -374,7 +374,6 @@ void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value
 		*p_tiles = saved_tiles;
 		value = (value_high << 8) | value_byte;
 	}
-	*p_setting = setting;
 	*p_value = value;
 	*p_setting_off = setting_off;
 }
@@ -404,130 +403,114 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 	uint16_t tiles = (uint16_t)*p_tiles;
 	uint16_t text = (uint16_t)*p_text;
 	uint32_t line_chosen = *p_line_chosen;
-	bool L_05E69F = false, L_05E6A6 = false, L_05E6AE = false, L_05E6C1 = false;
 	uint8_t character = 0, colour_byte = 0, command = 0, tile = 0;
 	struct byte_variable *shown_variable = NULL;
 	uint16_t line_start = 0, saved_text = 0;
 	uint16_t place_row_offset = 0;
 
+	colour_byte = (uint8_t)colour;
+	line_start = tiles;
+	ram.test_print_down = 0u;
 	for (;;)
 	{
-		colour_byte = (uint8_t)colour;
-		line_start = tiles;
-		ram.test_print_down = 0u;
-		for (;;)
+		character = TEST_TEXT_BYTE(text);
+		text++;
+		if (character < 0xC0u)
 		{
-			character = TEST_TEXT_BYTE(text);
-			text++;
-			if (character < 0xC0u)
+			tile = character - 0x30u;
+			if (character < 0x30u)
 			{
-				tile = character - 0x30u;
-				if (character < 0x30u)
-					break;
-				colour = (tile << 8) | colour_byte;
-				tiles = test_put_tile(tiles, colour);
-				if (ram.test_print_down == 0u)
-					continue;
-				tiles += 0x3Fu;
+				place_row_offset = (uint8_t)(tile + 0x30u) << 6;
+				tiles = ((place_row_offset & ~0xFFu) | (uint8_t)(place_row_offset + TEST_TEXT_BYTE(text))) + 0x208Cu;
+				text++;
+				colour_byte = (uint8_t)colour;
+				line_start = tiles;
+				ram.test_print_down = 0u;
 				continue;
 			}
-			command = character + 0x39u;
-			if (character < 0xC7u)
-			{
-				command += 7u;
-				line_chosen = (int8_t)command < 0;
-				switch (command & 0x7Fu)
-				{
-				case 0:
-					*p_tiles = tiles;
-					*p_text = text;
-					*p_line_chosen = line_chosen;
-					return;
-				case 1:
-					L_05E69F = true;
-					break;
-				case 2:
-					L_05E6A6 = true;
-					break;
-				case 3:
-					L_05E6AE = true;
-					break;
-				case 4:
-					L_05E6C1 = true;
-					break;
-				case 5:
-					shown_variable = BYTE_VARIABLE(TEST_TEXT_BYTE_16(text));
-					text += 2u;
-					colour = (shown_variable->value << 8) | colour_byte;
-					test_print_hex(&tiles, &colour);
-					colour_byte = (uint8_t)colour;
-					continue;
-				case 6:
-					ram.test_print_down++;
-					continue;
-				}
-			}
-			if (L_05E69F)
-				break;
-			if (L_05E6A6)
-				break;
-			if (L_05E6AE)
-				break;
-			if (L_05E6C1)
-				break;
+			colour = (tile << 8) | colour_byte;
+			tiles = test_put_tile(tiles, colour);
+			if (ram.test_print_down == 0u)
+				continue;
+			tiles += 0x3Fu;
+			continue;
+		}
+		command = character + 0x39u;
+		if (character >= 0xC7u)
+		{
 			saved_text = text;
 			text = test_mode_words[(int8_t)(command << 1) / 2];
 			colour = colour_byte;
 			test_print(colour, &tiles, &text, &line_chosen);
 			text = saved_text;
 			if (command == 0u)
-			{
-				*p_tiles = tiles;
-				*p_text = text;
-				*p_line_chosen = line_chosen;
-				return;
-			}
+				break;
+			continue;
 		}
-		if (L_05E69F || L_05E6A6 || L_05E6AE || !L_05E6C1)
+		command += 7u;
+		line_chosen = (int8_t)command < 0;
+		switch (command & 0x7Fu)
 		{
-			if (L_05E69F || L_05E6A6 || !L_05E6AE)
-			{
-				if (L_05E69F || !L_05E6A6)
-				{
-					if (!L_05E69F)
-					{
-						place_row_offset = (uint8_t)(tile + 0x30u) << 6;
-						tiles = ((place_row_offset & ~0xFFu) | (uint8_t)(place_row_offset + TEST_TEXT_BYTE(text))) + 0x208Cu;
-						text++;
-						continue;
-					}
-					L_05E69F = false;
-					tiles = line_start + 0x40u;
-					continue;
-				}
-				L_05E6A6 = false;
-				tiles = line_start + 0x80u;
-				continue;
-			}
-			L_05E6AE = false;
+		case 0:
+			break;
+		case 1:
+			tiles = line_start + 0x40u;
+			colour_byte = (uint8_t)colour;
+			line_start = tiles;
+			ram.test_print_down = 0u;
+			continue;
+		case 2:
+			tiles = line_start + 0x80u;
+			colour_byte = (uint8_t)colour;
+			line_start = tiles;
+			ram.test_print_down = 0u;
+			continue;
+		case 3:
 			tiles = line_start;
 			if (ram.test_print_down != 0u)
 			{
 				tiles += 3u;
+				colour_byte = (uint8_t)colour;
+				line_start = tiles;
+				ram.test_print_down = 0u;
 				continue;
 			}
 			tiles += 0xC0u;
+			colour_byte = (uint8_t)colour;
+			line_start = tiles;
+			ram.test_print_down = 0u;
+			continue;
+		case 4:
+			tiles = line_start;
+			if (ram.test_print_down != 0u)
+			{
+				tiles += 4u;
+				colour_byte = (uint8_t)colour;
+				line_start = tiles;
+				ram.test_print_down = 0u;
+				continue;
+			}
+			tiles += 0x100u;
+			colour_byte = (uint8_t)colour;
+			line_start = tiles;
+			ram.test_print_down = 0u;
+			continue;
+		case 5:
+			shown_variable = BYTE_VARIABLE(TEST_TEXT_BYTE_16(text));
+			text += 2u;
+			colour = (shown_variable->value << 8) | colour_byte;
+			test_print_hex(&tiles, &colour);
+			colour_byte = (uint8_t)colour;
+			continue;
+		case 6:
+			ram.test_print_down++;
 			continue;
 		}
-		L_05E6C1 = false;
-		tiles = line_start;
-		if (ram.test_print_down != 0u)
-		{
-			tiles += 4u;
-			continue;
-		}
-		tiles += 0x100u;
+		break;
 	}
+	*p_tiles = tiles;
+	*p_text = text;
+	*p_line_chosen = line_chosen;
 }
 
 /* Puts tile A with colour B at X and steps X */
@@ -558,18 +541,14 @@ void test_print_hex(uint16_t *p_tiles, uint16_t *p_value)
 {
 	uint16_t value = (uint16_t)*p_value;
 	uint8_t printed_byte = 0;
-	uint8_t saved_colour = 0;
 	uint16_t high_digit_place = 0, low_digit_place = 0;
 
 	printed_byte = (uint8_t)(value >> 8);
-	saved_colour = (uint8_t)value;
 	high_digit_place = *p_tiles;
 	put_tile(high_digit_place, test_mode_hex_digit_tiles[printed_byte >> 4]);
 	low_digit_place = high_digit_place + 1u;
 	*p_tiles = low_digit_place + 1u;
 	put_tile(low_digit_place, test_mode_hex_digit_tiles[printed_byte & 0xFu]);
-	value = (printed_byte << 8) | saved_colour;
-	*p_value = value;
 }
 
 /* Queues sound command 0000 (all sounds off) */

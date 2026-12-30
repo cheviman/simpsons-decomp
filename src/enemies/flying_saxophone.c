@@ -415,7 +415,7 @@ void flying_saxophone_steer(struct object *object)
 	uint8_t dy_high = 0, heading_whole = 0;
 	uint16_t goal_x = 0, goal_y = 0;
 	struct object *target_player = NULL;
-	uint16_t flyer_x = 0, turn = 0, new_heading = 0, right_heading_up = 0, left_minus_rate = 0, left_heading_down = 0, left_heading_up = 0, flyer_y = 0, dy = 0, depth_difference = 0, depth_distance = 0;
+	uint16_t flyer_x = 0, turn = 0, new_heading = 0, right_heading_up = 0, left_minus_rate = 0, left_heading_down = 0, left_heading_up = 0, flyer_y = 0, dy = 0, depth_distance = 0;
 
 	target_player = OBJECT(object->target);
 	if ((ram.frame_count & 0x7F00u) == 0u)
@@ -464,8 +464,7 @@ void flying_saxophone_steer(struct object *object)
 	dy = flyer_y - target_player->y;
 	dy_high = (uint8_t)(dy >> 8);
 	ram.steer_dy_high = dy_high;
-	depth_difference = (dy_high << 8) | (uint8_t)dy;
-	depth_distance = depth_difference >> 15 ? 0u - depth_difference : depth_difference;
+	depth_distance = dy >> 15 ? 0u - dy : dy;
 	if (depth_distance >= 4u)
 	{
 		object->y_speed = 0x100;

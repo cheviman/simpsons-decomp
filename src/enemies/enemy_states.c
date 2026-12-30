@@ -38,13 +38,9 @@ void unused_enemy_run_action_jump(uint16_t action_handlers, uint8_t action)
    otherwise runs a move its behaviour picks by chance, then checks the floor and any step to climb. */
 uint16_t enemy_think(struct object *object)
 {
-	bool L_07D53B = false;
-	uint32_t may_attack = 0;
-	uint8_t action_offset = 0, attack_chance = 0, choice = 0, roll = 0, sides = 0, step = 0;
-	uint16_t action_handlers = 0, range = 0, roll_word = 0, state_record = 0;
 	struct object *target = NULL, *target_player = NULL;
-	uint8_t retarget_time = 0, attackers_left = 0, taken_sides = 0, action_chance = 0, remaining_roll = 0, behaviour_chance = 0, roll_before = 0;
-	uint16_t z = 0, target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0, target_floor = 0, floor_difference = 0, floor_distance = 0, z_2 = 0, action = 0;
+	uint8_t retarget_time = 0, attackers_left = 0;
+	uint16_t z = 0, target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0;
 
 	target_player = OBJECT(object->target);
 	enemy_look_at_target(object, target_player);
@@ -85,311 +81,229 @@ uint16_t enemy_think(struct object *object)
 	{
 		if (object->parameter != 1u)
 		{
-			if (object->parameter == 2u && target_player->player.sides_taken < 0xC0u)
-			{
-				object->parameter = 0u;
-				object->timer = 0u;
-			}
+			if (object->parameter != 2u || target_player->player.sides_taken >= 0xC0u)
+				return enemy_pick_action(object, target_player);
+			object->parameter = 0u;
+			object->timer = 0u;
+			return enemy_pick_action(object, target_player);
 		}
-		else
+		target_dx = object->target_dx;
+		if (target_dx < 0x50u)
 		{
-			target_dx = object->target_dx;
-			if (target_dx >= 0x50u)
-				enemy_leave_side(object, target_player);
-			else
-			{
-				target_dy = object->target_dy;
-				if (target_dy >= 0x50u)
-					enemy_leave_side(object, target_player);
-			}
+			target_dy = object->target_dy;
+			if (target_dy < 0x50u)
+				return enemy_pick_action(object, target_player);
 		}
+		enemy_leave_side(object, target_player);
+		return enemy_pick_action(object, target_player);
 	}
-	else if (target_player->player.sides_taken < 0xC0u)
-	{
-		target_dx_2 = object->target_dx;
-		if (target_dx_2 < 0x40u)
-		{
-			target_dy_2 = object->target_dy;
-			if (target_dy_2 < 0x40u)
-			{
-				object->parameter = 1u;
-				object->timer = 0u;
-				do
-				{
-					if (L_07D53B || object->target_direction <= 0x40u)
-					{
-						for (;;)
-						{
-							L_07D53B = false;
-							sides = target_player->player.sides_taken;
-							if ((sides & 0x40u) != 0u)
-							{
-								taken_sides = target_player->player.sides_taken;
-								if ((int8_t)taken_sides < 0)
-									continue;
-								target_player->player.sides_taken = taken_sides | 0x80u;
-								object->enemy.side &= 0x7Fu;
-								break;
-							}
-							target_player->player.sides_taken = sides | 0x40u;
-							object->enemy.side |= 0x80u;
-							break;
-						}
-					}
-					else
-					{
-						taken_sides = target_player->player.sides_taken;
-						L_07D53B = (int8_t)taken_sides < 0;
-						if (!L_07D53B)
-						{
-							target_player->player.sides_taken = taken_sides | 0x80u;
-							object->enemy.side &= 0x7Fu;
-						}
-					}
-				} while (L_07D53B);
-			}
-		}
-	}
-	else
+	if (target_player->player.sides_taken >= 0xC0u)
 	{
 		object->parameter = 2u;
 		object->timer = 0u;
+		return enemy_pick_action(object, target_player);
 	}
-	if ((int8_t)target_player->state >= 0 || object->parameter != 1u)
-	{
-		if (object->timer != 0u)
-		{
-			may_attack = enemy_on_screen(object);
-			if (may_attack && (int8_t)target_player->state >= 0)
-			{
-				target_floor = target_player->floor_z;
-				floor_difference = target_floor - object->floor_z;
-				floor_distance = floor_difference >> 15 ? 0u - floor_difference : floor_difference;
-				if (floor_distance <= 0x20u)
-				{
-					z_2 = object->z;
-					if (z_2 == object->floor_z)
-					{
-						range = object->behaviour + 0x28u;
-						enemy_find_attack_range(object, &range, &roll_word, &may_attack);
-						attack_chance = (uint8_t)(roll_word >> 8);
-						if (may_attack)
-						{
-							roll_word = enemy_random((uint8_t)roll_word);
-							roll = (uint8_t)(roll_word >> 8);
-							if (roll < attack_chance)
-							{
-								roll_word = enemy_random((uint8_t)roll_word);
-								roll = (uint8_t)(roll_word >> 8);
-								choice = 4u;
-								range += 7u;
-								do
-								{
-									action_chance = BEHAVIOUR_CHANCE(range + (int8_t)choice);
-									remaining_roll = roll;
-									roll = remaining_roll - action_chance;
-									if (remaining_roll < action_chance)
-									{
-										range -= 4u;
-										object->action = BEHAVIOUR_ACTION(range + (int8_t)choice);
-										object->state = 3u;
-										object->action_step = 0u;
-										object->x_speed = 0;
-										object->y_speed = 0;
-										object->z_speed = 0;
-										return range;
-									}
-									choice--;
-								} while (choice != 0u);
-							}
-						}
-					}
-				}
-			}
-			if (object->timer != 0u)
-			{
-				action = ((object->action << 8) | object->action_step);
-				action_handlers = enemy_think_actions_ADDRESS;
-				action_offset = (action >> 8) << 1;
-				step = (uint8_t)action;
-				switch ((int8_t)action_offset)
-				{
-				case 0:
-					action_handlers = enemy_walk_to_target(object, step);
-					break;
-				case 2:
-					action_handlers = enemy_line_up_with_target(object, step);
-					break;
-				case 4:
-					action_handlers = enemy_keep_distance(object, step);
-					break;
-				case 6:
-					action_handlers = enemy_back_off(object, step);
-					break;
-				case 8:
-					enemy_stand_still();
-					break;
-				case 10:
-					action_handlers = enemy_step_toward_target(object, step);
-					break;
-				case 12:
-					action_handlers = enemy_circle_target(object, step);
-					break;
-				case 14:
-					action_handlers = enemy_rush_at_target(object, step);
-					break;
-				case 16:
-					action_handlers = enemy_line_up_and_pace(object, step);
-					break;
-				case 18:
-					action_handlers = enemy_wait_while_target_down(object, step);
-					break;
-				case 20:
-					action_handlers = enemy_line_up_near_target(object, step);
-					break;
-				case 22:
-					action_handlers = enemy_wander(object, step);
-					break;
-				case 24:
-					action_handlers = enemy_walk_to_target_side(object, step);
-					break;
-				case 26:
-					action_handlers = enemy_get_around(object, step);
-					break;
-				}
-				action_handlers = check_floor(object, action_handlers);
-				enemy_start_climbing(object);
-				return action_handlers;
-			}
-		}
-	}
-	else
+	target_dx_2 = object->target_dx;
+	if (target_dx_2 >= 0x40u)
+		return enemy_pick_action(object, target_player);
+	target_dy_2 = object->target_dy;
+	if (target_dy_2 >= 0x40u)
+		return enemy_pick_action(object, target_player);
+	object->parameter = 1u;
+	object->timer = 0u;
+	if (object->target_direction <= 0x40u)
+		return enemy_take_right_side(object, target_player);
+	return enemy_take_left_side(object, target_player);
+}
+
+/* Takes the side of its target that sets bit 80 of sides_taken, or the other one when another enemy has
+   it. */
+uint16_t enemy_take_left_side(struct object *object, struct object *target_player)
+{
+	uint8_t taken_sides = 0;
+
+	taken_sides = target_player->player.sides_taken;
+	if ((int8_t)taken_sides < 0)
+		return enemy_take_right_side(object, target_player);
+	target_player->player.sides_taken = taken_sides | 0x80u;
+	object->enemy.side &= 0x7Fu;
+	return enemy_pick_action(object, target_player);
+}
+
+/* Takes the side of its target that sets bit 40 of sides_taken, or the other one when another enemy has
+   it. */
+uint16_t enemy_take_right_side(struct object *object, struct object *target_player)
+{
+	uint8_t sides = 0;
+
+	sides = target_player->player.sides_taken;
+	if ((sides & 0x40u) != 0u)
+		return enemy_take_left_side(object, target_player);
+	target_player->player.sides_taken = sides | 0x40u;
+	object->enemy.side |= 0x80u;
+	return enemy_pick_action(object, target_player);
+}
+
+/* An enemy's action: when its target is down it gives the side back; an attack of its behaviour's, by
+   the range's chance, when the target is in reach on the same floor; else the action it had, until its
+   timer runs out, then one its behaviour picks. */
+uint16_t enemy_pick_action(struct object *object, struct object *target_player)
+{
+	uint32_t may_attack = 0;
+	uint8_t attack_chance = 0, choice = 0, roll = 0;
+	uint16_t range = 0, roll_word = 0;
+	uint8_t action_chance = 0, remaining_roll = 0;
+	uint16_t target_floor = 0, floor_difference = 0, floor_distance = 0, z = 0;
+
+	if ((int8_t)target_player->state < 0 && object->parameter == 1u)
 	{
 		enemy_leave_side(object, target_player);
 		object->parameter = 3u;
 		object->timer = 0u;
-		if (object->timer != 0u)
-		{
-			action = ((object->action << 8) | object->action_step);
-			action_handlers = enemy_think_actions_ADDRESS;
-			action_offset = (action >> 8) << 1;
-			step = (uint8_t)action;
-			switch ((int8_t)action_offset)
-			{
-			case 0:
-				action_handlers = enemy_walk_to_target(object, step);
-				break;
-			case 2:
-				action_handlers = enemy_line_up_with_target(object, step);
-				break;
-			case 4:
-				action_handlers = enemy_keep_distance(object, step);
-				break;
-			case 6:
-				action_handlers = enemy_back_off(object, step);
-				break;
-			case 8:
-				enemy_stand_still();
-				break;
-			case 10:
-				action_handlers = enemy_step_toward_target(object, step);
-				break;
-			case 12:
-				action_handlers = enemy_circle_target(object, step);
-				break;
-			case 14:
-				action_handlers = enemy_rush_at_target(object, step);
-				break;
-			case 16:
-				action_handlers = enemy_line_up_and_pace(object, step);
-				break;
-			case 18:
-				action_handlers = enemy_wait_while_target_down(object, step);
-				break;
-			case 20:
-				action_handlers = enemy_line_up_near_target(object, step);
-				break;
-			case 22:
-				action_handlers = enemy_wander(object, step);
-				break;
-			case 24:
-				action_handlers = enemy_walk_to_target_side(object, step);
-				break;
-			case 26:
-				action_handlers = enemy_get_around(object, step);
-				break;
-			}
-			action_handlers = check_floor(object, action_handlers);
-			enemy_start_climbing(object);
-			return action_handlers;
-		}
+		return enemy_go_on_moving(object);
 	}
-	state_record = object->behaviour + (int8_t)(object->parameter << 3);
+	if (object->timer == 0u)
+		return enemy_pick_move(object);
+	may_attack = enemy_on_screen(object);
+	if (may_attack == 0u || (int8_t)target_player->state < 0)
+		return enemy_go_on_moving(object);
+	target_floor = target_player->floor_z;
+	floor_difference = target_floor - object->floor_z;
+	floor_distance = floor_difference >> 15 ? 0u - floor_difference : floor_difference;
+	if (floor_distance > 0x20u)
+		return enemy_go_on_moving(object);
+	z = object->z;
+	if (z != object->floor_z)
+		return enemy_go_on_moving(object);
+	range = object->behaviour + 0x28u;
+	enemy_find_attack_range(object, &range, &roll_word, &may_attack);
+	attack_chance = (uint8_t)(roll_word >> 8);
+	if (may_attack == 0u)
+		return enemy_go_on_moving(object);
+	roll_word = enemy_random((uint8_t)roll_word);
+	roll = (uint8_t)(roll_word >> 8);
+	if (attack_chance <= roll)
+		return enemy_go_on_moving(object);
 	roll_word = enemy_random((uint8_t)roll_word);
 	roll = (uint8_t)(roll_word >> 8);
 	choice = 4u;
-	state_record += 3u;
-	do
+	range += 7u;
+	for (;;)
 	{
-		behaviour_chance = BEHAVIOUR_CHANCE(state_record + (int8_t)choice);
-		roll_before = roll;
-		roll = roll_before - behaviour_chance;
-		if (roll_before < behaviour_chance)
-		{
-			choice--;
+		action_chance = BEHAVIOUR_CHANCE(range + (int8_t)choice);
+		remaining_roll = roll;
+		roll = remaining_roll - action_chance;
+		if (remaining_roll < action_chance)
 			break;
-		}
 		choice--;
-	} while (choice != 0u);
+		if (choice == 0u)
+			return enemy_go_on_moving(object);
+	}
+	range -= 4u;
+	object->action = BEHAVIOUR_ACTION(range + (int8_t)choice);
+	object->state = 3u;
+	object->action_step = 0u;
+	object->x_speed = 0;
+	object->y_speed = 0;
+	object->z_speed = 0;
+	return range;
+}
+
+/* No attack this time: the move it had while its timer runs, else another one. */
+uint16_t enemy_go_on_moving(struct object *object)
+{
+	if (object->timer != 0u)
+		return enemy_do_move(object);
+	return enemy_pick_move(object);
+}
+
+/* Picks a move by its behaviour's chances, then does it. */
+uint16_t enemy_pick_move(struct object *object)
+{
+	uint8_t choice = 0, roll = 0;
+	uint16_t roll_word = 0, state_record = 0;
+	uint8_t action_chance = 0, roll_before = 0;
+
+	state_record = object->behaviour + (int8_t)(object->parameter << 3);
+	roll_word = enemy_random(0u);
+	roll = (uint8_t)(roll_word >> 8);
+	choice = 4u;
+	state_record += 3u;
+	for (;;)
+	{
+		action_chance = BEHAVIOUR_CHANCE(state_record + (int8_t)choice);
+		roll_before = roll;
+		roll = roll_before - action_chance;
+		if (roll_before < action_chance)
+			break;
+		choice--;
+		if (choice == 0u)
+		{
+			state_record -= 3u;
+			object->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
+			object->action_step = 0u;
+			return enemy_do_move(object);
+		}
+	}
+	choice--;
 	state_record -= 3u;
 	object->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
 	object->action_step = 0u;
+	return enemy_do_move(object);
+}
+
+/* Runs the enemy's move by its step, then checks the floor and any step to climb. */
+uint16_t enemy_do_move(struct object *object)
+{
+	uint8_t step = 0;
+	uint16_t action_handlers = 0;
+	uint16_t action = 0;
+
 	action = ((object->action << 8) | object->action_step);
-	action_handlers = enemy_think_actions_ADDRESS;
-	action_offset = (action >> 8) << 1;
 	step = (uint8_t)action;
-	switch ((int8_t)action_offset)
+	action_handlers = enemy_think_actions_ADDRESS;
+	switch ((action >> 8) & 0x7Fu)
 	{
 	case 0:
 		action_handlers = enemy_walk_to_target(object, step);
 		break;
-	case 2:
+	case 1:
 		action_handlers = enemy_line_up_with_target(object, step);
 		break;
-	case 4:
+	case 2:
 		action_handlers = enemy_keep_distance(object, step);
 		break;
-	case 6:
+	case 3:
 		action_handlers = enemy_back_off(object, step);
 		break;
-	case 8:
+	case 4:
 		enemy_stand_still();
 		break;
-	case 10:
+	case 5:
 		action_handlers = enemy_step_toward_target(object, step);
 		break;
-	case 12:
+	case 6:
 		action_handlers = enemy_circle_target(object, step);
 		break;
-	case 14:
+	case 7:
 		action_handlers = enemy_rush_at_target(object, step);
 		break;
-	case 16:
+	case 8:
 		action_handlers = enemy_line_up_and_pace(object, step);
 		break;
-	case 18:
+	case 9:
 		action_handlers = enemy_wait_while_target_down(object, step);
 		break;
-	case 20:
+	case 0xA:
 		action_handlers = enemy_line_up_near_target(object, step);
 		break;
-	case 22:
+	case 0xB:
 		action_handlers = enemy_wander(object, step);
 		break;
-	case 24:
+	case 0xC:
 		action_handlers = enemy_walk_to_target_side(object, step);
 		break;
-	case 26:
+	case 0xD:
 		action_handlers = enemy_get_around(object, step);
 		break;
 	}

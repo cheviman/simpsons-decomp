@@ -792,7 +792,6 @@ void burns_robot_toss_part(struct object *robot)
 /* After 64 frames: sound 14, the scene's next music, its fighting look, and the step moves on. */
 void burns_robot_start_fight(struct object *robot)
 {
-	uint8_t look_kind = 0;
 	uint16_t look_word = 0;
 	uint8_t wait_frames = 0;
 	uint32_t step_subphase_halfword = 0;
@@ -804,10 +803,9 @@ void burns_robot_start_fight(struct object *robot)
 	vector_queue_sound(0x1400u);
 	ram.boss_arrived = 1u;
 	look_word = burns_robot_set_look(robot, 0x34u);
-	look_kind = (uint8_t)(look_word >> 8);
 	robot->burns_robot.step++;
 	ram.step_phase++;
-	step_subphase_halfword = (look_kind << 8) | (look_word & 0xFFu);
+	step_subphase_halfword = look_word;
 	ram.step_subphase = (uint8_t)(step_subphase_halfword >> 8);
 	ram.step_countdown = (uint8_t)step_subphase_halfword;
 }
@@ -857,7 +855,7 @@ void burns_robot_walk_form_1(struct object *robot)
 	struct object *target = OBJECT(0u);
 	uint8_t walk_direction = 0;
 
-	burns_robot_decide_form_1(robot, &target, &action_started);
+	action_started = burns_robot_decide_form_1(robot, &target);
 	if (action_started)
 		return;
 	action_started = burns_robot_choose_target(robot, target);
@@ -1435,9 +1433,9 @@ void burns_robot_decide_form_0(struct object *robot, struct object **p_target, u
 
 /* Form 1: as form 0, and fires a volley at a target in line across but further back once 128 frames have
    passed since the last. */
-void burns_robot_decide_form_1(struct object *robot, struct object **p_target, uint32_t *p_action_started)
+uint32_t burns_robot_decide_form_1(struct object *robot, struct object **p_target)
 {
-	uint32_t action_started = *p_action_started;
+	uint32_t action_started = 0;
 	uint16_t volley_frames = 0;
 
 	burns_robot_facing_target(robot, p_target, &action_started);
@@ -1449,11 +1447,7 @@ void burns_robot_decide_form_1(struct object *robot, struct object **p_target, u
 		{
 			action_started = burns_robot_in_middle(robot);
 			if (action_started)
-			{
-				action_started = burns_robot_start_lob(robot);
-				*p_action_started = action_started;
-				return;
-			}
+				return burns_robot_start_lob(robot);
 		}
 		ram.reach_x = 0x58;
 		action_started = burns_robot_target_across(robot, *p_target);
@@ -1491,12 +1485,11 @@ void burns_robot_decide_form_1(struct object *robot, struct object **p_target, u
 			{
 				ram.chosen_attack = 0u;
 				burns_robot_start_attack(robot, p_target, &action_started);
-				*p_action_started = action_started;
-				return;
+				return action_started;
 			}
 		}
 	}
-	*p_action_started = action_started;
+	return action_started;
 }
 
 /* Forms 2-4: as form 0, and holds out its part when burns_robot_held_part_times have passed (not form

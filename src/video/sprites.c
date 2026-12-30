@@ -253,9 +253,9 @@ void sort_objects_by_depth(void)
 			else
 				object_row = 0u;
 			object_row &= ~1u;
-			next_linked = word_at(0x3000u + object_row);
+			next_linked = DEPTH_ROW(0x3000u + object_row)->first;
 			if (next_linked == 0u)
-				put_word(0x3000u + object_row, ADDRESS(object));
+				DEPTH_ROW(0x3000u + object_row)->first = ADDRESS(object);
 			else
 			{
 				do

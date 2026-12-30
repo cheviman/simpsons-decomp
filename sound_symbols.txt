@@ -561,16 +561,13 @@ result  next_pointer_byte a value
 28E9  table  samples  u8
 # what the code reads through a pointer it worked out, by the instruction that sets the pointer: an entry of
 # music_fm_patches or music_pcm_patches (music_tick 46FD, by the channel's kind: the patch's address), of
-# fm_pitches_by_note or pcm_pitches (431D), of music_commands (4660, the command's handler: read in the block the
-# other ways into the switch join), of song_headers_by_sound (start_song 0365, by the song the stack kept), a sample's
-# record (pcm_load_patch 0D44) and an effect's level (41A4)
+# fm_pitches_by_note or pcm_pitches (music_play_note 431D), of song_headers_by_sound (start_song 0365, by the song the
+# stack kept), a sample's record (pcm_load_patch 0D44) and an effect's level (41A4)
 elements patch_address u16
 elements pitch u16
-elements music_command_handler u16
 elements song_header_address u16
 local music_tick 46FD hl patch_entry patch_address
-local music_tick 431D hl pitch_entry pitch
-local music_tick 4660 hl command_entry music_command_handler
+local music_play_note 431D hl pitch_entry pitch
 local start_song 0365 hl header_entry song_header_address
 local pcm_load_patch 0D44 hl sample_entry sample
 local pcm_effect_7f_set_volume 41A4 hl level effect_level
@@ -584,7 +581,12 @@ comment stop_music_channel No more track on the record (song 0); a music sound p
 4284  func  music_channel_song
 comment music_channel_song Whether the record plays a track: its song.
 4289  func  music_tick
-comment music_tick The record's music, on one pass in 8 (by its chip_channel): the tempo added to time, and at its carry the track's next steps up to one that takes time: a note (its length; unless a sound of a higher priority has the record, the patch, volume and pan when the music did not have it, the gate, the pitch of fm_pitches_by_note or pcm_pitches by the note, octave, transposition and detune, key on but for a legato note, the pitch envelope and the LFO ramp from their start, the record's sound and priority the music's and music_pitch_envelope_1 its handler), a drum (the kit's routine for the note as the handler), a rest, an octave, or a command E0-FF (music_commands).
+comment music_tick The record's music, on one pass in 8 (by its chip_channel): the tempo added to time, and at its carry the track's next steps up to one that takes time: a note (its length, then music_play_note), a rest, an octave, or a command E0-FF (music_commands).
+# a note's two ways in: one of a single length (42C2 "call $48DC" runs into it) and one held through more lengths
+# (track_held_note 4763 "pop bc; jp $42C5"), the note in C
+42C5  func  music_play_note
+param music_play_note bc note
+comment music_play_note Sounds the track's note, unless a sound of a higher priority has the record: the patch, volume and pan when the music did not have it, the gate, the pitch of fm_pitches_by_note or pcm_pitches by the note, octave, transposition and detune, key on but for a legato note, the pitch envelope and the LFO ramp from their start, the record's sound and priority the music's and music_pitch_envelope_1 its handler; with a drum kit, the kit's routine for the note as the handler.
 # music_tick's track commands E0-FF, where music_commands sends each (4659-4665 "ld l,c; ld h,$00; add hl,hl; ld
 # de,$44A6; add hl,de ... jp (hl)"; the table's words from E0 on): the switch's cases by name
 46A6  code  track_set_drum_kit          # E0: drum_kit, and drum_routines from it
@@ -3175,6 +3177,7 @@ local   check_rom 095F,0967,0973,097B,0987,098F,099B,09A3,09AF,09B7,09C3,09CB,09
 local   self_test_failed 0B2B,0B2E bc delay
 # sound_command 0075 "ld a,c" the command; 007B/049C... "ex af,af'; ld e,a; ex af,af'; bit 0,e": the self test's failures (the other bank's A); 04CE-0523 "exx; ld a,c; exx" the sums the commands F2-F7 hand back; 0534-0826 (FE) "ld bc,$0000 ... add hl,de; dec bc" the sample ROMs' sums and the bytes left; 0231 "ld de,$0050; add ix,de" the records' stride
 local   sound_command 0075 a command
+local   sound_command 046A,046C b argument
 local   sound_command 049C,049E,04B5,04BE,04C5,007B,04D6,04E7,04F8,0509,051A,052B,0881 a failures
 local   sound_command 049D,007C de failure_bits
 local   sound_command 04CE,04DF bc program_sum
@@ -3219,11 +3222,14 @@ local   next_pointer_byte 100D hl pointer
 # fm_effect_13_slide 16BF-16CC "ld l,(ix+$00); ld h,(ix+$01); ld de,$01E0; add hl,de; ld (ix+$00),l; ld (ix+$01),h": the pitch's fraction and its low byte, a word of the 24-bit pitch
 local   fm_effect_13_slide 16C2,16C8 hl fraction_word
 # music_tick: next_track_byte's byte (42AE "call $4957"...) and the step it is kept as (42B1 "ld c,a"); 46E0 "ld b,$00" the index's high byte; 46B0/46BB "ld de,$494C"/"ld de,$4E4E" the kits' routines; 460A "ld a,(hl)" the routine's entry; the envelopes' 437F-4386 "ld d,$00; bit 7,e; dec d" the step's high byte; add_note_length 48DC-48E9 the length's code (twice the high nibble) and the length; set_note_gate 4919 "ld a,(ix+$14)" the gate, rotated out a bit at a time (4933 "rlca"), 4929 "ex de,hl" the time left, halved each turn (492F "srl d; rr e"); next_track_byte 495D "ld a,(hl)"
-local   music_tick 42AE,430D,45FE,46DB,4737,473F,47B8,47BE,47C4,47CA,47EC,47F0,487E,4882,489A,489E,48B6 a byte
-local   music_tick 42B1,42F3,464D,46DF,473A,4742,4763,47EF,4881,489D c step
+local   music_play_note 430D,45FE a byte
+local   music_tick 42AE,46DB,4737,473F,47B8,47BE,47C4,47CA,47EC,47F0,487E,4882,489A,489E,48B6 a byte
+local   music_play_note 42F3 c step
+local   music_tick 42B1,464D,46DF,473A,4742,4763,47EF,4881,489D c step
+local   music_tick 42C2,4633,473B,474A bc byte
 local   music_tick 46E0 b index_high
 local   music_tick 46B0,46BB de kit_routines
-local   music_tick 460A hl routine_entry
+local   music_play_note 460A hl routine_entry
 local   music_pitch_envelope_1 437F,4386 d step_high
 local   music_pitch_envelope_2 43BC,43C3 d step_high
 local   music_pitch_envelope_3 43F9,4400 d step_high
@@ -3297,13 +3303,13 @@ flag write_operator_level cy carrier
 # its carry into the pitch's high byte
 # (left: an arithmetic carry) flag fm_effect_13_slide cy pitch_high_carry
 # (left: an arithmetic carry) flag fm_effect_14_slide cy pitch_high_carry
-# music_tick 42F4-42FA "ld a,(ix+$3c); or (ix+$3d); push af": Z when the previous note's gate_time is 0, which
+# music_play_note 42F4-42FA "ld a,(ix+$3c); or (ix+$3d); push af": Z when the previous note's gate_time is 0, which
 # set_note_gate gives when gate is 0 ("the next note legato"); the AF popped after set_pitch (stack bit 6) skips the
 # key off and key on and the envelope's restart: the note slurs on ("key on but for a legato note")
-flag music_tick z legato
+flag music_play_note z legato
 # music_tick 429B-42AD "ld l,(ix+$3a) ... add hl,de; ld (ix+$3a),l; ld (ix+$3b),h; ret nc": the tempo added to time,
 # the track's next step read at its carry (field time: "the next step read at its carry"); the rests' add_note_length
-# carry the same: read on while it is set (the "carry = 0u" of 42F7's "or" only goes into the pushed AF)
+# carry the same: read on while it is set
 flag music_tick cy next_step_due
 # music_note_tick 4494-44A2 "ld l,(ix+$3a) ... ld e,(ix+$3c) ... add hl,de; ret nc; jp $0EBE": time plus gate_time
 # carries once the time left is no more than gate_time: then key_off ("key off once the time left is no more than
@@ -3356,9 +3362,9 @@ local sound_main_loop 0BB8 t1 old_fade_timer
 local sound_main_loop 0BAA t1 old_fade_hold
 # run_pcm_channel 0C07-0C0A "ld a,(ix+$48); add a,(ix+$47)": the decay one decay_step on, 7F at most (0C0D "jp p")
 local run_pcm_channel 0C0A t3 next_decay
-# music_tick 42F4-42F7 "ld a,(ix+$3c); or (ix+$3d)": the previous note's gate_time, its two bytes or-ed (0 for a legato
+# music_play_note 42F4-42F7 "ld a,(ix+$3c); or (ix+$3d)": the previous note's gate_time, its two bytes or-ed (0 for a legato
 # note)
-local music_tick 42F7 t2 previous_gate_bits
+local music_play_note 42F7 t2 previous_gate_bits
 # set_note_gate 4933 "rlca; jp nc,$4938": gate before this turn's rotation, whose top bit says whether the halved time
 # left is added in
 local set_note_gate 4933 t1 unrotated_ratio
@@ -3410,5 +3416,5 @@ local sound_command 007D t1 sound_failures_back
 # (0254/0313 "push ix" ... "pop hl", 025B/031A "push hl" ... "pop ix"; 019F/01A6, 02B3/02BA the same)
 local sound_command 0254,025B,0313,031A s2 channel_copy
 local start_sound 019F,01A6,02B3,02BA s2 channel_copy
-# music_tick: the flags kept while the note is set up (42FA "push af"), their legato bit read after
-local music_tick 42FA s2 was_legato
+# music_play_note: the flags kept while the note is set up (42FA "push af"), their legato bit read after
+local music_play_note 42FA s2 was_legato

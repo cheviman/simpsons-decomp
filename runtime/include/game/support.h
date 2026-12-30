@@ -221,6 +221,12 @@ static inline void fill_words(uint32_t place, uint32_t value, uint32_t count)
 		put_word(place, value);
 }
 
+/* a word of the sprites' list, by its place (MEMORY_SPRITES on) */
+static inline void put_sprite_word(uint32_t place, uint32_t word)
+{
+	put_word(place, word);
+}
+
 /* ---- the screen (game/screen.h) ---- */
 
 /* What the game has on its screen. The tiles' colours are the memory's (0000-17FF): the runtime takes them from there
@@ -285,6 +291,12 @@ static inline uint32_t tile_colour_at(uint32_t place)
 static inline void put_tile_colour(uint32_t place, uint32_t colour)
 {
 	put_byte(place - TILE_TO_COLOUR, colour);
+}
+
+/* the colours of two tiles side by side, a byte each, the left one's the high one */
+static inline uint32_t two_tile_colours_at(uint32_t place)
+{
+	return tile_colour_at(place) << 8 | tile_colour_at(place + 1u);
 }
 
 static inline void put_two_tile_colours(uint32_t place, uint32_t colours)

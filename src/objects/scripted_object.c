@@ -14,12 +14,11 @@
 /* Runs a scripted object: moves it, then runs its script's commands until one waits */
 uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 {
-	bool L_03DC18 = false;
 	uint32_t no_floor = 0;
 	uint8_t floor_height = 0, floor_value = 0, zoom = 0;
-	uint16_t floor_cell = 0, landing_z = 0, object_x = 0, script_cursor = 0, wait_x = 0;
+	uint16_t floor_cell = 0, landing_z = 0, object_x = 0, wait_x = 0;
 	uint8_t zoom_flags = 0, landing_floor = 0, wait = 0;
-	uint16_t acceleration_x = 0, new_x_speed = 0, acceleration_y = 0, new_y_speed = 0, acceleration_z = 0, new_z_speed = 0, new_floor_z = 0, command_place = 0;
+	uint16_t acceleration_x = 0, new_x_speed = 0, acceleration_y = 0, new_y_speed = 0, acceleration_z = 0, new_z_speed = 0, new_floor_z = 0;
 
 	object_x = object->x;
 	if (!X_BETWEEN(object_x, PAST_LEFT(0x40), PAST_RIGHT(0x21)) || (int16_t)object_x < PAST_LEFT(0x20))
@@ -32,72 +31,72 @@ uint16_t scripted_object(struct object *object, uint16_t left_in_u)
 		object->scripted_object.script = scripted_object_scripts[(int8_t)(object->parameter << 1) / 2];
 		object->flags = 0x80u;
 		object->scripted_object.landing_floor = -1;
-		L_03DC18 = true;
+		return scripted_object_run_script(object);
 	}
-	if (!L_03DC18)
+	acceleration_x = object->scripted_object.acceleration_x;
+	new_x_speed = acceleration_x + object->x_speed;
+	object->x_speed = new_x_speed;
+	acceleration_y = object->scripted_object.acceleration_y;
+	new_y_speed = acceleration_y + object->y_speed;
+	object->y_speed = new_y_speed;
+	acceleration_z = object->scripted_object.acceleration_z;
+	new_z_speed = acceleration_z + object->z_speed;
+	object->z_speed = new_z_speed;
+	zoom_flags = object->scripted_object.zoom_flags;
+	if (zoom_flags != 0u)
 	{
-		acceleration_x = object->scripted_object.acceleration_x;
-		new_x_speed = acceleration_x + object->x_speed;
-		object->x_speed = new_x_speed;
-		acceleration_y = object->scripted_object.acceleration_y;
-		new_y_speed = acceleration_y + object->y_speed;
-		object->y_speed = new_y_speed;
-		acceleration_z = object->scripted_object.acceleration_z;
-		new_z_speed = acceleration_z + object->z_speed;
-		object->z_speed = new_z_speed;
-		zoom_flags = object->scripted_object.zoom_flags;
-		if (zoom_flags != 0u)
-		{
-			object->flags |= zoom_flags;
-			zoom = object->scripted_object.zoom_step + object->zoom_x;
-			object->zoom_x = zoom;
-			object->zoom_y = zoom;
-		}
-		vector_floor_ahead(object, &floor_cell, &no_floor);
-		floor_value = (uint8_t)(floor_cell >> 8);
-		floor_height = 0u;
-		if ((int8_t)floor_value >= 0)
-			floor_height = (floor_value & 0xFu) << 3;
-		new_floor_z = floor_height;
-		object->floor_z = new_floor_z;
-		wait_x = object->scripted_object.wait_x;
-		if (wait_x != 0u)
-		{
-			if ((int16_t)wait_x < (int16_t)object->x)
-				return left_in_u;
-			object->scripted_object.wait_x = 0u;
-			L_03DC18 = true;
-		}
-		if (!L_03DC18)
-		{
-			landing_floor = object->scripted_object.landing_floor;
-			if ((int8_t)landing_floor >= 0)
-			{
-				left_in_u = object->z_speed;
-				if ((int16_t)left_in_u > 0)
-					return left_in_u;
-				landing_z = (int8_t)landing_floor;
-				if ((int16_t)landing_z < (int16_t)object->z)
-					return left_in_u;
-				object->z = landing_z;
-				object->scripted_object.landing_floor = -1;
-				object->x_speed = 0;
-				object->y_speed = 0;
-				object->z_speed = 0;
-				object->scripted_object.acceleration_x = 0;
-				object->scripted_object.acceleration_y = 0;
-				object->scripted_object.acceleration_z = 0;
-				L_03DC18 = true;
-			}
-			if (!L_03DC18)
-			{
-				wait = object->scripted_object.wait;
-				object->scripted_object.wait = wait - 1u;
-				if (wait != 1u)
-					return left_in_u;
-			}
-		}
+		object->flags |= zoom_flags;
+		zoom = object->scripted_object.zoom_step + object->zoom_x;
+		object->zoom_x = zoom;
+		object->zoom_y = zoom;
 	}
+	vector_floor_ahead(object, &floor_cell, &no_floor);
+	floor_value = (uint8_t)(floor_cell >> 8);
+	floor_height = 0u;
+	if ((int8_t)floor_value >= 0)
+		floor_height = (floor_value & 0xFu) << 3;
+	new_floor_z = floor_height;
+	object->floor_z = new_floor_z;
+	wait_x = object->scripted_object.wait_x;
+	if (wait_x != 0u)
+	{
+		if ((int16_t)wait_x < (int16_t)object->x)
+			return left_in_u;
+		object->scripted_object.wait_x = 0u;
+		return scripted_object_run_script(object);
+	}
+	landing_floor = object->scripted_object.landing_floor;
+	if ((int8_t)landing_floor < 0)
+	{
+		wait = object->scripted_object.wait;
+		object->scripted_object.wait = wait - 1u;
+		if (wait == 1u)
+			return scripted_object_run_script(object);
+		return left_in_u;
+	}
+	left_in_u = object->z_speed;
+	if ((int16_t)left_in_u > 0)
+		return left_in_u;
+	landing_z = (int8_t)landing_floor;
+	if ((int16_t)landing_z < (int16_t)object->z)
+		return left_in_u;
+	object->z = landing_z;
+	object->scripted_object.landing_floor = -1;
+	object->x_speed = 0;
+	object->y_speed = 0;
+	object->z_speed = 0;
+	object->scripted_object.acceleration_x = 0;
+	object->scripted_object.acceleration_y = 0;
+	object->scripted_object.acceleration_z = 0;
+	return scripted_object_run_script(object);
+}
+
+/* Runs the object's script from where it was, command by command until one waits. */
+uint16_t scripted_object_run_script(struct object *object)
+{
+	uint16_t script_cursor = 0;
+	uint16_t command_place = 0;
+
 	command_place = object->scripted_object.script;
 	leftover_y = command_place + 1u;
 	switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
@@ -653,8 +652,7 @@ void scripted_object_wait_landing(struct object *object, uint16_t script_cursor)
 /* Command 0B: queues a sound command, unless its field 30 is negative */
 uint16_t scripted_object_play_sound(struct object *object)
 {
-	uint8_t sound = 0, sound_argument = 0;
-	uint16_t command = 0, script_cursor = 0;
+	uint16_t script_cursor = 0;
 	uint16_t operand_place = 0, sound_word = 0, command_place = 0;
 
 	for (;;)
@@ -662,13 +660,8 @@ uint16_t scripted_object_play_sound(struct object *object)
 		operand_place = leftover_y;
 		script_cursor = operand_place + 2u;
 		sound_word = SCRIPT_COMMAND_16(operand_place);
-		sound_argument = (uint8_t)sound_word;
-		sound = (uint8_t)(sound_word >> 8);
 		if ((int8_t)object->parameter >= 0)
-		{
-			command = (sound_argument & 0xFFu) | (sound << 8);
-			vector_queue_sound(command);
-		}
+			vector_queue_sound(sound_word);
 		command_place = script_cursor;
 		script_cursor = command_place + 1u;
 		leftover_y = script_cursor;

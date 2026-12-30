@@ -20,7 +20,7 @@ void run_frame(void)
 {
 	uint32_t coin_dropped = 0;
 	uint8_t output = 0, scroll_fraction_left = 0;
-	uint16_t controls = 0, controls_source = 0, queue_place = 0, slot = 0;
+	uint16_t controls = 0, queue_place = 0, slot = 0;
 	uint16_t sound_command = 0, kept_layer_a_x = 0, kept_layer_a_y = 0, kept_layer_b_x = 0, kept_layer_b_y = 0, camera_x_low = 0, camera_y_low = 0, cemetery_scroll_low = 0;
 
 	ram.coins_inserted = 0u;
@@ -132,7 +132,6 @@ void run_frame(void)
 	read_controls(controls, 1u);
 	controls = ADDRESS(&ram.player_controls) + 0x8u;
 	read_controls(controls, 2u);
-	controls_source = 0x1F93u;
 	controls = ADDRESS(&ram.player_controls) + 0xCu;
 	read_controls(controls, 3u);
 	scroll_layer_a((ram.layer_a_scroll_x - 0x5Au) & 0x1FFu, (ram.layer_a_scroll_y - 0x10u) & 0xFFu);
@@ -154,7 +153,7 @@ void run_frame(void)
 	ram.last_cemetery_scroll_high = (uint8_t)(ram.cemetery_scroll >> 8);
 	cemetery_scroll_low = (((ram.cemetery_scroll & 0xFFu) << 8) | ram.cemetery_scroll_fraction);
 	scroll_fraction_left = (uint8_t)cemetery_scroll_low;
-	ram.last_cemetery_scroll_low = (cemetery_scroll_low & ~0xFFu) | scroll_fraction_left;
+	ram.last_cemetery_scroll_low = cemetery_scroll_low;
 	ram.sprites_pending = 1u;
 	switch (ram.game_mode & 0x7Fu)
 	{
@@ -162,10 +161,10 @@ void run_frame(void)
 		test_mode(scroll_fraction_left);
 		break;
 	case 1:
-		attract(controls_source);
+		attract(0x1F93u);
 		break;
 	case 2:
-		game_mode_frame(controls_source);
+		game_mode_frame(0x1F93u);
 		break;
 	}
 	draw_scrolled_layer_edges();

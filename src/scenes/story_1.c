@@ -201,7 +201,7 @@ void story_1_rise_slow_down(uint16_t palette_job)
 	rise_speed = ram.scene_layer_a_speed;
 	new_rise_speed = rise_speed + 0xAu;
 	speed_high = (uint8_t)(new_rise_speed >> 8);
-	ram.scene_layer_a_speed = (speed_high << 8) | (new_rise_speed & 0xFFu);
+	ram.scene_layer_a_speed = new_rise_speed;
 	if (speed_high != 0u)
 	{
 		story_1_scroll_layer_a();

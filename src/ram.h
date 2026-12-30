@@ -18641,16 +18641,10 @@ struct work_ram
 			uint8_t palette_loads_wanted;    /* 48F0 */
 			uint8_t palette_loads_left;    /* 48F1 */
 		};
-		/* player_attack_end, player_team, player_team_move, player_walk */
-		struct
-		{
-			uint8_t pad_91[0x2];
-			uint8_t team_animation_base;    /* 48F2 */
-		};
 		/* player_check_motion, player_floor_against_height */
 		struct
 		{
-			uint8_t pad_92[0x2];
+			uint8_t pad_91[0x2];
 			uint8_t player_floor_priority;    /* 48F2 */
 		};
 		/* player_check_screen_edges */
@@ -18658,28 +18652,34 @@ struct work_ram
 		/* player_find_entry_floor */
 		struct
 		{
-			uint8_t pad_93[0x2];
+			uint8_t pad_92[0x2];
 			uint8_t entry_places_left;    /* 48F2 */
 		};
-		/* player_find_entry_floor, player_run */
+		/* player_find_entry_floor, player_run, player_start_jump_in */
 		struct
 		{
-			uint8_t pad_94[0x3];
+			uint8_t pad_93[0x3];
 			int8_t entry_floor_height;    /* 48F3 */
 		};
 		/* player_next_height_against_floor */
 		struct
 		{
-			uint8_t pad_95[0x2];
+			uint8_t pad_94[0x2];
 			int8_t z_speed_sign;    /* 48F2 */
 		};
-		/* player_run */
+		/* player_run, player_start_drop_in */
 		struct
 		{
-			uint8_t pad_96[0x1];
+			uint8_t pad_95[0x1];
 			uint8_t entry_tries_left;    /* 48F1 */
 		};
-		/* player_team_move */
+		/* player_team */
+		struct
+		{
+			uint8_t pad_96[0x2];
+			uint8_t team_animation_base;    /* 48F2 */
+		};
+		/* player_team_walk */
 		uint8_t team_attack_pressed;    /* 48F0 */
 		/* player_walk */
 		struct
@@ -19912,49 +19912,49 @@ struct work_ram
 			uint8_t palette_loads_left;    /* 48F1 */
 			uint8_t palette_loads_wanted;    /* 48F0 */
 		};
-		/* player_attack_end, player_team, player_team_move, player_walk */
-		struct
-		{
-			uint8_t pad_124[0x5];
-			uint8_t team_animation_base;    /* 48F2 */
-		};
 		/* player_check_motion, player_floor_against_height */
 		struct
 		{
-			uint8_t pad_125[0x5];
+			uint8_t pad_124[0x5];
 			uint8_t player_floor_priority;    /* 48F2 */
 		};
 		/* player_check_screen_edges */
 		struct
 		{
-			uint8_t pad_126[0x7];
+			uint8_t pad_125[0x7];
 			uint8_t edge_floor_priority;    /* 48F0 */
 		};
 		/* player_find_entry_floor */
 		struct
 		{
-			uint8_t pad_127[0x5];
+			uint8_t pad_126[0x5];
 			uint8_t entry_places_left;    /* 48F2 */
 		};
-		/* player_find_entry_floor, player_run */
+		/* player_find_entry_floor, player_run, player_start_jump_in */
 		struct
 		{
-			uint8_t pad_128[0x4];
+			uint8_t pad_127[0x4];
 			int8_t entry_floor_height;    /* 48F3 */
 		};
 		/* player_next_height_against_floor */
 		struct
 		{
-			uint8_t pad_129[0x5];
+			uint8_t pad_128[0x5];
 			int8_t z_speed_sign;    /* 48F2 */
 		};
-		/* player_run */
+		/* player_run, player_start_drop_in */
 		struct
 		{
-			uint8_t pad_130[0x6];
+			uint8_t pad_129[0x6];
 			uint8_t entry_tries_left;    /* 48F1 */
 		};
-		/* player_team_move */
+		/* player_team */
+		struct
+		{
+			uint8_t pad_130[0x5];
+			uint8_t team_animation_base;    /* 48F2 */
+		};
+		/* player_team_walk */
 		struct
 		{
 			uint8_t pad_131[0x7];

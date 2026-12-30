@@ -1462,9 +1462,8 @@ uint16_t bonus_reward_winners(uint16_t step_offset_and_b)
 	uint8_t health = 0;
 	struct byte_variable *health_address = NULL;
 	struct object *box = NULL;
-	uint8_t saved_state_offset = 0, boxes_to_check = 0;
+	uint8_t boxes_to_check = 0;
 
-	saved_state_offset = step_offset_and_b >> 8;
 	box = OBJECT_NUMBER(14);
 	health_address = BYTE_VARIABLE(0x49D2u);
 	boxes_to_check = 4u;
@@ -1481,6 +1480,5 @@ uint16_t bonus_reward_winners(uint16_t step_offset_and_b)
 		health_address = AFTER(health_address, 8);
 		boxes_to_check--;
 	} while (boxes_to_check != 0u);
-	step_offset_and_b = (step_offset_and_b & 0xFFu) | (saved_state_offset << 8);
 	return step_offset_and_b;
 }

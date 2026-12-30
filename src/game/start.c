@@ -93,7 +93,7 @@ void portraits_wait(uint16_t controls_source)
 	select_data_bank(ram.window_bank);
 	game_start_portraits(controls_source);
 	wait_before = (uint8_t)(ram.step_timer >> 8);
-	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_before - 1u & 0xFFu) << 8);
+	ram.step_timer -= 0x100u;
 	if (wait_before != 1u)
 	{
 		update_players();

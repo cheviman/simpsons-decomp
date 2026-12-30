@@ -29,7 +29,7 @@ void stage_7_scene_set_up(void)
 		object->x += ram.scene_x_offset;
 		object->z += ram.camera_y;
 		object->y = 0xD8u;
-		record_and_count = (record_and_count & 0xFFu) | ((uint8_t)((record_and_count >> 8) + 1u) << 8);
+		record_and_count += 0x100u;
 		placements_left = (uint8_t)record_and_count;
 		record_and_count = (record_and_count & ~0xFFu) | (uint8_t)(placements_left - 1u);
 	} while (placements_left != 1u);

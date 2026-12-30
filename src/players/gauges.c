@@ -34,7 +34,7 @@ void gauges_draw(void)
 	gauges_put_picture(0x2766u, credit_picture_ADDRESS, 0u);
 	credits_count = ram.credits;
 	credits_shown = (uint8_t)credits_count;
-	if (((credits_count & ~0xFFu) | credits_shown) > 0xFFu)
+	if (credits_count > 0xFFu)
 		credits_shown = 0xFFu;
 	bcd_value = credits_shown;
 	gauges_byte_to_bcd(&ignored16, &bcd_value, &past_99);
@@ -112,7 +112,7 @@ void gauge_draw_player(uint8_t player_number)
 		tiles = GAUGE_PLAYER(gauge_player)->lives_tiles;
 		lives_count = PLAYER_VALUES(GAUGE_PLAYER(gauge_player)->lives)->lives;
 		lives_shown = (uint8_t)lives_count;
-		if (((lives_count & ~0xFFu) | lives_shown) > 0xFFu)
+		if (lives_count > 0xFFu)
 			lives_shown = 0xFFu;
 		bcd_value = (uint8_t)(lives_shown - 1u);
 		gauges_byte_to_bcd(&tiles, &bcd_value, &past_99);

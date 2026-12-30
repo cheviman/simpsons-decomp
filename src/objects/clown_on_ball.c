@@ -363,7 +363,7 @@ void orbit_offset(uint16_t angle_and_radius)
 
 	angle = (uint8_t)(angle_and_radius >> 8);
 	radius = (uint8_t)angle_and_radius;
-	ram.orbit_angle_and_radius = (angle << 8) | radius;
+	ram.orbit_angle_and_radius = angle_and_radius;
 	angle &= 0x3Fu;
 	ram.orbit_quarter_angle = angle;
 	ram.orbit_x_offset_low = (uint16_t)((uint32_t)orbit_cosines[angle] * radius) >> 8;

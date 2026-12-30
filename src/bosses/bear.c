@@ -404,7 +404,7 @@ struct object *bear_break_out(struct object *object)
 	floor_cell_under(object, &cell_place, &ignored16);
 	saved_place_high = cell_place >> 8;
 	saved_place_low = (uint8_t)cell_place;
-	row_start = (saved_place_high << 8) | (saved_place_low & byte_at(0xC0u));
+	row_start = (saved_place_high << 8) | (saved_place_low & tile_colour_at(0x20C0u));
 	fill_bytes(row_start, 0u, 0x100u);
 	object->flags = 0x80u;
 	bear_y = object->y;
@@ -639,7 +639,7 @@ void bear_start_charge(struct object *object, struct object *hitter)
 	facing = object->attributes & 0x40u;
 	if (facing != 0u)
 	{
-		reversed_speed = 0u - ((speed_high << 8) | (speed_low & 0xFFu));
+		reversed_speed = 0u - charge_speed;
 		speed_low = (uint8_t)reversed_speed;
 		speed_high = (uint8_t)(reversed_speed >> 8);
 	}
@@ -886,8 +886,8 @@ void bear_change(struct object *object)
 	uint16_t child_z = 0, ignored16 = 0;
 	uint8_t wait_before = 0;
 
-	wait_before = byte_at(0x2Fu);
-	put_byte(0x2Fu, wait_before - 1u);
+	wait_before = tile_colour_at(0x202Fu);
+	put_tile_colour(0x202Fu, wait_before - 1u);
 	if (wait_before == 1u)
 	{
 		object->bear.phase = 0xEu;
@@ -897,7 +897,7 @@ void bear_change(struct object *object)
 		bear_changed(object);
 		return;
 	}
-	wait = byte_at(0x2Fu);
+	wait = tile_colour_at(0x202Fu);
 	if (wait == 0x11u)
 	{
 		leftover_y = bear_change_child_ADDRESS;

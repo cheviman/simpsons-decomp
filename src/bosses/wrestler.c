@@ -378,7 +378,7 @@ void wrestler_walk(struct object *object)
 	uint16_t heading = 0, ignored16 = 0;
 	struct object *target = OBJECT(0u);
 
-	wrestler_approach(object, &target, &action_started);
+	action_started = wrestler_approach(object, &target);
 	if (action_started)
 		return;
 	wrestler_pick_target(object, target);
@@ -662,9 +662,9 @@ uint16_t wrestler_check_hit(struct object *object, uint8_t state)
 }
 
 /* The wrestler walking: when facing its target and within reach, decides how to attack (carry: it did). */
-void wrestler_approach(struct object *object, struct object **p_object_2, uint32_t *p_attacking)
+uint32_t wrestler_approach(struct object *object, struct object **p_object_2)
 {
-	uint32_t attacking = *p_attacking;
+	uint32_t attacking = 0;
 	uint8_t jump_chance = 0;
 	uint16_t ignored16 = 0, leap_speed = 0;
 	uint16_t own_x = 0;
@@ -674,29 +674,16 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 	if ((int16_t)own_x < (int16_t)(*p_object_2)->x)
 	{
 		if ((object->attributes & 0x40u) != 0u)
-		{
-			*p_attacking = 0u;
-			return;
-		}
+			return 0u;
 	}
 	else if ((object->attributes & 0x40u) == 0u)
-	{
-		*p_attacking = 0u;
-		return;
-	}
+		return 0u;
 	attacking = wrestler_within_reach(object, *p_object_2);
 	if (attacking == 0u)
-	{
-		*p_attacking = attacking;
-		return;
-	}
+		return attacking;
 	*p_object_2 = OBJECT(object->wrestler.target);
 	if ((int8_t)(*p_object_2)->state < 0)
-	{
-		attacking = wrestler_go_idle(object);
-		*p_attacking = attacking;
-		return;
-	}
+		return wrestler_go_idle(object);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	wrestler_face_target(object);
@@ -707,8 +694,7 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 		object->state = 2u;
 		object->action = 0u;
 		object->action_step = 0x20u;
-		*p_attacking = 1u;
-		return;
+		return 1u;
 	}
 	object->wrestler.last_health = object->vitality;
 	attacking = wrestler_surrounded(object);
@@ -723,8 +709,7 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 			object->action = 0u;
 			wrestler_set_animation(object, 8u, &ignored16, &attacking);
 			wrestler_face_target(object);
-			*p_attacking = 1u;
-			return;
+			return 1u;
 		}
 	}
 	*p_object_2 = OBJECT(wrestler_jump_chances_by_rank_ADDRESS);
@@ -734,8 +719,7 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 	{
 		object->state = 2u;
 		object->action = 0u;
-		*p_attacking = 1u;
-		return;
+		return 1u;
 	}
 	object->state = 4u;
 	object->action = 0u;
@@ -749,7 +733,7 @@ void wrestler_approach(struct object *object, struct object **p_object_2, uint32
 	object->y_speed = 0;
 	object->z_speed = 0x700;
 	object->flags = (object->flags & 0xBFu) | 8u;
-	*p_attacking = 1u;
+	return 1u;
 }
 
 /* The wrestler: keeps its target a while, then takes the nearest player; with none present, goes idle. */
