@@ -3,7 +3,7 @@
  *    Description: stage 4's kind 10 scenery: what rises at the end and what comes down
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,11 +14,9 @@
 /* Sets up the kind 10 scenery that will rise, behind the players. */
 uint16_t moes_street_scenery_riser_start(struct object *object)
 {
-	uint16_t setup = 0;
 	uint16_t old_x = 0, new_x = 0;
 
-	setup = moes_street_scenery_riser_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, moes_street_scenery_riser_setup_ADDRESS);
 	old_x = object->x;
 	new_x = old_x + 0x10u;
 	object->x = new_x;
@@ -28,21 +26,16 @@ uint16_t moes_street_scenery_riser_start(struct object *object)
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->state++;
-	return setup;
+	return moes_street_scenery_riser_setup_ADDRESS;
 }
 
 /* Waits until the stage's boss is beaten, then starts rising (sound 1500 for the second one). */
 void moes_street_scenery_riser_wait_boss(struct object *object)
 {
-	uint16_t command = 0;
-
 	if (ram.boss_beaten == 0u)
 		return;
 	if (object->parameter != 0u)
-	{
-		command = 0x1500u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x1500u);
 	object->z_speed = 0x40;
 	object->timer = 4u;
 	object->moes_street_scenery_riser.rise_steps = 8u;
@@ -105,7 +98,6 @@ uint16_t moes_street_scenery_dropper_start(struct object *object)
 {
 	uint8_t floor_cell_2 = 0, floor_place_low = 0;
 	uint16_t floor_cell = 0, floor_start = 0;
-	uint16_t floor_place = 0;
 	uint16_t old_x = 0, new_x = 0;
 
 	floor_start = moes_street_scenery_dropper_setup_ADDRESS;
@@ -127,10 +119,9 @@ uint16_t moes_street_scenery_dropper_start(struct object *object)
 	floor_cell_2 = (uint8_t)(floor_cell >> 8);
 	object->moes_street_scenery_dropper.floor_start = floor_start;
 	object->moes_street_scenery_dropper.floor_cell = floor_cell_2;
-	floor_place = floor_start;
-	floor_place_low = (uint8_t)floor_place;
+	floor_place_low = (uint8_t)floor_start;
 	ram.scenery_floor_column = floor_place_low;
-	object->moes_street_scenery_dropper.floor_row = (floor_place & ~0xFFu) | (floor_place_low & 0xC0u);
+	object->moes_street_scenery_dropper.floor_row = (floor_start & ~0xFFu) | (floor_place_low & 0xC0u);
 	object->floor_z = 0u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->state++;
@@ -150,7 +141,6 @@ void moes_street_scenery_dropper_wait(struct object *object)
 /* Starts coming down for 64 frames (sound 1300 for the first). */
 void moes_street_scenery_dropper_come_down(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -158,10 +148,7 @@ void moes_street_scenery_dropper_come_down(struct object *object)
 	if (timer != 1u)
 		return;
 	if (object->parameter == 0u)
-	{
-		command = 0x1300u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x1300u);
 	object->timer = 0x40u;
 	object->z_speed = -0x80;
 	object->state++;
@@ -202,15 +189,13 @@ uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 	uint8_t control = 0, floor_column = 0;
 	uint16_t column = 0;
 	struct floor_cell *floor_place = NULL;
-	uint8_t start_place_low = 0;
 	uint8_t columns_to_write = 0;
 
 	control = ram.board_control | 2u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
 	ram.floor_columns_left = 0x20u;
-	start_place_low = (uint8_t)object->moes_street_scenery_dropper.floor_start;
-	floor_column = start_place_low;
+	floor_column = (uint8_t)object->moes_street_scenery_dropper.floor_start;
 	object->moes_street_scenery_dropper.floor_column = floor_column;
 	floor_column -= 5u;
 	do

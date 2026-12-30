@@ -3,7 +3,7 @@
  *    Description: stage 6's devil on a cloud (type F2) and its lightning bolt (4D40 type 28)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,19 +14,16 @@
 /* Sets the lightning bolt up below the cloud with its sound. */
 uint16_t lightning_bolt_setup(struct object *object)
 {
-	uint16_t command = 0, setup = 0;
 	uint16_t z = 0, bolt_z = 0;
 
-	setup = lightning_bolt_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, lightning_bolt_object_setup_ADDRESS);
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	z = object->z;
 	bolt_z = z - 0x30u;
 	object->z = bolt_z;
-	command = 0x4C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x4C00u);
 	object->state++;
-	return setup;
+	return lightning_bolt_object_setup_ADDRESS;
 }
 
 /* Frees the bolt's slot when its animation ends. */
@@ -41,11 +38,9 @@ void lightning_bolt_end(struct object *object)
 void cloud_devil_setup(struct object *object)
 {
 	uint8_t variant = 0;
-	uint16_t setup = 0;
 	uint16_t start_x = 0;
 
-	setup = cloud_devil_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, cloud_devil_object_setup_ADDRESS);
 	object->flags = 4u;
 	variant = object->parameter;
 	object->cloud_devil.sweep_way = cloud_devil_sweep_ways[(int8_t)variant];
@@ -80,12 +75,9 @@ void cloud_devil_come_in(struct object *object)
 /* Shows the devil appearing, bobbing, with a sound. */
 void cloud_devil_appear(struct object *object)
 {
-	uint16_t command = 0;
-
 	cloud_devil_bob_in(object);
 	object->flags = 0x88u;
-	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6C00u);
 	object->animation = 0x84u;
 	object->action_step++;
 }
@@ -93,18 +85,13 @@ void cloud_devil_appear(struct object *object)
 /* When it has appeared, sets the devil flying at the nearest player with a wait before its first bolt. */
 void cloud_devil_start_flying(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->animation = 0x81u;
 	if (object->parameter != 3u)
 	{
 		if (object->parameter == 2u)
-		{
-			command = 0x4B00u;
-			vector_queue_sound(command);
-		}
+			vector_queue_sound(0x4B00u);
 		cloud_devil_take_off(object);
 		return;
 	}
@@ -234,7 +221,6 @@ void cloud_devil_hurt(struct object *object)
 /* Stops the hit devil, keeps its height and plays its hurt animation for 30 frames, with the hit sound. */
 void cloud_devil_hurt_start(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t z = 0;
 
 	object->flags = 0x88u;
@@ -244,8 +230,7 @@ void cloud_devil_hurt_start(struct object *object)
 	z = object->z;
 	object->cloud_devil.kept_height = z;
 	object->timer = 0x1Eu;
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->animation = 0x85u;
 	object->action_step++;
 }
@@ -297,14 +282,11 @@ void cloud_devil_die(struct object *object)
 /* Stops the beaten devil with the hit sound and its falling animation. */
 void cloud_devil_die_start(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->flags = 0x88u;
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->z_speed = 0;
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->animation = 0x86u;
 	object->action_step++;
 }
@@ -313,14 +295,12 @@ void cloud_devil_die_start(struct object *object)
 void cloud_devil_die_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
 	object->points |= 0x80u;
-	command = 0x4800u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x4800u);
 	object->animation = 0x88u;
 	object->action_step++;
 }
@@ -342,7 +322,7 @@ void cloud_devil_shake_height(struct object *object)
    depth and keeps it on the screen. */
 void cloud_devil_steer(struct object *object)
 {
-	uint8_t dy_high = 0, goal_x_low = 0, goal_y_low = 0, heading_whole = 0;
+	uint8_t dy_high = 0, heading_whole = 0;
 	uint16_t goal_x = 0, goal_y = 0;
 	struct object *target_player = NULL;
 	uint16_t devil_x = 0, turn = 0, new_heading = 0, right_heading_up = 0, left_minus_rate = 0, left_heading_down = 0, left_heading_up = 0, devil_y = 0, dy = 0, depth_difference = 0, depth_distance = 0;
@@ -405,39 +385,27 @@ void cloud_devil_steer(struct object *object)
 	goal_x = object->x;
 	if (goal_x < 0x60u)
 	{
-		goal_x_low = 0x60u;
-		object->x_speed = (uint8_t)(goal_x_low - object->x) << 8;
+		object->x_speed = (uint8_t)(0x60u - object->x) << 8;
 		goal_y = object->y;
 		if (goal_y < 0x90u)
 		{
-			goal_y_low = 0x90u;
-			object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
+			object->y_speed = (uint8_t)(0x90u - object->y) << 8;
 			return;
 		}
 		if (goal_y >= 0x100u)
-		{
-			goal_y_low = 0xFFu;
-			object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
-		}
+			object->y_speed = (uint8_t)(0xFFu - object->y) << 8;
 		return;
 	}
 	if (goal_x >= 0x160u)
-	{
-		goal_x_low = 0x5Fu;
-		object->x_speed = (uint8_t)(goal_x_low - object->x) << 8;
-	}
+		object->x_speed = (uint8_t)(0x5Fu - object->x) << 8;
 	goal_y = object->y;
 	if (goal_y < 0x90u)
 	{
-		goal_y_low = 0x90u;
-		object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
+		object->y_speed = (uint8_t)(0x90u - object->y) << 8;
 		return;
 	}
 	if (goal_y >= 0x100u)
-	{
-		goal_y_low = 0xFFu;
-		object->y_speed = (uint8_t)(goal_y_low - object->y) << 8;
-	}
+		object->y_speed = (uint8_t)(0xFFu - object->y) << 8;
 }
 
 /* Bobs the appearing devil's height by cloud_devil_bob_up. */

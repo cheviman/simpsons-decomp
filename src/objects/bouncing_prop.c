@@ -3,7 +3,7 @@
  *    Description: the kind 05 prop a stage event drops in (5280 type FB)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -26,23 +26,20 @@ uint16_t bouncing_prop_check_owner(struct object *object, struct object *owner)
 /* The prop leaving (step FE), by field 29: it flies off into the distance. */
 uint16_t bouncing_prop_leave(struct object *object)
 {
-	uint16_t steps = 0;
-
-	steps = bouncing_prop_leave_steps_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		bouncing_prop_leave_start(object);
-		return steps;
+		return bouncing_prop_leave_steps_ADDRESS;
 	case 1:
 		bouncing_prop_fly_away(object);
-		return steps;
+		return bouncing_prop_leave_steps_ADDRESS;
 	case 2:
 		bouncing_prop_shrink_away(object);
-		return steps;
+		return bouncing_prop_leave_steps_ADDRESS;
 	case 3:
 		bouncing_prop_rise_out(object);
-		return steps;
+		return bouncing_prop_leave_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -157,10 +154,7 @@ void bouncing_prop_bounce_start(struct object *object)
 /* Sets the prop up with three bounces, thrown up big from the back, falling in (step FF). */
 uint16_t bouncing_prop_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = bouncing_prop_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, bouncing_prop_object_setup_ADDRESS);
 	object->bouncing_prop.bounces_left = 3u;
 	object->floor_z = 0u;
 	object->attributes = 0x10u;
@@ -170,7 +164,7 @@ uint16_t bouncing_prop_setup(struct object *object)
 	object->zoom_x = 0xFFu;
 	object->zoom_y = 0xFFu;
 	object->state = 0xFFu;
-	return setup;
+	return bouncing_prop_object_setup_ADDRESS;
 }
 
 /* Pulls the prop down, shrinking it to its plain size, until it lands; then it can be hit and moves at
@@ -205,7 +199,7 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 	uint32_t no_floor = 0;
 	uint8_t cell = 0, direction = 0;
 	uint16_t direction_offset = 0, floor_cell = 0, heading = 0;
-	uint16_t prop_x = 0, difference_x = 0, signed_dx = 0, distance_x = 0, prop_y = 0, difference_y = 0, signed_dy = 0, distance_y = 0;
+	uint16_t prop_x = 0, difference_x = 0, distance_x = 0, prop_y = 0, difference_y = 0, distance_y = 0;
 
 	if (object->bouncing_prop.carrier_kind != 0u)
 		return player;
@@ -214,14 +208,12 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 		player = vector_choose_nearest_player(object);
 		prop_x = object->x;
 		difference_x = prop_x - player->x;
-		signed_dx = difference_x;
-		distance_x = signed_dx >> 15 ? 0u - signed_dx : signed_dx;
+		distance_x = difference_x >> 15 ? 0u - difference_x : difference_x;
 		if (distance_x < 0x40u)
 		{
 			prop_y = object->y;
 			difference_y = prop_y - player->y;
-			signed_dy = difference_y;
-			distance_y = signed_dy >> 15 ? 0u - signed_dy : signed_dy;
+			distance_y = difference_y >> 15 ? 0u - difference_y : difference_y;
 			if (distance_y < 0x40u)
 			{
 				object->x_speed = 0;
@@ -281,17 +273,14 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 /* The prop's bounce (step 5), by field 29. */
 uint16_t bouncing_prop_bounce(struct object *object)
 {
-	uint16_t steps = 0;
-
-	steps = bouncing_prop_bounce_steps_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		bouncing_prop_bounce_off_edge(object);
-		return steps;
+		return bouncing_prop_bounce_steps_ADDRESS;
 	case 1:
 		bouncing_prop_land(object);
-		return steps;
+		return bouncing_prop_bounce_steps_ADDRESS;
 	}
 	unreachable();
 }

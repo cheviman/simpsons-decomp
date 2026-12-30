@@ -3,7 +3,7 @@
  *    Description: the nearest player, the direction and distance to it, the attack ranges, the random number
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -19,8 +19,6 @@ struct object *enemy_target_nearest_player(struct object *object)
 	struct object *object_2 = NULL, *target = NULL;
 	uint8_t slots_left = 0;
 	uint16_t x_distance = 0;
-	uint8_t slots_before = 0;
-	uint16_t dx = 0, dy = 0;
 
 	if (ram.stage_player_count == 0u)
 	{
@@ -35,14 +33,12 @@ struct object *enemy_target_nearest_player(struct object *object)
 	{
 		if (object_2->flags != 0u)
 		{
-			dx = object->x - object_2->x;
-			distance = dx;
-			if ((int16_t)dx < 0)
+			distance = object->x - object_2->x;
+			if ((int16_t)distance < 0)
 				distance = -distance;
 			x_distance = distance;
-			dy = object->y - object_2->y;
-			distance = dy;
-			if ((int16_t)dy < 0)
+			distance = object->y - object_2->y;
+			if ((int16_t)distance < 0)
 				distance = -distance;
 			distance += x_distance;
 			if (distance < ram.nearest_player_distance)
@@ -52,9 +48,8 @@ struct object *enemy_target_nearest_player(struct object *object)
 			}
 		}
 		object_2 = AFTER(object_2, 2);
-		slots_before = slots_left;
-		slots_left = slots_before - 1u;
-	} while (slots_before != 1u);
+		slots_left--;
+	} while (slots_left != 0u);
 	target = OBJECT(ram.nearest_player_found);
 	object->target = ADDRESS(target);
 	return target;
@@ -76,31 +71,28 @@ uint16_t enemy_random(uint8_t kept_b)
    turn, and whether it stands close behind a target that faces away. */
 void enemy_look_at_target(struct object *object, struct object *target)
 {
-	uint16_t distance = 0;
 	uint16_t target_x = 0, dx = 0, x_distance = 0, target_y = 0, dy = 0, y_distance = 0, target_dx = 0, target_dx_2 = 0, target_dy = 0, target_dx_3 = 0;
 
 	ram.target_left_bit = 0u;
 	object->target_direction = 0u;
 	target_x = target->x;
 	dx = target_x - object->x;
-	distance = dx;
 	if ((int16_t)dx >= 0)
-		object->target_dx = distance;
+		object->target_dx = dx;
 	else
 	{
-		x_distance = -distance;
+		x_distance = -dx;
 		object->target_dx = x_distance;
 		object->target_direction = 0x40u;
 		ram.target_left_bit = 0x40u;
 	}
 	target_y = target->y;
 	dy = target_y - object->y;
-	distance = dy;
 	if ((int16_t)dy >= 0)
-		object->target_dy = distance;
+		object->target_dy = dy;
 	else
 	{
-		y_distance = -distance;
+		y_distance = -dy;
 		object->target_dy = y_distance;
 		object->target_direction ^= 0xC0u;
 	}
@@ -157,7 +149,6 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 	uint32_t in_range = *p_in_range;
 	uint8_t distance_high = 0, x_distance = 0;
 	uint16_t chance = 0;
-	uint8_t ranges_before = 0;
 	uint16_t target_dx = 0, target_dy = 0;
 
 	target_dx = object->target_dx;
@@ -191,9 +182,8 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 				if (x_distance < ATTACK_RANGE(range)->least_dx || ATTACK_RANGE(range)->most_dx < x_distance)
 				{
 					range += 0xCu;
-					ranges_before = distance_high;
-					distance_high = ranges_before - 1u;
-					if (ranges_before != 1u)
+					distance_high--;
+					if (distance_high != 0u)
 						continue;
 					in_range = 0u;
 					chance = distance_high << 8;

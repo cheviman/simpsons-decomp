@@ -3,7 +3,7 @@
  *    Description: the four object lists' dispatchers and the share of attackers per player
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -17,9 +17,7 @@
 uint32_t run_enemies(uint32_t left_caller)
 {
 	uint8_t object_type = 0, state = 0;
-	uint16_t enemy_handlers = 0;
 	struct object *object = NULL;
-	uint8_t kept_state = 0;
 	uint16_t type = 0;
 
 	ram.window_bank = 0x1Au;
@@ -37,12 +35,10 @@ uint32_t run_enemies(uint32_t left_caller)
 		{
 			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
-			kept_state = type;
+			state = type;
 			ram.window_bank = enemy_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
-			enemy_handlers = enemy_type_handlers_ADDRESS;
 			object_type <<= 1;
-			state = kept_state;
 			switch ((int8_t)object_type)
 			{
 			case 0:
@@ -121,7 +117,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				left_caller = hat_goon_jump_in(object, state);
 				break;
 			case 50:
-				football_player(object, OBJECT(enemy_handlers));
+				football_player(object, OBJECT(enemy_type_handlers_ADDRESS));
 				break;
 			case 52:
 				teacup_goon_update(object, state);
@@ -142,7 +138,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				wrestler_update(object, state);
 				break;
 			case 64:
-				object = bear(object, OBJECT(enemy_handlers));
+				object = bear(object, OBJECT(enemy_type_handlers_ADDRESS));
 				break;
 			case 66:
 				woman_in_green_carrier_update(object, state);
@@ -247,7 +243,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				left_caller = hat_goon_brawler(object, state);
 				break;
 			case -48:
-				scripted_object(object, enemy_handlers);
+				scripted_object(object, enemy_type_handlers_ADDRESS);
 				break;
 			case -46:
 				police_car_update(object, state);
@@ -289,7 +285,7 @@ uint32_t run_enemies(uint32_t left_caller)
 				left_caller = knight_update(object, state, left_caller);
 				break;
 			case -20:
-				stage_8_boss_run(object, OBJECT(enemy_handlers));
+				stage_8_boss_run(object, OBJECT(enemy_type_handlers_ADDRESS));
 				break;
 			case -18:
 				chain_holder_update(object, state);
@@ -336,7 +332,6 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 	uint32_t type_high_bit = 0;
 	uint8_t object_type = 0, state = 0;
 	struct object *object = NULL;
-	uint8_t kept_state = 0;
 	uint16_t type = 0;
 
 	ram.list_1_objects_in_play = 0u;
@@ -347,13 +342,12 @@ void run_list_1_objects(uint16_t *p_list_1_handlers, uint32_t *p_left_caller)
 		{
 			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
-			kept_state = type;
+			state = type;
 			ram.window_bank = object_list_1_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
 			list_1_handlers = object_list_1_type_handlers_ADDRESS;
 			type_high_bit = (int8_t)object_type < 0;
 			object_type <<= 1;
-			state = kept_state;
 			switch ((int8_t)object_type)
 			{
 			case 0:
@@ -663,7 +657,6 @@ uint16_t run_child_objects(struct object *child_handlers)
 {
 	uint8_t object_type = 0, state = 0;
 	struct object *object = NULL;
-	uint8_t kept_state = 0;
 	uint16_t type = 0;
 
 	ram.child_objects_in_play = 0u;
@@ -674,12 +667,11 @@ uint16_t run_child_objects(struct object *child_handlers)
 		{
 			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
-			kept_state = type;
+			state = type;
 			ram.window_bank = child_object_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
 			child_handlers = OBJECT(child_object_type_handlers_ADDRESS);
 			object_type <<= 1;
-			state = kept_state;
 			switch ((int8_t)object_type)
 			{
 			case 0:
@@ -821,7 +813,6 @@ void run_stage_event(void)
 {
 	uint8_t object_type = 0, state = 0;
 	struct object *object = NULL;
-	uint8_t kept_state = 0;
 	uint16_t type = 0;
 
 	object = OBJECT_NUMBER(32);
@@ -831,11 +822,10 @@ void run_stage_event(void)
 		{
 			type = (((uint8_t)object->type << 8) | object->state);
 			object_type = (uint8_t)(type >> 8);
-			kept_state = type;
+			state = type;
 			ram.window_bank = stage_event_banks[(int8_t)object_type];
 			set_lines(ram.window_bank);
 			object_type <<= 1;
-			state = kept_state;
 			switch ((int8_t)object_type)
 			{
 			case 0:
@@ -872,7 +862,6 @@ void find_least_attacked_player(void)
 	uint8_t attackers = 0, players_left = 0;
 	struct object *player = NULL;
 	uint8_t fewest_attackers = 0;
-	uint8_t players_to_check = 0;
 
 	players_left = 4u;
 	fewest_attackers = 0x7Fu;
@@ -889,17 +878,16 @@ void find_least_attacked_player(void)
 			}
 		}
 		player = AFTER(player, 2);
-		players_to_check = players_left;
-		players_left = players_to_check - 1u;
-	} while (players_to_check != 1u);
+		players_left--;
+	} while (players_left != 0u);
 }
 
 /* Works out how many enemies may go after one player: by the enemies in play shared out between the
    players in the game (attackers_per_player), all of them with one player, 4 from 16 enemies. */
 void share_out_attackers(void)
 {
-	uint8_t enemies = 0, other_players = 0, players = 0;
-	uint8_t players_now = 0, players_counted = 0;
+	uint8_t enemies = 0, other_players = 0;
+	uint8_t players_now = 0;
 
 	if (ram.enemies_present >= 0x10u)
 	{
@@ -908,12 +896,10 @@ void share_out_attackers(void)
 	}
 	enemies = ram.enemies_present;
 	players_now = ram.stage_player_count;
-	players = players_now;
 	if (players_now == 0u)
 		return;
-	players_counted = players;
-	other_players = players_counted - 1u;
-	if (players_counted != 1u)
+	other_players = players_now - 1u;
+	if (players_now != 1u)
 	{
 		ram.attackers_per_player_limit = TABLE8(attackers_per_player, (uint16_t)((int8_t)((other_players - 1u) << 4) + (int8_t)enemies));
 		return;

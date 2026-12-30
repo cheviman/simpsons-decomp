@@ -3,7 +3,7 @@
  *    Description: the zombies of stage 3 and their actions: kinds 91 and 97 (types 10, 14, 23, 5280 18)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -44,11 +44,10 @@ void wandering_zombie_remove_when_sunk(struct object *object)
 void wandering_zombie_setup(struct object *object)
 {
 	uint8_t start_animation = 0;
-	uint16_t move = 0, setup = 0;
+	uint16_t move = 0;
 	uint16_t delay = 0, direction = 0;
 
-	setup = wandering_zombie_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, wandering_zombie_object_setup_ADDRESS);
 	object->flags = 4u;
 	move = wandering_zombie_moves_ADDRESS + (int8_t)(object->parameter << 2);
 	delay = ((TIMED_MOVE(move)->delay << 8) | TIMED_MOVE(move)->travel);
@@ -127,12 +126,11 @@ void wandering_zombie_remove_when_gone(struct object *object)
    behaviour from object_18_behaviours by its parameter. */
 void zombie_setup(struct object *object)
 {
-	uint16_t choice = 0, setup = 0;
+	uint16_t choice = 0;
 	struct object *nearest_player = NULL;
 	uint16_t state = 0, behaviour = 0;
 
-	setup = zombie_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, zombie_object_setup_ADDRESS);
 	object->zombie.vanishes = 1u;
 	if ((int8_t)object->parameter < 0)
 	{
@@ -182,8 +180,6 @@ void zombie_come_out(struct object *object)
    of the ground with its sound. */
 void zombie_start_coming_out(struct object *object)
 {
-	uint8_t start_parameter = 0;
-	uint16_t command = 0;
 	struct object *nearest_player = NULL;
 	uint8_t parameter = 0;
 	uint16_t zombie_x = 0;
@@ -193,7 +189,6 @@ void zombie_start_coming_out(struct object *object)
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	parameter = object->parameter;
-	start_parameter = parameter;
 	if ((int8_t)parameter < 0)
 	{
 		object->flags = 0x80u;
@@ -207,12 +202,11 @@ void zombie_start_coming_out(struct object *object)
 		object->action = 4u;
 		return;
 	}
-	object->parameter = start_parameter & 0x7Fu;
+	object->parameter = parameter & 0x7Fu;
 	object->flags = 0x80u;
 	object->animation = 0x92u;
 	object->action++;
-	command = 0x7B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7B00u);
 }
 
 /* Unused: does nothing. */
@@ -267,7 +261,6 @@ void zombie_remove_when_sunk(struct object *object)
    with its sound. */
 void zombie_walk_in(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -278,8 +271,7 @@ void zombie_walk_in(struct object *object)
 	object->kind = 0x91u;
 	object->animation = 0x92u;
 	object->action = 1u;
-	command = 0x7B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7B00u);
 }
 
 /* Starts the zombie sinking into the ground (animation 93). */
@@ -322,7 +314,6 @@ void zombie_burrow_move(struct object *object)
    facing its player. */
 void zombie_burrow_surface(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -334,8 +325,7 @@ void zombie_burrow_surface(struct object *object)
 	object->y_speed = 0;
 	object->animation = 0x92u;
 	object->action_step++;
-	command = 0x7B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7B00u);
 	vector_face_direction(object);
 }
 
@@ -366,12 +356,9 @@ void zombie_leap_start(struct object *object)
 /* On the crouch's marked frame, sends the zombie leaping toward its player with a sound. */
 void zombie_leap_take_off(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 2u) == 0u)
 		return;
-	command = 0x301u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x301u);
 	object->x_speed = 0x100;
 	object->z_speed = 0x400;
 	if ((int8_t)(object->target_direction - 0x40u) >= 0)
@@ -408,7 +395,6 @@ void zombie_leap_fall(struct object *object)
 void zombie_leap_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	landed = vector_check_landing(object);
 	if (landed == 0u)
@@ -416,8 +402,7 @@ void zombie_leap_land(struct object *object)
 	leftover_y = zombie_body_box_ADDRESS;
 	vector_set_hit_box(object);
 	object->x_speed = 0;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 	object->timer = 0x20u;
 	object->action_step++;
 }

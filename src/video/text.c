@@ -3,7 +3,7 @@
  *    Description: the text printers: the game's texts, texts at an address, hex digits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -52,26 +52,22 @@ uint16_t print_text(uint16_t text, uint8_t colour)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
-	uint16_t place_word_at = 0, character_at = 0, written_place = 0;
 
 	for (;;)
 	{
-		place_word_at = text;
-		text = place_word_at + 2u;
-		place = PRINTED_TEXT_BYTE_16(place_word_at);
+		place = PRINTED_TEXT_BYTE_16(text);
+		text += 2u;
 		for (;;)
 		{
-			character_at = text;
-			text = character_at + 1u;
-			character = PRINTED_TEXT_BYTE(character_at);
+			character = PRINTED_TEXT_BYTE(text);
+			text++;
 			if (character == 0x23u)
 				return text;
 			if (character == 0x2Fu)
 				break;
 			put_tile_colour(place, colour);
-			written_place = place;
-			place = written_place + 1u;
-			put_tile(written_place, character - 0x30u);
+			put_tile(place, character - 0x30u);
+			place++;
 		}
 	}
 	unreachable();
@@ -82,26 +78,22 @@ uint16_t erase_text(uint16_t text)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
-	uint16_t place_word_at = 0, character_at = 0, written_place = 0;
 
 	for (;;)
 	{
-		place_word_at = text;
-		text = place_word_at + 2u;
-		place = PRINTED_TEXT_BYTE_16(place_word_at);
+		place = PRINTED_TEXT_BYTE_16(text);
+		text += 2u;
 		for (;;)
 		{
-			character_at = text;
-			text = character_at + 1u;
-			character = PRINTED_TEXT_BYTE(character_at);
+			character = PRINTED_TEXT_BYTE(text);
+			text++;
 			if (character == 0x23u)
 				return text;
 			if (character == 0x2Fu)
 				break;
 			put_tile_colour(place, 0u);
-			written_place = place;
-			place = written_place + 1u;
-			put_tile(written_place, 0x10u);
+			put_tile(place, 0x10u);
+			place++;
 		}
 	}
 	unreachable();
@@ -111,21 +103,16 @@ uint16_t erase_text(uint16_t text)
 uint16_t print_hex_byte(uint16_t place, uint16_t value)
 {
 	uint8_t digit_tile = 0, printed_byte = 0;
-	uint8_t saved_printed_byte = 0;
-	uint16_t high_digit_place = 0, low_digit_place = 0;
 
 	printed_byte = (uint8_t)(value >> 8);
-	saved_printed_byte = printed_byte;
-	digit_tile = hex_digit_tiles[(printed_byte & ~0xFu) >> 4];
+	digit_tile = hex_digit_tiles[printed_byte >> 4];
 	put_tile_colour(place, (uint8_t)value);
-	high_digit_place = place;
-	place = high_digit_place + 1u;
-	put_tile(high_digit_place, digit_tile);
-	digit_tile = hex_digit_tiles[saved_printed_byte & 0xFu];
+	put_tile(place, digit_tile);
+	place++;
+	digit_tile = hex_digit_tiles[printed_byte & 0xFu];
 	put_tile_colour(place, (uint8_t)value);
-	low_digit_place = place;
-	place = low_digit_place + 1u;
-	put_tile(low_digit_place, digit_tile);
+	put_tile(place, digit_tile);
+	place++;
 	return place;
 }
 

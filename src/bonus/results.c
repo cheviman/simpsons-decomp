@@ -3,7 +3,7 @@
  *    Description: the bonuses' READY and GO signs, the ranking of the results and the portraits row
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,7 +14,6 @@
 /* The bonuses: shows the READY sign for 160 frames, with its voice (3F32). */
 void bonus_show_ready(void)
 {
-	uint16_t command = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(30);
@@ -27,29 +26,23 @@ void bonus_show_ready(void)
 		object->state = 0xA0u;
 		object->kind = 0xEu;
 		object->animation = 0x86u;
-		command = 0x3F32u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x3F32u);
 	}
 }
 
 /* The bonuses: when READY's time runs out, shows GO with its voice (3F33); carry once it is gone. */
 void bonus_show_go(void)
 {
-	uint16_t command = 0, go_frames = 0;
 	struct object *object = NULL;
 	uint16_t type = 0, type_2 = 0;
 	uint32_t type_halfword = 0;
 
 	object = OBJECT_NUMBER(30);
 	type = (((uint8_t)OBJECT_NUMBER(30)->type << 8) | OBJECT_NUMBER(30)->state);
-	go_frames = type;
 	if (type == 0u)
 		return;
-	if (go_frames == 0xA0u)
-	{
-		command = 0x3F33u;
-		vector_queue_sound(command);
-	}
+	if (type == 0xA0u)
+		vector_queue_sound(0x3F33u);
 	type_2 = (((uint8_t)object->type << 8) | object->state);
 	type_halfword = type_2 - 1u;
 	object->type = (uint8_t)(type_halfword >> 8);
@@ -125,17 +118,13 @@ uint32_t bonus_results_start(void)
 /* The bonuses' results: puts the winners (first place sign). */
 uint32_t bonus_results_first(void)
 {
-	uint16_t sign_kind = 0;
-
-	sign_kind = 0xE8Bu;
-	bonus_results_place_next(sign_kind);
+	bonus_results_place_next(0xE8Bu);
 	return bonus_results_animate();
 }
 
 /* The bonuses' results: after a wait, puts the players in second place. */
 uint32_t bonus_results_second(void)
 {
-	uint16_t sign_kind = 0;
 	uint8_t results_frames_left = 0;
 
 	results_frames_left = ram.bonus_results_timer;
@@ -143,15 +132,13 @@ uint32_t bonus_results_second(void)
 	if (results_frames_left != 1u)
 		return bonus_results_animate();
 	ram.bonus_results_timer++;
-	sign_kind = 0xE8Cu;
-	bonus_results_place_next(sign_kind);
+	bonus_results_place_next(0xE8Cu);
 	return bonus_results_animate();
 }
 
 /* The bonuses' results: after a wait, puts the players in third place. */
 uint32_t bonus_results_third(void)
 {
-	uint16_t sign_kind = 0;
 	uint8_t results_frames_left = 0;
 
 	results_frames_left = ram.bonus_results_timer;
@@ -159,15 +146,13 @@ uint32_t bonus_results_third(void)
 	if (results_frames_left != 1u)
 		return bonus_results_animate();
 	ram.bonus_results_timer++;
-	sign_kind = 0xE8Du;
-	bonus_results_place_next(sign_kind);
+	bonus_results_place_next(0xE8Du);
 	return bonus_results_animate();
 }
 
 /* The bonuses' results: after a wait, puts the players in fourth place. */
 uint32_t bonus_results_fourth(void)
 {
-	uint16_t sign_kind = 0;
 	uint8_t results_frames_left = 0;
 
 	results_frames_left = ram.bonus_results_timer;
@@ -175,8 +160,7 @@ uint32_t bonus_results_fourth(void)
 	if (results_frames_left != 1u)
 		return bonus_results_animate();
 	ram.bonus_results_timer++;
-	sign_kind = 0xE8Eu;
-	bonus_results_place_next(sign_kind);
+	bonus_results_place_next(0xE8Eu);
 	return bonus_results_animate();
 }
 
@@ -209,10 +193,9 @@ uint32_t bonus_results_wait_count(void)
 /* The bonuses' results: types each box's text, makes the newly placed ones hop and reads the places. */
 uint32_t bonus_results_animate(void)
 {
-	uint32_t results_done = 0;
 	uint8_t hop = 0, z_speed = 0;
 	struct object *box = NULL;
-	uint8_t blocked = 0, hop_2 = 0, boxes_left_before = 0;
+	uint8_t blocked = 0, boxes_left_before = 0;
 
 	ram.results_typed_boxes_left = 4u;
 	box = OBJECT_NUMBER(14);
@@ -227,9 +210,8 @@ uint32_t bonus_results_animate(void)
 		}
 		ram.results_number = 0u;
 		bonus_results_type_text(box);
-		hop_2 = box->bonus_results.hop;
-		hop = hop_2;
-		if (hop_2 != 0u)
+		hop = box->bonus_results.hop;
+		if (hop != 0u)
 		{
 			box->bonus_results.hop--;
 			z_speed = bonus_results_hop_speeds[(int8_t)hop];
@@ -241,27 +223,21 @@ uint32_t bonus_results_animate(void)
 		ram.results_typed_boxes_left = boxes_left_before - 1u;
 	} while (boxes_left_before != 1u);
 	bonus_results_read_places();
-	results_done = 0u;
-	return results_done;
+	return 0u;
 }
 
 /* The bonuses' results: counts each player's points up on its box with a tick sound, a sound when it is
    done; carry when all are. */
 uint32_t bonus_results_count_points(void)
 {
-	uint32_t results_done = 0;
 	uint8_t players_done = 0, points_and_kept_b = 0;
-	uint16_t command = 0;
 	struct object *box = NULL;
 	uint8_t results_frames_left = 0, boxes_left_before = 0;
 
 	results_frames_left = ram.bonus_results_timer;
 	ram.bonus_results_timer = results_frames_left - 1u;
 	if (results_frames_left != 1u)
-	{
-		results_done = 0u;
-		return results_done;
-	}
+		return 0u;
 	ram.bonus_results_timer = 4u;
 	ram.results_boxes_left = 4u;
 	box = OBJECT_NUMBER(14);
@@ -275,8 +251,7 @@ uint32_t bonus_results_count_points(void)
 			ram.results_counts_done++;
 			if ((uint8_t)(box->target_dy >> 8) == 0u)
 			{
-				command = 0xA01u;
-				vector_queue_sound(command);
+				vector_queue_sound(0xA01u);
 				box->target_dy = (box->target_dy & 0xFFu) | (((uint8_t)(box->target_dy >> 8) + 1u & 0xFFu) << 8);
 			}
 		}
@@ -290,18 +265,15 @@ uint32_t bonus_results_count_points(void)
 		boxes_left_before = ram.results_boxes_left;
 		ram.results_boxes_left = boxes_left_before - 1u;
 	} while (boxes_left_before != 1u);
-	command = 0x801u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x801u);
 	players_done = ram.results_counts_done;
 	bonus_results_read_places();
 	if (players_done == 4u)
 	{
 		ram.bonus_results_state_and_timer = 0u;
-		results_done = 1u;
-		return results_done;
+		return 1u;
 	}
-	results_done = 0u;
-	return results_done;
+	return 0u;
 }
 
 /* The bonuses' results: keeps the four players' places (for bonus 1's flight waits). */
@@ -317,10 +289,10 @@ void bonus_results_read_places(void)
    place: its sign hops in and its box and text appear. */
 void bonus_results_place_next(uint16_t sign_kind)
 {
-	uint8_t look = 0, look_2 = 0, place = 0, placed = 0, players_left = 0, result = 0;
+	uint8_t look = 0, place = 0, placed = 0, players_left = 0, result = 0;
 	uint16_t box_text = 0, box_x = 0, kind = 0;
 	struct object *box = NULL, *object = NULL;
-	uint8_t players_left_before = 0, boxes_left_before = 0;
+	uint8_t boxes_left_before = 0;
 	uint32_t kind_halfword = 0;
 
 	ram.placed_sign = sign_kind;
@@ -337,9 +309,8 @@ void bonus_results_place_next(uint16_t sign_kind)
 			ram.placed_result = result;
 		}
 		object = AFTER(object, 2);
-		players_left_before = players_left;
-		players_left = players_left_before - 1u;
-	} while (players_left_before != 1u);
+		players_left--;
+	} while (players_left != 0u);
 	if (ram.placed_count == 0u)
 		return;
 	ram.results_last_result = ram.placed_result;
@@ -384,8 +355,7 @@ void bonus_results_place_next(uint16_t sign_kind)
 				box_text = bonus_result_text_ADDRESS;
 			box->bonus_results.text = box_text;
 			box->bonus_results.place = place;
-			look_2 = look;
-			box_x = bonus_results_draw_box(box_x, box, look_2);
+			box_x = bonus_results_draw_box(box_x, box, look);
 			AFTER(box, -14)->type++;
 			ram.results_boxes_placed++;
 		}
@@ -407,11 +377,11 @@ void bonus_results_place_next(uint16_t sign_kind)
    place. */
 void bonus_show_player_portraits(void)
 {
-	uint8_t look = 0, old_look = 0, player_bits = 0;
+	uint8_t old_look = 0, player_bits = 0;
 	uint16_t kind = 0;
 	struct object *portrait = NULL;
-	uint8_t player_bits_left = 0, portrait_kind = 0, saved_portrait_animation = 0;
-	uint8_t current_look = 0, look_before = 0, state = 0;
+	uint8_t portrait_kind = 0, saved_portrait_animation = 0;
+	uint8_t current_look = 0, state = 0;
 	uint16_t portrait_offset = 0, portrait_x = 0, portrait_y = 0;
 
 	ram.bonus_portrait_player = 0u;
@@ -419,14 +389,11 @@ void bonus_show_player_portraits(void)
 	player_bits = ram.players_playing;
 	do
 	{
-		player_bits_left = player_bits;
 		current_look = portrait->bonus_results.look;
-		old_look = current_look;
 		if (current_look != 0u)
 		{
-			look_before = old_look;
-			old_look = look_before - 1u;
-			if (look_before != 1u)
+			old_look = current_look - 1u;
+			if (current_look != 1u)
 			{
 				if (old_look != 1u)
 				{
@@ -441,8 +408,7 @@ void bonus_show_player_portraits(void)
 				else if (ram.bonus_results_state == 0u && (player_bits & 1u) != 0u)
 				{
 					kind = 0xEC2u;
-					look = 1u;
-					portrait->bonus_results.look = look;
+					portrait->bonus_results.look = 1u;
 					portrait->kind = (uint8_t)(kind >> 8);
 					portrait->animation = (uint8_t)kind;
 					portrait->flags = 0x80u;
@@ -461,8 +427,7 @@ void bonus_show_player_portraits(void)
 			portrait_kind = ram.bonus_portrait_player + 0xAu;
 			saved_portrait_animation = ram.portrait_animation;
 			kind = (portrait_kind << 8) | saved_portrait_animation;
-			look = 3u;
-			portrait->bonus_results.look = look;
+			portrait->bonus_results.look = 3u;
 			portrait->kind = (uint8_t)(kind >> 8);
 			portrait->animation = (uint8_t)kind;
 			portrait->flags = 0x80u;
@@ -476,8 +441,7 @@ void bonus_show_player_portraits(void)
 		else
 		{
 			kind = 0xEAEu;
-			look = 2u;
-			portrait->bonus_results.look = look;
+			portrait->bonus_results.look = 2u;
 			portrait->kind = (uint8_t)(kind >> 8);
 			portrait->animation = (uint8_t)kind;
 			portrait->flags = 0x80u;
@@ -488,7 +452,7 @@ void bonus_show_player_portraits(void)
 			portrait->y = portrait_y;
 			portrait->z = 0u;
 		}
-		player_bits = player_bits_left >> 1;
+		player_bits >>= 1;
 		portrait = AFTER(portrait, 2);
 		ram.bonus_portrait_player++;
 	} while (ram.bonus_portrait_player != 4u);
@@ -498,10 +462,10 @@ void bonus_show_player_portraits(void)
    prints the points). */
 void bonus_results_type_text(struct object *box)
 {
-	uint8_t character = 0, points = 0, text_wait = 0;
+	uint8_t points = 0;
 	uint16_t text = 0;
 	uint8_t text_wait_2 = 0, text_byte = 0;
-	uint16_t character_place = 0, move_place = 0, cursor_move = 0, tile_place = 0;
+	uint16_t character_place = 0, cursor_move = 0, tile_place = 0;
 
 	if ((int8_t)box->bonus_results.text_wait >= 0)
 	{
@@ -514,22 +478,19 @@ void bonus_results_type_text(struct object *box)
 			character_place = box->bonus_results.text;
 			text = character_place + 1u;
 			text_byte = SCRIPT_OPERAND(character_place);
-			character = text_byte;
 			if (text_byte == 0u)
 			{
-				text_wait = 0xFFu;
-				box->bonus_results.text_wait = text_wait;
+				box->bonus_results.text_wait = 0xFFu;
 				return;
 			}
-			if (character != 0x24u)
+			if (text_byte != 0x24u)
 				break;
-			move_place = text;
-			cursor_move = SCRIPT_OPERAND_16(move_place);
-			box->bonus_results.text = move_place + 2u;
+			cursor_move = SCRIPT_OPERAND_16(text);
+			box->bonus_results.text = text + 2u;
 			box->bonus_results.text_cursor += cursor_move;
 		}
 		box->bonus_results.text = text;
-		if (character == 0x25u)
+		if (text_byte == 0x25u)
 		{
 			points = ram.results_number;
 			ram.results_print_place = box->bonus_results.text_cursor;
@@ -538,11 +499,10 @@ void bonus_results_type_text(struct object *box)
 		else
 		{
 			tile_place = box->bonus_results.text_cursor;
-			put_tile(tile_place, character - 0x30u);
+			put_tile(tile_place, text_byte - 0x30u);
 			box->bonus_results.text_cursor = tile_place + 1u;
 		}
-		text_wait = 4u;
-		box->bonus_results.text_wait = text_wait;
+		box->bonus_results.text_wait = 4u;
 	}
 }
 
@@ -551,7 +511,6 @@ void bonus_results_print_number(uint8_t number)
 {
 	uint8_t hundreds = 0, tens = 0;
 	uint16_t place = 0;
-	uint16_t tens_place = 0, hundreds_place = 0;
 
 	place = ram.results_print_place + 1u;
 	if (number < 0xAu)
@@ -567,9 +526,8 @@ void bonus_results_print_number(uint8_t number)
 			number -= 0xAu;
 			tens++;
 		}
-		tens_place = place;
-		place = tens_place + 1u;
-		put_tile(tens_place, tens);
+		put_tile(place, tens);
+		place++;
 		put_tile(place, number);
 		return;
 	}
@@ -580,18 +538,16 @@ void bonus_results_print_number(uint8_t number)
 		number -= 0x64u;
 		hundreds++;
 	}
-	hundreds_place = place;
-	place = hundreds_place + 1u;
-	put_tile(hundreds_place, hundreds);
+	put_tile(place, hundreds);
+	place++;
 	tens = 0u;
 	while (number >= 0xAu)
 	{
 		number -= 0xAu;
 		tens++;
 	}
-	tens_place = place;
-	place = tens_place + 1u;
-	put_tile(tens_place, tens);
+	put_tile(place, tens);
+	place++;
 	put_tile(place, number);
 }
 
@@ -624,27 +580,19 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 {
 	uint8_t colour = 0, rows = 0, rows_left = 0;
 	uint16_t box_tiles = 0, tiles = 0;
-	uint8_t colour_or_rows = 0;
-	uint16_t saved_box_x = 0, box_start = 0, first_tile = 0;
-	uint8_t tile_rows_before = 0, colour_rows_before = 0;
+	uint16_t box_start = 0;
 	uint16_t screen_x = 0, tile_column = 0;
 
-	saved_box_x = box_x;
 	colour = 0xB2u;
 	if (look != 3u)
 		colour = 0xF2u;
-	colour_or_rows = colour;
-	box_start = box_x;
-	screen_x = box_start - io_read16(0xA0u);
+	screen_x = box_x - io_read16(0xA0u);
 	tile_column = screen_x >> 3;
-	first_tile = tile_column + 0x22C0u;
-	tiles = first_tile;
-	colour = colour_or_rows;
+	tiles = tile_column + 0x22C0u;
 	rows = 7u;
 	if ((uint8_t)AFTER(box, -14)->type == 0u)
 		rows = 4u;
-	colour_or_rows = rows;
-	rows_left = colour_or_rows;
+	rows_left = rows;
 	box_tiles = bonus_result_box_tiles_ADDRESS;
 	box_start = tiles;
 	do
@@ -652,18 +600,15 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 		copy_bytes(tiles, box_tiles, 8u);
 		box_tiles += 8u;
 		tiles += 0x40u;
-		tile_rows_before = rows_left;
-		rows_left = tile_rows_before - 1u;
-	} while (tile_rows_before != 1u);
+		rows_left--;
+	} while (rows_left != 0u);
 	tiles = box_start - 0x2000u;
-	rows_left = colour_or_rows;
+	rows_left = rows;
 	do
 	{
 		fill_bytes(tiles, colour, 8u);
 		tiles += 0x40u;
-		colour_rows_before = rows_left;
-		rows_left = colour_rows_before - 1u;
-	} while (colour_rows_before != 1u);
-	box_x = saved_box_x;
+		rows_left--;
+	} while (rows_left != 0u);
 	return box_x;
 }

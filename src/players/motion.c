@@ -3,7 +3,7 @@
  *    Description: a player's motion against walls, floors, the screen's edges and the scroll, and helpers on its speeds and partner
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -19,9 +19,8 @@ void player_check_motion(struct object *player)
 	uint32_t floor_at_height = 0, floor_below_height = 0, floor_compare_overflow = 0;
 	uint8_t floor_value = 0, next_x_high = 0, next_x_low = 0;
 	uint16_t floor_cell = 0, right_limit = 0;
-	struct object *mover = NULL, *object = NULL;
+	struct object *mover = NULL;
 	struct player_values *player_vars = NULL;
-	uint8_t next_position_byte = 0;
 	uint16_t x_speed = 0;
 	uint32_t moved_y = 0, moved_x = 0;
 
@@ -45,8 +44,6 @@ void player_check_motion(struct object *player)
 			right_limit = 0x140u;
 			if (player->vitality != 0u)
 			{
-				next_position_byte = next_x_high;
-				next_x_high = next_position_byte;
 				if (ram.scene == 4u)
 					right_limit = 0x150u;
 			}
@@ -64,8 +61,6 @@ void player_check_motion(struct object *player)
 		right_limit = 0x140u;
 		if (player->vitality != 0u)
 		{
-			next_position_byte = next_x_high;
-			next_x_high = next_position_byte;
 			if (ram.scene == 4u)
 				right_limit = 0x150u;
 		}
@@ -77,8 +72,7 @@ void player_check_motion(struct object *player)
 	}
 	else
 		player->x_speed = 0;
-	object = player;
-	vector_floor_ahead(object, &floor_cell, &floor_below_height);
+	vector_floor_ahead(player, &floor_cell, &floor_below_height);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0)
 	{
@@ -94,8 +88,7 @@ void player_check_motion(struct object *player)
 			return;
 		}
 	}
-	object = player;
-	vector_floor_ahead_x(object, &floor_cell, &floor_below_height);
+	vector_floor_ahead_x(player, &floor_cell, &floor_below_height);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value >= 0)
 	{
@@ -114,8 +107,7 @@ void player_check_motion(struct object *player)
 		}
 	}
 	player->x_speed = 0;
-	object = player;
-	vector_floor_ahead_y(object, &floor_cell, &floor_below_height);
+	vector_floor_ahead_y(player, &floor_cell, &floor_below_height);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value < 0)
 	{
@@ -185,10 +177,8 @@ void player_floor_at_next_place(struct object *player, uint16_t *p_floor_cell, u
 	uint32_t no_floor = 0;
 	uint8_t floor_low = 0, floor_value = 0;
 	uint16_t floor_cell = 0;
-	struct object *object = NULL;
 
-	object = player;
-	vector_floor_ahead(object, &floor_cell, &no_floor);
+	vector_floor_ahead(player, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	floor_low = (uint8_t)floor_cell;
 	if (floor_value == 0xFFu)
@@ -220,14 +210,13 @@ uint16_t player_steer(struct object *player, uint8_t joystick)
 	uint8_t x_speed_high = 0;
 	uint16_t velocity = 0, x_speed = 0;
 	uint8_t facing_left_bit = 0;
-	uint16_t velocity_record = 0, x_speed_2 = 0;
+	uint16_t velocity_record = 0;
 
 	velocity_record = player_walk_velocities_ADDRESS + (uint8_t)((joystick & JOYSTICK) << 2);
 	velocity = velocity_record + 2u;
-	x_speed_2 = VELOCITY(velocity_record)->x_speed;
-	x_speed = x_speed_2;
-	x_speed_high = (uint8_t)(x_speed_2 >> 8);
-	if (x_speed_2 == 0u)
+	x_speed = VELOCITY(velocity_record)->x_speed;
+	x_speed_high = (uint8_t)(x_speed >> 8);
+	if (x_speed == 0u)
 	{
 		player_request_scroll(velocity, player);
 		return velocity;
@@ -422,9 +411,7 @@ void player_check_screen_edges(struct object *player, uint32_t *p_no_crash, uint
 	uint32_t blocked_ahead = *p_blocked_ahead;
 	uint32_t no_floor = 0;
 	uint8_t floor_value = 0, stopped_flag = 0;
-	uint16_t floor_cell = 0, floor_z = 0, height = 0, left_limit = 0, next_x = 0, right_limit = 0;
-	struct object *object = NULL;
-	uint16_t floor_z_2 = 0;
+	uint16_t floor_cell = 0, height = 0, left_limit = 0, next_x = 0, right_limit = 0;
 
 	left_limit = 0x70u;
 	right_limit = 0x140u;
@@ -435,8 +422,7 @@ void player_check_screen_edges(struct object *player, uint32_t *p_no_crash, uint
 	}
 	ram.screen_left_edge = left_limit;
 	ram.screen_right_edge = right_limit;
-	object = player;
-	vector_floor_ahead_x(object, &floor_cell, &no_floor);
+	vector_floor_ahead_x(player, &floor_cell, &no_floor);
 	floor_value = (uint8_t)(floor_cell >> 8);
 	if ((int8_t)floor_value < 0)
 	{
@@ -467,12 +453,10 @@ void player_check_screen_edges(struct object *player, uint32_t *p_no_crash, uint
 		}
 		else
 		{
-			floor_z_2 = height;
-			floor_z = floor_z_2;
 			next_x = (uint16_t)((player->x_speed + (((uint32_t)player->x << 8) | player->x_fraction)) >> 8);
 			if ((int16_t)ram.screen_left_edge <= (int16_t)next_x && (int16_t)next_x <= (int16_t)ram.screen_right_edge)
 			{
-				player->floor_z = floor_z;
+				player->floor_z = height;
 				no_crash = 1u;
 				blocked_ahead = 0u;
 			}

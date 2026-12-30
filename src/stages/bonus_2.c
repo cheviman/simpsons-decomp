@@ -3,7 +3,7 @@
  *    Description: bonus stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -42,22 +42,18 @@ void step_bonus_2(uint16_t controls_port)
    scene, the tile layers' clear queued */
 void bonus_2_setup(void)
 {
-	uint16_t job = 0, palette_job = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t palette_job = 0;
 	uint8_t discarded_read = 0;
 
 	discarded_read = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
 	clear_sprites();
-	job = 0u;
-	queue_job(job);
+	queue_job(0u);
 	palette_job = reset_for_stage();
 	ram.palette_request_kind = 1u;
-	request = 0xF82u;
-	palette_request(palette_job, request);
-	scroll_x = 0xFFF0u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	palette_request(palette_job, 0xF82u);
+	set_scroll_x(0xFFF0u);
+	set_scroll_y(0u);
 	set_step_scene();
 	ram.step_phase++;
 }
@@ -65,7 +61,7 @@ void bonus_2_setup(void)
 /* Once the layers are clear: map scene 8B on both layers and scene_timer set to 384 frames */
 void bonus_2_draw(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -74,10 +70,8 @@ void bonus_2_draw(void)
 	set_area_tile_banks();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x126u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x126u, &ignored16, &ignored16_2);
 	ram.layer_a_scroll_y = 0xFF30u;
 	ram.scene_timer = 0x180u;
 	ram.step_phase++;
@@ -88,12 +82,10 @@ void bonus_2_draw(void)
 void bonus_2_intro_phase(void)
 {
 	uint32_t skipped = 0;
-	uint8_t wait = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t intro_wait = 0;
 
-	wait = 0xD0u;
-	skipped = check_skip(wait);
+	skipped = check_skip(0xD0u);
 	if (skipped == 0u)
 	{
 		io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -113,18 +105,14 @@ void bonus_2_intro_phase(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	clear_layer_b();
-	scroll_x = 0xFFF0u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	set_scroll_x(0xFFF0u);
+	set_scroll_y(0u);
 	ram.map_area = 1u;
 	set_area_tile_banks();
-	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	ram.step_phase++;
 }
 
@@ -153,10 +141,8 @@ void bonus_2_wait(void)
 void bonus_2_end_phase(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint8_t wait = 0;
 
-	wait = 0xC0u;
-	skipped = check_skip(wait);
+	skipped = check_skip(0xC0u);
 	if (skipped)
 	{
 		ram.game_step++;

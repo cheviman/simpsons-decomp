@@ -3,7 +3,7 @@
  *    Description: the stage's spawns by the scroll, the free-slot search, child objects, the enemy limit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -36,15 +36,14 @@ uint32_t start_stage_objects(uint32_t left_caller)
    its flags), height and floor; spawns above the stage's difficulty are skipped. */
 void spawn_stage_objects(void)
 {
-	uint32_t carry = 0;
+	uint32_t slot_found = 0;
 	uint8_t enemy_speed = 0, spawn_flags = 0, spawn_height = 0;
 	uint16_t spawn = 0;
 	struct object *spawned = OBJECT(0u);
-	uint16_t enemies_speed = 0, camera_position = 0, spawn_edge = 0, scroll_position = 0, spawn_place = 0, compared_scroll = 0, spawn_stage_x = 0, camera_offset = 0, spawn_screen_x = 0, placed_x = 0, left_side_x = 0, signed_steps = 0, height_pixels = 0, negated_height = 0, height_on_screen = 0, spawn_y = 0;
+	uint16_t enemies_speed = 0, camera_position = 0, spawn_edge = 0, scroll_position = 0, spawn_place = 0, spawn_stage_x = 0, camera_offset = 0, spawn_screen_x = 0, placed_x = 0, left_side_x = 0, signed_steps = 0, height_pixels = 0, negated_height = 0, height_on_screen = 0, spawn_y = 0;
 
 	enemy_speed = enemy_speeds_by_rank[(int8_t)ram.rank];
 	enemies_speed = enemy_speed << 1;
-	carry = 0u;
 	ram.enemy_walk_speed = enemies_speed;
 	ram.stage_player_count = ram.player_count;
 	if (ram.in_cemetery != 0u)
@@ -54,8 +53,7 @@ void spawn_stage_objects(void)
 	}
 	else
 	{
-		carry = check_enemy_limit(carry);
-		if (carry)
+		if (check_enemy_limit(0u))
 			return;
 		ram.window_bank = 0x1Bu;
 		set_lines(ram.window_bank);
@@ -76,14 +74,11 @@ void spawn_stage_objects(void)
 		{
 			scroll_position = ram.cemetery_scroll;
 			spawn_place = SPAWN(spawn)->x;
-			compared_scroll = scroll_position;
-			carry = compared_scroll < spawn_place;
-			if (compared_scroll < spawn_place)
+			if (scroll_position < spawn_place)
 				break;
 			if ((SPAWN(spawn)->flags & 0xCu) == 0u)
 			{
-				carry = check_enemy_limit(carry);
-				if (carry)
+				if (check_enemy_limit(0u))
 				{
 					ram.spawn_next = spawn + 8u;
 					continue;
@@ -96,8 +91,8 @@ void spawn_stage_objects(void)
 			continue;
 		}
 		spawn_flags = SPAWN(spawn)->flags;
-		take_free_object_for_spawn(spawn_flags, &spawned, &carry);
-		if (carry == 0u)
+		take_free_object_for_spawn(spawn_flags, &spawned, &slot_found);
+		if (slot_found == 0u)
 		{
 			ram.spawn_next = spawn + 8u;
 			continue;
@@ -153,8 +148,6 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 	uint8_t slots_left = 0, sprite_place_high = 0;
 	uint16_t no_slot_word = 0;
 	struct object *slot_object = NULL;
-	struct object *saved_slot_object = NULL;
-	uint8_t slots_to_check = 0;
 	uint16_t kept_sprites = 0, restored_sprites = 0;
 
 	slots_left = object_list_sizes[(int8_t)list_number];
@@ -164,9 +157,8 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 		if (slot_object->flags != 0u)
 		{
 			slot_object = AFTER(slot_object, 1);
-			slots_to_check = slots_left;
-			slots_left = slots_to_check - 1u;
-			if (slots_to_check != 1u)
+			slots_left--;
+			if (slots_left != 0u)
 				continue;
 			slot_found = 0u;
 			no_slot_word = slots_left << 8;
@@ -174,9 +166,7 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 		}
 		kept_sprites = slot_object->sprites;
 		ram.free_slot_sprites = kept_sprites;
-		saved_slot_object = slot_object;
 		fill_words(ADDRESS(slot_object), 0u, 0x30u);
-		slot_object = saved_slot_object;
 		restored_sprites = ram.free_slot_sprites;
 		sprite_place_high = (uint8_t)(restored_sprites >> 8);
 		slot_object->sprites = (sprite_place_high << 8) | (uint8_t)restored_sprites;
@@ -215,7 +205,6 @@ void spawn_child_object(struct object *object, uint16_t record, struct object **
    turned, when the parent faces left), keeping the parent in it. */
 void place_child_object(struct object *object, uint16_t record, struct object *child, uint16_t *p_child_z_complemented, uint32_t *p_slot_found)
 {
-	uint32_t slot_found = *p_slot_found;
 	uint16_t child_z = 0;
 	uint16_t dx = 0, offset_from_parent = 0, child_x = 0, dy = 0, child_y = 0;
 
@@ -237,10 +226,9 @@ void place_child_object(struct object *object, uint16_t record, struct object *c
 	child_z = CHILD_OBJECT(record)->dz + object->z;
 	child->z = child_z;
 	child->carried = 0u;
-	slot_found = 1u;
 	child_z = ((uint8_t)~(child_z >> 8) << 8) | (uint8_t)child_z;
 	*p_child_z_complemented = child_z;
-	*p_slot_found = slot_found;
+	*p_slot_found = 1u;
 }
 
 /* Works out how many enemies the stage holds at most (by the difficulty and the scene, in the cemetery

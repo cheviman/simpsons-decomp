@@ -3,7 +3,7 @@
  *    Description: an enemy's states: thinking, attacking, the hit reactions, climbing
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,6 @@
 void unused_enemy_run_action(struct object *object)
 {
 	uint8_t action = 0;
-	uint16_t action_handlers = 0;
 	struct object *target = NULL;
 
 	target = OBJECT(object->target);
@@ -23,9 +22,8 @@ void unused_enemy_run_action(struct object *object)
 	action = (uint8_t)(((object->action << 8) | object->action_step) >> 8);
 	ram.window_bank = unused_object_banks[(int8_t)action];
 	set_lines(ram.window_bank);
-	action_handlers = unused_object_handlers_ADDRESS;
 	action <<= 1;
-	unused_enemy_run_action_jump(action_handlers, action);
+	unused_enemy_run_action_jump(unused_object_handlers_ADDRESS, action);
 }
 
 /* Unused: jumps to the action's handler through a table that holds no code, so it stops the game. */
@@ -45,9 +43,8 @@ uint16_t enemy_think(struct object *object)
 	uint8_t action_offset = 0, attack_chance = 0, choice = 0, roll = 0, sides = 0, step = 0;
 	uint16_t action_handlers = 0, range = 0, roll_word = 0, state_record = 0;
 	struct object *target = NULL, *target_player = NULL;
-	uint8_t attack_odds = 0;
-	uint8_t retarget_time = 0, attackers_left = 0, taken_sides = 0, action_chance = 0, remaining_roll = 0, choices_left = 0, behaviour_chance = 0, roll_before = 0, choice_before = 0;
-	uint16_t z = 0, target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0, target_floor = 0, floor_difference = 0, floor_gap = 0, floor_distance = 0, z_2 = 0, action = 0;
+	uint8_t retarget_time = 0, attackers_left = 0, taken_sides = 0, action_chance = 0, remaining_roll = 0, behaviour_chance = 0, roll_before = 0;
+	uint16_t z = 0, target_dx = 0, target_dy = 0, target_dx_2 = 0, target_dy_2 = 0, target_floor = 0, floor_difference = 0, floor_distance = 0, z_2 = 0, action = 0;
 
 	target_player = OBJECT(object->target);
 	enemy_look_at_target(object, target_player);
@@ -128,10 +125,9 @@ uint16_t enemy_think(struct object *object)
 							if ((sides & 0x40u) != 0u)
 							{
 								taken_sides = target_player->player.sides_taken;
-								sides = taken_sides;
 								if ((int8_t)taken_sides < 0)
 									continue;
-								target_player->player.sides_taken = sides | 0x80u;
+								target_player->player.sides_taken = taken_sides | 0x80u;
 								object->enemy.side &= 0x7Fu;
 								break;
 							}
@@ -143,11 +139,10 @@ uint16_t enemy_think(struct object *object)
 					else
 					{
 						taken_sides = target_player->player.sides_taken;
-						sides = taken_sides;
 						L_07D53B = (int8_t)taken_sides < 0;
 						if (!L_07D53B)
 						{
-							target_player->player.sides_taken = sides | 0x80u;
+							target_player->player.sides_taken = taken_sides | 0x80u;
 							object->enemy.side &= 0x7Fu;
 						}
 					}
@@ -169,8 +164,7 @@ uint16_t enemy_think(struct object *object)
 			{
 				target_floor = target_player->floor_z;
 				floor_difference = target_floor - object->floor_z;
-				floor_gap = floor_difference;
-				floor_distance = floor_gap >> 15 ? 0u - floor_gap : floor_gap;
+				floor_distance = floor_difference >> 15 ? 0u - floor_difference : floor_difference;
 				if (floor_distance <= 0x20u)
 				{
 					z_2 = object->z;
@@ -181,10 +175,9 @@ uint16_t enemy_think(struct object *object)
 						attack_chance = (uint8_t)(roll_word >> 8);
 						if (may_attack)
 						{
-							attack_odds = attack_chance;
 							roll_word = enemy_random((uint8_t)roll_word);
 							roll = (uint8_t)(roll_word >> 8);
-							if (roll < attack_odds)
+							if (roll < attack_chance)
 							{
 								roll_word = enemy_random((uint8_t)roll_word);
 								roll = (uint8_t)(roll_word >> 8);
@@ -206,9 +199,8 @@ uint16_t enemy_think(struct object *object)
 										object->z_speed = 0;
 										return range;
 									}
-									choices_left = choice;
-									choice = choices_left - 1u;
-								} while (choices_left != 1u);
+									choice--;
+								} while (choice != 0u);
 							}
 						}
 					}
@@ -347,9 +339,8 @@ uint16_t enemy_think(struct object *object)
 			choice--;
 			break;
 		}
-		choice_before = choice;
-		choice = choice_before - 1u;
-	} while (choice_before != 1u);
+		choice--;
+	} while (choice != 0u);
 	state_record -= 3u;
 	object->action = BEHAVIOUR_ACTION(state_record + (int8_t)choice);
 	object->action_step = 0u;
@@ -414,7 +405,6 @@ void enemy_attack(struct object *object, uint16_t *p_attack_handlers, uint32_t *
 	uint8_t attack = 0, step = 0;
 	uint16_t attack_handlers = 0;
 	struct object *target = NULL;
-	uint8_t saved_action_step = 0;
 	uint16_t z = 0, action = 0;
 
 	z = object->z;
@@ -424,12 +414,11 @@ void enemy_attack(struct object *object, uint16_t *p_attack_handlers, uint32_t *
 	enemy_look_at_target(object, target);
 	action = ((object->action << 8) | object->action_step);
 	attack = (uint8_t)(action >> 8);
-	saved_action_step = action;
+	step = action;
 	ram.window_bank = action_banks[(int8_t)attack];
 	set_lines(ram.window_bank);
 	attack_handlers = enemy_action_handlers_ADDRESS;
 	attack <<= 1;
-	step = saved_action_step;
 	switch ((int8_t)attack)
 	{
 	case 0:

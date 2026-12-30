@@ -3,7 +3,7 @@
  *    Description: stage 5's lumberjack (type 2F) and its axe (action 22)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,11 +15,9 @@
    the fight at once, the others jump in first. */
 void lumberjack_setup(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = lumberjack_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, lumberjack_object_setup_ADDRESS);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	object->lumberjack.vanishes = 1u;
@@ -109,12 +107,9 @@ void lumberjack_land(struct object *object)
 /* Starts the lumberjack's swing with its sound, turned to its player. */
 void lumberjack_axe_start(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->animation = 0x90u;
 	object->action_step++;
-	command = 0x6A00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6A00u);
 	face_target(object);
 }
 
@@ -122,13 +117,10 @@ void lumberjack_axe_start(struct object *object)
    the pause. */
 void lumberjack_axe_swing(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->action_step++;
-	command = 0x6A00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6A00u);
 	leftover_y = lumberjack_axe_swing_box_ADDRESS;
 	vector_set_hit_box(object);
 	object->lumberjack.swings--;

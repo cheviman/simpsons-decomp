@@ -3,7 +3,7 @@
  *    Description: the fat goons' attacks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -49,8 +49,6 @@ void fat_goon_bump_wind_up(struct object *object)
 /* At the animation's mark, backs the fat goon into its target with the bump's hit box and sound 7600. */
 void fat_goon_bump_move(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->x_speed = 0x80;
@@ -59,8 +57,7 @@ void fat_goon_bump_move(struct object *object)
 	object->action_step++;
 	face_movement(object);
 	object->attributes ^= 0x40u;
-	command = 0x7600u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7600u);
 	leftover_y = fat_goon_bump_move_box_ADDRESS;
 	vector_set_hit_box(object);
 }
@@ -112,7 +109,7 @@ void fat_goon_walk_up(struct object *object)
 }
 
 /* Walks until near the target, then winds up for a time by the players in the game. */
-struct object *fat_goon_walk_up_to_target(struct object *object, uint16_t steps)
+uint16_t fat_goon_walk_up_to_target(struct object *object, uint16_t steps)
 {
 	struct object *target = NULL;
 	uint8_t timer = 0;
@@ -124,26 +121,25 @@ struct object *fat_goon_walk_up_to_target(struct object *object, uint16_t steps)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return OBJECT(steps);
+		return steps;
 	}
 	target = OBJECT(object->target);
 	vector_measure_target(object, target);
 	target_dx = object->target_dx;
 	if (target_dx >= 0x20u)
-		return target;
+		return ADDRESS(target);
 	object->x_speed = 0;
 	z = target->z;
 	if (z != target->floor_z)
 	{
 		object->timer = 1u;
 		object->action_step++;
-		return target;
+		return ADDRESS(target);
 	}
 	object->animation = 0xAAu;
-	target = OBJECT(fat_goon_strike_waits_by_players_ADDRESS);
 	object->timer = fat_goon_strike_waits_by_players[(int8_t)ram.player_count];
 	object->action_step++;
-	return target;
+	return fat_goon_strike_waits_by_players_ADDRESS;
 }
 
 /* When the wind-up ends, swings (animation A4). */
@@ -268,7 +264,6 @@ void fat_goon_body_slam_end(struct object *object)
 /* Winds up (animation AA) for a time by the players in the game, at once if the target is in the air. */
 uint16_t fat_goon_strike_wind_up(struct object *object)
 {
-	uint16_t waits = 0;
 	struct object *target = NULL;
 	uint16_t z = 0;
 
@@ -282,11 +277,10 @@ uint16_t fat_goon_strike_wind_up(struct object *object)
 		return ADDRESS(target);
 	}
 	object->animation = 0xAAu;
-	waits = fat_goon_strike_waits_by_players_ADDRESS;
 	object->timer = fat_goon_strike_waits_by_players[(int8_t)ram.player_count];
 	object->action_step++;
 	face_target(object);
-	return waits;
+	return fat_goon_strike_waits_by_players_ADDRESS;
 }
 
 /* When the wind-up ends, swings (animation AB). */
@@ -353,15 +347,12 @@ void fat_goon_heavy_strike_swing(struct object *object)
 /* At the swing's mark, puts out the heavy strike's hit box with sound 2000. */
 void fat_goon_heavy_strike_hit(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	leftover_y = fat_goon_heavy_strike_hit_box_ADDRESS;
 	vector_set_hit_box(object);
 	object->action_step++;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 }
 
 /* Heads for its target to grab it, unless the target is gone or already held. */
@@ -564,15 +555,11 @@ struct object *fat_goon_grab(struct object *object)
 struct object *fat_goon_squeeze(struct object *object)
 {
 	uint8_t vitality = 0;
-	uint16_t command = 0;
 	struct object *target = NULL;
 
 	object->timer--;
 	if ((object->timer & 0xFu) == 0u)
-	{
-		command = 0x2000u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x2000u);
 	object->attack = 0u;
 	target = OBJECT(object->target);
 	if (target->player.hold_presses == 0u)

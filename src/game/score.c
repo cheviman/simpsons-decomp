@@ -3,7 +3,7 @@
  *    Description: the players' scores and the high score table
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -59,11 +59,9 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 /* Puts the initials and score at 48F0 into the high score table at place A, moving the lower ones down. */
 void insert_high_score(uint8_t place)
 {
-	uint16_t new_entry = 0;
-	struct word_variable *record_place = NULL;
+	struct word_variable *new_entry = NULL, *record_place = NULL;
 	uint8_t moved_place = 0, words_left = 0, words_left_2 = 0;
 	uint16_t moved_word = 0, entry_word = 0;
-	struct word_variable *word_place = NULL, *entry_word_place = NULL, *word_place_2 = NULL;
 
 	ram.new_high_score_place = place;
 	ram.high_score_moved_place = 9u;
@@ -78,24 +76,21 @@ void insert_high_score(uint8_t place)
 		do
 		{
 			moved_word = AFTER(record_place, -4)->value;
-			word_place = record_place;
-			record_place = AFTER(word_place, 1);
-			word_place->value = moved_word;
+			record_place->value = moved_word;
+			record_place = AFTER(record_place, 1);
 			words_left = ram.high_score_words_left;
 			ram.high_score_words_left = words_left - 1u;
 		} while (words_left != 1u);
 		record_place = AFTER(record_place, -8);
 	}
 	ram.high_score_words_left = 3u;
-	new_entry = ADDRESS(&ram.new_high_score);
+	new_entry = WORD_VARIABLE(ADDRESS(&ram.new_high_score));
 	do
 	{
-		entry_word_place = WORD_VARIABLE(new_entry);
-		new_entry = ADDRESS(entry_word_place) + 2u;
-		entry_word = entry_word_place->value;
-		word_place_2 = record_place;
-		record_place = AFTER(word_place_2, 1);
-		word_place_2->value = entry_word;
+		entry_word = new_entry->value;
+		new_entry = AFTER(new_entry, 1);
+		record_place->value = entry_word;
+		record_place = AFTER(record_place, 1);
 		words_left_2 = ram.high_score_words_left;
 		ram.high_score_words_left = words_left_2 - 1u;
 	} while (words_left_2 != 1u);

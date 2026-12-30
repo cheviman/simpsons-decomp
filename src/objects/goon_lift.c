@@ -3,7 +3,7 @@
  *    Description: stage 7's lift that brings goons down (5280 types 39 and 3A)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,11 +16,10 @@ uint16_t goon_lift_setup(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, setup = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	struct object *part = OBJECT(0u);
 
-	setup = goon_lift_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, goon_lift_object_setup_ADDRESS);
 	object->flags = 4u;
 	object->attributes = 0x20u;
 	object->state++;
@@ -143,11 +142,10 @@ void goon_lift_remove(struct object *object)
    channel_6_scenery_parts. */
 uint16_t goon_lift_part_setup(struct object *object)
 {
-	uint16_t part = 0, setup = 0;
+	uint16_t part = 0;
 	uint16_t parent_step = 0;
 
-	setup = goon_lift_part_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, goon_lift_part_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
 	part = channel_6_scenery_parts_ADDRESS + (int8_t)(object->parameter << 2);

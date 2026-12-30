@@ -3,7 +3,7 @@
  *    Description: flinching, knocked down, getting up, dying
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,26 +14,20 @@
 /* Unused: queues sound command 6300. */
 void unused_enemy_hit_sound(void)
 {
-	uint16_t command = 0;
-
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 }
 
 /* Reaction 0, a hit from behind: a hit sound and its flinch, then back to thinking. */
 uint16_t enemy_flinch_from_behind(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_flinch_from_behind_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_from_behind_start(object);
-		return step_handlers;
+		return enemy_flinch_from_behind_steps_ADDRESS;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return step_handlers;
+		return enemy_flinch_from_behind_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -41,10 +35,7 @@ uint16_t enemy_flinch_from_behind(struct object *object, uint8_t step)
 /* The hit sound, stopped, the flinch animation from behind. */
 void enemy_flinch_from_behind_start(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = 0x8Bu;
@@ -66,17 +57,14 @@ void enemy_back_to_thinking_after_animation(struct object *object)
 /* Reaction 1, a hit of kind 12 from the front: a hit sound and its flinch, then back to thinking. */
 uint16_t enemy_flinch_kind_12(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_flinch_kind_12_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_kind_12_start(object);
-		return step_handlers;
+		return enemy_flinch_kind_12_steps_ADDRESS;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return step_handlers;
+		return enemy_flinch_kind_12_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -84,10 +72,7 @@ uint16_t enemy_flinch_kind_12(struct object *object, uint8_t step)
 /* The hit sound, stopped, the flinch animation of a kind 12 hit. */
 void enemy_flinch_kind_12_start(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = 0x8Au;
@@ -97,17 +82,14 @@ void enemy_flinch_kind_12_start(struct object *object)
 /* Reaction 9, a hit of kind 11 from the front: a hit sound and its flinch, then back to thinking. */
 uint16_t enemy_flinch_kind_11(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_flinch_kind_11_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_kind_11_start(object);
-		return step_handlers;
+		return enemy_flinch_kind_11_steps_ADDRESS;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return step_handlers;
+		return enemy_flinch_kind_11_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -115,10 +97,7 @@ uint16_t enemy_flinch_kind_11(struct object *object, uint8_t step)
 /* The hit sound, stopped, the flinch animation of a kind 11 hit. */
 void enemy_flinch_kind_11_start(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = 0x89u;
@@ -128,9 +107,6 @@ void enemy_flinch_kind_11_start(struct object *object)
 /* Reaction 2: knocked down forward, flying the way it faces; on landing it dies or lies to get up. */
 uint16_t enemy_knocked_forward(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_knocked_forward_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -141,18 +117,16 @@ uint16_t enemy_knocked_forward(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return step_handlers;
+	return enemy_knocked_forward_steps_ADDRESS;
 }
 
 /* The hit sound, the knocked-down animation, 2 pixels a frame the way it faces, thrown up when near its
    floor. */
 void enemy_knocked_forward_start(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t z = 0, height_above_floor = 0;
 
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->animation = 0x8Eu;
 	object->x_speed = 0x200;
 	object->y_speed = 0;
@@ -209,9 +183,6 @@ void enemy_die_or_get_up(struct object *object)
 /* Reaction 3: knocked down backward; on landing it lies on its back, then dies or gets up. */
 uint16_t enemy_knocked_back(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_knocked_back_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -225,17 +196,15 @@ uint16_t enemy_knocked_back(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return step_handlers;
+	return enemy_knocked_back_steps_ADDRESS;
 }
 
 /* The hit sound, the knocked-back animation, 2 pixels a frame backward, thrown up when near its floor. */
 void enemy_knocked_back_start(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t z = 0, height_above_floor = 0;
 
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->animation = 0x8Cu;
 	object->x_speed = -0x200;
 	object->y_speed = 0;
@@ -302,17 +271,14 @@ void enemy_lie_then_get_up(struct object *object)
 /* Reaction 4: lies until its timer runs out, gets up, and thinks again. */
 uint16_t enemy_get_up(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_get_up_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_get_up_start(object);
-		return step_handlers;
+		return enemy_get_up_steps_ADDRESS;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return step_handlers;
+		return enemy_get_up_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -380,16 +346,13 @@ void enemy_die_blink(struct object *object, uint16_t *p_target, uint32_t *p_left
 /* Reaction 6: drops to its floor, then dies or lies to get up. */
 uint16_t enemy_drop(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_drop_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		break;
 	}
 	enemy_drop_fall(object);
-	return step_handlers;
+	return enemy_drop_steps_ADDRESS;
 }
 
 /* Falls with a lighter pull than the knock-downs' (16 a frame against 32); landed, it dies or lies to
@@ -410,9 +373,6 @@ void enemy_drop_fall(struct object *object)
 /* Reaction 7: sent flying the way it faces, nudged up when it hits a wall, then dies or lies to get up. */
 uint16_t enemy_sent_flying(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_sent_flying_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -426,18 +386,16 @@ uint16_t enemy_sent_flying(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return step_handlers;
+	return enemy_sent_flying_steps_ADDRESS;
 }
 
 /* The hit sound, the flying animation, 2 pixels a frame the way it faces for 32 frames, its speed kept. */
 void enemy_sent_flying_start(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t x_speed = 0;
 
 	object->timer = 0x20u;
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->animation = 0x98u;
 	object->x_speed = 0x200;
 	object->y_speed = 0;

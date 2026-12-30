@@ -3,7 +3,7 @@
  *    Description: an enemy taking a hit, the reaction it starts, letting go of its target
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -188,17 +188,16 @@ void enemy_leave_side_if_holding(struct object *object, struct object *target)
    to coming at it. */
 void enemy_leave_side(struct object *object, struct object *target)
 {
-	uint8_t side_flags = 0, target_sides = 0;
+	uint8_t target_sides = 0;
 	uint8_t side = 0;
 
 	target_sides = target->player.sides_taken;
 	side = object->enemy.side;
-	side_flags = side;
 	if ((int8_t)side >= 0)
 		target_sides &= 0x7Fu;
 	else
 	{
-		object->enemy.side = side_flags & 0x7Fu;
+		object->enemy.side = side & 0x7Fu;
 		target_sides &= 0xBFu;
 	}
 	target->player.sides_taken = target_sides;

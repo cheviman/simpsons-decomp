@@ -3,7 +3,7 @@
  *    Description: the hat a goon with a hat throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -21,17 +21,14 @@ void goon_hat_burst_end(struct object *object)
 /* Runs the hat's burst after a hit, by its substep. */
 uint16_t goon_hat_burst_steps(struct object *object)
 {
-	uint16_t steps = 0;
-
-	steps = goon_hat_burst_step_handlers_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		goon_hat_burst(object);
-		return steps;
+		return goon_hat_burst_step_handlers_ADDRESS;
 	case 1:
 		goon_hat_burst_end(object);
-		return steps;
+		return goon_hat_burst_step_handlers_ADDRESS;
 	}
 	unreachable();
 }
@@ -67,12 +64,10 @@ void goon_hat_floor_priority(struct object *object)
 /* Sets the hat flying fast the way its thrower faces, at the thrower's floor. */
 uint16_t goon_hat_throw_start(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *thrower = NULL;
 	uint16_t floor_z = 0;
 
-	setup = goon_hat_throw_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, goon_hat_throw_setup_ADDRESS);
 	object->flags = 0xC8u;
 	object->timer = 0x20u;
 	object->goon_hat.flight = 0x20u;

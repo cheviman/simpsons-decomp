@@ -3,7 +3,7 @@
  *    Description: the queues: the main loop's jobs and the sound commands for the Z80, and the jobs themselves
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -133,37 +133,25 @@ void job_set_text_colour(uint8_t colour)
 /* Job 3: adds score_additions' entry B to Marge's score (player 1). */
 void job_add_marge_score(uint8_t addition)
 {
-	uint16_t score = 0;
-
-	score = ADDRESS(&ram.marge_score);
-	add_score(BCD_WORD(score), addition);
+	add_score(BCD_WORD(ADDRESS(&ram.marge_score)), addition);
 }
 
 /* Job 4: adds score_additions' entry B to Homer's score (player 2). */
 void job_add_homer_score(uint8_t addition)
 {
-	uint16_t score = 0;
-
-	score = ADDRESS(&ram.homer_score);
-	add_score(BCD_WORD(score), addition);
+	add_score(BCD_WORD(ADDRESS(&ram.homer_score)), addition);
 }
 
 /* Job 5: adds score_additions' entry B to Bart's score (player 3). */
 void job_add_bart_score(uint8_t addition)
 {
-	uint16_t score = 0;
-
-	score = ADDRESS(&ram.bart_score);
-	add_score(BCD_WORD(score), addition);
+	add_score(BCD_WORD(ADDRESS(&ram.bart_score)), addition);
 }
 
 /* Job 6: adds score_additions' entry B to Lisa's score (player 4). */
 void job_add_lisa_score(uint8_t addition)
 {
-	uint16_t score = 0;
-
-	score = ADDRESS(&ram.lisa_score);
-	add_score(BCD_WORD(score), addition);
+	add_score(BCD_WORD(ADDRESS(&ram.lisa_score)), addition);
 }
 
 /* Jobs 7 to 15: nothing. */

@@ -3,7 +3,7 @@
  *    Description: the reset and its self test, the commands from the 053248, the main loop
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the Z80 sound program decompiled into C by
@@ -68,12 +68,9 @@ uint16_t BOARD_ORIGINAL(sound_reset)(void)
    commands after it as the argument says. */
 void sound_command(void)
 {
-	uint8_t command = 0, failure_bits = 0, failures = 0, priority = 0, sound_2 = 0, volume = 0;
-	uint16_t bytes_left = 0, channel = 0, count = 0, handler = 0, program_sum = 0, sample_1_sum = 0, sample_2_sum = 0, sound = 0, stride = 0, sum = 0;
-	uint8_t saved_sound_2 = 0;
-	uint16_t channel_copy = 0, saved_sound = 0;
-	uint8_t f8_fd_command_aside = 0, f8_fd_failures_back = 0, sound_aside = 0, sound_failures_back = 0;
-	uint16_t f2_command_aside = 0, f2_program_sum_back = 0, f3_command_aside = 0, f3_program_sum_back = 0, f4_command_aside = 0, f4_program_sum_back = 0, f5_command_aside = 0, f5_program_sum_back = 0, f6_command_aside = 0, f6_program_sum_back = 0, f7_command_aside = 0, f7_program_sum_back = 0, sample_1_sum_for_low_byte = 0, sample_2_sum_aside = 0, final_sample_1_sum = 0, sample_2_sum_back = 0, sample_2_sum_low_byte = 0, final_sample_2_sum = 0, new_sample_2_sum = 0;
+	uint8_t command = 0, failures = 0, priority = 0;
+	uint16_t bytes_left = 0, channel = 0, count = 0, handler = 0, program_sum = 0, sample_1_sum = 0, sample_2_sum = 0, sound = 0, sum = 0;
+	uint16_t f4_program_sum_back = 0, f5_program_sum_back = 0, f6_program_sum_back = 0, f7_program_sum_back = 0, sample_2_sum_aside = 0, sample_2_sum_low_byte = 0, new_sample_2_sum = 0;
 
 	z80_block(10);
 	z80_block(38);
@@ -121,11 +118,9 @@ void sound_command(void)
 		if (command == 0xF2u)
 		{
 			z80_block(66);
-			f2_command_aside = sound;
 			program_sum = program_rom_sum;
-			f2_program_sum_back = program_sum;
-			program_rom_sum = f2_program_sum_back;
-			z80_write16(PCM_FC02, (f2_command_aside & ~0xFFu) | (uint8_t)program_sum);
+			program_rom_sum = program_sum;
+			z80_write16(PCM_FC02, (sound & ~0xFFu) | (uint8_t)program_sum);
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -140,11 +135,9 @@ void sound_command(void)
 		if (command == 0xF3u)
 		{
 			z80_block(66);
-			f3_command_aside = sound;
 			program_sum = program_rom_sum;
-			f3_program_sum_back = program_sum;
-			program_rom_sum = f3_program_sum_back;
-			z80_write16(PCM_FC02, (f3_command_aside & ~0xFFu) | (program_sum >> 8));
+			program_rom_sum = program_sum;
+			z80_write16(PCM_FC02, (sound & ~0xFFu) | (program_sum >> 8));
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -159,12 +152,11 @@ void sound_command(void)
 		if (command == 0xF4u)
 		{
 			z80_block(66);
-			f4_command_aside = sound;
 			sample_1_sum = sample_rom_1_sum;
 			f4_program_sum_back = program_rom_sum;
 			program_rom_sum = f4_program_sum_back;
 			sample_rom_1_sum = sample_1_sum;
-			z80_write16(PCM_FC02, (f4_command_aside & ~0xFFu) | (uint8_t)sample_1_sum);
+			z80_write16(PCM_FC02, (sound & ~0xFFu) | (uint8_t)sample_1_sum);
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -179,12 +171,11 @@ void sound_command(void)
 		if (command == 0xF5u)
 		{
 			z80_block(66);
-			f5_command_aside = sound;
 			sample_1_sum = sample_rom_1_sum;
 			f5_program_sum_back = program_rom_sum;
 			program_rom_sum = f5_program_sum_back;
 			sample_rom_1_sum = sample_1_sum;
-			z80_write16(PCM_FC02, (f5_command_aside & ~0xFFu) | (sample_1_sum >> 8));
+			z80_write16(PCM_FC02, (sound & ~0xFFu) | (sample_1_sum >> 8));
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -199,12 +190,11 @@ void sound_command(void)
 		if (command == 0xF6u)
 		{
 			z80_block(66);
-			f6_command_aside = sound;
 			sample_2_sum = sample_rom_2_sum;
 			f6_program_sum_back = program_rom_sum;
 			program_rom_sum = f6_program_sum_back;
 			sample_rom_2_sum = sample_2_sum;
-			z80_write16(PCM_FC02, (f6_command_aside & ~0xFFu) | (uint8_t)sample_2_sum);
+			z80_write16(PCM_FC02, (sound & ~0xFFu) | (uint8_t)sample_2_sum);
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -219,12 +209,11 @@ void sound_command(void)
 		if (command == 0xF7u)
 		{
 			z80_block(66);
-			f7_command_aside = sound;
 			sample_2_sum = sample_rom_2_sum;
 			f7_program_sum_back = program_rom_sum;
 			program_rom_sum = f7_program_sum_back;
 			sample_rom_2_sum = sample_2_sum;
-			z80_write16(PCM_FC02, (f7_command_aside & ~0xFFu) | (sample_2_sum >> 8));
+			z80_write16(PCM_FC02, (sound & ~0xFFu) | (sample_2_sum >> 8));
 			failures = self_test_failures;
 			self_test_failures = failures;
 			if ((failures & 1u) != 0u)
@@ -418,15 +407,11 @@ void sound_command(void)
 				bytes_left--;
 			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
 			z80_block(71);
-			sample_1_sum_for_low_byte = sum;
 			sample_rom_1_sum = (uint8_t)sum;
 			sample_2_sum_aside = sample_rom_2_sum;
-			sum = sample_1_sum_for_low_byte;
-			final_sample_1_sum = sum;
 			sample_rom_1_sum = sample_rom_1_sum | ((uint32_t)(sum >> 8) << 8);
-			sample_2_sum_back = sample_2_sum_aside;
-			sample_rom_2_sum = sample_2_sum_back;
-			if (final_sample_1_sum != 0x93ABu)
+			sample_rom_2_sum = sample_2_sum_aside;
+			if (sum != 0x93ABu)
 			{
 				z80_block(16);
 				self_test_failures = self_test_failures | 4u;
@@ -480,10 +465,9 @@ void sound_command(void)
 			} while ((uint8_t)((bytes_left >> 8) | bytes_left) != 0u);
 			z80_block(71);
 			sample_2_sum_low_byte = (uint8_t)sum;
-			final_sample_2_sum = sum;
 			new_sample_2_sum = sample_2_sum_low_byte | ((uint32_t)(sum >> 8) << 8);
 			sample_rom_2_sum = new_sample_2_sum;
-			if (final_sample_2_sum != 0xA5A5u)
+			if (sum != 0xA5A5u)
 			{
 				z80_block(16);
 				self_test_failures = self_test_failures | 8u;
@@ -526,26 +510,22 @@ void sound_command(void)
 			return;
 		}
 		z80_block(30);
-		f8_fd_command_aside = command;
 		failures = self_test_failures;
-		failure_bits = failures;
-		f8_fd_failures_back = failures;
-		failures = f8_fd_command_aside;
-		self_test_failures = f8_fd_failures_back;
-		if ((failure_bits & 1u) != 0u)
+		self_test_failures = failures;
+		if ((failures & 1u) != 0u)
 		{
 			self_test_failed();
 			return;
 		}
 		z80_block(17);
-		if (failures == 0xF8u)
+		if (command == 0xF8u)
 		{
 			z80_block(31);
 			command_f8_count++;
 			return;
 		}
 		z80_block(17);
-		if (failures == 0xFDu)
+		if (command == 0xFDu)
 		{
 			z80_block(63);
 			fade = 1u;
@@ -557,35 +537,30 @@ void sound_command(void)
 		return;
 	}
 	z80_block(30);
-	sound_aside = command;
 	failures = self_test_failures;
-	failure_bits = failures;
-	sound_failures_back = failures;
-	sound_2 = sound_aside;
-	self_test_failures = sound_failures_back;
-	if ((failure_bits & 1u) != 0u)
+	self_test_failures = failures;
+	if ((failures & 1u) != 0u)
 	{
 		self_test_failed();
 		return;
 	}
 	z80_block(17);
-	if (sound_2 == 0x3Fu)
+	if (command == 0x3Fu)
 	{
 		z80_block(16);
-		sound_2 = (uint8_t)(sound >> 8);
-		if (sound_2 >= 0x3Cu)
+		command = (uint8_t)(sound >> 8);
+		if (command >= 0x3Cu)
 		{
 			z80_cycles(6);
 			return;
 		}
 		z80_block(35);
 		channel = PCM_0;
-		stride = 0x50u;
 		sound = (sound >> 8) | 0x400u;
 		for (;;)
 		{
 			z80_block(29);
-			if (sound_2 == CHANNEL(channel)->sound)
+			if (command == CHANNEL(channel)->sound)
 			{
 				z80_block(63);
 				priority = effect_priorities_2[(uint8_t)sound];
@@ -602,12 +577,11 @@ void sound_command(void)
 				CHANNEL(channel)->handler = handler;
 				key_off(channel);
 				z80_block(14);
-				volume = 0u;
-				set_volume(channel, volume);
+				set_volume(channel, 0u);
 				return;
 			}
 			z80_block(23);
-			channel += stride;
+			channel += 0x50u;
 			sound = (sound & 0xFFu) | ((uint32_t)(uint8_t)((sound >> 8) - 1u) << 8);
 			if (sound >> 8 == 0u)
 				break;
@@ -615,7 +589,6 @@ void sound_command(void)
 		}
 		z80_block(38);
 		channel = PCM_0;
-		stride = 0x50u;
 		priority = 0xFFu;
 		sound = (sound & 0xFFu) | 0x400u;
 		for (;;)
@@ -625,56 +598,51 @@ void sound_command(void)
 			{
 				z80_block(44);
 				priority = CHANNEL(channel)->priority;
-				channel_copy = channel;
-				sum = channel_copy;
+				sum = channel;
 			}
 			z80_block(23);
-			channel += stride;
+			channel += 0x50u;
 			sound = (sound & 0xFFu) | ((uint32_t)(uint8_t)((sound >> 8) - 1u) << 8);
 			if (sound >> 8 == 0u)
 				break;
 			z80_cycles(5);
 		}
 		z80_block(25);
-		channel_copy = sum;
-		channel = channel_copy;
 		z80_block(63);
 		priority = effect_priorities_2[(uint8_t)sound];
-		if (priority < CHANNEL(channel)->priority)
+		if (priority < CHANNEL(sum)->priority)
 		{
 			z80_cycles(6);
 			return;
 		}
 		z80_block(149);
-		CHANNEL(channel)->sound = (uint8_t)sound;
-		CHANNEL(channel)->priority = priority;
+		CHANNEL(sum)->sound = (uint8_t)sound;
+		CHANNEL(sum)->priority = priority;
 		sound = (uint8_t)((uint32_t)sound << 1);
 		handler = effect_handlers_2[sound / 2u];
-		CHANNEL(channel)->handler = handler;
-		key_off(channel);
+		CHANNEL(sum)->handler = handler;
+		key_off(sum);
 		z80_block(14);
-		volume = 0u;
-		set_volume(channel, volume);
+		set_volume(sum, 0u);
 		return;
 	}
 	z80_block(17);
-	if (sound_2 == 0x7Fu)
+	if (command == 0x7Fu)
 	{
 		z80_block(31);
 		channel = PCM_0;
-		stride = 0x50u;
 		count = (sound & 0xFFu) | 0x400u;
 		for (;;)
 		{
 			z80_block(29);
-			if (sound_2 == CHANNEL(channel)->sound)
+			if (command == CHANNEL(channel)->sound)
 			{
 				z80_block(42);
 				CHANNEL(channel)->count = z80_read8(0xFC01u);
 				return;
 			}
 			z80_block(23);
-			channel += stride;
+			channel += 0x50u;
 			count = (count & 0xFFu) | ((uint32_t)(uint8_t)((count >> 8) - 1u) << 8);
 			if (count >> 8 == 0u)
 				break;
@@ -688,7 +656,6 @@ void sound_command(void)
 		}
 		z80_block(38);
 		channel = PCM_0;
-		stride = 0x50u;
 		priority = 0xFFu;
 		sound = (count & 0xFFu) | 0x400u;
 		for (;;)
@@ -698,37 +665,33 @@ void sound_command(void)
 			{
 				z80_block(44);
 				priority = CHANNEL(channel)->priority;
-				channel_copy = channel;
-				sum = channel_copy;
+				sum = channel;
 			}
 			z80_block(23);
-			channel += stride;
+			channel += 0x50u;
 			sound = (sound & 0xFFu) | ((uint32_t)(uint8_t)((sound >> 8) - 1u) << 8);
 			if (sound >> 8 == 0u)
 				break;
 			z80_cycles(5);
 		}
 		z80_block(88);
-		channel_copy = sum;
-		channel = channel_copy;
 		priority = effect_priorities_40_by_sound[(uint8_t)sound];
-		if (priority < CHANNEL(channel)->priority)
+		if (priority < CHANNEL(sum)->priority)
 		{
 			z80_cycles(6);
 			return;
 		}
 		z80_block(149);
-		CHANNEL(channel)->sound = (uint8_t)sound;
-		CHANNEL(channel)->priority = priority;
+		CHANNEL(sum)->sound = (uint8_t)sound;
+		CHANNEL(sum)->priority = priority;
 		sound = (uint8_t)((uint32_t)sound << 1);
 		handler = effect_handlers_40_by_sound[sound / 2u];
-		CHANNEL(channel)->handler = handler;
-		key_off(channel);
+		CHANNEL(sum)->handler = handler;
+		key_off(sum);
 		z80_block(21);
-		volume = 0u;
-		set_volume(channel, volume);
+		set_volume(sum, 0u);
 		z80_block(42);
-		CHANNEL(channel)->count = z80_read8(0xFC01u);
+		CHANNEL(sum)->count = z80_read8(0xFC01u);
 		return;
 	}
 	z80_block(4);
@@ -736,12 +699,10 @@ void sound_command(void)
 	for (;;)
 	{
 		z80_block(39);
-		saved_sound_2 = sound_2;
-		saved_sound = sound;
-		start_sound(sound_2);
+		start_sound(command);
 		z80_block(32);
-		sound_2 = saved_sound_2 + 1u;
-		sound = (uint32_t)(uint8_t)((saved_sound >> 8) - 1u) << 8;
+		command++;
+		sound = (uint32_t)(uint8_t)((sound >> 8) - 1u) << 8;
 		if (sound >> 8 == 0u)
 			break;
 		z80_cycles(5);
@@ -766,89 +727,75 @@ void nmi_return(void)
 void start_sound(uint8_t sound)
 {
 	uint32_t no_song = 0;
-	uint8_t count = 0, next_song = 0, priority = 0, sensitivity = 0, song = 0, sound_2 = 0, volume = 0;
-	uint16_t channel = 0, handler = 0, lowest = 0, stride = 0;
-	uint16_t channel_copy = 0;
+	uint8_t count = 0, next_song = 0, priority = 0, sound_2 = 0;
+	uint16_t channel = 0, handler = 0, lowest = 0;
 
 	z80_block(17);
 	if (sound >= 0xC0u)
 	{
 		z80_block(42);
 		next_song = sound - 0x40u;
-		channel = FM_0;
-		no_song = music_channel_song(channel);
+		no_song = music_channel_song(FM_0);
 		z80_block(10);
 		if (no_song)
 		{
 			z80_block(31);
-			channel = FM_1;
-			no_song = music_channel_song(channel);
+			no_song = music_channel_song(FM_1);
 			z80_block(10);
 			if (no_song)
 			{
 				z80_block(31);
-				channel = FM_2;
-				no_song = music_channel_song(channel);
+				no_song = music_channel_song(FM_2);
 				z80_block(10);
 				if (no_song)
 				{
 					z80_block(31);
-					channel = FM_3;
-					no_song = music_channel_song(channel);
+					no_song = music_channel_song(FM_3);
 					z80_block(10);
 					if (no_song)
 					{
 						z80_block(31);
-						channel = FM_4;
-						no_song = music_channel_song(channel);
+						no_song = music_channel_song(FM_4);
 						z80_block(10);
 						if (no_song)
 						{
 							z80_block(31);
-							channel = FM_5;
-							no_song = music_channel_song(channel);
+							no_song = music_channel_song(FM_5);
 							z80_block(10);
 							if (no_song)
 							{
 								z80_block(31);
-								channel = FM_6;
-								no_song = music_channel_song(channel);
+								no_song = music_channel_song(FM_6);
 								z80_block(10);
 								if (no_song)
 								{
 									z80_block(31);
-									channel = FM_7;
-									no_song = music_channel_song(channel);
+									no_song = music_channel_song(FM_7);
 									z80_block(10);
 									if (no_song)
 									{
 										z80_block(31);
-										channel = PCM_0;
-										no_song = music_channel_song(channel);
+										no_song = music_channel_song(PCM_0);
 										z80_block(10);
 										if (no_song)
 										{
 											z80_block(31);
-											channel = PCM_1;
-											no_song = music_channel_song(channel);
+											no_song = music_channel_song(PCM_1);
 											z80_block(10);
 											if (no_song)
 											{
 												z80_block(31);
-												channel = PCM_2;
-												no_song = music_channel_song(channel);
+												no_song = music_channel_song(PCM_2);
 												z80_block(10);
 												if (no_song)
 												{
 													z80_block(31);
-													channel = PCM_3;
-													no_song = music_channel_song(channel);
+													no_song = music_channel_song(PCM_3);
 													z80_block(10);
 													if (no_song)
 													{
 														z80_block(14);
-														song = next_song;
-														start_song(song);
+														start_song(next_song);
 														return;
 													}
 												}
@@ -885,9 +832,7 @@ void start_sound(uint8_t sound)
 			return;
 		}
 		z80_block(35);
-		sound_2 = sound;
 		channel = PCM_0;
-		stride = 0x50u;
 		count = 4u;
 		for (;;)
 		{
@@ -895,17 +840,16 @@ void start_sound(uint8_t sound)
 			if (sound == CHANNEL(channel)->sound)
 			{
 				z80_block(111);
-				sound_2 = (uint32_t)sound_2 << 1;
+				sound_2 = (uint32_t)sound << 1;
 				handler = effect_handlers_40_by_sound[sound_2 / 2u];
 				CHANNEL(channel)->handler = handler;
 				key_off(channel);
 				z80_block(14);
-				volume = 0u;
-				set_volume(channel, volume);
+				set_volume(channel, 0u);
 				return;
 			}
 			z80_block(23);
-			channel += stride;
+			channel += 0x50u;
 			count--;
 			if (count == 0u)
 				break;
@@ -913,7 +857,6 @@ void start_sound(uint8_t sound)
 		}
 		z80_block(38);
 		channel = PCM_0;
-		stride = 0x50u;
 		priority = 0xFFu;
 		count = 4u;
 		for (;;)
@@ -923,36 +866,32 @@ void start_sound(uint8_t sound)
 			{
 				z80_block(44);
 				priority = CHANNEL(channel)->priority;
-				channel_copy = channel;
-				lowest = channel_copy;
+				lowest = channel;
 			}
 			z80_block(23);
-			channel += stride;
+			channel += 0x50u;
 			count--;
 			if (count == 0u)
 				break;
 			z80_cycles(5);
 		}
 		z80_block(88);
-		channel_copy = lowest;
-		channel = channel_copy;
-		priority = effect_priorities_40_by_sound[sound_2];
-		if (priority < CHANNEL(channel)->priority)
+		priority = effect_priorities_40_by_sound[sound];
+		if (priority < CHANNEL(lowest)->priority)
 		{
 			z80_cycles(6);
 			return;
 		}
 		z80_block(38);
-		CHANNEL(channel)->sound = sound_2;
-		CHANNEL(channel)->priority = priority;
+		CHANNEL(lowest)->sound = sound;
+		CHANNEL(lowest)->priority = priority;
 		z80_block(111);
-		sound_2 = (uint32_t)sound_2 << 1;
+		sound_2 = (uint32_t)sound << 1;
 		handler = effect_handlers_40_by_sound[sound_2 / 2u];
-		CHANNEL(channel)->handler = handler;
-		key_off(channel);
+		CHANNEL(lowest)->handler = handler;
+		key_off(lowest);
 		z80_block(14);
-		volume = 0u;
-		set_volume(channel, volume);
+		set_volume(lowest, 0u);
 		return;
 	}
 	z80_block(17);
@@ -965,33 +904,29 @@ void start_sound(uint8_t sound)
 			return;
 		}
 		z80_block(89);
-		sound_2 = sound;
 		channel = FM_7;
-		priority = (uint32_t)unused_effect_priorities_by_sound[sound_2] << 1;
+		priority = (uint32_t)unused_effect_priorities_by_sound[sound] << 1;
 		if (priority < CHANNEL(FM_7)->priority)
 		{
 			z80_cycles(6);
 			return;
 		}
 		z80_block(172);
-		CHANNEL(channel)->sound = sound_2;
+		CHANNEL(channel)->sound = sound;
 		CHANNEL(channel)->priority = priority;
-		sound_2 = (uint32_t)sound_2 << 1;
+		sound_2 = (uint32_t)sound << 1;
 		handler = unused_effect_handlers_by_sound[sound_2 / 2u];
 		CHANNEL(channel)->handler = handler;
 		CHANNEL(channel)->volume = 0u;
-		sensitivity = 0u;
-		set_channel_am_sensitivity(channel, sensitivity);
+		set_channel_am_sensitivity(channel, 0u);
 		z80_block(21);
-		sensitivity = 0u;
-		set_channel_pm_sensitivity(channel, sensitivity);
+		set_channel_pm_sensitivity(channel, 0u);
 		z80_block(17);
 		key_off(channel);
 		z80_block(17);
 		fast_release(channel);
 		z80_block(14);
-		volume = 0u;
-		set_volume(channel, volume);
+		set_volume(channel, 0u);
 		return;
 	}
 	z80_block(17);
@@ -1007,9 +942,7 @@ void start_sound(uint8_t sound)
 		return;
 	}
 	z80_block(35);
-	sound_2 = sound;
 	channel = FM_0;
-	stride = 0x50u;
 	count = 8u;
 	for (;;)
 	{
@@ -1017,7 +950,7 @@ void start_sound(uint8_t sound)
 		if (sound == CHANNEL(channel)->sound)
 			break;
 		z80_block(23);
-		channel += stride;
+		channel += 0x50u;
 		count--;
 		if (count != 0u)
 		{
@@ -1026,7 +959,6 @@ void start_sound(uint8_t sound)
 		}
 		z80_block(38);
 		channel = FM_0;
-		stride = 0x50u;
 		priority = 0xFFu;
 		count = 8u;
 		for (;;)
@@ -1036,40 +968,36 @@ void start_sound(uint8_t sound)
 			{
 				z80_block(44);
 				priority = CHANNEL(channel)->priority;
-				channel_copy = channel;
-				lowest = channel_copy;
+				lowest = channel;
 			}
 			z80_block(23);
-			channel += stride;
+			channel += 0x50u;
 			count--;
 			if (count == 0u)
 				break;
 			z80_cycles(5);
 		}
 		z80_block(88);
-		channel_copy = lowest;
-		channel = channel_copy;
-		priority = effect_priorities[(uint16_t)(sound_2 - 1u)];
+		channel = lowest;
+		priority = effect_priorities[(uint16_t)(sound - 1u)];
 		if (priority < CHANNEL(channel)->priority)
 		{
 			z80_cycles(6);
 			return;
 		}
 		z80_block(38);
-		CHANNEL(channel)->sound = sound_2;
+		CHANNEL(channel)->sound = sound;
 		CHANNEL(channel)->priority = priority;
 		break;
 	}
 	z80_block(134);
-	sound_2 = (uint32_t)sound_2 << 1;
+	sound_2 = (uint32_t)sound << 1;
 	handler = TABLE16(effect_handlers, (uint16_t)(sound_2 - 2u));
 	CHANNEL(channel)->handler = handler;
 	CHANNEL(channel)->volume = 0u;
-	sensitivity = 0u;
-	set_channel_am_sensitivity(channel, sensitivity);
+	set_channel_am_sensitivity(channel, 0u);
 	z80_block(21);
-	sensitivity = 0u;
-	set_channel_pm_sensitivity(channel, sensitivity);
+	set_channel_pm_sensitivity(channel, 0u);
 	z80_block(17);
 	key_off(channel);
 	z80_block(17);
@@ -1077,8 +1005,7 @@ void start_sound(uint8_t sound)
 	z80_block(17);
 	noise_off(channel);
 	z80_block(14);
-	volume = 0u;
-	set_volume(channel, volume);
+	set_volume(channel, 0u);
 }
 
 /* Command 00: stops every record but those of priority C0 or more (stop_channel_unless_kept), then the
@@ -1086,44 +1013,32 @@ void start_sound(uint8_t sound)
 uint16_t stop_all_channels(void)
 {
 	uint8_t ignored8 = 0;
-	uint16_t channel = 0, last_channel = 0;
+	uint16_t last_channel = 0;
 
 	z80_block(31);
-	channel = FM_0;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_0);
 	z80_block(31);
-	channel = FM_1;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_1);
 	z80_block(31);
-	channel = FM_2;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_2);
 	z80_block(31);
-	channel = FM_3;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_3);
 	z80_block(31);
-	channel = FM_4;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_4);
 	z80_block(31);
-	channel = FM_5;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_5);
 	z80_block(31);
-	channel = FM_6;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_6);
 	z80_block(31);
-	channel = FM_7;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(FM_7);
 	z80_block(31);
-	channel = PCM_0;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(PCM_0);
 	z80_block(31);
-	channel = PCM_1;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(PCM_1);
 	z80_block(31);
-	channel = PCM_2;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(PCM_2);
 	z80_block(31);
-	channel = PCM_3;
-	stop_channel_unless_kept(channel);
+	stop_channel_unless_kept(PCM_3);
 	stop_music(&last_channel, &ignored8);
 	return last_channel;
 }
@@ -1132,41 +1047,28 @@ uint16_t stop_all_channels(void)
    after command 00. */
 void stop_music(uint16_t *p_last_channel, uint8_t *p_cleared)
 {
-	uint16_t channel = 0;
-
 	z80_block(31);
-	channel = FM_0;
-	stop_music_channel(channel);
+	stop_music_channel(FM_0);
 	z80_block(31);
-	channel = FM_1;
-	stop_music_channel(channel);
+	stop_music_channel(FM_1);
 	z80_block(31);
-	channel = FM_2;
-	stop_music_channel(channel);
+	stop_music_channel(FM_2);
 	z80_block(31);
-	channel = FM_3;
-	stop_music_channel(channel);
+	stop_music_channel(FM_3);
 	z80_block(31);
-	channel = FM_4;
-	stop_music_channel(channel);
+	stop_music_channel(FM_4);
 	z80_block(31);
-	channel = FM_5;
-	stop_music_channel(channel);
+	stop_music_channel(FM_5);
 	z80_block(31);
-	channel = FM_6;
-	stop_music_channel(channel);
+	stop_music_channel(FM_6);
 	z80_block(31);
-	channel = FM_7;
-	stop_music_channel(channel);
+	stop_music_channel(FM_7);
 	z80_block(31);
-	channel = PCM_0;
-	stop_music_channel(channel);
+	stop_music_channel(PCM_0);
 	z80_block(31);
-	channel = PCM_1;
-	stop_music_channel(channel);
+	stop_music_channel(PCM_1);
 	z80_block(31);
-	channel = PCM_2;
-	stop_music_channel(channel);
+	stop_music_channel(PCM_2);
 	z80_block(31);
 	*p_last_channel = PCM_3;
 	stop_music_channel(*p_last_channel);
@@ -1196,9 +1098,7 @@ void stop_channel_unless_kept(uint16_t channel)
    from the song's header (start_music_channel, FM_0 to PCM_3), the fade cleared. */
 void start_song(uint8_t song)
 {
-	uint8_t command = 0;
-	uint16_t channel = 0, header_entry = 0;
-	uint8_t saved_song = 0;
+	uint16_t header_entry = 0;
 
 	z80_block(12);
 	if (song >= 0xB0u)
@@ -1207,46 +1107,32 @@ void start_song(uint8_t song)
 		return;
 	}
 	z80_block(171);
-	saved_song = song;
 	z80_write8(SOUND_BANK_FE00, song_banks_by_sound[song]);
-	command = saved_song;
-	header_entry = command * 2u + song_headers_by_sound_ADDRESS;
+	header_entry = song * 2u + song_headers_by_sound_ADDRESS;
 	header_entry = SONG_HEADER_ADDRESS(header_entry)[0];
-	channel = FM_0;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_0, song);
 	z80_block(31);
-	channel = FM_1;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_1, song);
 	z80_block(31);
-	channel = FM_2;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_2, song);
 	z80_block(31);
-	channel = FM_3;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_3, song);
 	z80_block(31);
-	channel = FM_4;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_4, song);
 	z80_block(31);
-	channel = FM_5;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_5, song);
 	z80_block(31);
-	channel = FM_6;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_6, song);
 	z80_block(31);
-	channel = FM_7;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, FM_7, song);
 	z80_block(31);
-	channel = PCM_0;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, PCM_0, song);
 	z80_block(31);
-	channel = PCM_1;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, PCM_1, song);
 	z80_block(31);
-	channel = PCM_2;
-	header_entry = start_music_channel(header_entry, channel, command);
+	header_entry = start_music_channel(header_entry, PCM_2, song);
 	z80_block(31);
-	channel = PCM_3;
-	start_music_channel(header_entry, channel, command);
+	start_music_channel(header_entry, PCM_3, song);
 	z80_block(79);
 	fade = 0u;
 	fade_attenuation = 0u;
@@ -1279,7 +1165,7 @@ uint16_t start_music_channel(uint16_t header_entry, uint16_t channel, uint8_t so
 uint16_t BOARD_ORIGINAL(check_rom)(void)
 {
 	uint16_t address = 0, sum = 0;
-	uint16_t sum_for_low_byte = 0, sample_2_sum_aside = 0, final_sum = 0, sample_2_sum_back = 0;
+	uint16_t sample_2_sum_aside = 0;
 
 	z80_block(20);
 	sum = 0u;
@@ -1345,15 +1231,11 @@ uint16_t BOARD_ORIGINAL(check_rom)(void)
 		address++;
 	} while (address >> 8 != 0xC0u);
 	z80_block(71);
-	sum_for_low_byte = sum;
 	program_rom_sum = (uint8_t)sum;
 	sample_2_sum_aside = sample_rom_2_sum;
-	sum = sum_for_low_byte;
-	final_sum = sum;
 	program_rom_sum = program_rom_sum | ((uint32_t)(sum >> 8) << 8);
-	sample_2_sum_back = sample_2_sum_aside;
-	sample_rom_2_sum = sample_2_sum_back;
-	if (final_sum == 0x72Eu)
+	sample_rom_2_sum = sample_2_sum_aside;
+	if (sum == 0x72Eu)
 		return sound_main();
 	z80_block(16);
 	self_test_failures = self_test_failures | 2u;
@@ -1469,7 +1351,7 @@ void self_test_failed(void)
 void sound_main_loop(void)
 {
 	uint8_t attenuation = 0, fade_kind = 0, next_song = 0;
-	uint16_t channel = 0, ignored16 = 0, timer_address = 0;
+	uint16_t ignored16 = 0;
 	uint8_t old_fade_timer = 0, old_fade_hold = 0;
 
 	z80_block(27);
@@ -1481,41 +1363,29 @@ void sound_main_loop(void)
 	z80_block(17);
 	restart_frame_timer();
 	z80_block(31);
-	channel = FM_0;
-	run_channel(channel);
+	run_channel(FM_0);
 	z80_block(31);
-	channel = FM_1;
-	run_channel(channel);
+	run_channel(FM_1);
 	z80_block(31);
-	channel = FM_2;
-	run_channel(channel);
+	run_channel(FM_2);
 	z80_block(31);
-	channel = FM_3;
-	run_channel(channel);
+	run_channel(FM_3);
 	z80_block(31);
-	channel = FM_4;
-	run_channel(channel);
+	run_channel(FM_4);
 	z80_block(31);
-	channel = FM_5;
-	run_channel(channel);
+	run_channel(FM_5);
 	z80_block(31);
-	channel = FM_6;
-	run_channel(channel);
+	run_channel(FM_6);
 	z80_block(31);
-	channel = FM_7;
-	run_channel(channel);
+	run_channel(FM_7);
 	z80_block(31);
-	channel = PCM_0;
-	run_pcm_channel(channel);
+	run_pcm_channel(PCM_0);
 	z80_block(31);
-	channel = PCM_1;
-	run_pcm_channel(channel);
+	run_pcm_channel(PCM_1);
 	z80_block(31);
-	channel = PCM_2;
-	run_pcm_channel(channel);
+	run_pcm_channel(PCM_2);
 	z80_block(31);
-	channel = PCM_3;
-	run_pcm_channel(channel);
+	run_pcm_channel(PCM_3);
 	z80_block(27);
 	fade_kind = fade;
 	if (fade_kind == 0u)
@@ -1538,7 +1408,6 @@ void sound_main_loop(void)
 	if (fade_kind == 1u)
 	{
 		z80_block(31);
-		timer_address = fade_timer_ADDRESS;
 		old_fade_timer = fade_timer;
 		fade_timer = old_fade_timer - 1u;
 		if (old_fade_timer != 1u)
@@ -1657,7 +1526,6 @@ void sound_main_loop(void)
 void run_pcm_channel(uint16_t channel)
 {
 	uint8_t decay = 0;
-	uint8_t next_decay = 0;
 
 	z80_block(49);
 	if ((pass_count & 0xFu) == CHANNEL(channel)->chip_channel)
@@ -1666,9 +1534,8 @@ void run_pcm_channel(uint16_t channel)
 		if ((pcm_keyed & CHANNEL(channel)->pcm.key_bit) == 0u)
 		{
 			z80_block(48);
-			next_decay = CHANNEL(channel)->pcm.decay + CHANNEL(channel)->pcm.decay_step;
-			decay = next_decay;
-			if ((int8_t)next_decay < 0)
+			decay = CHANNEL(channel)->pcm.decay + CHANNEL(channel)->pcm.decay_step;
+			if ((int8_t)decay < 0)
 			{
 				z80_block(7);
 				decay = 0x7Fu;

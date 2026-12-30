@@ -3,7 +3,7 @@
  *    Description: the game's start: the four portraits the players join on
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -32,21 +32,15 @@ void step_portraits(uint16_t controls_port)
    step_timer set to 32 seconds */
 void portraits_start(uint16_t palette_job)
 {
-	uint16_t job = 0, request = 0, scroll_x = 0, scroll_y = 0;
-
 	clear_sprites();
-	job = 0u;
-	queue_job(job);
+	queue_job(0u);
 	ram.palette_request_kind = 7u;
-	request = 0x200u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0x200u);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_start_colour_cycles(palette_job);
-	scroll_x = 0xFFF0u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	set_scroll_x(0xFFF0u);
+	set_scroll_y(0u);
 	ram.step_timer = 0x780u;
 	ram.step_phase++;
 }

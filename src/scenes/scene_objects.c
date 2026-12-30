@@ -3,7 +3,7 @@
  *    Description: the scripted scenes' placements and the blanked places of absent players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,22 +14,13 @@
 /* A scripted scene: puts the given record of object_12_placements and hands back its object. */
 struct object *scene_put_placement(uint16_t default_object, uint8_t record_number)
 {
-	uint32_t shifted_bit = 0;
-	uint8_t value_high = 0, value_low = 0;
-	uint16_t place = 0, placement = 0, value = 0;
+	uint16_t place = 0, placement = 0, placement_x = 0, z = 0;
 	struct object *object = NULL;
-	uint16_t placement_record = 0, kind = 0, x_at = 0;
+	uint16_t placement_offset = 0, placement_record = 0, kind = 0, x_at = 0;
 	uint32_t kind_halfword = 0;
 
-	value_low = record_number;
-	shifted_bit = (int8_t)value_low < 0;
-	value_low <<= 1;
-	value_high = shifted_bit;
-	shifted_bit = (int8_t)value_low < 0;
-	value_low <<= 1;
-	value_high = (uint8_t)((value_high << 1) | shifted_bit);
-	shifted_bit = (int8_t)value_low < 0;
-	placement_record = object_12_placements_ADDRESS + ((((value_high << 1) | shifted_bit) << 8) | (uint8_t)(value_low << 1));
+	placement_offset = record_number << 3;
+	placement_record = object_12_placements_ADDRESS + placement_offset;
 	place = placement_record + 2u;
 	object = OBJECT(PLACEMENT(placement_record)->object);
 	if (ADDRESS(object) == 0xFFFFu)
@@ -41,13 +32,13 @@ struct object *scene_put_placement(uint16_t default_object, uint8_t record_numbe
 	object->animation = (uint8_t)kind_halfword;
 	x_at = place + 2u;
 	placement = x_at + 2u;
-	value = PLACEMENT(x_at - 0x4u)->x;
-	if (value != 0xFFFFu)
-		object->x = value;
+	placement_x = PLACEMENT(x_at - 0x4u)->x;
+	if (placement_x != 0xFFFFu)
+		object->x = placement_x;
 	object->y = 0x80u;
-	value = PLACEMENT(placement - 0x6u)->z;
-	if (value != 0xFFFFu)
-		object->z = value;
+	z = PLACEMENT(placement - 0x6u)->z;
+	if (z != 0xFFFFu)
+		object->z = z;
 	return object;
 }
 
@@ -56,9 +47,8 @@ void blank_absent_player(uint16_t player_and_blank)
 {
 	uint8_t colour = 0, tile = 0;
 	uint16_t place = 0;
-	uint8_t saved_tile_or_colour = 0;
 	uint8_t columns_left = 0, rows_left = 0;
-	uint16_t blank = 0, height_at = 0, tile_at = 0, colour_at = 0, tile_place = 0;
+	uint16_t blank = 0, height_at = 0, tile_at = 0, colour_at = 0;
 
 	ram.blank_player = player_and_blank >> 8;
 	blank = absent_player_blanks[player_and_blank & 0x7Fu];
@@ -68,26 +58,20 @@ void blank_absent_player(uint16_t player_and_blank)
 	tile_at = height_at + 1u;
 	colour_at = tile_at + 1u;
 	colour = PLAYER_BLANK(colour_at - 0x3u)->colour;
-	saved_tile_or_colour = PLAYER_BLANK(tile_at - 0x2u)->tile;
+	tile = PLAYER_BLANK(tile_at - 0x2u)->tile;
 	place = PLAYER_BLANK(colour_at + (int8_t)(ram.blank_player << 1) - 0x3u)->marge_place;
-	tile = saved_tile_or_colour;
 	do
 	{
-		saved_tile_or_colour = tile;
 		ram.blank_columns_left = ram.blank_width;
-		tile = saved_tile_or_colour;
 		do
 		{
 			put_tile_colour(place, colour);
-			tile_place = place;
-			place = tile_place + 1u;
-			put_tile(tile_place, tile);
+			put_tile(place, tile);
+			place++;
 			columns_left = ram.blank_columns_left;
 			ram.blank_columns_left = columns_left - 1u;
 		} while (columns_left != 1u);
-		saved_tile_or_colour = colour;
 		place += (int8_t)(0x40u - ram.blank_width);
-		colour = saved_tile_or_colour;
 		rows_left = ram.blank_rows_left;
 		ram.blank_rows_left = rows_left - 1u;
 	} while (rows_left != 1u);

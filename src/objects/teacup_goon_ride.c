@@ -3,7 +3,7 @@
  *    Description: Krustyland's ride: its hub, its arms, the kind 88 enemies riding it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,11 +14,9 @@
 /* Sets up the ride's hub, unseen. */
 uint16_t teacup_goon_ride_start(struct object *object)
 {
-	uint16_t setup = 0;
 	uint16_t old_x = 0, new_x = 0;
 
-	setup = teacup_goon_ride_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, teacup_goon_ride_setup_ADDRESS);
 	object->flags = 4u;
 	ram.unread_teacup_byte = 0u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
@@ -26,7 +24,7 @@ uint16_t teacup_goon_ride_start(struct object *object)
 	new_x = old_x + 0x40u;
 	object->x = new_x;
 	object->state++;
-	return setup;
+	return teacup_goon_ride_setup_ADDRESS;
 }
 
 /* Holds the scroll until fewer than 2 enemies are left, then puts in its three arms a third of a turn
@@ -35,7 +33,6 @@ uint16_t teacup_goon_ride_put_in_arms(struct object *object, uint16_t states)
 {
 	uint32_t child_placed = 0;
 	uint8_t angle = 0;
-	uint16_t child_object = 0;
 	struct object *arm = OBJECT(0u);
 	uint8_t arms_to_put = 0;
 
@@ -49,8 +46,7 @@ uint16_t teacup_goon_ride_put_in_arms(struct object *object, uint16_t states)
 	do
 	{
 		leftover_y = teacup_goon_ride_put_in_arms_child_ADDRESS;
-		child_object = teacup_goon_ride_put_in_arms_child_ADDRESS;
-		spawn_list_2_child(object, child_object, &arm, &child_placed);
+		spawn_list_2_child(object, teacup_goon_ride_put_in_arms_child_ADDRESS, &arm, &child_placed);
 		if (child_placed == 0u)
 			break;
 		arm->teacup_goon_ride_arm.ride_hub = ADDRESS(object);
@@ -112,11 +108,9 @@ uint16_t teacup_goon_ride_end(struct object *object, uint16_t states)
 /* Sets up an arm of the ride, unseen, at its place round the hub. */
 struct object *teacup_goon_ride_arm_start(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *hub = NULL;
 
-	setup = teacup_goon_ride_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, teacup_goon_ride_setup_ADDRESS);
 	object->flags = 4u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->timer = 1u;
@@ -203,7 +197,7 @@ struct object *teacup_goon_ride_arm_turn(struct object *object)
 }
 
 /* Turns round the hub for 64 frames more. */
-struct object *teacup_goon_ride_arm_turn_for_time(struct object *object, struct object *states)
+uint16_t teacup_goon_ride_arm_turn_for_time(struct object *object, uint16_t states)
 {
 	uint8_t timer = 0, turn_time = 0;
 
@@ -212,7 +206,7 @@ struct object *teacup_goon_ride_arm_turn_for_time(struct object *object, struct 
 	if (timer != 1u)
 		return states;
 	object->timer = 1u;
-	states = teacup_goon_ride_arm_orbit(object);
+	states = ADDRESS(teacup_goon_ride_arm_orbit(object));
 	turn_time = object->teacup_goon_ride_arm.turn_time;
 	object->teacup_goon_ride_arm.turn_time = turn_time - 1u;
 	if (turn_time == 1u)
@@ -262,12 +256,10 @@ struct object *teacup_goon_ride_arm_orbit(struct object *object)
 uint16_t teacup_goon_piece_start(struct object *object)
 {
 	uint8_t random = 0;
-	uint16_t setup = 0;
 	struct object *rider = NULL;
 	uint16_t screen_x = 0;
 
-	setup = teacup_goon_piece_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, teacup_goon_piece_setup_ADDRESS);
 	rider = OBJECT(object->parent);
 	object->attributes = rider->attributes & 0x30u;
 	object->flags = 0x88u;
@@ -324,19 +316,16 @@ void teacup_goon_piece_blink(struct object *object)
 void teacup_goon_beaten(struct object *object)
 {
 	uint32_t child_placed = 0;
-	uint16_t command = 0, piece_record = 0;
 	struct object *hub = NULL, *ignored16 = OBJECT(0u);
 
-	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6C00u);
 	hub = OBJECT(object->teacup_goon.hub);
 	hub->teacup_goon_ride.riders_out--;
 	if ((int8_t)hub->teacup_goon_ride.riders_out < 0)
 		hub->teacup_goon_ride.riders_out = 0u;
 	object->flags = 0u;
 	object->points |= 0x80u;
-	piece_record = teacup_goon_beaten_child_ADDRESS;
-	spawn_list_2_child(object, piece_record, &ignored16, &child_placed);
+	spawn_list_2_child(object, teacup_goon_beaten_child_ADDRESS, &ignored16, &child_placed);
 	spawn_kind_90_effect(object);
 }
 
@@ -375,7 +364,6 @@ void teacup_goon_colour_by_health(struct object *object)
 /* Knocked back: flies up and away with sound 6300. */
 void teacup_goon_knocked(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t screen_x = 0;
 
 	object->animation = 0x84u;
@@ -393,15 +381,13 @@ void teacup_goon_knocked(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->z_speed = 0x200;
 	object->action_step++;
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 }
 
 /* Falls back (blinking at the end) and lands with sound 6B00. */
 void teacup_goon_knocked_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 	uint16_t z_speed = 0, new_z_speed = 0;
 
 	object->timer--;
@@ -421,8 +407,7 @@ void teacup_goon_knocked_fall(struct object *object)
 		teacup_goon_knocked_wait();
 		return;
 	}
-	command = 0x6B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6B00u);
 	object->animation = 0x83u;
 	object->action_step++;
 	teacup_goon_colour_by_health(object);
@@ -436,11 +421,9 @@ void teacup_goon_knocked_wait(void)
 /* Sets up a kind 88 rider, hidden, on its arm. */
 void teacup_goon_start(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *arm = NULL;
 
-	setup = teacup_goon_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, teacup_goon_setup_ADDRESS);
 	arm = OBJECT(object->parent);
 	object->teacup_goon.hub = arm->teacup_goon_ride_arm.ride_hub;
 	object->shadow_player = 1u;
@@ -570,7 +553,6 @@ void teacup_goon_leap_off(struct object *object)
 void teacup_goon_leap_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 	struct object *arm = NULL;
 	uint16_t z_speed = 0, new_z_speed = 0;
 
@@ -580,8 +562,7 @@ void teacup_goon_leap_land(struct object *object)
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	command = 0x6B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6B00u);
 	arm = OBJECT(object->parent);
 	arm->teacup_goon_ride_arm.riders--;
 	object->animation = 0x80u;
@@ -776,7 +757,6 @@ void teacup_goon_charge_hit(struct object *object)
 void teacup_goon_hop_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
@@ -785,8 +765,7 @@ void teacup_goon_hop_land(struct object *object)
 		return;
 	}
 	teacup_goon_colour_by_health(object);
-	command = 0x6B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6B00u);
 	object->timer = 0x40u;
 	object->flags = 0xC0u;
 	object->state++;

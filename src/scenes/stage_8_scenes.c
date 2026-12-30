@@ -3,7 +3,7 @@
  *    Description: stage 8's opening and the scene after its last boss
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,20 +14,15 @@
 /* Stage 8's opening: stops the sound, loads its colours and clears the screen. */
 void stage_8_start_set_up(uint16_t controls_port)
 {
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	job = 0u;
-	vector_queue_job(job);
-	command = 0u;
-	vector_queue_sound_always(command);
+	vector_queue_job(0u);
+	vector_queue_sound_always(0u);
 	ram.palette_request_kind = 1u;
-	request = 0xE91u;
-	vector_palette_request(controls_port, request);
-	scroll_x = 0xFFF0u;
-	vector_set_scroll_x(scroll_x);
-	scroll_y = 0u;
+	vector_palette_request(controls_port, 0xE91u);
+	vector_set_scroll_x(0xFFF0u);
 	ram.layer_b_scroll_x = 0u;
-	vector_set_scroll_y(scroll_y);
+	vector_set_scroll_y(0u);
 	ram.layer_b_scroll_y = 0x100u;
 	ram.layer_b_edges_on = 1u;
 	ram.layer_rows_on = 1u;
@@ -41,7 +36,7 @@ void stage_8_start_set_up(uint16_t controls_port)
 void stage_8_start_show(void)
 {
 	uint8_t record_number = 0;
-	uint16_t command = 0, default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
+	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0;
 	struct object *object = NULL;
 	uint8_t riders_left = 0;
 
@@ -52,24 +47,17 @@ void stage_8_start_show(void)
 	ram.map_scene = 0x8Du;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &default_object, &ignored16_2);
+	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x126u, &default_object, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	record_number = 0x2Eu;
-	scene_put_placement(default_object, record_number);
-	record_number = 0x2Fu;
-	scene_put_placement(default_object, record_number);
-	record_number = 0x30u;
-	object = scene_put_placement(default_object, record_number);
+	scene_put_placement(default_object, 0x2Eu);
+	scene_put_placement(default_object, 0x2Fu);
+	object = scene_put_placement(default_object, 0x30u);
 	object->flags |= 8u;
 	object->shadow_player = 1u;
-	record_number = 0x31u;
-	scene_put_placement(default_object, record_number);
-	record_number = 0x32u;
-	object = scene_put_placement(default_object, record_number);
+	scene_put_placement(default_object, 0x31u);
+	object = scene_put_placement(default_object, 0x32u);
 	object->attributes = 0x10u;
 	ram.scene_riders_left = 4u;
 	ram.rider_bits = ram.players_present;
@@ -88,8 +76,7 @@ void stage_8_start_show(void)
 		riders_left = ram.scene_riders_left;
 		ram.scene_riders_left = riders_left - 1u;
 	} while (riders_left != 1u);
-	command = 0x9600u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x9600u);
 	ram.scene_layer_b_speed = 0x400u;
 	ram.scene_state++;
 }
@@ -136,17 +123,14 @@ void stage_8_start_descend(void)
 /* Stage 8's opening: the descent is over. */
 void stage_8_start_stop(void)
 {
-	uint8_t stop_speed = 0, stop_speed_high = 0;
 	struct object *object = NULL;
 	uint8_t objects_left = 0;
 
 	object = OBJECT_NUMBER(27);
 	ram.scene_objects_left = 3u;
-	stop_speed = 0u;
-	stop_speed_high = 0u;
 	do
 	{
-		object->z_speed = stop_speed_high << 8;
+		object->z_speed = 0u;
 		object = AFTER(object, 1);
 		objects_left = ram.scene_objects_left;
 		ram.scene_objects_left = objects_left - 1u;
@@ -158,7 +142,6 @@ void stage_8_start_stop(void)
 /* Stage 8's opening: the kind-9C character lands (sound 6000) and runs. */
 void stage_8_start_landing(void)
 {
-	uint16_t command = 0;
 	struct object *object = NULL;
 	uint16_t z = 0;
 
@@ -169,8 +152,7 @@ void stage_8_start_landing(void)
 		return;
 	object->animation = 0x81u;
 	object->z_speed = 0;
-	command = 0x6000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6000u);
 	OBJECT_NUMBER(30)->flags = 0u;
 	object->animation = 0x81u;
 	ram.scene_state++;
@@ -210,11 +192,10 @@ void stage_8_start_wait_end(void)
 /* Stage 8's opening is over: the scene's variables, the sound and the objects cleared. */
 void stage_8_start_finish(void)
 {
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
-	command = 0u;
-	vector_queue_sound(command);
+	vector_queue_sound(0u);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	ram.scene_running = 0u;
 }
@@ -224,7 +205,6 @@ void stage_8_start_run_players(void)
 {
 	struct object *object = NULL;
 	uint8_t players_to_run = 0;
-	uint8_t players_left = 0;
 
 	players_to_run = 4u;
 	object = OBJECT_NUMBER(22);
@@ -255,9 +235,8 @@ void stage_8_start_run_players(void)
 			}
 		}
 		object = AFTER(object, 1);
-		players_left = players_to_run;
-		players_to_run = players_left - 1u;
-	} while (players_left != 1u);
+		players_to_run--;
+	} while (players_to_run != 0u);
 }
 
 /* Stage 8's opening: a player comes down with the view. */
@@ -276,7 +255,6 @@ void stage_8_start_player_ride(struct object *object)
 /* Stage 8's opening: a player drops to the floor and says something. */
 void stage_8_start_player_drop(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t z = 0, landing_shout = 0;
 
 	vector_apply_gravity(object);
@@ -286,8 +264,7 @@ void stage_8_start_player_drop(struct object *object)
 	object->animation = 0xD4u;
 	object->z_speed = 0;
 	landing_shout = object->kind + 0x3F24u;
-	command = landing_shout;
-	vector_queue_sound(command);
+	vector_queue_sound(landing_shout);
 	object->state++;
 }
 
@@ -339,21 +316,15 @@ void stage_8_start_player_gone(struct object *object)
    the screen. */
 void stage_8_end_set_up(void)
 {
-	uint16_t command = 0, count = 0, ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	job = 0u;
-	vector_queue_job(job);
-	command = 0u;
-	vector_queue_sound_always(command);
+	vector_queue_job(0u);
+	vector_queue_sound_always(0u);
 	fill_bytes(palette_jobs, 0u, 0x200u);
-	count = 0u;
 	ram.palette_request_kind = 1u;
-	request = 0xE8Fu;
-	vector_palette_request(count, request);
-	scroll_x = 0xFFF0u;
-	vector_set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	vector_set_scroll_y(scroll_y);
+	vector_palette_request(0u, 0xE8Fu);
+	vector_set_scroll_x(0xFFF0u);
+	vector_set_scroll_y(0u);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	vector_clear_sprites();
 	ram.scene_state++;
@@ -363,8 +334,7 @@ void stage_8_end_set_up(void)
    (9600). */
 void stage_8_end_show(void)
 {
-	uint8_t record_number = 0;
-	uint16_t command = 0, default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
+	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -374,17 +344,13 @@ void stage_8_end_show(void)
 	ram.map_scene = 0x8Du;
 	ram.map_area = 2u;
 	vector_set_layer_modes();
-	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &default_object, &ignored16_2);
-	record_number = 0x23u;
-	object = scene_put_placement(default_object, record_number);
+	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x126u, &default_object, &ignored16_2);
+	object = scene_put_placement(default_object, 0x23u);
 	object->attributes = 0x10u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	command = 0x9600u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x9600u);
 	ram.scene_wait = 0x30u;
 	ram.scene_state++;
 }
@@ -407,15 +373,14 @@ void stage_8_end_hold(void)
 /* The scene after stage 8's last boss: moves layer B and clears the objects. */
 void stage_8_end_switch_view(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.layer_b_scroll_x = 0x120u;
 	ram.layer_b_last_scroll_x = 0x120u;
 	ram.layer_b_offset_x = 0u;
-	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x126u, &ignored16, &ignored16_2);
 	vector_clear_objects(&ignored16, &ignored16_2);
 	ram.scene_wait = 0x60u;
 	clear_child_objects();
@@ -425,8 +390,7 @@ void stage_8_end_switch_view(void)
 /* The scene after stage 8's last boss: back to the scene, the kind-13 objects in it. */
 void stage_8_end_show_kind_13(void)
 {
-	uint8_t record_number = 0;
-	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
+	uint16_t default_object = 0, ignored16 = 0, ignored16_2 = 0;
 	uint16_t view_wait = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -440,15 +404,11 @@ void stage_8_end_show_kind_13(void)
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.layer_b_last_scroll_x = 0xFFF0u;
 	ram.layer_b_offset_x = 0u;
-	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x126u, &ignored16, &ignored16_2);
 	vector_clear_objects(&default_object, &ignored16_2);
-	record_number = 0x24u;
-	scene_put_placement(default_object, record_number);
-	record_number = 0x25u;
-	scene_put_placement(default_object, record_number);
-	record_number = 0x26u;
-	scene_put_placement(default_object, record_number);
+	scene_put_placement(default_object, 0x24u);
+	scene_put_placement(default_object, 0x25u);
+	scene_put_placement(default_object, 0x26u);
 	ram.scene_wait = 0x100u;
 	ram.scene_state++;
 }
@@ -458,9 +418,9 @@ void stage_8_end_show_kind_13(void)
 void stage_8_end_reunion(uint16_t controls_port)
 {
 	uint8_t bit = 0, blink_flags = 0, count = 0, present = 0, shifts = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0, stop_offset = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, scroll_x = 0, scroll_y = 0, stop_offset = 0;
 	struct object *object = NULL;
-	uint8_t picked_number = 0, players_left = 0, extras_left = 0;
+	uint8_t extras_left = 0;
 	uint16_t reunion_wait = 0, walker_spot_x = 0, walker_x = 0, walker_spot_y = 0, walker_y = 0, old_walker_x = 0, next_walker_x = 0, old_stop_offset = 0, taker_spot_x = 0, taker_x = 0, taker_spot_y = 0, taker_y = 0, stander_spot_x = 0, stander_x = 0, stander_spot_y = 0, stander_y = 0, old_stander_x = 0, next_stander_x = 0, extra_spot_x = 0, extra_x = 0, extra_spot_y = 0, extra_y = 0, old_extra_x = 0, next_extra_x = 0, old_extra_offset = 0, slow_spot_x = 0, slow_extra_x = 0, slow_spot_y = 0, slow_extra_y = 0, old_slow_offset = 0, slow_stop_offset = 0, maggie_spot_x = 0, maggie_x = 0, maggie_spot_y = 0, maggie_y = 0, spot_x = 0, spot_y = 0;
 	uint32_t kind_halfword = 0, kind_halfword_2 = 0, kind_halfword_3 = 0, kind_halfword_4 = 0;
 
@@ -476,10 +436,7 @@ void stage_8_end_reunion(uint16_t controls_port)
 		OBJECT_NUMBER(9)->flags = blink_flags;
 		OBJECT_NUMBER(9)->animation_flags = blink_flags;
 		if ((ram.frame_count & 0x1Fu) == 0u)
-		{
-			command = 0x4500u;
-			vector_queue_sound(command);
-		}
+			vector_queue_sound(0x4500u);
 		return;
 	}
 	clear_child_objects();
@@ -490,24 +447,20 @@ void stage_8_end_reunion(uint16_t controls_port)
 	ram.layer_a_scroll_y = scroll_y;
 	ram.layer_b_scroll_y = scroll_y;
 	ram.palette_request_kind = 1u;
-	request = 0x880u;
-	controls_port = vector_palette_request(controls_port, request);
+	controls_port = vector_palette_request(controls_port, 0x880u);
 	ram.palette_request_kind = 1u;
-	request = 0xF8Eu;
-	vector_palette_request(controls_port, request);
+	vector_palette_request(controls_port, 0xF8Eu);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x8Du;
 	ram.map_area = 1u;
 	vector_set_layer_modes();
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
 	vector_clear_layer_b();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	picked_number = ram.maggie_rescuer >> 4;
-	shifts = picked_number;
-	if (picked_number != 0u)
+	shifts = ram.maggie_rescuer >> 4;
+	if (shifts != 0u)
 	{
 		bit = 1u;
 		while (shifts != 0u)
@@ -527,9 +480,8 @@ void stage_8_end_reunion(uint16_t controls_port)
 			if ((present & ram.reunion_player) != 0u)
 				break;
 			ram.reunion_player = ram.reunion_player << 1;
-			players_left = count;
-			count = players_left - 1u;
-		} while (players_left != 1u);
+			count--;
+		} while (count != 0u);
 		ram.maggie_rescuer = present & ram.reunion_player;
 	}
 	ram.reunion_player = 0u;
@@ -680,11 +632,9 @@ void stage_8_end_reunion(uint16_t controls_port)
    power plant's area 3 with its music (8B00). */
 void stage_8_end_run_family(uint16_t palette_job)
 {
-	uint8_t record_number = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, object_place = 0, request = 0, scroll_x = 0, scroll_y = 0, sprite_place = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, object_place = 0, sprite_place = 0;
 	struct object *object = NULL;
 	uint8_t actors_to_run = 0;
-	uint8_t actors_left = 0;
 	uint16_t family_wait = 0;
 
 	family_wait = ram.scene_wait;
@@ -714,38 +664,29 @@ void stage_8_end_run_family(uint16_t palette_job)
 				break;
 			}
 			object = AFTER(object, 1);
-			actors_left = actors_to_run;
-			actors_to_run = actors_left - 1u;
-		} while (actors_left != 1u);
+			actors_to_run--;
+		} while (actors_to_run != 0u);
 		return;
 	}
 	ram.scene_wait = 0xC0u;
 	vector_clear_list_1_objects();
-	scroll_x = 0xFFF0u;
-	vector_set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	vector_set_scroll_y(scroll_y);
+	vector_set_scroll_x(0xFFF0u);
+	vector_set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	request = 0xE8Fu;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(palette_job, 0xE8Fu);
 	ram.map_scene = 0x8Du;
 	ram.map_area = 3u;
 	vector_set_layer_modes();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_and_columns = 0x26u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x126u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x126u, &ignored16, &ignored16_2);
 	vector_clear_objects(&object_place, &sprite_place);
-	record_number = 0x27u;
-	scene_put_placement(object_place, record_number);
+	scene_put_placement(object_place, 0x27u);
 	ram.scene_wait = 0x140u;
 	ram.palette_request_kind = 2u;
-	request = 0x39u;
-	vector_palette_request(sprite_place, request);
-	command = 0x8B00u;
-	vector_queue_sound(command);
+	vector_palette_request(sprite_place, 0x39u);
+	vector_queue_sound(0x8B00u);
 	ram.scene_wait = 0x140u;
 	ram.scene_state++;
 }
@@ -800,12 +741,11 @@ void stage_8_end_walker_go(struct object *object)
 /* The scene after stage 8's last boss: the player stops by Maggie with a shout. */
 void stage_8_end_walker_arrive(struct object *object)
 {
-	uint16_t command = 0, distance = 0;
+	uint16_t command = 0;
 	uint16_t past_spot = 0;
 
 	past_spot = object->x + object->stage_8_end.stop_offset - ram.reunion_spot_x;
-	distance = past_spot;
-	if ((int16_t)past_spot < 0 || (int16_t)distance < 0x20)
+	if ((int16_t)past_spot < 0 || (int16_t)past_spot < 0x20)
 		return;
 	command = object->stage_8_end.actor_player + 0x3F08u;
 	vector_queue_sound(command);
@@ -856,12 +796,10 @@ void stage_8_end_extra_go(struct object *object)
 /* The scene after stage 8's last boss: the extra stops by Maggie. */
 void stage_8_end_extra_arrive(struct object *object)
 {
-	uint16_t distance = 0;
 	uint16_t past_spot = 0;
 
 	past_spot = object->x + object->stage_8_end.stop_offset - ram.reunion_spot_x;
-	distance = past_spot;
-	if ((int16_t)past_spot >= 0 && (int16_t)distance >= 0x20)
+	if ((int16_t)past_spot >= 0 && (int16_t)past_spot >= 0x20)
 	{
 		object->x_speed = 0;
 		object->animation = (object->animation - 1u) | 0x80u;
@@ -933,7 +871,6 @@ void stage_8_end_taker_wait(struct object *object)
 /* The scene after stage 8's last boss: the picked player takes Maggie. */
 void stage_8_end_take_maggie(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t actor_wait = 0;
 
 	actor_wait = object->stage_8_end.actor_wait;
@@ -944,26 +881,19 @@ void stage_8_end_take_maggie(struct object *object)
 		object->action++;
 	}
 	if ((ram.frame_count & 0x1Fu) == 0u)
-	{
-		command = 0x4500u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x4500u);
 }
 
 /* The scene after stage 8's last boss: Maggie is in the player's arms (with two voices when all four
    played). */
 void stage_8_end_holding_maggie(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	if (ram.players_present == 0xFu)
 	{
-		command = 0x3F09u;
-		vector_queue_sound(command);
-		command = 0x3F0Au;
-		vector_queue_sound(command);
+		vector_queue_sound(0x3F09u);
+		vector_queue_sound(0x3F0Au);
 	}
 	OBJECT_NUMBER(29)->flags = 0u;
 	object->action++;
@@ -977,7 +907,7 @@ void stage_8_end_taker_done(void)
 /* The scene after stage 8's last boss: waits in area 3, then it is over. */
 void stage_8_end_finish(void)
 {
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t finish_wait = 0;
 
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -991,22 +921,14 @@ void stage_8_end_finish(void)
 		return;
 	}
 	if ((ram.frame_count & 0x1Fu) == 0u)
-	{
-		command = 0x4500u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x4500u);
 }
 
 /* Unused: would blink an object by the frame and play a sound (4500) every 32 frames. */
 void unused_stage_8_end_blink(void)
 {
-	uint16_t command = 0;
-
 	OBJECT_NUMBER(9)->flags = ((uint8_t)ram.frame_count & 0x10u) << 3;
 	OBJECT_NUMBER(9)->animation_flags = 0x80u;
 	if ((ram.frame_count & 0x1Fu) == 0u)
-	{
-		command = 0x4500u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x4500u);
 }

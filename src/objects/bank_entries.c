@@ -3,7 +3,7 @@
  *    Description: each object bank's jump table: the handlers the object lists' dispatchers and the enemies' actions reach
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -109,28 +109,25 @@ uint16_t police_car_update(struct object *object, uint8_t state)
 /* Runs enemy action 09: the fat goon walks up to its target and strikes. */
 uint16_t fat_goon_walk_up_strike_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_walk_up_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		fat_goon_walk_up(object);
-		return steps;
+		return fat_goon_walk_up_strike_steps_ADDRESS;
 	case 1:
-		return ADDRESS(fat_goon_walk_up_to_target(object, steps));
+		return fat_goon_walk_up_to_target(object, fat_goon_walk_up_strike_steps_ADDRESS);
 	case 2:
 		fat_goon_walk_up_swing(object);
-		return steps;
+		return fat_goon_walk_up_strike_steps_ADDRESS;
 	case 3:
 		fat_goon_walk_up_hit(object);
-		return steps;
+		return fat_goon_walk_up_strike_steps_ADDRESS;
 	case 4:
 		fat_goon_strike_recover(object);
-		return steps;
+		return fat_goon_walk_up_strike_steps_ADDRESS;
 	case 5:
 		fat_goon_strike_end(object);
-		return steps;
+		return fat_goon_walk_up_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -138,26 +135,23 @@ uint16_t fat_goon_walk_up_strike_update(struct object *object, uint8_t step)
 /* Runs enemy action 0A: the fat goon jumps and lands on its target. */
 uint16_t fat_goon_body_slam_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_body_slam_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		fat_goon_body_slam_wind_up(object);
-		return steps;
+		return fat_goon_body_slam_steps_ADDRESS;
 	case 1:
 		fat_goon_body_slam_jump(object);
-		return steps;
+		return fat_goon_body_slam_steps_ADDRESS;
 	case 2:
 		fat_goon_body_slam_fall(object);
-		return steps;
+		return fat_goon_body_slam_steps_ADDRESS;
 	case 3:
 		fat_goon_body_slam_bounce(object);
-		return steps;
+		return fat_goon_body_slam_steps_ADDRESS;
 	case 4:
 		fat_goon_body_slam_end(object);
-		return steps;
+		return fat_goon_body_slam_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -165,25 +159,22 @@ uint16_t fat_goon_body_slam_update(struct object *object, uint8_t step)
 /* Runs enemy action 0B: the fat goon winds up and strikes (animation AB). */
 uint16_t fat_goon_strike_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return fat_goon_strike_wind_up(object);
 	case 1:
 		fat_goon_strike_swing(object);
-		return steps;
+		return fat_goon_strike_steps_ADDRESS;
 	case 2:
 		fat_goon_strike_hit(object);
-		return steps;
+		return fat_goon_strike_steps_ADDRESS;
 	case 3:
 		fat_goon_strike_recover(object);
-		return steps;
+		return fat_goon_strike_steps_ADDRESS;
 	case 4:
 		fat_goon_strike_end(object);
-		return steps;
+		return fat_goon_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -191,25 +182,22 @@ uint16_t fat_goon_strike_update(struct object *object, uint8_t step)
 /* Runs enemy action 0C: the fat goon winds up and strikes further out (animation A3). */
 uint16_t fat_goon_reach_strike_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_reach_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return fat_goon_strike_wind_up(object);
 	case 1:
 		fat_goon_reach_strike_swing(object);
-		return steps;
+		return fat_goon_reach_strike_steps_ADDRESS;
 	case 2:
 		fat_goon_reach_strike_hit(object);
-		return steps;
+		return fat_goon_reach_strike_steps_ADDRESS;
 	case 3:
 		fat_goon_strike_recover(object);
-		return steps;
+		return fat_goon_reach_strike_steps_ADDRESS;
 	case 4:
 		fat_goon_strike_end(object);
-		return steps;
+		return fat_goon_reach_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -281,21 +269,18 @@ uint32_t fat_goon_descent_update(struct object *object, uint8_t state)
 /* Runs the balloon a descending fat goon lets go of, by its step. */
 uint16_t descent_balloon_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = descent_balloon_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return descent_balloon_start(object);
 	case 1:
 		descent_balloon_wait();
-		return states;
+		return descent_balloon_states_ADDRESS;
 	case 2:
 		return descent_balloon_release(object);
 	case 3:
 		descent_balloon_fly_away(object);
-		return states;
+		return descent_balloon_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -399,23 +384,20 @@ uint32_t fat_goon_from_back_update(struct object *object, uint8_t state)
 /* Runs enemy action 29: the fat goon backs into its target. */
 uint16_t fat_goon_bump_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_bump_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		fat_goon_bump_wind_up(object);
-		return steps;
+		return fat_goon_bump_steps_ADDRESS;
 	case 1:
 		fat_goon_bump_move(object);
-		return steps;
+		return fat_goon_bump_steps_ADDRESS;
 	case 2:
 		fat_goon_bump_stop(object);
-		return steps;
+		return fat_goon_bump_steps_ADDRESS;
 	case 3:
 		fat_goon_bump_end(object);
-		return steps;
+		return fat_goon_bump_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -423,23 +405,20 @@ uint16_t fat_goon_bump_update(struct object *object, uint8_t step)
 /* Runs enemy action 0E: the strongest strike (hit box 7934), with sound 2000. */
 uint16_t fat_goon_heavy_strike_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_heavy_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		fat_goon_heavy_strike_swing(object);
-		return steps;
+		return fat_goon_heavy_strike_steps_ADDRESS;
 	case 1:
 		fat_goon_heavy_strike_hit(object);
-		return steps;
+		return fat_goon_heavy_strike_steps_ADDRESS;
 	case 2:
 		fat_goon_strike_recover(object);
-		return steps;
+		return fat_goon_heavy_strike_steps_ADDRESS;
 	case 3:
 		fat_goon_strike_end(object);
-		return steps;
+		return fat_goon_heavy_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -447,16 +426,13 @@ uint16_t fat_goon_heavy_strike_update(struct object *object, uint8_t step)
 /* Runs enemy action 0D, whose first step does nothing, so the action never ends. */
 uint16_t fat_goon_idle_action_update(uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_idle_action_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		break;
 	}
 	fat_goon_action_wait();
-	return steps;
+	return fat_goon_idle_action_steps_ADDRESS;
 }
 
 /* Runs the fat goon that walks up the screen into the stage, onto the ground, then fights. */
@@ -526,16 +502,13 @@ uint32_t fat_goon_drop_update(struct object *object, uint8_t state)
 /* Runs a prop standing in the stage until the scroll takes it away. */
 uint16_t prop_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = prop_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return prop_start(object);
 	case 1:
 		prop_leave(object);
-		return states;
+		return prop_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -940,16 +913,13 @@ uint16_t cemetery_piece_update(struct object *object, uint8_t state)
 /* Runs the kind AA object that stands still in stage 8. */
 uint16_t poster_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = poster_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return poster_start(object);
 	case 1:
 		poster_idle();
-		return states;
+		return poster_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -957,16 +927,13 @@ uint16_t poster_update(struct object *object, uint8_t state)
 /* Runs the kind AA objects of stage 7 that come in pairs, gone near the left edge. */
 uint16_t poster_pair_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = poster_pair_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return ADDRESS(poster_pair_start(object));
 	case 1:
 		poster_pair_leave(object);
-		return states;
+		return poster_pair_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -1003,16 +970,13 @@ uint16_t bleeding_gums_murphy_update(struct object *object, uint8_t state)
 /* Runs the kind D1 piece flung off, shrinking until it vanishes. */
 uint16_t dream_ball_fling_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = dream_ball_fling_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return dream_ball_fling_start(object);
 	case 1:
 		dream_ball_fling_shrink(object);
-		return states;
+		return dream_ball_fling_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -1128,17 +1092,14 @@ uint32_t fat_goon_jumper_update(struct object *object, uint8_t state)
 /* Runs enemy action 3E: the fat goon walks away from its target for a while. */
 uint16_t fat_goon_back_off_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fat_goon_back_off_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		fat_goon_back_off(object);
-		return steps;
+		return fat_goon_back_off_steps_ADDRESS;
 	case 1:
 		fat_goon_back_off_end(object);
-		return steps;
+		return fat_goon_back_off_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -1269,8 +1230,6 @@ uint16_t carried_obstacle_update(struct object *object, uint8_t state)
 /* Runs the kind 0F scenery of stage 2 that sets its shape in the floor, then charges with two goons. */
 uint16_t charging_scenery_update(struct object *object, uint8_t state)
 {
-	uint16_t steps = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -1286,18 +1245,17 @@ uint16_t charging_scenery_update(struct object *object, uint8_t state)
 		charging_scenery_charge(object);
 		break;
 	}
-	steps = charging_scenery_parts_ADDRESS;
 	switch (object->charging_scenery.part & 0x7Fu)
 	{
 	case 0:
 		return charging_scenery_first_part(object);
 	case 1:
-		return charging_scenery_second_part(object, steps);
+		return charging_scenery_second_part(object, charging_scenery_parts_ADDRESS);
 	case 2:
-		return charging_scenery_last_part(object, steps);
+		return charging_scenery_last_part(object, charging_scenery_parts_ADDRESS);
 	case 3:
 		charging_scenery_part_wait();
-		return steps;
+		return charging_scenery_parts_ADDRESS;
 	}
 	unreachable();
 }
@@ -1332,7 +1290,6 @@ uint16_t scenery_debris_update(struct object *object, uint8_t state)
 void obstacle_update(struct object *object, uint32_t on_screen, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint16_t states = (uint16_t)*p_states;
-	uint8_t state_now = 0;
 	uint8_t state = 0;
 
 	on_screen = remove_off_screen(object, on_screen);
@@ -1376,8 +1333,7 @@ void obstacle_update(struct object *object, uint32_t on_screen, uint16_t *p_stat
 			break;
 		}
 		state = object->state;
-		state_now = state;
-		if ((int8_t)state >= 0 && state_now < 4u)
+		if ((int8_t)state >= 0 && state < 4u)
 		{
 			states = object_take_special_hit(object, states);
 			if ((int8_t)object->state < 0)
@@ -1439,8 +1395,6 @@ uint16_t throwable_update(struct object *object, uint16_t list_1_handlers, uint3
 /* Runs the kind 0F scenery of stage 1 that sets its shape in the floor as it scrolls in. */
 uint16_t platform_scenery_update(struct object *object, uint8_t state)
 {
-	uint16_t steps = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -1468,20 +1422,19 @@ uint16_t platform_scenery_update(struct object *object, uint8_t state)
 		platform_scenery_vanish(object);
 		break;
 	}
-	steps = platform_scenery_parts_ADDRESS;
 	switch (object->platform_scenery.part & 0x7Fu)
 	{
 	case 0:
-		return platform_scenery_second_part(object, steps);
+		return platform_scenery_second_part(object, platform_scenery_parts_ADDRESS);
 	case 1:
-		return platform_scenery_third_part(object, steps);
+		return platform_scenery_third_part(object, platform_scenery_parts_ADDRESS);
 	case 2:
-		return platform_scenery_fourth_part(object, steps);
+		return platform_scenery_fourth_part(object, platform_scenery_parts_ADDRESS);
 	case 3:
-		return platform_scenery_last_part(object, steps);
+		return platform_scenery_last_part(object, platform_scenery_parts_ADDRESS);
 	case 4:
 		platform_scenery_part_wait();
-		return steps;
+		return platform_scenery_parts_ADDRESS;
 	case 0xFFu & 0x7Fu:
 		return platform_scenery_first_part(object);
 	}
@@ -1491,16 +1444,13 @@ uint16_t platform_scenery_update(struct object *object, uint8_t state)
 /* Runs a small piece that falls off the shaking scenery when it is hit from above. */
 uint16_t shaken_bit_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = shaken_bit_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return shaken_bit_start(object);
 	case 1:
 		shaken_bit_fall(object);
-		return states;
+		return shaken_bit_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -1540,8 +1490,6 @@ uint16_t shaking_scenery_update(struct object *object, uint8_t state)
 void heavy_obstacle_update(struct object *object, uint32_t on_screen, uint16_t *p_states, uint32_t *p_left_caller)
 {
 	uint16_t states = (uint16_t)*p_states;
-	uint8_t state_now = 0;
-	uint16_t command = 0;
 	uint8_t state = 0;
 
 	on_screen = remove_off_screen(object, on_screen);
@@ -1569,14 +1517,10 @@ void heavy_obstacle_update(struct object *object, uint32_t on_screen, uint16_t *
 		}
 		states = object_take_special_hit(object, states);
 		state = object->state;
-		state_now = state;
 		if ((int8_t)state < 0)
 		{
-			if (state_now == 0xFFu && (ram.frame_count & 0x1Fu) == 0u)
-			{
-				command = 0x6500u;
-				vector_queue_sound(command);
-			}
+			if (state == 0xFFu && (ram.frame_count & 0x1Fu) == 0u)
+				vector_queue_sound(0x6500u);
 			ram.points_player_bits = object->points & 0x30u;
 			object->shadow_player = (object->shadow_player & 0xCFu) | ram.points_player_bits;
 		}
@@ -1888,24 +1832,21 @@ uint16_t tossed_obstacle_update(struct object *object, uint8_t state)
 /* Runs the kind 10 scenery of stage 4 that comes down and rewrites the floor under it. */
 uint16_t moes_street_scenery_dropper_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = moes_street_scenery_dropper_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return moes_street_scenery_dropper_start(object);
 	case 1:
 		moes_street_scenery_dropper_wait(object);
-		return states;
+		return moes_street_scenery_dropper_states_ADDRESS;
 	case 2:
 		moes_street_scenery_dropper_come_down(object);
-		return states;
+		return moes_street_scenery_dropper_states_ADDRESS;
 	case 3:
-		return moes_street_scenery_dropper_land(object, states);
+		return moes_street_scenery_dropper_land(object, moes_street_scenery_dropper_states_ADDRESS);
 	case 4:
 		moes_street_scenery_dropper_idle();
-		return states;
+		return moes_street_scenery_dropper_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -1913,28 +1854,25 @@ uint16_t moes_street_scenery_dropper_update(struct object *object, uint8_t state
 /* Runs the kind 10 scenery of stage 4 that rises away once the boss is beaten. */
 uint16_t moes_street_scenery_riser_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = moes_street_scenery_riser_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return moes_street_scenery_riser_start(object);
 	case 1:
 		moes_street_scenery_riser_wait_boss(object);
-		return states;
+		return moes_street_scenery_riser_states_ADDRESS;
 	case 2:
 		moes_street_scenery_riser_rise_slowly(object);
-		return states;
+		return moes_street_scenery_riser_states_ADDRESS;
 	case 3:
 		moes_street_scenery_riser_rise_faster(object);
-		return states;
+		return moes_street_scenery_riser_states_ADDRESS;
 	case 4:
 		moes_street_scenery_riser_stop(object);
-		return states;
+		return moes_street_scenery_riser_states_ADDRESS;
 	case 5:
 		moes_street_scenery_riser_idle();
-		return states;
+		return moes_street_scenery_riser_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -2164,16 +2102,13 @@ uint16_t dreamland_obstacle_update(struct object *object, uint8_t state)
 /* Runs stage 1's scenery that moves across the screen and comes round again. */
 uint16_t looping_scenery_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = looping_scenery_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return looping_scenery_start(object);
 	case 1:
 		looping_scenery_wrap(object);
-		return states;
+		return looping_scenery_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -2277,19 +2212,16 @@ uint32_t fireman_goon_update(struct object *object, uint8_t state)
 /* Runs enemy action 08: the kind 90 enemy throws at its target. */
 uint16_t fireman_goon_throw_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = fireman_goon_throw_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		fireman_goon_throw_wind_up(object);
-		return steps;
+		return fireman_goon_throw_steps_ADDRESS;
 	case 1:
-		return ADDRESS(fireman_goon_throw(object, OBJECT(steps)));
+		return ADDRESS(fireman_goon_throw(object, OBJECT(fireman_goon_throw_steps_ADDRESS)));
 	case 2:
 		fireman_goon_throw_end(object);
-		return steps;
+		return fireman_goon_throw_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -2297,22 +2229,19 @@ uint16_t fireman_goon_throw_update(struct object *object, uint8_t step)
 /* Runs what the kind 90 enemy throws, gone when its animation ends. */
 uint16_t fireman_goon_missile_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = fireman_goon_missile_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return fireman_goon_missile_start(object);
 	case 1:
 		fireman_goon_missile_fly(object);
-		return states;
+		return fireman_goon_missile_states_ADDRESS;
 	case 2:
 		fireman_goon_missile_spent(object);
-		return states;
+		return fireman_goon_missile_states_ADDRESS;
 	case 3:
 		fireman_goon_missile_end(object);
-		return states;
+		return fireman_goon_missile_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -2413,23 +2342,20 @@ void unused_goon_update(struct object *object, uint8_t state, uint16_t *p_list_1
 /* Runs enemy action 10: the kind 98 enemy strikes. */
 uint16_t one_eared_rabbit_strike_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = one_eared_rabbit_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		one_eared_rabbit_strike_swing(object);
-		return steps;
+		return one_eared_rabbit_strike_steps_ADDRESS;
 	case 1:
 		one_eared_rabbit_strike_hit(object);
-		return steps;
+		return one_eared_rabbit_strike_steps_ADDRESS;
 	case 2:
 		one_eared_rabbit_strike_recover(object);
-		return steps;
+		return one_eared_rabbit_strike_steps_ADDRESS;
 	case 3:
 		one_eared_rabbit_strike_end(object);
-		return steps;
+		return one_eared_rabbit_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -2476,17 +2402,14 @@ uint32_t clown_on_ball_update(struct object *object, uint8_t state)
 /* Runs enemy action 1C: the clown on a ball strikes. */
 uint16_t clown_on_ball_strike_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = clown_on_ball_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		clown_on_ball_strike_swing(object);
-		return steps;
+		return clown_on_ball_strike_steps_ADDRESS;
 	case 1:
 		clown_on_ball_strike(object);
-		return steps;
+		return clown_on_ball_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -2562,17 +2485,14 @@ uint16_t unused_homer_object_update(struct object *object, uint8_t state)
 /* Runs enemy action 1E: the clown on a ball jumps at its target. */
 uint16_t clown_on_ball_jump_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = clown_on_ball_jump_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		clown_on_ball_jump(object);
-		return steps;
+		return clown_on_ball_jump_steps_ADDRESS;
 	case 1:
 		clown_on_ball_jump_fall(object);
-		return steps;
+		return clown_on_ball_jump_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -2696,21 +2616,17 @@ uint16_t teacup_goon_ride_update(struct object *object, uint8_t state)
 	if (hub_x < 0xE0u)
 		ram.camera_x_held--;
 	object->teacup_goon_ride.too_many_out = 0u;
-	states = krustyland_child_limits_by_players_ADDRESS;
 	if (krustyland_child_limits_by_players[(int8_t)ram.stage_player_count] < object->teacup_goon_ride.riders_out)
 		object->teacup_goon_ride.too_many_out++;
 	hub_x_now = object->x;
 	if (!X_BETWEEN(hub_x_now, PAST_LEFT(0x40), PAST_RIGHT(0x60)))
 		object->flags = 0u;
-	return states;
+	return krustyland_child_limits_by_players_ADDRESS;
 }
 
 /* Runs an arm of the ride, turning round the hub with two kind 88 enemies. */
 struct object *teacup_goon_ride_arm_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = teacup_goon_ride_arm_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -2720,9 +2636,9 @@ struct object *teacup_goon_ride_arm_update(struct object *object, uint8_t state)
 	case 2:
 		return teacup_goon_ride_arm_turn(object);
 	case 3:
-		return teacup_goon_ride_arm_turn_for_time(object, OBJECT(states));
+		return OBJECT(teacup_goon_ride_arm_turn_for_time(object, teacup_goon_ride_arm_states_ADDRESS));
 	case 4:
-		return teacup_goon_ride_arm_turn_until_empty(object, OBJECT(states));
+		return teacup_goon_ride_arm_turn_until_empty(object, OBJECT(teacup_goon_ride_arm_states_ADDRESS));
 	}
 	unreachable();
 }
@@ -2730,9 +2646,6 @@ struct object *teacup_goon_ride_arm_update(struct object *object, uint8_t state)
 /* Runs enemy action 1F: the clown on a ball rolls at its target and back, within the screen. */
 uint16_t clown_on_ball_charge_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = clown_on_ball_charge_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -2750,22 +2663,19 @@ uint16_t clown_on_ball_charge_update(struct object *object, uint8_t step)
 	}
 	if (object->x < 0x60 || object->x > 0x15F)
 		object->x_speed = 0;
-	return steps;
+	return clown_on_ball_charge_steps_ADDRESS;
 }
 
 /* Runs enemy action 20: the clown on a ball pauses for a time by the game's rank. */
 uint16_t clown_on_ball_pause_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = clown_on_ball_pause_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return clown_on_ball_pause(object);
 	case 1:
 		clown_on_ball_pause_end(object);
-		return steps;
+		return clown_on_ball_pause_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -2773,19 +2683,16 @@ uint16_t clown_on_ball_pause_update(struct object *object, uint8_t step)
 /* Runs the piece a beaten kind 88 enemy sheds, which bounces and blinks away. */
 uint16_t teacup_goon_piece_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = teacup_goon_piece_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return teacup_goon_piece_start(object);
 	case 1:
 		teacup_goon_piece_fall(object);
-		return states;
+		return teacup_goon_piece_states_ADDRESS;
 	case 2:
 		teacup_goon_piece_blink(object);
-		return states;
+		return teacup_goon_piece_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -2877,22 +2784,19 @@ uint16_t buzzing_chaser_update(struct object *object, uint8_t state)
 /* Runs food dropped by a character, lying until eaten. */
 uint16_t dropped_food_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = dropped_food_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return dropped_food_start(object);
 	case 1:
 		food_eaten(object);
-		return states;
+		return dropped_food_states_ADDRESS;
 	case 2:
 		food_eaten_shrink(object);
-		return states;
+		return dropped_food_states_ADDRESS;
 	case 3:
 		food_eaten_vanish(object);
-		return states;
+		return dropped_food_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -3099,22 +3003,19 @@ uint16_t item_carrier_update(struct object *object, uint8_t state)
 /* Runs the item a carrier puts down, which pops up and vanishes. */
 uint16_t carried_item_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = carried_item_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return carried_item_start(object);
 	case 1:
 		carried_item_pop(object);
-		return states;
+		return carried_item_states_ADDRESS;
 	case 2:
 		food_eaten_shrink(object);
-		return states;
+		return carried_item_states_ADDRESS;
 	case 3:
 		food_eaten_vanish(object);
-		return states;
+		return carried_item_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -3122,17 +3023,14 @@ uint16_t carried_item_update(struct object *object, uint8_t state)
 /* Runs enemy action 34: the clown on a ball hops away four times. */
 uint16_t clown_on_ball_hop_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = clown_on_ball_hop_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		clown_on_ball_hop_away(object);
-		return steps;
+		return clown_on_ball_hop_steps_ADDRESS;
 	case 1:
 		clown_on_ball_hop(object);
-		return steps;
+		return clown_on_ball_hop_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3140,17 +3038,14 @@ uint16_t clown_on_ball_hop_update(struct object *object, uint8_t step)
 /* Runs enemy action 36: the kind 98 enemy steps back from its target. */
 uint16_t one_eared_rabbit_step_back_update(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = one_eared_rabbit_step_back_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		one_eared_rabbit_step_back(object);
-		return steps;
+		return one_eared_rabbit_step_back_steps_ADDRESS;
 	case 1:
 		one_eared_rabbit_step_back_end(object);
-		return steps;
+		return one_eared_rabbit_step_back_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3158,19 +3053,16 @@ uint16_t one_eared_rabbit_step_back_update(struct object *object, uint8_t step)
 /* Runs the forest's looping scenery, which leaves once the camera passes 06B0. */
 uint16_t looping_scenery_leaving_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = looping_scenery_leaving_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return looping_scenery_start(object);
 	case 1:
 		looping_scenery_wrap_until_camera(object);
-		return states;
+		return looping_scenery_leaving_states_ADDRESS;
 	case 2:
 		looping_scenery_leave(object);
-		return states;
+		return looping_scenery_leaving_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -3367,9 +3259,6 @@ void ghost_on_rope_update(struct object *object, uint8_t state)
    direction of the object kept at work RAM 1854. */
 uint16_t rising_zombie_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = rising_zombie_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -3377,40 +3266,40 @@ uint16_t rising_zombie_update(struct object *object, uint8_t state)
 	case 1:
 	case 0xA:
 		rising_zombie_wait(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 2:
 	case 0xB:
 		rising_zombie_climb_out(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 3:
-		return rising_zombie_aim(object, states);
+		return rising_zombie_aim(object, rising_zombie_states_ADDRESS);
 	case 4:
 		rising_zombie_stand(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 5:
 		rising_zombie_rise_up(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 6:
 		rising_zombie_set_off(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 7:
 		rising_zombie_drift(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 8:
 		rising_zombie_count_down(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 9:
 		rising_zombie_slow_down(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 0xC:
 		rising_zombie_climb_out_again(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 0xD:
 		rising_zombie_stand_again(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	case 0xE:
 		rising_zombie_walk_off(object);
-		return states;
+		return rising_zombie_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -3423,28 +3312,25 @@ void empty_object_type_19(void)
 /* The zombies' close attack (action 1A) by its step: a swipe at the player, then a step back. */
 uint16_t zombie_swipe_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = zombie_swipe_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		zombie_swipe_start(object);
-		return steps;
+		return zombie_swipe_steps_ADDRESS;
 	case 1:
 		zombie_swipe_hit(object);
-		return steps;
+		return zombie_swipe_steps_ADDRESS;
 	case 2:
 		zombie_swipe_recover(object);
-		return steps;
+		return zombie_swipe_steps_ADDRESS;
 	case 3:
 		zombie_swipe_step_back(object);
-		return steps;
+		return zombie_swipe_steps_ADDRESS;
 	case 4:
 		zombie_swipe_end(object);
-		return steps;
+		return zombie_swipe_steps_ADDRESS;
 	case 5:
-		return ghost_on_rope_fall(object, steps);
+		return ghost_on_rope_fall(object, zombie_swipe_steps_ADDRESS);
 	case 6:
 		return ghost_on_rope_hurt(object);
 	}
@@ -3596,23 +3482,20 @@ void wandering_zombie_update(struct object *object, uint8_t state)
    elsewhere. */
 uint16_t zombie_burrow_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = zombie_burrow_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		zombie_burrow_start(object);
-		return steps;
+		return zombie_burrow_steps_ADDRESS;
 	case 1:
 		zombie_burrow_move(object);
-		return steps;
+		return zombie_burrow_steps_ADDRESS;
 	case 2:
 		zombie_burrow_surface(object);
-		return steps;
+		return zombie_burrow_steps_ADDRESS;
 	case 3:
 		zombie_burrow_end(object);
-		return steps;
+		return zombie_burrow_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3684,29 +3567,26 @@ uint16_t spark_shot_update(struct object *object, uint8_t state)
 /* The zombies' far attack (action 21) by its step: a leap at the player. */
 uint16_t zombie_leap_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = zombie_leap_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		zombie_leap_start(object);
-		return steps;
+		return zombie_leap_steps_ADDRESS;
 	case 1:
 		zombie_leap_take_off(object);
-		return steps;
+		return zombie_leap_steps_ADDRESS;
 	case 2:
 		zombie_leap_rise(object);
-		return steps;
+		return zombie_leap_steps_ADDRESS;
 	case 3:
 		zombie_leap_fall(object);
-		return steps;
+		return zombie_leap_steps_ADDRESS;
 	case 4:
 		zombie_leap_turn(object);
-		return steps;
+		return zombie_leap_steps_ADDRESS;
 	case 5:
 		zombie_leap_end(object);
-		return steps;
+		return zombie_leap_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3747,30 +3627,27 @@ uint32_t lumberjack_update(struct object *object, uint8_t state)
 /* The lumberjack's attack (action 22) by its step: swings of the axe, then a pause. */
 uint16_t lumberjack_axe_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = lumberjack_axe_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		lumberjack_axe_start(object);
-		return steps;
+		return lumberjack_axe_steps_ADDRESS;
 	case 1:
 		lumberjack_axe_swing(object);
-		return steps;
+		return lumberjack_axe_steps_ADDRESS;
 	case 2:
 		lumberjack_axe_recover(object);
-		return steps;
+		return lumberjack_axe_steps_ADDRESS;
 	case 3:
 		enemy_end_action_with_animation(object);
-		return steps;
+		return lumberjack_axe_steps_ADDRESS;
 	case 4:
-		return lumberjack_axe_rest(object, steps);
+		return lumberjack_axe_rest(object, lumberjack_axe_steps_ADDRESS);
 	case 5:
-		return lumberjack_axe_pause(object, steps);
+		return lumberjack_axe_pause(object, lumberjack_axe_steps_ADDRESS);
 	case 6:
 		lumberjack_axe_wait(object);
-		return steps;
+		return lumberjack_axe_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3811,23 +3688,20 @@ uint32_t gorilla_update(struct object *object, uint8_t state)
 /* The gorilla's close attack (action 26) by its step: a blow on the animation's marked frame. */
 uint16_t gorilla_punch_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = gorilla_punch_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		gorilla_punch_start(object);
-		return steps;
+		return gorilla_punch_steps_ADDRESS;
 	case 1:
 		gorilla_punch_hit(object);
-		return steps;
+		return gorilla_punch_steps_ADDRESS;
 	case 2:
 		gorilla_punch_end(object);
-		return steps;
+		return gorilla_punch_steps_ADDRESS;
 	case 3:
 		enemy_end_action_with_animation(object);
-		return steps;
+		return gorilla_punch_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3887,19 +3761,16 @@ struct object *zombie_grab_action(struct object *object, uint8_t step)
    difficulty). */
 uint16_t gorilla_leap_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = gorilla_leap_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return gorilla_leap_take_off(object);
 	case 1:
 		gorilla_leap_rise(object);
-		return steps;
+		return gorilla_leap_steps_ADDRESS;
 	case 2:
 		gorilla_leap_fall(object);
-		return steps;
+		return gorilla_leap_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3907,17 +3778,14 @@ uint16_t gorilla_leap_action(struct object *object, uint8_t step)
 /* The gorilla's action 35 by its step: it backs away from the player for 32 frames. */
 uint16_t gorilla_back_off_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = gorilla_back_off_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		gorilla_back_off_start(object);
-		return steps;
+		return gorilla_back_off_steps_ADDRESS;
 	case 1:
 		gorilla_back_off_end(object);
-		return steps;
+		return gorilla_back_off_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -3926,7 +3794,7 @@ uint16_t gorilla_back_off_action(struct object *object, uint8_t step)
    first form; beaten in its first form (field 44 set) it falls instead of dying. */
 uint32_t knight_update(struct object *object, uint8_t state, uint32_t left_caller)
 {
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t ignored16 = 0;
 	uint32_t left_caller_2 = 0;
 
 	switch (state & 0x7Fu)
@@ -3961,8 +3829,7 @@ uint32_t knight_update(struct object *object, uint8_t state, uint32_t left_calle
 	}
 	leftover_y = knight_body_box_ADDRESS;
 	vector_set_hit_box(object);
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->flags = 0x80u;
 	object->state = 0xFFu;
 	object->action_step = 0u;
@@ -3973,20 +3840,17 @@ uint32_t knight_update(struct object *object, uint8_t state, uint32_t left_calle
 /* The knight's attack (action 3C) by its step: a blow on the animation's marked frame. */
 uint16_t knight_strike_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = knight_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		knight_strike_start(object);
-		return steps;
+		return knight_strike_steps_ADDRESS;
 	case 1:
 		knight_strike_hit(object);
-		return steps;
+		return knight_strike_steps_ADDRESS;
 	case 2:
 		knight_strike_end(object);
-		return steps;
+		return knight_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4029,16 +3893,13 @@ void cloud_devil_update(struct object *object, uint8_t state)
    animation ends. */
 uint16_t lightning_bolt_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = lightning_bolt_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return lightning_bolt_setup(object);
 	case 1:
 		lightning_bolt_end(object);
-		return states;
+		return lightning_bolt_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -4048,7 +3909,7 @@ uint16_t lightning_bolt_update(struct object *object, uint8_t state)
 uint32_t robot_update(struct object *object, uint8_t state)
 {
 	uint8_t animation_now = 0;
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t ignored16 = 0;
 	uint32_t ignored = 0, left_caller = 0;
 
 	switch (state & 0x7Fu)
@@ -4076,14 +3937,12 @@ uint32_t robot_update(struct object *object, uint8_t state)
 	animation_now = object->animation;
 	if (animation_now == 0x87u)
 	{
-		command = 0x2700u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x2700u);
 		return left_caller;
 	}
 	if (animation_now != 0x80u)
 		return left_caller;
-	command = 0x2700u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2700u);
 	return left_caller;
 }
 
@@ -4091,19 +3950,16 @@ uint32_t robot_update(struct object *object, uint8_t state)
    robot_sparks_by_frame_92. */
 uint16_t robot_shock_92_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = robot_shock_92_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		robot_shock_92_start(object);
-		return steps;
+		return robot_shock_92_steps_ADDRESS;
 	case 1:
-		return ADDRESS(robot_shock_92_sparks(object, OBJECT(steps)));
+		return ADDRESS(robot_shock_92_sparks(object, OBJECT(robot_shock_92_steps_ADDRESS)));
 	case 2:
 		robot_attack_end(object);
-		return steps;
+		return robot_shock_92_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4112,19 +3968,16 @@ uint16_t robot_shock_92_action(struct object *object, uint8_t step)
    robot_sparks_by_frame_91. */
 uint16_t robot_shock_91_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = robot_shock_91_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		robot_shock_91_start(object);
-		return steps;
+		return robot_shock_91_steps_ADDRESS;
 	case 1:
-		return robot_shock_91_sparks(object, OBJECT(steps));
+		return robot_shock_91_sparks(object, OBJECT(robot_shock_91_steps_ADDRESS));
 	case 2:
 		robot_attack_end(object);
-		return steps;
+		return robot_shock_91_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4133,9 +3986,6 @@ uint16_t robot_shock_91_action(struct object *object, uint8_t step)
    cannot be hurt. */
 uint16_t robot_punch_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = robot_punch_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -4160,49 +4010,46 @@ uint16_t robot_punch_action(struct object *object, uint8_t step)
 	if (object->robot.flashing != 0u)
 	{
 		robot_flash(object);
-		return steps;
+		return robot_punch_steps_ADDRESS;
 	}
-	return steps;
+	return robot_punch_steps_ADDRESS;
 }
 
 /* The robot's action 28 by its step: a pause, two shocks, another pause, a turn and two more shocks. */
 uint16_t robot_combo_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = robot_combo_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		robot_combo_wind_up(object);
-		return steps;
+		return robot_combo_steps_ADDRESS;
 	case 1:
 	case 7:
 		robot_combo_ready(object);
-		return steps;
+		return robot_combo_steps_ADDRESS;
 	case 2:
 	case 9:
 		robot_shock_92_begin(object);
-		return steps;
+		return robot_combo_steps_ADDRESS;
 	case 3:
 	case 0xA:
-		return ADDRESS(robot_shock_92_sparks(object, OBJECT(steps)));
+		return ADDRESS(robot_shock_92_sparks(object, OBJECT(robot_combo_steps_ADDRESS)));
 	case 4:
 	case 0xB:
 		robot_shock_91_begin(object);
-		return steps;
+		return robot_combo_steps_ADDRESS;
 	case 5:
 	case 0xC:
-		return robot_shock_91_sparks(object, OBJECT(steps));
+		return robot_shock_91_sparks(object, OBJECT(robot_combo_steps_ADDRESS));
 	case 6:
 		robot_combo_pause(object);
-		return steps;
+		return robot_combo_steps_ADDRESS;
 	case 8:
 		robot_combo_turn(object);
-		return steps;
+		return robot_combo_steps_ADDRESS;
 	case 0xD:
 		robot_attack_end_with_animation(object);
-		return steps;
+		return robot_combo_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4210,22 +4057,19 @@ uint16_t robot_combo_action(struct object *object, uint8_t step)
 /* The robot's action 2A by its step: it sends off one of its parts into the back of the screen. */
 uint16_t robot_launch_part_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = robot_launch_part_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		robot_launch_part_start(object);
-		return steps;
+		return robot_launch_part_steps_ADDRESS;
 	case 1:
-		return robot_launch_part_release(object, steps);
+		return robot_launch_part_release(object, robot_launch_part_steps_ADDRESS);
 	case 2:
 		robot_launch_part_wait(object);
-		return steps;
+		return robot_launch_part_steps_ADDRESS;
 	case 3:
 		robot_attack_end_with_animation(object);
-		return steps;
+		return robot_launch_part_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4280,25 +4124,22 @@ uint32_t ninja_update(struct object *object, uint8_t state)
    strikes. */
 uint16_t ninja_crouch_strike_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = ninja_crouch_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return ninja_crouch(object);
 	case 1:
 		ninja_crouch_strike_start(object);
-		return steps;
+		return ninja_crouch_strike_steps_ADDRESS;
 	case 2:
 		ninja_crouch_strike_hit(object);
-		return steps;
+		return ninja_crouch_strike_steps_ADDRESS;
 	case 3:
 		ninja_attack_recover(object);
-		return steps;
+		return ninja_crouch_strike_steps_ADDRESS;
 	case 4:
 		ninja_attack_end(object);
-		return steps;
+		return ninja_crouch_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4307,18 +4148,15 @@ uint16_t ninja_crouch_strike_action(struct object *object, uint8_t step)
    goes. */
 uint16_t robot_part_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = robot_part_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return robot_part_setup(object);
 	case 1:
 		robot_part_launch(object);
-		return states;
+		return robot_part_states_ADDRESS;
 	case 2:
-		return robot_part_fly_away(object, states);
+		return robot_part_fly_away(object, robot_part_states_ADDRESS);
 	}
 	unreachable();
 }
@@ -4326,23 +4164,20 @@ uint16_t robot_part_update(struct object *object, uint8_t state)
 /* The ninjas' action 2B by its step: a slash on the animation's marked frame. */
 uint16_t ninja_slash_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = ninja_slash_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		ninja_slash_start(object);
-		return steps;
+		return ninja_slash_steps_ADDRESS;
 	case 1:
 		ninja_slash_hit(object);
-		return steps;
+		return ninja_slash_steps_ADDRESS;
 	case 2:
 		ninja_attack_recover(object);
-		return steps;
+		return ninja_slash_steps_ADDRESS;
 	case 3:
 		ninja_attack_end(object);
-		return steps;
+		return ninja_slash_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4350,19 +4185,16 @@ uint16_t ninja_slash_action(struct object *object, uint8_t step)
 /* The ninjas' action 2D by its step: it throws a star (4D40 type 19) on the animation's marked frame. */
 uint16_t ninja_throw_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = ninja_throw_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		ninja_throw_start(object);
-		return steps;
+		return ninja_throw_steps_ADDRESS;
 	case 1:
-		return ninja_throw_release(object, steps);
+		return ninja_throw_release(object, ninja_throw_steps_ADDRESS);
 	case 2:
 		ninja_attack_end(object);
-		return steps;
+		return ninja_throw_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4371,8 +4203,8 @@ uint16_t ninja_throw_action(struct object *object, uint8_t step)
    screen. */
 uint16_t ninja_star_update(struct object *object, uint8_t state)
 {
-	uint32_t no_floor = 0, carry = 0;
-	uint8_t cell = 0, flags_now = 0;
+	uint32_t no_floor = 0, on_screen = 0;
+	uint8_t cell = 0;
 	uint16_t floor_cell = 0, states = 0;
 	uint8_t flags = 0;
 
@@ -4386,12 +4218,11 @@ uint16_t ninja_star_update(struct object *object, uint8_t state)
 		ninja_star_fly();
 		break;
 	}
-	remove_off_screen(object, carry);
+	remove_off_screen(object, on_screen);
 	flags = object->flags;
-	flags_now = flags;
 	if (flags == 0u)
 		return states;
-	if ((flags_now & 0x20u) != 0u)
+	if ((flags & 0x20u) != 0u)
 		object->flags = 0u;
 	else
 	{
@@ -4410,25 +4241,22 @@ uint16_t ninja_star_update(struct object *object, uint8_t state)
 /* Runs a piece of the beaten robot by its step: it flies up, falls, bounces once and bursts into sparks. */
 uint16_t robot_piece_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = robot_piece_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return robot_piece_setup(object);
 	case 1:
 		robot_piece_wait(object);
-		return states;
+		return robot_piece_states_ADDRESS;
 	case 2:
 		robot_piece_fall(object);
-		return states;
+		return robot_piece_states_ADDRESS;
 	case 3:
 		robot_piece_bounce(object);
-		return states;
+		return robot_piece_states_ADDRESS;
 	case 4:
 		robot_piece_burst(object);
-		return states;
+		return robot_piece_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -4436,25 +4264,22 @@ uint16_t robot_piece_update(struct object *object, uint8_t state)
 /* The ninjas' action 2E by its step: a high jump at the player that strikes on the way down. */
 uint16_t ninja_jump_attack_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = ninja_jump_attack_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return ninja_jump_attack_start(object);
 	case 1:
 		ninja_jump_attack_take_off(object);
-		return steps;
+		return ninja_jump_attack_steps_ADDRESS;
 	case 2:
 		ninja_jump_attack_spin(object);
-		return steps;
+		return ninja_jump_attack_steps_ADDRESS;
 	case 3:
 		ninja_jump_attack_dive(object);
-		return steps;
+		return ninja_jump_attack_steps_ADDRESS;
 	case 4:
 		ninja_jump_attack_fall(object);
-		return steps;
+		return ninja_jump_attack_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4463,23 +4288,20 @@ uint16_t ninja_jump_attack_action(struct object *object, uint8_t step)
    screen's edge. */
 uint16_t ninja_rush_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = ninja_rush_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		ninja_rush_start(object);
-		return steps;
+		return ninja_rush_steps_ADDRESS;
 	case 1:
 		ninja_rush_run(object);
-		return steps;
+		return ninja_rush_steps_ADDRESS;
 	case 2:
 		ninja_rush_leap(object);
-		return steps;
+		return ninja_rush_steps_ADDRESS;
 	case 3:
 		ninja_rush_end(object);
-		return steps;
+		return ninja_rush_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4487,23 +4309,20 @@ uint16_t ninja_rush_action(struct object *object, uint8_t step)
 /* The ninjas' action 30 by its step: a strike while it hops back. */
 uint16_t ninja_hop_strike_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = ninja_hop_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		ninja_hop_strike_start(object);
-		return steps;
+		return ninja_hop_strike_steps_ADDRESS;
 	case 1:
 		ninja_hop_strike_hit(object);
-		return steps;
+		return ninja_hop_strike_steps_ADDRESS;
 	case 2:
 		ninja_attack_recover(object);
-		return steps;
+		return ninja_hop_strike_steps_ADDRESS;
 	case 3:
 		ninja_attack_end(object);
-		return steps;
+		return ninja_hop_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4610,29 +4429,26 @@ uint16_t goon_lift_part_update(struct object *object, uint8_t state)
    appears again. */
 uint16_t ninja_vanish_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = ninja_vanish_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		ninja_vanish_start(object);
-		return steps;
+		return ninja_vanish_steps_ADDRESS;
 	case 1:
 		ninja_vanish_puff(object);
-		return steps;
+		return ninja_vanish_steps_ADDRESS;
 	case 2:
 		ninja_vanish_move(object);
-		return steps;
+		return ninja_vanish_steps_ADDRESS;
 	case 3:
 		ninja_vanish_reappear(object);
-		return steps;
+		return ninja_vanish_steps_ADDRESS;
 	case 4:
 		ninja_vanish_solid(object);
-		return steps;
+		return ninja_vanish_steps_ADDRESS;
 	case 5:
 		ninja_vanish_end(object);
-		return steps;
+		return ninja_vanish_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4681,16 +4497,13 @@ uint16_t bouncing_prop_update(struct object *object, uint8_t state)
 /* Runs a spark of the robot's shock by its step: it lasts the frames hit_spark_times gives by its state. */
 uint16_t robot_spark_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = robot_spark_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return robot_spark_setup(object);
 	case 1:
 		robot_spark_fade(object);
-		return states;
+		return robot_spark_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -4841,19 +4654,16 @@ void flying_saxophone_update(struct object *object, uint8_t state)
    robot_sparks_by_frame_9d. */
 uint16_t robot_advance_shock_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = robot_advance_shock_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		robot_advance_shock_start(object);
-		return steps;
+		return robot_advance_shock_steps_ADDRESS;
 	case 1:
-		return ADDRESS(robot_advance_shock_sparks(object, OBJECT(steps)));
+		return ADDRESS(robot_advance_shock_sparks(object, OBJECT(robot_advance_shock_steps_ADDRESS)));
 	case 2:
 		robot_attack_end(object);
-		return steps;
+		return robot_advance_shock_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4861,20 +4671,17 @@ uint16_t robot_advance_shock_action(struct object *object, uint8_t step)
 /* The donut's action 3A by its step: it rolls at the player fast for 32 frames. */
 uint16_t donut_roll_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = donut_roll_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		donut_roll_start(object);
-		return steps;
+		return donut_roll_steps_ADDRESS;
 	case 1:
 		donut_roll_go(object);
-		return steps;
+		return donut_roll_steps_ADDRESS;
 	case 2:
 		donut_roll_end(object);
-		return steps;
+		return donut_roll_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4883,19 +4690,16 @@ uint16_t donut_roll_action(struct object *object, uint8_t step)
    frame. */
 uint16_t donut_throw_action(struct object *object, uint8_t step)
 {
-	uint16_t steps = 0;
-
-	steps = donut_throw_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		donut_throw_start(object);
-		return steps;
+		return donut_throw_steps_ADDRESS;
 	case 1:
-		return donut_throw_release(object, steps);
+		return donut_throw_release(object, donut_throw_steps_ADDRESS);
 	case 2:
 		donut_throw_end(object);
-		return steps;
+		return donut_throw_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -4923,22 +4727,19 @@ uint16_t donut_shot_update(struct object *object, uint8_t state)
 /* Runs what the kind B8 flyer throws by its step: thrown up, it falls and bursts where it lands. */
 uint16_t flying_saxophone_shot_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = flying_saxophone_shot_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return flying_saxophone_shot_setup(object);
 	case 1:
 		flying_saxophone_shot_fall(object);
-		return states;
+		return flying_saxophone_shot_states_ADDRESS;
 	case 2:
 		flying_saxophone_shot_burst(object);
-		return states;
+		return flying_saxophone_shot_states_ADDRESS;
 	case 3:
 		flying_saxophone_shot_remove(object);
-		return states;
+		return flying_saxophone_shot_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -5054,7 +4855,7 @@ void chain_holder_update(struct object *object, uint8_t state)
 struct object *boss_ball_update(struct object *object, uint8_t state)
 {
 	struct object *states = NULL;
-	uint16_t y_speed = 0, signed_y_speed = 0, y_speed_size = 0;
+	uint16_t y_speed = 0, y_speed_size = 0;
 
 	states = OBJECT(boss_ball_states_ADDRESS);
 	switch (state & 0x7Fu)
@@ -5086,8 +4887,7 @@ struct object *boss_ball_update(struct object *object, uint8_t state)
 	if ((object->flags & 0x20u) != 0u)
 		object->state = 6u;
 	y_speed = object->y_speed;
-	signed_y_speed = y_speed;
-	y_speed_size = signed_y_speed >> 15 ? 0u - signed_y_speed : signed_y_speed;
+	y_speed_size = y_speed >> 15 ? 0u - y_speed : y_speed;
 	object->zoom_x = (y_speed_size >> 3) + 0x40u;
 	object->flags |= 0x10u;
 	face_movement(object);
@@ -5097,16 +4897,13 @@ struct object *boss_ball_update(struct object *object, uint8_t state)
 /* Runs a puff of the trail the boss's balls leave, by its step. */
 uint16_t boss_ball_trail_update(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = boss_ball_trail_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return boss_ball_trail_setup(object);
 	case 1:
 		boss_ball_trail_fade(object);
-		return states;
+		return boss_ball_trail_states_ADDRESS;
 	}
 	unreachable();
 }

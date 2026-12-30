@@ -3,7 +3,7 @@
  *    Description: stage 4, Moe's Tavern
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -44,14 +44,11 @@ uint32_t step_stage_4(uint16_t controls_port, uint32_t left_caller)
    its stage entry and the step's scene */
 void stage_4_setup(void)
 {
-	uint16_t command = 0;
-
 	ram.gauges_shown = 0u;
 	clear_tile_layers();
 	clear_sprites();
 	reset_for_stage();
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	ram.stage_record_entry = stage_slots[5].record;
@@ -71,28 +68,22 @@ void stage_4_title(uint16_t controls_port)
    spawns and objects, stage_players */
 uint32_t stage_4_begin(uint16_t palette_job, uint32_t left_caller)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	scroll_x = 0u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	set_scroll_x(0u);
+	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	request = 0xE87u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0xE87u);
 	ram.palette_request_kind = 2u;
-	request = 0x3Cu;
-	palette_request(palette_job, request);
+	palette_request(palette_job, 0x3Cu);
 	play_stage_music();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x88u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x12Cu;
-	draw_layer_columns_with_floor_map(layer_and_columns);
+	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
+	draw_layer_columns_with_floor_map(0x12Cu);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
 	set_lines(ram.window_bank);
@@ -144,7 +135,7 @@ uint32_t stage_4_exit(uint32_t left_caller)
    stopped, the sprites cleared and the next step */
 uint32_t stage_4_end_phase(uint32_t left_caller)
 {
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t ignored16 = 0;
 
 	ram.scene_running = 1u;
 	run_list_1_objects(&ignored16, &left_caller);
@@ -161,8 +152,7 @@ uint32_t stage_4_end_phase(uint32_t left_caller)
 		update_players();
 		return left_caller;
 	}
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	clear_sprites();
 	ram.game_step++;
 	ram.step_phase = 0u;

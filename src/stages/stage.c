@@ -3,7 +3,7 @@
  *    Description: what every stage shares: its opening, its frame, its end
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -169,10 +169,7 @@ void stage_players_exit(uint32_t *p_left_caller, uint32_t *p_players_out)
 /* Does nothing and returns not done: the story scenes' routine, and the players not all out yet */
 uint32_t scene_routine_nothing(void)
 {
-	uint32_t players_out = 0;
-
-	players_out = 0u;
-	return players_out;
+	return 0u;
 }
 
 /* Sets current_scene from step_scenes by game_step */
@@ -184,19 +181,13 @@ void set_step_scene(void)
 /* Plays the music of the scene's current part (stage_part) */
 void play_stage_music(void)
 {
-	uint16_t music_by_scene = 0;
-
-	music_by_scene = stage_music_lists_ADDRESS;
-	play_scene_music(music_by_scene);
+	play_scene_music(stage_music_lists_ADDRESS);
 }
 
 /* Plays the scene's music again after a continue, from its own table */
 void resume_stage_music(void)
 {
-	uint16_t music_by_scene = 0;
-
-	music_by_scene = resumed_stage_music_lists_ADDRESS;
-	play_scene_music(music_by_scene);
+	play_scene_music(resumed_stage_music_lists_ADDRESS);
 }
 
 /* Sends the sound commands of the scene's music part from the given table (two in scene 6), unless
@@ -204,7 +195,7 @@ void resume_stage_music(void)
 void play_scene_music(uint16_t music_by_scene)
 {
 	uint8_t part_offset = 0;
-	uint16_t command = 0, scene_music = 0;
+	uint16_t scene_music = 0;
 	uint16_t music_at = 0, music_command = 0, second_command = 0;
 
 	if (ram.boss_beaten != 0u)
@@ -216,12 +207,10 @@ void play_scene_music(uint16_t music_by_scene)
 	music_at = scene_music + (int8_t)part_offset;
 	scene_music = music_at + 2u;
 	music_command = SCENE_MUSIC_COMMAND(music_at);
-	command = music_command;
-	queue_sound_unless_attract(command);
+	queue_sound_unless_attract(music_command);
 	if (ram.scene == 6u)
 	{
 		second_command = SCENE_MUSIC_COMMAND(scene_music);
-		command = second_command;
-		queue_sound_unless_attract(command);
+		queue_sound_unless_attract(second_command);
 	}
 }

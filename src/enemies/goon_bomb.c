@@ -3,7 +3,7 @@
  *    Description: the bomb the goons throw
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -43,17 +43,14 @@ uint16_t goon_bomb(struct object *object, uint8_t state)
 /* Struck (state -1): runs its step. */
 uint16_t goon_bomb_broken(struct object *object)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_bomb_broken_steps_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		goon_bomb_break(object);
-		return step_handlers;
+		return goon_bomb_broken_steps_ADDRESS;
 	case 1:
 		goon_bomb_break_end(object);
-		return step_handlers;
+		return goon_bomb_broken_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -78,11 +75,9 @@ void goon_bomb_break_end(struct object *object)
 /* Its state 0: a bomb (the goon set's animation 34) thrown up and forward the way its thrower faces. */
 uint16_t goon_bomb_set_up(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *thrower = NULL;
 
-	setup = goon_bomb_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, goon_bomb_setup_ADDRESS);
 	object->z_speed = 0x200;
 	object->x_speed = 0x200;
 	thrower = OBJECT(object->parent);
@@ -98,7 +93,6 @@ uint16_t goon_bomb_set_up(struct object *object)
 void goon_bomb_fly(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
@@ -110,8 +104,7 @@ void goon_bomb_fly(struct object *object)
 	leftover_y = goon_bomb_fly_box_ADDRESS;
 	vector_set_hit_box(object);
 	object->state++;
-	command = 0x6F00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6F00u);
 }
 
 /* Exploding (state 2): its flags back to 80, then waits for the explosion's end. */

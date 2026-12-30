@@ -3,7 +3,7 @@
  *    Description: the music: a song's tracks, their notes and commands, the pitch envelope, the gate, the fade's volume
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the Z80 sound program decompiled into C by
@@ -99,10 +99,10 @@ uint32_t music_channel_song(uint16_t channel)
 uint16_t music_tick(uint16_t channel)
 {
 	bool L_0042C5 = false;
-	uint32_t legato = 0, negative = 0, overflow = 0, next_step_due = 0;
-	uint8_t byte = 0, detune = 0, drum_kit = 0, envelope_count = 0, envelope_count_2 = 0, envelope_count_3 = 0, envelope_count_4 = 0, envelope_period = 0, envelope_step = 0, envelope_step_2 = 0, envelope_step_3 = 0, envelope_step_4 = 0, gate = 0, index_high = 0, jump_count = 0, lfo_ramp = 0, loop_2_count = 0, loop_count = 0, music_pan = 0, music_volume = 0, part_count = 0, sensitivity = 0, step = 0, step_2 = 0, tempo_2 = 0;
+	uint32_t legato = 0, next_step_due = 0;
+	uint8_t byte = 0, detune = 0, drum_kit = 0, envelope_count = 0, envelope_count_2 = 0, envelope_count_3 = 0, envelope_count_4 = 0, envelope_period = 0, envelope_step = 0, envelope_step_2 = 0, envelope_step_3 = 0, envelope_step_4 = 0, gate = 0, jump_count = 0, lfo_ramp = 0, loop_2_count = 0, loop_count = 0, music_pan = 0, music_volume = 0, part_count = 0, step = 0, step_2 = 0, tempo_2 = 0;
 	uint16_t command_entry = 0, drum_routines = 0, element = 0, handler = 0, kit_routines = 0, part_return = 0, patch = 0, patch_entry = 0, pitch = 0, pitch_entry = 0, routine_entry = 0, tempo = 0, time = 0, track = 0, transposition = 0;
-	uint8_t saved_flags = 0, saved_step = 0;
+	uint8_t was_legato = 0;
 	uint8_t previous_gate_bits = 0, loop_count_2 = 0, loop_2_count_2 = 0, part_count_2 = 0;
 	uint32_t jump_target = 0;
 
@@ -141,8 +141,7 @@ uint16_t music_tick(uint16_t channel)
 			if ((byte & 0xFu) == 0u)
 			{
 				z80_block(17);
-				step_2 = step;
-				next_step_due = add_note_length(step_2, channel);
+				next_step_due = add_note_length(step, channel);
 				z80_block(10);
 				if (next_step_due == 0u)
 					break;
@@ -152,13 +151,12 @@ uint16_t music_tick(uint16_t channel)
 			if (step < 0x10u)
 			{
 				z80_block(69);
-				step = (((uint32_t)step << 1) << 1) << 1;
+				step = (uint32_t)step << 3;
 				CHANNEL(channel)->octave = step + ((uint32_t)step << 1);
 				continue;
 			}
 			z80_block(17);
-			step_2 = step;
-			next_step_due = add_note_length(step_2, channel);
+			next_step_due = add_note_length(step, channel);
 			L_0042C5 = true;
 		}
 		if (!L_0042C5)
@@ -198,24 +196,22 @@ uint16_t music_tick(uint16_t channel)
 			byte = next_track_byte(channel);
 			z80_block(61);
 			step = ((uint32_t)byte << 1) | (byte >> 7);
-			index_high = 0u;
 			patch_entry = music_fm_patches_ADDRESS;
 			if (CHANNEL(channel)->chip_channel >= 8u)
 			{
 				z80_block(89);
-				transposition = TABLE16(music_pcm_transpositions, (uint16_t)(((uint32_t)index_high << 8) | step));
+				transposition = TABLE16(music_pcm_transpositions, (uint16_t)step);
 				CHANNEL(channel)->transposition = transposition;
 				patch_entry = music_pcm_patches_ADDRESS;
 			}
 			z80_block(99);
-			patch_entry += ((uint32_t)index_high << 8) | step;
+			patch_entry += step;
 			element = PATCH_ADDRESS(patch_entry)[0];
 			CHANNEL(channel)->patch = element;
 			if (CHANNEL(channel)->sound >> 7 == 0u)
 				continue;
 			z80_block(21);
-			patch = element;
-			load_patch(patch, channel);
+			load_patch(element, channel);
 			z80_block(36);
 			music_pan = CHANNEL(channel)->music_pan;
 			set_pan(channel, music_pan);
@@ -247,32 +243,27 @@ uint16_t music_tick(uint16_t channel)
 				z80_block(17);
 				byte = next_track_byte(channel);
 				z80_block(21);
-				step = byte;
-				step_2 = step;
-				next_step_due = add_note_length(step_2, channel);
+				next_step_due = add_note_length(byte, channel);
 				z80_block(11);
-				saved_step = step;
+				step = byte;
 				for (;;)
 				{
 					z80_block(17);
 					byte = next_track_byte(channel);
 					z80_block(28);
-					step = byte;
 					if ((byte & ~0xFu) == 0xF0u)
 						break;
 					z80_block(17);
-					step_2 = step;
-					next_step_due = add_note_length(step_2, channel);
+					next_step_due = add_note_length(byte, channel);
 					z80_block(28);
-					if ((step & 0xFu) == 0xFu)
+					if ((byte & 0xFu) == 0xFu)
 						break;
 					z80_block(49);
-					step_2 = (uint8_t)(((((uint32_t)step << 1) << 1) << 1) << 1);
+					step_2 = (uint8_t)((uint32_t)byte << 4);
 					next_step_due = add_note_length(step_2, channel);
 					z80_block(10);
 				}
 				z80_block(20);
-				step = saved_step;
 			}
 			z80_block(43);
 			if (CHANNEL(channel)->music_priority < CHANNEL(channel)->priority)
@@ -297,11 +288,9 @@ uint16_t music_tick(uint16_t channel)
 				z80_block(17);
 				noise_off(channel);
 				z80_block(21);
-				sensitivity = 0u;
-				set_channel_pm_sensitivity(channel, sensitivity);
+				set_channel_pm_sensitivity(channel, 0u);
 				z80_block(21);
-				sensitivity = 0u;
-				set_channel_am_sensitivity(channel, sensitivity);
+				set_channel_am_sensitivity(channel, 0u);
 				z80_block(86);
 				CHANNEL(channel)->sound = CHANNEL(channel)->song;
 				CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
@@ -311,7 +300,6 @@ uint16_t music_tick(uint16_t channel)
 			if (CHANNEL(channel)->sound >> 7 == 0u)
 			{
 				z80_block(66);
-				saved_step = step;
 				patch = CHANNEL(channel)->patch;
 				load_patch(patch, channel);
 				z80_block(36);
@@ -323,15 +311,11 @@ uint16_t music_tick(uint16_t channel)
 				z80_block(17);
 				noise_off(channel);
 				z80_block(10);
-				step = saved_step;
 			}
 			z80_block(66);
 			previous_gate_bits = (uint8_t)CHANNEL(channel)->gate_time | (uint8_t)(CHANNEL(channel)->gate_time >> 8u);
-			negative = previous_gate_bits >> 7;
 			legato = previous_gate_bits == 0u;
-			overflow = parity8(previous_gate_bits);
-			next_step_due = 0u;
-			saved_flags = (negative << 7) | (legato << 6) | (overflow << 2) | (next_step_due << 0);
+			was_legato = legato;
 			set_note_gate(channel);
 			z80_block(46);
 			pitch_entry = fm_pitches_by_note_ADDRESS;
@@ -347,13 +331,12 @@ uint16_t music_tick(uint16_t channel)
 			CHANNEL(channel)->note_pitch = pitch;
 			set_pitch(pitch, channel);
 			z80_block(20);
-			if ((saved_flags >> 6) & 1u)
+			if (was_legato)
 			{
 				z80_block(96);
 				CHANNEL(channel)->sound = CHANNEL(channel)->song;
 				CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
-				handler = music_pitch_envelope_1_ADDRESS;
-				set_channel_handler(handler, channel);
+				set_channel_handler(music_pitch_envelope_1_ADDRESS, channel);
 				return channel;
 			}
 			z80_block(17);
@@ -361,11 +344,9 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(78);
 			CHANNEL(channel)->lfo_ramp_timer = CHANNEL(channel)->lfo_ramp;
 			CHANNEL(channel)->lfo_ramp_step = 0u;
-			sensitivity = 0u;
-			set_channel_pm_sensitivity(channel, sensitivity);
+			set_channel_pm_sensitivity(channel, 0u);
 			z80_block(21);
-			sensitivity = 0u;
-			set_channel_am_sensitivity(channel, sensitivity);
+			set_channel_am_sensitivity(channel, 0u);
 			z80_block(17);
 			key_on(channel);
 			z80_block(76);
@@ -374,8 +355,7 @@ uint16_t music_tick(uint16_t channel)
 			z80_block(96);
 			CHANNEL(channel)->sound = CHANNEL(channel)->song;
 			CHANNEL(channel)->priority = CHANNEL(channel)->music_priority;
-			handler = music_pitch_envelope_1_ADDRESS;
-			set_channel_handler(handler, channel);
+			set_channel_handler(music_pitch_envelope_1_ADDRESS, channel);
 			return channel;
 		case track_set_detune_ADDRESS:
 			z80_block(17);
@@ -608,7 +588,7 @@ uint16_t music_tick(uint16_t channel)
 void music_pitch_envelope_1(uint16_t channel)
 {
 	uint8_t envelope_step = 0, step_high = 0;
-	uint16_t handler = 0, pitch = 0;
+	uint16_t pitch = 0;
 	uint8_t envelope_timer = 0, envelope_count = 0;
 
 	z80_block(17);
@@ -650,8 +630,7 @@ void music_pitch_envelope_1(uint16_t channel)
 	}
 	z80_block(58);
 	CHANNEL(channel)->envelope_count = CHANNEL(channel)->envelope_count_2;
-	handler = music_pitch_envelope_2_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(music_pitch_envelope_2_ADDRESS, channel);
 }
 
 /* The second segment: music_note_tick, then every envelope_period passes envelope_step added to
@@ -659,7 +638,7 @@ void music_pitch_envelope_1(uint16_t channel)
 void music_pitch_envelope_2(uint16_t channel)
 {
 	uint8_t envelope_step = 0, step_high = 0;
-	uint16_t handler = 0, pitch = 0;
+	uint16_t pitch = 0;
 	uint8_t envelope_timer = 0, envelope_count = 0;
 
 	z80_block(17);
@@ -701,8 +680,7 @@ void music_pitch_envelope_2(uint16_t channel)
 	}
 	z80_block(58);
 	CHANNEL(channel)->envelope_count = CHANNEL(channel)->envelope_count_3;
-	handler = music_pitch_envelope_3_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(music_pitch_envelope_3_ADDRESS, channel);
 }
 
 /* The third segment: music_note_tick, then every envelope_period passes envelope_step added to
@@ -710,7 +688,7 @@ void music_pitch_envelope_2(uint16_t channel)
 void music_pitch_envelope_3(uint16_t channel)
 {
 	uint8_t envelope_step = 0, step_high = 0;
-	uint16_t handler = 0, pitch = 0;
+	uint16_t pitch = 0;
 	uint8_t envelope_timer = 0, envelope_count = 0;
 
 	z80_block(17);
@@ -752,8 +730,7 @@ void music_pitch_envelope_3(uint16_t channel)
 	}
 	z80_block(58);
 	CHANNEL(channel)->envelope_count = CHANNEL(channel)->envelope_count_4;
-	handler = music_pitch_envelope_4_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(music_pitch_envelope_4_ADDRESS, channel);
 }
 
 /* The fourth segment: music_note_tick, then every envelope_period passes envelope_step added to
@@ -761,7 +738,7 @@ void music_pitch_envelope_3(uint16_t channel)
 void music_pitch_envelope_4(uint16_t channel)
 {
 	uint8_t envelope_step = 0, step_high = 0;
-	uint16_t handler = 0, pitch = 0;
+	uint16_t pitch = 0;
 	uint8_t envelope_timer = 0, envelope_count = 0;
 
 	z80_block(17);
@@ -802,8 +779,7 @@ void music_pitch_envelope_4(uint16_t channel)
 		return;
 	}
 	z80_block(20);
-	handler = music_note_tick_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(music_note_tick_ADDRESS, channel);
 }
 
 /* A music note's handler: the LFO ramp (every lfo_ramp passes the channel's sensitivities a step up, to
@@ -888,7 +864,6 @@ uint32_t add_note_length(uint8_t step, uint16_t channel)
    legato). */
 void set_note_gate(uint16_t channel)
 {
-	uint32_t carry = 0;
 	uint8_t count = 0, left_high = 0, left_low = 0, ratio = 0;
 	uint16_t gate_time = 0;
 	uint8_t unrotated_ratio = 0;
@@ -911,9 +886,8 @@ void set_note_gate(uint16_t channel)
 	for (;;)
 	{
 		z80_block(30);
-		carry = left_high & 1u;
-		left_high = left_high >> 1;
-		left_low = (left_low >> 1) | (carry << 7);
+		left_low = (left_low >> 1) | ((left_high & 1u) << 7);
+		left_high >>= 1;
 		unrotated_ratio = ratio;
 		ratio = ((uint32_t)unrotated_ratio << 1) | (unrotated_ratio >> 7);
 		if (unrotated_ratio >> 7)
@@ -951,20 +925,17 @@ void update_music_volume(uint16_t channel)
    set_volume. */
 void set_music_volume(uint16_t channel, uint8_t music_volume)
 {
-	uint8_t volume = 0;
 	uint8_t faded_volume = 0;
 
 	z80_block(31);
 	faded_volume = fade_attenuation + music_volume;
-	volume = faded_volume;
 	if ((int8_t)faded_volume >= 0)
 	{
-		set_volume(channel, volume);
+		set_volume(channel, faded_volume);
 		return;
 	}
 	z80_block(17);
-	volume = 0x7Fu;
-	set_volume(channel, volume);
+	set_volume(channel, 0x7Fu);
 }
 
 /* The track's next byte; track moves on. */
@@ -984,9 +955,6 @@ uint8_t next_track_byte(uint16_t channel)
 /* A drum routine's end: the record's handler channel_idle, the note left to ring. */
 void drum_done(uint16_t channel)
 {
-	uint16_t handler = 0;
-
 	z80_block(20);
-	handler = channel_idle_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(channel_idle_ADDRESS, channel);
 }

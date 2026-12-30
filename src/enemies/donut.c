@@ -3,7 +3,7 @@
  *    Description: stage 6's walking donut (type FD), its actions 3A and 3B and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,11 +15,9 @@
    hidden for its way in, otherwise it fights at once. */
 void donut_setup(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = donut_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, donut_object_setup_ADDRESS);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	object->donut.vanishes = 1u;
@@ -94,7 +92,6 @@ void donut_fall_in_start(struct object *object)
 /* Counts its wait down, then sends the donut flying across with a sound. */
 void donut_fly_across(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -105,8 +102,7 @@ void donut_fly_across(struct object *object)
 	object->flags = 0x90u;
 	object->x_speed = 0x400;
 	object->timer = 0x30u;
-	command = 0x2600u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2600u);
 	object->action_step++;
 }
 
@@ -303,19 +299,15 @@ void donut_throw_end(struct object *object)
 /* Sets the thrown small donut up flying fast the way it faces, with a sound. */
 uint16_t donut_shot_setup(struct object *object)
 {
-	uint16_t command = 0, setup = 0;
-
-	setup = donut_shot_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, donut_shot_object_setup_ADDRESS);
 	object->flags = 0xC8u;
 	object->x_speed = 0x400;
 	if ((object->attributes & 0x40u) != 0u)
 		object->x_speed = -object->x_speed;
-	command = 0x2600u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2600u);
 	object->state++;
 	donut_shot_fly();
-	return setup;
+	return donut_shot_object_setup_ADDRESS;
 }
 
 /* The thrown donut's flight: nothing to do, it moves by its speed. */

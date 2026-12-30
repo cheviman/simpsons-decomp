@@ -3,7 +3,7 @@
  *    Description: Krustyland's clown on a ball, its attacks, and its ball
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,17 +14,14 @@
 /* Runs the ball's burst by field 28. */
 uint16_t clown_ball_burst_steps(struct object *object)
 {
-	uint16_t steps = 0;
-
-	steps = clown_ball_burst_actions_ADDRESS;
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		clown_ball_burst(object);
-		return steps;
+		return clown_ball_burst_actions_ADDRESS;
 	case 1:
 		clown_ball_burst_end(object);
-		return steps;
+		return clown_ball_burst_actions_ADDRESS;
 	}
 	unreachable();
 }
@@ -47,10 +44,7 @@ void clown_ball_burst_end(struct object *object)
 /* Sends the ball flying up the screen. */
 uint16_t clown_ball_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = clown_ball_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, clown_ball_setup_ADDRESS);
 	if ((object->parameter & 1u) == 0u)
 	{
 		object->kind = 0xC0u;
@@ -60,7 +54,7 @@ uint16_t clown_ball_start(struct object *object)
 	object->z_speed = 0x400;
 	object->state = 2u;
 	object->flags = 0x88u;
-	return setup;
+	return clown_ball_setup_ADDRESS;
 }
 
 /* Falls and bursts on landing. */
@@ -87,26 +81,23 @@ void clown_ball_vanish(struct object *object)
 /* Sets up the clown on a ball: fighting at once, or posing out of play by its spawn's state. */
 void clown_on_ball_start(struct object *object)
 {
-	uint8_t pose_number = 0;
-	uint16_t clown_pose = 0, setup = 0;
+	uint16_t clown_pose = 0;
 	uint8_t parameter = 0;
 
-	setup = clown_on_ball_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, clown_on_ball_setup_ADDRESS);
 	object->clown_on_ball.vanishes = 1u;
 	object->clown_on_ball.setup_count++;
 	object->behaviour = 0x7D3Eu;
 	object->retarget_time = 0x10u;
 	clown_pose = clown_on_ball_poses_ADDRESS;
 	parameter = object->parameter;
-	pose_number = parameter;
 	if ((int8_t)parameter >= 0)
 	{
 		object->parameter = 0u;
 		object->state = 2u;
 		return;
 	}
-	clown_pose += (int8_t)(pose_number << 1);
+	clown_pose += (int8_t)(parameter << 1);
 	object->animation = CLOWN_POSE(clown_pose)->animation;
 	object->attributes = (object->attributes & 0xCFu) | CLOWN_POSE(clown_pose)->attributes;
 	object->parameter = 0u;
@@ -302,15 +293,12 @@ void clown_on_ball_charge_end(struct object *object)
 /* Pauses (one of two animations) for a time by the game's rank. */
 uint16_t clown_on_ball_pause(struct object *object)
 {
-	uint16_t waits = 0;
-
 	object->animation = 0x86u;
 	if (ram.random_number & 1u)
 		object->animation = (object->animation + 1u) | 0x80u;
-	waits = clown_on_ball_pause_waits_by_rank_ADDRESS;
 	object->timer = clown_on_ball_pause_waits_by_rank[ram.rank >> 3];
 	object->action_step++;
-	return waits;
+	return clown_on_ball_pause_waits_by_rank_ADDRESS;
 }
 
 /* Goes back to the fight. */
@@ -370,7 +358,7 @@ void clown_on_ball_hop(struct object *object)
    centre. */
 void orbit_offset(uint16_t angle_and_radius)
 {
-	uint8_t angle = 0, quarter = 0, radius = 0, swap = 0;
+	uint8_t angle = 0, radius = 0, swap = 0;
 	uint8_t quadrant_bits = 0;
 
 	angle = (uint8_t)(angle_and_radius >> 8);
@@ -391,7 +379,6 @@ void orbit_offset(uint16_t angle_and_radius)
 	if ((int8_t)ram.orbit_angle < 0)
 		ram.orbit_y_offset = -ram.orbit_y_offset;
 	quadrant_bits = ram.orbit_angle & 0xC0u;
-	quarter = quadrant_bits;
-	if (quadrant_bits != 0u && quarter != 0xC0u)
+	if (quadrant_bits != 0u && quadrant_bits != 0xC0u)
 		ram.orbit_x_offset = -ram.orbit_x_offset;
 }

@@ -3,7 +3,7 @@
  *    Description: the enemies' shared reactions: spun away, defeated and knocked into the distance, fallen into a pit
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -29,9 +29,6 @@ void enemy_spin_land(struct object *object)
 /* Action 8: the enemy hit from the front by an attack of kind 13 spins away backwards, by its step. */
 uint16_t enemy_spin_backward(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_spin_backward_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -45,19 +42,17 @@ uint16_t enemy_spin_backward(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return step_handlers;
+	return enemy_spin_backward_steps_ADDRESS;
 }
 
 /* Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start
    it again after a wall) and a time of 32 frames. */
 void enemy_spin_backward_start(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t x_speed = 0;
 
 	object->timer = 0x20u;
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->animation = 0x97u;
 	object->x_speed = -0x200;
 	object->y_speed = 0;
@@ -101,12 +96,10 @@ void enemy_defeated_forward_start(struct object *object)
    00A0 from the camera's), across the way it was knocked. */
 void enemy_defeated_launch(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t enemy_y = 0, screen_y = 0;
 
 	object->flags = 0x88u;
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->z_speed = 0x200;
 	object->y_speed = 0x100;
 	object->timer = 0x68u;
@@ -161,15 +154,13 @@ void enemy_defeated_fly(struct object *object)
    falling sound at 64; at the end it is gone and its points scored. */
 void enemy_defeated_shrink(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
-	uint16_t command = 0, z_speed = 0;
 	uint8_t timer = 0;
 	uint16_t falling_z_speed = 0;
 	uint32_t zoom_x_halfword = 0;
 
 	falling_z_speed = object->z_speed - 0x20u;
-	z_speed = falling_z_speed;
-	if ((int16_t)falling_z_speed >= 0 || z_speed >= 0xFC00u)
-		object->z_speed = z_speed;
+	if ((int16_t)falling_z_speed >= 0 || falling_z_speed >= 0xFC00u)
+		object->z_speed = falling_z_speed;
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
@@ -184,9 +175,8 @@ void enemy_defeated_shrink(struct object *object, uint16_t *p_step_handlers, uin
 		}
 		if (object->timer == 0x40u)
 		{
-			command = 0x301u;
 			*p_left_caller = 0u;
-			vector_queue_sound(command);
+			vector_queue_sound(0x301u);
 			return;
 		}
 		*p_left_caller = 0u;
@@ -255,7 +245,6 @@ void enemy_pit_start(struct object *object)
    floor; at the end it is gone and its points scored. */
 void enemy_pit_fall(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
 {
-	uint16_t command = 0, z_speed = 0;
 	uint8_t timer = 0;
 	uint16_t z_speed_2 = 0, falling_z_speed = 0;
 
@@ -264,15 +253,11 @@ void enemy_pit_fall(struct object *object, uint16_t *p_step_handlers, uint32_t *
 	if (timer != 1u)
 	{
 		if (object->timer == 0x38u)
-		{
-			command = 0x301u;
-			vector_queue_sound(command);
-		}
+			vector_queue_sound(0x301u);
 		z_speed_2 = object->z_speed;
 		falling_z_speed = z_speed_2 - 0x40u;
-		z_speed = falling_z_speed;
-		if ((int16_t)falling_z_speed >= 0 || z_speed >= 0xFC00u)
-			object->z_speed = z_speed;
+		if ((int16_t)falling_z_speed >= 0 || falling_z_speed >= 0xFC00u)
+			object->z_speed = falling_z_speed;
 		if ((int16_t)object->z < 0)
 			object->attributes = (object->attributes & 0xCFu) | 0x20u;
 		*p_left_caller = 0u;

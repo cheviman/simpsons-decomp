@@ -3,7 +3,7 @@
  *    Description: the coin slots, the credits and the players' controls, read at each IRQ
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,21 +15,11 @@
    coin's sound and counts it in coins_inserted; carry when it did. */
 uint32_t coin_inserted(uint8_t coin_bit)
 {
-	uint32_t coin_dropped = 0;
-	uint16_t command = 0;
-	uint8_t saved_coin_bit = 0;
-
-	saved_coin_bit = coin_bit;
-	if ((~(ram.coin_inputs | ram.coin_inputs_last) & ram.coin_inputs_before & saved_coin_bit) == 0u)
-	{
-		coin_dropped = 0u;
-		return coin_dropped;
-	}
-	command = 0x4002u;
-	queue_sound_always(command);
+	if ((~(ram.coin_inputs | ram.coin_inputs_last) & ram.coin_inputs_before & coin_bit) == 0u)
+		return 0u;
+	queue_sound_always(0x4002u);
 	ram.coins_inserted++;
-	coin_dropped = 1u;
-	return coin_dropped;
+	return 1u;
 }
 
 /* Counts a coin in the coin slot's record at U and gives the credits it is worth when enough coins are
@@ -38,7 +28,6 @@ uint32_t coin_inserted(uint8_t coin_bit)
 void add_coin(struct coin_slot *slot)
 {
 	uint8_t coins = 0, coins_needed = 0;
-	uint8_t credit_cost = 0;
 	uint16_t new_credits = 0, new_slot_credits = 0;
 
 	slot->coins++;
@@ -60,8 +49,7 @@ void add_coin(struct coin_slot *slot)
 		coins_needed += ram.first_credit_extra_coins;
 	if (coins_needed <= slot->coins)
 	{
-		credit_cost = coins_needed;
-		slot->coins -= credit_cost;
+		slot->coins -= coins_needed;
 		new_slot_credits = ram.slot_1_credits_per_coins + slot->own_credits;
 		slot->own_credits = new_slot_credits;
 		slot->credit_given = 1u;

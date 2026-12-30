@@ -3,7 +3,7 @@
  *    Description: the top line: scores, lives, health gauges, credits, CONTINUE?, GAME OVER
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,9 +15,8 @@
 void gauges_draw(void)
 {
 	uint32_t past_99 = 0;
-	uint8_t blank = 0, credits_bcd = 0, credits_shown = 0, player_index = 0, player_number = 0;
-	uint16_t bcd_value = 0, gauge_player = 0, ignored16 = 0, picture = 0, place = 0, tiles = 0, value = 0;
-	uint8_t player_counter = 0;
+	uint8_t credits_bcd = 0, credits_shown = 0, player_index = 0;
+	uint16_t bcd_value = 0, gauge_player = 0, ignored16 = 0, value = 0;
 	uint16_t credits_count = 0;
 
 	if (ram.gauges_shown == 0u)
@@ -25,19 +24,14 @@ void gauges_draw(void)
 	player_index = 0u;
 	do
 	{
-		player_counter = player_index;
 		gauge_player = gauge_player_records[(int8_t)(player_index << 1) / 2];
 		gauge_print_score(gauge_player);
-		player_number = player_counter;
-		gauge_draw_player(player_number);
-		player_index = player_counter + 1u;
+		gauge_draw_player(player_index);
+		player_index++;
 	} while (player_index != 4u);
 	if (ram.separate_coin_slots != 0u)
 		return;
-	tiles = 0x2766u;
-	picture = credit_picture_ADDRESS;
-	blank = 0u;
-	gauges_put_picture(tiles, picture, blank);
+	gauges_put_picture(0x2766u, credit_picture_ADDRESS, 0u);
 	credits_count = ram.credits;
 	credits_shown = (uint8_t)credits_count;
 	if (((credits_count & ~0xFFu) | credits_shown) > 0xFFu)
@@ -47,51 +41,29 @@ void gauges_draw(void)
 	credits_bcd = (uint8_t)(bcd_value >> 8);
 	if (past_99)
 		credits_bcd = 0x99u;
-	place = 0x276Du;
 	value = credits_bcd << 8;
-	print_bcd_byte(place, value);
+	print_bcd_byte(0x276Du, value);
 }
 
 /* Draws CONTINUE? and the continue's countdown */
 void continue_draw(void)
 {
-	uint8_t blank = 0;
-	uint16_t picture = 0, tiles = 0;
-
-	tiles = 0x2213u;
-	picture = continue_picture_ADDRESS;
-	blank = 0u;
-	gauges_put_picture(tiles, picture, blank);
+	gauges_put_picture(0x2213u, continue_picture_ADDRESS, 0u);
 	continue_draw_count();
 }
 
 /* Erases CONTINUE? and its countdown, then draws GAME OVER */
 void continue_end(void)
 {
-	uint8_t blank = 0;
-	uint16_t picture = 0, tiles = 0;
-
-	tiles = 0x2213u;
-	picture = continue_picture_ADDRESS;
-	blank = 0x80u;
-	gauges_put_picture(tiles, picture, blank);
+	gauges_put_picture(0x2213u, continue_picture_ADDRESS, 0x80u);
 	continue_erase_count();
-	tiles = 0x2394u;
-	picture = game_over_picture_ADDRESS;
-	blank = 0u;
-	gauges_put_picture(tiles, picture, blank);
+	gauges_put_picture(0x2394u, game_over_picture_ADDRESS, 0u);
 }
 
 /* Draws GAME OVER */
 void game_over_draw(void)
 {
-	uint8_t blank = 0;
-	uint16_t picture = 0, tiles = 0;
-
-	tiles = 0x2394u;
-	picture = game_over_picture_ADDRESS;
-	blank = 0u;
-	gauges_put_picture(tiles, picture, blank);
+	gauges_put_picture(0x2394u, game_over_picture_ADDRESS, 0u);
 }
 
 /* Counts down each player's health gauge's step delay */
@@ -100,19 +72,17 @@ void gauges_count_delays(void)
 	uint8_t delay = 0, player_index = 0;
 	struct player_counters *gauge_counters = NULL;
 	uint8_t player_counter = 0;
-	uint8_t old_delay = 0;
 
 	player_index = 0u;
 	player_counter = 0u;
 	do
 	{
 		gauge_counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[(int8_t)(player_index << 1) / 2])->counters);
-		old_delay = gauge_counters->gauge_delay;
-		delay = old_delay;
-		if (old_delay != 0u)
+		delay = gauge_counters->gauge_delay;
+		if (delay != 0u)
 			delay--;
 		gauge_counters->gauge_delay = delay;
-		player_counter = player_counter + 1u;
+		player_counter++;
 		player_index = player_counter;
 	} while (player_index != 4u);
 	leftover_y = ADDRESS(gauge_counters);
@@ -196,7 +166,7 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 	uint16_t bcd_word = 0;
 	uint8_t bit_count = 0;
 	uint16_t saved_tiles = 0;
-	uint8_t bit_value = 0, bits_before = 0;
+	uint8_t bit_value = 0;
 
 	bits = (uint8_t)value;
 	saved_tiles = bcd_powers;
@@ -216,13 +186,10 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 			break;
 		bcd_powers++;
 		bits >>= 1;
-		past_99 = 0u;
-		bits_before = bit_count;
-		bit_count = bits_before - 1u;
-	} while (bits_before != 1u);
-	bcd_powers = saved_tiles;
+		bit_count--;
+	} while (bit_count != 0u);
 	bcd_word = (bcd << 8) | bits;
-	*p_bcd_powers = bcd_powers;
+	*p_bcd_powers = saved_tiles;
 	*p_value = bcd_word;
 	*p_past_99 = past_99;
 }
@@ -230,25 +197,21 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 /* Moves the health gauge one step toward the player's health and draws its four tiles */
 uint16_t gauge_draw_health(uint16_t gauge_player)
 {
-	uint8_t gauge_scale = 0, gauge_steps = 0, step_change = 0, target_step = 0;
+	uint8_t gauge_steps = 0, step_change = 0, target_step = 0;
 	uint16_t gauge_tile = 0;
 	struct player_counters *gauge_counters = NULL;
-	uint8_t tiles_to_draw = 0, steps_left = 0, division_low = 0;
-	uint16_t division = 0, saved_player = 0;
-	uint8_t health_value = 0, steps_before = 0, tiles_before = 0;
+	uint8_t tiles_to_draw = 0, division_low = 0;
+	uint16_t division = 0;
+	uint8_t steps_before = 0;
 	uint16_t step_record = 0;
 
 	gauge_counters = PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player)->counters);
-	gauge_scale = 0x1Fu;
-	health_value = BYTE_VARIABLE(GAUGE_PLAYER(gauge_player)->health)->value;
-	target_step = health_value;
-	if (health_value != 0u)
+	target_step = BYTE_VARIABLE(GAUGE_PLAYER(gauge_player)->health)->value;
+	if (target_step != 0u)
 	{
-		saved_player = gauge_player;
-		division = (uint32_t)gauge_scale * target_step;
+		division = (uint32_t)0x1Fu * target_step;
 		division_low = konami_divx(division, 0x28u);
 		target_step = division_low + 1u;
-		gauge_player = saved_player;
 	}
 	if (target_step == gauge_counters->gauge_step)
 		step_change = 2u;
@@ -274,33 +237,27 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 	{
 		if (gauge_steps == 0u)
 		{
-			steps_left = gauge_steps;
 			put_tile(gauge_tile, 0x8Du);
 			put_tile_colour(gauge_tile, 0xC0u);
 			put_tile(gauge_tile + 0x40u, 0x9Du);
 			put_tile_colour(gauge_tile + 0x40u, 0xC0u);
-			gauge_steps = steps_left;
 		}
 		else
 		{
 			if (gauge_steps > 8u)
 			{
-				steps_left = gauge_steps;
 				put_tile(gauge_tile, 0x85u);
 				put_tile_colour(gauge_tile, 0xC0u);
 				put_tile(gauge_tile + 0x40u, 0x95u);
 				put_tile_colour(gauge_tile + 0x40u, 0xC0u);
-				gauge_steps = steps_left;
 			}
 			else
 			{
-				steps_left = gauge_steps;
 				step_record = gauge_step_tiles_ADDRESS + (int8_t)(gauge_steps << 1);
 				put_tile(gauge_tile, GAUGE_STEP(step_record)->top);
 				put_tile_colour(gauge_tile, 0xC0u);
 				put_tile(gauge_tile + 0x40u, GAUGE_STEP(step_record)->bottom);
 				put_tile_colour(gauge_tile + 0x40u, 0xC0u);
-				gauge_steps = steps_left;
 			}
 			steps_before = gauge_steps;
 			gauge_steps = steps_before - 8u;
@@ -308,9 +265,8 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 				gauge_steps = 0u;
 		}
 		gauge_tile++;
-		tiles_before = tiles_to_draw;
-		tiles_to_draw = tiles_before - 1u;
-	} while (tiles_before != 1u);
+		tiles_to_draw--;
+	} while (tiles_to_draw != 0u);
 	return gauge_player;
 }
 
@@ -318,19 +274,14 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 void gauge_print_count(uint16_t gauge_player, uint16_t tiles, uint8_t count)
 {
 	uint8_t digit_attribute = 0, tens_index = 0;
-	uint16_t digits = 0;
-	uint8_t player_colour = 0, bcd_count = 0;
-	uint8_t tens_nibble = 0;
+	uint8_t player_colour = 0;
 	uint16_t tens_record = 0, tens_cursor = 0, units_record = 0, units_cursor = 0;
 
-	bcd_count = count;
 	player_colour = gauge_player_columns[(int8_t)(GAUGE_PLAYER(gauge_player)->number << 1) / 2].colour;
-	digits = big_digits_ADDRESS;
-	tens_nibble = bcd_count & ~0xFu;
-	tens_index = tens_nibble;
-	if (tens_nibble == 0u)
+	tens_index = count & ~0xFu;
+	if (tens_index == 0u)
 		tens_index = 0xA0u;
-	tens_record = digits + (tens_index >> 2);
+	tens_record = big_digits_ADDRESS + (tens_index >> 2);
 	digit_attribute = BIG_DIGIT(tens_record)->attribute | player_colour;
 	put_tile_colour(tiles, digit_attribute);
 	put_tile_colour(tiles + 0x40u, digit_attribute);
@@ -338,7 +289,7 @@ void gauge_print_count(uint16_t gauge_player, uint16_t tiles, uint8_t count)
 	put_tile(tiles, BIG_DIGIT(tens_cursor - 0x1u)->top);
 	put_tile(tiles + 0x40u, BIG_DIGIT(tens_cursor - 0x1u)->bottom);
 	tiles++;
-	units_record = big_digits_ADDRESS + (uint8_t)((bcd_count & 0xFu) << 2);
+	units_record = big_digits_ADDRESS + (uint8_t)((count & 0xFu) << 2);
 	digit_attribute = BIG_DIGIT(units_record)->attribute | player_colour;
 	put_tile_colour(tiles, digit_attribute);
 	put_tile_colour(tiles + 0x40u, digit_attribute);
@@ -361,108 +312,80 @@ void gauge_draw_player_picture(uint16_t gauge_player)
 /* Draws the continue's countdown in big digits (a 0 first is blank) */
 void continue_draw_count(void)
 {
-	uint8_t blank = 0, seconds = 0, tens_or_blank = 0;
-	uint16_t picture = 0, tiles = 0;
-	uint8_t seconds_bcd = 0, tens_digit = 0;
+	uint8_t seconds = 0, tens_or_blank = 0;
+	uint16_t picture = 0;
+	uint8_t seconds_bcd = 0;
 
 	seconds = ram.continue_seconds;
 	seconds_bcd = seconds;
 	seconds >>= 4;
-	tens_digit = seconds;
 	picture = continue_digit_pictures[seconds & 0x7Fu];
-	tiles = 0x2418u;
-	tens_or_blank = tens_digit;
+	tens_or_blank = seconds;
 	if (tens_or_blank == 0u)
 		tens_or_blank = 0x80u;
-	gauges_put_picture(tiles, picture, tens_or_blank);
+	gauges_put_picture(0x2418u, picture, tens_or_blank);
 	picture = continue_digit_pictures[seconds_bcd & 0xFu];
-	tiles = 0x2420u;
-	blank = 0u;
-	gauges_put_picture(tiles, picture, blank);
+	gauges_put_picture(0x2420u, picture, 0u);
 }
 
 /* Blanks the continue's countdown */
 void continue_erase_count(void)
 {
-	uint8_t blank = 0;
-	uint16_t picture = 0, tiles = 0;
-
-	tiles = 0x2418u;
-	picture = continue_count_blank_picture_ADDRESS;
-	blank = 0x80u;
-	gauges_put_picture(tiles, picture, blank);
-	tiles = 0x2420u;
-	picture = continue_count_blank_picture_ADDRESS;
-	blank = 0x80u;
-	gauges_put_picture(tiles, picture, blank);
+	gauges_put_picture(0x2418u, continue_count_blank_picture_ADDRESS, 0x80u);
+	gauges_put_picture(0x2420u, continue_count_blank_picture_ADDRESS, 0x80u);
 }
 
 /* Draws a picture of tiles at X (blank with A bit 7 set) */
 void gauges_put_picture(uint16_t tiles, uint16_t picture, uint8_t blank)
 {
-	uint8_t blank_tile = 0, colour = 0;
 	uint16_t cursor = 0;
-	uint8_t blank_flag = 0, rows_left = 0, columns_wide = 0, columns_left = 0, tile_colour = 0;
-	uint8_t columns_before = 0, copy_columns_before = 0, rows_before = 0;
-	uint16_t header = 0, picture_size = 0, colour_address = 0, blank_place = 0, source = 0, tile_place = 0;
+	uint8_t rows_left = 0, columns_wide = 0, columns_left = 0, tile_colour = 0;
+	uint16_t picture_size = 0, colour_address = 0;
 
-	blank_flag = blank;
-	header = picture;
-	picture_size = TILE_BLOCK_PICTURE(header)->size;
+	picture_size = TILE_BLOCK_PICTURE(picture)->size;
 	rows_left = picture_size;
 	columns_wide = picture_size >> 8;
-	colour_address = header + 2u;
+	colour_address = picture + 2u;
 	cursor = colour_address + 1u;
 	tile_colour = TILE_BLOCK_PICTURE(colour_address - 0x2u)->colour;
 	do
 	{
 		columns_left = columns_wide;
-		if ((int8_t)blank_flag < 0)
+		if ((int8_t)blank < 0)
 		{
-			blank_tile = 0x10u;
-			colour = 0u;
 			do
 			{
-				put_tile_colour(tiles, colour);
-				blank_place = tiles;
-				tiles = blank_place + 1u;
-				put_tile(blank_place, blank_tile);
-				columns_before = columns_left;
-				columns_left = columns_before - 1u;
-			} while (columns_before != 1u);
+				put_tile_colour(tiles, 0u);
+				put_tile(tiles, 0x10u);
+				tiles++;
+				columns_left--;
+			} while (columns_left != 0u);
 		}
 		else
 		{
-			colour = tile_colour;
 			do
 			{
-				put_tile_colour(tiles, colour);
-				source = cursor;
-				cursor = source + 1u;
-				tile_place = tiles;
-				tiles = tile_place + 1u;
-				put_tile(tile_place, PICTURE_TILE(source));
-				copy_columns_before = columns_left;
-				columns_left = copy_columns_before - 1u;
-			} while (copy_columns_before != 1u);
+				put_tile_colour(tiles, tile_colour);
+				put_tile(tiles, PICTURE_TILE(cursor));
+				tiles++;
+				cursor++;
+				columns_left--;
+			} while (columns_left != 0u);
 		}
 		tiles += (int8_t)(0x40u - columns_wide);
-		rows_before = rows_left;
-		rows_left = rows_before - 1u;
-	} while (rows_before != 1u);
+		rows_left--;
+	} while (rows_left != 0u);
 }
 
 /* Draws picture B in player A's quarter, in its colour (blank with A bit 7 set) */
 void gauge_draw_picture(uint16_t quarter_and_picture)
 {
-	uint8_t colour = 0, part_colour = 0, quarter_byte = 0;
+	uint8_t part_colour = 0, quarter_byte = 0;
 	uint16_t part_cursor = 0, tile = 0, tile_cursor = 0;
-	uint8_t draw_colour = 0, picture_number = 0, quarter_number = 0, quarter_column = 0, columns_left = 0, quarter_colour = 0, rows_left = 0, part_width = 0, quarter_and_blank = 0;
-	uint8_t columns_before = 0, rows_before = 0;
-	uint16_t column = 0, part = 0, columns_address = 0, rows_address = 0, colour_address = 0, source = 0, tile_place = 0, end_mark = 0;
+	uint8_t picture_number = 0, quarter_number = 0, quarter_column = 0, columns_left = 0, quarter_colour = 0, rows_left = 0, part_width = 0;
+	uint16_t column = 0, columns_address = 0, rows_address = 0, colour_address = 0;
 
 	quarter_byte = (uint8_t)(quarter_and_picture >> 8);
-	quarter_and_blank = quarter_byte;
 	quarter_number = quarter_byte & 0x7Fu;
 	picture_number = (uint8_t)quarter_and_picture;
 	column = ((gauge_player_columns[(int8_t)(quarter_number << 1) / 2].column << 8) | gauge_player_columns[(int8_t)(quarter_number << 1) / 2].colour);
@@ -471,38 +394,30 @@ void gauge_draw_picture(uint16_t quarter_and_picture)
 	part_cursor = gauge_pictures[(int8_t)(picture_number << 1) / 2];
 	do
 	{
-		part = part_cursor;
-		tile = NAME_ENTRY_BLOCK(part)->tiles + (int8_t)quarter_column;
-		columns_address = part + 2u;
+		tile = NAME_ENTRY_BLOCK(part_cursor)->tiles + (int8_t)quarter_column;
+		columns_address = part_cursor + 2u;
 		part_width = NAME_ENTRY_BLOCK(columns_address - 0x2u)->width;
 		rows_address = columns_address + 1u;
 		rows_left = NAME_ENTRY_BLOCK(rows_address - 0x3u)->height;
 		colour_address = rows_address + 1u;
 		tile_cursor = colour_address + 1u;
 		part_colour = NAME_ENTRY_BLOCK(colour_address - 0x4u)->colour | quarter_colour;
-		if ((int8_t)quarter_and_blank < 0)
+		if ((int8_t)quarter_byte < 0)
 			part_colour = 0u;
-		draw_colour = part_colour;
 		do
 		{
 			columns_left = part_width;
-			colour = draw_colour;
 			do
 			{
-				put_tile_colour(tile, colour);
-				source = tile_cursor;
-				tile_cursor = source + 1u;
-				tile_place = tile;
-				tile = tile_place + 1u;
-				put_tile(tile_place, PICTURE_TILE(source));
-				columns_before = columns_left;
-				columns_left = columns_before - 1u;
-			} while (columns_before != 1u);
+				put_tile_colour(tile, part_colour);
+				put_tile(tile, PICTURE_TILE(tile_cursor));
+				tile++;
+				tile_cursor++;
+				columns_left--;
+			} while (columns_left != 0u);
 			tile += (int8_t)(0x40u - part_width);
-			rows_before = rows_left;
-			rows_left = rows_before - 1u;
-		} while (rows_before != 1u);
-		end_mark = tile_cursor;
-		part_cursor = end_mark + 1u;
-	} while (PICTURE_TILE(end_mark) == 0u);
+			rows_left--;
+		} while (rows_left != 0u);
+		part_cursor = tile_cursor + 1u;
+	} while (PICTURE_TILE(tile_cursor) == 0u);
 }

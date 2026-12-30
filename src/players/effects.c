@@ -3,7 +3,7 @@
  *    Description: a player's blinking, hit sparks, balloons and voices: the second sprite at +60 and the sounds by character
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -80,11 +80,10 @@ uint16_t player_face_heavy_object(struct object *player, uint8_t first_animation
 /* The player's hurt voice and a spark where it was hit. */
 void player_hurt_voice(struct object *player)
 {
-	uint16_t command = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
 	struct object *ignored16 = OBJECT(0u);
 
-	command = 0x3F24u;
-	player_play_voice(player, command);
+	player_play_voice(player, 0x3F24u);
 	player_show_hurt_spark(player, &ignored16, &ignored16_2);
 }
 
@@ -92,13 +91,10 @@ void player_hurt_voice(struct object *player)
 uint16_t player_flash_palette(uint16_t state_handlers, struct object *player)
 {
 	uint16_t palette = 0;
-	uint16_t saved_y = 0;
 
-	saved_y = state_handlers;
 	ram.palette_request_kind = 2u;
 	palette = (uint8_t)(0x22u + player->kind);
 	vector_palette_request(ADDRESS(player), palette);
-	state_handlers = saved_y;
 	return state_handlers;
 }
 
@@ -117,27 +113,22 @@ void player_set_on_floor(struct object *player)
 /* No hit, and the player's box back to its body's (0E by 06). */
 uint16_t player_reset_box(struct object *player)
 {
-	uint16_t box_size = 0;
-
 	player->damage = 0u;
 	player->attack = 0u;
 	player->box_dx = 0;
-	box_size = 0xE06u;
 	player->box_width = 0xEu;
 	player->box_depth = 6u;
-	return box_size;
+	return 0xE06u;
 }
 
 /* A spark (kind 0E, animation BF) on the player's side toward its hitter. */
 void player_show_hurt_spark(struct object *player, struct object **p_object, uint16_t *p_effect)
 {
 	uint32_t effect_busy = 0;
-	uint8_t effect_state = 0;
 	uint16_t spark_x = 0;
 
 	*p_effect = 0xEBFu;
-	effect_state = 6u;
-	effect_busy = player_start_effect(*p_effect, player, effect_state);
+	effect_busy = player_start_effect(*p_effect, player, 6u);
 	if (effect_busy == 0u && (int8_t)AFTER(player, 1)->player.player_state <= 6)
 	{
 		*p_object = OBJECT(player->hit_by);
@@ -157,17 +148,10 @@ void player_show_hurt_spark(struct object *player, struct object **p_object, uin
 uint16_t player_show_hit_spark(uint16_t spark_height, struct object *player)
 {
 	uint32_t effect_busy = 0;
-	uint8_t effect_state = 0;
-	uint16_t kind = 0;
 	struct object *hit_object = NULL;
-	uint16_t saved_spark_height = 0;
 
 	player->player.blow_landed = 0u;
-	saved_spark_height = spark_height;
-	kind = 0xEBFu;
-	effect_state = 6u;
-	effect_busy = player_start_effect(kind, player, effect_state);
-	spark_height = saved_spark_height;
+	effect_busy = player_start_effect(0xEBFu, player, 6u);
 	if (effect_busy)
 		return spark_height;
 	AFTER(player, 1)->y = player->y - 0x20u;
@@ -180,24 +164,16 @@ uint16_t player_show_hit_spark(uint16_t spark_height, struct object *player)
 /* Shows speech balloon A above the player. */
 void player_show_balloon(uint16_t kind, struct object *player, uint8_t balloon_kind)
 {
-	uint8_t effect_state = 0;
-
 	AFTER(player, 1)->player.held = (AFTER(player, 1)->player.held & 0xFF00u) | (balloon_kind & 0xFFu);
-	effect_state = 2u;
-	player_start_effect(kind, player, effect_state);
+	player_start_effect(kind, player, 2u);
 }
 
 /* Starts the player's second sprite as effect A (its state in bank 1F) with kind and animation Y, unless
    an effect of a higher number runs (carry). */
 uint32_t player_start_effect(uint16_t kind, struct object *player, uint8_t effect_state)
 {
-	uint32_t effect_busy = 0;
-
 	if ((int8_t)effect_state < (int8_t)AFTER(player, 1)->player.player_state)
-	{
-		effect_busy = 1u;
-		return effect_busy;
-	}
+		return 1u;
 	AFTER(player, 1)->player.player_state = effect_state;
 	AFTER(player, 1)->kind = (uint8_t)(kind >> 8);
 	AFTER(player, 1)->animation = (uint8_t)kind;
@@ -205,9 +181,8 @@ uint32_t player_start_effect(uint16_t kind, struct object *player, uint8_t effec
 	AFTER(player, 1)->animation_flags = 0u;
 	AFTER(player, 1)->x_speed = 0;
 	AFTER(player, 1)->y_speed = 0;
-	effect_busy = 0u;
 	AFTER(player, 1)->z_speed = 0;
-	return effect_busy;
+	return 0u;
 }
 
 /* Plays the sound in D for the player's character (its number added to B). */

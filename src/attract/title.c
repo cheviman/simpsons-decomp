@@ -3,7 +3,7 @@
  *    Description: the attract's title screen (its end) and the title shown after a coin
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,6 @@
    to the Binky and Bongo notices */
 void title_show_notices(void)
 {
-	uint16_t text_number = 0;
 	uint8_t wait_left = 0;
 
 	title_scroll_layers();
@@ -23,12 +22,9 @@ void title_show_notices(void)
 	ram.attract_timer = wait_left - 1u;
 	if (wait_left != 1u)
 		return;
-	text_number = 0x82u;
-	print_game_text(text_number);
-	text_number = 0x10u;
-	print_game_text(text_number);
-	text_number = 0x11u;
-	print_game_text(text_number);
+	print_game_text(0x82u);
+	print_game_text(0x10u);
+	print_game_text(0x11u);
 	ram.mode_phase++;
 }
 
@@ -36,7 +32,7 @@ void title_show_notices(void)
    colour are reset and the attract moves to its next step */
 void title_end(void)
 {
-	uint16_t ignored16 = 0, request = 0, sprite_place = 0;
+	uint16_t ignored16 = 0, sprite_place = 0;
 	uint8_t wait_left = 0;
 
 	title_scroll_layers();
@@ -48,8 +44,7 @@ void title_end(void)
 	ram.layer_b_scroll_y = 0u;
 	clear_objects(&ignored16, &sprite_place);
 	ram.palette_request_kind = 3u;
-	request = 0u;
-	palette_request(sprite_place, request);
+	palette_request(sprite_place, 0u);
 	ram.mode_step++;
 	ram.mode_phase = 0u;
 	ram.game_step = 0u;
@@ -91,10 +86,7 @@ void attract_coin_title(void)
 /* Queues the tile layers' clear for the title after a coin */
 void coin_title_start(void)
 {
-	uint16_t job = 0;
-
-	job = 0u;
-	queue_job(job);
+	queue_job(0u);
 	ram.mode_phase++;
 }
 
@@ -102,7 +94,7 @@ void coin_title_start(void)
    two halves apart */
 void coin_title_draw(void)
 {
-	uint16_t command = 0, ignored16 = 0, sprite_place = 0;
+	uint16_t ignored16 = 0, sprite_place = 0;
 	uint8_t discarded_read = 0;
 
 	if (ram.layer_clear_pending != 0u)
@@ -110,8 +102,7 @@ void coin_title_draw(void)
 	reset_for_game();
 	discarded_read = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
-	command = 0u;
-	queue_sound(command);
+	queue_sound(0u);
 	clear_objects(&ignored16, &sprite_place);
 	attract_title_draw(sprite_place);
 	ram.layer_a_scroll_x = 0xFF80u;

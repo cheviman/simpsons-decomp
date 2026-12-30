@@ -3,7 +3,7 @@
  *    Description: stage 5's gorilla (type 31) and its actions 26, 2C, 35
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,11 +15,9 @@
    fight at once, the others come in first, out of the enemy count. */
 void gorilla_setup(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = gorilla_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, gorilla_object_setup_ADDRESS);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	object->gorilla.vanishes = 1u;
@@ -77,7 +75,6 @@ void gorilla_entrance_setup(struct object *object)
 {
 	uint8_t action_step = 0;
 	uint16_t entrance = 0;
-	uint8_t step = 0;
 	uint16_t flags = 0, scaled_entrance_x = 0;
 
 	object->flags = 0x80u;
@@ -87,9 +84,8 @@ void gorilla_entrance_setup(struct object *object)
 	object->attributes = flags >> 8;
 	scaled_entrance_x = (uint8_t)flags << 4;
 	object->gorilla.entrance_x = scaled_entrance_x;
-	step = GORILLA_ENTRANCE(entrance)->step;
-	action_step = step;
-	if ((int8_t)step < 0)
+	action_step = GORILLA_ENTRANCE(entrance)->step;
+	if ((int8_t)action_step < 0)
 	{
 		action_step &= 0x7Fu;
 		object->flags = 4u;
@@ -246,20 +242,18 @@ void gorilla_punch_end(struct object *object)
    difficulty. */
 uint16_t gorilla_leap_take_off(struct object *object)
 {
-	uint16_t leap_speeds = 0;
 	uint16_t leap_speed = 0;
 
 	object->animation = 0x91u;
 	object->timer = 8u;
 	object->x_speed = 0x200;
-	leap_speeds = gorilla_leap_speeds_ADDRESS;
 	leap_speed = gorilla_leap_speeds[(int8_t)(ram.difficulty << 1) / 2];
 	object->z_speed = leap_speed;
 	face_target(object);
 	if ((object->attributes & 0x40u) != 0u)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
-	return leap_speeds;
+	return gorilla_leap_speeds_ADDRESS;
 }
 
 /* Pulls the gorilla down; 8 frames into the leap gives it its attacking hit box. */

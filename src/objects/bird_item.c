@@ -3,7 +3,7 @@
  *    Description: the bird that rises, flutters and turns into an object to pick up
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,27 +14,22 @@
 /* Sets the bird up under the floor, rising. */
 uint16_t bird_item_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = bird_item_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, bird_item_setup_ADDRESS);
 	object->z = 0xFF80u;
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
 	object->z_speed = 0xC0;
 	object->state++;
-	return setup;
+	return bird_item_setup_ADDRESS;
 }
 
 /* Rises until 0070 over the floor. */
 void bird_item_rise(struct object *object)
 {
-	uint16_t height = 0;
 	uint16_t z = 0;
 
 	z = object->z;
-	height = z;
-	if ((int16_t)z >= 0 && height >= 0x70u)
+	if ((int16_t)z >= 0 && z >= 0x70u)
 	{
 		object->z_speed = -0x100;
 		object->timer = 0x30u;

@@ -99,8 +99,8 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,322 of the
-      4,360 functions (99.1 %) and 99.9 % of the lines of code; what the others still keep is listed under "Reading
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,324 of the
+      4,360 functions (99.2 %) and 99.9 % of the lines of code; what the others still keep is listed under "Reading
       the C"
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
@@ -384,7 +384,7 @@ tools/check_native_sound.py, c_model.py   the sound engine against the original'
                           C of both in Python
 tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structure against the C from before that step,
                           and its types and the places of its fields, with no compiler
-tools/check_wide_sums.py  the sums the 053248 does in two steps with a carry, as the C's one sum, from random states
+tools/check_wide_sums.py  the sums and shifts the 053248 does in two steps with a carry, as the C's one, from random states
 tools/check_same_c.py     two versions of the game's C that should say the same: every function they write in two ways
                           run in both from random states (c_model.py), in either byte order, with no compiler
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
@@ -550,7 +550,8 @@ and a file's functions are in the order of their addresses. What the C uses besi
   routines that say the same.
 - **Sums.** The 053248 adds 16 bits at most: it moves a place (a word and its fraction, a byte) by its speed in two
   steps joined by the carry, and in the C that is one 32-bit sum (`moved_x`, a 16.8 value: `moved_x >> 8` is the
-  place). The scores, the clocks and the places in a table are decimal, two digits a byte: `bcd_add8` and
+  place). A shift of 16 bits it does a byte at a time, the bit between them in the carry, is one shift too
+  (`robot->x_speed >> 2`). The scores, the clocks and the places in a table are decimal, two digits a byte: `bcd_add8` and
   `bcd_add16` (`runtime/include/game/support.h`) add them, and adding 0x99 takes one away.
 - **Memory reached by a place.** A pointer the code moves has its type in `symbols.txt`: a record, a variable
   (`BYTE_VARIABLE(place)->value`), the program's data (`PICTURE_TILE(source)`) or a place of the board's memories,
@@ -596,17 +597,20 @@ and a file's functions are in the order of their addresses. What the C uses besi
 What the C keeps of the original's machine code, and why (`python tools/noise_report.py`):
 
 - One global variable, `leftover_y`, for what the routines carry in Y from one to a later one (above).
-- 1 parameter named after a register (`d`) and 2 flags' variables (`carry`) that only pass a
-  value along (`passed_registers`, `passed_flags`): what the register or the flag held between routines. The steps
-  of a mode and the objects' states run through tables of handlers, and a handler that does not use D, U or the
-  carry hands it on as it found it; the C hands them on as the original does.
+- 1 parameter named after a register (`d`) that only passes a value along (`passed_registers`): what the register held
+  between routines. The steps of a mode and the objects' states run through tables of handlers, and a handler that does
+  not use D or U hands it on as it found it; the C hands it on as the original does.
 - 31 results written back before an early return (`*p_d = d;`): a dispatcher hands back what the handler it ran
   left.
-- 38 flags' variables the code uses, nearly all of the 053248's: the carries of shifts, and of the three sums the original does by parts that are not one sum in
-  the C: the two axes of `layer_scroll_move`, which read the high byte of the move from a variable of its own after the
-  low part is stored, and `stage_7_boss_keep_in_y`, which subtracts the low part and then adds the high one.
-- 41 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
-  afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
+- No variable is a flag of the CPU (`flag_variables`, `passed_flags`: 0): what a routine answers in one has the name of what
+  it says, and the carries between the two bytes of a sum or a shift are gone. Two say more of the machine than of the
+  game, because the original does: `stage_7_boss_keep_in_y` subtracts the low part of a place and then adds the high one
+  with what the first borrowed (`borrow`), and the two bosses that blink out (`wrestler_blink_out`,
+  `stage_7_boss_blink_out`) put in the object's flags the carry their step's number left (`action_high_bit`).
+- 305 copies of a variable into another or of a table's address into a variable (`copies`): the start of a loop's
+  count or pointer, a value kept because the original changes the one it came from, and what a branch picks.
+- 39 partial writes of a variable, `x = (x & ~0xFFu) | y`: a byte written into a value whose other byte is read
+  afterwards (the 053248's A and B are the halves of D); 28 of them put a part of one value into another.
 - 26 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
 - 10 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the boot's and the
@@ -615,14 +619,14 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   memories by a place says what is there (148 calls: `put_tile`...) and the block instructions are 40 calls
   (`copy_bytes`...), both above; and there are 449 reads and writes of the board's devices through the bus
   (`io_write8`), with those of the variables at 3840-386F and 3C00 of the K052109's RAM among them.
-- 3,048 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 2,927 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 179 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); and 7 functions with a control variable
   (above).
 
-With nothing of all that, 4,293 of the 4,360 functions (98.5 %) and 99.8 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,322 (99.1 %) and
+With nothing of all that, 4,295 of the 4,360 functions (98.5 %) and 99.8 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,324 (99.2 %) and
 99.9 %.
 
 ## How the port works

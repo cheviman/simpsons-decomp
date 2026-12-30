@@ -3,7 +3,7 @@
  *    Description: the police car that drives into stage 1 and stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,20 +14,17 @@
 /* Runs the police car's reaction to a hit, by its substep. */
 uint16_t police_car_hit_steps(struct object *object)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = police_car_hit_step_handlers_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		police_car_hit(object);
-		return step_handlers;
+		return police_car_hit_step_handlers_ADDRESS;
 	case 1:
 		police_car_drive_off(object);
-		return step_handlers;
+		return police_car_hit_step_handlers_ADDRESS;
 	case 2:
 		police_car_hit_wait();
-		return step_handlers;
+		return police_car_hit_step_handlers_ADDRESS;
 	}
 	unreachable();
 }
@@ -35,10 +32,7 @@ uint16_t police_car_hit_steps(struct object *object)
 /* Plays sound 6300 and the car's hit animation. */
 void police_car_hit(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->animation = 0x85u;
 	object->action_step++;
 	police_car_hit_wait();
@@ -63,11 +57,10 @@ void police_car_drive_off(struct object *object)
 /* Sets the police car up by its spawn's state: its speed, the frames it drives and its kind. */
 uint16_t police_car_start(struct object *object)
 {
-	uint16_t police_car_arrival = 0, setup = 0;
+	uint16_t police_car_arrival = 0;
 	uint16_t x_speed = 0, frames = 0;
 
-	setup = police_car_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, police_car_setup_ADDRESS);
 	object->flags = 0x80u;
 	police_car_arrival = police_car_arrivals_ADDRESS + (int8_t)(object->parameter << 2);
 	x_speed = POLICE_CAR_ARRIVAL(police_car_arrival)->x_speed;
@@ -180,11 +173,10 @@ struct object *police_car_driving_off(struct object *object, struct object *hitt
    present. */
 uint16_t police_car_door_start(struct object *object)
 {
-	uint16_t police_car_door = 0, setup = 0;
+	uint16_t police_car_door = 0;
 	uint16_t trigger_at_x = 0, wait = 0;
 
-	setup = police_car_door_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, police_car_door_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	police_car_door = police_car_doors_ADDRESS + (int8_t)(object->parameter << 2);
@@ -223,7 +215,6 @@ uint16_t police_car_door_open(struct object *object, uint16_t states)
 	uint16_t ignored16 = 0, release = 0;
 	struct object *released = NULL;
 	uint8_t timer = 0;
-	uint16_t release_record = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -235,9 +226,8 @@ uint16_t police_car_door_open(struct object *object, uint16_t states)
 	release = police_car_door_lists[(int8_t)(object->parameter << 1) / 2];
 	for (;;)
 	{
-		release_record = release;
-		release = release_record + 1u;
-		player_threshold = CAR_DOOR_RELEASE(release_record)->players;
+		player_threshold = CAR_DOOR_RELEASE(release)->players;
+		release++;
 		if (player_threshold == 0x7Fu)
 			break;
 		if (player_threshold < ram.stage_player_count)
@@ -254,11 +244,8 @@ uint16_t police_car_door_open(struct object *object, uint16_t states)
 /* When the door's animation ends, takes it away with sound 2200. */
 void police_car_door_vanish(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->flags = 0u;
-	command = 0x2200u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2200u);
 }

@@ -3,7 +3,7 @@
  *    Description: the kind 87 character of stage 1 and its device
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,13 +14,10 @@
 /* Sets up the device. */
 uint16_t woman_in_apron_device_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = woman_in_apron_device_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, woman_in_apron_device_setup_ADDRESS);
 	object->attributes = 0u;
 	object->state++;
-	return setup;
+	return woman_in_apron_device_setup_ADDRESS;
 }
 
 /* Checks every 16 frames whether a player hit the device, and then calls its keeper over. */
@@ -48,15 +45,12 @@ void woman_in_apron_device_idle(void)
 /* Worked by its keeper: strikes (sound 6000), harder every other time. */
 void woman_in_apron_device_strike(struct object *object)
 {
-	uint16_t command = 0;
-
 	leftover_y = woman_in_apron_device_strike_box_ADDRESS;
 	vector_set_hit_box(object);
 	object->woman_in_apron_device.strike_frames--;
 	if (object->woman_in_apron_device.strike_frames & 1u)
 		object->attack = 8u;
-	command = 0x6000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6000u);
 	object->animation = 0x87u;
 	object->state++;
 }
@@ -111,12 +105,11 @@ void woman_in_apron_device_rest(struct object *object)
 uint16_t woman_in_apron_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, setup = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *child = OBJECT(0u);
 	uint16_t screen_x = 0, world_x = 0, home_x = 0, old_y = 0, new_y = 0;
 
-	setup = woman_in_apron_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, woman_in_apron_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	screen_x = object->x;
@@ -206,13 +199,12 @@ uint16_t woman_in_apron_run_to_device(struct object *object)
 uint16_t woman_in_apron_reach_device(struct object *object)
 {
 	struct object *device = NULL;
-	uint16_t own_x = 0, x_difference = 0, signed_x_difference = 0, x_distance = 0;
+	uint16_t own_x = 0, x_difference = 0, x_distance = 0;
 
 	device = OBJECT(object->woman_in_apron.device);
 	own_x = object->x;
 	x_difference = own_x - device->x;
-	signed_x_difference = x_difference;
-	x_distance = signed_x_difference >> 15 ? 0u - signed_x_difference : signed_x_difference;
+	x_distance = x_difference >> 15 ? 0u - x_difference : x_difference;
 	if (x_distance < 4u)
 	{
 		object->x_speed = 0;

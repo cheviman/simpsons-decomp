@@ -3,7 +3,7 @@
  *    Description: the game's rank (direct page 61) and the HURRY UP's timer
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,8 +14,6 @@
 /* Works out the game's rank (at most 1F) from its terms, each frame of play */
 void rank_update(void)
 {
-	uint8_t start_rank = 0;
-
 	ram.rank = 0u;
 	rank_count_frame();
 	rank_add_base();
@@ -25,9 +23,8 @@ void rank_update(void)
 	rank_check_frame_limit();
 	set_spawn_level();
 	hurry_up_timer();
-	start_rank = 0x1Fu;
 	if (ram.rank > 0x1Fu)
-		ram.rank = start_rank;
+		ram.rank = 0x1Fu;
 }
 
 /* Counts the frames toward the rank's next time step */
@@ -59,7 +56,6 @@ void rank_add_players(void)
 /* Raises the time step (up to 5) each time the scene's time passes, and adds it */
 void rank_add_time_step(void)
 {
-	uint8_t time_step = 0;
 	uint16_t scene_frames = 0;
 
 	scene_frames = ram.rank_frames;
@@ -69,9 +65,8 @@ void rank_add_time_step(void)
 		return;
 	}
 	ram.rank_time_step++;
-	time_step = 5u;
 	if (ram.rank_time_step > 5u)
-		ram.rank_time_step = time_step;
+		ram.rank_time_step = 5u;
 	ram.rank_frames = 0u;
 	ram.rank += ram.rank_time_step;
 }
@@ -94,7 +89,6 @@ void rank_check_frame_limit(void)
 void hurry_up_timer(void)
 {
 	uint32_t slot_found = 0;
-	uint8_t list_number = 0;
 	struct object *hurry_object = OBJECT(0u);
 	uint16_t old_hurry_frames = 0, new_hurry_frames = 0, hurry_frames = 0;
 
@@ -116,8 +110,7 @@ void hurry_up_timer(void)
 	hurry_frames = ram.hurry_up_frames;
 	if (hurry_frames < 0x100u)
 		return;
-	list_number = 2u;
-	vector_find_free_slot(list_number, &hurry_object, &slot_found);
+	vector_find_free_slot(2u, &hurry_object, &slot_found);
 	ram.hurry_up_object = ADDRESS(hurry_object);
 	ram.hurry_up_out = 1u;
 	hurry_object->type = 8;

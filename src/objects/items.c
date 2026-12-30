@@ -3,7 +3,7 @@
  *    Description: the items and the food lying in the stages, and who brings them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -39,13 +39,12 @@ void item_taken(struct object *object)
 uint16_t food_jump_out_start(struct object *object)
 {
 	uint8_t half_roll = 0;
-	uint16_t chosen_move = 0, setup = 0;
+	uint16_t chosen_move = 0;
 	struct object *source = NULL;
 	uint8_t roll = 0;
 	uint16_t animation_and_hit = 0, move_gravity = 0, move_x_speed = 0, move_z_speed = 0, source_x = 0;
 
-	setup = food_jump_out_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, food_jump_out_setup_ADDRESS);
 	object->flags = 0x80u;
 	chosen_move = ((FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((object->parameter & 3u) << 1) - 0x8u)->animation << 8) | FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((object->parameter & 3u) << 1) - 0x8u)->hit_kind);
 	animation_and_hit = ((FOOD_MOVE(chosen_move)->animation << 8) | FOOD_MOVE(chosen_move)->hit_kind);
@@ -131,10 +130,9 @@ void food_jump_out_vanish(struct object *object)
 /* Sets up a piece of food: its animation and hit kind by its spawn's state. */
 uint16_t food_start(struct object *object)
 {
-	uint16_t hit_kinds = 0, setup = 0;
+	uint16_t hit_kinds = 0;
 
-	setup = food_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, food_setup_ADDRESS);
 	hit_kinds = food_set_hit_kind(object);
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
@@ -152,22 +150,16 @@ void food_lie(void)
 /* Gives the food the hit kind of its animation (what touching it does). */
 uint16_t food_set_hit_kind(struct object *object)
 {
-	uint16_t hit_kinds = 0;
-
-	hit_kinds = food_hit_kinds_ADDRESS;
 	object->attack = food_hit_kinds[(object->parameter & 0x7Fu) >> 1];
-	return hit_kinds;
+	return food_hit_kinds_ADDRESS;
 }
 
 /* Eaten: pops up with sound 2401. */
 void food_eaten(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->attributes &= 0xBFu;
 	object->flags = 0x80u;
-	command = 0x2401u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2401u);
 	object->x_speed = 0;
 	object->y_speed = -0x80;
 	object->z_speed = 0x300;
@@ -212,17 +204,14 @@ void food_eaten_vanish(struct object *object)
 /* Sets up dropped food with the animation its spawn's state gives. */
 uint16_t dropped_food_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = food_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, food_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x10u;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
 	object->animation = object->parameter | 0x80u;
 	object->state++;
-	return setup;
+	return food_setup_ADDRESS;
 }
 
 /* Sets up the kind A5 character walking in from the right, with a partner when more than 2 players are
@@ -230,23 +219,20 @@ uint16_t dropped_food_start(struct object *object)
 uint16_t girl_with_food_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint8_t partner_number = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, setup = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *partner_or_hit_kinds = NULL;
 	uint8_t parameter = 0;
 
-	setup = girl_with_food_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, girl_with_food_setup_ADDRESS);
 	partner_or_hit_kinds = OBJECT(food_set_hit_kind(object));
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	ram.girl_with_food_drop_count = 0u;
 	ram.girl_with_food_leave_count = 0u;
 	object->girl_with_food.food_dropped = 0u;
 	parameter = object->parameter;
-	partner_number = parameter;
 	if ((int8_t)parameter >= 0 && ram.stage_player_count > 2u)
 	{
-		leftover_y = girl_with_food_partners[partner_number & 3u];
+		leftover_y = girl_with_food_partners[parameter & 3u];
 		vector_spawn_child(object, &ignored16, &partner_or_hit_kinds, &ignored16_2, &slot_found);
 	}
 	object->animation = (object->parameter << 1) | 0x80u;
@@ -369,15 +355,12 @@ void girl_with_food_wait(struct object *object)
 /* Sets up the kind A9 character walking in from the right. */
 uint16_t sideshow_bob_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = sideshow_bob_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, sideshow_bob_setup_ADDRESS);
 	object->x_speed = -0x100;
 	object->timer = 0x40u;
 	object->state++;
 	face_movement(object);
-	return setup;
+	return sideshow_bob_setup_ADDRESS;
 }
 
 /* Walks in for 64 frames and stops. */
@@ -553,30 +536,23 @@ void item_carrier_pause_end(struct object *object)
 /* Sets up the item a carrier puts down, with the kind its spawn's state picks. */
 uint16_t carried_item_start(struct object *object)
 {
-	uint16_t kinds = 0, setup = 0;
-
-	setup = carried_item_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, carried_item_setup_ADDRESS);
 	object->animation = 0x80u;
-	kinds = carried_item_kinds_ADDRESS;
 	object->kind = carried_item_kinds[(int8_t)(object->parameter)];
 	object->flags = 0x80u;
 	object->zoom_x = 0x40u;
 	object->zoom_y = 0x40u;
 	object->state++;
-	return kinds;
+	return carried_item_kinds_ADDRESS;
 }
 
 /* Pops up with sound 2401, then shrinks and vanishes like eaten food. */
 void carried_item_pop(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->animation = (object->animation + 1u) | 0x80u;
 	object->attributes &= 0xBFu;
 	object->flags = 0x80u;
-	command = 0x2401u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2401u);
 	object->x_speed = 0;
 	object->y_speed = -0x80;
 	object->z_speed = 0x100;

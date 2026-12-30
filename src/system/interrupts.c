@@ -3,7 +3,7 @@
  *    Description: the IRQ's handler (the K052109's, at VBLANK: the inputs, the coin counters, the jobs) and the FIRQ's (the sprite DMA's)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,12 +18,11 @@
 void irq_handler(void)
 {
 	uint32_t coin_dropped = 0;
-	uint8_t coin_bit = 0, control = 0, output = 0, scroll_fraction_kept = 0, scroll_fraction_left = 0, sprite_control = 0;
-	uint16_t controls = 0, controls_port = 0, port = 0, queue_place = 0, request = 0, slot = 0;
+	uint8_t control = 0, output = 0, scroll_fraction_left = 0, sprite_control = 0;
+	uint16_t controls = 0, controls_port = 0, port = 0, queue_place = 0, slot = 0;
 	uint8_t saved_board_control = 0;
 	uint8_t coin_port = 0, mode_before_firq = 0, test_inputs = 0, sound_irq_read = 0, watchdog_read = 0;
 	uint16_t sound_command = 0, layer_a_x = 0, layer_a_chip_x = 0, layer_a_x_swapped = 0, layer_b_x = 0, layer_b_chip_x = 0, layer_b_x_swapped = 0, kept_layer_a_x = 0, kept_layer_a_y = 0, kept_layer_b_x = 0, kept_layer_b_y = 0, camera_x_low = 0, camera_y_low = 0, cemetery_scroll_low = 0;
-	struct queued_sound *sound_slot_place = NULL;
 
 	disable_irq();
 	io_write8(tile_chip_irq_control, 0xFBu);
@@ -86,15 +85,13 @@ void irq_handler(void)
 				}
 			}
 		}
-		coin_bit = 1u;
-		coin_dropped = coin_inserted(coin_bit);
+		coin_dropped = coin_inserted(1u);
 		if (coin_dropped)
 		{
 			slot = ADDRESS(&ram.slot_credits);
 			add_coin(COIN_SLOT(slot));
 		}
-		coin_bit = 2u;
-		coin_dropped = coin_inserted(coin_bit);
+		coin_dropped = coin_inserted(2u);
 		if (coin_dropped)
 		{
 			slot = ADDRESS(&ram.slot_2_credits);
@@ -102,15 +99,13 @@ void irq_handler(void)
 		}
 		if (ram.four_coin_slots != 0u)
 		{
-			coin_bit = 4u;
-			coin_dropped = coin_inserted(coin_bit);
+			coin_dropped = coin_inserted(4u);
 			if (coin_dropped)
 			{
 				slot = ADDRESS(&ram.slot_3_credits);
 				add_coin(COIN_SLOT(slot));
 			}
-			coin_bit = 8u;
-			coin_dropped = coin_inserted(coin_bit);
+			coin_dropped = coin_inserted(8u);
 			if (coin_dropped)
 			{
 				slot = ADDRESS(&ram.slot_4_credits);
@@ -121,8 +116,7 @@ void irq_handler(void)
 		if ((test_inputs & 1u) == 0u)
 		{
 			ram.palette_request_kind = 3u;
-			request = 0u;
-			palette_request(slot, request);
+			palette_request(slot, 0u);
 			ram.in_attract = 0u;
 			ram.game_mode = 0u;
 			ram.mode_step = 0u;
@@ -133,9 +127,8 @@ void irq_handler(void)
 	queue_place = ram.sound_queue_read;
 	if (queue_place != ram.sound_queue_write)
 	{
-		sound_slot_place = QUEUED_SOUND(queue_place);
-		queue_place = ADDRESS(sound_slot_place) + 2u;
-		sound_command = sound_slot_place->command;
+		sound_command = QUEUED_SOUND(queue_place)->command;
+		queue_place += 2u;
 		io_write16(sound_command_port, sound_command);
 		sound_irq_read = io_read8(sound_irq_port);
 		if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
@@ -144,9 +137,8 @@ void irq_handler(void)
 	}
 	if (ram.irq_busy != 0u)
 	{
-		control = saved_board_control;
-		ram.board_control = control;
-		io_write8(board_control_register, control);
+		ram.board_control = saved_board_control;
+		io_write8(board_control_register, saved_board_control);
 		return;
 	}
 	ram.frame_count++;
@@ -154,8 +146,7 @@ void irq_handler(void)
 	watchdog_read = io_read8(watchdog_port);
 	run_palette_jobs();
 	port = player_1_input_port;
-	controls = ADDRESS(&ram.player_controls);
-	read_controls(controls, port);
+	read_controls(ADDRESS(&ram.player_controls), port);
 	port = player_2_input_port;
 	controls = ADDRESS(&ram.player_controls) + 0x4u;
 	read_controls(controls, port);
@@ -200,11 +191,10 @@ void irq_handler(void)
 	{
 	} while (ram.dma_pending != 0u);
 	ram.dma_pending = 1u;
-	scroll_fraction_kept = scroll_fraction_left;
 	switch (ram.game_mode & 0x7Fu)
 	{
 	case 0:
-		test_mode(scroll_fraction_kept);
+		test_mode(scroll_fraction_left);
 		break;
 	case 1:
 		attract(controls_port);
@@ -215,9 +205,8 @@ void irq_handler(void)
 	}
 	draw_scrolled_layer_edges();
 	update_sprites();
-	control = saved_board_control;
-	ram.board_control = control;
-	io_write8(board_control_register, control);
+	ram.board_control = saved_board_control;
+	io_write8(board_control_register, saved_board_control);
 	enable_firq();
 	take_interrupts();
 	control = ram.board_control | 4u;
@@ -258,12 +247,8 @@ void test_mode_start(void)
 /* Runs a frame of bank 2F's test mode. */
 void test_mode_run(uint8_t scroll_fraction_left)
 {
-	uint8_t saved_b = 0;
-
-	saved_b = scroll_fraction_left;
 	ram.window_bank = 0x2Fu;
 	set_lines(ram.window_bank);
-	scroll_fraction_left = saved_b;
 	test_run_page(scroll_fraction_left);
 }
 

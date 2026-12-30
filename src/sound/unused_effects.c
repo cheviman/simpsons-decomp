@@ -3,7 +3,7 @@
  *    Description: a group of four FM effects no command reaches (unused_effect_group)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the Z80 sound program decompiled into C by
@@ -15,26 +15,19 @@
    noise on at frequency 0, and keys on pitch 800: 32 steps of 16 passes (unused_effect_3c_slide). */
 void unused_effect_3c(uint16_t channel)
 {
-	uint8_t noise_frequency = 0;
-	uint16_t handler = 0, patch = 0, pitch = 0;
-
 	z80_block(27);
-	patch = unused_effect_3c_patch_ADDRESS;
-	load_patch(patch, channel);
+	load_patch(unused_effect_3c_patch_ADDRESS, channel);
 	z80_block(43);
-	noise_frequency = 0u;
 	CHANNEL(channel)->unused_effect_3c.noise_frequency = 0u;
-	noise_on(channel, noise_frequency);
+	noise_on(channel, 0u);
 	z80_block(65);
-	pitch = 0x800u;
 	CHANNEL(channel)->pitch = 0x800u;
-	set_pitch(pitch, channel);
+	set_pitch(0x800u, channel);
 	z80_block(17);
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->count = 0x10u;
-	handler = unused_effect_3c_slide_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(unused_effect_3c_slide_ADDRESS, channel);
 }
 
 /* The pitch a 16th of a semitone higher each pass, 2 semitones higher while the noise's frequency is
@@ -80,22 +73,16 @@ void unused_effect_3c_slide(uint16_t channel)
    noise on at frequency 0A, and keys on at the pitch the channel has: unused_effect_3d_lower_noise. */
 void unused_effect_3d(uint16_t channel)
 {
-	uint8_t noise_frequency = 0;
-	uint16_t handler = 0, patch = 0;
-
 	z80_block(27);
-	patch = unused_effect_3d_patch_ADDRESS;
-	load_patch(patch, channel);
+	load_patch(unused_effect_3d_patch_ADDRESS, channel);
 	z80_block(43);
-	noise_frequency = 0xAu;
 	CHANNEL(channel)->unused_effect_3d.noise_frequency = 0xAu;
-	noise_on(channel, noise_frequency);
+	noise_on(channel, 0xAu);
 	z80_block(17);
 	key_on(channel);
 	z80_block(39);
 	CHANNEL(channel)->count = 0x10u;
-	handler = unused_effect_3d_lower_noise_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(unused_effect_3d_lower_noise_ADDRESS, channel);
 }
 
 /* Every 16 passes the noise's frequency one lower (noise_on); stop_channel when it reaches 0. */
@@ -131,21 +118,15 @@ void unused_effect_3d_lower_noise(uint16_t channel)
    (unused_effect_3e_end). */
 void unused_effect_3e(uint16_t channel)
 {
-	uint8_t noise_frequency = 0;
-	uint16_t handler = 0, patch = 0;
-
 	z80_block(27);
-	patch = unused_effect_3e_patch_ADDRESS;
-	load_patch(patch, channel);
+	load_patch(unused_effect_3e_patch_ADDRESS, channel);
 	z80_block(24);
-	noise_frequency = 0x12u;
-	noise_on(channel, noise_frequency);
+	noise_on(channel, 0x12u);
 	z80_block(17);
 	key_on(channel);
 	z80_block(68);
 	CHANNEL(channel)->unused_effect_3e.passes = 0x400u;
-	handler = unused_effect_3e_end_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(unused_effect_3e_end_ADDRESS, channel);
 }
 
 /* Counts down the 1024 passes, then stop_channel. */
@@ -173,28 +154,21 @@ void unused_effect_3e_end(uint16_t channel)
    channel has, for 5632 passes (unused_effect_3f_step). */
 void unused_effect_3f(uint16_t channel)
 {
-	uint8_t noise_frequency = 0;
-	uint16_t handler = 0, patch = 0;
-
 	z80_block(27);
-	patch = unused_effect_3f_patch_ADDRESS;
-	load_patch(patch, channel);
+	load_patch(unused_effect_3f_patch_ADDRESS, channel);
 	z80_block(24);
-	noise_frequency = 0x1Fu;
-	noise_on(channel, noise_frequency);
+	noise_on(channel, 0x1Fu);
 	z80_block(17);
 	key_on(channel);
 	z80_block(68);
 	CHANNEL(channel)->unused_effect_3f.passes = fm_effect_12_patch_ADDRESS + 0x9u;
-	handler = unused_effect_3f_step_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(unused_effect_3f_step_ADDRESS, channel);
 }
 
 /* After the 5632 passes (unused_effect_3f_update), key off and 512 passes of unused_effect_3f_end. */
 void unused_effect_3f_step(uint16_t channel)
 {
 	uint32_t passes_ran_out = 0;
-	uint16_t handler = 0;
 
 	z80_block(17);
 	passes_ran_out = unused_effect_3f_update(channel);
@@ -208,8 +182,7 @@ void unused_effect_3f_step(uint16_t channel)
 	key_off(channel);
 	z80_block(68);
 	CHANNEL(channel)->unused_effect_3f.passes = 0x200u;
-	handler = unused_effect_3f_end_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(unused_effect_3f_end_ADDRESS, channel);
 }
 
 /* Counts down the 512 passes (unused_effect_3f_update), then stop_channel. */

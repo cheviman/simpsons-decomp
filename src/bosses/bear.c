@@ -3,7 +3,7 @@
  *    Description: stage 5's boss (type 20, kind A2) and its cage's parts
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,31 +14,25 @@
 /* Runs the bear, stage 5's boss: shows its gauge and runs its state */
 struct object *bear(struct object *object, struct object *enemy_handlers)
 {
-	uint8_t gauge_number = 0;
-	uint16_t piece_health_by_players = 0, states = 0;
-
-	piece_health_by_players = bear_gauge_healths_ADDRESS;
-	gauge_number = 3u;
-	stage_boss_set_gauge(object, piece_health_by_players, gauge_number);
-	states = bear_states_ADDRESS;
+	stage_boss_set_gauge(object, bear_gauge_healths_ADDRESS, 3u);
 	switch (object->bear.phase & 0x7Fu)
 	{
 	case 0:
 		bear_start(object);
 		return object;
 	case 1:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_wait_entrance(object);
 		return object;
 	case 2:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_stir(object);
 		return object;
 	case 3:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		return bear_break_out(object);
 	case 4:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_step_out(object);
 		return object;
 	case 5:
@@ -64,19 +58,19 @@ struct object *bear(struct object *object, struct object *enemy_handlers)
 		bear_recover(object);
 		return object;
 	case 0xC:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_knocked_down(object);
 		return object;
 	case 0xD:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_change(object);
 		return object;
 	case 0xE:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_changed(object);
 		return object;
 	case 0xF:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_long_get_up(object);
 		return object;
 	case 0x10:
@@ -86,7 +80,7 @@ struct object *bear(struct object *object, struct object *enemy_handlers)
 		bear_attack_wait(object, enemy_handlers);
 		return object;
 	case 0x13:
-		leftover_y = states;
+		leftover_y = bear_states_ADDRESS;
 		bear_defeated(object);
 		return object;
 	}
@@ -96,7 +90,6 @@ struct object *bear(struct object *object, struct object *enemy_handlers)
 /* A part of the bear's cage: shakes while the bear stirs, flies off as it breaks out */
 void bear_part(struct object *object)
 {
-	uint8_t phase = 0;
 	uint16_t part_flight = 0, z = 0, z_speed = 0;
 	uint8_t parts_phase = 0;
 	uint16_t rebound_speed = 0, next_z_speed = 0, part_y = 0, flight_record = 0, speed_x = 0;
@@ -125,12 +118,11 @@ void bear_part(struct object *object)
 		return;
 	}
 	parts_phase = ram.object_group_count;
-	phase = parts_phase;
 	if (parts_phase == 0u)
 		return;
-	if (phase != 1u)
+	if (parts_phase != 1u)
 	{
-		object->bear_part.phase = phase;
+		object->bear_part.phase = parts_phase;
 		flight_record = bear_part_flights_ADDRESS + (int8_t)(object->bear_part.number << 2);
 		speed_x = PART_FLIGHT(flight_record)->speed_x;
 		object->x_speed = speed_x;
@@ -153,9 +145,8 @@ void bear_part(struct object *object)
 uint16_t bear_boulder(struct object *object, uint16_t damage)
 {
 	uint8_t flags = 0;
-	uint16_t command = 0, word = 0;
+	uint16_t word = 0;
 	struct object *object_2 = NULL;
-	uint16_t saved_z_speed_2 = 0, saved_z_speed = 0;
 	uint16_t first_x = 0, first_y = 0, rebound_twice = 0, rebound_thrice = 0, floor_y = 0, next_z_speed = 0;
 
 	if (object->flags == 4u)
@@ -196,10 +187,7 @@ uint16_t bear_boulder(struct object *object, uint16_t damage)
 	{
 		if ((int16_t)word < -0x110)
 		{
-			saved_z_speed = word;
-			command = 0x6500u;
-			vector_queue_sound(command);
-			word = saved_z_speed;
+			vector_queue_sound(0x6500u);
 			leftover_y = 0xFE80u;
 			object->y_speed = -0x180;
 		}
@@ -208,9 +196,8 @@ uint16_t bear_boulder(struct object *object, uint16_t damage)
 		ram.boulder_bounce_speed = word;
 		rebound_twice = word + ram.boulder_bounce_speed;
 		rebound_thrice = rebound_twice + ram.boulder_bounce_speed;
-		saved_z_speed_2 = (int16_t)rebound_thrice >> 2;
+		word = (int16_t)rebound_thrice >> 2;
 		floor_y = 0x98u + ram.camera_y;
-		word = saved_z_speed_2;
 		if ((int16_t)object->y <= (int16_t)floor_y)
 		{
 			object->z_speed = 0;
@@ -268,15 +255,12 @@ uint16_t bear_boulder(struct object *object, uint16_t damage)
 /* The effect shown as the beaten bear changes */
 void bear_change_effect(struct object *object)
 {
-	uint16_t command = 0;
-
 	if (object->flags == 4u)
 	{
 		object->flags = 0x80u;
 		object->kind = 0x90u;
 		object->animation = 0x91u;
-		command = 0x6C00u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x6C00u);
 		return;
 	}
 	if (object->animation_flags & 1u)
@@ -320,7 +304,6 @@ void bear_put_parts(struct object *object)
 	uint32_t slot_found = 0;
 	uint16_t child_record = 0, ignored16 = 0, ignored16_2 = 0, place = 0;
 	struct object *part = OBJECT(0u);
-	uint16_t saved_child_record = 0;
 	uint8_t parts_left = 0;
 	uint16_t offset_record = 0, offset_dx = 0, offset_dy = 0, dz_at = 0, offset_dz = 0;
 
@@ -329,7 +312,6 @@ void bear_put_parts(struct object *object)
 		child_record = leftover_y;
 		if ((int8_t)ram.cage_part_number >= 0xB)
 			break;
-		saved_child_record = child_record;
 		vector_spawn_child(object, &ignored16, &part, &ignored16_2, &slot_found);
 		if (slot_found)
 		{
@@ -353,7 +335,7 @@ void bear_put_parts(struct object *object)
 			part->bear_part.number = ram.cage_part_number;
 			ram.cage_part_number++;
 		}
-		leftover_y = saved_child_record;
+		leftover_y = child_record;
 		parts_left = ram.cage_parts_left;
 		ram.cage_parts_left = parts_left - 1u;
 	} while (parts_left != 1u);
@@ -362,26 +344,18 @@ void bear_put_parts(struct object *object)
 /* Waits for the stage to let it in, then stirs */
 void bear_wait_entrance(struct object *object)
 {
-	uint8_t animation_number = 0;
-	uint16_t command = 0, state_wait = 0;
-
 	if (ram.stage_scrolls_on != 0u)
 		return;
-	command = 0xFD00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0xFD00u);
 	object->enemy_class = 0;
 	object->entrance_pending = 0u;
 	leftover_y = 0x23Cu;
-	animation_number = 0x8Au;
-	state_wait = 0x23Cu;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0x23Cu, 0x8Au);
 }
 
 /* Shakes its cage, then starts breaking out */
 void bear_stir(struct object *object)
 {
-	uint8_t animation_number = 0;
-	uint16_t state_wait = 0;
 	uint8_t wait = 0;
 
 	wait = object->bear.wait;
@@ -390,9 +364,7 @@ void bear_stir(struct object *object)
 	{
 		ram.object_group_count = 1u;
 		leftover_y = 0x3FAu;
-		animation_number = 0x8Au;
-		state_wait = 0x3FAu;
-		stage_boss_set_state(object, state_wait, animation_number);
+		stage_boss_set_state(object, 0x3FAu, 0x8Au);
 		return;
 	}
 }
@@ -400,11 +372,9 @@ void bear_stir(struct object *object)
 /* Breaks out of its cage: the parts shake, then fly; its tiles are cleared */
 struct object *bear_break_out(struct object *object)
 {
-	uint8_t animation_number = 0, control = 0, parts_phase = 0, wait_left = 0;
-	uint16_t cell_place = 0, command = 0, ignored16 = 0, row_start = 0, state_wait = 0;
+	uint8_t control = 0, parts_phase = 0, wait_left = 0;
+	uint16_t cell_place = 0, ignored16 = 0, row_start = 0;
 	uint8_t saved_place_low = 0, saved_place_high = 0;
-	uint16_t floor_row = 0;
-	struct object *saved_bear = NULL;
 	uint8_t wait = 0;
 	uint16_t bear_y = 0, lowered_y = 0;
 
@@ -412,9 +382,7 @@ struct object *bear_break_out(struct object *object)
 	object->bear.wait = wait - 1u;
 	if (wait == 1u)
 	{
-		state_wait = 0x428u;
-		animation_number = 0x80u;
-		stage_boss_set_state(object, state_wait, animation_number);
+		stage_boss_set_state(object, 0x428u, 0x80u);
 		object->x_speed = -0x100;
 		object->y_speed = -0x100;
 		leftover_y = 0xFF00u;
@@ -440,10 +408,7 @@ struct object *bear_break_out(struct object *object)
 	saved_place_high = cell_place >> 8;
 	saved_place_low = (uint8_t)cell_place;
 	row_start = (saved_place_high << 8) | (saved_place_low & io_read8(0xC0u));
-	saved_bear = object;
-	floor_row = row_start;
-	fill_bytes(floor_row, 0u, 0x100u);
-	object = saved_bear;
+	fill_bytes(row_start, 0u, 0x100u);
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
@@ -451,38 +416,27 @@ struct object *bear_break_out(struct object *object)
 	bear_y = object->y;
 	lowered_y = bear_y + 0x10u;
 	object->y = lowered_y;
-	command = 0x7000u;
-	vector_queue_sound(command);
-	parts_phase = 2u;
-	ram.object_group_count = parts_phase;
+	vector_queue_sound(0x7000u);
+	ram.object_group_count = 2u;
 	return object;
 }
 
 /* Steps out with a roar and takes its hit box */
 void bear_step_out(struct object *object)
 {
-	uint8_t animation_number = 0;
-	uint16_t box = 0, command = 0, state_wait = 0;
 	uint8_t wait = 0;
 
 	ram.boss_arrived = 0u;
 	if (object->bear.wait == 0x26u)
-	{
-		command = 0x3F37u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x3F37u);
 	wait = object->bear.wait;
 	object->bear.wait = wait - 1u;
 	if (wait != 1u)
 		return;
-	box = bear_box_ADDRESS;
-	stage_boss_set_hit_box(object, box);
-	command = 0x7400u;
-	vector_queue_sound(command);
+	stage_boss_set_hit_box(object, bear_box_ADDRESS);
+	vector_queue_sound(0x7400u);
 	leftover_y = 0x53Cu;
-	animation_number = 0x89u;
-	state_wait = 0x53Cu;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0x53Cu, 0x89u);
 }
 
 /* Waits out its roar, then turns to a player */
@@ -503,27 +457,17 @@ void bear_roar(struct object *object, struct object *object_2)
 /* Takes state 6 facing the nearest player */
 void bear_turn_to_player(struct object *object)
 {
-	uint16_t state_wait = 0;
-
-	state_wait = 0x610u;
-	bear_face_player(object, state_wait);
+	bear_face_player(object, 0x610u);
 }
 
 /* Takes the state in Y facing the nearest player, hurtable */
 void bear_face_player(struct object *object, uint16_t state_wait)
 {
 	uint32_t player_down = 0;
-	uint8_t animation_number = 0;
-	uint16_t box = 0, command = 0;
 	struct object *chase_target = NULL;
-	uint16_t saved_state_wait = 0;
 
-	saved_state_wait = state_wait;
-	box = bear_box_ADDRESS;
-	stage_boss_set_hit_box(object, box);
-	state_wait = saved_state_wait;
-	animation_number = 0x89u;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_hit_box(object, bear_box_ADDRESS);
+	stage_boss_set_state(object, state_wait, 0x89u);
 	chase_target = vector_choose_nearest_player(object);
 	object->bear.chase_target = ADDRESS(chase_target);
 	stage_boss_unshield(object);
@@ -539,21 +483,16 @@ void bear_face_player(struct object *object, uint16_t state_wait)
 		return;
 	}
 	object->bear.charged++;
-	command = 0x7400u;
-	vector_queue_sound(command);
-	state_wait = 0x53Cu;
-	animation_number = 0x8Au;
-	stage_boss_set_state(object, state_wait, animation_number);
+	vector_queue_sound(0x7400u);
+	stage_boss_set_state(object, 0x53Cu, 0x8Au);
 	bear_check_hit(object, chase_target);
 }
 
 /* Picks its target, at random or the nearest player, and walks */
 void bear_choose_target(struct object *object, struct object *object_2)
 {
-	uint8_t animation_number = 0, roll = 0;
-	uint16_t state_wait = 0;
+	uint8_t roll = 0;
 	struct object *chosen_target = NULL;
-	uint16_t chosen_player = 0;
 	uint8_t wait = 0;
 	uint16_t player_offset = 0;
 
@@ -568,22 +507,17 @@ void bear_choose_target(struct object *object, struct object *object_2)
 	if ((roll & 8u) == 0u)
 	{
 		player_offset = (roll & 3u) * 0xC0u;
-		chosen_player = player_offset + ADDRESS(OBJECT_NUMBER(0));
-		chosen_target = OBJECT(chosen_player);
+		chosen_target = OBJECT(player_offset + ADDRESS(OBJECT_NUMBER(0)));
 		if (chosen_target->flags == 0u)
 			chosen_target = vector_choose_nearest_player(object);
 		object->bear.chase_target = ADDRESS(chosen_target);
-		state_wait = 0x700u;
-		animation_number = 0x80u;
-		stage_boss_set_state(object, state_wait, animation_number);
+		stage_boss_set_state(object, 0x700u, 0x80u);
 		bear_move(object, chosen_target);
 		return;
 	}
 	chosen_target = vector_choose_nearest_player(object);
 	object->bear.chase_target = ADDRESS(chosen_target);
-	state_wait = 0x700u;
-	animation_number = 0x80u;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0x700u, 0x80u);
 	bear_move(object, chosen_target);
 }
 
@@ -591,33 +525,32 @@ void bear_choose_target(struct object *object, struct object *object_2)
 void bear_walk(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
-	uint32_t carry = 0;
-	uint8_t animation_number = 0, direction = 0, facing = 0, offset = 0;
-	uint16_t command = 0, direction_word = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, object_2 = 0, playing_bits = 0, speeds_by_rank = 0, state_wait = 0;
+	uint32_t player_near = 0, player_off_floor = 0, slot_found = 0;
+	uint8_t direction = 0, facing = 0, offset = 0;
+	uint16_t direction_word = 0, ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, playing_bits = 0, state_wait = 0;
 	struct object *player = NULL, *target = NULL;
-	uint8_t attack_state = 0, attack_wait = 0;
+	uint8_t attack_wait = 0;
 	uint16_t boulder_roll = 0;
 
 	if ((object->animation_flags & 2u) != 0u)
 	{
 		ram.screen_shake_on = 1u;
 		ram.screen_shake_kind = 2u;
-		command = 0x7500u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x7500u);
 		boulder_roll = (uint32_t)(uint8_t)(ram.rank << 3) * ram.random_number;
 		if (boulder_roll >= 0x3000u)
 		{
 			leftover_y = bear_boulder_child_1_ADDRESS;
 			if ((int8_t)object->vitality < 0x20 && (ram.random_number & 3u) == 0u)
 				leftover_y = bear_boulder_child_2_ADDRESS;
-			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &carry);
+			vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found);
 		}
 	}
 	ram.reach_x = 0x30;
 	ram.reach_y = 8;
-	stage_boss_find_near_player(object, &ignored_object_2, &playing_bits, &carry);
+	stage_boss_find_near_player(object, &ignored_object_2, &playing_bits, &player_near);
 	offset = (uint8_t)playing_bits;
-	if (carry == 0u)
+	if (player_near == 0u)
 	{
 		target = OBJECT(object->bear.chase_target);
 		if ((ram.frame_count & 7u) != 0u)
@@ -625,69 +558,55 @@ void bear_walk(struct object *object)
 			direction_word = offset;
 			direction_word = vector_direction_to_offset(object, target, direction_word);
 			direction = (uint8_t)(direction_word >> 8);
-			speeds_by_rank = bear_walk_speeds_ADDRESS;
-			stage_boss_walk_by_rank(object, speeds_by_rank, direction);
+			stage_boss_walk_by_rank(object, bear_walk_speeds_ADDRESS, direction);
 			bear_move(object, target);
 			return;
 		}
 		facing = object->attributes & 0x40u;
 		if ((int16_t)target->x <= (int16_t)object->x)
 		{
-			offset = 0xDAu;
 			if (facing != 0u)
 			{
-				direction_word = offset;
-				direction_word = vector_direction_to_offset(object, target, direction_word);
+				direction_word = vector_direction_to_offset(object, target, 0xDAu);
 				direction = (uint8_t)(direction_word >> 8);
-				speeds_by_rank = bear_walk_speeds_ADDRESS;
-				stage_boss_walk_by_rank(object, speeds_by_rank, direction);
+				stage_boss_walk_by_rank(object, bear_walk_speeds_ADDRESS, direction);
 				bear_move(object, target);
 				return;
 			}
 			object->attributes |= 0x40u;
 			object->animation_flags |= 0x80u;
-			direction_word = offset;
-			direction_word = vector_direction_to_offset(object, target, direction_word);
+			direction_word = vector_direction_to_offset(object, target, 0xDAu);
 			direction = (uint8_t)(direction_word >> 8);
-			speeds_by_rank = bear_walk_speeds_ADDRESS;
-			stage_boss_walk_by_rank(object, speeds_by_rank, direction);
+			stage_boss_walk_by_rank(object, bear_walk_speeds_ADDRESS, direction);
 			bear_move(object, target);
 			return;
 		}
-		offset = 0x26u;
 		if (facing == 0u)
 		{
-			direction_word = offset;
-			direction_word = vector_direction_to_offset(object, target, direction_word);
+			direction_word = vector_direction_to_offset(object, target, 0x26u);
 			direction = (uint8_t)(direction_word >> 8);
-			speeds_by_rank = bear_walk_speeds_ADDRESS;
-			stage_boss_walk_by_rank(object, speeds_by_rank, direction);
+			stage_boss_walk_by_rank(object, bear_walk_speeds_ADDRESS, direction);
 			bear_move(object, target);
 			return;
 		}
 		object->attributes &= 0xBFu;
 		object->animation_flags |= 0x80u;
-		direction_word = offset;
-		direction_word = vector_direction_to_offset(object, target, direction_word);
+		direction_word = vector_direction_to_offset(object, target, 0x26u);
 		direction = (uint8_t)(direction_word >> 8);
-		speeds_by_rank = bear_walk_speeds_ADDRESS;
-		stage_boss_walk_by_rank(object, speeds_by_rank, direction);
+		stage_boss_walk_by_rank(object, bear_walk_speeds_ADDRESS, direction);
 		bear_move(object, target);
 		return;
 	}
-	command = 0x6A00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6A00u);
 	object->box_width = 0x28u;
 	object->box_dx = -6;
 	player = stage_boss_face_nearest_player(object);
 	if (ram.player_count != 1u)
 	{
-		stage_boss_any_player_off_floor(&player, &carry);
-		if (carry)
+		stage_boss_any_player_off_floor(&player, &player_off_floor);
+		if (player_off_floor)
 		{
-			state_wait = 0x800u;
-			animation_number = 0x81u;
-			stage_boss_set_state(object, state_wait, animation_number);
+			stage_boss_set_state(object, 0x800u, 0x81u);
 			stage_boss_shield(object);
 			bear_swipe(object, player);
 			return;
@@ -696,27 +615,20 @@ void bear_walk(struct object *object)
 	if ((uint8_t)(object->bear.attack_health - object->vitality) > 0x10u)
 	{
 		object->bear.attack_health = object->vitality;
-		state_wait = 0x1101u;
-		animation_number = 0x8Au;
-		stage_boss_set_state(object, state_wait, animation_number);
+		stage_boss_set_state(object, 0x1101u, 0x8Au);
 		bear_move(object, player);
 		return;
 	}
-	object_2 = 0x7E63u;
-	attack_state = 0x11u;
 	attack_wait = bear_attack_delays_by_players[(int8_t)ram.player_count - 1];
-	state_wait = (attack_state << 8) | attack_wait;
-	animation_number = 0x8Au;
-	stage_boss_set_state(object, state_wait, animation_number);
-	bear_move(object, OBJECT(object_2));
+	state_wait = 0x1100u | attack_wait;
+	stage_boss_set_state(object, state_wait, 0x8Au);
+	bear_move(object, OBJECT(0x7E63u));
 }
 
 /* After its wind-up, charges across the screen */
 void bear_start_charge(struct object *object, struct object *hitter)
 {
-	uint8_t animation_number = 0, speed_high = 0, speed_low = 0;
-	uint16_t box = 0, state_wait = 0;
-	uint8_t saved_speed_high = 0;
+	uint8_t speed_high = 0, speed_low = 0;
 	uint8_t facing = 0;
 	uint16_t charge_speed = 0, reversed_speed = 0;
 
@@ -726,14 +638,11 @@ void bear_start_charge(struct object *object, struct object *hitter)
 		return;
 	}
 	object->flags = 0xC0u;
-	state_wait = 0xA00u;
-	animation_number = 0x8Cu;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0xA00u, 0x8Cu);
 	charge_speed = bear_charge_speeds_by_rank[((ram.rank >> 1) & ~1u) / 2u];
 	speed_low = (uint8_t)charge_speed;
-	saved_speed_high = charge_speed >> 8;
+	speed_high = charge_speed >> 8;
 	facing = object->attributes & 0x40u;
-	speed_high = saved_speed_high;
 	if (facing != 0u)
 	{
 		reversed_speed = 0u - ((speed_high << 8) | (speed_low & 0xFFu));
@@ -741,8 +650,7 @@ void bear_start_charge(struct object *object, struct object *hitter)
 		speed_high = (uint8_t)(reversed_speed >> 8);
 	}
 	object->x_speed = (speed_high << 8) | (speed_low & 0xFFu);
-	box = bear_charge_box_ADDRESS;
-	stage_boss_set_hit_box(object, box);
+	stage_boss_set_hit_box(object, bear_charge_box_ADDRESS);
 	bear_charge_check_hit(object, hitter);
 }
 
@@ -750,11 +658,9 @@ void bear_start_charge(struct object *object, struct object *hitter)
 void bear_charge_check_hit(struct object *object, struct object *hitter)
 {
 	uint32_t not_hit = 0, beaten = 0;
-	uint16_t health_limits = 0, request = 0;
 
 	leftover_y = bear_beaten_vitality_ADDRESS;
-	health_limits = bear_beaten_vitality_ADDRESS;
-	stage_boss_check_hit(object, health_limits, &hitter, &not_hit, &beaten);
+	stage_boss_check_hit(object, bear_beaten_vitality_ADDRESS, &hitter, &not_hit, &beaten);
 	if (not_hit)
 	{
 		stage_boss_move_on_screen(object);
@@ -766,8 +672,7 @@ void bear_charge_check_hit(struct object *object, struct object *hitter)
 		return;
 	}
 	ram.palette_request_kind = 2u;
-	request = 0x27u;
-	vector_palette_request(ADDRESS(hitter), request);
+	vector_palette_request(ADDRESS(hitter), 0x27u);
 	object->flags = 0xC4u;
 	stage_boss_move_on_screen(object);
 }
@@ -775,8 +680,6 @@ void bear_charge_check_hit(struct object *object, struct object *hitter)
 /* Hurts while it charges; stops into a pose, then gets up */
 void bear_charge(struct object *object)
 {
-	uint8_t animation_number = 0;
-	uint16_t state_wait = 0;
 	struct object *charge_x = NULL;
 
 	object->damage = 8u;
@@ -790,32 +693,25 @@ void bear_charge(struct object *object)
 	object->damage = 0u;
 	object->attack = 0u;
 	object->flags = 0xC0u;
-	state_wait = 0x1000u;
-	animation_number = 0x88u;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0x1000u, 0x88u);
 	bear_charge_check_hit(object, charge_x);
 }
 
 /* Gets up unhurtable, then turns to a player */
 void bear_get_up(struct object *object, struct object *object_2)
 {
-	uint16_t state_wait = 0;
-
 	stage_boss_shield(object);
 	if ((object->animation_flags & 1u) == 0u)
 	{
 		bear_move(object, object_2);
 		return;
 	}
-	state_wait = 0x603u;
-	bear_face_player(object, state_wait);
+	bear_face_player(object, 0x603u);
 }
 
 /* Waits before its swipe, then swipes */
 void bear_attack_wait(struct object *object, struct object *object_2)
 {
-	uint8_t animation_number = 0;
-	uint16_t state_wait = 0;
 	uint8_t wait = 0;
 
 	wait = object->bear.wait;
@@ -825,9 +721,7 @@ void bear_attack_wait(struct object *object, struct object *object_2)
 		bear_move(object, object_2);
 		return;
 	}
-	state_wait = 0x800u;
-	animation_number = 0x81u;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0x800u, 0x81u);
 	stage_boss_shield(object);
 	bear_swipe(object, object_2);
 }
@@ -836,10 +730,8 @@ void bear_attack_wait(struct object *object, struct object *object_2)
 void bear_swipe(struct object *object, struct object *object_2)
 {
 	uint32_t animation_ended = 0;
-	uint16_t damage = 0;
 
-	damage = 0x80Au;
-	animation_ended = stage_boss_attack_frame(object, damage);
+	animation_ended = stage_boss_attack_frame(object, 0x80Au);
 	if (animation_ended)
 	{
 		bear_turn_to_player(object);
@@ -868,7 +760,7 @@ void bear_knocked_down(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t landed = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0, z_speed = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	uint8_t wait = 0;
 
 	landed = stage_boss_move_on_screen(object);
@@ -893,8 +785,7 @@ void bear_knocked_down(struct object *object)
 				return;
 			}
 			leftover_y = 0x280u;
-			z_speed = 0x400u;
-			stage_boss_knock_away(object, z_speed);
+			stage_boss_knock_away(object, 0x400u);
 			return;
 		}
 		leftover_y = bear_boulder_child_1_ADDRESS;
@@ -907,8 +798,7 @@ void bear_knocked_down(struct object *object)
 				return;
 			}
 			leftover_y = 0x280u;
-			z_speed = 0x400u;
-			stage_boss_knock_away(object, z_speed);
+			stage_boss_knock_away(object, 0x400u);
 			return;
 		}
 		leftover_y = bear_boulder_child_1_ADDRESS;
@@ -919,8 +809,7 @@ void bear_knocked_down(struct object *object)
 			return;
 		}
 		leftover_y = 0x280u;
-		z_speed = 0x400u;
-		stage_boss_knock_away(object, z_speed);
+		stage_boss_knock_away(object, 0x400u);
 		return;
 	}
 	ram.screen_shake_on = 1u;
@@ -955,15 +844,10 @@ void unused_bear_land_in_area(struct object *object)
    its change */
 void bear_land(struct object *object)
 {
-	uint8_t animation_number = 0;
-	uint16_t state_wait = 0;
-
 	if (object->vitality == 0u)
 	{
 		leftover_y = 0xDC8u;
-		animation_number = 0x86u;
-		state_wait = 0xDC8u;
-		stage_boss_set_state(object, state_wait, animation_number);
+		stage_boss_set_state(object, 0xDC8u, 0x86u);
 		object->flags = 0x80u;
 		object->zoom_x = 0x40u;
 		object->zoom_y = 0x40u;
@@ -976,33 +860,24 @@ void bear_land(struct object *object)
 	{
 		object->bear.bounces = 0u;
 		leftover_y = 0xF00u;
-		animation_number = 0x84u;
-		state_wait = 0xF00u;
-		stage_boss_set_state(object, state_wait, animation_number);
+		stage_boss_set_state(object, 0xF00u, 0x84u);
 		return;
 	}
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	leftover_y = 0x1200u;
-	animation_number = 0x88u;
-	state_wait = 0x1200u;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0x1200u, 0x88u);
 }
 
 /* Every fourth knock-down's longer animation, then it recovers */
 void bear_long_get_up(struct object *object)
 {
-	uint8_t animation_number = 0;
-	uint16_t state_wait = 0;
-
 	if ((object->animation_flags & 1u) != 0u)
 	{
 		if ((object->animation_flags & 1u) != 0u)
 		{
 			leftover_y = 0x1200u;
-			animation_number = 0x88u;
-			state_wait = 0x1200u;
-			stage_boss_set_state(object, state_wait, animation_number);
+			stage_boss_set_state(object, 0x1200u, 0x88u);
 			return;
 		}
 	}
@@ -1063,13 +938,11 @@ void bear_changed(struct object *object)
 void bear_defeated(struct object *object)
 {
 	uint32_t gone = 0;
-	uint16_t command = 0;
 
 	gone = stage_boss_blink_out(object);
 	if (gone == 0u)
 		return;
-	command = 0x9600u;
-	vector_queue_sound_unless_attract(command);
+	vector_queue_sound_unless_attract(0x9600u);
 	ram.boss_beaten = 1u;
 	ram.step_phase++;
 	ram.step_subphase = 1u;
@@ -1088,8 +961,7 @@ void bear_move(struct object *object, struct object *object_2)
 void bear_think(struct object *object, struct object *object_2)
 {
 	uint32_t player_down = 0;
-	uint8_t animation_number = 0;
-	uint16_t bear_x = 0, command = 0, state_wait = 0;
+	uint16_t bear_x = 0;
 	uint8_t time_off_by_players = 0;
 
 	object->flags |= 0xC0u;
@@ -1109,8 +981,7 @@ void bear_think(struct object *object, struct object *object_2)
 			return;
 		}
 	}
-	command = 0x7400u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7400u);
 	bear_x = object->x;
 	if ((int16_t)bear_x >= 0x58)
 	{
@@ -1119,9 +990,7 @@ void bear_think(struct object *object, struct object *object_2)
 	}
 	else
 		object->attributes = 0u;
-	state_wait = 0x900u;
-	animation_number = 0x8Bu;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0x900u, 0x8Bu);
 	bear_check_hit(object, object_2);
 }
 
@@ -1130,14 +999,13 @@ void bear_check_hit(struct object *object, struct object *object_2)
 {
 	uint32_t not_hit = 0, beaten = 0;
 	uint8_t flinch_animation = 0;
-	uint16_t health_limits = 0, request = 0, state_wait = 0;
+	uint16_t state_wait = 0;
 
 	stage_boss_move_on_screen(object);
 	if (object->bear.charge_timer != 0xFFu)
 		object->bear.charge_timer++;
 	leftover_y = bear_beaten_vitality_ADDRESS;
-	health_limits = bear_beaten_vitality_ADDRESS;
-	stage_boss_check_hit(object, health_limits, &object_2, &not_hit, &beaten);
+	stage_boss_check_hit(object, bear_beaten_vitality_ADDRESS, &object_2, &not_hit, &beaten);
 	if (not_hit)
 		return;
 	if ((object->attributes ^ object_2->attributes) == 0u)
@@ -1153,8 +1021,7 @@ void bear_check_hit(struct object *object, struct object *object_2)
 	state_wait = (uint16_t)leftover_y;
 	stage_boss_set_state(object, state_wait, flinch_animation);
 	ram.palette_request_kind = 2u;
-	request = 0x27u;
-	vector_palette_request(ADDRESS(object_2), request);
+	vector_palette_request(ADDRESS(object_2), 0x27u);
 	if (object->vitality == 0u)
 	{
 		bear_beaten(object);
@@ -1170,28 +1037,18 @@ void bear_check_hit(struct object *object, struct object *object_2)
 /* Stops the sounds, plays boss_defeated and knocks it away */
 void bear_beaten(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0u;
-	vector_queue_sound(command);
-	command = 0x9800u;
-	vector_queue_sound_unless_attract(command);
+	vector_queue_sound(0u);
+	vector_queue_sound_unless_attract(0x9800u);
 	bear_knocked_away(object);
 }
 
 /* Knocked away, shaking the screen */
 void bear_knocked_away(struct object *object)
 {
-	uint8_t animation_number = 0;
-	uint16_t state_wait = 0, z_speed = 0;
-
 	object->bear.flinch_health = object->vitality;
-	state_wait = 0xC02u;
-	animation_number = 0x85u;
-	stage_boss_set_state(object, state_wait, animation_number);
+	stage_boss_set_state(object, 0xC02u, 0x85u);
 	ram.screen_shake_on = 1u;
 	ram.screen_shake_kind = 1u;
-	z_speed = 0x500u;
 	leftover_y = 0x380u;
-	stage_boss_knock_away(object, z_speed);
+	stage_boss_knock_away(object, 0x500u);
 }

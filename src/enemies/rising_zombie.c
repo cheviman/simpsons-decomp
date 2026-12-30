@@ -3,7 +3,7 @@
  *    Description: the zombie of the list at 5280 (type 18) that rises and drifts toward an object
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,11 +15,10 @@
    rising_zombie_appearances, and the object kept in stage_kept_object_2 to drift toward. */
 uint16_t rising_zombie_setup(struct object *object)
 {
-	uint16_t setup = 0, start = 0;
+	uint16_t start = 0;
 	uint16_t wait = 0;
 
-	setup = rising_zombie_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, rising_zombie_object_setup_ADDRESS);
 	object->flags = 4u;
 	object->rising_zombie.drift_target = ram.stage_kept_object_2;
 	start = rising_zombie_appearances_ADDRESS + (int8_t)(object->parameter << 2);
@@ -33,7 +32,6 @@ uint16_t rising_zombie_setup(struct object *object)
 /* Counts the zombie's wait down, then shows it rising out of the ground with its sound. */
 void rising_zombie_wait(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -43,8 +41,7 @@ void rising_zombie_wait(struct object *object)
 	object->flags = 0x80u;
 	object->animation = 0x92u;
 	object->state++;
-	command = 0x7B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7B00u);
 }
 
 /* When the rising animation ends, plays the climbing-out one. */

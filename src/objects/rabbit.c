@@ -3,7 +3,7 @@
  *    Description: the kind 95 character of stage 2
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,10 +14,7 @@
 /* Beaten: cries out (sound 6300) and runs off to the left. */
 void rabbit_beaten(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->x_speed = -0x200;
 	object->animation = 0x81u;
 	object->state = 0xFDu;
@@ -27,17 +24,14 @@ void rabbit_beaten(struct object *object)
 /* Runs its reaction to a hit by its substep. */
 uint16_t rabbit_hit_steps(struct object *object)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = rabbit_hit_step_handlers_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		rabbit_hit(object);
-		return step_handlers;
+		return rabbit_hit_step_handlers_ADDRESS;
 	case 1:
 		rabbit_hit_end(object);
-		return step_handlers;
+		return rabbit_hit_step_handlers_ADDRESS;
 	}
 	unreachable();
 }
@@ -74,13 +68,10 @@ void rabbit_hit_end(struct object *object)
 /* Sets up the kind 95 character. */
 uint16_t rabbit_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = rabbit_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, rabbit_setup_ADDRESS);
 	object->state++;
 	rabbit_stand();
-	return setup;
+	return rabbit_setup_ADDRESS;
 }
 
 /* Does nothing while it stands. */

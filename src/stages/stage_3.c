@@ -3,7 +3,7 @@
  *    Description: stage 3: the forest, then the Springfield Discount Cemetery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,38 +14,28 @@
 /* Step 6, stage 3's first part (the forest, map scene 86), by step_phase */
 uint32_t step_stage_3_forest(uint16_t controls_port)
 {
-	uint32_t left_caller = 0;
-
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
-		left_caller = 0u;
 		stage_3_forest_setup();
-		return left_caller;
+		return 0u;
 	case 1:
-		left_caller = 0u;
 		stage_3_forest_title(controls_port);
-		return left_caller;
+		return 0u;
 	case 2:
-		left_caller = 0u;
-		return stage_3_forest_begin(controls_port, left_caller);
+		return stage_3_forest_begin(controls_port, 0u);
 	case 3:
-		left_caller = 0u;
 		stage_3_forest_opening();
-		return left_caller;
+		return 0u;
 	case 4:
-		left_caller = 0u;
-		return stage_3_forest_play(left_caller);
+		return stage_3_forest_play(0u);
 	case 5:
-		left_caller = 0u;
-		return stage_3_forest_cleared(left_caller);
+		return stage_3_forest_cleared(0u);
 	case 6:
-		left_caller = 0u;
 		stage_3_forest_over();
-		return left_caller;
+		return 0u;
 	case 7:
-		left_caller = 0u;
-		return stage_3_forest_exit(left_caller);
+		return stage_3_forest_exit(0u);
 	case 8:
 		return stage_3_forest_end_phase();
 	}
@@ -56,14 +46,11 @@ uint32_t step_stage_3_forest(uint16_t controls_port)
    stopped, its stage entry and the step's scene */
 void stage_3_forest_setup(void)
 {
-	uint16_t command = 0;
-
 	ram.gauges_shown = 0u;
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	ram.stage_record_entry = stage_slots[3].record;
@@ -83,28 +70,22 @@ void stage_3_forest_title(uint16_t controls_port)
    its spawns and objects, stage_players */
 uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	scroll_x = 0u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	set_scroll_x(0u);
+	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	request = 0xF85u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0xF85u);
 	ram.palette_request_kind = 2u;
-	request = 0u;
-	palette_request(palette_job, request);
+	palette_request(palette_job, 0u);
 	play_stage_music();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x86u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x12Cu;
-	draw_layer_columns_with_floor_map(layer_and_columns);
+	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
+	draw_layer_columns_with_floor_map(0x12Cu);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
 	set_lines(ram.window_bank);
@@ -126,18 +107,15 @@ void stage_3_forest_opening(void)
    cleared and the next phase */
 uint32_t stage_3_forest_play(uint32_t left_caller)
 {
-	uint8_t picture_number = 0;
-	uint16_t effect_then_picture = 0, palette_job = 0;
+	uint16_t palette_job = 0;
 
 	stage_play_frame(&palette_job, &left_caller);
 	if (ram.stage_cue == 0u)
 		return left_caller;
 	ram.stage_cue_timer = 8u;
 	ram.palette_request_kind = 6u;
-	effect_then_picture = 0xE08u;
-	palette_request(palette_job, effect_then_picture);
-	picture_number = 0u;
-	draw_tile_picture(picture_number);
+	palette_request(palette_job, 0xE08u);
+	draw_tile_picture(0u);
 	clear_list_1_objects();
 	ram.step_phase++;
 	return left_caller;
@@ -147,7 +125,6 @@ uint32_t stage_3_forest_play(uint32_t left_caller)
    boss_beaten the stage is over and the next phase starts */
 uint32_t stage_3_forest_cleared(uint32_t left_caller)
 {
-	uint8_t picture_number = 0;
 	uint16_t ignored16 = 0;
 	uint8_t cue_wait = 0;
 
@@ -166,8 +143,7 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 			update_players();
 			return left_caller;
 		}
-		picture_number = 0x80u;
-		draw_tile_picture(picture_number);
+		draw_tile_picture(0x80u);
 		ram.stage_cue = 0u;
 	}
 	if (ram.boss_beaten != 0u)
@@ -182,10 +158,7 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 /* The forest over: its end music, the enemies cleared */
 void stage_3_forest_over(void)
 {
-	uint16_t command = 0;
-
-	command = 0x9400u;
-	queue_sound_unless_attract(command);
+	queue_sound_unless_attract(0x9400u);
 	clear_enemy_objects();
 	ram.step_phase++;
 	update_players();
@@ -206,8 +179,8 @@ uint32_t stage_3_forest_exit(uint32_t left_caller)
    sound stopped, the sprites cleared and the next step (the cemetery) */
 uint32_t stage_3_forest_end_phase(void)
 {
-	uint16_t cleared_steps = 0, command = 0, ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
+	uint16_t ignored16 = 0;
+	uint32_t ignored = 0;
 
 	ram.scene_running = 1u;
 	run_list_1_objects(&ignored16, &ignored);
@@ -217,29 +190,23 @@ uint32_t stage_3_forest_end_phase(void)
 	{
 		check_collisions();
 		update_players();
-		left_caller = 0u;
-		return left_caller;
+		return 0u;
 	}
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	clear_sprites();
 	ram.game_step++;
-	cleared_steps = 0u;
 	ram.step_phase = 0u;
-	return stage_3_forest_end_phase_tail(cleared_steps);
+	return stage_3_forest_end_phase_tail(0u);
 }
 
 /* The end of stage_3_forest_end_phase: step_subphase cleared, the hits and the players' handling */
 uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
 {
-	uint32_t left_caller = 0;
-
 	ram.step_subphase = (uint8_t)(subphase_and_countdown >> 8);
 	ram.step_countdown = (uint8_t)subphase_and_countdown;
 	check_collisions();
 	update_players();
-	left_caller = 1u;
-	return left_caller;
+	return 1u;
 }
 
 /* Step 7, stage 3's second part (the Springfield Discount Cemetery, map scene 87), by step_phase */
@@ -272,13 +239,10 @@ uint32_t step_stage_3_cemetery(uint16_t controls_port, uint32_t left_caller)
    and the step's scene (no title card) */
 void stage_3_cemetery_setup(void)
 {
-	uint16_t command = 0;
-
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	ram.stage_record_entry = stage_slots[4].record;
@@ -290,24 +254,18 @@ void stage_3_cemetery_setup(void)
    87 on both layers, in_cemetery set, its spawns and objects, stage_players */
 uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	scroll_x = 0x10u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	set_scroll_x(0x10u);
+	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	request = 0x880u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0x880u);
 	ram.palette_request_kind = 1u;
-	request = 0xF86u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0xF86u);
 	ram.palette_request_kind = 2u;
-	request = 0x15u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0x15u);
 	ram.palette_request_kind = 2u;
-	request = 0x3Bu;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0x3Bu);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	stage_start_colour_cycles(palette_job);
@@ -319,10 +277,8 @@ uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_scene = 0x87u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x126u;
-	draw_layer_columns_with_floor_map(layer_and_columns);
+	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
+	draw_layer_columns_with_floor_map(0x126u);
 	ram.in_cemetery = 1u;
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
@@ -375,7 +331,7 @@ uint32_t stage_3_cemetery_exit(uint32_t left_caller)
    stopped and the next step */
 uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
 {
-	uint16_t command = 0, ignored16 = 0;
+	uint16_t ignored16 = 0;
 
 	ram.scene_running = 1u;
 	run_list_1_objects(&ignored16, &left_caller);
@@ -391,8 +347,7 @@ uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
 		update_players();
 		return left_caller;
 	}
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	ram.game_step++;
 	ram.step_phase = 0u;
 	ram.step_subphase = 0u;

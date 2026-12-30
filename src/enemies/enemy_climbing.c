@@ -3,7 +3,7 @@
  *    Description: climbing up and hopping down the floor's steps
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,19 +14,16 @@
 /* Climbs a step toward the front: jumps up to it, moves forward until it lands, waits and thinks again. */
 uint16_t enemy_climb_up_front(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_climb_up_front_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return enemy_climb_up_front_start(object);
 	case 1:
 		enemy_move_front_until_landed(object);
-		return step_handlers;
+		return enemy_climb_up_front_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_climb_up_front_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -72,19 +69,16 @@ void enemy_back_to_thinking_after_wait(struct object *object)
 /* Climbs a step toward the back: jumps up to it, moves back until it lands, waits and thinks again. */
 uint16_t enemy_climb_up_back(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_climb_up_back_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return enemy_climb_up_back_start(object);
 	case 1:
 		enemy_move_back_until_landed(object);
-		return step_handlers;
+		return enemy_climb_up_back_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_climb_up_back_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -116,19 +110,16 @@ void enemy_move_back_until_landed(struct object *object)
 /* Climbs a step to the left: jumps up to it, moves left until it lands, waits and thinks again. */
 uint16_t enemy_climb_up_left(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_climb_up_left_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return enemy_climb_up_left_start(object);
 	case 1:
 		enemy_move_left_until_landed(object);
-		return step_handlers;
+		return enemy_climb_up_left_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_climb_up_left_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -160,19 +151,16 @@ void enemy_move_left_until_landed(struct object *object)
 /* Climbs a step to the right: jumps up to it, moves right until it lands, waits and thinks again. */
 uint16_t enemy_climb_up_right(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_climb_up_right_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return enemy_climb_up_right_start(object);
 	case 1:
 		enemy_move_right_until_landed(object);
-		return step_handlers;
+		return enemy_climb_up_right_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_climb_up_right_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -219,20 +207,17 @@ void enemy_fall_until_landed(struct object *object)
 /* Hops down a step toward the front: a hop, forward until it lands, waits and thinks again. */
 uint16_t enemy_hop_down_front(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_hop_down_front_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_start(object);
-		return step_handlers;
+		return enemy_hop_down_front_steps_ADDRESS;
 	case 1:
 		enemy_move_front_until_landed(object);
-		return step_handlers;
+		return enemy_hop_down_front_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_hop_down_front_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -250,20 +235,17 @@ void enemy_hop_start(struct object *object)
 /* Hops down a step toward the back: a hop, back until it lands, waits and thinks again. */
 uint16_t enemy_hop_down_back(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_hop_down_back_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_back_start(object);
-		return step_handlers;
+		return enemy_hop_down_back_steps_ADDRESS;
 	case 1:
 		enemy_move_back_until_landed(object);
-		return step_handlers;
+		return enemy_hop_down_back_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_hop_down_back_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -281,20 +263,17 @@ void enemy_hop_back_start(struct object *object)
 /* Hops down a step to the left: a hop, left until it lands, waits and thinks again. */
 uint16_t enemy_hop_down_left(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_hop_down_left_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_start(object);
-		return step_handlers;
+		return enemy_hop_down_left_steps_ADDRESS;
 	case 1:
 		enemy_move_left_until_landed(object);
-		return step_handlers;
+		return enemy_hop_down_left_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_hop_down_left_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -302,20 +281,17 @@ uint16_t enemy_hop_down_left(struct object *object, uint8_t step)
 /* Hops down a step to the right: a hop, right until it lands, waits and thinks again. */
 uint16_t enemy_hop_down_right(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_hop_down_right_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_start(object);
-		return step_handlers;
+		return enemy_hop_down_right_steps_ADDRESS;
 	case 1:
 		enemy_move_right_until_landed(object);
-		return step_handlers;
+		return enemy_hop_down_right_steps_ADDRESS;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return step_handlers;
+		return enemy_hop_down_right_steps_ADDRESS;
 	}
 	unreachable();
 }

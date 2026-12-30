@@ -3,7 +3,7 @@
  *    Description: the stages' story scenes and events, the story actors' types
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -265,20 +265,18 @@ void story_stage_3_end(void)
 /* Stage 8's events: the actor at 5640 on its script */
 void stage_8_events(void)
 {
-	uint8_t wait = 0;
 	struct object *ignored16 = OBJECT(0u), *object = NULL;
 	uint8_t noted_wait = 0;
 
 	object = OBJECT_NUMBER(32);
 	OBJECT_NUMBER(32)->story_actor.script_number = 0x5Cu;
 	noted_wait = ram.stage_8_events_wait;
-	wait = noted_wait;
 	if (noted_wait == 0u)
 	{
 		story_actor_run(&object, &ignored16);
 		return;
 	}
-	OBJECT(ram.stage_kept_object)->behaviour = (OBJECT(ram.stage_kept_object)->behaviour & 0xFFu) | ((wait - 1u & 0xFFu) << 8);
+	OBJECT(ram.stage_kept_object)->behaviour = (OBJECT(ram.stage_kept_object)->behaviour & 0xFFu) | ((noted_wait - 1u & 0xFFu) << 8);
 	ram.stage_8_events_wait = 0u;
 	story_actor_run(&object, &ignored16);
 }
@@ -288,10 +286,8 @@ void story_stage_8_end(void)
 {
 	uint32_t none_left = 0;
 	uint8_t flags = 0;
-	uint16_t noted_x = 0, speed = 0;
+	uint16_t noted_x = 0;
 	struct object *actor = NULL, *ignored16 = OBJECT(0u), *noted_actor = NULL, *player = NULL;
-	struct object *saved_actor = NULL;
-	uint8_t flags_2 = 0;
 	uint16_t kind_offset = 0, partner_x = 0, noted_y = 0, partner_y = 0;
 
 	actor = OBJECT_NUMBER(32);
@@ -300,23 +296,19 @@ void story_stage_8_end(void)
 	noted_x = noted_actor->x;
 	if ((int16_t)noted_x < 0xAF)
 	{
-		speed = 0xFE00u;
-		actor->story_actor.acceleration_x = speed;
+		actor->story_actor.acceleration_x = 0xFE00u;
 		actor->story_actor.acceleration_y = -0x100;
 	}
 	else if ((int16_t)noted_x > 0xB1)
 	{
-		speed = 0x200u;
-		actor->story_actor.acceleration_x = speed;
+		actor->story_actor.acceleration_x = 0x200u;
 		actor->story_actor.acceleration_y = -0x100;
 	}
-	saved_actor = actor;
 	player = story_first_player();
 	do
 	{
-		flags_2 = player->flags;
-		flags = flags_2;
-		if (flags_2 != 0u)
+		flags = player->flags;
+		if (flags != 0u)
 		{
 			player->flags = flags | 0x40u;
 			kind_offset = (int8_t)(player->kind << 5);
@@ -329,7 +321,6 @@ void story_stage_8_end(void)
 		}
 		story_next_player(&player, &none_left);
 	} while (none_left == 0u);
-	actor = saved_actor;
 	actor->story_actor.script_number = 0x60u;
 	story_actor_run(&actor, &ignored16);
 }
@@ -340,10 +331,8 @@ void story_burns_robot_entrance(void)
 {
 	uint32_t none_left = 0;
 	uint8_t flags = 0;
-	uint16_t camera_place = 0, speed = 0;
+	uint16_t camera_place = 0;
 	struct object *actor = NULL, *ignored16 = OBJECT(0u), *player = NULL;
-	struct object *saved_actor = NULL;
-	uint8_t flags_2 = 0;
 	uint16_t kind_offset = 0, offset_place_x = 0, partner_x = 0, partner_y = 0;
 
 	actor = OBJECT_NUMBER(32);
@@ -351,22 +340,14 @@ void story_burns_robot_entrance(void)
 	OBJECT_NUMBER(32)->story_actor.acceleration_x = 0;
 	camera_place = ram.camera_x;
 	if ((int16_t)camera_place < 0x33C)
-	{
-		speed = 0x200u;
-		actor->story_actor.acceleration_x = speed;
-	}
+		actor->story_actor.acceleration_x = 0x200u;
 	else if ((int16_t)camera_place > 0x33E)
-	{
-		speed = 0xFE00u;
-		actor->story_actor.acceleration_x = speed;
-	}
-	saved_actor = actor;
+		actor->story_actor.acceleration_x = 0xFE00u;
 	player = story_first_player();
 	do
 	{
-		flags_2 = player->flags;
-		flags = flags_2;
-		if (flags_2 != 0u)
+		flags = player->flags;
+		if (flags != 0u)
 		{
 			player->flags = flags | 0x40u;
 			kind_offset = (int8_t)(player->kind << 5);
@@ -378,7 +359,6 @@ void story_burns_robot_entrance(void)
 		}
 		story_next_player(&player, &none_left);
 	} while (none_left == 0u);
-	actor = saved_actor;
 	actor->story_actor.acceleration_y = 0x100;
 	story_actor_run(&actor, &ignored16);
 }

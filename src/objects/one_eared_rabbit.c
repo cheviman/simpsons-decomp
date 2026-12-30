@@ -3,7 +3,7 @@
  *    Description: Krustyland's kind 98 enemy, let out by the doors
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,10 +14,7 @@
 /* Sets up the kind 98 enemy: state 0 fights at once, the others walk out of a door first. */
 void one_eared_rabbit_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = one_eared_rabbit_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, one_eared_rabbit_setup_ADDRESS);
 	object->one_eared_rabbit.vanishes = 1u;
 	object->one_eared_rabbit.setup_count++;
 	object->behaviour = 0x7CE6u;

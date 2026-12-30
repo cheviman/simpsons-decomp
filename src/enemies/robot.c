@@ -3,7 +3,7 @@
  *    Description: stage 7's robot (type 30), its actions, its pieces, sparks and launched part
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,11 +14,10 @@
 /* Sets a robot piece up, hidden, with its rise, wait, animation and direction from robot_pieces. */
 uint16_t robot_piece_setup(struct object *object)
 {
-	uint16_t heading = 0, piece = 0, setup = 0;
+	uint16_t heading = 0, piece = 0;
 	uint16_t rise = 0;
 
-	setup = robot_piece_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, robot_piece_object_setup_ADDRESS);
 	object->flags = 4u;
 	object->kind = 0x8Fu;
 	piece = robot_pieces_ADDRESS + (int8_t)(object->parameter << 2);
@@ -118,15 +117,11 @@ void robot_piece_burst(struct object *object)
 /* Sets the spark up with the time it lasts from hit_spark_times. */
 uint16_t robot_spark_setup(struct object *object)
 {
-	uint16_t setup = 0, spark_times = 0;
-
-	setup = robot_spark_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, robot_spark_object_setup_ADDRESS);
 	object->flags = 0x40u;
-	spark_times = hit_spark_times_ADDRESS;
 	object->timer = hit_spark_times[(int8_t)(object->parameter)];
 	object->state++;
-	return spark_times;
+	return hit_spark_times_ADDRESS;
 }
 
 /* Counts the spark's time down and frees its slot. */
@@ -144,11 +139,9 @@ void robot_spark_fade(struct object *object)
    its player, fighting at once; sets the stage's part to 1 and starts its music. */
 void robot_setup(struct object *object)
 {
-	uint16_t command = 0, setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = robot_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, robot_object_setup_ADDRESS);
 	if (ram.player_count & 1u)
 		object->vitality = 0x30u;
 	nearest_player = vector_choose_nearest_player(object);
@@ -161,20 +154,16 @@ void robot_setup(struct object *object)
 	object->parameter = 0u;
 	object->state = 2u;
 	ram.stage_part = 1u;
-	command = 0x9B00u;
-	vector_queue_sound_unless_attract(command);
+	vector_queue_sound_unless_attract(0x9B00u);
 }
 
 /* Plays the robot's wind-up for 64 frames, with a sound. */
 void robot_combo_wind_up(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->animation = 0x8Bu;
 	object->timer = 0x40u;
 	object->action_step++;
-	command = 0x2700u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2700u);
 }
 
 /* Counts the wind-up down, then makes the robot hittable. */
@@ -194,13 +183,10 @@ void robot_combo_ready(struct object *object)
 /* Plays the robot's wind-up again for 32 frames, with a sound. */
 void robot_combo_pause(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->animation = 0x8Bu;
 	object->timer = 0x20u;
 	object->action_step++;
-	command = 0x2700u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2700u);
 }
 
 /* Turns the robot round. */
@@ -312,7 +298,7 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 {
 	uint32_t slot_found = 0;
 	uint8_t animation_frame = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t spark_record = 0;
 
 	if ((object->animation_flags & 2u) == 0u)
@@ -323,10 +309,7 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 	}
 	animation_frame = object->frame;
 	if (animation_frame == 6u || animation_frame == 0xEu)
-	{
-		command = 0x2300u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x2300u);
 	spark_record = robot_sparks_by_frame_9d[(int8_t)(object->frame << 1) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record < 0)
@@ -359,7 +342,7 @@ void robot_shock_92_begin(struct object *object)
 struct object *robot_shock_92_sparks(struct object *object, struct object *child)
 {
 	uint32_t slot_found = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t spark_record = 0;
 
 	if ((object->animation_flags & 2u) == 0u)
@@ -369,10 +352,7 @@ struct object *robot_shock_92_sparks(struct object *object, struct object *child
 		return child;
 	}
 	if (object->frame == 6u)
-	{
-		command = 0x2300u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x2300u);
 	spark_record = robot_sparks_by_frame_92[(int8_t)(object->frame << 1) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record < 0)
@@ -405,7 +385,7 @@ void robot_shock_91_begin(struct object *object)
 uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 {
 	uint32_t slot_found = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t spark_record = 0;
 
 	if ((object->animation_flags & 2u) == 0u)
@@ -415,10 +395,7 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 		return ADDRESS(child);
 	}
 	if (object->frame == 6u)
-	{
-		command = 0x2300u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x2300u);
 	spark_record = robot_sparks_by_frame_91[(int8_t)(object->frame << 1) / 2];
 	leftover_y = spark_record;
 	if ((int16_t)spark_record >= 0)
@@ -464,13 +441,11 @@ void robot_hit_reaction(struct object *object)
 void robot_hit_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	robot_flash(object);
 	leftover_y = object->hit_box;
 	vector_set_hit_box(object);
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
@@ -561,11 +536,10 @@ void robot_put_in_pieces(struct object *object)
 {
 	struct object *ignored_object = NULL;
 	uint32_t slot_found = 0;
-	uint16_t child_record = 0, command = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t child_record = 0, ignored16 = 0, ignored16_2 = 0;
 	uint8_t pieces_before = 0;
 
-	command = 0x6E00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6E00u);
 	ram.robot_pieces_left = 8u;
 	child_record = robot_piece_children_ADDRESS;
 	do
@@ -584,12 +558,9 @@ void robot_put_in_pieces(struct object *object)
 /* Starts the robot's launch with a sound. */
 void robot_launch_part_start(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->animation = 0x97u;
 	object->action_step++;
-	command = 0x2700u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2700u);
 }
 
 /* When that animation ends, makes the robot hittable and sends off its part (4D40 type 17), then waits
@@ -597,7 +568,6 @@ void robot_launch_part_start(struct object *object)
 uint16_t robot_launch_part_release(struct object *object, uint16_t steps)
 {
 	uint32_t child_placed = 0;
-	uint16_t child_object = 0;
 	struct object *part = OBJECT(0u);
 
 	if ((object->animation_flags & 1u) == 0u)
@@ -606,15 +576,13 @@ uint16_t robot_launch_part_release(struct object *object, uint16_t steps)
 	object->action_step++;
 	object->timer = 0x80u;
 	leftover_y = robot_launch_part_release_child_ADDRESS;
-	child_object = robot_launch_part_release_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &part, &child_placed);
+	spawn_list_2_child(object, robot_launch_part_release_child_ADDRESS, &part, &child_placed);
 	return ADDRESS(part);
 }
 
 /* Counts the wait down and goes on with a sound. */
 void robot_launch_part_wait(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -622,29 +590,24 @@ void robot_launch_part_wait(struct object *object)
 	if (timer != 1u)
 		return;
 	object->action_step++;
-	command = 0x2700u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2700u);
 }
 
 /* Sets the launched part up, big, for 32 frames. */
 uint16_t robot_part_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = robot_part_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, robot_part_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->zoom_x = 0xC0u;
 	object->zoom_y = 0xC0u;
 	object->timer = 0x20u;
 	object->state++;
-	return setup;
+	return robot_part_object_setup_ADDRESS;
 }
 
 /* Counts down, then sends the part off into the back with a sound. */
 void robot_part_launch(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -656,15 +619,13 @@ void robot_part_launch(struct object *object)
 	object->y_speed = -0x80;
 	object->timer = 0x30u;
 	object->state++;
-	command = 0x2300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2300u);
 }
 
 /* Shrinks the part by robot_part_zooms as it goes, stops it, and frees its slot at the end. */
 uint16_t robot_part_fly_away(struct object *object, uint16_t states)
 {
 	uint8_t zoom = 0;
-	uint16_t zooms = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -677,9 +638,8 @@ uint16_t robot_part_fly_away(struct object *object, uint16_t states)
 	if (object->timer == 0x1Au)
 		object->y_speed = 0;
 	object->flags = 0x90u;
-	zooms = robot_part_zooms_ADDRESS;
 	zoom = robot_part_zooms[(int8_t)(object->timer)];
 	object->zoom_x = zoom;
 	object->zoom_y = zoom;
-	return zooms;
+	return robot_part_zooms_ADDRESS;
 }

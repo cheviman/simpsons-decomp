@@ -3,7 +3,7 @@
  *    Description: Krustyland's doors and booths, props, the cemetery's pieces
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,15 +14,12 @@
 /* Sets up the kind 9E object. */
 uint16_t moe_spawner_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = moe_spawner_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, moe_spawner_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x50u;
 	object->state++;
 	moe_spawner_wait();
-	return setup;
+	return moe_spawner_setup_ADDRESS;
 }
 
 /* Does nothing once the object has been put in. */
@@ -47,13 +44,10 @@ struct object *moe_spawner_put_in_object(struct object *object, struct object *c
 /* Sets up the kind AC object. */
 uint16_t burger_eater_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = burger_eater_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, burger_eater_setup_ADDRESS);
 	object->attributes = 0x10u;
 	object->state++;
-	return setup;
+	return burger_eater_setup_ADDRESS;
 }
 
 /* Does nothing until something moves the object to its next step. */
@@ -90,14 +84,11 @@ void burger_eater_done(void)
 /* Sets up the kind AB object, good for three hits. */
 uint16_t drink_vendor_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = drink_vendor_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, drink_vendor_setup_ADDRESS);
 	object->attributes = 0x10u;
 	object->drink_vendor.let_outs_left = 3u;
 	object->state++;
-	return setup;
+	return drink_vendor_setup_ADDRESS;
 }
 
 /* Waits until a player hits it, then shows its hit animation. */
@@ -186,11 +177,10 @@ void drink_vendor_done(void)
 /* Sets up a Krustyland door: its wait, its list of releases and the object it lets out. */
 uint16_t krustyland_door_start(struct object *object)
 {
-	uint16_t door_release = 0, krustyland_door = 0, setup = 0;
+	uint16_t door_release = 0, krustyland_door = 0;
 	uint16_t wait = 0, trigger_at_x = 0, players = 0;
 
-	setup = krustyland_door_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, krustyland_door_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
 	krustyland_door = krustyland_doors_ADDRESS + (int8_t)(object->parameter << 2);
@@ -221,7 +211,7 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 {
 	uint32_t slot_found = 0;
 	uint8_t players_needed = 0, timer = 0;
-	uint16_t command = 0, ignored16 = 0, release = 0;
+	uint16_t ignored16 = 0, release = 0;
 	uint8_t timer_2 = 0;
 	uint16_t players = 0;
 
@@ -234,8 +224,7 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 		object->timer = 1u;
 		return released_child;
 	}
-	command = 0x1400u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x1400u);
 	object->animation = 0xA3u;
 	release = object->krustyland_door.release;
 	leftover_y = release;
@@ -298,11 +287,10 @@ void krustyland_door_closed(struct object *object)
 struct object *caged_gorilla_leaper_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, setup = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *parent = OBJECT(0u);
 
-	setup = caged_gorilla_leaper_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, caged_gorilla_leaper_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->shadow_player = 0x40u;
 	object->attributes = 0x10u;
@@ -327,14 +315,12 @@ void caged_gorilla_leaper_idle(void)
 /* When its bear starts off, leaps away with sound 5C00. */
 struct object *caged_gorilla_leaper_jump(struct object *object)
 {
-	uint16_t command = 0;
 	struct object *partner_bear = NULL;
 
 	partner_bear = OBJECT(object->parent);
 	if (partner_bear->state != 3u)
 		return partner_bear;
-	command = 0x5C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x5C00u);
 	object->floor_z = 0u;
 	object->x_speed = 0x80;
 	object->y_speed = -0x100;
@@ -348,7 +334,6 @@ struct object *caged_gorilla_leaper_jump(struct object *object)
 void caged_gorilla_leaper_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	landed = vector_apply_gravity(object);
@@ -360,8 +345,7 @@ void caged_gorilla_leaper_fall(struct object *object)
 			object->animation = 0x84u;
 		return;
 	}
-	command = 0x5D00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x5D00u);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->flags = 0xC0u;
@@ -407,11 +391,10 @@ void caged_gorilla_leaper_vanish(struct object *object)
 /* Sets a prop up by its spawn's state: its kind, animation, attributes and the x it goes away at. */
 uint16_t prop_start(struct object *object)
 {
-	uint16_t prop = 0, setup = 0;
+	uint16_t prop = 0;
 	uint16_t kind = 0, attributes = 0, leave_at_x = 0;
 
-	setup = prop_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, prop_setup_ADDRESS);
 	object->flags = 0x80u;
 	prop = props_ADDRESS + (int8_t)(object->parameter << 2);
 	kind = ((PROP(prop)->kind << 8) | PROP(prop)->animation);
@@ -435,15 +418,12 @@ void prop_leave(struct object *object)
 /* Sets up the kind AA object of stage 8. */
 uint16_t poster_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = poster_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, poster_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x10u;
 	object->state++;
 	poster_idle();
-	return setup;
+	return poster_setup_ADDRESS;
 }
 
 /* Does nothing. */
@@ -485,15 +465,12 @@ void poster_pair_leave(struct object *object)
 /* Sets up the kind CB object, good for three hits. */
 uint16_t bleeding_gums_murphy_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = bleeding_gums_murphy_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, bleeding_gums_murphy_setup_ADDRESS);
 	object->attributes = 0x60u;
 	object->bleeding_gums_murphy.hits_left = 3u;
 	object->state++;
 	bleeding_gums_murphy_done();
-	return setup;
+	return bleeding_gums_murphy_setup_ADDRESS;
 }
 
 /* Does nothing after its third hit. */
@@ -548,11 +525,10 @@ void bleeding_gums_murphy_rest(struct object *object)
 /* Sets up the flung kind D1 piece: its x and height speeds by its spawn's state. */
 uint16_t dream_ball_fling_start(struct object *object)
 {
-	uint16_t dream_ball_fling = 0, setup = 0;
+	uint16_t dream_ball_fling = 0;
 	uint16_t x_speed = 0, z_speed = 0;
 
-	setup = dream_ball_fling_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, dream_ball_fling_setup_ADDRESS);
 	object->attributes = 0x10u;
 	object->zoom_x = 0x60u;
 	object->zoom_y = 0x60u;
@@ -570,7 +546,7 @@ uint16_t dream_ball_fling_start(struct object *object)
 /* Shrinks the piece as it flies; after 64 frames it vanishes with sound 2000. */
 void dream_ball_fling_shrink(struct object *object)
 {
-	uint16_t command = 0, zoom_x = 0;
+	uint16_t zoom_x = 0;
 	uint8_t timer = 0;
 
 	object->flags = 0x90u;
@@ -584,19 +560,17 @@ void dream_ball_fling_shrink(struct object *object)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 	object->flags = 0u;
 }
 
 /* Sets a cemetery piece up at x 009A, with the height and animation its spawn's state picks. */
 uint16_t cemetery_piece_start(struct object *object)
 {
-	uint16_t cemetery_piece = 0, setup = 0;
+	uint16_t cemetery_piece = 0;
 	uint16_t z = 0;
 
-	setup = cemetery_piece_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, cemetery_piece_setup_ADDRESS);
 	object->x = 0x9Au;
 	cemetery_piece = cemetery_pieces_ADDRESS + (int8_t)(object->parameter << 2);
 	z = CEMETERY_PIECE(cemetery_piece)->z;

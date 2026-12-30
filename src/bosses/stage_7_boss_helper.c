@@ -3,7 +3,7 @@
  *    Description: the four helpers of stage 7's boss
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,14 +14,11 @@
 /* Runs one of stage 7's boss' four helpers by its state: waits, moves as the boss says, or throws. */
 uint16_t stage_7_boss_helper_update(struct object *object)
 {
-	uint16_t helper_states = 0;
-
-	helper_states = stage_7_boss_helper_states_ADDRESS;
 	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_helper_idle();
-		return helper_states;
+		return stage_7_boss_helper_states_ADDRESS;
 	case 1:
 	case 2:
 	case 3:
@@ -43,16 +40,13 @@ void stage_7_boss_helper_idle(void)
 /* Stage 7's boss' helper moving (states 1 to 6), by its step. */
 uint16_t stage_7_boss_helper_move(struct object *object)
 {
-	uint16_t action_handlers = 0;
-
-	action_handlers = stage_7_boss_helper_move_actions_ADDRESS;
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		return stage_7_boss_helper_start_move(object);
 	case 1:
 		stage_7_boss_helper_moving(object);
-		return action_handlers;
+		return stage_7_boss_helper_move_actions_ADDRESS;
 	}
 	unreachable();
 }
@@ -60,16 +54,14 @@ uint16_t stage_7_boss_helper_move(struct object *object)
 /* Stage 7's boss' helper: starts its move at the state's speed. */
 uint16_t stage_7_boss_helper_start_move(struct object *object)
 {
-	uint16_t speed_table = 0;
 	uint16_t move_speed = 0;
 
-	speed_table = stage_7_boss_helper_speeds_ADDRESS;
 	move_speed = stage_7_boss_helper_speeds[(int8_t)((object->state - 1u) << 1) / 2];
 	object->x_speed = move_speed;
 	object->stage_7_boss_helper.distance = 0u;
 	object->stage_7_boss_helper.target &= 0xFFu;
 	object->action++;
-	return speed_table;
+	return stage_7_boss_helper_speeds_ADDRESS;
 }
 
 /* Stage 7's boss' helper: moves until it has gone the state's distance, then waits. */
@@ -97,17 +89,14 @@ void stage_7_boss_helper_moving(struct object *object)
 /* Stage 7's boss' helper throwing (state 7), by its step. */
 uint16_t stage_7_boss_helper_attack(struct object *object)
 {
-	uint16_t action_handlers = 0;
-
-	action_handlers = stage_7_boss_helper_attack_actions_ADDRESS;
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_helper_throw_start(object);
-		return action_handlers;
+		return stage_7_boss_helper_attack_actions_ADDRESS;
 	case 1:
 		stage_7_boss_helper_throw_end(object);
-		return action_handlers;
+		return stage_7_boss_helper_attack_actions_ADDRESS;
 	}
 	unreachable();
 }
@@ -115,10 +104,7 @@ uint16_t stage_7_boss_helper_attack(struct object *object)
 /* Stage 7's boss' helper: throws (sound 6000). */
 void stage_7_boss_helper_throw_start(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x6000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6000u);
 	object->animation = (object->animation - 3u) | 0x80u;
 	object->action++;
 }

@@ -3,7 +3,7 @@
  *    Description: the floor map (work RAM 4000): the cell under an object or where its speeds take it
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -68,30 +68,25 @@ void floor_ahead(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_cell, uint32_t *p_no_floor)
 {
 	uint32_t no_floor = *p_no_floor;
-	uint32_t carry = 0;
 	uint8_t offset_low = 0;
-	uint16_t offset = 0;
 	uint8_t cell_byte = 0;
 	uint16_t x_offset_read = 0, map_x = 0, map_column_x = 0, y_offset_read = 0, row_offset = 0, cell_offset = 0;
 	uint32_t cell_x = 0, cell_y = 0;
 
 	ram.floor_offset_x_sign = 0u;
 	x_offset_read = ram.floor_offset_x;
-	offset = x_offset_read;
 	if ((int16_t)x_offset_read < 0)
 		ram.floor_offset_x_sign = ~ram.floor_offset_x_sign;
-	cell_x = (((uint32_t)ram.floor_offset_x_sign << 16) | offset) + (((uint32_t)object->x << 8) | object->x_fraction);
+	cell_x = (((uint32_t)ram.floor_offset_x_sign << 16) | x_offset_read) + (((uint32_t)object->x << 8) | object->x_fraction);
 	map_x = (((cell_x >> 8) & 0xFF00u) | (uint8_t)(cell_x >> 8)) + ram.camera_x;
 	map_column_x = map_x - 0x40u;
-	carry = (map_column_x >> 8) & 1u;
 	ram.floor_offset_x_sign = 0u;
-	ram.floor_cell_column_low = (uint8_t)(((uint8_t)map_column_x >> 1) | (carry << 7)) >> 2;
+	ram.floor_cell_column_low = (uint8_t)(map_column_x >> 1) >> 2;
 	ram.floor_offset_y_sign = 0u;
 	y_offset_read = ram.floor_offset_y;
-	offset = y_offset_read;
 	if ((int16_t)y_offset_read < 0)
 		ram.floor_offset_y_sign = ~ram.floor_offset_y_sign;
-	cell_y = (((uint32_t)ram.floor_offset_y_sign << 16) | offset) + (((uint32_t)object->y << 8) | object->y_fraction);
+	cell_y = (((uint32_t)ram.floor_offset_y_sign << 16) | y_offset_read) + (((uint32_t)object->y << 8) | object->y_fraction);
 	ram.floor_place_y = ((cell_y >> 8) & 0xFF00u) | (uint8_t)(cell_y >> 8);
 	row_offset = 0x40u * ((uint8_t)((uint8_t)(0x70u - (cell_y >> 8)) + ram.camera_y) >> 3);
 	cell_offset = row_offset + ram.floor_cell_column;
@@ -125,15 +120,13 @@ void unused_take_floor_priority(struct object *object)
    steps it is above the one it is on (climb_speeds). */
 uint16_t set_climb_speed(struct object *object, uint8_t target_level)
 {
-	uint16_t climb_speed_table = 0;
 	uint8_t current_level = 0;
 	uint16_t climb_z_speed = 0;
 
-	climb_speed_table = climb_speeds_ADDRESS;
 	current_level = (uint8_t)object->floor_z >> 3;
 	climb_z_speed = climb_speeds[(int8_t)(target_level - current_level)] << 4;
 	object->z_speed = climb_z_speed;
-	return climb_speed_table;
+	return climb_speeds_ADDRESS;
 }
 
 /* Reads the floor map under the object (its cell, its floor's height, its priority) and, while it moves,
@@ -314,15 +307,13 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
    than its floor, hopping down otherwise, the way it met it. */
 void enemy_start_climbing(struct object *object)
 {
-	uint8_t blocked_bits = 0;
 	uint8_t blocked = 0;
 	uint16_t step_height = 0;
 
 	if ((object->blocked & 0x40u) == 0u)
 	{
 		blocked = object->blocked;
-		blocked_bits = blocked;
-		if ((int8_t)blocked < 0 && (blocked_bits & 8u) == 0u && (blocked_bits & 0x20u) != 0u)
+		if ((int8_t)blocked < 0 && (blocked & 8u) == 0u && (blocked & 0x20u) != 0u)
 		{
 			step_height = object->enemy.step_level << 3;
 			if (step_height <= object->floor_z)

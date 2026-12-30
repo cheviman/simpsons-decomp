@@ -3,7 +3,7 @@
  *    Description: clearing the K052109's three tile layers and the sprite RAM
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -24,41 +24,33 @@ void clear_tile_layers(void)
 /* Clears layer A: its tiles blank (10) and its colours 0. */
 void clear_layer_a(void)
 {
-	uint16_t blank_tiles = 0, place = 0, words_left = 0;
-	uint16_t cleared_place = 0, remaining_words = 0;
+	uint16_t place = 0, words_left = 0;
 
 	place = 0x800u;
-	blank_tiles = 0x1010u;
 	words_left = 0x400u;
 	do
 	{
-		put_two_tiles(place + 0x2000u, blank_tiles);
-		cleared_place = place;
-		place = cleared_place + 2u;
-		put_two_tile_colours(cleared_place + 0x2000u, 0u);
-		remaining_words = words_left - 1u;
-		words_left = remaining_words;
-	} while (remaining_words != 0u);
+		put_two_tiles(place + 0x2000u, 0x1010u);
+		put_two_tile_colours(place + 0x2000u, 0u);
+		place += 2u;
+		words_left--;
+	} while (words_left != 0u);
 }
 
 /* Clears layer B: its tiles blank (10) and its colours 0. */
 void clear_layer_b(void)
 {
-	uint16_t blank_tiles = 0, place = 0, words_left = 0;
-	uint16_t cleared_place = 0, remaining_words = 0;
+	uint16_t place = 0, words_left = 0;
 
 	place = 0x1000u;
-	blank_tiles = 0x1010u;
 	words_left = 0x400u;
 	do
 	{
-		put_two_tiles(place + 0x2000u, blank_tiles);
-		cleared_place = place;
-		place = cleared_place + 2u;
-		put_two_tile_colours(cleared_place + 0x2000u, 0u);
-		remaining_words = words_left - 1u;
-		words_left = remaining_words;
-	} while (remaining_words != 0u);
+		put_two_tiles(place + 0x2000u, 0x1010u);
+		put_two_tile_colours(place + 0x2000u, 0u);
+		place += 2u;
+		words_left--;
+	} while (words_left != 0u);
 }
 
 /* Clears the text layer's 36 visible columns of its 32 rows and puts tile 3F in the two columns at each
@@ -67,9 +59,7 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 {
 	uint16_t edge = 0, place = 0;
 	uint8_t rows_to_go = 0, row_words_to_go = 0;
-	uint16_t colours_place = 0, row_place = 0, edge_tiles = 0;
-	uint8_t row_words_left = 0, rows_left = 0, edge_rows_left = 0;
-	uint16_t written_place = 0;
+	uint16_t row_place = 0;
 
 	place = 0x200Eu;
 	rows_to_go = 0x20u;
@@ -80,32 +70,25 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 		do
 		{
 			put_two_tile_colours(place, 0u);
-			written_place = place;
-			place = written_place + 2u;
-			put_two_tiles(written_place, 0x1010u);
-			row_words_left = row_words_to_go;
-			row_words_to_go = row_words_left - 1u;
-		} while (row_words_left != 1u);
+			put_two_tiles(place, 0x1010u);
+			place += 2u;
+			row_words_to_go--;
+		} while (row_words_to_go != 0u);
 		place = row_place + 0x40u;
-		rows_left = rows_to_go;
-		rows_to_go = rows_left - 1u;
-	} while (rows_left != 1u);
+		rows_to_go--;
+	} while (rows_to_go != 0u);
 	place = 0x200Cu;
 	rows_to_go = 0x20u;
-	colours_place = 0u;
-	edge_tiles = 0x3F3Fu;
 	do
 	{
-		edge = edge_tiles;
-		put_two_tiles(place, edge);
-		put_two_tiles(place + 0x26u, edge);
-		edge = colours_place;
+		put_two_tiles(place, 0x3F3Fu);
+		put_two_tiles(place + 0x26u, 0x3F3Fu);
+		edge = 0u;
 		put_two_tile_colours(place, edge);
 		put_two_tile_colours(place + 0x26u, edge);
 		place += 0x40u;
-		edge_rows_left = rows_to_go;
-		rows_to_go = edge_rows_left - 1u;
-	} while (edge_rows_left != 1u);
+		rows_to_go--;
+	} while (rows_to_go != 0u);
 	*p_place = place;
 	*p_last_edge_colours = edge;
 }
@@ -115,8 +98,6 @@ void clear_sprites(void)
 {
 	uint8_t control = 0, words_left = 0;
 	uint16_t bytes_left = 0, place = 0;
-	uint8_t sprite_words_left = 0;
-	uint16_t cleared_place = 0, remaining_bytes = 0;
 
 	control = ram.board_control | 2u;
 	ram.board_control = control;
@@ -128,15 +109,12 @@ void clear_sprites(void)
 		words_left = 8u;
 		do
 		{
-			cleared_place = place;
-			place = cleared_place + 2u;
-			put_sprite_word(cleared_place, 0u);
-			sprite_words_left = words_left;
-			words_left = sprite_words_left - 1u;
-		} while (sprite_words_left != 1u);
-		remaining_bytes = bytes_left - 0x10u;
-		bytes_left = remaining_bytes;
-	} while (remaining_bytes != 0u);
+			put_sprite_word(place, 0u);
+			place += 2u;
+			words_left--;
+		} while (words_left != 0u);
+		bytes_left -= 0x10u;
+	} while (bytes_left != 0u);
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);

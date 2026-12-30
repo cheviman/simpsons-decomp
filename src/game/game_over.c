@@ -3,7 +3,7 @@
  *    Description: GAME OVER and the high score check
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -34,23 +34,19 @@ void game_over_phase(void)
 void game_over_start(void)
 {
 	uint8_t delay = 0;
-	uint16_t count = 0, job = 0, request = 0;
+	uint16_t count = 0;
 
 	delay = 0u;
 	do
 	{
 		delay++;
 	} while (delay != 4u);
-	job = 1u;
-	queue_job(job);
+	queue_job(1u);
 	fill_bytes(palette_jobs, 0u, 0x200u);
-	count = 0u;
 	ram.palette_request_kind = 2u;
-	request = 0xBu;
-	count = palette_request(count, request);
+	count = palette_request(0u, 0xBu);
 	ram.palette_request_kind = 4u;
-	request = 0x1E80u;
-	palette_request(count, request);
+	palette_request(count, 0x1E80u);
 	ram.game_step++;
 }
 

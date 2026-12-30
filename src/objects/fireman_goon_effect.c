@@ -3,7 +3,7 @@
  *    Description: an object that shows kind 90's animation 11 once
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,16 +14,13 @@
 /* The object that shows kind 90's animation 11 once, by its state. */
 uint16_t fireman_goon_effect(struct object *object, uint8_t state)
 {
-	uint16_t state_handlers = 0;
-
-	state_handlers = fireman_goon_effect_steps_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
 		return fireman_goon_effect_start(object);
 	case 1:
 		fireman_goon_effect_wait(object);
-		return state_handlers;
+		return fireman_goon_effect_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -31,13 +28,10 @@ uint16_t fireman_goon_effect(struct object *object, uint8_t state)
 /* Sets it up (kind 90, animation 11) and shows it. */
 uint16_t fireman_goon_effect_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = fireman_goon_effect_setup_ADDRESS;
-	start_object_from_setup(object, setup);
+	start_object_from_setup(object, fireman_goon_effect_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->state++;
-	return setup;
+	return fireman_goon_effect_setup_ADDRESS;
 }
 
 /* Removes it once its animation has run to its end. */

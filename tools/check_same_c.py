@@ -18,11 +18,15 @@ it is left with, and what the chips' registers were told and asked, in which ord
 A place one version is given as an address and the other as a pointer to a structure is the same place, and is compared by
 its address.
 
+What a variable handed over to be written held before is compared too, unless the routine that gets it never reads it: the
+routine itself says so, run twice from the same place with two values there, which has to leave the same.
+
 The random bytes are the game's kind more often than not (small numbers, FF, FE), so that the states' cases run. How
 much of the changed functions' code ran is said at the end: it is a check of what ran, no proof. The parts run at the
 same time, each its share of the functions.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -83,6 +87,7 @@ class Version:
 
     def __init__(self, folder, texts, big_endian, part):
         self.log, self.left, self.random, self.bus = [], 0, None, 0
+        self.held = None            # (a parameter, what the variable it points at holds as a run starts)
         table = (folder / "table.c").read_text(encoding="ascii")
         self.tables = re.findall(r"^const void \*(\w+);$", table, re.M)
         rows = re.findall(r'\{ "\w+", 0x(\w+)u, &(\w+)_data, (\d+) \}', table)
@@ -90,7 +95,7 @@ class Version:
         self.words = {name: set(re.findall(r"\w+", text)) for name, text in texts.items()}
         body = ["#include \"game.h\"", "simpsons_machine simpsons_board;", "bool simpsons_shadow_pending;",
                 "uint16_t leftover_y;", *(f"const void *{name};" for name in self.tables), *texts.values()]
-        path = ROOT / "build" / f"check_same_{part}_{zlib.crc32(str(folder).encode()):08X}.c"
+        path = ROOT / "build" / f"check_same_{part}_{zlib.crc32(str(folder).encode()):08X}_{os.getpid()}.c"
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(body), encoding="ascii")
         self.program = program = c_model.Program(
@@ -247,10 +252,12 @@ class Version:
         return self.said(int.from_bytes(self.module.M[given:given + size], self.module.order), to)
 
     def value(self, name, index, slot):
-        """The value of a parameter of 'name': a place the other version has as a pointer, by its address"""
+        """The value of a parameter of 'name': a place the other version has as a pointer, by its address; 0 or 1 for a
+        32-bit one, which in the game's functions is always a flag (left_caller, on_screen, action_high_bit)"""
         own, other = self.program.functions[name].params[index], self.other[name].params[index]
         if to_structure(own) == to_structure(other):
-            return self.number(own, slot)
+            value = self.number(own, slot)
+            return value & 1 if own.kind != "ptr" and own.size == 4 else value
         size = (to_structure(own) or to_structure(other)).size
         place = self.place_in_ram(size)
         address = self.address(place, size)
@@ -293,7 +300,13 @@ class Version:
                         self.put(each, self.sample() | self.sample() << 8 | random.next() << 16, parameter.to.size)
             for _ in range(random.next() & 3):
                 M[self.ram + random.next() % self.ram_size] = self.sample()
-            return None if type_.ret.kind == "void" else self.number(type_.ret, len(self.log))
+            if type_.ret.kind == "void":
+                return None
+            if to_structure(type_.ret) != to_structure(self.other[name].ret):
+                size = (to_structure(type_.ret) or to_structure(self.other[name].ret)).size
+                place = self.place_in_ram(size)
+                return place if to_structure(type_.ret) else self.address(place, size)
+            return self.number(type_.ret, len(self.log))
         return called
 
     # ---- a run ----
@@ -309,7 +322,11 @@ class Version:
         module.stack[0] = len(M) - 0x40000
         try:
             given = [self.value(name, index, index) for index in range(len(self.program.functions[name].params))]
-            ended = "returned", module.space[f"own_{name}"](*given)
+            if self.held is not None:
+                index, held = self.held
+                self.put(given[index], held, self.program.functions[name].params[index].to.size)
+            value, type_ = module.space[f"own_{name}"](*given), self.program.functions[name].ret
+            ended = "returned", value if value is None else self.said(value, type_) if to_structure(type_) else value
         except Ended:
             ended = "its rounds are over",
         except Astray:
@@ -351,6 +368,57 @@ def images(version, bytes_, seed):
     return [bytes_[start:start + size] for _, size in version.watched for start in (random.next() % PAGE,)]
 
 
+class Unread:
+    """Which parameters that point at a variable to write are never read by the routine they are handed to: it is run
+    twice from the same place, with two values in that variable, and has to leave the same"""
+
+    def __init__(self, folder, texts, options, part):
+        self.folder, self.texts, self.options, self.part = folder, texts, options, part
+        self.known = {}
+
+    def __call__(self, name, index):
+        if name not in self.texts:
+            return False
+        if (name, index) not in self.known:
+            self.known[name, index] = False    # (while it is worked out: a routine that calls itself)
+            self.known[name, index] = self.find(name, index)
+        return self.known[name, index]
+
+    def find(self, name, index):
+        version = Version(self.folder, {name: self.texts[name]}, self.options.big_endian, f"{self.part}u")
+        version.other = version.program.functions
+        to = version.program.functions[name].params[index].to
+        kinds, ran = pool(), 0
+        for number in range(max(self.options.runs, 60)):
+            seed = zlib.crc32(name.encode()) + number * 7919
+            start, results = images(version, kinds, seed), []
+            for held in (0, 0xA5A5A5A5):
+                version.held = (index, held & (1 << 8 * to.size) - 1)
+                results.append(version.run(name, seed, start))
+            if None in results:
+                continue
+            ran += 1
+            if not self.same(results, version):
+                return False
+        return ran > 0
+
+    def same(self, results, version):
+        """True if two runs do the same but for what such variables held when they were handed over"""
+        (one, *rest), (other, *others) = results
+        if len(one) != len(other) or rest != others:
+            return False
+        for (name, given, seen), (called, taken, left) in zip(one, other):
+            if name != called or seen != left or len(given) != len(taken):
+                return False
+            for index, (a, b) in enumerate(zip(given, taken)):
+                if a != b:
+                    type_ = version.program.functions[name].params[index]
+                    if type_.kind != "ptr" or type_.to.kind in ("struct", "void", "func", "ptr") \
+                            or not self(name, index):
+                        return False
+        return True
+
+
 def compare_part(before, after, options, part, parts):
     old, new = functions_of(before), functions_of(after)
     changed = sorted(name for name in new if name in old and old[name] != new[name])
@@ -364,6 +432,7 @@ def compare_part(before, after, options, part, parts):
     for one, other in (versions, versions[::-1]):
         one.other = other.program.functions
     kinds = pool()
+    unread = Unread(after, new, options, part)
     # (which lines of the new version's functions ran)
     codes = {versions[1].module.space[f"own_{name}"].__code__: name for name in mine}
     ran, monitoring = set(), sys.monitoring
@@ -391,7 +460,7 @@ def compare_part(before, after, options, part, parts):
                 shared = min(len(result[0]) for result in results)
                 endless += 1
                 results = [(result[0][:shared], result[1], None) for result in results]
-            if results[0] != results[1]:
+            if results[0] != results[1] and not unread.same(results, versions[1]):
                 wrong += 1
                 calls = next((index for index, (a, b) in enumerate(zip(results[0][0], results[1][0])) if a != b), None)
                 where = f"call {calls}: {results[0][0][calls]} / {results[1][0][calls]}" if calls is not None else \
@@ -400,6 +469,9 @@ def compare_part(before, after, options, part, parts):
                 print(f"{name}: differs in run {number}: {where}")
                 break
     lines = sum(len({n for _, _, n in code.co_lines() if n is not None and n != code.co_firstlineno}) for code in codes)
+    known = sorted(f"{name} {index + 1}" for (name, index), said in unread.known.items() if said)
+    if known:
+        print("never read by the routine they are handed to: " + ", ".join(known))
     print(f"part {part}: {len(mine)} functions, {wrong} differ, {len(ran)} lines of {lines} ran; "
           f"{astray} runs left out, {endless} compared by their calls")
     return wrong

@@ -3,7 +3,7 @@
  *    Description: the music and sound checks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,10 +15,9 @@
 void test_music_page(uint16_t scroll_fraction_left)
 {
 	uint32_t line_chosen = 0;
-	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
+	uint16_t ignored16 = 0, setting = 0;
 
-	page_steps = test_music_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_music_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -30,7 +29,7 @@ void test_music_page(uint16_t scroll_fraction_left)
 		test_menu_update(&ignored16, &line_chosen);
 		return;
 	case test_rom_check_page_steps_ADDRESS:
-		test_rom_check_open(page_steps);
+		test_rom_check_open(test_music_page_steps_ADDRESS);
 		return;
 	case 0x60A3u:
 		test_rom_check_run(&ignored16, &line_chosen);
@@ -42,13 +41,13 @@ void test_music_page(uint16_t scroll_fraction_left)
 		test_color_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &line_chosen);
+		test_io_check_open(test_music_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x617Fu:
 		test_io_check_run(&ignored16, &line_chosen);
 		return;
 	case test_music_page_steps_ADDRESS:
-		test_music_open(page_steps);
+		test_music_open(test_music_page_steps_ADDRESS);
 		return;
 	case 0x621Du:
 		test_music_first_choice(&ignored16, &line_chosen);
@@ -60,7 +59,7 @@ void test_music_page(uint16_t scroll_fraction_left)
 		test_music_replay(&ignored16, &line_chosen);
 		return;
 	case test_sound_page_steps_ADDRESS:
-		test_sound_open(page_steps);
+		test_sound_open(test_music_page_steps_ADDRESS);
 		return;
 	case 0x6279u:
 		test_sound_first_choice(&ignored16, &line_chosen);
@@ -76,14 +75,14 @@ void test_music_page(uint16_t scroll_fraction_left)
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &line_chosen);
+		test_choose_setting_open(test_music_page_steps_ADDRESS, setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
 		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &line_chosen);
+		test_factory_setting_apply(test_music_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
 		test_factory_setting_wait(&ignored16, &line_chosen);
@@ -107,15 +106,13 @@ void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
 	uint16_t menu_line = (uint16_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
-	uint16_t number_variable = 0;
 
 	test_menu_update(&menu_line, &line_chosen);
 	if (line_chosen)
 	{
-		number_variable = ADDRESS(&ram.test_music_number);
 		menu_line = (menu_line & 0xFFu) | 0x3000u;
-		menu_line = test_sound_test_next(BYTE_VARIABLE(number_variable), menu_line);
-		line_chosen = test_music_open(number_variable);
+		menu_line = test_sound_test_next(ADDRESS(&ram.test_music_number), menu_line);
+		line_chosen = test_music_open(ADDRESS(&ram.test_music_number));
 	}
 	*p_menu_line = menu_line;
 	*p_line_chosen = line_chosen;
@@ -124,10 +121,7 @@ void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 /* Prints the music page */
 uint32_t test_music_open(uint16_t tiles)
 {
-	uint8_t text_number = 0;
-
-	text_number = 5u;
-	return test_open_page(tiles, text_number);
+	return test_open_page(tiles, 5u);
 }
 
 /* Plays the music number again after the page is printed */
@@ -156,10 +150,9 @@ void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given)
 }
 
 /* On the first line steps the number at X (wrapping past A); stops the sound and restarts the timer */
-uint16_t test_sound_test_next(struct byte_variable *number_variable, uint16_t last_and_line)
+uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line)
 {
 	uint8_t last_number = 0, number = 0;
-	uint8_t saved_last_number = 0;
 
 	last_number = (uint8_t)(last_and_line >> 8);
 	if ((uint8_t)last_and_line != 0u)
@@ -167,11 +160,10 @@ uint16_t test_sound_test_next(struct byte_variable *number_variable, uint16_t la
 		ram.test_sound_timer = 0xFAu;
 		return test_silence();
 	}
-	saved_last_number = last_number;
-	number = number_variable->value + 1u;
-	if (saved_last_number < number)
+	number = BYTE_VARIABLE(number_variable)->value + 1u;
+	if (last_number < number)
 		number = 0u;
-	number_variable->value = number;
+	BYTE_VARIABLE(number_variable)->value = number;
 	ram.test_sound_timer = 0xFAu;
 	return test_silence();
 }
@@ -200,10 +192,9 @@ void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 void test_sound_page(uint16_t scroll_fraction_left)
 {
 	uint32_t line_chosen = 0;
-	uint16_t ignored16 = 0, page_steps = 0, setting = 0;
+	uint16_t ignored16 = 0, setting = 0;
 
-	page_steps = test_sound_page_steps_ADDRESS;
-	switch ((uint16_t)(page_steps + (int8_t)(ram.test_page_step << 1)))
+	switch ((uint16_t)(test_sound_page_steps_ADDRESS + (int8_t)(ram.test_page_step << 1)))
 	{
 	case test_menu_page_steps_ADDRESS:
 		test_menu_open(&ignored16, &line_chosen);
@@ -215,7 +206,7 @@ void test_sound_page(uint16_t scroll_fraction_left)
 		test_menu_update(&ignored16, &line_chosen);
 		return;
 	case test_rom_check_page_steps_ADDRESS:
-		test_rom_check_open(page_steps);
+		test_rom_check_open(test_sound_page_steps_ADDRESS);
 		return;
 	case 0x60A3u:
 		test_rom_check_run(&ignored16, &line_chosen);
@@ -227,13 +218,13 @@ void test_sound_page(uint16_t scroll_fraction_left)
 		test_color_check_draw(&ignored16, &line_chosen);
 		return;
 	case test_io_check_page_steps_ADDRESS:
-		test_io_check_open(page_steps, &ignored16, &line_chosen);
+		test_io_check_open(test_sound_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x617Fu:
 		test_io_check_run(&ignored16, &line_chosen);
 		return;
 	case test_music_page_steps_ADDRESS:
-		test_music_open(page_steps);
+		test_music_open(test_sound_page_steps_ADDRESS);
 		return;
 	case 0x621Du:
 		test_music_first_choice(&ignored16, &line_chosen);
@@ -245,7 +236,7 @@ void test_sound_page(uint16_t scroll_fraction_left)
 		test_music_replay(&ignored16, &line_chosen);
 		return;
 	case test_sound_page_steps_ADDRESS:
-		test_sound_open(page_steps);
+		test_sound_open(test_sound_page_steps_ADDRESS);
 		return;
 	case 0x6279u:
 		test_sound_first_choice(&ignored16, &line_chosen);
@@ -261,14 +252,14 @@ void test_sound_page(uint16_t scroll_fraction_left)
 		return;
 	case test_choose_setting_steps_ADDRESS:
 		setting = (uint16_t)leftover_y;
-		test_choose_setting_open(page_steps, setting, &scroll_fraction_left, &line_chosen);
+		test_choose_setting_open(test_sound_page_steps_ADDRESS, setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case 0x642Du:
 		setting = (uint16_t)leftover_y;
 		test_choose_setting_run(setting, &scroll_fraction_left, &line_chosen);
 		return;
 	case test_factory_setting_page_steps_ADDRESS:
-		test_factory_setting_apply(page_steps, &ignored16, &line_chosen);
+		test_factory_setting_apply(test_sound_page_steps_ADDRESS, &ignored16, &line_chosen);
 		return;
 	case 0x646Fu:
 		test_factory_setting_wait(&ignored16, &line_chosen);
@@ -292,27 +283,24 @@ void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
 	uint16_t menu_line = (uint16_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
-	uint16_t number_variable = 0;
 	uint8_t timer_before = 0;
 
 	timer_before = ram.test_sound_timer;
 	ram.test_sound_timer = timer_before - 1u;
 	if (timer_before == 1u)
 	{
-		number_variable = ADDRESS(&ram.test_sound_number);
 		menu_line = (menu_line & 0xFFu) | 0xAA00u;
-		menu_line = test_sound_test_next(BYTE_VARIABLE(number_variable), menu_line);
-		line_chosen = test_sound_open(number_variable);
+		menu_line = test_sound_test_next(ADDRESS(&ram.test_sound_number), menu_line);
+		line_chosen = test_sound_open(ADDRESS(&ram.test_sound_number));
 	}
 	else
 	{
 		test_menu_update(&menu_line, &line_chosen);
 		if (line_chosen)
 		{
-			number_variable = ADDRESS(&ram.test_sound_number);
 			menu_line = (menu_line & 0xFFu) | 0xAA00u;
-			menu_line = test_sound_test_next(BYTE_VARIABLE(number_variable), menu_line);
-			line_chosen = test_sound_open(number_variable);
+			menu_line = test_sound_test_next(ADDRESS(&ram.test_sound_number), menu_line);
+			line_chosen = test_sound_open(ADDRESS(&ram.test_sound_number));
 		}
 	}
 	*p_menu_line = menu_line;
@@ -322,10 +310,7 @@ void test_sound_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 /* Prints the sound page */
 uint32_t test_sound_open(uint16_t tiles)
 {
-	uint8_t text_number = 0;
-
-	text_number = 6u;
-	return test_open_page(tiles, text_number);
+	return test_open_page(tiles, 6u);
 }
 
 /* Plays the sound number again after the page is printed */

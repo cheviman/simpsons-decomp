@@ -3,7 +3,7 @@
  *    Description: the fixed program's entry points for the banks (an LBRA each) and the routines the decompiler folded into them
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -228,22 +228,16 @@ void unused_vector_enemy_become_goon(struct object *object)
 void print_bcd_byte(uint16_t place, uint16_t value)
 {
 	uint8_t bcd_byte = 0, high_digit = 0;
-	uint8_t saved_bcd_byte = 0;
-	uint8_t high_nibble = 0;
-	uint16_t tile_place = 0;
 
 	bcd_byte = (uint8_t)(value >> 8);
-	saved_bcd_byte = bcd_byte;
-	high_nibble = bcd_byte >> 4;
-	high_digit = high_nibble;
-	if (high_nibble == 0u)
+	high_digit = bcd_byte >> 4;
+	if (high_digit == 0u)
 		high_digit = 0x10u;
 	put_tile_colour(place, (uint8_t)value);
-	tile_place = place;
-	place = tile_place + 1u;
-	put_tile(tile_place, high_digit);
+	put_tile(place, high_digit);
+	place++;
 	put_tile_colour(place, (uint8_t)value);
-	put_tile(place, saved_bcd_byte & 0xFu);
+	put_tile(place, bcd_byte & 0xFu);
 }
 
 /* Unused: jumps to fireman_goon_effect. */
@@ -257,11 +251,10 @@ void spawn_kind_90_effect(struct object *object)
 {
 	struct object *ignored_object = NULL;
 	uint32_t slot_found = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, record = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	leftover_y = fireman_goon_effect_child_ADDRESS;
-	record = fireman_goon_effect_child_ADDRESS;
-	spawn_child_object(object, record, &ignored_object, &ignored16_2, &slot_found);
+	spawn_child_object(object, fireman_goon_effect_child_ADDRESS, &ignored_object, &ignored16_2, &slot_found);
 }
 
 /* Jumps to enemy_hurt_become_goon. */
@@ -356,11 +349,9 @@ void enemy_react_with_pits(struct object *object)
    sprite slots. */
 uint16_t clear_child_objects(void)
 {
-	uint8_t clear_value = 0, clear_value_high = 0;
 	struct object *object_place = NULL;
 	struct sprite_entry *saved_sprites = NULL;
 	uint8_t object_words_left_was = 0, objects_left_was = 0;
-	struct word_variable *cleared_word_place = NULL;
 
 	object_place = OBJECT_NUMBER(8);
 	ram.cleared_objects_left = 6u;
@@ -370,13 +361,10 @@ uint16_t clear_child_objects(void)
 		{
 			ram.cleared_object_words_left = 0x30u;
 			saved_sprites = SPRITE_ENTRY(object_place->sprites);
-			clear_value = 0u;
-			clear_value_high = 0u;
 			do
 			{
-				cleared_word_place = WORD_VARIABLE(ADDRESS(object_place));
-				object_place = OBJECT(ADDRESS(cleared_word_place) + 2u);
-				cleared_word_place->value = clear_value_high << 8;
+				WORD_VARIABLE(ADDRESS(object_place))->value = 0u;
+				object_place = OBJECT(ADDRESS(object_place) + 2u);
 				object_words_left_was = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = object_words_left_was - 1u;
 			} while (object_words_left_was != 1u);
@@ -462,48 +450,36 @@ void vector_ask_sound_cpu_check(uint16_t *p_wait_left, uint16_t *p_answer)
 /* Asks the Z80 to check the K053260's sample ROMs (command FE88), without waiting. */
 uint16_t start_sample_rom_check(void)
 {
-	uint16_t command = 0;
 	uint8_t ignored_irq_read = 0;
 
-	command = 0xFE88u;
 	io_write16(sound_command_port, 0xFE88u);
 	ignored_irq_read = io_read8(sound_irq_port);
-	return command;
+	return 0xFE88u;
 }
 
 /* Asks the Z80 for the check of the sample ROM 1F (commands F585 and F484), waiting for each answer. */
 void check_sample_rom_1f(void)
 {
-	uint16_t command = 0;
-
-	command = 0xF585u;
-	send_sound_command_and_wait(command);
-	command = 0xF484u;
-	send_sound_command_and_wait(command);
+	send_sound_command_and_wait(0xF585u);
+	send_sound_command_and_wait(0xF484u);
 }
 
 /* Asks the Z80 for the check of the sample ROM 1D (commands F787 and F686), waiting for each answer. */
 void check_sample_rom_1d(void)
 {
-	uint16_t command = 0;
-
-	command = 0xF787u;
-	send_sound_command_and_wait(command);
-	command = 0xF686u;
-	send_sound_command_and_wait(command);
+	send_sound_command_and_wait(0xF787u);
+	send_sound_command_and_wait(0xF686u);
 }
 
 /* Sets Z when the Z80 has answered start_sample_rom_check (88 in 1FC7). */
 void sample_rom_check_answered(uint16_t *p_sample_check_command, uint32_t *p_answered)
 {
 	uint32_t answered = *p_answered;
-	uint16_t sample_check_command = 0;
 	uint8_t sound_echo = 0;
 
 	sound_echo = io_read8(sound_echo_port);
 	answered = (uint8_t)(0x88u - sound_echo) == 0u;
-	sample_check_command = 0x88u;
-	*p_sample_check_command = (*p_sample_check_command & 0xFF00u) | sample_check_command;
+	*p_sample_check_command = (*p_sample_check_command & 0xFF00u) | 0x88u;
 	*p_answered = answered;
 }
 
@@ -847,9 +823,6 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 	uint16_t distance = 0, x_distance = 0;
 	struct object *object_2 = NULL;
 	uint8_t players_to_check = 0;
-	uint16_t kept_x_distance = 0;
-	uint8_t players_left_was = 0;
-	uint16_t x_difference = 0, y_difference = 0;
 
 	if (ram.stage_player_count != 0u)
 	{
@@ -861,16 +834,13 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 		{
 			if (object_2->flags != 0u && (int8_t)object_2->state >= 0)
 			{
-				x_difference = object->x - object_2->x;
-				x_distance = x_difference;
-				if ((int16_t)x_difference < 0)
+				x_distance = object->x - object_2->x;
+				if ((int16_t)x_distance < 0)
 					x_distance = -x_distance;
-				kept_x_distance = x_distance;
-				y_difference = object->y - object_2->y;
-				distance = y_difference;
-				if ((int16_t)y_difference < 0)
+				distance = object->y - object_2->y;
+				if ((int16_t)distance < 0)
 					distance = -distance;
-				distance += kept_x_distance;
+				distance += x_distance;
 				if (distance < ram.nearest_player_distance)
 				{
 					ram.nearest_player_distance = distance;
@@ -878,9 +848,8 @@ void find_nearest_player(struct object *object, struct object **p_nearest, uint1
 				}
 			}
 			object_2 = AFTER(object_2, 2);
-			players_left_was = players_to_check;
-			players_to_check = players_left_was - 1u;
-		} while (players_left_was != 1u);
+			players_to_check--;
+		} while (players_to_check != 0u);
 		*p_nearest = OBJECT(ram.nearest_player_found);
 		nearest_result = (distance & 0xFFu) | (ram.nearest_player_distance_high << 8);
 		player_found = nearest_result >> 8 < 0x7Fu;
@@ -961,40 +930,29 @@ uint16_t vector_high_score_rank(uint16_t score)
 void print_bcd_word(uint16_t place, uint16_t value)
 {
 	uint8_t digit = 0, digit_2 = 0, digit_3 = 0, high_byte = 0, low_byte = 0;
-	uint8_t high_digits = 0, low_digits = 0;
-	uint8_t nibble = 0, nibble_2 = 0, nibble_3 = 0;
-	uint16_t tile_place = 0, tile_place_2 = 0, tile_place_3 = 0;
 
 	high_byte = (uint8_t)(value >> 8);
-	high_digits = high_byte;
-	nibble = high_byte >> 4;
-	digit = nibble;
-	if (nibble == 0u)
+	digit = high_byte >> 4;
+	if (digit == 0u)
 		digit = 0x10u;
 	put_tile_colour(place, 0u);
-	tile_place = place;
-	place = tile_place + 1u;
-	put_tile(tile_place, digit);
-	nibble_2 = high_digits & 0xFu;
-	digit_2 = nibble_2;
-	if (nibble_2 == 0u)
+	put_tile(place, digit);
+	place++;
+	digit_2 = high_byte & 0xFu;
+	if (digit_2 == 0u)
 		digit_2 = 0x10u;
 	put_tile_colour(place, 0u);
-	tile_place_2 = place;
-	place = tile_place_2 + 1u;
-	put_tile(tile_place_2, digit_2);
+	put_tile(place, digit_2);
+	place++;
 	low_byte = (uint8_t)(value & 0xFFu);
-	low_digits = low_byte;
-	nibble_3 = low_byte >> 4;
-	digit_3 = nibble_3;
-	if (nibble_3 == 0u && high_digits == 0u)
+	digit_3 = low_byte >> 4;
+	if (digit_3 == 0u && high_byte == 0u)
 		digit_3 = 0x10u;
 	put_tile_colour(place, 0u);
-	tile_place_3 = place;
-	place = tile_place_3 + 1u;
-	put_tile(tile_place_3, digit_3);
+	put_tile(place, digit_3);
+	place++;
 	put_tile_colour(place, 0u);
-	put_tile(place, low_digits & 0xFu);
+	put_tile(place, low_byte & 0xFu);
 }
 
 /* Jumps to the routine that finds a free object in the list bits 2-3 of B name (a spawn record's flags). */
@@ -1025,7 +983,6 @@ void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 	uint8_t control = 0, order = 0;
 	struct sprite_entry *sprite_place = NULL;
 	uint8_t objects_left = 0, sprites_left = 0;
-	uint8_t sprites_left_was = 0, objects_left_was = 0;
 
 	objects_left = object_count;
 	control = ram.board_control | 2u;
@@ -1042,13 +999,11 @@ void reserve_objects_for_sprites(struct object *object, uint8_t object_count)
 			sprite_place->depth = order;
 			sprite_place = AFTER(sprite_place, 1);
 			order--;
-			sprites_left_was = sprites_left;
-			sprites_left = sprites_left_was - 1u;
-		} while (sprites_left_was != 1u);
+			sprites_left--;
+		} while (sprites_left != 0u);
 		object = AFTER(object, 1);
-		objects_left_was = objects_left;
-		objects_left = objects_left_was - 1u;
-	} while (objects_left_was != 1u);
+		objects_left--;
+	} while (objects_left != 0u);
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
@@ -1070,10 +1025,7 @@ uint32_t enemy_take_special_hit_or_fall(struct object *object)
 
 	enemy_take_hit(object, &ignored16, &left_caller);
 	if (left_caller != 0u)
-	{
-		left_caller = 0u;
-		return left_caller;
-	}
+		return 0u;
 	if (object->vitality == 0u)
 	{
 		if (object->hit_from_behind == 0u)
@@ -1111,8 +1063,8 @@ void vector_play_scene_music(void)
 void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 {
 	uint8_t effect_row = 0, shade_level = 0, threshold = 0, vitality_step = 0;
-	uint16_t hurt_row = 0, palette_job = 0, request = 0, shade_job = 0;
-	uint16_t shade_job_2 = 0, normal = 0, shade_job_3 = 0, normal_2 = 0;
+	uint16_t hurt_row = 0, palette_job = 0, shade_job = 0;
+	uint16_t shade_job_2 = 0, normal = 0, normal_2 = 0;
 
 	vitality_step = (uint8_t)(step_and_row >> 8);
 	effect_row = (uint8_t)step_and_row;
@@ -1121,7 +1073,6 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 	if (object->vitality == 0u)
 	{
 		shade_job_2 = object->boss_shade.shade_job;
-		palette_job = shade_job_2;
 		if (shade_job_2 != 0u)
 		{
 			shade_level = ram.shade_new_level;
@@ -1132,23 +1083,19 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 				hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
 				leftover_y = hurt_row;
 				normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
-				request = normal;
-				palette_request(palette_job, request);
+				palette_request(shade_job_2, normal);
 			}
 		}
 		return;
 	}
-	shade_job_3 = object->boss_shade.shade_job;
-	palette_job = shade_job_3;
-	if (shade_job_3 == 0u)
+	palette_job = object->boss_shade.shade_job;
+	if (palette_job == 0u)
 	{
 		object->boss_shade.shade_level = 5u;
 		object->boss_shade.full_vitality = object->vitality;
 		ram.palette_request_kind = 2u;
-		shade_job = hurt_effect_rows_ADDRESS;
 		normal_2 = HURT_EFFECT_ROW(hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2])->normal;
-		request = normal_2;
-		shade_job = palette_request(shade_job, request);
+		shade_job = palette_request(hurt_effect_rows_ADDRESS, normal_2);
 		object->boss_shade.shade_job = shade_job;
 		return;
 	}
@@ -1172,8 +1119,7 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 		hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
 		leftover_y = hurt_row;
 		normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
-		request = normal;
-		palette_request(palette_job, request);
+		palette_request(palette_job, normal);
 	}
 }
 
@@ -1195,19 +1141,16 @@ void print_big_text(uint16_t text, uint8_t colour)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
-	uint16_t place_source = 0, character_source = 0;
 
 	colour += 2u;
 	for (;;)
 	{
-		place_source = text;
-		text = place_source + 2u;
-		place = BIG_TEXT_BYTE_16(place_source);
+		place = BIG_TEXT_BYTE_16(text);
+		text += 2u;
 		for (;;)
 		{
-			character_source = text;
-			text = character_source + 1u;
-			character = BIG_TEXT_BYTE(character_source);
+			character = BIG_TEXT_BYTE(text);
+			text++;
 			if (character == 0x23u)
 				return;
 			if (character == 0x2Fu)
@@ -1233,18 +1176,15 @@ void erase_big_text(uint16_t text)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
-	uint16_t place_source = 0, character_source = 0;
 
 	for (;;)
 	{
-		place_source = text;
-		text = place_source + 2u;
-		place = BIG_TEXT_BYTE_16(place_source);
+		place = BIG_TEXT_BYTE_16(text);
+		text += 2u;
 		for (;;)
 		{
-			character_source = text;
-			text = character_source + 1u;
-			character = BIG_TEXT_BYTE(character_source);
+			character = BIG_TEXT_BYTE(text);
+			text++;
 			if (character == 0x23u)
 				return;
 			if (character == 0x2Fu)

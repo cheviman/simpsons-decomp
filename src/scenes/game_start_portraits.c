@@ -3,7 +3,7 @@
  *    Description: the game start's four portraits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -70,7 +70,7 @@ void game_start_join_players(void)
 	uint8_t count = 0;
 	struct coin_slot *slot_credit = NULL;
 	struct player_input *controls = NULL;
-	uint8_t slots_left = 0, players_left = 0;
+	uint8_t slots_left = 0;
 
 	if (ram.separate_coin_slots != 0u)
 	{
@@ -99,15 +99,14 @@ void game_start_join_players(void)
 			ram.players_joined |= ram.join_bit_or_slots;
 		controls = AFTER(controls, 1);
 		ram.join_bit_or_slots = ram.join_bit_or_slots << 1;
-		players_left = count;
-		count = players_left - 1u;
-	} while (players_left != 1u);
+		count--;
+	} while (count != 0u);
 }
 
 /* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
 void game_start_draw_portraits(uint16_t palette_job)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, portrait_area = 0, request = 0, tile = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, portrait_area = 0, tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
 	uint8_t columns_left = 0, rows_left = 0;
 	uint16_t area_record = 0;
@@ -115,18 +114,14 @@ void game_start_draw_portraits(uint16_t palette_job)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.palette_request_kind = 1u;
-	request = 0x408u;
-	palette_job = vector_palette_request(palette_job, request);
+	palette_job = vector_palette_request(palette_job, 0x408u);
 	ram.palette_request_kind = 2u;
-	request = 0x1Bu;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(palette_job, 0x1Bu);
 	ram.map_scene = 0x80u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
 	ram.portrait_number = 0u;
 	do
 	{
@@ -259,9 +254,7 @@ void portrait_wait(struct object *object)
 void portrait_come_alive(struct object *object, uint16_t test_player)
 {
 	uint8_t frame = 0;
-	uint16_t command = 0, request = 0, test_player_again = 0;
-	uint8_t saved_frame = 0;
-	uint16_t saved_test_player = 0;
+	uint16_t request = 0;
 	uint8_t wait_left = 0;
 	uint16_t palette_effect = 0, start_sound = 0;
 
@@ -278,21 +271,14 @@ void portrait_come_alive(struct object *object, uint16_t test_player)
 		return;
 	}
 	AFTER(object, 1)->flags = 0x80u;
-	saved_frame = frame;
-	saved_test_player = test_player;
 	ram.palette_request_kind = 1u;
 	request = 0x600u | TEST_PLAYER(test_player)->palette_set;
 	vector_palette_request(test_player, request);
-	test_player = saved_test_player;
 	ram.palette_request_kind = 2u;
 	palette_effect = TEST_PLAYER(test_player)->palette_effect;
-	request = palette_effect;
-	vector_palette_request(test_player, request);
-	test_player_again = saved_test_player;
-	start_sound = TEST_PLAYER(test_player_again)->sound;
-	command = start_sound;
-	vector_queue_sound_always(command);
-	frame = saved_frame;
+	vector_palette_request(test_player, palette_effect);
+	start_sound = TEST_PLAYER(test_player)->sound;
+	vector_queue_sound_always(start_sound);
 	object->portrait.step++;
 	object->animation = frame | 0x80u;
 }
@@ -300,10 +286,7 @@ void portrait_come_alive(struct object *object, uint16_t test_player)
 /* Now and then (at random) plays its idle animation */
 void portrait_blink_now_and_then(struct object *object)
 {
-	uint16_t object_as_number = 0;
-
-	object_as_number = ADDRESS(object);
-	if (((object_as_number + ram.random_number) & 0xF7u) == 0u)
+	if (((ADDRESS(object) + ram.random_number) & 0xF7u) == 0u)
 	{
 		object->animation = 0x8Bu;
 		object->portrait.step++;

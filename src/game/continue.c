@@ -3,7 +3,7 @@
  *    Description: the continue
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -50,14 +50,10 @@ void game_phase_check_none(void)
    and the game's continue phase */
 void check_players_out(void)
 {
-	uint16_t command = 0;
-
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
 		return;
-	command = 0u;
-	queue_sound_always(command);
-	command = 0xA100u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
+	queue_sound_always(0xA100u);
 	if (ram.hurry_up_out != 0u)
 	{
 		ram.hurry_up_out = 0u;
@@ -74,9 +70,8 @@ void check_players_out(void)
 struct player_counters *continue_screen(struct player_counters *countdown_address)
 {
 	uint8_t player_number = 0, seconds = 0;
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, player = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, player = 0;
 	struct player_values *player_vars = NULL;
-	uint8_t saved_player_number = 0;
 
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
 	{
@@ -105,24 +100,19 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 			{
 				if (player_vars->state == 3u)
 				{
-					saved_player_number = player_number;
 					player = player_records[(int8_t)(player_number << 1) / 2];
 					countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
 					countdown_address->seconds = 0u;
 					countdown_address->frames = 0u;
 					BYTE_VARIABLE(PLAYER(player)->credit_given)->value = 0u;
 					player_vars->state = 4u;
-					player_number = saved_player_number;
 				}
 				player_vars = AFTER(player_vars, 1);
 				player_number++;
 			} while (player_number != 4u);
-			command = 0u;
-			queue_sound_always(command);
-			command = 0x7F00u;
-			queue_sound_always(command);
-			command = 0x9200u;
-			queue_sound_always(command);
+			queue_sound_always(0u);
+			queue_sound_always(0x7F00u);
+			queue_sound_always(0x9200u);
 			ram.continue_seconds = 0u;
 			ram.continue_player = 0u;
 			ram.mode_phase = 3u;
@@ -135,10 +125,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	if (((ELEMENT(ram.player_controls, 2) | ELEMENT(ram.player_controls, 6) | ELEMENT(ram.player_controls, 10) | ELEMENT(ram.player_controls, 14)) & BUTTON_ATTACK) == 0u)
 	{
 		if (ram.continue_seconds != ram.continue_seconds_heard)
-		{
-			command = 0x501u;
-			queue_sound_always(command);
-		}
+			queue_sound_always(0x501u);
 		ram.continue_seconds_heard = ram.continue_seconds;
 		return countdown_address;
 	}
@@ -152,24 +139,19 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		{
 			if (player_vars->state == 3u)
 			{
-				saved_player_number = player_number;
 				player = player_records[(int8_t)(player_number << 1) / 2];
 				countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
 				countdown_address->seconds = 0u;
 				countdown_address->frames = 0u;
 				BYTE_VARIABLE(PLAYER(player)->credit_given)->value = 0u;
 				player_vars->state = 4u;
-				player_number = saved_player_number;
 			}
 			player_vars = AFTER(player_vars, 1);
 			player_number++;
 		} while (player_number != 4u);
-		command = 0u;
-		queue_sound_always(command);
-		command = 0x7F00u;
-		queue_sound_always(command);
-		command = 0x9200u;
-		queue_sound_always(command);
+		queue_sound_always(0u);
+		queue_sound_always(0x7F00u);
+		queue_sound_always(0x9200u);
 		ram.continue_seconds = 0u;
 		ram.continue_player = 0u;
 		ram.mode_phase = 3u;
@@ -185,7 +167,6 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	{
 		if (player_vars->state == 3u)
 		{
-			saved_player_number = player_number;
 			countdown_address = PLAYER_COUNTERS(PLAYER(player_records[(int8_t)(player_number << 1) / 2])->countdown);
 			seconds = ram.continue_seconds;
 			if (seconds <= countdown_address->seconds)
@@ -193,16 +174,12 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 				countdown_address->seconds = seconds;
 				countdown_address->frames = 0u;
 			}
-			player_number = saved_player_number;
 		}
 		player_vars = AFTER(player_vars, 1);
 		player_number++;
 	} while (player_number != 4u);
 	if (ram.continue_seconds != ram.continue_seconds_heard)
-	{
-		command = 0x501u;
-		queue_sound_always(command);
-	}
+		queue_sound_always(0x501u);
 	ram.continue_seconds_heard = ram.continue_seconds;
 	return countdown_address;
 }

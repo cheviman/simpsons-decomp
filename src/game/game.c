@@ -3,7 +3,7 @@
  *    Description: the game mode's frame and its first phase
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -66,19 +66,16 @@ void game_start_phase(uint16_t controls_port)
 /* Clears the sprites, the scores and the sound and queues the tile layers' clear as a game starts */
 void game_start_clear(void)
 {
-	uint16_t command = 0, job = 0;
 	uint8_t old_scroll_control = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
 	old_scroll_control = io_read8(tile_chip_scroll_control);
 	io_write8(tile_chip_scroll_control, 0u);
-	job = 0u;
-	queue_job(job);
+	queue_job(0u);
 	clear_sprites();
 	reset_for_game();
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	ram.game_step++;
 }
 
@@ -86,16 +83,12 @@ void game_start_clear(void)
    steps, from the portraits */
 void game_start_palettes(uint16_t palette_job)
 {
-	uint16_t request = 0;
-
 	if (ram.layer_clear_pending != 0u)
 		return;
 	ram.palette_request_kind = 3u;
-	request = 0u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0u);
 	ram.palette_request_kind = 1u;
-	request = 0xF00u;
-	palette_request(palette_job, request);
+	palette_request(palette_job, 0xF00u);
 	ram.mode_phase++;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
@@ -107,68 +100,50 @@ void game_start_palettes(uint16_t palette_job)
    ending */
 uint32_t game_run_step(uint16_t controls_port)
 {
-	uint32_t left_caller = 0;
-
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
-		left_caller = 0u;
 		step_portraits(controls_port);
-		return left_caller;
+		return 0u;
 	case 1:
-		left_caller = 0u;
 		step_story_1(controls_port);
-		return left_caller;
+		return 0u;
 	case 2:
-		left_caller = 0u;
-		return step_stage_1(controls_port, left_caller);
+		return step_stage_1(controls_port, 0u);
 	case 3:
-		left_caller = 0u;
 		step_bonus_1();
-		return left_caller;
+		return 0u;
 	case 4:
-		left_caller = 0u;
-		return step_stage_2(controls_port, left_caller);
+		return step_stage_2(controls_port, 0u);
 	case 5:
-		left_caller = 0u;
 		step_story_2();
-		return left_caller;
+		return 0u;
 	case 6:
 		return step_stage_3_forest(controls_port);
 	case 7:
-		left_caller = 0u;
-		return step_stage_3_cemetery(controls_port, left_caller);
+		return step_stage_3_cemetery(controls_port, 0u);
 	case 8:
-		left_caller = 0u;
-		return step_stage_4(controls_port, left_caller);
+		return step_stage_4(controls_port, 0u);
 	case 9:
-		left_caller = 0u;
-		return step_stage_5(controls_port, left_caller);
+		return step_stage_5(controls_port, 0u);
 	case 0xA:
-		left_caller = 0u;
 		step_story_3();
-		return left_caller;
+		return 0u;
 	case 0xB:
-		left_caller = 0u;
-		return step_stage_6(controls_port, left_caller);
+		return step_stage_6(controls_port, 0u);
 	case 0xC:
-		left_caller = 0u;
 		step_bonus_2(controls_port);
-		return left_caller;
+		return 0u;
 	case 0xD:
-		left_caller = 0u;
-		return step_stage_7(controls_port, left_caller);
+		return step_stage_7(controls_port, 0u);
 	case 0xE:
-		left_caller = 0u;
 		step_story_4();
-		return left_caller;
+		return 0u;
 	case 0xF:
-		left_caller = 0u;
-		return step_stage_8(controls_port, left_caller);
+		return step_stage_8(controls_port, 0u);
 	case 0x10:
-		left_caller = 0u;
 		step_ending(controls_port);
-		return left_caller;
+		return 0u;
 	}
 	unreachable();
 }
@@ -178,9 +153,8 @@ uint32_t game_run_step(uint16_t controls_port)
 uint16_t end_game(void)
 {
 	uint8_t players_left = 0;
-	uint16_t palette_job = 0, play_status = 0, request = 0;
+	uint16_t palette_job = 0, play_status = 0;
 	struct byte_variable *health_address = NULL;
-	uint8_t players_to_check = 0;
 
 	ram.mode_step = 0u;
 	ram.mode_phase = 0u;
@@ -201,15 +175,13 @@ uint16_t end_game(void)
 		}
 		play_status++;
 		health_address = AFTER(health_address, 8);
-		players_to_check = players_left;
-		players_left = players_to_check - 1u;
-	} while (players_to_check != 1u);
+		players_left--;
+	} while (players_left != 0u);
 	if (ram.players_going_on != 0u)
 	{
 		palette_job = reset_for_game();
 		ram.palette_request_kind = 1u;
-		request = 0xF00u;
-		palette_job = palette_request(palette_job, request);
+		palette_job = palette_request(palette_job, 0xF00u);
 		ram.game_mode = 2u;
 		ram.mode_phase = 1u;
 		ram.game_step = 1u;

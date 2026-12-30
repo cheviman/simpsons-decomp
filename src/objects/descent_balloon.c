@@ -3,7 +3,7 @@
  *    Description: the balloon a descending fat goon lets go of
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,14 +14,11 @@
 /* Sets up the balloon, hidden until the fat goon lets it go. */
 uint16_t descent_balloon_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = descent_balloon_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, descent_balloon_setup_ADDRESS);
 	object->flags = 4u;
 	object->state++;
 	descent_balloon_wait();
-	return setup;
+	return descent_balloon_setup_ADDRESS;
 }
 
 /* Does nothing while the fat goon holds the balloon. */

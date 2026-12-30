@@ -118,6 +118,12 @@ STRUCT_ARRAYS = {"object": (0x4A40, 33)}
 SPARE_RAM = ((0x1840, 0x1900),)
 # Reading the rest of the K052109's RAM does nothing else, as reading its registers (1C00 on) and the board's ports may
 PLAIN_BOARD_RAM = ((0x0000, 0x1C00),)
+# A value shifted twice by a constant the same way is shifted once by both (decompiler/expressions.py)
+JOINED_SHIFTS = True
+# The copies of a variable that say nothing go once the C is written (decompiler/copies.py): a constant or a variable
+# read where the copy of it was, a value handed back or tested where it comes. The two programs', this one's and the
+# sound's
+NO_COPIES = True
 # The last step over the C (decompiler/open_ram.py, docs/ram_design.md): "variables", the work RAM as one structure whose
 # fields the C reaches by name; "pointers", the records' addresses as C pointers too. None leaves the C as it was, macros
 # over addresses, which decompile.py --closed DIR also writes, for tools/check_open_ram.py to compare

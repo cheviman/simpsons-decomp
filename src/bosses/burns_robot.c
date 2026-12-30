@@ -3,7 +3,7 @@
  *    Description: Mr. Burns' robot (4F80 type EC, kinds CC-D4): its entrance, its forms and attacks, how each form breaks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -18,7 +18,7 @@ void burns_robot_run(struct object *robot)
 	uint32_t no_floor = 0;
 	uint8_t cell = 0;
 	uint16_t floor_cell = 0, look_ahead = 0;
-	uint16_t lob_frames = 0, new_lob_frames = 0, volley_frames = 0, new_volley_frames = 0, part_frames = 0, new_part_frames = 0, x_speed = 0, saved_look_ahead = 0, y_speed = 0;
+	uint16_t lob_frames = 0, new_lob_frames = 0, volley_frames = 0, new_volley_frames = 0, part_frames = 0, new_part_frames = 0, saved_look_ahead = 0, y_speed = 0;
 
 	lob_frames = robot->burns_robot.lob_frames;
 	new_lob_frames = lob_frames + 1u;
@@ -88,9 +88,8 @@ void burns_robot_run(struct object *robot)
 	}
 	if (robot->state == 0u)
 		return;
-	x_speed = robot->x_speed;
-	look_ahead = x_speed;
-	if ((int16_t)x_speed < 0)
+	look_ahead = robot->x_speed;
+	if ((int16_t)look_ahead < 0)
 		look_ahead -= 0x20u;
 	else
 		look_ahead += 0x20u;
@@ -153,13 +152,11 @@ void burns_robot_final_defeat(struct object *robot)
 void burns_robot_drop_maggie(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0;
 	struct object *maggie_object = OBJECT(0u);
 	uint16_t maggie_x = 0, maggie_y = 0;
 
 	robot->animation = 0x84u;
-	list = 1u;
-	vector_find_free_slot(list, &maggie_object, &slot_found);
+	vector_find_free_slot(1u, &maggie_object, &slot_found);
 	maggie_object->type = -0x19;
 	maggie_x = 0x420u - ram.camera_x;
 	maggie_object->x = maggie_x;
@@ -174,7 +171,7 @@ void burns_robot_drop_maggie(struct object *robot)
 /* Walks to Maggie's object, staggering; once there (or out of time) sound 6E and the next step. */
 void burns_robot_walk_to_maggie(struct object *robot)
 {
-	uint16_t command = 0, direction = 0, distance = 0;
+	uint16_t direction = 0, distance = 0;
 	struct object *object = NULL;
 	uint16_t walk_frames = 0;
 
@@ -187,8 +184,7 @@ void burns_robot_walk_to_maggie(struct object *robot)
 		robot->burns_robot.walk_frames = walk_frames - 1u;
 		if (walk_frames == 1u)
 		{
-			command = 0x6E00u;
-			vector_queue_sound(command);
+			vector_queue_sound(0x6E00u);
 			robot->burns_robot.step++;
 			return;
 		}
@@ -198,8 +194,7 @@ void burns_robot_walk_to_maggie(struct object *robot)
 			distance = robot->y - object->y;
 			if ((int16_t)(distance >> 15 ? 0u - distance : distance) <= 0x20)
 			{
-				command = 0x6E00u;
-				vector_queue_sound(command);
+				vector_queue_sound(0x6E00u);
 				robot->burns_robot.step++;
 				return;
 			}
@@ -226,15 +221,12 @@ void burns_robot_stop_at_maggie(struct object *robot)
 void burns_robot_let_burns_out(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0, part_code = 0;
 	struct object *burns_object = OBJECT(0u), *maggie_object = NULL;
 
 	if ((robot->animation_flags & 1u) == 0u)
 		return;
-	list = 1u;
-	vector_find_free_slot(list, &burns_object, &slot_found);
-	part_code = 7u;
-	burns_robot_place_part(robot, burns_object, part_code);
+	vector_find_free_slot(1u, &burns_object, &slot_found);
+	burns_robot_place_part(robot, burns_object, 7u);
 	burns_object->flags = 0x80u;
 	maggie_object = OBJECT(robot->burns_robot.maggie);
 	leftover_y = ADDRESS(maggie_object);
@@ -273,26 +265,22 @@ void burns_robot_form_3_broken(struct object *robot)
    that form's health, walking at a target. */
 void burns_robot_shed_form_3(struct object *robot)
 {
-	uint8_t health = 0, piece_number = 0, piece_word_high = 0;
+	uint8_t health = 0, piece_word_high = 0;
 	uint16_t ignored16 = 0, piece_word = 0;
 	struct object *box_end = NULL, *piece = NULL;
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
 	ram.boss_arrived++;
-	piece_number = 3u;
-	burns_robot_throw_piece(robot, piece_number, &piece, &ignored16);
+	burns_robot_throw_piece(robot, 3u, &piece, &ignored16);
 	piece->x_speed = 0x100;
-	piece_number = 0x83u;
-	burns_robot_throw_piece(robot, piece_number, &piece, &ignored16);
+	burns_robot_throw_piece(robot, 0x83u, &piece, &ignored16);
 	piece->x_speed = -0x100;
-	piece_number = 4u;
-	burns_robot_throw_piece(robot, piece_number, &piece, &piece_word);
+	burns_robot_throw_piece(robot, 4u, &piece, &piece_word);
 	piece_word_high = (uint8_t)(piece_word >> 8);
 	piece->x = piece_word_high << 8;
 	piece->x_speed = 0x100;
-	piece_number = 0x84u;
-	burns_robot_throw_piece(robot, piece_number, &piece, &ignored16);
+	burns_robot_throw_piece(robot, 0x84u, &piece, &ignored16);
 	piece->x_speed = -0x100;
 	robot->burns_robot.form_extra++;
 	health = burns_robot_healths[(int8_t)(robot->burns_robot.form_base + robot->burns_robot.form_extra)];
@@ -307,20 +295,14 @@ void burns_robot_shed_form_3(struct object *robot)
 void burns_robot_throw_piece(struct object *robot, uint8_t piece_number, struct object **p_piece, uint16_t *p_piece_number)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0, part_code = 0;
 	struct object *piece = OBJECT(0u);
-	uint8_t saved_piece_number = 0;
 
-	saved_piece_number = piece_number;
-	list = 1u;
-	vector_find_free_slot(list, &piece, &slot_found);
-	part_code = saved_piece_number;
-	burns_robot_place_part(robot, piece, part_code);
+	vector_find_free_slot(1u, &piece, &slot_found);
+	burns_robot_place_part(robot, piece, piece_number);
 	piece->flags = 0x88u;
 	piece->z_speed = 0x500;
-	piece_number = 0u;
 	*p_piece = piece;
-	*p_piece_number = piece_number;
+	*p_piece_number = 0u;
 }
 
 /* Form 2 broken: slows, sheds its pieces and goes on as form 3. */
@@ -341,12 +323,10 @@ void burns_robot_form_2_broken(struct object *robot)
 void burns_robot_start_breaking(struct object *robot)
 {
 	uint8_t look = 0;
-	uint16_t command = 0;
 
 	look = 0xAu + robot->burns_robot.form_base + robot->burns_robot.form_extra;
 	burns_robot_set_look(robot, look);
-	command = 0x6E00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6E00u);
 	burns_robot_slow_down(robot);
 	robot->burns_robot.step++;
 }
@@ -355,25 +335,22 @@ void burns_robot_start_breaking(struct object *robot)
    target. */
 void burns_robot_shed_form_2(struct object *robot)
 {
-	uint8_t first_piece = 0, health = 0, piece_number = 0;
+	uint8_t health = 0;
 	struct object *box_end = NULL, *piece = NULL;
 	uint8_t shed_frame = 0;
 	uint16_t robot_x = 0, piece_x = 0;
 
 	shed_frame = robot->animation_flags & 2u;
-	first_piece = shed_frame;
 	if (shed_frame == 0u)
 		return;
-	piece = burns_robot_throw_piece_2(robot, first_piece);
+	piece = burns_robot_throw_piece_2(robot, shed_frame);
 	robot_x = robot->x;
 	piece_x = robot_x + 0x20u;
 	piece->x = piece_x;
 	piece->x_speed = 0x80;
-	piece_number = 0x82u;
-	piece = burns_robot_throw_piece_2(robot, piece_number);
+	piece = burns_robot_throw_piece_2(robot, 0x82u);
 	piece->x_speed = -0x100;
-	piece_number = 2u;
-	piece = burns_robot_throw_piece_2(robot, piece_number);
+	piece = burns_robot_throw_piece_2(robot, 2u);
 	piece->x_speed = 0x100;
 	robot->burns_robot.form_extra++;
 	health = burns_robot_healths[(int8_t)(robot->burns_robot.form_base + robot->burns_robot.form_extra)];
@@ -388,15 +365,10 @@ void burns_robot_shed_form_2(struct object *robot)
 struct object *burns_robot_throw_piece_2(struct object *robot, uint8_t piece_number)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0, part_code = 0;
 	struct object *piece = OBJECT(0u);
-	uint8_t saved_piece_number = 0;
 
-	saved_piece_number = piece_number;
-	list = 1u;
-	vector_find_free_slot(list, &piece, &slot_found);
-	part_code = saved_piece_number;
-	burns_robot_place_part(robot, piece, part_code);
+	vector_find_free_slot(1u, &piece, &slot_found);
+	burns_robot_place_part(robot, piece, piece_number);
 	piece->flags = 0x88u;
 	piece->z_speed = 0x500;
 	return piece;
@@ -434,7 +406,6 @@ void burns_robot_form_1_broken(struct object *robot)
 /* At its frame: stops, rises 32, throws off pieces 1 both ways, and takes its falling look. */
 void burns_robot_shed_form_1(struct object *robot)
 {
-	uint8_t look = 0, piece_number = 0;
 	struct object *piece = NULL;
 	uint16_t z = 0, raised_z = 0;
 
@@ -449,18 +420,15 @@ void burns_robot_shed_form_1(struct object *robot)
 	z = robot->z;
 	raised_z = z + 0x20u;
 	robot->z = raised_z;
-	piece_number = 0x81u;
-	piece = burns_robot_throw_piece_3(robot, piece_number);
+	piece = burns_robot_throw_piece_3(robot, 0x81u);
 	piece->x_speed = 0x100;
 	piece->y_speed = -0x40;
 	piece->z_speed = 0x500;
-	piece_number = 1u;
-	piece = burns_robot_throw_piece_3(robot, piece_number);
+	piece = burns_robot_throw_piece_3(robot, 1u);
 	piece->x_speed = -0x100;
 	piece->y_speed = -0x20;
 	piece->z_speed = 0x300;
-	look = 0x14u;
-	burns_robot_set_look(robot, look);
+	burns_robot_set_look(robot, 0x14u);
 	robot->burns_robot.step++;
 }
 
@@ -468,15 +436,10 @@ void burns_robot_shed_form_1(struct object *robot)
 struct object *burns_robot_throw_piece_3(struct object *robot, uint8_t piece_number)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0, part_code = 0;
 	struct object *piece = OBJECT(0u);
-	uint8_t saved_piece_number = 0;
 
-	saved_piece_number = piece_number;
-	list = 1u;
-	vector_find_free_slot(list, &piece, &slot_found);
-	part_code = saved_piece_number;
-	burns_robot_place_part(robot, piece, part_code);
+	vector_find_free_slot(1u, &piece, &slot_found);
+	burns_robot_place_part(robot, piece, piece_number);
 	piece->flags = 0x80u;
 	return piece;
 }
@@ -528,7 +491,6 @@ void burns_robot_broken_shake(struct object *robot)
 void burns_robot_broken_cry(struct object *robot)
 {
 	uint8_t look = 0;
-	uint16_t command = 0;
 	uint8_t wait_frames = 0;
 
 	wait_frames = robot->burns_robot.wait_frames;
@@ -542,8 +504,7 @@ void burns_robot_broken_cry(struct object *robot)
 	}
 	if (robot->burns_robot.form_base != 1u)
 		ram.boss_arrived++;
-	command = 0x6E00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6E00u);
 	look = 0xAu + robot->burns_robot.form_base + robot->burns_robot.form_extra;
 	burns_robot_set_look(robot, look);
 	robot->burns_robot.step++;
@@ -552,7 +513,6 @@ void burns_robot_broken_cry(struct object *robot)
 /* At its frame: stops, rises 32, throws off pieces 0 both ways, and takes its falling look. */
 void burns_robot_shed_form_0(struct object *robot)
 {
-	uint8_t look = 0, piece_number = 0;
 	struct object *piece = NULL;
 	uint16_t z = 0, raised_z = 0;
 
@@ -567,14 +527,11 @@ void burns_robot_shed_form_0(struct object *robot)
 	z = robot->z;
 	raised_z = z + 0x20u;
 	robot->z = raised_z;
-	piece_number = 0u;
-	piece = burns_robot_throw_piece_4(robot, piece_number);
+	piece = burns_robot_throw_piece_4(robot, 0u);
 	piece->x_speed = 0x100;
-	piece_number = 0x80u;
-	piece = burns_robot_throw_piece_4(robot, piece_number);
+	piece = burns_robot_throw_piece_4(robot, 0x80u);
 	piece->x_speed = -0x100;
-	look = 0x14u;
-	burns_robot_set_look(robot, look);
+	burns_robot_set_look(robot, 0x14u);
 	robot->burns_robot.step++;
 }
 
@@ -612,15 +569,13 @@ void burns_robot_lie_broken(struct object *robot)
 void burns_robot_rise_as_next_form(struct object *robot)
 {
 	uint8_t form_base = 0;
-	uint16_t command = 0;
 
 	if ((robot->animation_flags & 1u) == 0u)
 		return;
 	robot->burns_robot.form_base++;
 	form_base = robot->burns_robot.form_base;
 	burns_robot_set_look(robot, form_base);
-	command = 0x3F35u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x3F35u);
 	robot->burns_robot.wait_frames = 0x40u;
 	robot->burns_robot.step++;
 }
@@ -648,15 +603,10 @@ void burns_robot_start_form(struct object *robot)
 struct object *burns_robot_throw_piece_4(struct object *robot, uint8_t piece_number)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0, part_code = 0;
 	struct object *piece = OBJECT(0u);
-	uint8_t saved_piece_number = 0;
 
-	saved_piece_number = piece_number;
-	list = 1u;
-	vector_find_free_slot(list, &piece, &slot_found);
-	part_code = saved_piece_number;
-	burns_robot_place_part(robot, piece, part_code);
+	vector_find_free_slot(1u, &piece, &slot_found);
+	burns_robot_place_part(robot, piece, piece_number);
 	piece->flags = 0x88u;
 	piece->z_speed = 0x500;
 	return piece;
@@ -665,13 +615,10 @@ struct object *burns_robot_throw_piece_4(struct object *robot, uint8_t piece_num
 /* Hurt by a blow: flashes and reels for 16 frames. */
 void burns_robot_hurt(struct object *robot)
 {
-	uint16_t steps = 0;
-
-	steps = burns_robot_hurt_actions_ADDRESS;
 	switch (robot->burns_robot.step & 0x7Fu)
 	{
 	case 0:
-		burns_robot_hurt_flash(robot, steps);
+		burns_robot_hurt_flash(robot, burns_robot_hurt_actions_ADDRESS);
 		return;
 	case 1:
 		burns_robot_hurt_end(robot);
@@ -683,11 +630,9 @@ void burns_robot_hurt(struct object *robot)
 void burns_robot_hurt_flash(struct object *robot, uint16_t palette_job)
 {
 	uint8_t look = 0;
-	uint16_t request = 0;
 
 	ram.palette_request_kind = 2u;
-	request = 0x3Fu;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(palette_job, 0x3Fu);
 	look = 0x17u + robot->burns_robot.form_base + robot->burns_robot.form_extra;
 	burns_robot_set_look(robot, look);
 	robot->burns_robot.wait_frames = 0x10u;
@@ -769,7 +714,6 @@ void burns_robot_wait_for_story(struct object *robot)
 /* After 32 frames shows itself (look 32), harmless. */
 void burns_robot_appear(struct object *robot)
 {
-	uint8_t box_number = 0, look = 0;
 	uint8_t wait_frames = 0;
 
 	wait_frames = robot->burns_robot.wait_frames;
@@ -777,10 +721,8 @@ void burns_robot_appear(struct object *robot)
 	if (wait_frames != 1u)
 		return;
 	robot->flags = 0x80u;
-	look = 0x32u;
-	burns_robot_set_look(robot, look);
-	box_number = 0u;
-	burns_robot_set_box(robot, box_number);
+	burns_robot_set_look(robot, 0x32u);
+	burns_robot_set_box(robot, 0u);
 	robot->burns_robot.step++;
 }
 
@@ -804,8 +746,6 @@ void burns_robot_step_up(struct object *robot)
 void burns_robot_speak(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0, look = 0;
-	uint16_t command = 0;
 	struct object *balloon = OBJECT(0u);
 	uint8_t wait_frames = 0;
 
@@ -813,8 +753,7 @@ void burns_robot_speak(struct object *robot)
 	robot->burns_robot.wait_frames = wait_frames - 1u;
 	if (wait_frames != 1u)
 		return;
-	list = 2u;
-	vector_find_free_slot(list, &balloon, &slot_found);
+	vector_find_free_slot(2u, &balloon, &slot_found);
 	if (slot_found)
 	{
 		balloon->type = 0x29;
@@ -824,10 +763,8 @@ void burns_robot_speak(struct object *robot)
 		balloon->action_step = (uint8_t)(ADDRESS(robot) >> 8);
 		balloon->behaviour = (balloon->behaviour & 0xFFu) | ((ADDRESS(robot) & 0xFFu) << 8);
 	}
-	command = 0x3F36u;
-	vector_queue_sound(command);
-	look = 0x33u;
-	burns_robot_set_look(robot, look);
+	vector_queue_sound(0x3F36u);
+	burns_robot_set_look(robot, 0x33u);
 	robot->burns_robot.step++;
 }
 
@@ -835,24 +772,19 @@ void burns_robot_speak(struct object *robot)
 void burns_robot_toss_part(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0, part_code = 0;
-	uint16_t command = 0;
 	struct object *part = OBJECT(0u);
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
-	list = 1u;
-	vector_find_free_slot(list, &part, &slot_found);
+	vector_find_free_slot(1u, &part, &slot_found);
 	if (slot_found)
 	{
-		part_code = 8u;
-		burns_robot_place_part(robot, part, part_code);
+		burns_robot_place_part(robot, part, 8u);
 		part->flags = 0x80u;
 		part->zoom_x = 0x40u;
 		part->zoom_y = 0x40u;
 		robot->burns_robot.wait_frames = 0x40u;
-		command = 0x301u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x301u);
 	}
 	robot->burns_robot.step++;
 }
@@ -860,8 +792,8 @@ void burns_robot_toss_part(struct object *robot)
 /* After 64 frames: sound 14, the scene's next music, its fighting look, and the step moves on. */
 void burns_robot_start_fight(struct object *robot)
 {
-	uint8_t look = 0, look_kind = 0;
-	uint16_t command = 0, look_word = 0;
+	uint8_t look_kind = 0;
+	uint16_t look_word = 0;
 	uint8_t wait_frames = 0;
 	uint32_t step_subphase_halfword = 0;
 
@@ -869,11 +801,9 @@ void burns_robot_start_fight(struct object *robot)
 	robot->burns_robot.wait_frames = wait_frames - 1u;
 	if (wait_frames != 1u)
 		return;
-	command = 0x1400u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x1400u);
 	ram.boss_arrived = 1u;
-	look = 0x34u;
-	look_word = burns_robot_set_look(robot, look);
+	look_word = burns_robot_set_look(robot, 0x34u);
 	look_kind = (uint8_t)(look_word >> 8);
 	robot->burns_robot.step++;
 	ram.step_phase++;
@@ -898,7 +828,6 @@ void burns_robot_walk_form_0(struct object *robot)
 {
 	uint32_t action_started = 0;
 	uint8_t look = 0;
-	uint16_t command = 0;
 	struct object *target = OBJECT(0u);
 
 	burns_robot_decide_form_0(robot, &target, &action_started);
@@ -916,10 +845,7 @@ void burns_robot_walk_form_0(struct object *robot)
 	robot->burns_robot.walk_direction = robot->burns_robot.aim;
 	burns_robot_walk(robot);
 	if ((robot->animation_flags & 2u) != 0u)
-	{
-		command = 0x5A00u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x5A00u);
 }
 
 /* Form 1 walking at its target, turning a step at a time, sound 13 every 64 frames, attacking when it
@@ -928,7 +854,6 @@ void burns_robot_walk_form_1(struct object *robot)
 {
 	uint32_t aim_below = 0, action_started = 0;
 	uint8_t aim = 0, look = 0, turn = 0;
-	uint16_t command = 0;
 	struct object *target = OBJECT(0u);
 	uint8_t walk_direction = 0;
 
@@ -939,10 +864,7 @@ void burns_robot_walk_form_1(struct object *robot)
 	if (action_started)
 		return;
 	if ((ram.frame_count & 0x3Fu) == 0u)
-	{
-		command = 0x1300u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x1300u);
 	if (robot->animation != 0u)
 	{
 		look = 5u + robot->burns_robot.form_base;
@@ -1037,15 +959,13 @@ void burns_robot_stop_and_wind_up(struct object *robot)
 void burns_robot_wind_up(struct object *robot)
 {
 	uint8_t look = 0;
-	uint16_t command = 0;
 
 	if (robot->burns_robot.wait_frames != 0u)
 	{
 		robot->burns_robot.wait_frames--;
 		return;
 	}
-	command = 0x7D00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7D00u);
 	robot->flags |= 4u;
 	look = ((uint32_t)(robot->burns_robot.form_base + robot->burns_robot.form_extra) << 1) + 0x26u + robot->burns_robot.attack_choice;
 	burns_robot_set_look(robot, look);
@@ -1102,16 +1022,13 @@ void burns_robot_volley(struct object *robot)
 void burns_robot_fire_shot(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	uint8_t box_number = 0, facing = 0, list = 0, turned_part = 0;
-	uint16_t command = 0;
-	struct object *self = NULL, *shot = OBJECT(0u);
-	struct object *saved_robot = NULL;
+	uint8_t facing = 0, turned_part = 0;
+	struct object *shot = OBJECT(0u);
 	uint16_t shot_x_speed = 0;
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
-	list = 2u;
-	vector_find_free_slot(list, &shot, &slot_found);
+	vector_find_free_slot(2u, &shot, &slot_found);
 	if (slot_found == 0u)
 	{
 		burns_robot_start_walking(robot);
@@ -1130,15 +1047,11 @@ void burns_robot_fire_shot(struct object *robot)
 	}
 	turned_part |= 5u;
 	burns_robot_place_part(robot, shot, turned_part);
-	command = 0x1D00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x1D00u);
 	shot_x_speed = ram.shot_speed;
 	shot->x_speed = shot_x_speed;
-	saved_robot = robot;
-	self = shot;
-	box_number = 0xFu;
-	burns_robot_set_box(self, box_number);
-	saved_robot->action++;
+	burns_robot_set_box(shot, 0xFu);
+	robot->action++;
 }
 
 /* When the animation ends: another shot until burns_robot_volleys_by_players are fired, then the
@@ -1237,12 +1150,10 @@ void burns_robot_part_attack_start(struct object *robot)
 void burns_robot_part_attack_raise(struct object *robot)
 {
 	uint8_t look = 0;
-	uint16_t command = 0;
 
 	if ((robot->animation_flags & 1u) == 0u)
 		return;
-	command = 0x1100u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x1100u);
 	look = 0x30u + robot->burns_robot.form_extra;
 	burns_robot_set_look(robot, look);
 	robot->burns_robot.step++;
@@ -1252,28 +1163,22 @@ void burns_robot_part_attack_raise(struct object *robot)
 void burns_robot_part_attack_hold(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	uint8_t box_number = 0, list = 0, turned_part = 0;
-	struct object *held_object = OBJECT(0u), *robot_back = NULL, *self = NULL;
-	struct object *saved_robot = NULL;
+	uint8_t turned_part = 0;
+	struct object *held_object = OBJECT(0u);
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
 	robot->flags &= ~4u;
-	list = 0u;
-	vector_find_free_slot(list, &held_object, &slot_found);
+	vector_find_free_slot(0u, &held_object, &slot_found);
 	if (slot_found == 0u)
 	{
 		held_object->flags = 0xC0u;
 		held_object->burns_held_part.robot = ADDRESS(robot);
 		robot->burns_robot.held_part = ADDRESS(held_object);
-		saved_robot = robot;
-		self = held_object;
-		box_number = 0x10u;
-		burns_robot_set_box(self, box_number);
-		robot_back = saved_robot;
-		robot_back->burns_robot.wait_frames = 0x40u;
-		robot_back->burns_robot.holding_part = 1u;
-		robot_back->burns_robot.step++;
+		burns_robot_set_box(held_object, 0x10u);
+		robot->burns_robot.wait_frames = 0x40u;
+		robot->burns_robot.holding_part = 1u;
+		robot->burns_robot.step++;
 		return;
 	}
 	turned_part = 0xEu;
@@ -1283,14 +1188,10 @@ void burns_robot_part_attack_hold(struct object *robot)
 	held_object->flags = 0xC0u;
 	held_object->burns_held_part.robot = ADDRESS(robot);
 	robot->burns_robot.held_part = ADDRESS(held_object);
-	saved_robot = robot;
-	self = held_object;
-	box_number = 0x10u;
-	burns_robot_set_box(self, box_number);
-	robot_back = saved_robot;
-	robot_back->burns_robot.wait_frames = 0x40u;
-	robot_back->burns_robot.holding_part = 1u;
-	robot_back->burns_robot.step++;
+	burns_robot_set_box(held_object, 0x10u);
+	robot->burns_robot.wait_frames = 0x40u;
+	robot->burns_robot.holding_part = 1u;
+	robot->burns_robot.step++;
 }
 
 /* Carries the held part along with its speeds; when the 64 frames are up lets go of it and walks at a
@@ -1353,14 +1254,13 @@ void burns_robot_lob_aim(struct object *robot)
 void burns_robot_lob_throw(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	uint8_t facing = 0, list = 0, turned_part = 0;
+	uint8_t facing = 0, turned_part = 0;
 	struct object *bomb = OBJECT(0u);
 	uint16_t lob_x_speed = 0, lob_y_speed = 0;
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
-	list = 2u;
-	vector_find_free_slot(list, &bomb, &slot_found);
+	vector_find_free_slot(2u, &bomb, &slot_found);
 	if (slot_found == 0u)
 	{
 		robot->burns_robot.step++;
@@ -1477,104 +1377,97 @@ void burns_robot_check_hit(struct object *robot)
 
 /* Form 0: facing its target, lobs bombs when they are due and it is in the middle, else attacks a target
    in reach (its second attack by chance); carry when it does. */
-void burns_robot_decide_form_0(struct object *robot, struct object **p_target, uint32_t *p_carry)
+void burns_robot_decide_form_0(struct object *robot, struct object **p_target, uint32_t *p_action_started)
 {
-	uint32_t carry = *p_carry;
+	uint32_t action_started = *p_action_started;
 
-	burns_robot_facing_target(robot, p_target, &carry);
-	if (carry == 0u)
-		carry = 0u;
-	else
+	burns_robot_facing_target(robot, p_target, &action_started);
+	if (action_started)
 	{
-		carry = burns_robot_lob_due(robot);
-		if (carry == 0u)
+		action_started = burns_robot_lob_due(robot);
+		if (action_started == 0u)
 		{
 			ram.reach_x = 0x58;
 			ram.reach_y = 0x12;
-			burns_robot_target_in_reach(robot, p_target, &carry);
-			if (carry == 0u)
-				carry = 0u;
-			else if (ram.random_number < burns_robot_second_attack_chances_by_players[(int8_t)(ram.player_count - 1u)])
+			burns_robot_target_in_reach(robot, p_target, &action_started);
+			if (action_started)
 			{
-				ram.chosen_attack = 1u;
-				burns_robot_start_attack(robot, p_target, &carry);
-			}
-			else
-			{
-				ram.chosen_attack = 0u;
-				burns_robot_start_attack(robot, p_target, &carry);
-			}
-		}
-		else
-		{
-			carry = burns_robot_in_middle(robot);
-			if (carry)
-				carry = burns_robot_start_lob(robot);
-			else
-			{
-				ram.reach_x = 0x58;
-				ram.reach_y = 0x12;
-				burns_robot_target_in_reach(robot, p_target, &carry);
-				if (carry == 0u)
-					carry = 0u;
-				else if (ram.random_number < burns_robot_second_attack_chances_by_players[(int8_t)(ram.player_count - 1u)])
+				if (ram.random_number < burns_robot_second_attack_chances_by_players[(int8_t)(ram.player_count - 1u)])
 				{
 					ram.chosen_attack = 1u;
-					burns_robot_start_attack(robot, p_target, &carry);
+					burns_robot_start_attack(robot, p_target, &action_started);
 				}
 				else
 				{
 					ram.chosen_attack = 0u;
-					burns_robot_start_attack(robot, p_target, &carry);
+					burns_robot_start_attack(robot, p_target, &action_started);
+				}
+			}
+		}
+		else
+		{
+			action_started = burns_robot_in_middle(robot);
+			if (action_started)
+				action_started = burns_robot_start_lob(robot);
+			else
+			{
+				ram.reach_x = 0x58;
+				ram.reach_y = 0x12;
+				burns_robot_target_in_reach(robot, p_target, &action_started);
+				if (action_started)
+				{
+					if (ram.random_number < burns_robot_second_attack_chances_by_players[(int8_t)(ram.player_count - 1u)])
+					{
+						ram.chosen_attack = 1u;
+						burns_robot_start_attack(robot, p_target, &action_started);
+					}
+					else
+					{
+						ram.chosen_attack = 0u;
+						burns_robot_start_attack(robot, p_target, &action_started);
+					}
 				}
 			}
 		}
 	}
-	*p_carry = carry;
+	*p_action_started = action_started;
 }
 
 /* Form 1: as form 0, and fires a volley at a target in line across but further back once 128 frames have
    passed since the last. */
-void burns_robot_decide_form_1(struct object *robot, struct object **p_target, uint32_t *p_carry)
+void burns_robot_decide_form_1(struct object *robot, struct object **p_target, uint32_t *p_action_started)
 {
-	uint32_t carry = *p_carry;
-	uint8_t look = 0;
+	uint32_t action_started = *p_action_started;
 	uint16_t volley_frames = 0;
 
-	burns_robot_facing_target(robot, p_target, &carry);
-	if (carry == 0u)
-		carry = 0u;
-	else
+	burns_robot_facing_target(robot, p_target, &action_started);
+	if (action_started)
 	{
 		*p_target = OBJECT(robot->burns_robot.target_player);
-		carry = burns_robot_lob_due(robot);
-		if (carry)
+		action_started = burns_robot_lob_due(robot);
+		if (action_started)
 		{
-			carry = burns_robot_in_middle(robot);
-			if (carry)
+			action_started = burns_robot_in_middle(robot);
+			if (action_started)
 			{
-				carry = burns_robot_start_lob(robot);
-				*p_carry = carry;
+				action_started = burns_robot_start_lob(robot);
+				*p_action_started = action_started;
 				return;
 			}
 		}
 		ram.reach_x = 0x58;
-		carry = burns_robot_target_across(robot, *p_target);
-		if (carry == 0u)
+		action_started = burns_robot_target_across(robot, *p_target);
+		if (action_started == 0u)
 		{
 			volley_frames = robot->burns_robot.volley_frames;
-			if ((int16_t)volley_frames < 0x80)
-				carry = 0u;
-			else
+			if ((int16_t)volley_frames >= 0x80)
 			{
 				ram.reach_y = 0x22;
-				carry = burns_robot_target_in_depth(robot, *p_target);
-				if (carry == 0u)
-					carry = 0u;
-				else
+				action_started = burns_robot_target_in_depth(robot, *p_target);
+				if (action_started)
 				{
-					carry = burns_robot_in_middle(robot);
-					if (carry)
+					action_started = burns_robot_in_middle(robot);
+					if (action_started)
 					{
 						burns_robot_face_target(robot);
 						robot->flags |= 4u;
@@ -1582,57 +1475,49 @@ void burns_robot_decide_form_1(struct object *robot, struct object **p_target, u
 						robot->burns_robot.volley_frames = 0u;
 						robot->burns_robot.wait_frames = 0u;
 						robot->burns_robot.shots_fired = 0u;
-						look = 0x29u;
-						burns_robot_set_look(robot, look);
+						burns_robot_set_look(robot, 0x29u);
 						robot->state = 9u;
 						robot->burns_robot.step = 0u;
-						carry = 1u;
+						action_started = 1u;
 					}
-					else
-						carry = 0u;
 				}
 			}
 		}
 		else
 		{
 			ram.reach_y = 0x12;
-			burns_robot_target_in_reach(robot, p_target, &carry);
-			if (carry)
+			burns_robot_target_in_reach(robot, p_target, &action_started);
+			if (action_started)
 			{
 				ram.chosen_attack = 0u;
-				burns_robot_start_attack(robot, p_target, &carry);
-				*p_carry = carry;
+				burns_robot_start_attack(robot, p_target, &action_started);
+				*p_action_started = action_started;
 				return;
 			}
-			carry = 0u;
 		}
 	}
-	*p_carry = carry;
+	*p_action_started = action_started;
 }
 
 /* Forms 2-4: as form 0, and holds out its part when burns_robot_held_part_times have passed (not form
    4). */
-void burns_robot_decide_late_forms(struct object *robot, struct object **p_target, uint32_t *p_carry)
+void burns_robot_decide_late_forms(struct object *robot, struct object **p_target, uint32_t *p_action_started)
 {
-	uint32_t carry = *p_carry;
+	uint32_t action_started = *p_action_started;
 	uint16_t held_part_time = 0;
 
-	burns_robot_facing_target(robot, p_target, &carry);
-	if (carry == 0u)
-		carry = 0u;
-	else
+	burns_robot_facing_target(robot, p_target, &action_started);
+	if (action_started)
 	{
-		carry = burns_robot_lob_due(robot);
-		if (carry == 0u)
+		action_started = burns_robot_lob_due(robot);
+		if (action_started == 0u)
 		{
 			ram.reach_x = 0x58;
 			ram.reach_y = 0x12;
-			burns_robot_target_in_reach(robot, p_target, &carry);
-			if (carry == 0u)
+			burns_robot_target_in_reach(robot, p_target, &action_started);
+			if (action_started == 0u)
 			{
-				if (robot->burns_robot.form_extra == 2u)
-					carry = 0u;
-				else
+				if (robot->burns_robot.form_extra != 2u)
 				{
 					leftover_y = burns_robot_held_part_times_ADDRESS;
 					held_part_time = burns_robot_held_part_times[(((robot->burns_robot.form_extra << 2) + ram.rank) & 0x1Eu) / 2u];
@@ -1643,34 +1528,29 @@ void burns_robot_decide_late_forms(struct object *robot, struct object **p_targe
 							robot->flags |= 4u;
 						robot->burns_robot.wait_frames = 0u;
 						robot->state = 0xBu;
-						carry = 0u;
 						robot->burns_robot.step = 0u;
 					}
-					else
-						carry = 0u;
 				}
 			}
 			else
 			{
 				ram.chosen_attack = 0u;
-				burns_robot_start_attack(robot, p_target, &carry);
+				burns_robot_start_attack(robot, p_target, &action_started);
 			}
 		}
 		else
 		{
-			carry = burns_robot_in_middle(robot);
-			if (carry)
-				carry = burns_robot_start_lob(robot);
+			action_started = burns_robot_in_middle(robot);
+			if (action_started)
+				action_started = burns_robot_start_lob(robot);
 			else
 			{
 				ram.reach_x = 0x58;
 				ram.reach_y = 0x12;
-				burns_robot_target_in_reach(robot, p_target, &carry);
-				if (carry == 0u)
+				burns_robot_target_in_reach(robot, p_target, &action_started);
+				if (action_started == 0u)
 				{
-					if (robot->burns_robot.form_extra == 2u)
-						carry = 0u;
-					else
+					if (robot->burns_robot.form_extra != 2u)
 					{
 						leftover_y = burns_robot_held_part_times_ADDRESS;
 						held_part_time = burns_robot_held_part_times[(((robot->burns_robot.form_extra << 2) + ram.rank) & 0x1Eu) / 2u];
@@ -1681,22 +1561,19 @@ void burns_robot_decide_late_forms(struct object *robot, struct object **p_targe
 								robot->flags |= 4u;
 							robot->burns_robot.wait_frames = 0u;
 							robot->state = 0xBu;
-							carry = 0u;
 							robot->burns_robot.step = 0u;
 						}
-						else
-							carry = 0u;
 					}
 				}
 				else
 				{
 					ram.chosen_attack = 0u;
-					burns_robot_start_attack(robot, p_target, &carry);
+					burns_robot_start_attack(robot, p_target, &action_started);
 				}
 			}
 		}
 	}
-	*p_carry = carry;
+	*p_action_started = action_started;
 }
 
 /* Carry when it faces its target. */
@@ -1737,26 +1614,24 @@ void burns_robot_walk(struct object *robot)
    none it gloats (carry). */
 uint32_t burns_robot_choose_target(struct object *robot, struct object *target_player)
 {
-	uint32_t carry = 0;
+	uint32_t player_found = 0;
 	uint16_t ignored16 = 0;
 	struct object *current_target = NULL;
 
-	find_nearest_player(robot, &target_player, &ignored16, &carry);
-	if (carry == 0u)
+	find_nearest_player(robot, &target_player, &ignored16, &player_found);
+	if (player_found == 0u)
 		return burns_robot_start_gloating(robot);
 	current_target = OBJECT(robot->burns_robot.target_player);
 	if (current_target->flags == 0u || (int8_t)current_target->state < 0 || robot->burns_robot.target_frames == 0u)
 	{
 		robot->burns_robot.target_frames = 0x40u;
 		robot->burns_robot.target_player = ADDRESS(target_player);
-		carry = 0u;
 		leftover_y = ADDRESS(current_target);
-		return carry;
+		return 0u;
 	}
 	robot->burns_robot.target_frames--;
-	carry = 0u;
 	leftover_y = ADDRESS(current_target);
-	return carry;
+	return 0u;
 }
 
 /* Aims at the place beside its target on its own side (the other side when that is a wall), and notes
@@ -1766,9 +1641,8 @@ void burns_robot_aim_at_target(struct object *robot)
 	uint32_t no_floor = 0;
 	uint8_t cell = 0, direction = 0, side = 0, target_heading = 0;
 	uint16_t direction_to_target = 0, side_probe = 0;
-	struct object *object = NULL, *target = NULL;
+	struct object *target = NULL;
 	uint8_t aim_offset = 0;
-	struct object *saved_robot = NULL;
 	uint16_t robot_x = 0;
 
 	target = OBJECT(robot->burns_robot.target_player);
@@ -1777,22 +1651,19 @@ void burns_robot_aim_at_target(struct object *robot)
 		side = 0x40u;
 	else
 		side = 0xC0u;
-	saved_robot = robot;
 	aim_offset = side;
-	object = target;
 	side_probe = side << 8;
-	vector_floor_at_offset(object, &side_probe, &no_floor);
+	vector_floor_at_offset(target, &side_probe, &no_floor);
 	cell = (uint8_t)(side_probe >> 8);
 	if ((int8_t)cell < 0)
 		aim_offset = -aim_offset;
-	object = saved_robot;
 	side_probe = aim_offset;
-	side_probe = vector_direction_to_offset(object, target, side_probe);
+	side_probe = vector_direction_to_offset(robot, target, side_probe);
 	direction = (uint8_t)(side_probe >> 8);
-	object->burns_robot.aim = direction;
-	direction_to_target = vector_direction_to(object, target);
+	robot->burns_robot.aim = direction;
+	direction_to_target = vector_direction_to(robot, target);
 	target_heading = (uint8_t)(direction_to_target >> 8);
-	object->burns_robot.target_heading = target_heading;
+	robot->burns_robot.target_heading = target_heading;
 }
 
 /* Faces left or right by the direction to its target. */
@@ -1859,9 +1730,7 @@ void burns_robot_target_in_reach(struct object *robot, struct object **p_target,
 
 	target = OBJECT(robot->burns_robot.target_player);
 	in_reach = burns_robot_target_across(robot, target);
-	if (in_reach == 0u)
-		in_reach = 0u;
-	else
+	if (in_reach)
 		in_reach = burns_robot_target_in_depth(robot, target);
 	*p_target = target;
 	*p_in_reach = in_reach;
@@ -1870,35 +1739,23 @@ void burns_robot_target_in_reach(struct object *robot, struct object **p_target,
 /* Carry when U is up to FA further down the screen than it. */
 uint32_t burns_robot_target_in_depth(struct object *robot, struct object *target)
 {
-	uint32_t within_depth = 0;
-	uint16_t depth = 0;
 	uint16_t difference_y = 0;
 
 	difference_y = target->y - robot->y;
-	depth = difference_y;
-	if ((int16_t)difference_y < 0 || ram.reach_y < (int16_t)depth)
-	{
-		within_depth = 0u;
-		return within_depth;
-	}
-	within_depth = 1u;
-	return within_depth;
+	if ((int16_t)difference_y < 0 || ram.reach_y < (int16_t)difference_y)
+		return 0u;
+	return 1u;
 }
 
 /* Carry when U is within F8 across. */
 uint32_t burns_robot_target_across(struct object *robot, struct object *target)
 {
-	uint32_t within_across = 0;
 	uint16_t across = 0;
 
 	across = robot->x - target->x;
 	if (ram.reach_x < (int16_t)(across >> 15 ? 0u - across : across))
-	{
-		within_across = 0u;
-		return within_across;
-	}
-	within_across = 1u;
-	return within_across;
+		return 0u;
+	return 1u;
 }
 
 /* Back to walking: can be hit and hurt, its body's box, its form's walking handler. */
@@ -1919,27 +1776,21 @@ struct object *burns_robot_start_walking(struct object *robot)
 /* Mr. Burns gloats (voice 3F38): handler 0D with its gloating look; it can not be hit meanwhile. */
 uint32_t burns_robot_start_gloating(struct object *robot)
 {
-	uint32_t action_started = 0;
 	uint8_t look = 0;
-	uint16_t command = 0;
 
-	command = 0x3F38u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x3F38u);
 	robot->state = 0xDu;
 	robot->burns_robot.step = 0u;
 	look = 0xFu + robot->burns_robot.form_base + robot->burns_robot.form_extra;
 	burns_robot_set_look(robot, look);
 	robot->flags &= 0xBFu;
-	action_started = 1u;
-	return action_started;
+	return 1u;
 }
 
 /* Takes a blow: a spark on the player, sound 66, no box; at or below its form's beaten health for the
    players in the game its form breaks, else it is hurt. */
 void burns_robot_take_hit(struct object *robot)
 {
-	uint8_t box_number = 0;
-	uint16_t command = 0;
 	struct object *striker = NULL;
 
 	striker = OBJECT(robot->hit_by);
@@ -1948,10 +1799,8 @@ void burns_robot_take_hit(struct object *robot)
 	robot->flags &= 0xBBu;
 	if (robot->burns_robot.form_base != 2u)
 		burns_robot_stop(robot);
-	command = 0x6600u;
-	vector_queue_sound(command);
-	box_number = 0u;
-	burns_robot_set_box(robot, box_number);
+	vector_queue_sound(0x6600u);
+	burns_robot_set_box(robot, 0u);
 	if (robot->vitality <= BEATEN_HEALTH(burns_robot_beaten_healths[(int8_t)((uint32_t)(robot->burns_robot.form_base + robot->burns_robot.form_extra) << 1) / 2] + ((int8_t)(ram.player_count - 1u))))
 	{
 		robot->points = OBJECT(robot->hit_by)->shadow_player & ~0xFu;
@@ -2002,8 +1851,6 @@ void burns_robot_start_attack(struct object *robot, struct object **p_object, ui
 /* Starts lobbing bombs (handler 0C), facing its target, safe meanwhile. */
 uint32_t burns_robot_start_lob(struct object *robot)
 {
-	uint32_t action_started = 0;
-
 	robot->burns_robot.lob_frames = 0u;
 	robot->burns_robot.bombs_lobbed = 0u;
 	robot->burns_robot.wait_frames = 0u;
@@ -2011,8 +1858,7 @@ uint32_t burns_robot_start_lob(struct object *robot)
 	robot->flags |= 4u;
 	robot->state = 0xCu;
 	robot->burns_robot.step = 0u;
-	action_started = 1u;
-	return action_started;
+	return 1u;
 }
 
 /* Stops: no x, y or height speed. */
@@ -2026,24 +1872,8 @@ void burns_robot_stop(struct object *self)
 /* Slows to a quarter of its x and y speeds. */
 void burns_robot_slow_down(struct object *robot)
 {
-	uint32_t carry = 0;
-	uint8_t speed_high = 0, speed_low = 0;
-	uint16_t x_speed = 0, y_speed = 0;
-
-	x_speed = robot->x_speed;
-	speed_high = (uint8_t)(x_speed >> 8);
-	carry = speed_high & 1u;
-	speed_high = (int8_t)speed_high >> 1;
-	speed_low = ((uint8_t)x_speed >> 1) | (carry << 7);
-	carry = speed_high & 1u;
-	robot->x_speed = ((uint8_t)((int8_t)speed_high >> 1) << 8) | (uint8_t)((speed_low >> 1) | (carry << 7));
-	y_speed = robot->y_speed;
-	speed_high = (uint8_t)(y_speed >> 8);
-	carry = speed_high & 1u;
-	speed_high = (int8_t)speed_high >> 1;
-	speed_low = ((uint8_t)y_speed >> 1) | (carry << 7);
-	carry = speed_high & 1u;
-	robot->y_speed = ((uint8_t)((int8_t)speed_high >> 1) << 8) | (uint8_t)((speed_low >> 1) | (carry << 7));
+	robot->x_speed = (int16_t)robot->x_speed >> 2;
+	robot->y_speed = (int16_t)robot->y_speed >> 2;
 }
 
 /* Sets up the new object U as part A of object_1d_parts at the robot's place (turned round when A has
@@ -2085,37 +1915,27 @@ void burns_robot_place_part(struct object *self, struct object *part, uint8_t pa
 /* Carry when its x is within 40-180. */
 uint32_t burns_robot_in_middle(struct object *robot)
 {
-	uint32_t in_middle = 0;
 	uint16_t robot_x = 0;
 
 	robot_x = robot->x;
 	if ((int16_t)robot_x < 0x40 || (int16_t)robot_x > 0x180)
-	{
-		in_middle = 0u;
-		return in_middle;
-	}
-	in_middle = 1u;
-	return in_middle;
+		return 0u;
+	return 1u;
 }
 
 /* Carry when the frames since its last bombs pass burns_robot_shot_times for the rank and form. */
 uint32_t burns_robot_lob_due(struct object *robot)
 {
-	uint32_t lob_due = 0;
-	uint16_t shot_times = 0;
 	uint16_t lob_time = 0;
 
-	shot_times = burns_robot_shot_times_ADDRESS;
 	lob_time = burns_robot_shot_times[((ram.rank + robot->burns_robot.form_base + robot->burns_robot.form_extra) & 0x1Eu) / 2u];
 	if ((int16_t)lob_time < (int16_t)robot->burns_robot.lob_frames)
 	{
-		lob_due = 1u;
-		leftover_y = shot_times;
-		return lob_due;
+		leftover_y = burns_robot_shot_times_ADDRESS;
+		return 1u;
 	}
-	lob_due = 0u;
-	leftover_y = shot_times;
-	return lob_due;
+	leftover_y = burns_robot_shot_times_ADDRESS;
+	return 0u;
 }
 
 /* Its three attack timers back to 0. */

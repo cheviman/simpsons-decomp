@@ -3,7 +3,7 @@
  *    Description: the door stage 3's boss comes out of
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,17 +15,14 @@
    up, 1 closed, 2 open). */
 struct object *boss_door(struct object *object)
 {
-	uint16_t states = 0;
-
-	states = boss_door_states_ADDRESS;
 	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		return boss_door_set_up(object);
 	case 1:
-		return boss_door_closed(object, OBJECT(states));
+		return boss_door_closed(object, OBJECT(boss_door_states_ADDRESS));
 	case 2:
-		return boss_door_open(object, OBJECT(states));
+		return boss_door_open(object, OBJECT(boss_door_states_ADDRESS));
 	}
 	unreachable();
 }
@@ -61,13 +58,11 @@ struct object *boss_door_stage_8(struct object *object)
 struct object *boss_door_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0;
 	struct object *other_half = OBJECT(0u);
 	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
 	ram.stage_kept_object = ADDRESS(object);
-	list = 1u;
-	vector_find_free_slot(list, &other_half, &slot_found);
+	vector_find_free_slot(1u, &other_half, &slot_found);
 	if (slot_found)
 	{
 		other_half->type = -0xC;
@@ -125,13 +120,11 @@ struct object *boss_door_open(struct object *object, struct object *half)
 struct object *boss_door_stage_8_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint8_t list = 0;
 	struct object *other_half = OBJECT(0u);
 	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
 	ram.stage_kept_object = ADDRESS(object);
-	list = 2u;
-	vector_find_free_slot(list, &other_half, &slot_found);
+	vector_find_free_slot(2u, &other_half, &slot_found);
 	if (slot_found)
 	{
 		object->boss_door.other_half = ADDRESS(other_half);

@@ -3,7 +3,7 @@
  *    Description: what the beaten robot leaves on the floor (5280 type F5)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -24,17 +24,14 @@ void robot_scrap_check_hit(struct object *object)
 /* The scrap's burst (steps FE, FF), by field 28. */
 uint16_t robot_scrap_burst(struct object *object)
 {
-	uint16_t action_handlers = 0;
-
-	action_handlers = robot_scrap_burst_steps_ADDRESS;
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		robot_scrap_burst_start(object);
-		return action_handlers;
+		return robot_scrap_burst_steps_ADDRESS;
 	case 1:
 		robot_scrap_remove(object);
-		return action_handlers;
+		return robot_scrap_burst_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -59,14 +56,11 @@ void robot_scrap_remove(struct object *object)
 /* Sets the scrap up with its animation from its state, held where it lies (field 31). */
 uint16_t robot_scrap_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = robot_piece_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, robot_piece_object_setup_ADDRESS);
 	object->animation = object->parameter | 0x80u;
 	object->robot_scrap.lying++;
 	object->state++;
-	return setup;
+	return robot_piece_object_setup_ADDRESS;
 }
 
 /* The scrap lying or carried: nothing to do here. */

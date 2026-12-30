@@ -3,7 +3,7 @@
  *    Description: the buzzing thing let out by the object falling off the shaking scenery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,10 +14,7 @@
 /* Sets the chaser rising out with sound 7200, ready to spiral out four times. */
 uint16_t buzzing_chaser_start(struct object *object)
 {
-	uint16_t command = 0, setup = 0;
-
-	setup = buzzing_chaser_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, buzzing_chaser_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->z_speed = 0x40;
@@ -25,10 +22,9 @@ uint16_t buzzing_chaser_start(struct object *object)
 	object->buzzing_chaser.turn = 1u;
 	object->buzzing_chaser.speed = 0x40u;
 	object->buzzing_chaser.chases_left = 4u;
-	command = 0x7200u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7200u);
 	object->state++;
-	return setup;
+	return buzzing_chaser_setup_ADDRESS;
 }
 
 /* Rises for 32 frames while spiralling, then flies level. */
@@ -88,7 +84,7 @@ void buzzing_chaser_spiral_end(struct object *object)
 struct object *buzzing_chaser_chase(struct object *object)
 {
 	uint8_t direction = 0;
-	uint16_t command = 0, direction_to_target = 0, heading = 0, z_speed = 0;
+	uint16_t direction_to_target = 0, heading = 0, z_speed = 0;
 	struct object *target = NULL;
 	uint8_t timer = 0, chases_left = 0;
 	uint16_t z = 0, target_height = 0;
@@ -133,8 +129,7 @@ struct object *buzzing_chaser_chase(struct object *object)
 		buzzing_chaser_idle();
 		return target;
 	}
-	command = 0x7200u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7200u);
 	object->timer = 0x40u;
 	target = vector_choose_nearest_player(object);
 	chases_left = object->buzzing_chaser.chases_left;

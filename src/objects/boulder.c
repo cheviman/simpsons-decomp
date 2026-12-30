@@ -3,7 +3,7 @@
  *    Description: stage 5's gorge: the falling boulders and the rocks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -17,11 +17,10 @@ uint16_t boulder_start(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t cell = 0, drop_number = 0;
-	uint16_t boulder_drop = 0, floor_cell = 0, setup = 0;
+	uint16_t boulder_drop = 0, floor_cell = 0;
 	uint16_t bounces = 0;
 
-	setup = boulder_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, boulder_setup_ADDRESS);
 	object->flags = 4u;
 	object->shadow_player = 0x40u;
 	drop_number = object->parameter;
@@ -75,7 +74,6 @@ void boulder_wait(struct object *object)
 void boulder_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	object->z_speed -= 0x30u;
 	landed = vector_check_landing(object);
@@ -85,8 +83,7 @@ void boulder_fall(struct object *object)
 		return;
 	}
 	object->state++;
-	command = 0x6500u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6500u);
 	if (object->parameter == 0u)
 	{
 		object->flags = 0xC0u;
@@ -120,7 +117,7 @@ void boulder_bounce(struct object *object)
 {
 	uint32_t no_floor = 0, landed = 0;
 	uint8_t cell = 0, new_zoom_x = 0, new_zoom_y = 0, z_speed_high = 0;
-	uint16_t command = 0, floor_cell = 0;
+	uint16_t floor_cell = 0;
 	uint8_t timer = 0;
 	uint16_t zoom_x = 0, smaller_zoom = 0, boulder_y = 0, z_speed = 0, dropping_z_speed = 0, kept_z_speed = 0, z_speed_2 = 0, next_z_speed = 0;
 	uint32_t zoom_x_halfword = 0;
@@ -164,8 +161,7 @@ void boulder_bounce(struct object *object)
 			object->z_speed = (object->z_speed & 0xFFu) | 0xFC00u;
 			return;
 		}
-		command = 0x6500u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x6500u);
 		object->flags = 0u;
 		return;
 	}
@@ -180,8 +176,7 @@ void boulder_bounce(struct object *object)
 		boulder_hurt(object);
 		return;
 	}
-	command = 0x6500u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6500u);
 	object->y_speed = -0x100;
 	object->z_speed = 0x200;
 	boulder_hurt(object);
@@ -190,15 +185,13 @@ void boulder_bounce(struct object *object)
 /* Falls past the floor growing bigger, as if towards the screen, and goes away with sound 6500. */
 void boulder_fall_in_front(struct object *object)
 {
-	uint16_t command = 0, height = 0, z_speed = 0, zoom_x = 0;
+	uint16_t z_speed = 0, zoom_x = 0;
 	uint16_t z = 0;
 
 	z = object->z;
-	height = z;
-	if ((int16_t)z < 0 && height < 0xFF80u)
+	if ((int16_t)z < 0 && z < 0xFF80u)
 	{
-		command = 0x6500u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x6500u);
 		object->flags = 0u;
 		return;
 	}
@@ -223,10 +216,7 @@ void boulder_fall_in_front(struct object *object)
 /* Sets a rock up; the first also sets the four players' field 44 to 97. */
 uint16_t gorge_rock_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = gorge_rock_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, gorge_rock_setup_ADDRESS);
 	if (object->parameter == 0u)
 	{
 		OBJECT_NUMBER(0)->player.pose_animation = 0x97u;
@@ -236,7 +226,7 @@ uint16_t gorge_rock_start(struct object *object)
 	}
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->state++;
-	return setup;
+	return gorge_rock_setup_ADDRESS;
 }
 
 /* Waits until something hits the rock, then starts its breaking animation. */

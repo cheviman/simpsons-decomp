@@ -3,7 +3,7 @@
  *    Description: the small kind A0 creature that comes in or is launched from the shaking scenery
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,17 +14,14 @@
 /* Sets the creature up by its spawn's state: coming in, sitting still, or hidden on the shaking scenery. */
 uint16_t bluebird_start(struct object *object)
 {
-	uint8_t parameter_low = 0, spawn_parameter = 0;
-	uint16_t bluebird_entry = 0, setup = 0;
+	uint16_t bluebird_entry = 0;
 	uint8_t parameter = 0, masked_parameter = 0;
 	uint16_t z_speed = 0, x_speed = 0, entry_x = 0;
 
-	setup = bluebird_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, bluebird_setup_ADDRESS);
 	object->shadow_player = 2u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	parameter = object->parameter;
-	spawn_parameter = parameter;
 	if ((int8_t)parameter >= 0)
 	{
 		object->flags = 0x88u;
@@ -41,19 +38,18 @@ uint16_t bluebird_start(struct object *object)
 		face_movement(object);
 		return bluebird_entry;
 	}
-	masked_parameter = spawn_parameter & 0x7Fu;
-	parameter_low = masked_parameter;
+	masked_parameter = parameter & 0x7Fu;
 	if (masked_parameter == 0u)
 	{
 		object->animation = 0x83u;
 		object->state = 3u;
-		return setup;
+		return bluebird_setup_ADDRESS;
 	}
-	object->parameter = parameter_low - 1u;
+	object->parameter = masked_parameter - 1u;
 	object->flags = 4u;
 	object->animation = 0x82u;
 	object->state = 8u;
-	return setup;
+	return bluebird_setup_ADDRESS;
 }
 
 /* Moves in for its frames, then stops moving across. */

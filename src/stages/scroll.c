@@ -3,7 +3,7 @@
  *    Description: the camera, the stages' scrolling and the screen shake
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -88,13 +88,10 @@ uint16_t cemetery_scroll_update(uint16_t controls_port)
    music, and goes on. */
 void cemetery_scroll_start(void)
 {
-	uint16_t command = 0;
-
 	ram.layer_a_edges_on = 1u;
 	ram.layer_rows_on = 1u;
 	ram.camera_main_layer = 1u;
-	command = 0x5A00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x5A00u);
 	ram.stage_part++;
 	vector_play_scene_music();
 	ram.stage_scroll_step++;
@@ -134,11 +131,9 @@ void cemetery_scroll_cruise(void)
    map and queues sound 5B00. */
 void cemetery_scroll_slow_down(void)
 {
-	uint8_t tile_code = 0;
-	uint16_t command = 0, tile = 0;
-	uint16_t row_start = 0;
+	struct floor_map_cell *tile = NULL;
+	struct floor_map_cell *row_start = NULL;
 	uint8_t cells_left = 0, rows_left = 0;
-	struct floor_map_cell *floor_place = NULL;
 
 	ram.cemetery_scroll_speed--;
 	cemetery_scroll_up();
@@ -147,27 +142,24 @@ void cemetery_scroll_slow_down(void)
 	ram.cemetery_scroll_speed = 0u;
 	ram.layer_a_scroll_y = 0x500u;
 	ram.cemetery_scroll = 0x500u;
-	tile = 0x4460u;
+	tile = FLOOR_MAP_CELL(0x4460u);
 	ram.cemetery_floor_rows_left = 6u;
 	do
 	{
 		ram.cemetery_floor_cells_left = 9u;
-		tile_code = 0x10u;
 		row_start = tile;
 		do
 		{
-			floor_place = FLOOR_MAP_CELL(tile);
-			tile = ADDRESS(floor_place) + 1u;
-			floor_place->value = tile_code;
+			tile->value = 0x10u;
+			tile = FLOOR_MAP_CELL(ADDRESS(tile) + 1u);
 			cells_left = ram.cemetery_floor_cells_left;
 			ram.cemetery_floor_cells_left = cells_left - 1u;
 		} while (cells_left != 1u);
-		tile = row_start + 0x40u;
+		tile = AFTER(row_start, 64);
 		rows_left = ram.cemetery_floor_rows_left;
 		ram.cemetery_floor_rows_left = rows_left - 1u;
 	} while (rows_left != 1u);
-	command = 0x5B00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x5B00u);
 	ram.stage_scroll_step++;
 }
 
@@ -176,16 +168,13 @@ void cemetery_scroll_slow_down(void)
 struct object *cemetery_put_in_boss(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint8_t list_number = 0;
 	struct object *new_object = OBJECT(0u);
 
 	if (ram.enemies_present > 2u)
 		return object;
-	list_number = 0u;
-	vector_find_free_slot(list_number, &new_object, &slot_found);
+	vector_find_free_slot(0u, &new_object, &slot_found);
 	new_object->type = 0x3E;
-	list_number = 1u;
-	vector_find_free_slot(list_number, &object, &slot_found);
+	vector_find_free_slot(1u, &object, &slot_found);
 	object->type = -0x13;
 	ram.stage_scroll_step++;
 	return object;
@@ -374,16 +363,15 @@ uint16_t screen_shake_advance(uint16_t controls_port)
 	ram.sprite_scroll_x = shaken_scroll_x;
 	io_write16(sprite_chip_scroll_x, shaken_scroll_x);
 	ram.screen_shake_step++;
-	controls_port = screen_shake_lengths_ADDRESS;
 	if (ram.screen_shake_step != screen_shake_lengths[(int8_t)ram.screen_shake_kind])
 	{
 		ram.screen_shake_frame++;
-		return controls_port;
+		return screen_shake_lengths_ADDRESS;
 	}
 	ram.screen_shake_step = 0u;
 	ram.screen_shake_on = 0u;
 	ram.screen_shake_kind = 0u;
-	return controls_port;
+	return screen_shake_lengths_ADDRESS;
 }
 
 /* Moves the camera: takes the players' push into the move (unless held), applies the stage record
@@ -392,7 +380,7 @@ uint16_t screen_shake_advance(uint16_t controls_port)
 uint16_t camera_update(void)
 {
 	uint16_t entry = 0, entry_data = 0;
-	uint16_t old_x_speed = 0, pushed_x_speed = 0, old_y_speed = 0, pushed_y_speed = 0, layer_a_edges_at = 0, layer_b_edges_at = 0, columns_at = 0, rows_at = 0, fast_x_speed = 0;
+	uint16_t old_x_speed = 0, pushed_x_speed = 0, old_y_speed = 0, pushed_y_speed = 0, layer_b_edges_at = 0, columns_at = 0, rows_at = 0, fast_x_speed = 0;
 	uint32_t moved_camera_x = 0, moved_camera_y = 0;
 
 	if (ram.camera_x_held != 0u)
@@ -419,9 +407,8 @@ uint16_t camera_update(void)
 	ram.camera_y = moved_camera_y >> 8;
 	ram.camera_y_fraction = moved_camera_y;
 	entry_data = camera_scroll_layers(entry_data);
-	layer_a_edges_at = entry_data;
-	ram.layer_a_edges_on = CAMERA_SCROLL(layer_a_edges_at)->main_layer;
-	layer_b_edges_at = layer_a_edges_at + 1u;
+	ram.layer_a_edges_on = CAMERA_SCROLL(entry_data)->main_layer;
+	layer_b_edges_at = entry_data + 1u;
 	ram.layer_b_edges_on = CAMERA_SCROLL(layer_b_edges_at)->main_layer;
 	columns_at = layer_b_edges_at + 1u;
 	ram.layer_columns_on = CAMERA_SCROLL(columns_at)->main_layer;
@@ -651,12 +638,10 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 {
 	uint8_t main_layer = 0, move_high = 0, ratio = 0, y_move_high = 0;
 	uint16_t layer_x_move = 0, layer_y_move = 0, scroll = 0;
-	uint8_t saved_ratio = 0;
-	uint16_t main_layer_at = 0, main_layer_move_x = 0, main_layer_move_y = 0, x_move_to_scale = 0, ratio_at = 0, y_move_to_scale = 0;
+	uint16_t main_layer_move_x = 0, main_layer_move_y = 0, x_move_to_scale = 0, y_move_to_scale = 0;
 
-	main_layer_at = entry_data;
-	entry_data = main_layer_at + 1u;
-	main_layer = CAMERA_SCROLL(main_layer_at)->main_layer;
+	main_layer = CAMERA_SCROLL(entry_data)->main_layer;
+	entry_data++;
 	ram.camera_main_layer = main_layer;
 	scroll = LAYER_SCROLL(layer_scrolls_ADDRESS + (int8_t)(main_layer << 1) - 0x4u)->x;
 	main_layer_move_x = ram.camera_x_speed;
@@ -667,16 +652,13 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
 	scroll = LAYER_SCROLL(layer_scrolls_ADDRESS + (uint8_t)(((ram.camera_main_layer + 1u) & 1u) << 1) - 0x4u)->x;
 	x_move_to_scale = ram.camera_x_speed;
 	ram.camera_scaled_move = x_move_to_scale;
-	ratio_at = entry_data;
-	entry_data = ratio_at + 1u;
-	ratio = CAMERA_SCROLL(ratio_at)->main_layer;
-	saved_ratio = ratio;
+	ratio = CAMERA_SCROLL(entry_data)->main_layer;
+	entry_data++;
 	layer_x_move = camera_scale_move(ratio);
 	move_high = (uint8_t)(layer_x_move >> 8);
 	ram.layer_move_x = (move_high << 8) | (layer_x_move & 0xFFu);
 	y_move_to_scale = ram.camera_y_speed;
 	ram.camera_scaled_move = y_move_to_scale;
-	ratio = saved_ratio;
 	layer_y_move = camera_scale_move(ratio);
 	y_move_high = (uint8_t)(layer_y_move >> 8);
 	ram.layer_move_y = (y_move_high << 8) | (layer_y_move & 0xFFu);
@@ -702,28 +684,17 @@ uint16_t camera_scroll_layers(uint16_t entry_data)
    record. */
 void layer_scroll_move(uint16_t scroll)
 {
-	uint32_t carry = 0;
-	struct scroll_axis *scroll_variable = NULL;
-	uint16_t move_x = 0, scroll_x_low = 0, added_move_x = 0, new_scroll_x_low = 0, move_y = 0, scroll_y_low = 0, added_move_y = 0, new_scroll_y_low = 0;
+	struct scroll_axis *x_variable = NULL, *y_variable = NULL;
+	uint32_t moved_x = 0, moved_y = 0;
 
-	scroll_variable = SCROLL_AXIS(LAYER_SCROLL(scroll)->x);
-	move_x = ram.layer_move_x;
-	scroll_x_low = (((scroll_variable->position & 0xFFu) << 8) | scroll_variable->fraction);
-	added_move_x = move_x;
-	new_scroll_x_low = added_move_x + scroll_x_low;
-	carry = (uint16_t)(added_move_x + scroll_x_low) < added_move_x;
-	scroll_variable->position = (scroll_variable->position & 0xFF00u) | ((new_scroll_x_low >> 8) & 0xFFu);
-	scroll_variable->fraction = (uint8_t)new_scroll_x_low;
-	scroll_variable->position = (scroll_variable->position & 0xFFu) | ((((uint16_t)ram.layer_move_x_high >> 8) + (uint8_t)(scroll_variable->position >> 8) + carry & 0xFFu) << 8);
-	scroll_variable = SCROLL_AXIS(LAYER_SCROLL(scroll)->y);
-	move_y = ram.layer_move_y;
-	scroll_y_low = (((scroll_variable->position & 0xFFu) << 8) | scroll_variable->fraction);
-	added_move_y = move_y;
-	new_scroll_y_low = added_move_y + scroll_y_low;
-	carry = (uint16_t)(added_move_y + scroll_y_low) < added_move_y;
-	scroll_variable->position = (scroll_variable->position & 0xFF00u) | ((new_scroll_y_low >> 8) & 0xFFu);
-	scroll_variable->fraction = (uint8_t)new_scroll_y_low;
-	scroll_variable->position = (scroll_variable->position & 0xFFu) | ((((uint16_t)ram.layer_move_y_high >> 8) + (uint8_t)(scroll_variable->position >> 8) + carry & 0xFFu) << 8);
+	x_variable = SCROLL_AXIS(LAYER_SCROLL(scroll)->x);
+	moved_x = ram.layer_move_x + (((uint32_t)x_variable->position << 8) | x_variable->fraction);
+	x_variable->position = moved_x >> 8;
+	x_variable->fraction = moved_x;
+	y_variable = SCROLL_AXIS(LAYER_SCROLL(scroll)->y);
+	moved_y = ram.layer_move_y + (((uint32_t)y_variable->position << 8) | y_variable->fraction);
+	y_variable->position = moved_y >> 8;
+	y_variable->fraction = moved_y;
 }
 
 /* Moves to the stage record's next entry and runs its start (by its first byte). */
@@ -813,33 +784,20 @@ uint16_t camera_scale_move(uint8_t ratio)
 /* The move in F0 divided by 4. */
 uint16_t camera_scale_quarter(void)
 {
-	uint32_t shifted_bit = 0;
-	uint8_t move_high = 0, move_low = 0;
 	uint16_t scaled_move = 0;
 	uint16_t unscaled_move = 0;
 
 	unscaled_move = ram.camera_scaled_move;
-	move_high = (uint8_t)(unscaled_move >> 8);
-	shifted_bit = move_high & 1u;
-	move_high = (int8_t)move_high >> 1;
-	move_low = ((uint8_t)unscaled_move >> 1) | (shifted_bit << 7);
-	shifted_bit = move_high & 1u;
-	scaled_move = ((uint8_t)((int8_t)move_high >> 1) << 8) | (uint8_t)((move_low >> 1) | (shifted_bit << 7));
+	scaled_move = (int16_t)unscaled_move >> 2;
 	return scaled_move;
 }
 
 /* The move in F0 divided by 2. */
 uint16_t camera_scale_half(void)
 {
-	uint32_t shifted_bit = 0;
-	uint8_t move_high = 0;
 	uint16_t scaled_move = 0;
-	uint16_t unscaled_move = 0;
 
-	unscaled_move = ram.camera_scaled_move;
-	move_high = (uint8_t)(unscaled_move >> 8);
-	shifted_bit = move_high & 1u;
-	scaled_move = ((uint8_t)((int8_t)move_high >> 1) << 8) | (uint8_t)(((uint8_t)unscaled_move >> 1) | (shifted_bit << 7));
+	scaled_move = (int16_t)ram.camera_scaled_move >> 1;
 	return scaled_move;
 }
 
@@ -855,42 +813,26 @@ uint16_t camera_scale_same(void)
 /* No move. */
 uint16_t camera_scale_none(void)
 {
-	uint16_t scaled_move = 0;
-
-	scaled_move = 0u;
-	return scaled_move;
+	return 0u;
 }
 
 /* The move in F0 times 2. */
 uint16_t camera_scale_double(void)
 {
-	uint32_t shifted_bit = 0;
-	uint8_t move_low = 0;
 	uint16_t scaled_move = 0;
-	uint16_t unscaled_move = 0;
 
-	unscaled_move = ram.camera_scaled_move;
-	move_low = (uint8_t)unscaled_move;
-	shifted_bit = (int8_t)move_low < 0;
-	scaled_move = ((uint8_t)(((unscaled_move >> 8) << 1) | shifted_bit) << 8) | (uint8_t)(move_low << 1);
+	scaled_move = (uint32_t)ram.camera_scaled_move << 1;
 	return scaled_move;
 }
 
 /* The move in F0 times 4. */
 uint16_t camera_scale_quadruple(void)
 {
-	uint32_t shifted_bit = 0;
-	uint8_t move_high = 0, move_low = 0;
 	uint16_t scaled_move = 0;
 	uint16_t unscaled_move = 0;
 
 	unscaled_move = ram.camera_scaled_move;
-	move_low = (uint8_t)unscaled_move;
-	shifted_bit = (int8_t)move_low < 0;
-	move_low <<= 1;
-	move_high = (uint8_t)(((unscaled_move >> 8) << 1) | shifted_bit);
-	shifted_bit = (int8_t)move_low < 0;
-	scaled_move = ((uint8_t)((move_high << 1) | shifted_bit) << 8) | (uint8_t)(move_low << 1);
+	scaled_move = (uint32_t)unscaled_move << 2;
 	return scaled_move;
 }
 

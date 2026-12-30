@@ -3,7 +3,7 @@
  *    Description: the goons: their set-ups and their entrances by type
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -489,9 +489,6 @@ uint32_t goon_step_out(struct object *object, uint8_t state)
    go, 3 rising). */
 uint16_t goon_balloon(struct object *object, uint8_t state)
 {
-	uint16_t state_handlers = 0;
-
-	state_handlers = goon_balloon_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -500,10 +497,10 @@ uint16_t goon_balloon(struct object *object, uint8_t state)
 		return goon_balloon_carried(object);
 	case 2:
 		goon_balloon_let_go(object);
-		return state_handlers;
+		return goon_balloon_states_ADDRESS;
 	case 3:
 		goon_balloon_rise(object);
-		return state_handlers;
+		return goon_balloon_states_ADDRESS;
 	}
 	unreachable();
 }
@@ -1148,11 +1145,9 @@ void hat_goon_brawler_start(struct object *object)
    (enemy_class), its nearest player and the distances to it. */
 void goon_base_set_up(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = goon_base_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, goon_base_object_setup_ADDRESS);
 	object->retarget_time = 0x10u;
 	object->attributes |= 0x40u;
 	object->enemy_class = 1;
@@ -1220,12 +1215,10 @@ void goon_close_grabber_start(struct object *object)
 /* Its state 0: shown with the goon's set's animation 36, at its goon's place 3C higher, moving with it. */
 uint16_t goon_balloon_set_up(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *goon = NULL;
 	uint16_t x_speed = 0, z_speed = 0, goon_x = 0, goon_y = 0, z = 0, balloon_z = 0;
 
-	setup = goon_balloon_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, goon_balloon_setup_ADDRESS);
 	object->flags = 0x80u;
 	goon = OBJECT(object->parent);
 	ram.priority_bits = goon->attributes & 0x30u;
@@ -1701,14 +1694,12 @@ void hat_goon_waiting_step(struct object *object)
 /* Step 0: shown at once when its flags' bit 7 says so; without bit 0, hit box 79BE and animation A2. */
 void hat_goon_waiting_show(struct object *object)
 {
-	uint8_t entrance_flags = 0;
 	uint8_t start_flags = 0;
 
 	start_flags = object->hat_goon_waiting.start_flags;
-	entrance_flags = start_flags;
 	if ((int8_t)start_flags < 0)
 		object->flags = 0x80u;
-	if (entrance_flags & 1u)
+	if (start_flags & 1u)
 	{
 		object->action_step++;
 		return;
@@ -1757,11 +1748,10 @@ void hat_goon_waiting_step_forward(struct object *object)
 void goon_walk_in_set_up(struct object *object)
 {
 	uint8_t attributes = 0;
-	uint16_t goon_walk_in_start = 0, setup = 0, trigger_x = 0;
+	uint16_t goon_walk_in_start = 0, trigger_x = 0;
 	uint16_t flags = 0, wait = 0;
 
-	setup = goon_walk_in_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, goon_walk_in_setup_ADDRESS);
 	object->flags = 8u;
 	object->enemy_class = 1;
 	goon_walk_in_start = goon_walk_in_starts_ADDRESS + (int8_t)(object->parameter << 2);
@@ -2616,11 +2606,9 @@ void umbrella_goon_float_down_land(struct object *object)
 /* Sets up a goon of kind B6 with behaviour 029CDF, its nearest player and the distances to it. */
 void bomb_goon_set_up(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = bomb_goon_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, bomb_goon_setup_ADDRESS);
 	object->attributes |= 0x40u;
 	object->enemy_class = 1;
 	nearest_player = vector_choose_nearest_player(object);
@@ -2642,11 +2630,9 @@ void bomb_goon_start(struct object *object)
 /* Sets up a goon with a hat (kind 84, behaviour 029D37: it throws its hat from afar). */
 void hat_goon_set_up(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = hat_goon_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, hat_goon_setup_ADDRESS);
 	object->attributes |= 0x40u;
 	object->enemy_class = 1;
 	nearest_player = vector_choose_nearest_player(object);
@@ -2675,11 +2661,9 @@ void goon_set_armed_attributes(struct object *object)
 /* Sets up a goon with an umbrella (kind 82, behaviour 029D8F). */
 void umbrella_goon_set_up(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = umbrella_goon_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, umbrella_goon_setup_ADDRESS);
 	goon_set_armed_attributes(object);
 	object->attributes |= 0x40u;
 	object->enemy_class = 1;
@@ -2702,11 +2686,9 @@ void umbrella_goon_start(struct object *object)
 /* Sets up a goon with a shovel (kind 83, behaviour 029DE7). */
 void shovel_goon_set_up(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = shovel_goon_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, shovel_goon_setup_ADDRESS);
 	goon_set_armed_attributes(object);
 	object->attributes |= 0x40u;
 	object->enemy_class = 1;
@@ -2785,14 +2767,12 @@ void goon_bomb_run_in_stop(struct object *object)
 void goon_bomb_run_in_throw(struct object *object)
 {
 	uint32_t child_placed = 0;
-	uint16_t child_object = 0;
 	struct object *ignored16 = OBJECT(0u);
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	leftover_y = goon_bomb_run_in_throw_child_ADDRESS;
-	child_object = goon_bomb_run_in_throw_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &ignored16, &child_placed);
+	spawn_list_2_child(object, goon_bomb_run_in_throw_child_ADDRESS, &ignored16, &child_placed);
 	object->action_step++;
 }
 
@@ -2944,11 +2924,10 @@ void goon_from_below_step(struct object *object)
 void goon_from_below_leap(struct object *object)
 {
 	uint16_t z = 0;
-	uint16_t z_2 = 0, ground_speed = 0;
+	uint16_t ground_speed = 0;
 
-	z_2 = object->z;
-	z = z_2;
-	if ((int16_t)z_2 < 0 || z < 0u)
+	z = object->z;
+	if ((int16_t)z < 0 || z < 0u)
 	{
 		ground_speed = ram.cemetery_scroll_speed;
 		object->z_speed = ground_speed;

@@ -3,7 +3,7 @@
  *    Description: the dream's wave over layer A's line scroll (stage 6's start and end)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -126,7 +126,6 @@ void dream_wave_draw_lines(uint8_t size)
 {
 	uint16_t line_scroll = 0, line_wave_offset = 0;
 	uint8_t lines_left_before = 0;
-	uint16_t written_place = 0;
 
 	ram.dream_wave_line_size = size;
 	ram.dream_wave_line = 0u;
@@ -135,9 +134,8 @@ void dream_wave_draw_lines(uint8_t size)
 	{
 		line_wave_offset = ((uint8_t)((uint32_t)(ram.dream_wave_line + ram.dream_wave_phase) << 1) << 8) | ram.dream_wave_line_size;
 		line_wave_offset = wave_sine(line_wave_offset);
-		written_place = line_scroll;
-		line_scroll = written_place + 2u;
-		set_line_scroll(written_place, ((uint8_t)(line_wave_offset + 0x196u) << 8) | (((uint16_t)(line_wave_offset + 0x196u) >> 8) & 1u));
+		set_line_scroll(line_scroll, ((uint8_t)(line_wave_offset + 0x196u) << 8) | (((uint16_t)(line_wave_offset + 0x196u) >> 8) & 1u));
+		line_scroll += 2u;
 		lines_left_before = ram.dream_wave_line;
 		ram.dream_wave_line = lines_left_before - 1u;
 	} while (lines_left_before != 1u);
@@ -148,7 +146,7 @@ void dream_wave_draw_lines(uint8_t size)
 uint16_t wave_sine(uint16_t angle_and_size)
 {
 	uint8_t angle = 0, offset = 0, wave_size = 0;
-	uint16_t cosines = 0, wave_offset = 0;
+	uint16_t cosines = 0;
 	uint16_t signed_offset = 0;
 
 	angle = (uint8_t)(angle_and_size >> 8);
@@ -166,6 +164,5 @@ uint16_t wave_sine(uint16_t angle_and_size)
 	if ((ram.wave_sine_angle & 0x80u) != 0u)
 		ram.wave_sine_value = -ram.wave_sine_value;
 	signed_offset = ram.wave_sine_value;
-	wave_offset = signed_offset;
-	return wave_offset;
+	return signed_offset;
 }

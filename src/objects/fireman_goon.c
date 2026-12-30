@@ -3,7 +3,7 @@
  *    Description: stage 1's kind 90 enemy that throws, and what it throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,11 +16,10 @@
 void fireman_goon_setup(struct object *object)
 {
 	uint8_t attributes = 0;
-	uint16_t fireman_goon_start = 0, setup = 0, start_x = 0;
+	uint16_t fireman_goon_start = 0, start_x = 0;
 	uint16_t old_y = 0, new_y = 0, wait = 0;
 
-	setup = fireman_goon_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, fireman_goon_object_setup_ADDRESS);
 	old_y = object->y;
 	new_y = old_y + 2u;
 	object->y = new_y;
@@ -87,7 +86,6 @@ void fireman_goon_wait_camera(struct object *object)
 /* After its wait, walks out diagonally (direction E0, speed 40). */
 void fireman_goon_walk_out(struct object *object)
 {
-	uint16_t heading = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -95,8 +93,7 @@ void fireman_goon_walk_out(struct object *object)
 	if (timer != 1u)
 		return;
 	object->enemy_class = 0;
-	heading = 0xE040u;
-	vector_set_speed_by_direction(object, heading);
+	vector_set_speed_by_direction(object, 0xE040u);
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->animation = 0x82u;
 	object->action_step++;
@@ -140,7 +137,6 @@ void fireman_goon_throw_wind_up(struct object *object)
 struct object *fireman_goon_throw(struct object *object, struct object *throw_steps)
 {
 	uint32_t child_placed = 0;
-	uint16_t command = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
 		return throw_steps;
@@ -153,8 +149,7 @@ struct object *fireman_goon_throw(struct object *object, struct object *throw_st
 			return throw_steps;
 		}
 		object->action_step++;
-		command = 0x6100u;
-		vector_queue_sound(command);
+		vector_queue_sound(0x6100u);
 		return throw_steps;
 	}
 	object->fireman_goon.throws_left--;
@@ -170,8 +165,7 @@ struct object *fireman_goon_throw(struct object *object, struct object *throw_st
 		return throw_steps;
 	}
 	object->action_step++;
-	command = 0x6100u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6100u);
 	return throw_steps;
 }
 
@@ -187,12 +181,10 @@ void fireman_goon_throw_end(struct object *object)
 void fireman_goon_put_in_missile(struct object *object, struct object **p_object_2, uint32_t *p_child_placed)
 {
 	uint32_t child_placed = *p_child_placed;
-	uint16_t child_object = 0;
 	struct object *ignored16 = OBJECT(0u);
 
 	leftover_y = fireman_goon_put_in_missile_child_ADDRESS;
-	child_object = fireman_goon_put_in_missile_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &ignored16, &child_placed);
+	spawn_list_2_child(object, fireman_goon_put_in_missile_child_ADDRESS, &ignored16, &child_placed);
 	*p_object_2 = OBJECT(object->parent);
 	ram.priority_bits = (*p_object_2)->attributes & 0x30u;
 	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
@@ -202,11 +194,9 @@ void fireman_goon_put_in_missile(struct object *object, struct object **p_object
 /* Sets up the thrown thing at its thrower's priority. */
 uint16_t fireman_goon_missile_start(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *thrower = NULL;
 
-	setup = fireman_goon_missile_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, fireman_goon_missile_setup_ADDRESS);
 	object->flags = 0x80u;
 	thrower = OBJECT(object->parent);
 	ram.priority_bits = thrower->attributes & 0x70u;

@@ -3,7 +3,7 @@
  *    Description: stage 6's knight (type F5) and its action 3C
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -70,13 +70,11 @@ void knight_get_up(struct object *object)
    once. */
 void knight_setup(struct object *object)
 {
-	uint8_t variant = 0;
-	uint16_t entrance = 0, setup = 0;
+	uint16_t entrance = 0;
 	uint8_t parameter = 0;
 	uint16_t wait = 0, kind = 0, start_x = 0;
 
-	setup = knight_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, knight_object_setup_ADDRESS);
 	object->knight.vanishes = 1u;
 	object->knight.first_form++;
 	object->behaviour = 0x7C7Fu;
@@ -84,10 +82,9 @@ void knight_setup(struct object *object)
 	object->floor_z = 0u;
 	entrance = knight_entrances_ADDRESS;
 	parameter = object->parameter;
-	variant = parameter;
 	if ((int8_t)parameter >= 0)
 	{
-		entrance += (int8_t)(variant << 2);
+		entrance += (int8_t)(parameter << 2);
 		object->knight.fighting_kind = KNIGHT_ENTRANCE(entrance)->kind;
 		object->parameter = 0u;
 		object->state = 2u;
@@ -162,15 +159,13 @@ void knight_choose_entrance(struct object *object)
 /* After its wait, the knight jumps in from the front, big (zoom 8080), with a sound. */
 void knight_jump_in(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	command = 0x301u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x301u);
 	object->flags = 0x98u;
 	object->zoom_x = 0x80u;
 	object->zoom_y = 0x80u;
@@ -201,15 +196,13 @@ void knight_jump_rise(struct object *object)
 void knight_jump_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	knight_shrink(object);
 	object->z_speed -= 0x20u;
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 	object->flags = 0xC0u;
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -277,15 +270,13 @@ void knight_walk_in_end(struct object *object)
 /* After its wait, the knight jumps in from the front straight up, big, with a sound. */
 void knight_jump_in_straight(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	command = 0x301u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x301u);
 	object->flags = 0x98u;
 	object->zoom_x = 0x80u;
 	object->zoom_y = 0x80u;
@@ -297,15 +288,13 @@ void knight_jump_in_straight(struct object *object)
 /* After its wait, the knight leaps in from the front fast across, big, with a sound. */
 void knight_leap_in(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	command = 0x301u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x301u);
 	object->flags = 0x98u;
 	object->zoom_x = 0x80u;
 	object->zoom_y = 0x80u;
@@ -318,7 +307,7 @@ void knight_leap_in(struct object *object)
 /* Shrinks the leaping knight and slows it; once it falls, moves it toward the front with a sound. */
 void knight_leap_rise(struct object *object)
 {
-	uint16_t command = 0, z_speed = 0;
+	uint16_t z_speed = 0;
 
 	knight_shrink(object);
 	object->x_speed -= 0x10u;
@@ -326,8 +315,7 @@ void knight_leap_rise(struct object *object)
 	object->z_speed = z_speed;
 	if ((int16_t)z_speed >= 0)
 		return;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 	object->y_speed = -0x80;
 	object->attributes = 0x10u;
 	object->action_step++;
@@ -338,7 +326,6 @@ void knight_leap_rise(struct object *object)
 void knight_leap_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	knight_shrink(object);
 	object->x_speed -= object->knight.entrance_slowdown;
@@ -346,8 +333,7 @@ void knight_leap_land(struct object *object)
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 	object->flags = 0xC0u;
 	object->x_speed = 0;
 	object->y_speed = 0;

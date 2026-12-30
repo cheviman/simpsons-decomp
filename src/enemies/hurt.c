@@ -3,7 +3,7 @@
  *    Description: the hit reaction of the enemies with their own hit animations, and the plain goon they turn into
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -32,12 +32,11 @@ uint16_t enemy_hurt_become_goon(struct object *object)
 uint16_t enemy_hurt_start(struct object *object, uint16_t hurt_step_table)
 {
 	uint8_t reaction = 0;
-	uint16_t animations = 0, command = 0;
+	uint16_t animations = 0;
 	struct object *hitter = NULL;
 	uint16_t hitter_x = 0;
 
-	command = 0x6300u;
-	queue_sound(command);
+	queue_sound(0x6300u);
 	if (object->vitality == 0u)
 	{
 		object->action_step = 2u;
@@ -111,7 +110,6 @@ void enemy_hurt_fall_defeated(struct object *object)
    it gets up as a plain goon, or (field vanishes) it starts to blink out. */
 uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table)
 {
-	uint16_t sound = 0;
 	uint16_t frame_sound = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
@@ -119,10 +117,9 @@ uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table
 		if ((object->animation_flags & 2u) != 0u)
 		{
 			frame_sound = object->enemy_hurt.frame_sound;
-			sound = frame_sound;
 			if (frame_sound != 0u)
 			{
-				queue_sound(sound);
+				queue_sound(frame_sound);
 				return hurt_step_table;
 			}
 		}
@@ -138,10 +135,9 @@ uint16_t enemy_hurt_lie_defeated(struct object *object, uint16_t hurt_step_table
 	if ((object->animation_flags & 2u) != 0u)
 	{
 		frame_sound = object->enemy_hurt.frame_sound;
-		sound = frame_sound;
 		if (frame_sound != 0u)
 		{
-			queue_sound(sound);
+			queue_sound(frame_sound);
 			return hurt_step_table;
 		}
 	}

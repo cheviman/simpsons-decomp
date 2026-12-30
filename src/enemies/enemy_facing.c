@@ -3,7 +3,7 @@
  *    Description: an enemy facing its target and its walk animation by direction
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -37,15 +37,14 @@ void enemy_restart_walk_animation(struct object *object)
    it. */
 void enemy_pick_walk_animation(struct object *object)
 {
-	uint8_t animation = 0, walk_quarter = 0;
+	uint8_t walk_quarter = 0;
 	uint16_t target_dy = 0;
 
 	target_dy = object->target_dy;
 	if (target_dy < 0x10u)
 	{
 		object->enemy.walk_quarter = object->target_direction & 0xC0u;
-		animation = 1u;
-		object->animation = animation;
+		object->animation = 1u;
 		enemy_face_target(object);
 		return;
 	}

@@ -3,7 +3,7 @@
  *    Description: stage 3's zombie that takes hold of the players (type 14, action 31)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,11 +15,9 @@
    0 joins the fight at once, the others stay hidden for their way out. */
 void grabbing_zombie_setup(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *nearest_player = NULL;
 
-	setup = grabbing_zombie_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, grabbing_zombie_object_setup_ADDRESS);
 	nearest_player = vector_choose_nearest_player(object);
 	vector_measure_target(object, nearest_player);
 	object->grabbing_zombie.frame_sound = 0x5100u;
@@ -70,7 +68,6 @@ void grabbing_zombie_place(struct object *object)
 /* Counts the wait down, then plays the zombie climbing out, with a sound. */
 void grabbing_zombie_rise(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -79,8 +76,7 @@ void grabbing_zombie_rise(struct object *object)
 		return;
 	object->animation = 0x91u;
 	object->action_step++;
-	command = 0x4800u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x4800u);
 }
 
 /* When the climbing-out animation ends, makes the zombie hittable and lets it join the fight. */

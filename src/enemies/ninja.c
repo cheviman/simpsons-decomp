@@ -3,7 +3,7 @@
  *    Description: stage 7's ninjas (types 32, 33, 3D), their way in, their actions and their star
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,10 +14,7 @@
 /* Sets a star-throwing ninja up with its behaviour ninja_thrower_behaviour. */
 void ninja_thrower_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = ninja_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, ninja_object_setup_ADDRESS);
 	object->behaviour = 0x79B0u;
 	object->attributes = (object->attributes & 0x30u) | 0x86u;
 	ninja_setup_common(object);
@@ -26,10 +23,7 @@ void ninja_thrower_setup(struct object *object)
 /* Sets a hand-to-hand ninja up with its behaviour ninja_fighter_behaviour. */
 void ninja_fighter_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = ninja_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, ninja_object_setup_ADDRESS);
 	object->behaviour = 0x7900u;
 	object->attributes = (object->attributes & 0x30u) | 0x86u;
 	ninja_setup_common(object);
@@ -66,10 +60,7 @@ void ninja_leave_end(struct object *object)
 /* Sets a ninja of type 32 up with its behaviour ninja_behaviour. */
 void ninja_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = ninja_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, ninja_object_setup_ADDRESS);
 	object->behaviour = 0x7958u;
 	ninja_setup_common(object);
 }
@@ -218,13 +209,10 @@ void ninja_run_in_end(struct object *object)
 /* Shows the ninja appearing in a puff of smoke, with its sound. */
 void ninja_appear(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->flags = 0x80u;
 	object->animation = 0x96u;
 	object->action_step++;
-	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6C00u);
 }
 
 /* When the smoke ends, makes the ninja hittable and lets it fight. */
@@ -435,10 +423,7 @@ void ninja_split(struct object *object)
 /* Moves the ninja right for 64 frames with a sound. */
 void ninja_split_move(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x2800u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2800u);
 	object->timer = 0x40u;
 	object->x_speed = 0x100;
 	object->action_step++;
@@ -603,37 +588,31 @@ void ninja_throw_start(struct object *object)
 uint16_t ninja_throw_release(struct object *object, uint16_t steps)
 {
 	uint32_t child_placed = 0;
-	uint16_t child_object = 0;
 	struct object *star = OBJECT(0u);
 
 	if ((object->animation_flags & 2u) == 0u)
 		return steps;
 	object->action_step++;
 	leftover_y = ninja_throw_release_child_ADDRESS;
-	child_object = ninja_throw_release_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &star, &child_placed);
+	spawn_list_2_child(object, ninja_throw_release_child_ADDRESS, &star, &child_placed);
 	return ADDRESS(star);
 }
 
 /* Sets the star up on its thrower's floor, flying fast the way it faces. */
 uint16_t ninja_star_setup(struct object *object)
 {
-	uint8_t floor_level = 0;
-	uint16_t setup = 0;
 	uint8_t next_floor_cell = 0;
 
-	setup = ninja_star_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, ninja_star_object_setup_ADDRESS);
 	next_floor_cell = object->next_floor_cell;
-	floor_level = next_floor_cell;
 	if ((int8_t)next_floor_cell >= 0)
-		object->floor_z = (object->floor_z & 0xFF00u) | ((floor_level & 0xFu) << 3 & 0xFFu);
+		object->floor_z = (object->floor_z & 0xFF00u) | ((next_floor_cell & 0xFu) << 3 & 0xFFu);
 	object->x_speed = 0x400;
 	if ((object->attributes & 0x40u) != 0u)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	ninja_star_fly();
-	return setup;
+	return ninja_star_object_setup_ADDRESS;
 }
 
 /* The star's flight: nothing to do, it moves by its speed. */
@@ -662,13 +641,10 @@ void ninja_slash_hit(struct object *object)
 /* Shows the ninja crouching for the wait ninja_attack_delays_by_players gives. */
 uint16_t ninja_crouch(struct object *object)
 {
-	uint16_t attack_delays = 0;
-
 	object->animation = 0xA7u;
-	attack_delays = ninja_attack_delays_by_players_ADDRESS;
 	object->timer = ninja_attack_delays_by_players[(int8_t)ram.player_count];
 	object->action_step++;
-	return attack_delays;
+	return ninja_attack_delays_by_players_ADDRESS;
 }
 
 /* Counts the crouch down, then starts the strike, turned to its player. */
@@ -908,14 +884,11 @@ void ninja_vanish_start(struct object *object)
 /* On the marked frame, makes the ninja unhittable with the smoke's sound. */
 void ninja_vanish_puff(struct object *object)
 {
-	uint16_t command = 0;
-
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	object->flags = 0x80u;
 	object->action_step++;
-	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6C00u);
 }
 
 /* When the smoke ends, hides the ninja and moves it toward its player for 64 frames. */
@@ -934,7 +907,6 @@ void ninja_vanish_move(struct object *object)
 /* Counts the move down, then shows the ninja appearing in smoke, with its sound. */
 void ninja_vanish_reappear(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -945,8 +917,7 @@ void ninja_vanish_reappear(struct object *object)
 	object->flags = 0x80u;
 	object->animation = 0x96u;
 	object->action_step++;
-	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6C00u);
 }
 
 /* On the marked frame, makes the ninja hittable again. */

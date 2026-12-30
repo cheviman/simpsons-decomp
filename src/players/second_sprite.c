@@ -3,7 +3,7 @@
  *    Description: each player's second sprite (balloons, thrown things)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,17 +15,13 @@
 void players_update_second_sprites(void)
 {
 	uint16_t push_speed = 0;
-	struct object *held_object = NULL, *object = NULL, *player = NULL;
+	struct object *held_object = NULL, *player = NULL;
 	uint8_t players_before = 0;
 
-	object = OBJECT_NUMBER(0);
-	player_second_sprite_run(object);
-	object = OBJECT_NUMBER(2);
-	player_second_sprite_run(object);
-	object = OBJECT_NUMBER(4);
-	player_second_sprite_run(object);
-	object = OBJECT_NUMBER(6);
-	player_second_sprite_run(object);
+	player_second_sprite_run(OBJECT_NUMBER(0));
+	player_second_sprite_run(OBJECT_NUMBER(2));
+	player_second_sprite_run(OBJECT_NUMBER(4));
+	player_second_sprite_run(OBJECT_NUMBER(6));
 	if ((int8_t)ram.heavy_object_workers >= 2)
 	{
 		ram.second_sprites_left = 4u;
@@ -139,30 +135,22 @@ void player_second_sprite_overhead(struct object *object)
 /* Throws the second sprite fast (x speed 0A00) */
 void player_second_sprite_throw_fast(struct object *object)
 {
-	uint16_t damage = 0, x_speed = 0;
-
 	AFTER(object, 1)->flags = 0xC0u;
-	damage = 0x411u;
-	x_speed = 0xA00u;
-	player_second_sprite_throw(x_speed, object, damage);
+	player_second_sprite_throw(0xA00u, object, 0x411u);
 }
 
 /* Throws the second sprite slowly (x speed 0300) */
 void player_second_sprite_throw_slow(struct object *object)
 {
-	uint16_t damage = 0, x_speed = 0;
-
 	AFTER(object, 1)->flags = 0xC8u;
-	damage = 0x811u;
-	x_speed = 0x300u;
-	player_second_sprite_throw(x_speed, object, damage);
+	player_second_sprite_throw(0x300u, object, 0x811u);
 }
 
 /* Starts the thrown thing from the player's side at its character's height */
 void player_second_sprite_throw(uint16_t x_speed, struct object *object, uint16_t damage)
 {
 	uint8_t dx = 0;
-	uint8_t facing_left_bit = 0, x_speed_low = 0, x_speed_high = 0;
+	uint8_t x_speed_low = 0, x_speed_high = 0;
 	uint8_t facing_left = 0;
 	uint16_t dx_word = 0, thrown_x = 0;
 
@@ -170,7 +158,6 @@ void player_second_sprite_throw(uint16_t x_speed, struct object *object, uint16_
 	AFTER(object, 1)->attack = (uint8_t)damage;
 	dx = 4u;
 	facing_left = object->attributes & 0x40u;
-	facing_left_bit = facing_left;
 	if (facing_left != 0u)
 	{
 		x_speed_high = x_speed >> 8;
@@ -179,7 +166,7 @@ void player_second_sprite_throw(uint16_t x_speed, struct object *object, uint16_
 		x_speed = (x_speed_high << 8) | x_speed_low;
 		dx = -dx;
 	}
-	AFTER(object, 1)->attributes = (AFTER(object, 1)->attributes & 0xBFu) | facing_left_bit;
+	AFTER(object, 1)->attributes = (AFTER(object, 1)->attributes & 0xBFu) | facing_left;
 	AFTER(object, 1)->x_speed = x_speed;
 	AFTER(object, 1)->y_speed = 0;
 	AFTER(object, 1)->z_speed = 0;
@@ -278,7 +265,6 @@ void player_second_sprite_start_prompt(struct object *player)
 /* Alternates the balloon's first two pictures over the player every 30 frames */
 void player_second_sprite_prompt(struct object *player)
 {
-	uint8_t prompt_animation = 0, prompt_kind = 0;
 	uint8_t prompt_time = 0;
 	uint32_t kind_halfword = 0, kind_halfword_2 = 0;
 
@@ -288,9 +274,7 @@ void player_second_sprite_prompt(struct object *player)
 	if (prompt_time == 1u)
 	{
 		AFTER(player, 1)->player_second_sprite.prompt_frames = 0x3Cu;
-		prompt_animation = 0x80u;
-		prompt_kind = 0xB1u;
-		kind_halfword = (prompt_kind << 8) | (prompt_animation & 0xFFu);
+		kind_halfword = 0xB180u;
 		AFTER(player, 1)->kind = (uint8_t)(kind_halfword >> 8);
 		AFTER(player, 1)->animation = (uint8_t)kind_halfword;
 		player->animation_flags &= ~2u;
@@ -302,9 +286,7 @@ void player_second_sprite_prompt(struct object *player)
 		player_update_class(player);
 		return;
 	}
-	prompt_animation = 0x81u;
-	prompt_kind = 0xB1u;
-	kind_halfword_2 = (prompt_kind << 8) | (prompt_animation & 0xFFu);
+	kind_halfword_2 = 0xB181u;
 	AFTER(player, 1)->kind = (uint8_t)(kind_halfword_2 >> 8);
 	AFTER(player, 1)->animation = (uint8_t)kind_halfword_2;
 	player->animation_flags &= ~2u;
@@ -314,7 +296,6 @@ void player_second_sprite_prompt(struct object *player)
 /* Follows the player blinking until its time runs out */
 void player_second_sprite_blink(struct object *player)
 {
-	uint8_t blink_time = 0;
 	uint8_t blink_time_before = 0, blink_phase = 0;
 
 	player_second_sprite_follow(player);
@@ -327,14 +308,13 @@ void player_second_sprite_blink(struct object *player)
 		return;
 	}
 	blink_phase = AFTER(player, 1)->player_second_sprite.blink_frames & 0x3Fu;
-	blink_time = blink_phase;
 	if (blink_phase == 0u)
 	{
 		AFTER(player, 1)->flags = 0x80u;
 		player_update_class(player);
 		return;
 	}
-	if (blink_time != 0x10u)
+	if (blink_phase != 0x10u)
 	{
 		player_update_class(player);
 		return;
@@ -380,8 +360,8 @@ void player_second_sprite_start_balloon(struct object *player)
 void player_second_sprite_balloon(struct object *player)
 {
 	uint16_t speaker_and_stride = 0;
-	struct object *partner = NULL, *team_partner = NULL;
-	uint16_t speaker_object = 0;
+	struct object *team_partner = NULL;
+	struct object *speaker_object = NULL;
 	uint8_t heavy_object_presses = 0;
 
 	heavy_object_presses = AFTER(player, 1)->player.heavy_object_presses;
@@ -400,14 +380,13 @@ void player_second_sprite_balloon(struct object *player)
 	}
 	team_partner = OBJECT(player->player.partner);
 	speaker_and_stride = (pair_balloon_players[(int8_t)((team_partner->kind << 2) + player->kind)] << 8) | 0xC0u;
-	speaker_object = (uint32_t)(speaker_and_stride >> 8) * (uint8_t)speaker_and_stride + ADDRESS(OBJECT_NUMBER(0));
-	partner = OBJECT(speaker_object);
-	AFTER(player, 1)->x = partner->x;
-	AFTER(player, 1)->y = partner->y - 0x40u;
-	AFTER(player, 1)->z = partner->z + 0x80u;
-	AFTER(player, 1)->x_speed = partner->x_speed;
-	AFTER(player, 1)->y_speed = partner->y_speed;
-	AFTER(player, 1)->z_speed = partner->z_speed;
+	speaker_object = OBJECT((uint32_t)(speaker_and_stride >> 8) * (uint8_t)speaker_and_stride + ADDRESS(OBJECT_NUMBER(0)));
+	AFTER(player, 1)->x = speaker_object->x;
+	AFTER(player, 1)->y = speaker_object->y - 0x40u;
+	AFTER(player, 1)->z = speaker_object->z + 0x80u;
+	AFTER(player, 1)->x_speed = speaker_object->x_speed;
+	AFTER(player, 1)->y_speed = speaker_object->y_speed;
+	AFTER(player, 1)->z_speed = speaker_object->z_speed;
 	player_update_class(player);
 }
 

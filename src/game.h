@@ -3,7 +3,7 @@
  *    Description: prototypes of the game's functions
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -193,8 +193,8 @@ uint32_t bonus_pan_start(struct player_counters *player_counters);
 uint32_t bonus_pan_up(void);
 void bonus_blink_hints(void);
 void bonus_hide_hints(void);
-void bonus_show_hints_1(struct object *default_object);
-void bonus_show_hints_2(struct object *default_object);
+void bonus_show_hints_1(uint16_t default_object);
+void bonus_show_hints_2(uint16_t default_object);
 void bonus_keep_backdrop(void);
 void bonus_title(uint8_t bonus_number);
 void bonus_title_wait(void);
@@ -357,9 +357,9 @@ void burns_robot_gloat(struct object *robot);
 void burns_robot_gloat_until_player(struct object *robot);
 void burns_robot_gloat_end(struct object *robot);
 void burns_robot_check_hit(struct object *robot);
-void burns_robot_decide_form_0(struct object *robot, struct object **p_target, uint32_t *p_carry);
-void burns_robot_decide_form_1(struct object *robot, struct object **p_target, uint32_t *p_carry);
-void burns_robot_decide_late_forms(struct object *robot, struct object **p_target, uint32_t *p_carry);
+void burns_robot_decide_form_0(struct object *robot, struct object **p_target, uint32_t *p_action_started);
+void burns_robot_decide_form_1(struct object *robot, struct object **p_target, uint32_t *p_action_started);
+void burns_robot_decide_late_forms(struct object *robot, struct object **p_target, uint32_t *p_action_started);
 void burns_robot_facing_target(struct object *robot, struct object **p_target, uint32_t *p_facing);
 void burns_robot_walk(struct object *robot);
 uint32_t burns_robot_choose_target(struct object *robot, struct object *target_player);
@@ -716,7 +716,7 @@ void stage_3_boss_walk_speed(struct object *object, uint8_t direction);
 void stage_7_boss_update(struct object *object);
 void stage_7_boss_beaten(struct object *object);
 void stage_7_boss_beaten_wait(struct object *object);
-void stage_7_boss_blink_out(struct object *object, uint32_t carry);
+void stage_7_boss_blink_out(struct object *object, uint32_t action_high_bit);
 void stage_7_boss_knocked_down(struct object *object);
 void stage_7_boss_fall(struct object *object);
 void stage_7_boss_lie(struct object *object);
@@ -880,7 +880,7 @@ void stage_boss_set_gauge(struct object *object, uint16_t piece_health_by_player
 /* bosses/wrestler.c: stage 1's boss, the wrestler */
 void wrestler_beaten(struct object *object, uint8_t state);
 void wrestler_beaten_wait(struct object *object, uint16_t palette_job);
-void wrestler_blink_out(struct object *object, uint8_t state, uint32_t carry);
+void wrestler_blink_out(struct object *object, uint8_t state, uint32_t action_high_bit);
 void wrestler_knocked_down(struct object *object);
 void wrestler_fall(struct object *object);
 void wrestler_lie(struct object *object);
@@ -914,7 +914,7 @@ void wrestler_idle_look(struct object *object);
 void wrestler_idle_end(struct object *object, uint16_t nearest);
 void wrestler_wait_target_up(struct object *object);
 uint16_t wrestler_check_hit(struct object *object, uint8_t state);
-void wrestler_approach(struct object *object, struct object **p_object_2, uint32_t *p_carry);
+void wrestler_approach(struct object *object, struct object **p_object_2, uint32_t *p_attacking);
 void wrestler_pick_target(struct object *object, struct object *nearest);
 void wrestler_aim(struct object *object);
 void wrestler_face_target(struct object *object);
@@ -1064,7 +1064,7 @@ struct object *enemy_walk_to_target_step(struct object *object);
 uint16_t enemy_line_up_with_target(struct object *object, uint8_t step);
 void enemy_line_up_start(struct object *object);
 void enemy_line_up_in_depth(struct object *object);
-uint16_t enemy_line_up_in_x(struct object *object, struct object *object_2);
+uint16_t enemy_line_up_in_x(struct object *object, uint16_t object_2);
 uint16_t enemy_keep_distance(struct object *object, uint8_t step);
 void enemy_keep_distance_start(struct object *object);
 uint16_t enemy_keep_distance_step(struct object *object, uint16_t step_handlers);
@@ -1073,7 +1073,7 @@ uint16_t enemy_keep_distance_close_in(struct object *object, uint16_t step_handl
 uint16_t enemy_wait_while_target_down(struct object *object, uint8_t step);
 uint16_t enemy_back_off(struct object *object, uint8_t step);
 void enemy_back_off_start(struct object *object);
-struct object *enemy_back_off_step(struct object *object, struct object *target);
+uint16_t enemy_back_off_step(struct object *object, uint16_t target);
 void enemy_wait_start(struct object *object);
 uint16_t enemy_wait_for_target_to_stand(struct object *object);
 void enemy_stand_still(void);
@@ -2200,7 +2200,7 @@ void fat_goon_bump_move(struct object *object);
 void fat_goon_bump_stop(struct object *object);
 void fat_goon_bump_end(struct object *object);
 void fat_goon_walk_up(struct object *object);
-struct object *fat_goon_walk_up_to_target(struct object *object, uint16_t steps);
+uint16_t fat_goon_walk_up_to_target(struct object *object, uint16_t steps);
 void fat_goon_walk_up_swing(struct object *object);
 void fat_goon_walk_up_hit(struct object *object);
 void fat_goon_strike_recover(struct object *object);
@@ -2762,7 +2762,7 @@ struct object *teacup_goon_ride_arm_start(struct object *object);
 void teacup_goon_ride_arm_put_in_riders(struct object *object);
 struct object *teacup_goon_ride_arm_wait_start(struct object *object);
 struct object *teacup_goon_ride_arm_turn(struct object *object);
-struct object *teacup_goon_ride_arm_turn_for_time(struct object *object, struct object *states);
+uint16_t teacup_goon_ride_arm_turn_for_time(struct object *object, uint16_t states);
 struct object *teacup_goon_ride_arm_turn_until_empty(struct object *object, struct object *hub);
 struct object *teacup_goon_ride_arm_orbit(struct object *object);
 uint16_t teacup_goon_piece_start(struct object *object);
@@ -3845,7 +3845,7 @@ void test_music_choice(uint16_t *p_menu_line, uint32_t *p_line_chosen);
 uint32_t test_music_open(uint16_t tiles);
 void test_music_replay(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
 void test_music_play(uint16_t *p_sound_test_command, uint32_t *p_sound_given);
-uint16_t test_sound_test_next(struct byte_variable *number_variable, uint16_t last_and_line);
+uint16_t test_sound_test_next(uint16_t number_variable, uint16_t last_and_line);
 void test_sound_test_first_press(uint16_t *p_menu_line, uint32_t *p_line_chosen);
 void test_sound_page(uint16_t scroll_fraction_left);
 void test_sound_first_choice(uint16_t *p_sound_test_command, uint32_t *p_line_chosen);
@@ -3870,7 +3870,7 @@ void find_layer_row(uint8_t layer, uint16_t *p_map_cell, uint16_t *p_tile_place,
 uint16_t draw_block_column(uint16_t block, uint16_t tile_place, uint8_t block_column);
 uint16_t draw_block_row(uint16_t block, uint16_t tile_place, uint8_t block_row);
 uint16_t copy_block_floor_column(uint16_t block, struct floor_map_cell *floor_place, uint8_t block_column);
-uint16_t copy_block_floor_row(uint16_t block, uint16_t floor_place);
+uint16_t copy_block_floor_row(uint16_t block, struct floor_map_cell *floor_place);
 uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column);
 void fill_floor_map_column(uint8_t block_column);
 void draw_map_row(uint16_t map_cell, uint16_t tile_place, uint8_t block_row);

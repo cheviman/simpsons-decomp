@@ -3,7 +3,7 @@
  *    Description: the kind 8E figures (types 24, 5280 20) and the shot type 24 throws (4D40 type 11)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,17 +14,14 @@
 /* The shot that has hit (steps FE, FF), by field 29: it stops, bursts and goes. */
 uint16_t spark_shot_burst(struct object *object)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = spark_shot_burst_steps_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		spark_shot_burst_start(object);
-		return step_handlers;
+		return spark_shot_burst_steps_ADDRESS;
 	case 1:
 		spark_shot_remove(object);
-		return step_handlers;
+		return spark_shot_burst_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -47,17 +44,14 @@ void spark_shot_remove(struct object *object)
 /* Sets the shot up flying left fast, able to hurt. */
 uint16_t spark_shot_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = spark_shot_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, spark_shot_object_setup_ADDRESS);
 	object->attack = 1u;
 	object->flags = 0xC8u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->x_speed = -0x300;
 	object->state++;
 	spark_shot_fly();
-	return setup;
+	return spark_shot_object_setup_ADDRESS;
 }
 
 /* The shot's flight: nothing to do, it moves by its speed. */
@@ -136,10 +130,7 @@ void belly_dancer_thrower_recover(struct object *object)
 /* Sets the thrower up facing left. */
 void belly_dancer_thrower_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = belly_dancer_thrower_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, belly_dancer_thrower_object_setup_ADDRESS);
 	object->attributes |= 0x40u;
 	object->state++;
 }
@@ -162,14 +153,12 @@ void belly_dancer_thrower_wind_up(struct object *object)
 void belly_dancer_thrower_throw(struct object *object)
 {
 	uint32_t child_placed = 0;
-	uint16_t child_object = 0;
 	struct object *ignored16 = OBJECT(0u);
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;
 	leftover_y = belly_dancer_thrower_throw_child_ADDRESS;
-	child_object = belly_dancer_thrower_throw_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &ignored16, &child_placed);
+	spawn_list_2_child(object, belly_dancer_thrower_throw_child_ADDRESS, &ignored16, &child_placed);
 	object->state++;
 	belly_dancer_thrower_follow_through(object);
 }

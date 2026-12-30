@@ -3,7 +3,7 @@
  *    Description: stage 7's kind B3 object that takes six hits
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,14 +14,11 @@
 /* Sets up the kind B3 object, good for six hits. */
 uint16_t kent_brockman_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = kent_brockman_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, kent_brockman_setup_ADDRESS);
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->kent_brockman.hits_left = 6u;
 	object->state++;
-	return setup;
+	return kent_brockman_setup_ADDRESS;
 }
 
 /* Takes a hit, showing the animation of the hits left; the sixth breaks it for good. */
@@ -39,12 +36,11 @@ uint16_t kent_brockman_wait_hit(struct object *object, uint16_t states)
 		object->state = 4u;
 		return states;
 	}
-	states = kent_brockman_damage_animations_ADDRESS;
 	object->animation = kent_brockman_damage_animations[(int8_t)(object->kent_brockman.hits_left)];
 	object->flags = 0x80u;
 	object->timer = 0x20u;
 	object->state++;
-	return states;
+	return kent_brockman_damage_animations_ADDRESS;
 }
 
 /* After 32 frames goes back to its standing animation. */

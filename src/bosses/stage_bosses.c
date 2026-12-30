@@ -3,7 +3,7 @@
  *    Description: what the bosses of stages 3, 4 and 5 share: states, hit checks, the floor, targets
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,7 +15,6 @@
    then */
 uint32_t stage_boss_any_player_down(void)
 {
-	uint32_t player_down = 0;
 	uint8_t playing_bits = 0;
 	uint8_t bits_from_marge = 0, bits_from_homer = 0, bits_from_bart = 0;
 
@@ -30,14 +29,10 @@ uint32_t stage_boss_any_player_down(void)
 			bits_from_bart = playing_bits;
 			playing_bits = bits_from_bart >> 1;
 			if (((bits_from_bart & 1u) == 0u || (int8_t)OBJECT_NUMBER(4)->state >= 0) && ((playing_bits & 1u) == 0u || (int8_t)OBJECT_NUMBER(6)->state >= 0))
-			{
-				player_down = 0u;
-				return player_down;
-			}
+				return 0u;
 		}
 	}
-	player_down = 1u;
-	return player_down;
+	return 1u;
 }
 
 /* Stops the boss and gives it an animation, a state and that state's wait */
@@ -340,14 +335,12 @@ uint32_t stage_boss_stop_on_floor(struct object *object)
 /* Pulls the boss down to its floor; on landing stops it and clears its in-the-air mark */
 uint32_t stage_boss_settle(struct object *object, uint16_t z)
 {
-	uint32_t landed = 0;
 	uint16_t z_speed = 0;
 
 	if ((int16_t)z < (int16_t)object->z)
 	{
 		object->z_speed -= 0x60u;
-		landed = 0u;
-		return landed;
+		return 0u;
 	}
 	object->z = z;
 	z_speed = object->z_speed;
@@ -357,8 +350,7 @@ uint32_t stage_boss_settle(struct object *object, uint16_t z)
 		object->z_speed = 0;
 		stage_boss_clear_airborne(object);
 	}
-	landed = 1u;
-	return landed;
+	return 1u;
 }
 
 /* Sets the object active and shown (flags C0) */
@@ -372,12 +364,10 @@ struct object *stage_boss_pick_random_player(void)
 {
 	uint32_t slot_empty = 0;
 	struct object *player = NULL;
-	uint16_t start_player = 0;
 	uint16_t player_offset = 0;
 
 	player_offset = (ram.random_number & 3u) * 0xC0u;
-	start_player = player_offset + ADDRESS(OBJECT_NUMBER(0));
-	player = OBJECT(start_player);
+	player = OBJECT(player_offset + ADDRESS(OBJECT_NUMBER(0)));
 	stage_boss_next_player_slot(&player, &slot_empty);
 	if (slot_empty == 0u)
 		return player;
@@ -407,26 +397,12 @@ void stage_boss_next_player_slot(struct object **p_player, uint32_t *p_slot_empt
 /* Turns the direction in the scratch byte by B toward the object in U */
 void stage_boss_turn_toward(struct object *object, struct object *other, uint16_t turn_step)
 {
-	uint32_t overflow = 0;
 	uint8_t turn = 0;
-	uint8_t current_direction = 0, wanted_direction = 0;
 
 	turn_step = vector_direction_to_offset(object, other, turn_step);
 	turn = (uint8_t)turn_step;
-	current_direction = ram.turning_direction;
-	wanted_direction = turn_step >> 8;
-	overflow = (uint32_t)(int8_t)wanted_direction - (int8_t)current_direction != (uint32_t)(int8_t)(wanted_direction - current_direction);
-	if ((int8_t)wanted_direction < (int8_t)current_direction)
-	{
-		if (overflow == 0u)
-			turn = -turn;
-	}
-	else if (overflow)
-	{
+	if ((int8_t)((turn_step >> 8) - ram.turning_direction) < 0)
 		turn = -turn;
-		ram.turning_direction += turn;
-		return;
-	}
 	ram.turning_direction += turn;
 }
 
@@ -481,12 +457,10 @@ void stage_boss_player_is_near(struct object *object, struct object *object_2, u
 	uint32_t player_near = *p_player_near;
 	uint16_t distance = 0, playing_bits_left = 0;
 	uint8_t saved_player_bits = 0;
-	uint8_t player_bits = 0;
-	uint16_t x_distance = 0, y_distance = 0;
+	uint16_t x_distance = 0;
 
-	player_bits = playing_bits;
-	playing_bits_left = player_bits >> 1;
-	if ((player_bits & 1u) == 0u)
+	playing_bits_left = playing_bits >> 1;
+	if ((playing_bits & 1u) == 0u)
 	{
 		player_near = 0u;
 		playing_bits_left &= 0xFFu;
@@ -507,9 +481,8 @@ void stage_boss_player_is_near(struct object *object, struct object *object_2, u
 			saved_player_bits = (uint8_t)playing_bits_left;
 			distance = object->y - object_2->y;
 			distance = (uint16_t)(distance >> 15 ? 0u - distance : distance);
-			y_distance = distance;
 			playing_bits_left = (distance & ~0xFFu) | saved_player_bits;
-			if (ram.reach_y <= (int16_t)y_distance)
+			if (ram.reach_y <= (int16_t)distance)
 			{
 				player_near = 0u;
 				playing_bits_left &= 0xFFu;
@@ -557,15 +530,13 @@ void stage_boss_player_off_floor(struct object **p_object, uint32_t *p_player_of
 {
 	struct object *object = *p_object;
 	uint32_t player_off_floor = *p_player_off_floor;
-	uint16_t z = 0;
 
 	if (object->flags == 0u)
 		player_off_floor = 0u;
 	else
 	{
-		z = object->z;
-		object = OBJECT(z);
-		if (z == 0u)
+		object = OBJECT(object->z);
+		if (ADDRESS(object) == 0u)
 			player_off_floor = 0u;
 		else
 			player_off_floor = 1u;
@@ -594,7 +565,6 @@ void stage_boss_check_hit(struct object *object, uint16_t health_limits, struct 
 	uint32_t not_hit = *p_not_hit;
 	uint32_t beaten = *p_beaten;
 	uint8_t health = 0, hit = 0, players = 0;
-	uint16_t command = 0;
 
 	if ((object->flags & 0x20u) == 0u)
 	{
@@ -628,15 +598,13 @@ void stage_boss_check_hit(struct object *object, uint16_t health_limits, struct 
 			{
 				object->vitality = 0u;
 				striker = stage_boss_note_beater(object);
-				command = 0x6600u;
-				vector_queue_sound(command);
+				vector_queue_sound(0x6600u);
 				beaten = 1u;
 				not_hit = 0xFFu == 0u;
 			}
 			else
 			{
-				command = 0x6600u;
-				vector_queue_sound(command);
+				vector_queue_sound(0x6600u);
 				beaten = 0u;
 				not_hit = 1u == 0u;
 			}
@@ -650,21 +618,16 @@ void stage_boss_check_hit(struct object *object, uint16_t health_limits, struct 
 /* Blinks the beaten boss for its wait, then removes it and awards its score (carry set when gone) */
 uint32_t stage_boss_blink_out(struct object *object)
 {
-	uint32_t gone = 0;
 	uint8_t blinks_left = 0;
 
 	object->flags = (object->flags ^ 0x80u) | 4u;
 	blinks_left = object->stage_boss.wait;
 	object->stage_boss.wait = blinks_left - 1u;
 	if (blinks_left != 1u)
-	{
-		gone = 0u;
-		return gone;
-	}
+		return 0u;
 	object->flags = 0u;
 	stage_boss_award_score(object);
-	gone = 1u;
-	return gone;
+	return 1u;
 }
 
 /* Gives the boss its attack's damage on the animation's attack frames, and says whether the animation
@@ -687,12 +650,10 @@ uint32_t stage_boss_attack_frame(struct object *object, uint16_t damage)
 void stage_boss_set_hit_box(struct object *object, uint16_t box)
 {
 	uint16_t box_rest = 0, height = 0;
-	uint16_t box_record = 0;
 
-	box_record = box;
-	box_rest = box_record + 2u;
-	object->box_width = BOSS_BOX(box_record)->width;
-	object->box_depth = BOSS_BOX(box_record)->depth;
+	box_rest = box + 2u;
+	object->box_width = BOSS_BOX(box)->width;
+	object->box_depth = BOSS_BOX(box)->depth;
 	height = ((BOSS_BOX(box_rest - 0x2u)->height << 8) | (uint8_t)BOSS_BOX(box_rest - 0x2u)->dx);
 	object->box_height = (uint8_t)(height >> 8);
 	object->box_dx = (uint8_t)height;

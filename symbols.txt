@@ -26399,7 +26399,6 @@ local sort_objects_by_depth 079A9F,079AA7 a sprite_order
 # (079B3E "LDU #$6000", 079B42 "LDU D,U"), the frame's record (079B74/079BAF "LDA ,U+" its flags and sprites' count,
 # 079B84/079BBD "LDA ,U+" its time, 079BA4/079BAD "LDU ,U" the next animation's), the object lending more sprites
 # (079BE7 "LDX #$7E,Y", 079BEC "LBSR $9CBD"), then the object back (079C00 "PULLS X")
-local draw_object 079B03,079B1F b kind_number
 local draw_object 079B74,079BAF a frame_flags
 local draw_object 079C00 x object
 # write_object_sprites: the frame's sprite list (U, its parameter list: 079C05 "LDD ,U++", 079C20/079C3F "LDB ,U+",
@@ -26521,7 +26520,6 @@ local test_io_check_run 05E1BE,05E1C2,05E1E1,05E1E7,05E1F4,05E1F9 b bit
 # calls are its only callers): 05E204 "STB #$40,X".
 param test_io_check_draw_bit x tiles tile
 param test_io_check_draw_bit d bit
-local test_io_check_draw_bit 05E204,05E20A b bit_tile
 # done: test_mode/checks.c
 
 # ---- test_mode/options.c ----
@@ -27429,7 +27427,6 @@ local floor_cell_at 079523 t3 y_high
 local floor_cell_at 07953C t1 row_offset
 local floor_cell_at 07953D t6 cell_offset
 local floor_cell_at 079545 t2 cell_byte
-local floor_cell_at 0794EE,079516,079526 a offset_high
 local floor_cell_at 0794EE,079516,07953D b offset_low
 # unused_take_floor_priority runs on an object in X (07CD9C "LDA #$09,X; ANDA #$CF; ORA <$E8; STA #$09,X" its
 # attributes' priority bits, 07CDA7 "LDA #$C0; STA #$00,X" its flags), as take_floor_height_and_priority's twin does;
@@ -28141,7 +28138,6 @@ local request_palette_effect 07BB24 u palette_job palette_job.effect
 # the effect's number (07BB12 / 07BB21 "STD <$E8", 07BB48 "LDD <$E8; ASLB; ROLA; LDX D,X"): its low byte, doubled for
 # palette_effects' index
 local request_palette_effect_in_slot 07BB12,07BB48 b effect_low
-local request_palette_effect 07BB48 b effect_low
 local request_palette_effect_in_slot 07BB48 t4 effect_number
 local request_palette_effect 07BB48 t4 effect_number
 # the effect's header past its first 2 bytes, in bank 2E (07BB4D "LDX D,X", 07BB4F "LEAX #$02,X"), read a byte at a
@@ -28584,7 +28580,6 @@ local find_layer_column 07C607 t6 cell_offset
 local find_layer_column 07C60C t8 column_scroll_x
 local find_layer_column 07C60F t10 column_edge_x
 # A the edge's y's high byte (07C5FA "LDD [#$04,X]", 07C600 "ADDD [#$0E,X]", 07C603 "ASRA")
-local find_layer_column 07C5FA,07C600 a edge_y_high
 # what it hands back: A the edge's x's high byte (the map's strip), B the tile column in the block (07C60C-07C615)
 local find_layer_column 07C617 d strip_and_block_column
 # find_layer_row: the layer's x scroll (07C623 "LDD [#$02,X]"), the row's place in the tile RAM (07C63C "LDA #$40;
@@ -28676,13 +28671,9 @@ local fill_floor_map_row 07C89B t2 blocks_left_before
 local find_layer_a_block 07C8C0 t2 scene_byte
 local find_layer_a_block 07C8E3 t4 block_number
 local find_layer_a_block 07C8F1 t6 block_offset
-local find_layer_a_block 07C8E7,07C8EC,07C8EE a block_offset_high
-local find_layer_a_block 07C8E3,07C8E6,07C8EB,07C8ED b block_offset_low
 local find_layer_b_block 07C8FA t2 scene_byte
 local find_layer_b_block 07C91D t4 block_number
 local find_layer_b_block 07C92B t6 block_offset
-local find_layer_b_block 07C921,07C926,07C928 a block_offset_high
-local find_layer_b_block 07C91D,07C920,07C925,07C927 b block_offset_low
 # set_area_tile_banks: the scene (07C934 "LDA <$75; BPL") and the area's layer_mode record (07C947 / 07C94D "LDA ,Y+")
 local set_area_tile_banks 07C934 t2 scene_byte
 local set_area_tile_banks 07C947 t1 area_mode
@@ -29064,8 +29055,6 @@ local burns_robot_target_in_depth 03B37E t7 difference_y
 local burns_robot_target_across 03B38A t5 robot_x
 local burns_robot_target_across 03B38D t5 target_x
 # burns_robot_slow_down: each speed halved twice (03B509 "LDD #$0F,X; ASRA; RORB", 03B513 "LDD #$14,X")
-local burns_robot_slow_down 03B509,03B50C,03B513,03B516 a speed_high
-local burns_robot_slow_down 03B50D,03B517 b speed_low
 # burns_robot_place_part: the part's record walked a byte at a time (03B530 "LDY #$7D21; LEAY A,Y": object_1d_parts;
 # 03B535 "LDA ,Y+", 03B53A, 03B543 "LDB ,Y+", 03B54C "LDA ,Y+")
 local burns_robot_place_part 03B535 t1 part_record
@@ -29241,8 +29230,6 @@ local boxes_overlap 07C1C2 t7 other_box_z
 local boxes_overlap 07C1C5 t6 difference_z
 local boxes_overlap 07C1CA t2 distance_z
 # A:B, each distance, then the two boxes' sizes added (07C154 "CLRA; LDB #$20,X; ADDB #$20,U; ADCA #$00; CMPD <$F6")
-local boxes_overlap 07C14B,07C150,07C173,07C17B,07C192,07C19A,07C19D,07C1A2,07C1C5,07C1CA,07C1D5 a distance_high
-local boxes_overlap 07C14B,07C150,07C155,07C158,07C173,07C17B,07C192,07C19A,07C19D,07C1A2,07C1A7,07C1AA,07C1C5,07C1CA,07C1CF,07C1D2 b distance_low
 # what it hands back in D: the last sizes added, A complemented when the boxes touch (07C1DC "CLRA; RTS", 07C1DE "COMA;
 # RTS")
 local boxes_overlap 07C1DD,07C1DF d overlap_word
@@ -32490,8 +32477,6 @@ local put_sprite 02277D t4 sprite_y
 # ---- scenes/scene_objects.c ----
 # 02538A "LDU #$77BA; CLRB; EXG A,B; ASLB; ROLA" x3 (the record's offset, A x 8), then 0253AD/0253BD "LDD ,U++;
 # CMPD #$FFFF" (its x and z, FFFF: as they are): A and B, the high and low halves of the word at hand
-local scene_put_placement 025388,025391,025393,0253AD,0253BD a value_high
-local scene_put_placement 02538E,025390,025392,0253AD,0253BD b value_low
 local scene_put_placement 02538E t1 exchanged
 # 025398 "LDY ,U++" (the placement's object), 0253A6 "LDD ,U++" (its kind and animation), 0253AD "LDD ,U++" (its
 # x), 0253BD "LDD ,U++; STD #$16,Y" (its z): the record at each read
@@ -35060,7 +35045,6 @@ flag ending_scroll_up cy at_top
 flag ending_tossed_rise cy gone
 # 022A21 "CLRB; EXG A,B; ASLB; ROLA; ASLB; ROLA; ASLB; ROLA": the record number times 8 as a 16-bit shift done a byte at
 # a time; the carry is the bit each ASLB moves out of the low byte into the high one (ROLA)
-flag ending_put_placement cy shifted_bit
 # done: scenes/ending.c
 
 # ---- scenes/high_scores.c ----
@@ -35092,7 +35076,6 @@ flag name_entry cy done
 # ---- scenes/scene_objects.c ----
 # 02538D "CLRB; EXG A,B; ASLB; ROLA; ASLB; ROLA; ASLB; ROLA": the record number times 8, a 16-bit shift done a byte at a
 # time; the carry is the bit each ASLB moves out of the low byte into the high one
-flag scene_put_placement cy shifted_bit
 # done: scenes/scene_objects.c
 
 # ---- scenes/story_actor.c ----
@@ -35145,13 +35128,9 @@ local story_actor_finish_frame 03E703 y z_now
 # ---- stages/scroll.c ----
 # 0264E7 "LDD <$F0; ASRA; RORB; ASRA; RORB": the move divided by 4, a 16-bit shift done a byte at a time; the carry is
 # the bit each ASRA moves out of the high byte into the low one (RORB)
-flag camera_scale_quarter cy shifted_bit
 # 0264EF "LDD <$F0; ASRA; RORB": the move divided by 2
-flag camera_scale_half cy shifted_bit
 # 0264FB "LDD <$F0; ASLB; ROLA": the move times 2; the bit the ASLB moves out of the low byte into the high one
-flag camera_scale_double cy shifted_bit
 # 026501 "LDD <$F0; ASLB; ROLA; ASLB; ROLA": the move times 4
-flag camera_scale_quadruple cy shifted_bit
 # (left: camera_scale_move's d at 0264E5, A doubled by "ASLA" with the ratio's low byte, handed back as it is; and the
 # arithmetic carries of camera_update, camera_stop_at_x/_y..., layer_scroll_move, cemetery_scroll_up, story_1_scroll,
 # screen_shake_advance, dreamland_scroll: sums done a byte at a time)
@@ -35183,7 +35162,6 @@ param stage_3_forest_end_phase_tail d subphase_and_countdown
 # ---- stages/title_cards.c ----
 # 02719F "CLRB; EXG A,B; ASLB; ROLA; ASLB; ROLA; ASLB; ROLA": the record number times 8, a 16-bit shift done a byte at a
 # time; the carry is the bit each ASLB moves out of the low byte into the high one
-flag title_card_put_picture cy shifted_bit
 # done: stages/title_cards.c
 
 # (left as passing a value along: the b that story_1_street, story_1_redraw, bonus_1_intro_phase, bonus_2_intro_phase,
@@ -38713,7 +38691,6 @@ local palette_effect_command 07BDA8 y effect_handlers
 local palette_job_white_flash 07BECA d black
 local draw_layer_columns 07C4B0 a layer
 local draw_layer_columns_with_floor_map 07C4F0 a layer
-local find_layer_row 07C623 a scroll_x_high
 local find_layer_row 07C623 b scroll_x_low
 local find_layer_column 07C58C b scroll_y_low
 local take_free_object 07CA81 d no_slot_word
@@ -38727,11 +38704,9 @@ local camera_scroll_layers 026450 a y_move_high
 local football_player_run 03C56B a y_speed_sign
 local football_player_run 03C57A b next_y_low
 local find_layer_column 07C5EC b strip_column
-local find_layer_column 07C5FA b edge_y_low
 local find_layer_row 07C63F a tile_offset_high
 local find_layer_row 07C63F b tile_offset_low
 local find_layer_row 07C67B a strip_index
-local find_layer_row 07C6A4 a edge_y_high
 local player_join 07B7BF a rank_taken
 local test_choose_setting_run 05E449 b mark_colour_low
 local test_choose_setting_run 05E449 a mark_colour_high
@@ -38825,7 +38800,6 @@ local write_object_sprites 079C1B,079C20,079C27 b colour_bits
 local write_object_sprites 079CF2,079CF8 a offset_size_x
 local write_object_sprites 079D72,079D78 a offset_size_y
 local write_object_sprites 079C3F,079C48 b plain_offset
-local write_object_sprites 079D0E,079D8E b zoom_level
 local write_object_sprites 079D3E,079D43,079D4B d new_x
 local write_object_sprites 079DB9,079DBE,079DC6 d new_y
 local move_objects 079901,07990A d camera_step_x
@@ -39297,3 +39271,46 @@ local write_object_sprites 079D10,079D90 x step_table zoom_step_value
 # F65F hold no code). Its only caller is unused_enemy_run_action, which passes unused_object_handlers_ADDRESS (the
 # label is reached only by falling from 07D499)
 elements unused_handler_address u16 rom
+
+# ======== shifts, and sums with a byte, that the original does a byte at a time ========
+# (tools/core/decompiler/wide_shifts.py): t92 at the first instruction of the pair (ASLB; ROLA, or of the last pair of a
+# row of them) is the whole result
+local ending_put_placement 022A28 t92 placement_offset
+local scene_put_placement 025394 t92 placement_offset
+local title_card_put_picture 0271A6 t92 placement_offset
+local draw_object 079B0B t92 high_set_offset
+local draw_object 079B24 t92 set_offset
+local draw_object 079B69 t92 frame_list_offset
+local write_object_sprites 079D15 t92 step_offset_x
+local write_object_sprites 079D95 t92 step_offset_y
+local request_palette_effect_in_slot 07BB4B t92 effect_offset
+local request_palette_effect 07BB4B t92 effect_offset
+local find_layer_column 07C603 t92 half_edge_y
+local find_layer_row 07C6A7 t92 half_edge_y
+local find_layer_a_block 07C8E7 d doubled_number
+local find_layer_a_block 07C8E6 t92 doubled_number
+local find_layer_a_block 07C8EF t92 number_by_16
+local find_layer_b_block 07C921 d doubled_number
+local find_layer_b_block 07C920 t92 doubled_number
+local find_layer_b_block 07C929 t92 number_by_16
+local boxes_overlap 07C173,07C17B,07C192,07C19A d box_x
+local boxes_overlap 07C14B,07C150,07C19D,07C1A2,07C1C5,07C1CA d distance
+# what these hand back in the carry: whether they set it on an attack
+flag burns_robot_decide_form_0 cy action_started
+flag burns_robot_decide_form_1 cy action_started
+flag burns_robot_decide_late_forms cy action_started
+flag wrestler_approach cy attacking
+# (they turn a bit of the frames' count through the carry their step's number left)
+flag wrestler_blink_out cy action_high_bit
+flag stage_7_boss_blink_out cy action_high_bit
+# (its low 16 bits are subtracted, 022F1C "SUBD <$B3", and the high byte is added with what they borrowed: 022F25 "ADCA <$F0")
+flag stage_7_boss_keep_in_y cy borrow
+local add_rom_bytes 078E6B t92 new_sum
+local scene_put_placement 0253AD d placement_x
+local layer_scroll_move 026483 t4 x_variable scroll_axis
+local layer_scroll_move 026488 t90 moved_x
+local layer_scroll_move 02649C t90 moved_y
+local camera_scale_quarter 0264ED d scaled_move
+local camera_scale_half 0264F3 d scaled_move
+local camera_scale_double 0264FF d scaled_move
+local camera_scale_quadruple 026507 d scaled_move

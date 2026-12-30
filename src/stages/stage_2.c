@@ -3,7 +3,7 @@
  *    Description: stage 2, Krustyland
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -46,14 +46,11 @@ uint32_t step_stage_2(uint16_t controls_port, uint32_t left_caller)
    its stage entry and the step's scene */
 void stage_2_setup(void)
 {
-	uint16_t command = 0;
-
 	ram.gauges_shown = 0u;
 	clear_sprites();
 	clear_tile_layers();
 	reset_for_stage();
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	ram.window_bank = 0x13u;
 	set_lines(ram.window_bank);
 	ram.stage_record_entry = stage_slots[1].record;
@@ -73,25 +70,20 @@ void stage_2_title(uint16_t controls_port)
    stage_players */
 uint32_t stage_2_begin(uint16_t palette_job, uint32_t left_caller)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	scroll_x = 0u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	set_scroll_x(0u);
+	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	request = 0xF83u;
-	palette_request(palette_job, request);
+	palette_request(palette_job, 0xF83u);
 	play_stage_music();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x84u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	layer_and_columns = 0x2Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x12Cu;
-	draw_layer_columns_with_floor_map(layer_and_columns);
+	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
+	draw_layer_columns_with_floor_map(0x12Cu);
 	left_caller = start_stage_objects(left_caller);
 	ram.window_bank = 0x1Fu;
 	set_lines(ram.window_bank);
@@ -127,14 +119,12 @@ uint32_t stage_2_play(uint32_t left_caller)
 /* Stage 2 after its boss: the background's area 1 drawn on the second layer, a sound, and the stage over */
 void stage_2_after_boss(void)
 {
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	ram.layer_b_offset_x = 0x680u - ram.camera_x;
 	ram.map_area = 1u;
-	layer_and_columns = 0x13Cu;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	command = 0x4F00u;
-	queue_sound(command);
+	draw_layer_columns(0x13Cu, &ignored16, &ignored16_2);
+	queue_sound(0x4F00u);
 	stage_over();
 }
 
@@ -158,15 +148,11 @@ void stage_2_closing_scene(void)
 void stage_2_end_phase(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint8_t wait = 0;
-	uint16_t command = 0;
 
-	wait = 0xF0u;
-	skipped = check_skip(wait);
+	skipped = check_skip(0xF0u);
 	if (skipped)
 	{
-		command = 0u;
-		queue_sound_always(command);
+		queue_sound_always(0u);
 		clear_sprites();
 		ram.game_step++;
 		ram.step_phase = 0u;
@@ -180,8 +166,7 @@ void stage_2_end_phase(uint16_t controls_port)
 	stage_2_end(controls_port);
 	if (ram.scene_running != 0u)
 		return;
-	command = 0u;
-	queue_sound_always(command);
+	queue_sound_always(0u);
 	clear_sprites();
 	ram.game_step++;
 	ram.step_phase = 0u;

@@ -3,7 +3,7 @@
  *    Description: the attract's demo: the recorded inputs played through the game
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -30,17 +30,15 @@ void attract_demo(uint16_t controls_port)
    inputs */
 void demo_start(void)
 {
-	uint16_t demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0, record = 0, request = 0, sprite_place = 0;
+	uint16_t demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0, sprite_place = 0;
 	struct demo_playback *playback = NULL;
-	uint16_t saved_player = 0;
-	uint16_t demo_record = 0, frames = 0, step_at = 0, inputs_at = 0;
+	uint16_t demo_record = 0, frames = 0, step_at = 0;
 
 	clear_tile_layers();
 	reset_for_play();
 	clear_objects(&ignored16, &sprite_place);
 	ram.palette_request_kind = 1u;
-	request = 0x880u;
-	palette_request(sprite_place, request);
+	palette_request(sprite_place, 0x880u);
 	ram.random_state = 0u;
 	ram.frame_count = 0u;
 	fill_bytes(ADDRESS(&ram.demo_frames), 0u, 0x100u);
@@ -63,20 +61,17 @@ void demo_start(void)
 	{
 		player = player_records[(int8_t)(ram.demo_player << 1) / 2];
 		BYTE_VARIABLE(PLAYER(player)->state)->value = 0u;
-		saved_player = player;
 		BYTE_VARIABLE(PLAYER(player)->object_kind)->value = ram.demo_player;
-		inputs_at = demo_cursor;
-		demo_cursor = inputs_at + 2u;
-		inputs = DEMO_INPUT_ENTRY(inputs_at);
+		inputs = DEMO_INPUT_ENTRY(demo_cursor);
+		demo_cursor += 2u;
 		playback->input = inputs;
 		playback->frames = DEMO_INPUT(inputs)->frames;
 		playback->controls = DEMO_INPUT(inputs)->controls;
-		record = saved_player;
-		BYTE_VARIABLE(PLAYER(record)->lives)->value = 0u;
+		BYTE_VARIABLE(PLAYER(player)->lives)->value = 0u;
 		if ((ram.demo_player_bits & 1u) != 0u)
 		{
-			BYTE_VARIABLE(PLAYER(record)->lives)->value = 2u;
-			BYTE_VARIABLE(PLAYER(record)->state)->value = 2u;
+			BYTE_VARIABLE(PLAYER(player)->lives)->value = 2u;
+			BYTE_VARIABLE(PLAYER(player)->state)->value = 2u;
 		}
 		playback = AFTER(playback, 1);
 		ram.demo_player_bits = ram.demo_player_bits >> 1;
@@ -91,7 +86,7 @@ void demo_start(void)
 void demo_play(uint16_t palette_job)
 {
 	uint8_t controls = 0;
-	uint16_t controls_2 = 0, input_step = 0, port = 0, request = 0;
+	uint16_t controls_2 = 0, input_step = 0;
 	struct demo_playback *playback = NULL;
 	uint8_t step_frames_left = 0;
 	uint16_t demo_frames_left = 0;
@@ -102,8 +97,7 @@ void demo_play(uint16_t palette_job)
 		set_lines(ram.window_bank);
 		game_over_draw();
 		ram.palette_request_kind = 2u;
-		request = 0xBu;
-		palette_request(palette_job, request);
+		palette_request(palette_job, 0xBu);
 	}
 	demo_frames_left = ram.demo_frames;
 	ram.demo_frames = demo_frames_left - 1u;
@@ -147,21 +141,16 @@ void demo_play(uint16_t palette_job)
 		ram.demo_player++;
 	} while (ram.demo_player != 4u);
 	ram.marge_demo_controls = ~ram.marge_demo_controls;
-	port = ADDRESS(&ram.marge_demo_controls);
-	controls_2 = ADDRESS(&ram.player_controls);
-	update_controls(PLAYER_INPUT(controls_2), port);
+	update_controls(PLAYER_INPUT(ADDRESS(&ram.player_controls)), ADDRESS(&ram.marge_demo_controls));
 	ram.homer_demo_controls = ~ram.homer_demo_controls;
-	port = ADDRESS(&ram.homer_demo_controls);
 	controls_2 = ADDRESS(&ram.player_controls) + 0x4u;
-	update_controls(PLAYER_INPUT(controls_2), port);
+	update_controls(PLAYER_INPUT(controls_2), ADDRESS(&ram.homer_demo_controls));
 	ram.bart_demo_controls = ~ram.bart_demo_controls;
-	port = ADDRESS(&ram.bart_demo_controls);
 	controls_2 = ADDRESS(&ram.player_controls) + 0x8u;
-	update_controls(PLAYER_INPUT(controls_2), port);
+	update_controls(PLAYER_INPUT(controls_2), ADDRESS(&ram.bart_demo_controls));
 	ram.lisa_demo_controls = ~ram.lisa_demo_controls;
-	port = ADDRESS(&ram.lisa_demo_controls);
 	controls_2 = ADDRESS(&ram.player_controls) + 0xCu;
-	update_controls(PLAYER_INPUT(controls_2), port);
-	game_mode_frame(port);
+	update_controls(PLAYER_INPUT(controls_2), ADDRESS(&ram.lisa_demo_controls));
+	game_mode_frame(ADDRESS(&ram.lisa_demo_controls));
 	ram.in_attract = 1u;
 }

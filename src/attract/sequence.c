@@ -3,7 +3,7 @@
  *    Description: the attract mode: its scenes until a credit starts the game
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -166,10 +166,7 @@ void attract_opening_scene(uint16_t controls_port)
 /* Queues the clearing of the three layers and scrolls both layers to FFF0. */
 void attract_clear_screen(void)
 {
-	uint16_t job = 0;
-
-	job = 0u;
-	queue_job(job);
+	queue_job(0u);
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.mode_phase++;
@@ -223,12 +220,9 @@ void attract_opening_run(uint16_t controls_port)
 /* Puts the layers back at 0, silences the sound and goes on to the attract's next scene. */
 void attract_next_scene(void)
 {
-	uint16_t command = 0;
-
 	ram.layer_a_scroll_x = 0u;
 	ram.layer_b_scroll_x = 0u;
-	command = 0u;
-	queue_sound(command);
+	queue_sound(0u);
 	ram.mode_step++;
 	ram.mode_phase = 0u;
 	ram.game_step = 0u;
@@ -261,13 +255,11 @@ void attract_title(uint16_t controls_port)
 /* Silences the sound, clears the objects and queues the clearing of the layers. */
 void attract_title_clear(void)
 {
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, job = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	command = 0u;
-	queue_sound(command);
+	queue_sound(0u);
 	clear_objects(&ignored16, &ignored16_2);
-	job = 0u;
-	queue_job(job);
+	queue_job(0u);
 	ram.mode_phase++;
 }
 
@@ -283,27 +275,21 @@ void attract_title_wait(uint16_t palette_job)
    GROENING and the copyright, and fades the colours in. */
 void attract_title_draw(uint16_t palette_job)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0, text_end = 0, text_number = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, text_end = 0;
 
-	scroll_x = 0x10u;
-	set_scroll_x(scroll_x);
-	scroll_y = 0u;
-	set_scroll_y(scroll_y);
+	set_scroll_x(0x10u);
+	set_scroll_y(0u);
 	ram.palette_request_kind = 3u;
-	request = 0x7A53u;
-	palette_job = palette_request(palette_job, request);
+	palette_job = palette_request(palette_job, 0x7A53u);
 	ram.palette_request_kind = 1u;
-	request = 0xF07u;
-	palette_request(palette_job, request);
+	palette_request(palette_job, 0xF07u);
 	ram.map_scene = 0u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_and_columns = 0x26u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x126u;
-	draw_layer_columns(layer_and_columns, &ignored16, &ignored16_2);
+	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x126u, &ignored16, &ignored16_2);
 	ram.layer_a_scroll_y = 0x20u;
 	ram.layer_b_scroll_y = 0x20u;
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
@@ -314,19 +300,13 @@ void attract_title_draw(uint16_t palette_job)
 	OBJECT_NUMBER(14)->animation = 0x9Fu;
 	OBJECT_NUMBER(14)->x = 0xD0u;
 	OBJECT_NUMBER(14)->y = 0x128u;
-	text_number = 0u;
-	print_game_text(text_number);
-	text_number = 5u;
-	print_game_text(text_number);
-	text_number = 2u;
-	print_game_text(text_number);
-	text_number = 0x103u;
-	print_game_text(text_number);
-	text_number = 0x7304u;
-	text_end = print_game_text(text_number);
+	print_game_text(0u);
+	print_game_text(5u);
+	print_game_text(2u);
+	print_game_text(0x103u);
+	text_end = print_game_text(0x7304u);
 	ram.palette_request_kind = 4u;
-	request = 0x1640u;
-	palette_request(text_end, request);
+	palette_request(text_end, 0x1640u);
 	ram.attract_timer = 0u;
 	ram.mode_phase++;
 }

@@ -3,7 +3,7 @@
  *    Description: the records' handlers and the chips: the YM2151's registers, patches, volumes, pitches, keys, LFO and pan; the K053260's voices
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    11-11-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the Z80 sound program decompiled into C by
@@ -15,8 +15,6 @@
    channel_idle. */
 void stop_channel(uint16_t channel)
 {
-	uint16_t handler = 0;
-
 	z80_block(17);
 	key_off(channel);
 	z80_block(17);
@@ -24,8 +22,7 @@ void stop_channel(uint16_t channel)
 	z80_block(48);
 	CHANNEL(channel)->sound = 0u;
 	CHANNEL(channel)->priority = 0u;
-	handler = channel_idle_ADDRESS;
-	set_channel_handler(handler, channel);
+	set_channel_handler(channel_idle_ADDRESS, channel);
 }
 
 /* The routine that runs the record from its next pass on. */
@@ -77,17 +74,12 @@ void write_fm_register(uint16_t fm_write)
    pace. */
 void restart_frame_timer(void)
 {
-	uint16_t fm_write = 0;
-
 	z80_block(27);
-	fm_write = 0x1420u;
-	write_fm_register(fm_write);
+	write_fm_register(0x1420u);
 	z80_block(27);
-	fm_write = 0x12F9u;
-	write_fm_register(fm_write);
+	write_fm_register(0x12F9u);
 	z80_block(20);
-	fm_write = 0x140Au;
-	write_fm_register(fm_write);
+	write_fm_register(0x140Au);
 }
 
 /* Loads a patch into the record's channel: on the YM2151 (keyed off and released at the fastest first)
@@ -219,13 +211,11 @@ void pcm_load_patch(uint16_t patch, uint16_t channel)
 {
 	uint8_t keys = 0, modes = 0;
 	uint16_t pcm_patch = 0, sample_entry = 0;
-	uint16_t saved_patch = 0;
 
 	z80_block(255);
 	keys = pcm_keys & CHANNEL(channel)->pcm.key_mask;
 	pcm_keys = keys;
 	z80_write8(PCM_FC28, keys);
-	saved_patch = patch;
 	sample_entry = PCM_PATCH(patch)->sample * 2u * 2u * 2u + samples_ADDRESS;
 	move_block(sample_entry, CHANNEL(channel)->pcm.registers, 7u, 1u);
 	modes = pcm_modes & CHANNEL(channel)->pcm.kadpcm_mask;
@@ -237,7 +227,7 @@ void pcm_load_patch(uint16_t patch, uint16_t channel)
 	z80_block(110);
 	pcm_modes = modes;
 	z80_write8(PCM_FC2A, modes);
-	pcm_patch = saved_patch + 1u;
+	pcm_patch = patch + 1u;
 	CHANNEL(channel)->pcm.level = PCM_PATCH(pcm_patch - 0x1u)->level;
 	CHANNEL(channel)->pcm.decay_step = PCM_PATCH(pcm_patch - 0x1u)->decay_step;
 	update_volume(channel);
@@ -256,7 +246,7 @@ void set_volume(uint16_t channel, uint8_t volume)
 void update_volume(uint16_t channel)
 {
 	uint8_t c1_total_level = 0, c2_total_level = 0, m1_total_level = 0, m2_total_level = 0;
-	uint16_t carriers = 0, fm_write = 0;
+	uint16_t carriers = 0;
 
 	z80_block(36);
 	if (CHANNEL(channel)->chip_channel >= 8u)
@@ -267,20 +257,16 @@ void update_volume(uint16_t channel)
 	z80_block(108);
 	carriers = carrier_masks[CHANNEL(channel)->connection & 7u];
 	m1_total_level = CHANNEL(channel)->m1_total_level;
-	fm_write = 0x6000u;
-	carriers = write_operator_level(fm_write, carriers, channel, m1_total_level);
+	carriers = write_operator_level(0x6000u, carriers, channel, m1_total_level);
 	z80_block(43);
 	m2_total_level = CHANNEL(channel)->m2_total_level;
-	fm_write = 0x6800u;
-	carriers = write_operator_level(fm_write, carriers, channel, m2_total_level);
+	carriers = write_operator_level(0x6800u, carriers, channel, m2_total_level);
 	z80_block(43);
 	c1_total_level = CHANNEL(channel)->c1_total_level;
-	fm_write = 0x7000u;
-	carriers = write_operator_level(fm_write, carriers, channel, c1_total_level);
+	carriers = write_operator_level(0x7000u, carriers, channel, c1_total_level);
 	z80_block(26);
 	c2_total_level = CHANNEL(channel)->c2_total_level;
-	fm_write = 0x7800u;
-	write_operator_level(fm_write, carriers, channel, c2_total_level);
+	write_operator_level(0x7800u, carriers, channel, c2_total_level);
 }
 
 /* One operator's total level: the volume added (at most 7F) when the carriers' mask says it is a
@@ -319,20 +305,17 @@ uint16_t write_operator_level(uint16_t fm_write, uint16_t carriers, uint16_t cha
 void pcm_update_volume(uint16_t channel)
 {
 	uint8_t attenuation = 0;
-	uint8_t patch_attenuation = 0, decayed_attenuation = 0;
 
 	z80_block(48);
-	patch_attenuation = CHANNEL(channel)->volume + CHANNEL(channel)->pcm.level;
-	attenuation = patch_attenuation;
-	if ((int8_t)patch_attenuation < 0)
+	attenuation = CHANNEL(channel)->volume + CHANNEL(channel)->pcm.level;
+	if ((int8_t)attenuation < 0)
 	{
 		z80_block(7);
 		attenuation = 0x7Fu;
 	}
 	z80_block(29);
-	decayed_attenuation = attenuation + CHANNEL(channel)->pcm.decay;
-	attenuation = decayed_attenuation;
-	if ((int8_t)decayed_attenuation < 0)
+	attenuation += CHANNEL(channel)->pcm.decay;
+	if ((int8_t)attenuation < 0)
 	{
 		z80_block(7);
 		attenuation = 0x7Fu;
@@ -382,12 +365,11 @@ void set_pitch(uint16_t pitch, uint16_t channel)
 /* A K053260 voice's pitch registers. */
 void pcm_set_pitch(uint16_t pitch, uint16_t channel)
 {
-	uint16_t registers = 0, voice_pitch = 0;
+	uint16_t registers = 0;
 
 	z80_block(72);
-	voice_pitch = pitch;
 	registers = CHANNEL(channel)->pcm.registers;
-	z80_write16(registers, voice_pitch);
+	z80_write16(registers, pitch);
 }
 
 /* Keys the record's channel on: on the YM2151 its four operators; on the K053260, pcm_key_on. */
@@ -470,8 +452,6 @@ void pcm_key_off(uint16_t channel)
 /* On the YM2151 the four operators' release at its fastest; on the K053260, pcm_fast_release. */
 void fast_release(uint16_t channel)
 {
-	uint16_t fm_write = 0;
-
 	z80_block(36);
 	if (CHANNEL(channel)->chip_channel >= 8u)
 	{
@@ -479,17 +459,13 @@ void fast_release(uint16_t channel)
 		return;
 	}
 	z80_block(31);
-	fm_write = 0xE0FFu;
-	write_fm_channel_register(fm_write, channel);
+	write_fm_channel_register(0xE0FFu, channel);
 	z80_block(31);
-	fm_write = 0xF0FFu;
-	write_fm_channel_register(fm_write, channel);
+	write_fm_channel_register(0xF0FFu, channel);
 	z80_block(31);
-	fm_write = 0xE8FFu;
-	write_fm_channel_register(fm_write, channel);
+	write_fm_channel_register(0xE8FFu, channel);
 	z80_block(24);
-	fm_write = 0xF8FFu;
-	write_fm_channel_register(fm_write, channel);
+	write_fm_channel_register(0xF8FFu, channel);
 }
 
 /* A K053260 voice's decay at 7F: silent at the next volume. */
@@ -619,7 +595,6 @@ void set_pan(uint16_t channel, uint8_t pan)
 	uint16_t fm_write = 0;
 
 	z80_block(40);
-	bits = pan;
 	chip_channel = CHANNEL(channel)->chip_channel;
 	if (chip_channel >= 8u)
 	{
@@ -627,7 +602,7 @@ void set_pan(uint16_t channel, uint8_t pan)
 		if (chip_channel == 8u)
 		{
 			z80_block(60);
-			pans = (pcm_pans_1 & 0x38u) | bits;
+			pans = (pcm_pans_1 & 0x38u) | pan;
 			pcm_pans_1 = pans;
 			z80_write8(PCM_FC2C, pans);
 			return;
@@ -636,7 +611,7 @@ void set_pan(uint16_t channel, uint8_t pan)
 		if (chip_channel == 9u)
 		{
 			z80_block(84);
-			pans = (pcm_pans_1 & 7u) | ((((uint32_t)bits << 1) << 1) << 1);
+			pans = (pcm_pans_1 & 7u) | ((uint32_t)pan << 3);
 			pcm_pans_1 = pans;
 			z80_write8(PCM_FC2C, pans);
 			return;
@@ -645,19 +620,19 @@ void set_pan(uint16_t channel, uint8_t pan)
 		if (chip_channel == 0xAu)
 		{
 			z80_block(60);
-			pans = (pcm_pans_2 & 0x38u) | bits;
+			pans = (pcm_pans_2 & 0x38u) | pan;
 			pcm_pans_2 = pans;
 			z80_write8(PCM_FC2D, pans);
 			return;
 		}
 		z80_block(84);
-		pans = (pcm_pans_2 & 7u) | ((((uint32_t)bits << 1) << 1) << 1);
+		pans = (pcm_pans_2 & 7u) | ((uint32_t)pan << 3);
 		pcm_pans_2 = pans;
 		z80_write8(PCM_FC2D, pans);
 		return;
 	}
 	z80_block(86);
-	bits = (bits >> 1) | ((uint32_t)bits << 7);
+	bits = (pan >> 1) | ((uint32_t)pan << 7);
 	connection = (CHANNEL(channel)->connection & 0x3Fu) | (bits >> 1) | ((uint32_t)bits << 7);
 	CHANNEL(channel)->connection = connection;
 	fm_write = 0x2000u | connection;
@@ -667,8 +642,6 @@ void set_pan(uint16_t channel, uint8_t pan)
 /* On FM_7, the YM2151's noise off (register 0F). */
 void noise_off(uint16_t channel)
 {
-	uint16_t fm_write = 0;
-
 	z80_block(31);
 	if (CHANNEL(channel)->chip_channel != 7u)
 	{
@@ -676,8 +649,7 @@ void noise_off(uint16_t channel)
 		return;
 	}
 	z80_block(24);
-	fm_write = 0xF00u;
-	write_fm_register(fm_write);
+	write_fm_register(0xF00u);
 }
 
 /* Unused: on FM_7, the YM2151's noise on at the frequency given (register 0F). */

@@ -3,7 +3,7 @@
  *    Description: the hit checks: the players against the enemies, the child objects, list 1's objects and each other
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -29,7 +29,6 @@ void clear_hits(void)
 {
 	uint8_t count = 0;
 	struct object *object = NULL;
-	uint8_t objects_left = 0;
 
 	object = OBJECT_NUMBER(0);
 	count = 0x20u;
@@ -38,9 +37,8 @@ void clear_hits(void)
 		object->flags &= 0xDFu;
 		object->hit = 0u;
 		object = AFTER(object, 1);
-		objects_left = count;
-		count = objects_left - 1u;
-	} while (objects_left != 1u);
+		count--;
+	} while (count != 0u);
 }
 
 /* Every player and partner in the hit checks against every enemy in them: where their boxes overlap,
@@ -177,86 +175,40 @@ void unused_collide_with_list_1_objects(struct object *checked)
    facing) and in height, each the distance between the boxes' centres against their two half sizes. */
 uint32_t boxes_overlap(struct object *object, struct object *other)
 {
-	uint32_t carry = 0;
-	uint8_t distance_low = 0;
-	uint16_t distance = 0;
-	uint8_t box_depth = 0, box_width = 0, box_height = 0;
-	uint16_t object_dy = 0, object_box_y = 0, other_dy = 0, other_box_y = 0, difference_y = 0, object_dx = 0, object_x = 0, turned_object_x = 0, other_dx = 0, other_x = 0, turned_other_x = 0, difference_x = 0, object_box_z = 0, other_box_z = 0, difference_z = 0;
+	uint16_t box_x = 0, distance = 0;
 
-	object_dy = object->box_dy;
-	object_box_y = object_dy + object->y;
-	ram.box_distance = object_box_y;
-	other_dy = other->box_dy;
-	other_box_y = other_dy + other->y;
-	difference_y = other_box_y - ram.box_distance;
-	distance = difference_y;
-	if ((int16_t)difference_y < 0)
+	ram.box_distance = object->box_dy + object->y;
+	distance = other->box_dy + other->y - ram.box_distance;
+	if ((int16_t)distance < 0)
 		distance = -distance;
 	ram.box_distance = distance;
-	distance_low = object->box_depth;
-	box_depth = other->box_depth;
-	carry = (uint8_t)(distance_low + box_depth) < distance_low;
-	if ((uint16_t)((carry << 8) | (uint8_t)(distance_low + box_depth)) < ram.box_distance)
-	{
-		carry = 0u;
-		return carry;
-	}
-	object_dx = object->box_dx;
-	ram.box_x_offset = object_dx;
+	if ((uint16_t)(object->box_depth + other->box_depth) < ram.box_distance)
+		return 0u;
+	ram.box_x_offset = object->box_dx;
 	if ((object->attributes & 0x40u) == 0u)
-	{
-		object_x = object->x;
-		distance = object_x + ram.box_x_offset;
-	}
+		box_x = object->x + ram.box_x_offset;
 	else
-	{
-		turned_object_x = object->x;
-		distance = turned_object_x - ram.box_x_offset;
-	}
-	ram.box_distance = distance;
-	other_dx = other->box_dx;
-	ram.box_x_offset = other_dx;
+		box_x = object->x - ram.box_x_offset;
+	ram.box_distance = box_x;
+	ram.box_x_offset = other->box_dx;
 	if ((other->attributes & 0x40u) == 0u)
-	{
-		other_x = other->x;
-		distance = other_x + ram.box_x_offset;
-	}
+		box_x = other->x + ram.box_x_offset;
 	else
-	{
-		turned_other_x = other->x;
-		distance = turned_other_x - ram.box_x_offset;
-	}
-	difference_x = distance - ram.box_distance;
-	distance = difference_x;
-	if ((int16_t)difference_x < 0)
+		box_x = other->x - ram.box_x_offset;
+	distance = box_x - ram.box_distance;
+	if ((int16_t)distance < 0)
 		distance = -distance;
 	ram.box_distance = distance;
-	distance_low = object->box_width;
-	box_width = other->box_width;
-	carry = (uint8_t)(distance_low + box_width) < distance_low;
-	if ((uint16_t)((carry << 8) | (uint8_t)(distance_low + box_width)) < ram.box_distance)
-	{
-		carry = 0u;
-		return carry;
-	}
-	object_box_z = object->box_dz + object->z;
-	ram.box_distance = object_box_z;
-	other_box_z = other->box_dz + other->z;
-	difference_z = other_box_z - ram.box_distance;
-	distance = difference_z;
-	if ((int16_t)difference_z < 0)
+	if ((uint16_t)(object->box_width + other->box_width) < ram.box_distance)
+		return 0u;
+	ram.box_distance = object->box_dz + object->z;
+	distance = other->box_dz + other->z - ram.box_distance;
+	if ((int16_t)distance < 0)
 		distance = -distance;
 	ram.box_distance = distance;
-	distance_low = object->box_height;
-	box_height = other->box_height;
-	carry = (uint8_t)(distance_low + box_height) < distance_low;
-	if (ram.box_distance <= (uint16_t)((carry << 8) | (uint8_t)(distance_low + box_height)))
-	{
-		carry = 1u;
-		return carry;
-	}
-	carry = 0u;
-	return carry;
+	if (ram.box_distance <= (uint16_t)(object->box_height + other->box_height))
+		return 1u;
+	return 0u;
 }
 
 /* Every pair of the four players in the hit checks: where their boxes overlap, they touch (what bank
@@ -264,10 +216,9 @@ uint32_t boxes_overlap(struct object *object, struct object *other)
 void collide_players_with_players(void)
 {
 	uint32_t overlapping = 0;
-	struct object *object = NULL, *object_2 = NULL;
+	struct object *object_2 = NULL;
 	uint8_t players_left = 0, later_players_left = 0;
 
-	object = OBJECT_NUMBER(0);
 	object_2 = OBJECT_NUMBER(2);
 	if ((OBJECT_NUMBER(0)->flags & 0x40u) != 0u)
 	{
@@ -276,16 +227,15 @@ void collide_players_with_players(void)
 		{
 			if ((object_2->flags & 0x40u) != 0u)
 			{
-				overlapping = boxes_overlap(object, object_2);
+				overlapping = boxes_overlap(OBJECT_NUMBER(0), object_2);
 				if (overlapping)
-					players_touch(object, object_2);
+					players_touch(OBJECT_NUMBER(0), object_2);
 			}
 			object_2 = AFTER(object_2, 2);
 			players_left = ram.hit_check_players_left;
 			ram.hit_check_players_left = players_left - 1u;
 		} while (players_left != 1u);
 	}
-	object = OBJECT_NUMBER(2);
 	object_2 = OBJECT_NUMBER(4);
 	if ((OBJECT_NUMBER(2)->flags & 0x40u) != 0u)
 	{
@@ -294,37 +244,35 @@ void collide_players_with_players(void)
 		{
 			if ((object_2->flags & 0x40u) != 0u)
 			{
-				overlapping = boxes_overlap(object, object_2);
+				overlapping = boxes_overlap(OBJECT_NUMBER(2), object_2);
 				if (overlapping)
-					players_touch(object, object_2);
+					players_touch(OBJECT_NUMBER(2), object_2);
 			}
 			object_2 = AFTER(object_2, 2);
 			later_players_left = ram.hit_check_players_left;
 			ram.hit_check_players_left = later_players_left - 1u;
 		} while (later_players_left != 1u);
 	}
-	object = OBJECT_NUMBER(4);
 	object_2 = OBJECT_NUMBER(6);
 	if ((OBJECT_NUMBER(4)->flags & 0x40u) != 0u && (object_2->flags & 0x40u) != 0u)
 	{
-		overlapping = boxes_overlap(object, object_2);
+		overlapping = boxes_overlap(OBJECT_NUMBER(4), object_2);
 		if (overlapping)
-			players_touch(object, object_2);
+			players_touch(OBJECT_NUMBER(4), object_2);
 	}
-	object = OBJECT_NUMBER(6);
 	object_2 = OBJECT_NUMBER(0);
 	if ((OBJECT_NUMBER(6)->flags & 0x40u) == 0u || (object_2->flags & 0x40u) == 0u)
 		return;
-	overlapping = boxes_overlap(object, object_2);
+	overlapping = boxes_overlap(OBJECT_NUMBER(6), object_2);
 	if (overlapping)
-		players_touch(object, object_2);
+		players_touch(OBJECT_NUMBER(6), object_2);
 }
 
 /* The object and the one it overlaps hit each other: each loses the other's power from its life unless
    it takes no damage, keeps the strongest kind of hit and who gave it, and is marked hit. */
 void trade_hits_with_enemy(struct object *object, struct object *other)
 {
-	uint8_t previous_hit = 0, vitality = 0;
+	uint8_t vitality = 0;
 	uint8_t damage = 0, old_vitality = 0, hit = 0;
 
 	if ((object->flags & 4u) != 0u)
@@ -339,8 +287,7 @@ void trade_hits_with_enemy(struct object *object, struct object *other)
 		vitality = 0u;
 	object->vitality = vitality;
 	hit = object->hit;
-	previous_hit = hit;
-	if (hit == 0u || (int8_t)previous_hit <= (int8_t)other->attack)
+	if (hit == 0u || (int8_t)hit <= (int8_t)other->attack)
 	{
 		object->hit = other->attack;
 		object->hit_by = ADDRESS(other);
@@ -354,18 +301,16 @@ void trade_hits_with_enemy(struct object *object, struct object *other)
    it, and is marked hit. */
 void give_hit(struct object *hitter, struct object *target)
 {
-	uint8_t hitter_damage = 0, previous_hit = 0, vitality = 0;
+	uint8_t vitality = 0;
 	uint8_t damage = 0, hit = 0, damage_dealt = 0, old_vitality = 0;
 
 	if ((target->flags & 4u) != 0u)
 		return;
 	damage = hitter->damage;
-	hitter_damage = damage;
 	if (damage == 0u)
 	{
 		hit = target->hit;
-		previous_hit = hit;
-		if (hit == 0u || (int8_t)previous_hit <= (int8_t)hitter->attack)
+		if (hit == 0u || (int8_t)hit <= (int8_t)hitter->attack)
 		{
 			target->hit = hitter->attack;
 			target->hit_by = ADDRESS(hitter);
@@ -373,7 +318,7 @@ void give_hit(struct object *hitter, struct object *target)
 		target->flags |= 0x20u;
 		return;
 	}
-	ram.hit_damage = hitter_damage;
+	ram.hit_damage = damage;
 	damage_dealt = ram.hit_damage;
 	old_vitality = target->vitality;
 	vitality = old_vitality - damage_dealt;
@@ -381,8 +326,7 @@ void give_hit(struct object *hitter, struct object *target)
 		vitality = 0u;
 	target->vitality = vitality;
 	hit = target->hit;
-	previous_hit = hit;
-	if (hit == 0u || (int8_t)previous_hit <= (int8_t)hitter->attack)
+	if (hit == 0u || (int8_t)hit <= (int8_t)hitter->attack)
 	{
 		target->hit = hitter->attack;
 		target->hit_by = ADDRESS(hitter);
@@ -407,7 +351,7 @@ void trade_hits_unless_attacking(struct object *object, struct object *other)
 void trade_hits(struct object *object, struct object *other)
 {
 	uint8_t previous_hit = 0, vitality = 0;
-	uint8_t damage = 0, old_vitality = 0, hit = 0, damage_2 = 0, other_old_vitality = 0, hit_2 = 0;
+	uint8_t damage = 0, old_vitality = 0, hit = 0, damage_2 = 0, other_old_vitality = 0;
 
 	if ((object->flags & 4u) == 0u)
 	{
@@ -418,8 +362,7 @@ void trade_hits(struct object *object, struct object *other)
 			vitality = 0u;
 		object->vitality = vitality;
 		hit = object->hit;
-		previous_hit = hit;
-		if (hit == 0u || (int8_t)previous_hit <= (int8_t)other->attack)
+		if (hit == 0u || (int8_t)hit <= (int8_t)other->attack)
 		{
 			object->hit = other->attack;
 			object->hit_by = ADDRESS(other);
@@ -434,9 +377,8 @@ void trade_hits(struct object *object, struct object *other)
 	if (other_old_vitality < damage_2)
 		vitality = 0u;
 	other->vitality = vitality;
-	hit_2 = other->hit;
-	previous_hit = hit_2;
-	if (hit_2 == 0u || (int8_t)previous_hit <= (int8_t)object->attack)
+	previous_hit = other->hit;
+	if (previous_hit == 0u || (int8_t)previous_hit <= (int8_t)object->attack)
 	{
 		other->hit = object->attack;
 		other->hit_by = ADDRESS(object);

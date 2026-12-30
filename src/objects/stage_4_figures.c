@@ -3,7 +3,7 @@
  *    Description: the figures of stages 4 and 5: kinds 87, 9E, 8E (5280 types 1D, 22, 20), 8C, 8A (4F80 22, 21)
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,14 +14,11 @@
 /* Sets the kind 87 figure up, shown. */
 uint16_t walking_kind_87_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = walking_kind_87_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, walking_kind_87_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0xA9u;
 	object->state++;
-	return setup;
+	return walking_kind_87_object_setup_ADDRESS;
 }
 
 /* Waits for the scroll to bring the figure on, then waits 32 frames more. */
@@ -107,10 +104,7 @@ void walking_kind_87_running(void)
 /* Sets the kind 9E figure up a little above the ground, walking left for 72 frames. */
 uint16_t moe_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = moe_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, moe_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->z = 0x10u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
@@ -118,7 +112,7 @@ uint16_t moe_setup(struct object *object)
 	object->timer = 0x48u;
 	object->state++;
 	face_movement(object);
-	return setup;
+	return moe_object_setup_ADDRESS;
 }
 
 /* Counts the walk down, then stops the figure, hides its parent (field 40) and plays animation 82. */
@@ -280,11 +274,10 @@ void moe_remove_at_edge(struct object *object)
    others just stand. */
 uint16_t belly_dancer_watcher_setup(struct object *object)
 {
-	uint16_t look = 0, setup = 0;
+	uint16_t look = 0;
 	uint16_t flags = 0;
 
-	setup = belly_dancer_watcher_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, belly_dancer_watcher_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	look = belly_dancer_poses_ADDRESS + (int8_t)(object->parameter << 1);
 	flags = ((POSE(look)->flags << 8) | POSE(look)->animation);
@@ -381,10 +374,7 @@ void barney_bystander_hurt(struct object *object)
 /* Stops the hit bystander with the hit sound and its hurt animation. */
 void barney_bystander_reel(struct object *object)
 {
-	uint16_t command = 0;
-
-	command = 0x6300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6300u);
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->animation = 0x89u;
@@ -410,10 +400,7 @@ void barney_bystander_walking(void)
 /* Sets the bystander up facing left, out of the enemy count. */
 void barney_bystander_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = barney_bystander_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, barney_bystander_object_setup_ADDRESS);
 	object->attributes = 0x40u;
 	object->enemy_class = -1;
 	object->entrance_pending = 0xFFu;
@@ -471,10 +458,7 @@ void woman_in_green_carrier_running(void)
 /* Sets the carrier up out of the enemy count, coming in from the right. */
 void woman_in_green_carrier_setup(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = woman_in_green_carrier_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, woman_in_green_carrier_object_setup_ADDRESS);
 	object->enemy_class--;
 	object->x_speed = -0x200;
 	object->state++;

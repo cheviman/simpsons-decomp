@@ -3,7 +3,7 @@
  *    Description: Krustyland's bear and its kind B2 companions
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,13 +14,10 @@
 /* Sets up the bear. */
 uint16_t krustyland_bear_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = krustyland_bear_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, krustyland_bear_setup_ADDRESS);
 	object->attributes = 0xADu;
 	object->state++;
-	return setup;
+	return krustyland_bear_setup_ADDRESS;
 }
 
 /* Waits for the camera to reach 0420. */
@@ -39,15 +36,13 @@ void krustyland_bear_wait_camera(struct object *object)
 /* After 32 frames wakes with sound 7400. */
 void krustyland_bear_wake(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	command = 0x7400u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7400u);
 	object->animation = 0x81u;
 	object->timer = 0x40u;
 	object->state++;
@@ -56,15 +51,13 @@ void krustyland_bear_wake(struct object *object)
 /* After 64 frames starts off up the screen with sound 7300 (its kind B2 companion leaps off now). */
 void krustyland_bear_start_off(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	command = 0x7300u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x7300u);
 	object->y_speed = -0x100;
 	object->timer = 0x20u;
 	object->animation = 0x80u;
@@ -99,20 +92,16 @@ void krustyland_bear_idle(void)
 /* Sets up the kind B2 object. */
 uint16_t caged_gorilla_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = caged_gorilla_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, caged_gorilla_setup_ADDRESS);
 	object->attributes = 0x10u;
 	object->caged_gorilla.idle_frames = 0x10u;
 	object->state++;
-	return setup;
+	return caged_gorilla_setup_ADDRESS;
 }
 
 /* Calls out (sound 6800) once on screen, switches between its two idle animations, until hit. */
 uint16_t caged_gorilla_idle(struct object *object, uint16_t states)
 {
-	uint16_t command = 0;
 	uint16_t screen_x = 0, own_y = 0;
 
 	if (object->caged_gorilla.idle_frames != 0u)
@@ -124,8 +113,7 @@ uint16_t caged_gorilla_idle(struct object *object, uint16_t states)
 			if (own_y < 0x120u)
 			{
 				object->caged_gorilla.idle_frames = 0u;
-				command = 0x6800u;
-				vector_queue_sound(command);
+				vector_queue_sound(0x6800u);
 			}
 		}
 	}
@@ -169,15 +157,13 @@ void caged_gorilla_hit_wait(struct object *object)
 /* Calls out again (sound 6800) and gets up. */
 void caged_gorilla_recover(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	command = 0x6800u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6800u);
 	object->animation = 0x81u;
 	object->timer = 0x60u;
 	object->state++;

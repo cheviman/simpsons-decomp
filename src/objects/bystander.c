@@ -3,7 +3,7 @@
  *    Description: stage 1's bystanders
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,11 +15,10 @@
 uint16_t bystander_start(struct object *object)
 {
 	uint8_t place = 0;
-	uint16_t bystander = 0, bystander_animation_set = 0, setup = 0;
+	uint16_t bystander = 0, bystander_animation_set = 0;
 	uint16_t kind = 0, trigger_place = 0;
 
-	setup = bystander_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, bystander_setup_ADDRESS);
 	object->flags = 0x80u;
 	bystander = bystanders_ADDRESS + (int8_t)(object->parameter << 2);
 	kind = ((BYSTANDER(bystander)->kind << 8) | BYSTANDER(bystander)->place);

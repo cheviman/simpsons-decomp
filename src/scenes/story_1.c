@@ -3,7 +3,7 @@
  *    Description: story 1: the opening
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -46,37 +46,27 @@ void story_1(uint16_t controls_port)
    objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
 void story_1_set_up_street(uint16_t palette_job)
 {
-	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	scroll_x = 0u;
-	vector_set_scroll_x(scroll_x);
-	scroll_y = 0x10u;
-	vector_set_scroll_y(scroll_y);
+	vector_set_scroll_x(0u);
+	vector_set_scroll_y(0x10u);
 	ram.palette_request_kind = 1u;
-	request = 0xE81u;
-	palette_job = vector_palette_request(palette_job, request);
+	palette_job = vector_palette_request(palette_job, 0xE81u);
 	ram.palette_request_kind = 1u;
-	request = 0x805u;
-	vector_palette_request(palette_job, request);
-	command = 0x9100u;
-	vector_queue_sound(command);
-	command = 0x4600u;
-	vector_queue_sound(command);
+	vector_palette_request(palette_job, 0x805u);
+	vector_queue_sound(0x9100u);
+	vector_queue_sound(0x4600u);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x82u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
-	record = story_1_street_object_start_1_ADDRESS;
-	story_put_object(record);
-	record = story_1_street_object_start_2_ADDRESS;
-	story_put_object(record);
+	story_put_object(story_1_street_object_start_1_ADDRESS);
+	story_put_object(story_1_street_object_start_2_ADDRESS);
 	ram.scene_short_wait = 0xB0u;
 	ram.scene_countdown++;
 }
@@ -88,13 +78,11 @@ void story_1_set_up_street(uint16_t palette_job)
 void story_1_street(uint16_t palette_job)
 {
 	uint32_t skipped = 0;
-	uint8_t wait = 0;
-	uint16_t command = 0, effect_job = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0, request = 0;
+	uint16_t effect_job = 0, ignored16 = 0, ignored16_2 = 0;
 	struct object *object = NULL;
 	uint8_t street_wait = 0;
 
-	wait = 0x40u;
-	skipped = vector_check_skip(wait);
+	skipped = vector_check_skip(0x40u);
 	if (skipped == 0u)
 	{
 		street_wait = ram.scene_short_wait;
@@ -109,8 +97,7 @@ void story_1_street(uint16_t palette_job)
 		}
 	}
 	ram.palette_request_kind = 1u;
-	request = 0xF05u;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(palette_job, 0xF05u);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.layer_a_scroll_x = 0xFFF0u;
@@ -118,21 +105,17 @@ void story_1_street(uint16_t palette_job)
 	ram.map_scene = 0x81u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &effect_job);
+	vector_draw_layer_strips(0x2Cu, &ignored16, &effect_job);
 	vector_clear_layer_b();
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	ram.skip_wait = 0u;
 	ram.palette_request_kind = 2u;
-	request = 3u;
-	effect_job = vector_palette_request(effect_job, request);
+	effect_job = vector_palette_request(effect_job, 3u);
 	ram.story_1_palette_effect = effect_job;
-	command = 0x3F25u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x3F25u);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	record = story_1_street_text_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_street_text_start_ADDRESS);
 	object->y_speed = 0x180;
 	ram.screen_shake_on = 1u;
 	ram.screen_shake_kind = 1u;
@@ -145,12 +128,10 @@ void story_1_street(uint16_t palette_job)
 void story_1_redraw(void)
 {
 	uint32_t skipped = 0;
-	uint8_t wait = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t street_wait = 0;
 
-	wait = 0x40u;
-	skipped = vector_check_skip(wait);
+	skipped = vector_check_skip(0x40u);
 	if (skipped == 0u)
 	{
 		street_wait = ram.scene_short_wait;
@@ -164,19 +145,16 @@ void story_1_redraw(void)
 	ram.map_area = 0u;
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
-	layer_and_columns = 0x124u;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x124u, &ignored16, &ignored16_2);
 	ram.layer_b_scroll_x = 0xF0u;
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_a_scroll_y = 0x200u;
 	ram.map_area = 1u;
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	record = story_1_redraw_text_start_ADDRESS;
-	story_put_object(record);
+	story_put_object(story_1_redraw_text_start_ADDRESS);
 	ram.scene_countdown++;
 }
 
@@ -184,10 +162,8 @@ void story_1_redraw(void)
 void story_1_rise(uint16_t controls_port)
 {
 	uint32_t skipped = 0;
-	uint8_t wait = 0;
 
-	wait = 0x40u;
-	skipped = vector_check_skip(wait);
+	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
 		ram.scene_state++;
@@ -211,15 +187,12 @@ void story_1_rise(uint16_t controls_port)
 /* Its step 0: layer A's y offset 0, a scroll speed of FA00, queues sound 0101. */
 void story_1_rise_start(void)
 {
-	uint16_t command = 0;
-
 	ram.layer_a_offset_y = 0u;
 	ram.scene_layer_a_speed = 0xFA00u;
 	ram.layer_a_edges_on = 1u;
 	ram.layer_rows_on = 1u;
 	ram.draw_all_layer_edges = 1u;
-	command = 0x101u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x101u);
 	ram.scene_substate++;
 }
 
@@ -228,7 +201,6 @@ void story_1_rise_start(void)
 void story_1_rise_slow_down(uint16_t palette_job)
 {
 	uint8_t speed_high = 0;
-	uint16_t request = 0;
 	uint16_t rise_speed = 0, new_rise_speed = 0;
 
 	OBJECT_NUMBER(14)->z_speed = 0x70;
@@ -242,8 +214,7 @@ void story_1_rise_slow_down(uint16_t palette_job)
 		return;
 	}
 	ram.palette_request_kind = 2u;
-	request = 4u;
-	vector_palette_request(palette_job, request);
+	vector_palette_request(palette_job, 4u);
 	ram.scene_short_wait = 0x98u;
 	ram.layer_a_offset_y = 0xE0u;
 	ram.scene_substate++;
@@ -298,7 +269,6 @@ void story_1_pan(void)
    40 frames. */
 void story_1_pan_right(void)
 {
-	uint16_t command = 0, record = 0;
 	struct object *object = NULL;
 	uint8_t pan_wait = 0;
 	uint32_t moved_layer_b_x = 0;
@@ -312,11 +282,9 @@ void story_1_pan_right(void)
 		ram.layer_b_scroll_x_fraction = moved_layer_b_x;
 		return;
 	}
-	record = story_1_pan_text_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_pan_text_start_ADDRESS);
 	object->z_speed = 0;
-	command = 0x4400u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x4400u);
 	ram.scene_short_wait = 0x40u;
 	ram.scene_substate++;
 }
@@ -338,7 +306,7 @@ void story_1_pan_wait(void)
 /* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
 void story_1_last_view(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, record = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	ram.layer_a_scroll_x = 0x110u;
 	ram.layer_a_scroll_y = 0u;
@@ -347,15 +315,12 @@ void story_1_last_view(void)
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_area = 0u;
-	layer_and_columns = 0x2Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
-	layer_and_columns = 0x12Cu;
-	vector_draw_layer_strips(layer_and_columns, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
 	io_write8(colour_bases_back_sprites_fixed, 0x13u);
 	io_write8(colour_bases_layers_a_b, 0x2Cu);
 	vector_clear_objects(&ignored16, &ignored16_2);
-	record = story_1_last_view_text_start_ADDRESS;
-	story_put_object(record);
+	story_put_object(story_1_last_view_text_start_ADDRESS);
 	ram.scene_countdown++;
 }
 
@@ -363,11 +328,9 @@ void story_1_last_view(void)
 void story_1_end(void)
 {
 	uint32_t skipped = 0;
-	uint8_t wait = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
-	wait = 0x40u;
-	skipped = vector_check_skip(wait);
+	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
 		ram.scene_running = 0u;
@@ -411,15 +374,10 @@ void story_1_end_start(void)
 /* Its second step: queues sounds 3F09-3F0B and waits 38 frames. */
 void story_1_end_sounds(void)
 {
-	uint16_t command = 0;
-
 	ram.scene_short_wait = 0x38u;
-	command = 0x3F09u;
-	vector_queue_sound(command);
-	command = 0x3F0Au;
-	vector_queue_sound(command);
-	command = 0x3F0Bu;
-	vector_queue_sound(command);
+	vector_queue_sound(0x3F09u);
+	vector_queue_sound(0x3F0Au);
+	vector_queue_sound(0x3F0Bu);
 	ram.scene_substate++;
 }
 
@@ -443,15 +401,13 @@ void story_1_hide_text(void)
 void story_1_show_text(void)
 {
 	uint8_t next_wait = 0;
-	uint16_t command = 0;
 	uint8_t caption_wait = 0;
 
 	caption_wait = ram.scene_short_wait;
 	ram.scene_short_wait = caption_wait - 1u;
 	if (caption_wait != 1u)
 		return;
-	command = 0x4A00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x4A00u);
 	OBJECT_NUMBER(14)->flags = 0x80u;
 	next_wait = 8u;
 	if (ram.scene_substate == 9u)
@@ -522,11 +478,9 @@ struct object *story_1_marge(struct object *object)
 /* Puts her in at the right, walking left. */
 struct object *story_1_marge_walks_in(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_marge_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_marge_start_ADDRESS);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->type++;
@@ -553,11 +507,9 @@ struct object *story_1_homer(struct object *object)
 /* Puts him in at the right, walking left for A8 frames. */
 struct object *story_1_homer_walks_in(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_homer_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_homer_start_ADDRESS);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->action = 0xA8u;
@@ -597,11 +549,9 @@ struct object *story_1_bart(struct object *object)
 /* Puts him in at the right, walking left. */
 struct object *story_1_bart_walks_in(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_bart_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_bart_start_ADDRESS);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->type++;
@@ -625,11 +575,9 @@ struct object *story_1_lisa(struct object *object)
 /* Puts her in at the right, walking left. */
 struct object *story_1_lisa_walks_in(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_lisa_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_lisa_start_ADDRESS);
 	object->attributes = 0x40u;
 	object->x_speed = -0x100;
 	object->type++;
@@ -699,11 +647,9 @@ struct object *story_1_smithers(struct object *object)
 /* Puts him in running left fast. */
 struct object *story_1_smithers_runs_in(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_smithers_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_smithers_start_ADDRESS);
 	object->x_speed = -0x200;
 	object->action_step = 0xA0u;
 	object->attributes = 0x60u;
@@ -727,16 +673,10 @@ void story_1_smithers_collide(struct object *object)
 /* At the animation's end lets go of an object (kind 9C animation 09) and shows animation 80. */
 void story_1_smithers_drop(struct object *object)
 {
-	uint16_t record = 0;
-	struct object *saved_object = NULL;
-
 	if ((object->animation_flags & 1u) == 0u)
 		return;
 	object->attributes = 0u;
-	record = story_1_smithers_drop_start_ADDRESS;
-	saved_object = object;
-	story_put_object(record);
-	object = saved_object;
+	story_put_object(story_1_smithers_drop_start_ADDRESS);
 	object->animation = 0x80u;
 	object->type++;
 }
@@ -790,11 +730,9 @@ struct object *story_1_first_goon(struct object *object)
 /* Puts it in standing, to wait 60 frames and set off to the direction A0. */
 struct object *story_1_first_goon_appears(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_first_goon_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_first_goon_start_ADDRESS);
 	object->action = 0x60u;
 	object->action_step = 0xA0u;
 	object->type++;
@@ -824,11 +762,9 @@ struct object *story_1_second_goon(struct object *object)
 /* Puts it in standing, to wait 60 frames and set off to the direction 80. */
 struct object *story_1_second_goon_appears(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_second_goon_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_second_goon_start_ADDRESS);
 	object->action = 0x60u;
 	object->action_step = 0x80u;
 	object->type++;
@@ -878,19 +814,16 @@ void story_1_goon_gone(void)
 /* The story's text (4F80): runs its step. */
 void story_1_text(void)
 {
-	struct object *text_object = NULL;
-
-	text_object = OBJECT_NUMBER(14);
 	switch (OBJECT_NUMBER(14)->type & 0x7Fu)
 	{
 	case 0:
 		story_1_text_appears();
 		return;
 	case 1:
-		story_1_text_sound(text_object);
+		story_1_text_sound(OBJECT_NUMBER(14));
 		return;
 	case 2:
-		story_1_text_goes(text_object);
+		story_1_text_goes(OBJECT_NUMBER(14));
 		return;
 	case 3:
 		story_1_text_gone();
@@ -901,11 +834,9 @@ void story_1_text(void)
 /* Puts in a text (kind 0E animation 28) for 20 frames. */
 void story_1_text_appears(void)
 {
-	uint16_t record = 0;
 	struct object *object = NULL;
 
-	record = story_1_text_start_ADDRESS;
-	object = story_put_object(record);
+	object = story_put_object(story_1_text_start_ADDRESS);
 	object->action = 0x20u;
 	object->type++;
 }
@@ -913,7 +844,6 @@ void story_1_text_appears(void)
 /* Sets its field 06 bit 6; after 20 frames queues sound 5900. */
 void story_1_text_sound(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t action = 0;
 
 	object->animation_flags |= 0x40u;
@@ -921,8 +851,7 @@ void story_1_text_sound(struct object *object)
 	object->action = action - 1u;
 	if (action != 1u)
 		return;
-	command = 0x5900u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x5900u);
 	object->type++;
 }
 
@@ -964,13 +893,11 @@ void story_1_dropped_object(void)
 void story_1_dropped_object_fall(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
-	command = 0x6F00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6F00u);
 	object->animation = 0x8Au;
 	object->type++;
 }
@@ -986,13 +913,12 @@ void story_1_dropped_object_gone(struct object *object)
 struct object *story_put_object(uint16_t record)
 {
 	struct object *object = NULL;
-	uint16_t object_at = 0, kind_at = 0, animation_at = 0, x_at = 0, placed_x = 0, y_at = 0, placed_y = 0, placed_z = 0;
+	uint16_t kind_at = 0, animation_at = 0, x_at = 0, placed_x = 0, y_at = 0, placed_y = 0, placed_z = 0;
 
-	object_at = record;
-	object = OBJECT(STORY_OBJECT_START(object_at)->object);
+	object = OBJECT(STORY_OBJECT_START(record)->object);
 	object->animation_flags = 0x80u;
 	object->flags = 0x80u;
-	kind_at = object_at + 2u;
+	kind_at = record + 2u;
 	object->kind = STORY_OBJECT_START(kind_at - 0x2u)->kind;
 	animation_at = kind_at + 1u;
 	object->animation = STORY_OBJECT_START(animation_at - 0x3u)->animation | 0x80u;

@@ -3,7 +3,7 @@
  *    Description: the dogs and squirrels running across the stages
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,23 +14,20 @@
 /* Runs the animal's knock-away by its substep. */
 uint16_t running_animal_hit_steps(struct object *object)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = running_animal_hit_step_handlers_ADDRESS;
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		running_animal_knocked(object);
-		return step_handlers;
+		return running_animal_hit_step_handlers_ADDRESS;
 	case 1:
 		running_animal_knocked_away(object);
-		return step_handlers;
+		return running_animal_hit_step_handlers_ADDRESS;
 	case 2:
 		running_animal_knocked_back(object);
-		return step_handlers;
+		return running_animal_hit_step_handlers_ADDRESS;
 	case 3:
 		running_animal_gone();
-		return step_handlers;
+		return running_animal_hit_step_handlers_ADDRESS;
 	}
 	unreachable();
 }
@@ -121,11 +118,10 @@ void running_animal_gone(void)
 uint16_t running_animal_start(struct object *object)
 {
 	uint8_t kind = 0;
-	uint16_t running_animal = 0, setup = 0, timing_table = 0;
+	uint16_t running_animal = 0;
 	uint16_t kind_2 = 0, attributes = 0, wait = 0, screen_x = 0, x_speed = 0;
 
-	setup = running_animal_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, running_animal_setup_ADDRESS);
 	running_animal = running_animals_ADDRESS + (int8_t)(object->parameter << 2);
 	kind_2 = ((RUNNING_ANIMAL(running_animal)->kind << 8) | RUNNING_ANIMAL(running_animal)->animation);
 	kind = (uint8_t)(kind_2 >> 8);
@@ -134,7 +130,6 @@ uint16_t running_animal_start(struct object *object)
 	attributes = ((RUNNING_ANIMAL(running_animal)->attributes << 8) | RUNNING_ANIMAL(running_animal)->quiet);
 	object->attributes = attributes >> 8;
 	object->running_animal.quiet = attributes;
-	timing_table = running_animal_timings_ADDRESS;
 	wait = ((running_animal_timings[(int8_t)(object->parameter << 1) / 2].wait << 8) | running_animal_timings[(int8_t)(object->parameter << 1) / 2].fast);
 	object->running_animal.stop_frames = (uint8_t)(wait >> 8);
 	object->running_animal.fast = (uint8_t)wait;
@@ -149,7 +144,7 @@ uint16_t running_animal_start(struct object *object)
 	x_speed = object->x_speed;
 	object->running_animal.run_speed = x_speed;
 	object->state++;
-	return timing_table;
+	return running_animal_timings_ADDRESS;
 }
 
 /* Runs for 64 frames, then stops for its stop time. */
@@ -224,13 +219,8 @@ void running_animal_picked_up(struct object *object)
 /* Thrown: yelps (sound 5F00) unless quiet, at half speed unless fast, with its hit box. */
 void running_animal_thrown(struct object *object)
 {
-	uint16_t command = 0;
-
 	if (object->running_animal.quiet == 0u)
-	{
-		command = 0x5F00u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x5F00u);
 	if (object->running_animal.fast == 0u)
 		object->x_speed = (int16_t)object->x_speed >> 1;
 	object->flags = 0x88u;

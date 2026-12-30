@@ -3,7 +3,7 @@
  *    Description: the goons' strikes, jumps, grabs and throws
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,25 +15,22 @@
    7BEE). */
 uint16_t goon_wait_then_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_wait_then_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return goon_wait_for_target_on_floor(object);
 	case 1:
 		goon_wait_then_strike_swing(object);
-		return step_handlers;
+		return goon_wait_then_strike_steps_ADDRESS;
 	case 2:
 		goon_strike_hit(object);
-		return step_handlers;
+		return goon_wait_then_strike_steps_ADDRESS;
 	case 3:
 		goon_strike_recover(object);
-		return step_handlers;
+		return goon_wait_then_strike_steps_ADDRESS;
 	case 4:
 		goon_action_end(object);
-		return step_handlers;
+		return goon_wait_then_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -41,25 +38,22 @@ uint16_t goon_wait_then_strike(struct object *object, uint8_t step)
 /* Action 01: waits facing its target, then strikes the other way (animation B2, hit box 7BEE). */
 uint16_t goon_wait_then_strike_2(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_wait_then_strike_2_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return goon_wait_for_target_on_floor(object);
 	case 1:
 		goon_wait_then_strike_2_swing(object);
-		return step_handlers;
+		return goon_wait_then_strike_2_steps_ADDRESS;
 	case 2:
 		goon_strike_hit(object);
-		return step_handlers;
+		return goon_wait_then_strike_2_steps_ADDRESS;
 	case 3:
 		goon_strike_recover(object);
-		return step_handlers;
+		return goon_wait_then_strike_2_steps_ADDRESS;
 	case 4:
 		goon_action_end(object);
-		return step_handlers;
+		return goon_wait_then_strike_2_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -67,23 +61,20 @@ uint16_t goon_wait_then_strike_2(struct object *object, uint8_t step)
 /* Action 02: strikes at once (animation A5, hit box 7BFE). */
 uint16_t goon_quick_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_quick_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		goon_quick_strike_swing(object);
-		return step_handlers;
+		return goon_quick_strike_steps_ADDRESS;
 	case 1:
 		goon_quick_strike_hit(object);
-		return step_handlers;
+		return goon_quick_strike_steps_ADDRESS;
 	case 2:
 		goon_strike_recover(object);
-		return step_handlers;
+		return goon_quick_strike_steps_ADDRESS;
 	case 3:
 		goon_action_end(object);
-		return step_handlers;
+		return goon_quick_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -91,23 +82,20 @@ uint16_t goon_quick_strike(struct object *object, uint8_t step)
 /* Action 03: strikes at once the other way (animation A3, hit box 7C06). */
 uint16_t goon_quick_strike_2(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_quick_strike_2_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		goon_quick_strike_2_swing(object);
-		return step_handlers;
+		return goon_quick_strike_2_steps_ADDRESS;
 	case 1:
 		goon_quick_strike_2_hit(object);
-		return step_handlers;
+		return goon_quick_strike_2_steps_ADDRESS;
 	case 2:
 		goon_strike_recover(object);
-		return step_handlers;
+		return goon_quick_strike_2_steps_ADDRESS;
 	case 3:
 		goon_action_end(object);
-		return step_handlers;
+		return goon_quick_strike_2_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -116,25 +104,22 @@ uint16_t goon_quick_strike_2(struct object *object, uint8_t step)
    little. */
 uint16_t goon_jump_attack(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_jump_attack_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return goon_jump_or_run(object);
 	case 1:
 		goon_jump_attack_leap(object);
-		return step_handlers;
+		return goon_jump_attack_steps_ADDRESS;
 	case 2:
 		goon_jump_attack_fall(object);
-		return step_handlers;
+		return goon_jump_attack_steps_ADDRESS;
 	case 3:
 		goon_jump_attack_land(object);
-		return step_handlers;
+		return goon_jump_attack_steps_ADDRESS;
 	case 4:
 		goon_jump_attack_run_end(object);
-		return step_handlers;
+		return goon_jump_attack_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -143,22 +128,19 @@ uint16_t goon_jump_attack(struct object *object, uint8_t step)
    behaviour picks it). */
 uint16_t goon_jump_up_or_grab(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_jump_up_or_grab_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return goon_jump_or_run(object);
 	case 1:
 		goon_jump_up_leap(object);
-		return step_handlers;
+		return goon_jump_up_or_grab_steps_ADDRESS;
 	case 2:
 		goon_jump_attack_fall(object);
-		return step_handlers;
+		return goon_jump_up_or_grab_steps_ADDRESS;
 	case 3:
 		goon_jump_attack_land(object);
-		return step_handlers;
+		return goon_jump_up_or_grab_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -166,19 +148,16 @@ uint16_t goon_jump_up_or_grab(struct object *object, uint8_t step)
 /* Action 1B: throws a bomb (animation 91). */
 uint16_t bomb_goon_throw(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = bomb_goon_throw_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		bomb_goon_throw_start(object);
-		return step_handlers;
+		return bomb_goon_throw_steps_ADDRESS;
 	case 1:
-		return ADDRESS(bomb_goon_throw_release(object, OBJECT(step_handlers)));
+		return ADDRESS(bomb_goon_throw_release(object, OBJECT(bomb_goon_throw_steps_ADDRESS)));
 	case 2:
 		armed_goon_action_end(object);
-		return step_handlers;
+		return bomb_goon_throw_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -187,25 +166,22 @@ uint16_t bomb_goon_throw(struct object *object, uint8_t step)
    shovel (animation 92, hit box 7E8F). */
 uint16_t shovel_goon_close_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = shovel_goon_close_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return shovel_goon_wait_for_target(object);
 	case 1:
 		shovel_goon_close_swing(object);
-		return step_handlers;
+		return shovel_goon_close_strike_steps_ADDRESS;
 	case 2:
 		shovel_goon_close_hit(object);
-		return step_handlers;
+		return shovel_goon_close_strike_steps_ADDRESS;
 	case 3:
 		armed_goon_strike_recover(object);
-		return step_handlers;
+		return shovel_goon_close_strike_steps_ADDRESS;
 	case 4:
 		armed_goon_action_end(object);
-		return step_handlers;
+		return shovel_goon_close_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -236,9 +212,6 @@ void goon_grab(struct object *object, uint8_t step, uint16_t *p_step_handlers, u
    the way it moves. */
 uint16_t goon_keep_distance(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_keep_distance_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -255,27 +228,24 @@ uint16_t goon_keep_distance(struct object *object, uint8_t step)
 		break;
 	}
 	vector_face_direction(object);
-	return step_handlers;
+	return goon_keep_distance_steps_ADDRESS;
 }
 
 /* Action 06: throws its hat (animation AB), waits while it flies and catches it (animation AC). */
 uint16_t hat_goon_throw_hat(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = hat_goon_throw_hat_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		hat_goon_throw_start(object);
-		return step_handlers;
+		return hat_goon_throw_hat_steps_ADDRESS;
 	case 1:
-		return ADDRESS(hat_goon_throw_release(object, OBJECT(step_handlers)));
+		return ADDRESS(hat_goon_throw_release(object, OBJECT(hat_goon_throw_hat_steps_ADDRESS)));
 	case 2:
 		return ADDRESS(hat_goon_throw_wait(object));
 	case 3:
 		hat_goon_throw_end(object);
-		return step_handlers;
+		return hat_goon_throw_hat_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -283,23 +253,20 @@ uint16_t hat_goon_throw_hat(struct object *object, uint8_t step)
 /* Action 11: strikes with the umbrella (animation A0, hit box 7EAF). */
 uint16_t umbrella_goon_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = umbrella_goon_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		umbrella_goon_swing(object);
-		return step_handlers;
+		return umbrella_goon_strike_steps_ADDRESS;
 	case 1:
 		umbrella_goon_hit(object);
-		return step_handlers;
+		return umbrella_goon_strike_steps_ADDRESS;
 	case 2:
 		armed_goon_strike_recover(object);
-		return step_handlers;
+		return umbrella_goon_strike_steps_ADDRESS;
 	case 3:
 		armed_goon_action_end(object);
-		return step_handlers;
+		return umbrella_goon_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -307,20 +274,17 @@ uint16_t umbrella_goon_strike(struct object *object, uint8_t step)
 /* Action 12: runs at its target with the umbrella out (hit box 7EB7) for a time by the distance. */
 uint16_t umbrella_goon_charge(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = umbrella_goon_charge_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		umbrella_goon_charge_start(object);
-		return step_handlers;
+		return umbrella_goon_charge_steps_ADDRESS;
 	case 1:
 		umbrella_goon_charge_hit(object);
-		return step_handlers;
+		return umbrella_goon_charge_steps_ADDRESS;
 	case 2:
 		goon_run_through_end(object);
-		return step_handlers;
+		return umbrella_goon_charge_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -329,23 +293,20 @@ uint16_t umbrella_goon_charge(struct object *object, uint8_t step)
    animation A5. */
 uint16_t umbrella_goon_long_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = umbrella_goon_long_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		umbrella_goon_long_swing(object);
-		return step_handlers;
+		return umbrella_goon_long_strike_steps_ADDRESS;
 	case 1:
 		umbrella_goon_long_hit(object);
-		return step_handlers;
+		return umbrella_goon_long_strike_steps_ADDRESS;
 	case 2:
 		umbrella_goon_long_recover(object);
-		return step_handlers;
+		return umbrella_goon_long_strike_steps_ADDRESS;
 	case 3:
 		umbrella_goon_long_end(object);
-		return step_handlers;
+		return umbrella_goon_long_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -353,25 +314,22 @@ uint16_t umbrella_goon_long_strike(struct object *object, uint8_t step)
 /* Action 14: waits facing its target, then strikes with the shovel (animation A0, hit box 7E97). */
 uint16_t shovel_goon_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = shovel_goon_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return shovel_goon_wait_for_target(object);
 	case 1:
 		shovel_goon_swing(object);
-		return step_handlers;
+		return shovel_goon_strike_steps_ADDRESS;
 	case 2:
 		shovel_goon_hit(object);
-		return step_handlers;
+		return shovel_goon_strike_steps_ADDRESS;
 	case 3:
 		armed_goon_strike_recover(object);
-		return step_handlers;
+		return shovel_goon_strike_steps_ADDRESS;
 	case 4:
 		armed_goon_action_end(object);
-		return step_handlers;
+		return shovel_goon_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -380,25 +338,22 @@ uint16_t shovel_goon_strike(struct object *object, uint8_t step)
    strike (animation 91, hit box 7E9F). */
 uint16_t shovel_goon_far_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = shovel_goon_far_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		return shovel_goon_far_wait(object);
 	case 1:
 		shovel_goon_far_swing(object);
-		return step_handlers;
+		return shovel_goon_far_strike_steps_ADDRESS;
 	case 2:
 		shovel_goon_far_hit(object);
-		return step_handlers;
+		return shovel_goon_far_strike_steps_ADDRESS;
 	case 3:
 		armed_goon_strike_recover(object);
-		return step_handlers;
+		return shovel_goon_far_strike_steps_ADDRESS;
 	case 4:
 		armed_goon_action_end(object);
-		return step_handlers;
+		return shovel_goon_far_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -406,17 +361,14 @@ uint16_t shovel_goon_far_strike(struct object *object, uint8_t step)
 /* Action 3D: walks away from its target for 32 frames. */
 uint16_t goon_back_off(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_back_off_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		goon_back_off_start(object);
-		return step_handlers;
+		return goon_back_off_steps_ADDRESS;
 	case 1:
 		goon_back_off_walk(object);
-		return step_handlers;
+		return goon_back_off_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -424,20 +376,17 @@ uint16_t goon_back_off(struct object *object, uint8_t step)
 /* Action 07: strikes (animation A4, hit box 7EA7) and runs on through (no behaviour picks it). */
 uint16_t goon_strike_and_run(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_strike_and_run_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		goon_strike_and_run_swing(object);
-		return step_handlers;
+		return goon_strike_and_run_steps_ADDRESS;
 	case 1:
 		goon_strike_and_run_hit(object);
-		return step_handlers;
+		return goon_strike_and_run_steps_ADDRESS;
 	case 2:
 		goon_run_through_end(object);
-		return step_handlers;
+		return goon_strike_and_run_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -445,23 +394,20 @@ uint16_t goon_strike_and_run(struct object *object, uint8_t step)
 /* Action 16: strikes at once with the umbrella (animation 91, hit box 7EBF). */
 uint16_t umbrella_goon_quick_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = umbrella_goon_quick_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		umbrella_goon_quick_swing(object);
-		return step_handlers;
+		return umbrella_goon_quick_strike_steps_ADDRESS;
 	case 1:
 		umbrella_goon_quick_hit(object);
-		return step_handlers;
+		return umbrella_goon_quick_strike_steps_ADDRESS;
 	case 2:
 		armed_goon_strike_recover(object);
-		return step_handlers;
+		return umbrella_goon_quick_strike_steps_ADDRESS;
 	case 3:
 		armed_goon_action_end(object);
-		return step_handlers;
+		return umbrella_goon_quick_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -469,26 +415,23 @@ uint16_t umbrella_goon_quick_strike(struct object *object, uint8_t step)
 /* Action 17: dashes at its target and, when close in line with it, strikes (animation B8, hit box 7C16). */
 uint16_t goon_dash_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_dash_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		goon_dash_start(object);
-		return step_handlers;
+		return goon_dash_strike_steps_ADDRESS;
 	case 1:
 		goon_dash_until_close(object);
-		return step_handlers;
+		return goon_dash_strike_steps_ADDRESS;
 	case 2:
 		goon_dash_strike_hit(object);
-		return step_handlers;
+		return goon_dash_strike_steps_ADDRESS;
 	case 3:
 		goon_strike_recover(object);
-		return step_handlers;
+		return goon_dash_strike_steps_ADDRESS;
 	case 4:
 		goon_action_end(object);
-		return step_handlers;
+		return goon_dash_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -497,29 +440,26 @@ uint16_t goon_dash_strike(struct object *object, uint8_t step)
    hit box 7C1E), then recovers (animation BA). */
 uint16_t goon_approach_strike(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = goon_approach_strike_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		goon_dash_start(object);
-		return step_handlers;
+		return goon_approach_strike_steps_ADDRESS;
 	case 1:
 		goon_approach_until_close(object);
-		return step_handlers;
+		return goon_approach_strike_steps_ADDRESS;
 	case 2:
 		goon_approach_strike_hit(object);
-		return step_handlers;
+		return goon_approach_strike_steps_ADDRESS;
 	case 3:
 		goon_approach_strike_recover(object);
-		return step_handlers;
+		return goon_approach_strike_steps_ADDRESS;
 	case 4:
 		goon_strike_recover(object);
-		return step_handlers;
+		return goon_approach_strike_steps_ADDRESS;
 	case 5:
 		goon_action_end(object);
-		return step_handlers;
+		return goon_approach_strike_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -538,7 +478,6 @@ void unused_goon_wait_by_rank(struct object *object)
    more in y) gives up, else strikes with sound 4800. */
 void goon_approach_until_close(struct object *object)
 {
-	uint16_t command = 0;
 	uint8_t timer = 0;
 	uint16_t target_dx = 0, target_dy = 0;
 
@@ -558,8 +497,7 @@ void goon_approach_until_close(struct object *object)
 		return;
 	}
 	object->animation = 0xB9u;
-	command = 0x4800u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x4800u);
 	object->timer = 0x20u;
 	object->action_step++;
 }
@@ -739,15 +677,11 @@ void goon_keep_distance_check(struct object *object)
 	}
 	if (object->target_direction >= 0x40u)
 	{
-		speed = 0x80u;
-		speed_sign = 0xFFu;
-		object->x_speed = (speed_sign << 8) | (speed & 0xFFu);
+		object->x_speed = 0xFF80u;
 		object->action_step++;
 		return;
 	}
-	speed = 0x80u;
-	speed_sign = 0u;
-	object->x_speed = (speed_sign << 8) | (speed & 0xFFu);
+	object->x_speed = 0x80u;
 	object->action_step++;
 }
 
@@ -793,7 +727,6 @@ void goon_keep_distance_backing(struct object *object)
    goon_strike_waits_by_players' wait, else for a frame. */
 uint16_t goon_wait_for_target_on_floor(struct object *object)
 {
-	uint16_t strike_waits = 0;
 	struct object *target_player = NULL;
 	uint16_t z = 0;
 
@@ -807,11 +740,10 @@ uint16_t goon_wait_for_target_on_floor(struct object *object)
 		return ADDRESS(target_player);
 	}
 	object->animation = 0x86u;
-	strike_waits = goon_strike_waits_by_players_ADDRESS;
 	object->timer = goon_strike_waits_by_players[(int8_t)ram.player_count];
 	object->action_step++;
 	face_target(object);
-	return strike_waits;
+	return goon_strike_waits_by_players_ADDRESS;
 }
 
 /* Action 00, step 1: after its wait strikes (animation A4) facing its target. */
@@ -932,15 +864,12 @@ void goon_jump_attack_run_end(struct object *object)
    (animation A6); else runs the way it faces for 16 frames (animation 90). */
 uint16_t goon_jump_or_run(struct object *object)
 {
-	uint16_t jump_chances = 0;
-
-	jump_chances = goon_jump_attack_chances_by_rank_ADDRESS;
 	if (ram.random_number <= goon_jump_attack_chances_by_rank[(int8_t)ram.rank])
 	{
 		object->animation = 0xA6u;
 		object->action_step++;
 		face_target(object);
-		return jump_chances;
+		return goon_jump_attack_chances_by_rank_ADDRESS;
 	}
 	object->animation = 0x90u;
 	face_target(object);
@@ -949,7 +878,7 @@ uint16_t goon_jump_or_run(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->timer = 0x10u;
 	object->action_step = 4u;
-	return jump_chances;
+	return goon_jump_attack_chances_by_rank_ADDRESS;
 }
 
 /* Action 04, step 1: at the animation's end leaps forward (animation A7). */
@@ -1196,14 +1125,12 @@ void bomb_goon_throw_start(struct object *object)
 struct object *bomb_goon_throw_release(struct object *object, struct object *bomb)
 {
 	uint32_t child_placed = 0;
-	uint16_t child_object = 0;
 
 	if ((object->animation_flags & 2u) == 0u)
 		return bomb;
 	object->action_step++;
 	leftover_y = bomb_goon_throw_release_child_ADDRESS;
-	child_object = bomb_goon_throw_release_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &bomb, &child_placed);
+	spawn_list_2_child(object, bomb_goon_throw_release_child_ADDRESS, &bomb, &child_placed);
 	if (child_placed)
 	{
 		bomb->x_speed = 0x300;
@@ -1217,7 +1144,6 @@ struct object *bomb_goon_throw_release(struct object *object, struct object *bom
    shovel_goon_close_strike_waits_by_players' wait, else a frame. */
 uint16_t shovel_goon_wait_for_target(struct object *object)
 {
-	uint16_t strike_waits = 0;
 	struct object *target_player = NULL;
 	uint16_t z = 0;
 
@@ -1231,11 +1157,10 @@ uint16_t shovel_goon_wait_for_target(struct object *object)
 		return ADDRESS(target_player);
 	}
 	object->animation = 0x80u;
-	strike_waits = shovel_goon_close_strike_waits_by_players_ADDRESS;
 	object->timer = shovel_goon_close_strike_waits_by_players[(int8_t)ram.player_count];
 	object->action_step++;
 	face_target(object);
-	return strike_waits;
+	return shovel_goon_close_strike_waits_by_players_ADDRESS;
 }
 
 /* Action 33, step 1: after its wait strikes (animation 92). */
@@ -1266,14 +1191,11 @@ void shovel_goon_close_hit(struct object *object)
    shovel_goon_far_strike_waits_by_players' wait. */
 uint16_t shovel_goon_far_wait(struct object *object)
 {
-	uint16_t strike_waits = 0;
-
 	object->animation = 0x80u;
-	strike_waits = shovel_goon_far_strike_waits_by_players_ADDRESS;
 	object->timer = shovel_goon_far_strike_waits_by_players[(int8_t)ram.player_count];
 	object->action_step++;
 	face_target(object);
-	return strike_waits;
+	return shovel_goon_far_strike_waits_by_players_ADDRESS;
 }
 
 /* Action 15, step 1: after its wait strikes (animation 91). */
@@ -1504,13 +1426,11 @@ void hat_goon_throw_start(struct object *object)
 struct object *hat_goon_throw_release(struct object *object, struct object *hat)
 {
 	uint32_t child_placed = 0;
-	uint16_t child_object = 0;
 
 	if ((object->animation_flags & 2u) == 0u)
 		return hat;
 	leftover_y = hat_goon_throw_release_child_ADDRESS;
-	child_object = hat_goon_throw_release_child_ADDRESS;
-	spawn_list_2_child(object, child_object, &hat, &child_placed);
+	spawn_list_2_child(object, hat_goon_throw_release_child_ADDRESS, &hat, &child_placed);
 	if (child_placed == 0u)
 	{
 		object->state = 2u;

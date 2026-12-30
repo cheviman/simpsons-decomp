@@ -3,7 +3,7 @@
  *    Description: objects nothing puts in
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,10 +14,7 @@
 /* Unused: sets the kind B7 object moving left; state 0 only slides. */
 void unused_kind_b7_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = unused_kind_b7_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, unused_kind_b7_setup_ADDRESS);
 	object->flags = 0xC8u;
 	object->floor_z = 0u;
 	object->x_speed = -0x200;
@@ -33,7 +30,6 @@ void unused_kind_b7_start(struct object *object)
 void unused_kind_b7_bounce(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	object->z_speed -= 0x40u;
 	landed = vector_check_landing(object);
@@ -41,8 +37,7 @@ void unused_kind_b7_bounce(struct object *object)
 		return;
 	object->flags = 0xC8u;
 	object->z_speed = 0x600;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 	object->state++;
 }
 
@@ -50,14 +45,12 @@ void unused_kind_b7_bounce(struct object *object)
 void unused_kind_b7_land(struct object *object)
 {
 	uint32_t landed = 0;
-	uint16_t command = 0;
 
 	object->z_speed -= 0x40u;
 	landed = vector_check_landing(object);
 	if (landed == 0u)
 		return;
-	command = 0x2000u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x2000u);
 	object->state++;
 	unused_kind_b7_speed_up(object);
 }
@@ -104,11 +97,8 @@ void unused_obstacle_break_steps(struct object *object)
 /* Unused: breaks the obstacle with sound 6C00. */
 void unused_obstacle_break(struct object *object)
 {
-	uint16_t command = 0;
-
 	object->animation = 0x80u;
-	command = 0x6C00u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6C00u);
 	object->action_step++;
 }
 
@@ -122,14 +112,10 @@ void unused_obstacle_break_end(struct object *object)
 /* Unused: sets up an obstacle at x 0200 with sound 6700. */
 void unused_obstacle_start(struct object *object)
 {
-	uint16_t command = 0, setup = 0;
-
-	setup = unused_obstacle_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, unused_obstacle_setup_ADDRESS);
 	object->x = 0x200u;
 	object->attributes = 0x10u;
-	command = 0x6700u;
-	vector_queue_sound(command);
+	vector_queue_sound(0x6700u);
 	object->state++;
 }
 

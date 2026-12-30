@@ -3,7 +3,7 @@
  *    Description: the fat goons (kind 81): their setups, entrances and starts
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -15,11 +15,9 @@
    behaviour. */
 void fat_goon_setup(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *player = NULL;
 
-	setup = fat_goon_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, fat_goon_object_setup_ADDRESS);
 	object->attributes |= 0x40u;
 	object->enemy_class = 2;
 	player = vector_choose_nearest_player(object);
@@ -42,11 +40,9 @@ void fat_goon_start(struct object *object)
    thinking as enemy type 0E. */
 void unused_become_fat_goon(struct object *enemy)
 {
-	uint16_t setup = 0;
 	struct object *target = NULL;
 
-	setup = fat_goon_object_setup_ADDRESS;
-	vector_object_setup(enemy, setup);
+	vector_object_setup(enemy, fat_goon_object_setup_ADDRESS);
 	if (enemy->enemy_class >= 0)
 	{
 		target = OBJECT(enemy->target);
@@ -98,11 +94,9 @@ void fat_goon_puncher_start(struct object *object)
 /* Sets a fat goon up without a behaviour: its sprite, hit box and life, facing the nearest player. */
 void fat_goon_base_setup(struct object *object)
 {
-	uint16_t setup = 0;
 	struct object *player = NULL;
 
-	setup = fat_goon_base_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, fat_goon_base_object_setup_ADDRESS);
 	object->retarget_time = 0x10u;
 	object->attributes |= 0x40u;
 	object->enemy_class = 2;
@@ -700,21 +694,15 @@ void fat_goon_thrower_steps(struct object *object)
 void fat_goon_thrower_pick_up(struct object *object)
 {
 	uint32_t slot_found = 0;
-	uint8_t x_speed_high = 0, x_speed_low = 0;
+	uint8_t x_speed_high = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *carried = OBJECT(0u);
 
 	object->timer = 0x40u;
 	if ((int8_t)(object->target_direction - 0x40u) < 0)
-	{
-		x_speed_low = 0u;
 		x_speed_high = 2u;
-	}
 	else
-	{
-		x_speed_low = 0u;
 		x_speed_high = 0xFFu;
-	}
 	object->x_speed = x_speed_high << 8;
 	leftover_y = fat_goon_thrower_pick_up_child_ADDRESS;
 	vector_spawn_child(object, &ignored16, &carried, &ignored16_2, &slot_found);
@@ -1160,11 +1148,10 @@ void fat_goon_from_below_steps(struct object *object)
 void fat_goon_from_below_rise(struct object *object)
 {
 	uint16_t z = 0;
-	uint16_t z_2 = 0, scroll_z_speed = 0;
+	uint16_t scroll_z_speed = 0;
 
-	z_2 = object->z;
-	z = z_2;
-	if ((int16_t)z_2 < 0 || z < 0u)
+	z = object->z;
+	if ((int16_t)z < 0 || z < 0u)
 	{
 		scroll_z_speed = ram.cemetery_scroll_speed;
 		object->z_speed = scroll_z_speed;

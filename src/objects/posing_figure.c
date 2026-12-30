@@ -3,7 +3,7 @@
  *    Description: the posing figure and the unused Homer object
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -14,11 +14,10 @@
 /* Sets a figure up by its spawn's state: its kind, attributes and four poses. */
 uint16_t random_pose_figure_start(struct object *object)
 {
-	uint16_t random_pose_figure = 0, setup = 0;
+	uint16_t random_pose_figure = 0;
 	uint16_t kind = 0, poses = 0;
 
-	setup = random_pose_figure_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, random_pose_figure_setup_ADDRESS);
 	object->flags = 0x80u;
 	random_pose_figure = random_pose_figures_ADDRESS + (int8_t)(object->parameter << 2);
 	kind = ((RANDOM_POSE_FIGURE(random_pose_figure)->kind << 8) | RANDOM_POSE_FIGURE(random_pose_figure)->attributes);
@@ -62,13 +61,10 @@ void unused_homer_object_idle(void)
 /* Unused: sets up the object with Homer's sprites. */
 uint16_t unused_homer_object_start(struct object *object)
 {
-	uint16_t setup = 0;
-
-	setup = unused_homer_object_setup_ADDRESS;
-	vector_object_setup(object, setup);
+	vector_object_setup(object, unused_homer_object_setup_ADDRESS);
 	object->timer = 1u;
 	object->state++;
-	return setup;
+	return unused_homer_object_setup_ADDRESS;
 }
 
 /* Unused: waits until the nearest player is close, then gets ready. */

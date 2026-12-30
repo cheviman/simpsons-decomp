@@ -3,7 +3,7 @@
  *    Description: the HURRY UP that comes for idle players
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -63,7 +63,6 @@ struct object *hurry_up(struct object *object, struct object *child_handlers)
 /* Comes in with its sound, keeping pace with the camera */
 void hurry_up_enter(struct object *object)
 {
-	uint16_t command = 0;
 	uint16_t camera_speed = 0, against_camera = 0, time = 0;
 
 	object->x = 0x148u;
@@ -73,10 +72,7 @@ void hurry_up_enter(struct object *object)
 	against_camera = -camera_speed;
 	object->y_speed = against_camera;
 	if (object->animation_flags == 2u)
-	{
-		command = 0x1F00u;
-		vector_queue_sound(command);
-	}
+		vector_queue_sound(0x1F00u);
 	time = object->hurry_up.time;
 	object->hurry_up.time = time - 1u;
 	if (time == 1u)
@@ -139,8 +135,7 @@ struct object *hurry_up_go_to_player(struct object *object)
 	if ((int16_t)edge_or_direction <= (int16_t)target->x || (int16_t)target->x <= (int16_t)(edge_or_direction - 0x30u))
 	{
 		target = OBJECT(object->hurry_up.player);
-		x_offset = 0xF6u;
-		x_offset = vector_direction_to_offset(object, target, x_offset);
+		x_offset = vector_direction_to_offset(object, target, 0xF6u);
 		heading = (x_offset & ~0xFFu) | 0x80u;
 		vector_set_speed_by_direction(object, heading);
 		target->y = target->y - target->z + 0x80u;
@@ -152,8 +147,7 @@ struct object *hurry_up_go_to_player(struct object *object)
 	if ((int16_t)edge_or_direction <= (int16_t)target->y || (int16_t)target->y <= (int16_t)(edge_or_direction - 0x20u))
 	{
 		target = OBJECT(object->hurry_up.player);
-		x_offset = 0xF6u;
-		x_offset = vector_direction_to_offset(object, target, x_offset);
+		x_offset = vector_direction_to_offset(object, target, 0xF6u);
 		heading = (x_offset & ~0xFFu) | 0x80u;
 		vector_set_speed_by_direction(object, heading);
 		target->y = target->y - target->z + 0x80u;

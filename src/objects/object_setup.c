@@ -3,7 +3,7 @@
  *    Description: an object's setup and hit box, gravity and landing, the screen's edges
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -45,17 +45,13 @@ void start_object_from_setup(struct object *object, uint16_t setup)
    floor (carry set when it lands). */
 uint32_t apply_gravity(struct object *object)
 {
-	uint32_t landed = 0;
 	uint8_t z_speed_2 = 0;
 	uint16_t z_speed = 0;
 
 	z_speed = object->z_speed - 0x60u;
 	object->z_speed = z_speed;
 	if ((int16_t)z_speed >= 0)
-	{
-		landed = 0u;
-		return landed;
-	}
+		return 0u;
 	z_speed_2 = (uint8_t)(z_speed >> 8);
 	return cap_fall_and_land(object, z_speed_2);
 }
@@ -64,7 +60,6 @@ uint32_t apply_gravity(struct object *object)
    there (carry set): its height speed stopped, no longer in the air. */
 uint32_t cap_fall_and_land(struct object *object, uint8_t z_speed)
 {
-	uint32_t landed = 0;
 	uint16_t floor_z = 0, landing_z = 0, z = 0, floor_z_2 = 0;
 
 	if (z_speed < 0xF8u)
@@ -74,35 +69,25 @@ uint32_t cap_fall_and_land(struct object *object, uint8_t z_speed)
 	ram.land_at_height = landing_z;
 	z = object->z;
 	if (ram.land_at_height < z)
-	{
-		landed = 0u;
-		return landed;
-	}
+		return 0u;
 	object->z_speed = 0;
 	floor_z_2 = object->floor_z;
 	object->z = floor_z_2;
 	object->flags &= ~8u;
 	object->animation_flags |= 0x80u;
-	landed = 1u;
-	return landed;
+	return 1u;
 }
 
 /* While the object falls (its height speed below 0), caps its fall and lands it on its floor (carry set
    when it lands). */
 uint32_t land_if_falling(struct object *object)
 {
-	uint32_t landed = 0;
-	uint8_t z_speed_high = 0;
 	uint8_t z_speed = 0;
 
 	z_speed = (uint8_t)(object->z_speed >> 8);
-	z_speed_high = z_speed;
 	if ((int8_t)z_speed >= 0)
-	{
-		landed = 0u;
-		return landed;
-	}
-	return cap_fall_and_land(object, z_speed_high);
+		return 0u;
+	return cap_fall_and_land(object, z_speed);
 }
 
 /* Copies a hit box record into the object: its power and kind of hit, its half sizes and its offsets. */

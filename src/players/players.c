@@ -3,7 +3,7 @@
  *    Description: the four players run each frame with their controls, and how a player joins the stage
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -16,10 +16,9 @@
 void player_run_all(void)
 {
 	uint8_t idle_players = 0, players_left = 0;
-	uint16_t bit_and_number = 0, controls = 0, record = 0;
-	struct object *held_object = NULL, *player = NULL, *player_2 = NULL;
+	uint16_t controls = 0;
+	struct object *player_2 = NULL;
 	uint8_t buttons_now = 0, pressed_buttons = 0;
-	uint8_t players_before = 0;
 	struct object *held = NULL;
 
 	ram.players_idle_count = 0u;
@@ -28,35 +27,23 @@ void player_run_all(void)
 	buttons_now = ELEMENT(ram.player_controls, 0);
 	pressed_buttons = ELEMENT(ram.player_controls, 2);
 	controls = (buttons_now << 8) | pressed_buttons;
-	player = OBJECT_NUMBER(0);
-	record = ADDRESS(&ram.player_variables);
 	ram.running_player_values = ADDRESS(&ram.player_variables);
-	bit_and_number = 0x100u;
-	player_run(record, controls, player, bit_and_number);
+	player_run(ADDRESS(&ram.player_variables), controls, OBJECT_NUMBER(0), 0x100u);
 	buttons_now = ELEMENT(ram.player_controls, 4);
 	pressed_buttons = ELEMENT(ram.player_controls, 6);
 	controls = (buttons_now << 8) | pressed_buttons;
-	player = OBJECT_NUMBER(2);
-	record = ADDRESS(&ram.homer_lives);
 	ram.running_player_values = ADDRESS(&ram.homer_lives);
-	bit_and_number = 0x201u;
-	player_run(record, controls, player, bit_and_number);
+	player_run(ADDRESS(&ram.homer_lives), controls, OBJECT_NUMBER(2), 0x201u);
 	buttons_now = ELEMENT(ram.player_controls, 8);
 	pressed_buttons = ELEMENT(ram.player_controls, 10);
 	controls = (buttons_now << 8) | pressed_buttons;
-	player = OBJECT_NUMBER(4);
-	record = ADDRESS(&ram.bart_lives);
 	ram.running_player_values = ADDRESS(&ram.bart_lives);
-	bit_and_number = 0x402u;
-	player_run(record, controls, player, bit_and_number);
+	player_run(ADDRESS(&ram.bart_lives), controls, OBJECT_NUMBER(4), 0x402u);
 	buttons_now = ELEMENT(ram.player_controls, 12);
 	pressed_buttons = ELEMENT(ram.player_controls, 14);
 	controls = (buttons_now << 8) | pressed_buttons;
-	player = OBJECT_NUMBER(6);
-	record = ADDRESS(&ram.lisa_lives);
 	ram.running_player_values = ADDRESS(&ram.lisa_lives);
-	bit_and_number = 0x803u;
-	player_run(record, controls, player, bit_and_number);
+	player_run(ADDRESS(&ram.lisa_lives), controls, OBJECT_NUMBER(6), 0x803u);
 	ram.players_all_idle = 0u;
 	if (ram.players_stop_request != 0u)
 	{
@@ -71,14 +58,12 @@ void player_run_all(void)
 			if (player_2->flags != 0u)
 			{
 				held = OBJECT(player_2->player.held);
-				held_object = held;
 				if (ADDRESS(held) != 0u && (uint8_t)(player_2->player.held >> 8) != 0u)
-					held_object->flags = 0u;
+					held->flags = 0u;
 			}
 			player_2 = AFTER(player_2, 2);
-			players_before = players_left;
-			players_left = players_before - 1u;
-		} while (players_before != 1u);
+			players_left--;
+		} while (players_left != 0u);
 	}
 }
 
@@ -91,10 +76,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 	bool L_038159 = false;
 	uint32_t no_floor = 0, wall = 0;
 	uint8_t floor_value = 0, player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
-	uint16_t command = 0, drop_x = 0, floor_cell = 0, state_handlers = 0;
-	uint8_t saved_player_number = 0;
-	uint16_t saved_record = 0;
-	struct object *saved_player = NULL;
+	uint16_t drop_x = 0, floor_cell = 0;
 	uint8_t tries_before = 0, second_tries_before = 0, drop_tries_before = 0;
 	uint16_t entry_z = 0, kind_offset = 0, entry_x = 0, drop_offset = 0, player_x = 0, moved_x = 0, scan_x = 0, next_scan_x = 0;
 
@@ -111,23 +93,17 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 			ram.players_idle_count++;
 			return;
 		}
-		saved_record = record;
-		saved_player_number = player_number;
 		status = player->player.status;
 		player->animation = 0x80u;
-		saved_player = player;
 		fill_bytes(ADDRESS(player) + 0x1Cu, 0u, 0x3Du);
-		player = saved_player;
 		player->player.status = status;
 		if ((status & 2u) == 0u)
 		{
 			player->attributes = 0u;
 			player->vitality = 0x28u;
-			record = saved_record;
 			PLAYER_VALUES(record)->kept_life = 0x28u;
 		}
-		record = saved_record;
-		shadow_player = (saved_player_number << 4) | player->shadow_player;
+		shadow_player = (player_number << 4) | player->shadow_player;
 		player->shadow_player = shadow_player;
 		AFTER(player, 1)->shadow_player = shadow_player;
 		player->vitality = PLAYER_VALUES(record)->kept_life;
@@ -178,8 +154,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 								player->x_speed = 0xE00;
 								player->player.player_state = 0x26u;
 								player->animation = 0xBAu;
-								command = 0x1601u;
-								vector_queue_sound(command);
+								vector_queue_sound(0x1601u);
 								break;
 							}
 							player->y += 8u;
@@ -208,8 +183,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 					player->x_speed = 0xE00;
 					player->player.player_state = 0x26u;
 					player->animation = 0xBAu;
-					command = 0x1601u;
-					vector_queue_sound(command);
+					vector_queue_sound(0x1601u);
 					break;
 				}
 			}
@@ -263,8 +237,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 					player->animation = 0xBBu;
 					break;
 				}
-				command = 0x1601u;
-				vector_queue_sound(command);
+				vector_queue_sound(0x1601u);
 			}
 			player->flags = 0xC4u;
 			player->player.status &= ~2u;
@@ -299,11 +272,10 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 	}
 	if (player->player.frames_since_press < 0xEu)
 		player->player.frames_since_press++;
-	state_handlers = player_state_handlers_ADDRESS;
 	switch ((int16_t)(uint8_t)(player->player.player_state << 1))
 	{
 	case 0:
-		player_stand(state_handlers, player);
+		player_stand(player_state_handlers_ADDRESS, player);
 		return;
 	case 2:
 	case 92:
@@ -318,10 +290,10 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		player_fall(player);
 		return;
 	case 8:
-		player_throw_carried_4(state_handlers, player);
+		player_throw_carried_4(player_state_handlers_ADDRESS, player);
 		return;
 	case 10:
-		player_throw_carried_5(state_handlers, player);
+		player_throw_carried_5(player_state_handlers_ADDRESS, player);
 		return;
 	case 12:
 		player_swing_6(player);
@@ -330,7 +302,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		player_swing_7(player);
 		return;
 	case 16:
-		player_throw_weapon_8(state_handlers, player);
+		player_throw_weapon_8(player_state_handlers_ADDRESS, player);
 		return;
 	case 18:
 		player_attack_1(player);
@@ -350,7 +322,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 	case 28:
 	case 46:
 	case 80:
-		player_drop_after_crash(state_handlers, player);
+		player_drop_after_crash(player_state_handlers_ADDRESS, player);
 		return;
 	case 30:
 		player_flung_back(player);
@@ -362,7 +334,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 	case 60:
 	case 70:
 	case 72:
-		player_wait_for_animation(state_handlers, player);
+		player_wait_for_animation(player_state_handlers_ADDRESS, player);
 		return;
 	case 34:
 		player_squashed(player);
@@ -378,14 +350,14 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		return;
 	case 48:
 	case 50:
-		player_knocked_up(state_handlers, player);
+		player_knocked_up(player_state_handlers_ADDRESS, player);
 		return;
 	case 52:
 	case 54:
-		player_stunned(state_handlers, player);
+		player_stunned(player_state_handlers_ADDRESS, player);
 		return;
 	case 56:
-		player_grabbed(state_handlers, player);
+		player_grabbed(player_state_handlers_ADDRESS, player);
 		return;
 	case 62:
 		player_lose_life(player);
@@ -412,22 +384,22 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		player_choose_attack(player);
 		return;
 	case 84:
-		player_hold_pose(state_handlers, player);
+		player_hold_pose(player_state_handlers_ADDRESS, player);
 		return;
 	case 86:
-		player_throw_weapon_away(state_handlers, player);
+		player_throw_weapon_away(player_state_handlers_ADDRESS, player);
 		return;
 	case 88:
-		player_work_heavy_object(state_handlers, player);
+		player_work_heavy_object(player_state_handlers_ADDRESS, player);
 		return;
 	case 90:
-		player_heave_heavy_object(state_handlers, player);
+		player_heave_heavy_object(player_state_handlers_ADDRESS, player);
 		return;
 	case 94:
-		player_end_on_animation(state_handlers, player);
+		player_end_on_animation(player_state_handlers_ADDRESS, player);
 		return;
 	case 96:
-		player_team_ready(state_handlers, player);
+		player_team_ready(player_state_handlers_ADDRESS, player);
 		return;
 	case 98:
 		player_team_start(player);
@@ -443,16 +415,16 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		return;
 	case 106:
 	case 108:
-		player_attack_fall(state_handlers, player);
+		player_attack_fall(player_state_handlers_ADDRESS, player);
 		return;
 	case 110:
-		player_team_thrown(state_handlers, player);
+		player_team_thrown(player_state_handlers_ADDRESS, player);
 		return;
 	case 112:
-		player_team_attack_homer(OBJECT(record), state_handlers, player);
+		player_team_attack_homer(OBJECT(record), player_state_handlers_ADDRESS, player);
 		return;
 	case 116:
-		player_grabbed_and_hit(state_handlers, player);
+		player_grabbed_and_hit(player_state_handlers_ADDRESS, player);
 		return;
 	case 118:
 		player_escape(player);
@@ -467,10 +439,10 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		player_peel_off_back(player);
 		return;
 	case 128:
-		player_next_state_at_animation_end(state_handlers, player);
+		player_next_state_at_animation_end(player_state_handlers_ADDRESS, player);
 		return;
 	case 130:
-		player_land_at_animation_end(state_handlers, player);
+		player_land_at_animation_end(player_state_handlers_ADDRESS, player);
 		return;
 	}
 }
@@ -497,7 +469,6 @@ uint32_t player_find_entry_floor(struct object *player)
 		places_before = ram.entry_places_left;
 		ram.entry_places_left = places_before - 1u;
 	} while (places_before != 1u);
-	wall = 0u;
 	return wall;
 }
 
@@ -582,11 +553,10 @@ void player_out(uint16_t player, struct coin_slot *slot)
 void player_join(uint16_t player, struct coin_slot *slot)
 {
 	uint32_t in_high_scores = 0;
-	uint8_t new_lives = 0, place = 0, rank_taken = 0;
+	uint8_t new_lives = 0, rank_taken = 0;
 	uint16_t coins = 0, last_score = 0;
-	uint8_t high_score_place = 0;
 	uint8_t lives_added = 0, lives_before = 0;
-	uint16_t coins_left = 0, credits_before = 0, credits_left = 0, initial = 0;
+	uint16_t credits_before = 0, credits_left = 0, initial = 0;
 
 	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 0u;
 	if (ram.separate_coin_slots != 0u)
@@ -602,9 +572,8 @@ void player_join(uint16_t player, struct coin_slot *slot)
 			new_lives = lives_before + lives_added;
 			if ((uint8_t)(lives_before + lives_added) < lives_before)
 				new_lives = 0xFFu;
-			coins_left = coins - 1u;
-			coins = coins_left;
-		} while (coins_left != 0u);
+			coins--;
+		} while (coins != 0u);
 		BYTE_VARIABLE(PLAYER(player)->lives)->value = new_lives;
 		slot->own_credits = 0u;
 	}
@@ -644,13 +613,11 @@ void player_join(uint16_t player, struct coin_slot *slot)
 		BYTE_VARIABLE(PLAYER(player)->state)->value = 2u;
 		return;
 	}
-	high_score_place = rank_taken;
 	initial = ((PLAYER(player)->initial_1 << 8) | PLAYER(player)->initial_2);
 	ram.new_high_score = initial;
 	ram.new_high_score_initial_3 = PLAYER(player)->initial_3;
 	ram.new_high_score_player = PLAYER(player)->number;
-	place = high_score_place;
-	insert_high_score(place);
+	insert_high_score(rank_taken);
 	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 2u;
 	BYTE_VARIABLE(PLAYER(player)->state)->value = 2u;
 }
@@ -662,7 +629,6 @@ void player_playing(uint16_t player, struct coin_slot *slot)
 	uint8_t new_lives = 0;
 	uint16_t coins = 0;
 	uint8_t lives_added = 0, lives_before = 0;
-	uint16_t coins_left = 0;
 
 	BYTE_VARIABLE(PLAYER(player)->play_status)->value = 2u;
 	if (BYTE_VARIABLE(PLAYER(player)->lives)->value == 0u)
@@ -689,9 +655,8 @@ void player_playing(uint16_t player, struct coin_slot *slot)
 		new_lives = lives_before + lives_added;
 		if ((uint8_t)(lives_before + lives_added) < lives_before)
 			new_lives = 0xFFu;
-		coins_left = coins - 1u;
-		coins = coins_left;
-	} while (coins_left != 0u);
+		coins--;
+	} while (coins != 0u);
 	BYTE_VARIABLE(PLAYER(player)->lives)->value = new_lives;
 	slot->own_credits = 0u;
 }
@@ -763,7 +728,6 @@ void player_game_over(uint16_t player, struct coin_slot *slot)
 void count_players_in_game(void)
 {
 	uint8_t players_left = 0, playing_bits = 0;
-	uint8_t players_before = 0;
 
 	ram.player_count = 0u;
 	playing_bits = ram.players_playing;
@@ -773,9 +737,8 @@ void count_players_in_game(void)
 		if ((playing_bits & 1u) != 0u)
 			ram.player_count++;
 		playing_bits >>= 1;
-		players_before = players_left;
-		players_left = players_before - 1u;
-	} while (players_before != 1u);
+		players_left--;
+	} while (players_left != 0u);
 	if (ram.player_count == 0u)
 		ram.player_count++;
 }
@@ -784,7 +747,6 @@ void count_players_in_game(void)
    score jobs */
 void award_enemy_points(void)
 {
-	uint8_t points_code = 0;
 	uint16_t job = 0;
 	struct object *object = NULL;
 	uint8_t points = 0, objects_before = 0;
@@ -796,11 +758,10 @@ void award_enemy_points(void)
 	do
 	{
 		points = object->points;
-		points_code = points;
-		if ((int8_t)points < 0 && (points_code & 0x40u) == 0u)
+		if ((int8_t)points < 0 && (points & 0x40u) == 0u)
 		{
-			ram.enemy_points = points_code;
-			job = ((uint8_t)(((ram.enemy_points & 0x30u) >> 4) + 3u) << 8) | (points_code & 0xFu);
+			ram.enemy_points = points;
+			job = ((uint8_t)(((ram.enemy_points & 0x30u) >> 4) + 3u) << 8) | (points & 0xFu);
 			queue_job(job);
 			object->points = 0u;
 		}

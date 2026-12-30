@@ -3,7 +3,7 @@
  *    Description: the moves an enemy's behaviour picks while it thinks
  *    Version:     0.1.0
  *    Created:     06-11-2026
- *    Modified:    29-12-2026
+ *    Modified:    30-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The Simpsons (arcade, Konami 1991): the game's 053248 program decompiled into C by
@@ -146,14 +146,11 @@ void enemy_go_straight(struct object *object)
 /* Move 12: walks to a point 80 pixels to the side of its target, then at it once level with it in depth. */
 uint16_t enemy_walk_to_target_side(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_walk_to_target_side_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_walk_start_in_turn(object);
-		return step_handlers;
+		return enemy_walk_to_target_side_steps_ADDRESS;
 	case 1:
 		return enemy_walk_to_target_side_step(object);
 	}
@@ -234,19 +231,16 @@ uint16_t enemy_walk_to_target_side_step(struct object *object)
    pixel a frame. */
 uint16_t enemy_line_up_near_target(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_line_up_near_target_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_line_up_near_start(object);
-		return step_handlers;
+		return enemy_line_up_near_target_steps_ADDRESS;
 	case 1:
 		enemy_line_up_near_in_depth(object);
-		return step_handlers;
+		return enemy_line_up_near_target_steps_ADDRESS;
 	case 2:
-		return ADDRESS(enemy_line_up_near_in_x(object, OBJECT(step_handlers)));
+		return ADDRESS(enemy_line_up_near_in_x(object, OBJECT(enemy_line_up_near_target_steps_ADDRESS)));
 	}
 	unreachable();
 }
@@ -328,45 +322,42 @@ struct object *enemy_line_up_near_in_x(struct object *object, struct object *obj
    turn. */
 uint16_t enemy_walk_to_target(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_walk_to_target_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_walk_start_in_turn(object);
-		return step_handlers;
+		return enemy_walk_to_target_steps_ADDRESS;
 	case 1:
 		return ADDRESS(enemy_walk_to_target_step(object));
 	case 2:
 		enemy_line_up_start(object);
-		return step_handlers;
+		return enemy_walk_to_target_steps_ADDRESS;
 	case 3:
 		enemy_line_up_in_depth(object);
-		return step_handlers;
+		return enemy_walk_to_target_steps_ADDRESS;
 	case 4:
-		return enemy_line_up_in_x(object, OBJECT(step_handlers));
+		return enemy_line_up_in_x(object, enemy_walk_to_target_steps_ADDRESS);
 	case 5:
 		enemy_keep_distance_start(object);
-		return step_handlers;
+		return enemy_walk_to_target_steps_ADDRESS;
 	case 6:
-		return enemy_keep_distance_step(object, step_handlers);
+		return enemy_keep_distance_step(object, enemy_walk_to_target_steps_ADDRESS);
 	case 7:
 		enemy_keep_distance_back_off(object);
-		return step_handlers;
+		return enemy_walk_to_target_steps_ADDRESS;
 	case 8:
-		return enemy_keep_distance_close_in(object, step_handlers);
+		return enemy_keep_distance_close_in(object, enemy_walk_to_target_steps_ADDRESS);
 	case 9:
 		enemy_wait_start(object);
-		return step_handlers;
+		return enemy_walk_to_target_steps_ADDRESS;
 	case 0xA:
 	case 0xD:
 		return enemy_wait_for_target_to_stand(object);
 	case 0xB:
 		enemy_back_off_start(object);
-		return step_handlers;
+		return enemy_walk_to_target_steps_ADDRESS;
 	case 0xC:
-		return ADDRESS(enemy_back_off_step(object, OBJECT(step_handlers)));
+		return enemy_back_off_step(object, enemy_walk_to_target_steps_ADDRESS);
 	}
 	unreachable();
 }
@@ -445,19 +436,16 @@ struct object *enemy_walk_to_target_step(struct object *object)
    enemies' speed. */
 uint16_t enemy_line_up_with_target(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_line_up_with_target_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_line_up_start(object);
-		return step_handlers;
+		return enemy_line_up_with_target_steps_ADDRESS;
 	case 1:
 		enemy_line_up_in_depth(object);
-		return step_handlers;
+		return enemy_line_up_with_target_steps_ADDRESS;
 	case 2:
-		return enemy_line_up_in_x(object, OBJECT(step_handlers));
+		return enemy_line_up_in_x(object, enemy_line_up_with_target_steps_ADDRESS);
 	}
 	unreachable();
 }
@@ -507,7 +495,7 @@ void enemy_line_up_in_depth(struct object *object)
 
 /* Walks toward its target in x at the enemies' speed until 16 pixels short, back a step when out of line
    in depth; close but on another floor, it walks at the target instead. */
-uint16_t enemy_line_up_in_x(struct object *object, struct object *object_2)
+uint16_t enemy_line_up_in_x(struct object *object, uint16_t object_2)
 {
 	enemy_face_with_animation(object);
 	object->timer--;
@@ -523,39 +511,36 @@ uint16_t enemy_line_up_in_x(struct object *object, struct object *object_2)
 	if (object->target_dy >= 3u)
 	{
 		object->action_step--;
-		return ADDRESS(object_2);
+		return object_2;
 	}
 	if (object->target_dx < 0x10u)
 	{
-		object_2 = OBJECT(object->target);
-		if (object->floor_z != object_2->floor_z)
+		object_2 = object->target;
+		if (object->floor_z != OBJECT(object_2)->floor_z)
 		{
 			object->action = 0u;
 			object->action_step = 0u;
 		}
 	}
-	return ADDRESS(object_2);
+	return object_2;
 }
 
 /* Move 2: keeps its distance from its target: backs off when it is too close, comes closer when it is
    far, and stands facing it in between. */
 uint16_t enemy_keep_distance(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_keep_distance_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_keep_distance_start(object);
-		return step_handlers;
+		return enemy_keep_distance_steps_ADDRESS;
 	case 1:
-		return enemy_keep_distance_step(object, step_handlers);
+		return enemy_keep_distance_step(object, enemy_keep_distance_steps_ADDRESS);
 	case 2:
 		enemy_keep_distance_back_off(object);
-		return step_handlers;
+		return enemy_keep_distance_steps_ADDRESS;
 	case 3:
-		return enemy_keep_distance_close_in(object, step_handlers);
+		return enemy_keep_distance_close_in(object, enemy_keep_distance_steps_ADDRESS);
 	}
 	unreachable();
 }
@@ -705,7 +690,7 @@ uint16_t enemy_back_off(struct object *object, uint8_t step)
 		enemy_back_off_start(object);
 		break;
 	case 1:
-		step_handlers = ADDRESS(enemy_back_off_step(object, OBJECT(step_handlers)));
+		step_handlers = enemy_back_off_step(object, step_handlers);
 		break;
 	case 2:
 		step_handlers = enemy_wait_for_target_to_stand(object);
@@ -738,7 +723,7 @@ void enemy_back_off_start(struct object *object)
 
 /* When the 32 frames are up: stops and stands for 64 frames, in a pose by whether its target has life
    left. */
-struct object *enemy_back_off_step(struct object *object, struct object *target)
+uint16_t enemy_back_off_step(struct object *object, uint16_t target)
 {
 	uint8_t timer = 0;
 
@@ -746,8 +731,8 @@ struct object *enemy_back_off_step(struct object *object, struct object *target)
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return target;
-	target = OBJECT(object->target);
-	if (target->vitality != 0u)
+	target = object->target;
+	if (OBJECT(target)->vitality != 0u)
 	{
 		object->animation = 0x80u;
 		object->x_speed = 0;
@@ -810,17 +795,14 @@ void enemy_stand_still(void)
 /* Move 5: walks toward its target in x for 64 frames. */
 uint16_t enemy_step_toward_target(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_step_toward_target_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_step_toward_target_start(object);
-		return step_handlers;
+		return enemy_step_toward_target_steps_ADDRESS;
 	case 1:
 		enemy_step_toward_target_step(object);
-		return step_handlers;
+		return enemy_step_toward_target_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -926,17 +908,14 @@ uint16_t enemy_circle_target_step(struct object *object, uint16_t step_handlers)
 /* Move 11: walks in short turning stretches, a random way round, resting a while after each run of them. */
 uint16_t enemy_wander(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_wander_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
-		return enemy_wander_start(object, step_handlers);
+		return enemy_wander_start(object, enemy_wander_steps_ADDRESS);
 	case 1:
-		return enemy_wander_walk(object, step_handlers);
+		return enemy_wander_walk(object, enemy_wander_steps_ADDRESS);
 	case 2:
-		return enemy_wander_rest(object, step_handlers);
+		return enemy_wander_rest(object, enemy_wander_steps_ADDRESS);
 	}
 	unreachable();
 }
@@ -1009,20 +988,17 @@ uint16_t enemy_wander_rest(struct object *object, uint16_t step_handlers)
 /* Move 7: runs at its target in x and slows down to a stop near it. */
 uint16_t enemy_rush_at_target(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_rush_at_target_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_rush_start(object);
-		return step_handlers;
+		return enemy_rush_at_target_steps_ADDRESS;
 	case 1:
 		enemy_rush_step(object);
-		return step_handlers;
+		return enemy_rush_at_target_steps_ADDRESS;
 	case 2:
 		enemy_rush_slow_down(object);
-		return step_handlers;
+		return enemy_rush_at_target_steps_ADDRESS;
 	}
 	unreachable();
 }
@@ -1076,26 +1052,23 @@ void enemy_rush_slow_down(struct object *object)
 /* Move 8: walks level with its target in depth, then paces back and forth 4 times in front of it. */
 uint16_t enemy_line_up_and_pace(struct object *object, uint8_t step)
 {
-	uint16_t step_handlers = 0;
-
-	step_handlers = enemy_line_up_and_pace_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_line_up_start(object);
-		return step_handlers;
+		return enemy_line_up_and_pace_steps_ADDRESS;
 	case 1:
 		enemy_line_up_in_depth(object);
-		return step_handlers;
+		return enemy_line_up_and_pace_steps_ADDRESS;
 	case 2:
 		enemy_pace_start(object);
-		return step_handlers;
+		return enemy_line_up_and_pace_steps_ADDRESS;
 	case 3:
 		enemy_pace_step(object);
-		return step_handlers;
+		return enemy_line_up_and_pace_steps_ADDRESS;
 	case 4:
 		enemy_pace_end(object);
-		return step_handlers;
+		return enemy_line_up_and_pace_steps_ADDRESS;
 	}
 	unreachable();
 }
