@@ -143,6 +143,13 @@ const void *data_record(uint32_t place, uint32_t size);
 const void *data_list(uint32_t place, uint32_t size);
 #define DATA_LIST(type, place) ((const type *)data_list((place), (uint32_t)sizeof(type)))
 
+/* The place the program holds for the byte of its data a pointer is at, one data_list gave or one gone on from it: what
+   the game's state keeps of where it is in the data, as a story's script */
+uint16_t data_place(const void *pointer);
+
+/* A record where such a pointer is: a child's record in a story's script */
+#define DATA_AT(type, pointer) ((const type *)data_record(data_place(pointer), (uint32_t)sizeof(type)))
+
 /* A word of the program's data in a list of bytes: its high byte is the first */
 static inline uint32_t data_word(const uint8_t *bytes)
 {
@@ -233,6 +240,13 @@ static inline void fill_words(uint32_t place, uint32_t value, uint32_t count)
 static inline void put_sprite_word(uint32_t place, uint32_t word)
 {
 	put_word(place, word);
+}
+
+/* Bytes of the program's data, by the pointer to them, written from a place on */
+static inline void put_bytes(uint32_t place, const uint8_t *bytes, uint32_t count)
+{
+	for (; count != 0u; count--)
+		put_byte(place++, *bytes++);
 }
 
 /* ---- the screen (game/screen.h) ---- */

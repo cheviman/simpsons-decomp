@@ -695,7 +695,7 @@ void fat_goon_thrower_pick_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t x_speed_high = 0;
-	struct object *carried = OBJECT(0u);
+	struct object *carried = NULL;
 
 	object->timer = 0x40u;
 	if ((int8_t)(object->target_direction - 0x40u) < 0)
@@ -921,7 +921,7 @@ void fat_goon_descent_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	const struct descent_start *descent_start = NULL;
-	struct object *child = OBJECT(0u);
+	struct object *child = NULL;
 	uint16_t first_x = 0, x_speed = 0;
 
 	fat_goon_setup(object);

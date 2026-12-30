@@ -15,7 +15,7 @@
 void cleared_wave_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *child = OBJECT(0u);
+	struct object *child = NULL;
 
 	object->x = 0xE0u;
 	vector_spawn_child(object, &child, &slot_found, cleared_wave_child_1);
@@ -90,40 +90,40 @@ void enemy_waves_spawn(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t enemy_z = 0, flags = 0;
-	uint16_t spawn = 0;
-	struct object *enemy = OBJECT(0u);
+	const struct timed_spawn *spawn = NULL;
+	struct object *enemy = NULL;
 	uint16_t state = 0, enemy_x = 0, screen_y = 0, enemy_y = 0;
 
-	spawn = object->enemy_waves.spawns;
-	if (TIMED_SPAWN(spawn)->time == 0xFFu)
+	spawn = DATA_LIST(struct timed_spawn, object->enemy_waves.spawns);
+	if (spawn->time == 0xFFu)
 	{
 		object->state = 3u;
 		return;
 	}
-	while (TIMED_SPAWN(spawn)->time == object->enemy_waves.wave)
+	while (spawn->time == object->enemy_waves.wave)
 	{
-		if (TIMED_SPAWN(spawn)->players < ram.stage_player_count)
+		if (spawn->players < ram.stage_player_count)
 		{
-			flags = TIMED_SPAWN(spawn)->flags;
+			flags = spawn->flags;
 			vector_find_free_slot_by_flags(flags, &enemy, &slot_found);
 			if (slot_found)
 			{
-				state = ((TIMED_SPAWN(spawn)->state << 8) | TIMED_SPAWN(spawn)->type);
+				state = ((spawn->state << 8) | spawn->type);
 				enemy->parameter = state >> 8;
 				enemy->type = state;
-				enemy_x = TIMED_SPAWN(spawn)->x << 3;
+				enemy_x = spawn->x << 3;
 				enemy->x = enemy_x;
-				screen_y = TIMED_SPAWN(spawn)->y << 3;
+				screen_y = spawn->y << 3;
 				enemy_y = screen_y + ram.camera_y;
 				enemy->y = enemy_y;
-				enemy_z = TIMED_SPAWN(spawn)->z;
+				enemy_z = spawn->z;
 				enemy->z = enemy_z;
 				enemy->floor_z = enemy_z;
 			}
 		}
-		spawn += 8u;
+		spawn++;
+		object->enemy_waves.spawns += 8u;
 	}
-	object->enemy_waves.spawns = spawn;
 	object->state++;
 }
 

@@ -242,7 +242,7 @@ void chain_holder_setup(struct object *object)
 void chain_holder_put_out_chain(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *chain = OBJECT(0u);
+	struct object *chain = NULL;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -360,9 +360,10 @@ void dreamland_boss_chain_pop_end(struct object *object)
 void dreamland_boss_chain_setup(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *holder = NULL, *piece = OBJECT(0u), *previous_piece = NULL;
+	struct object *holder = NULL, *piece = NULL, *previous_piece = NULL;
 	uint8_t pieces_left = 0;
 	uint16_t previous_x = 0, previous_y = 0, z = 0, head_link = 0, last_head_link = 0;
+	const uint8_t *link_parameters = NULL;
 	struct object *target = NULL;
 	uint32_t type_halfword = 0, type_halfword_2 = 0;
 
@@ -456,19 +457,19 @@ void dreamland_boss_chain_setup(struct object *object)
 		pieces_left = ram.chain_pieces_left;
 		ram.chain_pieces_left = pieces_left - 1u;
 	} while (pieces_left != 1u);
-	piece = OBJECT(dreamland_boss_chain_link_parameters_ADDRESS);
+	link_parameters = dreamland_boss_chain_link_parameters;
 	previous_piece = object;
 	do
 	{
 		head_link = ram.chain_head_link;
 		previous_piece->dreamland_boss_chain.chain_head = head_link;
-		previous_piece->parameter = piece->flags;
-		piece = OBJECT(ADDRESS(piece) + 1u);
+		previous_piece->parameter = *link_parameters;
+		link_parameters++;
 		previous_piece = OBJECT(previous_piece->dreamland_boss_chain.next_link);
 	} while (ADDRESS(previous_piece) != ram.chain_head_link);
 	last_head_link = ram.chain_head_link;
 	previous_piece->dreamland_boss_chain.chain_head = last_head_link;
-	previous_piece->parameter = piece->flags;
+	previous_piece->parameter = *link_parameters;
 }
 
 /* Unused: does nothing. */
@@ -612,11 +613,12 @@ void dreamland_boss_chain_head_setup(struct object *object)
    given to the chain's base; FFFF goes back to the path's loop as many times as it says. */
 void dreamland_boss_chain_head_follow_path(struct object *object)
 {
+	const struct path_step *step = NULL;
 	uint8_t direction = 0, distance = 0;
-	uint16_t loop_path = 0, path_step = 0;
+	uint16_t loop_path = 0;
 	struct object *chain_base = NULL, *holder = NULL;
 	uint8_t path_wait = 0, path_loops = 0;
-	uint16_t step_address = 0, step_word = 0, loop_step_word = 0;
+	uint16_t step_word = 0, loop_step_word = 0;
 	uint32_t next_direction_halfword = 0, next_direction_halfword_2 = 0;
 
 	holder = OBJECT(object->target);
@@ -628,9 +630,8 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 			return;
 		object->dreamland_boss_chain_head.path_wait = 1u;
 	}
-	step_address = object->dreamland_boss_chain_head.path;
-	path_step = step_address + 2u;
-	step_word = (((uint8_t)PATH_STEP(step_address)->direction << 8) | PATH_STEP(step_address)->speed);
+	step = DATA_LIST(struct path_step, object->dreamland_boss_chain_head.path);
+	step_word = (((uint8_t)step->direction << 8) | step->speed);
 	direction = (uint8_t)(step_word >> 8);
 	distance = (uint8_t)step_word;
 	if (step_word != 0xFFFFu)
@@ -645,20 +646,21 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 		chain_base->dreamland_boss_chain.next_direction = (uint8_t)(next_direction_halfword >> 8);
 		chain_base->dreamland_boss_chain.next_distance = (uint8_t)next_direction_halfword;
 		chain_base->dreamland_boss_chain.queued_direction = direction;
-		object->dreamland_boss_chain_head.path = path_step;
+		object->dreamland_boss_chain_head.path += 2u;
 		return;
 	}
 	path_loops = object->dreamland_boss_chain_head.path_loops;
 	object->dreamland_boss_chain_head.path_loops = path_loops - 1u;
 	if (path_loops != 1u)
-		loop_path = (((uint8_t)PATH_STEP(path_step)->direction << 8) | PATH_STEP(path_step)->speed);
+		loop_path = (((uint8_t)step[1].direction << 8) | step[1].speed);
 	else
 	{
-		object->dreamland_boss_chain_head.path_loops = PATH_STEP(path_step + 0x4u)->direction;
-		loop_path = (((uint8_t)PATH_STEP(path_step + 0x2u)->direction << 8) | PATH_STEP(path_step + 0x2u)->speed);
+		object->dreamland_boss_chain_head.path_loops = step[3].direction;
+		loop_path = (((uint8_t)step[2].direction << 8) | step[2].speed);
 	}
-	path_step = loop_path + 2u;
-	loop_step_word = (((uint8_t)PATH_STEP(loop_path)->direction << 8) | PATH_STEP(loop_path)->speed);
+	object->dreamland_boss_chain_head.path = loop_path;
+	step = PATH_STEP(object->dreamland_boss_chain_head.path);
+	loop_step_word = (((uint8_t)step->direction << 8) | step->speed);
 	direction = (uint8_t)(loop_step_word >> 8);
 	distance = (uint8_t)loop_step_word;
 	ram.path_distance = distance;
@@ -671,7 +673,7 @@ void dreamland_boss_chain_head_follow_path(struct object *object)
 	chain_base->dreamland_boss_chain.next_direction = (uint8_t)(next_direction_halfword_2 >> 8);
 	chain_base->dreamland_boss_chain.next_distance = (uint8_t)next_direction_halfword_2;
 	chain_base->dreamland_boss_chain.queued_direction = direction;
-	object->dreamland_boss_chain_head.path = path_step;
+	object->dreamland_boss_chain_head.path += 2u;
 }
 
 /* Picks the head's next lash from object_1a_path_starts: its path, its wait, its time and when it

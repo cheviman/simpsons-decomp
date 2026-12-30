@@ -16,7 +16,7 @@
 void print_game_text(uint16_t text_number)
 {
 	uint8_t colour_byte = 0, text_offset = 0;
-	uint16_t text = 0;
+	const uint8_t *text = NULL;
 	uint8_t saved_window_bank = 0, text_entry_offset = 0;
 	uint8_t text_byte = 0;
 
@@ -29,15 +29,15 @@ void print_game_text(uint16_t text_number)
 	{
 		text_entry_offset = text_offset & 0x7Fu;
 		ram.window_bank = 0x12u;
-		text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
-		erase_text(DATA_LIST(uint8_t, text));
+		text = DATA_LIST(uint8_t, GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset));
+		erase_text(text);
 		ram.window_bank = saved_window_bank;
 		return;
 	}
 	text_entry_offset = text_offset & 0x7Fu;
 	ram.window_bank = 0x12u;
-	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
-	print_text(DATA_LIST(uint8_t, text), colour_byte);
+	text = DATA_LIST(uint8_t, GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset));
+	print_text(text, colour_byte);
 	ram.window_bank = saved_window_bank;
 }
 

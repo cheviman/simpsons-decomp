@@ -503,15 +503,14 @@ void flying_saxophone_bob_in(struct object *object)
 /* Bobs the flying flyer's height up and down by flying_saxophone_bob_down and flying_saxophone_bob_up. */
 void flying_saxophone_bob(struct object *object)
 {
-	uint8_t phase = 0;
-	const int8_t *heights = NULL;
+	uint8_t phase = 0, height = 0;
 
 	phase = object->flying_saxophone.bob_phase;
 	if ((phase & 0xE0u) != 0u)
-		heights = DATA_LIST(int8_t, flying_saxophone_bob_up_ADDRESS);
+		height = flying_saxophone_bob_up[phase & 0x1Fu];
 	else
-		heights = flying_saxophone_bob_down;
-	object->z_speed = (uint8_t)((uint8_t)((uint8_t)heights[phase & 0x1Fu] + 0x40u) - object->z) << 8;
+		height = (uint8_t)flying_saxophone_bob_down[phase & 0x1Fu];
+	object->z_speed = (uint8_t)((uint8_t)(height + 0x40u) - object->z) << 8;
 	object->flying_saxophone.bob_phase++;
 }
 
@@ -536,7 +535,7 @@ void flying_saxophone_choose_throw_wait(struct object *object)
 
 	roll = vector_next_random_byte(0u);
 	random_byte = (uint8_t)(roll >> 8);
-	object->timer = (uint8_t)(VELOCITY(flying_saxophone_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8);
+	object->timer = flying_saxophone_shot_waits[random_byte & 3u];
 }
 
 /* Sets the shot up with its animation by its state, thrown up with one of four x speeds at random. */

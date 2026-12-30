@@ -34,7 +34,7 @@ void bystander_start(struct object *object)
 	object->bystander.trigger_x = trigger_place;
 	bystander_animation_set = bystander->animations;
 	object->bystander.animations = bystander_animation_set;
-	object->animation = BYSTANDER_ANIMATION_SET(bystander_animation_set)->waiting;
+	object->animation = BYSTANDER_ANIMATION_SET(object->bystander.animations)->waiting;
 	object->timer = 0x40u;
 	object->state++;
 }

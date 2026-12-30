@@ -531,6 +531,14 @@ LEFTOVERS = {
             ("$offset = vector_direction_to_offset(object, $target, $near); $heading = ($offset & ~0xFFu) | $speed;",
              "uint8_t direction = 0; $offset = vector_direction_to_offset(object, $target, $near); "
              "direction = (uint8_t)($offset >> 8); $heading = (direction << 8) | $speed;", "", 2)],
+        # the unused dispatcher's table holds no code: whatever it reads there stops the game, and the address of the
+        # table is for nothing else
+        "unused_enemy_run_action_jump": [
+            ("invalid_jump(UNUSED_HANDLER_ADDRESS(action_handlers + (int8_t)action));", "invalid_jump(action);", "")],
+        # the frame gives each player the player's own block of the controls, by number
+        "read_controls": [
+            ("update_controls(PLAYER_INPUT(controls), player_switches(player));",
+             "update_controls(PLAYER_INPUT(ADDRESS(&ram.player_controls) + player * 4u), player_switches(player));", "")],
         # a page's step is 0, and 1 once it is drawn (test_open_page, which the page's first step alone calls; leaving the
         # page clears it): the other cases are the tables that follow the page's own in the program, which no step reaches
         # (two of them would read a setting's record no routine of these pages gives)
@@ -539,6 +547,43 @@ LEFTOVERS = {
                                     setting="setting = (uint16_t)leftover_y;"),
              "switch (ram.test_page_step) { case 0: test_options_open(&ignored16, &line_chosen); return; "
              "case 1: test_menu_update(&ignored16, &line_chosen); return; }", "")],
+        # every page's text, and the factory's, starts by saying where it goes: no caller's place reaches the screen
+        "test_open_page": [
+            ("test_print($colour, &tiles, &$text, &$chosen);",
+             "uint16_t place = 0; place = 0u; test_print($colour, &place, &$text, &$chosen);", "")],
+        "test_factory_setting_apply": [
+            ("test_print($colour, &tiles, &$text, &$chosen);",
+             "uint16_t place = 0; place = 0u; test_print($colour, &place, &$text, &$chosen);", "")],
+        # the hints' and the titles' placements each have their object: the caller's, a list of steps in X, is for none
+        "bonus_show_hints_1": [("OBJECT(default_object)", "NULL", "", 2)],
+        "bonus_show_hints_2": [("OBJECT(default_object)", "NULL", "", 2)],
+        "bonus_title_show": [
+            ("title_object = ADDRESS(bonus_put_placement(OBJECT(default_object), bonus_number)); "
+             "leftover_y = title_object; OBJECT(leftover_y)->flags = 0x80u;",
+             "struct object *title = NULL; title = bonus_put_placement(NULL, bonus_number); title->flags = 0x80u;", "")],
+        # a field of the object, given as it is
+        "bonus_2_intro_set_up": [
+            ("bonus_2_move_player($far, WORD_VARIABLE(ADDRESS(object)), 0xCu);",
+             "bonus_2_move_player($far, WORD_VARIABLE(ADDRESS(&object->x)), 0u);", ""),
+            ("bonus_2_move_player($far, WORD_VARIABLE(ADDRESS(object)), 0x16u);",
+             "bonus_2_move_player($far, WORD_VARIABLE(ADDRESS(&object->z)), 0u);", "")],
+        "bonus_2_move_player": [("player = WORD_VARIABLE(ADDRESS(player) + field_offset);", "", "")],
+        # places 1 and 6 are all that is asked for: the records are the table's from the first place's on
+        "high_scores_print_entries": [
+            ("sprite = SPRITE_ENTRY(0x2000u); ram.table_place = first_place;",
+             "struct high_score_record *score_record = NULL; struct byte_variable *initial_at = NULL; "
+             "sprite = SPRITE_ENTRY(MEMORY_SPRITES); score_record = AFTER(HIGH_SCORE_RECORD(ADDRESS(&ram.high_scores)), "
+             "(uint8_t)(first_place - 1u)); ram.table_place = first_place;", ""),
+            ("saved_entry = entry;", "", ""),
+            ("ram.table_characters_left = 3u; ram.sprite_text_x = 0xB8u;",
+             "ram.table_characters_left = 3u; ram.sprite_text_x = 0xB8u; "
+             "initial_at = BYTE_VARIABLE(ADDRESS(&score_record->initial_1));", ""),
+            ("letter_and_colour = BYTE_VARIABLE(entry)->value << 8; entry++;",
+             "letter_and_colour = initial_at->value << 8; initial_at = AFTER(initial_at, 1);", ""),
+            ("entry_icon = BYTE_VARIABLE(entry + 2u); digits_shifted = WORD_VARIABLE(entry)->value;",
+             "digits_shifted = score_record->score;", ""),
+            ("kept_icon = entry_icon->value;", "kept_icon = score_record->icon;", ""),
+            ("entry = saved_entry + 8u;", "score_record = AFTER(score_record, 1);", "")],
         "test_factory_setting_page": [
             (_OPTIONS_SWITCH.format(page="test_factory_setting_page_steps", back="return;", texts="&ignored16",
                                     chosen="&line_chosen", setting="setting = (uint16_t)leftover_y;"),
@@ -652,21 +697,27 @@ RECORDS = {"bytes": ("shape_column", "tile_block_picture", "name_entry_block", "
                # a page's menu follows its text: the address the game keeps of its lines, apart from the pointer that goes
                # through the text
                "test_open_page": [
-                   ("text = test_mode_texts[$number]; test_print($colour, &tiles, &text); "
+                   ("text = test_mode_texts[$number]; $tiles = 0u; test_print($colour, &$tiles, &text); "
                     "ram.test_menu_length = TEST_PAGE_MENU(text)->length; $place = text + 1u; "
                     "$address = ((TEST_PAGE_MENU($place)->length << 8) | (TEST_PAGE_MENU($place)->cursor_variable >> 8)); "
                     "ram.test_menu_cursor_variable = $address; ram.test_check_cursor = 0u; ram.test_menu_lines = $place + 2u;",
                     "uint16_t menu = 0, text_start = 0; menu = test_mode_texts[$number]; text_start = menu; "
-                    "text = text_start; test_print($colour, &tiles, &text); menu += text - text_start; "
-                    "ram.test_menu_length = TEST_PAGE_MENU(menu)->length; "
-                    "ram.test_menu_cursor_variable = TEST_PAGE_MENU(menu)->cursor_variable; ram.test_check_cursor = 0u; "
-                    "ram.test_menu_lines = menu + 3u;", "")]}}
+                    "text = text_start; $tiles = 0u; test_print($colour, &$tiles, &text); "
+                    "menu += text - text_start; ram.test_menu_length = TEST_TEXT_BYTE(text); ram.test_menu_cursor_variable = TEST_TEXT_BYTE_16(text + 1u); "
+                    "ram.test_check_cursor = 0u; ram.test_menu_lines = menu + 3u;", "")]}}
 # ... and the rest of its rules, a file to each part of the game (tools/record_rules/)
+# (a file may also have rules of LEFTOVERS' kind, "LEFTOVERS": they go after the ones above)
 for part in sorted(Path(__file__).with_name("record_rules").glob("*.py")):
-    rules = runpy.run_path(str(part))["FUNCTIONS"]
+    found = runpy.run_path(str(part))
+    rules = found["FUNCTIONS"]
     if set(rules) & set(RECORDS["functions"]):
         raise SystemExit(f"{part.name}: rules another file has: {', '.join(sorted(set(rules) & set(RECORDS['functions'])))}")
     RECORDS["functions"].update(rules)
+    RECORDS["bytes"] += found.get("BYTES", ())      # (and the structures a part reads as plain bytes)
+    for kind, some in found.get("LEFTOVERS", {}).items():
+        own = LEFTOVERS.setdefault(kind, {})
+        for name, more in some.items():
+            own[name] = [*own.get(name, []), *more] if kind == "functions" else more
 
 # What a routine leaves in Y for one it calls (decompiler/handed.py): a parameter of it. "names": how the value is called
 # where the routine has no better name

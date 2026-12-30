@@ -295,9 +295,8 @@ void burns_breakout_wait(struct object *shape)
 void burns_breakout_break_wall(struct object *shape)
 {
 	struct object *piece = NULL;
-	struct object *row_start = NULL;
 	uint8_t tiles_left = 0, rows_left = 0;
-	uint16_t piece_y = 0, raised_y = 0;
+	uint16_t piece_y = 0, raised_y = 0, tile = 0, row_start_tile = 0;
 
 	piece = OBJECT(shape->burns_breakout.piece);
 	if ((piece->animation_flags & 2u) == 0u)
@@ -305,21 +304,21 @@ void burns_breakout_break_wall(struct object *shape)
 	piece_y = piece->y;
 	raised_y = piece_y - 0x10u;
 	piece->y = raised_y;
-	piece = OBJECT(0x30ACu);
+	tile = 0x30ACu;
 	ram.wall_rows_left = 0x10u;
 	do
 	{
 		ram.wall_tiles_left = 0x20u;
-		row_start = piece;
+		row_start_tile = tile;
 		do
 		{
-			put_tile_colour(ADDRESS(piece), 0u);
-			put_tile(ADDRESS(piece), 0x10u);
-			piece = OBJECT(ADDRESS(piece) + 1u);
+			put_tile_colour(tile, 0u);
+			put_tile(tile, 0x10u);
+			tile++;
 			tiles_left = ram.wall_tiles_left;
 			ram.wall_tiles_left = tiles_left - 1u;
 		} while (tiles_left != 1u);
-		piece = OBJECT(ADDRESS(row_start) + 0x40u);
+		tile = row_start_tile + 0x40u;
 		rows_left = ram.wall_rows_left;
 		ram.wall_rows_left = rows_left - 1u;
 	} while (rows_left != 1u);

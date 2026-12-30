@@ -436,7 +436,7 @@ void car_doors_let_out_enemies(struct object *object)
 	uint32_t slot_found = 0;
 	uint8_t fewest_players = 0;
 	uint16_t spawn = 0;
-	struct object *lists = NULL;
+	struct object *child = NULL;
 
 	object->car_doors.spawned = 0u;
 	spawn = door_spawn_lists[(int8_t)(object->car_doors.spawn_list << 1) / 2];
@@ -449,7 +449,7 @@ void car_doors_let_out_enemies(struct object *object)
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->car_doors.spawned++;
-			vector_spawn_child(object, &lists, &slot_found, CHILD_OBJECT(spawn));
+			vector_spawn_child(object, &child, &slot_found, CHILD_OBJECT(spawn));
 		}
 		spawn += 8u;
 	}
@@ -545,7 +545,7 @@ void door_kind_12_open(struct object *object)
 void door_kind_12_let_out_enemies(struct object *object)
 {
 	object->door.spawned = 0u;
-	door_let_out_list(object, OBJECT(door_kind_12_enemy_lists_ADDRESS));
+	door_let_out_list(object, door_kind_12_enemy_lists);
 }
 
 /* When its frames run out, closes (animation 8B). */
@@ -611,7 +611,7 @@ void door_kind_10_finish(struct object *object)
 void door_kind_10_let_out_enemies(struct object *object)
 {
 	object->door.spawned = 0u;
-	door_let_out_list(object, OBJECT(door_kind_10_enemy_lists_ADDRESS));
+	door_let_out_list(object, door_kind_10_enemy_lists);
 }
 
 /* Sets the kind-0F door up from its setup record and its kind_0f_door_openings record: where it opens
@@ -660,19 +660,20 @@ void door_wait_for_animation(struct object *object)
 void door_kind_0f_let_out_enemies(struct object *object)
 {
 	object->door.spawned = 0u;
-	door_let_out_list(object, OBJECT(door_kind_0f_enemy_lists_ADDRESS));
+	door_let_out_list(object, door_kind_0f_enemy_lists);
 }
 
 /* Puts in the enemies of the door's list (U, by spawn_list) that the players in the game call for, and
    waits 16 frames for each (24 if none). */
-void door_let_out_list(struct object *object, struct object *lists)
+void door_let_out_list(struct object *object, const uint16_t *lists)
 {
+	struct object *child = NULL;
 	uint32_t slot_found = 0;
 	uint8_t fewest_players = 0;
 	uint16_t spawn = 0;
 	uint16_t first_spawn_record = 0;
 
-	first_spawn_record = DOOR_SPAWN_LIST(ADDRESS(lists) + (int8_t)(object->door.spawn_list << 1));
+	first_spawn_record = lists[(int8_t)(object->door.spawn_list << 1) / 2];
 	spawn = first_spawn_record + 1u;
 	fewest_players = DOOR_SPAWN(first_spawn_record)->players;
 	if (fewest_players == 0x7Fu)
@@ -686,7 +687,7 @@ void door_let_out_list(struct object *object, struct object *lists)
 		if (fewest_players < ram.stage_player_count)
 		{
 			object->door.spawned++;
-			vector_spawn_child(object, &lists, &slot_found, CHILD_OBJECT(spawn));
+			vector_spawn_child(object, &child, &slot_found, CHILD_OBJECT(spawn));
 		}
 		spawn += 8u;
 		fewest_players = DOOR_SPAWN(spawn)->players;

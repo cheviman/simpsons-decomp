@@ -16,9 +16,8 @@
    the jobs the queue holds, one at a time. */
 void boot(void)
 {
-	uint8_t job_argument = 0, job_kind = 0, palette_count = 0, screen_flip = 0, table_bytes_left = 0;
-	uint16_t cell_2 = 0, high_score_place = 0, queue_place = 0;
-	const uint8_t *default_entries = NULL;
+	uint8_t job_argument = 0, job_kind = 0, palette_count = 0, screen_flip = 0, entry = 0;
+	uint16_t cell_2 = 0;
 	struct queued_job *job_place = NULL;
 	uint16_t job_word = 0;
 
@@ -60,32 +59,16 @@ void boot(void)
 	clear_tile_layers();
 	ram.sprites_pending = 1u;
 	draw_boot_pattern();
-	queue_place = ADDRESS(&ram.job_queue);
 	ram.job_queue_write = ADDRESS(&ram.job_queue);
 	ram.job_queue_read = ADDRESS(&ram.job_queue);
-	do
-	{
-		QUEUED_JOB(queue_place)->job = 0xFFFFu;
-		queue_place += 2u;
-	} while (queue_place != ADDRESS(&ram.high_scores));
-	queue_place = ADDRESS(&ram.sound_queue);
+	for (entry = 0u; entry < 30u; entry++)
+		ELEMENT(ram.job_queue, entry) = 0xFFFFu;
 	ram.sound_queue_write = ADDRESS(&ram.sound_queue);
 	ram.sound_queue_read = ADDRESS(&ram.sound_queue);
-	do
-	{
-		QUEUED_SOUND(queue_place)->command = 0xFFFFu;
-		queue_place += 2u;
-	} while (queue_place != ADDRESS(&ram.job_queue_write));
-	high_score_place = ADDRESS(&ram.high_scores);
-	default_entries = default_high_scores;
-	table_bytes_left = 0x50u;
-	do
-	{
-		BYTE_VARIABLE(high_score_place)->value = *default_entries;
-		high_score_place++;
-		default_entries++;
-		table_bytes_left--;
-	} while (table_bytes_left != 0u);
+	for (entry = 0u; entry < 30u; entry++)
+		ELEMENT(ram.sound_queue, entry) = 0xFFFFu;
+	for (entry = 0u; entry < 80u; entry++)
+		ELEMENT(ram.high_scores, entry) = default_high_scores[entry];
 	clear_objects();
 	ram.window_bank = 0x2Fu;
 	eeprom_load_settings();

@@ -340,7 +340,7 @@ void stage_1_end_put_police_car(void)
 {
 	uint32_t slot_found = 0;
 	uint8_t list_number = 0;
-	struct object *car = OBJECT(0u), *car_part = OBJECT(0u);
+	struct object *car = NULL, *car_part = NULL;
 	uint16_t police_wait = 0;
 
 	police_wait = ram.scene_second_wait;
@@ -510,7 +510,7 @@ void stage_end_put_jumpers(void)
 			jumper->zoom_y = 0x30u;
 			jumper_number = ram.jumper_order;
 			jumper->parameter = jumper_number;
-			jumper->stage_end_jumper.jump_wait = (uint8_t)(EXIT_SPEED(stage_end_exit_speeds_ADDRESS + (int8_t)jumper_number - 0x4u)->x_speed >> 8);
+			jumper->stage_end_jumper.jump_wait = stage_end_exit_waits[(int8_t)jumper_number];
 			ram.jumper_order++;
 		}
 		ram.scene_player_bit = ram.scene_player_bit << 1;

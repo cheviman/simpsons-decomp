@@ -878,7 +878,7 @@ uint32_t krusty_balloon_throw(struct object *object, uint8_t side)
 {
 	uint32_t side_high_bit = 0, slot_found = 0;
 	uint8_t type = 0;
-	struct object *shot = OBJECT(0u);
+	struct object *shot = NULL;
 	uint16_t balloon_x = 0, balloon_y = 0, z = 0;
 
 	vector_find_free_slot(1u, &shot, &slot_found);

@@ -1134,7 +1134,7 @@ void goon_descent_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	const struct descent_start *descent_start = NULL;
-	struct object *balloon = OBJECT(0u);
+	struct object *balloon = NULL;
 	uint16_t start_x = 0, x_speed = 0;
 
 	vector_goon_setup(object);
@@ -2625,7 +2625,7 @@ void goon_bomb_run_in_stop(struct object *object)
 void goon_bomb_run_in_throw(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *ignored16 = OBJECT(0u);
+	struct object *ignored16 = NULL;
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;

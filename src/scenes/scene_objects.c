@@ -46,16 +46,15 @@ void blank_absent_player(uint16_t player_and_blank)
 	uint8_t colour = 0, tile = 0;
 	uint16_t place = 0;
 	uint8_t columns_left = 0, rows_left = 0;
-	uint16_t blank = 0, colour_at = 0;
+	const uint8_t *blank = NULL;
 
 	ram.blank_player = player_and_blank >> 8;
-	blank = absent_player_blanks[player_and_blank & 0x7Fu];
-	ram.blank_width = PLAYER_BLANK(blank)->width;
-	ram.blank_rows_left = PLAYER_BLANK(blank)->height;
-	colour_at = blank + 3u;
-	colour = PLAYER_BLANK(colour_at - 0x3u)->colour;
-	tile = PLAYER_BLANK(blank)->tile;
-	place = PLAYER_BLANK(colour_at + (int8_t)(ram.blank_player << 1) - 0x3u)->marge_place;
+	blank = DATA_LIST(uint8_t, absent_player_blanks[player_and_blank & 0x7Fu]);
+	ram.blank_width = *blank;
+	ram.blank_rows_left = blank[1];
+	colour = blank[3];
+	tile = blank[2];
+	place = data_word(blank + (int8_t)(ram.blank_player << 1) + 4);
 	do
 	{
 		ram.blank_columns_left = ram.blank_width;

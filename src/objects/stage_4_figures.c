@@ -464,7 +464,7 @@ void woman_in_green_carrier_setup(struct object *object)
 void woman_in_green_carrier_pick_up(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *child = OBJECT(0u);
+	struct object *child = NULL;
 
 	vector_spawn_child(object, &child, &slot_found, woman_in_green_carrier_pick_up_child);
 	if (slot_found == 0u)

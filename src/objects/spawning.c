@@ -32,10 +32,10 @@ void start_stage_objects(void)
    its flags), height and floor; spawns above the stage's difficulty are skipped. */
 void spawn_stage_objects(void)
 {
+	const struct spawn *record = NULL;
 	uint32_t slot_found = 0;
 	uint8_t enemy_speed = 0, spawn_flags = 0, spawn_height = 0;
-	uint16_t spawn = 0;
-	struct object *spawned = OBJECT(0u);
+	struct object *spawned = NULL;
 	uint16_t enemies_speed = 0, camera_position = 0, spawn_edge = 0, scroll_position = 0, spawn_place = 0, spawn_stage_x = 0, camera_offset = 0, spawn_screen_x = 0, placed_x = 0, left_side_x = 0, signed_steps = 0, height_pixels = 0, negated_height = 0, height_on_screen = 0, spawn_y = 0;
 
 	enemy_speed = enemy_speeds_by_rank[(int8_t)ram.rank];
@@ -52,71 +52,71 @@ void spawn_stage_objects(void)
 	}
 	for (;;)
 	{
-		spawn = ram.spawn_next;
-		if ((uint8_t)(SPAWN(spawn)->x >> 8) == 0xFFu)
+		record = SPAWN(ram.spawn_next);
+		if ((uint8_t)(record->x >> 8) == 0xFFu)
 			break;
 		if (ram.in_cemetery == 0u)
 		{
 			camera_position = ram.camera_x;
 			spawn_edge = camera_position + 0x150u;
-			if (spawn_edge < SPAWN(spawn)->x)
+			if (spawn_edge < record->x)
 				break;
 		}
 		else
 		{
 			scroll_position = ram.cemetery_scroll;
-			spawn_place = SPAWN(spawn)->x;
+			spawn_place = record->x;
 			if (scroll_position < spawn_place)
 				break;
-			if ((SPAWN(spawn)->flags & 0xCu) == 0u)
+			if ((record->flags & 0xCu) == 0u)
 			{
 				if (check_enemy_limit(0u))
 				{
-					ram.spawn_next = spawn + 8u;
+					ram.spawn_next += 8u;
 					continue;
 				}
 			}
 		}
-		if (ram.difficulty < SPAWN(spawn)->level)
+		if (ram.difficulty < record->level)
 		{
-			ram.spawn_next = spawn + 8u;
+			ram.spawn_next += 8u;
 			continue;
 		}
-		spawn_flags = SPAWN(spawn)->flags;
+		spawn_flags = record->flags;
 		take_free_object_for_spawn(spawn_flags, &spawned, &slot_found);
 		if (slot_found == 0u)
 		{
-			ram.spawn_next = spawn + 8u;
+			ram.spawn_next += 8u;
 			continue;
 		}
-		spawned->type = SPAWN(spawn)->kind;
+		spawned->type = record->kind;
 		ACROSS16(spawned->state, 0) = 0u;
-		spawned->parameter = SPAWN(spawn)->state;
-		spawn_stage_x = SPAWN(spawn)->x;
+		spawned->parameter = record->state;
+		spawn_stage_x = record->x;
 		camera_offset = spawn_stage_x - ram.camera_x;
 		spawn_screen_x = camera_offset + 0x40u;
 		spawned->x = spawn_screen_x;
-		if ((int8_t)SPAWN(spawn)->flags < 0)
+		if ((int8_t)record->flags < 0)
 		{
 			placed_x = spawned->x;
 			left_side_x = placed_x - 0x160u;
 			spawned->x = left_side_x;
 		}
 		spawned->x_fraction = 0u;
-		signed_steps = SPAWN(spawn)->y;
+		signed_steps = record->y;
 		height_pixels = (uint32_t)signed_steps << 3;
 		negated_height = -height_pixels;
 		height_on_screen = negated_height + ram.camera_y;
 		spawn_y = height_on_screen + 0x190u;
 		spawned->y = spawn_y;
 		spawned->y_fraction = 0u;
-		spawn_height = SPAWN(spawn)->depth;
+		spawn_height = record->depth;
 		spawned->z = spawn_height;
 		spawned->z_fraction = 0u;
 		spawned->floor_z = spawn_height;
 		spawned->carried = 0u;
 		spawned->blocked = 0u;
-		ram.spawn_next = spawn + 8u;
+		ram.spawn_next += 8u;
 	}
 }
 

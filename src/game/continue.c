@@ -68,9 +68,9 @@ void check_players_out(void)
    phase starts */
 void continue_screen(void)
 {
+	const struct player *player_record = NULL;
 	struct player_counters *countdown_address = NULL;
 	uint8_t player_number = 0, seconds = 0;
-	uint16_t player = 0;
 	struct player_values *player_vars = NULL;
 
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
@@ -85,7 +85,7 @@ void continue_screen(void)
 	}
 	ram.window_bank = 0x20u;
 	continue_draw();
-	player = player_records[(int8_t)(ram.continue_player << 1) / 2];
+	player_record = PLAYER(player_records[(int8_t)(ram.continue_player << 1) / 2]);
 	ram.continue_frames++;
 	if (ram.continue_frames == 0x3Cu)
 	{
@@ -98,11 +98,11 @@ void continue_screen(void)
 			{
 				if (player_vars->state == 3u)
 				{
-					player = player_records[(int8_t)(player_number << 1) / 2];
-					countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
+					player_record = PLAYER(player_records[(int8_t)(player_number << 1) / 2]);
+					countdown_address = PLAYER_COUNTERS(player_record->countdown);
 					countdown_address->seconds = 0u;
 					countdown_address->frames = 0u;
-					BYTE_VARIABLE(PLAYER(player)->credit_given)->value = 0u;
+					BYTE_VARIABLE(player_record->credit_given)->value = 0u;
 					player_vars->state = 4u;
 				}
 				player_vars = AFTER(player_vars, 1);
@@ -127,7 +127,7 @@ void continue_screen(void)
 		ram.continue_seconds_heard = ram.continue_seconds;
 		return;
 	}
-	countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
+	countdown_address = PLAYER_COUNTERS(player_record->countdown);
 	seconds = bcd_add8(0x99u, ram.continue_seconds);
 	if (seconds == 0x99u)
 	{
@@ -137,11 +137,11 @@ void continue_screen(void)
 		{
 			if (player_vars->state == 3u)
 			{
-				player = player_records[(int8_t)(player_number << 1) / 2];
-				countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
+				player_record = PLAYER(player_records[(int8_t)(player_number << 1) / 2]);
+				countdown_address = PLAYER_COUNTERS(player_record->countdown);
 				countdown_address->seconds = 0u;
 				countdown_address->frames = 0u;
-				BYTE_VARIABLE(PLAYER(player)->credit_given)->value = 0u;
+				BYTE_VARIABLE(player_record->credit_given)->value = 0u;
 				player_vars->state = 4u;
 			}
 			player_vars = AFTER(player_vars, 1);

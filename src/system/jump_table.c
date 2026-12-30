@@ -17,7 +17,7 @@
    again). */
 void object_take_special_hit(struct object *object)
 {
-	uint16_t hitter = 0;
+	struct object *attacker = NULL;
 	uint8_t state = 0;
 	uint8_t hitter_player_bits = 0;
 
@@ -27,13 +27,13 @@ void object_take_special_hit(struct object *object)
 		return;
 	if ((int8_t)object->state < 0)
 		return;
-	hitter = object->hit_by;
-	if ((int8_t)object->kind < 0 && OBJECT(hitter)->kind <= 3u)
+	attacker = OBJECT(object->hit_by);
+	if ((int8_t)object->kind < 0 && attacker->kind <= 3u)
 	{
-		OBJECT(hitter)->player.blow_landed++;
-		OBJECT(hitter)->player.object_hit = ADDRESS(object);
+		attacker->player.blow_landed++;
+		attacker->player.object_hit = ADDRESS(object);
 	}
-	hitter_player_bits = OBJECT(hitter)->shadow_player & 0x70u;
+	hitter_player_bits = attacker->shadow_player & 0x70u;
 	object->points = (object->points & 0x8Fu) | hitter_player_bits;
 	object->flags = 0x80u;
 	if (object->vitality != 0u)
@@ -340,7 +340,7 @@ void clear_child_objects(void)
 {
 	struct object *object_place = NULL;
 	struct sprite_entry *saved_sprites = NULL;
-	uint8_t object_words_left_was = 0, objects_left_was = 0;
+	uint8_t objects_left_was = 0;
 
 	object_place = OBJECT_NUMBER(8);
 	ram.cleared_objects_left = 6u;
@@ -348,19 +348,12 @@ void clear_child_objects(void)
 	{
 		if (object_place->flags != 1u)
 		{
-			ram.cleared_object_words_left = 0x30u;
 			saved_sprites = SPRITE_ENTRY(object_place->sprites);
-			do
-			{
-				WORD_VARIABLE(ADDRESS(object_place))->value = 0u;
-				object_place = OBJECT(ADDRESS(object_place) + 2u);
-				object_words_left_was = ram.cleared_object_words_left;
-				ram.cleared_object_words_left = object_words_left_was - 1u;
-			} while (object_words_left_was != 1u);
-			AFTER(object_place, -1)->sprites = ADDRESS(saved_sprites);
+			fill_words(ADDRESS(object_place), 0u, 0x30u);
+			ram.cleared_object_words_left = 0u;
+			object_place->sprites = ADDRESS(saved_sprites);
 		}
-		else
-			object_place = AFTER(object_place, 1);
+		object_place = AFTER(object_place, 1);
 		objects_left_was = ram.cleared_objects_left;
 		ram.cleared_objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
@@ -474,7 +467,7 @@ void vector_measure_target(struct object *object, struct object *target)
 }
 
 /* Unused: jumps to enemy_find_attack_range. */
-void unused_vector_enemy_find_attack_range(struct object *object, uint16_t range)
+void unused_vector_enemy_find_attack_range(struct object *object, const struct attack_range *range)
 {
 	uint32_t in_range = 0;
 	uint16_t ignored16 = 0;
@@ -1007,7 +1000,7 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 				ram.palette_request_kind = 8u;
 				hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
 				normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
-				request_palette_effect_in_slot(PALETTE_JOB(shade_job_2), normal);
+				request_palette_effect_in_slot(PALETTE_JOB(object->boss_shade.shade_job), normal);
 			}
 		}
 		return;
@@ -1042,7 +1035,7 @@ void boss_shade_by_vitality(struct object *object, uint16_t step_and_row)
 		ram.palette_request_kind = 8u;
 		hurt_row = hurt_effect_rows[(int8_t)(ram.shade_effect_row << 1) / 2];
 		normal = HURT_EFFECT_ROW(hurt_row + (int8_t)(ram.shade_new_level << 1))->normal;
-		request_palette_effect_in_slot(PALETTE_JOB(palette_job), normal);
+		request_palette_effect_in_slot(PALETTE_JOB(object->boss_shade.shade_job), normal);
 	}
 }
 

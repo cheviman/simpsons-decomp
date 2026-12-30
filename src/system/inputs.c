@@ -57,11 +57,11 @@ void add_coin(struct coin_slot *slot)
 }
 
 /* Reads the controls of a player (0 to 3) into their block at X, unless the attract runs. */
-void read_controls(uint16_t controls, uint8_t player)
+void read_controls(uint8_t player)
 {
 	if (ram.in_attract != 0u)
 		return;
-	update_controls(PLAYER_INPUT(controls), player_switches(player));
+	update_controls(PLAYER_INPUT(ADDRESS(&ram.player_controls) + player * 4u), player_switches(player));
 }
 
 /* Updates a player's controls block at X from their switches: this frame's, last frame's, the ones newly

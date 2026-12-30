@@ -585,7 +585,7 @@ void ninja_throw_start(struct object *object)
 void ninja_throw_release(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *star = OBJECT(0u);
+	struct object *star = NULL;
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;

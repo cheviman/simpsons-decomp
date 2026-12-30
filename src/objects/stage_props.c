@@ -55,7 +55,7 @@ void burger_eater_wait(void)
 void burger_eater_drop_food(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *food = OBJECT(0u);
+	struct object *food = NULL;
 
 	object->flags = 0x80u;
 	vector_spawn_child(object, &food, &slot_found, burger_eater_drop_food_child);
@@ -180,7 +180,7 @@ void krustyland_door_start(struct object *object)
 	object->krustyland_door.trigger_x = trigger_at_x;
 	door_release = krustyland_door->releases;
 	object->krustyland_door.release = door_release;
-	players = ((DOOR_RELEASE(door_release - 0x2u)->players << 8) | DOOR_RELEASE(door_release - 0x2u)->wait);
+	players = ((DOOR_RELEASE(object->krustyland_door.release - 0x2u)->players << 8) | DOOR_RELEASE(object->krustyland_door.release - 0x2u)->wait);
 	object->krustyland_door.released_object = players;
 	object->krustyland_door.list_ended = 0u;
 	object->state++;
@@ -200,7 +200,6 @@ void krustyland_door_open(struct object *object)
 	struct object *released_child = NULL;
 	uint32_t slot_found = 0;
 	uint8_t players_needed = 0, timer = 0;
-	uint16_t release = 0;
 	uint8_t timer_2 = 0;
 	uint16_t players = 0;
 
@@ -215,8 +214,7 @@ void krustyland_door_open(struct object *object)
 	}
 	vector_queue_sound(0x1400u);
 	object->animation = 0xA3u;
-	release = object->krustyland_door.release;
-	players = ((DOOR_RELEASE(release)->players << 8) | DOOR_RELEASE(release)->wait);
+	players = ((DOOR_RELEASE(object->krustyland_door.release)->players << 8) | DOOR_RELEASE(object->krustyland_door.release)->wait);
 	timer = (uint8_t)players;
 	players_needed = (uint8_t)(players >> 8);
 	if ((int16_t)players < 0)
@@ -226,8 +224,7 @@ void krustyland_door_open(struct object *object)
 		return;
 	}
 	object->timer = timer;
-	release += 2u;
-	object->krustyland_door.release = release;
+	object->krustyland_door.release += 2u;
 	if (players_needed < ram.player_count)
 		vector_spawn_child(object, &released_child, &slot_found, CHILD_OBJECT(object->krustyland_door.released_object));
 	object->state++;
@@ -270,7 +267,7 @@ void krustyland_door_closed(struct object *object)
 void caged_gorilla_leaper_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *parent = OBJECT(0u);
+	struct object *parent = NULL;
 
 	vector_object_setup(object, caged_gorilla_leaper_setup);
 	object->flags = 0x80u;
@@ -414,8 +411,7 @@ void poster_pair_start(struct object *object)
 	uint32_t slot_found = 0;
 	struct object *pair = NULL;
 
-	pair = OBJECT(poster_pair_setup_ADDRESS);
-	vector_object_setup(object, OBJECT_SETUP(ADDRESS(pair)));
+	vector_object_setup(object, poster_pair_setup);
 	object->flags = 0x80u;
 	object->state++;
 	if (object->parameter != 0u)

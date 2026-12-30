@@ -270,27 +270,27 @@ void gauge_draw_health(const struct gauge_player *gauge_player)
 /* Prints a BCD count in two big two-row digits in the player's colour (a 0 first is blank) */
 void gauge_print_count(const struct gauge_player *gauge_player, uint16_t tiles, uint8_t count)
 {
+	const struct big_digit *digit = NULL;
 	uint8_t digit_attribute = 0, tens_index = 0;
 	uint8_t player_colour = 0;
-	const struct big_digit *tens_record = NULL, *units_record = NULL;
 
 	player_colour = gauge_player_columns[(int8_t)(gauge_player->number << 1) / 2].colour;
 	tens_index = count & ~0xFu;
 	if (tens_index == 0u)
 		tens_index = 0xA0u;
-	tens_record = BIG_DIGIT(big_digits_ADDRESS + (tens_index >> 2));
-	digit_attribute = tens_record->attribute | player_colour;
+	digit = &big_digits[tens_index >> 4];
+	digit_attribute = digit->attribute | player_colour;
 	put_tile_colour(tiles, digit_attribute);
 	put_tile_colour(tiles + 0x40u, digit_attribute);
-	put_tile(tiles, tens_record->top);
-	put_tile(tiles + 0x40u, tens_record->bottom);
+	put_tile(tiles, digit->top);
+	put_tile(tiles + 0x40u, digit->bottom);
 	tiles++;
-	units_record = &big_digits[(uint8_t)((count & 0xFu) << 2) / 4];
-	digit_attribute = units_record->attribute | player_colour;
+	digit = &big_digits[count & 0xFu];
+	digit_attribute = digit->attribute | player_colour;
 	put_tile_colour(tiles, digit_attribute);
 	put_tile_colour(tiles + 0x40u, digit_attribute);
-	put_tile(tiles, units_record->top);
-	put_tile(tiles + 0x40u, units_record->bottom);
+	put_tile(tiles, digit->top);
+	put_tile(tiles + 0x40u, digit->bottom);
 }
 
 /* Draws the player's own picture (6 on) in its quarter */

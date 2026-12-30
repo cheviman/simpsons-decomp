@@ -15,8 +15,6 @@
    runs until it clears scene_running, then the stage plays; in the attract's demo it is skipped at once */
 void stage_opening(void)
 {
-	uint16_t routine_record = 0;
-
 	if (ram.in_attract != 0u)
 	{
 		ram.step_phase++;
@@ -26,40 +24,39 @@ void stage_opening(void)
 	}
 	ram.scene_running = 1u;
 	run_child_objects();
-	routine_record = scene_routines_ADDRESS + (int8_t)(ram.scene << 2);
-	ram.window_bank = SCENE_ROUTINE(routine_record)->bank;
-	switch ((uint16_t)(routine_record + 1u))
+	ram.window_bank = scene_routines[ram.scene].bank;
+	switch (ram.scene)
 	{
-	case scene_routines_ADDRESS + 0x1u:
+	case 0:
 		stage_1_events();
 		break;
-	case scene_routines_ADDRESS + 0x5u:
+	case 1:
 		stage_2_events();
 		break;
-	case scene_routines_ADDRESS + 0x9u:
-	case scene_routines_ADDRESS + 0x1Du:
-	case scene_routines_ADDRESS + 0x29u:
+	case 2:
+	case 7:
+	case 10:
 		scene_routine_nothing();
 		break;
-	case scene_routines_ADDRESS + 0xDu:
+	case 3:
 		stage_3_forest_events();
 		break;
-	case scene_routines_ADDRESS + 0x11u:
+	case 4:
 		stage_3_cemetery_events();
 		break;
-	case scene_routines_ADDRESS + 0x15u:
+	case 5:
 		stage_4_events();
 		break;
-	case scene_routines_ADDRESS + 0x19u:
+	case 6:
 		stage_5_events();
 		break;
-	case scene_routines_ADDRESS + 0x21u:
+	case 8:
 		stage_6_events();
 		break;
-	case scene_routines_ADDRESS + 0x25u:
+	case 9:
 		stage_7_events();
 		break;
-	case scene_routines_ADDRESS + 0x2Du:
+	case 11:
 		stage_8_events();
 		break;
 	}

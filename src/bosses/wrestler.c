@@ -211,7 +211,7 @@ void wrestler_entrance(struct object *object)
 void wrestler_put_in(struct object *object)
 {
 	uint32_t animation_high_bit = 0, slot_found = 0;
-	struct object *partner_object = OBJECT(0u);
+	struct object *partner_object = NULL;
 	uint16_t entrance_z = 0, partner_z = 0;
 
 	object->entrance_pending = 1u;

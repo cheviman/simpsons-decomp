@@ -22,13 +22,13 @@ void unused_enemy_run_action(struct object *object)
 	action = (uint8_t)(((object->action << 8) | object->action_step) >> 8);
 	ram.window_bank = unused_object_banks[(int8_t)action];
 	action <<= 1;
-	unused_enemy_run_action_jump(unused_object_handlers_ADDRESS, action);
+	unused_enemy_run_action_jump(action);
 }
 
 /* Unused: jumps to the action's handler through a table that holds no code, so it stops the game. */
-void unused_enemy_run_action_jump(uint16_t action_handlers, uint8_t action)
+void unused_enemy_run_action_jump(uint8_t action)
 {
-	invalid_jump(UNUSED_HANDLER_ADDRESS(action_handlers + (int8_t)action));
+	invalid_jump(action);
 }
 
 /* An enemy's thinking state: looks at its target (every 16 frames the nearest player again, or the one
@@ -172,9 +172,11 @@ void enemy_take_right_side(struct object *object, struct object *target_player)
    timer runs out, then one its behaviour picks. */
 void enemy_pick_action(struct object *object, struct object *target_player)
 {
+	const uint8_t *range_bytes = NULL;
 	uint32_t may_attack = 0;
 	uint8_t attack_chance = 0, choice = 0, roll = 0;
-	uint16_t range = 0, roll_word = 0;
+	uint16_t roll_word = 0;
+	const struct attack_range *range = NULL, *first_range = NULL;
 	uint8_t action_chance = 0, remaining_roll = 0;
 	uint16_t target_floor = 0, floor_difference = 0, floor_distance = 0, z = 0;
 
@@ -211,7 +213,8 @@ void enemy_pick_action(struct object *object, struct object *target_player)
 		enemy_go_on_moving(object);
 		return;
 	}
-	range = object->behaviour + 0x28u;
+	first_range = DATA_LIST(struct attack_range, object->behaviour + 0x28u);
+	range = first_range;
 	enemy_find_attack_range(object, &range, &roll_word, &may_attack);
 	attack_chance = (uint8_t)(roll_word >> 8);
 	if (may_attack == 0u)
@@ -228,11 +231,11 @@ void enemy_pick_action(struct object *object, struct object *target_player)
 	}
 	roll_word = enemy_random((uint8_t)roll_word);
 	roll = (uint8_t)(roll_word >> 8);
+	range_bytes = DATA_LIST(uint8_t, object->behaviour + 0x28u) + ((uint16_t)(range - first_range) * 0xCu);
 	choice = 4u;
-	range += 7u;
 	for (;;)
 	{
-		action_chance = BEHAVIOUR_CHANCE(range + (int8_t)choice);
+		action_chance = range_bytes[7u + choice];
 		remaining_roll = roll;
 		roll = remaining_roll - action_chance;
 		if (remaining_roll < action_chance)
@@ -244,8 +247,7 @@ void enemy_pick_action(struct object *object, struct object *target_player)
 			return;
 		}
 	}
-	range -= 4u;
-	object->action = BEHAVIOUR_ACTION(range + (int8_t)choice);
+	object->action = range_bytes[3u + choice];
 	object->state = 3u;
 	object->action_step = 0u;
 	object->x_speed = 0;

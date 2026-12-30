@@ -16,7 +16,7 @@ void goon_lift_setup(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	struct object *part = OBJECT(0u);
+	struct object *part = NULL;
 
 	vector_object_setup(object, goon_lift_object_setup);
 	object->flags = 4u;
@@ -31,7 +31,7 @@ void goon_lift_arrive(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
-	struct object *goon = OBJECT(0u);
+	struct object *goon = NULL;
 	uint16_t lift_x = 0;
 
 	lift_x = object->x;

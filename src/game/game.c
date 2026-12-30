@@ -152,9 +152,9 @@ void game_run_step(void)
    meanwhile */
 void end_game(void)
 {
+	struct player_values *values = NULL;
 	uint8_t players_left = 0;
-	uint16_t play_status = 0;
-	struct byte_variable *health_address = NULL;
+	struct byte_variable *status = NULL;
 
 	ram.mode_step = 0u;
 	ram.mode_phase = 0u;
@@ -163,18 +163,18 @@ void end_game(void)
 	ram.step_subphase = 0u;
 	ram.step_countdown = 0u;
 	ram.players_going_on = 0u;
-	play_status = ADDRESS(&ram.marge_play_status);
-	health_address = BYTE_VARIABLE(0x49D2u);
+	status = BYTE_VARIABLE(ADDRESS(&ram.marge_play_status));
+	values = PLAYER_VALUES(ADDRESS(&ram.player_variables));
 	players_left = 4u;
 	do
 	{
-		if (BYTE_VARIABLE(play_status)->value == 2u)
+		if (status->value == 2u)
 		{
-			health_address->value = 0x28u;
+			values->kept_life = 0x28u;
 			ram.players_going_on++;
 		}
-		play_status++;
-		health_address = AFTER(health_address, 8);
+		status = AFTER(status, 1);
+		values = AFTER(values, 1);
 		players_left--;
 	} while (players_left != 0u);
 	if (ram.players_going_on != 0u)

@@ -283,11 +283,12 @@ void bear_start(struct object *object)
 /* Puts in up to 11 cage parts from a child record, each at its offset */
 void bear_put_parts(struct object *object, const struct child_object *child_record)
 {
+	const struct cage_part_offset *offset = NULL;
 	uint32_t slot_found = 0;
 	uint16_t place = 0;
-	struct object *part = OBJECT(0u);
+	struct object *part = NULL;
 	uint8_t parts_left = 0;
-	uint16_t offset_record = 0, offset_dx = 0, offset_dy = 0, dz_at = 0, offset_dz = 0;
+	uint16_t offset_dx = 0, offset_dy = 0, offset_dz = 0;
 
 	do
 	{
@@ -296,21 +297,20 @@ void bear_put_parts(struct object *object, const struct child_object *child_reco
 		vector_spawn_child(object, &part, &slot_found, child_record);
 		if (slot_found)
 		{
-			offset_record = ram.cage_part_offsets;
-			offset_dx = CAGE_PART_OFFSET(offset_record)->dx;
+			offset = CAGE_PART_OFFSET(ram.cage_part_offsets);
+			offset_dx = offset->dx;
 			place = offset_dx + part->x;
 			part->x = place;
 			part->bear_part.rest_x = place;
-			offset_dy = CAGE_PART_OFFSET(offset_record)->dy;
+			offset_dy = offset->dy;
 			place = offset_dy + part->y;
 			part->y = place;
 			part->bear_part.rest_y = place;
-			dz_at = offset_record + 2u;
-			offset_dz = CAGE_PART_OFFSET(dz_at - 0x2u)->dz;
+			offset_dz = offset->dz;
 			place = offset_dz + part->z;
 			part->z = place;
 			part->bear_part.rest_height = place;
-			ram.cage_part_offsets = dz_at + 1u;
+			ram.cage_part_offsets += 3u;
 			part->enemy_class = -1;
 			part->entrance_pending = 0xFFu;
 			part->bear_part.number = ram.cage_part_number;
@@ -463,7 +463,6 @@ void bear_choose_target(struct object *object)
 	uint8_t roll = 0;
 	struct object *chosen_target = NULL;
 	uint8_t wait = 0;
-	uint16_t player_offset = 0;
 
 	wait = object->bear.wait;
 	object->bear.wait = wait - 1u;
@@ -475,8 +474,7 @@ void bear_choose_target(struct object *object)
 	roll = ram.random_number;
 	if ((roll & 8u) == 0u)
 	{
-		player_offset = (roll & 3u) * 0xC0u;
-		chosen_target = OBJECT(player_offset + ADDRESS(OBJECT_NUMBER(0)));
+		chosen_target = OBJECT_NUMBER((roll & 3u) * 2u);
 		if (chosen_target->flags == 0u)
 			chosen_target = vector_choose_nearest_player(object);
 		object->bear.chase_target = ADDRESS(chosen_target);

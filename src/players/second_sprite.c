@@ -359,7 +359,6 @@ void player_second_sprite_start_balloon(struct object *player)
 /* Keeps the balloon over its speaker until its time runs out */
 void player_second_sprite_balloon(struct object *player)
 {
-	uint16_t speaker_and_stride = 0;
 	struct object *team_partner = NULL;
 	struct object *speaker_object = NULL;
 	uint8_t heavy_object_presses = 0;
@@ -379,8 +378,7 @@ void player_second_sprite_balloon(struct object *player)
 		return;
 	}
 	team_partner = OBJECT(player->player.partner);
-	speaker_and_stride = (pair_balloon_players[(int8_t)((team_partner->kind << 2) + player->kind)] << 8) | 0xC0u;
-	speaker_object = OBJECT((uint32_t)(speaker_and_stride >> 8) * (uint8_t)speaker_and_stride + ADDRESS(OBJECT_NUMBER(0)));
+	speaker_object = OBJECT_NUMBER(2 * pair_balloon_players[(int8_t)((team_partner->kind << 2) + player->kind)]);
 	AFTER(player, 1)->x = speaker_object->x;
 	AFTER(player, 1)->y = speaker_object->y - 0x40u;
 	AFTER(player, 1)->z = speaker_object->z + 0x80u;

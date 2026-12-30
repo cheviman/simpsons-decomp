@@ -99,8 +99,7 @@ void moes_street_scenery_dropper_start(struct object *object)
 	uint16_t floor_cell = 0, floor_start = 0;
 	uint16_t old_x = 0, new_x = 0;
 
-	floor_start = moes_street_scenery_dropper_setup_ADDRESS;
-	vector_object_setup(object, OBJECT_SETUP(floor_start));
+	vector_object_setup(object, moes_street_scenery_dropper_setup);
 	object->flags = 0x80u;
 	old_x = object->x;
 	new_x = old_x + 0x10u;

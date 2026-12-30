@@ -20,7 +20,7 @@ void run_frame(void)
 {
 	uint32_t coin_dropped = 0;
 	uint8_t output = 0;
-	uint16_t controls = 0, queue_place = 0, slot = 0;
+	uint16_t queue_place = 0;
 	uint16_t sound_command = 0, kept_layer_a_x = 0, kept_layer_a_y = 0, kept_layer_b_x = 0, kept_layer_b_y = 0, camera_x_low = 0, camera_y_low = 0, cemetery_scroll_low = 0;
 
 	ram.coins_inserted = 0u;
@@ -76,30 +76,18 @@ void run_frame(void)
 		}
 		coin_dropped = coin_inserted(1u);
 		if (coin_dropped)
-		{
-			slot = ADDRESS(&ram.slot_credits);
-			add_coin(COIN_SLOT(slot));
-		}
+			add_coin(COIN_SLOT(ADDRESS(&ram.slot_credits)));
 		coin_dropped = coin_inserted(2u);
 		if (coin_dropped)
-		{
-			slot = ADDRESS(&ram.slot_2_credits);
-			add_coin(COIN_SLOT(slot));
-		}
+			add_coin(COIN_SLOT(ADDRESS(&ram.slot_2_credits)));
 		if (ram.four_coin_slots != 0u)
 		{
 			coin_dropped = coin_inserted(4u);
 			if (coin_dropped)
-			{
-				slot = ADDRESS(&ram.slot_3_credits);
-				add_coin(COIN_SLOT(slot));
-			}
+				add_coin(COIN_SLOT(ADDRESS(&ram.slot_3_credits)));
 			coin_dropped = coin_inserted(8u);
 			if (coin_dropped)
-			{
-				slot = ADDRESS(&ram.slot_4_credits);
-				add_coin(COIN_SLOT(slot));
-			}
+				add_coin(COIN_SLOT(ADDRESS(&ram.slot_4_credits)));
 		}
 		if (test_switch_held())
 		{
@@ -115,7 +103,7 @@ void run_frame(void)
 	queue_place = ram.sound_queue_read;
 	if (queue_place != ram.sound_queue_write)
 	{
-		sound_command = QUEUED_SOUND(queue_place)->command;
+		sound_command = QUEUED_SOUND(ram.sound_queue_read)->command;
 		queue_place += 2u;
 		send_sound_command(sound_command);
 		if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
@@ -127,13 +115,10 @@ void run_frame(void)
 	ram.frame_count++;
 	ram.frame_busy = 1u;
 	run_palette_jobs();
-	read_controls(ADDRESS(&ram.player_controls), 0u);
-	controls = ADDRESS(&ram.player_controls) + 0x4u;
-	read_controls(controls, 1u);
-	controls = ADDRESS(&ram.player_controls) + 0x8u;
-	read_controls(controls, 2u);
-	controls = ADDRESS(&ram.player_controls) + 0xCu;
-	read_controls(controls, 3u);
+	read_controls(0u);
+	read_controls(1u);
+	read_controls(2u);
+	read_controls(3u);
 	scroll_layer_a((ram.layer_a_scroll_x - 0x5Au) & 0x1FFu, (ram.layer_a_scroll_y - 0x10u) & 0xFFu);
 	scroll_layer_b((ram.layer_b_scroll_x - 0x5Au) & 0x1FFu, (ram.layer_b_scroll_y - 0x10u) & 0xFFu);
 	kept_layer_a_x = ram.layer_a_scroll_x;

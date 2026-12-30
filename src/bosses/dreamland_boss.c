@@ -1451,7 +1451,7 @@ void dreamland_boss_spit_start(struct object *object)
 void dreamland_boss_spit_ball(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *ignored16 = OBJECT(0u);
+	struct object *ignored16 = NULL;
 
 	if ((object->animation_flags & 2u) == 0u)
 	{
@@ -1839,7 +1839,7 @@ void dreamland_boss_wobble_wait(struct object *object)
 void dreamland_boss_put_out_chain(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *object_2 = OBJECT(0u);
+	struct object *object_2 = NULL;
 
 	vector_spawn_child(object, &object_2, &slot_found, dreamland_boss_put_out_chain_child);
 	if (slot_found)

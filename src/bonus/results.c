@@ -463,9 +463,8 @@ void bonus_show_player_portraits(void)
 void bonus_results_type_text(struct object *box)
 {
 	uint8_t points = 0;
-	uint16_t text = 0;
 	uint8_t text_wait_2 = 0, text_byte = 0;
-	uint16_t character_place = 0, cursor_move = 0, tile_place = 0;
+	uint16_t cursor_move = 0, tile_place = 0;
 
 	if ((int8_t)box->bonus_results.text_wait >= 0)
 	{
@@ -475,9 +474,7 @@ void bonus_results_type_text(struct object *box)
 			return;
 		for (;;)
 		{
-			character_place = box->bonus_results.text;
-			text = character_place + 1u;
-			text_byte = SCRIPT_OPERAND(character_place);
+			text_byte = SCRIPT_OPERAND(box->bonus_results.text);
 			if (text_byte == 0u)
 			{
 				box->bonus_results.text_wait = 0xFFu;
@@ -485,11 +482,11 @@ void bonus_results_type_text(struct object *box)
 			}
 			if (text_byte != 0x24u)
 				break;
-			cursor_move = SCRIPT_OPERAND_16(text);
-			box->bonus_results.text = text + 2u;
+			cursor_move = SCRIPT_OPERAND_16(box->bonus_results.text + 1u);
+			box->bonus_results.text += 3u;
 			box->bonus_results.text_cursor += cursor_move;
 		}
-		box->bonus_results.text = text;
+		box->bonus_results.text++;
 		if (text_byte == 0x25u)
 		{
 			points = ram.results_number;
@@ -578,8 +575,9 @@ void bonus_first_player_in_game(uint16_t *p_first_player, uint32_t *p_no_player)
 /* The bonuses' results: draws a player's box of tiles under its sign (taller for a player in the game). */
 void bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look)
 {
-	uint8_t colour = 0, rows = 0, rows_left = 0;
-	uint16_t box_tiles = 0, tiles = 0;
+	uint8_t colour = 0, rows = 0, rows_left = 0, column = 0;
+	uint16_t tiles = 0;
+	const uint8_t *box_tiles = NULL;
 	uint16_t box_start = 0;
 	uint16_t screen_x = 0, tile_column = 0;
 
@@ -593,12 +591,13 @@ void bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look)
 	if ((uint8_t)AFTER(box, -14)->type == 0u)
 		rows = 4u;
 	rows_left = rows;
-	box_tiles = bonus_result_box_tiles_ADDRESS;
+	box_tiles = bonus_result_box_tiles;
 	box_start = tiles;
 	do
 	{
-		copy_tiles(tiles, box_tiles, 8u);
-		box_tiles += 8u;
+		for (column = 0u; column < 8u; column++)
+			put_tile(tiles + column, box_tiles[column]);
+		box_tiles += 8;
 		tiles += 0x40u;
 		rows_left--;
 	} while (rows_left != 0u);

@@ -232,7 +232,7 @@ struct object *stage_7_scene_put_link(uint16_t new_object, uint8_t record_number
 uint16_t stage_7_scene_new_object(void)
 {
 	uint32_t slot_found = 0;
-	struct object *free_slot = OBJECT(0u);
+	struct object *free_slot = NULL;
 
 	vector_find_free_slot(0u, &free_slot, &slot_found);
 	if (slot_found == 0u)

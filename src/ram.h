@@ -16,7 +16,6 @@
 /* the program's data the code reads by name, which the game loads from its assets (src/table.c) */
 extern const void *bonus_intro_sounds_data;
 #define bonus_intro_sounds ((const uint16_t *)bonus_intro_sounds_data)
-#define bonus_1_player_records_ADDRESS 0x7BC8u    /* 021BC8: bank 10 */
 extern const void *bonus_1_player_records_data;
 #define bonus_1_player_records ((const uint16_t *)bonus_1_player_records_data)
 extern const void *unused_effect_78_commands_data;
@@ -54,7 +53,6 @@ extern const void *wrestler_speeds_by_rank_data;
 #define wrestler_speeds_by_rank ((const uint8_t *)wrestler_speeds_by_rank_data)
 extern const void *player_score_addresses_data;
 #define player_score_addresses ((const uint16_t *)player_score_addresses_data)
-#define name_entry_player_records_ADDRESS 0x7532u    /* 023532: bank 11 */
 extern const void *name_entry_player_records_data;
 #define name_entry_player_records ((const uint16_t *)name_entry_player_records_data)
 extern const void *name_entry_cursor_zooms_data;
@@ -81,7 +79,6 @@ extern const void *stage_7_boss_gauge_piece_health_by_players_data;
 #define stage_7_boss_gauge_piece_health_by_players ((const uint8_t *)stage_7_boss_gauge_piece_health_by_players_data)
 extern const void *stage_7_boss_animations_data;
 #define stage_7_boss_animations ((const uint16_t *)stage_7_boss_animations_data)
-#define stage_7_boss_charge_waits_by_players_ADDRESS 0x7A99u    /* 023A99: bank 11 */
 extern const void *stage_7_boss_charge_waits_by_players_data;
 #define stage_7_boss_charge_waits_by_players ((const uint16_t *)stage_7_boss_charge_waits_by_players_data)
 extern const void *stage_7_boss_quick_attack_chances_by_players_data;
@@ -239,7 +236,6 @@ extern const void *cloud_devil_start_x_data;
 #define cloud_devil_start_x ((const uint16_t *)cloud_devil_start_x_data)
 extern const void *cloud_devil_hurt_shakes_data;
 #define cloud_devil_hurt_shakes ((const uint8_t *)cloud_devil_hurt_shakes_data)
-#define cloud_devil_bob_up_ADDRESS 0x7DDCu    /* 031DDC: bank 18 */
 extern const void *cloud_devil_bob_up_data;
 #define cloud_devil_bob_up ((const uint8_t *)cloud_devil_bob_up_data)
 extern const void *cloud_devil_bob_down_data;
@@ -282,7 +278,6 @@ extern const void *flying_saxophone_single_shots_data;
 #define flying_saxophone_single_shots ((const uint16_t *)flying_saxophone_single_shots_data)
 extern const void *flying_saxophone_hurt_shakes_data;
 #define flying_saxophone_hurt_shakes ((const uint8_t *)flying_saxophone_hurt_shakes_data)
-#define flying_saxophone_bob_up_ADDRESS 0x7F11u    /* 033F11: bank 19 */
 extern const void *flying_saxophone_bob_up_data;
 #define flying_saxophone_bob_up ((const uint8_t *)flying_saxophone_bob_up_data)
 extern const void *flying_saxophone_bob_down_data;
@@ -631,22 +626,13 @@ extern const void *reset_vector_data;
 #define palette_jobs 0x3C00u
 
 /* data of the program symbols.txt and the assets label (their CPU addresses) */
-#define bonus_hint_blink_steps_ADDRESS 0x7BB6u    /* 021BB6 */
-#define bonus_title_steps_ADDRESS 0x7BBEu    /* 021BBE */
 #define bonus_result_text_ADDRESS 0x7DBCu    /* 021DBC */
 #define bonus_result_player_text_ADDRESS 0x7DCFu    /* 021DCF */
 #define bonus_result_absent_text_ADDRESS 0x7DE3u    /* 021DE3 */
-#define bonus_result_box_tiles_ADDRESS 0x7DF1u    /* 021DF1 */
 #define krusty_balloon_knocked_up_actions_ADDRESS 0x7C78u    /* 027C78 */
 #define krusty_balloon_volley_actions_ADDRESS 0x7C8Eu    /* 027C8E */
-#define poster_pair_setup_ADDRESS 0x7E61u    /* 02BE61 */
-#define moes_street_scenery_dropper_setup_ADDRESS 0x7BECu    /* 02DBEC */
-#define dreamland_boss_chain_link_parameters_ADDRESS 0x798Eu    /* 03598E */
 #define object_1a_path_ADDRESS 0x79F3u    /* 0359F3 */
 #define object_1a_dive_path_ADDRESS 0x7D72u    /* 035D72 */
-#define door_kind_12_enemy_lists_ADDRESS 0x6498u    /* 036498 */
-#define door_kind_10_enemy_lists_ADDRESS 0x650Au    /* 03650A */
-#define door_kind_0f_enemy_lists_ADDRESS 0x655Du    /* 03655D */
 #define player_state_handlers_ADDRESS 0x7D51u    /* 039D51 */
 #define carry_offsets_picking_up_ADDRESS 0x7DD9u    /* 039DD9 */
 #define player_use_held_by_kind_ADDRESS 0x7DE1u    /* 039DE1 */
@@ -658,8 +644,6 @@ extern const void *reset_vector_data;
 #define carry_offsets_walking_ADDRESS 0x7E55u    /* 039E55 */
 #define team_moves_by_characters_ADDRESS 0x7EA9u    /* 039EA9 */
 #define team_walk_velocities_ADDRESS 0x7F5Du    /* 039F5D */
-#define story_player_place_offsets_ADDRESS 0x705Cu    /* 03F05C */
-#define story_scene_settings_ADDRESS 0x7EDCu    /* 03FEDC */
 #define test_menu_page_steps_ADDRESS 0x6047u    /* 05E047 */
 #define test_rom_check_page_steps_ADDRESS 0x60A1u    /* 05E0A1 */
 #define test_screen_check_page_steps_ADDRESS 0x60C9u    /* 05E0C9 */
@@ -671,7 +655,6 @@ extern const void *reset_vector_data;
 #define test_choose_setting_steps_ADDRESS 0x642Bu    /* 05E42B */
 #define test_factory_setting_page_steps_ADDRESS 0x646Du    /* 05E46D */
 #define boot_table_ADDRESS 0x71E0u    /* 05F1E0 */
-#define test_pages_ADDRESS 0x7580u    /* 05F580 */
 #define eeprom_unlock_bits_ADDRESS 0x7C7Cu    /* 05FC7C */
 #define eeprom_write_bits_ADDRESS 0x7C9Au    /* 05FC9A */
 #define eeprom_deselect_bits_ADDRESS 0x7CC7u    /* 05FCC7 */
@@ -681,7 +664,6 @@ extern const void *reset_vector_data;
 #define eeprom_receive_bits_ADDRESS 0x7D23u    /* 05FD23 */
 #define fixed_program_start_ADDRESS 0x8000u    /* 078000 */
 #define check_result_texts_ADDRESS 0xE41Bu    /* 07E41B */
-#define unused_object_handlers_ADDRESS 0xF65Fu    /* 07F65F */
 
 /* numbers the code uses, by name (symbols.txt constant lines) */
 #define JOYSTICK_LEFT 0x1u
@@ -6990,17 +6972,14 @@ extern const void *object_12_placements_data;
 #define object_12_placements ((const struct placement *)(object_12_placements_data))
 extern const void *unused_player_kind_list_data;
 #define unused_player_kind_list ((const struct player_kind *)(unused_player_kind_list_data))
-#define stage_end_exit_speeds_ADDRESS 0x7966u    /* 025966 */
 extern const void *stage_end_exit_speeds_data;
 #define stage_end_exit_speeds ((const struct exit_speed *)(stage_end_exit_speeds_data))
 extern const void *stage_slots_data;
 #define stage_slots ((const struct stage_slot *)(stage_slots_data))
 extern const void *screen_shake_steps_data;
 #define screen_shake_steps ((const struct shake_step *)(screen_shake_steps_data))
-#define layer_scrolls_ADDRESS 0x7A3Bu    /* 027A3B */
 extern const void *layer_scrolls_data;
 #define layer_scrolls ((const struct layer_scroll *)(layer_scrolls_data))
-#define stage_3_part_2_layer_offsets_ADDRESS 0x7A5Bu    /* 027A5B */
 extern const void *stage_3_part_2_layer_offsets_data;
 #define stage_3_part_2_layer_offsets ((const struct layer_offset_step *)(stage_3_part_2_layer_offsets_data))
 extern const void *krusty_balloon_hit_boxes_data;
@@ -7071,7 +7050,6 @@ extern const void *dreamland_obstacle_drops_data;
 #define dreamland_obstacle_drops ((const struct obstacle_drop *)(dreamland_obstacle_drops_data))
 extern const void *looping_scenery_moves_data;
 #define looping_scenery_moves ((const struct looping_scenery_move *)(looping_scenery_moves_data))
-#define food_moves_ADDRESS 0x7AA4u    /* 02FAA4 */
 extern const void *food_moves_data;
 #define food_moves ((const struct food_move *)(food_moves_data))
 extern const void *bystanders_data;
@@ -7104,7 +7082,6 @@ extern const void *knight_entrances_data;
 #define knight_entrances ((const struct knight_entrance *)(knight_entrances_data))
 extern const void *knight_entrance_styles_data;
 #define knight_entrance_styles ((const struct knight_entrance_style *)(knight_entrance_styles_data))
-#define cloud_devil_slow_velocities_ADDRESS 0x7E20u    /* 031E20 */
 extern const void *cloud_devil_slow_velocities_data;
 #define cloud_devil_slow_velocities ((const struct velocity *)(cloud_devil_slow_velocities_data))
 extern const void *cloud_devil_fast_velocities_data;
@@ -7117,14 +7094,12 @@ extern const void *stage_7_objects_jump_table_spare_slot_data;
 #define stage_7_objects_jump_table_spare_slot ((const struct vector *)(stage_7_objects_jump_table_spare_slot_data))
 extern const void *robot_pieces_data;
 #define robot_pieces ((const struct robot_piece *)(robot_pieces_data))
-#define robot_piece_children_ADDRESS 0x7CC8u    /* 033CC8 */
 extern const void *robot_piece_children_data;
 #define robot_piece_children ((const struct child_object *)(robot_piece_children_data))
 extern const void *channel_6_scenery_parts_data;
 #define channel_6_scenery_parts ((const struct channel_6_scenery_part *)(channel_6_scenery_parts_data))
 extern const void *kind_b7_entrances_data;
 #define kind_b7_entrances ((const struct timed_step *)(kind_b7_entrances_data))
-#define flying_saxophone_velocities_ADDRESS 0x7F55u    /* 033F55 */
 extern const void *flying_saxophone_velocities_data;
 #define flying_saxophone_velocities ((const struct velocity *)(flying_saxophone_velocities_data))
 extern const void *dreamland_jump_table_spare_slots_data;
@@ -7177,7 +7152,6 @@ extern const void *gauge_step_tiles_data;
 #define gauge_step_tiles ((const struct gauge_step *)(gauge_step_tiles_data))
 extern const void *gauge_player_columns_data;
 #define gauge_player_columns ((const struct gauge_column *)(gauge_player_columns_data))
-#define big_digits_ADDRESS 0x774Eu    /* 04174E */
 extern const void *big_digits_data;
 #define big_digits ((const struct big_digit *)(big_digits_data))
 #define test_mode_palettes_ADDRESS 0x7B6Cu    /* 05FB6C */
@@ -7199,12 +7173,10 @@ extern const void *score_additions_data;
 #define score_additions ((const struct score_addition *)(score_additions_data))
 extern const void *shadow_sprites_data;
 #define shadow_sprites ((const struct shadow_sprite *)(shadow_sprites_data))
-#define animation_sets_ADDRESS 0xE591u    /* 07E591 */
 extern const void *animation_sets_data;
 #define animation_sets ((const struct animation_set *)(animation_sets_data))
 extern const void *animation_sets_high_data;
 #define animation_sets_high ((const struct animation_set *)(animation_sets_high_data))
-#define scene_routines_ADDRESS 0xE7D3u    /* 07E7D3 */
 extern const void *scene_routines_data;
 #define scene_routines ((const struct scene_routine *)(scene_routines_data))
 extern const void *player_variable_records_data;
@@ -7224,6 +7196,8 @@ extern const void *goon_setup_data;
 #define OBJECT_ADDRESS(n) (0x4A40u + (n) * 0x60u)    /* the 33 of them, from 0 */
 
 /* the program's data the game loads by name: records, one or from it on */
+extern const void *bonus_result_box_tiles_data;
+#define bonus_result_box_tiles ((const uint8_t *)bonus_result_box_tiles_data)
 extern const void *stage_7_boss_order_throw_child_data;
 #define stage_7_boss_order_throw_child ((const struct child_object *)stage_7_boss_order_throw_child_data)
 extern const void *stage_5_scroll_parts_data;
@@ -7396,6 +7370,8 @@ extern const void *prop_setup_data;
 #define prop_setup ((const struct object_setup *)prop_setup_data)
 extern const void *poster_setup_data;
 #define poster_setup ((const struct object_setup *)poster_setup_data)
+extern const void *poster_pair_setup_data;
+#define poster_pair_setup ((const struct object_setup *)poster_pair_setup_data)
 extern const void *poster_pair_child_data;
 #define poster_pair_child ((const struct child_object *)poster_pair_child_data)
 extern const void *bleeding_gums_murphy_setup_data;
@@ -7442,6 +7418,8 @@ extern const void *cemetery_obstacle_setup_data;
 #define cemetery_obstacle_setup ((const struct object_setup *)cemetery_obstacle_setup_data)
 extern const void *moes_street_scenery_riser_setup_data;
 #define moes_street_scenery_riser_setup ((const struct object_setup *)moes_street_scenery_riser_setup_data)
+extern const void *moes_street_scenery_dropper_setup_data;
+#define moes_street_scenery_dropper_setup ((const struct object_setup *)moes_street_scenery_dropper_setup_data)
 extern const void *police_car_door_setup_data;
 #define police_car_door_setup ((const struct object_setup *)police_car_door_setup_data)
 extern const void *carried_obstacle_setup_data;
@@ -7770,6 +7748,8 @@ extern const void *chain_holder_object_setup_data;
 #define chain_holder_object_setup ((const struct object_setup *)chain_holder_object_setup_data)
 extern const void *dreamland_boss_chain_object_setup_data;
 #define dreamland_boss_chain_object_setup ((const struct object_setup *)dreamland_boss_chain_object_setup_data)
+extern const void *dreamland_boss_chain_link_parameters_data;
+#define dreamland_boss_chain_link_parameters ((const uint8_t *)dreamland_boss_chain_link_parameters_data)
 extern const void *dreamland_boss_chain_head_object_setup_data;
 #define dreamland_boss_chain_head_object_setup ((const struct object_setup *)dreamland_boss_chain_head_object_setup_data)
 extern const void *kid_in_sunglasses_setup_data;
@@ -7778,10 +7758,16 @@ extern const void *car_doors_setup_data;
 #define car_doors_setup ((const struct object_setup *)car_doors_setup_data)
 extern const void *door_kind_12_setup_data;
 #define door_kind_12_setup ((const struct object_setup *)door_kind_12_setup_data)
+extern const void *door_kind_12_enemy_lists_data;
+#define door_kind_12_enemy_lists ((const uint16_t *)door_kind_12_enemy_lists_data)
 extern const void *door_kind_10_setup_data;
 #define door_kind_10_setup ((const struct object_setup *)door_kind_10_setup_data)
+extern const void *door_kind_10_enemy_lists_data;
+#define door_kind_10_enemy_lists ((const uint16_t *)door_kind_10_enemy_lists_data)
 extern const void *door_kind_0f_setup_data;
 #define door_kind_0f_setup ((const struct object_setup *)door_kind_0f_setup_data)
+extern const void *door_kind_0f_enemy_lists_data;
+#define door_kind_0f_enemy_lists ((const uint16_t *)door_kind_0f_enemy_lists_data)
 extern const void *player_jump_attack_settings_data;
 #define player_jump_attack_settings ((const uint16_t *)player_jump_attack_settings_data)
 extern const void *stage_8_boss_speak_child_data;
@@ -7864,6 +7850,10 @@ extern const void *marge_cloud_beaten_vitality_data;
 #define marge_cloud_beaten_vitality ((const uint8_t *)marge_cloud_beaten_vitality_data)
 extern const void *player_line_up_orders_data;
 #define player_line_up_orders ((const uint8_t *)player_line_up_orders_data)
+extern const void *story_player_place_offsets_data;
+#define story_player_place_offsets ((const struct story_player_offset *)story_player_place_offsets_data)
+extern const void *story_scene_settings_data;
+#define story_scene_settings ((const uint8_t *)story_scene_settings_data)
 extern const void *attract_opening_picture_data;
 #define attract_opening_picture ((const struct attract_picture *)attract_opening_picture_data)
 extern const void *attract_bart_scene_picture_data;

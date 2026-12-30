@@ -271,7 +271,7 @@ void donut_throw_start(struct object *object)
 void donut_throw_release(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *small_donut = OBJECT(0u);
+	struct object *small_donut = NULL;
 
 	if ((object->animation_flags & 2u) == 0u)
 	{

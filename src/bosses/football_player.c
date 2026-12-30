@@ -175,7 +175,7 @@ void football_line_piece(struct object *object)
 void football_player_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *marker = OBJECT(0u);
+	struct object *marker = NULL;
 	uint16_t football_y = 0, lowered_y = 0, z = 0, dropped_z = 0;
 
 	stage_boss_activate(object);
@@ -631,7 +631,7 @@ void football_player_rest(struct object *object)
 void football_player_throw(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *ball = OBJECT(0u);
+	struct object *ball = NULL;
 	uint8_t wait = 0;
 
 	wait = object->football_player.wait;
@@ -733,7 +733,7 @@ void football_player_charge(struct object *object)
 	uint32_t player_near = 0;
 	uint8_t frame = 0, next_state = 0, next_wait = 0;
 	uint16_t ignored16 = 0;
-	struct object *piece = OBJECT(0u);
+	struct object *piece = NULL;
 
 	object->flags |= 0xC0u;
 	frame = object->animation_flags;

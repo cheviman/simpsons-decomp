@@ -107,8 +107,8 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [x] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`) but one: 4,302 of the
-      4,303. The one left is the original's own: a jump through a table that holds no code, in a function nothing runs;
+- [x] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`) but one: 4,303 of the
+      4,304. The one left is the original's own: a jump through a table that holds no code, in a function nothing runs;
       what the C still keeps of the machine's is listed under "Reading the C"
 - [ ] Nothing of the game tries the arcade's board out: the power-on test and the test mode's checks (memories, ROMs, sound
       computer, screen, colours, switches and coin slots, sounds) are out of it, 68 functions; the credits and the options
@@ -405,6 +405,8 @@ tools/check_native_sound.py, c_model.py   the sound engine against the original'
 tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structure against the C from before that step
                           (as the decompiler has it before it takes the board out), and its types and the places of its fields, with no compiler
 tools/check_wide_sums.py  the sums and shifts the 053248 does in two steps with a carry, as the C's one, from random states
+tools/record_rules/       the profile's rules for the functions that read their data and their records through pointers,
+                          a file for each part of the game (the decompiler's records.py)
 tools/check_same_c.py     two versions of the game's C that should say the same: every function they write in two ways
                           run in both from random states (c_model.py), in either byte order, with no compiler
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
@@ -560,12 +562,15 @@ and a file's functions are in the order of their addresses. What the C uses besi
   `DATA_LIST(uint8_t, text)` where the code goes on from it (`tools/core/decompiler/records.py`). A picture or a text
   with a few bytes before its tiles or its letters is a list of bytes (`picture[2]`, `data_word(picture)`), and a
   function that goes through one and hands back where it got to takes a pointer to the pointer (`const uint8_t
-  **p_text`). A few stay addresses in the C (`NAME_ADDRESS`): a script whose operands have as many forms as operations
-  (`STORY_WAIT_OPERANDS(script)`), data the program keeps the address of in its state, a list of handlers, and what a
-  routine reads through more than one bank. A place from 6000 to 7FFF stands for several pieces of data, and the
-  program says which it means, `ram.window_bank = 0x12u;`: the runtime looks the
-  place up among the assets of that number. The variables the program keeps in a part of the video's memory that draws
-  nothing (1840-18FF) are fields of `ram` as the others are (`ram.bonus_2_state`).
+  **p_text`). A story's script is a list of bytes too, read through a
+  pointer; the state keeps where it goes on as the original's 16 bits, which the runtime gives for the pointer
+  (`object->story_actor.script = data_place(script + 2)`). 69 places stay addresses in the C (`NAME_ADDRESS`,
+  outside `src/sound` and `src/board`): most are what a routine happened to leave in a register, which the player's
+  second sprite keeps in its fields while it is off, so the state is the original's byte by byte.
+  A place from 6000 to 7FFF stands for several pieces of data, and the program says which it means,
+  `ram.window_bank = 0x12u;`: the runtime looks the place up among the assets of that number. The variables the program
+  keeps in a part of the video's memory that draws nothing (1840-18FF) are fields of `ram` as the others are
+  (`ram.bonus_2_state`).
 - **The screen and the cabinet.** The C says what it wants on the screen: `put_tile(place, tile)`,
   `scroll_layer_a(x, y)`, `set_palette_colour`, `set_layer_depths`, `blank_screen`; and asks for the
   controls, `player_switches(player)`, and the settings, `eeprom_read(cell)`. No register, port nor chip is named
@@ -644,17 +649,17 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
 - No place reaches memory by a number and not by a name (`mem_access`: 0). In 8 the original names one of the lowest places (002F) where it means a field of the object, or a
   number, and what it reads and writes is the colour of one of the first tiles: the C says that
   (`tile_colour_at(0x202Fu)`, in `src/bosses/bear.c`, `football_player.c`, `src/players/states.c`,
-  `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (133 calls:
-  `put_tile`...) and the block instructions are 33 calls (`copy_bytes`...), both above. There is no access to a device
+  `src/bonus/results.c`). What puts tiles and colours at a place it works out says what it puts there (135 calls:
+  `put_tile`...) and the block instructions are 36 calls (`copy_bytes`...), both above. There is no access to a device
   of the board (`board_registers`: 0).
-- 2,674 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 2,645 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 178 `unreachable()` after a switch whose every case returns; and one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs): the original would jump to 0000, and the game
   stops there.
 
-With nothing of all that, 4,273 of the 4,303 functions (99.3 %) and 99.9 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,302. The 81 functions of
+With nothing of all that, 4,274 of the 4,304 functions (99.3 %) and 99.9 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,303. The 81 functions of
 `src/board/` are not counted.
 
 ## How the port works

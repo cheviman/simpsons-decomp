@@ -79,7 +79,7 @@ void shaken_object_land(struct object *object)
 {
 	uint32_t no_floor = 0, landed = 0;
 	uint16_t floor_cell = 0;
-	struct object *chaser = OBJECT(0u);
+	struct object *chaser = NULL;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
@@ -313,7 +313,7 @@ void shaking_scenery_hit_from_above_steps(struct object *object)
 void shaking_scenery_drop_bit(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *dropped_bit = OBJECT(0u);
+	struct object *dropped_bit = NULL;
 
 	object->animation = object->shaking_scenery.standing_animation + 1u;
 	object->timer = 0x20u;
@@ -347,7 +347,7 @@ void shaking_scenery_drop_food(struct object *object)
 	uint32_t slot_found = 0;
 	uint8_t food_parameter = 0, pattern_byte = 0;
 	const uint8_t *food_data = NULL;
-	struct object *food = OBJECT(0u);
+	struct object *food = NULL;
 	uint8_t food_left = 0;
 	struct object *hit_by = NULL;
 

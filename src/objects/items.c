@@ -45,7 +45,7 @@ void food_jump_out_start(struct object *object)
 
 	vector_object_setup(object, food_jump_out_setup);
 	object->flags = 0x80u;
-	chosen_move = FOOD_MOVE((FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((object->parameter & 3u) << 1) - 0x8u)->animation << 8) | FOOD_MOVE(food_moves_ADDRESS + (uint8_t)((object->parameter & 3u) << 1) - 0x8u)->hit_kind);
+	chosen_move = FOOD_MOVE(food_move_choices[object->parameter & 3u]);
 	animation_and_hit = ((chosen_move->animation << 8) | chosen_move->hit_kind);
 	object->animation = (animation_and_hit >> 8) | 0x80u;
 	object->attack = animation_and_hit;
@@ -252,7 +252,7 @@ void girl_with_food_walk_in(struct object *object)
 void girl_with_food_drop_food(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *food = OBJECT(0u);
+	struct object *food = NULL;
 
 	object->x_speed = 0;
 	if (object->girl_with_food.food_dropped == 0u)
@@ -453,7 +453,7 @@ void item_carrier_walk_in(struct object *object)
 void item_carrier_put_down(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *item = OBJECT(0u);
+	struct object *item = NULL;
 
 	object->x_speed = 0;
 	vector_spawn_child(object, &item, &slot_found, CHILD_OBJECT(item_carrier_items[(int8_t)(object->parameter << 1) / 2]));

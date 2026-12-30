@@ -39,7 +39,7 @@ void high_scores_show_first(void)
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
-	high_scores_print_entries(ADDRESS(&ram.high_scores), 1u);
+	high_scores_print_entries(1u);
 	wait_left = (uint8_t)(ram.scene_timer >> 8);
 	ram.scene_timer -= 0x100u;
 	if (wait_left != 1u)
@@ -84,7 +84,7 @@ void high_scores_wave_out(void)
 		ram.wave_lines_left = rows_left - 1u;
 	} while (rows_left != 1u);
 	ram.table_wave_offset = 0xDu * (uint8_t)ram.frame_count;
-	sprite = SPRITE_ENTRY(0x2000u);
+	sprite = SPRITE_ENTRY(MEMORY_SPRITES);
 	while (sprite->flags != 0u)
 	{
 		height = 0xDu * ram.table_wave_offset;
@@ -98,12 +98,10 @@ void high_scores_wave_out(void)
 /* The attract's high score table: shows places 6 to 10; when its time is up, starts the wavy exit. */
 void high_scores_show_second(void)
 {
-	uint16_t entry = 0;
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
-	entry = ADDRESS(&ram.high_scores) + 0x28u;
-	high_scores_print_entries(entry, 6u);
+	high_scores_print_entries(6u);
 	wait_left = (uint8_t)(ram.scene_timer >> 8);
 	ram.scene_timer -= 0x100u;
 	if (wait_left != 1u)
@@ -145,26 +143,26 @@ void high_scores_end(void)
 
 /* The high score table: prints five entries, numbered from the given place: place, initials, score and
    the player's little animated face. */
-void high_scores_print_entries(uint16_t entry, uint8_t first_place)
+void high_scores_print_entries(uint8_t first_place)
 {
+	struct high_score_record *score_record = NULL;
 	uint8_t icon_frame = 0;
 	uint16_t letter_and_colour = 0;
 	const uint8_t *icons = NULL;
-	struct byte_variable *entry_icon = NULL;
+	struct byte_variable *initial_at = NULL;
 	struct sprite_entry *sprite = NULL;
 	uint8_t kept_icon = 0;
-	uint16_t saved_entry = 0;
 	uint8_t place_tens = 0, initials_to_print = 0, digits_left = 0, entries_left = 0;
 	uint16_t place_tens_x = 0, x_after_tens = 0, initial_x = 0, x_after_initial = 0, digits_shifted = 0, digit_x = 0, x_after_digit = 0, entry_y = 0, next_entry_y = 0;
 
-	sprite = SPRITE_ENTRY(0x2000u);
+	sprite = SPRITE_ENTRY(MEMORY_SPRITES);
+	score_record = AFTER(HIGH_SCORE_RECORD(ADDRESS(&ram.high_scores)), (uint8_t)(first_place - 1u));
 	ram.table_place = first_place;
 	ram.table_entries_left = 5u;
 	ram.sprite_text_x = 0x88u;
 	ram.sprite_text_y = 0x130u;
 	do
 	{
-		saved_entry = entry;
 		place_tens = ram.table_place >> 4;
 		if (place_tens != 0u)
 		{
@@ -178,10 +176,11 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		sprite = print_sprite_letter(sprite, letter_and_colour);
 		ram.table_characters_left = 3u;
 		ram.sprite_text_x = 0xB8u;
+		initial_at = BYTE_VARIABLE(ADDRESS(&score_record->initial_1));
 		do
 		{
-			letter_and_colour = BYTE_VARIABLE(entry)->value << 8;
-			entry++;
+			letter_and_colour = initial_at->value << 8;
+			initial_at = AFTER(initial_at, 1);
 			sprite = print_sprite_letter(sprite, letter_and_colour);
 			initial_x = ram.sprite_text_x;
 			x_after_initial = initial_x + 0x10u;
@@ -191,8 +190,7 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		} while (initials_to_print != 1u);
 		ram.sprite_text_x = 0xE0u;
 		ram.table_characters_left = 4u;
-		entry_icon = BYTE_VARIABLE(entry + 2u);
-		digits_shifted = WORD_VARIABLE(entry)->value;
+		digits_shifted = score_record->score;
 		ram.table_digit_shown = 0u;
 		do
 		{
@@ -210,7 +208,7 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 			ram.table_characters_left = digits_left - 1u;
 		} while (digits_left != 1u);
 		ram.sprite_text_x = 0x128u;
-		kept_icon = entry_icon->value;
+		kept_icon = score_record->icon;
 		icons = high_score_icons;
 		icon_frame = (uint8_t)((ADDRESS(sprite) >> 3) + (uint8_t)ram.frame_count) >> 4;
 		if ((icon_frame & 4u) == 0u)
@@ -222,7 +220,7 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		next_entry_y = entry_y - 0x18u;
 		ram.sprite_text_y = next_entry_y;
 		ram.table_place = bcd_add8(ram.table_place, 1u);
-		entry = saved_entry + 8u;
+		score_record = AFTER(score_record, 1);
 		entries_left = ram.table_entries_left;
 		ram.table_entries_left = entries_left - 1u;
 	} while (entries_left != 1u);

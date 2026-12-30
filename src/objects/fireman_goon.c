@@ -181,7 +181,7 @@ void fireman_goon_throw_end(struct object *object)
 void fireman_goon_put_in_missile(struct object *object, uint32_t *p_child_placed)
 {
 	uint32_t child_placed = 0;
-	struct object *ignored16 = OBJECT(0u), *object_2 = NULL;
+	struct object *ignored16 = NULL, *object_2 = NULL;
 
 	spawn_list_2_child(object, fireman_goon_put_in_missile_child, &ignored16, &child_placed);
 	object_2 = OBJECT(object->parent);

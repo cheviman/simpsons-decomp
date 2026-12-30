@@ -58,12 +58,11 @@ void rising_zombie_climb_out(struct object *object)
 void rising_zombie_aim(struct object *object)
 {
 	uint8_t direction = 0;
-	uint16_t aim = 0, drift_target = 0;
+	uint16_t aim = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	drift_target = object->rising_zombie.drift_target;
-	aim = vector_direction_to(object, OBJECT(drift_target));
+	aim = vector_direction_to(object, OBJECT(object->rising_zombie.drift_target));
 	direction = (uint8_t)(aim >> 8);
 	object->rising_zombie.direction = direction;
 	object->timer = 0x40u;

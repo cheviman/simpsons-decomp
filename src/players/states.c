@@ -347,12 +347,10 @@ void player_stand(uint16_t state_handlers, struct object *player)
 void player_walk(uint16_t velocities, struct object *player, uint8_t joystick)
 {
 	uint8_t base_animation = 0, x_speed_high = 0;
-	uint16_t velocity = 0;
 	struct object *teammate = NULL;
 	uint16_t velocity_record = 0, x_speed = 0;
 
 	velocity_record = velocities + (uint8_t)(joystick << 2);
-	velocity = velocity_record + 2u;
 	x_speed = VELOCITY(velocity_record)->x_speed;
 	x_speed_high = (uint8_t)(x_speed >> 8);
 	player->x_speed = x_speed;
@@ -366,7 +364,7 @@ void player_walk(uint16_t velocities, struct object *player, uint8_t joystick)
 			teammate->attributes = (teammate->attributes & 0xBFu) | ram.walk_facing;
 		}
 	}
-	player_request_scroll(velocity, player);
+	player_request_scroll(VELOCITY(velocity_record), player);
 	if (player->player.state_frames != 0u)
 	{
 		if ((int8_t)player->player.teamed >= 0)
@@ -407,7 +405,7 @@ void player_walk(uint16_t velocities, struct object *player, uint8_t joystick)
 	}
 	if ((int8_t)player->player.teamed < 0)
 	{
-		player_team_go_on(velocity, player);
+		player_team_go_on(velocity_record + 2u, player);
 		return;
 	}
 	player->player.teamed = 0u;
@@ -2415,8 +2413,8 @@ void player_team_go_on(uint16_t left_in_y, struct object *player)
    of animations) and carries the object above it, bobbing; at a stage's end what it carries is removed. */
 void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t base_animation)
 {
+	const struct xz_offset *offset = NULL;
 	uint8_t animation = 0, animation_offset = 0, dx = 0, height = 0, status = 0;
-	uint16_t height_address = 0;
 	struct object *dropped_object = NULL;
 	uint8_t offset_or_facing = 0;
 	uint8_t facing_left_bit = 0;
@@ -2465,8 +2463,8 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 	if (ram.players_stop_request == 0u)
 	{
 		kind_offsets = carry_offsets + (int8_t)(animation_offset + player->kind + player->kind);
-		height_address = kind_offsets + 1u;
-		dx = XZ_OFFSET(kind_offsets)->dx;
+		offset = XZ_OFFSET(kind_offsets);
+		dx = offset->dx;
 		facing_left_bit = player->attributes & 0x40u;
 		if (facing_left_bit != 0u)
 			dx = -dx;
@@ -2476,9 +2474,9 @@ void player_set_animation(uint16_t carry_offsets, struct object *player, uint8_t
 		held->x = carried_x;
 		status = ((player->animation_flags & 2u) >> 1) ^ player->player.status;
 		player->player.status = status;
-		height = (uint8_t)(status + XZ_OFFSET(height_address)->dx);
+		height = (uint8_t)(status + offset->dz);
 		player_place_carried_above(held, player, height);
-		player_take_touches(height_address, player);
+		player_take_touches(kind_offsets + 1u, player);
 		return;
 	}
 	dropped_object = OBJECT(player->player.held);

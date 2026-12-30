@@ -485,7 +485,7 @@ void robot_hit_choose_action(struct object *object)
 		hit_index = object->robot.hit_round & 7u;
 		object->action = robot_actions_after_hit[hit_index];
 		object->action_step = 0u;
-		object->flags = (uint8_t)(CHILD_OBJECT(robot_piece_children_ADDRESS + hit_index - 0x8u)->dx >> 8);
+		object->flags = robot_status_after_hit[hit_index];
 		object->state = 3u;
 	}
 }
@@ -553,7 +553,7 @@ void robot_launch_part_start(struct object *object)
 void robot_launch_part_release(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *part = OBJECT(0u);
+	struct object *part = NULL;
 
 	if ((object->animation_flags & 1u) == 0u)
 		return;

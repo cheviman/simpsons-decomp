@@ -414,15 +414,14 @@ void cloud_devil_bob_in(struct object *object)
 /* Bobs the flying devil's height up and down by cloud_devil_bob_down and cloud_devil_bob_up. */
 void cloud_devil_bob(struct object *object)
 {
-	uint8_t phase = 0;
-	const int8_t *heights = NULL;
+	uint8_t phase = 0, height = 0;
 
 	phase = object->cloud_devil.bob_phase;
 	if ((phase & 0xE0u) != 0u)
-		heights = DATA_LIST(int8_t, cloud_devil_bob_up_ADDRESS);
+		height = cloud_devil_bob_up[phase & 0x1Fu];
 	else
-		heights = cloud_devil_bob_down;
-	object->z_speed = (uint8_t)((uint8_t)((uint8_t)heights[phase & 0x1Fu] + 0x40u) - object->z) << 8;
+		height = (uint8_t)cloud_devil_bob_down[phase & 0x1Fu];
+	object->z_speed = (uint8_t)((uint8_t)(height + 0x40u) - object->z) << 8;
 	object->cloud_devil.bob_phase++;
 }
 
@@ -451,5 +450,5 @@ void cloud_devil_choose_shot_wait(struct object *object)
 
 	roll = vector_next_random_byte(0u);
 	random_byte = (uint8_t)(roll >> 8);
-	object->timer = (uint8_t)(VELOCITY(cloud_devil_slow_velocities_ADDRESS + (random_byte & 3u) - 0x4u)->x_speed >> 8);
+	object->timer = cloud_devil_shot_waits[random_byte & 3u];
 }

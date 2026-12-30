@@ -101,7 +101,7 @@ void woman_in_apron_device_rest(struct object *object)
 void woman_in_apron_start(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *child = OBJECT(0u);
+	struct object *child = NULL;
 	uint16_t screen_x = 0, world_x = 0, home_x = 0, old_y = 0, new_y = 0;
 
 	vector_object_setup(object, woman_in_apron_setup);

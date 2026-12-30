@@ -16,10 +16,9 @@
 void stage_8_boss_run(struct object *boss)
 {
 	uint8_t random_or_vitality = 0;
-	uint16_t random = 0, seed = 0;
+	uint16_t random = 0;
 
-	seed = ADDRESS(boss) + 0x38u;
-	random = stage_8_boss_next_random(WORD_VARIABLE(seed));
+	random = stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(&boss->stage_8_boss.random)));
 	random_or_vitality = (uint8_t)random;
 	if (boss->stage_8_boss.phases_left != 0u)
 	{
@@ -332,13 +331,9 @@ uint32_t stage_8_boss_move(struct object *boss)
 void stage_8_boss_pick_player(struct object **p_player, uint16_t *p_slot)
 {
 	uint32_t slot_empty = 0;
-	uint16_t start_player = 0;
-	uint16_t player_offset = 0;
 
-	player_offset = (ram.random_number & 3u) * 0xC0u;
-	*p_slot = player_offset + ADDRESS(OBJECT_NUMBER(0));
-	start_player = *p_slot;
-	*p_player = OBJECT(start_player);
+	*p_player = OBJECT_NUMBER((ram.random_number & 3u) * 2u);
+	*p_slot = ADDRESS(*p_player);
 	stage_8_boss_next_player(p_player, &slot_empty);
 	if (slot_empty)
 	{
@@ -723,7 +718,7 @@ void stage_8_boss_start_music(struct object *boss)
 void stage_8_boss_speak(struct object *boss)
 {
 	uint32_t child_placed = 0;
-	struct object *ignored16 = OBJECT(0u);
+	struct object *ignored16 = NULL;
 	uint8_t state_timer = 0;
 
 	state_timer = boss->stage_8_boss.state_timer;
@@ -985,7 +980,7 @@ void stage_8_boss_run_around(struct object *boss)
 	uint32_t no_floor = 0;
 	uint8_t angle = 0, bombs = 0, floor_value = 0, run_speed = 0;
 	uint16_t direction = 0, floor_cell = 0, heading = 0;
-	struct object *target_player = OBJECT(0u);
+	struct object *target_player = NULL;
 	uint8_t count_down = 0, steps_left = 0;
 
 	if (boss->stage_8_boss.count_down == 0u)
@@ -1059,7 +1054,7 @@ void stage_8_boss_walk_and_bomb(struct object *boss)
 void stage_8_boss_phase_3(struct object *boss)
 {
 	uint16_t ignored16 = 0;
-	struct object *player = OBJECT(0u);
+	struct object *player = NULL;
 
 	stage_8_boss_pick_player(&player, &ignored16);
 	boss->stage_8_boss.marked_player = ADDRESS(player);
@@ -1078,7 +1073,7 @@ void stage_8_boss_keep_away(struct object *boss)
 	uint32_t standing_still = 0;
 	uint8_t angle = 0;
 	uint16_t direction = 0, heading = 0, ignored16 = 0;
-	struct object *dash_player = OBJECT(0u), *player = OBJECT(0u), *retreat_from = NULL, *target_player = OBJECT(0u);
+	struct object *dash_player = NULL, *player = NULL, *retreat_from = NULL, *target_player = NULL;
 	uint8_t steps_left = 0;
 
 	if ((ram.frame_count & 0x3Fu) == 0u)
@@ -1441,7 +1436,7 @@ void stage_8_boss_bomb_throw(struct object *bomb)
 {
 	uint8_t angle = 0;
 	uint16_t direction = 0, heading = 0, ignored16 = 0, reach = 0;
-	struct object *object = NULL, *target_player = OBJECT(0u);
+	struct object *object = NULL, *target_player = NULL;
 	uint16_t x_speed = 0, doubled_x_speed = 0, bomb_x = 0, x_difference = 0, x_distance = 0, bomb_y = 0, y_difference = 0, y_distance = 0, distance_sum = 0, z = 0;
 
 	bomb->flags = 0x80u;
@@ -1608,7 +1603,7 @@ void stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 {
 	uint32_t child_placed = 0;
 	uint16_t x_place = 0;
-	struct object *child = OBJECT(0u);
+	struct object *child = NULL;
 	uint8_t bombs_to_throw = 0;
 
 	ram.bombs_left = bomb_count;

@@ -871,10 +871,13 @@ class Checker:
                 self.number(arg(0)[0], node, "ram()'s address")
                 self.number(arg(1)[0], node, "ram()'s size")
             return pointer(VOID), False
-        if name == "DATA_LIST" and macro is not None:
+        if name in ("DATA_LIST", "DATA_AT") and macro is not None:
             if not count(2):
                 return UNKNOWN, False
-            self.number(arg(1)[0], node, "DATA_LIST's address")
+            if name == "DATA_LIST":
+                self.number(arg(1)[0], node, "DATA_LIST's address")
+            elif arg(1)[0].kind not in ("ptr", "array"):
+                self.report(node, "DATA_AT of what is no pointer")
             return pointer(self.type_from_words(node.parts[1].value).with_const()), False
         if name in ("TABLE8", "TABLE16") and macro is not None:
             if count(2):

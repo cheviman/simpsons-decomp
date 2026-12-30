@@ -244,7 +244,7 @@ void stage_7_boss_entrance(struct object *object)
 void stage_7_boss_put_in(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *helper = OBJECT(0u);
+	struct object *helper = NULL;
 	uint16_t start_offset_x = 0, helper_stage_x = 0, helper_screen_x = 0, helper_y = 0, boss_screen_x = 0;
 	const struct helper_start *helper_start_record = NULL;
 	struct object_variable *helper_link = NULL;
@@ -682,9 +682,8 @@ uint32_t stage_7_boss_approach(struct object *object)
 	x_distance = x_difference >> 15 ? 0u - x_difference : x_difference;
 	if ((int16_t)x_distance > 0x40)
 	{
-		object_2 = OBJECT(stage_7_boss_charge_waits_by_players_ADDRESS + (int8_t)((ram.player_count - 1u) << 1));
 		walk_time = object->stage_7_boss.walk_time;
-		if ((int16_t)walk_time < (int16_t)CHARGE_WAIT(ADDRESS(object_2)))
+		if ((int16_t)walk_time < (int16_t)stage_7_boss_charge_waits_by_players[(int8_t)((ram.player_count - 1u) << 1) / 2])
 		{
 			object->stage_7_boss.walk_time++;
 			return 0u;
@@ -805,22 +804,22 @@ uint32_t stage_7_boss_set_animation(struct object *object, uint8_t animation_num
 /* Stage 7's boss: sets the given hit box (stage_7_boss_hit_boxes). */
 void stage_7_boss_set_hit_box(struct object *object, uint8_t box_number, struct object **p_box_end, uint16_t *p_box_number)
 {
-	uint16_t box_record = 0, damage_attack = 0, width_depth = 0, height_dx = 0, box_cursor_3 = 0, dy_dz = 0;
+	uint16_t damage_attack = 0, width_depth = 0, height_dx = 0, dy_dz = 0;
+	const struct hit_box *box_record = NULL;
 	uint32_t box_dy_halfword = 0;
 
-	box_record = stage_7_boss_hit_boxes_ADDRESS + (uint8_t)(box_number << 3);
-	damage_attack = HIT_BOX(box_record)->damage_attack;
+	box_record = &stage_7_boss_hit_boxes[box_number];
+	damage_attack = box_record->damage_attack;
 	object->damage = (uint8_t)(damage_attack >> 8);
 	object->attack = (uint8_t)damage_attack;
-	width_depth = HIT_BOX(box_record)->width_depth;
+	width_depth = box_record->width_depth;
 	object->box_width = (uint8_t)(width_depth >> 8);
 	object->box_depth = (uint8_t)width_depth;
-	height_dx = HIT_BOX(box_record)->height_dx;
+	height_dx = box_record->height_dx;
 	object->box_height = (uint8_t)(height_dx >> 8);
 	object->box_dx = (uint8_t)height_dx;
-	box_cursor_3 = box_record + 6u;
-	*p_box_end = OBJECT(box_cursor_3 + 2u);
-	dy_dz = HIT_BOX(box_cursor_3 - 0x6u)->dy_dz;
+	*p_box_end = OBJECT(stage_7_boss_hit_boxes_ADDRESS + (box_number + 1u) * 8u);
+	dy_dz = box_record->dy_dz;
 	box_number = (uint8_t)dy_dz;
 	box_dy_halfword = dy_dz;
 	object->box_dy = (uint8_t)(box_dy_halfword >> 8);

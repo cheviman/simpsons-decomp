@@ -80,11 +80,11 @@ uint16_t player_face_heavy_object(struct object *player, uint8_t first_animation
 /* The player's hurt voice and a spark where it was hit. */
 void player_hurt_voice(struct object *player)
 {
-	uint16_t ignored16_2 = 0;
-	struct object *ignored16 = OBJECT(0u);
+	uint16_t effect = 0;
+	struct object *hit_by = NULL;
 
 	player_play_voice(player, 0x3F24u);
-	player_show_hurt_spark(player, &ignored16, &ignored16_2);
+	player_show_hurt_spark(player, &hit_by, &effect);
 }
 
 /* Flashes the player's palette (palette effect 22 plus its character). */

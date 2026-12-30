@@ -32,7 +32,7 @@ void teacup_goon_ride_put_in_arms(struct object *object)
 {
 	uint32_t child_placed = 0;
 	uint8_t angle = 0;
-	struct object *arm = OBJECT(0u);
+	struct object *arm = NULL;
 	uint8_t arms_to_put = 0;
 
 	ram.camera_x_held--;
@@ -91,7 +91,7 @@ void teacup_goon_ride_wait_enemies(struct object *object)
 void teacup_goon_ride_end(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *last_goon = OBJECT(0u);
+	struct object *last_goon = NULL;
 
 	if (object->teacup_goon_ride.arms != 0u || object->teacup_goon_ride.riders_out != 0u)
 		return;
@@ -116,7 +116,7 @@ void teacup_goon_ride_arm_put_in_riders(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t angle = 0, riders_left = 0;
-	struct object *rider = OBJECT(0u);
+	struct object *rider = NULL;
 	uint8_t riders_to_put = 0;
 
 	object->teacup_goon_ride_arm.riders = 0u;
@@ -300,7 +300,7 @@ void teacup_goon_piece_blink(struct object *object)
 void teacup_goon_beaten(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *hub = NULL, *ignored16 = OBJECT(0u);
+	struct object *hub = NULL, *ignored16 = NULL;
 
 	vector_queue_sound(0x6C00u);
 	hub = OBJECT(object->teacup_goon.hub);

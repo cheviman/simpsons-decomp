@@ -1063,12 +1063,12 @@ void goon_grab_try(struct object *object)
    (reaction 2 or 3 by chance); the player beaten, done; on its turn squeezes (the next animation). */
 void goon_grab_hold(struct object *object)
 {
-	uint16_t target_player = 0;
+	struct object *player = NULL;
 	uint8_t vitality = 0;
 
 	object->attack = 0u;
-	target_player = object->target;
-	if (OBJECT(target_player)->player.hold_presses == 0u)
+	player = OBJECT(object->target);
+	if (player->player.hold_presses == 0u)
 	{
 		vitality = object->vitality - 2u;
 		object->vitality = vitality;
@@ -1082,7 +1082,7 @@ void goon_grab_hold(struct object *object)
 		vector_enemy_react(object);
 		return;
 	}
-	if (OBJECT(target_player)->vitality == 0u)
+	if (player->vitality == 0u)
 	{
 		object->state = 2u;
 		object->timer = 0u;
@@ -1090,7 +1090,7 @@ void goon_grab_hold(struct object *object)
 	else if (object->goon.squeeze_step == 2u)
 	{
 		object->goon.squeeze_step++;
-		object->animation = (goon_hold_animations[OBJECT(target_player)->shadow_player >> 4] + 1u) | 0x80u;
+		object->animation = (goon_hold_animations[player->shadow_player >> 4] + 1u) | 0x80u;
 		object->action_step = 3u;
 	}
 }

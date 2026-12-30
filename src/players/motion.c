@@ -210,27 +210,25 @@ uint16_t player_steer(struct object *player, uint8_t joystick)
 	uint8_t x_speed_high = 0;
 	uint16_t velocity = 0, x_speed = 0;
 	uint8_t facing_left_bit = 0;
-	uint16_t velocity_record = 0;
 
-	velocity_record = player_walk_velocities_ADDRESS + (uint8_t)((joystick & JOYSTICK) << 2);
-	velocity = velocity_record + 2u;
-	x_speed = VELOCITY(velocity_record)->x_speed;
+	velocity = player_walk_velocities_ADDRESS + ((joystick & JOYSTICK) << 2) + 2u;
+	x_speed = player_walk_velocities[(joystick & JOYSTICK)].x_speed;
 	x_speed_high = (uint8_t)(x_speed >> 8);
 	if (x_speed == 0u)
 	{
-		player_request_scroll(velocity, player);
+		player_request_scroll(&player_walk_velocities[(joystick & JOYSTICK)], player);
 		return velocity;
 	}
 	player->x_speed = x_speed;
 	facing_left_bit = x_speed_high & 0x40u;
 	player->attributes = (player->attributes & 0xBFu) | facing_left_bit;
-	player_request_scroll(velocity, player);
+	player_request_scroll(&player_walk_velocities[(joystick & JOYSTICK)], player);
 	return velocity;
 }
 
 /* Sets the player's y speed from Y and asks the screen to scroll with it: x when it walks past the
    scroll line with no player behind, y likewise past 1840/1842. */
-void player_request_scroll(uint16_t velocity, struct object *player)
+void player_request_scroll(const struct velocity *velocity, struct object *player)
 {
 	uint16_t others_line_y = 0, place_x = 0, place_y = 0, scroll_line_x = 0, y_speed = 0;
 	uint16_t y_speed_2 = 0, push_sum = 0;
@@ -252,7 +250,7 @@ void player_request_scroll(uint16_t velocity, struct object *player)
 		{
 			ram.players_push_x = player->x_speed;
 			place_y = player->y;
-			y_speed = VELOCITY(velocity - 0x2u)->y_speed;
+			y_speed = velocity->y_speed;
 			player->y_speed = y_speed;
 			if (y_speed == 0u)
 				return;
@@ -284,7 +282,7 @@ void player_request_scroll(uint16_t velocity, struct object *player)
 		}
 	}
 	place_y = player->y;
-	y_speed = VELOCITY(velocity - 0x2u)->y_speed;
+	y_speed = velocity->y_speed;
 	player->y_speed = y_speed;
 	if (y_speed == 0u)
 		return;
@@ -318,21 +316,21 @@ void player_request_scroll(uint16_t velocity, struct object *player)
    its height). */
 uint16_t player_place_carried(struct object *carried, uint16_t offsets, struct object *player)
 {
+	const struct carried_offset *offset = NULL;
 	uint8_t height = 0, x_offset = 0;
-	uint16_t height_address = 0;
 	uint16_t kind_offsets = 0, x_offset_word = 0, carried_x = 0;
 
 	kind_offsets = offsets + (int8_t)(player->kind << 1);
-	height_address = kind_offsets + 1u;
-	x_offset = CARRIED_OFFSET(kind_offsets)->x;
+	offset = CARRIED_OFFSET(kind_offsets);
+	x_offset = offset->x;
 	if ((player->attributes & 0x40u) != 0u)
 		x_offset = -x_offset;
 	x_offset_word = (int8_t)x_offset;
 	carried_x = x_offset_word + player->x;
 	carried->x = carried_x;
-	height = CARRIED_OFFSET(height_address - 0x1u)->height;
+	height = offset->height;
 	player_place_carried_above(carried, player, height);
-	return height_address;
+	return kind_offsets + 1u;
 }
 
 /* Puts the carried object B above the player's height, just in front of it, with the player's speeds. */

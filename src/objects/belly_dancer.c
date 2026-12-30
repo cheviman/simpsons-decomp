@@ -152,7 +152,7 @@ void belly_dancer_thrower_wind_up(struct object *object)
 void belly_dancer_thrower_throw(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *ignored16 = OBJECT(0u);
+	struct object *ignored16 = NULL;
 
 	if ((object->animation_flags & 2u) == 0u)
 		return;

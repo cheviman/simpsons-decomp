@@ -495,11 +495,11 @@ void player_land_at_animation_end(uint16_t kind, struct object *object)
 /* Runs each player's state: out, joining, playing, the continue's countdown, game over */
 void update_players(void)
 {
-	uint16_t slot = 0;
+	struct coin_slot *coin = NULL;
 	const struct player *player = NULL;
 	uint8_t player_counter = 0;
 
-	slot = ADDRESS(&ram.slot_credits);
+	coin = COIN_SLOT(ADDRESS(&ram.slot_credits));
 	player_counter = 0u;
 	do
 	{
@@ -507,23 +507,23 @@ void update_players(void)
 		switch (BYTE_VARIABLE(player->state)->value & 0x7Fu)
 		{
 		case 0:
-			player_out(player, COIN_SLOT(slot));
+			player_out(player, coin);
 			break;
 		case 1:
 		case 5:
-			player_join(player, COIN_SLOT(slot));
+			player_join(player, coin);
 			break;
 		case 2:
-			player_playing(player, COIN_SLOT(slot));
+			player_playing(player, coin);
 			break;
 		case 3:
-			player_continue_countdown(player, COIN_SLOT(slot));
+			player_continue_countdown(player, coin);
 			break;
 		case 4:
-			player_game_over(player, COIN_SLOT(slot));
+			player_game_over(player, coin);
 			break;
 		}
-		slot += 8u;
+		coin = AFTER(coin, 1);
 		player_counter++;
 	} while (player_counter != 4u);
 }

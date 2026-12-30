@@ -340,10 +340,8 @@ struct object *stage_boss_pick_random_player(void)
 {
 	uint32_t slot_empty = 0;
 	struct object *player = NULL;
-	uint16_t player_offset = 0;
 
-	player_offset = (ram.random_number & 3u) * 0xC0u;
-	player = OBJECT(player_offset + ADDRESS(OBJECT_NUMBER(0)));
+	player = OBJECT_NUMBER((ram.random_number & 3u) * 2u);
 	stage_boss_next_player_slot(&player, &slot_empty);
 	if (slot_empty == 0u)
 		return player;

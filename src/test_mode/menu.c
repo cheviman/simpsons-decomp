@@ -26,7 +26,7 @@ void test_run_page(void)
 		test_exit();
 		break;
 	case 0xA:
-		test_coin_setting_page(test_pages_ADDRESS);
+		test_coin_setting_page();
 		break;
 	case 0xB:
 	case 0xC:
@@ -68,20 +68,15 @@ void test_run_page(void)
 /* Loads the test mode's palettes, silences the sound and goes to the options' page */
 void test_menu_open(void)
 {
-	uint8_t palettes_left = 0;
-	uint16_t palette_data = 0;
-	uint16_t palette_record = 0;
+	uint8_t palette = 0, colour = 0;
+	uint16_t colour_place = 0;
 
-	palettes_left = 8u;
-	palette_data = test_mode_palettes_ADDRESS;
-	do
+	for (palette = 0u; palette < 8u; palette++)
 	{
-		palette_record = palette_data;
-		palette_data = palette_record + 2u;
-		copy_palette(TEST_PALETTE(palette_record)->destination, palette_data, 0x20u);
-		palette_data += 0x20u;
-		palettes_left--;
-	} while (palettes_left != 0u);
+		colour_place = test_mode_palettes[palette].destination;
+		for (colour = 0u; colour < 16u; colour++)
+			set_palette_colour(colour_place + 2u * colour, TABLE16(test_mode_palettes, palette * 0x22u + 2u + 2u * colour));
+	}
 	test_silence();
 	vector_clear_text_layer();
 	ram.test_page = 8u;
@@ -168,7 +163,7 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 }
 
 /* Colours menu line B's row with A */
-uint16_t test_mark_line(uint16_t colour_and_line)
+void test_mark_line(uint16_t colour_and_line)
 {
 	uint8_t line_offset = 0;
 	uint16_t colour = 0, row = 0;
@@ -179,7 +174,6 @@ uint16_t test_mark_line(uint16_t colour_and_line)
 	row = TEST_MENU_LINE(ram.test_menu_lines + (int8_t)line_offset)->cursor;
 	colour = saved_colour << 8;
 	test_colour_row(row, colour);
-	return row;
 }
 
 /* Clears the colour of the row at X */
@@ -210,18 +204,21 @@ void test_colour_row(uint16_t row, uint16_t colour)
 /* Writes setting Y (5A58-5A67 stand for EEPROM 68-77) and the EEPROM's sum; else the variable */
 void test_write_setting(uint16_t setting, uint8_t value)
 {
-	uint16_t cell = 0, ignored16 = 0;
+	uint16_t cell = 0;
 	uint8_t eeprom_cell = 0;
 
 	if ((int16_t)setting < 0x5A58 || setting > 0x5A67u)
 	{
-		BYTE_VARIABLE(setting)->value = value;
+		if (setting == ADDRESS(&ram.test_premium_coins))
+			ram.test_premium_coins = value;
+		else
+			ram.test_premium_start = value;
 		return;
 	}
 	eeprom_cell = setting - 0x59F0u;
 	cell = (value & 0xFFu) | (eeprom_cell << 8);
 	eeprom_write(cell);
-	eeprom_write_sum(&ignored16);
+	eeprom_write_sum();
 }
 
 /* Reads setting Y from the EEPROM (5A58-5A67), else the variable, into B */
@@ -238,7 +235,7 @@ void test_read_setting(uint16_t setting_2, uint16_t *p_value, uint32_t *p_settin
 	value_high = (uint8_t)(value >> 8);
 	if ((int16_t)setting < 0x5A58 || setting > 0x5A67u)
 	{
-		setting_byte = BYTE_VARIABLE(setting)->value;
+		setting_byte = setting == ADDRESS(&ram.test_premium_coins) ? ram.test_premium_coins : ram.test_premium_start;
 		setting_off = setting_byte == 0u;
 		value = (value_high << 8) | setting_byte;
 	}
@@ -255,18 +252,19 @@ void test_read_setting(uint16_t setting_2, uint16_t *p_value, uint32_t *p_settin
 }
 
 /* Prints test_mode_texts[A] and takes its menu: its length, cursor variable and lines */
-void test_open_page(uint16_t tiles, uint8_t text_number)
+void test_open_page(uint8_t text_number)
 {
-	uint16_t menu = 0;
+	uint16_t place = 0, menu = 0;
 	const uint8_t *text = NULL, *text_start = NULL;
 
 	menu = test_mode_texts[(int8_t)(text_number << 1) / 2];
 	text_start = DATA_LIST(uint8_t, menu);
 	text = text_start;
-	test_print(0u, &tiles, &text);
+	place = 0u;
+	test_print(0u, &place, &text);
 	menu += (uint16_t)(text - text_start);
-	ram.test_menu_length = TEST_PAGE_MENU(menu)->length;
-	ram.test_menu_cursor_variable = TEST_PAGE_MENU(menu)->cursor_variable;
+	ram.test_menu_length = *text;
+	ram.test_menu_cursor_variable = data_word(text + 1);
 	ram.test_check_cursor = 0u;
 	ram.test_menu_lines = menu + 3u;
 	ram.test_page_step++;

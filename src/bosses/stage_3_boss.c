@@ -90,7 +90,7 @@ void stage_3_boss_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t kind = 0, vitality = 0;
-	struct object *object_2 = OBJECT(0u);
+	struct object *object_2 = NULL;
 
 	if (object->stage_3_boss.second != 0u)
 	{
@@ -155,7 +155,7 @@ void stage_3_boss_enter(struct object *object)
 void stage_3_boss_arrive(struct object *object)
 {
 	uint32_t child_placed = 0;
-	struct object *child = OBJECT(0u), *marker = NULL;
+	struct object *child = NULL, *marker = NULL;
 	uint8_t wait = 0;
 
 	wait = object->stage_3_boss.wait;

@@ -99,12 +99,13 @@ void scripted_object(struct object *object)
 /* Runs the object's script from where it was, command by command until one waits. */
 void scripted_object_run_script(struct object *object)
 {
-	uint16_t script = 0;
-	uint16_t command_place = 0;
+	uint8_t command = 0;
+	const uint8_t *script = NULL;
 
-	command_place = object->scripted_object.script;
-	script = command_place + 1u;
-	switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
+	script = DATA_LIST(uint8_t, object->scripted_object.script);
+	command = *script;
+	script++;
+	switch (command & 0x7Fu)
 	{
 	case 0:
 		scripted_object_set_attributes(object, script);
@@ -159,16 +160,16 @@ void scripted_object_run_script(struct object *object)
 }
 
 /* Command 00: its sprite attributes (field 09) */
-void scripted_object_set_attributes(struct object *object, uint16_t script)
+void scripted_object_set_attributes(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		script_cursor = script + 1u;
-		object->attributes = SCRIPT_COMMAND(script);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->attributes = *script;
+		command = script[1];
+		script += 2;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			continue;
@@ -223,13 +224,10 @@ void scripted_object_set_attributes(struct object *object, uint16_t script)
 }
 
 /* Command 01: waits that many frames */
-void scripted_object_wait(struct object *object, uint16_t script_cursor)
+void scripted_object_wait(struct object *object, const uint8_t *script_cursor)
 {
-	uint16_t script = 0;
-
-	script = script_cursor + 1u;
-	object->scripted_object.wait = SCRIPT_OPERAND(script_cursor);
-	object->scripted_object.script = script;
+	object->scripted_object.wait = *script_cursor;
+	object->scripted_object.script = data_place(script_cursor + 1);
 }
 
 /* Command 02: removes the object */
@@ -239,19 +237,17 @@ void scripted_object_end(struct object *object)
 }
 
 /* Command 03: its kind and animation */
-void scripted_object_set_kind(struct object *object, uint16_t script)
+void scripted_object_set_kind(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
-	uint16_t kind_with_animation = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		script_cursor = script + 2u;
-		kind_with_animation = SCRIPT_COMMAND_16(script);
-		object->kind = (uint8_t)(kind_with_animation >> 8);
-		object->animation = (uint8_t)kind_with_animation;
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->kind = *script;
+		object->animation = script[1];
+		command = script[2];
+		script += 3;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -306,16 +302,16 @@ void scripted_object_set_kind(struct object *object, uint16_t script)
 }
 
 /* Command 04: its animation */
-void scripted_object_set_animation(struct object *object, uint16_t script)
+void scripted_object_set_animation(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		script_cursor = script + 1u;
-		object->animation = SCRIPT_COMMAND(script);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->animation = *script;
+		command = script[1];
+		script += 2;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -370,18 +366,18 @@ void scripted_object_set_animation(struct object *object, uint16_t script)
 }
 
 /* Command 05: its place, y from the camera's */
-void scripted_object_set_place(struct object *object, uint16_t script)
+void scripted_object_set_place(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		object->x = SCRIPT_COMMAND_16(script);
-		object->y = SCRIPT_COMMAND_16(script + 2u) + ram.camera_y;
-		script_cursor = script + 6u;
-		object->z = SCRIPT_COMMAND_16(script + 4u);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->x = data_word(script);
+		object->y = data_word(script + 2) + ram.camera_y;
+		object->z = data_word(script + 4);
+		command = script[6];
+		script += 7;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -436,18 +432,18 @@ void scripted_object_set_place(struct object *object, uint16_t script)
 }
 
 /* Command 06: its three speeds */
-void scripted_object_set_speeds(struct object *object, uint16_t script)
+void scripted_object_set_speeds(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		object->x_speed = SCRIPT_COMMAND_16(script);
-		object->y_speed = SCRIPT_COMMAND_16(script + 2u);
-		script_cursor = script + 6u;
-		object->z_speed = SCRIPT_COMMAND_16(script + 4u);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->x_speed = data_word(script);
+		object->y_speed = data_word(script + 2);
+		object->z_speed = data_word(script + 4);
+		command = script[6];
+		script += 7;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -502,18 +498,18 @@ void scripted_object_set_speeds(struct object *object, uint16_t script)
 }
 
 /* Command 07: what is added to its speeds each frame */
-void scripted_object_set_accelerations(struct object *object, uint16_t script)
+void scripted_object_set_accelerations(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		object->scripted_object.acceleration_x = SCRIPT_COMMAND_16(script);
-		object->scripted_object.acceleration_y = SCRIPT_COMMAND_16(script + 2u);
-		script_cursor = script + 6u;
-		object->scripted_object.acceleration_z = SCRIPT_COMMAND_16(script + 4u);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->scripted_object.acceleration_x = data_word(script);
+		object->scripted_object.acceleration_y = data_word(script + 2);
+		object->scripted_object.acceleration_z = data_word(script + 4);
+		command = script[6];
+		script += 7;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -568,16 +564,16 @@ void scripted_object_set_accelerations(struct object *object, uint16_t script)
 }
 
 /* Command 08: flips the in-the-air bit of its flags */
-void scripted_object_toggle_airborne(struct object *object, uint16_t script)
+void scripted_object_toggle_airborne(struct object *object, const uint8_t *script)
 {
-	uint16_t command_place = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
 		object->flags ^= 8u;
-		command_place = script;
-		script = command_place + 1u;
-		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
+		command = *script;
+		script++;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -632,16 +628,16 @@ void scripted_object_toggle_airborne(struct object *object, uint16_t script)
 }
 
 /* Command 09: its field 5B (the shadow it shows) */
-void scripted_object_set_shadow(struct object *object, uint16_t script)
+void scripted_object_set_shadow(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		script_cursor = script + 1u;
-		object->shadow_player = SCRIPT_COMMAND(script);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->shadow_player = *script;
+		command = script[1];
+		script += 2;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -696,29 +692,27 @@ void scripted_object_set_shadow(struct object *object, uint16_t script)
 }
 
 /* Command 0A: waits until it falls to that floor height */
-void scripted_object_wait_landing(struct object *object, uint16_t script_cursor)
+void scripted_object_wait_landing(struct object *object, const uint8_t *script_cursor)
 {
-	uint16_t script = 0;
-
-	script = script_cursor + 1u;
-	object->scripted_object.landing_floor = SCRIPT_OPERAND(script_cursor);
-	object->scripted_object.script = script;
+	object->scripted_object.landing_floor = *script_cursor;
+	object->scripted_object.script = data_place(script_cursor + 1);
 }
 
 /* Command 0B: queues a sound command, unless its field 30 is negative */
-void scripted_object_play_sound(struct object *object, uint16_t script)
+void scripted_object_play_sound(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 	uint16_t sound_word = 0;
 
 	for (;;)
 	{
-		script_cursor = script + 2u;
-		sound_word = SCRIPT_COMMAND_16(script);
+		sound_word = data_word(script);
+		script += 2;
 		if ((int8_t)object->parameter >= 0)
 			vector_queue_sound(sound_word);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		command = *script;
+		script++;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -773,20 +767,20 @@ void scripted_object_play_sound(struct object *object, uint16_t script)
 }
 
 /* Command 0C: its zoom, and starts or stops it growing */
-void scripted_object_set_zoom(struct object *object, uint16_t script)
+void scripted_object_set_zoom(struct object *object, const uint8_t *script)
 {
-	uint8_t zoom = 0;
-	uint16_t script_cursor = 0;
+	uint8_t zoom = 0, command = 0;
 
 	for (;;)
 	{
-		script_cursor = script + 1u;
-		zoom = SCRIPT_COMMAND(script);
+		zoom = *script;
+		script++;
 		object->zoom_x = zoom;
 		object->zoom_y = zoom;
 		object->scripted_object.zoom_flags ^= 0x10u;
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		command = *script;
+		script++;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -841,16 +835,16 @@ void scripted_object_set_zoom(struct object *object, uint16_t script)
 }
 
 /* Command 0D: what its zoom grows by each frame */
-void scripted_object_set_zoom_step(struct object *object, uint16_t script)
+void scripted_object_set_zoom_step(struct object *object, const uint8_t *script)
 {
-	uint16_t script_cursor = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
-		script_cursor = script + 1u;
-		object->scripted_object.zoom_step = SCRIPT_COMMAND(script);
-		script = script_cursor + 1u;
-		switch (SCRIPT_COMMAND(script_cursor) & 0x7Fu)
+		object->scripted_object.zoom_step = *script;
+		command = script[1];
+		script += 2;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -905,9 +899,9 @@ void scripted_object_set_zoom_step(struct object *object, uint16_t script)
 }
 
 /* Command 0E: stops it */
-void scripted_object_stop(struct object *object, uint16_t script)
+void scripted_object_stop(struct object *object, const uint8_t *script)
 {
-	uint16_t command_place = 0;
+	uint8_t command = 0;
 
 	for (;;)
 	{
@@ -917,9 +911,9 @@ void scripted_object_stop(struct object *object, uint16_t script)
 		object->scripted_object.acceleration_x = 0;
 		object->scripted_object.acceleration_y = 0;
 		object->scripted_object.acceleration_z = 0;
-		command_place = script;
-		script = command_place + 1u;
-		switch (SCRIPT_COMMAND(command_place) & 0x7Fu)
+		command = *script;
+		script++;
+		switch (command & 0x7Fu)
 		{
 		case 0:
 			scripted_object_set_attributes(object, script);
@@ -974,11 +968,8 @@ void scripted_object_stop(struct object *object, uint16_t script)
 }
 
 /* Command 0F: waits until its x reaches that place */
-void scripted_object_wait_x(struct object *object, uint16_t script_cursor)
+void scripted_object_wait_x(struct object *object, const uint8_t *script_cursor)
 {
-	uint16_t script = 0;
-
-	script = script_cursor + 2u;
-	object->scripted_object.wait_x = SCRIPT_OPERAND_16(script_cursor);
-	object->scripted_object.script = script;
+	object->scripted_object.wait_x = data_word(script_cursor);
+	object->scripted_object.script = data_place(script_cursor + 2);
 }

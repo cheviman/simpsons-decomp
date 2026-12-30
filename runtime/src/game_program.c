@@ -375,6 +375,26 @@ const void *data_list(uint32_t place, uint32_t size)
 	return kept_record_at(place, RECORD_OF_LIST | program_place(place) << 7 | size)->bytes;
 }
 
+/* The pointers of the lists are all into a stretch's copy: where one is in its stretch is its place */
+uint16_t data_place(const void *pointer)
+{
+	const uintptr_t at = (uintptr_t)pointer;
+
+	for (uint32_t index = 0; index < g_stretch_count; index++)
+	{
+		const data_stretch *kept = &g_stretches[index];
+		const uintptr_t bytes = (uintptr_t)kept->bytes;
+
+		if (bytes && at >= bytes && at <= bytes + (kept->end - kept->first))
+		{
+			const uint32_t place = kept->first + (uint32_t)(at - bytes);
+
+			return (uint16_t)(place >= FIXED_PLACE ? 0x8000u + (place - FIXED_PLACE) : BANK_WINDOW + place % BANK_SIZE);
+		}
+	}
+	stop("the program kept a pointer that is none of its data's, after", g_stretch_count);
+}
+
 /* Every table of the registry: its pointer, to its place in the data around it (data_around: the program adds a byte with
    its sign, so a table the C reads by such an index, NAME[(int8_t)a], reaches back before its place too), or to its own
    'length' bytes. NULL, or what failed */

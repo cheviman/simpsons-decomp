@@ -14,24 +14,20 @@
 /* Clears the 33 objects, giving each the place of its 8 sprites (2000 + 80 each). */
 void clear_objects(void)
 {
-	uint16_t object_place = 0, sprite_place = 0;
-	uint8_t words_left = 0;
+	struct object *object = NULL;
+	uint16_t sprite_place = 0;
 
-	object_place = ADDRESS(OBJECT_NUMBER(0));
+	object = OBJECT_NUMBER(0);
 	sprite_place = 0x2000u;
 	do
 	{
 		ram.cleared_words_left = 0x30u;
-		do
-		{
-			WORD_VARIABLE(object_place)->value = 0u;
-			object_place += 2u;
-			words_left = ram.cleared_words_left;
-			ram.cleared_words_left = words_left - 1u;
-		} while (words_left != 1u);
-		OBJECT(object_place - 0x60u)->sprites = sprite_place;
+		fill_words(ADDRESS(object), 0u, 0x30u);
+		ram.cleared_words_left = 0u;
+		object->sprites = sprite_place;
+		object = AFTER(object, 1);
 		sprite_place += 0x80u;
-	} while (object_place != 0x56A0u);
+	} while (object != OBJECT_NUMBER(33));
 }
 
 /* Clears the 8 objects of list 0, the enemies (4F80), all but the ones lending their sprites, keeping
@@ -40,7 +36,7 @@ void clear_enemy_objects(void)
 {
 	struct object *object_place = NULL;
 	struct sprite_entry *saved_sprites = NULL;
-	uint8_t words_left = 0, objects_left = 0;
+	uint8_t objects_left = 0;
 
 	object_place = OBJECT_NUMBER(14);
 	ram.cleared_objects_left = 8u;
@@ -50,14 +46,10 @@ void clear_enemy_objects(void)
 		{
 			ram.cleared_object_words_left = 0x30u;
 			saved_sprites = SPRITE_ENTRY(object_place->sprites);
-			do
-			{
-				WORD_VARIABLE(ADDRESS(object_place))->value = 0u;
-				object_place = OBJECT(ADDRESS(object_place) + 2u);
-				words_left = ram.cleared_object_words_left;
-				ram.cleared_object_words_left = words_left - 1u;
-			} while (words_left != 1u);
-			AFTER(object_place, -1)->sprites = ADDRESS(saved_sprites);
+			fill_words(ADDRESS(object_place), 0u, 0x30u);
+			ram.cleared_object_words_left = 0u;
+			object_place->sprites = ADDRESS(saved_sprites);
+			object_place = AFTER(object_place, 1);
 		}
 		else
 			object_place = AFTER(object_place, 1);
@@ -72,7 +64,7 @@ void clear_list_1_objects(void)
 {
 	struct object *object_place = NULL;
 	struct sprite_entry *saved_sprites = NULL;
-	uint8_t words_left = 0, objects_left = 0;
+	uint8_t objects_left = 0;
 
 	object_place = OBJECT_NUMBER(22);
 	ram.cleared_objects_left = 0xAu;
@@ -82,14 +74,10 @@ void clear_list_1_objects(void)
 		{
 			ram.cleared_object_words_left = 0x30u;
 			saved_sprites = SPRITE_ENTRY(object_place->sprites);
-			do
-			{
-				WORD_VARIABLE(ADDRESS(object_place))->value = 0u;
-				object_place = OBJECT(ADDRESS(object_place) + 2u);
-				words_left = ram.cleared_object_words_left;
-				ram.cleared_object_words_left = words_left - 1u;
-			} while (words_left != 1u);
-			AFTER(object_place, -1)->sprites = ADDRESS(saved_sprites);
+			fill_words(ADDRESS(object_place), 0u, 0x30u);
+			ram.cleared_object_words_left = 0u;
+			object_place->sprites = ADDRESS(saved_sprites);
+			object_place = AFTER(object_place, 1);
 		}
 		else
 			object_place = AFTER(object_place, 1);

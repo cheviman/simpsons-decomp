@@ -143,6 +143,7 @@ class Version:
             program.host[name] = self.answer(name, program.functions[name])
         program.host.update(memory_take_data=lambda place, size: None, screen_choose_colours=self.colours,
                             data_at=lambda address: self.place(address, 1), data_record=self.place, data_list=self.listed,
+                            data_place=lambda pointer: self.address(pointer, 1),
                             program_data=lambda address: self.place(address, 1))
         program.used["tick"] = self.tick
         # (the functions' own C keeps another name: a call of one of them is the check's to answer, as any other)

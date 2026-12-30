@@ -161,15 +161,16 @@ void enemy_walk_to_target_side(struct object *object, uint8_t step)
    with it in depth); on another floor, walks its way and looks for a way up. */
 void enemy_walk_to_target_side_step(struct object *object)
 {
+	struct object *target = NULL;
 	uint8_t angle = 0, heading = 0, side_offset = 0;
-	uint16_t direction = 0, target_address = 0;
+	uint16_t direction = 0;
 	uint8_t timer = 0, timer_2 = 0;
 	uint16_t floor_z = 0, target_dy = 0;
 
 	enemy_face_with_animation(object);
-	target_address = object->target;
+	target = OBJECT(object->target);
 	floor_z = object->floor_z;
-	if (floor_z == OBJECT(target_address)->floor_z)
+	if (floor_z == target->floor_z)
 	{
 		target_dy = object->target_dy;
 		if (target_dy >= 8u)
@@ -190,7 +191,7 @@ void enemy_walk_to_target_side_step(struct object *object)
 			if ((int8_t)(object->target_direction - 0x40u) < 0)
 				side_offset = -side_offset;
 			direction = side_offset;
-			direction = direction_to_beside(object, OBJECT(target_address), (uint8_t)direction);
+			direction = direction_to_beside(object, target, (uint8_t)direction);
 			angle = (uint8_t)(direction >> 8);
 			set_walk_speeds_from_direction(object, angle);
 			if ((object->blocked & 8u) != 0u)
@@ -212,7 +213,7 @@ void enemy_walk_to_target_side_step(struct object *object)
 			return;
 		}
 		object->timer = 8u;
-		direction = direction_to(object, OBJECT(target_address));
+		direction = direction_to(object, target);
 		heading = (uint8_t)(direction >> 8);
 		set_walk_speeds_from_direction(object, heading);
 		return;
@@ -505,8 +506,6 @@ void enemy_line_up_in_depth(struct object *object)
    in depth; close but on another floor, it walks at the target instead. */
 void enemy_line_up_in_x(struct object *object)
 {
-	uint16_t object_2 = 0;
-
 	enemy_face_with_animation(object);
 	object->timer--;
 	if (object->target_dx >= 0x10u)
@@ -525,8 +524,7 @@ void enemy_line_up_in_x(struct object *object)
 	}
 	if (object->target_dx < 0x10u)
 	{
-		object_2 = object->target;
-		if (object->floor_z != OBJECT(object_2)->floor_z)
+		if (object->floor_z != OBJECT(object->target)->floor_z)
 		{
 			object->action = 0u;
 			object->action_step = 0u;
@@ -726,15 +724,13 @@ void enemy_back_off_start(struct object *object)
    left. */
 void enemy_back_off_step(struct object *object)
 {
-	uint16_t target = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
 		return;
-	target = object->target;
-	if (OBJECT(target)->vitality != 0u)
+	if (OBJECT(object->target)->vitality != 0u)
 	{
 		object->animation = 0x80u;
 		object->x_speed = 0;

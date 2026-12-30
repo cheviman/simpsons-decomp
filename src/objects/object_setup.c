@@ -29,7 +29,7 @@ void start_object_from_setup(struct object *object, const struct object_setup *s
 	object->animation = (uint8_t)kind_halfword;
 	box = setup->box;
 	object->hit_box = box;
-	set_hit_box(object, HIT_BOX(box));
+	set_hit_box(object, HIT_BOX(object->hit_box));
 	object->vitality = setup->life;
 	object->points = setup->points & 0x7Fu;
 	ram.setup_attributes = object->attributes & 0xCFu;

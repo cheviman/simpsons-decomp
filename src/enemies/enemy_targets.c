@@ -143,9 +143,9 @@ void enemy_look_at_target(struct object *object, struct object *target)
 
 /* Finds the first of its behaviour's 4 attack ranges its target is in (within the range's depth and
    between its least and most x distance): carry set, with the range's chance to attack. */
-void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t *p_chance, uint32_t *p_in_range)
+void enemy_find_attack_range(struct object *object, const struct attack_range **p_range, uint16_t *p_chance, uint32_t *p_in_range)
 {
-	uint16_t range = (uint16_t)*p_range;
+	const struct attack_range *range = *p_range;
 	uint32_t in_range = 0;
 	uint8_t distance_high = 0, x_distance = 0;
 	uint16_t chance = 0;
@@ -172,16 +172,16 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 			distance_high = 4u;
 			for (;;)
 			{
-				if (ATTACK_RANGE(range)->most_dy < (uint8_t)object->target_dy)
+				if (range->most_dy < (uint8_t)object->target_dy)
 				{
 					in_range = 0u;
 					chance = distance_high << 8;
 					break;
 				}
 				x_distance = (uint8_t)object->target_dx;
-				if (x_distance < ATTACK_RANGE(range)->least_dx || ATTACK_RANGE(range)->most_dx < x_distance)
+				if (x_distance < range->least_dx || range->most_dx < x_distance)
 				{
-					range += 0xCu;
+					range++;
 					distance_high--;
 					if (distance_high != 0u)
 						continue;
@@ -190,7 +190,7 @@ void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t 
 					break;
 				}
 				in_range = 1u;
-				chance = (ATTACK_RANGE(range)->chance << 8) | (uint8_t)~x_distance;
+				chance = (range->chance << 8) | (uint8_t)~x_distance;
 				break;
 			}
 		}

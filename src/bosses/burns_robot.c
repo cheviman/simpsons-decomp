@@ -152,7 +152,7 @@ void burns_robot_final_defeat(struct object *robot)
 void burns_robot_drop_maggie(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	struct object *maggie_object = OBJECT(0u);
+	struct object *maggie_object = NULL;
 	uint16_t maggie_x = 0, maggie_y = 0;
 
 	robot->animation = 0x84u;
@@ -221,7 +221,7 @@ void burns_robot_stop_at_maggie(struct object *robot)
 void burns_robot_let_burns_out(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	struct object *burns_object = OBJECT(0u), *maggie_object = NULL;
+	struct object *burns_object = NULL, *maggie_object = NULL;
 
 	if ((robot->animation_flags & 1u) == 0u)
 		return;
@@ -292,7 +292,7 @@ void burns_robot_shed_form_3(struct object *robot)
 void burns_robot_throw_piece(struct object *robot, uint8_t piece_number, struct object **p_piece)
 {
 	uint32_t slot_found = 0;
-	struct object *piece = OBJECT(0u);
+	struct object *piece = NULL;
 
 	vector_find_free_slot(1u, &piece, &slot_found);
 	burns_robot_place_part(robot, piece, piece_number);
@@ -361,7 +361,7 @@ void burns_robot_shed_form_2(struct object *robot)
 struct object *burns_robot_throw_piece_2(struct object *robot, uint8_t piece_number)
 {
 	uint32_t slot_found = 0;
-	struct object *piece = OBJECT(0u);
+	struct object *piece = NULL;
 
 	vector_find_free_slot(1u, &piece, &slot_found);
 	burns_robot_place_part(robot, piece, piece_number);
@@ -432,7 +432,7 @@ void burns_robot_shed_form_1(struct object *robot)
 struct object *burns_robot_throw_piece_3(struct object *robot, uint8_t piece_number)
 {
 	uint32_t slot_found = 0;
-	struct object *piece = OBJECT(0u);
+	struct object *piece = NULL;
 
 	vector_find_free_slot(1u, &piece, &slot_found);
 	burns_robot_place_part(robot, piece, piece_number);
@@ -598,7 +598,7 @@ void burns_robot_start_form(struct object *robot)
 struct object *burns_robot_throw_piece_4(struct object *robot, uint8_t piece_number)
 {
 	uint32_t slot_found = 0;
-	struct object *piece = OBJECT(0u);
+	struct object *piece = NULL;
 
 	vector_find_free_slot(1u, &piece, &slot_found);
 	burns_robot_place_part(robot, piece, piece_number);
@@ -740,7 +740,7 @@ void burns_robot_step_up(struct object *robot)
 void burns_robot_speak(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	struct object *balloon = OBJECT(0u);
+	struct object *balloon = NULL;
 	uint8_t wait_frames = 0;
 
 	wait_frames = robot->burns_robot.wait_frames;
@@ -766,7 +766,7 @@ void burns_robot_speak(struct object *robot)
 void burns_robot_toss_part(struct object *robot)
 {
 	uint32_t slot_found = 0;
-	struct object *part = OBJECT(0u);
+	struct object *part = NULL;
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
@@ -1010,7 +1010,7 @@ void burns_robot_fire_shot(struct object *robot)
 {
 	uint32_t slot_found = 0;
 	uint8_t facing = 0, turned_part = 0;
-	struct object *shot = OBJECT(0u);
+	struct object *shot = NULL;
 	uint16_t shot_x_speed = 0;
 
 	if ((robot->animation_flags & 2u) == 0u)
@@ -1149,7 +1149,7 @@ void burns_robot_part_attack_hold(struct object *robot)
 {
 	uint32_t slot_found = 0;
 	uint8_t turned_part = 0;
-	struct object *held_object = OBJECT(0u);
+	struct object *held_object = NULL;
 
 	if ((robot->animation_flags & 2u) == 0u)
 		return;
@@ -1240,7 +1240,7 @@ void burns_robot_lob_throw(struct object *robot)
 {
 	uint32_t slot_found = 0;
 	uint8_t facing = 0, turned_part = 0;
-	struct object *bomb = OBJECT(0u);
+	struct object *bomb = NULL;
 	uint16_t lob_x_speed = 0, lob_y_speed = 0;
 
 	if ((robot->animation_flags & 2u) == 0u)

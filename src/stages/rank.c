@@ -86,7 +86,7 @@ void rank_check_frame_limit(void)
 void hurry_up_timer(void)
 {
 	uint32_t slot_found = 0;
-	struct object *hurry_object = OBJECT(0u);
+	struct object *hurry_object = NULL;
 	uint16_t old_hurry_frames = 0, new_hurry_frames = 0, hurry_frames = 0;
 
 	old_hurry_frames = ram.hurry_up_frames;

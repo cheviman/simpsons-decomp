@@ -58,7 +58,7 @@ void boss_door_stage_8(struct object *object)
 void boss_door_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *other_half = OBJECT(0u);
+	struct object *other_half = NULL;
 	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
 	ram.stage_kept_object = ADDRESS(object);
@@ -121,7 +121,7 @@ void boss_door_open(struct object *object)
 void boss_door_stage_8_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
-	struct object *other_half = OBJECT(0u);
+	struct object *other_half = NULL;
 	uint16_t door_x = 0, other_half_x = 0, door_y = 0, other_half_y = 0;
 
 	ram.stage_kept_object = ADDRESS(object);

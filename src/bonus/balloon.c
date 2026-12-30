@@ -431,9 +431,9 @@ void bonus_1_finish_music(void)
    gives each a wait before its flight by its place. */
 void bonus_1_results(void)
 {
+	struct byte_variable *result_place = NULL, *flight_wait = NULL;
 	uint32_t results_done = 0;
 	uint8_t animation = 0;
-	uint16_t places = 0, wait_place = 0;
 	struct object *balloon = NULL, *blower = NULL, *middle_part_object = NULL;
 	uint8_t player_counter = 0;
 	uint16_t size = 0;
@@ -442,8 +442,8 @@ void bonus_1_results(void)
 	if (results_done == 0u)
 		return;
 	balloon = OBJECT_NUMBER(0);
-	places = ADDRESS(&ram.results_places);
-	wait_place = ADDRESS(&ram.bonus_1_flight_waits);
+	result_place = BYTE_VARIABLE(ADDRESS(&ram.results_places));
+	flight_wait = BYTE_VARIABLE(ADDRESS(&ram.bonus_1_flight_waits));
 	player_counter = 0u;
 	do
 	{
@@ -462,9 +462,9 @@ void bonus_1_results(void)
 			middle_part_object = OBJECT(balloon->bonus_1.middle_part);
 			middle_part_object->animation = 0x81u;
 		}
-		BYTE_VARIABLE(wait_place)->value = 0xFu * BYTE_VARIABLE(places)->value;
-		places++;
-		wait_place++;
+		flight_wait->value = 0xFu * result_place->value;
+		result_place = AFTER(result_place, 1);
+		flight_wait = AFTER(flight_wait, 1);
 		balloon = AFTER(balloon, 2);
 		player_counter++;
 	} while (player_counter != 4u);
@@ -539,7 +539,7 @@ void bonus_1_fly_away(void)
 		else
 			bonus_1_flight(player_object);
 		player_object = AFTER(player_object, 2);
-		wait_place = BYTE_VARIABLE(ADDRESS(wait_place) + 1u);
+		wait_place = AFTER(wait_place, 1);
 		player_counter++;
 	} while (player_counter != 4u);
 	if (ram.bonus_1_balloons_gone == 4u)
@@ -1234,22 +1234,18 @@ void bonus_1_absent_presses(void)
 /* Bonus 1: plays the press sound (2900) when a player in the game presses, at most once each 32 frames. */
 void bonus_1_press_sound(void)
 {
+	const struct bonus_player *bonus_player = NULL;
 	uint8_t presses = 0;
-	uint16_t player_records_place = 0;
-	const struct bonus_player *record = NULL;
 	uint8_t player_counter = 0;
 
 	if ((int8_t)ram.bonus_1_press_sound_frames >= 0)
 		ram.bonus_1_press_sound_frames++;
 	presses = 0u;
 	player_counter = 0u;
-	player_records_place = bonus_1_player_records_ADDRESS;
 	do
 	{
-		record = BONUS_PLAYER(BONUS_PLAYER_RECORD(player_records_place));
-		if (BONUS_PLAYER_RECORD_8(player_records_place + 0x3Eu) != 0u)
-			presses |= BYTE_VARIABLE(record->presses)->value;
-		player_records_place += 2u;
+		bonus_player = BONUS_PLAYER(bonus_1_player_records[player_counter]);
+		presses |= BYTE_VARIABLE(bonus_player->presses)->value;
 		player_counter++;
 	} while (player_counter != 4u);
 	if ((presses & 0x3Fu) != 0u && ram.bonus_1_press_sound_frames > 0x20u)
@@ -1351,10 +1347,10 @@ void bonus_blink_hints(void)
 		bonus_hide_hints();
 		return;
 	case 1:
-		bonus_show_hints_1(bonus_hint_blink_steps_ADDRESS);
+		bonus_show_hints_1();
 		return;
 	case 3:
-		bonus_show_hints_2(bonus_hint_blink_steps_ADDRESS);
+		bonus_show_hints_2();
 		return;
 	}
 }
@@ -1367,25 +1363,25 @@ void bonus_hide_hints(void)
 }
 
 /* The bonuses' introduction: shows the first pair of press hints. */
-void bonus_show_hints_1(uint16_t default_object)
+void bonus_show_hints_1(void)
 {
 	struct object *object = NULL;
 
-	object = bonus_put_placement(OBJECT(default_object), 0x15u);
+	object = bonus_put_placement(NULL, 0x15u);
 	object->flags = 0x80u;
-	object = bonus_put_placement(OBJECT(default_object), 0x16u);
+	object = bonus_put_placement(NULL, 0x16u);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
 }
 
 /* The bonuses' introduction: shows the second pair of press hints. */
-void bonus_show_hints_2(uint16_t default_object)
+void bonus_show_hints_2(void)
 {
 	struct object *object = NULL;
 
-	object = bonus_put_placement(OBJECT(default_object), 0x17u);
+	object = bonus_put_placement(NULL, 0x17u);
 	object->flags = 0x80u;
-	object = bonus_put_placement(OBJECT(default_object), 0x18u);
+	object = bonus_put_placement(NULL, 0x18u);
 	object->flags = 0x80u;
 	object->attributes = 0x20u;
 }
@@ -1411,7 +1407,7 @@ void bonus_title(uint8_t bonus_number)
 		bonus_title_wait();
 		return;
 	case 1:
-		bonus_title_show(bonus_title_steps_ADDRESS, bonus_number);
+		bonus_title_show(bonus_number);
 		return;
 	case 2:
 		bonus_title_done();
@@ -1427,9 +1423,10 @@ void bonus_title_wait(void)
 }
 
 /* The bonuses' introduction: puts the given bonus' title and plays its voice. */
-void bonus_title_show(uint16_t default_object, uint8_t bonus_number)
+void bonus_title_show(uint8_t bonus_number)
 {
-	uint16_t title_object = 0, voice = 0;
+	struct object *title = NULL;
+	uint16_t voice = 0;
 	uint8_t bonus_index = 0;
 	uint16_t title_frames_left = 0;
 
@@ -1439,8 +1436,8 @@ void bonus_title_show(uint16_t default_object, uint8_t bonus_number)
 		return;
 	bonus_index = bonus_number;
 	bonus_number += 0x1Au;
-	title_object = ADDRESS(bonus_put_placement(OBJECT(default_object), bonus_number));
-	OBJECT(title_object)->flags = 0x80u;
+	title = bonus_put_placement(NULL, bonus_number);
+	title->flags = 0x80u;
 	voice = bonus_intro_sounds[bonus_index & 0x7Fu];
 	vector_queue_sound(voice);
 	ram.bonus_title_step++;
@@ -1454,25 +1451,25 @@ void bonus_title_done(void)
 /* The bonuses' end: each player in first place gets 20 health, up to the full 40. */
 void bonus_reward_winners(void)
 {
+	struct player_values *values = NULL;
 	uint8_t health = 0;
-	struct byte_variable *health_address = NULL;
 	struct object *box = NULL;
 	uint8_t boxes_to_check = 0;
 
 	box = OBJECT_NUMBER(14);
-	health_address = BYTE_VARIABLE(0x49D2u);
+	values = PLAYER_VALUES(ADDRESS(&ram.player_variables));
 	boxes_to_check = 4u;
 	do
 	{
 		if (box->bonus_results.look == 3u && box->bonus_results.place == 1u && box->bonus_results.no_points == 0u)
 		{
-			health = health_address->value + 0x14u;
+			health = values->kept_life + 0x14u;
 			if (health > 0x28u)
 				health = 0x28u;
-			health_address->value = health;
+			values->kept_life = health;
 		}
 		box = AFTER(box, 2);
-		health_address = AFTER(health_address, 8);
+		values = AFTER(values, 1);
 		boxes_to_check--;
 	} while (boxes_to_check != 0u);
 }

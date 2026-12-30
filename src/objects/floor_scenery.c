@@ -331,7 +331,7 @@ void platform_scenery_launch(struct object *object)
 void platform_scenery_crash(struct object *object)
 {
 	uint32_t landed = 0;
-	struct object *ignored16 = OBJECT(0u), *piece = OBJECT(0u);
+	struct object *ignored16 = NULL, *piece = NULL;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)

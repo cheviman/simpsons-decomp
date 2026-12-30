@@ -34,7 +34,7 @@ void cemetery_obstacle_break(struct object *object)
 {
 	uint32_t child_placed = 0;
 	uint8_t parameter = 0;
-	struct object *ignored16 = OBJECT(0u);
+	struct object *ignored16 = NULL;
 
 	spawn_list_2_child(object, cemetery_obstacle_break_child, &ignored16, &child_placed);
 	vector_queue_sound(0x6C00u);
@@ -800,6 +800,7 @@ void obstacle_knocked_fall(struct object *object)
    breaks instead. */
 void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint32_t *p_left_caller)
 {
+	struct floor_cell *cell = NULL;
 	uint8_t column = 0, old_cell = 0, raised_cell = 0;
 	uint16_t floor_cell = 0, floor_place = 0;
 	uint32_t left_caller = 0;
@@ -819,8 +820,8 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint32_t *
 	for (;;)
 	{
 		column &= 0x3Fu;
-		floor_place = object->obstacle.floor_row + column;
-		if (FLOOR_CELL(floor_place)->value != object->obstacle.floor_cell || FLOOR_CELL(floor_place + 0x40u)->value != object->obstacle.floor_cell)
+		cell = FLOOR_CELL(object->obstacle.floor_row + column);
+		if (cell->value != object->obstacle.floor_cell || AFTER(cell, 64)->value != object->obstacle.floor_cell)
 		{
 			object->state = 0xFEu;
 			left_caller = 1u;
@@ -843,8 +844,8 @@ void obstacle_raise_floor(struct object *object, uint8_t raise_steps, uint32_t *
 		do
 		{
 			column &= 0x3Fu;
-			floor_place = object->obstacle.floor_row + column;
-			FLOOR_CELL(floor_place)->value = raised_cell;
+			cell = FLOOR_CELL(object->obstacle.floor_row + column);
+			cell->value = raised_cell;
 			column++;
 			columns_to_raise = ram.floor_columns_left;
 			ram.floor_columns_left = columns_to_raise - 1u;

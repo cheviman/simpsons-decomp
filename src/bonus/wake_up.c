@@ -46,17 +46,16 @@ void bonus_2_intro_set_up(void)
 	bonus_2_put_player(object);
 	object->parameter = 1u;
 	walk_distance = 0xA8u - OBJECT_NUMBER(0)->x;
-	bonus_2_move_player(walk_distance, WORD_VARIABLE(ADDRESS(object)), 0xCu);
-	bonus_2_move_player(0x28u, WORD_VARIABLE(ADDRESS(object)), 0x16u);
+	bonus_2_move_player(walk_distance, WORD_VARIABLE(ADDRESS(&object->x)));
+	bonus_2_move_player(0x28u, WORD_VARIABLE(ADDRESS(&object->z)));
 	object->attributes = 0x30u;
 	ram.bonus_2_state++;
 }
 
 /* Bonus 2: adds an amount to a field of a player's object and of its two partners. */
-void bonus_2_move_player(uint16_t amount, struct word_variable *player, uint16_t field_offset)
+void bonus_2_move_player(uint16_t amount, struct word_variable *player)
 {
 	ram.bonus_2_move_amount = amount;
-	player = WORD_VARIABLE(ADDRESS(player) + field_offset);
 	player->value += ram.bonus_2_move_amount;
 	AFTER(player, 48)->value += ram.bonus_2_move_amount;
 	AFTER(player, 1056)->value += ram.bonus_2_move_amount;

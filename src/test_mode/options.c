@@ -116,7 +116,7 @@ void test_options_open(void)
 	if (setting_byte != 0u)
 		text = test_text_stereo;
 	test_print(colour, &tiles, &text);
-	test_open_page(tiles, 8u);
+	test_open_page(8u);
 }
 
 /* Prints OFF or ON for B */
@@ -138,7 +138,7 @@ void test_exit(void)
 }
 
 /* The 8-1 COIN SETTING page: plain, or with the premium start's settings */
-void test_coin_setting_page(uint16_t pages)
+void test_coin_setting_page(void)
 {
 	uint32_t setting_off = 0, setting_chosen = 0;
 	uint8_t next_page = 0, premium_coins = 0;
@@ -159,36 +159,36 @@ void test_coin_setting_page(uint16_t pages)
 	{
 		ram.test_premium_start = 1u;
 		coins_then_page = 0x1400u | (uint8_t)(premium_coins - 2u);
-		pages = test_open_page_marked(pages, coins_then_page);
+		test_open_page_marked(coins_then_page);
 		next_page = 0x15u;
 	}
-	test_open_coinage_page(pages, next_page);
+	test_open_coinage_page(next_page);
 	ram.test_page_step = 0u;
 	ram.test_page = 0x12u;
 }
 
 /* Opens page A with the coin setting's line marked */
-void test_open_coinage_page(uint16_t tiles, uint8_t page_and_line)
+void test_open_coinage_page(uint8_t page_and_line)
 {
 	uint32_t setting_off = 0;
 	uint16_t page_word = 0;
 
 	page_word = page_and_line << 8;
 	test_read_setting(0x5A59u, &page_word, &setting_off);
-	test_open_page_marked(tiles, page_word);
+	test_open_page_marked(page_word);
 }
 
 /* Makes page A the current one, prints it and marks line B */
-uint16_t test_open_page_marked(uint16_t tiles, uint16_t page_and_line)
+void test_open_page_marked(uint16_t page_and_line)
 {
 	uint8_t page = 0;
 	uint16_t colour_and_line = 0;
 
 	page = (uint8_t)(page_and_line >> 8);
 	ram.test_page = page;
-	test_open_page(tiles, page);
+	test_open_page(page);
 	colour_and_line = (page_and_line & 0xFFu) | 0x4000u;
-	return test_mark_line(colour_and_line);
+	test_mark_line(colour_and_line);
 }
 
 /* The 8-2 NUMBER OF PLAYERS page */
@@ -252,7 +252,7 @@ void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t
 	switch (ram.test_page_step)
 	{
 	case 0:
-		test_choose_setting_open(test_choose_setting_steps_ADDRESS, setting, p_text_and_choice, &setting_chosen);
+		test_choose_setting_open(setting, p_text_and_choice, &setting_chosen);
 		break;
 	case 1:
 		test_choose_setting_run(setting, p_text_and_choice, &setting_chosen);
@@ -262,7 +262,7 @@ void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t
 }
 
 /* Prints the setting's page and marks its value's line */
-void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_text_and_mark, uint32_t *p_setting_chosen)
+void test_choose_setting_open(uint16_t setting, uint16_t *p_text_and_mark, uint32_t *p_setting_chosen)
 {
 	uint8_t text_and_mark = (uint8_t)*p_text_and_mark;
 	uint32_t setting_chosen = 0;
@@ -270,7 +270,7 @@ void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_text
 	uint16_t setting_mark = 0;
 
 	text_number = (uint8_t)text_and_mark;
-	test_open_page(tiles, text_number);
+	test_open_page(text_number);
 	setting_mark = 0x4000u;
 	test_mark_setting(setting, &setting_mark);
 	*p_text_and_mark = setting_mark;
@@ -331,7 +331,7 @@ void test_factory_setting_page(void)
 	switch (ram.test_page_step)
 	{
 	case 0:
-		test_factory_setting_apply(test_factory_setting_page_steps_ADDRESS);
+		test_factory_setting_apply();
 		return;
 	case 1:
 		test_factory_setting_wait(&ignored16);
@@ -340,15 +340,16 @@ void test_factory_setting_page(void)
 }
 
 /* Writes the factory settings and prints COMPLETE. */
-void test_factory_setting_apply(uint16_t tiles)
+void test_factory_setting_apply(void)
 {
-	uint16_t signals = 0;
+	uint16_t place = 0;
 	const uint8_t *text = NULL;
 
 	text = test_text_factory_setting;
-	test_print(0u, &tiles, &text);
-	eeprom_write_defaults(&signals);
-	test_open_page(signals, 0x11u);
+	place = 0u;
+	test_print(0u, &place, &text);
+	eeprom_write_defaults();
+	test_open_page(0x11u);
 }
 
 /* Runs the page's menu */
@@ -396,7 +397,7 @@ void test_premium_start_page(void)
 		ram.test_cursor = 0u;
 		return;
 	}
-	test_open_coinage_page(0x28CCu, 0x15u);
+	test_open_coinage_page(0x15u);
 	ram.test_page = next_page;
 	ram.test_page_step = 0u;
 	ram.test_cursor = 0u;
