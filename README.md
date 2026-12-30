@@ -99,14 +99,14 @@ Ready for its ports, which go on alongside the rest of the decompilation:
 - [ ] The game's own sound engine in place of the emulated sound board ([docs/native_sound.md](docs/native_sound.md)):
       written, and the same as the original's sound program tick by tick in what each voice is told to play
       (`tools/check_native_sound.py`); not compiled nor listened to yet, nor the 25 scenarios run with it
-- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,239 of the
-      4,360 functions (97.2 %) and 99.5 % of the lines of code; what the others still keep is listed under "Reading
+- [ ] Every function clean in the faithful measure (`python tools/noise_report.py`, `faithful`): today 4,322 of the
+      4,360 functions (99.1 %) and 99.9 % of the lines of code; what the others still keep is listed under "Reading
       the C"
 - [ ] The game's state as C ([docs/ram_design.md](docs/ram_design.md)), laid out as the board's work RAM so that every
       frame still compares byte for byte with the original's, on a big-endian host too: the work RAM (4000-5FFF) is
       one structure whose fields the code reaches by name (`ram.game_mode`), and the objects and records are C pointers
-      (`object->flags`); written, but not yet compiled nor compared with the original. The program's data (tables and
-      records) is still read as a little-endian host's
+      (`object->flags`), and the program's data (tables and records) is read in the host's order too; written, but not
+      yet compiled nor compared with the original
 - [ ] C that does not lean on the 053248: the work RAM kept the other way round for its big-endian values, D as A and
       B, the signed byte index, the carry as a routine's answer
 - [ ] Ports to other platforms, from `ports/sdl2/`
@@ -386,7 +386,7 @@ tools/check_open_ram.py, check_c_types.py   the C with the work RAM as a structu
                           and its types and the places of its fields, with no compiler
 tools/check_wide_sums.py  the sums the 053248 does in two steps with a carry, as the C's one sum, from random states
 tools/check_same_c.py     two versions of the game's C that should say the same: every function they write in two ways
-                          run in both from random states (c_model.py), with no compiler
+                          run in both from random states (c_model.py), in either byte order, with no compiler
 tools/ram_inventory.py    docs/ram_inventory.md: the work RAM's variables, records and odd addresses
 tools/noise_report.py     what the C still has of the CPU, against tools/noise_baseline.txt
 ```
@@ -552,6 +552,13 @@ and a file's functions are in the order of their addresses. What the C uses besi
   steps joined by the carry, and in the C that is one 32-bit sum (`moved_x`, a 16.8 value: `moved_x >> 8` is the
   place). The scores, the clocks and the places in a table are decimal, two digits a byte: `bcd_add8` and
   `bcd_add16` (`runtime/include/game/support.h`) add them, and adding 0x99 takes one away.
+- **Memory reached by a place.** A pointer the code moves has its type in `symbols.txt`: a record, a variable
+  (`BYTE_VARIABLE(place)->value`), the program's data (`PICTURE_TILE(source)`) or a place of the board's memories,
+  read and written by functions that say what is there (`runtime/include/game/support.h`): `put_tile` and
+  `put_tile_colour` for a cell of the tile layers, `set_palette_colour`, `set_line_scroll`, `put_sprite_word`,
+  `read_inputs`. A stretch the CPU moves or fills with one of its block instructions is `copy_bytes`, `fill_bytes` or
+  `fill_words`; the original clears a stretch by copying its first byte, already 0, onto the next ones, and that is
+  `fill_bytes` too.
 - **Comments.** Every function has a comment above it in the game's terms (the `comment` lines of `symbols.txt`
   and `sound_symbols.txt`); code nothing runs starts with "Unused:". The rest of `symbols.txt`'s comments keep the
   evidence: the instructions of the listing that show each name.
@@ -602,20 +609,21 @@ What the C keeps of the original's machine code, and why (`python tools/noise_re
   afterwards (the 053248's A and B are the halves of D); 30 of them put a part of one value into another.
 - 26 places that read or write several fields at once or a table at another width (`ACROSS16`, `TABLE8`,
   `TABLE16`): the original does (the random number, a word, read a byte at a time).
-- 345 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the routines
-  that clear, copy or test memory wherever they are told (`tools/game_profile.py`'s `MEMORY_ROUTINES` lists each
-  with its reason), the printers and the map drawers, the scripts, and the players' records whose variables'
-  addresses the data gives; and 471 reads and writes of the board's devices through the bus (`io_write8`), with the
-  21 of the variables at 3840-386F and 3C00 of the K052109's RAM among them.
-- 3,050 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
+- 10 places that reach memory through an address the code works out (`mem_read8`, `mem_write16`): the boot's and the
+  test mode's memory tests, the sum of a tile ROM's bytes, and a write of the boot where nothing answers
+  (`tools/game_profile.py`'s `MEMORY_ROUTINES` lists each function with its reason). What reaches the board's
+  memories by a place says what is there (148 calls: `put_tile`...) and the block instructions are 40 calls
+  (`copy_bytes`...), both above; and there are 449 reads and writes of the board's devices through the bus
+  (`io_write8`), with those of the variables at 3840-386F and 3C00 of the K052109's RAM among them.
+- 3,048 casts; no value the decompiler works out once nor stack slot is left named by a number or its place
   (`temp_names`, `stack_names`: 0).
 - 179 `unreachable()` after a switch whose every case returns; one jump through a table that holds no code
   (`invalid_jump`, in `unused_enemy_run_action_jump`, which nothing runs); and 7 functions with a control variable
   (above).
 
-With nothing of all that, 4,189 of the 4,360 functions (96.1 %) and 99.4 % of the lines of code; with nothing but
-the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,239 (97.2 %) and
-99.5 %.
+With nothing of all that, 4,293 of the 4,360 functions (98.5 %) and 99.8 % of the lines of code; with nothing but
+the global, the fields at once, the parts changed in place and the memory routines' addresses, 4,322 (99.1 %) and
+99.9 %.
 
 ## How the port works
 

@@ -330,10 +330,10 @@ struct object *burns_breakout_break_wall(struct object *shape)
 		row_start = piece;
 		do
 		{
-			mem_write8(ADDRESS(piece) - 0x2000u, 0u);
+			put_tile_colour(ADDRESS(piece), 0u);
 			tile_at = ADDRESS(piece);
 			piece = OBJECT(tile_at + 1u);
-			mem_write8(tile_at, fill);
+			put_tile(tile_at, fill);
 			tiles_left = ram.wall_tiles_left;
 			ram.wall_tiles_left = tiles_left - 1u;
 		} while (tiles_left != 1u);

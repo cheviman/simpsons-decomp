@@ -30,7 +30,7 @@ void attract_demo(uint16_t controls_port)
    inputs */
 void demo_start(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, count = 0, demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0, record = 0, request = 0, sprite_place = 0;
+	uint16_t demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0, record = 0, request = 0, sprite_place = 0;
 	struct demo_playback *playback = NULL;
 	uint16_t saved_player = 0;
 	uint16_t demo_record = 0, frames = 0, step_at = 0, inputs_at = 0;
@@ -43,17 +43,7 @@ void demo_start(void)
 	palette_request(sprite_place, request);
 	ram.random_state = 0u;
 	ram.frame_count = 0u;
-	clear_from = ADDRESS(&ram.demo_frames);
-	clear_to = 0x5801u;
-	ram.demo_frames &= 0xFFu;
-	count = 0xFFu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(ADDRESS(&ram.demo_frames), 0u, 0x100u);
 	demo_record = demos[(int8_t)(ram.demo_number << 1) / 2];
 	ram.players_playing = DEMO(demo_record)->players;
 	frames = DEMO(demo_record)->frames;
@@ -77,7 +67,7 @@ void demo_start(void)
 		BYTE_VARIABLE(PLAYER(player)->object_kind)->value = ram.demo_player;
 		inputs_at = demo_cursor;
 		demo_cursor = inputs_at + 2u;
-		inputs = mem_read16(inputs_at);
+		inputs = DEMO_INPUT_ENTRY(inputs_at);
 		playback->input = inputs;
 		playback->frames = DEMO_INPUT(inputs)->frames;
 		playback->controls = DEMO_INPUT(inputs)->controls;

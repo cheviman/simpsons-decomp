@@ -34,7 +34,7 @@ void game_over_phase(void)
 void game_over_start(void)
 {
 	uint8_t delay = 0;
-	uint16_t clear_from = 0, clear_to = 0, count = 0, job = 0, request = 0;
+	uint16_t count = 0, job = 0, request = 0;
 
 	delay = 0u;
 	do
@@ -43,17 +43,8 @@ void game_over_start(void)
 	} while (delay != 4u);
 	job = 1u;
 	queue_job(job);
-	clear_from = palette_jobs;
-	clear_to = 0x3C01u;
-	io_write8(palette_jobs, 0u);
-	count = 0x1FFu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(palette_jobs, 0u, 0x200u);
+	count = 0u;
 	ram.palette_request_kind = 2u;
 	request = 0xBu;
 	count = palette_request(count, request);

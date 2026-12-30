@@ -16,9 +16,9 @@
  *    does. The structures declare their fields in both orders (GAME_BIG_ENDIAN), and what else depends on the order
  *    has a name, so that the C is the same for both: ELEMENT an element of an array, AFTER the record so many places
  *    on, ADDRESS a pointer's 16-bit address (the links in the RAM stay addresses), ACROSS16 the 16 bits that go past
- *    a variable. AS8 and AT8, a part of a variable by its place in the host, are still a little-endian host's. The
- *    build turns strict aliasing off for this code. That is the work RAM: the program's data, below, is still read as
- *    a little-endian host's (data_record and the loader of the tables, game_program.c; its structures in ram.h).
+ *    a variable. The program's data, below, is in the host's order too (data_record and the loader of the tables,
+ *    game_program.c). AS8 and AT8, a part of a variable by its place in the host, are a little-endian host's: the C of
+ *    the sound program reads them, the game's does not. The build turns strict aliasing off for this code.
  *    The variables the game keeps in the spare part of the tile chip's RAM (1840-18FF) are in the same structure, after
  *    the work RAM's (simpsons/machine.h).
  *
@@ -151,8 +151,8 @@ static inline uint32_t data16(uint32_t address)
 	return (uint32_t)*data_at(address) << 8 | *data_at((address + 1u) & 0xFFFFu);
 }
 
-/* A record of the program's data at an address the program holds: its 'size' bytes the other way round, as the work
-   RAM's structures, so that ram.h declares its fields from its end too */
+/* A record of the program's data at an address the program holds: its 'size' bytes in the host's order, as the work
+   RAM's structures (a little-endian host has them the other way round: ram.h declares its fields from its end there) */
 const void *data_record(uint32_t address, uint32_t size);
 
 #define DATA8(address)   data8(address)
@@ -213,6 +213,101 @@ static inline void mem_write16(uint32_t address, uint32_t data)
 #define io_read16(address)         mem_read16(address)
 #define io_write8(address, data)   mem_write8((address), (data))
 #define io_write16(address, data)  mem_write16((address), (data))
+
+/* ---- the board's memories, a place at a time ---- */
+
+/* A cell of the tile layers is a place in the K052109's RAM: its tile there (2000-37FF), its colour 0x2000 before; the
+   next cell is the next place, the row below 0x40 further. The functions of the colour take the cell's place too */
+#define TILE_TO_COLOUR 0x2000u
+
+static inline uint32_t tile_at(uint32_t place)
+{
+	return mem_read8(place);
+}
+
+static inline void put_tile(uint32_t place, uint32_t tile)
+{
+	mem_write8(place, tile);
+}
+
+/* two cells side by side, a byte each */
+static inline void put_two_tiles(uint32_t place, uint32_t tiles)
+{
+	mem_write16(place, tiles);
+}
+
+static inline uint32_t tile_colour_at(uint32_t place)
+{
+	return mem_read8(place - TILE_TO_COLOUR);
+}
+
+static inline void put_tile_colour(uint32_t place, uint32_t colour)
+{
+	mem_write8(place - TILE_TO_COLOUR, colour);
+}
+
+static inline void put_two_tile_colours(uint32_t place, uint32_t colours)
+{
+	mem_write16(place - TILE_TO_COLOUR, colours);
+}
+
+/* the palette RAM (0000-0FFF while the board shows it there): a colour is a word */
+static inline uint32_t palette_colour_at(uint32_t place)
+{
+	return mem_read16(place);
+}
+
+static inline void set_palette_colour(uint32_t place, uint32_t colour)
+{
+	mem_write16(place, colour);
+}
+
+static inline uint32_t palette_byte_at(uint32_t place)
+{
+	return mem_read8(place);
+}
+
+static inline void set_palette_byte(uint32_t place, uint32_t half)
+{
+	mem_write8(place, half);
+}
+
+/* a line's horizontal scroll in the K052109's RAM */
+static inline void set_line_scroll(uint32_t place, uint32_t scroll)
+{
+	mem_write16(place, scroll);
+}
+
+/* the sprite RAM (2000-2FFF while the board shows it there) */
+static inline void put_sprite_word(uint32_t place, uint32_t word)
+{
+	mem_write16(place, word);
+}
+
+static inline uint32_t read_inputs(uint32_t place)
+{
+	return mem_read8(place);
+}
+
+/* ---- a stretch of memory, whatever is there: the CPU's block instructions, a byte (or a word) after another, up ---- */
+
+static inline void copy_bytes(uint32_t to, uint32_t from, uint32_t count)
+{
+	for (; count != 0u; count--)
+		mem_write8(to++, mem_read8(from++));
+}
+
+static inline void fill_bytes(uint32_t to, uint32_t value, uint32_t count)
+{
+	for (; count != 0u; count--)
+		mem_write8(to++, value);
+}
+
+static inline void fill_words(uint32_t to, uint32_t value, uint32_t count)
+{
+	for (; count != 0u; count--, to += 2u)
+		mem_write16(to, value);
+}
 
 /* ---- decimal sums: two digits a byte (0x99 is 99, and adding it takes one away), as the game's scores, clocks and
    places are kept. What is no digit adds as the original's "ADDA; DAA" does: the binary sum, 6 more where the low digits

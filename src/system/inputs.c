@@ -81,7 +81,7 @@ void read_controls(uint16_t controls, uint16_t port)
 void update_controls(struct player_input *controls, uint16_t port)
 {
 	controls->last = controls->now;
-	controls->now = ~mem_read8(port);
+	controls->now = ~read_inputs(port);
 	controls->held = controls->last & controls->now;
 	controls->pressed = ~controls->last & controls->now;
 }

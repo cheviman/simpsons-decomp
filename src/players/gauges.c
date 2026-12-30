@@ -275,10 +275,10 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 		if (gauge_steps == 0u)
 		{
 			steps_left = gauge_steps;
-			mem_write8(gauge_tile, 0x8Du);
-			mem_write8(gauge_tile - 0x2000u, 0xC0u);
-			mem_write8(gauge_tile + 0x40u, 0x9Du);
-			mem_write8(gauge_tile - 0x1FC0u, 0xC0u);
+			put_tile(gauge_tile, 0x8Du);
+			put_tile_colour(gauge_tile, 0xC0u);
+			put_tile(gauge_tile + 0x40u, 0x9Du);
+			put_tile_colour(gauge_tile + 0x40u, 0xC0u);
 			gauge_steps = steps_left;
 		}
 		else
@@ -286,20 +286,20 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 			if (gauge_steps > 8u)
 			{
 				steps_left = gauge_steps;
-				mem_write8(gauge_tile, 0x85u);
-				mem_write8(gauge_tile - 0x2000u, 0xC0u);
-				mem_write8(gauge_tile + 0x40u, 0x95u);
-				mem_write8(gauge_tile - 0x1FC0u, 0xC0u);
+				put_tile(gauge_tile, 0x85u);
+				put_tile_colour(gauge_tile, 0xC0u);
+				put_tile(gauge_tile + 0x40u, 0x95u);
+				put_tile_colour(gauge_tile + 0x40u, 0xC0u);
 				gauge_steps = steps_left;
 			}
 			else
 			{
 				steps_left = gauge_steps;
 				step_record = gauge_step_tiles_ADDRESS + (int8_t)(gauge_steps << 1);
-				mem_write8(gauge_tile, GAUGE_STEP(step_record)->top);
-				mem_write8(gauge_tile - 0x2000u, 0xC0u);
-				mem_write8(gauge_tile + 0x40u, GAUGE_STEP(step_record)->bottom);
-				mem_write8(gauge_tile - 0x1FC0u, 0xC0u);
+				put_tile(gauge_tile, GAUGE_STEP(step_record)->top);
+				put_tile_colour(gauge_tile, 0xC0u);
+				put_tile(gauge_tile + 0x40u, GAUGE_STEP(step_record)->bottom);
+				put_tile_colour(gauge_tile + 0x40u, 0xC0u);
 				gauge_steps = steps_left;
 			}
 			steps_before = gauge_steps;
@@ -332,19 +332,19 @@ void gauge_print_count(uint16_t gauge_player, uint16_t tiles, uint8_t count)
 		tens_index = 0xA0u;
 	tens_record = digits + (tens_index >> 2);
 	digit_attribute = BIG_DIGIT(tens_record)->attribute | player_colour;
-	mem_write8(tiles - 0x2000u, digit_attribute);
-	mem_write8(tiles - 0x1FC0u, digit_attribute);
+	put_tile_colour(tiles, digit_attribute);
+	put_tile_colour(tiles + 0x40u, digit_attribute);
 	tens_cursor = tens_record + 1u;
-	mem_write8(tiles, BIG_DIGIT(tens_cursor - 0x1u)->top);
-	mem_write8(tiles + 0x40u, BIG_DIGIT(tens_cursor - 0x1u)->bottom);
+	put_tile(tiles, BIG_DIGIT(tens_cursor - 0x1u)->top);
+	put_tile(tiles + 0x40u, BIG_DIGIT(tens_cursor - 0x1u)->bottom);
 	tiles++;
 	units_record = big_digits_ADDRESS + (uint8_t)((bcd_count & 0xFu) << 2);
 	digit_attribute = BIG_DIGIT(units_record)->attribute | player_colour;
-	mem_write8(tiles - 0x2000u, digit_attribute);
-	mem_write8(tiles - 0x1FC0u, digit_attribute);
+	put_tile_colour(tiles, digit_attribute);
+	put_tile_colour(tiles + 0x40u, digit_attribute);
 	units_cursor = units_record + 1u;
-	mem_write8(tiles, BIG_DIGIT(units_cursor - 0x1u)->top);
-	mem_write8(tiles + 0x40u, BIG_DIGIT(units_cursor - 0x1u)->bottom);
+	put_tile(tiles, BIG_DIGIT(units_cursor - 0x1u)->top);
+	put_tile(tiles + 0x40u, BIG_DIGIT(units_cursor - 0x1u)->bottom);
 }
 
 /* Draws the player's own picture (6 on) in its quarter */
@@ -423,10 +423,10 @@ void gauges_put_picture(uint16_t tiles, uint16_t picture, uint8_t blank)
 			colour = 0u;
 			do
 			{
-				mem_write8(tiles - 0x2000u, colour);
+				put_tile_colour(tiles, colour);
 				blank_place = tiles;
 				tiles = blank_place + 1u;
-				mem_write8(blank_place, blank_tile);
+				put_tile(blank_place, blank_tile);
 				columns_before = columns_left;
 				columns_left = columns_before - 1u;
 			} while (columns_before != 1u);
@@ -436,12 +436,12 @@ void gauges_put_picture(uint16_t tiles, uint16_t picture, uint8_t blank)
 			colour = tile_colour;
 			do
 			{
-				mem_write8(tiles - 0x2000u, colour);
+				put_tile_colour(tiles, colour);
 				source = cursor;
 				cursor = source + 1u;
 				tile_place = tiles;
 				tiles = tile_place + 1u;
-				mem_write8(tile_place, PICTURE_TILE(source));
+				put_tile(tile_place, PICTURE_TILE(source));
 				copy_columns_before = columns_left;
 				columns_left = copy_columns_before - 1u;
 			} while (copy_columns_before != 1u);
@@ -489,12 +489,12 @@ void gauge_draw_picture(uint16_t quarter_and_picture)
 			colour = draw_colour;
 			do
 			{
-				mem_write8(tile - 0x2000u, colour);
+				put_tile_colour(tile, colour);
 				source = tile_cursor;
 				tile_cursor = source + 1u;
 				tile_place = tile;
 				tile = tile_place + 1u;
-				mem_write8(tile_place, PICTURE_TILE(source));
+				put_tile(tile_place, PICTURE_TILE(source));
 				columns_before = columns_left;
 				columns_left = columns_before - 1u;
 			} while (columns_before != 1u);

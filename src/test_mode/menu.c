@@ -180,7 +180,7 @@ void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
 	uint32_t line_chosen = *p_line_chosen;
 	uint32_t setting_off = 0;
 	uint8_t colour = 0, control = 0, menu_text_number = 0, palettes_left = 0, print_colour = 0, start_buttons = 0;
-	uint16_t after_text_layer = 0, colour_place = 0, count = 0, ignored16 = 0, ignored16_2 = 0, palette_data = 0, setting = 0, start_buttons_word = 0, text = 0, tiles = 0;
+	uint16_t after_text_layer = 0, ignored16 = 0, ignored16_2 = 0, palette_data = 0, setting = 0, start_buttons_word = 0, text = 0, tiles = 0;
 	uint8_t palettes_to_go = 0;
 	uint16_t palette_record = 0;
 
@@ -193,15 +193,8 @@ void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
 	{
 		palette_record = palette_data;
 		palette_data = palette_record + 2u;
-		colour_place = TEST_PALETTE(palette_record)->destination;
-		count = 0x20u;
-		while (count != 0u)
-		{
-			mem_write8(colour_place, mem_read8(palette_data));
-			palette_data++;
-			colour_place++;
-			count--;
-		}
+		copy_bytes(TEST_PALETTE(palette_record)->destination, palette_data, 0x20u);
+		palette_data += 0x20u;
 		palettes_to_go = palettes_left;
 		palettes_left = palettes_to_go - 1u;
 	} while (palettes_to_go != 1u);
@@ -234,13 +227,14 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	uint8_t menu_line = (uint8_t)*p_menu_line;
 	uint32_t line_chosen = *p_line_chosen;
 	uint8_t cursor = 0, joystick = 0, kept_line = 0, old_cursor = 0, page = 0, repeat_delay = 0;
-	uint16_t colour = 0, cursor_place = 0, cursor_variable = 0, ignored16 = 0, last_edge_colours = 0, menu_line_kept = 0, menu_lines = 0;
+	uint16_t colour = 0, cursor_place = 0, cursor_variable = 0, ignored16 = 0, last_edge_colours = 0, line_bytes = 0, line_record = 0, menu_line_kept = 0;
+	struct word_variable *menu_lines = NULL;
 	uint16_t chosen_line = 0, cursor_2 = 0;
 	uint8_t player_1_port = 0, up_down_bits = 0, moved_cursor = 0;
 
 	kept_line = (uint8_t)menu_line;
 	cursor_variable = ADDRESS(&ram.test_menu_cursor_variable);
-	menu_lines = ADDRESS(&ram.test_menu_lines);
+	menu_lines = WORD_VARIABLE(ADDRESS(&ram.test_menu_lines));
 	player_1_port = io_read8(player_1_input_port);
 	up_down_bits = player_1_port & 0xCu;
 	joystick = up_down_bits;
@@ -253,16 +247,17 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		ram.test_cursor_repeat--;
 	else
 	{
-		old_cursor = mem_read8(ram.test_menu_cursor_variable);
-		moved_cursor = test_menu_cursor_steps[joystick >> 2] + mem_read8(ram.test_menu_cursor_variable);
+		old_cursor = BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
+		moved_cursor = test_menu_cursor_steps[joystick >> 2] + BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
 		cursor = moved_cursor;
 		if ((int8_t)moved_cursor < 0)
 			cursor = ram.test_menu_length - 3u;
 		if ((int8_t)ram.test_menu_length <= (int8_t)cursor)
 			cursor = 0u;
-		mem_write8(ram.test_menu_cursor_variable, cursor);
-		cursor_place = mem_read16(ram.test_menu_lines + old_cursor);
-		mem_write8(cursor_place, 0x10u);
+		BYTE_VARIABLE(ram.test_menu_cursor_variable)->value = cursor;
+		line_record = menu_lines->value + old_cursor;
+		cursor_place = TEST_MENU_LINE(line_record)->cursor;
+		put_tile(cursor_place, 0x10u);
 		colour = 0x10u;
 		test_unmark_row(cursor_place, &menu_lines, &colour);
 		kept_line = (uint8_t)colour;
@@ -270,8 +265,9 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 		ram.test_cursor_repeat = 7u;
 		ram.test_cursor_repeat = repeat_delay;
 	}
-	cursor_place = mem_read16(mem_read16(menu_lines) + (int8_t)mem_read8(ram.test_menu_cursor_variable));
-	mem_write8(cursor_place, 0xA0u);
+	line_record = menu_lines->value + (int8_t)BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
+	cursor_place = TEST_MENU_LINE(line_record)->cursor;
+	put_tile(cursor_place, 0xA0u);
 	colour = 0x4000u | kept_line;
 	test_colour_row(&cursor_place, &menu_lines, &colour);
 	kept_line = (uint8_t)colour;
@@ -282,11 +278,12 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	}
 	else
 	{
-		io_write8(cursor_place, 0x10u);
-		page = mem_read8(mem_read16(menu_lines) + (int8_t)(mem_read8(ram.test_menu_cursor_variable) + 2u));
+		put_tile(cursor_place, 0x10u);
+		line_bytes = menu_lines->value;
+		page = TEST_MENU_LINE_BYTE(line_bytes + ((int8_t)(BYTE_VARIABLE(ram.test_menu_cursor_variable)->value + 2u)));
 		if (page == 0x20u)
 		{
-			cursor_2 = (int8_t)mem_read8(ram.test_menu_cursor_variable);
+			cursor_2 = (int8_t)BYTE_VARIABLE(ram.test_menu_cursor_variable)->value;
 			chosen_line = konami_divx(cursor_2, 3u);
 			line_chosen = 1u;
 			menu_line_kept = ((uint8_t)~(chosen_line >> 8) << 8) | (uint8_t)chosen_line;
@@ -313,7 +310,8 @@ void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 uint16_t test_mark_line(uint16_t colour_and_line)
 {
 	uint8_t line_offset = 0;
-	uint16_t colour = 0, ignored16 = 0, row = 0;
+	uint16_t colour = 0, row = 0;
+	struct word_variable *ignored16 = WORD_VARIABLE(0u);
 	uint8_t saved_colour = 0;
 
 	saved_colour = colour_and_line >> 8;
@@ -325,17 +323,18 @@ uint16_t test_mark_line(uint16_t colour_and_line)
 }
 
 /* Clears the colour of the row at X */
-void test_unmark_row(uint16_t row, uint16_t *p_menu_lines, uint16_t *p_colour)
+void test_unmark_row(uint16_t row, struct word_variable **p_menu_lines, uint16_t *p_colour)
 {
 	test_colour_row(&row, p_menu_lines, p_colour);
 }
 
 /* Colours the row at X with A */
-void test_colour_row(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour)
+void test_colour_row(uint16_t *p_row, struct word_variable **p_menu_lines, uint16_t *p_colour)
 {
 	uint8_t colour_byte = 0, page = 0;
 	uint16_t colour_place = 0, count = 0;
-	uint16_t saved_u = 0, row_2 = 0, saved_colour = 0, colour_place_2 = 0;
+	uint16_t row_2 = 0, saved_colour = 0, colour_place_2 = 0;
+	struct word_variable *saved_u = NULL;
 	uint16_t row_colours = 0;
 
 	saved_u = *p_menu_lines;
@@ -351,12 +350,7 @@ void test_colour_row(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour
 	count = 0x24u;
 	if ((int8_t)page >= 0x14)
 		count = 0x12u;
-	while (count != 0u)
-	{
-		mem_write8(colour_place, colour_byte);
-		colour_place++;
-		count--;
-	}
+	fill_bytes(colour_place, colour_byte, count);
 	*p_row = row_2;
 	*p_menu_lines = saved_u;
 	*p_colour = saved_colour;
@@ -371,7 +365,7 @@ uint16_t test_write_setting(uint16_t setting, uint8_t value)
 
 	if ((int16_t)setting < 0x5A58 || setting > 0x5A67u)
 	{
-		mem_write8(setting, value);
+		BYTE_VARIABLE(setting)->value = value;
 		return setting;
 	}
 	saved_setting = setting;
@@ -398,7 +392,7 @@ void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value
 	value_high = (uint8_t)(value >> 8);
 	if ((int16_t)setting < 0x5A58 || setting > 0x5A67u)
 	{
-		setting_byte = mem_read8(setting);
+		setting_byte = BYTE_VARIABLE(setting)->value;
 		setting_off = setting_byte == 0u;
 		value = (value_high << 8) | setting_byte;
 	}
@@ -452,6 +446,7 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 	uint32_t line_chosen = *p_line_chosen;
 	bool L_05E69F = false, L_05E6A6 = false, L_05E6AE = false, L_05E6C1 = false;
 	uint8_t character = 0, colour_byte = 0, command = 0, tile = 0;
+	struct byte_variable *shown_variable = NULL;
 	uint8_t saved_word_number = 0, saved_colour = 0;
 	uint16_t line_start = 0, saved_text = 0, new_place = 0;
 	uint8_t printed_character = 0, command_character = 0;
@@ -508,7 +503,8 @@ void test_print(uint16_t colour, uint16_t *p_tiles, uint16_t *p_text, uint32_t *
 				case 5:
 					variable_address_place = text;
 					text = variable_address_place + 2u;
-					colour = (mem_read8(TEST_TEXT_BYTE_16(variable_address_place)) << 8) | colour_byte;
+					shown_variable = BYTE_VARIABLE(TEST_TEXT_BYTE_16(variable_address_place));
+					colour = (shown_variable->value << 8) | colour_byte;
 					test_print_hex(&tiles, &colour);
 					colour_byte = (uint8_t)colour;
 					continue;
@@ -623,10 +619,10 @@ void test_print_hex(uint16_t *p_tiles, uint16_t *p_value)
 	saved_colour = (uint8_t)value;
 	kept_printed_byte = printed_byte;
 	high_digit_place = *p_tiles;
-	mem_write8(high_digit_place, test_mode_hex_digit_tiles[printed_byte >> 4]);
+	put_tile(high_digit_place, test_mode_hex_digit_tiles[printed_byte >> 4]);
 	low_digit_place = high_digit_place + 1u;
 	*p_tiles = low_digit_place + 1u;
-	mem_write8(low_digit_place, test_mode_hex_digit_tiles[kept_printed_byte & 0xFu]);
+	put_tile(low_digit_place, test_mode_hex_digit_tiles[kept_printed_byte & 0xFu]);
 	value = (kept_printed_byte << 8) | saved_colour;
 	*p_value = value;
 }

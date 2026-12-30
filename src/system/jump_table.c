@@ -238,12 +238,12 @@ void print_bcd_byte(uint16_t place, uint16_t value)
 	high_digit = high_nibble;
 	if (high_nibble == 0u)
 		high_digit = 0x10u;
-	io_write8(place - 0x2000u, (uint8_t)value);
+	put_tile_colour(place, (uint8_t)value);
 	tile_place = place;
 	place = tile_place + 1u;
-	io_write8(tile_place, high_digit);
-	mem_write8(place - 0x2000u, (uint8_t)value);
-	mem_write8(place, saved_bcd_byte & 0xFu);
+	put_tile(tile_place, high_digit);
+	put_tile_colour(place, (uint8_t)value);
+	put_tile(place, saved_bcd_byte & 0xFu);
 }
 
 /* Unused: jumps to fireman_goon_effect. */
@@ -357,37 +357,37 @@ void enemy_react_with_pits(struct object *object)
 uint16_t clear_child_objects(void)
 {
 	uint8_t clear_value = 0, clear_value_high = 0;
-	uint16_t object_place = 0;
-	uint16_t saved_sprites = 0;
+	struct object *object_place = NULL;
+	struct sprite_entry *saved_sprites = NULL;
 	uint8_t object_words_left_was = 0, objects_left_was = 0;
-	uint16_t cleared_word_place = 0;
+	struct word_variable *cleared_word_place = NULL;
 
-	object_place = ADDRESS(OBJECT_NUMBER(8));
+	object_place = OBJECT_NUMBER(8);
 	ram.cleared_objects_left = 6u;
 	do
 	{
-		if (mem_read8(object_place) != 1u)
+		if (object_place->flags != 1u)
 		{
 			ram.cleared_object_words_left = 0x30u;
-			saved_sprites = mem_read16(object_place + 0x59u);
+			saved_sprites = SPRITE_ENTRY(object_place->sprites);
 			clear_value = 0u;
 			clear_value_high = 0u;
 			do
 			{
-				cleared_word_place = object_place;
-				object_place = cleared_word_place + 2u;
-				mem_write16(cleared_word_place, clear_value_high << 8);
+				cleared_word_place = WORD_VARIABLE(ADDRESS(object_place));
+				object_place = OBJECT(ADDRESS(cleared_word_place) + 2u);
+				cleared_word_place->value = clear_value_high << 8;
 				object_words_left_was = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = object_words_left_was - 1u;
 			} while (object_words_left_was != 1u);
-			mem_write16(object_place - 7u, saved_sprites);
+			AFTER(object_place, -1)->sprites = ADDRESS(saved_sprites);
 		}
 		else
-			object_place += 0x60u;
+			object_place = AFTER(object_place, 1);
 		objects_left_was = ram.cleared_objects_left;
 		ram.cleared_objects_left = objects_left_was - 1u;
 	} while (objects_left_was != 1u);
-	return object_place;
+	return ADDRESS(object_place);
 }
 
 /* Runs the enemy's shared hit reaction by field action; then, for the actions under 0A, stops it at the
@@ -971,30 +971,30 @@ void print_bcd_word(uint16_t place, uint16_t value)
 	digit = nibble;
 	if (nibble == 0u)
 		digit = 0x10u;
-	mem_write8(place - 0x2000u, 0u);
+	put_tile_colour(place, 0u);
 	tile_place = place;
 	place = tile_place + 1u;
-	mem_write8(tile_place, digit);
+	put_tile(tile_place, digit);
 	nibble_2 = high_digits & 0xFu;
 	digit_2 = nibble_2;
 	if (nibble_2 == 0u)
 		digit_2 = 0x10u;
-	mem_write8(place - 0x2000u, 0u);
+	put_tile_colour(place, 0u);
 	tile_place_2 = place;
 	place = tile_place_2 + 1u;
-	mem_write8(tile_place_2, digit_2);
+	put_tile(tile_place_2, digit_2);
 	low_byte = (uint8_t)(value & 0xFFu);
 	low_digits = low_byte;
 	nibble_3 = low_byte >> 4;
 	digit_3 = nibble_3;
 	if (nibble_3 == 0u && high_digits == 0u)
 		digit_3 = 0x10u;
-	mem_write8(place - 0x2000u, 0u);
+	put_tile_colour(place, 0u);
 	tile_place_3 = place;
 	place = tile_place_3 + 1u;
-	mem_write8(tile_place_3, digit_3);
-	mem_write8(place - 0x2000u, 0u);
-	mem_write8(place, low_digits & 0xFu);
+	put_tile(tile_place_3, digit_3);
+	put_tile_colour(place, 0u);
+	put_tile(place, low_digits & 0xFu);
 }
 
 /* Jumps to the routine that finds a free object in the list bits 2-3 of B name (a spawn record's flags). */
@@ -1189,7 +1189,8 @@ void vector_set_scroll_y(uint16_t scroll_y)
 	set_scroll_y(scroll_y);
 }
 
-/* Prints the text at U (an address, its characters, '/' a new address, ' */
+/* Prints the text at U (an address, its characters, '/' a new address, a hash the end) in characters of
+   2 x 2 tiles, in colour A + 2. */
 void print_big_text(uint16_t text, uint8_t colour)
 {
 	uint8_t character = 0;
@@ -1212,16 +1213,16 @@ void print_big_text(uint16_t text, uint8_t colour)
 			if (character == 0x2Fu)
 				break;
 			character = (character - 0x30u) << 2;
-			mem_write8(place - 0x2000u, colour);
-			mem_write8(place, character);
+			put_tile_colour(place, colour);
+			put_tile(place, character);
 			character++;
-			mem_write8(place - 0x1FFFu, colour);
-			mem_write8(place + 1u, character);
+			put_tile_colour(place + 1u, colour);
+			put_tile(place + 1u, character);
 			character++;
-			mem_write8(place - 0x1FC0u, colour);
-			mem_write8(place + 0x40u, character);
-			mem_write8(place - 0x1FBFu, colour);
-			mem_write8(place + 0x41u, character + 1u);
+			put_tile_colour(place + 0x40u, colour);
+			put_tile(place + 0x40u, character);
+			put_tile_colour(place + 0x41u, colour);
+			put_tile(place + 0x41u, character + 1u);
 			place += 2u;
 		}
 	}
@@ -1248,14 +1249,14 @@ void erase_big_text(uint16_t text)
 				return;
 			if (character == 0x2Fu)
 				break;
-			mem_write8(place - 0x2000u, 0u);
-			mem_write8(place, 0x10u);
-			mem_write8(place - 0x1FFFu, 0u);
-			mem_write8(place + 1u, 0x10u);
-			mem_write8(place - 0x1FC0u, 0u);
-			mem_write8(place + 0x40u, 0x10u);
-			mem_write8(place - 0x1FBFu, 0u);
-			mem_write8(place + 0x41u, 0x10u);
+			put_tile_colour(place, 0u);
+			put_tile(place, 0x10u);
+			put_tile_colour(place + 1u, 0u);
+			put_tile(place + 1u, 0x10u);
+			put_tile_colour(place + 0x40u, 0u);
+			put_tile(place + 0x40u, 0x10u);
+			put_tile_colour(place + 0x41u, 0u);
+			put_tile(place + 0x41u, 0x10u);
 			place += 2u;
 		}
 	}

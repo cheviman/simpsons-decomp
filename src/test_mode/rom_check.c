@@ -50,19 +50,9 @@ uint16_t test_rom_check_step(uint16_t menu_line)
 uint16_t test_rom_check_start(void)
 {
 	uint8_t sound_cpu_answer_high = 0, sound_cpu_answer_low = 0;
-	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, sound_cpu_answer = 0, sound_cpu_result = 0, text_number = 0;
+	uint16_t ignored16 = 0, sound_cpu_answer = 0, sound_cpu_result = 0, text_number = 0;
 
-	clear_from = ADDRESS(&ram.rom_check_step);
-	clear_to = ADDRESS(&ram.rom_check_chip);
-	ram.rom_check_step = 0u;
-	count = 0xFu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(ADDRESS(&ram.rom_check_step), 0u, 0x10u);
 	text_number = 0xCu;
 	vector_print_game_text(text_number);
 	vector_ask_sound_cpu_check(&ignored16, &sound_cpu_answer);
@@ -86,6 +76,7 @@ uint16_t test_rom_check_sum_tiles(void)
 {
 	uint8_t chip_offset = 0;
 	uint16_t chip_and_rom_byte = 0, ignored16 = 0, output_and_rom_byte = 0, sum = 0;
+	struct word_variable *tile_sum_place = NULL;
 
 	sum = 0u;
 	ram.tile_rom_address = 0u;
@@ -97,7 +88,8 @@ uint16_t test_rom_check_sum_tiles(void)
 	io_write8(tile_chip_banks_2_3, 0x76u);
 	test_sum_tile_rom(&sum, &output_and_rom_byte);
 	chip_offset = ram.rom_check_chip << 1;
-	mem_write16(ADDRESS(&ram.rom_check_tile_sums) + (int8_t)chip_offset, sum);
+	tile_sum_place = WORD_VARIABLE(ADDRESS(&ram.rom_check_tile_sums) + (int8_t)chip_offset);
+	tile_sum_place->value = sum;
 	ram.rom_check_chip++;
 	ram.rom_check_step++;
 	chip_and_rom_byte = (output_and_rom_byte & 0xFFu) | (chip_offset << 8);
@@ -354,12 +346,12 @@ uint16_t test_print_rom_ok(uint16_t sum, uint16_t place)
 	uint16_t printed_sum = 0;
 	uint16_t letter_o_place = 0;
 
-	io_write8(place - 0x2000u, 0u);
+	put_tile_colour(place, 0u);
 	letter_o_place = place;
 	place = letter_o_place + 1u;
-	io_write8(letter_o_place, 0x1Fu);
-	mem_write8(place - 0x2000u, 0u);
-	mem_write8(place, 0x1Bu);
+	put_tile(letter_o_place, 0x1Fu);
+	put_tile_colour(place, 0u);
+	put_tile(place, 0x1Bu);
 	ram.hex_colour = 0u;
 	place += 2u;
 	printed_sum = sum;
@@ -377,16 +369,16 @@ uint16_t test_print_rom_bad(uint16_t sum, uint16_t place)
 	uint16_t printed_sum = 0;
 	uint16_t letter_b_place = 0, letter_a_place = 0;
 
-	io_write8(place - 0x2000u, 0x40u);
+	put_tile_colour(place, 0x40u);
 	letter_b_place = place;
 	place = letter_b_place + 1u;
-	io_write8(letter_b_place, 0x12u);
-	mem_write8(place - 0x2000u, 0x40u);
+	put_tile(letter_b_place, 0x12u);
+	put_tile_colour(place, 0x40u);
 	letter_a_place = place;
 	place = letter_a_place + 1u;
-	mem_write8(letter_a_place, 0x11u);
-	mem_write8(place - 0x2000u, 0x40u);
-	mem_write8(place, 0x14u);
+	put_tile(letter_a_place, 0x11u);
+	put_tile_colour(place, 0x40u);
+	put_tile(place, 0x14u);
 	ram.hex_colour = 0x40u;
 	printed_sum = sum;
 	place_2 = place + 3u;

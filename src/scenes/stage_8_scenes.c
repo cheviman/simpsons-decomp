@@ -210,19 +210,9 @@ void stage_8_start_wait_end(void)
 /* Stage 8's opening is over: the scene's variables, the sound and the objects cleared. */
 void stage_8_start_finish(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, command = 0, count = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t command = 0, ignored16 = 0, ignored16_2 = 0;
 
-	clear_from = ADDRESS(&ram.scene_state);
-	clear_to = ADDRESS(&ram.scene_substate);
-	ram.scene_state = 0u;
-	count = 0x1Fu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
 	command = 0u;
 	vector_queue_sound(command);
 	vector_clear_objects(&ignored16, &ignored16_2);
@@ -349,23 +339,14 @@ void stage_8_start_player_gone(struct object *object)
    the screen. */
 void stage_8_end_set_up(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, command = 0, count = 0, ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t command = 0, count = 0, ignored16 = 0, ignored16_2 = 0, job = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	job = 0u;
 	vector_queue_job(job);
 	command = 0u;
 	vector_queue_sound_always(command);
-	clear_from = palette_jobs;
-	clear_to = 0x3C01u;
-	io_write8(palette_jobs, 0u);
-	count = 0x1FFu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(palette_jobs, 0u, 0x200u);
+	count = 0u;
 	ram.palette_request_kind = 1u;
 	request = 0xE8Fu;
 	vector_palette_request(count, request);

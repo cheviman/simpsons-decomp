@@ -386,18 +386,7 @@ void story_burns_robot_entrance(void)
 /* Copies the scene's 8 bytes of settings to 1840-1847 and clears the stories' flags */
 void scene_load_story_settings(void)
 {
-	uint16_t copy_to = 0, count = 0, settings = 0;
-
-	settings = story_scene_settings_ADDRESS + (int8_t)(ram.scene << 3);
-	copy_to = ADDRESS(&ram.bonus_2_state_and_timer);
-	count = 8u;
-	while (count != 0u)
-	{
-		mem_write8(copy_to, mem_read8(settings));
-		settings++;
-		copy_to++;
-		count--;
-	}
+	copy_bytes(ADDRESS(&ram.bonus_2_state_and_timer), story_scene_settings_ADDRESS + (int8_t)(ram.scene << 3), 8u);
 	ram.players_stop_request = 0u;
 	ram.players_all_idle = 0u;
 	ram.unused_stage_flag = 0u;

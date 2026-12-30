@@ -14,17 +14,7 @@
 /* The dream's wave: sets every line's x scroll back to straight. */
 void dream_wave_straighten(void)
 {
-	uint16_t count = 0, line_scroll = 0, straight = 0;
-
-	straight = 0x9601u;
-	count = 0x100u;
-	line_scroll = tile_chip_layer_a_x;
-	while (count != 0u)
-	{
-		mem_write16(line_scroll, straight);
-		line_scroll += 2u;
-		count--;
-	}
+	fill_words(tile_chip_layer_a_x, 0x9601u, 0x100u);
 }
 
 /* The dream's wave: straight lines, line scroll on, the wave's size 0 (no scenario reaches it). */
@@ -147,7 +137,7 @@ void dream_wave_draw_lines(uint8_t size)
 		line_wave_offset = wave_sine(line_wave_offset);
 		written_place = line_scroll;
 		line_scroll = written_place + 2u;
-		mem_write16(written_place, ((uint8_t)(line_wave_offset + 0x196u) << 8) | (((uint16_t)(line_wave_offset + 0x196u) >> 8) & 1u));
+		set_line_scroll(written_place, ((uint8_t)(line_wave_offset + 0x196u) << 8) | (((uint16_t)(line_wave_offset + 0x196u) >> 8) & 1u));
 		lines_left_before = ram.dream_wave_line;
 		ram.dream_wave_line = lines_left_before - 1u;
 	} while (lines_left_before != 1u);

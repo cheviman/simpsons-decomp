@@ -132,42 +132,49 @@ const uint8_t *data_at(uint32_t address)
 	return byte;
 }
 
-/* A record of the program's data, its bytes the other way round: from the work RAM where the program set the
-   pointer there, else into one of a few copies (a record is read where the C names it: no pointer to one outlives
-   its expression) */
+/* Where the byte 'at' of a record of 'size' bytes is in its copy: a big-endian host has them in the program's order, a
+   little-endian one the other way round, as the work RAM's structures; the bytes after the record's end follow its last */
+#if SIMPSONS_BIG_ENDIAN
+#define RECORD_BYTE(size, at)  (at)
+#define RECORD_START           0u
+#else
+#define RECORD_BYTE(size, at)  ((size) + RECORD_SLACK - 1u - (at))
+#define RECORD_START           RECORD_SLACK
+#endif
+
+/* A record of the program's data, in the host's order: from the work RAM where the program set the pointer there, else
+   into one of a few copies (a record is read where the C names it: no pointer to one outlives its expression) */
 const void *data_record(uint32_t address, uint32_t size)
 {
-	static uint8_t copies[RECORD_COPIES][RECORD_MAX + RECORD_SLACK];
+	/* (the C reads a copy as words too: each starts at a multiple of 4) */
+	SIMPSONS_ALIGN4 static uint8_t copies[RECORD_COPIES][RECORD_MAX + RECORD_SLACK];
 	static unsigned next;
 	uint8_t *copy;
 
 	address &= 0xFFFFu;
+	copy = copies[next++ % RECORD_COPIES];
 	if (address >= SIMPSONS_WORK_RAM && address + size <= SIMPSONS_WORK_RAM + SIMPSONS_WORK_RAM_SIZE)
-		return simpsons_work_ram_at((uint16_t)address, size);
+	{
+		const void *record = simpsons_work_ram_at((uint16_t)address, size);
+
+		/* (a word at an odd place of the work RAM: some CPUs stop at one; a longer record is a packed structure's) */
+		return ((uintptr_t)record & 3u) == 0u || size > sizeof(uint32_t) ? record : memcpy(copy, record, size);
+	}
 	if (size > RECORD_MAX)
 		stop("the program read a record too long at", address);
-	copy = copies[next++ % RECORD_COPIES];
 	/* (the record's first byte must be the program's data; the ones after it, where the assets give them, else 0: a
 	   pointer the code walks to the end of a table names a record that runs into code, whose fields it does not read;
-	   stage 3 at frame 7117 copied one from the end of an enemy's behaviour, 029910-029967, into the code at 029968) */
-	copy[size + RECORD_SLACK - 1u] = *data_at(address);
-	for (uint32_t at = 1; at < size; at++)
+	   stage 3 at frame 7117 copied one from the end of an enemy's behaviour, 029910-029967, into the code at 029968.
+	   And the few bytes past its end: a word the program reads across the record's last byte) */
+	copy[RECORD_BYTE(size, 0u)] = *data_at(address);
+	for (uint32_t at = 1; at < size + RECORD_SLACK; at++)
 	{
 		const int32_t place = simpsons_program_offset((uint16_t)(address + at));
 		const uint8_t *byte = place >= 0 ? program_byte((uint32_t)place) : NULL;
 
-		copy[size + RECORD_SLACK - 1u - at] = byte ? *byte : 0u;
+		copy[RECORD_BYTE(size, at)] = byte ? *byte : 0u;
 	}
-	/* (and the few bytes after it, where the assets give them: a word the program reads across the record's last
-	   byte, which the C reads as a part of that field, AT16(record->field, -1)) */
-	for (uint32_t at = size; at < size + RECORD_SLACK; at++)
-	{
-		const int32_t place = simpsons_program_offset((uint16_t)(address + at));
-		const uint8_t *byte = place >= 0 ? program_byte((uint32_t)place) : NULL;
-
-		copy[size + RECORD_SLACK - 1u - at] = byte ? *byte : 0u;
-	}
-	return copy + RECORD_SLACK;
+	return copy + RECORD_START;
 }
 
 /* How far before its place a table can be read: the CPU adds an index register's byte signed (A,X), so a table the C
@@ -212,7 +219,8 @@ static const char *load_tables(void)
 		memset(copy, 0, before + length + 4u);
 		for (uint32_t offset = 0; offset < before + length; offset++)
 			copy[offset] = *program_byte(table->place - before + offset);
-		/* (big endian to the host's: each element's bytes the other way round) */
+#if !SIMPSONS_BIG_ENDIAN
+		/* (the program's order to the host's: each element's bytes the other way round) */
 		if (table->element > 1)
 			for (uint32_t first = 0; first + table->element <= before + length; first += table->element)
 				for (uint32_t low = first, high = first + table->element - 1u; low < high; low++, high--)
@@ -222,6 +230,7 @@ static const char *load_tables(void)
 					copy[low] = copy[high];
 					copy[high] = byte;
 				}
+#endif
 		*table->data = copy + before;
 	}
 	return NULL;

@@ -93,18 +93,19 @@ uint16_t eeprom_verify(void)
 void eeprom_load_settings(void)
 {
 	uint8_t address = 0;
-	uint16_t cell = 0, setting_place = 0;
-	uint16_t setting_byte_place = 0;
+	uint16_t cell = 0;
+	struct byte_variable *setting_place = NULL;
+	struct byte_variable *setting_byte_place = NULL;
 
-	setting_place = 0x59F0u;
+	setting_place = BYTE_VARIABLE(0x59F0u);
 	address = 0x68u;
 	do
 	{
 		cell = eeprom_read(address);
 		address = (uint8_t)(cell >> 8);
 		setting_byte_place = setting_place;
-		setting_place = setting_byte_place + 1u;
-		mem_write8(setting_byte_place, (uint8_t)cell);
+		setting_place = AFTER(setting_byte_place, 1);
+		setting_byte_place->value = (uint8_t)cell;
 		address++;
 	} while (address < 0x7Eu);
 }

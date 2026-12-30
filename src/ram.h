@@ -913,7 +913,6 @@ extern const void *reset_vector_data;
 #define reset_vector ((const uint16_t *)reset_vector_data)
 
 /* the board's registers (read and written through the bus) */
-#define VIDEO_0000 0x0000u
 #define VIDEO_002F 0x002Fu
 #define VIDEO_0031 0x0031u
 #define VIDEO_003C 0x003Cu
@@ -959,7 +958,6 @@ extern const void *reset_vector_data;
 #define sprite_chip_rom_first_byte 0x1FC8u
 #define sprite_chip_rom_second_byte 0x1FC9u
 #define watchdog_port 0x1FCAu
-#define VIDEO_2000 0x2000u
 #define VIDEO_24E2 0x24E2u
 #define VIDEO_26DD 0x26DDu
 #define tile_chip_layer_b_y 0x380Cu
@@ -10953,19 +10951,41 @@ extern const void *reset_vector_data;
 #pragma pack(push, 1)
 struct animation_set
 {
+#if GAME_BIG_ENDIAN
+	uint8_t bank;
+	uint8_t index;
+#else
 	uint8_t index;
 	uint8_t bank;
+#endif
 };
 
 struct shadow_sprite
 {
+#if GAME_BIG_ENDIAN
+	uint8_t attributes;
+	uint16_t code;
+	uint8_t pad_03[0x1];
+#else
 	uint8_t pad_00[0x1];
 	uint16_t code;
 	uint8_t attributes;
+#endif
 };
 
 struct layer_map
 {
+#if GAME_BIG_ENDIAN
+	uint16_t tiles;
+	uint16_t scroll_x;
+	uint16_t scroll_y;
+	uint16_t maps;
+	uint16_t last_scroll_y;
+	uint16_t offset_x;
+	uint16_t offset_y;
+	uint16_t offset_y2;
+	uint16_t maps_high;
+#else
 	uint16_t maps_high;
 	uint16_t offset_y2;
 	uint16_t offset_y;
@@ -10975,17 +10995,33 @@ struct layer_map
 	uint16_t scroll_y;
 	uint16_t scroll_x;
 	uint16_t tiles;
+#endif
 };
 
 struct palette_load
 {
+#if GAME_BIG_ENDIAN
+	uint16_t source;
+	uint16_t destination;
+	uint8_t palettes;
+#else
 	uint8_t palettes;
 	uint16_t destination;
 	uint16_t source;
+#endif
 };
 
 struct spawn
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	int8_t y;
+	uint8_t depth;
+	uint8_t flags;
+	uint8_t state;
+	uint8_t level;
+	uint8_t kind;
+#else
 	uint8_t kind;
 	uint8_t level;
 	uint8_t state;
@@ -10993,70 +11029,138 @@ struct spawn
 	uint8_t depth;
 	int8_t y;
 	uint16_t x;
+#endif
 };
 
 struct tile_picture_place
 {
+#if GAME_BIG_ENDIAN
+	uint8_t bank;
+	uint16_t tiles;
+	uint16_t picture;
+#else
 	uint16_t picture;
 	uint16_t tiles;
 	uint8_t bank;
+#endif
 };
 
 struct test_menu_line
 {
+#if GAME_BIG_ENDIAN
+	uint16_t cursor;
+	uint8_t action;
+#else
 	uint8_t action;
 	uint16_t cursor;
+#endif
 };
 
 struct path_step
 {
+#if GAME_BIG_ENDIAN
+	int8_t direction;
+	uint8_t speed;
+#else
 	uint8_t speed;
 	int8_t direction;
+#endif
 };
 
 struct path_start
 {
+#if GAME_BIG_ENDIAN
+	uint16_t path;
+	uint8_t count_3b;
+	uint8_t count_3a;
+#else
 	uint8_t count_3a;
 	uint8_t count_3b;
 	uint16_t path;
+#endif
 };
 
 struct demo_input
 {
+#if GAME_BIG_ENDIAN
+	uint8_t controls;
+	uint8_t frames;
+#else
 	uint8_t frames;
 	uint8_t controls;
+#endif
 };
 
 struct test_palette
 {
+#if GAME_BIG_ENDIAN
+	uint16_t destination;
+	uint16_t colours;
+	uint8_t pad_04[0x1E];
+#else
 	uint8_t pad_00[0x1E];
 	uint16_t colours;
 	uint16_t destination;
+#endif
 };
 
 struct vector
 {
+#if GAME_BIG_ENDIAN
+	uint8_t opcode;
+	int16_t offset;
+#else
 	int16_t offset;
 	uint8_t opcode;
+#endif
 };
 
 struct enemy_behaviour
 {
+#if GAME_BIG_ENDIAN
+	uint8_t states;
+	uint8_t pad_01[0x27];
+	uint8_t ranges;
+	uint8_t pad_29[0x2F];
+#else
 	uint8_t pad_00[0x2F];
 	uint8_t ranges;
 	uint8_t pad_30[0x27];
 	uint8_t states;
+#endif
 };
 
 struct behaviour_choice
 {
+#if GAME_BIG_ENDIAN
+	uint8_t state;
+	uint8_t flags;
+	uint16_t behaviour;
+#else
 	uint16_t behaviour;
 	uint8_t flags;
 	uint8_t state;
+#endif
 };
 
 struct gauge_player
 {
+#if GAME_BIG_ENDIAN
+	uint8_t bit;
+	uint8_t number;
+	uint16_t counters;
+	uint16_t unused_04;
+	uint16_t lives;
+	uint16_t lives_tiles;
+	uint16_t continue_tiles;
+	uint16_t health;
+	uint16_t gauge_tiles;
+	uint8_t unused_10;
+	uint8_t unused_11;
+	uint16_t score;
+	uint16_t score_tiles;
+	uint16_t status;
+#else
 	uint16_t status;
 	uint16_t score_tiles;
 	uint16_t score;
@@ -11071,10 +11175,24 @@ struct gauge_player
 	uint16_t counters;
 	uint8_t number;
 	uint8_t bit;
+#endif
 };
 
 struct test_player
 {
+#if GAME_BIG_ENDIAN
+	uint16_t lives;
+	uint8_t kind;
+	uint8_t animation;
+	uint16_t x;
+	uint16_t z;
+	uint16_t shadow_kind;
+	uint16_t shadow_x;
+	uint8_t palette_set;
+	uint16_t palette_effect;
+	uint16_t sound;
+	uint8_t button;
+#else
 	uint8_t button;
 	uint16_t sound;
 	uint16_t palette_effect;
@@ -11086,39 +11204,74 @@ struct test_player
 	uint8_t animation;
 	uint8_t kind;
 	uint16_t lives;
+#endif
 };
 
 struct placement
 {
+#if GAME_BIG_ENDIAN
+	uint16_t object;
+	uint16_t kind;
+	uint16_t x;
+	uint16_t z;
+#else
 	uint16_t z;
 	uint16_t x;
 	uint16_t kind;
 	uint16_t object;
+#endif
 };
 
 struct player_kind
 {
+#if GAME_BIG_ENDIAN
+	uint8_t bit;
+	uint16_t kind;
+	uint8_t filler;
+#else
 	uint8_t filler;
 	uint16_t kind;
 	uint8_t bit;
+#endif
 };
 
 struct stage_slot
 {
+#if GAME_BIG_ENDIAN
+	uint16_t record;
+	uint8_t filler;
+#else
 	uint8_t filler;
 	uint16_t record;
+#endif
 };
 
 struct hit_box
 {
+#if GAME_BIG_ENDIAN
+	uint16_t damage_attack;
+	uint16_t width_depth;
+	uint16_t height_dx;
+	uint16_t dy_dz;
+#else
 	uint16_t dy_dz;
 	uint16_t height_dx;
 	uint16_t width_depth;
 	uint16_t damage_attack;
+#endif
 };
 
 struct part
 {
+#if GAME_BIG_ENDIAN
+	uint8_t dx;
+	int8_t dy;
+	int8_t dz;
+	uint8_t type;
+	uint8_t kind;
+	uint8_t animation;
+	uint16_t unused;
+#else
 	uint16_t unused;
 	uint8_t animation;
 	uint8_t kind;
@@ -11126,38 +11279,78 @@ struct part
 	int8_t dz;
 	int8_t dy;
 	uint8_t dx;
+#endif
 };
 
 struct pattern_start
 {
+#if GAME_BIG_ENDIAN
+	uint16_t pattern;
+	uint8_t kind;
+	uint8_t animation;
+#else
 	uint8_t animation;
 	uint8_t kind;
 	uint16_t pattern;
+#endif
 };
 
 struct part_offset
 {
+#if GAME_BIG_ENDIAN
+	int8_t dx;
+	int8_t dy;
+	int8_t dz;
+#else
 	int8_t dz;
 	int8_t dy;
 	int8_t dx;
+#endif
 };
 
 struct bonus_player
 {
+#if GAME_BIG_ENDIAN
+	uint16_t presses;
+	uint8_t bit;
+	uint16_t controls_pressed;
+	uint16_t object;
+#else
 	uint16_t object;
 	uint16_t controls_pressed;
 	uint8_t bit;
 	uint16_t presses;
+#endif
 };
 
 struct xz_offset
 {
+#if GAME_BIG_ENDIAN
+	int8_t dx;
+	int8_t dz;
+#else
 	int8_t dz;
 	int8_t dx;
+#endif
 };
 
 struct name_entry_player
 {
+#if GAME_BIG_ENDIAN
+	uint16_t sprites;
+	uint16_t high_score_entry;
+	uint16_t controls_pressed;
+	uint16_t initials;
+	uint16_t score;
+	uint16_t controls_held;
+	uint16_t tiles;
+	uint16_t repeat_wait;
+	uint16_t place_x;
+	uint16_t place_y;
+	uint16_t score_x;
+	uint16_t score_y;
+	uint8_t colour;
+#else
 	uint8_t colour;
 	uint16_t score_y;
 	uint16_t score_x;
@@ -11171,43 +11364,82 @@ struct name_entry_player
 	uint16_t controls_pressed;
 	uint16_t high_score_entry;
 	uint16_t sprites;
+#endif
 };
 
 struct place_suffix
 {
+#if GAME_BIG_ENDIAN
+	uint8_t first;
+	uint8_t second;
+#else
 	uint8_t second;
 	uint8_t first;
+#endif
 };
 
 struct name_entry_block
 {
+#if GAME_BIG_ENDIAN
+	uint16_t tiles;
+	uint8_t width;
+	uint8_t height;
+	uint8_t colour;
+#else
 	uint8_t colour;
 	uint8_t height;
 	uint8_t width;
 	uint16_t tiles;
+#endif
 };
 
 struct name_entry_column
 {
+#if GAME_BIG_ENDIAN
+	uint8_t column;
+	uint8_t palette;
+#else
 	uint8_t palette;
 	uint8_t column;
+#endif
 };
 
 struct helper_start
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	uint16_t x;
+	uint8_t slot;
+#else
 	uint8_t slot;
 	uint16_t x;
 	uint8_t animation;
+#endif
 };
 
 struct exit_speed
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x_speed;
+	uint16_t y_speed;
+#else
 	uint16_t y_speed;
 	uint16_t x_speed;
+#endif
 };
 
 struct player_blank
 {
+#if GAME_BIG_ENDIAN
+	uint8_t width;
+	uint8_t height;
+	uint8_t tile;
+	uint8_t colour;
+	uint16_t marge_place;
+	uint16_t homer_place;
+	uint16_t bart_place;
+	uint16_t lisa_place;
+#else
 	uint16_t lisa_place;
 	uint16_t bart_place;
 	uint16_t homer_place;
@@ -11216,90 +11448,169 @@ struct player_blank
 	uint8_t tile;
 	uint8_t height;
 	uint8_t width;
+#endif
 };
 
 struct shake_step
 {
+#if GAME_BIG_ENDIAN
+	int8_t pixels;
+	uint8_t fraction;
+#else
 	uint8_t fraction;
 	int8_t pixels;
+#endif
 };
 
 struct layer_scroll
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint16_t y;
+#else
 	uint16_t y;
 	uint16_t x;
+#endif
 };
 
 struct layer_offset_step
 {
+#if GAME_BIG_ENDIAN
+	uint16_t until;
+	uint16_t offset_y;
+#else
 	uint16_t offset_y;
 	uint16_t until;
+#endif
 };
 
 struct goon_entrance
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t attributes;
+#else
 	uint8_t attributes;
 	uint8_t wait;
+#endif
 };
 
 struct descent_start
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	int16_t x_speed;
+#else
 	int16_t x_speed;
 	uint16_t x;
+#endif
 };
 
 struct waiting_hat_goon_start
 {
+#if GAME_BIG_ENDIAN
+	uint16_t trigger_x;
+	uint8_t attributes;
+	uint8_t flags;
+#else
 	uint8_t flags;
 	uint8_t attributes;
 	uint16_t trigger_x;
+#endif
 };
 
 struct goon_walk_in_start
 {
+#if GAME_BIG_ENDIAN
+	uint8_t flags;
+	uint8_t trigger_x;
+	uint8_t wait;
+	uint8_t floor_wait;
+#else
 	uint8_t floor_wait;
 	uint8_t wait;
 	uint8_t trigger_x;
 	uint8_t flags;
+#endif
 };
 
 struct delayed_start
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t floor_wait;
+	uint8_t direction;
+	uint8_t speed;
+#else
 	uint8_t speed;
 	uint8_t direction;
 	uint8_t floor_wait;
 	uint8_t wait;
+#endif
 };
 
 struct goon_side_entry
 {
+#if GAME_BIG_ENDIAN
+	uint8_t attributes;
+	uint8_t floor_wait;
+#else
 	uint8_t floor_wait;
 	uint8_t attributes;
+#endif
 };
 
 struct goon_run_in_start
 {
+#if GAME_BIG_ENDIAN
+	uint8_t trigger_x;
+	uint8_t floor_wait;
+#else
 	uint8_t floor_wait;
 	uint8_t trigger_x;
+#endif
 };
 
 struct hat_goon_jump_in_start
 {
+#if GAME_BIG_ENDIAN
+	uint16_t trigger_x;
+	uint8_t wait;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t wait;
 	uint16_t trigger_x;
+#endif
 };
 
 struct fat_goon_drop_route
 {
+#if GAME_BIG_ENDIAN
+	uint8_t next_step;
+	uint8_t floor;
+	uint8_t wait;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t wait;
 	uint8_t floor;
 	uint8_t next_step;
+#endif
 };
 
 struct timed_spawn
 {
+#if GAME_BIG_ENDIAN
+	uint8_t time;
+	uint8_t x;
+	uint8_t y;
+	uint8_t z;
+	uint8_t players;
+	uint8_t flags;
+	uint8_t state;
+	uint8_t type;
+#else
 	uint8_t type;
 	uint8_t state;
 	uint8_t flags;
@@ -11308,59 +11619,111 @@ struct timed_spawn
 	uint8_t y;
 	uint8_t x;
 	uint8_t time;
+#endif
 };
 
 struct door_release
 {
+#if GAME_BIG_ENDIAN
+	uint8_t players;
+	uint8_t wait;
+#else
 	uint8_t wait;
 	uint8_t players;
+#endif
 };
 
 struct krustyland_door
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t trigger_x;
+	uint16_t releases;
+#else
 	uint16_t releases;
 	uint8_t trigger_x;
 	uint8_t wait;
+#endif
 };
 
 struct prop
 {
+#if GAME_BIG_ENDIAN
+	uint8_t kind;
+	uint8_t animation;
+	uint8_t attributes;
+	uint8_t leave_x;
+#else
 	uint8_t leave_x;
 	uint8_t attributes;
 	uint8_t animation;
 	uint8_t kind;
+#endif
 };
 
 struct dream_ball_fling
 {
+#if GAME_BIG_ENDIAN
+	int16_t x_speed;
+	int16_t z_speed;
+#else
 	int16_t z_speed;
 	int16_t x_speed;
+#endif
 };
 
 struct cemetery_piece
 {
+#if GAME_BIG_ENDIAN
+	int16_t z;
+	uint8_t animation;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t animation;
 	int16_t z;
+#endif
 };
 
 struct police_car_arrival
 {
+#if GAME_BIG_ENDIAN
+	int16_t x_speed;
+	uint8_t frames;
+	uint8_t kind;
+#else
 	uint8_t kind;
 	uint8_t frames;
 	int16_t x_speed;
+#endif
 };
 
 struct police_car_door
 {
+#if GAME_BIG_ENDIAN
+	uint8_t players;
+	uint8_t trigger_x;
+	uint8_t wait;
+	uint8_t releases;
+#else
 	uint8_t releases;
 	uint8_t wait;
 	uint8_t trigger_x;
 	uint8_t players;
+#endif
 };
 
 struct car_door_release
 {
+#if GAME_BIG_ENDIAN
+	uint8_t players;
+	int16_t dx;
+	int16_t dy;
+	uint8_t dz;
+	uint8_t flags;
+	uint8_t state;
+	uint8_t type;
+#else
 	uint8_t type;
 	uint8_t state;
 	uint8_t flags;
@@ -11368,231 +11731,432 @@ struct car_door_release
 	int16_t dy;
 	int16_t dx;
 	uint8_t players;
+#endif
 };
 
 struct floor_column
 {
+#if GAME_BIG_ENDIAN
+	uint8_t row_0;
+	uint8_t row_1;
+	uint8_t row_2;
+	uint8_t row_3;
+	uint8_t row_4;
+	uint8_t row_5;
+#else
 	uint8_t row_5;
 	uint8_t row_4;
 	uint8_t row_3;
 	uint8_t row_2;
 	uint8_t row_1;
 	uint8_t row_0;
+#endif
 };
 
 struct boulder_drop
 {
+#if GAME_BIG_ENDIAN
+	uint8_t bounces;
+	uint8_t floor;
+	uint8_t wait;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t wait;
 	uint8_t floor;
 	uint8_t bounces;
+#endif
 };
 
 struct object_16_animation_run
 {
+#if GAME_BIG_ENDIAN
+	uint8_t first;
+	uint8_t second;
+	uint8_t third;
+	uint8_t fourth;
+#else
 	uint8_t fourth;
 	uint8_t third;
 	uint8_t second;
 	uint8_t first;
+#endif
 };
 
 struct running_animal
 {
+#if GAME_BIG_ENDIAN
+	uint8_t kind;
+	uint8_t animation;
+	uint8_t attributes;
+	uint8_t quiet;
+#else
 	uint8_t quiet;
 	uint8_t attributes;
 	uint8_t animation;
 	uint8_t kind;
+#endif
 };
 
 struct running_animal_timing
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t fast;
+#else
 	uint8_t fast;
 	uint8_t wait;
+#endif
 };
 
 struct obstacle_drop
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	uint8_t wait;
+	uint16_t x;
+#else
 	uint16_t x;
 	uint8_t wait;
 	uint8_t animation;
+#endif
 };
 
 struct looping_scenery_move
 {
+#if GAME_BIG_ENDIAN
+	int16_t x_speed;
+	uint8_t animation;
+	uint8_t attributes;
+#else
 	uint8_t attributes;
 	uint8_t animation;
 	int16_t x_speed;
+#endif
 };
 
 struct food_move
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	uint8_t hit_kind;
+	uint16_t gravity;
+	int16_t x_speed;
+	int16_t z_speed;
+#else
 	int16_t z_speed;
 	int16_t x_speed;
 	uint16_t gravity;
 	uint8_t hit_kind;
 	uint8_t animation;
+#endif
 };
 
 struct bystander_animation_set
 {
+#if GAME_BIG_ENDIAN
+	uint8_t waiting;
+	uint8_t startled;
+	uint8_t fleeing;
+#else
 	uint8_t fleeing;
 	uint8_t startled;
 	uint8_t waiting;
+#endif
 };
 
 struct bystander
 {
+#if GAME_BIG_ENDIAN
+	uint8_t kind;
+	uint8_t place;
+	uint16_t animations;
+#else
 	uint16_t animations;
 	uint8_t place;
 	uint8_t kind;
+#endif
 };
 
 struct fireman_goon_start
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint8_t wait;
+	uint8_t throws;
+#else
 	uint8_t throws;
 	uint8_t wait;
 	uint16_t x;
+#endif
 };
 
 struct clown_pose
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	uint8_t attributes;
+#else
 	uint8_t attributes;
 	uint8_t animation;
+#endif
 };
 
 struct bluebird_entry
 {
+#if GAME_BIG_ENDIAN
+	int16_t z_speed;
+	int16_t x_speed;
+	uint16_t x;
+	uint8_t frames;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t frames;
 	uint16_t x;
 	int16_t x_speed;
 	int16_t z_speed;
+#endif
 };
 
 struct bluebird_launch
 {
+#if GAME_BIG_ENDIAN
+	int16_t x_speed;
+	int16_t y_speed;
+	int16_t z_speed;
+	uint16_t parent_x;
+#else
 	uint16_t parent_x;
 	int16_t z_speed;
 	int16_t y_speed;
 	int16_t x_speed;
+#endif
 };
 
 struct random_pose_figure
 {
+#if GAME_BIG_ENDIAN
+	uint8_t kind;
+	uint8_t attributes;
+	uint16_t poses;
+#else
 	uint16_t poses;
 	uint8_t attributes;
 	uint8_t kind;
+#endif
 };
 
 struct child_object
 {
+#if GAME_BIG_ENDIAN
+	int16_t dx;
+	int16_t dy;
+	uint8_t dz;
+	uint8_t list;
+	uint8_t state;
+	uint8_t type;
+#else
 	uint8_t type;
 	uint8_t state;
 	uint8_t list;
 	uint8_t dz;
 	int16_t dy;
 	int16_t dx;
+#endif
 };
 
 struct velocity
 {
+#if GAME_BIG_ENDIAN
+	int16_t x_speed;
+	int16_t y_speed;
+#else
 	int16_t y_speed;
 	int16_t x_speed;
+#endif
 };
 
 struct timed_move
 {
+#if GAME_BIG_ENDIAN
+	uint8_t delay;
+	uint8_t travel;
+	uint8_t direction;
+	uint8_t animation;
+#else
 	uint8_t animation;
 	uint8_t direction;
 	uint8_t travel;
 	uint8_t delay;
+#endif
 };
 
 struct drop_start
 {
+#if GAME_BIG_ENDIAN
+	int16_t x_offset;
+	uint8_t unused;
+	uint8_t mode;
+#else
 	uint8_t mode;
 	uint8_t unused;
 	int16_t x_offset;
+#endif
 };
 
 struct appearance
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t flags;
+	uint8_t step;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t step;
 	uint8_t flags;
 	uint8_t wait;
+#endif
 };
 
 struct timed_spot
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t x;
+#else
 	uint8_t x;
 	uint8_t wait;
+#endif
 };
 
 struct gorilla_entrance
 {
+#if GAME_BIG_ENDIAN
+	uint8_t flags;
+	uint8_t x;
+	uint8_t step;
+	uint8_t animation;
+#else
 	uint8_t animation;
 	uint8_t step;
 	uint8_t x;
 	uint8_t flags;
+#endif
 };
 
 struct knight_entrance
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t entrance_kind;
+	uint8_t kind;
+	uint8_t x;
+#else
 	uint8_t x;
 	uint8_t kind;
 	uint8_t entrance_kind;
 	uint8_t wait;
+#endif
 };
 
 struct knight_entrance_style
 {
+#if GAME_BIG_ENDIAN
+	uint8_t step;
+	uint8_t slowdown;
+#else
 	uint8_t slowdown;
 	uint8_t step;
+#endif
 };
 
 struct pose
 {
+#if GAME_BIG_ENDIAN
+	uint8_t flags;
+	uint8_t animation;
+#else
 	uint8_t animation;
 	uint8_t flags;
+#endif
 };
 
 struct robot_piece
 {
+#if GAME_BIG_ENDIAN
+	uint8_t rise;
+	uint8_t wait;
+	uint8_t animation;
+	uint8_t direction;
+#else
 	uint8_t direction;
 	uint8_t animation;
 	uint8_t wait;
 	uint8_t rise;
+#endif
 };
 
 struct channel_6_scenery_part
 {
+#if GAME_BIG_ENDIAN
+	uint8_t parent_step;
+	uint8_t wait;
+	uint8_t unused;
+	uint8_t height;
+#else
 	uint8_t height;
 	uint8_t unused;
 	uint8_t wait;
 	uint8_t parent_step;
+#endif
 };
 
 struct timed_step
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t step;
+#else
 	uint8_t step;
 	uint8_t wait;
+#endif
 };
 
 struct launch
 {
+#if GAME_BIG_ENDIAN
+	uint8_t speed;
+	uint8_t time;
+#else
 	uint8_t time;
 	uint8_t speed;
+#endif
 };
 
 struct chain_link
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	int8_t box_y_offset;
+#else
 	int8_t box_y_offset;
 	uint8_t animation;
+#endif
 };
 
 struct door_spawn
 {
+#if GAME_BIG_ENDIAN
+	uint8_t players;
+	int16_t dx;
+	int16_t dy;
+	uint8_t dz;
+	uint8_t list;
+	uint8_t state;
+	uint8_t type;
+#else
 	uint8_t type;
 	uint8_t state;
 	uint8_t list;
@@ -11600,30 +12164,57 @@ struct door_spawn
 	int16_t dy;
 	int16_t dx;
 	uint8_t players;
+#endif
 };
 
 struct door_opening
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint8_t wait;
+	uint8_t list;
+#else
 	uint8_t list;
 	uint8_t wait;
 	uint16_t x;
+#endif
 };
 
 struct player_move
 {
+#if GAME_BIG_ENDIAN
+	uint8_t state;
+	uint8_t animation;
+	uint16_t hit;
+#else
 	uint16_t hit;
 	uint8_t animation;
 	uint8_t state;
+#endif
 };
 
 struct attack_box
 {
+#if GAME_BIG_ENDIAN
+	uint8_t width;
+	int8_t x_offset;
+#else
 	int8_t x_offset;
 	uint8_t width;
+#endif
 };
 
 struct team_move
 {
+#if GAME_BIG_ENDIAN
+	uint8_t move;
+	uint8_t first_object;
+	uint8_t direction;
+	uint8_t second_object;
+	uint16_t sound;
+	uint8_t facing_second_right;
+	uint8_t facing_second_left;
+#else
 	uint8_t facing_second_left;
 	uint8_t facing_second_right;
 	uint16_t sound;
@@ -11631,63 +12222,127 @@ struct team_move
 	uint8_t direction;
 	uint8_t first_object;
 	uint8_t move;
+#endif
 };
 
 struct state_start
 {
+#if GAME_BIG_ENDIAN
+	uint8_t wait;
+	uint8_t animation;
+#else
 	uint8_t animation;
 	uint8_t wait;
+#endif
 };
 
 struct line_piece
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	int8_t dx;
+#else
 	int8_t dx;
 	uint8_t animation;
+#endif
 };
 
 struct part_flight
 {
+#if GAME_BIG_ENDIAN
+	int16_t speed_x;
+	int8_t speed_y;
+	uint8_t speed_z;
+#else
 	uint8_t speed_z;
 	int8_t speed_y;
 	int16_t speed_x;
+#endif
 };
 
 struct profile_move
 {
+#if GAME_BIG_ENDIAN
+	int16_t speed_x;
+	int16_t speed_y;
+	uint8_t frames;
+#else
 	uint8_t frames;
 	int16_t speed_y;
 	int16_t speed_x;
+#endif
 };
 
 struct gauge_column
 {
+#if GAME_BIG_ENDIAN
+	uint8_t column;
+	uint8_t colour;
+#else
 	uint8_t colour;
 	uint8_t column;
+#endif
 };
 
 struct big_digit
 {
+#if GAME_BIG_ENDIAN
+	uint8_t attribute;
+	uint8_t top;
+	uint8_t bottom;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t bottom;
 	uint8_t top;
 	uint8_t attribute;
+#endif
 };
 
 struct gauge_step
 {
+#if GAME_BIG_ENDIAN
+	uint8_t top;
+	uint8_t bottom;
+#else
 	uint8_t bottom;
 	uint8_t top;
+#endif
 };
 
 struct portrait_area
 {
+#if GAME_BIG_ENDIAN
+	uint16_t tiles;
+	uint8_t colour;
+	uint8_t unused;
+#else
 	uint8_t unused;
 	uint8_t colour;
 	uint16_t tiles;
+#endif
 };
 
 struct player
 {
+#if GAME_BIG_ENDIAN
+	uint16_t pressed;
+	uint16_t credit_given;
+	uint16_t lives;
+	uint8_t bit;
+	uint16_t countdown;
+	uint16_t score;
+	uint8_t initial_1;
+	uint8_t initial_2;
+	uint8_t initial_3;
+	uint8_t number;
+	uint16_t life;
+	uint16_t controls;
+	uint16_t object_life;
+	uint16_t object_kind;
+	uint16_t state;
+	uint16_t play_status;
+#else
 	uint16_t play_status;
 	uint16_t state;
 	uint16_t object_kind;
@@ -11704,16 +12359,31 @@ struct player
 	uint16_t lives;
 	uint16_t credit_given;
 	uint16_t pressed;
+#endif
 };
 
 struct score_addition
 {
+#if GAME_BIG_ENDIAN
+	uint8_t high;
+	uint8_t low;
+#else
 	uint8_t low;
 	uint8_t high;
+#endif
 };
 
 struct demo
 {
+#if GAME_BIG_ENDIAN
+	uint8_t players;
+	uint16_t frames;
+	uint8_t step;
+	uint16_t marge_inputs;
+	uint16_t homer_inputs;
+	uint16_t bart_inputs;
+	uint16_t lisa_inputs;
+#else
 	uint16_t lisa_inputs;
 	uint16_t bart_inputs;
 	uint16_t homer_inputs;
@@ -11721,70 +12391,126 @@ struct demo
 	uint8_t step;
 	uint16_t frames;
 	uint8_t players;
+#endif
 };
 
 struct scene_routine
 {
+#if GAME_BIG_ENDIAN
+	uint8_t bank;
+	uint16_t routine;
+	uint8_t spare;
+#else
 	uint8_t spare;
 	uint16_t routine;
 	uint8_t bank;
+#endif
 };
 
 struct palette_effect
 {
+#if GAME_BIG_ENDIAN
+	uint8_t stop;
+	uint8_t spare;
+	uint8_t extra_colours;
+	uint8_t delay;
+#else
 	uint8_t delay;
 	uint8_t extra_colours;
 	uint8_t spare;
 	uint8_t stop;
+#endif
 };
 
 struct palette_effect_step
 {
+#if GAME_BIG_ENDIAN
+	uint16_t address;
+	uint16_t colour;
+#else
 	uint16_t colour;
 	uint16_t address;
+#endif
 };
 
 struct fade_range
 {
+#if GAME_BIG_ENDIAN
+	uint8_t colours;
+	uint16_t address;
+	uint8_t spare;
+#else
 	uint8_t spare;
 	uint16_t address;
 	uint8_t colours;
+#endif
 };
 
 struct palette_clear
 {
+#if GAME_BIG_ENDIAN
+	uint16_t extra_bytes;
+	uint16_t address;
+#else
 	uint16_t address;
 	uint16_t extra_bytes;
+#endif
 };
 
 struct hurt_effect_row
 {
+#if GAME_BIG_ENDIAN
+	uint16_t normal;
+	uint16_t fifth_left;
+	uint16_t two_fifths_left;
+	uint16_t three_fifths_left;
+	uint16_t four_fifths_left;
+	uint16_t all_left;
+#else
 	uint16_t all_left;
 	uint16_t four_fifths_left;
 	uint16_t three_fifths_left;
 	uint16_t two_fifths_left;
 	uint16_t fifth_left;
 	uint16_t normal;
+#endif
 };
 
 struct scene_area
 {
+#if GAME_BIG_ENDIAN
+	uint16_t address;
+	uint8_t bank;
+	uint8_t spare;
+#else
 	uint8_t spare;
 	uint8_t bank;
 	uint16_t address;
+#endif
 };
 
 struct layer_mode
 {
+#if GAME_BIG_ENDIAN
+	uint8_t tile_banks_01;
+	uint8_t tile_banks_23;
+#else
 	uint8_t tile_banks_23;
 	uint8_t tile_banks_01;
+#endif
 };
 
 struct tile_picture
 {
+#if GAME_BIG_ENDIAN
+	uint8_t width;
+	uint8_t height;
+	uint8_t colour;
+#else
 	uint8_t colour;
 	uint8_t height;
 	uint8_t width;
+#endif
 };
 
 struct object
@@ -11873,6 +12599,11 @@ struct object
 			uint16_t floor_z;
 			uint16_t draw_next;
 		};
+		struct
+		{
+			uint8_t pad_01[0x28];
+			uint16_t palette_effect_job;
+		} attract_marge_profile;
 		struct
 		{
 			uint8_t pad_01[0x27];
@@ -13427,6 +14158,11 @@ struct object
 		};
 		struct
 		{
+			uint8_t pad_00[0x35];
+			uint16_t palette_effect_job;
+		} attract_marge_profile;
+		struct
+		{
 			uint8_t pad_00[0x36];
 			uint16_t zoom;
 		} attract_opening;
@@ -14903,10 +15639,17 @@ struct object
 
 struct object_setup
 {
+#if GAME_BIG_ENDIAN
+	uint16_t kind_and_animation;
+	uint16_t box;
+	uint8_t life;
+	uint8_t points;
+#else
 	uint8_t points;
 	uint8_t life;
 	uint16_t box;
 	uint16_t kind_and_animation;
+#endif
 };
 
 struct palette_job
@@ -15115,23 +15858,48 @@ struct player_input
 
 struct shape_column
 {
+#if GAME_BIG_ENDIAN
+	uint8_t top_cell;
+	uint8_t pad_01[0x3];
+	uint8_t middle_cell;
+	uint8_t pad_05[0x3];
+	uint8_t bottom_cell;
+#else
 	uint8_t bottom_cell;
 	uint8_t pad_01[0x3];
 	uint8_t middle_cell;
 	uint8_t pad_05[0x3];
 	uint8_t top_cell;
+#endif
 };
 
 struct boss_box
 {
+#if GAME_BIG_ENDIAN
+	uint8_t width;
+	uint8_t depth;
+	uint8_t height;
+	int8_t dx;
+#else
 	int8_t dx;
 	uint8_t height;
 	uint8_t depth;
 	uint8_t width;
+#endif
 };
 
 struct attack_range
 {
+#if GAME_BIG_ENDIAN
+	uint8_t most_dy;
+	uint8_t least_dx;
+	uint8_t most_dx;
+	uint8_t chance;
+	uint8_t actions;
+	uint8_t pad_05[0x3];
+	uint8_t action_chances;
+	uint8_t pad_09[0x3];
+#else
 	uint8_t pad_00[0x3];
 	uint8_t action_chances;
 	uint8_t pad_04[0x3];
@@ -15140,6 +15908,7 @@ struct attack_range
 	uint8_t most_dx;
 	uint8_t least_dx;
 	uint8_t most_dy;
+#endif
 };
 
 struct player_values
@@ -15218,29 +15987,62 @@ struct demo_playback
 
 struct attract_picture
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	uint16_t x;
+	uint16_t y;
+#else
 	uint16_t y;
 	uint16_t x;
 	uint8_t animation;
+#endif
 };
 
 struct story_object_start
 {
+#if GAME_BIG_ENDIAN
+	uint16_t object;
+	uint8_t kind;
+	uint8_t animation;
+	uint16_t x;
+	uint16_t y;
+	uint16_t z;
+#else
 	uint16_t z;
 	uint16_t y;
 	uint16_t x;
 	uint8_t animation;
 	uint8_t kind;
 	uint16_t object;
+#endif
 };
 
 struct camera_entry
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint16_t data;
+#else
 	uint16_t data;
 	uint16_t x;
+#endif
 };
 
 struct camera_check
 {
+#if GAME_BIG_ENDIAN
+	uint8_t kind;
+	union
+	{
+		uint16_t place;
+		uint8_t ratio;
+		struct
+		{
+			uint8_t pad_01[0x1];
+			uint8_t place_low;
+		};
+	};
+#else
 	union
 	{
 		uint16_t place;
@@ -15252,6 +16054,7 @@ struct camera_check
 		};
 	};
 	uint8_t kind;
+#endif
 };
 
 struct byte_variable
@@ -15331,22 +16134,39 @@ struct name_entry_slot
 
 struct carried_offset
 {
+#if GAME_BIG_ENDIAN
+	uint8_t x;
+	uint8_t height;
+#else
 	uint8_t height;
 	uint8_t x;
+#endif
 };
 
 struct path_loop
 {
+#if GAME_BIG_ENDIAN
+	uint16_t again;
+	uint16_t next;
+	uint8_t loops;
+#else
 	uint8_t loops;
 	uint16_t next;
 	uint16_t again;
+#endif
 };
 
 struct cage_part_offset
 {
+#if GAME_BIG_ENDIAN
+	int8_t dx;
+	int8_t dy;
+	int8_t dz;
+#else
 	int8_t dz;
 	int8_t dy;
 	int8_t dx;
+#endif
 };
 
 struct high_score_record
@@ -15370,45 +16190,81 @@ struct high_score_record
 
 struct story_operation
 {
+#if GAME_BIG_ENDIAN
 	uint8_t operation;
+#else
+	uint8_t operation;
+#endif
 };
 
 struct story_kind_operands
 {
+#if GAME_BIG_ENDIAN
+	uint8_t kind;
+	uint8_t animation;
+#else
 	uint8_t animation;
 	uint8_t kind;
+#endif
 };
 
 struct story_animation_operands
 {
+#if GAME_BIG_ENDIAN
 	uint8_t animation;
+#else
+	uint8_t animation;
+#endif
 };
 
 struct story_place_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint16_t y;
+	uint16_t z;
+#else
 	uint16_t z;
 	uint16_t y;
 	uint16_t x;
+#endif
 };
 
 struct story_speed_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x_speed;
+	uint16_t y_speed;
+	uint16_t z_speed;
+#else
 	uint16_t z_speed;
 	uint16_t y_speed;
 	uint16_t x_speed;
+#endif
 };
 
 struct story_acceleration_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t acceleration_x;
+	uint16_t acceleration_y;
+	uint16_t acceleration_z;
+#else
 	uint16_t acceleration_z;
 	uint16_t acceleration_y;
 	uint16_t acceleration_x;
+#endif
 };
 
 struct story_acceleration_xy_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t acceleration_x;
+	uint16_t acceleration_y;
+#else
 	uint16_t acceleration_y;
 	uint16_t acceleration_x;
+#endif
 };
 
 struct object_variable
@@ -15422,101 +16278,183 @@ struct object_variable
 
 struct story_variable_operands
 {
+#if GAME_BIG_ENDIAN
 	uint16_t variable;
+#else
+	uint16_t variable;
+#endif
 };
 
 struct story_face_operands
 {
+#if GAME_BIG_ENDIAN
+	uint8_t animation;
+	uint16_t variable;
+#else
 	uint16_t variable;
 	uint8_t animation;
+#endif
 };
 
 struct story_target_operands
 {
+#if GAME_BIG_ENDIAN
+	uint8_t margin;
+	uint8_t walk_speed;
+#else
 	uint8_t walk_speed;
 	uint8_t margin;
+#endif
 };
 
 struct story_wait_operands
 {
+#if GAME_BIG_ENDIAN
 	uint8_t wait;
+#else
+	uint8_t wait;
+#endif
 };
 
 struct story_hit_box_operands
 {
+#if GAME_BIG_ENDIAN
+	uint8_t width;
+	uint8_t depth;
+	uint8_t height;
+#else
 	uint8_t height;
 	uint8_t depth;
 	uint8_t width;
+#endif
 };
 
 struct story_line_up_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint16_t y;
+	uint16_t z;
+	int8_t x_step;
+	uint8_t z_step;
+#else
 	uint8_t z_step;
 	int8_t x_step;
 	uint16_t z;
 	uint16_t y;
 	uint16_t x;
+#endif
 };
 
 struct story_sound_if_player_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t sound;
+	uint8_t player;
+#else
 	uint8_t player;
 	uint16_t sound;
+#endif
 };
 
 struct story_sound_operands
 {
+#if GAME_BIG_ENDIAN
 	uint16_t command;
+#else
+	uint16_t command;
+#endif
 };
 
 struct story_attributes_operands
 {
+#if GAME_BIG_ENDIAN
 	uint8_t attributes;
+#else
+	uint8_t attributes;
+#endif
 };
 
 struct story_players_animation_operands
 {
+#if GAME_BIG_ENDIAN
+	uint8_t when_animation;
+	uint8_t new_animation;
+#else
 	uint8_t new_animation;
 	uint8_t when_animation;
+#endif
 };
 
 struct story_height_operands
 {
+#if GAME_BIG_ENDIAN
 	uint8_t height;
+#else
+	uint8_t height;
+#endif
 };
 
 struct story_camera_operands
 {
+#if GAME_BIG_ENDIAN
 	uint16_t target_camera_x;
+#else
+	uint16_t target_camera_x;
+#endif
 };
 
 struct story_set_variable_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t variable;
+	uint8_t value;
+#else
 	uint8_t value;
 	uint16_t variable;
+#endif
 };
 
 struct story_x_operands
 {
+#if GAME_BIG_ENDIAN
 	uint16_t x;
+#else
+	uint16_t x;
+#endif
 };
 
 struct story_place_players_operands
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint16_t y;
+	uint8_t run_in;
+#else
 	uint8_t run_in;
 	uint16_t y;
 	uint16_t x;
+#endif
 };
 
 struct story_floor_operands
 {
+#if GAME_BIG_ENDIAN
 	uint8_t floor;
+#else
+	uint8_t floor;
+#endif
 };
 
 struct story_wait_or_presses_operands
 {
+#if GAME_BIG_ENDIAN
+	uint8_t frames;
+	uint8_t step;
+#else
 	uint8_t step;
 	uint8_t frames;
+#endif
 };
 
 struct story_child_slot
@@ -15530,8 +16468,13 @@ struct story_child_slot
 
 struct story_player_offset
 {
+#if GAME_BIG_ENDIAN
+	uint16_t x;
+	uint16_t y;
+#else
 	uint16_t y;
 	uint16_t x;
+#endif
 };
 
 struct queued_sound
@@ -15545,6 +16488,15 @@ struct queued_sound
 
 struct camera_scroll
 {
+#if GAME_BIG_ENDIAN
+	uint8_t main_layer;
+	uint8_t ratio;
+	uint8_t layer_a_edges;
+	uint8_t layer_b_edges;
+	uint8_t columns;
+	uint8_t rows;
+	uint8_t scrolls;
+#else
 	uint8_t scrolls;
 	uint8_t rows;
 	uint8_t columns;
@@ -15552,12 +16504,18 @@ struct camera_scroll
 	uint8_t layer_a_edges;
 	uint8_t ratio;
 	uint8_t main_layer;
+#endif
 };
 
 struct scroll_part
 {
+#if GAME_BIG_ENDIAN
+	int16_t start_camera_x;
+	uint16_t command;
+#else
 	uint16_t command;
 	int16_t start_camera_x;
+#endif
 };
 
 struct scroll_axis
@@ -15600,21 +16558,113 @@ struct depth_row
 
 struct palette_effect_repeat_step
 {
+#if GAME_BIG_ENDIAN
+	uint8_t command;
+	uint8_t repeats;
+	uint16_t target;
+#else
 	uint16_t target;
 	uint8_t repeats;
 	uint8_t command;
+#endif
 };
 
 struct test_page_menu
 {
+#if GAME_BIG_ENDIAN
+	uint8_t length;
+	uint16_t cursor_variable;
+#else
 	uint16_t cursor_variable;
 	uint8_t length;
+#endif
 };
 
 struct tile_block_picture
 {
+#if GAME_BIG_ENDIAN
+	uint16_t size;
+	uint8_t colour;
+#else
 	uint8_t colour;
 	uint16_t size;
+#endif
+};
+
+struct profile_text_head
+{
+#if GAME_BIG_ENDIAN
+	uint16_t count_address;
+#else
+	uint16_t count_address;
+#endif
+};
+
+struct profile_text_place
+{
+#if GAME_BIG_ENDIAN
+	uint16_t place;
+#else
+	uint16_t place;
+#endif
+};
+
+struct layer_block
+{
+#if GAME_BIG_ENDIAN
+	uint8_t colour;
+	uint8_t pattern;
+	uint8_t tiles;
+	uint8_t pad_03[0xF];
+#else
+	uint8_t pad_00[0xF];
+	uint8_t tiles;
+	uint8_t pattern;
+	uint8_t colour;
+#endif
+};
+
+struct animation_frame
+{
+#if GAME_BIG_ENDIAN
+	uint8_t sprites;
+	uint8_t time;
+	uint16_t list;
+#else
+	uint16_t list;
+	uint8_t time;
+	uint8_t sprites;
+#endif
+};
+
+struct animation_end
+{
+#if GAME_BIG_ENDIAN
+	uint8_t flags;
+	uint8_t argument;
+	uint16_t address;
+#else
+	uint16_t address;
+	uint8_t argument;
+	uint8_t flags;
+#endif
+};
+
+struct listed_sprite
+{
+#if GAME_BIG_ENDIAN
+	uint16_t code;
+	uint8_t colour;
+	uint8_t attributes;
+	int8_t x;
+	int8_t y;
+#else
+	int8_t y;
+	int8_t x;
+	uint8_t attributes;
+	uint8_t colour;
+	uint16_t code;
+#endif
 };
 
 #pragma pack(pop)
@@ -15792,6 +16842,12 @@ _Static_assert(sizeof(struct depth_row) == 0x2, "struct depth_row has the size o
 _Static_assert(sizeof(struct palette_effect_repeat_step) == 0x4, "struct palette_effect_repeat_step has the size of the program ROM's records");
 _Static_assert(sizeof(struct test_page_menu) == 0x3, "struct test_page_menu has the size of the program ROM's records");
 _Static_assert(sizeof(struct tile_block_picture) == 0x3, "struct tile_block_picture has the size of the program ROM's records");
+_Static_assert(sizeof(struct profile_text_head) == 0x2, "struct profile_text_head has the size of the program ROM's records");
+_Static_assert(sizeof(struct profile_text_place) == 0x2, "struct profile_text_place has the size of the program ROM's records");
+_Static_assert(sizeof(struct layer_block) == 0x12, "struct layer_block has the size of the program ROM's records");
+_Static_assert(sizeof(struct animation_frame) == 0x4, "struct animation_frame has the size of the program ROM's records");
+_Static_assert(sizeof(struct animation_end) == 0x4, "struct animation_end has the size of the program ROM's records");
+_Static_assert(sizeof(struct listed_sprite) == 0x6, "struct listed_sprite has the size of the program ROM's records");
 
 #define ANIMATION_SET(address) ((const struct animation_set *)data_record((address), sizeof(struct animation_set)))
 #define SHADOW_SPRITE(address) ((const struct shadow_sprite *)data_record((address), sizeof(struct shadow_sprite)))
@@ -16122,6 +17178,42 @@ _Static_assert(sizeof(struct tile_block_picture) == 0x3, "struct tile_block_pict
 #define TEST_TEXT_BYTE(address) (*(const uint8_t *)data_record((address), 1))
 #define TEST_TEXT_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
 #define TEST_TEXT_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define PRINTED_TEXT_BYTE(address) (*(const uint8_t *)data_record((address), 1))
+#define PRINTED_TEXT_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
+#define PRINTED_TEXT_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define TEST_MENU_LINE_BYTE(address) (*(const uint8_t *)data_record((address), 1))
+#define TEST_MENU_LINE_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
+#define TEST_MENU_LINE_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define PROFILE_TEXT_HEAD(address) ((const struct profile_text_head *)data_record((address), sizeof(struct profile_text_head)))
+#define PROFILE_TEXT_PLACE(address) ((const struct profile_text_place *)data_record((address), sizeof(struct profile_text_place)))
+#define PROFILE_LETTER(address) (*(const uint8_t *)data_record((address), 1))
+#define PROFILE_LETTER_16(address) (*(const uint16_t *)data_record((address), 2))
+#define PROFILE_LETTER_32(address) (*(const uint32_t *)data_record((address), 4))
+#define LAYER_MAP_CELL(address) (*(const uint16_t *)data_record((address), 2))
+#define LAYER_MAP_CELL_8(address) (*(const uint8_t *)data_record((address), 1))
+#define LAYER_MAP_CELL_32(address) (*(const uint32_t *)data_record((address), 4))
+#define MAP_STRIP(address) (*(const uint16_t *)data_record((address), 2))
+#define MAP_STRIP_8(address) (*(const uint8_t *)data_record((address), 1))
+#define MAP_STRIP_32(address) (*(const uint32_t *)data_record((address), 4))
+#define LAYER_BLOCK(address) ((const struct layer_block *)data_record((address), sizeof(struct layer_block)))
+#define ROM_PALETTE_COLOUR(address) (*(const uint16_t *)data_record((address), 2))
+#define ROM_PALETTE_COLOUR_8(address) (*(const uint8_t *)data_record((address), 1))
+#define ROM_PALETTE_COLOUR_32(address) (*(const uint32_t *)data_record((address), 4))
+#define DEFAULT_HIGH_SCORE_BYTE(address) (*(const uint8_t *)data_record((address), 1))
+#define DEFAULT_HIGH_SCORE_BYTE_16(address) (*(const uint16_t *)data_record((address), 2))
+#define DEFAULT_HIGH_SCORE_BYTE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define DEMO_INPUT_ENTRY(address) (*(const uint16_t *)data_record((address), 2))
+#define DEMO_INPUT_ENTRY_8(address) (*(const uint8_t *)data_record((address), 1))
+#define DEMO_INPUT_ENTRY_32(address) (*(const uint32_t *)data_record((address), 4))
+#define ANIMATION_FRAME(address) ((const struct animation_frame *)data_record((address), sizeof(struct animation_frame)))
+#define ANIMATION_END(address) ((const struct animation_end *)data_record((address), sizeof(struct animation_end)))
+#define LISTED_SPRITE(address) ((const struct listed_sprite *)data_record((address), sizeof(struct listed_sprite)))
+#define ZOOM_STEP_VALUE(address) (*(const uint16_t *)data_record((address), 2))
+#define ZOOM_STEP_VALUE_8(address) (*(const uint8_t *)data_record((address), 1))
+#define ZOOM_STEP_VALUE_32(address) (*(const uint32_t *)data_record((address), 4))
+#define UNUSED_HANDLER_ADDRESS(address) (*(const uint16_t *)data_record((address), 2))
+#define UNUSED_HANDLER_ADDRESS_8(address) (*(const uint8_t *)data_record((address), 1))
+#define UNUSED_HANDLER_ADDRESS_32(address) (*(const uint32_t *)data_record((address), 4))
 
 /* the program ROM's tables of records, by name: name[i].field */
 #define bonus_1_players_ADDRESS 0x7BD0u    /* 021BD0 */

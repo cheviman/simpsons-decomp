@@ -266,6 +266,7 @@ void stage_7_boss_put_in(struct object *object)
 	uint16_t helper_start = 0;
 	struct object *helper = OBJECT(0u);
 	uint16_t helper_start_record = 0, start_cursor = 0, start_offset_x = 0, helper_stage_x = 0, helper_screen_x = 0, helper_y = 0, boss_screen_x = 0;
+	struct object_variable *helper_link = NULL;
 
 	ram.boss_helper_number = 0u;
 	do
@@ -287,7 +288,8 @@ void stage_7_boss_put_in(struct object *object)
 		helper->y = helper_y;
 		helper->z = 0x20u;
 		helper->type = 0x37;
-		mem_write16(ADDRESS(object) + (int8_t)HELPER_START(helper_start - 0x3u)->slot, ADDRESS(helper));
+		helper_link = OBJECT_VARIABLE(ADDRESS(object) + (int8_t)HELPER_START(helper_start - 0x3u)->slot);
+		helper_link->object = ADDRESS(helper);
 		ram.boss_helper_number++;
 	} while (ram.boss_helper_number != 4u);
 	object->flags = 0x80u;
@@ -993,8 +995,10 @@ void stage_7_boss_order_throw(uint16_t object, uint8_t helper_number)
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0, ignored16_3 = 0;
 	struct object *helper = NULL;
+	struct object_variable *helper_link = NULL;
 
-	helper = OBJECT(mem_read16(object + (uint8_t)((helper_number << 1) + 0x33u)));
+	helper_link = OBJECT_VARIABLE(object + (uint8_t)((helper_number << 1) + 0x33u));
+	helper = OBJECT(helper_link->object);
 	if (helper->state != 0u)
 		return;
 	leftover_y = stage_7_boss_order_throw_child_ADDRESS;

@@ -219,9 +219,9 @@ void bonus_1_intro_set_up(void)
 		if (balloon->bonus_1.in_game == 0u || ram.intro_player_shown != 0u)
 		{
 			balloon->flags = 0u;
-			mem_write8(balloon->bonus_1.flyer, 0u);
-			mem_write8(balloon->bonus_1.middle_part, 0u);
-			mem_write8(balloon->bonus_1.blower, 0u);
+			OBJECT(balloon->bonus_1.flyer)->flags = 0u;
+			OBJECT(balloon->bonus_1.middle_part)->flags = 0u;
+			OBJECT(balloon->bonus_1.blower)->flags = 0u;
 		}
 		else
 		{
@@ -235,7 +235,7 @@ void bonus_1_intro_set_up(void)
 			placed_part->x = 0xAEu;
 			placed_part->y = 0xE8u;
 			placed_part->z = 0u;
-			mem_write8(balloon->bonus_1.flyer, 0u);
+			OBJECT(balloon->bonus_1.flyer)->flags = 0u;
 			placed_part = OBJECT(balloon->bonus_1.middle_part);
 			placed_part->x = 0xAEu;
 			placed_part->y = 0xE8u;
@@ -896,7 +896,7 @@ void bonus_1_rise(struct object *object)
 	if (object->z > 0x180u)
 	{
 		object->flags = 0u;
-		mem_write8(object->bonus_1.flyer, 0u);
+		OBJECT(object->bonus_1.flyer)->flags = 0u;
 		ram.bonus_1_balloons_gone++;
 	}
 }
@@ -1155,6 +1155,7 @@ void bonus_1_put_players(void)
 	struct object *balloon = NULL, *default_object = NULL, *object = NULL, *placed_part = NULL, *player_object = NULL;
 	uint8_t player_or_object_low = 0;
 	struct object *saved_player_object = NULL;
+	struct object_variable *part_link = NULL;
 
 	balloon = OBJECT_NUMBER(0);
 	player_number = 0u;
@@ -1199,10 +1200,11 @@ void bonus_1_put_players(void)
 				placed_part = bonus_put_placement(default_object, record_number);
 				player_object = saved_player_object;
 			}
-			mem_write16(ADDRESS(player_object) + (int8_t)((ram.balloon_part << 1) + 0x33u), ADDRESS(placed_part));
+			part_link = OBJECT_VARIABLE(ADDRESS(player_object) + (int8_t)((ram.balloon_part << 1) + 0x33u));
+			part_link->object = ADDRESS(placed_part);
 			ram.balloon_part++;
 		} while (ram.balloon_part != 3u);
-		mem_write8(player_object->bonus_1.flyer, 0u);
+		OBJECT(player_object->bonus_1.flyer)->flags = 0u;
 		player_object = AFTER(player_object, 2);
 		ram.balloon_player_number++;
 	} while (ram.balloon_player_number != 4u);
@@ -1510,7 +1512,7 @@ void bonus_keep_backdrop(void)
 	uint8_t record_number = 0;
 	struct object *backdrop = NULL, *object = NULL;
 
-	backdrop = OBJECT(mem_read16(bonus_placements[25]));
+	backdrop = OBJECT(PLACEMENT(bonus_placements[25])->object);
 	if (backdrop->flags != 0u)
 		return;
 	record_number = 0x19u;

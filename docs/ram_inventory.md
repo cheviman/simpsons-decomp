@@ -7,13 +7,13 @@ became a structure; no address here was read from the ROM. Offsets and addresses
 
 | What | How many |
 |---|---|
-| Macros over an address of the work RAM in `ram.h` | 793 |
-| Different names among them | 592 |
-| ... the whole program's | 239 |
-| ... of a family of functions only (`scoped global`) | 353 |
+| Macros over an address of the work RAM in `ram.h` | 893 |
+| Different names among them | 599 |
+| ... the whole program's | 243 |
+| ... of a family of functions only (`scoped global`) | 357 |
 | ... with no name yet (`unk_`) | 0 |
-| Uses of a variable by its name in the C | 4728 |
-| Uses of a variable's address (`NAME_ADDRESS`) | 93 |
+| Uses of a variable by its name in the C | 4629 |
+| Uses of a variable's address (`NAME_ADDRESS`) | 90 |
 
 ## Records and objects
 
@@ -22,35 +22,63 @@ fields at an odd offset, in the record itself and in the views each family of fu
 
 | Record | Size | Uses | Views | Links to records | Odd words | Odd words in views |
 |---|---|---|---|---|---|---|
-| `object` | 60 | 16066 | 134 | 5 | 5 | 50 |
-| `palette_job` | 08 | 92 | 6 | 0 | 0 | 4 |
-| `sprite_entry` | 10 | 47 | 0 | 1 | 0 | 0 |
-| `queued_job` | 02 | 3 | 0 | 0 | 0 | 0 |
-| `player_input` | 04 | 9 | 0 | 0 | 0 | 0 |
-| `player_values` | 08 | 22 | 0 | 0 | 0 | 0 |
-| `coin_slot` | 08 | 24 | 0 | 0 | 0 | 0 |
-| `player_counters` | 07 | 33 | 0 | 0 | 0 | 0 |
+| `object` | 60 | 14335 | 136 | 5 | 5 | 51 |
+| `palette_job` | 08 | 87 | 6 | 0 | 0 | 4 |
+| `sprite_entry` | 10 | 56 | 0 | 1 | 0 | 0 |
+| `queued_job` | 02 | 4 | 0 | 0 | 0 | 0 |
+| `player_input` | 04 | 13 | 0 | 0 | 0 | 0 |
+| `player_values` | 08 | 26 | 0 | 0 | 0 | 0 |
+| `coin_slot` | 08 | 22 | 0 | 0 | 0 | 0 |
+| `player_counters` | 07 | 36 | 0 | 0 | 0 | 0 |
 | `demo_playback` | 10 | 11 | 0 | 1 | 0 | 0 |
+| `byte_variable` | 01 | 104 | 0 | 0 | 0 | 0 |
+| `word_variable` | 02 | 33 | 0 | 0 | 0 | 0 |
+| `bcd_word` | 02 | 4 | 0 | 0 | 0 | 0 |
+| `floor_cell` | 01 | 21 | 0 | 0 | 0 | 0 |
+| `name_initials` | 03 | 3 | 0 | 0 | 0 | 0 |
+| `name_entry_rank` | 02 | 12 | 0 | 0 | 0 | 0 |
+| `name_entry_slot` | 04 | 16 | 0 | 0 | 1 | 0 |
+| `object_variable` | 02 | 7 | 0 | 1 | 0 | 0 |
+| `story_child_slot` | 02 | 6 | 0 | 1 | 0 | 0 |
+| `queued_sound` | 02 | 3 | 0 | 0 | 0 | 0 |
+| `scroll_axis` | 03 | 27 | 0 | 0 | 0 | 0 |
+| `map_offset` | 02 | 18 | 0 | 0 | 0 | 0 |
+| `floor_map_cell` | 01 | 3 | 0 | 0 | 0 | 0 |
+| `depth_row` | 02 | 2 | 0 | 1 | 0 | 0 |
 
 `object`'s own: `x_speed` (0F), `y` (11), `z_speed` (19), `hit_by` (25), `sprites` (59).
+`name_entry_slot`'s own: `sprites` (01).
 
-`object`'s in the views, by offset: 01 `level`; 29 `distance`, `maggie`, `robot`, `scroll_x`, `speaker`, `width_zoom`; 2B `height_zoom`, `player`, `stop_offset`, `target`, `target_player`; 2D `growth`; 31 `acceleration_x`; 33 `acceleration_y`, `flyer`, `helper_3`, `partner`, `wander_x`; 35 `acceleration_z`, `helper_1`, `middle_part`; 37 `blower`, `helper_2`, `script_target`; 39 `helper_4`; 3B `lob_frames`, `throw_wait`; 3D `walk_time`; 3F `charge_time`, `held`; 41 `part_frames`, `partner`; 43 `child_actor_1`, `text`; 45 `child_actor_2`; 47 `child_actor_3`; 49 `child_actor_4`, `object_hit`; 4B `child_actor_5`, `holder`; 4D `child_actor_6`; 4F `child_actor_7`; 51 `child_actor_8`; 53 `attack_gravity`, `child_actor_9`; 55 `child_actor_10`; 57 `child_actor_11`.
+`object`'s in the views, by offset: 01 `level`; 29 `distance`, `maggie`, `palette_effect_job`, `robot`, `scroll_x`, `speaker`, `width_zoom`; 2B `height_zoom`, `player`, `stop_offset`, `target`, `target_player`; 2D `growth`; 31 `acceleration_x`; 33 `acceleration_y`, `flyer`, `helper_3`, `partner`, `wander_x`; 35 `acceleration_z`, `helper_1`, `middle_part`; 37 `blower`, `helper_2`, `script_target`; 39 `helper_4`; 3B `lob_frames`, `throw_wait`; 3D `walk_time`; 3F `charge_time`, `held`; 41 `part_frames`, `partner`; 43 `child_actor_1`, `text`; 45 `child_actor_2`; 47 `child_actor_3`; 49 `child_actor_4`, `object_hit`; 4B `child_actor_5`, `holder`; 4D `child_actor_6`; 4F `child_actor_7`; 51 `child_actor_8`; 53 `attack_gravity`, `child_actor_9`; 55 `child_actor_10`; 57 `child_actor_11`.
 `palette_job`'s in the views, by offset: 01 `colour`, `ranges`; 03 `frames_left`; 05 `ranges_left`.
 
 The objects are 33 records of 60 bytes from 4A40 to 56A0 (`STRUCT_ARRAYS` in `tools/game_profile.py`). The ones the C
-reaches by their number (457 uses): 0 (75), 1 (3), 2 (25), 3 (1), 4 (25), 5 (1), 6 (25), 7 (1), 8 (52), 9 (16), 10 (10), 11 (2), 12 (1), 14 (100), 15 (6), 16 (3), 18 (7), 20 (1), 22 (10), 26 (8), 27 (1), 29 (8), 30 (14), 31 (8), 32 (54).
+reaches by their number (466 uses): 0 (78), 1 (3), 2 (29), 3 (1), 4 (29), 5 (1), 6 (29), 7 (1), 8 (50), 9 (16), 10 (10), 11 (2), 12 (1), 14 (97), 15 (6), 16 (3), 18 (7), 20 (1), 22 (10), 26 (8), 27 (1), 29 (8), 30 (13), 31 (8), 32 (54).
 
 Accesses a constant distance from the address a variable holds:
 
 | Record | Distance | Uses | Whole records |
 |---|---|---|---|
+| `depth_row` | - 0x2u | 1 | yes |
+| `floor_cell` | + 0x100u | 1 | yes |
+| `floor_cell` | + 0x140u | 1 | yes |
+| `floor_cell` | + 0x40u | 5 | yes |
+| `floor_cell` | + 0x80u | 1 | yes |
+| `floor_cell` | + 0xC0u | 1 | yes |
+| `floor_cell` | - 0x40u | 3 | yes |
 | `object` | + 0x540u | 2 | yes |
-| `object` | + 0x60u | 183 | yes |
+| `object` | + 0x60u | 182 | yes |
 | `object` | + 0x840u | 22 | yes |
 | `object` | - 0x540u | 5 | yes |
-| `object` | - 0x60u | 3 | yes |
+| `object` | - 0x60u | 7 | yes |
+| `player_counters` | + 0x7u | 1 | yes |
+| `player_counters` | + 0xEu | 1 | yes |
 | `sprite_entry` | + 0x70u | 3 | yes |
-| `sprite_entry` | - 0x10u | 8 | yes |
+| `sprite_entry` | - 0x10u | 10 | yes |
+| `story_child_slot` | - 0x2u | 1 | yes |
+| `word_variable` | + 0x60u | 1 | yes |
+| `word_variable` | + 0x840u | 1 | yes |
+| `word_variable` | - 0x8u | 1 | yes |
 
 ## Places with two uses
 
@@ -67,13 +95,14 @@ its bytes, a field and the block it is in); in the second, families of functions
 
 | From | To | Names |  |
 |---|---|---|---|
-| 48E8 | 48FF | 353 | `blank_width`, `chain_link_dx`, `chain_link_dx_high`, `child_dx`, `clear_slots_left`, `cleared_objects_left`, `cleared_words_left`, `direction_dx`, `direction_dx_high`, `fade_steps`, `fade_steps_high`, `floor_cell_column`, `floor_offset_x_sign`, `floor_priority_bits`, `free_slot_sprites`, `game_text_colour`, `hit_damage`, `land_at_height`, `map_layer`, `new_high_score_place`, `orbit_x_offset`, `orbit_x_offset_high`, `palette_request_bits`, `palette_request_word`, `palettes_to_load`, `placed_part_number`, `rank_place`, `ranked_score`, `shade_arguments`, `shade_vitality_step`, `sprite_text_code`, `tile_rom_pages_left`, `wave_sine_angle`, `blank_columns_left`, `chain_link_dx_low`, `cleared_object_words_left`, `direction_dx_low`, `fade_steps_low`, `floor_cell_column_low`, `floor_offset_x`, `floor_offset_x_pixels`, `high_score_moved_place`, `orbit_x_offset_low`, `palette_colours_left`, `palette_request_argument`, `rank_other_place`, `shade_effect_row`, `wave_sine_size`, `zoomed_object`, `blank_rows_left`, `chain_link_dz`, `chain_link_dz_high`, `direction_dy`, `direction_dy_high`, `fade_colour`, `fade_colour_high`, `floor_offset_x_fraction`, `high_score_place_found`, `high_score_words_left`, `orbit_y_offset`, `orbit_y_offset_high`, `palette_fade_ranges`, `palette_fade_ranges_high`, `palette_request_saved_bank`, `part_dx`, `rank_other_score`, `shade_new_level`, `sprite_code_index`, `wave_sine_quarter`, `white_flash_priorities`, `white_flash_priorities_high`, `blank_player`, `chain_link_dz_low`, `direction_dy_low`, `fade_colour_low`, `orbit_y_offset_low`, `palette_fade_ranges_low`, `part_dx_low`, `white_flash_priorities_low`, `zoom_offset`, `chain_direction`, `chain_direction_and_distance`, `direction_dx_sign`, `floor_offset_y_sign`, `floor_place_y`, `nearest_player_distance`, `nearest_player_distance_high`, `orbit_angle`, `orbit_angle_and_radius`, `sine_direction`, `wave_sine_high`, `wave_sine_value`, `chain_distance`, `direction_dy_sign`, `floor_offset_y`, `floor_offset_y_pixels`, `orbit_radius`, `wave_sine_low`, `floor_offset_y_fraction`, `shade_vitality_over`, `chain_quarter_direction`, `orbit_quarter_angle`, `absent_player_seen`, `area_next_x_high`, `area_next_y_high`, `attack_roll`, `balloon_player_number`, `balloons_growing`, `block_tile_row`, `bomb_spread`, `bombs_left`, `bonus_2_player_number`, `boss_helper_number`, `cage_parts_left`, `camera_move_x`, `camera_scaled_move`, `cemetery_floor_rows_left`, `chain_links_left`, `chain_offset_biased`, `chosen_attack`, `colour_blocks_left`, `debug_value`, `debug_value_high`, `demo_player`, `depth_rows_left`, `edge_floor_priority`, `eeprom_test_address`, `eeprom_total`, `eeprom_total_high`, `entry_player`, `finish_scores_left`, `first_player_slots_left`, `floor_cell_here`, `food_state`, `grab_facing`, `held_part_dx`, `hex_colour`, `hit_check_players_left`, `join_bit_or_slots`, `lash_number`, `lift_items_left`, `map_column_blocks_left`, `map_place_offset`, `new_high_score`, `new_high_score_initial_1`, `palette_clear_range`, `palette_effect_colours_left`, `palette_fade_brightens`, `palette_loads_wanted`, `picture_width`, `placed_count`, `players_going_on`, `players_share`, `points_objects_left`, `points_player_bits`, `portrait_animation`, `portrait_number`, `portrait_player_bit`, `previous_target`, `priority_bits`, `profile_letter_colour`, `ramp_colours_left`, `rebound_x_speed_high`, `result_letters_left`, `results_boxes_left`, `results_marge_place`, `results_number`, `results_places`, `reunion_player`, `ride_parts_left`, `scene_objects_left`, `scene_player_bit`, `scene_riders_left`, `scene_x_offset`, `scenery_floor_column`, `second_sprites_left`, `setup_attributes`, `shot_speed`, `shown_player`, `skip_player`, `sprite_rom_passes_left`, `stagger_speed`, `steer_dy_high`, `story_players_left`, `table_place`, `target_left_bit`, `team_attack_pressed`, `test_coin_bits`, `test_coinage_line`, `throw_helper`, `thrown_cell_here`, `turning_direction`, `wall_probe_dx`, `wall_rows_left`, `wave_lines_left`, `zoom_offset_negative`, `area_next_x`, `area_next_x_pixels`, `area_next_y`, `area_next_y_pixels`, `balloon_part`, `block_tile_column`, `blowing_player_number`, `bonus_2_player_bit`, `bonus_2_player_bits`, `bonus_portrait_player`, `cage_part_number`, `cell_seen`, `cemetery_floor_cells_left`, `colour_block_rows_left`, `debug_value_low`, `demo_player_bits`, `eeprom_total_low`, `enemy_points`, `entry_digit_state`, `entry_tries_left`, `floor_cell_ahead`, `frame_marked`, `helper_throws_left`, `hit_check_enemies_left`, `initials_left`, `intro_player_number`, `join_slot_bit`, `map_row_blocks_left`, `new_high_score_initial_2`, `next_sprite_number`, `palette_clear_bits`, `palette_fade_colours_left`, `palette_loads_left`, `path_distance`, `picture_columns_left`, `placed_result`, `portrait_columns_left`, `portrait_players_left`, `profile_letter_place`, `ramp_rows_left`, `results_counts_done`, `results_homer_place`, `results_typed_boxes_left`, `reunion_player_bits`, `ride_part_angle`, `rider_bits`, `scene_player`, `shown_player_bit`, `story_player_bits`, `table_entries_left`, `table_wave_offset`, `test_io_unread_byte`, `thrown_cell_ahead`, `wall_tiles_left`, `balloon_growing`, `bonus_2_meter_offset`, `camera_move_y`, `chain_head_link`, `check_wait_loops`, `colour_block_tiles_left`, `column_map_cell`, `eeprom_sum_address`, `entry_places_left`, `floor_cell_probe`, `frame_sprites_left`, `hit_check_list_1_left`, `intro_player_shown`, `jumper_order`, `layer_move_x`, `layer_move_x_high`, `lob_speed`, `maggie_x_offset`, `new_high_score_initial_3`, `picture_rows_left`, `player_floor_priority`, `portrait_rows_left`, `results_bart_place`, `rider_kind`, `sort_slots_left`, `table_characters_left`, `team_animation_base`, `thrown_cell_priority`, `z_speed_sign`, `blowing_player`, `boulder_bounce_speed`, `entry_floor_height`, `hit_check_children_left`, `new_high_score_points`, `picture_colour`, `profile_count_address`, `results_lisa_place`, `sprite_slot`, `table_digit_shown`, `walk_facing`, `box_x_offset`, `chain_pieces_left`, `floor_columns_left`, `frame_attributes`, `layer_move_y`, `layer_move_y_high`, `map_next_scroll`, `picture_blank`, `players_ranked`, `robot_pieces_left`, `sprite_rom_address`, `sprite_rom_address_high`, `floor_raise_steps`, `new_high_score_player`, `sprite_flipped`, `sprite_rom_address_low`, `sprite_rom_address_middle`, `box_distance`, `drawn_animation_flags`, `move_slots_left`, `sprite_rom_address_bottom`, `draw_shadow_sprite`, `actor_reach`, `bomb_distance`, `bonus_2_move_amount`, `bonus_2_player_variables`, `bonus_draw_x`, `cage_part_offsets`, `floor_probe_dx`, `map_draw_scroll`, `place_players_x`, `placed_sign`, `player_x_limit`, `reach_x`, `results_print_place`, `reunion_standing_x`, `screen_left_edge`, `sprite_text_x`, `tile_rom_address`, `tile_rom_page`, `actor_reach_centre_x`, `bonus_draw_y`, `chain_last_link`, `floor_map_place`, `floor_probe_dy`, `place_players_y`, `reach_y`, `reunion_walker_x`, `rom_sum`, `screen_right_edge`, `sprite_text_y`, `step_sprite_priority`, `object_sprite_priority`, `entry_player_record`, `map_column_cell`, `map_strip_step`, `reunion_walker_stop_offset`, `sprite_move`, `camera_entry_advance`, `entry_score`, `map_block`, `shadow_move_y`, `zoomed_offset` |
+| 4858 | 4858 | 2 | `random_number`, `random_state` |
+| 48E8 | 48FF | 356 | `blank_width`, `chain_link_dx`, `chain_link_dx_high`, `child_dx`, `clear_slots_left`, `cleared_objects_left`, `cleared_words_left`, `direction_dx`, `direction_dx_high`, `fade_steps`, `fade_steps_high`, `floor_cell_column`, `floor_offset_x_sign`, `floor_priority_bits`, `free_slot_sprites`, `game_text_colour`, `hit_damage`, `land_at_height`, `map_layer`, `new_high_score_place`, `orbit_x_offset`, `orbit_x_offset_high`, `palette_request_bits`, `palette_request_word`, `palettes_to_load`, `placed_part_number`, `rank_place`, `ranked_score`, `shade_arguments`, `shade_vitality_step`, `sprite_text_code`, `tile_rom_pages_left`, `wave_sine_angle`, `blank_columns_left`, `chain_link_dx_low`, `cleared_object_words_left`, `direction_dx_low`, `fade_steps_low`, `floor_cell_column_low`, `floor_offset_x`, `floor_offset_x_pixels`, `high_score_moved_place`, `orbit_x_offset_low`, `palette_colours_left`, `palette_request_argument`, `rank_other_place`, `shade_effect_row`, `wave_sine_size`, `zoomed_object`, `blank_rows_left`, `chain_link_dz`, `chain_link_dz_high`, `direction_dy`, `direction_dy_high`, `fade_colour`, `fade_colour_high`, `floor_offset_x_fraction`, `high_score_place_found`, `high_score_words_left`, `orbit_y_offset`, `orbit_y_offset_high`, `palette_fade_ranges`, `palette_fade_ranges_high`, `palette_request_saved_bank`, `part_dx`, `rank_other_score`, `shade_new_level`, `sprite_code_index`, `wave_sine_quarter`, `white_flash_priorities`, `white_flash_priorities_high`, `blank_player`, `chain_link_dz_low`, `direction_dy_low`, `fade_colour_low`, `orbit_y_offset_low`, `palette_fade_ranges_low`, `part_dx_low`, `white_flash_priorities_low`, `zoom_offset`, `chain_direction`, `chain_direction_and_distance`, `direction_dx_sign`, `floor_offset_y_sign`, `floor_place_y`, `nearest_player_distance`, `nearest_player_distance_high`, `orbit_angle`, `orbit_angle_and_radius`, `sine_direction`, `wave_sine_high`, `wave_sine_value`, `chain_distance`, `direction_dy_sign`, `floor_offset_y`, `floor_offset_y_pixels`, `orbit_radius`, `wave_sine_low`, `floor_offset_y_fraction`, `shade_vitality_over`, `chain_quarter_direction`, `orbit_quarter_angle`, `absent_player_seen`, `area_next_x`, `area_next_y`, `area_next_y_high`, `attack_roll`, `balloon_player_number`, `balloons_growing`, `block_tile_row`, `bomb_spread`, `bombs_left`, `bonus_2_player_number`, `boss_helper_number`, `cage_parts_left`, `camera_move_x`, `camera_scaled_move`, `cemetery_floor_rows_left`, `chain_links_left`, `chain_offset_biased`, `chosen_attack`, `colour_blocks_left`, `debug_value`, `debug_value_high`, `demo_player`, `depth_rows_left`, `edge_floor_priority`, `eeprom_test_address`, `eeprom_total`, `eeprom_total_high`, `entry_player`, `finish_scores_left`, `first_player_slots_left`, `floor_cell_here`, `food_state`, `grab_facing`, `held_part_dx`, `hex_colour`, `hit_check_players_left`, `join_bit_or_slots`, `lash_number`, `lift_items_left`, `map_column_blocks_left`, `map_place_offset`, `new_high_score`, `new_high_score_initial_1`, `palette_clear_range`, `palette_effect_colours_left`, `palette_fade_brightens`, `palette_loads_wanted`, `picture_width`, `placed_count`, `players_going_on`, `players_share`, `points_objects_left`, `points_player_bits`, `portrait_animation`, `portrait_number`, `portrait_player_bit`, `previous_target`, `priority_bits`, `profile_letter_colour`, `ramp_colours_left`, `rebound_x_speed_high`, `result_letters_left`, `results_boxes_left`, `results_marge_place`, `results_number`, `results_places`, `reunion_player`, `ride_parts_left`, `scene_objects_left`, `scene_player_bit`, `scene_riders_left`, `scene_x_offset`, `scenery_floor_column`, `second_sprites_left`, `setup_attributes`, `shot_speed`, `shown_player`, `skip_player`, `sprite_rom_passes_left`, `stagger_speed`, `steer_dy_high`, `story_players_left`, `table_place`, `target_left_bit`, `team_attack_pressed`, `test_coin_bits`, `test_coinage_line`, `throw_helper`, `thrown_cell_here`, `turning_direction`, `wall_probe_dx`, `wall_rows_left`, `wave_lines_left`, `zoom_offset_negative`, `area_next_screen_y_low`, `area_next_stage_x_low`, `area_next_y_low`, `area_next_y_pixels`, `balloon_part`, `block_tile_column`, `blowing_player_number`, `bonus_2_player_bit`, `bonus_2_player_bits`, `bonus_portrait_player`, `cage_part_number`, `cell_seen`, `cemetery_floor_cells_left`, `colour_block_rows_left`, `debug_value_low`, `demo_player_bits`, `eeprom_total_low`, `enemy_points`, `entry_digit_state`, `entry_tries_left`, `floor_cell_ahead`, `frame_marked`, `helper_throws_left`, `hit_check_enemies_left`, `initials_left`, `intro_player_number`, `join_slot_bit`, `map_row_blocks_left`, `new_high_score_initial_2`, `next_sprite_number`, `palette_clear_bits`, `palette_fade_colours_left`, `palette_loads_left`, `path_distance`, `picture_columns_left`, `placed_result`, `portrait_columns_left`, `portrait_players_left`, `profile_letter_place`, `ramp_rows_left`, `results_counts_done`, `results_homer_place`, `results_typed_boxes_left`, `reunion_player_bits`, `ride_part_angle`, `rider_bits`, `scene_player`, `shown_player_bit`, `story_player_bits`, `table_entries_left`, `table_wave_offset`, `test_io_unread_byte`, `thrown_cell_ahead`, `wall_tiles_left`, `area_next_x_fraction`, `area_next_y_fraction`, `balloon_growing`, `bonus_2_meter_offset`, `camera_move_y`, `chain_head_link`, `check_wait_loops`, `colour_block_tiles_left`, `column_map_cell`, `eeprom_sum_address`, `entry_places_left`, `floor_cell_probe`, `frame_sprites_left`, `hit_check_list_1_left`, `intro_player_shown`, `jumper_order`, `layer_move_x`, `layer_move_x_high`, `lob_speed`, `maggie_x_offset`, `new_high_score_initial_3`, `picture_rows_left`, `player_floor_priority`, `portrait_rows_left`, `results_bart_place`, `rider_kind`, `sort_slots_left`, `table_characters_left`, `team_animation_base`, `thrown_cell_priority`, `z_speed_sign`, `blowing_player`, `boulder_bounce_speed`, `entry_floor_height`, `hit_check_children_left`, `new_high_score_points`, `picture_colour`, `profile_count_address`, `results_lisa_place`, `sprite_slot`, `table_digit_shown`, `walk_facing`, `box_x_offset`, `chain_pieces_left`, `floor_columns_left`, `frame_attributes`, `layer_move_y`, `layer_move_y_high`, `map_next_scroll`, `picture_blank`, `players_ranked`, `robot_pieces_left`, `sprite_rom_address`, `sprite_rom_address_high`, `floor_raise_steps`, `new_high_score_player`, `sprite_flipped`, `sprite_rom_address_low`, `sprite_rom_address_middle`, `box_distance`, `drawn_animation_flags`, `move_slots_left`, `sprite_rom_address_bottom`, `draw_shadow_sprite`, `actor_reach`, `bomb_distance`, `bonus_2_move_amount`, `bonus_2_player_variables`, `bonus_draw_x`, `cage_part_offsets`, `floor_probe_dx`, `map_draw_scroll`, `place_players_x`, `placed_sign`, `player_x_limit`, `reach_x`, `results_print_place`, `reunion_standing_x`, `screen_left_edge`, `sprite_text_x`, `tile_rom_address`, `tile_rom_page`, `actor_reach_centre_x`, `bonus_draw_y`, `chain_last_link`, `floor_map_place`, `floor_probe_dy`, `place_players_y`, `reach_y`, `reunion_walker_x`, `rom_sum`, `screen_right_edge`, `sprite_text_y`, `step_sprite_priority`, `object_sprite_priority`, `entry_player_record`, `map_column_cell`, `map_strip_step`, `reunion_walker_stop_offset`, `sprite_move`, `camera_entry_advance`, `entry_score`, `map_block`, `shadow_move_y`, `zoomed_offset` |
 
 Variables in the objects' area (4A40-569F): none.
 
 ## 16-bit values at odd addresses
 
-36 variables. A 16-bit read or write at an odd address stops an SH-2 (address error).
+37 variables. A 16-bit read or write at an odd address stops an SH-2 (address error).
 
 | Address | Variable | Uses | Whose |
 |---|---|---|---|
@@ -95,15 +124,16 @@ Variables in the objects' area (4A40-569F): none.
 | 48B5 | `last_stage_scroll_y` | 6 | the program's |
 | 48C1 | `layer_a_last_scroll_x` | 4 | the program's |
 | 48C3 | `layer_a_offset_x` | 7 | the program's |
-| 48C5 | `layer_a_scroll_y` | 54 | the program's |
+| 48C5 | `layer_a_scroll_y` | 40 | the program's |
 | 48D1 | `layer_b_last_scroll_x` | 6 | the program's |
 | 48D3 | `layer_b_offset_x` | 9 | the program's |
-| 48D5 | `layer_b_scroll_y` | 46 | the program's |
+| 48D5 | `layer_b_scroll_y` | 28 | the program's |
 | 48E9 | `floor_offset_x` | 6 | 2 families' |
 | 48E9 | `zoomed_object` | 4 | 1 families' |
 | 48ED | `floor_offset_y` | 6 | 2 families' |
-| 48F1 | `area_next_x` | 9 | 3 families' |
-| 48F1 | `area_next_y` | 6 | 2 families' |
+| 48F1 | `area_next_screen_y_low` | 1 | 1 families' |
+| 48F1 | `area_next_stage_x_low` | 3 | 3 families' |
+| 48F1 | `area_next_y_low` | 2 | 1 families' |
 | 48F1 | `profile_letter_place` | 3 | 1 families' |
 | 48F3 | `boulder_bounce_speed` | 3 | 1 families' |
 | 48F3 | `new_high_score_points` | 2 | 2 families' |
@@ -112,25 +142,18 @@ Variables in the objects' area (4A40-569F): none.
 | 4A0B | `unused_homer_word_2` | 1 | the program's |
 | 4A19 | `unused_lisa_word_2` | 1 | the program's |
 | 590B | `test_menu_cursor_variable` | 7 | the program's |
-| 590D | `test_menu_lines` | 3 | the program's |
+| 590D | `test_menu_lines` | 2 | the program's |
 
 Accesses of 16 bits across two variables, or a variable and a byte with no name (`AT16`):
 
 | Variable | Host offset | Uses |
 |---|---|---|
 | `OBJECT(child)->state` | -1 | 1 |
-| `OBJECT(hitter)->hit_box` | -1 | 2 |
-| `OBJECT(object)->hit_box` | -1 | 2 |
-| `OBJECT(object_2)->hit_box` | -1 | 4 |
-| `OBJECT(object_3)->hit_box` | -1 | 1 |
 | `OBJECT(spawned)->state` | -1 | 1 |
+| `PLAYER_COUNTERS(player_counters + 0xEu)->gauge_delay` | -1 | 1 |
 | `last_stage_scroll_x` | -1 | 1 |
 | `last_stage_scroll_y` | -1 | 1 |
-| `layer_a_scroll_x` | -1 | 12 |
-| `layer_a_scroll_y` | -1 | 11 |
-| `layer_b_scroll_x` | -1 | 8 |
 | `player_variables` | -1 | 1 |
-| `random_number` | -1 | 7 |
 
 ## Work RAM reached by an address
 
@@ -138,10 +161,10 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 
 | Helper | Calls |
 |---|---|
-| `mem_read8` | 255 |
-| `mem_read16` | 173 |
-| `mem_write8` | 262 |
-| `mem_write16` | 73 |
+| `mem_read8` | 4 |
+| `mem_read16` | 1 |
+| `mem_write8` | 4 |
+| `mem_write16` | 1 |
 
 ## Arrays
 
@@ -157,7 +180,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 
 | Address | Variable | Type | Uses | Address taken | Families |
 |---|---|---|---|---|---|
-| 4000 | `floor_map` | u8 | 2 | 6 |  |
+| 4000 | `floor_map` | u8 | 1 | 6 |  |
 | 4800 | `game_mode` | u8 | 8 | 0 |  |
 | 4801 | `mode_step` | u8 | 18 | 0 |  |
 | 4802 | `mode_phase` | u8 | 39 | 0 |  |
@@ -170,8 +193,8 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 480A | `scene_timer` | u16 | 30 | 0 |  |
 | 480B | `step_timer` | u16 | 120 | 0 |  |
 | 480D | `unused_mode_byte` | u8 | 1 | 0 |  |
-| 480E | `window_bank` | u8 | 282 | 0 |  |
-| 480F | `board_control` | u8 | 140 | 0 |  |
+| 480E | `window_bank` | u8 | 280 | 0 |  |
+| 480F | `board_control` | u8 | 136 | 0 |  |
 | 4810 | `board_output` | u8 | 18 | 0 |  |
 | 4811 | `in_attract` | u8 | 13 | 0 |  |
 | 4812 | `irq_busy` | u8 | 4 | 0 |  |
@@ -204,23 +227,24 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 4851 | `coins_inserted` | u8 | 4 | 0 |  |
 | 4855 | `sprite_chip_control` | u8 | 16 | 0 |  |
 | 4856 | `dma_pending` | u8 | 8 | 0 |  |
-| 4857 | `player_count` | u8 | 84 | 0 |  |
-| 4858 | `random_number` | u8 | 97 | 0 |  |
+| 4857 | `player_count` | u8 | 82 | 0 |  |
+| 4858 | `random_number` | u8 | 89 | 0 |  |
+| 4858 | `random_state` | u16 | 7 | 0 | next_random |
 | 485A | `lives_per_credit` | u8 | 4 | 0 |  |
 | 485B | `players_joined` | u8 | 6 | 0 |  |
 | 485D | `layer_clear_pending` | u8 | 29 | 0 |  |
 | 485E | `demo_number` | u8 | 4 | 0 |  |
 | 485F | `flip_screen` | u8 | 4 | 0 |  |
-| 4860 | `play_variables` | u8 | 1 | 1 |  |
-| 4861 | `rank` | u8 | 38 | 1 |  |
+| 4860 | `play_variables` | u8 | 0 | 1 |  |
+| 4861 | `rank` | u8 | 38 | 0 |  |
 | 4862 | `rank_time_step` | u8 | 6 | 0 |  |
 | 4863 | `rank_frames` | u16 | 5 | 0 |  |
 | 4865 | `camera_wait_frames` | u16 | 5 | 0 |  |
 | 4867 | `scene` | u8 | 24 | 0 |  |
 | 486A | `gauges_shown` | u8 | 33 | 0 |  |
 | 486B | `difficulty` | u8 | 6 | 0 |  |
-| 4870 | `stage_variables` | u8 | 1 | 1 |  |
-| 4871 | `text_colour` | u8 | 2 | 1 |  |
+| 4870 | `stage_variables` | u8 | 0 | 1 |  |
+| 4871 | `text_colour` | u8 | 2 | 0 |  |
 | 4872 | `scene_running` | u8 | 66 | 0 |  |
 | 4873 | `spawn_next` | u16 | 6 | 0 |  |
 | 4875 | `map_scene` | u8 | 38 | 0 |  |
@@ -271,35 +295,38 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48A9 | `layer_a_edges_on` | u8 | 8 | 0 |  |
 | 48AA | `layer_b_edges_on` | u8 | 3 | 0 |  |
 | 48AB | `stage_scroll_step` | u8 | 15 | 0 |  |
-| 48AC | `camera_x` | u16 | 76 | 0 |  |
+| 48AC | `camera_x` | u16 | 66 | 0 |  |
 | 48AE | `camera_x_fraction` | u8 | 12 | 0 |  |
 | 48AF | `last_stage_scroll_x` | u16 | 6 | 0 |  |
-| 48B2 | `camera_y` | u16 | 50 | 0 |  |
+| 48B2 | `camera_y` | u16 | 43 | 0 |  |
 | 48B4 | `camera_y_fraction` | u8 | 11 | 0 |  |
 | 48B5 | `last_stage_scroll_y` | u16 | 6 | 0 |  |
-| 48B8 | `cemetery_scroll` | u16 | 14 | 0 |  |
+| 48B8 | `cemetery_scroll` | u16 | 10 | 0 |  |
 | 48BA | `cemetery_scroll_fraction` | u8 | 3 | 0 |  |
 | 48BB | `last_cemetery_scroll_high` | u8 | 1 | 0 |  |
 | 48BC | `last_cemetery_scroll_low` | u16 | 1 | 0 |  |
-| 48BE | `layer_a_scroll_x` | u16 | 59 | 0 |  |
+| 48BE | `layer_a_scroll_x` | u16 | 41 | 0 |  |
+| 48C0 | `layer_a_scroll_x_fraction` | u8 | 12 | 0 |  |
 | 48C1 | `layer_a_last_scroll_x` | u16 | 4 | 0 |  |
 | 48C3 | `layer_a_offset_x` | u16 | 7 | 0 |  |
-| 48C5 | `layer_a_scroll_y` | u16 | 54 | 0 |  |
+| 48C5 | `layer_a_scroll_y` | u16 | 40 | 0 |  |
+| 48C7 | `layer_a_scroll_y_fraction` | u8 | 11 | 0 |  |
 | 48C8 | `layer_a_last_scroll_y` | u16 | 4 | 0 |  |
 | 48CA | `layer_a_offset_y` | u16 | 9 | 0 |  |
 | 48CC | `layer_a_offset_y2` | u16 | 1 | 0 |  |
-| 48CE | `layer_b_scroll_x` | u16 | 47 | 0 |  |
+| 48CE | `layer_b_scroll_x` | u16 | 35 | 0 |  |
+| 48D0 | `layer_b_scroll_x_fraction` | u8 | 8 | 0 |  |
 | 48D1 | `layer_b_last_scroll_x` | u16 | 6 | 0 |  |
 | 48D3 | `layer_b_offset_x` | u16 | 9 | 0 |  |
-| 48D5 | `layer_b_scroll_y` | u16 | 46 | 0 |  |
+| 48D5 | `layer_b_scroll_y` | u16 | 28 | 0 |  |
 | 48D7 | `layer_b_scroll_y_fraction` | u8 | 9 | 0 |  |
 | 48D8 | `layer_b_last_scroll_y` | u16 | 4 | 0 |  |
 | 48DA | `layer_b_offset_y` | u16 | 5 | 0 |  |
-| 48DE | `camera_x_speed` | s16 | 28 | 0 |  |
-| 48E0 | `camera_y_speed` | s16 | 27 | 0 |  |
+| 48DE | `camera_x_speed` | s16 | 23 | 0 |  |
+| 48E0 | `camera_y_speed` | s16 | 23 | 0 |  |
 | 48E2 | `cemetery_scroll_speed` | u16 | 15 | 0 |  |
 | 48E4 | `players_push_x` | s16 | 10 | 0 |  |
-| 48E6 | `players_push_y` | s16 | 14 | 0 |  |
+| 48E6 | `players_push_y` | s16 | 18 | 0 |  |
 | 48E8 | `blank_width` | u8 | 3 | 0 | blank_absent_player |
 | 48E8 | `chain_link_dx` | s16 | 4 | 0 | chain_link_offset, dreamland_boss_chain_lead |
 | 48E8 | `chain_link_dx_high` | u8 | 1 | 0 | chain_link_offset |
@@ -384,7 +411,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48EC | `chain_direction_and_distance` | u16 | 1 | 0 | chain_link_offset |
 | 48EC | `direction_dx_sign` | s8 | 4 | 0 | direction_to |
 | 48EC | `floor_offset_y_sign` | u8 | 4 | 0 | floor_cell_at |
-| 48EC | `floor_place_y` | u16 | 2 | 0 | floor_cell_at |
+| 48EC | `floor_place_y` | u16 | 1 | 0 | floor_cell_at |
 | 48EC | `nearest_player_distance` | u16 | 6 | 0 | enemy_target_nearest_player, find_nearest_player |
 | 48EC | `nearest_player_distance_high` | u8 | 1 | 0 | find_nearest_player |
 | 48EC | `orbit_angle` | u8 | 3 | 0 | orbit_offset |
@@ -403,8 +430,9 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48EF | `chain_quarter_direction` | u8 | 2 | 0 | chain_link_offset |
 | 48EF | `orbit_quarter_angle` | u8 | 2 | 0 | orbit_offset |
 | 48F0 | `absent_player_seen` | u8 | 3 | 0 | bonus_1_set_absent_rates |
-| 48F0 | `area_next_x_high` | u8 | 6 | 0 | krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area |
-| 48F0 | `area_next_y_high` | u8 | 4 | 0 | krusty_balloon_keep_in_arena_y, stage_7_boss_keep_in_y |
+| 48F0 | `area_next_x` | u16 | 3 | 0 | krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area |
+| 48F0 | `area_next_y` | u16 | 1 | 0 | krusty_balloon_keep_in_arena_y |
+| 48F0 | `area_next_y_high` | u8 | 1 | 0 | stage_7_boss_keep_in_y |
 | 48F0 | `attack_roll` | u8 | 2 | 0 | wrestler_approach |
 | 48F0 | `balloon_player_number` | u8 | 4 | 0 | bonus_1_put_players |
 | 48F0 | `balloons_growing` | u8 | 3 | 0 | bonus_1_top_up_balloons |
@@ -432,7 +460,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F0 | `entry_player` | u8 | 28 | 0 | name_entry_set_up, name_entry_type_initials |
 | 48F0 | `finish_scores_left` | u8 | 3 | 0 | game_finish |
 | 48F0 | `first_player_slots_left` | u8 | 4 | 0 | bonus_first_player_in_game |
-| 48F0 | `floor_cell_here` | u8 | 9 | 0 | check_floor |
+| 48F0 | `floor_cell_here` | u8 | 8 | 0 | check_floor |
 | 48F0 | `food_state` | u8 | 2 | 0 | shaking_scenery_drop_food |
 | 48F0 | `grab_facing` | u8 | 6 | 0 | fat_goon_grab, goon_grab_try, zombie_grab_reach |
 | 48F0 | `held_part_dx` | s16 | 4 | 0 | burns_held_part_run |
@@ -452,7 +480,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F0 | `picture_width` | u8 | 3 | 0 | draw_tile_picture |
 | 48F0 | `placed_count` | u8 | 6 | 0 | bonus_results_place_next |
 | 48F0 | `players_going_on` | u8 | 3 | 0 | end_game |
-| 48F0 | `players_share` | u8 | 11 | 0 | football_player_run, football_player_start_charge |
+| 48F0 | `players_share` | u8 | 9 | 0 | football_player_run, football_player_start_charge |
 | 48F0 | `points_objects_left` | u8 | 3 | 0 | award_enemy_points |
 | 48F0 | `points_player_bits` | u8 | 4 | 0 | heavy_obstacle_update, obstacle_update |
 | 48F0 | `portrait_animation` | u8 | 4 | 0 | bonus_1_contest, bonus_2_show_portraits, bonus_show_player_portraits |
@@ -496,10 +524,10 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F0 | `wall_rows_left` | u8 | 3 | 0 | burns_breakout_break_wall |
 | 48F0 | `wave_lines_left` | u8 | 3 | 0 | high_scores_wave_out |
 | 48F0 | `zoom_offset_negative` | u8 | 6 | 0 | write_object_sprites |
-| 48F1 | `area_next_x` | u16 | 9 | 0 | krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area |
-| 48F1 | `area_next_x_pixels` | u8 | 3 | 0 | krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area |
-| 48F1 | `area_next_y` | u16 | 6 | 0 | krusty_balloon_keep_in_arena_y, stage_7_boss_keep_in_y |
-| 48F1 | `area_next_y_pixels` | u8 | 2 | 0 | krusty_balloon_keep_in_arena_y, stage_7_boss_keep_in_y |
+| 48F1 | `area_next_screen_y_low` | u16 | 1 | 0 | krusty_balloon_keep_in_arena_y |
+| 48F1 | `area_next_stage_x_low` | u16 | 3 | 0 | krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area |
+| 48F1 | `area_next_y_low` | u16 | 2 | 0 | stage_7_boss_keep_in_y |
+| 48F1 | `area_next_y_pixels` | u8 | 1 | 0 | stage_7_boss_keep_in_y |
 | 48F1 | `balloon_part` | u8 | 6 | 0 | bonus_1_put_players |
 | 48F1 | `block_tile_column` | u8 | 4 | 0 | draw_map_column, fill_floor_map_column |
 | 48F1 | `blowing_player_number` | u8 | 5 | 0 | bonus_1_blow_all |
@@ -516,7 +544,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F1 | `enemy_points` | u8 | 2 | 0 | award_enemy_points |
 | 48F1 | `entry_digit_state` | u8 | 12 | 0 | name_entry_set_up |
 | 48F1 | `entry_tries_left` | u8 | 9 | 0 | player_run |
-| 48F1 | `floor_cell_ahead` | u8 | 8 | 0 | check_floor |
+| 48F1 | `floor_cell_ahead` | u8 | 7 | 0 | check_floor |
 | 48F1 | `frame_marked` | u8 | 3 | 0 | draw_object |
 | 48F1 | `helper_throws_left` | u8 | 3 | 0 | stage_7_boss_order_throws |
 | 48F1 | `hit_check_enemies_left` | u8 | 6 | 0 | check_hits_with_enemies, collide_players_with_enemies |
@@ -550,6 +578,8 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F1 | `test_io_unread_byte` | u8 | 1 | 0 | test_io_check_draw_bit |
 | 48F1 | `thrown_cell_ahead` | u8 | 9 | 0 | carried_obstacle_check_floor, robot_scrap_keep_on_floor, throwable_follow_floor |
 | 48F1 | `wall_tiles_left` | u8 | 3 | 0 | burns_breakout_break_wall |
+| 48F2 | `area_next_x_fraction` | u8 | 3 | 0 | krusty_balloon_keep_in_arena_x, stage_7_boss_keep_in_x, wrestler_keep_in_area |
+| 48F2 | `area_next_y_fraction` | u8 | 1 | 0 | krusty_balloon_keep_in_arena_y |
 | 48F2 | `balloon_growing` | u8 | 4 | 0 | bonus_1_blow, bonus_1_stretch |
 | 48F2 | `bonus_2_meter_offset` | s8 | 4 | 0 | bonus_2, bonus_2_player |
 | 48F2 | `camera_move_y` | s16 | 3 | 0 | move_objects |
@@ -578,7 +608,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F2 | `table_characters_left` | u8 | 7 | 0 | high_scores_print_entries |
 | 48F2 | `team_animation_base` | u8 | 18 | 0 | player_attack_end, player_team, player_team_move, player_walk |
 | 48F2 | `thrown_cell_priority` | u8 | 6 | 0 | carried_obstacle_check_floor, robot_scrap_keep_on_floor, throwable_follow_floor |
-| 48F2 | `z_speed_sign` | s8 | 2 | 0 | player_next_height_against_floor |
+| 48F2 | `z_speed_sign` | s8 | 1 | 0 | player_next_height_against_floor |
 | 48F3 | `blowing_player` | u8 | 1 | 0 | bonus_1_blow |
 | 48F3 | `boulder_bounce_speed` | s16 | 3 | 0 | bear_boulder |
 | 48F3 | `entry_floor_height` | s8 | 5 | 0 | player_find_entry_floor, player_run |
@@ -616,7 +646,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F8 | `bomb_distance` | u16 | 5 | 0 | stage_8_boss_bomb_throw |
 | 48F8 | `bonus_2_move_amount` | u16 | 4 | 0 | bonus_2_move_player |
 | 48F8 | `bonus_2_player_variables` | u16 | 1 | 0 | bonus_2_player |
-| 48F8 | `bonus_draw_x` | u16 | 22 | 0 | bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus |
+| 48F8 | `bonus_draw_x` | u16 | 21 | 0 | bonus_1_blow_until_done, bonus_1_contest, bonus_2, bonus_2_show_portraits, bonus_show_player_portraits, bonus_timer_tick, unused_bonus |
 | 48F8 | `cage_part_offsets` | u16 | 3 | 0 | bear_put_parts, bear_start |
 | 48F8 | `floor_probe_dx` | s16 | 3 | 0 | burns_robot_run, floor |
 | 48F8 | `map_draw_scroll` | u16 | 15 | 0 | draw_map_column, draw_map_row, fill_floor_map_column, fill_floor_map_row, find_layer_column, find_layer_row |
@@ -624,7 +654,7 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 48F8 | `placed_sign` | u16 | 2 | 0 | bonus_results_place_next |
 | 48F8 | `player_x_limit` | u16 | 4 | 0 | player_check_motion |
 | 48F8 | `reach_x` | s16 | 18 | 0 | bear_walk, burns_robot_decide, burns_robot_target, football_player, football_player_run, marge_cloud, stage_8_boss_check_close_player, stage_8_boss_player_is_close, stage_boss_player_is_near |
-| 48F8 | `results_print_place` | u16 | 6 | 0 | bonus_results_count_points, bonus_results_print_number, bonus_results_start, bonus_results_type_text |
+| 48F8 | `results_print_place` | u16 | 5 | 0 | bonus_results_count_points, bonus_results_print_number, bonus_results_start, bonus_results_type_text |
 | 48F8 | `reunion_standing_x` | u16 | 4 | 0 | stage_8_end_reunion |
 | 48F8 | `screen_left_edge` | u16 | 2 | 0 | player_check_screen_edges |
 | 48F8 | `sprite_text_x` | u16 | 31 | 0 | high_scores_print_entries, name_entry_edit_initials, name_entry_set_up, name_entry_type_initials, put_sprite |
@@ -700,21 +730,21 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 4A18 | `lisa_gauge_delay` | u8 | 1 | 0 |  |
 | 4A19 | `unused_lisa_word_2` | u16 | 1 | 0 |  |
 | 4A1B | `unused_lisa_byte` | u8 | 1 | 0 |  |
-| 4A1C | `continue_seconds` | u8 | 15 | 0 |  |
+| 4A1C | `continue_seconds` | u8 | 13 | 0 |  |
 | 4A1D | `continue_player` | u8 | 4 | 0 |  |
-| 4A21 | `continue_seconds_heard` | u8 | 6 | 0 |  |
+| 4A21 | `continue_seconds_heard` | u8 | 4 | 0 |  |
 | 4A22 | `continue_frames` | u8 | 5 | 0 |  |
-| 5800 | `demo_frames` | u16 | 4 | 1 |  |
+| 5800 | `demo_frames` | u16 | 3 | 1 |  |
 | 5813 | `marge_demo_controls` | u8 | 2 | 1 |  |
 | 5823 | `homer_demo_controls` | u8 | 2 | 1 |  |
 | 5833 | `bart_demo_controls` | u8 | 2 | 1 |  |
 | 5843 | `lisa_demo_controls` | u8 | 2 | 1 |  |
-| 5900 | `test_mode_variables` | u8 | 1 | 1 |  |
+| 5900 | `test_mode_variables` | u8 | 0 | 1 |  |
 | 5908 | `test_page` | u8 | 9 | 0 |  |
 | 5909 | `test_page_step` | u8 | 21 | 0 |  |
 | 590A | `test_menu_length` | u8 | 3 | 0 |  |
 | 590B | `test_menu_cursor_variable` | u16 | 7 | 1 |  |
-| 590D | `test_menu_lines` | u16 | 3 | 1 |  |
+| 590D | `test_menu_lines` | u16 | 2 | 1 |  |
 | 5912 | `test_check_cursor` | u8 | 1 | 0 |  |
 | 5913 | `test_cursor` | u8 | 4 | 0 |  |
 | 5914 | `test_cursor_repeat` | u8 | 5 | 0 |  |
@@ -735,8 +765,8 @@ Calls of the bus helpers in the C, whatever they reach (the board's devices go t
 | 5A00 | `eeprom_address` | u8 | 3 | 0 |  |
 | 5A01 | `eeprom_data` | u8 | 2 | 0 |  |
 | 5A02 | `eeprom_read_data` | u8 | 5 | 0 |  |
-| 5A10 | `rom_check_step` | u8 | 13 | 1 |  |
-| 5A11 | `rom_check_chip` | u8 | 6 | 1 |  |
+| 5A10 | `rom_check_step` | u8 | 12 | 1 |  |
+| 5A11 | `rom_check_chip` | u8 | 6 | 0 |  |
 | 5A12 | `rom_check_tile_sums` | u16[] | 4 | 1 |  |
 | 5A1A | `rom_check_line` | u8 | 3 | 0 |  |
 | 5A1B | `rom_check_no_sound_cpu` | u8 | 3 | 0 |  |

@@ -16,7 +16,7 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 {
 	struct object *object = *p_object;
 	uint32_t no_floor = 0;
-	uint8_t actor_flags = 0, attributes = 0, cell_value = 0, direction = 0, fill_high = 0, fill_low = 0, height_high = 0, kind = 0, margin = 0, press_bonus = 0, script_number = 0, z = 0;
+	uint8_t actor_flags = 0, attributes = 0, cell_value = 0, direction = 0, height_high = 0, kind = 0, margin = 0, press_bonus = 0, script_number = 0, z = 0;
 	uint16_t camera_wait = 0, cell = 0, command = 0, direction_offset = 0, heading = 0, player_fields = 0, script = 0, x_wait = 0;
 	struct object *awaited = NULL, *parent = NULL;
 	uint8_t half_margin = 0, saved_script_number = 0;
@@ -41,17 +41,8 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 			parent = OBJECT(object->parent);
 			saved_object = object;
 			saved_script_number = object->story_actor.script_number;
-			fill_high = 0u;
-			fill_low = 0u;
-			object = OBJECT(ADDRESS(object) + 0x28u);
-			*p_operations = OBJECT(0x18u);
-			while (ADDRESS(*p_operations) != 0u)
-			{
-				mem_write8(ADDRESS(object), fill_high);
-				mem_write8(ADDRESS(object) + 1u, fill_low);
-				object = OBJECT(ADDRESS(object) + 2u);
-				(*p_operations) = OBJECT(ADDRESS((*p_operations)) - 1u);
-			}
+			fill_words(ADDRESS(object) + 0x28u, 0u, 0x18u);
+			*p_operations = OBJECT(0u);
 			script_number = saved_script_number;
 			object = saved_object;
 			object->story_actor.script_number = script_number;
@@ -74,17 +65,8 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 		parent = OBJECT(object->parent);
 		saved_object = object;
 		saved_script_number = object->story_actor.script_number;
-		fill_high = 0u;
-		fill_low = 0u;
-		object = OBJECT(ADDRESS(object) + 0x28u);
-		*p_operations = OBJECT(0x18u);
-		while (ADDRESS(*p_operations) != 0u)
-		{
-			mem_write8(ADDRESS(object), fill_high);
-			mem_write8(ADDRESS(object) + 1u, fill_low);
-			object = OBJECT(ADDRESS(object) + 2u);
-			(*p_operations) = OBJECT(ADDRESS((*p_operations)) - 1u);
-		}
+		fill_words(ADDRESS(object) + 0x28u, 0u, 0x18u);
+		*p_operations = OBJECT(0u);
 		script_number = saved_script_number;
 		object = saved_object;
 		object->story_actor.script_number = script_number;
@@ -353,16 +335,10 @@ void story_actor_run(struct object **p_object, struct object **p_operations)
 /* Clears a player's fields from 28 on, as a story hands the players back */
 uint16_t story_clear_player(uint16_t fields)
 {
-	uint16_t count = 0, fill = 0;
+	uint16_t count = 0;
 
-	fill = 0u;
-	count = 0x2Fu;
-	while (count != 0u)
-	{
-		mem_write8(fields, fill >> 8);
-		fields++;
-		count--;
-	}
+	fill_bytes(fields, 0u, 0x2Fu);
+	count = 0u;
 	return count;
 }
 
@@ -666,9 +642,9 @@ void story_actor_put_in(struct object **p_actor, struct object **p_object)
 			*p_actor = OBJECT(ADDRESS(*p_actor) + 0x43u);
 			do
 			{
-				if (mem_read16(ADDRESS(*p_actor)) == 0u)
+				if (STORY_CHILD_SLOT(ADDRESS(*p_actor))->child == 0u)
 				{
-					mem_write16(ADDRESS(*p_actor), ADDRESS(*p_object));
+					STORY_CHILD_SLOT(ADDRESS(*p_actor))->child = ADDRESS(*p_object);
 					break;
 				}
 				*p_actor = OBJECT(ADDRESS(*p_actor) + 2u);
@@ -822,8 +798,10 @@ void story_actor_set_hit_box(uint16_t script, struct object **p_object, struct o
 void story_actor_play_sound_if_player(uint16_t script, struct object **p_object, struct object **p_sound)
 {
 	uint16_t command = 0;
-	uint16_t player_object = 0;
+	struct object *player_object = NULL;
+	uint16_t player_object_2 = 0;
 	struct object *kept_word = NULL;
+	uint8_t player_flags = 0;
 	uint16_t player_at = 0, player_offset = 0;
 
 	*p_sound = OBJECT(STORY_SOUND_IF_PLAYER_OPERANDS(script)->sound);
@@ -831,9 +809,11 @@ void story_actor_play_sound_if_player(uint16_t script, struct object **p_object,
 	script = player_at + 1u;
 	player_offset = 0xC0u * STORY_SOUND_IF_PLAYER_OPERANDS(player_at - 0x2u)->player;
 	kept_word = *p_object;
-	player_object = player_offset + ADDRESS(OBJECT_NUMBER(0));
+	player_object_2 = player_offset + ADDRESS(OBJECT_NUMBER(0));
+	player_object = OBJECT(player_object_2);
+	player_flags = player_object->flags;
 	*p_object = kept_word;
-	if (mem_read8(player_object) == 0u)
+	if (player_flags == 0u)
 	{
 		story_actor_continue(script, p_object, p_sound);
 		return;
@@ -1329,8 +1309,7 @@ struct object *story_actor_finish_frame(struct object *object, struct object *op
 struct object *story_actor_remove(struct object *object, struct object *operations)
 {
 	uint32_t none_left = 0;
-	uint8_t fill = 0;
-	uint16_t count = 0, ignored16 = 0;
+	uint16_t ignored16 = 0;
 	struct object *parent = NULL, *player = NULL;
 	struct story_child_slot *child_slot = NULL;
 	struct object *saved_actor = NULL, *saved_player = NULL;
@@ -1361,15 +1340,7 @@ struct object *story_actor_remove(struct object *object, struct object *operatio
 				player->y_speed = 0;
 				player->z_speed = 0;
 				saved_player = player;
-				player = OBJECT(ADDRESS(player) + 0x1Cu);
-				count = 0x3Du;
-				fill = 0u;
-				while (count != 0u)
-				{
-					mem_write8(ADDRESS(player), fill);
-					player = OBJECT(ADDRESS(player) + 1u);
-					count--;
-				}
+				fill_bytes(ADDRESS(player) + 0x1Cu, 0u, 0x3Du);
 				player = saved_player;
 				player->player.status |= 2u;
 			}

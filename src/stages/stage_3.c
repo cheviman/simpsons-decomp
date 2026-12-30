@@ -290,7 +290,7 @@ void stage_3_cemetery_setup(void)
    87 on both layers, in_cemetery set, its spawns and objects, stage_players */
 uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 {
-	uint16_t count = 0, fill_from = 0, fill_to = 0, ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, layer_and_columns = 0, request = 0, scroll_x = 0, scroll_y = 0;
 
 	scroll_x = 0x10u;
 	set_scroll_x(scroll_x);
@@ -312,17 +312,8 @@ uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 	set_lines(ram.window_bank);
 	stage_start_colour_cycles(palette_job);
 	play_stage_music();
-	fill_from = ADDRESS(&ram.floor_map);
-	fill_to = 0x4001u;
 	ram.floor_map = 0xFFu;
-	count = 0x7FFu;
-	while (count != 0u)
-	{
-		mem_write8(fill_to, mem_read8(fill_from));
-		fill_from++;
-		fill_to++;
-		count--;
-	}
+	copy_bytes(0x4001u, ADDRESS(&ram.floor_map), 0x7FFu);
 	io_write8(colour_bases_back_sprites_fixed, 0x3Fu);
 	io_write8(colour_bases_layers_a_b, 0x36u);
 	ram.map_scene = 0x87u;

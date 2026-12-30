@@ -244,7 +244,7 @@ void dream_wave_draw(void)
 		wave_value = wave_sine(wave_value);
 		row_scroll_at = line_scroll;
 		line_scroll = row_scroll_at + 2u;
-		mem_write16(row_scroll_at, ((uint8_t)(wave_value + 0x196u) << 8) | (((uint16_t)(wave_value + 0x196u) >> 8) & 1u));
+		set_line_scroll(row_scroll_at, ((uint8_t)(wave_value + 0x196u) << 8) | (((uint16_t)(wave_value + 0x196u) >> 8) & 1u));
 		rows_left = ram.dream_wave_line;
 		ram.dream_wave_line = rows_left - 1u;
 	} while (rows_left != 1u);
@@ -850,8 +850,8 @@ void stage_5_end_set_up(uint16_t controls_port)
 /* Stage 5's closing scene: stops its palette effects and shows the players (no scenario reaches it). */
 void stage_5_end_show_players(uint16_t controls_port)
 {
-	mem_write8(ram.scene_palette_effect, 0u);
-	mem_write8(ram.scene_second_palette_effect, 0u);
+	PALETTE_JOB(ram.scene_palette_effect)->kind = 0u;
+	PALETTE_JOB(ram.scene_second_palette_effect)->kind = 0u;
 	stage_end_show_players(controls_port);
 }
 
@@ -916,8 +916,8 @@ void stage_5_end_fade(uint16_t palette_job)
 	ram.scene_wait = fade_wait - 1u;
 	if (fade_wait != 1u)
 		return;
-	mem_write8(ram.scene_palette_effect, 0u);
-	mem_write8(ram.scene_second_palette_effect, 0u);
+	PALETTE_JOB(ram.scene_palette_effect)->kind = 0u;
+	PALETTE_JOB(ram.scene_second_palette_effect)->kind = 0u;
 	ram.palette_request_kind = 4u;
 	request = 0x1EE0u;
 	vector_palette_request(palette_job, request);
@@ -984,26 +984,16 @@ void stage_6_end_effect(uint16_t controls_port)
 /* Stage 6's closing scene, first part: stops the effect and is over. */
 void stage_6_end_finish(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, count = 0;
 	uint16_t finish_wait = 0;
 
 	finish_wait = ram.scene_wait;
 	ram.scene_wait = finish_wait - 1u;
-	if (finish_wait != 1u)
-		return;
-	mem_write8(ram.scene_palette_effect, 0u);
-	clear_from = ADDRESS(&ram.scene_state);
-	clear_to = ADDRESS(&ram.scene_substate);
-	ram.scene_state = 0u;
-	count = 0x1Fu;
-	while (count != 0u)
+	if (finish_wait == 1u)
 	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
+		PALETTE_JOB(ram.scene_palette_effect)->kind = 0u;
+		fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
+		ram.scene_running = 0u;
 	}
-	ram.scene_running = 0u;
 }
 
 /* Stage 6's closing scene, second part: back to the gorge's area 1, the screen cleared. */

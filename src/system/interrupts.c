@@ -249,21 +249,9 @@ void test_mode(uint8_t scroll_fraction_left)
    variables at 5900-59EF. */
 void test_mode_start(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, count = 0;
-
 	clear_tile_layers();
 	reset_for_game();
-	clear_from = ADDRESS(&ram.test_mode_variables);
-	clear_to = 0x5901u;
-	ram.test_mode_variables = 0u;
-	count = 0xEFu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(ADDRESS(&ram.test_mode_variables), 0u, 0xF0u);
 	ram.mode_step++;
 }
 

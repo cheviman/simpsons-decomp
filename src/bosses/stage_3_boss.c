@@ -271,7 +271,7 @@ void stage_3_boss_pick_target(struct object *object)
 /* Walks carrying its partner, and attacks a player in reach at random */
 void stage_3_boss_together(struct object *object)
 {
-	uint16_t bytes_left = 0, distance = 0, own_place = 0, partner_place = 0;
+	uint16_t distance = 0;
 	struct object *boss = NULL, *target = NULL;
 	struct object *saved_boss = NULL;
 
@@ -281,16 +281,7 @@ void stage_3_boss_together(struct object *object)
 		return;
 	}
 	saved_boss = object;
-	own_place = ADDRESS(object) + 0xCu;
-	partner_place = object->stage_3_boss.partner + 0xCu;
-	bytes_left = 0xFu;
-	while (bytes_left != 0u)
-	{
-		mem_write8(partner_place, mem_read8(own_place));
-		own_place++;
-		partner_place++;
-		bytes_left--;
-	}
+	copy_bytes(object->stage_3_boss.partner + 0xCu, ADDRESS(object) + 0xCu, 0xFu);
 	boss = saved_boss;
 	target = OBJECT(boss->stage_3_boss.chase_target);
 	distance = boss->x - target->x;

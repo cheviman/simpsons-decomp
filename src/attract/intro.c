@@ -48,19 +48,19 @@ void attract_opening_start(uint16_t palette_job)
 	tile_code = 0x10u;
 	do
 	{
-		mem_write8(tile - 0x2000u, 0u);
+		put_tile_colour(tile, 0u);
 		layer_a_tile = tile;
 		tile = layer_a_tile + 1u;
-		mem_write8(layer_a_tile, tile_code);
+		put_tile(layer_a_tile, tile_code);
 	} while (tile != 0x3000u);
 	tile = 0x3000u;
 	tile_code = 0x10u;
 	do
 	{
-		mem_write8(tile - 0x2000u, 0u);
+		put_tile_colour(tile, 0u);
 		layer_b_tile = tile;
 		tile = layer_b_tile + 1u;
-		mem_write8(layer_b_tile, tile_code);
+		put_tile(layer_b_tile, tile_code);
 	} while (tile != 0x3800u);
 	attract_draw_layers();
 	command = 0x8000u;
@@ -807,16 +807,15 @@ void attract_marge_scene_animate(void)
 }
 
 /* Starts Marge and Maggie's profiles: the layer and their pictures */
-void attract_marge_profile_start(uint16_t action_step)
+void attract_marge_profile_start(uint16_t palette_effect_job)
 {
 	uint16_t picture = 0, request = 0;
 	struct object *object = NULL;
 
 	ram.palette_request_kind = 2u;
 	request = 1u;
-	action_step = vector_palette_request(action_step, request);
-	OBJECT_NUMBER(14)->action_step = (uint8_t)(action_step >> 8);
-	OBJECT_NUMBER(14)->behaviour = (OBJECT_NUMBER(14)->behaviour & 0xFFu) | ((action_step & 0xFFu) << 8);
+	palette_effect_job = vector_palette_request(palette_effect_job, request);
+	OBJECT_NUMBER(14)->attract_marge_profile.palette_effect_job = palette_effect_job;
 	attract_reset_layers();
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_b_scroll_x = 0xFFF0u;
@@ -860,7 +859,7 @@ void attract_marge_profile_type(void)
 	ram.step_timer = (ram.step_timer & 0xFFu) | ((wait_left - 1u & 0xFFu) << 8);
 	if (wait_left == 1u)
 	{
-		mem_write8(((OBJECT_NUMBER(14)->action_step << 8) | (OBJECT_NUMBER(14)->behaviour >> 8)), 0u);
+		PALETTE_JOB(OBJECT_NUMBER(14)->attract_marge_profile.palette_effect_job)->kind = 0u;
 		ram.step_phase++;
 	}
 }
@@ -1226,11 +1225,12 @@ void attract_type_profile_text(uint8_t text_number)
 {
 	uint8_t letter = 0, letter_index = 0;
 	uint16_t place = 0, text = 0;
-	uint16_t profile_text = 0, counter_address = 0, letter_at = 0, place_at = 0, letter_after_place_at = 0, counter = 0;
+	uint16_t profile_text = 0, counter_address = 0, letter_at = 0, place_at = 0, letter_after_place_at = 0;
+	struct byte_variable *counter = NULL;
 
 	profile_text = profile_texts[text_number & 0x7Fu];
 	text = profile_text + 2u;
-	counter_address = mem_read16(profile_text);
+	counter_address = PROFILE_TEXT_HEAD(profile_text)->count_address;
 	ram.profile_count_address = counter_address;
 	letter_index = 0u;
 	for (;;)
@@ -1238,27 +1238,27 @@ void attract_type_profile_text(uint8_t text_number)
 		ram.profile_letter_place++;
 		letter_at = text;
 		text = letter_at + 1u;
-		letter = mem_read8(letter_at);
+		letter = PROFILE_LETTER(letter_at);
 		if (letter == 0xFFu)
 			return;
 		if (letter == 0xFEu)
 		{
 			place_at = text;
-			ram.profile_letter_place = mem_read16(place_at);
+			ram.profile_letter_place = PROFILE_TEXT_PLACE(place_at)->place;
 			ram.profile_letter_colour = 0u;
 			letter_after_place_at = place_at + 2u;
 			text = letter_after_place_at + 1u;
-			letter = mem_read8(letter_after_place_at);
+			letter = PROFILE_LETTER(letter_after_place_at);
 		}
-		if (letter_index == mem_read8(ram.profile_count_address))
+		if (letter_index == BYTE_VARIABLE(ram.profile_count_address)->value)
 			break;
 		letter_index++;
 	}
 	place = ram.profile_letter_place;
-	mem_write8(place, letter - 0x30u);
-	mem_write8(place - 0x2000u, ram.profile_letter_colour);
-	counter = ram.profile_count_address;
-	mem_write8(counter, mem_read8(counter) + 1u);
+	put_tile(place, letter - 0x30u);
+	put_tile_colour(place, ram.profile_letter_colour);
+	counter = BYTE_VARIABLE(ram.profile_count_address);
+	counter->value++;
 }
 
 /* Draws both layers of the scene */

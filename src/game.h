@@ -80,7 +80,7 @@ void attract_marge_scene_wait(void);
 void attract_marge_scene_pose(void);
 void attract_marge_scene_end(void);
 void attract_marge_scene_animate(void);
-void attract_marge_profile_start(uint16_t action_step);
+void attract_marge_profile_start(uint16_t palette_effect_job);
 void attract_marge_profile_type(void);
 void attract_marge_profile_end(void);
 struct object *attract_marge_scene_wrap(void);
@@ -226,7 +226,7 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 /* bonus/wake_up.c: bonus 2: wake up (the step after stage 6), yelling to fill a level */
 void bonus_2_start_music(void);
 void bonus_2_intro_set_up(void);
-void bonus_2_move_player(uint16_t amount, uint16_t player, uint16_t field_offset);
+void bonus_2_move_player(uint16_t amount, struct word_variable *player, uint16_t field_offset);
 void bonus_2_intro_try(void);
 void bonus_2_set_up(void);
 void bonus_2_put_player(struct object *player);
@@ -839,7 +839,7 @@ uint16_t stage_8_boss_bomb_fly(struct object *bomb);
 void stage_8_boss_bomb_explode(struct object *bomb);
 void stage_8_boss_bomb_blast(struct object *bomb);
 struct object *stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count);
-uint16_t stage_8_boss_next_random(uint16_t seed);
+uint16_t stage_8_boss_next_random(struct word_variable *seed);
 void stage_8_boss_turn_to_motion(struct object *boss);
 uint16_t stage_8_boss_speed(struct object *boss);
 
@@ -3783,8 +3783,8 @@ void test_menu_page(uint16_t scroll_fraction_left);
 void test_menu_open(uint16_t *p_text_number, uint32_t *p_line_chosen);
 void test_menu_update(uint16_t *p_menu_line, uint32_t *p_line_chosen);
 uint16_t test_mark_line(uint16_t colour_and_line);
-void test_unmark_row(uint16_t row, uint16_t *p_menu_lines, uint16_t *p_colour);
-void test_colour_row(uint16_t *p_row, uint16_t *p_menu_lines, uint16_t *p_colour);
+void test_unmark_row(uint16_t row, struct word_variable **p_menu_lines, uint16_t *p_colour);
+void test_colour_row(uint16_t *p_row, struct word_variable **p_menu_lines, uint16_t *p_colour);
 uint16_t test_write_setting(uint16_t setting, uint8_t value);
 void test_read_setting(uint16_t *p_tiles, uint16_t *p_setting, uint16_t *p_value, uint32_t *p_setting_off);
 uint32_t test_open_page(uint16_t tiles, uint8_t text_number);

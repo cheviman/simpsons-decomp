@@ -52,22 +52,22 @@ void bonus_2_intro_set_up(void)
 	walk_distance = 0xA8u - OBJECT_NUMBER(0)->x;
 	amount = walk_distance;
 	field_offset = 0xCu;
-	bonus_2_move_player(amount, ADDRESS(object), field_offset);
+	bonus_2_move_player(amount, WORD_VARIABLE(ADDRESS(object)), field_offset);
 	amount = 0x28u;
 	field_offset = 0x16u;
-	bonus_2_move_player(amount, ADDRESS(object), field_offset);
+	bonus_2_move_player(amount, WORD_VARIABLE(ADDRESS(object)), field_offset);
 	object->attributes = 0x30u;
 	ram.bonus_2_state++;
 }
 
 /* Bonus 2: adds an amount to a field of a player's object and of its two partners. */
-void bonus_2_move_player(uint16_t amount, uint16_t player, uint16_t field_offset)
+void bonus_2_move_player(uint16_t amount, struct word_variable *player, uint16_t field_offset)
 {
 	ram.bonus_2_move_amount = amount;
-	player += field_offset;
-	mem_write16(player, mem_read16(player) + ram.bonus_2_move_amount);
-	mem_write16(player + 0x60u, mem_read16(player + 0x60u) + ram.bonus_2_move_amount);
-	mem_write16(player + 0x840u, mem_read16(player + 0x840u) + ram.bonus_2_move_amount);
+	player = WORD_VARIABLE(ADDRESS(player) + field_offset);
+	player->value += ram.bonus_2_move_amount;
+	AFTER(player, 48)->value += ram.bonus_2_move_amount;
+	AFTER(player, 1056)->value += ram.bonus_2_move_amount;
 }
 
 /* Bonus 2's introduction: the shown player reacts to the first player's presses while the hints blink. */

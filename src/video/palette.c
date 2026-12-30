@@ -222,7 +222,7 @@ struct palette_job *request_white_flash(uint16_t request)
 	{
 		white_place = colour_place;
 		colour_place = white_place + 2u;
-		mem_write16(white_place, white);
+		set_palette_colour(white_place, white);
 		words_after = words_left - 1u;
 		words_left = words_after;
 		leftover_y = words_left;
@@ -426,18 +426,18 @@ void palette_job_effect(struct palette_job *palette_job)
 void palette_effect_forward(uint16_t step, struct palette_job *palette_job)
 {
 	uint8_t control = 0;
-	uint16_t address = 0;
+	uint16_t colour_place = 0;
 	uint16_t step_at = 0, colour_at = 0, colour = 0;
 
 	ram.palette_effect_colours_left = palette_job->effect.extra_colours;
 	for (;;)
 	{
 		step_at = step;
-		address = PALETTE_EFFECT_STEP(step_at)->address;
+		colour_place = PALETTE_EFFECT_STEP(step_at)->address;
 		colour_at = step_at + 2u;
 		step = colour_at + 2u;
 		colour = PALETTE_EFFECT_STEP(colour_at - 0x2u)->colour;
-		mem_write16(address, colour);
+		set_palette_colour(colour_place, colour);
 		if (ram.palette_effect_colours_left == 0u)
 			break;
 		ram.palette_effect_colours_left--;
@@ -446,7 +446,7 @@ void palette_effect_forward(uint16_t step, struct palette_job *palette_job)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	leftover_y = address;
+	leftover_y = colour_place;
 }
 
 /* Sets the colours of the effect's step and moves to the one before; at its first step the effect runs
@@ -454,18 +454,18 @@ void palette_effect_forward(uint16_t step, struct palette_job *palette_job)
 void palette_effect_backward(uint16_t step, struct palette_job *palette_job)
 {
 	uint8_t control = 0;
-	uint16_t address = 0;
+	uint16_t colour_place = 0;
 	uint16_t step_at = 0, colour_at = 0, colour = 0;
 
 	ram.palette_effect_colours_left = palette_job->effect.extra_colours;
 	for (;;)
 	{
 		step_at = step;
-		address = PALETTE_EFFECT_STEP(step_at)->address;
+		colour_place = PALETTE_EFFECT_STEP(step_at)->address;
 		colour_at = step_at + 2u;
 		step = colour_at + 2u;
 		colour = PALETTE_EFFECT_STEP(colour_at - 0x2u)->colour;
-		mem_write16(address, colour);
+		set_palette_colour(colour_place, colour);
 		if (ram.palette_effect_colours_left == 0u)
 			break;
 		step -= 8u;
@@ -481,7 +481,7 @@ void palette_effect_backward(uint16_t step, struct palette_job *palette_job)
 	control = ram.board_control & ~3u;
 	ram.board_control = control;
 	io_write8(board_control_register, control);
-	leftover_y = address;
+	leftover_y = colour_place;
 }
 
 /* Runs the command of an effect's step: stop, reverse or repeat */
@@ -687,7 +687,7 @@ void palette_job_white_flash(struct palette_job *palette_job)
 	{
 		cleared_place = colour_place;
 		colour_place = cleared_place + 2u;
-		mem_write16(cleared_place, black_high << 8);
+		set_palette_colour(cleared_place, black_high << 8);
 		cleared_words_after = words_left - 1u;
 		words_left = cleared_words_after;
 		leftover_y = words_left;
@@ -704,8 +704,8 @@ void palette_job_white_flash(struct palette_job *palette_job)
 void palette_job_clear(struct palette_job *palette_job)
 {
 	uint8_t control = 0;
-	uint16_t address = 0, clear_to = 0, count = 0, fill_source = 0;
-	uint16_t clear_record = 0, first_cleared = 0;
+	uint16_t count = 0, fill_source = 0;
+	uint16_t clear_record = 0;
 
 	control = ram.board_control | 1u;
 	ram.board_control = control;
@@ -719,20 +719,9 @@ void palette_job_clear(struct palette_job *palette_job)
 		{
 			clear_record = palette_clears_ADDRESS + (int8_t)(ram.palette_clear_range << 2);
 			count = PALETTE_CLEAR(clear_record)->extra_bytes;
-			address = PALETTE_CLEAR(clear_record)->address;
-			fill_source = address;
-			leftover_y = fill_source;
-			first_cleared = address;
-			clear_to = first_cleared + 1u;
-			mem_write8(first_cleared, 0u);
-			while (count != 0u)
-			{
-				mem_write8(clear_to, mem_read8(fill_source));
-				fill_source++;
-				leftover_y = fill_source;
-				clear_to++;
-				count--;
-			}
+			fill_source = PALETTE_CLEAR(clear_record)->address;
+			fill_bytes(fill_source, 0u, count + 1u);
+			leftover_y = fill_source + count;
 		}
 		ram.palette_clear_bits = ram.palette_clear_bits >> 1;
 		ram.palette_clear_range++;
@@ -793,10 +782,10 @@ void load_palettes(uint16_t destination, uint16_t source, uint8_t palette_count)
 		{
 			source_at = source;
 			source = source_at + 2u;
-			colour = mem_read16(source_at);
+			colour = ROM_PALETTE_COLOUR(source_at);
 			destination_at = destination;
 			destination = destination_at + 2u;
-			mem_write16(destination_at, colour);
+			set_palette_colour(destination_at, colour);
 			colours_left_was = ram.palette_colours_left;
 			ram.palette_colours_left = colours_left_was - 1u;
 		} while (colours_left_was != 1u);
@@ -815,7 +804,7 @@ void darken_colour(uint16_t colour_place)
 	uint16_t old_colour = 0, saved_colour = 0, darker_colour = 0;
 
 	ram.fade_steps = 0u;
-	old_colour = mem_read16(colour_place);
+	old_colour = palette_colour_at(colour_place);
 	colour_high = (uint8_t)(old_colour >> 8);
 	ram.fade_colour = (colour_high << 8) | (old_colour & 0xFFu);
 	if ((colour_high & ~7u) != 0u)
@@ -826,7 +815,7 @@ void darken_colour(uint16_t colour_place)
 		ram.fade_steps_low |= 2u;
 	saved_colour = ram.fade_colour;
 	darker_colour = saved_colour - ram.fade_steps;
-	mem_write16(colour_place, darker_colour);
+	set_palette_colour(colour_place, darker_colour);
 }
 
 /* Adds one step to each component of a colour that is not at its top */
@@ -836,7 +825,7 @@ void brighten_colour(uint16_t colour_place)
 	uint16_t old_colour = 0, saved_colour = 0, brighter_colour = 0;
 
 	ram.fade_steps = 0u;
-	old_colour = mem_read16(colour_place);
+	old_colour = palette_colour_at(colour_place);
 	colour_high = (uint8_t)(old_colour >> 8);
 	ram.fade_colour = (colour_high << 8) | (old_colour & 0xFFu);
 	if ((colour_high & 0x78u) != 0x78u)
@@ -847,5 +836,5 @@ void brighten_colour(uint16_t colour_place)
 		ram.fade_steps_low |= 1u;
 	saved_colour = ram.fade_colour;
 	brighter_colour = saved_colour + ram.fade_steps;
-	mem_write16(colour_place, brighter_colour);
+	set_palette_colour(colour_place, brighter_colour);
 }

@@ -54,6 +54,8 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "core", "decompiler"))
 import c_text  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_profile  # noqa: E402
 
 SKIPPED_FILES = {"table.c", "ram_places.c"}
 SKIPPED_FOLDERS = {"sound"}
@@ -66,7 +68,11 @@ RUNTIME_RESULTS = {"mem_read8": "u32", "mem_read16": "u32", "data8": "u32", "dat
 
 
 # support.h: every parameter of these is a uint32_t
-RUNTIME_WIDE = {f"{bus}_{way}{bits}" for bus in ("mem", "io") for way in ("read", "write") for bits in (8, 16)}
+RUNTIME_WIDE = {f"{bus}_{way}{bits}" for bus in ("mem", "io") for way in ("read", "write") for bits in (8, 16)} \
+    | {"copy_bytes", "fill_bytes", "fill_words"}
+for board in game_profile.BOARD_PLACES.values():
+    RUNTIME_WIDE |= set(board.values())
+    RUNTIME_RESULTS.update({name: "u32" for (way, _), name in board.items() if way == "read"})
 
 
 # ---- reading the C ----

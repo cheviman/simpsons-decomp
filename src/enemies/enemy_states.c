@@ -31,7 +31,7 @@ void unused_enemy_run_action(struct object *object)
 /* Unused: jumps to the action's handler through a table that holds no code, so it stops the game. */
 void unused_enemy_run_action_jump(uint16_t action_handlers, uint8_t action)
 {
-	invalid_jump(mem_read16(action_handlers + (int8_t)action));
+	invalid_jump(UNUSED_HANDLER_ADDRESS(action_handlers + (int8_t)action));
 }
 
 /* An enemy's thinking state: looks at its target (every 16 frames the nearest player again, or the one

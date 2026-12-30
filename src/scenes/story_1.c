@@ -158,7 +158,7 @@ void story_1_redraw(void)
 		if (street_wait != 1u)
 			return;
 	}
-	mem_write8(ram.story_1_palette_effect, 0u);
+	PALETTE_JOB(ram.story_1_palette_effect)->kind = 0u;
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.layer_b_scroll_y = 0u;
 	ram.map_area = 0u;

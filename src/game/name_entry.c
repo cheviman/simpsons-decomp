@@ -419,8 +419,8 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 	struct name_entry_slot *kept_pointer_2 = NULL;
 	struct sprite_entry *kept_pointer = NULL;
 	uint8_t letters_left = 0;
-	uint16_t letter_up_at = 0, letter_down_at = 0, letter_at = 0, letter_x = 0, next_letter_x = 0;
-	struct byte_variable *repeat_wait = NULL;
+	uint16_t letter_x = 0, next_letter_x = 0;
+	struct byte_variable *repeat_wait = NULL, *letter_up_at = NULL, *letter_down_at = NULL, *letter_at = NULL;
 
 	if (BYTE_VARIABLE(NAME_ENTRY_PLAYER(name_entry_player)->repeat_wait)->value != 0u)
 	{
@@ -434,12 +434,12 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 		vector_queue_sound_always(command);
 		initial = entry->initial;
 		initials = NAME_ENTRY_PLAYER(name_entry_player)->initials;
-		letter_up_at = initials + (int8_t)initial;
-		mem_write8(letter_up_at, mem_read8(letter_up_at) + 1u);
-		letter = mem_read8(initials + (int8_t)initial);
+		letter_up_at = BYTE_VARIABLE(initials + (int8_t)initial);
+		letter_up_at->value++;
+		letter = BYTE_VARIABLE(initials + (int8_t)initial)->value;
 		if (letter > 0x62u)
 			letter = 0x40u;
-		mem_write8(initials + (int8_t)initial, letter);
+		BYTE_VARIABLE(initials + (int8_t)initial)->value = letter;
 	}
 	if ((BYTE_VARIABLE(NAME_ENTRY_PLAYER(name_entry_player)->controls_pressed)->value & 1u) != 0u || (BYTE_VARIABLE(NAME_ENTRY_PLAYER(name_entry_player)->repeat_wait)->value == 0u && (BYTE_VARIABLE(NAME_ENTRY_PLAYER(name_entry_player)->controls_held)->value & 1u) != 0u))
 	{
@@ -448,12 +448,12 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 		vector_queue_sound_always(command);
 		initial = entry->initial;
 		initials = NAME_ENTRY_PLAYER(name_entry_player)->initials;
-		letter_down_at = initials + (int8_t)initial;
-		mem_write8(letter_down_at, mem_read8(letter_down_at) - 1u);
-		letter = mem_read8(initials + (int8_t)initial);
+		letter_down_at = BYTE_VARIABLE(initials + (int8_t)initial);
+		letter_down_at->value--;
+		letter = BYTE_VARIABLE(initials + (int8_t)initial)->value;
 		if (letter < 0x40u)
 			letter = 0x62u;
-		mem_write8(initials + (int8_t)initial, letter);
+		BYTE_VARIABLE(initials + (int8_t)initial)->value = letter;
 	}
 	if ((BYTE_VARIABLE(NAME_ENTRY_PLAYER(name_entry_player)->controls_pressed)->value & BUTTONS_ATTACK_JUMP) != 0u)
 	{
@@ -465,7 +465,8 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 		else
 		{
 			initial++;
-			mem_write8(NAME_ENTRY_PLAYER(name_entry_player)->initials + (int8_t)initial, 0x41u);
+			initials = NAME_ENTRY_PLAYER(name_entry_player)->initials;
+			BYTE_VARIABLE(initials + (int8_t)initial)->value = 0x41u;
 			entry->initial = initial;
 		}
 	}
@@ -476,12 +477,12 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 	do
 	{
 		kept_pointer = sprite;
-		letter_at = initials;
-		initials = letter_at + 1u;
+		letter_at = BYTE_VARIABLE(initials);
+		initials = ADDRESS(letter_at) + 1u;
 		entry_record = ram.entry_player_record;
 		letter_colour = NAME_ENTRY_PLAYER(entry_record)->colour + 0xAu;
 		sprite = kept_pointer;
-		letter_and_colour = (mem_read8(letter_at) << 8) | letter_colour;
+		letter_and_colour = (letter_at->value << 8) | letter_colour;
 		sprite = print_sprite_letter(sprite, letter_and_colour);
 		if (entry->place != 0xFFu && ram.initials_left == 1u)
 		{
@@ -558,12 +559,12 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 			colour_2 = block_colour;
 			do
 			{
-				mem_write8(tile - 0x2000u, colour_2);
+				put_tile_colour(tile, colour_2);
 				tile_code_at = tile_cursor;
 				tile_cursor = tile_code_at + 1u;
 				tile_place = tile;
 				tile = tile_place + 1u;
-				mem_write8(tile_place, PICTURE_TILE(tile_code_at));
+				put_tile(tile_place, PICTURE_TILE(tile_code_at));
 				columns_left = columns_to_draw;
 				columns_to_draw = columns_left - 1u;
 			} while (columns_left != 1u);

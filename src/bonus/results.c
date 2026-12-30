@@ -501,8 +501,7 @@ void bonus_results_type_text(struct object *box)
 	uint8_t character = 0, points = 0, text_wait = 0;
 	uint16_t text = 0;
 	uint8_t text_wait_2 = 0, text_byte = 0;
-	uint16_t character_place = 0, move_place = 0, cursor_move = 0;
-	struct object *tile_place = NULL;
+	uint16_t character_place = 0, move_place = 0, cursor_move = 0, tile_place = 0;
 
 	if ((int8_t)box->bonus_results.text_wait >= 0)
 	{
@@ -538,9 +537,9 @@ void bonus_results_type_text(struct object *box)
 		}
 		else
 		{
-			tile_place = OBJECT(box->bonus_results.text_cursor);
-			tile_place->flags = character - 0x30u;
-			box->bonus_results.text_cursor = ADDRESS(tile_place) + 1u;
+			tile_place = box->bonus_results.text_cursor;
+			put_tile(tile_place, character - 0x30u);
+			box->bonus_results.text_cursor = tile_place + 1u;
 		}
 		text_wait = 4u;
 		box->bonus_results.text_wait = text_wait;
@@ -557,7 +556,7 @@ void bonus_results_print_number(uint8_t number)
 	place = ram.results_print_place + 1u;
 	if (number < 0xAu)
 	{
-		io_write8(place, number);
+		put_tile(place, number);
 		return;
 	}
 	if (number < 0x64u)
@@ -569,8 +568,9 @@ void bonus_results_print_number(uint8_t number)
 			tens++;
 		}
 		tens_place = place;
-		mem_write8(tens_place, tens);
-		mem_write8(tens_place + 1u, number);
+		place = tens_place + 1u;
+		put_tile(tens_place, tens);
+		put_tile(place, number);
 		return;
 	}
 	number -= 0x64u;
@@ -582,7 +582,7 @@ void bonus_results_print_number(uint8_t number)
 	}
 	hundreds_place = place;
 	place = hundreds_place + 1u;
-	io_write8(hundreds_place, hundreds);
+	put_tile(hundreds_place, hundreds);
 	tens = 0u;
 	while (number >= 0xAu)
 	{
@@ -590,8 +590,9 @@ void bonus_results_print_number(uint8_t number)
 		tens++;
 	}
 	tens_place = place;
-	mem_write8(tens_place, tens);
-	mem_write8(tens_place + 1u, number);
+	place = tens_place + 1u;
+	put_tile(tens_place, tens);
+	put_tile(place, number);
 }
 
 /* The bonuses: the number of the first player in the game. */
@@ -622,7 +623,7 @@ void bonus_first_player_in_game(uint16_t *p_first_player, uint32_t *p_no_player)
 uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look)
 {
 	uint8_t colour = 0, rows = 0, rows_left = 0;
-	uint16_t box_tiles = 0, count = 0, tiles = 0;
+	uint16_t box_tiles = 0, tiles = 0;
 	uint8_t colour_or_rows = 0;
 	uint16_t saved_box_x = 0, box_start = 0, first_tile = 0;
 	uint8_t tile_rows_before = 0, colour_rows_before = 0;
@@ -648,15 +649,9 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 	box_start = tiles;
 	do
 	{
-		count = 8u;
-		while (count != 0u)
-		{
-			mem_write8(tiles, mem_read8(box_tiles));
-			box_tiles++;
-			tiles++;
-			count--;
-		}
-		tiles += 0x38u;
+		copy_bytes(tiles, box_tiles, 8u);
+		box_tiles += 8u;
+		tiles += 0x40u;
 		tile_rows_before = rows_left;
 		rows_left = tile_rows_before - 1u;
 	} while (tile_rows_before != 1u);
@@ -664,14 +659,8 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 	rows_left = colour_or_rows;
 	do
 	{
-		count = 8u;
-		while (count != 0u)
-		{
-			mem_write8(tiles, colour);
-			tiles++;
-			count--;
-		}
-		tiles += 0x38u;
+		fill_bytes(tiles, colour, 8u);
+		tiles += 0x40u;
 		colour_rows_before = rows_left;
 		rows_left = colour_rows_before - 1u;
 	} while (colour_rows_before != 1u);

@@ -659,13 +659,13 @@ void dreamland_boss_chain_head_setup(struct object *object)
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->enemy_class = -1;
 	object->dreamland_boss_chain_head.path_loops = 2u;
-	object->dreamland_boss_chain_head.path = 0x79F3u;
+	object->dreamland_boss_chain_head.path = object_1a_path_ADDRESS;
 	object->box_dy = object_1a_chain_links[(int8_t)(object->parameter << 1) / 2].box_y_offset;
 	object->dreamland_boss_chain_head.path_wait = 4u;
 	holder = OBJECT(object->target);
 	object->dreamland_boss_chain_head.holder_attributes = holder->attributes;
 	object->state++;
-	leftover_y = 0x79F3u;
+	leftover_y = object_1a_path_ADDRESS;
 }
 
 /* Moves the head along its path: each record a direction and a distance (mirrored as its holder faces)
@@ -812,7 +812,7 @@ void dreamland_boss_chain_head_withdraw(struct object *object)
 void dreamland_boss_chain_head_retract(struct object *object)
 {
 	object->dreamland_boss_chain_head.path_loops = 0xFFu;
-	object->dreamland_boss_chain_head.path = 0x7D72u;
+	object->dreamland_boss_chain_head.path = object_1a_dive_path_ADDRESS;
 	object->state = 1u;
 	dreamland_boss_chain_head_follow_path(object);
 }
@@ -822,8 +822,7 @@ void dreamland_boss_chain_head_retract(struct object *object)
 void find_free_object_from_4d40(struct object **p_object, uint32_t *p_found)
 {
 	uint32_t found = *p_found;
-	uint8_t clear_high = 0, clear_low = 0, slots_left = 0;
-	uint16_t cursor = 0, words_left = 0;
+	uint8_t slots_left = 0;
 	struct object *object = NULL;
 	struct object *saved_free_object = NULL;
 	uint8_t slots_before = 0;
@@ -846,17 +845,7 @@ void find_free_object_from_4d40(struct object **p_object, uint32_t *p_found)
 		sprites = object->sprites;
 		ram.free_slot_sprites = sprites;
 		saved_free_object = object;
-		clear_high = 0u;
-		clear_low = 0u;
-		cursor = ADDRESS(object);
-		words_left = 0x30u;
-		while (words_left != 0u)
-		{
-			mem_write8(cursor, clear_high);
-			mem_write8(cursor + 1u, clear_low);
-			cursor += 2u;
-			words_left--;
-		}
+		fill_words(ADDRESS(object), 0u, 0x30u);
 		object = saved_free_object;
 		kept_sprites = ram.free_slot_sprites;
 		object->sprites = kept_sprites;

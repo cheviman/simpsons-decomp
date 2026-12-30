@@ -111,7 +111,8 @@ void unused_test_rom_check_next_step(void)
 void test_rom_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 {
 	uint32_t line_chosen = *p_line_chosen;
-	uint16_t ignored16 = 0, row = 0;
+	uint16_t row = 0;
+	struct word_variable *ignored16 = WORD_VARIABLE(0u);
 
 	row = 0x26DDu;
 	io_write8(0x26DDu, 0x10u);
@@ -219,10 +220,10 @@ void test_screen_check_draw(uint16_t *p_text_number, uint32_t *p_line_chosen)
 		pairs_left = 0x14u;
 		do
 		{
-			mem_write16(tiles + 0x40u, lower_tiles);
+			put_two_tiles(tiles + 0x40u, lower_tiles);
 			tile_place = tiles;
 			tiles = tile_place + 2u;
-			mem_write16(tile_place, upper_tiles);
+			put_two_tiles(tile_place, upper_tiles);
 			pairs_to_go = pairs_left;
 			pairs_left = pairs_to_go - 1u;
 		} while (pairs_to_go != 1u);
@@ -500,10 +501,10 @@ void test_io_check_open(uint16_t tiles, uint16_t *p_text_number, uint32_t *p_lin
 		*p_text_number = 0x1010u;
 		io_write16(0x24E2u, 0x1010u);
 		second_pair_place = 0x24E4u;
-		io_write16(second_pair_place, 0x1010u);
+		put_two_tiles(second_pair_place, 0x1010u);
 		third_pair_place = second_pair_place + 7u;
-		mem_write16(third_pair_place, 0x1010u);
-		mem_write16(third_pair_place + 2u, 0x1010u);
+		put_two_tiles(third_pair_place, 0x1010u);
+		put_two_tiles(third_pair_place + 2u, 0x1010u);
 	}
 	else
 	{
@@ -534,7 +535,7 @@ void test_io_check_run(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 	{
 		port_place = port;
 		port = port_place + 1u;
-		port_bits = mem_read8(port_place);
+		port_bits = read_inputs(port_place);
 		tiles += 9u;
 		row_place = tiles;
 		ports_remaining = ports_left;
@@ -595,7 +596,7 @@ uint16_t test_io_check_draw_bit(uint16_t tiles, uint8_t bit)
 	uint8_t bit_tile = 0;
 	uint8_t rotated_once = 0, rotated_twice = 0;
 
-	mem_write8(tiles + 0x40u, bit);
+	put_tile(tiles + 0x40u, bit);
 	carry = 0u;
 	ram.test_io_unread_byte = 0u;
 	rotated_once = (bit >> 1) | (carry << 7);
@@ -603,7 +604,7 @@ uint16_t test_io_check_draw_bit(uint16_t tiles, uint8_t bit)
 	bit_tile = rotated_once;
 	rotated_twice = (bit_tile >> 1) | (carry << 7);
 	carry = bit_tile & 1u;
-	io_write8(tiles - 0x1FC0u, (rotated_twice >> 1) | (carry << 7));
+	put_tile_colour(tiles + 0x40u, (rotated_twice >> 1) | (carry << 7));
 	tiles += 0x40u;
 	return tiles;
 }

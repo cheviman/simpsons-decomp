@@ -361,7 +361,7 @@ void set_step_sprite_priority(void)
 struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 {
 	uint32_t carry = 0;
-	uint8_t animation = 0, frame_flags = 0, frame_time = 0, index = 0, index_high = 0, kind_number = 0;
+	uint8_t animation = 0, frame_flags = 0, index = 0, index_high = 0, kind_number = 0, time = 0;
 	uint16_t animations = 0, frame_record = 0, list = 0;
 	struct object *lender = NULL;
 	struct object *saved_object = NULL;
@@ -412,30 +412,30 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 		object->animation = animation;
 	}
 	carry = (int8_t)animation < 0;
-	frame_at = mem_read16(animations + ((((index_high << 1) | carry) << 8) | (uint8_t)(animation << 1))) + (int8_t)(object->frame << 2);
+	frame_at = ANIMATION_TABLE(animations + ((((index_high << 1) | carry) << 8) | (uint8_t)(animation << 1))) + (int8_t)(object->frame << 2);
 	frame_record = frame_at + 1u;
-	frame_head = mem_read8(frame_at);
+	frame_head = ANIMATION_FRAME(frame_at)->sprites;
 	frame_flags = frame_head;
 	if ((int8_t)frame_head < 0)
 	{
 		object->animation_flags |= 1u;
 		if ((frame_flags & 1u) != 0u)
 		{
-			object->frame = mem_read8(frame_record);
-			frame_record = mem_read16(frame_record + 1u);
+			object->frame = ANIMATION_END(frame_record - 0x1u)->argument;
+			frame_record = ANIMATION_END(frame_record - 0x1u)->address;
 		}
 		else
 		{
 			object->frame = 0u;
-			object->animation = mem_read8(frame_record);
-			frame_record = mem_read16(frame_record + 1u);
+			object->animation = ANIMATION_END(frame_record - 0x1u)->argument;
+			frame_record = ANIMATION_END(frame_record - 0x1u)->address;
 		}
-		frame_flags = mem_read8(frame_record);
+		frame_flags = ANIMATION_FRAME(frame_record)->sprites;
 		ram.frame_marked = frame_flags & 0x10u;
 		ram.frame_sprites_left = frame_flags & 0xFu;
 		new_frame_time_at = frame_record + 1u;
 		frame_record = new_frame_time_at + 1u;
-		object->frame_time = io_read8(new_frame_time_at);
+		object->frame_time = ANIMATION_FRAME(new_frame_time_at - 0x1u)->time;
 	}
 	else
 	{
@@ -443,13 +443,13 @@ struct object *draw_object(struct object *object, struct sprite_entry *sprites)
 		ram.frame_sprites_left = frame_flags & 0xFu;
 		frame_time_at = frame_record;
 		frame_record = frame_time_at + 1u;
-		frame_time = mem_read8(frame_time_at);
+		time = ANIMATION_FRAME(frame_time_at - 0x1u)->time;
 		if (object->frame_time == 0u)
-			object->frame_time = frame_time;
+			object->frame_time = time;
 	}
 	if (ram.frame_marked != 0u)
 		object->animation_flags |= 2u;
-	list = mem_read16(frame_record);
+	list = ANIMATION_FRAME(frame_record - 0x2u)->list;
 	set_object_priority(object);
 	ram.sprite_slot = 0u;
 	if ((uint8_t)(ram.frame_sprites_left + ram.draw_shadow_sprite) < 8u)
@@ -481,7 +481,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 {
 	uint32_t negative_offset = 0, carry = 0;
 	uint8_t colour_bits = 0, offset_size_x = 0, offset_size_y = 0, plain_offset = 0, priority = 0, zoom_level = 0, zoom_x = 0, zoom_y = 0;
-	uint16_t new_x = 0, new_y = 0, sprite_code = 0;
+	uint16_t new_x = 0, new_y = 0, sprite_code = 0, step_table = 0;
 	struct object *lender = NULL, *lender_object = NULL;
 	uint8_t saved_bank = 0, kept_zoom = 0;
 	uint16_t scaled_offset_2 = 0, listed_offset = 0, scaled_offset = 0, saved_list = 0, listed_offset_2 = 0;
@@ -497,7 +497,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 		ram.sprite_flipped = 0u;
 		code_at = list;
 		list = code_at + 2u;
-		listed_code = mem_read16(code_at);
+		listed_code = LISTED_SPRITE(code_at)->code;
 		sprite_code = listed_code;
 		if ((int16_t)listed_code >= 0)
 			sprite->code = sprite_code;
@@ -518,12 +518,12 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 		{
 			colour_at = list;
 			list = colour_at + 1u;
-			colour_bits = mem_read8(colour_at);
+			colour_bits = LISTED_SPRITE(colour_at - 0x2u)->colour;
 		}
 		sprite->priority_and_colour = (priority << 8) | colour_bits;
 		size_at = list;
 		list = size_at + 1u;
-		sprite->flags = (ram.frame_attributes ^ ram.sprite_flipped) | mem_read8(size_at);
+		sprite->flags = (ram.frame_attributes ^ ram.sprite_flipped) | LISTED_SPRITE(size_at - 0x3u)->attributes;
 		if ((object->flags & 0x10u) != 0u)
 		{
 			saved_bank = ram.window_bank;
@@ -536,7 +536,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			ram.zoom_offset_negative = 0u;
 			offset_x_at = list;
 			list = offset_x_at + 1u;
-			listed_offset_x = mem_read8(offset_x_at);
+			listed_offset_x = LISTED_SPRITE(offset_x_at - 0x4u)->x;
 			negative_offset = listed_offset_x >> 7;
 			offset_size_x = listed_offset_x;
 			if (listed_offset_x == 0u)
@@ -555,9 +555,10 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 				ram.window_bank = 0x1Du;
 				set_lines(ram.window_bank);
 				zoom_level = kept_zoom;
+				step_table = zoom_steps_address[0];
 				carry = (int8_t)zoom_level < 0;
 				listed_offset = ram.zoom_offset;
-				zoomed_product_x = (uint32_t)mem_read16(zoom_steps_address[0] + ((carry << 8) | (uint8_t)(zoom_level << 1))) * listed_offset;
+				zoomed_product_x = (uint32_t)ZOOM_STEP_VALUE(step_table + ((carry << 8) | (uint8_t)(zoom_level << 1))) * listed_offset;
 				scaled_offset = ((zoomed_product_x >> 16) << 8) | ((uint16_t)zoomed_product_x >> 8);
 				ram.zoomed_offset = scaled_offset;
 				sprite = saved_sprite;
@@ -586,7 +587,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			ram.zoom_offset_negative = 0u;
 			offset_y_at = list;
 			list = offset_y_at + 1u;
-			listed_offset_y = mem_read8(offset_y_at);
+			listed_offset_y = LISTED_SPRITE(offset_y_at - 0x5u)->y;
 			negative_offset = listed_offset_y >> 7;
 			offset_size_y = listed_offset_y;
 			if (listed_offset_y == 0u)
@@ -605,9 +606,10 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 				ram.window_bank = 0x1Du;
 				set_lines(ram.window_bank);
 				zoom_level = kept_zoom;
+				step_table = zoom_steps_address[0];
 				carry = (int8_t)zoom_level < 0;
 				listed_offset_2 = ram.zoom_offset;
-				zoomed_product_y = (uint32_t)mem_read16(zoom_steps_address[0] + ((carry << 8) | (uint8_t)(zoom_level << 1))) * listed_offset_2;
+				zoomed_product_y = (uint32_t)ZOOM_STEP_VALUE(step_table + ((carry << 8) | (uint8_t)(zoom_level << 1))) * listed_offset_2;
 				scaled_offset_2 = ((zoomed_product_y >> 16) << 8) | ((uint16_t)zoomed_product_y >> 8);
 				ram.zoomed_offset = scaled_offset_2;
 				sprite = kept_sprite;
@@ -632,7 +634,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 		{
 			plain_offset_x_at = list;
 			list = plain_offset_x_at + 1u;
-			plain_offset = mem_read8(plain_offset_x_at);
+			plain_offset = LISTED_SPRITE(plain_offset_x_at - 0x4u)->x;
 			if ((ram.frame_attributes & 0x10u) != 0u)
 				plain_offset = -plain_offset;
 			offset_x = (int8_t)plain_offset;
@@ -640,7 +642,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
 			sprite->x = sprite_x;
 			plain_offset_y_at = list;
 			list = plain_offset_y_at + 1u;
-			offset_y = (int8_t)mem_read8(plain_offset_y_at);
+			offset_y = LISTED_SPRITE(plain_offset_y_at - 0x5u)->y;
 			ground_y = offset_y + object->y;
 			sprite_y = ground_y + object->z;
 			sprite->y = sprite_y;

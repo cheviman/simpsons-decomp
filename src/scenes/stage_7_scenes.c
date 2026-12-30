@@ -72,7 +72,7 @@ void stage_7_scene_wait_signal(void)
 void stage_7_scene_lift(void)
 {
 	uint8_t tile_code = 0, tile_colour = 0;
-	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, ignored16_2 = 0, tile = 0;
+	uint16_t ignored16 = 0, ignored16_2 = 0, tile = 0;
 	struct object *object = NULL;
 	uint8_t items_left = 0, columns_left = 0;
 	uint16_t lift_frames_left = 0, lift_speed = 0, new_lift_speed = 0, item_speed = 0, z = 0, row_offset = 0, tile_place = 0;
@@ -82,17 +82,7 @@ void stage_7_scene_lift(void)
 	ram.scene_wait = lift_frames_left - 1u;
 	if (lift_frames_left == 1u)
 	{
-		clear_from = ADDRESS(&ram.scene_state);
-		clear_to = ADDRESS(&ram.scene_substate);
-		ram.scene_state = 0u;
-		count = 0x1Fu;
-		while (count != 0u)
-		{
-			mem_write8(clear_to, mem_read8(clear_from));
-			clear_from++;
-			clear_to++;
-			count--;
-		}
+		fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
 		vector_clear_objects(&ignored16, &ignored16_2);
 		ram.scene_running = 0u;
 		return;
@@ -123,10 +113,10 @@ void stage_7_scene_lift(void)
 	tile_colour = 0u;
 	do
 	{
-		mem_write8(tile - 0x2000u, tile_colour);
+		put_tile_colour(tile, tile_colour);
 		tile_place = tile;
 		tile = tile_place + 1u;
-		mem_write8(tile_place, tile_code);
+		put_tile(tile_place, tile_code);
 		columns_left = ram.lift_items_left;
 		ram.lift_items_left = columns_left - 1u;
 	} while (columns_left != 1u);

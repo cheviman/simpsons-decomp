@@ -90,8 +90,8 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 {
 	bool L_038159 = false;
 	uint32_t no_floor = 0, wall = 0;
-	uint8_t clear_value = 0, floor_value = 0, player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
-	uint16_t bytes_left = 0, command = 0, cursor = 0, drop_x = 0, floor_cell = 0, state_handlers = 0;
+	uint8_t floor_value = 0, player_number = 0, scene_number = 0, shadow_player = 0, status = 0;
+	uint16_t command = 0, drop_x = 0, floor_cell = 0, state_handlers = 0;
 	uint8_t saved_player_number = 0;
 	uint16_t saved_record = 0;
 	struct object *saved_player = NULL;
@@ -116,15 +116,7 @@ void player_run(uint16_t record, uint16_t controls, struct object *player, uint1
 		status = player->player.status;
 		player->animation = 0x80u;
 		saved_player = player;
-		cursor = ADDRESS(player) + 0x1Cu;
-		bytes_left = 0x3Du;
-		clear_value = 0u;
-		while (bytes_left != 0u)
-		{
-			mem_write8(cursor, clear_value);
-			cursor++;
-			bytes_left--;
-		}
+		fill_bytes(ADDRESS(player) + 0x1Cu, 0u, 0x3Du);
 		player = saved_player;
 		player->player.status = status;
 		if ((status & 2u) == 0u)

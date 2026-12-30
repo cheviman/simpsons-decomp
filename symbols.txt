@@ -52,7 +52,11 @@ field shadow_sprite 01 code u16
 # from 10: 079CE1-079CED; 079D06 "LDB #$1D; STB <$0E; SETLN <$0E", 079D10 "LDX $602A", 079D17 "LDX D,X", then LMUL):
 # the address of the steps in bank 1D's header, after its jumps, and the 240 steps (kref --rom-reads: 079D17 reads
 # 03BDE7-03BFC6)
-03A02A  table  zoom_steps_address[1]  u16
+# A zoomed sprite's offsets: 079D10 / 079D90 "LDX $602A" (zoom_steps_address, the word in bank 1D's header: 7DE7,
+# zoom_steps), 079D17 / 079D97 "LDX D,X" (D the zoom less 10, doubled: 0-239, the table's 240 words). The register
+# needs the type: the pointers' pass does not see bank 1D's window from this fixed function, so the table line alone
+# types nothing
+03A02A  table  zoom_steps_address[1]  u16 zoom_step_value
 03BDE7  table  zoom_steps[240]  u16
 
 # ======== the background maps (tools/data_walk.py: scene tables) ========
@@ -60,7 +64,9 @@ field shadow_sprite 01 code u16
 # its tiles are, the addresses of the variables its scroll is in, and its scene tables
 struct layer_map 12 rom
 # the layer's tile codes in the K052109 (07C621 "LDU ,X"; its colours 2000 below: 07C6C8 "STB #$-2000,U")
-field layer_map 00 tiles u16
+# The places kept in the program's records: all of them tile RAM codes (2000-37FF)
+# layer_maps' two records (tables.txt "record layer_map 2800 ..." / "3000 ..."): 07C57C / 07C621 "LDU ,X"
+field layer_map 00 tiles u16 tile
 # the work RAM's variables, by address: its scroll (07C623 "LDD [#$02,X]", 07C633 "LDD [#$04,X]") and what the engine
 # adds to it (07C5A5 "ADDD [#$0A,X]", 07C636 "ADDD [#$0C,X]", 07C6A4 "ADDD [#$0E,X]")
 field layer_map 02 scroll_x u16 scroll_axis
@@ -87,7 +93,7 @@ field layer_map 0E offset_y2 u16 map_offset
 # a load of palettes from bank 2D into the palette RAM (07BCEA "LDU ,Y", "LDX #$02,Y", "LDA #$04,Y", then 07BF51)
 struct palette_load 05 rom
 field palette_load 00 source u16
-field palette_load 02 destination u16
+field palette_load 02 destination u16 palette_colour
 field palette_load 04 palettes u8
 # the sets of 4 loads by a request's byte 2 (07BCCE "LDX #$E9CB", from 80 07BCD6 "LDX #$EAEB"; its byte 1 says which
 # loads): each table ends where its first set starts
@@ -125,13 +131,16 @@ field spawn 07 kind u8
 # (07C52C "LDB ,U+"), the place in the tile RAM it starts at (07C536 "LDX ,U++"), the picture (07C538 "LDU ,U")
 struct tile_picture_place 05 rom
 field tile_picture_place 00 bank u8
-field tile_picture_place 01 tiles u16
+# the only tile picture's place is 2158 (screens.txt "picture 0A 2158"): 07C536 "LDX ,U++"
+field tile_picture_place 01 tiles u16 tile
 # (with its type, in the section of the program's data by name below: tile_picture_place.picture, tile_pictures)
 
 # a line of a test mode page's menu (data_walk.py: test mode page), after the page's text and its 3 bytes
 struct test_menu_line 03 rom
 # where its cursor goes in the tile RAM (05E539 "LDX ,X"), what the line does (05E577 "LDA A,X"; 20 nothing)
-field test_menu_line 00 cursor u16
+# A test_menu_line's first word is its cursor's cell (05E539 / 05E55B "LDX ,X", then "STB ,X" 10 or "STA ,X" A0). The
+# menus after all 24 test_mode_texts were read: every cursor is in 2153-2720.
+field test_menu_line 00 cursor u16 tile
 field test_menu_line 02 action u8
 
 # ======== texts (tools/data_walk.py: test mode texts) ========
@@ -186,7 +195,9 @@ field demo_input 01 frames u8
 # ======== the test mode (bank 2F) ========
 # its palettes (05E05B-05E066: 8 times "LDX ,Y++" and BMOVE of 32 bytes from Y, from 05E05D "LDY #$7B6C")
 struct test_palette 22 rom
-field test_palette 00 destination u16
+# test_menu_open: each test palette's destination (05E060 "LDX ,Y++"), palette view (05E050 "ORA #$01"); the 8 records
+# hold 0400-0A60. Its copy is a BMOVE
+field test_palette 00 destination u16 palette_colour
 field test_palette 02 colours u16[16]
 05FB6C  table  test_mode_palettes[8]  test_palette
 # the sound test's two lists, by the page's number, of the words 078680 queues for the Z80 (05E728 "SUBA #$30; LEAX
@@ -269,7 +280,11 @@ struct gauge_player 18 rom
 0417AC  table  rank_frame_limits[12]  u16
 # the characters' profiles in the attract, typed out one character a frame (04082C "LDX #$7106; ASLA; LDX A,X"):
 # Bart's, El Barto's, Homer's, Lisa's... the last one (726B) a picture of tiles 71-91; data_walk.py's profile_texts
-041106  table  profile_texts[9]  u16
+# attract_type_profile_text (callers: intro.c's four profile_type functions, texts 0 to 7, checked)
+# profile_texts (texts.txt): each starts with its counter's address (48 83 profile_typed or 48 84
+# profile_alias_typed), then letters, FE + a place (21CF, 224F, ... tile codes of the layer the text is on), FF.
+# 040832 "LDD ,X++" the counter, 04083B / 04084D "LDB ,X+" a letter, 040845 "LDU ,X++" a place
+041106  table  profile_texts[9]  u16  profile_text_head
 # the test mode's characters, one a player (05EEB6 "LDU #$7D88", by the player): the address of the player's lives
 # (00), a kind and an animation (02), a place (04), a depth (06), its shadow's kind (08) and place (0A), the bit of its
 # start button (11)
@@ -600,7 +615,10 @@ field place_suffix 01 second u8
 # colour, then a tile a byte by rows (0224E5 "LDA ,X+; STA ,U+"), and 0224FA "LDA ,X+; BEQ $64B9": 00 another block,
 # else the end. The 8 addresses are followed by the 8 pictures (0235BE-023679, in the same piece)
 struct name_entry_block 05 rom
-field name_entry_block 00 tiles u16
+# name_entry_block's first word: 0224B9 "LDU ,X++" (name_entry_draw_picture, B = the block's column added by 0224BE)
+# and 040BF6 "LDU ,X++" (gauge_draw_picture, 040BFB); then "STB #$-2000,U" the colour and "STA ,U+" the code. Every
+# block of name_entry_pictures[8] and gauge_pictures[11] (second blocks too) was read: 208E-2451, all tile RAM.
+field name_entry_block 00 tiles u16 tile
 field name_entry_block 02 width u8
 field name_entry_block 03 height u8
 field name_entry_block 04 colour u8
@@ -730,10 +748,11 @@ field player_blank 00 width u8
 field player_blank 01 height u8
 field player_blank 02 tile u8
 field player_blank 03 colour u8
-field player_blank 04 marge_place u16
-field player_blank 06 homer_place u16
-field player_blank 08 bart_place u16
-field player_blank 0A lisa_place u16
+# both absent_player_blanks records: 3380 3000 3392 3012 and 3000 301B 3009 3012 (tables.txt): 0253E8 "LDX A,U"
+field player_blank 04 marge_place u16 tile
+field player_blank 06 homer_place u16 tile
+field player_blank 08 bart_place u16 tile
+field player_blank 0A lisa_place u16 tile
 02597A  table  absent_player_blanks[2]  u16 player_blank
 
 # a quarter of a cosine (80 down to 00 in 64 steps): 0254F4 makes a sine of it times B (025501 "LDU #$79A4", 025504
@@ -1953,7 +1972,6 @@ elements second_object_facing u8
 # - Tables by the players in the game read "LDA <$57; LDA A,Y" (no DECA) have entries 1-4: their entry 4 is the next
 #   table's first byte (the game's own tables share it); counts kept at the piece's length where a piece starts there.
 
-
 # ======== stage 8's first boss (bank 1D, type F6) ========
 
 # its states' starts (03A29A "LDY #$7A3A; LBRA $6065", 03A065 "STB #$2E,X; ASLB; LDD B,Y; STA #$2F,X; STB #$05,X"):
@@ -1983,7 +2001,10 @@ field state_start 01 animation u8
 # not immediate: Y is the word at 7AB1, 050A), 03A716 "CMPB A,Y": the game compares its hit count with the K052109's RAM
 # at 050B-050E. A bug: the table meant is the bytes after 7AB1 (0A 05 03 01 by players, never read). The word is read
 # as an address, so name it as one
-03BAB1  table  stage_8_boss_hit_limits_address[1]  u16
+# 03A70F "LDY $7AB1" (extended: Y is the word at 7AB1, 050A), 03A716 "CMPB A,Y" with A the players (1-4, <$57): it
+# reads 050B-050E, the colours' half of the K052109's RAM (0000-17FF). The game's own bug (see the table's comment in
+# symbols.txt). Only this function reads the table
+03BAB1  table  stage_8_boss_hit_limits_address[1]  u16 tile_colour
 # then (more hits than that) 03A71B "CLR #$33,X", 03A71E "LDY #$7AB5", 03A721 "LDA A,Y", 03A723 "STA #$32,X", 03A726
 # "LBSR $6177" (sets bit 04 of field 00: it can not be hurt); its run (03A46E) counts 32 down and at 0 03A478 "LBSR
 # $6180" clears the bit: frames it can not be hurt. By players: 14 1C 1E 26
@@ -2014,7 +2035,6 @@ field state_start 01 animation u8
 # 03A686 "LBSR $6189": 03A1B2 "LDA #$1B,X; LDB <$57", 03A1C0 "CMPA B,Y", "BLS $61CD": at or below the entry its last
 # health bar is gone (61CD "CLR #$1B,X", returns FF); each earlier bar ends at 48 (03A27F). By players: 44 20 10 00
 03BABD  table  stage_8_boss_beaten_healths_by_players[4]  u8
-
 
 # ======== Mr. Burns' robot (bank 1D, type EC) ========
 
@@ -2091,7 +2111,6 @@ field part 03 type u8
 field part 04 kind u8
 field part 05 animation u8
 field part 06 unused u16
-
 
 # ======== bank 1E ========
 
@@ -2170,7 +2189,6 @@ field part_flight 03 speed_z u8
 03DF7C  table  marge_cloud_state_starts[15]  state_start
 # (if needed: local sub_03D702 03D702 y starts state_start)
 
-
 # ======== bank 1F: the players' second sprite (fields 60-BF of a player, handlers by field 90: 03EAB3 "LDX #$7E5B") ========
 
 # state 12 (03EAEF; bank 1C 039B0C sets it with the player's own kind and animation 87, 3E = 120 frames, field 00 = C4
@@ -2195,7 +2213,6 @@ field part_flight 03 speed_z u8
 # #$02,U": what the player's state (field 30) says to the others in its field 02: 00, 01, FF, FE. The enemies test it:
 # 03B44C "LDA #$02,U; LBMI $73D8" (the robot), 03D406 "LDA #$02,U; CMPA #$01" (stage 3's bosses)
 03FE94  table  player_state_classes[72]  s8
-
 
 # ======== bank 20 ========
 
@@ -2264,21 +2281,23 @@ field gauge_player 00 bit u8
 field gauge_player 01 number u8
 field gauge_player 04 unused_04 u16
 field gauge_player 06 lives u16 player_values
-field gauge_player 08 lives_tiles u16
-field gauge_player 0A continue_tiles u16
+# The four records (gauge_player_records) hold at 08/0A 20D5, 20DE, 20E7, 20F0, at 0E 20D1..20EC and at 14
+# 2093..20AE. 08 and 0A are loaded for gauge_print_count (lives, continue seconds), 0E at 040A3C "LDU #$0E,X",
+# 14 at 04094B "LDX #$14,X" for print_bcd_word.
+field gauge_player 08 lives_tiles u16 tile
+field gauge_player 0A continue_tiles u16 tile
 field gauge_player 0C health u16 byte_variable
-field gauge_player 0E gauge_tiles u16
+field gauge_player 0E gauge_tiles u16 tile
 field gauge_player 10 unused_10 u8
 field gauge_player 11 unused_11 u8
 field gauge_player 12 score u16 word_variable
-field gauge_player 14 score_tiles u16
+field gauge_player 14 score_tiles u16 tile
 field gauge_player 16 status u16 byte_variable
 
 # the rank's base, read by 040C65 through X with its index from two paths, <$14 or 1: 040C65 "LDX #$7782", 040C6D "LDA
 # <$14" / 040C72 "LDA #$01", 040C74 "LDA A,X", 040C76 "ADDA <$61". The table is rank_base; the read through X
 # is typed with
 elements rank_amount u8
-
 
 # ======== bank 2F ========
 
@@ -2321,7 +2340,8 @@ elements rank_amount u8
 # (00) nothing reads. 4 records (05EE93 "CMPA #$04"); kref --rom-reads: 05FDD8-05FDE7. The rest of the piece 05FDD8
 # (05FDE8-05FFFF, 536 bytes) is FF to the bank's end.
 struct portrait_area 04 rom
-field portrait_area 00 tiles u16
+# 2900, 2909, 2912, 291B (tables.txt portrait_areas): 05EE53 "LDU ,X++"
+field portrait_area 00 tiles u16 tile
 field portrait_area 02 colour u8
 field portrait_area 03 unused u8
 05FDD8  table  portrait_areas[4]  portrait_area
@@ -2340,7 +2360,6 @@ field test_player 0F sound u16
 # #$6799" (effects), then 05E728 "SUBA #$30; LEAX A,X; LEAX A,X; LDD ,X; LBRA $8680": X is 30 entries past the start of
 # sound_test_music / sound_test_effects, the reads through X are typed with
 elements sound_test_command u16
-
 
 # ======== already named, staying ========
 # zoom_steps_address (079D10 "LDX $602A": the address of zoom_steps), story_scripts (03E05A by field 30; 03E59F "LDU
@@ -2549,7 +2568,10 @@ elements palette_set u16 palette_load
 # nothing reads it. kref: 07BE57/07BE5C read 07E987-07E9B9.
 struct fade_range 04 rom
 field fade_range 00 colours u8
-field fade_range 01 address u16
+# darken_colour / brighten_colour: U the colour (07BF98 / 07BFD5 "LDD ,U", 07BFCE / 07C013 "STD ,U"). Only callers:
+# 07BE65 "JSR [A,Y]" in palette_job_fade, U from fade_ranges' record (07BE5C "LDU #$01,X" region), after 1FC2 bit 0 is
+# set. The 15 fade_ranges records hold 0000-0A40 and 0C00 (07E97F)
+field fade_range 01 address u16 palette_colour
 field fade_range 03 spare u8
 07E97F  table  fade_ranges[15]  fade_range
 
@@ -2559,7 +2581,9 @@ field fade_range 03 spare u8
 # 01FF 0000).
 struct palette_clear 04 rom
 field palette_clear 00 extra_bytes u16
-field palette_clear 02 address u16
+# palette_job_clear: each range's first place (07BF14 "LDX ,X" of palette_clears: 0000, 0400, 0800, 0A00), palette
+# view (07BEEB). Its block's place is this
+field palette_clear 02 address u16 palette_colour
 07E9BB  table  palette_clears[4]  palette_clear
 
 # the palette effects an object's colours take as it loses its hit points (0786BF "LBRA $E496"): by the caller's B
@@ -2592,7 +2616,8 @@ field hurt_effect_row 0A all_left u16
 # ROLA", 079B6B "LDU D,U"), then the frame by field 07 (079B6D "LDA #$07,X; ASLA; ASLA; LEAU A,U"). The bank is
 # whichever animation_sets gave, so the index is no table of its own: a pointer typed by the instruction that loads it
 elements animation_set_index u16 animation_table
-elements animation_table u16
+# A set's table of animations (079B6B "LDU D,U"): each the address of its first frame. Only draw_object reads it
+elements animation_table u16 rom animation_frame
 
 # ======== the background ========
 
@@ -3240,7 +3265,7 @@ comment vector_set_scroll_y Jumps to the routine that puts the camera and both l
 # 07939B, folded here: 07939B "ADDA #$02" (the colour), 0793A9 "SUBB #$30; ASLB; ASLB" (4 tiles a character),
 # 0793AD-0793C8 the 2 x 2 tiles. Called by bank 11's 022940 (the name entry)
 0786C8  func  print_big_text
-comment print_big_text Prints the text at U (an address, its characters, '/' a new address, '#' the end) in characters of 2 x 2 tiles, in colour A + 2.
+comment print_big_text Prints the text at U (an address, its characters, '/' a new address, a hash the end) in characters of 2 x 2 tiles, in colour A + 2.
 # 0793D1, folded here: the same, each character's 4 tiles blank (10)
 0786CB  func  erase_big_text
 comment erase_big_text Blanks a text that print_big_text printed, 2 x 2 tiles a character.
@@ -3387,7 +3412,7 @@ comment print_game_text Prints the game's text number B in colour A, or erases i
 # 07936D "LDX ,U++" (the place in the tile RAM), "LDB ,U+; CMPB #$23" ('#' the end), "CMPB #$2F" ('/' a new place),
 # "SUBB #$30; STA #$-2000,X; STB ,X+" (the colour and the tile)
 07936D  func  print_text
-comment print_text Prints the text at U in colour A: an address in the tile RAM, the characters (each a tile, the character less 30), '/' and another address, '#' the end.
+comment print_text Prints the text at U in colour A: an address in the tile RAM, the characters (each a tile, the character less 30), '/' and another address, a hash the end.
 # 079384, the same with "CLR #$-2000,X; LDB #$10; STB ,X+"
 079384  func  erase_text
 comment erase_text Blanks the text at U where print_text put it.
@@ -3867,15 +3892,25 @@ comment enemy_hurt_get_up After its time down, the knocked enemy gets up (animat
 
 # ======== params and locals ========
 param print_text d colour
-param print_text u text
-param erase_text u text
-param print_hex_byte x place
+# print_text / erase_text: U = a text in the program ROM, a word (07936D/079384 "LDX ,U++", the screen place) and
+# characters up to '/' (another place) or '#'. Every source was read: game_texts[19] (print_game_text, both bit 7
+# ways), the eight stage_N_title_text, staff_roll_titles[24] (vector_print_text / vector_erase_text). The places are
+# 209A-2765, all tile RAM.
+param print_text u text printed_text_byte
+param erase_text u text printed_text_byte
+# print_hex_byte: called by print_hex_word (079482, 079489: the ROM check's result lines 24A6-27xx from
+# print_rom_sum, and the test ROM check's place + 2 or + 3) and, unused, by unused_show_debug_values through
+# 0785A8 (unused_debug_tile_places: 2510-2712).
+param print_hex_byte x place tile
 param print_hex_word x place
 param print_hex_word d value
-param print_bcd_byte x place
-param print_bcd_word x place
+# print_bcd_byte: one caller (040942, "LDX #$276D"). print_bcd_word: one caller (04094E, the score_tiles).
+param print_bcd_byte x place tile
+param print_bcd_word x place tile
 param print_bcd_word d value
-param print_check_result u place
+# print_check_result: U = the place, 078E9F "STB #$-2000,U", 078EA7 "STA ,U+". All 15 calls (ram_rom_check, boot.c)
+# pass 2122..2722; 078E8D "LDA #$04; STA $1FC2" leaves neither the palette nor the sprite RAM over it.
+param print_check_result u place tile
 param print_check_result d bad
 param print_rom_sum x place
 param print_rom_sum d bad
@@ -3896,7 +3931,9 @@ param high_score_rank d score
 param insert_high_score d place
 param check_skip d wait
 param read_controls u port
-param update_controls u port
+# update_controls: U = the input port (079095 on, 1F90-1F93: read_controls) or the byte the demo plays a player's inputs in
+# (07A1B4 "LBSR $924D" with 5813, 5823, 5833, 5843): 079252 "LDA ,U", the inputs either way
+param update_controls u port input_port
 param floor_at_offset d offsets
 # the hitter, read through field hit_by (07CFAD "LDU #$25,X"; 07E21B "LDU #$25,X")
 local enemy_hurt_start 07E21B u hitter object
@@ -5776,7 +5813,6 @@ scoped object enemy 3D way_round u8
 # (078580-0786CB: the decompiler folds each one's code into the vector's function, so these are named there; the
 # the fixed program's names may cover them too)
 
-
 # ======== the K052109's spare RAM this file uses as variables (VIDEO_18xx in the C; `io` lines, or a
 # var area, if the tools take them) ========
 # 1870 the least attacked player (07CC4E "STU $1870"); 1872 the nearest player found (07D338 "STU $1872", 07C957 "STU
@@ -6436,7 +6472,7 @@ param bonus_2_move_player u player object.bonus_2
 # #$2F,X; CMPA #$03"
 scoped object bonus_results 2F look u8
 # 020F61 "STX #$40,U" (2310 + 9n: the box's text in the tile RAM), 021231 "LDY #$40,U; STA ,Y+; STY #$40,U"
-scoped object bonus_results 40 text_cursor u16
+scoped object bonus_results 40 text_cursor u16 tile
 # 020F69 "STA #$42,U", 021213 "TST #$42,U; BMI; DEC #$42,U" (frames to the next letter, FF stopped)
 scoped object bonus_results 42 text_wait u8
 # 021151 "STY #$43,U" (7DBC / 7DCF / 7DE3), 02121D "LDY #$43,U; LDA ,Y+"
@@ -13753,7 +13789,6 @@ scoped object dreamland_boss_chain_head 2A chain_base u16 object
 scoped object boss_ball 3E heading u8
 scoped object boss_ball 3F turn u8
 
-
 # ======== locals: the objects the registers hold ========
 # 0305BE "LDU #$40,X": the object it drifts toward (field 40, from work RAM 1854)
 local rising_zombie_aim 0305BE u drift_target object
@@ -15187,7 +15222,9 @@ param stage_8_boss_throw_bombs x boss
 # 03A95C "LDD ,Y; PUSHS D; ADDD ,Y x3; ADDD ,S++; ADDD #$3711; STD ,Y"
 03A95C  func  stage_8_boss_next_random
 comment stage_8_boss_next_random Steps the random number Y points at: times 5 plus 3711.
-param stage_8_boss_next_random y seed
+# 03A95C-03A96x "LDD ,Y ... STD ,Y". Y by all three callers: 03A271 "LEAY #$38,X" (the boss's field 38,
+# stage_8_boss.random) and 03A863 / 03A8AD "LDY #$1852" (stage_8_boss_bomb_random, a loose variable).
+param stage_8_boss_next_random y seed word_variable
 # 03A96E "LDD #$0F,X; BMI", "BITA #$40", "EORA #$40; STA #$09,X; ORA #$80; STA #$05,X"
 03A96E  func  stage_8_boss_turn_to_motion
 comment stage_8_boss_turn_to_motion Turns it to the way it moves, starting its animation again (as stage_8_boss_face_motion).
@@ -16893,7 +16930,9 @@ comment continue_erase_count Blanks the continue's countdown
 # 040B88 "LDD ,U++" (width, height), "LDA ,U+" (colour), "BMI" (A bit 7: blank tiles 10)
 040B88  func  gauges_put_picture
 comment gauges_put_picture Draws a picture of tiles at X (blank with A bit 7 set)
-param gauges_put_picture x tiles
+# gauges_put_picture: X = the tiles, 040BA0/040BB2 "STB #$-2000,X", 040BA6/040BB6 "STA ,X+". All eight callers
+# load a constant tile place: 2766 (the credits), 2213 (CONTINUE?), 2394 (GAME OVER), 2418 and 2420 (its count).
+param gauges_put_picture x tiles tile
 # 040BCE "LDX #$730E" (gauge_player_columns), "LDX #$7316" (gauge_pictures), blocks up to a non-zero byte
 040BCE  func  gauge_draw_picture
 comment gauge_draw_picture Draws picture B in player A's quarter, in its colour (blank with A bit 7 set)
@@ -17632,7 +17671,6 @@ local draw_tile_picture 07C51C u places tile_picture_entry
 # Lines elsewhere that use an old name (symbols.txt's 11 comments with enemy_behaviour_XXXXXX and object_setup_07F1A8,
 # its "local unused_02A0CD 02A0D8 u target object", and the other param/local/scoped lines on unused_ and
 # unreached_ functions) need the new name: the map below, one "# rename OLD NEW" a line.
-
 
 # ======== the tables of code addresses the code loads into a register and jumps through ========
 
@@ -20133,11 +20171,11 @@ scoped global find_layer_row 48FC map_strip_step u16
 # 07C7D3 "STY <$FA")
 scoped global draw_map_column 48F0 map_column_blocks_left u8
 scoped global draw_map_column 48F1 block_tile_column u8
-scoped global draw_map_column 48F2 column_map_cell u16
+scoped global draw_map_column 48F2 column_map_cell u16 layer_map_cell
 scoped global draw_map_column 48F8 map_draw_scroll u16
 scoped global fill_floor_map_column 48F0 map_column_blocks_left u8
 scoped global fill_floor_map_column 48F1 block_tile_column u8
-scoped global fill_floor_map_column 48F2 column_map_cell u16
+scoped global fill_floor_map_column 48F2 column_map_cell u16 layer_map_cell
 scoped global fill_floor_map_column 48F8 map_draw_scroll u16
 scoped global fill_floor_map_column 48FA floor_map_place u16
 # a row of 12 blocks (11 for the floor map: 07C7F5 "LDA #$0C; STA <$F1", 07C853 "LDA #$0B", 07C83A "DEC <$F1"): the
@@ -20342,8 +20380,10 @@ scoped global end_game 48F0 players_going_on u8
 # [$48F3]", 040866 "INC [$48F3]"); the place of the next letter in the tile RAM (040838 "INCW <$F1", 040847 "STU <$F1"
 # after an FE, 04085A "LDX <$F1"); its colour, 0 after an FE (04084A "CLR <$F0", 04085F "LDB <$F0; STB #$-2000,X")
 scoped global attract_type_profile_text 48F0 profile_letter_colour u8
-scoped global attract_type_profile_text 48F1 profile_letter_place u16
-scoped global attract_type_profile_text 48F3 profile_count_address u16
+# 040847 "STU <$F1", 040838 "INCW <$F1", 04085A "LDX <$F1; STB ,X; STB #$-2000,X"
+scoped global attract_type_profile_text 48F1 profile_letter_place u16 tile
+# 040834 "STD <$F3": read by 04084F "CMPA [$48F3]" and 040866 "INC [$48F3]"
+scoped global attract_type_profile_text 48F3 profile_count_address u16 byte_variable
 
 # ======== scenes/high_scores, scenes/scene_objects, scenes/game_start_portraits ========
 # a sprite written straight into the sprite RAM: its code (print_sprite_letter 02273E "STD <$E8" from
@@ -20652,13 +20692,18 @@ scoped global bonus_first_player_in_game 48F0 first_player_slots_left u8
 # percent sign (02124C "LDA <$F0"; 0 while typing: bonus_results_animate 020FF0 "CLR <$F0"); the players whose points
 # are all counted (021031 "CLR <$F1", 02104D "INC <$F1", 021076 "LDB <$F1")
 scoped global bonus_results_start 48F0 results_boxes_left u8
-scoped global bonus_results_start 48F8 results_print_place u16
+# 02125F "LDY <$F8": results_print_place. Its writers: 020F57 "LDX #$2310; STX <$F8", 02102B "LDX #$2411; STX <$F8",
+# 02105E "LEAX #$09,X; STX <$F8" (a box a time) and 02124F "LDY #$40,U; STY <$F8" (the box's text_cursor). Both
+# callers of bonus_results_print_number (021041, 021255) come after one of those: tile RAM.
+# text_cursor: 020F61 "STX #$40,U" (2310 + 9n), 021231 "LDY #$40,U; STA ,Y+; STY #$40,U" (the letter, a tile code),
+# moved by the text's own '$' offsets. (Typed tile it also stops bonus_results_type_text treating it as an object.)
+scoped global bonus_results_start 48F8 results_print_place u16 tile
 scoped global bonus_results_count_points 48F0 results_boxes_left u8
 scoped global bonus_results_count_points 48F1 results_counts_done u8
-scoped global bonus_results_count_points 48F8 results_print_place u16
+scoped global bonus_results_count_points 48F8 results_print_place u16 tile
 scoped global bonus_results_type_text 48F0 results_number u8
-scoped global bonus_results_type_text 48F8 results_print_place u16
-scoped global bonus_results_print_number 48F8 results_print_place u16
+scoped global bonus_results_type_text 48F8 results_print_place u16 tile
+scoped global bonus_results_print_number 48F8 results_print_place u16 tile
 # the boxes typed and hopping (020FDB "STA <$F1" 4, 02100D "DEC <$F1"), the number their texts print
 scoped global bonus_results_animate 48F0 results_number u8
 scoped global bonus_results_animate 48F1 results_typed_boxes_left u8
@@ -21560,7 +21605,6 @@ local burns_breakout_break_wall 03B5EC u piece object
 local burns_breakout_end 03B633 u piece object
 # the hole's tiles: 16 rows of 32 from 30AC (03B5FF "LDU #$30AC", 03B614 "STA ,U+", 03B61D "LEAU #$40,U"), each code 10
 # with the byte 2000 below cleared (03B60C "LDA #$10")
-local burns_breakout_break_wall 03B5FF,03B614,03B61D u tile
 local burns_breakout_break_wall 03B60C a fill
 # Mr. Burns' object (03B6FF / 03B7D4 "LDU #$2A,X": rescued_maggie.burns; rescued_maggie_fall "LDU #$2A,X; INC #$3A,U"); what
 # rescued_maggie_fall is handed in U is only handed back
@@ -24759,7 +24803,6 @@ local gauge_draw_player_picture 040B13 d quarter_and_picture
 # 040C1B "LDB #$08,S": the colour attribute written below each tile ("STB #$-2000,U")
 local gauge_draw_picture 040C1B b colour
 # 040BFB "LDU ,X; LEAU B,U", 040C24 "STA ,U+", 040C30 "LEAU A,U": the tile address drawn at
-local gauge_draw_picture 040BFB,040C24,040C30 u tile
 # 040BF4 "LDX B,X" (gauge_pictures), then "LDA ,X+": the picture's pieces read in turn
 # gauge_draw_player: A of D the player's number (gauges_draw: "LDA ,S; ... LBSR gauge_draw_player")
 param gauge_draw_player d player_number
@@ -24775,7 +24818,9 @@ local gauges_byte_to_bcd 0409F0 d bcd_word
 # 0409D1 "LDU #$777A" (the BCD values of B's bits, 1 to 128), 0409E2 "LEAU #$01,U"
 local gauges_byte_to_bcd 0409F0 u bcd_powers
 # gauge_print_count: U the count's tiles, A of D the count in BCD (two big digits)
-param gauge_print_count u tiles
+# gauge_print_count: U = the tiles, 040AD2 "STA #$-2000,U", 040ADC "STB ,U", 040AE0 "STB #$40,U". Both callers
+# (0409A1, 0409C0) pass lives_tiles or continue_tiles.
+param gauge_print_count u tiles tile
 param gauge_print_count d count
 # 040ABB "LDY #$774E": big_digits
 local gauge_print_count 040ABB y digits
@@ -24927,7 +24972,6 @@ local demo_start 07A09E x clear_to
 local demo_start 07A0A0 u count
 # 07A0AB "LDX A,X" (the demo's record), 07A0B8 "LDA ,X+" (its step), 07A0F2 "LDU ,X++" (each player's inputs): the
 # cursor through the demo's record
-local demo_start 07A0B8,07A0F2 x demo_cursor
 # 07A0D2 "LDY #$5810", 07A0F4 "STU ,Y", 07A0F9 "STA #$02,Y", 07A0FE "STA #$03,Y", 07A117 "LEAY #$10,Y": each player's
 # demo playback at 5810 + 10 x player (its input step, the frames left of it, its controls)
 # 07A15F "LDY #$5810", 07A17A "LDU ,Y", 07A181 "DEC #$02,Y", 07A19A "LEAY #$10,Y": the same playbacks
@@ -24951,7 +24995,6 @@ local attract_leap 040643 a phase_offset
 local attract_last_screen 040706 a phase_offset
 # 040059 "LDX #$2800; LDB #$10; CLR #$-2000,X; STB ,X+; CMPX #$3000", then 3000-37FF: the tile layers' codes (tile 10)
 # and colours (2000 below)
-local attract_opening_start 040059,040062,040069,040072 x tile
 local attract_opening_start 04005C,04006C b tile_code
 # 040085 "LDU #$7066; LBSR $680D": the picture's record attract_put_picture reads (its animation, x and y)
 local attract_opening_start 040085 u picture
@@ -24982,8 +25025,6 @@ local attract_profile_move_back 040803 d frames
 param attract_type_profile_text d text_number
 local attract_type_profile_text 040837,040855 a letter_index
 local attract_type_profile_text 04083B,04084D b letter
-local attract_type_profile_text 040832,04083B,04084D x text
-local attract_type_profile_text 04085A x place
 # done: attract/demo.c attract/high_scores.c attract/intro.c attract/title.c attract/warning.c
 
 # ---- stages/scroll.c (the setters every stage calls) ----
@@ -25022,7 +25063,6 @@ local scene_put_placement 025398,02539F y object object
 param blank_absent_player d player_and_blank
 local blank_absent_player 0253E0,02540A b colour
 local blank_absent_player 0253EA,0253F4 a tile
-local blank_absent_player 0253E8,0253FA,025408 x place
 # done: scenes/scene_objects.c
 
 # ---- scenes/game_start_portraits.c ----
@@ -25036,7 +25076,6 @@ local game_start_join_players 05EDC1,05EDDD a count
 # 05EDE1 "LDX #$4817", 05EDFC "LEAX #$08,X": each coin slot's credits (4817 + 8 x slot)
 local game_start_join_players 05EDE1,05EDFC x slot_credit coin_slot
 # 05EE53 "LDU ,X++" (a portrait area's tiles), 05EE61 "STB #$-2000,U; LEAU #$01,U", "ANDA #$07; ORA #$28" (kept in 2800-2FFF)
-local game_start_draw_portraits 05EE53,05EE65,05EE72,05EE79,05EE86 u tile
 # 05EEAB "LDX #$4F80", 05EEB8 "LDU #$7F14 ...; LDU A,U" (test_player_records), 05EEBE "BSR $6ED1", 05EEC0 "LEAX
 # #$00C0,X": each portrait's object and its record
 local game_start_run_portraits 05EEAB,05EEBE,05EEC0 x object object
@@ -25096,7 +25135,7 @@ local name_entry_rank_players 022343 a player
 param name_entry_edit_initials x entry name_entry_slot
 local name_entry_edit_initials 02238D,0223BD,0223DC,0223E3 a initial
 local name_entry_edit_initials 022395,02239B,0223C5,0223CB b letter
-local name_entry_edit_initials 022390,0223C0,0223F7,022409 y initials
+local name_entry_edit_initials 022390,0223C0,0223E4,0223F7,022409 y initials byte_variable
 local name_entry_edit_initials 0223FC,022413,022415 u sprite
 # 022491 "PUSHS U,X,D": A the column (bit 7: blank it), B the picture (name_entry_pictures); 0224B7 "LDX B,X";
 # 0224BE "LEAU B,U" (the place in the tile layer), 0224CA "LDA ,X+; ORA #$03,S" (the colour), 0224E5 "LDA ,X+; STA ,U+"
@@ -25104,7 +25143,6 @@ param name_entry_draw_picture d column_and_picture
 local name_entry_draw_picture 022491 a column
 local name_entry_draw_picture 0224CC,0224D4 a colour
 local name_entry_draw_picture 0224DE b colour
-local name_entry_draw_picture 0224BE,0224E7,0224F3 u tile
 # 022569 "LDX #$1A00; ... STD ,X++": the layer's line scrolls, waved; 0225A4 "LDX #$2000", 0225B7 "STB #$0B,X; LEAX
 # #$10,X": each sprite's height
 local high_scores_wave_out 022569,022581 x line_scroll word_variable
@@ -25119,7 +25157,6 @@ local high_scores_print_entries 02263C,022662,022676,022687,0226C5,022709 u spri
 local high_scores_print_entries 02265C a tens
 local high_scores_print_entries 02271B a place
 local high_scores_print_entries 0226FA,0226FF b icon_frame
-local high_scores_print_entries 0226A3 x entry_icon
 # 022730 "SUBA #$30; LDB A,X" (the letter, by sprite_font_codes), "PULLS B; CLRA; BSR $6757" (B the colour)
 param print_sprite_letter u sprite
 param print_sprite_letter d letter_and_colour
@@ -25146,7 +25183,6 @@ local stage_7_scene_lift 024822,024827 x clear_to
 local stage_7_scene_lift 024824,024827 u count
 # 0247F6 "LDX #$3000; LDA <$D6; LSRA (x3); ADDA #$1C; ANDA #$1F; LDB #$40; MUL; LEAX D,X", 024811 "STB #$-2000,X;
 # STA ,X+": a row of layer B blanked (tile 10) above the lift
-local stage_7_scene_lift 024806,024815 x tile
 # 024918 "CLRB; LBSR $867D; BCS; LDB #$01; LBSR $867D": a free object of list 0 or 1 (in U)
 local stage_7_scene_put_chain 024840,024863,024870 u new_object object
 # 0248F8 "TFR U,X; LBSR $7388; LDA #$F4; STA #$01,Y": the chain's link put in the free object
@@ -25322,7 +25358,6 @@ local story_actor_start_absent_players 03E5A7 u absent_script
 local story_actor_start_absent_players 03E5A9,03E5B1 b playing
 # 03E396 "PUSHS X; LEAX #$43,X; LDD ,X; BNE; STU ,X; ... LEAX #$02,X": the actor's 11 child slots (43-58), the new
 # child kept in the first free one; 03E330/03E3AB "PULLS X" (the actor back)
-local story_actor_put_in 03E398,03E3A3 x child_slot
 local story_actor_put_in 03E330,03E3AB x actor object
 # 03E689 "LDA #$0B; PUSHS X; LEAX #$43,X; TFR X,Y; ... LDX ,Y++; BEQ; PUSHS Y; LBSR $605A": each child run
 local story_actor_finish_frame 03E690,03E694,03E69D y child_slot story_child_slot
@@ -25374,7 +25409,6 @@ local story_actor_run 03E122,03E136 b margin
 # (the scenes' steps get and hand back X, Y and U as the dispatchers leave them: nothing reads them as a value, so
 # their p_x, p_y, p_u stay)
 # 025537 "LDX #$1A00", 02554F "STD ,X++": each line's x scroll of layer A
-local dream_wave_draw 025537,02554F x line_scroll
 # 0245FD/024600 "LDX #$2000; LEAX #$-01,X; BNE": a delay of 2000 turns
 local stage_6_wake 024600,024603 x delay
 local stage_6_wake_wave 024600,024603 x delay
@@ -25662,10 +25696,8 @@ local print_game_text 079331,079358,079333,07935A u text
 # print_text / erase_text: X the tile RAM place the text starts at (07936D/079384 "LDX ,U++"), moved one tile at a
 # time (07937F "STB ,X+"); B each character (07936F "LDB ,U+"; '#' the end, '/' a new place) and its tile (079379
 # "SUBB #$30"); print_text leaves X past the last tile
-local print_text 07936D,07937F x place
 local print_text 07936F b character
 local print_text 079379 b tile
-local erase_text 079384,079396 x place
 local erase_text 079386 b character
 # print_hex_byte / print_bcd_byte: A the byte printed, B the colour (07945C "PUSHS U,A", 079469 "STB #$-2000,X" the
 # colour under each tile; 07940A "STB #$-2000,X"); print_hex_word hands them its value's bytes with the colour of
@@ -25675,7 +25707,6 @@ param print_bcd_byte d value
 local print_hex_byte 07945C a printed_byte
 # each hex digit's tile (079467/079473 "LDA A,U" with U = hex_digit_tiles, 07945E "LDU #$E435")
 local print_hex_byte 079467,079473 a digit_tile
-local print_hex_byte 07946D x place
 local print_hex_word 079486 b colour
 # print_bcd_byte: the high digit (079402-079405 "LSRA" x 4), a blank tile 10 for a leading 0 (079408 "LDA #$10")
 local print_bcd_byte 079405,079408 a high_digit
@@ -25696,8 +25727,6 @@ param print_big_text d colour
 local print_big_text 0786C8,07939B a attribute
 local print_big_text 07939F b character
 local print_big_text 0793AC,0793B3,0793BB b tile
-local print_big_text 07939D,0793CB x place
-local erase_big_text 0793D1,0793FA x place
 local erase_big_text 0793D3 b character
 # done: video/text.c
 
@@ -25732,7 +25761,6 @@ local request_palette_fade 07BBEC d fade_mask
 # 07BC17 "STD ,X++", 07BC19 "LEAY #$-01,Y"); the board's control byte with the palette RAM shown (07BC03 "ORA #$01")
 # and hidden (07BC23 "ANDA #$FC"); the request's bits (07BC34 "LDA <$E8"), the K053251 priorities they give (07BC32
 # "LDB #$10" ... 07BC5F "LDB #$06", stored at 07BC3D "STB <$EA", 07BC61 "ORB <$EB")
-local request_white_flash 07BC0E,07BC17 x colour_place
 local request_white_flash 07BC11,07BC19 y words_left
 local request_white_flash 07BC03,07BC23 a control
 local request_white_flash 07BC34 a layer_bits
@@ -25782,9 +25810,8 @@ local palette_job_darken 07BE1C d frames_left
 local palette_job_fade 07BE2B d fade_mask
 local palette_job_fade 07BE37 a step_bit
 local palette_job_fade 07BE42,07BE7C a control
-local palette_job_fade 07BE5C,07BE65,07BE67 u colour_place
-param darken_colour u colour_place
-param brighten_colour u colour_place
+param darken_colour u colour_place palette_colour
+param brighten_colour u colour_place palette_colour
 # the colour read (07BF98 / 07BFD5 "LDD ,U; STD <$EA") and the new one (07BFCB "SUBD <$E8", 07C010 "ADDD <$E8"; "STD
 # ,U")
 local darken_colour 07BF98 a colour_high
@@ -25794,7 +25821,6 @@ local brighten_colour 07C010 d colour
 # job 6: palette RAM 0C00-0DFF cleared a word at a time (07BEC4 "LDX #$0C00", 07BEC7 "LDY #$0100", 07BECB "STD ,X++",
 # 07BECD "LEAY #$-01,Y"); the K053251 priorities (07BEAC "LDA #$04,U; STA $1FBA", 07BE9D "LDA #$2C; STA $1FBA"); the
 # board's control byte (07BEB9 "ORA #$01", 07BED7 "ANDA #$FC")
-local palette_job_white_flash 07BEC4,07BECB x colour_place
 local palette_job_white_flash 07BEC7,07BECD y words_left
 local palette_job_white_flash 07BEAC,07BE9D a priority
 local palette_job_white_flash 07BEB9,07BED7 a control
@@ -25805,7 +25831,10 @@ local palette_job_clear 07BF18,07BF1A x clear_to
 local palette_job_clear 07BEEB,07BF2D a control
 # load_palettes: X the palette RAM's place (07BF75 "LDD ,U++; STD ,X++"; boot 0788C1 "LDX #$0000"..., job 1 07BCEC "LDX
 # #$02,Y"), A the number of palettes of 16 colours (07BF6D "STA <$E8", 07BF70 "LDB #$10"; boot 0788C7 "LDA #$0F")
-param load_palettes x destination
+# load_palettes: X the palette RAM's place (07BF77 "STD ,X++", after 07BF56 "ORA #$01"). Callers: boot (0000, 0400,
+# 0800, 0A00: 0788C1-0788E2) and palette_job_load_sets (07BCF2, the load's destination: every load of the 33 sets in
+# the ROM lies in 0000-0A80)
+param load_palettes x destination palette_colour
 param load_palettes d palette_count
 local load_palettes 07BF56,07BF88 a control
 local load_palettes 07BF75 a colour_high
@@ -25904,8 +25933,6 @@ local high_score_rank 07971D,07972A x high_score_address word_variable
 # (07974D "LDX #$49C8", 07975E "LDD #$-08,X; STD ,X++", 07976C "LEAX #$-10,X"), then the new one written (07977B "STD
 # ,X++") from the initials and score at 48F0 (079776 "LDU #$48F0", 079779 "LDD ,U++")
 local insert_high_score 079750 a insert_place
-local insert_high_score 07974D,079765,07976C,07977B x record_place
-local insert_high_score 079776,079779 u new_entry
 # done: game/score.c
 
 # ---- game/skip.c ----
@@ -25943,8 +25970,6 @@ local boot 078892 b screen_flip
 local boot 078914,078922 x queue_place
 # the high scores copied from default_high_scores (07893E "LDU #$4980", 078941 "LDX #$E380", 078944 "LDB #$50",
 # 078946 "LDA ,X+; STA ,U+", 07894A "DECB")
-local boot 07893E,078948 u high_score_place
-local boot 078941,078946 x default_entries
 local boot 078944,07894A b table_bytes_left
 # the main loop: the job queue's read place (0789CB "LDX $4942", 0789D6 "STU ,X++", 0789DD "LDX #$4944"), the job's
 # kind and argument (0789CF "LDD ,X; BMI"), the argument handed to the job's routine (0789E8 "JSR [A,X]" with
@@ -25955,8 +25980,6 @@ local boot 0789CF b job_argument
 local boot 0789E8 d job_argument
 # the RAM error's text (0789ED "LDB #$1B", 0789EF "LDU #$E3D0", 0789F2 "LDX #$2313", 0789F9 "LDA ,U+; SUBA #$30; STA
 # ,X+", 0789FF "DECB")
-local boot 0789EF,0789F9 u letters
-local boot 0789F2,0789FD x place
 local boot 0789ED,0789FF b letters_left
 # apply_settings: the settings at 59F1 (078A1A "LDX #$59F1"), the coinage's byte (078A1D "LDU #$E3EB" coinages, 078A20
 # "LDA ,X", 078A22 "LDA A,U"), its credits (078A26 "ANDA #$0F") and coins (078A33 "LSRA" x 4); the K053246's control
@@ -25972,7 +25995,6 @@ local apply_settings 078ACB,078AD2 a output
 # "STU ,X++", 078AFD "LEAX #$1C,X"), 16 rows of two lines (078AF1 "LDB #$10", 078B0D "DECB"), 18 pairs of tiles a line
 # (078AF3 "LDA #$12", 078AFA "DECA"), the pair (078AF5 "LDU #$2F2E", 078B02 "LDU #$2D2C")
 local draw_boot_pattern 078AE3 a control
-local draw_boot_pattern 078AEE,078AF8,078AFD,078B05,078B0A x place
 local draw_boot_pattern 078AF1,078B0D b rows_left
 local draw_boot_pattern 078AF3,078AFA,078B00,078B07 a pairs_left
 local draw_boot_pattern 078AF5,078B02 u tile_pair
@@ -26007,7 +26029,6 @@ local ram_rom_check 078D72,078D74 a wait_high
 local ram_rom_check 078D73,078D74 b wait_low
 # set_check_colours: the palette RAM's place (078D92 "LDX #$0400", 078DA7 "LDX #$0420", 078D9C/078DB1 "STD ,X++"), the
 # colour (078D99 "LDD #$FFFF" white, 078DAE "LDD #$001F" red)
-local set_check_colours 078D92,078D9C,078DA7,078DB1 x colour_place
 local set_check_colours 078D99,078DAE a colour_high
 local set_check_colours 078D99,078DAE d colour_low
 # print_rom_sum / print_check_result: the colour, 40 red when bad (078DC3 "LDB #$40; STB <$F0", 078E98 "LDB #$40"); the
@@ -26053,7 +26074,6 @@ local eeprom_verify 05EA7E,05EA80 d bad
 # eeprom_load_settings: addresses 68-7D (05EA84 "LDA #$68", 05EA8B "INCA; CMPA #$7E") into 59F0 on (05EA81 "LDU
 # #$59F0", 05EA89 "STB ,U+")
 local eeprom_load_settings 05EA84,05EA86,05EA8B a address
-local eeprom_load_settings 05EA81,05EA89 u setting_place
 # the EEPROM's commands: lists of the control lines' values written to 1FC2 one at a time until FF (05E932 "LDX #$7C7C",
 # 05E938, 05E98A, 05E9A1, 05E9A6, 05E9E0 "LDX #$7CF7"; 05E9E5 "LDA ,X+; STA $1FC2; ... CMPA #$FF")
 local eeprom_send_unlock 05E9E5 a signal
@@ -26115,8 +26135,6 @@ local reset_for_play 0796AA,0796AD,0796B5,0796B8 u count
 local draw_scrolled_layer_edges 07C388,07C38F,07C3B0,07C3B7,07C3DD,07C3E4,07C405,07C40C a layers_to_draw
 local find_layer_column 07C57C,07C59D u tile_place
 local find_layer_row 07C621,07C642 u tile_place
-local find_layer_column 07C5E5,07C60A y map_cell
-local find_layer_row 07C692,07C6AE y map_cell
 # the layer (07C573/07C618 "STA <$E8"), the map's scene (07C5B5/07C64F "LDA <$75", 07C5BD/07C657 "ANDA #$7F" the high
 # scenes), the lists of the scene's areas (07C5B2/07C64C "LDY #$06,X", 07C5BA/07C654 "LDY #$10,X" for the high scenes),
 # the layer's map record kept round the reads (07C690 "PULLS D,X")
@@ -26131,20 +26149,24 @@ local find_layer_row 07C690 x layer_map layer_map
 # (07C780 "LEAY #$10,Y"; 07C807/07C865 "LDD ,Y++"), U the tile RAM's place (07C766 "LBSR $C6BD"), B (A for the block
 # routines) the tile's column or row in the block (07C744 "STB <$F1", 07C763 "LDA <$F1"; 07C7F2 "STB <$F0", 07C810
 # "LDA <$F0")
-param draw_map_column y map_cell
-param draw_map_column u tile_place
+# the columns: Y from find_layer_column (all callers in background_maps.c keep it in leftover_y; 07C470-07C503), 10 on
+# a block (07C780 / 07C7D9 "LEAY #$10,Y"), kept over the block's drawing at 48F2 (07C75D / 07C7B0 "STY <$F2"). Y is
+# carried here (leftover_y in C): the param, the increment's local and the slot are all typed so that the cell keeps
+# its type round the loop
+param draw_map_column y map_cell layer_map_cell
+# U, the tile place: from layer_map.tiles by find_layer_column / _row (callers as above), 800 back at the bottom
+# (07C776), 40 back at the right edge (07C826)
+param draw_map_column u tile_place tile
 param draw_map_column d block_column
-param draw_map_row y map_cell
-param draw_map_row u tile_place
+# the rows: Y from find_layer_row (draw_layer_a_row, draw_layer_b_row, draw_floor_map_row, the only callers, and
+# 07C47A-07C49F), 2 on a cell, plus the strip's length past a screen (07C832 / 07C893 "LEAY D,Y")
+param draw_map_row y map_cell layer_map_cell
+param draw_map_row u tile_place tile
 param draw_map_row d block_row
-param fill_floor_map_column y map_cell
+param fill_floor_map_column y map_cell layer_map_cell
 param fill_floor_map_column d block_column
-param fill_floor_map_row y map_cell
+param fill_floor_map_row y map_cell layer_map_cell
 param fill_floor_map_row d block_row
-local draw_map_column 07C780 y map_cell
-local draw_map_column 07C766,07C776 u tile_place
-local draw_map_row 07C807 y map_cell
-local fill_floor_map_row 07C865 y map_cell
 # the block's number from the map's cell, 10 bits (07C75B "ANDA #$03"; 07C760 "LBSR $C8B1" find_map_block) and the
 # block's column or row handed to the block's routine (07C766 "LBSR $C6BD", 07C7BC "LBSR $C6F1", 07C813 "LBSR $C6DA")
 local draw_map_column 07C760 d block_number
@@ -26170,15 +26192,20 @@ local find_layer_a_block 07C8F4 x block
 local find_layer_b_block 07C92E x block
 local find_layer_a_block 07C8C0,07C8C8 a scene_number
 local find_layer_b_block 07C8FA,07C902 a scene_number
-param draw_block_column x block
-param draw_block_column u tile_place
+# A map block: 18 bytes, its colour, its floor pattern, 4 x 4 tiles
+# X is what find_map_block leaves (07C8F4 / 07C92E "LEAX D,Y"): each of the four functions has one caller, the map
+# drawer right after find_map_block (07C766, 07C813, 07C7BC, 07C871). 07C6C2 / 07C6DF "LDB ,X++" the colour,
+# 07C6F4 / 07C71F "LDB #$01,X" the floor pattern. (Named layer_block: map_block is the block number's variable)
+param draw_block_column x block layer_block
+# U from draw_map_column / draw_map_row: 07C6C8 / 07C6E5 "STB #$-2000,U", 07C6CC "STA ,U" / 07C6E9 "STA ,U+"
+param draw_block_column u tile_place tile
 param draw_block_column d block_column
-param draw_block_row x block
-param draw_block_row u tile_place
+param draw_block_row x block layer_block
+param draw_block_row u tile_place tile
 param draw_block_row d block_row
-param copy_block_floor_column x block
+param copy_block_floor_column x block layer_block
 param copy_block_floor_column d block_column
-param copy_block_floor_row x block
+param copy_block_floor_row x block layer_block
 # the block's colour (07C6C2/07C6DF "LDB ,X++"), its tiles down the column or along the row (07C6C4/07C6E1 "LEAX A,X",
 # 07C6CE "LEAX #$04,X"; 07C6C6 "LDA ,X", 07C6E3 "LDA ,X+")
 local draw_block_column 07C6C2 b colour
@@ -26188,8 +26215,6 @@ local draw_block_row 07C6E1,07C6E3 x tile_cell block_tile
 local draw_block_column 07C6C6 a tile
 local draw_block_row 07C6E3 a tile
 # the floor pattern's cells (07C708/07C733 "LEAX A,X" in block_tile_flags, 07C713 "LEAX #$04,X", 07C73A "LDB ,X+")
-local copy_block_floor_column 07C708,07C713 x pattern_cell
-local copy_block_floor_row 07C733,07C73A x pattern_cell
 # draw_layer_columns(_with_floor_map): A the layer (0 A, 1 B), B the columns to draw (attract_title_draw 079F96 "LDD
 # #$0026", 079F9D "LDD #$0126"; 07C4A3 "PUSHS D"); the layer's map record (07C4A5 "LDX #$EC9D", 07C4A9 "LDX A,X",
 # 07C4BB/07C4FA "PULLS X")
@@ -26205,8 +26230,6 @@ param draw_tile_picture d picture_number
 local draw_tile_picture 07C51C,07C522 a number
 local draw_tile_picture 07C556,07C55D a tile
 local draw_tile_picture 07C54F b colour
-local draw_tile_picture 07C544,07C556 u tile_bytes
-local draw_tile_picture 07C536,07C55F,07C56B x place
 # set_area_tile_banks: the map's scene (07C934 "LDA <$75", 07C93C "ANDA #$7F")
 local set_area_tile_banks 07C934,07C93C a scene_number
 # done: video/background_maps.c
@@ -26266,11 +26289,8 @@ local direction_to_beside 07CD86,07CD8E d direction
 # the objects cleared a word at a time (07955F "LDX #$4A40", 07956B "STD ,X++"; 07957F "LDX #$4F80", 07958D "LEAX
 # #$60,X", 07959D "STD ,X++"; 0795AF/0795BD/0795CD; 0795DF/0795ED/0795FD), each given its sprites' place (079562 "LDU
 # #$2000", 079575 "LEAU #$0080,U"; 079572 "STU #$-07,X")
-local clear_objects 07955F,07956B x object_place
 local clear_objects 079562,079575 u sprite_place
-local clear_enemy_objects 07957F,07958D,07959D x object_place
-local clear_list_1_objects 0795AF,0795BD,0795CD x object_place
-local clear_child_objects 0795DF,0795ED,0795FD x object_place
+local clear_child_objects 0795DF,0795ED x object_place
 # done: engine/objects.c
 
 # ---- system/jump_table.c (the printers are under video/text.c above) ----
@@ -26329,18 +26349,14 @@ local boss_shade_by_vitality 07E4A3,07E4AA u palette_job
 # layers A and B cleared: blank tiles (0792CB "LDD #$1010"), each place of the layer's colours (079270 "LDX #$0800",
 # 079275 "LDX #$1000" for layer B; 0792D5 "CLRW ,X++") and its tile at +2000, 400 words (0792CE "LDY #$0400", 0792D7
 # "LEAY #$-01,Y")
-local clear_layer_a 079270,0792D5 x place
-local clear_layer_b 079275 x place
 local clear_layer_a 0792CE,0792D7 y words_left
 local clear_layer_a 0792CB d blank_tiles
 # the text layer's places (07927A "LDX #$200E", 07928D "STD ,X++", 079295 "LEAX #$40,X", 07929E "LDX #$200C", 0792BF
 # "LEAX #$40,X")
-local clear_text_layer 07927A,07928D,079295,07929E,0792BF x place
 # the sprite RAM 2000-2FFF cleared: the board's control byte (0792E2 "ORA #$02", 079305 "ANDA #$FC"), the place
 # (0792ED "LDX #$2000", 0792F6 "CLRW ,X++"), 8 words a sprite (0792F4 "LDB #$08", 0792F8 "DECB"), the bytes left
 # (0792F0 "LDY #$1000", 0792FB "LEAY #$-10,Y")
 local clear_sprites 0792E2,079305 a control
-local clear_sprites 0792ED,0792F6 x place
 local clear_sprites 0792F4,0792F8 b words_left
 local clear_sprites 0792F0,0792FB y bytes_left
 # done: video/clear.c
@@ -26350,8 +26366,6 @@ local clear_sprites 0792F0,0792FB y bytes_left
 # dream_wave_draw_lines 0254C7 "LDX #$1A00", 0254E1 "STD ,X++")
 local dream_wave_straighten 02541D d straight
 local dream_wave_straighten 025420,025426 u count
-local dream_wave_straighten 025423,025426 x line_scroll
-local dream_wave_draw_lines 0254C7,0254E1 x line_scroll
 # the wave's size, in B (dream_wave_draw_lines 0254BF "STB $18EE"; dream_wave_grow 025446 "LDB $18ED"; dream_wave_shrink
 # 0254AE "SUBA #$02" before it stores it back)
 param dream_wave_draw_lines d size
@@ -26408,9 +26422,10 @@ param test_put_tile x tiles
 param test_put_tile d tile_and_colour
 local test_put_tile 05E701 x tiles
 # test_print_hex: A the byte at X (05E711 "PUSHS D", 05E71C/05E724 "STA ,X+")
-param test_print_hex x tiles
+# test_print_hex: X = the cell, 05E71C/05E724 "STA ,X+". Its callers: 05E6DA (test_print, after a position command
+# in texts 5 and 6) and unused_test_print_hex_word (nothing calls it).
+param test_print_hex x tiles tile
 param test_print_hex d value
-local test_print_hex 05E724 x tiles
 # the byte printed (05E711 "PUSHS D", 05E716 "LSRA" x 4, 05E71E "LDA ,S") and D as it came back (05E726 "PULLS D,PC")
 local test_print_hex 05E711 a printed_byte
 local test_print_hex 05E726 d value
@@ -26421,8 +26436,11 @@ local test_open_page 05E632 u text
 # the settings: Y the setting's variable, 5A58-5A67 the EEPROM's copies (05E5E8/05E60A "CMPY #$5A58", 05E5ED/05E60F
 # "CMPY #$5A67", 05E5F4/05E616 "LEAY #$-59F0,Y" the EEPROM address); B the value (05E607 "STB ,Y", 05E627 "LDB ,Y",
 # 05E621 "LBSR $6915")
-param test_read_setting y setting
-param test_write_setting y setting
+# Y = a setting: 5A58-5A67 stand for the EEPROM's cells (never used as an address, 05E5E8-05E5F0 / 05E60A-05E612);
+# any other is a byte of work RAM: 05E607 "STB ,Y", 05E627 "LDB ,Y". All callers read: the only others passed are
+# 591B (test_premium_start) and 591C (test_premium_coins), through test_choose_setting and test_mark_setting.
+param test_read_setting y setting byte_variable
+param test_write_setting y setting byte_variable
 param test_write_setting d value
 param test_choose_setting y setting
 param test_choose_setting_open y setting
@@ -26440,7 +26458,6 @@ local test_write_setting 05E605 y setting
 param test_colour_row x row
 param test_colour_row d colour
 param test_unmark_row x row
-local test_colour_row 05E5CC,05E5D6,05E5E5 x colour_place
 local test_colour_row 05E5DB,05E5E2,05E5E5 u count
 local test_colour_row 05E5CE b page
 local test_colour_row 05E5D9 a colour_byte
@@ -26464,11 +26481,9 @@ local test_menu_open 05E086 b start_buttons
 # cursor's place on its line (05E539/05E55B "LDX ,X", "LDA #$10"/"LDA #$A0; STA ,X"), the page the line opens (05E577
 # "LDA A,X")
 local test_menu_update 05E506 y cursor_variable
-local test_menu_update 05E509 u menu_lines
 local test_menu_update 05E510 a joystick
 local test_menu_update 05E51D b old_cursor
 local test_menu_update 05E523,05E52B,05E533 a cursor
-local test_menu_update 05E539,05E55B x cursor_place
 local test_menu_update 05E577 a page
 # done: test_mode/menu.c
 
@@ -26480,7 +26495,6 @@ local test_rom_check_run 05E0B3 x row
 # "LDB #$14", 05E0DF "DBJNZ")
 local test_screen_check_draw 05E0CD u upper_tiles
 local test_screen_check_draw 05E0D0 y lower_tiles
-local test_screen_check_draw 05E0D3,05E0DD,05E0E1 x tiles
 local test_screen_check_draw 05E0D6,05E0E4 a rows_left
 local test_screen_check_draw 05E0D8,05E0DF b pairs_left
 # the colour check's blocks: the tile (05E0F6 "LDA #$31", 05E11C "INCA") in colour 80 (05E10A "LDB #$80"), from 2190
@@ -26499,13 +26513,13 @@ local test_color_check_draw_ramp 05E163,05E16B x tiles
 # 4 ports (05E1AB "LDB #$04", 05E1FF "DBJNZ") of 6 bits (05E1BA "LDB #$06", 05E1C7 "DBJNZ"), each bit's 0 or 1 (05E1BE
 # "CLRB", 05E1C2 "INCB"; 05E1E1/05E1F4 "CLRB", 05E1E7/05E1F9 "INCB"), the tile RAM's place (05E1A8 "LDX #$22CC", 05E1B5
 # "LEAX #$09,X", 05E1C9/05E1EC "LEAX #$40,X", 05E1FD "PULLS B,X")
-local test_io_check_run 05E1A5,05E1B3,05E1D4 y port
 local test_io_check_run 05E1B3,05E1BF a port_bits
 local test_io_check_run 05E1AB,05E1FF b ports_left
 local test_io_check_run 05E1BA,05E1C7 b bits_left
 local test_io_check_run 05E1BE,05E1C2,05E1E1,05E1E7,05E1F4,05E1F9 b bit
-local test_io_check_run 05E1A8,05E1B5,05E1C9,05E1EC,05E1FD x tiles
-param test_io_check_draw_bit x tiles
+# 05E1A8 "LDX #$22CC", "LEAX #$09,X", "LEAX #$40,X": the rows of bits, handed to test_io_check_draw_bit (its three
+# calls are its only callers): 05E204 "STB #$40,X".
+param test_io_check_draw_bit x tiles tile
 param test_io_check_draw_bit d bit
 local test_io_check_draw_bit 05E204,05E20A b bit_tile
 # done: test_mode/checks.c
@@ -26568,17 +26582,17 @@ param test_sum_tile_rom x sum
 param test_sum_sprite_rom x sum
 param test_check_rom_sum x sum
 param test_print_rom_ok x sum
-param test_print_rom_ok u place
+# test_print_rom_ok / bad: U = the result's line. Callers: test_rom_check_6g (251F), 7g (259F) and
+# test_check_rom_sum (graphics_rom_result_places: 221F..249F).
+param test_print_rom_ok u place tile
 param test_print_rom_bad x sum
-param test_print_rom_bad u place
+param test_print_rom_bad u place tile
 local test_rom_check_sum_tiles 05EADE x sum
 local test_rom_check_tiles_result 05EB21,05EB2E x sum
 local test_rom_check_sum_sprites 05EB58 x sum
 local test_sum_tile_rom 05EC31 x sum
 local test_rom_check_sum_tiles 05EB0D a chip_offset
 local test_check_rom_sum 05ED08 a line_offset
-local test_print_rom_ok 05ED16,05ED23 u place
-local test_print_rom_bad 05ED30,05ED38 u place
 # test_sum_tile_rom: the board's control byte (05EBFA "ANDA #$FB", 05EC61 "ORA #$04") and output byte, the tile ROM
 # read on (05EC20 "ORA #$08", 05EC3D "ANDA #$F7"), every 4th byte from 2000 (05EC18 "LEAU A,U", 05EC2F "LDB ,U", 05EC32
 # "LEAU #$04,U"), 800 a bank (05EC1A "LDY #$0800", 05EC35 "LEAY #$-01,Y")
@@ -26756,7 +26770,6 @@ param bonus_results_print_number d number
 local bonus_results_print_number 02125F,02126D,021275,02127F a number_left
 local bonus_results_print_number 02126F,021277 b hundreds
 local bonus_results_print_number 02127A,021281 b tens
-local bonus_results_print_number 021262,021278,021284 y place
 # bonus_first_player_in_game: the players in the game, a bit each (02128C "LDB <$50", 021297 "LSRB"), the number in A
 # (0212A8 "RTS"; negative when there is none)
 local bonus_first_player_in_game 02128C,021297 b player_bits
@@ -26927,7 +26940,6 @@ field sprite_entry 0E borrowed_object u16 object
 struct queued_job 02
 field queued_job 00 job u16
 field queued_job 00 kind u8
-
 
 # ---- bonus/balloon.c (the bonus stages' temporaries, untyped pointers and register names) ----
 # Evidence: build/listing/simpsons.s as PLACE "INSTRUCTION", the C of the Cbonus/balloon.c.
@@ -27335,8 +27347,6 @@ local bonus_2_place_meter 020E96 t5 player_y_place
 # ---- system (fork: test_mode/*, game/*, engine/*): temporaries, typed pointers, register names ----
 # Evidence: build/listing/simpsons.s as PLACE "INSTRUCTION", the C of the C.
 
-
-
 # ---- engine/directions.c ----
 # scaled_sine_from_table: the sine times the heading's low byte (07CCB6 "MUL"), the sine / 16 as a speed (07CCB7
 # "LSRDI #$04": A the high byte, B the low), negated for a heading past 80 (07CCBE "NEGD")
@@ -27447,18 +27457,15 @@ local enemy_start_climbing 07CF77 t2 step_height
 # 0795CD "STD ,X++" with D cleared: 07956A / 07959C / 0795CC "CLRD"), 30 words each (07956D / 07959F / 0795CF "DEC
 # <$E8|<$E9"), then the next object (0795A9 / 0795D9 "DEC <$E8"), keeping each object's sprites (079597 / 0795C7 "LDD
 # #$59,X; PUSHS D", 0795A6 / 0795D6 "STD #$-07,X")
-local clear_objects 07956B t1 cleared_word
 local clear_objects 07956D t2 words_left
 local clear_objects 07956A a blank_high
 local clear_objects 07956A d blank_low
 local clear_enemy_objects 079597 t5 kept_sprites
-local clear_enemy_objects 07959D t1 cleared_word
 local clear_enemy_objects 07959F t2 words_left
 local clear_enemy_objects 0795A9 t2 objects_left
 local clear_enemy_objects 07959C a blank_high
 local clear_enemy_objects 07959C d blank_low
 local clear_list_1_objects 0795C7 t5 kept_sprites
-local clear_list_1_objects 0795CD t1 cleared_word
 local clear_list_1_objects 0795CF t2 words_left
 local clear_list_1_objects 0795D9 t2 objects_left
 local clear_list_1_objects 0795CC a blank_high
@@ -27534,11 +27541,8 @@ local high_score_rank 079723 d score_low_byte
 # new entry's words (079779 "LDD ,U++" from 48F0) and where they go (07977B "STD ,X++")
 local insert_high_score 079758 t3 moved_place
 local insert_high_score 079762 t5 moved_word
-local insert_high_score 079765 t1 word_place
 local insert_high_score 079767 t2 words_left
-local insert_high_score 079779 t1 entry_word_place
 local insert_high_score 079779 t4 entry_word
-local insert_high_score 07977B t1 word_place_2
 local insert_high_score 07977D t2 words_left_2
 # done: game/score.c
 
@@ -27584,8 +27588,8 @@ local test_color_check_draw_ramp 05E166 t2 rows_to_go
 local test_color_check_draw_ramp 05E170 t2 colours_to_go
 # test_io_check_open: the places of the second and third pairs of blank tiles (05E19B "STD ,X++", 05E19D "LEAX
 # #$05,X", 05E1A0 "STD ,X++")
-local test_io_check_open 05E19B t1 second_pair_place
-local test_io_check_open 05E1A0 t1 third_pair_place
+local test_io_check_open 05E19B t1 second_pair_place tile
+local test_io_check_open 05E1A0 t1 third_pair_place tile
 # test_io_check_run: each input port's place (05E1B3 "LDA ,Y+" from 1F90), its bits before each shift (05E1BF "LSRA"),
 # the bits and ports still to draw before each count down (05E1C7 / 05E1FF "DBJNZ"), the coin bits before their shift
 # (05E1E2 "LSR <$F0"); after the start buttons' setting is read (05E1D1 "LBSR $660A": B the setting, A the port's bits
@@ -27744,7 +27748,6 @@ local test_sound_choice 05E285 t1 timer_before
 
 # ---- system (fork: system/*): temporaries, typed pointers, register names ----
 # Evidence: build/listing/simpsons.s as PLACE "INSTRUCTION", the C of the C.
-
 
 # A player's controls, 4 bytes from 4840 + 4 x player (player_controls): update_controls keeps them from the port at
 # U (07924D "LDA ,X; STA #$01,X", 079252 "LDA ,U; COMA; STA ,X", 079257 "LDA #$01,X; ANDA ,X; STA #$03,X", 07925F "LDA
@@ -28061,13 +28064,11 @@ local print_bcd_word 079437 t1 tile_place_2
 local print_bcd_word 07944E t1 tile_place_3
 # clear_child_objects: X the objects of list 2 from 4D40 (0795DF "LDX #$4D40", 0795E7 "LDA ,X; CMPA #$01", 0795ED
 # "LEAX #$60,X")
-local clear_child_objects 0795DF,0795ED x object_place object
 # each one's sprites kept (0795F7 "LDD #$59,X; PUSHS D", 079606 "STD #$-07,X"), cleared with D 0 a word at a time
 # (0795FC "CLRD", 0795FD "STD ,X++"), the words and objects before each (0795FF "DEC <$E9", 079609 "DEC <$E8")
 local clear_child_objects 0795F7 t5 kept_sprites
 local clear_child_objects 0795FC d clear_value
 local clear_child_objects 0795FC a clear_value_high
-local clear_child_objects 0795FD t1 cleared_word_place
 local clear_child_objects 0795FF t2 object_words_left_was
 local clear_child_objects 079609 t2 objects_left_was
 # enemy_react_with_pits: the cemetery's scroll (07D694 "LDD <$B8; CMPD #$0500"), floor_at_offset's offsets in and
@@ -28272,7 +28273,9 @@ local find_free_palette_job 07BF48 t2 jobs_left_was
 # program's data (palette_job_load_sets' PALETTE_LOAD(...)->source, boot's 0788C4 "LDU #$..."), the destination the
 # palette RAM (a board memory: left untyped); each colour (07BF75 "LDD ,U++", 07BF77 "STD ,X++"), the colours of a
 # palette left (07BF79 "DEC <$E9") and the palettes left (07BF7E "DEC <$E8")
-param load_palettes u source rom
+# ... and U the colours in bank 2D (07BF63 "LDB #$2D", 07BF75 "LDD ,U++"): boot's 71E0, 6F00, 6000, 6860 and the sets'
+# sources 6000-7EE0, all in the bank's window
+param load_palettes u source rom_palette_colour
 local load_palettes 07BF75 t1 source_at
 local load_palettes 07BF75 t4 colour
 local load_palettes 07BF77 t1 destination_at
@@ -28415,12 +28418,8 @@ local draw_object 079B2A t1 high_set_record
 # animation's end 079B9F "LDA ,U+; STA #$05,X" the next animation or 079BA8 "LDA ,U+; STA #$07,X" the frame, then
 # 079BA4 / 079BAD "LDU ,U" the frame record, 079BAF "LDA ,U+", 079BBD "LDA ,U+; STA #$08,X"); the frame's sprite list
 # (079BD2 "LDU ,U")
-local draw_object 079B42 u animations
-local draw_object 079B74,079B84,079BA4,079BAD,079BBD u frame_record
-local draw_object 079BD2 u list
-local draw_object 079B74 t1 frame_at
+local draw_object 079B84,079BBD u frame_record
 local draw_object 079B74 t2 frame_head
-local draw_object 079B84 t1 frame_time_at
 local draw_object 079B9F t1 next_animation_at
 local draw_object 079BA8 t1 jump_frame_at
 local draw_object 079BAF t1 new_frame_at
@@ -28436,10 +28435,13 @@ local draw_object 079BE7 t5 lender_found
 # program's data, so that 079C32 "ORA ,U+; STA #$00,Y" reads no bus in the statement that writes the sprite
 param write_object_sprites x object object
 param write_object_sprites y sprite sprite_entry
-param write_object_sprites u list
+# U comes only from draw_object (079BD2: the three calls of the C, and 079BE3 "BCS $9C02"); its own loop (079C7E "BPL
+# $9C02") comes back with U a whole record on. The one other way in, story_1_bart_steps' entry past its end (9C00), is
+# never taken (story_1_bart_steps_overrun)
+param write_object_sprites u list listed_sprite
 local write_object_sprites 079D2E,079DAE x object object
 local write_object_sprites 079C61,079C75,079C8D,079CA7,079CB4,079D2C,079DAC y sprite sprite_entry
-local write_object_sprites 079C05,079C20,079C24,079C32,079C3F,079C50,079CF2,079D5F,079D72 u list
+local write_object_sprites 079C05,079C20,079C24,079C32,079C3F,079C50,079CF2,079D72 u list
 # the borrowed object past the 8th sprite (079C6E "LDD #$-02,Y" then 079C75 "LDY #$59,Y"); at the end the unused
 # sprites cleared and the borrowed object given back (079C9A "LDU #$-02,Y; BEQ", 079CA0 "STD #$-02,Y", 079CA5 "CLR ,Y")
 local write_object_sprites 079C9A u lender object
@@ -31521,7 +31523,6 @@ local gauges_byte_to_bcd 0409E9 t2 bits_before
 # "STA #$02,U", 040A39 "STB #$03,U"); 040A3C "LDU #$0E,X" the gauge's first tile in the K052109's RAM, 040A9E
 # "LEAU #$01,U" the next
 local gauge_draw_health 0409F2 u gauge_counters player_counters
-local gauge_draw_health 040A3C,040A9E u gauge_tile
 # 0409F5 "LDA #$1F", 0409F7 "LDB [#$0C,X]" (the player's health), 0409FC "MUL", 040A05 "DIV X,B" (by 28), 040A0A
 # "INCB": the step the health makes; 040A14 "CLRB" / 040A17 "LDB #$01" / 040A1B "LDB #$02" (up, down, there)
 local gauge_draw_health 0409F5 a gauge_scale
@@ -32218,9 +32219,6 @@ local attract_put_picture 040823 t4 picture_y
 local attract_type_profile_text 040832 t1 profile_text
 local attract_type_profile_text 040832 t4 counter_address
 # 04083B "LDB ,X+" (a letter), 040845 "LDU ,X++; STU <$F1" (FE's place), 04084D "LDB ,X+" (the letter after it)
-local attract_type_profile_text 04083B t1 letter_at
-local attract_type_profile_text 040845 t1 place_at
-local attract_type_profile_text 04084D t1 letter_after_place_at
 # 040866 "INC [$48F3]": the counter, one letter more typed
 local attract_type_profile_text 040866 t3 counter
 # done: attract/demo.c
@@ -32428,10 +32426,7 @@ local name_entry_edit_initials 0223BD t3 down_initial
 local name_entry_edit_initials 0223DC t3 next_initial
 local name_entry_edit_initials 022400 t3 last_initial
 # 022390 "LDY #$06,U; INC A,Y" / 0223C3 "DEC A,Y": the letter's place among the player's initials
-local name_entry_edit_initials 022393 t1 letter_up_at
-local name_entry_edit_initials 0223C3 t1 letter_down_at
 # 022409 "LDA ,Y+": an initial to print; 02240E "LDB #$18,U; ADDB #$0A" (the player's colour)
-local name_entry_edit_initials 022409 t1 letter_at
 local name_entry_edit_initials 02240E t3 player_colour
 # 022458 "LDD <$F8; ADDD #$0010; STD <$F8", 022461 "DEC <$F1"
 local name_entry_edit_initials 022458 t4 letter_x
@@ -32471,11 +32466,9 @@ local high_scores_print_entries 02268D t2 x_after_initial
 local high_scores_print_entries 0226D1 t4 digit_x
 local high_scores_print_entries 0226D4 t2 x_after_digit
 # 022684 "LDA ,X+" (an initial of the entry), 022693 "DEC <$F2" (3 of them)
-local high_scores_print_entries 022684 t1 initial_at
 local high_scores_print_entries 022693 t2 initials_to_print
 # 0226A3 "LDD ,X++; PUSHS D" (the entry's score, BCD), 0226CB "LDD ,S; ASLDI #$04; STD ,S" (its digits, the next in
 # the top 4 bits), 0226DA "DEC <$F2" (4 digits)
-local high_scores_print_entries 0226A3 t1 score_at
 local high_scores_print_entries 0226A3 t4 bcd_score
 local high_scores_print_entries 0226CB t4 digits
 local high_scores_print_entries 0226CD t2 digits_shifted
@@ -33219,7 +33212,6 @@ local story_actor_set_hit_box 03E418 t1 height_at
 local story_actor_play_sound_if_player 03E420 t1 sound_at
 local story_actor_play_sound_if_player 03E422 t1 player_at
 local story_actor_play_sound_if_player 03E426 t1 player_offset
-local story_actor_play_sound_if_player 03E427 t2 player_object
 local story_actor_play_sound_if_player 03E430 t2 player_flags
 # 03E441 "LDB #$04,X; CLRA; ADDD ,Y++" (the sound of the actor's kind)
 local story_actor_play_kind_sound 03E445 t1 command_at
@@ -33763,7 +33755,10 @@ scoped global stage_1_end 18E3 police_car_part_2 u16 object
 # (stage_6_end_effect), 02448F/024538/0245A9 "CLR [$18E4]" (stopped); the ending's staff roll keeps its wait there
 # (022940 "LDA $18E4", 022946 "DEC", 02298A "STA" A0); bonus 1 each player's flight wait from it (020212 "LDY #$18E4",
 # 0202E4 "LDU #$18E4": balloon.c's "wait_place" will read scene_palette_effect)
-18E4  var  scene_palette_effect  u16
+# 18E4 is set from the request's U (the palette job): 024438, 0244A2, 02458D "STU $18E4", and stopped by 02448F,
+# 024538, 0245A9 "CLR [$18E4]" (the job's kind, its byte 0). The other users of the address are the ending and bonus 1,
+# under their own scoped names
+18E4  var  scene_palette_effect  u16  palette_job
 scoped global ending 18E4 staff_roll_wait u8
 scoped global bonus_1 18E4 bonus_1_flight_waits u8
 # layer A's scroll speed in story 1: 0273FD "LDD #$FA00; STD $18E5", 02741E/02744E "LDD $18E5; ADDD #$000A" (slowing
@@ -33774,14 +33769,16 @@ scoped global stage_1_end 18E5 police_car_part_3 u16 object
 # the staff roll's line: 0227EB "CLR $18E6" (ending_set_up), 02294B/022959 "LDA $18E6" (the name and title erased),
 # 022967 "INC $18E6", 02296B/02297A "LDA $18E6" (the next printed: staff_roll_names, staff_roll_titles); stage 5's end
 # keeps its second palette effect there (024447 "STU $18E6", 024493/02453C "CLR [$18E6]"): 8 of 12 uses
-18E6  var  scene_second_palette_effect  u16
+# 024447, 0244B1 "STU $18E6"; 024493, 02453C "CLR [$18E6]" (the ending's staff_roll_line is scoped)
+18E6  var  scene_second_palette_effect  u16  palette_job
 scoped global ending 18E6 staff_roll_line u8
 # a second wait, a word: stage 1's end (024031 "STD $18E7" 80, 02403A/0240E3/024113/02413E "DECW $18E7": the police
 # car's), the ending's family (02299E "CMPD $18E7", 0229BB "INCW $18E7", 0229B2 "STD $18E7": frames since the last
 # animation); story 1 keeps a palette effect there (02733D "STU $18E7", 027376 "CLR [$18E7]")
 18E7  var  scene_second_wait  u16
 scoped global ending 18E7 ending_family_frames u16
-scoped global story_1 18E7 story_1_palette_effect u16
+# story 1: 02733D "STU $18E7", 027376 "CLR [$18E7]"
+scoped global story_1 18E7 story_1_palette_effect u16 palette_job
 # bonus 1's presses, a byte a player from here (Marge's): 020116 "CLR $18E8" ... 020122 "CLR $18EB" (the contest's
 # start), read by the players' bonus records ("LDA [,U]": field bonus_player 00 presses)
 18E8  var  bonus_1_presses[4]  u8
@@ -33988,8 +33985,6 @@ scoped global dream_wave 18F1 dream_wave_unread_word u16
 # 2000 (boot's clear of the sprite RAM: 27 "#$2000", the tile layers' "- 0x2000u").
 # 24E2 and 26DD: places in the fixed layer's tiles the test mode writes once (05E193 "LDX #$24E2": the I/O check's
 # blanked cells; 05E0B3 "LDX #$26DD": the ROM check's row), not variables.
-
-
 
 # ======== the last object fields, and corrections ========
 # ======== the 053248's last object fields still named after their offset, and corrections ========
@@ -34376,7 +34371,6 @@ field player 07 countdown u16 player_counters
 # 0354C5 end at 0356DD; x 0540, y +30, as its last records' x 0500-0540), cut short where the places start
 # replaces: 0356DD  table  unused_spawn_0356DD[1]  spawn
 0356DD  table  unused_spawn_tail[3]  u8
-
 
 # ======== what the carry a routine hands back says ========
 # What the carry of a routine says where it hands it back ('flag FUNCTION cy NAME'); the functions that only hand it on
@@ -37337,12 +37331,6 @@ field sprite_entry 08 zoom_y_word u16
 field sprite_entry 0A zoom_x_word u16
 # 020048 "CLR [#$33,X]" / 35 / 37, 020089: the child objects (bonus_1.flyer, middle_part, blower are `u16 object` and the
 # temporaries do not take it): [C]
-local bonus_1_intro_set_up 020048 t1 flyer object
-local bonus_1_intro_set_up 02004B t1 middle_part object
-local bonus_1_intro_set_up 02004E t1 blower object
-local bonus_1_intro_set_up 020089 t1 flyer object
-local bonus_1_rise 0205B8 t1 flyer object
-local bonus_1_put_players 0207B5 t1 flyer object
 # bonus_keep_backdrop: 0209AE "LDX [$7C32]" = the first word (object) of placement 25 of bonus_placements (table u16
 # placement): a double indirection through a constant: [C]
 local bonus_keep_backdrop 0209AE t1 backdrop_placement placement
@@ -37882,7 +37870,10 @@ local enemy_climb 07D6B9 u step_handlers
 # 07E1B4 "LBSR $D450" (enemy_become_goon leaves U at its behaviour: 07D466 "LDU #$F144"), handed back as is
 local enemy_hurt_become_goon 07E1B4 u behaviour_address
 # 07D49A "JMP [A,U]": U is the table of handlers (as 07D62F "LDU #$F586" in enemy_think)
-param unused_enemy_run_action_jump u action_handlers
+# 07D496 "LDU #$F65F; ASLA", 07D49A "JMP [A,U]": words of the program's data taken as handlers' addresses (the bytes at
+# F65F hold no code). Its only caller is unused_enemy_run_action, which passes unused_object_handlers_ADDRESS (the
+# label is reached only by falling from 07D499)
+param unused_enemy_run_action_jump u action_handlers unused_handler_address
 # 07D34F "LDA $189E; ADDA <$58; STA $189E; RTS" leaves B as it came: the low byte of D handed back
 param enemy_random d kept_b
 
@@ -37895,7 +37886,6 @@ param enemy_take_hit u hitter object
 
 #   07E290 "LDD #$4C,X; BEQ $E298; LBRA $97D3": D is one word, the frame_sound field, handed whole to queue_sound
 #   (the two names split it in two bytes and join them again, and "d sound_low" names D after its low byte)
-
 
 # ---- Found while reading the 25 files of the area ----
 
@@ -38865,3 +38855,445 @@ local sort_objects_by_depth 079AB6 d lender_at object
 local sort_objects_by_depth 079A62,079A68 d next_linked object
 local sort_objects_by_depth 079ABC s10001 kept_lender_high
 local sort_objects_by_depth 079ABC s10002 kept_lender_low object
+
+# ======== print: texts, numbers, gauges, test mode screens ========
+# Every caller and branch of each function was checked (the C's callers and the listing's JSR/LBSR/BSR/LBRA/BRA).
+# The screen places and text places quoted below were read from the program ROM.
+
+# ---------------- bonus results' numbers ----------------
+# 02125F "LDY <$F8": results_print_place. Its writers: 020F57 "LDX #$2310; STX <$F8", 02102B "LDX #$2411; STX <$F8",
+# 02105E "LEAX #$09,X; STX <$F8" (a box a time) and 02124F "LDY #$40,U; STY <$F8" (the box's text_cursor). Both
+# callers of bonus_results_print_number (021041, 021255) come after one of those: tile RAM.
+# text_cursor: 020F61 "STX #$40,U" (2310 + 9n), 021231 "LDY #$40,U; STA ,Y+; STY #$40,U" (the letter, a tile code),
+# moved by the text's own '$' offsets. (Typed tile it also stops bonus_results_type_text treating it as an object.)
+local bonus_results_print_number 021262,021278,021284 y place tile
+
+# ---------------- pictures of tiles (name entry, gauges) ----------------
+# name_entry_block's first word: 0224B9 "LDU ,X++" (name_entry_draw_picture, B = the block's column added by 0224BE)
+# and 040BF6 "LDU ,X++" (gauge_draw_picture, 040BFB); then "STB #$-2000,U" the colour and "STA ,U+" the code. Every
+# block of name_entry_pictures[8] and gauge_pictures[11] (second blocks too) was read: 208E-2451, all tile RAM.
+local name_entry_draw_picture 0224BE,0224E7,0224F3 u tile tile
+local gauge_draw_picture 040BFB,040C24,040C30 u tile tile
+
+# gauge_draw_health: 040A3C "LDU #$0E,X", 040A56/040A58/040A5E/040A61 (and the two fixed steps) "STA ,U",
+# "STB #$-2000,U", "STA #$40,U", "STB #$-1FC0,U", 040A9E "LEAU #$01,U". One caller (0409C6).
+local gauge_draw_health 040A3C,040A9E u gauge_tile tile
+
+# print_hex_byte: called by print_hex_word (079482, 079489: the ROM check's result lines 24A6-27xx from
+# print_rom_sum, and the test ROM check's place + 2 or + 3) and, unused, by unused_show_debug_values through
+# 0785A8 (unused_debug_tile_places: 2510-2712).
+local print_hex_byte 07946D x place tile
+
+# ---------------- texts ----------------
+# print_text / erase_text: U = a text in the program ROM, a word (07936D/079384 "LDX ,U++", the screen place) and
+# characters up to '/' (another place) or '#'. Every source was read: game_texts[19] (print_game_text, both bit 7
+# ways), the eight stage_N_title_text, staff_roll_titles[24] (vector_print_text / vector_erase_text). The places are
+# 209A-2765, all tile RAM.
+elements printed_text_byte u8 rom
+local print_text 07936D,07937F x place tile
+local erase_text 079384,079396 x place tile
+# print_big_text / erase_big_text: one caller (ending_staff_roll), staff_roll_names[24], all read: 2214-2398.
+# 07939D "LDX ,U++" / 0793D1 "LDX ,U++" the place.
+local print_big_text 07939D,0793CB x place tile
+local erase_big_text 0793D1,0793FA x place tile
+
+# ---------------- test mode: printers ----------------
+# test_print's command CC: 05E6D6 "LDY ,U++; LDA ,Y". Every text it can get was walked (test_mode_texts[24],
+# test_mode_words[55], the twelve test_text_*): only texts 5 and 6 use CC, with 5915 and 5916 (test_music_number,
+# test_sound_number).
+local test_print 05E6D6 y shown_variable byte_variable
+# test_print_hex: X = the cell, 05E71C/05E724 "STA ,X+". Its callers: 05E6DA (test_print, after a position command
+# in texts 5 and 6) and unused_test_print_hex_word (nothing calls it).
+local test_print_hex 05E724 x tiles tile
+# test_print_rom_ok / bad: U = the result's line. Callers: test_rom_check_6g (251F), 7g (259F) and
+# test_check_rom_sum (graphics_rom_result_places: 221F..249F).
+local test_print_rom_ok 05ED16,05ED23 u place tile
+local test_print_rom_bad 05ED30,05ED38 u place tile
+
+# ---------------- test mode: screens ----------------
+# 05E0D3 "LDX #$2800", 05E0DA "STY #$40,X", 05E0DD "STU ,X++": two tile codes a word (the test menu has cleared
+# 1FC2's bits 0 and 1, so this is the tile RAM).
+local test_screen_check_draw 05E0D3,05E0DD,05E0E1 x tiles tile
+# 05E193 "LDX #$24E2", 05E199/05E19B "STD ,X++", 05E19D "LEAX #$05,X", 05E1A0 "STD ,X++", 05E1A2 "STD ,X". (The
+# entry X of test_io_check_open is its step table, not a screen place: only this load is typed.)
+local test_io_check_open 05E193,05E19D x pair_place tile
+# 05E1A5 "LDY #$1F90", 05E1B3 "LDA ,Y+" (1F90-1F93, the four players' ports), 05E1D4 "PULLS Y"
+local test_io_check_run 05E1A5,05E1B3,05E1D4 y port input_port
+# 05E1A8 "LDX #$22CC", "LEAX #$09,X", "LEAX #$40,X": the rows of bits, handed to test_io_check_draw_bit (its three
+# calls are its only callers): 05E204 "STB #$40,X".
+local test_io_check_run 05E1A8,05E1B5,05E1C9,05E1EC,05E1FD x tiles tile
+
+# ---------------- test mode: the menu ----------------
+# A test_menu_line's first word is its cursor's cell (05E539 / 05E55B "LDX ,X", then "STB ,X" 10 or "STA ,X" A0). The
+# menus after all 24 test_mode_texts were read: every cursor is in 2153-2720.
+local test_menu_update 05E539,05E55B x cursor_place tile
+# 05E536 "LDX ,U; ABX" and 05E557 "LDX ,U; LEAX A,X": the line at the cursor's byte offset (a multiple of 3, which
+# the analysis cannot know): X typed where the sum is made
+local test_menu_update 05E538,05E559 x line_record test_menu_line
+# 05E571 "LDX ,U; LDA [,Y]; ADDA #$02; LDA A,X": the line's action by a byte offset, so the lines seen as ROM bytes
+elements test_menu_line_byte u8 rom
+local test_menu_update 05E571 x line_bytes test_menu_line_byte
+# 05E509 "LDU #$590D": U holds test_menu_lines' own address (kept across test_unmark_row, 05E5A7 on), and 05E557 /
+# 05E571 read the word through it, after the two calls that keep it
+local test_menu_update 05E509,05E53F,05E563 u menu_lines word_variable
+
+local eeprom_load_settings 05EA81,05EA89 u setting_place byte_variable
+
+# ======== what the places the code works out lead to: scenes ========
+
+# ---------------------------------------------------------------------------------------------------------------
+# attract_opening_start (only caller: intro.c's step switch, no pointer argument)
+# ---------------------------------------------------------------------------------------------------------------
+# 040059 "LDX #$2800" to 3000, 040069 "LDX #$3000" to 3800: "CLR #$-2000,X; STB ,X+"
+local attract_opening_start 040059,040062,040069,040072 x tile tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# attract_marge_profile_type (only caller: intro.c's step switch)
+# ---------------------------------------------------------------------------------------------------------------
+# 0405AB "LBSR $8677" (palette request, kind 2: an effect), 0405AE "STU $4FA9": object 14 (4F80) + 29 keeps the job
+# the request took; 040610 "CLR [$4FA9]" clears its kind byte, which ends it. The only other uses of object 14's 29
+# and 2A in the profile are these two instructions (the other attract_*_profile functions and marge's scene
+# functions do not touch them)
+scoped object attract_marge_profile 29 palette_effect_job u16 palette_job
+
+# ---------------------------------------------------------------------------------------------------------------
+# attract_type_profile_text (callers: intro.c's four profile_type functions, texts 0 to 7, checked)
+# ---------------------------------------------------------------------------------------------------------------
+# profile_texts (texts.txt): each starts with its counter's address (48 83 profile_typed or 48 84
+# profile_alias_typed), then letters, FE + a place (21CF, 224F, ... tile codes of the layer the text is on), FF.
+# 040832 "LDD ,X++" the counter, 04083B / 04084D "LDB ,X+" a letter, 040845 "LDU ,X++" a place
+struct profile_text_head 02 rom
+field profile_text_head 00 count_address u16 byte_variable
+struct profile_text_place 02 rom
+field profile_text_place 00 place u16 tile
+elements profile_letter u8 rom
+local attract_type_profile_text 040832,04083B,04084D x text profile_letter
+local attract_type_profile_text 04083B t1 letter_at profile_letter
+local attract_type_profile_text 040845 t1 place_at profile_text_place
+local attract_type_profile_text 04084D t1 letter_after_place_at profile_letter
+# 040847 "STU <$F1", 040838 "INCW <$F1", 04085A "LDX <$F1; STB ,X; STB #$-2000,X"
+local attract_type_profile_text 04085A x place tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# burns_breakout_break_wall (only caller: burns_breakout_run, state 2)
+# ---------------------------------------------------------------------------------------------------------------
+# 03B5FF "LDU #$30AC", 16 rows of 32 cells of layer B: 03B610 "CLR #$-2000,U; STA ,U+", 03B61D "LEAU #$40,U". The same
+# U held an object before 03B5FF (piece, 03B5EC), which is also what the early return hands back
+local burns_breakout_break_wall 03B5FF,03B614,03B61D u tile tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# game_start_draw_portraits (only caller: game_start_portraits.c's step switch)
+# ---------------------------------------------------------------------------------------------------------------
+# 05EE53 "LDU ,X++" the area's place, 05EE61 "STB #$-2000,U", kept in 2800-2FFF by 05EE6C / 05EE80 "ANDA #$07; ORA #$28"
+local game_start_draw_portraits 05EE53,05EE65,05EE72,05EE79,05EE86 u tile tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# blank_absent_player (two callers in stage_ends.c: both hand a player and a record's number, no pointer)
+# ---------------------------------------------------------------------------------------------------------------
+# 0253E8 "LDX A,U" (the record's place for the player), 0253F6 "STB #$-2000,X; STA ,X+", 025408 "LEAX B,X"
+local blank_absent_player 0253E8,0253FA,025408 x place tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# stage_7_scene_lift (only caller: stage_ends.c's switch)
+# ---------------------------------------------------------------------------------------------------------------
+# 0247F6 "LDX #$3000; ... LEAX D,X" a row of layer B, 024811 "STB #$-2000,X; STA ,X+"
+local stage_7_scene_lift 024806,024815 x tile tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# draw_tile_picture (callers: stage_3.c twice, both with a picture's number)
+# ---------------------------------------------------------------------------------------------------------------
+# 07C536 "LDX ,U++" the place, 07C552 "STB #$-2000,X", 07C55F "STA ,X+", 07C56B "LEAX A,X"
+local draw_tile_picture 07C536,07C55F,07C56B x place tile
+# 07C538 "LDU ,U" the picture, its 3 bytes of header, then 07C556 "LDA ,U+" its tiles (picture_tile: the same kind of
+# list as gauges_put_picture's)
+local draw_tile_picture 07C544,07C556 u tile_bytes picture_tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# The map: a strip table per area (one word a screen), strips of cells (2 bytes, the block in the low 10 bits)
+# ---------------------------------------------------------------------------------------------------------------
+# find_layer_column / _row read layer_map's maps / maps_high (tables.txt: map_scenes_a, map_scenes_a_high,
+# map_scenes_b, map_scenes_b_high in both records), never the block_scenes, so scene_area.address is typed here at
+# its load and not in the structure (find_layer_*_block load the same field as a block array). All callers are in
+# background_maps.c (and the listing's 07C470-07C503), with layer 0, 1 or the camera's main layer.
+# 07C807 / 07C865 "LDD ,Y++" and 07C759 / 07C7AE "LDD ,Y": a cell
+elements layer_map_cell u16 rom
+elements map_strip u16 rom layer_map_cell
+# 07C5DC "LDY ,Y" then 07C5E5 "LDY A,Y"; 07C676 "LDY ,Y" then 07C67E "LDX A,Y", 07C685 "LDD A,Y", 07C692 "LDY A,Y"
+local find_layer_column 07C5DC y map_strips map_strip
+local find_layer_row 07C676 y map_strips map_strip
+# 07C5E5 the strip of the x, 07C60A / 07C6AE "LEAY D,Y" the cell: what the two hand back in Y
+local find_layer_column 07C5E5,07C60A y map_cell layer_map_cell
+local find_layer_row 07C692,07C6AE y map_cell layer_map_cell
+
+# the rows: Y from find_layer_row (draw_layer_a_row, draw_layer_b_row, draw_floor_map_row, the only callers, and
+# 07C47A-07C49F), 2 on a cell, plus the strip's length past a screen (07C832 / 07C893 "LEAY D,Y")
+local draw_map_row 07C807 y map_cell layer_map_cell
+local draw_map_row 07C832 y map_cell layer_map_cell
+local fill_floor_map_row 07C865 y map_cell layer_map_cell
+local fill_floor_map_row 07C893 y map_cell layer_map_cell
+
+# the columns: Y from find_layer_column (all callers in background_maps.c keep it in leftover_y; 07C470-07C503), 10 on
+# a block (07C780 / 07C7D9 "LEAY #$10,Y"), kept over the block's drawing at 48F2 (07C75D / 07C7B0 "STY <$F2"). Y is
+# carried here (leftover_y in C): the param, the increment's local and the slot are all typed so that the cell keeps
+# its type round the loop
+local draw_map_column 07C780 y map_cell layer_map_cell
+local fill_floor_map_column 07C7D9 y map_cell layer_map_cell
+
+# U, the tile place: from layer_map.tiles by find_layer_column / _row (callers as above), 800 back at the bottom
+# (07C776), 40 back at the right edge (07C826)
+local draw_map_column 07C766,07C776 u tile_place tile
+
+# ---------------------------------------------------------------------------------------------------------------
+# A map block: 18 bytes, its colour, its floor pattern, 4 x 4 tiles
+# ---------------------------------------------------------------------------------------------------------------
+# X is what find_map_block leaves (07C8F4 / 07C92E "LEAX D,Y"): each of the four functions has one caller, the map
+# drawer right after find_map_block (07C766, 07C813, 07C7BC, 07C871). 07C6C2 / 07C6DF "LDB ,X++" the colour,
+# 07C6F4 / 07C71F "LDB #$01,X" the floor pattern. (Named layer_block: map_block is the block number's variable)
+struct layer_block 12 rom
+field layer_block 00 colour u8
+field layer_block 01 pattern u8
+field layer_block 02 tiles u8[10]
+# 07C6FA-07C708 / 07C725-07C733: X in block_tile_flags (F67C, the fixed program) by the pattern and the column,
+# 07C70F "LDB ,X" / 07C73A "LDB ,X+"
+local copy_block_floor_column 07C708,07C713 x pattern_cell block_tile_flag
+local copy_block_floor_row 07C733,07C73A x pattern_cell block_tile_flag
+
+# ---------------------------------------------------------------------------------------------------------------
+# The layers' clears
+# ---------------------------------------------------------------------------------------------------------------
+# 079270 "LDX #$0800" / 079275 "LDX #$1000": the colours' places of layers A and B (400 words each); the shared tail
+# 0792D1 "STD #$2000,X; CLRW ,X++" writes the codes, then the colours. Every way in is by these two entries (the
+# vectors, jobs.c, jump_table.c, clear.c, bonus_1.c, bonus_2.c): no pointer comes from a caller
+local clear_layer_a 079270,0792D5 x place tile_colour
+local clear_layer_b 079275 x place tile_colour
+# 07927A "LDX #$200E" and 07929E "LDX #$200C" (the fixed layer's codes): 079286 "STD #$-2000,X", 07928D "STD ,X++",
+# 0792AF "STD ,X", 0792B1 "STD #$26,X", 0792B7 "STD #$-2000,X", 0792BB "STD #$-1FDA,X". No pointer comes from a
+# caller; the X it hands back (to test_open_page through menu.c) is a place of the same layer
+local clear_text_layer 07927A,07928D,079295,07929E,0792BF x place tile
+# 078AEE "LDX #$200E", 078AF8 / 078B05 "STU ,X++", 078AFD / 078B0A "LEAX #$1C,X" (only caller: boot.c 329)
+local draw_boot_pattern 078AEE,078AF8,078AFD,078B05,078B0A x place tile
+
+# ---------------------------------------------------------------------------------------------------------------
+
+
+# ======== the dream's wave: the lines' scroll of layer A (1A00) ========
+# 025537 "LDX #$1A00", 02554F "STD ,X++" (dream_wave_draw; entered by 024015 "LBRA $7533" and 03952B "BRA $7533",
+# both before the load)
+local dream_wave_draw 025537,02554F x line_scroll line_scroll
+# 025423 "LDX #$1A00", 025426 "BSETW D,X,U" (dream_wave_straighten; 025428 "LBSR $741D" is its only other way in)
+local dream_wave_straighten 025423,025426 x line_scroll line_scroll
+# 0254C7 "LDX #$1A00", 0254E1 "STD ,X++" (dream_wave_draw_lines; callers 02544A, 025468, 025495, 0254A7, 02F4BA)
+local dream_wave_draw_lines 0254C7,0254E1 x line_scroll line_scroll
+
+# ======== the palette jobs ========
+# 07BC00-07BC08 "ORA #$01; STA $1FC2" (palette view), 07BC0E "LDX #$0C00", 07BC17 "STD ,X++": the white bank filled.
+# One caller path (the palette request's kind 6), one block
+local request_white_flash 07BC0E,07BC17 x colour_place palette_colour
+
+# 07BEB9-07BEBE "ORA #$01; STA $1FC2", 07BEC4 "LDX #$0C00", 07BECB "STD ,X++": the white bank cleared (only reached
+# from 07BE8E "BEQ $BEB4")
+local palette_job_white_flash 07BEC4,07BECB x colour_place palette_colour
+
+# 07BD57 "LDY ,X++" the step record's address, 07BD5B "STD ,Y" the colour; X is the job's step (07BD28 "LDX #$02,U",
+# or what an effect's command leaves: the same effect's data). Both run from 07BD3A "JSR [A,Y]" only, after 07BD1A
+# "ORA #$01" (palette view). All 1761 address words of the 73 palette_effects in the ROM are even, 00CE-0A7E. The
+# field itself is left untyped: the same two bytes hold a command (80, 81, 82) in other records
+local palette_effect_forward 07BD57 y colour_place palette_colour
+local palette_effect_backward 07BD72 y colour_place palette_colour
+
+# darken_colour / brighten_colour: U the colour (07BF98 / 07BFD5 "LDD ,U", 07BFCE / 07C013 "STD ,U"). Only callers:
+# 07BE65 "JSR [A,Y]" in palette_job_fade, U from fade_ranges' record (07BE5C "LDU #$01,X" region), after 1FC2 bit 0 is
+# set. The 15 fade_ranges records hold 0000-0A40 and 0C00 (07E97F)
+local palette_job_fade 07BE5C,07BE65,07BE67 u colour_place palette_colour
+
+# ... and U the colours in bank 2D (07BF63 "LDB #$2D", 07BF75 "LDD ,U++"): boot's 71E0, 6F00, 6000, 6860 and the sets'
+# sources 6000-7EE0, all in the bank's window
+elements rom_palette_colour u16 rom
+
+# ======== the colours set by hand: the RAM checks' screens and the test mode ========
+# 078D8C "LDA #$05; STA $1FC2" (bit 0: palette view), 078D92 "LDX #$0400", 078D9C "STD ,X++", 078DA3 "STD ,X",
+# 078DA7 "LDX #$0420", 078DB1 "STD ,X++". Callers 078821 (boot) and 078C1B, both enter at the top
+local set_check_colours 078D92,078D9C,078DA7,078DB1 x colour_place palette_colour
+
+# test_colour_row: 05E5C3 "ADDD #$E000" takes the row's tile code place to its colour place, 05E5C6-05E5CC round it
+# into X, 05E5D6 "LEAX #$11,X", 05E5E5 "BSET A,X,U": attributes in the tile RAM (0000-17FF), 1FC2 bits 0 and 1 clear
+# in the test mode's pages (every routine that sets them restores them). Callers 05E563 and 05E5B9 (with the C's
+# test_mark_line and test_unmark_row). It is one block of the same byte: the type serves the block call too
+local test_colour_row 05E5CC,05E5D6,05E5E5 x colour_place tile_colour
+
+# ======== the sprite RAM's clear ========
+# 0792E2 "ORA #$02; STA $1FC2" (sprite RAM view), 0792ED "LDX #$2000", 0792F6 "CLRW ,X++" 0800 times
+local clear_sprites 0792ED,0792F6 x place sprite_ram
+
+# ======== the boot ========
+# "11F BAD" on the screen (0789ED, reached by 078779 and 07879B "LBNE $89ED", the C writes it twice): 0789F2
+# "LDX #$2313" a tile's code place, 0789F5 "CLR -$2000,X" its colour, 0789FD "STA ,X+"; 1FC2 is 0 (0786DF) on both
+# paths
+local boot 0789F2,0789FD x place tile
+# ... and its letters, ROM text (0789EF "LDU #$E3D0", 0789F9 "LDA ,U+; SUBA #$30"): "@11F@BAD@..." as
+# print_check_result's letters
+local boot 0789EF,0789F9 u letters screen_text_byte
+# the high score table filled: 07893E "LDU #$4980" (high_scores), 078941 "LDX #$E380" (default_high_scores), 078946
+# "LDA ,X+; STA ,U+" 50 bytes
+local boot 07893E,078948 u high_score_place byte_variable
+elements default_high_score_byte u8 rom
+local boot 078941,078946 x default_entries default_high_score_byte
+
+# ======== the ROM check ========
+# 05EB06 "LDU #$5A12" (rom_check_tile_sums, var u16[4]), 05EB0E "STX A,U" with A the chip times 2
+local test_rom_check_sum_tiles 05EB0E t1 tile_sum_place word_variable
+
+# ======== the demo's start ========
+# 07A0AB "LDX A,X" the demo's record, read on with ,X+ to its 4 words of the players' inputs: 07A0F2 "LDU ,X++" once a
+# player (struct demo's marge_inputs ... lisa_inputs, each a demo_input's address in bank 2C)
+elements demo_input_entry u16 rom demo_input
+local demo_start 07A0B8,07A0F2 x demo_cursor demo_input_entry
+
+
+
+# ======== high scores ========
+# The table is 10 high_score_record (8 bytes: initials 00-02, score 03, icon 05) from 4980. high_scores_print_entries
+# gets X = 4980 (high_scores.c: show_first) or 4980 + 0x28 (show_second), its only two callers. X walks a record byte by
+# byte, so each pointer is into the middle of one (the one-field wrappers, as symbols.txt does for interior pointers).
+# 022684 "LDA ,X+": the three initials (offsets 0, 1, 2 by the loop's turn)
+local high_scores_print_entries 022684 t1 initial_at byte_variable
+# 0226A3 "LDD ,X++": high_score_record.score (offset 3 from the record's start)
+local high_scores_print_entries 0226A3 t1 score_at word_variable
+# X after 0226A3 is at offset 5, high_score_record.icon, read at 0226E7 "LDA ,X++" (the second line is for that
+# instruction's own copy of X, in case the type is lost over the digits' loop and its print_sprite_letter calls)
+local high_scores_print_entries 0226A3 x entry_icon byte_variable
+local high_scores_print_entries 0226E7 t1 face_at byte_variable
+
+# insert_high_score copies words that straddle the record's fields: 07974D "LDX #$49C8" (record 9), 079762 "LDD #$-08,X;
+# STD ,X++" (the record above down one), 07976C "LEAX #$-10,X". All set of X typed, so the loop's head agrees. The
+# pointer is loaded inside, so the callers (name_entry_save, player_join) do not matter.
+local insert_high_score 07974D,079765,07976C,07977B x record_place word_variable
+local insert_high_score 079765 t1 word_place word_variable
+local insert_high_score 07977B t1 word_place_2 word_variable
+# 079776 "LDU #$48F0" (new_high_score: initials, points, player, the head of a record), 079779 "LDD ,U++" three times
+local insert_high_score 079776,079779 u new_entry word_variable
+local insert_high_score 079779 t1 entry_word_place word_variable
+
+# ======== name entry: the initials ========
+# name_entry_edit_initials (one caller, name_entry_type_initials, with U a name_entry_player record): Y = the player's
+# initials (3852 + 3 x player, field name_entry_player.initials, struct name_initials). It is indexed by the initial
+# being edited (A = 0..2) or walked, so each access is one byte at a computed place: Y is typed byte_variable. 022393 "INC A,Y",
+# 022395 "LDB A,Y", 02239D "STB A,Y", 0223C3 "DEC A,Y", 0223C5 "LDB A,Y", 0223CD "STB A,Y", 0223E9 "STB A,Y" (the 'A'
+# put in the next one), 022409 "LDA ,Y+" (printing). The field's own type stays name_initials (name_entry_save reads
+# initial_1..3 through it).
+local name_entry_edit_initials 022393 t1 letter_up_at byte_variable
+local name_entry_edit_initials 0223C3 t1 letter_down_at byte_variable
+local name_entry_edit_initials 022409 t1 letter_at byte_variable
+
+# ======== bonus 1: the balloons' parts ========
+# bonus_1_rise runs on a balloon (4A40 + C0 x player): the step table's callers hand it in X
+param bonus_1_rise x object object.bonus_1
+# 0207A3-0207A9 "LDB <$F1; ASLB; ADDB #$33; STY B,X": the balloon's three part links, bonus_1.flyer (33), middle_part
+# (35), blower (37), by the part's number; Y the object bonus_put_placement placed. One loop, no other way in.
+local bonus_1_put_players 0207A9 t1 part_link object_variable
+
+# ======== bonus 2: moving a player's three objects ========
+# 020A95 "LEAU D,U": D the offset of the word to move, from bonus_2_intro_start's two calls (020A7A D = 000C object.x,
+# 020A83 D = 0016 object.z; the only BSR/LBSR to 6A90), U = 4A40 (player 1's object). Then "#$60,U" (the same field of
+# the partner, object 1) and "#$0840,U" (of object 22, the first of list 1). The field depends on the caller, so it is a
+# word: WORD_VARIABLE(coordinate_at), (+ 0x60u), (+ 0x840u).
+local bonus_2_move_player 020A95 u coordinate_at word_variable
+
+# ======== the objects' clears ========
+# X walks the objects a word at a time. The type has to be on every instruction that sets X, the "STD ,X++" included,
+# or the loop's head loses it (the existing "x object_place" names list exactly those places). After the 0x30 words X is
+# at the NEXT object's start, so:
+#   object_place + 0x59 (read before clearing, X at the object's start) = object.sprites of this object
+#   object_place - 7    (written after clearing, X at the next object)  = object.sprites of the one just cleared,
+#                                                                         0x60 - 7 = 0x59 into it
+#   mem_read8(object_place) = object.flags
+# The clearing store itself (t1 cleared_word) is a block clear. The t1 lines only stop it from
+# inheriting "object" from X and naming a cleared word after the flags, if the loop is left as it is.
+# Callers checked: X is loaded inside each function (4A40, 4F80, 5280, 4D40); clear_child_objects is also reached
+# through 0785FF "LBRA $95DF".
+local clear_objects 07955F,07956B x object_place object
+local clear_objects 07956B t1 cleared_word word_variable
+local clear_enemy_objects 07957F,07958D,07959D x object_place object
+local clear_enemy_objects 07959D t1 cleared_word word_variable
+local clear_list_1_objects 0795AF,0795BD,0795CD x object_place object
+local clear_list_1_objects 0795CD t1 cleared_word word_variable
+local clear_child_objects 0795DF,0795ED,0795FD x object_place object
+local clear_child_objects 0795FD t1 cleared_word_place word_variable
+
+# ======== stage 7's boss: its helpers' links ========
+# 022B87 "LDA ,Y; STU A,X": the record's slot (stage_7_boss_helper_starts: 35, 37, 33, 39) of the boss: the links
+# stage_7_boss.helper_1 / helper_2 / helper_3 / helper_4 (33-3A). One caller (stage_7_boss_entrance).
+local stage_7_boss_put_in 022B89 t1 helper_link object_variable
+# 022F93 "ASLA; ADDA #$33; LDX A,X": the same links by the helper's number. One way in: 022F86 "BSR $6F91" with
+# X the boss (032039 "LBRA $6F91" is another bank's 6F91).
+local stage_7_boss_order_throw 022F96 t1 helper_link object_variable
+
+# ======== story actors ========
+# 03E398 "LEAX #$43,X": the actor's 11 child slots; 03E39B "LDD ,X", 03E39F "STU ,X", 03E3A3 "LEAX #$02,X". One
+# caller (the operations' dispatch), no other way into the loop.
+local story_actor_put_in 03E398,03E3A3 x child_slot story_child_slot
+# 03E422-03E430: the operand's player x C0 + 4A40, "PUSHS D; PULLS X; TST ,X": that player's object (flags). Both the
+# sum and the register it arrives in through the stack are typed.
+local story_actor_play_sound_if_player 03E427 t2 player_object object
+local story_actor_play_sound_if_player 03E42E x player_object object
+
+
+# ======== an animation's records ========
+# A frame: 079B74 "LDA ,U+" (bit 7 clear: a frame; bits 0-3 the sprites less one, 079B7F "ANDB #$0F"; bit 4 the mark,
+# 079B7A "ANDA #$10"), 079B84 / 079BBD "LDA ,U+" its time, 079BD2 "LDU ,U" its list of sprites
+struct animation_frame 04 rom
+field animation_frame 00 sprites u8
+field animation_frame 01 time u8
+field animation_frame 02 list u16 listed_sprite
+
+# An end, told apart by bit 7 of its first byte (079B76 "BMI $9B90"): bit 0 clear (079B98 "ANDA #$01"), the argument is
+# the animation it goes on with (079B9F "LDA ,U+; STA #$05,X"), set, the frame it goes back to (079BA8 "LDA ,U+; STA
+# #$07,X"); then the address of the frame record it reads on from (079BA4 / 079BAD "LDU ,U", 079BAF "LDA ,U+")
+struct animation_end 04 rom
+field animation_end 00 flags u8
+field animation_end 01 argument u8
+field animation_end 02 address u16 animation_frame
+
+# A sprite of a frame's list (write_object_sprites): 079C05 "LDD ,U++" its code (bit 15: flipped), 079C20 "LDB ,U+" its
+# colour (or skipped, 079C24 "LEAU #$01,U"), 079C32 "ORA ,U+" its attributes, 079C3F / 079CF2 "LDx ,U+" its x from the
+# object, 079C50 / 079D72 its y: 6 bytes on every path
+struct listed_sprite 06 rom
+field listed_sprite 00 code u16
+field listed_sprite 02 colour u8
+field listed_sprite 03 attributes u8
+field listed_sprite 04 x s8
+field listed_sprite 05 y s8
+
+# ======== draw_object ========
+# Its only caller is animate_object (0798D8, 0798DB, 0798EA).
+# 079B42 "LDU D,U": the set's table of animations (the word at 6000 + index of the set's bank); 079B6B reads it. The
+# type is not told otherwise: set_index is folded into "BANK_WINDOW + index"
+local draw_object 079B42 u animations animation_table
+# 079B74 "LDA ,U+": the frame's record. Its address before the increment is frame_at (a frame). The register after it,
+# frame_record, is read by both branches: by the end's (079B9F, 079BA8: argument at 1, address at 2) as it is, so it is
+# typed as an end here; the frame's branch copies it first (frame_time_at, 079B84 t1), and that temporary is typed as
+# the frame again (time at 1, then the list at 2). Both paths meet at 079BC2 as a frame's byte 2
+local draw_object 079B74 t1 frame_at animation_frame
+local draw_object 079B74 u frame_record animation_end+1
+local draw_object 079B84 t1 frame_time_at animation_frame+1
+# 079BA4 / 079BAD "LDU ,U": the frame the end leads to (an animation's frame record, in the same bank)
+local draw_object 079BA4,079BAD u frame_record animation_frame
+# 079BD2 "LDU ,U": the frame's list of sprites
+local draw_object 079BD2 u list listed_sprite
+
+# 079D51 "PUSHS U,B,CC" ... 079D5F "PULLS CC,B,U": the list again after the bank of the zoom's steps, between the
+# record's x and its y
+local write_object_sprites 079D5F u list listed_sprite+5
+
+# A zoomed sprite's offsets: 079D10 / 079D90 "LDX $602A" (zoom_steps_address, the word in bank 1D's header: 7DE7,
+# zoom_steps), 079D17 / 079D97 "LDX D,X" (D the zoom less 10, doubled: 0-239, the table's 240 words). The register
+# needs the type: the pointers' pass does not see bank 1D's window from this fixed function, so the table line alone
+# types nothing
+elements zoom_step_value u16 rom
+local write_object_sprites 079D10,079D90 x step_table zoom_step_value
+
+# ======== unused_enemy_run_action_jump ========
+# 07D496 "LDU #$F65F; ASLA", 07D49A "JMP [A,U]": words of the program's data taken as handlers' addresses (the bytes at
+# F65F hold no code). Its only caller is unused_enemy_run_action, which passes unused_object_handlers_ADDRESS (the
+# label is reached only by falling from 07D499)
+elements unused_handler_address u16 rom

@@ -47,7 +47,7 @@ uint16_t print_game_text(uint16_t text_number)
 }
 
 /* Prints the text at U in colour A: an address in the tile RAM, the characters (each a tile, the
-   character less 30), '/' and another address, ' */
+   character less 30), '/' and another address, a hash the end. */
 uint16_t print_text(uint16_t text, uint8_t colour)
 {
 	uint8_t character = 0;
@@ -58,20 +58,20 @@ uint16_t print_text(uint16_t text, uint8_t colour)
 	{
 		place_word_at = text;
 		text = place_word_at + 2u;
-		place = mem_read16(place_word_at);
+		place = PRINTED_TEXT_BYTE_16(place_word_at);
 		for (;;)
 		{
 			character_at = text;
 			text = character_at + 1u;
-			character = mem_read8(character_at);
+			character = PRINTED_TEXT_BYTE(character_at);
 			if (character == 0x23u)
 				return text;
 			if (character == 0x2Fu)
 				break;
-			mem_write8(place - 0x2000u, colour);
+			put_tile_colour(place, colour);
 			written_place = place;
 			place = written_place + 1u;
-			mem_write8(written_place, character - 0x30u);
+			put_tile(written_place, character - 0x30u);
 		}
 	}
 	unreachable();
@@ -88,20 +88,20 @@ uint16_t erase_text(uint16_t text)
 	{
 		place_word_at = text;
 		text = place_word_at + 2u;
-		place = mem_read16(place_word_at);
+		place = PRINTED_TEXT_BYTE_16(place_word_at);
 		for (;;)
 		{
 			character_at = text;
 			text = character_at + 1u;
-			character = mem_read8(character_at);
+			character = PRINTED_TEXT_BYTE(character_at);
 			if (character == 0x23u)
 				return text;
 			if (character == 0x2Fu)
 				break;
-			mem_write8(place - 0x2000u, 0u);
+			put_tile_colour(place, 0u);
 			written_place = place;
 			place = written_place + 1u;
-			mem_write8(written_place, 0x10u);
+			put_tile(written_place, 0x10u);
 		}
 	}
 	unreachable();
@@ -117,15 +117,15 @@ uint16_t print_hex_byte(uint16_t place, uint16_t value)
 	printed_byte = (uint8_t)(value >> 8);
 	saved_printed_byte = printed_byte;
 	digit_tile = hex_digit_tiles[(printed_byte & ~0xFu) >> 4];
-	io_write8(place - 0x2000u, (uint8_t)value);
+	put_tile_colour(place, (uint8_t)value);
 	high_digit_place = place;
 	place = high_digit_place + 1u;
-	io_write8(high_digit_place, digit_tile);
+	put_tile(high_digit_place, digit_tile);
 	digit_tile = hex_digit_tiles[saved_printed_byte & 0xFu];
-	mem_write8(place - 0x2000u, (uint8_t)value);
+	put_tile_colour(place, (uint8_t)value);
 	low_digit_place = place;
 	place = low_digit_place + 1u;
-	mem_write8(low_digit_place, digit_tile);
+	put_tile(low_digit_place, digit_tile);
 	return place;
 }
 

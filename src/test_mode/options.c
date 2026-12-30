@@ -631,8 +631,8 @@ void test_factory_setting_wait(uint16_t *p_menu_line, uint32_t *p_line_chosen)
 void test_premium_start_page(void)
 {
 	uint32_t setting_off = 0, setting_chosen = 0;
-	uint8_t blank_tile = 0, choice = 0, next_page = 0, page_and_line = 0, premium_coins = 0, value = 0;
-	uint16_t clear_to = 0, count = 0, ignored16 = 0, setting = 0, text_and_choice = 0, value_2 = 0;
+	uint8_t choice = 0, next_page = 0, page_and_line = 0, premium_coins = 0, value = 0;
+	uint16_t clear_to = 0, ignored16 = 0, setting = 0, text_and_choice = 0, value_2 = 0;
 	uint8_t choice_or_next_page = 0;
 
 	setting = ADDRESS(&ram.test_premium_start);
@@ -663,15 +663,8 @@ void test_premium_start_page(void)
 		}
 		next_page = 0x13u;
 	}
-	clear_to = 0x22CCu;
-	blank_tile = 0x10u;
-	count = 0x600u;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, blank_tile);
-		clear_to++;
-		count--;
-	}
+	fill_bytes(0x22CCu, 0x10u, 0x600u);
+	clear_to = 0x28CCu;
 	if (next_page != 0x14u)
 	{
 		ram.test_page = next_page;

@@ -139,7 +139,7 @@ void game_start_draw_portraits(uint16_t palette_job)
 			ram.portrait_columns_left = 9u;
 			do
 			{
-				mem_write8(tile - 0x2000u, PORTRAIT_AREA(portrait_area - 0x2u)->colour);
+				put_tile_colour(tile, PORTRAIT_AREA(portrait_area - 0x2u)->colour);
 				tile++;
 				tile_high = tile >> 8;
 				tile_low = (uint8_t)tile;

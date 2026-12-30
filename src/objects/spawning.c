@@ -150,8 +150,8 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 {
 	uint8_t list_number = (uint8_t)*p_list_number;
 	uint32_t slot_found = *p_slot_found;
-	uint8_t fill = 0, fill_2 = 0, slots_left = 0, sprite_place_high = 0;
-	uint16_t clear_place = 0, no_slot_word = 0, words_left = 0;
+	uint8_t slots_left = 0, sprite_place_high = 0;
+	uint16_t no_slot_word = 0;
 	struct object *slot_object = NULL;
 	struct object *saved_slot_object = NULL;
 	uint8_t slots_to_check = 0;
@@ -175,17 +175,7 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
 		kept_sprites = slot_object->sprites;
 		ram.free_slot_sprites = kept_sprites;
 		saved_slot_object = slot_object;
-		fill = 0u;
-		fill_2 = 0u;
-		clear_place = ADDRESS(slot_object);
-		words_left = 0x30u;
-		while (words_left != 0u)
-		{
-			mem_write8(clear_place, fill);
-			mem_write8(clear_place + 1u, fill_2);
-			clear_place += 2u;
-			words_left--;
-		}
+		fill_words(ADDRESS(slot_object), 0u, 0x30u);
 		slot_object = saved_slot_object;
 		restored_sprites = ram.free_slot_sprites;
 		sprite_place_high = (uint8_t)(restored_sprites >> 8);

@@ -32,10 +32,10 @@ void clear_layer_a(void)
 	words_left = 0x400u;
 	do
 	{
-		mem_write16(place + 0x2000u, blank_tiles);
+		put_two_tiles(place + 0x2000u, blank_tiles);
 		cleared_place = place;
 		place = cleared_place + 2u;
-		mem_write16(cleared_place, 0u);
+		put_two_tile_colours(cleared_place + 0x2000u, 0u);
 		remaining_words = words_left - 1u;
 		words_left = remaining_words;
 	} while (remaining_words != 0u);
@@ -52,10 +52,10 @@ void clear_layer_b(void)
 	words_left = 0x400u;
 	do
 	{
-		mem_write16(place + 0x2000u, blank_tiles);
+		put_two_tiles(place + 0x2000u, blank_tiles);
 		cleared_place = place;
 		place = cleared_place + 2u;
-		mem_write16(cleared_place, 0u);
+		put_two_tile_colours(cleared_place + 0x2000u, 0u);
 		remaining_words = words_left - 1u;
 		words_left = remaining_words;
 	} while (remaining_words != 0u);
@@ -79,10 +79,10 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 		row_words_to_go = 0x12u;
 		do
 		{
-			mem_write16(place - 0x2000u, 0u);
+			put_two_tile_colours(place, 0u);
 			written_place = place;
 			place = written_place + 2u;
-			mem_write16(written_place, 0x1010u);
+			put_two_tiles(written_place, 0x1010u);
 			row_words_left = row_words_to_go;
 			row_words_to_go = row_words_left - 1u;
 		} while (row_words_left != 1u);
@@ -97,11 +97,11 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 	do
 	{
 		edge = edge_tiles;
-		mem_write16(place, edge);
-		mem_write16(place + 0x26u, edge);
+		put_two_tiles(place, edge);
+		put_two_tiles(place + 0x26u, edge);
 		edge = colours_place;
-		mem_write16(place - 0x2000u, edge);
-		mem_write16(place - 0x1FDAu, edge);
+		put_two_tile_colours(place, edge);
+		put_two_tile_colours(place + 0x26u, edge);
 		place += 0x40u;
 		edge_rows_left = rows_to_go;
 		rows_to_go = edge_rows_left - 1u;
@@ -130,7 +130,7 @@ void clear_sprites(void)
 		{
 			cleared_place = place;
 			place = cleared_place + 2u;
-			mem_write16(cleared_place, 0u);
+			put_sprite_word(cleared_place, 0u);
 			sprite_words_left = words_left;
 			words_left = sprite_words_left - 1u;
 		} while (sprite_words_left != 1u);

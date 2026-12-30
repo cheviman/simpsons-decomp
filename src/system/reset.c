@@ -14,19 +14,7 @@
 /* Clears the stage's variables (4870-48FF), then the objects and the tile chip's variables. */
 uint16_t reset_for_stage(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, count = 0;
-
-	clear_from = ADDRESS(&ram.stage_variables);
-	clear_to = ADDRESS(&ram.text_colour);
-	ram.stage_variables = 0u;
-	count = 0x8Fu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(ADDRESS(&ram.stage_variables), 0u, 0x90u);
 	return reset_sprites_and_objects();
 }
 
@@ -35,7 +23,7 @@ uint16_t reset_for_stage(void)
    record. */
 uint16_t reset_sprites_and_objects(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, count = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t count = 0, ignored16 = 0, ignored16_2 = 0;
 
 	if (ram.flip_screen != 0u)
 	{
@@ -54,51 +42,12 @@ uint16_t reset_sprites_and_objects(void)
 	ram.sprite_scroll_x_pad = 0u;
 	ram.sprite_scroll_y_pad = 0u;
 	clear_objects(&ignored16, &ignored16_2);
-	clear_from = ADDRESS(&ram.scene_state);
-	clear_to = ADDRESS(&ram.scene_substate);
-	ram.scene_state = 0u;
-	count = 0x1Fu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
-	clear_from = ADDRESS(&ram.object_run_variables);
-	clear_to = 0x1861u;
-	ram.object_run_variables = 0u;
-	count = 0x7Fu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
-	clear_from = ADDRESS(&ram.bonus_2_state_and_timer);
-	clear_to = ADDRESS(&ram.bonus_2_timer);
-	ram.bonus_2_state = 0u;
-	count = 0x1Fu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
+	fill_bytes(ADDRESS(&ram.object_run_variables), 0u, 0x80u);
+	fill_bytes(ADDRESS(&ram.bonus_2_state_and_timer), 0u, 0x20u);
 	clear_objects(&ignored16, &ignored16_2);
-	clear_from = palette_jobs;
-	clear_to = 0x3C01u;
-	io_write8(palette_jobs, 0u);
-	count = 0x1FFu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(palette_jobs, 0u, 0x200u);
+	count = 0u;
 	ram.marge_entry_status = 0u;
 	ram.homer_entry_status = 0u;
 	ram.bart_entry_status = 0u;
@@ -120,30 +69,8 @@ uint16_t reset_for_game(void)
    tile chip's variables. */
 uint16_t reset_for_play(void)
 {
-	uint16_t clear_from = 0, clear_to = 0, count = 0;
-
-	clear_from = ADDRESS(&ram.play_variables);
-	clear_to = ADDRESS(&ram.rank);
-	ram.play_variables = 0u;
-	count = 0x9Fu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
-	clear_from = name_entry_state;
-	clear_to = 0x3841u;
-	io_write8(name_entry_state, 0u);
-	count = 0x2Fu;
-	while (count != 0u)
-	{
-		mem_write8(clear_to, mem_read8(clear_from));
-		clear_from++;
-		clear_to++;
-		count--;
-	}
+	fill_bytes(ADDRESS(&ram.play_variables), 0u, 0xA0u);
+	fill_bytes(name_entry_state, 0u, 0x30u);
 	ram.marge_grab_hints = 0u;
 	ram.homer_grab_hints = 0u;
 	ram.bart_grab_hints = 0u;

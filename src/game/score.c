@@ -59,13 +59,15 @@ void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 /* Puts the initials and score at 48F0 into the high score table at place A, moving the lower ones down. */
 void insert_high_score(uint8_t place)
 {
-	uint16_t new_entry = 0, record_place = 0;
+	uint16_t new_entry = 0;
+	struct word_variable *record_place = NULL;
 	uint8_t moved_place = 0, words_left = 0, words_left_2 = 0;
-	uint16_t moved_word = 0, word_place = 0, entry_word_place = 0, entry_word = 0, word_place_2 = 0;
+	uint16_t moved_word = 0, entry_word = 0;
+	struct word_variable *word_place = NULL, *entry_word_place = NULL, *word_place_2 = NULL;
 
 	ram.new_high_score_place = place;
 	ram.high_score_moved_place = 9u;
-	record_place = ADDRESS(&ram.high_scores) + 0x48u;
+	record_place = WORD_VARIABLE(ADDRESS(&ram.high_scores) + 0x48u);
 	while (ram.new_high_score_place != ram.high_score_moved_place)
 	{
 		moved_place = ram.high_score_moved_place - 1u;
@@ -75,25 +77,25 @@ void insert_high_score(uint8_t place)
 		ram.high_score_words_left = 4u;
 		do
 		{
-			moved_word = mem_read16(record_place - 8u);
+			moved_word = AFTER(record_place, -4)->value;
 			word_place = record_place;
-			record_place = word_place + 2u;
-			mem_write16(word_place, moved_word);
+			record_place = AFTER(word_place, 1);
+			word_place->value = moved_word;
 			words_left = ram.high_score_words_left;
 			ram.high_score_words_left = words_left - 1u;
 		} while (words_left != 1u);
-		record_place -= 0x10u;
+		record_place = AFTER(record_place, -8);
 	}
 	ram.high_score_words_left = 3u;
 	new_entry = ADDRESS(&ram.new_high_score);
 	do
 	{
-		entry_word_place = new_entry;
-		new_entry = entry_word_place + 2u;
-		entry_word = mem_read16(entry_word_place);
+		entry_word_place = WORD_VARIABLE(new_entry);
+		new_entry = ADDRESS(entry_word_place) + 2u;
+		entry_word = entry_word_place->value;
 		word_place_2 = record_place;
-		record_place = word_place_2 + 2u;
-		mem_write16(word_place_2, entry_word);
+		record_place = AFTER(word_place_2, 1);
+		word_place_2->value = entry_word;
 		words_left_2 = ram.high_score_words_left;
 		ram.high_score_words_left = words_left_2 - 1u;
 	} while (words_left_2 != 1u);

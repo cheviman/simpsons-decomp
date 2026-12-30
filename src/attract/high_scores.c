@@ -177,12 +177,15 @@ void high_scores_end(void)
 void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 {
 	uint8_t icon_frame = 0, tens = 0;
-	uint16_t entry_icon = 0, icons = 0, letter_and_colour = 0;
+	uint16_t icons = 0, letter_and_colour = 0;
+	struct byte_variable *entry_icon = NULL;
 	struct sprite_entry *sprite = NULL;
 	uint8_t kept_icon = 0;
 	uint16_t saved_entry = 0, saved_sprite = 0, kept_digits = 0;
 	uint8_t place_tens = 0, initials_to_print = 0, digits_left = 0, entries_left = 0;
-	uint16_t place_tens_x = 0, x_after_tens = 0, initial_at = 0, initial_x = 0, x_after_initial = 0, score_at = 0, digits_shifted = 0, digit_x = 0, x_after_digit = 0, entry_y = 0, next_entry_y = 0;
+	uint16_t place_tens_x = 0, x_after_tens = 0, initial_x = 0, x_after_initial = 0, digits_shifted = 0, digit_x = 0, x_after_digit = 0, entry_y = 0, next_entry_y = 0;
+	struct byte_variable *initial_at = NULL;
+	struct word_variable *score_at = NULL;
 
 	sprite = SPRITE_ENTRY(0x2000u);
 	ram.table_place = first_place;
@@ -208,9 +211,9 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		ram.sprite_text_x = 0xB8u;
 		do
 		{
-			initial_at = entry;
-			entry = initial_at + 1u;
-			letter_and_colour = mem_read8(initial_at) << 8;
+			initial_at = BYTE_VARIABLE(entry);
+			entry = ADDRESS(initial_at) + 1u;
+			letter_and_colour = initial_at->value << 8;
 			sprite = print_sprite_letter(sprite, letter_and_colour);
 			initial_x = ram.sprite_text_x;
 			x_after_initial = initial_x + 0x10u;
@@ -220,9 +223,9 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 		} while (initials_to_print != 1u);
 		ram.sprite_text_x = 0xE0u;
 		ram.table_characters_left = 4u;
-		score_at = entry;
-		entry_icon = score_at + 2u;
-		kept_digits = mem_read16(score_at);
+		score_at = WORD_VARIABLE(entry);
+		entry_icon = BYTE_VARIABLE(ADDRESS(score_at) + 2u);
+		kept_digits = score_at->value;
 		ram.table_digit_shown = 0u;
 		do
 		{
@@ -241,7 +244,7 @@ void high_scores_print_entries(uint16_t entry, uint8_t first_place)
 			ram.table_characters_left = digits_left - 1u;
 		} while (digits_left != 1u);
 		ram.sprite_text_x = 0x128u;
-		kept_icon = mem_read8(entry_icon);
+		kept_icon = entry_icon->value;
 		icons = high_score_icons_ADDRESS;
 		saved_sprite = ADDRESS(sprite);
 		icon_frame = (uint8_t)((saved_sprite >> 3) + (uint8_t)ram.frame_count) >> 4;

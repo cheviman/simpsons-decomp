@@ -78,10 +78,10 @@ void blank_absent_player(uint16_t player_and_blank)
 		tile = saved_tile_or_colour;
 		do
 		{
-			mem_write8(place - 0x2000u, colour);
+			put_tile_colour(place, colour);
 			tile_place = place;
 			place = tile_place + 1u;
-			mem_write8(tile_place, tile);
+			put_tile(tile_place, tile);
 			columns_left = ram.blank_columns_left;
 			ram.blank_columns_left = columns_left - 1u;
 		} while (columns_left != 1u);

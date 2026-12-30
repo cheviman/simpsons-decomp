@@ -400,11 +400,10 @@ void bear_stir(struct object *object)
 /* Breaks out of its cage: the parts shake, then fly; its tiles are cleared */
 struct object *bear_break_out(struct object *object)
 {
-	uint8_t animation_number = 0, control = 0, fill = 0, parts_phase = 0, wait_left = 0;
-	uint16_t cell_place = 0, command = 0, count = 0, ignored16 = 0, row_start = 0, state_wait = 0;
-	struct floor_cell *floor_row = NULL;
+	uint8_t animation_number = 0, control = 0, parts_phase = 0, wait_left = 0;
+	uint16_t cell_place = 0, command = 0, ignored16 = 0, row_start = 0, state_wait = 0;
 	uint8_t saved_place_low = 0, saved_place_high = 0;
-	uint16_t floor_row_2 = 0;
+	uint16_t floor_row = 0;
 	struct object *saved_bear = NULL;
 	uint8_t wait = 0;
 	uint16_t bear_y = 0, lowered_y = 0;
@@ -442,16 +441,8 @@ struct object *bear_break_out(struct object *object)
 	saved_place_low = (uint8_t)cell_place;
 	row_start = (saved_place_high << 8) | (saved_place_low & io_read8(0xC0u));
 	saved_bear = object;
-	floor_row_2 = row_start;
-	floor_row = FLOOR_CELL(floor_row_2);
-	count = 0x100u;
-	fill = 0u;
-	while (count != 0u)
-	{
-		floor_row->value = fill;
-		floor_row = FLOOR_CELL(ADDRESS(floor_row) + 1u);
-		count--;
-	}
+	floor_row = row_start;
+	fill_bytes(floor_row, 0u, 0x100u);
 	object = saved_bear;
 	control = ram.board_control & ~3u;
 	ram.board_control = control;

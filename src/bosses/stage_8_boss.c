@@ -19,7 +19,7 @@ void stage_8_boss_run(struct object *boss, struct object *enemy_handlers)
 	uint16_t random = 0, seed = 0, states = 0;
 
 	seed = ADDRESS(boss) + 0x38u;
-	random = stage_8_boss_next_random(seed);
+	random = stage_8_boss_next_random(WORD_VARIABLE(seed));
 	random_or_vitality = (uint8_t)random;
 	if (boss->stage_8_boss.phases_left != 0u)
 	{
@@ -1472,7 +1472,7 @@ void stage_8_boss_reel(struct object *boss, struct object *hitter)
 	}
 	boss->stage_8_boss.count++;
 	players = ram.player_count;
-	if (boss->stage_8_boss.count <= mem_read8(stage_8_boss_hit_limits_address[0] + (int8_t)players))
+	if (boss->stage_8_boss.count <= tile_colour_at(stage_8_boss_hit_limits_address[0] + (int8_t)players + 0x2000u))
 	{
 		stage_8_boss_resume(boss, hitter);
 		return;
@@ -1626,7 +1626,7 @@ struct object *stage_8_boss_bomb_throw(struct object *bomb)
 		bomb->stage_8_boss_bomb.phase++;
 		leftover_y = ADDRESS(&ram.stage_8_boss_bomb_random);
 		seed = ADDRESS(&ram.stage_8_boss_bomb_random);
-		stage_8_boss_next_random(seed);
+		stage_8_boss_next_random(WORD_VARIABLE(seed));
 		return target_player;
 	}
 	command = 0x301u;
@@ -1634,7 +1634,7 @@ struct object *stage_8_boss_bomb_throw(struct object *bomb)
 	bomb->stage_8_boss_bomb.phase++;
 	leftover_y = ADDRESS(&ram.stage_8_boss_bomb_random);
 	seed = ADDRESS(&ram.stage_8_boss_bomb_random);
-	stage_8_boss_next_random(seed);
+	stage_8_boss_next_random(WORD_VARIABLE(seed));
 	return target_player;
 }
 
@@ -1703,7 +1703,7 @@ uint16_t stage_8_boss_bomb_fly(struct object *bomb)
 		return bomb_height;
 	}
 	object = OBJECT(ADDRESS(&ram.stage_8_boss_bomb_random));
-	stage_8_boss_next_random(ADDRESS(object));
+	stage_8_boss_next_random(WORD_VARIABLE(ADDRESS(object)));
 	if ((int8_t)(ram.stage_8_boss_bomb_random >> 8) >= 0)
 	{
 		stage_8_boss_bomb_explode(bomb);
@@ -1793,15 +1793,15 @@ struct object *stage_8_boss_throw_bombs(struct object *boss, uint8_t bomb_count)
 }
 
 /* Steps the random number Y points at: times 5 plus 3711. */
-uint16_t stage_8_boss_next_random(uint16_t seed)
+uint16_t stage_8_boss_next_random(struct word_variable *seed)
 {
 	uint16_t previous = 0;
 	uint16_t old_value = 0;
 
-	previous = mem_read16(seed);
+	previous = seed->value;
 	old_value = previous;
-	previous = previous + mem_read16(seed) + mem_read16(seed) + mem_read16(seed) + old_value + 0x3711u;
-	mem_write16(seed, previous);
+	previous = previous + seed->value + seed->value + seed->value + old_value + 0x3711u;
+	seed->value = previous;
 	return previous;
 }
 

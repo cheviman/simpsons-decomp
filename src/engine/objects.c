@@ -15,11 +15,12 @@
 void clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 {
 	uint8_t blank_high = 0, blank_low = 0;
-	uint16_t object_place = 0, sprite_place = 0;
+	uint16_t sprite_place = 0;
+	struct object *object_place = NULL;
 	uint8_t words_left = 0;
-	uint16_t cleared_word = 0;
+	struct word_variable *cleared_word = NULL;
 
-	object_place = ADDRESS(OBJECT_NUMBER(0));
+	object_place = OBJECT_NUMBER(0);
 	sprite_place = 0x2000u;
 	do
 	{
@@ -28,16 +29,16 @@ void clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 		blank_high = 0u;
 		do
 		{
-			cleared_word = object_place;
-			object_place = cleared_word + 2u;
-			mem_write16(cleared_word, blank_high << 8);
+			cleared_word = WORD_VARIABLE(ADDRESS(object_place));
+			object_place = OBJECT(ADDRESS(cleared_word) + 2u);
+			cleared_word->value = blank_high << 8;
 			words_left = ram.cleared_words_left;
 			ram.cleared_words_left = words_left - 1u;
 		} while (words_left != 1u);
-		mem_write16(object_place - 7u, sprite_place);
+		AFTER(object_place, -1)->sprites = sprite_place;
 		sprite_place += 0x80u;
-	} while (object_place != 0x56A0u);
-	*p_object_place = object_place;
+	} while (ADDRESS(object_place) != 0x56A0u);
+	*p_object_place = ADDRESS(object_place);
 	*p_sprite_place = sprite_place;
 }
 
@@ -46,33 +47,33 @@ void clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 void clear_enemy_objects(void)
 {
 	uint8_t blank_high = 0, blank_low = 0;
-	uint16_t object_place = 0;
-	uint16_t saved_sprites = 0;
+	struct object *object_place = NULL;
+	struct sprite_entry *saved_sprites = NULL;
 	uint8_t words_left = 0, objects_left = 0;
-	uint16_t cleared_word = 0;
+	struct word_variable *cleared_word = NULL;
 
-	object_place = ADDRESS(OBJECT_NUMBER(14));
+	object_place = OBJECT_NUMBER(14);
 	ram.cleared_objects_left = 8u;
 	do
 	{
-		if (mem_read8(object_place) != 1u)
+		if (object_place->flags != 1u)
 		{
 			ram.cleared_object_words_left = 0x30u;
-			saved_sprites = mem_read16(object_place + 0x59u);
+			saved_sprites = SPRITE_ENTRY(object_place->sprites);
 			blank_low = 0u;
 			blank_high = 0u;
 			do
 			{
-				cleared_word = object_place;
-				object_place = cleared_word + 2u;
-				mem_write16(cleared_word, blank_high << 8);
+				cleared_word = WORD_VARIABLE(ADDRESS(object_place));
+				object_place = OBJECT(ADDRESS(cleared_word) + 2u);
+				cleared_word->value = blank_high << 8;
 				words_left = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = words_left - 1u;
 			} while (words_left != 1u);
-			mem_write16(object_place - 7u, saved_sprites);
+			AFTER(object_place, -1)->sprites = ADDRESS(saved_sprites);
 		}
 		else
-			object_place += 0x60u;
+			object_place = AFTER(object_place, 1);
 		objects_left = ram.cleared_objects_left;
 		ram.cleared_objects_left = objects_left - 1u;
 	} while (objects_left != 1u);
@@ -83,33 +84,33 @@ void clear_enemy_objects(void)
 void clear_list_1_objects(void)
 {
 	uint8_t blank_high = 0, blank_low = 0;
-	uint16_t object_place = 0;
-	uint16_t saved_sprites = 0;
+	struct object *object_place = NULL;
+	struct sprite_entry *saved_sprites = NULL;
 	uint8_t words_left = 0, objects_left = 0;
-	uint16_t cleared_word = 0;
+	struct word_variable *cleared_word = NULL;
 
-	object_place = ADDRESS(OBJECT_NUMBER(22));
+	object_place = OBJECT_NUMBER(22);
 	ram.cleared_objects_left = 0xAu;
 	do
 	{
-		if (mem_read8(object_place) != 1u)
+		if (object_place->flags != 1u)
 		{
 			ram.cleared_object_words_left = 0x30u;
-			saved_sprites = mem_read16(object_place + 0x59u);
+			saved_sprites = SPRITE_ENTRY(object_place->sprites);
 			blank_low = 0u;
 			blank_high = 0u;
 			do
 			{
-				cleared_word = object_place;
-				object_place = cleared_word + 2u;
-				mem_write16(cleared_word, blank_high << 8);
+				cleared_word = WORD_VARIABLE(ADDRESS(object_place));
+				object_place = OBJECT(ADDRESS(cleared_word) + 2u);
+				cleared_word->value = blank_high << 8;
 				words_left = ram.cleared_object_words_left;
 				ram.cleared_object_words_left = words_left - 1u;
 			} while (words_left != 1u);
-			mem_write16(object_place - 7u, saved_sprites);
+			AFTER(object_place, -1)->sprites = ADDRESS(saved_sprites);
 		}
 		else
-			object_place += 0x60u;
+			object_place = AFTER(object_place, 1);
 		objects_left = ram.cleared_objects_left;
 		ram.cleared_objects_left = objects_left - 1u;
 	} while (objects_left != 1u);

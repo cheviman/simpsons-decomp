@@ -1224,8 +1224,7 @@ def check_layout(orders, folder, report):
             got = layouts[big].size_of(Type("struct", name=struct))
             if got != size:
                 report("ram.h", f"struct {struct}", struct, f"size 0x{got:X}, symbols.txt says 0x{size:X} ({order})")
-            # (the program's records run backwards on every host: the runtime turns their bytes)
-            reverse = rom or not big
+            reverse = not big
             for path, leaf in fields.items():
                 view, _, name = path.rpartition(".")
                 if view:
