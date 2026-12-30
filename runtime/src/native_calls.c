@@ -17,7 +17,7 @@
  */
 #include "game.h"
 
-#include "game/data.h"
+#include "game/pictures.h"
 
 /* ---- the memories ---- */
 
@@ -68,6 +68,30 @@ void add_rom_bytes(uint16_t start, uint16_t count)
 				ram.rom_sum = (uint16_t)DATA16(k_chips[chip].good_sum);
 }
 
+#define TILE_BYTES          32u
+#define CELL_BYTES          128u
+
+/* A byte of the arcade's tiles: a row of one is four, each a bit of its eight colours, the leftmost in the top one */
+static uint8_t tile_picture_byte(uint32_t place)
+{
+	const uint32_t row = picture_tile(place / TILE_BYTES)[place / 4u % TILE_SIDE] >> (place & 3u);
+	uint8_t byte = 0;
+
+	for (uint32_t column = 0; column < TILE_SIDE; column++)
+		byte = (uint8_t)(byte << 1 | (row >> (4u * column) & 1u));
+	return byte;
+}
+
+/* A byte of its sprites' cells: a row of one is eight, two colours each, the left one the high nibble, the bytes of each
+   pair the other way round */
+static uint8_t cell_picture_byte(uint32_t place)
+{
+	const uint64_t row = picture_cell(place / CELL_BYTES)[place / 8u % CELL_SIDE];
+	const uint32_t two = (uint32_t)(row >> (8u * ((place & 7u) ^ 1u))) & 0xFFu;
+
+	return (uint8_t)(two << 4 | two >> 4);
+}
+
 #define TILE_PAGES_AT_ONCE  0x40u
 #define TILE_PAGE_BYTES     0x2000u
 
@@ -87,7 +111,7 @@ void test_sum_tile_rom(uint16_t *p_sum, uint16_t *p_output_and_rom_byte)
 
 		for (uint32_t offset = 0; offset < TILE_PAGE_BYTES; offset += 4u)
 		{
-			byte = game_tiles[(start | ((first + offset) & (TILE_PAGE_BYTES - 1u))) & (GAME_TILES_SIZE - 1u)];
+			byte = tile_picture_byte(start | ((first + offset) & (TILE_PAGE_BYTES - 1u)));
 			sum += byte;
 		}
 		ram.tile_rom_page++;
@@ -109,9 +133,9 @@ uint16_t test_sum_sprite_rom(uint16_t sum)
 
 	for (uint32_t left = SPRITE_READS; left != 0u; left--)
 	{
-		const uint32_t pair = place << 1 & (GAME_SPRITES_SIZE - 1u);
+		const uint32_t pair = place << 1;
 
-		sum = (uint16_t)(sum + game_sprites[pair] + game_sprites[pair + 1u]);
+		sum = (uint16_t)(sum + cell_picture_byte(pair) + cell_picture_byte(pair + 1u));
 		place = (place + 4u) & 0xFFFFFFu;
 	}
 	ram.sprite_rom_address_low = (uint16_t)place;

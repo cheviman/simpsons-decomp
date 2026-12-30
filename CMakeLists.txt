@@ -42,23 +42,28 @@ endfunction()
 
 # ---- what the game and the tools share ----
 
-# The regions of the ROM set (game/data.h): the game's tiles and sprites, which its assets fill, among them
-add_library(simpsons_data STATIC runtime/src/game_data.c)
+# The regions of the ROM set (game/data.h), for the reference and the tools: the game links with none
+add_library(simpsons_data STATIC EXCLUDE_FROM_ALL runtime/src/game_data.c)
 target_include_directories(simpsons_data PUBLIC runtime/include)
 
 # zlib's inflate (the ROM set's .zip, the assets' PNG files)
 add_library(simpsons_inflate STATIC runtime/src/inflate.c)
 target_include_directories(simpsons_inflate PUBLIC runtime/src)
 
-# The game's assets (runtime/src/assets.c, png.c, game/assets.h): the ROM set's bytes back from the files
-# tools/extract_assets.py writes (kref --assets-check)
+# The game's tiles and sprites' cells, by the sheets of the assets (runtime/src/pictures.c, game/pictures.h)
+add_library(simpsons_pictures STATIC runtime/src/pictures.c)
+target_include_directories(simpsons_pictures PUBLIC runtime/include)
+
+# The game's assets (runtime/src/assets.c, png.c, game/assets.h), each file as it is; and, for the tools, the ROM set's
+# bytes back from the files tools/extract_assets.py writes (kref --assets-check)
 add_library(simpsons_assets STATIC runtime/src/assets.c runtime/src/png.c runtime/src/music.c)
-target_link_libraries(simpsons_assets PUBLIC simpsons_data simpsons_inflate)
+target_include_directories(simpsons_assets PUBLIC runtime/include)
+target_link_libraries(simpsons_assets PUBLIC simpsons_pictures simpsons_inflate)
 
 # The game's screen (runtime/src/screen.c, game/screen.h, docs/native_video.md): its three layers of tiles, its sprites and
 # its colours into a picture, the arcade's pixel for pixel (kref --video-check)
 add_library(simpsons_screen STATIC runtime/src/screen.c)
-target_link_libraries(simpsons_screen PUBLIC simpsons_data)
+target_link_libraries(simpsons_screen PUBLIC simpsons_pictures)
 
 # The hash of the state a frame leaves (game/state.h): the game's and the reference's are made by the same function
 add_library(simpsons_state STATIC runtime/src/state.c)

@@ -1,6 +1,6 @@
 /**
  *    Name:        assets.c
- *    Description: the game's assets loaded back into the board's memories (game/assets.h)
+ *    Description: the game's assets, each file loaded as it is, and for the tools as the board's memories (game/assets.h)
  *    Version:     0.1.0
  *    Created:     06-11-2026
  *    Modified:    06-11-2026
@@ -32,6 +32,7 @@
 #include "game/assets.h"
 
 #include "game/data.h"
+#include "game/pictures.h"
 #include "music.h"
 #include "png.h"
 
@@ -277,9 +278,9 @@ static int give(const game_assets_memory *into, game_assets_region region, uint3
 		return fail("a piece past the %s region's end (%X)", REGIONS[region].name, (unsigned)place);
 	if ((region == GAME_ASSETS_PROGRAM || region == GAME_ASSETS_SOUND) && !keep(&g_kept[region], place, data, length))
 		return 0;
-	if (into[region].memory)
+	if (into && into[region].memory)
 		memcpy(into[region].memory + place, data, length);
-	if (into[region].given)
+	if (into && into[region].given)
 		memset(into[region].given + place, 1, length);
 	return 1;
 }
@@ -452,10 +453,13 @@ static void sprite_bytes(const png_image *image, uint32_t left, uint32_t top, ui
 				<< SPRITE_ROW[x][1]);
 }
 
-/* The sheets 'sub'/'sub'.txt lists ("NAME CODE ..."): each sheet's cells into the region, 'columns' a row */
+/* The sheets 'sub'/'sub'.txt lists ("NAME CODE ..."), 'columns' cells a row: each kept as it is (game/pictures.h), and,
+   for the tools that ask for the region, its cells' bytes as the arcade's chips have them */
 static int read_sheets(const char *folder, const char *sub, game_assets_region region, uint32_t size,
 	uint32_t columns, uint32_t cell_bytes, const game_assets_memory *into)
 {
+	static uint16_t numbers[TILE_NUMBERS > CELL_NUMBERS ? TILE_NUMBERS : CELL_NUMBERS];
+	const bool as_chips = into && (into[region].memory || into[region].given);
 	char path[1024], *text, *cursor, *line;
 	const uint32_t codes = (uint32_t)(REGIONS[region].size / cell_bytes);
 	int ok = 1;
@@ -491,14 +495,24 @@ static int read_sheets(const char *folder, const char *sub, game_assets_region r
 				ok = fail("%s/%s.png is smaller than its codes", sub, sheet);
 			else
 			{
-				if (size == 8)
-					tile_bytes(&image, left, top, bytes);
-				else
-					sprite_bytes(&image, left, top, bytes);
-				ok = give(into, region, code * cell_bytes, bytes, cell_bytes);
+				if (cell < sizeof(numbers) / sizeof(numbers[0]))
+					numbers[cell] = (uint16_t)code;
+				if (as_chips)
+				{
+					if (size == 8)
+						tile_bytes(&image, left, top, bytes);
+					else
+						sprite_bytes(&image, left, top, bytes);
+					ok = give(into, region, code * cell_bytes, bytes, cell_bytes);
+				}
 			}
 			cell++;
 		}
+		if (ok && (image.width != columns * size || cell > sizeof(numbers) / sizeof(numbers[0])))
+			ok = fail("%s/%s.png is not %u cells wide", sub, sheet, (unsigned)columns);
+		if (ok && (problem = pictures_add_sheet(size == 8 ? PICTURE_TILES : PICTURE_CELLS, image.pixels, image.width,
+				image.height, numbers, cell)) != NULL)
+			ok = fail("%s/%s.png %s", sub, sheet, problem);
 		png_free(&image);
 	}
 	free(text);
@@ -1462,7 +1476,14 @@ static int read_sound_data(const char *folder, const game_assets_memory *into)
 	return ok;
 }
 
-/* ---- the factory EEPROM: eeprom.txt, u8 lines in hex ('#' a comment) ---- */
+/* ---- the factory settings: eeprom.txt, u8 lines in hex ('#' a comment) ---- */
+
+static uint8_t g_factory_settings[GAME_EEPROM_SIZE];
+
+const uint8_t *game_assets_factory_settings(void)
+{
+	return g_factory_settings;
+}
 
 static int read_eeprom(const char *folder, const game_assets_memory *into)
 {
@@ -1494,6 +1515,8 @@ static int read_eeprom(const char *folder, const game_assets_memory *into)
 	free(text);
 	if (ok && count != GAME_EEPROM_SIZE)
 		ok = fail("eeprom.txt gives %u bytes, the EEPROM has %d", (unsigned)count, GAME_EEPROM_SIZE);
+	if (ok)
+		memcpy(g_factory_settings, data, count);
 	return ok && give(into, GAME_ASSETS_EEPROM, 0, data, count);
 }
 
@@ -1502,20 +1525,14 @@ static int read_eeprom(const char *folder, const game_assets_memory *into)
 const char *game_assets_load_into(const char *folder, const game_assets_memory into[GAME_ASSETS_REGIONS])
 {
 	g_problem[0] = 0;
-	for (int region = 0; region < GAME_ASSETS_REGIONS; region++)
+	for (int region = 0; into && region < GAME_ASSETS_REGIONS; region++)
 	{
-		if (!into[region].memory)
-		{
-			/* (the programs' data and the samples may be kept as pieces only: game_assets_program_at,
-			   game_assets_sound_at, game_assets_sample_at) */
-			if (region != GAME_ASSETS_PROGRAM && region != GAME_ASSETS_SOUND && region != GAME_ASSETS_SAMPLES)
-				return "a region has no memory to load into";
-			continue;
-		}
-		memset(into[region].memory, 0, REGIONS[region].size);
+		if (into[region].memory)
+			memset(into[region].memory, 0, REGIONS[region].size);
 		if (into[region].given)
 			memset(into[region].given, 0, REGIONS[region].size);
 	}
+	pictures_forget();
 	forget_kept(&g_kept[GAME_ASSETS_PROGRAM]);
 	forget_kept(&g_kept[GAME_ASSETS_SOUND]);
 	forget_sound();
@@ -1530,9 +1547,5 @@ const char *game_assets_load_into(const char *folder, const game_assets_memory i
 
 const char *game_assets_load(const char *folder)
 {
-	const game_assets_memory into[GAME_ASSETS_REGIONS] = {
-		{ game_program, NULL }, { game_sound, NULL }, { game_tiles, NULL }, { game_sprites, NULL },
-		{ game_samples, NULL }, { game_eeprom, NULL } };
-
-	return game_assets_load_into(folder, into);
+	return game_assets_load_into(folder, NULL);
 }

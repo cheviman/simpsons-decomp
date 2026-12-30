@@ -40,11 +40,9 @@ typedef enum
 	GAME_ASSETS_REGIONS
 } game_assets_region;
 
-/* Where a region's bytes go: 'memory', the region's size (game_assets_size), and 'given', the same size or
-   NULL: a 1 at every byte an asset gives. The programs' data (GAME_ASSETS_PROGRAM, GAME_ASSETS_SOUND) and the samples
-   (GAME_ASSETS_SAMPLES) may have no memory: the game keeps them as their pieces only (game_assets_program_at,
-   game_assets_sound_at, game_assets_sample_at), never in an image of the ROM's regions; the tools that check the assets
-   against the ROM set ask for the regions */
+/* Where a region's bytes go, for the tools that check the assets against the ROM set: 'memory', the region's size
+   (game_assets_size), and 'given', the same size: a 1 at every byte an asset gives. Either may be NULL. The game asks for
+   no region */
 typedef struct
 {
 	uint8_t *memory;
@@ -55,11 +53,12 @@ typedef struct
 size_t game_assets_size(game_assets_region region);
 const char *game_assets_name(game_assets_region region);
 
-/* The assets under 'folder' (assets/) into 'into' (each region cleared first): NULL, or what is wrong */
+/* The assets under 'folder' (assets/), each file kept as it is: the sheets (game/pictures.h), the programs' data, the
+   samples and the factory settings (below). With 'into', not NULL, also as the board's memories (each region cleared
+   first): NULL, or what is wrong */
 const char *game_assets_load_into(const char *folder, const game_assets_memory into[GAME_ASSETS_REGIONS]);
 
-/* The same into game/data.h's regions (game_program, game_sound, game_tiles, game_sprites, game_samples,
-   game_eeprom) */
+/* The same with no region: what the game does */
 const char *game_assets_load(const char *folder);
 
 /* The programs' data the last load gave, by the place a program knows it by (its region's offset: the 053248's
@@ -71,6 +70,9 @@ const uint8_t *game_assets_sound_at(uint32_t place);
 /* The sample whose WAV begins at a place of the samples' region (samples.txt's): its levels, signed, and how many;
    NULL: none begins there */
 const int8_t *game_assets_sample_at(uint32_t place, uint32_t *count);
+
+/* The settings as the game leaves the factory (eeprom.txt), 80 bytes */
+const uint8_t *game_assets_factory_settings(void);
 
 /* How long a pass of the sound program lasts, in ns, while the song with its header at a place plays (the tempo events
    of its MIDI file, averaged over the song); 0: the file has none, or there is no such song */

@@ -15,7 +15,6 @@
 #include "game/game.h"
 
 #include "game/assets.h"
-#include "game/data.h"
 #include "game/native_sound.h"
 #include "game/support.h"
 #include "game_sound.h"
@@ -69,11 +68,7 @@ void game_make_frame(void)
 
 const char *game_load(const char *folder)
 {
-	/* (the programs' data and the samples as their pieces only, by the places they are known by: no image of the ROM) */
-	const game_assets_memory into[GAME_ASSETS_REGIONS] = {
-		{ NULL, NULL }, { NULL, NULL }, { game_tiles, NULL }, { game_sprites, NULL }, { NULL, NULL },
-		{ game_eeprom, NULL } };
-	const char *problem = game_assets_load_into(folder, into);
+	const char *problem = game_assets_load(folder);
 
 	return problem ? problem : native_sound_load();
 }

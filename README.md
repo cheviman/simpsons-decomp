@@ -89,6 +89,9 @@ board's place, are items of their own, and have not been compiled yet:
       that points at it, an object kind's animations by what they show), none by its place; and the same assets
       whether or not the reference's runs are at hand
 - [x] The assets loaded back in C byte for byte (`kref --assets-check`), the factory EEPROM among them
+- [ ] The game's pictures drawn from the assets' sheets, each loaded on its own, with no image of the graphics chips: the
+      65,536 tiles and cells of the 185 sheets the same as the ROM set's, and the pictures the same pixel for pixel, run in
+      Python; not compiled yet
 - [x] Both programs' data read by name by the decompiled C, from the assets' pieces: the game builds no image of the
       ROM's regions, and neither program's C reads its data through an address of the ROM (`tools/noise_report.py`,
       `rom_reads` 0); an address a program keeps in its state (a pointer into its data) is found among the pieces by
@@ -359,7 +362,7 @@ runtime/                  what the game runs on: its screen (screen.c), its memo
                           what only looked after the arcade (native_calls.c), the hash of its state (state.c), the sound
                           engine (native_sound.c, sound_bank.c, sound_sequencer.c, sound_scripts.c, sound_synth.c,
                           sound_mixer.c; game_sound.c joins it to the program's commands), the assets (assets.c, png.c,
-                          music.c) and the game as the ports run it (game.c). What only the tools use: the arcade's board
+                          music.c; pictures.c has the sheets) and the game as the ports run it (game.c). What only the tools use: the arcade's board
                           in C (machine.c, and board_video.c, its video in the screen's terms), the arcade's sound board
                           emulated (sound_board.c, sound_cpu.c, ym2151.c, k053260.c, and sound.c, the board as the
                           reference's Z80 sees it), the ROM set's reader (rom_set.c, inflate.c), the scripts (script.c)
@@ -642,12 +645,13 @@ the global, the fields at once, the parts changed in place and the memory routin
 - **Game code.** The 053248 machine code is decompiled to C (`src/`), so the game runs
   natively with no CPU emulation. `runtime/src/game_program.c` runs it by frames: the program takes no time, and the
   next frame comes where it has nothing left to do, as on a board fast enough never to lag.
-- **Data.** The game loads its assets (`runtime/src/assets.c`, `png.c`, `music.c`): the sheets as tiles and
-  cells of pixels, the samples and the songs for the sound engine, the factory settings, and the programs' data, piece by
-  piece, by the places the programs know them by. The tables the C reads by name are copies the loader makes, each
-  element in the host's byte order (`src/table.c`); an address a program keeps in its
-  variables is found among the pieces by the bank the program chose; a read of a byte only the original's code
-  holds stops the game. It opens no ROM.
+- **Data.** The game loads its assets (`runtime/src/assets.c`, `png.c`, `music.c`), each file as it is, and never puts the
+  ROM's regions together again: the sheets of tiles and of sprites' cells, each on its own (`runtime/src/pictures.c`), the
+  samples and the songs for the sound engine, the factory settings, and the programs' data, piece by piece. The numbers the
+  original keeps in its state and in its maps (a tile's, a cell's, the address of a piece of data) are names for those, and
+  an index says which sheet or piece each is in. The tables the C reads by name are copies the loader makes, each
+  element in the host's byte order (`src/table.c`); a read of a byte only the original's code holds stops the game. It
+  opens no ROM.
 - **Video.** A screen of the game's own (`runtime/include/game/screen.h`): three layers of tiles, up to 256 sprites and
   2048 colours, as plain values, and `runtime/src/screen.c`, which draws them into a picture of 320 x 224, in integers.
   [docs/native_video.md](docs/native_video.md) has the design, what was compared, and what was not. The arcade's video

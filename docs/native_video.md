@@ -36,7 +36,11 @@ A port (`ports/`) sees `game/game.h` and three plain structures: the picture (`g
   mirrored, a depth against the layers and an order among the sprites. The last of a sprite's 16 colours can be a shadow.
 - 2048 colours of 15 bits.
 
-`screen_draw` (`runtime/src/screen.c`) makes a picture of 320 x 224 from it and from the assets' tiles and cells, and from
+The tiles and the cells are the assets' sheets (`runtime/include/game/pictures.h`), each loaded on its own, a row of a tile
+or of a cell a number with four bits a pixel; an index says which sheet has the one a number names. Nothing has them in the
+order, nor in the bytes, of the arcade's graphics chips: only the reference does, which reads the ROM set.
+
+`screen_draw` (`runtime/src/screen.c`) makes a picture of 320 x 224 from it and from those sheets, and from
 nothing else:
 
 1. The background's colour everywhere.

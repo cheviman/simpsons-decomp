@@ -15,11 +15,58 @@
  */
 #include "simpsons/video.h"
 
+#include "game/data.h"
+#include "game/pictures.h"
 #include "simpsons/machine.h"
 
 #include <string.h>
 
 static struct screen g_screen;
+
+#define TILE_BYTES  32
+#define CELL_BYTES  128
+
+/* A tile's pixel in its bytes: a row is 4, a bit of the colour in each, the leftmost pixel in the top one */
+static uint8_t tile_pixel(const uint8_t *tile, int x, int y)
+{
+	uint8_t colour = 0;
+
+	for (int bit = 0; bit < 4; bit++)
+		colour |= (uint8_t)(((tile[4 * y + bit] >> (7 - x)) & 1) << bit);
+	return colour;
+}
+
+/* A cell's: a row is 8, two pixels a byte, the left one its high nibble, the bytes of each word the other way round */
+static uint8_t cell_pixel(const uint8_t *cell, int x, int y)
+{
+	return (cell[8 * y + (x >> 1 ^ 1)] >> (x & 1 ? 0 : 4)) & 15;
+}
+
+/* The board's graphics chips as one sheet of tiles and one of cells, for the game's screen to draw with: the reference
+   has the ROM set and not the assets, whose sheets are taken where they are loaded */
+static void take_chips(void)
+{
+	static uint8_t pixels[CELL_SIDE * CELL_SIDE];
+
+	if (pictures_loaded())
+		return;
+	for (uint32_t number = 0; number < GAME_TILES_SIZE / TILE_BYTES; number++)
+	{
+		const uint16_t numbers[1] = { (uint16_t)number };
+
+		for (int at = 0; at < TILE_SIDE * TILE_SIDE; at++)
+			pixels[at] = tile_pixel(&game_tiles[number * TILE_BYTES], at % TILE_SIDE, at / TILE_SIDE);
+		pictures_add_sheet(PICTURE_TILES, pixels, TILE_SIDE, TILE_SIDE, numbers, 1);
+	}
+	for (uint32_t number = 0; number < GAME_SPRITES_SIZE / CELL_BYTES; number++)
+	{
+		const uint16_t numbers[1] = { (uint16_t)number };
+
+		for (int at = 0; at < CELL_SIDE * CELL_SIDE; at++)
+			pixels[at] = cell_pixel(&game_sprites[number * CELL_BYTES], at % CELL_SIDE, at / CELL_SIDE);
+		pictures_add_sheet(PICTURE_CELLS, pixels, CELL_SIDE, CELL_SIDE, numbers, 1);
+	}
+}
 
 static uint16_t word_at(const uint8_t *bytes)
 {
@@ -86,7 +133,10 @@ const struct screen *simpsons_video_screen(void)
 void simpsons_video_vblank_end(simpsons_frame *frame)
 {
 	if (frame)
+	{
+		take_chips();
 		screen_draw(simpsons_video_screen(), frame);
+	}
 }
 
 /* (the board's own sprite memory has them until the next frame is drawn: nothing to take here) */

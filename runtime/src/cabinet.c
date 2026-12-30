@@ -10,7 +10,7 @@
  */
 #include "game/cabinet.h"
 
-#include "game/data.h"
+#include "game/assets.h"
 #include "game/support.h"
 #include "game_sound.h"
 
@@ -49,7 +49,7 @@ void cabinet_reset(bool service)
 	memcpy(&game_controls, &k_idle, sizeof(game_controls));
 	if (service)
 		game_controls.test &= (uint8_t)~CONTROL_TEST;
-	memcpy(game_settings, game_eeprom, sizeof(game_settings));
+	memcpy(game_settings, game_assets_factory_settings(), sizeof(game_settings));
 	g_frame = 0;
 	g_time = 0;
 	g_outputs = 0;
