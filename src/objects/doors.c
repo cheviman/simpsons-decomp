@@ -12,16 +12,14 @@
 #include "game.h"
 
 /* The kind-0F door (5280 type 0C, stage 1 and stage 4): runs its step and leaves the screen with it. */
-uint16_t door_kind_0f_run(struct object *object, uint8_t state)
+void door_kind_0f_run(struct object *object, uint8_t state)
 {
 	uint32_t on_screen = 0;
-	uint16_t states = 0;
 
-	states = door_kind_0f_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		states = door_kind_0f_start(object);
+		door_kind_0f_start(object);
 		break;
 	case 1:
 		door_wait_for_place(object);
@@ -30,7 +28,7 @@ uint16_t door_kind_0f_run(struct object *object, uint8_t state)
 		door_kind_0f_open(object);
 		break;
 	case 3:
-		states = door_kind_0f_let_out_enemies(object);
+		door_kind_0f_let_out_enemies(object);
 		break;
 	case 4:
 		door_wait_for_animation(object);
@@ -43,20 +41,17 @@ uint16_t door_kind_0f_run(struct object *object, uint8_t state)
 		break;
 	}
 	remove_off_screen(object, on_screen);
-	return states;
 }
 
 /* The kind-10 door (5280 type 0B, stage 4's shop fronts): runs its step and leaves the screen with it. */
-uint16_t door_kind_10_run(struct object *object, uint8_t state)
+void door_kind_10_run(struct object *object, uint8_t state)
 {
 	uint32_t on_screen = 0;
-	uint16_t states = 0;
 
-	states = door_kind_10_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		states = door_kind_10_start(object);
+		door_kind_10_start(object);
 		break;
 	case 1:
 		door_wait_for_place(object);
@@ -65,7 +60,7 @@ uint16_t door_kind_10_run(struct object *object, uint8_t state)
 		door_kind_10_open(object);
 		break;
 	case 3:
-		states = door_kind_10_let_out_enemies(object);
+		door_kind_10_let_out_enemies(object);
 		break;
 	case 4:
 		door_kind_10_finish(object);
@@ -75,21 +70,18 @@ uint16_t door_kind_10_run(struct object *object, uint8_t state)
 		break;
 	}
 	remove_off_screen(object, on_screen);
-	return states;
 }
 
 /* The kind-12 door (5280 type 38, stage 7's glass doors): runs its step and is gone once its x leaves
    30-1C0. */
-uint16_t door_kind_12_run(struct object *object, uint8_t state)
+void door_kind_12_run(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
 	uint16_t door_x = 0, screen_offset = 0;
 
-	states = door_kind_12_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		states = door_kind_12_start(object);
+		door_kind_12_start(object);
 		break;
 	case 1:
 		door_wait_for_place(object);
@@ -98,7 +90,7 @@ uint16_t door_kind_12_run(struct object *object, uint8_t state)
 		door_kind_12_open(object);
 		break;
 	case 3:
-		states = door_kind_12_let_out_enemies(object);
+		door_kind_12_let_out_enemies(object);
 		break;
 	case 4:
 		door_wait_for_animation(object);
@@ -117,20 +109,17 @@ uint16_t door_kind_12_run(struct object *object, uint8_t state)
 		if (screen_offset >= SCREEN_SPAN(0x10, 0x40))
 			object->flags = 0u;
 	}
-	return states;
 }
 
 /* The kind-93 passer-by of stage 1 (5280 type 2A): runs its step and leaves the screen with it. */
-uint16_t kid_in_sunglasses_run(struct object *object, uint8_t state)
+void kid_in_sunglasses_run(struct object *object, uint8_t state)
 {
 	uint32_t on_screen = 0;
-	uint16_t states = 0;
 
-	states = kid_in_sunglasses_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		states = kid_in_sunglasses_start(object);
+		kid_in_sunglasses_start(object);
 		break;
 	case 1:
 		kid_in_sunglasses_wait_for_scroll(object);
@@ -165,20 +154,16 @@ uint16_t kid_in_sunglasses_run(struct object *object, uint8_t state)
 		break;
 	}
 	remove_off_screen(object, on_screen);
-	return states;
 }
 
 /* The car whose doors open and let enemies out (5280 type 12, kind 0F police_car_and_doors, stage 1):
    runs its step and is gone once its x is below 30. */
-uint16_t car_doors_run(struct object *object, uint8_t state)
+void car_doors_run(struct object *object, uint8_t state)
 {
-	uint16_t states = 0;
-
-	states = car_doors_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		states = car_doors_start(object);
+		car_doors_start(object);
 		break;
 	case 1:
 		car_doors_wait_for_scroll(object);
@@ -197,7 +182,7 @@ uint16_t car_doors_run(struct object *object, uint8_t state)
 		car_doors_wait_for_animation(object);
 		break;
 	case 6:
-		states = car_doors_shake_and_unload(object, states);
+		car_doors_shake_and_unload(object);
 		break;
 	case 7:
 		car_doors_close(object);
@@ -214,18 +199,16 @@ uint16_t car_doors_run(struct object *object, uint8_t state)
 	}
 	if (X_BETWEEN(object->x, PAST_LEFT(0x40), PAST_LEFT(0x10)))
 		object->flags = 0u;
-	return states;
 }
 
 /* Sets kind 93 up from its setup record, shown, at its first priority, and goes on to wait for the
    scroll. */
-uint16_t kid_in_sunglasses_start(struct object *object)
+void kid_in_sunglasses_start(struct object *object)
 {
 	vector_object_setup(object, kid_in_sunglasses_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->state++;
-	return kid_in_sunglasses_setup_ADDRESS;
 }
 
 /* Waits until the stage has scrolled to 120. */
@@ -361,12 +344,11 @@ void kid_in_sunglasses_dash_left(struct object *object)
 }
 
 /* Sets the car up from its setup record and shows it. */
-uint16_t car_doors_start(struct object *object)
+void car_doors_start(struct object *object)
 {
 	vector_object_setup(object, car_doors_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->state++;
-	return car_doors_setup_ADDRESS;
 }
 
 /* Waits until the stage has scrolled to 120, then 44 frames more. */
@@ -429,7 +411,7 @@ void car_doors_wait_for_animation(struct object *object)
 }
 
 /* Shakes up and down for 8 frames, then lets its enemies out and waits 54 frames. */
-uint16_t car_doors_shake_and_unload(struct object *object, uint16_t states)
+void car_doors_shake_and_unload(struct object *object)
 {
 	uint8_t timer_now = 0;
 	uint8_t timer = 0;
@@ -440,17 +422,16 @@ uint16_t car_doors_shake_and_unload(struct object *object, uint16_t states)
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
-		return states;
-	states = car_doors_let_out_enemies(object);
+		return;
+	car_doors_let_out_enemies(object);
 	object->timer = 0x36u;
 	object->z &= 0xFF00u;
 	object->state++;
-	return states;
 }
 
 /* Puts in the enemies of its door_spawns list (by spawn_list) that the players in the game call for,
    counting them in spawned (then 16 frames each). */
-uint16_t car_doors_let_out_enemies(struct object *object)
+void car_doors_let_out_enemies(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t fewest_players = 0;
@@ -458,7 +439,6 @@ uint16_t car_doors_let_out_enemies(struct object *object)
 	struct object *lists = NULL;
 
 	object->car_doors.spawned = 0u;
-	lists = OBJECT(door_spawn_lists_ADDRESS);
 	spawn = door_spawn_lists[(int8_t)(object->car_doors.spawn_list << 1) / 2];
 	for (;;)
 	{
@@ -474,7 +454,6 @@ uint16_t car_doors_let_out_enemies(struct object *object)
 		spawn += 8u;
 	}
 	object->car_doors.spawned = object->car_doors.spawned << 4;
-	return ADDRESS(lists);
 }
 
 /* When its frames run out, waits 16 frames for each enemy it let out while it closes its doors
@@ -537,7 +516,7 @@ void car_doors_idle(void)
 
 /* Sets the kind-12 door up from its setup record and its channel_6_scenery_door_openings record (by its
    spawn state): where it opens and which list it lets out. */
-uint16_t door_kind_12_start(struct object *object)
+void door_kind_12_start(struct object *object)
 {
 	uint16_t opening = 0;
 	uint16_t opening_x = 0;
@@ -550,7 +529,6 @@ uint16_t door_kind_12_start(struct object *object)
 	object->door.spawn_list = (uint8_t)((DOOR_OPENING(opening)->wait << 8) | DOOR_OPENING(opening)->list);
 	object->attributes = 0u;
 	object->state++;
-	return opening;
 }
 
 /* Opens (animation 8A, sound 60), hitting what it touches with strength 08 (a player is knocked down). */
@@ -564,10 +542,10 @@ void door_kind_12_open(struct object *object)
 }
 
 /* Lets out its list of enemies (the kind-12 doors' lists). */
-uint16_t door_kind_12_let_out_enemies(struct object *object)
+void door_kind_12_let_out_enemies(struct object *object)
 {
 	object->door.spawned = 0u;
-	return door_let_out_list(object, OBJECT(door_kind_12_enemy_lists_ADDRESS));
+	door_let_out_list(object, OBJECT(door_kind_12_enemy_lists_ADDRESS));
 }
 
 /* When its frames run out, closes (animation 8B). */
@@ -586,7 +564,7 @@ void door_kind_12_close(struct object *object)
 
 /* Sets the kind-10 door up from its setup record and its moes_street_scenery_door_openings record: where
    it opens, how long it waits and which list it lets out. */
-uint16_t door_kind_10_start(struct object *object)
+void door_kind_10_start(struct object *object)
 {
 	uint16_t opening = 0;
 	uint16_t opening_x = 0, wait = 0;
@@ -601,7 +579,6 @@ uint16_t door_kind_10_start(struct object *object)
 	object->door.spawn_list = wait;
 	object->attributes = 0u;
 	object->state++;
-	return opening;
 }
 
 /* When its wait runs out, opens (kind 0F, animation 95, sound 60), hitting what it touches with strength
@@ -631,15 +608,15 @@ void door_kind_10_finish(struct object *object)
 }
 
 /* Lets out its list of enemies (the kind-10 doors' lists). */
-uint16_t door_kind_10_let_out_enemies(struct object *object)
+void door_kind_10_let_out_enemies(struct object *object)
 {
 	object->door.spawned = 0u;
-	return door_let_out_list(object, OBJECT(door_kind_10_enemy_lists_ADDRESS));
+	door_let_out_list(object, OBJECT(door_kind_10_enemy_lists_ADDRESS));
 }
 
 /* Sets the kind-0F door up from its setup record and its kind_0f_door_openings record: where it opens
    and which list it lets out. */
-uint16_t door_kind_0f_start(struct object *object)
+void door_kind_0f_start(struct object *object)
 {
 	uint16_t opening = 0;
 	uint16_t opening_x = 0;
@@ -652,7 +629,6 @@ uint16_t door_kind_0f_start(struct object *object)
 	object->door.spawn_list = (uint8_t)((DOOR_OPENING(opening)->wait << 8) | DOOR_OPENING(opening)->list);
 	object->attributes = 0u;
 	object->state++;
-	return opening;
 }
 
 /* Waits until the door's x on the screen comes below the place it opens at. */
@@ -681,15 +657,15 @@ void door_wait_for_animation(struct object *object)
 }
 
 /* Lets out its list of enemies (the kind-0F doors' lists). */
-uint16_t door_kind_0f_let_out_enemies(struct object *object)
+void door_kind_0f_let_out_enemies(struct object *object)
 {
 	object->door.spawned = 0u;
-	return door_let_out_list(object, OBJECT(door_kind_0f_enemy_lists_ADDRESS));
+	door_let_out_list(object, OBJECT(door_kind_0f_enemy_lists_ADDRESS));
 }
 
 /* Puts in the enemies of the door's list (U, by spawn_list) that the players in the game call for, and
    waits 16 frames for each (24 if none). */
-uint16_t door_let_out_list(struct object *object, struct object *lists)
+void door_let_out_list(struct object *object, struct object *lists)
 {
 	uint32_t slot_found = 0;
 	uint8_t fewest_players = 0;
@@ -703,7 +679,7 @@ uint16_t door_let_out_list(struct object *object, struct object *lists)
 	{
 		object->timer = 0x18u;
 		object->state++;
-		return ADDRESS(lists);
+		return;
 	}
 	do
 	{
@@ -718,7 +694,6 @@ uint16_t door_let_out_list(struct object *object, struct object *lists)
 	} while (fewest_players != 0x7Fu);
 	object->timer = object->door.spawned << 4;
 	object->state++;
-	return ADDRESS(lists);
 }
 
 /* When its frames run out, closes (animation 90). */

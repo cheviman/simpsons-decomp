@@ -12,16 +12,16 @@
 #include "game.h"
 
 /* The kind 9A object's hit (step FF) by its action_step: it shakes, then falls. */
-uint16_t ghost_on_rope_hurt(struct object *object)
+void ghost_on_rope_hurt(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		ghost_on_rope_hurt_start(object);
-		return ghost_on_rope_hurt_steps_ADDRESS;
+		return;
 	case 1:
 		ghost_on_rope_hurt_flash(object);
-		return ghost_on_rope_hurt_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -57,14 +57,14 @@ void ghost_on_rope_hurt_flash(struct object *object)
 
 /* Pulls the beaten object down; when it lands, with a thud, it is knocked out like a beaten enemy (stars
    and the knocked-down animation), left one vitality point. */
-uint16_t ghost_on_rope_fall(struct object *object, uint16_t behaviour_address)
+void ghost_on_rope_fall(struct object *object)
 {
 	uint32_t landed = 0;
 	struct object *nearest_player = NULL;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
-		return behaviour_address;
+		return;
 	object->entrance_pending = 0u;
 	object->x_speed = 0;
 	object->z_speed = 0;
@@ -74,9 +74,8 @@ uint16_t ghost_on_rope_fall(struct object *object, uint16_t behaviour_address)
 	vector_queue_sound(0x6C00u);
 	vector_measure_target(object, nearest_player);
 	spawn_kind_90_effect(object);
-	behaviour_address = vector_enemy_hurt_become_goon(object);
+	vector_enemy_hurt_become_goon(object);
 	object->vitality = 1u;
-	return behaviour_address;
 }
 
 /* Sets the kind 9A object up out of the enemy count, with its x offset and its mode from

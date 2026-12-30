@@ -177,14 +177,16 @@ void bonus_2_intro(void)
 
 /* Runs a speech balloon (kind B0) by its state: put beside its speaker, then carried along with it until
    its time runs out. */
-struct object *speech_balloon_update(struct object *object)
+void speech_balloon_update(struct object *object)
 {
 	switch (object->state & 0x7Fu)
 	{
 	case 0:
-		return speech_balloon_start(object);
+		speech_balloon_start(object);
+		return;
 	case 1:
-		return speech_balloon_follow(object);
+		speech_balloon_follow(object);
+		return;
 	}
 	unreachable();
 }
@@ -504,7 +506,7 @@ void bonus_1_top_up_balloons(void)
 				BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0u;
 				if ((ram.frame_count & 1u) == 0u)
 					BYTE_VARIABLE(BONUS_PLAYER(bonus_player)->presses)->value = 0x10u;
-				balloon = bonus_1_blow(balloon, bonus_player, player_counter);
+				bonus_1_blow(balloon, bonus_player, player_counter);
 			}
 		}
 		ram.balloons_growing |= balloon->bonus_1.too_small;
@@ -547,7 +549,7 @@ void bonus_1_fly_away(void)
 /* Bonus 1's last state: gives the winner its health and goes on to the step's next part. */
 void bonus_1_end(uint16_t step_offset_and_b)
 {
-	step_offset_and_b = bonus_reward_winners(step_offset_and_b);
+	bonus_reward_winners();
 	ram.step_phase++;
 	ram.step_subphase = (uint8_t)(step_offset_and_b >> 8);
 	ram.step_countdown = (uint8_t)step_offset_and_b;
@@ -567,7 +569,7 @@ void bonus_1_blow_all(void)
 	{
 		record = bonus_1_player_records[(int8_t)(ram.blowing_player_number << 1) / 2];
 		player_number = ram.blowing_player_number;
-		player_object = bonus_1_blow(player_object, record, player_number);
+		bonus_1_blow(player_object, record, player_number);
 		player_object = AFTER(player_object, 2);
 		ram.blowing_player_number++;
 	} while (ram.blowing_player_number != 4u);
@@ -575,7 +577,7 @@ void bonus_1_blow_all(void)
 
 /* Bonus 1: one player's balloon: a press makes it grow for 16 frames, else it shrinks; its zoom follows
    its size, and at the smallest it shows empty. */
-struct object *bonus_1_blow(struct object *object, uint16_t record, uint8_t player_number)
+void bonus_1_blow(struct object *object, uint16_t record, uint8_t player_number)
 {
 	uint32_t at_limit = 0;
 	uint8_t animation = 0, negated_height = 0;
@@ -588,7 +590,7 @@ struct object *bonus_1_blow(struct object *object, uint16_t record, uint8_t play
 	{
 		blower = OBJECT(object->bonus_1.blower);
 		blower->animation_flags |= 0x40u;
-		return object;
+		return;
 	}
 	object->animation_flags &= 0xBFu;
 	object->bonus_1.growth = 0;
@@ -686,7 +688,6 @@ struct object *bonus_1_blow(struct object *object, uint16_t record, uint8_t play
 			object->zoom_y = 0x40u;
 		}
 	}
-	return object;
 }
 
 /* Bonus 1: grows or shrinks the balloon's width by its speed, between 4000 and B000 (carry: at a limit). */
@@ -1453,7 +1454,7 @@ void bonus_title_done(void)
 }
 
 /* The bonuses' end: each player in first place gets 20 health, up to the full 40. */
-uint16_t bonus_reward_winners(uint16_t step_offset_and_b)
+void bonus_reward_winners(void)
 {
 	uint8_t health = 0;
 	struct byte_variable *health_address = NULL;
@@ -1476,5 +1477,4 @@ uint16_t bonus_reward_winners(uint16_t step_offset_and_b)
 		health_address = AFTER(health_address, 8);
 		boxes_to_check--;
 	} while (boxes_to_check != 0u);
-	return step_offset_and_b;
 }

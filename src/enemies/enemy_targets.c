@@ -146,7 +146,7 @@ void enemy_look_at_target(struct object *object, struct object *target)
 void enemy_find_attack_range(struct object *object, uint16_t *p_range, uint16_t *p_chance, uint32_t *p_in_range)
 {
 	uint16_t range = (uint16_t)*p_range;
-	uint32_t in_range = *p_in_range;
+	uint32_t in_range = 0;
 	uint8_t distance_high = 0, x_distance = 0;
 	uint16_t chance = 0;
 	uint16_t target_dx = 0, target_dy = 0;

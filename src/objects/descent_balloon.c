@@ -12,13 +12,12 @@
 #include "game.h"
 
 /* Sets up the balloon, hidden until the fat goon lets it go. */
-uint16_t descent_balloon_start(struct object *object)
+void descent_balloon_start(struct object *object)
 {
 	vector_object_setup(object, descent_balloon_setup_ADDRESS);
 	object->flags = 4u;
 	object->state++;
 	descent_balloon_wait();
-	return descent_balloon_setup_ADDRESS;
 }
 
 /* Does nothing while the fat goon holds the balloon. */
@@ -27,7 +26,7 @@ void descent_balloon_wait(void)
 }
 
 /* Shows the balloon over the fat goon's place and starts it rising. */
-uint16_t descent_balloon_release(struct object *object)
+void descent_balloon_release(struct object *object)
 {
 	struct object *carrier = NULL;
 	uint16_t carrier_x = 0, carrier_y = 0, z = 0, balloon_z = 0;
@@ -45,7 +44,6 @@ uint16_t descent_balloon_release(struct object *object)
 	object->z = balloon_z;
 	object->z_speed = 0x100;
 	object->state++;
-	return ADDRESS(carrier);
 }
 
 /* Rises ever faster, gone once high enough. */

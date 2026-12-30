@@ -17,36 +17,29 @@ void unused_palette_no_op(void)
 }
 
 /* Starts a palette request of the kind palette_request_kind says, with its argument */
-uint16_t palette_request(uint16_t palette_job, uint16_t request)
+uint16_t palette_request(uint16_t request)
 {
 	uint8_t request_high = 0;
 
 	request_high = request >> 8;
-	switch (palette_request_handlers[(int8_t)(ram.palette_request_kind << 1) / 2])
+	switch (ram.palette_request_kind)
 	{
-	case request_palette_sets_as_code_read_as_tiles_ADDRESS:
-		palette_job = request_palette_sets(request);
-		break;
-	case 0xBB12u:
-		palette_job = request_palette_effect_in_slot(PALETTE_JOB(palette_job), request);
-		break;
-	case 0xBB1Fu:
-		palette_job = request_palette_effect(request);
-		break;
-	case 0xBB71u:
-		palette_job = request_background_colour(request);
-		break;
-	case 0xBB85u:
-		palette_job = ADDRESS(request_palette_fade(request));
-		break;
-	case 0xBBF6u:
-		palette_job = ADDRESS(request_white_flash(request));
-		break;
-	case 0xBC78u:
-		palette_job = request_palette_clear(request_high);
-		break;
+	case 0:
+	case 1:
+		return request_palette_sets(request);
+	case 2:
+		return request_palette_effect(request);
+	case 3:
+		return request_background_colour(request);
+	case 4:
+	case 5:
+		return ADDRESS(request_palette_fade(request));
+	case 6:
+		return ADDRESS(request_white_flash(request));
+	case 7:
+		return request_palette_clear(request_high);
 	}
-	return palette_job;
+	unreachable();
 }
 
 /* Takes a free palette job for a load of palette sets: which of the set's loads and the set */
@@ -72,7 +65,7 @@ uint16_t request_palette_sets(uint16_t request)
 }
 
 /* Starts a palette effect again in the caller's job when that job runs one, else in a new job */
-uint16_t request_palette_effect_in_slot(struct palette_job *palette_job, uint16_t request)
+void request_palette_effect_in_slot(struct palette_job *palette_job, uint16_t request)
 {
 	uint8_t delay = 0, effect_low = 0, job_kind = 0;
 	uint16_t effect_number = 0, effect_offset = 0, extra_colours_at = 0, delay_at = 0;
@@ -83,7 +76,8 @@ uint16_t request_palette_effect_in_slot(struct palette_job *palette_job, uint16_
 	if (job_kind != 2u)
 	{
 		request = (job_kind << 8) | effect_low;
-		return request_palette_effect(request);
+		request_palette_effect(request);
+		return;
 	}
 	ram.palette_request_saved_bank = ram.window_bank;
 	palette_job->kind = 2u;
@@ -102,7 +96,6 @@ uint16_t request_palette_effect_in_slot(struct palette_job *palette_job, uint16_
 	palette_job->effect.step = delay_at + 1u;
 	ram.window_bank = ram.palette_request_saved_bank;
 	select_data_bank(ram.window_bank);
-	return ADDRESS(palette_job);
 }
 
 /* Takes a free palette job for a palette effect of bank 2E: its colours a step, its delay and its first
@@ -479,7 +472,7 @@ void palette_effect_reverse(struct palette_job *palette_job, uint16_t *p_step, u
 void palette_effect_repeat(struct palette_job *palette_job, uint16_t *p_step, uint32_t *p_effect_ended)
 {
 	uint16_t step = (uint16_t)*p_step;
-	uint32_t effect_ended = *p_effect_ended;
+	uint32_t effect_ended = 0;
 	uint8_t repeat_count = 0;
 
 	repeat_count = PALETTE_EFFECT_REPEAT_STEP(step)->repeats;
@@ -631,7 +624,7 @@ void palette_job_clear(struct palette_job *palette_job)
 /* Finds a free palette job among the 64; carry when there is none */
 void find_free_palette_job(struct palette_job **p_palette_job, uint32_t *p_no_free_job)
 {
-	uint32_t no_free_job = *p_no_free_job;
+	uint32_t no_free_job = 0;
 	struct palette_job *palette_job = NULL;
 	uint8_t jobs_left_was = 0;
 

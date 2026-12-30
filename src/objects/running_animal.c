@@ -12,22 +12,22 @@
 #include "game.h"
 
 /* Runs the animal's knock-away by its substep. */
-uint16_t running_animal_hit_steps(struct object *object)
+void running_animal_hit_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		running_animal_knocked(object);
-		return running_animal_hit_step_handlers_ADDRESS;
+		return;
 	case 1:
 		running_animal_knocked_away(object);
-		return running_animal_hit_step_handlers_ADDRESS;
+		return;
 	case 2:
 		running_animal_knocked_back(object);
-		return running_animal_hit_step_handlers_ADDRESS;
+		return;
 	case 3:
 		running_animal_gone();
-		return running_animal_hit_step_handlers_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -113,7 +113,7 @@ void running_animal_gone(void)
 }
 
 /* Sets an animal up by its spawn's state: its kind, look, timings, and runs it in from its side. */
-uint16_t running_animal_start(struct object *object)
+void running_animal_start(struct object *object)
 {
 	uint8_t kind = 0;
 	uint16_t running_animal = 0;
@@ -142,7 +142,6 @@ uint16_t running_animal_start(struct object *object)
 	x_speed = object->x_speed;
 	object->running_animal.run_speed = x_speed;
 	object->state++;
-	return running_animal_timings_ADDRESS;
 }
 
 /* Runs for 64 frames, then stops for its stop time. */

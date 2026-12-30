@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 1, the first story (Smithers takes the diamond and Maggie), by step_phase, the gauges hidden */
-void step_story_1(uint16_t controls_source)
+void step_story_1(void)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.step_phase & 0x7Fu)
@@ -24,7 +24,7 @@ void step_story_1(uint16_t controls_source)
 		story_1_wait_layers();
 		return;
 	case 2:
-		story_1_run(controls_source);
+		story_1_run();
 		return;
 	}
 }
@@ -47,15 +47,15 @@ void story_1_wait_layers(void)
 
 /* A frame of the first story, run by bank 13 until it clears scene_running; then the game's next step
    (stage 1) */
-void story_1_run(uint16_t controls_source)
+void story_1_run(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	controls_source = stage_scroll(controls_source);
+	stage_scroll();
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	story_1(controls_source);
+	story_1();
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;

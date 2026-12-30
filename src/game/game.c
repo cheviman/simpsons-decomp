@@ -13,24 +13,21 @@
 
 /* The game mode's frame: the random number, the gauges shown, the players counted, the game's phase by
    mode_phase, the points of the beaten enemies; in_attract cleared */
-void game_mode_frame(uint16_t controls_source)
+void game_mode_frame(void)
 {
-	uint32_t left_caller = 0;
-
 	next_random();
 	ram.gauges_shown = 1u;
 	ram.window_bank = 0x20u;
 	select_data_bank(ram.window_bank);
 	gauges_count_delays();
 	count_players_in_game();
-	left_caller = 0u;
 	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
-		game_start_phase(controls_source);
+		game_start_phase();
 		break;
 	case 1:
-		left_caller = game_run_step(controls_source);
+		game_run_step();
 		break;
 	case 2:
 		game_continue_phase();
@@ -39,17 +36,15 @@ void game_mode_frame(uint16_t controls_source)
 		game_over_phase();
 		break;
 	case 4:
-		name_entry_phase(controls_source);
+		name_entry_phase();
 		break;
 	}
-	if (left_caller != 0u)
-		return;
 	award_enemy_points();
 	ram.in_attract = 0u;
 }
 
 /* The game's first phase, by game_step: the screen cleared, then the palettes */
-void game_start_phase(uint16_t controls_source)
+void game_start_phase(void)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.game_step & 0x7Fu)
@@ -58,7 +53,7 @@ void game_start_phase(uint16_t controls_source)
 		game_start_clear();
 		return;
 	case 1:
-		game_start_palettes(controls_source);
+		game_start_palettes();
 		return;
 	}
 }
@@ -78,14 +73,14 @@ void game_start_clear(void)
 
 /* Once the layers are clear, sets the background colour and the palettes and moves the game on to its
    steps, from the portraits */
-void game_start_palettes(uint16_t palette_job)
+void game_start_palettes(void)
 {
 	if (ram.layer_clear_pending != 0u)
 		return;
 	ram.palette_request_kind = 3u;
-	palette_job = palette_request(palette_job, 0u);
+	palette_request(0u);
 	ram.palette_request_kind = 1u;
-	palette_request(palette_job, 0xF00u);
+	palette_request(0xF00u);
 	ram.mode_phase++;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
@@ -95,62 +90,71 @@ void game_start_palettes(uint16_t palette_job)
 
 /* Runs the game's step, by game_step: the portraits, the stories, the stages, the bonus stages and the
    ending */
-uint32_t game_run_step(uint16_t controls_source)
+void game_run_step(void)
 {
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
-		step_portraits(controls_source);
-		return 0u;
+		step_portraits();
+		return;
 	case 1:
-		step_story_1(controls_source);
-		return 0u;
+		step_story_1();
+		return;
 	case 2:
-		return step_stage_1(controls_source, 0u);
+		step_stage_1();
+		return;
 	case 3:
 		step_bonus_1();
-		return 0u;
+		return;
 	case 4:
-		return step_stage_2(controls_source, 0u);
+		step_stage_2();
+		return;
 	case 5:
 		step_story_2();
-		return 0u;
+		return;
 	case 6:
-		return step_stage_3_forest(controls_source);
+		step_stage_3_forest();
+		return;
 	case 7:
-		return step_stage_3_cemetery(controls_source, 0u);
+		step_stage_3_cemetery();
+		return;
 	case 8:
-		return step_stage_4(controls_source, 0u);
+		step_stage_4();
+		return;
 	case 9:
-		return step_stage_5(controls_source, 0u);
+		step_stage_5();
+		return;
 	case 0xA:
 		step_story_3();
-		return 0u;
+		return;
 	case 0xB:
-		return step_stage_6(controls_source, 0u);
+		step_stage_6();
+		return;
 	case 0xC:
-		step_bonus_2(controls_source);
-		return 0u;
+		step_bonus_2();
+		return;
 	case 0xD:
-		return step_stage_7(controls_source, 0u);
+		step_stage_7();
+		return;
 	case 0xE:
 		step_story_4();
-		return 0u;
+		return;
 	case 0xF:
-		return step_stage_8(controls_source, 0u);
+		step_stage_8();
+		return;
 	case 0x10:
-		step_ending(controls_source);
-		return 0u;
+		step_ending();
+		return;
 	}
 	unreachable();
 }
 
 /* The game's end: back to the attract, or a new game from the first story for the players who joined
    meanwhile */
-uint16_t end_game(void)
+void end_game(void)
 {
 	uint8_t players_left = 0;
-	uint16_t palette_job = 0, play_status = 0;
+	uint16_t play_status = 0;
 	struct byte_variable *health_address = NULL;
 
 	ram.mode_step = 0u;
@@ -176,19 +180,18 @@ uint16_t end_game(void)
 	} while (players_left != 0u);
 	if (ram.players_going_on != 0u)
 	{
-		palette_job = reset_for_game();
+		reset_for_game();
 		ram.palette_request_kind = 1u;
-		palette_job = palette_request(palette_job, 0xF00u);
+		palette_request(0xF00u);
 		ram.game_mode = 2u;
 		ram.mode_phase = 1u;
 		ram.game_step = 1u;
-		return palette_job;
+		return;
 	}
-	palette_job = reset_for_play();
+	reset_for_play();
 	ram.game_mode = 1u;
 	ram.marge_state = 0u;
 	ram.homer_state = 0u;
 	ram.bart_state = 0u;
 	ram.lisa_state = 0u;
-	return palette_job;
 }

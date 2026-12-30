@@ -13,7 +13,7 @@
 
 /* Prints the game's text number B in colour A, or erases it when B's bit 7 is set (game_texts in bank
    12: INSERT COIN, the copyright, the RAM ROM CHECK's...). */
-uint16_t print_game_text(uint16_t text_number)
+void print_game_text(uint16_t text_number)
 {
 	uint8_t colour_byte = 0, text_offset = 0;
 	uint16_t text = 0;
@@ -31,24 +31,23 @@ uint16_t print_game_text(uint16_t text_number)
 		ram.window_bank = 0x12u;
 		select_data_bank(ram.window_bank);
 		text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
-		text = erase_text(text);
+		erase_text(text);
 		ram.window_bank = saved_window_bank;
 		select_data_bank(ram.window_bank);
-		return text;
+		return;
 	}
 	text_entry_offset = text_offset & 0x7Fu;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
 	text = GAME_TEXT_ENTRY(game_texts_address[0] + text_entry_offset);
-	text = print_text(text, colour_byte);
+	print_text(text, colour_byte);
 	ram.window_bank = saved_window_bank;
 	select_data_bank(ram.window_bank);
-	return text;
 }
 
 /* Prints the text at U in colour A: a tile's place, the characters (each a tile, the character less 30),
    '/' and another address, a hash the end. */
-uint16_t print_text(uint16_t text, uint8_t colour)
+void print_text(uint16_t text, uint8_t colour)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
@@ -62,7 +61,7 @@ uint16_t print_text(uint16_t text, uint8_t colour)
 			character = PRINTED_TEXT_BYTE(text);
 			text++;
 			if (character == 0x23u)
-				return text;
+				return;
 			if (character == 0x2Fu)
 				break;
 			put_tile_colour(place, colour);
@@ -74,7 +73,7 @@ uint16_t print_text(uint16_t text, uint8_t colour)
 }
 
 /* Blanks the text at U where print_text put it. */
-uint16_t erase_text(uint16_t text)
+void erase_text(uint16_t text)
 {
 	uint8_t character = 0;
 	uint16_t place = 0;
@@ -88,7 +87,7 @@ uint16_t erase_text(uint16_t text)
 			character = PRINTED_TEXT_BYTE(text);
 			text++;
 			if (character == 0x23u)
-				return text;
+				return;
 			if (character == 0x2Fu)
 				break;
 			put_tile_colour(place, 0u);
@@ -100,7 +99,7 @@ uint16_t erase_text(uint16_t text)
 }
 
 /* Prints A as two hex digits at the tile X in colour B. */
-uint16_t print_hex_byte(uint16_t place, uint16_t value)
+void print_hex_byte(uint16_t place, uint16_t value)
 {
 	uint8_t digit_tile = 0, printed_byte = 0;
 
@@ -112,6 +111,4 @@ uint16_t print_hex_byte(uint16_t place, uint16_t value)
 	digit_tile = hex_digit_tiles[printed_byte & 0xFu];
 	put_tile_colour(place, (uint8_t)value);
 	put_tile(place, digit_tile);
-	place++;
-	return place;
 }

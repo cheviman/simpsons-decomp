@@ -14,11 +14,11 @@
 /* Clears the three tile layers. */
 void clear_tile_layers(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
 
 	clear_layer_a();
 	clear_layer_b();
-	clear_text_layer(&ignored16, &ignored16_2);
+	clear_text_layer(&ignored16_2);
 }
 
 /* Clears layer A: its tiles blank (10) and its colours 0. */
@@ -55,7 +55,7 @@ void clear_layer_b(void)
 
 /* Clears the text layer's 36 visible columns of its 32 rows and puts tile 3F in the two columns at each
    side of them. */
-void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
+void clear_text_layer(uint16_t *p_last_edge_colours)
 {
 	uint16_t edge = 0, place = 0;
 	uint8_t rows_to_go = 0, row_words_to_go = 0;
@@ -89,7 +89,6 @@ void clear_text_layer(uint16_t *p_place, uint16_t *p_last_edge_colours)
 		place += 0x40u;
 		rows_to_go--;
 	} while (rows_to_go != 0u);
-	*p_place = place;
 	*p_last_edge_colours = edge;
 }
 

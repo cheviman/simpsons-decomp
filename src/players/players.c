@@ -493,7 +493,7 @@ void player_land_at_animation_end(uint16_t kind, struct object *object)
 }
 
 /* Runs each player's state: out, joining, playing, the continue's countdown, game over */
-uint16_t update_players(void)
+void update_players(void)
 {
 	uint16_t player = 0, slot = 0;
 	uint8_t player_counter = 0;
@@ -523,9 +523,8 @@ uint16_t update_players(void)
 			break;
 		}
 		slot += 8u;
-		player_counter = player_counter + 1u;
+		player_counter++;
 	} while (player_counter != 4u);
-	return slot;
 }
 
 /* A player out of the game: not playing; a credit (its slot's own with separate coin slots) lets it join */

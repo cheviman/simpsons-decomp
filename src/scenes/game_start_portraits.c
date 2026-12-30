@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs the game start's portraits screen and counts the players' presses */
-void game_start_portraits(uint16_t palette_job)
+void game_start_portraits(void)
 {
 	uint8_t wait = 0;
 	struct player_input *controls = NULL;
@@ -23,7 +23,7 @@ void game_start_portraits(uint16_t palette_job)
 	switch (ram.step_subphase & 0x7Fu)
 	{
 	case 0:
-		game_start_draw_portraits(palette_job);
+		game_start_draw_portraits();
 		break;
 	case 1:
 		game_start_run_portraits();
@@ -104,23 +104,23 @@ void game_start_join_players(void)
 }
 
 /* Draws the portraits' screen: palettes, scene 80 and each portrait's colours */
-void game_start_draw_portraits(uint16_t palette_job)
+void game_start_draw_portraits(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, portrait_area = 0, tile = 0;
+	uint16_t ignored16 = 0, portrait_area = 0, tile = 0;
 	uint8_t tile_low = 0, tile_high = 0;
 	uint8_t columns_left = 0, rows_left = 0;
 	uint16_t area_record = 0;
 
 	blank_screen();
 	ram.palette_request_kind = 1u;
-	palette_job = vector_palette_request(palette_job, 0x408u);
+	vector_palette_request(0x408u);
 	ram.palette_request_kind = 2u;
-	vector_palette_request(palette_job, 0x1Bu);
+	vector_palette_request(0x1Bu);
 	ram.map_scene = 0x80u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
-	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16);
+	vector_draw_layer_strips(0x12Cu, &ignored16);
 	ram.portrait_number = 0u;
 	do
 	{
@@ -271,10 +271,10 @@ void portrait_come_alive(struct object *object, uint16_t test_player)
 	AFTER(object, 1)->flags = 0x80u;
 	ram.palette_request_kind = 1u;
 	request = 0x600u | TEST_PLAYER(test_player)->palette_set;
-	vector_palette_request(test_player, request);
+	vector_palette_request(request);
 	ram.palette_request_kind = 2u;
 	palette_effect = TEST_PLAYER(test_player)->palette_effect;
-	vector_palette_request(test_player, palette_effect);
+	vector_palette_request(palette_effect);
 	start_sound = TEST_PLAYER(test_player)->sound;
 	vector_queue_sound_always(start_sound);
 	object->portrait.step++;

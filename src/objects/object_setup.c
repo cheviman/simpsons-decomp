@@ -118,21 +118,24 @@ void stop_beyond_screen_edge(struct object *object)
 
 /* Removes the object once it is more than 64 pixels off either side of the screen; an enemy also lets go
    of its target, and one with no life left is marked defeated. */
-uint16_t enemy_remove_off_screen(struct object *object, uint16_t target)
+void enemy_remove_off_screen(struct object *object)
 {
 	uint16_t screen_x = 0;
 
 	if (object->flags == 0u)
-		return target;
+		return;
 	screen_x = object->x;
 	if (X_BETWEEN(screen_x, PAST_LEFT(0x40), PAST_RIGHT(0x40)))
-		return target;
+		return;
 	object->flags = 0u;
 	if (ADDRESS(object) >= ADDRESS(OBJECT_NUMBER(22)))
-		return target;
+		return;
 	if (object->vitality == 0u)
-		return enemy_mark_defeated(object, target);
-	return enemy_release_target(object, OBJECT(target));
+	{
+		enemy_mark_defeated(object);
+		return;
+	}
+	enemy_release_target(object);
 }
 
 /* Whether the enemy is on the screen, 16 pixels in from its edges (carry set). */

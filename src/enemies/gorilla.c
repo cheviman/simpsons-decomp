@@ -238,7 +238,7 @@ void gorilla_punch_end(struct object *object)
 
 /* Sends the gorilla leaping at its player, as high as gorilla_leap_speeds gives for the stage's
    difficulty. */
-uint16_t gorilla_leap_take_off(struct object *object)
+void gorilla_leap_take_off(struct object *object)
 {
 	uint16_t leap_speed = 0;
 
@@ -251,7 +251,6 @@ uint16_t gorilla_leap_take_off(struct object *object)
 	if ((object->attributes & 0x40u) != 0u)
 		object->x_speed = -object->x_speed;
 	object->action_step++;
-	return gorilla_leap_speeds_ADDRESS;
 }
 
 /* Pulls the gorilla down; 8 frames into the leap gives it its attacking hit box. */

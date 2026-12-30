@@ -12,22 +12,24 @@
 #include "game.h"
 
 /* Runs one of stage 7's boss' four helpers by its state: waits, moves as the boss says, or throws. */
-uint16_t stage_7_boss_helper_update(struct object *object)
+void stage_7_boss_helper_update(struct object *object)
 {
 	switch (object->state & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_helper_idle();
-		return stage_7_boss_helper_states_ADDRESS;
+		return;
 	case 1:
 	case 2:
 	case 3:
 	case 4:
 	case 5:
 	case 6:
-		return stage_7_boss_helper_move(object);
+		stage_7_boss_helper_move(object);
+		return;
 	case 7:
-		return stage_7_boss_helper_attack(object);
+		stage_7_boss_helper_attack(object);
+		return;
 	}
 	unreachable();
 }
@@ -38,21 +40,22 @@ void stage_7_boss_helper_idle(void)
 }
 
 /* Stage 7's boss' helper moving (states 1 to 6), by its step. */
-uint16_t stage_7_boss_helper_move(struct object *object)
+void stage_7_boss_helper_move(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
-		return stage_7_boss_helper_start_move(object);
+		stage_7_boss_helper_start_move(object);
+		return;
 	case 1:
 		stage_7_boss_helper_moving(object);
-		return stage_7_boss_helper_move_actions_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Stage 7's boss' helper: starts its move at the state's speed. */
-uint16_t stage_7_boss_helper_start_move(struct object *object)
+void stage_7_boss_helper_start_move(struct object *object)
 {
 	uint16_t move_speed = 0;
 
@@ -61,7 +64,6 @@ uint16_t stage_7_boss_helper_start_move(struct object *object)
 	object->stage_7_boss_helper.distance = 0u;
 	object->stage_7_boss_helper.target &= 0xFFu;
 	object->action++;
-	return stage_7_boss_helper_speeds_ADDRESS;
 }
 
 /* Stage 7's boss' helper: moves until it has gone the state's distance, then waits. */
@@ -86,16 +88,16 @@ void stage_7_boss_helper_moving(struct object *object)
 }
 
 /* Stage 7's boss' helper throwing (state 7), by its step. */
-uint16_t stage_7_boss_helper_attack(struct object *object)
+void stage_7_boss_helper_attack(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		stage_7_boss_helper_throw_start(object);
-		return stage_7_boss_helper_attack_actions_ADDRESS;
+		return;
 	case 1:
 		stage_7_boss_helper_throw_end(object);
-		return stage_7_boss_helper_attack_actions_ADDRESS;
+		return;
 	}
 	unreachable();
 }

@@ -583,20 +583,19 @@ void ninja_throw_start(struct object *object)
 }
 
 /* On the marked frame, puts in the star (4D40 type 19). */
-uint16_t ninja_throw_release(struct object *object, uint16_t steps)
+void ninja_throw_release(struct object *object)
 {
 	uint32_t child_placed = 0;
 	struct object *star = OBJECT(0u);
 
 	if ((object->animation_flags & 2u) == 0u)
-		return steps;
+		return;
 	object->action_step++;
 	spawn_list_2_child(object, ninja_throw_release_child_ADDRESS, &star, &child_placed);
-	return ADDRESS(star);
 }
 
 /* Sets the star up on its thrower's floor, flying fast the way it faces. */
-uint16_t ninja_star_setup(struct object *object)
+void ninja_star_setup(struct object *object)
 {
 	uint8_t next_floor_cell = 0;
 
@@ -609,7 +608,6 @@ uint16_t ninja_star_setup(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	ninja_star_fly();
-	return ninja_star_object_setup_ADDRESS;
 }
 
 /* The star's flight: nothing to do, it moves by its speed. */
@@ -635,12 +633,11 @@ void ninja_slash_hit(struct object *object)
 }
 
 /* Shows the ninja crouching for the wait ninja_attack_delays_by_players gives. */
-uint16_t ninja_crouch(struct object *object)
+void ninja_crouch(struct object *object)
 {
 	object->animation = 0xA7u;
 	object->timer = ninja_attack_delays_by_players[(int8_t)ram.player_count];
 	object->action_step++;
-	return ninja_attack_delays_by_players_ADDRESS;
 }
 
 /* Counts the crouch down, then starts the strike, turned to its player. */
@@ -684,7 +681,7 @@ void ninja_attack_end(struct object *object)
 }
 
 /* Crouches the ninja, turned to its player, keeping the direction to jump in. */
-uint16_t ninja_jump_attack_start(struct object *object)
+void ninja_jump_attack_start(struct object *object)
 {
 	struct object *target_player = NULL;
 
@@ -695,7 +692,6 @@ uint16_t ninja_jump_attack_start(struct object *object)
 	object->ninja.jump_direction = object->target_direction;
 	object->ninja.loops = 2u;
 	object->action_step++;
-	return ADDRESS(target_player);
 }
 
 /* When the crouch ends, jumps the ninja high toward its player. */

@@ -13,7 +13,7 @@
 
 /* Sets the rising zombie up, hidden, with its wait, flags and the step it starts at from
    rising_zombie_appearances, and the object kept in stage_kept_object_2 to drift toward. */
-uint16_t rising_zombie_setup(struct object *object)
+void rising_zombie_setup(struct object *object)
 {
 	uint16_t start = 0;
 	uint16_t wait = 0;
@@ -26,7 +26,6 @@ uint16_t rising_zombie_setup(struct object *object)
 	object->timer = wait >> 8;
 	object->attributes = wait;
 	object->state = ((APPEARANCE(start)->step << 8) | APPEARANCE(start)->unused) >> 8;
-	return start;
 }
 
 /* Counts the zombie's wait down, then shows it rising out of the ground with its sound. */
@@ -56,20 +55,19 @@ void rising_zombie_climb_out(struct object *object)
 
 /* When the climbing-out animation ends, takes the direction toward the object it drifts to
    (drift_target) and waits 64 frames. */
-uint16_t rising_zombie_aim(struct object *object, uint16_t drift_target)
+void rising_zombie_aim(struct object *object)
 {
 	uint8_t direction = 0;
-	uint16_t aim = 0;
+	uint16_t aim = 0, drift_target = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
-		return drift_target;
+		return;
 	drift_target = object->rising_zombie.drift_target;
 	aim = vector_direction_to(object, OBJECT(drift_target));
 	direction = (uint8_t)(aim >> 8);
 	object->rising_zombie.direction = direction;
 	object->timer = 0x40u;
 	object->state++;
-	return drift_target;
 }
 
 /* Counts the wait down, then plays animation 94. */

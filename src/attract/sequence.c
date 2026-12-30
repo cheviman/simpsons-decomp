@@ -13,7 +13,7 @@
 
 /* The game's state 1, at each frame: with no credits runs the attract's scene (a coin skips to its scene
    5), with credits starts the game (state 2). */
-void attract(uint16_t controls_source)
+void attract(void)
 {
 	uint8_t credits_high = 0;
 	uint16_t slot_1_credit_count = 0, slot_2_credit_count = 0, slot_3_credit_count = 0, slot_4_credit_count = 0, credit_count = 0;
@@ -51,19 +51,19 @@ void attract(uint16_t controls_source)
 						switch (ram.mode_step & 0x7Fu)
 						{
 						case 0:
-							attract_opening_scene(controls_source);
+							attract_opening_scene();
 							break;
 						case 1:
-							attract_demo(controls_source);
+							attract_demo();
 							break;
 						case 2:
-							attract_title(controls_source);
+							attract_title();
 							break;
 						case 3:
-							attract_high_scores(controls_source);
+							attract_high_scores();
 							break;
 						case 4:
-							attract_warning(controls_source);
+							attract_warning();
 							break;
 						case 5:
 							attract_coin_title();
@@ -94,19 +94,19 @@ void attract(uint16_t controls_source)
 			switch (ram.mode_step & 0x7Fu)
 			{
 			case 0:
-				attract_opening_scene(controls_source);
+				attract_opening_scene();
 				break;
 			case 1:
-				attract_demo(controls_source);
+				attract_demo();
 				break;
 			case 2:
-				attract_title(controls_source);
+				attract_title();
 				break;
 			case 3:
-				attract_high_scores(controls_source);
+				attract_high_scores();
 				break;
 			case 4:
-				attract_warning(controls_source);
+				attract_warning();
 				break;
 			case 5:
 				attract_coin_title();
@@ -144,7 +144,7 @@ void attract(uint16_t controls_source)
 
 /* The attract's scene 0 by its step: the screens cleared, then bank 20's opening run step by step, then
    the next scene. */
-void attract_opening_scene(uint16_t controls_source)
+void attract_opening_scene(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
@@ -155,7 +155,7 @@ void attract_opening_scene(uint16_t controls_source)
 		attract_wait_clear();
 		return;
 	case 2:
-		attract_opening_run(controls_source);
+		attract_opening_run();
 		return;
 	case 3:
 		attract_next_scene();
@@ -184,35 +184,35 @@ void attract_wait_clear(void)
 }
 
 /* Runs bank 20's opening for its step. */
-void attract_opening_run(uint16_t controls_source)
+void attract_opening_run(void)
 {
 	ram.window_bank = 0x20u;
 	select_data_bank(ram.window_bank);
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
-		attract_opening(controls_source);
+		attract_opening();
 		return;
 	case 1:
 		attract_opening_end();
 		return;
 	case 2:
-		attract_bart(controls_source);
+		attract_bart();
 		return;
 	case 3:
 		attract_homer();
 		return;
 	case 4:
-		attract_lisa(controls_source);
+		attract_lisa();
 		return;
 	case 5:
-		attract_marge(controls_source);
+		attract_marge();
 		return;
 	case 6:
 		attract_leap();
 		return;
 	case 7:
-		attract_last_screen(controls_source);
+		attract_last_screen();
 		return;
 	}
 }
@@ -233,7 +233,7 @@ void attract_next_scene(void)
 
 /* The attract's scene 2 by its step: the title screen with the copyright, then the Life in Hell
    characters' credits. */
-void attract_title(uint16_t controls_source)
+void attract_title(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
@@ -241,7 +241,7 @@ void attract_title(uint16_t controls_source)
 		attract_title_clear();
 		return;
 	case 1:
-		attract_title_wait(controls_source);
+		attract_title_wait();
 		return;
 	case 2:
 		title_show_notices();
@@ -255,40 +255,40 @@ void attract_title(uint16_t controls_source)
 /* Silences the sound, clears the objects and queues the clearing of the layers. */
 void attract_title_clear(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	queue_sound(0u);
-	clear_objects(&ignored16, &ignored16_2);
+	clear_objects(&ignored16);
 	queue_job(0u);
 	ram.mode_phase++;
 }
 
 /* Waits until the screen is cleared, then draws the title. */
-void attract_title_wait(uint16_t palette_job)
+void attract_title_wait(void)
 {
 	if (ram.layer_clear_pending != 0u)
 		return;
-	attract_title_draw(palette_job);
+	attract_title_draw();
 }
 
 /* Draws the title screen: both layers' picture, the title object (kind 0E), the logo's tiles, MATT
    GROENING and the copyright, and fades the colours in. */
-void attract_title_draw(uint16_t palette_job)
+void attract_title_draw(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0, text_end = 0;
+	uint16_t ignored16 = 0;
 
 	set_scroll_x(0x10u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 3u;
-	palette_job = palette_request(palette_job, 0x7A53u);
+	palette_request(0x7A53u);
 	ram.palette_request_kind = 1u;
-	palette_request(palette_job, 0xF07u);
+	palette_request(0xF07u);
 	ram.map_scene = 0u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
-	draw_layer_columns(0x126u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x26u, &ignored16);
+	draw_layer_columns(0x126u, &ignored16);
 	ram.layer_a_scroll_y = 0x20u;
 	ram.layer_b_scroll_y = 0x20u;
 	show_screen();
@@ -302,9 +302,9 @@ void attract_title_draw(uint16_t palette_job)
 	print_game_text(5u);
 	print_game_text(2u);
 	print_game_text(0x103u);
-	text_end = print_game_text(0x7304u);
+	print_game_text(0x7304u);
 	ram.palette_request_kind = 4u;
-	palette_request(text_end, 0x1640u);
+	palette_request(0x1640u);
 	ram.attract_timer = 0u;
 	ram.mode_phase++;
 }

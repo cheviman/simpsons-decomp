@@ -554,6 +554,41 @@ LEFTOVERS = {
         "bonus_pan": [
             ("player_counters = (uint16_t)leftover_y; return bonus_pan_start(PLAYER_COUNTERS(player_counters));",
              "return bonus_pan_start(PLAYER_COUNTERS(GAUGE_PLAYER(gauge_player_records[3])->counters));", "")],
+        # a palette request's routine by its kind, 0 to 8, as palette_request_handlers has them; kind 8 alone, a boss' shade,
+        # which only boss_shade_by_vitality asks for, is given a job: the C asks for it by name
+        "palette_request": [
+            ("switch (palette_request_handlers[(int8_t)(ram.palette_request_kind << 1) / 2]) { "
+             "case request_palette_sets_as_code_read_as_tiles_ADDRESS: palette_job = request_palette_sets(request); break; "
+             "case 0xBB12u: palette_job = request_palette_effect_in_slot(PALETTE_JOB(palette_job), request); break; "
+             "case 0xBB1Fu: palette_job = request_palette_effect(request); break; "
+             "case 0xBB71u: palette_job = request_background_colour(request); break; "
+             "case 0xBB85u: palette_job = ADDRESS(request_palette_fade(request)); break; "
+             "case 0xBBF6u: palette_job = ADDRESS(request_white_flash(request)); break; "
+             "case 0xBC78u: palette_job = request_palette_clear(request_high); break; } return palette_job;",
+             "switch (ram.palette_request_kind) { "
+             "case 0: case 1: return request_palette_sets(request); "
+             "case 2: return request_palette_effect(request); "
+             "case 3: return request_background_colour(request); "
+             "case 4: case 5: return ADDRESS(request_palette_fade(request)); "
+             "case 6: return ADDRESS(request_white_flash(request)); "
+             "case 7: return request_palette_clear(request_high); } unreachable();", "")],
+        "boss_shade_by_vitality": [
+            ("palette_request(shade_job_2, normal)", "request_palette_effect_in_slot(PALETTE_JOB(shade_job_2), normal)", ""),
+            ("palette_request(palette_job, normal)", "request_palette_effect_in_slot(PALETTE_JOB(palette_job), normal)", "")],
+        # a jumper's step is what the scene set, 0 to 3
+        "stage_end_run_jumpers": [
+            ("switch ((uint16_t)(stage_end_jumper_steps_ADDRESS + (int8_t)((uint32_t)object->type << 1))) { "
+             "case stage_end_jumper_steps_ADDRESS: stage_end_jumper_wait(object); break; "
+             "case 0x7720u: stage_end_jumper_fly(object); break; case 0x7722u: stage_end_jumper_last_leg(object); break; "
+             "case 0x7724u: stage_end_jumper_vanish(object); break; }",
+             "switch (object->type) { case 0: stage_end_jumper_wait(object); break; "
+             "case 1: stage_end_jumper_fly(object); break; case 2: stage_end_jumper_last_leg(object); break; "
+             "case 3: stage_end_jumper_vanish(object); break; }", "")],
+        # 07AA03 "PULLS D" takes what 07A9FA "PUSHS D" kept, in the routine this one is the end of: no return address, so
+        # it does not return past its caller, and the frame goes on to the points (07A3B9)
+        "stage_3_forest_end_phase_tail": [("return 1u;", "return 0u;", "")],
+        # the start of the program is where the reset vector says
+        "test_exit": [("switch (reset_vector[0]) { case 0x86CEu: break; }", "", "")],
         # nothing puts these two bosses in the state in which they wait for their target to get up (the original reads the
         # boss there by Y, where the last routine's value is, and not by X, where the boss is)
         "wrestler_wait_target_up": [
@@ -564,6 +599,10 @@ LEFTOVERS = {
              "target_player = OBJECT(object->stage_7_boss.target);", "")],
     },
 }
+
+# The results, the parameters and the pointers no one reads: what a routine happened to leave in a register, handed on through
+# the program (decompiler/demand.py)
+DEMAND = True
 
 # What a routine leaves in Y for one it calls (decompiler/handed.py): a parameter of it. "names": how the value is called
 # where the routine has no better name

@@ -115,10 +115,10 @@ void high_scores_show_second(void)
 }
 
 /* The attract's high score table: fades the colours out. */
-void high_scores_fade_out(uint16_t palette_job)
+void high_scores_fade_out(void)
 {
 	ram.palette_request_kind = 3u;
-	vector_palette_request(palette_job, 0u);
+	vector_palette_request(0u);
 	vector_clear_layer_a();
 	ram.scene_timer = (ram.scene_timer & 0xFFu) | 0x4000u;
 	ram.game_step++;
@@ -128,7 +128,7 @@ void high_scores_fade_out(uint16_t palette_job)
    part. */
 void high_scores_end(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 	uint8_t wait_left = 0;
 
 	OBJECT_NUMBER(14)->animation_flags = 0x40u;
@@ -136,7 +136,7 @@ void high_scores_end(void)
 	ram.scene_timer -= 0x100u;
 	if (wait_left != 1u)
 		return;
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored16);
 	ram.mode_phase++;
 	ram.game_step = 0u;
 	ram.step_phase = 0u;
@@ -274,36 +274,36 @@ struct sprite_entry *put_sprite(struct sprite_entry *sprite, uint16_t colour)
 }
 
 /* The attract's high score step, by mode_phase */
-void attract_high_scores(uint16_t controls_source)
+void attract_high_scores(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
 	case 0:
-		high_scores_start(controls_source);
+		high_scores_start();
 		return;
 	case 1:
 		high_scores_draw_background();
 		return;
 	case 2:
-		high_scores_show(controls_source);
+		high_scores_show();
 		return;
 	case 3:
-		high_scores_close(controls_source);
+		high_scores_close();
 		return;
 	}
 }
 
 /* Starts the high score screen: queues the tile layers' clear, sets the background colour, the scroll
    and the palettes */
-void high_scores_start(uint16_t palette_job)
+void high_scores_start(void)
 {
 	queue_job(0u);
 	ram.palette_request_kind = 3u;
-	palette_job = palette_request(palette_job, 0u);
+	palette_request(0u);
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_b_scroll_x = 0xFFF0u;
 	ram.palette_request_kind = 1u;
-	palette_request(palette_job, 0xF01u);
+	palette_request(0xF01u);
 	ram.attract_timer = 0x40u;
 	ram.mode_phase++;
 }
@@ -312,7 +312,7 @@ void high_scores_start(uint16_t palette_job)
    background */
 void high_scores_draw_background(void)
 {
-	uint16_t ignored16 = 0, tile_place = 0;
+	uint16_t ignored16 = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -320,16 +320,16 @@ void high_scores_draw_background(void)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x26u, &ignored16, &tile_place);
-	draw_layer_columns(0x126u, &ignored16, &tile_place);
+	draw_layer_columns(0x26u, &ignored16);
+	draw_layer_columns(0x126u, &ignored16);
 	show_screen();
 	ram.palette_request_kind = 3u;
-	palette_request(tile_place, 0x7A53u);
+	palette_request(0x7A53u);
 	ram.mode_phase++;
 }
 
 /* Runs bank 11's high score table for the frame */
-void high_scores_show(uint16_t palette_job)
+void high_scores_show(void)
 {
 	ram.window_bank = 0x11u;
 	select_data_bank(ram.window_bank);
@@ -352,7 +352,7 @@ void high_scores_show(uint16_t palette_job)
 		high_scores_show_second();
 		return;
 	case 6:
-		high_scores_fade_out(palette_job);
+		high_scores_fade_out();
 		return;
 	case 7:
 		high_scores_end();
@@ -362,13 +362,13 @@ void high_scores_show(uint16_t palette_job)
 
 /* Ends the high score screen: the background colour, the sprites, the palettes and the scroll reset, and
    the attract's next step */
-void high_scores_close(uint16_t palette_job)
+void high_scores_close(void)
 {
 	ram.palette_request_kind = 3u;
-	palette_job = palette_request(palette_job, 0u);
+	palette_request(0u);
 	clear_sprites();
 	ram.palette_request_kind = 1u;
-	palette_request(palette_job, 0xF00u);
+	palette_request(0xF00u);
 	ram.layer_a_scroll_x = 0u;
 	ram.layer_b_scroll_x = 0u;
 	ram.mode_step++;

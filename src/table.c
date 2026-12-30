@@ -274,7 +274,6 @@ const void *eeprom_address_signals_data;
 const void *eeprom_data_signals_data;
 const void *eeprom_wait_signal_data;
 const void *test_player_records_data;
-const void *palette_request_handlers_data;
 const void *coinages_data;
 const void *hex_digit_tiles_data;
 const void *score_additions_data;
@@ -311,7 +310,6 @@ const void *stage_event_banks_data;
 const void *action_banks_data;
 const void *unused_object_banks_data;
 const void *block_tile_flags_data;
-const void *reset_vector_data;
 
 /* the tables the game loads from its assets: their names, places, pointers and the bytes of their
    elements (the loader puts each element in the host's byte order) */
@@ -562,7 +560,6 @@ const game_table game_tables[] =
 	{ "eeprom_data_signals", 0x05FCB6u, &eeprom_data_signals_data, 1 },
 	{ "eeprom_wait_signal", 0x05FCCBu, &eeprom_wait_signal_data, 1 },
 	{ "test_player_records", 0x05FD88u, &test_player_records_data, 2 },
-	{ "palette_request_handlers", 0x07BADAu, &palette_request_handlers_data, 2 },
 	{ "coinages", 0x07E3EBu, &coinages_data, 1 },
 	{ "hex_digit_tiles", 0x07E435u, &hex_digit_tiles_data, 1 },
 	{ "score_additions", 0x07E445u, &score_additions_data, 2 },
@@ -599,7 +596,6 @@ const game_table game_tables[] =
 	{ "action_banks", 0x07F620u, &action_banks_data, 1 },
 	{ "unused_object_banks", 0x07F661u, &unused_object_banks_data, 1 },
 	{ "block_tile_flags", 0x07F67Cu, &block_tile_flags_data, 1 },
-	{ "reset_vector", 0x07FFFEu, &reset_vector_data, 2 },
 };
 
-const size_t game_table_count = 283;
+const size_t game_table_count = 281;

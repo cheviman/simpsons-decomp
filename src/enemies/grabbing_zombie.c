@@ -92,7 +92,7 @@ void grabbing_zombie_join_fight(struct object *object)
 
 /* Starts the grab when its player is free (not hurt, not held): walks at him for 64 frames; otherwise
    ends the action. */
-struct object *zombie_grab_start(struct object *object)
+void zombie_grab_start(struct object *object)
 {
 	uint8_t angle = 0;
 	uint16_t direction = 0, heading = 0;
@@ -103,7 +103,7 @@ struct object *zombie_grab_start(struct object *object)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return target_player;
+		return;
 	}
 	face_target(object);
 	object->timer = 0x40u;
@@ -113,13 +113,12 @@ struct object *zombie_grab_start(struct object *object)
 	vector_set_speed_by_direction(object, heading);
 	object->action_step++;
 	enemy_restart_walk_animation(object);
-	return target_player;
 }
 
 /* Walks the zombie at its player; when it touches him on the ground, takes hold of him (the player's
    holder points to it), puts itself on his place and plays the hold for his character; gives up after
    its time. */
-struct object *zombie_grab_reach(struct object *object)
+void zombie_grab_reach(struct object *object)
 {
 	uint8_t angle = 0;
 	uint16_t direction = 0, floor = 0, heading = 0;
@@ -157,7 +156,7 @@ struct object *zombie_grab_reach(struct object *object)
 					object->points = (object->points & 0x8Fu) | target_player_bits;
 					object->animation = grabbing_zombie_hold_animations[target_player->shadow_player >> 4] | 0x80u;
 					object->action_step++;
-					return target_player;
+					return;
 				}
 			}
 		}
@@ -166,7 +165,7 @@ struct object *zombie_grab_reach(struct object *object)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return target_player;
+		return;
 	}
 	timer = object->timer;
 	object->timer = timer - 1u;
@@ -174,19 +173,18 @@ struct object *zombie_grab_reach(struct object *object)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return target_player;
+		return;
 	}
 	direction = vector_direction_to(object, target_player);
 	angle = (uint8_t)(direction >> 8);
 	heading = (angle << 8) | 0x30u;
 	vector_set_speed_by_direction(object, heading);
 	vector_choose_walk_animation(object);
-	return target_player;
 }
 
 /* Holds the player while he is held; when he breaks free the zombie loses 3 vitality and is thrown off
    into the hit reaction; if the player is beaten, it ends the action. */
-struct object *zombie_grab_hold(struct object *object)
+void zombie_grab_hold(struct object *object)
 {
 	uint8_t vitality = 0;
 	struct object *held_player = NULL;
@@ -204,30 +202,29 @@ struct object *zombie_grab_hold(struct object *object)
 		object->state = 4u;
 		object->action = (ram.random_number & 1u) + 2u;
 		object->action_step = 0u;
-		return held_player;
+		return;
 	}
 	if (held_player->vitality == 0u)
 	{
 		object->attack = 0u;
 		object->state = 2u;
 		object->timer = 0u;
-		return held_player;
+		return;
 	}
 	if (object->zombie_grab.squeeze_step == 2u)
 	{
 		object->zombie_grab.squeeze_step++;
 		object->action_step = 3u;
 	}
-	return held_player;
 }
 
 /* Plays the hold again when it ends, then goes on holding. */
-struct object *zombie_grab_hold_loop(struct object *object)
+void zombie_grab_hold_loop(struct object *object)
 {
 	if (object->animation_flags & 1u)
 	{
 		object->zombie_grab.squeeze_step = 1u;
 		object->action_step--;
 	}
-	return zombie_grab_hold(object);
+	zombie_grab_hold(object);
 }

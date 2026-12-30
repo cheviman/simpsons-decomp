@@ -12,34 +12,37 @@
 #include "game.h"
 
 /* Step 9, stage 5 (Springfield Butte), by step_phase */
-uint32_t step_stage_5(uint16_t controls_source, uint32_t left_caller)
+void step_stage_5(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_5_setup();
-		return left_caller;
+		return;
 	case 1:
-		stage_5_title(controls_source);
-		return left_caller;
+		stage_5_title();
+		return;
 	case 2:
-		return stage_5_begin(controls_source, left_caller);
+		stage_5_begin();
+		return;
 	case 3:
 		stage_5_opening();
-		return left_caller;
+		return;
 	case 4:
-		return stage_5_play(left_caller);
+		stage_5_play();
+		return;
 	case 5:
 		stage_5_over();
-		return left_caller;
+		return;
 	case 6:
-		return stage_5_exit(left_caller);
+		stage_5_exit();
+		return;
 	case 7:
 		stage_5_closing_scene();
-		return left_caller;
+		return;
 	case 8:
-		stage_5_end_phase(controls_source);
-		return left_caller;
+		stage_5_end_phase();
+		return;
 	}
 	unreachable();
 }
@@ -61,40 +64,39 @@ void stage_5_setup(void)
 }
 
 /* Stage 5's title card, run by bank 13 */
-void stage_5_title(uint16_t controls_source)
+void stage_5_title(void)
 {
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_title_card(controls_source);
+	stage_title_card();
 }
 
 /* Stage 5's start: its palettes and palette effect, scroll and music, map scene 89 on both layers, its
    spawns and objects, stage_players */
-uint32_t stage_5_begin(uint16_t palette_job, uint32_t left_caller)
+void stage_5_begin(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0xF88u);
+	palette_request(0xF88u);
 	ram.palette_request_kind = 2u;
-	palette_request(palette_job, 0xFu);
+	palette_request(0xFu);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = 0x89u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	draw_layer_columns_with_floor_map(0x2Cu);
-	draw_layer_columns(0x12Cu, &ignored16, &ignored16_2);
-	left_caller = start_stage_objects(left_caller);
+	draw_layer_columns(0x12Cu, &ignored16);
+	start_stage_objects();
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
-	return left_caller;
 }
 
 /* Stage 5's opening, its scene's routine */
@@ -104,18 +106,15 @@ void stage_5_opening(void)
 }
 
 /* A frame of stage 5's play; when boss_arrived is set the music moves to the stage's next part */
-uint32_t stage_5_play(uint32_t left_caller)
+void stage_5_play(void)
 {
-	uint16_t ignored16 = 0;
-
-	stage_play_frame(&ignored16, &left_caller);
+	stage_play_frame();
 	if (ram.boss_arrived != 0u)
 	{
 		ram.boss_arrived = 0u;
 		ram.stage_part++;
 		play_stage_music();
 	}
-	return left_caller;
 }
 
 /* Stage 5 over: the enemies cleared */
@@ -125,15 +124,14 @@ void stage_5_over(void)
 }
 
 /* Stage 5's players leaving; when they are out, stage_record_entry moves to its next entry */
-uint32_t stage_5_exit(uint32_t left_caller)
+void stage_5_exit(void)
 {
 	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &players_out);
+	stage_players_exit(&players_out);
 	if (players_out)
 		ram.stage_record_entry += 4u;
 	update_players();
-	return left_caller;
 }
 
 /* Stage 5's closing story script for the actor (bank 1F) until it clears scene_running */
@@ -150,13 +148,13 @@ void stage_5_closing_scene(void)
 	}
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(0u);
+	stage_scroll();
 	update_players();
 }
 
 /* Stage 5's end, the players walking off (bank 12), which a button skips after F0 frames; then the next
    step */
-void stage_5_end_phase(uint16_t controls_source)
+void stage_5_end_phase(void)
 {
 	uint32_t skipped = 0;
 
@@ -173,7 +171,7 @@ void stage_5_end_phase(uint16_t controls_source)
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
-	stage_5_end(controls_source);
+	stage_5_end();
 	if (ram.scene_running != 0u)
 		return;
 	queue_sound_always(0u);

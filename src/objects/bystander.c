@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets a bystander up by its spawn's state: its kind, facing, place and animations, waiting. */
-uint16_t bystander_start(struct object *object)
+void bystander_start(struct object *object)
 {
 	uint8_t place = 0;
 	uint16_t bystander = 0, bystander_animation_set = 0;
@@ -36,37 +36,36 @@ uint16_t bystander_start(struct object *object)
 	object->animation = BYSTANDER_ANIMATION_SET(bystander_animation_set)->waiting;
 	object->timer = 0x40u;
 	object->state++;
-	return bystander;
 }
 
 /* Waits until the police car stops, then is startled. */
-uint16_t bystander_wait_car(struct object *object, uint16_t animations)
+void bystander_wait_car(struct object *object)
 {
+	uint16_t animations = 0;
+
 	if (ram.police_car_stop_signal != 0u)
 	{
 		animations = object->bystander.animations;
 		object->animation = BYSTANDER_ANIMATION_SET(animations)->startled;
 		object->state++;
 	}
-	return animations;
 }
 
 /* When the startled animation ends, runs off to the left. */
-uint16_t bystander_flee(struct object *object, uint16_t states)
+void bystander_flee(struct object *object)
 {
 	uint16_t animations = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
 	{
 		bystander_gone();
-		return states;
+		return;
 	}
 	object->x_speed = -0x200;
 	animations = object->bystander.animations;
 	object->animation = BYSTANDER_ANIMATION_SET(animations)->fleeing;
 	object->state++;
 	face_movement(object);
-	return animations;
 }
 
 /* Does nothing while it runs off. */

@@ -12,13 +12,12 @@
 #include "game.h"
 
 /* Sets the kind 87 figure up, shown. */
-uint16_t walking_kind_87_setup(struct object *object)
+void walking_kind_87_setup(struct object *object)
 {
 	vector_object_setup(object, walking_kind_87_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0xA9u;
 	object->state++;
-	return walking_kind_87_object_setup_ADDRESS;
 }
 
 /* Waits for the scroll to bring the figure on, then waits 32 frames more. */
@@ -102,7 +101,7 @@ void walking_kind_87_running(void)
 }
 
 /* Sets the kind 9E figure up a little above the ground, walking left for 72 frames. */
-uint16_t moe_setup(struct object *object)
+void moe_setup(struct object *object)
 {
 	vector_object_setup(object, moe_object_setup_ADDRESS);
 	object->flags = 0x80u;
@@ -112,12 +111,12 @@ uint16_t moe_setup(struct object *object)
 	object->timer = 0x48u;
 	object->state++;
 	face_movement(object);
-	return moe_object_setup_ADDRESS;
 }
 
 /* Counts the walk down, then stops the figure, hides its parent (field 40) and plays animation 82. */
-uint16_t moe_stop(struct object *object, struct object *parent)
+void moe_stop(struct object *object)
 {
+	struct object *parent = NULL;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -132,7 +131,6 @@ uint16_t moe_stop(struct object *object, struct object *parent)
 		object->animation = 0x82u;
 		object->state++;
 	}
-	return ADDRESS(parent);
 }
 
 /* When that animation ends, plays animation 83. */
@@ -159,12 +157,12 @@ void moe_wait_for_scroll(struct object *object)
 }
 
 /* When that animation ends, shows its parent again and walks the figure right. */
-uint16_t moe_show_parent(struct object *object, uint16_t states)
+void moe_show_parent(struct object *object)
 {
 	struct object *parent = NULL;
 
 	if ((object->animation_flags & 1u) == 0u)
-		return states;
+		return;
 	parent = OBJECT(object->parent);
 	parent->flags = 0x80u;
 	parent->animation_flags = 0x80u;
@@ -172,7 +170,6 @@ uint16_t moe_show_parent(struct object *object, uint16_t states)
 	object->x_speed = 0x100;
 	object->state++;
 	face_movement(object);
-	return ADDRESS(parent);
 }
 
 /* Walks the figure right up to x 0100 and stops it; once the scroll reaches 0340, it stands and waits to
@@ -272,7 +269,7 @@ void moe_remove_at_edge(struct object *object)
 
 /* Sets the kind 8E figure up in its pose from belly_dancer_poses; state 0 waits for work RAM 187F, the
    others just stand. */
-uint16_t belly_dancer_watcher_setup(struct object *object)
+void belly_dancer_watcher_setup(struct object *object)
 {
 	uint16_t look = 0;
 	uint16_t flags = 0;
@@ -287,10 +284,9 @@ uint16_t belly_dancer_watcher_setup(struct object *object)
 	{
 		object->state++;
 		belly_dancer_watcher_stand();
-		return look;
+		return;
 	}
 	object->state = 2u;
-	return look;
 }
 
 /* The figure standing: nothing to do. */

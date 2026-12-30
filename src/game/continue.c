@@ -14,16 +14,14 @@
 /* The game's continue phase: the objects frozen, the players' handling and the continue screen */
 void game_continue_phase(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.objects_frozen = 1u;
 	update_players();
-	game_phase_check(ignored16);
+	game_phase_check();
 }
 
 /* By mode_phase: while the stages play, the check that someone still plays; in the continue phase, the
    continue screen */
-uint16_t game_phase_check(uint16_t slot)
+void game_phase_check(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
@@ -31,12 +29,13 @@ uint16_t game_phase_check(uint16_t slot)
 	case 3:
 	case 4:
 		game_phase_check_none();
-		return slot;
+		return;
 	case 1:
 		check_players_out();
-		return slot;
+		return;
 	case 2:
-		return ADDRESS(continue_screen(PLAYER_COUNTERS(slot)));
+		continue_screen();
+		return;
 	}
 	unreachable();
 }
@@ -67,10 +66,11 @@ void check_players_out(void)
 /* A frame of the continue screen: CONTINUE and its count, a second each 60 frames or each press; a
    player who joins resumes the game and its music; at 0 the waiting players are out and the game over
    phase starts */
-struct player_counters *continue_screen(struct player_counters *countdown_address)
+void continue_screen(void)
 {
+	struct player_counters *countdown_address = NULL;
 	uint8_t player_number = 0, seconds = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0, player = 0;
+	uint16_t ignored16_2 = 0, player = 0;
 	struct player_values *player_vars = NULL;
 
 	if (ram.marge_play_status == 2u || ram.homer_play_status == 2u || ram.bart_play_status == 2u || ram.lisa_play_status == 2u)
@@ -81,8 +81,8 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		resume_stage_music();
 		ram.mode_phase = 1u;
 		ram.objects_frozen = 0u;
-		clear_text_layer(&ignored16, &ignored16_2);
-		return countdown_address;
+		clear_text_layer(&ignored16_2);
+		return;
 	}
 	ram.window_bank = 0x20u;
 	select_data_bank(ram.window_bank);
@@ -117,7 +117,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 			ram.continue_player = 0u;
 			ram.mode_phase = 3u;
 			ram.game_step = 0u;
-			return countdown_address;
+			return;
 		}
 		ram.continue_seconds = seconds;
 		ram.continue_frames = 0u;
@@ -127,7 +127,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		if (ram.continue_seconds != ram.continue_seconds_heard)
 			queue_sound_always(0x501u);
 		ram.continue_seconds_heard = ram.continue_seconds;
-		return countdown_address;
+		return;
 	}
 	countdown_address = PLAYER_COUNTERS(PLAYER(player)->countdown);
 	seconds = bcd_add8(0x99u, ram.continue_seconds);
@@ -156,7 +156,7 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 		ram.continue_player = 0u;
 		ram.mode_phase = 3u;
 		ram.game_step = 0u;
-		return countdown_address;
+		return;
 	}
 	ram.continue_frames = 0u;
 	ram.continue_seconds = seconds;
@@ -181,5 +181,4 @@ struct player_counters *continue_screen(struct player_counters *countdown_addres
 	if (ram.continue_seconds != ram.continue_seconds_heard)
 		queue_sound_always(0x501u);
 	ram.continue_seconds_heard = ram.continue_seconds;
-	return countdown_address;
 }

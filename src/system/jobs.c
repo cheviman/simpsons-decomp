@@ -29,14 +29,11 @@ void queue_job(uint16_t job)
 }
 
 /* Queues the sound command D, unless it is FFFF or the attract runs with its sound off. */
-uint32_t queue_sound(uint16_t command)
+void queue_sound(uint16_t command)
 {
-	uint32_t sound_given = 0;
-
-	sound_given = command < 0xFFFFu;
 	if (command == 0xFFFFu || (ram.in_attract != 0u && ram.attract_sound == 0u))
-		return sound_given;
-	return queue_sound_always(command);
+		return;
+	queue_sound_always(command);
 }
 
 /* Queues the sound command D, unless it is FFFF or the attract runs. */
@@ -48,23 +45,19 @@ void queue_sound_unless_attract(uint16_t command)
 }
 
 /* Queues the sound command D unless it is FFFF. */
-uint32_t queue_sound_always(uint16_t command)
+void queue_sound_always(uint16_t command)
 {
-	uint32_t sound_given = 0;
 	uint16_t queue_place = 0;
 	struct queued_sound *sound_slot_place = NULL;
 
-	sound_given = command < 0xFFFFu;
 	if (command == 0xFFFFu)
-		return sound_given;
+		return;
 	sound_slot_place = QUEUED_SOUND(ram.sound_queue_write);
 	queue_place = ADDRESS(sound_slot_place) + 2u;
 	sound_slot_place->command = command;
-	sound_given = queue_place < ADDRESS(&ram.sound_queue) + 0x3Bu;
 	if (queue_place > ADDRESS(&ram.sound_queue) + 0x3Bu)
 		queue_place = ADDRESS(&ram.sound_queue);
 	ram.sound_queue_write = queue_place;
-	return sound_given;
 }
 
 /* Job 0: clears the tile layers B names (0 all, 1 the text layer, 2 layer A, 3 layer B) and marks the
@@ -98,9 +91,9 @@ void job_clear_all_layers(void)
 /* Clears the text layer (job 0 with B 1). */
 void job_clear_text_layer(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
 
-	clear_text_layer(&ignored16, &ignored16_2);
+	clear_text_layer(&ignored16_2);
 }
 
 /* Clears layer A (job 0 with B 2). */

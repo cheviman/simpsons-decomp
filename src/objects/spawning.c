@@ -13,21 +13,18 @@
 
 /* At a stage's start: points the spawns at the scene's spawn list, puts in the spawns already due, and
    runs the four object lists once. */
-uint32_t start_stage_objects(uint32_t left_caller)
+void start_stage_objects(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.nearest_player_found = ADDRESS(OBJECT_NUMBER(0));
 	ram.enemies_present = 0u;
 	ram.window_bank = 0x1Bu;
 	select_data_bank(ram.window_bank);
 	ram.spawn_next = SPAWN_LIST(spawn_list_places[(int8_t)(ram.scene << 1) / 2]);
 	spawn_stage_objects();
-	left_caller = run_enemies(left_caller);
-	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(OBJECT(ignored16));
+	run_enemies();
+	run_list_1_objects();
+	run_child_objects();
 	run_stage_event();
-	return left_caller;
 }
 
 /* Puts in every spawn of the scene's list the camera has reached (its x within 336 pixels past the
@@ -131,7 +128,7 @@ void spawn_stage_objects(void)
 /* Takes a free object in the list a spawn's flags name (bits 2-3). */
 void take_free_object_for_spawn(uint16_t spawn_flags, struct object **p_slot, uint32_t *p_slot_found)
 {
-	uint32_t slot_found = *p_slot_found;
+	uint32_t slot_found = 0;
 
 	spawn_flags = (spawn_flags & 0xCu) >> 2;
 	take_free_object(p_slot, &spawn_flags, &slot_found);
@@ -144,7 +141,7 @@ void take_free_object_for_spawn(uint16_t spawn_flags, struct object **p_slot, ui
 void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t *p_slot_found)
 {
 	uint8_t list_number = (uint8_t)*p_list_number;
-	uint32_t slot_found = *p_slot_found;
+	uint32_t slot_found = 0;
 	uint8_t slots_left = 0, sprite_place_high = 0;
 	uint16_t no_slot_word = 0;
 	struct object *slot_object = NULL;
@@ -184,7 +181,7 @@ void take_free_object(struct object **p_slot, uint16_t *p_list_number, uint32_t 
    the object. */
 void spawn_child_object(struct object *object, uint16_t record, struct object **p_child, uint16_t *p_list_number, uint32_t *p_slot_found)
 {
-	uint32_t slot_found = *p_slot_found;
+	uint32_t slot_found = 0;
 	struct object *child = NULL;
 	uint16_t state = 0;
 

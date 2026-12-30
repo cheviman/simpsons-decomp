@@ -134,39 +134,38 @@ void fireman_goon_throw_wind_up(struct object *object)
 }
 
 /* When the animation ends, throws (sound 6100): always from difficulty 3, else three times out of four. */
-struct object *fireman_goon_throw(struct object *object, struct object *throw_steps)
+void fireman_goon_throw(struct object *object)
 {
 	uint32_t child_placed = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
-		return throw_steps;
+		return;
 	if (ram.difficulty >= 3u)
 	{
-		fireman_goon_put_in_missile(object, &throw_steps, &child_placed);
+		fireman_goon_put_in_missile(object, &child_placed);
 		if (child_placed == 0u)
 		{
 			fireman_goon_throw_end(object);
-			return throw_steps;
+			return;
 		}
 		object->action_step++;
 		vector_queue_sound(0x6100u);
-		return throw_steps;
+		return;
 	}
 	object->fireman_goon.throws_left--;
 	if ((object->fireman_goon.throws_left & 3u) == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return throw_steps;
+		return;
 	}
-	fireman_goon_put_in_missile(object, &throw_steps, &child_placed);
+	fireman_goon_put_in_missile(object, &child_placed);
 	if (child_placed == 0u)
 	{
 		fireman_goon_throw_end(object);
-		return throw_steps;
+		return;
 	}
 	object->action_step++;
 	vector_queue_sound(0x6100u);
-	return throw_steps;
 }
 
 /* Ends the throw and goes back to the fight. */
@@ -178,20 +177,20 @@ void fireman_goon_throw_end(struct object *object)
 }
 
 /* Puts in what the kind 90 enemy throws. */
-void fireman_goon_put_in_missile(struct object *object, struct object **p_object_2, uint32_t *p_child_placed)
+void fireman_goon_put_in_missile(struct object *object, uint32_t *p_child_placed)
 {
-	uint32_t child_placed = *p_child_placed;
-	struct object *ignored16 = OBJECT(0u);
+	uint32_t child_placed = 0;
+	struct object *ignored16 = OBJECT(0u), *object_2 = NULL;
 
 	spawn_list_2_child(object, fireman_goon_put_in_missile_child_ADDRESS, &ignored16, &child_placed);
-	*p_object_2 = OBJECT(object->parent);
-	ram.priority_bits = (*p_object_2)->attributes & 0x30u;
+	object_2 = OBJECT(object->parent);
+	ram.priority_bits = object_2->attributes & 0x30u;
 	object->attributes = (object->attributes & 0xCFu) | ram.priority_bits;
 	*p_child_placed = child_placed;
 }
 
 /* Sets up the thrown thing at its thrower's priority. */
-uint16_t fireman_goon_missile_start(struct object *object)
+void fireman_goon_missile_start(struct object *object)
 {
 	struct object *thrower = NULL;
 
@@ -201,7 +200,6 @@ uint16_t fireman_goon_missile_start(struct object *object)
 	ram.priority_bits = thrower->attributes & 0x70u;
 	object->attributes = (object->attributes & 0x8Fu) | ram.priority_bits;
 	object->state++;
-	return ADDRESS(thrower);
 }
 
 /* At its animation's mark, starts hitting. */

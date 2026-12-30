@@ -19,16 +19,16 @@ void goon_hat_burst_end(struct object *object)
 }
 
 /* Runs the hat's burst after a hit, by its substep. */
-uint16_t goon_hat_burst_steps(struct object *object)
+void goon_hat_burst_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		goon_hat_burst(object);
-		return goon_hat_burst_step_handlers_ADDRESS;
+		return;
 	case 1:
 		goon_hat_burst_end(object);
-		return goon_hat_burst_step_handlers_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -62,7 +62,7 @@ void goon_hat_floor_priority(struct object *object)
 }
 
 /* Sets the hat flying fast the way its thrower faces, at the thrower's floor. */
-uint16_t goon_hat_throw_start(struct object *object)
+void goon_hat_throw_start(struct object *object)
 {
 	struct object *thrower = NULL;
 	uint16_t floor_z = 0;
@@ -79,7 +79,6 @@ uint16_t goon_hat_throw_start(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
-	return ADDRESS(thrower);
 }
 
 /* Does nothing once the hat's flight has ended. */
@@ -108,37 +107,38 @@ void goon_hat_turn_back(struct object *object)
 }
 
 /* Flies back; when its time runs out it goes away unless its thrower still throws. */
-struct object *goon_hat_return(struct object *object, struct object *thrower)
+void goon_hat_return(struct object *object)
 {
+	struct object *thrower = NULL;
 	uint8_t timer = 0;
 
 	if (object->goon_hat.flight == 0u)
 	{
 		object->state = 3u;
-		return thrower;
+		return;
 	}
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
-		return thrower;
+		return;
 	thrower = OBJECT(object->parent);
 	if (thrower->state != 4u)
 	{
 		object->flags = 0u;
-		return thrower;
+		return;
 	}
 	object->state++;
-	return thrower;
 }
 
 /* Ends the hat's flight once its thrower is back at its throwing step. */
-uint16_t goon_hat_check_thrower(struct object *object, struct object *thrower)
+void goon_hat_check_thrower(struct object *object)
 {
+	struct object *thrower = NULL;
+
 	if (object->goon_hat.flight != 0u)
 	{
 		thrower = OBJECT(object->parent);
 		if (thrower->state == 4u)
 			object->goon_hat.flight = 0u;
 	}
-	return ADDRESS(thrower);
 }

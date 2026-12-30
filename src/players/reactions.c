@@ -634,7 +634,7 @@ void player_hurt(uint16_t state_and_time, struct object *player, uint8_t animati
 /* Flashes the player's palette, then 03962F. */
 void player_hurt_flash(struct object *player)
 {
-	player_flash_palette(0u, player);
+	player_flash_palette(player);
 	player_hurt_end(player);
 }
 

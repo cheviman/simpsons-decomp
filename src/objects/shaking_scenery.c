@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets up a small piece falling off the shaking scenery. */
-uint16_t shaken_bit_start(struct object *object)
+void shaken_bit_start(struct object *object)
 {
 	vector_object_setup(object, shaken_bit_setup_ADDRESS);
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
@@ -23,7 +23,6 @@ uint16_t shaken_bit_start(struct object *object)
 	if (object->parameter != 0u)
 		object->animation = 0x90u;
 	object->state++;
-	return shaken_bit_setup_ADDRESS;
 }
 
 /* Falls for 32 frames or until near the floor, then goes away. */
@@ -38,18 +37,17 @@ void shaken_bit_fall(struct object *object)
 }
 
 /* Sets up the object sitting on the shaking scenery. */
-uint16_t shaken_object_start(struct object *object)
+void shaken_object_start(struct object *object)
 {
 	vector_object_setup(object, shaken_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->parameter = 0x1Cu;
 	object->state++;
-	return shaken_object_setup_ADDRESS;
 }
 
 /* Waits until the scenery under it shakes, then starts falling. */
-uint16_t shaken_object_wait(struct object *object)
+void shaken_object_wait(struct object *object)
 {
 	struct object *scenery = NULL;
 
@@ -59,7 +57,6 @@ uint16_t shaken_object_wait(struct object *object)
 		object->flags = 0x88u;
 		object->state++;
 	}
-	return ADDRESS(scenery);
 }
 
 /* Falls and bounces off the floor. */
@@ -78,7 +75,7 @@ void shaken_object_fall(struct object *object)
 }
 
 /* Lands for good: becomes a throwable (list 1 type 01) and lets out a buzzing chaser. */
-uint16_t shaken_object_land(struct object *object, uint16_t states)
+void shaken_object_land(struct object *object)
 {
 	uint32_t no_floor = 0, landed = 0;
 	uint16_t floor_cell = 0;
@@ -86,7 +83,7 @@ uint16_t shaken_object_land(struct object *object, uint16_t states)
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
-		return states;
+		return;
 	object->x_speed = 0;
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
@@ -95,15 +92,15 @@ uint16_t shaken_object_land(struct object *object, uint16_t states)
 		object->type = 1;
 		object->state = 0u;
 		spawn_list_2_child(object, shaken_object_land_child_ADDRESS, &chaser, &landed);
-		return ADDRESS(chaser);
+		return;
 	}
 	object->flags = 0u;
-	return states;
 }
 
 /* When hit by something 0050 or more over its floor, starts the reaction to a hit from above. */
-struct object *shaking_scenery_check_hit_from_above(struct object *object, struct object *hitter)
+void shaking_scenery_check_hit_from_above(struct object *object)
 {
+	struct object *hitter = NULL;
 	uint16_t z = 0, height_above_floor = 0;
 
 	if ((int8_t)object->state >= 0 && (object->flags & 0x20u) != 0u)
@@ -117,11 +114,10 @@ struct object *shaking_scenery_check_hit_from_above(struct object *object, struc
 			object->state = 0xFDu;
 			object->action = 0u;
 			shaking_scenery_idle();
-			return hitter;
+			return;
 		}
 	}
 	shaking_scenery_idle();
-	return hitter;
 }
 
 /* Does nothing between hits. */
@@ -131,7 +127,7 @@ void shaking_scenery_idle(void)
 
 /* Sets the scenery up by its spawn's state: its kind, food pattern and shake animations, and what sits
    in it. */
-uint16_t shaking_scenery_start(struct object *object)
+void shaking_scenery_start(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
@@ -149,7 +145,7 @@ uint16_t shaking_scenery_start(struct object *object)
 		{
 			object->attributes = (object->attributes & 0xCFu) | 0x20u;
 			object->flags = 0x80u;
-			return shaking_scenery_setup_ADDRESS;
+			return;
 		}
 		object->parameter = masked_parameter;
 		if (masked_parameter != 1u)
@@ -187,11 +183,11 @@ uint16_t shaking_scenery_start(struct object *object)
 	old_y = object->y;
 	new_y = old_y - 2u;
 	object->y = new_y;
-	return scenery_block_floor(object);
+	scenery_block_floor(object);
 }
 
 /* Marks the 3 floor cells under the object as no floor, keeping the cell's old value and place. */
-uint16_t scenery_block_floor(struct object *object)
+void scenery_block_floor(struct object *object)
 {
 	uint8_t column = 0, old_cell = 0;
 	uint16_t cell_address = 0, floor_cell = 0;
@@ -218,29 +214,28 @@ uint16_t scenery_block_floor(struct object *object)
 		columns_to_block = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_block - 1u;
 	} while (columns_to_block != 1u);
-	return ADDRESS(floor_place);
 }
 
 /* Runs the scenery's shake by its substep. */
-uint16_t shaking_scenery_shake_steps(struct object *object)
+void shaking_scenery_shake_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		shaking_scenery_shake(object);
-		return shaking_scenery_shake_step_handlers_ADDRESS;
+		return;
 	case 1:
 		shaking_scenery_shake_second(object);
-		return shaking_scenery_shake_step_handlers_ADDRESS;
+		return;
 	case 2:
 		shaking_scenery_shake_third(object);
-		return shaking_scenery_shake_step_handlers_ADDRESS;
+		return;
 	case 3:
 		shaking_scenery_shake_fourth(object);
-		return shaking_scenery_shake_step_handlers_ADDRESS;
+		return;
 	case 4:
 		shaking_scenery_shake_end(object);
-		return shaking_scenery_shake_step_handlers_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -299,21 +294,22 @@ void shaking_scenery_shake_end(struct object *object)
 }
 
 /* Runs the reaction to a hit from above by field 28. */
-uint16_t shaking_scenery_hit_from_above_steps(struct object *object)
+void shaking_scenery_hit_from_above_steps(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
-		return ADDRESS(shaking_scenery_drop_bit(object));
+		shaking_scenery_drop_bit(object);
+		return;
 	case 1:
 		shaking_scenery_recover(object);
-		return shaking_scenery_hit_from_above_actions_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Shows its hit animation and drops a small piece. */
-struct object *shaking_scenery_drop_bit(struct object *object)
+void shaking_scenery_drop_bit(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -325,28 +321,28 @@ struct object *shaking_scenery_drop_bit(struct object *object)
 	if (object->kind != 0xFu)
 	{
 		vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found, shaking_scenery_bit_2_ADDRESS);
-		return dropped_bit;
+		return;
 	}
 	vector_spawn_child(object, &ignored16, &dropped_bit, &ignored16_2, &slot_found, shaking_scenery_bit_1_ADDRESS);
-	return dropped_bit;
 }
 
 /* Runs the reaction to a hit by field 28. */
-uint16_t shaking_scenery_hit_steps(struct object *object)
+void shaking_scenery_hit_steps(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
-		return ADDRESS(shaking_scenery_drop_food(object));
+		shaking_scenery_drop_food(object);
+		return;
 	case 1:
 		shaking_scenery_recover(object);
-		return shaking_scenery_hit_actions_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Lets out the next food of its pattern (sound 1C00); after the fifth it can take no more. */
-struct object *shaking_scenery_drop_food(struct object *object)
+void shaking_scenery_drop_food(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint8_t food_parameter = 0, pattern_byte = 0;
@@ -362,7 +358,7 @@ struct object *shaking_scenery_drop_food(struct object *object)
 		object->animation = object->shaking_scenery.standing_animation + 1u;
 		object->timer = 0x20u;
 		object->action++;
-		return food;
+		return;
 	}
 	food_data = object->shaking_scenery.pattern;
 	food_left = object->shaking_scenery.food_left;
@@ -382,7 +378,6 @@ struct object *shaking_scenery_drop_food(struct object *object)
 	object->animation = object->shaking_scenery.standing_animation + 1u;
 	object->timer = 0x20u;
 	object->action++;
-	return food;
 }
 
 /* After 32 frames, goes back to standing. */

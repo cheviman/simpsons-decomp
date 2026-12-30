@@ -12,12 +12,11 @@
 #include "game.h"
 
 /* Sets up the bear. */
-uint16_t krustyland_bear_start(struct object *object)
+void krustyland_bear_start(struct object *object)
 {
 	vector_object_setup(object, krustyland_bear_setup_ADDRESS);
 	object->attributes = 0xADu;
 	object->state++;
-	return krustyland_bear_setup_ADDRESS;
 }
 
 /* Waits for the camera to reach 0420. */
@@ -90,17 +89,16 @@ void krustyland_bear_idle(void)
 }
 
 /* Sets up the kind B2 object. */
-uint16_t caged_gorilla_start(struct object *object)
+void caged_gorilla_start(struct object *object)
 {
 	vector_object_setup(object, caged_gorilla_setup_ADDRESS);
 	object->attributes = 0x10u;
 	object->caged_gorilla.idle_frames = 0x10u;
 	object->state++;
-	return caged_gorilla_setup_ADDRESS;
 }
 
 /* Calls out (sound 6800) once on screen, switches between its two idle animations, until hit. */
-uint16_t caged_gorilla_idle(struct object *object, uint16_t states)
+void caged_gorilla_idle(struct object *object)
 {
 	uint16_t screen_x = 0, own_y = 0;
 
@@ -122,19 +120,17 @@ uint16_t caged_gorilla_idle(struct object *object, uint16_t states)
 		object->animation = 0x85u;
 		object->caged_gorilla.idle_frames = 0u;
 		object->state++;
-		return states;
+		return;
 	}
 	if (object->caged_gorilla.idle_frames == 0u)
 	{
 		object->timer--;
 		if ((object->timer & 0x7Fu) == 0u)
 		{
-			states = caged_gorilla_idle_animations_ADDRESS;
 			object->caged_gorilla.idle_number++;
 			object->animation = caged_gorilla_idle_animations[object->caged_gorilla.idle_number & 1u];
 		}
 	}
-	return states;
 }
 
 /* Hit: takes its hit hit box. */

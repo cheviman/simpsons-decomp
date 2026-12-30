@@ -25,7 +25,7 @@ void stage_opening(void)
 		return;
 	}
 	ram.scene_running = 1u;
-	run_child_objects(OBJECT(0u));
+	run_child_objects();
 	routine_record = scene_routines_ADDRESS + (int8_t)(ram.scene << 2);
 	ram.window_bank = SCENE_ROUTINE(routine_record)->bank;
 	select_data_bank(ram.window_bank);
@@ -77,18 +77,16 @@ void stage_opening(void)
 
 /* A frame of a stage's play: the rank, the hits, the spawns, every object list, the players' objects,
    the players' handling and the check that someone still plays */
-void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
+void stage_play_frame(void)
 {
-	uint16_t coin_slot = 0, ignored16 = 0;
-
 	ram.window_bank = 0x20u;
 	select_data_bank(ram.window_bank);
 	rank_update();
 	check_collisions();
 	spawn_stage_objects();
-	run_list_1_objects(&ignored16, p_left_caller);
-	*p_left_caller = run_enemies(*p_left_caller);
-	run_child_objects(OBJECT(ignored16));
+	run_list_1_objects();
+	run_enemies();
+	run_child_objects();
 	run_stage_event();
 	ram.window_bank = 0x1Cu;
 	select_data_bank(ram.window_bank);
@@ -98,10 +96,9 @@ void stage_play_frame(uint16_t *p_coin_slot, uint32_t *p_left_caller)
 	players_update_second_sprites();
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(ignored16);
-	coin_slot = update_players();
-	coin_slot = game_phase_check(coin_slot);
-	*p_coin_slot = coin_slot;
+	stage_scroll();
+	update_players();
+	game_phase_check();
 }
 
 /* Sets the stage's and both tile layers' scroll x (and their last frame's copies) and clears the layers'
@@ -143,14 +140,13 @@ void stage_over(void)
 
 /* A frame of the players leaving the stage: when they are all out the stage's players are noted again,
    the next phase starts and it returns done (carry) */
-void stage_players_exit(uint32_t *p_left_caller, uint32_t *p_players_out)
+void stage_players_exit(uint32_t *p_players_out)
 {
-	uint32_t players_out = *p_players_out;
-	uint16_t ignored16 = 0;
+	uint32_t players_out = 0;
 
 	ram.scene_running = 1u;
-	run_list_1_objects(&ignored16, p_left_caller);
-	run_child_objects(OBJECT(ignored16));
+	run_list_1_objects();
+	run_child_objects();
 	ram.window_bank = 0x1Cu;
 	select_data_bank(ram.window_bank);
 	player_run_all();

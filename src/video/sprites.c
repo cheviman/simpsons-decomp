@@ -617,7 +617,7 @@ struct object *write_object_sprites(struct object *object, struct sprite_entry *
    when there was one. */
 void borrow_object_for_sprites(struct object **p_object, uint32_t *p_object_borrowed)
 {
-	uint32_t object_borrowed = *p_object_borrowed;
+	uint32_t object_borrowed = 0;
 	struct object *object = NULL;
 
 	object = OBJECT_NUMBER(31);

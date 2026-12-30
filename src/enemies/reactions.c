@@ -27,7 +27,7 @@ void enemy_spin_land(struct object *object)
 }
 
 /* Action 8: the enemy hit from the front by an attack of kind 13 spins away backwards, by its step. */
-uint16_t enemy_spin_backward(struct object *object, uint8_t step)
+void enemy_spin_backward(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
@@ -42,7 +42,6 @@ uint16_t enemy_spin_backward(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return enemy_spin_backward_steps_ADDRESS;
 }
 
 /* Starts the backward spin: the hit's sound, the spin animation (97), x speed 2 backwards (kept to start
@@ -64,9 +63,8 @@ void enemy_spin_backward_start(struct object *object)
 }
 
 /* Action 0A: the enemy defeated from behind is knocked forwards and away, by its step. */
-void enemy_defeated_forward(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_defeated_forward(struct object *object, uint8_t step, uint32_t *p_left_caller)
 {
-	*p_step_handlers = enemy_defeated_forward_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -78,7 +76,7 @@ void enemy_defeated_forward(struct object *object, uint8_t step, uint16_t *p_ste
 		enemy_defeated_fly(object);
 		return;
 	case 2:
-		enemy_defeated_shrink(object, p_step_handlers, p_left_caller);
+		enemy_defeated_shrink(object, p_left_caller);
 		return;
 	}
 }
@@ -152,7 +150,7 @@ void enemy_defeated_fly(struct object *object)
 
 /* Lets the defeated enemy fall into the distance, smaller each frame for its last 23 frames, with the
    falling sound at 64; at the end it is gone and its points scored. */
-void enemy_defeated_shrink(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_defeated_shrink(struct object *object, uint32_t *p_left_caller)
 {
 	uint8_t timer = 0;
 	uint16_t falling_z_speed = 0;
@@ -184,15 +182,14 @@ void enemy_defeated_shrink(struct object *object, uint16_t *p_step_handlers, uin
 	else
 	{
 		object->flags = 0u;
-		*p_step_handlers = vector_enemy_score_and_release(object, *p_step_handlers);
+		vector_enemy_score_and_release(object);
 		*p_left_caller = 1u;
 	}
 }
 
 /* Action 0B: the enemy defeated from the front is knocked backwards and away, by its step. */
-void enemy_defeated_backward(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_defeated_backward(struct object *object, uint8_t step, uint32_t *p_left_caller)
 {
-	*p_step_handlers = enemy_defeated_backward_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -204,7 +201,7 @@ void enemy_defeated_backward(struct object *object, uint8_t step, uint16_t *p_st
 		enemy_defeated_fly(object);
 		return;
 	case 2:
-		enemy_defeated_shrink(object, p_step_handlers, p_left_caller);
+		enemy_defeated_shrink(object, p_left_caller);
 		return;
 	}
 }
@@ -218,9 +215,8 @@ void enemy_defeated_backward_start(struct object *object)
 }
 
 /* Action 0C: the enemy over a place with no floor falls into the pit, by its step. */
-void enemy_pit(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_pit(struct object *object, uint8_t step, uint32_t *p_left_caller)
 {
-	*p_step_handlers = enemy_pit_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -228,7 +224,7 @@ void enemy_pit(struct object *object, uint8_t step, uint16_t *p_step_handlers, u
 		enemy_pit_start(object);
 		return;
 	case 1:
-		enemy_pit_fall(object, p_step_handlers, p_left_caller);
+		enemy_pit_fall(object, p_left_caller);
 		return;
 	}
 }
@@ -243,7 +239,7 @@ void enemy_pit_start(struct object *object)
 
 /* Drops the enemy into the pit, with the falling sound, at the sprites' priority 20 once below the
    floor; at the end it is gone and its points scored. */
-void enemy_pit_fall(struct object *object, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_pit_fall(struct object *object, uint32_t *p_left_caller)
 {
 	uint8_t timer = 0;
 	uint16_t z_speed_2 = 0, falling_z_speed = 0;
@@ -265,7 +261,7 @@ void enemy_pit_fall(struct object *object, uint16_t *p_step_handlers, uint32_t *
 	else
 	{
 		object->flags = 0u;
-		*p_step_handlers = vector_enemy_score_and_release(object, *p_step_handlers);
+		vector_enemy_score_and_release(object);
 		*p_left_caller = 1u;
 	}
 }

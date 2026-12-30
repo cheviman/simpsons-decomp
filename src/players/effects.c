@@ -28,9 +28,9 @@ void player_start_blinking(struct object *player)
 /* Compares the player's height after its height speed with its floor (above, at or below). */
 void player_next_height_against_floor(struct object *player, uint32_t *p_at_floor, uint32_t *p_below_floor, uint32_t *p_compare_overflow)
 {
-	uint32_t at_floor = *p_at_floor;
-	uint32_t below_floor = *p_below_floor;
-	uint32_t compare_overflow = *p_compare_overflow;
+	uint32_t at_floor = 0;
+	uint32_t below_floor = 0;
+	uint32_t compare_overflow = 0;
 	uint16_t floor_z = 0, next_z = 0, next_height_above_floor = 0;
 	uint32_t moved_z = 0;
 
@@ -88,14 +88,13 @@ void player_hurt_voice(struct object *player)
 }
 
 /* Flashes the player's palette (palette effect 22 plus its character). */
-uint16_t player_flash_palette(uint16_t state_handlers, struct object *player)
+void player_flash_palette(struct object *player)
 {
 	uint16_t palette = 0;
 
 	ram.palette_request_kind = 2u;
 	palette = (uint8_t)(0x22u + player->kind);
-	vector_palette_request(ADDRESS(player), palette);
-	return state_handlers;
+	vector_palette_request(palette);
 }
 
 /* Marks the player in the air. */

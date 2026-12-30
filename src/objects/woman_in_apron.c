@@ -12,29 +12,27 @@
 #include "game.h"
 
 /* Sets up the device. */
-uint16_t woman_in_apron_device_start(struct object *object)
+void woman_in_apron_device_start(struct object *object)
 {
 	vector_object_setup(object, woman_in_apron_device_setup_ADDRESS);
 	object->attributes = 0u;
 	object->state++;
-	return woman_in_apron_device_setup_ADDRESS;
 }
 
 /* Checks every 16 frames whether a player hit the device, and then calls its keeper over. */
-uint16_t woman_in_apron_device_wait_hit(struct object *object, uint16_t states)
+void woman_in_apron_device_wait_hit(struct object *object)
 {
 	struct object *keeper = NULL;
 
 	if ((ram.frame_count & 0xFu) != 0u || (object->flags & 0x20u) == 0u)
 	{
 		woman_in_apron_device_idle();
-		return states;
+		return;
 	}
 	keeper = OBJECT(object->woman_in_apron_device.keeper);
 	keeper->state = 3u;
 	object->state++;
 	woman_in_apron_device_idle();
-	return ADDRESS(keeper);
 }
 
 /* Does nothing. */
@@ -100,7 +98,7 @@ void woman_in_apron_device_rest(struct object *object)
 }
 
 /* Sets up the kind 87 character with its device, walking in from the right edge. */
-uint16_t woman_in_apron_start(struct object *object)
+void woman_in_apron_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -124,7 +122,6 @@ uint16_t woman_in_apron_start(struct object *object)
 	object->timer = 0x40u;
 	object->state++;
 	face_movement(object);
-	return ADDRESS(child);
 }
 
 /* After 64 frames stops. */
@@ -175,7 +172,7 @@ void woman_in_apron_wander(struct object *object)
 }
 
 /* Runs to its device. */
-uint16_t woman_in_apron_run_to_device(struct object *object)
+void woman_in_apron_run_to_device(struct object *object)
 {
 	struct object *device = NULL;
 
@@ -189,11 +186,10 @@ uint16_t woman_in_apron_run_to_device(struct object *object)
 	object->animation = 0x81u;
 	object->state++;
 	face_movement(object);
-	return ADDRESS(device);
 }
 
 /* At the device, steps behind it and works it. */
-uint16_t woman_in_apron_reach_device(struct object *object)
+void woman_in_apron_reach_device(struct object *object)
 {
 	struct object *device = NULL;
 	uint16_t own_x = 0, x_difference = 0, x_distance = 0;
@@ -213,7 +209,6 @@ uint16_t woman_in_apron_reach_device(struct object *object)
 		object->attributes = (object->attributes & 0xCFu) | 0x10u;
 		object->state++;
 	}
-	return ADDRESS(device);
 }
 
 /* Stands behind the device for 32 frames. */

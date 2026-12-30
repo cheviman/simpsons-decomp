@@ -12,16 +12,16 @@
 #include "game.h"
 
 /* The shot that has hit (steps FE, FF), by field 29: it stops, bursts and goes. */
-uint16_t spark_shot_burst(struct object *object)
+void spark_shot_burst(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		spark_shot_burst_start(object);
-		return spark_shot_burst_steps_ADDRESS;
+		return;
 	case 1:
 		spark_shot_remove(object);
-		return spark_shot_burst_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -42,7 +42,7 @@ void spark_shot_remove(struct object *object)
 }
 
 /* Sets the shot up flying left fast, able to hurt. */
-uint16_t spark_shot_setup(struct object *object)
+void spark_shot_setup(struct object *object)
 {
 	vector_object_setup(object, spark_shot_object_setup_ADDRESS);
 	object->attack = 1u;
@@ -51,7 +51,6 @@ uint16_t spark_shot_setup(struct object *object)
 	object->x_speed = -0x300;
 	object->state++;
 	spark_shot_fly();
-	return spark_shot_object_setup_ADDRESS;
 }
 
 /* The shot's flight: nothing to do, it moves by its speed. */

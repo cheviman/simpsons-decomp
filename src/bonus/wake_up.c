@@ -227,7 +227,7 @@ void bonus_2_end(void)
 		bonus_2_show_portraits();
 		return;
 	}
-	step_offset_and_b = bonus_reward_winners(step_offset_and_b);
+	bonus_reward_winners();
 	ram.step_phase++;
 	ram.step_subphase = (uint8_t)(step_offset_and_b >> 8);
 	ram.step_countdown = (uint8_t)step_offset_and_b;
@@ -345,7 +345,7 @@ void bonus_2_wait_start(struct object *player, uint16_t *p_controls_and_bit, uin
 /* Bonus 2: a player's end pose. */
 void bonus_2_end_pose(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
-	uint32_t level_full = *p_level_full;
+	uint32_t level_full = 0;
 
 	player->bonus_2.reaction++;
 	player->bonus_2.level = (player->bonus_2.level & 0xFFu) | 0x5C00u;
@@ -363,7 +363,7 @@ void bonus_2_end_pose(struct object *player, uint16_t *p_controls_and_bit, uint3
 /* Bonus 2: a player whose level is full: its meter shows it. */
 void bonus_2_full(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
-	uint32_t level_full = *p_level_full;
+	uint32_t level_full = 0;
 	uint16_t controls_and_bit = 0;
 
 	if ((uint8_t)(ram.random_number + player->kind) != 0u)
@@ -380,7 +380,7 @@ void bonus_2_full(struct object *player, uint16_t *p_controls_and_bit, uint32_t 
 /* Bonus 2: a reaction to yelling: the player shakes from side to side. */
 void bonus_2_shake(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
-	uint32_t level_full = *p_level_full;
+	uint32_t level_full = 0;
 	uint16_t portrait_x = 0;
 	uint8_t reaction_time = 0;
 
@@ -407,7 +407,7 @@ void bonus_2_shake(struct object *player, uint16_t *p_controls_and_bit, uint32_t
 /* Bonus 2: a reaction to yelling: the player squashes and stretches. */
 void bonus_2_squash(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
-	uint32_t level_full = *p_level_full;
+	uint32_t level_full = 0;
 	uint8_t zoom_index = 0, zoom_x_value = 0, zoom_y_value = 0;
 	uint16_t portrait_x = 0;
 	uint8_t reaction_time = 0;
@@ -446,7 +446,7 @@ void bonus_2_squash(struct object *player, uint16_t *p_controls_and_bit, uint32_
 /* Bonus 2: a reaction to yelling: the level meter moves aside. */
 void bonus_2_meter_jumps(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
-	uint32_t level_full = *p_level_full;
+	uint32_t level_full = 0;
 	uint8_t jump_step = 0;
 	uint16_t portrait_x = 0;
 	uint8_t reaction_time = 0;
@@ -481,7 +481,7 @@ void bonus_2_meter_jumps(struct object *player, uint16_t *p_controls_and_bit, ui
 /* Bonus 2: a reaction to yelling: the player bounces up and down. */
 void bonus_2_bounce(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
-	uint32_t level_full = *p_level_full;
+	uint32_t level_full = 0;
 	uint16_t portrait_x = 0;
 	uint8_t reaction_time = 0;
 
@@ -510,7 +510,7 @@ void bonus_2_bounce(struct object *player, uint16_t *p_controls_and_bit, uint32_
    starts a reaction, and a long silence drops it; carry when full. */
 void bonus_2_level(struct object *player, uint16_t *p_controls_and_bit, uint32_t *p_level_full)
 {
-	uint32_t level_full = *p_level_full;
+	uint32_t level_full = 0;
 	uint8_t level_quarter = 0, random_bits = 0, reaction = 0, wake_up_state = 0;
 	uint16_t controls_and_bit = 0;
 	uint16_t level = 0, level_2 = 0, level_3 = 0, raised_level = 0;

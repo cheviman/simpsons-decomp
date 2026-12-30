@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Step 12, bonus stage 2, by step_phase, the gauges hidden */
-void step_bonus_2(uint16_t controls_source)
+void step_bonus_2(void)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.step_phase & 0x7Fu)
@@ -33,7 +33,7 @@ void step_bonus_2(uint16_t controls_source)
 		bonus_2_wait();
 		return;
 	case 5:
-		bonus_2_end_phase(controls_source);
+		bonus_2_end_phase();
 		return;
 	}
 }
@@ -42,14 +42,12 @@ void step_bonus_2(uint16_t controls_source)
    scene, the tile layers' clear queued */
 void bonus_2_setup(void)
 {
-	uint16_t palette_job = 0;
-
 	scroll_layer_a_by_lines(0u);
 	clear_sprites();
 	queue_job(0u);
-	palette_job = reset_for_stage();
+	reset_for_stage();
 	ram.palette_request_kind = 1u;
-	palette_request(palette_job, 0xF82u);
+	palette_request(0xF82u);
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
 	set_step_scene();
@@ -59,7 +57,7 @@ void bonus_2_setup(void)
 /* Once the layers are clear: map scene 8B on both layers and scene_timer set to 384 frames */
 void bonus_2_draw(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	if (ram.layer_clear_pending != 0u)
 		return;
@@ -67,8 +65,8 @@ void bonus_2_draw(void)
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
-	draw_layer_columns(0x126u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x26u, &ignored16);
+	draw_layer_columns(0x126u, &ignored16);
 	ram.layer_a_scroll_y = 0xFF30u;
 	ram.scene_timer = 0x180u;
 	ram.step_phase++;
@@ -79,7 +77,7 @@ void bonus_2_draw(void)
 void bonus_2_intro_phase(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 	uint16_t intro_wait = 0;
 
 	skipped = check_skip(0xD0u);
@@ -97,14 +95,14 @@ void bonus_2_intro_phase(void)
 			return;
 		}
 	}
-	clear_objects(&ignored16, &ignored16_2);
+	clear_objects(&ignored16);
 	blank_screen();
 	clear_layer_b();
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
 	ram.map_area = 1u;
 	set_area_tile_banks();
-	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x26u, &ignored16);
 	show_screen();
 	queue_sound_always(0u);
 	ram.step_phase++;
@@ -132,7 +130,7 @@ void bonus_2_wait(void)
 }
 
 /* Bonus stage 2's end (bank 12), which a button skips after C0 frames; then the next step */
-void bonus_2_end_phase(uint16_t controls_source)
+void bonus_2_end_phase(void)
 {
 	uint32_t skipped = 0;
 
@@ -149,7 +147,7 @@ void bonus_2_end_phase(uint16_t controls_source)
 		ram.scene_running = 1u;
 		ram.window_bank = 0x12u;
 		select_data_bank(ram.window_bank);
-		post_bonus_2_scene(controls_source);
+		post_bonus_2_scene();
 		if (ram.scene_running == 0u)
 		{
 			ram.game_step++;

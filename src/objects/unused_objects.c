@@ -77,7 +77,7 @@ void unused_obstacle_update(struct object *object, uint8_t state)
 		unused_obstacle_break_steps(object);
 		break;
 	}
-	object_take_special_hit(object, 0u);
+	object_take_special_hit(object);
 }
 
 /* Unused: runs the obstacle's breaking by its substep. */

@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* A speech balloon: puts it above its speaker and goes along with it. */
-struct object *speech_balloon_start(struct object *object)
+void speech_balloon_start(struct object *object)
 {
 	struct object *speaker = NULL;
 
@@ -24,11 +24,10 @@ struct object *speech_balloon_start(struct object *object)
 	object->state++;
 	object->x_speed = speaker->x_speed;
 	object->y_speed = speaker->y_speed;
-	return speaker;
 }
 
 /* A speech balloon: moves with its speaker until its time (field 28) runs out. */
-struct object *speech_balloon_follow(struct object *object)
+void speech_balloon_follow(struct object *object)
 {
 	struct object *speaker = NULL;
 	uint8_t time = 0;
@@ -40,8 +39,7 @@ struct object *speech_balloon_follow(struct object *object)
 	{
 		object->x_speed = speaker->x_speed;
 		object->y_speed = speaker->y_speed;
-		return speaker;
+		return;
 	}
 	object->flags = 0u;
-	return speaker;
 }

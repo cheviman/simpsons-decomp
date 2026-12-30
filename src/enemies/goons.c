@@ -12,11 +12,8 @@
 #include "game.h"
 
 /* A goon of kind B6 that throws bombs (type 3B; stages 2, 3 and 4): set up, then the enemies' states. */
-uint32_t bomb_goon(struct object *object, uint8_t state)
+void bomb_goon(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -26,26 +23,22 @@ uint32_t bomb_goon(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that runs in, throws one bomb and then fights (type 2E; stage 3's forest). */
-uint32_t goon_bomb_run_in(struct object *object, uint8_t state)
+void goon_bomb_run_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -58,26 +51,22 @@ uint32_t goon_bomb_run_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon whose behaviour (029808) grabs at close range most of the time (type 03; stages 1-3 and 5). */
-uint32_t goon_close_grabber(struct object *object, uint8_t state)
+void goon_close_grabber(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -87,27 +76,23 @@ uint32_t goon_close_grabber(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon whose behaviour (029860) never grabs: strikes close, jumps or walks up to strike from afar
    (type 0C; most stages, and bank 15's timed lists). */
-uint32_t goon_striker(struct object *object, uint8_t state)
+void goon_striker(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -117,26 +102,22 @@ uint32_t goon_striker(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A plain goon with its own hit reaction (type 1C), which only bank 15's timed spawn lists put in. */
-uint32_t goon_from_timed_list(struct object *object, uint8_t state)
+void goon_from_timed_list(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -146,7 +127,7 @@ uint32_t goon_from_timed_list(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
 		enemy_react_with_walls(object);
@@ -155,18 +136,14 @@ uint32_t goon_from_timed_list(struct object *object, uint8_t state)
 		vector_enemy_climb(object);
 		break;
 	}
-	left_caller = enemy_take_special_hit_or_fall(object);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	enemy_take_special_hit_or_fall(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that comes down hanging from a balloon (type 2B; stage 2, and bank 15's timed lists): set up,
    comes down, then fights. */
-uint32_t goon_descent(struct object *object, uint8_t state)
+void goon_descent(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -179,26 +156,22 @@ uint32_t goon_descent(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that runs in toward its target for the frames its spawn gives (type 25), then fights. */
-uint32_t goon_rush_in(struct object *object, uint8_t state)
+void goon_rush_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -211,26 +184,22 @@ uint32_t goon_rush_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that comes from the back of the stage down to the floor (type 26). */
-uint32_t goon_from_back(struct object *object, uint8_t state)
+void goon_from_back(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -243,26 +212,22 @@ uint32_t goon_from_back(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a hat that strikes its entrance pose and walks up onto the floor (type 3C). */
-uint32_t hat_goon_step_out(struct object *object, uint8_t state)
+void hat_goon_step_out(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -275,27 +240,23 @@ uint32_t hat_goon_step_out(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that runs in from a side of the cemetery's moving ground and jumps up (type F3; stage 3's
    cemetery). */
-uint32_t goon_jump_in(struct object *object, uint8_t state)
+void goon_jump_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -308,7 +269,7 @@ uint32_t goon_jump_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
 		enemy_react_with_pits(object);
@@ -317,17 +278,13 @@ uint32_t goon_jump_in(struct object *object, uint8_t state)
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that comes up from below the cemetery's floor and jumps out (type F1; stage 3's cemetery). */
-uint32_t goon_from_below(struct object *object, uint8_t state)
+void goon_from_below(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -340,7 +297,7 @@ uint32_t goon_from_below(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
 		enemy_react_with_pits(object);
@@ -349,18 +306,14 @@ uint32_t goon_from_below(struct object *object, uint8_t state)
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A striker goon (no grabs) that runs in from a side of the cemetery's moving ground and jumps up (type
    EE). */
-uint32_t goon_striker_jump_in(struct object *object, uint8_t state)
+void goon_striker_jump_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -373,7 +326,7 @@ uint32_t goon_striker_jump_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
 		enemy_react_with_pits(object);
@@ -382,17 +335,13 @@ uint32_t goon_striker_jump_in(struct object *object, uint8_t state)
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that walks up onto the floor (type 39). */
-uint32_t goon_walk_up(struct object *object, uint8_t state)
+void goon_walk_up(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -405,27 +354,23 @@ uint32_t goon_walk_up(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that shows when the scroll brings it in, then walks in at a slant onto the floor (type 15; no
    scenario puts it in). */
-uint32_t goon_walk_in(struct object *object, uint8_t state)
+void goon_walk_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -438,27 +383,23 @@ uint32_t goon_walk_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that strikes its entrance pose (getting out of the police car when its spawn's bit 7 is set)
    and walks up onto the floor (type 16). */
-uint32_t goon_step_out(struct object *object, uint8_t state)
+void goon_step_out(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -471,46 +412,44 @@ uint32_t goon_step_out(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* The balloon a descending goon hangs from (list 1 type 0D): runs its state (0 set up, 1 carried, 2 let
    go, 3 rising). */
-uint16_t goon_balloon(struct object *object, uint8_t state)
+void goon_balloon(struct object *object, uint8_t state)
 {
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		return goon_balloon_set_up(object);
+		goon_balloon_set_up(object);
+		return;
 	case 1:
-		return goon_balloon_carried(object);
+		goon_balloon_carried(object);
+		return;
 	case 2:
 		goon_balloon_let_go(object);
-		return goon_balloon_states_ADDRESS;
+		return;
 	case 3:
 		goon_balloon_rise(object);
-		return goon_balloon_states_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* A goon hidden until the scroll brings it in, that then runs in onto the floor (type 17; stage 4). */
-uint32_t goon_run_in(struct object *object, uint8_t state)
+void goon_run_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -523,26 +462,22 @@ uint32_t goon_run_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a hat that waits for the scroll and jumps in (type 18; stage 4). */
-uint32_t hat_goon_jump_in(struct object *object, uint8_t state)
+void hat_goon_jump_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -555,26 +490,22 @@ uint32_t hat_goon_jump_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a hat waiting where the scroll brings it in, that then steps forward (type 06; stage 4). */
-uint32_t hat_goon_waiting(struct object *object, uint8_t state)
+void hat_goon_waiting(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -587,26 +518,22 @@ uint32_t hat_goon_waiting(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon hidden for a while that then comes in by a direction and a speed onto the floor (type 1D). */
-uint32_t goon_delayed(struct object *object, uint8_t state)
+void goon_delayed(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -619,26 +546,22 @@ uint32_t goon_delayed(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that waits for the scroll and drops down (type 1E; no scenario puts it in). */
-uint32_t goon_drop(struct object *object, uint8_t state)
+void goon_drop(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -651,26 +574,22 @@ uint32_t goon_drop(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with an umbrella floating down into the cemetery (type ED; stage 3's cemetery). */
-uint32_t cemetery_umbrella_goon(struct object *object, uint8_t state)
+void cemetery_umbrella_goon(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -683,7 +602,7 @@ uint32_t cemetery_umbrella_goon(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
 		enemy_react_with_pits(object);
@@ -692,18 +611,14 @@ uint32_t cemetery_umbrella_goon(struct object *object, uint8_t state)
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon whose behaviour (0298B8) grabs close but mostly keeps its distance further off (type EB; most
    stages). */
-uint32_t goon_keeps_away(struct object *object, uint8_t state)
+void goon_keeps_away(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -713,26 +628,22 @@ uint32_t goon_keeps_away(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with an umbrella floating down from above (type 08). */
-uint32_t umbrella_goon_float_down(struct object *object, uint8_t state)
+void umbrella_goon_float_down(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -745,27 +656,23 @@ uint32_t umbrella_goon_float_down(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a hat that runs across the screen once the scroll brings it in (type 27; no scenario puts
    it in). */
-uint32_t hat_goon_run_across(struct object *object, uint8_t state)
+void hat_goon_run_across(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -778,26 +685,22 @@ uint32_t hat_goon_run_across(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon that strikes its entrance pose, steps onto the floor and takes up a shovel (type 1B). */
-uint32_t shovel_goon_step_out(struct object *object, uint8_t state)
+void shovel_goon_step_out(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -810,27 +713,23 @@ uint32_t shovel_goon_step_out(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A striker goon (no grabs) that runs in toward its target for the frames its spawn gives (type 34),
    then fights. */
-uint32_t goon_striker_rush_in(struct object *object, uint8_t state)
+void goon_striker_rush_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -843,26 +742,22 @@ uint32_t goon_striker_rush_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a hat (type 01): set up, then the enemies' states. */
-uint32_t hat_goon(struct object *object, uint8_t state)
+void hat_goon(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -872,26 +767,22 @@ uint32_t hat_goon(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with an umbrella (type 0A): set up, then the enemies' states. */
-uint32_t umbrella_goon(struct object *object, uint8_t state)
+void umbrella_goon(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -901,26 +792,22 @@ uint32_t umbrella_goon(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a shovel (type 0D): set up, then the enemies' states. */
-uint32_t shovel_goon(struct object *object, uint8_t state)
+void shovel_goon(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -930,27 +817,23 @@ uint32_t shovel_goon(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a hat whose behaviour (029910) never throws the hat: backs off at mid range and walks up
    to strike from afar (type E7; stages 3 and 7). */
-uint32_t hat_goon_brawler(struct object *object, uint8_t state)
+void hat_goon_brawler(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -960,18 +843,17 @@ uint32_t hat_goon_brawler(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* Unused: a slot of the goons' bank that jumps to hat_goon_set_up. */
@@ -993,11 +875,8 @@ void unused_vector_shovel_goon_set_up(struct object *object)
 }
 
 /* A goon that walks in from the left onto the floor and waits there (type 3F). */
-uint32_t goon_from_side(struct object *object, uint8_t state)
+void goon_from_side(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -1010,27 +889,23 @@ uint32_t goon_from_side(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with a shovel that charges in swinging it for the frames its spawn gives (type 29), then
    fights. */
-uint32_t shovel_goon_rush_in(struct object *object, uint8_t state)
+void shovel_goon_rush_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -1043,27 +918,23 @@ uint32_t shovel_goon_rush_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A goon with an umbrella that runs in toward its target for the frames its spawn gives (type 2A), then
    fights. */
-uint32_t umbrella_goon_rush_in(struct object *object, uint8_t state)
+void umbrella_goon_rush_in(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -1076,27 +947,23 @@ uint32_t umbrella_goon_rush_in(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* A striker goon (no grabs) that walks in from the left onto the floor (type F4; no scenario puts it
    in). */
-uint32_t goon_striker_from_side(struct object *object, uint8_t state)
+void goon_striker_from_side(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -1109,18 +976,17 @@ uint32_t goon_striker_from_side(struct object *object, uint8_t state)
 		vector_enemy_think(object);
 		break;
 	case 3:
-		vector_enemy_act(object, &ignored16, &ignored);
+		vector_enemy_act(object);
 		break;
 	case 4:
-		vector_enemy_react(object, &ignored16, &ignored);
+		vector_enemy_react(object);
 		break;
 	case 5:
 		vector_enemy_climb(object);
 		break;
 	}
-	vector_enemy_take_special_hit(object, &ignored16, &left_caller);
-	vector_remove_past_right_edge(object, ignored16);
-	return left_caller;
+	vector_enemy_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* Sets up a goon in the hat goon's set (kind 84) with behaviour 029910. */
@@ -1213,7 +1079,7 @@ void goon_close_grabber_start(struct object *object)
 }
 
 /* Its state 0: shown with the goon's set's animation 36, at its goon's place 3C higher, moving with it. */
-uint16_t goon_balloon_set_up(struct object *object)
+void goon_balloon_set_up(struct object *object)
 {
 	struct object *goon = NULL;
 	uint16_t x_speed = 0, z_speed = 0, goon_x = 0, goon_y = 0, z = 0, balloon_z = 0;
@@ -1235,18 +1101,16 @@ uint16_t goon_balloon_set_up(struct object *object)
 	balloon_z = z + 0x3Cu;
 	object->z = balloon_z;
 	object->state++;
-	return ADDRESS(goon);
 }
 
 /* Carried (state 1): lets go when its goon is hurt (state 4); the goon also lets go of it on its own. */
-uint16_t goon_balloon_carried(struct object *object)
+void goon_balloon_carried(struct object *object)
 {
 	struct object *goon = NULL;
 
 	goon = OBJECT(object->parent);
 	if (goon->state == 4u)
 		object->state++;
-	return ADDRESS(goon);
 }
 
 /* Let go (state 2): starts rising. */

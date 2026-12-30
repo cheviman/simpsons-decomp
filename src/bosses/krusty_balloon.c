@@ -58,7 +58,7 @@ void krusty_balloon(struct object *object)
 
 /* What the krusty balloon throws: when hit stops and bursts; runs its state (field 02: -1 burst, 0
    flying, 1 drifting, 2 opening, 3 falling). */
-uint16_t krusty_balloon_shot(struct object *object)
+void krusty_balloon_shot(struct object *object)
 {
 	if ((object->flags & 0x20u) != 0u)
 	{
@@ -71,19 +71,19 @@ uint16_t krusty_balloon_shot(struct object *object)
 	{
 	case 0:
 		krusty_balloon_shot_fly(object);
-		return krusty_balloon_shot_states_ADDRESS;
+		return;
 	case 1:
 		krusty_balloon_shot_drift(object);
-		return krusty_balloon_shot_states_ADDRESS;
+		return;
 	case 2:
 		krusty_balloon_shot_open(object);
-		return krusty_balloon_shot_states_ADDRESS;
+		return;
 	case 3:
 		krusty_balloon_shot_fall(object);
-		return krusty_balloon_shot_states_ADDRESS;
+		return;
 	case 0xFFu & 0x7Fu:
 		krusty_balloon_shot_vanish(object);
-		return krusty_balloon_shot_states_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -258,7 +258,7 @@ void krusty_balloon_come_in(struct object *object)
 	switch (object->krusty_balloon.step & 0x7Fu)
 	{
 	case 0:
-		krusty_balloon_appear(object, krusty_balloon_come_in_actions_ADDRESS);
+		krusty_balloon_appear(object);
 		return;
 	case 1:
 		krusty_balloon_rise(object);
@@ -280,7 +280,7 @@ void krusty_balloon_come_in(struct object *object)
 
 /* Coming in, step 0: once direct page 92 is clear, appears below the floor at x C0 rising, zoomed to 60,
    with health A0, starts palette effects 18-1A and sets direct page 7C. */
-void krusty_balloon_appear(struct object *object, uint16_t palette_job)
+void krusty_balloon_appear(struct object *object)
 {
 	uint16_t appear_y = 0;
 
@@ -305,11 +305,11 @@ void krusty_balloon_appear(struct object *object, uint16_t palette_job)
 	object->krusty_balloon.last_attack_health = 0xA0u;
 	object->entrance_pending = 0u;
 	ram.palette_request_kind = 2u;
-	palette_job = vector_palette_request(palette_job, 0x18u);
+	vector_palette_request(0x18u);
 	ram.palette_request_kind = 2u;
-	palette_job = vector_palette_request(palette_job, 0x19u);
+	vector_palette_request(0x19u);
 	ram.palette_request_kind = 2u;
-	vector_palette_request(palette_job, 0x1Au);
+	vector_palette_request(0x1Au);
 	ram.boss_arrived++;
 	object->krusty_balloon.step++;
 }
@@ -406,7 +406,7 @@ void krusty_balloon_bounce_up(struct object *object)
 		krusty_balloon_rebound(object);
 		return;
 	case 1:
-		krusty_balloon_rebound_end(object, krusty_balloon_rebound_steps_ADDRESS);
+		krusty_balloon_rebound_end(object);
 		return;
 	}
 }
@@ -417,12 +417,11 @@ void krusty_balloon_chase(struct object *object)
 {
 	uint32_t chase_ended = 0;
 	uint16_t heading = 0;
-	struct object *target = NULL;
 
-	krusty_balloon_check_over_target(object, &target, &chase_ended);
+	krusty_balloon_check_over_target(object, &chase_ended);
 	if (chase_ended)
 		return;
-	krusty_balloon_keep_target(object, target);
+	krusty_balloon_keep_target(object);
 	if (object->animation != 1u)
 		krusty_balloon_set_animation(object, 1u);
 	krusty_balloon_aim(object);
@@ -442,7 +441,7 @@ void krusty_balloon_attack(struct object *object)
 		krusty_balloon_attack_hit(object);
 		return;
 	case 2:
-		krusty_balloon_attack_end(object, krusty_balloon_attack_actions_ADDRESS);
+		krusty_balloon_attack_end(object);
 		return;
 	}
 }
@@ -485,7 +484,7 @@ void krusty_balloon_attack_hit(struct object *object)
 }
 
 /* Attacking, step 2: after its wait removes the attack object and goes back to chasing. */
-void krusty_balloon_attack_end(struct object *object, uint16_t target)
+void krusty_balloon_attack_end(struct object *object)
 {
 	uint8_t balloon_timer = 0;
 
@@ -496,7 +495,7 @@ void krusty_balloon_attack_end(struct object *object, uint16_t target)
 	OBJECT(object->krusty_balloon.attack_object)->flags = 0u;
 	object->krusty_balloon.attack_object = 0u;
 	krusty_balloon_start_chase(object);
-	krusty_balloon_keep_target(object, OBJECT(target));
+	krusty_balloon_keep_target(object);
 }
 
 /* Throwing (state 3): runs its step (field 28). */
@@ -692,7 +691,7 @@ void krusty_balloon_stomp_bounce(struct object *object)
 		krusty_balloon_rebound(object);
 		return;
 	case 1:
-		krusty_balloon_rebound_end(object, krusty_balloon_rebound_steps_ADDRESS);
+		krusty_balloon_rebound_end(object);
 		return;
 	}
 }
@@ -711,7 +710,7 @@ void krusty_balloon_wait_for_target(struct object *object)
 	if (saved_state != 4u)
 	{
 		krusty_balloon_start_chase(object);
-		krusty_balloon_keep_target(object, target_player);
+		krusty_balloon_keep_target(object);
 		return;
 	}
 	object->state = saved_state;
@@ -734,9 +733,9 @@ void krusty_balloon_check_hit(struct object *object)
 
 /* Starts an attack when its target is just in front of it (up to 10 in y) and 10 to 40 away in x;
    without a target in play waits for one. */
-void krusty_balloon_check_over_target(struct object *object, struct object **p_other_object, uint32_t *p_chase_ended)
+void krusty_balloon_check_over_target(struct object *object, uint32_t *p_chase_ended)
 {
-	uint32_t chase_ended = *p_chase_ended;
+	uint32_t chase_ended = 0;
 	uint16_t distance = 0;
 	struct object *other_object = NULL;
 	uint16_t own_y = 0, y_difference = 0, own_x = 0, x_difference = 0, attack_x = 0, attack_y = 0, z = 0;
@@ -777,7 +776,6 @@ void krusty_balloon_check_over_target(struct object *object, struct object **p_o
 					object->krusty_balloon.step = 0u;
 					object->krusty_balloon.squash_step = 0u;
 					krusty_balloon_set_animation(object, 0u);
-					other_object = OBJECT(krusty_balloon_quick_attack_chances_by_players_ADDRESS);
 					if (ram.random_number < krusty_balloon_quick_attack_chances_by_players[(int8_t)(ram.player_count - 1u)] || (uint8_t)(object->krusty_balloon.last_attack_health - object->vitality) >= 0xCu)
 					{
 						object->krusty_balloon.last_attack_health = object->vitality;
@@ -792,7 +790,6 @@ void krusty_balloon_check_over_target(struct object *object, struct object **p_o
 			}
 		}
 	}
-	*p_other_object = other_object;
 	*p_chase_ended = chase_ended;
 }
 
@@ -853,11 +850,11 @@ void krusty_balloon_aim(struct object *object)
 
 /* Keeps its target (field 2B) for 40 frames, then takes the one the search gives; without one in play
    waits for one. */
-void krusty_balloon_keep_target(struct object *object, struct object *target)
+void krusty_balloon_keep_target(struct object *object)
 {
 	uint32_t player_found = 0;
 	uint16_t ignored16 = 0;
-	struct object *target_player = NULL;
+	struct object *target_player = NULL, *target = NULL;
 
 	find_nearest_player(object, &target, &ignored16, &player_found);
 	if (player_found == 0u)
@@ -1042,7 +1039,7 @@ void krusty_balloon_rebound(struct object *object)
 }
 
 /* Rebound step 1: at 20 high stops, keeps its target and goes back to chasing. */
-void krusty_balloon_rebound_end(struct object *object, uint16_t target)
+void krusty_balloon_rebound_end(struct object *object)
 {
 	uint16_t z = 0;
 
@@ -1052,7 +1049,7 @@ void krusty_balloon_rebound_end(struct object *object, uint16_t target)
 	object->z_speed = 0;
 	object->z = 0x20u;
 	object->flags |= 0x40u;
-	krusty_balloon_keep_target(object, OBJECT(target));
+	krusty_balloon_keep_target(object);
 	krusty_balloon_start_chase(object);
 }
 
@@ -1098,7 +1095,7 @@ void krusty_balloon_hit(struct object *object)
 		return;
 	}
 	ram.palette_request_kind = 2u;
-	vector_palette_request(krusty_balloon_beaten_health_by_players_ADDRESS, 0xDu);
+	vector_palette_request(0xDu);
 	if (object->hit != 0x13u)
 	{
 		object->krusty_balloon.hits++;

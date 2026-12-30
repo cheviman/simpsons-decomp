@@ -268,7 +268,7 @@ void donut_throw_start(struct object *object)
 }
 
 /* On the marked frame, puts in the small donut (5280 type DE). */
-uint16_t donut_throw_release(struct object *object, uint16_t steps)
+void donut_throw_release(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -277,11 +277,10 @@ uint16_t donut_throw_release(struct object *object, uint16_t steps)
 	if ((object->animation_flags & 2u) == 0u)
 	{
 		donut_throw_end(object);
-		return steps;
+		return;
 	}
 	object->action_step++;
 	vector_spawn_child(object, &ignored16, &small_donut, &ignored16_2, &slot_found, donut_throw_release_child_ADDRESS);
-	return ADDRESS(small_donut);
 }
 
 /* Ends the action when the throw ends. */
@@ -294,7 +293,7 @@ void donut_throw_end(struct object *object)
 }
 
 /* Sets the thrown small donut up flying fast the way it faces, with a sound. */
-uint16_t donut_shot_setup(struct object *object)
+void donut_shot_setup(struct object *object)
 {
 	vector_object_setup(object, donut_shot_object_setup_ADDRESS);
 	object->flags = 0xC8u;
@@ -304,7 +303,6 @@ uint16_t donut_shot_setup(struct object *object)
 	vector_queue_sound(0x2600u);
 	object->state++;
 	donut_shot_fly();
-	return donut_shot_object_setup_ADDRESS;
 }
 
 /* The thrown donut's flight: nothing to do, it moves by its speed. */

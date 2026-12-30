@@ -107,7 +107,7 @@ void fat_goon_walk_up(struct object *object)
 }
 
 /* Walks until near the target, then winds up for a time by the players in the game. */
-uint16_t fat_goon_walk_up_to_target(struct object *object, uint16_t steps)
+void fat_goon_walk_up_to_target(struct object *object)
 {
 	struct object *target = NULL;
 	uint8_t timer = 0;
@@ -119,25 +119,24 @@ uint16_t fat_goon_walk_up_to_target(struct object *object, uint16_t steps)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return steps;
+		return;
 	}
 	target = OBJECT(object->target);
 	vector_measure_target(object, target);
 	target_dx = object->target_dx;
 	if (target_dx >= 0x20u)
-		return ADDRESS(target);
+		return;
 	object->x_speed = 0;
 	z = target->z;
 	if (z != target->floor_z)
 	{
 		object->timer = 1u;
 		object->action_step++;
-		return ADDRESS(target);
+		return;
 	}
 	object->animation = 0xAAu;
 	object->timer = fat_goon_strike_waits_by_players[(int8_t)ram.player_count];
 	object->action_step++;
-	return fat_goon_strike_waits_by_players_ADDRESS;
 }
 
 /* When the wind-up ends, swings (animation A4). */
@@ -256,7 +255,7 @@ void fat_goon_body_slam_end(struct object *object)
 }
 
 /* Winds up (animation AA) for a time by the players in the game, at once if the target is in the air. */
-uint16_t fat_goon_strike_wind_up(struct object *object)
+void fat_goon_strike_wind_up(struct object *object)
 {
 	struct object *target = NULL;
 	uint16_t z = 0;
@@ -268,13 +267,12 @@ uint16_t fat_goon_strike_wind_up(struct object *object)
 		object->timer = 1u;
 		object->action_step++;
 		face_target(object);
-		return ADDRESS(target);
+		return;
 	}
 	object->animation = 0xAAu;
 	object->timer = fat_goon_strike_waits_by_players[(int8_t)ram.player_count];
 	object->action_step++;
 	face_target(object);
-	return fat_goon_strike_waits_by_players_ADDRESS;
 }
 
 /* When the wind-up ends, swings (animation AB). */
@@ -347,7 +345,7 @@ void fat_goon_heavy_strike_hit(struct object *object)
 }
 
 /* Heads for its target to grab it, unless the target is gone or already held. */
-struct object *fat_goon_grab_approach(struct object *object)
+void fat_goon_grab_approach(struct object *object)
 {
 	uint8_t direction = 0;
 	uint16_t direction_word = 0, heading = 0;
@@ -358,7 +356,7 @@ struct object *fat_goon_grab_approach(struct object *object)
 	{
 		object->state = 2u;
 		object->timer = 0u;
-		return target;
+		return;
 	}
 	face_target(object);
 	object->timer = 0x40u;
@@ -368,12 +366,11 @@ struct object *fat_goon_grab_approach(struct object *object)
 	vector_set_speed_by_direction(object, heading);
 	object->action_step++;
 	enemy_restart_walk_animation(object);
-	return target;
 }
 
 /* Closes in on the target and, when level with it on the floor, holds it (the animation by the held
    character). */
-struct object *fat_goon_grab(struct object *object)
+void fat_goon_grab(struct object *object)
 {
 	uint8_t direction = 0;
 	uint16_t action_or_floor = 0, direction_word = 0, heading = 0;
@@ -389,7 +386,7 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		timer = object->timer;
 		object->timer = timer - 1u;
@@ -397,14 +394,14 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
 		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
-		return target;
+		return;
 	}
 	if (target->player.blink_frames != 0u)
 	{
@@ -413,7 +410,7 @@ struct object *fat_goon_grab(struct object *object)
 		object->action_step = (uint8_t)action_or_floor;
 		object->x_speed = 0;
 		object->y_speed = 0;
-		return target;
+		return;
 	}
 	if (target->player.hold_presses != 0u)
 	{
@@ -422,7 +419,7 @@ struct object *fat_goon_grab(struct object *object)
 		object->action_step = (uint8_t)action_or_floor;
 		object->x_speed = 0;
 		object->y_speed = 0;
-		return target;
+		return;
 	}
 	if (ADDRESS(target) != object->hit_by)
 	{
@@ -430,7 +427,7 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		timer = object->timer;
 		object->timer = timer - 1u;
@@ -438,14 +435,14 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
 		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
-		return target;
+		return;
 	}
 	target_dx = object->target_dx;
 	if (target_dx >= 8u)
@@ -454,7 +451,7 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		timer = object->timer;
 		object->timer = timer - 1u;
@@ -462,14 +459,14 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
 		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
-		return target;
+		return;
 	}
 	target_dy = object->target_dy;
 	if (target_dy >= 4u)
@@ -478,7 +475,7 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		timer = object->timer;
 		object->timer = timer - 1u;
@@ -486,14 +483,14 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
 		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
-		return target;
+		return;
 	}
 	action_or_floor = target->floor_z;
 	if (action_or_floor != target->z || action_or_floor != object->floor_z)
@@ -502,7 +499,7 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		timer = object->timer;
 		object->timer = timer - 1u;
@@ -510,14 +507,14 @@ struct object *fat_goon_grab(struct object *object)
 		{
 			object->state = 2u;
 			object->timer = 0u;
-			return target;
+			return;
 		}
 		direction_word = vector_direction_to(object, target);
 		direction = (uint8_t)(direction_word >> 8);
 		heading = (direction << 8) | 0x20u;
 		vector_set_speed_by_direction(object, heading);
 		vector_choose_walk_animation(object);
-		return target;
+		return;
 	}
 	vector_enemy_leave_side(object, target);
 	target->player.holder = ADDRESS(object);
@@ -537,12 +534,11 @@ struct object *fat_goon_grab(struct object *object)
 	object->animation = fat_goon_hold_animations[target->shadow_player >> 4] | 0x80u;
 	object->timer = 6u;
 	object->action_step++;
-	return target;
 }
 
 /* Squeezes the held player (sound 2000 every 16 frames) until it breaks free, which costs the fat goon
    life, or is beaten. */
-struct object *fat_goon_squeeze(struct object *object)
+void fat_goon_squeeze(struct object *object)
 {
 	uint8_t vitality = 0;
 	struct object *target = NULL;
@@ -563,30 +559,29 @@ struct object *fat_goon_squeeze(struct object *object)
 		object->state = 4u;
 		object->action = (ram.random_number & 1u) + 2u;
 		object->action_step = 0u;
-		return target;
+		return;
 	}
 	if (target->vitality == 0u)
 	{
 		object->attack = 0u;
 		object->state = 2u;
 		object->timer = 0u;
-		return target;
+		return;
 	}
 	if (object->fat_goon.squeeze_step == 2u)
 	{
 		object->fat_goon.squeeze_step++;
 		object->action_step = 3u;
 	}
-	return target;
 }
 
 /* When the squeeze's animation ends, starts it again, and squeezes. */
-struct object *fat_goon_squeeze_again(struct object *object)
+void fat_goon_squeeze_again(struct object *object)
 {
 	if (object->animation_flags & 1u)
 	{
 		object->fat_goon.squeeze_step = 1u;
 		object->action_step--;
 	}
-	return fat_goon_squeeze(object);
+	fat_goon_squeeze(object);
 }

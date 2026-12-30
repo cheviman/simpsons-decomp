@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Clears the 33 objects, giving each the place of its 8 sprites (2000 + 80 each). */
-void clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
+void clear_objects(uint16_t *p_object_place)
 {
 	uint16_t object_place = 0, sprite_place = 0;
 	uint8_t words_left = 0;
@@ -33,7 +33,6 @@ void clear_objects(uint16_t *p_object_place, uint16_t *p_sprite_place)
 		sprite_place += 0x80u;
 	} while (object_place != 0x56A0u);
 	*p_object_place = object_place;
-	*p_sprite_place = sprite_place;
 }
 
 /* Clears the 8 objects of list 0, the enemies (4F80), all but the ones lending their sprites, keeping

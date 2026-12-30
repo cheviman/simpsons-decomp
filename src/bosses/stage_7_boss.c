@@ -36,7 +36,7 @@ void stage_7_boss_update(struct object *object)
 		stage_7_boss_jump_away(object);
 		break;
 	case 5:
-		stage_7_boss_idle(object, OBJECT(stage_7_boss_states_ADDRESS));
+		stage_7_boss_idle(object);
 		break;
 	case 6:
 		stage_7_boss_wait_target_up(object);
@@ -172,12 +172,10 @@ void stage_7_boss_lie(struct object *object)
 /* Stage 7's boss knocked down: once up, stands and picks its target again. */
 void stage_7_boss_get_up(struct object *object)
 {
-	struct object *box_end = NULL;
-
 	if ((object->animation_flags & 1u) == 0u)
 		return;
-	box_end = stage_7_boss_stand(object);
-	stage_7_boss_pick_target(object, box_end);
+	stage_7_boss_stand(object);
+	stage_7_boss_pick_target(object);
 }
 
 /* Stage 7's boss hit (state FF), by its step. */
@@ -205,13 +203,12 @@ void stage_7_boss_flinch_wait(struct object *object)
 void stage_7_boss_flinch_land(struct object *object)
 {
 	uint32_t landed = 0;
-	struct object *box_end = NULL;
 
 	landed = vector_apply_gravity(object);
 	if (landed == 0u)
 		return;
-	box_end = stage_7_boss_stand(object);
-	stage_7_boss_pick_target(object, box_end);
+	stage_7_boss_stand(object);
+	stage_7_boss_pick_target(object);
 }
 
 /* Stage 7's boss' entrance (state 0), by its step. */
@@ -392,12 +389,11 @@ void stage_7_boss_walk(struct object *object)
 {
 	uint32_t action_started = 0;
 	uint16_t heading = 0;
-	struct object *target = OBJECT(0u);
 
-	action_started = stage_7_boss_approach(object, &target);
+	action_started = stage_7_boss_approach(object);
 	if (action_started)
 		return;
-	stage_7_boss_pick_target(object, target);
+	stage_7_boss_pick_target(object);
 	if (object->animation != 0u)
 		stage_7_boss_set_animation(object, 1u);
 	stage_7_boss_aim(object);
@@ -458,15 +454,14 @@ void stage_7_boss_strike(struct object *object)
 /* Stage 7's boss attacks: after 16 frames, stands and picks its target again. */
 void stage_7_boss_recover(struct object *object)
 {
-	struct object *box_end = NULL;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
 	object->action_step = action_step - 1u;
 	if (action_step != 1u)
 		return;
-	box_end = stage_7_boss_stand(object);
-	stage_7_boss_pick_target(object, box_end);
+	stage_7_boss_stand(object);
+	stage_7_boss_pick_target(object);
 }
 
 /* Stage 7's boss charges (state 3), by its step. */
@@ -559,15 +554,14 @@ void stage_7_boss_charging(struct object *object)
 /* Stage 7's boss charges: after a short stop, stands and picks its target again. */
 void stage_7_boss_charge_end(struct object *object)
 {
-	struct object *box_end = NULL;
 	uint8_t action_step = 0;
 
 	action_step = object->action_step;
 	object->action_step = action_step - 1u;
 	if (action_step != 1u)
 		return;
-	box_end = stage_7_boss_stand(object);
-	stage_7_boss_pick_target(object, box_end);
+	stage_7_boss_stand(object);
+	stage_7_boss_pick_target(object);
 }
 
 /* Stage 7's boss jumps away (state 4), by its step. */
@@ -622,8 +616,9 @@ void stage_7_boss_jump_end(struct object *object)
 }
 
 /* Stage 7's boss with no target (state 5): waits for a player. */
-void stage_7_boss_idle(struct object *object, struct object *nearest)
+void stage_7_boss_idle(struct object *object)
 {
+	struct object *nearest = NULL;
 	uint32_t player_found = 0;
 	uint16_t ignored16 = 0;
 
@@ -635,7 +630,7 @@ void stage_7_boss_idle(struct object *object, struct object *nearest)
 		object->flags |= 0x40u;
 		object->state = 1u;
 		object->action = 0u;
-		stage_7_boss_pick_target(object, nearest);
+		stage_7_boss_pick_target(object);
 	}
 }
 
@@ -661,16 +656,17 @@ void stage_7_boss_check_hit(struct object *object)
 
 /* Stage 7's boss walking: at its target, decides how to attack; after walking too long without reaching
    it, charges (carry: it did either). */
-uint32_t stage_7_boss_approach(struct object *object, struct object **p_object_2)
+uint32_t stage_7_boss_approach(struct object *object)
 {
+	struct object *object_2 = NULL;
 	uint32_t action_started = 0;
 	uint8_t charge_direction = 0;
 	uint16_t direction = 0, heading = 0;
 	uint16_t own_x = 0, boss_x = 0, x_difference = 0, x_distance = 0, walk_time = 0, boss_y = 0, y_difference = 0, y_distance = 0;
 
-	*p_object_2 = OBJECT(object->stage_7_boss.target);
+	object_2 = OBJECT(object->stage_7_boss.target);
 	own_x = object->x;
-	if ((int16_t)own_x < (int16_t)(*p_object_2)->x)
+	if ((int16_t)own_x < (int16_t)object_2->x)
 	{
 		if ((object->attributes & 0x40u) != 0u)
 		{
@@ -684,13 +680,13 @@ uint32_t stage_7_boss_approach(struct object *object, struct object **p_object_2
 		return 0u;
 	}
 	boss_x = object->x;
-	x_difference = boss_x - (*p_object_2)->x;
+	x_difference = boss_x - object_2->x;
 	x_distance = x_difference >> 15 ? 0u - x_difference : x_difference;
 	if ((int16_t)x_distance > 0x40)
 	{
-		*p_object_2 = OBJECT(stage_7_boss_charge_waits_by_players_ADDRESS + (int8_t)((ram.player_count - 1u) << 1));
+		object_2 = OBJECT(stage_7_boss_charge_waits_by_players_ADDRESS + (int8_t)((ram.player_count - 1u) << 1));
 		walk_time = object->stage_7_boss.walk_time;
-		if ((int16_t)walk_time < (int16_t)CHARGE_WAIT(ADDRESS(*p_object_2)))
+		if ((int16_t)walk_time < (int16_t)CHARGE_WAIT(ADDRESS(object_2)))
 		{
 			object->stage_7_boss.walk_time++;
 			return 0u;
@@ -701,9 +697,9 @@ uint32_t stage_7_boss_approach(struct object *object, struct object **p_object_2
 		object->state = 3u;
 		object->action = 0u;
 		stage_7_boss_set_animation(object, 3u);
-		stage_7_boss_set_hit_box(object, 2u, p_object_2, &direction);
-		find_nearest_player(object, p_object_2, &direction, &action_started);
-		direction = vector_direction_to_offset(object, *p_object_2, direction);
+		stage_7_boss_set_hit_box(object, 2u, &object_2, &direction);
+		find_nearest_player(object, &object_2, &direction, &action_started);
+		direction = vector_direction_to_offset(object, object_2, direction);
 		charge_direction = (uint8_t)(direction >> 8);
 		object->stage_7_boss.charge_direction = charge_direction;
 		heading = (charge_direction << 8) | 0x40u;
@@ -712,15 +708,15 @@ uint32_t stage_7_boss_approach(struct object *object, struct object **p_object_2
 		return 1u;
 	}
 	boss_y = object->y;
-	y_difference = boss_y - (*p_object_2)->y;
+	y_difference = boss_y - object_2->y;
 	y_distance = y_difference >> 15 ? 0u - y_difference : y_difference;
 	if ((int16_t)y_distance > 8)
 	{
 		object->stage_7_boss.walk_time++;
 		return 0u;
 	}
-	*p_object_2 = OBJECT(object->stage_7_boss.target);
-	if ((int8_t)(*p_object_2)->state < 0)
+	object_2 = OBJECT(object->stage_7_boss.target);
+	if ((int8_t)object_2->state < 0)
 		return stage_7_boss_go_idle(object);
 	object->action_step = 0u;
 	object->x_speed = 0;
@@ -729,7 +725,6 @@ uint32_t stage_7_boss_approach(struct object *object, struct object **p_object_2
 	object->action = 0u;
 	stage_7_boss_set_animation(object, 1u);
 	stage_7_boss_face_target(object);
-	*p_object_2 = OBJECT(stage_7_boss_quick_attack_chances_by_players_ADDRESS);
 	if (ram.random_number < stage_7_boss_quick_attack_chances_by_players[(int8_t)(ram.player_count - 1u)] || (uint8_t)(object->stage_7_boss.last_health - object->vitality) >= 0x14u)
 	{
 		object->stage_7_boss.last_health = object->vitality;
@@ -740,11 +735,11 @@ uint32_t stage_7_boss_approach(struct object *object, struct object **p_object_2
 }
 
 /* Stage 7's boss: keeps its target a while, then takes the nearest player; with none present, goes idle. */
-void stage_7_boss_pick_target(struct object *object, struct object *nearest)
+void stage_7_boss_pick_target(struct object *object)
 {
 	uint32_t player_found = 0;
 	uint16_t ignored16 = 0;
-	struct object *target_player = NULL;
+	struct object *target_player = NULL, *nearest = NULL;
 
 	find_nearest_player(object, &nearest, &ignored16, &player_found);
 	if (player_found == 0u)
@@ -934,7 +929,7 @@ void stage_7_boss_order_throw(uint16_t object, uint8_t helper_number)
 }
 
 /* Stage 7's boss stands and goes back to walking. */
-struct object *stage_7_boss_stand(struct object *object)
+void stage_7_boss_stand(struct object *object)
 {
 	uint16_t ignored16 = 0;
 	struct object *box_end = NULL;
@@ -945,7 +940,6 @@ struct object *stage_7_boss_stand(struct object *object)
 	object->state = 1u;
 	object->action = 0u;
 	object->action_step = 0u;
-	return box_end;
 }
 
 /* Stage 7's boss has no target left: waits. */
@@ -965,7 +959,7 @@ uint32_t stage_7_boss_go_idle(struct object *object)
 void stage_7_boss_take_hit(struct object *object)
 {
 	struct object *ignored_object = NULL;
-	uint16_t box_number = 0, ignored16 = 0;
+	uint16_t box_number = 0;
 	struct object *striker = NULL;
 	uint16_t screen_x = 0;
 
@@ -977,7 +971,7 @@ void stage_7_boss_take_hit(struct object *object)
 	object->y_speed = 0;
 	object->z_speed = 0;
 	ram.palette_request_kind = 2u;
-	vector_palette_request(ADDRESS(striker), 0x28u);
+	vector_palette_request(0x28u);
 	vector_queue_sound(0x6600u);
 	stage_7_boss_set_hit_box(object, 0u, &ignored_object, &box_number);
 	if (object->vitality == 0u)

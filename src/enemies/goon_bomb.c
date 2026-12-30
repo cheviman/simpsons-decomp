@@ -12,15 +12,12 @@
 #include "game.h"
 
 /* The bomb a goon throws (list 2 type 16): runs its state; a strike breaks it. */
-uint16_t goon_bomb(struct object *object, uint8_t state)
+void goon_bomb(struct object *object, uint8_t state)
 {
-	uint16_t state_handlers = 0;
-
-	state_handlers = goon_bomb_states_ADDRESS;
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		state_handlers = goon_bomb_set_up(object);
+		goon_bomb_set_up(object);
 		break;
 	case 1:
 		goon_bomb_fly(object);
@@ -33,24 +30,24 @@ uint16_t goon_bomb(struct object *object, uint8_t state)
 		break;
 	case 0xFEu & 0x7Fu:
 	case 0xFFu & 0x7Fu:
-		state_handlers = goon_bomb_broken(object);
+		goon_bomb_broken(object);
 		break;
 	}
-	state_handlers = object_take_special_hit(object, state_handlers);
-	return vector_remove_past_right_edge(object, state_handlers);
+	object_take_special_hit(object);
+	vector_remove_past_right_edge(object);
 }
 
 /* Struck (state -1): runs its step. */
-uint16_t goon_bomb_broken(struct object *object)
+void goon_bomb_broken(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		goon_bomb_break(object);
-		return goon_bomb_broken_steps_ADDRESS;
+		return;
 	case 1:
 		goon_bomb_break_end(object);
-		return goon_bomb_broken_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -73,7 +70,7 @@ void goon_bomb_break_end(struct object *object)
 }
 
 /* Its state 0: a bomb (the goon set's animation 34) thrown up and forward the way its thrower faces. */
-uint16_t goon_bomb_set_up(struct object *object)
+void goon_bomb_set_up(struct object *object)
 {
 	struct object *thrower = NULL;
 
@@ -85,7 +82,6 @@ uint16_t goon_bomb_set_up(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->flags = 0xC8u;
 	object->state++;
-	return ADDRESS(thrower);
 }
 
 /* Flying (state 1): falls with gravity; landing, explodes (kind 9C animation 8A) with a hit box and

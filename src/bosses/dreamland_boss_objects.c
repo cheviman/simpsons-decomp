@@ -26,10 +26,9 @@ void boss_ball_burst(struct object *object)
 
 /* Sets the spat ball up with its speed and time from object_1a_launches, the way the boss faces, with a
    sound, aimed at the nearest player. */
-struct object *boss_ball_setup(struct object *object)
+void boss_ball_setup(struct object *object)
 {
 	uint16_t start = 0;
-	struct object *nearest_player = NULL;
 
 	vector_object_setup(object, boss_ball_object_setup_ADDRESS);
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
@@ -46,15 +45,14 @@ struct object *boss_ball_setup(struct object *object)
 		object->boss_ball.heading = 0x80u;
 	}
 	vector_queue_sound(0x1D00u);
-	nearest_player = vector_choose_nearest_player(object);
+	vector_choose_nearest_player(object);
 	object->state++;
-	return nearest_player;
 }
 
 /* Flies the ball out, leaving a trail and rising unless near its player; then takes the turn toward him. */
-struct object *boss_ball_fly_out(struct object *object, struct object *target_player)
+void boss_ball_fly_out(struct object *object)
 {
-	struct object *ignored_object_2 = NULL;
+	struct object *ignored_object_2 = NULL, *target_player = NULL;
 	uint32_t slot_found = 0;
 	uint8_t angle = 0, timer = 0;
 	uint16_t direction = 0, ignored16 = 0, ignored16_3 = 0;
@@ -79,7 +77,7 @@ struct object *boss_ball_fly_out(struct object *object, struct object *target_pl
 		object->state++;
 	}
 	if ((object->timer & 1u) != 0u)
-		return target_player;
+		return;
 	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, boss_ball_fly_out_child_ADDRESS);
 	target_player = OBJECT(object->target);
 	player_x = target_player->x;
@@ -91,17 +89,16 @@ struct object *boss_ball_fly_out(struct object *object, struct object *target_pl
 		raised_z_speed = z_speed + 0x40u;
 		object->z_speed = raised_z_speed;
 	}
-	return target_player;
 }
 
 /* Turns the ball toward its player a little each frame and brings it down, leaving a trail, until it
    lands. */
-struct object *boss_ball_home_in(struct object *object, struct object *child)
+void boss_ball_home_in(struct object *object)
 {
 	uint32_t landed = 0;
 	uint8_t heading_2 = 0;
 	uint16_t heading = 0, ignored16 = 0, ignored16_2 = 0;
-	struct object *target_player = NULL;
+	struct object *child = NULL;
 	uint8_t timer = 0;
 	uint16_t z_speed = 0, lowered_z_speed = 0;
 
@@ -110,11 +107,11 @@ struct object *boss_ball_home_in(struct object *object, struct object *child)
 	if (timer == 1u)
 	{
 		object->timer = 0x40u;
-		target_player = OBJECT(object->target);
 		heading = (object->target_direction << 8) | 0x80u;
 		vector_set_speed_by_direction(object, heading);
 		object->state++;
-		return boss_ball_land(object, target_player);
+		boss_ball_land(object);
+		return;
 	}
 	if ((object->timer & 1u) == 0u)
 		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &landed, boss_ball_fly_out_child_ADDRESS);
@@ -131,12 +128,12 @@ struct object *boss_ball_home_in(struct object *object, struct object *child)
 	object->boss_ball.heading = heading_2;
 	heading = (heading_2 << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
-	return child;
 }
 
 /* Pulls the ball down; where it lands, or when its time is up, it bursts with its hit box and a sound. */
-struct object *boss_ball_land(struct object *object, struct object *states)
+void boss_ball_land(struct object *object)
 {
+	struct object *states = NULL;
 	uint32_t no_floor = 0, landed = 0;
 	uint16_t floor_cell = 0, ignored16 = 0, ignored16_2 = 0;
 	uint8_t timer = 0;
@@ -156,7 +153,7 @@ struct object *boss_ball_land(struct object *object, struct object *states)
 			object->kind = 4u;
 			object->animation = 0x80u;
 			object->state++;
-			return states;
+			return;
 		}
 	}
 	timer = object->timer;
@@ -165,7 +162,7 @@ struct object *boss_ball_land(struct object *object, struct object *states)
 	{
 		if ((object->timer & 1u) == 0u)
 			vector_spawn_child(object, &ignored16, &states, &ignored16_2, &landed, boss_ball_fly_out_child_ADDRESS);
-		return states;
+		return;
 	}
 	vector_set_hit_box(object, boss_ball_land_box_ADDRESS);
 	object->x_speed = 0;
@@ -175,7 +172,6 @@ struct object *boss_ball_land(struct object *object, struct object *states)
 	object->kind = 4u;
 	object->animation = 0x80u;
 	object->state++;
-	return states;
 }
 
 /* Makes the ball's burst harmless. */
@@ -194,13 +190,12 @@ void boss_ball_remove(struct object *object)
 }
 
 /* Sets the trail's puff up. */
-uint16_t boss_ball_trail_setup(struct object *object)
+void boss_ball_trail_setup(struct object *object)
 {
 	vector_object_setup(object, boss_ball_trail_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x10u;
 	object->state++;
-	return boss_ball_trail_object_setup_ADDRESS;
 }
 
 /* Frees the puff's slot when its animation ends. */
@@ -211,17 +206,16 @@ void boss_ball_trail_fade(struct object *object)
 }
 
 /* Sets the boss's shadow up. */
-uint16_t dreamland_boss_shadow_setup(struct object *object)
+void dreamland_boss_shadow_setup(struct object *object)
 {
 	vector_object_setup(object, dreamland_boss_shadow_object_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x10u;
 	object->state++;
-	return dreamland_boss_shadow_object_setup_ADDRESS;
 }
 
 /* Keeps the shadow under the boss (field 40); it goes when the boss's second form ends (its step 0A). */
-struct object *dreamland_boss_shadow_follow(struct object *object)
+void dreamland_boss_shadow_follow(struct object *object)
 {
 	struct object *boss = NULL;
 
@@ -230,10 +224,9 @@ struct object *dreamland_boss_shadow_follow(struct object *object)
 	{
 		object->x_speed = (uint8_t)(boss->x - object->x) << 8;
 		object->y_speed = (uint8_t)(boss->y - object->y) << 8;
-		return boss;
+		return;
 	}
 	object->flags = 0u;
-	return boss;
 }
 
 /* Sets the kind BB chain holder up with a 128 frames' wait. */
@@ -284,7 +277,7 @@ void chain_holder_watch(struct object *object)
 }
 
 /* Turns the chain's piece over when its holder (field 38) turns. */
-struct object *dreamland_boss_chain_follow_facing(struct object *object)
+void dreamland_boss_chain_follow_facing(struct object *object)
 {
 	uint8_t attributes = 0, attributes_2 = 0;
 	struct object *holder = NULL;
@@ -292,7 +285,7 @@ struct object *dreamland_boss_chain_follow_facing(struct object *object)
 	holder = OBJECT(object->target);
 	attributes = holder->attributes;
 	if (attributes == object->dreamland_boss_chain.leap_distance)
-		return holder;
+		return;
 	object->dreamland_boss_chain.leap_distance = attributes;
 	attributes_2 = object->attributes;
 	if ((int8_t)attributes >= 0)
@@ -301,7 +294,6 @@ struct object *dreamland_boss_chain_follow_facing(struct object *object)
 		attributes_2 |= 0x83u;
 	object->attributes = attributes_2;
 	object->animation_flags = 0x80u;
-	return holder;
 }
 
 /* The chain's piece bursting, by field 29. */
@@ -761,7 +753,7 @@ void dreamland_boss_chain_head_retract(struct object *object)
    59 and marks it hidden; returns true with it in U. */
 void find_free_object_from_4d40(struct object **p_object, uint32_t *p_found)
 {
-	uint32_t found = *p_found;
+	uint32_t found = 0;
 	uint8_t slots_left = 0;
 	struct object *object = NULL;
 	uint16_t sprites = 0, kept_sprites = 0;

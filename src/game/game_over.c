@@ -33,20 +33,12 @@ void game_over_phase(void)
    screen darkened */
 void game_over_start(void)
 {
-	uint8_t delay = 0;
-	uint16_t count = 0;
-
-	delay = 0u;
-	do
-	{
-		delay++;
-	} while (delay != 4u);
 	queue_job(1u);
 	fill_bytes(palette_jobs, 0u, 0x200u);
 	ram.palette_request_kind = 2u;
-	count = palette_request(0u, 0xBu);
+	palette_request(0xBu);
 	ram.palette_request_kind = 4u;
-	palette_request(count, 0x1E80u);
+	palette_request(0x1E80u);
 	ram.game_step++;
 }
 

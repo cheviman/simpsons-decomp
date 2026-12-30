@@ -22,16 +22,16 @@ void robot_scrap_check_hit(struct object *object)
 }
 
 /* The scrap's burst (steps FE, FF), by field 28. */
-uint16_t robot_scrap_burst(struct object *object)
+void robot_scrap_burst(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		robot_scrap_burst_start(object);
-		return robot_scrap_burst_steps_ADDRESS;
+		return;
 	case 1:
 		robot_scrap_remove(object);
-		return robot_scrap_burst_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -54,13 +54,12 @@ void robot_scrap_remove(struct object *object)
 }
 
 /* Sets the scrap up with its animation from its state, held where it lies (field 31). */
-uint16_t robot_scrap_setup(struct object *object)
+void robot_scrap_setup(struct object *object)
 {
 	vector_object_setup(object, robot_piece_object_setup_ADDRESS);
 	object->animation = object->parameter | 0x80u;
 	object->robot_scrap.lying++;
 	object->state++;
-	return robot_piece_object_setup_ADDRESS;
 }
 
 /* The scrap lying or carried: nothing to do here. */
@@ -127,7 +126,7 @@ void robot_scrap_drop_land(struct object *object)
 
 /* Keeps the scrap on the floor under it (or with its holder's priority while carried); off any floor, or
    under a higher one, it bursts. */
-uint16_t robot_scrap_keep_on_floor(struct object *object, uint16_t states)
+void robot_scrap_keep_on_floor(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t flags = 0, floor_value = 0, value_ahead = 0;
@@ -136,13 +135,13 @@ uint16_t robot_scrap_keep_on_floor(struct object *object, uint16_t states)
 	uint16_t z = 0, height_ahead = 0;
 
 	if (object->robot_scrap.lying != 0u)
-		return states;
+		return;
 	if (object->carried != 0u)
 	{
 		holder = OBJECT(object->parent);
 		ram.thrown_cell_here = holder->attributes & 0x30u;
 		object->attributes = (object->attributes & 0xCFu) | ram.thrown_cell_here;
-		return ADDRESS(holder);
+		return;
 	}
 	floor_cell = 0u;
 	vector_floor_at_offset(object, &floor_cell, &no_floor);
@@ -153,7 +152,7 @@ uint16_t robot_scrap_keep_on_floor(struct object *object, uint16_t states)
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->state = 0xFEu;
-		return states;
+		return;
 	}
 	object->floor_z = (object->floor_z & 0xFF00u) | ((floor_value & 0xFu) << 3 & 0xFFu);
 	z = object->z;
@@ -166,7 +165,7 @@ uint16_t robot_scrap_keep_on_floor(struct object *object, uint16_t states)
 	value_ahead = (uint8_t)(floor_cell >> 8);
 	ram.thrown_cell_ahead = value_ahead;
 	if (value_ahead == ram.thrown_cell_here)
-		return states;
+		return;
 	if ((int8_t)value_ahead >= 0)
 	{
 		height_ahead = (ram.thrown_cell_ahead & 0xFu) << 3;
@@ -174,11 +173,10 @@ uint16_t robot_scrap_keep_on_floor(struct object *object, uint16_t states)
 		{
 			ram.thrown_cell_priority = ram.thrown_cell_ahead & 0x30u;
 			object->attributes = (object->attributes & 0xCFu) | ram.thrown_cell_priority;
-			return states;
+			return;
 		}
 	}
 	object->x_speed = 0;
 	object->y_speed = 0;
 	object->state = 0xFEu;
-	return states;
 }

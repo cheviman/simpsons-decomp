@@ -19,7 +19,7 @@
 void run_frame(void)
 {
 	uint32_t coin_dropped = 0;
-	uint8_t output = 0, scroll_fraction_left = 0;
+	uint8_t output = 0;
 	uint16_t controls = 0, queue_place = 0, slot = 0;
 	uint16_t sound_command = 0, kept_layer_a_x = 0, kept_layer_a_y = 0, kept_layer_b_x = 0, kept_layer_b_y = 0, camera_x_low = 0, camera_y_low = 0, cemetery_scroll_low = 0;
 
@@ -104,7 +104,7 @@ void run_frame(void)
 		if (test_switch_held())
 		{
 			ram.palette_request_kind = 3u;
-			palette_request(slot, 0u);
+			palette_request(0u);
 			ram.in_attract = 0u;
 			ram.game_mode = 0u;
 			ram.mode_step = 0u;
@@ -152,19 +152,18 @@ void run_frame(void)
 	ACROSS16(ram.last_stage_scroll_y, 1) = camera_y_low;
 	ram.last_cemetery_scroll_high = (uint8_t)(ram.cemetery_scroll >> 8);
 	cemetery_scroll_low = (((ram.cemetery_scroll & 0xFFu) << 8) | ram.cemetery_scroll_fraction);
-	scroll_fraction_left = (uint8_t)cemetery_scroll_low;
 	ram.last_cemetery_scroll_low = cemetery_scroll_low;
 	ram.sprites_pending = 1u;
 	switch (ram.game_mode & 0x7Fu)
 	{
 	case 0:
-		test_mode(scroll_fraction_left);
+		test_mode();
 		break;
 	case 1:
-		attract(0x1F93u);
+		attract();
 		break;
 	case 2:
-		game_mode_frame(0x1F93u);
+		game_mode_frame();
 		break;
 	}
 	draw_scrolled_layer_edges();
@@ -175,7 +174,7 @@ void run_frame(void)
 }
 
 /* The test mode's routine at each frame, by game_scene: its start, then bank 2F's test mode. */
-void test_mode(uint8_t scroll_fraction_left)
+void test_mode(void)
 {
 	switch (ram.mode_step & 0x7Fu)
 	{
@@ -183,7 +182,7 @@ void test_mode(uint8_t scroll_fraction_left)
 		test_mode_start();
 		return;
 	case 1:
-		test_mode_run(scroll_fraction_left);
+		test_mode_run();
 		return;
 	}
 }
@@ -200,11 +199,11 @@ void test_mode_start(void)
 }
 
 /* Runs a frame of bank 2F's test mode. */
-void test_mode_run(uint8_t scroll_fraction_left)
+void test_mode_run(void)
 {
 	ram.window_bank = 0x2Fu;
 	select_data_bank(ram.window_bank);
-	test_run_page(scroll_fraction_left);
+	test_run_page();
 }
 
 /* Once the screen has taken the frame's sprites: clears sprites_pending, which lets the next frame's be

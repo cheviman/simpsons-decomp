@@ -167,10 +167,10 @@ void draw_layer_b_row(void)
 
 /* Draws a number of columns of a tile layer (0 A, 1 B) from its scroll x on, 8 pixels apart (38 for the
    whole screen), then puts its x offset back to 0 and the bank as it was. */
-void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map, uint16_t *p_tile_place)
+void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map)
 {
 	uint8_t layer = 0;
-	uint16_t layer_and_block_column = 0, layer_map = 0, map_cell = 0;
+	uint16_t layer_and_block_column = 0, layer_map = 0, map_cell = 0, tile_place = 0;
 	uint8_t columns_to_go = 0, saved_window_bank = 0;
 	uint16_t layer_offset_x = 0, next_offset_x = 0;
 
@@ -180,8 +180,8 @@ void draw_layer_columns(uint16_t layer_and_columns, uint16_t *p_layer_map, uint1
 	saved_window_bank = ram.window_bank;
 	do
 	{
-		find_layer_column(layer, &map_cell, p_tile_place, &layer_and_block_column);
-		*p_tile_place = draw_map_column(*p_tile_place, (uint8_t)layer_and_block_column, map_cell);
+		find_layer_column(layer, &map_cell, &tile_place, &layer_and_block_column);
+		draw_map_column(tile_place, (uint8_t)layer_and_block_column, map_cell);
 		layer_offset_x = MAP_OFFSET(LAYER_MAP(layer_map)->offset_x)->value;
 		next_offset_x = layer_offset_x + 8u;
 		MAP_OFFSET(LAYER_MAP(layer_map)->offset_x)->value = next_offset_x;
@@ -472,7 +472,7 @@ uint16_t copy_block_floor_row(uint16_t block, struct floor_map_cell *floor_place
 
 /* Draws a column of 8 map blocks (256 pixels) of tiles down the tiles from the map's cells, wrapping at
    the layer's bottom. */
-uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column, uint16_t map_cell)
+void draw_map_column(uint16_t tile_place, uint8_t block_column, uint16_t map_cell)
 {
 	uint8_t block_column_2 = 0, next_scroll_low = 0, wrapped = 0;
 	uint16_t block = 0, block_number = 0;
@@ -502,7 +502,6 @@ uint16_t draw_map_column(uint16_t tile_place, uint8_t block_column, uint16_t map
 		blocks_left_before = ram.map_column_blocks_left;
 		ram.map_column_blocks_left = blocks_left_before - 1u;
 	} while (blocks_left_before != 1u);
-	return tile_place;
 }
 
 /* Fills a column of the floor map from 8 map blocks' floor patterns (256 pixels), wrapping at its 32nd

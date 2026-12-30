@@ -355,7 +355,7 @@ void bonus_results_place_next(uint16_t sign_kind)
 				box_text = bonus_result_text_ADDRESS;
 			box->bonus_results.text = box_text;
 			box->bonus_results.place = place;
-			box_x = bonus_results_draw_box(box_x, box, look);
+			bonus_results_draw_box(box_x, box, look);
 			AFTER(box, -14)->type++;
 			ram.results_boxes_placed++;
 		}
@@ -554,7 +554,7 @@ void bonus_results_print_number(uint8_t number)
 /* The bonuses: the number of the first player in the game. */
 void bonus_first_player_in_game(uint16_t *p_first_player, uint32_t *p_no_player)
 {
-	uint32_t no_player = *p_no_player;
+	uint32_t no_player = 0;
 	uint8_t player_bits = 0;
 	uint8_t bits_before = 0, slots_left_before = 0, first_player_number = 0;
 
@@ -576,7 +576,7 @@ void bonus_first_player_in_game(uint16_t *p_first_player, uint32_t *p_no_player)
 }
 
 /* The bonuses' results: draws a player's box of tiles under its sign (taller for a player in the game). */
-uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look)
+void bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look)
 {
 	uint8_t colour = 0, rows = 0, rows_left = 0;
 	uint16_t box_tiles = 0, tiles = 0;
@@ -610,5 +610,4 @@ uint16_t bonus_results_draw_box(uint16_t box_x, struct object *box, uint8_t look
 		tiles += 0x40u;
 		rows_left--;
 	} while (rows_left != 0u);
-	return box_x;
 }

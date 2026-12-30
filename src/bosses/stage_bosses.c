@@ -360,7 +360,7 @@ struct object *stage_boss_pick_random_player(void)
 void stage_boss_next_player_slot(struct object **p_player, uint32_t *p_slot_empty)
 {
 	struct object *player = *p_player;
-	uint32_t slot_empty = *p_slot_empty;
+	uint32_t slot_empty = 0;
 
 	player = AFTER(player, 2);
 	if (player == OBJECT_NUMBER(8))
@@ -399,9 +399,9 @@ void stage_boss_award_score(struct object *object)
 }
 
 /* The first player in play within the ranges in the scratch words, in U, carry set if one is */
-void stage_boss_find_near_player(struct object *object, struct object **p_player, uint16_t *p_playing_bits, uint32_t *p_player_near)
+void stage_boss_find_near_player(struct object *object, uint16_t *p_playing_bits, uint32_t *p_player_near)
 {
-	uint32_t player_near = *p_player_near;
+	uint32_t player_near = 0;
 	struct object *player = NULL;
 
 	player = OBJECT_NUMBER(0);
@@ -422,7 +422,6 @@ void stage_boss_find_near_player(struct object *object, struct object **p_player
 			}
 		}
 	}
-	*p_player = player;
 	*p_player_near = player_near;
 }
 
@@ -431,7 +430,7 @@ void stage_boss_player_is_near(struct object *object, struct object *object_2, u
 {
 	uint8_t playing_bits_left = 0;
 	uint8_t playing_bits = (uint8_t)*p_playing_bits;
-	uint32_t player_near = *p_player_near;
+	uint32_t player_near = 0;
 	uint16_t distance = 0;
 	uint16_t x_distance = 0;
 
@@ -459,37 +458,35 @@ void stage_boss_player_is_near(struct object *object, struct object *object_2, u
 }
 
 /* True when a player's object is in the air (its height not 0) */
-void stage_boss_any_player_off_floor(struct object **p_player, uint32_t *p_player_off_floor)
+void stage_boss_any_player_off_floor(uint32_t *p_player_off_floor)
 {
-	uint32_t player_off_floor = *p_player_off_floor;
+	uint32_t player_off_floor = 0;
 	struct object *player = NULL;
 
 	player = OBJECT_NUMBER(0);
-	stage_boss_player_off_floor(&player, &player_off_floor);
+	stage_boss_player_off_floor(player, &player_off_floor);
 	if (player_off_floor == 0u)
 	{
 		player = OBJECT_NUMBER(2);
-		stage_boss_player_off_floor(&player, &player_off_floor);
+		stage_boss_player_off_floor(player, &player_off_floor);
 		if (player_off_floor == 0u)
 		{
 			player = OBJECT_NUMBER(4);
-			stage_boss_player_off_floor(&player, &player_off_floor);
+			stage_boss_player_off_floor(player, &player_off_floor);
 			if (player_off_floor == 0u)
 			{
 				player = OBJECT_NUMBER(6);
-				stage_boss_player_off_floor(&player, &player_off_floor);
+				stage_boss_player_off_floor(player, &player_off_floor);
 			}
 		}
 	}
-	*p_player = player;
 	*p_player_off_floor = player_off_floor;
 }
 
 /* Whether the player in U is in use and off the floor */
-void stage_boss_player_off_floor(struct object **p_object, uint32_t *p_player_off_floor)
+void stage_boss_player_off_floor(struct object *object, uint32_t *p_player_off_floor)
 {
-	struct object *object = *p_object;
-	uint32_t player_off_floor = *p_player_off_floor;
+	uint32_t player_off_floor = 0;
 
 	if (object->flags == 0u)
 		player_off_floor = 0u;
@@ -501,7 +498,6 @@ void stage_boss_player_off_floor(struct object **p_object, uint32_t *p_player_of
 		else
 			player_off_floor = 1u;
 	}
-	*p_object = object;
 	*p_player_off_floor = player_off_floor;
 }
 
@@ -522,8 +518,8 @@ void stage_boss_unshield(struct object *object)
 void stage_boss_check_hit(struct object *object, uint16_t health_limits, struct object **p_striker, uint32_t *p_not_hit, uint32_t *p_beaten)
 {
 	struct object *striker = *p_striker;
-	uint32_t not_hit = *p_not_hit;
-	uint32_t beaten = *p_beaten;
+	uint32_t not_hit = 0;
+	uint32_t beaten = 0;
 	uint8_t health = 0, hit = 0, players = 0;
 
 	if ((object->flags & 0x20u) == 0u)
@@ -560,13 +556,13 @@ void stage_boss_check_hit(struct object *object, uint16_t health_limits, struct 
 				striker = stage_boss_note_beater(object);
 				vector_queue_sound(0x6600u);
 				beaten = 1u;
-				not_hit = 0xFFu == 0u;
+				not_hit = 0u;
 			}
 			else
 			{
 				vector_queue_sound(0x6600u);
 				beaten = 0u;
-				not_hit = 1u == 0u;
+				not_hit = 0u;
 			}
 		}
 	}
@@ -636,7 +632,7 @@ void unused_stage_boss_face_motion(struct object *object)
 }
 
 /* Turns the boss toward the nearest player (in U) */
-struct object *stage_boss_face_nearest_player(struct object *object)
+void stage_boss_face_nearest_player(struct object *object)
 {
 	uint8_t attributes = 0;
 	struct object *target_player = NULL;
@@ -646,7 +642,6 @@ struct object *stage_boss_face_nearest_player(struct object *object)
 	if ((int16_t)target_player->x < (int16_t)object->x)
 		attributes |= 0x40u;
 	object->attributes = attributes;
-	return target_player;
 }
 
 /* Sets the boss's speeds in direction A at the speed the table in Y gives for the rank */

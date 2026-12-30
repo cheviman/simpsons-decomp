@@ -265,7 +265,7 @@ uint32_t name_entry_type_initials(void)
 		name_entry_player = name_entry_player_records[(int8_t)(ram.entry_player << 1) / 2];
 		kept_word_2 = ram.sprite_text_x;
 		if ((int8_t)entry->place >= 0)
-			entry = name_entry_edit_initials(entry, name_entry_player);
+			name_entry_edit_initials(entry, name_entry_player);
 		ram.sprite_text_x = kept_word_2 + 0x48u;
 		entry = AFTER(entry, 1);
 		ram.entry_player++;
@@ -365,7 +365,7 @@ void name_entry_rank_players(void)
 
 /* The name entry: one player's initials: right and left change the letter (held, they repeat), a button
    takes it and moves on; draws them with the current letter pulsing. */
-struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry_player)
+void name_entry_edit_initials(struct name_entry_slot *entry, uint16_t name_entry_player)
 {
 	uint8_t initial = 0, letter = 0, letter_colour = 0;
 	uint16_t entry_record = 0, initials = 0, letter_and_colour = 0;
@@ -438,7 +438,6 @@ struct name_entry_slot *name_entry_edit_initials(struct name_entry_slot *entry, 
 		letters_left = ram.initials_left;
 		ram.initials_left = letters_left - 1u;
 	} while (letters_left != 1u);
-	return entry;
 }
 
 /* The name entry: prints a letter as a taller sprite (the scores' digits). */
@@ -496,13 +495,13 @@ void name_entry_draw_picture(uint16_t column_and_picture)
 }
 
 /* The name entry phase, by game_step, the gauges hidden */
-void name_entry_phase(uint16_t controls_source)
+void name_entry_phase(void)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
-		name_entry_start(controls_source);
+		name_entry_start();
 		return;
 	case 1:
 		name_entry_run();
@@ -515,27 +514,27 @@ void name_entry_phase(uint16_t controls_source)
 
 /* Starts the name entry: its music, the objects running again, its palettes and background, map scene 03
    drawn */
-void name_entry_start(uint16_t palette_job)
+void name_entry_start(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	queue_sound_always(0x9000u);
 	ram.objects_frozen = 0u;
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0x70Du);
+	palette_request(0x70Du);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0x880u);
+	palette_request(0x880u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0x886u);
+	palette_request(0x886u);
 	ram.palette_request_kind = 3u;
-	palette_request(palette_job, 0x3E36u);
+	palette_request(0x3E36u);
 	ram.map_scene = 3u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
 	blank_screen();
-	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
+	draw_layer_columns(0x2Cu, &ignored16);
 	show_screen();
 	ram.game_step++;
 }
@@ -556,12 +555,10 @@ void name_entry_run(void)
    the high scores */
 void name_entry_end(void)
 {
-	uint16_t palette_job = 0;
-
 	clear_sprites();
 	queue_sound_always(0u);
-	palette_job = end_game();
+	end_game();
 	ram.palette_request_kind = 3u;
-	palette_request(palette_job, 0u);
+	palette_request(0u);
 	ram.mode_step = 3u;
 }

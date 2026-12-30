@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Runs the HURRY UP: set up on its first frame, then by its step */
-struct object *hurry_up(struct object *object, struct object *child_handlers)
+void hurry_up(struct object *object)
 {
 	uint16_t player_offset = 0, player_object = 0, camera_x_now = 0;
 
@@ -44,18 +44,20 @@ struct object *hurry_up(struct object *object, struct object *child_handlers)
 	case 1:
 	case 2:
 		hurry_up_enter(object);
-		return child_handlers;
+		return;
 	case 3:
 	case 4:
-		return hurry_up_next_player(object);
+		hurry_up_next_player(object);
+		return;
 	case 5:
-		return hurry_up_go_to_player(object);
+		hurry_up_go_to_player(object);
+		return;
 	case 6:
 		hurry_up_hit(object);
-		return child_handlers;
+		return;
 	case 7:
 		hurry_up_vanish(object);
-		return child_handlers;
+		return;
 	}
 	unreachable();
 }
@@ -85,7 +87,7 @@ void hurry_up_enter(struct object *object)
 }
 
 /* Picks the next player in use to go to; leaves after 5 */
-struct object *hurry_up_next_player(struct object *object)
+void hurry_up_next_player(struct object *object)
 {
 	struct object *candidate = NULL;
 
@@ -99,7 +101,7 @@ struct object *hurry_up_next_player(struct object *object)
 			object->hurry_up.step = 7u;
 			object->kind = 4u;
 			object->animation = 0x80u;
-			return candidate;
+			return;
 		}
 		candidate = AFTER(candidate, 2);
 		if (candidate == OBJECT_NUMBER(8))
@@ -107,11 +109,11 @@ struct object *hurry_up_next_player(struct object *object)
 	} while (candidate->flags == 0u);
 	object->hurry_up.player = ADDRESS(candidate);
 	object->hurry_up.time = 0xC8u;
-	return hurry_up_go_to_player(object);
+	hurry_up_go_to_player(object);
 }
 
 /* Flies to its player and hits it on reaching it */
-struct object *hurry_up_go_to_player(struct object *object)
+void hurry_up_go_to_player(struct object *object)
 {
 	uint8_t direction = 0;
 	uint16_t edge_or_direction = 0, heading = 0, player_y = 0, x_offset = 0, z = 0;
@@ -122,14 +124,14 @@ struct object *hurry_up_go_to_player(struct object *object)
 	if (target->flags == 0u)
 	{
 		hurry_up_after_hit(object);
-		return target;
+		return;
 	}
 	time = object->hurry_up.time;
 	object->hurry_up.time = time - 1u;
 	if (time == 1u)
 	{
 		hurry_up_after_hit(object);
-		return target;
+		return;
 	}
 	target->y = target->y + target->z - 0x80u;
 	edge_or_direction = object->x + 0x18u;
@@ -143,7 +145,7 @@ struct object *hurry_up_go_to_player(struct object *object)
 		target->y = target->y - target->z + 0x80u;
 		target->animation_flags = 0x80u;
 		hurry_up_check_scroll(object);
-		return target;
+		return;
 	}
 	edge_or_direction = object->y + 0x10u;
 	if ((int16_t)edge_or_direction <= (int16_t)target->y || (int16_t)target->y <= (int16_t)(edge_or_direction - 0x20u))
@@ -156,7 +158,7 @@ struct object *hurry_up_go_to_player(struct object *object)
 		target->y = target->y - target->z + 0x80u;
 		target->animation_flags = 0x80u;
 		hurry_up_check_scroll(object);
-		return target;
+		return;
 	}
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -176,7 +178,6 @@ struct object *hurry_up_go_to_player(struct object *object)
 	object->damage = 0x14u;
 	object->attack = 6u;
 	object->hurry_up.step++;
-	return target;
 }
 
 /* Waits for its hit's animation to end */

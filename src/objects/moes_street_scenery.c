@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets up the kind 10 scenery that will rise, behind the players. */
-uint16_t moes_street_scenery_riser_start(struct object *object)
+void moes_street_scenery_riser_start(struct object *object)
 {
 	uint16_t old_x = 0, new_x = 0;
 
@@ -26,7 +26,6 @@ uint16_t moes_street_scenery_riser_start(struct object *object)
 	object->flags = 0x80u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->state++;
-	return moes_street_scenery_riser_setup_ADDRESS;
 }
 
 /* Waits until the stage's boss is beaten, then starts rising (sound 1500 for the second one). */
@@ -94,7 +93,7 @@ void moes_street_scenery_riser_idle(void)
 }
 
 /* Sets up the kind 10 scenery that comes down, taking the floor map's row and column under it. */
-uint16_t moes_street_scenery_dropper_start(struct object *object)
+void moes_street_scenery_dropper_start(struct object *object)
 {
 	uint8_t floor_cell_2 = 0, floor_place_low = 0;
 	uint16_t floor_cell = 0, floor_start = 0;
@@ -112,7 +111,7 @@ uint16_t moes_street_scenery_dropper_start(struct object *object)
 		object->floor_z = 0u;
 		object->attributes = (object->attributes & 0xCFu) | 0x20u;
 		object->state++;
-		return floor_start;
+		return;
 	}
 	object->animation = (object->animation - 1u) | 0x80u;
 	floor_cell_under(object, &floor_start, &floor_cell);
@@ -125,7 +124,6 @@ uint16_t moes_street_scenery_dropper_start(struct object *object)
 	object->floor_z = 0u;
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->state++;
-	return floor_start;
 }
 
 /* Waits until direct page 92 is clear, then 32 frames more. */
@@ -155,7 +153,7 @@ void moes_street_scenery_dropper_come_down(struct object *object)
 }
 
 /* Stops when down; the first counts itself in 184A and rewrites the floor. */
-uint16_t moes_street_scenery_dropper_land(struct object *object, uint16_t states)
+void moes_street_scenery_dropper_land(struct object *object)
 {
 	uint8_t timer = 0;
 
@@ -164,18 +162,17 @@ uint16_t moes_street_scenery_dropper_land(struct object *object, uint16_t states
 	if (timer != 1u)
 	{
 		moes_street_scenery_dropper_idle();
-		return states;
+		return;
 	}
 	object->z_speed = 0;
 	if (object->parameter == 0u)
 	{
 		object->animation_flags |= 0x80u;
 		ram.object_group_count++;
-		states = moes_street_scenery_dropper_write_floor(object);
+		moes_street_scenery_dropper_write_floor(object);
 	}
 	object->state++;
 	moes_street_scenery_dropper_idle();
-	return states;
 }
 
 /* Does nothing once down. */
@@ -184,7 +181,7 @@ void moes_street_scenery_dropper_idle(void)
 }
 
 /* Rewrites 32 columns of the floor map from its place, six cells each, the last columns as edges. */
-uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
+void moes_street_scenery_dropper_write_floor(struct object *object)
 {
 	uint8_t floor_column = 0;
 	uint16_t column = 0;
@@ -213,5 +210,4 @@ uint16_t moes_street_scenery_dropper_write_floor(struct object *object)
 		columns_to_write = ram.floor_columns_left;
 		ram.floor_columns_left = columns_to_write - 1u;
 	} while (columns_to_write != 1u);
-	return ADDRESS(floor_place);
 }

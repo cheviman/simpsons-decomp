@@ -12,32 +12,37 @@
 #include "game.h"
 
 /* Step 13, stage 7 (Channel 6), by step_phase */
-uint32_t step_stage_7(uint16_t controls_source, uint32_t left_caller)
+void step_stage_7(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_7_setup();
-		return left_caller;
+		return;
 	case 1:
-		stage_7_title(controls_source);
-		return left_caller;
+		stage_7_title();
+		return;
 	case 2:
-		return stage_7_begin(controls_source, left_caller);
+		stage_7_begin();
+		return;
 	case 3:
 		stage_7_opening();
-		return left_caller;
+		return;
 	case 4:
-		return stage_7_play(left_caller);
+		stage_7_play();
+		return;
 	case 5:
 		stage_7_over();
-		return left_caller;
+		return;
 	case 6:
-		return stage_7_exit(left_caller);
+		stage_7_exit();
+		return;
 	case 7:
-		return stage_7_closing_scene(left_caller);
+		stage_7_closing_scene();
+		return;
 	case 8:
-		return stage_7_end_phase(controls_source, left_caller);
+		stage_7_end_phase();
+		return;
 	}
 	unreachable();
 }
@@ -59,46 +64,45 @@ void stage_7_setup(void)
 }
 
 /* Stage 7's title card, run by bank 13 */
-void stage_7_title(uint16_t controls_source)
+void stage_7_title(void)
 {
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_title_card(controls_source);
+	stage_title_card();
 }
 
 /* Stage 7's start: the scroll, then the rest of it in stage_7_begin_scene */
-uint32_t stage_7_begin(uint16_t palette_job, uint32_t left_caller)
+void stage_7_begin(void)
 {
 	set_scroll_x(0u);
 	set_scroll_y(0u);
-	return stage_7_begin_scene(palette_job, left_caller);
+	stage_7_begin_scene();
 }
 
 /* The rest of stage 7's start: its palettes and palette effect, music, map scene 8C on both layers, its
    spawns and objects, stage_players */
-uint32_t stage_7_begin_scene(uint16_t palette_job, uint32_t left_caller)
+void stage_7_begin_scene(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0xF8Du);
+	palette_request(0xF8Du);
 	ram.palette_request_kind = 2u;
-	palette_request(palette_job, 0x29u);
+	palette_request(0x29u);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = 0x8Cu;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
+	draw_layer_columns(0x2Cu, &ignored16);
 	draw_layer_columns_with_floor_map(0x12Cu);
-	left_caller = start_stage_objects(left_caller);
+	start_stage_objects();
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
-	return left_caller;
 }
 
 /* Stage 7's opening, its scene's routine */
@@ -108,18 +112,15 @@ void stage_7_opening(void)
 }
 
 /* A frame of stage 7's play; when boss_arrived is set the music moves to the stage's next part */
-uint32_t stage_7_play(uint32_t left_caller)
+void stage_7_play(void)
 {
-	uint16_t ignored16 = 0;
-
-	stage_play_frame(&ignored16, &left_caller);
+	stage_play_frame();
 	if (ram.boss_arrived != 0u)
 	{
 		ram.boss_arrived = 0u;
 		ram.stage_part++;
 		play_stage_music();
 	}
-	return left_caller;
 }
 
 /* Stage 7 over: the enemies cleared */
@@ -129,22 +130,19 @@ void stage_7_over(void)
 }
 
 /* Stage 7's players leaving; when they are out, stage_record_entry moves to its next entry */
-uint32_t stage_7_exit(uint32_t left_caller)
+void stage_7_exit(void)
 {
 	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &players_out);
+	stage_players_exit(&players_out);
 	if (players_out)
 		ram.stage_record_entry += 4u;
-	return left_caller;
 }
 
 /* Stage 7's closing scene (bank 12 and the actor's story script) until it clears scene_running; then
    18E0-18FF cleared */
-uint32_t stage_7_closing_scene(uint32_t left_caller)
+void stage_7_closing_scene(void)
 {
-	uint16_t last_object = 0;
-
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
@@ -152,8 +150,8 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	story_stage_7_end();
-	run_list_1_objects(&last_object, &left_caller);
-	run_child_objects(OBJECT(last_object));
+	run_list_1_objects();
+	run_child_objects();
 	if (ram.scene_running == 0u)
 	{
 		fill_bytes(ADDRESS(&ram.scene_state), 0u, 0x20u);
@@ -161,21 +159,20 @@ uint32_t stage_7_closing_scene(uint32_t left_caller)
 	}
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(last_object);
+	stage_scroll();
 	update_players();
-	return left_caller;
 }
 
 /* Stage 7's end (bank 12) until it clears scene_running; then the next step and the background colour
    reset */
-uint32_t stage_7_end_phase(uint16_t controls_source, uint32_t left_caller)
+void stage_7_end_phase(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
-	controls_source = stage_7_end(controls_source);
-	run_list_1_objects(&controls_source, &left_caller);
-	controls_source = run_child_objects(OBJECT(controls_source));
+	stage_7_end();
+	run_list_1_objects();
+	run_child_objects();
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;
@@ -183,7 +180,6 @@ uint32_t stage_7_end_phase(uint16_t controls_source, uint32_t left_caller)
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
 		ram.palette_request_kind = 3u;
-		palette_request(controls_source, 0u);
+		palette_request(0u);
 	}
-	return left_caller;
 }

@@ -570,7 +570,9 @@ and a file's functions are in the order of their addresses. What the C uses besi
   one routine leaves in Y for another it calls is a parameter of that one (`tools/core/decompiler/handed.py`, which
   follows the value through the whole program): no global variable holds a register.
 - **Results and flags.** A function hands back one value as its return value and more through pointers
-  (`uint16_t *p_text`); a caller's variable goes in and comes out. A 6809 routine often answers in a flag, the
+  (`uint16_t *p_text`); a caller's variable goes in and comes out. What a routine happens to leave in a register is
+  neither: a result, a parameter or a pointer that nothing in the program reads is not in the C, nor one that hands
+  back what it was given (`tools/core/decompiler/demand.py` and `steady.py`, over the whole program at once). A 6809 routine often answers in a flag, the
   carry mostly: in the C that is a result named by what it says, where the routine works it out (`landed`,
   `slot_found`, `no_floor`, `gone`, `player_down`), and the name goes up to every caller whose flag only comes from
   routines that say the same.
@@ -600,7 +602,8 @@ and a file's functions are in the order of their addresses. What the C uses besi
   way blocks cannot, the place they meet at is a function of its own, with its name (`enemy_pick_action`,
   `player_team_go_on`, `music_play_note`): no variable is there only to say which way the code came. A
   function whose every path returns from a switch ends with `unreachable()`. A routine that drops its own return
-  address and returns to its caller's caller hands back `left_caller` set, and its caller returns at once.
+  address and returns to its caller's caller hands back `left_caller` set, and its caller returns at once (an enemy's
+  death, a hit not taken, the floor under an obstacle).
 - **The frame.** There is no interrupt. `next_frame()` is where the program has nothing left to do in a frame (the main
   loop with no job, and three waits of the start); the runtime shows the screen, hands the frame to the port and calls
   `run_frame`, what the original does at each VBLANK, and `sprites_taken`, what it does once the sprites are copied.

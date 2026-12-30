@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets the bird up under the floor, rising. */
-uint16_t bird_item_start(struct object *object)
+void bird_item_start(struct object *object)
 {
 	vector_object_setup(object, bird_item_setup_ADDRESS);
 	object->z = 0xFF80u;
@@ -20,7 +20,6 @@ uint16_t bird_item_start(struct object *object)
 	object->attributes = 0x20u;
 	object->z_speed = 0xC0;
 	object->state++;
-	return bird_item_setup_ADDRESS;
 }
 
 /* Rises until 0070 over the floor. */

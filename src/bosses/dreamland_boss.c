@@ -81,7 +81,7 @@ void dreamland_boss_run_step(struct object *object, uint8_t step)
 		dreamland_boss_hit(object);
 		break;
 	}
-	object_take_special_hit(object, 0u);
+	object_take_special_hit(object);
 	dreamland_boss_bounce_off_edges(object);
 }
 

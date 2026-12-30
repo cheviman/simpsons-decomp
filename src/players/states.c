@@ -1780,7 +1780,7 @@ void player_grabbed(uint16_t state_handlers, struct object *player)
 			player_play_voice(player, 0x3F24u);
 			if (AFTER(player, 1)->flags == 0u)
 				player_show_hurt_spark(player, &grabber, &state_handlers);
-			state_handlers = player_flash_palette(state_handlers, player);
+			player_flash_palette(player);
 			player->flags = 0x80u;
 			player->player.player_state = 0x3Au;
 		}
@@ -1792,7 +1792,7 @@ void player_grabbed(uint16_t state_handlers, struct object *player)
 		player_struggle(grabber, state_handlers, player);
 		return;
 	}
-	state_handlers = player_flash_palette(state_handlers, player);
+	player_flash_palette(player);
 	player->player.state_timer = 0x3Cu;
 	life_before = player->vitality;
 	vitality = life_before - 4u;

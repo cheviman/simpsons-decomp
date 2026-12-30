@@ -120,7 +120,7 @@ void gauge_draw_player(uint8_t player_number)
 			lives_bcd = 0x99u;
 		gauge_print_count(gauge_player, tiles, lives_bcd);
 		gauge_draw_player_picture(gauge_player);
-		gauge_player = gauge_draw_health(gauge_player);
+		gauge_draw_health(gauge_player);
 		quarter_and_picture = GAUGE_PLAYER(gauge_player)->number << 8;
 		gauge_draw_picture(quarter_and_picture);
 		return;
@@ -160,7 +160,7 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 {
 	uint16_t bcd_powers = (uint16_t)*p_bcd_powers;
 	uint8_t value = (uint8_t)*p_value;
-	uint32_t past_99 = *p_past_99;
+	uint32_t past_99 = 0;
 	uint8_t bcd = 0, bits = 0;
 	uint16_t bcd_word = 0;
 	uint8_t bit_count = 0;
@@ -194,7 +194,7 @@ void gauges_byte_to_bcd(uint16_t *p_bcd_powers, uint16_t *p_value, uint32_t *p_p
 }
 
 /* Moves the health gauge one step toward the player's health and draws its four tiles */
-uint16_t gauge_draw_health(uint16_t gauge_player)
+void gauge_draw_health(uint16_t gauge_player)
 {
 	uint8_t gauge_steps = 0, step_change = 0, target_step = 0;
 	uint16_t gauge_tile = 0;
@@ -220,7 +220,7 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 		step_change = 0u;
 	gauge_steps = gauge_counters->gauge_step;
 	if (gauge_counters->gauge_delay != 0u)
-		return gauge_player;
+		return;
 	if (step_change != 2u)
 	{
 		if (step_change == 1u)
@@ -266,7 +266,6 @@ uint16_t gauge_draw_health(uint16_t gauge_player)
 		gauge_tile++;
 		tiles_to_draw--;
 	} while (tiles_to_draw != 0u);
-	return gauge_player;
 }
 
 /* Prints a BCD count in two big two-row digits in the player's colour (a 0 first is blank) */

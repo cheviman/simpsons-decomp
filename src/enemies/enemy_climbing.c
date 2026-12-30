@@ -12,37 +12,36 @@
 #include "game.h"
 
 /* Climbs a step toward the front: jumps up to it, moves forward until it lands, waits and thinks again. */
-uint16_t enemy_climb_up_front(struct object *object, uint8_t step)
+void enemy_climb_up_front(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
-		return enemy_climb_up_front_start(object);
+		enemy_climb_up_front_start(object);
+		return;
 	case 1:
 		enemy_move_front_until_landed(object);
-		return enemy_climb_up_front_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_climb_up_front_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Out of the hit checks, the jump animation, the speed up to reach the step's floor, the x speed
    stopped. */
-uint16_t enemy_climb_up_front_start(struct object *object)
+void enemy_climb_up_front_start(struct object *object)
 {
 	uint8_t step_level = 0;
-	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
 	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x84u;
 	step_level = object->enemy.step_level;
-	speeds_table = set_climb_speed(object, step_level);
+	set_climb_speed(object, step_level);
 	object->x_speed = 0;
 	object->action_step++;
-	return speeds_table;
 }
 
 /* Moves toward the front while it falls until it lands. */
@@ -67,37 +66,36 @@ void enemy_back_to_thinking_after_wait(struct object *object)
 }
 
 /* Climbs a step toward the back: jumps up to it, moves back until it lands, waits and thinks again. */
-uint16_t enemy_climb_up_back(struct object *object, uint8_t step)
+void enemy_climb_up_back(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
-		return enemy_climb_up_back_start(object);
+		enemy_climb_up_back_start(object);
+		return;
 	case 1:
 		enemy_move_back_until_landed(object);
-		return enemy_climb_up_back_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_climb_up_back_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Out of the hit checks, the jump animation facing the back, the speed up to reach the step's floor, the
    x speed stopped. */
-uint16_t enemy_climb_up_back_start(struct object *object)
+void enemy_climb_up_back_start(struct object *object)
 {
 	uint8_t step_level = 0;
-	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
 	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x85u;
 	step_level = object->enemy.step_level;
-	speeds_table = set_climb_speed(object, step_level);
+	set_climb_speed(object, step_level);
 	object->x_speed = 0;
 	object->action_step++;
-	return speeds_table;
 }
 
 /* Moves toward the back while it falls until it lands. */
@@ -108,37 +106,36 @@ void enemy_move_back_until_landed(struct object *object)
 }
 
 /* Climbs a step to the left: jumps up to it, moves left until it lands, waits and thinks again. */
-uint16_t enemy_climb_up_left(struct object *object, uint8_t step)
+void enemy_climb_up_left(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
-		return enemy_climb_up_left_start(object);
+		enemy_climb_up_left_start(object);
+		return;
 	case 1:
 		enemy_move_left_until_landed(object);
-		return enemy_climb_up_left_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_climb_up_left_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Out of the hit checks, the jump animation, the speed up to reach the step's floor, the y speed
    stopped. */
-uint16_t enemy_climb_up_left_start(struct object *object)
+void enemy_climb_up_left_start(struct object *object)
 {
 	uint8_t step_level = 0;
-	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
 	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x84u;
 	step_level = object->enemy.step_level;
-	speeds_table = set_climb_speed(object, step_level);
+	set_climb_speed(object, step_level);
 	object->y_speed = 0;
 	object->action_step++;
-	return speeds_table;
 }
 
 /* Moves left while it falls until it lands. */
@@ -149,37 +146,36 @@ void enemy_move_left_until_landed(struct object *object)
 }
 
 /* Climbs a step to the right: jumps up to it, moves right until it lands, waits and thinks again. */
-uint16_t enemy_climb_up_right(struct object *object, uint8_t step)
+void enemy_climb_up_right(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
-		return enemy_climb_up_right_start(object);
+		enemy_climb_up_right_start(object);
+		return;
 	case 1:
 		enemy_move_right_until_landed(object);
-		return enemy_climb_up_right_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_climb_up_right_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Out of the hit checks, the jump animation, the speed up to reach the step's floor, the y speed stopped
    (the same as the left climb's start). */
-uint16_t enemy_climb_up_right_start(struct object *object)
+void enemy_climb_up_right_start(struct object *object)
 {
 	uint8_t step_level = 0;
-	uint16_t speeds_table = 0;
 
 	object->flags = 0x80u;
 	if ((uint8_t)object->enemy_class != 0u)
 		object->animation = 0x84u;
 	step_level = object->enemy.step_level;
-	speeds_table = set_climb_speed(object, step_level);
+	set_climb_speed(object, step_level);
 	object->y_speed = 0;
 	object->action_step++;
-	return speeds_table;
 }
 
 /* Moves right while it falls until it lands. */
@@ -205,19 +201,19 @@ void enemy_fall_until_landed(struct object *object)
 }
 
 /* Hops down a step toward the front: a hop, forward until it lands, waits and thinks again. */
-uint16_t enemy_hop_down_front(struct object *object, uint8_t step)
+void enemy_hop_down_front(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_start(object);
-		return enemy_hop_down_front_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_move_front_until_landed(object);
-		return enemy_hop_down_front_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_hop_down_front_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -233,19 +229,19 @@ void enemy_hop_start(struct object *object)
 }
 
 /* Hops down a step toward the back: a hop, back until it lands, waits and thinks again. */
-uint16_t enemy_hop_down_back(struct object *object, uint8_t step)
+void enemy_hop_down_back(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_back_start(object);
-		return enemy_hop_down_back_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_move_back_until_landed(object);
-		return enemy_hop_down_back_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_hop_down_back_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -261,37 +257,37 @@ void enemy_hop_back_start(struct object *object)
 }
 
 /* Hops down a step to the left: a hop, left until it lands, waits and thinks again. */
-uint16_t enemy_hop_down_left(struct object *object, uint8_t step)
+void enemy_hop_down_left(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_start(object);
-		return enemy_hop_down_left_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_move_left_until_landed(object);
-		return enemy_hop_down_left_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_hop_down_left_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Hops down a step to the right: a hop, right until it lands, waits and thinks again. */
-uint16_t enemy_hop_down_right(struct object *object, uint8_t step)
+void enemy_hop_down_right(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_hop_start(object);
-		return enemy_hop_down_right_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_move_right_until_landed(object);
-		return enemy_hop_down_right_steps_ADDRESS;
+		return;
 	case 2:
 		enemy_back_to_thinking_after_wait(object);
-		return enemy_hop_down_right_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }

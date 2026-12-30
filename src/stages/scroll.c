@@ -13,11 +13,11 @@
 
 /* Each frame of a step: clears the camera's move, runs the screen shake and the step's scrolling (the
    camera for stages 1-4 and 8, the special scrolls of the cemetery and stages 5-7, story 1's). */
-uint16_t stage_scroll(uint16_t controls_source)
+void stage_scroll(void)
 {
 	ram.camera_x_speed = 0;
 	ram.camera_y_speed = 0;
-	controls_source = screen_shake(controls_source);
+	screen_shake();
 	switch (ram.game_step & 0x7Fu)
 	{
 	case 0:
@@ -28,58 +28,62 @@ uint16_t stage_scroll(uint16_t controls_source)
 	case 0xE:
 	case 0x10:
 		stage_scroll_none();
-		return controls_source;
+		return;
 	case 1:
 		story_1_scroll();
-		return controls_source;
+		return;
 	case 2:
 	case 4:
 	case 6:
 	case 8:
 	case 0xF:
-		return stage_follow_camera();
+		stage_follow_camera();
+		return;
 	case 7:
-		return cemetery_scroll_update(controls_source);
+		cemetery_scroll_update();
+		return;
 	case 9:
-		return stage_5_scroll();
+		stage_5_scroll();
+		return;
 	case 0xB:
-		return dreamland_scroll();
+		dreamland_scroll();
+		return;
 	case 0xD:
-		return stage_7_scroll();
+		stage_7_scroll();
+		return;
 	}
 	unreachable();
 }
 
 /* Stages 1, 2, 3's forest, 4 and 8: the camera follows the stage's record. */
-uint16_t stage_follow_camera(void)
+void stage_follow_camera(void)
 {
-	uint16_t entry_data = 0;
-
-	entry_data = camera_update();
-	return entry_data;
+	camera_update();
 }
 
 /* Stage 3's cemetery (step 7): runs its scroll's step (stage_scroll_step). */
-uint16_t cemetery_scroll_update(uint16_t controls_source)
+void cemetery_scroll_update(void)
 {
 	switch (ram.stage_scroll_step & 0x7Fu)
 	{
 	case 0:
 		cemetery_scroll_start();
-		return controls_source;
+		return;
 	case 1:
 		cemetery_scroll_speed_up();
-		return controls_source;
+		return;
 	case 2:
 		cemetery_scroll_cruise();
-		return controls_source;
+		return;
 	case 3:
 		cemetery_scroll_slow_down();
-		return controls_source;
+		return;
 	case 4:
-		return ADDRESS(cemetery_put_in_boss(OBJECT(controls_source)));
+		cemetery_put_in_boss();
+		return;
 	case 5:
-		return cemetery_follow_camera();
+		cemetery_follow_camera();
+		return;
 	}
 	unreachable();
 }
@@ -165,32 +169,28 @@ void cemetery_scroll_slow_down(void)
 
 /* The cemetery's step 4: once 2 enemies or fewer are left, puts in stage 3's boss (list 0 type 3E) and
    its door (list 1 type ED). */
-struct object *cemetery_put_in_boss(struct object *object)
+void cemetery_put_in_boss(void)
 {
 	uint32_t slot_found = 0;
-	struct object *new_object = OBJECT(0u);
+	struct object *new_object = OBJECT(0u), *object = NULL;
 
 	if (ram.enemies_present > 2u)
-		return object;
+		return;
 	vector_find_free_slot(0u, &new_object, &slot_found);
 	new_object->type = 0x3E;
 	vector_find_free_slot(1u, &object, &slot_found);
 	object->type = -0x13;
 	ram.stage_scroll_step++;
-	return object;
 }
 
 /* The cemetery's step 5: the camera follows the stage's record, with both layers' x offset at 0130 and
    layer A's second y offset at FF00. */
-uint16_t cemetery_follow_camera(void)
+void cemetery_follow_camera(void)
 {
-	uint16_t entry_data = 0;
-
-	entry_data = camera_update();
+	camera_update();
 	ram.layer_a_offset_x = 0x130u;
 	ram.layer_b_offset_x = 0x130u;
 	ram.layer_a_offset_y2 = 0xFF00u;
-	return entry_data;
 }
 
 /* Moves the cemetery's scroll up by its speed into layer A's y scroll, with layer A's y offset by
@@ -220,7 +220,7 @@ void cemetery_scroll_up(void)
 
 /* Stage 5 (step 9): the camera follows the stage's record and, by stage_scroll_step, the stage moves on
    to its next part at each of 8 places. */
-uint16_t stage_5_scroll(void)
+void stage_5_scroll(void)
 {
 	uint8_t step_offset = 0;
 	uint16_t part = 0;
@@ -238,17 +238,18 @@ uint16_t stage_5_scroll(void)
 	case 10:
 	case 12:
 	case 14:
-		return stage_5_next_part(part);
+		stage_5_next_part(part);
+		return;
 	case 16:
 		stage_5_scroll_end();
-		return part;
+		return;
 	}
 	unreachable();
 }
 
 /* When the camera's x reaches the part's place (0370, 03C5, 041A, 0470, 04B0, 0500, 0550, 05A0), moves
    to the stage's next part and queues its sound command (7F01-7F07, then 7F00). */
-uint16_t stage_5_next_part(uint16_t part)
+void stage_5_next_part(uint16_t part)
 {
 	uint16_t start_camera_x = 0;
 	uint16_t part_x_at = 0;
@@ -262,7 +263,6 @@ uint16_t stage_5_next_part(uint16_t part)
 		start_camera_x = SCROLL_PART(part)->start_camera_x;
 		vector_queue_sound(start_camera_x);
 	}
-	return part;
 }
 
 /* Stage 5 past its last part: nothing more. */
@@ -305,15 +305,16 @@ void story_1_scroll(void)
 }
 
 /* Runs the screen shake while one is on (screen_shake_on). */
-uint16_t screen_shake(uint16_t controls_source)
+void screen_shake(void)
 {
 	switch (ram.screen_shake_on & 0x7Fu)
 	{
 	case 0:
 		screen_shake_none();
-		return controls_source;
+		return;
 	case 1:
-		return screen_shake_by_kind(controls_source);
+		screen_shake_by_kind();
+		return;
 	}
 	unreachable();
 }
@@ -324,7 +325,7 @@ void screen_shake_none(void)
 }
 
 /* Runs the screen shake of its kind (screen_shake_kind). */
-uint16_t screen_shake_by_kind(uint16_t controls_source)
+void screen_shake_by_kind(void)
 {
 	switch (ram.screen_shake_kind & 0x7Fu)
 	{
@@ -333,12 +334,12 @@ uint16_t screen_shake_by_kind(uint16_t controls_source)
 	case 2:
 		break;
 	}
-	return screen_shake_advance(controls_source);
+	screen_shake_advance();
 }
 
 /* Every other frame moves both layers by the shake's next step (screen_shake_steps) and the sprites the
    other way, until the kind's length (screen_shake_lengths), then ends the shake. */
-uint16_t screen_shake_advance(uint16_t controls_source)
+void screen_shake_advance(void)
 {
 	uint16_t shake = 0, shaken_scroll_x = 0;
 	uint16_t pixels = 0, back_pixels = 0;
@@ -347,7 +348,7 @@ uint16_t screen_shake_advance(uint16_t controls_source)
 	if (ram.screen_shake_frame != 1u)
 	{
 		ram.screen_shake_frame++;
-		return controls_source;
+		return;
 	}
 	ram.screen_shake_frame = 0u;
 	shake = screen_shake_steps_ADDRESS + (uint8_t)((ram.screen_shake_step & 7u) << 1);
@@ -366,18 +367,17 @@ uint16_t screen_shake_advance(uint16_t controls_source)
 	if (ram.screen_shake_step != screen_shake_lengths[(int8_t)ram.screen_shake_kind])
 	{
 		ram.screen_shake_frame++;
-		return screen_shake_lengths_ADDRESS;
+		return;
 	}
 	ram.screen_shake_step = 0u;
 	ram.screen_shake_on = 0u;
 	ram.screen_shake_kind = 0u;
-	return screen_shake_lengths_ADDRESS;
 }
 
 /* Moves the camera: takes the players' push into the move (unless held), applies the stage record
    entry's x and y limits, moves the camera and the layers, takes the entry's flags (direct page A9, AA,
    9C, 9D, 92), moves to the next entry when a check says so, and caps the x move at 0300. */
-uint16_t camera_update(void)
+void camera_update(void)
 {
 	uint16_t entry = 0, entry_data = 0;
 	uint16_t old_x_speed = 0, pushed_x_speed = 0, old_y_speed = 0, pushed_y_speed = 0, layer_b_edges_at = 0, columns_at = 0, rows_at = 0, fast_x_speed = 0;
@@ -426,7 +426,6 @@ uint16_t camera_update(void)
 	}
 	ram.players_push_x = 0;
 	ram.players_push_y = 0;
-	return entry_data;
 }
 
 /* Runs the entry's x check for the way the camera moves (its first record for right, its second for
@@ -836,10 +835,9 @@ uint16_t camera_scale_quadruple(void)
 
 /* Stage 6, Dreamland (step 11): layer A scrolls down a line a frame without end, layer B and the sprites
    bob a pixel every 8 frames, turning every 32 frames, and the camera follows the stage's record. */
-uint16_t dreamland_scroll(void)
+void dreamland_scroll(void)
 {
 	uint8_t scroll_step = 0;
-	uint16_t entry_data = 0;
 	uint16_t layer_b_y_again = 0, layer_b_y_minus = 0, layer_b_y = 0, layer_b_y_plus = 0, sprite_y_again = 0, sprite_y_minus = 0, sprite_y = 0, sprite_y_plus = 0, sprite_x_now = 0, sprite_y_now = 0;
 	uint32_t moved_layer_a_y = 0, layer_a_scroll_y_halfword = 0;
 
@@ -887,25 +885,22 @@ uint16_t dreamland_scroll(void)
 	place_sprites_x(sprite_x_now);
 	sprite_y_now = ram.sprite_scroll_y;
 	place_sprites_y(sprite_y_now);
-	entry_data = camera_update();
-	return entry_data;
+	camera_update();
 }
 
 /* Stage 7 (step 13): the camera follows the stage's record and, by stage_scroll_step, the stage moves on
    to its next part at 0610. */
-uint16_t stage_7_scroll(void)
+void stage_7_scroll(void)
 {
-	uint16_t entry_data = 0;
-
-	entry_data = camera_update();
+	camera_update();
 	switch (ram.stage_scroll_step & 0x7Fu)
 	{
 	case 0:
 		stage_7_next_part();
-		return entry_data;
+		return;
 	case 1:
 		stage_7_scroll_end();
-		return entry_data;
+		return;
 	}
 	unreachable();
 }

@@ -22,16 +22,16 @@ void rabbit_beaten(struct object *object)
 }
 
 /* Runs its reaction to a hit by its substep. */
-uint16_t rabbit_hit_steps(struct object *object)
+void rabbit_hit_steps(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		rabbit_hit(object);
-		return rabbit_hit_step_handlers_ADDRESS;
+		return;
 	case 1:
 		rabbit_hit_end(object);
-		return rabbit_hit_step_handlers_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -66,12 +66,11 @@ void rabbit_hit_end(struct object *object)
 }
 
 /* Sets up the kind 95 character. */
-uint16_t rabbit_start(struct object *object)
+void rabbit_start(struct object *object)
 {
 	vector_object_setup(object, rabbit_setup_ADDRESS);
 	object->state++;
 	rabbit_stand();
-	return rabbit_setup_ADDRESS;
 }
 
 /* Does nothing while it stands. */

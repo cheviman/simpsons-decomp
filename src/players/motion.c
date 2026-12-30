@@ -142,9 +142,9 @@ void player_check_motion(struct object *player)
    in F2. */
 void player_floor_against_height(struct object *player, uint8_t floor_cell, uint16_t *p_floor_cell, uint32_t *p_floor_at_height, uint32_t *p_floor_below_height, uint32_t *p_floor_compare_overflow)
 {
-	uint32_t floor_at_height = *p_floor_at_height;
-	uint32_t floor_below_height = *p_floor_below_height;
-	uint32_t floor_compare_overflow = *p_floor_compare_overflow;
+	uint32_t floor_at_height = 0;
+	uint32_t floor_below_height = 0;
+	uint32_t floor_compare_overflow = 0;
 	uint16_t height = 0;
 	uint16_t z = 0, height_difference = 0;
 
@@ -173,7 +173,7 @@ void player_keep_life(struct object *player)
 /* The floor's height at the player's next place (carry when it is a wall). */
 void player_floor_at_next_place(struct object *player, uint16_t *p_floor_cell, uint32_t *p_wall)
 {
-	uint32_t wall = *p_wall;
+	uint32_t wall = 0;
 	uint32_t no_floor = 0;
 	uint8_t floor_low = 0, floor_value = 0;
 	uint16_t floor_cell = 0;
@@ -407,8 +407,8 @@ void player_team_follow(struct object *partner, struct object *player)
    it can not go, else takes that floor. */
 void player_check_screen_edges(struct object *player, uint32_t *p_no_crash, uint32_t *p_blocked_ahead)
 {
-	uint32_t no_crash = *p_no_crash;
-	uint32_t blocked_ahead = *p_blocked_ahead;
+	uint32_t no_crash = 0;
+	uint32_t blocked_ahead = 0;
 	uint32_t no_floor = 0;
 	uint8_t floor_value = 0, stopped_flag = 0;
 	uint16_t floor_cell = 0, height = 0, left_limit = 0, next_x = 0, right_limit = 0;

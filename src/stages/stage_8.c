@@ -12,45 +12,55 @@
 #include "game.h"
 
 /* Step 15, stage 8 (the Springfield Nuclear Power Plant), by step_phase */
-uint32_t step_stage_8(uint16_t controls_source, uint32_t left_caller)
+void step_stage_8(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_8_setup();
-		return left_caller;
+		return;
 	case 1:
-		stage_8_title(controls_source);
-		return left_caller;
+		stage_8_title();
+		return;
 	case 2:
-		stage_8_entrance(controls_source);
-		return left_caller;
+		stage_8_entrance();
+		return;
 	case 3:
-		return stage_8_begin(controls_source, left_caller);
+		stage_8_begin();
+		return;
 	case 4:
 		stage_8_opening();
-		return left_caller;
+		return;
 	case 5:
-		return stage_8_play(left_caller);
+		stage_8_play();
+		return;
 	case 6:
-		return stage_8_first_part_exit(left_caller);
+		stage_8_first_part_exit();
+		return;
 	case 7:
-		return stage_8_story(left_caller);
+		stage_8_story();
+		return;
 	case 8:
-		return stage_8_robot_entrance(left_caller);
+		stage_8_robot_entrance();
+		return;
 	case 9:
-		return stage_8_final_fight(left_caller);
+		stage_8_final_fight();
+		return;
 	case 0xA:
 		stage_8_over();
-		return left_caller;
+		return;
 	case 0xB:
-		return stage_8_exit(left_caller);
+		stage_8_exit();
+		return;
 	case 0xC:
-		return stage_8_closing_scene(left_caller);
+		stage_8_closing_scene();
+		return;
 	case 0xD:
-		return stage_8_objects_wait(left_caller);
+		stage_8_objects_wait();
+		return;
 	case 0xE:
-		return stage_8_end_phase(controls_source, left_caller);
+		stage_8_end_phase();
+		return;
 	}
 	unreachable();
 }
@@ -73,63 +83,62 @@ void stage_8_setup(void)
 }
 
 /* Stage 8's title card, run by bank 13 */
-void stage_8_title(uint16_t controls_source)
+void stage_8_title(void)
 {
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_title_card(controls_source);
+	stage_title_card();
 }
 
 /* Stage 8's first scene (bank 12) until it clears scene_running */
-void stage_8_entrance(uint16_t controls_source)
+void stage_8_entrance(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
-	stage_8_start(controls_source);
+	stage_8_start();
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 }
 
 /* Stage 8's start: its palettes and palette effects, scroll and music, map scene 8D's area 1 on both
    layers, its spawns and objects */
-uint32_t stage_8_begin(uint16_t palette_job, uint32_t left_caller)
+void stage_8_begin(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0x880u);
+	palette_request(0x880u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0xF8Eu);
+	palette_request(0xF8Eu);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0x892u);
+	palette_request(0x892u);
 	ram.palette_request_kind = 2u;
-	palette_job = palette_request(palette_job, 0x3Du);
+	palette_request(0x3Du);
 	ram.palette_request_kind = 2u;
-	palette_request(palette_job, 0x3Eu);
+	palette_request(0x3Eu);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = 0x8Du;
 	ram.map_area = 1u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
+	draw_layer_columns(0x2Cu, &ignored16);
 	draw_layer_columns_with_floor_map(0x12Cu);
-	left_caller = start_stage_objects(left_caller);
+	start_stage_objects();
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	show_screen();
 	ram.step_phase++;
-	return left_caller;
 }
 
 /* Stage 8's opening, its scene's routine with the spawns running; when it is done the music's next part
    and both layers drawn again without their offsets */
 void stage_8_opening(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	spawn_stage_objects();
 	stage_opening();
@@ -137,7 +146,7 @@ void stage_8_opening(void)
 	{
 		ram.window_bank = 0x13u;
 		select_data_bank(ram.window_bank);
-		stage_scroll(ignored16_2);
+		stage_scroll();
 		update_players();
 		return;
 	}
@@ -147,45 +156,39 @@ void stage_8_opening(void)
 	ram.layer_b_offset_x = 0u;
 	ram.layer_a_offset_y = 0u;
 	ram.layer_b_offset_y = 0u;
-	draw_layer_columns(0x40u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x40u, &ignored16);
 	draw_layer_columns_with_floor_map(0x140u);
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(ignored16_2);
+	stage_scroll();
 	update_players();
 }
 
 /* A frame of stage 8's first part; when boss_arrived is set the music moves to the stage's next part */
-uint32_t stage_8_play(uint32_t left_caller)
+void stage_8_play(void)
 {
-	uint16_t ignored16 = 0;
-
-	stage_play_frame(&ignored16, &left_caller);
+	stage_play_frame();
 	if (ram.boss_arrived != 0u)
 	{
 		ram.boss_arrived = 0u;
 		ram.stage_part++;
 		play_stage_music();
 	}
-	return left_caller;
 }
 
 /* Marks the first part over for the players' objects and runs their leaving */
-uint32_t stage_8_first_part_exit(uint32_t left_caller)
+void stage_8_first_part_exit(void)
 {
 	uint32_t players_out = 0;
 
 	ram.players_stop_request = 1u;
-	stage_players_exit(&left_caller, &players_out);
-	return left_caller;
+	stage_players_exit(&players_out);
 }
 
 /* Stage 8's story after its first boss (bank 1F's actor script) until it clears scene_running; then
    stage_cue lets Mr. Burns' robot come in */
-uint32_t stage_8_story(uint32_t left_caller)
+void stage_8_story(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.boss_beaten = 0u;
 	ram.scene_running = 1u;
 	ram.window_bank = 0x1Fu;
@@ -196,47 +199,40 @@ uint32_t stage_8_story(uint32_t left_caller)
 		ram.stage_cue = 1u;
 		ram.step_phase++;
 	}
-	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(OBJECT(ignored16));
+	run_list_1_objects();
+	run_child_objects();
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(ignored16);
+	stage_scroll();
 	update_players();
-	return left_caller;
 }
 
 /* Stage 8 while Mr. Burns' robot comes in: only three object lists run (boss_arrived moves the music on)
    until it moves the phase on */
-uint32_t stage_8_robot_entrance(uint32_t left_caller)
+void stage_8_robot_entrance(void)
 {
-	uint16_t ignored16 = 0;
-
 	if (ram.boss_arrived != 0u)
 	{
 		ram.boss_arrived = 0u;
 		ram.stage_part++;
 		play_stage_music();
 	}
-	run_list_1_objects(&ignored16, &left_caller);
-	left_caller = run_enemies(left_caller);
-	run_child_objects(OBJECT(ignored16));
+	run_list_1_objects();
+	run_enemies();
+	run_child_objects();
 	update_players();
-	return left_caller;
 }
 
 /* A frame of stage 8's fight with Mr. Burns' robot; boss_arrived moves the music to the next part */
-uint32_t stage_8_final_fight(uint32_t left_caller)
+void stage_8_final_fight(void)
 {
-	uint16_t ignored16 = 0;
-
-	stage_play_frame(&ignored16, &left_caller);
+	stage_play_frame();
 	if (ram.boss_arrived != 0u)
 	{
 		ram.boss_arrived = 0u;
 		ram.stage_part++;
 		play_stage_music();
 	}
-	return left_caller;
 }
 
 /* Stage 8 over: the enemies cleared */
@@ -246,55 +242,46 @@ void stage_8_over(void)
 }
 
 /* Stage 8's players leaving */
-uint32_t stage_8_exit(uint32_t left_caller)
+void stage_8_exit(void)
 {
 	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &players_out);
-	return left_caller;
+	stage_players_exit(&players_out);
 }
 
 /* Stage 8's closing story script for the actor (bank 1F) until it clears scene_running */
-uint32_t stage_8_closing_scene(uint32_t left_caller)
+void stage_8_closing_scene(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.scene_running = 1u;
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	story_stage_8_end();
-	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(OBJECT(ignored16));
+	run_list_1_objects();
+	run_child_objects();
 	if (ram.scene_running == 0u)
 		ram.step_phase++;
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(ignored16);
+	stage_scroll();
 	update_players();
-	return left_caller;
 }
 
 /* Only two object lists run, until one of their objects moves the phase on */
-uint32_t stage_8_objects_wait(uint32_t left_caller)
+void stage_8_objects_wait(void)
 {
-	uint16_t ignored16 = 0;
-
-	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(OBJECT(ignored16));
-	return left_caller;
+	run_list_1_objects();
+	run_child_objects();
 }
 
 /* Stage 8's end (bank 12) until it clears scene_running; then the next step, the ending */
-uint32_t stage_8_end_phase(uint16_t controls_source, uint32_t left_caller)
+void stage_8_end_phase(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
-	stage_8_end(controls_source);
-	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(OBJECT(ignored16));
+	stage_8_end();
+	run_list_1_objects();
+	run_child_objects();
 	if (ram.scene_running == 0u)
 	{
 		ram.game_step++;
@@ -302,5 +289,4 @@ uint32_t stage_8_end_phase(uint16_t controls_source, uint32_t left_caller)
 		ram.step_subphase = 0u;
 		ram.step_countdown = 0u;
 	}
-	return left_caller;
 }

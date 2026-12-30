@@ -12,14 +12,13 @@
 #include "game.h"
 
 /* Sets up the kind 9E object. */
-uint16_t moe_spawner_start(struct object *object)
+void moe_spawner_start(struct object *object)
 {
 	vector_object_setup(object, moe_spawner_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x50u;
 	object->state++;
 	moe_spawner_wait();
-	return moe_spawner_setup_ADDRESS;
 }
 
 /* Does nothing once the object has been put in. */
@@ -28,25 +27,24 @@ void moe_spawner_wait(void)
 }
 
 /* Once the camera reaches 0190, puts in bank 18's list 1 type 22 object beside it. */
-struct object *moe_spawner_put_in_object(struct object *object, struct object *child)
+void moe_spawner_put_in_object(struct object *object)
 {
+	struct object *child = NULL;
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 
 	if (ram.camera_x < 0x190u)
-		return child;
+		return;
 	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, moe_spawner_object_child_ADDRESS);
 	object->state++;
-	return child;
 }
 
 /* Sets up the kind AC object. */
-uint16_t burger_eater_start(struct object *object)
+void burger_eater_start(struct object *object)
 {
 	vector_object_setup(object, burger_eater_setup_ADDRESS);
 	object->attributes = 0x10u;
 	object->state++;
-	return burger_eater_setup_ADDRESS;
 }
 
 /* Does nothing until something moves the object to its next step. */
@@ -55,7 +53,7 @@ void burger_eater_wait(void)
 }
 
 /* Drops a piece of food and shows its next animation. */
-struct object *burger_eater_drop_food(struct object *object)
+void burger_eater_drop_food(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -66,12 +64,11 @@ struct object *burger_eater_drop_food(struct object *object)
 	if (slot_found == 0u)
 	{
 		burger_eater_done();
-		return food;
+		return;
 	}
 	object->animation = 0x82u;
 	object->state++;
 	burger_eater_done();
-	return food;
 }
 
 /* Does nothing after the food is dropped. */
@@ -80,13 +77,12 @@ void burger_eater_done(void)
 }
 
 /* Sets up the kind AB object, good for three hits. */
-uint16_t drink_vendor_start(struct object *object)
+void drink_vendor_start(struct object *object)
 {
 	vector_object_setup(object, drink_vendor_setup_ADDRESS);
 	object->attributes = 0x10u;
 	object->drink_vendor.let_outs_left = 3u;
 	object->state++;
-	return drink_vendor_setup_ADDRESS;
 }
 
 /* Waits until a player hits it, then shows its hit animation. */
@@ -101,14 +97,15 @@ void drink_vendor_wait_hit(struct object *object)
 }
 
 /* When the hit animation ends, lets out bank 16's list 1 type 01 object; after the third it stays still. */
-struct object *drink_vendor_let_out(struct object *object, struct object *child)
+void drink_vendor_let_out(struct object *object)
 {
+	struct object *child = NULL;
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint8_t let_outs_left = 0;
 
 	if ((object->animation_flags & 1u) == 0u)
-		return child;
+		return;
 	object->drink_vendor.child_out = 0u;
 	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, drink_vendor_let_out_child_ADDRESS);
 	if (slot_found)
@@ -123,22 +120,21 @@ struct object *drink_vendor_let_out(struct object *object, struct object *child)
 	if (let_outs_left != 1u)
 	{
 		object->state++;
-		return child;
+		return;
 	}
 	object->animation = 0x80u;
 	object->state = 5u;
-	return child;
 }
 
 /* Waits until the object it let out reaches its second step. */
-uint16_t drink_vendor_wait_child(struct object *object, uint16_t states)
+void drink_vendor_wait_child(struct object *object)
 {
 	struct object *child = NULL;
 
 	if (object->drink_vendor.child_out == 0u)
 	{
 		object->state++;
-		return states;
+		return;
 	}
 	child = OBJECT(object->parent);
 	if (child->state == 2u)
@@ -146,7 +142,6 @@ uint16_t drink_vendor_wait_child(struct object *object, uint16_t states)
 		object->state++;
 		object->drink_vendor.child_out = 0u;
 	}
-	return ADDRESS(child);
 }
 
 /* Rests 64 frames, then waits for the next hit. */
@@ -172,7 +167,7 @@ void drink_vendor_done(void)
 }
 
 /* Sets up a Krustyland door: its wait, its list of releases and the object it lets out. */
-uint16_t krustyland_door_start(struct object *object)
+void krustyland_door_start(struct object *object)
 {
 	uint16_t door_release = 0, krustyland_door = 0;
 	uint16_t wait = 0, trigger_at_x = 0, players = 0;
@@ -191,7 +186,6 @@ uint16_t krustyland_door_start(struct object *object)
 	object->krustyland_door.released_object = players;
 	object->krustyland_door.list_ended = 0u;
 	object->state++;
-	return krustyland_door;
 }
 
 /* Waits until the camera reaches 04E0. */
@@ -203,8 +197,9 @@ void krustyland_door_wait_camera(struct object *object)
 
 /* After its wait, with at most 4 enemies about, opens (sound 1400) and lets out its object if enough
    players play. */
-struct object *krustyland_door_open(struct object *object, struct object *released_child)
+void krustyland_door_open(struct object *object)
 {
+	struct object *released_child = NULL;
 	uint32_t slot_found = 0;
 	uint8_t players_needed = 0, timer = 0;
 	uint16_t ignored16 = 0, release = 0;
@@ -214,11 +209,11 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 	timer_2 = object->timer;
 	object->timer = timer_2 - 1u;
 	if (timer_2 != 1u)
-		return released_child;
+		return;
 	if (ram.enemies_present > 4u)
 	{
 		object->timer = 1u;
-		return released_child;
+		return;
 	}
 	vector_queue_sound(0x1400u);
 	object->animation = 0xA3u;
@@ -230,7 +225,7 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 	{
 		object->krustyland_door.list_ended++;
 		object->state++;
-		return released_child;
+		return;
 	}
 	object->timer = timer;
 	release += 2u;
@@ -238,7 +233,6 @@ struct object *krustyland_door_open(struct object *object, struct object *releas
 	if (players_needed < ram.player_count)
 		vector_spawn_child(object, &release, &released_child, &ignored16, &slot_found, object->krustyland_door.released_object);
 	object->state++;
-	return released_child;
 }
 
 /* When the door has opened, waits 96 frames; after its last release it goes away. */
@@ -275,7 +269,7 @@ void krustyland_door_closed(struct object *object)
 }
 
 /* Sets up the kind B2 object with the bear (bank 17's kind A2) beside it. */
-struct object *caged_gorilla_leaper_start(struct object *object)
+void caged_gorilla_leaper_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -290,11 +284,10 @@ struct object *caged_gorilla_leaper_start(struct object *object)
 	{
 		object->state = 6u;
 		caged_gorilla_leaper_idle();
-		return parent;
+		return;
 	}
 	object->parent = ADDRESS(parent);
 	object->state++;
-	return parent;
 }
 
 /* Does nothing (when there was no slot for its bear). */
@@ -303,13 +296,13 @@ void caged_gorilla_leaper_idle(void)
 }
 
 /* When its bear starts off, leaps away with sound 5C00. */
-struct object *caged_gorilla_leaper_jump(struct object *object)
+void caged_gorilla_leaper_jump(struct object *object)
 {
 	struct object *partner_bear = NULL;
 
 	partner_bear = OBJECT(object->parent);
 	if (partner_bear->state != 3u)
-		return partner_bear;
+		return;
 	vector_queue_sound(0x5C00u);
 	object->floor_z = 0u;
 	object->x_speed = 0x80;
@@ -317,7 +310,6 @@ struct object *caged_gorilla_leaper_jump(struct object *object)
 	object->z_speed = 0x600;
 	object->timer = 0x10u;
 	object->state++;
-	return partner_bear;
 }
 
 /* Falls; on landing plays sound 5D00 and stops. */
@@ -379,7 +371,7 @@ void caged_gorilla_leaper_vanish(struct object *object)
 }
 
 /* Sets a prop up by its spawn's state: its kind, animation, attributes and the x it goes away at. */
-uint16_t prop_start(struct object *object)
+void prop_start(struct object *object)
 {
 	uint16_t prop = 0;
 	uint16_t kind = 0, attributes = 0, leave_at_x = 0;
@@ -395,7 +387,6 @@ uint16_t prop_start(struct object *object)
 	leave_at_x = (attributes & 0xFFu) << 4;
 	object->prop.leave_x = leave_at_x;
 	object->state++;
-	return prop;
 }
 
 /* Takes the prop away once the scroll brings it left of its x. */
@@ -406,14 +397,13 @@ void prop_leave(struct object *object)
 }
 
 /* Sets up the kind AA object of stage 8. */
-uint16_t poster_start(struct object *object)
+void poster_start(struct object *object)
 {
 	vector_object_setup(object, poster_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->attributes = 0x10u;
 	object->state++;
 	poster_idle();
-	return poster_setup_ADDRESS;
 }
 
 /* Does nothing. */
@@ -422,7 +412,7 @@ void poster_idle(void)
 }
 
 /* Sets up the kind AA object of stage 7; the first puts in its pair ahead of it. */
-struct object *poster_pair_start(struct object *object)
+void poster_pair_start(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -437,11 +427,10 @@ struct object *poster_pair_start(struct object *object)
 		object->attributes = 0x10u;
 		object->animation = 0x84u;
 		object->z = 0u;
-		return pair;
+		return;
 	}
 	object->attributes = 0x20u;
 	vector_spawn_child(object, &ignored16, &pair, &ignored16_2, &slot_found, poster_pair_child_ADDRESS);
-	return pair;
 }
 
 /* Takes the object away near the screen's left edge. */
@@ -452,14 +441,13 @@ void poster_pair_leave(struct object *object)
 }
 
 /* Sets up the kind CB object, good for three hits. */
-uint16_t bleeding_gums_murphy_start(struct object *object)
+void bleeding_gums_murphy_start(struct object *object)
 {
 	vector_object_setup(object, bleeding_gums_murphy_setup_ADDRESS);
 	object->attributes = 0x60u;
 	object->bleeding_gums_murphy.hits_left = 3u;
 	object->state++;
 	bleeding_gums_murphy_done();
-	return bleeding_gums_murphy_setup_ADDRESS;
 }
 
 /* Does nothing after its third hit. */
@@ -512,7 +500,7 @@ void bleeding_gums_murphy_rest(struct object *object)
 }
 
 /* Sets up the flung kind D1 piece: its x and height speeds by its spawn's state. */
-uint16_t dream_ball_fling_start(struct object *object)
+void dream_ball_fling_start(struct object *object)
 {
 	uint16_t dream_ball_fling = 0;
 	uint16_t x_speed = 0, z_speed = 0;
@@ -529,7 +517,6 @@ uint16_t dream_ball_fling_start(struct object *object)
 	object->z_speed = z_speed;
 	object->timer = 0x40u;
 	object->state++;
-	return dream_ball_fling;
 }
 
 /* Shrinks the piece as it flies; after 64 frames it vanishes with sound 2000. */
@@ -554,7 +541,7 @@ void dream_ball_fling_shrink(struct object *object)
 }
 
 /* Sets a cemetery piece up at x 009A, with the height and animation its spawn's state picks. */
-uint16_t cemetery_piece_start(struct object *object)
+void cemetery_piece_start(struct object *object)
 {
 	uint16_t cemetery_piece = 0;
 	uint16_t z = 0;
@@ -568,7 +555,6 @@ uint16_t cemetery_piece_start(struct object *object)
 	object->attributes = 0x20u;
 	object->state++;
 	cemetery_piece_bob(object);
-	return cemetery_piece;
 }
 
 /* Moves the piece up and down with the stage's vertical speed (48E2). */

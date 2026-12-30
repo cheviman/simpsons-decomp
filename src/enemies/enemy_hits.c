@@ -14,9 +14,9 @@
 /* When the enemy was hit by an attack (kinds 11-14) and is not going down: credits the player that hit
    it, takes it out of the hit checks into its hit reactions (state 4) and notes which way the hit pushes
    it and who gets its score; otherwise its caller returns at once. */
-void enemy_take_hit(struct object *object, uint16_t *p_hitter, uint32_t *p_left_caller)
+void enemy_take_hit(struct object *object, uint32_t *p_left_caller)
 {
-	struct object *hitter = OBJECT(*p_hitter);
+	struct object *hitter = NULL;
 	uint32_t hitter_still = 0, hitter_moving_left = 0;
 	struct object *hitter_player = NULL;
 	uint16_t x_speed = 0;
@@ -41,7 +41,6 @@ void enemy_take_hit(struct object *object, uint16_t *p_hitter, uint32_t *p_left_
 		*p_left_caller = 0u;
 		enemy_set_knock_direction(object, hitter, hitter_still, hitter_moving_left);
 	}
-	*p_hitter = ADDRESS(hitter);
 }
 
 /* Notes whether the hit pushes the enemy the way it faces (by the hitter's x speed, or by the side the
@@ -73,12 +72,13 @@ void enemy_set_knock_direction(struct object *object, struct object *hitter, uin
 
 /* When the enemy was hit by an attack: takes the hit and starts the hit reaction its kind gives (kinds
    11 and 12 a flinch or a fall, 13 sent flying, 14 knocked down). */
-void enemy_check_hit(struct object *object, uint16_t *p_reaction_handlers, uint32_t *p_left_caller)
+void enemy_check_hit(struct object *object)
 {
-	enemy_take_hit(object, p_reaction_handlers, p_left_caller);
-	if (*p_left_caller == 0u)
+	uint32_t left_caller = 0;
+
+	enemy_take_hit(object, &left_caller);
+	if (left_caller == 0u)
 	{
-		*p_reaction_handlers = enemy_hit_kind_reactions_ADDRESS;
 		switch (object->hit & 0x7Fu)
 		{
 		case 0x11:
@@ -93,7 +93,6 @@ void enemy_check_hit(struct object *object, uint16_t *p_reaction_handlers, uint3
 			return;
 		}
 	}
-	*p_left_caller = 0u;
 }
 
 /* Picks the reaction to a hit of kind 11 or 12: with no life left or in the air, knocked down or sent
@@ -153,27 +152,27 @@ void enemy_react_knocked_down(struct object *object)
 }
 
 /* Marks the enemy defeated (its score is given) and lets go of its target. */
-uint16_t enemy_mark_defeated(struct object *object, uint16_t target)
+void enemy_mark_defeated(struct object *object)
 {
 	object->points |= 0x80u;
-	return enemy_release_target(object, OBJECT(target));
+	enemy_release_target(object);
 }
 
 /* An enemy that counts as one goes off its target: one attacker fewer on that player, and the side it
    took given back. */
-uint16_t enemy_release_target(struct object *object, struct object *target)
+void enemy_release_target(struct object *object)
 {
+	struct object *target = NULL;
 	uint8_t attackers_left = 0;
 
 	if (object->enemy_class < 0)
-		return ADDRESS(target);
+		return;
 	target = OBJECT(object->target);
 	attackers_left = target->player.attackers - 1u;
 	target->player.attackers = attackers_left;
 	if ((int8_t)attackers_left < 0)
 		target->player.attackers = 0u;
 	enemy_leave_side(object, target);
-	return ADDRESS(target);
 }
 
 /* Gives the target's side back when the enemy holds one. */

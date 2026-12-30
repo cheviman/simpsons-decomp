@@ -13,11 +13,8 @@
 
 /* The plain goon's handler (enemy type 0): runs its state (starting, thinking, attacking, its hit
    reactions, climbing), then takes any hit and leaves when it walks off the screen. */
-uint32_t enemy_goon_run(struct object *object, uint8_t state)
+void enemy_goon_run(struct object *object, uint8_t state)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0, left_caller = 0;
-
 	switch (state & 0x7Fu)
 	{
 	case 0:
@@ -27,23 +24,22 @@ uint32_t enemy_goon_run(struct object *object, uint8_t state)
 		enemy_think(object);
 		break;
 	case 3:
-		enemy_attack(object, &ignored16, &ignored);
+		enemy_attack(object);
 		break;
 	case 4:
-		enemy_hit_reaction(object, &ignored16, &ignored);
+		enemy_hit_reaction(object);
 		break;
 	case 5:
 		enemy_climb(object);
 		break;
 	}
-	enemy_check_hit(object, &ignored16, &left_caller);
-	enemy_remove_off_screen(object, ignored16);
-	return left_caller;
+	enemy_check_hit(object);
+	enemy_remove_off_screen(object);
 }
 
 /* Sets the object up as a goon: its setup, facing left, with walk animations by direction, the nearest
    player as its target, the goon's behaviour, and a new target looked for every 16 frames. */
-uint16_t enemy_goon_set_up(struct object *object)
+void enemy_goon_set_up(struct object *object)
 {
 	struct object *nearest_player = NULL;
 
@@ -54,26 +50,22 @@ uint16_t enemy_goon_set_up(struct object *object)
 	enemy_look_at_target(object, nearest_player);
 	object->behaviour = 0xF144u;
 	object->retarget_time = 0x10u;
-	return 0xF144u;
 }
 
 /* A goon's first frame: sets it up (with 1 life when its spawn gave it a starting state) and starts it
    thinking. */
-uint16_t enemy_goon_enter(struct object *object)
+void enemy_goon_enter(struct object *object)
 {
-	uint16_t behaviour_address = 0;
-
-	behaviour_address = enemy_goon_set_up(object);
+	enemy_goon_set_up(object);
 	if (object->parameter != 0u)
 		object->vitality = 1u;
 	object->parameter = 0u;
 	object->state = 2u;
-	return behaviour_address;
 }
 
 /* Turns the object into a plain goon: the goon's setup and behaviour, its old target's side given back,
    run from now on as enemy type 0, thinking. */
-uint16_t enemy_become_goon(struct object *object)
+void enemy_become_goon(struct object *object)
 {
 	struct object *target = NULL;
 
@@ -90,5 +82,4 @@ uint16_t enemy_become_goon(struct object *object)
 	object->timer = 0u;
 	object->type = 0;
 	object->state = 2u;
-	return 0xF144u;
 }

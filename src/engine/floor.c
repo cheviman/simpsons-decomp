@@ -15,7 +15,7 @@
    floor's height in steps of 8, bits 4-5 the sprites' priority there, bit 7 no floor. */
 void floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t *p_no_floor)
 {
-	uint32_t no_floor = *p_no_floor;
+	uint32_t no_floor = 0;
 	uint16_t ignored16 = 0;
 
 	ram.floor_offset_x_pixels = *p_offsets >> 8;
@@ -29,7 +29,7 @@ void floor_at_offset(struct object *object, uint16_t *p_offsets, uint32_t *p_no_
 /* The floor map's cell where the object's x speed takes it next. */
 void floor_ahead_x(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
-	uint32_t no_floor = *p_no_floor;
+	uint32_t no_floor = 0;
 	uint16_t ignored16 = 0;
 
 	ram.floor_offset_x = object->x_speed;
@@ -41,7 +41,7 @@ void floor_ahead_x(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor
 /* The floor map's cell where the object's y speed takes it next. */
 void floor_ahead_y(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
-	uint32_t no_floor = *p_no_floor;
+	uint32_t no_floor = 0;
 	uint16_t ignored16 = 0;
 
 	ram.floor_offset_x = 0;
@@ -53,7 +53,7 @@ void floor_ahead_y(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor
 /* The floor map's cell where the object's x and y speeds take it next. */
 void floor_ahead(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
 {
-	uint32_t no_floor = *p_no_floor;
+	uint32_t no_floor = 0;
 	uint16_t ignored16 = 0;
 
 	ram.floor_offset_x = object->x_speed;
@@ -67,7 +67,7 @@ void floor_ahead(struct object *object, uint16_t *p_cell, uint32_t *p_no_floor)
    floor). */
 void floor_cell_at(struct object *object, uint16_t *p_cell_address, uint16_t *p_cell, uint32_t *p_no_floor)
 {
-	uint32_t no_floor = *p_no_floor;
+	uint32_t no_floor = 0;
 	uint8_t offset_low = 0;
 	uint8_t cell_byte = 0;
 	uint16_t x_offset_read = 0, map_x = 0, map_column_x = 0, y_offset_read = 0, row_offset = 0, cell_offset = 0;
@@ -118,7 +118,7 @@ void unused_take_floor_priority(struct object *object)
 
 /* Sets the object's speed up to jump onto a floor the given level (in steps of 8 pixels) by how many
    steps it is above the one it is on (climb_speeds). */
-uint16_t set_climb_speed(struct object *object, uint8_t target_level)
+void set_climb_speed(struct object *object, uint8_t target_level)
 {
 	uint8_t current_level = 0;
 	uint16_t climb_z_speed = 0;
@@ -126,12 +126,11 @@ uint16_t set_climb_speed(struct object *object, uint8_t target_level)
 	current_level = (uint8_t)object->floor_z >> 3;
 	climb_z_speed = climb_speeds[(int8_t)(target_level - current_level)] << 4;
 	object->z_speed = climb_z_speed;
-	return climb_speeds_ADDRESS;
 }
 
 /* Reads the floor map under the object (its cell, its floor's height, its priority) and, while it moves,
    where its speeds take it: on another floor or no floor there, checks the way ahead. */
-uint16_t check_floor(struct object *object, uint16_t object_2)
+void check_floor(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t floor_cell = 0;
@@ -156,23 +155,27 @@ uint16_t check_floor(struct object *object, uint16_t object_2)
 	if ((uint16_t)object->x_speed == 0u && (uint16_t)object->y_speed == 0u)
 	{
 		ram.floor_cell_ahead = object->next_floor_cell;
-		return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
+		check_floor_ahead(object);
+		return;
 	}
 	floor_ahead(object, &cell, &no_floor);
 	floor_cell = (uint8_t)(cell >> 8);
 	ram.floor_cell_ahead = floor_cell;
 	object->next_floor_cell = floor_cell;
 	if (floor_cell != ram.floor_cell_here)
-		return ADDRESS(check_floor_ahead(object, OBJECT(object_2)));
+	{
+		check_floor_ahead(object);
+		return;
+	}
 	object->blocked &= 0xEFu;
-	return object_2;
 }
 
 /* Checks the floor where the object is going: before a step it notes the step's level and the way it met
    it (front, back, left, right) and stops, and notes whether its target is beyond it; before a gap or a
    wall it stops (sliding along one way first when it was already looking for a way round). */
-struct object *check_floor_ahead(struct object *object, struct object *object_2)
+void check_floor_ahead(struct object *object)
 {
+	struct object *object_2 = NULL;
 	uint32_t no_floor = 0;
 	uint8_t blocked = 0, floor_cell = 0;
 	uint16_t cell = 0;
@@ -199,7 +202,7 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 			else
 			{
 				if (((ram.floor_cell_ahead ^ ram.floor_cell_here) & 0xFu) == 0u || ((uint16_t)object->x_speed == 0u && (uint16_t)object->y_speed == 0u))
-					return object_2;
+					return;
 				floor_cell = ram.floor_cell_ahead;
 				object->enemy.step_level = floor_cell & 0xFu;
 				if ((int8_t)(object->y_speed >> 8) >= 0)
@@ -226,7 +229,7 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 			object->blocked = floor_cell | 0x88u;
 			object->x_speed = 0;
 			object->y_speed = 0;
-			return object_2;
+			return;
 		}
 		floor_ahead_x(object, &cell, &no_floor);
 		floor_cell = (uint8_t)(cell >> 8);
@@ -241,12 +244,12 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 				object->blocked = floor_cell | 0x88u;
 				object->x_speed = 0;
 				object->y_speed = 0;
-				return object_2;
+				return;
 			}
 			object->x_speed = 0;
 			ram.floor_cell_ahead = floor_cell;
 			if (((floor_cell ^ ram.floor_cell_here) & 0xFu) == 0u)
-				return object_2;
+				return;
 			floor_cell = ram.floor_cell_probe;
 			object->enemy.step_level = floor_cell & 0xFu;
 			if ((int8_t)(object->y_speed >> 8) >= 0)
@@ -259,7 +262,7 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 			object->y_speed = 0;
 			ram.floor_cell_ahead = floor_cell;
 			if (((floor_cell ^ ram.floor_cell_here) & 0xFu) == 0u)
-				return object_2;
+				return;
 			object->enemy.step_level = ram.floor_cell_probe & 0xFu;
 			if ((int8_t)(object->x_speed >> 8) >= 0)
 				blocked = 0x83u;
@@ -277,9 +280,9 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 		{
 			object->x_speed = 0;
 			object->y_speed = 0;
-			return object_2;
+			return;
 		}
-		return object_2;
+		return;
 	}
 	object_2 = OBJECT(object->target);
 	floor_z = object_2->floor_z;
@@ -288,7 +291,7 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 		object->x_speed = 0;
 		object->y_speed = 0;
 		object->blocked |= 0x20u;
-		return object_2;
+		return;
 	}
 	blocked = object->blocked;
 	if ((blocked & 0x10u) != 0u)
@@ -299,7 +302,6 @@ struct object *check_floor_ahead(struct object *object, struct object *object_2)
 	object->blocked = blocked | 0x10u;
 	object->x_speed = 0;
 	object->y_speed = 0;
-	return object_2;
 }
 
 /* When the floor check stopped the enemy on the ground at a step it means to take (its target is on

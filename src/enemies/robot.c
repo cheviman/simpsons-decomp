@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets a robot piece up, hidden, with its rise, wait, animation and direction from robot_pieces. */
-uint16_t robot_piece_setup(struct object *object)
+void robot_piece_setup(struct object *object)
 {
 	uint16_t heading = 0, piece = 0;
 	uint16_t rise = 0;
@@ -28,7 +28,6 @@ uint16_t robot_piece_setup(struct object *object)
 	heading = (ROBOT_PIECE(piece)->direction << 8) | 0x20u;
 	vector_set_speed_by_direction(object, heading);
 	object->state++;
-	return piece;
 }
 
 /* Counts the piece's wait down, then shows it. */
@@ -115,13 +114,12 @@ void robot_piece_burst(struct object *object)
 }
 
 /* Sets the spark up with the time it lasts from hit_spark_times. */
-uint16_t robot_spark_setup(struct object *object)
+void robot_spark_setup(struct object *object)
 {
 	vector_object_setup(object, robot_spark_object_setup_ADDRESS);
 	object->flags = 0x40u;
 	object->timer = hit_spark_times[(int8_t)(object->parameter)];
 	object->state++;
-	return hit_spark_times_ADDRESS;
 }
 
 /* Counts the spark's time down and frees its slot. */
@@ -290,8 +288,9 @@ void robot_advance_shock_start(struct object *object)
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_9d, with the sound at frames
    6 and 0E. */
-struct object *robot_advance_shock_sparks(struct object *object, struct object *child)
+void robot_advance_shock_sparks(struct object *object)
 {
+	struct object *child = NULL;
 	uint32_t slot_found = 0;
 	uint8_t animation_frame = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
@@ -301,7 +300,7 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 	{
 		if (object->animation_flags & 1u)
 			object->action_step++;
-		return child;
+		return;
 	}
 	animation_frame = object->frame;
 	if (animation_frame == 6u || animation_frame == 0xEu)
@@ -311,12 +310,11 @@ struct object *robot_advance_shock_sparks(struct object *object, struct object *
 	{
 		if (object->animation_flags & 1u)
 			object->action_step++;
-		return child;
+		return;
 	}
 	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, spark_record);
 	if (object->animation_flags & 1u)
 		object->action_step++;
-	return child;
 }
 
 /* Turns the robot to its player and starts the shock. */
@@ -334,8 +332,9 @@ void robot_shock_92_begin(struct object *object)
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_92. */
-struct object *robot_shock_92_sparks(struct object *object, struct object *child)
+void robot_shock_92_sparks(struct object *object)
 {
+	struct object *child = NULL;
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t spark_record = 0;
@@ -344,7 +343,7 @@ struct object *robot_shock_92_sparks(struct object *object, struct object *child
 	{
 		if (object->animation_flags & 1u)
 			object->action_step++;
-		return child;
+		return;
 	}
 	if (object->frame == 6u)
 		vector_queue_sound(0x2300u);
@@ -353,12 +352,11 @@ struct object *robot_shock_92_sparks(struct object *object, struct object *child
 	{
 		if (object->animation_flags & 1u)
 			object->action_step++;
-		return child;
+		return;
 	}
 	vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, spark_record);
 	if (object->animation_flags & 1u)
 		object->action_step++;
-	return child;
 }
 
 /* Turns the robot to its player and starts the shock. */
@@ -376,8 +374,9 @@ void robot_shock_91_begin(struct object *object)
 }
 
 /* On the shock's marked frames puts in its sparks by robot_sparks_by_frame_91. */
-uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
+void robot_shock_91_sparks(struct object *object)
 {
+	struct object *child = NULL;
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	uint16_t spark_record = 0;
@@ -386,7 +385,7 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 	{
 		if (object->animation_flags & 1u)
 			object->action_step++;
-		return ADDRESS(child);
+		return;
 	}
 	if (object->frame == 6u)
 		vector_queue_sound(0x2300u);
@@ -395,7 +394,6 @@ uint16_t robot_shock_91_sparks(struct object *object, struct object *child)
 		vector_spawn_child(object, &ignored16, &child, &ignored16_2, &slot_found, spark_record);
 	if (object->animation_flags & 1u)
 		object->action_step++;
-	return ADDRESS(child);
 }
 
 /* The robot's own hit reaction (step 4), by its action_step. */
@@ -426,7 +424,7 @@ void robot_hit_reaction(struct object *object)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	check_floor(object, 0u);
+	check_floor(object);
 }
 
 /* Flashes the hit robot with the hit sound until it lands; beaten, it plays its breaking down, otherwise
@@ -519,7 +517,7 @@ void robot_explode(struct object *object)
 		return;
 	robot_put_in_pieces(object);
 	object->flags = 0u;
-	vector_enemy_score_and_release(object, 0u);
+	vector_enemy_score_and_release(object);
 }
 
 /* Puts in the robot's 8 pieces (5280 type 33, states 0-7) with the explosion's sound. */
@@ -554,18 +552,17 @@ void robot_launch_part_start(struct object *object)
 
 /* When that animation ends, makes the robot hittable and sends off its part (4D40 type 17), then waits
    128 frames. */
-uint16_t robot_launch_part_release(struct object *object, uint16_t steps)
+void robot_launch_part_release(struct object *object)
 {
 	uint32_t child_placed = 0;
 	struct object *part = OBJECT(0u);
 
 	if ((object->animation_flags & 1u) == 0u)
-		return steps;
+		return;
 	object->flags = 0xC0u;
 	object->action_step++;
 	object->timer = 0x80u;
 	spawn_list_2_child(object, robot_launch_part_release_child_ADDRESS, &part, &child_placed);
-	return ADDRESS(part);
 }
 
 /* Counts the wait down and goes on with a sound. */
@@ -582,7 +579,7 @@ void robot_launch_part_wait(struct object *object)
 }
 
 /* Sets the launched part up, big, for 32 frames. */
-uint16_t robot_part_setup(struct object *object)
+void robot_part_setup(struct object *object)
 {
 	vector_object_setup(object, robot_part_object_setup_ADDRESS);
 	object->flags = 0x80u;
@@ -590,7 +587,6 @@ uint16_t robot_part_setup(struct object *object)
 	object->zoom_y = 0xC0u;
 	object->timer = 0x20u;
 	object->state++;
-	return robot_part_object_setup_ADDRESS;
 }
 
 /* Counts down, then sends the part off into the back with a sound. */
@@ -611,7 +607,7 @@ void robot_part_launch(struct object *object)
 }
 
 /* Shrinks the part by robot_part_zooms as it goes, stops it, and frees its slot at the end. */
-uint16_t robot_part_fly_away(struct object *object, uint16_t states)
+void robot_part_fly_away(struct object *object)
 {
 	uint8_t zoom = 0;
 	uint8_t timer = 0;
@@ -621,7 +617,7 @@ uint16_t robot_part_fly_away(struct object *object, uint16_t states)
 	if (timer == 1u)
 	{
 		object->flags = 0u;
-		return states;
+		return;
 	}
 	if (object->timer == 0x1Au)
 		object->y_speed = 0;
@@ -629,5 +625,4 @@ uint16_t robot_part_fly_away(struct object *object, uint16_t states)
 	zoom = robot_part_zooms[(int8_t)(object->timer)];
 	object->zoom_x = zoom;
 	object->zoom_y = zoom;
-	return robot_part_zooms_ADDRESS;
 }

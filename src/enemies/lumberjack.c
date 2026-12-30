@@ -146,25 +146,23 @@ void enemy_end_action_with_animation(struct object *object)
 }
 
 /* Gives the lumberjack back its plain hit box and goes on to its pause. */
-uint16_t lumberjack_axe_rest(struct object *object, uint16_t step_handlers)
+void lumberjack_axe_rest(struct object *object)
 {
 	vector_set_hit_box(object, lumberjack_body_box_ADDRESS);
 	object->action_step++;
-	return lumberjack_axe_pause(object, step_handlers);
+	lumberjack_axe_pause(object);
 }
 
 /* When the swing ends, starts the pause animation for as many times as lumberjack_pause_loops_by_players
    gives. */
-uint16_t lumberjack_axe_pause(struct object *object, uint16_t step_handlers)
+void lumberjack_axe_pause(struct object *object)
 {
 	if (object->animation_flags & 1u)
 	{
 		object->animation = 0x86u;
-		step_handlers = lumberjack_pause_loops_by_players_ADDRESS;
 		object->lumberjack.pause_loops = lumberjack_pause_loops_by_players[(int8_t)ram.player_count];
 		object->action_step++;
 	}
-	return step_handlers;
 }
 
 /* Counts the pause's loops down and ends the action. */

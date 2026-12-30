@@ -25,7 +25,7 @@ void add_score(struct bcd_word *score, uint8_t addition)
 void high_score_rank(uint16_t *p_score, uint32_t *p_in_high_scores)
 {
 	uint16_t score = (uint16_t)*p_score;
-	uint32_t in_high_scores = *p_in_high_scores;
+	uint32_t in_high_scores = 0;
 	uint8_t score_low_byte = 0;
 	struct word_variable *high_score_address = NULL;
 	uint16_t score_compared = 0;

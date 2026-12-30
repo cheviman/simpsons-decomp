@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The 8 COIN/GAME OPTIONS page, by its step */
-void test_options_page(uint16_t scroll_fraction_left)
+void test_options_page(void)
 {
 	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0;
@@ -20,7 +20,7 @@ void test_options_page(uint16_t scroll_fraction_left)
 	switch (ram.test_page_step)
 	{
 	case 0:
-		test_options_open(&ignored16, &line_chosen);
+		test_options_open();
 		return;
 	case 1:
 		test_menu_update(&ignored16, &line_chosen);
@@ -39,19 +39,17 @@ uint16_t test_print_plural(uint16_t tiles, uint16_t count)
 /* Prints the coin setting as n COIN(S) n CREDIT(S), the continue's with the extra coins */
 void test_print_coinage(uint16_t tiles)
 {
-	uint32_t setting_off = 0, line_chosen = 0;
+	uint32_t setting_off = 0;
 	uint8_t coinage = 0, coins = 0, colour = 0, credits_digit = 0, extra_coins = 0;
-	uint16_t coins_and_extra = 0, count = 0, setting = 0, text = 0, tile_and_colour = 0, value = 0;
+	uint16_t coins_and_extra = 0, count = 0, text = 0, tile_and_colour = 0, value = 0;
 
-	setting = 0x5A59u;
-	test_read_setting(&tiles, &setting, &value, &setting_off);
+	test_read_setting(0x5A59u, &value, &setting_off);
 	coinage = (uint8_t)value;
 	coins = coin_setting_coin_digits[1 + (int8_t)coinage] - 0x30u;
 	if (ram.test_coinage_line == 0u)
 	{
-		setting = 0x5A62u;
 		coins_and_extra = coins << 8;
-		test_read_setting(&tiles, &setting, &coins_and_extra, &setting_off);
+		test_read_setting(0x5A62u, &coins_and_extra, &setting_off);
 		coins = (uint8_t)(coins_and_extra >> 8);
 		extra_coins = (uint8_t)coins_and_extra;
 		coins += extra_coins;
@@ -61,7 +59,7 @@ void test_print_coinage(uint16_t tiles)
 	tiles = test_put_tile(tiles, tile_and_colour);
 	tiles++;
 	text = test_text_coin_ADDRESS;
-	test_print(colour, &tiles, &text, &line_chosen);
+	test_print(colour, &tiles, &text);
 	count = (coins << 8) | colour;
 	tiles = test_print_plural(tiles, count);
 	tiles++;
@@ -69,86 +67,71 @@ void test_print_coinage(uint16_t tiles)
 	tile_and_colour = (credits_digit << 8) | colour;
 	tiles = test_put_tile(tiles, tile_and_colour);
 	text = test_text_credit_ADDRESS;
-	test_print(colour, &tiles, &text, &line_chosen);
+	test_print(colour, &tiles, &text);
 	count = (credits_digit << 8) | colour;
 	test_print_plural(tiles, count);
 }
 
 /* Prints the options page with every setting's value */
-void test_options_open(uint16_t *p_text_number, uint32_t *p_line_chosen)
+void test_options_open(void)
 {
-	uint32_t line_chosen = *p_line_chosen;
 	uint32_t setting_off = 0;
-	uint8_t colour = 0, players_digit = 0, print_colour = 0, setting_byte = 0;
-	uint16_t count = 0, ignored16 = 0, setting = 0, text = 0, tile_and_colour = 0, tiles = 0, value = 0;
+	uint8_t colour = 0, players_digit = 0, setting_byte = 0;
+	uint16_t count = 0, text = 0, tile_and_colour = 0, tiles = 0, value = 0;
 
 	ram.test_coinage_line = 0u;
 	test_print_coinage(0x219Fu);
 	ram.test_coinage_line++;
 	test_print_coinage(0x21DFu);
-	setting = 0x5A5Du;
-	test_read_setting(&ignored16, &setting, &value, &setting_off);
+	test_read_setting(0x5A5Du, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	players_digit = setting_byte + 1u;
-	print_colour = 0u;
 	tile_and_colour = players_digit << 8;
 	tiles = test_put_tile(0x229Fu, tile_and_colour);
 	text = test_text_player_ADDRESS;
-	test_print(print_colour, &tiles, &text, &line_chosen);
-	count = (players_digit << 8) | print_colour;
+	test_print(0u, &tiles, &text);
+	count = players_digit << 8;
 	test_print_plural(tiles, count);
-	setting = 0x5A5Cu;
-	test_read_setting(&ignored16, &setting, &value, &setting_off);
+	test_read_setting(0x5A5Cu, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	tiles = 0x235Fu;
 	text = test_mode_words[31 + (int8_t)(setting_byte << 1) / 2];
 	colour = 0u;
-	test_print(colour, &tiles, &text, &line_chosen);
-	setting = 0x5A5Eu;
-	test_read_setting(&ignored16, &setting, &value, &setting_off);
+	test_print(colour, &tiles, &text);
+	test_read_setting(0x5A5Eu, &value, &setting_off);
 	test_print_off_on(0x241Fu, (uint8_t)value);
-	setting = 0x5A5Fu;
-	test_read_setting(&ignored16, &setting, &value, &setting_off);
+	test_read_setting(0x5A5Fu, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	tiles = 0x24DFu;
 	text = test_text_normal_ADDRESS;
 	if (setting_byte != 0u)
 		text = test_text_upside_down_ADDRESS;
-	test_print(colour, &tiles, &text, &line_chosen);
-	setting = 0x5A61u;
-	test_read_setting(&ignored16, &setting, &value, &setting_off);
+	test_print(colour, &tiles, &text);
+	test_read_setting(0x5A61u, &value, &setting_off);
 	setting_byte = (uint8_t)value;
 	tiles = 0x259Fu;
 	text = test_text_monaural_ADDRESS;
 	if (setting_byte != 0u)
 		text = test_text_stereo_ADDRESS;
-	test_print(colour, &tiles, &text, &line_chosen);
-	*p_text_number = 0x800u | print_colour;
-	line_chosen = test_open_page(tiles, 8u);
-	*p_line_chosen = line_chosen;
+	test_print(colour, &tiles, &text);
+	test_open_page(tiles, 8u);
 }
 
 /* Prints OFF or ON for B */
 void test_print_off_on(uint16_t tiles, uint8_t value)
 {
-	uint32_t line_chosen = 0;
 	uint16_t text = 0;
 
 	text = test_text_off_ADDRESS;
 	if ((uint8_t)value != 0u)
 		text = test_text_on_ADDRESS;
-	test_print(0u, &tiles, &text, &line_chosen);
+	test_print(0u, &tiles, &text);
 }
 
 /* Leaves the test mode: resets the sound, then starts the game again */
 void test_exit(void)
 {
 	vector_reset_sound();
-	switch (reset_vector[0])
-	{
-	case 0x86CEu:
-		break;
-	}
 	boot();
 }
 
@@ -157,18 +140,16 @@ void test_coin_setting_page(uint16_t pages)
 {
 	uint32_t setting_off = 0, setting_chosen = 0;
 	uint8_t next_page = 0, premium_coins = 0;
-	uint16_t coins_then_page = 0, ignored16 = 0, setting = 0, text_and_choice = 0;
+	uint16_t coins_then_page = 0, ignored16 = 0, text_and_choice = 0;
 
-	setting = 0x5A60u;
-	test_read_setting(&pages, &setting, &ignored16, &setting_off);
+	test_read_setting(0x5A60u, &ignored16, &setting_off);
 	if (setting_off == 0u)
 	{
 		text_and_choice = 0xAu;
 		test_choose_setting(0x5A59u, &text_and_choice, &setting_chosen);
 		return;
 	}
-	setting = 0x5A62u;
-	test_read_setting(&pages, &setting, &coins_then_page, &setting_off);
+	test_read_setting(0x5A62u, &coins_then_page, &setting_off);
 	premium_coins = (uint8_t)coins_then_page;
 	if (setting_off)
 		next_page = 0x13u;
@@ -188,11 +169,10 @@ void test_coin_setting_page(uint16_t pages)
 void test_open_coinage_page(uint16_t tiles, uint8_t page_and_line)
 {
 	uint32_t setting_off = 0;
-	uint16_t page_word = 0, setting = 0;
+	uint16_t page_word = 0;
 
 	page_word = page_and_line << 8;
-	setting = 0x5A59u;
-	test_read_setting(&tiles, &setting, &page_word, &setting_off);
+	test_read_setting(0x5A59u, &page_word, &setting_off);
 	test_open_page_marked(tiles, page_word);
 }
 
@@ -283,14 +263,14 @@ void test_choose_setting(uint16_t setting, uint16_t *p_text_and_choice, uint32_t
 void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_text_and_mark, uint32_t *p_setting_chosen)
 {
 	uint8_t text_and_mark = (uint8_t)*p_text_and_mark;
-	uint32_t setting_chosen = *p_setting_chosen;
+	uint32_t setting_chosen = 0;
 	uint8_t text_number = 0;
 	uint16_t setting_mark = 0;
 
 	text_number = (uint8_t)text_and_mark;
 	test_open_page(tiles, text_number);
 	setting_mark = 0x4000u;
-	test_mark_setting(&setting, &setting_mark);
+	test_mark_setting(setting, &setting_mark);
 	*p_text_and_mark = setting_mark;
 	test_choose_setting_run(setting, p_text_and_mark, &setting_chosen);
 	*p_setting_chosen = setting_chosen;
@@ -300,29 +280,29 @@ void test_choose_setting_open(uint16_t tiles, uint16_t setting, uint16_t *p_text
 void test_choose_setting_run(uint16_t setting, uint16_t *p_text_and_choice, uint32_t *p_setting_chosen)
 {
 	uint16_t text_and_choice = (uint16_t)*p_text_and_choice;
-	uint32_t setting_chosen = *p_setting_chosen;
+	uint32_t setting_chosen = 0;
 	uint32_t setting_off = 0;
 	uint8_t chosen_line = 0, colour_high = 0, colour_low = 0, value = 0;
-	uint16_t ignored16 = 0, mark_colour = 0, mark_colour_again = 0, marked_colour = 0;
+	uint16_t mark_colour = 0, mark_colour_again = 0, marked_colour = 0;
 
 	test_menu_update(&text_and_choice, &setting_chosen);
 	chosen_line = (uint8_t)text_and_choice;
 	if (setting_chosen == 0u)
 	{
 		mark_colour_again = 0x4000u;
-		test_mark_setting(&setting, &mark_colour_again);
+		test_mark_setting(setting, &mark_colour_again);
 		colour_low = (uint8_t)mark_colour_again;
 		text_and_choice = colour_low;
 	}
 	else
 	{
 		mark_colour = 0u;
-		test_read_setting(&ignored16, &setting, &mark_colour, &setting_off);
+		test_read_setting(setting, &mark_colour, &setting_off);
 		test_mark_line(mark_colour);
 		value = (uint8_t)(chosen_line - 1u);
-		setting = test_write_setting(setting, value);
+		test_write_setting(setting, value);
 		marked_colour = 0x4000u;
-		test_mark_setting(&setting, &marked_colour);
+		test_mark_setting(setting, &marked_colour);
 		colour_high = (uint8_t)(marked_colour >> 8);
 		colour_low = (uint8_t)marked_colour;
 		setting_chosen = 1u;
@@ -333,55 +313,47 @@ void test_choose_setting_run(uint16_t setting, uint16_t *p_text_and_choice, uint
 }
 
 /* Colours the line of the setting at Y's value with A */
-void test_mark_setting(uint16_t *p_setting, uint16_t *p_colour_and_line)
+void test_mark_setting(uint16_t setting, uint16_t *p_colour_and_line)
 {
 	uint32_t setting_off = 0;
-	uint16_t ignored16 = 0;
 
-	test_read_setting(&ignored16, p_setting, p_colour_and_line, &setting_off);
+	test_read_setting(setting, p_colour_and_line, &setting_off);
 	test_mark_line(*p_colour_and_line);
 }
 
 /* The 8-7 FACTORY SETTING page, by its step */
-void test_factory_setting_page(uint16_t scroll_fraction_left)
+void test_factory_setting_page(void)
 {
-	uint32_t line_chosen = 0;
 	uint16_t ignored16 = 0;
 
 	switch (ram.test_page_step)
 	{
 	case 0:
-		test_factory_setting_apply(test_factory_setting_page_steps_ADDRESS, &ignored16, &line_chosen);
+		test_factory_setting_apply(test_factory_setting_page_steps_ADDRESS);
 		return;
 	case 1:
-		test_factory_setting_wait(&ignored16, &line_chosen);
+		test_factory_setting_wait(&ignored16);
 		return;
 	}
 }
 
 /* Writes the factory settings and prints COMPLETE. */
-void test_factory_setting_apply(uint16_t tiles, uint16_t *p_text_number, uint32_t *p_line_chosen)
+void test_factory_setting_apply(uint16_t tiles)
 {
-	uint32_t line_chosen = *p_line_chosen;
-	uint8_t cell_low = 0;
-	uint16_t cell = 0, signals = 0, text = 0;
+	uint16_t signals = 0, text = 0;
 
 	text = test_text_factory_setting_ADDRESS;
-	test_print(0u, &tiles, &text, &line_chosen);
-	eeprom_write_defaults(&signals, &cell);
-	cell_low = (uint8_t)cell;
-	*p_text_number = 0x1100u | cell_low;
-	line_chosen = test_open_page(signals, 0x11u);
-	*p_line_chosen = line_chosen;
+	test_print(0u, &tiles, &text);
+	eeprom_write_defaults(&signals);
+	test_open_page(signals, 0x11u);
 }
 
 /* Runs the page's menu */
-void test_factory_setting_wait(uint16_t *p_menu_line, uint32_t *p_line_chosen)
+void test_factory_setting_wait(uint16_t *p_menu_line)
 {
-	uint32_t line_chosen = *p_line_chosen;
+	uint32_t line_chosen = 0;
 
 	test_menu_update(p_menu_line, &line_chosen);
-	*p_line_chosen = line_chosen;
 }
 
 /* The premium start's OFF/ON choice, then the coin settings that go with it */
@@ -389,7 +361,7 @@ void test_premium_start_page(void)
 {
 	uint32_t setting_off = 0, setting_chosen = 0;
 	uint8_t choice = 0, next_page = 0, premium_coins = 0;
-	uint16_t ignored16 = 0, setting = 0, text_and_choice = 0, value_2 = 0;
+	uint16_t setting = 0, text_and_choice = 0, value_2 = 0;
 
 	text_and_choice = 0x12u;
 	test_choose_setting(ADDRESS(&ram.test_premium_start), &text_and_choice, &setting_chosen);
@@ -399,7 +371,7 @@ void test_premium_start_page(void)
 	setting = 0x5A62u;
 	if (choice != 0u)
 	{
-		test_read_setting(&ignored16, &setting, &value_2, &setting_off);
+		test_read_setting(setting, &value_2, &setting_off);
 		premium_coins = (uint8_t)value_2;
 		if (setting_off)
 			premium_coins++;
@@ -408,7 +380,7 @@ void test_premium_start_page(void)
 	}
 	else
 	{
-		test_read_setting(&ignored16, &setting, &text_and_choice, &setting_off);
+		test_read_setting(setting, &text_and_choice, &setting_off);
 		if (setting_off == 0u)
 			test_write_setting(setting, choice);
 		next_page = 0x13u;

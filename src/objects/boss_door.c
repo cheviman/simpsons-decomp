@@ -13,49 +13,49 @@
 
 /* The door stage 3's boss comes out of in the cemetery (list 1 type ED): runs its state (field 02: 0 set
    up, 1 closed, 2 open). */
-struct object *boss_door(struct object *object)
+void boss_door(struct object *object)
 {
 	switch (object->state & 0x7Fu)
 	{
 	case 0:
-		return boss_door_set_up(object);
+		boss_door_set_up(object);
+		return;
 	case 1:
-		return boss_door_closed(object, OBJECT(boss_door_states_ADDRESS));
+		boss_door_closed(object);
+		return;
 	case 2:
-		return boss_door_open(object, OBJECT(boss_door_states_ADDRESS));
+		boss_door_open(object);
+		return;
 	}
 	unreachable();
 }
 
 /* The same door at the start of stage 8 (list 2 type 1F, scene 0B's spawn list): runs its state and goes
    once the camera's x reaches 0320. */
-struct object *boss_door_stage_8(struct object *object)
+void boss_door_stage_8(struct object *object)
 {
-	struct object *states = NULL;
 	uint16_t camera_x_now = 0;
 
-	states = OBJECT(boss_door_stage_8_states_ADDRESS);
 	switch (object->state & 0x7Fu)
 	{
 	case 0:
-		states = boss_door_stage_8_set_up(object);
+		boss_door_stage_8_set_up(object);
 		break;
 	case 1:
-		states = boss_door_closed(object, states);
+		boss_door_closed(object);
 		break;
 	case 2:
-		states = boss_door_open(object, states);
+		boss_door_open(object);
 		break;
 	}
 	camera_x_now = ram.camera_x;
 	if ((int16_t)camera_x_now >= 0x320)
 		object->flags = 0u;
-	return states;
 }
 
 /* Keeps itself in 1852 and puts in its other half (list 1 type F4, which has no handler) in front of it,
    both kind 13, closed (animation 85). */
-struct object *boss_door_set_up(struct object *object)
+void boss_door_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	struct object *other_half = OBJECT(0u);
@@ -85,13 +85,14 @@ struct object *boss_door_set_up(struct object *object)
 		other_half->attributes = 0x60u;
 		object->state++;
 	}
-	return other_half;
 }
 
 /* Closed (state 1): once its field 2A is set opens: animation 86 and its other half shown with animation
    87. */
-struct object *boss_door_closed(struct object *object, struct object *half)
+void boss_door_closed(struct object *object)
 {
+	struct object *half = NULL;
+
 	if (object->boss_door.open != 0u)
 	{
 		object->animation = 0x86u;
@@ -100,12 +101,13 @@ struct object *boss_door_closed(struct object *object, struct object *half)
 		half->animation = 0x87u;
 		object->state++;
 	}
-	return half;
 }
 
 /* Open (state 2): once its field 2A is clear closes: animation 85 and its other half hidden. */
-struct object *boss_door_open(struct object *object, struct object *half)
+void boss_door_open(struct object *object)
 {
+	struct object *half = NULL;
+
 	if (object->boss_door.open == 0u)
 	{
 		object->animation = 0x85u;
@@ -113,11 +115,10 @@ struct object *boss_door_open(struct object *object, struct object *half)
 		half->flags = 4u;
 		object->state--;
 	}
-	return half;
 }
 
 /* Stage 8's door: keeps itself in 1852 and puts in its other half in list 2, both kind 13, closed. */
-struct object *boss_door_stage_8_set_up(struct object *object)
+void boss_door_stage_8_set_up(struct object *object)
 {
 	uint32_t slot_found = 0;
 	struct object *other_half = OBJECT(0u);
@@ -146,5 +147,4 @@ struct object *boss_door_stage_8_set_up(struct object *object)
 		other_half->attributes = 0x20u;
 		object->state++;
 	}
-	return other_half;
 }

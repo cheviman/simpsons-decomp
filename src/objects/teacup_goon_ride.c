@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets up the ride's hub, unseen. */
-uint16_t teacup_goon_ride_start(struct object *object)
+void teacup_goon_ride_start(struct object *object)
 {
 	uint16_t old_x = 0, new_x = 0;
 
@@ -24,12 +24,11 @@ uint16_t teacup_goon_ride_start(struct object *object)
 	new_x = old_x + 0x40u;
 	object->x = new_x;
 	object->state++;
-	return teacup_goon_ride_setup_ADDRESS;
 }
 
 /* Holds the scroll until fewer than 2 enemies are left, then puts in its three arms a third of a turn
    apart. */
-uint16_t teacup_goon_ride_put_in_arms(struct object *object, uint16_t states)
+void teacup_goon_ride_put_in_arms(struct object *object)
 {
 	uint32_t child_placed = 0;
 	uint8_t angle = 0;
@@ -38,7 +37,7 @@ uint16_t teacup_goon_ride_put_in_arms(struct object *object, uint16_t states)
 
 	ram.camera_x_held--;
 	if (ram.enemies_present >= 2u)
-		return states;
+		return;
 	object->state++;
 	object->teacup_goon_ride.arms = 0u;
 	ram.ride_parts_left = 3u;
@@ -58,7 +57,6 @@ uint16_t teacup_goon_ride_put_in_arms(struct object *object, uint16_t states)
 		arms_to_put = ram.ride_parts_left;
 		ram.ride_parts_left = arms_to_put - 1u;
 	} while (arms_to_put != 1u);
-	return ADDRESS(arm);
 }
 
 /* Waits until 1884 is set. */
@@ -90,32 +88,28 @@ void teacup_goon_ride_wait_enemies(struct object *object)
 }
 
 /* Once its arms and riders are gone, goes away, putting in a last goon. */
-uint16_t teacup_goon_ride_end(struct object *object, uint16_t states)
+void teacup_goon_ride_end(struct object *object)
 {
 	uint32_t slot_found = 0;
 	uint16_t ignored16 = 0, ignored16_2 = 0;
 	struct object *last_goon = OBJECT(0u);
 
 	if (object->teacup_goon_ride.arms != 0u || object->teacup_goon_ride.riders_out != 0u)
-		return states;
+		return;
 	object->flags = 0u;
 	vector_spawn_child(object, &ignored16, &last_goon, &ignored16_2, &slot_found, teacup_goon_ride_end_child_ADDRESS);
-	return ADDRESS(last_goon);
 }
 
 /* Sets up an arm of the ride, unseen, at its place round the hub. */
-struct object *teacup_goon_ride_arm_start(struct object *object)
+void teacup_goon_ride_arm_start(struct object *object)
 {
-	struct object *hub = NULL;
-
 	vector_object_setup(object, teacup_goon_ride_setup_ADDRESS);
 	object->flags = 4u;
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->timer = 1u;
-	hub = teacup_goon_ride_arm_orbit(object);
+	teacup_goon_ride_arm_orbit(object);
 	object->action++;
 	object->state++;
-	return hub;
 }
 
 /* Puts in the arm's two kind 88 riders, half a turn apart, counting them in field 3A. */
@@ -152,7 +146,7 @@ void teacup_goon_ride_arm_put_in_riders(struct object *object)
 }
 
 /* Puts in its riders, then waits until the hub starts the ride. */
-struct object *teacup_goon_ride_arm_wait_start(struct object *object)
+void teacup_goon_ride_arm_wait_start(struct object *object)
 {
 	struct object *hub = NULL;
 
@@ -167,11 +161,10 @@ struct object *teacup_goon_ride_arm_wait_start(struct object *object)
 		object->timer = 1u;
 		object->state++;
 	}
-	return hub;
 }
 
 /* Turns round the hub until the hub's next step. */
-struct object *teacup_goon_ride_arm_turn(struct object *object)
+void teacup_goon_ride_arm_turn(struct object *object)
 {
 	struct object *hub = NULL;
 	uint8_t timer = 0;
@@ -190,30 +183,29 @@ struct object *teacup_goon_ride_arm_turn(struct object *object)
 		object->teacup_goon_ride_arm.turn_time = 0x40u;
 		object->state++;
 	}
-	return hub;
 }
 
 /* Turns round the hub for 64 frames more. */
-uint16_t teacup_goon_ride_arm_turn_for_time(struct object *object, uint16_t states)
+void teacup_goon_ride_arm_turn_for_time(struct object *object)
 {
 	uint8_t timer = 0, turn_time = 0;
 
 	timer = object->timer;
 	object->timer = timer - 1u;
 	if (timer != 1u)
-		return states;
+		return;
 	object->timer = 1u;
-	states = ADDRESS(teacup_goon_ride_arm_orbit(object));
+	teacup_goon_ride_arm_orbit(object);
 	turn_time = object->teacup_goon_ride_arm.turn_time;
 	object->teacup_goon_ride_arm.turn_time = turn_time - 1u;
 	if (turn_time == 1u)
 		object->state++;
-	return states;
 }
 
 /* Turns until both its riders are gone, then goes away, counted off the hub's arms. */
-struct object *teacup_goon_ride_arm_turn_until_empty(struct object *object, struct object *hub)
+void teacup_goon_ride_arm_turn_until_empty(struct object *object)
 {
+	struct object *hub = NULL;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -221,7 +213,7 @@ struct object *teacup_goon_ride_arm_turn_until_empty(struct object *object, stru
 	if (timer == 1u)
 	{
 		object->timer = 1u;
-		hub = teacup_goon_ride_arm_orbit(object);
+		teacup_goon_ride_arm_orbit(object);
 	}
 	if (object->teacup_goon_ride_arm.riders == 0u)
 	{
@@ -229,11 +221,10 @@ struct object *teacup_goon_ride_arm_turn_until_empty(struct object *object, stru
 		hub->teacup_goon_ride.arms--;
 		object->flags = 0u;
 	}
-	return hub;
 }
 
 /* Moves the arm one step round the hub (its angle in field 3E, its radius in 3F). */
-struct object *teacup_goon_ride_arm_orbit(struct object *object)
+void teacup_goon_ride_arm_orbit(struct object *object)
 {
 	uint16_t angle_and_radius = 0;
 	struct object *hub = NULL;
@@ -246,11 +237,10 @@ struct object *teacup_goon_ride_arm_orbit(struct object *object)
 	object->x_speed = (uint8_t)(hub->x + ram.orbit_x_offset - object->x) << 8;
 	ram.orbit_y_offset = (int16_t)ram.orbit_y_offset >> 1;
 	object->y_speed = (uint8_t)(hub->y + ram.orbit_y_offset - object->y) << 8;
-	return hub;
 }
 
 /* Sends the piece flying up and away at a random speed, with one of two looks. */
-uint16_t teacup_goon_piece_start(struct object *object)
+void teacup_goon_piece_start(struct object *object)
 {
 	uint8_t random = 0;
 	struct object *rider = NULL;
@@ -273,7 +263,6 @@ uint16_t teacup_goon_piece_start(struct object *object)
 		object->x_speed = -object->x_speed;
 	object->state++;
 	face_movement(object);
-	return ADDRESS(rider);
 }
 
 /* Falls and lands, lying with its landed look. */

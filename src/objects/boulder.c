@@ -13,7 +13,7 @@
 
 /* Sets a boulder up, hidden: whether it bounces away, its floor height and its wait, by its spawn's
    state. */
-uint16_t boulder_start(struct object *object)
+void boulder_start(struct object *object)
 {
 	uint32_t no_floor = 0;
 	uint8_t cell = 0, drop_number = 0;
@@ -38,7 +38,6 @@ uint16_t boulder_start(struct object *object)
 	if ((int8_t)cell >= 0)
 		object->floor_z = (object->floor_z & 0xFF00u) | ((cell & 0xFu) << 3 & 0xFFu);
 	object->state++;
-	return boulder_drop;
 }
 
 /* Waits, showing the boulder 16 frames before it falls; a boulder with state bit 7 falls in front. */
@@ -211,7 +210,7 @@ void boulder_fall_in_front(struct object *object)
 }
 
 /* Sets a rock up; the first also sets the four players' field 44 to 97. */
-uint16_t gorge_rock_start(struct object *object)
+void gorge_rock_start(struct object *object)
 {
 	vector_object_setup(object, gorge_rock_setup_ADDRESS);
 	if (object->parameter == 0u)
@@ -223,7 +222,6 @@ uint16_t gorge_rock_start(struct object *object)
 	}
 	object->attributes = (object->attributes & 0xCFu) | 0x10u;
 	object->state++;
-	return gorge_rock_setup_ADDRESS;
 }
 
 /* Waits until something hits the rock, then starts its breaking animation. */

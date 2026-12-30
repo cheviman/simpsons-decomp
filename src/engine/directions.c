@@ -80,7 +80,7 @@ uint16_t walk_sine_from_table(uint16_t quarter_wave, uint8_t heading)
 }
 
 /* Sets the object's y and x speeds to walk in a direction (in 256ths of a turn) at the walking speed. */
-uint16_t set_walk_speeds_from_direction(struct object *object, uint16_t step_handlers, uint8_t heading)
+void set_walk_speeds_from_direction(struct object *object, uint8_t heading)
 {
 	uint16_t across_heading = 0, quarter_wave = 0, speed = 0;
 
@@ -89,7 +89,6 @@ uint16_t set_walk_speeds_from_direction(struct object *object, uint16_t step_han
 	heading += 0x40u;
 	across_heading = walk_sine_from_table(quarter_wave, heading);
 	object->x_speed = across_heading;
-	return step_handlers;
 }
 
 /* The direction from the object to a point beside the other one, a signed number of pixels away from it

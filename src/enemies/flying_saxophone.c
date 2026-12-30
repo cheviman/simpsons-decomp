@@ -542,7 +542,7 @@ void flying_saxophone_choose_throw_wait(struct object *object)
 }
 
 /* Sets the shot up with its animation by its state, thrown up with one of four x speeds at random. */
-uint16_t flying_saxophone_shot_setup(struct object *object)
+void flying_saxophone_shot_setup(struct object *object)
 {
 	uint16_t shot_x_speed = 0;
 
@@ -557,7 +557,6 @@ uint16_t flying_saxophone_shot_setup(struct object *object)
 	object->attributes = (object->attributes & 0x8Fu) | 0x50u;
 	object->floor_z = 0u;
 	object->state++;
-	return flying_saxophone_shot_speeds_ADDRESS;
 }
 
 /* Pulls the shot down; where it lands it bursts (hit sparks), able to hurt for 2 frames. */

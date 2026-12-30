@@ -12,16 +12,16 @@
 #include "game.h"
 
 /* Runs the ball's burst by field 28. */
-uint16_t clown_ball_burst_steps(struct object *object)
+void clown_ball_burst_steps(struct object *object)
 {
 	switch (object->action & 0x7Fu)
 	{
 	case 0:
 		clown_ball_burst(object);
-		return clown_ball_burst_actions_ADDRESS;
+		return;
 	case 1:
 		clown_ball_burst_end(object);
-		return clown_ball_burst_actions_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -42,7 +42,7 @@ void clown_ball_burst_end(struct object *object)
 }
 
 /* Sends the ball flying up the screen. */
-uint16_t clown_ball_start(struct object *object)
+void clown_ball_start(struct object *object)
 {
 	vector_object_setup(object, clown_ball_setup_ADDRESS);
 	if ((object->parameter & 1u) == 0u)
@@ -54,7 +54,6 @@ uint16_t clown_ball_start(struct object *object)
 	object->z_speed = 0x400;
 	object->state = 2u;
 	object->flags = 0x88u;
-	return clown_ball_setup_ADDRESS;
 }
 
 /* Falls and bursts on landing. */
@@ -274,14 +273,13 @@ void clown_on_ball_charge_end(struct object *object)
 }
 
 /* Pauses (one of two animations) for a time by the game's rank. */
-uint16_t clown_on_ball_pause(struct object *object)
+void clown_on_ball_pause(struct object *object)
 {
 	object->animation = 0x86u;
 	if (ram.random_number & 1u)
 		object->animation = (object->animation + 1u) | 0x80u;
 	object->timer = clown_on_ball_pause_waits_by_rank[ram.rank >> 3];
 	object->action_step++;
-	return clown_on_ball_pause_waits_by_rank_ADDRESS;
 }
 
 /* Goes back to the fight. */

@@ -12,26 +12,26 @@
 #include "game.h"
 
 /* The object that shows kind 90's animation 11 once, by its state. */
-uint16_t fireman_goon_effect(struct object *object, uint8_t state)
+void fireman_goon_effect(struct object *object, uint8_t state)
 {
 	switch (state & 0x7Fu)
 	{
 	case 0:
-		return fireman_goon_effect_start(object);
+		fireman_goon_effect_start(object);
+		return;
 	case 1:
 		fireman_goon_effect_wait(object);
-		return fireman_goon_effect_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* Sets it up (kind 90, animation 11) and shows it. */
-uint16_t fireman_goon_effect_start(struct object *object)
+void fireman_goon_effect_start(struct object *object)
 {
 	start_object_from_setup(object, fireman_goon_effect_setup_ADDRESS);
 	object->flags = 0x80u;
 	object->state++;
-	return fireman_goon_effect_setup_ADDRESS;
 }
 
 /* Removes it once its animation has run to its end. */

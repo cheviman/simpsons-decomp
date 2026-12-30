@@ -12,35 +12,33 @@
 #include "game.h"
 
 /* Sets up the kind B3 object, good for six hits. */
-uint16_t kent_brockman_start(struct object *object)
+void kent_brockman_start(struct object *object)
 {
 	vector_object_setup(object, kent_brockman_setup_ADDRESS);
 	object->attributes = (object->attributes & 0xCFu) | 0x20u;
 	object->kent_brockman.hits_left = 6u;
 	object->state++;
-	return kent_brockman_setup_ADDRESS;
 }
 
 /* Takes a hit, showing the animation of the hits left; the sixth breaks it for good. */
-uint16_t kent_brockman_wait_hit(struct object *object, uint16_t states)
+void kent_brockman_wait_hit(struct object *object)
 {
 	uint8_t hits_left = 0;
 
 	if ((object->flags & 0x20u) == 0u)
-		return states;
+		return;
 	hits_left = object->kent_brockman.hits_left;
 	object->kent_brockman.hits_left = hits_left - 1u;
 	if (hits_left == 1u)
 	{
 		object->animation = 0x83u;
 		object->state = 4u;
-		return states;
+		return;
 	}
 	object->animation = kent_brockman_damage_animations[(int8_t)(object->kent_brockman.hits_left)];
 	object->flags = 0x80u;
 	object->timer = 0x20u;
 	object->state++;
-	return kent_brockman_damage_animations_ADDRESS;
 }
 
 /* After 32 frames goes back to its standing animation. */

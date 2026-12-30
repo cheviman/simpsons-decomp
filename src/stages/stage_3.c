@@ -12,32 +12,37 @@
 #include "game.h"
 
 /* Step 6, stage 3's first part (the forest, map scene 86), by step_phase */
-uint32_t step_stage_3_forest(uint16_t controls_source)
+void step_stage_3_forest(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_3_forest_setup();
-		return 0u;
+		return;
 	case 1:
-		stage_3_forest_title(controls_source);
-		return 0u;
+		stage_3_forest_title();
+		return;
 	case 2:
-		return stage_3_forest_begin(controls_source, 0u);
+		stage_3_forest_begin();
+		return;
 	case 3:
 		stage_3_forest_opening();
-		return 0u;
+		return;
 	case 4:
-		return stage_3_forest_play(0u);
+		stage_3_forest_play();
+		return;
 	case 5:
-		return stage_3_forest_cleared(0u);
+		stage_3_forest_cleared();
+		return;
 	case 6:
 		stage_3_forest_over();
-		return 0u;
+		return;
 	case 7:
-		return stage_3_forest_exit(0u);
+		stage_3_forest_exit();
+		return;
 	case 8:
-		return stage_3_forest_end_phase();
+		stage_3_forest_end_phase();
+		return;
 	}
 	unreachable();
 }
@@ -59,40 +64,39 @@ void stage_3_forest_setup(void)
 }
 
 /* Stage 3's title card, run by bank 13 */
-void stage_3_forest_title(uint16_t controls_source)
+void stage_3_forest_title(void)
 {
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_title_card(controls_source);
+	stage_title_card();
 }
 
 /* The forest's start: its palettes and palette effect, scroll and music, map scene 86 on both layers,
    its spawns and objects, stage_players */
-uint32_t stage_3_forest_begin(uint16_t palette_job, uint32_t left_caller)
+void stage_3_forest_begin(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0xF85u);
+	palette_request(0xF85u);
 	ram.palette_request_kind = 2u;
-	palette_request(palette_job, 0u);
+	palette_request(0u);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = 0x86u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x2Cu, &ignored16, &ignored16_2);
+	draw_layer_columns(0x2Cu, &ignored16);
 	draw_layer_columns_with_floor_map(0x12Cu);
-	left_caller = start_stage_objects(left_caller);
+	start_stage_objects();
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
-	return left_caller;
 }
 
 /* The forest's opening, its scene's routine */
@@ -103,30 +107,26 @@ void stage_3_forest_opening(void)
 
 /* A frame of the forest's play; on stage_cue a white flash with a tile picture, the second object list
    cleared and the next phase */
-uint32_t stage_3_forest_play(uint32_t left_caller)
+void stage_3_forest_play(void)
 {
-	uint16_t palette_job = 0;
-
-	stage_play_frame(&palette_job, &left_caller);
+	stage_play_frame();
 	if (ram.stage_cue == 0u)
-		return left_caller;
+		return;
 	ram.stage_cue_timer = 8u;
 	ram.palette_request_kind = 6u;
-	palette_request(palette_job, 0xE08u);
+	palette_request(0xE08u);
 	draw_tile_picture(0u);
 	clear_list_1_objects();
 	ram.step_phase++;
-	return left_caller;
 }
 
 /* A frame of the forest's play after the flash: the picture erased after stage_cue_timer's frames; with
    boss_beaten the stage is over and the next phase starts */
-uint32_t stage_3_forest_cleared(uint32_t left_caller)
+void stage_3_forest_cleared(void)
 {
-	uint16_t ignored16 = 0;
 	uint8_t cue_wait = 0;
 
-	stage_play_frame(&ignored16, &left_caller);
+	stage_play_frame();
 	if (ram.stage_cue != 0u)
 	{
 		cue_wait = ram.stage_cue_timer;
@@ -139,7 +139,7 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 				ram.step_phase++;
 			}
 			update_players();
-			return left_caller;
+			return;
 		}
 		draw_tile_picture(0x80u);
 		ram.stage_cue = 0u;
@@ -150,7 +150,6 @@ uint32_t stage_3_forest_cleared(uint32_t left_caller)
 		ram.step_phase++;
 	}
 	update_players();
-	return left_caller;
 }
 
 /* The forest over: its end music, the enemies cleared */
@@ -163,72 +162,71 @@ void stage_3_forest_over(void)
 }
 
 /* The forest's players leaving, with the hits */
-uint32_t stage_3_forest_exit(uint32_t left_caller)
+void stage_3_forest_exit(void)
 {
 	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &players_out);
+	stage_players_exit(&players_out);
 	check_collisions();
 	update_players();
-	return left_caller;
 }
 
 /* The forest's end: three object lists run until one of their objects clears scene_running; then the
    sound stopped, the sprites cleared and the next step (the cemetery) */
-uint32_t stage_3_forest_end_phase(void)
+void stage_3_forest_end_phase(void)
 {
-	uint16_t ignored16 = 0;
-	uint32_t ignored = 0;
-
 	ram.scene_running = 1u;
-	run_list_1_objects(&ignored16, &ignored);
-	run_child_objects(OBJECT(ignored16));
+	run_list_1_objects();
+	run_child_objects();
 	run_stage_event();
 	if (ram.scene_running != 0u)
 	{
 		check_collisions();
 		update_players();
-		return 0u;
+		return;
 	}
 	queue_sound_always(0u);
 	clear_sprites();
 	ram.game_step++;
 	ram.step_phase = 0u;
-	return stage_3_forest_end_phase_tail(0u);
+	stage_3_forest_end_phase_tail(0u);
 }
 
 /* The end of stage_3_forest_end_phase: step_subphase cleared, the hits and the players' handling */
-uint32_t stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
+void stage_3_forest_end_phase_tail(uint16_t subphase_and_countdown)
 {
 	ram.step_subphase = (uint8_t)(subphase_and_countdown >> 8);
 	ram.step_countdown = (uint8_t)subphase_and_countdown;
 	check_collisions();
 	update_players();
-	return 1u;
 }
 
 /* Step 7, stage 3's second part (the Springfield Discount Cemetery, map scene 87), by step_phase */
-uint32_t step_stage_3_cemetery(uint16_t controls_source, uint32_t left_caller)
+void step_stage_3_cemetery(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_3_cemetery_setup();
-		return left_caller;
+		return;
 	case 1:
-		return stage_3_cemetery_begin(controls_source, left_caller);
+		stage_3_cemetery_begin();
+		return;
 	case 2:
 		stage_3_cemetery_opening();
-		return left_caller;
+		return;
 	case 3:
-		return stage_3_cemetery_play(left_caller);
+		stage_3_cemetery_play();
+		return;
 	case 4:
 		stage_3_cemetery_over();
-		return left_caller;
+		return;
 	case 5:
-		return stage_3_cemetery_exit(left_caller);
+		stage_3_cemetery_exit();
+		return;
 	case 6:
-		return stage_3_cemetery_end_phase(left_caller);
+		stage_3_cemetery_end_phase();
+		return;
 	}
 	unreachable();
 }
@@ -250,23 +248,23 @@ void stage_3_cemetery_setup(void)
 
 /* The cemetery's start: its palettes and effects, scroll and music, 4000-47FF filled with FF, map scene
    87 on both layers, in_cemetery set, its spawns and objects, stage_players */
-uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
+void stage_3_cemetery_begin(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	set_scroll_x(0x10u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0x880u);
+	palette_request(0x880u);
 	ram.palette_request_kind = 1u;
-	palette_job = palette_request(palette_job, 0xF86u);
+	palette_request(0xF86u);
 	ram.palette_request_kind = 2u;
-	palette_job = palette_request(palette_job, 0x15u);
+	palette_request(0x15u);
 	ram.palette_request_kind = 2u;
-	palette_job = palette_request(palette_job, 0x3Bu);
+	palette_request(0x3Bu);
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_start_colour_cycles(palette_job);
+	stage_start_colour_cycles();
 	play_stage_music();
 	ram.floor_map = 0xFFu;
 	copy_bytes(0x4001u, ADDRESS(&ram.floor_map), 0x7FFu);
@@ -274,17 +272,16 @@ uint32_t stage_3_cemetery_begin(uint16_t palette_job, uint32_t left_caller)
 	ram.map_scene = 0x87u;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x26u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x26u, &ignored16);
 	draw_layer_columns_with_floor_map(0x126u);
 	ram.in_cemetery = 1u;
-	left_caller = start_stage_objects(left_caller);
+	start_stage_objects();
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
 	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
-	return left_caller;
 }
 
 /* The cemetery's opening, its scene's routine */
@@ -294,18 +291,15 @@ void stage_3_cemetery_opening(void)
 }
 
 /* A frame of the cemetery's play; when boss_arrived is set the music moves to the stage's next part */
-uint32_t stage_3_cemetery_play(uint32_t left_caller)
+void stage_3_cemetery_play(void)
 {
-	uint16_t ignored16 = 0;
-
-	stage_play_frame(&ignored16, &left_caller);
+	stage_play_frame();
 	if (ram.boss_arrived != 0u)
 	{
 		ram.boss_arrived = 0u;
 		ram.stage_part++;
 		play_stage_music();
 	}
-	return left_caller;
 }
 
 /* The cemetery over: the enemies cleared */
@@ -315,23 +309,20 @@ void stage_3_cemetery_over(void)
 }
 
 /* The cemetery's players leaving */
-uint32_t stage_3_cemetery_exit(uint32_t left_caller)
+void stage_3_cemetery_exit(void)
 {
 	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &players_out);
-	return left_caller;
+	stage_players_exit(&players_out);
 }
 
 /* Stage 3's closing story script for the actor (bank 1F) until it clears scene_running; then the sound
    stopped and the next step */
-uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
+void stage_3_cemetery_end_phase(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.scene_running = 1u;
-	run_list_1_objects(&ignored16, &left_caller);
-	run_child_objects(OBJECT(ignored16));
+	run_list_1_objects();
+	run_child_objects();
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	story_stage_3_end();
@@ -339,9 +330,9 @@ uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
 	{
 		ram.window_bank = 0x13u;
 		select_data_bank(ram.window_bank);
-		stage_scroll(ignored16);
+		stage_scroll();
 		update_players();
-		return left_caller;
+		return;
 	}
 	queue_sound_always(0u);
 	ram.game_step++;
@@ -350,7 +341,6 @@ uint32_t stage_3_cemetery_end_phase(uint32_t left_caller)
 	ram.step_countdown = 0u;
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(ignored16);
+	stage_scroll();
 	update_players();
-	return left_caller;
 }

@@ -12,33 +12,33 @@
 #include "game.h"
 
 /* Step 0, the game's start on the four portraits, by step_phase */
-void step_portraits(uint16_t controls_source)
+void step_portraits(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
-		portraits_start(controls_source);
+		portraits_start();
 		return;
 	case 1:
-		portraits_run(controls_source);
+		portraits_run();
 		return;
 	case 2:
-		portraits_wait(controls_source);
+		portraits_wait();
 		return;
 	}
 }
 
 /* Starts the portraits: the sprites and the tile layers cleared, their palettes, the scroll and
    step_timer set to 32 seconds */
-void portraits_start(uint16_t palette_job)
+void portraits_start(void)
 {
 	clear_sprites();
 	queue_job(0u);
 	ram.palette_request_kind = 7u;
-	palette_job = palette_request(palette_job, 0x200u);
+	palette_request(0x200u);
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_start_colour_cycles(palette_job);
+	stage_start_colour_cycles();
 	set_scroll_x(0xFFF0u);
 	set_scroll_y(0u);
 	ram.step_timer = 0x780u;
@@ -47,7 +47,7 @@ void portraits_start(uint16_t palette_job)
 
 /* A frame of the portraits: the players join; when one has pressed, a short wait follows (none with
    separate coin slots), and when step_timer runs out everyone with a credit is made to join */
-void portraits_run(uint16_t controls_source)
+void portraits_run(void)
 {
 	uint16_t timer_before = 0;
 
@@ -68,7 +68,7 @@ void portraits_run(uint16_t controls_source)
 	ram.scene_running = 0u;
 	ram.window_bank = 0x2Fu;
 	select_data_bank(ram.window_bank);
-	game_start_portraits(controls_source);
+	game_start_portraits();
 	if (ram.scene_running == 0u)
 	{
 		update_players();
@@ -85,13 +85,13 @@ void portraits_run(uint16_t controls_source)
 }
 
 /* The portraits' last 64 frames after a player has pressed */
-void portraits_wait(uint16_t controls_source)
+void portraits_wait(void)
 {
 	uint8_t wait_before = 0;
 
 	ram.window_bank = 0x2Fu;
 	select_data_bank(ram.window_bank);
-	game_start_portraits(controls_source);
+	game_start_portraits();
 	wait_before = (uint8_t)(ram.step_timer >> 8);
 	ram.step_timer -= 0x100u;
 	if (wait_before != 1u)

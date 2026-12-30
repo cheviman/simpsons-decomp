@@ -18,16 +18,16 @@ void unused_enemy_hit_sound(void)
 }
 
 /* Reaction 0, a hit from behind: a hit sound and its flinch, then back to thinking. */
-uint16_t enemy_flinch_from_behind(struct object *object, uint8_t step)
+void enemy_flinch_from_behind(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_from_behind_start(object);
-		return enemy_flinch_from_behind_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return enemy_flinch_from_behind_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -54,16 +54,16 @@ void enemy_back_to_thinking_after_animation(struct object *object)
 }
 
 /* Reaction 1, a hit of kind 12 from the front: a hit sound and its flinch, then back to thinking. */
-uint16_t enemy_flinch_kind_12(struct object *object, uint8_t step)
+void enemy_flinch_kind_12(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_kind_12_start(object);
-		return enemy_flinch_kind_12_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return enemy_flinch_kind_12_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -79,16 +79,16 @@ void enemy_flinch_kind_12_start(struct object *object)
 }
 
 /* Reaction 9, a hit of kind 11 from the front: a hit sound and its flinch, then back to thinking. */
-uint16_t enemy_flinch_kind_11(struct object *object, uint8_t step)
+void enemy_flinch_kind_11(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_flinch_kind_11_start(object);
-		return enemy_flinch_kind_11_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return enemy_flinch_kind_11_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -104,7 +104,7 @@ void enemy_flinch_kind_11_start(struct object *object)
 }
 
 /* Reaction 2: knocked down forward, flying the way it faces; on landing it dies or lies to get up. */
-uint16_t enemy_knocked_forward(struct object *object, uint8_t step)
+void enemy_knocked_forward(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
@@ -116,7 +116,6 @@ uint16_t enemy_knocked_forward(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return enemy_knocked_forward_steps_ADDRESS;
 }
 
 /* The hit sound, the knocked-down animation, 2 pixels a frame the way it faces, thrown up when near its
@@ -180,7 +179,7 @@ void enemy_die_or_get_up(struct object *object)
 }
 
 /* Reaction 3: knocked down backward; on landing it lies on its back, then dies or gets up. */
-uint16_t enemy_knocked_back(struct object *object, uint8_t step)
+void enemy_knocked_back(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
@@ -195,7 +194,6 @@ uint16_t enemy_knocked_back(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return enemy_knocked_back_steps_ADDRESS;
 }
 
 /* The hit sound, the knocked-back animation, 2 pixels a frame backward, thrown up when near its floor. */
@@ -268,16 +266,16 @@ void enemy_lie_then_get_up(struct object *object)
 }
 
 /* Reaction 4: lies until its timer runs out, gets up, and thinks again. */
-uint16_t enemy_get_up(struct object *object, uint8_t step)
+void enemy_get_up(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
 	case 0:
 		enemy_get_up_start(object);
-		return enemy_get_up_steps_ADDRESS;
+		return;
 	case 1:
 		enemy_back_to_thinking_after_animation(object);
-		return enemy_get_up_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -297,9 +295,8 @@ void enemy_get_up_start(struct object *object)
 }
 
 /* Reaction 5: lies blinking, then is gone, defeated. */
-void enemy_die(struct object *object, uint8_t step, uint16_t *p_step_handlers, uint32_t *p_left_caller)
+void enemy_die(struct object *object, uint8_t step, uint32_t *p_left_caller)
 {
-	*p_step_handlers = enemy_die_steps_ADDRESS;
 	switch (step & 0x7Fu)
 	{
 	case 0:
@@ -307,7 +304,7 @@ void enemy_die(struct object *object, uint8_t step, uint16_t *p_step_handlers, u
 		enemy_die_start(object);
 		return;
 	case 1:
-		enemy_die_blink(object, p_step_handlers, p_left_caller);
+		enemy_die_blink(object, p_left_caller);
 		return;
 	}
 }
@@ -324,7 +321,7 @@ void enemy_die_start(struct object *object)
 }
 
 /* Blinks in its last 16 frames, then is removed and marked defeated, and its handler stops there. */
-void enemy_die_blink(struct object *object, uint16_t *p_target, uint32_t *p_left_caller)
+void enemy_die_blink(struct object *object, uint32_t *p_left_caller)
 {
 	uint8_t timer = 0;
 
@@ -337,13 +334,13 @@ void enemy_die_blink(struct object *object, uint16_t *p_target, uint32_t *p_left
 	else
 	{
 		object->flags = 0u;
-		*p_target = vector_enemy_score_and_release(object, *p_target);
+		vector_enemy_score_and_release(object);
 		*p_left_caller = 1u;
 	}
 }
 
 /* Reaction 6: drops to its floor, then dies or lies to get up. */
-uint16_t enemy_drop(struct object *object, uint8_t step)
+void enemy_drop(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
@@ -351,7 +348,6 @@ uint16_t enemy_drop(struct object *object, uint8_t step)
 		break;
 	}
 	enemy_drop_fall(object);
-	return enemy_drop_steps_ADDRESS;
 }
 
 /* Falls with a lighter pull than the knock-downs' (16 a frame against 32); landed, it dies or lies to
@@ -370,7 +366,7 @@ void enemy_drop_fall(struct object *object)
 }
 
 /* Reaction 7: sent flying the way it faces, nudged up when it hits a wall, then dies or lies to get up. */
-uint16_t enemy_sent_flying(struct object *object, uint8_t step)
+void enemy_sent_flying(struct object *object, uint8_t step)
 {
 	switch (step & 0x7Fu)
 	{
@@ -385,7 +381,6 @@ uint16_t enemy_sent_flying(struct object *object, uint8_t step)
 		break;
 	}
 	vector_stop_at_screen_edges(object);
-	return enemy_sent_flying_steps_ADDRESS;
 }
 
 /* The hit sound, the flying animation, 2 pixels a frame the way it faces for 32 frames, its speed kept. */

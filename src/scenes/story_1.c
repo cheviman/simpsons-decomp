@@ -12,21 +12,21 @@
 #include "game.h"
 
 /* Story 1, the opening: runs its part; carry set when a part has ended and the next one starts. */
-void story_1(uint16_t controls_source)
+void story_1(void)
 {
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		story_1_set_up_street(controls_source);
+		story_1_set_up_street();
 		break;
 	case 1:
-		story_1_street(controls_source);
+		story_1_street();
 		break;
 	case 2:
 		story_1_redraw();
 		break;
 	case 3:
-		story_1_rise(controls_source);
+		story_1_rise();
 		break;
 	case 4:
 		story_1_pan();
@@ -44,24 +44,24 @@ void story_1(uint16_t controls_source)
 
 /* Story 1's first part: the stage 1 street (scene 82) drawn, its palettes, sounds 9100 and 4600, and two
    objects (kind 04 animation 08, kind 0F animation 16); B0 frames. */
-void story_1_set_up_street(uint16_t palette_job)
+void story_1_set_up_street(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	vector_set_scroll_x(0u);
 	vector_set_scroll_y(0x10u);
 	ram.palette_request_kind = 1u;
-	palette_job = vector_palette_request(palette_job, 0xE81u);
+	vector_palette_request(0xE81u);
 	ram.palette_request_kind = 1u;
-	vector_palette_request(palette_job, 0x805u);
+	vector_palette_request(0x805u);
 	vector_queue_sound(0x9100u);
 	vector_queue_sound(0x4600u);
 	blank_screen();
 	ram.map_scene = 0x82u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
-	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16);
+	vector_draw_layer_strips(0x12Cu, &ignored16);
 	show_screen();
 	story_put_object(story_1_street_object_start_1_ADDRESS);
 	story_put_object(story_1_street_object_start_2_ADDRESS);
@@ -73,10 +73,10 @@ void story_1_set_up_street(uint16_t palette_job)
    runs off to the right with his two goons, and a text shows; after B0 frames (or a button) the story's
    scene 81 is drawn with palette effect 3, sound 3F25, a text (kind 0E animation 25) and a screen shake,
    for 50 frames. */
-void story_1_street(uint16_t palette_job)
+void story_1_street(void)
 {
 	uint32_t skipped = 0;
-	uint16_t effect_job = 0, ignored16 = 0, ignored16_2 = 0;
+	uint16_t effect_job = 0, ignored16 = 0;
 	struct object *object = NULL;
 	uint8_t street_wait = 0;
 
@@ -95,22 +95,22 @@ void story_1_street(uint16_t palette_job)
 		}
 	}
 	ram.palette_request_kind = 1u;
-	vector_palette_request(palette_job, 0xF05u);
+	vector_palette_request(0xF05u);
 	blank_screen();
 	ram.layer_a_scroll_x = 0xFFF0u;
 	ram.layer_a_scroll_y = 0u;
 	ram.map_scene = 0x81u;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x2Cu, &ignored16, &effect_job);
+	vector_draw_layer_strips(0x2Cu, &ignored16);
 	vector_clear_layer_b();
 	show_screen();
 	ram.skip_wait = 0u;
 	ram.palette_request_kind = 2u;
-	effect_job = vector_palette_request(effect_job, 3u);
+	effect_job = vector_palette_request(3u);
 	ram.story_1_palette_effect = effect_job;
 	vector_queue_sound(0x3F25u);
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored16);
 	object = story_put_object(story_1_street_text_start_ADDRESS);
 	object->y_speed = 0x180;
 	ram.screen_shake_on = 1u;
@@ -124,7 +124,7 @@ void story_1_street(uint16_t palette_job)
 void story_1_redraw(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 	uint8_t street_wait = 0;
 
 	skipped = vector_check_skip(0x40u);
@@ -140,20 +140,20 @@ void story_1_redraw(void)
 	ram.layer_b_scroll_y = 0u;
 	ram.map_area = 0u;
 	blank_screen();
-	vector_draw_layer_strips(0x124u, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x124u, &ignored16);
 	ram.layer_b_scroll_x = 0xF0u;
 	ram.layer_a_scroll_x = 0x10u;
 	ram.layer_a_scroll_y = 0x200u;
 	ram.map_area = 1u;
-	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16);
 	show_screen();
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored16);
 	story_put_object(story_1_redraw_text_start_ADDRESS);
 	ram.scene_countdown++;
 }
 
 /* Story 1's rising part: runs its step (18E1); a button skips to the last part. */
-void story_1_rise(uint16_t controls_source)
+void story_1_rise(void)
 {
 	uint32_t skipped = 0;
 
@@ -170,7 +170,7 @@ void story_1_rise(uint16_t controls_source)
 		story_1_rise_start();
 		return;
 	case 1:
-		story_1_rise_slow_down(controls_source);
+		story_1_rise_slow_down();
 		return;
 	case 2:
 		story_1_rise_coast();
@@ -192,7 +192,7 @@ void story_1_rise_start(void)
 
 /* Its step 1: layer A scrolls with the speed slowing down while the text rises; when the speed has run
    out, palette effect 4 and 98 frames more. */
-void story_1_rise_slow_down(uint16_t palette_job)
+void story_1_rise_slow_down(void)
 {
 	uint8_t speed_high = 0;
 	uint16_t rise_speed = 0, new_rise_speed = 0;
@@ -208,7 +208,7 @@ void story_1_rise_slow_down(uint16_t palette_job)
 		return;
 	}
 	ram.palette_request_kind = 2u;
-	vector_palette_request(palette_job, 4u);
+	vector_palette_request(4u);
 	ram.scene_short_wait = 0x98u;
 	ram.layer_a_offset_y = 0xE0u;
 	ram.scene_substate++;
@@ -300,7 +300,7 @@ void story_1_pan_wait(void)
 /* Draws both layers at x 0110 and shows the last text (kind 0E animation 27); the part ends. */
 void story_1_last_view(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	ram.layer_a_scroll_x = 0x110u;
 	ram.layer_a_scroll_y = 0u;
@@ -308,10 +308,10 @@ void story_1_last_view(void)
 	ram.layer_b_scroll_y = 0u;
 	blank_screen();
 	ram.map_area = 0u;
-	vector_draw_layer_strips(0x2Cu, &ignored16, &ignored16_2);
-	vector_draw_layer_strips(0x12Cu, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x2Cu, &ignored16);
+	vector_draw_layer_strips(0x12Cu, &ignored16);
 	show_screen();
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored16);
 	story_put_object(story_1_last_view_text_start_ADDRESS);
 	ram.scene_countdown++;
 }
@@ -320,13 +320,13 @@ void story_1_last_view(void)
 void story_1_end(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	skipped = vector_check_skip(0x40u);
 	if (skipped)
 	{
 		ram.scene_running = 0u;
-		vector_clear_objects(&ignored16, &ignored16_2);
+		vector_clear_objects(&ignored16);
 		ram.scene_countdown++;
 		return;
 	}
@@ -411,7 +411,7 @@ void story_1_show_text(void)
 /* After the last wait the story ends: the objects cleared, direct page 72 cleared. */
 void story_1_finish(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 	uint8_t finish_wait = 0;
 
 	finish_wait = ram.scene_short_wait;
@@ -419,7 +419,7 @@ void story_1_finish(void)
 	if (finish_wait != 1u)
 		return;
 	ram.scene_running = 0u;
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored16);
 	ram.scene_countdown++;
 }
 

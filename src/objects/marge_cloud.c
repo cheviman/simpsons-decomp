@@ -96,13 +96,12 @@ void marge_cloud_start(struct object *object)
 /* Waits hidden for a player to come near, then shows itself */
 void marge_cloud_wait_for_player(struct object *object)
 {
-	struct object *ignored_object = NULL;
 	uint32_t player_near = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
 
 	ram.reach_x = 0x30;
 	ram.reach_y = 0x10;
-	stage_boss_find_near_player(object, &ignored_object, &ignored16_2, &player_near);
+	stage_boss_find_near_player(object, &ignored16_2, &player_near);
 	if (player_near)
 	{
 		object->flags = 0x80u;
@@ -208,14 +207,13 @@ void marge_cloud_start_look(struct object *object)
 /* Looks for a player in reach to attack, else idles */
 void marge_cloud_look(struct object *object)
 {
-	struct object *ignored_object = NULL;
 	uint32_t player_near = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16_2 = 0;
 	uint8_t wait = 0;
 
 	ram.reach_x = 0x40;
 	ram.reach_y = 0x10;
-	stage_boss_find_near_player(object, &ignored_object, &ignored16_2, &player_near);
+	stage_boss_find_near_player(object, &ignored16_2, &player_near);
 	if (player_near)
 	{
 		marge_cloud_set_state(object, 7u);

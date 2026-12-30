@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets the creature up by its spawn's state: coming in, sitting still, or hidden on the shaking scenery. */
-uint16_t bluebird_start(struct object *object)
+void bluebird_start(struct object *object)
 {
 	uint16_t bluebird_entry = 0;
 	uint8_t parameter = 0, masked_parameter = 0;
@@ -36,20 +36,19 @@ uint16_t bluebird_start(struct object *object)
 		bluebird_take_floor(object);
 		object->state++;
 		face_movement(object);
-		return bluebird_entry;
+		return;
 	}
 	masked_parameter = parameter & 0x7Fu;
 	if (masked_parameter == 0u)
 	{
 		object->animation = 0x83u;
 		object->state = 3u;
-		return bluebird_setup_ADDRESS;
+		return;
 	}
 	object->parameter = masked_parameter - 1u;
 	object->flags = 4u;
 	object->animation = 0x82u;
 	object->state = 8u;
-	return bluebird_setup_ADDRESS;
 }
 
 /* Moves in for its frames, then stops moving across. */
@@ -200,7 +199,7 @@ void bluebird_speed_up(struct object *object)
 }
 
 /* Waits hidden until the shaking scenery comes left of x 0160, then is launched by its state. */
-uint16_t bluebird_wait_launch(struct object *object)
+void bluebird_wait_launch(struct object *object)
 {
 	uint16_t bluebird_launch = 0;
 	struct object *scenery = NULL;
@@ -209,7 +208,7 @@ uint16_t bluebird_wait_launch(struct object *object)
 	scenery = OBJECT(object->parent);
 	scenery_x = scenery->x;
 	if (scenery_x >= 0x160u)
-		return ADDRESS(scenery);
+		return;
 	object->flags = 0x88u;
 	bluebird_launch = bluebird_launches_ADDRESS + (int8_t)(object->parameter << 3);
 	x_speed = BLUEBIRD_LAUNCH(bluebird_launch)->x_speed;
@@ -229,12 +228,11 @@ uint16_t bluebird_wait_launch(struct object *object)
 	object->timer = 0x40u;
 	object->state++;
 	face_movement(object);
-	return bluebird_launch;
 }
 
 /* Flies out of the scenery (the third growing as it comes out), then lands on it, setting it shaking
    from above. */
-uint16_t bluebird_launch_fly(struct object *object, uint16_t states)
+void bluebird_launch_fly(struct object *object)
 {
 	uint8_t parameter_or_timer = 0;
 	struct object *scenery = NULL;
@@ -256,14 +254,14 @@ uint16_t bluebird_launch_fly(struct object *object, uint16_t states)
 		else
 			object->animation = 0x81u;
 		object->state++;
-		return ADDRESS(scenery);
+		return;
 	}
 	parameter_or_timer = object->parameter;
 	if (parameter_or_timer != 2u)
 	{
 		if (parameter_or_timer == 8u)
 			object->animation = 0x82u;
-		return states;
+		return;
 	}
 	object->flags = 0x98u;
 	parameter_or_timer = object->timer;
@@ -273,16 +271,15 @@ uint16_t bluebird_launch_fly(struct object *object, uint16_t states)
 		new_zoom = zoom_x + 0x303u;
 		object->zoom_x = (uint8_t)(new_zoom >> 8);
 		object->zoom_y = (uint8_t)new_zoom;
-		return states;
+		return;
 	}
 	if (parameter_or_timer == 8u)
 		object->animation = 0x82u;
-	return states;
 }
 
 /* Sits on the scenery, looking round, until it stops shaking, is hit, or comes left of its x; then jumps
    off. */
-struct object *bluebird_sit_on_scenery(struct object *object)
+void bluebird_sit_on_scenery(struct object *object)
 {
 	struct object *scenery = NULL;
 	uint16_t scenery_x = 0;
@@ -300,13 +297,13 @@ struct object *bluebird_sit_on_scenery(struct object *object)
 		object->z_speed = 0x200;
 		object->timer = 1u;
 		object->state = 6u;
-		return scenery;
+		return;
 	}
 	if ((object->flags & 0x20u) == 0u)
 	{
 		scenery_x = scenery->x;
 		if (object->bluebird.parent_x <= scenery_x)
-			return scenery;
+			return;
 	}
 	scenery->state = 0xFDu;
 	object->flags = 0x88u;
@@ -314,5 +311,4 @@ struct object *bluebird_sit_on_scenery(struct object *object)
 	object->z_speed = 0x200;
 	object->timer = 1u;
 	object->state = 6u;
-	return scenery;
 }

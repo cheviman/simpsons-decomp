@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets a figure up by its spawn's state: its kind, attributes and four poses. */
-uint16_t random_pose_figure_start(struct object *object)
+void random_pose_figure_start(struct object *object)
 {
 	uint16_t random_pose_figure = 0;
 	uint16_t kind = 0, poses = 0;
@@ -27,12 +27,13 @@ uint16_t random_pose_figure_start(struct object *object)
 	object->random_pose_figure.poses = poses;
 	object->timer = 1u;
 	object->state++;
-	return random_pose_figure_pose(object, random_pose_figure);
+	random_pose_figure_pose(object);
 }
 
 /* Strikes one of its four poses at random. */
-uint16_t random_pose_figure_pose(struct object *object, uint16_t figure_poses)
+void random_pose_figure_pose(struct object *object)
 {
+	uint16_t figure_poses = 0;
 	uint8_t timer = 0;
 
 	timer = object->timer;
@@ -42,7 +43,6 @@ uint16_t random_pose_figure_pose(struct object *object, uint16_t figure_poses)
 		figure_poses = object->random_pose_figure.poses;
 		object->animation = FIGURE_POSE(figure_poses + ((ram.random_number + (uint8_t)object->x) & 3u)) | 0x80u;
 	}
-	return figure_poses;
 }
 
 /* Unused: lets go and stays. */
@@ -59,16 +59,15 @@ void unused_homer_object_idle(void)
 }
 
 /* Unused: sets up the object with Homer's sprites. */
-uint16_t unused_homer_object_start(struct object *object)
+void unused_homer_object_start(struct object *object)
 {
 	vector_object_setup(object, unused_homer_object_setup_ADDRESS);
 	object->timer = 1u;
 	object->state++;
-	return unused_homer_object_setup_ADDRESS;
 }
 
 /* Unused: waits until the nearest player is close, then gets ready. */
-uint16_t unused_homer_object_wait_near(struct object *object)
+void unused_homer_object_wait_near(struct object *object)
 {
 	struct object *target = NULL;
 	uint8_t timer = 0;
@@ -91,12 +90,13 @@ uint16_t unused_homer_object_wait_near(struct object *object)
 		object->animation = 0xAFu;
 		object->state++;
 	}
-	return ADDRESS(target);
 }
 
 /* Unused: when a player hits it, holds that player. */
-struct object *unused_homer_object_wait_hit(struct object *object, struct object *hitter)
+void unused_homer_object_wait_hit(struct object *object)
 {
+	struct object *hitter = NULL;
+
 	if ((object->flags & 0x20u) == 0u)
 	{
 		if (object->animation_flags & 1u)
@@ -104,7 +104,7 @@ struct object *unused_homer_object_wait_hit(struct object *object, struct object
 			object->animation = 0xAFu;
 			object->state++;
 		}
-		return hitter;
+		return;
 	}
 	hitter = OBJECT(object->hit_by);
 	if (ADDRESS(hitter) >= ADDRESS(OBJECT_NUMBER(14)))
@@ -114,18 +114,17 @@ struct object *unused_homer_object_wait_hit(struct object *object, struct object
 			object->animation = 0xAFu;
 			object->state++;
 		}
-		return hitter;
+		return;
 	}
 	object->target = ADDRESS(hitter);
 	object->animation = 0xB8u;
 	hitter->player.state_timer = 0x10u;
 	hitter->player.hold_presses = 6u;
 	object->state = 5u;
-	return hitter;
 }
 
 /* Unused: holds the player until it breaks free or is beaten. */
-uint16_t unused_homer_object_hold(struct object *object)
+void unused_homer_object_hold(struct object *object)
 {
 	struct object *held = NULL;
 
@@ -135,7 +134,6 @@ uint16_t unused_homer_object_hold(struct object *object)
 		object->animation = 0xAFu;
 		object->state = 3u;
 	}
-	return ADDRESS(held);
 }
 
 /* Unused: when its animation ends, stands for 64 frames. */

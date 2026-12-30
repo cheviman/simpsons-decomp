@@ -12,34 +12,35 @@
 #include "game.h"
 
 /* Marks the prop done (field 37) once the object in field 2A has gone. */
-uint16_t bouncing_prop_check_owner(struct object *object, struct object *owner)
+void bouncing_prop_check_owner(struct object *object)
 {
+	struct object *owner = NULL;
+
 	if (object->bouncing_prop.done == 0u)
 	{
 		owner = OBJECT(object->bouncing_prop.owner);
 		if (owner->flags == 0u)
 			object->bouncing_prop.done++;
 	}
-	return ADDRESS(owner);
 }
 
 /* The prop leaving (step FE), by field 29: it flies off into the distance. */
-uint16_t bouncing_prop_leave(struct object *object)
+void bouncing_prop_leave(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		bouncing_prop_leave_start(object);
-		return bouncing_prop_leave_steps_ADDRESS;
+		return;
 	case 1:
 		bouncing_prop_fly_away(object);
-		return bouncing_prop_leave_steps_ADDRESS;
+		return;
 	case 2:
 		bouncing_prop_shrink_away(object);
-		return bouncing_prop_leave_steps_ADDRESS;
+		return;
 	case 3:
 		bouncing_prop_rise_out(object);
-		return bouncing_prop_leave_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -151,7 +152,7 @@ void bouncing_prop_bounce_start(struct object *object)
 }
 
 /* Sets the prop up with three bounces, thrown up big from the back, falling in (step FF). */
-uint16_t bouncing_prop_setup(struct object *object)
+void bouncing_prop_setup(struct object *object)
 {
 	vector_object_setup(object, bouncing_prop_object_setup_ADDRESS);
 	object->bouncing_prop.bounces_left = 3u;
@@ -163,7 +164,6 @@ uint16_t bouncing_prop_setup(struct object *object)
 	object->zoom_x = 0xFFu;
 	object->zoom_y = 0xFFu;
 	object->state = 0xFFu;
-	return bouncing_prop_object_setup_ADDRESS;
 }
 
 /* Pulls the prop down, shrinking it to its plain size, until it lands; then it can be hit and moves at
@@ -193,15 +193,16 @@ void bouncing_prop_fall_in(struct object *object)
 
 /* Every 64 frames sets the prop moving slowly at the nearest player unless it is close; stops it at the
    floor's edge; once done (field 37) it leaves. */
-struct object *bouncing_prop_follow(struct object *object, struct object *player)
+void bouncing_prop_follow(struct object *object)
 {
+	struct object *player = NULL;
 	uint32_t no_floor = 0;
 	uint8_t cell = 0, direction = 0;
 	uint16_t direction_offset = 0, floor_cell = 0, heading = 0;
 	uint16_t prop_x = 0, difference_x = 0, distance_x = 0, prop_y = 0, difference_y = 0, distance_y = 0;
 
 	if (object->bouncing_prop.carrier_kind != 0u)
-		return player;
+		return;
 	if ((ram.frame_count & 0x3Fu) == 0u)
 	{
 		player = vector_choose_nearest_player(object);
@@ -224,7 +225,7 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 					object->action = 0u;
 					object->action_step = 0u;
 				}
-				return player;
+				return;
 			}
 		}
 		direction_offset = object->parameter;
@@ -242,7 +243,7 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 			object->action = 0u;
 			object->action_step = 0u;
 		}
-		return player;
+		return;
 	}
 	vector_floor_ahead(object, &floor_cell, &no_floor);
 	cell = (uint8_t)(floor_cell >> 8);
@@ -255,7 +256,7 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 			object->action = 0u;
 			object->action_step = 0u;
 		}
-		return player;
+		return;
 	}
 	object->x_speed = 0;
 	object->y_speed = 0;
@@ -266,20 +267,19 @@ struct object *bouncing_prop_follow(struct object *object, struct object *player
 		object->action = 0u;
 		object->action_step = 0u;
 	}
-	return player;
 }
 
 /* The prop's bounce (step 5), by field 29. */
-uint16_t bouncing_prop_bounce(struct object *object)
+void bouncing_prop_bounce(struct object *object)
 {
 	switch (object->action_step & 0x7Fu)
 	{
 	case 0:
 		bouncing_prop_bounce_off_edge(object);
-		return bouncing_prop_bounce_steps_ADDRESS;
+		return;
 	case 1:
 		bouncing_prop_land(object);
-		return bouncing_prop_bounce_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }

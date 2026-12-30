@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* The attract's demo step: its start, then its frames, by mode_phase */
-void attract_demo(uint16_t controls_source)
+void attract_demo(void)
 {
 	switch (ram.mode_phase & 0x7Fu)
 	{
@@ -20,7 +20,7 @@ void attract_demo(uint16_t controls_source)
 		demo_start();
 		return;
 	case 1:
-		demo_play(controls_source);
+		demo_play();
 		return;
 	}
 }
@@ -30,15 +30,15 @@ void attract_demo(uint16_t controls_source)
    inputs */
 void demo_start(void)
 {
-	uint16_t demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0, sprite_place = 0;
+	uint16_t demo_cursor = 0, ignored16 = 0, inputs = 0, player = 0;
 	struct demo_playback *playback = NULL;
 	uint16_t demo_record = 0, frames = 0, step_at = 0;
 
 	clear_tile_layers();
 	reset_for_play();
-	clear_objects(&ignored16, &sprite_place);
+	clear_objects(&ignored16);
 	ram.palette_request_kind = 1u;
-	palette_request(sprite_place, 0x880u);
+	palette_request(0x880u);
 	ram.random_state = 0u;
 	ram.frame_count = 0u;
 	fill_bytes(ADDRESS(&ram.demo_frames), 0u, 0x100u);
@@ -83,7 +83,7 @@ void demo_start(void)
 /* A frame of the attract's demo: the recorded inputs become the players' controls and the game's frame
    runs; GAME OVER is shown over it once its stage starts, and when demo_frames runs out the next demo is
    chosen and the attract moves on */
-void demo_play(uint16_t palette_job)
+void demo_play(void)
 {
 	uint8_t controls = 0;
 	uint16_t controls_2 = 0, input_step = 0;
@@ -97,7 +97,7 @@ void demo_play(uint16_t palette_job)
 		select_data_bank(ram.window_bank);
 		game_over_draw();
 		ram.palette_request_kind = 2u;
-		palette_request(palette_job, 0xBu);
+		palette_request(0xBu);
 	}
 	demo_frames_left = ram.demo_frames;
 	ram.demo_frames = demo_frames_left - 1u;
@@ -151,6 +151,6 @@ void demo_play(uint16_t palette_job)
 	ram.lisa_demo_controls = ~ram.lisa_demo_controls;
 	controls_2 = ADDRESS(&ram.player_controls) + 0xCu;
 	update_controls(PLAYER_INPUT(controls_2), ram.lisa_demo_controls);
-	game_mode_frame(ADDRESS(&ram.lisa_demo_controls));
+	game_mode_frame();
 	ram.in_attract = 1u;
 }

@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets the chaser rising out with sound 7200, ready to spiral out four times. */
-uint16_t buzzing_chaser_start(struct object *object)
+void buzzing_chaser_start(struct object *object)
 {
 	vector_object_setup(object, buzzing_chaser_setup_ADDRESS);
 	object->flags = 0x80u;
@@ -24,7 +24,6 @@ uint16_t buzzing_chaser_start(struct object *object)
 	object->buzzing_chaser.chases_left = 4u;
 	vector_queue_sound(0x7200u);
 	object->state++;
-	return buzzing_chaser_setup_ADDRESS;
 }
 
 /* Rises for 32 frames while spiralling, then flies level. */
@@ -81,7 +80,7 @@ void buzzing_chaser_spiral_end(struct object *object)
 
 /* Chases its target (circling while it is down), buzzing and picking the nearest player every 64 frames,
    four times. */
-struct object *buzzing_chaser_chase(struct object *object)
+void buzzing_chaser_chase(struct object *object)
 {
 	uint8_t direction = 0;
 	uint16_t direction_to_target = 0, heading = 0, z_speed = 0;
@@ -101,7 +100,7 @@ struct object *buzzing_chaser_chase(struct object *object)
 			heading = (direction << 8) | 0x40u;
 			vector_set_speed_by_direction(object, heading);
 			buzzing_chaser_idle();
-			return target;
+			return;
 		}
 		if ((object->timer & 0xFu) == 0u)
 		{
@@ -120,14 +119,14 @@ struct object *buzzing_chaser_chase(struct object *object)
 			object->buzzing_chaser.direction = direction;
 			heading = (direction << 8) | 0x40u;
 			vector_set_speed_by_direction(object, heading);
-			return target;
+			return;
 		}
 		direction = object->buzzing_chaser.direction + 0x10u;
 		object->buzzing_chaser.direction = direction;
 		heading = (direction << 8) | 0x40u;
 		vector_set_speed_by_direction(object, heading);
 		buzzing_chaser_idle();
-		return target;
+		return;
 	}
 	vector_queue_sound(0x7200u);
 	object->timer = 0x40u;
@@ -140,14 +139,13 @@ struct object *buzzing_chaser_chase(struct object *object)
 		object->z_speed = 0;
 		object->timer = 0x20u;
 		object->state++;
-		return target;
+		return;
 	}
 	direction_to_target = vector_direction_to(object, target);
 	direction = (uint8_t)(direction_to_target >> 8);
 	object->buzzing_chaser.direction = direction;
 	heading = (direction << 8) | 0x40u;
 	vector_set_speed_by_direction(object, heading);
-	return target;
 }
 
 /* Does nothing. */

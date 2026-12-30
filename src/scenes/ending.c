@@ -13,15 +13,15 @@
 
 /* Runs the ending by the scene's state: the family, the staff roll and the last fade; after 192 frames a
    player's button skips it. */
-void ending(uint16_t controls_source)
+void ending(void)
 {
 	uint32_t skipped = 0;
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	skipped = vector_check_skip(0xC0u);
 	if (skipped)
 	{
-		vector_clear_objects(&ignored16, &ignored16_2);
+		vector_clear_objects(&ignored16);
 		ram.scene_running = 0u;
 		return;
 	}
@@ -29,7 +29,7 @@ void ending(uint16_t controls_source)
 	switch (ram.scene_state & 0x7Fu)
 	{
 	case 0:
-		ending_set_up(controls_source);
+		ending_set_up();
 		return;
 	case 1:
 		ending_show_family();
@@ -44,27 +44,27 @@ void ending(uint16_t controls_source)
 		ending_catch();
 		return;
 	case 5:
-		ending_fade_start(controls_source);
+		ending_fade_start();
 		return;
 	case 6:
-		ending_fade(controls_source);
+		ending_fade();
 		return;
 	}
 }
 
 /* The ending: clears the screen and loads its colours. */
-void ending_set_up(uint16_t palette_job)
+void ending_set_up(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	vector_queue_job(0u);
 	ram.palette_request_kind = 1u;
-	palette_job = vector_palette_request(palette_job, 0xF90u);
+	vector_palette_request(0xF90u);
 	ram.palette_request_kind = 2u;
-	vector_palette_request(palette_job, 0x3Au);
+	vector_palette_request(0x3Au);
 	vector_set_scroll_x(0xFFF0u);
 	vector_set_scroll_y(0u);
-	vector_clear_objects(&ignored16, &ignored16_2);
+	vector_clear_objects(&ignored16);
 	vector_clear_sprites();
 	reserve_objects_for_sprites(OBJECT_NUMBER(14), 8u);
 	ram.staff_roll_line = 0u;
@@ -74,7 +74,7 @@ void ending_set_up(uint16_t palette_job)
 /* The ending: draws its background and puts the family. */
 void ending_show_family(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 	struct object *object = NULL;
 
 	if (ram.layer_clear_pending != 0u)
@@ -83,8 +83,8 @@ void ending_show_family(void)
 	ram.map_scene = 0x8Eu;
 	ram.map_area = 0u;
 	vector_set_layer_modes();
-	vector_draw_layer_strips(0x26u, &ignored16, &ignored16_2);
-	vector_draw_layer_strips(0x126u, &ignored16, &ignored16_2);
+	vector_draw_layer_strips(0x26u, &ignored16);
+	vector_draw_layer_strips(0x126u, &ignored16);
 	show_screen();
 	ending_put_placement(0u);
 	object = ending_put_placement(1u);
@@ -99,7 +99,7 @@ void ending_roll_credits(void)
 {
 	uint32_t at_top = 0;
 
-	ending_staff_roll(0u);
+	ending_staff_roll();
 	ending_family_animations();
 	at_top = ending_scroll_up();
 	if (at_top == 0u)
@@ -114,7 +114,7 @@ void ending_toss(void)
 	struct object *object = NULL;
 	uint16_t tossed_y = 0, new_tossed_y = 0;
 
-	ending_staff_roll(0u);
+	ending_staff_roll();
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
 	if ((OBJECT_NUMBER(8)->animation_flags & 2u) == 0u)
 		return;
@@ -133,7 +133,7 @@ void ending_toss(void)
 /* The ending: the tossed object rises while the family's pose plays out. */
 void ending_catch(void)
 {
-	ending_staff_roll(0u);
+	ending_staff_roll();
 	ending_tossed_rise();
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
 	if ((OBJECT_NUMBER(8)->animation_flags & 1u) == 0u)
@@ -142,21 +142,21 @@ void ending_catch(void)
 }
 
 /* The ending: when the tossed object is gone, the family floats away and the colours start to fade. */
-void ending_fade_start(uint16_t controls_source)
+void ending_fade_start(void)
 {
 	uint32_t gone = 0;
 
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
-	controls_source = ending_staff_roll(controls_source);
+	ending_staff_roll();
 	gone = ending_tossed_rise();
 	if (gone)
 	{
 		ram.palette_request_kind = 4u;
-		controls_source = vector_palette_request(controls_source, 0x440u);
+		vector_palette_request(0x440u);
 		ram.palette_request_kind = 4u;
-		controls_source = vector_palette_request(controls_source, 0x840u);
+		vector_palette_request(0x840u);
 		ram.palette_request_kind = 4u;
-		vector_palette_request(controls_source, 0x220u);
+		vector_palette_request(0x220u);
 		ram.scene_wait = 0x180u;
 		ram.scene_state++;
 		return;
@@ -165,9 +165,9 @@ void ending_fade_start(uint16_t controls_source)
 }
 
 /* The ending: the family floats away while the colours fade; then the ending is over. */
-void ending_fade(uint16_t palette_job)
+void ending_fade(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 	uint16_t fade_frames_left = 0, fade_frames = 0;
 
 	OBJECT_NUMBER(9)->animation_flags = 0x40u;
@@ -176,7 +176,7 @@ void ending_fade(uint16_t palette_job)
 	ram.scene_wait = fade_frames_left - 1u;
 	if (fade_frames_left == 1u)
 	{
-		vector_clear_objects(&ignored16, &ignored16_2);
+		vector_clear_objects(&ignored16);
 		ram.scene_running = 0u;
 		return;
 	}
@@ -184,7 +184,7 @@ void ending_fade(uint16_t palette_job)
 	if (fade_frames == 0x80u)
 	{
 		ram.palette_request_kind = 2u;
-		vector_palette_request(palette_job, 0x48u);
+		vector_palette_request(0x48u);
 	}
 }
 
@@ -208,14 +208,14 @@ uint32_t ending_scroll_up(void)
 }
 
 /* The ending: every 160 frames, replaces the staff roll's title and name with the next ones. */
-uint16_t ending_staff_roll(uint16_t controls_source)
+void ending_staff_roll(void)
 {
 	uint16_t text = 0, title = 0;
 
 	if (ram.staff_roll_wait != 0u)
 	{
 		ram.staff_roll_wait--;
-		return controls_source;
+		return;
 	}
 	text = staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2];
 	erase_big_text(text);
@@ -225,9 +225,8 @@ uint16_t ending_staff_roll(uint16_t controls_source)
 	text = staff_roll_names[(int8_t)(ram.staff_roll_line << 1) / 2];
 	print_big_text(text, 0x40u);
 	title = staff_roll_titles[(int8_t)(ram.staff_roll_line << 1) / 2];
-	title = vector_print_text(title, 0u);
+	vector_print_text(title, 0u);
 	ram.staff_roll_wait = 0xA0u;
-	return title;
 }
 
 /* The ending: after each wait of ending_family_waits, starts the family's next animation. */
@@ -326,7 +325,7 @@ struct object *ending_put_placement(uint8_t record_number)
 }
 
 /* Step 16, the ending, by step_phase, the gauges hidden */
-void step_ending(uint16_t controls_source)
+void step_ending(void)
 {
 	ram.gauges_shown = 0u;
 	switch (ram.step_phase & 0x7Fu)
@@ -335,7 +334,7 @@ void step_ending(uint16_t controls_source)
 		ending_setup();
 		return;
 	case 1:
-		ending_run(controls_source);
+		ending_run();
 		return;
 	case 2:
 		ending_end();
@@ -354,12 +353,12 @@ void ending_setup(void)
 
 /* A frame of the ending (the family, the staff roll), run by bank 11 until it clears scene_running; then
    the tile layers' clear queued */
-void ending_run(uint16_t controls_source)
+void ending_run(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x11u;
 	select_data_bank(ram.window_bank);
-	ending(controls_source);
+	ending();
 	if (ram.scene_running != 0u)
 		return;
 	ram.gauges_shown = 0u;
@@ -371,11 +370,11 @@ void ending_run(uint16_t controls_source)
    checked */
 void ending_end(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	ram.gauges_shown = 0u;
 	if (ram.layer_clear_pending != 0u)
 		return;
-	clear_objects(&ignored16, &ignored16_2);
+	clear_objects(&ignored16);
 	game_finish();
 }

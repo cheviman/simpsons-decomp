@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets the lightning bolt up below the cloud with its sound. */
-uint16_t lightning_bolt_setup(struct object *object)
+void lightning_bolt_setup(struct object *object)
 {
 	uint16_t z = 0, bolt_z = 0;
 
@@ -23,7 +23,6 @@ uint16_t lightning_bolt_setup(struct object *object)
 	object->z = bolt_z;
 	vector_queue_sound(0x4C00u);
 	object->state++;
-	return lightning_bolt_object_setup_ADDRESS;
 }
 
 /* Frees the bolt's slot when its animation ends. */

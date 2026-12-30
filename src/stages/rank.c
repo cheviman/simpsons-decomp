@@ -80,9 +80,6 @@ void rank_add_scene(void)
 /* Compares a count with the scene's limit; the result is not used */
 void rank_check_frame_limit(void)
 {
-	uint16_t waited_frames = 0;
-
-	waited_frames = ram.camera_wait_frames;
 }
 
 /* Counts idle frames; after 256 puts in the HURRY UP */

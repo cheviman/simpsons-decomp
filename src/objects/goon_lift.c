@@ -12,7 +12,7 @@
 #include "game.h"
 
 /* Sets the lift up hidden and puts in its two parts (type 3A). */
-uint16_t goon_lift_setup(struct object *object)
+void goon_lift_setup(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
@@ -25,11 +25,10 @@ uint16_t goon_lift_setup(struct object *object)
 	object->state++;
 	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, goon_lift_part_child_1_ADDRESS);
 	vector_spawn_child(object, &ignored16, &part, &ignored16_3, &slot_found, goon_lift_part_child_2_ADDRESS);
-	return ADDRESS(part);
 }
 
 /* When the scroll brings it on, shows the lift coming down with its two goons (4F80 type 13). */
-uint16_t goon_lift_arrive(struct object *object, uint16_t states)
+void goon_lift_arrive(struct object *object)
 {
 	struct object *ignored_object_2 = NULL;
 	uint32_t slot_found = 0;
@@ -39,14 +38,13 @@ uint16_t goon_lift_arrive(struct object *object, uint16_t states)
 
 	lift_x = object->x;
 	if (lift_x >= 0x140u)
-		return states;
+		return;
 	object->flags = 0x80u;
 	object->z_speed = -0x100;
 	object->timer = 0x60u;
 	object->state++;
 	vector_spawn_child(object, &ignored16, &ignored_object_2, &ignored16_3, &slot_found, goon_lift_goon_1_ADDRESS);
 	vector_spawn_child(object, &ignored16, &goon, &ignored16_3, &slot_found, goon_lift_goon_2_ADDRESS);
-	return ADDRESS(goon);
 }
 
 /* Counts the descent down, then stops the lift for 128 frames. */
@@ -136,7 +134,7 @@ void goon_lift_remove(struct object *object)
 
 /* Sets the lift's part up with the lift's step it changes at, its wait and its height from
    channel_6_scenery_parts. */
-uint16_t goon_lift_part_setup(struct object *object)
+void goon_lift_part_setup(struct object *object)
 {
 	uint16_t part = 0;
 	uint16_t parent_step = 0;
@@ -150,11 +148,10 @@ uint16_t goon_lift_part_setup(struct object *object)
 	object->goon_lift_part.wait = parent_step;
 	object->z = CHANNEL_6_SCENERY_PART(part)->height;
 	object->state++;
-	return part;
 }
 
 /* Waits for the lift (field 40) to reach its step, then plays animation 82. */
-uint16_t goon_lift_part_wait_for_lift(struct object *object)
+void goon_lift_part_wait_for_lift(struct object *object)
 {
 	struct object *lift = NULL;
 
@@ -164,7 +161,6 @@ uint16_t goon_lift_part_wait_for_lift(struct object *object)
 		object->animation = 0x82u;
 		object->state++;
 	}
-	return ADDRESS(lift);
 }
 
 /* Counts its wait down, then plays animation 8F. */

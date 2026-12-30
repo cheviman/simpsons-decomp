@@ -12,34 +12,37 @@
 #include "game.h"
 
 /* Step 11, stage 6 (Dreamland), by step_phase */
-uint32_t step_stage_6(uint16_t controls_source, uint32_t left_caller)
+void step_stage_6(void)
 {
 	switch (ram.step_phase & 0x7Fu)
 	{
 	case 0:
 		stage_6_setup();
-		return left_caller;
+		return;
 	case 1:
-		stage_6_title(controls_source);
-		return left_caller;
+		stage_6_title();
+		return;
 	case 2:
-		return stage_6_begin(controls_source, left_caller);
+		stage_6_begin();
+		return;
 	case 3:
 		stage_6_opening();
-		return left_caller;
+		return;
 	case 4:
-		return stage_6_play(left_caller);
+		stage_6_play();
+		return;
 	case 5:
 		stage_6_over();
-		return left_caller;
+		return;
 	case 6:
-		return stage_6_exit(left_caller);
+		stage_6_exit();
+		return;
 	case 7:
-		stage_6_closing_scene(controls_source);
-		return left_caller;
+		stage_6_closing_scene();
+		return;
 	case 8:
-		stage_6_end_phase(controls_source);
-		return left_caller;
+		stage_6_end_phase();
+		return;
 	}
 	unreachable();
 }
@@ -62,31 +65,31 @@ void stage_6_setup(void)
 }
 
 /* Stage 6's title card, run by bank 13 */
-void stage_6_title(uint16_t controls_source)
+void stage_6_title(void)
 {
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_title_card(controls_source);
+	stage_title_card();
 }
 
 /* Stage 6's start: its palettes, scroll and music, map scene 8A on both layers, layer A scrolled by
    lines, bank 12's start, its spawns and objects, stage_players */
-uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
+void stage_6_begin(void)
 {
-	uint16_t ignored16 = 0, ignored16_2 = 0;
+	uint16_t ignored16 = 0;
 
 	set_scroll_x(0u);
 	set_scroll_y(0u);
 	ram.palette_request_kind = 1u;
-	palette_request(palette_job, 0xF8Bu);
+	palette_request(0xF8Bu);
 	play_stage_music();
 	blank_screen();
 	ram.map_scene = 0x8Au;
 	ram.map_area = 0u;
 	set_area_tile_banks();
-	draw_layer_columns(0x40u, &ignored16, &ignored16_2);
+	draw_layer_columns(0x40u, &ignored16);
 	draw_layer_columns_with_floor_map(0x12Cu);
-	left_caller = start_stage_objects(left_caller);
+	start_stage_objects();
 	ram.window_bank = 0x1Fu;
 	select_data_bank(ram.window_bank);
 	scene_load_story_settings();
@@ -97,7 +100,6 @@ uint32_t stage_6_begin(uint16_t palette_job, uint32_t left_caller)
 	show_screen();
 	ram.players_present = ram.players_playing;
 	ram.step_phase++;
-	return left_caller;
 }
 
 /* Stage 6's opening, its scene's routine, with bank 13's frame work */
@@ -106,22 +108,19 @@ void stage_6_opening(void)
 	stage_opening();
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(0u);
+	stage_scroll();
 }
 
 /* A frame of stage 6's play; when boss_arrived is set the music moves to the stage's next part */
-uint32_t stage_6_play(uint32_t left_caller)
+void stage_6_play(void)
 {
-	uint16_t ignored16 = 0;
-
-	stage_play_frame(&ignored16, &left_caller);
+	stage_play_frame();
 	if (ram.boss_arrived != 0u)
 	{
 		ram.boss_arrived = 0u;
 		ram.stage_part++;
 		play_stage_music();
 	}
-	return left_caller;
 }
 
 /* Stage 6 over: the enemies cleared */
@@ -130,30 +129,27 @@ void stage_6_over(void)
 	stage_over();
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(0u);
+	stage_scroll();
 }
 
 /* Stage 6's players leaving */
-uint32_t stage_6_exit(uint32_t left_caller)
+void stage_6_exit(void)
 {
 	uint32_t players_out = 0;
 
-	stage_players_exit(&left_caller, &players_out);
+	stage_players_exit(&players_out);
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(0u);
-	return left_caller;
+	stage_scroll();
 }
 
 /* Stage 6's closing scene (bank 12) until it clears scene_running */
-void stage_6_closing_scene(uint16_t controls_source)
+void stage_6_closing_scene(void)
 {
-	uint16_t ignored16 = 0;
-
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
-	stage_6_end(controls_source);
+	stage_6_end();
 	update_players();
 	if (ram.scene_running == 0u)
 	{
@@ -162,17 +158,17 @@ void stage_6_closing_scene(uint16_t controls_source)
 	}
 	ram.window_bank = 0x13u;
 	select_data_bank(ram.window_bank);
-	stage_scroll(ignored16);
+	stage_scroll();
 }
 
 /* Stage 6's end (bank 12) until it clears scene_running; then layer A scrolled as a whole again, the
    sound stopped and the next step */
-void stage_6_end_phase(uint16_t controls_source)
+void stage_6_end_phase(void)
 {
 	ram.scene_running = 1u;
 	ram.window_bank = 0x12u;
 	select_data_bank(ram.window_bank);
-	stage_6_wake(controls_source);
+	stage_6_wake();
 	if (ram.scene_running != 0u)
 		return;
 	scroll_layer_a_by_lines(0u);

@@ -12,41 +12,44 @@
 #include "game.h"
 
 /* The robot's shape in stage 8's wall (4D40 type 21, kind CC): runs its step. */
-struct object *burns_breakout_run(struct object *shape)
+void burns_breakout_run(struct object *shape)
 {
 	switch (shape->state & 0x7Fu)
 	{
 	case 0:
 		burns_breakout_start(shape);
-		return OBJECT(burns_breakout_states_ADDRESS);
+		return;
 	case 1:
-		return burns_breakout_wait(shape, OBJECT(burns_breakout_states_ADDRESS));
+		burns_breakout_wait(shape);
+		return;
 	case 2:
-		return burns_breakout_break_wall(shape);
+		burns_breakout_break_wall(shape);
+		return;
 	case 3:
-		return burns_breakout_end(shape);
+		burns_breakout_end(shape);
+		return;
 	}
 	unreachable();
 }
 
 /* The part the robot tosses away before its fight (5280 type E4, kind CC animation 82): runs its step. */
-uint16_t burns_tossed_part_run(struct object *part)
+void burns_tossed_part_run(struct object *part)
 {
 	part->flags |= 0x10u;
 	switch (part->state & 0x7Fu)
 	{
 	case 0:
 		burns_tossed_part_launch(part);
-		return burns_tossed_part_states_ADDRESS;
+		return;
 	case 1:
 		burns_tossed_part_fly(part);
-		return burns_tossed_part_states_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* A piece of the robot breaking off (5280 type E5): runs its step (bouncing, then blinking out). */
-uint16_t burns_debris_run(struct object *debris)
+void burns_debris_run(struct object *debris)
 {
 	switch (debris->state & 0x7Fu)
 	{
@@ -54,16 +57,16 @@ uint16_t burns_debris_run(struct object *debris)
 	case 1:
 	case 2:
 		burns_debris_bounce(debris);
-		return burns_debris_steps_ADDRESS;
+		return;
 	case 3:
 		burns_debris_blink(debris);
-		return burns_debris_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* The same for 5280 type E6. */
-uint16_t burns_debris_run_e6(struct object *debris)
+void burns_debris_run_e6(struct object *debris)
 {
 	switch (debris->state & 0x7Fu)
 	{
@@ -71,61 +74,64 @@ uint16_t burns_debris_run_e6(struct object *debris)
 	case 1:
 	case 2:
 		burns_debris_bounce(debris);
-		return burns_debris_steps_ADDRESS;
+		return;
 	case 3:
 		burns_debris_blink(debris);
-		return burns_debris_steps_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* What falls from the beaten robot and turns into Maggie (5280 type E7): runs its step. */
-uint16_t rescued_maggie_run(struct object *maggie, uint8_t state)
+void rescued_maggie_run(struct object *maggie, uint8_t state)
 {
 	switch (maggie->state & 0x7Fu)
 	{
 	case 0:
 		rescued_maggie_wait();
-		return rescued_maggie_states_ADDRESS;
+		return;
 	case 1:
-		return rescued_maggie_drop(maggie);
+		rescued_maggie_drop(maggie);
+		return;
 	case 2:
-		return rescued_maggie_fall(maggie, OBJECT(rescued_maggie_states_ADDRESS));
+		rescued_maggie_fall(maggie);
+		return;
 	case 3:
 	case 4:
 	case 5:
 	case 6:
 		rescued_maggie_bounce(maggie);
-		return rescued_maggie_states_ADDRESS;
+		return;
 	case 7:
 		rescued_maggie_stop(maggie);
-		return rescued_maggie_states_ADDRESS;
+		return;
 	case 8:
 	case 0xC:
 		rescued_maggie_pose(maggie);
-		return rescued_maggie_states_ADDRESS;
+		return;
 	case 9:
 	case 0xD:
 		rescued_maggie_pose_2(maggie);
-		return rescued_maggie_states_ADDRESS;
+		return;
 	case 0xA:
 	case 0xE:
 		rescued_maggie_crawl(maggie);
-		return rescued_maggie_states_ADDRESS;
+		return;
 	case 0xB:
 		rescued_maggie_sound_then_stop(maggie);
-		return rescued_maggie_states_ADDRESS;
+		return;
 	case 0xF:
-		return rescued_maggie_crawl_to_burns(maggie);
+		rescued_maggie_crawl_to_burns(maggie);
+		return;
 	case 0x10:
 		rescued_maggie_finish(maggie, state);
-		return rescued_maggie_states_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* A bomb the robot throws (4D40 type 26): turned back by walls, runs its step. */
-uint16_t burns_bomb_run(struct object *bomb)
+void burns_bomb_run(struct object *bomb)
 {
 	uint32_t no_floor = 0;
 	uint8_t cell = 0;
@@ -143,20 +149,22 @@ uint16_t burns_bomb_run(struct object *bomb)
 	{
 	case 0:
 		burns_bomb_fall(bomb);
-		return burns_bomb_states_ADDRESS;
+		return;
 	case 1:
-		return burns_bomb_fuse(bomb, burns_bomb_states_ADDRESS);
+		burns_bomb_fuse(bomb);
+		return;
 	case 2:
-		return burns_bomb_blast(bomb);
+		burns_bomb_blast(bomb);
+		return;
 	case 3:
 		burns_part_vanish(bomb);
-		return burns_bomb_states_ADDRESS;
+		return;
 	}
 	unreachable();
 }
 
 /* A shot the robot fires (4D40 type 25): runs its step and bursts on a wall. */
-uint16_t burns_shot_run(struct object *shot)
+void burns_shot_run(struct object *shot)
 {
 	uint32_t no_floor = 0;
 	uint8_t cell = 0;
@@ -179,9 +187,8 @@ uint16_t burns_shot_run(struct object *shot)
 	if ((int8_t)cell < 0)
 	{
 		burns_shot_burst(shot);
-		return burns_shot_states_ADDRESS;
+		return;
 	}
-	return burns_shot_states_ADDRESS;
 }
 
 /* The part the robot holds out in front of it (4F80 type EA): kept 48 in front of the robot while it
@@ -216,25 +223,28 @@ void burns_held_part_run(struct object *part)
 }
 
 /* Mr. Burns out of his beaten robot (5280 type E2, kind D3): runs his step. */
-uint16_t mr_burns_run(struct object *burns, uint8_t state_number)
+void mr_burns_run(struct object *burns, uint8_t state_number)
 {
 	switch (burns->state & 0x7Fu)
 	{
 	case 0:
-		return mr_burns_appear(burns);
+		mr_burns_appear(burns);
+		return;
 	case 1:
-		return ADDRESS(mr_burns_wait_for_blow(burns, OBJECT(mr_burns_states_ADDRESS)));
+		mr_burns_wait_for_blow(burns);
+		return;
 	case 2:
 		mr_burns_beaten(burns, state_number);
-		return mr_burns_states_ADDRESS;
+		return;
 	case 3:
-		return mr_burns_release_maggie(burns, OBJECT(mr_burns_states_ADDRESS));
+		mr_burns_release_maggie(burns);
+		return;
 	case 4:
 		mr_burns_see_maggie(burns);
-		return mr_burns_states_ADDRESS;
+		return;
 	case 5:
 		mr_burns_done();
-		return mr_burns_states_ADDRESS;
+		return;
 	}
 	unreachable();
 }
@@ -250,8 +260,9 @@ void burns_breakout_start(struct object *shape)
 
 /* Flickers between two animations until the story after the first boss is over, then puts in the
    breaking piece (kind 13). */
-struct object *burns_breakout_wait(struct object *shape, struct object *piece)
+void burns_breakout_wait(struct object *shape)
 {
+	struct object *piece = NULL;
 	uint32_t slot_found = 0;
 	uint8_t frame_now = 0;
 
@@ -265,24 +276,23 @@ struct object *burns_breakout_wait(struct object *shape, struct object *piece)
 		piece->animation = 0x89u;
 		shape->burns_breakout.piece = ADDRESS(piece);
 		shape->state++;
-		return piece;
+		return;
 	}
 	frame_now = (uint8_t)ram.frame_count;
 	if (frame_now == 0u)
 	{
 		shape->animation = 0x91u;
-		return piece;
+		return;
 	}
 	if (frame_now == 0x80u)
 	{
 		shape->animation = 0x93u;
-		return piece;
+		return;
 	}
-	return piece;
 }
 
 /* At the piece's frame knocks a hole in the wall's tiles (16 rows of 32), hides the shape, sound 4F. */
-struct object *burns_breakout_break_wall(struct object *shape)
+void burns_breakout_break_wall(struct object *shape)
 {
 	struct object *piece = NULL;
 	struct object *row_start = NULL;
@@ -291,7 +301,7 @@ struct object *burns_breakout_break_wall(struct object *shape)
 
 	piece = OBJECT(shape->burns_breakout.piece);
 	if ((piece->animation_flags & 2u) == 0u)
-		return piece;
+		return;
 	piece_y = piece->y;
 	raised_y = piece_y - 0x10u;
 	piece->y = raised_y;
@@ -316,11 +326,10 @@ struct object *burns_breakout_break_wall(struct object *shape)
 	shape->flags = 4u;
 	vector_queue_sound(0x4F00u);
 	shape->state++;
-	return piece;
 }
 
 /* When the piece's animation ends, both are gone. */
-struct object *burns_breakout_end(struct object *shape)
+void burns_breakout_end(struct object *shape)
 {
 	struct object *piece = NULL;
 
@@ -331,7 +340,6 @@ struct object *burns_breakout_end(struct object *shape)
 		piece->flags = 0u;
 		shape->state++;
 	}
-	return piece;
 }
 
 /* Sends the tossed part off left, up and back, for 128 frames. */
@@ -434,7 +442,7 @@ void rescued_maggie_wait(void)
 }
 
 /* Appears beside Mr. Burns, high up (a piece of the robot, kind CC animation 82). */
-uint16_t rescued_maggie_drop(struct object *maggie)
+void rescued_maggie_drop(struct object *maggie)
 {
 	struct object *mr_burns = NULL;
 
@@ -446,12 +454,13 @@ uint16_t rescued_maggie_drop(struct object *maggie)
 	maggie->kind = 0xCCu;
 	maggie->animation = 0x82u;
 	maggie->state++;
-	return ADDRESS(mr_burns);
 }
 
 /* Falls; near the floor tells Mr. Burns and bounces off right and back. */
-uint16_t rescued_maggie_fall(struct object *maggie, struct object *mr_burns)
+void rescued_maggie_fall(struct object *maggie)
 {
+	struct object *mr_burns = NULL;
+
 	burns_part_fall(maggie);
 	if ((int16_t)maggie->z <= 0x10)
 	{
@@ -462,7 +471,6 @@ uint16_t rescued_maggie_fall(struct object *maggie, struct object *mr_burns)
 		maggie->y_speed = -0x80;
 		maggie->state++;
 	}
-	return ADDRESS(mr_burns);
 }
 
 /* Bounces, half as high each time. */
@@ -549,7 +557,7 @@ void rescued_maggie_crawl(struct object *maggie)
 }
 
 /* Crawls on until within 96 of Mr. Burns, then stops (animation 86) for 128 frames. */
-uint16_t rescued_maggie_crawl_to_burns(struct object *maggie)
+void rescued_maggie_crawl_to_burns(struct object *maggie)
 {
 	struct object *mr_burns = NULL;
 	uint16_t maggie_x = 0, difference_x = 0;
@@ -565,7 +573,6 @@ uint16_t rescued_maggie_crawl_to_burns(struct object *maggie)
 		maggie->rescued_maggie.wait_frames = 0x80u;
 		maggie->state++;
 	}
-	return ADDRESS(mr_burns);
 }
 
 /* After its 128 frames the step moves on (the game's end). */
@@ -616,7 +623,7 @@ void burns_bomb_fall(struct object *bomb)
 
 /* Burns its fuse; touched or out of time it blows up: the screen shakes, sound 4C, a flash, its blast
    (animation 89). */
-uint16_t burns_bomb_fuse(struct object *bomb, uint16_t palette_job)
+void burns_bomb_fuse(struct object *bomb)
 {
 	uint8_t fuse = 0;
 
@@ -626,7 +633,7 @@ uint16_t burns_bomb_fuse(struct object *bomb, uint16_t palette_job)
 		ram.screen_shake_kind = 0u;
 		vector_queue_sound(0x4C00u);
 		ram.palette_request_kind = 6u;
-		palette_job = vector_palette_request(palette_job, 0xE20u);
+		vector_palette_request(0xE20u);
 		bomb->animation = 0x89u;
 		bomb->x_speed = 0;
 		bomb->y_speed = 0;
@@ -642,30 +649,27 @@ uint16_t burns_bomb_fuse(struct object *bomb, uint16_t palette_job)
 			ram.screen_shake_kind = 0u;
 			vector_queue_sound(0x4C00u);
 			ram.palette_request_kind = 6u;
-			palette_job = vector_palette_request(palette_job, 0xE20u);
+			vector_palette_request(0xE20u);
 			bomb->animation = 0x89u;
 			bomb->x_speed = 0;
 			bomb->y_speed = 0;
 			bomb->state++;
-			return palette_job;
+			return;
 		}
 	}
-	return palette_job;
 }
 
 /* The blast hits with box 0E at its frames; gone when it ends. */
-uint16_t burns_bomb_blast(struct object *bomb)
+void burns_bomb_blast(struct object *bomb)
 {
 	uint8_t box = 0;
-	uint16_t box_end = 0;
 
 	box = 0u;
 	if ((bomb->animation_flags & 2u) != 0u)
 		box = 0xEu;
-	box_end = burns_robot_set_box(bomb, box);
+	burns_robot_set_box(bomb, box);
 	if ((bomb->animation_flags & 1u) != 0u)
 		bomb->flags = 0u;
-	return box_end;
 }
 
 /* Gone when its animation ends (a shot's burst). */
@@ -710,21 +714,19 @@ void burns_shot_burst(struct object *shot)
 }
 
 /* Mr. Burns out of the robot: can be hit (box 0D), for 192 frames. */
-uint16_t mr_burns_appear(struct object *burns)
+void mr_burns_appear(struct object *burns)
 {
-	uint16_t box_end = 0;
-
 	burns->flags |= 0x40u;
-	box_end = burns_robot_set_box(burns, 0xDu);
+	burns_robot_set_box(burns, 0xDu);
 	burns->mr_burns.wait_frames = 0xC0u;
 	burns->state++;
-	return box_end;
 }
 
 /* Waits for a player's blow (noting who in 18FC, sound 63) or the end of its 192 frames; then sound 98,
    his voice (3F39), turned left (animation 81). */
-struct object *mr_burns_wait_for_blow(struct object *burns, struct object *object)
+void mr_burns_wait_for_blow(struct object *burns)
 {
+	struct object *object = NULL;
 	uint8_t wait_frames = 0;
 
 	ram.maggie_rescuer = 0u;
@@ -738,10 +740,10 @@ struct object *mr_burns_wait_for_blow(struct object *burns, struct object *objec
 		burns->animation = 0x81u;
 		burns->mr_burns.wait_frames = 0x20u;
 		burns->state++;
-		return object;
+		return;
 	}
 	if ((burns->flags & 0x20u) == 0u || burns->hit == 0u)
-		return object;
+		return;
 	object = OBJECT(burns->hit_by);
 	ram.maggie_rescuer = object->shadow_player & ~0xFu;
 	vector_queue_sound(0x6300u);
@@ -751,7 +753,6 @@ struct object *mr_burns_wait_for_blow(struct object *burns, struct object *objec
 	burns->animation = 0x81u;
 	burns->mr_burns.wait_frames = 0x20u;
 	burns->state++;
-	return object;
 }
 
 /* After 32 frames: keeps him in 1852, a boss beaten (direct page 7D), and the step moves on. */
@@ -775,15 +776,16 @@ void mr_burns_beaten(struct object *burns, uint8_t state_number)
 }
 
 /* When his animation ends, Maggie's object starts falling. */
-uint16_t mr_burns_release_maggie(struct object *burns, struct object *rescued)
+void mr_burns_release_maggie(struct object *burns)
 {
+	struct object *rescued = NULL;
+
 	if ((burns->animation_flags & 1u) != 0u)
 	{
 		rescued = OBJECT(burns->mr_burns.maggie);
 		rescued->state++;
 		burns->state++;
 	}
-	return ADDRESS(rescued);
 }
 
 /* When Maggie lands: his voice (3F2C), his place and the scroll kept in 18F4-18FA, animation 82. */
